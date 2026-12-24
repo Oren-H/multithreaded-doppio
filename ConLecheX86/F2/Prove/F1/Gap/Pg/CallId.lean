@@ -63,7 +63,7 @@ theorem wpS_op_rest (hid : psIdOpC.Meets dc (Kraken.Labels.label! "ps_id")) (hen
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (Satisfies P) := by
   obtain ⟨hsp, hal, h14, h15, hdf, hkept, hLA, hrL, hstk, hdc⟩ := hfr
   have h14' : s.regs.r14.toBitVec = t.regs.r14.toBitVec := by rw [h14]
-  refine wpS_callHe (x := (⟨x.p, x.q.img, wi.ids, x.base, x.L, j, κ⟩ : IdPA)) (F := FRest x R ra t wi w16 w24 C32 s.regs.rsp.toBitVec) (htgt _) hid (by omega) ?_ hal hdf
+  refine wpS_callHe (x := (⟨x.p, x.q.img, wi.ids, x.base, x.L, j, κ⟩ : IdPA)) (F := FRest x R ra t wi w16 w24 C32 s.regs.rsp.toBitVec) (htgt _) hid (by lia) ?_ hal hdf
     ⟨hdi, hLA, hnl, hj, h1, h3, hsi, hz.1.1, ?_⟩ ?_ ?_ ⟨hrL, ?_, hz.2.1.2.2.1⟩ (stk_call_r3 hsp hstk hdc)
   · show _ ⊢ memRegion (s.regs.rsp.toBitVec - 8) 8 ∗ memRegion (s.regs.rsp.toBitVec - 8 - BitVec.ofNat 64 dc) dc ∗ ((x.base ↦ᵣ x.L) ∗ IdCells s.regs.r14.toBitVec wi.ids) ∗ _
     rw [h14']; exact hmem
@@ -126,7 +126,7 @@ theorem wpS_own (hid : psIdOwnC.Meets dc (Kraken.Labels.label! "ps_id")) (hend :
   rw [fmem_rest] at hmem
   have ha := hz.2.1.2.2.1
   refine wpS_callHe (x := (⟨x.p, x.q.img, wi.ids, x.base, x.L, j, κ⟩ : IdPA)) (F := FRest x R ra t wi w16 w24 (memRegion (s.regs.rsp.toBitVec + 32#64) 8) s.regs.rsp.toBitVec) (htgt _) hid
-    (by omega) ?_ hal hdf ⟨hdi, hLA, hnl, hj, h1, h3, hsi, hz.1.1, ?_⟩ ?_ ?_ ⟨hrL, ?_, ha⟩ (stk_call_r3 hsp hstk hdc)
+    (by lia) ?_ hal hdf ⟨hdi, hLA, hnl, hj, h1, h3, hsi, hz.1.1, ?_⟩ ?_ ?_ ⟨hrL, ?_, ha⟩ (stk_call_r3 hsp hstk hdc)
   · show _ ⊢ memRegion (s.regs.rsp.toBitVec - 8) 8 ∗ memRegion (s.regs.rsp.toBitVec - 8 - BitVec.ofNat 64 dc) dc ∗ ((x.base ↦ᵣ x.L) ∗ IdCells s.regs.r14.toBitVec wi.ids) ∗ _
     rw [h14']; exact hmem
   · rw [hz.2.2.2.1.cs]; exact hz.2.2.2.2

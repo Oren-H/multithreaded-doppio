@@ -21,7 +21,7 @@ section Pre
 
 variable [XHost] (T : TierI)
 
-theorem ib_stream_pre_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.ib_rec_ty_check k)
+theorem ib_stream_pre_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.ib_rec_ty_check k)
     (nd nc na nr nu : Nat)
     (hX : (closedK T nc).Meets 0 (Kraken.Labels.label! "ib_stream_closed"))
     (hA : (allLPK T na).Meets 0 (Kraken.Labels.label! "all_lparams_defined"))

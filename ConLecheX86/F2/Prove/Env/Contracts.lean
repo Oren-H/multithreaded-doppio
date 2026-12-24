@@ -88,11 +88,13 @@ structure PushArgs where
   g : Nat
   r : Nat
   p : Nat
+  q : BitVec 32
 
 def ovlPushC : Contract PushArgs where
   pre x t := StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗ ConLecheX86.Prove.Env.EnvCells t.regs.r14.toBitVec x.e ∗
     ConLecheX86.Prove.Env.FuelCell t.regs.r14.toBitVec x.f ∗ ((t.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 x.g) ∗
-    ((t.regs.r14.toBitVec + 3856#64) ↦₃₂ BitVec.ofNat 32 x.r) ∗ ((t.regs.r14.toBitVec + 3860#64) ↦₃₂ BitVec.ofNat 32 x.p)
+    ((t.regs.r14.toBitVec + 3856#64) ↦₃₂ BitVec.ofNat 32 x.r) ∗ ((t.regs.r14.toBitVec + 3860#64) ↦₃₂ BitVec.ofNat 32 x.p) ∗
+    ((t.regs.r14.toBitVec + 3888#64) ↦₃₂ x.q)
   args x t := StoreImgOK2 x.st x.img ∧ EnvRep x.st x.V x.img x.e ∧ ConLecheX86.Prove.Env.CRecOK x.e.rws x.e.rt x.o x.c ∧
     (∃ v, x.st.node? x.c.cv.name = some (.n v)) ∧
     t.regs.rdi.toBitVec = x.e.rb + BitVec.ofNat 64 (8 * x.o) ∧ x.f < 2 ^ 64
@@ -102,12 +104,11 @@ def ovlPushC : Contract PushArgs where
       x.g % 2 ^ 32 < 2 ^ 28 ∧ x.p % 2 ^ 32 < 2 ^ 31⌝ ∗
     (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗ ConLecheX86.Prove.Env.EnvCells t.regs.r14.toBitVec e' ∗
       ConLecheX86.Prove.Env.FuelCell t.regs.r14.toBitVec f' ∗ ((t.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 (x.g + 1)) ∗
-      ((t.regs.r14.toBitVec + 3856#64) ↦₃₂ BitVec.ofNat 32 ConLecheX86.F2.Prove.Kept.PairHome.hBound) ∗ ((t.regs.r14.toBitVec + 3860#64) ↦₃₂ BitVec.ofNat 32 (x.p + 1)))
+      ((t.regs.r14.toBitVec + 3856#64) ↦₃₂ BitVec.ofNat 32 ConLecheX86.F2.Prove.Kept.PairHome.hBound) ∗ ((t.regs.r14.toBitVec + 3860#64) ↦₃₂ BitVec.ofNat 32 (x.p + 1)) ∗
+      ((t.regs.r14.toBitVec + 3888#64) ↦₃₂ BitVec.ofNat 32 e'.n))
   ends _ t a s := GiveUpAt t a s
   acc x t := StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∧ ConLecheX86.Prove.Env.EnvAcc x.e
 
-/-- The ghost values of `ovl_pop_to`: the store and images, the view, the count `k` (`rdi`), the generation `g`
-(the `u32` at `S + 528`), the pairs' second home's room `r` and number `p` (the `u32`s at `S + 3856` and `S + 3860`). -/
 structure PopArgs where
   st : Store
   V : EnvV
@@ -117,20 +118,19 @@ structure PopArgs where
   g : Nat
   r : Nat
   p : Nat
+  q : BitVec 32
 
-/-- **The contract of `ovl_pop_to`** (`rdi` = k as a 64-bit number): the view of `popOvlTo V k`, the image
-`popImg e k`. The generation cell `S + 528` (`u32`, ghost `g`) is the contract's own: `g + 1` in the
-post when the call pops (`k < N`, `addl $1, 528(%r14)`), `g` otherwise. The pairs' number and room go with it: `p + 1` and the bound `PairHome.hBound` when
-the call pops, as they were otherwise. -/
 def ovlPopToC : Contract PopArgs where
   pre x t := StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗ ConLecheX86.Prove.Env.EnvCells t.regs.r14.toBitVec x.e ∗
     ((t.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 x.g) ∗
-    ((t.regs.r14.toBitVec + 3856#64) ↦₃₂ BitVec.ofNat 32 x.r) ∗ ((t.regs.r14.toBitVec + 3860#64) ↦₃₂ BitVec.ofNat 32 x.p)
+    ((t.regs.r14.toBitVec + 3856#64) ↦₃₂ BitVec.ofNat 32 x.r) ∗ ((t.regs.r14.toBitVec + 3860#64) ↦₃₂ BitVec.ofNat 32 x.p) ∗
+    ((t.regs.r14.toBitVec + 3888#64) ↦₃₂ x.q)
   args x t := StoreImgOK2 x.st x.img ∧ EnvRep x.st x.V x.img x.e ∧ t.regs.rdi.toBitVec.toNat = x.k
   post x t _ := ⌜EnvRep x.st (x.V.popOvlTo x.k) x.img (ConLecheX86.Prove.Env.popImg x.e x.k)⌝ ∗
     (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗ ConLecheX86.Prove.Env.EnvCells t.regs.r14.toBitVec (ConLecheX86.Prove.Env.popImg x.e x.k) ∗
       ((t.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 (if x.k < x.e.n then x.g + 1 else x.g)) ∗
-      ((t.regs.r14.toBitVec + 3856#64) ↦₃₂ BitVec.ofNat 32 (if x.k < x.e.n then ConLecheX86.F2.Prove.Kept.PairHome.hBound else x.r)) ∗ ((t.regs.r14.toBitVec + 3860#64) ↦₃₂ BitVec.ofNat 32 (if x.k < x.e.n then x.p + 1 else x.p)))
+      ((t.regs.r14.toBitVec + 3856#64) ↦₃₂ BitVec.ofNat 32 (if x.k < x.e.n then ConLecheX86.F2.Prove.Kept.PairHome.hBound else x.r)) ∗ ((t.regs.r14.toBitVec + 3860#64) ↦₃₂ BitVec.ofNat 32 (if x.k < x.e.n then x.p + 1 else x.p)) ∗
+      ((t.regs.r14.toBitVec + 3888#64) ↦₃₂ (if x.k < x.e.n then BitVec.ofNat 32 x.k else x.q)))
   acc x t := StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∧ ConLecheX86.Prove.Env.EnvAcc x.e
 
 end Contracts

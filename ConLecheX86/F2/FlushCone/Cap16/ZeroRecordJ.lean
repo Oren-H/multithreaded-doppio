@@ -165,6 +165,14 @@ theorem pure_inner_left7 {φ : Prop} {V U T X E A Y P Q : SepProp}
   rw [he]
   exact pure_inner_left6 (fun hphi => by rw [← he]; exact h hphi)
 
+omit [XHost] in
+theorem pure_inner_left8 {φ : Prop} {X A B C D E F G P Q : SepProp}
+    (h : φ → (X ∗ (A ∗ (B ∗ (C ∗ (D ∗ (E ∗ (F ∗ (G ∗ (⌜φ⌝ ∗ P)))))))) ⊢ Q)) :
+    X ∗ (A ∗ (B ∗ (C ∗ (D ∗ (E ∗ (F ∗ (G ∗ (⌜φ⌝ ∗ P)))))))) ⊢ Q := by
+  have he : X ∗ (A ∗ (B ∗ (C ∗ (D ∗ (E ∗ (F ∗ (G ∗ (⌜φ⌝ ∗ P)))))))) = (X ∗ A) ∗ (B ∗ (C ∗ (D ∗ (E ∗ (F ∗ (G ∗ (⌜φ⌝ ∗ P))))))) := by ac_rfl
+  rw [he]
+  exact pure_inner_left7 (fun hphi => by rw [← he]; exact h hphi)
+
 /-- **`AfterFacts` from the pieces**: the two cell frames for any pair of states,
 the five state pieces at `AfterFacts`' own binders over `AfterPre`, the first conjunct by `scr_after`, and
 conjunct 4's `InlineOK` before the step from `M3Pure`'s `TiledW.inl`. -/
@@ -211,6 +219,15 @@ theorem afterFacts_of (scan : BitVec 64 → BitVec 64 → St L2 → DG (theOuter
     hpst S B d s' g' w gw aw hpre,
     hpins S B d s' g' w gw aw hpre, hcapM S B d s' g' w gw aw hpre,
     hpureW S B d s' g' w gw aw hpre hdcl hlw⟩
+
+theorem spareOf (scan : BitVec 64 → BitVec 64 → St L2 → DG (theOuterCM F11 Front M Lw) → Nat)
+    (RVx : RehashView2 (ICM M F11 Front Lw L) (theFlushCM M F11 Front Lw L DF) W)
+    (promote : St L2 → DG (theOuterCM F11 Front M Lw) → St L2 → DG (theOuterCM F11 Front M Lw) → Prop)
+    (S B : BitVec 64) (s' : St L2) (g' : DG (theOuterCM F11 Front M Lw))
+    (w : M3W (ICM M F11 Front Lw L))
+    (hp : M3Pure (theFlushCM M F11 Front Lw L DF) W RVx (dataCM M F11 Front Lw L scan) promote S B s' g' w) :
+    w.g.w.kept.rule.spare.length = ConLecheX86.F2.Prove.Kept.SecondX.spareLen :=
+  (keptOKOf M F11 Front Lw L W DF scan RVx promote S B s' g' w hp).1.side.spare.1.trans ConLecheX86.F2.Prove.Kept.SecondX.spareLen_eq.symm
 
 noncomputable def theZeroCMJ (scan : BitVec 64 → BitVec 64 → St L2 → DG (theOuterCM F11 Front M Lw) → Nat)
     (RVx : RehashView2 (ICM M F11 Front Lw L) (theFlushCM M F11 Front Lw L DF) W)
@@ -260,6 +277,7 @@ noncomputable def theZeroCMJ (scan : BitVec 64 → BitVec 64 → St L2 → DG (t
   args_of := fun S B d s' g' w m Rf hp hs hacc => by
     have hk := keptOKOf M F11 Front Lw L W DF scan RVx promote S B s' g' w hp
     have hK := keptAccOf M F11 Front Lw L W DF scan RVx promote S B s' g' w hp hacc.1
+    refine argsOfX2 M F11 Front Lw L W S B d s' g' w hM ?_ (spareOf M F11 Front Lw L W DF scan RVx promote S B s' g' w hp) (endAccOf M hK)
     exact argsOfPW M F11 Front Lw L W S B d s' g' w
       (argsOfLX8 M F11 Front Lw L W S B d s' g' w
         (argsOfLX M F11 Front Lw L W S B d s' g' w
@@ -284,7 +302,7 @@ noncomputable def theZeroCMJ (scan : BitVec 64 → BitVec 64 → St L2 → DG (t
   lo_of := fun S B d s' g' w gw aw lo h => gzOf_lo M F11 Front Lw L S B d s' g' w gw aw lo h
   len_of := fun S B d s' g' w hp => lenOf M F11 Front Lw L W S B d s' g' w hp
   v_after := fun S B d s' g' w gw aw hp => by
-    refine pure_inner_left7 (φ := ConLecheX86.F2.Prove.Cap16.StepZero.WalkCond
+    refine pure_inner_left8 (φ := ConLecheX86.F2.Prove.Cap16.StepZero.WalkCond
       (zsOf M F11 Front Lw L W S B d s' g' w).toZsArgsJ.toZsArgs gw aw) (fun hwc => ?_)
     obtain ⟨hscr, hF, hP, hI, hpst, hpins, hcapM, hpureW⟩ :=
       hv S B d s' g' w gw aw
@@ -294,7 +312,7 @@ noncomputable def theZeroCMJ (scan : BitVec 64 → BitVec 64 → St L2 → DG (t
         (hdecl S B s' g' w hp) (hlow S B s' g' w hp)
     exact vAfterOf M F11 Front Lw L W DF RVx scan S B d s' g' w gw aw
       (congrArg Prod.snd hp.2.1) hscr hF hP hI hpst hpins hcapM hpureW
-      (tblGeomOf M F11 Front Lw L W DF scan RVx promote S B s' g' w hp) h3 hM.words_le
+      (tblGeomOf M F11 Front Lw L W DF scan RVx promote S B s' g' w hp) (spareOf M F11 Front Lw L W DF scan RVx promote S B s' g' w hp) h3 hM.words_le
 
 noncomputable def theZeroLawsJ (scan : BitVec 64 → BitVec 64 → St L2 → DG (theOuterCM F11 Front M Lw) → Nat)
     (RVx : RehashView2 (ICM M F11 Front Lw L) (theFlushCM M F11 Front Lw L DF) W)
@@ -346,6 +364,6 @@ theorem is_words_ge3 {M : LMap} {L : Nat} (h : M.Is L) : 3 ≤ M.arenaWords := b
     simp only [ConLecheX86.F2.Prove.F0.LayoutMap.smArenaWords, ConLecheX86.F2.Model.Layout.W_ARENA_SM,
       ConLecheX86.F2.Model.Layout.EL_UNIT_SHIFT, ConLecheX86.F2.Model.Layout.C_ARENA_WORDS,
       ConLecheX86.F2.Model.Layout.W_SMALL_MIN] at hL ⊢
-    omega
+    lia
 
 end ConLecheX86.F2.Prove.Cap16.PartZeroCM

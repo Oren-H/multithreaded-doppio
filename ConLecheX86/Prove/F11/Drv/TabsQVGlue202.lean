@@ -28,6 +28,6 @@ theorem tabsQV_cells (pa qa q1 q2 : BitVec 64) (p : Ind.BlockShape) (Q : List Pr
     exact hws
   subst hqa
   refine Entails.sepExists_right ws ?_
-  exact pure_intro ⟨hq, rfl, by omega⟩
+  exact pure_intro ⟨hq, rfl, by lia⟩
 
 end ConLecheX86.Prove.F11.Drv

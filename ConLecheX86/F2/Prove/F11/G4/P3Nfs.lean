@@ -95,9 +95,9 @@ theorem tmn_length (I : IndCtx RState) (mode : ConLeche.CheckMode) (fe : EnvV) (
     split at h2
     · obtain ⟨b, σ2, -, h3⟩ := ConLecheX86.Prove.F11.G4.P3.ClassesNfsProof.am_bind_ok h2
       split at h3
-      · cases h3; simp; omega
-      · cases h3; simp; omega
-    · cases h2; simp; omega
+      · cases h3; simp; lia
+      · cases h3; simp; lia
+    · cases h2; simp; lia
 
 /-! ## The memory: read-only copies, the MS split, the frame -/
 

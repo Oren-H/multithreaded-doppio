@@ -53,7 +53,7 @@ theorem openPisDC_of_openPisC (T : TierI) {nd nw : Nat} {e : Int64} (hnd : 48 + 
       rw [T.store_eq, hrsi]; exact hlive
     · show y'.lo.toNat + 48 + nw ≤ t'.noMem.regs.rsp.toBitVec.toNat
       have : y'.lo.toNat + nd ≤ t'.noMem.regs.rsp.toBitVec.toNat := hneed
-      omega
+      lia
   ·
     refine ⟨?_, ?_, ?_, hsa⟩
     · show KAcc T.V t'.noMem.regs.r14.toBitVec t'.noMem.regs.r15.toBitVec y'.x
@@ -122,7 +122,7 @@ theorem openPisDC_of_openPisC (T : TierI) {nd nw : Nat} {e : Int64} (hnd : 48 + 
         (Entails.sepExists_right wi'.x (Entails.sepExists_right wi'.φ
           (Entails.sepExists_right (y'.rt + BitVec.ofNat 64 (ConLecheX86.Prove.F11.round8 (4 * fvs.length))) ?_))))
       refine entails_trans ?_ (SepProp.pure_intro ⟨hrun, ⟨hrax, hlr, hfn⟩, hk', hg', hacc'', hx', hφ', hpk',
-        by omega, hgrow.toIbRoomOK⟩)
+        by lia, hgrow.toIbRoomOK⟩)
       dsimp only [ConLecheX86.Prove.F11.Dread.openOut]
       have hrdx'' : s.regs.rdx.toBitVec = y'.rt := hrdx'
       rw [← hlen, pure_sepConj_of_true ⟨hrdx'', rfl, hrt', hlt⟩]

@@ -25,7 +25,7 @@ theorem mkNAnon2_empty2_one : (Store.empty2 1).mkNAnon2 = none := by
     have h2 := Node.units_pos (.n .anonymous)
     have h3 : (Store.empty2 1).top = 2 := rfl
     have h4 : (Store.empty2 1).cap = 1 := rfl
-    omega
+    lia
   simp only [hroom, decide_false, Bool.and_false, Bool.false_eq_true, ↓reduceIte]
 
 /-- At capacity 1 the second form's table run gives up at its first step. -/
@@ -62,7 +62,7 @@ theorem frontHF2_own {rd : Parse.LineReader} {room : Parse.Room} {cap : Nat} {pr
   next o st1 hb =>
   have hcap2' : 2 ≤ cap := by
     rcases Nat.lt_or_ge cap 2 with hc | hc
-    · have h1 : cap = 1 := by omega
+    · have h1 : cap = 1 := by lia
       subst h1
       rw [biInitTF2_empty2_one] at hb
       exact nomatch hb

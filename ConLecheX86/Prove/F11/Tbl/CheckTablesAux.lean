@@ -45,7 +45,7 @@ theorem halves_getD (ws : List (BitVec 64)) (i : Nat) : (halves ws).getD i 0#32 
     · simp only [halves, List.getD_cons_succ]
       rw [ih]
       unfold u32At
-      rw [show (i + 2) % 2 = i % 2 by omega, show (i + 2) / 2 = i / 2 + 1 by omega]
+      rw [show (i + 2) % 2 = i % 2 by lia, show (i + 2) / 2 = i / 2 + 1 by lia]
       simp [lo32, hi32]
 
 theorem tq_split (q : BitVec 64) (ws : List (BitVec 64)) (o L : Nat) (h : o + L ≤ ws.length) :
@@ -55,8 +55,8 @@ theorem tq_split (q : BitVec 64) (ws : List (BitVec 64)) (o L : Nat) (h : o + L 
   have e : ws.take o ++ ((ws.drop o).take L ++ (ws.drop o).drop L) = ws := by
     rw [List.take_append_drop, List.take_append_drop]
   have hd : (ws.drop o).drop L = ws.drop (o + L) := by rw [List.drop_drop]
-  have l1 : (ws.take o).length = o := by rw [List.length_take]; omega
-  have l2 : ((ws.drop o).take L).length = L := by rw [List.length_take, List.length_drop]; omega
+  have l1 : (ws.take o).length = o := by rw [List.length_take]; lia
+  have l2 : ((ws.drop o).take L).length = L := by rw [List.length_take, List.length_drop]; lia
   calc (q ↦₆₄* ws) = (q ↦₆₄* (ws.take o ++ ((ws.drop o).take L ++ (ws.drop o).drop L))) := by rw [e]
     _ = _ := by
       rw [WordList.words_append, WordList.words_append, l1, l2, hd,
@@ -70,7 +70,7 @@ theorem lo_putW (x : BitVec 64) (v : BitVec 32) :
   rw [BitVec.ushiftRight_zero, BitVec.toNat_setWidth, toNat_putW _ _ _ _ (by decide)]
   have := v.isLt
   simp only [Width.bytes, Nat.mul_zero, Nat.zero_add, Nat.pow_zero, Nat.mod_one, Nat.mul_one]
-  omega
+  lia
 
 theorem and_ne {x y : BitVec 32} (h : x &&& y ≠ 0#32) : x ≠ 0#32 ∧ y ≠ 0#32 := by
   constructor

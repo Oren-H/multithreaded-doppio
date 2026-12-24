@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.F1.Gap.PaSort
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 
 open Kraken.X64
 
@@ -14,17 +14,17 @@ open ConLecheX86.Prove.F1.Apply (drop3)
 
 namespace ConLecheX86.F2.Prove.F1.Gap.PaSort
 
-theorem code_eq_text : code = ConLecheX86.Text.Version26.fn.pa_sort := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version29.fn.pa_sort := by rfl
 
 variable [XHost]
 
 /-- **`pa_sort` meets its contract**, wherever its code stands, when `st_mk_sort` meets its contract with any reservation `dg` and `pa_gap` its own. -/
-theorem pa_sort_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.pa_sort k) (V : Tables2) {dg : Nat} (hdg : dg + 16 < 2 ^ 64)
+theorem pa_sort_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.pa_sort k) (V : Tables2) {dg : Nat} (hdg : dg + 16 < 2 ^ 64)
     (hmk : (ConLecheX86.F2.Prove.Store.mkSortVC V).Meets dg (Kraken.Labels.label! "st_mk_sort")) (hgap : gapC.Meets 0 (Kraken.Labels.label! "pa_gap")) :
     (paSortG V).Meets (dg + 16) (Kraken.Labels.label! "pa_sort") := by
   replace hk : XInfixAt code k := code_eq_text ▸ hk
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   obtain ⟨hok, hvok, hdi, hrg⟩ := hargs
   obtain ⟨u, hx⟩ := regs_sort hrg

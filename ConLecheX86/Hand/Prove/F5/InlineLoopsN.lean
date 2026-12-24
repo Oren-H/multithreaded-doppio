@@ -27,7 +27,7 @@ theorem negIdx_toNat {r : BitVec 64} {m : Nat} (h : r = 0#64 - BitVec.ofNat 64 m
     (hm : m < 2 ^ 64) : r.toNat = 2 ^ 64 - m := by
   subst h
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- One step of the index: `0 - m + 1 = 0 - (m - 1)`. -/
 theorem negIdx_succ {r : BitVec 64} {m : Nat} (h : r = 0#64 - BitVec.ofNat 64 m) (h0 : 0 < m)
@@ -35,7 +35,7 @@ theorem negIdx_succ {r : BitVec 64} {m : Nat} (h : r = 0#64 - BitVec.ofNat 64 m)
   subst h
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The index reaches zero exactly at the last cell. -/
 theorem negIdx_last {r : BitVec 64} {m : Nat} (h : r = 0#64 - BitVec.ofNat 64 m) (h0 : 0 < m)
@@ -43,7 +43,7 @@ theorem negIdx_last {r : BitVec 64} {m : Nat} (h : r = 0#64 - BitVec.ofNat 64 m)
   have h1 := congrArg BitVec.toNat hz
   rw [BitVec.toNat_add, negIdx_toNat h h0 hm] at h1
   simp only [BitVec.toNat_ofNat] at h1
-  omega
+  lia
 
 /-- The address of cell `n`: `B + 4 * rbx - A = 4 * (i0 + n)` with `B = A + 4 * (i0 + c)`, `rbx = 0 - (c - n)`. -/
 theorem negIdx_addr {B r A : BitVec 64} {c n i0 : Nat} (hB : B.toNat = A.toNat + 4 * (i0 + c))
@@ -53,7 +53,7 @@ theorem negIdx_addr {B r A : BitVec 64} {c n i0 : Nat} (hB : B.toNat = A.toNat +
   have := hb
   simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
   rw [hB, hr]
-  omega
+  lia
 
 /-! ## The two blocks -/
 
@@ -129,15 +129,15 @@ theorem mk_loop13 {L : String} {k : Nat} (hk : XInfixAt (mkBlkN13 L) k) (V : Tab
     rw [← hws, List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_take_of_lt hn,
       List.getElem?_drop]
   have hAl := A.isLt
-  have hcl : x.cs.length < 2 ^ 64 := by omega
+  have hcl : x.cs.length < 2 ^ 64 := by lia
   have hB : s.regs.r13.toBitVec.toNat = A.toNat + 4 * (i0 + x.cs.length) := by rw [h13]; exact hj
-  have hbxN : s.regs.rbx.toBitVec.toNat = 2 ^ 64 - (x.cs.length - n) := negIdx_toNat hbx (by omega) (by omega)
+  have hbxN : s.regs.rbx.toBitVec.toNat = 2 ^ 64 - (x.cs.length - n) := negIdx_toNat hbx (by lia) (by lia)
   have hoff : (s.regs.r13.toBitVec + s.regs.rbx.toBitVec * 4#64 - A).toNat = 4 * (i0 + n) :=
-    negIdx_addr hB hbxN hn (by omega)
+    negIdx_addr hB hbxN hn (by lia)
   xrun hk
   xcallHe hmk with (⟨st, img, s.regs.rax.toBitVec.toNat, (x.cs.getD n 0#32).toNat⟩ :
     ConLecheX86.F2.Prove.Store.MkApp.Args) (frame := F)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [ConLecheX86.F2.Prove.Store.MkApp.mkAppC2, callEntry, MachineData.noMem, Reg64s.get64,
       Reg64s.set64]
@@ -150,18 +150,18 @@ theorem mk_loop13 {L : String} {k : Nat} (hk : XInfixAt (mkBlkN13 L) k) (V : Tab
     rw [h14, h15]; exact hsa
   case hstk =>
     show StackAt dg (s.regs.rsp.toBitVec - 8#64)
-    exact ⟨hsr.within (by simp only [BitVec.sub_self, BitVec.toNat_zero, Nat.zero_add]; omega),
-      hsw.within (by simp only [BitVec.sub_self, BitVec.toNat_zero, Nat.zero_add]; omega)⟩
+    exact ⟨hsr.within (by simp only [BitVec.sub_self, BitVec.toNat_zero, Nat.zero_add]; lia),
+      hsw.within (by simp only [BitVec.sub_self, BitVec.toNat_zero, Nat.zero_add]; lia)⟩
   case hargs =>
     refine ⟨hok, hacc, hcd _ hcn, ?_, ?_⟩
     · show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec)).toNat = s.regs.rax.toBitVec.toNat
-      rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth]; omega
+      rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth]; lia
     · show (BitVec.setWidth 64
           (ws.getD ((s.regs.r13.toBitVec + s.regs.rbx.toBitVec * 4#64 - A).toNat / 4) 0#32)).toNat =
         (x.cs.getD n 0#32).toNat
-      rw [hoff, show 4 * (i0 + n) / 4 = i0 + n by omega, hcell, BitVec.toNat_setWidth]
+      rw [hoff, show 4 * (i0 + n) / 4 = i0 + n by lia, hcell, BitVec.toNat_setWidth]
       have := (x.cs.getD n 0#32).isLt
-      omega
+      lia
   case hend =>
     intro ra' a' s' hends hm'
     refine Runs.done (Or.inl (Or.inr ⟨⟨Or.inr (Or.inr hends.1), hends.2.2.1.trans h14,
@@ -192,14 +192,14 @@ theorem mk_loop13 {L : String} {k : Nat} (hk : XInfixAt (mkBlkN13 L) k) (V : Tab
         apply Classical.byContradiction
         intro hge
         apply hne
-        have h1 : x.cs.length - n = 1 := by omega
+        have h1 : x.cs.length - n = 1 := by lia
         rw [hbx, h1]
         decide
       xcut (.loop st' img' (n + 1))
       · refine ⟨⟨hsp, hbp, h12, h13, h14, h15, rfl, Kept.intro⟩, hal, ?_, hj, hlt1, hws, hwl, hwb, ?_, ?_, hstep,
           hok', hvok', hss', hx0.trans hX, StoreAcc2.of_grow hsa hgr', hva, hra, hsr, hsw⟩
         · show s.regs.rbx.toBitVec + 1#64 = 0#64 - BitVec.ofNat 64 (x.cs.length - (n + 1))
-          rw [negIdx_succ hbx (by omega) (by omega), show x.cs.length - n - 1 = x.cs.length - (n + 1) by omega]
+          rw [negIdx_succ hbx (by lia) (by lia), show x.cs.length - n - 1 = x.cs.length - (n + 1) by lia]
         · show (st'.decodeE s'.regs.rax.toBitVec.toNat).isSome
           rw [hdec]; rfl
         · intro c hc'
@@ -208,16 +208,16 @@ theorem mk_loop13 {L : String} {k : Nat} (hk : XInfixAt (mkBlkN13 L) k) (V : Tab
       · rw [h14, h15] at hm
         xsep hm
       · show x.cs.length - (n + 1) < x.cs.length - n
-        omega
+        lia
     ·
       have hc : s.regs.rbx.toBitVec + 1#64 = 0#64 := by assumption
       have hlast : n + 1 = x.cs.length := by
-        have := negIdx_last hbx (by omega) (by omega) hc
-        omega
+        have := negIdx_last hbx (by lia) (by lia) hc
+        lia
       refine nil_end (fun m hm => Or.inl ⟨rfl, ⟨hsp, hbp, h12, h13, h14, h15, rfl, Kept.intro⟩, hc, st', img', ?_,
         hok', hvok', hss', hx0.trans hX, ?_, StoreAcc2.of_grow hsa hgr', ?_⟩)
       · show mkAppNWF2 x.st f0 (x.cs.map (·.toNat)) = some (s'.regs.rax.toBitVec.toNat, st')
-        rw [hstep, List.drop_eq_nil_of_le (by omega), List.map_nil]
+        rw [hstep, List.drop_eq_nil_of_le (by lia), List.map_nil]
         rfl
       · exact liveE_of_decodeE (by rw [hdec]; rfl)
       · show m ⊨ _

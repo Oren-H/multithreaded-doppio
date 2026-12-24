@@ -42,15 +42,15 @@ theorem frame7 {lo r : BitVec 64} (h : lo.toNat + 56 ≤ r.toNat) :
     show (32 : Nat) = 8 + 24 from rfl, region8 _ 24 (by decide),
     show (24 : Nat) = 8 + 16 from rfl, region8 _ 16 (by decide),
     show (16 : Nat) = 8 + 8 from rfl, region8 _ 8 (by decide)]
-  have e1 : r - 56#64 + 8#64 = r - 48#64 := by bv_omega
-  have e2 : r - 48#64 + 8#64 = r - 40#64 := by bv_omega
-  have e3 : r - 40#64 + 8#64 = r - 32#64 := by bv_omega
-  have e4 : r - 32#64 + 8#64 = r - 24#64 := by bv_omega
-  have e5 : r - 24#64 + 8#64 = r - 16#64 := by bv_omega
-  have e6 : r - 16#64 + 8#64 = r - 8#64 := by bv_omega
+  have e1 : r - 56#64 + 8#64 = r - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : r - 48#64 + 8#64 = r - 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : r - 40#64 + 8#64 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : r - 32#64 + 8#64 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : r - 24#64 + 8#64 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e6 : r - 16#64 + 8#64 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e7 : r.toNat - (8 + (8 + (8 + (8 + (8 + (8 + 8)))))) - lo.toNat
       = (r - 56#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e1, e2, e3, e4, e5, e6, e7]
   simp only [sepConj_assoc]
 
@@ -81,9 +81,9 @@ theorem rdokFld {a r : BitVec 64} {N o c n : Nat} (hw : WrOK a N) (hr : r = a + 
     (hb : 8 * o + c + n ≤ N) (hN : N < 2 ^ 64) : RdOK (r + BitVec.ofNat 64 c) n := by
   refine RdOK.within_wr hw ?_
   have e : r + BitVec.ofNat 64 c - a = BitVec.ofNat 64 (8 * o + c) := by
-    rw [hr, BitVec.ofNat_add]; bv_omega
-  rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
-  omega
+    rw [hr, BitVec.ofNat_add]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
+  lia
 
 omit [XHost] in
 theorem anyHere {X B : SepProp} : X ∗ B ⊢ X ∗ anyHeap := sepConj_mono_right (entails_anyHeap _)
@@ -123,7 +123,7 @@ theorem ofNat8_ne {a c : Nat} (ha : a < 256) (hc : c < 256)
 omit [XHost] in
 /-- A 32-bit literal written to a 32-bit register, read back as 64 bits. -/
 theorem zxOfNat32 {v : Nat} (hv : v < 2 ^ 32) : (BitVec.setWidth 64 (BitVec.ofNat 32 v)).toNat = v := by
-  rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hv, Nat.mod_eq_of_lt (by omega)]
+  rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hv, Nat.mod_eq_of_lt (by lia)]
 
 /-- A load the proof states itself, handed to the stepper as an assumption. -/
 theorem wpSRd {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}
@@ -184,7 +184,7 @@ theorem args_num : ∀ (h : Handle) (acc : List Handle),
           congr 1
           funext y
           simp only [Function.comp_def]
-          omega
+          lia
         · rw [Red.appArgsAccS, Red.numArgsS, hv]
           simp only [hf, ite_false]
           rfl
@@ -230,7 +230,7 @@ theorem args_pick {cur : Handle} {acc args : List Handle} {f a : Handle} {j : Na
   obtain ⟨pre, hpre⟩ := args_suffix (st := st) f (a :: acc) args hacc
   have hl : args.length = pre.length + (j + 1) := by
     rw [hpre]; simp [hlen]
-  have : args.length - 1 - j = pre.length := by omega
+  have : args.length - 1 - j = pre.length := by lia
   rw [this, hpre, getD_mid]
 
 /-- The children of a live `lam` node are below it and live (`forall_kids2` of `Pw164Base`, for the λ node:
@@ -301,7 +301,7 @@ theorem sw32 (v : BitVec 32) : BitVec.setWidth 32 (BitVec.setWidth 64 v) = v := 
   apply BitVec.eq_of_toNat_eq
   have := v.isLt
   simp only [BitVec.toNat_setWidth]
-  omega
+  lia
 
 section LamProj
 

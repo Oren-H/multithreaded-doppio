@@ -36,7 +36,7 @@ theorem u64At_key_iff {us : List (BitVec 32)} {h f a : Nat} (hf : f < 2 ^ 32) :
   · intro he
     refine ⟨?_, ?_⟩
     · rw [← WordsU.u64At_lo us (h + 1), he, pack_loU]
-    · rw [show h + 2 = h + 1 + 1 by omega, ← WordsU.u64At_hi us (h + 1), he, pack_hiU hf]
+    · rw [show h + 2 = h + 1 + 1 by lia, ← WordsU.u64At_hi us (h + 1), he, pack_hiU hf]
   · rintro ⟨h1, h2⟩
     exact u64At_eq_packU h1 h2 hf
 
@@ -58,8 +58,8 @@ theorem max_reg {x y : BitVec 64} {f a : Nat} (hx : x.toNat = f) (hy : y.toNat =
   rw [BitVec.ult_eq_decide, h1, h2, BitVec.toNat_setWidth]
   simp only [decide_eq_true_eq]
   split
-  · rw [h2, Nat.max_eq_right (by omega)]; omega
-  · rw [h1, Nat.max_eq_left (by omega)]; omega
+  · rw [h2, Nat.max_eq_right (by lia)]; lia
+  · rw [h1, Nat.max_eq_left (by lia)]; lia
 
 /-- `cmpb $7`: the tag of a pi node. -/
 theorem tag_seven {u : BitVec 32} : BitVec.setWidth 8 u = 7#8 ↔ u.toNat % 256 = 7 := by
@@ -104,30 +104,30 @@ theorem hdrH3_eq (x y : BitVec 32) : hdrH3 x y = hdrC x y := by
   generalize (if BitVec.ult (x &&& 61440#32) (y &&& 61440#32) = true then y &&& 61440#32
     else x &&& 61440#32) = a at ej ⊢
   have e16 : (BitVec.setWidth 16 a).toNat = 4096 * j := by
-    rw [BitVec.toNat_setWidth, ej]; omega
+    rw [BitVec.toNat_setWidth, ej]; lia
   have ec : (a + 4096#32).toNat = 4096 * (j + 1) := by
-    rw [BitVec.toNat_add, ej]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_add, ej]; simp only [BitVec.toNat_ofNat]; lia
   rw [e16]
   by_cases h15 : j = 15
   · subst h15
     have : (61440#32).ult (a + 4096#32) = true := by
-      rw [BitVec.ult_eq_decide, decide_eq_true_eq, ec, hH]; omega
+      rw [BitVec.ult_eq_decide, decide_eq_true_eq, ec, hH]; lia
     simp [this]
   · have hd : decide (65536 ≤ 4096 + 4096 * j) = false := by
-      rw [decide_eq_false_iff_not]; omega
+      rw [decide_eq_false_iff_not]; lia
     have hn : (61440#32).ult (a + 4096#32) = false := by
-      rw [BitVec.ult_eq_decide, decide_eq_false_iff_not, ec, hH]; omega
+      rw [BitVec.ult_eq_decide, decide_eq_false_iff_not, ec, hH]; lia
     rw [hd, hn]
     simp only [Bool.false_eq_true, ite_false]
     apply BitVec.eq_of_toNat_eq
     rw [BitVec.toNat_setWidth, toNat_replaceLow _ _ (by decide), ec, BitVec.toNat_add, e16]
     simp only [BitVec.toNat_setWidth, ej, X86WP.Heap.fld, BitVec.toNat_ofNat]
-    have e1 : (4096 * j + 4096 % 2 ^ 16) % 2 ^ 16 = 4096 * (j + 1) := by omega
+    have e1 : (4096 * j + 4096 % 2 ^ 16) % 2 ^ 16 = 4096 * (j + 1) := by lia
     have e2 : 4096 * j % 2 ^ 64 / 2 ^ 16 % 2 ^ (64 - 16) = 0 := by
-      rw [Nat.mod_eq_of_lt (by omega : 4096 * j < 2 ^ 64)]
-      rw [Nat.div_eq_of_lt (by omega : 4096 * j < 2 ^ 16)]
+      rw [Nat.mod_eq_of_lt (by lia : 4096 * j < 2 ^ 64)]
+      rw [Nat.div_eq_of_lt (by lia : 4096 * j < 2 ^ 16)]
     rw [e1, e2]
-    omega
+    lia
 
 theorem rng3_eq (y : BitVec 32) :
     (if BitVec.ult (y - 65536#32) 4294836224#32 = false then y else y - 65536#32) =
@@ -138,24 +138,24 @@ theorem rng3_eq (y : BitVec 32) :
     rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]
   by_cases h1 : y.toNat < 65536
   · have c1 : BitVec.ult (y - 65536#32) 4294836224#32 = false := by
-      rw [BitVec.ult_eq_decide, decide_eq_false_iff_not, hs]; simp only [BitVec.toNat_ofNat]; omega
+      rw [BitVec.ult_eq_decide, decide_eq_false_iff_not, hs]; simp only [BitVec.toNat_ofNat]; lia
     have c2 : BitVec.ult y 4294901760#32 = true := by
-      rw [BitVec.ult_eq_decide, decide_eq_true_eq]; simp only [BitVec.toNat_ofNat]; omega
+      rw [BitVec.ult_eq_decide, decide_eq_true_eq]; simp only [BitVec.toNat_ofNat]; lia
     have c3 : BitVec.ult y 65536#32 = true := by
-      rw [BitVec.ult_eq_decide, decide_eq_true_eq]; simp only [BitVec.toNat_ofNat]; omega
+      rw [BitVec.ult_eq_decide, decide_eq_true_eq]; simp only [BitVec.toNat_ofNat]; lia
     rw [c1, c2, c3]; simp
   · by_cases h2 : y.toNat < 4294901760
     · have c1 : BitVec.ult (y - 65536#32) 4294836224#32 = true := by
-        rw [BitVec.ult_eq_decide, decide_eq_true_eq, hs]; simp only [BitVec.toNat_ofNat]; omega
+        rw [BitVec.ult_eq_decide, decide_eq_true_eq, hs]; simp only [BitVec.toNat_ofNat]; lia
       have c2 : BitVec.ult y 4294901760#32 = true := by
-        rw [BitVec.ult_eq_decide, decide_eq_true_eq]; simp only [BitVec.toNat_ofNat]; omega
+        rw [BitVec.ult_eq_decide, decide_eq_true_eq]; simp only [BitVec.toNat_ofNat]; lia
       have c3 : BitVec.ult y 65536#32 = false := by
-        rw [BitVec.ult_eq_decide, decide_eq_false_iff_not]; simp only [BitVec.toNat_ofNat]; omega
+        rw [BitVec.ult_eq_decide, decide_eq_false_iff_not]; simp only [BitVec.toNat_ofNat]; lia
       rw [c1, c2, c3]; simp
     · have c1 : BitVec.ult (y - 65536#32) 4294836224#32 = false := by
-        rw [BitVec.ult_eq_decide, decide_eq_false_iff_not, hs]; simp only [BitVec.toNat_ofNat]; omega
+        rw [BitVec.ult_eq_decide, decide_eq_false_iff_not, hs]; simp only [BitVec.toNat_ofNat]; lia
       have c2 : BitVec.ult y 4294901760#32 = false := by
-        rw [BitVec.ult_eq_decide, decide_eq_false_iff_not]; simp only [BitVec.toNat_ofNat]; omega
+        rw [BitVec.ult_eq_decide, decide_eq_false_iff_not]; simp only [BitVec.toNat_ofNat]; lia
       rw [c1, c2]; simp
 
 /-- `leal -65536(%r10), %r11d` on a zero-extended 32-bit `y`: the low half of the 64-bit difference. -/
@@ -163,7 +163,7 @@ theorem lea_sub32 (y : BitVec 32) : BitVec.setWidth 32 (BitVec.setWidth 64 y - 6
   apply BitVec.eq_of_toNat_eq
   have hy := y.isLt
   simp only [BitVec.toNat_setWidth, BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The second child's header unit `y` less one range step (`0x10000`) modulo `2^32`, kept as `y` when the
 subtraction borrows (`y < 0x10000`: range 0) or when `y ≥ 0xFFFF0000` (range saturated): its high half is the
@@ -174,43 +174,43 @@ theorem predL_toNat (y : BitVec 32) :
       lbrPred (y.toNat / 65536 % 65536) := by
   have hy := y.isLt
   unfold lbrPred satLbr
-  have e : y.toNat / 65536 % 65536 = y.toNat / 65536 := Nat.mod_eq_of_lt (by omega)
+  have e : y.toNat / 65536 % 65536 = y.toNat / 65536 := Nat.mod_eq_of_lt (by lia)
   rw [e]
   by_cases h1 : y.toNat < 4294901760
   · have c1 : BitVec.ult y 4294901760#32 = true := by
-      rw [BitVec.ult_eq_decide, decide_eq_true_eq, BitVec.toNat_ofNat]; omega
+      rw [BitVec.ult_eq_decide, decide_eq_true_eq, BitVec.toNat_ofNat]; lia
     rw [c1]
     simp only [Bool.true_eq_false, ite_false]
     by_cases h2 : y.toNat < 65536
     · have c2 : BitVec.ult y 65536#32 = true := by
-        rw [BitVec.ult_eq_decide, decide_eq_true_eq, BitVec.toNat_ofNat]; omega
+        rw [BitVec.ult_eq_decide, decide_eq_true_eq, BitVec.toNat_ofNat]; lia
       rw [ite_eq_left c2]
-      split <;> omega
+      split <;> lia
     · have c2 : BitVec.ult y 65536#32 = false := by
-        rw [BitVec.ult_eq_decide, decide_eq_false_iff_not, BitVec.toNat_ofNat]; omega
+        rw [BitVec.ult_eq_decide, decide_eq_false_iff_not, BitVec.toNat_ofNat]; lia
       rw [c2]
       simp only [Bool.false_eq_true, ite_false]
       rw [BitVec.toNat_sub, BitVec.toNat_ofNat]
-      split <;> omega
+      split <;> lia
   · have c1 : BitVec.ult y 4294901760#32 = false := by
-      rw [BitVec.ult_eq_decide, decide_eq_false_iff_not, BitVec.toNat_ofNat]; omega
+      rw [BitVec.ult_eq_decide, decide_eq_false_iff_not, BitVec.toNat_ofNat]; lia
     rw [ite_eq_left c1]
-    split <;> omega
+    split <;> lia
 
 /-- The larger, as 32-bit words, of `P` and `x` has as high half the larger of the two high halves. -/
 theorem maxL_toNat (x P : BitVec 32) :
     (if BitVec.ult P x = true then x else P).toNat / 65536 = max (x.toNat / 65536 % 65536) (P.toNat / 65536) := by
   have hx := x.isLt
   have hP := P.isLt
-  have e : x.toNat / 65536 % 65536 = x.toNat / 65536 := Nat.mod_eq_of_lt (by omega)
+  have e : x.toNat / 65536 % 65536 = x.toNat / 65536 := Nat.mod_eq_of_lt (by lia)
   rw [e]
   split
   · rename_i h
     rw [BitVec.ult_eq_decide, decide_eq_true_eq] at h
-    rw [Nat.max_def]; split <;> omega
+    rw [Nat.max_def]; split <;> lia
   · rename_i h
     rw [BitVec.ult_eq_decide, decide_eq_true_eq] at h
-    rw [Nat.max_def]; split <;> omega
+    rw [Nat.max_def]; split <;> lia
 
 /-- The range half the miss block leaves in `r11`: `max(range x, satPred(range y))`. -/
 theorem rangeL_toNat (x y : BitVec 32) :
@@ -229,10 +229,10 @@ theorem hdrL3_gen (tg : Nat) (htg : tg < 8) (x y P : BitVec 32)
   have hm : max (x.toNat / 65536 % 65536) (lbrPred (y.toNat / 65536 % 65536)) < 65536 := by
     have h1 : x.toNat / 65536 % 65536 < 65536 := Nat.mod_lt _ (by decide)
     have h2 := lbrPred_lt (Nat.mod_lt (y.toNat / 65536) (by decide : 0 < 65536))
-    rw [Nat.max_def]; split <;> omega
+    rw [Nat.max_def]; split <;> lia
   obtain ⟨k, hk, ec⟩ := hdrC_toNat x y
-  have htg' : (BitVec.ofNat 32 tg).toNat = tg := by rw [BitVec.toNat_ofNat]; omega
-  have hR := ConLecheX86.Hand.F2.HdrMask5.word_toNat5 x y (hdrRB x y) (hdrC x y) (BitVec.ofNat 32 tg) (hdrRB_toNat x y) hm ec hk (by omega)
+  have htg' : (BitVec.ofNat 32 tg).toNat = tg := by rw [BitVec.toNat_ofNat]; lia
+  have hR := ConLecheX86.Hand.F2.HdrMask5.word_toNat5 x y (hdrRB x y) (hdrC x y) (BitVec.ofNat 32 tg) (hdrRB_toNat x y) hm ec hk (by lia)
   rw [zext_toNat, htg'] at hR
   have e : ConLecheX86.Hand.F2.HdrBin5.hdrBin5 (BitVec.ofNat 32 tg) x y =
       (((x ||| y) &&& 3840#32 ||| hdrRB x y) ||| hdrC x y) ||| BitVec.ofNat 32 tg := rfl
@@ -243,23 +243,23 @@ theorem hdrL3_gen (tg : Nat) (htg : tg < 8) (x y P : BitVec 32)
     rw [BitVec.toNat_and, BitVec.toNat_or]
     have h3840 : (3840#32).toNat = (2 ^ 4 - 1) <<< 8 := by decide
     rw [h3840, and_mask]
-    omega
+    lia
   have hg : (x.toNat ||| y.toNat) / 2 ^ 8 % 2 ^ 4 < 16 := Nat.mod_lt _ (by decide)
   generalize (x.toNat ||| y.toNat) / 2 ^ 8 % 2 ^ 4 = g at hF hg ⊢
   have hS : (BitVec.setWidth 64 ((x ||| y) &&& 3840#32) + BitVec.setWidth 64 (hdrC x y) +
       BitVec.ofNat 64 tg).toNat = 256 * g + 4096 * k + tg := by
     simp only [BitVec.toNat_add, BitVec.toNat_setWidth, hF, ec, BitVec.toNat_ofNat]
-    omega
+    lia
   have hPl := P.isLt
   rw [BitVec.toNat_setWidth, toNat_replaceLow _ _ (by decide), BitVec.toNat_setWidth, hS,
     BitVec.toNat_setWidth]
   simp only [X86WP.Heap.fld]
-  have e1 : (256 * g + 4096 * k + tg) % 2 ^ 16 = 256 * g + 4096 * k + tg := Nat.mod_eq_of_lt (by omega)
+  have e1 : (256 * g + 4096 * k + tg) % 2 ^ 16 = 256 * g + 4096 * k + tg := Nat.mod_eq_of_lt (by lia)
   have e2 : P.toNat % 2 ^ 64 / 2 ^ 16 % 2 ^ (64 - 16) = P.toNat / 65536 := by
-    rw [Nat.mod_eq_of_lt (by omega : P.toNat < 2 ^ 64)]
-    exact Nat.mod_eq_of_lt (by omega)
+    rw [Nat.mod_eq_of_lt (by lia : P.toNat < 2 ^ 64)]
+    exact Nat.mod_eq_of_lt (by lia)
   rw [e1, e2, hP]
-  omega
+  lia
 
 /-- The header unit of a new binder node with tag `tg`, in the form the symbolic run of the miss block leaves in
 memory, is `hdrBin5` (mask `0xF00`). -/
@@ -352,20 +352,20 @@ theorem key_regs_add {x y : BitVec 64} {f a : Nat} (hx : x.toNat = f) (hy : y.to
     (ha : a < 2 ^ 32) : y <<< 32 + x = pack f a := by
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_add, BitVec.toNat_shiftLeft, hx, hy, pack_toNat hf ha, Nat.shiftLeft_eq,
-    Nat.mod_eq_of_lt (by omega : a * 2 ^ 32 < 2 ^ 64)]
-  omega
+    Nat.mod_eq_of_lt (by lia : a * 2 ^ 32 < 2 ^ 64)]
+  lia
 
 omit [XHost] in
 /-- The second child shifted up by 32 bits (`shlq $32, %rsi`). -/
 theorem shl32_toNat {y : BitVec 64} {a : Nat} (hy : y.toNat = a) (ha : a < 2 ^ 32) :
     (y <<< 32).toNat = a * 2 ^ 32 := by
-  rw [BitVec.toNat_shiftLeft, hy, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (by omega)]
+  rw [BitVec.toNat_shiftLeft, hy, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (by lia)]
 
 omit [XHost] in
 /-- The second child shifted back (`shrq $32, %rsi`). -/
 theorem shr32_toNat {y : BitVec 64} {a : Nat} (hy : y.toNat = a * 2 ^ 32) : (y >>> 32).toNat = a := by
   rw [BitVec.toNat_ushiftRight, hy, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 omit [XHost] in
 /-- The probe count after an occupied slot that is not the node: the path has an empty slot further on. -/
@@ -390,13 +390,13 @@ theorem room_sub1 {L C : Nat} (h : C < L) (h2 : L < 2 ^ 64) :
     BitVec.ofNat 64 (L - C) - 1#64 = BitVec.ofNat 64 (L - (C + 1)) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- The miss block's `jb` not taken: the room word `limit - count` is not zero, so `count < limit`. -/
 theorem room_pos {L C : Nat} (h : (BitVec.ofNat 64 (L - C)).ult 1#64 = false) (h2 : L < 2 ^ 64) : C < L := by
   simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at h
   have : (1#64).toNat = 1 := by decide
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.Store.MkPi

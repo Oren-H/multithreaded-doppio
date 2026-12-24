@@ -44,8 +44,8 @@ def lcMem (x : LrArgs V (lvSide p)) (B S : BitVec 64) (img : StoreImg2) (vi : V.
 omit [XHost] in
 theorem pins_eq (B : BitVec 64) : (p.pin ↦₆₄* p.words B) = (p.pin ↦₆₄ p.w0) ∗ (((p.pin + 8#64) ↦₆₄ (B + BitVec.ofNat 64 (4 * (p.usn + 4)))) ∗
     (((p.pin + 16#64) ↦₆₄ keyW p.usn p.ks.length) ∗ ((p.pin + 24#64) ↦₆₄ BitVec.ofNat 64 p.L))) := by
-  have e1 : p.pin + 8#64 + 8#64 = p.pin + 16#64 := by bv_omega
-  have e2 : p.pin + 16#64 + 8#64 = p.pin + 24#64 := by bv_omega
+  have e1 : p.pin + 8#64 + 8#64 = p.pin + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : p.pin + 16#64 + 8#64 = p.pin + 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   simp only [PinP.words, pointsToWords64_cons, pointsToWords64_nil, sepConj_emp, e1, e2]
 
 theorem lcMem_eq (x : LrArgs V (lvSide p)) (B S : BitVec 64) (c : LSt V (lvSide p)) (hl : c.lxw.length = 4194304) :
@@ -88,8 +88,8 @@ theorem LcG.low (G : LcG dm dd x t) : (lowB dm x).toNat = x.lim.toNat - (48 + dm
   unfold cStackSlack at hs ⊢
   have e : (lowB dm x).toNat = x.lim.toNat - (48 + dm) := by
     have := x.lim.isLt
-    unfold lowB; rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  rw [e]; omega
+    unfold lowB; rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  rw [e]; lia
 
 /-- The reservation: the area the callees are given, and what lies below it. -/
 theorem LcG.split (G : LcG dm dd x t) : memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 dd) dd =
@@ -99,7 +99,7 @@ theorem LcG.split (G : LcG dm dd x t) : memRegion (t.regs.rsp.toBitVec - BitVec.
   have e : t.regs.rsp.toBitVec - BitVec.ofNat 64 (t.regs.rsp.toBitVec.toNat - (lowB dm x).toNat) = lowB dm x := by
     apply BitVec.eq_of_toNat_eq
     have := t.regs.rsp.toBitVec.isLt
-    rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e]; rfl
 
 /-- The area may be written. -/
@@ -109,10 +109,10 @@ theorem LcG.area (G : LcG dm dd x t) : StackArea (lowB dm x) t.regs.rsp.toBitVec
   have hal := G.al
   have hr := t.regs.rsp.toBitVec.isLt
   have hl := (lowB dm x).isLt
-  refine ⟨by omega, by omega, G.stk.2.within ?_⟩
+  refine ⟨by lia, by lia, G.stk.2.within ?_⟩
   have e : (lowB dm x - (t.regs.rsp.toBitVec - BitVec.ofNat 64 dd)).toNat = dd - (t.regs.rsp.toBitVec.toNat - (lowB dm x).toNat) := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  rw [e]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  rw [e]; lia
 
 end
 
@@ -180,7 +180,7 @@ theorem w0_zero_iff {ws : List (BitVec 64)} (h : PinOK p ws) (hp : p.pooled = tr
   obtain ⟨h1, ⟨-, -, -, hne⟩, -, -⟩ := h hp
   intro h0
   apply hne
-  rw [show 4 * (p.pa - 1) + 4 = 4 * p.pa by omega]
+  rw [show 4 * (p.pa - 1) + 4 = 4 * p.pa by lia]
   unfold PinP.w0 at h0
   rw [if_pos hp] at h0
   rw [h0]; rfl

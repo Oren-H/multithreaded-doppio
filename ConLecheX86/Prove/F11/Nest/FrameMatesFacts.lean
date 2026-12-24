@@ -35,11 +35,11 @@ theorem go_length_le (C : Handle) : ∀ (l out : List Handle),
     split
     · have h := go_length_le C ns out
       simp only [List.length_cons]
-      omega
+      lia
     · have h := go_length_le C ns (out ++ [n])
       simp only [List.length_append, List.length_singleton] at h
       simp only [List.length_cons]
-      omega
+      lia
 
 theorem go_mem (C : Handle) : ∀ (l out : List Handle) (h : Handle),
     h ∈ nestFrameMates.go C l out → h ∈ out ∨ h ∈ l

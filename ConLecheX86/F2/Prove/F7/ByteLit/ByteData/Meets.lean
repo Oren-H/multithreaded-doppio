@@ -18,7 +18,7 @@ theorem byte_lit_data_meets_code [XHost] (V : KView) {k : Nat} (hk : XInfixAt co
     (happ : (mkAppK V nc).Meets 0 (Kraken.Labels.label! "st_mk_app")) (hview : LitView V) :
     (byteDataK V nd).Meets 0 (Kraken.Labels.label! "byte_lit_data") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   simp only [byteDataK, rmC, KnotWords, LimitCell, FuelCell, TowerCell, BitVec.sub_zero,
     memRegion_zero, emp_sepConj] at hmem

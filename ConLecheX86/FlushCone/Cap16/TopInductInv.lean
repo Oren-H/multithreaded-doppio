@@ -23,11 +23,11 @@ theorem crec_ctor {ws : List (BitVec 64)} {o : Nat} {w : BitVec 32} (hj : valJ o
   obtain ⟨h0, h1, h2, h3, k1, k2, k3, k4⟩ := hc
   have hl : InTile ws o (fld (ws.getD (o + 1) 0) 32 32) (listWords cv.lps.length) := ht.2.1
   refine ⟨h0, ?_, ?_, ?_, ?_, w_hi hj, ?_, ?_⟩
-  · rw [w_out hj (o + 1) (by omega)]; exact h1
-  · rw [w_out hj (o + 1) (by omega)]; exact ListAt.frame h2 (w_agree hj hl (by omega))
+  · rw [w_out hj (o + 1) (by lia)]; exact h1
+  · rw [w_out hj (o + 1) (by lia)]; exact ListAt.frame h2 (w_agree hj hl (by lia))
   · rw [w_lo hj]; exact h3
-  · rw [w_out hj o (by omega)]; exact k1
-  · rw [w_out hj (o + 3) (by omega)]; exact k3
-  · rw [w_out hj (o + 3) (by omega)]; exact k4
+  · rw [w_out hj o (by lia)]; exact k1
+  · rw [w_out hj (o + 3) (by lia)]; exact k3
+  · rw [w_out hj (o + 3) (by lia)]; exact k4
 
 end ConLecheX86.Prove.Cap16.TopValue

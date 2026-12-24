@@ -57,9 +57,9 @@ theorem r_bd {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) (nd
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
     rw [← hB']; exact hacc.1.2.1
   simp only [handle_eq] at he32 hspan hsi
-  have hslt : s.regs.rsi.toBitVec.toNat < x.x.img.us.length := by omega
-  have hslt1 : s.regs.rsi.toBitVec.toNat + 1 < x.x.img.us.length := by omega
-  have hslt2 : s.regs.rsi.toBitVec.toNat + 2 < x.x.img.us.length := by omega
+  have hslt : s.regs.rsi.toBitVec.toNat < x.x.img.us.length := by lia
+  have hslt1 : s.regs.rsi.toBitVec.toNat + 1 < x.x.img.us.length := by lia
+  have hslt2 : s.regs.rsi.toBitVec.toNat + 2 < x.x.img.us.length := by lia
   simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2]
   simp only [hS', hB']
   xrun hk
@@ -78,7 +78,7 @@ theorem r_bd {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) (nd
     · simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2, emp_sepConj]
       simp only [hS', hB']
       xsep hm
-    · simp only [ph, Handle]; omega
+    · simp only [ph, Handle]; lia
   ·
     have hb : BitVec.setWidth 8 (x.x.img.us.getD
         s.regs.rsi.toBitVec.toNat 0#32) = 7#8 := by assumption
@@ -94,17 +94,17 @@ theorem r_bd {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) (nd
     obtain ⟨kk', rfl⟩ : ∃ j, kk = j + 1 := by
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hc1
       have h1 : (1#64).toNat = 1 := rfl
-      exact ⟨kk - 1, by omega⟩
+      exact ⟨kk - 1, by lia⟩
     xcut (.bd bb kk' n md φc)
     · refine ⟨hhot, ldU hsi hpk.2 hbb32, ?_, h10, hn32, hlbb, hout,
         hinv.trans (bind_congr (bind_congr (bd_succ hv)))⟩
       show (s.regs.rcx.toBitVec - 1#64).toNat = kk'
-      have h2 := ConLecheX86.Prove.F5.Spine.sub1_toNat hcx (by omega)
-      omega
+      have h2 := ConLecheX86.Prove.F5.Spine.sub1_toNat hcx (by lia)
+      lia
     · simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2, emp_sepConj]
       simp only [hS', hB']
       xsep hm
-    · simp only [ph, Handle]; omega
+    · simp only [ph, Handle]; lia
   ·
     have hb : BitVec.setWidth 8 (x.x.img.us.getD
         s.regs.rsi.toBitVec.toNat 0#32) = 7#8 := by assumption
@@ -120,7 +120,7 @@ theorem r_bd {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) (nd
     obtain rfl : kk = 0 := by
       simp only [BitVec.ult, decide_eq_true_eq] at hc1
       have h1 : (1#64).toNat = 1 := rfl
-      omega
+      lia
     xcut (.peel ty n none md φc)
     · refine ⟨hhot, ldU hsi hpk.1 hty32, h10, hn32, hlty, hout, rfl, hinv.trans ?_⟩
       rw [bind_assoc_run, bind_run (bd_zero hv)]
@@ -128,7 +128,7 @@ theorem r_bd {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) (nd
     · simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2, emp_sepConj]
       simp only [hS', hB']
       xsep hm
-    · simp only [ph, pl, Handle]; omega
+    · simp only [ph, pl, Handle]; lia
 
 /-- **`prop_pw__peel`**: no binder left takes the shortcut, else the peel's loop. -/
 theorem r_peel {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) (nd : Nat)
@@ -147,7 +147,7 @@ theorem r_peel {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) (
     xcut (.peel0 ee inn md φc)
     · exact ⟨hhot, hsi, hb, hlive, hout, hin, hinv⟩
     · exact hm
-    · simp only [ph, pl]; omega
+    · simp only [ph, pl]; lia
   ·
     have hb : (s.regs.r10.toBitVec == 0#64) = false := by assumption
     have hk0 : kp ≠ 0 := by
@@ -159,7 +159,7 @@ theorem r_peel {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) (
     xcut (.peelK ee kp inn md φc)
     · exact ⟨⟨hhot, hsi, h10, hk32, hlive, hout, hin, hinv⟩, hk0⟩
     · exact hm
-    · simp only [ph, pl]; omega
+    · simp only [ph, pl]; lia
 
 /-- **`prop_pw__peel_k`**: one ∀ peeled per round; a term that is not a ∀ goes to the unwrap. -/
 theorem r_peelK {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) (nd : Nat)
@@ -179,10 +179,10 @@ theorem r_peelK {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) 
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
     rw [← hB']; exact hacc.1.2.1
   simp only [handle_eq] at he32 hspan hsi
-  have hslt : s.regs.rsi.toBitVec.toNat < x.x.img.us.length := by omega
-  have hslt1 : s.regs.rsi.toBitVec.toNat + 1 < x.x.img.us.length := by omega
-  have hslt2 : s.regs.rsi.toBitVec.toNat + 2 < x.x.img.us.length := by omega
-  obtain ⟨kp', rfl⟩ : ∃ j, kp = j + 1 := ⟨kp - 1, by omega⟩
+  have hslt : s.regs.rsi.toBitVec.toNat < x.x.img.us.length := by lia
+  have hslt1 : s.regs.rsi.toBitVec.toNat + 1 < x.x.img.us.length := by lia
+  have hslt2 : s.regs.rsi.toBitVec.toNat + 2 < x.x.img.us.length := by lia
+  obtain ⟨kp', rfl⟩ : ∃ j, kp = j + 1 := ⟨kp - 1, by lia⟩
   simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2]
   simp only [hS', hB']
   xrun hk
@@ -197,7 +197,7 @@ theorem r_peelK {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) 
     · simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2, emp_sepConj]
       simp only [hS', hB']
       xsep hm
-    · simp only [ph, pl]; omega
+    · simp only [ph, pl]; lia
   ·
     have hb : BitVec.setWidth 8 (x.x.img.us.getD
         s.regs.rsi.toBitVec.toNat 0#32) = 7#8 := by assumption
@@ -217,15 +217,15 @@ theorem r_peelK {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) 
       rw [he] at h1
       simp at h1
     xcut (.peelK bb kp' inn md φc)
-    · refine ⟨⟨hhot, ldU hsi hpk.2 hbb32, ?_, by omega, hlbb, hout, hin,
+    · refine ⟨⟨hhot, ldU hsi hpk.2 hbb32, ?_, by lia, hlbb, hout, hin,
         hinv.trans (bind_congr (peel_pi hv))⟩, hne⟩
       show (s.regs.r10.toBitVec - 1#64).toNat = kp'
-      have h2 := ConLecheX86.Prove.F5.Spine.sub1_toNat h10 (by omega)
-      omega
+      have h2 := ConLecheX86.Prove.F5.Spine.sub1_toNat h10 (by lia)
+      lia
     · simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2, emp_sepConj]
       simp only [hS', hB']
       xsep hm
-    · simp only [ph, pl]; omega
+    · simp only [ph, pl]; lia
   ·
     have hb : BitVec.setWidth 8 (x.x.img.us.getD
         s.regs.rsi.toBitVec.toNat 0#32) = 7#8 := by assumption
@@ -241,7 +241,7 @@ theorem r_peelK {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) 
     obtain rfl : kp' = 0 := by
       rw [h1] at h10
       have h2 : (1#64).toNat = 1 := rfl
-      omega
+      lia
     xcut (.peel0 bb inn md φc)
     · refine ⟨hhot, ldU hsi hpk.2 hbb32, ?_, hlbb, hout, hin,
         hinv.trans (bind_congr (peel_pi hv))⟩
@@ -250,7 +250,7 @@ theorem r_peelK {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) 
     · simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2, emp_sepConj]
       simp only [hS', hB']
       xsep hm
-    · simp only [ph, pl]; omega
+    · simp only [ph, pl]; lia
 
 /-- **`prop_pw__peel0`**: a sort goes to the residual without the unwrap (`unwrapIdDefsH 4 (sort u)` is
 `sort u`), anything else to the unwrap. -/
@@ -271,9 +271,9 @@ theorem r_peel0 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) 
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
     rw [← hB']; exact hacc.1.2.1
   simp only [handle_eq] at he32 hspan hsi
-  have hslt : s.regs.rsi.toBitVec.toNat < x.x.img.us.length := by omega
-  have hslt1 : s.regs.rsi.toBitVec.toNat + 1 < x.x.img.us.length := by omega
-  have hslt2 : s.regs.rsi.toBitVec.toNat + 2 < x.x.img.us.length := by omega
+  have hslt : s.regs.rsi.toBitVec.toNat < x.x.img.us.length := by lia
+  have hslt1 : s.regs.rsi.toBitVec.toNat + 1 < x.x.img.us.length := by lia
+  have hslt2 : s.regs.rsi.toBitVec.toNat + 2 < x.x.img.us.length := by lia
   have h10' : s.regs.r10.toBitVec.toNat = 0 := by rw [h10]; rfl
   simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2]
   simp only [hS', hB']
@@ -298,16 +298,16 @@ theorem r_peel0 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) 
     · simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2, emp_sepConj]
       simp only [hS', hB']
       xsep hm
-    · simp only [ph, pl]; omega
+    · simp only [ph, pl]; lia
   ·
     have hb : (BitVec.setWidth 8 (x.x.img.us.getD
         s.regs.rsi.toBitVec.toNat 0#32) == 3#8) = false := by assumption
     xcut (.uw0 ee 0 inn md φc)
-    · exact ⟨hhot, hsi, h10', by omega, hlive, hout, hin, hinv⟩
+    · exact ⟨hhot, hsi, h10', by lia, hlive, hout, hin, hinv⟩
     · simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2, emp_sepConj]
       simp only [hS', hB']
       xsep hm
-    · simp only [ph, pl]; omega
+    · simp only [ph, pl]; lia
 
 /-- **`prop_pw__uw0`**: the unwrap's fuel, fresh (4) at every peel site. -/
 theorem r_uw0 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) (nd : Nat)
@@ -321,9 +321,9 @@ theorem r_uw0 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) (n
     ⟨hsp, hdf, hkept, hsaved, h14, h15, hal, hneed, harea, hlim, hφt, hrep, hacc, hφc⟩
   xrun hk
   xcut (.uw ee 4 kp inn md φc)
-  · exact ⟨hhot, hsi, h10, hk32, rfl, by omega, by omega, hlive, hout, hin, hinv⟩
+  · exact ⟨hhot, hsi, h10, hk32, rfl, by lia, by lia, hlive, hout, hin, hinv⟩
   · exact hm
-  · simp only [ph, pl]; omega
+  · simp only [ph, pl]; lia
 
 /-- **`prop_pw__uw_done`**: the unwrapped term. `r10 = 0` goes to the residual, a ∀ peels one more
 binder, anything else is 0. -/
@@ -344,9 +344,9 @@ theorem r_uwDone {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k)
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
     rw [← hB']; exact hacc.1.2.1
   simp only [handle_eq] at he32 hspan hsi
-  have hslt : s.regs.rsi.toBitVec.toNat < x.x.img.us.length := by omega
-  have hslt1 : s.regs.rsi.toBitVec.toNat + 1 < x.x.img.us.length := by omega
-  have hslt2 : s.regs.rsi.toBitVec.toNat + 2 < x.x.img.us.length := by omega
+  have hslt : s.regs.rsi.toBitVec.toNat < x.x.img.us.length := by lia
+  have hslt1 : s.regs.rsi.toBitVec.toNat + 1 < x.x.img.us.length := by lia
+  have hslt2 : s.regs.rsi.toBitVec.toNat + 2 < x.x.img.us.length := by lia
   simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2]
   simp only [hS', hB']
   xrun hk
@@ -360,7 +360,7 @@ theorem r_uwDone {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k)
     · simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2, emp_sepConj]
       simp only [hS', hB']
       xsep hm
-    · simp only [ph, pl]; omega
+    · simp only [ph, pl]; lia
   ·
     have h0 : (s.regs.r10.toBitVec == 0#64) = false := by assumption
     have hb : (BitVec.setWidth 8 (x.x.img.us.getD
@@ -373,7 +373,7 @@ theorem r_uwDone {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k)
       have he0 : s.regs.r10.toBitVec = 0#64 := BitVec.eq_of_toNat_eq (by rw [h10]; rfl)
       rw [he0] at h0
       simp at h0
-    obtain ⟨kp', rfl⟩ : ∃ j, kp = j + 1 := ⟨kp - 1, by omega⟩
+    obtain ⟨kp', rfl⟩ : ∃ j, kp = j + 1 := ⟨kp - 1, by lia⟩
     xcut (.r0 φc)
     · refine ⟨?_, OutOK.key hout⟩
       refine ⟨hhot, hinv.trans ?_⟩
@@ -382,7 +382,7 @@ theorem r_uwDone {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k)
     · simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2, emp_sepConj]
       simp only [hS', hB']
       xsep hm
-    · simp only [ph, pl]; omega
+    · simp only [ph, pl]; lia
   ·
     have h0 : (s.regs.r10.toBitVec == 0#64) = false := by assumption
     have hb : BitVec.setWidth 8 (x.x.img.us.getD
@@ -402,7 +402,7 @@ theorem r_uwDone {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k)
       have he0 : s.regs.r10.toBitVec = 0#64 := BitVec.eq_of_toNat_eq (by rw [h10]; rfl)
       rw [he0] at h0
       simp at h0
-    obtain ⟨kp', rfl⟩ : ∃ j, kp = j + 1 := ⟨kp - 1, by omega⟩
+    obtain ⟨kp', rfl⟩ : ∃ j, kp = j + 1 := ⟨kp - 1, by lia⟩
     have hne : kp' ≠ 0 := by
       intro he
       subst he
@@ -410,15 +410,15 @@ theorem r_uwDone {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k)
       rw [he1] at h1
       simp at h1
     xcut (.peelK bb kp' inn md φc)
-    · refine ⟨⟨hhot, ldU hsi hpk.2 hbb32, ?_, by omega, hlbb, hout, hin,
+    · refine ⟨⟨hhot, ldU hsi hpk.2 hbb32, ?_, by lia, hlbb, hout, hin,
         hinv.trans (bind_congr (aUW_pi hv))⟩, hne⟩
       show (s.regs.r10.toBitVec - 1#64).toNat = kp'
-      have h2 := ConLecheX86.Prove.F5.Spine.sub1_toNat h10 (by omega)
-      omega
+      have h2 := ConLecheX86.Prove.F5.Spine.sub1_toNat h10 (by lia)
+      lia
     · simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2, emp_sepConj]
       simp only [hS', hB']
       xsep hm
-    · simp only [ph, pl]; omega
+    · simp only [ph, pl]; lia
   ·
     have h0 : (s.regs.r10.toBitVec == 0#64) = false := by assumption
     have hb : BitVec.setWidth 8 (x.x.img.us.getD
@@ -435,7 +435,7 @@ theorem r_uwDone {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k)
     obtain rfl : kp = 1 := by
       rw [h1] at h10
       have h2 : (1#64).toNat = 1 := rfl
-      omega
+      lia
     xcut (.peel0 bb inn md φc)
     · refine ⟨hhot, ldU hsi hpk.2 hbb32, ?_, hlbb, hout, hin,
         hinv.trans (bind_congr (aUW_pi hv))⟩
@@ -444,7 +444,7 @@ theorem r_uwDone {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k)
     · simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2, emp_sepConj]
       simp only [hS', hB']
       xsep hm
-    · simp only [ph, pl]; omega
+    · simp only [ph, pl]; lia
 
 /-- **`prop_pw__res`**: the tag of the unwrapped term. A sort falls into `prop_pw__res_sort`; anything
 else makes `residualLH` answer `none`, which `ikM` and `HK` carry through to the answer `none`. -/
@@ -465,7 +465,7 @@ theorem r_res {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) (n
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
     rw [← hB']; exact hacc.1.2.1
   simp only [handle_eq] at he32 hspan hsi
-  have hslt : s.regs.rsi.toBitVec.toNat < x.x.img.us.length := by omega
+  have hslt : s.regs.rsi.toBitVec.toNat < x.x.img.us.length := by lia
   have hassoc : Goal (KView.withEnv W) x
       = (residualLH (some ee) >>= fun o => ikM inn o >>= HK md) x.σ :=
     hinv.trans (bind_assoc_run _ _ _)
@@ -485,7 +485,7 @@ theorem r_res {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) (n
     · simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2, emp_sepConj]
       simp only [hS', hB']
       xsep hm
-    · simp only [ph]; omega
+    · simp only [ph]; lia
   ·
     have hb : BitVec.setWidth 8 (x.x.img.us.getD
         s.regs.rsi.toBitVec.toNat 0#32) = 3#8 := by assumption
@@ -498,7 +498,7 @@ theorem r_res {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) (n
     · simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2, emp_sepConj]
       simp only [hS', hB']
       xsep hm
-    · simp only [ph]; omega
+    · simp only [ph]; lia
 
 namespace R5L
 
@@ -673,18 +673,18 @@ theorem r_resSort {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k
   have hsprsp : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec := by rw [hsp]
   have hareas : StackArea x.lo s.regs.rsp.toBitVec := by rw [hsprsp]; exact harea
   have halt : s.regs.rsp.toBitVec.toNat % 16 = 8 := by rw [hsprsp]; exact hal
-  have h32 : x.lo.toNat + 32 ≤ s.regs.rsp.toBitVec.toNat := by rw [hsprsp]; omega
+  have h32 : x.lo.toNat + 32 ≤ s.regs.rsp.toBitVec.toNat := by rw [hsprsp]; lia
   have hr8 : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 :=
-    rsp_sub8_toNat _ (by omega)
+    rsp_sub8_toNat _ (by lia)
   have hr16 : (s.regs.rsp.toBitVec - 8#64 - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 16 := by
-    rw [rsp_sub8_toNat _ (by rw [hr8]; omega), hr8]
-    omega
-  have h8a : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by omega
-  have h24a : x.lo.toNat + 24 ≤ s.regs.rsp.toBitVec.toNat := by omega
+    rw [rsp_sub8_toNat _ (by rw [hr8]; lia), hr8]
+    lia
+  have h8a : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by lia
+  have h24a : x.lo.toNat + 24 ≤ s.regs.rsp.toBitVec.toNat := by lia
   have h24f : (s.regs.rsp.toBitVec - 24#64).toNat = s.regs.rsp.toBitVec.toNat - 24 :=
-    FormerSortLoop.sub24_toNat (by omega)
-  have halc : (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0 := by rw [h24f]; omega
-  have hlo8c : x.lo.toNat + 8 ≤ (s.regs.rsp.toBitVec - 24#64).toNat := by rw [h24f]; omega
+    FormerSortLoop.sub24_toNat (by lia)
+  have halc : (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0 := by rw [h24f]; lia
+  have hlo8c : x.lo.toNat + 8 ≤ (s.regs.rsp.toBitVec - 24#64).toNat := by rw [h24f]; lia
   have hareac : StackArea x.lo (s.regs.rsp.toBitVec - 24#64 - 8#64) :=
     (hareas.below (n := 24) h24a).below (n := 8) hlo8c
   have hdiu : (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rsi.toBitVec.toNat + 2) 0#32)).toNat = u :=
@@ -692,14 +692,14 @@ theorem r_resSort {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k
   have hrdiu : (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rsi.toBitVec.toNat + 2) 0#32)).toNat % 2 ^ 32 = u := by
     rw [hdiu]
     simp only [handle_eq] at hu32 ⊢
-    omega
+    lia
   have hdlt : (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rsi.toBitVec.toNat + 2) 0#32)).toNat
       < x.x.img.us.length := by
     rw [hdiu]
     simp only [handle_eq] at hulen ⊢
-    omega
+    lia
   simp only [handle_eq] at he32 hspan hsi
-  have hslt2 : s.regs.rsi.toBitVec.toNat + 2 < x.x.img.us.length := by omega
+  have hslt2 : s.regs.rsi.toBitVec.toNat + 2 < x.x.img.us.length := by lia
   simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2]
   simp only [hS', hB']
   xrun hk
@@ -721,7 +721,7 @@ theorem r_resSort {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k
     · simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2, emp_sepConj]
       simp only [hS', hB']
       xsep hm
-    · first | (simp only [ph]; omega) | (simp only [cuts, ph]; omega)
+    · first | (simp only [ph]; lia) | (simp only [cuts, ph]; lia)
   ·
     rename_i h17 htg
     rw [hdiu] at htg
@@ -739,7 +739,7 @@ theorem r_resSort {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k
     · simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2, emp_sepConj]
       simp only [hS', hB']
       xsep hm
-    · first | (simp only [ph]; omega) | (simp only [cuts, ph]; omega)
+    · first | (simp only [ph]; lia) | (simp only [cuts, ph]; lia)
   ·
     rename_i h17 h16 htg
     rw [hdiu] at htg
@@ -758,7 +758,7 @@ theorem r_resSort {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k
     · simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2, emp_sepConj]
       simp only [hS', hB']
       xsep hm
-    · first | (simp only [ph]; omega) | (simp only [cuts, ph]; omega)
+    · first | (simp only [ph]; lia) | (simp only [cuts, ph]; lia)
   ·
     obtain ⟨hsr, hsw⟩ := hareas.guard (slack := 24) h24a
     rw [← hsp, R5L.peel24 h24a]
@@ -808,7 +808,7 @@ theorem r_resSort {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k
           simp only [hS', hB']
           rw [← hsp, R5L.peel24 h24a]
           xsep hm
-        · first | (simp only [ph]; omega) | (simp only [cuts, ph]; omega)
+        · first | (simp only [ph]; lia) | (simp only [cuts, ph]; lia)
       · rw [hc] at hcond; exact absurd hcond (by decide)
       · rw [hc] at hcond; exact absurd hcond (by decide)
     ·
@@ -832,7 +832,7 @@ theorem r_resSort {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k
           simp only [hS', hB']
           rw [← hsp, R5L.peel24 h24a]
           xsep hm
-        · first | (simp only [ph]; omega) | (simp only [cuts, ph]; omega)
+        · first | (simp only [ph]; lia) | (simp only [cuts, ph]; lia)
     ·
       rename_i hc0 hc1
       rw [hans, R5L.zlow] at hc0 hc1
@@ -852,7 +852,7 @@ theorem r_resSort {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k
           simp only [hS', hB']
           rw [← hsp, R5L.peel24 h24a]
           xsep hm
-        · first | (simp only [ph]; omega) | (simp only [cuts, ph]; omega)
+        · first | (simp only [ph]; lia) | (simp only [cuts, ph]; lia)
       · rw [hc] at hc1; exact absurd hc1 (by decide)
 
 end ConLecheX86.F2.Prove.F7.Pw164

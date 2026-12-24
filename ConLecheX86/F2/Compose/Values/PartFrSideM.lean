@@ -26,13 +26,13 @@ theorem wEnd_of_call {a : CallArgs} (hb : BootOK a) (he : ElOK a)
   unfold SliceOk at hs
   have hW : (Wof a).toNat = a.work.toNat + (padOf a.work).toNat := by
     show (a.work + padOf a.work).toNat = _
-    rw [BitVec.toNat_add, Nat.mod_eq_of_lt (by unfold W_SMALL_MIN at he; omega)]
-  rw [hW]; omega
+    rw [BitVec.toNat_add, Nat.mod_eq_of_lt (by unfold W_SMALL_MIN at he; lia)]
+  rw [hW]; lia
 
 theorem part287_fr_room {D : Nat} (a : CallArgs) (hb : BootOK a) (hok : ElOK a)
     (hs : SliceOk a.work a.wlen) (hD : D + 16 ≤ (mapOf a).stackHi - 8 - W_STACK_LO - ConLecheX86.Hand.Prove.F0.MasksLayout.RD_LOW) :
     (ConLecheX86.F2.Compose.Bridge.StackMasks.loR a).toNat + (D + 16) ≤ (top a - 8#64).toNat := by
   obtain ⟨-, h2, h3, h4⟩ := ConLecheX86.F2.Compose.Bridge.StackMasks.loR_nums hb hok hs rfl
-  omega
+  lia
 
 end ConLecheX86.F2.Compose.ValuesM

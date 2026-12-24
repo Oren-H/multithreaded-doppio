@@ -133,7 +133,7 @@ theorem le_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData}
       (((x.pa ↦₃₂ᵣ* x.as) ∗ (x.pb ↦₃₂ᵣ* x.bs)) ∗ R)) :
     lpsEqC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres, hun⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [lpsEqC, BitVec.sub_zero]
   refine SepProp.Satisfies.mono ?_ hm
   exact SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.entails_refl _)
@@ -143,23 +143,23 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept, hun, hdi, hdx, hsi, hlen, h60, hrA, hrB, hrS⟩, hi, ht⟩ := hpre
   have hi1 : (s.regs.rcx.toBitVec + 1#64).toNat = s.regs.rcx.toBitVec.toNat + 1 := by
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   xrun hk
   ·
     rename_i hlt
-    rw [hsi, ult_ofNat _ (by omega)] at hlt
+    rw [hsi, ult_ofNat _ (by lia)] at hlt
     simp only [decide_eq_true_eq] at hlt
-    have hltb : s.regs.rcx.toBitVec.toNat < x.bs.length := by omega
+    have hltb : s.regs.rcx.toBitVec.toNat < x.bs.length := by lia
     rw [words32RO_splitB _ s.regs.rcx.toBitVec x.as hlt, words32RO_splitB _ s.regs.rcx.toBitVec x.bs hltb]
     xrun hk
     ·
       rename_i heq
       xcut .loop
-      · exact ⟨⟨hsp, hsaved, hdf, hkept, hun, hdi, hdx, hsi, hlen, h60, hrA, hrB, hrS⟩, by rw [hi1]; omega,
+      · exact ⟨⟨hsp, hsaved, hdf, hkept, hun, hdi, hdx, hsi, hlen, h60, hrA, hrB, hrS⟩, by rw [hi1]; lia,
           by rw [hi1]; exact take_succ_eq hlt hltb ht heq⟩
       · rw [words32RO_splitB _ s.regs.rcx.toBitVec x.as hlt, words32RO_splitB _ s.regs.rcx.toBitVec x.bs hltb]
         exact hm
-      · rw [hi1]; omega
+      · rw [hi1]; lia
     ·
       rename_i hne _
       simp only [beq_eq_false_iff_ne, ne_eq] at hne
@@ -171,9 +171,9 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
       simp only [ne_of_getD hne, ↓reduceIte]
   ·
     rename_i hge
-    rw [hsi, ult_ofNat _ (by omega)] at hge
+    rw [hsi, ult_ofNat _ (by lia)] at hge
     simp only [decide_eq_false_iff_not] at hge
-    have hn : s.regs.rcx.toBitVec.toNat = x.as.length := by omega
+    have hn : s.regs.rcx.toBitVec.toNat = x.as.length := by lia
     rw [hn] at ht
     have heq : x.as = x.bs := eq_of_take rfl hlen ht
     xend
@@ -193,14 +193,14 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
     rw [hsi, hcx] at heqn
     have hlen : x.bs.length = x.as.length := by
       have := congrArg BitVec.toNat heqn
-      simp only [BitVec.toNat_ofNat] at this; omega
+      simp only [BitVec.toNat_ofNat] at this; lia
     xcut .loop
     · exact ⟨⟨hsp, hsaved, hdf, hkept, hun, hdi, hdx, hsi, hlen, ha60, hdi ▸ hra, hdx ▸ hrb, hrS⟩,
         Nat.zero_le _, rfl⟩
     · simp only [lpsEqC] at hm
       rw [hdi, hdx]
       exact hm
-    · show x.as.length - 0 < 2 ^ 64; omega
+    · show x.as.length - 0 < 2 ^ 64; lia
   ·
     rename_i hne _
     simp only [beq_eq_false_iff_ne, ne_eq] at hne
@@ -217,7 +217,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
 theorem lpsEq_meets_code {k : Nat} (hk : XInfixAt code k) :
     lpsEqC.Meets 0 (Kraken.Labels.label! "lps_eq") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label
     (fun | .entry => r_entry hk x R ra t | .loop => r_loop hk x R ra t)

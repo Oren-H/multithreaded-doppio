@@ -35,11 +35,11 @@ def FrameSD (ra : Int64) (t : MachineData) (w b : BitVec 64) : SepProp :=
     ((b + 8#64) ↦₆₄ t.regs.r13.toBitVec) ∗ (b ↦₆₄ w)
 
 theorem frame_rel40D {ra : Int64} {t : MachineData} {w b : BitVec 64} (hb : t.regs.rsp.toBitVec = b + 40#64) : FrameCellsD ra t w = FrameSD ra t w b := by
-  have e1 : b + 40#64 - 8#64 = b + 32#64 := by bv_omega
-  have e2 : b + 40#64 - 16#64 = b + 24#64 := by bv_omega
-  have e3 : b + 40#64 - 24#64 = b + 16#64 := by bv_omega
-  have e4 : b + 40#64 - 32#64 = b + 8#64 := by bv_omega
-  have e5 : b + 40#64 - 40#64 = b := by bv_omega
+  have e1 : b + 40#64 - 8#64 = b + 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : b + 40#64 - 16#64 = b + 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : b + 40#64 - 24#64 = b + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : b + 40#64 - 32#64 = b + 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : b + 40#64 - 40#64 = b := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   simp only [FrameCellsD, FrameSD, hb, e1, e2, e3, e4, e5]
 
 /-- **The handles lie at that place**: `ListAt` of the area's word list gives `KLoc.Holds` for every prefix.
@@ -53,7 +53,7 @@ theorem lps_holds {ws : List (BitVec 64)} {lim q0 n : Nat} {L : List Handle}
   refine ⟨hb, ?_, ?_⟩
   · rw [hws]
     unfold listWords at hcap
-    omega
+    lia
   · intro i hi
     have hiL : i < L.length := Nat.lt_of_lt_of_le hi hn
     rw [hws, u32W_eq_u32At, hcell i hiL, List.getD_eq_getElem?_getD,

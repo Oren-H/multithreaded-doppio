@@ -19,14 +19,14 @@ namespace LoopE
 theorem kind_lo_rec {t n : Nat} (h1 : t + 1 < 2 ^ 32) (h2 : n < 2 ^ 32) :
     (BitVec.setWidth 32 (kindWord (.recursive t n) >>> 0)).toNat = t + 1 := by
   simp only [kindWord, BitVec.ushiftRight_zero, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The high half of a recursive field's KIND word: its telescope `n`. -/
 theorem kind_hi {t n : Nat} (h1 : t + 1 < 2 ^ 32) (h2 : n < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (kindWord (.recursive t n) >>> 32))).toNat = n := by
   simp only [kindWord, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat,
     Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 /-- The class of a recursive field's KIND word: its low half less one. -/
 theorem kind_cls {t n : Nat} (h1 : t + 1 < 2 ^ 32) (h2 : n < 2 ^ 32) :
@@ -35,7 +35,7 @@ theorem kind_cls {t n : Nat} (h1 : t + 1 < 2 ^ 32) (h2 : n < 2 ^ 32) :
   generalize BitVec.setWidth 32 (kindWord (.recursive t n) >>> 0) = x at h ⊢
   have e1 : (1#32).toNat = 1 := rfl
   rw [BitVec.toNat_setWidth, BitVec.toNat_sub, e1, h]
-  omega
+  lia
 
 /-- A KIND word with low half `0` is an ordinary field's. -/
 theorem kind_ord_of {ks : List ClassField} (hok : KindsOK ks) {c : ClassField} (hc : c ∈ ks)

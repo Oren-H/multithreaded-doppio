@@ -77,12 +77,12 @@ theorem wpS_callKid {n : Nat} (hih : ∀ m, m < n → SetRuns m) {x : RArgs} {R 
     wpS (.instr (.regular aw .W64 (.call (.rel (.sub (.label "res_walk_set") .after_current_instruction)))) :: rest) Q (fun a s' => Runs a s' T) s (Satisfies (ArmMem x R ra t us)) := by
   have hlo : x.lo.toNat + 16 ≤ t.regs.rsp.toBitVec.toNat := Nat.le_trans hst.lim hst.ge
   have hlen : us.length = x.us.length := hfw.1
-  have e8 : s.regs.rsp.toBitVec - 8#64 = t.regs.rsp.toBitVec - 16#64 := by rw [hs.rsp]; bv_omega
+  have e8 : s.regs.rsp.toBitVec - 8#64 = t.regs.rsp.toBitVec - 16#64 := by rw [hs.rsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hstk16 : StackArea x.lo (t.regs.rsp.toBitVec - 16#64) := hst.stk.below (n := 16) hlo
-  have hsp16 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [hs.rsp]; have := hst.al; bv_omega
-  have hn16 : (t.regs.rsp.toBitVec - 16#64).toNat = t.regs.rsp.toBitVec.toNat - 16 := by rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := t.regs.rsp.toBitVec.isLt; omega
+  have hsp16 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [hs.rsp]; have := hst.al; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have hn16 : (t.regs.rsp.toBitVec - 16#64).toNat = t.regs.rsp.toBitVec.toNat - 16 := by rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := t.regs.rsp.toBitVec.isLt; lia
   have hw : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := by
-    rw [e8]; exact (hst.stk.guard (slack := 16) hlo).2.sub 0 8 (by omega) |> fun h => by simpa using h
+    rw [e8]; exact (hst.stk.guard (slack := 16) hlo).2.sub 0 8 (by lia) |> fun h => by simpa using h
   have hback : ∀ us' : List (BitVec 32), memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ (rwCells s.regs.r15.toBitVec s.regs.r14.toBitVec { x with h := c, vis := vis, us := us } us'
       (s.regs.rsp.toBitVec - 8#64) ∗ ((t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((t.regs.rsp.toBitVec - 8#64) ↦₆₄ t.regs.rdi.toBitVec) ∗ R)) ⊢ ArmMem x R ra t us' := by
     intro us'
@@ -98,7 +98,7 @@ theorem wpS_callKid {n : Nat} (hih : ∀ m, m < n → SetRuns m) {x : RArgs} {R 
     show (callEntry s 0).regs.rsp.toBitVec.toNat < _
     rw [callEntry_rsp]
     show (s.regs.rsp.toBitVec - 8#64).toNat < _
-    rw [e8, hn16]; omega
+    rw [e8, hn16]; lia
   · refine ⟨?_, ?_, ?_, by show ConLecheX86.Prove.Store.KeptWr s.regs.r15.toBitVec x.st; rw [hs.r15]; exact hst.kw⟩
     · show RdOK s.regs.r15.toBitVec (4 * us.length)
       rw [hs.r15, hlen]; exact hst.wrB

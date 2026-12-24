@@ -46,13 +46,13 @@ theorem majSegs_le_h [XHost] (x : MjA) : ∀ (vs : List TargetMajor) (tms : List
     have := majSegs_le_h x vs tms q2 r' h6 h7
     have := hp.2.2.2.2.2.1
     have := hp.2.2.2.2.2.2
-    omega
+    lia
 
 theorem ctsOut_le_h [XHost] {Loc : BitVec 64 → List Handle → Prop} {rt rt' c : BitVec 64}
     {cs : List (CValH × Nat)} {h : Heap} (hh : (Nest.CtsOut Loc rt rt' c cs).holds h) :
     rt.toNat ≤ c.toNat ∧ c.toNat + 8 ≤ rt'.toNat := by
   obtain ⟨cw, h1, -, -, -, ⟨-, hp⟩, -⟩ := hh
-  exact ⟨hp.2.2.1, by have := hp.2.2.2; omega⟩
+  exact ⟨hp.2.2.1, by have := hp.2.2.2; lia⟩
 
 /-- **An outside major's segment, closed**: the segments of the keys done (to `q`), the TMAJ words at `q`, the ds
 list at `q + 64` in two parts, the CS bytes up to `q1`, the family check's bytes `[q1, q2)`. -/
@@ -92,22 +92,22 @@ omit [XHost] in
 theorem addr_succ (K : BitVec 64) (c i : Nat) :
     K + BitVec.ofNat 64 (c * i) + BitVec.ofNat 64 c = K + BitVec.ofNat 64 (c * (i + 1)) := by
   rw [BitVec.add_assoc]; congr 1
-  apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mul_succ]; omega
+  apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mul_succ]; lia
 
 omit [XHost] in
 theorem sub1 (x : BitVec 64) (n : Nat) (h : x.toNat = n) (h1 : 1 ≤ n) : (x - 1#64).toNat = n - 1 := by
   have := x.isLt
-  rw [BitVec.toNat_sub, h]; simp only [BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_sub, h]; simp only [BitVec.toNat_ofNat]; lia
 
 theorem kparts_eq (K : BitVec 64) (kw : List (BitVec 64)) (i : Nat) (h : 3 * i ≤ kw.length) :
     (K ↦₆₄ᵣ* kw) = ((K ↦₆₄ᵣ* kw.take (3 * i)) ∗ ((K + BitVec.ofNat 64 (24 * i)) ↦₆₄ᵣ* kw.drop (3 * i))) := by
   conv => lhs; rw [← List.take_append_drop (3 * i) kw]
-  rw [pointsToWords64RO_append, List.length_take, Nat.min_eq_left h, show 8 * (3 * i) = 24 * i by omega]
+  rw [pointsToWords64RO_append, List.length_take, Nat.min_eq_left h, show 8 * (3 * i) = 24 * i by lia]
 
 theorem kparts_succ (K : BitVec 64) (kw : List (BitVec 64)) (i : Nat) (h : 3 * (i + 1) ≤ kw.length) :
     ((K ↦₆₄ᵣ* kw.take (3 * i)) ∗ ((K + BitVec.ofNat 64 (24 * i)) ↦₆₄ᵣ* kw.drop (3 * i))) =
       ((K ↦₆₄ᵣ* kw.take (3 * (i + 1))) ∗ ((K + BitVec.ofNat 64 (24 * (i + 1))) ↦₆₄ᵣ* kw.drop (3 * (i + 1)))) := by
-  rw [← kparts_eq K kw i (by omega), ← kparts_eq K kw (i + 1) h]
+  rw [← kparts_eq K kw i (by lia), ← kparts_eq K kw (i + 1) h]
 
 theorem pts32_memRegion' (a : BitVec 64) (v : BitVec 32) : (a ↦₃₂ v) ⊢ memRegion a 4 := by
   have h := pointsToBytes_memRegion a (bytesW .W32 v)
@@ -123,14 +123,14 @@ theorem frame24 (a : BitVec 64) (v : BitVec 32) (h : 4 + 20 ≤ 2 ^ 64) :
 omit [XHost] in
 theorem meas_pin (n i j : Nat) (hi : i < n) (hj : j < 2 ^ 32) :
     (n - i) * 2 ^ 34 - 2 ^ 33 - (j + 1) < (n - i) * 2 ^ 34 - 2 ^ 33 - j := by
-  omega
+  lia
 
 omit [XHost] in
 theorem meas_next (n i j : Nat) (hi : i < n) (hj : j < 2 ^ 32) :
     (n - (i + 1)) * 2 ^ 34 < (n - i) * 2 ^ 34 - 2 ^ 33 - j := by
-  have e : n - i = (n - (i + 1)) + 1 := by omega
+  have e : n - i = (n - (i + 1)) + 1 := by lia
   rw [e, Nat.add_mul, Nat.one_mul]
-  omega
+  lia
 
 omit [XHost] in
 /-- An owned u32 list split at a 64-bit index register `j` (as `F9.words32RO_splitB`). -/
@@ -144,7 +144,7 @@ theorem words32_splitB (a j : BitVec 64) (vs : List (BitVec 32)) (hj : j.toNat <
     List.length_take, Nat.min_eq_left (Nat.le_of_lt hj), List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj,
     Option.getD_some]
   have e : BitVec.ofNat 64 (4 * j.toNat) = j * 4#64 := by
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_ofNat, BitVec.toNat_mul]; omega
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_ofNat, BitVec.toNat_mul]; lia
   rw [e]
 
 /-- The ds list of an outside major, split at `j`, with its CS bytes: `MajRest` again. -/

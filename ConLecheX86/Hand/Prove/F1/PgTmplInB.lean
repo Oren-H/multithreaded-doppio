@@ -53,7 +53,7 @@ omit [XHost] in
 theorem room_tmpl {L : List (BitVec 8)} {c : Nat} (hL : LineAt L) (hno : 0x0A#8 ∉ L.take c) : c + 64 < L.length := by
   obtain ⟨⟨eL, heL, hlen⟩, -⟩ := hL
   have := cur_le_r3 heL hno
-  omega
+  lia
 
 omit [XHost] in
 /-- LREC's words of `wiI wi i`. -/
@@ -103,7 +103,7 @@ theorem key_lit_tmpl {L : List (BitVec 8)} {a e : Nat} {P : List UInt8} {s : Str
   subst he
   have hnl' : 0x0A#8 ∉ (L.drop a).take (P.length + 1) := by
     intro hm; apply hnl; rw [List.take_add]; exact List.mem_append_right _ hm
-  have e := line_split_pj (L := L.drop a) (k := P.length + 1) (by rw [List.length_drop]; omega) hnl'
+  have e := line_split_pj (L := L.drop a) (k := P.length + 1) (by rw [List.length_drop]; lia) hnl'
   have hb : bytesU ((L.drop a).take (P.length + 1)) = P ++ [34] := by
     unfold Win at hw
     simp only [bytesU, List.map_take, List.map_drop, List.length_append, List.length_singleton] at hw ⊢

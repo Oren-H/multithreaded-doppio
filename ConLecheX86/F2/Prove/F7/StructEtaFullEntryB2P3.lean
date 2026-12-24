@@ -56,7 +56,7 @@ theorem r_entry_p3 (w121_hcut : r_entry_G4) : r_entry_G3 := by
     rw [iA1] at hpe
     have h2 := congrArg BitVec.toNat hpe
     rw [lo_val hnpT.symm, hax5'] at h2
-    omega
+    lia
   have hfail : cvF2.lps ≠ cvT.lps →
       M3c.structEtaFullHF2 x.e (K x.fe n x.e) x.fe x.a.d x.a.a x.a.b x.σ = .ok (false, σ4) :=
     fun hne => hgo.trans (w_gate hfn5 hvw hfT hft hta hlsn (fun hh => hne hh.2.2.2.2))
@@ -69,11 +69,11 @@ theorem r_entry_p3 (w121_hcut : r_entry_G4) : r_entry_G3 := by
   have hla4 : LiveE σ4.store x.a.a := LiveE.ext hext34 hla
   have hlb4 : LiveE σ4.store x.a.b := LiveE.ext hext34 hlb
   have halen : aargs.length = na := by
-    have hz := appArgs_length haa hn1; simp at hz; omega
+    have hz := appArgs_length haa hn1; simp at hz; lia
   have hpLlt : Store.fld (x4.env.ews.getD (oT' + 1) 0#64) 32 32 + 1 ≤ x4.env.ews.length := by
-    have h1 := hltT.1; unfold listWords at h1; omega
+    have h1 := hltT.1; unfold listWords at h1; lia
   have hpClt : Store.fld (ws.getD (o + 1) 0#64) 32 32 + 1 ≤ ws.length := by
-    have h1 := hlcC.1; unfold listWords at h1; omega
+    have h1 := hlcC.1; unfold listWords at h1; lia
   have hcntT : u32At x4.env.ews (Store.fld (x4.env.ews.getD (oT' + 1) 0#64) 32 32) 0 = cvT.lps.length :=
     hltT.2.1
   have hcntC : u32At ws (Store.fld (ws.getD (o + 1) 0#64) 32 32) 0 = cvF2.lps.length := hlcC.2.1
@@ -89,14 +89,14 @@ theorem r_entry_p3 (w121_hcut : r_entry_G4) : r_entry_G3 := by
   have hnfv := hi_valF (w := x4.env.ews.getD pT 0#64) (k := 8 * 4) rfl rfl
   have hdxN' : s2.regs.rdx.toBitVec = base := hdxN
   have hgT : x4.env.eb.toNat + 8 * Store.fld (x4.env.ews.getD (oT' + 1) 0#64) 32 32 < 2 ^ 64 := by
-    have h1 := heg.2; have h2 := hpLlt; omega
+    have h1 := heg.2; have h2 := hpLlt; lia
   have hgC : base.toNat + 8 * Store.fld (ws.getD (o + 1) 0#64) 32 32 < 2 ^ 64 := by
-    have h1 := hbg; have h2 := hpClt; omega
+    have h1 := hbg; have h2 := hpClt; lia
   have hA : (BitVec.setWidth 64 (BitVec.setWidth 32 (x4.env.ews.getD
       (Store.fld (x4.env.ews.getD (oT' + 1) 0#64) 32 32) 0#64))).toNat = cvT.lps.length := lo_val hcT
   have hB2 : (u64At x4.img.us (us' + 2)).toNat = lus'.length := by
     have hw : u64At x4.img.us (us' + 2) = BitVec.ofNat 64 lus'.length := hwus'
-    rw [hw]; simp only [BitVec.toNat_ofNat]; omega
+    rw [hw]; simp only [BitVec.toNat_ofNat]; lia
   have hnp32 : np < 2 ^ 32 := by rw [← hnp]; exact fld32_ltF _ _
   have hnf32 : nf < 2 ^ 32 := by rw [← hnf]; exact fld32_ltF _ _
   have hwtbv : (BitVec.setWidth 64 (BitVec.setWidth 32 s4.regs.rax.toBitVec)).toNat = wtb :=
@@ -109,7 +109,7 @@ theorem r_entry_p3 (w121_hcut : r_entry_G4) : r_entry_G3 := by
     refine hre4.within ?_
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
     have := x4.env.eb.isLt
-    omega
+    lia
   have hrdC : RdOK (s2.regs.rdx.toBitVec + BitVec.setWidth 64 (BitVec.setWidth 32
       (ws.getD ((s2.regs.rax.toBitVec + 12#64 - base).toNat / 8) 0#64 >>>
         (8 * ((s2.regs.rax.toBitVec + 12#64 - base).toNat % 8)))) * 8#64) 4 := by
@@ -117,7 +117,7 @@ theorem r_entry_p3 (w121_hcut : r_entry_G4) : r_entry_G3 := by
     refine hrb.within ?_
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
     have := base.isLt
-    omega
+    lia
   have hrdW : RdOK (s.regs.r15.toBitVec + BitVec.setWidth 64
       (x4.img.us.getD (s5.regs.rdx.toBitVec.toNat + 3) 0#32) * 4#64 + 8#64) 8 := by
     rw [BitVec.add_assoc]
@@ -125,7 +125,7 @@ theorem r_entry_p3 (w121_hcut : r_entry_G4) : r_entry_G3 := by
     obtain ⟨-, hq32, -, hq2⟩ := ls_facts hrep4.1 hvlus'
     simp only [bv_add_sub_cancel_left, BitVec.toNat_add, BitVec.toNat_mul, husv,
       BitVec.toNat_ofNat]
-    omega
+    lia
   have hrdW' : RdOK (s.regs.r15.toBitVec + 8#64 + BitVec.setWidth 64
       (x4.img.us.getD (s5.regs.rdx.toBitVec.toNat + 3) 0#32) * 4#64) 8 := by
     rw [BitVec.add_assoc]
@@ -133,21 +133,21 @@ theorem r_entry_p3 (w121_hcut : r_entry_G4) : r_entry_G3 := by
     obtain ⟨-, hq32, -, hq2⟩ := ls_facts hrep4.1 hvlus'
     simp only [bv_add_sub_cancel_left, BitVec.toNat_add, BitVec.toNat_mul, husv,
       BitVec.toNat_ofNat]
-    omega
+    lia
   have hrdS : RdOK (s.regs.rsp.toBitVec - 104#64 + 64#64) 8 := by
     refine hsr.within ?_
     simp only [bv_add_sub_cancel_left, BitVec.toNat_ofNat]
-    omega
+    lia
   have hslotA : s.regs.rsp.toBitVec - 40#64 = s.regs.rsp.toBitVec - 104#64 + 64#64 := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
     have := s.regs.rsp.toBitVec.isLt
-    omega
+    lia
   have hslotE : BitVec.setWidth 64
       (x4.img.us.getD (s5.regs.rdx.toBitVec.toNat + 3) 0#32) = BitVec.ofNat 64 us' := by
     apply BitVec.eq_of_toNat_eq
     rw [husv, BitVec.toNat_ofNat]
-    omega
+    lia
   have hrsiE : s6.regs.rcx.toBitVec + BitVec.setWidth 64 (BitVec.setWidth 32
       (x4.env.ews.getD ((s6.regs.rdx.toBitVec + 12#64 - x4.env.eb).toNat / 8) 0#64 >>>
         (8 * ((s6.regs.rdx.toBitVec + 12#64 - x4.env.eb).toNat % 8)))) * 8#64
@@ -169,10 +169,10 @@ theorem r_entry_p3 (w121_hcut : r_entry_G4) : r_entry_G3 := by
     have hlen : cvT.lps.length = cvF2.lps.length := by
       have h1 := hltT.2.1
       have h2 := hlcC.2.1
-      omega
+      lia
     refine list_eq_of_getD hlen ?_
     intro j hj
-    have hj' : j < cvT.lps.length := by omega
+    have hj' : j < cvT.lps.length := by lia
     have h1 := hltT.2.2 j hj'
     have h2 := hlcC.2.2 j hj
     rw [getD_eq_getElem' hj, getD_eq_getElem' hj', ← h1, ← h2]

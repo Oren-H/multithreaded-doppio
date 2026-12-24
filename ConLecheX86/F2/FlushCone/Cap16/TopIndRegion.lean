@@ -83,20 +83,20 @@ theorem call_mem_zero {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64
     (gh : Ghost V) (hT : x.lo.toNat + 48 ≤ t.regs.rsp.toBitVec.toNat) :
     Spat x R ra t gh ⊢
       memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame - 8#64) 8 ∗ (emp ∗ FrZ x R ra t gh) := by
-  have h40 := rsp40 t.regs.rsp.toBitVec (by omega)
+  have h40 := rsp40 t.regs.rsp.toBitVec (by lia)
   simp only [Spat, FrZ, ConLecheX86.F2.Prove.Cap16.Top.Mem, ConLecheX86.Prove.F5c.StackCells]
   rw [memRegion_split_below (n := 8) (lo := x.lo) (r := t.regs.rsp.toBitVec - BitVec.ofNat 64 frame)
-      (by rw [h40]; omega)]
+      (by rw [h40]; lia)]
   xent
 
 theorem ret_mem_zero {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t : MachineData)
     (gh : Ghost V) (hT : x.lo.toNat + 48 ≤ t.regs.rsp.toBitVec.toNat) :
     memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame - 8#64) 8 ∗ (emp ∗ FrZ x R ra t gh) ⊢
       Spat x R ra t gh := by
-  have h40 := rsp40 t.regs.rsp.toBitVec (by omega)
+  have h40 := rsp40 t.regs.rsp.toBitVec (by lia)
   simp only [Spat, FrZ, ConLecheX86.F2.Prove.Cap16.Top.Mem, ConLecheX86.Prove.F5c.StackCells]
   rw [memRegion_split_below (n := 8) (lo := x.lo) (r := t.regs.rsp.toBitVec - BitVec.ofNat 64 frame)
-      (by rw [h40]; omega)]
+      (by rw [h40]; lia)]
   xent
 
 /-! ## The record is an IND -/
@@ -109,11 +109,11 @@ theorem ind_of_kind {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V} (hinv : AtAr
   unfold kindOf at hk
   cases c with
   | indInfo v caps => exact ⟨v, caps, rfl⟩
-  | axiomInfo v => simp only [mapCv, KindAt] at hka; omega
-  | defnInfo v x h => simp only [mapCv, KindAt] at hka; have := hka.1; omega
-  | thmInfo v => simp only [mapCv, KindAt] at hka; omega
-  | ctorInfo v a b d => simp only [mapCv, KindAt] at hka; have := hka.1; omega
-  | recInfo v a b d e => simp only [mapCv, KindAt] at hka; have := hka.1; omega
+  | axiomInfo v => simp only [mapCv, KindAt] at hka; lia
+  | defnInfo v x h => simp only [mapCv, KindAt] at hka; have := hka.1; lia
+  | thmInfo v => simp only [mapCv, KindAt] at hka; lia
+  | ctorInfo v a b d => simp only [mapCv, KindAt] at hka; have := hka.1; lia
+  | recInfo v a b d e => simp only [mapCv, KindAt] at hka; have := hka.1; lia
 
 /-! ## The frames, split off the caller's `R` -/
 
@@ -156,17 +156,17 @@ theorem ind_region {V : Tables2} (hC : Callees V) (hC0 : Zero74.Callees0 V)
   have hk4 : kindOf gh.e.ews gh.i = 4 := by simpa [Cut.kinds] using hkin
   obtain ⟨v, caps, rfl⟩ := ind_of_kind hinv hc ho hk4
   have hlim : gh.img.limit = x.pl := hinv.img_limit
-  have h40 := rsp40 t.regs.rsp.toBitVec (by omega)
+  have h40 := rsp40 t.regs.rsp.toBitVec (by lia)
   have hSA40 : StackArea x.lo (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame) :=
-    hSA.below (by simp only [frame]; omega)
+    hSA.below (by simp only [frame]; lia)
   have hSA48 : StackArea x.lo (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame - 8#64) :=
-    hSA40.below (n := 8) (by rw [h40]; omega)
-  have h48 := rsp48 t.regs.rsp.toBitVec (by omega)
+    hSA40.below (n := 8) (by rw [h40]; lia)
+  have h48 := rsp48 t.regs.rsp.toBitVec (by lia)
   have hsaZ : StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec gh.img := by
     obtain ⟨a1, a2, a3, a4, a5, a6⟩ := hsa
     have hz : StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec (zoneImg x) :=
-      ⟨a1, a2.within (by simp only [zoneImg, BitVec.sub_self, BitVec.toNat_zero, List.length_take]; omega),
-        a3, a4, a5, ConLecheX86.Prove.Store.wr_less a6.1 (by simp only [zoneImg, List.length_take]; omega), a6.2⟩
+      ⟨a1, a2.within (by simp only [zoneImg, BitVec.sub_self, BitVec.toNat_zero, List.length_take]; lia),
+        a3, a4, a5, ConLecheX86.Prove.Store.wr_less a6.1 (by simp only [zoneImg, List.length_take]; lia), a6.2⟩
     exact hz.of_geom hinv.grow.len hinv.grow.tabs hinv.grow.keep
   have hscr : ScratchAcc t.regs.r15.toBitVec gh.img.limit (scrW x) := by
     unfold ScratchAcc; rw [hlim]
@@ -174,35 +174,35 @@ theorem ind_region {V : Tables2} (hC : Callees V) (hC0 : Zero74.Callees0 V)
     · refine hsa.2.1.within ?_
       rw [BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat]
       have := Nat.mod_le (8 * x.pl) (2 ^ 64)
-      simp only [scrW, List.length_drop]; omega
-    · have e : (scrW x).length = 0 := by simp only [scrW, List.length_drop]; omega
+      simp only [scrW, List.length_drop]; lia
+    · have e : (scrW x).length = 0 := by simp only [scrW, List.length_drop]; lia
       rw [e]; exact RdOK.zero _
   have hscrP : ScratchAcc t.regs.r15.toBitVec x.pl (scrW x) := by rw [← hlim]; exact hscr
   have hEW : WrOK gh.e.eb (8 * gh.e.ews.length) := (hea.of_geom hinv.geom).1
   have hcr0 := crec_at hinv (row_arm hinv hc ho) ho
-  have hi6 : gh.i + 6 ≤ gh.e.ews.length := by have := hcr0.1; have := hinv.rep.et_le; omega
+  have hi6 : gh.i + 6 ≤ gh.e.ews.length := by have := hcr0.1; have := hinv.rep.et_le; lia
   obtain ⟨hbA, hzA, hlvA, hlnA, h32A⟩ := all_ok hEB hinv hc ho
   have hwlA : WrOK (gh.e.eb + BitVec.ofNat 64 (8 * offAll gh))
       (4 + 4 * (ConLecheX86.Prove.Cap16.TopInd.listHs gh.e.ews (offAll gh)).length) := by
     refine env_within hEW ?_
-    rw [ConLecheX86.Prove.Cap16.TopInd.listHs_length _ _ hbA]; omega
+    rw [ConLecheX86.Prove.Cap16.TopInd.listHs_length _ _ hbA]; lia
   refine wpS_rbx' hrbx ?_
-  rw [spat_hdr x R ra t gh (2 * (gh.i + 4)) 32 _ rfl (by omega) (by omega)]
+  rw [spat_hdr x R ra t gh (2 * (gh.i + 4)) 32 _ rfl (by lia) (by lia)]
   xrunH hk
   xcallHe (IndZ.listZ_meets hC.list hC0.list0) with (listArgs x gh (offAll gh)) (frame := F)
   case F => exact FrL x R ra t gh (offAll gh)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [IndZ.listZ, listC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     rw [memRegion_zero, SepProp.emp_sepConj]
     xnormt
     rw [hsp, h14, h15]
-    refine Entails.trans ?_ (call_mem_list x R ra t gh (offAll gh) hbA hlim (by omega))
-    rw [spat_hdr x R ra t gh (2 * (gh.i + 4)) 32 _ rfl (by omega) (by omega)]
+    refine Entails.trans ?_ (call_mem_list x R ra t gh (offAll gh) hbA hlim (by lia))
+    rw [spat_hdr x R ra t gh (2 * (gh.i + 4)) 32 _ rfl (by lia) (by lia)]
     exact Entails.refl _
   case hal =>
     xnormt
-    rw [hsp, h40]; omega
+    rw [hsp, h40]; lia
   case hdf => xnormt; exact hdf
   case hargs =>
     simp only [IndZ.listZ, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
@@ -216,7 +216,7 @@ theorem ind_region {V : Tables2} (hC : Callees V) (hC0 : Zero74.Callees0 V)
       rw [hlim]; exact hZ.below_scratch
     show x.lo.toNat + needList ≤ _
     rw [hsp, h48, h40]
-    simp only [needList, needGo]; omega
+    simp only [needList, needGo]; lia
   case hacc =>
     simp only [IndZ.listZ, listC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     xnormt
@@ -225,7 +225,7 @@ theorem ind_region {V : Tables2} (hC : Callees V) (hC0 : Zero74.Callees0 V)
   case hstk =>
     xnormt
     rw [hsp]
-    exact hSA48.guard (by rw [h48, h40]; omega)
+    exact hSA48.guard (by rw [h48, h40]; lia)
   case hend =>
     intro ra' a' s' hends hm'
     refine Runs.done (Or.inl (Or.inr ⟨?_, ?_⟩))
@@ -253,7 +253,7 @@ theorem ind_region {V : Tables2} (hC : Callees V) (hC0 : Zero74.Callees0 V)
       rw [memRegion_zero, SepProp.emp_sepConj]
       xnormt
       rw [hsp, h14, h15]
-      exact ret_mem_list x R ra t gh k0 _ (offAll gh) st1 img1 vi1 hs1 hbA hlen1' hlim (by omega)
+      exact ret_mem_list x R ra t gh k0 _ (offAll gh) st1 img1 vi1 hs1 hbA hlen1' hlim (by lia)
     generalize hg1 : afterList gh k0 (fun ρ => ConLecheX86.Prove.Cap16.Top.curAll ρ (.indInfo v caps))
       (offAll gh) st1 img1 vi1 hs1 = gh1
     rw [hg1] at hinv1
@@ -273,31 +273,31 @@ theorem ind_region {V : Tables2} (hC : Callees V) (hC0 : Zero74.Callees0 V)
     have hva1'' : V.acc t.regs.r14.toBitVec gh1.vi := by rw [← hg1]; exact hva1'
     have hEW1 : WrOK gh1.e.eb (8 * gh1.e.ews.length) := (hea.of_geom hinv1.geom).1
     have hcr1 := crec_at hinv1 (row_all hinv1 hc (hi1 ▸ ho)) (hi1 ▸ ho)
-    have hi61 : gh1.i + 6 ≤ gh1.e.ews.length := by have := hcr1.1; have := hinv1.rep.et_le; omega
+    have hi61 : gh1.i + 6 ≤ gh1.e.ews.length := by have := hcr1.1; have := hinv1.rep.et_le; lia
     obtain ⟨hbB, hzB, hlvB, hlnB, h32B⟩ := ctors_ok hEB hinv1 hc (hi1 ▸ ho)
     have hwlB : WrOK (gh1.e.eb + BitVec.ofNat 64 (8 * offCtors gh1))
         (4 + 4 * (ConLecheX86.Prove.Cap16.TopInd.listHs gh1.e.ews (offCtors gh1)).length) := by
       refine env_within hEW1 ?_
-      rw [ConLecheX86.Prove.Cap16.TopInd.listHs_length _ _ hbB]; omega
+      rw [ConLecheX86.Prove.Cap16.TopInd.listHs_length _ _ hbB]; lia
     rw [spat_hdr x R ra t gh1 (2 * (gh1.i + 4) + 1) 36 (gh.e.eb + BitVec.ofNat 64 (8 * gh.i))
-      (by rw [he1, hi1]) (by omega) (by omega)]
+      (by rw [he1, hi1]) (by lia) (by lia)]
     xrunH hk
     have ho1 : x.e.off[k0]? = some gh1.i := by rw [hi1]; exact ho
     xcallHe (IndZ.listZ_meets hC.list hC0.list0) with (listArgs x gh1 (offCtors gh1)) (frame := F)
     case F => exact FrL x R ra t gh1 (offCtors gh1)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [IndZ.listZ, listC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       rw [memRegion_zero, SepProp.emp_sepConj]
       xnormt
       rw [hsp, h14, h15]
-      refine Entails.trans ?_ (call_mem_list x R ra t gh1 (offCtors gh1) hbB hlim1 (by omega))
+      refine Entails.trans ?_ (call_mem_list x R ra t gh1 (offCtors gh1) hbB hlim1 (by lia))
       rw [spat_hdr x R ra t gh1 (2 * (gh1.i + 4) + 1) 36 (gh.e.eb + BitVec.ofNat 64 (8 * gh.i))
-        (by rw [he1, hi1]) (by omega) (by omega)]
+        (by rw [he1, hi1]) (by lia) (by lia)]
       exact Entails.refl _
     case hal =>
       xnormt
-      rw [hsp, h40]; omega
+      rw [hsp, h40]; lia
     case hdf => first | rfl | (xnormt; rfl) | (xnormt; exact hdf)
     case hargs =>
       simp only [IndZ.listZ, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
@@ -311,7 +311,7 @@ theorem ind_region {V : Tables2} (hC : Callees V) (hC0 : Zero74.Callees0 V)
         rw [hlim1]; exact hZ.below_scratch
       show x.lo.toNat + needList ≤ _
       rw [hsp, h48, h40]
-      simp only [needList, needGo]; omega
+      simp only [needList, needGo]; lia
     case hacc =>
       simp only [IndZ.listZ, listC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       xnormt
@@ -321,7 +321,7 @@ theorem ind_region {V : Tables2} (hC : Callees V) (hC0 : Zero74.Callees0 V)
     case hstk =>
       xnormt
       rw [hsp]
-      exact hSA48.guard (by rw [h48, h40]; omega)
+      exact hSA48.guard (by rw [h48, h40]; lia)
     case hend =>
       intro ra' a' s' hends hm'
       refine Runs.done (Or.inl (Or.inr ⟨?_, ?_⟩))
@@ -349,7 +349,7 @@ theorem ind_region {V : Tables2} (hC : Callees V) (hC0 : Zero74.Callees0 V)
         rw [memRegion_zero, SepProp.emp_sepConj]
         xnormt
         rw [hsp, h14, h15]
-        exact ret_mem_list x R ra t gh1 k0 _ (offCtors gh1) st2 img2 vi2 hs2 hbB hlen2' hlim1 (by omega)
+        exact ret_mem_list x R ra t gh1 k0 _ (offCtors gh1) st2 img2 vi2 hs2 hbB hlen2' hlim1 (by lia)
       generalize hg2 : afterList gh1 k0 (fun ρ => ConLecheX86.Prove.Cap16.Top.curCtors ρ (.indInfo v caps))
         (offCtors gh1) st2 img2 vi2 hs2 = gh2
       rw [hg2] at hinv2
@@ -369,17 +369,17 @@ theorem ind_region {V : Tables2} (hC : Callees V) (hC0 : Zero74.Callees0 V)
       have hva2'' : V.acc t.regs.r14.toBitVec gh2.vi := by rw [← hg2]; exact hva2'
       have hEW2 : WrOK gh2.e.eb (8 * gh2.e.ews.length) := (hea.of_geom hinv2.geom).1
       have hcr2 := crec_at hinv2 (row_ctors hinv2 hc ho2) ho2
-      have hi62 : gh2.i + 6 ≤ gh2.e.ews.length := by have := hcr2.1; have := hinv2.rep.et_le; omega
+      have hi62 : gh2.i + 6 ≤ gh2.e.ews.length := by have := hcr2.1; have := hinv2.rep.et_le; lia
       have hk42 : kindOf gh2.e.ews gh2.i = 4 := by
         rw [hi2]; unfold kindOf; rw [hws2]; exact hk4
       rw [spat_hdr x R ra t gh2 (2 * (gh2.i + 5)) 40 (gh.e.eb + BitVec.ofNat 64 (8 * gh.i))
-        (by rw [he2, hi2]) (by omega) (by omega)]
+        (by rw [he2, hi2]) (by lia) (by lia)]
       xrunH hk
       by_cases hz : offTab gh2 = 0
       ·
         xcallHe hC0.proj0 with () (frame := F)
         case F => exact FrZ x R ra t gh2
-        case hd => omega
+        case hd => lia
         case hmem =>
           simp only [Zero74.zeroC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
           rw [memRegion_zero, SepProp.emp_sepConj]
@@ -387,14 +387,14 @@ theorem ind_region {V : Tables2} (hC : Callees V) (hC0 : Zero74.Callees0 V)
           try rw [hsp]
           try rw [h14]
           try rw [h15]
-          refine Entails.trans ?_ (Entails.trans (call_mem_zero x R ra t gh2 (by omega)) ?_)
+          refine Entails.trans ?_ (Entails.trans (call_mem_zero x R ra t gh2 (by lia)) ?_)
           · rw [spat_hdr x R ra t gh2 (2 * (gh2.i + 5)) 40 (gh.e.eb + BitVec.ofNat 64 (8 * gh.i))
-              (by rw [he2, hi2]) (by omega) (by omega)]
+              (by rw [he2, hi2]) (by lia) (by lia)]
             exact Entails.refl _
           · first | exact Entails.refl _ | xent
         case hal =>
           xnormt
-          rw [hsp, h40]; omega
+          rw [hsp, h40]; lia
         case hdf => first | rfl | (xnormt; rfl) | (xnormt; exact hdf)
         case hargs =>
           simp only [Zero74.zeroC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
@@ -406,7 +406,7 @@ theorem ind_region {V : Tables2} (hC : Callees V) (hC0 : Zero74.Callees0 V)
         case hstk =>
           xnormt
           rw [hsp]
-          exact hSA48.guard (by rw [h48, h40]; omega)
+          exact hSA48.guard (by rw [h48, h40]; lia)
         case hend =>
           intro _ _ _ hends
           exact (hends : False).elim
@@ -420,7 +420,7 @@ theorem ind_region {V : Tables2} (hC : Callees V) (hC0 : Zero74.Callees0 V)
             try rw [hsp]
             try rw [h14]
             try rw [h15]
-            refine Entails.trans ?_ (ret_mem_zero x R ra t gh2 (by omega))
+            refine Entails.trans ?_ (ret_mem_zero x R ra t gh2 (by lia))
             first | exact Entails.refl _ | xent
           have hinvF := projZero V x gh2 k0 v caps hwf0 hEB hinv2 hc ho2 hz
           xrunH hk
@@ -441,32 +441,32 @@ theorem ind_region {V : Tables2} (hC : Callees V) (hC0 : Zero74.Callees0 V)
             · exact hm
           · show _ < _
             simp only [ConLecheX86.F2.Prove.Cap16.Top.Cut.meas, bytesLeft]
-            omega
+            lia
       ·
         have hfitT := tab_fit hinv2 hc ho2 hk42 hz
         have hlvT := tab_live hEB hinv2 hc ho2 hz
         have hwlT : WrOK (gh2.e.eb + BitVec.ofNat 64 (8 * offTab gh2))
             (16 + 4 * (ConLecheX86.Prove.Cap16.TopInd.tabOf gh2.e.ews (offTab gh2)).bodies.length) := by
           refine env_within hEW2 ?_
-          rw [ConLecheX86.Prove.Cap16.TopInd.tabOf_length _ _ hfitT]; omega
+          rw [ConLecheX86.Prove.Cap16.TopInd.tabOf_length _ _ hfitT]; lia
         have hbl : (ConLecheX86.Prove.Cap16.TopInd.tabOf gh2.e.ews (offTab gh2)).bodies.length < 2 ^ 32 := by
           rw [ConLecheX86.Prove.Cap16.TopInd.tabOf_length _ _ hfitT]
           exact ConLecheX86.Prove.Cap16.TopInd.u32At_lt _ _ _
         xcallHe hC.proj with (projArgs x gh2 (offTab gh2)) (frame := F)
         case F => exact FrP x R ra t gh2 (offTab gh2)
-        case hd => omega
+        case hd => lia
         case hmem =>
           simp only [projC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
           rw [memRegion_zero, SepProp.emp_sepConj]
           xnormt
           rw [hsp, h14, h15]
-          refine Entails.trans ?_ (call_mem_proj x R ra t gh2 (offTab gh2) hfitT hlim2 (by omega))
+          refine Entails.trans ?_ (call_mem_proj x R ra t gh2 (offTab gh2) hfitT hlim2 (by lia))
           rw [spat_hdr x R ra t gh2 (2 * (gh2.i + 5)) 40 (gh.e.eb + BitVec.ofNat 64 (8 * gh.i))
-            (by rw [he2, hi2]) (by omega) (by omega)]
+            (by rw [he2, hi2]) (by lia) (by lia)]
           exact Entails.refl _
         case hal =>
           xnormt
-          rw [hsp, h40]; omega
+          rw [hsp, h40]; lia
         case hdf => first | rfl | (xnormt; rfl) | (xnormt; exact hdf)
         case hargs =>
           simp only [projC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
@@ -481,7 +481,7 @@ theorem ind_region {V : Tables2} (hC : Callees V) (hC0 : Zero74.Callees0 V)
             rw [hlim2]; exact hZ.below_scratch
           show x.lo.toNat + needProj ≤ _
           rw [hsp, h48, h40]
-          simp only [needProj, needKid]; omega
+          simp only [needProj, needKid]; lia
         case hacc =>
           simp only [projC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
           xnormt
@@ -491,7 +491,7 @@ theorem ind_region {V : Tables2} (hC : Callees V) (hC0 : Zero74.Callees0 V)
         case hstk =>
           xnormt
           rw [hsp]
-          exact hSA48.guard (by rw [h48, h40]; omega)
+          exact hSA48.guard (by rw [h48, h40]; lia)
         case hend =>
           intro ra' a' s' hends hm'
           refine Runs.done (Or.inl (Or.inr ⟨?_, ?_⟩))
@@ -519,7 +519,7 @@ theorem ind_region {V : Tables2} (hC : Callees V) (hC0 : Zero74.Callees0 V)
             rw [memRegion_zero, SepProp.emp_sepConj]
             xnormt
             rw [hsp, h14, h15]
-            exact ret_mem_proj x R ra t gh2 k0 _ (offTab gh2) st3 img3 vi3 tab3 hfitT hlen3 hlim2 (by omega)
+            exact ret_mem_proj x R ra t gh2 k0 _ (offTab gh2) st3 img3 vi3 tab3 hfitT hlen3 hlim2 (by lia)
           generalize hg3 : afterProj x gh2 k0 (.indInfo v caps) (offTab gh2) st3 img3 vi3 tab3 = ghF
           rw [hg3] at hinvF
           have heF : ghF.e.eb = gh.e.eb := by rw [← hg3]; exact he2
@@ -529,7 +529,7 @@ theorem ind_region {V : Tables2} (hC : Callees V) (hC0 : Zero74.Callees0 V)
             rw [← hws2, ← hg3, ← hi2]
             have htl := (hinv2.tails k0 _ gh2.i (row_ctors hinv2 hc ho2) ho2).2.2.1.2.2 hz
             exact ConLecheX86.Prove.Cap16.TopInd.word_keep_tab (c := offTab gh2) htl hz
-              (by rw [ConLecheX86.Prove.Cap16.TopInd.projHalves_length, hlen3]; omega)
+              (by rw [ConLecheX86.Prove.Cap16.TopInd.projHalves_length, hlen3]; lia)
           have hvaF : V.acc t.regs.r14.toBitVec ghF.vi := by rw [← hg3]; exact hva3'
           xrunH hk
           xcut Cut.next
@@ -549,6 +549,6 @@ theorem ind_region {V : Tables2} (hC : Callees V) (hC0 : Zero74.Callees0 V)
             · exact hm
           · show _ < _
             simp only [ConLecheX86.F2.Prove.Cap16.Top.Cut.meas, bytesLeft]
-            omega
+            lia
 
 end ConLecheX86.F2.Prove.Cap16.TopInd

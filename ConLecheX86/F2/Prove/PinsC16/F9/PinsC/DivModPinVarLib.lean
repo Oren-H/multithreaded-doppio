@@ -83,7 +83,7 @@ theorem pnVariant_parsed {anonH lzH k : Nat} {st st' : Store} {ps ps' : Pins.Pin
 abbrev blkW (k f : Nat) : Nat := 256 * k + 16 + 16 * f
 
 theorem blkAddr_eq (W : BitVec 64) (k f : Nat) : ConLecheX86.Prove.F9.PinsC.C16.blkAddr W k f = W + BitVec.ofNat 64 (8 * blkW k f) := by
-  unfold ConLecheX86.Prove.F9.PinsC.C16.blkAddr blkW; congr 2; omega
+  unfold ConLecheX86.Prove.F9.PinsC.C16.blkAddr blkW; congr 2; lia
 
 /-- The op block `f` of the parsed record `k`. -/
 theorem opblk_ok {ps : Pins.PinSt} {recs : List (BitVec 64)} {k f : Nat} {q : Pins.PinSetH}
@@ -108,11 +108,11 @@ theorem parsed_lt8 {ps : Pins.PinSt} {recs : List (BitVec 64)} {k : Nat} {q : Pi
     rcases Nat.lt_or_ge k ps.parsed.size with h | h
     · exact h
     · rw [Array.getElem?_eq_none h] at hq; simp at hq
-  have := hR.2.1; omega
+  have := hR.2.1; lia
 
 /-- The words the text reads lie inside PNSET's 2048 words. -/
 theorem blkW_lt {k f j : Nat} (hk : k < 8) (hf : f < 11) (hj : j < 16) : blkW k f + j < 2048 := by
-  unfold blkW; omega
+  unfold blkW; lia
 
 /-! ## Store steps in a row -/
 
@@ -143,7 +143,7 @@ theorem storeStepQ_trans {st₀ st₁ st₂ : Store} {i₀ i₁ i₂ : StoreImg2
     obtain ⟨hsm, hlt⟩ := cacheWordsQ_lt hw
     have hu : ent'.node.units = 2 * ent'.node.words := by simp [Node.units, hsm]
     have hsp' : h + 2 * ent'.node.words ≤ i₁.top := by rw [hr1.top, ← hu]; exact hsp
-    have hlt2 : 2 * w + 1 < 2 * ent'.node.words := by omega
+    have hlt2 : 2 * w + 1 < 2 * ent'.node.words := by lia
     have hin1 : h + 2 * w + 1 < i₁.top := by
       have := Nat.add_lt_add_left hlt2 h
       rw [← Nat.add_assoc] at this

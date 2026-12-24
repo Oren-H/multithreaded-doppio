@@ -55,15 +55,15 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k)
       assumption
     have hi : t.regs.rdi.toBitVec.toNat = ctx.hiAt (lv - 1) := by
       have e := congrArg BitVec.toNat heq
-      rw [hbp, sum_m1 (by omega) (by omega) (by omega) (by omega), hA, hB, h13] at e
+      rw [hbp, sum_m1 (by lia) (by lia) (by lia) (by lia), hA, hB, h13] at e
       rw [e, NestCtx.hiAt]
-      omega
+      lia
     xcut (.frame (lv - 1))
-    · refine ⟨hsp, ⟨hbx, h14, h15, hdf, hkept, hge⟩, by omega, by omega, hi, ?_⟩
+    · refine ⟨hsp, ⟨hbx, h14, h15, hdf, hkept, hge⟩, by lia, by lia, hi, ?_⟩
       rw [hinv, Nat.sub_add_cancel hm1]
     · simp only [Mem0, Mine]; rw [← hbx]; exact hm
     · show 2 ^ 65 < 2 ^ 66 + lv
-      omega
+      lia
   ·
     have hnz : (s.regs.r13.toBitVec == 0#64) = false := by assumption
     have hm1 : 1 ≤ lv := by
@@ -80,18 +80,18 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k)
       have e : s.regs.rbp.toBitVec = BitVec.setWidth 64 (BitVec.setWidth 32 (cw.getD 0 0#64 >>> 0)) +
           BitVec.setWidth 64 (BitVec.setWidth 32 (cw.getD 0 0#64 >>> 32)) + s.regs.r13.toBitVec - 1#64 := by
         apply BitVec.eq_of_toNat_eq
-        rw [hbp, sum_m1 (by omega) (by omega) (by omega) (by omega), hA, hB, h13, hi, NestCtx.hiAt]
-        omega
+        rw [hbp, sum_m1 (by lia) (by lia) (by lia) (by lia), hA, hB, h13, hi, NestCtx.hiAt]
+        lia
       rw [e] at hne; simp at hne
     xcut (.loop (lv - 1))
-    · refine ⟨hsp, ⟨hbx, h14, h15, hdf, hkept, hge⟩, hbp, ?_, by omega, ?_⟩
+    · refine ⟨hsp, ⟨hbx, h14, h15, hdf, hkept, hge⟩, hbp, ?_, by lia, ?_⟩
       · show (s.regs.r13.toBitVec - 1#64).toNat = lv - 1
-        rw [BitVec.toNat_sub, h13]; simp only [BitVec.toNat_ofNat]; omega
+        rw [BitVec.toNat_sub, h13]; simp only [BitVec.toNat_ofNat]; lia
       · rw [hinv]
         conv => lhs; rw [← Nat.sub_add_cancel hm1]
         exact RfvAux.holeS_succ_neg hni
     · simp only [Mem0, Mine]; rw [← hbx]; exact hm
     · show 2 ^ 66 + (lv - 1) < 2 ^ 66 + lv
-      omega
+      lia
 
 end ConLecheX86.F2.Prove.F11.Rfv.HoleM

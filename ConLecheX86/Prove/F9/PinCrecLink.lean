@@ -124,7 +124,7 @@ theorem fld_lt32 (w : BitVec 64) (lo : Nat) : fld w lo 32 < 2 ^ 32 := Nat.mod_lt
 theorem halves_inj {x y X Y : Nat} (hx : x < 2 ^ 32) (hX : X < 2 ^ 32) :
     x + 2 ^ 32 * y = X + 2 ^ 32 * Y ↔ x = X ∧ y = Y := by
   constructor
-  · intro h; omega
+  · intro h; lia
   · rintro ⟨rfl, rfl⟩; rfl
 
 /-- The count word of a CTOR or REC CREC against `rcx = nP | nF << 32`. -/

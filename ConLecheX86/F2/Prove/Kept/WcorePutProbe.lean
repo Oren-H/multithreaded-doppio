@@ -31,7 +31,7 @@ kr_wcore_put__write:
 /-- `kr_wcore_put__t2m:` (3 instructions). -/
 def b2 : Program := ⸨prog|
 kr_wcore_put__t2m:
-  leaq (,%rdi,4), %rax
+  leaq 10240(,%rdi,4), %rax
   andq 1504(%r14), %rax
   movq 1496(%r14), %r8⸩
 
@@ -109,8 +109,8 @@ open X86WP.Heap in
 theorem putW_lo32_toNat (x : BitVec 64) (a : BitVec 32) :
     (putW x 0 .W32 a).toNat = a.toNat + x.toNat / 2 ^ 32 * 2 ^ 32 := by
   have hb : Width.W32.bytes = 4 := rfl
-  have h0 : (8 : Nat) * 0 = 0 := by omega
-  have h1 : (8 : Nat) * (0 + 4) = 32 := by omega
+  have h0 : (8 : Nat) * 0 = 0 := by lia
+  have h1 : (8 : Nat) * (0 + 4) = 32 := by lia
   rw [toNat_putW x 0 .W32 a (by decide), hb, h0, h1, Nat.pow_zero, Nat.mod_one, Nat.mul_one, Nat.zero_add]
 
 open X86WP.Heap in
@@ -119,8 +119,8 @@ theorem putW_hi32_toNat (x : BitVec 64) (b : BitVec 32) :
     (putW x 4 .W32 b).toNat = x.toNat % 2 ^ 32 + b.toNat * 2 ^ 32 := by
   have hx : x.toNat < 2 ^ 64 := x.isLt
   have hb : Width.W32.bytes = 4 := rfl
-  have h0 : (8 : Nat) * 4 = 32 := by omega
-  have h1 : (8 : Nat) * (4 + 4) = 64 := by omega
+  have h0 : (8 : Nat) * 4 = 32 := by lia
+  have h1 : (8 : Nat) * (4 + 4) = 64 := by lia
   rw [toNat_putW x 4 .W32 b (by decide), hb, h0, h1, Nat.div_eq_of_lt hx, Nat.zero_mul, Nat.add_zero]
 
 open X86WP.Heap in
@@ -134,7 +134,7 @@ theorem word_two {w d r : BitVec 64} {h v : Nat} (hd : d.toNat = h) (hh : h < 2 
   unfold sideWord
   rw [BitVec.toNat_ofNat]
   have hv : v < 2 ^ 32 := by rw [← hr]; exact Nat.mod_lt _ (by decide)
-  omega
+  lia
 
 open X86WP.Heap in
 /-- A hit's slot after `movl %esi, 4(%r8,%rax)`: the slot's low half is the key `h` (the probe's `cmpl`), so the
@@ -147,7 +147,7 @@ theorem word_hi {w r : BitVec 64} {h v : Nat} (hl : w.toNat % 2 ^ 32 = h) (hr : 
   rw [BitVec.toNat_ofNat]
   have hv : v < 2 ^ 32 := by rw [← hr]; exact Nat.mod_lt _ (by decide)
   have hh : h < 2 ^ 32 := by rw [← hl]; exact Nat.mod_lt _ (by decide)
-  omega
+  lia
 
 open X86WP.Heap in
 /-- Two writes at one index of a word list, the second a four-byte store at byte 4 into the first's word: one
@@ -164,7 +164,7 @@ omit [XHost] in
 theorem region72 (q : BitVec 64) :
     memRegion (q - 72#64) 72 = memRegion (q - 72#64) 56 ∗ (memRegion (q - 16#64) 8 ∗ memRegion (q - 8#64) 8) := by
   rw [show (72 : Nat) = 56 + (8 + 8) from rfl, memRegion_split _ 56 (8 + 8) (by decide), memRegion_split _ 8 8 (by decide),
-    show q - 72#64 + BitVec.ofNat 64 56 = q - 16#64 by bv_omega, show q - 16#64 + BitVec.ofNat 64 8 = q - 8#64 by bv_omega]
+    show q - 72#64 + BitVec.ofNat 64 56 = q - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show q - 16#64 + BitVec.ofNat 64 8 = q - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
 
 /-- The end of the piece: a return to `ra` from the state `s0` at `kr_wcore_put__t2m`, with `rsp` one cell above,
 the callee-saved registers, DF and `Kept` as at `s0`, and T2M's image `m'` in place of the one at `s0`. -/
@@ -217,14 +217,14 @@ theorem r_t2m {k : Nat} (hk : XInfixAt code k) (s0 : MachineData) {T : SideImg} 
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, hdi, hsi, hS, hstk, hal⟩ := hpre
   simp only [T2MCells, SideCells]
-  have hr0 := XGet.XB.raxN (SX T) hok.ord hdi hh hok.lg_pos hok.lg_le
+  have hr0 := XGet.XB.raxN (SX T) (D := 10240#64) hok.ord rfl (by decide) hdi hh hok.lg_pos hok.lg_le
   xrun hk
   xcut (.probe false ((SX T).place h 0))
   · exact ⟨⟨hsp, hsaved, hdf, hkept, hdi, hsi, hS, hstk, hal⟩, rfl, hr0, XImg.front_home _ _⟩
   · simp only [T2MCells, SideCells]; xsep hm
   · show FarT2.left (SX T) false _ < 2 ^ 64
     have : (SX T).n ≤ 2 ^ 31 := Nat.pow_le_pow_right (by decide) hok.lg_le
-    simp only [FarT2.left, Bool.false_eq_true, ↓reduceIte]; omega
+    simp only [FarT2.left, Bool.false_eq_true, ↓reduceIte]; lia
 
 set_option maxHeartbeats 4000000 in
 theorem r_probe {k : Nat} (hk : XInfixAt code k) (hf : FarT2.farT2C.Meets 56 (Kraken.Labels.label! "kr_far_t2m")) (s0 : MachineData) (hdf0 : s0.df = false)
@@ -233,7 +233,7 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (hf : FarT2.farT2C.Meets 56 (Kr
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept, hdi, hsi, hS, hstk, hal⟩, hr8, hrax, hat⟩ := hpre
   have hrs : RdOK s.regs.rsp.toBitVec 8 := StackOK.ret (t := s) hstk (by decide)
-  have hqw : WrOK (s.regs.rsp.toBitVec - 16#64) 8 := hstk.2.within (by bv_omega)
+  have hqw : WrOK (s.regs.rsp.toBitVec - 16#64) 8 := hstk.2.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
   have hfree : (SX T).Free := SP.free hok.toSideOK
   simp only [T2MCells, SideCells]
   rw [← hr8, region72]
@@ -241,13 +241,13 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (hf : FarT2.farT2C.Meets 56 (Kr
   have hwl' : p < (SX T).n := hat.lt
   have hlen : T.slots.length = (SX T).n := hok.len
   have hwl : p < T.slots.length := by rw [hlen]; exact hwl'
-  have hi : s.regs.rax.toBitVec.toNat / 8 = p := by omega
+  have hi : s.regs.rax.toBitVec.toNat / 8 = p := by lia
   have hmw : s.regs.r8.toBitVec.toNat + 8 * T.slots.length < 2 ^ 64 := by rw [hr8]; exact hok.wrap
   have hsl : T.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 = (SX T).slot p := by rw [hi]; rfl
-  have hax0 : s.regs.rax.toBitVec.toNat % 8 = 0 := by omega
+  have hax0 : s.regs.rax.toBitVec.toNat % 8 = 0 := by lia
   have hj8 : s.regs.rax.toBitVec.toNat / 8 < T.slots.length := by rw [hi]; exact hwl
-  have hax4i : (s.regs.rax.toBitVec.toNat + 4) / 8 = s.regs.rax.toBitVec.toNat / 8 := by omega
-  have hax4m : (s.regs.rax.toBitVec.toNat + 4) % 8 = 4 := by omega
+  have hax4i : (s.regs.rax.toBitVec.toNat + 4) / 8 = s.regs.rax.toBitVec.toNat / 8 := by lia
+  have hax4m : (s.regs.rax.toBitVec.toNat + 4) % 8 = 4 := by lia
   have hst8 := FarT2.step8 (X := SX T) hrax hwl' hok.lg_le
   xrun hk
   ·
@@ -270,23 +270,23 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (hf : FarT2.farT2C.Meets 56 (Kr
     rw [hsl] at hnz hne
     have h7 : BitVec.setWidth 8 (s.regs.rax.toBitVec + 8#64) &&& 127#8 = 0#8 := by assumption
     obtain ⟨hbe, hlt⟩ := hat.behind hfree hok.ord hok.lg_pos ⟨hnz, hne⟩ ((Path.low7 hst8).mp h7)
-    have e1 : s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 := by bv_omega
-    have e2 : s.regs.rsp.toBitVec - 16#64 - 56#64 = s.regs.rsp.toBitVec - 72#64 := by bv_omega
+    have e1 : s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    have e2 : s.regs.rsp.toBitVec - 16#64 - 56#64 = s.regs.rsp.toBitVec - 72#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
     xcallHe hf with (⟨SX T, h⟩ : KrFarX.FarArgs) (frame := G)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [KrFarX.farC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       rw [e1, e2, FarT2.far_cells, ← hr8]
       xent
-    case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; bv_omega
+    case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => exact hdf.trans hdf0
     case hargs => exact ⟨hdi, hh, FarT2.far_ok hok, hbe⟩
     case hend => intro ra' a' s' hends hm'; exact hends.elim
     case hacc => exact ⟨RdOK.of_wr hS, by show RdOK T.base _; rw [← hr8]; exact RdOK.of_wr hM⟩
     case hstk =>
       simp only [Reg64s.get64]
-      refine ⟨hstk.1.within ?_, hstk.2.within ?_⟩ <;> bv_omega
+      refine ⟨hstk.1.within ?_, hstk.2.within ?_⟩ <;> ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hret =>
       intro s' _
       refine FarT2.wpS_post (fun hφ => ?_)
@@ -311,8 +311,8 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (hf : FarT2.farT2C.Meets 56 (Kr
     have hstop' : (SX T).stop h = p := hat.stop (fun ho => ho.1 hz)
     have hc : (BitVec.ofNat 64 T.count).ult (BitVec.ofNat 64 T.limit) = false := by assumption
     have hpow : (SX T).n ≤ 2 ^ 31 := Nat.pow_le_pow_right (by decide) hok.lg_le
-    have hlt : T.limit < 2 ^ 64 := by have := hok.limit_lt; have : (SX T).n = T.n := rfl; omega
-    have hct : T.count < 2 ^ 64 := by have := hok.limit; omega
+    have hlt : T.limit < 2 ^ 64 := by have := hok.limit_lt; have : (SX T).n = T.n := rfl; lia
+    have hct : T.count < 2 ^ 64 := by have := hok.limit; lia
     rw [ConLecheX86.Prove.Kept.XPut.PL.ult_ofNat hct hlt] at hc
     have heq : sidePut T h v = T := SP.sidePut_full T (by rw [hstop']; exact hz)
       (fun hc' => by simp only [decide_eq_false_iff_not] at hc; exact hc hc')
@@ -326,8 +326,8 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (hf : FarT2.farT2C.Meets 56 (Kr
     have hstop' : (SX T).stop h = p := hat.stop (fun ho => ho.1 hz)
     have hc : (BitVec.ofNat 64 T.count).ult (BitVec.ofNat 64 T.limit) = true := by assumption
     have hpow : (SX T).n ≤ 2 ^ 31 := Nat.pow_le_pow_right (by decide) hok.lg_le
-    have hlt : T.limit < 2 ^ 64 := by have := hok.limit_lt; have : (SX T).n = T.n := rfl; omega
-    have hct : T.count < 2 ^ 64 := by have := hok.limit; omega
+    have hlt : T.limit < 2 ^ 64 := by have := hok.limit_lt; have : (SX T).n = T.n := rfl; lia
+    have hct : T.count < 2 ^ 64 := by have := hok.limit; lia
     rw [ConLecheX86.Prove.Kept.XPut.PL.ult_ofNat hct hlt, decide_eq_true_iff] at hc
     have heq := SP.sidePut_new T (v := v) (by rw [hstop']; exact hz) hc
     xend

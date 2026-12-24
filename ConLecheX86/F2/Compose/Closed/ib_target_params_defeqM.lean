@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F5.HasLooseBVar2
@@ -79,7 +79,7 @@ abbrev RfvVKeepF2 [XHost] : Prop :=
 abbrev IbReplaceFvarsClosedF2 [XHost] : Prop :=
   ∀ {code ro : Program} [ConLecheX86.Compose.HostOf code ro]
     (_P_walk_wrap : ConLecheX86.Text.F2.fn.walk_wrap <:+: code)
-    {k : Nat} (_hk : XInfixAt ConLecheX86.Text.Version26.fn.ib_replace_fvars k) (W : Tables2) (dm dd : Nat)
+    {k : Nat} (_hk : XInfixAt ConLecheX86.Text.Version29.fn.ib_replace_fvars k) (W : Tables2) (dm dd : Nat)
     (_h_app : ConLecheX86.F2.Prove.Store.MkApp.mkAppC2.Meets 0 (Kraken.Labels.label! "st_mk_app"))
     (_h_lam : ConLecheX86.F2.Prove.Store.mkLamC.Meets 0 (Kraken.Labels.label! "st_mk_lam"))
     (_h_pi : ConLecheX86.F2.Prove.Store.mkPiC.Meets 0 (Kraken.Labels.label! "st_mk_pi"))

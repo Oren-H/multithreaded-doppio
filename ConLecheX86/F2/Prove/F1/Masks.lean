@@ -32,7 +32,7 @@ theorem putW_lo (lo hi v : BitVec 32) : putW (pack lo hi) 0 .W32 v = pack v hi :
   have h1 := lo.isLt
   have h2 := hi.isLt
   simp only [Width.bytes]
-  omega
+  lia
 
 theorem putW_hi (lo hi v : BitVec 32) : putW (pack lo hi) 4 .W32 v = pack lo v := by
   apply BitVec.eq_of_toNat_eq
@@ -40,7 +40,7 @@ theorem putW_hi (lo hi v : BitVec 32) : putW (pack lo hi) 4 .W32 v = pack lo v :
   have h1 := lo.isLt
   have h2 := hi.isLt
   simp only [Width.bytes]
-  omega
+  lia
 
 theorem pack_zero : pack 0#32 0#32 = 0#64 := by decide
 
@@ -105,14 +105,14 @@ theorem getLsbD_one_shl {j b : Nat} (hj : j < 32) : (1#32 <<< j).getLsbD b = dec
   rw [BitVec.getLsbD_shiftLeft, BitVec.getLsbD_one]
   apply Bool.eq_iff_iff.mpr
   simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true', decide_eq_false_iff_not]
-  omega
+  lia
 
 /-- Which bits a number has. -/
 theorem bit_bitsOf {k b : Nat} (hk : k < 79) : (bitsOf k).getLsbD b = true ↔ (k < 15 ∧ b = k) ∨ (15 ≤ k ∧ (b = (k - 15) % 8 + 23 ∨ b = (k - 15) / 8 + 15)) := by
   unfold bitsOf
   split
-  · rw [getLsbD_one_shl (by omega), decide_eq_true_eq]; omega
-  · rw [BitVec.getLsbD_or, getLsbD_one_shl (by omega), getLsbD_one_shl (by omega), Bool.or_eq_true, decide_eq_true_eq, decide_eq_true_eq]; omega
+  · rw [getLsbD_one_shl (by lia), decide_eq_true_eq]; lia
+  · rw [BitVec.getLsbD_or, getLsbD_one_shl (by lia), getLsbD_one_shl (by lia), Bool.or_eq_true, decide_eq_true_eq, decide_eq_true_eq]; lia
 
 /-! ## Bits inside bits -/
 
@@ -211,9 +211,9 @@ theorem OK.put (h : T.OK) {i : Nat} (hi : i < 256) (h0 : T.key i = 0#32) (hn : T
     by_cases e1 : j = i <;> by_cases e2 : l = i
     · rw [e1, e2]
     · rw [ite_eq_right e2] at hl; rw [ite_eq_left e1, ite_eq_right e2] at he
-      exact absurd (h1 l hl).1 (by omega)
+      exact absurd (h1 l hl).1 (by lia)
     · rw [ite_eq_right e1] at hj; rw [ite_eq_right e1, ite_eq_left e2] at he
-      exact absurd (h1 j hj).1 (by omega)
+      exact absurd (h1 j hj).1 (by lia)
     · rw [ite_eq_right e1] at hj; rw [ite_eq_right e2] at hl
       rw [ite_eq_right e1, ite_eq_right e2] at he
       exact h2 j l hj hl he
@@ -315,14 +315,14 @@ def pageBits : BitVec 32 := 8355840#32
 theorem bit_pageBits (b : Nat) : pageBits.getLsbD b = decide (15 ≤ b ∧ b < 23) := by
   rcases Nat.lt_or_ge b 32 with h | h
   · revert b; decide
-  · rw [BitVec.getLsbD_of_ge _ _ h]; exact (decide_eq_false (by omega)).symm
+  · rw [BitVec.getLsbD_of_ge _ _ h]; exact (decide_eq_false (by lia)).symm
 
 /-- A word without two bits: `g &&& (g - 1) = 0`. -/
 theorem one_bit {g : BitVec 32} (h : g &&& (g - 1#32) = 0#32) {a b : Nat} (ha : g.getLsbD a = true) (hb : g.getLsbD b = true) : a = b := by
   have h0 : g.toNat ≠ 0 := by
     intro e
     rw [show g = 0#32 from BitVec.eq_of_toNat_eq e, BitVec.getLsbD_zero] at ha; cases ha
-  have e : (g - 1#32).toNat = g.toNat - 1 := by have := g.isLt; rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
+  have e : (g - 1#32).toNat = g.toNat - 1 := by have := g.isLt; rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; lia
   have h1 : g.toNat &&& (g.toNat - 1) = 0 := by rw [← e, ← BitVec.toNat_and, h]; rfl
   obtain ⟨k, hk⟩ := (Nat.and_sub_one_eq_zero_iff_isPowerOfTwo h0).mp h1
   rw [← BitVec.testBit_toNat, hk, Nat.testBit_two_pow, decide_eq_true_eq] at ha hb
@@ -338,7 +338,7 @@ theorem page_test (hT : T.OK) {own o : BitVec 32} {P : List Handle} (ho : Own T 
     exact ⟨fun h31 => by rw [h31] at hb; exact absurd hb.2 (by decide), hb.1⟩
   have high : ∀ b, b < 31 → own.getLsbD b = true → o.getLsbD b = true := fun b h31 hb => by
     rw [e, BitVec.getLsbD_and, hb, Bool.true_and, show (2147483647#32) = BitVec.ofNat 32 (2 ^ 31 - 1) from rfl, BitVec.getLsbD_ofNat, Nat.testBit_two_pow_sub_one]
-    simp only [Bool.and_eq_true, decide_eq_true_eq]; omega
+    simp only [Bool.and_eq_true, decide_eq_true_eq]; lia
   have hmo := sub_iff.mp hm
   rcases hc with hc | hc
   · exact absurd rfl (low 31 (hmo 31 hc)).1
@@ -351,20 +351,20 @@ theorem page_test (hT : T.OK) {own o : BitVec 32} {P : List Handle} (ho : Own T 
     subst this
     rw [← hi.2, hj.2]; exact hy
   by_cases hk : num i < 15
-  · obtain ⟨j, y, hj, hy, hjb, -⟩ := ho (num i) (low _ (hio _ ((bit_bitsOf (by omega)).mpr (.inl ⟨hk, rfl⟩)))).2
+  · obtain ⟨j, y, hj, hy, hjb, -⟩ := ho (num i) (low _ (hio _ ((bit_bitsOf (by lia)).mpr (.inl ⟨hk, rfl⟩)))).2
     obtain ⟨hkj, hbj⟩ := h1 j hj.1
-    rw [hbj, bit_bitsOf (by omega)] at hjb
-    exact done j y hj hy (by omega)
-  · have p1 := hio _ ((bit_bitsOf (b := (num i - 15) / 8 + 15) (by omega)).mpr (.inr ⟨by omega, .inr rfl⟩))
-    obtain ⟨j, y, hj, hy, hjb, hjo⟩ := ho _ (low _ (hio _ ((bit_bitsOf (b := (num i - 15) % 8 + 23) (by omega)).mpr (.inr ⟨by omega, .inl rfl⟩)))).2
+    rw [hbj, bit_bitsOf (by lia)] at hjb
+    exact done j y hj hy (by lia)
+  · have p1 := hio _ ((bit_bitsOf (b := (num i - 15) / 8 + 15) (by lia)).mpr (.inr ⟨by lia, .inr rfl⟩))
+    obtain ⟨j, y, hj, hy, hjb, hjo⟩ := ho _ (low _ (hio _ ((bit_bitsOf (b := (num i - 15) % 8 + 23) (by lia)).mpr (.inr ⟨by lia, .inl rfl⟩)))).2
     obtain ⟨hkj, hbj⟩ := h1 j hj.1
-    rw [hbj, bit_bitsOf (by omega)] at hjb
-    have hj15 : 15 ≤ num j := by omega
+    rw [hbj, bit_bitsOf (by lia)] at hjb
+    have hj15 : 15 ≤ num j := by lia
     have p2 : o.getLsbD ((num j - 15) / 8 + 15) = true :=
-      high _ (by omega) (sub_iff.mp hjo _ (by rw [hbj]; exact (bit_bitsOf (by omega)).mpr (.inr ⟨hj15, .inr rfl⟩)))
+      high _ (by lia) (sub_iff.mp hjo _ (by rw [hbj]; exact (bit_bitsOf (by lia)).mpr (.inr ⟨hj15, .inr rfl⟩)))
     have hpage : ∀ b, 15 ≤ b → b < 23 → o.getLsbD b = true → (o &&& pageBits).getLsbD b = true := fun b h1 h2 hb => by
       rw [BitVec.getLsbD_and, hb, bit_pageBits, decide_eq_true ⟨h1, h2⟩]; rfl
-    have := one_bit hpg (hpage _ (by omega) (by omega) p1) (hpage _ (by omega) (by omega) p2)
-    exact done j y hj hy (by omega)
+    have := one_bit hpg (hpage _ (by lia) (by lia) p1) (hpage _ (by lia) (by lia) p2)
+    exact done j y hj hy (by lia)
 
 end ConLecheX86.F2.Prove.F1.Masks

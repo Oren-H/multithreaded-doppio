@@ -66,12 +66,12 @@ theorem whnf_core_meets_code {k : Nat} (hk : XInfixAt code k) {N : ConLecheX86.P
     (H : Hyp W K L N) (n : Nat) (hbelow : KnotBelow (KView.withEnv W) K n) :
     (whnfCoreC (KView.withEnv W) K n).Meets 0 (Kraken.Labels.label! "whnf_core") := by
   intro y R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   have hd : y.a.d < 2 ^ 64 := by
     obtain ⟨_, _, ⟨_, _, h3, _⟩, _⟩ := hargs
     rw [← h3]; exact BitVec.isLt _
   exact cut_runs W K L hk H n hbelow y R ra t hd 4 .entry t
-    ⟨⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk.ret (by omega)⟩, hmem⟩
+    ⟨⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk.ret (by lia)⟩, hmem⟩
 
 end ConLecheX86.F2.Prove.F7.WhnfCore

@@ -122,15 +122,15 @@ theorem r_ty (σ : DS A.C) (g : A.G) :
   have hn8 := hq.2.1
   have hbx := hat.rbx
   rw [← hbx] at hrdQ
-  refine wpS_rd (a := s.regs.rbx.toBitVec) (hrd _ _ 0 _ (by omega) (by rw [hbx]; exact (BitVec.add_zero _).symm)
+  refine wpS_rd (a := s.regs.rbx.toBitVec) (hrd _ _ 0 _ (by lia) (by rw [hbx]; exact (BitVec.add_zero _).symm)
     (by xent)) (fun hr0 => ?_)
   refine wpS_rd (a := s.regs.rbx.toBitVec + s.regs.r12.toBitVec * 4#64 + 16#64)
-    (hrd _ _ (4 + s.regs.r12.toBitVec.toNat) _ (by omega) (by rw [hbx]; bv_omega) (by xent)) (fun hr1 => ?_)
-  refine wpS_rd (a := s.regs.rbx.toBitVec + 8#64) (hrd _ _ 2 _ (by omega) (by rw [hbx]) (by xent)) (fun hr2 => ?_)
+    (hrd _ _ (4 + s.regs.r12.toBitVec.toNat) _ (by lia) (by rw [hbx]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by xent)) (fun hr1 => ?_)
+  refine wpS_rd (a := s.regs.rbx.toBitVec + 8#64) (hrd _ _ 2 _ (by lia) (by rw [hbx]) (by xent)) (fun hr2 => ?_)
   xrun hk
   ·
     rename_i hlt
-    rw [ult_nat (by omega), hw0, decide_eq_true_eq] at hlt
+    rw [ult_nat (by lia), hw0, decide_eq_true_eq] at hlt
     obtain ⟨hdt, hlt'⟩ := hty _ hlt
     refine cert_call hSS X86WP.tgt_label (x.a.s, (w (4 + s.regs.r12.toBitVec.toNat)).toNat) _ (by xent) hst hat.df
       hat.r14 hat.r15 h14t h15t ⟨hat.sb.zext, zext_w _, hlt'⟩ hat.lo (Nat.le_refl _) hA ?_
@@ -161,7 +161,7 @@ theorem r_ty (σ : DS A.C) (g : A.G) :
         · rw [hinc, hmod, hdrop]
           exact guard_ty_true e1' e2'
       · exact hm
-      · rw [hinc]; omega
+      · rw [hinc]; lia
     ·
       rename_i hz _
       have hb : b = false := resZ_false (σ := σ2) hres2 hz
@@ -179,7 +179,7 @@ theorem r_ty (σ : DS A.C) (g : A.G) :
         xsep hm
   ·
     rename_i hge
-    rw [ult_nat (by omega), hw0, decide_eq_false_iff_not] at hge
+    rw [ult_nat (by lia), hw0, decide_eq_false_iff_not] at hge
     refine cert_call hSS X86WP.tgt_label (x.a.s, (w 2).toNat) _ (by xent) hst hat.df hat.r14 hat.r15 h14t h15t
       ⟨hat.sb.zext, zext_w _, hlc⟩ hat.lo (Nat.le_refl _) hA ?_
     intro s1 h σ1 g1 hm1 hres1 hg1
@@ -214,7 +214,7 @@ theorem r_entry : (cuts x R ra t).Region ((certGuardA A).Outcome 0 x R ra t) .en
   obtain ⟨hregs, hdf⟩ := hpre
   obtain ⟨h14t, h15t, ⟨hdi, hlp, hsi, hq, hsb, hfl⟩, hlo, hneed⟩ := hargs
   obtain ⟨hA, hsa⟩ := hacc
-  have hsp : s.regs.rsp.toBitVec - 40#64 + 40#64 = t.regs.rsp.toBitVec := by rw [hregs]; bv_omega
+  have hsp : s.regs.rsp.toBitVec - 40#64 + 40#64 = t.regs.rsp.toBitVec := by rw [hregs]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hst := cert_stk hsp hal hsa hneed
   have hrd := hst.rd
   have hwr := hst.wr
@@ -250,7 +250,7 @@ theorem r_entry : (cuts x R ra t).Region ((certGuardA A).Outcome 0 x R ra t) .en
     · exact hm
     · have := hq.2.1
       show x.a.q.tys.length - 0 < 9
-      omega
+      lia
   ·
     rename_i hz _
     have hb : b = false := resZ_false (σ := σ1) hres1 hz
@@ -261,7 +261,7 @@ theorem r_entry : (cuts x R ra t).Region ((certGuardA A).Outcome 0 x R ra t) .en
     refine cert_ret (sp := s.regs.rsp.toBitVec - 40#64) (v := false) (σ' := σ1) (g' := g1) hsp hst.top ?_ rfl ?_ ?_
       (resZ_zero (σ := σ1) rfl) hat1.grows ?_
     · show s.regs.rsp.toBitVec + 8#64 = s.regs.rsp.toBitVec - 40#64 + 48#64
-      bv_omega
+      ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     · dsimp only [Kraken.X64.SysV.SavedRegs]; rw [hregs]; exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
     · rw [hat1.core]; exact liftC_of (guard_false e1)
     · rw [cert_fr hregs]
@@ -281,7 +281,7 @@ theorem sg_cert_guard_meets {T : Tables2} {k : Nat} (hk : XInfixAt Cert.codeGuar
     (hSS : (sgSubstA A).Meets 0 (Kraken.Labels.label! "sg_subst")) :
     (certGuardA A).Meets 0 (Kraken.Labels.label! "sg_cert_guard") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (CertG.cuts x R ra t).runs_label
     (fun | .entry => CertG.r_entry hk hFL hTG x R ra t hargs hacc hal

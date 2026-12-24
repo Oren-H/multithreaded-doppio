@@ -38,7 +38,7 @@ theorem env_within {eb : BitVec 64} {L a n : Nat} (h : WrOK eb L) (hle : a + n �
   refine WrOK.within h ?_
   rw [BitVec.add_comm eb, BitVec.add_sub_cancel, BitVec.toNat_ofNat]
   have := Nat.mod_le a (2 ^ 64)
-  omega
+  lia
 
 /-! ## A header half carved out of the cut's memory -/
 
@@ -55,7 +55,7 @@ theorem kind_size_keep {ws ws' : List (BitVec 64)} {o : Nat} (h : ws'.getD o 0 =
 /-! ## Small facts -/
 
 theorem setw_toNat (v : BitVec 32) : (BitVec.setWidth 64 v).toNat = v.toNat := by
-  rw [BitVec.toNat_setWidth]; exact Nat.mod_eq_of_lt (by have := v.isLt; omega)
+  rw [BitVec.toNat_setWidth]; exact Nat.mod_eq_of_lt (by have := v.isLt; lia)
 
 /-- What a callee that gives up leaves: anything, beside the caller's frame. -/
 theorem ends_drop {F X R : SepProp} (e : F = (X ∗ R)) {m : DataMem} (hm : m ⊨ anyHeap ∗ F) :

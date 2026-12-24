@@ -94,7 +94,7 @@ theorem wpS_callWscopedK (V : KView) {aw : Width} {tgt : RelRegOrMem} {rest : Pr
       exact ConLecheX86.Link.decodeE_isSome_of_view hrep.1.wf hv
   ·
     show y.lo.toNat + 16 + 8 ≤ s.regs.rsp.toBitVec.toNat
-    omega
+    lia
   ·
     intro s' v σ' x' φ' hm hres hrep' hgeom _hext hφ hpk
     obtain ⟨hb, rfl⟩ := wscopedH_inv hm

@@ -32,7 +32,7 @@ theorem rbin_sw8 (u : BitVec 32) : (BitVec.setWidth 64 u).setWidth 8 = BitVec.se
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth]
   have := u.isLt
-  rw [Nat.mod_eq_of_lt (by omega : u.toNat < 2 ^ 64)]
+  rw [Nat.mod_eq_of_lt (by lia : u.toNat < 2 ^ 64)]
 
 /-- A decodable handle whose header's tag byte is 1 (`cmpb $1, 0(%r15,%c,4)` equal) is a bound variable. -/
 theorem rbin_bv_of_tag {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {c : Nat} {E : Expr}
@@ -41,7 +41,7 @@ theorem rbin_bv_of_tag {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img)
   obtain ⟨v, hv, ht, -, -⟩ := node_at hok hd
   have h' : (BitVec.setWidth 64 (img.us.getD c 0#32)).setWidth 8 = BitVec.ofNat 8 1 := by
     rw [rbin_sw8]; exact h
-  obtain ⟨i, rfl⟩ := view_tag1 (tag_of_eq (by omega) ht h')
+  obtain ⟨i, rfl⟩ := view_tag1 (tag_of_eq (by lia) ht h')
   exact ⟨i, hv⟩
 
 /-- The argument handle at a position of the argument words. -/

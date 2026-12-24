@@ -34,16 +34,16 @@ theorem pn_blob_meets_code {k dL dN dE dM : Nat} (hk : XInfixAt code k)
     (hpi : ConLecheX86.F2.Prove.Store.mkPiC.Meets dM (Kraken.Labels.label! "st_mk_pi")) :
     pnBlobC.Meets (48 + max dL (max dN (max dE dM))) (Kraken.Labels.label! "pn_blob") := by
   obtain ⟨G, hG⟩ : ∃ G, G = 8 + max dL (max dN (max dE dM)) := ⟨_, rfl⟩
-  have e48 : 48 + max dL (max dN (max dE dM)) = G + 40 := by omega
+  have e48 : 48 + max dL (max dN (max dE dM)) = G + 40 := by lia
   rw [e48]
   intro x R ra t hcall hargs hacc hstk
   have hD := Ref.call_bound hcall
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
-  have hdL : 8 + dL ≤ G := by omega
-  have hdN : 8 + dN ≤ G := by omega
-  have hdE : 8 + dE ≤ G := by omega
-  have hdM : 8 + dM ≤ G := by omega
+  have hdL : 8 + dL ≤ G := by lia
+  have hdN : 8 + dN ≤ G := by lia
+  have hdE : 8 + dE ≤ G := by lia
+  have hdM : 8 + dM ≤ G := by lia
   have hnw : x.p.toNat + x.m + 16 ≤ 2 ^ 64 := hargs.2.2.2.2.2.2
   clear hG e48
   exact (cuts2 G x R ra t).runs_label
@@ -68,7 +68,7 @@ theorem pn_blob_meets {k dL dN dE dM : Nat}
     (happ : MkApp.mkAppC2.Meets dM (Kraken.Labels.label! "st_mk_app"))
     (hlam : ConLecheX86.F2.Prove.Store.mkLamC.Meets dM (Kraken.Labels.label! "st_mk_lam"))
     (hpi : ConLecheX86.F2.Prove.Store.mkPiC.Meets dM (Kraken.Labels.label! "st_mk_pi"))
-    (hk : XInfixAt ConLecheX86.Text.Version26.fn.pn_blob k) :
+    (hk : XInfixAt ConLecheX86.Text.Version29.fn.pn_blob k) :
     pnBlobC.Meets (48 + max dL (max dN (max dE dM))) (Kraken.Labels.label! "pn_blob") :=
   pn_blob_meets_code (code_eq_text2 ▸ hk) hlit hnat hent happ hlam hpi
 

@@ -188,17 +188,17 @@ theorem crec_xacc [XHost] {T : TierI} {a : IArgs T InA} {dl : BitVec 64} {g : Mi
       + BitVec.ofNat 64 (8 * aw.length) - a.rt).toNat = _
     rw [ConLecheX86.Prove.F11.Blk.Part202.ofs_add_part202, bv_add_sub_cancel_left, BitVec.toNat_ofNat]
   refine ConLecheX86.Prove.F11.Blk.Part202.wrAcc_append _ _ (ConLecheX86.Prove.F11.Blk.Part202.wrAcc_append _ _ ?_ ?_) ?_
-  · exact ConLecheX86.Prove.F11.Blk.Part202.wrLay_acc_part202 g.wrs _ g.rws hwrl (RdOK.within_wr hroomW (by rw [hoff0]; omega))
+  · exact ConLecheX86.Prove.F11.Blk.Part202.wrLay_acc_part202 g.wrs _ g.rws hwrl (RdOK.within_wr hroomW (by rw [hoff0]; lia))
   ·
     refine ⟨RdOK.within_wr hroomW ?_, trivial⟩
     show (midRt T a.rt g - a.rt).toNat + 8 * aw.length ≤ a.rl.toNat - a.rt.toNat
     rw [hoffA]
-    omega
+    lia
   · refine ⟨RdOK.within_wr hroomW ?_, trivial⟩
     show (midRt T a.rt g + BitVec.ofNat 64 (8 * aw.length) - a.rt).toNat + 8 * cw.length
       ≤ a.rl.toNat - a.rt.toNat
     rw [hoffC]
-    omega
+    lia
 
 end XAcc
 

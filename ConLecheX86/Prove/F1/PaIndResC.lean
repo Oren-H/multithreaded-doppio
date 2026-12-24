@@ -237,17 +237,17 @@ def holes (b : BitVec 64) (L : List (BitVec 64)) (a n : Nat) : SepProp :=
 theorem add8 (b : BitVec 64) (a n : Nat) :
     b + BitVec.ofNat 64 (8 * a) + BitVec.ofNat 64 (8 * n) = b + BitVec.ofNat 64 (8 * (a + n)) := by
   rw [BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
 
 theorem win_split (b : BitVec 64) (L : List (BitVec 64)) (a n : Nat) (h : a + n ≤ L.length) :
     (b ↦₆₄* L) = ((b + BitVec.ofNat 64 (8 * a)) ↦₆₄* (L.drop a).take n) ∗ holes b L a n := by
-  rw [PaLps.words_split3 b L a n (by omega), WordList.ofNat_mul8, List.length_take, List.length_drop,
-    Nat.min_eq_left (by omega), add8, holes, SepProp.sepConj_left_comm]
+  rw [PaLps.words_split3 b L a n (by lia), WordList.ofNat_mul8, List.length_take, List.length_drop,
+    Nat.min_eq_left (by lia), add8, holes, SepProp.sepConj_left_comm]
 
 theorem win_join (b : BitVec 64) (L W : List (BitVec 64)) (a n : Nat) (h : a + n ≤ L.length)
     (hW : W.length = n) :
     ((b + BitVec.ofNat 64 (8 * a)) ↦₆₄* W) ∗ holes b L a n = (b ↦₆₄* (L.take a ++ W ++ L.drop (a + n))) := by
-  rw [← PaLps.words_join3 b (L.take a) W (L.drop (a + n)) a (by simp; omega), WordList.ofNat_mul8, hW, add8,
+  rw [← PaLps.words_join3 b (L.take a) W (L.drop (a + n)) a (by simp; lia), WordList.ofNat_mul8, hW, add8,
     holes, SepProp.sepConj_left_comm]
 
 /-- `pa_rlist` on a window of a larger word list (the window's pointer and count as arguments). -/
@@ -281,7 +281,7 @@ theorem rlW_meets (hrl : PaRlist.rlC.Meets 0 (Kraken.Labels.label! "pa_rlist")) 
     rlW.Meets 0 (Kraken.Labels.label! "pa_rlist") := by
   refine Contract.Meets.refine hrl ?_
   intro y t m R ⟨hdi, hsi, hl, hmap, hcap, hn⟩ ⟨hS, hNM, hW⟩ _
-  have hlen : y.ids.length = y.n := by simp only [WArgs.ids, List.length_take, List.length_drop]; omega
+  have hlen : y.ids.length = y.n := by simp only [WArgs.ids, List.length_take, List.length_drop]; lia
   refine ⟨y.rl, holes y.b y.L y.a y.n, ?_, ⟨?_, hmap, hcap, ?_⟩, ⟨hS, hNM, ?_⟩, ?_, fun _ _ => trivial,
     fun _ _ h => h⟩
   · show IdCells t.regs.r14.toBitVec y.m ∗ (y.b ↦₆₄* y.L) ⊢
@@ -307,7 +307,7 @@ theorem rlW_meets (hrl : PaRlist.rlC.Meets 0 (Kraken.Labels.label! "pa_rlist")) 
     · have h1 := hφ i (by rw [hlen]; exact hi)
       have e : y.ids[i]'(by rw [hlen]; exact hi) = y.L.getD (y.a + i) 0#64 := by
         simp only [WArgs.ids, List.getElem_take, List.getElem_drop, List.getD_eq_getElem?_getD,
-          List.getElem?_eq_getElem (show y.a + i < y.L.length by omega), Option.getD_some]
+          List.getElem?_eq_getElem (show y.a + i < y.L.length by lia), Option.getD_some]
       rw [← e]; exact h1
     · rw [SepProp.sepConj_assoc, hdi, win_join y.b y.L _ y.a y.n hl (by rw [PaRlist.rlOut_length]; exact hlen)]
       exact SepProp.entails_refl _

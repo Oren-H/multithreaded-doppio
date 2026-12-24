@@ -1,4 +1,4 @@
-import ConLecheX86.F2.Prove.F7.V13.DefeqLazyCuts
+import ConLecheX86.F2.Prove.F7.V13.TwoTypesFacts
 import ConLecheX86.F2.Prove.F7.PropPwHead
 
 open Kraken.X64
@@ -13,7 +13,7 @@ open ConLeche
 namespace ConLecheX86.F2.Prove.F7.V13.DefeqLazy
 open_if_ns ConLecheX86.Prove
 
-open ConLecheX86.F2.Prove.F7.DefeqLazy (st1 st2 st2b st3 tailL tailU tailP tailF LzM kc_split RM.match_some RM.match_none st2_first
+open ConLecheX86.F2.Prove.F7.DefeqLazy (st1 stT stT_no stT_yes IndApp PairInd pairInd_no pairInd_yes st2 st2b st3 tailL tailU tailP tailF LzM kc_split RM.match_some RM.match_none st2_first
   st2b_run tailL_verdict tailL_unknown headIsProj_run tailP_stuck tailP_full tailF_stuck tailF_restart rax_ob rax_ob2
   isProj_of_tag notProj_of_tag tag_of_eq tag_of_ne qd_apps WcSlot fuel_sub2 fuel_ge2 ls_word node_lt kind6_ne headZ_of headZ_of_zero ne_of_w32
   w32_eq_iff)
@@ -36,12 +36,12 @@ theorem r_q1n {k : Nat} (hk : XInfixAt code k) (n : Nat)
     (cuts V K PI LDS LR n x R ra t).Region ((lazyNeC V K PI LDS LR n).Outcome 0 x R ra t) (.q1n σ xi φ bw dw) := by
   xenter hk
   obtain ⟨⟨hsp, hdf, hkept, hsv, h14t, h15t, h12, h14, h15, hal, hlo8, harea, hsr, hsw, hlim, hφn, hφt, hφx, hrep,
-    hacc, hG, hX, hX_pk⟩, hM, hbx, hbw, hla, hlb, hroom⟩ := hpre
+    hacc, hG, hX, hX_pk⟩, hM, hbx, hbw, hla, hlb, hroom, hno⟩ := hpre
   have ha32 : x.a.a < 2 ^ 32 := hla.lt32 hrep.1.wf
   have hb32 : x.a.b < 2 ^ 32 := hlb.lt32 hrep.1.wf
   have hneedW : x.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat := by
-    unfold cStackSlack at hlim hnd; omega
-  have hneedA : x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat := by omega
+    unfold cStackSlack at hlim hnd; lia
+  have hneedA : x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat := by lia
   have hM' : LzM V K PI LDS LR n x x.σ = st1 x.e (K x.fe n x.e) x.fe
       (PropIrrel.propIrrelP pw x.e (K x.fe n x.e) x.fe) (LDS x.e (K x.fe n x.e) x.fe) (LR x.e (K x.fe n x.e) x.fe) x.a.d x.a.a x.a.b σ := by
     rw [hM, hPI x.e]
@@ -81,8 +81,9 @@ theorem r_q1n {k : Nat} (hk : XInfixAt code k) (n : Nat)
     have hca : pwCode pa = 1 :=
       PropIrrel.code_eq hpa 1 ‹BitVec.setWidth 32 s1.regs.rax.toBitVec = 1#32› (by decide)
     xcut (.pi0 σ1 x1 φ1 bw dw)
-    · refine ⟨?_, hM'.trans (RM.ite_false (PropIrrel.pp_false1 hm1 hca)), hbx, hbw, hla.ext hext1,
-        hlb.ext hext1⟩
+    · have hno1 := noApps_ext hext1 hla hlb hno
+      refine ⟨?_, (hM'.trans (RM.ite_false (PropIrrel.pp_false1 hm1 hca))).trans (stT_no (pairInd_no hrep1.1.wf (hla.ext hext1) (hlb.ext hext1) (notPair_app hno1))),
+        hbx, hbw, hla.ext hext1, hlb.ext hext1, hno1⟩
       unfold InPre
       exact ⟨hsp, by first | rfl | exact hdf, hkept, hsv, h14t, h15t, h12, h14, h15, hal, hlo8, harea, hsr, hsw, hlim,
         Nat.le_trans hΨ1 hφn, Nat.le_trans hΨ1 hφt, hΦ1, hrep1, hacc, hG1, hX1, hX1_pk⟩
@@ -126,7 +127,9 @@ theorem r_q1n {k : Nat} (hk : XInfixAt code k) (n : Nat)
     have hcb : pwCode pb = 1 :=
       PropIrrel.code_eq hpb 1 ‹BitVec.setWidth 32 s2.regs.rax.toBitVec = 1#32› (by decide)
     xcut (.pi0 σ2 x2 φ2 bw dw)
-    · refine ⟨?_, hM'.trans (RM.ite_false (PropIrrel.pp_false2 hm1 hn1 hm2 hcb)), hbx, hbw, hla2, hlb2⟩
+    · have hno2 := noApps_ext (hext1.trans hext2) hla hlb hno
+      refine ⟨?_, (hM'.trans (RM.ite_false (PropIrrel.pp_false2 hm1 hn1 hm2 hcb))).trans (stT_no (pairInd_no hrep2.1.wf hla2 hlb2 (notPair_app hno2))),
+        hbx, hbw, hla2, hlb2, hno2⟩
       unfold InPre
       exact ⟨hsp, by first | rfl | exact hdf, hkept, hsv, h14t, h15t, h12, h14, h15, hal, hlo8, harea, hsr, hsw, hlim,
         Nat.le_trans hΨ2 hφn, Nat.le_trans hΨ2 hφt, hΦ2, hrep2, hacc, hG2, hX2, hX2_pk⟩
@@ -138,7 +141,7 @@ theorem r_q1n {k : Nat} (hk : XInfixAt code k) (n : Nat)
     have hcb : pwCode pb = 2 :=
       PropIrrel.code_eq hpb 2 ‹BitVec.setWidth 32 s2.regs.rax.toBitVec = 2#32› (by decide)
     xend
-    exact dl_retB V K PI LDS LR true σ2 x2 φ2 hsp (by omega) rfl (by first | rfl | exact hdf)
+    exact dl_retB V K PI LDS LR true σ2 x2 φ2 hsp (by lia) rfl (by first | rfl | exact hdf)
       ⟨rfl, hsv.1, hsv.2.1, hsv.2.2, h14t, h15t⟩ hkept (hM'.trans (RM.ite_true (PropIrrel.pp_true hm1 hm2 ⟨hca, hcb⟩))) rfl
       hrep2 hG2 hX2 hΦ2 hX2_pk
         (bw := bw) (dw := dw) (by simp only [InMemB, FrameB, KnotWords, LimitCell, FuelCell, TowerCell]; xsep hm))
@@ -186,14 +189,16 @@ theorem r_q1n {k : Nat} (hk : XInfixAt code k) (n : Nat)
       have hv := resB_true hres3 hb
       subst hv
       xend
-      exact dl_retB V K PI LDS LR true σ3 x3 φ3 hsp (by omega) rfl (by first | rfl | exact hdf)
+      exact dl_retB V K PI LDS LR true σ3 x3 φ3 hsp (by lia) rfl (by first | rfl | exact hdf)
         ⟨rfl, hsv.1, hsv.2.1, hsv.2.2, h14t, h15t⟩ hkept (hM'.trans (RM.ite_true hS)) rfl hrep3 hG3 hX3 hΦ3 hX3_pk
         (bw := bw) (dw := dw) (by simp only [InMemB, FrameB, KnotWords, LimitCell, FuelCell, TowerCell]; xsep hm))
     rename_i hb
     have hv := resB_false hres3 hb
     subst hv
     xcut (.pi0 σ3 x3 φ3 bw dw)
-    · refine ⟨?_, hM'.trans (RM.ite_false hS), hbx, hbw, hla2.ext hext3, hlb2.ext hext3⟩
+    · have hno3 := noApps_ext ((hext1.trans hext2).trans hext3) hla hlb hno
+      refine ⟨?_, (hM'.trans (RM.ite_false hS)).trans (stT_no (pairInd_no hrep3.1.wf (hla2.ext hext3) (hlb2.ext hext3) (notPair_app hno3))),
+        hbx, hbw, hla2.ext hext3, hlb2.ext hext3, hno3⟩
       unfold InPre
       exact ⟨hsp, by first | rfl | exact hdf, hkept, hsv, h14t, h15t, h12, h14, h15, hal, hlo8, harea, hsr, hsw, hlim,
         Nat.le_trans hΨ3 hφn, Nat.le_trans hΨ3 hφt, hΦ3, hrep3, hacc, hG3, hX3, hX3_pk⟩
@@ -208,7 +213,7 @@ theorem wk_cells {p : Program} {Q : MachineData → Prop} {E : Int64 → Machine
 theorem inH_inB {x : KArgs V HHD} {R : SepProp} {ra : Int64} {t : MachineData} {xi : KImg V} {φ : Nat} {hw bw : BitVec 32} {dw b : BitVec 64} :
     InMemH V x R ra t xi φ hw bw dw b ⊢ InMemB V x R ra t xi φ bw dw b := by
   unfold InMemH InMemB FrameB
-  rw [region8_44 (b + 24#64), show b + 24#64 + 4#64 = b + 28#64 by bv_omega]
+  rw [region8_44 (b + 24#64), show b + 24#64 + 4#64 = b + 28#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   have h := pointsToBytes_memRegion (b + 24#64) (unpack32 hw)
   rw [← pointsTo32_eq_pointsToBytes] at h
   exact sepConj_mono_left (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left (sepConj_mono_left h))))
@@ -253,8 +258,8 @@ theorem r_sha {k : Nat} (hk : XInfixAt code k) (n : Nat)
   have ha32 : x.a.a < 2 ^ 32 := hla.lt32 hrep.1.wf
   have hb32 : x.a.b < 2 ^ 32 := hlb.lt32 hrep.1.wf
   have hneedW : x.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat := by
-    unfold cStackSlack at hlim hnd; omega
-  have hneedA : x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat := by omega
+    unfold cStackSlack at hlim hnd; lia
+  have hneedA : x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat := by lia
   have hM' : LzM V K PI LDS LR n x x.σ = st1 x.e (K x.fe n x.e) x.fe
       (PropIrrel.propIrrelP pw x.e (K x.fe n x.e) x.fe) (LDS x.e (K x.fe n x.e) x.fe) (LR x.e (K x.fe n x.e) x.fe) x.a.d x.a.a x.a.b σ := by
     rw [hM, hPI x.e]
@@ -269,14 +274,14 @@ theorem r_sha {k : Nat} (hk : XInfixAt code k) (n : Nat)
   obtain ⟨vf, hvf⟩ := Option.isSome_iff_exists.mp hlf
   obtain ⟨htagf, -, -, hf3, hf32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hok hvf
   have hB : RdOK s.regs.r15.toBitVec (4 * xi.img.us.length) := by rw [h15]; exact (hacc.of_geom hG).1.2.1
-  have hdi1 : s.regs.rdi.toBitVec.toNat + 1 < xi.img.us.length := by omega
+  have hdi1 : s.regs.rdi.toBitVec.toNat + 1 < xi.img.us.length := by lia
   obtain ⟨hw, hhw⟩ : ∃ w, xi.img.us.getD (s.regs.rdi.toBitVec.toNat + 1) 0#32 = w := ⟨_, rfl⟩
   have hwn : hw.toNat = f := by
     rw [← hhw, hdi, show xi.img.us.getD (c + 1) 0#32 = BitVec.ofNat 32 f from hu1, BitVec.toNat_ofNat]
     exact Nat.mod_eq_of_lt hf32
   have hwz : (BitVec.setWidth 64 hw).toNat = f := zx_cell hwn
-  have hwl : (BitVec.setWidth 64 hw).toNat < xi.img.us.length := by omega
-  have e28 : s.regs.rsp.toBitVec + 24#64 + 4#64 = s.regs.rsp.toBitVec + 28#64 := by bv_omega
+  have hwl : (BitVec.setWidth 64 hw).toNat < xi.img.us.length := by lia
+  have e28 : s.regs.rsp.toBitVec + 24#64 + 4#64 = s.regs.rsp.toBitVec + 28#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hfnf : Red.appFnS σ.store x.a.a = Red.appFnS σ.store f := by rw [hfn, ConLecheX86.F2.Prove.F5.Spine.appFnS_app hvc hfc]
   simp only [InMemB, FrameB]
   rw [kc_split, ← h15, region8_44 (s.regs.rsp.toBitVec + 24#64), e28]
@@ -400,7 +405,7 @@ theorem r_sha {k : Nat} (hk : XInfixAt code k) (n : Nat)
     have hcb : pwCode pb = 2 :=
       PropIrrel.code_eq hpb 2 ‹BitVec.setWidth 32 s2.regs.rax.toBitVec = 2#32› (by decide)
     xend
-    exact dl_retB V K PI LDS LR true σ2 x2 φ2 hsp (by omega) rfl (by first | rfl | exact hdf)
+    exact dl_retB V K PI LDS LR true σ2 x2 φ2 hsp (by lia) rfl (by first | rfl | exact hdf)
       ⟨rfl, hsv.1, hsv.2.1, hsv.2.2, h14t, h15t⟩ hkept (hM'.trans (RM.ite_true (PropIrrel.pp_true hm1 hm2 ⟨hca, hcb⟩))) rfl
       hrep2 hG2 hX2 hΦ2 hX2_pk
         (bw := bw) (dw := dw) (hBack (by simp only [InMemH, KnotWords, LimitCell, FuelCell, TowerCell]; xsep hm)))
@@ -448,7 +453,7 @@ theorem r_sha {k : Nat} (hk : XInfixAt code k) (n : Nat)
       have hv := resB_true hres3 hb
       subst hv
       xend
-      exact dl_retB V K PI LDS LR true σ3 x3 φ3 hsp (by omega) rfl (by first | rfl | exact hdf)
+      exact dl_retB V K PI LDS LR true σ3 x3 φ3 hsp (by lia) rfl (by first | rfl | exact hdf)
         ⟨rfl, hsv.1, hsv.2.1, hsv.2.2, h14t, h15t⟩ hkept (hM'.trans (RM.ite_true hS)) rfl hrep3 hG3 hX3 hΦ3 hX3_pk
         (bw := bw) (dw := dw) (hBack (by simp only [InMemH, KnotWords, LimitCell, FuelCell, TowerCell]; xsep hm)))
     rename_i hb

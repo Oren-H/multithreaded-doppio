@@ -41,7 +41,7 @@ theorem meets_room [XHost] {c : Contract α} {D : Nat} {entry : Int64} (h : c.Me
       show (c.pre p.1 t.noMem ∗ memRegion p.2 (t.regs.rsp.toBitVec.toNat - p.2.toNat)) ∗ R ⊢ _
       rw [hsplit]
       exact Entails.of_eq
-    exact sat_split_region (by omega) h3
+    exact sat_split_region (by lia) h3
   have hstk : StackOK D t := StackArea.guard harea hlo'
   refine h.use (x := p.1) (R := memRegion p.2 (t.regs.rsp.toBitVec.toNat - D - p.2.toNat) ∗ R)
     ⟨hal, hdf, hm'⟩ hca hcacc hstk ?_
@@ -51,7 +51,7 @@ theorem meets_room [XHost] {c : Contract α} {D : Nat} {entry : Int64} (h : c.Me
   ·
     refine Or.inl ⟨hpc, ⟨h1, h2, h3, ?_⟩, hk, hres⟩
     refine sep_mono (fun _ h => h) (fun m2 h4 => ?_) hmem
-    have h5 := sat_join_owned (n := D) (a := t.regs.rsp.toBitVec - BitVec.ofNat 64 D) (by omega) h4
+    have h5 := sat_join_owned (n := D) (a := t.regs.rsp.toBitVec - BitVec.ofNat 64 D) (by lia) h4
     simp only [Kraken.Stack.Reserve, Kraken.Stack.Owned.zero, Std.ExtHashMap.emp_sep]
     refine SepProp.Satisfies.mono ?_ h5
     show _ ⊢ (c.post p.1 t.noMem st.data.noMem ∗ memRegion p.2 (t.regs.rsp.toBitVec.toNat - p.2.toNat)) ∗ R

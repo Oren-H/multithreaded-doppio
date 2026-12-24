@@ -107,12 +107,12 @@ theorem TblInv.write {K : MemoKind} {W : Nat} {st st' : Store} {ws ws' : List (B
         have : W * j + W ≤ W * i := by
           have := Nat.mul_le_mul_left W (Nat.succ_le_of_lt h)
           simpa [Nat.mul_succ] using this
-        omega
+        lia
       · right
         have : W * i + W ≤ W * j := by
           have := Nat.mul_le_mul_left W (Nat.succ_le_of_lt h)
           simpa [Nat.mul_succ] using this
-        omega
+        lia
     have hks : slotKey ws' W K.kpos j = slotKey ws W K.kpos j := by
       unfold slotKey
       apply List.map_congr_left
@@ -227,7 +227,7 @@ def packW : List Nat → List Nat
 theorem packW_length : ∀ l : List Nat, (packW l).length = (l.length + 1) / 2
   | [] => rfl
   | [_] => by simp [packW]
-  | _ :: _ :: r => by simp only [packW, List.length_cons, packW_length r]; omega
+  | _ :: _ :: r => by simp only [packW, List.length_cons, packW_length r]; lia
 
 /-- Entries below `2^32` are read back from their words, for lists of one length. -/
 theorem packW_inj : ∀ (l l' : List Nat), l.length = l'.length → (∀ v ∈ l, v < 2 ^ 32) →
@@ -239,9 +239,9 @@ theorem packW_inj : ∀ (l l' : List Nat), l.length = l'.length → (∀ v ∈ l
     obtain ⟨h1, h2⟩ := h
     have hb : b < 2 ^ 32 := hv b (by simp)
     have hb' : b' < 2 ^ 32 := hv' b' (by simp)
-    have hab : a = a' ∧ b = b' := by omega
+    have hab : a = a' ∧ b = b' := by lia
     obtain ⟨rfl, rfl⟩ := hab
-    have hr := packW_inj r r' (by simp only [List.length_cons] at hl; omega)
+    have hr := packW_inj r r' (by simp only [List.length_cons] at hl; lia)
       (fun v hm => hv v (by simp [hm])) (fun v hm => hv' v (by simp [hm])) h2
     rw [hr]
   | [], _ :: _, hl, _, _, _ => by simp at hl
@@ -291,10 +291,10 @@ def inst2Kind : MemoKind where
     simp only [List.cons.injEq] at hks
     obtain ⟨h0, hw⟩ := hks
     have hs : satLbr = 65535 := rfl
-    have hee : e = e' ∧ vs.length + 8 * d = vs'.length + 8 * d' := by omega
+    have hee : e = e' ∧ vs.length + 8 * d = vs'.length + 8 * d' := by lia
     obtain ⟨rfl, hkd⟩ := hee
-    have hk : vs.length = vs'.length := by omega
-    have hdd : d = d' := by omega
+    have hk : vs.length = vs'.length := by lia
+    have hdd : d = d' := by lia
     subst hdd
     have hpl : (packW vs.reverse).length = (packW vs'.reverse).length := by
       rw [packW_length, packW_length, List.length_reverse, List.length_reverse, hk]
@@ -308,12 +308,12 @@ def inst2Kind : MemoKind where
     rw [List.length_reverse] at hl
     simp only [imKey2, List.length_cons, List.length_append, List.length_replicate]
     show _ = 7
-    omega
+    lia
   key_head {c ks} h := by
     obtain ⟨⟨_, _, _, hk5, _⟩, rfl⟩ := inst2Key_some h
     simp only [imKey2, List.headD_cons]
-    have : 5 * 2 ^ 32 ≤ (c.vs.length + 8 * c.d) * 2 ^ 32 := Nat.mul_le_mul_right _ (by omega)
-    omega
+    have : 5 * 2 ^ 32 ≤ (c.vs.length + 8 * c.d) * 2 ^ 32 := Nat.mul_le_mul_right _ (by lia)
+    lia
 
 /-- The second table's slot is 8 words. -/
 abbrev inst2W : Nat := 8

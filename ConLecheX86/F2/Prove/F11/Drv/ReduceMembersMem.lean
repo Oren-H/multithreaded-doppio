@@ -76,25 +76,25 @@ theorem r_mem {k : Nat} (hk : XInfixAt code k) (nd na nc nw ns np nq : Nat)
   have hs0t : s0.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 56#64 := by rw [hs0, htsp]
   have hsN : s0.regs.rsp.toBitVec.toNat = s.regs.rsp.toBitVec.toNat + 56 := by
     have h1 := congrArg BitVec.toNat hs0t
-    rw [BitVec.toNat_add] at h1; simp only [BitVec.toNat_ofNat] at h1; omega
+    rw [BitVec.toNat_add] at h1; simp only [BitVec.toNat_ofNat] at h1; lia
   have harea' : StackArea a.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := harea.below (n := 64) (by omega)
-    rwa [show s0.regs.rsp.toBitVec - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 8#64 by rw [hs0t]; bv_omega]
+    have := harea.below (n := 64) (by lia)
+    rwa [show s0.regs.rsp.toBitVec - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 8#64 by rw [hs0t]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       at this
-  have hal' : s.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [← hs0] at hal16; omega
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 56) (show a.lo.toNat + 56 ≤ s0.regs.rsp.toBitVec.toNat by omega)
-  rw [show s0.regs.rsp.toBitVec - BitVec.ofNat 64 56 = s.regs.rsp.toBitVec by rw [hs0t]; bv_omega] at hsr hsw
+  have hal' : s.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [← hs0] at hal16; lia
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 56) (show a.lo.toNat + 56 ≤ s0.regs.rsp.toBitVec.toNat by lia)
+  rw [show s0.regs.rsp.toBitVec - BitVec.ofNat 64 56 = s.regs.rsp.toBitVec by rw [hs0t]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at hsr hsw
   have hrl := a.rl.isLt
   have hgl := hroom.le2
   have hrt72 : (a.rt + 72#64).toNat = a.rt.toNat + 72 := by
-    rw [BitVec.toNat_add]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_add]; simp only [BitVec.toNat_ofNat]; lia
   have hrbpN : s.regs.rbp.toBitVec.toNat = a.rt.toNat + 72 + 40 * g.i := by
-    rw [hrbp, BitVec.toNat_add (a.rt + 72#64), hrt72, BitVec.toNat_ofNat]; omega
+    rw [hrbp, BitVec.toNat_add (a.rt + 72#64), hrt72, BitVec.toNat_ofNat]; lia
   have hwm : WrOK s.regs.rbp.toBitVec (40 * (a.a.p.k - g.i)) := by
     refine hra.2.2.2.within ?_
-    rw [BitVec.toNat_sub, hrbpN]; omega
+    rw [BitVec.toNat_sub, hrbpN]; lia
   have hLl : (a.a.mw.drop (5 * g.i)).length = 5 * (a.a.p.k - g.i) := by
-    rw [List.length_drop, hml]; omega
+    rw [List.length_drop, hml]; lia
   delta Frame
   xnormt
   xrun hk
@@ -103,7 +103,7 @@ theorem r_mem {k : Nat} (hk : XInfixAt code k) (nd na nc nw ns np nq : Nat)
     have hik' : g.i < a.a.p.k := by
       have h1 : s.regs.r13.toBitVec ≠ 0#64 := by simpa using hbr
       have h2 : s.regs.r13.toBitVec.toNat ≠ 0 := fun h => h1 (BitVec.eq_of_toNat_eq (by simpa using h))
-      omega
+      lia
     have hlt : g.i < a.a.p.members.length := hik'
     obtain ⟨hnm, hty, hnI, hlps⟩ := hMsW g.i hlt
     have hmemb : a.a.p.members[g.i] ∈ a.a.p.members := List.getElem_mem hlt
@@ -126,7 +126,7 @@ theorem r_mem {k : Nat} (hk : XInfixAt code k) (nd na nc nw ns np nq : Nat)
     case hn => exact Nat.le_trans hφ hφt
     case htop => exact Nat.le_trans hφ hφt
     case hlo => exact hlim
-    case hneed => show a.lo.toNat + np + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+    case hneed => show a.lo.toNat + np + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
     case hacc => exact hka
     case hxacc => trivial
     case harea => exact harea'
@@ -171,31 +171,31 @@ theorem r_mem {k : Nat} (hk : XInfixAt code k) (nd na nc nw ns np nq : Nat)
       rotate_left
       clear rt0 at0
       xstep 1
-      obtain ⟨rh, ah⟩ := hH.word (ea := s.regs.r14.toBitVec + 8592#64) 100 (by rw [BitVec.add_assoc]; rfl) (by omega)
+      obtain ⟨rh, ah⟩ := hH.word (ea := s.regs.r14.toBitVec + 8592#64) 100 (by rw [BitVec.add_assoc]; rfl) (by lia)
       xstep 2
       rotate_left
       clear rh ah
-      obtain ⟨rh, ah⟩ := hH.word (ea := s.regs.r14.toBitVec + 8268#64) 19 (by rw [BitVec.add_assoc]; rfl) (by omega)
+      obtain ⟨rh, ah⟩ := hH.word (ea := s.regs.r14.toBitVec + 8268#64) 19 (by rw [BitVec.add_assoc]; rfl) (by lia)
       xstep 2
       rotate_left
       clear rh ah
-      obtain ⟨rh, ah⟩ := hH.word (ea := s.regs.r14.toBitVec + 8272#64) 20 (by rw [BitVec.add_assoc]; rfl) (by omega)
+      obtain ⟨rh, ah⟩ := hH.word (ea := s.regs.r14.toBitVec + 8272#64) 20 (by rw [BitVec.add_assoc]; rfl) (by lia)
       xstep 2
       rotate_left
       clear rh ah
-      obtain ⟨rh, ah⟩ := hH.word (ea := s.regs.r14.toBitVec + 8360#64) 42 (by rw [BitVec.add_assoc]; rfl) (by omega)
+      obtain ⟨rh, ah⟩ := hH.word (ea := s.regs.r14.toBitVec + 8360#64) 42 (by rw [BitVec.add_assoc]; rfl) (by lia)
       xstep 2
       rotate_left
       clear rh ah
-      obtain ⟨rh, ah⟩ := hH.word (ea := s.regs.r14.toBitVec + 8572#64) 95 (by rw [BitVec.add_assoc]; rfl) (by omega)
+      obtain ⟨rh, ah⟩ := hH.word (ea := s.regs.r14.toBitVec + 8572#64) 95 (by rw [BitVec.add_assoc]; rfl) (by lia)
       xstep 2
       rotate_left
       clear rh ah
-      obtain ⟨rh, ah⟩ := hH.word (ea := s.regs.r14.toBitVec + 8580#64) 97 (by rw [BitVec.add_assoc]; rfl) (by omega)
+      obtain ⟨rh, ah⟩ := hH.word (ea := s.regs.r14.toBitVec + 8580#64) 97 (by rw [BitVec.add_assoc]; rfl) (by lia)
       xstep 2
       rotate_left
       clear rh ah
-      obtain ⟨rh, ah⟩ := hH.word (ea := s.regs.r14.toBitVec + 8588#64) 99 (by rw [BitVec.add_assoc]; rfl) (by omega)
+      obtain ⟨rh, ah⟩ := hH.word (ea := s.regs.r14.toBitVec + 8588#64) 99 (by rw [BitVec.add_assoc]; rfl) (by lia)
       xstep 2
       rotate_left
       clear rh ah

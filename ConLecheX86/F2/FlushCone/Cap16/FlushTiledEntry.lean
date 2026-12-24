@@ -53,7 +53,7 @@ theorem scanBelow_at_top {s : St L2} {img : ConLecheX86.Prove.Store.StoreImg2}
       refine ⟨hrep.tables_in k c o hc' ho hk4 hc5, ?_⟩
       intro h hh
       have hlen : e.off.length = (fvW s).base.consts.size := hrep.off_len
-      have hks : k < (fvW s).base.consts.size := by omega
+      have hks : k < (fvW s).base.consts.size := by lia
       have hTk : ConLecheX86.Prove.Env.tableOfK (fvW s) e.ews e.off k
           = some (ConLecheX86.Prove.Env.tableAt e.ews (ConLecheX86.Prove.Env.c5Of e.ews o) c) := by
         simp only [ConLecheX86.Prove.Env.tableOfK, hc', ho]

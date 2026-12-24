@@ -27,7 +27,7 @@ theorem guess_bounds {A B D : Nat} (hB : 0 < B) (hD : 0 < D) (hlt : A < B * 2 ^ 
   generalize B / D = V at hV v1 v2 ⊢
   have hV0 : 0 < V := Nat.lt_of_lt_of_le (by decide) hV
   constructor
-  · refine Nat.le_min.mpr ⟨by omega, ?_⟩
+  · refine Nat.le_min.mpr ⟨by lia, ?_⟩
     rw [Nat.le_div_iff_mul_le hV0, Nat.le_div_iff_mul_le hD, Nat.mul_assoc]
     exact Nat.le_trans (Nat.mul_le_mul_left q v1) h1
   · unfold guess
@@ -44,7 +44,7 @@ theorem guess_bounds {A B D : Nat} (hB : 0 < B) (hD : 0 < D) (hlt : A < B * 2 ^ 
     have g6 : (q + 3) * V ≤ g * V := Nat.mul_le_mul_right V h3
     have e1 : (q + 3) * V = q * V + 3 * V := Nat.add_mul q 3 V
     have e2 : (q + 1) * (V + 1) = q * V + V + (q + 1) := by rw [Nat.mul_add, Nat.add_mul, Nat.mul_one, Nat.one_mul]
-    omega
+    lia
 
 /-! ## The windows -/
 
@@ -53,9 +53,9 @@ def window (s x y : Nat) : Nat := (x * 2 ^ 64 + y) / 2 ^ (64 - s)
 
 /-- A window as the double shift computes it. -/
 theorem window_word (x y : BitVec 64) {s : Nat} (hs : s < 64) : (x <<< s ||| y >>> 1 >>> (63 - s)).toNat = window s x.toNat y.toNat % 2 ^ 64 := by
-  rw [← BitVec.shiftRight_add, show 1 + (63 - s) = 64 - s by omega]
+  rw [← BitVec.shiftRight_add, show 1 + (63 - s) = 64 - s by lia]
   have hy := y.isLt
-  have hp : 2 ^ (64 - s) * 2 ^ s = 2 ^ 64 := by rw [← Nat.pow_add]; congr 1; omega
+  have hp : 2 ^ (64 - s) * 2 ^ s = 2 ^ 64 := by rw [← Nat.pow_add]; congr 1; lia
   have hP : 0 < 2 ^ (64 - s) := Nat.two_pow_pos _
   have hw : window s x.toNat y.toNat = x.toNat * 2 ^ s + y.toNat / 2 ^ (64 - s) := by
     unfold window
@@ -65,12 +65,12 @@ theorem window_word (x y : BitVec 64) {s : Nat} (hs : s < 64) : (x <<< s ||| y >
   rw [hw, BitVec.toNat_or, BitVec.toNat_shiftLeft, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, Nat.shiftLeft_eq]
   have e1 : x.toNat * 2 ^ s % 2 ^ 64 = (x.toNat % 2 ^ (64 - s)) * 2 ^ s := by rw [← hp, Nat.mul_mod_mul_right]
   have e2 : (x.toNat * 2 ^ s + y.toNat / 2 ^ (64 - s)) % 2 ^ 64 = (x.toNat % 2 ^ (64 - s)) * 2 ^ s + y.toNat / 2 ^ (64 - s) := by
-    rw [Nat.add_mod, e1, Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le hlo (Nat.pow_le_pow_right (by decide) (by omega)))]
+    rw [Nat.add_mod, e1, Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le hlo (Nat.pow_le_pow_right (by decide) (by lia)))]
     apply Nat.mod_eq_of_lt
     have h1 : x.toNat % 2 ^ (64 - s) + 1 ≤ 2 ^ (64 - s) := Nat.mod_lt _ hP
     have h2 := Nat.mul_le_mul_right (2 ^ s) h1
     rw [hp, Nat.add_mul, Nat.one_mul] at h2
-    omega
+    lia
   rw [e2, e1, ← Nat.shiftLeft_eq, Nat.shiftLeft_add_eq_or_of_lt hlo]
 
 /-- The top two words of a list and the rest. -/
@@ -78,14 +78,14 @@ theorem top_two (l : List (BitVec 64)) {m : Nat} (hl : l.length = m + 2) :
     natOfWords l = natOfWords (l.take m) + ((l.getD (m + 1) 0#64).toNat * 2 ^ 64 + (l.getD m 0#64).toNat) * 2 ^ (64 * m) := by
   have h1 := natOfWords_take_succ l m
   have h2 := natOfWords_take_succ l (m + 1)
-  rw [natOfWords_take_of_le l (by omega), h1, show 64 * (m + 1) = 64 * m + 64 by omega, Nat.pow_add] at h2
+  rw [natOfWords_take_of_le l (by lia), h1, show 64 * (m + 1) = 64 * m + 64 by lia, Nat.pow_add] at h2
   rw [h2]
   generalize natOfWords (l.take m) = X
   generalize (l.getD m 0#64).toNat = y
   generalize (l.getD (m + 1) 0#64).toNat = x
   generalize 2 ^ (64 * m) = P
   rw [Nat.add_mul, Nat.mul_comm P y, Nat.mul_comm (P * 2 ^ 64) x, Nat.mul_comm P (2 ^ 64), Nat.mul_assoc x]
-  omega
+  lia
 
 /-- What stands in front of a cut that lies in the upper part. -/
 theorem div_upper {X P : Nat} (Y k : Nat) (hX : X < P) : (X + Y * P) / (P * k) = Y / k := by
@@ -102,7 +102,7 @@ theorem window_two (l : List (BitVec 64)) {m s : Nat} (hl : l.length = m + 2) :
 theorem window_split (x y z : Nat) {s : Nat} (hs : s < 64) (hz : z < 2 ^ 64) :
     ((x * 2 ^ 64 + y) * 2 ^ 64 + z) / 2 ^ (64 - s) = window s x y * 2 ^ 64 + window s y z % 2 ^ 64 := by
   have hE : 0 < 2 ^ (64 - s) := Nat.two_pow_pos _
-  have hp : 2 ^ 64 = 2 ^ (64 - s) * 2 ^ s := by rw [← Nat.pow_add]; congr 1; omega
+  have hp : 2 ^ 64 = 2 ^ (64 - s) * 2 ^ s := by rw [← Nat.pow_add]; congr 1; lia
   unfold window
   rw [hp] at hz ⊢
   generalize 2 ^ (64 - s) = E at hE hz ⊢
@@ -119,16 +119,16 @@ theorem window_split (x y z : Nat) {s : Nat} (hs : s < 64) (hz : z < 2 ^ 64) :
   subst hy
   have hlt : r * S + u < E * S := by
     have := Nat.mul_le_mul_right S hr
-    rw [Nat.succ_mul] at this; omega
-  have e1 : (E * q + r) * S + u = q * (E * S) + (r * S + u) := by rw [Nat.add_mul, Nat.mul_comm E q, Nat.mul_assoc]; omega
+    rw [Nat.succ_mul] at this; lia
+  have e1 : (E * q + r) * S + u = q * (E * S) + (r * S + u) := by rw [Nat.add_mul, Nat.mul_comm E q, Nat.mul_assoc]; lia
   have e2 : (x * (E * S) + (E * q + r)) * S = (x * S + q) * (E * S) + r * S := by
-    rw [Nat.add_mul, Nat.add_mul, Nat.add_mul, Nat.mul_right_comm x (E * S) S, Nat.mul_comm E q, Nat.mul_assoc q]; omega
+    rw [Nat.add_mul, Nat.add_mul, Nat.add_mul, Nat.mul_right_comm x (E * S) S, Nat.mul_comm E q, Nat.mul_assoc q]; lia
   rw [e1, Nat.add_comm (q * (E * S)), Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hlt, e2]
-  omega
+  lia
 
 /-- A sum over three places, the lower two taken together. -/
 theorem three_words (X P z w β : Nat) : X + P * z + w * (P * β) = X + (w * β + z) * P := by
-  rw [Nat.add_mul _ z P, Nat.mul_comm P z, Nat.mul_comm P β, Nat.mul_assoc]; omega
+  rw [Nat.add_mul _ z P, Nat.mul_comm P z, Nat.mul_comm P β, Nat.mul_assoc]; lia
 
 /-- **The dividend's window** stands in its three top words: a high part and a word. -/
 theorem window_three (l : List (BitVec 64)) {m s : Nat} (hs : s < 64) (hl : l.length = m + 3) :
@@ -136,7 +136,7 @@ theorem window_three (l : List (BitVec 64)) {m s : Nat} (hs : s < 64) (hl : l.le
       window s (l.getD (m + 2) 0#64).toNat (l.getD (m + 1) 0#64).toNat * 2 ^ 64 + window s (l.getD (m + 1) 0#64).toNat (l.getD m 0#64).toNat % 2 ^ 64 := by
   have hz := (l.getD m 0#64).isLt
   have h1 := top_two (l := l) (m := m + 1) hl
-  rw [natOfWords_take_succ l m, show 64 * (m + 1) = 64 * m + 64 by omega, Nat.pow_add] at h1
+  rw [natOfWords_take_succ l m, show 64 * (m + 1) = 64 * m + 64 by lia, Nat.pow_add] at h1
   have hX := natOfWords_take_lt l m
   rw [h1]
   generalize natOfWords (l.take m) = X at hX ⊢
@@ -156,7 +156,7 @@ theorem guessW_fits {u1 u0 v : Nat} (h : u1 < v) (h0 : u0 < 2 ^ 64) : (u1 * 2 ^ 
   apply Nat.div_lt_of_lt_mul
   have := Nat.mul_le_mul_right (2 ^ 64) h
   rw [Nat.succ_mul] at this
-  omega
+  lia
 
 /-- It is the guess. -/
 theorem guessW_eq {u1 u0 v : Nat} (hv : 0 < v) (h0 : u0 < 2 ^ 64) : guessW u1 u0 v = guess (u1 * 2 ^ 64 + u0) v := by
@@ -167,10 +167,10 @@ theorem guessW_eq {u1 u0 v : Nat} (hv : 0 < v) (h0 : u0 < 2 ^ 64) : guessW u1 u0
     have h1 : 2 ^ 64 ≤ (u1 * 2 ^ 64 + u0) / v := by
       rw [Nat.le_div_iff_mul_le hv, Nat.mul_comm]
       exact Nat.le_trans (Nat.mul_le_mul_right _ h) (Nat.le_add_right _ _)
-    omega
+    lia
   · rename_i h
     have := guessW_fits (Nat.lt_of_not_le h) h0
-    exact (Nat.min_eq_right (by omega)).symm
+    exact (Nat.min_eq_right (by lia)).symm
 
 /-- **THE GUESS FROM THE WORDS.** `b` has `m + 2` words, `r` one more and is below `b * 2 ^ 64`; `s` brings the first 1 of `b` to the top. The guess from the windows is the digit or at most 2 larger. -/
 theorem guess_words {b r : List (BitVec 64)} {m s : Nat} (hb : b.length = m + 2) (hr : r.length = m + 3) (hs : s < 64)
@@ -184,7 +184,7 @@ theorem guess_words {b r : List (BitVec 64)} {m s : Nat} (hb : b.length = m + 2)
   rw [← hV] at hn
   have hB : 0 < natOfWords b := by
     rcases Nat.eq_zero_or_pos (natOfWords b) with h | h
-    · rw [h] at hlt; omega
+    · rw [h] at hlt; lia
     · exact h
   have h := guess_bounds hB hD hlt hn
   rw [hU, hV] at h
@@ -237,38 +237,38 @@ theorem Left.start {A B P W g x c L : Nat} (hP : B ≤ P) (hB : 0 < B) (hg : A /
     refine Nat.le_of_not_lt fun h3 => ?_
     have h4 : (c + 1) * P ≤ x * P := Nat.mul_le_mul_right P h3
     rw [Nat.add_mul, Nat.one_mul] at h4
-    omega
+    lia
   refine ⟨hx, hW, ?_⟩
-  obtain ⟨m, rfl⟩ : ∃ m, c = x + m := ⟨c - x, by omega⟩
-  rw [Nat.add_sub_cancel_left, h, hA, Nat.add_mul]; omega
+  obtain ⟨m, rfl⟩ : ∃ m, c = x + m := ⟨c - x, by lia⟩
+  rw [Nat.add_sub_cancel_left, h, hA, Nat.add_mul]; lia
 
 /-- **The word above is 0 exactly where the guess is the digit**; then `W` is the remainder. -/
 theorem Left.done {A B P W g : Nat} (hB : 0 < B) (hg : A / B ≤ g) (h : Left A B P W g 0) : g = A / B ∧ W = A % B := by
   have h1 := h.eq
   rw [Nat.zero_mul, Nat.add_zero] at h1
-  have h2 : g ≤ A / B := by rw [Nat.le_div_iff_mul_le hB]; omega
+  have h2 : g ≤ A / B := by rw [Nat.le_div_iff_mul_le hB]; lia
   have h3 : g = A / B := Nat.le_antisymm h2 hg
   refine ⟨h3, ?_⟩
   have := Nat.div_add_mod A B
-  rw [h3, Nat.mul_comm] at h1; omega
+  rw [h3, Nat.mul_comm] at h1; lia
 
 /-- Otherwise the guess is too large. -/
 theorem Left.over {A B P W g m : Nat} (hB : 0 < B) (h : Left A B P W g (m + 1)) : A / B < g := by
   rw [Nat.div_lt_iff_lt_mul hB]
   have h1 := h.eq
   have h2 := h.lt
-  rw [Nat.add_mul, Nat.one_mul] at h1; omega
+  rw [Nat.add_mul, Nat.one_mul] at h1; lia
 
 /-- **`b` added back**: the guess is one less; the carry `k` goes to the word above. -/
 theorem Left.back {A B P W W2 g m k : Nat} (h : Left A B P W g (m + 1)) (hg : 0 < g) (hW : W2 < P) (hk : k ≤ 1) (h2 : W2 + k * P = W + B) :
     Left A B P W2 (g - 1) (m + 1 - k) := by
   refine ⟨hW, ?_⟩
-  obtain ⟨g', rfl⟩ : ∃ g', g = g' + 1 := ⟨g - 1, by omega⟩
+  obtain ⟨g', rfl⟩ : ∃ g', g = g' + 1 := ⟨g - 1, by lia⟩
   have h1 := h.eq
   rw [Nat.add_mul g', Nat.one_mul, Nat.add_mul, Nat.one_mul] at h1
-  rcases (show k = 0 ∨ k = 1 by omega) with rfl | rfl
-  · rw [Nat.zero_mul] at h2; simp only [Nat.add_sub_cancel, Nat.sub_zero]; rw [Nat.add_mul, Nat.one_mul]; omega
-  · rw [Nat.one_mul] at h2; simp only [Nat.add_sub_cancel]; omega
+  rcases (show k = 0 ∨ k = 1 by lia) with rfl | rfl
+  · rw [Nat.zero_mul] at h2; simp only [Nat.add_sub_cancel, Nat.sub_zero]; rw [Nat.add_mul, Nat.one_mul]; lia
+  · rw [Nat.one_mul] at h2; simp only [Nat.add_sub_cancel]; lia
 
 /-- The word above is at most 2 short. -/
 theorem Left.le_two {A B P W g m : Nat} (hP : B ≤ P) (hg : g ≤ A / B + 2) (h : Left A B P W g m) : m ≤ 2 := by
@@ -278,15 +278,15 @@ theorem Left.le_two {A B P W g m : Nat} (hP : B ≤ P) (hg : g ≤ A / B + 2) (h
   have h4 : 3 * P ≤ m * P := Nat.mul_le_mul_right P h3
   have h5 : g * B ≤ (A / B + 2) * B := Nat.mul_le_mul_right B hg
   have h6 := Nat.div_mul_le_self A B
-  rw [Nat.add_mul] at h5; omega
+  rw [Nat.add_mul] at h5; lia
 
 /-- The top word as the text has it: 0 where `m = 0`, not 0 where `m` is 1 or 2; the carry added to it. -/
 theorem short_word {m : Nat} (h : m ≤ 2) : (-BitVec.ofNat 64 m = 0#64) ↔ m = 0 := by
-  rcases (show m = 0 ∨ m = 1 ∨ m = 2 by omega) with rfl | rfl | rfl <;> decide
+  rcases (show m = 0 ∨ m = 1 ∨ m = 2 by lia) with rfl | rfl | rfl <;> decide
 
 /-- The carry added to it. -/
 theorem short_back {m k : Nat} (hk : k ≤ 1) : -BitVec.ofNat 64 (m + 1) + BitVec.ofNat 64 k = -BitVec.ofNat 64 (m + 1 - k) := by
-  rcases (show k = 0 ∨ k = 1 by omega) with rfl | rfl
+  rcases (show k = 0 ∨ k = 1 by lia) with rfl | rfl
   · simp
   · rw [Nat.add_sub_cancel, BitVec.ofNat_add, BitVec.neg_add]
     show -BitVec.ofNat 64 m - 1#64 + 1#64 = _
@@ -303,7 +303,7 @@ theorem wordsOf_zero : ∀ n, wordsOf n 0 = List.replicate n 0#64
 theorem next_lt {R B : Nat} (w : BitVec 64) (h : R < B) : w.toNat + 2 ^ 64 * R < B * 2 ^ 64 := by
   have h1 := Nat.mul_le_mul_right (2 ^ 64) h
   have := w.isLt
-  rw [Nat.succ_mul, Nat.mul_comm R] at h1; omega
+  rw [Nat.succ_mul, Nat.mul_comm R] at h1; lia
 
 /-- **Before the digit `i - 1`**: `Q` are the quotient's words from `i` on, `R` is the remainder of `a`'s words from `i` on, as long as `b`. -/
 structure Digits (a b : List (BitVec 64)) (i : Nat) (Q R : List (BitVec 64)) : Prop where
@@ -314,7 +314,7 @@ structure Digits (a b : List (BitVec 64)) (i : Nat) (Q R : List (BitVec 64)) : P
 /-- **The start**: behind the top `b.length - 1` words of `a`. They are the first remainder, with a 0 on top; the digits above are 0. -/
 theorem Digits.start {a b : List (BitVec 64)} (hc : Canonical b) {i : Nat} (hn : a.length - i + 1 = b.length) :
     Digits a b i (List.replicate (a.length - i) 0#64) (a.drop i ++ [0#64]) := by
-  have hlt := natOfWords_lt_of_length_lt (a.drop i) b hc (by rw [List.length_drop]; omega)
+  have hlt := natOfWords_lt_of_length_lt (a.drop i) b hc (by rw [List.length_drop]; lia)
   refine ⟨by rw [Nat.div_eq_of_lt hlt, wordsOf_zero], ?_, by rw [List.length_append, List.length_drop, List.length_singleton, hn]⟩
   rw [natOfWords_concat, Nat.mod_eq_of_lt hlt]; simp
 
@@ -323,7 +323,7 @@ theorem Digits.next {a b Q R : List (BitVec 64)} {i : Nat} (hB : 0 < natOfWords 
     natOfWords (a.getD i 0#64 :: R) < natOfWords b * 2 ^ 64 ∧ natOfWords (a.drop i) % natOfWords b = natOfWords (a.getD i 0#64 :: R) % natOfWords b ∧
       wordsOf (a.length - i) (natOfWords (a.drop i) / natOfWords b) = BitVec.ofNat 64 (natOfWords (a.getD i 0#64 :: R) / natOfWords b) :: Q := by
   have e : natOfWords (a.getD i 0#64 :: R) = natOfWords (a.drop (i + 1)) % natOfWords b * 2 ^ 64 + (a.getD i 0#64).toNat := by
-    rw [natOfWords_cons, h.r]; omega
+    rw [natOfWords_cons, h.r]; lia
   refine ⟨?_, ?_, ?_⟩
   · rw [natOfWords_cons]
     exact next_lt _ (by rw [h.r]; exact Nat.mod_lt _ hB)
@@ -354,7 +354,7 @@ theorem shift_ok {x : BitVec 64} (y : BitVec 64) {s : Nat} (hs : s < 64) (h1 : 2
     2 ^ 63 ≤ window s x.toNat y.toNat ∧ window s x.toNat y.toNat < 2 ^ 64 := by
   have hy := y.isLt
   have hE : 0 < 2 ^ (64 - s) := Nat.two_pow_pos _
-  have hp : 2 ^ 64 = 2 ^ (64 - s) * 2 ^ s := by rw [← Nat.pow_add]; congr 1; omega
+  have hp : 2 ^ 64 = 2 ^ (64 - s) * 2 ^ s := by rw [← Nat.pow_add]; congr 1; lia
   have e63 : 2 ^ 64 = 2 ^ 63 * 2 := rfl
   have hcut : window s x.toNat y.toNat = x.toNat * 2 ^ s + y.toNat / 2 ^ (64 - s) := by
     unfold window
@@ -365,6 +365,6 @@ theorem shift_ok {x : BitVec 64} (y : BitVec 64) {s : Nat} (hs : s < 64) (h1 : 2
   rw [hp] at h2 ⊢
   have h3 : x.toNat < 2 ^ (64 - s) := Nat.lt_of_mul_lt_mul_right h2
   have h4 := Nat.mul_le_mul_right (2 ^ s) h3
-  rw [Nat.succ_mul] at h4; omega
+  rw [Nat.succ_mul] at h4; lia
 
 end ConLecheX86.F2.Prove.Nat.DivWords

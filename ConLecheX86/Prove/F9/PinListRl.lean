@@ -22,8 +22,8 @@ theorem w48_rulesAt_get : ∀ {ws : List (BitVec 64)} {p : Nat} {rs : List RecRu
     cases j with
     | zero => simpa using h3
     | succ j =>
-      have := w48_rulesAt_get h5 (j := j) (by simp at hj; omega)
-      rw [List.getElem_cons_succ, show p + 2 * (j + 1) + 1 = p + 2 + 2 * j + 1 by omega]
+      have := w48_rulesAt_get h5 (j := j) (by simp at hj; lia)
+      rw [List.getElem_cons_succ, show p + 2 * (j + 1) + 1 = p + 2 + 2 * j + 1 by lia]
       exact this
 
 /-- The pinned rule `j` of a REC record: its rhs slot decodes. -/
@@ -45,7 +45,7 @@ theorem w48_lat_sh {b bb : BitVec 64} {m j : Nat} (hb : LAt b bb m) (hj : j < 2 
   constructor
   rw [hb.eq]; apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_shiftLeft, Nat.shiftLeft_eq]
-  omega
+  lia
 
 /-- `r12 + 32 j`: slot `p + 8 j` of H. -/
 theorem w48_hat_mul {d a : BitVec 64} {p j : Nat} (hd : HAt d a p) (hj : j < 2 ^ 32) :
@@ -53,7 +53,7 @@ theorem w48_hat_mul {d a : BitVec 64} {p j : Nat} (hd : HAt d a p) (hj : j < 2 ^
   constructor
   rw [hd.eq]; apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_mul]
-  omega
+  lia
 
 theorem w48_u32_idx {ws : List (BitVec 64)} {o o' a b : Nat} (h : o + a / 2 = o' + b / 2) (h2 : a % 2 = b % 2) :
     u32At ws o a = u32At ws o' b := by
@@ -61,21 +61,21 @@ theorem w48_u32_idx {ws : List (BitVec 64)} {o o' a b : Nat} (h : o + a / 2 = o'
 
 theorem w48_hi_rule (ws : List (BitVec 64)) (m j : Nat) : hi32 ws (m + 4 + 2 * j) = u32At ws (m + 2 * j) 9 := by
   show u32At ws (m + 4 + 2 * j) 1 = _
-  exact w48_u32_idx (by omega) (by omega)
+  exact w48_u32_idx (by lia) (by lia)
 
 theorem w48_lat_rule {b bb : BitVec 64} {m j : Nat} (hb : LAt b bb m) (hj : j < 2 ^ 32) :
     LAt (b + BitVec.ofNat 64 j <<< 4 + 32#64) bb (m + 4 + 2 * j) := by
   constructor
   rw [hb.eq]; apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_shiftLeft, Nat.shiftLeft_eq]
-  omega
+  lia
 
 theorem w48_hat_rule {d a : BitVec 64} {p j : Nat} (hd : HAt d a p) (hj : j < 2 ^ 32) :
     HAt (d + BitVec.ofNat 64 j * 32#64 + 40#64) a (p + 10 + 8 * j) := by
   constructor
   rw [hd.eq]; apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_mul]
-  omega
+  lia
 
 theorem w48_lat_next {b bb : BitVec 64} {m v : Nat} (hb : LAt b bb m) (hv : v < 2 ^ 32) :
     LAt (BitVec.setWidth 64 (BitVec.ofNat 32 v) <<< 4 + b + 32#64) bb (m + 4 + 2 * v) := by
@@ -83,18 +83,18 @@ theorem w48_lat_next {b bb : BitVec 64} {m v : Nat} (hb : LAt b bb m) (hv : v < 
   rw [hb.eq]; apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_shiftLeft, Nat.shiftLeft_eq,
     BitVec.toNat_setWidth]
-  omega
+  lia
 
 theorem w48_hat_next {d a : BitVec 64} {p : Nat} (hd : HAt d a p) : HAt (d + 128#64) a (p + 32) := by
   constructor
   rw [hd.eq]; apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem w48_succ64 (i : Nat) : BitVec.ofNat 64 i + 1#64 = BitVec.ofNat 64 (i + 1) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 variable [XHost]
 

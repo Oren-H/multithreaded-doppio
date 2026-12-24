@@ -16,7 +16,7 @@ theorem u64At_key_iff {us : List (BitVec 32)} {h f a : Nat} (hf : f < 2 ^ 32) :
   · intro he
     refine ⟨?_, ?_⟩
     · rw [← WordsU.u64At_lo us (h + 1), he, pack_loU]
-    · rw [show h + 2 = h + 1 + 1 by omega, ← WordsU.u64At_hi us (h + 1), he, pack_hiU hf]
+    · rw [show h + 2 = h + 1 + 1 by lia, ← WordsU.u64At_hi us (h + 1), he, pack_hiU hf]
   · rintro ⟨h1, h2⟩
     exact u64At_eq_packU h1 h2 hf
 

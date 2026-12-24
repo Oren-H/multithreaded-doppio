@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Compose.Bridge.Ovl
 import ConLecheX86.F2.Prove.F11.Blk.CrecMakeForms
 import ConLecheX86.F2.Prove.F11.Blk.InstallForms
@@ -204,7 +204,7 @@ variable [XHost]
 /-! ## `ib_caps_at` and `ib_check_ctors` -/
 
 theorem edge_ib_install__ovl_push
-    (f_ovl_push : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.ovl_push k →
+    (f_ovl_push : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.ovl_push k →
       F2.Prove.Env.ovlPushC.Meets 0 (Kraken.Labels.label! "ovl_push"))
     {k k_op : Nat}
     (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_install k)
@@ -213,7 +213,7 @@ theorem edge_ib_install__ovl_push
     (hN : ∀ S B x, SepProp.NoRO (F2.Prove.F7.KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) S B x))
     {L2o : ConLecheX86.Model.Lim2} (hW : ConLecheX86.F2.Compose.Bridge.OvlLaws L2o W)
     (FA : RO → BitVec 64 → BlockShape → Prop) (nd nc : Nat) (hnc : 160 + nc ≤ nd)
-    (h_op : XInfixAt ConLecheX86.Text.Version26.fn.ovl_push k_op)
+    (h_op : XInfixAt ConLecheX86.Text.Version29.fn.ovl_push k_op)
     (hA : (F2.Prove.F11.G2.allocIC
       (ConLecheX86.F2.Prove.F11.Blk.envTier W K I hI hN) nc).Meets 0 (Kraken.Labels.label! "ib_alloc"))
     (hIR : (F2.Prove.F11.G2.isRecC (ConLecheX86.F2.Prove.F11.Blk.envTier W K I hI hN)).Meets 0

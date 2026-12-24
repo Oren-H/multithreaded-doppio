@@ -39,17 +39,17 @@ include h
 theorem initAt_sideLog_le : (initAt M st inLen).sideLog ≤ M.sideMaxLog := by
   have := h.side
   simp only [initAt, sideLogAt]
-  omega
+  lia
 
 theorem initAt_xLog_le : (initAt M st inLen).xLog ≤ M.xmapMaxLog := by
   have := h.xmap
   simp only [initAt, xLogAt]
-  omega
+  lia
 
 theorem initAt_pairLog_le : (initAt M st inLen).pairLog ≤ M.pairMaxLog := by
   have := h.pair
   simp only [initAt, pairLogAt]
-  omega
+  lia
 
 end
 

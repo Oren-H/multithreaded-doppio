@@ -97,7 +97,7 @@ theorem m_walk {b : Bool} {w : MW} (h : ¬ Hit σ W m) (h0 : σ.store.lbr W = 0)
 theorem walk_eq {A : BitVec 64} {ws : List (BitVec 64)} (hm : 1 ≤ m) (σ : RState) :
     maskWalkHF2 fe W m σ = walkM maskLevels fe ⟨A, ws, m, ⟨0, [], maskSteps, false⟩, W, [], m⟩ σ := by
   unfold maskWalkHF2 walkM
-  rw [ite_eq_right (show ¬ m = 0 by omega)]
+  rw [ite_eq_right (show ¬ m = 0 by lia)]
 
 end Model
 
@@ -115,7 +115,7 @@ theorem yBelow_of_row {y m : Nat} {r : List Nat} (h : rowR y = some r) (hr : ∀
 
 theorem yBelow_none (m k : Nat) : YBelow (maskNone + k * 2 ^ 27) m := by
   intro h7
-  exact absurd (by unfold maskNone; omega) h7
+  exact absurd (by unfold maskNone; lia) h7
 
 /-- The number of a row has its digits alone below bit 24. -/
 theorem row_top {r : List Nat} {m : Nat} (hr : ∀ j ∈ r, j < 16) (hl : r.length ≤ 6) :
@@ -124,12 +124,12 @@ theorem row_top {r : List Nat} {m : Nat} (hr : ∀ j ∈ r, j < 16) (hl : r.leng
   have h6 : 16 ^ r.length ≤ 16 ^ 6 := Nat.pow_le_pow_right (by decide) hl
   have e6 : (16 : Nat) ^ 6 = 2 ^ 24 := by decide
   rw [e6] at h6
-  have hc : (rowW r + m * 2 ^ 27) / 2 ^ 24 % 8 = r.length := by unfold rowW; omega
-  have hz : (rowW r + m * 2 ^ 27) % 2 ^ 24 = r.foldr (fun j n => j + 16 * n) 0 := by unfold rowW; omega
+  have hc : (rowW r + m * 2 ^ 27) / 2 ^ 24 % 8 = r.length := by unfold rowW; lia
+  have hz : (rowW r + m * 2 ^ 27) % 2 ^ 24 = r.foldr (fun j n => j + 16 * n) 0 := by unfold rowW; lia
   rw [hc, hz]
   exact hlt
 
-theorem num_lt {c m : Nat} (hc : c < 2 ^ 27) (hm : m ≤ 16) : c + m * 2 ^ 27 < 2 ^ 32 ∧ (c + m * 2 ^ 27) / 2 ^ 27 = m := by omega
+theorem num_lt {c m : Nat} (hc : c < 2 ^ 27) (hm : m ≤ 16) : c + m * 2 ^ 27 < 2 ^ 32 ∧ (c + m * 2 ^ 27) / 2 ^ 27 = m := by lia
 
 /-- What stands below `m`: a row of at most six numbers below 16, or the mark of no answer. -/
 theorem low_lt {b : Bool} {w : MW} {m : Nat} (hm : m ≤ 16) (hr : b = true → RowOK m w.row) : (if b then rowW w.row else maskNone) < 2 ^ 27 := by
@@ -170,13 +170,13 @@ theorem word_below {x : BitVec 64} {m : Nat} (h : ConLecheX86.Hand.Kept.FrXs.Row
 /-- The word that is put. -/
 theorem put_word {y W m : Nat} (hy : y < 2 ^ 32) (hW : W < 2 ^ 32) (hm : y / 2 ^ 27 = m) (h : YBelow y m) :
     (BitVec.ofNat 64 (y * 2 ^ 32 + W)).toNat = y * 2 ^ 32 + W ∧ ConLecheX86.Hand.Kept.FrXs.RowBelow (BitVec.ofNat 64 (y * 2 ^ 32 + W)) := by
-  have e : (BitVec.ofNat 64 (y * 2 ^ 32 + W)).toNat = y * 2 ^ 32 + W := by rw [BitVec.toNat_ofNat]; omega
+  have e : (BitVec.ofNat 64 (y * 2 ^ 32 + W)).toNat = y * 2 ^ 32 + W := by rw [BitVec.toNat_ofNat]; lia
   refine ⟨e, ?_⟩
   intro h7
   rw [e] at h7 ⊢
-  have e1 : (y * 2 ^ 32 + W) / 2 ^ 32 = y := by omega
-  have e2 : (y * 2 ^ 32 + W) / 2 ^ 56 % 8 = y / 2 ^ 24 % 8 := by omega
-  have e3 : (y * 2 ^ 32 + W) / 2 ^ 59 = m := by omega
+  have e1 : (y * 2 ^ 32 + W) / 2 ^ 32 = y := by lia
+  have e2 : (y * 2 ^ 32 + W) / 2 ^ 56 % 8 = y / 2 ^ 24 % 8 := by lia
+  have e3 : (y * 2 ^ 32 + W) / 2 ^ 59 = m := by lia
   rw [e2] at h7 ⊢
   rw [e1, e3]
   exact h h7
@@ -195,12 +195,12 @@ theorem mask_place {rs rd : BitVec 64} {W m : Nat} (hs : rs.toNat = m) (hd : rd.
       by_cases h : i < 48
       · simp [h]
       · have : (BitVec.ofNat 64 W).getLsbD i = false := by
-          rw [BitVec.getLsbD_ofNat, Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hW (Nat.pow_le_pow_right (by decide) (by omega))), Bool.and_false]
+          rw [BitVec.getLsbD_ofNat, Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hW (Nat.pow_le_pow_right (by decide) (by lia))), Bool.and_false]
         rw [this, Bool.and_false]
     rw [← BitVec.add_eq_or_of_and_eq_zero _ _ e3, e1, e2]
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_shiftLeft, BitVec.toNat_ofNat, Nat.shiftLeft_eq]
-    omega
+    lia
   have hix : maskIx W m < 32768 := by
     unfold maskIx
     rw [Nat.div_lt_iff_lt_mul (by decide)]
@@ -209,7 +209,7 @@ theorem mask_place {rs rd : BitVec 64} {W m : Nat} (hs : rs.toNat = m) (hd : rd.
   rw [h0]
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_ushiftRight, BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow,
-    Nat.mod_eq_of_lt (show maskIx W m < 2 ^ 64 by omega), Nat.mod_eq_of_lt (show m * 2 ^ 48 + W < 2 ^ 64 by omega), Nat.mod_eq_of_lt (show 11400714819323198485 < 2 ^ 64 by decide),
+    Nat.mod_eq_of_lt (show maskIx W m < 2 ^ 64 by lia), Nat.mod_eq_of_lt (show m * 2 ^ 48 + W < 2 ^ 64 by lia), Nat.mod_eq_of_lt (show 11400714819323198485 < 2 ^ 64 by decide),
     Nat.mul_comm]
   rfl
 

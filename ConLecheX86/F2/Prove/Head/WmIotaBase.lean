@@ -63,14 +63,14 @@ theorem end_any {m : DataMem} {P R X : SepProp} (hm : m ⊨ P) (he : P ⊢ R ∗
 theorem step8 (r : BitVec 64) (c : Nat) (hc : 8 ≤ c) (hc2 : c < 2 ^ 64) :
     memRegion (r - BitVec.ofNat 64 c) c =
       memRegion (r - BitVec.ofNat 64 c) 8 ∗ memRegion (r - BitVec.ofNat 64 (c - 8)) (c - 8) := by
-  have h := memRegion_split (r - BitVec.ofNat 64 c) 8 (c - 8) (by omega)
-  rw [show 8 + (c - 8) = c by omega] at h
+  have h := memRegion_split (r - BitVec.ofNat 64 c) 8 (c - 8) (by lia)
+  rw [show 8 + (c - 8) = c by lia] at h
   rw [h]
   congr 2
   apply BitVec.eq_of_toNat_eq
   have := r.isLt
   simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- **The stack area at the frame** of four pushed words and 40 bytes (`[r - 72, r)`, `r` the entry's `rsp`). -/
 theorem frame9 {lo r : BitVec 64} (h : lo.toNat + 72 ≤ r.toNat) :
@@ -84,15 +84,15 @@ theorem frame9 {lo r : BitVec 64} (h : lo.toNat + 72 ≤ r.toNat) :
     step8 r 48 (by decide) (by decide), step8 r 40 (by decide) (by decide), step8 r 32 (by decide) (by decide),
     step8 r 24 (by decide) (by decide), step8 r 16 (by decide) (by decide)]
   have e : r.toNat - 72 - lo.toNat = (r - 72#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e]
   simp only [sepConj_assoc]
 
 theorem t_of_s {s t : BitVec 64} (h : s = t - 72#64) : t = s + 72#64 := by
-  rw [h]; bv_omega
+  rw [h]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 theorem sub72_toNat {r : BitVec 64} (h : 72 ≤ r.toNat) : (r - 72#64).toNat = r.toNat - 72 := by
-  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 /-- The arguments of a callee: the caller's `S`, `B`, `fe`, tower, stack area; a new image, state, fuel, own part. -/
 def re {V : KView} {α β : Type} (x : KArgs V α) (xi : KImg V) (σ : RState) (φ : Nat) (a : β) : KArgs V β :=
@@ -132,7 +132,7 @@ theorem tag8u {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat
   rw [ht, BitVec.toNat_setWidth] at h1
   have h8 := (BitVec.setWidth 8 (img.us.getD h 0#32)).isLt
   rw [BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- A level list node: its units end inside the arena, its length is below `2 ^ 32` and sits in unit `h + 2`. -/
 theorem ls_facts2 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat} {l : List Handle}
@@ -143,7 +143,7 @@ theorem ls_facts2 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h :
   obtain ⟨ent, he, hnode⟩ := hn
   have hs := hok.wf2.span h ent he
   have hs2 : (h : Nat) + ent.node.units ≤ st.top := hs.2
-  have h2 : 2 ≤ ent.node.words := by rw [hnode]; simp only [Node.words]; omega
+  have h2 : 2 ≤ ent.node.words := by rw [hnode]; simp only [Node.words]; lia
   have hu : ent.node.units = 2 * ent.node.words := by rw [hnode]; rfl
   have h3 := hok.wf2.top_le
   have h4 := hok.arena.len
@@ -154,10 +154,10 @@ theorem ls_facts2 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h :
   rw [hnode] at hF
   have hlo := ConLecheX86.Prove.Store.u64At_low img.us (h + 2)
   rw [hF.1, BitVec.toNat_ofNat] at hlo
-  refine ⟨by omega, hL, ?_⟩
+  refine ⟨by lia, hL, ?_⟩
   apply BitVec.eq_of_toNat_eq
   rw [show (0#32 : BitVec 32) = 0 from rfl, ← hlo, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- An application's function: unit `h + 1`. -/
 theorem app_unit1 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h f a : Handle}
@@ -202,14 +202,14 @@ theorem not_const_of_tag {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st im
 theorem rd_h5 [XHost] {r : BitVec 64} {L : Nat} (h : RdOK (r + 8192#64) (4 * L)) (hL : L = 4096) :
     RdOK (r + 8212#64) 4 := by
   refine RdOK.within h ?_
-  rw [hL, show r + 8212#64 - (r + 8192#64) = 20#64 by bv_omega]
+  rw [hL, show r + 8212#64 - (r + 8192#64) = 20#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   decide
 
 /-- A unit read zero-extended into a 64-bit register: its number. -/
 theorem unit_val' {u : BitVec 32} {a : Nat} (hf : u = BitVec.ofNat 32 a) (ha : a < 2 ^ 32) :
     (BitVec.setWidth 64 u).toNat = a := by
   rw [BitVec.toNat_setWidth, hf, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- `cmpl 8212(%r14), %edx` on a constant's name unit: the name handle against H slot 5. -/
 theorem name_cmp {cn : Nat} {u h5 : BitVec 32} (hw : u = BitVec.ofNat 32 cn) (hc : cn < 2 ^ 32) :
@@ -219,11 +219,11 @@ theorem name_cmp {cn : Nat} {u h5 : BitVec 32} (hw : u = BitVec.ofNat 32 cn) (hc
   · intro h
     have := congrArg BitVec.toNat h
     simp only [BitVec.toNat_ofNat] at this
-    omega
+    lia
   · intro h
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_ofNat]
-    omega
+    lia
 
 /-- **The spine's length and its arguments**: where `numArgsS` counts, `appArgsAccS` collects, and the count is
 the list's length (both recursions walk the same `app` chain). -/
@@ -247,12 +247,12 @@ theorem numArgs_appArgs {st : Store} :
           obtain ⟨L, hL, hlen⟩ := ih f hf (acc := a :: acc) hr
           refine ⟨L, ?_, ?_⟩
           · rw [Red.appArgsAccS, hv]; simpa only [hf, if_true] using hL
-          · simp only [List.length_cons] at hlen; omega
+          · simp only [List.length_cons] at hlen; lia
         · cases hr
       · have hna : ∀ f a, v ≠ .app f a := fun f a h => happ ⟨f, a, h⟩
         have hm : m = n := by
           cases v <;> first | exact (hna _ _ rfl).elim | (simp only [Option.some.injEq] at hr; exact hr.symm)
-        refine ⟨acc, ?_, by omega⟩
+        refine ⟨acc, ?_, by lia⟩
         rw [Red.appArgsAccS, hv]
         cases v <;> first | exact (hna _ _ rfl).elim | rfl
 

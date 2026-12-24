@@ -121,7 +121,7 @@ omit [XHost] in
 theorem addNat (A : BitVec 64) (n : Nat) (h : A.toNat + n < 2 ^ 64) :
     (A + BitVec.ofNat 64 n).toNat = A.toNat + n := by
   rw [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- Two factors of a `∗`-chain replaced at once, the rest of the chain (`C`) left to the cancellation: the
 frame is an implicit hole that `xent` fills with whatever the two sides have in common. -/
@@ -150,23 +150,23 @@ theorem edRoom_join {P : Ph T} {a : IArgs T GA} {nd : Nds} (L : LawsEd T P a nd)
     memRegion g.rt (rtF.toNat - g.rt.toNat) := by
   have b0 := g.rt.isLt; have b1 := (g.rt + 64#64).isLt; have b2 := rt1.isLt
   have b3 := (rt1 + 64#64).isLt; have b4 := rtR.isLt
-  have h8 : 4 * n ≤ round8 (4 * n) := by simp only [round8]; omega
+  have h8 : 4 * n ≤ round8 (4 * n) := by simp only [round8]; lia
   have h1 : (g.rt + 64#64 + BitVec.ofNat 64 (4 * pre.length)).toNat = (g.rt + 64#64).toNat + 4 * pre.length :=
-    addNat _ _ (by omega)
+    addNat _ _ (by lia)
   have h2 : (rt1 + 64#64 + BitVec.ofNat 64 (8 * cw.length)).toNat = (rt1 + 64#64).toNat + 8 * cw.length :=
-    addNat _ _ (by omega)
-  have h3 : (rtR + BitVec.ofNat 64 (4 * n)).toNat = rtR.toNat + 4 * n := addNat _ _ (by omega)
-  have h4 : (rtR + BitVec.ofNat 64 (round8 (4 * n))).toNat = rtR.toNat + round8 (4 * n) := addNat _ _ (by omega)
+    addNat _ _ (by lia)
+  have h3 : (rtR + BitVec.ofNat 64 (4 * n)).toNat = rtR.toNat + 4 * n := addNat _ _ (by lia)
+  have h4 : (rtR + BitVec.ofNat 64 (round8 (4 * n))).toNat = rtR.toNat + round8 (4 * n) := addNat _ _ (by lia)
   have c1 : edGc T L g g.rt e32 0#32 0#64 ⊢ memRegion g.rt ((g.rt + 64#64).toNat - g.rt.toNat) := by
-    rw [show (g.rt + 64#64).toNat - g.rt.toNat = 64 from by omega]
+    rw [show (g.rt + 64#64).toNat - g.rt.toNat = 64 from by lia]
     exact Gcells_region _ _ _ _ _ _ _ _ _ _ _
   have c2 : X86WP.Heap.pointsToWords32 (g.rt + 64#64) (pre.map (BitVec.ofNat 32)) ⊢
       memRegion (g.rt + 64#64) ((g.rt + 64#64 + BitVec.ofNat 64 (4 * pre.length)).toNat
         - (g.rt + 64#64).toNat) := by
-    have hw := words32_region (g.rt + 64#64) (pre.map (BitVec.ofNat 32)) (by rw [List.length_map]; omega)
+    have hw := words32_region (g.rt + 64#64) (pre.map (BitVec.ofNat 32)) (by rw [List.length_map]; lia)
     rw [List.length_map] at hw
     rw [show (g.rt + 64#64 + BitVec.ofNat 64 (4 * pre.length)).toNat - (g.rt + 64#64).toNat
-      = 4 * pre.length from by omega]
+      = 4 * pre.length from by lia]
     exact hw
   have c3 : memRegion (g.rt + 64#64 + BitVec.ofNat 64 (4 * pre.length))
       (rt1.toNat - ((g.rt + 64#64).toNat + 4 * pre.length)) ⊢
@@ -175,51 +175,51 @@ theorem edRoom_join {P : Ph T} {a : IArgs T GA} {nd : Nds} (L : LawsEd T P a nd)
     rw [h1]; exact entails_refl _
   have c4 : edGc T L g rt1 e32 (BitVec.ofNat 32 pre.length) (g.rt + 64#64) ⊢
       memRegion rt1 ((rt1 + 64#64).toNat - rt1.toNat) := by
-    rw [show (rt1 + 64#64).toNat - rt1.toNat = 64 from by omega]
+    rw [show (rt1 + 64#64).toNat - rt1.toNat = 64 from by lia]
     exact Gcells_region _ _ _ _ _ _ _ _ _ _ _
   have c5 : ((rt1 + 64#64) ↦₆₄* cw) ⊢ memRegion (rt1 + 64#64)
       ((rt1 + 64#64 + BitVec.ofNat 64 (8 * cw.length)).toNat - (rt1 + 64#64).toNat) := by
     rw [show (rt1 + 64#64 + BitVec.ofNat 64 (8 * cw.length)).toNat - (rt1 + 64#64).toNat
-      = 8 * cw.length from by omega]
-    exact words64_region _ _ (by omega)
+      = 8 * cw.length from by lia]
+    exact words64_region _ _ (by lia)
   have c6 : memRegion (rt1 + 64#64 + BitVec.ofNat 64 (8 * cw.length))
       (rtR.toNat - ((rt1 + 64#64).toNat + 8 * cw.length)) ⊢
       memRegion (rt1 + 64#64 + BitVec.ofNat 64 (8 * cw.length))
         (rtR.toNat - (rt1 + 64#64 + BitVec.ofNat 64 (8 * cw.length)).toNat) := by
     rw [h2]; exact entails_refl _
   have c7 : IbList rtR vs ⊢ memRegion rtR ((rtR + BitVec.ofNat 64 (4 * n)).toNat - rtR.toNat) := by
-    rw [show (rtR + BitVec.ofNat 64 (4 * n)).toNat - rtR.toNat = 4 * n from by omega]
-    have hw := words32_region rtR vs (by rw [hvn]; omega)
+    rw [show (rtR + BitVec.ofNat 64 (4 * n)).toNat - rtR.toNat = 4 * n from by lia]
+    have hw := words32_region rtR vs (by rw [hvn]; lia)
     rw [hvn] at hw
     exact hw
   have c8 : memRegion (rtR + BitVec.ofNat 64 (4 * n)) (round8 (4 * n) - 4 * n) ⊢
       memRegion (rtR + BitVec.ofNat 64 (4 * n)) ((rtR + BitVec.ofNat 64 (round8 (4 * n))).toNat
         - (rtR + BitVec.ofNat 64 (4 * n)).toNat) := by
     rw [show (rtR + BitVec.ofNat 64 (round8 (4 * n))).toNat - (rtR + BitVec.ofNat 64 (4 * n)).toNat
-      = round8 (4 * n) - 4 * n from by omega]
+      = round8 (4 * n) - 4 * n from by lia]
     exact entails_refl _
   have c9 : memRegion (rtR + BitVec.ofNat 64 (round8 (4 * n))) (64 * n) ⊢
       memRegion (rtR + BitVec.ofNat 64 (round8 (4 * n)))
         (rtF.toNat - (rtR + BitVec.ofNat 64 (round8 (4 * n))).toNat) := by
-    rw [show rtF.toNat - (rtR + BitVec.ofNat 64 (round8 (4 * n))).toNat = 64 * n from by omega]
+    rw [show rtF.toNat - (rtR + BitVec.ofNat 64 (round8 (4 * n))).toNat = 64 * n from by lia]
     exact entails_refl _
   have f9 := entails_trans (sepConj_mono c8 c9)
     (region_join (rtR + BitVec.ofNat 64 (4 * n)) (rtR + BitVec.ofNat 64 (round8 (4 * n))) rtF
-      (by omega) (by omega))
+      (by lia) (by lia))
   have f8 := entails_trans (sepConj_mono c7 f9)
-    (region_join rtR (rtR + BitVec.ofNat 64 (4 * n)) rtF (by omega) (by omega))
+    (region_join rtR (rtR + BitVec.ofNat 64 (4 * n)) rtF (by lia) (by lia))
   have f7 := entails_trans (sepConj_mono c6 f8)
-    (region_join (rt1 + 64#64 + BitVec.ofNat 64 (8 * cw.length)) rtR rtF (by omega) (by omega))
+    (region_join (rt1 + 64#64 + BitVec.ofNat 64 (8 * cw.length)) rtR rtF (by lia) (by lia))
   have f6 := entails_trans (sepConj_mono c5 f7)
-    (region_join (rt1 + 64#64) (rt1 + 64#64 + BitVec.ofNat 64 (8 * cw.length)) rtF (by omega) (by omega))
+    (region_join (rt1 + 64#64) (rt1 + 64#64 + BitVec.ofNat 64 (8 * cw.length)) rtF (by lia) (by lia))
   have f5 := entails_trans (sepConj_mono c4 f6)
-    (region_join rt1 (rt1 + 64#64) rtF (by omega) (by omega))
+    (region_join rt1 (rt1 + 64#64) rtF (by lia) (by lia))
   have f4 := entails_trans (sepConj_mono c3 f5)
-    (region_join (g.rt + 64#64 + BitVec.ofNat 64 (4 * pre.length)) rt1 rtF (by omega) (by omega))
+    (region_join (g.rt + 64#64 + BitVec.ofNat 64 (4 * pre.length)) rt1 rtF (by lia) (by lia))
   have f3 := entails_trans (sepConj_mono c2 f4)
-    (region_join (g.rt + 64#64) (g.rt + 64#64 + BitVec.ofNat 64 (4 * pre.length)) rtF (by omega) (by omega))
+    (region_join (g.rt + 64#64) (g.rt + 64#64 + BitVec.ofNat 64 (4 * pre.length)) rtF (by lia) (by lia))
   exact entails_trans (sepConj_mono c1 f3)
-    (region_join g.rt (g.rt + 64#64) rtF (by omega) (by omega))
+    (region_join g.rt (g.rt + 64#64) rtF (by lia) (by lia))
 
 /-! ## The ghost of the call of `ib_class_rules_ok` -/
 
@@ -293,7 +293,7 @@ theorem rk_c4 {P : Ph T} {a : IArgs T GA} {nd : Nds} (L : LawsEd T P a nd) {g : 
     ∀ c ∈ a.a.rd.recCls, (g.ctors.getD c []).length < 2 ^ 32 ∧
       ∀ m ∈ g.ms2[c]?, (g.ctors.getD c []).length = m.ctors.length := by
   intro c hc
-  have hcl : c < g.ms2.length := by have := L.c1 c hc; have := hedg.2.1; omega
+  have hcl : c < g.ms2.length := by have := L.c1 c hc; have := hedg.2.1; lia
   have hM : g.ms2[c]? = some g.ms2[c] := List.getElem?_eq_getElem hcl
   obtain ⟨M, hM1, -, hct⟩ := (EdG.link T hedg).cls hM
   refine ⟨?_, fun m hm => (EdG.link T hedg).len hm⟩
@@ -358,14 +358,14 @@ theorem stage_E {k : Nat} (hk : XInfixAt code k) (P : Ph T) (a : IArgs T GA) (R 
   case h14 => show st.regs.r14.toBitVec = a.S; rw [h14]; exact I.hS
   case h15 => show st.regs.r15.toBitVec = a.B; rw [h15]; exact I.hB
   case hdf => first | rfl | exact hdf
-  case hal => show st.regs.rsp.toBitVec.toNat % 16 = 0; have := I.al; omega
+  case hal => show st.regs.rsp.toBitVec.toNat % 16 = 0; have := I.al; lia
   case hneed =>
     have h1 : a.lo.toNat + P.sig.need ≤ st.regs.rsp.toBitVec.toNat + 120 := htn ▸ hneed
     show a.lo.toNat + (nd.ru + 400) + 8 ≤ st.regs.rsp.toBitVec.toNat
-    omega
+    lia
   case hracc =>
     show IbRoomAcc a.S rtF a.rl
-    exact I.racc.mono (by have := I.rtle; omega) hroom.le2
+    exact I.racc.mono (by have := I.rtle; lia) hroom.le2
   case hmem => simp only [IAt, edOwn]; xent
   case hl =>
     have hrw : WrOK a.rt (a.rl.toNat - a.rt.toNat) := I.racc.2.2.2
@@ -378,13 +378,13 @@ theorem stage_E {k : Nat} (hk : XInfixAt code k) (P : Ph T) (a : IArgs T GA) (R 
       refine RdOK.within_wr hrw ?_
       rw [BitVec.toNat_sub]
       have := I.rtle; have := hroom.le2; have := a.rt.isLt; have := (g.rt + 64#64).isLt
-      omega
+      lia
     have hnr : RdOK rtR (4 * (cvGs.map (·.name)).length) := by
       refine RdOK.within_wr hrw ?_
       rw [BitVec.toNat_sub, List.length_map]
       have := I.rtle; have := hroom.le2; have := a.rt.isLt; have := rtR.isLt
-      have h8 : 4 * cvGs.length ≤ round8 (4 * cvGs.length) := by simp only [round8]; omega
-      omega
+      have h8 : 4 * cvGs.length ≤ round8 (4 * cvGs.length) := by simp only [round8]; lia
+      lia
     simp only [edOwn, edLent, edGc, edGw, IbList]
     refine Lends.sepConj (lends_Gcells _ _ _ _ _ _ _ _ _ _ _) (Lends.sepConj ?_
       (Lends.sepConj (Lends.pointsToWords64 _ _) (Lends.sepConj ?_ (L.mo_lends g z hedg))))
@@ -400,7 +400,7 @@ theorem stage_E {k : Nat} (hk : XInfixAt code k) (P : Ph T) (a : IArgs T GA) (R 
       rw [BitVec.toNat_sub]
       have h1 := I.rtle; have h2 := hroom.le2
       have := rt1.isLt; have := a.rt.isLt; have := a.rl.isLt
-      omega
+      lia
     have hgok : GOK (gOf a.a g.ms2 g.ctors g.ftc g.elim pre)
         (edGw T L g e32 (BitVec.ofNat 32 pre.length) (g.rt + 64#64)) := by
       refine ⟨rfl, ?_, ?_, ?_, ?_, L.nparams, ?_, ?_⟩
@@ -408,10 +408,10 @@ theorem stage_E {k : Nat} (hk : XInfixAt code k) (P : Ph T) (a : IArgs T GA) (R 
       · rw [edGw, gWords_hi0, BitVec.toNat_ofNat, Nat.mod_eq_of_lt L.ncls32]
         exact hms.symm
       · rw [edGw, gWords_lo6]; exact he32
-      · rw [edGw, gWords_hi6, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by have := L.npre32; omega)]
+      · rw [edGw, gWords_hi6, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by have := L.npre32; lia)]
         rfl
-      · show g.ftc.length = g.ms2.length; omega
-      · show g.ctors.length = g.ms2.length; omega
+      · show g.ftc.length = g.ms2.length; lia
+      · show g.ctors.length = g.ms2.length; lia
     simp only [edLent, edXR]
     refine entails_trans (sepConj_mono_left (by xent :
       ((rt1 ↦₆₄ᵣ* edGw T L g e32 (BitVec.ofNat 32 pre.length) (g.rt + 64#64)) ∗ HsRO (g.rt + 64#64) pre ∗
@@ -427,17 +427,17 @@ theorem stage_E {k : Nat} (hk : XInfixAt code k) (P : Ph T) (a : IArgs T GA) (R 
     xent
   case hxacc =>
     have hrw : WrOK a.rt (a.rl.toNat - a.rt.toNat) := I.racc.2.2.2
-    have hrt1 : a.rt.toNat ≤ (rt1 + 64#64).toNat := by have h1 := I.rtle; omega
+    have hrt1 : a.rt.toNat ≤ (rt1 + 64#64).toNat := by have h1 := I.rtle; lia
     have hcwl : (rt1 + 64#64).toNat + 8 * cw.length ≤ a.rl.toNat := by
       have h2 := hroom.le2
-      have h8 : 4 * cvGs.length ≤ round8 (4 * cvGs.length) := by simp only [round8]; omega
-      omega
+      have h8 : 4 * cvGs.length ≤ round8 (4 * cvGs.length) := by simp only [round8]; lia
+      lia
     refine ⟨I.paok, ?_, I.bok, I.rsok, I.Rok⟩
     show RdOK (rt1 + 64#64) (8 * cw.length)
     refine RdOK.within_wr hrw ?_
     rw [BitVec.toNat_sub]
     have := (rt1 + 64#64).isLt; have := a.rt.isLt; have := a.rl.isLt
-    omega
+    lia
   case hregs =>
     obtain ⟨hvl, hrcl⟩ := rto_len T.I a.a.mode a.fe (gOf a.a g.ms2 g.ctors g.ftc g.elim pre) a.a.p.k
       a.a.p.recs (a.a.p.recs.map (·.cvR)) a.a.rd.recCls σ4 σ5 cvGs hrto
@@ -449,14 +449,14 @@ theorem stage_E {k : Nat} (hk : XInfixAt code k) (P : Ph T) (a : IArgs T GA) (R 
       intro c hc
       have h := L.c1 c hc
       show c < g.ms2.length
-      omega
+      lia
     have hnm : ∀ cvF2 ∈ cvGs, (σ5.store.decodeN cvF2.name).isSome := fun cvF2 h => (hlive cvF2 h).2.1
     have hnl : ∀ cvF2 ∈ cvGs, ∀ n ∈ cvF2.lps, (σ5.store.decodeN n).isSome := fun cvF2 h => (hlive cvF2 h).2.2
     have hcvgok : G4.P7.CvgOK cw cvGs ((L.b.bb, L.b.bw) :: (shRecs L.hdr, L.rs) :: L.R) := by
       refine ⟨hcvg.1, fun j hj => ?_⟩
       obtain ⟨h1, h2, h3⟩ := hcvg.2 j hj
       refine ⟨h1, h2, ?_⟩
-      have hj' : j < a.a.p.recs.length := by omega
+      have hj' : j < a.a.p.recs.length := by lia
       rw [h3, L.rto_lps (gOf a.a g.ms2 g.ctors g.ftc g.elim pre) σ4 σ5 cvGs hext hglive hrto j hj hj']
       obtain ⟨lw, ⟨c, hc, o, ho⟩, hat⟩ := L.lps_in j hj'
       refine ⟨lw, ⟨c, ?_, o, ho⟩, hat⟩
@@ -475,10 +475,10 @@ theorem stage_E {k : Nat} (hk : XInfixAt code k) (P : Ph T) (a : IArgs T GA) (R 
       rw [show pushBumped T a cvGs σ5 = bumpedBy (classFeR a.a.p cvGs a.a.rd.recCls a.fe).2.length σ5 from
         repeat_bumpGen_eq T _ σ5]
       exact hm
-    have hle : g.rt.toNat ≤ rtF.toNat := by have h1 := I.rtle; omega
+    have hle : g.rt.toNat ≤ rtF.toNat := by have h1 := I.rtle; lia
     have hom := edOM_out T L g z e32 pre σ4 cvGs σ5 σ6 out cw rt1 rtF rt3 hedg hpb hrto hrk hcvg hle
     have hfeV := feR_popOvlTo a.a.p cvGs a.a.rd.recCls a.fe
-    have hart : a.rt.toNat ≤ rtF.toNat := by have h1 := I.rtle; omega
+    have hart : a.rt.toNat ≤ rtF.toNat := by have h1 := I.rtle; lia
     have hmodel := ed_model T a hedg.1 hpb hrto hrk
     simp only [IAt, G4.P7.rulesOkSig, emp_sepConj, sepConj_assoc, sepConj_pure_left_comm]
     apply wpS_pure_front'

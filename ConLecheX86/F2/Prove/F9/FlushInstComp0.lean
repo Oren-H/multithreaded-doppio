@@ -19,7 +19,7 @@ theorem tiles_of_node_below {st st' : Store} {a b : Nat}
   | node a b ent he hrest ih =>
     have hw : 0 < ent.node.units := Node.units_pos ent.node
     have hle := hrest.le
-    have hab : a < b := by omega
+    have hab : a < b := by lia
     have hn := hk a hab
     cases h' : st'.nodes[a]? with
     | none => simp [Store.node?, h', he] at hn
@@ -30,7 +30,7 @@ theorem tiles_of_node_below {st st' : Store} {a b : Nat}
       exact ih hk
   | pad a b hodd hnone hrest ih =>
     have hle := hrest.le
-    have hn := hk a (by omega)
+    have hn := hk a (by lia)
     have h' : st'.nodes[a]? = none := by
       cases h2 : st'.nodes[a]? with
       | none => rfl
@@ -58,7 +58,7 @@ theorem KeepW.trans {σ σ1 σ2 : St L2} {g g1 g2 : DG O} (k1 : KeepW C σ g σ1
   have hK : ∀ h, (fun h => decide (h < C.pt g.o)) h = true → (fun h => decide (h < C.pt g1.o)) h = true := by
     intro h hh
     simp only [decide_eq_true_eq] at hh ⊢
-    omega
+    lia
   refine ⟨Nat.le_trans p1 p2, ?_, ?_, ?_⟩
   · exact ⟨d2.ctx.trans d1.ctx, fun G h x hh hd => d2.eAt G h x (hK h hh) (d1.eAt G h x hh hd),
       fun h x hh hd => d2.n h x (hK h hh) (d1.n h x hh hd),
@@ -120,7 +120,7 @@ theorem off_lt_et {st : Store} {V : ConLecheX86.Model.EnvV} {img : ConLecheX86.P
   have hk : k < e.off.length := (List.getElem?_eq_some_iff.mp ho).1
   rw [hrep.off_len] at hk
   have h6 := (hrep.crec k _ o (Array.getElem?_eq_getElem hk) ho).1
-  omega
+  lia
 
 /-- **A keep step that ends tiled is the flush relation.** -/
 theorem flStoreW_of_keep {σ σ' : St L2} {g g' : DG O} (k : KeepW C σ g σ' g') (hT : TiledW C σ' g') :
@@ -133,7 +133,7 @@ theorem edgeZAt_of_below {st st' : Store} {us us' : List (BitVec 32)} {PT : Nat}
     (hu : us'.getD (PT - 1) 0 = us.getD (PT - 1) 0) : ConLecheX86.Model.Store.EdgeZAt st' us' PT := by
   intro h e he hend
   have hpos := Node.units_pos e.node
-  have hlt : h < PT := by ((try simp only [Handle] at *); omega)
+  have hlt : h < PT := by ((try simp only [Handle] at *); lia)
   have h1 := hk h hlt
   simp only [Store.node?, he, Option.map_some] at h1
   cases hc : st.nodes[h]? with

@@ -40,7 +40,7 @@ theorem rd_name {ea : BitVec 64} {j : Nat} (he : ea = x.ps + BitVec.ofNat 64 (4 
   obtain ⟨F, hF⟩ := wm_ps (x := x) (R := R) (ra := ra) (t := t) (g := g)
   rw [ConLecheX86.Prove.F9.words32RO_split x.ps x.pv j hj, sepConj_assoc, sepConj_left_comm, sepConj_assoc] at hF
   rw [he, show BitVec.ofNat 64 (4 * j) = BitVec.ofNat 64 j * 4#64 by
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; omega]
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; lia]
   exact MemRd.of_pts32RO hF
 
 /-- The stack's limit. -/
@@ -55,7 +55,7 @@ theorem wr_push {ea v : BitVec 64} {k : Handle} (he : ea = g.p - 8#64) (hv : v =
   subst he; subst hv
   unfold WMem
   simp only [List.map_cons]
-  rw [free_split hr, pointsToWords64_cons, show g.p - 8#64 + 8#64 = g.p by bv_omega]
+  rw [free_split hr, pointsToWords64_cons, show g.p - 8#64 + 8#64 = g.p by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   generalize (X86WP.Heap.pointsToWords32 x.B x.us) = U
   generalize ConLecheX86.Prove.F9.pointsToWords32RO x.ps x.pv = N
   generalize ((x.S + 56#64) ↦₆₄ x.lim) = L

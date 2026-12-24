@@ -58,24 +58,24 @@ structure PwmOK (t : SideImg) : Prop where
   side : SideOK t
   lg : t.lg = 21
   limit : t.limit = 2 ^ 20
-  sh : t.ord = false
+  sh : t.ord = none
 
 /-! ## Word lemmas of the immediates -/
 
 /-- The home slot's byte offset, `((h * HC) >> 40) & -8`, at capacity `2 ^ 21`. -/
-theorem rcx0 (t : SideImg) {r : BitVec 64} {h : Nat} (hsh : t.ord = false) (hr : r.toNat = h) (hlg : t.lg = 21) :
+theorem rcx0 (t : SideImg) {r : BitVec 64} {h : Nat} (hsh : t.ord = none) (hr : r.toNat = h) (hlg : t.lg = 21) :
     (((11400714819323198485#64 * r) >>> 40) &&& 18446744073709551608#64).toNat =
       8 * (SX t).place h 0 := by
-  have e := XGet.XB.rax0 (SX t) hsh hr (by show 1 ≤ t.lg; omega) (by show t.lg ≤ 31; omega)
-  rw [XGet.XB.shamt61 (by show t.lg ≤ 31; omega)] at e
-  have e40 : 61 - (SX t).lg = 40 := by show 61 - t.lg = 40; omega
+  have e := XGet.XB.rax0 (SX t) hsh hr (by show 1 ≤ t.lg; lia) (by show t.lg ≤ 31; lia)
+  rw [XGet.XB.shamt61 (by show t.lg ≤ 31; lia)] at e
+  have e40 : 61 - (SX t).lg = 40 := by show 61 - t.lg = 40; lia
   rw [e40] at e
   exact e
 
 /-- The probe's step `addq $8; andq $(2^21-1)*8` at capacity `2 ^ 21`. -/
 theorem wrap8i (t : SideImg) {r : BitVec 64} {i : Nat} (hr : r.toNat = 8 * i) (hi : i < (SX t).n)
     (hlg : t.lg = 21) : ((r + 8#64) &&& 16777208#64).toNat = 8 * ((i + 1) % (SX t).n) := by
-  have e := XGet.XB.wrap8 (SX t) hr hi (by show t.lg ≤ 31; omega)
+  have e := XGet.XB.wrap8 (SX t) hr hi (by show t.lg ≤ 31; lia)
   have em : BitVec.ofNat 64 (((SX t).n - 1) * 8) = 16777208#64 := by
     show BitVec.ofNat 64 ((2 ^ t.lg - 1) * 8) = 16777208#64
     rw [hlg]
@@ -142,9 +142,9 @@ theorem r_probe {k : Nat} (hk : XInfixAt pcode k) (s0 : MachineData) {T : SideIm
   have hwl' : (SX T).place h d < (SX T).n := XImg.place_lt _ _ _
   have hlen : T.slots.length = (SX T).n := hok.side.len
   have hwl : (SX T).place h d < T.slots.length := by rw [hlen]; exact hwl'
-  have hi : s.regs.rcx.toBitVec.toNat / 8 = (SX T).place h d := by omega
+  have hi : s.regs.rcx.toBitVec.toNat / 8 = (SX T).place h d := by lia
   have hmw : s.regs.r8.toBitVec.toNat + 8 * T.slots.length < 2 ^ 64 := by rw [hr8]; exact hok.side.wrap
-  have hnd : (SX T).len - d = ((SX T).len - (d + 1)) + 1 := by omega
+  have hnd : (SX T).len - d = ((SX T).len - (d + 1)) + 1 := by lia
   have hsl : T.slots.getD (s.regs.rcx.toBitVec.toNat / 8) 0#64 = (SX T).slot ((SX T).place h d) := by
     rw [hi]; rfl
   xrun hk
@@ -157,7 +157,7 @@ theorem r_probe {k : Nat} (hk : XInfixAt pcode k) (s0 : MachineData) {T : SideIm
       obtain ⟨de, hde, hz⟩ := SP.exists_empty hok.side h
       rcases Nat.lt_or_ge de d with h' | h'
       · exact hprev de h' hz
-      · have : de = d := by omega
+      · have : de = d := by lia
         subst this; exact hnz hz
     xcut (.probe (d + 1))
     · refine ⟨⟨hsp, hsaved, hdf, hkept, hax, hdi, hsi, hS, hrs⟩, hr8, ?_, hd1, ?_, ?_⟩
@@ -167,20 +167,20 @@ theorem r_probe {k : Nat} (hk : XInfixAt pcode k) (s0 : MachineData) {T : SideIm
       · intro e he
         rcases Nat.lt_or_ge e d with h' | h'
         · exact hprev e h'
-        · have : e = d := by omega
+        · have : e = d := by lia
           subst this; exact hnz
     · simp only [PwmCells]
       rw [hr8] at hm
       xsep hm
     · show (SX T).len - (d + 1) < (SX T).len - d
-      omega
+      lia
   ·
     have hz : (SX T).slot ((SX T).place h d) = 0#64 := by rw [← hsl]; assumption
     have hstop' : (SX T).stop h = (SX T).place h d := by
       rw [← hstop, hnd, ConLecheX86.Prove.Kept.XPut.PL.stopAux_empty (SX T) hz]
     have hc : (BitVec.ofNat 64 T.count).ult 1048576#64 = false := by assumption
     have hlt : T.limit < 2 ^ 64 := by rw [hok.limit]; decide
-    have hct : T.count < 2 ^ 64 := by have := hok.side.limit; omega
+    have hct : T.count < 2 ^ 64 := by have := hok.side.limit; lia
     have elim : (1048576#64 : BitVec 64) = BitVec.ofNat 64 T.limit := by rw [hok.limit]
     rw [elim, ConLecheX86.Prove.Kept.XPut.PL.ult_ofNat hct hlt] at hc
     have heq : sidePut T h v = T := SP.sidePut_full T (by rw [hstop']; exact hz)
@@ -196,7 +196,7 @@ theorem r_probe {k : Nat} (hk : XInfixAt pcode k) (s0 : MachineData) {T : SideIm
       rw [← hstop, hnd, ConLecheX86.Prove.Kept.XPut.PL.stopAux_empty (SX T) hz]
     have hc : (BitVec.ofNat 64 T.count).ult 1048576#64 = true := by assumption
     have hlt : T.limit < 2 ^ 64 := by rw [hok.limit]; decide
-    have hct : T.count < 2 ^ 64 := by have := hok.side.limit; omega
+    have hct : T.count < 2 ^ 64 := by have := hok.side.limit; lia
     have elim : (1048576#64 : BitVec 64) = BitVec.ofNat 64 T.limit := by rw [hok.limit]
     rw [elim, ConLecheX86.Prove.Kept.XPut.PL.ult_ofNat hct hlt, decide_eq_true_iff] at hc
     have heq := SP.sidePut_new T (v := v) (by rw [hstop']; exact hz) hc

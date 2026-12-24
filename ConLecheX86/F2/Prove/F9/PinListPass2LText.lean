@@ -41,7 +41,7 @@ theorem r_links {k : Nat} (hk : XInfixAt ConLecheX86.Text.F9A2.fn.pin_list_ok k)
   refine l_wpS3 fun j lp0 tt => ?_
   simp only [M2, Frame, lcells_def, DeclCells, Hb, Pb]
   rw [← hr14]
-  rw [show t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 120#64 from by rw [hF.rsp]; bv_omega]
+  rw [show t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 120#64 from by rw [hF.rsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   xrun hk
   ·
     have hne : (BitVec.ofNat 64 x.n == 0#64) = false := by assumption
@@ -50,19 +50,19 @@ theorem r_links {k : Nat} (hk : XInfixAt ConLecheX86.Text.F9A2.fn.pin_list_ok k)
       rw [e] at hne
       simp at hne
     have hmb0 : memb x 0 = x.o + 1 := rfl
-    have hm1 : memb x 0 + 1 = x.o + 2 := by omega
+    have hm1 : memb x 0 + 1 = x.o + 2 := by lia
     have hbnd : x.o + 2 < x.d.bw.length := by
-      have h4 := (l_blk hF).2.2.2 0 (by omega)
-      omega
+      have h4 := (l_blk hF).2.2.2 0 (by lia)
+      lia
     have hLv0 : Lv x 0 = hi32 x.d.bw (x.o + 2) := by rw [Lv, hm1]
-    have ho64 : 8 * x.o + 20 < 2 ^ 64 := by omega
+    have ho64 : 8 * x.o + 20 < 2 ^ 64 := by lia
     xrun hk
     xcut .l
     · refine ⟨_, l_facts2 hF hF.rsp hF.r14 hF.r15 hF.df hF.kept, rfl, ?_, ?_, ?_, ?_⟩
       · show x.d.bb + BitVec.ofNat 64 (8 * x.o) + 8#64 =
           x.d.bb + BitVec.ofNat 64 (8 * memb x ((0#64 : BitVec 64)).toNat)
         rw [ConLecheX86.Prove.F9.PinList.l_add8, show ((0#64 : BitVec 64)).toNat = 0 from rfl, hmb0,
-          show 8 * (x.o + 1) = 8 * x.o + 8 from by omega]
+          show 8 * (x.o + 1) = 8 * x.o + 8 from by lia]
       · show s.regs.r14.toBitVec + BitVec.ofNat 64 (8192 + 4 * recBase x.r0) =
           Pb x + BitVec.ofNat 64 (128 * ((0#64 : BitVec 64)).toNat)
         rw [Pb, hr14, show ((0#64 : BitVec 64)).toNat = 0 from rfl]
@@ -71,26 +71,26 @@ theorem r_links {k : Nat} (hk : XInfixAt ConLecheX86.Text.F9A2.fn.pin_list_ok k)
         simp
       · intro i hi
         rw [show ((0#64 : BitVec 64)).toNat = 0 from rfl] at hi
-        omega
+        lia
     · rw [ConLecheX86.Prove.F9.PinList.l_lp0 x.d.bb x.d.bw x.o (x.o + 2) ho64 rfl] at hm
       refine m2_intro2 (j := j) (tt := tt) ?_
       simp only [M2, Frame, lcells_def, DeclCells, Hb, Pb, hLv0]
-      rw [← hr14, show t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 120#64 from by rw [hF.rsp]; bv_omega]
+      rw [← hr14, show t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 120#64 from by rw [hF.rsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       xsep hm
     · show (x.n - ((0#64 : BitVec 64)).toNat) * 2 ^ 70 < 2 ^ 90
       rw [show ((0#64 : BitVec 64)).toNat = 0 from rfl]
-      omega
+      lia
   ·
     have hz : BitVec.ofNat 64 x.n = 0#64 := by assumption
     have hn0 : x.n = 0 := by
       have h := congrArg BitVec.toNat hz
       simp only [BitVec.toNat_ofNat] at h
-      omega
+      lia
     xend
     refine l_pl_retX (j := j) (lp0 := lp0) (tt := tt) ?_ ?_ ?_ ?_ ?_ ?_ ?_
-    · have := hF.stk; omega
+    · have := hF.stk; lia
     · show s.regs.rsp.toBitVec + 128#64 = _
-      rw [hF.rsp]; bv_omega
+      rw [hF.rsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     · exact hF.df
     · refine ⟨rfl, rfl, rfl, rfl, ?_, ?_⟩
       · show s.regs.r14 = t.regs.r14
@@ -103,7 +103,7 @@ theorem r_links {k : Nat} (hk : XInfixAt ConLecheX86.Text.F9A2.fn.pin_list_ok k)
       simp [hn0]
     · simp only [Frame, lcells_def, DeclCells, Hb, Pb]
       rw [← hr14, show t.regs.rsp.toBitVec - 120#64 = s.regs.rsp.toBitVec from hF.rsp.symm,
-        show t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 120#64 from by rw [hF.rsp]; bv_omega]
+        show t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 120#64 from by rw [hF.rsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       xsep hm
 
 set_option maxHeartbeats 1000000 in
@@ -130,8 +130,8 @@ theorem r_l {k : Nat} (hk : XInfixAt ConLecheX86.Text.F9A2.fn.pin_list_ok k)
   have rTC : MemRd (SepProp.Satisfies (M2 x R ra t s.regs.rsp.toBitVec j
       (x.d.bb + BitVec.ofNat 64 (8 * Lv x 0)) tt)) (s.regs.rsp.toBitVec + 56#64) .W64
       (BitVec.ofNat 64 (ntcv x)) := ConLecheX86.Prove.F9.PinList.l_rd64 ⟨_, by simp only [M2, Frame]; xent⟩
-  have hntcle : ntcv x ≤ x.n := by have := hF.cnt; omega
-  have hTle : nTv x ≤ ntcv x := by simp only [nTv, ntcv]; omega
+  have hntcle : ntcv x ≤ x.n := by have := hF.cnt; lia
+  have hTle : nTv x ≤ ntcv x := by simp only [nTv, ntcv]; lia
   have hne' : True := trivial
   xrun hc
   ·
@@ -139,10 +139,10 @@ theorem r_l {k : Nat} (hk : XInfixAt ConLecheX86.Text.F9A2.fn.pin_list_ok k)
     have hge2 : s.regs.rbp.toBitVec.ult (BitVec.ofNat 64 (ntcv x)) = false := by assumption
     have hlt : s.regs.rbp.toBitVec.toNat < x.n := by
       rw [beq_eq_false_iff_ne, ne_eq] at hne
-      have := ConLecheX86.Prove.F9.PinList.l_ne_ofNat (n := x.n) (by omega) hne
-      omega
+      have := ConLecheX86.Prove.F9.PinList.l_ne_ofNat (n := x.n) (by lia) hne
+      lia
     have hntc : ntcv x ≤ s.regs.rbp.toBitVec.toNat := by
-      rw [ConLecheX86.Prove.F9.PinList.l_ult_ofNat _ (by omega)] at hge2
+      rw [ConLecheX86.Prove.F9.PinList.l_ult_ofNat _ (by lia)] at hge2
       simp only [decide_eq_false_iff_not, Nat.not_lt] at hge2
       exact hge2
     have hnr : nRv x s.regs.rbp.toBitVec.toNat < 2 ^ 32 :=
@@ -152,27 +152,27 @@ theorem r_l {k : Nat} (hk : XInfixAt ConLecheX86.Text.F9A2.fn.pin_list_ok k)
     xcut (.lr 0)
     · exact ⟨x.d.bb + BitVec.ofNat 64 (8 * Lv x 0),
         ⟨l_facts2 hF hF.rsp hF.r14 hF.r15 hF.df hF.kept, rfl, hbx, h12, hbpn, hlink⟩,
-        hlt, hntc, (by omega), (by intro q hq; omega)⟩
+        hlt, hntc, (by lia), (by intro q hq; lia)⟩
     · refine m2_intro1 (tt := tt) ?_
       simp only [M2, Frame]
       xsep hm
     · show (x.n - s.regs.rbp.toBitVec.toNat - 1) * 2 ^ 70 +
         (nRv x s.regs.rbp.toBitVec.toNat - 0) * 2 ^ 35 + 2 ^ 35 <
         (x.n - s.regs.rbp.toBitVec.toNat) * 2 ^ 70
-      omega
+      lia
   ·
     have heq : s.regs.rbp.toBitVec = BitVec.ofNat 64 x.n := by assumption
-    have hieq : s.regs.rbp.toBitVec.toNat = x.n := ConLecheX86.Prove.F9.PinList.l_eq_ofNat (by omega) heq
+    have hieq : s.regs.rbp.toBitVec.toNat = x.n := ConLecheX86.Prove.F9.PinList.l_eq_ofNat (by lia) heq
     have hall : pass2M x.st x.d.bw x.o x.hs x.r0 x.n = true :=
-      pass2_true (fun i hi => hlink i (by omega))
+      pass2_true (fun i hi => hlink i (by lia))
     simp only [M2, Frame, lcells_def, DeclCells, Hb, Pb]
-    rw [show t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 120#64 from by rw [hF.rsp]; bv_omega]
+    rw [show t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 120#64 from by rw [hF.rsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     xrun hc
     xend
     refine l_pl_retX (j := j) (lp0 := x.d.bb + BitVec.ofNat 64 (8 * Lv x 0)) (tt := tt) ?_ ?_ ?_ ?_ ?_ ?_ ?_
-    · have := hF.stk; omega
+    · have := hF.stk; lia
     · show s.regs.rsp.toBitVec + 128#64 = _
-      rw [hF.rsp]; bv_omega
+      rw [hF.rsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     · exact hF.df
     · refine ⟨rfl, rfl, rfl, rfl, ?_, ?_⟩
       · show s.regs.r14 = t.regs.r14
@@ -185,16 +185,16 @@ theorem r_l {k : Nat} (hk : XInfixAt ConLecheX86.Text.F9A2.fn.pin_list_ok k)
       simp
     · simp only [Frame, lcells_def, DeclCells, Hb, Pb]
       rw [show t.regs.rsp.toBitVec - 120#64 = s.regs.rsp.toBitVec from hF.rsp.symm,
-        show t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 120#64 from by rw [hF.rsp]; bv_omega]
+        show t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 120#64 from by rw [hF.rsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       xsep hm
   ·
     have hlt : s.regs.rbp.toBitVec.ult (BitVec.ofNat 64 (nTv x)) = true := by assumption
     have hltT : s.regs.rbp.toBitVec.toNat < nTv x := by
-      rw [ConLecheX86.Prove.F9.PinList.l_ult_ofNat _ (by omega)] at hlt
+      rw [ConLecheX86.Prove.F9.PinList.l_ult_ofNat _ (by lia)] at hlt
       simp only [decide_eq_true_eq] at hlt
       exact hlt
     have hi1 : (s.regs.rbp.toBitVec + 1#64).toNat = s.regs.rbp.toBitVec.toNat + 1 := by
-      simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+      simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
     have hlinki : linkOkM x.st x.d.bw x.o x.hs x.r0 x.n (nTv x) (ntcv x)
         s.regs.rbp.toBitVec.toNat = true := linkOkM_type hltT
     xcut .l
@@ -202,46 +202,46 @@ theorem r_l {k : Nat} (hk : XInfixAt ConLecheX86.Text.F9A2.fn.pin_list_ok k)
         l_facts2 hF hF.rsp hF.r14 hF.r15 hF.df hF.kept, rfl, ?_, ?_, ?_, ?_⟩
       · show s.regs.rbx.toBitVec + 32#64 =
           x.d.bb + BitVec.ofNat 64 (8 * memb x (s.regs.rbp.toBitVec + 1#64).toNat)
-        rw [hi1, hbx, l_memb_succ (by omega), ConLecheX86.Prove.F9.PinList.l_addk _ _ 32 (by omega),
+        rw [hi1, hbx, l_memb_succ (by lia), ConLecheX86.Prove.F9.PinList.l_addk _ _ 32 (by lia),
           show 8 * memb x s.regs.rbp.toBitVec.toNat + 32 =
-            8 * (memb x s.regs.rbp.toBitVec.toNat + 4) from by omega]
+            8 * (memb x s.regs.rbp.toBitVec.toNat + 4) from by lia]
       · show s.regs.r12.toBitVec + 128#64 =
           Pb x + BitVec.ofNat 64 (128 * (s.regs.rbp.toBitVec + 1#64).toNat)
         rw [hi1, h12, BitVec.add_assoc]
         congr 1
         apply BitVec.eq_of_toNat_eq
         simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-        omega
+        lia
       · show (s.regs.rbp.toBitVec + 1#64).toNat ≤ x.n
-        omega
+        lia
       · show ∀ i, i < (s.regs.rbp.toBitVec + 1#64).toNat →
           linkOkM x.st x.d.bw x.o x.hs x.r0 x.n (nTv x) (ntcv x) i = true
         rw [hi1]
         intro q hq
         rcases Nat.lt_or_ge q s.regs.rbp.toBitVec.toNat with h | h
         · exact hlink q h
-        · rw [show q = s.regs.rbp.toBitVec.toNat by omega]; exact hlinki
+        · rw [show q = s.regs.rbp.toBitVec.toNat by lia]; exact hlinki
     · exact m2_intro2 hm
     · show (x.n - (s.regs.rbp.toBitVec + 1#64).toNat) * 2 ^ 70 <
         (x.n - s.regs.rbp.toBitVec.toNat) * 2 ^ 70
       rw [hi1]
-      omega
+      lia
   ·
     have hge1 : s.regs.rbp.toBitVec.ult (BitVec.ofNat 64 (nTv x)) = false := by assumption
     have hlt2 : s.regs.rbp.toBitVec.ult (BitVec.ofNat 64 (ntcv x)) = true := by assumption
     have hgeT : ¬ s.regs.rbp.toBitVec.toNat < nTv x := by
-      rw [ConLecheX86.Prove.F9.PinList.l_ult_ofNat _ (by omega)] at hge1
+      rw [ConLecheX86.Prove.F9.PinList.l_ult_ofNat _ (by lia)] at hge1
       simp only [decide_eq_false_iff_not] at hge1
       exact hge1
     have hltC : s.regs.rbp.toBitVec.toNat < ntcv x := by
-      rw [ConLecheX86.Prove.F9.PinList.l_ult_ofNat _ (by omega)] at hlt2
+      rw [ConLecheX86.Prove.F9.PinList.l_ult_ofNat _ (by lia)] at hlt2
       simp only [decide_eq_true_eq] at hlt2
       exact hlt2
-    have hltN : s.regs.rbp.toBitVec.toNat < x.n := by omega
+    have hltN : s.regs.rbp.toBitVec.toNat < x.n := by lia
     have hmbl := l_memb_lt hF hltN
-    have hmb0 := l_memb_lt hF (show 0 < x.n by omega)
+    have hmb0 := l_memb_lt hF (show 0 < x.n by lia)
     have hA := l_lps_rd hF hltN
-    have hB := l_lps_rd hF (show 0 < x.n by omega)
+    have hB := l_lps_rd hF (show 0 < x.n by lia)
     have hblen := hF.blen
     have htle := hF.tle
     have hr14 : s.regs.r14.toBitVec = x.S := hF.r14
@@ -250,7 +250,7 @@ theorem r_l {k : Nat} (hk : XInfixAt ConLecheX86.Text.F9A2.fn.pin_list_ok k)
     have hLvlt : Lv x s.regs.rbp.toBitVec.toNat < 2 ^ 32 := by
       rw [Lv, hi32_eq]
       have := (x.d.bw.getD (memb x s.regs.rbp.toBitVec.toNat + 1) 0#64).isLt
-      omega
+      lia
     have hLvi : (BitVec.setWidth 64 (BitVec.setWidth 32
         (x.d.bw.getD (memb x s.regs.rbp.toBitVec.toNat + 1) 0#64 >>> 32))).toNat
         = Lv x s.regs.rbp.toBitVec.toNat := by
@@ -260,19 +260,19 @@ theorem r_l {k : Nat} (hk : XInfixAt ConLecheX86.Text.F9A2.fn.pin_list_ok k)
         = x.d.bb + BitVec.ofNat 64 (8 * Lv x s.regs.rbp.toBitVec.toNat) :=
       ConLecheX86.Prove.F9.PinList.l_scale8 _ _ _ hLvi hLvlt
     have accBX : X86WP.RdOK s.regs.rbx.toBitVec 16 := by
-      rw [hbx]; exact haccBlk.sub _ _ (by omega)
+      rw [hbx]; exact haccBlk.sub _ _ (by lia)
     have accI : X86WP.RdOK (x.d.bb + BitVec.setWidth 64 (BitVec.setWidth 32
         (x.d.bw.getD (memb x s.regs.rbp.toBitVec.toNat + 1) 0#64 >>> 32)) * 8#64) 8 := by
-      rw [hAddrI]; exact haccBlk.sub _ _ (by omega)
+      rw [hAddrI]; exact haccBlk.sub _ _ (by lia)
     have acc0 : X86WP.RdOK (x.d.bb + BitVec.ofNat 64 (8 * Lv x 0)) 8 :=
-      haccBlk.sub _ _ (by omega)
+      haccBlk.sub _ _ (by lia)
     have rHI : MemRd (SepProp.Satisfies (M2 x R ra t s.regs.rsp.toBitVec j
         (x.d.bb + BitVec.ofNat 64 (8 * Lv x 0)) tt)) (s.regs.rbx.toBitVec + 12#64) .W32
         ((x.d.bw.getD (memb x s.regs.rbp.toBitVec.toNat + 1) 0#64 >>> 32).setWidth 32) :=
       ConLecheX86.Prove.F9.PinList.l_rd_hi (a := x.d.bb) (ws := x.d.bw) (q := memb x s.regs.rbp.toBitVec.toNat + 1)
         ⟨_, by simp only [M2, Frame, lcells_def, DeclCells]; xent⟩
         (by rw [hbx]; exact ConLecheX86.Prove.F9.PinList.l_addr_hi1 x.d.bb (memb x s.regs.rbp.toBitVec.toNat))
-        (by omega)
+        (by lia)
     have rBB : MemRd (SepProp.Satisfies (M2 x R ra t s.regs.rsp.toBitVec j
         (x.d.bb + BitVec.ofNat 64 (8 * Lv x 0)) tt)) (s.regs.r14.toBitVec + 1112#64) .W64 x.d.bb :=
       ConLecheX86.Prove.F9.PinList.l_rd64 ⟨_, by rw [hr14]; simp only [M2, Frame, lcells_def, DeclCells]; xent⟩
@@ -289,36 +289,36 @@ theorem r_l {k : Nat} (hk : XInfixAt ConLecheX86.Text.F9A2.fn.pin_list_ok k)
         (q := 2 * Lv x s.regs.rbp.toBitVec.toNat)
         ⟨_, by simp only [M2, Frame, lcells_def, DeclCells]; rw [← words64_halves x.d.bb x.d.bw]; xent⟩
         (by rw [show 4 * (2 * Lv x s.regs.rbp.toBitVec.toNat) =
-              8 * Lv x s.regs.rbp.toBitVec.toNat from by omega]
+              8 * Lv x s.regs.rbp.toBitVec.toNat from by lia]
             exact hAddrI)
-        (by rw [halves_length]; omega)
+        (by rw [halves_length]; lia)
     have rC0 : MemRd (SepProp.Satisfies (M2 x R ra t s.regs.rsp.toBitVec j
         (x.d.bb + BitVec.ofNat 64 (8 * Lv x 0)) tt))
         (x.d.bb + BitVec.ofNat 64 (8 * Lv x 0)) .W32
         ((halves x.d.bw).getD (2 * Lv x 0) 0#32) :=
       ConLecheX86.Prove.F9.PinList.l_rd_slot (a := x.d.bb) (vs := halves x.d.bw) (q := 2 * Lv x 0)
         ⟨_, by simp only [M2, Frame, lcells_def, DeclCells]; rw [← words64_halves x.d.bb x.d.bw]; xent⟩
-        (by rw [show 4 * (2 * Lv x 0) = 8 * Lv x 0 from by omega])
-        (by rw [halves_length]; omega)
+        (by rw [show 4 * (2 * Lv x 0) = 8 * Lv x 0 from by lia])
+        (by rw [halves_length]; lia)
     have hstkA := hF.stk
     have hsp120 : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 120 := by
       rw [hF.rsp]
       have h1 := t.regs.rsp.toBitVec.isLt
       simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-      omega
-    have hlo8 : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by omega
+      lia
+    have hlo8 : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by lia
     have hstk0 : StackAt 0 (s.regs.rsp.toBitVec - 8#64) := by
       rw [hF.rsp, show t.regs.rsp.toBitVec - 120#64 - 8#64 = t.regs.rsp.toBitVec - 128#64 from by
-        bv_omega]
-      refine (hF.area.below (n := 128) (by omega)).guard (slack := 0) ?_
+        ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+      refine (hF.area.below (n := 128) (by lia)).guard (slack := 0) ?_
       have h1 := t.regs.rsp.toBitVec.isLt
       simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-      omega
+      lia
     xrun hc
     xcallHe h1 with (⟨x.d.bb, halves x.d.bw, 2 * Lv x s.regs.rbp.toBitVec.toNat + 1,
       u32At x.d.bw (Lv x s.regs.rbp.toBitVec.toNat) 0, 2 * Lv x 0 + 1,
       u32At x.d.bw (Lv x 0) 0⟩ : ConLecheX86.Prove.F9.PinList.Args1) (frame := fr)
-    case hd => omega
+    case hd => lia
     case hal =>
       show s.regs.rsp.toBitVec.toNat % 16 = 0
       exact facts2_align hF
@@ -327,8 +327,8 @@ theorem r_l {k : Nat} (hk : XInfixAt ConLecheX86.Text.F9A2.fn.pin_list_ok k)
     case hstk => exact hstk0
     case hacc =>
       refine ⟨haccBlk.sub (4 * (2 * Lv x s.regs.rbp.toBitVec.toNat + 1))
-          (4 * u32At x.d.bw (Lv x s.regs.rbp.toBitVec.toNat) 0) (by omega),
-        haccBlk.sub (4 * (2 * Lv x 0 + 1)) (4 * u32At x.d.bw (Lv x 0) 0) (by omega)⟩
+          (4 * u32At x.d.bw (Lv x s.regs.rbp.toBitVec.toNat) 0) (by lia),
+        haccBlk.sub (4 * (2 * Lv x 0 + 1)) (4 * u32At x.d.bw (Lv x 0) 0) (by lia)⟩
     case hmem =>
       simp only [ConLecheX86.Prove.F9.PinList.lpsEq1C, M2, Frame, lcells_def, DeclCells, BitVec.sub_zero, memRegion_zero,
         emp_sepConj]
@@ -339,9 +339,9 @@ theorem r_l {k : Nat} (hk : XInfixAt ConLecheX86.Text.F9A2.fn.pin_list_ok k)
       · show x.d.bb + BitVec.setWidth 64 (BitVec.setWidth 32
             (x.d.bw.getD (memb x s.regs.rbp.toBitVec.toNat + 1) 0#64 >>> 32)) * 8#64 + 4#64 =
           x.d.bb + BitVec.ofNat 64 (4 * (2 * Lv x s.regs.rbp.toBitVec.toNat + 1))
-        rw [hAddrI, ConLecheX86.Prove.F9.PinList.l_addk _ _ 4 (by omega),
+        rw [hAddrI, ConLecheX86.Prove.F9.PinList.l_addk _ _ 4 (by lia),
           show 8 * Lv x s.regs.rbp.toBitVec.toNat + 4 =
-            4 * (2 * Lv x s.regs.rbp.toBitVec.toNat + 1) from by omega]
+            4 * (2 * Lv x s.regs.rbp.toBitVec.toNat + 1) from by lia]
       · show BitVec.setWidth 64 ((halves x.d.bw).getD (2 * Lv x s.regs.rbp.toBitVec.toNat) 0#32) =
           BitVec.ofNat 64 (u32At x.d.bw (Lv x s.regs.rbp.toBitVec.toNat) 0)
         have e := halves_getD x.d.bw (Lv x s.regs.rbp.toBitVec.toNat) 0
@@ -350,7 +350,7 @@ theorem r_l {k : Nat} (hk : XInfixAt ConLecheX86.Text.F9A2.fn.pin_list_ok k)
         rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, e]
       · show x.d.bb + BitVec.ofNat 64 (8 * Lv x 0) + 4#64 =
           x.d.bb + BitVec.ofNat 64 (4 * (2 * Lv x 0 + 1))
-        rw [ConLecheX86.Prove.F9.PinList.l_addk _ _ 4 (by omega), show 8 * Lv x 0 + 4 = 4 * (2 * Lv x 0 + 1) from by omega]
+        rw [ConLecheX86.Prove.F9.PinList.l_addk _ _ 4 (by lia), show 8 * Lv x 0 + 4 = 4 * (2 * Lv x 0 + 1) from by lia]
       · show BitVec.setWidth 64 ((halves x.d.bw).getD (2 * Lv x 0) 0#32) =
           BitVec.ofNat 64 (u32At x.d.bw (Lv x 0) 0)
         have e := halves_getD x.d.bw (Lv x 0) 0
@@ -359,13 +359,13 @@ theorem r_l {k : Nat} (hk : XInfixAt ConLecheX86.Text.F9A2.fn.pin_list_ok k)
         rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, e]
       · show 2 * Lv x s.regs.rbp.toBitVec.toNat + 1 +
           u32At x.d.bw (Lv x s.regs.rbp.toBitVec.toNat) 0 ≤ (halves x.d.bw).length
-        rw [halves_length]; omega
+        rw [halves_length]; lia
       · show 2 * Lv x 0 + 1 + u32At x.d.bw (Lv x 0) 0 ≤ (halves x.d.bw).length
-        rw [halves_length]; omega
+        rw [halves_length]; lia
       · show u32At x.d.bw (Lv x s.regs.rbp.toBitVec.toNat) 0 < 2 ^ 60
-        rw [u32At_def]; omega
+        rw [u32At_def]; lia
       · show u32At x.d.bw (Lv x 0) 0 < 2 ^ 60
-        rw [u32At_def]; omega
+        rw [u32At_def]; lia
     case hret =>
       intro s' hres
       obtain ⟨hax, -⟩ := hres
@@ -375,8 +375,8 @@ theorem r_l {k : Nat} (hk : XInfixAt ConLecheX86.Text.F9A2.fn.pin_list_ok k)
               LpsEqRW.sl (halves x.d.bw) (2 * Lv x 0 + 1) (u32At x.d.bw (Lv x 0) 0)
             then 1#64 else 0#64) := hax
       have hi1 : (s.regs.rbp.toBitVec + 1#64).toNat = s.regs.rbp.toBitVec.toNat + 1 := by
-        simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-      rw [show t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 120#64 from by rw [hF.rsp]; bv_omega]
+        simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+      rw [show t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 120#64 from by rw [hF.rsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       xrun hc
       ·
         have hz : BitVec.setWidth 32 s'.regs.rax.toBitVec = 0#32 := by assumption
@@ -397,9 +397,9 @@ theorem r_l {k : Nat} (hk : XInfixAt ConLecheX86.Text.F9A2.fn.pin_list_ok k)
         xend
         refine l_pl_retX (j := j) (lp0 := x.d.bb + BitVec.ofNat 64 (8 * Lv x 0)) (tt := tt)
           ?_ ?_ ?_ ?_ ?_ ?_ ?_
-        · omega
+        · lia
         · show s.regs.rsp.toBitVec + 128#64 = _
-          rw [hF.rsp]; bv_omega
+          rw [hF.rsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
         · rfl
         · refine ⟨rfl, rfl, rfl, rfl, ?_, ?_⟩
           · show s.regs.r14 = t.regs.r14
@@ -412,7 +412,7 @@ theorem r_l {k : Nat} (hk : XInfixAt ConLecheX86.Text.F9A2.fn.pin_list_ok k)
           simp
         · simp only [Frame, lcells_def, DeclCells, Hb, Pb]
           rw [show t.regs.rsp.toBitVec - 120#64 = s.regs.rsp.toBitVec from hF.rsp.symm,
-            show t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 120#64 from by rw [hF.rsp]; bv_omega,
+            show t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 120#64 from by rw [hF.rsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
             memRegion_split_below (n := 8) hlo8, words64_halves x.d.bb x.d.bw]
           simp only [ConLecheX86.Prove.F9.PinList.lpsEq1C, Hb, Pb, BitVec.sub_zero, memRegion_zero, emp_sepConj] at hm
           xsep hm
@@ -438,34 +438,34 @@ theorem r_l {k : Nat} (hk : XInfixAt ConLecheX86.Text.F9A2.fn.pin_list_ok k)
             l_facts2 hF hF.rsp hF.r14 hF.r15 rfl hF.kept, rfl, ?_, ?_, ?_, ?_⟩
           · show s.regs.rbx.toBitVec + 32#64 =
               x.d.bb + BitVec.ofNat 64 (8 * memb x (s.regs.rbp.toBitVec + 1#64).toNat)
-            rw [hi1, hbx, l_memb_succ (by omega), ConLecheX86.Prove.F9.PinList.l_addk _ _ 32 (by omega),
+            rw [hi1, hbx, l_memb_succ (by lia), ConLecheX86.Prove.F9.PinList.l_addk _ _ 32 (by lia),
               show 8 * memb x s.regs.rbp.toBitVec.toNat + 32 =
-                8 * (memb x s.regs.rbp.toBitVec.toNat + 4) from by omega]
+                8 * (memb x s.regs.rbp.toBitVec.toNat + 4) from by lia]
           · show s.regs.r12.toBitVec + 128#64 =
               Pb x + BitVec.ofNat 64 (128 * (s.regs.rbp.toBitVec + 1#64).toNat)
             rw [hi1, h12, BitVec.add_assoc]
             congr 1
             apply BitVec.eq_of_toNat_eq
             simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-            omega
+            lia
           · show (s.regs.rbp.toBitVec + 1#64).toNat ≤ x.n
-            omega
+            lia
           · show ∀ i, i < (s.regs.rbp.toBitVec + 1#64).toNat →
               linkOkM x.st x.d.bw x.o x.hs x.r0 x.n (nTv x) (ntcv x) i = true
             rw [hi1]
             intro q hq'
             rcases Nat.lt_or_ge q s.regs.rbp.toBitVec.toNat with h | h
             · exact hlink q h
-            · rw [show q = s.regs.rbp.toBitVec.toNat by omega]; exact hlinki
+            · rw [show q = s.regs.rbp.toBitVec.toNat by lia]; exact hlinki
         · refine m2_intro2 (j := j) (tt := tt) ?_
           simp only [M2, Frame, lcells_def, DeclCells, Hb, Pb]
-          rw [show t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 120#64 from by rw [hF.rsp]; bv_omega,
+          rw [show t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 120#64 from by rw [hF.rsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
             memRegion_split_below (n := 8) hlo8, words64_halves x.d.bb x.d.bw]
           simp only [ConLecheX86.Prove.F9.PinList.lpsEq1C, Hb, Pb, BitVec.sub_zero, memRegion_zero, emp_sepConj] at hm
           xsep hm
         · show (x.n - (s.regs.rbp.toBitVec + 1#64).toNat) * 2 ^ 70 <
             (x.n - s.regs.rbp.toBitVec.toNat) * 2 ^ 70
           rw [hi1]
-          omega
+          lia
 
 end ConLecheX86.F2.Prove.F9.PinList

@@ -24,7 +24,7 @@ theorem app_words {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h f
 
 /-- A 32-bit move of a handle. -/
 theorem zz {r : BitVec 64} {v : Nat} (h : r = BitVec.ofNat 64 v) (hv : v < 2 ^ 32) : BitVec.setWidth 64 (BitVec.setWidth 32 r) = r := by
-  subst h; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  subst h; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
 
 variable [XHost] {L : Lim2} {W : KView} {hs : W.Stk} {K : EnvV → Nat → Bool → KnotH} {C : EnvV → Bool → KnotH → WmFns}
   {wm : WMem (KView.withEnv W)}
@@ -41,7 +41,7 @@ theorem r_pe {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : MachineSta
   have hok := ho.fway.rep.1
   obtain ⟨vz, hvz⟩ := Option.isSome_iff_exists.mp hlz
   obtain ⟨-, hz3, -, hzl, hz32⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.App.live_facts hok hlz
-  have hdn : s.regs.rdi.toBitVec.toNat = z := by rw [hdi, BitVec.toNat_ofNat]; omega
+  have hdn : s.regs.rdi.toBitVec.toNat = z := by rw [hdi, BitVec.toNat_ofNat]; lia
   have hdd : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat = z := by rw [zz hdi hz32]; exact hdn
   obtain rfl := ho.fway.rbp
   simp only [Mem, ConLecheX86.F2.Prove.F7.Infer.Body.App.KCells_eq, HwC] at hmem ⊢
@@ -64,7 +64,7 @@ theorem r_pe {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : MachineSta
     · simp only [Mem, ConLecheX86.F2.Prove.F7.Infer.Body.App.KCells_eq, HwC]
       rw [← h15]; exact hm
     · have : @LT.lt Nat _ z (2 ^ 32) := hz32
-      omega
+      lia
 
 set_option maxHeartbeats 3200000 in
 theorem r_pw {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : MachineState → Prop} (S : Handle) (i : Nat) (x : Handle)
@@ -81,14 +81,14 @@ theorem r_pw {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : MachineSta
   have hz32' : @LT.lt Nat _ z (2 ^ 32) := hz32
   have hc32' : @LT.lt Nat _ cur (2 ^ 32) := hcur32
   have hrd : BitVec.setWidth 64 (g'.x.img.us.getD (s.regs.rdx.toBitVec.toNat + 1) 0#32) = BitVec.ofNat 64 f := by rw [hdx, hw1]; exact zx hf32
-  have hrn : (BitVec.ofNat 64 f).toNat = f := by rw [BitVec.toNat_ofNat]; omega
+  have hrn : (BitVec.ofNat 64 f).toNat = f := by rw [BitVec.toNat_ofNat]; lia
   have hdl : s.regs.rdx.toBitVec.toNat + 3 ≤ g'.x.img.us.length := by rw [hdx]; exact hcl
-  have hfl' : (BitVec.ofNat 64 f).toNat + 1 ≤ g'.x.img.us.length := by rw [hrn]; omega
+  have hfl' : (BitVec.ofNat 64 f).toNat + 1 ≤ g'.x.img.us.length := by rw [hrn]; lia
   have hcnt : (s.regs.rcx.toBitVec + 1#64).toNat = (a :: acc).length := by
-    rw [BitVec.toNat_add, hcx]; simp only [List.length_cons, BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_add, hcx]; simp only [List.length_cons, BitVec.toNat_ofNat]; lia
   have hfn' := hfn.trans (ConLecheX86.F2.Prove.F5.Spine.appFnS_app hv hf)
   have hargs' := hargs.trans (ConLecheX86.F2.Prove.F5.Spine.appArgsAccS_app (acc := acc) hv hf)
-  have hbd' : (a :: acc).length + f ≤ z := by simp only [List.length_cons]; omega
+  have hbd' : (a :: acc).length + f ≤ z := by simp only [List.length_cons]; lia
   obtain rfl := ho.fway.rbp
   simp only [Mem, ConLecheX86.F2.Prove.F7.Infer.Body.App.KCells_eq, HwC] at hmem ⊢
   rw [← h15] at hmem ⊢
@@ -103,15 +103,15 @@ theorem r_pw {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : MachineSta
     · simp only [Mem, ConLecheX86.F2.Prove.F7.Infer.Body.App.KCells_eq, HwC]
       rw [← h15]; exact hm
     · have : @LT.lt Nat _ f cur := hf
-      omega
+      lia
   · rename_i h1
     have ht := ConLecheX86.F2.Prove.F7.ReduceProj.tag8_not hok.arena hvf (c := 5) (by decide) (by rw [← hrn]; exact h1)
     have hna : ∀ f a, vf ≠ .app f a := by rintro f a rfl; exact ht rfl
     xcut (.ph g' z e f (a :: acc))
     · exact ⟨ho.at' rfl ⟨rfl, rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl⟩, hdi, hsi, hrn, hcnt, hfn'.trans (ConLecheX86.F2.Prove.F5.Spine.appFnS_other hvf hna),
-        hargs'.trans (ConLecheX86.F2.Prove.F5.Spine.appArgsAccS_other hvf hna _), hlz, hlf, by omega⟩
+        hargs'.trans (ConLecheX86.F2.Prove.F5.Spine.appArgsAccS_other hvf hna _), hlz, hlf, by lia⟩
     · simp only [Mem, ConLecheX86.F2.Prove.F7.Infer.Body.App.KCells_eq, HwC]
       rw [← h15]; exact hm
-    · omega
+    · lia
 
 end ConLecheX86.F2.Prove.Head.POpen

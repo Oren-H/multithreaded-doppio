@@ -38,8 +38,8 @@ theorem words_four (a j : BitVec 64) (ws : List (BitVec 64)) (hj : j.toNat + 4 �
       (a ↦₆₄* ws.take j.toNat) ∗ ((a + j * 8#64) ↦₆₄ ws.getD j.toNat 0#64) ∗ ((a + j * 8#64 + 8#64) ↦₆₄ ws.getD (j.toNat + 1) 0#64) ∗
         ((a + j * 8#64 + 16#64) ↦₆₄ ws.getD (j.toNat + 2) 0#64) ∗ ((a + j * 8#64 + 24#64) ↦₆₄ ws.getD (j.toNat + 3) 0#64) ∗
         ((a + j * 8#64 + 32#64) ↦₆₄* ws.drop (j.toNat + 4)) := by
-  rw [ConLecheX86.WordArrays.words_splitB a j ws (by omega), drop_cons ws (i := j.toNat + 1) (by omega), pointsToWords64_cons,
-    drop_cons ws (i := j.toNat + 1 + 1) (by omega), pointsToWords64_cons, drop_cons ws (i := j.toNat + 1 + 1 + 1) (by omega), pointsToWords64_cons, add16, add24, add32]
+  rw [ConLecheX86.WordArrays.words_splitB a j ws (by lia), drop_cons ws (i := j.toNat + 1) (by lia), pointsToWords64_cons,
+    drop_cons ws (i := j.toNat + 1 + 1) (by lia), pointsToWords64_cons, drop_cons ws (i := j.toNat + 1 + 1 + 1) (by lia), pointsToWords64_cons, add16, add24, add32]
 
 /-- A read-only word array around the four cells at `j`. -/
 theorem wordsRO_four (a j : BitVec 64) (ws : List (BitVec 64)) (hj : j.toNat + 4 ≤ ws.length) :
@@ -47,8 +47,8 @@ theorem wordsRO_four (a j : BitVec 64) (ws : List (BitVec 64)) (hj : j.toNat + 4
       (a ↦₆₄ᵣ* ws.take j.toNat) ∗ ((a + j * 8#64) ↦₆₄ᵣ ws.getD j.toNat 0#64) ∗ ((a + j * 8#64 + 8#64) ↦₆₄ᵣ ws.getD (j.toNat + 1) 0#64) ∗
         ((a + j * 8#64 + 16#64) ↦₆₄ᵣ ws.getD (j.toNat + 2) 0#64) ∗ ((a + j * 8#64 + 24#64) ↦₆₄ᵣ ws.getD (j.toNat + 3) 0#64) ∗
         ((a + j * 8#64 + 32#64) ↦₆₄ᵣ* ws.drop (j.toNat + 4)) := by
-  rw [ConLecheX86.WordArrays.wordsRO_splitB a j ws (by omega), drop_cons ws (i := j.toNat + 1) (by omega), pointsToWords64RO_cons,
-    drop_cons ws (i := j.toNat + 1 + 1) (by omega), pointsToWords64RO_cons, drop_cons ws (i := j.toNat + 1 + 1 + 1) (by omega), pointsToWords64RO_cons, add16, add24, add32]
+  rw [ConLecheX86.WordArrays.wordsRO_splitB a j ws (by lia), drop_cons ws (i := j.toNat + 1) (by lia), pointsToWords64RO_cons,
+    drop_cons ws (i := j.toNat + 1 + 1) (by lia), pointsToWords64RO_cons, drop_cons ws (i := j.toNat + 1 + 1 + 1) (by lia), pointsToWords64RO_cons, add16, add24, add32]
 
 /-! ## The out buffer, four words written -/
 

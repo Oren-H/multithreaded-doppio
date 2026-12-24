@@ -74,12 +74,12 @@ theorem r_names {lim : BitVec 64} (hr : LimRd a lim) (hle : lim.toNat ≤ a.t.re
   clear r1 m1 r2 m2
   rw [show BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 64 a.nm + BitVec.setWidth 64 a.nm) &&& 65520#32) = BitVec.ofNat 64 (16 * a.ix) from ix_off a]
   obtain ⟨e0, e8, m0, m8⟩ := na_cells hbs hlen
-  have k0 : RdOK (s.regs.r14.toBitVec + BitVec.ofNat 64 (16 * a.ix) + 335478784#64) 8 := RdOK.within hrdP (by rw [e0]; simp only [poolBytes, naOff]; omega)
-  have k8 : RdOK (s.regs.r14.toBitVec + BitVec.ofNat 64 (16 * a.ix) + 335478792#64) 8 := RdOK.within hrdP (by rw [e8]; simp only [poolBytes, naOff]; omega)
+  have k0 : RdOK (s.regs.r14.toBitVec + BitVec.ofNat 64 (16 * a.ix) + 335478784#64) 8 := RdOK.within hrdP (by rw [e0]; simp only [poolBytes, naOff]; lia)
+  have k8 : RdOK (s.regs.r14.toBitVec + BitVec.ofNat 64 (16 * a.ix) + 335478792#64) 8 := RdOK.within hrdP (by rw [e8]; simp only [poolBytes, naOff]; lia)
   by_cases hkey : naKey a.pws a.ix = BitVec.setWidth 64 a.nm
   · obtain ⟨pa, hv, em, hpa, hgot⟩ := na_rec hn hpok hkl hkey
-    have km : RdOK (naVal a.pws a.ix - 4#64) 4 := RdOK.within hrdP (by rw [em]; simp only [poolBytes]; omega)
-    have mm := ConLecheX86.Hand.Lx.PoolIntern.rdPool (S := s.regs.r14.toBitVec) (F := a.F) (W := a.pws) em (by omega)
+    have km : RdOK (naVal a.pws a.ix - 4#64) 4 := RdOK.within hrdP (by rw [em]; simp only [poolBytes]; lia)
+    have mm := ConLecheX86.Hand.Lx.PoolIntern.rdPool (S := s.regs.r14.toBitVec) (F := a.F) (W := a.pws) em (by lia)
     rw [hkey] at m0
     generalize naVal a.pws a.ix = v at m8 hv em km mm
     replace m0 := And.intro k0 m0
@@ -98,7 +98,7 @@ theorem r_names {lim : BitVec 64} (hr : LimRd a lim) (hle : lim.toNat ≤ a.t.re
         have e := congrArg BitVec.toNat heq
         rw [BitVec.toNat_ofNat, BitVec.toNat_setWidth, h10s] at e
         have hu : u32Of a.pws (pa - 1) < 2 ^ 32 := Nat.mod_lt _ (by decide)
-        omega
+        lia
       xend
       refine ⟨rfl, hK.trans' ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, a.pws, hn.now hpok, ?_, Or.inr ⟨pa, hgot hu, hv⟩⟩
       show Satisfies (pm a.t.regs.r14.toBitVec a.lxb a.pws a.F) m
@@ -106,12 +106,12 @@ theorem r_names {lim : BitVec 64} (hr : LimRd a lim) (hle : lim.toNat ≤ a.t.re
     · xcut (.nh 0)
       · exact ⟨hK.trans' ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, trivial, hn1⟩
       · exact hm
-      · show 2 * MW + (a.n - 0) < 2 * MW + a.n + 1; omega
+      · show 2 * MW + (a.n - 0) < 2 * MW + a.n + 1; lia
     ·
       xcut (.nh 0)
       · exact ⟨hK.trans' ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, trivial, hn1⟩
       · exact hm
-      · show 2 * MW + (a.n - 0) < 2 * MW + a.n + 1; omega
+      · show 2 * MW + (a.n - 0) < 2 * MW + a.n + 1; lia
   · generalize naKey a.pws a.ix = q at m0 hkey
     generalize naVal a.pws a.ix = v at m8
     replace m0 := And.intro k0 m0
@@ -123,6 +123,6 @@ theorem r_names {lim : BitVec 64} (hr : LimRd a lim) (hle : lim.toNat ≤ a.t.re
     xcut (.nh 0)
     · exact ⟨hK.trans' ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, trivial, hn1⟩
     · exact hm
-    · show 2 * MW + (a.n - 0) < 2 * MW + a.n + 1; omega
+    · show 2 * MW + (a.n - 0) < 2 * MW + a.n + 1; lia
 
 end ConLecheX86.F2.Prove.Walk.LrTopPool

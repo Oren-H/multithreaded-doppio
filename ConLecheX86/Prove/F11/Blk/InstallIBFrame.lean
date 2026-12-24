@@ -18,27 +18,27 @@ theorem splice_getElem? (dws nw : List (BitVec 64)) (i : Nat) (hn : nw.length = 
     (dws.take (1 + 8 * i) ++ nw ++ dws.drop (9 + 8 * i))[k]? =
       if k < 1 + 8 * i then dws[k]? else if k < 9 + 8 * i then nw[k - (1 + 8 * i)]? else dws[k]? := by
   have hA : (dws.take (1 + 8 * i)).length = 1 + 8 * i := by
-    rw [List.length_take]; omega
+    rw [List.length_take]; lia
   have hAn : (dws.take (1 + 8 * i) ++ nw).length = 9 + 8 * i := by
-    rw [List.length_append, hA, hn]; omega
+    rw [List.length_append, hA, hn]; lia
   by_cases hk : k < 9 + 8 * i
-  · rw [List.getElem?_append_left (by omega : k < (dws.take (1 + 8 * i) ++ nw).length)]
+  · rw [List.getElem?_append_left (by lia : k < (dws.take (1 + 8 * i) ++ nw).length)]
     by_cases hk1 : k < 1 + 8 * i
-    · rw [List.getElem?_append_left (by omega : k < (dws.take (1 + 8 * i)).length),
+    · rw [List.getElem?_append_left (by lia : k < (dws.take (1 + 8 * i)).length),
         List.getElem?_take_of_lt hk1, ite_eq_left hk1]
-    · rw [List.getElem?_append_right (by omega : (dws.take (1 + 8 * i)).length ≤ k), hA,
+    · rw [List.getElem?_append_right (by lia : (dws.take (1 + 8 * i)).length ≤ k), hA,
         ite_eq_right hk1, ite_eq_left hk]
-  · rw [List.getElem?_append_right (by omega : (dws.take (1 + 8 * i) ++ nw).length ≤ k), hAn,
-      List.getElem?_drop, ite_eq_right (by omega : ¬ k < 1 + 8 * i), ite_eq_right hk]
+  · rw [List.getElem?_append_right (by lia : (dws.take (1 + 8 * i) ++ nw).length ≤ k), hAn,
+      List.getElem?_drop, ite_eq_right (by lia : ¬ k < 1 + 8 * i), ite_eq_right hk]
     congr 1
-    omega
+    lia
 
 /-- **The splice keeps the length of the DL words** (`MidOK`'s first conjunct survives). -/
 theorem splice_length (dws nw : List (BitVec 64)) (i : Nat) (hn : nw.length = 8)
     (hlen : 9 + 8 * i ≤ dws.length) :
     (dws.take (1 + 8 * i) ++ nw ++ dws.drop (9 + 8 * i)).length = dws.length := by
   rw [List.length_append, List.length_append, List.length_take, List.length_drop, hn]
-  omega
+  lia
 
 theorem dlDesc_congr_outside {dws dws' : List (BitVec 64)} (i j : Nat) (hj : j ≠ i)
     (h : ∀ k, (k < 1 + 8 * i ∨ 9 + 8 * i ≤ k) → dws'[k]? = dws[k]?) :
@@ -49,8 +49,8 @@ theorem dlDesc_congr_outside {dws dws' : List (BitVec 64)} (i j : Nat) (hj : j �
   by_cases hk : k < 8
   · rw [ite_eq_left hk, ite_eq_left hk]
     rcases Nat.lt_or_ge j i with hji | hji
-    · exact h _ (Or.inl (by omega))
-    · exact h _ (Or.inr (by omega))
+    · exact h _ (Or.inl (by lia))
+    · exact h _ (Or.inr (by lia))
   · rw [ite_eq_right hk, ite_eq_right hk]
 
 theorem dlDesc_splice_ne (dws nw : List (BitVec 64)) (i j : Nat) (hn : nw.length = 8)
@@ -60,7 +60,7 @@ theorem dlDesc_splice_ne (dws nw : List (BitVec 64)) (i j : Nat) (hn : nw.length
   rw [splice_getElem? dws nw i hn hlen]
   rcases hk with hk | hk
   · rw [ite_eq_left hk]
-  · rw [ite_eq_right (by omega : ¬ k < 1 + 8 * i), ite_eq_right (by omega : ¬ k < 9 + 8 * i)]
+  · rw [ite_eq_right (by lia : ¬ k < 1 + 8 * i), ite_eq_right (by lia : ¬ k < 9 + 8 * i)]
 
 /-- **The descriptor the iteration writes is the words it wrote**: `dlDesc dws' i = nw`. -/
 theorem dlDesc_splice_self (dws nw : List (BitVec 64)) (i : Nat) (hn : nw.length = 8)
@@ -71,11 +71,11 @@ theorem dlDesc_splice_self (dws nw : List (BitVec 64)) (i : Nat) (hn : nw.length
   simp only [dlDesc, List.getElem?_take, List.getElem?_drop]
   by_cases hk : k < 8
   · rw [ite_eq_left hk, splice_getElem? dws nw i hn hlen,
-      ite_eq_right (by omega : ¬ 1 + 8 * i + k < 1 + 8 * i), ite_eq_left (by omega : 1 + 8 * i + k < 9 + 8 * i)]
+      ite_eq_right (by lia : ¬ 1 + 8 * i + k < 1 + 8 * i), ite_eq_left (by lia : 1 + 8 * i + k < 9 + 8 * i)]
     congr 1
-    omega
+    lia
   · rw [ite_eq_right hk]
-    exact (List.getElem?_eq_none (by omega)).symm
+    exact (List.getElem?_eq_none (by lia)).symm
 
 theorem runIn_wr_mono {b : Blk} {R : RO} {W W' : WR} (hW : ∀ e ∈ W, e ∈ W') {A : BitVec 64}
     {ws : List (BitVec 64)} (h : RunIn b R W A ws) : RunIn b R W' A ws := by
@@ -154,7 +154,7 @@ theorem dlTbs_getElem_congr (es : List (Option ProjTableH)) (n n' j : Nat) (hj :
     (dlTbs es n)[j]'(by simpa using hj) = (dlTbs es n')[j]'(by simpa using hj') := by
   by_cases hl : j < es.length
   · rw [dlTbs_getElem es n j hj hl, dlTbs_getElem es n' j hj' hl]
-  · rw [dlTbs_getElem_none es n j hj (by omega), dlTbs_getElem_none es n' j hj' (by omega)]
+  · rw [dlTbs_getElem_none es n j hj (by lia), dlTbs_getElem_none es n' j hj' (by lia)]
 
 theorem desc_step {b : Blk} {R : RO} {W W' : WR} (hW : ∀ e ∈ W, e ∈ W')
     {dws nw : List (BitVec 64)} {es : List (Option ProjTableH)} {cs : List CInfoH} {c : CInfoH}
@@ -168,12 +168,12 @@ theorem desc_step {b : Blk} {R : RO} {W W' : WR} (hW : ∀ e ∈ W, e ∈ W')
   intro j hj hj'
   have hjl : j < cs.length + 1 := by simpa using hj
   by_cases hjc : j < cs.length
-  · rw [dlDesc_splice_ne dws nw cs.length j hn8 hlen (by omega),
+  · rw [dlDesc_splice_ne dws nw cs.length j hn8 hlen (by lia),
       List.getElem_append_left hjc,
       show ((dlTbs es (cs ++ [c]).length)[j]'hj') = ((dlTbs es cs.length)[j]'(by simpa using hjc)) from
         dlTbs_getElem_congr es _ _ j (by simpa using hj') hjc]
     exact descAtE_wr_mono hW (hold j hjc (by simpa using hjc))
-  · have hje : j = cs.length := by omega
+  · have hje : j = cs.length := by lia
     subst hje
     rw [dlDesc_splice_self dws nw cs.length hn8 hlen,
       show ((cs ++ [c])[cs.length]'hj) = c from by
@@ -206,16 +206,16 @@ theorem fire_step {b : Blk} {R : RO} {W W' : WR} (hW : ∀ e ∈ W, e ∈ W')
   intro j hj hj'
   have hjl : j < cs.length + 1 := by simpa using hj
   by_cases hjc : j < cs.length
-  · rw [dlDesc_splice_ne dws nw cs.length j hn8 hlen (by omega),
-      List.getElem_append_left hjc, List.getElem_append_left (by omega : j < fvs.length)]
-    exact fireE_wr_mono hW (hold j hjc (by omega))
-  · have hje : j = cs.length := by omega
+  · rw [dlDesc_splice_ne dws nw cs.length j hn8 hlen (by lia),
+      List.getElem_append_left hjc, List.getElem_append_left (by lia : j < fvs.length)]
+    exact fireE_wr_mono hW (hold j hjc (by lia))
+  · have hje : j = cs.length := by lia
     subst hje
     rw [dlDesc_splice_self dws nw cs.length hn8 hlen,
       show ((cs ++ [c])[cs.length]'hj) = c from by
         rw [List.getElem_append_right (Nat.le_refl _)]; simp,
       show ((fvs ++ [fv])[cs.length]'hj') = fv from by
-        rw [List.getElem_append_right (by omega)]; simp [hfl]]
+        rw [List.getElem_append_right (by lia)]; simp [hfl]]
     exact hnew
 
 /-- An address and two offsets. -/
@@ -225,7 +225,7 @@ theorem wr_ofs_add (o : BitVec 64) (c d : Nat) :
   congr 1
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- **The cells of an append are the two runs.** -/
 theorem words64_append (a : BitVec 64) : ∀ (xs ys : List (BitVec 64)),
@@ -239,7 +239,7 @@ theorem words64_append (a : BitVec 64) : ∀ (xs ys : List (BitVec 64)),
     have e : a + 8#64 + BitVec.ofNat 64 (8 * xs.length)
         = a + BitVec.ofNat 64 (8 * (x :: xs).length) := by
       rw [show (8#64 : BitVec 64) = BitVec.ofNat 64 8 from rfl, wr_ofs_add,
-        show 8 + 8 * xs.length = 8 * (x :: xs).length from by simp only [List.length_cons]; omega]
+        show 8 + 8 * xs.length = 8 * (x :: xs).length from by simp only [List.length_cons]; lia]
     rw [e]
 
 theorem wrLay_cells : ∀ (W : WR) (base : BitVec 64) (ws : List (BitVec 64)),

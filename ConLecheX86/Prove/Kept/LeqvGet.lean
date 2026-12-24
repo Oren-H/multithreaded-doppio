@@ -90,7 +90,7 @@ theorem r_leqvGet {k : Nat} (hk : XInfixAt leqvGetCode k) (x : LArgs) (R : SepPr
         (BitVec.ofNat 64 (60 - x.tab.lg)))))).toNat &&& 63) &&&
       BitVec.ofNat 64 ((2 ^ x.tab.lg - 1) * 16)).toNat = 16 * x.tab.slotOf (HCB * keyW x.u x.v) := by
     rw [shamt60 hok.lg_pos hok.lg_le, off_eq _ hok.lg_pos hok.lg_le, hkey]; rfl
-  have hsl : x.tab.slotOf (HCB * keyW x.u x.v) < 2 ^ x.tab.lg := slotOf_lt _ _ (by have := hok.lg_le; omega)
+  have hsl : x.tab.slotOf (HCB * keyW x.u x.v) < 2 ^ x.tab.lg := slotOf_lt _ _ (by have := hok.lg_le; lia)
   have hlen := hok.len
   have hT' : RdOK x.tab.base (16 * 2 ^ x.tab.lg) := hT
   xrun hk
@@ -110,12 +110,12 @@ theorem r_leqvGet {k : Nat} (hk : XInfixAt leqvGetCode k) (x : LArgs) (R : SepPr
       rw [if_pos]
       · simp only [DImg.w1, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight]
         rw [show (16 * x.tab.slotOf (HCB * keyW x.u x.v) + 8) / 8 = 2 * x.tab.slotOf (HCB * keyW x.u x.v) + 1 by
-          omega, show (16 * x.tab.slotOf (HCB * keyW x.u x.v) + 8) % 8 = 0 by omega]
+          lia, show (16 * x.tab.slotOf (HCB * keyW x.u x.v) + 8) % 8 = 0 by lia]
         simp only [Nat.mul_zero, Nat.shiftRight_zero]
         have := (x.tab.ws.getD (2 * x.tab.slotOf (HCB * keyW x.u x.v) + 1) 0#64).isLt
-        omega
+        lia
       · simp only [DImg.w0]
-        rw [show 2 * x.tab.slotOf (HCB * keyW x.u x.v) = 16 * x.tab.slotOf (HCB * keyW x.u x.v) / 8 by omega]
+        rw [show 2 * x.tab.slotOf (HCB * keyW x.u x.v) = 16 * x.tab.slotOf (HCB * keyW x.u x.v) / 8 by lia]
         exact heq.symm
     · rw [hsp, h14] at hm
       simp only [DCells, memRegion_zero, SepProp.emp_sepConj]
@@ -139,7 +139,7 @@ theorem r_leqvGet {k : Nat} (hk : XInfixAt leqvGetCode k) (x : LArgs) (R : SepPr
       · intro h
         apply absurd hne
         simp only [DImg.w0] at h
-        rw [show 16 * x.tab.slotOf (HCB * keyW x.u x.v) / 8 = 2 * x.tab.slotOf (HCB * keyW x.u x.v) by omega, h]
+        rw [show 16 * x.tab.slotOf (HCB * keyW x.u x.v) / 8 = 2 * x.tab.slotOf (HCB * keyW x.u x.v) by lia, h]
         simp
     · rw [hsp, h14] at hm
       simp only [DCells, memRegion_zero, SepProp.emp_sepConj]
@@ -148,7 +148,7 @@ theorem r_leqvGet {k : Nat} (hk : XInfixAt leqvGetCode k) (x : LArgs) (R : SepPr
 theorem leqvGet_meets_code {k : Nat} (hk : XInfixAt leqvGetCode k) :
     leqvGetC.Meets 0 (Kraken.Labels.label! "leqv_get") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (lcuts x R ra t).runs_label (fun | .entry => r_leqvGet hk x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk.ret (by decide)⟩

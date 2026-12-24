@@ -35,7 +35,7 @@ theorem nw_grow {st : Store} {img img' : StoreImg2} {h : Handle} {v : NodeN} (ho
   unfold nw
   have hlt := name_word_lt_top2 hok.wf2 hn
   have htop := hok.top
-  rw [ConLecheX86.Prove.Store.u64At_congr (fun m hm => hg.old m (by rw [htop]; simp only [Handle] at *; omega))]
+  rw [ConLecheX86.Prove.Store.u64At_congr (fun m hm => hg.old m (by rw [htop]; simp only [Handle] at *; lia))]
 
 /-- **A store step keeps the environment's view** (same `V`, same environment image). -/
 theorem EnvRep.of_step {st st' : Store} {V : EnvV} {img img' : StoreImg2} {e : ConLecheX86.Prove.Env.EnvImg}
@@ -61,10 +61,10 @@ theorem EnvRep.of_step {st st' : Store} {V : EnvV} {img img' : StoreImg2} {e : C
         cases hz : st.declOf h with
         | zero => rfl
         | succ m =>
-          obtain ⟨w, hw⟩ := hold h (by omega)
+          obtain ⟨w, hw⟩ := hold h (by lia)
           rw [hs] at hw; cases hw
       rw [hdecl, hd0, h0]
-      exact ⟨Iff.rfl, fun k hk => absurd hk (by omega)⟩
+      exact ⟨Iff.rfl, fun k hk => absurd hk (by lia)⟩
     | some w =>
       have hw' := ConLecheX86.Prove.Env.node_ext hx hs
       rw [hn] at hw'
@@ -80,11 +80,11 @@ theorem EnvRep.of_step {st st' : Store} {V : EnvV} {img img' : StoreImg2} {e : C
     rw [hdecl]; exact hr.own_decl k c hc
   · intro h v k c hn hk hc
     rw [hdecl] at hk
-    obtain ⟨w, hw⟩ := hold h (by omega)
+    obtain ⟨w, hw⟩ := hold h (by lia)
     exact hr.name h w k c hw hk hc
   · intro k c o hc ho
     have hk := hr.own_decl k c hc
-    obtain ⟨w, hw⟩ := hold c.cv.name (by omega)
+    obtain ⟨w, hw⟩ := hold c.cv.name (by lia)
     rw [nw_grow hok hg hw]
     exact hr.own k c o hc ho
   · intro j hj

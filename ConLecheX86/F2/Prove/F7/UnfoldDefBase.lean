@@ -51,7 +51,7 @@ theorem wpS_rax_rdx [XHost] {rest : Program} {Q : MachineData → Prop} {E : Int
 theorem sub_toNat (r : BitVec 64) (n : Nat) (h : n ≤ r.toNat) : (r - BitVec.ofNat 64 n).toNat = r.toNat - n := by
   have := r.isLt
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- One 8-byte cell taken off the top of the stack area. -/
 theorem step8 {lo r : BitVec 64} {k : Nat} (h : lo.toNat + k + 8 ≤ r.toNat) :
@@ -59,14 +59,14 @@ theorem step8 {lo r : BitVec 64} {k : Nat} (h : lo.toNat + k + 8 ≤ r.toNat) :
       memRegion (r - BitVec.ofNat 64 (k + 8)) 8 ∗
         memRegion lo ((r - BitVec.ofNat 64 (k + 8)).toNat - lo.toNat) := by
   have hr := r.isLt
-  have e1 : (r - BitVec.ofNat 64 k).toNat = r.toNat - k := sub_toNat r k (by omega)
-  have e2 : (r - BitVec.ofNat 64 (k + 8)).toNat = r.toNat - (k + 8) := sub_toNat r (k + 8) (by omega)
+  have e1 : (r - BitVec.ofNat 64 k).toNat = r.toNat - k := sub_toNat r k (by lia)
+  have e2 : (r - BitVec.ofNat 64 (k + 8)).toNat = r.toNat - (k + 8) := sub_toNat r (k + 8) (by lia)
   have e3 : r - BitVec.ofNat 64 k - BitVec.ofNat 64 8 = r - BitVec.ofNat 64 (k + 8) := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
-  rw [memRegion_split_below (lo := lo) (r := r - BitVec.ofNat 64 k) (n := 8) (by rw [e1]; omega), e3, e1, e2,
-    show r.toNat - k - 8 = r.toNat - (k + 8) from by omega]
+    lia
+  rw [memRegion_split_below (lo := lo) (r := r - BitVec.ofNat 64 k) (n := 8) (by rw [e1]; lia), e3, e1, e2,
+    show r.toNat - k - 8 = r.toNat - (k + 8) from by lia]
 
 /-- **The frame of `unfold_def`**: the four pushed registers, the 8 bytes of padding, and the rest of the
 stack area. -/
@@ -78,8 +78,8 @@ theorem frame_split40 {lo r : BitVec 64} (h : lo.toNat + 40 ≤ r.toNat) :
   have e0 : memRegion lo (r.toNat - lo.toNat) =
       memRegion lo ((r - BitVec.ofNat 64 0).toNat - lo.toNat) := by
     rw [show r - BitVec.ofNat 64 0 = r by apply BitVec.eq_of_toNat_eq; simp]
-  rw [e0, step8 (k := 0) (by omega), step8 (k := 8) (by omega), step8 (k := 16) (by omega),
-    step8 (k := 24) (by omega), step8 (k := 32) (by omega)]
+  rw [e0, step8 (k := 0) (by lia), step8 (k := 8) (by lia), step8 (k := 16) (by lia),
+    step8 (k := 24) (by lia), step8 (k := 32) (by lia)]
 
 /-- The caller's frame of `unfold_def` at a call made from its body. -/
 def Fr (r0 ra v13 v12 vbp vbx : BitVec 64) (R : SepProp) : SepProp :=
@@ -142,8 +142,8 @@ theorem memRegion_words32 (a : BitVec 64) (k : Nat) (h : 4 * k ≤ 2 ^ 64) :
       obtain ⟨hl, hh⟩ := hh
       rw [List.length_eq_zero_iff.mp hl] at hh; exact hh
   | succ k ih =>
-    rw [show 4 * (k + 1) = 4 + 4 * k by omega, memRegion_split a 4 (4 * k) (by omega), memRegion_four,
-      ih _ (by omega)]
+    rw [show 4 * (k + 1) = 4 + 4 * k by lia, memRegion_split a 4 (4 * k) (by lia), memRegion_four,
+      ih _ (by lia)]
     ext hp
     constructor
     · rintro ⟨h1, h2, hd, rfl, ⟨v, hv⟩, ⟨old, ho⟩⟩
@@ -184,9 +184,9 @@ theorem numArgs_le {st : Store} (h : Nat) : ∀ {j : Nat}, Red.numArgsS st h 0 =
   | _ h ih =>
     intro j hj
     rcases ConLecheX86.Prove.F5.Spine.numArgsS_cases hj with ⟨v, -, -, hz⟩ | ⟨f, a, -, hf, h1, hr⟩
-    · omega
+    · lia
     · have := ih f hf hr
-      omega
+      lia
 
 /-- The count of a spine is read in every extension of the store. -/
 theorem numArgsS_ext {st st' : Store} (hx : st.Ext st') (h : Nat) :
@@ -224,13 +224,13 @@ theorem kind8 {ws : List (BitVec 64)} {ob : BitVec 64} {o lim : Nat} {c : CInfoH
     (hb : 8 * o < 2 ^ 64) (hcr : CRecOK ws lim o c) :
     BitVec.setWidth 8 (ws.getD ((ob * 8#64).toNat / 8) 0#64) = BitVec.ofNat 8 (ckOf c) := by
   have e : (ob * 8#64).toNat / 8 = o := by
-    rw [BitVec.toNat_mul, hob, BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_mul, hob, BitVec.toNat_ofNat]; lia
   rw [e]
   have hk : (ws.getD o 0#64).toNat / 2 ^ 0 % 2 ^ 8 = ckOf c := hcr.kind
   have hlt : ckOf c < 256 := by cases c <;> simp [ckOf]
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem ck_eq {ws : List (BitVec 64)} {ob : BitVec 64} {o lim k : Nat} {c : CInfoH} (hob : ob.toNat = o)
     (hb : 8 * o < 2 ^ 64) (hcr : CRecOK ws lim o c)
@@ -240,7 +240,7 @@ theorem ck_eq {ws : List (BitVec 64)} {ob : BitVec 64} {o lim k : Nat} {c : CInf
   have h' := congrArg BitVec.toNat h
   have hlt : ckOf c < 256 := by cases c <;> simp [ckOf]
   simp only [BitVec.toNat_ofNat] at h'
-  omega
+  lia
 
 theorem ck_ne {ws : List (BitVec 64)} {ob : BitVec 64} {o lim k : Nat} {c : CInfoH} (hob : ob.toNat = o)
     (hb : 8 * o < 2 ^ 64) (hcr : CRecOK ws lim o c)
@@ -257,7 +257,7 @@ end Crec
 theorem hi32_fld (w : BitVec 64) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (w >>> 32))).toNat = Store.fld w 32 32 := by
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, Store.fld]
-  omega
+  lia
 
 /-- A callee's arguments: the caller's `S`, `B`, `fe`, tower and stack area, a new image, state and
 fuel, the callee's own argument. -/
@@ -271,13 +271,13 @@ theorem need_sub40 {lo r : BitVec 64} {nu d : Nat} (h : lo.toNat + nu ≤ r.toNa
     (h40 : 40 ≤ r.toNat) : lo.toNat + d + 8 ≤ (r - 40#64).toNat := by
   have := r.isLt
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The low half of a word, zero-extended, as the field it reads. -/
 theorem lo32_fld (w : BitVec 64) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 w)).toNat = Store.fld w 0 32 := by
   simp only [BitVec.toNat_setWidth, Store.fld]
-  omega
+  lia
 
 /-- Two u64 words that stand for two counts are equal exactly when the counts are
 (small-context arithmetic: the region's own context defeats `omega`). -/
@@ -287,7 +287,7 @@ theorem len_ne {w v : BitVec 64} {a b : Nat} (hw : w = BitVec.ofNat 64 a) (hv : 
   have hwv : w = v := by
     apply BitVec.eq_of_toNat_eq
     rw [hw, hv, BitVec.toNat_ofNat, e]
-    omega
+    lia
   rw [hwv] at h
   simp at h
 
@@ -295,42 +295,42 @@ theorem len_eq {w v : BitVec 64} {a b : Nat} (hw : w = BitVec.ofNat 64 a) (hv : 
     (ha : a < 2 ^ 64) (hb : b < 2 ^ 64) (h : (w == v) = true) : a = b := by
   have h1 := congrArg BitVec.toNat (eq_of_beq h)
   rw [hw, hv, BitVec.toNat_ofNat] at h1
-  omega
+  lia
 
 theorem lps_lt {p n lim L b : Nat} (h1 : p + listWords n ≤ lim) (h2 : lim ≤ L)
     (h3 : b + 8 * L ≤ 2 ^ 64) : n < 2 ^ 64 := by
-  simp only [listWords] at h1; omega
+  simp only [listWords] at h1; lia
 
-theorem lt64_of_lt33 {n : Nat} (h : n < 2 ^ 33) : n < 2 ^ 64 := by omega
+theorem lt64_of_lt33 {n : Nat} (h : n < 2 ^ 33) : n < 2 ^ 64 := by lia
 
 /-- A counted list at word `p` below `lim ≤ L` starts inside `L`. -/
 theorem lt_of_listAt {p n lim L : Nat} (h1 : p + listWords n ≤ lim) (h2 : lim ≤ L) : p < L := by
-  have h3 : 1 ≤ listWords n := by simp only [listWords]; omega
-  omega
+  have h3 : 1 ≤ listWords n := by simp only [listWords]; lia
+  lia
 
 theorem fld_lt32 (w : BitVec 64) (lo : Nat) : Store.fld w lo 32 < 2 ^ 32 :=
-  Nat.mod_lt _ (by omega)
+  Nat.mod_lt _ (by lia)
 
 theorem zext32 {v : BitVec 64} {n : Nat} (hv : v.toNat = n) (hn : n < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 v)).toNat = n := by
-  simp only [BitVec.toNat_setWidth]; omega
+  simp only [BitVec.toNat_setWidth]; lia
 
 /-- The word index of a load at byte 12 of a scaled index: word `c + 1`, byte 4. -/
 theorem idx12 {r : BitVec 64} {c : Nat} (hr : r.toNat = c) (hc : 8 * c + 12 < 2 ^ 64) :
     (r * 8#64 + 12#64).toNat / 8 = c + 1 := by
   rw [BitVec.toNat_add, BitVec.toNat_mul, hr, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem sub40_8 (r : BitVec 64) (h : 48 ≤ r.toNat) : r - 40#64 - 8#64 = r - BitVec.ofNat 64 48 := by
   apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := r.isLt; omega
+  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := r.isLt; lia
 
 theorem sub40_al (r : BitVec 64) (h : 40 ≤ r.toNat) (hal : r.toNat % 16 = 8) :
     (r - 40#64).toNat % 16 = 0 := by
-  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := r.isLt; omega
+  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := r.isLt; lia
 
 theorem sub40_nat (r : BitVec 64) (h : 40 ≤ r.toNat) : (r - 40#64).toNat = r.toNat - 40 := by
-  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := r.isLt; omega
+  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := r.isLt; lia
 
 /-! ## The cut table -/
 

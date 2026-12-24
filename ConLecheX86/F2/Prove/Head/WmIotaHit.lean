@@ -103,7 +103,7 @@ theorem r_ask1 {k : Nat} (hk : XInfixAt code k) (n : Nat) (hs : W.Stk) (x : A W)
   have htab := hs.krep_rks hrep
   obtain ⟨hw1, hw2⟩ := rk_wr hs hrep hacc (rkKey x.a.r g.cj)
   have hb := t_of_s hf.hsp
-  obtain ⟨hsr, hsw⟩ : StackAt 72 t.regs.rsp.toBitVec := h0.harea.guard (by have := h0.hlo1; unfold cStackSlack at this; omega)
+  obtain ⟨hsr, hsw⟩ : StackAt 72 t.regs.rsp.toBitVec := h0.harea.guard (by have := h0.hlo1; unfold cStackSlack at this; lia)
   rw [hb] at hsr hsw
   simp only [FMem0, FMem, FrameS]
   obtain ⟨o', ho⟩ : ∃ o', BitVec.ofNat 64 (16 * rkPlace (rkKey x.a.r g.cj)) = o' := ⟨_, rfl⟩

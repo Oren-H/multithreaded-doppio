@@ -108,10 +108,10 @@ theorem joinB_region {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Prove.
       rw [htsp, BitVec.toNat_add]; rfl
     have := s.regs.rsp.toBitVec.isLt
     have := t.regs.rsp.toBitVec.isLt
-    omega
+    lia
   have hts : t.regs.rsp.toBitVec - 152#64 = s.regs.rsp.toBitVec := by
     rw [htsp]; exact BitVec.add_sub_cancel _ _
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 152) (by omega)
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 152) (by lia)
   rw [hts] at hsr hsw
   have hJ := jb_infix hk
   refine runs_of_wpS_cont hJ hmem ?_
@@ -141,8 +141,8 @@ theorem joinB_region {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Prove.
   have hlvl : FSpec.LsNode B.g.σ.store J.M.lvls :=
     jb_lsNode (ConLecheX86.Link.isSome_decodeLs_ext hext (hml J.M hMmem).2.2.1)
   have harea8 : StackArea a.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := harea.below (n := 160) (by omega)
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 160 = s.regs.rsp.toBitVec - 8#64 by rw [htsp]; bv_omega]
+    have := harea.below (n := 160) (by lia)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 160 = s.regs.rsp.toBitVec - 8#64 by rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       at this
   refine F2.Prove.F11.wpS_callIE T (F := ?F1) (by xtgt) hct
     (⟨a.S, a.B, a.fe, B.g.x, B.g.σ, B.g.φ, a.lo, a.lim, a.rb, B.g.rt, a.rl,
@@ -167,13 +167,13 @@ theorem joinB_region {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Prove.
   case hrep => exact hrep
   case htop => exact Nat.le_trans hφ hφt
   case hlo => exact hlim
-  case hneed => show a.lo.toNat + (16 + nI) + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show a.lo.toNat + (16 + nI) + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hroom => exact hroom
   case hacc => exact hka
   case hracc => exact hra.mono hrtA hroom.le2
   case hxacc => trivial
   case harea => exact harea8
-  case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; omega
+  case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; lia
   case hdf => exact hdf
   case hend =>
     intro ra' a' s' hg' hm'

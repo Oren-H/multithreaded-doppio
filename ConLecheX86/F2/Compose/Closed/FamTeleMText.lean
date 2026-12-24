@@ -64,7 +64,7 @@ theorem famTele_of_makers_c3 {ro : Program}
         (ConLecheX86.F2.Prove.F11.Leaf.famTeleXK T mode L nd).Meets 0
           (Kraken.Labels.label! "ib_family_telescope"))
     (ib_whnf_tele_meets : ∀ [XHost] (T : ConLecheX86.F2.Prove.F11.TierI) {k : Nat},
-      XInfixAt ConLecheX86.Text.Version26.fn.ib_whnf_tele k → ∀ (c nd : Nat), 48 + c ≤ nd →
+      XInfixAt ConLecheX86.Text.Version29.fn.ib_whnf_tele k → ∀ (c nd : Nat), 48 + c ≤ nd →
       ConLecheX86.Prove.F11.ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc") →
       (ConLecheX86.F2.Prove.F7.whnfC T.V T.K ConLecheX86.Model.knotFuel).Meets 0
         (Kraken.Labels.label! "whnf") →
@@ -77,7 +77,7 @@ theorem famTele_of_makers_c3 {ro : Program}
       (ConLecheX86.F2.Prove.F11.Leaf.absRangeK T c).Meets 0 (Kraken.Labels.label! "abs_range") →
       (ConLecheX86.F2.Prove.F11.Leaf.mkPiK T c).Meets 0 (Kraken.Labels.label! "st_mk_pi") →
       (ConLecheX86.F2.Prove.F11.Leaf.closeTeleG T nd).Meets 0 (Kraken.Labels.label! "ib_close_tele")) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ro]
       (T : ConLecheX86.F2.Prove.F11.TierI) (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd : Nat),
       112 ≤ nd →
       (ConLecheX86.F2.Prove.F7.whnfC T.V T.K ConLecheX86.Model.knotFuel).Meets 0
@@ -97,13 +97,13 @@ theorem famTele_of_makers_c3 {ro : Program}
     ConLecheX86.F2.Compose.Placed3.inf3t_F11Leaf1_ib_whnf_tele
   obtain ⟨_, h_cl⟩ := HostOf.placed (ro := ro)
     ConLecheX86.F2.Compose.Placed3.inf3t_F11Leaf1_ib_close_tele
-  exact ib_family_telescope_meets T L hk 80 nd (by omega)
-    (@ConLecheX86.F2.Compose.Closed.ib_pi_result_closed _ ConLecheX86.Text.Version26.code ro _
+  exact ib_family_telescope_meets T L hk 80 nd (by lia)
+    (@ConLecheX86.F2.Compose.Closed.ib_pi_result_closed _ ConLecheX86.Text.Version29.code ro _
       ConLecheX86.F2.Compose.Placed3.inf3t_F11G0_1_ib_strip_pis ConLecheX86.Model.RState T.I)
-    (ib_whnf_tele_meets T h_wt (80 - 48) 80 (by omega)
+    (ib_whnf_tele_meets T h_wt (80 - 48) 80 (by lia)
       (ConLecheX86.F2.Compose.Closed.PartCallees.ib_alloc_closed_c3 (ro := ro)) hwh hfv hi1)
     hms
-    (ib_close_tele_meets T h_cl 16 80 (by omega) (by simp only [ConLecheX86.Prove.F7.cStackSlack]; omega)
+    (ib_close_tele_meets T h_cl 16 80 (by lia) (by simp only [ConLecheX86.Prove.F7.cStackSlack]; lia)
       har hpi)
 
 theorem famTele_c3M_closed [XHost] {ro : Program} {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {Lb : Nat}
@@ -120,7 +120,7 @@ theorem famTele_c3M_closed [XHost] {ro : Program} {M : ConLecheX86.F2.Prove.F0.L
         (ConLecheX86.F2.Prove.F11.Leaf.famTeleXK T mode L nd).Meets 0
           (Kraken.Labels.label! "ib_family_telescope"))
     (ib_whnf_tele_meets : ∀ [XHost] (T : ConLecheX86.F2.Prove.F11.TierI) {k : Nat},
-      XInfixAt ConLecheX86.Text.Version26.fn.ib_whnf_tele k → ∀ (c nd : Nat), 48 + c ≤ nd →
+      XInfixAt ConLecheX86.Text.Version29.fn.ib_whnf_tele k → ∀ (c nd : Nat), 48 + c ≤ nd →
       ConLecheX86.Prove.F11.ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc") →
       (ConLecheX86.F2.Prove.F7.whnfC T.V T.K ConLecheX86.Model.knotFuel).Meets 0
         (Kraken.Labels.label! "whnf") →
@@ -141,14 +141,14 @@ theorem famTele_c3M_closed [XHost] {ro : Program} {M : ConLecheX86.F2.Prove.F0.L
     (leafAbsRangeK_f5b1M : ∀ [XHost] [ConLecheX86.F2.Prove.Store.MkApp.FarOK] {L2 : ConLecheX86.Model.Lim2}
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
       (T : ConLecheX86.F2.Prove.F11.TierI), T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L →
-      ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.abs_range k → ∀ (nd : Nat), 16 ≤ nd →
+      ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.abs_range k → ∀ (nd : Nat), 16 ≤ nd →
       ∀ {kap kla kpi kbv kle kpr kwr : Nat},
-      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_app kap → XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lam kla →
-      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_pi kpi → XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar kbv →
-      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_let kle → XInfixAt ConLecheX86.Text.Version26.fn.st_mk_proj kpr →
+      XInfixAt ConLecheX86.Text.Version29.fn.st_mk_app kap → XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lam kla →
+      XInfixAt ConLecheX86.Text.Version29.fn.st_mk_pi kpi → XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar kbv →
+      XInfixAt ConLecheX86.Text.Version29.fn.st_mk_let kle → XInfixAt ConLecheX86.Text.Version29.fn.st_mk_proj kpr →
       XInfixAt ConLecheX86.Text.F2.fn.walk_wrap kwr →
       (ConLecheX86.F2.Prove.F11.Leaf.absRangeK T nd).Meets 0 (Kraken.Labels.label! "abs_range")) :
-    ∀ [HostOf ConLecheX86.Text.Version26.code ro] (T : ConLecheX86.F2.Prove.F11.TierI),
+    ∀ [HostOf ConLecheX86.Text.Version29.code ro] (T : ConLecheX86.F2.Prove.F11.TierI),
       T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M Lw →
       ∀ (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd : Nat), 112 ≤ nd →
       (ConLecheX86.F2.Prove.F7.whnfC T.V T.K ConLecheX86.Model.knotFuel).Meets 0
@@ -175,12 +175,12 @@ theorem famTele_c3M_closed [XHost] {ro : Program} {M : ConLecheX86.F2.Prove.F0.L
     (leafMkFVarIK_of_mkFVarCM M Lw T hV
       (ConLecheX86.F2.Compose.Values.F2C3.st_mk_fvar_c3 (ro := ro) h_fv) (80 - 48))
     (ConLecheX86.F2.Compose.Bridge.FamMakersM.inst1_supplyM
-      hM Lw T hV (c := 80 - 48) (by omega) h_app h_bvar h_lam h_pi h_let h_proj h_wrap h_ir)
+      hM Lw T hV (c := 80 - 48) (by lia) h_app h_bvar h_lam h_pi h_let h_proj h_wrap h_ir)
     (ConLecheX86.F2.Compose.Bridge.MakerKnot.MLM.leafMkSortK_of_mkSortCM M Lw T hV
       (ConLecheX86.F2.Compose.Closed.st_mk_sort_closed (ro := ro)
         ConLecheX86.F2.Compose.Placed3.inf3t_F2GenD10_st_gen_fix h_ms) 80)
     (ConLecheX86.F2.Compose.Bridge.LeafMakersA.MLM.leafMkPiK_of_mkPiCM M Lw T hV
       (ConLecheX86.F2.Compose.Closed.st_mk_pi_closed h_pi) 16)
-    (leafAbsRangeK_f5b1M M Lw T hV h_ar 16 (by omega) h_app h_lam h_pi h_bvar h_let h_proj h_wrap)
+    (leafAbsRangeK_f5b1M M Lw T hV h_ar 16 (by lia) h_app h_lam h_pi h_bvar h_let h_proj h_wrap)
 
 end ConLecheX86.F2.Compose.Closed.FamTeleM

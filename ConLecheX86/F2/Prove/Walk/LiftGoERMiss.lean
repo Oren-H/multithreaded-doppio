@@ -42,7 +42,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) {dd : Nat} (x : LiftEArgs) (R : 
   have hrdi : s.regs.rdi.toBitVec.toNat = ConLecheX86.Prove.Walk.LiftGo.hOf t := by rw [hdi]
   have hj : s.regs.rdi.toBitVec.toNat < x.img.us.length := by
     have hkf := (ConLecheX86.F2.Prove.Store.MkApp.kid_facts2 hx.img hx.dec).2.1
-    rw [hdi]; omega
+    rw [hdi]; lia
   have hax : BitVec.setWidth 8 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32) = BitVec.ofNat 8 (tagOf (.e v)) := by
     rw [hrdi]; exact htag
   simp only [Mem0, Cells, LiftCells, StoreCells2, HotCellsApp2, HotCells]
@@ -56,12 +56,12 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) {dd : Nat} (x : LiftEArgs) (R : 
         (Satisfies.mono (by ((repeat refine af_cons ?_); exact af_base _)) hm)
     have hge : x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat := by
       have h1 : s.regs.rsp.toBitVec.ult x.lim = false := by assumption
-      rw [← hsp]; simp only [BitVec.ult, decide_eq_false_iff_not] at h1; omega
+      rw [← hsp]; simp only [BitVec.ult, decide_eq_false_iff_not] at h1; lia
     have hdd := hx.room hge
     have hlim := hx.lim
     have hd64 := hx.d64
-    have h24 : 24 ≤ dd := by omega
-    obtain ⟨hrs, hws⟩ := stack_top hx.stk (n := 24) (by omega)
+    have h24 : 24 ≤ dd := by lia
+    obtain ⟨hrs, hws⟩ := stack_top hx.stk (n := 24) (by lia)
     rw [← hsp] at hrs hws
     rw [← hsp, room3 _ h24 hd64]
     xnormt

@@ -52,7 +52,7 @@ theorem frame1 {lo r : BitVec 64} (h : lo.toNat + 8 ≤ r.toNat) :
   have hr := r.isLt
   rw [memRegion_split_below (n := 8) h]
   have e4 : r.toNat - 8 - lo.toNat = (r - 8#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e4]
 
 theorem bit1_of_and {w : BitVec 64} (h : (BitVec.setWidth 32 w &&& 2#32 = 0#32)) : w.getLsbD 1 = false := by
@@ -73,7 +73,7 @@ theorem bit1_of_and_ne {w : BitVec 64} (h : ¬(BitVec.setWidth 32 w &&& 2#32 = 0
       rw [Nat.shiftRight_eq_div_pow]
       have hq := Nat.div_le_self 2 (2 ^ i)
       generalize 2 / 2 ^ i = q at hq ⊢
-      omega
+      lia
   · rfl
 
 section Proof

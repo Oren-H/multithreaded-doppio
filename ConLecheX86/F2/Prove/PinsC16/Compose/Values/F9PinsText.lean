@@ -59,7 +59,7 @@ theorem dmCertGuard_val {k kTG : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.dm_c
     (dmCertGuardC T).Meets 0 (Kraken.Labels.label! "dm_cert_guard") :=
   ConLecheX86.F2.Prove.F9.PinsC.DmCertGuard.dm_cert_guard_meets hk T (termGuard_val T hkTG hCR) (crC_val T hCR)
 
-theorem substConst0_val {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.subst_const0 k)
+theorem substConst0_val {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.subst_const0 k)
     (hTK : TablesKeep2 T) (hdw : ∀ st img vi, T.ok st img vi → DeclWordOK2 st img.us)
     (hpj : (ConLecheX86.F2.Prove.F9.PinsC.SCA.mkProjVC2 T).Meets 0 (Kraken.Labels.label! "st_mk_proj"))
     (hM : MkApp.mkAppC2.Meets 0 (Kraken.Labels.label! "st_mk_app")) :
@@ -98,7 +98,7 @@ theorem dmCertCheck_val {k kDG kTG : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.
 theorem natOp_of {k kG kS kS0 : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.nat_op_certify k)
     (hkG : XInfixAt ConLecheX86.Text.F2.fn.nat_op_guard kG)
     (hkS : XInfixAt ConLecheX86.Text.F2.fn.nat_shape kS)
-    (hkS0 : XInfixAt ConLecheX86.Text.Version26.fn.subst_const0 kS0)
+    (hkS0 : XInfixAt ConLecheX86.Text.Version29.fn.subst_const0 kS0)
     (hK : ∀ wk V ciF2, A.K.natOpArmH wk V ciF2 = NatPins.natOpArmHF2 A.C V ciF2 ciF2.cv.name)
     (hP : PinsCIR A T) (hTK : TablesKeep2 T) (hdw : ∀ st img vi, T.ok st img vi → DeclWordOK2 st img.us)
     (hpj : (ConLecheX86.F2.Prove.F9.PinsC.SCA.mkProjVC2 T).Meets 0 (Kraken.Labels.label! "st_mk_proj"))

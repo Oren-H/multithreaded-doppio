@@ -48,10 +48,10 @@ theorem r_lbody {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (
   obtain ⟨-, hlb⟩ := ConLecheX86.Prove.F7.WhnfCore.lam_kids_live hok.wf hvl
   obtain ⟨bv, hbv⟩ := Option.isSome_iff_exists.mp hlb
   obtain ⟨htagb, -, -, hendb, hb32⟩ := live_facts2 hok hbv
-  have hbp2 : s.regs.rbp.toBitVec.toNat + 2 < g.x.img.us.length := by omega
+  have hbp2 : s.regs.rbp.toBitVec.toNat + 2 < g.x.img.us.length := by lia
   have hdi1 : (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rbp.toBitVec.toNat + 2) 0#32)).toNat = b := by rw [hrbp]; exact unit_val hfldv.2 hb32
   have hdb : (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rbp.toBitVec.toNat + 2) 0#32)).toNat < g.x.img.us.length := by
-    have := Node.units_pos (Node.e bv); omega
+    have := Node.units_pos (Node.e bv); lia
   have hr12 := hinl.r12
   have hat : ∀ hk : 1 ≤ args.length, At g v b 1 args.length := fun hk => ⟨Nat.le_refl _, hk, hlb, fun h0 => gds_body hok.wf hvl h0⟩
   have hbody : ∀ run', goX E x lim v args none b g.σ = run' g.σ → ∀ s' : MachineData, s'.regs.rsp = s.regs.rsp → s'.regs.r13 = s.regs.r13 →
@@ -69,7 +69,7 @@ theorem r_lbody {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (
         (args := args) (raw := none) g.σ b
       rw [h1] at h; exact h
     xcut (.pend g lim v args none b 1)
-    · exact ⟨hbody _ hrun _ rfl rfl rfl rfl rfl rfl rfl rfl rfl, hr10, hat (by omega), hdi1, rfl⟩
+    · exact ⟨hbody _ hrun _ rfl rfl rfl rfl rfl rfl rfl rfl rfl, hr10, hat (by lia), hdi1, rfl⟩
     · simp only [MemL, Knot, KCells, StoreCells2]
       rw [← h15]
       xsep hm
@@ -93,11 +93,11 @@ theorem r_lbody {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (
       intro h1; rw [h1] at hr12
       exact absurd (BitVec.eq_of_toNat_eq hr12).symm (beq_eq_false_iff_ne.mp hn1)
     xcut (.peel g lim v args none b 1)
-    · exact ⟨hbody _ (go_peel _ _) _ rfl rfl rfl rfl rfl rfl rfl rfl rfl, hr10, hat hk1, by omega, hdi1, rfl, ty', b', hbv⟩
+    · exact ⟨hbody _ (go_peel _ _) _ rfl rfl rfl rfl rfl rfl rfl rfl rfl, hr10, hat hk1, by lia, hdi1, rfl, ty', b', hbv⟩
     · simp only [MemL, Knot, KCells, StoreCells2]
       rw [← h15]
       xsep hm
     · have := hinl.k32
-      omega
+      lia
 
 end ConLecheX86.F2.Prove.UwL

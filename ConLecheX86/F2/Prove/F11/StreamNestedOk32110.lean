@@ -122,7 +122,7 @@ theorem nestedOk32_meets_of {k : Nat} (hk : XInfixAt code k) (nd nm nb : Nat)
     obtain ⟨hal, hdf, hm⟩ := hcall
     exact ⟨hal, hdf, Std.ExtHashMap.sep_mono (fun _ h => h) (fun _ h => Std.ExtHashMap.sep_mono (fun _ h => h)
       (fun _ h => SepProp.Satisfies.mono (pre_eq T FR32 nd y t.noMem R) h) h) hm⟩
-  have hmem := sysv_call_heap (by omega) hcall'
+  have hmem := sysv_call_heap (by lia) hcall'
   obtain ⟨hal, hdf, -⟩ := hcall'
   have hacc' : (C T (FRo FR32 y.a.R32) nd).acc (drop T y) t.noMem :=
     ⟨hacc.1, hacc.2.1, hacc.2.2.1.1, hacc.2.2.2⟩
@@ -167,9 +167,9 @@ theorem ib_stream_nested_ok_meets32 {k : Nat}
     (hnd : 64 + nf ≤ nd ∧ 64 + ns ≤ nd ∧ 64 + nl ≤ nd ∧ 64 + nm ≤ nd ∧ 64 + nb ≤ nd) :
     (nestedOkIC32 T FR32 nd).Meets 0 (Kraken.Labels.label! "ib_stream_nested_ok") := by
   obtain ⟨h1, h2, h3, -, -⟩ := hnd
-  exact nestedOk32_meets_of T FR32 (code_eq_text ▸ hk) nd nm nb hLL hB hnm hnb (by omega)
+  exact nestedOk32_meets_of T FR32 (code_eq_text ▸ hk) nd nm nb hLL hB hnm hnb (by lia)
     (fun R32 hro32 a R ra t => r_entry32 (T := T) (FR32 := FR32) (code_eq_text ▸ hk) nd nf ns nl hF hS hL hFR
-      ⟨by omega, by omega, by omega⟩ R32 hro32 a R ra t)
+      ⟨by lia, by lia, by lia⟩ R32 hro32 a R ra t)
 
 /-- The same at the generator's predicate `fireFR32` (the row's form). -/
 theorem ib_stream_nested_ok_meets_fireFR32 {k : Nat}

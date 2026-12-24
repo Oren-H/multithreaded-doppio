@@ -117,7 +117,7 @@ theorem mk_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData} (st' :
       ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ BvarCells t.regs.r14.toBitVec bv') ∗ R)) :
     mkBVarC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [mkBVarC, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   refine SepProp.Satisfies.mono
     (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.sepConj_mono_left ?_)) hm
@@ -146,37 +146,37 @@ omit [XHost] in
 theorem missUs_old {us : List (BitVec 32)} {top m : Nat} {r : BitVec 64} (hm : m < top) :
     (missUs us top r).getD m 0 = us.getD m 0 := by
   simp only [missUs]
-  rw [getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega),
-    getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega)]
+  rw [getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia),
+    getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia)]
 
 omit [XHost] in
 theorem missUs_hdr {us : List (BitVec 32)} {top : Nat} {r : BitVec 64} (hc : top + top % 2 + 1 < us.length) :
     (missUs us top r).getD (top + top % 2) 0 = (hdrBVar r).extractLsb' 0 32 := by
   simp only [missUs]
-  rw [getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega),
-    getD_set_ne2 (by omega)]
-  exact getD_set_self2 (by simp only [List.length_set]; omega)
+  rw [getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia),
+    getD_set_ne2 (by lia)]
+  exact getD_set_self2 (by simp only [List.length_set]; lia)
 
 omit [XHost] in
 theorem missUs_w1 {us : List (BitVec 32)} {top : Nat} {r : BitVec 64} (hc : top + top % 2 + 3 < us.length) :
     u64At (missUs us top r) (top + top % 2 + 2) = r := by
   simp only [missUs]
-  rw [u64At_set_ne2 (by omega) (by omega), u64At_set_ne2 (by omega) (by omega)]
-  exact u64At_set_halvesU _ _ _ (by simp only [List.length_set]; omega)
+  rw [u64At_set_ne2 (by lia) (by lia), u64At_set_ne2 (by lia) (by lia)]
+  exact u64At_set_halvesU _ _ _ (by simp only [List.length_set]; lia)
 
 omit [XHost] in
 theorem missUs_w2 {us : List (BitVec 32)} {top : Nat} {r : BitVec 64} (hc : top + top % 2 + 5 < us.length) :
     u64At (missUs us top r) (top + top % 2 + 4) = 0 := by
   simp only [missUs]
-  rw [u64At_pair_setU _ _ _ _ (by simp only [List.length_set]; omega)]
+  rw [u64At_pair_setU _ _ _ _ (by simp only [List.length_set]; lia)]
   rfl
 
 omit [XHost] in
 theorem missUs_pad {us : List (BitVec 32)} {top : Nat} {r : BitVec 64} (hp : top < top + top % 2)
     (ht : top < us.length) : (missUs us top r).getD top 0 = 0 := by
   simp only [missUs]
-  rw [getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega),
-    getD_set_ne2 (by omega), getD_set_ne2 (by omega)]
+  rw [getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia),
+    getD_set_ne2 (by lia), getD_set_ne2 (by lia)]
   exact getD_set_self2 ht
 
 omit [XHost] in
@@ -185,24 +185,24 @@ theorem top_code {top : Nat} (h : top < 2 ^ 62) :
     (BitVec.ofNat 64 top + 7#64 &&& 18446744073709551614#64) = BitVec.ofNat 64 (top + top % 2 + 6) := by
   apply BitVec.eq_of_toNat_eq
   rw [GenChunkMk.and_m2_toNat, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- Bit 11 of the bvar header the text writes (`hdrBVar`: tag 1, bit 12, the range from bit 16) is 0: the clause of a
 bvar node. -/
 theorem fvr_bvar_word {r : BitVec 64} (h : r.toNat < 65536) :
     decide (fld (((hdrBVar r).extractLsb' 0 32).setWidth 64) 11 1 = 1) = false := by
-  rw [fld_low2 _ 11 1 (by omega)]
+  rw [fld_low2 _ 11 1 (by lia)]
   apply decide_fld11_false
   rw [hdrBVar_toNat h]
-  omega
+  lia
 
 /-- The bvar header the text writes has height class 1. -/
 theorem cls_bvar_word {r : BitVec 64} (h : r.toNat < 65536) :
     fld (((hdrBVar r).extractLsb' 0 32).setWidth 64) 12 4 = 1 := by
-  rw [fld_low2 _ 12 4 (by omega)]
+  rw [fld_low2 _ 12 4 (by lia)]
   unfold ConLecheX86.Prove.Store.fld
   rw [hdrBVar_toNat h]
-  omega
+  lia
 
 set_option maxHeartbeats 4000000 in
 theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int64)
@@ -222,7 +222,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
   · have hult : s.regs.rdi.toBitVec.ult 65536#64 = true := by assumption
     have hi : s.regs.rdi.toBitVec.toNat < 65536 := by
       simpa [BitVec.ult] using hult
-    have hi32 : s.regs.rdi.toBitVec.toNat < 2 ^ 32 := by omega
+    have hi32 : s.regs.rdi.toBitVec.toNat < 2 ^ 32 := by lia
     xrun hk
     ·
       have hnz : (x.bv.slots.getD ((s.regs.rdi.toBitVec * 4#64).toNat / 4) 0#32 == 0#32) = false := by
@@ -233,13 +233,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
         unfold BvarImg.slot; intro h0
         have h0' : x.bv.slots.getD x.i 0#32 = 0#32 := BitVec.eq_of_toNat_eq (by simpa using h0)
         rw [h0'] at hnz; exact absurd hnz (by decide)
-      have hv := hbv.hit2 hok.wf (by omega) hs
+      have hv := hbv.hit2 hok.wf (by lia) hs
       have hlt : (BitVec.setWidth 64 (x.bv.slots.getD ((s.regs.rdi.toBitVec * 4#64).toNat / 4) 0#32)).toNat <
           x.img.top := by
-        obtain ⟨ent, hent, -⟩ := node?_eq_some (hbv.sound x.i (by omega) hs)
+        obtain ⟨ent, hent, -⟩ := node?_eq_some (hbv.sound x.i (by lia) hs)
         have hlt : x.bv.slot x.i < x.st.top := lt_top_of_nodes hok.wf hent
         have hv32 := (x.bv.slots.getD x.i 0#32).isLt
-        rw [idx4 hi32, hdi, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by omega), hok.top]
+        rw [idx4 hi32, hdi, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by lia), hok.top]
         exact hlt
       refine mk_ret x.st x.img x.bv (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf
         ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept ⟨?_, hok, hbv, Grow2.refl _, rfl, ?_, ?_⟩ ?_
@@ -247,7 +247,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
         show some ((x.bv.slots.getD x.i 0#32).toNat, x.st) =
           some ((BitVec.setWidth 64 (x.bv.slots.getD ((s.regs.rdi.toBitVec * 4#64).toNat / 4) 0#32)).toNat, x.st)
         rw [idx4 hi32, hdi, BitVec.toNat_setWidth, Nat.mod_eq_of_lt
-          (by have := (x.bv.slots.getD x.i 0#32).isLt; omega)]
+          (by have := (x.bv.slots.getD x.i 0#32).isLt; lia)]
       ·
         intro hle; exact absurd hle (Nat.not_le.mpr hlt)
       · intro hgt; exact absurd hgt (Nat.lt_asymm hlt)
@@ -262,18 +262,18 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
       have hroom : (BitVec.ofNat 64 x.img.limit).ult (BitVec.ofNat 64 x.img.top + 7#64 &&& 18446744073709551614#64) =
           false := by assumption
       have hlimw : x.img.limit = x.img.us.length := hok.limit.trans hok.arena.len.symm
-      have hcap : x.img.us.length ≤ 2 ^ 32 := by have := hok.wf2.cap_le; have := hok.arena.len; omega
+      have hcap : x.img.us.length ≤ 2 ^ 32 := by have := hok.wf2.cap_le; have := hok.arena.len; lia
       have htopc : x.img.top ≤ x.img.limit := by rw [hok.top, hok.limit]; exact hok.wf2.top_le
       have hroom6 : x.img.top + x.img.top % 2 + 6 ≤ x.img.us.length := by
         have h := GenChunkMk.ult_false hroom
         rw [GenChunkMk.and_m2_toNat, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat] at h
-        omega
-      have htl : x.img.top < x.img.us.length := by omega
-      have hplace := GenChunkMk.place_code (top := x.img.top) (by omega)
+        lia
+      have htl : x.img.top < x.img.us.length := by lia
+      have hplace := GenChunkMk.place_code (top := x.img.top) (by lia)
       have hTW : WrOK (s.regs.r15.toBitVec + BitVec.ofNat 64 x.img.top * 4#64) (4 * (x.img.us.length - x.img.top)) := by
-        exact hP.2.unit (i := BitVec.ofNat 64 x.img.top) (g := x.img.top) (by rw [BitVec.toNat_ofNat]; omega) hok.floor (by omega) hcap
+        exact hP.2.unit (i := BitVec.ofNat 64 x.img.top) (g := x.img.top) (by rw [BitVec.toNat_ofNat]; lia) hok.floor (by lia) hcap
       have hTP : WrOK (s.regs.r15.toBitVec + BitVec.ofNat 64 (x.img.top + x.img.top % 2) * 4#64) (4 * (x.img.us.length - (x.img.top + x.img.top % 2))) := by
-        exact hP.2.unit (i := BitVec.ofNat 64 (x.img.top + x.img.top % 2)) (g := x.img.top + x.img.top % 2) (by rw [BitVec.toNat_ofNat]; omega) (Nat.le_trans hok.floor (Nat.le_add_right _ _)) (by omega) hcap
+        exact hP.2.unit (i := BitVec.ofNat 64 (x.img.top + x.img.top % 2)) (g := x.img.top + x.img.top % 2) (by rw [BitVec.toNat_ofNat]; lia) (Nat.le_trans hok.floor (Nat.le_add_right _ _)) (by lia) hcap
       xrun hk
       rw [hplace]
       xrun hk
@@ -284,44 +284,44 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
       rw [idx4 hi32, hdi] at hz
       have hs : x.bv.slot x.i = 0 := by
         show (x.bv.slots.getD x.i 0#32).toNat = 0; rw [hz]; rfl
-      have hi' : x.i < 65536 := by omega
-      have htop32 : x.img.top + x.img.top % 2 < 2 ^ 32 := by omega
+      have hi' : x.i < 65536 := by lia
+      have htop32 : x.img.top + x.img.top % 2 < 2 ^ 32 := by lia
       have e0 : (BitVec.ofNat 64 x.img.top).toNat = x.img.top := by
-        rw [BitVec.toNat_ofNat]; omega
+        rw [BitVec.toNat_ofNat]; lia
       have e1 : (BitVec.ofNat 64 (x.img.top + x.img.top % 2)).toNat = x.img.top + x.img.top % 2 := by
-        rw [BitVec.toNat_ofNat]; omega
+        rw [BitVec.toNat_ofNat]; lia
       have erax : (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.ofNat 64 (x.img.top + x.img.top % 2)))).toNat =
           x.img.top + x.img.top % 2 := by
-        rw [setWidth32_ofNat htop32, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
-      rw [e0, e1, idx4 hi32, hdi, setWidth32_ofNat htop32, top_code (by omega), hsp, h14, h15] at hm
+        rw [setWidth32_ofNat htop32, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
+      rw [e0, e1, idx4 hi32, hdi, setWidth32_ofNat htop32, top_code (by lia), hsp, h14, h15] at hm
       have hP : placeU x.st.top (.e (.bvar x.i)) = x.img.top + x.img.top % 2 := by rw [← ht]; rfl
       have hroom' : placeU x.st.top (.e (.bvar x.i)) + 6 ≤ x.st.cap := by
-        rw [hP, ← hok.limit]; omega
+        rw [hP, ← hok.limit]; lia
       have hlenU := missUs_length x.img.us x.img.top s.regs.rdi.toBitVec
       have hold : ∀ j, j < x.img.top → (missImg2 x.img s.regs.rdi.toBitVec).us.getD j 0 = x.img.us.getD j 0 :=
         fun j hj => missUs_old hj
       have harena : ArenaOK2 (ConLecheX86.Link.addNode2 x.st (.e (.bvar x.i)))
           (missImg2 x.img s.regs.rdi.toBitVec).us := by
-        refine ArenaOK2.addNode hwf2 hok.arena hlenU (fun j hj => hold j (by omega)) ?_ ?_ trivial ?_
+        refine ArenaOK2.addNode hwf2 hok.arena hlenU (fun j hj => hold j (by lia)) ?_ ?_ trivial ?_
         · rw [hP]
           show HdrOK (((missUs x.img.us x.img.top s.regs.rdi.toBitVec).getD (x.img.top + x.img.top % 2) 0).setWidth 64)
             _ _ _
-          rw [missUs_hdr (by omega), ← hdi]
+          rw [missUs_hdr (by lia), ← hdi]
           exact (hdrBVar_ok x.st hi).low2
         · rw [hP]
           refine ⟨?_, ?_⟩
           · show decide (fld (((missUs x.img.us x.img.top s.regs.rdi.toBitVec).getD (x.img.top + x.img.top % 2)
               0).setWidth 64) 11 1 = 1) = false
-            rw [missUs_hdr (by omega)]
+            rw [missUs_hdr (by lia)]
             exact fvr_bvar_word hi
           · show fld (((missUs x.img.us x.img.top s.regs.rdi.toBitVec).getD (x.img.top + x.img.top % 2)
               0).setWidth 64) 12 4 = 1
-            rw [missUs_hdr (by omega)]
+            rw [missUs_hdr (by lia)]
             exact cls_bvar_word hi
         · rw [hP]
           show u64At (missUs x.img.us x.img.top s.regs.rdi.toBitVec) (x.img.top + x.img.top % 2 + 2) =
             BitVec.ofNat 64 x.i
-          rw [missUs_w1 (by omega), ← hdi]
+          rw [missUs_w1 (by lia), ← hdi]
           apply BitVec.eq_of_toNat_eq
           rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt s.regs.rdi.toBitVec.isLt]
       have hok' : StoreImgOK2 (ConLecheX86.Link.addNode2 x.st (.e (.bvar x.i))) (missImg2 x.img s.regs.rdi.toBitVec) :=
@@ -332,13 +332,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
             rw [hP] at hp
             rw [← hok.top] at hp ⊢
             show (missUs x.img.us x.img.top s.regs.rdi.toBitVec).getD x.img.top 0 = 0
-            rw [missUs_pad hp (by omega)])
+            rw [missUs_pad hp (by lia)])
       have hbv' : BvarOK (ConLecheX86.Link.addNode2 x.st (.e (.bvar x.i)))
           (x.bv.put x.i (x.img.top + x.img.top % 2)) := by
-        rw [← hP]; exact hbv.put2 hwf hi' hs (by rw [hP]; omega)
+        rw [← hP]; exact hbv.put2 hwf hi' hs (by rw [hP]; lia)
       refine mk_ret _ (missImg2 x.img s.regs.rdi.toBitVec) (x.bv.put x.i (x.img.top + x.img.top % 2))
         (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept
-        ⟨?_, hok', hbv', Grow2.of_above hlenU hold (by show x.img.top ≤ x.img.top + x.img.top % 2 + 6; omega), rfl,
+        ⟨?_, hok', hbv', Grow2.of_above hlenU hold (by show x.img.top ≤ x.img.top + x.img.top % 2 + 6; lia), rfl,
           ?_, ?_⟩ ?_
       · show x.st.mkBVar2 x.i =
           some ((BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.ofNat 64 (x.img.top + x.img.top % 2)))).toNat, _)
@@ -348,7 +348,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
         show u64At (missUs x.img.us x.img.top s.regs.rdi.toBitVec)
           ((BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.ofNat 64 (x.img.top + x.img.top % 2)))).toNat + 2 * 2) = 0
         rw [erax]
-        exact missUs_w2 (by omega)
+        exact missUs_w2 (by lia)
       ·
         intro hlt
         show (missUs x.img.us x.img.top s.regs.rdi.toBitVec).getD x.img.top 0 = 0
@@ -363,7 +363,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
 theorem mkBVar_meets_code {k : Nat} (hk : XInfixAt code k) :
     mkBVarC.Meets 0 (Kraken.Labels.label! "st_mk_bvar") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   obtain ⟨hok, hbv, hdi⟩ := hargs
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk x R ra t)

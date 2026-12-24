@@ -73,14 +73,14 @@ theorem cp2_rt_le_tmTop {a : IArgs T MtA} {p : ConLecheX86.Prove.F11.G4.Part144.
     a.rt.toNat ≤ (tmTop T a).toNat := by
   by_cases hc : a.a.c < a.a.g.cls.length
   · simp only [tmTop, if_pos hc]
-    omega
+    lia
   · have hout : p.ciA = a.rt ∧ a.rt.toNat + 64 ≤ p.fvsA.toNat ∧
         TmOK p.ci (P1.tmDefaultWords p.ci.ind p.ci.lvls) := by
       simpa only [TmAt, if_neg hc] using hat
     have e64 : (a.rt + 64#64).toNat = a.rt.toNat + 64 :=
-      ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by have := p.fvsA.isLt; omega)
+      ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by have := p.fvsA.isLt; lia)
     simp only [tmTop, if_neg hc]
-    omega
+    lia
 
 /-! ## The region -/
 
@@ -117,18 +117,18 @@ theorem r_cp2 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
   have hsp' : s.regs.rsp.toBitVec.toNat + 136 = t.regs.rsp.toBitVec.toNat := by
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 136) % 2 ^ 64 := by
       rw [hsp, BitVec.toNat_add]; rfl
-    omega
+    lia
   have hts : t.regs.rsp.toBitVec - BitVec.ofNat 64 136 = s.regs.rsp.toBitVec := by
-    rw [hsp]; bv_omega
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 136) (by omega)
+    rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 136) (by lia)
   rw [hts] at hsr hsw
   have harea' : StackArea a.lo t.regs.rsp.toBitVec := harea
   have hareaS : StackArea a.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have h144 := harea'.below (n := 144) (by omega)
+    have h144 := harea'.below (n := 144) (by lia)
     rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 144 = s.regs.rsp.toBitVec - 8#64 by
-      rw [hsp]; bv_omega] at h144
-  have halS : s.regs.rsp.toBitVec.toNat % 16 = 0 := by omega
-  have hneedS : a.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat := by omega
+      rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h144
+  have halS : s.regs.rsp.toBitVec.toNat % 16 = 0 := by lia
+  have hneedS : a.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat := by lia
   have hlenB : (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s g.bs).length = a.a.x.nF := by rw [List.length_map]; exact hbsl
   have hlenI : (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s g.ihs).length = g.l := by rw [List.length_map]; exact hihl
   have hlLe : g.l ≤ a.a.x.nF := by rw [hlrec]; exact ConLecheX86.Prove.F11.G4.Part144.MinorTy.cp2_recsUpto_length_le a.a.x a.a.x.nF
@@ -137,11 +137,11 @@ theorem r_cp2 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
   have hrt64 := g.rt.isLt
   have hallA64 := g.allA.isLt
   have hrtl : g.rt.toNat ≤ a.rl.toNat := hroom.le2
-  have hrtAll : a.rt.toNat ≤ g.allA.toNat := by omega
+  have hrtAll : a.rt.toNat ≤ g.allA.toNat := by lia
   have hr8n : s.regs.r8.toBitVec.toNat = g.allA.toNat + 4 * a.a.x.nF := by
-    rw [hr8]; exact ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by omega)
-  have hrdI : RdOK g.ihsA (4 * g.l) := room_rd T hacc (by omega) (by omega)
-  have hwrA : WrOK s.regs.r8.toBitVec (4 * g.l) := room_wr T hacc (by omega) (by omega)
+    rw [hr8]; exact ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by lia)
+  have hrdI : RdOK g.ihsA (4 * g.l) := room_rd T hacc (by lia) (by lia)
+  have hwrA : WrOK s.regs.r8.toBitVec (4 * g.l) := room_wr T hacc (by lia) (by lia)
   unfold ConLecheX86.Prove.F11.G4.Part144.MinorTy.SavedSlots ConclSlots ConLecheX86.Prove.F11.G4.Part144.MinorTy.slotLo at hmem ⊢
   simp only [cellsDown, sepConj_emp] at hmem ⊢
   xnorm_at hmem
@@ -153,42 +153,42 @@ theorem r_cp2 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
     have hjlt : j < g.l := by
       rcases Nat.lt_or_ge j g.l with h | h
       · exact h
-      · exact absurd (BitVec.eq_of_toNat_eq (by rw [hrcx, hbp]; omega)) hne'
-    have htkl : (List.take j g.ihs).length = j := by rw [List.length_take]; omega
+      · exact absurd (BitVec.eq_of_toNat_eq (by rw [hrcx, hbp]; lia)) hne'
+    have htkl : (List.take j g.ihs).length = j := by rw [List.length_take]; lia
     have hlenTk : (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s (List.take j g.ihs)).length = j := by rw [List.length_map]; exact htkl
     have hA : g.allA + BitVec.ofNat 64 (4 * (a.a.x.nF + j))
         = s.regs.r8.toBitVec + BitVec.ofNat 64 (4 * j) := by
       rw [hr8, BitVec.add_assoc, BitVec.ofNat_add_ofNat,
-        show 4 * a.a.x.nF + 4 * j = 4 * (a.a.x.nF + j) from by omega]
+        show 4 * a.a.x.nF + 4 * j = 4 * (a.a.x.nF + j) from by lia]
     unfold RoomRecs
     rw [ConLecheX86.Prove.F11.G4.Part144.MinorTy.cp2_all_split g.allA g.bs (List.take j g.ihs) a.a.x.nF _ hbsl, ← hr8, hA,
-      show 4 * g.l - 4 * j = 4 + (4 * g.l - 4 * (j + 1)) from by omega,
+      show 4 * g.l - 4 * j = 4 + (4 * g.l - 4 * (j + 1)) from by lia,
       memRegion_split (s.regs.r8.toBitVec + BitVec.ofNat 64 (4 * j)) 4 (4 * g.l - 4 * (j + 1))
-        (by omega),
+        (by lia),
       ConLecheX86.Prove.F11.G4.Part144.MinorTy.cp2_memRegion_four (s.regs.r8.toBitVec + BitVec.ofNat 64 (4 * j))]
     simp only [sepExists_sepConj_left, sepExists_sepConj_right]
     refine ConLecheX86.Prove.F11.G4.Part144.wpS_sepExists fun w0 => ?_
     rw [ConLecheX86.Prove.F11.G4.Part144.MinorTy.cp2_snoc' s.regs.r8.toBitVec (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s (List.take j g.ihs)) w0 j _ hlenTk]
     have hlenSn : (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s (List.take j g.ihs) ++ [w0]).length = j + 1 := by
       simp only [List.length_append, List.length_cons, List.length_nil, hlenTk]
-      try omega
+      try lia
     xrun hk
-    have hj64 : j + 1 < 2 ^ 64 := by omega
-    have hjih : j < g.ihs.length := by omega
+    have hj64 : j + 1 < 2 ^ 64 := by lia
+    have hjih : j < g.ihs.length := by lia
     have e4 : BitVec.ofNat 64 (4 * (a.a.x.nF + (j + 1)))
         = BitVec.ofNat 64 (4 * (a.a.x.nF + j)) + BitVec.ofNat 64 4 := by
-      rw [BitVec.ofNat_add_ofNat]; congr 1; try omega
+      rw [BitVec.ofNat_add_ofNat]; congr 1; try lia
     have hA2 : g.allA + BitVec.ofNat 64 (4 * (a.a.x.nF + (j + 1)))
         = s.regs.r8.toBitVec + BitVec.ofNat 64 (4 * j) + BitVec.ofNat 64 4 := by
       rw [e4, ← BitVec.add_assoc, hA]
     xcut (Cut.cp2 g (j + 1))
     · refine ⟨⟨hsp, hbx, h12, hbp, hlrec, hihl, hfvl, hbsl, htmat, hglive, hconclL, h14s, h15s, hdf, hkept,
         h14, h15, ⟨s0, hs0, hargs, hacc⟩, hal16, hcdone, hbseq, hrep, hgeo, hka, hext, hphi, hext_pk, hrtle,
-        hroom, haddr, hallend⟩, by omega, ?_, hrax, hr8⟩
+        hroom, haddr, hallend⟩, by lia, ?_, hrax, hr8⟩
       show (s.regs.rcx.toBitVec + 1#64).toNat = j + 1
       have h1 : (s.regs.rcx.toBitVec + 1#64).toNat = (s.regs.rcx.toBitVec.toNat + 1) % 2 ^ 64 := by
         rw [BitVec.toNat_add]; rfl
-      omega
+      lia
     · rw [hrcx] at hm
       rw [ConLecheX86.Prove.F11.G4.Part144.MinorTy.cp2_u32s_getD g.ihs j hjih, ConLecheX86.Prove.F11.G4.Part144.MinorTy.cp2_set_snoc' (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s (List.take j g.ihs)) w0
           (BitVec.ofNat 32 g.ihs[j]) j hlenTk, ← ConLecheX86.Prove.F11.G4.Part144.MinorTy.cp2_u32s_take_succ g.ihs j hjih] at hm
@@ -198,7 +198,7 @@ theorem r_cp2 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
       rw [ConLecheX86.Prove.F11.G4.Part144.MinorTy.cp2_all_split g.allA g.bs (List.take (j + 1) g.ihs) a.a.x.nF _ hbsl, ← hr8, hA2]
       xsep hm
     · show g.l - (j + 1) + 1 < g.l - j + 1
-      omega
+      lia
   case _ =>
     rename_i heq
     have hjeq : j = g.l := by rw [← hrcx, ← hbp, heq]
@@ -237,13 +237,13 @@ theorem r_cp2 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
         fun h hh => ConLecheX86.F2.Prove.F7.LiveE.lt32 hrep.1.wf2 (hliveAll h hh)
       have hd32 : a.a.d + 2 * a.a.x.nF < 2 ^ 32 := hargs.2.2.1.2.2.2.2.1
       have hconcl : LiveE g.σ.store g.concl := hconclL
-      have hlen32 : a.a.x.nF + g.l < 2 ^ 32 := by omega
+      have hlen32 : a.a.x.nF + g.l < 2 ^ 32 := by lia
       have hconcl32 : (g.concl : Nat) < 2 ^ 32 := ConLecheX86.F2.Prove.F7.LiveE.lt32 hrep.1.wf2 hconcl
       have htk : List.take g.l g.ihs = g.ihs := by rw [← hihl]; simp
       rw [htk]
-      have hrdAll : RdOK g.allA (4 * (a.a.x.nF + g.l)) := room_rd T hacc (by omega) (by omega)
+      have hrdAll : RdOK g.allA (4 * (a.a.x.nF + g.l)) := room_rd T hacc (by lia) (by lia)
       have hraG : IbRoomAcc a.S g.rt a.rl :=
-        ⟨hra.1, hra.2.1, hra.2.2.1, room_wr T hacc hrtle (by omega)⟩
+        ⟨hra.1, hra.2.1, hra.2.2.1, room_wr T hacc hrtle (by lia)⟩
       xcallIL (fun _ _ _ _ _ => SepProp.NoRO.memRegion _ _) hct with
         (⟨a.S, a.B, a.fe, g.x, g.σ, g.φ, a.lo, a.lim, a.rb, g.rt, a.rl,
           ⟨g.allA, g.bs ++ g.ihs, a.a.d, g.concl⟩⟩ : IArgs T CtA)
@@ -282,9 +282,9 @@ theorem r_cp2 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
             = a.a.x.nF + g.l
           rw [BitVec.toNat_add, BitVec.toNat_setWidth,
             Nat.mod_eq_of_lt (Nat.lt_trans hlt (by decide))]
-          omega
+          lia
         · show (BitVec.ofNat 64 a.a.d).toNat = a.a.d
-          rw [BitVec.toNat_ofNat]; omega
+          rw [BitVec.toNat_ofNat]; lia
         · show (BitVec.setWidth 64 (BitVec.ofNat 32 g.concl)).toNat = g.concl
           rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hconcl32,
             Nat.mod_eq_of_lt (Nat.lt_trans hconcl32 (by decide))]
@@ -337,7 +337,7 @@ theorem r_cp2 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
           · exact hcdone v1 σ1 hM1
         ·
           have hAllEndN : (g.allA + BitVec.ofNat 64 (4 * (a.a.x.nF + g.l))).toNat
-              = g.allA.toNat + 4 * (a.a.x.nF + g.l) := ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by omega)
+              = g.allA.toNat + 4 * (a.a.x.nF + g.l) := ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by lia)
           have hrt1' : g.rt.toNat ≤ rt1.toNat := hrt1
           unfold ConLecheX86.Prove.F11.G4.Part144.MinorTy.SavedSlots
           simp only [IAt] at hm
@@ -347,6 +347,6 @@ theorem r_cp2 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
             (x := a.a.x) (cw0 := cw0) (cw1 := cw1) (cw2 := cw2)
             hcok hrd hrdk haddr htmat hihl hlLe hbsl hrtAll hallend hrt1 hm
         · show 0 < g.l - g.l + 1
-          omega
+          lia
 
 end ConLecheX86.F2.Prove.F11.G4.Part144.MinorTy

@@ -44,9 +44,9 @@ structure SpAt where
 /-- `n` rounded up to a multiple of 16: the text's `leaq 15(,%rax,4), %rcx; andq $-16, %rcx` at `4 * n`. -/
 def round16 (n : Nat) : Nat := (n + 15) / 16 * 16
 
-theorem le_round16 (n : Nat) : n ≤ round16 n := by unfold round16; omega
+theorem le_round16 (n : Nat) : n ≤ round16 n := by unfold round16; lia
 
-theorem round16_mod (n : Nat) : round16 n % 16 = 0 := by unfold round16; omega
+theorem round16_mod (n : Nat) : round16 n % 16 = 0 := by unfold round16; lia
 
 variable (T : TierI) [XHost]
 
@@ -126,8 +126,8 @@ theorem words64_region (a : BitVec 64) (ws : List (BitVec 64)) (h : 8 * ws.lengt
     exact entails_refl _
   | cons w ws ih =>
     rw [X86WP.Heap.pointsToWords64_cons, List.length_cons,
-      show 8 * (ws.length + 1) = 8 + 8 * ws.length by omega, memRegion_split _ 8 _ (by simp at h; omega)]
-    exact sepConj_mono (pointsTo64_memRegion _ _) (ih _ (by simp at h; omega))
+      show 8 * (ws.length + 1) = 8 + 8 * ws.length by lia, memRegion_split _ 8 _ (by simp at h; lia)]
+    exact sepConj_mono (pointsTo64_memRegion _ _) (ih _ (by simp at h; lia))
 
 omit [XHost] in
 /-- **The frame of `ib_nest_pos`, 104 bytes**: the 72 slot bytes, the four saved words, and the area below. -/
@@ -138,15 +138,15 @@ theorem frame104 {lo r : BitVec 64} (h : lo.toNat + 104 ≤ r.toNat) :
           memRegion lo ((r - 104#64).toNat - lo.toNat))))) := by
   have hr := r.isLt
   have e104 : (r - 104#64).toNat = r.toNat - 104 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have s1 := memRegion_split (r - 104#64) 72 32 (by omega)
-  have s2 := memRegion_split (r - 32#64) 8 24 (by omega)
-  have s3 := memRegion_split (r - 24#64) 8 16 (by omega)
-  have s4 := memRegion_split (r - 16#64) 8 8 (by omega)
-  have a1 : r - 104#64 + BitVec.ofNat 64 72 = r - 32#64 := by bv_omega
-  have a2 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by bv_omega
-  have a3 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by bv_omega
-  have a4 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by bv_omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have s1 := memRegion_split (r - 104#64) 72 32 (by lia)
+  have s2 := memRegion_split (r - 32#64) 8 24 (by lia)
+  have s3 := memRegion_split (r - 24#64) 8 16 (by lia)
+  have s4 := memRegion_split (r - 16#64) 8 8 (by lia)
+  have a1 : r - 104#64 + BitVec.ofNat 64 72 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a2 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a3 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a4 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   simp only [Nat.reduceAdd] at s1 s2 s3 s4
   rw [a1] at s1; rw [a2] at s2; rw [a3] at s3; rw [a4] at s4
   rw [memRegion_split_below (n := 104) h, e104]
@@ -162,7 +162,7 @@ theorem bufSplit {lo b : BitVec 64} {bs : Nat} (h : lo.toNat + bs ≤ b.toNat) (
       memRegion (b - BitVec.ofNat 64 bs) bs ∗ memRegion lo ((b - BitVec.ofNat 64 bs).toNat - lo.toNat) := by
   have hbb := b.isLt
   have e : (b - BitVec.ofNat 64 bs).toNat = b.toNat - bs := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hb]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hb]; lia
   rw [memRegion_split_below (n := bs) h, e]
 
 /-! ## The precondition, written out -/

@@ -146,8 +146,8 @@ theorem HwOK.to {P : WmP} {l l' : Lab} {s s' : MS} {w : HW} (h : HwOK P b l s w)
 omit [XHost] in
 theorem _root_.ConLecheX86.Link.Head.Safe.mode_lt {P : WmP} {st : Store} {l : Lab} {s : MS} (h : Safe P st l s) : s.mode < 2 ^ 32 := by
   rcases h.fr with h1 | ⟨_, h2, _⟩
-  · omega
-  · have h3 := h2.hi; have h4 := h.wf.hi; simp only [Area.recHi] at h4; omega
+  · lia
+  · have h3 := h2.hi; have h4 := h.wf.hi; simp only [Area.recHi] at h4; lia
 
 /-- **The registers of a cut**: the arena's base and its access, the state area's, the area's. -/
 theorem Facts.rgs {l : Lab} {g : G W} {q : MachineData} (h : Facts L hs K C wm n y t b M l g q) :
@@ -170,7 +170,7 @@ theorem Facts.mode_eq {l : Lab} {g : G W} {q : MachineData} (h : Facts L hs K C 
   rw [he] at h1
   have h3 := congrArg BitVec.toNat h1
   simp only [BitVec.toNat_ofNat] at h3
-  omega
+  lia
 
 /-- An exit under a memory that gives more. -/
 theorem ExitS_mono {E : Int64 → MachineData → Prop} {a : Int64} {s : MachineData} {A A' : DataMem → Prop} (hA : ∀ m, A m → A' m) (h : ExitS E a s A') :
@@ -182,7 +182,7 @@ theorem rng16 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat
     (BitVec.setWidth 16 (img.us.getD h 0#32 >>> 16)).toNat = st.lbr h := by
   have h1 := ConLecheX86.F2.Prove.F7.Infer.Body.App.rng_lbr hok hv
   have h2 := (BitVec.setWidth 16 (img.us.getD h 0#32 >>> 16)).isLt
-  rw [BitVec.toNat_setWidth] at h1; omega
+  rw [BitVec.toNat_setWidth] at h1; lia
 
 omit [XHost] in
 theorem lbr_zero16 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat} {v : NodeE} (hv : st.viewE? h = some v)

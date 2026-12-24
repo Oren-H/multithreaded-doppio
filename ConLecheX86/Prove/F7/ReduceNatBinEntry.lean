@@ -16,31 +16,31 @@ variable (V : KView) [XHost] (K : EnvV → Nat → Bool → KnotH)
 /-- `jbe` not taken: the flag is at least 9. -/
 theorem fl_ge9 {F : Nat} (hF : F < 32) (h : (8#32).ult (BitVec.ofNat 32 F) = true) : 9 ≤ F := by
   simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at h
-  omega
+  lia
 
 /-- `jbe` taken: the flag is at most 8, so the name is no operation. -/
 theorem fl_le8 {F : Nat} (hF : F < 32) (h : (8#32).ult (BitVec.ofNat 32 F) = false) : F ≤ 8 := by
   simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_ofNat] at h
-  omega
+  lia
 
 /-- `ja` not taken: the flag is at most 22. -/
 theorem fl_le22 {F : Nat} (hF : F < 32) (h9 : 9 ≤ F)
     (h : (14#32).ult (BitVec.ofNat 32 F - 8#32) = false) : F ≤ 22 := by
   simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_sub,
     BitVec.toNat_ofNat] at h
-  omega
+  lia
 
 /-- `ja` taken: the flag is over 22, so the name is no operation. -/
 theorem fl_gt22 {F : Nat} (hF : F < 32) (h9 : 9 ≤ F)
     (h : (14#32).ult (BitVec.ofNat 32 F - 8#32) = true) : 22 < F := by
   simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_sub, BitVec.toNat_ofNat] at h
-  omega
+  lia
 
 /-- The same code after the two subtractions were folded into one and the word was widened:
 `movl %eax, %ebx` keeps it in the low half. -/
 theorem flag_code9 {F : Nat} (hF : F < 32) (h9 : 9 ≤ F) :
     (BitVec.setWidth 64 (BitVec.ofNat 32 F - 9#32)).toNat = F - 9 := by
   simp only [BitVec.toNat_setWidth, BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 end ConLecheX86.Prove.F7.ReduceNat

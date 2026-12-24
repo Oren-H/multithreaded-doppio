@@ -62,7 +62,7 @@ theorem r_entry_p4 (hT1 : r_entry_T1) (hT2 : r_entry_T2) (hT3 : r_entry_T3) : r_
     have := hltT.2.1
     have h32 := fld32_ltF (x4.env.ews.getD (Store.fld (x4.env.ews.getD (oT' + 1) 0#64) 32 32) 0#64) 0
     simp only [ConLecheX86.Prove.Env.u32At, ConLecheX86.Prove.Store.fld] at this
-    omega
+    lia
   rcases hOr with ⟨hbe, hwe, hle⟩ | ⟨hbe, hwe, hle⟩
   ·
     have hbC : base = x4.env.eb := by rw [henv4]; exact hbe

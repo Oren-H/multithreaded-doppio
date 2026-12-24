@@ -58,7 +58,7 @@ theorem lrK_of_instLrK (M : LMap) {L2 : Lim2} (L : WholeLaws L2) {nd : Nat} (hnd
       · have e1 := decodeLList_length k2
         have e2 := ConLecheX86.Link.M3c.PropRdL.decNs_length g3
         show usL.length = cv.lps.length
-        omega
+        lia
       · rcases Nat.eq_zero_or_pos y.a.cs.length with h0 | h0
         · rw [h0] at hlbr
           rw [show lbrCut y.σ.store (⟨y.a.L, y.a.e, y.a.top, y.a.cs⟩ : LrA).t 0 = true from hz hlbr] at hop

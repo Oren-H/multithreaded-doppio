@@ -116,7 +116,7 @@ theorem lsnode {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Na
   have htop : img.top = st.top := hok.top
   have hu : (Node.ls us).units = 2 * (2 + (us.length + 1) / 2) := rfl
   rw [hu] at hsp
-  refine ⟨by simp only [Handle] at *; omega, ?_, ?_⟩
+  refine ⟨by simp only [Handle] at *; lia, ?_, ?_⟩
   · intro i hi
     rw [hfo.2 i hi, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]
   · simp only [Store.Decodes, Store.decodeLs, hv] at hdec
@@ -131,7 +131,7 @@ theorem vs_place {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {us :
     ConLecheX86.F2.Prove.F5c.ULoc.Holds img.us img.top [] n vs (.arena (us + 4)) ∧
       ∀ v ∈ vs.take n, (st.decodeL v).isSome := by
   obtain ⟨h1, h2, h3⟩ := lsnode hok hv
-  exact ⟨⟨by omega, fun i hi => h2 i (by omega)⟩, fun v hv' => h3 v (List.mem_of_mem_take hv')⟩
+  exact ⟨⟨by lia, fun i hi => h2 i (by lia)⟩, fun v hv' => h3 v (List.mem_of_mem_take hv')⟩
 
 theorem decode_of_live {st : Store} (hwf : st.WF) {h : Handle} (hl : LiveE st h) : (st.decodeE h).isSome := by
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp (show (st.viewE? h).isSome = true from hl)
@@ -141,7 +141,7 @@ theorem decode_of_live {st : Store} (hwf : st.WF) {h : Handle} (hl : LiveE st h)
 
 theorem u32Of_at (ws : List (BitVec 64)) (p m : Nat) : u32Of ws (2 * p + 1 + m) = u32At ws p (m + 1) := by
   unfold u32Of u32At ConLecheX86.Prove.Store.fld
-  rw [show (2 * p + 1 + m) / 2 = p + (m + 1) / 2 by omega, show (2 * p + 1 + m) % 2 = (m + 1) % 2 by omega]
+  rw [show (2 * p + 1 + m) / 2 = p + (m + 1) / 2 by lia, show (2 * p + 1 + m) % 2 = (m + 1) % 2 by lia]
   rfl
 
 theorem map_ofNat_toNat : ∀ vs : List (BitVec 32), (vs.map BitVec.toNat).map (BitVec.ofNat 32) = vs
@@ -234,7 +234,7 @@ theorem ks_place {E : EnvImg} {st : Store} {fe : EnvV} {img : StoreImg2} (hr : C
     have hA4 : (A + 4#64).toNat ≤ A.toNat + 4 := by
       rw [BitVec.toNat_add]; exact Nat.le_trans (Nat.mod_le _ _) (by simp)
     refine ⟨.buf (A + 4#64) (ks.map (BitVec.ofNat 32)), envRO E ∗ (A ↦₃₂ᵣ BitVec.ofNat 32 ks.length), ?_,
-      ⟨by rw [List.length_map]; omega, by rw [List.length_map]; omega, ?_⟩, hrdi, ?_⟩
+      ⟨by rw [List.length_map]; lia, by rw [List.length_map]; lia, ?_⟩, hrdi, ?_⟩
     · show envRO E ∗ ConLecheX86.Prove.F11.LpsRO A ks ⊢ _
       unfold ConLecheX86.Prove.F11.LpsRO
       refine Entails.trans (Entails.of_eq (sepConj_comm _ _)) ?_
@@ -251,9 +251,9 @@ theorem ks_place {E : EnvImg} {st : Store} {fe : EnvV} {img : StoreImg2} (hr : C
     · show RdOK (A + 4#64) (4 * (ks.map (BitVec.ofNat 32)).length)
       intro j hj
       rw [List.length_map] at hj
-      have := hrd (j + 4) (by omega)
+      have := hrd (j + 4) (by lia)
       have e : ((A + 4#64).toNat + j) % 2 ^ 64 = (A.toNat + (j + 4)) % 2 ^ 64 := by
-        simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+        simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
       rw [e]; exact this
   | env A =>
     obtain ⟨p, hp⟩ := hxa A rfl
@@ -261,22 +261,22 @@ theorem ks_place {E : EnvImg} {st : Store} {fe : EnvV} {img : StoreImg2} (hr : C
     have hrdi' : rdi = A + 4#64 := hrdi
     have hoff : BitVec.ofNat 64 (8 * p) + 4#64 = BitVec.ofNat 64 (4 * (2 * p + 1)) := by
       change BitVec.ofNat 64 (8 * p) + BitVec.ofNat 64 4 = _
-      rw [BitVec.ofNat_add_ofNat]; congr 1; omega
+      rw [BitVec.ofNat_add_ofNat]; congr 1; lia
     rcases hp with ⟨hA, hl1, hl2, hl3⟩ | ⟨hA, hl1, hl2, hl3⟩
-    · refine ⟨.ro E.eb E.ews (2 * p + 1), E.rb ↦₆₄ᵣ* E.rws, ?_, ⟨?_, by have := hr.eb_geom.2; omega, ?_⟩, ?_,
+    · refine ⟨.ro E.eb E.ews (2 * p + 1), E.rb ↦₆₄ᵣ* E.rws, ?_, ⟨?_, by have := hr.eb_geom.2; lia, ?_⟩, ?_,
         RdOK.of_wr he.1⟩
       · exact Entails.of_eq (by show (envRO E ∗ emp) = _; rw [sepConj_emp]; rfl)
-      · have := hr.et_le; unfold listWords at hl1; omega
+      · have := hr.et_le; unfold listWords at hl1; lia
       · intro i hi
-        rw [u32Of_at, hl3 i (by omega), List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega),
+        rw [u32Of_at, hl3 i (by lia), List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia),
           Option.getD_some]
       · rw [hrdi', hA, BitVec.add_assoc, hoff]; rfl
-    · refine ⟨.ro E.rb E.rws (2 * p + 1), E.eb ↦₆₄ᵣ* E.ews, ?_, ⟨?_, by have := hr.rb_geom.2; omega, ?_⟩, ?_,
+    · refine ⟨.ro E.rb E.rws (2 * p + 1), E.eb ↦₆₄ᵣ* E.ews, ?_, ⟨?_, by have := hr.rb_geom.2; lia, ?_⟩, ?_,
         RdOK.of_wr he.2.2.2⟩
       · exact Entails.of_eq (by show (envRO E ∗ emp) = _; rw [sepConj_emp]; unfold envRO; rw [sepConj_comm]; rfl)
-      · have := hr.rt_le; unfold listWords at hl1; omega
+      · have := hr.rt_le; unfold listWords at hl1; lia
       · intro i hi
-        rw [u32Of_at, hl3 i (by omega), List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega),
+        rw [u32Of_at, hl3 i (by lia), List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia),
           Option.getD_some]
       · rw [hrdi', hA, BitVec.add_assoc, hoff]; rfl
 
@@ -456,8 +456,8 @@ theorem lift_x {nd : Nat} (hnd : 32 ≤ nd) (hF : ConLecheX86.F2.Prove.F5c.Lift.
   ·
     refine ⟨⟨hok, hF.enter htok (show ConLecheX86.F2.Prove.F7.EnvOKW a.fe a.σ.store a.x.img a.x.env from henv).decls, ⟨rfl, hkH, hvH, hvD, by simp [gh, nl]⟩, hk'.walkLen, hwrap, hk'.stamps⟩,
       ⟨hkd, ?_, hrdx⟩, ?_, ?_, hlim,
-      (by show a.lo.toNat + 32 ≤ t.noMem.regs.rsp.toBitVec.toNat; omega)⟩
-    · have h8 : ∀ u : Nat, 4 * u + 16 = 4 * (u + 4) := fun u => by omega
+      (by show a.lo.toNat + 32 ≤ t.noMem.regs.rsp.toBitVec.toNat; lia)⟩
+    · have h8 : ∀ u : Nat, 4 * u + 16 = 4 * (u + 4) := fun u => by lia
       rw [hrsi, h8 a.a.us] <;> rfl
     · show t.noMem.regs.rcx.toBitVec.toNat < 2 ^ 32
       rw [hrcx]; exact ConLecheX86.F2.Prove.F7.LiveE.lt32 hok.wf2 hlive

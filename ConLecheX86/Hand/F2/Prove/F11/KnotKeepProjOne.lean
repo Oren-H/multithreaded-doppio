@@ -30,8 +30,8 @@ theorem kDeclKeep_twoWalksH (L : Lim2) (fe : EnvV) (eager : Bool) (sn : Handle) 
   split
   · exact kDeclKeep_pure _
   · refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_Red_appArgsArr _)) (fun _ => kDeclKeep_ite ?_ ?_)
-    · exact kDeclKeep_bind (kDeclKeep_Red_instRevRangeF2 _ _ _ _ _) (fun _ => kDeclKeep_pure _)
-    · exact kDeclKeep_bind (kDeclKeep_Red_instRevRangeF2 _ _ _ _ _) (fun _ => kDeclKeep_bind (kDeclKeep_putUMF2 _ _ _ _ _ _) (fun _ => kDeclKeep_reduceProjCoreHF2 _ _ _ _))
+    · exact kDeclKeep_bind (kDeclKeep_askRangeHF2 _ _ _ _) (fun _ => kDeclKeep_pure _)
+    · exact kDeclKeep_bind (kDeclKeep_askRangeHF2 _ _ _ _) (fun _ => kDeclKeep_bind (kDeclKeep_putUMF2 _ _ _ _ _ _) (fun _ => kDeclKeep_reduceProjCoreHF2 _ _ _ _))
 
 set_option maxHeartbeats 2000000 in
 /-- `projLazyAtOHF2`: as `projLazyAtHF2`, with the nodes of the one walk `LR`. -/
@@ -42,6 +42,7 @@ theorem kDeclKeep_projLazyAtOH (L : Lim2) {LR : Handle → Handle → Array Hand
   repeat' (first
     | with_reducible refine kDeclKeep_bind ?_ (fun _ => ?_)
     | with_reducible refine kDeclKeep_ite ?_ ?_
+    | with_reducible refine kDeclKeep_asks ?_
     | kleaf
     | with_reducible exact kDeclKeep_of_stateSame (kStateSame_levelsNilQH _)
     | with_reducible exact kDeclKeep_of_stateSame (kStateSame_probeU _ _ _ _)
@@ -53,8 +54,8 @@ theorem kDeclKeep_projLazyAtOH (L : Lim2) {LR : Handle → Handle → Array Hand
     | with_reducible exact kDeclKeep_twoWalksH _ _ _ _ _ _ _ _ _ _ _
     | with_reducible exact kDeclKeep_peelLamsH _ _
     | with_reducible exact kDeclKeep_reduceProjCoreHF2 _ _ _ _
-    | with_reducible exact kDeclKeep_Red_instRevRangeF2 _ _ _ _ _
-    | with_reducible exact kDeclKeep_xSeenH _
+    | with_reducible exact kDeclKeep_askRangeHF2 _ _ _ _
+    | with_reducible exact kDeclKeep_askSeenH _
     | with_reducible exact kDeclKeep_putUMF2 _ _ _ _ _ _
     | split)
 

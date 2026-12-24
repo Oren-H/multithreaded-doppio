@@ -40,8 +40,8 @@ theorem nr_tab_ns {k : Nat} (hk : XInfixAt code k) (LG : LGT) (room : Room)
   have hroom := wK.room hLA hj
   have hdi' : s.regs.rdi.toBitVec = x.base + BitVec.ofNat 64 (off x.ls j + J) := hdi
   have r0 : X86WP.MemRd (Satisfies (LoopMem dc x R ra t q g s.regs.rsp.toBitVec)) s.regs.rdi.toBitVec .W64
-      (win x.L (off x.ls j + J)) := rd_at (off x.ls j + J) .W64 (by simp only [LoopMem]; xent) (by simp only [Width.bytes]; omega) hdi'
-  have k0 : RdOK s.regs.rdi.toBitVec 8 := RdOK.within hrL (by rw [hdi', off_toNat (by omega)]; omega)
+      (win x.L (off x.ls j + J)) := rd_at (off x.ls j + J) .W64 (by simp only [LoopMem]; xent) (by simp only [Width.bytes]; lia) hdi'
+  have k0 : RdOK s.regs.rdi.toBitVec 8 := RdOK.within hrL (by rw [hdi', off_toNat (by lia)]; lia)
   obtain ⟨hnam, hlim⟩ : Tab (NumGood p.names.size (nmAt q.ids)) 10 g.km g.vm ∧ (g.lim = 0#64 ∨ g.lim = 8#64) := by
     have := hst; unfold gNorm at this; split at this <;> exact ⟨this.nam, this.lim⟩
   have hlk : g.km.length = 1024 := hnam.lk
@@ -51,23 +51,23 @@ theorem nr_tab_ns {k : Nat} (hk : XInfixAt code k) (LG : LGT) (room : Room)
   generalize hw : win x.L (off x.ls j + J) = w at r0 hsl ⊢
   have hI1 : ((11400714819323198485#64 * w) >>> 54).toNat = slot 10 w := slot10_toNat w
   have a1 : RdOK (s.regs.r14.toBitVec + (11400714819323198485#64 * w) >>> 54 * 8#64 + 2162688#64) 8 := by
-    rw [tab_adr hI1 8 2162688 (by omega) (by decide)]; exact rdTab_rd hwT _ 8 (by omega) (by omega)
+    rw [tab_adr hI1 8 2162688 (by lia) (by decide)]; exact rdTab_rd hwT _ 8 (by lia) (by lia)
   have a2 : RdOK (s.regs.r14.toBitVec + (11400714819323198485#64 * w) >>> 54 * 8#64 + 2195460#64) 4 := by
-    rw [tab_adr hI1 8 2195460 (by omega) (by decide)]; exact rdTab_rd hwT _ 4 (by omega) (by omega)
+    rw [tab_adr hI1 8 2195460 (by lia) (by decide)]; exact rdTab_rd hwT _ 4 (by lia) (by lia)
   have a3 : RdOK (s.regs.r14.toBitVec + (11400714819323198485#64 * w) >>> 54 * 8#64 + 2195456#64) 4 := by
-    rw [tab_adr hI1 8 2195456 (by omega) (by decide)]; exact rdTab_rd hwT _ 4 (by omega) (by omega)
+    rw [tab_adr hI1 8 2195456 (by lia) (by decide)]; exact rdTab_rd hwT _ 4 (by lia) (by lia)
   have b1 : PLift (X86WP.MemRd (Satisfies (LoopMem dc x R ra t q g s.regs.rsp.toBitVec))
       (s.regs.r14.toBitVec + (11400714819323198485#64 * w) >>> 54 * 8#64 + 2162688#64) .W64 (g.km.getD (slot 10 w) 0#64)) := ⟨
     rd64_place (a := t.regs.r14.toBitVec + 2162688#64) (by simp only [LoopMem, RdCells]; xent)
-      (by rw [← h14]; exact tab_place hI1 8 2162688 2162688 _ (by omega) (by decide) (by omega)) (by omega)⟩
+      (by rw [← h14]; exact tab_place hI1 8 2162688 2162688 _ (by lia) (by decide) (by lia)) (by lia)⟩
   have b2 : PLift (X86WP.MemRd (Satisfies (LoopMem dc x R ra t q g s.regs.rsp.toBitVec))
       (s.regs.r14.toBitVec + (11400714819323198485#64 * w) >>> 54 * 8#64 + 2195460#64) .W32 (g.vm.getD (2 * slot 10 w + 1) 0#32)) := ⟨
     rd32_place (a := t.regs.r14.toBitVec + 2195456#64) (by simp only [LoopMem, RdCells]; xent)
-      (by rw [← h14]; exact tab_place hI1 8 2195460 2195456 _ (by omega) (by decide) (by omega)) (by omega) (by omega)⟩
+      (by rw [← h14]; exact tab_place hI1 8 2195460 2195456 _ (by lia) (by decide) (by lia)) (by lia) (by lia)⟩
   have b3 : PLift (X86WP.MemRd (Satisfies (LoopMem dc x R ra t q g s.regs.rsp.toBitVec))
       (s.regs.r14.toBitVec + (11400714819323198485#64 * w) >>> 54 * 8#64 + 2195456#64) .W32 (g.vm.getD (2 * slot 10 w) 0#32)) := ⟨
     rd32_place (a := t.regs.r14.toBitVec + 2195456#64) (by simp only [LoopMem, RdCells]; xent)
-      (by rw [← h14]; exact tab_place hI1 8 2195456 2195456 _ (by omega) (by decide) (by omega)) (by omega) (by omega)⟩
+      (by rw [← h14]; exact tab_place hI1 8 2195456 2195456 _ (by lia) (by decide) (by lia)) (by lia) (by lia)⟩
   clear hwT
   simp only [LoopMem] at r0 b1 b2 b3 ⊢
   xstep 5
@@ -80,7 +80,7 @@ theorem nr_tab_ns {k : Nat} (hk : XInfixAt code k) (LG : LGT) (room : Room)
       show (11400714819323198485#64 * w) >>> 54 = _
       rw [hw]
       apply BitVec.eq_of_toNat_eq
-      rw [hI1, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+      rw [hI1, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
     · exact hm
   · clear b1 b1'
     have b2' := b2.down
@@ -89,21 +89,21 @@ theorem nr_tab_ns {k : Nat} (hk : XInfixAt code k) (LG : LGT) (room : Room)
     have b3' := b3.down
     xrun hk stops ["ps_lines__ns_pre"]
     rename_i hkey
-    have hlk' : slot 10 w < g.km.length := by omega
+    have hlk' : slot 10 w < g.km.length := by lia
     have hgood := hnam.look (t := w) (v := g.vm.getD (2 * slot 10 w) 0#32) (n := g.vm.getD (2 * slot 10 w + 1) 0#32)
       (by rw [List.getElem?_eq_getElem hlk']; rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlk'] at hkey
           exact congrArg some hkey.symm)
-      (by rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl)
-      (by rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl)
+      (by rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia)]; rfl)
+      (by rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia)]; rfl)
     rw [← hw] at hgood
-    obtain ⟨d, i, hd, hn, hnum, hi, hv⟩ := hgood.at (by omega)
-    obtain ⟨sP, g2, g3, g4⟩ := wK.num hnum (by omega)
+    obtain ⟨d, i, hd, hn, hnum, hi, hv⟩ := hgood.at (by lia)
+    obtain ⟨sP, g2, g3, g4⟩ := wK.num hnum (by lia)
     xcut (.pre none g r10 (J + d) sI sP i)
     · refine ⟨NmIn.same hI0 rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl rfl, hK, g2, g4, hi, ?_, ?_⟩
       · show s.regs.rdi.toBitVec + BitVec.setWidth 64 (g.vm.getD (2 * slot 10 w + 1) 0#32) = _
         rw [hw] at hn
         rw [hn, hdi', show BitVec.setWidth 64 (BitVec.ofNat 32 d) = BitVec.ofNat 64 d by
-          apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega, BitVec.add_assoc,
+          apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia, BitVec.add_assoc,
           BitVec.ofNat_add_ofNat, Nat.add_assoc]
       · show BitVec.setWidth 64 (g.vm.getD (2 * slot 10 w) 0#32) = _
         rw [hw] at hv
@@ -131,9 +131,9 @@ theorem nr_miss_ns {k : Nat} (hk : XInfixAt code k) (LG : LGT) (room : Room)
   have hrL := hI.1.1.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   have hLlt := hLA.2.2.2
   have h6 := wK.le hLA hj
-  have hb := in_bytes hLA hj h6 (show 8 ≤ 64 by omega)
+  have hb := in_bytes hLA hj h6 (show 8 ≤ 64 by lia)
   have hinv : LineInv (fldA x j J).L := lineInv_in hLA hj h6
-  have hrA : X86WP.RdOK (fldA x j J).p (fldA x j J).L.length := rd_sub hrL (by omega) hLlt
+  have hrA : X86WP.RdOK (fldA x j J).p (fldA x j J).L.length := rd_sub hrL (by lia) hLlt
   have H : ReadH (.of "ns_rd") (fldA x j J) (TabB_ns LG room dc x t j p q g r10 J sI)
       (LoopMem dc x R ra t q g)
       ((ncuts LG room dc x R ra t j p q g0).Tgt (fun st => Runs st.pc st.data T) (2 ^ 64 + 3)) :=

@@ -18,7 +18,7 @@ theorem zext32_32 (v : BitVec 32) : BitVec.setWidth 32 (BitVec.setWidth 64 v) = 
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth]
   have := v.isLt
-  omega
+  lia
 
 variable [XHost]
 
@@ -33,7 +33,7 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
   obtain ⟨hwS, hwB, hwA, hwL, hwP⟩ := hacc
   obtain ⟨hf2, hfw, hf32⟩ := kid_facts2 hok hfd
   obtain ⟨ha2, haw, ha32⟩ := kid_facts2 hok had
-  have hsl := bin_slot_facts .pi hok (by omega)
+  have hsl := bin_slot_facts .pi hok (by lia)
   have hws : x.img.us.length ≤ 2 ^ 32 := hok.arena.len ▸ hok.wf2.cap_le
   have hwT : WrOK s.regs.r8.toBitVec (4 * x.img.tpi.n) := by rw [hr8]; exact hwP.1
   simp only [StoreCells2, HotCellsLam2, HotCellsPi2, HotCellsApp2, HotCells]
@@ -49,13 +49,13 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
     rw [zext_toNat]; exact hv3'
   have hslot : x.img.tpi.slot (slotAt x d) = (BitVec.setWidth 64 v).toNat := by
     rw [zext_toNat, ← hv, hi]; rfl
-  have raS := RdOK.of_wr (FixRun.acc_unit0 (n := 4) (idx := s.regs.rdx.toBitVec) hwT (by omega))
+  have raS := RdOK.of_wr (FixRun.acc_unit0 (n := 4) (idx := s.regs.rdx.toBitVec) hwT (by lia))
   have raK : RdOK (s.regs.r15.toBitVec + BitVec.setWidth 64 v * 4#64 + 4#64) 8 :=
-    ConLecheX86.F2.Store.Given.acc_unit 4 8 hwB (by omega) (by omega)
-  refine FixRun.wpS_rdU (HotRun.rd_slotU (a := s.regs.r8.toBitVec) (idx := s.regs.rdx.toBitVec) (vs := x.img.tpi.slots) (by xent) (by omega))
+    ConLecheX86.F2.Store.Given.acc_unit 4 8 hwB (by lia) (by lia)
+  refine FixRun.wpS_rdU (HotRun.rd_slotU (a := s.regs.r8.toBitVec) (idx := s.regs.rdx.toBitVec) (vs := x.img.tpi.slots) (by xent) (by lia))
     (fun rdS => ?_)
   rw [hv] at rdS
-  refine FixRun.wpS_rdU (HotRun.rd_keyU (a := s.regs.r15.toBitVec) (idx := BitVec.setWidth 64 v) (us := x.img.us) (by xent) (by omega))
+  refine FixRun.wpS_rdU (HotRun.rd_keyU (a := s.regs.r15.toBitVec) (idx := BitVec.setWidth 64 v) (us := x.img.us) (by xent) (by lia))
     (fun rdK => ?_)
   xstep 4
   ·
@@ -68,7 +68,7 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
       rw [hr8] at hm
       xsep hm
     · show 0 < 2 * (seqLen x.img.tpi - d) + 1
-      omega
+      lia
   ·
     have hnz : (v == 0#32) = false := by assumption
     xrun hk
@@ -90,7 +90,7 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
         rw [hr8] at hm
         xsep hm
       · show 2 * (seqLen x.img.tpi - (d + 1)) + 1 < 2 * (seqLen x.img.tpi - d) + 1
-        omega
+        lia
     ·
       have hu : u64At x.img.us ((BitVec.setWidth 64 (v)).toNat + 1) = s.regs.r9.toBitVec := by assumption
       have hnz' : x.img.tpi.slot (slotAt x d) ≠ 0 := by
@@ -121,7 +121,7 @@ theorem r_look {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
   obtain ⟨hwS, hwB, hwA, hwL, hwP⟩ := hacc
   obtain ⟨hf2, hfw, hf32⟩ := kid_facts2 hok hfd
   obtain ⟨ha2, haw, ha32⟩ := kid_facts2 hok had
-  have hsl := bin_slot_facts .pi hok (by omega)
+  have hsl := bin_slot_facts .pi hok (by lia)
   have hws : x.img.us.length ≤ 2 ^ 32 := hok.arena.len ▸ hok.wf2.cap_le
   have hwT : WrOK s.regs.r8.toBitVec (4 * x.img.tpi.n) := by rw [hr8]; exact hwP.1
   simp only [StoreCells2, HotCellsLam2, HotCellsPi2, HotCellsApp2, HotCells]
@@ -137,13 +137,13 @@ theorem r_look {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
     rw [zext_toNat]; exact hv3'
   have hslot : x.img.tpi.slot (slotAt x d) = (BitVec.setWidth 64 v).toNat := by
     rw [zext_toNat, ← hv, hi]; rfl
-  have raS := RdOK.of_wr (FixRun.acc_unit0 (n := 4) (idx := s.regs.rdx.toBitVec) hwT (by omega))
+  have raS := RdOK.of_wr (FixRun.acc_unit0 (n := 4) (idx := s.regs.rdx.toBitVec) hwT (by lia))
   have raK : RdOK (s.regs.r15.toBitVec + BitVec.setWidth 64 v * 4#64 + 4#64) 8 :=
-    ConLecheX86.F2.Store.Given.acc_unit 4 8 hwB (by omega) (by omega)
-  refine FixRun.wpS_rdU (HotRun.rd_slotU (a := s.regs.r8.toBitVec) (idx := s.regs.rdx.toBitVec) (vs := x.img.tpi.slots) (by xent) (by omega))
+    ConLecheX86.F2.Store.Given.acc_unit 4 8 hwB (by lia) (by lia)
+  refine FixRun.wpS_rdU (HotRun.rd_slotU (a := s.regs.r8.toBitVec) (idx := s.regs.rdx.toBitVec) (vs := x.img.tpi.slots) (by xent) (by lia))
     (fun rdS => ?_)
   rw [hv] at rdS
-  refine FixRun.wpS_rdU (HotRun.rd_keyU (a := s.regs.r15.toBitVec) (idx := BitVec.setWidth 64 v) (us := x.img.us) (by xent) (by omega))
+  refine FixRun.wpS_rdU (HotRun.rd_keyU (a := s.regs.r15.toBitVec) (idx := BitVec.setWidth 64 v) (us := x.img.us) (by xent) (by lia))
     (fun rdK => ?_)
   xstep 4
   ·
@@ -156,7 +156,7 @@ theorem r_look {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
       rw [hr8] at hm
       xsep hm
     · show 0 < 2 * (seqLen x.img.tpi - d)
-      omega
+      lia
   ·
     have hnz : (v == 0#32) = false := by assumption
     xrun hk
@@ -174,7 +174,7 @@ theorem r_look {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
         rw [hr8] at hm
         xsep hm
       · show 2 * (seqLen x.img.tpi - (d + 1)) + 1 < 2 * (seqLen x.img.tpi - d)
-        omega
+        lia
     ·
       have hu : u64At x.img.us ((BitVec.setWidth 64 (v)).toNat + 1) = s.regs.r9.toBitVec := by assumption
       have hnz' : x.img.tpi.slot (slotAt x d) ≠ 0 := by
@@ -208,7 +208,7 @@ theorem r_pn {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int
     intro e he
     rcases Nat.lt_or_ge e d with h | h
     · exact hprev0 e h
-    · have : e = d := by omega
+    · have : e = d := by lia
       subst this; exact hcur
   have hc : BitVec.setWidth 32 s.regs.rcx.toBitVec - 1#32 = left (d + 1) := by rw [hcx]; exact left_succ d
   simp only [StoreCells2, HotCellsLam2, HotCellsPi2, HotCellsApp2, HotCells]
@@ -223,9 +223,9 @@ theorem r_pn {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int
     have h16 := (left_low4 _).mp h16'
     have hn : d + 1 < 528 := by
       refine Nat.lt_of_not_le fun h => ?_
-      have := (left_above h16 (Nat.succ_pos d) (by omega)).mpr h
+      have := (left_above h16 (Nat.succ_pos d) (by lia)).mpr h
       simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at ha
-      omega
+      lia
     have hr : s.regs.r11.toBitVec * 11400714819323198485#64 = runKey (Way.bin.base x.k) (d + 1) := by
       rw [H11 (), BitVec.mul_comm]; exact runKey_far _ h16 hn
     have hf : (BitVec.ofInt 64 ((BitVec.unsigned (s.regs.r11.toBitVec * 11400714819323198485#64) *
@@ -240,21 +240,21 @@ theorem r_pn {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int
     · simp only [StoreCells2, HotCellsLam2, HotCellsPi2, HotCellsApp2, HotCells]
       exact hm
     · show 2 * (seqLen x.img.tpi - (d + 1)) < 2 * (seqLen x.img.tpi - (d + 1)) + 1
-      omega
+      lia
   ·
     have h16' : BitVec.setWidth 8 (left (d + 1)) &&& 7#8 = 0#8 := by with_reducible assumption
     have ha : (512#32).ult (left (d + 1)) = true := by with_reducible assumption
     have h16 := (left_low4 _).mp h16'
     have hn : 528 ≤ d + 1 := by
-      refine (left_above h16 (Nat.succ_pos d) (by omega)).mp ?_
+      refine (left_above h16 (Nat.succ_pos d) (by lia)).mp ?_
       simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at ha
-      omega
+      lia
     xcut (.look (d + 1))
     · exact ⟨⟨⟨hsp, hsaved, hdf, hkept, hdi, hsi, hdx, hr8, hok.tpi.on_step hrax0 (Or.inr hn), hd, hprev⟩, (H11 ()).trans (runKey_on _ (Or.inr hn)).symm, zext32_32 _⟩, hacc, hrS, hnb⟩
     · simp only [StoreCells2, HotCellsLam2, HotCellsPi2, HotCellsApp2, HotCells]
       exact hm
     · show 2 * (seqLen x.img.tpi - (d + 1)) < 2 * (seqLen x.img.tpi - (d + 1)) + 1
-      omega
+      lia
   ·
     have h16' : (BitVec.setWidth 8 (left (d + 1)) &&& 7#8 == 0#8) = false := by with_reducible assumption
     have h16 : (d + 1) % 8 ≠ 0 := fun h => by rw [(left_low4 _).mpr h] at h16'; exact absurd h16' (by decide)
@@ -263,7 +263,7 @@ theorem r_pn {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int
     · simp only [StoreCells2, HotCellsLam2, HotCellsPi2, HotCellsApp2, HotCells]
       exact hm
     · show 2 * (seqLen x.img.tpi - (d + 1)) < 2 * (seqLen x.img.tpi - (d + 1)) + 1
-      omega
+      lia
 
 set_option maxHeartbeats 4000000 in
 theorem r_miss {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int64)
@@ -296,7 +296,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
     have hcnt : (BitVec.ofNat 64 (x.img.tpi.limit - x.img.tpi.count)).ult 1#64 = false := by
       assumption
     have hl := hok.tpi.limit_lt
-    have hlim : x.img.tpi.count < x.img.tpi.limit := room_pos hcnt (by omega)
+    have hlim : x.img.tpi.count < x.img.tpi.limit := room_pos hcnt (by lia)
     have hroom : (BitVec.ofNat 64 (x.img.limit - 3)).ult (BitVec.ofNat 64 x.img.top) = false := by
       assumption
     have hlimw : x.img.limit = x.img.us.length := hok.limit.trans hok.arena.len.symm
@@ -307,13 +307,13 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
       have ht := hok.top
       have hli := hok.limit
       simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at hroom
-      omega
+      lia
     have htopN : (BitVec.ofNat 64 x.img.top).toNat = x.img.top := by
-      rw [BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_ofNat]; lia
     have hTW : WrOK (s.regs.r15.toBitVec + BitVec.ofNat 64 x.img.top * 4#64) (4 * (x.img.us.length - x.img.top)) := by
       first
-        | exact hwP.2.unit (by rw [BitVec.toNat_ofNat]; omega) hok.floor (by omega) hws
-        | (rw [hsaved.2.2.2.2.2]; exact hwP.2.unit (by rw [BitVec.toNat_ofNat]; omega) hok.floor (by omega) hws)
+        | exact hwP.2.unit (by rw [BitVec.toNat_ofNat]; lia) hok.floor (by lia) hws
+        | (rw [hsaved.2.2.2.2.2]; exact hwP.2.unit (by rw [BitVec.toNat_ofNat]; lia) hok.floor (by lia) hws)
     refine HotRun.wpS_hotPut (us := x.img.us) (vs := x.img.tpi.slots) (F := ?FF) (by xent) (by show WrOK (s.regs.r15.toBitVec + BitVec.ofNat 64 x.img.top * 4#64) (4 * (x.img.us.length - (BitVec.ofNat 64 x.img.top).toNat)); rw [htopN]; exact hTW) (by rw [hlen]; exact hwT)
       hwS hws (by show (BitVec.ofNat 64 x.img.top).toNat + 3 ≤ _; rw [htopN]; exact htop3)
       (by show s.regs.rdx.toBitVec.toNat < _; rw [hlen, hi]; exact hwl) ?_
@@ -322,11 +322,11 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
     xend
     rw [lea_sub32, rng3_eq] at hm
     rw [hdx, pack_loU, pack_hiU hf32, hdi, hA', htopN, hdrL3_fold 7 (by decide), hi,
-      sw32_ofNat (show x.img.top < 2 ^ 32 by omega),
+      sw32_ofNat (show x.img.top < 2 ^ 32 by lia),
       ofNat_add_ofNat, hr8, hsp,
-      hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, room_sub1 hlim (by omega)] at hm
+      hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, room_sub1 hlim (by lia)] at hm
     have hmiss := HotOKw.miss_bin2 .pi hok.wf hok.arena hok.tpi hf32 ha32 hnb hz' (fun e he => (hprev e he).2)
-    have hroom' : x.st.top + 3 ≤ x.st.cap := by rw [← hok.top, ← hok.limit]; omega
+    have hroom' : x.st.top + 3 ≤ x.st.cap := by rw [← hok.top, ← hok.limit]; lia
     obtain ⟨st', hmk, hok'⟩ := StoreImgOK2.miss_bin .pi (by decide) hok hfd had hmiss hroom' hz'
       (fun e he => (hprev e he).1) hlim (ConLecheX86.Hand.F2.HdrBin5.hdrPi5_ok hok.arena hfd had)
       (ConLecheX86.Hand.F2.HdrBin5.hdrPi5_fvr _ _ _)

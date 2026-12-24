@@ -2,7 +2,7 @@ module
 
 public import Doppio.Headline.Layer
 public import Doppio.Bytes.Binary.Parts.All
-import all ConLecheX86Text.Version26
+import all ConLecheX86Text.Version29
 import all ConLecheX86Text.PinData_7dff9c53
 import all Doppio.Start.Text
 
@@ -12,7 +12,7 @@ import all Doppio.Start.Text
 `Doppio.binaryLayer`: what the proof of the theorem takes of the binary (`Doppio/Headline/Layer.lean`). Every field is
 checked by Lean's kernel by evaluation on the bytes of `Doppio.binary`.
 
-Written by `checker/maker/bytes_layer.py`; not to be edited.
+Written by `bytes_layer.py`; not to be edited.
 -/
 
 @[expose] public section

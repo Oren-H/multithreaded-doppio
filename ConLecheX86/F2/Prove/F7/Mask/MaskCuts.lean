@@ -152,9 +152,9 @@ theorem frame40 {lo r : BitVec 64} (h : lo.toNat + 40 ≤ r.toNat) :
     memRegion lo (r.toNat - lo.toNat) = memRegion (r - 8#64) 8 ∗ (memRegion (r - 16#64) 8 ∗ (memRegion (r - 24#64) 8 ∗ (memRegion (r - 32#64) 8 ∗
       (memRegion (r - 40#64) 8 ∗ memRegion lo ((r - 40#64).toNat - lo.toNat))))) := by
   open ConLecheX86.F2.Prove.F7.ProjField in
-  rw [below (lo := lo) (r := r) (c := r) 0 8 (d := r - 8#64) (by simp) rfl (by omega), below (lo := lo) (r := r) (c := r - 8#64) 8 8 (d := r - 16#64) rfl rfl (by omega),
-    below (lo := lo) (r := r) (c := r - 16#64) 16 8 (d := r - 24#64) rfl rfl (by omega), below (lo := lo) (r := r) (c := r - 24#64) 24 8 (d := r - 32#64) rfl rfl (by omega),
-    below (lo := lo) (r := r) (c := r - 32#64) 32 8 (d := r - 40#64) rfl rfl (by omega)]
+  rw [below (lo := lo) (r := r) (c := r) 0 8 (d := r - 8#64) (by simp) rfl (by lia), below (lo := lo) (r := r) (c := r - 8#64) 8 8 (d := r - 16#64) rfl rfl (by lia),
+    below (lo := lo) (r := r) (c := r - 16#64) 16 8 (d := r - 24#64) rfl rfl (by lia), below (lo := lo) (r := r) (c := r - 24#64) 24 8 (d := r - 32#64) rfl rfl (by lia),
+    below (lo := lo) (r := r) (c := r - 32#64) 32 8 (d := r - 40#64) rfl rfl (by lia)]
 
 /-- **Where there is room, the area's words stand apart.** -/
 theorem mem_open {x : KArgs (KView.withEnv W) Handle} {R : SepProp} {ra : Int64} {b : BitVec 64} {mm : DataMem} (hr : Room hs x) (h : mm ⊨ Mem0 x R ra b) :
@@ -186,7 +186,7 @@ theorem lowered {m : Nat} {x : KArgs (KView.withEnv W) Handle} {g : G (KView.wit
   have hl := (hs.stk x.x).lim.isLt
   have hA : (areaAt hs x + 16384#64).toNat = (areaAt hs x).toNat + 16384 := by
     unfold Room at hroom
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hr1 := hs.krep_room h.rep
   have hr2 := hs.krep_setTop (areaAt hs x) h.rep
   refine ⟨?_, hg, hst⟩
@@ -194,7 +194,7 @@ theorem lowered {m : Nat} {x : KArgs (KView.withEnv W) Handle} {g : G (KView.wit
     rw [hr1, hst]
     show (hs.stk x.x).lim.toNat - (areaAt hs x + 16384#64).toNat + 16384 = (hs.stk x.x).lim.toNat - (areaAt hs x).toNat
     unfold Room at hroom
-    omega
+    lia
   unfold roomed
   rw [e]
   exact hr2

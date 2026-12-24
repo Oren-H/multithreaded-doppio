@@ -23,12 +23,12 @@ theorem ri32 {u : BitVec 32} {nm : Nat} (h : (BitVec.setWidth 64 u).toNat = nm) 
     (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 64 u))).toNat = nm := by
   have := u.isLt
   simp only [BitVec.toNat_setWidth] at h ⊢
-  omega
+  lia
 
 theorem slot_eq2 {u : BitVec 32} {nm : Nat} {hs : List (BitVec 32)} {j : Nat}
     (hri : (BitVec.setWidth 64 u).toNat = nm) (hq : u = hs.getD j 0#32) : nm = (hs.getD j 0#32).toNat := by
   have := u.isLt
-  rw [← hri, ← hq, BitVec.toNat_setWidth]; omega
+  rw [← hri, ← hq, BitVec.toNat_setWidth]; lia
 
 theorem slot_ne2 {u : BitVec 32} {nm : Nat} {hs : List (BitVec 32)} {j : Nat}
     (hri : (BitVec.setWidth 64 u).toNat = nm) (hq : (u == hs.getD j 0#32) = false) :
@@ -36,7 +36,7 @@ theorem slot_ne2 {u : BitVec 32} {nm : Nat} {hs : List (BitVec 32)} {j : Nat}
   have := u.isLt
   simp only [beq_eq_false_iff_ne, ne_eq] at hq
   intro h; apply hq; apply BitVec.eq_of_toNat_eq
-  rw [← h, ← hri, BitVec.toNat_setWidth]; omega
+  rw [← h, ← hri, BitVec.toNat_setWidth]; lia
 
 variable [I : IndCtx RState] (hI : ILaw I)
 include hI

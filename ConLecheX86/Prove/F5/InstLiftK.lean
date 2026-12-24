@@ -88,7 +88,7 @@ theorem range_eq {t : MachineData} {top : BitVec 64} {n : Nat} (hsi : t.regs.rsi
   congr 1
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_mul, BitVec.toNat_ofNat, hdx]
-  omega
+  lia
 
 /-! ## The knot form -/
 

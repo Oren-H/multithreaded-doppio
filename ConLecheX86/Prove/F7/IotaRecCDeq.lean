@@ -38,10 +38,10 @@ theorem nidx_args_len {st : Store} : ∀ (h : Nat) {acc L : List Handle},
         have hf' := Nat.lt_iff_add_one_le.1 hf
         have := ih f hf hL
         simp only [List.length_cons] at this
-        omega
+        lia
       · cases hL
     · cases hL
-      omega
+      lia
     · cases hL
 
 omit [XHost] in
@@ -59,9 +59,9 @@ theorem nidx_words32_region (a : BitVec 64) (cs : List (BitVec 32)) (h : 4 * cs.
     exact SepProp.entails_refl _
   | cons w cs ih =>
     rw [ConLecheX86.Prove.Store.pointsToWords32_cons, List.length_cons,
-      show 4 * (cs.length + 1) = 4 + 4 * cs.length by omega,
-      memRegion_split a 4 (4 * cs.length) (by simp only [List.length_cons] at h; omega)]
-    exact sepConj_mono (nidx_pts32_region a w) (ih (a + 4#64) (by simp only [List.length_cons] at h; omega))
+      show 4 * (cs.length + 1) = 4 + 4 * cs.length by lia,
+      memRegion_split a 4 (4 * cs.length) (by simp only [List.length_cons] at h; lia)]
+    exact sepConj_mono (nidx_pts32_region a w) (ih (a + 4#64) (by simp only [List.length_cons] at h; lia))
 
 omit [XHost] in
 theorem nidx_end_any {m : DataMem} {P R X : SepProp} (hm : m ⊨ P) (he : P ⊢ R ∗ X) : m ⊨ anyHeap ∗ R :=
@@ -72,7 +72,7 @@ theorem nidx_end_any {m : DataMem} {P R X : SepProp} (hm : m ⊨ P) (he : P ⊢ 
 theorem nidx_area {lo r r' : BitVec 64} (h : StackArea lo r) (h1 : lo.toNat ≤ r'.toNat) (h2 : r'.toNat ≤ r.toNat) :
     StackArea lo r' := by
   obtain ⟨_, hr, hw⟩ := h
-  exact ⟨h1, by omega, hw.within (by rw [BitVec.sub_self, BitVec.toNat_zero]; omega)⟩
+  exact ⟨h1, by lia, hw.within (by rw [BitVec.sub_self, BitVec.toNat_zero]; lia)⟩
 
 omit [XHost] in
 /-- Replace a part `A` of an assertion by a weaker `B`. -/
@@ -83,8 +83,8 @@ theorem deqmin_rep {P Q A B F : SepProp} (h : A ⊢ B) (h1 : P ⊢ A ∗ F) (h2 
 theorem deqmin_area {lo r r' : BitVec 64} (ha : StackArea lo r) (h1 : lo.toNat ≤ r'.toNat)
     (h2 : r'.toNat ≤ r.toNat) : StackArea lo r' := by
   obtain ⟨_, h8, hw⟩ := ha
-  refine ⟨h1, by omega, hw.within ?_⟩
-  rw [BitVec.sub_self, BitVec.toNat_zero]; omega
+  refine ⟨h1, by lia, hw.within ?_⟩
+  rw [BitVec.sub_self, BitVec.toNat_zero]; lia
 
 omit [XHost] in
 /-- Any assertion beside the caller's frame weakens to `anyHeap`. -/
@@ -110,9 +110,9 @@ theorem deqmin_w32 (a : BitVec 64) (cs : List (BitVec 32)) (h : 4 * cs.length �
     exact SepProp.entails_refl _
   | cons w cs ih =>
     rw [ConLecheX86.Prove.Store.pointsToWords32_cons, List.length_cons,
-      show 4 * (cs.length + 1) = 4 + 4 * cs.length by omega,
-      memRegion_split a 4 (4 * cs.length) (by simp only [List.length_cons] at h; omega)]
-    exact sepConj_mono (deqmin_pts32 a w) (ih (a + 4#64) (by simp only [List.length_cons] at h; omega))
+      show 4 * (cs.length + 1) = 4 + 4 * cs.length by lia,
+      memRegion_split a 4 (4 * cs.length) (by simp only [List.length_cons] at h; lia)]
+    exact sepConj_mono (deqmin_pts32 a w) (ih (a + 4#64) (by simp only [List.length_cons] at h; lia))
 
 omit [XHost] in
 theorem deqmin_cat {a c : BitVec 64} {i j : Nat} (hc : a + BitVec.ofNat 64 i = c) (hij : i + j ≤ 2 ^ 64) :
@@ -129,9 +129,9 @@ omit [XHost] in
 /-- `(a << 32) | b` of two 32-bit values. -/
 theorem deqmin_shl_or (a b : BitVec 64) (ha : a.toNat < 2 ^ 32) (hb : b.toNat < 2 ^ 32) :
     ((a <<< 32) ||| b).toNat = b.toNat + 2 ^ 32 * a.toNat := by
-  rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, Nat.mod_eq_of_lt (by rw [Nat.shiftLeft_eq]; omega),
+  rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, Nat.mod_eq_of_lt (by rw [Nat.shiftLeft_eq]; lia),
     ← Nat.shiftLeft_add_eq_or_of_lt hb, Nat.shiftLeft_eq]
-  omega
+  lia
 
 /-- A step under a weaker memory. -/
 theorem deqmin_ent {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}

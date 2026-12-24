@@ -31,6 +31,6 @@ theorem fdr_shape_sum {p : BlockShape} {hdr : List (BitVec 64)} (hk : ShK p hdr)
   have e2 : (BitVec.setWidth 64 (lo32 hdr 0)).toNat = p.k := by
     rw [setWidth64_32_toNat]; exact shK_val hk
   simp only [BitVec.toNat_add, e1, e2]
-  omega
+  lia
 
 end ConLecheX86.Prove.F11.G4T.ClassesCtors.Filtd

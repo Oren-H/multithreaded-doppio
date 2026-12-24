@@ -47,7 +47,7 @@ theorem big_meets_code {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 4
     (hnl : ConLecheX86.F2.Prove.Store.MkNatLit.mkNatLitC.Meets dg (Kraken.Labels.label! "st_mk_natlit")) :
     binopC.Meets (dg + 48) (Kraken.Labels.label! "nat_big") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts dg x R ra t).runs_label
     (fun

@@ -29,10 +29,10 @@ variable {V : Tables2} {cap : Nat} {pre : Array DeclH} [XHost]
 theorem pm_lt_w90 {x : RArgs V cap pre} {a b r1 r2 : Nat} (hab : a < b) (hb : b ≤ x.L.length)
     (hr : r1 < 2 ^ 29) : pm V cap pre x b r1 < pm V cap pre x a r2 := by
   unfold pm K
-  have h1 : (x.L.length + 1 - b) + 1 ≤ x.L.length + 1 - a := by omega
+  have h1 : (x.L.length + 1 - b) + 1 ≤ x.L.length + 1 - a := by lia
   have h2 := Nat.mul_le_mul_right (x.L.length + 2 ^ 29) h1
   rw [Nat.add_mul, Nat.one_mul] at h2
-  omega
+  lia
 
 /-- A give-up at `cl_reject` from a cut state of `pg_line`. -/
 theorem give_w90' {room : Room} {dc : Nat} {x : RArgs V cap pre} {R : SepProp} {ra : Int64} {t st : MachineData}
@@ -84,13 +84,13 @@ theorem r_oend' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
   rw [pcells_qw_w90, LCellsC_def, LCells_def] at hmem ⊢
   rw [← h14] at hS ⊢
   refine wpS_rd_w90 (a := x.base) (L := x.L) c2 .W8 (addr := s.regs.rbx.toBitVec)
-    (by xent) (by simp only [Width.bytes]; omega) hbx (fun r0 => ?_)
-  have hrd0 : RdOK s.regs.rbx.toBitVec 1 := by rw [hbx]; exact hRd.sub c2 1 (by omega)
+    (by xent) (by simp only [Width.bytes]; lia) hbx (fun r0 => ?_)
+  have hrd0 : RdOK s.regs.rbx.toBitVec 1 := by rw [hbx]; exact hRd.sub c2 1 (by lia)
   have hrd4 : RdOK (s.regs.rbp.toBitVec + 4#64) 4 := by
-    rw [hbp, BitVec.add_assoc, BitVec.ofNat_add_ofNat]; exact htab (kdesc o.k + 4) (by omega)
+    rw [hbp, BitVec.add_assoc, BitVec.ofNat_add_ofNat]; exact htab (kdesc o.k + 4) (by lia)
   refine wpS_dreq_w90 (kk := o.k) (by rw [show (W cap pre).ro = LRo from rfl, LRo_def]; xent) hok
     (addr := s.regs.rbp.toBitVec + 4#64) (by rw [hbp, BitVec.add_assoc, BitVec.ofNat_add_ofNat]) (fun rq => ?_)
-  have hrd8 : RdOK (s.regs.r14.toBitVec + 1280#64) 8 := RdOK.of_wr (hS.sub 1280 8 (by omega))
+  have hrd8 : RdOK (s.regs.r14.toBitVec + 1280#64) 8 := RdOK.of_wr (hS.sub 1280 8 (by lia))
   xrun hk
   · xend
     exact give_w90' h14 h15 hdf hkept (by have h1 := give_mem_w90 hm; xdrop_w90 h1)
@@ -98,24 +98,24 @@ theorem r_oend' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
     exact give_w90' h14 h15 hdf hkept (by have h1 := give_mem_w90 hm; xdrop_w90 h1)
   rename_i hcb _ hcm
   have hwr8 : WrOK (s.regs.r14.toBitVec + 1280#64 + 56#64) 8 := by
-    rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]; exact hS.sub 1336 8 (by omega)
+    rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]; exact hS.sub 1336 8 (by lia)
   generalize hlq : s.regs.r14.toBitVec + 1280#64 = lq at hrd8 hwr8 ⊢
   have hb7 : x.L[c2]? = some 0x7D#8 := by
-    rw [byte_at_w90 (by omega)] at hcb
-    rw [List.getElem?_eq_getElem (by omega), hcb]
-  have hs32 : o.seen < 2 ^ 32 := Nat.lt_of_lt_of_le hlt (Nat.pow_le_pow_right (by omega) (by omega))
+    rw [byte_at_w90 (by lia)] at hcb
+    rw [List.getElem?_eq_getElem (by lia), hcb]
+  have hs32 : o.seen < 2 ^ 32 := Nat.lt_of_lt_of_le hlt (Nat.pow_le_pow_right (by lia) (by lia))
   have hreq : o.seen &&& dreq o.k = dreq o.k :=
     req_of_w90 h13 hs32 (by rw [hdh1]; exact UInt32.toNat_lt _) hcm
   have hnl' : 0x0A#8 ∉ x.L.take (c2 + 1) := nolf_succ_pj hnl2 hb7 (by decide)
-  have hc21 : c2 + 1 < x.L.length := lt_of_nolf_w90 hLA (by omega) hnl'
+  have hc21 : c2 + 1 < x.L.length := lt_of_nolf_w90 hLA (by lia) hnl'
   have hpv : parseValue (line (x.L.drop o.cv)) = some (.obj o.okvs, line (x.L.drop (c2 + 1))) :=
     oconta_close_pj hca hws hb7 hnl'
   have hka : LContA x.L (g.kvs ++ [(keySpell o.r, .obj o.okvs)]) (c2 + 1) :=
-    hlm (.obj o.okvs) (c2 + 1) (by omega) (by omega) hnl' hpv
+    hlm (.obj o.okvs) (c2 + 1) (by lia) (by lia) hnl' hpv
   have hrbx : s.regs.rbx.toBitVec + 1#64 = x.base + BitVec.ofNat 64 (c2 + 1) := by
     rw [hbx, BitVec.add_assoc, BitVec.ofNat_add_ofNat]
   have hm42 : ∀ r, r < 2 ^ 29 → pm V cap pre x (c2 + 1) r < pm V cap pre x c2 42 := fun r hr =>
-    pm_lt_w90 (by omega) (by omega) hr
+    pm_lt_w90 (by lia) (by lia) hr
   xrun hk
   ·
     rename_i hne

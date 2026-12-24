@@ -28,7 +28,7 @@ theorem ans_eq_seenAns {s : RState} {t : XImg} (hr : XRel s t) {us : List (BitVe
       have htop := hr.top
       have hiff : (t.count < t.limit ∧ t.top < t.rlim) ↔
           (s.xrec.size < 2 ^ s.xLog / 2 ∧ s.xrec.size + 1 < s.xRecLim) := by
-        rw [hr.size, ← hr.limit, ← hr.rlim]; omega
+        rw [hr.size, ← hr.limit, ← hr.rlim]; lia
       simp only [seenAns, hb, ↓reduceIte, hsh]
       by_cases hc : t.count < t.limit ∧ t.top < t.rlim
       · rw [ans_new (x := ⟨us, t, h⟩) hn0 hz hc, if_pos (hiff.mp hc)]

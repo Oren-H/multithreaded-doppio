@@ -41,14 +41,14 @@ theorem r_kwf {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd : Nat} (
   simp only [lrCells, StoreCells2, HotCellsApp2, HotCells, GoN.WalkCellsM, GoN.WalkCells, GoN.StateCells]
   rw [← h14, ← h15]
   have hw3 : s.regs.rbx.toBitVec.toNat + 3 ≤ c.img.us.length := by
-    rw [hbxN]; have := three_le_unitsM (.app κ.c a); show t.regs.rdi.toBitVec.toNat + 3 ≤ _; omega
+    rw [hbxN]; have := three_le_unitsM (.app κ.c a); show t.regs.rdi.toBitVec.toNat + 3 ≤ _; lia
   have hU : c.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32 = BitVec.ofNat 32 a := by rw [hbxN]; exact hfl.2
   have ha32 : a < 2 ^ 32 := handle_lt32 hc.ok.wf hea
   xstep 2
   have hA' : (BitVec.setWidth 64 (c.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat = a := GoP.kid_val hU ha32
   generalize BitVec.setWidth 64 (c.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32) = A at hA' ⊢
   have hAl : A.toNat < c.img.us.length := by
-    have := (MkApp.kid_facts2 hc.ok (by rw [hea]; rfl)).2.1; omega
+    have := (MkApp.kid_facts2 hc.ok (by rw [hea]; rfl)).2.1; lia
   have hbpl : s.regs.rbp.toBitVec.toNat < satLbr := by rw [hbp, hd]; exact hdl
   obtain ⟨va, hva1, -⟩ := node_at hc.ok hea
   have hnA : c.st.node? A.toNat = some (.e va) := by rw [hA']; exact node?_of_viewE hva1

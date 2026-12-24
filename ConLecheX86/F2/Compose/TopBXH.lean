@@ -12,7 +12,7 @@ import ConLecheX86.F2.Prove.F0.EntryLayoutJoin
 import ConLecheX86.Hand.Own.Top
 import ConLecheX86.Hand.Own.PreludeBytes
 import ConLecheX86.Hand.F2.Compose.ViewsR
-import ConLecheX86.F2.Prove.F0.EntryLayoutJoinText
+import ConLecheX86.F2.Prove.F0.EntryLayoutXText
 
 open Kraken.X64
 
@@ -87,7 +87,7 @@ theorem twoStepF2_E
       (hr : Code R k1), Hfr2M k0 k1 (F h64 k0 k1 hc hr)) :
     ConLecheX86.Hand.Own.Top.TwoStepF2Own :=
   twoStepF2_of_imp64 fun h64 =>
-    twoStepF2_DFA (DF h64) (DFA h64) @ConLecheX86.F2.Prove.F0.LayoutJoin.entry_layout_join_meets (fold h64)
+    twoStepF2_DFA (DF h64) (DFA h64) @ConLecheX86.F2.Prove.F0.EntryLayoutX.entry_layout_x_join_meets (fold h64)
       (F h64) (hfr2 h64)
 
 end ConLecheX86.F2.Compose.TopB

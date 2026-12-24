@@ -23,7 +23,7 @@ theorem instLiftGoE_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.
     (instLiftGoEC V mk dd).Meets dd (Kraken.Labels.label! "inst_lift_go_e") := by
   rcases Nat.lt_or_ge dd (2 ^ 64) with hdd | hdd
   · intro x R ra t hcall hargs hacc hstk
-    have hmem := sysv_call_heap (by omega) hcall
+    have hmem := sysv_call_heap (by lia) hcall
     obtain ⟨hal, hdf, _⟩ := hcall
     exact (cuts V mk dd x R ra t).runs_label (fun
       | .entry => r_entry hk V mk dd x R ra t

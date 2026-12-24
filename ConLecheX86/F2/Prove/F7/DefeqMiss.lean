@@ -39,12 +39,12 @@ theorem r_miss {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle →
   have hg : s.regs.rsp.toBitVec.ult x.lim = false := by assumption
   have hge : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
     simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hg; exact hg
-  have h40 : x.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have h40 : x.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat := by lia
   have hstat : Stat V n x t := by
     refine ⟨by rw [← hsp]; exact hal, by rw [← hsaved.2.2.2.2.1]; exact h14, by rw [← hsaved.2.2.2.2.2]; exact h15,
       hla, hlb, hrep, hφn, hφt, hlim, hacc, by rw [← hsp]; exact harea, hφ1, by rw [← hsp]; exact hge, hab⟩
   rw [frameM h40]
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by omega)
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by lia)
   have hw := sv.rep hrep
   have hs40 : InF t { s with regs := { s.regs with rsp := { toBitVec := s.regs.rsp.toBitVec - 40#64 } } } :=
     ⟨by show s.regs.rsp.toBitVec - 40#64 = _; rw [hsp], hsaved, hdf, hkept⟩
@@ -113,7 +113,7 @@ theorem r_miss {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle →
       xcut (.after v σ2 x2 φ2)
       case pre =>
         refine ⟨hr2, hf2, ?_⟩
-        rw [defeq_mv V K hKd n x (by omega)]
+        rw [defeq_mv V K hKd n x (by lia)]
         exact memo_main hab (by rw [probe_run, hprobe]) hra hrb hcl ((mv_closed hcl).trans hb)
       case mem => exact hm
 
@@ -187,7 +187,7 @@ theorem r_ask {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle → 
     xcut (.put v3 σ3 x3 φ3)
     case pre =>
       refine ⟨hr3, hf3, fun σ4 hu => ?_⟩
-      rw [defeq_mv V K hKd n x (by omega)]
+      rw [defeq_mv V K hKd n x (by lia)]
       exact memo_put hab (by rw [probe_run, hpv.trans hn]) hbits ((mv_closed hcl).trans hb) hu
     case mem => exact Satisfies.mono (cmem_mid V (midD_mid t s.regs.rdx.toBitVec)) hm
   ·
@@ -195,7 +195,7 @@ theorem r_ask {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle → 
     xcut (.ret r x.σ x2 φ2)
     case pre =>
       refine ⟨hit_sub hr1, ⟨hs2, hst, hrep2, hG2, Store.Ext.refl _, hpk2, hφ2⟩, ?_⟩
-      rw [defeq_mv V K hKd n x (by omega)]
+      rw [defeq_mv V K hKd n x (by lia)]
       exact memo_hit hab (by rw [probe_run, hpv.trans hr])
     case mem =>
       refine Satisfies.mono (cmem_mid V (midD_mid t s.regs.rdx.toBitVec)) ?_

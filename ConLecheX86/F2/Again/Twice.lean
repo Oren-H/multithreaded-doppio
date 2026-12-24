@@ -37,6 +37,10 @@ abbrev topOf (P : PartsF2 code ro k0 k1) (x : CallArgs) : BitVec 64 := P.top x
 
 end At
 
+def WideStep [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun] {code ro : Program} {k0 k1 : Nat} (P : PartsF2 code ro k0 k1) (x : CallArgs) : Prop :=
+  ∀ {k : Nat}, XInfixAt moreWide k → ∀ {s : MachineData} {Fr : SepProp}, GoRegs P x s → s.dmem ⊨ GoMem P x ∗ Fr → ∀ {T : MachineState → Prop},
+    (∀ s', GoRegs P x s' → s'.dmem ⊨ GoMem P x ∗ Fr → Runs (Kraken.Labels.label! "cl_again__go") s' T) → Runs (Kraken.Labels.label! "cl_again_more__wide") s T
+
 /-- What the frame of the first fold holds, but for the caller's own: for the exits. -/
 def FrameExits (x : CallArgs) (w : Saved) (ra v : BitVec 64) (R : SepProp) (F : SepProp) : Prop :=
   F ⊢ ExitCells (Wof x) w ∗ ((w.ersp ↦₆₄ ra) ∗ (Flag (Wof x) v ∗ (anyHeap ∗ R)))
@@ -54,7 +58,7 @@ def Retry (X : XHost) {code ro : Program} {k0 k1 : Nat} [hX : HostOf code ro] (P
         (F ⊢ anyHeap ∗ R) ∧ mg ⊨ h.mem ∗ ((w.ersp ↦₆₄ ra) ∗ F) ∧
         ∀ (m1 : DataMem) (s : MachineData), SameKeys mg m1 → m1 ⊨ (@capRestartC X).post h.toRsArgs s s ∗ (Flag h.S 0#64 ∗ (memRegion (h.top - 40#64) 40 ∗ ((w.ersp ↦₆₄ ra) ∗ F))) →
           ∃ Fr : SepProp, FrameExits x w ra 0#64 R Fr ∧ m1 ⊨ @GoMem X (sign true) _ _ _ _ (@P X _ (sign true) hc hr) x ∗ Fr ∧ h.top = @topOf X (sign true) _ _ _ _ (@P X hX (sign true) hc hr) x ∧ h.B = @baseOf X (sign true) _ _ _ _ (@P X hX (sign true) hc hr) x ∧
-            @GoOK X (sign true) _ _ _ _ (@P X _ (sign true) hc hr) x)
+            @GoOK X (sign true) _ _ _ _ (@P X _ (sign true) hc hr) x ∧ @WideStep X (sign true) _ _ _ _ (@P X hX (sign true) hc hr) x)
 
 /-! ## The fold once more, from its label -/
 
@@ -117,7 +121,7 @@ theorem back_out (hw : w.Of t) (hF : F ⊢ anyHeap ∗ R) {st : MachineState} (h
   · exact ConLecheX86.Prove.Exit.u64_eq (h13.trans w13)
   · exact ConLecheX86.Prove.Exit.u64_eq (h14.trans w14)
   · exact ConLecheX86.Prove.Exit.u64_eq (h15.trans w15)
-  · apply sysv_ret_mem (by omega)
+  · apply sysv_ret_mem (by lia)
     rw [memRegion_zero, emp_sepConj]
     rw [wsp] at hm
     refine Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _) ?_) hm
@@ -164,6 +168,7 @@ theorem sat_exact_right {m : DataMem} {A B : SepProp} (h : m ⊨ A ∗ B) : ∃ 
 structure Around [XHost] : Prop where
   fold : ∃ k, XInfixAt codeFold k
   again : ∃ k, XInfixAt codeAgain k
+  more : ∃ k, XInfixAt codeMore k
   reject : ∃ k, XInfixAt rejectCode k
   decline : ∃ k, XInfixAt declineCode k
   exhausted : ∃ k, XInfixAt exhaustedCode k
@@ -202,6 +207,7 @@ theorem fold_twice [X : XHost] {code ro : Program} {k0 k1 : Nat} [hX : HostOf co
   obtain ⟨hal, hdf, _⟩ := hcall
   obtain ⟨kf, hkf⟩ := A.fold
   obtain ⟨ka, hka⟩ := A.again
+  obtain ⟨kn, hkn⟩ := A.more
   obtain ⟨kr, hkr⟩ := A.reject
   obtain ⟨kd, hkd⟩ := A.decline
   obtain ⟨ke, hke⟩ := A.exhausted
@@ -257,7 +263,7 @@ theorem fold_twice [X : XHost] {code ro : Program} {k0 k1 : Nat} [hX : HostOf co
   dsimp only at hpc2 hr2 hd2 hm2
   subst hpc2
   obtain ⟨h, F, hhw, hhS, hOK, hhF, hmg, hnext⟩ := hagain hv st.dmem hkg' hog um
-  have G1 := again_runs hka hkl A.restart (x := h) (F := F) (ra := ra.toBitVec) (s := st2) (hOK st2 (by rw [hr2]; exact u14) (by rw [hr2]; exact u15.trans hBe) (by rw [hd2]; exact udf))
+  have G1 := again_runs hka hkn hkl A.restart (x := h) (F := F) (ra := ra.toBitVec) (s := st2) (hOK st2 (by rw [hr2]; exact u14) (by rw [hr2]; exact u15.trans hBe) (by rw [hd2]; exact udf))
     (by rw [hm2, hhw]; exact hmg)
   refine eventually_trans _ _ _ _ (eventually_keeps (Loose.sameKeys_closed _ st.dmem) (by show SameKeys st.dmem st2.dmem; rw [hm2]; exact fun _ => Iff.rfl) G1) ?_
   rintro ⟨st3, pc3⟩ ⟨⟨s0, hp, hd0⟩ | ⟨hpc3, g14, g15, gsp, gdf, gm⟩, hk3⟩
@@ -268,10 +274,13 @@ theorem fold_twice [X : XHost] {code ro : Program} {k0 k1 : Nat} [hX : HostOf co
   dsimp only at hpc3 g14 g15 gsp gdf gm hk3
   subst hpc3
   rw [hhw] at gm
-  obtain ⟨Fr, hFrE, hm3, htop, hB, hok2⟩ := hnext st3.dmem st3 hk3 gm
+  obtain ⟨Fr, hFrE, hm3, htop, hB, hok2, hwide⟩ := hnext st3.dmem st3 hk3 gm
   have hkgo : XInfixAt againGo (ka + againHead.length) := by
     have h := hka; unfold codeAgain at h; exact h.append_right
-  have S := @second_runs X (sign true) _ _ _ _ _ _ hkgo (@P X _ (sign true) hc hr) rfl x hok2 (savedOf t) ra.toBitVec Fr _ hFrE hrR st3 ⟨g14.trans hhS, g15.trans hB, gsp.trans htop, gdf⟩ hm3
+  have hkw : XInfixAt moreWide (kn + moreCall.length) := by
+    have h := hkn; unfold codeMore at h; exact h.append_right
+  have S := hwide hkw (s := st3) (Fr := Fr) ⟨g14.trans hhS, g15.trans hB, gsp.trans htop, gdf⟩ hm3 fun s' hs' hm' =>
+    @second_runs X (sign true) _ _ _ _ _ _ hkgo (@P X _ (sign true) hc hr) rfl x hok2 (savedOf t) ra.toBitVec Fr _ hFrE hrR s' hs' hm'
   refine eventually_trans _ _ _ _ S ?_
   rintro ⟨st4, pc4⟩ (hb | hu)
   · exact Eventually.done _ (back_out hwt (hFR _) hb)

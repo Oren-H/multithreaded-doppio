@@ -135,15 +135,15 @@ theorem basisC_of_basisNamesC_M [XHost] {L2 : Lim2} (O : Outer L2) (M : ConLeche
     refine ⟨h14, h15, hrdi, ⟨hkn, hat, hD, himg, hp, hshape.2.1, hshape.1, hshape.2.2.1,
       hshape.2.2.2.2.1, ?_, ?_⟩, ?_⟩
     · show y.d.bw.length < 2 ^ 58
-      omega
+      lia
     · show (y.lo).toNat + 48 ≤ (y.g : DG O).lim.toNat
-      omega
+      lia
     · show (y.lo).toNat + 128 ≤ t.noMem.regs.rsp.toBitVec.toNat
-      omega
+      lia
   ·
-    exact ⟨hsa'.2.1, (RdOK.of_wr hsa'.1).sub 1080 8 (by omega),
-      (RdOK.of_wr hsa'.1).sub 1112 8 (by omega), hdacc.2.1, hdacc.2.2,
-      hAcc'.1.1.sub 8192 _ hhs', (RdOK.of_wr hsa'.1).sub 56 8 (by omega), hstk⟩
+    exact ⟨hsa'.2.1, (RdOK.of_wr hsa'.1).sub 1080 8 (by lia),
+      (RdOK.of_wr hsa'.1).sub 1112 8 (by lia), hdacc.2.1, hdacc.2.2,
+      hAcc'.1.1.sub 8192 _ hhs', (RdOK.of_wr hsa'.1).sub 56 8 (by lia), hstk⟩
   ·
     intro s
     show ConLecheX86.F2.Prove.F9.BasisNames.basisNamesC.post (ghostM O M L y D) t.noMem s ∗ frameM O M L y

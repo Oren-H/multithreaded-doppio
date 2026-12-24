@@ -52,6 +52,12 @@ structure KeptZeroed (k0 k : KeptW) : Prop where
   t2lg : k.t2m.lg = k0.t2m.lg
   /-- the zero step does not touch the pairs' second home -/
   home : k.mem.fr.home = k0.mem.fr.home
+  len : k.mem.fr.len = k0.mem.fr.len
+  base2 : k.x.base2 = k0.x.base2
+  m2 : k.x.m2 = ∅
+  off2 : k.x.off2 = false
+  rsLen : k.rule.spare.length = k0.rule.spare.length
+  rs0 : ∀ i, k.rule.spare.getD i 0#64 = 0#64
 
 theorem keptOKW_zeroed {L2 : Lim2} (fe : EnvV) {σ0 σ : RState} {img0 img : StoreImg2} {k0 k : KeptW}
     (hold : KeptOKW L2 fe img0 k0 σ0) (hz : KeptZeroed k0 k)
@@ -62,7 +68,8 @@ theorem keptOKW_zeroed {L2 : Lim2} (fe : EnvV) {σ0 σ : RState} {img0 img : Sto
     (t12 : ConLecheX86.F2.Prove.Kept.T12Rel L2 σ img.us k.t1m k.t2m) (t89 : T89Rel σ img.us)
     (t11 : T11Rel σ img.us)
     (stamps : ConLecheX86.Prove.Walk.StampsLe k.gen k.walk)
-    (hsec : σ0.second = ∅) (hpup : σ.pup = σ0.pup) (hp2 : σ.pair2 = ∅) (hpat : σ.pair2At = σ0.pair2At) :
+    (hsec : σ0.second = ∅) (hpup : σ.pup = σ0.pup) (hp2 : σ.pair2 = ∅) (hpat : σ.pair2At = σ0.pair2At)
+    (hx2 : σ.xrec2 = ∅) (hsc : σ.spareC = ∅) (hoff : σ.x2Off = false) :
     KeptOKW L2 fe img k σ := by
   have xr := hold.krel.x
   have pr := hold.krel.pair
@@ -77,7 +84,7 @@ theorem keptOKW_zeroed {L2 : Lim2} (fe : EnvV) {σ0 σ : RState} {img0 img : Sto
     ⟨hz.plg ▸ pr.ok.pair.lg_le, ?_, by rw [hz.pbase, hz.pLen]; exact pr.ok.pair.wrap⟩
     (by rw [hz.plg, pr.lg, hplog]) hz.pws
     (by rw [hz.home, ConLecheX86.Link.RState.second_of_empty hp2, ← hsec]; exact pr.ok.rel) (by rw [hz.home, hpn]; exact pr.num) (by rw [hpat, hpn]; exact pr.at2)
-    (by rw [hz.home]; exact hold.hbound)
+    (by rw [hz.home, hz.len]; exact hold.hbound)
     ⟨hz.rlg ▸ sr.rshape.lg_pos, hz.rlg ▸ sr.rshape.lg_le, by rw [hz.rLen, sr.rshape.len, hz.rlg]⟩
     (by rw [hz.rlg, sr.rlg, hslog]) hz.rws
     ⟨hz.qlg ▸ sr.qshape.lg_pos, hz.qlg ▸ sr.qshape.lg_le, by rw [hz.qLen, sr.qshape.len, hz.qlg]⟩
@@ -90,7 +97,8 @@ theorem keptOKW_zeroed {L2 : Lim2} (fe : EnvV) {σ0 σ : RState} {img0 img : Sto
     (by rw [hz.lbvLen]; exact hold.lbvLen) (by rw [hz.lbvB]; exact hold.lbvFit) (lbvOK_of_zero hz.lbv0 _)
     (hold.geom.of_parts ⟨hz.xmbase, hz.xrbase, hz.xlg, hz.xrlim⟩ ⟨hz.pbase, hz.plg⟩
       ⟨hz.rbase, hz.rlg, hz.rLen⟩ ⟨hz.qbase, hz.qlg, hz.qLen⟩ ⟨hz.lbase, hz.llg⟩ hz.lbvB hz.wbase
-      ⟨hz.t1base, hz.t1lg⟩ ⟨hz.t2base, hz.t2lg⟩)
+      ⟨hz.t1base, hz.t1lg⟩ ⟨hz.t2base, hz.t2lg⟩) hx2 hz.m2 (hz.off2.trans hoff.symm)
+    (ConLecheX86.Prove.View.SpareRel.of_empty hsc (hz.rsLen.trans sr.spare.1) hz.rs0)
   rw [hz.pLen, pr.ok.pair.len]; show 4 * 2 ^ k0.p.lg = 4 * 2 ^ k.p.lg; rw [hz.plg]
 
 theorem flushT_sizes (K : Handle → Bool) (st' : Store) (s : RState) :

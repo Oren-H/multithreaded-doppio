@@ -40,15 +40,15 @@ theorem lc_at {dm dd : Nat} (cal : CalleesL V Λ dm) {x : LrArgs V Λ} {R : SepP
   have hstk := G.stk
   have hroom := G.room.2.2
   have hdd48 : 48 + (dm - 672) ≤ dd := G.dd48
-  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by have := G.r48; omega
+  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by have := G.r48; lia
   simp only [MachineData.noMem] at hroom hsa hva hwt hla
   have hj : σ.depth ≤ 40 := by cases σ <;> decide
   have hj8 : σ.depth % 16 = 8 := by cases σ <;> decide
-  obtain ⟨W, hW⟩ := frameL_room x t ra κ σ hdd (by omega)
+  obtain ⟨W, hW⟩ := frameL_room x t ra κ σ hdd (by lia)
   have hrs : (s.regs.rsp.toBitVec - 8#64).toNat = t.regs.rsp.toBitVec.toNat - σ.depth - 8 := by
-    rw [hsp]; bv_omega
+    rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   refine own_call (co := lcC V Λ dm (dd - σ.depth - 8)) (f := lpGo Λ.ks Λ.us κ.c) (x := x) (c := c) (κ := κ) (F := W ∗ R)
-    (cal.lc _) ?_ ?_ ?_ ?_ ?_ htgt (by omega) hdd ?_ ?_ hdf ?_ (kid_of_lp hdec hlp hcut).1 (kid_of_lp hdec hlp hcut).2 ?_ ?_ ?_
+    (cal.lc _) ?_ ?_ ?_ ?_ ?_ htgt (by lia) hdd ?_ ?_ hdf ?_ (kid_of_lp hdec hlp hcut).1 (kid_of_lp hdec hlp hcut).2 ?_ ?_ ?_
   · rfl
   · intro s'
     show LPost _ (lpGo Λ.ks Λ.us s.regs.rdi.toBitVec.toNat) _ _ = _
@@ -65,9 +65,9 @@ theorem lc_at {dm dd : Nat} (cal : CalleesL V Λ dm) {x : LrArgs V Λ} {R : SepP
     · show c.st.hasLP s.regs.rdi.toBitVec.toNat = _
       rw [hdi]; exact hlp
     · show x.lim.toNat ≤ (s.regs.rsp.toBitVec - 8#64).toNat + 720
-      rw [hrs]; omega
+      rw [hrs]; lia
     · show (s.regs.rsp.toBitVec - 8#64).toNat + 48 + dm ≤ dd - σ.depth - 8 + x.lim.toNat
-      rw [hrs]; omega
+      rw [hrs]; lia
   · refine ⟨?_, ?_, hw, hr, ?_, ?_⟩
     · show StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec c.img
       rw [h14, h15]; exact hsa.of_grow hc.grow
@@ -82,10 +82,10 @@ theorem lc_at {dm dd : Nat} (cal : CalleesL V Λ dm) {x : LrArgs V Λ} {R : SepP
     refine sepConj_mono_right ?_
     rw [sepConj_left_comm]
     exact entails_refl _
-  · rw [hsp]; bv_omega
+  · rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · rw [h14, h15]; exact hc
-  · exact stack_kid (j := σ.depth + 8) hstk (by omega) hdd (by rw [hsp]; bv_omega) |> fun h => by
-      rwa [show dd - (σ.depth + 8) = dd - σ.depth - 8 by omega] at h
+  · exact stack_kid (j := σ.depth + 8) hstk (by lia) hdd (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) |> fun h => by
+      rwa [show dd - (σ.depth + 8) = dd - σ.depth - 8 by lia] at h
   · intro ra' a' s' h1 h2 h3 h4 hm'
     refine hex ⟨s', a'⟩ (lr_exh h1 (h2.trans h14) (h3.trans h15) h4 (A := anyHeap ∗ W) ?_)
     rw [sepConj_assoc]; exact hm'
@@ -123,15 +123,15 @@ theorem go_at {dm dd : Nat} (ih : LrBelow V Λ dm dd) {x : LrArgs V Λ} {R : Sep
   have hstk := G.stk
   have hroom := G.room.2.2
   have hdd48 : 48 + (dm - 672) ≤ dd := G.dd48
-  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by have := G.r48; omega
+  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by have := G.r48; lia
   simp only [MachineData.noMem] at hroom hsa hva hwt hla
   have hj : σ.depth ≤ 40 := by cases σ <;> decide
   have hj8 : σ.depth % 16 = 8 := by cases σ <;> decide
-  obtain ⟨W, hW⟩ := frameL_room x t ra κ σ hdd (by omega)
+  obtain ⟨W, hW⟩ := frameL_room x t ra κ σ hdd (by lia)
   have hrs : (s.regs.rsp.toBitVec - 8#64).toNat = t.regs.rsp.toBitVec.toNat - σ.depth - 8 := by
-    rw [hsp]; bv_omega
+    rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   refine own_call (co := lrGoBC V Λ dm (dd - σ.depth - 8)) (f := go Λ.ks Λ.us x.args x.vs.length x.k κ.c κ.d) (x := x) (c := c) (κ := κ) (F := W ∗ R)
-    (ih _ (by omega)) ?_ ?_ ?_ ?_ ?_ htgt (by omega) hdd ?_ ?_ hdf ?_ (kid_of_go hdec hlp hcut).1 (kid_of_go hdec hlp hcut).2 ?_ ?_ ?_
+    (ih _ (by lia)) ?_ ?_ ?_ ?_ ?_ htgt (by lia) hdd ?_ ?_ hdf ?_ (kid_of_go hdec hlp hcut).1 (kid_of_go hdec hlp hcut).2 ?_ ?_ ?_
   · rfl
   · intro s'
     show LPost _ (go Λ.ks Λ.us x.args x.vs.length x.k s.regs.rdi.toBitVec.toNat s.regs.rbp.toBitVec.toNat) _ _ = _
@@ -167,10 +167,10 @@ theorem go_at {dm dd : Nat} (ih : LrBelow V Λ dm dd) {x : LrArgs V Λ} {R : Sep
     refine sepConj_mono_right ?_
     rw [sepConj_left_comm]
     exact entails_refl _
-  · rw [hsp]; bv_omega
+  · rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · rw [h14, h15]; exact hc
-  · exact stack_kid (j := σ.depth + 8) hstk (by omega) hdd (by rw [hsp]; bv_omega) |> fun h => by
-      rwa [show dd - (σ.depth + 8) = dd - σ.depth - 8 by omega] at h
+  · exact stack_kid (j := σ.depth + 8) hstk (by lia) hdd (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) |> fun h => by
+      rwa [show dd - (σ.depth + 8) = dd - σ.depth - 8 by lia] at h
   · intro ra' a' s' h1 h2 h3 h4 hm'
     refine hex ⟨s', a'⟩ (lr_exh h1 (h2.trans h14) (h3.trans h15) h4 (A := anyHeap ∗ W) ?_)
     rw [sepConj_assoc]; exact hm'
@@ -234,31 +234,31 @@ theorem rev_at {dm dd : Nat} (cal : CalleesL V Λ dm) {x : LrArgs V Λ} {R : Sep
   have hstk := G.stk
   have hroom := G.room.2.2
   have hdd48 : 48 + (dm - 672) ≤ dd := G.dd48
-  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by have := G.r48; omega
+  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by have := G.r48; lia
   simp only [MachineData.noMem] at hroom hsa hva hwt hla
   have hj : σ.depth ≤ 40 := by cases σ <;> decide
   have hj8 : σ.depth % 16 = 8 := by cases σ <;> decide
-  obtain ⟨W, hW⟩ := frameL_room x t ra κ σ hdd (by omega)
+  obtain ⟨W, hW⟩ := frameL_room x t ra κ σ hdd (by lia)
   have hrs : (s.regs.rsp.toBitVec - 8#64).toNat = t.regs.rsp.toBitVec.toNat - σ.depth - 8 := by
-    rw [hsp]; bv_omega
-  refine rev_call (j := σ.depth) (x := x) (c := c) (κ := κ) (t := t.noMem) (F := W ∗ R) (cal.rev _) htgt (by omega) hdd ?_ ?_ hdf hP ?_ ?_ hdi hbp hdl
-    h13 hdec hlp hcut hbd (by omega) ?_ ?_ ?_ ?_ ?_
+    rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  refine rev_call (j := σ.depth) (x := x) (c := c) (κ := κ) (t := t.noMem) (F := W ∗ R) (cal.rev _) htgt (by lia) hdd ?_ ?_ hdf hP ?_ ?_ hdi hbp hdl
+    h13 hdec hlp hcut hbd (by lia) ?_ ?_ ?_ ?_ ?_
   · refine entails_trans hmem ?_
     rw [hW, hsp, h14, h15, sepConj_assoc]
     refine sepConj_mono_right ?_
     rw [sepConj_left_comm]
     exact entails_refl _
-  · have e : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - σ.depth := by rw [hsp]; bv_omega
-    rw [e]; omega
+  · have e : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - σ.depth := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    rw [e]; lia
   · show StoreAcc2 _ _ _ ∧ _
     rw [h14, h15]; exact ⟨hsa, hva, hw, hr, hwt, hla⟩
   · rw [h14, h15]; exact hc
   · intro _
     show (s.regs.rsp.toBitVec - 8#64).toNat + 48 + (dm - 672) ≤ _
-    rw [hrs]; omega
+    rw [hrs]; lia
   · exact rev_room G hin0 hdi hc hD
-  · exact stack_kid (j := σ.depth + 8) hstk (by omega) hdd (by rw [hsp]; bv_omega) |> fun h => by
-      rwa [show dd - (σ.depth + 8) = dd - σ.depth - 8 by omega] at h
+  · exact stack_kid (j := σ.depth + 8) hstk (by lia) hdd (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) |> fun h => by
+      rwa [show dd - (σ.depth + 8) = dd - σ.depth - 8 by lia] at h
   · intro ra' a' s' h1 h2 h3 h4 hm'
     subst h1
     refine hex ⟨s', _⟩ (lr_exh ConLecheX86.Prove.Exit.GiveUp.exhausted (h2.trans h14) (h3.trans h15) h4 (A := anyHeap ∗ W) ?_)
@@ -276,13 +276,13 @@ theorem done_depth {dm dd : Nat} {x : LrArgs V Λ} {t : MachineData} (G : Given 
     (h : Done x t st κ σ) : κ.d < satLbr := by
   have h0 : dOf t < satLbr := G.args.2.2.2.2.1
   cases σ
-  case f => obtain ⟨_, _, _, hd, _⟩ := h; omega
-  case a => obtain ⟨_, _, _, _, hd, _⟩ := h; omega
-  case t => obtain ⟨_, _, _, _, hd, _⟩ := h; omega
-  case b => obtain ⟨_, _, _, _, _, hd, hs, _⟩ := h; omega
-  case u => obtain ⟨_, _, _, _, hd, _⟩ := h; omega
-  case v => obtain ⟨_, _, _, _, _, hd, _⟩ := h; omega
-  case w => obtain ⟨_, _, _, _, _, _, _, hd, hs, _⟩ := h; omega
-  case x => obtain ⟨_, _, _, _, hd, _⟩ := h; omega
+  case f => obtain ⟨_, _, _, hd, _⟩ := h; lia
+  case a => obtain ⟨_, _, _, _, hd, _⟩ := h; lia
+  case t => obtain ⟨_, _, _, _, hd, _⟩ := h; lia
+  case b => obtain ⟨_, _, _, _, _, hd, hs, _⟩ := h; lia
+  case u => obtain ⟨_, _, _, _, hd, _⟩ := h; lia
+  case v => obtain ⟨_, _, _, _, _, hd, _⟩ := h; lia
+  case w => obtain ⟨_, _, _, _, _, _, _, hd, hs, _⟩ := h; lia
+  case x => obtain ⟨_, _, _, _, hd, _⟩ := h; lia
 
 end ConLecheX86.F2.Prove.Walk.Lr.B

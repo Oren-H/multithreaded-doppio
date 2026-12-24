@@ -67,7 +67,7 @@ theorem PwmOK.put {m : SideImg} (hok : PwmOK m) {h v : Nat} (h0 : h ≠ 0) (hh :
   · by_cases hcl : m.count < m.limit
     · rw [SP.sidePut_new m hz hcl]
       have hocc := occ_fill_new m (m.count + 1) (setBit m.bits h) hjn hjl hz hw0
-      exact ⟨hfill (m.count + 1) (by rw [hocc, ho.count]) (by omega), hok.lg, hok.limit, hok.sh⟩
+      exact ⟨hfill (m.count + 1) (by rw [hocc, ho.count]) (by lia), hok.lg, hok.limit, hok.sh⟩
     · rw [SP.sidePut_full m hz hcl]; exact hok
   · rw [SP.sidePut_hit m hz]
     have hocc := occ_fill_hit m m.count (setBit m.bits h) hjl hz hw0
@@ -109,7 +109,7 @@ theorem pp_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData}
       ((X86WP.Heap.pointsToWords32 t.regs.r15.toBitVec x.us ∗ PwmCells t.regs.r14.toBitVec (mAfter x)) ∗ R)) :
     pwmPutC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hax⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [pwmPutC, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   exact SepProp.Satisfies.mono (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.entails_refl _)) hm
 
@@ -152,8 +152,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
   rw [pwmPutC_pre]
   simp only [PwmCells]
   rw [← h14, ← h15]
-  have hh : x.h < 2 ^ 32 := by omega
-  have hj : s.regs.rdi.toBitVec.toNat < x.us.length := by omega
+  have hh : x.h < 2 ^ 32 := by lia
+  have hj : s.regs.rdi.toBitVec.toNat < x.us.length := by lia
   have hr0 := rcx0 x.m hok.sh hdi hok.lg
   xrun hk stops ["pwm_put__probe"]
   ·
@@ -181,7 +181,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
 theorem pwmPut_meets_code {k : Nat} (hk : XInfixAt code k) :
     pwmPutC.Meets 0 (Kraken.Labels.label! "pwm_put") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, rfl, hargs, hacc,

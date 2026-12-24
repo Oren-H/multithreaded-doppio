@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Closed.AllLpM
 import ConLecheX86.F2.Compose.TierF11M
@@ -53,13 +53,13 @@ open ConLecheX86.F2.Compose.CutTieC3 ConLecheX86.F2.Compose.Placed3
 
 theorem ib_check_tables_closed_c3_fieldM {ro : Program} {V : ConLecheX86.F2.Compose.Views}
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro] (T : ConLecheX86.F2.Prove.F11.TierI),
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ro] (T : ConLecheX86.F2.Prove.F11.TierI),
       T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL →
       ∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_check_tables k → ∀ (nd : Nat), 96 ≤ nd →
       ∀ (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V),
       (ConLecheX86.F2.Prove.F11.Tbl.checkTablesC T nd).Meets 0 (Kraken.Labels.label! "ib_check_tables") := by
   intro _ _ T hV k hk nd h96 L
-  have h32 : 32 ≤ nd := by omega
+  have h32 : 32 ≤ nd := by lia
   obtain ⟨_, p_lp⟩ := HostOf.placed (ro := ro) (G9c1_all_lparams_defined_c3 ▸ inf3_all_lparams_defined)
   obtain ⟨_, p_cr⟩ := HostOf.placed (ro := ro) (G9c1_consts_resolve_c3 ▸ inf3_consts_resolve)
   obtain ⟨_, p_et⟩ := HostOf.placed (ro := ro) (G6a1_env_find_table_c3 ▸ inf3_env_find_table)
@@ -70,7 +70,7 @@ theorem ib_check_tables_closed_c3_fieldM {ro : Program} {V : ConLecheX86.F2.Comp
     rw [hV]; exact ConLecheX86.F2.Prove.F9.UcM.ucLinkOfWholeM M V.WL
   have hlp : (ConLecheX86.F2.Prove.F9.Resolve.allLPDN T nd).Meets 0
       (Kraken.Labels.label! "all_lparams_defined") :=
-    ConLecheX86.F2.Compose.Closed.OfM.all_lparams_defined_closedM (code := ConLecheX86.Text.Version26.code)
+    ConLecheX86.F2.Compose.Closed.OfM.all_lparams_defined_closedM (code := ConLecheX86.Text.Version29.code)
       (ro := ro) (InstRev3_walk_wrap_c3 ▸ inf3_walk_wrap) ConLecheX86.Hand.Compose.PlacedLpu.inf3_lpu ConLecheX86.Hand.Compose.PlacedLpu2.inf3_lpu2 T M nd h96 V.WL hV p_lp
       (ConLecheX86.Hand.Compose.NamesFirstClosed.names_first_at (ro := ro))
   have hcr : (ConLecheX86.F2.Prove.F9.Resolve.constsResolveDC T nd).Meets 0
@@ -94,7 +94,7 @@ theorem ib_check_tables_closed_c3_fieldM {ro : Program} {V : ConLecheX86.F2.Comp
       (ConLecheX86.F2.Prove.Env.FindTable.env_find_table_meets p_et))
 
 /-- **The tail's `h_tab` at the map**. -/
-theorem h_tab_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
+theorem h_tab_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version29.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views) :
     ∀ nT : Nat, 96 ≤ nT →
       (ConLecheX86.F2.Prove.F11.Tbl.checkTablesC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nT).Meets 0

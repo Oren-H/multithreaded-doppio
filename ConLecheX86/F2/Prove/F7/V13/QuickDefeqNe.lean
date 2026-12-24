@@ -42,7 +42,7 @@ def cuts (n : Nat) (x : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData
 
 /-- A level handle read as a unit (`movl 8(%r15,%rdi,4), %edi`), zero-extended into the 64-bit register. -/
 private theorem lo32u {u : Nat} (hu : u < 2 ^ 32) : (BitVec.setWidth 64 (BitVec.ofNat 32 u)).toNat = u := by
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
 
 /-- The tags of the expression nodes. -/
 private theorem tagE (v : NodeE) : tagOf (.e v) = (match v with
@@ -75,10 +75,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : Callees V K n)
   have hspa := ConLecheX86.F2.Prove.F7.Arm.span_of_viewE hrep.1 hva
   have hspb := ConLecheX86.F2.Prove.F7.Arm.span_of_viewE hrep.1 hvb
   have hr56 : X86WP.RdOK (s.regs.r14.toBitVec + 56#64) 8 := by
-    rw [h14]; exact X86WP.RdOK.of_wr (hwS.sub 56 8 (by omega))
+    rw [h14]; exact X86WP.RdOK.of_wr (hwS.sub 56 8 (by lia))
   have hwB' : X86WP.RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := h15 ▸ hwB
   have hrr : X86WP.RdOK s.regs.rsp.toBitVec 8 := by
-    have := (StackArea.guard (slack := 0) harea (by have := harea.1; omega)).1
+    have := (StackArea.guard (slack := 0) harea (by have := harea.1; lia)).1
     simpa using this
   have htA := tag32 hrep.1.arena hva
   have htB := tag32 hrep.1.arena hvb
@@ -107,7 +107,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : Callees V K n)
   have hsl : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl
   have hsub8' : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
     have := harea.1; have := hlo; rw [hsl] at this
-    rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; lia
   have hsub8 : (s.regs.rsp.toBitVec - BitVec.ofNat 64 8).toNat - x.lo.toNat =
       s.regs.rsp.toBitVec.toNat - 8 - x.lo.toNat := by rw [show BitVec.ofNat 64 8 = 8#64 from rfl, hsub8']
   simp only [ConLecheX86.Prove.F7.KnotWords, ConLecheX86.Prove.F7.LimitCell, StoreCells2, memRegion_zero,
@@ -118,10 +118,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : Callees V K n)
   have htB' : BitVec.setWidth 32 (BitVec.setWidth 8 (x.x.img.us.getD s.regs.rsi.toBitVec.toNat 0#32)) =
       BitVec.ofNat 32 (tagOf (.e vb)) := hsi ▸ htB
   have hrB : X86WP.RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := hwB'
-  have hja : s.regs.rdi.toBitVec.toNat < x.x.img.us.length := by omega
-  have hjb : s.regs.rsi.toBitVec.toNat < x.x.img.us.length := by omega
-  have hja2 : s.regs.rdi.toBitVec.toNat + 2 < x.x.img.us.length := by omega
-  have hjb2 : s.regs.rsi.toBitVec.toNat + 2 < x.x.img.us.length := by omega
+  have hja : s.regs.rdi.toBitVec.toNat < x.x.img.us.length := by lia
+  have hjb : s.regs.rsi.toBitVec.toNat < x.x.img.us.length := by lia
+  have hja2 : s.regs.rdi.toBitVec.toNat + 2 < x.x.img.us.length := by lia
+  have hjb2 : s.regs.rsi.toBitVec.toNat + 2 < x.x.img.us.length := by lia
   xrun hk
   all_goals (try simp only [htA', htB', htA, htB, beq_eq_false_iff_ne, ne_eq, tag_eq_iff _ _ (by decide : 5 < 32),
     tag_eq_iff _ _ (by decide : 7 < 32), tag_eq_iff _ _ (by decide : 6 < 32), tag_eq_iff _ _ (by decide : 3 < 32),
@@ -134,86 +134,86 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : Callees V K n)
     | skip
   · xend
     exact rmC_ret_same (some false) hrsp' hdf hsaved hkept
-      (qd_false (by assumption) hwf hva hvb (by omega) (by omega)) (by simp [ConLecheX86.Prove.F7.resOB, ConLecheX86.Prove.F7.obCode]) hrep (hmem' m hm)
+      (qd_false (by assumption) hwf hva hvb (by lia) (by lia)) (by simp [ConLecheX86.Prove.F7.resOB, ConLecheX86.Prove.F7.obCode]) hrep (hmem' m hm)
   · xend
     exact rmC_ret_same (some false) hrsp' hdf hsaved hkept
-      (qd_false (by assumption) hwf hva hvb (by omega) (by omega)) (by simp [ConLecheX86.Prove.F7.resOB, ConLecheX86.Prove.F7.obCode]) hrep (hmem' m hm)
+      (qd_false (by assumption) hwf hva hvb (by lia) (by lia)) (by simp [ConLecheX86.Prove.F7.resOB, ConLecheX86.Prove.F7.obCode]) hrep (hmem' m hm)
   · xend
     exact rmC_ret_same none hrsp' hdf hsaved hkept
-      (qd_none (by assumption) hva hvb (by unfold NoneTags; omega)) rfl hrep (hmem' m hm)
+      (qd_none (by assumption) hva hvb (by unfold NoneTags; lia)) rfl hrep (hmem' m hm)
   · xend
     exact rmC_ret_same none hrsp' hdf hsaved hkept
-      (qd_none (by assumption) hva hvb (by unfold NoneTags; omega)) rfl hrep (hmem' m hm)
+      (qd_none (by assumption) hva hvb (by unfold NoneTags; lia)) rfl hrep (hmem' m hm)
   · xend
     exact rmC_ret_same (some false) hrsp' hdf hsaved hkept
-      (qd_false (by assumption) hwf hva hvb (by omega) (by omega)) (by simp [ConLecheX86.Prove.F7.resOB, ConLecheX86.Prove.F7.obCode]) hrep (hmem' m hm)
+      (qd_false (by assumption) hwf hva hvb (by lia) (by lia)) (by simp [ConLecheX86.Prove.F7.resOB, ConLecheX86.Prove.F7.obCode]) hrep (hmem' m hm)
   · xend
     exact rmC_ret_same (some false) hrsp' hdf hsaved hkept
-      (qd_false (by assumption) hwf hva hvb (by omega) (by omega)) (by simp [ConLecheX86.Prove.F7.resOB, ConLecheX86.Prove.F7.obCode]) hrep (hmem' m hm)
+      (qd_false (by assumption) hwf hva hvb (by lia) (by lia)) (by simp [ConLecheX86.Prove.F7.resOB, ConLecheX86.Prove.F7.obCode]) hrep (hmem' m hm)
   · xend
     exact rmC_ret_same none hrsp' hdf hsaved hkept
-      (qd_none (by assumption) hva hvb (by unfold NoneTags; omega)) rfl hrep (hmem' m hm)
+      (qd_none (by assumption) hva hvb (by unfold NoneTags; lia)) rfl hrep (hmem' m hm)
   · xend
     have h5 := mask_none (ConLecheX86.Prove.F7.QuickDefeq.tagOf_lt (.e vb)) (by assumption)
     exact rmC_ret_same none hrsp' hdf hsaved hkept
-      (qd_none (by assumption) hva hvb (by unfold NoneTags; omega)) rfl hrep (hmem' m hm)
+      (qd_none (by assumption) hva hvb (by unfold NoneTags; lia)) rfl hrep (hmem' m hm)
   ·
     have hsb : ConLecheX86.Prove.F7.Arm.SameBinder x.σ.store x.a.a x.a.b :=
-      sameBinder_of_tags hva hvb (by assumption) (by omega)
+      sameBinder_of_tags hva hvb (by assumption) (by lia)
     have hg : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by assumption
     refine wpS_callK V (by xtgt) hc.bind x (F := (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
         memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ R) ?_ h14 h15 ?_ hrep hφn hφt hlo ?_ hka trivial ?_ ?_ hdf ?_ ?_
     ·
       simp only [KAt, KCells, ConLecheX86.Prove.F7.KnotWords, ConLecheX86.Prove.F7.LimitCell, StoreCells2]
-      rw [← h14, ← h15, ← hsp, memRegion_split_below (n := 8) (by omega), hsub8]
+      rw [← h14, ← h15, ← hsp, memRegion_split_below (n := 8) (by lia), hsub8]
       xent
     · simp only [callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       exact ⟨⟨hdi, hsi, hdx, hla, hlb⟩, hsb⟩
-    · rw [hsub8']; show x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat - 8; omega
-    · rw [show s.regs.rsp.toBitVec - 8#64 - 8#64 = s.regs.rsp.toBitVec - BitVec.ofNat 64 16 by bv_omega]
-      exact harea.below (by omega)
+    · rw [hsub8']; show x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat - 8; lia
+    · rw [show s.regs.rsp.toBitVec - 8#64 - 8#64 = s.regs.rsp.toBitVec - BitVec.ofNat 64 16 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+      exact harea.below (by lia)
     · show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0
-      rw [hsub8']; omega
+      rw [hsub8']; lia
     · intro s' v σ' x' φ' hq hres hrep' hgeom hext hφ' hext_pk
       simp only [KAt]
       xrun hk
       xend
       refine rmC_ret (w := ra.toBitVec) (some v) σ' x' φ' hrsp' rfl hsaved hkept
         ⟨qd_bind (by assumption) hsb hq, hres, hrep', hgeom, hext, hφ', hext_pk⟩ (Satisfies.mono ?_ hm)
-      rw [← hsp, memRegion_split_below (lo := x.lo) (r := s.regs.rsp.toBitVec) (n := 8) (by omega), hsub8']
+      rw [← hsp, memRegion_split_below (lo := x.lo) (r := s.regs.rsp.toBitVec) (n := 8) (by lia), hsub8']
       xent
     · intro ra' a' s' hgu hm'
       exact Runs.done (Or.inl (rmC.out_end_of V hgu h14' h15' hkept (any_absorb (any_absorb hm'))))
   ·
     have hsb : ConLecheX86.Prove.F7.Arm.SameBinder x.σ.store x.a.a x.a.b :=
-      sameBinder_of_tags hva hvb (by assumption) (by omega)
+      sameBinder_of_tags hva hvb (by assumption) (by lia)
     have hg : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by assumption
     refine wpS_callK V (by xtgt) hc.bind x (F := (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
         memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ R) ?_ h14 h15 ?_ hrep hφn hφt hlo ?_ hka trivial ?_ ?_ hdf ?_ ?_
     ·
       simp only [KAt, KCells, ConLecheX86.Prove.F7.KnotWords, ConLecheX86.Prove.F7.LimitCell, StoreCells2]
-      rw [← h14, ← h15, ← hsp, memRegion_split_below (n := 8) (by omega), hsub8]
+      rw [← h14, ← h15, ← hsp, memRegion_split_below (n := 8) (by lia), hsub8]
       xent
     · simp only [callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       exact ⟨⟨hdi, hsi, hdx, hla, hlb⟩, hsb⟩
-    · rw [hsub8']; show x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat - 8; omega
-    · rw [show s.regs.rsp.toBitVec - 8#64 - 8#64 = s.regs.rsp.toBitVec - BitVec.ofNat 64 16 by bv_omega]
-      exact harea.below (by omega)
+    · rw [hsub8']; show x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat - 8; lia
+    · rw [show s.regs.rsp.toBitVec - 8#64 - 8#64 = s.regs.rsp.toBitVec - BitVec.ofNat 64 16 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+      exact harea.below (by lia)
     · show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0
-      rw [hsub8']; omega
+      rw [hsub8']; lia
     · intro s' v σ' x' φ' hq hres hrep' hgeom hext hφ' hext_pk
       simp only [KAt]
       xrun hk
       xend
       refine rmC_ret (w := ra.toBitVec) (some v) σ' x' φ' hrsp' rfl hsaved hkept
         ⟨qd_bind (by assumption) hsb hq, hres, hrep', hgeom, hext, hφ', hext_pk⟩ (Satisfies.mono ?_ hm)
-      rw [← hsp, memRegion_split_below (lo := x.lo) (r := s.regs.rsp.toBitVec) (n := 8) (by omega), hsub8']
+      rw [← hsp, memRegion_split_below (lo := x.lo) (r := s.regs.rsp.toBitVec) (n := 8) (by lia), hsub8']
       xent
     · intro ra' a' s' hgu hm'
       exact Runs.done (Or.inl (rmC.out_end_of V hgu h14' h15' hkept (any_absorb (any_absorb hm'))))
   ·
     have h3a : tagOf (.e va) = 3 := by assumption
-    have h3b : tagOf (.e vb) = 3 := by omega
+    have h3b : tagOf (.e vb) = 3 := by lia
     have hne : x.a.a ≠ x.a.b := by assumption
     have hg : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by assumption
     obtain ⟨u, rfl⟩ : ∃ u, va = .sort u := by cases va <;> simp [tagE] at h3a ⊢
@@ -237,18 +237,18 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : Callees V K n)
     ·
       simp only [KAt, KCells, ConLecheX86.Prove.F7.KnotWords, ConLecheX86.Prove.F7.LimitCell, StoreCells2,
         ConLecheX86.Prove.Lvl.Equiv.sigEqv]
-      rw [← h14, ← h15, ← hsp, memRegion_split_below (n := 8) (by omega), hsub8]
+      rw [← h14, ← h15, ← hsp, memRegion_split_below (n := 8) (by lia), hsub8]
       xent
     · simp only [callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       refine ⟨lo32u hu32, lo32u hw32, ?_, ?_⟩
       · show _ < _ ∧ _; rw [lo32u hu32]; exact ⟨hu32, hu⟩
       · show _ < _ ∧ _; rw [lo32u hw32]; exact ⟨hw32, hw⟩
     · rw [hsub8']; show x.lo.toNat + 48 + 8 ≤ s.regs.rsp.toBitVec.toNat - 8
-      have := hlo; rw [hsl] at this; omega
-    · rw [show s.regs.rsp.toBitVec - 8#64 - 8#64 = s.regs.rsp.toBitVec - BitVec.ofNat 64 16 by bv_omega]
-      exact harea.below (by omega)
+      have := hlo; rw [hsl] at this; lia
+    · rw [show s.regs.rsp.toBitVec - 8#64 - 8#64 = s.regs.rsp.toBitVec - BitVec.ofNat 64 16 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+      exact harea.below (by lia)
     · show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0
-      rw [hsub8']; omega
+      rw [hsub8']; lia
     · intro s' v σ' x' φ' hq hres hrep' hgeom hext hφ' hext_pk
       simp only [KAt, ConLecheX86.Prove.Lvl.Equiv.sigEqv]
       xrun hk
@@ -269,26 +269,26 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : Callees V K n)
           | some o => exact ⟨o, rfl⟩
         refine rmC_ret (w := ra.toBitVec) (some o) σ' x' φ' hrsp' rfl hsaved hkept
           ⟨qd_sort hne hva hvb hq, (by cases o <;> exact hres), hrep', hgeom, hext, hφ', hext_pk⟩ (Satisfies.mono ?_ hm)
-        rw [← hsp, memRegion_split_below (lo := x.lo) (r := s.regs.rsp.toBitVec) (n := 8) (by omega), hsub8']
+        rw [← hsp, memRegion_split_below (lo := x.lo) (r := s.regs.rsp.toBitVec) (n := 8) (by lia), hsub8']
         xent
     · intro ra' a' s' hgu hm'
       exact Runs.done (Or.inl (rmC.out_end_of V hgu h14' h15' hkept (any_absorb (any_absorb hm'))))
   · xend
     exact rmC_ret_same (some false) hrsp' hdf hsaved hkept
-      (qd_false (by assumption) hwf hva hvb (by omega) (by omega)) (by simp [ConLecheX86.Prove.F7.resOB, ConLecheX86.Prove.F7.obCode]) hrep (hmem' m hm)
+      (qd_false (by assumption) hwf hva hvb (by lia) (by lia)) (by simp [ConLecheX86.Prove.F7.resOB, ConLecheX86.Prove.F7.obCode]) hrep (hmem' m hm)
   · xend
     exact rmC_ret_same (some false) hrsp' hdf hsaved hkept
-      (qd_false (by assumption) hwf hva hvb (by omega) (by omega)) (by simp [ConLecheX86.Prove.F7.resOB, ConLecheX86.Prove.F7.obCode]) hrep (hmem' m hm)
+      (qd_false (by assumption) hwf hva hvb (by lia) (by lia)) (by simp [ConLecheX86.Prove.F7.resOB, ConLecheX86.Prove.F7.obCode]) hrep (hmem' m hm)
   · xend
     exact rmC_ret_same none hrsp' hdf hsaved hkept
-      (qd_none (by assumption) hva hvb (by unfold NoneTags; omega)) rfl hrep (hmem' m hm)
+      (qd_none (by assumption) hva hvb (by unfold NoneTags; lia)) rfl hrep (hmem' m hm)
 
 /-- **`quick_defeq_ne` meets its contract**, relative to the two callees' contracts (`Callees`: `lvl_equiv`'s at `fuelTop`,
 `defeq_binders`'s at rank `n`): on two different handles it answers `quick_defeq`'s model. -/
 theorem quick_defeq_ne_meets {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : Callees V K n) :
     (quickNeC V K n).Meets 0 (Kraken.Labels.label! "quick_defeq_ne") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts V K n x R ra t).runs_label (fun | .entry => r_entry V K hk hc x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hal⟩ hmem

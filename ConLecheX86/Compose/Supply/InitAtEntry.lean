@@ -17,7 +17,7 @@ theorem RState.getU_emptyTablesX {st : Store} {mn nS nX nP nL xr : Nat} {hm : Co
     RState.getU
         { store := st, maxNatSize := mn, sideLog := nS, xLog := nX, pairLog := nP,
           localLog := nL, xRecLim := xr, hm := hm } e sl k = none := by
-  cases e <;> cases sl <;> simp [RState.getU, Memo.get?_empty]
+  cases e <;> cases sl <;> simp [RState.getU, RState.xGet, FormSets.look_empty, Memo.get?_empty]
 
 theorem RState.getB_emptyTablesX {st : Store} {mn nS nX nP nL xr : Nat} {hm : ConLecheX86.Model.HmSt} (e : Bool) (k : Handle × Handle) :
     RState.getB
@@ -50,7 +50,7 @@ theorem kok_initX {st : Store} {mn nS nX nP nL xr : Nat} {hm : ConLecheX86.Model
     fun a b r h => by
       simp [RState.plain, RState.memos, RState.getB_emptyTablesX] at h,
     fun _ k v h => by simp [RState.plain, RState.memos, MemoSet.get, RState.getU_emptyTablesX] at h,
-    fun k W h => by simp [RState.plain, RState.memos, RState.getW] at h,
+    fun k W h => by simp [RState.plain, RState.memos, RState.getW, RState.xGet, FormSets.look_empty] at h,
     fun i a b r h => by simp [RState.plain, RState.memos, RState.wayAt] at h,
     fun a b r h => by simp [RState.plain, RState.memos] at h⟩
   eagerM := ⟨fun sl k v h => by
@@ -63,8 +63,7 @@ theorem kok_initX {st : Store} {mn nS nX nP nL xr : Nat} {hm : ConLecheX86.Model
     fun a b r h => by simp [RState.eagerM, RState.memos] at h⟩
   constTy := fun k i h => by simp [Memo.get?_empty] at h
   constVal := fun k i h => by simp [Memo.get?_empty] at h
-  ruleBody := fun c j ls i h => by
-    rw [RState.ruleBody_of_ruleC_empty _ _ rfl] at h; cases h
+  ruleBody := fun _ _ _ _ h => absurd h (RState.no_rule rfl rfl)
   lsimp := fun u v h => by simp [Memo.get?_empty] at h
   lnz := fun u b h => by simp [Memo.get?_empty] at h
   eqv := fun u v b h => by

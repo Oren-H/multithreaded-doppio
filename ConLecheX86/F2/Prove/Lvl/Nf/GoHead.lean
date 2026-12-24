@@ -27,7 +27,7 @@ theorem Give.env {x : GoA} {d : Nat} {lo : BitVec 64} {t : MachineData} (h : Giv
   have h12 := h9.dep
   have h13 := x.f.dep.isLt
   unfold goNeed at h11
-  exact ⟨h1, h2, h3, h4, h6, hd, h.area, by omega, h.top, by omega⟩
+  exact ⟨h1, h2, h3, h4, h6, hd, h.area, by lia, h.top, by lia⟩
 
 /-- A table of one cut, the entry, with the target `T`. -/
 def hcuts (x : GoA) (lo : BitVec 64) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Unit where
@@ -56,7 +56,7 @@ theorem r_head (hget : getC.Meets (Kraken.Labels.label! "lvl_nf_get")) (hG : Giv
   have hcap := hwf.cap_le
   have hlenc := har.len
   have hrr : RdOK s.regs.rsp.toBitVec 8 := by
-    rw [hreg]; have := (hG.area.guard (slack := 0) (by have := hG.area.1; omega)).1; simpa using this
+    rw [hreg]; have := (hG.area.guard (slack := 0) (by have := hG.area.1; lia)).1; simpa using this
   unfold EM
   rw [← hreg] at a4 a5 a7 a8 ⊢
   rw [← a4] at hrd ⊢
@@ -64,7 +64,7 @@ theorem r_head (hget : getC.Meets (Kraken.Labels.label! "lvl_nf_get")) (hG : Giv
   ·
     have hv := decodeL_inv (hz ▸ a6)
     obtain ⟨hlen, htag, -⟩ := lnode hwf har hv
-    have hj : s.regs.rdi.toBitVec.toNat < x.us.length := by omega
+    have hj : s.regs.rdi.toBitVec.toNat < x.us.length := by lia
     have hX : BitVec.setWidth 32 (BitVec.setWidth 8 (x.us.getD s.regs.rdi.toBitVec.toNat 0#32)) = BitVec.ofNat 32 16 := by rw [a5]; exact tagXu htag
     xrun hk
     xend
@@ -88,7 +88,7 @@ theorem r_head (hget : getC.Meets (Kraken.Labels.label! "lvl_nf_get")) (hG : Giv
       · obtain ⟨a, hv, -, -⟩ := decodeL_inv (hl ▸ a6)
         have hX : BitVec.setWidth 32 (BitVec.setWidth 8 (x.us.getD s.regs.rdi.toBitVec.toNat 0#32)) = BitVec.ofNat 32 20 := by rw [a5]; exact tagXu (lnode hwf har hv).2.1
         rw [hX]; decide
-    have hj : s.regs.rdi.toBitVec.toNat < x.us.length := by rw [a5]; obtain ⟨ent, hent⟩ := ConLecheX86.Prove.Lvl.Zww.view_of_decodeL a6; have := (lnode hwf har hent).1; omega
+    have hj : s.regs.rdi.toBitVec.toNat < x.us.length := by rw [a5]; obtain ⟨ent, hent⟩ := ConLecheX86.Prove.Lvl.Zww.view_of_decodeL a6; have := (lnode hwf har hent).1; lia
     unfold FrM
     xrun hk stops ["lvl_nf_go__make"]
     have hbp : s.regs.rbp.toBitVec = x.F := by rw [hreg]; exact a3
@@ -97,15 +97,15 @@ theorem r_head (hget : getC.Meets (Kraken.Labels.label! "lvl_nf_get")) (hG : Giv
     have hsp : s.regs.rsp = t.regs.rsp := by rw [hreg]
     have hPO : 0 < (x.F + 33096#64).toNat ∧ (x.F + 33096#64).toNat + 208000 < 2 ^ 64 := by
       have := a1.top
-      rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
     refine wpS_callP hget ⟨x.F, x.st, x.f.bits, x.f.tab, x.σ.memo, x.h, x.l⟩ lo (F := (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec x.us ∗ (Limits x.F ∗
       ((x.F + 288#64) ↦₃₂ x.f.left) ∗ ((x.F + 292#64) ↦₃₂ x.f.dep) ∗ ((x.F + 296#64) ↦₃₂ x.f.np) ∗ ((x.F + 33096#64) ↦₆₄* x.f.W)) ∗ R)) ?_ hdf ?_ ?_ ?_ ?_
     · show _ ⊢ memRegion lo (s.regs.rsp.toBitVec.toNat - lo.toNat) ∗ (Tab x.F x.f.bits x.f.tab ∗ _)
       xent
     · show StackArea lo (s.regs.rsp.toBitVec - 8#64)
-      rw [hsp]; exact hG.area.below (n := 8) (by omega)
+      rw [hsp]; exact hG.area.below (n := 8) (by lia)
     · show lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat
-      rw [hsp]; omega
+      rw [hsp]; lia
     · exact ⟨a1, hbp, a5, hwf, a6, a9.tab⟩
     · intro _ s' hres
       obtain ⟨g1, g2, g3, hF⟩ := hres
@@ -140,7 +140,7 @@ theorem r_head (hget : getC.Meets (Kraken.Labels.label! "lvl_nf_get")) (hG : Giv
           rw [look_get, hlk] at hF; exact hF
         have hm1 : r.1 ≤ r.2 ∧ r.2 ≤ x.σ.pool.length := a10.memo _ (get_in hlk)
         have hpl := a10.pool
-        have hne : s'.regs.rax.toBitVec ≠ 0#64 := by rw [h1]; exact At_ne_zero hPO.1 hPO.2 (by omega)
+        have hne : s'.regs.rax.toBitVec ≠ 0#64 := by rw [h1]; exact At_ne_zero hPO.1 hPO.2 (by lia)
         xrun hk stops ["lvl_nf_go__make"]
         xend
         refine hT _ (Proc.out_ret (c := goAt n) x.f hG.area.1 hG.top (by rw [← hreg]) rfl ⟨by rw [← hreg], by rw [← hreg], by rw [← hreg], by rw [← hreg]⟩ ⟨a9.lens, ?_⟩ ?_)

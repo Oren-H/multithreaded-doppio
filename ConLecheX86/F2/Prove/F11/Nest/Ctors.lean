@@ -72,7 +72,7 @@ theorem meas_u4n_u4 (x : IArgs T NCsA) (i j : Nat) (g g' : Gh T.V) (cv cv' : CVa
     (ns2 ns2' : NestState) (cl cl' : Handle) (kw kw' nl nl' : List (BitVec 32)) (hj : j < 2 ^ 32) :
     meas T x (.u4 i (j + 1) g' cv' nF' cs2 ks' cur' ns2' cl' kw' nl') <
       meas T x (.u4n i j g cv nF cs1 ks cur ns2 cl kw nl) := by
-  simp only [meas]; omega
+  simp only [meas]; lia
 
 /-! ## The regions -/
 
@@ -82,17 +82,17 @@ theorem r_u4n (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd : Nat) (root 
   xenter hk
   obtain ⟨hb, hfr, hent, hse, hlcur, hlcl, hj8, hjnF, hak, hacc, hns2, hrun⟩ := hpre
   obtain ⟨hregs, hcom, hre, hr12, hile, hr13, houts, hlen, hs0, hs1⟩ := id hb
-  have hj32 : j < 2 ^ 32 := by have := hak.2.2.2; omega
+  have hj32 : j < 2 ^ 32 := by have := hak.2.2.2; lia
   have hslot : x.lo.toNat + 104 ≤ t.regs.rsp.toBitVec.toNat := by
     have h1 := hcom.guard
     have h2 := hcom.slack
     unfold cStackSlack at h2
-    omega
+    lia
   obtain ⟨hsr, hsw⟩ : StackAt 104 t.regs.rsp.toBitVec := hcom.area.guard hslot
-  have e8 : t.regs.rsp.toBitVec - 40#64 = s.regs.rbp.toBitVec + 64#64 := by rw [hregs.rbp]; bv_omega
+  have e8 : t.regs.rsp.toBitVec - 40#64 = s.regs.rbp.toBitVec + 64#64 := by rw [hregs.rbp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have ediff : ((s.regs.rbp.toBitVec + 64#64) - (t.regs.rsp.toBitVec - 104#64)).toNat = 64 := by
-    rw [← e8]; bv_omega
-  have hw8 : WrOK (s.regs.rbp.toBitVec + 64#64) 8 := hsw.within (by rw [ediff]; omega)
+    rw [← e8]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have hw8 : WrOK (s.regs.rbp.toBitVec + 64#64) 8 := hsw.within (by rw [ediff]; lia)
   have hr8 : RdOK (s.regs.rbp.toBitVec + 64#64) 8 := RdOK.of_wr hw8
   refine ConLecheX86.F2.Prove.F11.Leaf.CloseTele.wpS_ent (P' := ((s.regs.rbp.toBitVec + 64#64) ↦₆₄ g.sl.getD 8 0#64) ∗
     ((t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((t.regs.rsp.toBitVec - 8#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
@@ -114,7 +114,7 @@ theorem r_u4n (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd : Nat) (root 
   xcut (Cut.u4 i (j + 1) { g with sl := g.sl.set 8 (BitVec.ofNat 64 (j + 1)) } cv nF cs' ks cur ns2 closed kw nl)
   · refine ⟨⟨⟨hregs.df, hregs.kept, hregs.r14, hregs.r15, hregs.rbx, hregs.rbp⟩, hcom,
       ⟨hre.rep, hre.geom, hre.ext, hre.fuel, hre.ext_pk, hre.acc, hre.rtle, hre.roomOK, hre.racc, hre.nsroom,
-        hre.olive, hre.tie, hre.env⟩, hr12, hile, hr13, houts, ?_, ?_, ?_⟩, hfr, hent, ⟨?_, ?_⟩, hlcur, hlcl, ?_, by omega, hak,
+        hre.olive, hre.tie, hre.env⟩, hr12, hile, hr13, houts, ?_, ?_, ?_⟩, hfr, hent, ⟨?_, ?_⟩, hlcur, hlcl, ?_, by lia, hak,
       (by unfold ArraysAcc at hacc ⊢; rw [ConLecheX86.Prove.F11.Nest.getD_set_ne _ 8 4 _ (by decide), ConLecheX86.Prove.F11.Nest.getD_set_ne _ 8 5 _ (by decide)]; exact hacc),
       hns2, hrun⟩
     · simpa using hlen
@@ -122,20 +122,20 @@ theorem r_u4n (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd : Nat) (root 
     · rw [ConLecheX86.Prove.F11.Nest.getD_set_ne _ _ _ _ (by decide)]; exact hs1
     · rw [ConLecheX86.Prove.F11.Nest.getD_set_ne _ _ _ _ (by decide)]; exact hse.1
     · rw [ConLecheX86.Prove.F11.Nest.getD_set_ne _ _ _ _ (by decide)]; exact hse.2
-    · rw [ConLecheX86.Prove.F11.Nest.getD_set_eq _ _ _ (by omega)]
+    · rw [ConLecheX86.Prove.F11.Nest.getD_set_eq _ _ _ (by lia)]
   ·
     have eimg : ∀ r, ImgU T nd x { g with sl := g.sl.set 8 (BitVec.ofNat 64 (j + 1)) } i nF r =
         ImgU T nd x g i nF r := fun _ => by
       simp only [ImgU, spanU_mk T x g nF (ConLecheX86.Prove.F11.Nest.getD_set_ne _ 8 4 _ (by decide)) (ConLecheX86.Prove.F11.Nest.getD_set_ne _ 8 5 _ (by decide)) rfl]
     have earr : Arrays (g.sl.set 8 (BitVec.ofNat 64 (j + 1))) kw nl = Arrays g.sl kw nl := by
       simp only [Arrays, ConLecheX86.Prove.F11.Nest.getD_set_ne _ 8 4 _ (by decide), ConLecheX86.Prove.F11.Nest.getD_set_ne _ 8 5 _ (by decide)]
-    simp only [FrameC, eimg, earr, e8, ConLecheX86.Prove.F11.Nest.getD_set_eq _ _ _ (show 8 < g.sl.length by omega),
+    simp only [FrameC, eimg, earr, e8, ConLecheX86.Prove.F11.Nest.getD_set_eq _ _ _ (show 8 < g.sl.length by lia),
       ConLecheX86.Prove.F11.Nest.getD_set_ne _ 8 0 _ (by decide), ConLecheX86.Prove.F11.Nest.getD_set_ne _ 8 1 _ (by decide),
       ConLecheX86.Prove.F11.Nest.getD_set_ne _ 8 2 _ (by decide), ConLecheX86.Prove.F11.Nest.getD_set_ne _ 8 3 _ (by decide),
       ConLecheX86.Prove.F11.Nest.getD_set_ne _ 8 4 _ (by decide), ConLecheX86.Prove.F11.Nest.getD_set_ne _ 8 5 _ (by decide),
       ConLecheX86.Prove.F11.Nest.getD_set_ne _ 8 6 _ (by decide), ConLecheX86.Prove.F11.Nest.getD_set_ne _ 8 7 _ (by decide)]
     rw [show BitVec.ofNat 64 (j + 1) = g.sl.getD 8 0#64 + 1#64 by
       rw [hj8]; apply BitVec.eq_of_toNat_eq
-      simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega]
+      simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia]
     xsep hm
   · exact meas_u4n_u4 T x i j g _ cv cv nF nF cs' cs' ks ks cur cur ns2 ns2 closed closed kw kw nl nl hj32

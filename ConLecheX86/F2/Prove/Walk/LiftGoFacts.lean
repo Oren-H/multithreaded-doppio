@@ -30,7 +30,7 @@ theorem node_words {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h 
   have h5 := Node.units_pos ent.node
   rw [hev] at hhdr hf hspan h5
   obtain ⟨-, hs⟩ := hspan
-  refine ⟨⟨st.resBit h, by rw [hd]; exact hhdr⟩, hf, ?_, ?_⟩ <;> simp only [Handle] at hs h5 ⊢ <;> omega
+  refine ⟨⟨st.resBit h, by rw [hd]; exact hhdr⟩, hf, ?_, ?_⟩ <;> simp only [Handle] at hs h5 ⊢ <;> lia
 
 /-- The text's range read is the header's `lbr`. -/
 theorem range_half {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Handle} {v : NodeE}

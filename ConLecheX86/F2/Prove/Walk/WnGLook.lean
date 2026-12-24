@@ -53,11 +53,11 @@ theorem wpS_look {rest : Program} {Q : MachineData → Prop} {E : Int64 → Mach
   · rename_i hlt
     have hg : x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat := by
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hlt; rw [← hsp]; exact hlt
-    have hdd48 : 48 + dm ≤ dd := by have := hrsp hg; omega
-    have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by omega
+    have hdd48 : 48 + dm ≤ dd := by have := hrsp hg; lia
+    have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by lia
     xstep 2
     refine wpS_conseq (fun m' hm' => ?_) (h _ ⟨by rw [hsp], hsaved, hdf, hkept, hdi, hsi, hg⟩)
-    rw [hdx, hcx, hsp, h14, h15, show dd - 8 - 8 = dd - 16 by omega] at hm'
+    rw [hdx, hcx, hsp, h14, h15, show dd - 8 - 8 = dd - 16 by lia] at hm'
     simp only [frame2, cellsAt, St.init, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
     xsep hm'
 

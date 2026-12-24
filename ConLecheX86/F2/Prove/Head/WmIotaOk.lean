@@ -83,7 +83,7 @@ theorem r_nocert {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : A W) (R : SepPr
   simp only [FMem0, FMem, KCells, StoreCells2]
   rw [← hB15, ← hS14, henvE, hES]
   refine wpS_crec W 2 4 20 .W32 (S := s.regs.r14.toBitVec) (B := s.regs.r15.toBitVec) (xc := g.x₁) (by simp only [KCells, StoreCells2]; rw [henvE, hES]; xent) hEc hwrc
-    (by omega) hRc rfl (by decide) (by omega) fun hr1 hk1 => ?_
+    (by lia) hRc rfl (by decide) (by lia) fun hr1 hk1 => ?_
   have hRA : (BitVec.setWidth 64 (BitVec.ofNat 32 (ConLecheX86.Prove.Store.fld (wc.getD (oc + 2) 0#64) (8 * 4) 32))).toNat = g.ind :=
     (congrArg (fun v => (BitVec.setWidth 64 (BitVec.ofNat 32 v)).toNat) hiv).trans (zx32 hi32)
   have hb4 : (BitVec.setWidth 64 (BitVec.ofNat 32 (ConLecheX86.Prove.Store.fld (wc.getD (oc + 2) 0#64) (8 * 4) 32))).toNat + 4 < g.x₁.img.us.length := by
@@ -124,25 +124,25 @@ theorem r_nocert {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : A W) (R : SepPr
     exact (BitVec.ofNat_toNat 32 u).symm ▸ (by simp)
   have hlpsf := hcrc.2.2.1.1
   have hlpsc := hcrc.2.2.1.2.1
-  have hlw : 1 ≤ listWords c.cv.lps.length := by unfold listWords; omega
+  have hlw : 1 ≤ listWords c.cv.lps.length := by unfold listWords; lia
   have hpl : ConLecheX86.Prove.Store.fld (g.x₁.env.ews.getD (ConLecheX86.F2.Prove.Env.nw g.x₁.img.us g.ind + 1) 0#64) 32 32 < g.x₁.env.ews.length :=
     Nat.lt_of_lt_of_le (Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right hlw) hlpsf) hetL
   have hp32 : ConLecheX86.Prove.Store.fld (g.x₁.env.ews.getD (ConLecheX86.F2.Prove.Env.nw g.x₁.img.us g.ind + 1) 0#64) 32 32 < 2 ^ 32 :=
     ConLecheX86.Prove.F7.IotaRec.fld_lt32 _ _
-  have hel : 8 * g.x₁.env.ews.length ≤ 2 ^ 64 := by omega
-  have hol : ConLecheX86.F2.Prove.Env.nw g.x₁.img.us g.ind < g.x₁.env.ews.length := by omega
-  have hk2 : RdOK (g.x₁.env.eb + BitVec.setWidth 64 u * 8#64) 1 := ConLecheX86.Prove.F7.M2c.CtorView.rdok_fld0 hEA.1 hRX (by omega) hel
-  have hk3 : RdOK (g.x₁.env.eb + BitVec.setWidth 64 u * 8#64) 4 := ConLecheX86.Prove.F7.M2c.CtorView.rdok_fld0 hEA.1 hRX (by omega) hel
-  have hk4 : RdOK (g.x₁.env.eb + BitVec.setWidth 64 u * 8#64 + 12#64) 4 := IotaRecA.rdok_fld (c := 12) hEA.1 hRX (by omega) hel
+  have hel : 8 * g.x₁.env.ews.length ≤ 2 ^ 64 := by lia
+  have hol : ConLecheX86.F2.Prove.Env.nw g.x₁.img.us g.ind < g.x₁.env.ews.length := by lia
+  have hk2 : RdOK (g.x₁.env.eb + BitVec.setWidth 64 u * 8#64) 1 := ConLecheX86.Prove.F7.M2c.CtorView.rdok_fld0 hEA.1 hRX (by lia) hel
+  have hk3 : RdOK (g.x₁.env.eb + BitVec.setWidth 64 u * 8#64) 4 := ConLecheX86.Prove.F7.M2c.CtorView.rdok_fld0 hEA.1 hRX (by lia) hel
+  have hk4 : RdOK (g.x₁.env.eb + BitVec.setWidth 64 u * 8#64 + 12#64) 4 := IotaRecA.rdok_fld (c := 12) hEA.1 hRX (by lia) hel
   have hk5 : RdOK (g.x₁.env.eb + BitVec.setWidth 64 (BitVec.ofNat 32
       (ConLecheX86.Prove.Store.fld (g.x₁.env.ews.getD (ConLecheX86.F2.Prove.Env.nw g.x₁.img.us g.ind + 1) 0#64) 32 32)) * 8#64) 4 :=
-    ConLecheX86.Prove.F7.M2c.CtorView.rdok_fld0 hEA.1 (off_addr hp32) (by omega) hel
+    ConLecheX86.Prove.F7.M2c.CtorView.rdok_fld0 hEA.1 (off_addr hp32) (by lia) hel
   refine ConLecheX86.Prove.F7.M2c.CtorView.wpS_rd (ConLecheX86.Prove.F7.M2c.CtorView.rd_fld0 (w := .W8) (a := g.x₁.env.eb) (ws := g.x₁.env.ews) (by xent) hRX
     hol (by decide)) fun hr2 => ?_
   refine ConLecheX86.Prove.F7.M2c.CtorView.wpS_rd (ConLecheX86.Prove.F7.M2c.CtorView.rd_fld0 (w := .W32) (a := g.x₁.env.eb) (ws := g.x₁.env.ews) (by xent) hRX
     hol (by decide)) fun hr3 => ?_
   refine ConLecheX86.Prove.F7.M2c.CtorView.wpS_rd (IotaRecA.rd_fld (j := 1) (b := 4) (c := 12) (w := .W32) (a := g.x₁.env.eb) (ws := g.x₁.env.ews) (by xent) hRX
-    rfl (by decide) (by omega)) fun hr4 => ?_
+    rfl (by decide) (by lia)) fun hr4 => ?_
   refine ConLecheX86.Prove.F7.M2c.CtorView.wpS_rd (ConLecheX86.Prove.F7.M2c.CtorView.rd_fld0 (w := .W32) (a := g.x₁.env.eb) (ws := g.x₁.env.ews) (by xent)
     (off_addr hp32) hpl (by decide)) fun hr5 => ?_
   have hind : BitVec.ofNat 8 (ConLecheX86.Prove.Store.fld (g.x₁.env.ews.getD (ConLecheX86.F2.Prove.Env.nw g.x₁.img.us g.ind) 0#64) 0 8) = 4#8 →

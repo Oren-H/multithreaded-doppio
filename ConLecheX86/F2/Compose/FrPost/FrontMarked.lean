@@ -73,13 +73,13 @@ theorem kept_addNode2 {st : Store} (v : Node) (hb : Below st) : Kept st (addNode
     intro h w hn
     have h1 := hb h w hn
     simp only [Handle] at *
-    omega
+    lia
   refine ⟨fun h w hn => ?_, fun h w hn => ?_, fun hk hm => ⟨fun h w hn => ?_, fun h hr => ?_⟩⟩
   · show h < placeU st.top v + v.units
     rw [addNode2_node?] at hn
     split at hn
-    · rename_i hg; simp only [Handle] at *; omega
-    · have h1 := hb h w hn; simp only [Handle] at *; omega
+    · rename_i hg; simp only [Handle] at *; lia
+    · have h1 := hb h w hn; simp only [Handle] at *; lia
   · rw [addNode2_node?, ite_eq_right (hold h w hn)]; exact hn
   · have hkw := hk h w hn
     rw [addNode2_resBit]
@@ -90,13 +90,13 @@ theorem kept_addNode2 {st : Store} (v : Node) (hb : Below st) : Kept st (addNode
       rw [ite_eq_left hg]
       refine (resOf_congr (st := st) (st' := addNode2 st v) (fun c hc => ?_) rfl rfl rfl).symm
       have h1 := hkw c hc
-      rw [addNode2_resBit, ite_eq_right (by simp only [Handle] at *; omega)]
+      rw [addNode2_resBit, ite_eq_right (by simp only [Handle] at *; lia)]
     · rename_i hg
       rw [ite_eq_right hg, hm.bit h w hn]
       have h2 := hb h w hn
       refine (resOf_congr (st := st) (st' := addNode2 st v) (fun c hc => ?_) rfl rfl rfl).symm
       have h1 := hkw c hc
-      rw [addNode2_resBit, ite_eq_right (by simp only [Handle] at *; omega)]
+      rw [addNode2_resBit, ite_eq_right (by simp only [Handle] at *; lia)]
   · rw [addNode2_resBit] at hr
     rw [addNode2_node?]
     split at hr
@@ -109,7 +109,7 @@ theorem kept_hitSt {st : Store} (v : Node) (hb : Below st) : Kept st (st.hitSt v
   · have h1 := hb h w hn
     have h2 := (hitSt_ext st v).top
     simp only [Handle] at *
-    omega
+    lia
   · exact (hm.bit h w hn).trans (resOf_congr (fun _ _ => rfl) rfl rfl rfl).symm
 
 theorem kept_intern2 {st st' : Store} {v : Node} {h : Handle} (hb : Below st)

@@ -91,7 +91,7 @@ theorem nfsV3_keep {mode : ConLeche.CheckMode} {fe : EnvV} {p : BlockShape} {fts
     refine ⟨by simp [l1], fun i h1 h2 => ?_⟩
     cases i with
     | zero => rfl
-    | succ i => simpa using l2 i (by simp at h1; omega) (by simp at h2; omega)
+    | succ i => simpa using l2 i (by simp at h1; lia) (by simp at h2; lia)
 
 variable [XHost]
 

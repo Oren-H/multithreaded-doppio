@@ -10,7 +10,7 @@ theorem adc_val (y x : BitVec 64) (c : Bool) :
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
   have : c.toNat < 2 ^ 64 := by cases c <;> decide
-  omega
+  lia
 
 /-- `adcq %r11, %rax` with `r11 = y`, `rax = x`: the carry out. -/
 theorem adc_cf (y x : BitVec 64) (c : Bool) :
@@ -19,11 +19,11 @@ theorem adc_cf (y x : BitVec 64) (c : Bool) :
   have ha := x.isLt; have hb := y.isLt
   have hc : c.toNat ≤ 1 := by cases c <;> decide
   have e : (y + x + BitVec.ofNat 64 c.toNat).toNat = (x.toNat + y.toNat + c.toNat) % 2 ^ 64 := by
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   show ((((y + x + BitVec.ofNat 64 c.toNat).toNat : Nat) : Int) != (y.toNat : Int) + (x.toNat : Int) + (c.toNat : Int)) = _
   rw [e]
   by_cases h : 2 ^ 64 ≤ x.toNat + y.toNat + c.toNat
-  · simp only [h, decide_true, bne_iff_ne, ne_eq]; omega
-  · simp only [h, decide_false, bne_eq_false_iff_eq]; omega
+  · simp only [h, decide_true, bne_iff_ne, ne_eq]; lia
+  · simp only [h, decide_false, bne_eq_false_iff_eq]; lia
 
 end ConLecheX86.Pilot

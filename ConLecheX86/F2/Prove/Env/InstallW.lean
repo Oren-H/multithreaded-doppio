@@ -103,7 +103,7 @@ omit [XHost] in
 theorem block_split (x : Args) (h : off x ≤ x.bw.length) :
     (x.bb ↦₆₄* x.bw) = (x.bb ↦₆₄* x.bw.take (off x)) ∗
       ((x.bb + BitVec.ofNat 64 (8 * off x)) ↦₃₂* halves (x.bw.drop (off x))) := by
-  have hl : (x.bw.take (off x)).length = off x := by rw [List.length_take]; omega
+  have hl : (x.bw.take (off x)).length = off x := by rw [List.length_take]; lia
   conv => lhs; rw [← List.take_append_drop (off x) x.bw]
   rw [WordList.words_append, hl, words_halves (x.bb + BitVec.ofNat 64 (8 * off x)) (x.bw.drop (off x))]
 
@@ -129,11 +129,11 @@ theorem exit_cv (hcv : envCvC.Meets 0 (Kraken.Labels.label! "env_install_cv")) {
   have hn32 : x.cv.n < 2 ^ 32 := by rw [hn]; exact Nat.mod_lt _ (by decide)
   have hrL : RdOK u.regs.rsi.toBitVec (4 * x.cv.ls.length) := by
     rw [hsi, hlsl]
-    exact hrBW.sub (8 * off x) _ (by omega)
+    exact hrBW.sub (8 * off x) _ (by lia)
   refine exit_tail hcv (x := x.cv) (ra := ra)
     (R := ((t.regs.r14.toBitVec + 1112#64) ↦₆₄ x.bb) ∗ (x.bb ↦₆₄* x.bw.take (off x)) ∗
       (t.regs.rdi.toBitVec ↦₆₄* x.rw) ∗ R) (by decide) ?_ hal hdf
-    ⟨hdi, hn32, hnw, hhs, hS, hcl, hgeo, het, by omega⟩
+    ⟨hdi, hn32, hnw, hhs, hS, hcl, hgeo, het, by lia⟩
     ⟨by rw [a6]; exact hwB, by rw [a5]; exact hrH, by rw [a5]; exact hwL, by rw [a5]; exact hrEB,
       by rw [a5]; exact hwET, by rw [a5]; exact hrEL, hwF, hrL, by rw [a6]; exact hwN⟩ hstk ?_
   · intro m hm
@@ -265,7 +265,7 @@ theorem env_install_axiom_meets_code {k : Nat} (hk : XInfixAt codeAx k)
     (hcv : envCvC.Meets 0 (Kraken.Labels.label! "env_install_cv")) :
     (wC kAx).Meets 0 (Kraken.Labels.label! "env_install_axiom") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts kAx "env_install_axiom" x R ra t).runs_label (fun | .entry => r_ax hk hcv x R ra t) .entry rfl
     ⟨⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hstk, rfl⟩, hargs, hacc,
@@ -274,7 +274,7 @@ theorem env_install_thm_meets_code {k : Nat} (hk : XInfixAt codeThm k)
     (hcv : envCvC.Meets 0 (Kraken.Labels.label! "env_install_cv")) :
     (wC kThm).Meets 0 (Kraken.Labels.label! "env_install_thm") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts kThm "env_install_thm" x R ra t).runs_label (fun | .entry => r_thm hk hcv x R ra t) .entry rfl
     ⟨⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hstk, rfl⟩, hargs, hacc,
@@ -283,7 +283,7 @@ theorem env_install_opaque_meets_code {k : Nat} (hk : XInfixAt codeOp k)
     (hcv : envCvC.Meets 0 (Kraken.Labels.label! "env_install_cv")) :
     (wC kAx).Meets 0 (Kraken.Labels.label! "env_install_opaque") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts kAx "env_install_opaque" x R ra t).runs_label (fun | .entry => r_op hk hcv x R ra t) .entry rfl
     ⟨⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hstk, rfl⟩, hargs, hacc,
@@ -292,7 +292,7 @@ theorem env_install_defn_meets_code {k : Nat} (hk : XInfixAt codeDefn k)
     (hcv : envCvC.Meets 0 (Kraken.Labels.label! "env_install_cv")) :
     (wC kDefn).Meets 0 (Kraken.Labels.label! "env_install_defn") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts kDefn "env_install_defn" x R ra t).runs_label (fun | .entry => r_defn hk hcv x R ra t) .entry rfl
     ⟨⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hstk, rfl⟩, hargs, hacc,

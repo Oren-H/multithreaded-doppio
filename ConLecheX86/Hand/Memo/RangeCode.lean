@@ -12,11 +12,16 @@ def q0 : Program := ⸨prog|
 inst_rev_range_c:
   movzwl 2(%r15,%rdi,4), %r8d
   cmpq %rcx, %r8
-  jbe inst_rev_range_c__lo⸩
+  jbe inst_low__lo⸩
 
-/-- `inst_rev_range_c__go:` (16 instructions). -/
+/-- `inst_rev_range_c__go:` (2 instructions). -/
 def q1 : Program := ⸨prog|
 inst_rev_range_c__go:
+  cmpb $80, 1(%r15,%rdi,4)
+  jb inst_low⸩
+
+def q1k : Program := ⸨prog|
+inst_rev_range_c__kept:
   leaq -1(%rdx), %r8
   cmpq $3, %r8
   ja inst_rev_range_c__kb
@@ -454,22 +459,14 @@ def q31 : Program := ⸨prog|
 inst_rev_range_c__ret:
   retq⸩
 
-/-- `inst_rev_range_c__ret0:` (2 instructions). -/
 def q32 : Program := ⸨prog|
 inst_rev_range_c__ret0:
   movl %edi, %eax
-  retq⸩
-
-/-- `inst_rev_range_c__lo:` (5 instructions). -/
-def q33 : Program := ⸨prog|
-inst_rev_range_c__lo:
-  cmpq $65535, %r8
-  jb inst_rev_range_c__ret0
-  testq %rdx, %rdx
-  je inst_rev_range_c__ret0
-  jmp cl_exhausted⸩
+  retq
+  movl $0, %eax
+  xorl %eax, %eax⸩
 
 /-- The blocks of `inst_rev_range_c`. -/
-def code_inst_rev_range_c : Program := q0 ++ q1 ++ q2 ++ q3t ++ q3 ++ q4 ++ q5 ++ q6 ++ q6g ++ q7 ++ q8 ++ q9 ++ q10 ++ q11 ++ q12 ++ q13 ++ q14t ++ q14 ++ q15 ++ q16 ++ q17 ++ q18 ++ q19 ++ q20 ++ q21 ++ q22 ++ q23 ++ q24 ++ q25 ++ q26 ++ q26l ++ q26m ++ q26o ++ q26p ++ q27 ++ q28 ++ q29 ++ q29g ++ q30 ++ q31 ++ q32 ++ q33
+def code_inst_rev_range_c : Program := q0 ++ q1 ++ q1k ++ q2 ++ q3t ++ q3 ++ q4 ++ q5 ++ q6 ++ q6g ++ q7 ++ q8 ++ q9 ++ q10 ++ q11 ++ q12 ++ q13 ++ q14t ++ q14 ++ q15 ++ q16 ++ q17 ++ q18 ++ q19 ++ q20 ++ q21 ++ q22 ++ q23 ++ q24 ++ q25 ++ q26 ++ q26l ++ q26m ++ q26o ++ q26p ++ q27 ++ q28 ++ q29 ++ q29g ++ q30 ++ q31 ++ q32
 
 end ConLecheX86.F2.Prove.Kept.RangeCodeF3

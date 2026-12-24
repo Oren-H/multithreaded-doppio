@@ -68,7 +68,7 @@ theorem wpS_unit8 {p : Program} {Q : MachineData → Prop} {E : Int64 → Machin
       RdOK (B + r * 4#64) 1 → wpS p Q E s (Satisfies P)) : wpS p Q E s (Satisfies P) := by
   refine k ?_ (RdOK.within hw (by
     have := B.isLt
-    simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; omega))
+    simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; lia))
   have h1 := MemRd.of_words32_ix_lowU (c := 0) (w := .W8) rfl (IxForm.intro B r 4 0) rfl rfl h (by decide) hi
   rwa [show B + r * BitVec.ofNat 64 4 + BitVec.ofNat 64 0 = B + r * 4#64 from BitVec.add_zero _] at h1
 
@@ -78,10 +78,10 @@ theorem wpS_unit32 {p : Program} {Q : MachineData → Prop} {E : Int64 → Machi
     (hw : RdOK B (4 * us.length))
     (k : MemRd (Satisfies P) (B + r * 4#64 + BitVec.ofNat 64 (4 * i)) .W32 (us.getD (r.toNat + i) 0#32) →
       RdOK (B + r * 4#64 + BitVec.ofNat 64 (4 * i)) 4 → wpS p Q E s (Satisfies P)) : wpS p Q E s (Satisfies P) :=
-  k (MemRd.of_words32_ix (c := 4 * i) rfl (IxForm.intro B r 4 (4 * i)) (by omega) (by omega) h hi)
+  k (MemRd.of_words32_ix (c := 4 * i) rfl (IxForm.intro B r 4 (4 * i)) (by lia) (by lia) h hi)
     (RdOK.within hw (by
       have := B.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; omega))
+      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; lia))
 
 omit [XHost] in
 /-- An existential of the memory at a jump, as a variable. -/
@@ -138,12 +138,12 @@ theorem r_cp1 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
       have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 136) % 2 ^ 64 := by
         rw [hsp, BitVec.toNat_add]; rfl
       have := s.regs.rsp.toBitVec.isLt
-      omega
-    obtain ⟨hsr, hsw⟩ := harea.guard (slack := 136) (by omega)
+      lia
+    obtain ⟨hsr, hsw⟩ := harea.guard (slack := 136) (by lia)
     rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 136 = s.regs.rsp.toBitVec by
       rw [hsp]; apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
-      have := s.regs.rsp.toBitVec.isLt; omega] at hsr hsw
+      have := s.regs.rsp.toBitVec.isLt; lia] at hsr hsw
     bv_hiddenK (xstep 4)
     rotate_right 1
     all_goals try (show X86WP.ExitS _ _ _ _; xrunH hk)
@@ -158,7 +158,7 @@ theorem r_cp1 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
         rcases Nat.lt_or_ge j a.a.x.nF with h | h
         · exact h
         · exact absurd (BitVec.eq_of_toNat_eq (by
-            rw [BitVec.toNat_setWidth, hrcx]; omega)) hne'
+            rw [BitVec.toNat_setWidth, hrcx]; lia)) hne'
       have hrtf : a.rt.toNat ≤ g.fvsA.toNat :=
         Nat.le_trans (rt_le_tmTop T hat) haddr.fvs1
       have hfvsHi : g.fvsA.toNat + 4 * a.a.x.nF ≤ a.rl.toNat := by
@@ -167,19 +167,19 @@ theorem r_cp1 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
         have h4 := haddr.ihs2
         have h5 := hroom.le2
         rw [hfvs] at h2
-        omega
+        lia
       have hrdF : RdOK g.fvsA (4 * a.a.x.nF) := room_rd T hacc hrtf hfvsHi
       have h4j : s.regs.rcx.toBitVec * 4#64 = BitVec.ofNat 64 (4 * j) := by
         apply BitVec.eq_of_toNat_eq
         simp only [BitVec.toNat_mul, BitVec.toNat_ofNat, hrcx]
-        omega
+        lia
       have hlu : (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s g.fvs).length = a.a.x.nF := by
         rw [List.length_map]; exact hfvs
       simp only [RoomRecs, IbList]
-      rw [WordList.words32_cell g.fvsA (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s g.fvs) j (by omega), ← h4j]
+      rw [WordList.words32_cell g.fvsA (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s g.fvs) j (by lia), ← h4j]
       bv_hiddenK (xstep 1)
       all_goals bv_pruneK
-      have hjf : j < g.fvs.length := by omega
+      have hjf : j < g.fvs.length := by lia
       have hu : (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s g.fvs).getD j 0#32 = BitVec.ofNat 32 (g.fvs.getD j 0) := by
         rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s, List.getElem?_map,
           List.getElem?_eq_getElem hjf]
@@ -199,20 +199,20 @@ theorem r_cp1 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
           = BitVec.ofNat 64 (4 * g.fvs.getD j 0) := by
         apply BitVec.eq_of_toNat_eq
         simp only [BitVec.toNat_mul, BitVec.toNat_ofNat, hdxN]
-        omega
+        lia
       have hrdA : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by
         rw [hB15]; exact hka.1.2.1
       have hcapN : (BitVec.setWidth 64 ((ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s g.fvs).getD j 0#32)).toNat < g.x.img.us.length := by
         rw [hdxN]; exact hcap
       have hcapN2 : (BitVec.setWidth 64 ((ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s g.fvs).getD j 0#32)).toNat + 2 < g.x.img.us.length := by
-        rw [hdxN]; omega
+        rw [hdxN]; lia
       have hbj : g.bs.getD j 0 = Dread.fvarTyP g.σ.store (g.fvs.getD j 0) := by
         rw [hbseq, List.getD_eq_getElem?_getD, List.getElem?_map, List.getD_eq_getElem?_getD,
           List.getElem?_eq_getElem hjf]
         rfl
-      have hjb : j < g.bs.length := by omega
+      have hjb : j < g.bs.length := by lia
       have hpl : (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s (List.take j g.bs)).length = j := by
-        rw [List.length_map, List.length_take]; omega
+        rw [List.length_map, List.length_take]; lia
       have hsnoc : ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s (List.take (j + 1) g.bs)
           = ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s (List.take j g.bs) ++ [BitVec.ofNat 32 (g.bs.getD j 0)] := by
         show List.map (BitVec.ofNat 32) (List.take (j + 1) g.bs)
@@ -248,7 +248,7 @@ theorem r_cp1 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
       rcases ConLecheX86.F2.Prove.F11.Leaf.StructDoms.fvar_split hrep.1 hlivej with ⟨htag2, h4⟩ | htag2
       focus
         have hcapN3 : (BitVec.setWidth 64 ((ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s g.fvs).getD j 0#32)).toNat + 3 < g.x.img.us.length := by
-          rw [hdxN]; omega
+          rw [hdxN]; lia
         refine wpS_unit32 (r := (BitVec.setWidth 64 ((ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s g.fvs).getD j 0#32))) (us := g.x.img.us) 3 (by xent) hcapN3 hrdA (fun _ _ => ?_)
         xrunH hk stops ["ib_class_minor_ty__cp1k"]
       rotate_right
@@ -261,9 +261,9 @@ theorem r_cp1 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
              first
                | (have h8 := congrArg BitVec.toNat hb'
                   simp only [hdxN, BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h8 ⊢
-                  omega)
+                  lia)
                | (simp only [hdxN, BitVec.toNat_setWidth, BitVec.toNat_ofNat] at hb' ⊢
-                  omega))
+                  lia))
           | skip
         skip
       all_goals first
@@ -276,14 +276,14 @@ theorem r_cp1 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
            first
              | (apply BitVec.eq_of_toNat_eq
                 simp only [hdxN, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-                omega)
+                lia)
              | (simp only [hdxN, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-                omega))
+                lia))
         | skip
       all_goals
         have hrtN := g.rt.isLt
         have haddr4 : (g.allA + s.regs.rcx.toBitVec * 4#64).toNat = g.allA.toNat + 4 * j := by
-          rw [h4j, ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by omega)]
+          rw [h4j, ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by lia)]
         have hwrA : WrOK (s.regs.rax.toBitVec + s.regs.rcx.toBitVec * 4#64) 4 := by
           rw [hrax]
           refine room_wr T hacc ?_ ?_
@@ -291,16 +291,16 @@ theorem r_cp1 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
             have h2 := haddr.fvs2
             have h3 := haddr.ws2
             have h4 := haddr.ihs2
-            omega
+            lia
           · rw [haddr4]
             have h5 := hroom.le2
-            omega
+            lia
         have hrdAll : RdOK (s.regs.rax.toBitVec + s.regs.rcx.toBitVec * 4#64) 4 := RdOK.of_wr hwrA
         rw [← hrax, show s.regs.rax.toBitVec + s.regs.rcx.toBitVec * 4#64
               = s.regs.rax.toBitVec + BitVec.ofNat 64 (4 * (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s (List.take j g.bs)).length) from by
             rw [hpl, h4j],
           ConLecheX86.Prove.F11.G4.Part144.MinorTy.cp_merge s.regs.rax.toBitVec (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s (List.take j g.bs)) (4 * (a.a.x.nF + g.l) - 4 * j)
-            (4 * (a.a.x.nF + g.l) - 4 * j - 4) _ (by omega) (by omega)]
+            (4 * (a.a.x.nF + g.l) - 4 * j - 4) _ (by lia) (by lia)]
         simp only [sepExists_sepConj_left, sepExists_sepConj_right]
         refine exitS_ex fun vold => ?_
         have hlen1 : s.regs.rcx.toBitVec.toNat < (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s (List.take j g.bs) ++ [vold]).length := by
@@ -313,11 +313,11 @@ theorem r_cp1 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
       all_goals
         have hrcx1 : (s.regs.rcx.toBitVec + 1#64).toNat = j + 1 := by
           rw [BitVec.toNat_add, hrcx, BitVec.toNat_ofNat]
-          omega
+          lia
         xcut (Cut.cp1 g (j + 1))
         · exact ⟨⟨hsp, hrbx, hr12, hrbp, hlrec, hihs, hfvs, hbs, hat, hlive, hcl, h14s, h15s, hdf,
             hkept, hS, hB, ⟨s0, hs0, hargs, hacc⟩, hal, hcd, hbseq, hrep, hgeo, hka, hext, hφ, hext_pk, hrt,
-            hroom, haddr, hallA⟩, by omega, hrcx1, hrax⟩
+            hroom, haddr, hallA⟩, by lia, hrcx1, hrax⟩
         · rw [hpl, ← h4j] at hm
           rw [show g.allA + BitVec.ofNat 64 (4 * (j + 1))
                 = g.allA + BitVec.ofNat 64 (4 * j) + 4#64 from by
@@ -325,8 +325,8 @@ theorem r_cp1 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
               congr 1
               apply BitVec.eq_of_toNat_eq
               simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-              omega,
-            show 4 * (a.a.x.nF + g.l) - 4 * (j + 1) = 4 * (a.a.x.nF + g.l) - 4 * j - 4 from by omega,
+              lia,
+            show 4 * (a.a.x.nF + g.l) - 4 * (j + 1) = 4 * (a.a.x.nF + g.l) - 4 * j - 4 from by lia,
             cctRO_eq, sepExists_sepConj_right, sepExists_sepConj_left, sepExists_sepConj_right,
             sepExists_sepConj_right, sepExists_sepConj_right, sepExists_sepConj_right,
             sepExists_sepConj_right, ← hr12]
@@ -337,28 +337,28 @@ theorem r_cp1 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
             ConLecheX86.Prove.F11.G4.Part144.pointsTo64RO_halves]
           unfold ConclSlots ConLecheX86.Prove.F11.G4.Part144.MinorTy.slotLo
           simp only [RoomRecs, IbList]
-          rw [WordList.words32_cell g.fvsA (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s g.fvs) j (by omega), ← h4j, ConLecheX86.F2.Prove.F11.Leaf.StructDoms.KCells_eqF,
+          rw [WordList.words32_cell g.fvsA (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s g.fvs) j (by lia), ← h4j, ConLecheX86.F2.Prove.F11.Leaf.StructDoms.KCells_eqF,
             ← hB15, ← hrax]
           xnormt
           xsep hm
-        · omega
+        · lia
     all_goals
       rename_i hend _af
       have hjeq : j = a.a.x.nF := by
         have h2 := congrArg BitVec.toNat hend
         rw [hrcx, BitVec.toNat_setWidth] at h2
-        omega
+        lia
       have h4n : s.regs.rcx.toBitVec * 4#64 = BitVec.ofNat 64 (4 * a.a.x.nF) := by
         apply BitVec.eq_of_toNat_eq
         simp only [BitVec.toNat_mul, BitVec.toNat_ofNat, hrcx]
-        omega
+        lia
       xcut (Cut.cp2 g 0)
       · exact ⟨⟨hsp, hrbx, hr12, hrbp, hlrec, hihs, hfvs, hbs, hat, hlive, hcl, h14s, h15s, hdf,
           hkept, hS, hB, ⟨s0, hs0, hargs, hacc⟩, hal, hcd, hbseq, hrep, hgeo, hka, hext, hφ, hext_pk, hrt,
           hroom, haddr, hallA⟩, Nat.zero_le _, trivial, hrax, by rw [hrax, h4n]⟩
       · rw [hjeq] at hm
         rw [show g.bs.take a.a.x.nF = g.bs from List.take_of_length_le (Nat.le_of_eq hbs),
-          show 4 * (a.a.x.nF + g.l) - 4 * a.a.x.nF = 4 * g.l from by omega] at hm
+          show 4 * (a.a.x.nF + g.l) - 4 * a.a.x.nF = 4 * g.l from by lia] at hm
         simp only [List.take_zero, List.append_nil, Nat.sub_zero]
         rw [cctRO_eq, sepExists_sepConj_right, sepExists_sepConj_left, sepExists_sepConj_right,
           sepExists_sepConj_right, sepExists_sepConj_right, sepExists_sepConj_right,
@@ -370,6 +370,6 @@ theorem r_cp1 {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
           ConLecheX86.Prove.F11.G4.Part144.pointsTo64RO_halves]
         xnormt
         xsep hm
-      · omega
+      · lia
 
 end ConLecheX86.F2.Prove.F11.G4.Part144.MinorTy

@@ -99,7 +99,7 @@ wm_run__ask_same:
   pushq %rcx
   subq $8, %rsp
   movl $0, %esi
-  callq kr_x_get
+  callq asks_get
   addq $8, %rsp
   popq %rcx
   popq %r10

@@ -29,15 +29,15 @@ theorem mark1_stop : ∀ b : Fin 256, ¬ Ord b.val → mark1 b.val = 128 := by d
 
 theorem lane_add {a c A C L : Nat} : (a + 256 * A + (c + 256 * C)) % 2 ^ (8 * (L + 1)) =
     (a + c) % 256 + 256 * ((A + C + (a + c) / 256) % 2 ^ (8 * L)) := by
-  have h : a + 256 * A + (c + 256 * C) = (a + c) % 256 + 256 * (A + C + (a + c) / 256) := by omega
+  have h : a + 256 * A + (c + 256 * C) = (a + c) % 256 + 256 * (A + C + (a + c) / 256) := by lia
   rw [h]
   exact mod_cons _ _ (Nat.mod_lt _ (by decide))
 
 theorem lane_not {a A L : Nat} (ha : a < 256) (hA : A < 2 ^ (8 * L)) :
     2 ^ (8 * (L + 1)) - 1 - (a + 256 * A) = (255 - a) + 256 * (2 ^ (8 * L) - 1 - A) := by
   have : 2 ^ (8 * (L + 1)) = 256 * 2 ^ (8 * L) := by
-    rw [show 8 * (L + 1) = 8 * L + 8 by omega, Nat.pow_add]; omega
-  omega
+    rw [show 8 * (L + 1) = 8 * L + 8 by lia, Nat.pow_add]; lia
+  lia
 
 theorem markS_cons {b w L : Nat} (hb : b < 256) :
     ∃ R, markS (L + 1) (b + 256 * w) = mark1 b + 256 * R ∧ (Ord b → R = markS L w) := by
@@ -55,7 +55,7 @@ theorem markS_cons {b w L : Nat} (hb : b < 256) :
       and256 _ _ (Nat.lt_of_le_of_lt Nat.and_le_left (Nat.mod_lt _ (by decide))) (Nat.mod_lt _ (by decide)),
       lane_not (Nat.lt_of_le_of_lt Nat.and_le_left (Nat.lt_of_le_of_lt Nat.and_le_left (Nat.mod_lt _ (by decide))))
         (Nat.lt_of_le_of_lt Nat.and_le_left (Nat.lt_of_le_of_lt Nat.and_le_left (Nat.mod_lt _ hpos))),
-      or256 _ _ (by omega) hb, and256 _ _ (or_lt256 (by omega) hb) (by decide)]
+      or256 _ _ (by lia) hb, and256 _ _ (or_lt256 (by lia) hb) (by decide)]
   · intro ho
     obtain ⟨-, h1, h2, h3⟩ := mark1_ord ⟨b, hb⟩ ho
     simp only at h1 h2 h3
@@ -81,7 +81,7 @@ theorem markS_first : ∀ (pre : List Nat) (d : Nat) (rest : List Nat), (∀ b �
     refine ⟨R, ?_⟩
     rw [List.cons_append, List.length_cons, hor, h1, h2 (ho b (by simp)), hR,
       (mark1_ord ⟨b, hl b (by simp)⟩ (ho b (by simp))).1, List.length_cons,
-      show 8 * (pre.length + 1) = 8 * pre.length + 8 by omega, Nat.pow_add, Nat.zero_add, ← Nat.mul_assoc,
+      show 8 * (pre.length + 1) = 8 * pre.length + 8 by lia, Nat.pow_add, Nat.zero_add, ← Nat.mul_assoc,
       Nat.mul_comm 256 (2 ^ (8 * pre.length))]
 
 /-! ## The word of the code -/
@@ -108,41 +108,41 @@ theorem scanMark_zero (h8 : bs.length = 8) (ho : ∀ b ∈ bs, Ord b.toNat) : sc
   rwa [List.length_map, h8] at h
 
 /-- The first byte that is not ordinary, at `n`. -/
-theorem scanMark_first (h8 : bs.length = 8) {n : Nat} (hn : n < 8) (ho : ∀ i (hi : i < n), Ord (bs[i]'(by omega)).toNat)
-    (hs : ¬ Ord (bs[n]'(by omega)).toNat) : ∃ R, (scanMark (wordOfBytes .W64 bs)).toNat = 2 ^ (8 * n) * (128 + 256 * R) := by
+theorem scanMark_first (h8 : bs.length = 8) {n : Nat} (hn : n < 8) (ho : ∀ i (hi : i < n), Ord (bs[i]'(by lia)).toNat)
+    (hs : ¬ Ord (bs[n]'(by lia)).toNat) : ∃ R, (scanMark (wordOfBytes .W64 bs)).toNat = 2 ^ (8 * n) * (128 + 256 * R) := by
   have hsplit : bs = bs.take n ++ bs[n] :: bs.drop (n + 1) := by
     rw [← List.drop_eq_getElem_cons, List.take_append_drop]
-  have hm : bs.map BitVec.toNat = (bs.take n).map BitVec.toNat ++ (bs[n]'(by omega)).toNat :: (bs.drop (n + 1)).map BitVec.toNat := by
+  have hm : bs.map BitVec.toNat = (bs.take n).map BitVec.toNat ++ (bs[n]'(by lia)).toNat :: (bs.drop (n + 1)).map BitVec.toNat := by
     conv => lhs; rw [hsplit]
     rw [List.map_append, List.map_cons]
-  obtain ⟨R, hR⟩ := markS_first ((bs.take n).map BitVec.toNat) (bs[n]'(by omega)).toNat ((bs.drop (n + 1)).map BitVec.toNat)
+  obtain ⟨R, hR⟩ := markS_first ((bs.take n).map BitVec.toNat) (bs[n]'(by lia)).toNat ((bs.drop (n + 1)).map BitVec.toNat)
     (fun a ha => map_toNat_lt a ha) (fun a ha => by
       obtain ⟨b, hb, rfl⟩ := List.mem_map.1 ha
       obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hb
       rw [List.getElem_take]
-      exact ho i (by simp at hi; omega)) (bs[n]'(by omega)).isLt hs
+      exact ho i (by simp at hi; lia)) (bs[n]'(by lia)).isLt hs
   refine ⟨R, ?_⟩
-  rw [← hm, List.length_map, h8, List.length_map, List.length_take, Nat.min_eq_left (by omega)] at hR
+  rw [← hm, List.length_map, h8, List.length_map, List.length_take, Nat.min_eq_left (by lia)] at hR
   rw [scanMark_toNat, wob_toNat _ h8, hR]
 
 /-- Eight ordinary bytes, or a first one that is not. -/
-theorem ord_first (h8 : bs.length = 8) : (∀ i (hi : i < 8), Ord (bs[i]'(by omega)).toNat) ∨
-    ∃ n, ∃ hn : n < 8, (∀ i (hi : i < n), Ord (bs[i]'(by omega)).toNat) ∧ ¬ Ord (bs[n]'(by omega)).toNat := by
-  have h : ∀ n, n ≤ 8 → (∀ i (hi : i < n) (h8 : i < 8), Ord (bs[i]'(by omega)).toNat) ∨
-      ∃ n, ∃ hn : n < 8, (∀ i (hi : i < n), Ord (bs[i]'(by omega)).toNat) ∧ ¬ Ord (bs[n]'(by omega)).toNat := by
+theorem ord_first (h8 : bs.length = 8) : (∀ i (hi : i < 8), Ord (bs[i]'(by lia)).toNat) ∨
+    ∃ n, ∃ hn : n < 8, (∀ i (hi : i < n), Ord (bs[i]'(by lia)).toNat) ∧ ¬ Ord (bs[n]'(by lia)).toNat := by
+  have h : ∀ n, n ≤ 8 → (∀ i (hi : i < n) (h8 : i < 8), Ord (bs[i]'(by lia)).toNat) ∨
+      ∃ n, ∃ hn : n < 8, (∀ i (hi : i < n), Ord (bs[i]'(by lia)).toNat) ∧ ¬ Ord (bs[n]'(by lia)).toNat := by
     intro n
     induction n with
     | zero => intro _; exact Or.inl fun i hi => absurd hi (Nat.not_lt_zero i)
     | succ n ih =>
       intro hn
-      rcases ih (by omega) with h | h
-      · by_cases ho : Ord (bs[n]'(by omega)).toNat
+      rcases ih (by lia) with h | h
+      · by_cases ho : Ord (bs[n]'(by lia)).toNat
         · refine Or.inl fun i hi h8 => ?_
           rcases Nat.lt_or_ge i n with hlt | hge
           · exact h i hlt h8
-          · have : i = n := by omega
+          · have : i = n := by lia
             subst this; exact ho
-        · exact Or.inr ⟨n, by omega, fun i hi => h i hi (by omega), ho⟩
+        · exact Or.inr ⟨n, by lia, fun i hi => h i hi (by lia), ho⟩
       · exact Or.inr h
   rcases h 8 (Nat.le_refl 8) with h | h
   · exact Or.inl fun i hi => h i hi hi
@@ -155,8 +155,8 @@ theorem bswap_first_bounds {m : BitVec 64} {n R : Nat} (hn : n < 8) (hR : m.toNa
   rw [bswap64_toNat, hR]
   rw [hR] at hlt
   obtain rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl :
-      n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 ∨ n = 5 ∨ n = 6 ∨ n = 7 := by omega
-  all_goals (simp only [Nat.reducePow, Nat.reduceMul, Nat.reduceSub, Nat.reduceAdd] at hlt ⊢; omega)
+      n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 ∨ n = 5 ∨ n = 6 ∨ n = 7 := by lia
+  all_goals (simp only [Nat.reducePow, Nat.reduceMul, Nat.reduceSub, Nat.reduceAdd] at hlt ⊢; lia)
 
 /-- **The number of ordinary bytes before the stop**: `bswapq; bsrq; xorl $63; shrl $3`. -/
 theorem scan_pos {m : BitVec 64} {n R : Nat} (hn : n < 8) (hR : m.toNat = 2 ^ (8 * n) * (128 + 256 * R)) :
@@ -164,17 +164,17 @@ theorem scan_pos {m : BitVec 64} {n R : Nat} (hn : n < 8) (hR : m.toNat = 2 ^ (8
       BitVec.setWidth 64 ((BitVec.setWidth 32 (63#64 - (X86WP.bswap64 m).clz) ^^^ 63#32) >>> 3) = BitVec.ofNat 64 n := by
   have hb := bswap_first_bounds hn hR
   have hp := Nat.two_pow_pos (63 - 8 * n)
-  have hnz : (X86WP.bswap64 m).toNat ≠ 0 := by omega
+  have hnz : (X86WP.bswap64 m).toNat ≠ 0 := by lia
   have hne : X86WP.bswap64 m ≠ 0#64 := by intro h; rw [h] at hnz; exact hnz rfl
   refine ⟨hne, advance8 ?_ hn⟩
   have hlog : Nat.log2 (X86WP.bswap64 m).toNat = 63 - 8 * n := (Nat.log2_eq_iff hnz).2 hb
   have hv : 63#64 - (X86WP.bswap64 m).clz = BitVec.ofNat 64 (63 - 8 * n) := by
     apply BitVec.eq_of_toNat_eq
     rw [bsr_toNat' hne, hlog, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [hv]
   obtain rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl :
-      n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 ∨ n = 5 ∨ n = 6 ∨ n = 7 := by omega
+      n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 ∨ n = 5 ∨ n = 6 ∨ n = 7 := by lia
   all_goals decide
 
 end ConLecheX86.Prove.F1.Swar

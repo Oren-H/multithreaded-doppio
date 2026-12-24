@@ -105,7 +105,7 @@ theorem fvP_zero_iff {st : Store} (hwf : st.WF) :
     have e2 := ih a (WalkPureAux.lt3 ha3) ha
     rw [hasFV_eq] at e1 e2
     simp only [hdrOf, Bool.or_eq_false_iff]
-    rw [← e1, ← e2]; omega
+    rw [← e1, ← e2]; lia
   | lam f a =>
     obtain ⟨⟨hf, hf3⟩, ⟨ha, ha3⟩⟩ := hk
     rw [fvP_lam hwf hv]
@@ -113,7 +113,7 @@ theorem fvP_zero_iff {st : Store} (hwf : st.WF) :
     have e2 := ih a (WalkPureAux.lt3 ha3) ha
     rw [hasFV_eq] at e1 e2
     simp only [hdrOf, Bool.or_eq_false_iff]
-    rw [← e1, ← e2]; omega
+    rw [← e1, ← e2]; lia
   | forallE f a =>
     obtain ⟨⟨hf, hf3⟩, ⟨ha, ha3⟩⟩ := hk
     rw [fvP_pi hwf hv]
@@ -121,7 +121,7 @@ theorem fvP_zero_iff {st : Store} (hwf : st.WF) :
     have e2 := ih a (WalkPureAux.lt3 ha3) ha
     rw [hasFV_eq] at e1 e2
     simp only [hdrOf, Bool.or_eq_false_iff]
-    rw [← e1, ← e2]; omega
+    rw [← e1, ← e2]; lia
   | letE t v b =>
     obtain ⟨⟨ht, ht3⟩, ⟨hv', hv3⟩, ⟨hb, hb3⟩⟩ := hk
     rw [fvP_let hwf hv]
@@ -130,7 +130,7 @@ theorem fvP_zero_iff {st : Store} (hwf : st.WF) :
     have e3 := ih b (WalkPureAux.lt3 hb3) hb
     rw [hasFV_eq] at e1 e2 e3
     simp only [hdrOf, Bool.or_eq_false_iff]
-    rw [← e1, ← e2, ← e3]; omega
+    rw [← e1, ← e2, ← e3]; lia
   | proj sn i x =>
     obtain ⟨hx, hx3⟩ := hk
     rw [fvP_proj hwf hv]
@@ -161,23 +161,23 @@ theorem fvP_le {st : Store} (hwf : st.WF) : ∀ (h : Handle), fvP st h ≤ 2 ^ 3
   split
   · rename_i i ty hv
     have := fvar_idx_lt hwf hv
-    omega
+    lia
   · split
-    · rename_i hc; have := ih _ hc.1; have := ih _ hc.2; omega
-    · omega
+    · rename_i hc; have := ih _ hc.1; have := ih _ hc.2; lia
+    · lia
   · split
-    · rename_i hc; have := ih _ hc.1; have := ih _ hc.2; omega
-    · omega
+    · rename_i hc; have := ih _ hc.1; have := ih _ hc.2; lia
+    · lia
   · split
-    · rename_i hc; have := ih _ hc.1; have := ih _ hc.2; omega
-    · omega
+    · rename_i hc; have := ih _ hc.1; have := ih _ hc.2; lia
+    · lia
   · split
-    · rename_i hc; have := ih _ hc.1; have := ih _ hc.2.1; have := ih _ hc.2.2; omega
-    · omega
+    · rename_i hc; have := ih _ hc.1; have := ih _ hc.2.1; have := ih _ hc.2.2; lia
+    · lia
   · split
     · rename_i hc; exact ih _ hc
-    · omega
-  · omega
+    · lia
+  · lia
 
 /-! ## The model's run -/
 

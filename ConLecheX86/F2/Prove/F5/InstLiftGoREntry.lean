@@ -60,7 +60,7 @@ theorem slot_addr4z (wbase key : BitVec 64) (hw : wbase.toNat + 8 * aWords ≤ 2
   unfold kslot ilKind at *
   simp only [kSlots, aWords, kWords] at *
   rw [BitVec.toNat_add, e1]
-  omega
+  lia
 
 omit [XHost] in
 theorem il_slot_toNat {V : Tables2} (x : GoArgs V) (t : MachineData)
@@ -72,7 +72,7 @@ theorem il_slot_toNat {V : Tables2} (x : GoArgs V) (t : MachineData)
   rw [BitVec.toNat_add, BitVec.toNat_ofNat]
   unfold slotIx kslot ilKind at *
   simp only [kSlots, aWords, kWords] at *
-  omega
+  lia
 
 omit [XHost] in
 /-- The text's slot address (without the kind's offset) is `slotAddr`. -/
@@ -83,7 +83,7 @@ theorem il_slot_eq {V : Tables2} (x : GoArgs V) (t : MachineData)
   have h0 := slot_addr4z x.wbase (keyOf t) hw
   have h1 := il_slot_toNat x t hw
   unfold slotIx at h1
-  omega
+  lia
 
 omit [XHost] in
 /-- The result half of the slot's second word, read at an address whose offset from the area's address is
@@ -93,21 +93,21 @@ theorem il_res_read_at {a wbase : BitVec 64} {ws : List (BitVec 64)} {j : Nat}
     (BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD ((a - wbase).toNat / 8) 0#64 >>>
       (8 * ((a - wbase).toNat % 8))))).toNat = (wRes ws j).toNat := by
   rw [h12]
-  have e1 : (16 * j + 12) / 8 = 2 * j + 1 := by omega
-  have e2 : 8 * ((16 * j + 12) % 8) = 32 := by omega
+  have e1 : (16 * j + 12) / 8 = 2 * j + 1 := by lia
+  have e2 : 8 * ((16 * j + 12) % 8) = 32 := by lia
   rw [e1, e2]
   unfold wRes
   simp only [BitVec.toNat_setWidth]
   have := (BitVec.setWidth 32 (ws.getD (2 * j + 1) 0#64 >>> 32)).isLt
   simp only [BitVec.toNat_setWidth] at this
-  omega
+  lia
 
 omit [XHost] in
 theorem il_tag8u (us : List (BitVec 32)) (j : Nat) :
     (BitVec.setWidth 8 (us.getD j 0#32)).toNat = fld (hdrAt us j) 0 8 := by
   rw [← tag32u]
   simp only [BitVec.toNat_setWidth]
-  omega
+  lia
 
 omit [XHost] in
 /-- A tag byte 1 is a bound variable. -/
@@ -163,7 +163,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.co
   have hws : x.img.us.length ≤ 2 ^ 32 := hok.arena.len ▸ hok.wf2.cap_le
   obtain ⟨-, hdiw, -⟩ := kid_facts2 hok hdec
   obtain ⟨v, hv⟩ := view_of_isSome hdec
-  have hrsi32 : s.regs.rsi.toBitVec.toNat < 2 ^ 32 := by simp only [satLbr] at hrsi; omega
+  have hrsi32 : s.regs.rsi.toBitVec.toNat < 2 ^ 32 := by simp only [satLbr] at hrsi; lia
   have hkey : (s.regs.rsi.toBitVec <<< 32 ||| s.regs.rdi.toBitVec) = keyOf s := LiftGo.key_or hrdi hrsi32
   rw [goC_pre]
   simp only [LSCells, LS.ofArgs, ILCells, ILRange, StoreCells2, HotCellsApp2, HotCells]
@@ -195,16 +195,16 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.co
       have h2 := il_slot_lt s
       have h3 := hwb
       simp only [aWords, kWords] at h2 h3
-      omega
+      lia
     have hA0N : A0.toNat = x.wbase.toNat + 16 * slotIx s := by
       rw [← hA0e, BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by decide : 4194304 < 2 ^ 64), hrcN,
         Nat.mod_eq_of_lt hb]
     obtain ⟨ho0, ho8, ho12⟩ := il_slot_offs hA0N hwb (il_slot_lt s)
     rw [← hrc]
     clear hA0e hrcN hb
-    have hrd0 : RdOK A0 8 := RdOK.within_wr hwacc' (by omega)
-    have hrd8 : RdOK (A0 + 8#64) 4 := RdOK.within_wr hwacc' (by omega)
-    have hrd12 : RdOK (A0 + 12#64) 4 := RdOK.within_wr hwacc' (by omega)
+    have hrd0 : RdOK A0 8 := RdOK.within_wr hwacc' (by lia)
+    have hrd8 : RdOK (A0 + 8#64) 4 := RdOK.within_wr hwacc' (by lia)
+    have hrd12 : RdOK (A0 + 12#64) 4 := RdOK.within_wr hwacc' (by lia)
     have hrd := il_ret_rd hstk
     as_aux_lemma =>
       xrun hk
@@ -225,14 +225,14 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.co
       ·
         have hk1 : x.ws.getD ((A0 - x.wbase).toNat / 8) 0#64 = keyOf s := by assumption
         have hg1 : BitVec.setWidth 32 (x.ws.getD ((A0 + 8#64 - x.wbase).toNat / 8) 0#64) = x.gen.own := by assumption
-        rw [ho0, show 16 * slotIx s / 8 = 2 * slotIx s by omega] at hk1
-        rw [ho8, show (16 * slotIx s + 8) / 8 = 2 * slotIx s + 1 by omega] at hg1
+        rw [ho0, show 16 * slotIx s / 8 = 2 * slotIx s by lia] at hk1
+        rw [ho8, show (16 * slotIx s + 8) / 8 = 2 * slotIx s + 1 by lia] at hg1
         have hhit := memo_hit hmo (slotOf_lt (keyOf s)) (k := ilKind) (key := keyOf s) hk1 hg1
         have hst : IStable x.vs x.st (hOf s) (cOf s) (wRes x.ws (slotIx s)).toNat :=
-          hhit _ _ hrdi (by show s.regs.rsi.toBitVec.toNat < 2 ^ 16; simp only [satLbr] at hrsi; omega) rfl
+          hhit _ _ hrdi (by show s.regs.rsi.toBitVec.toNat < 2 ^ 16; simp only [satLbr] at hrsi; lia) rfl
         as_aux_lemma =>
           xend
-          refine il_go_ret (by simp) hdf ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl, rfl⟩ (by omega) ?_
+          refine il_go_ret (by simp) hdf ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl, rfl⟩ (by lia) ?_
           refine SepProp.Satisfies.mono (SepProp.sepConj_mono_right (SepProp.sepConj_mono_right
             (SepProp.sepConj_mono_left (il_post_of x.st x.img x.vi x.gen x.ws
               ⟨by rw [il_res_read_at ho12]; exact hst, hok, hvok, hvacc, Grow2.refl _, hwl, hmo, hsl,

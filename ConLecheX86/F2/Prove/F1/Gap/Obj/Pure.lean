@@ -59,11 +59,11 @@ theorem vr_plain {v : Json} (h4 : (rowOf k j).vk ≠ 4) (h3 : (rowOf k j).vk ≠
   unfold VR; rw [ite_eq_right h4, ite_eq_right h3, ite_eq_left h0]
 
 theorem vr_id {u p : Nat} (h1 : (rowOf k j).vk = 1) (h0 : idk k j ≠ 0) (h : q.stands (idk k j) u p) : VR q k j (.num (u : Int)) (.num (p : Int)) := by
-  unfold VR; rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right h0]; exact ⟨u, p, rfl, rfl, h⟩
+  unfold VR; rw [ite_eq_right (by lia), ite_eq_right (by lia), ite_eq_right h0]; exact ⟨u, p, rfl, rfl, h⟩
 
 theorem vr_ids {us ps : List Nat} (h3 : (rowOf k j).vk = 3) (h : Pairs (q.stands (idk k j)) us ps) :
     VR q k j (.arr (us.map NatList.numJ)) (.arr (ps.map NatList.numJ)) := by
-  unfold VR; rw [ite_eq_right (by omega), ite_eq_left h3]; exact ⟨us, ps, rfl, rfl, h⟩
+  unfold VR; rw [ite_eq_right (by lia), ite_eq_left h3]; exact ⟨us, ps, rfl, rfl, h⟩
 
 theorem vr_list {vs ws : List Json} (h4 : (rowOf k j).vk = 4) (h : Pairs (ObjV q (rowOf k j).sub) vs ws) : VR q k j (.arr vs) (.arr ws) := by
   unfold VR; rw [ite_eq_left h4]; exact ⟨vs, ws, rfl, rfl, h⟩
@@ -121,18 +121,18 @@ private theorem area_ok {k : Nat} {c : Cells} (h : c.OK) :
   · exact h.2.1
 
 private theorem bw_pos {k : Nat} (h1 : 1 ≤ k) (h5 : k ≤ 5) : 1 ≤ blockWords k := by
-  rcases (show k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 by omega) with rfl | rfl | rfl | rfl | rfl <;> decide
+  rcases (show k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 by lia) with rfl | rfl | rfl | rfl | rfl <;> decide
 
 private theorem put_lo {LW : List (BitVec 64)} {top j : Nat} {xs : List Nat} (htop : top ≤ LW.length)
     (hj : j < top) (d : BitVec 64) : (NatList.put LW top xs).getD j d = LW.getD j d := by
   simp only [NatList.put, List.getD_eq_getElem?_getD, List.append_assoc]
-  rw [List.getElem?_append_left (by simp; omega), List.getElem?_take]
+  rw [List.getElem?_append_left (by simp; lia), List.getElem?_take]
   simp [hj]
 
 private theorem put_mid {LW : List (BitVec 64)} {top j : Nat} {xs : List Nat} (htop : top ≤ LW.length)
     (hj : j < xs.length) : (NatList.put LW top xs).getD (top + j) 0#64 = BitVec.ofNat 64 xs[j] := by
   simp only [NatList.put, List.getD_eq_getElem?_getD, List.append_assoc]
-  rw [List.getElem?_append_right (by simp; omega), List.getElem?_append_left (by simp; omega)]
+  rw [List.getElem?_append_right (by simp; lia), List.getElem?_append_left (by simp; lia)]
   simp [Nat.min_eq_left htop, List.getElem?_eq_getElem hj]
 
 private theorem nl_facts {k : Nat} {c : Cells} {i : Nat} {xs : List Nat} {f : BitVec 64}
@@ -149,9 +149,9 @@ private theorem nl_facts {k : Nat} {c : Cells} {i : Nat} {xs : List Nat} {f : Bi
   rw [e, areaOf_setW, areaOf_setW]
   refine ⟨rfl, by simp, rfl, fun d => ?_, fun d => ?_, fun i' h1 h2 d => ?_⟩
   · simp only [List.getD_eq_getElem?_getD]
-    rw [List.getElem?_set_ne (by omega), List.getElem?_set_self (by omega)]; rfl
+    rw [List.getElem?_set_ne (by lia), List.getElem?_set_self (by lia)]; rfl
   · simp only [List.getD_eq_getElem?_getD]
-    rw [List.getElem?_set_self (by simp; omega)]; rfl
+    rw [List.getElem?_set_self (by simp; lia)]; rfl
   · simp only [List.getD_eq_getElem?_getD]
     rw [List.getElem?_set_ne (Ne.symm h2), List.getElem?_set_ne (Ne.symm h1)]
 
@@ -164,14 +164,14 @@ private theorem nl_tr {k o : Nat} {c : Cells} {i : Nat} {xs : List Nat} {f : Bit
     (hi : o ≤ i ∧ i + 1 < o + blockWords k) (hroom : c.LA.n + xs.length ≤ c.LA.W.length)
     (hf : f.toNat ≤ c.fuel.toNat) :
     Tr k o c (nlCells k c i xs f) := by
-  refine Tr.trans (Tr.trans (tr_setW (i := i) (v := c.LA.b + BitVec.ofNat 64 (8 * c.LA.n)) ⟨hi.1, by omega⟩)
-    (tr_setW (i := i + 1) (v := BitVec.ofNat 64 xs.length) ⟨by omega, hi.2⟩)) ?_
+  refine Tr.trans (Tr.trans (tr_setW (i := i) (v := c.LA.b + BitVec.ofNat 64 (8 * c.LA.n)) ⟨hi.1, by lia⟩)
+    (tr_setW (i := i + 1) (v := BitVec.ofNat 64 xs.length) ⟨by lia, hi.2⟩)) ?_
   refine ⟨rfl, ?_, Area.Keep.refl _ _, Area.Keep.refl _ _, ?_⟩
   · show (setW k (setW k c i _) (i + 1) _).LA.Keep
       { c.LA with W := NatList.put c.LA.W c.LA.n xs, n := c.LA.n + xs.length } (fun _ => False)
     rw [setW_LA, setW_LA]
     exact ⟨rfl, NatList.put_length hroom, Nat.le_add_right _ _,
-      fun j hj _ => put_lo (by omega) hj _⟩
+      fun j hj _ => put_lo (by lia) hj _⟩
   ·
     show f.toNat ≤ (setW k (setW k c i _) (i + 1) _).fuel.toNat
     rw [setW_fuel, setW_fuel]
@@ -200,13 +200,13 @@ theorem ost_natlist {x : OArgs} {kvs : List (String × Json)} {sn : Nat} {cc : C
   obtain ⟨hn0, -, -⟩ := tr_area h.tr
   obtain ⟨hnl, -⟩ := area_ok (k := x.k) h.ok
   obtain ⟨hLn, hL64⟩ := h.ok.1
-  have hi : x.ob + (rowOf x.k j).off + 1 < (areaOf x.k cc).W.length := by omega
-  have hxs64 : xs.length < 2 ^ 64 := by omega
+  have hi : x.ob + (rowOf x.k j).off + 1 < (areaOf x.k cc).W.length := by lia
+  have hxs64 : xs.length < 2 ^ 64 := by lia
   obtain ⟨fn, -, -, g0, g1, gne⟩ := nl_facts (k := x.k) (c := cc) (xs := xs) (f := f) hi
-  refine ost_step hk1 hk5 h hj hkey hfree ?_ (nl_tr ⟨by omega, by omega⟩ hroom hf) (nl_ok h.ok hroom) ?_ ?_ ?_
+  refine ost_step hk1 hk5 h hj hkey hfree ?_ (nl_tr ⟨by lia, by lia⟩ hroom hf) (nl_ok h.ok hroom) ?_ ?_ ?_
     (fst_natlist hk1 hk5 hob h.tr h.ok h.fr hj hfree hvk xs f hroom)
   · unfold ValAt
-    rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left hvk]
+    rw [ite_eq_right (by lia), ite_eq_right (by lia), ite_eq_left hvk]
     refine ⟨xs, rfl, ⟨?_, cc.LA.n, ?_, ?_, ?_⟩, cc.LA.n, ?_, ?_⟩
     · rw [g1, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hxs64]
     · rw [g0]; rfl
@@ -216,15 +216,15 @@ theorem ost_natlist {x : OArgs} {kvs : List (String × Json)} {sn : Nat} {cc : C
       show some xs[j'] = some (wn (NatList.put cc.LA.W cc.LA.n xs) (cc.LA.n + j'))
       have hv := hxs xs[j'] (List.getElem_mem hj')
       simp only [wn]
-      rw [put_mid hLn hj', BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+      rw [put_mid hLn hj', BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
     · rw [g0]; rfl
     · show cc.LA.n + 1 * ((areaOf x.k (nlCells x.k cc (x.ob + (rowOf x.k j).off) xs f)).W.getD
         (x.ob + (rowOf x.k j).off + 1) 0#64).toNat ≤ cc.LA.n + xs.length
-      rw [g1, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hxs64]; omega
+      rw [g1, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hxs64]; lia
   · intro _; exact fn
   · intro _; exact nl_IA_n
   · intro i' d hne
-    exact gne i' (fun e => hne 0 (by omega) (by omega)) (fun e => hne 1 (by omega) (by omega)) d
+    exact gne i' (fun e => hne 0 (by lia) (by lia)) (fun e => hne 1 (by lia) (by lia)) d
 
 /-- **The close's result**: the object read, its required bits seen, word 0 of the block written with the seen
 bits: `ObjRes`. -/
@@ -241,22 +241,22 @@ theorem close_res {q : Rd} {x : OArgs} {c : Nat} {kvs : List (String × Json)} {
   have hbw := bw_pos hk1 hk5
   obtain ⟨hn0, -, -⟩ := tr_area st.tr
   obtain ⟨hnl, -⟩ := area_ok (k := x.k) st.ok
-  have hi : x.ob < (areaOf x.k cc).W.length := by omega
-  have htr2 : Tr x.k x.ob cc (setW x.k cc x.ob (BitVec.ofNat 64 sn)) := tr_setW ⟨Nat.le_refl _, by omega⟩
+  have hi : x.ob < (areaOf x.k cc).W.length := by lia
+  have htr2 : Tr x.k x.ob cc (setW x.k cc x.ob (BitVec.ofNat 64 sn)) := tr_setW ⟨Nat.le_refl _, by lia⟩
   have hm' : Members x.k (setW x.k cc x.ob (BitVec.ofNat 64 sn)) x.ob sn kvs := by
     refine members_frame hk1 hk5 st.mem st.ok htr2 (fun j' hj' _ i _ d => ?_)
     obtain ⟨-, -, -, hoff1, -⟩ := rows_ok x.k hk1 hk5 j' hj'
     rw [areaOf_setW]
-    simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega : x.ob ≠ x.ob + (rowOf x.k j').off + i)]
+    simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia : x.ob ≠ x.ob + (rowOf x.k j').off + i)]
   have hw0 : wn (areaOf x.k (setW x.k cc x.ob (BitVec.ofNat 64 sn))).W x.ob = seen.toNat := by
     rw [areaOf_setW]
     simp only [wn, List.getD_eq_getElem?_getD, List.getElem?_set_self hi, Option.getD_some, BitVec.toNat_ofNat]
-    rw [hsn]; exact Nat.mod_eq_of_lt (by omega)
+    rw [hsn]; exact Nat.mod_eq_of_lt (by lia)
   obtain ⟨kvs', val, hkr⟩ := val
-  refine ⟨c + 1, .obj kvs', .obj kvs, (kindOf x.k).fin stt, rfl, by omega, nolf, ?_, objV_obj hk1 hk5 hkr, obj_ok hdec hreq',
+  refine ⟨c + 1, .obj kvs', .obj kvs, (kindOf x.k).fin stt, rfl, by lia, nolf, ?_, objV_obj hk1 hk5 hkr, obj_ok hdec hreq',
     final_all hk1 hk5 hdec hm'.at hreq' hw0, Tr.trans st.tr htr2, ok_setW st.ok, fun h5 => ?_, fun h4 => ?_,
     fst_close hk1 hk5 hob st.tr st.ok st.fr hreq⟩
-  · rw [NatList.line_drop_eq (by omega) nolf]; exact val
+  · rw [NatList.line_drop_eq (by lia) nolf]; exact val
   · rw [areaOf_setW]; exact st.top1 h5
   · rw [keep_setW.2.2.2.1]; exact st.top2 h4
 

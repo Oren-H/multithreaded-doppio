@@ -19,27 +19,27 @@ theorem fld_low2 (w : BitVec 64) (lo n : Nat) (hlo : lo + n ≤ 32) :
     fld ((w.extractLsb' 0 32).setWidth 64) lo n = fld w lo n := by
   unfold fld
   rw [BitVec.toNat_setWidth, BitVec.extractLsb'_toNat, Nat.shiftRight_zero]
-  have h32 : w.toNat % 2 ^ 32 < 2 ^ 64 := by have := Nat.mod_lt w.toNat (show 0 < 2 ^ 32 by decide); omega
-  have hk : (2 : Nat) ^ 32 = 2 ^ lo * 2 ^ (32 - lo) := by rw [← Nat.pow_add]; congr 1; omega
+  have h32 : w.toNat % 2 ^ 32 < 2 ^ 64 := by have := Nat.mod_lt w.toNat (show 0 < 2 ^ 32 by decide); lia
+  have hk : (2 : Nat) ^ 32 = 2 ^ lo * 2 ^ (32 - lo) := by rw [← Nat.pow_add]; congr 1; lia
   rw [Nat.mod_eq_of_lt h32, hk, Nat.mod_mul_right_div_self,
-    Nat.mod_mod_of_dvd _ (Nat.pow_dvd_pow 2 (by omega))]
+    Nat.mod_mod_of_dvd _ (Nat.pow_dvd_pow 2 (by lia))]
 
 /-- The header unit of a header word: `HdrOK` reads bits 0..31 only. -/
 theorem HdrOK.low2 {w : BitVec 64} {v : Node} {hd : Hdr} {res : Bool} (h : HdrOK w v hd res) :
     HdrOK ((w.extractLsb' 0 32).setWidth 64) v hd res := by
   obtain ⟨h1, h2, h3, h4, h5⟩ := h
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · rw [fld_low2 w 0 8 (by omega)]; exact h1
-  · rw [fld_low2 w 8 1 (by omega)]; exact h2
-  · rw [fld_low2 w 9 1 (by omega)]; exact h3
-  · rw [fld_low2 w 10 1 (by omega)]; exact h4
-  · rw [fld_low2 w 16 16 (by omega)]; exact h5
+  · rw [fld_low2 w 0 8 (by lia)]; exact h1
+  · rw [fld_low2 w 8 1 (by lia)]; exact h2
+  · rw [fld_low2 w 9 1 (by lia)]; exact h3
+  · rw [fld_low2 w 10 1 (by lia)]; exact h4
+  · rw [fld_low2 w 16 16 (by lia)]; exact h5
 
 /-- The F_BIGNAT bit (bit 11) is in the header unit. -/
 theorem NatBitOK.low2 {w : BitVec 64} {v : Node} (h : NatBitOK w v) :
     NatBitOK ((w.extractLsb' 0 32).setWidth 64) v := by
   rcases v with ((_|_|_|_|_|_|_|_|n|_|_)|_|_|_|_) <;> simp only [NatBitOK] at h ⊢
-  rw [fld_low2 w 11 1 (by omega)]
+  rw [fld_low2 w 11 1 (by lia)]
   exact h
 
 /-! ## T_GEN's nodes are not 12-byte nodes -/
@@ -64,11 +64,11 @@ theorem fixWs2_old {us : List (BitVec 32)} {top m : Nat} {v : Node} {w : BitVec 
   have hp := top_le_place top v
   simp only [fixWs2]
   split
-  · rw [getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega),
-      getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega),
-      getD_set_ne2 (by omega)]
-  · rw [getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega),
-      getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega)]
+  · rw [getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia),
+      getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia),
+      getD_set_ne2 (by lia)]
+  · rw [getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia),
+      getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia)]
 
 /-- The header unit at the placement is the header word's low half. -/
 theorem fixWs2_hdr {us : List (BitVec 32)} {top : Nat} {v : Node} {w : BitVec 64}
@@ -76,51 +76,51 @@ theorem fixWs2_hdr {us : List (BitVec 32)} {top : Nat} {v : Node} {w : BitVec 64
     (fixWs2 us top v w).getD (placeU top v) 0 = w.extractLsb' 0 32 := by
   simp only [fixWs2]
   split
-  · rw [getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega),
-      getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega)]
-    exact getD_set_self2 (by simp only [List.length_set]; omega)
-  · rw [getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega),
-      getD_set_ne2 (by omega)]
-    exact getD_set_self2 (by simp only [List.length_set]; omega)
+  · rw [getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia),
+      getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia)]
+    exact getD_set_self2 (by simp only [List.length_set]; lia)
+  · rw [getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia),
+      getD_set_ne2 (by lia)]
+    exact getD_set_self2 (by simp only [List.length_set]; lia)
 
 /-- Word 1 at the placement. -/
 theorem fixWs2_w1 {us : List (BitVec 32)} {top : Nat} {v : Node} {w : BitVec 64}
     (hc : placeU top v + 3 < us.length) : u64At (fixWs2 us top v w) (placeU top v + 2) = genW1 v := by
   simp only [fixWs2]
   split
-  · rw [u64At_set_ne2 (by omega) (by omega), u64At_set_ne2 (by omega) (by omega),
-      u64At_set_ne2 (by omega) (by omega), u64At_set_ne2 (by omega) (by omega)]
-    exact u64At_set_halvesU _ _ _ (by simp only [List.length_set]; omega)
-  · rw [u64At_set_ne2 (by omega) (by omega), u64At_set_ne2 (by omega) (by omega)]
-    exact u64At_set_halvesU _ _ _ (by simp only [List.length_set]; omega)
+  · rw [u64At_set_ne2 (by lia) (by lia), u64At_set_ne2 (by lia) (by lia),
+      u64At_set_ne2 (by lia) (by lia), u64At_set_ne2 (by lia) (by lia)]
+    exact u64At_set_halvesU _ _ _ (by simp only [List.length_set]; lia)
+  · rw [u64At_set_ne2 (by lia) (by lia), u64At_set_ne2 (by lia) (by lia)]
+    exact u64At_set_halvesU _ _ _ (by simp only [List.length_set]; lia)
 
 /-- The cache word (word 2) at the placement is 0. -/
 theorem fixWs2_w2 {us : List (BitVec 32)} {top : Nat} {v : Node} {w : BitVec 64}
     (hc : placeU top v + 5 < us.length) : u64At (fixWs2 us top v w) (placeU top v + 4) = 0 := by
   simp only [fixWs2]
   split
-  · rw [u64At_set_ne2 (by omega) (by omega), u64At_set_ne2 (by omega) (by omega),
-      u64At_pair_setU _ _ _ _ (by simp only [List.length_set]; omega)]
+  · rw [u64At_set_ne2 (by lia) (by lia), u64At_set_ne2 (by lia) (by lia),
+      u64At_pair_setU _ _ _ _ (by simp only [List.length_set]; lia)]
     rfl
-  · rw [u64At_pair_setU _ _ _ _ (by simp only [List.length_set]; omega)]
+  · rw [u64At_pair_setU _ _ _ _ (by simp only [List.length_set]; lia)]
     rfl
 
 /-- Word 3 at the placement, for a four-word node. -/
 theorem fixWs2_w3 {us : List (BitVec 32)} {top : Nat} {v : Node} {w : BitVec 64} (h4 : v.words = 4)
     (hc : placeU top v + 7 < us.length) : u64At (fixWs2 us top v w) (placeU top v + 6) = genW3 v := by
   simp only [fixWs2, h4, ite_true]
-  exact u64At_set_halvesU _ _ _ (by simp only [List.length_set]; omega)
+  exact u64At_set_halvesU _ _ _ (by simp only [List.length_set]; lia)
 
 /-- The pad unit `top` is 0 when the node is placed above it. -/
 theorem fixWs2_pad {us : List (BitVec 32)} {top : Nat} {v : Node} {w : BitVec 64} (hp : top < placeU top v)
     (ht : top < us.length) : (fixWs2 us top v w).getD top 0 = 0 := by
   simp only [fixWs2]
   split
-  · rw [getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega),
-      getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega)]
+  · rw [getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia),
+      getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia)]
     exact getD_set_self2 ht
-  · rw [getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega),
-      getD_set_ne2 (by omega), getD_set_ne2 (by omega)]
+  · rw [getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia),
+      getD_set_ne2 (by lia), getD_set_ne2 (by lia)]
     exact getD_set_self2 ht
 
 /-- **The arena image grows**. -/
@@ -132,7 +132,7 @@ theorem Grow2.fix (img : StoreImg2) (v : Node) (w : BitVec 64) (hf : genFixed v 
     exact fixWs2_old hm
   · show img.top ≤ placeU img.top v + v.units
     have := top_le_place img.top v
-    omega
+    lia
 
 theorem nodes_insert2 {st st' : Store} {p : Nat} {e : Entry} (hst' : st'.nodes = st.nodes.insert p e) (h : Nat) :
     st'.nodes[h]? = if h = p then some e else st.nodes[h]? := by
@@ -154,7 +154,7 @@ theorem fieldsOK2_of_gen {us : List (BitVec 32)} {h : Nat} {v : Node} (hf : genF
 
 theorem FvrW.or_high {w : BitVec 64} {us : List (BitVec 32)} {v : Node} (hlt : w.toNat < 2 ^ 32) (h : FvrW w us v)
     (x : Nat) (hx : x < 2 ^ 32) : FvrW (w ||| BitVec.ofNat 64 (x * 2 ^ 32)) us v :=
-  FvrW.of_word (by rw [fld_or_high hlt hx 11 5 (by omega)]) h
+  FvrW.of_word (by rw [fld_or_high hlt hx 11 5 (by lia)]) h
 
 /-- **The arena after the miss path**: the node at the placement. -/
 theorem ArenaOK2.insert_fix {us : List (BitVec 32)} (hwf : st.WF2) (har : ArenaOK2 st us) {v : Node}
@@ -172,8 +172,8 @@ theorem ArenaOK2.insert_fix {us : List (BitVec 32)} (hwf : st.WF2) (har : ArenaO
   have hwd := genFixed_words hf
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rw [fixWs2_length, hlen, hcap]
-  · rw [fixWs2_old (by omega)]; exact har.unit0
-  · rw [fixWs2_old (by omega)]; exact har.unit1
+  · rw [fixWs2_old (by lia)]; exact har.unit0
+  · rw [fixWs2_old (by lia)]; exact har.unit1
   · intro h ent hent
     rw [nodes_insert2 hst'] at hent
     by_cases hh : h = placeU st.top v
@@ -184,10 +184,10 @@ theorem ArenaOK2.insert_fix {us : List (BitVec 32)} (hwf : st.WF2) (har : ArenaO
         FieldsOK2 (fixWs2 us st.top v w) (placeU st.top v) v
       refine ⟨?_, ?_⟩
       · unfold hdrAt
-        rw [fixWs2_hdr (by omega), hres]
+        rw [fixWs2_hdr (by lia), hres]
         simpa using HdrOK.low2 hw
-      · exact fieldsOK2_of_gen hf (fixWs2_w1 (by omega))
-          (fun hk => fixWs2_w3 (genKey3_words hk) (by have := genKey3_words hk; omega))
+      · exact fieldsOK2_of_gen hf (fixWs2_w1 (by lia))
+          (fun hk => fixWs2_w3 (genKey3_words hk) (by have := genKey3_words hk; lia))
     · simp only [hh, ite_false] at hent
       have hsp := hwf.span h ent hent
       have hwd' := Node.units_pos ent.node
@@ -195,20 +195,20 @@ theorem ArenaOK2.insert_fix {us : List (BitVec 32)} (hwf : st.WF2) (har : ArenaO
       obtain ⟨hH, hF⟩ := har.node h ent hent
       refine ⟨?_, ?_⟩
       · unfold hdrAt at hH ⊢
-        rw [fixWs2_old (by omega), hres h]
+        rw [fixWs2_old (by lia), hres h]
         simpa [hh] using hH
-      · exact fieldsOK2_of_eq (fun m hm => fixWs2_old (by omega)) hF
+      · exact fieldsOK2_of_eq (fun m hm => fixWs2_old (by lia)) hF
   · intro h ent hent
     rw [nodes_insert2 hst'] at hent
     by_cases hh : h = placeU st.top v
     · subst hh
       simp only [ite_true, Option.some.injEq] at hent
       subst hent
-      refine FvrW.of_kidsOK hwf.toWF hk (fun m hm => fixWs2_old (by omega)) ?_ hfvr
+      refine FvrW.of_kidsOK hwf.toWF hk (fun m hm => fixWs2_old (by lia)) ?_ hfvr
       unfold hdrAt
-      rw [fixWs2_hdr (by omega), fld_low2 w 11 5 (by omega)]
+      rw [fixWs2_hdr (by lia), fld_low2 w 11 5 (by lia)]
     · simp only [hh, ite_false] at hent
-      exact har.fvr_old hwf.toWF (fun m hm => fixWs2_old (by omega)) hent
+      exact har.fvr_old hwf.toWF (fun m hm => fixWs2_old (by lia)) hent
 
 /-- A live T_GEN node lies in units `[2, top)`, `2 * words` of them. -/
 theorem gen_span_units2 (hwf : st.WF2) {g : Handle} {v : Node} (hv : st.node? g = some v) (hin : inGen v = true) :
@@ -231,7 +231,7 @@ theorem PayloadOK2.insert_fix {us : List (BitVec 32)} (hwf : st.WF2) (hp : Paylo
   have hold : ∀ m, m < st.top → (fixWs2 us st.top v w).getD m 0 = us.getD m 0 :=
     fun m hm => fixWs2_old hm
   have hold64 : ∀ j, j + 2 ≤ st.top → u64At (fixWs2 us st.top v w) j = u64At us j :=
-    fun j hj => u64At_congr (fun m hm => hold m (by omega))
+    fun j hj => u64At_congr (fun m hm => hold m (by lia))
   have hvr := gen_genFixed_genVar hf
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro g v' hv' hf'
@@ -240,16 +240,16 @@ theorem PayloadOK2.insert_fix {us : List (BitVec 32)} (hwf : st.WF2) (hp : Paylo
     · rw [ite_eq_left hg] at hv'
       obtain rfl := Option.some.inj hv'
       subst hg
-      exact ⟨fixWs2_w1 (by omega),
-        fun hk => fixWs2_w3 (genKey3_words hk) (by have := genKey3_words hk; omega)⟩
+      exact ⟨fixWs2_w1 (by lia),
+        fun hk => fixWs2_w3 (genKey3_words hk) (by have := genKey3_words hk; lia)⟩
     · rw [ite_eq_right hg] at hv'
       obtain ⟨h1, h3⟩ := hp.fixW2 g v' hv' hf'
       have hs := gen_span_units2 hwf hv' (by simp [inGen, hf'])
       have h2 := gen_two_le_words v'
       simp only [Handle] at hs
-      refine ⟨by rw [hold64 _ (by omega)]; exact h1, fun hk => ?_⟩
+      refine ⟨by rw [hold64 _ (by lia)]; exact h1, fun hk => ?_⟩
       have h4 := genKey3_words hk
-      rw [hold64 _ (by omega)]
+      rw [hold64 _ (by lia)]
       exact h3 hk
   · intro g v' hv' hvv
     rw [hnode'] at hv'
@@ -263,7 +263,7 @@ theorem PayloadOK2.insert_fix {us : List (BitVec 32)} (hwf : st.WF2) (hp : Paylo
       have hc := gen_chunk_span hvv
       simp only [Handle] at hs
       intro j hj
-      rw [hold64 _ (by omega)]
+      rw [hold64 _ (by lia)]
       exact hk j hj
   · intro g n hv' hbig
     rw [hnode'] at hv'
@@ -271,17 +271,17 @@ theorem PayloadOK2.insert_fix {us : List (BitVec 32)} (hwf : st.WF2) (hp : Paylo
     · rw [ite_eq_left hg] at hv'
       obtain rfl := Option.some.inj hv'
       simp only [genFixed, decide_eq_true_eq] at hf
-      omega
+      lia
     · rw [ite_eq_right hg] at hv'
       obtain ⟨h1, h3⟩ := hp.bigLink2 g n hv' hbig
       have hs := gen_span_units2 hwf hv' (gen_inGen_of_natLit n)
       have hw5 : (Node.e (.natLit n)).words = 5 + limbs n := by
         simp only [Node.words]
-        have : ¬ n < 2 ^ 64 := by omega
+        have : ¬ n < 2 ^ 64 := by lia
         simp [this]
       rw [hw5] at hs
       simp only [Handle] at hs
-      rw [hold64 _ (by omega), hold64 _ (by omega)]
+      rw [hold64 _ (by lia), hold64 _ (by lia)]
       exact ⟨h1, h3⟩
   · intro g v' hv'
     rw [hnode'] at hv'
@@ -290,7 +290,7 @@ theorem PayloadOK2.insert_fix {us : List (BitVec 32)} (hwf : st.WF2) (hp : Paylo
       obtain rfl := Option.some.inj hv'
       subst hg
       have e : hdrAt (fixWs2 us st.top v w) (placeU st.top v) = (w.extractLsb' 0 32).setWidth 64 := by
-        unfold hdrAt; rw [fixWs2_hdr (by omega)]
+        unfold hdrAt; rw [fixWs2_hdr (by lia)]
       rw [e]
       exact NatBitOK.low2 hnb
     · rw [ite_eq_right hg] at hv'
@@ -299,7 +299,7 @@ theorem PayloadOK2.insert_fix {us : List (BitVec 32)} (hwf : st.WF2) (hp : Paylo
       have hpos := Node.units_pos ent.node
       simp only [Handle] at hs
       have e : hdrAt (fixWs2 us st.top v w) g = hdrAt us g := by
-        unfold hdrAt; rw [hold g (by omega)]
+        unfold hdrAt; rw [hold g (by lia)]
       rw [e]
       exact hp.natBit2 g _ hv'
 
@@ -327,7 +327,7 @@ theorem StoreImgOK2.miss_fix {img : StoreImg2} {t : GenImg} (hok : StoreImgOK2 s
       obtain ⟨-, h2⟩ := ConLecheX86.Link.intern2_none hc
       rw [hfit] at h2
       simp only [Bool.true_eq_false, false_or] at h2
-      omega
+      lia
     | some p => exact ⟨p, rfl⟩
   obtain ⟨hwf', hX, -, -⟩ := ConLecheX86.Link.intern2_spec_WF2 hwf2 hkids hi
   rcases ConLecheX86.Link.intern2_cases hi with ⟨hidx', -⟩ | ⟨-, -, -, rfl, rfl⟩
@@ -348,7 +348,7 @@ theorem StoreImgOK2.miss_fix {img : StoreImg2} {t : GenImg} (hok : StoreImgOK2 s
       have e := congrArg Store.top he
       simp only [ConLecheX86.Link.addNode2] at e
       have := top_le_place st.top v
-      omega
+      lia
     · exact hr
   have hold : ∀ h v', st.node? h = some v' → (ConLecheX86.Link.addNode2 st v).node? h = some v' :=
     fun _ _ hv => hX.node? hv
@@ -378,11 +378,11 @@ theorem StoreImgOK2.miss_fix {img : StoreImg2} {t : GenImg} (hok : StoreImgOK2 s
         (fun m hm => ?_) (fun hp => ?_)
       · exact fixWs2_old (by rw [htopimg]; exact hm)
       · show (fixWs2 img.us img.top v w).getD st.top 0 = 0
-        rw [htopimg, fixWs2_pad hp (by have := hok.arena.len; have := hwf2.top_le; omega)]
+        rw [htopimg, fixWs2_pad hp (by have := hok.arena.len; have := hwf2.top_le; lia)]
   ·
     have hg' : GenOKx (st.padTop2 v) t :=
       hg.congr (fun _ => rfl)
-    exact GenOKx.put_fix hg' (hwf.padTop2 v (by omega)) hin hnode' (by show placeU st.top v < 2 ^ 32; omega)
+    exact GenOKx.put_fix hg' (hwf.padTop2 v (by lia)) hin hnode' (by show placeU st.top v < 2 ^ 32; lia)
       hz hnz hlim
   · show PayloadOK2 _ (fixWs2 img.us img.top v w)
     rw [htopimg]

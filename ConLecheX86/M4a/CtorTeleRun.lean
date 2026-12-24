@@ -59,8 +59,8 @@ private theorem consBlockInds_self (p₁ : BlockShape) (isRec : Bool) : ∀ (cvs
       rw [consBlockInds_find p₁ isRec cvs (i + 1) _ _ hnd.1]
       exact Env.find?_cons_self (.indInfo cv (blockCapsAt p₁ i isRec)) env
     · obtain ⟨j, h1, h2, h3⟩ := consBlockInds_self p₁ isRec cvs (i + 1) ⟨.indInfo c (blockCapsAt p₁ i isRec) :: env.consts, env.tables⟩ hnd.2 cv h
-      refine ⟨j, h1, ?_, by omega⟩
-      rw [show j - i = (j - (i + 1)) + 1 by omega]
+      refine ⟨j, h1, ?_, by lia⟩
+      rw [show j - i = (j - (i + 1)) + 1 by lia]
       exact h2
 
 /-- **What the environment of the block's formers finds under a member's name.** -/

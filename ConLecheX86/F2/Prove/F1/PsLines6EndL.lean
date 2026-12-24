@@ -36,12 +36,12 @@ theorem win_brace_nl {L : List (BitVec 8)} {o : Nat} (hl : o + 8 ≤ L.length) (
   have e := congrArg BitVec.toNat h
   rw [BitVec.toNat_setWidth] at e
   replace e : (win L o).toNat % 65536 = 2685 := e
-  replace h0 : (win L o).toNat / 1 % 256 = (L[o + 0]'(by omega)).toNat := h0
-  replace h1 : (win L o).toNat / 256 % 256 = (L[o + 1]'(by omega)).toNat := h1
-  have a0 : L[o]'(by omega) = 0x7D#8 := BitVec.eq_of_toNat_eq (by rw [show (0x7D#8).toNat = 125 from rfl, show L[o].toNat = L[o + 0].toNat from rfl, ← h0]; omega)
-  have a1 : L[o + 1]'(by omega) = 0x0A#8 := BitVec.eq_of_toNat_eq (by rw [show (0x0A#8).toNat = 10 from rfl, ← h1]; omega)
+  replace h0 : (win L o).toNat / 1 % 256 = (L[o + 0]'(by lia)).toNat := h0
+  replace h1 : (win L o).toNat / 256 % 256 = (L[o + 1]'(by lia)).toNat := h1
+  have a0 : L[o]'(by lia) = 0x7D#8 := BitVec.eq_of_toNat_eq (by rw [show (0x7D#8).toNat = 125 from rfl, show L[o].toNat = L[o + 0].toNat from rfl, ← h0]; lia)
+  have a1 : L[o + 1]'(by lia) = 0x0A#8 := BitVec.eq_of_toNat_eq (by rw [show (0x0A#8).toNat = 10 from rfl, ← h1]; lia)
   unfold Win
-  rw [← ConLecheX86.Prove.F1.PsLines.bytesU_drop, List.drop_eq_getElem_cons (by omega : o < L.length), List.drop_eq_getElem_cons (by omega : o + 1 < L.length), a0, a1]
+  rw [← ConLecheX86.Prove.F1.PsLines.bytesU_drop, List.drop_eq_getElem_cons (by lia : o < L.length), List.drop_eq_getElem_cons (by lia : o + 1 < L.length), a0, a1]
   rfl
 
 section
@@ -98,7 +98,7 @@ theorem LpStW.nxt (h0 : LpStW kPiW LG room dc x t n j p q g s) {a : Nat} {kw : L
   refine ⟨h0.goes_on hoff hl, ?_⟩
   have h := win_drop2 hw
   rwa [show off x.ls j + a + 7 + n + (kEnd1 ++ [(10 : UInt8)]).length = off x.ls (j + 1) by
-    rw [hoff, show (kEnd1 ++ [(10 : UInt8)]).length = 2 from rfl]; omega] at h
+    rw [hoff, show (kEnd1 ++ [(10 : UInt8)]).length = 2 from rfl]; lia] at h
 
 omit [XHost] in
 /-- The low half word of eight bytes read. -/
@@ -109,16 +109,16 @@ theorem win_lo16 {L : List (BitVec 8)} {o : Nat} (hL : o + 8 ≤ L.length) (h : 
   have b0 := byteAt_win (L := L) (i := o) (k := 0) (by decide) hL
   have b1 := byteAt_win (L := L) (i := o) (k := 1) (by decide) hL
   simp only [byteAt] at b0 b1
-  have e0 : L[o + 0]'(by omega) = 0x7D#8 := by apply BitVec.eq_of_toNat_eq; rw [← b0]; show _ = 125; omega
-  have e1 : L[o + 1]'(by omega) = 0x0A#8 := by apply BitVec.eq_of_toNat_eq; rw [← b1]; show _ = 10; omega
+  have e0 : L[o + 0]'(by lia) = 0x7D#8 := by apply BitVec.eq_of_toNat_eq; rw [← b0]; show _ = 125; lia
+  have e1 : L[o + 1]'(by lia) = 0x0A#8 := by apply BitVec.eq_of_toNat_eq; rw [← b1]; show _ = 10; lia
   unfold Win
   apply List.ext_getElem?
   intro i
   show ((bytesU L).drop o |>.take 2)[i]? = [(0x7D : UInt8), 10][i]?
   match i with
-  | 0 => rw [List.getElem?_take_of_lt (by omega), List.getElem?_drop, bytesU, List.getElem?_map, List.getElem?_eq_getElem (by omega), e0]; rfl
-  | 1 => rw [List.getElem?_take_of_lt (by omega), List.getElem?_drop, bytesU, List.getElem?_map, List.getElem?_eq_getElem (by omega), e1]; rfl
-  | i + 2 => rw [List.getElem?_eq_none (by rw [List.length_take]; omega), List.getElem?_eq_none (by show 2 ≤ _; omega)]
+  | 0 => rw [List.getElem?_take_of_lt (by lia), List.getElem?_drop, bytesU, List.getElem?_map, List.getElem?_eq_getElem (by lia), e0]; rfl
+  | 1 => rw [List.getElem?_take_of_lt (by lia), List.getElem?_drop, bytesU, List.getElem?_map, List.getElem?_eq_getElem (by lia), e1]; rfl
+  | i + 2 => rw [List.getElem?_eq_none (by rw [List.length_take]; lia), List.getElem?_eq_none (by show 2 ≤ _; lia)]
 
 end
 
@@ -127,7 +127,7 @@ omit [XHost] in
 theorem win_pre {Z : List UInt8} {o : Nat} {c1 c2 : List UInt8} (h : Win Z o (c1 ++ c2)) : Win Z o c1 := by
   unfold Win at h ⊢
   have h' := congrArg (List.take c1.length) h
-  rw [List.take_take, Nat.min_eq_left (by rw [List.length_append]; omega), List.take_left' rfl] at h'
+  rw [List.take_take, Nat.min_eq_left (by rw [List.length_append]; lia), List.take_left' rfl] at h'
   exact h'
 
 section

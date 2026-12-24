@@ -50,22 +50,22 @@ omit [XHost] in
 /-- A number known by its image or found in a table is a number's text. -/
 theorem NumAt.numberText {L : List (BitVec 8)} {n v : Nat} (h : NumAt L n v) (hn : n ≤ L.length) :
     ConLeche.Json.NumberText (bytesU (L.take n)) (v : Int) := by
-  have hl : (L.take n).length = n := by simp; omega
+  have hl : (L.take n).length = n := by simp; lia
   have ht : (L.take n ++ [0x2C#8]).take n = L.take n := by rw [List.take_left' hl]
   have h' : NumAt (L.take n ++ [0x2C#8]) n v := ⟨h.pos, by rw [ht]; exact h.bytes, h.lt, h.lead⟩
-  have hlen : n < (L.take n ++ [0x2C#8]).length := by simp; omega
+  have hlen : n < (L.take n ++ [0x2C#8]).length := by simp; lia
   have hget : (L.take n ++ [0x2C#8])[n]'hlen = 0x2C#8 := by
-    rw [List.getElem_append_right (by omega)]; simp [hl]
+    rw [List.getElem_append_right (by lia)]; simp [hl]
   have hp := h'.resolve hlen (by rw [hget]; decide) (by rw [hget]; decide)
-  have := nat_text (by omega) (by rw [ht]; exact h.no_lf) hp
+  have := nat_text (by lia) (by rw [ht]; exact h.no_lf) hp
   rwa [ht] at this
 
 theorem Pre.num (h : Pre x j J P) {n v : Nat} (hN : NumAt (x.L.drop (off x.ls j + J)) n v)
     (hn : off x.ls j + J + n ≤ x.L.length) : ∃ sN : List UInt8, Pre x j (J + n) (P ++ sN) ∧ sN.length = n ∧
       ConLeche.Json.NumberText sN (v : Int) := by
-  have h4' : n ≤ (x.L.drop (off x.ls j + J)).length := by simp; omega
+  have h4' : n ≤ (x.L.drop (off x.ls j + J)).length := by simp; lia
   have hl : (bytesU ((x.L.drop (off x.ls j + J)).take n)).length = n := by
-    simp only [bytesU, List.length_map, List.length_take]; omega
+    simp only [bytesU, List.length_map, List.length_take]; lia
   refine ⟨_, ?_, hl, hN.numberText h4'⟩
   have := h.add (win_lend h4') (nlf_bytesU hN.no_lf)
   rwa [hl] at this
@@ -79,7 +79,7 @@ theorem Pre.nat (h : Pre x j J P) (hLA : LinesAt x.ls x.L) (hj : j < x.ls.length
   have h4' : n ≤ (x.L.drop (off x.ls j + J)).length := h4
   have hr := h.room hLA hj
   rw [List.length_drop] at h4'
-  obtain ⟨sN, g1, g2, g3⟩ := h.num (n := n) (v := v) h5 (by omega)
+  obtain ⟨sN, g1, g2, g3⟩ := h.num (n := n) (v := v) h5 (by lia)
   refine ⟨n, v, sN, g1, g2, g3, h5, h3, h2, ?_⟩
   rw [h1]
   show x.base + BitVec.ofNat 64 (off x.ls j + J) + BitVec.ofNat 64 n = _
@@ -90,9 +90,9 @@ theorem Pre.fast (h : Pre x j J P) {m : Nat} (hf : FastOk (x.L.drop (off x.ls j 
     (hnl : 0x0A#8 ∉ (x.L.drop (off x.ls j + J)).take m) : ∃ (sS : List UInt8) (y : String), Pre x j (J + m) (P ++ sS) ∧ sS.length = m ∧
       ConLeche.Json.StringText (0x22 :: sS ++ [0x22]) y ∧ sS = bytesU ((x.L.drop (off x.ls j + J)).take m) ∧ utf8Bytes y = sS := by
   obtain ⟨cs, hp, hb⟩ := hf
-  have h4' : m ≤ (x.L.drop (off x.ls j + J)).length := by simp; omega
+  have h4' : m ≤ (x.L.drop (off x.ls j + J)).length := by simp; lia
   have hl : (bytesU ((x.L.drop (off x.ls j + J)).take m)).length = m := by
-    simp only [bytesU, List.length_map, List.length_take]; omega
+    simp only [bytesU, List.length_map, List.length_take]; lia
   refine ⟨_, String.ofList cs, ?_, hl, ?_, rfl, ?_⟩
   · have := h.add (win_lend h4') (nlf_bytesU hnl)
     rwa [hl] at this
@@ -115,12 +115,12 @@ theorem win_two {L : List (BitVec 8)} {o : Nat} (c : List UInt8) {m : Nat} (hm :
     (h2 : wordOfBytes .W64 ((L.drop (o + (m - 8))).take 8) = v2)
     (e1 : wordOfBytes .W64 ((c.take 8).map UInt8.toBitVec) = v1) (e2 : wordOfBytes .W64 ((c.drop (m - 8)).map UInt8.toBitVec) = v2) :
     Win (bytesU L) o c := by
-  have w1 : Win (bytesU L) o (c.take 8) := win_cmp (w := .W64) (n := 8) (by omega) rfl (by simp; omega) h1 e1
-  have w2 : Win (bytesU L) (o + (m - 8)) (c.drop (m - 8)) := win_cmp (w := .W64) (n := 8) (by omega) rfl (by simp; omega) h2 e2
+  have w1 : Win (bytesU L) o (c.take 8) := win_cmp (w := .W64) (n := 8) (by lia) rfl (by simp; lia) h1 e1
+  have w2 : Win (bytesU L) (o + (m - 8)) (c.drop (m - 8)) := win_cmp (w := .W64) (n := 8) (by lia) rfl (by simp; lia) h2 e2
   have w3 := ConLecheX86.Prove.F1.PsLines.win_sub w2 (16 - m) (c.drop 8) (by
-    rw [List.drop_drop, show m - 8 + (16 - m) = 8 by omega, List.take_length]) (by simp; omega)
-  rw [show o + (m - 8) + (16 - m) = o + 8 by omega] at w3
-  exact ConLecheX86.Prove.F1.PsLines.win_join c 8 (by omega) w1 w3
+    rw [List.drop_drop, show m - 8 + (16 - m) = 8 by lia, List.take_length]) (by simp; lia)
+  rw [show o + (m - 8) + (16 - m) = o + 8 by lia] at w3
+  exact ConLecheX86.Prove.F1.PsLines.win_join c 8 (by lia) w1 w3
 
 /-- Two loads of four bytes that overlap or touch: a text of 4 to 8 bytes. -/
 theorem win_two32 {L : List (BitVec 8)} {o : Nat} (c : List UInt8) {m : Nat} (hm : c.length = m) (h8 : 4 ≤ m) (h16 : m ≤ 8)
@@ -128,24 +128,24 @@ theorem win_two32 {L : List (BitVec 8)} {o : Nat} (c : List UInt8) {m : Nat} (hm
     (h2 : wordOfBytes .W32 ((L.drop (o + (m - 4))).take 4) = v2)
     (e1 : wordOfBytes .W32 ((c.take 4).map UInt8.toBitVec) = v1) (e2 : wordOfBytes .W32 ((c.drop (m - 4)).map UInt8.toBitVec) = v2) :
     Win (bytesU L) o c := by
-  have w1 : Win (bytesU L) o (c.take 4) := win_cmp (w := .W32) (n := 4) (by omega) rfl (by simp; omega) h1 e1
-  have w2 : Win (bytesU L) (o + (m - 4)) (c.drop (m - 4)) := win_cmp (w := .W32) (n := 4) (by omega) rfl (by simp; omega) h2 e2
+  have w1 : Win (bytesU L) o (c.take 4) := win_cmp (w := .W32) (n := 4) (by lia) rfl (by simp; lia) h1 e1
+  have w2 : Win (bytesU L) (o + (m - 4)) (c.drop (m - 4)) := win_cmp (w := .W32) (n := 4) (by lia) rfl (by simp; lia) h2 e2
   have w3 := ConLecheX86.Prove.F1.PsLines.win_sub w2 (8 - m) (c.drop 4) (by
-    rw [List.drop_drop, show m - 4 + (8 - m) = 4 by omega, List.take_length]) (by simp; omega)
-  rw [show o + (m - 4) + (8 - m) = o + 4 by omega] at w3
-  exact ConLecheX86.Prove.F1.PsLines.win_join c 4 (by omega) w1 w3
+    rw [List.drop_drop, show m - 4 + (8 - m) = 4 by lia, List.take_length]) (by simp; lia)
+  rw [show o + (m - 4) + (8 - m) = o + 4 by lia] at w3
+  exact ConLecheX86.Prove.F1.PsLines.win_join c 4 (by lia) w1 w3
 
 omit [XHost] in
 /-- Ordinary bytes behind plain characters are plain characters. -/
 theorem fast_ord {L : List (BitVec 8)} {m : Nat} (h : FastOk L m) : ∀ n : Nat, (hl : m + n ≤ L.length) →
-    (∀ i (hi : i < n), ConLecheX86.Prove.F1.Swar.Ord (L[m + i]'(by omega)).toNat) → FastOk L (m + n)
+    (∀ i (hi : i < n), ConLecheX86.Prove.F1.Swar.Ord (L[m + i]'(by lia)).toNat) → FastOk L (m + n)
   | 0, _, _ => h
   | n + 1, hl, ho => by
-    have h1 := fast_ord h n (by omega) (fun i hi => ho i (by omega))
-    obtain ⟨o1, o2, o3, o4⟩ := ho n (by omega)
+    have h1 := fast_ord h n (by lia) (fun i hi => ho i (by lia))
+    obtain ⟨o1, o2, o3, o4⟩ := ho n (by lia)
     obtain ⟨c, hc, he⟩ := ConLecheX86.Prove.F1.PsStr.ascii_plain o1 o2 o3 o4
     have h2 := h1.step (n := 1) hc (by
-      rw [he, take1_of_lt (by omega)]
+      rw [he, take1_of_lt (by lia)]
       simp only [bytesU, List.map_cons, List.map_nil, List.cons.injEq, and_true]
       apply UInt8.toBitVec_inj.1
       apply BitVec.eq_of_toNat_eq
@@ -155,15 +155,15 @@ theorem fast_ord {L : List (BitVec 8)} {m : Nat} (h : FastOk L m) : ∀ n : Nat,
 omit [XHost] in
 /-- No line feed among ordinary bytes. -/
 theorem nolf_ord {L : List (BitVec 8)} {m n : Nat} (h : 0x0A#8 ∉ L.take m) (hl : m + n ≤ L.length)
-    (ho : ∀ i (hi : i < n), ConLecheX86.Prove.F1.Swar.Ord (L[m + i]'(by omega)).toNat) : 0x0A#8 ∉ L.take (m + n) := by
+    (ho : ∀ i (hi : i < n), ConLecheX86.Prove.F1.Swar.Ord (L[m + i]'(by lia)).toNat) : 0x0A#8 ∉ L.take (m + n) := by
   intro hm
   obtain ⟨i, hi, he⟩ := List.getElem_of_mem hm
   rw [List.getElem_take] at he
   rw [List.length_take] at hi
   by_cases hlt : i < m
-  · exact h (by rw [List.mem_iff_getElem]; exact ⟨i, by simp; omega, by rw [List.getElem_take]; exact he⟩)
-  · have h1 := ho (i - m) (by omega)
-    have e : L[m + (i - m)]'(by omega) = L[i]'(by omega) := by congr 1; omega
+  · exact h (by rw [List.mem_iff_getElem]; exact ⟨i, by simp; lia, by rw [List.getElem_take]; exact he⟩)
+  · have h1 := ho (i - m) (by lia)
+    have e : L[m + (i - m)]'(by lia) = L[i]'(by lia) := by congr 1; lia
     rw [e, he] at h1
     exact absurd h1.1 (by decide)
 

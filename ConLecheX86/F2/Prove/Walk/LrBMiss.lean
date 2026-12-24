@@ -41,13 +41,13 @@ theorem r_miss {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Na
   obtain ⟨v, hv, htg, hfl, hspan⟩ := node_at hP.ok hdecT
   rw [← hdi] at hdecT hv htg hfl hspan hdi32
   have hw3 : s.regs.rdi.toBitVec.toNat + 3 ≤ x.img.us.length := by
-    have := three_le_unitsM v; (try simp only [Handle] at hspan); omega
-  have hw1 : s.regs.rdi.toBitVec.toNat < x.img.us.length := by omega
+    have := three_le_unitsM v; (try simp only [Handle] at hspan); lia
+  have hw1 : s.regs.rdi.toBitVec.toNat < x.img.us.length := by lia
   simp only [lrCells, LSt.init, StoreCells2, HotCellsApp2, HotCells, GoN.WalkCellsM, GoN.WalkCells, GoN.StateCells]
   rw [← h14, ← h15, ← hsp]
   have hg := G.low
   have hdd48 : 48 + (dm - 672) ≤ dd := G.dd48
-  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by have := G.r48; omega
+  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by have := G.r48; lia
   xrun hk
   ·
     rename_i h5
@@ -57,12 +57,12 @@ theorem r_miss {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Na
       cases h
       exact absurd rfl (tag_of_ne htg (by first | exact h5 | exact byte64_ne h5))
     · rw [hdx, hcx, hbx, hsp, h14, h15] at hm
-      rw [show dd - 8 - 8 - 8 = dd - 24 by omega] at hm
+      rw [show dd - 8 - 8 - 8 = dd - 24 by lia] at hm
       simp only [frameL, ite_true, frame3, lrCells, LSt.init, StoreCells2, HotCellsApp2, HotCells, GoN.WalkCellsM, GoN.WalkCells, GoN.StateCells]
       first | exact hm | xsep hm
   ·
     rename_i h5
-    obtain ⟨f, a, rfl⟩ := view_tag5 (tag_of_eq (by omega) htg (by first | exact h5 | exact byte64_eq h5))
+    obtain ⟨f, a, rfl⟩ := view_tag5 (tag_of_eq (by lia) htg (by first | exact h5 | exact byte64_eq h5))
     obtain ⟨-, -, ⟨ea, hea⟩, -⟩ := ConLecheX86.F2.Prove.Walk.GoM.kids_app hdecT hv
     have hvT : x.st.viewE? (hOf t) = some (.app f a) := by show x.st.viewE? t.regs.rdi.toBitVec.toNat = _; rw [← hdi]; exact hv
     have ha32 : f < 2 ^ 32 := handle_lt32 hP.ok.wf hea
@@ -72,7 +72,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Na
     have hA' : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 1) 0#32)).toNat = f := GoP.kid_val hU ha32
     generalize BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 1) 0#32) = A at hA' ⊢
     have hAl : A.toNat < x.img.us.length := by
-      have := (MkApp.kid_facts2 hP.ok (by rw [hea]; rfl)).2.1; omega
+      have := (MkApp.kid_facts2 hP.ok (by rw [hea]; rfl)).2.1; lia
     obtain ⟨va, hva1, -⟩ := node_at hP.ok hea
     have hnA : x.st.node? A.toNat = some (.e va) := by rw [hA']; exact node?_of_viewE hva1
     have heaA : x.st.decodeE A.toNat = some ea := by rw [hA']; exact hea
@@ -85,7 +85,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Na
       xcut (.kn .f ⟨f, dOf t, ea, t.regs.rdi.toBitVec, 0, 0⟩ (LSt.init x))
       · exact ⟨⟨by rw [hsp]; rfl, by rw [hdi], hbpA, h12, hr13, h14, h15, hdf, hg⟩, hA', hD, hc0, hea, hlp⟩
       · rw [hdx, hcx, hbx, hsp, h14, h15] at hm
-        rw [show dd - 8 - 8 - 8 = dd - 24 by omega] at hm
+        rw [show dd - 8 - 8 - 8 = dd - 24 by lia] at hm
         simp only [frameL, Site.depth, ite_true, frame3, lrCells, LSt.init, StoreCells2, HotCellsApp2, HotCells, GoN.WalkCellsM, GoN.WalkCells, GoN.StateCells]
         first | exact hm | xsep hm
     ·
@@ -97,7 +97,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Na
       xcut (.kl .f ⟨f, dOf t, ea, t.regs.rdi.toBitVec, 0, 0⟩ (LSt.init x))
       · exact ⟨⟨by rw [hsp]; rfl, by rw [hdi], hbpA, h12, hr13, h14, h15, hdf, hg⟩, hA', hD, hc0, hea, hlp, hcut⟩
       · rw [hdx, hcx, hbx, hsp, h14, h15] at hm
-        rw [show dd - 8 - 8 - 8 = dd - 24 by omega] at hm
+        rw [show dd - 8 - 8 - 8 = dd - 24 by lia] at hm
         simp only [frameL, Site.depth, ite_true, frame3, lrCells, LSt.init, StoreCells2, HotCellsApp2, HotCells, GoN.WalkCellsM, GoN.WalkCells, GoN.StateCells]
         first | exact hm | xsep hm
     ·
@@ -108,7 +108,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Na
       rw [hbpA] at hnc
       refine go_at (R := R) (ra := ra) ih G .f (κ := ⟨f, dOf t, ea, t.regs.rdi.toBitVec, 0, 0⟩) (c := LSt.init x) (by xtgt) ⟨by rw [hsp]; rfl, by rw [hdi], hbpA, h12, hr13, h14, h15, hdf, hg⟩ hA' hc0 hea hlp hnc hD (by show dOf t < _; exact hdl) ?_ ?_ ?_
       · rw [hdx, hcx, hbx, hsp, h14, h15]
-        rw [show dd - 8 - 8 - 8 = dd - 24 by omega]
+        rw [show dd - 8 - 8 - 8 = dd - 24 by lia]
         simp only [frameL, Site.depth, ite_true, frame3, lrCells, LSt.init, StoreCells2, HotCellsApp2, HotCells, GoN.WalkCellsM, GoN.WalkCells, GoN.StateCells]
         first | exact entails_refl _ | xent
       · intro st h

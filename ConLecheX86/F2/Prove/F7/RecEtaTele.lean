@@ -26,7 +26,7 @@ theorem tag_byte_eq {us : List (BitVec 32)} {w : Nat} {v : NodeE}
   rw [htag] at h
   simp only [BitVec.toNat_setWidth] at h ⊢
   have := (us.getD w 0#32).isLt
-  omega
+  lia
 
 theorem tag_ne7 {us : List (BitVec 32)} {w : Nat} {v : NodeE}
     (htag : fld (hdrAt us w) 0 8 = tagOf (.e v)) (h : (BitVec.setWidth 8 (us.getD w 0#32) == 7#8) = false) :
@@ -127,11 +127,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (r b : Nat) (hK : KnotMeets V K
     have hlim : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hguard; exact hguard
     have h56 : x.lo.toNat + 56 ≤ s.regs.rsp.toBitVec.toNat := by
-      have : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl; omega
+      have : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl; lia
     have hfr : StackAt 56 s.regs.rsp.toBitVec := harea.guard h56
     obtain ⟨hfrR, hfrW⟩ := hfr
     rw [ConLecheX86.Prove.F7.RecEtaTele.frame_split h56]
-    have h64 : 64 ≤ s.regs.rsp.toBitVec.toNat := by have : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl; omega
+    have h64 : 64 ≤ s.regs.rsp.toBitVec.toNat := by have : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl; lia
     obtain ⟨hdi, hsi, hdx, hcx, hlf, hlT⟩ := hregs
     have hT32 : x.a.T < 2 ^ 32 := hlT.lt32 hrep.1.wf
     have hf32 : x.a.f < 2 ^ 32 := hlf.lt32 hrep.1.wf
@@ -151,10 +151,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (r b : Nat) (hK : KnotMeets V K
           exact ConLecheX86.Prove.F7.RecEtaTele.zext32 hsi hT32
         · exact hcx
       · show x.lo.toNat + 0 + 8 ≤ (s.regs.rsp.toBitVec - 56#64).toNat
-        rw [ConLecheX86.Prove.F7.RecEtaTele.sub56_nat _ (by omega)]; have : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl; omega
+        rw [ConLecheX86.Prove.F7.RecEtaTele.sub56_nat _ (by lia)]; have : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl; lia
       · show StackArea x.lo (s.regs.rsp.toBitVec - 56#64 - 8#64)
-        rw [ConLecheX86.Prove.F7.RecEtaTele.sub56_8 _ h64]; exact harea.below (by have : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl; omega)
-      · exact ConLecheX86.Prove.F7.RecEtaTele.sub56_al _ (by omega) hal
+        rw [ConLecheX86.Prove.F7.RecEtaTele.sub56_8 _ h64]; exact harea.below (by have : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl; lia)
+      · exact ConLecheX86.Prove.F7.RecEtaTele.sub56_al _ (by lia) hal
       · intro s' w σ1 x1 φ1 hm1 hres1 hrep1 hgeom1 hext1 hφ1 hext1_pk
         simp only [re] at hm1 hrep1 hgeom1 hext1 hφ1 hext1_pk
         have hax1 : s'.regs.rax.toBitVec.toNat = w := hres1.1
@@ -166,7 +166,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (r b : Nat) (hK : KnotMeets V K
         have hB1 : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by
           rw [h15]; exact hsA1.2.1
         have hup1 := Node.units_pos (Node.e v)
-        have hax1' : s'.regs.rax.toBitVec.toNat < x1.img.us.length := by omega
+        have hax1' : s'.regs.rax.toBitVec.toNat < x1.img.us.length := by lia
         simp only [ConLecheX86.F2.Prove.F7.KAt, ConLecheX86.F2.Prove.F7.KCells, ConLecheX86.Prove.F7.KnotWords, ConLecheX86.Prove.F7.LimitCell, ConLecheX86.Prove.F7.FuelCell, ConLecheX86.Prove.F7.TowerCell, re, ConLecheX86.Prove.F7.RecEtaTele.Fr, StoreCells2]
         rw [← h14, ← h15]
         obtain ⟨n', hn'⟩ : ∃ n', x.a.n = n' + 1 := ⟨x.a.n - 1, by
@@ -174,7 +174,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (r b : Nat) (hK : KnotMeets V K
             intro h0
             have e : s.regs.rdx.toBitVec = 0#64 := BitVec.eq_of_toNat_eq (by rw [hdx, h0]; rfl)
             rw [e] at hn0; exact absurd hn0 (by decide)
-          omega⟩
+          lia⟩
         xrun hk
         ·
           rename_i h7
@@ -185,13 +185,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (r b : Nat) (hK : KnotMeets V K
           obtain ⟨hdw, hbw, hld, hlb⟩ := ConLecheX86.Prove.F7.RecEtaTele.forall_kids2 hok1.wf hv
           have hbp : (BitVec.setWidth 64 (BitVec.setWidth 32 s'.regs.rax.toBitVec)).toNat = w := zx32 hax1 hw32
           have hu3 : (Node.e (.forallE dom body)).units = 3 := units_small rfl
-          have hw1' : w + 2 < x1.img.us.length := by have := hw2; simp only [Handle] at this ⊢; omega
+          have hw1' : w + 2 < x1.img.us.length := by have := hw2; simp only [Handle] at this ⊢; lia
           have hacc0 : KAcc V x.S x.B x.x := ⟨hsA, htA, heA, hhA, hkA⟩
           have hneedM : x.lo.toNat + nd + 8 ≤ (s.regs.rsp.toBitVec - 56#64).toNat := by
-            rw [ConLecheX86.Prove.F7.RecEtaTele.sub56_nat _ (by omega)]; have : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl; omega
+            rw [ConLecheX86.Prove.F7.RecEtaTele.sub56_nat _ (by lia)]; have : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl; lia
           have hareaC : StackArea x.lo (s.regs.rsp.toBitVec - 56#64 - 8#64) := by
-            rw [ConLecheX86.Prove.F7.RecEtaTele.sub56_8 _ h64]; exact harea.below (by have : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl; omega)
-          have halC := ConLecheX86.Prove.F7.RecEtaTele.sub56_al _ (by omega) hal
+            rw [ConLecheX86.Prove.F7.RecEtaTele.sub56_8 _ h64]; exact harea.below (by have : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl; lia)
+          have halC := ConLecheX86.Prove.F7.RecEtaTele.sub56_al _ (by lia) hal
           xrun hk
           refine wpS_ctxOpen V hfree (F := ?F1) (by xtgt) hF (re V x x1 σ1 φ1 (⟨x.a.d, dom, true⟩ : OA)) (NestAt.nil σ1 x.a.d) rfl
             ⟨fun _ => rfl, fun _ => rfl⟩ ?hmem ?h14 ?h15 ?hregs ?hrep ?htop ?hlo ?hneed ?hacc ?harea ?hal ?hdf ?hret ?hend
@@ -228,7 +228,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (r b : Nat) (hK : KnotMeets V K
             have hΦ2 : φ2 ≤ x.φ := Nat.le_trans hφ2 hφ1
             have hB2 : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by
               rw [h15]; exact (hacc0.of_geom hG2).1.2.1
-            have hw2'' : w + 2 < x2.img.us.length := by have := hw2'; simp only [Handle] at this ⊢; omega
+            have hw2'' : w + 2 < x2.img.us.length := by have := hw2'; simp only [Handle] at this ⊢; lia
             have hfv32 : fv < 2 ^ 32 := hlfv.lt32 hrep2.1.wf
             simp only [ConLecheX86.F2.Prove.F7.KAt, ConLecheX86.F2.Prove.F7.KCells, ConLecheX86.Prove.F7.KnotWords, ConLecheX86.Prove.F7.LimitCell, ConLecheX86.Prove.F7.FuelCell, ConLecheX86.Prove.F7.TowerCell, StoreCells2, re]
             rw [← h14, ← h15]
@@ -305,20 +305,20 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (r b : Nat) (hK : KnotMeets V K
                 simp only [ConLecheX86.F2.Prove.F7.KAt, ConLecheX86.F2.Prove.F7.KCells, ConLecheX86.Prove.F7.KnotWords, ConLecheX86.Prove.F7.LimitCell, ConLecheX86.Prove.F7.FuelCell, ConLecheX86.Prove.F7.TowerCell, StoreCells2, re]
                 rw [← h14, ← h15]
                 xrun hk
-                have hb1 : 1 ≤ b := by omega
+                have hb1 : 1 ≤ b := by lia
                 have hrdx : (s.regs.rdx.toBitVec - 1#64).toNat = n' := by
                   have := s.regs.rdx.toBitVec.isLt
-                  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+                  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
                 have hrcx : (s.regs.rcx.toBitVec + 1#64).toNat = x.a.d + 1 := by
-                  simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-                have hneed0 : x.lo.toNat + 0 + 8 ≤ (s.regs.rsp.toBitVec - 56#64).toNat := by omega
-                xcallK2 (ih (b - 1) (by omega)) with (re V x x4 σ4 φ4 (⟨f', b', n', x.a.d + 1⟩ : TeleA)) (frame := F4)
+                  simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+                have hneed0 : x.lo.toNat + 0 + 8 ≤ (s.regs.rsp.toBitVec - 56#64).toNat := by lia
+                xcallK2 (ih (b - 1) (by lia)) with (re V x x4 σ4 φ4 (⟨f', b', n', x.a.d + 1⟩ : TeleA)) (frame := F4)
                 case hmem =>
                   simp only [ConLecheX86.F2.Prove.F7.KAt, ConLecheX86.F2.Prove.F7.KCells, ConLecheX86.Prove.F7.KnotWords, ConLecheX86.Prove.F7.LimitCell, ConLecheX86.Prove.F7.FuelCell, ConLecheX86.Prove.F7.TowerCell, StoreCells2, re]
                   rw [← h14, ← h15]
                   xent
                 case hregs =>
-                  exact ⟨⟨zx32 hf4 hf'32, zx32 hb3 hb32, hrdx, hrcx, hlf4, hlb3.ext hext4⟩, show n' ≤ b - 1 by omega⟩
+                  exact ⟨⟨zx32 hf4 hf'32, zx32 hb3 hb32, hrdx, hrcx, hlf4, hlb3.ext hext4⟩, show n' ≤ b - 1 by lia⟩
                 case h14 => exact h14
                 case h15 => exact h15
                 case hrep => exact hrep4
@@ -412,7 +412,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (r b : Nat) (hK : KnotMeets V K
                       have hB6 : RdOK s.regs.r15.toBitVec (4 * x6.img.us.length) := by
                         rw [h15]; exact (hacc0.of_geom hG6).1.2.1
                       have hw6'' : w + 2 < x6.img.us.length := by
-                        have := hw6'; simp only [Handle] at this ⊢; omega
+                        have := hw6'; simp only [Handle] at this ⊢; lia
                       simp only [ConLecheX86.F2.Prove.F7.KAt, ConLecheX86.F2.Prove.F7.KCells, ConLecheX86.Prove.F7.KnotWords, ConLecheX86.Prove.F7.LimitCell, ConLecheX86.Prove.F7.FuelCell, ConLecheX86.Prove.F7.TowerCell, StoreCells2, re]
                       rw [← h14, ← h15]
                       xrun hk
@@ -474,10 +474,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (r b : Nat) (hK : KnotMeets V K
       have hn0' : x.a.n = 0 := by rw [← hdx, hz]; rfl
       have hacc0 : KAcc V x.S x.B x.x := ⟨hsA, htA, heA, hhA, hkA⟩
       have hareaC : StackArea x.lo (s.regs.rsp.toBitVec - 56#64 - 8#64) := by
-        rw [ConLecheX86.Prove.F7.RecEtaTele.sub56_8 _ h64]; exact harea.below (by have : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl; omega)
-      have halC := ConLecheX86.Prove.F7.RecEtaTele.sub56_al _ (by omega) hal
+        rw [ConLecheX86.Prove.F7.RecEtaTele.sub56_8 _ h64]; exact harea.below (by have : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl; lia)
+      have halC := ConLecheX86.Prove.F7.RecEtaTele.sub56_al _ (by lia) hal
       have hneed0 : x.lo.toNat + 0 + 8 ≤ (s.regs.rsp.toBitVec - 56#64).toNat := by
-        rw [ConLecheX86.Prove.F7.RecEtaTele.sub56_nat _ (by omega)]; have : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl; omega
+        rw [ConLecheX86.Prove.F7.RecEtaTele.sub56_nat _ (by lia)]; have : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl; lia
       rw [h14, h15]
       xcallK2 hI with (re V x x.x x.σ x.φ (⟨x.a.f, x.a.d⟩ : HD)) (frame := G1)
       case hmem =>
@@ -630,7 +630,7 @@ theorem meets_b {k : Nat} (hk : XInfixAt code k) (r : Nat) (hK : KnotMeets V K r
     b ?_
   intro b ih
   · intro x R ra t hcall hargs hacc _
-    have hmem := sysv_call_heap (by omega) hcall
+    have hmem := sysv_call_heap (by lia) hcall
     obtain ⟨hal, hdf, _⟩ := hcall
     exact (cuts V K r b x R ra t).runs_label
       (fun | .entry => r_entry V K hk r b hK nd hnd hfree hSt hF hIn hA hAb hL hI ih x R ra t) .entry rfl

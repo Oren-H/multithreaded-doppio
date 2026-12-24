@@ -48,8 +48,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
   obtain ⟨hvl, hv32⟩ := kid_lt2 hok hnv
   have hdi' : s.regs.rdi.toBitVec.toNat = x.u := hdi
   have hsi' : s.regs.rsi.toBitVec.toNat = x.v := hsi
-  have hdil : s.regs.rdi.toBitVec.toNat < x.img.us.length := by omega
-  have hsil : s.regs.rsi.toBitVec.toNat < x.img.us.length := by omega
+  have hdil : s.regs.rdi.toBitVec.toNat < x.img.us.length := by lia
+  have hsil : s.regs.rsi.toBitVec.toNat < x.img.us.length := by lia
   simp only [mkLMaxC, StoreCells2, HotCellsApp2, HotCells, GenCells, MachineData.noMem]
   rw [← h14, ← h15]
   xrun hk
@@ -65,7 +65,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
     refine ⟨hok, hg, hp, ⟨hdu, hdv⟩, rfl, rfl, ?_, ?_, trivial, trivial, ?_, rfl, rfl, rfl⟩
     · show (BitVec.setWidth 64 ((x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32 |||
         x.img.us.getD s.regs.rsi.toBitVec.toNat 0#32) &&& 512#32 ||| 1042#32)).toNat < 2 ^ 32
-      rw [hw]; split <;> omega
+      rw [hw]; split <;> lia
     · exact hdrOK_lvl _ hw (by decide) rfl rfl rfl rfl rfl
     · exact key_regs hdi' hsi' hu32 hv32
   · exact ⟨⟨hS, hB, hA, hL, hP⟩, hG⟩

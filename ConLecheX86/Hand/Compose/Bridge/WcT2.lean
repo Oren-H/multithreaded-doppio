@@ -42,10 +42,10 @@ theorem wcT2_of (K : KeptKRel L2 V) (F : FreshEnv L2 V K) :
     have hq : ((σ.memos false).get .whnfCore).get? h = σ.getU false .whnfCore h := rfl
     rw [hq]
     cases σ.getU false .whnfCore h <;> rfl
-  refine ⟨wgArgs K F x false h, M ∗ wgFrame K F S B x lim φ, ?_, rfl, rfl, rfl, by dsimp only [wgArgs]; omega,
-    fun hs => h5_lt_of_E hsi hE hs, by dsimp only [wgArgs]; omega, hside, (F.ovl _ _).isLt, hB,
+  refine ⟨wgArgs K F x false h, M ∗ wgFrame K F S B x lim φ, ?_, rfl, rfl, rfl, by dsimp only [wgArgs]; lia,
+    fun hs => h5_lt_of_E hsi hE hs, by dsimp only [wgArgs]; lia, hside, (F.ovl _ _).isLt, hB,
     ?_, ?_, ?_⟩
-  · have e := pre_wget K F S B x lim φ false h M
+  · have e := pre_wget K F S B x lim φ false h M (ovl_len K F hrep).2
     rw [emp_sepConj] at e
     rw [e]
     ac_rfl

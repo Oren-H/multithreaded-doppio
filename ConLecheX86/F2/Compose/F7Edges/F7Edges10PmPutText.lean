@@ -21,7 +21,7 @@ variable [XHost] {V : ConLecheX86.F2.Prove.F7.KView} {L2 : Lim2}
 
 /-- **`pm_put` meets the knot form** in every host that holds the text's `pm_put` and `pm_far` and whose `kr_fresh` meets its contract. -/
 theorem pmPutK_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws V) {np : Nat} (hn : 64 ≤ np) {k kf : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version26.fn.pm_put k) (hf : XInfixAt ConLecheX86.Text.Version26.fn.pm_far kf)
+    (hk : XInfixAt ConLecheX86.Text.Version29.fn.pm_put k) (hf : XInfixAt ConLecheX86.Text.Version29.fn.pm_far kf)
     (hr : ConLecheX86.F2.Prove.Kept.Fresh.freshC.Meets 16 (Kraken.Labels.label! "kr_fresh")) :
     (ConLecheX86.F2.Prove.F7.DefeqC.pmPutK V np).Meets 0 (Kraken.Labels.label! "pm_put") :=
   pmPutK_of_meets K F L hn (ConLecheX86.F2.Prove.Kept.PairTwo.pm_put_meets_text hk hf hr ConLecheX86.F2.Prove.Kept.FreshUse.freshNext)

@@ -104,7 +104,7 @@ theorem keepsN_defnV (s : MS) (v : Handle) : KeepsN s.n (rDefnV s v) := by
 
 theorem keepsN_defnX (s : MS) (x : Handle) : KeepsN s.n (rDefnX P s x) := by
   unfold rDefnX; dsimp only
-  have hc : KeepsN s.n (constValH P.fe s.t >>= fun v => rDefnV s v) := .bind fun v => keepsN_defnV s v
+  have hc : KeepsN s.n (asks (constValH P.fe s.t) >>= fun v => rDefnV s v) := .bind fun v => keepsN_defnV s v
   refine .bind fun _ => .bind fun _ => ?_
   split
   · refine .bind fun _ => ?_
@@ -375,7 +375,7 @@ theorem units_step {l l' : Lab} {s s' : MS} {σ σ' : RState} (h : wmStep P l s 
     simp only [wmStep] at h
     split at h
     · cases h
-    · cases h; simp only [rRound, Lab.cost]; omega
+    · cases h; simp only [rRound, Lab.cost]; lia
   | old =>
     simp only [wmStep, rOld] at h
     split at h
@@ -383,7 +383,7 @@ theorem units_step {l l' : Lab} {s s' : MS} {σ σ' : RState} (h : wmStep P l s 
     · rename_i h0
       have hm : KeepsN (s.n - 1) (giveM >>= fun _ => P.k.whnfCore false P.d s.t >>= fun e₁ => reduceNatH P.k P.fe P.d e₁ >>= fun o => match o with
           | some v => takeM >>= fun _ => isLitH v >>= fun b => if b then Pure.pure (Lab.ret false, { s with t := v, n := s.n - 1 }) else Pure.pure (Lab.again, { s with t := v, n := s.n - 1 })
-          | none => unfoldDefinitionH P.fe e₁ >>= fun o => match o with
+          | none => asks (unfoldDefinitionH P.fe e₁) >>= fun o => match o with
             | some v => takeM >>= fun _ => Pure.pure (Lab.again, { s with t := v, n := s.n - 1 })
             | none => takeM >>= fun _ => Pure.pure (Lab.ret false, { s with t := e₁, n := s.n - 1 })) := by
         refine .bind fun _ => .bind fun _ => .bind fun o => ?_
@@ -393,7 +393,7 @@ theorem units_step {l l' : Lab} {s s' : MS} {σ σ' : RState} (h : wmStep P l s 
         · refine .bind fun o => ?_
           split <;> exact .bind fun _ => .pure rfl
       have := hm σ σ' _ h
-      simp only [Lab.cost]; simp only at this; omega
+      simp only [Lab.cost]; simp only at this; lia
   | disp =>
     refine hk (.bind fun v => ?_) h
     split

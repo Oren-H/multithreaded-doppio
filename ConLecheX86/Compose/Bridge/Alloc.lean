@@ -10,10 +10,10 @@ namespace ConLecheX86.Compose.Bridge
 
 /-- `round8 n` is at most a multiple of 8 that is at least `n`. -/
 theorem round8_le {n L : Nat} (h : n ≤ L) (hL : L % 8 = 0) : round8 n ≤ L := by
-  unfold round8; omega
+  unfold round8; lia
 
 /-- `round8 n` is a multiple of 8. -/
 theorem round8_mod (n : Nat) : round8 n % 8 = 0 := by
-  unfold round8; omega
+  unfold round8; lia
 
 end ConLecheX86.Compose.Bridge

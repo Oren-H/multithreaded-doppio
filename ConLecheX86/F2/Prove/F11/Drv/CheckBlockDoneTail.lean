@@ -69,9 +69,9 @@ theorem roomBytes_join (x y z : BitVec 64) (hxy : x.toNat ≤ y.toNat) (hyz : y.
     RoomBytes x (y.toNat - x.toNat) ∗ RoomBytes y (z.toNat - y.toNat) ⊢
       RoomBytes x (z.toNat - x.toNat) := by
   have hz := z.isLt
-  have hsum : (y.toNat - x.toNat) + (z.toNat - y.toNat) = z.toNat - x.toNat := by omega
-  have haddr : x + BitVec.ofNat 64 (y.toNat - x.toNat) = y := by bv_omega
-  rw [← hsum, roomBytes_split x _ _ (by omega), haddr]
+  have hsum : (y.toNat - x.toNat) + (z.toNat - y.toNat) = z.toNat - x.toNat := by lia
+  have haddr : x + BitVec.ofNat 64 (y.toNat - x.toNat) = y := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [← hsum, roomBytes_split x _ _ (by lia), haddr]
   exact entails_refl _
 
 /-- **A table that is `TabLive` stays `TabLive` as the store grows**: its constructor is still a NAME node
@@ -223,7 +223,7 @@ theorem r_done_tailF {k : Nat} (hk : XInfixAt code k) (nl no : Nat)
   case hrep => exact hrep
   case htop => exact Nat.le_trans hphi hfuel
   case hlo => exact hlim
-  case hneed => show a.lo.toNat + (48 + nl) + 8 ≤ u.regs.rsp.toBitVec.toNat; omega
+  case hneed => show a.lo.toNat + (48 + nl) + 8 ≤ u.regs.rsp.toBitVec.toNat; lia
   case hroom => exact hroom
   case hacc => exact hkacc
   case hracc => exact hracc

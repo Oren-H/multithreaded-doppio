@@ -32,7 +32,7 @@ theorem l_mw_cons (c : CInfoH) (l : List CInfoH) :
     membersWords (c :: l) = ciWords c + membersWords l := rfl
 
 theorem l_ciWords_ge (c : CInfoH) : 4 ≤ ciWords c := by
-  cases c <;> simp only [ciWords] <;> omega
+  cases c <;> simp only [ciWords] <;> lia
 
 theorem l_mw_take_le : ∀ (l : List CInfoH) (i : Nat), membersWords (l.take i) ≤ membersWords l
   | [], _ => by simp
@@ -42,7 +42,7 @@ theorem l_mw_take_le : ∀ (l : List CInfoH) (i : Nat), membersWords (l.take i) 
   | c :: l, i + 1 => by
       have := l_mw_take_le l i
       simp only [List.take_succ_cons, l_mw_cons]
-      omega
+      lia
 
 /-- The level-parameter list of a member sits at the high half of its word 1. -/
 theorem l_lps_of_member {ws : List (BitVec 64)} {top p : Nat} {c : CInfoH}
@@ -72,7 +72,7 @@ theorem l_sl_lpsL (ws : List (BitVec 64)) (L : Nat)
     (h : 2 * L + 1 + u32At ws L 0 ≤ 2 * ws.length) :
     (LpsEqRW.sl (halves ws) (2 * L + 1) (u32At ws L 0)).map BitVec.toNat = lpsL ws L := by
   have hlen : (halves ws).length = 2 * ws.length := halves_length ws
-  have hb : 2 * L + 1 + u32At ws L 0 ≤ (halves ws).length := by omega
+  have hb : 2 * L + 1 + u32At ws L 0 ≤ (halves ws).length := by lia
   have hsl := LpsEqRW.sl_length hb
   apply List.ext_getElem
   · rw [List.length_map, hsl, lpsL, List.length_map, List.length_range]
@@ -81,9 +81,9 @@ theorem l_sl_lpsL (ws : List (BitVec 64)) (L : Nat)
     have ek : (LpsEqRW.sl (halves ws) (2 * L + 1) (u32At ws L 0))[k]'(by rw [hsl]; exact h1) =
         (halves ws).getD (2 * L + (k + 1)) 0#32 := by
       simp only [LpsEqRW.sl, List.getElem_take, List.getElem_drop, List.getD_eq_getElem?_getD,
-        List.getElem?_eq_getElem (show 2 * L + (k + 1) < (halves ws).length by omega)]
+        List.getElem?_eq_getElem (show 2 * L + (k + 1) < (halves ws).length by lia)]
       congr 1
-      omega
+      lia
     simp only [List.getElem_map, lpsL, List.getElem_range]
     rw [ek, halves_getD]
 
@@ -116,14 +116,14 @@ theorem l_scale8 (a c : BitVec 64) (n : Nat) (hc : c.toNat = n) (hn : n < 2 ^ 32
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
   have := c.isLt
-  omega
+  lia
 
 /-- The high half of a word, as `movl 12(%rbx), %ecx` leaves it in a 64-bit register. -/
 theorem l_hi_toNat (w : BitVec 64) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (w >>> 32))).toNat = w.toNat / 2 ^ 32 := by
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]
   have := w.isLt
-  omega
+  lia
 
 /-- Member 0's list address, as `movl 12(%rbx), %ecx; leaq (%rax,%rcx,8), %rax` leaves it in `rax`. -/
 theorem l_lp0 (bb : BitVec 64) (ws : List (BitVec 64)) (o k : Nat) (ho : 8 * o + 20 < 2 ^ 64)
@@ -133,14 +133,14 @@ theorem l_lp0 (bb : BitVec 64) (ws : List (BitVec 64)) (o k : Nat) (ho : 8 * o +
             (8 * (((BitVec.ofNat 64 (8 * o)).toNat + 20) % 8)))) * 8#64
       = bb + BitVec.ofNat 64 (8 * hi32 ws k) := by
   have he : (BitVec.ofNat 64 (8 * o)).toNat = 8 * o := by
-    simp only [BitVec.toNat_ofNat]; omega
-  rw [he, show (8 * o + 20) / 8 = k from by omega, show (8 * o + 20) % 8 = 4 from by omega,
+    simp only [BitVec.toNat_ofNat]; lia
+  rw [he, show (8 * o + 20) / 8 = k from by lia, show (8 * o + 20) % 8 = 4 from by lia,
     show (8 * 4 : Nat) = 32 from rfl]
   refine l_scale8 _ _ _ ?_ ?_
   · rw [l_hi_toNat, hi32_eq]
   · rw [hi32_eq]
     have := (ws.getD k 0#64).isLt
-    omega
+    lia
 
 /-- A 64-bit read of a cell of the memory. -/
 theorem l_rd64 {Q : SepProp} {a : BitVec 64} {v : BitVec 64}
@@ -175,20 +175,20 @@ theorem l_add8 (a : BitVec 64) (n : Nat) :
     a + BitVec.ofNat 64 n + 8#64 = a + BitVec.ofNat 64 (n + 8) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- `12(%rbx)` with `rbx = a + 8 m`: the high half of word `m + 1`. -/
 theorem l_addr_hi1 (a : BitVec 64) (m : Nat) :
     a + BitVec.ofNat 64 (8 * m) + 12#64 = a + BitVec.ofNat 64 (8 * (m + 1)) + 4#64 := by
   rw [BitVec.add_assoc, BitVec.add_assoc]; congr 1
-  apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
 
 /-- A constant offset added to an address that is already an offset of a base. -/
 theorem l_addk (a : BitVec 64) (n k : Nat) (hk : k < 2 ^ 64) :
     a + BitVec.ofNat 64 n + BitVec.ofNat 64 k = a + BitVec.ofNat 64 (n + k) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! ## The region of the cut `pin_list_ok__l` (the member loop) -/
 

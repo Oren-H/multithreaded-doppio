@@ -27,18 +27,18 @@ theorem u32At_halves (ws : List (BitVec 64)) (p m : Nat) :
   unfold u32At
   rw [getD_halves ws (p + m / 2)]
   rcases Nat.mod_two_eq_zero_or_one m with h | h
-  · rw [h, Nat.mul_zero, fld_lo, show 2 * (p + m / 2) = 2 * p + m by omega]
-  · rw [h, Nat.mul_one, fld_hi, show 2 * (p + m / 2) + 1 = 2 * p + m by omega]
+  · rw [h, Nat.mul_zero, fld_lo, show 2 * (p + m / 2) = 2 * p + m by lia]
+  · rw [h, Nat.mul_one, fld_hi, show 2 * (p + m / 2) + 1 = 2 * p + m by lia]
 
 /-- An empty write changes no word. -/
 theorem setHalves_nil_getD (ws : List (BitVec 64)) (j : Nat) (hj : j ≤ 2 * ws.length) (q : Nat) :
     (setHalves ws j []).getD q 0 = ws.getD q 0 := by
   rw [getD_halves (setHalves ws j []) q, getD_halves ws q,
-    halves_getD_out ws j [] (by simpa using hj) (2 * q + 1) (by simp only [List.length_nil]; omega),
-    halves_getD_out ws j [] (by simpa using hj) (2 * q) (by simp only [List.length_nil]; omega)]
+    halves_getD_out ws j [] (by simpa using hj) (2 * q + 1) (by simp only [List.length_nil]; lia),
+    halves_getD_out ws j [] (by simpa using hj) (2 * q) (by simp only [List.length_nil]; lia)]
 
 theorem inTile_zero {ws : List (BitVec 64)} {o p n : Nat} (h : InTile ws o p n) (hp : p = 0) : n ≤ 1 := by
-  rcases h with h | ⟨_, h⟩ | ⟨h, _⟩ <;> omega
+  rcases h with h | ⟨_, h⟩ | ⟨h, _⟩ <;> lia
 
 theorem apart_of {a b : TRun} (hR : RunsApart a b) (ha : a.w = true) (hn : a.n ≠ 0) (hp : a.p ≠ 0)
     (hb0 : b.p = 0 → b.n ≤ 1) {q : Nat} (hq : InRun b.p b.n q) : q < a.p ∨ a.p + a.n ≤ q := by
@@ -46,15 +46,15 @@ theorem apart_of {a b : TRun} (hR : RunsApart a b) (ha : a.w = true) (hn : a.n �
   rcases hR with ⟨h1, _⟩ | h | h | h | h | h | h
   · rw [ha] at h1; exact absurd h1 (by decide)
   · exact absurd h hn
-  · omega
+  · lia
   · exact absurd h hp
-  · have := hb0 h; omega
-  · omega
-  · omega
+  · have := hb0 h; lia
+  · lia
+  · lia
 
 theorem apart_lps {p n : Nat} {b : TRun} (hR : RunsApart (listRun p n) b) (hn : n ≠ 0) (hp : p ≠ 0)
     (hb0 : b.p = 0 → b.n ≤ 1) {q : Nat} (hq : InRun b.p b.n q) : q < p ∨ p + listWords n ≤ q :=
-  apart_of hR (by simp [listRun, hn]) (by simp only [listRun, listWords]; omega) hp hb0 hq
+  apart_of hR (by simp [listRun, hn]) (by simp only [listRun, listWords]; lia) hp hb0 hq
 
 /-- The table read with one row, read with another: the row gives only the name and the level list. -/
 theorem tableAt_with (ws : List (BitVec 64)) (p : Nat) (r r0 : CInfoH) :
@@ -73,7 +73,7 @@ theorem ind_listAt {ws : List (BitVec 64)} {lim o : Nat} {v : CValH} {caps : Ind
     (hk : KindAt ws lim o (.indInfo v caps)) {m : Nat} (hm : m < 2) :
     ListAt ws lim (u32At ws (o + 4) m) (indList caps m) := by
   simp only [KindAt] at hk
-  rcases (show m = 0 ∨ m = 1 by omega) with rfl | rfl
+  rcases (show m = 0 ∨ m = 1 by lia) with rfl | rfl
   · exact hk.2.2.2.2.2.2.1
   · exact hk.2.2.2.2.2.2.2
 
@@ -82,7 +82,7 @@ theorem ind_inTile {ws : List (BitVec 64)} {o : Nat} {v : CValH} {caps : IndCaps
     (kt : KTails ws o (.indInfo v caps)) {m : Nat} (hm : m < 2) :
     InTile ws o (u32At ws (o + 4) m) (listWords (indList caps m).length) := by
   simp only [KTails] at kt
-  rcases (show m = 0 ∨ m = 1 by omega) with rfl | rfl
+  rcases (show m = 0 ∨ m = 1 by lia) with rfl | rfl
   · exact kt.1
   · exact kt.2.1
 
@@ -91,14 +91,14 @@ theorem listHs_bound (ews : List (BitVec 64)) (off : Nat) (h : off < ews.length)
     2 * off + 1 + (listHs ews off).length ≤ 2 * ews.length := by
   unfold listHs
   simp only [List.extract_eq_drop_take, List.length_take, List.length_drop, length_halves]
-  omega
+  lia
 
 /-- **The count bound of a counted list**. -/
 theorem count_bound {ews : List (BitVec 64)} {lim off : Nat} {L : List Nat} (hL : ListAt ews lim off L)
     (hl : lim ≤ ews.length) : 2 * off + 1 + u32At ews off 0 ≤ 2 * ews.length := by
   obtain ⟨h1, h2, -⟩ := hL
   unfold listWords at h1
-  rw [h2]; omega
+  rw [h2]; lia
 
 /-- **The run bound of a counted list**: the halves a list call writes, from `2 off + 1`, `hs'.length` of
 them, lie inside ENV's words. -/
@@ -108,7 +108,7 @@ theorem run_bound_of_listAt {ews : List (BitVec 64)} {lim off : Nat} {L : List N
   have h1 := hL.1
   unfold listWords at h1
   rw [hlen]
-  exact listHs_bound ews off (by omega)
+  exact listHs_bound ews off (by lia)
 
 /-- **The list read back**: the handles `listHs` reads at a `ListAt` are the list's. -/
 theorem listHs_map {ews : List (BitVec 64)} {lim off : Nat} {L : List Nat} (hL : ListAt ews lim off L)
@@ -118,11 +118,11 @@ theorem listHs_map {ews : List (BitVec 64)} {lim off : Nat} {L : List Nat} (hL :
   have hlen : (listHs ews off).length = L.length := by
     unfold listHs
     simp only [List.extract_eq_drop_take, List.length_take, List.length_drop, length_halves, h2]
-    omega
+    lia
   apply List.ext_getElem (by rw [List.length_map, hlen])
   intro k hk1 hk2
-  have hlt : 2 * off + 1 + k < (halves ews).length := by rw [length_halves]; omega
-  rw [List.getElem_map, ← h3 k hk2, u32At_halves, show 2 * off + (k + 1) = 2 * off + 1 + k by omega,
+  have hlt : 2 * off + 1 + k < (halves ews).length := by rw [length_halves]; lia
+  rw [List.getElem_map, ← h3 k hk2, u32At_halves, show 2 * off + (k + 1) = 2 * off + 1 + k by lia,
     List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlt, Option.getD_some]
   simp only [listHs, List.extract_eq_drop_take, List.getElem_take, List.getElem_drop]
 
@@ -157,7 +157,7 @@ theorem ind_apart {ws : List (BitVec 64)} {o : Nat} {v : CValH} {caps : IndCapsH
   obtain ⟨h0, hta1⟩ := List.pairwise_cons.mp hta'
   obtain ⟨h1, hta2⟩ := List.pairwise_cons.mp hta1
   obtain ⟨h2, -⟩ := List.pairwise_cons.mp hta2
-  rcases (show m = 0 ∨ m = 1 by omega) with rfl | rfl
+  rcases (show m = 0 ∨ m = 1 by lia) with rfl | rfl
   · exact ⟨runsApart_symm (h0 (listRun (fld (ws.getD (o + 4) 0) 0 32) caps.all.length) (by simp)),
       h1 (listRun (fld (ws.getD (o + 4) 0) 32 32) caps.ctors.length) (by simp),
       h1 ⟨c5Of ws o, if c5Of ws o = 0 then 0 else tableWords (fld (ws.getD (c5Of ws o) 0) 32 32), true⟩
@@ -197,17 +197,17 @@ theorem own_write {ews : List (BitVec 64)} {et i : Nat} {v : CValH} {caps : IndC
   rw [hoff] at hLA
   have hcnt := hLA.2.1
   have hb := count_bound hLA hle
-  have hj : 2 * off + 1 + hs'.length ≤ 2 * ews.length := by omega
+  have hj : 2 * off + 1 + hs'.length ≤ 2 * ews.length := by lia
   have hwo : ∀ q, (indList caps m).length = 0 ∨ q < off ∨ off + listWords (indList caps m).length ≤ q →
       (setHalves ews (2 * off + 1) hs').getD q 0 = ews.getD q 0 := by
     intro q hq
     rcases hq with h0 | hq
-    · have hnil : hs' = [] := List.eq_nil_of_length_eq_zero (by omega)
+    · have hnil : hs' = [] := List.eq_nil_of_length_eq_zero (by lia)
       subst hnil
       exact setHalves_nil_getD _ _ (by simpa using hj) q
-    · exact getD_setHalves_out _ _ _ hj q (by unfold listWords at hq; omega)
+    · exact getD_setHalves_out _ _ _ hj q (by unfold listWords at hq; lia)
   have hoff0 : (indList caps m).length ≠ 0 → off ≠ 0 := by
-    intro hn h0; rw [h0] at hcnt; omega
+    intro hn h0; rw [h0] at hcnt; lia
   have hIT0 := ind_inTile htl.2.2.1 hm
   have hIT := hIT0
   rw [hoff] at hIT
@@ -215,7 +215,7 @@ theorem own_write {ews : List (BitVec 64)} {et i : Nat} {v : CValH} {caps : IndC
       i + 6 ≤ off ∧ off + listWords (indList caps m).length ≤ i + crecSize ews i := by
     intro hn
     rcases hIT with h | ⟨h, _⟩ | h
-    · unfold listWords at h; omega
+    · unfold listWords at h; lia
     · exact absurd h (hoff0 hn)
     · exact h
   have hhdr : ∀ d, d < 6 → (setHalves ews (2 * off + 1) hs').getD (i + d) 0 = ews.getD (i + d) 0 := by
@@ -223,25 +223,25 @@ theorem own_write {ews : List (BitVec 64)} {et i : Nat} {v : CValH} {caps : IndC
     apply hwo
     by_cases hn : (indList caps m).length = 0
     · exact Or.inl hn
-    · have := h6p hn; right; left; omega
+    · have := h6p hn; right; left; lia
   have hout : ∀ q, q < i ∨ i + crecSize ews i ≤ q →
       (setHalves ews (2 * off + 1) hs').getD q 0 = ews.getD q 0 := by
     intro q hq
     apply hwo
     by_cases hn : (indList caps m).length = 0
     · exact Or.inl hn
-    · have := h6p hn; right; omega
+    · have := h6p hn; right; lia
   have hw0' : WAgree ews (setHalves ews (2 * off + 1) hs') 0 1 := by
     intro q h1 h2
     apply hwo
     by_cases hn : (indList caps m).length = 0
     · exact Or.inl hn
-    · have := h6p hn; right; left; omega
+    · have := h6p hn; right; left; lia
   have hh0 : (setHalves ews (2 * off + 1) hs').getD i 0 = ews.getD i 0 := by
-    have := hhdr 0 (by omega); simp only [Nat.add_zero] at this; exact this
+    have := hhdr 0 (by lia); simp only [Nat.add_zero] at this; exact this
   have hsz : crecSize (setHalves ews (2 * off + 1) hs') i = crecSize ews i := by unfold crecSize; rw [hh0]
   have hkd : kindOf (setHalves ews (2 * off + 1) hs') i = kindOf ews i := by unfold kindOf; rw [hh0]
-  have hc5 : c5Of (setHalves ews (2 * off + 1) hs') i = c5Of ews i := by unfold c5Of; rw [hhdr 5 (by omega)]
+  have hc5 : c5Of (setHalves ews (2 * off + 1) hs') i = c5Of ews i := by unfold c5Of; rw [hhdr 5 (by lia)]
   obtain ⟨aL, aO, aT⟩ := ind_apart htl.2.2.2 hm
   rw [hoff] at aL aO aT
   have hap : ∀ (b : TRun), RunsApart (listRun off (indList caps m).length) b → (b.p = 0 → b.n ≤ 1) →
@@ -254,7 +254,7 @@ theorem own_write {ews : List (BitVec 64)} {et i : Nat} {v : CValH} {caps : IndC
   have hlps : WAgree ews (setHalves ews (2 * off + 1) hs') (fld (ews.getD (i + 1) 0) 32 32)
       (fld (ews.getD (i + 1) 0) 32 32 + listWords v.lps.length) :=
     hap _ aL (fun h => inTile_zero htl.2.1 h)
-  have hIT' := ind_inTile htl.2.2.1 (m := 1 - m) (by omega)
+  have hIT' := ind_inTile htl.2.2.1 (m := 1 - m) (by lia)
   have hoth : WAgree ews (setHalves ews (2 * off + 1) hs') (u32At ews (i + 4) (1 - m))
       (u32At ews (i + 4) (1 - m) + listWords (indList caps (1 - m)).length) :=
     hap _ aO (fun h => inTile_zero hIT' h)
@@ -266,21 +266,21 @@ theorem own_write {ews : List (BitVec 64)} {et i : Nat} {v : CValH} {caps : IndC
   have hnew : ListAt (setHalves ews (2 * off + 1) hs') et off (hs'.map (·.toNat)) := by
     refine ⟨?_, ?_, ?_⟩
     · rw [List.length_map, hlen]; exact hLA.1
-    · rw [List.length_map, hlen, u32At_setHalves_out ews _ hs' hj off 0 (by omega) (Or.inl (by omega))]
+    · rw [List.length_map, hlen, u32At_setHalves_out ews _ hs' hj off 0 (by lia) (Or.inl (by lia))]
       exact hcnt
     · intro k hk
       have hk' : k < hs'.length := by simpa using hk
-      rw [u32At_halves, show 2 * off + (k + 1) = 2 * off + 1 + k by omega,
+      rw [u32At_halves, show 2 * off + (k + 1) = 2 * off + 1 + k by lia,
         halves_getD_in _ _ _ hj k hk', List.getElem_map, List.getD_eq_getElem?_getD,
         List.getElem?_eq_getElem hk', Option.getD_some]
   have hothL : ListAt (setHalves ews (2 * off + 1) hs') et (u32At ews (i + 4) (1 - m)) (indList caps (1 - m)) :=
-    ListAt.frame (ind_listAt hcrec.2.2.2.2 (m := 1 - m) (by omega)) hoth
+    ListAt.frame (ind_listAt hcrec.2.2.2.2 (m := 1 - m) (by lia)) hoth
   have hlen' := length_setHalves ews (2 * off + 1) hs' hj
   have hlenL : (hs'.map (·.toNat)).length = (indList caps m).length := by rw [List.length_map, hlen]
-  have hh1 := hhdr 1 (by omega)
-  have hh2 := hhdr 2 (by omega)
-  have hh3 := hhdr 3 (by omega)
-  have hh4 := hhdr 4 (by omega)
+  have hh1 := hhdr 1 (by lia)
+  have hh2 := hhdr 2 (by lia)
+  have hh3 := hhdr 3 (by lia)
+  have hh4 := hhdr 4 (by lia)
   have htr : ∀ (ws' : List (BitVec 64)), c5Of ws' i = c5Of ews i →
       (c5Of ews i ≠ 0 → ws'.getD (c5Of ews i) 0 = ews.getD (c5Of ews i) 0) →
       (if c5Of ws' i = 0 then 0 else tableWords (fld (ws'.getD (c5Of ws' i) 0) 32 32)) =
@@ -292,7 +292,7 @@ theorem own_write {ews : List (BitVec 64)} {et i : Nat} {v : CValH} {caps : IndC
     · rw [if_neg h5, if_neg h5, ew h5]
   have htw : c5Of ews i ≠ 0 →
       (setHalves ews (2 * off + 1) hs').getD (c5Of ews i) 0 = ews.getD (c5Of ews i) 0 :=
-    fun h5 => htab h5 (c5Of ews i) (Nat.le_refl _) (by unfold tableWords; omega)
+    fun h5 => htab h5 (c5Of ews i) (Nat.le_refl _) (by unfold tableWords; lia)
   have hk := hcrec.2.2.2.2
   simp only [KindAt] at hk
   obtain ⟨k0, k1, k2, k3, k4, k5, -, -⟩ := hk
@@ -311,14 +311,14 @@ theorem own_write {ews : List (BitVec 64)} {et i : Nat} {v : CValH} {caps : IndC
     · rw [hh2]; exact hcrec.2.2.2.1
     · simp only [KindAt]
       rw [hh0, hh3, hh4]
-      rcases (show m = 0 ∨ m = 1 by omega) with rfl | rfl
+      rcases (show m = 0 ∨ m = 1 by lia) with rfl | rfl
       · subst hoff; exact ⟨k0, k1, k2, k3, k4, k5, hnew, hothL⟩
       · subst hoff; exact ⟨k0, k1, k2, k3, k4, k5, hothL, hnew⟩
   ·
     refine ⟨by rw [hsz]; exact htl.1, by rw [hh1, inTile_congr hsz]; exact htl.2.1, ?_, ?_⟩
     · simp only [KTails]
       rw [hh4]
-      rcases (show m = 0 ∨ m = 1 by omega) with rfl | rfl
+      rcases (show m = 0 ∨ m = 1 by lia) with rfl | rfl
       · refine ⟨?_, ?_, ht3⟩
         · have e : (setList caps 0 (hs'.map (·.toNat))).all.length = caps.all.length := hlenL
           rw [e, inTile_congr hsz]; exact hIT0
@@ -331,7 +331,7 @@ theorem own_write {ews : List (BitVec 64)} {et i : Nat} {v : CValH} {caps : IndC
           tailRuns ews i (.indInfo v caps) := by
         simp only [tailRuns]
         rw [hh1, hh4, htr', hc5]
-        rcases (show m = 0 ∨ m = 1 by omega) with rfl | rfl
+        rcases (show m = 0 ∨ m = 1 by lia) with rfl | rfl
         · have e : (setList caps 0 (hs'.map (·.toNat))).all.length = caps.all.length := hlenL
           rw [e]; rfl
         · have e : (setList caps 1 (hs'.map (·.toNat))).ctors.length = caps.ctors.length := hlenL

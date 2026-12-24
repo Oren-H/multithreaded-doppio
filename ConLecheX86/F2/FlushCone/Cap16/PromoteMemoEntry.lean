@@ -19,7 +19,7 @@ variable [XHost]
 theorem toNat_res (r : BitVec 32) : (BitVec.setWidth 64 r).toNat = r.toNat := by
   have := r.isLt
   rw [BitVec.toNat_setWidth]
-  omega
+  lia
 
 /-- The memory at the entry, written out: the cells of `GoArgs.cells` one by one. -/
 theorem entMem_eq {V : Tables2} (n : Nat) (x : GoArgs V) (R : SepProp) (ra : Int64) (t s : MachineData) :
@@ -79,7 +79,7 @@ theorem r_entry_mem (W : Tables2) (src : Store) (g : BitVec 32) (wb : BitVec 64)
         rw [← h14, ← h15, ← hsp, hcells]
         exact Satisfies.mono (by xent) hm
       · show nw + 4 < nw + 5
-        omega
+        lia
     ·
       xcut GoCut.miss
       · exact ⟨⟨hsp, hrdi, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, kept_trans hkept ⟨rfl, rfl, rfl, rfl⟩, hal, hargs,
@@ -89,7 +89,7 @@ theorem r_entry_mem (W : Tables2) (src : Store) (g : BitVec 32) (wb : BitVec 64)
         rw [← h14, ← h15, ← hsp, hcells]
         exact Satisfies.mono (by xent) hm
       · show nw + 4 < nw + 5
-        omega
+        lia
     ·
       rename_i hkey hgen
       have hpr : Promoted x.src x.st x.st x.sb t.regs.rdi.toBitVec.toNat
@@ -107,12 +107,12 @@ theorem r_entry_mem (W : Tables2) (src : Store) (g : BitVec 32) (wb : BitVec 64)
           ConLecheX86.F2.Flush.Promote.CacheZero2 x.st x.img.us x.st.top ∧
           ConLecheX86.Model.Store.PadsOK2 x.st x.img.us :=
         ⟨hpr, hio, hvok, hva, Grow2.refl _, hlit, hsok, hsag, rfl,
-          fun _ _ h1 h2 => (by rw [h1] at h2; cases h2), fun _ h1 h2 => absurd h2 (by omega), hpads⟩
+          fun _ _ h1 h2 => (by rw [h1] at h2; cases h2), fun _ h1 h2 => absurd h2 (by lia), hpads⟩
       xend
       refine Or.inl ⟨rfl, ⟨?_, hdf, ⟨hbx, hbp, h12, h13, h14, h15⟩, ?_⟩, kept_trans hkept ⟨rfl, rfl, rfl, rfl⟩, ?_⟩
       · xnormt
         rw [hsp]
-      · refine sysv_ret_mem (d := 0) (by omega) ?_
+      · refine sysv_ret_mem (d := 0) (by lia) ?_
         have hm' : m ⊨ EntMem n x R ra t s := by
           rw [entMem_eq]
           xnormt

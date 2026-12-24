@@ -69,8 +69,8 @@ variable {ws : List (BitVec 64)} {lim f : Nat} {rl : RecRuleH} {L : List Handle}
 theorem fire_plain_of_zero (h : FireAt ws lim f rl.fire) (hf : f = 0) : rl.fire = .plain := by
   cases hfi : rl.fire with
   | plain => rfl
-  | levels lvls => rw [hfi] at h; exact absurd hf (by have hp := h.1; omega)
-  | nested lvls pins => rw [hfi] at h; exact absurd hf (by have hp := h.1; omega)
+  | levels lvls => rw [hfi] at h; exact absurd hf (by have hp := h.1; lia)
+  | nested lvls pins => rw [hfi] at h; exact absurd hf (by have hp := h.1; lia)
 
 /-- **The fire count, zero offset**: the rule's fire record is absent, so the level count the certificate
 compares is the constructor's own level count. -/
@@ -90,8 +90,8 @@ theorem fire_count_pos (h : FireAt ws lim f rl.fire) (hf : f ≠ 0) :
 theorem fire_bound (h : FireAt ws lim f rl.fire) (hf : f ≠ 0) : f + 1 ≤ lim := by
   cases hfi : rl.fire with
   | plain => rw [hfi] at h; exact absurd h hf
-  | levels lvls => rw [hfi] at h; have := h.2.1; omega
-  | nested lvls pins => rw [hfi] at h; have := h.2.1; omega
+  | levels lvls => rw [hfi] at h; have := h.2.1; lia
+  | nested lvls pins => rw [hfi] at h; have := h.2.1; lia
 
 end FireCount
 

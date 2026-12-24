@@ -40,7 +40,7 @@ theorem r_entry {kk : Nat} (hk : XInfixAt code kk) (hview : LitView V) (f : Nat)
   rename_i hguard
   have hlim : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
     simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hguard; exact hguard
-  have h24 : x.lo.toNat + 24 ≤ s.regs.rsp.toBitVec.toNat := by have : cStackSlack = 331776 := rfl; omega
+  have h24 : x.lo.toNat + 24 ≤ s.regs.rsp.toBitVec.toNat := by have : cStackSlack = 331776 := rfl; lia
   obtain ⟨hfrR, hfrW⟩ : StackAt 24 s.regs.rsp.toBitVec := harea.guard h24
   obtain ⟨f1, b, c, us, hv, hl, hh⟩ := hch
   have hok := hrep.1
@@ -104,8 +104,8 @@ theorem r_entry {kk : Nat} (hk : XInfixAt code kk) (hview : LitView V) (f : Nat)
     have hr28 : r2.toNat + 8 ≤ x.x.img.us.length := by rw [hrcx]; exact hspan
     have hslot : RdOK (s.regs.r14.toBitVec + 8600#64) 4 := by
       refine RdOK.within (base := s.regs.r14.toBitVec + 8192#64) (N := 4 * x.x.hs.length) (by rw [h14]; exact hacc.2.2.2.1) ?_
-      have e : s.regs.r14.toBitVec + 8600#64 - (s.regs.r14.toBitVec + 8192#64) = 408#64 := by bv_omega
-      rw [e, show (408#64 : BitVec 64).toNat = 408 from rfl]; omega
+      have e : s.regs.r14.toBitVec + 8600#64 - (s.regs.r14.toBitVec + 8192#64) = 408#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+      rw [e, show (408#64 : BitVec 64).toNat = 408 from rfl]; lia
     clear hspan
     xrun hk
     · have hne : (x.x.img.us.getD (r2.toNat + 2) 0#32 == x.x.hs.getD 102 0#32) = false := by assumption

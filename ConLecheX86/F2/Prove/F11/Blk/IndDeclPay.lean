@@ -139,8 +139,8 @@ theorem wrAcc_of_wrLay : ∀ (W : WR) (base : BitVec 64) (ws : List (BitVec 64))
     obtain ⟨rfl, tl, rfl, hrest⟩ := h
     refine ⟨hrd.within ?_, wrAcc_of_wrLay rest _ tl hrest (hrd.sub (8 * es.length) (8 * tl.length) ?_)⟩
     · simp only [BitVec.sub_self, BitVec.toNat_ofNat, List.length_append]
-      omega
-    · simp only [List.length_append]; omega
+      lia
+    · simp only [List.length_append]; lia
 
 /-- **Two records appended are readable when both are.** -/
 theorem wrAcc_append : ∀ (W₁ W₂ : WR), WRAcc W₁ → WRAcc W₂ → WRAcc (W₁ ++ W₂)
@@ -210,10 +210,10 @@ theorem inPay_hpay {T : TierI} (y : IArgs T InA) (cs : List CInfoH) (σ' : RStat
     rw [h0]
     have h1 := y.rt.isLt
     have h2 := y.rl.isLt
-    omega
-  have hrddl : RdOK y.rt (8 * dws.length) := RdOK.within_wr hwr (by rw [h0]; omega)
+    lia
+  have hrddl : RdOK y.rt (8 * dws.length) := RdOK.within_wr hwr (by rw [h0]; lia)
   have hrdrws : RdOK (y.rt + BitVec.ofNat 64 (8 * dws.length)) (8 * rws.length) :=
-    RdOK.of_wr (hwr.sub (8 * dws.length) (8 * rws.length) (by omega))
+    RdOK.of_wr (hwr.sub (8 * dws.length) (8 * rws.length) (by lia))
   refine
     ⟨{ toShA := y.a.toShA, dl := y.rt, dws := dws, W := W ++ [(y.a.q, y.a.qws)],
        cs := cs, tbs := tbs, fvs := fvs, E := E, wk := wk },

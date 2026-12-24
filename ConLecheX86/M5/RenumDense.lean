@@ -90,7 +90,7 @@ theorem dense_bind (n : Nat) : (IdRen.dense n).bind n = .dense (n + 1) := by
   · subst hj; rw [ite_eq_left rfl, ite_eq_left (Nat.lt_succ_self _)]
   · by_cases hlt : j < n
     · rw [ite_eq_right hj, ite_eq_left hlt, ite_eq_left (Nat.lt_succ_of_lt hlt)]
-    · rw [ite_eq_right hj, ite_eq_right hlt, ite_eq_right (by omega)]
+    · rw [ite_eq_right hj, ite_eq_right hlt, ite_eq_right (by lia)]
 
 /-! ## The applier on a record whose numbers are looked up alike -/
 
@@ -415,7 +415,7 @@ theorem applyLineM_dense (room : Room) : AppDense (applyLineM room) := by
     dsimp only at ha
     obtain ⟨e1, e2, e3, e4, e5⟩ := nameEntry_sizes ha
     subst e1
-    refine ⟨.dense p'.names.size p'.levels.size p'.exprs.size, ?_, rfl, by omega, by rw [e4]; exact h2,
+    refine ⟨.dense p'.names.size p'.levels.size p'.exprs.size, ?_, rfl, by lia, by rw [e4]; exact h2,
       by rw [e5]; exact h3⟩
     have hr : renLine (.dense p.names.size p.levels.size p.exprs.size) (.name p.names.size x) =
         some (.name p.names.size (nameIds (IdRen.dense p.names.size).word x),
@@ -433,7 +433,7 @@ theorem applyLineM_dense (room : Room) : AppDense (applyLineM room) := by
     dsimp only at ha
     obtain ⟨e1, e2, e3, e4, e5⟩ := levelEntry_sizes ha
     subst e1
-    refine ⟨.dense p'.names.size p'.levels.size p'.exprs.size, ?_, rfl, by rw [e4]; exact h1, by omega,
+    refine ⟨.dense p'.names.size p'.levels.size p'.exprs.size, ?_, rfl, by rw [e4]; exact h1, by lia,
       by rw [e5]; exact h3⟩
     have hr : renLine (.dense p.names.size p.levels.size p.exprs.size) (.level p.levels.size x) =
         some (.level p.levels.size (levelIds (IdRen.dense p.names.size).word (IdRen.dense p.levels.size).word x),
@@ -452,7 +452,7 @@ theorem applyLineM_dense (room : Room) : AppDense (applyLineM room) := by
     obtain ⟨e1, e2, e3, e4, e5⟩ := exprEntry_sizes ha
     subst e1
     refine ⟨.dense p'.names.size p'.levels.size p'.exprs.size, ?_, rfl, by rw [e4]; exact h1, by rw [e5]; exact h2,
-      by omega⟩
+      by lia⟩
     have hr : renLine (.dense p.names.size p.levels.size p.exprs.size) (.expr p.exprs.size x) =
         some (.expr p.exprs.size (exprIds (IdRen.dense p.names.size).word (IdRen.dense p.levels.size).word
             (IdRen.dense p.exprs.size).word x),

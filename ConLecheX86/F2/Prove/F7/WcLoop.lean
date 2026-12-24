@@ -33,12 +33,12 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K L N) (n
   have hS : y.S = s.regs.r14.toBitVec := by rw [h14, h14t]
   have hB : y.B = s.regs.r15.toBitVec := by rw [h15, h15t]
   have h64 : y.S + 64#64 = s.regs.r14.toBitVec + 64#64 := by rw [hS]
-  have hφ64 : φ < 2 ^ 64 := by unfold fuelTop at hφtop; omega
+  have hφ64 : φ < 2 ^ 64 := by unfold fuelTop at hφtop; lia
   obtain ⟨hc0, -, -, hcl, hc32⟩ := Whnf.live_facts hrep.1 hcur
   obtain ⟨ev, hv⟩ := Option.isSome_iff_exists.1 hcur
   have hSw : WrOK s.regs.r14.toBitVec 4096 := hS ▸ hacc.1.1
   have hBw : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hB ▸ hacc.1.2.1
-  have hbxl : s.regs.rbx.toBitVec.toNat < x.img.us.length := by omega
+  have hbxl : s.regs.rbx.toBitVec.toNat < x.img.us.length := by lia
   show wpS _ _ _ _ (SepProp.Satisfies (Fr L.r ra t y.a.d y.a.f l P ∗ (KCells (KView.withEnv W) y.S y.B x ∗
     KnotWords y.S y.lim φ y.e ∗ memRegion y.lo ((pk t P).toNat - y.lo.toNat)) ∗ R))
   rw [Whnf.KCells_eq_at _ _ hB.symm]
@@ -50,7 +50,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K L N) (n
     xend
     exact rmC.out_end _ ConLecheX86.Prove.Exit.GiveUp.exhausted h14 h15 hdf hkept (Whnf.end_any hm (by xent))
   all_goals have hφ1 : 1 ≤ φ := Whnf.fuel_pos (by assumption) hφ64
-  all_goals obtain ⟨mf', rfl⟩ : ∃ mf', mf = mf' + 1 := ⟨mf - 1, by omega⟩
+  all_goals obtain ⟨mf', rfl⟩ : ∃ mf', mf = mf' + 1 := ⟨mf - 1, by lia⟩
   all_goals rw [Whnf.fuel_sub1 hφ1 hφ64, ← h64]
   ·
     rename_i ht
@@ -58,42 +58,42 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K L N) (n
     obtain ⟨a, b, rfl⟩ := LoopAux.app_of_tag (LoopAux.tag_eq har hv (by decide) ht)
     xcut (.app σ x (φ - 1) mf' P cur)
     · exact ⟨f, LoopAux.com_next W K hC0 hsp rfl h12 rfl rfl hdf hkept hal hlim hsppk hP120 (Nat.sub_le _ _) rfl
-        hrep (KGeom.refl _) (Store.Ext.refl _) (fun _ _ _ => rfl) hlive hcheap, hbx, by omega, a, b, hv⟩
+        hrep (KGeom.refl _) (Store.Ext.refl _) (fun _ _ _ => rfl) hlive hcheap, hbx, by lia, a, b, hv⟩
     · show ∃ _ : Loc, _
       refine ⟨l, ?_⟩
       rw [Whnf.KCells_eq_at _ _ hB.symm]
       simp only [KnotWords, FuelCell]
       xsep hm
     · show (φ - 1) * 2 ^ 66 + (2 ^ 65 + 1) < φ * 2 ^ 66 + 0
-      omega
+      lia
   ·
     rename_i ht
     rw [hbx] at ht
     obtain ⟨sn, i, pe, rfl⟩ := LoopAux.proj_of_tag (LoopAux.tag_eq har hv (by decide) ht)
     xcut (.proj σ x (φ - 1) mf' P cur)
     · exact ⟨f, LoopAux.com_next W K hC0 hsp rfl h12 rfl rfl hdf hkept hal hlim hsppk hP120 (Nat.sub_le _ _) rfl
-        hrep (KGeom.refl _) (Store.Ext.refl _) (fun _ _ _ => rfl) hlive hcheap, hbx, by omega, sn, i, pe, hv⟩
+        hrep (KGeom.refl _) (Store.Ext.refl _) (fun _ _ _ => rfl) hlive hcheap, hbx, by lia, sn, i, pe, hv⟩
     · show ∃ _ : Loc, _
       refine ⟨l, ?_⟩
       rw [Whnf.KCells_eq_at _ _ hB.symm]
       simp only [KnotWords, FuelCell]
       xsep hm
     · show (φ - 1) * 2 ^ 66 + (2 ^ 65 + 2) < φ * 2 ^ 66 + 0
-      omega
+      lia
   ·
     rename_i ht
     rw [hbx] at ht
     obtain ⟨ty, v, b, rfl⟩ := LoopAux.let_of_tag (LoopAux.tag_eq har hv (by decide) ht)
     xcut (.lett σ x (φ - 1) mf' P cur)
     · exact ⟨f, LoopAux.com_next W K hC0 hsp rfl h12 rfl rfl hdf hkept hal hlim hsppk hP120 (Nat.sub_le _ _) rfl
-        hrep (KGeom.refl _) (Store.Ext.refl _) (fun _ _ _ => rfl) hlive hcheap, hbx, by omega, ty, v, b, hv⟩
+        hrep (KGeom.refl _) (Store.Ext.refl _) (fun _ _ _ => rfl) hlive hcheap, hbx, by lia, ty, v, b, hv⟩
     · show ∃ _ : Loc, _
       refine ⟨l, ?_⟩
       rw [Whnf.KCells_eq_at _ _ hB.symm]
       simp only [KnotWords, FuelCell]
       xsep hm
     · show (φ - 1) * 2 ^ 66 + (2 ^ 65 + 3) < φ * 2 ^ 66 + 0
-      omega
+      lia
   ·
     xend
     exact rmC.out_end _ ConLecheX86.Prove.Exit.GiveUp.decline h14 h15 hdf hkept (Whnf.end_any hm (by xent))
@@ -111,6 +111,6 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K L N) (n
       simp only [KnotWords, FuelCell]
       xsep hm
     · show (φ - 1) * 2 ^ 66 + 2 ^ 64 < φ * 2 ^ 66 + 0
-      omega
+      lia
 
 end ConLecheX86.F2.Prove.F7.WhnfCore

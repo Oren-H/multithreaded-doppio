@@ -17,10 +17,10 @@ namespace ConLecheX86.F2.Tables.FrPre
 
 /-- The run's 1,127 directives as literal words (width and value), the form `runBytes_lits` takes. -/
 def preLits : List (Nat × Int64) :=
-  ((ConLecheX86.Text.Version26.rodata.drop (preIdx + 1)).take preWordCount).filterMap litOf
+  ((ConLecheX86.Text.Version29.rodata.drop (preIdx + 1)).take preWordCount).filterMap litOf
 
 theorem pre_run :
-    (ConLecheX86.Text.Version26.rodata.drop (preIdx + 1)).take preWordCount = preLits.map litDir := by
+    (ConLecheX86.Text.Version29.rodata.drop (preIdx + 1)).take preWordCount = preLits.map litDir := by
   decide +kernel
 
 /-- **Step 2**: their bytes are the prelude's bytes, and three more. -/
@@ -37,7 +37,7 @@ abbreviation `preA`: this lemma is used to REWRITE the split's equality, and
 below state `preA`, which they may, because `exact` closes up to definitional equality. -/
 theorem pre_chunk [Kraken.Labels] [X86WP.XHost] (addr : Nat → Int64) :
     ((Kraken.Labels.label! "fr_main__prelude_text").toBitVec ↦ᵣ
-        runBytes addr ((ConLecheX86.Text.Version26.rodata.drop (preIdx + 1)).take preWordCount) (preIdx + 1))
+        runBytes addr ((ConLecheX86.Text.Version29.rodata.drop (preIdx + 1)).take preWordCount) (preIdx + 1))
       = ((Kraken.Labels.label! "fr_main__prelude_text").toBitVec ↦ᵣ prelude3) ∗
         (((Kraken.Labels.label! "fr_main__prelude_text").toBitVec + BitVec.ofNat 64 preLen) ↦ᵣ
           (preLits.flatMap litBytes).drop preLen) := by
@@ -45,13 +45,13 @@ theorem pre_chunk [Kraken.Labels] [X86WP.XHost] (addr : Nat → Int64) :
   rw [pointsToBytesRO_append, prelude3_length]
 
 theorem len_run :
-    (ConLecheX86.Text.Version26.rodata.drop (preIdx - 2 + 1)).take 1 = lenLits.map litDir := by
+    (ConLecheX86.Text.Version29.rodata.drop (preIdx - 2 + 1)).take 1 = lenLits.map litDir := by
   decide +kernel
 
 /-- **Step 3**: the chunk at the length label's address IS the length word. -/
 theorem len_chunk [Kraken.Labels] [X86WP.XHost] (addr : Nat → Int64) :
     ((Kraken.Labels.label! "fr_main__prelude_len").toBitVec ↦ᵣ
-        runBytes addr ((ConLecheX86.Text.Version26.rodata.drop (preIdx - 2 + 1)).take 1) (preIdx - 2 + 1))
+        runBytes addr ((ConLecheX86.Text.Version29.rodata.drop (preIdx - 2 + 1)).take 1) (preIdx - 2 + 1))
       = ((Kraken.Labels.label! "fr_main__prelude_len").toBitVec ↦₆₄ᵣ BitVec.ofNat 64 preLen) := by
   rw [len_run, runBytes_lits, len_bytes, pointsTo64RO_eq_pointsToBytesRO]
 
@@ -59,8 +59,8 @@ variable [XHost]
 
 /-- **`hp`**: the prelude's bytes are the image of the `.rodata` run at `fr_main__prelude_text`, the rest of the
 image the frame. -/
-theorem fr_pre_image {code : Program} {k0 k1 : Nat} (hro : Code ConLecheX86.Text.Version26.rodata k1) :
-    ∃ Xp, textImage code ConLecheX86.Text.Version26.rodata k0 k1 = (preA ↦ᵣ prelude3) ∗ Xp := by
+theorem fr_pre_image {code : Program} {k0 k1 : Nat} (hro : Code ConLecheX86.Text.Version29.rodata k1) :
+    ∃ Xp, textImage code ConLecheX86.Text.Version29.rodata k0 k1 = (preA ↦ᵣ prelude3) ∗ Xp := by
   have h := ConLecheX86.Compose.RoSplit.image_at_label (code := code) (k0 := k0) preWordCount hro
     rodata_data rodata_preIdx
   rw [pre_chunk, sepConj_assoc] at h
@@ -68,8 +68,8 @@ theorem fr_pre_image {code : Program} {k0 k1 : Nat} (hro : Code ConLecheX86.Text
 
 /-- **`hw`**: the length word is the image of the one-`.quad` run at `fr_main__prelude_len`. -/
 theorem fr_pre_len_image {code : Program} {k0 k1 : Nat}
-    (hro : Code ConLecheX86.Text.Version26.rodata k1) :
-    ∃ Xw, textImage code ConLecheX86.Text.Version26.rodata k0 k1
+    (hro : Code ConLecheX86.Text.Version29.rodata k1) :
+    ∃ Xw, textImage code ConLecheX86.Text.Version29.rodata k0 k1
       = (preLenA ↦₆₄ᵣ BitVec.ofNat 64 prelude3.length) ∗ Xw := by
   have h := ConLecheX86.Compose.RoSplit.image_at_label (code := code) (k0 := k0) 1 hro rodata_data
     rodata_preLen.1

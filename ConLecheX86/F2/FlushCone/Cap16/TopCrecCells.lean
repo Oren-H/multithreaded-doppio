@@ -76,12 +76,12 @@ theorem call_memO {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t
           (((faO x gh off ((halves gh.e.ews).getD j 0)).a +
             BitVec.ofNat 64 (faO x gh off ((halves gh.e.ews).getD j 0)).off) ↦₃₂
               (faO x gh off ((halves gh.e.ews).getD j 0)).h)) ∗ FrO x R ra t gh j := by
-  have h40 := rsp40 t.regs.rsp.toBitVec (by omega)
-  have h48 := rsp48 t.regs.rsp.toBitVec (by omega)
+  have h40 := rsp40 t.regs.rsp.toBitVec (by lia)
+  have h48 := rsp48 t.regs.rsp.toBitVec (by lia)
   simp only [Spat, FrO, faO, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, ConLecheX86.F2.Prove.Cap16.Top.Mem, ZoneCells, ConLecheX86.Prove.F5c.StackCells, hlim]
   rw [env_carve1 _ gh.e j hj, ha,
     memRegion_split_below (n := 8) (lo := x.lo) (r := t.regs.rsp.toBitVec - BitVec.ofNat 64 frame)
-      (by rw [h40]; omega), h48]
+      (by rw [h40]; lia), h48]
   xent
 
 /-- **The cells after a field call**: the callee's post cells, its return cell and the frame are `Top.Mem` at
@@ -98,13 +98,13 @@ theorem ret_memO {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t 
             (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame - 8#64) ∗
           (((faO x gh off h0).a + BitVec.ofNat 64 (faO x gh off h0).off) ↦₃₂ h')) ∗ FrO x R ra t gh j ⊢
       Spat x R ra t gh' := by
-  have h40 := rsp40 t.regs.rsp.toBitVec (by omega)
-  have h48 := rsp48 t.regs.rsp.toBitVec (by omega)
+  have h40 := rsp40 t.regs.rsp.toBitVec (by lia)
+  have h48 := rsp48 t.regs.rsp.toBitVec (by lia)
   simp only [Spat, FrO, faO, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, ConLecheX86.F2.Prove.Cap16.Top.Mem, ZoneCells, ConLecheX86.Prove.F5c.StackCells, hlim, himg,
     hvi]
   rw [← he, ← env_fill1 _ gh.e j h' hj, ha,
     memRegion_split_below (n := 8) (lo := x.lo) (r := t.regs.rsp.toBitVec - BitVec.ofNat 64 frame)
-      (by rw [h40]; omega), h48]
+      (by rw [h40]; lia), h48]
   xent
 
 /-! ## The end test's read -/
@@ -152,9 +152,9 @@ theorem front0 {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t : 
         Hole0 x R ra t gh) := by
   have hl := length_halves gh.e.ews
   have ha : gh.e.eb + BitVec.ofNat 64 (4 * (2 * gh.i)) = gh.e.eb + BitVec.ofNat 64 (8 * gh.i) := by
-    congr 2; omega
+    congr 2; lia
   simp only [Spat, ConLecheX86.F2.Prove.Cap16.Top.Mem, Hole0]
-  rw [env_carve _ gh.e (2 * gh.i) 2 hj, ConLecheX86.Prove.Cap16.TopCrec.extract_two _ _ (by omega)]
+  rw [env_carve _ gh.e (2 * gh.i) 2 hj, ConLecheX86.Prove.Cap16.TopCrec.extract_two _ _ (by lia)]
   unfold EnvHole
   rw [ConLecheX86.Prove.Cap16.TopCrec.envRest_top, ConLecheX86.Prove.Store.pointsToWords32_cons, ConLecheX86.Prove.Store.pointsToWords32_cons,
     ConLecheX86.Prove.Store.pointsToWords32_nil, ha]
@@ -178,7 +178,7 @@ theorem front3 {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t : 
   have ha : gh.e.eb + BitVec.ofNat 64 (4 * (2 * gh.i + 3)) = gh.e.eb + BitVec.ofNat 64 (8 * gh.i) + 12#64 := by
     rw [BitVec.add_assoc]; congr 1
     change BitVec.ofNat 64 (4 * (2 * gh.i + 3)) = BitVec.ofNat 64 (8 * gh.i) + BitVec.ofNat 64 12
-    rw [BitVec.ofNat_add_ofNat]; congr 1; omega
+    rw [BitVec.ofNat_add_ofNat]; congr 1; lia
   simp only [Spat, ConLecheX86.F2.Prove.Cap16.Top.Mem, Hole3]
   rw [env_carve1 _ gh.e (2 * gh.i + 3) hj, ha]
   apply SepProp.Entails.antisymm <;> xent

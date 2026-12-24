@@ -26,14 +26,14 @@ theorem keptOf_kind : KindMay keptOf where
       | app _ _ | lam _ _ | forallE _ _ =>
         simp only [keptOf, List.mem_singleton] at hr
         subst hr
-        exact Or.inl ⟨⟨_, rfl⟩, by dsimp only at hj ⊢; omega⟩
+        exact Or.inl ⟨⟨_, rfl⟩, by dsimp only at hj ⊢; lia⟩
       | const c us =>
         simp only [keptOf, List.mem_cons, List.not_mem_nil, or_false] at hr
         rcases hr with rfl | rfl
-        · exact Or.inl ⟨⟨_, rfl⟩, by dsimp only at hj ⊢; omega⟩
+        · exact Or.inl ⟨⟨_, rfl⟩, by dsimp only at hj ⊢; lia⟩
         · refine Or.inr fun h => ?_
           dsimp only at hj ⊢
-          have e : (16 + j) / 4 = 4 ∨ (16 + j) / 4 = 5 ∨ (16 + j) / 4 = 6 ∨ (16 + j) / 4 = 7 := by omega
+          have e : (16 + j) / 4 = 4 ∨ (16 + j) / 4 = 5 ∨ (16 + j) / 4 = 6 ∨ (16 + j) / 4 = 7 := by lia
           rcases e with e | e | e | e <;> rw [e]
           · exact Or.inl ⟨rfl, Or.inl rfl⟩
           · exact Or.inl ⟨rfl, Or.inr rfl⟩
@@ -42,10 +42,10 @@ theorem keptOf_kind : KindMay keptOf where
       | _ =>
         simp only [keptOf, List.mem_cons, List.not_mem_nil, or_false] at hr
         rcases hr with rfl | rfl
-        · exact Or.inl ⟨⟨_, rfl⟩, by dsimp only at hj ⊢; omega⟩
+        · exact Or.inl ⟨⟨_, rfl⟩, by dsimp only at hj ⊢; lia⟩
         · refine Or.inr fun h => ?_
           dsimp only at hj ⊢
-          have e : (16 + j) / 4 = 4 ∨ (16 + j) / 4 = 5 := by omega
+          have e : (16 + j) / 4 = 4 ∨ (16 + j) / 4 = 5 := by lia
           rcases e with e | e <;> rw [e]
           · exact Or.inl ⟨rfl, Or.inl rfl⟩
           · exact Or.inl ⟨rfl, Or.inr rfl⟩
@@ -54,19 +54,19 @@ theorem keptOf_kind : KindMay keptOf where
       subst hr
       refine Or.inr fun h => ?_
       dsimp only at hj ⊢
-      rw [show (16 + j) / 4 = 4 by omega]; exact rfl
+      rw [show (16 + j) / 4 = 4 by lia]; exact rfl
     | n x =>
       simp only [keptOf, List.mem_singleton] at hr
       subst hr
       refine Or.inr fun h => ?_
       dsimp only at hj ⊢
-      rw [show (16 + j) / 4 = 4 by omega]; exact rfl
+      rw [show (16 + j) / 4 = 4 by lia]; exact rfl
     | _ => cases hr
   within v r hr := by
     cases v with
     | e x => cases x <;> simp only [keptOf, List.mem_cons, List.not_mem_nil, or_false] at hr <;>
         first
-        | (rcases hr with rfl | rfl <;> simp [Node.units, Node.small, Node.words] <;> try (split <;> omega))
+        | (rcases hr with rfl | rfl <;> simp [Node.units, Node.small, Node.words] <;> try (split <;> lia))
         | (subst hr; simp [Node.units, Node.small, Node.words])
     | l x =>
       simp only [keptOf, List.mem_singleton] at hr
@@ -86,7 +86,7 @@ theorem inList_of {p : BitVec 64} {n : Nat} {x : BitVec 64} (h : InRegion p n x)
 
 theorem inRegion_block {p x : BitVec 64} {n : Nat} (h : ConLecheX86.Check.V2.InBlock p n x.toNat) : InRegion p n x := by
   obtain ⟨i, hi, e⟩ := h
-  have e2 : x = p + BitVec.ofNat 64 i := BitVec.eq_of_toNat_eq (by rw [e, BitVec.toNat_add, BitVec.toNat_ofNat]; omega)
+  have e2 : x = p + BitVec.ofNat 64 i := BitVec.eq_of_toNat_eq (by rw [e, BitVec.toNat_add, BitVec.toNat_ofNat]; lia)
   unfold InRegion
   rw [e2, BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat]
   exact Nat.lt_of_le_of_lt (Nat.mod_le _ _) hi

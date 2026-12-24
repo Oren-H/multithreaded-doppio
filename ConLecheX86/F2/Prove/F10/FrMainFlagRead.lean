@@ -13,8 +13,8 @@ namespace ConLecheX86.F2.Prove.F10.FrMainFlagRead
 theorem addr4 (a : BitVec 64) (n c : Nat) (hn : n < 2 ^ 32) (hc : c < 2 ^ 16) :
     (a + BitVec.ofNat 64 n * 4#64 + BitVec.ofNat 64 c - a).toNat = 4 * n + c := by
   have e : a + BitVec.ofNat 64 n * 4#64 + BitVec.ofNat 64 c - a = BitVec.ofNat 64 n * 4#64 + BitVec.ofNat 64 c := by
-    bv_omega
-  rw [e]; simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [e]; simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
 
 /-- **The masked flag byte**: `movzbl` of byte 0 of a unit, then `andl $31`, is the unit's low five bits. -/
 theorem ra_flag_u (u : BitVec 32) :
@@ -22,7 +22,7 @@ theorem ra_flag_u (u : BitVec 32) :
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_and, BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.reducePow, Nat.reduceMod]
   rw [show (31 : Nat) = 2 ^ 5 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod]
-  omega
+  lia
 
 /-- The same, in the form with the shift by `8 * 0` that `MemRd.of_words32_unitU` gives at byte offset 0. -/
 theorem ra_flag_u0 (u : BitVec 32) :
@@ -40,6 +40,6 @@ theorem fm_units_of_decodeN {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st
     rw [he]; unfold Node.units; cases v <;> simp [Node.small, Node.words]
   have h6 : NW_NAME = 6 := ConLecheX86.F2.Prove.F10.FrMainLayout.flag_byte.2.2.2.2.1
   simp only [Handle] at h1 ⊢
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.F10.FrMainFlagRead

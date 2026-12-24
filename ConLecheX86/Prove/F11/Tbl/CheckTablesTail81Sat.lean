@@ -20,7 +20,7 @@ open ConLecheX86.Prove.F11.Tbl.CheckTables151
 theorem sat81w_inc (v : BitVec 32) : (BitVec.setWidth 64 v + 1#64).toNat = v.toNat + 1 := by
   have := v.isLt
   simp only [BitVec.toNat_add, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- `shrq $32` nonzero: the value is at least `2^32`. -/
 theorem sat81w_ge {r : BitVec 64} (h : (r >>> 32 == 0#64) = false) : 2 ^ 32 ≤ r.toNat := by

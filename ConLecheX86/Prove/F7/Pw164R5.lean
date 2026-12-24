@@ -70,20 +70,20 @@ def ltag : Level → Nat
   | .zero => 16 | .succ _ => 17 | .max .. => 18 | .imax .. => 19 | .param _ => 20
 
 theorem zeroness_of_tag16 {l : Level} (h : ltag l = 16) : Level.zeronessOf l = .ifAllZero [] := by
-  cases l <;> first | rfl | (exfalso; simp only [ltag] at h; omega)
+  cases l <;> first | rfl | (exfalso; simp only [ltag] at h; lia)
 
 theorem zeroness_of_tag17 {l : Level} (h : ltag l = 17) : Level.zeronessOf l = .never := by
-  cases l <;> first | rfl | (exfalso; simp only [ltag] at h; omega)
+  cases l <;> first | rfl | (exfalso; simp only [ltag] at h; lia)
 
 theorem class2_of_tag20 {l : Level} (h : ltag l = 20) :
     PropWhen.isClass2 (Level.zeronessOf l) = true := by
-  cases l <;> first | rfl | (exfalso; simp only [ltag] at h; omega)
+  cases l <;> first | rfl | (exfalso; simp only [ltag] at h; lia)
 
 /-- A byte widened to 32 bits: its number. -/
 theorem sw32_toNat (v : BitVec 8) : (BitVec.setWidth 32 v).toNat = v.toNat := by
   have := v.isLt
   simp only [BitVec.toNat_setWidth]
-  omega
+  lia
 
 /-- **`lvl_zeroness`'s answer as the two tests read it**: the class is `0`, `1` or `2`, so the low 32 bits
 of `rax` are the class itself. -/
@@ -99,7 +99,7 @@ theorem peel8 {lo r : BitVec 64} (h : lo.toNat + 8 ≤ r.toNat) :
   have e4 : r.toNat - 8 - lo.toNat = (r - 8#64).toNat - lo.toNat := by
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
     have := r.isLt
-    omega
+    lia
   rw [e4]
 
 /-- **The three pushed words out of the stack area**, in the spelling the stepper uses: it folds the three
@@ -109,15 +109,15 @@ theorem peel24 {lo r : BitVec 64} (h : lo.toNat + 24 ≤ r.toNat) :
     memRegion lo (r.toNat - lo.toNat)
       = memRegion (r - 8#64) 8 ∗ memRegion (r - 16#64) 8 ∗ memRegion (r - 24#64) 8 ∗
         memRegion lo ((r - 24#64).toNat - lo.toNat) := by
-  have e8 : (r - 8#64).toNat = r.toNat - 8 := rsp_sub8_toNat _ (by omega)
+  have e8 : (r - 8#64).toNat = r.toNat - 8 := rsp_sub8_toNat _ (by lia)
   have e16 : (r - 8#64 - 8#64).toNat = r.toNat - 16 := by
-    rw [rsp_sub8_toNat _ (by rw [e8]; omega), e8]
-    omega
-  rw [peel8 (show lo.toNat + 8 ≤ r.toNat by omega),
-    peel8 (show lo.toNat + 8 ≤ (r - 8#64).toNat by rw [e8]; omega),
-    peel8 (show lo.toNat + 8 ≤ (r - 8#64 - 8#64).toNat by rw [e16]; omega),
-    show r - 8#64 - 8#64 = r - 16#64 by bv_omega,
-    show r - 16#64 - 8#64 = r - 24#64 by bv_omega]
+    rw [rsp_sub8_toNat _ (by rw [e8]; lia), e8]
+    lia
+  rw [peel8 (show lo.toNat + 8 ≤ r.toNat by lia),
+    peel8 (show lo.toNat + 8 ≤ (r - 8#64).toNat by rw [e8]; lia),
+    peel8 (show lo.toNat + 8 ≤ (r - 8#64 - 8#64).toNat by rw [e16]; lia),
+    show r - 8#64 - 8#64 = r - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show r - 16#64 - 8#64 = r - 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
 
 end R5L
 

@@ -26,7 +26,7 @@ theorem db_no_wrap {cap : Nat} {pre : Array ConLecheX86.Model.DeclH} {p : ConLec
   have hdl : wi.d.dw.length = 4 * wi.d.cap := hd.dlen
   have hwr : wi.d.db.toNat + 32 * wi.d.cap < 2 ^ 64 := hl.db64
   rw [hdl]
-  omega
+  lia
 
 variable [XHost]
 

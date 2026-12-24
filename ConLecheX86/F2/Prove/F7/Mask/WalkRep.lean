@@ -49,15 +49,15 @@ theorem VRep.keep (hx : LKeep st st') {p : Nat} {x : BitVec 64} {v : MV} (h : VR
   | @clo p top t V o hl h0 h5 hp hV ih =>
     intro hw
     refine .clo (hx _ hl).1 ((hx _ hl).2 ▸ h0) h5 hp fun i hi => ?_
-    rw [hw (top - 1 - i) (by omega) (by omega)]
-    exact ih i hi fun k h1 h2 => hw k h1 (by omega)
+    rw [hw (top - 1 - i) (by lia) (by lia)]
+    exact ih i hi fun k h1 h2 => hw k h1 (by lia)
 
 theorem ERep.keep {top : Nat} {V : List MV} (h : ERep M st ws top V) (hx : LKeep st st')
     (hw : ∀ i, 5 ≤ i → i < top → ws'.getD i 0#64 = ws.getD i 0#64) : ERep M st' ws' top V :=
   ⟨h.1, fun i hi => by
     have h5 := h.1
-    rw [hw (top - 1 - i) (by omega) (by omega)]
-    exact (h.2 i hi).keep hx fun k h1 h2 => hw k h1 (by omega)⟩
+    rw [hw (top - 1 - i) (by lia) (by lia)]
+    exact (h.2 i hi).keep hx fun k h1 h2 => hw k h1 (by lia)⟩
 
 /-- **The environment that a register names**: `a` is the address of the end of the environment, not read when nothing stands in it; `nx` values stand in the area. -/
 def EnvR (M : Nat) (st : Store) (ws : List (BitVec 64)) (A a : BitVec 64) (nx : Nat) (V : List MV) : Prop :=
@@ -67,7 +67,7 @@ theorem EnvR.keep {A a : BitVec 64} {nx nx' : Nat} {V : List MV} (h : EnvR M st 
     (hw : ∀ i, 5 ≤ i → i < 5 + nx → ws'.getD i 0#64 = ws.getD i 0#64) : EnvR M st' ws' A a nx' V := by
   rcases h with h | ⟨top, ha, ht, h⟩
   · exact .inl h
-  · exact .inr ⟨top, ha, by omega, h.keep hx fun i h1 h2 => hw i h1 (by omega)⟩
+  · exact .inr ⟨top, ha, by lia, h.keep hx fun i h1 h2 => hw i h1 (by lia)⟩
 
 /-- The arguments `L` in the frame that begins at the word `b`, the next one last; their environments are at or below the word `p`. -/
 def ARep (M : Nat) (st : Store) (ws : List (BitVec 64)) (b p : Nat) (L : List MV) : Prop :=

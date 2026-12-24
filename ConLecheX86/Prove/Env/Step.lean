@@ -65,10 +65,10 @@ theorem EnvRep.of_step {st st' : Store} {V : EnvV} {img img' : StoreImg} {e : En
         cases hz : st.declOf h with
         | zero => rfl
         | succ m =>
-          obtain ⟨w, hw⟩ := hold h (by omega)
+          obtain ⟨w, hw⟩ := hold h (by lia)
           rw [hs] at hw; cases hw
       rw [hdecl, hd0, h0]
-      exact ⟨Iff.rfl, fun k hk => absurd hk (by omega)⟩
+      exact ⟨Iff.rfl, fun k hk => absurd hk (by lia)⟩
     | some w =>
       have hw' := node_ext hx hs
       rw [hn] at hw'
@@ -84,11 +84,11 @@ theorem EnvRep.of_step {st st' : Store} {V : EnvV} {img img' : StoreImg} {e : En
     rw [hdecl]; exact hr.own_decl k c hc
   · intro h v k c hn hk hc
     rw [hdecl] at hk
-    obtain ⟨w, hw⟩ := hold h (by omega)
+    obtain ⟨w, hw⟩ := hold h (by lia)
     exact hr.name h w k c hw hk hc
   · intro k c o hc ho
     have hk := hr.own_decl k c hc
-    obtain ⟨w, hw⟩ := hold c.cv.name (by omega)
+    obtain ⟨w, hw⟩ := hold c.cv.name (by lia)
     rw [nw_grow hok hg hw]
     exact hr.own k c o hc ho
   · intro j hj

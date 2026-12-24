@@ -103,7 +103,7 @@ theorem putW8_mod (lr : BitVec 64) (v : BitVec 8) : (putW lr 0 .W8 v).toNat % 2 
   show (lr.toNat % 2 ^ (8 * 0) + v.toNat * 2 ^ (8 * 0) + lr.toNat / 2 ^ (8 * (0 + 1)) * 2 ^ (8 * (0 + 1))) % 2 ^ 8 =
     v.toNat
   simp only [Nat.mul_zero, Nat.pow_zero, Nat.mod_one, Nat.mul_one, Nat.zero_add]
-  omega
+  lia
 
 /-- The chain's offsets are at least its start. -/
 theorem chainOffs_ge (ews : List (BitVec 64)) (j0 n : Nat) : ∀ o ∈ chainOffs ews j0 n, j0 ≤ o := by
@@ -114,6 +114,6 @@ theorem chainOffs_ge (ews : List (BitVec 64)) (j0 n : Nat) : ∀ o ∈ chainOffs
     rw [chainOffs_succ, List.mem_cons] at ho
     rcases ho with rfl | ho
     · exact Nat.le_refl _
-    · have := ih _ o ho; omega
+    · have := ih _ o ho; lia
 
 end ConLecheX86.Prove.Env.Block

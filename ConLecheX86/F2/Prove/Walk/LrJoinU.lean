@@ -36,7 +36,7 @@ theorem r_kwu {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd : Nat} (
   have hwB : RdOK s.regs.r15.toBitVec (4 * c.img.us.length) := by rw [h15]; exact (hsa.of_grow hc.grow).arena
   have hcap : c.img.us.length ≤ 2 ^ 32 := by rw [hc.ok.arena.len]; exact hc.ok.wf2.cap_le
   have hwP : WrOK s.regs.rsp.toBitVec 8 := by
-    have := StackOK.wr hstk hdd (j := 40) (n := 8) (by omega) (by omega)
+    have := StackOK.wr hstk hdd (j := 40) (n := 8) (by lia) (by lia)
     rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 40 = s.regs.rsp.toBitVec from hsp'] at this
   have hvc : c.st.viewE? (hOf t) = some (NodeE.letE κ.c w b) := hc.ext.viewE? hv
   have hdecC := decodeE_ext hc.ext hdecT
@@ -46,7 +46,7 @@ theorem r_kwu {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd : Nat} (
   have hbxN : s.regs.rbx.toBitVec.toNat = hOf t := by rw [hbx, hrb]
   have hwu : s.regs.rbx.toBitVec.toNat + 8 ≤ c.img.us.length := by
     rw [hbxN]; show t.regs.rdi.toBitVec.toNat + 8 ≤ _
-    have := hspan; simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ↓reduceIte] at this; omega
+    have := hspan; simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ↓reduceIte] at this; lia
   have hU : c.img.us.getD (s.regs.rbx.toBitVec.toNat + 3) 0#32 = BitVec.ofNat 32 w := by
     rw [hbxN]; exact (GoP.pack_units hfl.1 (handle_lt32 hc.ok.wf he0) (handle_lt32 hc.ok.wf hea)).2
   have ha32 : w < 2 ^ 32 := handle_lt32 hc.ok.wf hea
@@ -61,7 +61,7 @@ theorem r_kwu {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd : Nat} (
   have hA' : (BitVec.setWidth 64 (c.img.us.getD (s.regs.rbx.toBitVec.toNat + 3) 0#32)).toNat = w := GoP.kid_val hU ha32
   generalize BitVec.setWidth 64 (c.img.us.getD (s.regs.rbx.toBitVec.toNat + 3) 0#32) = A at hA' ⊢
   have hAl : A.toNat < c.img.us.length := by
-    have := (MkApp.kid_facts2 hc.ok (by rw [hea]; rfl)).2.1; omega
+    have := (MkApp.kid_facts2 hc.ok (by rw [hea]; rfl)).2.1; lia
   obtain ⟨va, hva1, -⟩ := node_at hc.ok hea
   have hnA : c.st.node? A.toNat = some (.e va) := by rw [hA']; exact node?_of_viewE hva1
   have heaA : c.st.decodeE A.toNat = some ea := by rw [hA']; exact hea

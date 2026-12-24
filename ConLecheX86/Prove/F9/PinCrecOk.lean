@@ -33,19 +33,19 @@ theorem crec_cells (base : BitVec 64) (ws : List (BitVec 64)) (o : Nat) (h : o +
       ((base + BitVec.ofNat 64 (8 * o) + 24#64) ↦₆₄ ws.getD (o + 3) 0#64) ∗ CRest base ws o := by
   have e4 : (ws.drop o).take 4 = [ws.getD o 0#64, ws.getD (o + 1) 0#64, ws.getD (o + 2) 0#64,
       ws.getD (o + 3) 0#64] := by
-    rw [List.drop_eq_getElem_cons (by omega : o < ws.length),
-      List.drop_eq_getElem_cons (by omega : o + 1 < ws.length),
-      List.drop_eq_getElem_cons (by omega : o + 1 + 1 < ws.length),
-      List.drop_eq_getElem_cons (by omega : o + 1 + 1 + 1 < ws.length)]
+    rw [List.drop_eq_getElem_cons (by lia : o < ws.length),
+      List.drop_eq_getElem_cons (by lia : o + 1 < ws.length),
+      List.drop_eq_getElem_cons (by lia : o + 1 + 1 < ws.length),
+      List.drop_eq_getElem_cons (by lia : o + 1 + 1 + 1 < ws.length)]
     simp only [List.take_succ_cons, List.take_zero, List.getD_eq_getElem?_getD,
-      List.getElem?_eq_getElem (by omega : o < ws.length), List.getElem?_eq_getElem (by omega : o + 1 < ws.length),
-      List.getElem?_eq_getElem (by omega : o + 2 < ws.length),
-      List.getElem?_eq_getElem (by omega : o + 3 < ws.length), Option.getD_some]
+      List.getElem?_eq_getElem (by lia : o < ws.length), List.getElem?_eq_getElem (by lia : o + 1 < ws.length),
+      List.getElem?_eq_getElem (by lia : o + 2 < ws.length),
+      List.getElem?_eq_getElem (by lia : o + 3 < ws.length), Option.getD_some]
   have hsplit : ws = ws.take o ++ ((ws.drop o).take 4 ++ ws.drop (o + 4)) := by
     rw [show List.drop (o + 4) ws = List.drop 4 (List.drop o ws) by rw [List.drop_drop],
       List.take_append_drop, List.take_append_drop]
   conv => lhs; rw [hsplit]
-  rw [WordList.words_append, WordList.words_append, e4, List.length_take, Nat.min_eq_left (by omega),
+  rw [WordList.words_append, WordList.words_append, e4, List.length_take, Nat.min_eq_left (by lia),
     pointsToWords64_cons, pointsToWords64_cons, pointsToWords64_cons, pointsToWords64_cons, pointsToWords64_nil,
     SepProp.sepConj_emp]
   have a8 : base + BitVec.ofNat 64 (8 * o) + 8#64 + 8#64 = base + BitVec.ofNat 64 (8 * o) + 16#64 := by
@@ -75,7 +75,7 @@ omit [XHost] in
 theorem sw_lo (w : BitVec 64) : BitVec.setWidth 64 (BitVec.setWidth 32 w) = BitVec.ofNat 64 (fld w 0 32) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat, fld]
-  omega
+  lia
 
 omit [XHost] in
 theorem sw_hi8 (w : BitVec 64) :
@@ -83,7 +83,7 @@ theorem sw_hi8 (w : BitVec 64) :
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_mul, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, fld,
     Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 omit [XHost] in
 theorem kind_of {w : BitVec 64} {k : Nat} (hk : k < 256)
@@ -91,7 +91,7 @@ theorem kind_of {w : BitVec 64} {k : Nat} (hk : k < 256)
   have := congrArg BitVec.toNat h
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this
   simp only [fld]
-  omega
+  lia
 
 omit [XHost] in
 theorem kind_ne {w : BitVec 64} {k : Nat} (hk : k < 256)
@@ -103,7 +103,7 @@ theorem kind_ne {w : BitVec 64} {k : Nat} (hk : k < 256)
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
   simp only [fld] at he
-  omega
+  lia
 
 omit [XHost] in
 theorem code_lt (k : CK) : k.code < 256 := by cases k <;> decide
@@ -140,7 +140,7 @@ theorem k_not_cr {k : CK} {rdx : BitVec 64} (hdx : rdx = BitVec.ofNat 64 k.code)
 omit [XHost] in
 theorem c3_eq {rcx w : BitVec 64} {nP nF : Nat} (hcx : rcx = BitVec.ofNat 64 (nP + 2 ^ 32 * nF))
     (hP : nP < 2 ^ 32) (hF : nF < 2 ^ 32) (h : rcx = w) : w.toNat = nP + 2 ^ 32 * nF := by
-  rw [← h, hcx, BitVec.toNat_ofNat]; omega
+  rw [← h, hcx, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem c3_ne {rcx w : BitVec 64} {nP nF : Nat} (hcx : rcx = BitVec.ofNat 64 (nP + 2 ^ 32 * nF))
@@ -150,7 +150,7 @@ theorem c3_ne {rcx w : BitVec 64} {nP nF : Nat} (hcx : rcx = BitVec.ofNat 64 (nP
   apply h
   rw [hcx]
   apply BitVec.eq_of_toNat_eq
-  rw [BitVec.toNat_ofNat, he]; omega
+  rw [BitVec.toNat_ofNat, he]; lia
 
 omit [XHost] in
 theorem rcx_pin (S : BitVec 64) (b : Nat) :

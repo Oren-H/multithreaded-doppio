@@ -25,7 +25,7 @@ def IsKey (e : Handle) (vs : List (BitVec 32)) (L : Handle) (key : List (BitVec 
     KeyCells L vs.length (fun i => (vs.getD i 0).toNat) vs.length [w7, w6, w5, w3, w2, w1]
 
 theorem word0_inj {a b e e' : Nat} (he : e < 2 ^ 32) (he' : e' < 2 ^ 32)
-    (h : (a + 2 ^ 23) * 2 ^ 32 + e = (b + 2 ^ 23) * 2 ^ 32 + e') : a = b ∧ e = e' := by omega
+    (h : (a + 2 ^ 23) * 2 ^ 32 + e = (b + 2 ^ 23) * 2 ^ 32 + e') : a = b ∧ e = e' := by lia
 
 /-- **A key is of one term, one list of values and one node.** -/
 theorem IsKey.inj {e e' : Handle} {vs vs' : List (BitVec 32)} {L L' : Handle} {key : List (BitVec 64)} (h : IsKey e vs L key)
@@ -37,11 +37,11 @@ theorem IsKey.inj {e e' : Handle} {vs vs' : List (BitVec 32)} {L L' : Handle} {k
   obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ := hw
   obtain ⟨hl, hee⟩ := word0_inj he he' (h0.symm.trans h0')
   refine ⟨hee, List.ext_getElem hl fun i hi hi' => ?_, ?_⟩
-  · have a := hc (12 - vs.length + i) (by omega)
-    have b := hc' (12 - vs.length + i) (by omega)
-    rw [ite_eq_right (by omega), ite_eq_right (by omega), show 12 - vs.length + i - (12 - vs.length) = i by omega,
+  · have a := hc (12 - vs.length + i) (by lia)
+    have b := hc' (12 - vs.length + i) (by lia)
+    rw [ite_eq_right (by lia), ite_eq_right (by lia), show 12 - vs.length + i - (12 - vs.length) = i by lia,
       ite_eq_left hi] at a
-    rw [a, ← hl, ite_eq_right (by omega), ite_eq_right (by omega), show 12 - vs.length + i - (12 - vs.length) = i by omega,
+    rw [a, ← hl, ite_eq_right (by lia), ite_eq_right (by lia), show 12 - vs.length + i - (12 - vs.length) = i by lia,
       ite_eq_left hi] at b
     simp only at b
     rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, List.getElem?_eq_getElem hi',

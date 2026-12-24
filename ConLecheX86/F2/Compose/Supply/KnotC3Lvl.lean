@@ -310,7 +310,7 @@ theorem lift_native {nd : Nat} (hnd : 32 ≤ nd) {f : Int64} (hn : ∀ i0, (lvlS
       (ghost M L a) rfl rfl rfl hok1 hok2)
   ·
     refine ⟨hok, ⟨htok, rfl, rfl, rfl⟩, ?_, ?_, ?_, hlim,
-      (by show a.lo.toNat + 32 ≤ t.noMem.regs.rsp.toBitVec.toNat; omega)⟩
+      (by show a.lo.toNat + 32 ≤ t.noMem.regs.rsp.toBitVec.toNat; lia)⟩
     ·
       show ConLecheX86.F2.Prove.F5c.LPLists.OK (lists a.x.env a.a) a.σ.store a.x.img
         t.noMem.regs.rdx.toBitVec.toNat
@@ -572,7 +572,7 @@ theorem callees_dw {T : Tables2} (G : ConLecheX86.F2.Compose.Bridge.B11.GenPart 
   subst := subst
   wrap := m_wrap
   decl := fun _ _ _ h => h.2
-  dm_le := by simp only [ConLecheX86.Prove.F7.cStackSlack]; omega
+  dm_le := by simp only [ConLecheX86.Prove.F7.cStackSlack]; lia
 
 open ConLecheX86.Compose (HostOf)
 

@@ -100,15 +100,14 @@ inst_lr_go__fw:
 /-- `inst_lr_go__app:` (10 instructions). -/
 def g3 : Program := ⸨prog|
 inst_lr_go__app:
-  movl %eax, %ecx
-  cmpl %ebx, %ecx
-  cmovbl %ebx, %ecx
-  shlq $32, %rax
-  leaq (%rax,%rbx), %r9
-  leaq 3(%rcx), %rcx
-  cmpq 72(%r14), %rcx
+  imulq $1073741824, %rax, %rcx
+  cmpl %ebx, %eax
+  cmovbl %ebx, %eax
+  leaq (%rbx,%rcx,4), %r9
+  leaq 3(%rax), %rax
+  cmpq 72(%r14), %rax
   je inst_lr_go__nnew
-  cmpq %r9, 4(%r15,%rcx,4)
+  cmpq %r9, 4(%r15,%rax,4)
   je inst_lr_go__nbeh⸩
 
 /-- `inst_lr_go__ntab:` (8 instructions). -/
@@ -206,28 +205,28 @@ inst_lr_go__al:
 /-- `inst_lr_go__nbeh:` (2 instructions). -/
 def g16 : Program := ⸨prog|
 inst_lr_go__nbeh:
-  cmpb $5, -12(%r15,%rcx,4)
+  cmpb $5, -12(%r15,%rax,4)
   jne inst_lr_go__nbeho⸩
 
 /-- `inst_lr_go__nbehk:` (9 instructions). -/
 def g16k : Program := ⸨prog|
 inst_lr_go__nbehk:
-  cmpb $5, 0(%r15,%rcx,4)
+  cmpb $5, 0(%r15,%rax,4)
   jne inst_lr_go__ntab
-  movl %ecx, %eax
   popq %rbx
   popq %rcx
   popq %rdx
   movq %rdx, 278921216(%r14,%rcx)
   movl %eax, 278921224(%r14,%rcx)
+  retq
   retq⸩
 
 /-- `inst_lr_go__nbeho:` (5 instructions). -/
 def g16o : Program := ⸨prog|
 inst_lr_go__nbeho:
-  movzbl -12(%r15,%rcx,4), %eax
-  subl $6, %eax
-  cmpl $1, %eax
+  movzbl -12(%r15,%rax,4), %ecx
+  subl $6, %ecx
+  cmpl $1, %ecx
   ja inst_lr_go__ntab
   jmp inst_lr_go__nbehk⸩
 
@@ -235,8 +234,8 @@ inst_lr_go__nbeho:
 def g17 : Program := ⸨prog|
 inst_lr_go__nnew:
   movl 0(%r15,%rbx,4), %esi
-  shrq $32, %rax
-  movl 0(%r15,%rax,4), %r10d
+  shrq $30, %rcx
+  movl 0(%r15,%rcx,4), %r10d
   movl %esi, %edx
   orl %r10d, %edx
   andl $3840, %edx
@@ -250,17 +249,18 @@ inst_lr_go__nnew:
   cmovbl 2360(%r14), %esi
   leal 5(%rdx,%rsi), %edx
   movw %dx, %r11w
-  cmpq 88(%r14), %rcx
+  cmpq 88(%r14), %rax
   ja cl_exhausted
   addq $3, 72(%r14)
-  movl %r11d, 0(%r15,%rcx,4)
-  movq %r9, 4(%r15,%rcx,4)
-  movl %ecx, %eax
+  movl %r11d, 0(%r15,%rax,4)
+  movq %r9, 4(%r15,%rax,4)
   popq %rbx
   popq %rcx
   popq %rdx
   movq %rdx, 278921216(%r14,%rcx)
   movl %eax, 278921224(%r14,%rcx)
+  retq
+  retq
   retq⸩
 
 /-- `inst_lr_go__notapp:` (14 instructions). -/

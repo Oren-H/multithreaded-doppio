@@ -13,7 +13,7 @@ namespace ConLecheX86.F2.Compose.Bridge.LitViewM
 /-- **The slots of the literals' code** at a store whose H area holds the well-known names and the pinned terms. -/
 theorem litSlots_of_hOKW {fe : EnvV} {st : Store} {hs : List (BitVec 32)} (hwf : st.WF)
     (h : ConLecheX86.Prove.View.HOKW fe st hs) : ConLecheX86.F2.Prove.F7.LitSlots fe st hs where
-  len := by have : hs.length = 4096 := h.bi.1; omega
+  len := by have : hs.length = 4096 := h.bi.1; lia
   strN := (h.wk .stringName).2
   byteN := (h.wk .byteArrayName).2
   sizeN := (h.wk .byteArraySizeName).2

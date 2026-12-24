@@ -65,7 +65,7 @@ theorem goCb_meets_of {V : Tables2} {dm : Nat} (A : Arms V dm) (cal : Callees V 
   | ind N ih =>
     have H : Hyps V dm N := ⟨cal, fun N' h => ih N' h⟩
     intro x R ra t hcall hargs hacc _
-    have hmem := sysv_call_heap (by omega) hcall
+    have hmem := sysv_call_heap (by lia) hcall
     obtain ⟨hal, hdf, _⟩ := hcall
     exact (cuts V N x R ra t).runs_label (fun
       | .entry => A.entry N H x R ra t
@@ -97,7 +97,7 @@ theorem ilpGo_meets_ofK {V : Tables2} {dm : Nat} (A : Arms V dm) (cal : Callees 
     (ilpGoKC V).Meets 0 (Kraken.Labels.label! "inst_lparams_go") := by
   intro x R ra t hcall hargs hacc hstk
   exact goCb_meets_of A cal (t.regs.rsp.toBitVec.toNat + 1) x R ra t hcall
-    ⟨hargs, by have h : t.noMem.regs = t.regs := rfl; rw [h]; omega⟩ hacc hstk
+    ⟨hargs, by have h : t.noMem.regs = t.regs := rfl; rw [h]; lia⟩ hacc hstk
 
 /-- **`inst_lparams_go` meets `ilpGoC V`**, when the walk's 22 regions hold. -/
 theorem ilpGo_meets_of {V : Tables2} {dm : Nat} (A : Arms V dm) (cal : Callees V dm) :

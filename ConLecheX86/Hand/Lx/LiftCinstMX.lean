@@ -117,7 +117,7 @@ theorem cinstKL_of_nativeGM (M : LMap) {L2 : Lim2} (L : WholeLaws L2)
   ·
     have hf : a.φ < 2 ^ 64 := by
       have : fuelTop = 4611686018427387904 := rfl
-      omega
+      lia
     obtain ⟨vt, hvt⟩ := Option.isSome_iff_exists.mp hlv
     exact ⟨⟨⟨hok, hF.enter htok henvW.decls, henv, hv, ConLecheX86.Link.decodeE_isSome_of_view hok.wf hv, hf, hl0,
       hl1, fun hb => nameOK_of_rep henv hb, hk.1.walkLen, hk.2.wfit, hk.1.stamps⟩, ⟨hlxOK, FrLx.OK.na hfx htie⟩,

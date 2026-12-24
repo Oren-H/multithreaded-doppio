@@ -129,7 +129,7 @@ theorem sw32 (v : BitVec 32) : BitVec.setWidth 32 (BitVec.setWidth 64 v) = v := 
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth]
   have := v.isLt
-  omega
+  lia
 
 /-- At the entry: the chain and K held twice, K's walked copy opened at `rsi`, the chain's walked copy at `rdi`. -/
 theorem entry_open {A R : SepProp} {x : KIArgs} {c K : BitVec 64} {m : Mem 64}
@@ -156,7 +156,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : KIArgs) (R : SepProp) (ra 
   xcut (.cell g [] x.ks)
   · exact ⟨⟨hsp, hsaved, hdf, hkept, hrS, hsi, hrK'⟩, ⟨rfl, rfl, rfl⟩, hgf, hrv, rfl, rfl⟩
   · xsep hm
-  · rw [Nat.mul_succ]; have := U_ge; omega
+  · rw [Nat.mul_succ]; have := U_ge; lia
 
 theorem r_cell {k : Nat} (hk : XInfixAt code k) (x : KIArgs) (R : SepProp) (ra : Int64)
     (t : MachineData) (g : KV) (pre post : List NestKey) :
@@ -197,7 +197,7 @@ theorem r_cell {k : Nat} (hk : XInfixAt code k) (x : KIArgs) (R : SepProp) (ra :
         · rw [← cl, ← gl, e1]
         · rw [hlc, hlg, ← cn, ← gn, e2]
       · xsep hm
-      · simp only [U, List.length_cons]; omega
+      · simp only [U, List.length_cons]; lia
     ·
       have e0 : (BitVec.setWidth 32 cv.key.w0 == BitVec.setWidth 32 s.regs.r8.toBitVec) = false := by assumption
       rw [h8, sw32] at e0
@@ -208,7 +208,7 @@ theorem r_cell {k : Nat} (hk : XInfixAt code k) (x : KIArgs) (R : SepProp) (ra :
       · exact ⟨⟨hsp, hsaved, hdf, hkept, hrS, hsi, hrK⟩, ⟨h8, h9, h10⟩, ⟨gc, gl, gn, gv⟩, hrv, by rw [hks]; simp,
           contains_snoc_false hpre hne⟩
       · exact sat_keep hm (by xent)
-      · simp only [List.length_cons, Nat.mul_succ]; have := U_ge; omega
+      · simp only [List.length_cons, Nat.mul_succ]; have := U_ge; lia
     ·
       have e1 : (BitVec.setWidth 32 (cv.key.w0 >>> 32) == BitVec.setWidth 32 s.regs.r9.toBitVec) = false := by
         assumption
@@ -221,7 +221,7 @@ theorem r_cell {k : Nat} (hk : XInfixAt code k) (x : KIArgs) (R : SepProp) (ra :
       · exact ⟨⟨hsp, hsaved, hdf, hkept, hrS, hsi, hrK⟩, ⟨h8, h9, h10⟩, ⟨gc, gl, gn, gv⟩, hrv, by rw [hks]; simp,
           contains_snoc_false hpre hne⟩
       · exact sat_keep hm (by xent)
-      · simp only [List.length_cons, Nat.mul_succ]; have := U_ge; omega
+      · simp only [List.length_cons, Nat.mul_succ]; have := U_ge; lia
     ·
       have e2 : (BitVec.setWidth 32 cv.key.w2 == BitVec.setWidth 32 s.regs.r10.toBitVec) = false := by assumption
       rw [h10, sw32] at e2
@@ -233,7 +233,7 @@ theorem r_cell {k : Nat} (hk : XInfixAt code k) (x : KIArgs) (R : SepProp) (ra :
       · exact ⟨⟨hsp, hsaved, hdf, hkept, hrS, hsi, hrK⟩, ⟨h8, h9, h10⟩, ⟨gc, gl, gn, gv⟩, hrv, by rw [hks]; simp,
           contains_snoc_false hpre hne⟩
       · exact sat_keep hm (by xent)
-      · simp only [List.length_cons, Nat.mul_succ]; have := U_ge; omega
+      · simp only [List.length_cons, Nat.mul_succ]; have := U_ge; lia
 
 end ConLecheX86.Prove.F11.NestSt.KeyIn
 
@@ -247,7 +247,7 @@ variable [XHost]
 theorem ib_key_in_meets {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.NestState.Code.code k) :
     keyInC.Meets 0 (Kraken.Labels.label! "ib_key_in") := by
   intro x R ra t hcall hargs _ hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label
     (fun | .entry => r_entry hk x R ra t | .cell g pre post => r_cell hk x R ra t g pre post

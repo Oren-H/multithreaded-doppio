@@ -155,9 +155,9 @@ theorem DonePs.step {T : Handle} {nP nF : Nat} {cty : Handle} {σA : RState} {h0
     DonePs I T nP nF cty σA h0 (k + 1) σ1 (ps ++ [b]) := by
   intro l σ' hgo
   have hb' : @internEF2 RState I (.bvar (1 + nP - 1 - k)) σk = .ok (b, σ1) := by
-    rw [show 1 + nP - 1 - k = nP - k by omega]; exact hb
+    rw [show 1 + nP - 1 - k = nP - k by lia]; exact hb
   have h1 := ps_go_step I hb' hgo
-  rw [show nP - (k + 1) + 1 = nP - k by omega] at h1
+  rw [show nP - (k + 1) + 1 = nP - k by lia] at h1
   have := hd _ _ h1
   rwa [List.append_assoc, List.singleton_append]
 
@@ -176,7 +176,7 @@ theorem DoneF.step {T : Handle} {nP nF : Nat} {cty : Handle} {σA : RState} {i :
     DoneF I T nP nF cty σA (i + 1) σ3 (vs ++ [a]) (bs ++ [b]) body := by
   intro r σ' hgo
   have h1 := go_step_pi I hv hil hb0 hpj hgo
-  rw [show nF - (i + 1) + 1 = nF - i by omega] at h1
+  rw [show nF - (i + 1) + 1 = nF - i by lia] at h1
   rw [hd _ _ h1]
   cases r with
   | none => rfl
@@ -188,7 +188,7 @@ theorem DoneF.notpi {T : Handle} {nP nF : Nat} {cty : Handle} {σA : RState} {i 
     (hv : (@IndCtx.store RState I σ).viewE? h = some v) (hnp : ∀ t b, v ≠ .forallE t b) :
     @structProjBodiesF2 RState I T nP nF cty σA = .ok (none, σ) := by
   have h1 := go_step_notpi I (T := T) (vs := vs.toArray) (k := nF - i - 1) (i := i) hv hnp
-  rw [show nF - i - 1 + 1 = nF - i by omega] at h1
+  rw [show nF - i - 1 + 1 = nF - i by lia] at h1
   exact hd _ _ h1
 
 /-- All fields walked: the bodies. -/

@@ -118,7 +118,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
   have hlen := hok.arena.len
   have hdi' : s.regs.rdi.toBitVec.toNat = h := hdi
   have hi : s.regs.rdi.toBitVec.toNat + 3 < x.img.us.length := by
-    simp only [Handle] at *; omega
+    simp only [Handle] at *; lia
   have hB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hacc.1.2.1
   simp only [Cells, StoreCells2]
   xrun hk
@@ -169,7 +169,7 @@ theorem lit_stored_meets_code {k : Nat} (hk : XInfixAt code k)
     (h4 : (litOkX 4).Meets 16 (Kraken.Labels.label! "lit_ok")) (h w : Nat) :
     (litStoredX h w).Meets 16 (Kraken.Labels.label! "lit_stored") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts h w x R ra t).runs_label (fun | .entry => r_entry hk h2 h4 h w x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem

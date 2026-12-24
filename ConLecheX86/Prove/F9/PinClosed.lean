@@ -32,7 +32,7 @@ theorem recG_closed {r : Nat} {c : ConstantInfo} (h : recG gH (recBase r) = some
     have e : gR gH (recBase r) = none := by rw [gR_eq]; delta rdS; simp only [hn, ↓reduceIte]; rfl
     delta recG at h
     rw [e] at h; cases h
-  have hr : r < 124 := by unfold recBase cBIH at hb; omega
+  have hr : r < 124 := by unfold recBase cBIH at hb; lia
   have h1 := List.all_eq_true.mp recs_closed r (List.mem_range.mpr hr)
   rw [h] at h1; exact h1
 

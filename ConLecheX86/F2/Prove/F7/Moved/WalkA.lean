@@ -14,9 +14,9 @@ namespace ConLecheX86.F2.Prove.F7.Moved
 theorem area_walk {lo r : BitVec 64} {n : Nat} (hn : n ≤ 2048) (h : lo.toNat + 32776 ≤ r.toNat) : memRegion lo (r.toNat - lo.toNat) =
     memRegion (r - 8#64) 8 ∗ (memRegion (r - 8#64 - BitVec.ofNat 64 (16 * n)) (16 * n) ∗ memRegion lo ((r - 8#64 - BitVec.ofNat 64 (16 * n)).toNat - lo.toNat)) := by
   have hr := r.isLt
-  have e8 : (r - 8#64).toNat = r.toNat - 8 := by bv_omega
-  have e1 : (r - 8#64 - BitVec.ofNat 64 (16 * n)).toNat = r.toNat - 8 - 16 * n := by bv_omega
-  rw [memRegion_split_below (lo := lo) (r := r) (n := 8) (by omega), show r - BitVec.ofNat 64 8 = r - 8#64 from rfl, ← e8, memRegion_split_below (lo := lo) (r := r - 8#64) (n := 16 * n) (by omega), e8, e1]
+  have e8 : (r - 8#64).toNat = r.toNat - 8 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e1 : (r - 8#64 - BitVec.ofNat 64 (16 * n)).toNat = r.toNat - 8 - 16 * n := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [memRegion_split_below (lo := lo) (r := r) (n := 8) (by lia), show r - BitVec.ofNat 64 8 = r - 8#64 from rfl, ← e8, memRegion_split_below (lo := lo) (r := r - 8#64) (n := 16 * n) (by lia), e8, e1]
 
 /-- The variable that a walk names is one, with a number of `mqName` or more. -/
 theorem wk_var {st : Store} (hwf : st.WF) : ∀ e, LiveE st e → ∀ y x n, (wk st y e x n).x = x ∨ ∃ i T, st.viewE? (wk st y e x n).x = some (.fvar i T) := by
@@ -85,7 +85,7 @@ theorem wpS_walkA {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Machine
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (SepProp.Satisfies P) := by
   have hr := s.regs.rsp.toBitVec.isLt
   refine wpS_walk (st := st) (img := img) (y := y) (e := e) (x := x) (n := n) (F := memRegion lo ((s.regs.rsp.toBitVec - 8#64 - BitVec.ofNat 64 (16 * n)).toNat - lo.toNat) ∗ F)
-    (hw (e + 1)) htgt (entails_trans hmem ?_) hok hl (Nat.lt_succ_self e) hdi hsi h8 h9 hy hx (by omega) (by omega) hrd (hwr.within (by bv_omega)) (hwr.within (by bv_omega)) ?_
+    (hw (e + 1)) htgt (entails_trans hmem ?_) hok hl (Nat.lt_succ_self e) hdi hsi h8 h9 hy hx (by lia) (by lia) hrd (hwr.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))) (hwr.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))) ?_
   · rw [area_walk hn hlo]; xent
   · intro ax di r8 r9 fl h
     have h1 := hret ax di r8 r9 fl h

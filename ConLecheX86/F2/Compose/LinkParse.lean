@@ -32,7 +32,7 @@ theorem regionHeap_eq_bytesK (a : CallArgs) (g : BitVec 64 → BitVec 8) :
   by_cases hx : (x - a.work).toNat < a.wlen
   · have hx' : (x - a.work).toNat < (workOf a g).length := by rw [workOf_length]; exact hx
     rw [dif_pos hx', if_pos (show InRegion a.work a.wlen x from hx)]
-    have hx2 : a.work + BitVec.ofNat 64 (x - a.work).toNat = x := by bv_omega
+    have hx2 : a.work + BitVec.ofNat 64 (x - a.work).toNat = x := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     have he : (workOf a g)[(x - a.work).toNat] = g x := by
       simp only [workOf, List.getElem_ofFn]; exact congrArg g hx2
     rw [he]
@@ -186,8 +186,8 @@ theorem parseStep_of_goal {P : CallArgs → List (BitVec 8) → Prop}
       t.noMem := by
     refine ⟨fun j hj => Or.inr (Or.inl ⟨j, hj, rfl⟩), fun j hj => Or.inr (Or.inr (Or.inl ⟨j, hj, rfl⟩)),
       fun j hj => Or.inl (Or.inl ⟨j, hj, rfl⟩), fun j hj => Or.inl ⟨j, hj, rfl⟩,
-      fun j hj => Or.inl (Or.inr ⟨j, by rw [h0]; omega, by simp [h0]⟩),
-      fun j hj => Or.inr ⟨j, by rw [h0]; omega, by simp [h0]⟩,
+      fun j hj => Or.inl (Or.inr ⟨j, by rw [h0]; lia, by simp [h0]⟩),
+      fun j hj => Or.inr ⟨j, by rw [h0]; lia, by simp [h0]⟩,
       fun x hx => Or.inr (Or.inr (Or.inr hx))⟩
   refine parseConcl_of_meets (x := a) (h1 a t) rfl ⟨hin, hap⟩ hacc (fun _ _ h => h) (fun _ h => h) ?_ hcall
   intro s m w hw h4 hs1 hs2

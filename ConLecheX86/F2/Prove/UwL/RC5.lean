@@ -30,7 +30,7 @@ theorem raw_yes (h1 : 1 ≤ args.length) (h2 : args.length ≤ 255) (hf : fe.bas
     (hv : σ.store.viewE? v = some (.lam ty b)) (hl : σ.store.hasLP v = true) (h3 : σ.store.lbr v = 0) (h4 : σ.store.lbr e = 0) :
     rawBodyH fe n e args σ = .ok (some (v, b), σ) := by
   unfold rawBodyH
-  rw [ite_eq_right (by omega), runB (show linkC fe n σ = .ok (fe.base.findH σ.store n, σ) from rfl), hf]
+  rw [ite_eq_right (by lia), runB (show linkC fe n σ = .ok (fe.base.findH σ.store n, σ) from rfl), hf]
   dsimp only
   rw [runB (show hasLPM v σ = .ok (σ.store.hasLP v, σ) from rfl), runB (show lbrM v σ = .ok (σ.store.lbr v, σ) from rfl),
     runB (show lbrM e σ = .ok (σ.store.lbr e, σ) from rfl), ite_eq_left ⟨hl, h3, h4⟩, runB (ConLecheX86.Link.viewE_ok.mpr ⟨hv, rfl⟩)]
@@ -42,7 +42,7 @@ theorem raw_no (h1 : 1 ≤ args.length) (h2 : args.length ≤ 255) (hf : fe.base
     (hv : σ.store.viewE? v = some w) (h : ¬ ((∃ ty b, w = .lam ty b) ∧ σ.store.hasLP v = true ∧ σ.store.lbr v = 0 ∧ σ.store.lbr e = 0)) :
     rawBodyH fe n e args σ = .ok (none, σ) := by
   unfold rawBodyH
-  rw [ite_eq_right (by omega), runB (show linkC fe n σ = .ok (fe.base.findH σ.store n, σ) from rfl), hf]
+  rw [ite_eq_right (by lia), runB (show linkC fe n σ = .ok (fe.base.findH σ.store n, σ) from rfl), hf]
   dsimp only
   rw [runB (show hasLPM v σ = .ok (σ.store.hasLP v, σ) from rfl), runB (show lbrM v σ = .ok (σ.store.lbr v, σ) from rfl),
     runB (show lbrM e σ = .ok (σ.store.lbr e, σ) from rfl)]
@@ -125,7 +125,7 @@ theorem r_wraw {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (_
   have hn4 := ConLecheX86.F2.Prove.Env.name_word_lt_nat hok hvN
   have henv : ConLecheX86.F2.Prove.Env.EnvRep x.σ.store x.fe x.x.img x.x.env := hrep.2.2.1.rep
   have hd32 : hd < 2 ^ 32 := (live_facts2 hok hcst).2.2.2.2
-  have hdl4 : s.regs.rdi.toBitVec.toNat + 4 < x.x.img.us.length := by omega
+  have hdl4 : s.regs.rdi.toBitVec.toNat + 4 < x.x.img.us.length := by lia
   obtain ⟨c0, hfc, hfv, hcr⟩ := (link_found henv hvN).2 (by
     rw [← ConLecheX86.F2.Prove.Env.nw_toNat]; exact fun h => hdcl ((henv.word _ vN hvN).1.mpr h))
   rw [hfvU] at hfv; cases hfv
@@ -136,11 +136,11 @@ theorem r_wraw {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (_
   obtain ⟨ve, hve⟩ := Option.isSome_iff_exists.mp hlive
   have heu : s.regs.rbx.toBitVec.toNat < x.x.img.us.length := by
     obtain ⟨-, -, -, h1, -⟩ := live_facts2 hok hve
-    have := Node.units_pos (Node.e ve); omega
+    have := Node.units_pos (Node.e ve); lia
   have hSt : RdOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact RdOK.of_wr hacc.1.1
   have hrdEb : RdOK (s.regs.r14.toBitVec + 1248#64) 8 := by
     refine RdOK.within hSt ?_
-    rw [X86WP.bv_add_sub_cancel_left]; simp only [BitVec.toNat_ofNat]; omega
+    rw [X86WP.bv_add_sub_cancel_left]; simp only [BitVec.toNat_ofNat]; lia
   have hrdE : RdOK x.x.env.eb (8 * x.x.env.ews.length) := RdOK.of_wr hacc.2.2.1.1
   obtain ⟨ob, hobe, hob⟩ : ∃ ob : BitVec 64, BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rdi.toBitVec.toNat + 4) 0#32) = ob ∧
       ob.toNat = (x.x.img.us.getD (nm' + 4) 0#32).toNat := by
@@ -150,16 +150,16 @@ theorem r_wraw {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (_
   have hgeo := henv.eb_geom.2
   have hval : (BitVec.setWidth 64 (BitVec.setWidth 32 (x.x.env.ews.getD (ob.toNat + 2) 0#64 >>> 32))).toNat = val := by
     rw [hob, ConLecheX86.Prove.F7.UnfoldDef.hi32_fld]; exact hcr.2.2.2.2.2.1
-  have hxl : (BitVec.setWidth 64 (BitVec.setWidth 32 (x.x.env.ews.getD (ob.toNat + 2) 0#64 >>> 32))).toNat < x.x.img.us.length := by rw [hval]; omega
+  have hxl : (BitVec.setWidth 64 (BitVec.setWidth 32 (x.x.env.ews.getD (ob.toNat + 2) 0#64 >>> 32))).toNat < x.x.img.us.length := by rw [hval]; lia
   obtain ⟨hcw, hlen⟩ := hs.krep_words hrep
   have hi : cntIx hd < (hs.words x.x).length := by rw [hlen]; exact Nat.mod_lt _ (by decide)
   have hacw := hs.accC hacc.2.2.2.2
   obtain ⟨A, hA⟩ : ∃ A, x.S + BitVec.ofNat 64 (8 * cntIx hd) = A := ⟨_, rfl⟩
   obtain ⟨hla, hha⟩ := cnt_addr hA
-  have hw1 : WrOK (A + 2785280#64) 4 := by rw [← hla]; exact hacw.sub _ _ (by change cntIx hd < (hs.cnt x.x.kept).length at hi; omega)
+  have hw1 : WrOK (A + 2785280#64) 4 := by rw [← hla]; exact hacw.sub _ _ (by change cntIx hd < (hs.cnt x.x.kept).length at hi; lia)
   have hw2 : WrOK (A + 2785284#64) 4 := by
     rw [← hha, BitVec.add_assoc, show (4#64 : BitVec 64) = BitVec.ofNat 64 4 from rfl, BitVec.ofNat_add_ofNat]
-    exact hacw.sub _ _ (by change cntIx hd < (hs.cnt x.x.kept).length at hi; omega)
+    exact hacw.sub _ _ (by change cntIx hd < (hs.cnt x.x.kept).length at hi; lia)
   simp only [g0] at hw ⊢
   rw [memW_open x R ra t hs _ args _ hi hA, ← h15, ← h14]
   dsimp only
@@ -174,7 +174,7 @@ theorem r_wraw {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (_
     xcut .wback
     · exact ⟨hw.nextC rfl rfl rfl rfl, ⟨hsp, hbx⟩, h10, noRaw_ofC hargs hfn hcst (const_copy hprobe (raw_no hl1 hl2 hfc hvx fun h => h.1.elim fun ty h => h.elim fun b h => hn ty b h)), happ⟩
     · show m ⊨ MemW x R ra t (g0 x x.φ) [] s.regs.rsp.toBitVec
-      refine Satisfies.mono (memW_back x R ra t _ args _ (by omega)) ?_
+      refine Satisfies.mono (memW_back x R ra t _ args _ (by lia)) ?_
       rw [memW_open x R ra t hs _ args _ hi hA, ← h15, ← h14]
       exact hm
   ·
@@ -186,7 +186,7 @@ theorem r_wraw {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (_
     xcut .wback
     · exact ⟨hw.nextC rfl rfl rfl rfl, ⟨hsp, hbx⟩, h10, noRaw_ofC hargs hfn hcst (const_copy hprobe (raw_no hl1 hl2 hfc hvx fun h => absurd h.2.1 (by simp [h0]))), happ⟩
     · show m ⊨ MemW x R ra t (g0 x x.φ) [] s.regs.rsp.toBitVec
-      refine Satisfies.mono (memW_back x R ra t _ args _ (by omega)) ?_
+      refine Satisfies.mono (memW_back x R ra t _ args _ (by lia)) ?_
       rw [memW_open x R ra t hs _ args _ hi hA, ← h15, ← h14]
       exact hm
   ·
@@ -196,7 +196,7 @@ theorem r_wraw {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (_
     xcut .wback
     · exact ⟨hw.nextC rfl rfl rfl rfl, ⟨hsp, hbx⟩, h10, noRaw_ofC hargs hfn hcst (const_copy hprobe (raw_no hl1 hl2 hfc hvx fun h => h0 h.2.2.1)), happ⟩
     · show m ⊨ MemW x R ra t (g0 x x.φ) [] s.regs.rsp.toBitVec
-      refine Satisfies.mono (memW_back x R ra t _ args _ (by omega)) ?_
+      refine Satisfies.mono (memW_back x R ra t _ args _ (by lia)) ?_
       rw [memW_open x R ra t hs _ args _ hi hA, ← h15, ← h14]
       exact hm
   ·
@@ -206,7 +206,7 @@ theorem r_wraw {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (_
     xcut .wback
     · exact ⟨hw.nextC rfl rfl rfl rfl, ⟨hsp, hbx⟩, h10, noRaw_ofC hargs hfn hcst (const_copy hprobe (raw_no hl1 hl2 hfc hvx fun h => h0 h.2.2.2)), happ⟩
     · show m ⊨ MemW x R ra t (g0 x x.φ) [] s.regs.rsp.toBitVec
-      refine Satisfies.mono (memW_back x R ra t _ args _ (by omega)) ?_
+      refine Satisfies.mono (memW_back x R ra t _ args _ (by lia)) ?_
       rw [memW_open x R ra t hs _ args _ hi hA, ← h15, ← h14]
       exact hm
   ·
@@ -245,7 +245,7 @@ theorem r_wraw {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (_
       xcut .wback
       · exact ⟨hw.nextC rfl rfl rfl rfl, ⟨hsp, hbx⟩, h10, noRaw_ofC hargs hfn hcst (const_copy' hprobe hraw ((congrFun (hL.ask _ _ _ _) _).trans ha)), happ⟩
       · show m ⊨ MemW x R ra t (g0 x x.φ) [] s.regs.rsp.toBitVec
-        refine Satisfies.mono (memW_back x R ra t _ args _ (by omega)) ?_
+        refine Satisfies.mono (memW_back x R ra t _ args _ (by lia)) ?_
         rw [memW_open x R ra t hs _ args _ hi hA, ← h15, ← h14]
         exact hm
     ·
@@ -259,7 +259,7 @@ theorem r_wraw {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (_
       · exact ⟨way_raw hE hw hL hargs hfn hcst hfvU hlenU hprobe hraw ha rfl rfl rfl, ⟨hsp, hbx⟩, h10, hdx, hval, h12, h9, hl1, hl2, rfl, hargs, hfn, ⟨ty, hvx⟩,
           he0, hv0, nm', us, cv, hint, hcst, hfc, hfvU, hlenU⟩
       · show m ⊨ MemW x R ra t _ args s.regs.rsp.toBitVec
-        rw [memW_close x R ra t hs _ x.x _ args _ hi hA, ← h15, ← h14, cntW_lo hd32' (by omega), cntW_hi hd32' (by omega), BitVec.ofNat_add, BitVec.ofNat_toNat,
+        rw [memW_close x R ra t hs _ x.x _ args _ hi hA, ← h15, ← h14, cntW_lo hd32' (by lia), cntW_hi hd32' (by lia), BitVec.ofNat_add, BitVec.ofNat_toNat,
           BitVec.setWidth_eq, ← hdx', ← hlo, hcw]
         refine Satisfies.mono ?_ hm
         xent

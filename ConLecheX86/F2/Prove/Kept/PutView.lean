@@ -19,29 +19,29 @@ theorem putT1_getD_other {us : List (BitVec 32)} {h j : Nat} (v : Nat) (hj : j �
     (putT1 us h v).getD j 0#32 = us.getD j 0#32 := by
   simp only [putT1, List.getD_eq_getElem?_getD, List.getElem?_set]
   split
-  · omega
+  · lia
   · rfl
 
 theorem putT2_getD_other {us : List (BitVec 32)} {h j : Nat} (v : Nat) (hj : j ≠ h + 5) :
     (putT2 us h v).getD j 0#32 = us.getD j 0#32 := by
   simp only [putT2, List.getD_eq_getElem?_getD, List.getElem?_set]
   split
-  · omega
+  · lia
   · rfl
 
 /-- The write at unit `h + 4` does not move the `F_NRES` bit of unit `h`. -/
 theorem nres_putT1_self (us : List (BitVec 32)) (h v : Nat) : nres (putT1 us h v) h = nres us h := by
-  simp only [nres]; rw [putT1_getD_other v (by omega)]
+  simp only [nres]; rw [putT1_getD_other v (by lia)]
 
 /-- The write at unit `h + 5` does not move the `F_NRES` bit of unit `h`. -/
 theorem nres_putT2_self (us : List (BitVec 32)) (h v : Nat) : nres (putT2 us h v) h = nres us h := by
-  simp only [nres]; rw [putT2_getD_other v (by omega)]
+  simp only [nres]; rw [putT2_getD_other v (by lia)]
 
 /-- Nor the tag byte of unit `h`. -/
 theorem smallU_putT1_self (us : List (BitVec 32)) (h v : Nat) : smallU (putT1 us h v) h = smallU us h := by
-  simp only [smallU]; rw [putT1_getD_other v (by omega)]
+  simp only [smallU]; rw [putT1_getD_other v (by lia)]
 
 theorem smallU_putT2_self (us : List (BitVec 32)) (h v : Nat) : smallU (putT2 us h v) h = smallU us h := by
-  simp only [smallU]; rw [putT2_getD_other v (by omega)]
+  simp only [smallU]; rw [putT2_getD_other v (by lia)]
 
 end ConLecheX86.F2.Prove.Kept

@@ -66,16 +66,16 @@ theorem model_end {a : IArgs T PinsA} {w : W} {σ3 : RState} {wantAux : List Han
   refine trp_ok T h1 h2 h3 h3c h4 h5 hchk4 hnd ?_
   obtain ⟨nT, nC, nR, cvTs, cs, rs, hsp, hT, hC, hR, hwd, hlT, hlC, hlR, hcs⟩ := blockSplit_of_blockAt hblk
   rw [hwd] at hw0 hw1 hw2
-  have eT : nT = a.a.p.k := by omega
-  have eC : nC = a.a.p.numCtors := by omega
-  have eR : nR = a.a.p.recs.length := by omega
+  have eT : nT = a.a.p.k := by lia
+  have eC : nC = a.a.p.numCtors := by lia
+  have eR : nR = a.a.p.recs.length := by lia
   have hnc := numCtors_eq a.a.p
-  refine ⟨cvTs, cs, rs, hsp, by omega, by omega, ?_⟩
-  apply List.ext_getElem (by simp only [List.length_map]; omega)
+  refine ⟨cvTs, cs, rs, hsp, by lia, by lia, ?_⟩
+  apply List.ext_getElem (by simp only [List.length_map]; lia)
   intro j h1 h2
   simp only [List.length_map] at h1 h2
   simp only [List.getElem_map]
-  rw [hnames j h1 (by omega), ← hcs j h2, eT]
+  rw [hnames j h1 (by lia), ← hcs j h2, eT]
 
 end R7
 

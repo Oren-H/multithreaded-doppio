@@ -40,13 +40,13 @@ theorem r_entry (hget : getC.Meets (Kraken.Labels.label! "lvl_nf_get")) {k : Nat
   have hga' := hga
   obtain ⟨-, -, hdi, -, hd, -⟩ := hga'
   obtain ⟨hlen, htg⟩ := lv_tag hwf hao hd
-  have hrr := (har.guard (slack := 0) (by omega)).1
+  have hrr := (har.guard (slack := 0) (by lia)).1
   simp only [BitVec.sub_zero, Nat.zero_add] at hrr
   rw [show haveC.mem x = X86WP.Heap.pointsToWords32 x.B x.us ∗ Tab x.F x.bits x.tab from rfl]
   dsimp only at hrd h15 hlen htg
   rw [← h15] at hrd ⊢
   rw [← hdi] at htg hlen
-  have hi1 : s.regs.rdi.toBitVec.toNat < x.us.length := by omega
+  have hi1 : s.regs.rdi.toBitVec.toNat < x.us.length := by lia
   xrun hk
   ·
     rename_i h1
@@ -74,7 +74,7 @@ theorem r_entry (hget : getC.Meets (Kraken.Labels.label! "lvl_nf_get")) {k : Nat
 /-- **`lvl_nf_have` meets its contract.** -/
 theorem have_meets {k : Nat} (hk : XInfixAt code k) (hget : getC.Meets (Kraken.Labels.label! "lvl_nf_get")) : haveC.Meets (Kraken.Labels.label! "lvl_nf_have") := by
   intro x lo R ra t hdf har hneed hr hargs hm
-  exact (cuts x lo R ra t).runs_label (fun _ => r_entry hget hk x lo R ra t) () rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl⟩, rfl, rfl, hdf, har, by have := hneed; omega, hr, hargs⟩ hm
+  exact (cuts x lo R ra t).runs_label (fun _ => r_entry hget hk x lo R ra t) () rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl⟩, rfl, rfl, hdf, har, by have := hneed; lia, hr, hargs⟩ hm
 
 end Have
 

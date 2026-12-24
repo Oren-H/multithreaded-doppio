@@ -24,7 +24,7 @@ theorem link_found {st : Store} {V : EnvV} {img : StoreImg2} {e : ConLecheX86.Pr
   refine ⟨fun h => ConLecheX86.F2.Prove.Env.findH_none hr hn h, fun hw => ?_⟩
   obtain ⟨hiff, hk⟩ := hr.word n v hn
   have hd : st.declOf n ≠ 0 := fun h => hw (hiff.mp h)
-  obtain ⟨k, hk1⟩ : ∃ k, st.declOf n = k + 1 := ⟨st.declOf n - 1, by omega⟩
+  obtain ⟨k, hk1⟩ : ∃ k, st.declOf n = k + 1 := ⟨st.declOf n - 1, by lia⟩
   have hoff := hk k hk1
   have hklt : k < V.base.consts.size := by
     have := (List.getElem?_eq_some_iff.mp hoff).1
@@ -146,7 +146,7 @@ variable {ws : List (BitVec 64)} {ob : BitVec 64} {o lim : Nat} {c : CInfoH}
 theorem kind32 (hob : ob.toNat = o) (hb : 8 * o < 2 ^ 64) (hcr : ConLecheX86.Prove.Env.CRecOK ws lim o c) :
     (BitVec.setWidth 32 (BitVec.setWidth 8 (ws.getD ((ob * 8#64).toNat / 8) 0#64))).toNat = ConLecheX86.Prove.Env.ckOf c := by
   have hlt : ConLecheX86.Prove.Env.ckOf c < 256 := by cases c <;> simp [ConLecheX86.Prove.Env.ckOf]
-  rw [ConLecheX86.Prove.F7.UnfoldDef.kind8 hob hb hcr, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  rw [ConLecheX86.Prove.F7.UnfoldDef.kind8 hob hb hcr, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
 
 theorem kind_eq (hob : ob.toNat = o) (hb : 8 * o < 2 ^ 64) (hcr : ConLecheX86.Prove.Env.CRecOK ws lim o c) {k : BitVec 32}
     (h : BitVec.setWidth 32 (BitVec.setWidth 8 (ws.getD ((ob * 8#64).toNat / 8) 0#64)) = k) : ConLecheX86.Prove.Env.ckOf c = k.toNat := by
@@ -162,7 +162,7 @@ theorem slot_sub (b : BitVec 64) {i j : Nat} (h : i ≤ j) (hj : j ≤ Area.nSlo
   apply BitVec.eq_of_toNat_eq
   simp only [slotAt, Area.off, BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
   have := b.isLt
-  omega
+  lia
 
 /-- The name in `rdx` is `Nat.succ`'s, by its handle. -/
 theorem nat_succ_eq {fe : EnvV} {nm : Handle} {r : BitVec 64} {u : BitVec 32} (hu : u.toNat = fe.wk.get .natSuccName) (hr : r.toNat = nm)
@@ -173,8 +173,8 @@ theorem nat_succ_eq {fe : EnvV} {nm : Handle} {r : BitVec 64} {u : BitVec 32} (h
 /-- The frame word is a small number. -/
 theorem mode_lt16 {fe : EnvV} {st : Store} {A : Area} {b mode : Nat} (hA : A.Wf) (h : FrR fe st A b mode) : mode < 2 ^ 16 := by
   cases h with
-  | none h => omega
-  | frame _ hm => have h1 := hm.hi; have h2 := hA.hi; simp only [Area.recHi] at h2; omega
+  | none h => lia
+  | frame _ hm => have h1 := hm.hi; have h2 := hA.hi; simp only [Area.recHi] at h2; lia
 
 end Words
 
@@ -220,7 +220,7 @@ theorem r_clink {k : Nat} (hk : XInfixAt codeD k) (hK : StepKeeps L (runP K C n 
   have hn4 := ConLecheX86.F2.Prove.Env.name_word_lt_nat hok hvN
   have hB : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
   have hdxN : s.regs.rdx.toBitVec.toNat = nm := by rw [hdx, BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (Nat.lt_trans hn32 (by decide))
-  have hdl : s.regs.rdx.toBitVec.toNat + 4 < g.x.img.us.length := by rw [hdxN]; omega
+  have hdl : s.regs.rdx.toBitVec.toNat + 4 < g.x.img.us.length := by rw [hdxN]; lia
   have henv := @id (ConLecheX86.F2.Prove.Env.EnvRep g.σ.store y.fe g.x.img g.x.env) h.rep.2.2.1.rep
   obtain ⟨hl0, hl1⟩ := link_found henv hvN
   have hSt : RdOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact RdOK.of_wr hacc.1.1
@@ -233,13 +233,13 @@ theorem r_clink {k : Nat} (hk : XInfixAt codeD k) (hK : StepKeeps L (runP K C n 
       l := fun h => absurd h hl }
   have hrdEb : RdOK (s.regs.r14.toBitVec + 1248#64) 8 := by
     refine RdOK.within hSt ?_
-    rw [X86WP.bv_add_sub_cancel_left]; simp only [BitVec.toNat_ofNat]; omega
+    rw [X86WP.bv_add_sub_cancel_left]; simp only [BitVec.toNat_ofNat]; lia
   have hrdE : RdOK g.x.env.eb (8 * g.x.env.ews.length) := RdOK.of_wr hacc.2.2.1.1
   obtain ⟨hhs, hsucc, -⟩ := hNm h.rep
   have hrdH : RdOK (s.regs.r14.toBitVec + 8212#64) 4 := by
     rw [h14]
     refine RdOK.within hacc.2.2.2.1 ?_
-    rw [hhs, show y.S + 8212#64 - (y.S + 8192#64) = 20#64 by bv_omega]
+    rw [hhs, show y.S + 8212#64 - (y.S + 8192#64) = 20#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     decide
   simp only [Mem, HwC, KCells, StoreCells2] at hmem ⊢
   rw [show (KView.withEnv W).envCells y.S y.B g.x.env = ConLecheX86.Prove.Env.EnvCells y.S g.x.env from rfl] at hmem ⊢
@@ -268,8 +268,8 @@ theorem r_clink {k : Nat} (hk : XInfixAt codeD k) (hK : StepKeeps L (runP K C n 
     have hetl := henv.et_le
     have hcap := henv.ews_cap
     have hidx0 : (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rdx.toBitVec.toNat + 4) 0#32) * 8#64).toNat / 8 < g.x.env.ews.length := by
-      rw [BitVec.toNat_mul, hob, BitVec.toNat_ofNat]; omega
-    have hb8 : 8 * (g.x.img.us.getD (nm + 4) 0#32).toNat < 2 ^ 64 := by omega
+      rw [BitVec.toNat_mul, hob, BitVec.toNat_ofNat]; lia
+    have hb8 : 8 * (g.x.img.us.getD (nm + 4) 0#32).toNat < 2 ^ 64 := by lia
     have hrec : RecAt g.x.env c (g.x.env.eb + BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rdx.toBitVec.toNat + 4) 0#32) * 8#64) g.x.env.eb :=
       ⟨_, by rw [ConLecheX86.F2.Prove.Env.sw64_u32_mul8, hdxN], rfl, hcr⟩
     have hm64 := mode_lt16 h.safe.wf h.safe.fr
@@ -325,7 +325,7 @@ theorem r_clink {k : Nat} (hk : XInfixAt codeD k) (hK : StepKeeps L (runP K C n 
         rw [hsucc, ← e, BitVec.toNat_setWidth, hdxN]; exact Nat.mod_eq_of_lt hn32
       have hmo' : 1 < g.s.mode := by
         rw [hmw] at hmo
-        simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at hmo; omega
+        simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at hmo; lia
       rw [show M3c.wkIs (runP K C n y).fe nm .natSuccName = false from hns, ite_eq_right (by simp), ite_eq_left (.inl hmo')] at hrun
       refine exit_lab hK hF h (Nat.le_succ _) .ctor rfl ?_
       intro m' hm'
@@ -368,7 +368,7 @@ theorem r_clink {k : Nat} (hk : XInfixAt codeD k) (hK : StepKeeps L (runP K C n 
       have hmo' : ¬ (1 < g.s.mode ∨ (runP K C n y).want = true) := by
         rintro (hx | hx)
         · rw [hmw] at hmo
-          simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at hmo; omega
+          simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at hmo; lia
         · rw [hww, show y.a.want = true from hx] at hwa; exact absurd hwa (by decide)
       rw [show M3c.wkIs (runP K C n y).fe nm .natSuccName = false from hns, ite_eq_right (by simp), ite_eq_right hmo'] at hrun
       refine exit_lab hK hF h (Nat.le_succ _) .stop rfl ?_
@@ -387,7 +387,7 @@ theorem r_clink {k : Nat} (hk : XInfixAt codeD k) (hK : StepKeeps L (runP K C n 
       have h1 : g.s.sb - g.s.a = 1 := by
         rw [hdiff] at h4
         have := congrArg BitVec.toNat h4
-        simp only [BitVec.toNat_ofNat, Area.nSlots] at this hsbN; omega
+        simp only [BitVec.toNat_ofNat, Area.nSlots] at this hsbN; lia
       rw [show M3c.wkIs (runP K C n y).fe nm .natSuccName = true from hns, ite_eq_left rfl, ite_eq_left h1] at hrun
       refine exit_lab hK hF h (Nat.le_succ _) .hand rfl ?_
       intro m' hm'

@@ -26,11 +26,11 @@ theorem unit_byte {m : DataMem} {B : BitVec 64} {us : List (BitVec 32)} {F : Sep
   rw [X86WP.Heap.WordList.words32_cell B us j hj, sepConj_assoc, pointsTo32_eq_pointsToBytes] at h
   have e : (unitAt B j i - (B + BitVec.ofNat 64 (4 * j))).toNat = i := by
     unfold unitAt
-    rw [← BitVec.ofNat_add_ofNat, ← BitVec.add_assoc, X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]; omega
+    rw [← BitVec.ofNat_add_ofNat, ← BitVec.add_assoc, X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]; lia
   have hb := ConLecheX86.Isa.Loose.sat_byte h (x := unitAt B j i) (by rw [e]; exact hi)
   rw [hb]
   simp only [e]
-  rcases (by omega : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3) with rfl | rfl | rfl | rfl <;> rfl
+  rcases (by lia : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3) with rfl | rfl | rfl | rfl <;> rfl
 
 /-- One byte of two units the same: its bits the same. -/
 theorem bits_of_byte {a b : BitVec 32} {i : Nat} (h : a.extractLsb' (8 * i) 8 = b.extractLsb' (8 * i) 8) {k : Nat} (hk : k < 8) : a.getLsbD (8 * i + k) = b.getLsbD (8 * i + k) := by
@@ -44,14 +44,14 @@ theorem but1_of_bytes {a b : BitVec 32} (h : ∀ i, i < 4 → i ≠ 1 → a.extr
   by_cases h1 : k / 8 = 1
   · have key : ∀ x : Fin 32, x.val / 8 = 1 → (0xFFFF00FF#32).getLsbD x.val = false := by decide
     rw [key ⟨k, hk⟩ h1, Bool.and_false, Bool.and_false]
-  · have := bits_of_byte (h (k / 8) (by omega) h1) (Nat.mod_lt k (by decide))
+  · have := bits_of_byte (h (k / 8) (by lia) h1) (Nat.mod_lt k (by decide))
     rw [Nat.div_add_mod] at this
     rw [this]
 
 /-- All four bytes the same. -/
 theorem unit_of_bytes {a b : BitVec 32} (h : ∀ i, i < 4 → a.extractLsb' (8 * i) 8 = b.extractLsb' (8 * i) 8) : a = b := by
   refine BitVec.eq_of_getLsbD_eq fun k hk => ?_
-  have := bits_of_byte (h (k / 8) (by omega)) (Nat.mod_lt k (by decide))
+  have := bits_of_byte (h (k / 8) (by lia)) (Nat.mod_lt k (by decide))
   rwa [Nat.div_add_mod] at this
 
 /-! ## The units of a node -/
@@ -66,17 +66,17 @@ theorem foldMay_span (hm : FoldMay v h j) : h < j ∧ j < h + v.units := by
       | .n x => 5 ≤ (Node.n x).units
       | _ => True) := by
     cases v with
-    | e x => cases x <;> simp [Node.units, Node.words, Node.small] <;> (try split) <;> omega
+    | e x => cases x <;> simp [Node.units, Node.words, Node.small] <;> (try split) <;> lia
     | l x => cases x <;> simp [Node.units, Node.words, Node.small]
     | n x => cases x <;> simp [Node.units, Node.words, Node.small]
     | _ => trivial
   cases v with
   | e n =>
     rcases hm with ⟨hs, hj⟩ | ⟨hc, hj⟩
-    · have := hu.1 hs; simp only [Handle] at *; omega
-    · have := hu.2 hc; simp only [Handle] at *; omega
-  | l x => have : j = h + 4 := hm; simp only [Handle] at *; omega
-  | n x => have : j = h + 4 := hm; simp only [Handle] at *; omega
+    · have := hu.1 hs; simp only [Handle] at *; lia
+    · have := hu.2 hc; simp only [Handle] at *; lia
+  | l x => have : j = h + 4 := hm; simp only [Handle] at *; lia
+  | n x => have : j = h + 4 := hm; simp only [Handle] at *; lia
   | _ => exact hm.elim
 
 /-- No node begins inside another. -/
@@ -86,7 +86,7 @@ theorem no_inner (hwf : st.WF2) (hn : st.node? h = some v) (h1 : h < j) (h2 : j 
   obtain ⟨e2, he2, rfl⟩ := node?_eq_some hj
   have := hwf.apart h e1 j e2 he1 he2 h1
   simp only [Handle] at *
-  omega
+  lia
 
 /-! ## The units at the give-up -/
 
@@ -98,7 +98,7 @@ theorem sameBut_of_out {W : Nat → Prop} {m0 mg : DataMem} {B : BitVec 64} {us0
       (us.getD j 0#32).extractLsb' (8 * i) 8 = (us0.getD j 0#32).extractLsb' (8 * i) 8 := by
     intro j i hj hi hn
     have e := ho (unitAt B j i) fun hw => hn (hW j hj i hi hw)
-    rw [unit_byte hg (by omega) hi, unit_byte h0 (by omega) hi] at e
+    rw [unit_byte hg (by lia) hi, unit_byte h0 (by lia) hi] at e
     exact congrArg UInt8.toBitVec (Option.some.inj e)
   refine ⟨hlen, fun h n hn hlt => ?_, fun j hj hne hnm => ?_⟩
   · refine but1_of_bytes fun i hi h1 => hb hlt hi ?_
@@ -308,7 +308,7 @@ theorem headPure (h : GaveUp a E q ws w v W hF m0 mg) (hA : AtEntry a q.g0) (hR 
       (((Wof a + 920#64) ↦₆₄ (ConLecheX86.Hand.KeptTblEntry.tblEntry (mapAtOf a).M (Wof a) a.b.size).base) ∗ anyHeap))) h3)
   have hbytes : memoBytes (ws.getD 80 0#64) = (ConLecheX86.F2.Compose.FrPost.AreasZero.instArea (mapOf a) a.b.size).2 := by
     rw [e80, mapAtOf_M h.el]
-    exact memoBytes_entry (mapOf_is h.el) (by omega) (Nat.le_trans (Nat.add_le_add_left (mapOf_is h.el).ok.endB_le _) hn1)
+    exact memoBytes_entry (mapOf_is h.el) (by lia) (Nat.le_trans (Nat.add_le_add_left (mapOf_is h.el).ok.endB_le _) hn1)
   have hk : 10 ≤ lgInstM (mapOf a) a.b.size ∧ lgInstM (mapOf a) a.b.size ≤ 20 := by
     rw [hs]
     have hc : ConLecheX86.F2.Model.Layout.C_SIDE_MINLOG ≤ (small (Lof a)).sideMaxLog := (by decide : ConLecheX86.F2.Model.Layout.C_SIDE_MINLOG ≤ ConLecheX86.F2.Model.Layout.C_SIDE_MAXLOG_SM)
@@ -317,18 +317,18 @@ theorem headPure (h : GaveUp a E q ws w v W hF m0 mg) (hA : AtEntry a q.g0) (hR 
   have hsz : ∃ j : Nat, 1 ≤ j ∧ (ConLecheX86.F2.Compose.FrPost.AreasZero.instArea (mapOf a) a.b.size).2 = 64 * j ∧ 64 * j ≤ 16777216 := by
     show ∃ j : Nat, 1 ≤ j ∧ 8 * (2 ^ lgInstM (mapOf a) a.b.size + 2 ^ lgInstM (mapOf a) a.b.size) = 64 * j ∧ 64 * j ≤ 16777216
     generalize lgInstM (mapOf a) a.b.size = k at hk ⊢
-    obtain ⟨i, rfl⟩ : ∃ i, k = i + 2 := ⟨k - 2, by omega⟩
+    obtain ⟨i, rfl⟩ : ∃ i, k = i + 2 := ⟨k - 2, by lia⟩
     have hp : 2 ^ (i + 2) ≤ 2 ^ 20 := Nat.pow_le_pow_right (by decide) hk.2
     have h1 : 1 ≤ 2 ^ i := Nat.one_le_two_pow
     rw [Nat.pow_succ, Nat.pow_succ] at hp ⊢
-    exact ⟨2 ^ i, h1, by omega, by omega⟩
+    exact ⟨2 ^ i, h1, by lia, by lia⟩
   obtain ⟨j, hj1, hj2, hj3⟩ := hsz
   have hP : StorePlaces (mapAtOf a).M (Wof a) (imgAt a q) (viewImg a q.g0).tv := hP
   rw [hM] at hP
   refine ⟨⟨hs, ⟨hP.app, hP.appLg⟩, ⟨hP.lam, hP.lamLg⟩, ⟨hP.pi, hP.piLg⟩, ⟨hP.gen, hP.genLg⟩, hP.bv, Nat.le_of_eq hP.us, ?_, ?_, ?_, ?_, hi, hz, hR.tiled, hR.marks, hR.halves, ?_⟩, hbytes⟩
   · rw [e115, hM]; rfl
-  · rw [hbytes, hj2]; omega
-  · rw [hbytes, hj2]; omega
+  · rw [hbytes, hj2]; lia
+  · rw [hbytes, hj2]; lia
   · rw [hbytes, hj2]; exact hj3
   · intro us hl hm
     exact sameBut_of_out hi.1.wf2 hl (Nat.le_trans hi.1.wf2.top_le (Nat.le_of_eq hi.1.arena.len.symm)) (Satisfies.mono (drop_right front_units) h.front) hm h.out h.may

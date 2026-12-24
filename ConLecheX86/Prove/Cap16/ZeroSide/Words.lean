@@ -77,7 +77,7 @@ theorem zw_ret {x : ZwArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
       ((x.p ↦₆₄* List.replicate x.ws.length 0#64) ∗ R)) :
     zwC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [zwC, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   refine SepProp.Satisfies.mono ?_ hm
   exact SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.entails_refl _)
@@ -90,14 +90,14 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : ZwArgs) (R : SepProp) (ra 
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, hargk, ⟨hal, ⟨m, hm1, hlen⟩, hnw, hdi, hsi⟩, hacc, hrS⟩ := hpre
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
-  have hm' : x.m = m := by rw [ZwArgs.m, hlen]; omega
+  have hm' : x.m = m := by rw [ZwArgs.m, hlen]; lia
   xrun hk
   xcut (.loop 0)
   · exact ⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hargk, by rw [hlen, hm'],
-      by omega, hdi, hsi, rfl, rfl, by omega, hnw, hacc, hrS⟩
+      by lia, hdi, hsi, rfl, rfl, by lia, hnw, hacc, hrS⟩
   · rw [zeroPrefix_zero, hdi]
     exact hm
-  · omega
+  · lia
 
 theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : ZwArgs) (R : SepProp) (ra : Int64)
     (t : MachineData) (i : Nat) :
@@ -105,56 +105,56 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : ZwArgs) (R : SepProp) (ra :
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, hargk, hlen, hm1, hdi, hsi, hcx, hrax, hi, hnw, hacc, hrS⟩ := hpre
   have hlen' : (zeroPrefix (8 * i) x.ws).length = x.ws.length := length_zeroPrefix _ _
-  have hn64 : x.n = 64 * x.m := by show 8 * x.ws.length = 64 * x.m; omega
-  have hwrap : 64 * i + 64 ≤ 2 ^ 64 := by omega
-  have hj0 : s.regs.rax.toBitVec.toNat / 8 = 8 * i := by rw [hrax]; omega
-  have hj1 : (s.regs.rax.toBitVec.toNat + 8) / 8 = 8 * i + 1 := by rw [hrax]; omega
-  have hj2 : (s.regs.rax.toBitVec.toNat + 16) / 8 = 8 * i + 2 := by rw [hrax]; omega
-  have hj3 : (s.regs.rax.toBitVec.toNat + 24) / 8 = 8 * i + 3 := by rw [hrax]; omega
-  have hj4 : (s.regs.rax.toBitVec.toNat + 32) / 8 = 8 * i + 4 := by rw [hrax]; omega
-  have hj5 : (s.regs.rax.toBitVec.toNat + 40) / 8 = 8 * i + 5 := by rw [hrax]; omega
-  have hj6 : (s.regs.rax.toBitVec.toNat + 48) / 8 = 8 * i + 6 := by rw [hrax]; omega
-  have hj7 : (s.regs.rax.toBitVec.toNat + 56) / 8 = 8 * i + 7 := by rw [hrax]; omega
-  have ho0 : s.regs.rax.toBitVec.toNat % 8 = 0 := by rw [hrax]; omega
-  have ho1 : (s.regs.rax.toBitVec.toNat + 8) % 8 = 0 := by rw [hrax]; omega
-  have ho2 : (s.regs.rax.toBitVec.toNat + 16) % 8 = 0 := by rw [hrax]; omega
-  have ho3 : (s.regs.rax.toBitVec.toNat + 24) % 8 = 0 := by rw [hrax]; omega
-  have ho4 : (s.regs.rax.toBitVec.toNat + 32) % 8 = 0 := by rw [hrax]; omega
-  have ho5 : (s.regs.rax.toBitVec.toNat + 40) % 8 = 0 := by rw [hrax]; omega
-  have ho6 : (s.regs.rax.toBitVec.toNat + 48) % 8 = 0 := by rw [hrax]; omega
-  have ho7 : (s.regs.rax.toBitVec.toNat + 56) % 8 = 0 := by rw [hrax]; omega
-  have hw7 : s.regs.rax.toBitVec.toNat + 56 < 2 ^ 64 := by rw [hrax]; omega
-  have hbnd : 8 * i + 7 < (zeroPrefix (8 * i) x.ws).length := by rw [hlen', hlen]; omega
+  have hn64 : x.n = 64 * x.m := by show 8 * x.ws.length = 64 * x.m; lia
+  have hwrap : 64 * i + 64 ≤ 2 ^ 64 := by lia
+  have hj0 : s.regs.rax.toBitVec.toNat / 8 = 8 * i := by rw [hrax]; lia
+  have hj1 : (s.regs.rax.toBitVec.toNat + 8) / 8 = 8 * i + 1 := by rw [hrax]; lia
+  have hj2 : (s.regs.rax.toBitVec.toNat + 16) / 8 = 8 * i + 2 := by rw [hrax]; lia
+  have hj3 : (s.regs.rax.toBitVec.toNat + 24) / 8 = 8 * i + 3 := by rw [hrax]; lia
+  have hj4 : (s.regs.rax.toBitVec.toNat + 32) / 8 = 8 * i + 4 := by rw [hrax]; lia
+  have hj5 : (s.regs.rax.toBitVec.toNat + 40) / 8 = 8 * i + 5 := by rw [hrax]; lia
+  have hj6 : (s.regs.rax.toBitVec.toNat + 48) / 8 = 8 * i + 6 := by rw [hrax]; lia
+  have hj7 : (s.regs.rax.toBitVec.toNat + 56) / 8 = 8 * i + 7 := by rw [hrax]; lia
+  have ho0 : s.regs.rax.toBitVec.toNat % 8 = 0 := by rw [hrax]; lia
+  have ho1 : (s.regs.rax.toBitVec.toNat + 8) % 8 = 0 := by rw [hrax]; lia
+  have ho2 : (s.regs.rax.toBitVec.toNat + 16) % 8 = 0 := by rw [hrax]; lia
+  have ho3 : (s.regs.rax.toBitVec.toNat + 24) % 8 = 0 := by rw [hrax]; lia
+  have ho4 : (s.regs.rax.toBitVec.toNat + 32) % 8 = 0 := by rw [hrax]; lia
+  have ho5 : (s.regs.rax.toBitVec.toNat + 40) % 8 = 0 := by rw [hrax]; lia
+  have ho6 : (s.regs.rax.toBitVec.toNat + 48) % 8 = 0 := by rw [hrax]; lia
+  have ho7 : (s.regs.rax.toBitVec.toNat + 56) % 8 = 0 := by rw [hrax]; lia
+  have hw7 : s.regs.rax.toBitVec.toNat + 56 < 2 ^ 64 := by rw [hrax]; lia
+  have hbnd : 8 * i + 7 < (zeroPrefix (8 * i) x.ws).length := by rw [hlen', hlen]; lia
   have hacc' : WrOK s.regs.rdi.toBitVec x.n := by rw [hdi]; exact hacc
   have hadd : (s.regs.rax.toBitVec + 64#64).toNat = 64 * (i + 1) := by
     rw [BitVec.toNat_add, hrax]; simp only [BitVec.toNat_ofNat]
-    rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)]
-    omega
+    rw [Nat.mod_eq_of_lt (by lia), Nat.mod_eq_of_lt (by lia)]
+    lia
   xrun hk
   ·
     have hne : (s.regs.rax.toBitVec + 64#64 == s.regs.rsi.toBitVec) = false := by assumption
     have hne' : (s.regs.rax.toBitVec + 64#64).toNat ≠ s.regs.rsi.toBitVec.toNat := by
       intro e; have := BitVec.eq_of_toNat_eq e; simp [this] at hne
     have hi' : i + 1 < x.m := by
-      rw [hsi, ZwArgs.n, hlen] at hne'; omega
+      rw [hsi, ZwArgs.n, hlen] at hne'; lia
     xcut (.loop (i + 1))
     · exact ⟨hsp, hsaved, hdf, hkept, hargk, hlen, hm1, hdi, hsi, hcx, hadd, hi', hnw, hacc, hrS⟩
     · rw [hcx] at hm
       simp only [hj0, hj1, hj2, hj3, hj4, hj5, hj6, hj7, ho1, ho2, ho3, ho4, ho5, ho6, ho7,
         putW_W64_zero] at hm
       rw [zeroPrefix_eight] at hm
-      rw [show 8 * (i + 1) = 8 * i + 8 from by omega]
+      rw [show 8 * (i + 1) = 8 * i + 8 from by lia]
       xsep hm
-    · omega
+    · lia
   ·
     have heq : s.regs.rax.toBitVec + 64#64 = s.regs.rsi.toBitVec := by assumption
     have hn : x.ws.length ≤ 8 * i + 8 := by
       have := congrArg BitVec.toNat heq
-      rw [hadd, hsi, ZwArgs.n] at this; omega
+      rw [hadd, hsi, ZwArgs.n] at this; lia
     have hraxn : s.regs.rax.toBitVec.toNat + 64 = x.n := by
       have := congrArg BitVec.toNat heq
       rw [BitVec.toNat_add, hrax, hsi] at this
-      simp only [BitVec.toNat_ofNat] at this; omega
+      simp only [BitVec.toNat_ofNat] at this; lia
     xend
     rw [hcx] at hm
     simp only [hj0, hj1, hj2, hj3, hj4, hj5, hj6, hj7, ho1, ho2, ho3, ho4, ho5, ho6,
@@ -163,7 +163,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : ZwArgs) (R : SepProp) (ra :
     obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
     obtain ⟨hdi, hsi', hdx, hr8, hr9, hr10, hr11⟩ := hargk
     refine zw_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf
-      ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept ⟨by show (s.regs.rax.toBitVec + 64#64).toNat = x.n; omega,
+      ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept ⟨by show (s.regs.rax.toBitVec + 64#64).toNat = x.n; lia,
         hcx, hdi, hsi', hdx, hr8, hr9, hr10, hr11⟩ ?_
     show m ⊨ _
     rw [hsp] at hm
@@ -172,7 +172,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : ZwArgs) (R : SepProp) (ra :
 theorem zw_meets_code {k : Nat} (hk : XInfixAt code k) :
     zwC.Meets 0 (Kraken.Labels.label! "cap_zero_words") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label
     (fun | .entry => r_entry hk x R ra t | .loop i => r_loop hk x R ra t i)

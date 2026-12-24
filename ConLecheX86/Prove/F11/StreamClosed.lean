@@ -233,7 +233,7 @@ theorem cut_false {st : Store} (hwf : st.WF) {h : Handle} {E : Expr} {d : Nat} (
   have hl := ConLecheX86.Link.lbr_spec hwf hd
   simp only [lbrCut, Bool.and_eq_true, decide_eq_true_eq] at hc
   have e := hl.2 hc.1
-  have : ¬ d < E.bvarBound := by omega
+  have : ¬ d < E.bvarBound := by lia
   simp [this]
 
 /-- **(1c)** `looseBVarInS` on a window `w ≥ 2^16` asks whether the
@@ -253,8 +253,8 @@ theorem lbi_spec {st : Store} (hwf : st.WF) {w : Nat} (hw : 2 ^ 16 ≤ w) :
       rw [hv]
       simp only [Expr.bvarBound, Option.some.injEq]
       by_cases h1 : d ≤ j
-      · simp [h1, show j < d + w by omega, show d < j + 1 by omega]
-      · simp [h1, show ¬ d < j + 1 by omega]
+      · simp [h1, show j < d + w by lia, show d < j + 1 by lia]
+      · simp [h1, show ¬ d < j + 1 by lia]
   | fvar idx T _ =>
     intro h d hd
     rw [looseBVarInS]
@@ -297,7 +297,7 @@ theorem lbi_spec {st : Store} (hwf : st.WF) {w : Nat} (hw : 2 ^ 16 ≤ w) :
     · obtain ⟨f, a, hv, hf, ha, hdf, hda⟩ := ConLecheX86.Link.decodeE_app_inv hd
       simp only [hv, hf, ha, ↓reduceIte, ihf hdf, iha hda]
       have key : decide (d < (Expr.app F A).bvarBound) = (decide (d < F.bvarBound) || decide (d < A.bvarBound)) := by
-        rw [← Bool.decide_or]; exact dec_eq_iff (by simp only [Expr.bvarBound]; omega)
+        rw [← Bool.decide_or]; exact dec_eq_iff (by simp only [Expr.bvarBound]; lia)
       rw [key]; cases decide (d < F.bvarBound) <;> rfl
   | lam T B iht ihb =>
     intro h d hd
@@ -308,7 +308,7 @@ theorem lbi_spec {st : Store} (hwf : st.WF) {w : Nat} (hw : 2 ^ 16 ≤ w) :
       simp only [hv, hty, hb, ↓reduceIte, iht hdt, ihb hdb]
       have key : decide (d < (Expr.lam T B).bvarBound) =
           (decide (d < T.bvarBound) || decide (d + 1 < B.bvarBound)) := by
-        rw [← Bool.decide_or]; exact dec_eq_iff (by simp only [Expr.bvarBound]; omega)
+        rw [← Bool.decide_or]; exact dec_eq_iff (by simp only [Expr.bvarBound]; lia)
       rw [key]; cases decide (d < T.bvarBound) <;> rfl
   | forallE T B iht ihb =>
     intro h d hd
@@ -319,7 +319,7 @@ theorem lbi_spec {st : Store} (hwf : st.WF) {w : Nat} (hw : 2 ^ 16 ≤ w) :
       simp only [hv, hty, hb, ↓reduceIte, iht hdt, ihb hdb]
       have key : decide (d < (Expr.forallE T B).bvarBound) =
           (decide (d < T.bvarBound) || decide (d + 1 < B.bvarBound)) := by
-        rw [← Bool.decide_or]; exact dec_eq_iff (by simp only [Expr.bvarBound]; omega)
+        rw [← Bool.decide_or]; exact dec_eq_iff (by simp only [Expr.bvarBound]; lia)
       rw [key]; cases decide (d < T.bvarBound) <;> rfl
   | letE T V B iht ihv ihb =>
     intro h d hd
@@ -330,7 +330,7 @@ theorem lbi_spec {st : Store} (hwf : st.WF) {w : Nat} (hw : 2 ^ 16 ≤ w) :
       simp only [hv, hty, hvl, hb, ↓reduceIte, iht hdt, ihv hdv, ihb hdb]
       have key : decide (d < (Expr.letE T V B).bvarBound) =
           (decide (d < T.bvarBound) || (decide (d < V.bvarBound) || decide (d + 1 < B.bvarBound))) := by
-        rw [← Bool.decide_or, ← Bool.decide_or]; exact dec_eq_iff (by simp only [Expr.bvarBound]; omega)
+        rw [← Bool.decide_or, ← Bool.decide_or]; exact dec_eq_iff (by simp only [Expr.bvarBound]; lia)
       rw [key]; cases decide (d < T.bvarBound) <;> cases decide (d < V.bvarBound) <;> rfl
   | proj n ix S ih =>
     intro h d hd

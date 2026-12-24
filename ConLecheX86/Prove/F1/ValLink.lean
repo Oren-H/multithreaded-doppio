@@ -52,7 +52,7 @@ theorem flatW_getD {LW : List (BitVec 64)} {ols : List Nat} {cn : Nat → Nat} {
     ((List.range n).flatMap fun i => (LW.drop (ols.getD i 0)).take (cn i)).getD (S cn i + j) 0#64 =
       LW.getD (ols.getD i 0 + j) 0#64 := by
   rw [getD_flatMap_range _ cn _ (fun i hi => by
-    have := hb i hi; simp only [List.length_take, List.length_drop]; omega) hi hj]
+    have := hb i hi; simp only [List.length_take, List.length_drop]; lia) hi hj]
   simp [List.getD_eq_getElem?_getD, List.getElem?_drop, hj]
 
 /-- Entry `S cn i + j` of `tix` is `i`. -/
@@ -68,9 +68,9 @@ theorem ordOut_getD (x : PvFlat.Args) {k : Nat} (hk : k < x.c) :
   have hl : ((List.range x.c).flatMap fun k =>
       [(PvFlat.flatW x).getD k 0#64, BitVec.ofNat 64 ((PvFlat.tix x).getD k 0)]).length = 2 * x.c := by
     rw [length_flatMap_range _ (fun _ => 2) (fun _ _ => rfl), S_const]
-  rw [List.getD_eq_getElem?_getD, List.getElem?_append_left (by omega), ← List.getD_eq_getElem?_getD]
+  rw [List.getD_eq_getElem?_getD, List.getElem?_append_left (by lia), ← List.getD_eq_getElem?_getD]
   have := getD_flatMap_range (fun k => [(PvFlat.flatW x).getD k 0#64, BitVec.ofNat 64 ((PvFlat.tix x).getD k 0)])
-    (fun _ => 2) 0#64 (n := x.c) (fun _ _ => rfl) hk (j := 0) (by omega)
+    (fun _ => 2) 0#64 (n := x.c) (fun _ _ => rfl) hk (j := 0) (by lia)
   rw [S_const, Nat.add_zero] at this
   rw [this]; rfl
 
@@ -118,7 +118,7 @@ theorem validate_core {p : PState} {tys : List IndTypeRec} {cts : List IndCtorRe
     simp only at hn hl
     subst hn hl
     refine ⟨ord.toList, he, by simp [hsz], fun k hk => ?_⟩
-    obtain ⟨y, h1, hy, h2, h3⟩ := hent k (by omega)
+    obtain ⟨y, h1, hy, h2, h3⟩ := hent k (by lia)
     exact ⟨y, h1, hy, h2, by rw [Array.getElem?_toList]; exact h3⟩
   obtain ⟨⟨hTlen, hT⟩, ⟨hClen, hCt⟩, ⟨hRlen, hRc⟩, hiw, hlw⟩ := hv
   have hnpd : (tys.map (·.numParams)).head?.getD 0 = nPdOf tys := rfl
@@ -157,7 +157,7 @@ theorem validate_core {p : PState} {tys : List IndTypeRec} {cts : List IndCtorRe
   have hS : S (fun i => wn IW (o + 20 * i + 4)) tys.length = cts.length := by
     have := hFl.1
     rw [hFW, length_flatMap_range _ (fun i => wn IW (o + 20 * i + 4)) (fun i hi => by
-      have := hbC i hi; simp only [List.length_take, List.length_drop]; omega)] at this
+      have := hbC i hi; simp only [List.length_take, List.length_drop]; lia)] at this
     exact this
   unfold validateIndH
   simp only [hnpd, hU, hF, hN, Bool.false_eq_true, ↓reduceIte, hTN, hTT, hLst, hCN, ok_bind, hNd, hFlen,
@@ -203,7 +203,7 @@ theorem validate_core {p : PState} {tys : List IndTypeRec} {cts : List IndCtorRe
       obtain ⟨y, hy1, hcidx, hind, len, hlen, hnf⟩ := hC i hi' j hj'
       have hk : S (fun i => wn IW (o + 20 * i + 4)) i + j < cts.length := by
         have := S_lt (fun i => wn IW (o + 20 * i + 4)) hi'
-        rw [hS] at this; omega
+        rw [hS] at this; lia
       have hfw : FW.getD (S (fun i => wn IW (o + 20 * i + 4)) i + j) 0#64 = LW.getD (olsC.getD i 0 + j) 0#64 := by
         rw [hFW]; exact flatW_getD hbC hi' hj'
       have htx : TX.getD (S (fun i => wn IW (o + 20 * i + 4)) i + j) 0 = i := by
@@ -244,11 +244,11 @@ theorem validate_core {p : PState} {tys : List IndTypeRec} {cts : List IndCtorRe
           rw [hnew]
           refine ⟨y, hy1, hy, by rw [htx]; exact hi', by rw [htx]⟩
         · simp only [hke, ↓reduceIte]
-          exact hs2.2.2 k (by omega)
+          exact hs2.2.2 k (by lia)
       simp only [List.getElem_map, List.getElem_range, hli, List.getElem?_toArray, List.getElem?_eq_getElem hy]
       have hsz : (s2.1.push (cts[y], wn IW (o + 20 * i + 10))).size =
           S (fun i => wn IW (o + 20 * i + 4)) i + (j + 1) := by
-        rw [Array.size_push, hnew]; omega
+        rw [Array.size_push, hnew]; lia
       rcases hcx : cts[y].cidx with _ | ci <;> rcases hix : cts[y].induct with _ | iw
       · simp only [hs2.1, hty, hlen, hnf', ok_bind, beq_self_eq_true, ↓reduceIte]
         exact ⟨_, rfl, _, rfl, rfl, hsz, hstep⟩
@@ -346,7 +346,7 @@ theorem validate_link {p : PState} {tys : List IndTypeRec} {cts : List IndCtorRe
     rw [show PvFlat.flatW (xFlat lr LR S ob OW ib IW o tys.length cts.length lb LW olsC) =
         (List.range tys.length).flatMap (fun i => (LW.drop (olsC.getD i 0)).take (wn IW (o + 20 * i + 4)))
         from rfl, length_flatMap_range _ (fun i => wn IW (o + 20 * i + 4)) (fun i hi => by
-      have := (hof.ctorsT i hi).2; simp only [List.length_take, List.length_drop]; omega)] at this
+      have := (hof.ctorsT i hi).2; simp only [List.length_take, List.length_drop]; lia)] at this
     exact this
   refine validate_core (PvFlat.flatW (xFlat lr LR S ob OW ib IW o tys.length cts.length lb LW olsC))
     (PvFlat.tix (xFlat lr LR S ob OW ib IW o tys.length cts.length lb LW olsC))
@@ -356,7 +356,7 @@ theorem validate_link {p : PState} {tys : List IndTypeRec} {cts : List IndCtorRe
   obtain ⟨y, h1, h2, h3, len, h4, h5⟩ := hC i hi j hj
   have hk : ValLink.S (fun i => wn IW (o + 20 * i + 4)) i + j < cts.length := by
     have := S_lt (fun i => wn IW (o + 20 * i + 4)) hi
-    rw [hS] at this; omega
+    rw [hS] at this; lia
   refine ⟨y, ?_, h2, h3, len, h4, h5⟩
   rw [← ordOut_getD (xFlat lr LR S ob OW ib IW o tys.length cts.length lb LW olsC) hk]
   exact h1

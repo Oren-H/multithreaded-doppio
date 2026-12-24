@@ -26,7 +26,7 @@ theorem numIn_cases {ctx : List Handle} (hc : ctx = []) (h i : Nat) : numIn ctx 
   · exact Or.inl (numIn_nil hi)
   · refine Or.inr ⟨hi, ?_⟩
     simp only [numIn, Nat.not_lt.mpr hi, if_false, List.idxOf?_nil]
-    omega
+    lia
 
 /-- The header's fvar cutoff is sound: a cut term has no fvar. -/
 theorem fvCut_hasFvar {st : Store} (hwf : st.WF) {h : Handle} {E : Expr}
@@ -37,7 +37,7 @@ theorem fvCut_hasFvar {st : Store} (hwf : st.WF) {h : Handle} {E : Expr}
 theorem fvarRange_le_of_fvr8R {e : Expr} (h : fvr8R e = false) : e.fvarRange ≤ 8 := by
   induction e with
   | lit l => cases l <;> simp [Expr.fvarRange]
-  | _ => simp_all [fvr8R, Expr.fvarRange] <;> omega
+  | _ => simp_all [fvr8R, Expr.fvarRange] <;> lia
 
 theorem fvrOf_range {st : Store} {h : Handle} {E : Expr} (hctx : st.ctx = []) (hd : st.decodeE h = some E)
     (hc : fvrOf st h = false) : E.fvarRange ≤ 8 := by
@@ -55,7 +55,7 @@ theorem absCut_range {st : Store} (hctx : st.ctx = []) (hwf : st.WF) {h : Handle
     exact Nat.zero_le _
   · simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true'] at h2
     have hr := fvrOf_range hctx hd h2.2
-    omega
+    lia
 
 /-! ## `abstract1` -/
 
@@ -93,7 +93,7 @@ theorem abs1Go_spec {useMemo : MemoPolicy} {d : Nat} (h29 : d < 2 ^ 29) :
     exact WalkRes.cast (by simp [Expr.abstract1]) (WalkRes.refl hi hd)
   | fvar idx T =>
     obtain ⟨i, ty, hcode, hv, -, -⟩ := decodeE_fvar_inv hd
-    have hiff : idx = d ↔ i = d := by have := numIn_cases hi.q h i; rw [← hcode] at this; omega
+    have hiff : idx = d ↔ i = d := by have := numIn_cases hi.q h i; rw [← hcode] at this; lia
     simp only [hv] at hrun
     split at hrun
     · rename_i heq
@@ -177,7 +177,7 @@ theorem abs1W_spec {useMemo : MemoPolicy} {st st' : Store} {e r : Handle} {E : E
       obtain ⟨r₀, w⟩ := p
       rw [hq] at hrun
       cases hrun
-      obtain ⟨hi, hx, hr⟩ := abs1Go_spec (by omega) e k { st := st } E _ _ (HWalkInv.empty hwf hctx) he hq
+      obtain ⟨hi, hx, hr⟩ := abs1Go_spec (by lia) e k { st := st } E _ _ (HWalkInv.empty hwf hctx) he hq
       exact ⟨hi.wf, hx, hr⟩
   · cases hrun
 
@@ -189,7 +189,7 @@ abbrev SAbsR (d k : Nat) : Expr → Nat → Expr := fun K c => K.abstractRange d
 /-- An empty range abstracts nothing (con-leche's `abstractRange_zero`, proof text repeated). -/
 theorem abstractRange_zero' : ∀ (e : Expr) (d c : Nat), e.abstractRange d 0 c = e := by
   intro e
-  induction e <;> intro d c <;> simp_all [Expr.abstractRange] <;> omega
+  induction e <;> intro d c <;> simp_all [Expr.abstractRange] <;> lia
 
 /-- con-leche's `abstractRange` leaves an fvar-free term unchanged. -/
 theorem abstractRange_cut {E : Expr} {d k c : Nat} (h : E.hasFvar = false) :
@@ -229,11 +229,11 @@ theorem absRangeGo_spec {useMemo : MemoPolicy} {d k : Nat} (h29 : d + k ≤ 2 ^ 
     simp only [hv] at hrun
     split at hrun
     · rename_i heq
-      obtain rfl : idx = i := by omega
+      obtain rfl : idx = i := by lia
       exact WalkRes.cast (by simp [Expr.abstractRange, heq]) (walk_intern_bvar walkMono_closed hi hrun)
     · rename_i hne
       cases hrun
-      have hne' : ¬(d ≤ idx ∧ idx < d + k) := by omega
+      have hne' : ¬(d ≤ idx ∧ idx < d + k) := by lia
       exact WalkRes.cast (by simp [Expr.abstractRange, hne']) (WalkRes.refl hi hd)
   | sort u =>
     obtain ⟨uh, hv, -, -⟩ := decodeE_sort_inv hd
@@ -318,7 +318,7 @@ theorem absRangeW_spec {useMemo : MemoPolicy} {st st' : Store} {e r : Handle} {E
       obtain ⟨r₀, w⟩ := p
       rw [hq] at hrun
       cases hrun
-      obtain ⟨hi, hx, hr⟩ := absRangeGo_spec (by omega) e c { st := st } E _ _ (HWalkInv.empty hwf hctx) he hq
+      obtain ⟨hi, hx, hr⟩ := absRangeGo_spec (by lia) e c { st := st } E _ _ (HWalkInv.empty hwf hctx) he hq
       exact ⟨hi.wf, hx, hr⟩
   · cases hrun
 

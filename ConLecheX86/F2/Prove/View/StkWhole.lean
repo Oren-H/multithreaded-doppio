@@ -115,12 +115,12 @@ theorem keptCellsW_head (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S B : BitV
 /-- The kept memo field's cells without the counts' and the masks' tables and without the single words. -/
 def memNT (S : BitVec 64) (m : ConLecheX86.F2.Prove.Kept.MemoTable.TblImg) : SepProp :=
   TblHead.tblHead S m ∗ TblHead.tblLow S m ∗ FrLpu.cells S m.fr.lpu ∗ FrLx.cells S m.fr.lx ∗ FrWsc.cells S m.fr.wsc ∗ FrLlq.cells S m.fr.llq ∗
-    FrPwm.cells S m.fr.pwm ∗ FrXs.stkCells S m.fr.xs ∗ FrCtx.cells S m.fr.ctx ∗ FrAsk.cells S m.fr.ask ∗ FrHome.cells S m.fr.home ∗ FrLater.cells S m.fr.later
+    FrPwm.cells S m.fr.pwm ∗ FrXs.stkCells S m.fr.xs ∗ FrCtx.cells S m.fr.ctx ∗ FrAsk.cells S m.fr.ask ∗ FrHome.cells S m.fr.home ∗ FrLater.cells S m.fr.later ∗ ((S + 3888#64) ↦₃₂ m.fr.len)
 
 /-- The kept memo field's cells without the counts' table. -/
 def memNC (S : BitVec 64) (m : ConLecheX86.F2.Prove.Kept.MemoTable.TblImg) : SepProp :=
   TblHead.tblHead S m ∗ TblHead.tblLow S m ∗ FrLpu.cells S m.fr.lpu ∗ FrLx.cells S m.fr.lx ∗ FrWsc.cells S m.fr.wsc ∗ FrLlq.cells S m.fr.llq ∗
-    FrPwm.cells S m.fr.pwm ∗ FrXs.maskCells S m.fr.xs ∗ HmW.cells S m.fr.xs.w ∗ FrXs.stkCells S m.fr.xs ∗ FrCtx.cells S m.fr.ctx ∗ FrAsk.cells S m.fr.ask ∗ FrHome.cells S m.fr.home ∗ FrLater.cells S m.fr.later
+    FrPwm.cells S m.fr.pwm ∗ FrXs.maskCells S m.fr.xs ∗ HmW.cells S m.fr.xs.w ∗ FrXs.stkCells S m.fr.xs ∗ FrCtx.cells S m.fr.ctx ∗ FrAsk.cells S m.fr.ask ∗ FrHome.cells S m.fr.home ∗ FrLater.cells S m.fr.later ∗ ((S + 3888#64) ↦₃₂ m.fr.len)
 
 /-- The kept memo field's cells without the masks' table. -/
 def memNM (S : BitVec 64) (m : ConLecheX86.F2.Prove.Kept.MemoTable.TblImg) : SepProp := memNT S m ∗ FrXs.cntCells S m.fr.xs ∗ HmW.cells S m.fr.xs.w
@@ -131,7 +131,7 @@ def memNSw (S : BitVec 64) (m : ConLecheX86.F2.Prove.Kept.MemoTable.TblImg) : Se
 /-- The kept memo field's cells without the table of the states met before and its address. -/
 def memNA (S : BitVec 64) (m : ConLecheX86.F2.Prove.Kept.MemoTable.TblImg) : SepProp :=
   TblHead.tblHead S m ∗ TblHead.tblLow S m ∗ FrLpu.cells S m.fr.lpu ∗ FrLx.cells S m.fr.lx ∗ FrWsc.cells S m.fr.wsc ∗ FrLlq.cells S m.fr.llq ∗
-    FrPwm.cells S m.fr.pwm ∗ FrXs.cells S m.fr.xs ∗ FrCtx.cells S m.fr.ctx ∗ FrHome.cells S m.fr.home ∗ FrLater.cells S m.fr.later
+    FrPwm.cells S m.fr.pwm ∗ FrXs.cells S m.fr.xs ∗ FrCtx.cells S m.fr.ctx ∗ FrHome.cells S m.fr.home ∗ FrLater.cells S m.fr.later ∗ ((S + 3888#64) ↦₃₂ m.fr.len)
 
 omit [XHost] in
 theorem tblAll_eq_ask (S : BitVec 64) (m : ConLecheX86.F2.Prove.Kept.MemoTable.TblImg) :
@@ -168,7 +168,7 @@ def ctxNW (S : BitVec 64) (f : FrCtx.Img) : SepProp := ((S + 3672#64) ↦₆₄ 
 /-- The kept memo field's cells without the explicit stack and without the eight bytes at `S + 3712`. -/
 def memNW (S : BitVec 64) (m : ConLecheX86.F2.Prove.Kept.MemoTable.TblImg) : SepProp :=
   TblHead.tblHead S m ∗ TblHead.tblLow S m ∗ FrLpu.cells S m.fr.lpu ∗ FrLx.cells S m.fr.lx ∗ FrWsc.cells S m.fr.wsc ∗ FrLlq.cells S m.fr.llq ∗
-    FrPwm.cells S m.fr.pwm ∗ FrXs.tabCells S m.fr.xs ∗ ctxNW S m.fr.ctx ∗ FrAsk.cells S m.fr.ask ∗ FrHome.cells S m.fr.home ∗ FrLater.cells S m.fr.later
+    FrPwm.cells S m.fr.pwm ∗ FrXs.tabCells S m.fr.xs ∗ ctxNW S m.fr.ctx ∗ FrAsk.cells S m.fr.ask ∗ FrHome.cells S m.fr.home ∗ FrLater.cells S m.fr.later ∗ ((S + 3888#64) ↦₃₂ m.fr.len)
 
 omit [XHost] in
 theorem tblNS_word (S : BitVec 64) (m : ConLecheX86.F2.Prove.Kept.MemoTable.TblImg) : TblHead.tblNS S m = (memNW S m ∗ memRegion (S + 3712#64) 8) := by
@@ -276,7 +276,7 @@ def wholeStk (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (L : ConLe
   accA := fun {_ _ k} h => by
     obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, ha, -⟩ := h
     refine ⟨?_, ha.2.1⟩
-    have e : 4 * (k.mem.fr.ask.us).length = 8 * k.mem.fr.ask.ws.length := by rw [FrAsk.Img.us, FrAsk.halves_length]; omega
+    have e : 4 * (k.mem.fr.ask.us).length = 8 * k.mem.fr.ask.ws.length := by rw [FrAsk.Img.us, FrAsk.halves_length]; lia
     rw [e]; exact ha.1
   accA_set := fun {S _ k us} h hl => by
     obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, t, f1, f2, f3, f4, f5, f6, f7, ha, fh⟩ := h

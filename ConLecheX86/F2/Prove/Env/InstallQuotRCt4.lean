@@ -65,21 +65,21 @@ theorem rc_t4 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (x : Args V) (R : S
   have hcap := (Nat.le_of_lt hen2.ews_cap)
   have hebg := hen2.eb_geom
   have h12N : u.regs.r12.toBitVec.toNat = x.d.db.toNat + 32 * x.j := by
-    rw [h12, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [h12, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hi1 : (u.regs.r12.toBitVec + 8#64 - x.d.db).toNat / 8 = 4 * x.j + 1 := by
-    rw [h12]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [h12]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   delta rcPD rcMem F1.Decl.DeclCells
   xrun hk
   xcut (.rcopy sl (recCI x.q x.cv (x.wk.get .quotMkName) lp rhs) st' img' vic
     (rcEws x.e.ews x.e.et ((x.cv.lps.length + 2) / 2) x.cv.name x.cv.type (recN x.q) (x.wk.get .quotMkName) rhs lp))
   · refine ⟨⟨hsp, ⟨h14, h15, hdf, hkept⟩, hal, hstk, hst, hacc, hq, hr, h12, h13⟩, hsl, hqa, rfl, hok', hvok', hvac,
-      hgr2, hen2, hdecl, rhs, lp, rfl, hrhs, hlp32, by omega, ?_⟩
+      hgr2, hen2, hdecl, rhs, lp, rfl, hrhs, hlp32, by lia, ?_⟩
     unfold CopyRegs
     refine ⟨rfl, rfl, ?_, ?_, rc_ews_len .., rc_ews_agree _ _ _ _ _ _ _ _ _,
-      rc_ews_rec _ _ _ _ _ _ _ _ _ (by omega), by omega, ?_⟩
+      rc_ews_rec _ _ _ _ _ _ _ _ _ (by lia), by lia, ?_⟩
     · have hc := congrArg BitVec.toNat hcnt
       simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at hc ⊢
-      omega
+      lia
     · simp
     · intro j hj
       simp at hj

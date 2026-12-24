@@ -108,7 +108,7 @@ theorem lets_leaf {n : Nat} {t : Handle} {vs : Array Handle} {σ : RState} (hs :
   obtain ⟨hl, hs⟩ := hs
   rcases hs with hs | hs
   · subst hs
-    rw [show peelFuel - (peelFuel + 1 - 1) = 0 by omega]
+    rw [show peelFuel - (peelFuel + 1 - 1) = 0 by lia]
     rfl
   · obtain ⟨v, hv⟩ := Option.isSome_iff_exists.1 hl
     cases h : peelFuel - (n - 1) with

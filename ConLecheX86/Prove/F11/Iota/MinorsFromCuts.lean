@@ -34,7 +34,7 @@ variable [XHost] (T : TierI)
 
 omit [XHost] in
 theorem round8_4n (n : Nat) : round8 (4 * n) = 8 * ((n + 1) / 2) := by
-  unfold round8; omega
+  unfold round8; lia
 
 omit [XHost] in
 theorem ent_conv {P A B Q : SepProp} (he : P ⊢ A ∗ Q) (hab : A ⊢ B) : P ⊢ B ∗ Q :=
@@ -51,7 +51,7 @@ omit [XHost] in
 theorem buf_cells (a : BitVec 64) (n : Nat) (h : 8 * ((n + 1) / 2) ≤ 2 ^ 64) :
     memRegion a (8 * ((n + 1) / 2)) ⊢ ∃∗ old : List (BitVec 32), ⌜old.length = 2 * ((n + 1) / 2)⌝ ∗
       X86WP.Heap.pointsToWords32 a old := by
-  rw [show 8 * ((n + 1) / 2) = 4 * (2 * ((n + 1) / 2)) by omega]
-  exact memRegion_words32 _ a (by omega)
+  rw [show 8 * ((n + 1) / 2) = 4 * (2 * ((n + 1) / 2)) by lia]
+  exact memRegion_words32 _ a (by lia)
 
 end ConLecheX86.Prove.F11.Iota.MinorsFrom

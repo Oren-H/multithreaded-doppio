@@ -27,7 +27,7 @@ theorem ib_param_levels_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib
     (paramLevelsG T nd).Meets 0 (Kraken.Labels.label! "ib_param_levels") := by
   have hk' : XInfixAt code k := ConLecheX86.F2.Prove.F11.Leaf.ParamLevelsCode.code_eq_text ▸ hk
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   simp only [paramLevelsG, rmC, KnotWords, LimitCell, FuelCell, TowerCell, BitVec.sub_zero, memRegion_zero,
     emp_sepConj] at hmem
@@ -35,7 +35,7 @@ theorem ib_param_levels_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib
     (fun
       | .entry => r_entry T nd hk' hnd x R ra t
       | .loop σm xm φm us lw =>
-        r_loop T nd hk' c c (by omega) (by omega) hlp hll x R ra t σm xm φm us lw)
+        r_loop T nd hk' c c (by lia) (by lia) hlp hll x R ra t σm xm φm us lw)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
 
 end ConLecheX86.F2.Prove.F11.Leaf.ParamLevels

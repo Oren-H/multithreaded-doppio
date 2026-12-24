@@ -33,7 +33,7 @@ omit [XHost] in
 theorem rd_keyU {P F : SepProp} {a idx : BitVec 64} {us : List (BitVec 32)}
     (h : P ⊢ X86WP.Heap.pointsToWords32 a us ∗ F) (hb : idx.toNat + 2 < us.length) :
     X86WP.MemRd (Satisfies P) (a + idx * 4#64 + 4#64) .W64 (u64At us (idx.toNat + 1)) :=
-  MemRd.of_words32_ix_u64U (c := 4) rfl rfl rfl rfl h (by omega)
+  MemRd.of_words32_ix_u64U (c := 4) rfl rfl rfl rfl h (by lia)
 
 set_option maxHeartbeats 1000000 in
 /-- **A new node and its slot**: the arena's top stepped by three, the handle `rax` into the slot `rdx`, the header `r11d`
@@ -62,7 +62,7 @@ theorem wpS_hotPut {rest : Program} {Q : MachineData → Prop} {E : Int64 → Ma
   simp only [slots_eq] at h k
   refine wpS_conseq (fun _ hm => Satisfies.mono h hm) ?_
   simp only [List.cons_append, List.nil_append]
-  have aT := FixRun.acc_unit0 (n := 4) (idx := u.regs.rdx.toBitVec) hT (by omega)
+  have aT := FixRun.acc_unit0 (n := 4) (idx := u.regs.rdx.toBitVec) hT (by lia)
   xstep 4
   exact wpS_conseq (fun _ hm => Satisfies.mono (by xent) hm) (k _)
 

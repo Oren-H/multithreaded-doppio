@@ -28,7 +28,7 @@ def CbAns (fe : EnvV) (st : Store) (e : EnvImg) (nm : Handle) (s : MachineData) 
 
 omit [XHost] in
 theorem cb_sub8 (r : BitVec 64) (h : 8 ≤ r.toNat) : (r - 8#64).toNat = r.toNat - 8 := by
-  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 end Find
 
@@ -41,11 +41,11 @@ theorem cb_eq_of {P Q : SepProp} (h1 : P ⊢ Q) (h2 : Q ⊢ P) : P = Q :=
 
 theorem cb_sw_low (w : BitVec 64) : (BitVec.setWidth 64 (BitVec.setWidth 32 w)).toNat = fld w 0 32 := by
   simp only [BitVec.toNat_setWidth, fld, Nat.pow_zero, Nat.div_one]
-  omega
+  lia
 
 theorem cb_sw_hi (w : BitVec 64) : (BitVec.setWidth 64 (BitVec.setWidth 32 (w >>> 32))).toNat = fld w 32 32 := by
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, fld]
-  omega
+  lia
 
 /-! ## The model's clause -/
 

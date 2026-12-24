@@ -35,17 +35,18 @@ structure FrImg where
   ask : FrAsk.Img
   home : FrHome.Img
   later : FrLater.Img
+  len : BitVec 32
   deriving Inhabited
 
 /-- Its cells at the state block `S`. -/
 def frCells (S : BitVec 64) (f : FrImg) : SepProp :=
   FrLpu.cells S f.lpu ∗ FrLx.cells S f.lx ∗ FrWsc.cells S f.wsc ∗ FrLlq.cells S f.llq ∗ FrPwm.cells S f.pwm ∗
-    FrXs.cells S f.xs ∗ FrCtx.cells S f.ctx ∗ FrAsk.cells S f.ask ∗ FrHome.cells S f.home ∗ FrLater.cells S f.later
+    FrXs.cells S f.xs ∗ FrCtx.cells S f.ctx ∗ FrAsk.cells S f.ask ∗ FrHome.cells S f.home ∗ FrLater.cells S f.later ∗ ((S + 3888#64) ↦₃₂ f.len)
 
 /-- The tenants' cells without the explicit stack's. -/
 def frCellsNS (S : BitVec 64) (f : FrImg) : SepProp :=
   FrLpu.cells S f.lpu ∗ FrLx.cells S f.lx ∗ FrWsc.cells S f.wsc ∗ FrLlq.cells S f.llq ∗ FrPwm.cells S f.pwm ∗
-    FrXs.tabCells S f.xs ∗ FrCtx.cells S f.ctx ∗ FrAsk.cells S f.ask ∗ FrHome.cells S f.home ∗ FrLater.cells S f.later
+    FrXs.tabCells S f.xs ∗ FrCtx.cells S f.ctx ∗ FrAsk.cells S f.ask ∗ FrHome.cells S f.home ∗ FrLater.cells S f.later ∗ ((S + 3888#64) ↦₃₂ f.len)
 
 /-- **The tenants' cells are the explicit stack's beside the rest.** -/
 theorem frCells_eq_stk (S : BitVec 64) (f : FrImg) : frCells S f = frCellsNS S f ∗ FrXs.stkCells S f.xs := by
@@ -55,7 +56,7 @@ theorem frCells_eq_stk (S : BitVec 64) (f : FrImg) : frCells S f = frCellsNS S f
 theorem frCells_noro (S : BitVec 64) (f : FrImg) : (frCells S f).NoRO :=
   NoRO.sepConj (FrLpu.cells_noro S f.lpu) (NoRO.sepConj (FrLx.cells_noro S f.lx)
     (NoRO.sepConj (FrWsc.cells_noro S f.wsc) (NoRO.sepConj (FrLlq.cells_noro S f.llq)
-      (NoRO.sepConj (FrPwm.cells_noro S f.pwm) (NoRO.sepConj (FrXs.cells_noro S f.xs) (NoRO.sepConj (FrCtx.cells_noro S f.ctx) (NoRO.sepConj (FrAsk.cells_noro S f.ask) (NoRO.sepConj (FrHome.cells_noro S f.home) (FrLater.cells_noro S f.later)))))))))
+      (NoRO.sepConj (FrPwm.cells_noro S f.pwm) (NoRO.sepConj (FrXs.cells_noro S f.xs) (NoRO.sepConj (FrCtx.cells_noro S f.ctx) (NoRO.sepConj (FrAsk.cells_noro S f.ask) (NoRO.sepConj (FrHome.cells_noro S f.home) (NoRO.sepConj (FrLater.cells_noro S f.later) (NoRO.pointsTo32 _ _))))))))))
 
 /-- The place a knot call keeps. -/
 def FrSame (a b : FrImg) : Prop :=
@@ -69,12 +70,12 @@ def FrOK (fe : EnvV) (σ : RState) (f : FrImg) : Prop :=
 
 /-- The image the flush's zero side leaves. -/
 def frZero (f : FrImg) : FrImg :=
-  ⟨FrLpu.zero f.lpu, FrLx.zero f.lx, FrWsc.zero f.wsc, FrLlq.zero f.llq, FrPwm.zero f.pwm, FrXs.zero f.xs, FrCtx.zero f.ctx, FrAsk.zero f.ask, f.home, FrLater.zero f.later⟩
+  ⟨FrLpu.zero f.lpu, FrLx.zero f.lx, FrWsc.zero f.wsc, FrLlq.zero f.llq, FrPwm.zero f.pwm, FrXs.zero f.xs, FrCtx.zero f.ctx, FrAsk.zero f.ask, f.home, FrLater.zero f.later, f.len⟩
 
 /-- The image at the entry: PWM's base `pb` (the value the entry layout writes at `S + 1576`), the explicit stack from
 `xb` to `xl` (the values it writes at `S + 680` and `S + 688`), the table of the states met before at `ab` (the value it writes at `S + 3688`), the pairs' second home at `hb` (the value it writes at `S + 3864`). -/
 def frEntry (pb xb xl ab hb : BitVec 64) : FrImg :=
-  ⟨FrLpu.entry, FrLx.entry, FrWsc.entry, FrLlq.entry, FrPwm.entry pb, FrXs.entry xb xl, FrCtx.entry, FrAsk.entry ab, FrHome.entry hb, FrLater.entry⟩
+  ⟨FrLpu.entry, FrLx.entry, FrWsc.entry, FrLlq.entry, FrPwm.entry pb, FrXs.entry xb xl, FrCtx.entry, FrAsk.entry ab, FrHome.entry hb, FrLater.entry, 0#32⟩
 
 theorem FrSame.refl (f : FrImg) : FrSame f f :=
   ⟨FrLpu.Same.refl _, FrLx.Same.refl _, FrWsc.Same.refl _, FrLlq.Same.refl _, FrPwm.Same.refl _, FrXs.Same.refl _, FrCtx.Same.refl _, FrAsk.Same.refl _, FrHome.Same.refl _, FrLater.Same.refl _⟩
@@ -260,10 +261,6 @@ theorem ctx_entry_cells (S : BitVec 64) : FrLpu.ctxWords S ∗ FrCtx.entryExtra 
   rw [FrLpu.words64_zero_halves, show 2 * 131072 = FrCtx.CTX_WORDS from FrCtx.CTX_WORDS_eq.symm]
   exact FrCtx.cells_entry S
 
-/-- **The carve's step at the front's post**: the zero areas of the counts' and the masks' tables, the entry's zero bytes of the free range, of
-the two tables and of the third memo table, with LX's base word, PWM's zero table at its base `pb` with PWM's two words, the open context's zero words, the single words' and the zero table
-of the states met before at its base `ab` with its word and the zero area of the pairs' second home at its base `hb` with its three words and the zero words of the questions asked later are the entry image's cells without the explicit stack's, the tags' zero words and the third memo table's;
-what no tenant names goes to `anyHeap`. -/
 theorem fr_entry_cells (S pb xb xl ab hb : BitVec 64) :
     zeroAreas S [(ConLecheX86.Hand.Prove.F0.CellsLayout.W_LVCNT, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LVCNT_BYTES),
         (ConLecheX86.Hand.Prove.F0.CellsLayout.W_FMASK, ConLecheX86.Hand.Prove.F0.CellsLayout.C_FMASK_BYTES)] ∗
@@ -272,18 +269,18 @@ theorem fr_entry_cells (S pb xb xl ab hb : BitVec 64) :
         ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES), (2490368, 147456)] ∗ FrLx.entryExtra S) ∗
       ((pb ↦₆₄* List.replicate FrPwm.PWM_WORDS 0#64) ∗ FrPwm.entryExtra S pb)) ∗ (FrCtx.entryExtra S ∗ FrXs.entryExtra S) ∗
       (((ab ↦₆₄* List.replicate FrAsk.ASK_WORDS 0#64) ∗ FrAsk.entryExtra S ab) ∗ ((hb ↦₆₄* List.replicate FrHome.HOME_WORDS 0#64) ∗ FrHome.entryExtra S hb) ∗
-        FrLater.entryZ S) ⊢
+        FrLater.entryZ S ∗ ((S + 3888#64) ↦₃₂ 0#32)) ⊢
       (frCellsNS S (frEntry pb xb xl ab hb) ∗ FrLpu.tagWords S ∗ longWords S) ∗ anyHeap := by
   refine entails_trans (sepConj_mono_right (sepConj_mono (sepConj_mono (fr4_entry_cells S) (FrPwm.cells_entry S pb))
-    (sepConj_mono_right (sepConj_mono (FrAsk.cells_entry S ab) (sepConj_mono (FrHome.cells_entry S hb) (FrLater.cells_entry S)))))) ?_
+    (sepConj_mono_right (sepConj_mono (FrAsk.cells_entry S ab) (sepConj_mono (FrHome.cells_entry S hb) (sepConj_mono_left (FrLater.cells_entry S))))))) ?_
   refine entails_trans (Entails.of_eq ((fun Z P C E K => by ac_rfl : ∀ Z P C E K : SepProp, Z ∗ P ∗ (C ∗ E) ∗ K = (Z ∗ E) ∗ P ∗ C ∗ K) _ _ _ _ _)) ?_
   rw [FrXs.cnt_entry S xb xl]
   refine entails_trans (Entails.of_eq (show FrXs.tabCells S (FrXs.entry xb xl) ∗
       ((((FrLpu.cells S FrLpu.entry ∗ FrLx.cells S FrLx.entry ∗
       FrWsc.cells S FrWsc.entry ∗ FrLlq.cells S FrLlq.entry) ∗ FrLpu.tagWords S ∗ FrLpu.ctxWords S ∗ longWords S) ∗ anyHeap) ∗
-        (FrPwm.cells S (FrPwm.entry pb) ∗ anyHeap)) ∗ FrCtx.entryExtra S ∗ ((FrAsk.cells S (FrAsk.entry ab) ∗ anyHeap) ∗ (FrHome.cells S (FrHome.entry hb) ∗ anyHeap) ∗ (FrLater.cells S FrLater.entry ∗ anyHeap)) =
+        (FrPwm.cells S (FrPwm.entry pb) ∗ anyHeap)) ∗ FrCtx.entryExtra S ∗ ((FrAsk.cells S (FrAsk.entry ab) ∗ anyHeap) ∗ (FrHome.cells S (FrHome.entry hb) ∗ anyHeap) ∗ (FrLater.cells S FrLater.entry ∗ anyHeap) ∗ ((S + 3888#64) ↦₃₂ 0#32)) =
       (FrLpu.ctxWords S ∗ FrCtx.entryExtra S) ∗ (FrXs.tabCells S (FrXs.entry xb xl) ∗ (FrLpu.cells S FrLpu.entry ∗ FrLx.cells S FrLx.entry ∗
-      FrWsc.cells S FrWsc.entry ∗ FrLlq.cells S FrLlq.entry) ∗ FrPwm.cells S (FrPwm.entry pb) ∗ FrAsk.cells S (FrAsk.entry ab) ∗ FrHome.cells S (FrHome.entry hb) ∗ FrLater.cells S FrLater.entry ∗ FrLpu.tagWords S ∗
+      FrWsc.cells S FrWsc.entry ∗ FrLlq.cells S FrLlq.entry) ∗ FrPwm.cells S (FrPwm.entry pb) ∗ FrAsk.cells S (FrAsk.entry ab) ∗ FrHome.cells S (FrHome.entry hb) ∗ FrLater.cells S FrLater.entry ∗ ((S + 3888#64) ↦₃₂ 0#32) ∗ FrLpu.tagWords S ∗
       longWords S) ∗ (anyHeap ∗ anyHeap ∗ anyHeap ∗ anyHeap ∗ anyHeap) by
     ac_rfl)) ?_
   refine entails_trans (sepConj_mono_left (ctx_entry_cells S)) ?_
@@ -316,7 +313,7 @@ theorem FrAcc.entry {S pb xb xl ab hb' : BitVec 64} (hw : WrOK S ConLecheX86.Han
     (hxend : xl.toNat + 134217728 ≤ 2 ^ 64) (haw : WrOK ab 33554432) (haal : ab.toNat % 8 = 0) (hhw : WrOK hb' (8 * FrHome.HOME_WORDS)) :
     FrAcc S (frEntry pb xb xl ab hb') := by
   have pre : ∀ n, n ≤ ConLecheX86.Hand.Prove.F0.CellsLayout.CELLS_END → WrOK S n := fun n hn => by
-    have := WrOK.sub hw 0 n (by omega)
+    have := WrOK.sub hw 0 n (by lia)
     simpa using this
   have h1 : FrLpu.tbl2Off + 8 * FrLpu.tbl2Words ≤ ConLecheX86.Hand.Prove.F0.CellsLayout.CELLS_END := by decide
   have h2 : FrLx.WIN_BASE + 8 * FrLx.WIN_WORDS ≤ ConLecheX86.Hand.Prove.F0.CellsLayout.CELLS_END := by decide
@@ -328,8 +325,8 @@ theorem FrAcc.entry {S pb xb xl ab hb' : BitVec 64} (hw : WrOK S ConLecheX86.Han
   have h8 : 67108864 ≤ ConLecheX86.Hand.Prove.F0.CellsLayout.CELLS_END := by decide
   have h6 : WrOK (FrAsk.rkBase S) 1048576 := WrOK.sub hw 56623104 1048576 (by decide)
   have h7 : WrOK (FrAsk.hotBase S) ConLecheX86.Hand.Prove.F0.CellsLayout.C_HOT_BYTES := WrOK.sub hw ConLecheX86.Hand.Prove.F0.CellsLayout.W_HOT _ (by decide)
-  exact ⟨FrLpu.Acc.entry (pre _ h1) (by omega) hal, FrLx.Acc.entry (pre _ h2) (by omega),
-    FrWsc.Acc.entry (pre _ h3) (by omega) hal, FrLlq.Acc.entry (pre _ h4) (by omega) hal, FrPwm.Acc.entry hpw hpal,
-    FrXs.Acc.entry hw hxle hxw hxlow hx8 hxend, FrCtx.Acc.entry (pre _ h5) (by omega), FrAsk.Acc.entry haw haal h6 h7, FrHome.Acc.entry hhw, FrLater.Acc.entry (pre _ h8) (by omega)⟩
+  exact ⟨FrLpu.Acc.entry (pre _ h1) (by lia) hal, FrLx.Acc.entry (pre _ h2) (by lia),
+    FrWsc.Acc.entry (pre _ h3) (by lia) hal, FrLlq.Acc.entry (pre _ h4) (by lia) hal, FrPwm.Acc.entry hpw hpal,
+    FrXs.Acc.entry hw hxle hxw hxlow hx8 hxend, FrCtx.Acc.entry (pre _ h5) (by lia), FrAsk.Acc.entry haw haal h6 h7, FrHome.Acc.entry hhw, FrLater.Acc.entry (pre _ h8) (by lia)⟩
 
 end ConLecheX86.F2.Prove.Kept.MemoTable

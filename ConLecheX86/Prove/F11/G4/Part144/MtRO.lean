@@ -52,6 +52,6 @@ theorem pointsTo64RO_halves (a v : BitVec 64) :
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
   · apply BitVec.eq_of_toNat_eq
     simp only [BitVec.extractLsb'_toNat, Nat.shiftRight_eq_div_pow]
-    omega
+    lia
 
 end ConLecheX86.Prove.F11.G4.Part144

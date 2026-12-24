@@ -70,7 +70,7 @@ theorem go_lam_run {st st1 st2 st3 : Store} {h ty b ty' b' r : Handle} {d : Nat}
     (h2 : instRevEnterF2 memoNever args n k b (d + 1) { st := st1 } = some (b', { st := st2 }))
     (hm : st2.mkLam2 ty' b' = some (r, st3)) :
     instRevGoF2 memoNever args n k h d { st := st } = some (r, { st := st3 }) :=
-  go_lam_runE hv ht hb (by omega) h1 h2 hm
+  go_lam_runE hv ht hb (by lia) h1 h2 hm
 
 theorem go_forallE_runE {st st1 st2 st3 : Store} {h ty b ty' b' r : Handle} {d : Nat}
     (hv : st.viewE? h = some (.forallE ty b)) (ht : ty < h) (hb : b < h) (hdl : d < satLbr)
@@ -93,7 +93,7 @@ theorem go_forallE_run {st st1 st2 st3 : Store} {h ty b ty' b' r : Handle} {d : 
     (h2 : instRevEnterF2 memoNever args n k b (d + 1) { st := st1 } = some (b', { st := st2 }))
     (hm : st2.mkForallE2 ty' b' = some (r, st3)) :
     instRevGoF2 memoNever args n k h d { st := st } = some (r, { st := st3 }) :=
-  go_forallE_runE hv ht hb (by omega) h1 h2 hm
+  go_forallE_runE hv ht hb (by lia) h1 h2 hm
 
 theorem go_letE_runE {st st1 st2 st3 st4 : Store} {h ty x b ty' x' b' r : Handle} {d : Nat}
     (hv : st.viewE? h = some (.letE ty x b)) (ht : ty < h) (hx : x < h) (hb : b < h) (hdl : d < satLbr)
@@ -119,7 +119,7 @@ theorem go_letE_run {st st1 st2 st3 st4 : Store} {h ty x b ty' x' b' r : Handle}
     (h3 : instRevEnterF2 memoNever args n k b (d + 1) { st := st2 } = some (b', { st := st3 }))
     (hm : st3.mkLetE2 ty' x' b' = some (r, st4)) :
     instRevGoF2 memoNever args n k h d { st := st } = some (r, { st := st4 }) :=
-  go_letE_runE hv ht hx hb (by omega) h1 h2 h3 hm
+  go_letE_runE hv ht hx hb (by lia) h1 h2 h3 hm
 
 theorem go_proj_run {st st1 st2 : Store} {h sn e e' r : Handle} {i d : Nat}
     (hv : st.viewE? h = some (.proj sn i e)) (he : e < h)
@@ -143,7 +143,7 @@ theorem go_bvar_below {st : Store} {h : Handle} {i d : Nat} (hv : st.viewE? h = 
 /-- A bound variable at or above the live prefix: lowered by `k` (`st_mk_bvar(i - k)`). -/
 theorem go_bvar_lower {st st' : Store} {h r : Handle} {i d : Nat}
     (hv : st.viewE? h = some (.bvar i)) (hj : ¬ i - d < k) (hm : st.mkBVar2 (i - k) = some (r, st'))
-    (hdi : d ≤ i := by omega) :
+    (hdi : d ≤ i := by lia) :
     instRevGoF2 memoNever args n k h d { st := st } = some (r, { st := st' }) := by
   rw [instRevGoF2]
   simp only [hv, if_neg (Nat.not_lt.mpr hdi), dif_neg hj]
@@ -157,11 +157,11 @@ theorem go_bvar_lower {st st' : Store} {h r : Handle} {i d : Nat}
 theorem go_bvar_arg {st : Store} {h w : Handle} {i d : Nat}
     (hv : st.viewE? h = some (.bvar i)) (hj : i - d < k) (hkn : k ≤ n) (hn : n ≤ args.size)
     (hw : args[n - 1 - (i - d)]? = some w) (hc : i - d = 0 ∨ lbrCut st w d = true)
-    (hdi : d ≤ i := by omega) :
+    (hdi : d ≤ i := by lia) :
     instRevGoF2 memoNever args n k h d { st := st } = some (w, { st := st }) := by
-  have hlt : i - d < n ∧ n ≤ args.size := ⟨by omega, hn⟩
-  have hw' : args[n - 1 - (i - d)]'(by omega) = w := by
-    rw [Array.getElem?_eq_getElem (by omega)] at hw; exact Option.some.inj hw
+  have hlt : i - d < n ∧ n ≤ args.size := ⟨by lia, hn⟩
+  have hw' : args[n - 1 - (i - d)]'(by lia) = w := by
+    rw [Array.getElem?_eq_getElem (by lia)] at hw; exact Option.some.inj hw
   rw [instRevGoF2]
   simp only [hv, if_neg (Nat.not_lt.mpr hdi), dif_pos hj, dif_pos hlt, hw']
   rcases hc with h0 | hc
@@ -173,11 +173,11 @@ theorem go_bvar_reent {st st' : Store} {h w r : Handle} {i d : Nat}
     (hv : st.viewE? h = some (.bvar i)) (hj : i - d < k) (hkn : k ≤ n) (hn : n ≤ args.size)
     (hw : args[n - 1 - (i - d)]? = some w) (h0 : i - d ≠ 0) (hc : lbrCut st w d = false)
     (hr : instRevGoF2 memoNever args n (i - d) w d { st := st } = some (r, { st := st' }))
-    (hdi : d ≤ i := by omega) :
+    (hdi : d ≤ i := by lia) :
     instRevGoF2 memoNever args n k h d { st := st } = some (r, { st := st' }) := by
-  have hlt : i - d < n ∧ n ≤ args.size := ⟨by omega, hn⟩
-  have hw' : args[n - 1 - (i - d)]'(by omega) = w := by
-    rw [Array.getElem?_eq_getElem (by omega)] at hw; exact Option.some.inj hw
+  have hlt : i - d < n ∧ n ≤ args.size := ⟨by lia, hn⟩
+  have hw' : args[n - 1 - (i - d)]'(by lia) = w := by
+    rw [Array.getElem?_eq_getElem (by lia)] at hw; exact Option.some.inj hw
   rw [instRevGoF2]
   simp only [hv, if_neg (Nat.not_lt.mpr hdi), dif_pos hj, dif_pos hlt, hw']
   have hb : (decide (i - d = 0) || lbrCut st w d) = false := by simp [h0, hc]
@@ -194,7 +194,7 @@ theorem hdr_lbr {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {c : H
   have hh := (hok.arena.node c ent hent).1.lbr
   simp only [fld, hdrAt, BitVec.toNat_setWidth] at hh
   have hl := (img.us.getD c 0).isLt
-  rw [Nat.mod_eq_of_lt (by omega : (img.us.getD c 0).toNat < 2 ^ 64)] at hh
+  rw [Nat.mod_eq_of_lt (by lia : (img.us.getD c 0).toNat < 2 ^ 64)] at hh
   rw [hh]
   simp only [Store.lbr, Store.hdrD, Store.hdr?, hent, Option.map_some, Option.getD_some]
 

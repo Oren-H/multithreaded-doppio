@@ -44,10 +44,10 @@ theorem top5_of_getD {us us' : List (BitVec 32)} {j : Nat} (h : us'.getD j 0 = u
   unfold top5 hdrAt; rw [h]
 
 /-- Bit 11 is the lowest of the five. -/
-theorem fld11_of_5 (w : BitVec 64) : fld w 11 1 = fld w 11 5 % 2 := by unfold fld; omega
+theorem fld11_of_5 (w : BitVec 64) : fld w 11 1 = fld w 11 5 % 2 := by unfold fld; lia
 
 /-- The height class is the upper four of the five. -/
-theorem fld12_of_5 (w : BitVec 64) : fld w 12 4 = fld w 11 5 / 2 := by unfold fld; omega
+theorem fld12_of_5 (w : BitVec 64) : fld w 12 4 = fld w 11 5 / 2 := by unfold fld; lia
 
 theorem bit11_of_top5 {us us' : List (BitVec 32)} {j j' : Nat} (h : top5 us' j' = top5 us j) : bit11 us' j' = bit11 us j := by
   unfold bit11; rw [fld11_of_5, fld11_of_5]; unfold top5 at h; rw [h]
@@ -59,7 +59,7 @@ theorem top5_of {us us' : List (BitVec 32)} {j j' : Nat} (hb : bit11 us' j' = bi
   unfold bit11 at hb; unfold cls at hc; unfold top5
   rw [fld12_of_5, fld12_of_5] at hc
   rw [fld11_of_5, fld11_of_5, decide_eq_decide] at hb
-  omega
+  lia
 
 /-- **`Bit11W` reads bit 11 of the word and of the children only.** -/
 theorem Bit11W.congr {w w' : BitVec 64} {us us' : List (BitVec 32)} {v : Node}
@@ -101,7 +101,7 @@ theorem decide_fld11_false {w : BitVec 64} (h : w.toNat / 2048 % 2 = 0) : decide
   rw [decide_eq_false_iff_not]
   unfold fld
   simp only [Nat.reducePow]
-  omega
+  lia
 
 /-- The children `KidsOK` admits decode. -/
 theorem fvrKids_of_kidsOK {st : Store} {v : Node} (hk : st.KidsOK v) :
@@ -208,9 +208,9 @@ theorem fld5_and_not1024 (w : BitVec 64) : fld (w &&& ~~~1024#64) 11 5 = fld w 1
       show (w &&& ~~~1024#64).getLsbD (i + 11) = w.getLsbD (i + 11)
       rw [BitVec.getLsbD_and, BitVec.getLsbD_not]
       have : (1024#64).getLsbD (i + 11) = false := by
-        have : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 := by omega
+        have : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 := by lia
         rcases this with rfl | rfl | rfl | rfl | rfl <;> decide
-      rw [this, decide_eq_true (by omega : i + 11 < 64)]
+      rw [this, decide_eq_true (by lia : i + 11 < 64)]
       simp
     rw [h]
   · rw [decide_eq_false hi, Bool.false_and, Bool.false_and]
@@ -267,14 +267,14 @@ theorem top5_agree_below {st : Store} (hwf : st.WF) {us us' : List (BitVec 32)} 
     have h1 := hF c ent hent hcP
     have h2 := hF' c ent hent hcP
     rw [he] at hk h1 h2
-    have hK := hk.mono fun k hk' => ih k hk'.1 (by omega) hk'.2
+    have hK := hk.mono fun k hk' => ih k hk'.1 (by lia) hk'.2
     exact top5_of (Bit11W.bit_eq h1.1 h2.1 (hK.mono fun _ => bit11_of_top5)) (ClsW.cls_eq h1.2 h2.2 (hK.mono fun _ => cls_of_top5))
 
 /-! ## The way down by the height class -/
 
 /-- An expression node's class is at least 1. -/
 theorem ClsW.pos {w : BitVec 64} {us : List (BitVec 32)} {e : NodeE} (h : ClsW w us (.e e)) : 1 ≤ fld w 12 4 := by
-  cases e <;> simp only [ClsW] at h <;> omega
+  cases e <;> simp only [ClsW] at h <;> lia
 
 /-- **Where the class is below 15, each child that is an expression has a smaller one.** -/
 theorem ClsW.kid_lt {w : BitVec 64} {us : List (BitVec 32)} {v : Node} (h : ClsW w us v) (h15 : fld w 12 4 < 15) :
@@ -283,7 +283,7 @@ theorem ClsW.kid_lt {w : BitVec 64} {us : List (BitVec 32)} {v : Node} (h : ClsW
   all_goals simp only [ClsW, FvrKids] at h ⊢
   all_goals first
     | trivial
-    | omega
+    | lia
 
 /-- A step down in the store: from an expression node to one of its children that is an expression. -/
 def StepDown (st : Store) (h c : Handle) : Prop := ∃ ent, st.nodes[h]? = some ent ∧ ¬ FvrKids (fun k => k ≠ c) ent.node

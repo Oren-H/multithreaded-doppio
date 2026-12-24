@@ -48,7 +48,7 @@ theorem pairAt_inj {vs vs' : List Nat} (hv : ∀ v ∈ vs, v < 2 ^ 32) (hv' : �
   unfold pairAt at h
   have h1 := getD_lt hv j
   have h2 := getD_lt hv' j
-  omega
+  lia
 
 /-- Two lists of the same count with the same key words are the same list. -/
 theorem longKey_vs {e e' : Nat} {vs vs' : List Nat} (hv : ∀ v ∈ vs, v < 2 ^ 32) (hv' : ∀ v ∈ vs', v < 2 ^ 32)
@@ -68,20 +68,20 @@ theorem longKey_vs {e e' : Nat} {vs vs' : List Nat} (hv : ∀ v ∈ vs, v < 2 ^ 
       ·
         have hi : ∃ i, 1 ≤ i ∧ i ≤ longN vs.length ∧ (j = vs.length - 2 * i ∨ j = vs.length - 2 * i + 1) := by
           refine ⟨(vs.length - j + 1) / 2, ?_, ?_, ?_⟩
-          · omega
-          · unfold longN; omega
-          · omega
+          · lia
+          · unfold longN; lia
+          · lia
         obtain ⟨i, hi1, hin, hij⟩ := hi
-        have ha : longN vs.length - i < longN vs.length := by omega
+        have ha : longN vs.length - i < longN vs.length := by lia
         have hq := congrArg (fun l => l.getD (longN vs.length - i) 0) hp
         simp only [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range ha, Option.map_some, Option.getD_some]
           at hq
-        rw [show longN vs.length - (longN vs.length - i) = i by omega] at hq
+        rw [show longN vs.length - (longN vs.length - i) = i by lia] at hq
         have hpq := pairAt_inj hv hv' hq
         rcases hij with rfl | rfl
         · exact hpq.1
         · exact hpq.2
-    · rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_eq_none (by omega), List.getElem?_eq_none (by omega)]
+    · rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_eq_none (by lia), List.getElem?_eq_none (by lia)]
   apply List.ext_getElem hl
   intro j h1 h2
   have := hget j
@@ -107,7 +107,7 @@ def longKind (k : Nat) : MemoKind where
     have hvs := longKey_vs hv hv' (hk.trans hk'.symm) hks
     subst hvs hd hd'
     have h0 : vs.length * 2 ^ 32 + e = vs.length * 2 ^ 32 + e' := (List.cons.inj hks).1
-    have hee : e = e' := by omega
+    have hee : e = e' := by lia
     rw [hee]
   key_len {c ks} h := by
     obtain ⟨⟨_, _, _, hk, _, _⟩, rfl⟩ := longKeyOf_some h
@@ -115,7 +115,7 @@ def longKind (k : Nat) : MemoKind where
   key_head {c ks} h := by
     obtain ⟨⟨_, _, _, hk, hk1, _⟩, rfl⟩ := longKeyOf_some h
     simp only [longKey, List.headD_cons]
-    omega
+    lia
 
 /-- **The third table's invariant**: that of every count. -/
 def LongInv (st : Store) (ws : List (BitVec 64)) : Prop := ∀ k, TblInvW (longKind k) longW st ws
@@ -136,7 +136,7 @@ theorem LongInv.hit {st : Store} {ws : List (BitVec 64)} (hm : LongInv st ws) (h
 theorem longKey_count {k : Nat} {c : InstCall} {ks : List Nat} (h : longKeyOf k c = some ks) : ks.headD 0 / 2 ^ 32 = k := by
   obtain ⟨⟨he, _, _, hk, _, _⟩, rfl⟩ := longKeyOf_some h
   simp only [longKey, List.headD_cons, hk]
-  omega
+  lia
 
 theorem longPos_lt {k : Nat} (h1 : 13 ≤ k) (h2 : k ≤ 32) : ∀ p ∈ longPos k, p < longW := by
   intro p hp
@@ -145,7 +145,7 @@ theorem longPos_lt {k : Nat} (h1 : 13 ≤ k) (h2 : k ≤ 32) : ∀ p ∈ longPos
   rcases hp with rfl | rfl | ⟨a, ha, rfl⟩
   · decide
   · decide
-  · unfold longN at *; show _ < 18; omega
+  · unfold longN at *; show _ < 18; lia
 
 /-- **A miss's writes keep the invariant**: a growth to `st'`, at which `r` is the call's answer, and a table that differs only in
 the words of slot `i`, where the call's key and the answer stand. -/
@@ -171,7 +171,7 @@ theorem LongInv.write {st st' : Store} {ws ws' : List (BitVec 64)} (hm : LongInv
         intro m hm'
         apply hother
         simp only [longW] at *
-        omega
+        lia
       obtain ⟨⟨-, -, -, -, h13', h32'⟩, -⟩ := longKeyOf_some (k := k) (c := c') hk'
       have hks : slotKey ws' longW (longPos k) j = slotKey ws longW (longPos k) j := by
         unfold slotKey

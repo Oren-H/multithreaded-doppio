@@ -54,16 +54,16 @@ theorem SrcWords.of_ent {S S' G : SepProp} {A : BitVec 64} {ws : List (BitVec 64
 theorem SrcWords.sub {S : SepProp} {A : BitVec 64} {ws : List (BitVec 64)} (hw : SrcWords S A ws) (o n : Nat)
     (hn : o + n ≤ ws.length) : SrcWords S (A + BitVec.ofNat 64 (8 * o)) ((ws.drop o).take n) := by
   intro i hi
-  have hi' : i < n := by simp only [List.length_take, List.length_drop] at hi; omega
+  have hi' : i < n := by simp only [List.length_take, List.length_drop] at hi; lia
   have e1 : A + BitVec.ofNat 64 (8 * o) + BitVec.ofNat 64 (8 * i) = A + BitVec.ofNat 64 (8 * (o + i)) := by
-    rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; omega
+    rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; lia
   have e2 : A + BitVec.ofNat 64 (8 * o) + BitVec.ofNat 64 (8 * i + 4) =
       A + BitVec.ofNat 64 (8 * (o + i) + 4) := by
-    rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; omega
+    rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; lia
   have e3 : ((ws.drop o).take n).getD i 0#64 = ws.getD (o + i) 0#64 := by
     simp only [List.getD_eq_getElem?_getD, List.getElem?_take, List.getElem?_drop, hi', ite_true]
   rw [e1, e2, e3]
-  exact hw (o + i) (by omega)
+  exact hw (o + i) (by lia)
 
 /-- **The words of a read-write list are read in it** (it may be read). -/
 theorem srcWords_words (A : BitVec 64) (ws : List (BitVec 64)) (hacc : RdOK A (8 * ws.length)) :
@@ -76,10 +76,10 @@ theorem srcWords_words (A : BitVec 64) (ws : List (BitVec 64)) (hacc : RdOK A (8
     exact SepProp.entails_refl _
   have e4 : A + BitVec.ofNat 64 (8 * i + 4) = A + BitVec.ofNat 64 (8 * i) + BitVec.ofNat 64 4 := by
     rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]
-  refine ⟨⟨fun F => X86WP.Heap.MemRd.of_pts64 (hc F), hacc.sub (8 * i) 8 (by omega)⟩,
-    ⟨fun F => X86WP.Heap.MemRd.of_pts64_low (w := .W32) (hc F), hacc.sub (8 * i) 4 (by omega)⟩,
-    ⟨fun F => ?_, hacc.sub (8 * i + 4) 4 (by omega)⟩,
-    ⟨fun F => X86WP.Heap.MemRd.of_pts64_low (w := .W8) (hc F), hacc.sub (8 * i) 1 (by omega)⟩⟩
+  refine ⟨⟨fun F => X86WP.Heap.MemRd.of_pts64 (hc F), hacc.sub (8 * i) 8 (by lia)⟩,
+    ⟨fun F => X86WP.Heap.MemRd.of_pts64_low (w := .W32) (hc F), hacc.sub (8 * i) 4 (by lia)⟩,
+    ⟨fun F => ?_, hacc.sub (8 * i + 4) 4 (by lia)⟩,
+    ⟨fun F => X86WP.Heap.MemRd.of_pts64_low (w := .W8) (hc F), hacc.sub (8 * i) 1 (by lia)⟩⟩
   rw [e4]
   have hr := X86WP.Heap.MemRd.of_pts64_at (off := 4) (w := .W32) (hc F) (by decide)
   rw [X86WP.Heap.wordOfBytes_bytesW64 _ 4 .W32 (by decide)] at hr
@@ -90,7 +90,7 @@ omit [XHost] in
 theorem wordsRO_cell (a : BitVec 64) (ws : List (BitVec 64)) (j : Nat) (hj : j < ws.length) :
     (a ↦₆₄ᵣ* ws) = ((a + BitVec.ofNat 64 (8 * j)) ↦₆₄ᵣ ws.getD j 0#64) ∗
       ((a ↦₆₄ᵣ* ws.take j) ∗ ((a + BitVec.ofNat 64 (8 * j) + 8#64) ↦₆₄ᵣ* ws.drop (j + 1))) := by
-  rw [wordsRO_split a ws j, List.length_take, Nat.min_eq_left (by omega), List.drop_eq_getElem_cons hj,
+  rw [wordsRO_split a ws j, List.length_take, Nat.min_eq_left (by lia), List.drop_eq_getElem_cons hj,
     pointsToWords64RO_cons, sepConj_left_comm]
   have e : ws.getD j 0#64 = ws[j] := by simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj,
     Option.getD_some]
@@ -107,10 +107,10 @@ theorem srcWords_wordsRO (A : BitVec 64) (ws : List (BitVec 64)) (hacc : RdOK A 
     exact SepProp.entails_refl _
   have e4 : A + BitVec.ofNat 64 (8 * i + 4) = A + BitVec.ofNat 64 (8 * i) + BitVec.ofNat 64 4 := by
     rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]
-  refine ⟨⟨fun F => X86WP.Heap.MemRd.of_pts64RO (hc F), hacc.sub (8 * i) 8 (by omega)⟩,
-    ⟨fun F => X86WP.Heap.MemRd.of_pts64RO_low (w := .W32) (hc F), hacc.sub (8 * i) 4 (by omega)⟩,
-    ⟨fun F => ?_, hacc.sub (8 * i + 4) 4 (by omega)⟩,
-    ⟨fun F => X86WP.Heap.MemRd.of_pts64RO_low (w := .W8) (hc F), hacc.sub (8 * i) 1 (by omega)⟩⟩
+  refine ⟨⟨fun F => X86WP.Heap.MemRd.of_pts64RO (hc F), hacc.sub (8 * i) 8 (by lia)⟩,
+    ⟨fun F => X86WP.Heap.MemRd.of_pts64RO_low (w := .W32) (hc F), hacc.sub (8 * i) 4 (by lia)⟩,
+    ⟨fun F => ?_, hacc.sub (8 * i + 4) 4 (by lia)⟩,
+    ⟨fun F => X86WP.Heap.MemRd.of_pts64RO_low (w := .W8) (hc F), hacc.sub (8 * i) 1 (by lia)⟩⟩
   rw [e4]
   have hr := X86WP.Heap.MemRd.of_pts64RO_at (off := 4) (w := .W32) (hc F) (by decide)
   rw [X86WP.Heap.wordOfBytes_bytesW64 _ 4 .W32 (by decide)] at hr
@@ -209,8 +209,8 @@ theorem halves_getD (ws : List (BitVec 64)) (i : Nat) (hi : i < ws.length) :
       · apply BitVec.eq_of_toNat_eq
         simp only [BitVec.extractLsb'_toNat, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight]
     | succ i =>
-      have := ih i (by simp only [List.length_cons] at hi; omega)
-      rw [show 2 * (i + 1) = 2 * i + 1 + 1 by omega, show 2 * i + 1 + 1 + 1 = 2 * i + 1 + 1 + 1 from rfl]
+      have := ih i (by simp only [List.length_cons] at hi; lia)
+      rw [show 2 * (i + 1) = 2 * i + 1 + 1 by lia, show 2 * i + 1 + 1 + 1 = 2 * i + 1 + 1 + 1 from rfl]
       simp only [halves, List.getD_cons_succ]
       exact this
 
@@ -229,12 +229,12 @@ theorem u32At_take_drop (ws : List (BitVec 64)) (l n j : Nat) (hj : j / 2 < n) :
 theorem srcWords_u32 {S : SepProp} {A : BitVec 64} {ws : List (BitVec 64)} (h : SrcWords S A ws) {j : Nat}
     (hj : j < 2 * ws.length) :
     RdFrom S (A + BitVec.ofNat 64 (4 * j)) .W32 ((halves ws).getD j 0#32) := by
-  obtain ⟨i, rfl | rfl⟩ : ∃ i, j = 2 * i ∨ j = 2 * i + 1 := ⟨j / 2, by omega⟩
-  · have hi : i < ws.length := by omega
-    rw [show 4 * (2 * i) = 8 * i by omega, (halves_getD ws i hi).1]
+  obtain ⟨i, rfl | rfl⟩ : ∃ i, j = 2 * i ∨ j = 2 * i + 1 := ⟨j / 2, by lia⟩
+  · have hi : i < ws.length := by lia
+    rw [show 4 * (2 * i) = 8 * i by lia, (halves_getD ws i hi).1]
     exact (h i hi).2.1
-  · have hi : i < ws.length := by omega
-    rw [show 4 * (2 * i + 1) = 8 * i + 4 by omega, (halves_getD ws i hi).2]
+  · have hi : i < ws.length := by lia
+    rw [show 4 * (2 * i + 1) = 8 * i + 4 by lia, (halves_getD ws i hi).2]
     exact (h i hi).2.2.1
 
 /-- **The descriptor's words.** -/
@@ -252,14 +252,14 @@ theorem srcWords_list (x : CmE) {L : BitVec 64} {hs : List ConLecheX86.Model.Han
   rcases h with ⟨l, hL, hl0, hc, hhs⟩ | ⟨lw, hin, hlps⟩ | ⟨c, hc, hcL, hlps⟩
   · unfold ConLecheX86.Prove.F1.Decl.lpsWords at hl0
     have hlen : ((x.b.bw.drop l).take ((hs.length + 2) / 2)).length = (hs.length + 2) / 2 := by
-      simp only [List.length_take, List.length_drop]; omega
+      simp only [List.length_take, List.length_drop]; lia
     refine ⟨(x.b.bw.drop l).take ((hs.length + 2) / 2), srcWords_runIn x (Or.inl ⟨l, hL, ?_, ?_⟩) hacc,
       hlen, ?_, ?_⟩
-    · rw [hlen]; omega
+    · rw [hlen]; lia
     · rw [hlen]
-    · rw [u32At_take_drop _ _ _ 0 (by omega)]; exact hc
+    · rw [u32At_take_drop _ _ _ 0 (by lia)]; exact hc
     · intro j hj
-      rw [u32At_take_drop _ _ _ (j + 1) (by omega)]; exact hhs j hj
+      rw [u32At_take_drop _ _ _ (j + 1) (by lia)]; exact hhs j hj
   · exact ⟨lw, srcWords_runIn x (Or.inr (Or.inl hin)) hacc, hlps⟩
   · refine ⟨c.2, srcWords_runIn x (Or.inr (Or.inr ⟨c, hc, 0, ?_, by simp, by simp⟩)) hacc, hlps⟩
     rw [Nat.mul_zero, BitVec.add_zero, hcL]

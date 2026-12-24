@@ -1,3 +1,6 @@
+import ConLecheX86.F2.Compose.Bridge.AsksSeenBy
+import ConLecheX86.F2.Compose.Supply.AsksWhole
+import ConLecheX86.F2.Prove.F7.AsksUse
 import ConLecheX86.F2.Compose.F8
 import ConLecheX86.F2.Compose.Supply.LrSupplyAll
 import ConLecheX86.F2.Compose.Supply.LrSupplyHost
@@ -23,7 +26,9 @@ import ConLecheX86.F2.Prove.Kept.LmPut
 import ConLecheX86.F2.Prove.F7.RnViewM
 import ConLecheX86.F2.Compose.BridgeF7
 import ConLecheX86.Hand.Prove.F7.ProjLazy
-import ConLecheX86.Hand.Prove.Kept.XSeenText
+import ConLecheX86Text.Version29
+import ConLecheX86.Hand.Prove.Kept.XSeen
+import ConLecheX86.Hand.Prove.Kept.XSeenBy
 import ConLecheX86.F2.Compose.Closed.ReduceNatOutC3MDis5
 import ConLecheX86.F2.Compose.Bridge.KeptSeenBy
 import ConLecheX86.F2.Compose.Knot.PlugLit
@@ -35,6 +40,7 @@ import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.F2.Prove.Head.LvLift
 import ConLecheX86.F2.Prove.Head.NameWhole
 import ConLecheX86.F2.Prove.Head.Proj
+import ConLecheX86.Hand.Prove.Kept.AsksSeen
 import ConLecheX86.F2.Prove.Head.Regs
 import ConLecheX86.F2.Prove.Head.WmIota
 import ConLecheX86.F2.Prove.View.StkWhole
@@ -59,8 +65,8 @@ open ConLecheX86.F2.Compose.Bridge.RangeTabK (wmW)
 
 namespace ConLecheX86.F2.Compose.Supply.RunSupply
 
-local notation "CODE" => ConLecheX86.Text.Version26.code
-local notation "RO" => ConLecheX86.Text.Version26.rodata
+local notation "CODE" => ConLecheX86.Text.Version29.code
+local notation "RO" => ConLecheX86.Text.Version29.rodata
 
 variable [XHost] [HostOf CODE RO] (M : LMap) {Lb : Nat} (hM : M.Is Lb) (V : ConLecheX86.F2.Compose.Views)
 
@@ -85,18 +91,16 @@ theorem unf_whole : UnfoldOK (wholeStk M V.WL) wmF (wmW M V.WL) where
   kept := fun h _ _ _ hv => kept_whole M V.WL h hv
   raw := fun _ _ _ _ => rfl
   gen := fun _ _ => ⟨rfl, rfl⟩
-  val := cval_whole M V
+  val := AsksSupply.constVal_of (wholeStk M V.WL) (cval_whole M V)
 
-/-- **`wm_lv`**, at every rank and in both towers. -/
 theorem lv_whole (n : Nat) (e : Bool) :
-    (lvC (KView.withEnv (wholeKView M V.WL)) (fun fe => (wmF fe e (KnotWc.Km V.L2 fe n e)).lv) n).Meets 0 (Kraken.Labels.label! "wm_lv") :=
-  lv_of_native_dw M V.WL n (LrSupply.lv_dw (LrSupply.places_of_host (ro := RO)))
+    (lvC (KView.withEnv (wholeKView M V.WL)) (fun fe => (wmF fe e (KnotWc.Km V.L2 fe n e)).lv) n).Meets 0 (Kraken.Labels.label! "asks_wm_lv") :=
+  AsksWhole.lv_of M V.WL wmLvHF2 n fun _ h => lv_of_native_dw M V.WL n (LrSupply.lv_dwB (LrSupply.places_of_host (ro := RO)) h)
 
-/-- **`kr_x_seen_by`** as the machine's `seenBy`. -/
-theorem seen_whole (n : Nat) : (seenK (wholeKView M V.WL) (KnotWc.Km V.L2) wmF 72 n).Meets 0 (Kraken.Labels.label! "kr_x_seen_by") := by
-  obtain ⟨_, p_xs⟩ := HostOf.placed (ro := RO) ConLecheX86.F2.Compose.Placed3.inf3_kr_x_seen
-  exact ConLecheX86.F2.Compose.Bridge.Kept.seenByK_of_meets (ConLecheX86.F2.Compose.Bridge.KeptM.wholeKeptKRelM M V.WL) (Nat.le_refl 72)
-    (ConLecheX86.Hand.Prove.Kept.XSeenBy.kr_x_seen_by_meets_text p_xs (ConLecheX86.F2.Compose.F8.f8_far_x (ro := RO) ConLecheX86.F2.Compose.F8.kr_far_in3))
+theorem seen_whole (n : Nat) : (seenK (wholeKView M V.WL) (KnotWc.Km V.L2) wmF 88 n).Meets 0 (Kraken.Labels.label! "asks_seen_by") := by
+  obtain ⟨_, p_as⟩ := AsksSupply.at_seenBy
+  exact ConLecheX86.F2.Compose.Bridge.Kept.asksSeenByK_of_meets (wholeStk M V.WL) (ConLecheX86.F2.Compose.Bridge.Kept.wholeAskUpM M V.WL) (by decide)
+    (ConLecheX86.F2.Prove.F7.AsksSeenBy.asks_seen_by_meets p_as (ConLecheX86.F2.Compose.F8.f8_far_x (ro := RO) ConLecheX86.F2.Compose.F8.kr_far_in3))
 
 /-! ## The routines at a rank below which the knot meets its contracts -/
 
@@ -140,28 +144,27 @@ theorem field_whole (m : Nat) : (rpC (KView.withEnv (wholeKView M V.WL)) (KnotWc
 
 end Ranked
 
-/-- `lm_get` at its place. -/
-theorem lmGet_place : ConLecheX86.Prove.Kept.LmGet.lmGetC.Meets 0 (Kraken.Labels.label! "lm_get") := by
-  obtain ⟨_, h⟩ := HostOf.placed (ro := RO) ConLecheX86.F2.Compose.Placed3.inf3_lm_get
-  exact ConLecheX86.F2.Prove.Kept.LmGet.lm_get_meets_f2 h
-
 /-- `lm_put` at its place, with the room that the puts ask. -/
 theorem lmPut_place : ConLecheX86.Prove.Kept.LmPut.lmPutC.Meets 48 (Kraken.Labels.label! "lm_put") := by
   obtain ⟨_, h⟩ := HostOf.placed (ro := RO) ConLecheX86.F2.Compose.Placed3.inf3_lm_put
-  exact X86WP.Mech.Contract.Meets.mono_room (ConLecheX86.F2.Prove.Kept.LmPut.lm_put_meets_f2 h) (Nat.zero_le _) (by omega)
+  exact X86WP.Mech.Contract.Meets.mono_room (ConLecheX86.F2.Prove.Kept.LmPut.lm_put_meets_f2 h) (Nat.zero_le _) (by lia)
 
 /-- `kr_x_get` at the memo of weak head normal forms. -/
 theorem xget_whole : (Whnf.getC (KView.withEnv (wholeKView M V.WL)) (fun fe e => probeU fe e .whnf) 72).Meets 0 (Kraken.Labels.label! "kr_x_get") := by
   obtain ⟨_, p_xg⟩ := HostOf.placed (ro := RO) ConLecheX86.F2.Compose.Placed3.inf3_kr_x_get
   exact ConLecheX86.F2.Compose.F7Edges10.whnf_getC_of_xGetK
-    (ConLecheX86.F2.Compose.Bridge.Kept.xGetK_meets p_xg lmGet_place (ConLecheX86.F2.Compose.F8.f8_far_x (ro := RO) ConLecheX86.F2.Compose.F8.kr_far_in3)
+    (ConLecheX86.F2.Compose.Bridge.Kept.xGetK_meets p_xg (ConLecheX86.F2.Compose.F8.f8_far_x (ro := RO) ConLecheX86.F2.Compose.F8.kr_far_in3) ConLecheX86.F2.Compose.F8.xGetMore_c3
       (ConLecheX86.F2.Compose.Bridge.KeptM.wholeKeptKRelM M V.WL) (ConLecheX86.F2.Prove.View.InstancesM.wholeFreshEnvM M V.WL) (Nat.le_refl 72))
 
 /-- `kr_x_get` there as a constant at the head asks it: the state, the image and the units are unchanged. -/
 theorem xgetQ_whole : (getQC (KView.withEnv (wholeKView M V.WL)) (fun fe e => probeU fe e .whnf) 72).Meets 0 (Kraken.Labels.label! "kr_x_get") := by
   obtain ⟨_, p_xg⟩ := HostOf.placed (ro := RO) ConLecheX86.F2.Compose.Placed3.inf3_kr_x_get
-  exact ConLecheX86.F2.Compose.Bridge.Kept.getQC_meets p_xg lmGet_place (ConLecheX86.F2.Compose.F8.f8_far_x (ro := RO) ConLecheX86.F2.Compose.F8.kr_far_in3)
+  exact ConLecheX86.F2.Compose.Bridge.Kept.getQC_meets p_xg (ConLecheX86.F2.Compose.F8.f8_far_x (ro := RO) ConLecheX86.F2.Compose.F8.kr_far_in3) ConLecheX86.F2.Compose.F8.xGetMore_c3
     (ConLecheX86.F2.Compose.Bridge.KeptM.wholeKeptKRelM M V.WL) (ConLecheX86.F2.Prove.View.InstancesM.wholeFreshEnvM M V.WL) (Nat.le_refl 72)
+
+theorem asksGet_whole : (asksGetK (KView.withEnv (wholeKView M V.WL)) (wmW M V.WL) 88).Meets 0 (Kraken.Labels.label! "asks_get") := by
+  obtain ⟨_, p_ag⟩ := AsksSupply.at_get
+  exact ConLecheX86.F2.Prove.F7.Asks.asks_get_meets (wholeStk M V.WL) p_ag (by decide) (by unfold cStackSlack; decide) (wmW M V.WL) (fun _ _ => ⟨rfl, rfl⟩) (xgetQ_whole M V)
 
 /-- `kr_x_put` at the memo of weak head normal forms. -/
 theorem xput_whole :
@@ -186,7 +189,7 @@ theorem range_whole : (instRevRangeK (KView.withEnv (wholeKView M V.WL)) 65536).
   obtain ⟨_, p_ir⟩ := HostOf.placed (ro := RO) ConLecheX86.F2.Compose.Placed3.inf3_inst_rev_m
   exact ConLecheX86.F2.Compose.Supply.KnotC3Wc.RangeMap.instRevRangeK_of_rangeCM M V.WL
     (fun st0 i0 dd => ConLecheX86.F2.Compose.Supply.StepWalk.rangeM_wk p_ir p_app p_lam p_pi p_bv p_let p_prj p_ww i0 st0 dd)
-    65536 (by omega) ConLecheX86.F2.Compose.Supply.StepWalk.dm16_slack
+    65536 (by lia) ConLecheX86.F2.Compose.Supply.StepWalk.dm16_slack
 
 /-- **The value kept at a constant's node**, as the machine's regions ask it. -/
 theorem kvLaw_whole : Pj.KvLaw (wholeKView M V.WL) := ConLecheX86.Hand.Prove.F7.CvHit.cvT9_wholeM M V.WL
@@ -198,32 +201,32 @@ theorem lazy_whole (m : Nat) :
   obtain ⟨_, p_rp⟩ := HostOf.placed (ro := RO) ConLecheX86.F2.Compose.Placed3.inf3_reduce_proj
   obtain ⟨_, p_ef⟩ := HostOf.placed (ro := RO) ConLecheX86.F2.Compose.Placed3.inf3_env_find
   obtain ⟨_, p_s⟩ := HostOf.placed (ro := RO) ConLecheX86.F2.Compose.Placed3.inf3_spine
-  obtain ⟨_, p_xs⟩ := HostOf.placed (ro := RO) ConLecheX86.F2.Compose.Placed3.inf3_kr_x_seen
+  obtain ⟨_, p_as⟩ := AsksSupply.at_seen
   exact ConLecheX86.Hand.Prove.F7.ProjLazy.proj_lazy_meets (wholeKView M V.WL) (KnotWc.Km V.L2) V.L2 p_rp 0 m
-    (ng := 72) (nr := 0) (nrr := 65536) (ns := 72) (np := 72)
-    (by unfold cStackSlack; omega) (by unfold cStackSlack; omega) (by unfold cStackSlack; omega) (by unfold cStackSlack; omega)
-    (by unfold cStackSlack; omega) (ReduceNat.ViewFlagsM.rnView_of_whole M V.WL)
+    (ng := 72) (nr := 0) (nrr := 65536) (ns := 88) (np := 72)
+    (by unfold cStackSlack; lia) (by unfold cStackSlack; lia) (by unfold cStackSlack; lia) (by unfold cStackSlack; lia)
+    (by unfold cStackSlack; lia) (ReduceNat.ViewFlagsM.rnView_of_whole M V.WL)
     (ConLecheX86.F2.Prove.F5.Spine.spine_len_meets_f2 p_s) (ConLecheX86.F2.Prove.Env.EnvFind.env_find_meets p_ef) (xget_whole M V)
-    (ConLecheX86.F2.Compose.Bridge.Kept.seenK_of_meets (ConLecheX86.F2.Compose.Bridge.KeptM.wholeKeptKRelM M V.WL) (Nat.le_refl 72)
-      (ConLecheX86.Hand.Prove.Kept.XSeenBy.kr_x_seen_meets_text p_xs (ConLecheX86.F2.Compose.F8.f8_far_x (ro := RO) ConLecheX86.F2.Compose.F8.kr_far_in3)))
-    (xput_whole M V) (cval_whole M V) (cinst_whole M V) (ConLecheX86.Hand.Prove.F7.CvHit.cvT9_wholeM M V.WL)
-    (ConLecheX86.F2.Compose.BridgeF7.whnfCore_rp_of_rp (field_whole M hM V m)) (ConLecheX86.F2.Prove.F5.Spine.spine_fill_meets_f2 p_s) (range_whole M V)
-    (ConLecheX86.F2.Compose.Supply.LrSupply.instLrK_host M V.WL)
+    (ConLecheX86.F2.Compose.Bridge.Kept.asksSeenK_of_meets (wholeStk M V.WL) (ConLecheX86.F2.Compose.Bridge.Kept.wholeAskUpM M V.WL) (by decide)
+      (ConLecheX86.Hand.Prove.Kept.AsksSeen.asks_seen_meets p_as (ConLecheX86.F2.Compose.F8.f8_far_x (ro := RO) ConLecheX86.F2.Compose.F8.kr_far_in3)))
+    (xput_whole M V) (AsksSupply.constVal_of (wholeStk M V.WL) (cval_whole M V)) (AsksSupply.constInst_of (wholeStk M V.WL) (cinst_whole M V)) (ConLecheX86.Hand.Prove.F7.CvHit.cvT9_wholeM M V.WL)
+    (ConLecheX86.F2.Compose.BridgeF7.whnfCore_rp_of_rp (field_whole M hM V m)) (ConLecheX86.F2.Prove.F5.Spine.spine_fill_meets_f2 p_s) (AsksWhole.rangeMc_of M V.WL 65536 (range_whole M V))
+    (AsksSupply.instLr_of (wholeStk M V.WL) (ConLecheX86.F2.Compose.Supply.LrSupply.instLrK_host M V.WL))
 
 include hM in
 /-- **What `wm_proj` calls**, at the bound `m` and the knot's rank `n`; `nr` bytes below `rsp` for `wm_run`. -/
 theorem pjCallees_whole {n : Nat} (hb : KnotBelow (KView.withEnv (wholeKView M V.WL)) (KnotWc.Km V.L2) (n + 1)) (m : Nat) {nr : Nat}
-    (hnr : nr + 48 ≤ cStackSlack) : PjCallees V.L2 (wholeKView M V.WL) (KnotWc.Km V.L2) wmF 72 72 0 72 nr n m where
+    (hnr : nr + 48 ≤ cStackSlack) : PjCallees V.L2 (wholeKView M V.WL) (KnotWc.Km V.L2) wmF 72 72 0 88 nr n m where
   get := xget_whole M V
   put := xput_whole M V
   lazy := lazy_whole M hM V m
   seen := seen_whole M V n
   whnf := (hb n (Nat.lt_succ_self n)).whnf
   field := field_whole M hM V m
-  ngL := by unfold cStackSlack; omega
-  npuL := by unfold cStackSlack; omega
-  nplL := by unfold cStackSlack; omega
-  nsL := by unfold cStackSlack; omega
+  ngL := by unfold cStackSlack; lia
+  npuL := by unfold cStackSlack; lia
+  nplL := by unfold cStackSlack; lia
+  nsL := by unfold cStackSlack; lia
   nrL := hnr
   lr_ := fun _ _ _ => rfl
 
@@ -232,6 +235,6 @@ theorem one_whole {n : Nat} (hb : KnotBelow (KView.withEnv (wholeKView M V.WL)) 
     (hK : ∀ fe e, ConLecheX86.Prove.F11.ExtKeep.Knot.KnotKeepsX (KnotWc.Km V.L2 fe n e)) (y : KArgs (KView.withEnv (wholeKView M V.WL)) RunA) :
     Callees (wholeKView M V.WL) (KnotWc.Km V.L2) wmF lrH (wmW M V.WL) n y :=
   callees_ok (lrOK_lrH y.fe) (kvLaw_whole M V) (fun m => (ForceSupply.force_host M V.WL m).1) (nat2_whole M hM V hb) (iota_whole M hM V hb)
-    (iotaRec_whole M hM V hb) (xgetQ_whole M V)
+    (iotaRec_whole M hM V hb) (asksGet_whole M V)
 
 end ConLecheX86.F2.Compose.Supply.RunSupply

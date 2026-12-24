@@ -36,7 +36,7 @@ def whnfCoreStepW (d : Nat) (cheap : Bool) (h e : Handle) : RM WhnfStepH := do
     else do
       let args ← Red.appArgsArr e
       let v ← k.whnfCore cheap d h
-      whnfAppH fe eager k d v args 0
+      whnfAppH fe eager k d e v args 0
   | .proj sn i pe => do
     match ← (if cheap then pure none else wmProjH (wmPm C fe eager k d) pe sn i) with
     | some f => pure (.cont f)
@@ -46,7 +46,7 @@ def whnfCoreStepW (d : Nat) (cheap : Bool) (h e : Handle) : RM WhnfStepH := do
       | some m' => pure (.cont m')
       | none => pure (.done e)
   | .letE _ v b => do
-    let e' ← Red.inst1 b v
+    let e' ← asks (Red.inst1 b v)
     pure (.cont e')
   | .bvar _ => throw .decline
 

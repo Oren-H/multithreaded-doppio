@@ -49,12 +49,12 @@ theorem peel8 {lo r : BitVec 64} (h : lo.toNat + 8 ≤ r.toNat) :
   rw [memRegion_split_below (n := 8) h]
   have e1 : r - BitVec.ofNat 64 8 = r - 8#64 := rfl
   have e4 : r.toNat - 8 - lo.toNat = (r - 8#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e1, e4]
 
 theorem sub8_lits (r : BitVec 64) : r - 8#64 - 8#64 = r - 16#64 ∧ r - 16#64 - 8#64 = r - 24#64 ∧
     r - 24#64 - 8#64 = r - 32#64 ∧ r - 32#64 - 8#64 = r - 40#64 := by
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> bv_omega
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-- The 40-byte frame of `proof_irrel` (four pushed words and the pad of `subq $8`) cut from the stack area. -/
 theorem frame5 {lo r : BitVec 64} (h : lo.toNat + 40 ≤ r.toNat) :
@@ -62,15 +62,15 @@ theorem frame5 {lo r : BitVec 64} (h : lo.toNat + 40 ≤ r.toNat) :
       (memRegion (r - 24#64) 8 ∗ (memRegion (r - 32#64) 8 ∗ (memRegion (r - 40#64) 8 ∗
         memRegion lo ((r - 40#64).toNat - lo.toNat))))) := by
   obtain ⟨e16, e24, e32, e40⟩ := sub8_lits r
-  have t8 : (r - 8#64).toNat = r.toNat - 8 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have t16 : (r - 16#64).toNat = r.toNat - 16 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have t24 : (r - 24#64).toNat = r.toNat - 24 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have t32 : (r - 32#64).toNat = r.toNat - 32 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have p1 := peel8 (lo := lo) (r := r) (by omega)
-  have p2 := peel8 (lo := lo) (r := r - 8#64) (by omega)
-  have p3 := peel8 (lo := lo) (r := r - 16#64) (by omega)
-  have p4 := peel8 (lo := lo) (r := r - 24#64) (by omega)
-  have p5 := peel8 (lo := lo) (r := r - 32#64) (by omega)
+  have t8 : (r - 8#64).toNat = r.toNat - 8 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have t16 : (r - 16#64).toNat = r.toNat - 16 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have t24 : (r - 24#64).toNat = r.toNat - 24 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have t32 : (r - 32#64).toNat = r.toNat - 32 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have p1 := peel8 (lo := lo) (r := r) (by lia)
+  have p2 := peel8 (lo := lo) (r := r - 8#64) (by lia)
+  have p3 := peel8 (lo := lo) (r := r - 16#64) (by lia)
+  have p4 := peel8 (lo := lo) (r := r - 24#64) (by lia)
+  have p5 := peel8 (lo := lo) (r := r - 32#64) (by lia)
   rw [e16] at p2; rw [e24] at p3; rw [e32] at p4; rw [e40] at p5
   rw [p1, p2, p3, p4, p5]
 

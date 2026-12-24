@@ -44,7 +44,7 @@ theorem tblAcc_entry (a : CallArgs) (hok : ElOK a) (hw : WrOK a.work a.wlen)
   have hfit := inst_fit (mapOf a) (Lof a) hM
   have hok' : W_SMALL_MIN ≤ a.wlen - (padOf a.work).toNat := hok
   have h0 : 0 < W_SMALL_MIN := by decide
-  have hwF : WrOK (Wof a) (Lof a) := wr_from a.work hw (by omega)
+  have hwF : WrOK (Wof a) (Lof a) := wr_from a.work hw (by lia)
   have hk : 2 ^ ConLecheX86.Hand.Prove.F0.MemoLayout.lgInstM (mapOf a) a.b.size ≤ 2 ^ (mapOf a).sideMaxLog :=
     Nat.pow_le_pow_right (by decide)
       (Nat.le_trans (ConLecheX86.Hand.Prove.F0.MemoLayout.lgInstM_le_side (mapOf a) a.b.size)
@@ -53,23 +53,23 @@ theorem tblAcc_entry (a : CallArgs) (hok : ElOK a) (hw : WrOK a.work a.wlen)
   · show WrOK (Wof a + BitVec.ofNat 64 (mapOf a).inst)
       (8 * (List.replicate (2 ^ ConLecheX86.Hand.Prove.F0.MemoLayout.lgInstM (mapOf a) a.b.size) 0#64).length)
     rw [List.length_replicate]
-    exact hwF.sub (mapOf a).inst _ (by omega)
+    exact hwF.sub (mapOf a).inst _ (by lia)
   · show WrOK (Wof a + BitVec.ofNat 64 (mapOf a).inst +
         BitVec.ofNat 64 (2 ^ ConLecheX86.Hand.Prove.F0.MemoLayout.lgInstM (mapOf a) a.b.size * 8))
       (8 * (List.replicate (2 ^ ConLecheX86.Hand.Prove.F0.MemoLayout.lgInstM (mapOf a) a.b.size) 0#64).length)
     rw [List.length_replicate, BitVec.add_assoc, ← BitVec.ofNat_add]
-    exact hwF.sub _ _ (by omega)
+    exact hwF.sub _ _ (by lia)
   · have hlow : 2490368 + 147456 ≤ (mapOf a).endB :=
       hM.ok.inside (2490368, 147456)
         (by simp only [ConLecheX86.F2.Prove.F0.LayoutMap.areas, ConLecheX86.F2.Prove.F0.LayoutMap.fixedAreas,
           List.mem_append, List.mem_cons, true_or, or_true])
-    exact ⟨hwF.sub 2490368 147456 (by omega), by omega, hal⟩
+    exact ⟨hwF.sub 2490368 147456 (by lia), by omega, hal⟩
   · have hfr : 276824064 + 58720256 ≤ (mapOf a).endB :=
       hM.ok.inside (276824064, 58720256)
         (by simp only [ConLecheX86.F2.Prove.F0.LayoutMap.areas, ConLecheX86.F2.Prove.F0.LayoutMap.fixedAreas,
           List.mem_append, List.mem_cons, true_or, or_true])
-    refine ⟨hwF.sub 276828160 524288 (by omega), hwF.sub 277352448 262144 (by omega), ?_,
-      num_wr (hwF.sub 278921216 2097152 (by omega)), ConLecheX86.F2.Prove.Walk.Wn.NumGeom.of_room hal (by omega)⟩
+    refine ⟨hwF.sub 276828160 524288 (by lia), hwF.sub 277352448 262144 (by lia), ?_,
+      num_wr (hwF.sub 278921216 2097152 (by lia)), ConLecheX86.F2.Prove.Walk.Wn.NumGeom.of_room hal (by lia)⟩
     show (List.replicate (2 ^ ConLecheX86.Hand.Prove.F0.MemoLayout.lgInstM (mapOf a) a.b.size) 0#64).length ≤ 2097152
     rw [List.length_replicate]
     exact Nat.pow_le_pow_right (by decide : 0 < 2) (ConLecheX86.Hand.Prove.F0.MemoLayout.lgInstM_le (mapOf a) a.b.size)

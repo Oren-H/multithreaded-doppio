@@ -114,7 +114,7 @@ theorem kDeclKeep_force {lr : H → H → Array H → RM H} (hlr : ∀ L t args,
   · intro fS ihS A t e L
     dsimp only
     refine kDeclKeep_bind (kDeclKeep_of_stateSame kStateSame_get) (fun _ => ?_)
-    exact kDeclKeep_bind (ihS _ _ _) (fun _ => kDeclKeep_bind (hlr _ _ _) (fun _ => kDeclKeep_pure _))
+    exact kDeclKeep_bind (ihS _ _ _) (fun _ => kDeclKeep_bind (kDeclKeep_asks (hlr _ _ _)) (fun _ => kDeclKeep_pure _))
   · intro fF fS ihF ihS A e n
     cases n with
     | zero => exact kDeclKeep_pure _
@@ -124,7 +124,7 @@ theorem kDeclKeep_force {lr : H → H → Array H → RM H} (hlr : ∀ L t args,
   · intro fS ihS A t e
     dsimp only
     refine kDeclKeep_bind (kDeclKeep_of_stateSame kStateSame_get) (fun _ => kDeclKeep_ite (kDeclKeep_pure _) ?_)
-    exact kDeclKeep_bind (ihS _ _ _) (fun _ => kDeclKeep_bind (ConLecheX86.Prove.F11.KnotKeepM3c.kDeclKeep_Red_instRevRangeF2 _ _ _ _ _) (fun _ => kDeclKeep_pure _))
+    exact kDeclKeep_bind (ihS _ _ _) (fun _ => kDeclKeep_bind (ConLecheX86.Hand.Prove.F11.KnotKeepWhnfCoreP.kDeclKeep_askRangeHF2 _ _ _ _) (fun _ => kDeclKeep_pure _))
 
 /-! ## The record -/
 
@@ -140,6 +140,10 @@ theorem kDeclKeep_xSeenBy (pe : H) (i : Nat) : KDeclKeep (ConLecheX86.Hand.Model
   show DeclFlags _ _
   rw [hs]
 
+theorem kDeclKeep_askSeenBy (pe : H) (i : Nat) : KDeclKeep (ConLecheX86.Hand.Model.SeenBy.askSeenByH pe i) := by
+  unfold ConLecheX86.Hand.Model.SeenBy.askSeenByH
+  exact kDeclKeep_bind (kDeclKeep_xSeenBy pe i) (fun _ => kDeclKeep_ite (kDeclKeep_asks (kDeclKeep_pure _)) (kDeclKeep_pure _))
+
 /-- The head form's put. -/
 theorem kDeclKeep_wantPut1 (eager : Bool) (fe : EnvV) (a W : H) : KDeclKeep (wantPut1H eager fe a W) := by
   unfold wantPut1H
@@ -153,7 +157,7 @@ theorem fnsKeep_wmC {lr : EnvV → H → H → Array H → RM H} {ask : H → RM
     (fe : EnvV) (e : Bool) {K : KnotH} (hK : KnotKeeps K) : FnsKeep (wmC lr ask fe e K) where
   force := (kDeclKeep_force (hlr fe)).1
   inst := (kDeclKeep_force (hlr fe)).2.2.2
-  lv := kDeclKeep_wmLv fe
+  lv := fun t L => kDeclKeep_asks (kDeclKeep_wmLv fe t L)
   lr := hlr fe
   iota := fun d c us ci x => by
     cases ci with
@@ -163,7 +167,7 @@ theorem fnsKeep_wmC {lr : EnvV → H → H → Array H → RM H} {ask : H → RM
     cases ci with
     | recInfo cv mI rP isK rules => exact kDeclKeep_iotaRecHF2 hK _ _ _ _ _ _ _ _ _ _ _
     | _ => exact kDeclKeep_throw _
-  seenBy := kDeclKeep_xSeenBy
+  seenBy := kDeclKeep_askSeenBy
   askRaw := hask
   enter := by
     intro s s' a h

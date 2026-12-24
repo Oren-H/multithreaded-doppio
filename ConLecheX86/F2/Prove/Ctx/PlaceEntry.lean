@@ -24,14 +24,14 @@ theorem slot_reg {r : BitVec 64} {e : Nat} (hr : r.toNat = e) (he : e < 2 ^ 32) 
   have hp := p.isLt
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_shiftLeft, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow, Nat.shiftLeft_eq]
-  omega
+  lia
 
 omit [XHost] in
 /-- A place's entry, by bytes. -/
 theorem ent_off (S : BitVec 64) {p : BitVec 32} (hp : p.toNat < 65536) :
     (S + BitVec.setWidth 64 p <<< 4 + 277872640#64 - (S + 277872640#64)).toNat = 16 * p.toNat := by
   rw [BitVec.add_comm S, BitVec.add_assoc, BitVec.add_sub_cancel, BitVec.toNat_shiftLeft, BitVec.toNat_setWidth, Nat.shiftLeft_eq]
-  omega
+  lia
 
 omit [XHost] in
 /-- The tag byte of a header, compared with a number. -/
@@ -88,9 +88,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt PlaceCode.code k) (x : PlaceArgs) (lo :
   obtain ⟨-, -, hspan, he32⟩ := ConLecheX86.F2.Prove.Walk.AbsGo.node_words hok hv
   have hupos := Node.units_pos (Node.e v)
   replace hspan : @HAdd.hAdd Nat Nat Nat instHAdd x.e (Node.e v).units ≤ x.img.us.length := hspan
-  have hj : s.regs.rdi.toBitVec.toNat < x.img.us.length := by rw [hrdi]; omega
+  have hj : s.regs.rdi.toBitVec.toNat < x.img.us.length := by rw [hrdi]; lia
   have hlo : lo.toNat ≤ t.regs.rsp.toBitVec.toNat := har.1
-  have hrr := (har.guard (slack := 0) (by omega)).1
+  have hrr := (har.guard (slack := 0) (by lia)).1
   simp only [BitVec.sub_zero, Nat.zero_add] at hrr
   rw [← hsp] at hrr
   rw [← h15] at hrB
@@ -98,7 +98,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt PlaceCode.code k) (x : PlaceArgs) (lo :
   rw [← h14] at hrE hw8 hw16 hwS
   rw [← h14, ← h15]
   obtain ⟨⟨res, hh⟩, hfo, -, -⟩ := ConLecheX86.F2.Prove.Walk.AbsGo.node_words hok hv
-  have htl : tagOf (.e v) < 256 := by cases v <;> simp only [tagOf] <;> omega
+  have htl : tagOf (.e v) < 256 := by cases v <;> simp only [tagOf] <;> lia
   have htag := tag8 hh.tag htl 2 (by decide)
   rw [← hrdi] at htag
   by_cases hf : ∃ i T, v = .fvar i T
@@ -106,8 +106,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt PlaceCode.code k) (x : PlaceArgs) (lo :
     obtain ⟨i, T, rfl⟩ := hf
     have ht2 : BitVec.setWidth 8 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32) = 2#8 := htag.mpr rfl
     have hu6 : x.e + 6 ≤ x.img.us.length := by simpa [Node.units, Node.small, Node.words] using hspan
-    have hj5 : s.regs.rdi.toBitVec.toNat + 5 < x.img.us.length := by omega
-    have hj2 : s.regs.rdi.toBitVec.toNat + 2 < x.img.us.length := by omega
+    have hj5 : s.regs.rdi.toBitVec.toNat + 5 < x.img.us.length := by lia
+    have hj2 : s.regs.rdi.toBitVec.toNat + 2 < x.img.us.length := by lia
     xstep 4
     · have h5 : x.img.us.getD (s.regs.rdi.toBitVec.toNat + 5) 0#32 = x.img.us.getD (x.e + 5) 0#32 := by rw [hrdi]
       have h2 : x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32 = x.img.us.getD (x.e + 2) 0#32 := by rw [hrdi]
@@ -120,7 +120,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt PlaceCode.code k) (x : PlaceArgs) (lo :
         rw [show u64At x.img.us (x.e + 2) = pack i T from hfo] at h
         simp only [pack, BitVec.toNat_ofNat] at h
         rw [show (0#32 : BitVec 32) = 0 from rfl, ← h]
-        omega
+        lia
       have hzero : (0#64 : BitVec 64).toNat = 0 := rfl
       have hnum : ∀ {b : Bool}, (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32).ult 65536#32 = b → (b = true ↔ i < 65536) := by
         intro b h
@@ -141,8 +141,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt PlaceCode.code k) (x : PlaceArgs) (lo :
         rw [h5]
         generalize hp : x.img.us.getD (x.e + 5) 0#32 = p at h5
         rw [h5, BitVec.ult_eq_decide, decide_eq_true_eq, htop, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le p.isLt (by decide))] at hpl
-        have ho := ent_off s.regs.r14.toBitVec (p := p) (by omega)
-        have rE : RdOK (s.regs.r14.toBitVec + BitVec.setWidth 64 p <<< 4 + 277872640#64) 4 := hrE.within (by rw [ho]; omega)
+        have ho := ent_off s.regs.r14.toBitVec (p := p) (by lia)
+        have rE : RdOK (s.regs.r14.toBitVec + BitVec.setWidth 64 p <<< 4 + 277872640#64) 4 := hrE.within (by rw [ho]; lia)
         have hpe : x.opened[p.toNat]? = some x.e ↔ (x.ws.getD (4 * p.toNat) 0#32).toNat = x.e := by
           have hg := List.getElem?_eq_getElem hpl
           have hn := hct.node p.toNat _ hg
@@ -151,8 +151,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt PlaceCode.code k) (x : PlaceArgs) (lo :
           rw [hg, hn]
           exact ⟨fun h => Option.some.inj h, fun h => congrArg some h⟩
         refine wpS_rd (v := x.ws.getD (4 * p.toNat) 0#32) (by
-          rw [show 4 * p.toNat = 16 * p.toNat / 4 by omega]
-          exact X86WP.Heap.MemRd.of_words32_in (a := s.regs.r14.toBitVec + 277872640#64) (vs := x.ws) (by xent) ho (by omega) (by omega)) (fun hr => ?_)
+          rw [show 4 * p.toNat = 16 * p.toNat / 4 by lia]
+          exact X86WP.Heap.MemRd.of_words32_in (a := s.regs.r14.toBitVec + 277872640#64) (vs := x.ws) (by xent) ho (by lia) (by lia)) (fun hr => ?_)
         have hdi32 : (BitVec.setWidth 32 s.regs.rdi.toBitVec).toNat = x.e := by rw [BitVec.toNat_setWidth, hrdi]; exact Nat.mod_eq_of_lt he32
         xrun hk
         ·
@@ -161,7 +161,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt PlaceCode.code k) (x : PlaceArgs) (lo :
           xend
           exact out_some (q := p.toNat) hE ⟨K.keep, K.r12, K.r13, K.df, K.tab⟩ (by rw [hsp]) (by
             show (BitVec.setWidth 64 p).toNat = p.toNat
-            rw [BitVec.toNat_setWidth]; exact Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le p.isLt (by decide))) (by omega) (Part.here hok.wf hv hq) (cells_back hsp h14 h15 hm)
+            rw [BitVec.toNat_setWidth]; exact Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le p.isLt (by decide))) (by lia) (Part.here hok.wf hv hq) (cells_back hsp h14 h15 hm)
         ·
           have hb : (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32).ult 65536#32 = true := by with_reducible assumption
           have hi := (hnum hb).mp rfl
@@ -182,7 +182,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt PlaceCode.code k) (x : PlaceArgs) (lo :
   ·
     have ht2 : BitVec.setWidth 8 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32) ≠ 2#8 := fun h => hf (by
       have := htag.mp h
-      cases v <;> simp only [tagOf] at this <;> first | omega | exact ⟨_, _, rfl⟩)
+      cases v <;> simp only [tagOf] at this <;> first | lia | exact ⟨_, _, rfl⟩)
     xstep 4
     · rename_i he; exact absurd he ht2
     · xstep 4
@@ -195,16 +195,16 @@ theorem r_entry {k : Nat} (hk : XInfixAt PlaceCode.code k) (x : PlaceArgs) (lo :
       have hSl : x.sers.length = 65536 := K.tab.lenS
       generalize hi : slotOf x.e = i at o0 o4 o8 hil
       generalize hA : slotAd s.regs.r14.toBitVec x.e = A at o0 o4 o8 ⊢
-      have r0 : RdOK (A + 55050240#64) 4 := RdOK.within_wr hw16 (by rw [o0]; omega)
-      have r4 : RdOK (A + 55050244#64) 4 := RdOK.within_wr hw16 (by rw [o4]; omega)
-      have r8 : RdOK (A + 55050248#64) 8 := RdOK.within_wr hw16 (by rw [o8]; omega)
+      have r0 : RdOK (A + 55050240#64) 4 := RdOK.within_wr hw16 (by rw [o0]; lia)
+      have r4 : RdOK (A + 55050244#64) 4 := RdOK.within_wr hw16 (by rw [o4]; lia)
+      have r8 : RdOK (A + 55050248#64) 8 := RdOK.within_wr hw16 (by rw [o8]; lia)
       have hT : PlaceTab x.st x.opened x.ser x.sers x.tab := K.tab
       have hnf : ∀ i T, x.st.viewE? x.e ≠ some (.fvar i T) := fun i T h => hf ⟨i, T, by rw [hv] at h; exact Option.some.inj h⟩
       have he0 : 0 < x.e := ConLecheX86.Link.viewE_pos hok.wf hv
-      have hd0 : (A + 55050240#64 - (s.regs.r14.toBitVec + 55050240#64)).toNat / 8 = 2 * i := by rw [o0]; omega
-      have hd4 : (A + 55050244#64 - (s.regs.r14.toBitVec + 55050240#64)).toNat / 8 = 2 * i := by rw [o4]; omega
-      have hm4 : (A + 55050244#64 - (s.regs.r14.toBitVec + 55050240#64)).toNat % 8 = 4 := by rw [o4]; omega
-      have hd8 : (A + 55050248#64 - (s.regs.r14.toBitVec + 55050240#64)).toNat / 8 = 2 * i + 1 := by rw [o8]; omega
+      have hd0 : (A + 55050240#64 - (s.regs.r14.toBitVec + 55050240#64)).toNat / 8 = 2 * i := by rw [o0]; lia
+      have hd4 : (A + 55050244#64 - (s.regs.r14.toBitVec + 55050240#64)).toNat / 8 = 2 * i := by rw [o4]; lia
+      have hm4 : (A + 55050244#64 - (s.regs.r14.toBitVec + 55050240#64)).toNat % 8 = 4 := by rw [o4]; lia
+      have hd8 : (A + 55050248#64 - (s.regs.r14.toBitVec + 55050240#64)).toNat / 8 = 2 * i + 1 := by rw [o8]; lia
       have hax : BitVec.setWidth 64 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32) = BitVec.setWidth 64 (x.img.us.getD x.e 0#32) := by rw [hrdi]
       xstep 3
       ·
@@ -218,27 +218,27 @@ theorem r_entry {k : Nat} (hk : XInfixAt PlaceCode.code k) (x : PlaceArgs) (lo :
           have h := congrArg BitVec.toNat hkey
           rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hrdi, Nat.mod_eq_of_lt he32] at h
           exact h
-        obtain ⟨hpq, hn0, -⟩ := hT.slot i hil (by rw [hk1]; omega)
+        obtain ⟨hpq, hn0, -⟩ := hT.slot i hil (by rw [hk1]; lia)
         have hQn : (BitVec.setWidth 64 (BitVec.setWidth 32 (x.tab.getD ((A + 55050244#64 - (s.regs.r14.toBitVec + 55050240#64)).toNat / 8) 0#64 >>>
             (8 * ((A + 55050244#64 - (s.regs.r14.toBitVec + 55050240#64)).toNat % 8))))).toNat = pPlc x.tab i := by
           rw [hd4, hm4]
           have := (x.tab.getD (2 * i) 0#64).isLt
           simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, pPlc]
-          omega
+          lia
         obtain ⟨Q, hQ⟩ : ∃ Q, BitVec.setWidth 64 (BitVec.setWidth 32 (x.tab.getD ((A + 55050244#64 - (s.regs.r14.toBitVec + 55050240#64)).toNat / 8) 0#64 >>>
             (8 * ((A + 55050244#64 - (s.regs.r14.toBitVec + 55050240#64)).toNat % 8)))) = Q := ⟨_, rfl⟩
         rw [hQ] at hQn ⊢
         clear hQ
         have hso := ser_off s.regs.r14.toBitVec Q (by rw [hQn]; exact hpq)
-        have rs : RdOK (s.regs.r14.toBitVec + Q * 8#64 + 54525952#64) 8 := RdOK.within_wr hw8 (by rw [hso, hQn]; omega)
+        have rs : RdOK (s.regs.r14.toBitVec + Q * 8#64 + 54525952#64) 8 := RdOK.within_wr hw8 (by rw [hso, hQn]; lia)
         xrun hk
         ·
           have hnn : x.sers.getD ((s.regs.r14.toBitVec + Q * 8#64 + 54525952#64 - (s.regs.r14.toBitVec + 54525952#64)).toNat / 8) 0#64 =
               x.tab.getD ((A + 55050248#64 - (s.regs.r14.toBitVec + 55050240#64)).toNat / 8) 0#64 := by with_reducible assumption
-          rw [hso, hQn, hd8, show 8 * pPlc x.tab i / 8 = pPlc x.tab i by omega] at hnn
+          rw [hso, hQn, hd8, show 8 * pPlc x.tab i / 8 = pPlc x.tab i by lia] at hnn
           xend
           refine out_some (q := pPlc x.tab i) hE ⟨K.keep, K.r12, K.r13, K.df, K.tab⟩ (by rw [hsp]) hQn hpq (fun hq => ?_) (cells_back hsp h14 h15 hm)
-          have := hT.claim i hil (by rw [hk1]; omega) hq (congrArg BitVec.toNat hnn)
+          have := hT.claim i hil (by rw [hk1]; lia) hq (congrArg BitVec.toNat hnn)
           rw [hk1] at this
           exact this
         ·

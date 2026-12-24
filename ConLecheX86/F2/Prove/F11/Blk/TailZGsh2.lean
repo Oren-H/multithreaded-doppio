@@ -25,14 +25,14 @@ theorem zGsh_blk {a : IArgs T RbA} {t s : MachineData} {g : G T} (hfx : TFx T nd
     {hdr : List (BitVec 64)} {nc bits : Nat} (hhdr : HdrN a hdr nc) :
     ∃ o, (hdrFin hdr bits).getD 5 0#64 = a.a.b.bb + BitVec.ofNat 64 (8 * o) ∧
       F1.Decl.BlockAt a.a.b.bw a.a.b.top o a.a.block :=
-  ⟨a.a.o, by rw [hdrFin_getD_ne (by omega)]; exact hhdr.blk, hfx.ent.1.2.2.1.1.2.2.2.2.1⟩
+  ⟨a.a.o, by rw [hdrFin_getD_ne (by lia)]; exact hhdr.blk, hfx.ent.1.2.2.1.1.2.2.2.2.1⟩
 
 omit [XHost] in
 /-- **`SH_LPS`** of the final header: the block's level parameters in BLOCK. -/
 theorem zGsh_lps {a : IArgs T RbA} {hdr : List (BitVec 64)} {nc bits : Nat} (hhdr : HdrN a hdr nc)
     {p : BlockShape} (hp : p.lps = lps0 a) :
     a.a.b.LpsL ((hdrFin hdr bits).getD 4 0#64) p.lps := by
-  rw [hdrFin_getD_ne (by omega), hp]
+  rw [hdrFin_getD_ne (by lia), hp]
   exact hhdr.lps
 
 omit [XHost] in
@@ -45,7 +45,7 @@ theorem hi32_hdrFin3 {hdr : List (BitVec 64)} {bits : Nat} (h : 3 < hdr.length) 
   simp only [hi32] at hlt
   simp only [halves, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat]
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight] at hlt
-  omega
+  lia
 
 omit [XHost] in
 /-- **`SH_LVLS`** of the final header: the interned level list of the block's parameters, at any store where
@@ -81,10 +81,10 @@ theorem zGsh_mlps {a : IArgs T RbA} {t s : MachineData} {g : G T} (hfx : TFx T n
     simp only [membersOf, List.length_map, List.length_zip, hcvl, hnsl, hgl, Nat.min_self]
   have hmn : m < a.a.nT := by
     have : m < (membersOf T a g.ns groups).length := hm
-    omega
-  have hw := hfx.ms.2 m (cvTs a)[m] hmn (List.getElem?_eq_getElem (by omega))
+    lia
+  have hw := hfx.ms.2 m (cvTs a)[m] hmn (List.getElem?_eq_getElem (by lia))
   have hmt : (zShapeAt T a groups recsL e sv large ip g.ns).members[m] =
-      ⟨(cvTs a)[m]'(by omega), (cvTs a)[m]'(by omega), g.ns[m]'(by omega), groups[m]'(by omega)⟩ := by
+      ⟨(cvTs a)[m]'(by lia), (cvTs a)[m]'(by lia), g.ns[m]'(by lia), groups[m]'(by lia)⟩ := by
     show (membersOf T a g.ns groups)[m] = _
     simp only [membersOf, List.getElem_map, List.getElem_zip]
   rw [hmt]
@@ -120,7 +120,7 @@ theorem zGsh_ctor0 {a : IArgs T RbA} {t s : MachineData} {g : G T} (hfx : TFx T 
     rw [hXbw, hXo]; exact hplen.2.1.symm
   have hgt : ∀ m (hm : m < groups.length), (groups[m]'hm).length = X.cnt m := by
     intro m hm
-    have hmk : m < X.k := by omega
+    have hmk : m < X.k := by lia
     have h : (groups.getD m []).length = X.cnt m := by
       rw [hgr, cgGroups, List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hmk]
       simp only [Option.map_some, Option.getD_some]
@@ -136,20 +136,20 @@ theorem zGsh_ctor0 {a : IArgs T RbA} {t s : MachineData} {g : G T} (hfx : TFx T 
     | succ m ih =>
       intro hm
       have hm' : m < (membersOf T a g.ns groups).length := hm
-      rw [ctor0_succ, List.take_succ, List.map_append, List.sum_append, ih (by omega),
+      rw [ctor0_succ, List.take_succ, List.map_append, List.sum_append, ih (by lia),
         List.getElem?_eq_getElem hm]
       simp only [Option.toList_some, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Nat.add_zero]
       congr 1
       show ((membersOf T a g.ns groups)[m]'hm').ctors.length = _
       simp only [membersOf, List.getElem_map, List.getElem_zip]
-      exact hgt m (by omega)
+      exact hgt m (by lia)
   intro m hm
   have hmn : m < a.a.nT := by
     have : m < (membersOf T a g.ns groups).length := hm
-    omega
-  have hmk : m < X.k := by omega
+    lia
+  have hmk : m < X.k := by lia
   have hXms : 5 * m + 2 < X.ms.length := by
-    have := @cgMs_length RState T.I X; rw [← hmw] at this; omega
+    have := @cgMs_length RState T.I X; rw [← hmw] at this; lia
   have hw2 : g.mw.getD (5 * m + 2) 0#64 = BitVec.ofNat 64 (X.ctor0 m + 2 ^ 32 * X.cnt m) := by
     rw [hmw]; exact cgMs_getD_two X m hXms
   have htot := total_le_nC X
@@ -159,11 +159,11 @@ theorem zGsh_ctor0 {a : IArgs T RbA} {t s : MachineData} {g : G T} (hfx : TFx T 
   have hc1 : X.ctor0 m + X.cnt m ≤ X.total := by
     rw [← ctor0_succ]
     have := ctor0_mono X (m + 1) (X.k - (m + 1))
-    rw [show m + 1 + (X.k - (m + 1)) = X.k by omega] at this
+    rw [show m + 1 + (X.k - (m + 1)) = X.k by lia] at this
     exact this
   have hc0 : (ConLecheX86.Prove.F11.msCtor0 g.mw m).toNat = X.ctor0 m := by
-    rw [ConLecheX86.Prove.F11.msCtor0, lo32, hw2, lo32_toNat', BitVec.toNat_ofNat]; omega
-  rw [hc0, hsum m (by omega)]
+    rw [ConLecheX86.Prove.F11.msCtor0, lo32, hw2, lo32_toNat', BitVec.toNat_ofNat]; lia
+  rw [hc0, hsum m (by lia)]
 
 /-- **The CS rows of the shape** (`GShape.cs`, `GShape.csLps`' BLOCK half): the CS words `ib_ctor_groups` wrote
 are the constructors of the groups in order, each with its level parameters in BLOCK. -/
@@ -206,10 +206,10 @@ theorem zGsh_cs {a : IArgs T RbA} {t s : MachineData} {g : G T} (hfx : TFx T nd 
     | zero => intro _; simp [CGArgs.ctor0]
     | succ m ih =>
       intro hm
-      rw [ctor0_succ, List.take_succ, List.map_append, List.sum_append, ih (by omega),
-        List.getElem?_eq_getElem (by omega : m < (@cgGroups RState T.I X).length)]
+      rw [ctor0_succ, List.take_succ, List.map_append, List.sum_append, ih (by lia),
+        List.getElem?_eq_getElem (by lia : m < (@cgGroups RState T.I X).length)]
       simp only [Option.toList_some, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Nat.add_zero]
-      rw [hgt m (by omega)]
+      rw [hgt m (by lia)]
   have hgd : ∀ t (ht : t < (@cgGroups RState T.I X).length) j (hj : j < ((@cgGroups RState T.I X)[t]'ht).length),
       (((@cgGroups RState T.I X).getD t []).getD j default) = ((@cgGroups RState T.I X)[t]'ht)[j]'hj := by
     intro t ht j hj
@@ -228,14 +228,14 @@ theorem zGsh_cs {a : IArgs T RbA} {t s : MachineData} {g : G T} (hfx : TFx T nd 
   refine ⟨RbCsFlat.csRep_of_groups _ _ ?_ ?_, ?_⟩
   ·
     rw [cgCsWords_length]
-    have h := hpre X.k (by omega)
-    rw [List.take_of_length_le (by omega)] at h
+    have h := hpre X.k (by lia)
+    rw [List.take_of_length_le (by lia)] at h
     rw [h]
   ·
     intro t ht j hj
-    rw [hpre t (by omega)]
+    rw [hpre t (by lia)]
     have hj' : j < X.cnt t := by rw [← hgt t ht]; exact hj
-    obtain ⟨h1, h2, h3, -⟩ := zCsEntry T X hXbw hXbb hXo hXblock hXk hblk (by omega : t < X.k) hj'
+    obtain ⟨h1, h2, h3, -⟩ := zCsEntry T X hXbw hXbb hXo hXblock hXk hblk (by lia : t < X.k) hj'
     rw [hgd t ht j hj] at h1 h2 h3
     exact ⟨h1, h2, h3⟩
   ·
@@ -246,9 +246,9 @@ theorem zGsh_cs {a : IArgs T RbA} {t s : MachineData} {g : G T} (hfx : TFx T nd 
       exact h
     · intro t ht jj hjj
       simp only [Nat.zero_add]
-      rw [hpre t (by omega)]
+      rw [hpre t (by lia)]
       have hj' : jj < X.cnt t := by rw [← hgt t ht]; exact hjj
-      obtain ⟨-, -, -, h4⟩ := zCsEntry T X hXbw hXbb hXo hXblock hXk hblk (by omega : t < X.k) hj'
+      obtain ⟨-, -, -, h4⟩ := zCsEntry T X hXbw hXbb hXo hXblock hXk hblk (by lia : t < X.k) hj'
       rw [hgd t ht jj hjj] at h4
       exact h4
 

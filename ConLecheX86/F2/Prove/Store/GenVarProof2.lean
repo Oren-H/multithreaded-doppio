@@ -21,7 +21,7 @@ of the fourteen regions. -/
 theorem st_gen_var_room_code {k : Nat} (hk : XInfixAt code k) :
     genVarRC.Meets 0 (Kraken.Labels.label! "st_gen_var") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label
     (fun | .entry => r_entry hk x R ra t

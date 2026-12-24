@@ -22,10 +22,10 @@ theorem words32_region : ∀ (vs : List (BitVec 32)) (L : BitVec 64), 4 * vs.len
     exact Entails.refl _
   | v :: vs, L, hle => by
     rw [List.length_cons] at hle
-    have hl : 4 * vs.length ≤ 2 ^ 64 := by omega
+    have hl : 4 * vs.length ≤ 2 ^ 64 := by lia
     rw [pointsToWords32_cons, show (v :: vs).length = vs.length + 1 from rfl,
-      show 4 * (vs.length + 1) = 4 + 4 * vs.length from by omega,
-      memRegion_split L 4 (4 * vs.length) (by omega)]
+      show 4 * (vs.length + 1) = 4 + 4 * vs.length from by lia,
+      memRegion_split L 4 (4 * vs.length) (by lia)]
     exact sepConj_mono (cell32_region L v) (words32_region vs (L + 4#64) hl)
 
 /-- A written 64-bit array is its bytes. -/
@@ -36,10 +36,10 @@ theorem words64_region : ∀ (vs : List (BitVec 64)) (L : BitVec 64), 8 * vs.len
     exact Entails.refl _
   | v :: vs, L, hle => by
     rw [List.length_cons] at hle
-    have hl : 8 * vs.length ≤ 2 ^ 64 := by omega
+    have hl : 8 * vs.length ≤ 2 ^ 64 := by lia
     rw [pointsToWords64_cons, show (v :: vs).length = vs.length + 1 from rfl,
-      show 8 * (vs.length + 1) = 8 + 8 * vs.length from by omega,
-      memRegion_split L 8 (8 * vs.length) (by omega)]
+      show 8 * (vs.length + 1) = 8 + 8 * vs.length from by lia,
+      memRegion_split L 8 (8 * vs.length) (by lia)]
     exact sepConj_mono (pointsTo64_memRegion L v) (words64_region vs (L + 8#64) hl)
 
 end ConLecheX86.Prove.F11.Cells233

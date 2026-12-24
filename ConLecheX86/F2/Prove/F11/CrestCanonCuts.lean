@@ -142,23 +142,23 @@ theorem fr_facts {nd : Nat} (hnd : 72 ≤ nd) {a : IArgs T CCA} {t s : MachineDa
   have h13 : s.regs.r13.toBitVec.toNat + 72 = t.regs.rsp.toBitVec.toNat := by
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.r13.toBitVec.toNat + 72) % 2 ^ 64 := by
       rw [htsp, BitVec.toNat_add]; rfl
-    omega
+    lia
   have hlimlt := a.lim.isLt
   have hsp : s.regs.rsp.toBitVec.toNat + bufSz a.a.n = s.regs.r13.toBitVec.toNat := by
     rw [hrsp, hrbx, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   have hm := bufSz_mod a.a.n
   have hsp8 : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hbx : s.regs.rbx.toBitVec.toNat = s.regs.rsp.toBitVec.toNat := by rw [hrsp]
-  refine ⟨h13, hsp, hlim, by omega, hφt, ⟨by omega, by omega, ?_⟩, ?_, ?_, by omega⟩
+  refine ⟨h13, hsp, hlim, by lia, hφt, ⟨by lia, by lia, ?_⟩, ?_, ?_, by lia⟩
   · rw [hsp8]
-    exact hw.within (by rw [BitVec.sub_self, BitVec.toNat_zero]; omega)
+    exact hw.within (by rw [BitVec.sub_self, BitVec.toNat_zero]; lia)
   · refine hw.within ?_
     rw [BitVec.toNat_sub]
-    omega
+    lia
   · refine hw.within ?_
     rw [BitVec.toNat_sub]
-    omega
+    lia
 
 end ConLecheX86.F2.Prove.F11.Crest.Canon

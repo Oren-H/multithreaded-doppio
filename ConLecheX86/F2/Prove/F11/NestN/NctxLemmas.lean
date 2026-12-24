@@ -177,8 +177,8 @@ theorem memRegion_words32 : ∀ (n : Nat) (a : BitVec 64), 4 * n ≤ 2 ^ 64 →
     rw [X86WP.Heap.pointsToWords32_nil, sepConj_emp]
     exact Entails.pure_right_only rfl (SepProp.entails_refl _)
   | n + 1, a, h => by
-    rw [show 4 * (n + 1) = 4 + 4 * n by omega, memRegion_split a 4 (4 * n) (by omega), memRegion_four]
-    refine SepProp.entails_trans (sepConj_mono_right (memRegion_words32 n (a + BitVec.ofNat 64 4) (by omega))) ?_
+    rw [show 4 * (n + 1) = 4 + 4 * n by lia, memRegion_split a 4 (4 * n) (by lia), memRegion_four]
+    refine SepProp.entails_trans (sepConj_mono_right (memRegion_words32 n (a + BitVec.ofNat 64 4) (by lia))) ?_
     rw [sepExists_sepConj]
     refine sepExists_elim fun v => ?_
     rw [sepConj_sepExists]
@@ -207,12 +207,12 @@ theorem frame5 {lo r : BitVec 64} (h : lo.toNat + 40 ≤ r.toNat) :
     show (24 : Nat) = 8 + 16 from rfl, memRegion_split _ 8 16 (by decide),
     show (16 : Nat) = 8 + 8 from rfl, memRegion_split _ 8 8 (by decide)]
   have e1 : r - BitVec.ofNat 64 (8 + 32) = r - 40#64 := rfl
-  have e2 : r - 40#64 + BitVec.ofNat 64 8 = r - 32#64 := by bv_omega
-  have e3 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by bv_omega
-  have e4 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by bv_omega
-  have e5 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by bv_omega
+  have e2 : r - 40#64 + BitVec.ofNat 64 8 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e6 : r.toNat - (8 + 32) - lo.toNat = (r - 40#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e1, e2, e3, e4, e5, e6]
   simp only [sepConj_assoc]
 
@@ -245,7 +245,7 @@ theorem InRO.rd [XHost] {R : RO} {a : BitVec 64} {rec : List (BitVec 64)} (hR : 
   | cons c R ih =>
     obtain ⟨c', hc', o, rfl, hl, hr⟩ := h
     rcases List.mem_cons.mp hc' with rfl | hc'
-    · exact hR.1.sub _ _ (by omega)
+    · exact hR.1.sub _ _ (by lia)
     · exact ih hR.2 ⟨c', hc', o, rfl, hl, hr⟩
 
 end ConLecheX86.F2.Prove.F11.NestN.Nctx

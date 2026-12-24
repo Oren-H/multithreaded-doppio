@@ -196,6 +196,6 @@ theorem bvar_below {st : Store} (hwf : st.WF) {h : Handle} {i d b : Nat} (hv : s
   rw [ConLecheX86.Link.decodeE_of_view hwf hv] at hd
   obtain rfl := Option.some.inj hd
   simp only [Expr.looseBVarsBounded, decide_eq_true_eq] at hb
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.Walk.Wn

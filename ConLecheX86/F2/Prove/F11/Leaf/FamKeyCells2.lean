@@ -16,7 +16,7 @@ theorem w32_splitB (a j : BitVec 64) (vs : List (BitVec 32)) (hj : j.toNat < vs.
   have e : BitVec.ofNat 64 (4 * j.toNat) = j * 4#64 := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]
-    omega
+    lia
   conv => lhs; rw [← List.take_append_drop j.toNat vs]
   rw [X86WP.Heap.WordList.words32_append, List.drop_eq_getElem_cons hj, X86WP.Heap.pointsToWords32_cons, List.length_take,
     Nat.min_eq_left (Nat.le_of_lt hj), e, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj,

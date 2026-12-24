@@ -1,6 +1,7 @@
 import ConLecheX86.Prove.Store.Views
 import X86WP.Heap.Field
 import ConLecheX86.Prove.Kept.Path
+import ConLecheX86.F2.Prove.Kept.SecondImg
 import X86WP.Policy
 
 open Kraken.X64
@@ -8,13 +9,6 @@ open Kraken.X64
 open ConLecheX86.Model X86WP.Heap SepProp ConLecheX86.Prove.Store
 
 namespace ConLecheX86.Prove.Kept
-
-/-! ## Halves of a word (the u32 that a 4-byte load at byte 0 or 4 reads), in the normaliser's form -/
-
-/-- The low half of a word. -/
-abbrev lo32 (w : BitVec 64) : Nat := X86WP.Heap.fld w.toNat 0 32
-/-- The high half of a word. -/
-abbrev hi32 (w : BitVec 64) : Nat := X86WP.Heap.fld w.toNat 32 32
 
 /-- A machine u32 slot read as a handle: `0` is no entry. -/
 def dec32 (v : Nat) : Option Nat := if v = 0 then none else some v
@@ -40,8 +34,11 @@ structure XImg where
   /-- `S_XREC_LIMIT` (state word `S + 2152`): the number of X-records of the area (cap16: `C_XREC` in the
   full map, `C_XREC_SM` in the small map); a new record needs `top < rlim` -/
   rlim : Nat
-  /-- the table's kind: a key's path is a node's (`Path.node`), else it goes on from the top `lg` bits of `h * HC` (`Path.line`) -/
-  ord : Bool := false
+  ord : Option Nat := none
+  mark : BitVec 64 := 0#64
+  base2 : BitVec 64 := 0#64
+  m2 : ConLecheX86.Model.FormSets.Sets := ∅
+  off2 : Bool := false
 
 namespace XImg
 
@@ -53,7 +50,7 @@ def place (t : XImg) (h d : Nat) : Nat := Path.place t.ord t.lg h d
 def len (t : XImg) : Nat := 1040 + t.n
 theorem place_lt (t : XImg) (h d : Nat) : t.place h d < t.n := Path.place_lt _ _ _ _
 /-- In a table without order the path goes round the table. -/
-theorem place_succ (t : XImg) (hord : t.ord = false) (h d : Nat) : t.place h (d + 1) = (t.place h d + 1) % t.n := by
+theorem place_succ (t : XImg) (hord : t.ord = none) (h d : Nat) : t.place h (d + 1) = (t.place h d + 1) % t.n := by
   unfold place; rw [hord]; exact Path.line_succ _ _ _
 /-- The number of occupied slots. -/
 def occ (t : XImg) : Nat := ((List.range t.n).filter (fun i => t.slot i != 0#64)).length
@@ -77,25 +74,28 @@ def xslot (e : Bool) (f : Nat) : Option Nat :=
     else if f = 1 then some 5 else none)
   else (if f = 0 then some 0 else if f = 1 then some 1 else none)
 
-/-- **`kr_x_get`'s answer**: slot `k` of the key's record, `0` when the pair is not kept or the key has no
-record. -/
+def one (t : XImg) (k h : Nat) : Nat :=
+  match t.find h with
+  | none => 0
+  | some i => t.recAt (hi32 (t.slot i)) k
+
+def two (t : XImg) (e : Bool) (k h : Nat) : Nat := if e then 0 else if k = 0 then (ConLecheX86.Model.FormSets.look t.m2 h).getD 0 else 0
+
+def both (t : XImg) (e : Bool) (k h : Nat) : Nat := if t.one k h ≠ 0 then t.one k h else t.two e k h
+
 def get (t : XImg) (e : Bool) (f h : Nat) : Nat :=
   match xslot e f with
   | none => 0
-  | some k =>
-    match t.find h with
-    | none => 0
-    | some i => t.recAt (hi32 (t.slot i)) k
+  | some k => t.both e k h
 
 end XImg
 
-/-- The cells of the X-map and the X-records: eight state-block words (cap16: `S_XREC_LIMIT` at `S + 2152`
-is the eighth) and the two lists. -/
 def XCells (S : BitVec 64) (t : XImg) : SepProp :=
   ((S + 552#64) ↦₆₄ BitVec.ofNat 64 t.top) ∗ ((S + 560#64) ↦₆₄ BitVec.ofNat 64 ((t.n - 1) * 8)) ∗
-    ((S + 568#64) ↦₆₄ BitVec.ofNat 64 (61 - t.lg)) ∗ ((S + 576#64) ↦₆₄ BitVec.ofNat 64 t.count) ∗
+    ((S + 568#64) ↦₆₄ t.mark) ∗ ((S + 576#64) ↦₆₄ BitVec.ofNat 64 t.count) ∗
     ((S + 584#64) ↦₆₄ BitVec.ofNat 64 t.limit) ∗ ((S + 880#64) ↦₆₄ t.mbase) ∗ ((S + 888#64) ↦₆₄ t.rbase) ∗
-    ((S + 2152#64) ↦₆₄ BitVec.ofNat 64 t.rlim) ∗ (t.mbase ↦₆₄* t.slots) ∗ (t.rbase ↦₆₄* t.recs)
+    ((S + 2152#64) ↦₆₄ BitVec.ofNat 64 t.rlim) ∗ (t.mbase ↦₆₄* t.slots) ∗ (t.rbase ↦₆₄* t.recs) ∗
+    ConLecheX86.F2.Prove.Kept.SecondX.X2HeldIs S t.base2 t.off2 t.m2
 
 def cXrec : Nat := 2 ^ 29
 
@@ -113,8 +113,7 @@ structure XOK (t : XImg) : Prop where
   rlen : t.recs.length = 4 * t.rlim
   mwrap : t.mbase.toNat + 8 * t.slots.length < 2 ^ 64
   rwrap : t.rbase.toNat + 8 * t.recs.length < 2 ^ 64
-  /-- a key of the X-map has the path of a node -/
-  ord : t.ord = true
+  ord : t.ord = some Path.turnX
   /-- an occupied slot's key is a node's name -/
   key : ∀ i, i < t.n → t.slot i ≠ 0#64 → lo32 (t.slot i) ≠ 0
 

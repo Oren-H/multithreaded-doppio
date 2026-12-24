@@ -165,7 +165,7 @@ theorem ib_gen_rec_check_meets_fc (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V
       (cuts T (P0C T nd) a R ra t).Region ((C T (P0C T nd)).Outcome 0 a R ra t) (.ed g)) :
     (genRecC T L nd).Meets 0 (Kraken.Labels.label! "ib_gen_rec_check") :=
   ib_gen_rec_check_meets_ft T L nd hk ndP nc hnP hnS hpins hsr hle hia nB nF nI nP nZ hfy hlp hlz hnfs hctors
-    hLA hLT hLM (fun a _ => RFc.laws_P0C T nd a _ nP nZ ⟨by omega, by omega, by omega⟩) hD
+    hLA hLT hLM (fun a _ => RFc.laws_P0C T nd a _ nP nZ ⟨by lia, by lia, by lia⟩) hD
 
 open ConLecheX86.F2.Prove.F11.Code.IbGenRecCheck (code) in
 theorem ib_gen_rec_check_meets_ed (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd : Nat) {k : Nat} (hk : XInfixAt code k)
@@ -232,7 +232,7 @@ theorem ib_gen_rec_check_meets_agf (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.
       REd.StageD T (P0C T nd) a R ra t g z nds L sp Q) :
     (genRecC T L nd).Meets 0 (Kraken.Labels.label! "ib_gen_rec_check") :=
   ib_gen_rec_check_meets_ed T L nd hk ndP nc hnP hnS hpins hsr hle hia nB nF nI nP nZ hnFy hnP' hnZ hfy hlp hlz
-    hnfs hctors nds hpb hrto (fun a ha => agfLaws_P0C_full T nd a ha (by omega)) hLT hLM LF hSD
+    hnfs hctors nds hpb hrto (fun a ha => agfLaws_P0C_full T nd a ha (by lia)) hLT hLM LF hSD
 
 end ConLecheX86.F2.Prove.F11.Dgen
 

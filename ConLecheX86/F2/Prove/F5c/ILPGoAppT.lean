@@ -25,8 +25,8 @@ theorem key_lea {x y : BitVec 64} {f a : Nat} (hx : x.toNat = f) (hy : y.toNat =
     (ha : a < 2 ^ 32) : y <<< 32 + x = pack f a := by
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_add, BitVec.toNat_shiftLeft, hx, hy, pack_toNat hf ha, Nat.shiftLeft_eq,
-    Nat.mod_eq_of_lt (by omega : a * 2 ^ 32 < 2 ^ 64)]
-  omega
+    Nat.mod_eq_of_lt (by lia : a * 2 ^ 32 < 2 ^ 64)]
+  lia
 
 set_option maxHeartbeats 4000000 in
 /-- **A call of `st_mk_app_new`** (`mkAppNewC2`: `app c1 c2` made at the arena's top, right behind its younger child) from a
@@ -60,15 +60,15 @@ theorem new_call3 {V : Tables2} {N n : Nat} {x : LPArgs V} {R : SepProp} {ra : I
   have hcs : cStackSlack = 331776 := rfl
   have htl := t.regs.rsp.toBitVec.isLt
   have hs24 : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 24 := by
-    rw [hsp, BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
+    rw [hsp, BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; lia
   have hs8 : (s.regs.rsp.toBitVec - 8#64).toNat = t.regs.rsp.toBitVec.toNat - 32 := by
-    rw [BitVec.toNat_sub, hs24]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_sub, hs24]; simp only [BitVec.toNat_ofNat]; lia
   have harea' : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := harea.below (n := 32) (by omega)
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 32 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; bv_omega] at this
+    have := harea.below (n := 32) (by lia)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 32 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
   have hsplit : StackCells x.lo s.regs.rsp.toBitVec =
       memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ StackCells x.lo (s.regs.rsp.toBitVec - 8#64) :=
-    stackCells_split (by omega)
+    stackCells_split (by lia)
   have hm3 : ∀ ls' : LS V, Mem3 x R ra t ls' = (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       Pushed3 x t ∗ StackCells x.lo (t.regs.rsp.toBitVec - 24#64) ∗
       ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec ls'.img ∗ V.cells t.regs.r14.toBitVec ls'.vi ∗
@@ -78,7 +78,7 @@ theorem new_call3 {V : Tables2} {N n : Nat} {x : LPArgs V} {R : SepProp} {ra : I
     (F := (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ Pushed3 x t ∗
       StackCells x.lo (s.regs.rsp.toBitVec - 8#64) ∗
       ((V.cells t.regs.r14.toBitVec ls.vi ∗ x.L.cells ∗ LimitCell t.regs.r14.toBitVec x.lim ∗
-        WalkCells t.regs.r14.toBitVec x.gen x.wbase ls.ws) ∗ R)) (D := 8) (by omega) (by decide)
+        WalkCells t.regs.r14.toBitVec x.gen x.wbase ls.ws) ∗ R)) (D := 8) (by lia) (by decide)
     ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_
   ·
     refine entails_trans hP ?_
@@ -91,7 +91,7 @@ theorem new_call3 {V : Tables2} {N n : Nat} {x : LPArgs V} {R : SepProp} {ra : I
     rw [hm3, ← hsp, hsplit, h15, h14]
     xent
   · show s.regs.rsp.toBitVec.toNat % 16 = 0
-    omega
+    lia
   · exact hargs
   ·
     intro s' _
@@ -122,7 +122,7 @@ theorem new_call3 {V : Tables2} {N n : Nat} {x : LPArgs V} {R : SepProp} {ra : I
   · show StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec ls.img
     rw [h15, h14]; exact hsacc.of_grow hls.step.1
   · show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
-    exact harea'.guard (slack := 0) (by have := harea'.1; omega)
+    exact harea'.guard (slack := 0) (by have := harea'.1; lia)
 
 end ConLecheX86.F2.Prove.F5c.ILPGo.App
 
@@ -157,9 +157,9 @@ theorem r_appA {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.
   generalize BitVec.setWidth 64 (if (BitVec.setWidth 32 s.regs.rax.toBitVec).ult (BitVec.setWidth 32 s.regs.r13.toBitVec) = true
     then BitVec.setWidth 32 s.regs.r13.toBitVec else BitVec.setWidth 32 s.regs.rax.toBitVec) = M at hM ⊢
   generalize s.regs.rax.toBitVec <<< 32 + s.regs.r13.toBitVec = K at hkey ⊢
-  have hM3 : (M + 3#64).toNat = max f' a' + 3 := by rw [BitVec.toNat_add, hM]; simp only [BitVec.toNat_ofNat]; omega
+  have hM3 : (M + 3#64).toNat = max f' a' + 3 := by rw [BitVec.toNat_add, hM]; simp only [BitVec.toNat_ofNat]; lia
   have htopn : ls.img.top < 2 ^ 64 := by
-    have h1 := hls.img.top; have h2 := hls.img.wf2.top_le; have h3 := hls.img.wf2.cap_le; omega
+    have h1 := hls.img.top; have h2 := hls.img.wf2.top_le; have h3 := hls.img.wf2.cap_le; lia
   xstep 3
   ·
     have htop : max f' a' + 3 = ls.img.top := by
@@ -185,9 +185,9 @@ theorem r_appA {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.
         rw [hM3, BitVec.toNat_ofNat, Nat.mod_eq_of_lt htopn, h])
       rw [h1] at h0; simp at h0
     have hrd := Behind.behind_read hls.img hd1 hda' hne
-    have hb64 : (M + 3#64).toNat + 1 + 1 < ls.img.us.length := by rw [hM3]; omega
-    have hb0 : (M + 3#64).toNat < ls.img.us.length := by omega
-    have hMl : M.toNat < ls.img.us.length := by rw [hM]; omega
+    have hb64 : (M + 3#64).toNat + 1 + 1 < ls.img.us.length := by rw [hM3]; lia
+    have hb0 : (M + 3#64).toNat < ls.img.us.length := by lia
+    have hMl : M.toNat < ls.img.us.length := by rw [hM]; lia
     have hTab : ∀ s' : MachineData, Frame V N x t 24 s' → s'.regs.r9.toBitVec = pack f' a' →
         ls.st.node? (max f' a' + 3) ≠ some (.e (.app f' a')) →
         ((cuts V N x R ra t).pre (.appT f a f' a' s1 ls)) s' := fun s' g1 g2 g3 =>
@@ -196,7 +196,7 @@ theorem r_appA {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.
     ·
       have hz : u64At ls.img.us (BitVec.toNat (M + 3#64) + 1) = K := by assumption
       obtain ⟨hu1, hu2⟩ := (ConLecheX86.Hand.Prove.Walk.Key64.u64At_key_iff (a := a') hf'32).1 (hz.trans hkey)
-      have hiM := Behind.unit_back hM (by omega : max f' a' < 2 ^ 32)
+      have hiM := Behind.unit_back hM (by lia : max f' a' < 2 ^ 32)
       rw [hM3] at hu1 hu2
       xrun hk
       ·
@@ -229,10 +229,10 @@ theorem r_appA {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.
         simp only [Bool.not_eq_false', decide_eq_true_eq] at hr
         have hmk := Behind.behind_hit hls.img hd1 hda' hne hr (Behind.tag_five.mp hr5) hu1 hu2
         have hax3 : (BitVec.setWidth 64 (BitVec.setWidth 32 (M + 3#64))).toNat = max f' a' + 3 := by
-          simp only [BitVec.toNat_setWidth, hM3]; omega
+          simp only [BitVec.toNat_setWidth, hM3]; lia
         xcut (.out (max f' a' + 3) ls)
         · exact ⟨frame_mv hF0 rfl rfl rfl rfl rfl rfl hdf rfl rfl rfl rfl,
-            go_app_run hmiss hv hfh hah h1 h2 (internF2_of (s := LS.ms x ls) hmk), hax3, by omega, hls⟩
+            go_app_run hmiss hv hfh hah h1 h2 (internF2_of (s := LS.ms x ls) hmk), hax3, by lia, hls⟩
         · rw [h14, h15] at hm
           simp only [Mem3, LSCells, StoreCells2, HotCellsApp2, HotCells]
           xsep hm
@@ -266,7 +266,7 @@ theorem r_appT {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.
     rw [h15, h14]; exact hsacc.of_grow hls.step.1
   obtain ⟨hS, hB, hT, -, -⟩ := id hsa2
   obtain ⟨hf2, hfw, -⟩ := ConLecheX86.F2.Prove.Store.MkApp.kid_facts2 hls.img hd1
-  have hsl3 := ConLecheX86.F2.Prove.Store.MkApp.slot_facts2 hls.img (by omega)
+  have hsl3 := ConLecheX86.F2.Prove.Store.MkApp.slot_facts2 hls.img (by lia)
   have hlen : ls.img.tapp.slots.length = ls.img.tapp.n := hls.img.tapp.len
   have hpow : ls.img.tapp.n ≤ 2 ^ 56 := Nat.pow_le_pow_right (by decide) hls.img.tapp.lg_le
   simp only [Mem3, LSCells, StoreCells2, HotCellsApp2, HotCells]
@@ -281,7 +281,7 @@ theorem r_appT {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.
       (BitVec.ofNat 64 ls.img.tapp.limit).unsigned) >>> 64) = D at hdx ⊢
   have hidx : (D * 4#64).toNat / 4 = ConLecheX86.Hand.Prove.Store.HotSeq.slotSeq ls.img.tapp (pack f' a') 0 := by
     rw [BitVec.toNat_mul, hdx]; simp only [BitVec.toNat_ofNat]
-    omega
+    lia
   have hv3 : (ls.img.tapp.slots.getD ((D * 4#64).toNat / 4) 0#32).toNat + 3 ≤ ls.img.us.length := by
     rw [hidx]; exact hsl3 _ hhome
   have hb4 : (D * 4#64).toNat / 4 < ls.img.tapp.slots.length := by rw [hidx, hlen]; exact hhome
@@ -292,9 +292,9 @@ theorem r_appT {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.
   xstep 1
   rw [hvv]
   have hb64 : (BitVec.setWidth 64 v).toNat + 1 + 1 < ls.img.us.length := by
-    rw [ConLecheX86.F2.Prove.Store.MkApp.zext_toNat]; omega
+    rw [ConLecheX86.F2.Prove.Store.MkApp.zext_toNat]; lia
   have hb64' : (BitVec.setWidth 64 v).toNat + 2 < ls.img.us.length := by
-    rw [ConLecheX86.F2.Prove.Store.MkApp.zext_toNat]; omega
+    rw [ConLecheX86.F2.Prove.Store.MkApp.zext_toNat]; lia
   xstep 2
   ·
     rename_i hz

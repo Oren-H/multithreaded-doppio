@@ -54,25 +54,25 @@ theorem found_env {k : Nat} (hk : XInfixAt code k) {T : Tables2} {x : QArgs T NS
   obtain ⟨e0, e2, e1⟩ := off3 hax hg.2 (Nat.le_trans ho6 hlen)
   obtain ⟨fk, ft, fc, fl⟩ := crec_fields hc
   have hk4 := off_count (w := x.x.e.ews.getD (o + 1) 0#64) hdx1
-  have hlw : 1 ≤ listWords c.cv.lps.length := by unfold listWords; omega
+  have hlw : 1 ≤ listWords c.cv.lps.length := by unfold listWords; lia
   have hwE := heacc.1
-  have e2' : (s1.regs.rax.toBitVec + 16#64 - x.x.e.eb).toNat = 8 * (o + 2) := by omega
-  have e1' : (s1.regs.rax.toBitVec + 12#64 - x.x.e.eb).toNat = 8 * (o + 1) + 4 := by omega
+  have e2' : (s1.regs.rax.toBitVec + 16#64 - x.x.e.eb).toNat = 8 * (o + 2) := by lia
+  have e1' : (s1.regs.rax.toBitVec + 12#64 - x.x.e.eb).toNat = 8 * (o + 1) + 4 := by lia
   have ra0 : RdOK s1.regs.rax.toBitVec 1 := by
-    rw [X86WP.eq_add_of_toNat e0]; exact X86WP.RdOK.of_wr (hwE.sub _ 1 (by omega))
+    rw [X86WP.eq_add_of_toNat e0]; exact X86WP.RdOK.of_wr (hwE.sub _ 1 (by lia))
   have ra16 : RdOK (s1.regs.rax.toBitVec + 16#64) 4 := by
-    rw [X86WP.eq_add_of_toNat e2]; exact X86WP.RdOK.of_wr (hwE.sub _ 4 (by omega))
+    rw [X86WP.eq_add_of_toNat e2]; exact X86WP.RdOK.of_wr (hwE.sub _ 4 (by lia))
   have ra12 : RdOK (s1.regs.rax.toBitVec + 12#64) 4 := by
-    rw [X86WP.eq_add_of_toNat e1]; exact X86WP.RdOK.of_wr (hwE.sub _ 4 (by omega))
+    rw [X86WP.eq_add_of_toNat e1]; exact X86WP.RdOK.of_wr (hwE.sub _ 4 (by lia))
   have ra4 : RdOK (s1.regs.rdx.toBitVec + BitVec.setWidth 64 (BitVec.setWidth 32
       (x.x.e.ews.getD (o + 1) 0#64 >>> (8 * 4))) <<< 3) 4 := by
-    rw [X86WP.eq_add_of_toNat hk4]; exact X86WP.RdOK.of_wr (hwE.sub _ 4 (by omega))
-  refine wpS_rd (rd_lo (i := o) (w := .W8) (by xent) e0 (by omega)) (fun rd0 => ?_)
-  refine wpS_rd (rd_lo (i := o + 2) (w := .W32) (by xent) e2' (by omega)) (fun rd16 => ?_)
-  refine wpS_rd (rd_hi (i := o + 1) (by xent) e1' (by omega)) (fun rd12 => ?_)
-  refine wpS_rd (rd_lo (w := .W32) (by xent) hk4 (by omega)) (fun rd4 => ?_)
+    rw [X86WP.eq_add_of_toNat hk4]; exact X86WP.RdOK.of_wr (hwE.sub _ 4 (by lia))
+  refine wpS_rd (rd_lo (i := o) (w := .W8) (by xent) e0 (by lia)) (fun rd0 => ?_)
+  refine wpS_rd (rd_lo (i := o + 2) (w := .W32) (by xent) e2' (by lia)) (fun rd16 => ?_)
+  refine wpS_rd (rd_hi (i := o + 1) (by xent) e1' (by lia)) (fun rd12 => ?_)
+  refine wpS_rd (rd_lo (w := .W32) (by xent) hk4 (by lia)) (fun rd4 => ?_)
   have hK0 := iff_zero hsi hkd
-  have hLP := iff_zero hcx (by omega : x.a.lp < 2 ^ 32)
+  have hLP := iff_zero hcx (by lia : x.a.lp < 2 ^ 32)
   have hKD := iff_kind hsi hkd fk
   have hTY := iff_type hdx ht32 ft
   have hCT := iff_count fc

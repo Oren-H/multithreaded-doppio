@@ -1,7 +1,7 @@
 module
 
 public import Kraken.X64.Syntax
-public import ConLecheX86Text.Version26
+public import ConLecheX86Text.Version29
 public import Doppio.Start.Text
 
 /-!
@@ -9,7 +9,7 @@ public import Doppio.Start.Text
 
 The names under which the proofs about the bytes know the checker's text and the start code.
 
-Written by `checker/maker/bytes_layer.py`; not to be edited.
+Written by `bytes_layer.py`; not to be edited.
 -/
 
 @[expose] public section
@@ -19,10 +19,10 @@ namespace Doppio.Bytes.Binary
 open Kraken.X64
 
 /-- The checker's code. -/
-noncomputable abbrev checkerCode : Program := ConLecheX86.Text.Version26.code
+noncomputable abbrev checkerCode : Program := ConLecheX86.Text.Version29.code
 
 /-- The checker's tables. -/
-noncomputable abbrev checkerRodata : Program := ConLecheX86.Text.Version26.rodata
+noncomputable abbrev checkerRodata : Program := ConLecheX86.Text.Version29.rodata
 
 /-- The start code. -/
 noncomputable abbrev startCode : Program := ConLecheX86.Text.Start.code

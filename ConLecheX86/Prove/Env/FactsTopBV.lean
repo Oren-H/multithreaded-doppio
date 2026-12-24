@@ -11,21 +11,21 @@ theorem next_bv {a v eb : BitVec 64} {o n : Nat} (ha : a.toNat = eb.toNat + 8 * 
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_add, BitVec.toNat_ofNat, ha, hv]
   have := a.isLt
-  omega
+  lia
 
 /-- **Below the end an ENV address does not wrap**: `eb + 8 L ≤ 2^64` and `s < L` give
 `(eb + 8 s).toNat = eb.toNat + 8 s`. -/
 theorem addr_toNat {eb : BitVec 64} {L s : Nat} (hg : eb.toNat + 8 * L ≤ 2 ^ 64) (hs : s < L) :
     (eb + BitVec.ofNat 64 (8 * s)).toNat = eb.toNat + 8 * s :=
-  add_c (by omega)
+  add_c (by lia)
 
 /-- **ENV addresses are equal as words only at the same word** (the end `L` included): needs `0 < eb`. -/
 theorem addr_inj {eb : BitVec 64} {L s t : Nat} (hp : 0 < eb.toNat) (hg : eb.toNat + 8 * L ≤ 2 ^ 64)
     (hs : s ≤ L) (ht : t ≤ L) (h : eb + BitVec.ofNat 64 (8 * s) = eb + BitVec.ofNat 64 (8 * t)) : s = t := by
   have h2 := congrArg BitVec.toNat h
   rw [BitVec.toNat_add, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat,
-    Nat.mod_eq_of_lt (show 8 * s < 2 ^ 64 by omega), Nat.mod_eq_of_lt (show 8 * t < 2 ^ 64 by omega)] at h2
-  omega
+    Nat.mod_eq_of_lt (show 8 * s < 2 ^ 64 by lia), Nat.mod_eq_of_lt (show 8 * t < 2 ^ 64 by lia)] at h2
+  lia
 
 /-- **The end test's "not equal" outcome**: two words that stand for ENV words `s` and `t` and compare unequal
 give `s ≠ t`. -/

@@ -71,12 +71,12 @@ theorem wpS_callKOx {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Machi
   have hsp := F7.callEntry_rsp s 0
   have hrl := s.regs.rsp.toBitVec.isLt
   have hsub : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hsplit : memRegion y.lo (s.regs.rsp.toBitVec.toNat - y.lo.toNat) =
       memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗
         memRegion y.lo ((s.regs.rsp.toBitVec - 8#64).toNat - y.lo.toNat) := by
-    rw [memRegion_split_below (n := 8) (by omega), hsub]
-  refine wpS_callR' htgt hc (x := y) (F := F) (D := 8) (by omega) (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
+    rw [memRegion_split_below (n := 8) (by lia), hsub]
+  refine wpS_callR' htgt hc (x := y) (F := F) (D := 8) (by lia) (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
   ·
     refine SepProp.entails_trans hmem ?_
     show _ ⊢ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 8) 8 ∗
@@ -89,7 +89,7 @@ theorem wpS_callKOx {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Machi
     refine ⟨⟨?_, ?_, hregs, hrep, hn, htop, hlo, ?_⟩, hp⟩
     · rw [F7.callEntry_r14]; exact h14
     · rw [F7.callEntry_r15]; exact h15
-    · rw [hsp, hsub]; omega
+    · rw [hsp, hsub]; lia
   ·
     intro s' _
     intro mm hmm
@@ -115,7 +115,7 @@ theorem wpS_callKOx {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Machi
     rw [hsp]; exact harea
   ·
     show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
-    exact StackArea.guard (slack := 0) harea (by have := harea.1; omega)
+    exact StackArea.guard (slack := 0) harea (by have := harea.1; lia)
 
 end CallX
 
@@ -187,37 +187,37 @@ theorem dn_facts {mw dn : List (BitVec 64)} {i : Nat} {w : BitVec 64} {vs : List
       List.getElem?_drop]
     split
     · split
-      · rename_i h1 h2; subst h2; simp only [ite_true]; rw [ite_eq_left (by omega)]; rfl
+      · rename_i h1 h2; subst h2; simp only [ite_true]; rw [ite_eq_left (by lia)]; rfl
       · rename_i h1 h2; rw [ite_eq_right (Ne.symm h2)]
     · rfl
   have hA : ∀ j, (dn ++ ((mw.drop (5 * i)).set 0 w).take 5).getD j 0#64 =
       if j < 5 * i then dn.getD j 0#64 else (((mw.drop (5 * i)).set 0 w).take 5).getD (j - 5 * i) 0#64 := by
     intro j
     split
-    · simp only [List.getD_eq_getElem?_getD]; rw [List.getElem?_append_left (by omega)]
-    · simp only [List.getD_eq_getElem?_getD]; rw [List.getElem?_append_right (by omega), hdnl]
+    · simp only [List.getD_eq_getElem?_getD]; rw [List.getElem?_append_left (by lia)]
+    · simp only [List.getD_eq_getElem?_getD]; rw [List.getElem?_append_right (by lia), hdnl]
   refine ⟨?_, ?_, ?_⟩
-  · simp only [List.length_append, List.length_take, List.length_set, List.length_drop, hdnl]; omega
+  · simp only [List.length_append, List.length_take, List.length_set, List.length_drop, hdnl]; lia
   · intro j hj hj5
     rw [hA]
     split
     · rename_i h; exact hdn1 j h hj5
     · rename_i h
-      rw [hT, ite_eq_left (by omega), ite_eq_right (by omega)]
-      congr 1; omega
+      rw [hT, ite_eq_left (by lia), ite_eq_right (by lia)]
+      congr 1; lia
   · intro m hm
     by_cases hmi : m < i
     · have e1 : (vs ++ [m']).getD m default = vs.getD m default := by
-        simp only [List.getD_eq_getElem?_getD]; rw [List.getElem?_append_left (by omega)]
+        simp only [List.getD_eq_getElem?_getD]; rw [List.getElem?_append_left (by lia)]
       simp only [lo32, hi32] at hdn2 ⊢
-      rw [hA, ite_eq_left (by omega), e1]
+      rw [hA, ite_eq_left (by lia), e1]
       exact hdn2 m hmi
-    · have hmi' : m = i := by omega
+    · have hmi' : m = i := by lia
       subst hmi'
       have e1 : (vs ++ [m']).getD m default = m' := by
-        simp only [List.getD_eq_getElem?_getD]; rw [List.getElem?_append_right (by omega), hvl, Nat.sub_self]; rfl
+        simp only [List.getD_eq_getElem?_getD]; rw [List.getElem?_append_right (by lia), hvl, Nat.sub_self]; rfl
       simp only [lo32, hi32]
-      rw [hA, ite_eq_right (by omega), Nat.sub_self, hT, ite_eq_left (by omega), ite_eq_left rfl, e1]
+      rw [hA, ite_eq_right (by lia), Nat.sub_self, hT, ite_eq_left (by lia), ite_eq_left rfl, e1]
       exact ⟨hlo, hhi⟩
 
 /-! ## The frame -/
@@ -238,15 +238,15 @@ theorem frame7s {lo r : BitVec 64} (h : lo.toNat ≤ r.toNat) (hr : r.toNat + 56
       memRegion (r + 16#64) 8 ∗ memRegion (r + 24#64) 8 ∗ memRegion (r + 32#64) 8 ∗ memRegion (r + 40#64) 8 ∗
       memRegion (r + 48#64) 8 ∗ memRegion lo (r.toNat - lo.toNat) := by
   have hn : (r + 56#64).toNat = r.toNat + 56 := by
-    rw [BitVec.toNat_add]; simp only [BitVec.toNat_ofNat]; omega
-  rw [frame7 (by omega)]
-  have e0 : r + 56#64 - 56#64 = r := by bv_omega
-  have e1 : r + 56#64 - 48#64 = r + 8#64 := by bv_omega
-  have e2 : r + 56#64 - 40#64 = r + 16#64 := by bv_omega
-  have e3 : r + 56#64 - 32#64 = r + 24#64 := by bv_omega
-  have e4 : r + 56#64 - 24#64 = r + 32#64 := by bv_omega
-  have e5 : r + 56#64 - 16#64 = r + 40#64 := by bv_omega
-  have e6 : r + 56#64 - 8#64 = r + 48#64 := by bv_omega
+    rw [BitVec.toNat_add]; simp only [BitVec.toNat_ofNat]; lia
+  rw [frame7 (by lia)]
+  have e0 : r + 56#64 - 56#64 = r := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e1 : r + 56#64 - 48#64 = r + 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : r + 56#64 - 40#64 = r + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : r + 56#64 - 32#64 = r + 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : r + 56#64 - 24#64 = r + 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : r + 56#64 - 16#64 = r + 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e6 : r + 56#64 - 8#64 = r + 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e0, e1, e2, e3, e4, e5, e6]
 
 /-! ## The room's used part -/
@@ -260,9 +260,9 @@ theorem words32_memRegion : ∀ (a : BitVec 64) (vs : List (BitVec 32)), 4 * vs.
   | a, [], _ => by
     rw [X86WP.Heap.pointsToWords32_nil, List.length_nil, Nat.mul_zero, memRegion_zero]; exact SepProp.entails_refl _
   | a, v :: vs, h => by
-    have hl : 4 * (v :: vs).length = 4 + 4 * vs.length := by simp only [List.length_cons]; omega
-    rw [X86WP.Heap.pointsToWords32_cons, hl, memRegion_split a 4 _ (by omega)]
-    exact sepConj_mono (pointsTo32_memRegion a v) (words32_memRegion (a + 4#64) vs (by omega))
+    have hl : 4 * (v :: vs).length = 4 + 4 * vs.length := by simp only [List.length_cons]; lia
+    rw [X86WP.Heap.pointsToWords32_cons, hl, memRegion_split a 4 _ (by lia)]
+    exact sepConj_mono (pointsTo32_memRegion a v) (words32_memRegion (a + 4#64) vs (by lia))
 
 /-- The room's used part after a member: the old part, `check_constant_val`'s bytes, the telescope's list and its
 rounding, one span. -/
@@ -273,15 +273,15 @@ theorem tail_merge {base gr rt2 rt3 : BitVec 64} {bsl : List (BitVec 32)} {n : N
       (X86WP.Heap.pointsToWords32 rt2 bsl ∗
         (memRegion (rt2 + BitVec.ofNat 64 (4 * n)) (round8 (4 * n) - 4 * n) ∗ Rest))) ⊢
     memRegion base (rt3.toNat - base.toNat) ∗ Rest := by
-  have hr8 : 4 * n ≤ round8 (4 * n) := by unfold round8; omega
+  have hr8 : 4 * n ≤ round8 (4 * n) := by unfold round8; lia
   have hrt3 : rt3.toNat = rt2.toNat + round8 (4 * n) := by
-    rw [h3, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [h3, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   rw [← sepConj_assoc, junk_join h1 h2]
   refine SepProp.entails_trans (sepConj_mono_right (sepConj_mono_left
-    (words32_memRegion rt2 bsl (by omega)))) ?_
-  rw [hl, ← sepConj_assoc (memRegion rt2 (4 * n)), ← memRegion_split rt2 (4 * n) _ (by omega),
-    show 4 * n + (round8 (4 * n) - 4 * n) = rt3.toNat - rt2.toNat by omega, ← sepConj_assoc,
-    junk_join (by omega) (by omega)]
+    (words32_memRegion rt2 bsl (by lia)))) ?_
+  rw [hl, ← sepConj_assoc (memRegion rt2 (4 * n)), ← memRegion_split rt2 (4 * n) _ (by lia),
+    show 4 * n + (round8 (4 * n) - 4 * n) = rt3.toNat - rt2.toNat by lia, ← sepConj_assoc,
+    junk_join (by lia) (by lia)]
   exact SepProp.entails_refl _
 
 section Machine

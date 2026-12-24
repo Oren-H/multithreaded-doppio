@@ -28,18 +28,18 @@ theorem cellsDown13 (r : BitVec 64) :
             memRegion (r - 64#64) 8 ∗ memRegion (r - 56#64) 8 ∗ memRegion (r - 48#64) 8 ∗
               memRegion (r - 40#64) 8 := by
   simp only [cellsDown, sepConj_emp]
-  rw [show r - 136#64 + 8#64 = r - 128#64 by bv_omega,
-    show r - 128#64 + 8#64 = r - 120#64 by bv_omega,
-    show r - 120#64 + 8#64 = r - 112#64 by bv_omega,
-    show r - 112#64 + 8#64 = r - 104#64 by bv_omega,
-    show r - 104#64 + 8#64 = r - 96#64 by bv_omega,
-    show r - 96#64 + 8#64 = r - 88#64 by bv_omega,
-    show r - 88#64 + 8#64 = r - 80#64 by bv_omega,
-    show r - 80#64 + 8#64 = r - 72#64 by bv_omega,
-    show r - 72#64 + 8#64 = r - 64#64 by bv_omega,
-    show r - 64#64 + 8#64 = r - 56#64 by bv_omega,
-    show r - 56#64 + 8#64 = r - 48#64 by bv_omega,
-    show r - 48#64 + 8#64 = r - 40#64 by bv_omega]
+  rw [show r - 136#64 + 8#64 = r - 128#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show r - 128#64 + 8#64 = r - 120#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show r - 120#64 + 8#64 = r - 112#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show r - 112#64 + 8#64 = r - 104#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show r - 104#64 + 8#64 = r - 96#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show r - 96#64 + 8#64 = r - 88#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show r - 88#64 + 8#64 = r - 80#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show r - 80#64 + 8#64 = r - 72#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show r - 72#64 + 8#64 = r - 64#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show r - 64#64 + 8#64 = r - 56#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show r - 56#64 + 8#64 = r - 48#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show r - 48#64 + 8#64 = r - 40#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
 
 /-! ## The exit after call 2 (`ib_open_pis` answered `none`) -/
 

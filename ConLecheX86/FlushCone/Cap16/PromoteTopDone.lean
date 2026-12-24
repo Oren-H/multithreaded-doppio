@@ -200,19 +200,19 @@ theorem stack_frame40 {lo r : BitVec 64} (h : lo.toNat + 40 ≤ r.toNat) :
   have a1 : r - 40#64 + BitVec.ofNat 64 8 = r - 32#64 := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   have a2 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   have a3 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   have a4 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   have s40 : memRegion (r - 40#64) 40 =
       memRegion (r - 40#64) 8 ∗ memRegion (r - 32#64) 8 ∗ memRegion (r - 24#64) 8 ∗
         memRegion (r - 16#64) 8 ∗ memRegion (r - 8#64) 8 := by
@@ -220,13 +220,13 @@ theorem stack_frame40 {lo r : BitVec 64} (h : lo.toNat + 40 ≤ r.toNat) :
     have q2 : memRegion (r - 32#64) 32 = memRegion (r - 32#64) (8 + 24) := rfl
     have q3 : memRegion (r - 24#64) 24 = memRegion (r - 24#64) (8 + 16) := rfl
     have q4 : memRegion (r - 16#64) 16 = memRegion (r - 16#64) (8 + 8) := rfl
-    rw [q1, memRegion_split _ 8 32 (by omega), a1, q2, memRegion_split _ 8 24 (by omega), a2, q3,
-      memRegion_split _ 8 16 (by omega), a3, q4, memRegion_split _ 8 8 (by omega), a4]
+    rw [q1, memRegion_split _ 8 32 (by lia), a1, q2, memRegion_split _ 8 24 (by lia), a2, q3,
+      memRegion_split _ 8 16 (by lia), a3, q4, memRegion_split _ 8 8 (by lia), a4]
   have e2 : memRegion lo (r.toNat - 40 - lo.toNat) = StackCells lo (r - 40#64) := by
     show _ = memRegion lo ((r - 40#64).toNat - lo.toNat)
     have e40 : (r - 40#64).toNat = r.toNat - 40 := by
       simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-      omega
+      lia
     rw [e40]
   show memRegion lo (r.toNat - lo.toNat) = _
   rw [memRegion_split_below (n := 40) h, s40, e2]
@@ -241,23 +241,23 @@ theorem stack_frame40' {lo r : BitVec 64} (h : lo.toNat + 40 ≤ (r + 40#64).toN
   have b0 : r + 40#64 - 40#64 = r := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   have b1 : r + 40#64 - 32#64 = r + 8#64 := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   have b2 : r + 40#64 - 24#64 = r + 16#64 := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   have b3 : r + 40#64 - 16#64 = r + 24#64 := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   have b4 : r + 40#64 - 8#64 = r + 32#64 := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [stack_frame40 h, b0, b1, b2, b3, b4]
 
 /-! ## The region -/

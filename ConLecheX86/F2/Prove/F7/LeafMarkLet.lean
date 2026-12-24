@@ -33,18 +33,18 @@ theorem r_let {k : Nat} (hk : XInfixAt code k) (N : Nat)
   try simp only [Handle] at hbx hdit heN he32 hix
   have hrt := t.regs.rsp.toBitVec.isLt
   have hst24 : (t.regs.rsp.toBitVec - 8#64).toNat = t.regs.rsp.toBitVec.toNat - 8 := by
-    rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
-  have hal' : s.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [hsp, hst24]; omega
-  have hlo' : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by rw [hsp, hst24]; omega
-  have hSA' : StackArea x.lo s.regs.rsp.toBitVec := by rw [hsp]; exact hSA.below (n := 8) (by omega)
-  have hpi0 := parInv0 hmemo hml (Nat.lt_trans he32 (by omega))
+    rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; lia
+  have hal' : s.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [hsp, hst24]; lia
+  have hlo' : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by rw [hsp, hst24]; lia
+  have hSA' : StackArea x.lo s.regs.rsp.toBitVec := by rw [hsp]; exact hSA.below (n := 8) (by lia)
+  have hpi0 := parInv0 hmemo hml (Nat.lt_trans he32 (by lia))
   obtain ⟨hl0, hs0, hd0⟩ := wsP_ok hml hst hdead
   have h10x : s.regs.r10.toBitVec = x.wbase := by rw [h10]; exact hr10
   have hG11 : BitVec.setWidth 32 s.regs.r11.toBitVec = x.gen := by rw [h11]; exact hr11
-  have hlo16 : x.lo.toNat + 16 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have hlo16 : x.lo.toNat + 16 ≤ t.regs.rsp.toBitVec.toNat := by lia
   have hRst : RdOK (s.regs.rsp.toBitVec - 8#64) (16 + 8) := by
-    have h := (hSA.guard (slack := 16) (by omega)).1
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; bv_omega] at h
+    have h := (hSA.guard (slack := 16) (by lia)).1
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h
   rw [← h15] at hB
   rw [← h14] at h56 h532 h928
   rw [← hbp] at hWs
@@ -52,20 +52,20 @@ theorem r_let {k : Nat} (hk : XInfixAt code k) (N : Nat)
   have hix4 : x.e + 8 ≤ x.img.us.length := by
     have := (F2.Prove.F11.viewE_span himg.wf2 himg.arena hv).2
     first
-      | (simp only [Node.units, Node.small, Node.words, Handle] at this; omega)
-      | (simp [Node.units, Node.small, Node.words] at this; omega)
+      | (simp only [Node.units, Node.small, Node.words, Handle] at this; lia)
+      | (simp [Node.units, Node.small, Node.words] at this; lia)
   try simp only [Handle] at hix4
   simp only [AMem, GoMem, WalkCells]
   xrun hk
   refine call_go ih (c := ty) (by unfold AMem GoMem WalkCells; xent) (by xtgt) (by xnormt <;> first | rfl | assumption) (by xnormt <;> first | rfl | assumption) (by xnormt <;> first | rfl | assumption)
-    (by xnormt <;> first | rfl | assumption) ?_ (by xnormt <;> first | rfl | assumption) (by xnormt <;> first | rfl | assumption) (by xnormt <;> first | rfl | assumption) (by exact ⟨by xn hkept.1, by xn hkept.2.1, by xn hkept.2.2.1, by xn hkept.2.2.2⟩) hal' hlo' hSA' (by omega) himg d1 hbok hl0 hwb hs0
+    (by xnormt <;> first | rfl | assumption) ?_ (by xnormt <;> first | rfl | assumption) (by xnormt <;> first | rfl | assumption) (by xnormt <;> first | rfl | assumption) (by exact ⟨by xn hkept.1, by xn hkept.2.1, by xn hkept.2.2.1, by xn hkept.2.2.2⟩) hal' hlo' hSA' (by lia) himg d1 hbok hl0 hwb hs0
     hd0 (hpi0.pre h1) hlim (by xn h10x) (by xn hG11) hmT (by xn h8) hc0 hB h56 h532 h928 hW hWs ?_
   · xnormt
     first
-      | exact ConLecheX86.Prove.Store.unit_val (ConLecheX86.Prove.Store.u64At_pack hfld1 (by omega) (by omega)).1 (by omega)
-      | (rw [hbx]; exact ConLecheX86.Prove.Store.unit_val (ConLecheX86.Prove.Store.u64At_pack hfld1 (by omega) (by omega)).1 (by omega))
-      | (rw [idx_add4 hbx he32 (d := 8) (q := 2) (by omega) rfl]; exact ConLecheX86.Prove.Store.unit_val (ConLecheX86.Prove.Store.u64At_pack hfld1 (by omega) (by omega)).1 (by omega))
-      | (simp only [hbx]; exact ConLecheX86.Prove.Store.unit_val (ConLecheX86.Prove.Store.u64At_pack hfld1 (by omega) (by omega)).1 (by omega))
+      | exact ConLecheX86.Prove.Store.unit_val (ConLecheX86.Prove.Store.u64At_pack hfld1 (by lia) (by lia)).1 (by lia)
+      | (rw [hbx]; exact ConLecheX86.Prove.Store.unit_val (ConLecheX86.Prove.Store.u64At_pack hfld1 (by lia) (by lia)).1 (by lia))
+      | (rw [idx_add4 hbx he32 (d := 8) (q := 2) (by lia) rfl]; exact ConLecheX86.Prove.Store.unit_val (ConLecheX86.Prove.Store.u64At_pack hfld1 (by lia) (by lia)).1 (by lia))
+      | (simp only [hbx]; exact ConLecheX86.Prove.Store.unit_val (ConLecheX86.Prove.Store.u64At_pack hfld1 (by lia) (by lia)).1 (by lia))
   intro σ1 b1 ws1 hq10 hq11 hp1 hq8
   have hq8 : σ1.regs.r8.toBitVec.toNat = b1.c := hq8
   have hq10 : σ1.regs.r10 = s.regs.r10 := hq10
@@ -90,14 +90,14 @@ theorem r_let {k : Nat} (hk : XInfixAt code k) (N : Nat)
       rw [BitVec.eq_of_toNat_eq (x := σ1.regs.r8.toBitVec) (y := 0#64) hq8] at hz; simp at hz
     · exact h
   refine call_go ih (c := w) (by unfold AMem GoMem WalkCells; xent) (by xtgt) (by xnormt <;> first | rfl | assumption) (by xnormt <;> first | rfl | assumption) (by xnormt <;> first | rfl | assumption)
-    (by xnormt <;> first | rfl | assumption) ?_ (by xnormt <;> first | rfl | assumption) (by xnormt <;> first | rfl | assumption) (by xnormt <;> first | rfl | assumption) (by exact ⟨by xn hkept.1, by xn hkept.2.1, by xn hkept.2.2.1, by xn hkept.2.2.2⟩) hal' hlo' hSA' (by omega) himg d2 hb1 hl1 hwb hs1
+    (by xnormt <;> first | rfl | assumption) ?_ (by xnormt <;> first | rfl | assumption) (by xnormt <;> first | rfl | assumption) (by xnormt <;> first | rfl | assumption) (by exact ⟨by xn hkept.1, by xn hkept.2.1, by xn hkept.2.2.1, by xn hkept.2.2.2⟩) hal' hlo' hSA' (by lia) himg d2 hb1 hl1 hwb hs1
     hde1 (hpi1.pre h2) hlim (by xnormt; rw [hq10]; exact h10x) (by xnormt; rw [hq11]; exact hG11) hmT (by xn hq8) hb10 hB h56 h532 h928 hW hWs ?_
   · xnormt
     first
-      | exact ConLecheX86.Prove.Store.unit_val (show x.img.us.getD (x.e + 3) 0 = BitVec.ofNat 32 w from (ConLecheX86.Prove.Store.u64At_pack hfld1 (by omega) (by omega)).2) (by omega)
-      | (rw [hbx]; exact ConLecheX86.Prove.Store.unit_val (show x.img.us.getD (x.e + 3) 0 = BitVec.ofNat 32 w from (ConLecheX86.Prove.Store.u64At_pack hfld1 (by omega) (by omega)).2) (by omega))
-      | (rw [idx_add4 hbx he32 (d := 12) (q := 3) (by omega) rfl]; exact ConLecheX86.Prove.Store.unit_val (show x.img.us.getD (x.e + 3) 0 = BitVec.ofNat 32 w from (ConLecheX86.Prove.Store.u64At_pack hfld1 (by omega) (by omega)).2) (by omega))
-      | (simp only [hbx]; exact ConLecheX86.Prove.Store.unit_val (show x.img.us.getD (x.e + 3) 0 = BitVec.ofNat 32 w from (ConLecheX86.Prove.Store.u64At_pack hfld1 (by omega) (by omega)).2) (by omega))
+      | exact ConLecheX86.Prove.Store.unit_val (show x.img.us.getD (x.e + 3) 0 = BitVec.ofNat 32 w from (ConLecheX86.Prove.Store.u64At_pack hfld1 (by lia) (by lia)).2) (by lia)
+      | (rw [hbx]; exact ConLecheX86.Prove.Store.unit_val (show x.img.us.getD (x.e + 3) 0 = BitVec.ofNat 32 w from (ConLecheX86.Prove.Store.u64At_pack hfld1 (by lia) (by lia)).2) (by lia))
+      | (rw [idx_add4 hbx he32 (d := 12) (q := 3) (by lia) rfl]; exact ConLecheX86.Prove.Store.unit_val (show x.img.us.getD (x.e + 3) 0 = BitVec.ofNat 32 w from (ConLecheX86.Prove.Store.u64At_pack hfld1 (by lia) (by lia)).2) (by lia))
+      | (simp only [hbx]; exact ConLecheX86.Prove.Store.unit_val (show x.img.us.getD (x.e + 3) 0 = BitVec.ofNat 32 w from (ConLecheX86.Prove.Store.u64At_pack hfld1 (by lia) (by lia)).2) (by lia))
   intro σ2 b2 ws2 hr10' hr11' hp2 hq8'
   have hq8' : σ2.regs.r8.toBitVec.toNat = b2.c := hq8'
   have hr10' : σ2.regs.r10 = σ1.regs.r10 := hr10'
@@ -133,7 +133,7 @@ theorem r_let {k : Nat} (hk : XInfixAt code k) (N : Nat)
     · rw [h] at hq8'
       rw [BitVec.eq_of_toNat_eq (x := σ2.regs.r8.toBitVec) (y := 0#64) hq8'] at hz; simp at hz
     · exact h
-  refine tail_go ih (c := b) ?_ ?_ ?_ ?_ ?_ (by exact ⟨by xn hkept.1, by xn hkept.2.1, by xn hkept.2.2.1, by xn hkept.2.2.2⟩) hal hSA hlo16 (by omega) himg d3 hb2 hl2 hwb hs2
+  refine tail_go ih (c := b) ?_ ?_ ?_ ?_ ?_ (by exact ⟨by xn hkept.1, by xn hkept.2.1, by xn hkept.2.2.1, by xn hkept.2.2.2⟩) hal hSA hlo16 (by lia) himg d3 hb2 hl2 hwb hs2
     hde2 (hpi2.pre h3) hlim (by xn ((hr10'.trans hq10).trans h10)) (by xn ((hr11'.trans hq11).trans h11)) hr10 hr11 hmT (by xn hq8') hb20 (by rw [← h15]; exact hB)
     (by rw [← h14]; exact h56) (by rw [← h14]; exact h532) (by rw [← h14]; exact h928) hW
     (by rw [← hbp]; exact hWs) hpost
@@ -142,19 +142,19 @@ theorem r_let {k : Nat} (hk : XInfixAt code k) (N : Nat)
     xent
   · xnormt; rw [hsp]
     first
-      | bv_omega
-      | (simp only [Kraken.X64.Width.bits]; bv_omega)
-      | (simp only [Width.bits]; bv_omega)
+      | ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+      | (simp only [Kraken.X64.Width.bits]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+      | (simp only [Width.bits]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
       | (apply BitVec.eq_of_toNat_eq
          simp only [Width.bits, BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-         omega)
+         lia)
   · exact ⟨by xnormt; rfl, by xn hbp, by xn h12, by xn h13, by xn h14, by xn h15⟩
   · xnormt
     first
-      | exact ConLecheX86.Prove.Store.unit_val (ConLecheX86.Prove.Store.u64At_pack hfld3 (by omega) (by decide)).1 (by omega)
-      | (rw [hbx]; exact ConLecheX86.Prove.Store.unit_val (ConLecheX86.Prove.Store.u64At_pack hfld3 (by omega) (by decide)).1 (by omega))
-      | (rw [idx_add4 hbx he32 (d := 24) (q := 6) (by omega) rfl]; exact ConLecheX86.Prove.Store.unit_val (ConLecheX86.Prove.Store.u64At_pack hfld3 (by omega) (by decide)).1 (by omega))
-      | (simp only [hbx]; exact ConLecheX86.Prove.Store.unit_val (ConLecheX86.Prove.Store.u64At_pack hfld3 (by omega) (by decide)).1 (by omega))
+      | exact ConLecheX86.Prove.Store.unit_val (ConLecheX86.Prove.Store.u64At_pack hfld3 (by lia) (by decide)).1 (by lia)
+      | (rw [hbx]; exact ConLecheX86.Prove.Store.unit_val (ConLecheX86.Prove.Store.u64At_pack hfld3 (by lia) (by decide)).1 (by lia))
+      | (rw [idx_add4 hbx he32 (d := 24) (q := 6) (by lia) rfl]; exact ConLecheX86.Prove.Store.unit_val (ConLecheX86.Prove.Store.u64At_pack hfld3 (by lia) (by decide)).1 (by lia))
+      | (simp only [hbx]; exact ConLecheX86.Prove.Store.unit_val (ConLecheX86.Prove.Store.u64At_pack hfld3 (by lia) (by decide)).1 (by lia))
   · first | (xnormt; rfl) | xn hdf
 
 end ConLecheX86.F2.Prove.F7.IotaB.LeafMarkProof

@@ -44,7 +44,7 @@ theorem cont_new_meets_code_res {k : Nat} (hk : XInfixAt newCode k) (nd ndW ndM 
     (hndF : ndF + 112 ≤ cStackSlack) :
     (restrictC (ncnC T nd) (fun a => Q a.a.fuel)).Meets 0 (Kraken.Labels.label! "ib_nest_cont_new") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts2 T nd x R ra t).runs_label
     (fun

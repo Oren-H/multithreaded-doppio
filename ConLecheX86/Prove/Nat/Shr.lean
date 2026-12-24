@@ -45,7 +45,7 @@ theorem shrWord_zero (L : List (BitVec 64)) (i : Nat) : shrWord L 0 i = L.getD i
 /-- The two parts of a word of `N L / 2^k` do not overlap: the OR is a sum. -/
 theorem shift_or_toNat (x y : BitVec 64) (k : Nat) (hk : k ≤ 64) :
     ((x >>> k) ||| (y <<< (64 - k))).toNat = x.toNat / 2 ^ k + 2 ^ (64 - k) * (y.toNat % 2 ^ k) := by
-  have hP : 2 ^ k * 2 ^ (64 - k) = 2 ^ 64 := by rw [← Nat.pow_add]; congr 1; omega
+  have hP : 2 ^ k * 2 ^ (64 - k) = 2 ^ 64 := by rw [← Nat.pow_add]; congr 1; lia
   have hl : (y <<< (64 - k)).toNat = 2 ^ (64 - k) * (y.toNat % 2 ^ k) := by
     rw [BitVec.toNat_shiftLeft, Nat.shiftLeft_eq, ← hP, Nat.mul_mod_mul_right, Nat.mul_comm]
   have hr : (x >>> k).toNat = x.toNat / 2 ^ k := by
@@ -67,7 +67,7 @@ theorem natOfWords_shrWords (L : List (BitVec 64)) {k : Nat} (hk : k ≤ 64) :
   induction L with
   | nil => simp [shrWords]
   | cons x xs ih =>
-    have hP : 2 ^ k * 2 ^ (64 - k) = 2 ^ 64 := by rw [← Nat.pow_add]; congr 1; omega
+    have hP : 2 ^ k * 2 ^ (64 - k) = 2 ^ 64 := by rw [← Nat.pow_add]; congr 1; lia
     have hPpos : 0 < 2 ^ k := Nat.two_pow_pos k
     rw [List.length_cons, shrWords_cons, natOfWords_cons, ih]
     simp only [shrWord, List.getD_cons_zero, List.getD_cons_succ]
@@ -83,7 +83,7 @@ theorem natOfWords_shrWords (L : List (BitVec 64)) {k : Nat} (hk : k ≤ 64) :
       conv => lhs; rw [← Nat.div_add_mod X (2 ^ k)]
       rw [Nat.mul_add, ← Nat.mul_assoc, Nat.mul_comm (2 ^ (64 - k)) (2 ^ k), hP]
     rw [h1, h2]
-    omega
+    lia
 
 /-- Dropping `w` words divides by `2^(64 w)`. -/
 theorem natOfWords_drop (L : List (BitVec 64)) {w : Nat} (hw : w ≤ L.length) :
@@ -101,7 +101,7 @@ theorem shiftRight_words (L : List (BitVec 64)) (s : Nat) (hw : s / 64 ≤ L.len
   show natOfWords L >>> s = _
   rw [Nat.shiftRight_eq_div_pow]
   congr 2
-  omega
+  lia
 
 /-- A shift by at least the number's words gives 0. -/
 theorem shiftRight_words_zero (L : List (BitVec 64)) (s : Nat) (hw : L.length ≤ s / 64) :
@@ -110,8 +110,8 @@ theorem shiftRight_words_zero (L : List (BitVec 64)) (s : Nat) (hw : L.length �
   rw [Nat.shiftRight_eq_div_pow]
   apply Nat.div_eq_of_lt
   have h := natOfWords_lt L
-  have : 2 ^ (64 * L.length) ≤ 2 ^ s := Nat.pow_le_pow_right (by decide) (by omega)
-  omega
+  have : 2 ^ (64 * L.length) ≤ 2 ^ s := Nat.pow_le_pow_right (by decide) (by lia)
+  lia
 
 /-- The strip's step: a zero top word adds nothing. -/
 theorem strip_step (O : List (BitVec 64)) {l : Nat} (hl : 0 < l) (h0 : O.getD (l - 1) 0#64 = 0#64) :
@@ -129,10 +129,10 @@ theorem strip_canonical (O : List (BitVec 64)) {l : Nat} (hlO : l ≤ O.length)
   · exact absurd h hl0
   · right
     rw [List.getLast?_eq_getElem?, List.length_take, Nat.min_eq_left hlO, List.getElem?_take]
-    rw [ite_eq_left_of_eq_true _ _ (eq_true (by omega)), List.getElem?_eq_getElem (by omega)]
+    rw [ite_eq_left_of_eq_true _ _ (eq_true (by lia)), List.getElem?_eq_getElem (by lia)]
     intro he
     apply h
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia)]
     simp only [Option.getD_some]
     exact Option.some.inj he
 
@@ -157,18 +157,18 @@ theorem mq_le (x : ShrArgs) : mq x ≤ x.a.length := Nat.sub_le _ _
 
 theorem outW_length (x : ShrArgs) (h : x.a.length ≤ x.o.length) : (outW x).length = x.o.length := by
   have := mq_le x
-  simp only [outW, List.length_append, shrWords_length, List.length_drop]; omega
+  simp only [outW, List.length_append, shrWords_length, List.length_drop]; lia
 
 theorem outW_drop (x : ShrArgs) : (outW x).drop x.a.length = x.o.drop x.a.length := by
   have := mq_le x
-  rw [outW, List.drop_append, shrWords_length, List.drop_eq_nil_of_le (by rw [shrWords_length]; omega),
+  rw [outW, List.drop_append, shrWords_length, List.drop_eq_nil_of_le (by rw [shrWords_length]; lia),
     List.nil_append, List.drop_drop]
-  congr 1; omega
+  congr 1; lia
 
 theorem outW_value (x : ShrArgs) (hw : wq x ≤ x.a.length) :
     natOfWords ((outW x).take (mq x)) = Nat.shiftRight (natOfWords x.a) x.s.toNat := by
   rw [outW, List.take_left' (shrWords_length _ _ _), ← Aq_length x,
-    natOfWords_shrWords _ (Nat.le_of_lt (by have := kq_lt x; omega)), shiftRight_words _ _ hw]
+    natOfWords_shrWords _ (Nat.le_of_lt (by have := kq_lt x; lia)), shiftRight_words _ _ hw]
   rfl
 
 /-- The out buffer after the main loop and the top word. -/
@@ -180,7 +180,7 @@ theorem outW_top (x : ShrArgs) (hm : 0 < mq x) :
 /-- The top word: no word above it. -/
 theorem shrWord_top (L : List (BitVec 64)) (k i : Nat) (hL : L.length = i + 1) :
     shrWord L k i = L.getD i 0#64 >>> k := by
-  rw [shrWord, List.getD_eq_getElem?_getD (i := i + 1), List.getElem?_eq_none (by omega)]
+  rw [shrWord, List.getD_eq_getElem?_getD (i := i + 1), List.getElem?_eq_none (by lia)]
   simp
 
 /-- The read-only input apart at `w`: the words the loops read at `ap = pa + 8 w`. -/
@@ -192,7 +192,7 @@ theorem a_split (x : ShrArgs) (hw : wq x ≤ x.a.length) :
 /-- The access fact of the words the loops read, from the contract's fact of the whole input. -/
 theorem acc_ap [XHost] (x : ShrArgs) (h : X86WP.RdOK x.pa (8 * x.a.length)) (hw : wq x ≤ x.a.length) :
     X86WP.RdOK (x.pa + BitVec.ofNat 64 (8 * wq x)) (8 * (Aq x).length) :=
-  h.sub _ _ (by rw [Aq_length]; unfold mq; omega)
+  h.sub _ _ (by rw [Aq_length]; unfold mq; lia)
 
 /-! ## The results -/
 
@@ -204,7 +204,7 @@ theorem result_zero (x : ShrArgs) (hfit : x.a.length ≤ x.o.length) (hw : x.a.l
     ShrResult x 0#64 x.o := by
   unfold ShrResult
   refine ⟨rfl, ?_⟩
-  rw [ite_eq_right_of_eq_false _ _ (eq_false (by omega))]
+  rw [ite_eq_right_of_eq_false _ _ (eq_false (by lia))]
   refine ⟨by simp, ?_, rfl, ?_⟩
   · simp only [BitVec.toNat_zero, List.take_zero, natOfWords_nil]
     exact (shiftRight_words_zero _ _ hw).symm
@@ -215,8 +215,8 @@ theorem result_main (x : ShrArgs) (hfit : x.a.length ≤ x.o.length) (r : BitVec
     (hc : Canonical ((outW x).take r.toNat)) : ShrResult x r (outW x) := by
   unfold ShrResult
   refine ⟨outW_length x hfit, ?_⟩
-  rw [ite_eq_right_of_eq_false _ _ (eq_false (by omega))]
-  exact ⟨by have := mq_le x; omega, hv, outW_drop x, hc⟩
+  rw [ite_eq_right_of_eq_false _ _ (eq_false (by lia))]
+  exact ⟨by have := mq_le x; lia, hv, outW_drop x, hc⟩
 
 /-! ## Machine words of the code -/
 
@@ -248,16 +248,16 @@ theorem m1_eq (v : BitVec 64) {la : Nat} (hla : la < 2 ^ 53) (hw : v.toNat / 64 
     BitVec.ofNat 64 la - v >>> 6 - 1#64 = BitVec.ofNat 64 (la - v.toNat / 64 - 1) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat, w_toNat]
-  omega
+  lia
 
 theorem m_eq (v : BitVec 64) {la : Nat} (hla : la < 2 ^ 53) (hw : v.toNat / 64 < la) :
     BitVec.ofNat 64 la - v >>> 6 = BitVec.ofNat 64 (la - v.toNat / 64) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat, w_toNat]
-  omega
+  lia
 
 theorem pred_toNat (v : BitVec 64) (h : 0 < v.toNat) : (v - 1#64).toNat = v.toNat - 1 := by
-  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 theorem nofit_eq : (18446744073709551615#64 : BitVec 64) = NOFIT := rfl
 
@@ -289,7 +289,7 @@ theorem sh_ret {x : ShrArgs} {R : SepProp} {ra : Int64} {t st : MachineData} (o'
       (((x.pa ↦₆₄ᵣ* x.a) ∗ (x.po ↦₆₄* o')) ∗ R)) :
     natShrC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [natShrC_eq, BitVec.sub_zero]
   refine SepProp.Satisfies.mono ?_ hm
   refine SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.sepConj_mono (SepProp.entails_refl _) ?_)

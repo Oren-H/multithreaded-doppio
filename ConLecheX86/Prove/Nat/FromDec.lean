@@ -68,10 +68,10 @@ theorem dv_lt (A : List UInt8) (h : ∀ d ∈ A, 48 ≤ d.toNat ∧ d.toNat ≤ 
     have h1 := ih (fun c hc => h c (List.mem_cons_of_mem _ hc))
     have h2 := h d List.mem_cons_self
     rw [dv_cons, List.length_cons, Nat.pow_succ]
-    have h3 : (d.toNat - 48) * 10 ^ A.length ≤ 9 * 10 ^ A.length := Nat.mul_le_mul_right _ (by omega)
+    have h3 : (d.toNat - 48) * 10 ^ A.length ≤ 9 * 10 ^ A.length := Nat.mul_le_mul_right _ (by lia)
     generalize (d.toNat - 48) * 10 ^ A.length = Q at *
     generalize 10 ^ A.length = P at *
-    omega
+    lia
 
 /-- The digits from `a` to `b`. -/
 def sl (ds : List UInt8) (a b : Nat) : List UInt8 := (ds.drop a).take (b - a)
@@ -81,17 +81,17 @@ theorem sl_self (ds : List UInt8) (a : Nat) : sl ds a a = [] := by simp [sl]
 theorem sl_succ (ds : List UInt8) {a j : Nat} (haj : a ≤ j) (hj : j < ds.length) :
     sl ds a (j + 1) = sl ds a j ++ [ds[j]] := by
   unfold sl
-  rw [show j + 1 - a = (j - a) + 1 by omega, List.take_add_one, List.getElem?_drop, Nat.add_sub_cancel' haj,
+  rw [show j + 1 - a = (j - a) + 1 by lia, List.take_add_one, List.getElem?_drop, Nat.add_sub_cancel' haj,
     List.getElem?_eq_getElem hj]
   rfl
 
 theorem sl_length (ds : List UInt8) {a b : Nat} (hab : a ≤ b) (hb : b ≤ ds.length) :
     (sl ds a b).length = b - a := by
-  simp only [sl, List.length_take, List.length_drop]; omega
+  simp only [sl, List.length_take, List.length_drop]; lia
 
 theorem take_sl (ds : List UInt8) {a b : Nat} (hab : a ≤ b) : ds.take b = ds.take a ++ sl ds a b := by
   unfold sl
-  conv => lhs; rw [show b = a + (b - a) by omega]
+  conv => lhs; rw [show b = a + (b - a) by lia]
   rw [List.take_add]
 
 theorem sl_full (ds : List UInt8) (a : Nat) : sl ds a ds.length = ds.drop a := by
@@ -178,17 +178,17 @@ theorem peel (r : BitVec 64) (d : Nat) (hd : d + 8 < 2 ^ 64) :
     memRegion (r - BitVec.ofNat 64 (d + 8)) (d + 8) =
       memRegion (r - 8#64) 8 ∗ memRegion (r - 8#64 - BitVec.ofNat 64 d) d := by
   have ha : r - BitVec.ofNat 64 (d + 8) = r - 8#64 - BitVec.ofNat 64 d := by
-    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 d = D; bv_omega
-  rw [memRegion_split_top (n := 8) (by omega) hd, show d + 8 - 8 = d by omega, ha]
+    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 d = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [memRegion_split_top (n := 8) (by lia) hd, show d + 8 - 8 = d by lia, ha]
 
 theorem frame_of_entry {r : BitVec 64} {dg : Nat} (hdg : dg + 32 < 2 ^ 64)
     (hW : X86WP.WrOK (r - BitVec.ofNat 64 (dg + 32)) (dg + 32 + 8)) : FrameOK dg (r - 24#64) := by
   refine ⟨hW.within ?_, hW.within ?_⟩
   · rw [X86WP.sub_sub_sub_cancel]
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   · have e : r - 24#64 - 8#64 - BitVec.ofNat 64 dg - (r - BitVec.ofNat 64 (dg + 32)) = 0#64 := by
-      rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; bv_omega
+      rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     rw [e]; simp
 
 /-- A load of width `w` at `off` inside the read-only digits: the fact `xstep` takes by assumption, in the
@@ -204,7 +204,7 @@ theorem with_rd {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineD
 
 omit [XHost] in
 theorem ult_false {a b : BitVec 64} (h : a.ult b = false) : b.toNat ≤ a.toNat := by
-  simp only [BitVec.ult, decide_eq_false_iff_not] at h; omega
+  simp only [BitVec.ult, decide_eq_false_iff_not] at h; lia
 
 omit [XHost] in
 theorem ult_true {a b : BitVec 64} (h : a.ult b = true) : a.toNat < b.toNat := by
@@ -219,7 +219,7 @@ theorem ofNat_sub_ofNat {a b : Nat} (hb : b ≤ a) (ha : a < 2 ^ 64) :
     BitVec.ofNat 64 a - BitVec.ofNat 64 b = BitVec.ofNat 64 (a - b) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem add_ofNat_succ (p : BitVec 64) (i : Nat) :
@@ -236,7 +236,7 @@ theorem acc_step {v : BitVec 8} {a : BitVec 64} {d : Nat} (hv : v.toNat = d) (h4
     (ha : a.toNat < 10 ^ 18) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 v - 48#32) + (a + a * 4#64) * 2#64).toNat = 10 * a.toNat + (d - 48) := by
   have hv8 := v.isLt
-  bv_omega
+  ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 omit [XHost] in
 theorem dv_bound {ds : List UInt8} (hD : ∀ d ∈ ds, 48 ≤ d.toNat ∧ d.toNat ≤ 57) {cs j : Nat} (hcj : cs ≤ j)
@@ -252,7 +252,7 @@ theorem mul_fit {x : Mul1Add.Args} {r : BitVec 64} {o' : List (BitVec 64)} (h : 
   obtain ⟨hl, h⟩ := h
   split at h
   · exact absurd h.1 hr
-  · exact ⟨hl, by omega, h.1, h.2.1, h.2.2.1⟩
+  · exact ⟨hl, by lia, h.1, h.2.1, h.2.2.1⟩
 
 omit [XHost] in
 /-- A chunk of digits added to the limbs' value: `L · 10^19 + c` is the value of the digits up to the chunk's end

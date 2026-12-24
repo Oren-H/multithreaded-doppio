@@ -56,29 +56,29 @@ theorem isL_of_decodeL {st : Store} {h : Nat} {l : Level} (hd : st.decodeL h = s
 /-! ## `LPost` -/
 
 theorem cacheWords_lt' : ∀ (v : Node) (w : Nat), w ∈ ConLecheX86.Prove.F7.cacheWords v → w < v.words
-  | .e (.bvar _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; omega
-  | .e (.fvar _ _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; omega
-  | .e (.sort _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; omega
-  | .e (.const _ _), w, hw => by have h : w ∈ [2, 3] := hw; show w < 4; simp at h; omega
-  | .e (.app _ _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; omega
-  | .e (.lam _ _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; omega
-  | .e (.forallE _ _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; omega
-  | .e (.letE _ _ _), w, hw => by have h : w ∈ [2] := hw; show w < 4; simp at h; omega
+  | .e (.bvar _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; lia
+  | .e (.fvar _ _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; lia
+  | .e (.sort _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; lia
+  | .e (.const _ _), w, hw => by have h : w ∈ [2, 3] := hw; show w < 4; simp at h; lia
+  | .e (.app _ _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; lia
+  | .e (.lam _ _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; lia
+  | .e (.forallE _ _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; lia
+  | .e (.letE _ _ _), w, hw => by have h : w ∈ [2] := hw; show w < 4; simp at h; lia
   | .e (.natLit v), w, hw => by
     have h : w ∈ [2] := hw
     show w < (if v < 2 ^ 64 then 3 else 5 + limbs v)
-    simp at h; split <;> omega
-  | .e (.strLit _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; omega
-  | .e (.proj _ _ _), w, hw => by have h : w ∈ [2] := hw; show w < 4; simp at h; omega
-  | .l .zero, w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; omega
-  | .l (.succ _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; omega
-  | .l (.max _ _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; omega
-  | .l (.imax _ _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; omega
-  | .l (.param _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; omega
+    simp at h; split <;> lia
+  | .e (.strLit _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; lia
+  | .e (.proj _ _ _), w, hw => by have h : w ∈ [2] := hw; show w < 4; simp at h; lia
+  | .l .zero, w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; lia
+  | .l (.succ _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; lia
+  | .l (.max _ _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; lia
+  | .l (.imax _ _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; lia
+  | .l (.param _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; lia
   | .ls _, w, hw => by have h : w ∈ ([] : List Nat) := hw; simp at h
-  | .n .anonymous, w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; omega
-  | .n (.str _ _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; omega
-  | .n (.num _ _), w, hw => by have h : w ∈ [2] := hw; show w < 4; simp at h; omega
+  | .n .anonymous, w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; lia
+  | .n (.str _ _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; lia
+  | .n (.num _ _), w, hw => by have h : w ∈ [2] := hw; show w < 4; simp at h; lia
   | .s _, w, hw => by have h : w ∈ ([] : List Nat) := hw; simp at h
 
 /-! ## The memo write -/

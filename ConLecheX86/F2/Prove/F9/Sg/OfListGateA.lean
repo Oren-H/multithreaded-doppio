@@ -85,14 +85,14 @@ theorem fr_addr {r sp : BitVec 64} (h : sp = r - 104#64) :
     r - 104#64 = sp ∧ r - 100#64 = sp + 4#64 ∧ r - 96#64 = sp + 8#64 ∧ r - 92#64 = sp + 12#64 ∧ r - 88#64 = sp + 16#64 ∧
       r - 80#64 = sp + 24#64 ∧ r - 72#64 = sp + 32#64 ∧ r - 8#64 = sp + 96#64 ∧ r = sp + 104#64 := by
   subst h
-  refine ⟨rfl, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> bv_omega
+  refine ⟨rfl, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 omit [XHost] in
 theorem rec_addr {db rdi : BitVec 64} {k : Nat} (hdi : rdi = BitVec.ofNat 64 k) (hk : k < 2 ^ 32) :
     db + BitVec.setWidth 64 (BitVec.setWidth 32 rdi) <<< 5 = db + BitVec.ofNat 64 (32 * k) := by
   rw [hdi]; congr 1; apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_shiftLeft, BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.shiftLeft_eq, Nat.reducePow]
-  omega
+  lia
 
 omit [XHost] in
 /-- The op block's offset as the text computes it. -/
@@ -122,7 +122,7 @@ theorem r_run (σ : DS A.C) (g : A.G) (q : Task) (fd : GateFld) (ls : LitFl) :
   change t.regs.r14.toBitVec = x.S at h14t
   change t.regs.r15.toBitVec = x.B at h15t
   change x.lo.toNat + 2048 ≤ t.regs.rsp.toBitVec.toNat at hneed
-  have hst : GStk x.lo t 104 (t.regs.rsp.toBitVec - 104#64) := g_stk rfl hal (by decide) hsa (by omega)
+  have hst : GStk x.lo t 104 (t.regs.rsp.toBitVec - 104#64) := g_stk rfl hal (by decide) hsa (by lia)
   have hrd := hst.rd
   have hwr := hst.wr
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9⟩ := fr_addr hsp
@@ -140,7 +140,7 @@ theorem r_run (σ : DS A.C) (g : A.G) (q : Task) (fd : GateFld) (ls : LitFl) :
   refine g_loop (hLp x.S) X86WP.tgt_label ⟨t.regs.rsp.toBitVec - 104#64, q, fd, ls⟩
     ((t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((t.regs.rsp.toBitVec - 8#64) ↦₆₄ t.regs.rbx.toBitVec))
     (by rw [hX]; xent) hst hsp hdf h14 h15 h14t h15t hsp hR.ok hR.fldOK hR.flOK hR.lo
-    (hwr.within (by rw [BitVec.sub_self]; decide)) (by omega) hA ?_
+    (hwr.within (by rw [BitVec.sub_self]; decide)) (by lia) hA ?_
   intro s2 σ2 g2 hm2 hg2
   have c9 : (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) = ((s.regs.rsp.toBitVec + 104#64) ↦₆₄ ra.toBitVec) := by rw [← a9]
   rw [hX, a8, c9]
@@ -149,12 +149,12 @@ theorem r_run (σ : DS A.C) (g : A.G) (q : Task) (fd : GateFld) (ls : LitFl) :
   refine amC_retR A (v := ()) (σ' := σ2) (g' := g2) ?_ rfl ⟨rfl, hbp, h12, h13, h14, h15⟩ ⟨rfl, rfl, rfl, rfl⟩ ?_ trivial
     (A.grows_trans hR.grows hg2) ?_
   · show s.regs.rsp.toBitVec + 112#64 = _
-    rw [a9]; bv_omega
+    rw [a9]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · show ofListM A x = _
     unfold ofListM
     rw [hrec]
     exact pinC_of hR.core hR.run hm2
-  · rw [frame_split x.lo t.regs.rsp.toBitVec (by omega)]
+  · rw [frame_split x.lo t.regs.rsp.toBitVec (by lia)]
     rw [← a8, ← c9, hW] at hm
     unfold TaskW at hm
     xsep hm

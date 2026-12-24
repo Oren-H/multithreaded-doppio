@@ -55,24 +55,24 @@ theorem r_entry' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {preB 
   rw [frMainC_pre]
   simp only [body, BiCells, HCells, RoCells, Fixed, IdCells, DeclCells, OrderCells, StoreCells2, F.cells_lit, ConLecheX86.F2.Prove.F1.Gap.GapCells]
   rw [← h14, ← h15]
-  rw [ConLecheX86.Prove.F10.ResetIds.grantPad _ _ (by omega), ConLecheX86.Prove.F10.FrMainC16.stk_split (s.regs.rsp.toBitVec - 16#64) h48 (by omega)]
+  rw [ConLecheX86.Prove.F10.ResetIds.grantPad _ _ (by lia), ConLecheX86.Prove.F10.FrMainC16.stk_split (s.regs.rsp.toBitVec - 16#64) h48 (by lia)]
   xrun hk
   xcallHe (hbi (F.lit x.wi)) with x.bi (frame := F1)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [ConLecheX86.F2.Prove.F10.BiInit.biInitLitC, biInitC, BiCells, HCells, RoCells, StoreCells2, callEntry, MachineData.noMem, Reg64s.get64,
       Reg64s.set64]
-    have e1 : s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 := by bv_omega
-    have e2 : s.regs.rsp.toBitVec - 16#64 - 48#64 = s.regs.rsp.toBitVec - 64#64 := by bv_omega
+    have e1 : s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    have e2 : s.regs.rsp.toBitVec - 16#64 - 48#64 = s.regs.rsp.toBitVec - 64#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     rw [e1, e2]
     xent
-  case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; bv_omega
+  case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   case hdf => exact hdf
   case hacc => exact hbacc
   case hstk =>
     show StackAt 48 (s.regs.rsp.toBitVec - 8#64 - 8)
-    rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by bv_omega]
-    exact StackAt.mono (StackAt.call16 hstk (by omega)) h48 (by omega)
+    rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+    exact StackAt.mono (StackAt.call16 hstk (by lia)) h48 (by lia)
   case hargs => exact ⟨hbok, hlit⟩
   case hend =>
     intro ra' a' s' hends hm'
@@ -88,28 +88,28 @@ theorem r_entry' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {preB 
     obtain ⟨hrun, hok1, hv1, hgeo, hva1, hhr, hnw, he2, hc3, hpd1⟩ := hφ
     have hfl1 := flagsOK_of_bi hok1 hnw (hbfl rN hrun).1 (hbfl rN hrun).2
     simp only [BiCells, HCells, RoCells, StoreCells2, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64] at hva1 ⊢
-    have e1 : s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 := by bv_omega
-    have e2 : s.regs.rsp.toBitVec - 16#64 - 48#64 = s.regs.rsp.toBitVec - 64#64 := by bv_omega
+    have e1 : s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    have e2 : s.regs.rsp.toBitVec - 16#64 - 48#64 = s.regs.rsp.toBitVec - 64#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     rw [e1]
-    refine ConLecheX86.Prove.F10.FrMainC16.stk_swap (G := ?G) (s.regs.rsp.toBitVec - 16#64) h48 hdr (by omega) ?hent ?_
+    refine ConLecheX86.Prove.F10.FrMainC16.stk_swap (G := ?G) (s.regs.rsp.toBitVec - 16#64) h48 hdr (by lia) ?hent ?_
     case hent =>
       rw [e2]
       xent
     xrun hk
     xcallHe hrs with (⟨rN.st, img1, vi1, x.ids, false⟩ : ConLecheX86.F2.Prove.F1.Gap.ResetArgsG (frV T)) (frame := F2)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [ConLecheX86.F2.Prove.F1.Gap.frResetG, ConLecheX86.F2.Prove.F1.Gap.GCells, frV, IdCells, StoreCells2, callEntry, afterCall, MachineData.noMem, Reg64s.get64,
         Reg64s.set64]
       rw [e1]
       xent
-    case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; bv_omega
+    case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => rfl
     case hacc => exact ⟨BiInit.StoreAcc2.of_geom' hbacc.1 hgeo, hva1, hia⟩
     case hstk =>
       show StackAt dr (s.regs.rsp.toBitVec - 8#64 - 8)
       rw [e1]
-      exact StackAt.mono (StackAt.call16 hstk (by omega)) hdr (by omega)
+      exact StackAt.mono (StackAt.call16 hstk (by lia)) hdr (by lia)
     case hargs => exact ⟨hok1, ⟨hv1, hfl1, he2, hc3, declNone_of_bi hbok hrun, hpd1⟩, hroom⟩
     case hend =>
       intro ra' a' s' hends hm'
@@ -125,19 +125,19 @@ theorem r_entry' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {preB 
       obtain ⟨hst0, himg2, hv2, hgr2, hsa2, hva2, hia2, hidk2, -⟩ := hφ
       have hdecl0 := startM_decls hst0
       simp only [frV, ConLecheX86.F2.Prove.F1.Gap.GCells, callEntry, afterCall, MachineData.noMem, Reg64s.get64, Reg64s.set64] at hsa2 hva2 hv2 ⊢
-      refine ConLecheX86.Prove.F10.FrMainC16.stk_swap (G := ?G2) (s.regs.rsp.toBitVec - 16#64) hdr hdp (by omega) ?hent2 ?_
+      refine ConLecheX86.Prove.F10.FrMainC16.stk_swap (G := ?G2) (s.regs.rsp.toBitVec - 16#64) hdr hdp (by lia) ?hent2 ?_
       case hent2 =>
         try rw [e1]
         xent
       xrun hk
       xcallHe hpa with (⟨⟨p, ⟨img2, vi2, ids2, x.wi⟩, ConLecheX86.Prove.F10.FrMainC16.preA, preB, x.tb, x.pb, x.hpb⟩, .start, x.sm⟩ : ConLecheX86.F2.Prove.F1.Gap.FrArgsF (frV T) (F.view #[])) (frame := F3)
-      case hd => omega
+      case hd => lia
       case hmem =>
         simp only [ConLecheX86.F2.Prove.F1.PsLines2.withRd, ConLecheX86.F2.Prove.F1.Gap.frParseF, ConLecheX86.F2.Prove.F1.Gap.PCellsS, PCells, frV, RestFam.view, IdCells, StoreCells2, DeclCells, F.cells_lit, callEntry, afterCall,
           MachineData.noMem, Reg64s.get64, Reg64s.set64]
         try rw [e1]
         xent
-      case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; bv_omega
+      case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       case hdf => rfl
       case hargs =>
         refine ⟨rfl, rfl, hpl, himg2, hv2, ⟨?_, .start himg2.st.wf2 hd0.size⟩, hF0 _ _ hrun hst0⟩
@@ -153,7 +153,7 @@ theorem r_entry' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {preB 
       case hstk =>
         show StackAt dp (s.regs.rsp.toBitVec - 8#64 - 8)
         rw [e1]
-        exact StackAt.mono (StackAt.call16 hstk (by omega)) hdp (by omega)
+        exact StackAt.mono (StackAt.call16 hstk (by lia)) hdp (by lia)
       case hend =>
         intro ra' a' s' hends hm'
         obtain ⟨ha, h14', h15', hdf', hk'⟩ := hends
@@ -170,7 +170,7 @@ theorem r_entry' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {preB 
         simp only [ConLecheX86.F2.Prove.F1.Gap.PCellsS, PCells, frV, RestFam.view, IdCells, StoreCells2, DeclCells, callEntry, afterCall,
           MachineData.noMem, Reg64s.get64, Reg64s.set64] at hpacc1 ⊢
         have hS := hda.1
-        have hrR : RdOK s.regs.rsp.toBitVec 8 := StackOK.ret (t := s) hstk (by omega)
+        have hrR : RdOK s.regs.rsp.toBitVec 8 := StackOK.ret (t := s) hstk (by lia)
         have hwf0 := hok1.wf2
         obtain ⟨-, -, hdec1, hnm1⟩ := hstream rN.st p p1 preB hwf0 hpl hst0 ⟨m1, hst1⟩
         have hdk1 : DeclsOK (#[] ++ p1.decls) (F.d q1.wi) := hpok1.2.2.1.1
@@ -183,7 +183,7 @@ theorem r_entry' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {preB 
             simp only [BitVec.toNat_ofNat] at this
             omega
           have hsz5 : p1.decls.size = 5 := by
-            have := hdk1.size; rw [Array.size_append] at this; simp at this; omega
+            have := hdk1.size; rw [Array.size_append] at this; simp at this; lia
           xcut (.key ⟨rN, p, p1, q1.img, q1.vi, q1.ids, q1.wi, hs1, b1⟩)
           · refine ⟨⟨?_, ?_, ⟨hbx, hbp, h12, h13, h14, h15⟩, rfl, hkept, ?_, ?_,
               ⟨hbok, hbfl, hroom, hd0, ⟨hlit, hF0⟩, hpl, hil, hoc, hneeds⟩,
@@ -192,23 +192,23 @@ theorem r_entry' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {preB 
                 hgeo.trans ((ConLecheX86.F2.Prove.F10.BiInit.Geom.of_grow hgr2).trans (ConLecheX86.F2.Prove.F10.BiInit.Geom.of_grow hgr1)),
                 ConLecheX86.Prove.Twin.IdKeepW.trans' hidk2.wide hidk1⟩, ?_, ?_, ?_, ?_⟩
             · show t.regs.rsp.toBitVec = s.regs.rsp.toBitVec - 8#64 + 8#64
-              rw [← hsp]; bv_omega
+              rw [← hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
             · show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0
-              bv_omega
+              ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
             · show StackAt D (s.regs.rsp.toBitVec - 8#64 - 8#64)
-              rw [show s.regs.rsp.toBitVec - 8#64 - 8#64 = s.regs.rsp.toBitVec - 16#64 by bv_omega]
-              exact StackAt.call16 hstk (by omega)
+              rw [show s.regs.rsp.toBitVec - 8#64 - 8#64 = s.regs.rsp.toBitVec - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+              exact StackAt.call16 hstk (by lia)
             · show RdOK (s.regs.rsp.toBitVec - 8#64 + 8#64) 8
-              rw [show s.regs.rsp.toBitVec - 8#64 + 8#64 = s.regs.rsp.toBitVec by bv_omega]
+              rw [show s.regs.rsp.toBitVec - 8#64 + 8#64 = s.regs.rsp.toBitVec by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
               exact hrR
             · rfl
             · trivial
             · first | trivial | (intro j hj; exact absurd hj (by simp))
             · first | trivial | (intro j _ hj; exact absurd hj (by simp))
           · simp only [ConLecheX86.Prove.F10.FrMainC16.fr, body, BiCells, HCells, RoCells, StoreCells2, IdCells, DeclCells, Fixed, OrderCells, ConLecheX86.F2.Prove.F1.Gap.GapCells]
-            rw [show s.regs.rsp.toBitVec - 8#64 + 8#64 = s.regs.rsp.toBitVec by bv_omega,
-              show s.regs.rsp.toBitVec - 8#64 - 8#64 = s.regs.rsp.toBitVec - 16#64 by bv_omega,
-              ConLecheX86.Prove.F10.FrMainC16.stk_split (s.regs.rsp.toBitVec - 16#64) hdp (by omega)]
+            rw [show s.regs.rsp.toBitVec - 8#64 + 8#64 = s.regs.rsp.toBitVec by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+              show s.regs.rsp.toBitVec - 8#64 - 8#64 = s.regs.rsp.toBitVec - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+              ConLecheX86.Prove.F10.FrMainC16.stk_split (s.regs.rsp.toBitVec - 16#64) hdp (by lia)]
             xsep hm
         ·
           intro m hm

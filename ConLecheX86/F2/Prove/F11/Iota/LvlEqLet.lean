@@ -64,16 +64,16 @@ theorem r_let [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfixAt ConLech
   have hacc' : KAcc V x.S x.B xc := hacc.of_geom hgeo
   have hBw : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := by rw [hB]; exact hacc'.1.2.1
   have hBr : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := hBw
-  have h24 : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat := by have e : cStackSlack = 331776 := rfl; omega
+  have h24 : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat := by have e : cStackSlack = 331776 := rfl; lia
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 24) h24
-  rw [hsp, show s.regs.rsp.toBitVec + 24#64 - BitVec.ofNat 64 24 = s.regs.rsp.toBitVec by bv_omega] at hsr hsw
+  rw [hsp, show s.regs.rsp.toBitVec + 24#64 - BitVec.ofNat 64 24 = s.regs.rsp.toBitVec by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at hsr hsw
   have hsN : s.regs.rsp.toBitVec.toNat + 24 = t.regs.rsp.toBitVec.toNat := by
     have := s.regs.rsp.toBitVec.isLt
     have e : cStackSlack = 331776 := rfl
-    rw [hsp] at hge ⊢; simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at hge ⊢; omega
+    rw [hsp] at hge ⊢; simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at hge ⊢; lia
   have harea' : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have h32 := StackArea.below (n := 32) harea (by have e : cStackSlack = 331776 := rfl; omega)
-    rw [hsp, show s.regs.rsp.toBitVec + 24#64 - BitVec.ofNat 64 32 = s.regs.rsp.toBitVec - 8#64 by bv_omega] at h32
+    have h32 := StackArea.below (n := 32) harea (by have e : cStackSlack = 331776 := rfl; lia)
+    rw [hsp, show s.regs.rsp.toBitVec + 24#64 - BitVec.ofNat 64 32 = s.regs.rsp.toBitVec - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h32
     exact h32
   have hwf := hrep.1.wf
   have har := hrep.1.arena
@@ -101,8 +101,8 @@ theorem r_let [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfixAt ConLech
   obtain ⟨hub2, hub3⟩ := u64At_pack hfb1 ht'32 hv'32
   obtain ⟨hua6, -⟩ := u64At_pack hfa3 hy32 (by decide)
   obtain ⟨hub6, -⟩ := u64At_pack hfb3 hy'32 (by decide)
-  have hja : s.regs.rbx.toBitVec.toNat + 8 ≤ xc.img.us.length := by omega
-  have hjb : s.regs.rbp.toBitVec.toNat + 8 ≤ xc.img.us.length := by omega
+  have hja : s.regs.rbx.toBitVec.toNat + 8 ≤ xc.img.us.length := by lia
+  have hjb : s.regs.rbp.toBitVec.toNat + 8 ≤ xc.img.us.length := by lia
   have hM0 := hM.trans (lvlEq_let_eq hI hab hva hvb)
   simp only [LoopMem, ConLecheX86.F2.Prove.F7.KCells, StoreCells2]
   rw [← hS, ← hB]
@@ -120,12 +120,12 @@ theorem r_let [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfixAt ConLech
   case h15 => exact hB
   case hregs =>
     simp only [LE.regs, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    exact ⟨⟨hrdi, hrsi, hlt, hlt', by omega⟩, by omega⟩
+    exact ⟨⟨hrdi, hrsi, hlt, hlt', by lia⟩, by lia⟩
   case hrep => exact hrep
   case hn => exact Nat.le_trans hφ hφn
   case htop => exact Nat.le_trans hφ hφt
   case hlo => exact hlim
-  case hneed => show _ ≤ _; simp only; have e : cStackSlack = 331776 := rfl; omega
+  case hneed => show _ ≤ _; simp only; have e : cStackSlack = 331776 := rfl; lia
   case hacc => exact hacc'
   case hxacc => trivial
   case harea => exact harea'
@@ -169,8 +169,8 @@ theorem r_let [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfixAt ConLech
         ConLecheX86.F2.Prove.F7.Arm.fields_of_viewE har1 hvb1
       obtain ⟨-, hu1a3⟩ := u64At_pack hfa1' ht32 hv32
       obtain ⟨-, hu1b3⟩ := u64At_pack hfb1' ht'32 hv'32
-      have hja1 : s.regs.rbx.toBitVec.toNat + 8 ≤ x1.img.us.length := by omega
-      have hjb1 : s.regs.rbp.toBitVec.toNat + 8 ≤ x1.img.us.length := by omega
+      have hja1 : s.regs.rbx.toBitVec.toNat + 8 ≤ x1.img.us.length := by lia
+      have hjb1 : s.regs.rbp.toBitVec.toNat + 8 ≤ x1.img.us.length := by lia
       simp only [ConLecheX86.F2.Prove.F7.KCells, StoreCells2]
       rw [← hS, ← hB]
       xrun hk
@@ -187,12 +187,12 @@ theorem r_let [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfixAt ConLech
       case h15 => exact hB
       case hregs =>
         simp only [LE.regs, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-        exact ⟨⟨hrdi2, hrsi2, LiveE.ext hext1' hlv, LiveE.ext hext1' hlv', by omega⟩, by omega⟩
+        exact ⟨⟨hrdi2, hrsi2, LiveE.ext hext1' hlv, LiveE.ext hext1' hlv', by lia⟩, by lia⟩
       case hrep => exact hrep1
       case hn => exact Nat.le_trans hΦ1 hφn
       case htop => exact Nat.le_trans hΦ1 hφt
       case hlo => exact hlim
-      case hneed => show _ ≤ _; simp only; have e : cStackSlack = 331776 := rfl; omega
+      case hneed => show _ ≤ _; simp only; have e : cStackSlack = 331776 := rfl; lia
       case hacc => exact hacc1
       case hxacc => trivial
       case harea => exact harea'
@@ -234,8 +234,8 @@ theorem r_let [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfixAt ConLech
             ConLecheX86.F2.Prove.F7.Arm.fields_of_viewE har2 hvb2
           obtain ⟨hu2a6, -⟩ := u64At_pack hfa3' hy32 (by decide)
           obtain ⟨hu2b6, -⟩ := u64At_pack hfb3' hy'32 (by decide)
-          have hja2 : s.regs.rbx.toBitVec.toNat + 8 ≤ x2.img.us.length := by omega
-          have hjb2 : s.regs.rbp.toBitVec.toNat + 8 ≤ x2.img.us.length := by omega
+          have hja2 : s.regs.rbx.toBitVec.toNat + 8 ≤ x2.img.us.length := by lia
+          have hjb2 : s.regs.rbp.toBitVec.toNat + 8 ≤ x2.img.us.length := by lia
           simp only [ConLecheX86.F2.Prove.F7.KCells, StoreCells2]
           rw [← hS, ← hB]
           xrun hk
@@ -247,9 +247,9 @@ theorem r_let [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfixAt ConLech
           case pre =>
             exact ⟨⟨hsp, hal, h12, h13, h14, h15, by first | rfl | exact hdf, hkept, hS, hB, hlim, hge, hφn, hφt,
               hacc, harea, hN, hrbx, hrbp, hrep2, hG2, hX2, hΦ2, hX2_pk⟩, LiveE.ext hext2' (LiveE.ext hext1' hly),
-              LiveE.ext hext2' (LiveE.ext hext1' hly'), by omega, by omega, hM1.trans (cont_true hm2')⟩
+              LiveE.ext hext2' (LiveE.ext hext1' hly'), by lia, by lia, hM1.trans (cont_true hm2')⟩
           case mem => simp only [LoopMem, ConLecheX86.F2.Prove.F7.KCells, StoreCells2]; rw [← hS, ← hB]; xsep hm
-          case meas => simp only [hrbx]; omega
+          case meas => simp only [hrbx]; lia
         ·
           rename_i hb2 _
           have hv := resB_false hres2 hb2

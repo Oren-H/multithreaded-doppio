@@ -36,7 +36,7 @@ theorem indP_step {c : Cells} {o : Nat} : ∀ (s : Nat) (st : (kindOf 5).σ) (j 
   intro s st j v f st' hp hj hf hfree hv hr
   rcases st with ⟨cs0, rs0, ts0⟩
   have hj' : j < 5 := hj
-  obtain rfl | rfl | rfl | rfl | rfl : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 := by omega
+  obtain rfl | rfl | rfl | rfl | rfl : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 := by lia
   ·
     rw [show keyOf 5 0 = .kAll by decide] at hf
     cases hf

@@ -18,9 +18,9 @@ theorem limbsAt_take {us : List (BitVec 32)} {i k n : Nat} (h : i + 2 * k ≤ n)
   have hj' : j < k := List.mem_range.mp hj
   unfold u64At
   have h1 : (us.take n).getD (i + 2 * j + 1) 0 = us.getD (i + 2 * j + 1) 0 := by
-    simp only [List.getD_eq_getElem?_getD]; rw [List.getElem?_take_of_lt (by omega)]
+    simp only [List.getD_eq_getElem?_getD]; rw [List.getElem?_take_of_lt (by lia)]
   have h2 : (us.take n).getD (i + 2 * j) 0 = us.getD (i + 2 * j) 0 := by
-    simp only [List.getD_eq_getElem?_getD]; rw [List.getElem?_take_of_lt (by omega)]
+    simp only [List.getD_eq_getElem?_getD]; rw [List.getElem?_take_of_lt (by lia)]
   rw [h1, h2]
 
 /-- The units of a list of words, low half first. -/
@@ -32,7 +32,7 @@ theorem units_length (ws : List (BitVec 64)) : (units ws).length = 2 * ws.length
   | nil => rfl
   | cons w ws ih =>
     show (w.extractLsb' 0 32 :: w.extractLsb' 32 32 :: units ws).length = _
-    simp only [List.length_cons, ih]; omega
+    simp only [List.length_cons, ih]; lia
 
 theorem words_units (a : BitVec 64) (ws : List (BitVec 64)) :
     X86WP.Heap.pointsToWords32 a (units ws) = (a ↦₆₄* ws) := by
@@ -68,7 +68,7 @@ theorem limbsAt_put (xs ys : List (BitVec 32)) (ws : List (BitVec 64)) :
     simp only [BitVec.getLsbD_append, BitVec.getLsbD_extractLsb']
     by_cases h : i < 32
     · simp [h]
-    · simp [h, show i - 32 < 32 by omega, show 32 + (i - 32) = i by omega]
+    · simp [h, show i - 32 < 32 by lia, show 32 + (i - 32) = i by lia]
 
 /-- Word `j` of a slice. -/
 theorem limbsAt_getD (us : List (BitVec 32)) (i k j : Nat) (hj : j < k) :
@@ -85,11 +85,11 @@ def putUs (us : List (BitVec 32)) (n : Nat) (o' : List (BitVec 64)) : List (BitV
 
 theorem putUs_length {us : List (BitVec 32)} {n : Nat} {o' : List (BitVec 64)} (h : n + 2 * o'.length ≤ us.length) :
     (putUs us n o').length = us.length := by
-  simp only [putUs, List.length_append, List.length_take, List.length_drop, units_length]; omega
+  simp only [putUs, List.length_append, List.length_take, List.length_drop, units_length]; lia
 
 theorem putUs_old {us : List (BitVec 32)} {n : Nat} {o' : List (BitVec 64)} (h : n + 2 * o'.length ≤ us.length) {j : Nat}
     (hj : j < n) : (putUs us n o').getD j 0 = us.getD j 0 := by
-  have h1 : j < (us.take n).length := by rw [List.length_take]; omega
+  have h1 : j < (us.take n).length := by rw [List.length_take]; lia
   simp only [putUs, List.getD_eq_getElem?_getD]
   rw [List.getElem?_append_left h1, List.getElem?_take_of_lt hj]
 
@@ -110,13 +110,13 @@ theorem arena_put (B : BitVec 64) (us : List (BitVec 32)) (n : Nat) (o' : List (
           (us.drop (n + 2 * o'.length)))) := by
   unfold putUs
   rw [X86WP.Heap.WordList.words32_append, X86WP.Heap.WordList.words32_append, words_units, List.length_take,
-    Nat.min_eq_left (by omega), units_length, show 4 * (2 * o'.length) = 8 * o'.length by omega]
+    Nat.min_eq_left (by lia), units_length, show 4 * (2 * o'.length) = 8 * o'.length by lia]
 
 /-- The address of unit `n` as `leaq (%r15,%rax,4)` leaves it and as the slices name it. -/
 theorem unit_addr (B : BitVec 64) (n : Nat) : B + BitVec.ofNat 64 n * 4#64 = B + BitVec.ofNat 64 (4 * n) := by
   congr 1
   apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
 
 /-- **The first `r` words the kernel left are limbs in their place.** -/
 theorem inPlace_put {img : StoreImg2} {B a : BitVec 64} {o' : List (BitVec 64)} {r : Nat}
@@ -126,14 +126,14 @@ theorem inPlace_put {img : StoreImg2} {B a : BitVec 64} {o' : List (BitVec 64)} 
   have hl : (o'.take r).length = r := List.length_take_of_le hr
   refine ⟨ha, ?_, ?_⟩
   · show limb0 img + 2 * (o'.take r).length ≤ img.limit
-    rw [hl, hlim]; omega
+    rw [hl, hlim]; lia
   · intro j hj
     rw [hl] at hj
     show u64At (putUs img.us (limb0 img) o') (limb0 img + 2 * j) = _
-    have hn : (img.us.take (limb0 img)).length = limb0 img := by rw [List.length_take]; omega
+    have hn : (img.us.take (limb0 img)).length = limb0 img := by rw [List.length_take]; lia
     have e := limbsAt_put (img.us.take (limb0 img)) (img.us.drop (limb0 img + 2 * o'.length)) o'
     rw [hn] at e
-    have e2 := limbsAt_getD (putUs img.us (limb0 img) o') (limb0 img) o'.length j (by omega)
+    have e2 := limbsAt_getD (putUs img.us (limb0 img) o') (limb0 img) o'.length j (by lia)
     rw [← e2]
     unfold putUs
     rw [e, List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_take_of_lt hj]

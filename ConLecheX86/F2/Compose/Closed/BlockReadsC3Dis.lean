@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Compose.Closed.BlockReadsC3
 import ConLecheX86.F2.Prove.F11.Iota.BlockReads
 import ConLecheX86.F2.Prove.F11.Iota.BlockReadsText
@@ -10,7 +10,7 @@ open X86WP (XHost XInfixAt)
 namespace ConLecheX86.F2.Compose.Closed.BlockReadsC3
 
 theorem ib_block_reads_c3_closed [XHost]
-    {ro : _root_.Kraken.X64.Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ro]
+    {ro : _root_.Kraken.X64.Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
     (T : ConLecheX86.F2.Prove.F11.TierI)
     (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd : Nat) (hnd : 144 ≤ nd)
     (hov : ConLecheX86.F2.Prove.F11.Iota.OvlRead T (ConLecheX86.F2.Prove.F11.Iota.crecV T L))

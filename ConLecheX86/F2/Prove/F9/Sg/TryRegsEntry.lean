@@ -27,7 +27,7 @@ theorem r_entry : (cuts A W S x R ra t).Region ((tryA A W S).Outcome 0 x R ra t)
   obtain ⟨hrsp, hsaved, hdf, hkept, hdi, hsi, hdx⟩ := hpre
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
   have hroom := ha.room
-  have hr40 : s.regs.rsp.toBitVec - 40#64 + 40#64 = t.regs.rsp.toBitVec := by rw [hrsp]; bv_omega
+  have hr40 : s.regs.rsp.toBitVec - 40#64 + 40#64 = t.regs.rsp.toBitVec := by rw [hrsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   obtain ⟨hrd, hwr, -, -, -, -⟩ := stk ha hr40
   have hsT : s.regs.rsi.toBitVec = x.a.T := by rw [hsi]; exact ha.rsi
   have hsB : s.regs.rdi.toBitVec = blk W x.a := by rw [hdi]; exact ha.rdi
@@ -42,7 +42,7 @@ theorem r_entry : (cuts A W S x R ra t).Region ((tryA A W S).Outcome 0 x R ra t)
   obtain ⟨hrdB, hmb⟩ := blk_words hV ha hk0 hH
   have hrb8 := hrdB.sub 8 8 (by decide)
   rw [← hsB] at hrb8 hmb
-  rw [noMem_rsp t, frame_top (u := t.regs.rsp.toBitVec) (by omega), ← hrsp]
+  rw [noMem_rsp t, frame_top (u := t.regs.rsp.toBitVec) (by lia), ← hrsp]
   simp only [TryX, TaskCells]
   rw [← hsT]
   xrun hk
@@ -53,12 +53,12 @@ theorem r_entry : (cuts A W S x R ra t).Region ((tryA A W S).Outcome 0 x R ra t)
   xrun hk
   xcut (.cg x.σ x.g 0)
   · exact ⟨⟨hr40, h14, h15, hdf, hkept, hsT, hsB, hsP⟩, hk0, trivial, Nat.zero_le _, rfl⟩
-  · have e1 : s.regs.rsp.toBitVec - 40#64 + 4#64 = s.regs.rsp.toBitVec - 36#64 := by bv_omega
-    have e2 : s.regs.rsp.toBitVec - 40#64 + 8#64 = s.regs.rsp.toBitVec - 32#64 := by bv_omega
-    have e3 : s.regs.rsp.toBitVec - 40#64 + 16#64 = s.regs.rsp.toBitVec - 24#64 := by bv_omega
-    have e4 : s.regs.rsp.toBitVec - 40#64 + 24#64 = s.regs.rsp.toBitVec - 16#64 := by bv_omega
-    have e5 : s.regs.rsp.toBitVec - 40#64 + 32#64 = s.regs.rsp.toBitVec - 8#64 := by bv_omega
-    have e6 : s.regs.rsp.toBitVec - 40#64 + 40#64 = s.regs.rsp.toBitVec := by bv_omega
+  · have e1 : s.regs.rsp.toBitVec - 40#64 + 4#64 = s.regs.rsp.toBitVec - 36#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    have e2 : s.regs.rsp.toBitVec - 40#64 + 8#64 = s.regs.rsp.toBitVec - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    have e3 : s.regs.rsp.toBitVec - 40#64 + 16#64 = s.regs.rsp.toBitVec - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    have e4 : s.regs.rsp.toBitVec - 40#64 + 24#64 = s.regs.rsp.toBitVec - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    have e5 : s.regs.rsp.toBitVec - 40#64 + 32#64 = s.regs.rsp.toBitVec - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    have e6 : s.regs.rsp.toBitVec - 40#64 + 40#64 = s.regs.rsp.toBitVec := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     rw [min_word ha.ns8 ha.sp8] at hm
     simp only [MemF, TryX, TaskCells]
     rw [← hsT, ← hbx, ← hbp, ← h12, ← h13, e1, e2, e3, e4, e5, e6]

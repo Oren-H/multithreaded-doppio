@@ -21,11 +21,11 @@ theorem esAddrs_take_succ {as : List (BitVec 64)} {nfs : List NestCtorNf} {C : H
     (hi : i < nfs.length) (hl : as.length = nfs.length) :
     esAddrs (as.take (i + 1)) (nfs.take (i + 1)) C =
       esAddrs (as.take i) (nfs.take i) C ++ (if nfs[i].ctor == C then [as.getD i 0#64] else []) := by
-  have hia : i < as.length := by omega
+  have hia : i < as.length := by lia
   simp only [esAddrs]
   rw [List.take_add_one, List.take_add_one, List.getElem?_eq_getElem hia, List.getElem?_eq_getElem hi]
   simp only [Option.toList_some]
-  rw [List.zip_append (by simp; omega)]
+  rw [List.zip_append (by simp; lia)]
   simp only [List.zip_cons_cons, List.zip_nil_left, List.filter_append, List.map_append]
   congr 1
   rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hia, Option.getD_some]
@@ -63,7 +63,7 @@ theorem cc_nfsCells_split (as : List (BitVec 64)) (es : List NestCtorNf) (c : Na
     | a :: as, e :: es, hc, hl =>
       simp only [List.length_cons] at hc hl
       simp only [nfsCellsRO, List.take_succ_cons, List.getD_cons_succ, List.getElem_cons_succ, List.drop_succ_cons]
-      rw [ih as es (by omega) (by omega), sepConj_assoc]
+      rw [ih as es (by lia) (by lia), sepConj_assoc]
 
 /-- A fact of a factor `X` of the memory assertion (`X ⊢ ⌜φ⌝ ∗ X`: the factor keeps it), taken without consuming. -/
 theorem cc_fact {φ : Prop} {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop}

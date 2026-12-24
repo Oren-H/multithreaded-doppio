@@ -46,7 +46,7 @@ theorem leqCore_zr (f : Nat) (l r : Handle) (d : Int) (σ : RState) {vl : NodeL}
     (hl : σ.store.viewL? l = some vl) (hr : σ.store.viewL? r = some .zero) (hd : d < 0) :
     leqCoreLHF2 (f + 1) l r d σ = .ok (some false, σ) := by
   rw [leqCore_succ f l r d σ hl hr]
-  have : ¬ (0 : Int) ≤ d := by omega
+  have : ¬ (0 : Int) ≤ d := by lia
   simp only [true_and, hd, ge_iff_le, this, and_false, ite_false]; rfl
 
 /-- Past the short cuts: `rest`. -/

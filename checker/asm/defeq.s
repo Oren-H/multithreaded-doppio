@@ -454,8 +454,8 @@ defeq_lazy__pz2i_l:
     testl %r10d, %r10d
     je defeq_lazy__pz2_c
     movq 1248(%r14), %r11
-    cmpb $6, (%r11,%r10,8)
-    je defeq_lazy__pz2_c
+    cmpb $4, (%r11,%r10,8)
+    jae defeq_two_types
 defeq_lazy__q2h:
     movl %edx, %r8d
 defeq_lazy__q2c:

@@ -145,7 +145,7 @@ theorem lift_preM {α β α' : Type} (M : LMap) (WL : WholeLaws L2) (hV : KnotVi
     have hsl : lo.toNat + ConLecheX86.Prove.F7.cStackSlack ≤ g.lim.toNat := hlo
     have hn : lo.toNat + nk ≤ t.noMem.regs.rsp.toBitVec.toNat := by
       have h2 : lo.toNat + asig.need ≤ t.noMem.regs.rsp.toBitVec.toNat := hnd
-      omega
+      lia
     exact ⟨h14, h15, hregs S B d σ g lo a t.noMem hrg, hV.rep hP, hV.fuel hP, hV.fuel hP, hsl, hn⟩
   ·
     obtain ⟨hsa, hta, hea, hka⟩ := hV.acc hP hA'

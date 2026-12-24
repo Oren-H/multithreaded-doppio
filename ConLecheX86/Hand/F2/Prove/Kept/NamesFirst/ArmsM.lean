@@ -72,11 +72,11 @@ theorem first_arms_pre
   have hcn : ConLecheX86.F2.Prove.F9.Arms.calleeNeed = 2048 := rfl
   have hcs : ConLecheX86.F2.Model.Layout.C_STACK_SLACK = 331776 := rfl
   have hjK : j + lpsWords y.a.lps.length ≤ y.d.bw.length := Nat.le_trans hat.1 htop
-  have hj : j ≤ y.d.bw.length := by omega
+  have hj : j ≤ y.d.bw.length := by lia
   have hsl : ((y.d.bw.drop j).take (lpsWords y.a.lps.length)).length = lpsWords y.a.lps.length := by
-    rw [List.length_take, List.length_drop]; omega
+    rw [List.length_take, List.length_drop]; lia
   have hn : y.a.lps.length + 1 ≤ 2 * ((y.d.bw.drop j).take (lpsWords y.a.lps.length)).length := by
-    rw [hsl]; unfold lpsWords; omega
+    rw [hsl]; unfold lpsWords; lia
   have hpl := pvOf_length hn
   let hi0 := y.g.w.kept.mem.fr.lpu.cw.extractLsb' 32 32
   let hi20 := y.g.w.kept.mem.fr.lpu.cw2.extractLsb' 32 32
@@ -108,12 +108,12 @@ theorem first_arms_pre
   have hnames : ConLecheX86.Prove.F9.Lp.names
       (pvOf ((y.d.bw.drop j).take (lpsWords y.a.lps.length)) y.a.lps.length) = y.a.lps := by
     refine names_pv hn fun i hi => ?_
-    rw [u32At_slice y.d.bw j (lpsWords y.a.lps.length) (i + 1) (by unfold lpsWords; omega)]
+    rw [u32At_slice y.d.bw j (lpsWords y.a.lps.length) (i + 1) (by unfold lpsWords; lia)]
     exact hat.2.2 i hi
   have hps : ConLecheX86.Prove.F9.Lp.PsOK
       (pvOf ((y.d.bw.drop j).take (lpsWords y.a.lps.length)) y.a.lps.length) := by
     refine psOK_pv hn ?_
-    rw [u32At_slice y.d.bw j (lpsWords y.a.lps.length) 0 (by unfold lpsWords; omega)]
+    rw [u32At_slice y.d.bw j (lpsWords y.a.lps.length) 0 (by unfold lpsWords; lia)]
     exact hat.2.1
   refine ⟨⟨ConLecheX86.F2.Compose.Bridge.CcvArmsB.AllLP.xOf O y.σ y.g
       (pvOf ((y.d.bw.drop j).take (lpsWords y.a.lps.length)) y.a.lps.length) y.lo,
@@ -144,17 +144,17 @@ theorem first_arms_pre
       rw [hsi]
       exact ConLecheX86.Prove.F11.WalkPureAux.viewE_isSome_of_decodeE hdec
     · show y.lo.toNat + 32 ≤ y.g.lim.toNat
-      omega
+      lia
     · show y.lo.toNat + 32 ≤ t.noMem.regs.rsp.toBitVec.toNat
-      omega
+      lia
     · show (t.noMem.regs.r14.toBitVec + rOff).toNat + _ + _ ≤ _
       rw [h14]; exact fit_lpu hla
     · show (t.noMem.regs.r14.toBitVec + rOff).toNat + _ + _ ≤ _
       rw [h14]; exact fit2_lpu hla
     · show y.lo.toNat + 48 ≤ y.g.lim.toNat
-      omega
+      lia
     · show y.lo.toNat + 64 ≤ t.noMem.regs.rsp.toBitVec.toNat
-      omega
+      lia
   ·
     refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, hSA⟩, ?_, ?_, ?_, ?_, ?_⟩
     · show RdOK t.noMem.regs.r15.toBitVec (4 * y.g.w.img.us.length)
@@ -162,13 +162,13 @@ theorem first_arms_pre
     · show RdOK t.noMem.regs.rdi.toBitVec
         (4 * (pvOf ((y.d.bw.drop j).take (lpsWords y.a.lps.length)) y.a.lps.length).length)
       rw [hdi, hL, hpl]
-      exact (hDA'.2.2).sub (8 * j) _ (by unfold lpsWords at hjK; omega)
+      exact (hDA'.2.2).sub (8 * j) _ (by unfold lpsWords at hjK; lia)
     · show RdOK (t.noMem.regs.r14.toBitVec + 56#64) 8
-      rw [h14]; exact RdOK.of_wr (hDA'.1.sub 56 8 (by omega))
+      rw [h14]; exact RdOK.of_wr (hDA'.1.sub 56 8 (by lia))
     · show WrOK (t.noMem.regs.r14.toBitVec + 532#64) 4
-      rw [h14]; exact hDA'.1.sub 532 4 (by omega)
+      rw [h14]; exact hDA'.1.sub 532 4 (by lia)
     · show RdOK (t.noMem.regs.r14.toBitVec + 928#64) 8
-      rw [h14]; exact RdOK.of_wr (hDA'.1.sub 928 8 (by omega))
+      rw [h14]; exact RdOK.of_wr (hDA'.1.sub 928 8 (by lia))
     · show WrOK y.g.w.kept.wb (8 * aWords)
       rw [← hwl]; exact hW.2.2.2.2.2.2.2.2.1
     · show WrOK (t.noMem.regs.r14.toBitVec + rOff) 260

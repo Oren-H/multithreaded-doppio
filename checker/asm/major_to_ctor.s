@@ -113,7 +113,7 @@ major_to_ctor__tmaj:
     movl 16(%rbp), %edi
     movl $1, %esi
     movq 24(%rbp), %rdx
-    callq infer
+    callq asks_infer
     movl %eax, %edi
     movq 24(%rbp), %rsi
     callq whnf

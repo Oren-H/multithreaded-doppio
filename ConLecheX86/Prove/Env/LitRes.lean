@@ -94,7 +94,7 @@ theorem leaf_ret {α : Type} {c : Contract α} {x : α} {R P : SepProp} {ra : In
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion t.regs.rsp.toBitVec 0 ∗ (P ∗ R)) :
     c.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   rw [hpost, BitVec.sub_zero]
   exact SepProp.Satisfies.mono
     (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.entails_refl _)) hm

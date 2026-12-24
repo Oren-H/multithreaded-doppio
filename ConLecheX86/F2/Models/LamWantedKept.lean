@@ -27,7 +27,7 @@ theorem KOK.headAt {s : RState} (h : KOK P env fe s) {k W : H} (hk : s.getW k = 
 
 /-- **What a word beside a key says may be written**, where it is right whatever is open. -/
 theorem KOKL.putBeside {s : RState} (h : KOKL P env fe s) {k W : H} (hkW : ∀ G, BesideOK P env false (s.store.withCtx G) k W) : KOKL P env fe (s.putWRaw k W) := by
-  refine h.frame (KOK.tables h.toKOK (by unfold RState.putWRaw; rw [RState.xPut_t1, RState.xPut_t2, RState.xPut_pair]; exact RState.xPut_eq ..)
+  refine h.frame (KOK.tables h.toKOK (RState.xPut_tables ..)
     (MemoSetOK.putWRaw h.toKOK.memos hkW false) (MemoSetOK.putWRaw h.toKOK.memos hkW true)) ?_ ?_ ?_ ?_
   · unfold RState.putWRaw; rw [RState.xPut_eq]
   · unfold RState.putWRaw; rw [RState.xPut_eq]

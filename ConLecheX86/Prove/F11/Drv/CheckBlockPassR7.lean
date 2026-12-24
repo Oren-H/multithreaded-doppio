@@ -55,7 +55,7 @@ theorem keyMade_freeze (k : BitVec 64) (sd : NestKey × Nat) (dA : BitVec 64)
   exact ⟨⟨hvs, by rw [hlen]; exact hd⟩, hh'⟩
 
 theorem rdOK_head {A : BitVec 64} {n m : Nat} (h : RdOK A n) (hm : m ≤ n) : RdOK A m := by
-  have h0 := h.sub 0 m (by omega)
+  have h0 := h.sub 0 m (by lia)
   rwa [show A + BitVec.ofNat 64 0 = A by simp] at h0
 
 /-- The KEYs as written, frozen to the KEYs read. -/
@@ -69,10 +69,10 @@ theorem seedsMade_freeze : ∀ (A : BitVec 64) (seeds : List (NestKey × Nat)) (
     simp only [G4.P3.ClassSeeds.SeedsMade, NestN.SeedsAt]
     have hl' : ds.length = ss.length := by simpa using hl
     refine NestSt.Freezes.sepConj
-      (keyMade_freeze A sd dA (rdOK_head hr (by simp only [List.length_cons]; omega))
+      (keyMade_freeze A sd dA (rdOK_head hr (by simp only [List.length_cons]; lia))
         (hd (sd, dA) (by simp)))
       (seedsMade_freeze (A + 24#64) ss ds hl'
-        (hr.sub 24 (24 * ss.length) (by simp only [List.length_cons]; omega))
+        (hr.sub 24 (24 * ss.length) (by simp only [List.length_cons]; lia))
         (fun p hp => hd p (by simp only [List.zip_cons_cons]; exact List.mem_cons_of_mem _ hp)))
   | A, [], _ :: _, hl, _, _ => by simp at hl
   | A, _ :: _, [], hl, _, _ => by simp at hl
@@ -84,12 +84,12 @@ theorem seeds_freeze (Q : BitVec 64) (seeds : List (NestKey × Nat)) (dAs : List
     NestSt.Freezes ((Q ↦₆₄ BitVec.ofNat 64 seeds.length) ∗ G4.P3.ClassSeeds.SeedsMade (Q + 8#64) seeds dAs)
       (NestN.SeedsRO Q seeds) := by
   refine NestSt.Freezes.mono (NestSt.Freezes.sepConj (NestSt.Freezes.pointsTo64 _ _)
-    (seedsMade_freeze (Q + 8#64) seeds dAs hl (hQ.sub 8 (24 * seeds.length) (by omega)) hd)) ?_
+    (seedsMade_freeze (Q + 8#64) seeds dAs hl (hQ.sub 8 (24 * seeds.length) (by lia)) hd)) ?_
   intro h hh
   rw [NestN.SeedsRO, holds_sepExists_iff]
   refine ⟨BitVec.ofNat 64 seeds.length, ?_⟩
   rw [pure_sepConj]
-  refine ⟨⟨?_, rdOK_head hQ (by omega)⟩, hh⟩
+  refine ⟨⟨?_, rdOK_head hQ (by lia)⟩, hh⟩
   rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt hlt
 
 theorem seeds_freezeR (Q rt : BitVec 64) (N : Nat) (seeds : List (NestKey × Nat)) (dAs : List (BitVec 64))
@@ -114,7 +114,7 @@ theorem seeds_freezeR (Q rt : BitVec 64) (N : Nat) (seeds : List (NestKey × Nat
   · exact (PassRoom.freezes_room hf1
       (seeds_fill_lt Q rt (BitVec.ofNat 64 seeds.length) N seeds dAs hl hSN hlt' hN)).mono
       (Entails.of_eq (sepConj_assoc _ _ _))
-  · have e : Q = rt := BitVec.eq_of_toNat_eq (by omega)
+  · have e : Q = rt := BitVec.eq_of_toNat_eq (by lia)
     subst e
     rw [PassRoom.roomSpan_self, sepConj_emp]
     exact hf1
@@ -129,7 +129,7 @@ theorem cbcOut_holds_len {x : G4.P4.CbA} {v : ClassRead × List TargetMajor} {s 
   rw [pure_sepConj] at hh
   obtain ⟨⟨-, -, -, -, -, hK, -, -, -, -, -, -, hv, -⟩, -⟩ := hh
   have := q2.isLt
-  omega
+  lia
 
 omit [XHost] in
 theorem sat_cbcOut_len {x : G4.P4.CbA} {v : ClassRead × List TargetMajor} {s : MachineData} {rt rt' : BitVec 64}

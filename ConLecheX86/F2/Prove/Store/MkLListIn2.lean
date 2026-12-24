@@ -41,7 +41,7 @@ theorem ix8_addr (a idx : BitVec 64) :
   congr 1
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- A read-only list of 32-bit cells around cell `j`, with the cell's address `a + 4 j`. -/
 theorem w32RO_at (a : BitVec 64) (vs : List (BitVec 32)) (j : Nat) (hj : j < vs.length) :
@@ -67,19 +67,19 @@ theorem w64RO_halves (a v : BitVec 64) :
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
   · apply BitVec.eq_of_toNat_eq
     simp only [BitVec.extractLsb'_toNat, Nat.shiftRight_eq_div_pow]
-    omega
+    lia
 
 /-- A read-only list of 32-bit cells around cells `j`, `j + 1` as one read-only 64-bit cell. -/
 theorem w32RO_pair (a : BitVec 64) (vs : List (BitVec 32)) (j : Nat) (hj : j + 1 < vs.length) :
     (a ↦₃₂ᵣ* vs) = ((a + BitVec.ofNat 64 (4 * j)) ↦₆₄ᵣ u64At vs j) ∗
       ((a ↦₃₂ᵣ* vs.take j) ∗ ((a + BitVec.ofNat 64 (4 * j) + 4#64 + 4#64) ↦₃₂ᵣ* vs.drop (j + 1 + 1))) := by
   have e := ConLecheX86.Prove.F9.words32RO_append a (vs.take j) (vs.drop j)
-  rw [List.take_append_drop, List.length_take_of_le (by omega)] at e
-  rw [e, List.drop_eq_getElem_cons (by omega : j < vs.length), List.drop_eq_getElem_cons hj,
+  rw [List.take_append_drop, List.length_take_of_le (by lia)] at e
+  rw [e, List.drop_eq_getElem_cons (by lia : j < vs.length), List.drop_eq_getElem_cons hj,
     ConLecheX86.Prove.F9.pointsToWords32RO_cons, ConLecheX86.Prove.F9.pointsToWords32RO_cons]
   have hu : u64At vs j = vs[j + 1] ++ vs[j] := by
     unfold u64At
-    simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega : j < vs.length),
+    simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia : j < vs.length),
       List.getElem?_eq_getElem hj, Option.getD_some]
   rw [hu, w64RO_halves, BitVec.extractLsb'_append_eq_right, BitVec.extractLsb'_append_eq_left]
   ac_rfl
@@ -94,7 +94,7 @@ abbrev stP (x : Args) : Store := x.st.padTop2 x.v
 
 theorem key_len (x : Args) : (genKeyWords x.v).length = 1 + (x.hs.length + 1) / 2 := by
   simp only [Args.v, genKeyWords, List.length_cons, gen_pairs_length, List.length_map]
-  omega
+  lia
 
 theorem key_zero (x : Args) : (genKeyWords x.v).getD 0 0#64 = BitVec.ofNat 64 x.hs.length := by
   simp only [Args.v, genKeyWords, List.getD_cons_zero, List.length_map]
@@ -103,7 +103,7 @@ theorem pack_lo (a : BitVec 32) : pack a.toNat 0 = BitVec.setWidth 64 a := by
   apply BitVec.eq_of_toNat_eq
   have := a.isLt
   simp only [pack, BitVec.toNat_ofNat, BitVec.toNat_setWidth, Nat.zero_mul, Nat.add_zero]
-  all_goals omega
+  all_goals lia
 
 theorem pack_u64 (us : List (BitVec 32)) (j : Nat) :
     pack (us.getD j 0#32).toNat (us.getD (j + 1) 0#32).toNat = u64At us j := by
@@ -119,7 +119,7 @@ theorem key_pair (x : Args) {j : Nat} (hj : j < np x) :
   simp only [np] at hj
   rw [Nat.add_comm]
   simp only [Args.v, genKeyWords, List.getD_cons_succ]
-  rw [pairs_getD_pack _ j (by simp only [List.length_map]; omega), getD_map32, getD_map32]
+  rw [pairs_getD_pack _ j (by simp only [List.length_map]; lia), getD_map32, getD_map32]
   exact pack_u64 x.hs (2 * j)
 
 /-- The last key word of an odd `k`: the last handle in the low half, 0 above. -/
@@ -127,9 +127,9 @@ theorem key_odd (x : Args) (hodd : x.hs.length % 2 = 1) :
     (genKeyWords x.v).getD (1 + np x) 0#64 = BitVec.setWidth 64 (x.hs.getD (2 * np x) 0#32) := by
   rw [Nat.add_comm]
   simp only [Args.v, genKeyWords, List.getD_cons_succ]
-  rw [pairs_getD_pack _ (np x) (by simp only [List.length_map, np]; omega), getD_map32, getD_map32]
+  rw [pairs_getD_pack _ (np x) (by simp only [List.length_map, np]; lia), getD_map32, getD_map32]
   have h0 : x.hs.getD (2 * np x + 1) 0#32 = 0#32 := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by simp only [np]; omega)]
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by simp only [np]; lia)]
     rfl
   rw [h0, show (0#32).toNat = 0 from rfl]
   exact pack_lo _
@@ -142,7 +142,7 @@ def hdrW (x : Args) : BitVec 64 := BitVec.ofNat 64 (1045 + 512 * (if lpOf x.st x
 theorem hdrW_toNat (x : Args) : (hdrW x).toNat = 1045 + 512 * (if lpOf x.st x.hs then 1 else 0) := by
   unfold hdrW
   rw [BitVec.toNat_ofNat]
-  split <;> omega
+  split <;> lia
 
 /-- The units with the pad unit, word 1 and the first `i` handles of the node at `pl x` (and the last word 0
 above the handles). -/
@@ -166,12 +166,12 @@ theorem loopL_ws (x : Args) (hn : x.hs.length < 2 ^ 32)
     intro _
     simp only [loopL]
     exact ConLecheX86.F2.Prove.Store.MkLList.LoopWs.init (r := BitVec.ofNat 64 x.hs.length)
-      (by rw [BitVec.toNat_ofNat]; omega) (by unfold pl; omega) (by unfold pl; omega) hroom
+      (by rw [BitVec.toNat_ofNat]; lia) (by unfold pl; lia) (by unfold pl; lia) hroom
   | succ i ih =>
     intro hi
-    have h := ih (by omega)
+    have h := ih (by lia)
     simp only [loopL]
-    exact h.step (by omega) (by unfold pl; omega) (by rw [h.len]; omega)
+    exact h.step (by lia) (by unfold pl; lia) (by rw [h.len]; lia)
 
 theorem candL_len (x : Args) (hn : x.hs.length < 2 ^ 32)
     (hroom : pl x + 2 * (2 + (x.hs.length + 1) / 2) ≤ x.img.us.length) : (candL x).length = x.img.us.length := by
@@ -184,7 +184,7 @@ theorem candL_old (x : Args) (hn : x.hs.length < 2 ^ 32)
     ∀ j, j < x.img.top → (candL x).getD j 0#32 = x.img.us.getD j 0#32 := by
   intro j hj
   unfold candL
-  rw [getD_set_ne32 (by unfold pl; omega), getD_set_ne32 (by unfold pl; omega)]
+  rw [getD_set_ne32 (by unfold pl; lia), getD_set_ne32 (by unfold pl; lia)]
   exact (loopL_ws x hn hroom _ (Nat.le_refl _)).old j hj
 
 /-- The facts of the find at the placement: the store `stP x`, its image on `candL x`, the candidate. -/
@@ -202,19 +202,19 @@ theorem virt {x : Args} (hok : StoreImgOK2 x.st x.img) (hg : GenOKx x.st x.g) (h
     (hdec : ∀ h ∈ x.hs, (x.st.decodeL h.toNat).isSome) (hn : x.hs.length < 2 ^ 32)
     (hroom : pl x + 2 * (2 + (x.hs.length + 1) / 2) ≤ x.img.limit) : Virt x := by
   have hlimw : x.img.limit = x.img.us.length := hok.limit.trans hok.arena.len.symm
-  have hroom' : pl x + 2 * (2 + (x.hs.length + 1) / 2) ≤ x.img.us.length := by omega
+  have hroom' : pl x + 2 * (2 + (x.hs.length + 1) / 2) ≤ x.img.us.length := by lia
   have hL := loopL_ws x hn hroom' _ (Nat.le_refl _)
   have hold := candL_old x hn hroom'
   have hc : placeU x.st.top x.v ≤ x.st.cap := by
     show x.st.top + x.st.top % 2 ≤ x.st.cap
-    rw [← hok.top, ← hok.limit]; unfold pl at hroom; omega
+    rw [← hok.top, ← hok.limit]; unfold pl at hroom; lia
   have hcp : x.img.top < pl x → (candL x).getD x.img.top 0#32 = 0#32 := by
     intro hlt
     unfold candL
-    rw [getD_set_ne32 (by omega), getD_set_ne32 (by omega)]
+    rw [getD_set_ne32 (by lia), getD_set_ne32 (by lia)]
     exact (loopL_ws x hn hroom' _ (Nat.le_refl _)).pad hlt
   refine ⟨GenChunkMk.StoreImgOK2.pad _ hok _ (candL_len x hn hroom') (fun j hj => hold j hj) hc
-      (fun hp => ⟨hcp hp, by unfold pl at hroom'; omega⟩),
+      (fun hp => ⟨hcp hp, by unfold pl at hroom'; lia⟩),
     GenChunkMk.GenOKx.padTop2 hg _,
     GenChunkMk.PayloadOK2.padTop2
       (GenChunkMk.PayloadOK2.of_agree hok.wf2 hp (fun j hj => hold j (by rw [hok.top]; exact hj))) _,
@@ -224,7 +224,7 @@ theorem virt {x : Args} (hok : StoreImgOK2 x.st x.img) (hg : GenOKx x.st x.g) (h
       exact hdec h hh), rfl, ?_, ?_, rfl⟩
   · show decide ((x.hs.map (·.toNat)).length < 2 ^ 32) = true
     rw [List.length_map]; exact decide_eq_true hn
-  · exact cand_ok hL (by rw [hL.len]; unfold pl at hroom' ⊢; omega) (lpOf x.st x.hs) (hdrW_toNat x) rfl
+  · exact cand_ok hL (by rw [hL.len]; unfold pl at hroom' ⊢; lia) (lpOf x.st x.hs) (hdrW_toNat x) rfl
 
 /-- The candidate's tag byte is 21. -/
 theorem cand_tag21 {x : Args} (hv : Virt x) : fld (hdrAt (candL x) (pl x)) 0 8 = 21 := by
@@ -258,19 +258,19 @@ theorem cmp_bound0 {x : Args} (hv : Virt x) (hwf0 : x.st.WF2) {i : Nat} (hi : i 
   have huw := var_units hvw
   rcases h0 with rfl | h0
   · have := ConLecheX86.Prove.Store.GenVar.var_klen_pos hvw
-    omega
+    lia
   · have hl0 : (genKeyWords w).getD 0 0#64 = (genKeyWords x.v).getD 0 0#64 := by
       rw [← hkey 0 (ConLecheX86.Prove.Store.GenVar.var_klen_pos hvw), ← hv.cand.key 0 (ConLecheX86.Prove.Store.GenVar.var_klen_pos hv.var), hoff]
       exact h0
     have := ConLecheX86.Prove.Store.GenVar.var_words_of_len hv.var hvw htw hv.fit hfw hl0
-    omega
+    lia
 
 /-- The slot's node lies below the call's top (its first two words at least). -/
 theorem node_below {x : Args} (hv : Virt x) (hwf0 : x.st.WF2) (hg0 : GenOKx x.st x.g) {i : Nat} (hi : i < x.g.n)
     (hs : x.g.slot i ≠ 0#64) : 2 ≤ x.g.hdl i ∧ x.g.hdl i + 4 ≤ x.st.top ∧ x.g.hdl i < 2 ^ 32 := by
   obtain ⟨w, hw, hin, h1, h2, h3, h4, -⟩ := hg0.occupied2 hwf0 hi hs
   have := gen_two_le_words w
-  omega
+  lia
 
 /-- The units from the entry's two stores to a hit or a miss: the pad unit 0 at the old top, the count of the search behind
 it. -/
@@ -280,7 +280,7 @@ theorem padL_len (x : Args) (n : Nat) : (padL x n).length = x.img.us.length := b
   simp only [padL, List.length_set]
 
 theorem padL_old (x : Args) (n : Nat) {j : Nat} (hj : j < x.img.top) : (padL x n).getD j 0#32 = x.img.us.getD j 0#32 := by
-  rw [getD_set_ne32 (by omega), getD_set_ne32 (by omega)]
+  rw [getD_set_ne32 (by lia), getD_set_ne32 (by lia)]
 
 /-- Units below the call's top read the same in memory (the pad written) and in `candL x`. -/
 theorem mem_cand {x : Args} {n : Nat} (hn : x.hs.length < 2 ^ 32)
@@ -291,8 +291,8 @@ theorem mem_cand {x : Args} {n : Nat} (hn : x.hs.length < 2 ^ 32)
 theorem mem_cand64 {x : Args} {n : Nat} (hn : x.hs.length < 2 ^ 32)
     (hroom : pl x + 2 * (2 + (x.hs.length + 1) / 2) ≤ x.img.us.length) {j : Nat} (hj : j + 1 < x.img.top) :
     u64At (padL x n) j = u64At (candL x) j := by
-  have h1 := mem_cand (n := n) hn hroom (by omega : j + 1 < x.img.top)
-  have h2 := mem_cand (n := n) hn hroom (by omega : j < x.img.top)
+  have h1 := mem_cand (n := n) hn hroom (by lia : j + 1 < x.img.top)
+  have h2 := mem_cand (n := n) hn hroom (by lia : j < x.img.top)
   unfold u64At
   exact congr (congrArg HAppend.hAppend h1) h2
 
@@ -503,7 +503,7 @@ theorem wfold_full (x : Args) (d : Nat) :
 
 /-- The fold's first word: the number of the handles. -/
 theorem wfold_one (x : Args) (d : Nat) : foldW (BitVec.ofNat 64 (placeOf d)) (BitVec.ofNat 64 x.hs.length) = wfold x d 1 := by
-  have h := wfold_succ x d (j := 0) (by rw [key_len]; omega)
+  have h := wfold_succ x d (j := 0) (by rw [key_len]; lia)
   rw [key_zero] at h
   exact h
 
@@ -514,12 +514,12 @@ theorem way0_ok {v : Node} {g : GenImg} (h3 : 3 ≤ g.flg) (h1 : g.flg ≤ g.lg)
       ((BitVec.extractLsb' 0 8 (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 8
         (BitVec.ofNat 64 (61 - g.flg)))))).toNat &&& 63) &&& 18446744073709551608#64 =
       BitVec.ofNat 64 (8 * g.way v 0) := by
-  rw [shamt8 (by omega) (by omega)]
+  rw [shamt8 (by lia) (by lia)]
   apply BitVec.eq_of_toNat_eq
   rw [GenImg.first_step h1 h2 v, BitVec.toNat_ofNat]
   have hh := g.way_lt v 0
   have hn : g.n ≤ 2 ^ 31 := Nat.pow_le_pow_right (by decide) h2
-  omega
+  lia
 
 omit [XHost] in
 /-- `rax` at the first look of a further home: the fold times `HC`, its high bits. -/
@@ -528,9 +528,9 @@ theorem wayd_ok {v : Node} {g : GenImg} (h1 : 3 ≤ g.lg) (h2 : g.lg ≤ 31) {d 
     ∃ r, (w * 11400714819323198485#64) >>>
       ((BitVec.extractLsb' 0 8 (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 8
         (BitVec.ofNat 64 (61 - g.lg)))))).toNat &&& 63) &&& 18446744073709551608#64 = r ∧ r.toNat = 8 * g.way v d := by
-  obtain ⟨n, rfl⟩ : ∃ n, d = n + 1 := ⟨d - 1, by omega⟩
+  obtain ⟨n, rfl⟩ : ∃ n, d = n + 1 := ⟨d - 1, by lia⟩
   refine ⟨_, rfl, ?_⟩
-  rw [shamt8 (by omega) (by omega), BitVec.mul_comm]
+  rw [shamt8 (by lia) (by lia), BitVec.mul_comm]
   exact GenImg.far_step h1 h2 hw h16 hd
 
 /-- The maker meets the read-only contract when the regions of its cuts hold. -/
@@ -538,7 +538,7 @@ theorem meets_of_regions (h : ∀ x R ra t, mkLListCR.args x t.noMem → mkLList
     ∀ i, (cuts x R ra t).Region (mkLListCR.Outcome 0 x R ra t) i) :
     mkLListCR.Meets 0 (Kraken.Labels.label! "st_mk_llist") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun i => h x R ra t hargs hacc i)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, rfl, hargs, hacc,
@@ -566,7 +566,7 @@ theorem mk_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData} (st' :
     mkLListCR.Outcome 0 x R ra t ⟨st, ra⟩ := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h9⟩ := hres
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [mkLListCR, GenMadePost2, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   refine SepProp.Satisfies.mono
     (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.sepConj_mono_left ?_)) hm

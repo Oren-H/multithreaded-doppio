@@ -2,6 +2,7 @@
 module
 
 public import ConLecheX86.M3a.Iota
+public import ConLecheX86.M3a.Asks
 
 @[expose] public section
 
@@ -77,25 +78,25 @@ def reduceProjCoreH (sn : Handle) (i : Nat) (c : Handle) : RM (Option Handle) :=
     | _ => pure none
   | none => pure none
 
-def betaPeelH (t : Handle) (s : Nat) (args : Array Handle) (i : Nat) : RM WhnfStepH :=
+def betaPeelH (e t : Handle) (s : Nat) (args : Array Handle) (i : Nat) : RM WhnfStepH :=
   if _hi : i < args.size then do
     match ← Red.view t with
-    | .lam _ body => betaPeelH body s args (i + 1)
+    | .lam _ body => betaPeelH e body s args (i + 1)
     | _ => do
-      let e' ← Red.instRevRange t args s i
+      let e' ← askBetaH e t args s i
       pure (.cont (← Red.mkAppRange e' args i args.size))
   else do
-    let e' ← Red.instRevRange t args s i
+    let e' ← askBetaH e t args s i
     pure (.cont e')
 termination_by args.size - i
 
 /-- con-leche `whnfAppI`: consume the spine `args[i:]` against the head normal form `v`: a λ head
 enters the peel loop; another head tries ι with one more argument (a stored recursor at its own
 number of levels applied to exactly `mI + 1` arguments) and otherwise accumulates the application. -/
-def whnfAppH (v : Handle) (args : Array Handle) (i : Nat) : RM WhnfStepH :=
+def whnfAppH (e v : Handle) (args : Array Handle) (i : Nat) : RM WhnfStepH :=
   if hi : i < args.size then do
     match ← Red.view v with
-    | .lam _ body => betaPeelH body i args (i + 1)
+    | .lam _ body => betaPeelH e body i args (i + 1)
     | _ => do
       let fa ← Red.mkApp v args[i]
       match ← Red.view (← Red.appFn fa) with
@@ -107,10 +108,10 @@ def whnfAppH (v : Handle) (args : Array Handle) (i : Nat) : RM WhnfStepH :=
           if na = mI + 1 ∧ nus = cv.lps.length then do
             match ← iotaRecH fe eager k d c us cv mI rP isK rules (← Red.appArgsArr fa) with
             | some e'' => pure (.cont (← Red.mkAppRange e'' args (i + 1) args.size))
-            | none => whnfAppH fa args (i + 1)
-          else whnfAppH fa args (i + 1)
-        | _ => whnfAppH fa args (i + 1)
-      | _ => whnfAppH fa args (i + 1)
+            | none => whnfAppH e fa args (i + 1)
+          else whnfAppH e fa args (i + 1)
+        | _ => whnfAppH e fa args (i + 1)
+      | _ => whnfAppH e fa args (i + 1)
   else pure (.done v)
 termination_by args.size - i
 
@@ -143,14 +144,14 @@ def whnfCoreStepH (cheap : Bool) (h e : Handle) : RM WhnfStepH := do
     else do
       let args ← Red.appArgsArr e
       let v ← k.whnfCore cheap d h
-      whnfAppH fe eager k d v args 0
+      whnfAppH fe eager k d e v args 0
   | .proj sn i pe => do
     let c ← if cheap then k.whnfCore true d pe else k.whnf d pe
     match ← reduceProjCoreH fe sn i c with
     | some m' => pure (.cont m')
     | none => pure (.done e)
   | .letE _ v b => do
-    let e' ← Red.inst1 b v
+    let e' ← asks (Red.inst1 b v)
     pure (.cont e')
   | .bvar _ => throw .decline
 

@@ -49,23 +49,23 @@ theorem r_app {k : Nat} (hk : XInfixAt codeG k) (n : Nat)
   have hcta := cut_test hok hva' s.regs.rdx.toBitVec hd
   obtain ⟨htaga, hfla, h1a, h2a, h32a⟩ := live_facts2 hok hva
   have hla : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat <
-      x.img.us.length := by rw [hav]; omega
+      x.img.us.length := by rw [hav]; lia
   simp only [AtMem, goBelow, goC, GoCells, MachineData.noMem]
   have hsv := hsaved
   obtain ⟨h_bx, h_bp, h12, h13, h14, h15⟩ := hsaved
   have hAt0 : At (n + 1) x t s := ⟨hsp, hsv, hdf, hkept, hal, hok, hlim, ⟨hbx, hbp, htop, hde, hdt, hd, hcs⟩, hn,
     hrB, hrS, hrA, hsa, hstk, hmod, hp10, hp11⟩
   have hr8 : RdOK s.regs.rsp.toBitVec 8 := by have := hstk.1; simpa using this
-  have hlo : x.lo.toNat + 32 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have hlo : x.lo.toNat + 32 ≤ s.regs.rsp.toBitVec.toNat := by lia
   have hsN := s.regs.rsp.toBitVec.isLt
   have hsa32 : StackArea x.lo (s.regs.rsp.toBitVec - 24#64 - 8#64) := by
-    rw [show s.regs.rsp.toBitVec - 24#64 - 8#64 = s.regs.rsp.toBitVec - BitVec.ofNat 64 32 by bv_omega]
-    exact StackArea.below hsa (by omega)
+    rw [show s.regs.rsp.toBitVec - 24#64 - 8#64 = s.regs.rsp.toBitVec - BitVec.ofNat 64 32 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+    exact StackArea.below hsa (by lia)
   have hst0 : StackAt 0 (s.regs.rsp.toBitVec - 24#64 - 8#64) := StackArea.guard hsa32 (by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
-  obtain ⟨hr24, hw24⟩ := StackArea.guard (slack := 24) hsa (by omega)
-  have e32 : s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 := by bv_omega
-  rw [← h14, ← h15, ← hsp, memRegion_zero, split32' (T := s.regs.rsp.toBitVec) (by omega)]
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
+  obtain ⟨hr24, hw24⟩ := StackArea.guard (slack := 24) hsa (by lia)
+  have e32 : s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [← h14, ← h15, ← hsp, memRegion_zero, split32' (T := s.regs.rsp.toBitVec) (by lia)]
   have hsz := args_size x
   xstep 4
   xstep 1
@@ -84,10 +84,10 @@ theorem r_app {k : Nat} (hk : XInfixAt codeG k) (n : Nat)
       · refine ⟨At.tailL hAt0 rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl hde hdt hd hn rfl, ⟨hg, hc⟩, f, a, g, b, hv, hvt, ?_⟩
         simp only [goModel]; rw [hdm, dm_cut hca, hab]; simp
       · simp only [AtMem, goBelow, goC, GoCells, MachineData.noMem]
-        rw [memRegion_zero, ← hsp, ← h14, ← h15, split32' (T := s.regs.rsp.toBitVec) (by omega)]
+        rw [memRegion_zero, ← hsp, ← h14, ← h15, split32' (T := s.regs.rsp.toBitVec) (by lia)]
         try simp only [e32] at hm
         xsep hm
-      · omega
+      · lia
     ·
       have hne : (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32 ==
           x.img.us.getD (s.regs.rsi.toBitVec.toNat + 2) 0#32) = false := by assumption
@@ -102,7 +102,7 @@ theorem r_app {k : Nat} (hk : XInfixAt codeG k) (n : Nat)
         ⟨h_bx, h_bp, h12, h13, h14, h15⟩ Kept.intro hp10 hp11 ?_ ?_
       · rw [hmod]; simp only [goModel]; rw [hdm, dm_cut hca, hab]; rfl
       · simp only [GoCells]
-        rw [← hsp, ← h14, ← h15, split32' (T := s.regs.rsp.toBitVec) (by omega)]
+        rw [← hsp, ← h14, ← h15, split32' (T := s.regs.rsp.toBitVec) (by lia)]
         try simp only [e32] at hm
         xsep hm
   ·
@@ -129,11 +129,11 @@ theorem r_app {k : Nat} (hk : XInfixAt codeG k) (n : Nat)
         xent
       case hal =>
         show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0
-        simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+        simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
       case hdf => exact hdf
       case hargs =>
         simp only [goBelow, goC, goNeed, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-        refine ⟨⟨hok, hlim, hbx, hbp, htop, hda', hdb', hd, hcs⟩, by rw [hav]; omega⟩
+        refine ⟨⟨hok, hlim, hbx, hbp, htop, hda', hdb', hd, hcs⟩, by rw [hav]; lia⟩
       case hacc =>
         simp only [goBelow, goC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
         exact ⟨hrB, hrS, hrA, hsa32⟩
@@ -156,11 +156,11 @@ theorem r_app {k : Nat} (hk : XInfixAt codeG k) (n : Nat)
               ⟨hg, hc⟩, f, a, g, b, hv, hvt, ?_⟩
             simp only [goModel]; rw [hdm, hbt]; simp
           · simp only [AtMem, goBelow, goC, GoCells, MachineData.noMem]
-            rw [memRegion_zero, ← hsp, ← h14, ← h15, split32' (T := s.regs.rsp.toBitVec) (by omega)]
+            rw [memRegion_zero, ← hsp, ← h14, ← h15, split32' (T := s.regs.rsp.toBitVec) (by lia)]
             try simp only [e32] at hm
             xsep hm
           · show 3 * s.regs.rdi.toBitVec.toNat < 3 * s.regs.rdi.toBitVec.toNat + 1
-            omega
+            lia
         ·
           have hbf := b_of_z' hres ‹BitVec.setWidth 32 s'.regs.rax.toBitVec = 0#32›
           xend
@@ -168,7 +168,7 @@ theorem r_app {k : Nat} (hk : XInfixAt codeG k) (n : Nat)
             ⟨h_bx, h_bp, h12, h13, h14, h15⟩ Kept.intro (hr10.trans hp10) (hr11.trans hp11) ?_ ?_
           · rw [hres, hbf, hmod]; simp only [goModel]; rw [hdm, hbf]; rfl
           · simp only [GoCells]
-            rw [← hsp, ← h14, ← h15, split32' (T := s.regs.rsp.toBitVec) (by omega)]
+            rw [← hsp, ← h14, ← h15, split32' (T := s.regs.rsp.toBitVec) (by lia)]
             try simp only [e32] at hm
             xsep hm
     ·
@@ -183,22 +183,22 @@ theorem r_app {k : Nat} (hk : XInfixAt codeG k) (n : Nat)
         have hid : s.regs.rdx.toBitVec.toNat ≤ i := ConLecheX86.Link.not_cut_bvar hok.wf hva hnca hd
         have hi16 : i < 2 ^ 16 := bvar_fits hok hva
         have hW : u64At x.img.us (a + 2) = BitVec.ofNat 64 i := hfla
-        have hWn : (u64At x.img.us (a + 2)).toNat = i := by rw [hW, BitVec.toNat_ofNat]; omega
+        have hWn : (u64At x.img.us (a + 2)).toNat = i := by rw [hW, BitVec.toNat_ofNat]; lia
         have hjN : (u64At x.img.us ((BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat + 2) -
             s.regs.rdx.toBitVec).toNat = i - s.regs.rdx.toBitVec.toNat := by
-          rw [hav, BitVec.toNat_sub, hWn]; omega
-        have hlen : x.cs.length < 2 ^ 62 := by have := x.top.isLt; omega
+          rw [hav, BitVec.toNat_sub, hWn]; lia
+        have hlen : x.cs.length < 2 ^ 62 := by have := x.top.isLt; lia
         have htopN : (x.top - BitVec.ofNat 64 (4 * x.cs.length)).toNat + 4 * x.cs.length = x.top.toNat := by
-          rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+          rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
         have hbxN : s.regs.r10.toBitVec.toNat = x.top.toNat := by rw [hbx]
         have hJk : ¬ (i - s.regs.rdx.toBitVec.toNat < x.cs.length) := by
           simp only [BitVec.ult, decide_eq_false_iff_not, hjN, hbp] at hjk; exact hjk
         xend
         refine go_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) (by first | rfl | exact hdf)
           ⟨h_bx, h_bp, h12, h13, h14, h15⟩ Kept.intro hp10 hp11 ?_ ?_
-        · rw [hmod]; simp only [goModel]; rw [hdm, dm_bvar hnca hva, dif_neg (by omega)]; rfl
+        · rw [hmod]; simp only [goModel]; rw [hdm, dm_bvar hnca hva, dif_neg (by lia)]; rfl
         · simp only [GoCells]
-          rw [← hsp, ← h14, ← h15, split32' (T := s.regs.rsp.toBitVec) (by omega)]
+          rw [← hsp, ← h14, ← h15, split32' (T := s.regs.rsp.toBitVec) (by lia)]
           try simp only [e32] at hm
           xsep hm
       ·
@@ -211,36 +211,36 @@ theorem r_app {k : Nat} (hk : XInfixAt codeG k) (n : Nat)
         have hid : s.regs.rdx.toBitVec.toNat ≤ i := ConLecheX86.Link.not_cut_bvar hok.wf hva hnca hd
         have hi16 : i < 2 ^ 16 := bvar_fits hok hva
         have hW : u64At x.img.us (a + 2) = BitVec.ofNat 64 i := hfla
-        have hWn : (u64At x.img.us (a + 2)).toNat = i := by rw [hW, BitVec.toNat_ofNat]; omega
+        have hWn : (u64At x.img.us (a + 2)).toNat = i := by rw [hW, BitVec.toNat_ofNat]; lia
         have hjN : (u64At x.img.us ((BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat + 2) -
             s.regs.rdx.toBitVec).toNat = i - s.regs.rdx.toBitVec.toNat := by
-          rw [hav, BitVec.toNat_sub, hWn]; omega
-        have hlen : x.cs.length < 2 ^ 62 := by have := x.top.isLt; omega
+          rw [hav, BitVec.toNat_sub, hWn]; lia
+        have hlen : x.cs.length < 2 ^ 62 := by have := x.top.isLt; lia
         have htopN : (x.top - BitVec.ofNat 64 (4 * x.cs.length)).toNat + 4 * x.cs.length = x.top.toNat := by
-          rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+          rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
         have hbxN : s.regs.r10.toBitVec.toNat = x.top.toNat := by rw [hbx]
         obtain ⟨J, hJdef⟩ : ∃ J, i - s.regs.rdx.toBitVec.toNat = J := ⟨_, rfl⟩
         rw [hJdef] at hjN
         have hJk : J < x.cs.length := by
           simp only [BitVec.ult, decide_eq_true_eq, hjN, hbp] at hjk; exact hjk
         obtain ⟨P, hPdef⟩ : ∃ P, x.cs.length - 1 - J = P := ⟨_, rfl⟩
-        have hPn : P < x.cs.length := by omega
+        have hPn : P < x.cs.length := by lia
         have hmemP : x.cs.getD P 0#32 ∈ x.cs := by
           rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hPn, Option.getD_some]; exact List.getElem_mem hPn
         obtain ⟨vw, hvw⟩ := view_of_decodeE (hcs _ hmemP)
         obtain ⟨htagw, hflw, h1w, h2w, h32w⟩ := live_facts2 hok hvw
         have hwlen : (x.cs.getD P 0#32).toNat < x.img.us.length := by
-          have := Node.units_pos (Node.e vw); omega
+          have := Node.units_pos (Node.e vw); lia
         have hrdiN : (BitVec.setWidth 64 (x.cs.getD P 0#32)).toNat = (x.cs.getD P 0#32).toNat := by
-          rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (x.cs.getD P 0#32).isLt; omega)]
+          rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (x.cs.getD P 0#32).isLt; lia)]
         have hwlen' : (BitVec.setWidth 64 (x.cs.getD P 0#32)).toNat < x.img.us.length := by rw [hrdiN]; exact hwlen
         have hvw' : x.st.viewE? (BitVec.setWidth 64 (x.cs.getD P 0#32)).toNat = some vw := by rw [hrdiN]; exact hvw
         have hctw := cut_test hok hvw' s.regs.rdx.toBitVec hd
         have hA : ∀ h', x.args[x.cs.length - 1 - (i - s.regs.rdx.toBitVec.toNat)]'h' =
             (BitVec.setWidth 64 (x.cs.getD P 0#32)).toNat := by
-          intro h'; rw [hrdiN, ← args_getElem hPn (by omega)]; simp only [hJdef, hPdef]
+          intro h'; rw [hrdiN, ← args_getElem hPn (by lia)]; simp only [hJdef, hPdef]
         have hj3 : i - s.regs.rdx.toBitVec.toNat < x.cs.length ∧ i - s.regs.rdx.toBitVec.toNat < x.cs.length ∧
-            x.cs.length ≤ x.args.size := by omega
+            x.cs.length ≤ x.args.size := by lia
         have hcnd : domMatchGo x.st x.args x.cs.length x.cs.length a s.regs.rdx.toBitVec.toNat b =
             if i - s.regs.rdx.toBitVec.toNat = 0 ||
                 lbrCut x.st (BitVec.setWidth 64 (x.cs.getD P 0#32)).toNat s.regs.rdx.toBitVec.toNat then
@@ -251,7 +251,7 @@ theorem r_app {k : Nat} (hk : XInfixAt codeG k) (n : Nat)
         have hwb : ((BitVec.setWidth 64 (x.cs.getD P 0#32)).toNat == b) =
             (x.cs.getD P 0#32 == x.img.us.getD (s.regs.rsi.toBitVec.toNat + 2) 0#32) := by
           rw [← hbv, app_beq32]
-        have hJn : (BitVec.ofNat 64 J).toNat = J := by rw [BitVec.toNat_ofNat]; omega
+        have hJn : (BitVec.ofNat 64 J).toNat = J := by rw [BitVec.toNat_ofNat]; lia
         have hJB : u64At x.img.us ((BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat + 2) -
             s.regs.rdx.toBitVec = BitVec.ofNat 64 J := BitVec.eq_of_toNat_eq (by rw [hjN, hJn])
         rw [hJB]
@@ -278,10 +278,10 @@ theorem r_app {k : Nat} (hk : XInfixAt codeG k) (n : Nat)
               simp only [goModel]
               rw [hdm, hcnd, if_pos (by simp only [hJdef, hJ0, decide_true, Bool.true_or]), hwb, heq']; simp
             · simp only [AtMem, goBelow, goC, GoCells, MachineData.noMem]
-              rw [memRegion_zero, ← hsp, ← h14, ← h15, split32' (T := s.regs.rsp.toBitVec) (by omega)]
+              rw [memRegion_zero, ← hsp, ← h14, ← h15, split32' (T := s.regs.rsp.toBitVec) (by lia)]
               try simp only [e32] at hm
               xsep hm
-            · omega
+            · lia
           ·
             rename_i hne _
             have hne' : (x.cs.getD P 0#32 == x.img.us.getD (s.regs.rsi.toBitVec.toNat + 2) 0#32) = false := by
@@ -292,7 +292,7 @@ theorem r_app {k : Nat} (hk : XInfixAt codeG k) (n : Nat)
             · rw [hmod]; simp only [goModel]
               rw [hdm, hcnd, if_pos (by simp only [hJdef, hJ0, decide_true, Bool.true_or]), hwb, hne']; rfl
             · simp only [GoCells]
-              rw [← hsp, ← h14, ← h15, split32' (T := s.regs.rsp.toBitVec) (by omega)]
+              rw [← hsp, ← h14, ← h15, split32' (T := s.regs.rsp.toBitVec) (by lia)]
               try simp only [e32] at hm
               xsep hm
         ·
@@ -310,7 +310,7 @@ theorem r_app {k : Nat} (hk : XInfixAt codeG k) (n : Nat)
             · rw [hmod]; simp only [goModel]
               rw [hdm, hcnd, if_neg (by simp only [hJdef, hnc, Bool.or_false, decide_eq_true_eq]; exact hJ0)]; rfl
             · simp only [GoCells]
-              rw [← hsp, ← h14, ← h15, split32' (T := s.regs.rsp.toBitVec) (by omega)]
+              rw [← hsp, ← h14, ← h15, split32' (T := s.regs.rsp.toBitVec) (by lia)]
               try simp only [e32] at hm
               xsep hm
           ·
@@ -325,10 +325,10 @@ theorem r_app {k : Nat} (hk : XInfixAt codeG k) (n : Nat)
               simp only [goModel]
               rw [hdm, hcnd, if_pos (by simp only [hcw, Bool.or_true]), hwb, heq']; simp
             · simp only [AtMem, goBelow, goC, GoCells, MachineData.noMem]
-              rw [memRegion_zero, ← hsp, ← h14, ← h15, split32' (T := s.regs.rsp.toBitVec) (by omega)]
+              rw [memRegion_zero, ← hsp, ← h14, ← h15, split32' (T := s.regs.rsp.toBitVec) (by lia)]
               try simp only [e32] at hm
               xsep hm
-            · omega
+            · lia
           ·
             have hcw : lbrCut x.st (BitVec.setWidth 64 (x.cs.getD P 0#32)).toNat s.regs.rdx.toBitVec.toNat = true := by
               have h := ‹s.regs.rdx.toBitVec.ult _ = false›; rw [hctw] at h; simpa using h
@@ -341,7 +341,7 @@ theorem r_app {k : Nat} (hk : XInfixAt codeG k) (n : Nat)
             · rw [hmod]; simp only [goModel]
               rw [hdm, hcnd, if_pos (by simp only [hcw, Bool.or_true]), hwb, hne']; rfl
             · simp only [GoCells]
-              rw [← hsp, ← h14, ← h15, split32' (T := s.regs.rsp.toBitVec) (by omega)]
+              rw [← hsp, ← h14, ← h15, split32' (T := s.regs.rsp.toBitVec) (by lia)]
               try simp only [e32] at hm
               xsep hm
 

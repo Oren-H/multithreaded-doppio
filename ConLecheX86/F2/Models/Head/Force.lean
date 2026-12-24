@@ -46,7 +46,7 @@ def wmInstH (A : Area) (t : Handle) (e : Nat) : RM (Handle × Area) := do
   if n = 0 then pure (t, A)
   else do
     let A' ← wmSlotsH A e n
-    let r ← Red.instRevRange t (A'.hsBelow e n) 0 n
+    let r ← askRangeH t (A'.hsBelow e n) 0 n
     pure (r, A')
 partial_fixpoint
 
@@ -54,7 +54,7 @@ partial_fixpoint
 def wmInstLH (A : Area) (t : Handle) (e : Nat) (L : Handle) : RM (Handle × Area) := do
   let n := (← get).store.lbr t
   let A' ← wmSlotsH A e n
-  let r ← lr L t (A'.hsBelow e n)
+  let r ← asks (lr L t (A'.hsBelow e n))
   pure (r, A')
 partial_fixpoint
 
@@ -83,14 +83,14 @@ theorem wmInstH_eq (A : Area) (t : Handle) (e : Nat) : wmInstH lr A t e = (do
     if n = 0 then pure (t, A)
     else do
       let A' ← wmSlotsH lr A e n
-      let r ← Red.instRevRange t (A'.hsBelow e n) 0 n
+      let r ← askRangeH t (A'.hsBelow e n) 0 n
       pure (r, A')) := wmInstH.eq_1 lr A t e
 
 /-- The equation of `wmInstLH`. -/
 theorem wmInstLH_eq (A : Area) (t : Handle) (e : Nat) (L : Handle) : wmInstLH lr A t e L = (do
     let n := (← get).store.lbr t
     let A' ← wmSlotsH lr A e n
-    let r ← lr L t (A'.hsBelow e n)
+    let r ← asks (lr L t (A'.hsBelow e n))
     pure (r, A')) := wmInstLH.eq_1 lr A t e L
 
 end

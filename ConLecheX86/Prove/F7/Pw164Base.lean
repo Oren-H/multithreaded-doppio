@@ -58,7 +58,7 @@ theorem tag_eq_of_rax {v : NodeE} {r : BitVec 64} {c : Nat}
   have h2 := congrArg BitVec.toNat ht
   have hlt : tagOf (.e v) < 256 := by cases v <;> simp [tagOf]
   simp only [BitVec.toNat_ofNat] at h2
-  omega
+  lia
 
 /-- A tag held in `eax` against a literal: not taken. -/
 theorem tag_ne_of_rax {v : NodeE} {r : BitVec 64} {c : Nat}

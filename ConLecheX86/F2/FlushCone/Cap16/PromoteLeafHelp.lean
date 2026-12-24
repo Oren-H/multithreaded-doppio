@@ -50,7 +50,7 @@ theorem rd8 {us : List (BitVec 32)} {b : BitVec 64} {u v : Nat} (hb : b.toNat < 
   show (BitVec.setWidth 64 (us.getD (b.toNat + 2) 0#32)).toNat = u
   rw [e, BitVec.toNat_setWidth, ← hl]
   simp only [pack, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- `Grow2` composes (store's `Grow2.trans`). -/
 theorem grow_trans' {a b c : StoreImg2} (h1 : Grow2 a b) (h2 : Grow2 b c) : Grow2 a c :=
@@ -207,7 +207,7 @@ theorem cz_intern {st1 st2 : Store} {img1 img2 : StoreImg2} {v' : Node} {h' : Ha
       have hlt_of : ∀ w, st1.node? h = some w → h < st1.top := fun w hw => by
         have hsp := (cz_span hwf1 hw).2
         have := Node.words_pos w
-        omega
+        lia
       refine ⟨fun hk => ?_, fun hk => ?_⟩
       · rw [hnode] at hk
         have hlt : h < st1.top := by

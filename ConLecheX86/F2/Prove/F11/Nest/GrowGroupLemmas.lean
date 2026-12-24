@@ -51,10 +51,10 @@ variable (T : TierI)
 theorem junk_join {a b c : BitVec 64} (h1 : a.toNat ≤ b.toNat) (h2 : b.toNat ≤ c.toNat) :
     (memRegion a (b.toNat - a.toNat) ∗ memRegion b (c.toNat - b.toNat)) = memRegion a (c.toNat - a.toNat) := by
   have := c.isLt
-  have e : c.toNat - a.toNat = (b.toNat - a.toNat) + (c.toNat - b.toNat) := by omega
-  rw [e, memRegion_split _ _ _ (by omega)]
+  have e : c.toNat - a.toNat = (b.toNat - a.toNat) + (c.toNat - b.toNat) := by lia
+  rw [e, memRegion_split _ _ _ (by lia)]
   congr 2
-  apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; have := b.isLt; omega
+  apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; have := b.isLt; lia
 
 variable [XHost]
 
@@ -99,11 +99,11 @@ theorem roomOK_alloc {b t l : BitVec 64} {n : Nat} (h : IbRoomOK b t l) (hn : n 
   have ht : (t + BitVec.ofNat 64 n).toNat = t.toNat + n := by
     rw [BitVec.toNat_add, BitVec.toNat_ofNat]
     have := h.le2
-    rw [Nat.mod_eq_of_lt (a := n) (by omega), Nat.mod_eq_of_lt (by omega)]
+    rw [Nat.mod_eq_of_lt (a := n) (by lia), Nat.mod_eq_of_lt (by lia)]
   refine ⟨⟨?_, ?_, ?_, h.al_lim⟩, ht⟩ <;> rw [ht]
-  · have := h.le1; omega
-  · have := h.le2; omega
-  · have := h.al_top; omega
+  · have := h.le1; lia
+  · have := h.le2; lia
+  · have := h.al_top; lia
 
 theorem ROPlain.words32RO' (a : BitVec 64) (vs : List (BitVec 32)) : ROPlain (a ↦₃₂ᵣ* vs) := by
   induction vs generalizing a with
@@ -174,7 +174,7 @@ theorem pts32_pair (a : BitVec 64) (x y : BitVec 32) :
 theorem ex_ex (v : BitVec 64) (s j : Nat) (h : j + 8 ≤ 32) :
     (v.extractLsb' s 32).extractLsb' j 8 = v.extractLsb' (s + j) 8 := by
   ext k hk
-  simp only [BitVec.getElem_extractLsb', BitVec.getLsbD_extractLsb', show j + k < 32 by omega, decide_true,
+  simp only [BitVec.getElem_extractLsb', BitVec.getLsbD_extractLsb', show j + k < 32 by lia, decide_true,
     Bool.true_and, Nat.add_assoc]
 
 /-- A read-only 64-bit cell is its two read-only 32-bit halves (after `pointsTo64_halves`). -/
@@ -231,7 +231,7 @@ theorem words64_snoc (a : BitVec 64) (ws : List (BitVec 64)) (w : BitVec 64) :
     rw [List.cons_append, pointsToWords64_cons, pointsToWords64_cons, ih, sepConj_assoc, List.length_cons]
     congr 3
     rw [BitVec.add_assoc]; congr 1
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
 
 /-- An owned region with `n` bytes taken from its bottom, the rest at `c`. -/
 theorem region_peel (b c : BitVec 64) (n k m : Nat) (hm : n + k = m) (hc : b + BitVec.ofNat 64 n = c)
@@ -250,22 +250,22 @@ theorem frame13 {lo r : BitVec 64} (h : lo.toNat + 104 ≤ r.toNat) :
   have hr := r.isLt
   rw [memRegion_split_below (n := 104) h]
   have e7 : r.toNat - 104 - lo.toNat = (r - 104#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e7, show r - BitVec.ofNat 64 104 = r - 104#64 from rfl]
-  rw [region_peel (r - 104#64) (r - 96#64) 8 96 104 rfl (by bv_omega) (by decide),
-    region_peel (r - 96#64) (r - 88#64) 8 88 96 rfl (by bv_omega) (by decide),
-    region_peel (r - 88#64) (r - 80#64) 8 80 88 rfl (by bv_omega) (by decide),
-    region_peel (r - 80#64) (r - 72#64) 8 72 80 rfl (by bv_omega) (by decide),
-    region_peel (r - 72#64) (r - 64#64) 8 64 72 rfl (by bv_omega) (by decide),
-    region_peel (r - 64#64) (r - 56#64) 8 56 64 rfl (by bv_omega) (by decide),
-    region_peel (r - 56#64) (r - 52#64) 4 52 56 rfl (by bv_omega) (by decide),
-    region_peel (r - 52#64) (r - 48#64) 4 48 52 rfl (by bv_omega) (by decide),
-    region_peel (r - 48#64) (r - 40#64) 8 40 48 rfl (by bv_omega) (by decide),
-    region_peel (r - 40#64) (r - 36#64) 4 36 40 rfl (by bv_omega) (by decide),
-    region_peel (r - 36#64) (r - 32#64) 4 32 36 rfl (by bv_omega) (by decide),
-    region_peel (r - 32#64) (r - 24#64) 8 24 32 rfl (by bv_omega) (by decide),
-    region_peel (r - 24#64) (r - 16#64) 8 16 24 rfl (by bv_omega) (by decide),
-    region_peel (r - 16#64) (r - 8#64) 8 8 16 rfl (by bv_omega) (by decide)]
+  rw [region_peel (r - 104#64) (r - 96#64) 8 96 104 rfl (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by decide),
+    region_peel (r - 96#64) (r - 88#64) 8 88 96 rfl (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by decide),
+    region_peel (r - 88#64) (r - 80#64) 8 80 88 rfl (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by decide),
+    region_peel (r - 80#64) (r - 72#64) 8 72 80 rfl (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by decide),
+    region_peel (r - 72#64) (r - 64#64) 8 64 72 rfl (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by decide),
+    region_peel (r - 64#64) (r - 56#64) 8 56 64 rfl (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by decide),
+    region_peel (r - 56#64) (r - 52#64) 4 52 56 rfl (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by decide),
+    region_peel (r - 52#64) (r - 48#64) 4 48 52 rfl (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by decide),
+    region_peel (r - 48#64) (r - 40#64) 8 40 48 rfl (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by decide),
+    region_peel (r - 40#64) (r - 36#64) 4 36 40 rfl (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by decide),
+    region_peel (r - 36#64) (r - 32#64) 4 32 36 rfl (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by decide),
+    region_peel (r - 32#64) (r - 24#64) 8 24 32 rfl (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by decide),
+    region_peel (r - 24#64) (r - 16#64) 8 16 24 rfl (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by decide),
+    region_peel (r - 16#64) (r - 8#64) 8 8 16 rfl (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by decide)]
   simp only [sepConj_assoc]
 
 /-- The caller's KEY words, read-only, in the pieces the entry reads. -/
@@ -274,8 +274,8 @@ theorem keyWords_split (K k0 k1 k2 : BitVec 64) :
       ((K + 8#64) ↦₆₄ᵣ k1) ∗ ((K + 16#64) ↦₃₂ᵣ k2.extractLsb' 0 32) ∗ ((K + 20#64) ↦₃₂ᵣ k2.extractLsb' 32 32)) := by
   rw [pointsToWords64RO_cons, pointsToWords64RO_cons, pointsToWords64RO_cons, pointsToWords64RO_nil, sepConj_emp,
     pointsTo64RO_halves, pointsTo64RO_halves (K + 8#64 + 8#64)]
-  have e1 : K + 8#64 + 8#64 = K + 16#64 := by bv_omega
-  have e2 : K + 16#64 + 4#64 = K + 20#64 := by bv_omega
+  have e1 : K + 8#64 + 8#64 = K + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : K + 16#64 + 4#64 = K + 20#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1, e2]
   simp only [sepConj_assoc]
 
@@ -285,7 +285,7 @@ theorem stackKey_split (A w0 w1 w2 : BitVec 64) :
       ((A + 8#64) ↦₆₄ w1) ∗ ((A + 16#64) ↦₆₄ w2)) := by
   rw [pointsToWords64_cons, pointsToWords64_cons, pointsToWords64_cons, pointsToWords64_nil, sepConj_emp,
     pointsTo64_halves]
-  have e1 : A + 8#64 + 8#64 = A + 16#64 := by bv_omega
+  have e1 : A + 8#64 + 8#64 = A + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1]
   simp only [sepConj_assoc]
 
@@ -330,7 +330,7 @@ theorem keySt_entry (A : BitVec 64) (l32 n32 p32 : BitVec 32) (d : BitVec 64) (k
   unfold KeySt
   refine SepProp.entails_trans ?_ (sepExists_intro v.toNat)
   refine SepProp.entails_trans ?_ (sepExists_intro (BitVec.setWidth 32 (join32 n32 p32 >>> 32)).toNat)
-  have e : A + 16#64 + 4#64 = A + 20#64 := by bv_omega
+  have e : A + 16#64 + 4#64 = A + 20#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hp : (((A + 16#64) ↦₃₂ n32) ∗ ((A + 20#64) ↦₃₂ p32)) = ((A + 16#64) ↦₆₄ join32 n32 p32) := by
     rw [← e]; exact pts32_pair _ _ _
   refine SepProp.entails_trans ?_ (keyIn_mk A v l32 d (join32 n32 p32) ⟨v.toNat, key.lvls, key.ds⟩ rfl hl
@@ -349,7 +349,7 @@ theorem keySt_free (A : BitVec 64) (key : NestKey) :
   match kw, hl with
   | [w0, w1, w2], _ =>
     rw [stackKey_split, pointsTo64_halves (A + 16#64)]
-    have e : A + 16#64 + 4#64 = A + 20#64 := by bv_omega
+    have e : A + 16#64 + 4#64 = A + 20#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     rw [e]
     refine SepProp.entails_trans ?_ (sepConj_mono_right (entails_anyHeap (HsRO (([w0, w1, w2] : List _).getD 1 0#64) key.ds)))
     simp only [sepConj_assoc]
@@ -426,15 +426,15 @@ theorem GrpOK.snoc {ws : List (BitVec 64)} {grp : List (Handle × Handle)} (h : 
   simp only [List.length_append, List.length_singleton] at hi
   rcases Nat.lt_or_ge i grp.length with h1 | h1
   · have e1 : (ws ++ [join32 x y]).getD i 0#64 = ws.getD i 0#64 := by
-      rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_append_left (by omega)]
+      rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_append_left (by lia)]
     rw [List.getElem_append_left h1]
     simp only [lo32, hi32, e1]
     exact hw i h1
-  · have hi' : i = grp.length := by omega
+  · have hi' : i = grp.length := by lia
     subst hi'
     have e1 : (ws ++ [join32 x y]).getD grp.length 0#64 = join32 x y := by
-      rw [List.getD_eq_getElem?_getD, List.getElem?_append_right (by omega), hl, Nat.sub_self]; rfl
-    rw [List.getElem_append_right (by omega)]
+      rw [List.getD_eq_getElem?_getD, List.getElem?_append_right (by lia), hl, Nat.sub_self]; rfl
+    rw [List.getElem_append_right (by lia)]
     simp only [lo32, hi32, e1, Nat.sub_self, List.getElem_cons_zero]
     exact ⟨by rw [join32_setWidth]; exact hx, by rw [join32_shr]; exact hy⟩
 

@@ -75,15 +75,15 @@ theorem seg2_pf {kk : Nat} (hk : XInfixAt code kk) (nd : Nat)
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 88) % 2 ^ 64 := by
       rw [htsp, BitVec.toNat_add]; rfl
     have := s.regs.rsp.toBitVec.isLt
-    omega
+    lia
   have hts : t.regs.rsp.toBitVec - 88#64 = s.regs.rsp.toBitVec := by rw [htsp]; exact BitVec.add_sub_cancel _ _
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 88) (by omega)
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 88) (by lia)
   rw [hts] at hsr hsw
   have harea' : StackArea a.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := harea.below (n := 96) (by omega)
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 96 = s.regs.rsp.toBitVec - 8#64 by rw [htsp]; bv_omega]
+    have := harea.below (n := 96) (by lia)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 96 = s.regs.rsp.toBitVec - 8#64 by rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       at this
-  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by omega
+  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by lia
   have hS14 : s.regs.r14.toBitVec = a.S := by rw [h14]; exact hS
   have hB15 : s.regs.r15.toBitVec = a.B := by rw [h15]; exact hB
   obtain ⟨hhl, -, hNP, -, -, hLps, -⟩ := id hsh
@@ -133,7 +133,7 @@ theorem seg2_pf {kk : Nat} (hk : XInfixAt code kk) (nd : Nat)
   case hn => exact hφa
   case htop => exact hφa
   case hlo => exact hlim
-  case hneed => show a.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show a.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hka
   case hxacc => exact hRacc
   case harea => exact harea'
@@ -177,7 +177,7 @@ theorem seg2_pf {kk : Nat} (hk : XInfixAt code kk) (nd : Nat)
     case hn => exact Nat.le_trans hφ1' hφa
     case htop => exact Nat.le_trans hφ1' hφa
     case hlo => exact hlim
-    case hneed => show a.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+    case hneed => show a.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
     case hacc => exact ConLecheX86.F2.Prove.F7.KAcc.of_geom hka hgeo1
     case hxacc => trivial
     case harea => exact harea'
@@ -217,7 +217,7 @@ theorem seg2_pf {kk : Nat} (hk : XInfixAt code kk) (nd : Nat)
       case hn => exact Nat.le_trans hφ2' (Nat.le_trans hφ1' hφa)
       case htop => exact Nat.le_trans hφ2' (Nat.le_trans hφ1' hφa)
       case hlo => exact hlim
-      case hneed => show a.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+      case hneed => show a.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
       case hacc => exact ConLecheX86.F2.Prove.F7.KAcc.of_geom (ConLecheX86.F2.Prove.F7.KAcc.of_geom hka hgeo1) hgeo2
       case hxacc => trivial
       case harea => exact harea'
@@ -281,7 +281,7 @@ theorem seg2_pf {kk : Nat} (hk : XInfixAt code kk) (nd : Nat)
             have e := congrArg BitVec.toNat hcount
             have e1 : (BitVec.setWidth 32 (g.e.getD 1 0#64 >>> 32)).toNat = (sms a.a).nIdx := hnidx
             rw [BitVec.toNat_add, zx, e1, hr13, hres3'.1] at e
-            rw [e]; omega
+            rw [e]; lia
           have hG : ROCells a.a.R ∗ ((s.regs.rbx.toBitVec ↦₆₄ᵣ* g.hdr) ∗ (s.regs.rbp.toBitVec ↦₆₄ᵣ* g.e)) ⊢
               ROCells a.a.R :=
             SepProp.entails_trans (by xent) (SepProp.entails_trans (sepConj_mono_left (ro_give hinH'))

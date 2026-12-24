@@ -31,11 +31,11 @@ theorem tag_eq' {v : Node} {c : Nat} (h : BitVec.ofNat 32 (tagOf v) = BitVec.ofN
   have := congrArg BitVec.toNat h
   have h1 := tagOf_lt v
   simp only [BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 theorem zext32_toNat {r : BitVec 64} {e : Nat} (hr : r.toNat = e) (he : e < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 r)).toNat = e := by
-  simp only [BitVec.toNat_setWidth]; omega
+  simp only [BitVec.toNat_setWidth]; lia
 
 /-- A node with a compound tag is a compound expression node. -/
 theorem isComp_of_tag {st : Store} {e : Handle} {v : Node} (hv : st.node? e = some v)
@@ -50,7 +50,7 @@ theorem lt32_of_ent {st : Store} {h : Nat} {ent : Entry} (hwf : st.WF) (he : st.
   have h2 := hwf.top_le
   have h3 := hwf.cap_le
   have h4 := Node.words_pos ent.node
-  omega
+  lia
 
 /-! ## The two ways out -/
 
@@ -102,14 +102,14 @@ theorem const_facts {st : Store} (hwf : st.WF) {e c us : Nat} (hv : st.node? e =
 
 omit [XHost] in
 theorem pack_toNat' {a b : Nat} (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) : (pack a b).toNat = a + b * 2 ^ 32 := by
-  unfold pack; rw [BitVec.toNat_ofNat]; apply Nat.mod_eq_of_lt; omega
+  unfold pack; rw [BitVec.toNat_ofNat]; apply Nat.mod_eq_of_lt; lia
 
 omit [XHost] in
 theorem lo32_pack {a b : Nat} (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) :
     BitVec.setWidth 32 (pack a b) = BitVec.ofNat 32 a := by
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_setWidth, pack_toNat' ha hb, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem hi32_pack64 {a b : Nat} (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) :
@@ -117,7 +117,7 @@ theorem hi32_pack64 {a b : Nat} (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) :
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, pack_toNat' ha hb,
     BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 omit [XHost] in
 theorem sw32_of {r : BitVec 64} {n : Nat} (hr : r.toNat = n) (hn : n < 2 ^ 32) :
@@ -130,7 +130,7 @@ theorem ofNat32_eq {a b : Nat} (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) (h : BitVec.o
     a = b := by
   have := congrArg BitVec.toNat h
   simp only [BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 omit [XHost] in
 theorem ofNat32_ne {a b : Nat} (h : (BitVec.ofNat 32 a == BitVec.ofNat 32 b) = false) : a ≠ b := by
@@ -145,7 +145,7 @@ theorem isNil_of {st : Store} {us : Nat} {l : List Handle} (hl : st.node? us = s
 
 omit [XHost] in
 theorem ofNat64_toNat {u : Nat} (hu : u < 2 ^ 32) : (BitVec.ofNat 64 u).toNat = u := by
-  rw [BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_ofNat]; lia
 
 /-! ## The frame of the application case: five words and the return cell below the entry `rsp` -/
 
@@ -154,13 +154,13 @@ theorem below8 {lo T : BitVec 64} (h : lo.toNat + 8 ≤ T.toNat) :
     memRegion lo (T.toNat - lo.toNat) = memRegion (T - 8#64) 8 ∗ memRegion lo ((T - 8#64).toNat - lo.toNat) := by
   have hT := T.isLt
   have e : (T - 8#64).toNat = T.toNat - 8 := by
-    rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; lia
   rw [memRegion_split_below (n := 8) h, e]
 
 omit [XHost] in
 theorem toNat_subk {T : BitVec 64} {a : Nat} (h : a ≤ T.toNat) : (T - BitVec.ofNat 64 a).toNat = T.toNat - a := by
   have hT := T.isLt
-  rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem any_absorb {A R : SepProp} {m : Mem 64} (hm : m ⊨ anyHeap ∗ (A ∗ R)) : m ⊨ anyHeap ∗ R := by
@@ -186,12 +186,12 @@ theorem wpS_open2 {α β : Type} {p : Program} {Q : MachineData → Prop} {E : I
 omit [XHost] in
 theorem lo_pack_toNat {f a : Nat} (hf : f < 2 ^ 32) (ha : a < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (pack f a))).toNat = f := by
-  rw [lo32_pack hf ha, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  rw [lo32_pack hf ha, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem hi_pack_toNat {f a : Nat} (hf : f < 2 ^ 32) (ha : a < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (pack f a >>> 32))).toNat = a := by
-  rw [hi32_pack64 hf ha, BitVec.toNat_ofNat]; omega
+  rw [hi32_pack64 hf ha, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem any_first {A R : SepProp} {m : Mem 64} (hm : m ⊨ A ∗ R) : m ⊨ anyHeap ∗ R :=
@@ -212,7 +212,7 @@ theorem wRes_def (ws : List (BitVec 64)) (j : Nat) :
     wRes ws j = ((ws.getD (2 * j + 1) 0#64) >>> 32).setWidth 32 := rfl
 omit [XHost] in
 theorem kslot15 (i : Nat) : kslot kSall i = 983040 + i := by
-  show 15 * 65536 + i = 983040 + i; omega
+  show 15 * 65536 + i = 983040 + i; lia
 
 /-- The area words outside slot `j`. -/
 def SlotRest (a : BitVec 64) (ws : List (BitVec 64)) (j : Nat) : SepProp :=
@@ -240,14 +240,14 @@ theorem slot_cells (a A : BitVec 64) (ws : List (BitVec 64)) (j : Nat) (hA : A =
     (a ↦₆₄* ws) = ((A ↦₆₄ wKey ws j) ∗ (((A + 8#64) ↦₃₂ wGen ws j) ∗
       (((A + 12#64) ↦₃₂ wRes ws j) ∗ SlotRest a ws j))) := by
   subst hA
-  rw [words_cell a ws (2 * j) (by omega), show 8 * (2 * j) = 16 * j by omega, drop_getD (by omega),
+  rw [words_cell a ws (2 * j) (by lia), show 8 * (2 * j) = 16 * j by lia, drop_getD (by lia),
     pointsToWords64_cons,
     pointsTo64_halves (a + BitVec.ofNat 64 (16 * j) + 8#64), wKey_def, wGen_def, wRes_def, lo32_eq, hi32_eq]
   have e12 : a + BitVec.ofNat 64 (16 * j) + 8#64 + 4#64 = a + BitVec.ofNat 64 (16 * j) + 12#64 := by
     rw [BitVec.add_assoc]; rfl
   have e16 : a + BitVec.ofNat 64 (16 * j) + 8#64 + 8#64 = a + BitVec.ofNat 64 (16 * j) + 16#64 := by
     rw [BitVec.add_assoc]; rfl
-  rw [e12, e16, show 2 * j + 1 + 1 = 2 * j + 2 by omega]
+  rw [e12, e16, show 2 * j + 1 + 1 = 2 * j + 2 by lia]
   show _ = _ ∗ (_ ∗ (_ ∗ ((a ↦₆₄* ws.take (2 * j)) ∗
     ((a + BitVec.ofNat 64 (16 * j) + 16#64) ↦₆₄* ws.drop (2 * j + 2)))))
   rw [sepConj_assoc, sepConj_left_comm (a ↦₆₄* ws.take (2 * j)), sepConj_left_comm (a ↦₆₄* ws.take (2 * j))]
@@ -268,7 +268,7 @@ theorem slot_addr15 (wbase key : BitVec 64) :
   apply BitVec.eq_of_toNat_eq
   have hw' := wbase.isLt
   rw [BitVec.toNat_add, BitVec.toNat_add, BitVec.toNat_add, e1, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem toNat_setWidth32 (r : BitVec 32) : (BitVec.setWidth 64 r).toNat = r.toNat := by

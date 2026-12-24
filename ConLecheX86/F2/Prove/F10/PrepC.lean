@@ -27,7 +27,7 @@ theorem nflag_eq_text (us : List (BitVec 32)) (n : Nat) :
   unfold nflag
   simp only [BitVec.toNat_and, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
   rw [show (31 % 2 ^ 32 : Nat) = 2 ^ 5 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod]
-  omega
+  lia
 
 def KeyFlags (us : List (BitVec 32)) (keys : List Handle) (ds : Array DeclH) : Prop :=
   ∀ d ∈ ds.toList, ∀ n ∈ namesH d, n + 6 ≤ us.length ∧ ∀ k < 5, (nflag us n = k + 1 ↔ keys[k]? = some n)

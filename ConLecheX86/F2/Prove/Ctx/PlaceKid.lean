@@ -30,7 +30,7 @@ theorem unit_hi {us : List (BitVec 32)} {j a b : Nat} (h : u64At us j = pack a b
   have h1 := (us.getD j 0).isLt
   have h2 := (us.getD (j + 1) 0).isLt
   show (us.getD (j + 1) 0).toNat = _
-  omega
+  lia
 
 theorem unit_lo {us : List (BitVec 32)} {j a b : Nat} (h : u64At us j = pack a b) : us.getD j 0#32 = BitVec.ofNat 32 a := by
   have e := congrArg BitVec.toNat h
@@ -40,7 +40,7 @@ theorem unit_lo {us : List (BitVec 32)} {j a b : Nat} (h : u64At us j = pack a b
   have h1 := (us.getD j 0).isLt
   have h2 := (us.getD (j + 1) 0).isLt
   show (us.getD j 0).toNat = _
-  omega
+  lia
 
 /-- A term without variables has the header bit clear. -/
 theorem cut_of_decode {st : Store} (hwf : st.WF) {e : Handle} {E : Expr} (hE : st.decodeE e = some E) (h : E.hasFvar = false) : fvCut st e = true := by
@@ -100,11 +100,11 @@ theorem kid_args {x : PlaceArgs} {y : PlaceRes} {lo : BitVec 64} {t s : MachineD
   have hT := t.regs.rsp.toBitVec.isLt
   have hsp' : ((callEntry s 0).regs.rsp.toBitVec).toNat = t.regs.rsp.toBitVec.toNat - r := by
     rw [show (callEntry s 0).regs.rsp.toBitVec = s.regs.rsp.toBitVec - 8#64 from callEntry_rsp _ _, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   refine ⟨⟨K.keep.2.2.1 ▸ E.r14, K.keep.2.2.2 ▸ E.r15, hdi, E.ok, hk.live, hc, E.ctab, E.cplc, K.tab, E.wrS, E.rdB, E.rdE, E.acc, fun h => ?_⟩, hk.lt⟩
   show ((callEntry s 0).regs.rsp.toBitVec).toNat + 32 ≤ (x.room - r) + x.lim.toNat
   rw [hsp']
-  omega
+  lia
 
 omit [XHost] in
 /-- The register's 32-bit sign, for the two kinds of answers. -/
@@ -112,7 +112,7 @@ theorem sign_none {r : BitVec 64} (h : r.toNat = 4294967295) : (BitVec.setWidth 
   rw [BitVec.msb_eq_decide, decide_eq_true_eq, BitVec.toNat_setWidth, h]; decide
 omit [XHost] in
 theorem sign_some {r : BitVec 64} (h : r.toNat < 65536) : (BitVec.setWidth 32 r).msb = false := by
-  rw [BitVec.msb_eq_decide, decide_eq_false_iff_not, BitVec.toNat_setWidth]; omega
+  rw [BitVec.msb_eq_decide, decide_eq_false_iff_not, BitVec.toNat_setWidth]; lia
 
 omit [XHost] in
 theorem unit64 {u : BitVec 32} {c : Nat} (h : u = BitVec.ofNat 32 c) (hc : c < 2 ^ 32) : (BitVec.setWidth 64 u).toNat = c := by
@@ -131,23 +131,23 @@ theorem wpS_kid {rest : Program} {Q : MachineData → Prop} {Ex : Int64 → Mach
   obtain ⟨hfr, hrm⟩ := E.frame hl
   have hneed := E.need
   have hT := t.regs.rsp.toBitVec.isLt
-  have e8 : (s.regs.rsp.toBitVec - 8#64).toNat = t.regs.rsp.toBitVec.toNat - r := by rw [sub8 (by omega)]; omega
+  have e8 : (s.regs.rsp.toBitVec - 8#64).toNat = t.regs.rsp.toBitVec.toNat - r := by rw [sub8 (by lia)]; lia
   refine wpS_callP hrec (kidArgs x y c r) lo hmem K.df ?_ ?_ (kid_args E K hk hc hdi hsp hl hr hr2) ?_
-  · have := E.area.below (n := r) (by omega)
+  · have := E.area.below (n := r) (by lia)
     rw [show s.regs.rsp.toBitVec - 8#64 = t.regs.rsp.toBitVec - BitVec.ofNat 64 r by
       apply BitVec.eq_of_toNat_eq
       rw [e8, BitVec.toNat_sub, BitVec.toNat_ofNat]
-      omega]
+      lia]
     exact this
   · show lo.toNat + (x.room - r) + 8 ≤ _
-    omega
+    lia
   · rintro y' s' ⟨h1, h2, h3, h4⟩
     refine hret y' s' ⟨K.keep, h2.trans K.r12, h3.trans K.r13, rfl, h1⟩ (h4.imp id (fun ⟨h5, h6⟩ => ⟨h5, h6⟩))
 
 /-- The frame's words back in the stack area. -/
 theorem fr_close {lo T a b : BitVec 64} {C : SepProp} (h : lo.toNat + 16 ≤ T.toNat) :
     ((T - 8#64) ↦₆₄ a) ∗ ((T - 16#64) ↦₆₄ b) ∗ memRegion lo ((T - 16#64).toNat - lo.toNat) ∗ C ⊢ memRegion lo (T.toNat - lo.toNat) ∗ C := by
-  rw [area8 (T := T) (by omega), area8 (T := T - 8#64) (by rw [sub8 (by omega)]; omega), show T - 8#64 - 8#64 = T - 16#64 by bv_omega]
+  rw [area8 (T := T) (by lia), area8 (T := T - 8#64) (by rw [sub8 (by lia)]; lia), show T - 8#64 - 8#64 = T - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   refine entails_trans (sepConj_mono_left (pointsTo64_memRegion _ _)) ?_
   refine entails_trans (sepConj_mono_right (sepConj_mono_left (pointsTo64_memRegion _ _))) ?_
   xent
@@ -155,13 +155,13 @@ theorem fr_close {lo T a b : BitVec 64} {C : SepProp} (h : lo.toNat + 16 ≤ T.t
 /-- One word more back in the stack area. -/
 theorem fr_close1 {lo T a : BitVec 64} {C : SepProp} (h : lo.toNat + 8 ≤ T.toNat) :
     ((T - 8#64) ↦₆₄ a) ∗ memRegion lo ((T - 8#64).toNat - lo.toNat) ∗ C ⊢ memRegion lo (T.toNat - lo.toNat) ∗ C := by
-  rw [area8 (T := T) (by omega)]
+  rw [area8 (T := T) (by lia)]
   refine entails_trans (sepConj_mono_left (pointsTo64_memRegion _ _)) ?_
   xent
 
 /-- The two frame words cut from the stack area. -/
 theorem area16 {lo T : BitVec 64} (h : lo.toNat + 16 ≤ T.toNat) :
     memRegion lo (T.toNat - lo.toNat) = memRegion (T - 8#64) 8 ∗ memRegion (T - 16#64) 8 ∗ memRegion lo ((T - 16#64).toNat - lo.toNat) := by
-  rw [area8 (by omega), area8 (T := T - 8#64) (by rw [sub8 (by omega)]; omega), show T - 8#64 - 8#64 = T - 16#64 by bv_omega]
+  rw [area8 (by lia), area8 (T := T - 8#64) (by rw [sub8 (by lia)]; lia), show T - 8#64 - 8#64 = T - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
 
 end ConLecheX86.F2.Prove.Ctx.Place

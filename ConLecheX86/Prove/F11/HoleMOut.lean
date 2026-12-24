@@ -16,11 +16,11 @@ theorem grant3 (r : BitVec 64) {dd : Nat} (h : 24 ≤ dd) (hd : dd < 2 ^ 64) :
     memRegion (r - BitVec.ofNat 64 dd) dd =
       memRegion (r - 8#64) 8 ∗ memRegion (r - 16#64) 8 ∗ memRegion (r - 24#64) 8 ∗
         memRegion (r - 24#64 - BitVec.ofNat 64 (dd - 24)) (dd - 24) := by
-  rw [region_top_split (n := 8) (by omega) hd, show r - BitVec.ofNat 64 8 = r - 8#64 from rfl]
-  rw [region_top_split (r := r - 8#64) (n := 8) (by omega) (by omega),
-    show r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 by bv_omega]
-  rw [region_top_split (r := r - 16#64) (n := 8) (by omega) (by omega),
-    show r - 16#64 - BitVec.ofNat 64 8 = r - 24#64 by bv_omega, show dd - 8 - 8 - 8 = dd - 24 by omega]
+  rw [region_top_split (n := 8) (by lia) hd, show r - BitVec.ofNat 64 8 = r - 8#64 from rfl]
+  rw [region_top_split (r := r - 8#64) (n := 8) (by lia) (by lia),
+    show r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+  rw [region_top_split (r := r - 16#64) (n := 8) (by lia) (by lia),
+    show r - 16#64 - BitVec.ofNat 64 8 = r - 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show dd - 8 - 8 - 8 = dd - 24 by lia]
 
 theorem P3_region (t : MachineData) {dd : Nat} (h : 24 ≤ dd) (hd : dd < 2 ^ 64) :
     P3 t ∗ memRegion (t.regs.rsp.toBitVec - 24#64 - BitVec.ofNat 64 (dd - 24)) (dd - 24) ⊢

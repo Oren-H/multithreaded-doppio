@@ -146,11 +146,11 @@ theorem args_of (L : UcLink T.V) {nd : Nat} (hnd : 96 ≤ nd) (a : KArgs T.V EAr
   · obtain ⟨w, hw'⟩ := Option.isSome_iff_exists.1 hlive
     exact ⟨w, ConLecheX86.Link.node?_of_viewE hw'⟩
   · show a.lo.toNat + 64 ≤ a.lim.toNat
-    simp only [cStackSlack] at hslack; omega
+    simp only [cStackSlack] at hslack; lia
   · show a.lo.toNat + 96 ≤ t.regs.rsp.toBitVec.toNat
-    omega
+    lia
   · show a.φ < 2 ^ 64
-    simp only [fuelTop] at hφ; omega
+    simp only [fuelTop] at hφ; lia
 
 /-- The access facts of the cells form, out of the knot's (the three state-block words come from
 `StoreAcc`'s first component, as the template's `hacc'` does). `hlen` is the memo's length, which `L.acc`
@@ -160,8 +160,8 @@ theorem acc_of (L : UcLink T.V) (a : KArgs T.V EArg) (t : MachineData)
     (hlen : (L.walk a.x.kept).length = aWords) :
     TopAcc (cOf T L a) t := by
   obtain ⟨hsa, -, henv, hhs, hkept⟩ := hka
-  exact ⟨hsa, L.env.acc a.S a.B a.x.env henv, hhs, RdOK.of_wr (hsa.1.sub 56 8 (by omega)),
-    hsa.1.sub 532 4 (by omega), RdOK.of_wr (hsa.1.sub 928 8 (by omega)),
+  exact ⟨hsa, L.env.acc a.S a.B a.x.env henv, hhs, RdOK.of_wr (hsa.1.sub 56 8 (by lia)),
+    hsa.1.sub 532 4 (by lia), RdOK.of_wr (hsa.1.sub 928 8 (by lia)),
     L.acc a.S a.B a.x.kept hkept hlen, harea⟩
 
 /-- **The cells of the memo a callee left**, in the knot's form and in the cells form. -/

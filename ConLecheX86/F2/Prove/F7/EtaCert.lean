@@ -23,11 +23,11 @@ theorem tag_val {st : Store} {ws : List (BitVec 32)} (har : ArenaOK2 st ws) {h :
   have ht' : (ws.getD h 0).toNat % 256 = tagOf (.e e) := by
     have := ht; unfold ConLecheX86.Prove.Store.fld hdrAt at this
     simp only [BitVec.toNat_setWidth, Nat.pow_zero, Nat.div_one] at this
-    rw [Nat.mod_eq_of_lt (by omega : (ws.getD h 0).toNat < 2 ^ 64)] at this
+    rw [Nat.mod_eq_of_lt (by lia : (ws.getD h 0).toNat < 2 ^ 64)] at this
     exact this
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The tag byte, zero-extended to 64 bits (`movzbl`), is the tag. -/
 theorem rcx_tag {st : Store} {ws : List (BitVec 32)} (har : ArenaOK2 st ws) {h : Nat} {e : NodeE}
@@ -36,7 +36,7 @@ theorem rcx_tag {st : Store} {ws : List (BitVec 32)} (har : ArenaOK2 st ws) {h :
   rw [tag_val har hv]
   have := tag_lt e
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem app_of_tag5 {st : Store} {ws : List (BitVec 32)} (har : ArenaOK2 st ws) {h : Nat} {e : NodeE}
     (hv : st.viewE? h = some e) (h5 : BitVec.setWidth 32 (BitVec.setWidth 8 (ws.getD h 0)) = 5#32) :

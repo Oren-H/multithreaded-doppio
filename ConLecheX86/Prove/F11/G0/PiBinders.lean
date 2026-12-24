@@ -102,10 +102,10 @@ theorem and4_toNat (p : BitVec 64) (h4 : p.toNat % 4 = 0) : (p &&& 4#64).toNat =
   rw [BitVec.toNat_and]
   have hm : (4#64).toNat = (2 ^ 1 - 1) <<< 2 := by decide
   rw [hm, ConLecheX86.Prove.Store.and_mask]
-  omega
+  lia
 
 omit [XHost] in
 theorem round8_4 (n : Nat) : round8 (4 * n) = 4 * n + 4 * n % 8 := by
-  unfold round8; omega
+  unfold round8; lia
 
 end ConLecheX86.Prove.F11.G0.PiBinders

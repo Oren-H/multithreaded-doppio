@@ -234,8 +234,8 @@ theorem lift_x {nd : Nat} (hnd : 32 ≤ nd) (hF : ConLecheX86.F2.Prove.F5c.Lift.
   ·
     refine ⟨⟨hok, hF.enter htok (show ConLecheX86.F2.Prove.F7.EnvOKW a.fe a.σ.store a.x.img a.x.env from henv).decls, ⟨rfl, hkH, hvH, hvD, by simp [gh, nl]⟩, hk'.walkLen, hwrap, hk'.stamps⟩,
       ⟨hkd, ?_, hrdx⟩, ?_, ?_, hlim,
-      (by show a.lo.toNat + 32 ≤ t.noMem.regs.rsp.toBitVec.toNat; omega)⟩
-    · have h8 : ∀ u : Nat, 4 * u + 16 = 4 * (u + 4) := fun u => by omega
+      (by show a.lo.toNat + 32 ≤ t.noMem.regs.rsp.toBitVec.toNat; lia)⟩
+    · have h8 : ∀ u : Nat, 4 * u + 16 = 4 * (u + 4) := fun u => by lia
       rw [hrsi, h8 a.a.us] <;> rfl
     · show t.noMem.regs.rcx.toBitVec.toNat < 2 ^ 32
       rw [hrcx]; exact ConLecheX86.F2.Prove.F7.LiveE.lt32 hok.wf2 hlive

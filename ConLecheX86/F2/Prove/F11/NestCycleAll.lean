@@ -110,9 +110,9 @@ theorem nest_cycle_all {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_nest_p
       (ncC T nd).Meets 0 (Kraken.Labels.label! "ib_nest_cont") :=
   nest_cycle_rows T rowP
     (fun f p => ib_nest_fields_meets T hk cD nd f hcD hnd p hfvD hin1D)
-    (fun f d => CtorsMeets.ib_nest_ctors_nonroot_meets T hk EL nd cS f (by omega) hcS hnn hil hcr hin hes hwf
+    (fun f d => CtorsMeets.ib_nest_ctors_nonroot_meets T hk EL nd cS f (by lia) hcS hnn hil hcr hin hes hwf
       hal hct hsu hsl hsf hno hnf K L d)
-    (CtorsMeets.ib_nest_ctors_root_meets T hk EL nd cS (by omega) hcS hnn hil hcr hin hes hwf hal hct hsu hsl
+    (CtorsMeets.ib_nest_ctors_root_meets T hk EL nd cS (by lia) hcS hnn hil hcr hin hes hwf hal hct hsu hsl
       hsf hno hnf K L)
     rowF rowN
     (fun _ n => ContKey.ib_nest_cont_key_meets_fuel T hk hnK hnN hki hdc n)
@@ -179,7 +179,7 @@ theorem nest_cycle_allP {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_nest_
       (ncC T nd).Meets 0 (Kraken.Labels.label! "ib_nest_cont") :=
   nest_cycle_all T hk EL nd nF nN nK cD cS hnd hcD hcS hnK hnN hfvD hin1D hnn hil hcr hin hes hwf hal hct hsu hsl
     hsf hno hnf hki hdc
-    (fun f hself hcont => hPos hk cP nd f hcP hcP' (by omega) hself hcont hwh hnoP hfvP hi1P habP hpiP hslP hsfP)
+    (fun f hself hcont => hPos hk cP nd f hcP hcP' (by lia) hself hcont hwh hnoP hfvP hi1P habP hpiP hslP hsfP)
     rowF rowN rowC K L
 
 /-- **The nest cycle with `ib_nest_cont_new` plugged in too**: frame and cont as rows. -/

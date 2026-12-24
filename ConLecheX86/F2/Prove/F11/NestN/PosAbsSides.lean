@@ -59,7 +59,7 @@ theorem abs_shapes_of_root {mode : ConLeche.CheckMode} {fe : EnvV} {ctx : NestCt
   refine ⟨hl.symm, fun i h1 h2 => ?_⟩
   have := congrArg (fun l => l[i]?) hm
   simp [h1, h2] at this
-  first | exact this.symm | exact this | omega
+  first | exact this.symm | exact this | lia
 
 /-- The same from a run of `nestRoot` from `[]`: the outputs flat are as long as the constructors flat. -/
 theorem flatten_len_of_root {mode : ConLeche.CheckMode} {fe : EnvV} {ctx : NestCtx} {holes : List Handle}

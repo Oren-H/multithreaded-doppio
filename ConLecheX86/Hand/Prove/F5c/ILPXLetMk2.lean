@@ -75,23 +75,23 @@ theorem mk_call {V : Tables2} {dm N : Nat} (H : Hyps V dm N) {need : Store → S
   have htl := t.regs.rsp.toBitVec.isLt
   have hlo := harea.1
   have hrn : r.toNat = t.regs.rsp.toBitVec.toNat - 56 := by
-    rw [← hr, hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    rw [← hr, hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hr8 : (r - 8#64).toNat = r.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have hlor : x.lo.toNat ≤ r.toNat := by omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have hlor : x.lo.toNat ≤ r.toNat := by lia
   have harea' : StackArea x.lo (r - 8#64) := by
-    have := harea.below (n := 64) (by omega)
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 64 = r - 8#64 by rw [← hr, hsp]; bv_omega] at this
+    have := harea.below (n := 64) (by lia)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 64 = r - 8#64 by rw [← hr, hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
   have hrsp8 : s.regs.get64 .rsp - 8 = r - 8#64 := by rw [← hr]; rfl
   refine wpS_callR' htgt hc (x := (⟨ls.st, ls.img, ls.vi⟩ : MkArgs2 V)) (F := FrM x R ra t S r ls w0 w1 w2 w3)
-    (D := r.toNat - x.lo.toNat) (by omega) (by omega) ?_ ?_ hdf ⟨hls.img, hls.vok, hneed⟩ ?_ ?_ ?_ ?_
+    (D := r.toNat - x.lo.toNat) (by lia) (by lia) ?_ ?_ hdf ⟨hls.img, hls.vok, hneed⟩ ?_ ?_ ?_ ?_
   ·
     rw [mk_pre_at]
     simp only [M7, FrM, sc_eq]
     rw [hB, hS, show s.regs.get64 .rsp = r from hr, ← stackCells_room x.lo r hlor]
     xent
   ·
-    rw [hr]; omega
+    rw [hr]; lia
   ·
     intro s' _ mm hmm
     rw [mk_post_at] at hmm
@@ -118,7 +118,7 @@ theorem mk_call {V : Tables2} {dm N : Nat} (H : Hyps V dm N) {need : Store → S
       rw [h14]; exact hls.vacc
   ·
     rw [hrsp8]
-    exact StackArea.guard (slack := dm) harea' (by omega)
+    exact StackArea.guard (slack := dm) harea' (by lia)
 
 /-! ## The ends and the made handles -/
 

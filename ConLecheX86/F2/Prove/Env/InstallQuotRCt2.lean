@@ -67,12 +67,12 @@ theorem rc_t2 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (x : Args V) (R : S
   have hcap := (Nat.le_of_lt hen2.ews_cap)
   have hebg := hen2.eb_geom
   have h12N : u.regs.r12.toBitVec.toNat = x.d.db.toNat + 32 * x.j := by
-    rw [h12, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [h12, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hi1 : (u.regs.r12.toBitVec + 8#64 - x.d.db).toNat / 8 = 4 * x.j + 1 := by
-    rw [h12]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [h12]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hi2 : (u.regs.r12.toBitVec + 16#64 - x.d.db).toNat / 8 = 4 * x.j + 2 := by
-    rw [h12]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have het3 : BitVec.ofNat 64 (8 * x.e.et) >>> 3 = BitVec.ofNat 64 x.e.et := rc_shr3 (by omega)
+    rw [h12]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  have het3 : BitVec.ofNat 64 (8 * x.e.et) >>> 3 = BitVec.ofNat 64 x.e.et := rc_shr3 (by lia)
   have hsa := StoreAcc2.of_grow hsa0 hgr2
   obtain ⟨hS4k, hBw, hTa, hTl, hTp⟩ := id hsa
   delta rcMem StoreCells2 F1.Decl.DeclCells

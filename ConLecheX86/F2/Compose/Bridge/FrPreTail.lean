@@ -21,14 +21,14 @@ theorem emap_eq {M : LMap} {L : Nat} (hM : M.Is L) : M.emap = M.lmap + 4 * M.cId
   · rfl
   · show ConLecheX86.F2.Model.Layout.W_ARENA_SM + _ + 8 * ConLecheX86.F2.Prove.F0.LayoutMap.smIdmap L =
       ConLecheX86.F2.Model.Layout.W_ARENA_SM + _ + 4 * ConLecheX86.F2.Prove.F0.LayoutMap.smIdmap L + 4 * ConLecheX86.F2.Prove.F0.LayoutMap.smIdmap L
-    omega
+    lia
 
 /-- **The masks begin where the levels' places end.** -/
 theorem xmB_tail {M : LMap} {L xl : Nat} (hM : M.Is L) (hx : XlOK M xl) (h0 : xl ≠ 0) (W : BitVec 64) :
     xmB (at' W M.emap) = at' W M.lmap + BitVec.ofNat 64 (4 * (M.cIdmap - xl)) := by
   obtain h | ⟨rfl, hc⟩ := hx
   · exact absurd h h0
-  have e : M.emap = M.lmap + 4 * (M.cIdmap - 134217200) + 536868800 := by rw [emap_eq hM]; omega
+  have e : M.emap = M.lmap + 4 * (M.cIdmap - 134217200) + 536868800 := by rw [emap_eq hM]; lia
   rw [at'_add]
   unfold xmB
   rw [e, ← at'_add]
@@ -46,7 +46,7 @@ theorem tail_split {M : LMap} {L xl : Nat} (hM : M.Is L) (hx : XlOK M xl) (W : B
   · subst h0
     rw [hw, Nat.sub_zero, List.replicate_zero, ConLecheX86.Prove.Store.pointsToWords32_nil, sepConj_emp]
   · have hc := hx.le.2
-    rw [xmB_tail hM hx h0, ← hw, ← hw, show 4 * M.cIdmap = 4 * (M.cIdmap - xl) + 4 * xl by omega]
+    rw [xmB_tail hM hx h0, ← hw, ← hw, show 4 * M.cIdmap = 4 * (M.cIdmap - xl) + 4 * xl by lia]
     exact ConLecheX86.Prove.F0.Layout.zbytes_add _ _ _
 
 /-- The access to the masks, from the access to the levels' whole map. -/
@@ -58,6 +58,6 @@ theorem xm_wr [XHost] {M : LMap} {L xl : Nat} (hM : M.Is L) (hx : XlOK M xl) {W 
     exact absurd hj (Nat.not_lt_zero j)
   · have hc := hx.le.2
     rw [xmB_tail hM hx h0]
-    exact h.sub (4 * (M.cIdmap - xl)) (4 * xl) (by omega)
+    exact h.sub (4 * (M.cIdmap - xl)) (4 * xl) (by lia)
 
 end ConLecheX86.F2.Compose.Bridge.FrPreTail

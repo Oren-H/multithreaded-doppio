@@ -71,14 +71,14 @@ theorem ZeroOK2.same {st : Store} {img0 img : StoreImg2} {g0 g : GenImg} (h : Ze
 theorem ArenaOK2.of_below {st : Store} {us us' : List (BitVec 32)} (hwf : st.WF2) (h : ArenaOK2 st us)
     (hlen : us'.length = us.length) (hag : ∀ j, j < st.top → us'.getD j 0 = us.getD j 0) : ArenaOK2 st us' where
   len := hlen.trans h.len
-  unit0 := (hag 0 (by have := hwf.top_two; omega)).trans h.unit0
-  unit1 := (hag 1 (by have := hwf.top_two; omega)).trans h.unit1
+  unit0 := (hag 0 (by have := hwf.top_two; lia)).trans h.unit0
+  unit1 := (hag 1 (by have := hwf.top_two; lia)).trans h.unit1
   node := fun q ent hq => by
     have hs := (hwf.span q ent hq).2
     have hp := Node.units_pos ent.node
-    rw [hdrAt_congr (hag q (by simp only [Handle] at *; omega))]
+    rw [hdrAt_congr (hag q (by simp only [Handle] at *; lia))]
     exact ⟨(h.node q ent hq).1,
-      FieldsOK2.congr_in (fun c hc => hag (q + c) (by simp only [Handle] at *; omega)) (h.node q ent hq).2⟩
+      FieldsOK2.congr_in (fun c hc => hag (q + c) (by simp only [Handle] at *; lia)) (h.node q ent hq).2⟩
   fvr := fun q ent hq => ArenaOK2.fvr_old hwf.toWF h hag hq
 
 /-- So do the units that T_GEN compares. -/
@@ -87,26 +87,26 @@ theorem PayloadOK2.of_below {st : Store} {us us' : List (BitVec 32)} (hwf : st.W
   have hin : ∀ {q : Handle} {v : Node}, st.node? q = some v → (q : Nat) + v.units ≤ st.top := fun hv =>
     (BehindOK.end_units hwf hv).2
   have hu : ∀ j, j + 2 ≤ st.top → u64At us' j = u64At us j := fun j hj =>
-    u64At_congr (hag j (by omega)) (hag (j + 1) (by omega))
+    u64At_congr (hag j (by lia)) (hag (j + 1) (by lia))
   refine ⟨fun q v hv hf => ?_, fun q v hv hvar j hj => ?_, fun q n hv hn => ?_, fun q v hv => ?_⟩
   · have hs := hin hv
     have h4 := units_ge_four (small_false_of_fixed hf)
-    rw [hu (q + 2) (by simp only [Handle] at *; omega)]
+    rw [hu (q + 2) (by simp only [Handle] at *; lia)]
     refine ⟨(h.fixW2 q v hv hf).1, fun hk => ?_⟩
     have h8 := units_of_key3 hk
-    rw [hu (q + 6) (by simp only [Handle] at *; omega)]
+    rw [hu (q + 6) (by simp only [Handle] at *; lia)]
     exact (h.fixW2 q v hv hf).2 hk
   · have hs := hin hv
     have hc := chunk_in hvar hj
-    rw [hu _ (by simp only [Handle] at *; omega)]
+    rw [hu _ (by simp only [Handle] at *; lia)]
     exact h.key2 q v hv hvar j hj
   · have hs := hin hv
     have h8 := units_big hn
-    rw [hu (q + 2) (by simp only [Handle] at *; omega), hu (q + 6) (by simp only [Handle] at *; omega)]
+    rw [hu (q + 2) (by simp only [Handle] at *; lia), hu (q + 6) (by simp only [Handle] at *; lia)]
     exact h.bigLink2 q n hv hn
   · have hs := hin hv
     have hp := Node.units_pos v
-    rw [hdrAt_congr (hag q (by simp only [Handle] at *; omega))]
+    rw [hdrAt_congr (hag q (by simp only [Handle] at *; lia))]
     exact h.natBit2 q v hv
 
 /-- The tiling reads the units below its end only. -/
@@ -116,7 +116,7 @@ theorem Tiles2.of_below {st : Store} {us us' : List (BitVec 32)} {a b : Nat} (h 
   | refl a => exact .refl a
   | node a b ent he _ ih => exact .node a b ent he (ih hag)
   | pad a b hodd hn htag hr ih =>
-    exact .pad a b hodd hn (by rw [hag a (by have := Tiles2.le hr; omega)]; exact htag) (ih hag)
+    exact .pad a b hodd hn (by rw [hag a (by have := Tiles2.le hr; lia)]; exact htag) (ih hag)
 
 /-- **What `cap_rehash` needs, from an image that was right**: the same nodes, the tables with anything in them. -/
 theorem NodesOK2.same {st : Store} {img0 img : StoreImg2} {g0 g : GenImg} (h : GenImgsOK2 st img0 g0)
@@ -180,18 +180,18 @@ structure CacheLow2 (st : Store) (sb : Nat) (us : List (BitVec 32)) : Prop where
 theorem chunk_words {v : Node} (hv : genVar v = true) : genOff v + 1 + (genKeyWords v).length = v.words := by
   rcases v with ((_|_|_|_|_|_|_|_|n|_|_)|_|us|_|x|b) <;> simp only [genVar, Bool.false_eq_true] at hv
   · simp only [decide_eq_true_eq] at hv
-    have : ¬ n < 2 ^ 64 := by omega
+    have : ¬ n < 2 ^ 64 := by lia
     simp only [genOff, genKeyWords, List.length_cons, gen_limbList_length, Node.words, this, ite_false]
-    omega
+    lia
   · simp only [genOff, genKeyWords, List.length_cons, gen_pairs_length, Node.words]
-    omega
+    lia
   · simp only [genOff, genKeyWords, List.length_cons, Node.words]
     rw [gen_chunk8_length _ _ (Nat.le_refl _), gen_utf8Bytes_length]
-    omega
+    lia
   · simp only [genOff, genKeyWords, List.length_cons, Node.words]
     rw [gen_chunk8_length _ _ (Nat.le_refl _), Array.length_toList]
     show _ = 2 + (b.data.size + 7) / 8
-    omega
+    lia
 
 /-- Equal words have equal halves. -/
 theorem halves_of_u64At {us us' : List (BitVec 32)} {j : Nat} (h : u64At us' j = u64At us j) :
@@ -210,7 +210,7 @@ theorem u64At_halves (us : List (BitVec 32)) (j : Nat) :
   unfold u64At
   rw [BitVec.toNat_append, ← Nat.shiftLeft_add_eq_or_of_lt (us.getD j 0).isLt, Nat.shiftLeft_eq]
   have h1 := (us.getD j 0).isLt
-  omega
+  lia
 
 /-- A word whose two halves lie below the base is kept. -/
 theorem WordCutF.keep {sb : Nat} {us us' : List (BitVec 32)} {j : Nat} (h : WordCutF sb (u64At us j) (u64At us' j))
@@ -251,19 +251,19 @@ theorem ArenaCut2.node_eq {st : Store} {P sb : Nat} {us us' : List (BitVec 32)} 
       ·
         intro c h4 hc
         rw [units_not_small hsm, ← chunk_words hvar.1, hvar.2] at hc
-        have hk := halves_of_u64At (hA.chunk h v hv hvar.1 ((c - 2) / 2) (by omega))
+        have hk := halves_of_u64At (hA.chunk h v hv hvar.1 ((c - 2) / 2) (by lia))
         rw [hvar.2] at hk
         rcases Nat.mod_two_eq_zero_or_one c with hp | hp
         · rw [show h + 2 * (0 + 1 + (c - 2) / 2) = h + c from
-            congrArg (h + ·) (show 2 * (0 + 1 + (c - 2) / 2) = c by omega)] at hk; exact hk.1
+            congrArg (h + ·) (show 2 * (0 + 1 + (c - 2) / 2) = c by lia)] at hk; exact hk.1
         · rw [show h + 2 * (0 + 1 + (c - 2) / 2) + 1 = h + c from
-            congrArg (h + ·) (show 2 * (0 + 1 + (c - 2) / 2) + 1 = c by omega)] at hk; exact hk.2
+            congrArg (h + ·) (show 2 * (0 + 1 + (c - 2) / 2) + 1 = c by lia)] at hk; exact hk.2
       · have hsix : ∀ {k : Nat}, v.units = 6 → us'.getD (h + 4) 0 = us.getD (h + 4) 0 ∧
             us'.getD (h + 4 + 1) 0 = us.getD (h + 4 + 1) 0 → 4 ≤ k → k < v.units →
             us'.getD (h + k) 0 = us.getD (h + k) 0 := by
           intro k hu h45 h4 hk
           rw [hu] at hk
-          rcases (by omega : k = 4 ∨ k = 5) with rfl | rfl
+          rcases (by lia : k = 4 ∨ k = 5) with rfl | rfl
           · exact h45.1
           · exact h45.2
         have height : ∀ {k : Nat}, v.units = 8 → us'.getD (h + 4) 0 = us.getD (h + 4) 0 ∧
@@ -272,7 +272,7 @@ theorem ArenaCut2.node_eq {st : Store} {P sb : Nat} {us us' : List (BitVec 32)} 
             us'.getD (h + k) 0 = us.getD (h + k) 0 := by
           intro k hu h45 h67 h4 hk
           rw [hu] at hk
-          rcases (by omega : k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7) with rfl | rfl | rfl | rfl
+          rcases (by lia : k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7) with rfl | rfl | rfl | rfl
           · exact h45.1
           · exact h45.2
           · exact h67.1
@@ -283,7 +283,7 @@ theorem ArenaCut2.node_eq {st : Store} {P sb : Nat} {us us' : List (BitVec 32)} 
           subst hn
           have h6 := units_ge_six_e hsm
           have hlow := hl.e2 h n hv hsm
-          exact WordCutF.keep ((hA.nodes h).cache2 n hv hsm (by simp only [Handle] at *; omega)) hlow.1 hlow.2
+          exact WordCutF.keep ((hA.nodes h).cache2 n hv hsm (by simp only [Handle] at *; lia)) hlow.1 hlow.2
         intro c h4 hc
         rcases v with (n | l | hs | nm | x | b)
         · have h45 := hexp n rfl
@@ -292,17 +292,17 @@ theorem ArenaCut2.node_eq {st : Store} {P sb : Nat} {us us' : List (BitVec 32)} 
             have hlow := hl.c3 h nm us0 hv
             have hu := units_const nm us0
             exact height hu h45 (WordCutF.keep ((hA.nodes h).cache3 nm us0 hv
-              (by simp only [Handle] at *; omega)) hlow.1 hlow.2) h4 hc
+              (by simp only [Handle] at *; lia)) hlow.1 hlow.2) h4 hc
           | letE t w b => exact height rfl h45 (halves_of_u64At (hA.w3 h _ hv rfl)) h4 hc
           | proj sn i e => exact height rfl h45 (halves_of_u64At (hA.w3 h _ hv rfl)) h4 hc
           | natLit n =>
             by_cases hn : n < 2 ^ 64
             · exact hsix (by simp [Node.units, Node.small, Node.words, hn]) h45 h4 hc
-            · have hn' : 2 ^ 64 ≤ n := by omega
+            · have hn' : 2 ^ 64 ≤ n := by lia
               have hvr : genVar (.e (.natLit n)) = true := by simp [genVar, hn']
               have h67 := halves_of_u64At (hA.big h n hv hn')
               by_cases h8 : c < 8
-              · rcases (by omega : c = 4 ∨ c = 5 ∨ c = 6 ∨ c = 7) with rfl | rfl | rfl | rfl
+              · rcases (by lia : c = 4 ∨ c = 5 ∨ c = 6 ∨ c = 7) with rfl | rfl | rfl | rfl
                 · exact h45.1
                 · exact h45.2
                 · exact h67.1
@@ -310,13 +310,13 @@ theorem ArenaCut2.node_eq {st : Store} {P sb : Nat} {us us' : List (BitVec 32)} 
               · rw [units_not_small hsm, ← chunk_words hvr] at hc
                 have ho : genOff (.e (.natLit n)) = 3 := rfl
                 rw [ho] at hc
-                have hk := halves_of_u64At (hA.chunk h _ hv hvr ((c - 8) / 2) (by omega))
+                have hk := halves_of_u64At (hA.chunk h _ hv hvr ((c - 8) / 2) (by lia))
                 rw [ho] at hk
                 rcases Nat.mod_two_eq_zero_or_one c with hp | hp
                 · rw [show h + 2 * (3 + 1 + (c - 8) / 2) = h + c from
-            congrArg (h + ·) (show 2 * (3 + 1 + (c - 8) / 2) = c by omega)] at hk; exact hk.1
+            congrArg (h + ·) (show 2 * (3 + 1 + (c - 8) / 2) = c by lia)] at hk; exact hk.1
                 · rw [show h + 2 * (3 + 1 + (c - 8) / 2) + 1 = h + c from
-            congrArg (h + ·) (show 2 * (3 + 1 + (c - 8) / 2) + 1 = c by omega)] at hk; exact hk.2
+            congrArg (h + ·) (show 2 * (3 + 1 + (c - 8) / 2) + 1 = c by lia)] at hk; exact hk.2
           | app f a => cases hsm
           | lam f a => cases hsm
           | forallE f a => cases hsm
@@ -325,7 +325,7 @@ theorem ArenaCut2.node_eq {st : Store} {P sb : Nat} {us us' : List (BitVec 32)} 
           | sort u => exact hsix rfl h45 h4 hc
           | strLit x => exact hsix rfl h45 h4 hc
         · have hu := units_l l
-          exact hsix hu (WordCutFLo.keep ((hA.nodes h).cache2lo l hv (by simp only [Handle] at *; omega))
+          exact hsix hu (WordCutFLo.keep ((hA.nodes h).cache2lo l hv (by simp only [Handle] at *; lia))
             (hl.l2 h l hv)) h4 hc
         · exact absurd ⟨rfl, rfl⟩ hvar
         · have h45 := halves_of_u64At (hA.decl h nm hv)
@@ -336,7 +336,7 @@ theorem ArenaCut2.node_eq {st : Store} {P sb : Nat} {us us' : List (BitVec 32)} 
         · exact absurd ⟨rfl, rfl⟩ hvar
         · exact absurd ⟨rfl, rfl⟩ hvar
     intro c hc
-    rcases (by omega : c = 0 ∨ c = 1 ∨ c = 2 ∨ c = 3 ∨ 4 ≤ c) with rfl | rfl | rfl | rfl | h4
+    rcases (by lia : c = 0 ∨ c = 1 ∨ c = 2 ∨ c = 3 ∨ 4 ≤ c) with rfl | rfl | rfl | rfl | h4
     · exact h0
     · exact h1
     · exact h2
@@ -354,22 +354,22 @@ theorem ArenaCut2.us_eq {st : Store} {sb : Nat} {us us' : List (BitVec 32)} (hwf
     · exact BitVec.eq_of_toNat_eq h1
     · rw [h0] at h2
       have := hwf.top_two
-      simp at h2; omega
+      simp at h2; lia
   have key : ∀ {a b : Nat}, Tiles2 st us a b → b = st.top →
       (a % 2 = 1 → ∃ (y : Handle) (w : Node), st.node? y = some w ∧ w.small = true ∧ y + 3 = a) →
       ∀ j, a ≤ j → j < b → us'.getD j 0 = us.getD j 0 := by
     intro a b hab
     induction hab with
-    | refl a => intro _ _ j h1 h2; omega
+    | refl a => intro _ _ j h1 h2; lia
     | node a b ent he hr ih =>
       intro hbt hodd j h1 h2
       have hv : st.node? a = some ent.node := by unfold Store.node?; rw [he]; rfl
       by_cases hj : j < a + ent.node.units
       · have hs := (hwf.span a ent he).2
-        have := ArenaCut2.node_eq hA hl hv hs (j - a) (by omega)
-        rw [show a + (j - a) = j by omega] at this
+        have := ArenaCut2.node_eq hA hl hv hs (j - a) (by lia)
+        rw [show a + (j - a) = j by lia] at this
         exact this
-      · refine ih hbt (fun ho => ?_) j (by omega) h2
+      · refine ih hbt (fun ho => ?_) j (by lia) h2
         cases hsm : ent.node.small with
         | true =>
           have hu : ent.node.units = 3 := by unfold Node.units; rw [hsm]; rfl
@@ -377,31 +377,31 @@ theorem ArenaCut2.us_eq {st : Store} {sb : Nat} {us us' : List (BitVec 32)} (hwf
         | false =>
           have h1 := hwf.parity a ent he hsm
           have h2 := Node.units_even hsm
-          simp only [Handle] at *; omega
+          simp only [Handle] at *; lia
     | pad a b ho hn htag hr ih =>
       intro hbt hodd j h1 h2
       by_cases hj : j = a
       · subst hj
         obtain ⟨y, w, hw, hsm, hy⟩ := hodd ho
         have hu : w.units = 3 := by unfold Node.units; rw [hsm]; rfl
-        have hlt : y + w.units < st.top := by rw [hu]; simp only [Handle] at *; omega
+        have hlt : y + w.units < st.top := by rw [hu]; simp only [Handle] at *; lia
         rcases hb.lets y w hw (Or.inl hsm) hlt with ⟨w', hw'⟩ | ⟨h0, -⟩
         · rw [hu, hy] at hw'
           unfold Store.node? at hw'
           rw [hn] at hw'
           cases hw'
         · rw [hu, hy] at h0
-          exact hzero j (by omega) h0
-      · exact ih hbt (fun ho' => by omega) j (by omega) h2
+          exact hzero j (by lia) h0
+      · exact ih hbt (fun ho' => by lia) j (by lia) h2
   have hall : ∀ j, us'.getD j 0 = us.getD j 0 := by
     intro j
     have h2 := hwf.top_two
     rcases Nat.lt_or_ge j 2 with hj | hj
-    · rcases (by omega : j = 0 ∨ j = 1) with rfl | rfl
-      · exact hzero 0 (by omega) har.unit0
-      · exact hzero 1 (by omega) har.unit1
+    · rcases (by lia : j = 0 ∨ j = 1) with rfl | rfl
+      · exact hzero 0 (by lia) har.unit0
+      · exact hzero 1 (by lia) har.unit1
     · rcases Nat.lt_or_ge j st.top with hj' | hj'
-      · exact key ht rfl (by omega) j hj hj'
+      · exact key ht rfl (by lia) j hj hj'
       · exact hA.high j hj'
   apply List.ext_getElem hA.len
   intro j h1 h2
@@ -423,7 +423,7 @@ theorem CutAt.node_top {st st' : Store} (hwf : st.WF2) (hc : CutAt st st.top st'
     | some e =>
       have h1 := (hwf.span h e hq).2
       have h2 := Node.units_pos e.node
-      simp only [Handle] at *; omega
+      simp only [Handle] at *; lia
 
 /-- The unit invariant of a cut at the store's own top. -/
 theorem CutAt.wf2_top {st st' : Store} (hwf : st.WF2) (hc : CutAt st st.top st') : st'.WF2 where
@@ -457,15 +457,15 @@ theorem rehash_again_post {st st' : Store} {img0 img img' : StoreImg2} {g0 g g' 
   have hbe : BehindOK st img.us := h.1.behind.congr (fun _ => rfl) rfl hs.len hs.old
   have hin : ∀ {q : Handle} {v : Node}, st.node? q = some v → ∀ c, c < v.units →
       img.us.getD (q + c) 0 = img0.us.getD (q + c) 0 := fun hv c hc =>
-    hs.old _ (by have := (BehindOK.end_units hwf hv).2; simp only [Handle] at *; omega)
+    hs.old _ (by have := (BehindOK.end_units hwf hv).2; simp only [Handle] at *; lia)
   have hl' : CacheLow2 st sb img.us := by
     refine ⟨fun q n hv hsm => ?_, fun q l hv => ?_, fun q nm us0 hv => ?_⟩
     · have h6 := units_ge_six_e hsm
-      rw [hin hv 4 (by omega), hin hv 5 (by omega)]; exact hl.e2 q n hv hsm
+      rw [hin hv 4 (by lia), hin hv 5 (by lia)]; exact hl.e2 q n hv hsm
     · have h6 := units_l l
-      rw [hin hv 4 (by omega)]; exact hl.l2 q l hv
+      rw [hin hv 4 (by lia)]; exact hl.l2 q l hv
     · have h8 := units_const nm us0
-      rw [hin hv 6 (by omega), hin hv 7 (by omega)]; exact hl.c3 q nm us0 hv
+      rw [hin hv 6 (by lia), hin hv 7 (by lia)]; exact hl.c3 q nm us0 hv
   have hus : img'.us = img.us :=
     ArenaCut2.us_eq hwf har hbe (Tiles2.of_below ht hs.old) hsb hl' (hA.congr hn)
   have hbe' : BehindOK st img'.us := by rw [hus]; exact hbe

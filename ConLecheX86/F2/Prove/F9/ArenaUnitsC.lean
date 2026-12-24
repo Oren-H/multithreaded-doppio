@@ -129,7 +129,7 @@ theorem v_inC (M : LMap) (hle : M.arenaLimit ≤ M.arenaWords) (S B : BitVec 64)
           restUs F11 Front Mc Ln M S B σ g)))) (by ac_rfl)) ?_
   refine pure_elim (fun hW => pure_elim (fun hC => pure_elim (fun hwt => ?_)))
   have hlen : g.w.img.us.length = M.arenaLimit := hW.1.1.arena.len.trans hcap
-  refine Entails.pure_right ⟨by rw [List.length_append, hlen, hwt]; omega, hC⟩ ?_
+  refine Entails.pure_right ⟨by rw [List.length_append, hlen, hwt]; lia, hC⟩ ?_
   rw [X86WP.Heap.WordList.words32_append, hlen]
   unfold xrC
   exact sepConj_mono_right (Entails.pure_right hW (Entails.pure_right hC (Entails.pure_right hwt (Entails.refl _))))
@@ -162,7 +162,7 @@ theorem v_backC (M : LMap) (S B : BitVec 64) (σ : St L2) (g : DG (theOuterCM F1
       (∀ j, j < σ.rs.store.top → us1.getD j 0 = g.w.img.us.getD j 0) ∧
       (g.o.2.small ≠ 0#64 → (us1 ++ wt1).getD g.w.img.top 0 = 0 ∧ (us1 ++ wt1).getD (g.w.img.top + 1) 0 = 0) := by
     have hle : g.w.img.top ≤ g.w.img.us.length := by rw [htop, hW.1.1.arena.len]; exact hW.1.1.wf2.top_le
-    have hul : g.w.img.us.length ≤ M.arenaWords := by rw [← hn, List.length_append]; omega
+    have hul : g.w.img.us.length ≤ M.arenaWords := by rw [← hn, List.length_append]; lia
     have hlw : ws.length = M.arenaWords := by
       rw [hws]; split
       · exact hn
@@ -171,19 +171,19 @@ theorem v_backC (M : LMap) (S B : BitVec 64) (σ : St L2) (g : DG (theOuterCM F1
       intro j hj
       rw [hws]; split
       · rfl
-      · rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), List.getElem?_set_ne (by omega),
+      · rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia), List.getElem?_set_ne (by lia),
           ← List.getD_eq_getElem?_getD]
     have h0 : g.o.2.small ≠ 0#64 → ws.getD g.w.img.top 0 = 0 ∧ ws.getD (g.w.img.top + 1) 0 = 0 := by
       intro hs
       have hlt := hP hs
       rw [hws, ite_eq_right hs]
       refine ⟨?_, ?_⟩
-      · rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), List.getElem?_set_self (by omega)]; rfl
-      · rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by rw [List.length_set]; omega)]; rfl
+      · rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia), List.getElem?_set_self (by lia)]; rfl
+      · rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by rw [List.length_set]; lia)]; rfl
     refine ⟨ws.take g.w.img.us.length, ws.drop g.w.img.us.length, (List.take_append_drop _ _).symm, ?_, ?_,
       fun j hj => ?_, fun hs => by rw [List.take_append_drop]; exact h0 hs⟩
-    · rw [List.length_take, hlw]; omega
-    · rw [List.length_drop, hlw, ← hn, List.length_append]; omega
+    · rw [List.length_take, hlw]; lia
+    · rw [List.length_drop, hlw, ← hn, List.length_append]; lia
     · rw [← htop] at hj
       have hj' : j < g.w.img.us.length := Nat.lt_of_lt_of_le hj hle
       rw [List.getD_eq_getElem?_getD, List.getElem?_take_of_lt hj', ← List.getD_eq_getElem?_getD, hag j hj,

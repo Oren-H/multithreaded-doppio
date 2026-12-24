@@ -19,7 +19,7 @@ def FromLimit (env : Env) (lim : Option Nat) (x : Expr) : Prop :=
 
 /-- Above the rank of a hint that is no abbreviation there are only higher hints. -/
 theorem hint_of_rank {h h' : ReducibilityHint} (ha : h ≠ .abbrev) (hr : hintRank h < hintRank h') : ReducibilityHint.lt h h' = true := by
-  cases h <;> cases h' <;> simp_all [ReducibilityHint.lt, hintRank] <;> omega
+  cases h <;> cases h' <;> simp_all [ReducibilityHint.lt, hintRank] <;> lia
 
 /-- A hint that another one is above is no abbreviation. -/
 theorem hint_lt_ne {h h' : ReducibilityHint} (hl : ReducibilityHint.lt h h' = true) : h ≠ .abbrev := by
@@ -200,8 +200,8 @@ theorem lazyUnfoldA_runs {UW : Nat → Option Nat → H → RM (Option (H × Nat
   | some wj =>
     obtain ⟨w, j⟩ := wj
     obtain ⟨j', E₂, W, hj, hd, hch, hw, hww⟩ := hu
-    refine lazyQuickH_runs hk henv hs₁ hw (decodeE_ext x₁ hb) hww hwb fun m hm => ⟨m - j', by omega, ?_⟩
-    rw [show m + 1 = m - j' + 1 + j' by omega]
+    refine lazyQuickH_runs hk henv hs₁ hw (decodeE_ext x₁ hb) hww hwb fun m hm => ⟨m - j', by lia, ?_⟩
+    rw [show m + 1 = m - j' + 1 + j' by lia]
     cases lim with
     | none =>
       obtain ⟨rfl, hW⟩ := chain_none hch
@@ -226,8 +226,8 @@ theorem lazyUnfoldB_runs {UW : Nat → Option Nat → H → RM (Option (H × Nat
   | some wj =>
     obtain ⟨w, j⟩ := wj
     obtain ⟨j', E₂, W, hj, hd, hch, hw, hww⟩ := hu
-    refine lazyQuickH_runs hk henv hs₁ (decodeE_ext x₁ ha) hw hwa hww fun m hm => ⟨m - j', by omega, ?_⟩
-    rw [show m + 1 = m - j' + 1 + j' by omega]
+    refine lazyQuickH_runs hk henv hs₁ (decodeE_ext x₁ ha) hw hwa hww fun m hm => ⟨m - j', by lia, ?_⟩
+    rw [show m + 1 = m - j' + 1 + j' by lia]
     cases lim with
     | none =>
       obtain ⟨rfl, hW⟩ := chain_none hch
@@ -478,7 +478,7 @@ theorem lazyStepH_runs {UW : Nat → Option Nat → H → RM (Option (H × Nat))
         | some r =>
           refine Runs.pure' hs₈ fun m hm => ?_
           have := hr r rfl (m - 1)
-          rwa [show m - 1 + 2 = m + 1 by omega] at this
+          rwa [show m - 1 + 2 = m + 1 by lia] at this
 
 /-- **THE LOOP**: where it answers with `N` rounds, con-leche's loop with `N` rounds or more and what stands behind it give the same answer; where it leaves with a
 pair, they are what stands behind the loop on that pair. -/
@@ -501,7 +501,7 @@ theorem lazyLoopH_runs {UW : Nat → Option Nat → H → RM (Option (H × Nat))
     replace ha := decodeE_ext x₁ ha
     replace hb := decodeE_ext x₁ hb
     cases o with
-    | some v => exact Runs.pure' hs₁ fun M hM => by obtain ⟨m, rfl⟩ : ∃ m, M = m + 1 := ⟨M - 1, by omega⟩; exact rest_offset hoff
+    | some v => exact Runs.pure' hs₁ fun M hM => by obtain ⟨m, rfl⟩ : ∃ m, M = m + 1 := ⟨M - 1, by lia⟩; exact rest_offset hoff
     | none =>
       dsimp only
       refine Runs.bind_read (fun _ _ h => (lazy_hasFvarH_ok.mp h).2) fun fa hfa => ?_
@@ -517,7 +517,7 @@ theorem lazyLoopH_runs {UW : Nat → Option Nat → H → RM (Option (H × Nat))
       | some a₂ =>
         obtain ⟨A₂, hA₂, rfl, hwA₂⟩ := hoa
         refine Runs.bind (hk.defeq_runs hs₂ hA₂ hb hwA₂ hwb) fun c s₃ _ hs₃ x₃ hc => Runs.pure' hs₃ fun M hM => ?_
-        obtain ⟨m, rfl⟩ : ∃ m, M = m + 1 := ⟨M - 1, by omega⟩
+        obtain ⟨m, rfl⟩ : ∃ m, M = m + 1 := ⟨M - 1, by lia⟩
         have hpc : (R eager env).defeq d A₂ B = .ok c := hc
         show rest .verified eager env d (m + 1) A B = .ok c
         unfold rest
@@ -535,7 +535,7 @@ theorem lazyLoopH_runs {UW : Nat → Option Nat → H → RM (Option (H × Nat))
         | some b₂ =>
           obtain ⟨B₂, hB₂, rfl, hwB₂⟩ := hob
           refine Runs.bind (hk.defeq_runs hs₃ ha hB₂ hwa hwB₂) fun c s₄ _ hs₄ x₄ hc => Runs.pure' hs₄ fun M hM => ?_
-          obtain ⟨m, rfl⟩ : ∃ m, M = m + 1 := ⟨M - 1, by omega⟩
+          obtain ⟨m, rfl⟩ : ∃ m, M = m + 1 := ⟨M - 1, by lia⟩
           have hpc : (R eager env).defeq d A B₂ = .ok c := hc
           show rest .verified eager env d (m + 1) A B = .ok c
           unfold rest
@@ -553,29 +553,29 @@ theorem lazyLoopH_runs {UW : Nat → Option Nat → H → RM (Option (H × Nat))
             dsimp only
             by_cases hj : j ≤ n
             · rw [ite_eq_left hj]
-              refine (ih (n - j) (by omega) hs₄ hA' hB' hwA' hwB').mono fun st r _ h => ?_
+              refine (ih (n - j) (by lia) hs₄ hA' hB' hwA' hwB').mono fun st r _ h => ?_
               cases r with
               | verdict v =>
                 intro M hM
-                obtain ⟨m, rfl⟩ : ∃ m, M = m + 1 := ⟨M - 1, by omega⟩
-                obtain ⟨m', hm', e⟩ := hr m (by omega)
-                rw [e]; exact h m' (by omega)
+                obtain ⟨m, rfl⟩ : ∃ m, M = m + 1 := ⟨M - 1, by lia⟩
+                obtain ⟨m', hm', e⟩ := hr m (by lia)
+                rw [e]; exact h m' (by lia)
               | unknown a₁ b₁ =>
                 obtain ⟨A₁, B₁, h1, h2, h3, h4, h⟩ := h
                 refine ⟨A₁, B₁, h1, h2, h3, h4, fun M hM => ?_⟩
-                obtain ⟨m, rfl⟩ : ∃ m, M = m + 1 := ⟨M - 1, by omega⟩
-                obtain ⟨m', hm', e⟩ := hr m (by omega)
-                rw [e]; exact h m' (by omega)
+                obtain ⟨m, rfl⟩ : ∃ m, M = m + 1 := ⟨M - 1, by lia⟩
+                obtain ⟨m', hm', e⟩ := hr m (by lia)
+                rw [e]; exact h m' (by lia)
             · rw [ite_eq_right hj]; exact Runs.throw'
           | done v j =>
             dsimp only
             by_cases hj : j ≤ n
             · rw [ite_eq_left hj]
               refine Runs.pure' hs₄ fun M hM => ?_
-              obtain ⟨m, rfl⟩ : ∃ m, M = m + 1 := ⟨M - 1, by omega⟩
-              exact hst m (by omega)
+              obtain ⟨m, rfl⟩ : ∃ m, M = m + 1 := ⟨M - 1, by lia⟩
+              exact hst m (by lia)
             · rw [ite_eq_right hj]; exact Runs.throw'
           | unknown => exact Runs.pure' hs₄ ⟨A, B, decodeE_ext x₄ ha, decodeE_ext x₄ hb, hwa, hwb, fun M hM => by
-              obtain ⟨m, rfl⟩ : ∃ m, M = m + 1 := ⟨M - 1, by omega⟩; exact hst m⟩
+              obtain ⟨m, rfl⟩ : ∃ m, M = m + 1 := ⟨M - 1, by lia⟩; exact hst m⟩
 
 end ConLecheX86.Link.M3c

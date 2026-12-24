@@ -145,11 +145,11 @@ theorem hacc_of (a : CallArgs) (hb : BootOK a) (hok : ElOK a)
       (by simp only [areas, topAreas, List.mem_append, List.mem_cons, true_or, or_true])
   have hok' : ConLecheX86.F2.Model.Layout.W_SMALL_MIN ≤ a.wlen - (padOf a.work).toNat := hok
   have h0 : 0 < ConLecheX86.F2.Model.Layout.W_SMALL_MIN := by decide
-  have hwF : WrOK (Wof a) (Lof a) := wr_from a.work hw (by omega)
+  have hwF : WrOK (Wof a) (Lof a) := wr_from a.work hw (by lia)
   refine ⟨?_, hdeps⟩
   show WrOK (Wof a + BitVec.ofNat 64 (mapOf a).hoistix) (List.replicate (mapOf a).cHoistix 0#8).length
   rw [List.length_replicate]
-  exact wr_at hwF (mapOf a).hoistix (mapOf a).cHoistix (by omega) rfl
+  exact wr_at hwF (mapOf a).hoistix (mapOf a).cHoistix (by lia) rfl
 
 theorem hacc_of_grant {code ro : Program} {k0 k1 : Nat} (a : CallArgs) (hb : BootOK a)
     (hok : ElOK a) (hg : GrantAcc code ro k0 k1 a) (hdeps : RdOK depsA 120) :

@@ -107,7 +107,7 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.InferNioM.r_niom_entry {k : Nat}
       (end_any hm (by xent))
   have hge := t1_ge_of_ult (a := s.regs.rsp.toBitVec) (b := y.lim) (by assumption)
   xcut (.inf (.miss ga Fr))
-  · exact ⟨⟨hsp, hsaved, hdf, hkept, hal, h14, h15, ⟨hdi, (by first | (rw [hio]; first | rfl | simp | bv_omega) | simp [hio] | (simp only [hio]; rfl)), hdx, hlive⟩, hrep, hφ1, hn, htop, hlo, hge, hacc,
+  · exact ⟨⟨hsp, hsaved, hdf, hkept, hal, h14, h15, ⟨hdi, (by first | (rw [hio]; first | rfl | simp | ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) | simp [hio] | (simp only [hio]; rfl)), hdx, hlive⟩, hrep, hφ1, hn, htop, hlo, hge, hacc,
       harea⟩, (t1Facts_iff V probeT y t ga Fr).2 (by rw [hrt]; exact hT), hz⟩
   · rw [← heq]
     simp only [KnotWords, LimitCell, FuelCell, TowerCell]
@@ -139,7 +139,7 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.InferNioM.niom_meets_code_any {k k' : N
     (hbelow : KnotBelow V K n) :
     (inferNioMC V K probeT n).Meets 0 (Kraken.Labels.label! "infer_nio_m") := by
   intro y R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   simp only [inferNioMC, rmCS, KnotWords, LimitCell, FuelCell, TowerCell, BitVec.sub_zero,
     memRegion_zero, emp_sepConj] at hmem

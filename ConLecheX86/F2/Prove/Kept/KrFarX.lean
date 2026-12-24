@@ -12,7 +12,7 @@ open ConLecheX86.Prove.Kept
 /-- **What the walk needs of a table**: its keys have the path of a node, it has whole groups, no key is 0 (the walk behind the first group looks at the key alone), it has an
 empty place. -/
 structure FarOK (X : XImg) : Prop where
-  ord : X.ord = true
+  ord : ∃ c, X.ord = some c
   lg_pos : 4 ≤ X.lg
   lg_le : X.lg ≤ 31
   len : X.slots.length = X.n
@@ -20,7 +20,7 @@ structure FarOK (X : XImg) : Prop where
   free : X.Free
 
 /-- The X-map has all of it. -/
-theorem _root_.ConLecheX86.Prove.Kept.XOK.far {X : XImg} (h : XOK X) : FarOK X := ⟨h.ord, h.lg_pos, h.lg_le, h.len, h.key, h.free⟩
+theorem _root_.ConLecheX86.Prove.Kept.XOK.far {X : XImg} (h : XOK X) : FarOK X := ⟨⟨_, h.ord⟩, h.lg_pos, h.lg_le, h.len, h.key, h.free⟩
 
 /-- The registers that a caller finds again, beside those that every call keeps. -/
 structure KeptR (t s : MachineData) : Prop where
@@ -45,8 +45,8 @@ def FarCells (oB oM S : BitVec 64) (X : XImg) : SepProp :=
 /-- **The room of a leaf that calls it**, 72 bytes below its return address `r`: eight that it takes itself, the return address, the 56 of the callee. -/
 theorem room_far (r : BitVec 64) :
     memRegion (r - 72#64) 72 = memRegion (r - 72#64) 56 ∗ memRegion (r - 16#64) 8 ∗ memRegion (r - 8#64) 8 := by
-  rw [show (72 : Nat) = 56 + 16 from rfl, memRegion_split _ 56 16 (by decide), show r - 72#64 + BitVec.ofNat 64 56 = r - 16#64 by bv_omega,
-    show (16 : Nat) = 8 + 8 from rfl, memRegion_split (r - 16#64) 8 8 (by decide), show r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 by bv_omega]
+  rw [show (72 : Nat) = 56 + 16 from rfl, memRegion_split _ 56 16 (by decide), show r - 72#64 + BitVec.ofNat 64 56 = r - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show (16 : Nat) = 8 + 8 from rfl, memRegion_split (r - 16#64) 8 8 (by decide), show r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
 
 variable [XHost]
 

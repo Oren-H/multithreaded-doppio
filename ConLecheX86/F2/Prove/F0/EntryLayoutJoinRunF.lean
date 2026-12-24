@@ -22,9 +22,9 @@ theorem maski_eq {L : Nat} (h : L < 62) : nb ((2 ^ L - 1) * 2 ^ 2) >>> 2 = nb (2
   have hP : 2 ^ L < 2 ^ 62 := Nat.pow_lt_pow_right (by decide) h
   have h1 : (2 ^ L - 1) * 2 ^ 2 < 2 ^ 64 := by
     have e : (2 : Nat) ^ 64 = 2 ^ 62 * 2 ^ 2 := by decide
-    rw [e]; exact Nat.mul_lt_mul_of_pos_right (by omega) (by decide)
+    rw [e]; exact Nat.mul_lt_mul_of_pos_right (by lia) (by decide)
   rw [BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.mod_eq_of_lt h1,
-    Nat.mod_eq_of_lt (by omega), Nat.shiftRight_eq_div_pow, Nat.mul_div_cancel _ (by decide)]
+    Nat.mod_eq_of_lt (by lia), Nat.shiftRight_eq_div_pow, Nat.mul_div_cancel _ (by decide)]
 
 /-- T_APP's capacity (`addq $1, %r8`): `2^L`. -/
 theorem capi_eq {L : Nat} (h : L < 62) : nb (2 ^ L - 1) + 1#64 = nb (2 ^ L) := by
@@ -32,13 +32,13 @@ theorem capi_eq {L : Nat} (h : L < 62) : nb (2 ^ L - 1) + 1#64 = nb (2 ^ L) := b
   have hP : 2 ^ L < 2 ^ 62 := Nat.pow_lt_pow_right (by decide) h
   have h0 : 1 ≤ 2 ^ L := Nat.one_le_two_pow
   rw [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- T_APP's index shift (`leaq 2(%rdi), %r8`): the shift plus 2, no wrap. -/
 theorem shi_eq {k : Nat} (h : k + 2 < 2 ^ 64) : nb k + 2#64 = nb (k + 2) := by
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 variable [XHost]
 
@@ -79,13 +79,13 @@ theorem run_cA {rest : Program} {Q : MachineData → Prop} {E : Int64 → Machin
     rw [show logOf (C_TAPP_KFP * xOf x.inl / 2 ^ C_KFP_SHIFT) C_TAPP_MINLOG C_TINT_MAXLOG = lgAppM full.toLMap x.inl
       from rfl] at hm
     have hr : C_TAPP_MINLOG ≤ lgAppM full.toLMap x.inl ∧ lgAppM full.toLMap x.inl ≤ C_TINT_MAXLOG := logOf_range (C_TAPP_KFP * xOf x.inl / 2 ^ C_KFP_SHIFT) C_TAPP_MINLOG C_TINT_MAXLOG (by decide) (by decide)
-    have hL : lgAppM full.toLMap x.inl < 32 := by have := hr.2; simp only [C_TINT_MAXLOG] at this; omega
-    rw [cnt_eq (by omega), shl1_eq (by omega), mask_eq (by omega)] at hm
+    have hL : lgAppM full.toLMap x.inl < 32 := by have := hr.2; simp only [C_TINT_MAXLOG] at this; lia
+    rw [cnt_eq (by lia), shl1_eq (by lia), mask_eq (by lia)] at hm
     first
-      | rw [tlim_eq (by omega)] at hm
-      | rw [tlim_eq' (by omega)] at hm
-    rw [sh_eq (by omega) (by decide)] at hm
-    rw [maski_eq (by omega), shi_eq (by omega)] at hm
+      | rw [tlim_eq (by lia)] at hm
+      | rw [tlim_eq' (by lia)] at hm
+    rw [sh_eq (by lia) (by decide)] at hm
+    rw [maski_eq (by lia), shi_eq (by lia)] at hm
     rw [slF_cA, satC_new]; el_post
     xsep hm
   · exact dec_ne (by decide)
@@ -110,11 +110,11 @@ theorem run_cL {rest : Program} {Q : MachineData → Prop} {E : Int64 → Machin
     rw [show logOf (C_TLAM_KFP * xOf x.inl / 2 ^ C_KFP_SHIFT) C_TLAM_MINLOG C_TINT_MAXLOG = lgLamM full.toLMap x.inl
       from rfl] at hm
     have hr : C_TLAM_MINLOG ≤ lgLamM full.toLMap x.inl ∧ lgLamM full.toLMap x.inl ≤ C_TINT_MAXLOG := logOf_range (C_TLAM_KFP * xOf x.inl / 2 ^ C_KFP_SHIFT) C_TLAM_MINLOG C_TINT_MAXLOG (by decide) (by decide)
-    have hL : lgLamM full.toLMap x.inl < 32 := by have := hr.2; simp only [C_TINT_MAXLOG] at this; omega
-    rw [cnt_eq (by omega), shl1_eq (by omega), mask_eq (by omega), lim_eq (by omega)] at hm
-    try rw [sh_eq (by omega) (by decide)] at hm
-    rw [maski_eq (by omega)] at hm
-    try rw [capi_eq (by omega)] at hm
+    have hL : lgLamM full.toLMap x.inl < 32 := by have := hr.2; simp only [C_TINT_MAXLOG] at this; lia
+    rw [cnt_eq (by lia), shl1_eq (by lia), mask_eq (by lia), lim_eq (by lia)] at hm
+    try rw [sh_eq (by lia) (by decide)] at hm
+    rw [maski_eq (by lia)] at hm
+    try rw [capi_eq (by lia)] at hm
     rw [slF_cL]; el_post
     xsep hm
   · exact dec_ne (by decide)
@@ -139,11 +139,11 @@ theorem run_cI {rest : Program} {Q : MachineData → Prop} {E : Int64 → Machin
     rw [show logOf (C_TPI_KFP * xOf x.inl / 2 ^ C_KFP_SHIFT) C_TPI_MINLOG C_TINT_MAXLOG = lgPiM full.toLMap x.inl
       from rfl] at hm
     have hr : C_TPI_MINLOG ≤ lgPiM full.toLMap x.inl ∧ lgPiM full.toLMap x.inl ≤ C_TINT_MAXLOG := logOf_range (C_TPI_KFP * xOf x.inl / 2 ^ C_KFP_SHIFT) C_TPI_MINLOG C_TINT_MAXLOG (by decide) (by decide)
-    have hL : lgPiM full.toLMap x.inl < 32 := by have := hr.2; simp only [C_TINT_MAXLOG] at this; omega
-    rw [cnt_eq (by omega), shl1_eq (by omega), mask_eq (by omega), lim_eq (by omega)] at hm
-    try rw [sh_eq (by omega) (by decide)] at hm
-    rw [maski_eq (by omega)] at hm
-    try rw [capi_eq (by omega)] at hm
+    have hL : lgPiM full.toLMap x.inl < 32 := by have := hr.2; simp only [C_TINT_MAXLOG] at this; lia
+    rw [cnt_eq (by lia), shl1_eq (by lia), mask_eq (by lia), lim_eq (by lia)] at hm
+    try rw [sh_eq (by lia) (by decide)] at hm
+    rw [maski_eq (by lia)] at hm
+    try rw [capi_eq (by lia)] at hm
     rw [slF_cI]; el_post
     xsep hm
   · exact dec_ne (by decide)
@@ -168,9 +168,9 @@ theorem run_cG {rest : Program} {Q : MachineData → Prop} {E : Int64 → Machin
     rw [show logOf (C_TGEN_KFP * xOf x.inl / 2 ^ C_KFP_SHIFT) C_TGEN_MINLOG C_TINT_MAXLOG = lgGenM full.toLMap x.inl
       from rfl] at hm
     have hr : C_TGEN_MINLOG ≤ lgGenM full.toLMap x.inl ∧ lgGenM full.toLMap x.inl ≤ C_TINT_MAXLOG := logOf_range (C_TGEN_KFP * xOf x.inl / 2 ^ C_KFP_SHIFT) C_TGEN_MINLOG C_TINT_MAXLOG (by decide) (by decide)
-    have hL : lgGenM full.toLMap x.inl < 32 := by have := hr.2; simp only [C_TINT_MAXLOG] at this; omega
-    rw [cnt_eq (by omega), shl1_eq (by omega), mask_eq (by omega), lim_eq (by omega),
-      sh_eq (by omega) (by decide)] at hm
+    have hL : lgGenM full.toLMap x.inl < 32 := by have := hr.2; simp only [C_TINT_MAXLOG] at this; lia
+    rw [cnt_eq (by lia), shl1_eq (by lia), mask_eq (by lia), lim_eq (by lia),
+      sh_eq (by lia) (by decide)] at hm
     rw [slF_cG]; el_post
     xsep hm
   · exact dec_ne (by decide)
@@ -194,8 +194,8 @@ theorem run_cX {rest : Program} {Q : MachineData → Prop} {E : Int64 → Machin
       (by decide) (by decide) (by decide) (by decide) (by decide)] at hm
     rw [show logOf (xOf x.inl / 2 ^ C_XMAP_DIVLOG) C_XMAP_MINLOG C_XMAP_MAXLOG = lgXM full x.inl from rfl] at hm
     have hr : C_XMAP_MINLOG ≤ lgXM full x.inl ∧ lgXM full x.inl ≤ C_XMAP_MAXLOG := logOf_range (xOf x.inl / 2 ^ C_XMAP_DIVLOG) C_XMAP_MINLOG C_XMAP_MAXLOG (by decide) (by decide)
-    have hL : lgXM full x.inl < 32 := by have := hr.2; simp only [C_XMAP_MAXLOG] at this; omega
-    rw [cnt_eq (by omega), shl1_eq (by omega), mask_eq (by omega), half_eq (by omega), sh_eq (by omega) (by decide)] at hm
+    have hL : lgXM full x.inl < 32 := by have := hr.2; simp only [C_XMAP_MAXLOG] at this; lia
+    rw [cnt_eq (by lia), shl1_eq (by lia), mask_eq (by lia), half_eq (by lia), sh_eq (by lia) (by decide)] at hm
     rw [slF_cX]; el_post
     xsep hm
   · exact dec_ne (by decide)
@@ -220,8 +220,8 @@ theorem run_cR {rest : Program} {Q : MachineData → Prop} {E : Int64 → Machin
       (by decide) (by decide) (by decide) (by decide) (by decide)] at hm
     rw [show logOf (xOf x.inl / 2 ^ C_PAIR_DIVLOG) C_PAIR_MINLOG C_PAIR_MAXLOG = lgPairM full x.inl from rfl] at hm
     have hr : C_PAIR_MINLOG ≤ lgPairM full x.inl ∧ lgPairM full x.inl ≤ C_PAIR_MAXLOG := logOf_range (xOf x.inl / 2 ^ C_PAIR_DIVLOG) C_PAIR_MINLOG C_PAIR_MAXLOG (by decide) (by decide)
-    have hL : lgPairM full x.inl < 32 := by have := hr.2; simp only [C_PAIR_MAXLOG] at this; omega
-    rw [cnt_eq (by omega), shl1_eq (by omega), mask_eq (by omega), sh_eq (by omega) (by decide)] at hm
+    have hL : lgPairM full x.inl < 32 := by have := hr.2; simp only [C_PAIR_MAXLOG] at this; lia
+    rw [cnt_eq (by lia), shl1_eq (by lia), mask_eq (by lia), sh_eq (by lia) (by decide)] at hm
     rw [slF_cR]; el_post
     rw [room_new]
     xsep hm
@@ -231,15 +231,15 @@ omit [XHost] in
 /-- The clamp's test `cmpq $21; jbe`, taken: the log is at most 21. -/
 theorem ult21_ge {m : Nat} (hm : m < 64) (h : (21#64).ult (nb m) = false) : m ≤ 21 := by
   have h' : ¬ (21#64).toNat < (nb m).toNat := of_decide_eq_false h
-  rw [BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)] at h'
-  omega
+  rw [BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)] at h'
+  lia
 
 omit [XHost] in
 /-- The clamp's test, not taken: the log is above 21. -/
 theorem ult21_lt {m : Nat} (hm : m < 64) (h : (21#64).ult (nb m) = true) : 21 < m := by
   have h' : (21#64).toNat < (nb m).toNat := of_decide_eq_true h
-  rw [BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)] at h'
-  omega
+  rw [BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)] at h'
+  lia
 
 omit [XHost] in
 /-- Half the INST area's used bytes from its mask (`addq $16; shrq`): `((2^m - 1) * 16 + 16) / 2 = 2^m * 8`. -/
@@ -253,15 +253,15 @@ theorem im_half_eq {m : Nat} (h : m < 60) : (nb ((2 ^ m - 1) * 2 ^ 4) + 16#64) >
   rw [e]
   have h1 : (2 ^ m - 1) * 2 ^ 4 < 2 ^ 60 * 16 := by
     have : (2 : Nat) ^ 4 = 16 := by decide
-    rw [this]; omega
+    rw [this]; lia
   rw [Nat.mod_eq_of_lt h1]
   have h2 : ((2 ^ m - 1) * 2 ^ 4 + 16) = 2 ^ m * 16 := by
     have : (2 : Nat) ^ 4 = 16 := by decide
-    rw [this, Nat.sub_mul, Nat.one_mul]; omega
-  rw [h2, Nat.mod_eq_of_lt (by omega)]
+    rw [this, Nat.sub_mul, Nat.one_mul]; lia
+  rw [h2, Nat.mod_eq_of_lt (by lia)]
   have : (2 : Nat) ^ 1 = 2 := by decide
-  rw [this, Nat.mod_eq_of_lt (by omega)]
-  omega
+  rw [this, Nat.mod_eq_of_lt (by lia)]
+  lia
 
 omit [XHost] in
 /-- A subtraction of a constant that does not wrap. -/
@@ -271,7 +271,7 @@ theorem im_sub_eq {a b : Nat} (hb : b ≤ a) (ha : a < 2 ^ 64) : nb a - BitVec.o
   have hab : a - b < 2 ^ 64 := Nat.lt_of_le_of_lt (Nat.sub_le a b) ha
   simp only [nb, BitVec.toNat_sub, BitVec.toNat_ofNat, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb',
     Nat.mod_eq_of_lt hab]
-  omega
+  lia
 
 omit [XHost] in
 /-- The two tables' masks at a log `m` with `3 ≤ m < 60`. -/
@@ -281,13 +281,13 @@ theorem im_masks {m : Nat} (h1 : 3 ≤ m) (h2 : m < 60) :
   have hQ : 2 ^ 3 ≤ 2 ^ m := Nat.pow_le_pow_right (by decide) h1
   have e : (2 : Nat) ^ 3 = 8 := by decide
   rw [e] at hQ
-  exact ⟨im_sub_eq (by omega) (by omega), im_sub_eq (by omega) (by omega)⟩
+  exact ⟨im_sub_eq (by lia) (by lia), im_sub_eq (by lia) (by lia)⟩
 
 omit [XHost] in
 /-- The first table's number of places less 1 from the second's (`leaq 1(%rax,%rax)`). -/
 theorem im_idx {m : Nat} (h1 : 3 ≤ m) (h2 : m < 60) :
     nb (2 ^ m * 8 - 64) >>> 6 + nb (2 ^ m * 8 - 64) >>> 6 + 1#64 = nb (2 ^ m * 8 - 32) >>> 5 := by
-  obtain ⟨j, rfl⟩ : ∃ j, m = j + 3 := ⟨m - 3, by omega⟩
+  obtain ⟨j, rfl⟩ : ∃ j, m = j + 3 := ⟨m - 3, by lia⟩
   have hP : 2 ^ (j + 3) < 2 ^ 60 := Nat.pow_lt_pow_right (by decide) h2
   have e : 2 ^ (j + 3) = 2 ^ j * 8 := Nat.pow_add 2 j 3
   have h0 : 1 ≤ 2 ^ j := Nat.one_le_two_pow
@@ -295,7 +295,7 @@ theorem im_idx {m : Nat} (h1 : 3 ≤ m) (h2 : m < 60) :
   apply BitVec.eq_of_toNat_eq
   simp only [nb, BitVec.toNat_add, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow, Nat.reducePow]
   simp only [Nat.reducePow] at hP
-  omega
+  lia
 
 set_option maxHeartbeats 4000000 in
 /-- The INST block of the full path (`cSJ`): RULET's, LEQV's and INST's mask and shift at the side tables' log,
@@ -313,8 +313,8 @@ theorem run_cS {rest : Program} {Q : MachineData → Prop} {E : Int64 → Machin
   simp only [cSJ, cS, cJ, cH, cZ0, List.cons_append, List.nil_append]
   rw [olF_cS]; simp only [cellsAt]
   have hr : C_SIDE_MINLOG ≤ lgSideM full.toLMap x.inl ∧ lgSideM full.toLMap x.inl ≤ C_SIDE_MAXLOG := logOf_range (xOf x.inl / 2 ^ C_SIDE_DIVLOG) C_SIDE_MINLOG C_SIDE_MAXLOG (by decide) (by decide)
-  have hL : lgSideM full.toLMap x.inl < 32 := by have := hr.2; simp only [C_SIDE_MAXLOG] at this; omega
-  have hL3 : 3 ≤ lgSideM full.toLMap x.inl := by have := hr.1; simp only [C_SIDE_MINLOG] at this; omega
+  have hL : lgSideM full.toLMap x.inl < 32 := by have := hr.2; simp only [C_SIDE_MAXLOG] at this; lia
+  have hL3 : 3 ≤ lgSideM full.toLMap x.inl := by have := hr.1; simp only [C_SIDE_MINLOG] at this; lia
   xstep
   ·
     rename_i hle
@@ -330,9 +330,9 @@ theorem run_cS {rest : Program} {Q : MachineData → Prop} {E : Int64 → Machin
       (div_toNat x.inl 10 : (nb (xOf x.inl) >>> 10).toNat = xOf x.inl / 2 ^ C_SIDE_DIVLOG)
       (by decide) (by decide) (by decide) (by decide) (by decide)] at hm hle
     rw [show logOf (xOf x.inl / 2 ^ C_SIDE_DIVLOG) C_SIDE_MINLOG C_SIDE_MAXLOG = lgSideM full.toLMap x.inl from rfl] at hm hle
-    have h21 := ult21_ge (by omega) hle
-    rw [cnt_eq (by omega), shl1_eq (by omega), mask_eq (by omega), sh_eq (by omega) (by decide)] at hm
-    rw [im_half_eq (by omega), (im_masks hL3 (by omega)).1, (im_masks hL3 (by omega)).2, im_idx hL3 (by omega)] at hm
+    have h21 := ult21_ge (by lia) hle
+    rw [cnt_eq (by lia), shl1_eq (by lia), mask_eq (by lia), sh_eq (by lia) (by decide)] at hm
+    rw [im_half_eq (by lia), (im_masks hL3 (by lia)).1, (im_masks hL3 (by lia)).2, im_idx hL3 (by lia)] at hm
     rw [slF_cS, ConLecheX86.Hand.Prove.F0.MemoLayout.lgInstM_of_le h21]; el_post
     xsep hm
   ·
@@ -346,8 +346,8 @@ theorem run_cS {rest : Program} {Q : MachineData → Prop} {E : Int64 → Machin
       (div_toNat x.inl 10 : (nb (xOf x.inl) >>> 10).toNat = xOf x.inl / 2 ^ C_SIDE_DIVLOG)
       (by decide) (by decide) (by decide) (by decide) (by decide)] at hm hgt
     rw [show logOf (xOf x.inl / 2 ^ C_SIDE_DIVLOG) C_SIDE_MINLOG C_SIDE_MAXLOG = lgSideM full.toLMap x.inl from rfl] at hm hgt
-    have h21 := ult21_lt (by omega) hgt
-    rw [cnt_eq (by omega), shl1_eq (by omega), mask_eq (by omega), sh_eq (by omega) (by decide)] at hm
+    have h21 := ult21_lt (by lia) hgt
+    rw [cnt_eq (by lia), shl1_eq (by lia), mask_eq (by lia), sh_eq (by lia) (by decide)] at hm
     rw [slF_cS, ConLecheX86.Hand.Prove.F0.MemoLayout.lgInstM_of_gt h21]
     simp only [ConLecheX86.Hand.Prove.F0.MemoLayout.IM_LOG16]
     rw [show nb (2 ^ 21 * 8 - 64) >>> 6 = 262143#64 by decide, show nb (2 ^ 21 * 8 - 32) >>> 5 = 524287#64 by decide]
@@ -428,8 +428,8 @@ theorem run_cM {rest : Program} {Q : MachineData → Prop} {E : Int64 → Machin
       (by decide) (by decide) (by decide) (by decide) (by decide)] at hm
     rw [show logOf (xOf x.inl / 2 ^ C_LOCAL_DIVLOG) C_LOCAL_MINLOG C_LOCAL_MAXLOG = lgLocal x.inl from rfl] at hm
     have hr : C_LOCAL_MINLOG ≤ lgLocal x.inl ∧ lgLocal x.inl ≤ C_LOCAL_MAXLOG := logOf_range (xOf x.inl / 2 ^ C_LOCAL_DIVLOG) C_LOCAL_MINLOG C_LOCAL_MAXLOG (by decide) (by decide)
-    have hL : lgLocal x.inl < 32 := by have := hr.2; simp only [C_LOCAL_MAXLOG] at this; omega
-    rw [cnt_eq (by omega), shl1_eq (by omega), mask_eq (by omega), sh_eq (by omega) (by decide)] at hm
+    have hL : lgLocal x.inl < 32 := by have := hr.2; simp only [C_LOCAL_MAXLOG] at this; lia
+    rw [cnt_eq (by lia), shl1_eq (by lia), mask_eq (by lia), sh_eq (by lia) (by decide)] at hm
     rw [slF_cM]; el_post
     xsep hm
   · exact dec_ne (by decide)

@@ -25,7 +25,7 @@ theorem natRes_of_set {st : Store} {lr : BitVec 64} (hlr : LitResOK st lr)
   have hn : (BitVec.setWidth 8 lr &&& 1#8).toNat ≠ 0 := fun h0 => hne (BitVec.eq_of_toNat_eq (by rw [h0]; rfl))
   rw [GenMk.lit_and1] at hn
   have := GenMk.fld1_lt lr 0
-  exact hlr.1.mp (by omega)
+  exact hlr.1.mp (by lia)
 
 theorem natRes_of_clear {st : Store} {lr : BitVec 64} (hlr : LitResOK st lr)
     (h : BitVec.setWidth 8 lr &&& 1#8 = 0#8) : st.natRes = false := by
@@ -163,10 +163,10 @@ def cuts (p : Bool) (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cu
 theorem not_place {m : DataMem} {x : Args} {a B : BitVec 64} {us : List (BitVec 32)} {F : SepProp} {c : Nat}
     (h : m ⊨ (a ↦₆₄ᵣ* x.ls) ∗ (X86WP.Heap.pointsToWords32 B us) ∗ F) (hl : 2 ≤ x.ls.length)
     (hj : c + 11 < us.length) : a ≠ B + BitVec.ofNat 64 c * 4#64 + 40#64 := by
-  have h1 := limbs_ne_unit (j := c + 10) h (fun e => by rw [e] at hl; simp at hl) (by omega)
+  have h1 := limbs_ne_unit (j := c + 10) h (fun e => by rw [e] at hl; simp at hl) (by lia)
   intro e; apply h1; rw [e, BitVec.add_assoc]; congr 1
   apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
 
 /-- What the memory at an exit gives, for the rest. -/
 theorem exitS_fact {E : Int64 → MachineData → Prop} {a : Int64} {s : MachineData} {M : DataMem → Prop} {φ : Prop}
@@ -226,36 +226,36 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
   have hlimw : x.img.limit = x.img.us.length := hok.limit.trans hok.arena.len.symm
   have htopc : x.img.top ≤ x.img.limit := by rw [hok.top, hok.limit]; exact hok.wf2.top_le
   have hcap : x.img.limit ≤ 2 ^ 32 := by rw [hok.limit]; exact hok.wf2.cap_le
-  have hplace := place_code (top := x.img.top) (by omega)
+  have hplace := place_code (top := x.img.top) (by lia)
   xstep 9
   · xend
     exact GenMk.exh_out (fun _ _ h => h) hsp h14 h15 hdf hkept hm
   · xend
     exact GenMk.exh_out (fun _ _ h => h) hsp h14 h15 hdf hkept hm
   have hroom := room2 (by assumption) h32 htopc hcap
-  have hl := top_limb (by assumption) hsi (by omega) h32
-  have htl : x.img.top < x.img.us.length := by omega
+  have hl := top_limb (by assumption) hsi (by lia) h32
+  have htl : x.img.top < x.img.us.length := by lia
   rw [hplace]
-  have hP : (BitVec.ofNat 64 (x.img.top + x.img.top % 2)).toNat = x.img.top + x.img.top % 2 := by rw [BitVec.toNat_ofNat]; omega
-  have hT : (BitVec.ofNat 64 x.img.top).toNat = x.img.top := by rw [BitVec.toNat_ofNat]; omega
+  have hP : (BitVec.ofNat 64 (x.img.top + x.img.top % 2)).toNat = x.img.top + x.img.top % 2 := by rw [BitVec.toNat_ofNat]; lia
+  have hT : (BitVec.ofNat 64 x.img.top).toNat = x.img.top := by rw [BitVec.toNat_ofNat]; lia
   have hTW : WrOK (s.regs.r15.toBitVec + BitVec.ofNat 64 x.img.top * 4#64) (4 * (x.img.us.length - x.img.top)) := by
-    first | exact hwP.2.unit hT hok.floor (by omega) (by omega) | (rw [h15]; exact hwP.2.unit hT hok.floor (by omega) (by omega))
+    first | exact hwP.2.unit hT hok.floor (by lia) (by lia) | (rw [h15]; exact hwP.2.unit hT hok.floor (by lia) (by lia))
   have hTP : WrOK (s.regs.r15.toBitVec + BitVec.ofNat 64 (x.img.top + x.img.top % 2) * 4#64) (4 * (x.img.us.length - (x.img.top + x.img.top % 2))) := by
     first
-      | exact hwP.2.unit hP (Nat.le_trans hok.floor (Nat.le_add_right _ _)) (by omega) (by omega)
-      | (rw [h15]; exact hwP.2.unit hP (Nat.le_trans hok.floor (Nat.le_add_right _ _)) (by omega) (by omega))
+      | exact hwP.2.unit hP (Nat.le_trans hok.floor (Nat.le_add_right _ _)) (by lia) (by lia)
+      | (rw [h15]; exact hwP.2.unit hP (Nat.le_trans hok.floor (Nat.le_add_right _ _)) (by lia) (by lia))
   xstep 7
   all_goals
     try xrun hk stops ["st_mk_bignat__res"]
     refine exitS_fact (fun m hm => not_place (m := m) (x := x) (a := s.regs.rdi.toBitVec) (B := s.regs.r15.toBitVec) (us := _) (F := _)
-      (c := x.img.top + x.img.top % 2) (by xsep hm) (by omega) (by simp only [List.length_set]; omega)) (fun hne => ?_)
+      (c := x.img.top + x.img.top % 2) (by xsep hm) (by lia) (by simp only [List.length_set]; lia)) (fun hne => ?_)
     refine res_run hk (us := _) (F := ?FF) (c := BitVec.ofNat 64 (x.img.top + x.img.top % 2)) (by xent) rfl
-      (by simp only [List.length_set]; rw [hP]; exact hTP) (by simp only [List.length_set]; omega) (by simp only [List.length_set]; omega) hne ?_
+      (by simp only [List.length_set]; rw [hP]; exact hTP) (by simp only [List.length_set]; lia) (by simp only [List.length_set]; lia) hne ?_
     intro fl
     dsimp only
   · xcut (.limbs 6153#64 0)
-    · refine ⟨rfl, hsp, hsaved, hdf, hkept, hal, hstk, hdi, hsi, rfl, by omega, rfl,
-        ⟨⟨hok, hg, hp⟩, hlr, by omega, by omega, hl, by (unfold pl; omega), Or.inl ⟨rfl, ?_⟩⟩,
+    · refine ⟨rfl, hsp, hsaved, hdf, hkept, hal, hstk, hdi, hsi, rfl, by lia, rfl,
+        ⟨⟨hok, hg, hp⟩, hlr, by lia, by lia, hl, by (unfold pl; lia), Or.inl ⟨rfl, ?_⟩⟩,
         ⟨hwS, hwB, hwA, hwL, hwP⟩, hgacc, hrd⟩
       exact natRes_of_set hlr (by assumption)
     · rw [hP, hT, ofNat_add_ofNat, ofNat_toNat_eq hsi, h14, h15, hdi, hsp] at hm
@@ -264,10 +264,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
       rw [lo_0, hi_0, lo_29, hi_29]
       xsep hm
     · show x.ls.length - 0 + 1 < 2 ^ 64
-      omega
+      lia
   · xcut (.limbs 7177#64 0)
-    · refine ⟨rfl, hsp, hsaved, hdf, hkept, hal, hstk, hdi, hsi, rfl, by omega, rfl,
-        ⟨⟨hok, hg, hp⟩, hlr, by omega, by omega, hl, by (unfold pl; omega), Or.inr ⟨rfl, ?_⟩⟩,
+    · refine ⟨rfl, hsp, hsaved, hdf, hkept, hal, hstk, hdi, hsi, rfl, by lia, rfl,
+        ⟨⟨hok, hg, hp⟩, hlr, by lia, by lia, hl, by (unfold pl; lia), Or.inr ⟨rfl, ?_⟩⟩,
         ⟨hwS, hwB, hwA, hwL, hwP⟩, hgacc, hrd⟩
       exact natRes_of_clear hlr (by assumption)
     · rw [hP, hT, ofNat_add_ofNat, ofNat_toNat_eq hsi, h14, h15, hdi, hsp] at hm
@@ -276,13 +276,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
       rw [lo_0, hi_0, lo_29, hi_29]
       xsep hm
     · show x.ls.length - 0 + 1 < 2 ^ 64
-      omega
+      lia
 
 omit [XHost] in
 theorem freshW_big {n : Nat} (h : 2 ^ 64 ≤ n) : freshW (.e (.natLit n)) = [2] := by
   have hg : genFixed (.e (.natLit n)) = false := by
     show decide (n < 2 ^ 64) = false
-    exact decide_eq_false (by omega)
+    exact decide_eq_false (by lia)
   show (if genFixed (.e (.natLit n)) then
       (if (Node.e (.natLit n)).words = 4 ∧ genKey3 (.e (.natLit n)) = false then [2, 3] else [2]) else [2]) = [2]
   rw [hg]
@@ -296,7 +296,7 @@ theorem off_r8_40 {B r8 r : BitVec 64} {c i : Nat} (h8 : r8 = B + BitVec.ofNat 6
     rw [h8, BitVec.add_assoc, BitVec.add_assoc, BitVec.add_comm B, BitVec.add_sub_cancel]
   rw [e]
   simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hr]
-  omega
+  lia
 
 set_option maxHeartbeats 16000000 in
 theorem r_limbs {k : Nat} (hk : XInfixAt code k)
@@ -314,32 +314,32 @@ theorem r_limbs {k : Nat} (hk : XInfixAt code k)
   have hbl := bnUs_length x.img.us x.img.top (pl x) hd x.ls i
   have hpl : pl x = x.img.top + x.img.top % 2 := rfl
   have hoff : (s.regs.r8.toBitVec + s.regs.rax.toBitVec * 8#64 + 40#64 - s.regs.r15.toBitVec).toNat =
-      4 * (pl x + 10 + 2 * i) := off_r8_40 hr8 hrax (by omega)
+      4 * (pl x + 10 + 2 * i) := off_r8_40 hr8 hrax (by lia)
   have hidx : (s.regs.r8.toBitVec + s.regs.rax.toBitVec * 8#64 + 40#64 - s.regs.r15.toBitVec).toNat / 4 =
-      pl x + 10 + 2 * i := by rw [hoff]; omega
+      pl x + 10 + 2 * i := by rw [hoff]; lia
   have hne : x.ls ≠ [] := fun e => by rw [e] at hk2; simp at hk2
   have hbig := big_limbVal hk2 hl
   have hw8 : WrOK (s.regs.r8.toBitVec + s.regs.rax.toBitVec * 8#64 + 40#64) 8 :=
-    hwP.2.off (by have := hok.floor; rw [hoff]; omega) (by rw [hoff]; omega) (by omega)
+    hwP.2.off (by have := hok.floor; rw [hoff]; lia) (by rw [hoff]; lia) (by lia)
   xrun hk
   ·
     have hlt := ult_true (show (s.regs.rax.toBitVec + 1#64).ult s.regs.rsi.toBitVec = true by assumption)
     rw [BitVec.toNat_add, hrax, hsi, show (1#64).toNat = 1 from rfl] at hlt
     xcut (.limbs hd (i + 1))
-    · refine ⟨rfl, hsp, hsaved, hdf, hkept, hal, hstk, hdi, hsi, ?_, by omega, hr8,
+    · refine ⟨rfl, hsp, hsaved, hdf, hkept, hal, hstk, hdi, hsi, ?_, by lia, hr8,
         ⟨⟨hok, hg, hp⟩, hlr, hk2, hk32, hl, hroom, hhd⟩, ⟨hwS, hwB, hwA, hwL, hwP⟩, hgacc, hrd⟩
       show (s.regs.rax.toBitVec + 1#64).toNat = i + 1
       rw [BitVec.toNat_add, hrax, show (1#64).toNat = 1 from rfl]
-      omega
+      lia
     · rw [hidx, hrax, ← bnUs_succ', h14, h15, hdi, hsp] at hm
       delta LoopMem StoreCells2 HotCellsApp2 HotCells LitCell limCell; try dsimp only
       xsep hm
     · show x.ls.length - (i + 1) + 1 < x.ls.length - i + 1
-      omega
+      lia
   ·
     have hge := ult_false (show (s.regs.rax.toBitVec + 1#64).ult s.regs.rsi.toBitVec = false by assumption)
     rw [BitVec.toNat_add, hrax, hsi, show (1#64).toNat = 1 from rfl] at hge
-    have hi1 : i + 1 = x.ls.length := by omega
+    have hi1 : i + 1 = x.ls.length := by lia
     xcut (.placed hd)
     · exact ⟨hsp, hsaved, hdf, hkept, hal, hstk, hdi, hsi, ⟨⟨hok, hg, hp⟩, hlr, hk2, hk32, hl, hroom, hhd⟩,
         ⟨hwS, hwB, hwA, hwL, hwP⟩, hgacc⟩
@@ -347,7 +347,7 @@ theorem r_limbs {k : Nat} (hk : XInfixAt code k)
       delta LoopMem StoreCells2 HotCellsApp2 HotCells LitCell limCell; try dsimp only
       xsep hm
     · show 0 < x.ls.length - i + 1
-      omega
+      lia
 
 set_option maxHeartbeats 16000000 in
 /-- **The candidate is written** (`st_mk_bignat__placed`): the jump to `st_gen_var`, for limbs from outside and in place. -/
@@ -368,14 +368,14 @@ theorem r_placed {k : Nat} (hk : XInfixAt code k)
   have hne : x.ls ≠ [] := fun e => by rw [e] at hk2; simp at hk2
   have hbig := big_limbVal hk2 hl
   xrun hk
-  have htp : x.img.top ≤ pl x := by rw [hpl]; omega
-  have htl : x.img.top < x.img.us.length := by omega
+  have htp : x.img.top ≤ pl x := by rw [hpl]; lia
+  have htl : x.img.top < x.img.us.length := by lia
   have hlenL := bnUs_length x.img.us x.img.top (pl x) hd x.ls x.ls.length
   have hag : ∀ j, j < x.img.top →
       (bnUs x.img.us x.img.top (pl x) hd x.ls x.ls.length).getD j 0#32 = x.img.us.getD j 0#32 :=
     fun j hj => bnUs_old x.img.us hd x.ls htp x.ls.length j hj
   have hc : placeU x.st.top (.e (.natLit (limbVal x.ls))) ≤ x.st.cap := by
-    rw [placeU_natLit, ← hok.top, ← hok.limit]; omega
+    rw [placeU_natLit, ← hok.top, ← hok.limit]; lia
   refine exit_runs (fun m hm' => ?_)
   refine var_jump (C := mkBigNatGC p) (x := x)
     (xf := ⟨x.st.padTop2 (.e (.natLit (limbVal x.ls))),
@@ -392,18 +392,18 @@ theorem r_placed {k : Nat} (hk : XInfixAt code k)
     xsep hm'
   · refine ⟨StoreImgOK2.pad _ hok _ hlenL hag hc (fun hp => by
         have hp' : x.img.top < pl x := hp
-        exact ⟨bnUs_pad x.img.us hd x.ls hp' htl x.ls.length, by omega⟩), GenOKx.padTop2 hg _,
+        exact ⟨bnUs_pad x.img.us hd x.ls hp' htl x.ls.length, by lia⟩), GenOKx.padTop2 hg _,
       PayloadOK2.padTop2 (PayloadOK2.of_agree hok.wf2 hp (fun j hj => hag j (by rw [hok.top]; exact hj))) _,
-      trivial, decide_eq_true hbig, ?_, ?_, ?_, cand_bn (by omega) hk2 hl hhd, ?_, rfl, fun _ h => nomatch h⟩
+      trivial, decide_eq_true hbig, ?_, ?_, ?_, cand_bn (by lia) hk2 hl hhd, ?_, rfl, fun _ h => nomatch h⟩
     · show decide (limbs (limbVal x.ls) < 2 ^ 32) = true
       rw [limbs_limbVal hne hl]; exact decide_eq_true hk32
     · show pl x + (Node.e (.natLit (limbVal x.ls))).units ≤ x.img.limit
-      rw [units_natLit_big hbig, limbs_limbVal hne hl]; omega
+      rw [units_natLit_big hbig, limbs_limbVal hne hl]; lia
     · show pl x % 2 = 0
-      rw [hpl]; omega
+      rw [hpl]; lia
     · show (s.regs.rsi.toBitVec + 2#64).toNat = (Node.e (.natLit (limbVal x.ls))).words - 3
       rw [bn_words hbig, limbs_limbVal hne hl, BitVec.toNat_add, hsi, show (2#64).toNat = 2 from rfl]
-      omega
+      lia
   · exact ⟨StoreAcc2.of_us ⟨hwS, hwB, hwA, hwL, hwP⟩ _ (pl x) hlenL, hgacc⟩
   · exact hstk
   · intro u
@@ -413,7 +413,7 @@ theorem r_placed {k : Nat} (hk : XInfixAt code k)
       rw [limbs_limbVal hne hl]; exact decide_eq_true hk32
     have hr2 : placeU x.st.top (.e (.natLit (limbVal x.ls))) + (Node.e (.natLit (limbVal x.ls))).units ≤
         x.st.cap := by
-      rw [placeU_natLit, units_natLit_big hbig, limbs_limbVal hne hl, ← hok.top, ← hok.limit]; omega
+      rw [placeU_natLit, units_natLit_big hbig, limbs_limbVal hne hl, ← hok.top, ← hok.limit]; lia
     have hC : x.st.mkNatLitC2 (limbVal x.ls) = x.st.internP2 (.e (.natLit (limbVal x.ls))) :=
       Store.internC2_chunk hg2 hf2 hr2
     delta GenVar.genVarC mkBigNatGC MachineData.noMem LitCell; try dsimp only
@@ -435,7 +435,7 @@ theorem bignat_meets_code {k : Nat} (hk : XInfixAt code k)
     mkBigNatC.Meets 0 (Kraken.Labels.label! "st_mk_bignat") := by
   refine meets_of_gc ?_
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts false x R ra t).runs_label
     (fun | .entry => r_entry hk x R ra t | .limbs hd i => r_limbs hk false x R ra t hd i

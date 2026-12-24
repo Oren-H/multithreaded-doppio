@@ -23,7 +23,7 @@ theorem pa_ind_res_meets_code {k : Nat} (hk : XInfixAt code k)
     (hrl : PaRlist.rlC.Meets 0 (Kraken.Labels.label! "pa_rlist")) :
     iresC.Meets 32 (Kraken.Labels.label! "pa_ind_res") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   have hW := rlW_meets hrl
   exact (cuts x R ra t).runs_label (fun

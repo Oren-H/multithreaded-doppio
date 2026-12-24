@@ -32,7 +32,7 @@ variable [XHost] {W : KView} (K : EnvV → Nat → Bool → KnotH) (C : EnvV →
 
 structure Callees11 (wm : WMem (KView.withEnv W)) (lr : EnvV → Handle → Handle → Array Handle → RM Handle) (n : Nat)
     (y : KArgs (KView.withEnv W) RunA) : Prop where
-  lv : (lvC (KView.withEnv W) (fun fe => (C fe y.e (K fe n y.e)).lv) n).Meets 0 (Kraken.Labels.label! "wm_lv")
+  lv : (lvC (KView.withEnv W) (fun fe => (C fe y.e (K fe n y.e)).lv) n).Meets 0 (Kraken.Labels.label! "asks_wm_lv")
   lvR : LvOK y.fe (runP K C n y).C.lv
   inst : ∀ m, (instC GdS LvS lr (KView.withEnv W) wm m).Meets 0 (Kraken.Labels.label! "wm_inst")
   instF : ∀ A t e, (runP K C n y).C.inst A t e = wmInstHF2 (lr y.fe) A t e

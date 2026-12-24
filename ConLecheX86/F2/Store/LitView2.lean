@@ -23,7 +23,7 @@ theorem lit_bounds {st : Store} (hwf : st.WF2) {h : Handle} {w : Nat} (hv : st.v
   have h1 := (hwf.span h ent he).2
   have h2 := hwf.top_le
   have h3 := hwf.cap_le
-  have hh : h < 2 ^ 32 := by have := Node.units_pos ent.node; simp only [Handle] at *; omega
+  have hh : h < 2 ^ 32 := by have := Node.units_pos ent.node; simp only [Handle] at *; lia
   exact ⟨hk, Nat.lt_trans hk hh, hwf.toWF.strLit_lt hv⟩
 
 /-- The high unit of a literal node's word 1 is the kind of the literal. -/
@@ -33,12 +33,12 @@ theorem lit_hi {us : List (BitVec 32)} {j w : Nat} (hf : u64At us j = pack w 0) 
     change (us.getD (j + 1) 0#32).toNat = (us.getD (j + 1) 0#32 ++ us.getD j 0#32).toNat / 2 ^ 32
     have h2 := (us.getD j 0#32).isLt
     rw [BitVec.toNat_append, ← Nat.shiftLeft_add_eq_or_of_lt h2, Nat.shiftLeft_eq]
-    omega
+    lia
   apply BitVec.eq_of_toNat_eq
   rw [h1, hf]
   unfold pack
   rw [BitVec.toNat_ofNat]
-  split <;> rename_i hm <;> simp only [byteMark] at hm <;> simp only [BitVec.toNat_ofNat] <;> omega
+  split <;> rename_i hm <;> simp only [byteMark] at hm <;> simp only [BitVec.toNat_ofNat] <;> lia
 
 /-- The low unit of a literal node's word 1 is the handle of the STRING node. -/
 theorem lit_lo {us : List (BitVec 32)} {j w : Nat} (hf : u64At us j = pack w 0) :
@@ -49,7 +49,7 @@ theorem lit_lo {us : List (BitVec 32)} {j w : Nat} (hf : u64At us j = pack w 0) 
   unfold pack
   rw [BitVec.toNat_ofNat, BitVec.toNat_ofNat]
   by_cases hm : w < byteMark
-  · rw [litKid, ite_eq_left hm]; omega
-  · rw [litKid, ite_eq_right hm]; simp only [byteMark] at hm ⊢; omega
+  · rw [litKid, ite_eq_left hm]; lia
+  · rw [litKid, ite_eq_right hm]; simp only [byteMark] at hm ⊢; lia
 
 end ConLecheX86.F2.Store

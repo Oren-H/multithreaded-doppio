@@ -34,7 +34,7 @@ theorem seedsMade_append (k : BitVec 64) (v : List (NestKey × Nat)) (ds : List 
       rw [ih (k + 24#64) ds (by simpa using hl), sepConj_assoc]
       congr 3
       rw [BitVec.add_assoc]; congr 1
-      rw [show (24#64 : BitVec 64) = BitVec.ofNat 64 24 from rfl, BitVec.ofNat_add_ofNat]; congr 1; omega
+      rw [show (24#64 : BitVec 64) = BitVec.ofNat 64 24 from rfl, BitVec.ofNat_add_ofNat]; congr 1; lia
 
 omit [XHost] in
 theorem join_toNat (a b : BitVec 32) : (b ++ a).toNat = b.toNat * 2 ^ 32 + a.toNat := by
@@ -45,7 +45,7 @@ theorem lo32_join (a b : BitVec 32) : BitVec.setWidth 32 (b ++ a) = a := by
   apply BitVec.eq_of_toNat_eq
   have ha := a.isLt
   rw [BitVec.toNat_setWidth, join_toNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem hi32_join (a b : BitVec 32) : BitVec.setWidth 32 ((b ++ a) >>> 32) = b := by
@@ -53,7 +53,7 @@ theorem hi32_join (a b : BitVec 32) : BitVec.setWidth 32 ((b ++ a) >>> 32) = b :
   have ha := a.isLt
   have hb := b.isLt
   rw [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, join_toNat, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 omit [XHost] in
 /-- **The KEY complete**: the five fields and the list of `ds2`. -/
@@ -67,8 +67,8 @@ theorem key_made (k dA : BitVec 64) (M : TargetMajor) (ws : List (BitVec 32)) (h
   rw [pointsToWords64_cons, pointsToWords64_cons, pointsToWords64_cons, pointsToWords64_nil, sepConj_emp,
     pointsTo64_halves k, pointsTo64_halves (k + 8#64 + 8#64), BitVec.extractLsb'_append_eq_right,
     BitVec.extractLsb'_append_eq_left, BitVec.extractLsb'_append_eq_right, BitVec.extractLsb'_append_eq_left]
-  have e1 : k + 8#64 + 8#64 = k + 16#64 := by bv_omega
-  have e2 : k + 16#64 + 4#64 = k + 20#64 := by bv_omega
+  have e1 : k + 8#64 + 8#64 = k + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : k + 16#64 + 4#64 = k + 20#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1, e2]
   refine SepProp.entails_trans ?_ (SepProp.pure_intro ⟨rfl, ?_, ?_, rfl, ?_, ?_⟩)
   · refine SepProp.entails_trans ?_ (sepConj_mono_right
@@ -111,19 +111,19 @@ omit [XHost] in
 theorem ult_false {r : BitVec 64} {n : Nat} (hn : n < 2 ^ 32)
     (h : r.ult (BitVec.setWidth 64 (BitVec.ofNat 32 n)) = false) : n ≤ r.toNat := by
   simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h
-  rw [Nat.mod_eq_of_lt hn, Nat.mod_eq_of_lt (by omega)] at h
-  omega
+  rw [Nat.mod_eq_of_lt hn, Nat.mod_eq_of_lt (by lia)] at h
+  lia
 
 omit [XHost] in
 theorem ult_true {r : BitVec 64} {n : Nat} (hn : n < 2 ^ 32)
     (h : r.ult (BitVec.setWidth 64 (BitVec.ofNat 32 n)) = true) : r.toNat < n := by
   simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h
-  rw [Nat.mod_eq_of_lt hn, Nat.mod_eq_of_lt (by omega)] at h
-  omega
+  rw [Nat.mod_eq_of_lt hn, Nat.mod_eq_of_lt (by lia)] at h
+  lia
 
 omit [XHost] in
 theorem zext32 (X : BitVec 64) (h : X.toNat < 2 ^ 32) : (BitVec.setWidth 64 (BitVec.setWidth 32 X)).toNat = X.toNat := by
-  rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, Nat.mod_eq_of_lt h, Nat.mod_eq_of_lt (by omega)]
+  rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, Nat.mod_eq_of_lt h, Nat.mod_eq_of_lt (by lia)]
 
 omit [XHost] in
 theorem trunc32 (X : BitVec 64) (h : X.toNat < 2 ^ 32) : (BitVec.setWidth 32 X).toNat = X.toNat := by
@@ -180,10 +180,10 @@ theorem junk3 (A r1 r2 r3 : BitVec 64) (h1 : A.toNat ≤ r1.toNat) (h2 : r1.toNa
   have l2 := r2.isLt
   have l3 := r3.isLt
   have e1 : A + BitVec.ofNat 64 (r1.toNat - A.toNat) = r1 := by
-    apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have e2 : r1 + BitVec.ofNat 64 (r2.toNat - r1.toNat) = r2 := by
-    apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  rw [show r3.toNat - A.toNat = (r1.toNat - A.toNat) + ((r2.toNat - r1.toNat) + (r3.toNat - r2.toNat)) by omega,
-    memRegion_split A _ _ (by omega), e1, memRegion_split r1 _ _ (by omega), e2]
+    apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  rw [show r3.toNat - A.toNat = (r1.toNat - A.toNat) + ((r2.toNat - r1.toNat) + (r3.toNat - r2.toNat)) by lia,
+    memRegion_split A _ _ (by lia), e1, memRegion_split r1 _ _ (by lia), e2]
 
 end ConLecheX86.Prove.F11.G4.P3.ClassSeedsProof

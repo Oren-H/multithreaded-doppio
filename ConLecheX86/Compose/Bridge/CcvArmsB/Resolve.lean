@@ -79,7 +79,7 @@ theorem node_e_of_dec {st : Store} {h : Handle} (hd : (st.decodeE h).isSome) :
 theorem hsorry_of {fe : EnvV} {st : Store} {hs : List (BitVec 32)} (hH : hOKW fe st hs) : Uc.HSorry hs fe.wk := by
   unfold Uc.HSorry
   have h1 : 24 < hs.length := (hH.wk .sorryAxName).1
-  exact ⟨by omega, (hH.wk .sorryAxName).2⟩
+  exact ⟨by lia, (hH.wk .sorryAxName).2⟩
 
 /-! ## 3. The view's cells in the native's order -/
 

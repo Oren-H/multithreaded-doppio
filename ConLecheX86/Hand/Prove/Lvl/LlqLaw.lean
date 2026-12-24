@@ -66,7 +66,7 @@ theorem ok_of_llqI {σ : RState} {img : StoreImg2} {q : List (BitVec 64)} (hlen 
   have hi : i < 2 ^ 19 := by
     refine Nat.lt_of_not_le fun hge => hk ?_
     unfold llqKey
-    simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_none (show q.length ≤ 4 * i by omega), Option.getD_none]
+    simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_none (show q.length ≤ 4 * i by lia), Option.getD_none]
   obtain ⟨v, hrun, hc⟩ := h i hi hk σ rfl hl
   refine ⟨v, ?_, ?_⟩
   · rw [lo32w_toNat, lo32w_toNat, hi32w_toNat] at hrun

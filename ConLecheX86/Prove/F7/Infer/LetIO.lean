@@ -125,7 +125,7 @@ end Model
 theorem low32_one {v : BitVec 64} (h : v.toNat = 1) (h0 : BitVec.setWidth 32 v = 0#32) : False := by
   have := congrArg BitVec.toNat h0
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat, h] at this
-  omega
+  lia
 
 theorem bool_lt32 (f : Bool) : f.toNat < 2 ^ 32 := by cases f <;> decide
 
@@ -133,7 +133,7 @@ theorem bool_lt32 (f : Bool) : f.toNat < 2 ^ 32 := by cases f <;> decide
 theorem add1_val {r : BitVec 64} {d : Nat} (h : r.toNat = d) (hd : d < 2 ^ 32) : (r + 1#64).toNat = d + 1 := by
   rw [BitVec.toNat_add, h]
   simp only [BitVec.toNat_ofNat, Nat.reducePow, Nat.reduceMod]
-  omega
+  lia
 
 theorem liveL_ext {st st' : Store} {h : Handle} (hx : st.Ext st') (hl : LiveL st h) : LiveL st' h := by
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hl
@@ -165,10 +165,10 @@ theorem stack_facts [XHost] {t s : MachineData} {lo lim : BitVec 64}
       StackArea lo (s.regs.rsp.toBitVec - 8#64) ∧ s.regs.rsp.toBitVec.toNat % 16 = 0 := by
   have hcs : cStackSlack = 331776 := rfl
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 88 := by
-    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  refine ⟨hsn, by omega, ?_, by omega⟩
-  have h := harea.below (n := 96) (by omega)
-  rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 96 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; bv_omega] at h
+    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  refine ⟨hsn, by lia, ?_, by lia⟩
+  have h := harea.below (n := 96) (by lia)
+  rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 96 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h
 
 section
 variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)

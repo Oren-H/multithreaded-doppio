@@ -118,7 +118,7 @@ theorem install_whole
       rw [Array.toList_push]
       exact List.prefix_append _ _
     · show g.w.env.et ≤ e2.et
-      omega
+      lia
     · intro j hj
       exact hbelow j hj
     · show ((g.w.env.off ++ [g.w.env.et])[g.w.env.off.length]?).getD e2.et = g.w.env.et
@@ -137,7 +137,7 @@ theorem install_whole
         have hne : c.cv.name + 4 ≠ u := by
           intro hu4
           subst hu4
-          exact hpad.2 c.cv.name en hen2 ⟨Nat.le_add_right _ _, Nat.add_lt_add_left (by omega) _⟩
+          exact hpad.2 c.cv.name en hen2 ⟨Nat.le_add_right _ _, Nat.add_lt_add_left (by lia) _⟩
         show img2.us.getD u 0 = g.w.img.us.getD u 0
         rw [himg2]
         show (ConLecheX86.F2.Prove.Env.setNW g.w.img.us c.cv.name g.w.env.et).getD u 0 = _

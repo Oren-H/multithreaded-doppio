@@ -15,22 +15,22 @@ theorem Kp.levels {env : Env} {d : Nat} {st st' : Store} {A : Area} {bt o : Nat}
     (hbt : bt ≤ o) (h1 : st.decodeE (A.rt o) = some T) (h2 : LvR st env (A.rl o) T T') (hv : st'.decodeE v = some T') (hs : st'.lbr v < satLbr) (hv32 : v < 2 ^ 32) :
     Kp env d st A 0 bt st' ((A.setR o 0 v).setR o 3 0) := by
   have hR := relOK_link env d
-  have hle : o ≤ Area.recHi := by have := hm.hi; have := hw.hi; omega
+  have hle : o ≤ Area.recHi := by have := hm.hi; have := hw.hi; lia
   have w1 := hw.setR o 0 v
   have key : ∀ o' k, Area.recLo ≤ o' → o' % 16 = 0 → k < 4 → ((A.setR o 0 v).setR o 3 0).r o' k = if o = o' ∧ 3 = k then 0 else if o = o' ∧ 0 = k then v else A.r o' k := by
     intro o' k g1 g2 g3
-    rw [Area.r_setR w1 hm.lo hle hm.al g1 g2 (by omega) g3 (by decide), Area.r_setR hw hm.lo hle hm.al g1 g2 (by omega) g3 hv32]
+    rw [Area.r_setR w1 hm.lo hle hm.al g1 g2 (by lia) g3 (by decide), Area.r_setR hw hm.lo hle hm.al g1 g2 (by lia) g3 hv32]
   have mk : ∀ {lo bt' o1 e : Nat} {T1 T1' : Expr} {V : List Expr}, A.Made o1 → st.decodeE (A.rt o1) = some T1 → st.lbr (A.rt o1) < satLbr →
       LvR st env (A.rl o1) T1 T1' → A.rtop o1 = Area.off e → GdL d V.length T1' → (A.rh o1 ≠ 0 → st.decodeE (A.rh o1) = some (T1'.instantiateList V)) →
       EnvR (GdL d) (LvE env) st' ((A.setR o 0 v).setR o 3 0) lo bt' o1 e V →
       RecR (GdL d) (LvE env) st' ((A.setR o 0 v).setR o 3 0) lo bt' o1 (T1'.instantiateList V) := by
     intro lo bt' o1 e T1 T1' V hm1 g1 gs g2 g3 hg hb ih
     have k0 : ((A.setR o 0 v).setR o 3 0).rt o1 = if o = o1 then v else A.rt o1 := by
-      unfold Area.rt; rw [key o1 0 hm1.lo hm1.al (by omega)]; simp
-    have k1 : ((A.setR o 0 v).setR o 3 0).rtop o1 = A.rtop o1 := by unfold Area.rtop; rw [key o1 1 hm1.lo hm1.al (by omega)]; simp
-    have k2 : ((A.setR o 0 v).setR o 3 0).rh o1 = A.rh o1 := by unfold Area.rh; rw [key o1 2 hm1.lo hm1.al (by omega)]; simp
+      unfold Area.rt; rw [key o1 0 hm1.lo hm1.al (by lia)]; simp
+    have k1 : ((A.setR o 0 v).setR o 3 0).rtop o1 = A.rtop o1 := by unfold Area.rtop; rw [key o1 1 hm1.lo hm1.al (by lia)]; simp
+    have k2 : ((A.setR o 0 v).setR o 3 0).rh o1 = A.rh o1 := by unfold Area.rh; rw [key o1 2 hm1.lo hm1.al (by lia)]; simp
     have k3 : ((A.setR o 0 v).setR o 3 0).rl o1 = if o = o1 then 0 else A.rl o1 := by
-      unfold Area.rl; rw [key o1 3 hm1.lo hm1.al (by omega)]; simp
+      unfold Area.rl; rw [key o1 3 hm1.lo hm1.al (by lia)]; simp
     have hb' : ((A.setR o 0 v).setR o 3 0).rh o1 ≠ 0 → st'.decodeE (((A.setR o 0 v).setR o 3 0).rh o1) = some (T1'.instantiateList V) := by
       rw [k2]; exact fun h0 => decodeE_ext hx (hb h0)
     have hmade : ((A.setR o 0 v).setR o 3 0).Made o1 := ⟨hm1.lo, hm1.hi, hm1.al⟩
@@ -53,7 +53,7 @@ theorem Kp.levels {env : Env} {d : Nat} {st st' : Store} {A : Area} {bt o : Nat}
       (fun hn h0 hq hp hr ih => .rcd hn (by rw [eh]; exact h0) (by rw [ep]; exact hq) (by rw [ep]; exact hp) (by rw [ep]; exact ih))
       (fun hm h1 h0 h2 h3 _ hg hb ih => mk hm h1 h0 h2 h3 hg hb ih) .nil
       (fun he hl _ _ ih ihE => .cons he hl ih ihE) h
-  · rw [key o' k g1.lo g1.al g4, ite_eq_right (by omega), ite_eq_right (by omega)]
+  · rw [key o' k g1.lo g1.al g4, ite_eq_right (by lia), ite_eq_right (by lia)]
 
 /-- **A term under an environment stands for `Z`.** -/
 def ValAt (env : Env) (d : Nat) (st : Store) (A : Area) (lo bt hi : Nat) (t : Handle) (e : Nat) (Z : Expr) : Prop :=
@@ -227,7 +227,7 @@ theorem openRest_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE 
           exact Ends.whnf (hE.ends hF _)
         exact h.next h.kok (Store.Ext.refl _) h.wf h.sb h.a he' ⟨_, ⟨Y.getAppArgs[j], ⟨Y.getAppArgs[j], W, As⟩, hdf, (noSat_iff h.kok.wf hdf).mpr hgf.2, LvR.refl _, hgf,
           y3, h6, rfl⟩,
-          (hP.up hup).less (by unfold MS.paid; dsimp only; omega)⟩
+          (hP.up hup).less (by unfold MS.paid; dsimp only; lia)⟩
   all_goals exact build
 
 /-- **R11: an open projection.** -/

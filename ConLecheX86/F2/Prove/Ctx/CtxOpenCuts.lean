@@ -31,7 +31,7 @@ theorem entry_at (S X : BitVec 64) (B k : Nat) {p : Nat} (hX : X.toNat = p) (hp 
     rw [BitVec.toNat_shiftLeft, BitVec.toNat_ofNat, Nat.shiftLeft_eq, hX, Nat.mul_comm]
   rw [e, BitVec.add_assoc, BitVec.add_assoc, BitVec.ofNat_add_ofNat, BitVec.ofNat_add_ofNat]
   congr 2
-  omega
+  lia
 
 /-- The word before the entry `X`: the last one of the entry before. -/
 theorem before_at (S X : BitVec 64) (B : Nat) {p : Nat} (hX : X.toNat = p) (h1 : 1 ≤ p) (hp : p ≤ 65536) :
@@ -41,7 +41,7 @@ theorem before_at (S X : BitVec 64) (B : Nat) {p : Nat} (hX : X.toNat = p) (h1 :
     rw [BitVec.toNat_shiftLeft, BitVec.toNat_ofNat, Nat.shiftLeft_eq, hX, Nat.mul_comm]
   rw [e, BitVec.add_assoc, BitVec.add_assoc, BitVec.ofNat_add_ofNat, BitVec.ofNat_add_ofNat]
   congr 2
-  omega
+  lia
 
 /-- **`e` is the address of the table's unit `j`.** -/
 structure AtC (S e : BitVec 64) (j : Nat) : Prop where
@@ -51,7 +51,7 @@ structure AtC (S e : BitVec 64) (j : Nat) : Prop where
 theorem AtC.word {S X : BitVec 64} {p k c : Nat} (hX : X.toNat = p) (hp : p < 65536) (hk : k < 4) (hc : 277872640 + 4 * k = c) :
     AtC S (S + X <<< 4 + BitVec.ofNat 64 c) (4 * p + k) := by
   subst hc
-  exact ⟨entry_at S X 277872640 k hX hp, by omega⟩
+  exact ⟨entry_at S X 277872640 k hX hp, by lia⟩
 
 section
 variable {P F : SepProp} {S ea e : BitVec 64} {ws : List (BitVec 32)} {j : Nat}
@@ -77,7 +77,7 @@ theorem AtC.within (h : AtC S e j) : (e - (S + 277872640#64)).toNat + 4 ≤ 4 * 
   have h1 := h.lt
   rw [h.eq, X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]
   have := Nat.mod_le (4 * j) (2 ^ 64)
-  omega
+  lia
 
 theorem AtC.wr (h : AtC S e j) (hw : WrOK (S + 277872640#64) (4 * 262144)) : WrOK e 4 := hw.within h.within
 theorem AtC.rd (h : AtC S e j) (hw : WrOK (S + 277872640#64) (4 * 262144)) : RdOK e 4 := RdOK.of_wr (h.wr hw)
@@ -111,7 +111,7 @@ theorem AtP.wr [XHost] {S e : BitVec 64} {p : Nat} (h : AtP S e p) (hw : WrOK (S
   have h1 := h.lt
   rw [h.eq, X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]
   have := Nat.mod_le (8 * p) (2 ^ 64)
-  omega
+  lia
 
 /-- The numbers over the first `p` places: as they stood below the old end, 0 from there on; none is larger than the last one given. -/
 structure SersAt {V : Tables2} (x : OpenArgs V) (p : Nat) (sers : List (BitVec 64)) : Prop where
@@ -137,11 +137,11 @@ theorem SersAt.start {st : Store} (h : PlaceTab st x.opened x.ser x.sers x.tab) 
 theorem SersAt.fill (h : SersAt x p sers) (hl : x.opened.length ≤ p) (hp : p < 65536) : SersAt x (p + 1) (sers.set p 0#64) := by
   have hb : p < sers.length := by rw [h.len]; exact hp
   refine ⟨by rw [List.length_set]; exact h.len, fun q h1 h2 => ?_, fun q h1 h2 => ?_, fun q h1 => ?_⟩ <;> rw [getD_set64 hb]
-  · have : q ≠ p := by omega
-    rw [ite_eq_right this]; exact h.old q h1 (by omega)
+  · have : q ≠ p := by lia
+    rw [ite_eq_right this]; exact h.old q h1 (by lia)
   · split
     · rfl
-    · exact h.zero q h1 (by omega)
+    · exact h.zero q h1 (by lia)
   · split
     · exact Nat.zero_le _
     · exact h.le q h1
@@ -281,7 +281,7 @@ def mqNum (st : Store) (opened : List Handle) (mq : BitVec 32) (d n : Nat) : Bit
 theorem mqPlaceAt_first {st : Store} {v T : Handle} (hv : st.viewE? v = some (.fvar nameBase T)) (o : List Handle) (mq : BitVec 32) (d : Nat) : st.mqPlaceAt o mq d v = mq := by
   unfold Store.mqPlaceAt Store.mqHigh
   rw [hv]
-  exact ite_eq_right fun h => absurd (of_decide_eq_true h.1) (by unfold mqName; omega)
+  exact ite_eq_right fun h => absurd (of_decide_eq_true h.1) (by unfold mqName; lia)
 
 /-- What a store says of the names given is said of them in every store that has grown. -/
 theorem mqStandsAt_ext {st st' : Store} (hx : Ext st st') {o : List Handle} {p : Nat} (h : ∀ v, o[p]? = some v → v ≠ 0 → ∃ n, st.viewE? v = some n) (h0 : st'.viewE? 0 = none) (h0' : st.viewE? 0 = none) :
@@ -310,10 +310,10 @@ structure NamedOK {V : Tables2} (x : OpenArgs V) (t : MachineData) (st : Store) 
 /-- The reservation, word by word: three pushes, a return cell, the maker's. -/
 theorem open_split (r : BitVec 64) {mk : Nat} (hd : mk + 32 < 2 ^ 64) : memRegion (r - BitVec.ofNat 64 (mk + 32)) (mk + 32) =
     memRegion (r - 8#64) 8 ∗ memRegion (r - 16#64) 8 ∗ memRegion (r - 24#64) 8 ∗ memRegion (r - 32#64) 8 ∗ memRegion (r - 32#64 - BitVec.ofNat 64 mk) mk := by
-  rw [region_top_split (n := 8) (by omega) hd, show r - BitVec.ofNat 64 8 = r - 8#64 from rfl, show mk + 32 - 8 = mk + 24 by omega,
-    region_top_split (r := r - 8#64) (d := mk + 24) (n := 8) (by omega) (by omega), show r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 by bv_omega, show mk + 24 - 8 = mk + 16 by omega,
-    region_top_split (r := r - 16#64) (d := mk + 16) (n := 8) (by omega) (by omega), show r - 16#64 - BitVec.ofNat 64 8 = r - 24#64 by bv_omega, show mk + 16 - 8 = mk + 8 by omega,
-    region_top_split (r := r - 24#64) (d := mk + 8) (n := 8) (by omega) (by omega), show r - 24#64 - BitVec.ofNat 64 8 = r - 32#64 by bv_omega, show mk + 8 - 8 = mk by omega]
+  rw [region_top_split (n := 8) (by lia) hd, show r - BitVec.ofNat 64 8 = r - 8#64 from rfl, show mk + 32 - 8 = mk + 24 by lia,
+    region_top_split (r := r - 8#64) (d := mk + 24) (n := 8) (by lia) (by lia), show r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show mk + 24 - 8 = mk + 16 by lia,
+    region_top_split (r := r - 16#64) (d := mk + 16) (n := 8) (by lia) (by lia), show r - 16#64 - BitVec.ofNat 64 8 = r - 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show mk + 16 - 8 = mk + 8 by lia,
+    region_top_split (r := r - 24#64) (d := mk + 8) (n := 8) (by lia) (by lia), show r - 24#64 - BitVec.ofNat 64 8 = r - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show mk + 8 - 8 = mk by lia]
 
 def openCuts (V : Tables2) (mk : Nat) (x : OpenArgs V) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts (OpenCut V) where
   lab

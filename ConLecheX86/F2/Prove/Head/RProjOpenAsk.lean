@@ -35,7 +35,7 @@ theorem r_pq {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {lr : EnvV → Han
   obtain ⟨hw2, -, -, -, hS32, -, hlen, hi64, hwi, vS, hvS⟩ := proj_words ho.fway.rep.1 hv
   obtain ⟨-, -, -, hh, hh32⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.App.live_facts ho.fway.rep.1 (by rw [LiveE, hv]; rfl : LiveE g'.σ.store g'.s.t)
   obtain ⟨-, -, -, -, ha32⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.App.live_facts ho.fway.rep.1 hcl.live
-  have hbn : s.regs.rbx.toBitVec.toNat = g'.s.t := by rw [ho.rbx, BitVec.toNat_ofNat]; omega
+  have hbn : s.regs.rbx.toBitVec.toNat = g'.s.t := by rw [ho.rbx, BitVec.toNat_ofNat]; lia
   have hφ : g'.φ ≤ fuelTop := Nat.le_trans (Nat.le_trans ho.fway.fuel h.fuel) h.run.top
   obtain ⟨hal, hlo, harea⟩ := h.stk ho.fway.rsp hnd
   obtain rfl := ho.fway.rbp
@@ -50,7 +50,7 @@ theorem r_pq {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {lr : EnvV → Han
     | none => rw [hN] at hd; simp [opt2] at hd
     | some N => rfl
   have hdi32 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat = a := by
-    rw [hdi]; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+    rw [hdi]; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
   xcallK2 hmkp with { y with x := g'.x, σ := g'.σ, φ := g'.φ, a := (⟨S, i, a⟩ : ConLecheX86.Prove.F7.HNH) } (frame := F)
   case F => exact (HwC s.regs.rbp.toBitVec { g'.w with nt := 0#64, w96 := putW g'.w.w96 0 .W32 (BitVec.setWidth 32 s.regs.rdi.toBitVec) } ∗
     AreaC s.regs.rbp.toBitVec g'.s.A) ∗ (WFrame ra t ∗ R)
@@ -60,7 +60,7 @@ theorem r_pq {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {lr : EnvV → Han
   case hregs =>
     refine ⟨?_, ?_, hdi32, ?_, hcl.live⟩
     · show (BitVec.setWidth 64 (g'.x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat = S
-      rw [hbn, hw2, zx hS32, BitVec.toNat_ofNat]; omega
+      rw [hbn, hw2, zx hS32, BitVec.toNat_ofNat]; lia
     · show (u64At g'.x.img.us (s.regs.rbx.toBitVec.toNat + 6)).toNat = i
       rw [hbn, hwi, BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt hi64
     · exact hSn
@@ -85,7 +85,7 @@ theorem r_pq {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {lr : EnvV → Han
     have hacc1 := hacc.of_geom h4
     have hax1' : s1.regs.rax.toBitVec.toNat = v1 := hax1
     have hax32 : (BitVec.setWidth 64 (BitVec.setWidth 32 s1.regs.rax.toBitVec)).toNat = v1 := by
-      rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hax1']; omega
+      rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hax1']; lia
     simp only [KAt, HwC]
     xrun hk
     obtain ⟨hal2, hlo2, harea2⟩ := h.stk ho.fway.rsp hng
@@ -118,7 +118,7 @@ theorem r_pq {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {lr : EnvV → Han
       have hv2 := k5.viewE? hv1
       have hlv2 : LiveE σ2.store v1 := by rw [LiveE, hv2]; rfl
       have hbx : BitVec.setWidth 64 (BitVec.setWidth 32 s1.regs.rax.toBitVec) = BitVec.ofNat 64 v1 := by
-        apply BitVec.eq_of_toNat_eq; rw [hax32, BitVec.toNat_ofNat]; omega
+        apply BitVec.eq_of_toNat_eq; rw [hax32, BitVec.toNat_ofNat]; lia
       have h9 := ho.hw
       have way1 : FWay L K C n y t s.regs.rbp.toBitVec .disp g (fun σ => (whnfCoreLookupH y.fe y.e false v1 >>= fun o => match o with
           | some v => rPkAns { g'.s with t := v1 } v
@@ -176,11 +176,11 @@ theorem r_pq {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {lr : EnvV → Han
         apply BitVec.eq_of_toNat_eq
         have e1 := toNat_putW g'.w.w96 0 .W32 (BitVec.setWidth 32 s.regs.rdi.toBitVec) (by decide)
         have e2 : (BitVec.setWidth 32 s.regs.rdi.toBitVec).toNat = a := by
-          rw [hdi]; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+          rw [hdi]; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
         have e3 := g'.w.w96.isLt
         simp only [Width.bytes, Nat.reduceMul, Nat.reducePow, Nat.reduceAdd, Nat.mul_zero, Nat.pow_zero, Nat.mod_one, Nat.zero_add, Nat.mul_one] at e1
         rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, e1, e2, BitVec.toNat_ofNat]
-        omega
+        lia
       have hd2 := ConLecheX86.Link.decodeE_ext k5 hd1
       simp only [HwC]
       xrun hk

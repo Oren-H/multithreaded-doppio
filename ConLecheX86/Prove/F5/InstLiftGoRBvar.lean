@@ -52,14 +52,14 @@ theorem ig_pad_call (r : BitVec 64) {dd : Nat} (h16 : 16 ≤ dd) (hd : dd < 2 ^ 
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
     have := r.isLt
-    omega
+    lia
   rw [ea]
 
 theorem ig_call16 {d : Nat} {r : BitVec 64} (h : StackAt (d + 16) r) (hd : d + 16 < 2 ^ 64) :
     StackAt d (r - 16#64) := by
   have e : r - 16#64 - BitVec.ofNat 64 d = r - BitVec.ofNat 64 (d + 16) := by
-    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 d = D; bv_omega
-  refine ⟨h.1.within ?_, h.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> omega
+    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 d = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  refine ⟨h.1.within ?_, h.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> lia
 
 /-- The cell index of `movl -4(%r8,%rcx,4)` with `r8 = top`, `rcx = -(j - c)`: `k - 1 - (j - c)`. -/
 theorem ig_neg_idx (top J C : BitVec 64) (L : Nat) (hL : 4 * L ≤ top.toNat) (hCJ : C.toNat ≤ J.toNat)
@@ -70,9 +70,9 @@ theorem ig_neg_idx (top J C : BitVec 64) (L : Nat) (hL : 4 * L ≤ top.toNat) (h
     apply BitVec.eq_of_toNat_eq
     have := top.isLt; have := J.isLt; have := C.isLt
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_neg, BitVec.toNat_mul, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [hx, BitVec.toNat_ofNat]
   have := top.isLt
-  omega
+  lia
 
 end ConLecheX86.Prove.F5.InstLift.Go

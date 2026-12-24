@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Compose.Closed.InferBodyC3
 import ConLecheX86.F2.Compose.Bridge.KeptWholeViewM
 import ConLecheX86.F2.Prove.View.WholeM
@@ -48,8 +48,8 @@ open ConLecheX86.Compose.Supply (cNeed cNeed_slack)
 
 namespace ConLecheX86.F2.Compose.Closed.InferBodyM
 
-abbrev C3 : Program := ConLecheX86.Text.Version26.code
-abbrev RO : Program := ConLecheX86.Text.Version26.rodata
+abbrev C3 : Program := ConLecheX86.Text.Version29.code
+abbrev RO : Program := ConLecheX86.Text.Version29.rodata
 
 /-- The knot's view over the map. -/
 abbrev KVm [XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : ConLecheX86.Model.Lim2}
@@ -67,12 +67,12 @@ theorem hdarg_c3M (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
     (hL : ∀ [XHost] (fe : ConLecheX86.Model.EnvV) (x : ConLecheX86.F2.Prove.F7.KImg (KVm M L))
       (σ : ConLecheX86.Model.RState),
       ConLecheX86.F2.Prove.F7.KRep (KVm M L) fe x σ → 83 ≤ x.hs.length) :
-    ∀ [XHost] [HostOf C3 RO] {k : Nat} (n : Nat), XInfixAt ConLecheX86.Text.Version26.fn.infer k →
+    ∀ [XHost] [HostOf C3 RO] {k : Nat} (n : Nat), XInfixAt ConLecheX86.Text.Version29.fn.infer k →
       ConLecheX86.F2.Prove.F7.KnotMeets (KVm M L) V.Knot n →
       (ConLecheX86.F2.Prove.F7.Infer.dargC (KVm M L) V.Knot n).Meets 0 (Kraken.Labels.label! "infer_darg") := by
   intro _ _ k n hk hKM
   exact ConLecheX86.F2.Prove.F7.Infer.Darg.darg_meets_f2 hk (KVm M L) V.Knot hH
-    (fun fe x σ h => Nat.le_trans (by omega) (hL fe x σ h)) n hKM
+    (fun fe x σ h => Nat.le_trans (by lia) (hL fe x σ h)) n hKM
 
 /-- **`former_sort_loop`'s field type at the map's knot view**. -/
 theorem hfsl_c3M (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
@@ -83,7 +83,7 @@ theorem hfsl_c3M (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
     (hin : ∀ [XHost] [HostOf C3 RO], (ConLecheX86.F2.Prove.F7.inst1K (KVm M L) cNeed).Meets 0
       (Kraken.Labels.label! "inst1_m")) :
     ∀ [XHost] [HostOf C3 RO] {k : Nat} (n : Nat),
-      XInfixAt ConLecheX86.Text.Version26.fn.former_sort_loop k →
+      XInfixAt ConLecheX86.Text.Version29.fn.former_sort_loop k →
       ConLecheX86.F2.Prove.F7.KnotMeets (KVm M L) V.Knot n →
       (ConLecheX86.F2.Prove.F7.formerSortLoopC (KVm M L) V.Knot n).Meets 0
         (Kraken.Labels.label! "former_sort_loop") := by
@@ -120,7 +120,7 @@ theorem hguard_c3M (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
       (Kraken.Labels.label! "has_loose_bvar_in"))
     (hbv : ∀ [XHost] [HostOf C3 RO], ConLecheX86.F2.Prove.F5.Read.hasLooseBVarC.Meets 0
       (Kraken.Labels.label! "has_loose_bvar"))
-    (guard_meets : ∀ [XHost] {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.infer k →
+    (guard_meets : ∀ [XHost] {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.infer k →
       ∀ (KR : ConLecheX86.F2.Compose.Bridge.Kept.KeptKRel V.L2 (KVm M L))
         (_KL : ConLecheX86.F2.Compose.Bridge.Kept.KeptLbv V.L2 (KVm M L) KR) (n : Nat),
       ConLecheX86.F2.Prove.F7.KnotMeets (KVm M L) V.Knot n →
@@ -143,7 +143,7 @@ theorem hguard_c3M (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
       ConLecheX86.F2.Prove.F5.Read.hasLooseBVarC.Meets 0 (Kraken.Labels.label! "has_loose_bvar") →
       (ConLecheX86.F2.Prove.F7.Infer.GuardSig.guardC2 (KVm M L) V.Knot n).Meets 0
         (Kraken.Labels.label! "infer_guard")) :
-    ∀ [XHost] [HostOf C3 RO] {k : Nat} (n : Nat), XInfixAt ConLecheX86.Text.Version26.fn.infer k →
+    ∀ [XHost] [HostOf C3 RO] {k : Nat} (n : Nat), XInfixAt ConLecheX86.Text.Version29.fn.infer k →
       ConLecheX86.F2.Prove.F7.KnotMeets (KVm M L) V.Knot n →
       (ConLecheX86.F2.Prove.F7.Infer.GuardSig.guardC2 (KVm M L) V.Knot n).Meets 0
         (Kraken.Labels.label! "infer_guard") := by

@@ -13,7 +13,7 @@ open Code
 variable [XHost]
 
 /-- **`dom_match_lv` meets its contract**, from the text and `dom_match_go`. -/
-theorem dom_match_lv_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.dom_match_lv k) (hgo : goC.Meets 0 (Kraken.Labels.label! "dom_match_go")) :
+theorem dom_match_lv_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.dom_match_lv k) (hgo : goC.Meets 0 (Kraken.Labels.label! "dom_match_go")) :
     dmLvC.Meets 0 (Kraken.Labels.label! "dom_match_lv") :=
   dm_meets_code (code_eq_text ▸ hk) hgo
 

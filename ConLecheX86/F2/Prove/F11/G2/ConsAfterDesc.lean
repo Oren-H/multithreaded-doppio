@@ -82,16 +82,16 @@ theorem after_desc {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.G2.ConsCtors.c
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 40) % 2 ^ 64 := by
       rw [htsp, BitVec.toNat_add]; rfl
     have := s.regs.rsp.toBitVec.isLt
-    omega
+    lia
   have hsN : s3.regs.rsp.toBitVec.toNat = s.regs.rsp.toBitVec.toNat := by rw [hsp3']
   have hts : t.regs.rsp.toBitVec - 40#64 = s3.regs.rsp.toBitVec := by
     rw [hsp3', htsp]; exact BitVec.add_sub_cancel _ _
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by omega)
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by lia)
   rw [hts] at hsr hsw
   have harea3 : StackArea a.lo (s3.regs.rsp.toBitVec - 8#64) := by
-    have h48 := harea.below (n := 48) (by omega)
+    have h48 := harea.below (n := 48) (by lia)
     rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s3.regs.rsp.toBitVec - 8#64 by
-      rw [hsp3', htsp]; bv_omega] at h48
+      rw [hsp3', htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h48
   have htsp3 : t.regs.rsp.toBitVec = s3.regs.rsp.toBitVec + 40#64 := by rw [hsp3']; exact htsp
   have hbx3 : s3.regs.rbx.toBitVec = a.a.pa := by rw [hbx]; exact hrbx
   have hbp3 : s3.regs.rbp.toBitVec = MsAddr g.hdr g.i := by rw [hbp]; exact hrbp
@@ -103,13 +103,13 @@ theorem after_desc {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.G2.ConsCtors.c
   have h15t : s3.regs.r15 = t.regs.r15 := by rw [h15s]; exact h15
   have hkept3' : Kept t s3 := ⟨hkept3.1.trans hkept.1, hkept3.2.1.trans hkept.2.1,
     hkept3.2.2.1.trans hkept.2.2.1, hkept3.2.2.2.trans hkept.2.2.2⟩
-  have hneedS : a.lo.toNat + nd + 8 ≤ s3.regs.rsp.toBitVec.toNat := by omega
-  have halS : s3.regs.rsp.toBitVec.toNat % 16 = 0 := by omega
+  have hneedS : a.lo.toNat + nd + 8 ≤ s3.regs.rsp.toBitVec.toNat := by lia
+  have halS : s3.regs.rsp.toBitVec.toNat % 16 = 0 := by lia
   have hjn : g.j < (hi32 g.e 2).toNat := by rw [hnct]; exact hjl
   have hn32 := (hi32 g.e 2).isLt
-  have hrtle : a.rt.toNat ≤ rt1.toNat := by omega
-  have hgrt : g.rt.toNat ≤ rt1.toNat := by omega
-  have hφ1' : φ1 ≤ fuelTop := by omega
+  have hrtle : a.rt.toNat ≤ rt1.toNat := by lia
+  have hgrt : g.rt.toNat ≤ rt1.toNat := by lia
+  have hφ1' : φ1 ≤ fuelTop := by lia
   have hracc1 : IbRoomAcc a.S rt1 a.rl := hra.mono hrtle hroom1.le2
   have hcwIn' : InRO a.a.R s3.regs.r12.toBitVec cw := by rw [h123]; exact hcwIn
   have heIn' : InRO a.a.R s3.regs.rbp.toBitVec g.e := by rw [hbp3]; exact heIn
@@ -236,11 +236,11 @@ theorem after_desc {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.G2.ConsCtors.c
           show m ⊨ _
           delta LRest
           dsimp only
-          rw [← junk_join hrt hgrt, show rt3.toNat - g.rt.toNat = 64 from by omega]
+          rw [← junk_join hrt hgrt, show rt3.toNat - g.rt.toNat = 64 from by lia]
           xnormt
           xsep hm
         · show (a.a.p.members.length - g.i - 1) * 2 ^ 33 + ((hi32 g.e 2).toNat - (g.j + 1)) + 1 <
             (a.a.p.members.length - g.i - 1) * 2 ^ 33 + ((hi32 g.e 2).toNat - g.j) + 1
-          omega
+          lia
 
 end ConLecheX86.F2.Prove.F11.G2.ConsAfterDesc

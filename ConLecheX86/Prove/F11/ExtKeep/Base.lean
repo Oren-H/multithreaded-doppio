@@ -1,4 +1,5 @@
 import ConLecheX86.Prove.F11.EnvKeepRead
+import ConLecheX86.M3a.Asks
 
 open Kraken.X64
 
@@ -320,6 +321,13 @@ theorem kExtKeep_modify {f : RState → RState} (hf : ∀ s, ExtTop s.store (f s
   have hs : f s = s' := congrArg Prod.snd he
   rw [← hs]
   exact hf s
+
+theorem kExtKeep_asks {α : Type} {m : RM α} (h : KExtKeep m) : KExtKeep (asks m) := fun s s' a hr => h s.asked s' a hr
+
+theorem kExtKeep_asksIf {α : Type} {b : Bool} {m : RM α} (h : KExtKeep m) : KExtKeep (asksIf b m) := by
+  cases b
+  · exact h
+  · exact kExtKeep_asks h
 
 /-- **The R-bit walk extends the store**: `resMarkH` answers the store with a new `res` field and nothing else
 changed, or the store itself (`EnvKeepRead.Knot.resMarkH_decl`'s split). -/

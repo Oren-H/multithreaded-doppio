@@ -40,8 +40,8 @@ theorem proj_words {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h 
   obtain ⟨-, -, -, hh, hh32⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.App.live_facts hok (by rw [LiveE, hv]; rfl : LiveE st h)
   have hF : u64At img.us (h + 2) = pack S x ∧ u64At img.us (h + 6) = BitVec.ofNat 64 i :=
     ConLecheX86.F2.Prove.F7.Infer.Body.Proj.fields_of_view hok.arena hv
-  have hS : S < 2 ^ 32 := by omega
-  have hx : x < 2 ^ 32 := by omega
+  have hS : S < 2 ^ 32 := by lia
+  have hx : x < 2 ^ 32 := by lia
   obtain ⟨g1, g2⟩ := u64At_pack hF.1 hS hx
   refine ⟨g1, g2, h4, h2, hS, hx, ?_, ConLecheX86.Prove.F7.Infer.Body.Proj.proj_fits hok.wf hv, hF.2, h3⟩
   have hs := (live_facts2 hok hv).2.2.2.1
@@ -55,12 +55,12 @@ theorem bvar_words {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h 
   have hs := (live_facts2 hok hv).2.2.2.1
   have hu : (Node.e (.bvar j)).units = 6 := rfl
   rw [hu] at hs
-  exact ⟨hF, by omega⟩
+  exact ⟨hF, by lia⟩
 
 omit [XHost] in
 /-- A word of the area as the register that has loaded it. -/
 theorem zx {v : Nat} (h : v < 2 ^ 32) : BitVec.setWidth 64 (BitVec.ofNat 32 v) = BitVec.ofNat 64 v := by
-  apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
 
 set_option maxHeartbeats 3200000 in
 theorem r_po {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : MachineState → Prop} (S : Handle) (i : Nat) (x : Handle) {g : G W} {q₀ : MachineData}
@@ -71,7 +71,7 @@ theorem r_po {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : MachineSta
   obtain ⟨h14, h15, hB, hS, hA, hA2, hacc⟩ := ho.regs h
   obtain ⟨hw2, hw3, hlx, hxh, hS32, hx32, hlen, -⟩ := proj_words ho.fway.rep.1 hv
   obtain ⟨-, -, -, hh, hh32⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.App.live_facts ho.fway.rep.1 (by rw [LiveE, hv]; rfl : LiveE g'.σ.store g'.s.t)
-  have hbn : s.regs.rbx.toBitVec.toNat = g'.s.t := by rw [ho.rbx, BitVec.toNat_ofNat]; omega
+  have hbn : s.regs.rbx.toBitVec.toNat = g'.s.t := by rw [ho.rbx, BitVec.toNat_ofNat]; lia
   obtain rfl := ho.fway.rbp
   simp only [Mem, ConLecheX86.F2.Prove.F7.Infer.Body.App.KCells_eq, HwC] at hmem ⊢
   rw [← h15] at hmem ⊢
@@ -85,12 +85,12 @@ theorem r_po {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : MachineSta
     rw [← h15]; exact hm
   · have hnx := ho.wf.hi
     simp only [Area.recHi] at hnx
-    omega
+    lia
 
 omit [XHost] in
 theorem u32z {v : Nat} (h : v < 2 ^ 32) (hz : BitVec.ofNat 32 v = 0#32) : v = 0 := by
   have := congrArg BitVec.toNat hz
-  simp only [BitVec.toNat_ofNat] at this; omega
+  simp only [BitVec.toNat_ofNat] at this; lia
 
 omit [XHost] in
 theorem u32nz {v : Nat} (hz : (BitVec.ofNat 32 v == 0#32) = false) : v ≠ 0 := by
@@ -100,18 +100,18 @@ omit [XHost] in
 /-- The slot's address as the text computes it from a variable's number. -/
 theorem var_addr (b : BitVec 64) {e j : Nat} (h : j < e) :
     slotAt b e + -BitVec.ofNat 64 j * 4#64 - 4#64 = slotAt b (e - 1 - j) := by
-  obtain ⟨k, rfl⟩ : ∃ k, e = j + 1 + k := ⟨e - (j + 1), by omega⟩
-  rw [show j + 1 + k - 1 - j = k by omega]
+  obtain ⟨k, rfl⟩ : ∃ k, e = j + 1 + k := ⟨e - (j + 1), by lia⟩
+  rw [show j + 1 + k - 1 - j = k by lia]
   simp only [slotAt, Area.off]
-  rw [show 128 + 4 * (j + 1 + k) = (128 + 4 * k) + (4 * j + 4) by omega]
+  rw [show 128 + 4 * (j + 1 + k) = (128 + 4 * k) + (4 * j + 4) by lia]
   rw [← BitVec.ofNat_add_ofNat (128 + 4 * k) (4 * j + 4), ← BitVec.ofNat_add_ofNat (4 * j) 4]
   have h4 : BitVec.ofNat 64 (4 * j) = BitVec.ofNat 64 j * 4#64 := by
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
   rw [h4, BitVec.neg_mul]
   generalize BitVec.ofNat 64 j * 4#64 = r
   generalize BitVec.ofNat 64 (128 + 4 * k) = w
   rw [show (4#64 : BitVec 64) = BitVec.ofNat 64 4 from rfl]
-  bv_omega
+  ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 theorem way_call {l : Lab} {g g' : G W} {run run' : RM Next} {q q' : MachineData} (h : FWay L K C n y t b l g run g' q)
     {σ' : RState} {x' : KImg (KView.withEnv W)} {φ' : Nat} (hx : run g'.σ = run' σ') (hrep : KRep (KView.withEnv W) y.fe x' σ')

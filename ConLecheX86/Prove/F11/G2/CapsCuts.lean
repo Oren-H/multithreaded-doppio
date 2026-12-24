@@ -178,7 +178,7 @@ theorem caps_lt (I : IndCtx RState) (p : BlockShape) (i : Nat) (isRec : Bool) (h
 
 theorem caps_ge (I : IndCtx RState) (p : BlockShape) (i : Nat) (isRec : Bool) (hi : ¬ i < p.members.length)
     (σ : RState) : @blockCapsAt RState I p i isRec σ = .ok (capsV p i isRec false, σ) := by
-  have hg : p.members[i]? = none := List.getElem?_eq_none (by omega)
+  have hg : p.members[i]? = none := List.getElem?_eq_none (by lia)
   unfold blockCapsAt memberNeverZero
   simp only [hg, bind, StateT.bind, Pure.pure, StateT.pure, Except.bind]
   unfold capsV
@@ -219,10 +219,10 @@ theorem split40 (a : BitVec 64) :
     show (32 : Nat) = 8 + 24 from rfl, memRegion_split _ 8 24 (by decide),
     show (24 : Nat) = 8 + 16 from rfl, memRegion_split _ 8 16 (by decide),
     show (16 : Nat) = 8 + 8 from rfl, memRegion_split _ 8 8 (by decide)]
-  have e1 : a + 24#64 + BitVec.ofNat 64 8 = a + 32#64 := by bv_omega
-  have e2 : a + 32#64 + BitVec.ofNat 64 8 = a + 40#64 := by bv_omega
-  have e3 : a + 40#64 + BitVec.ofNat 64 8 = a + 48#64 := by bv_omega
-  have e4 : a + 48#64 + BitVec.ofNat 64 8 = a + 56#64 := by bv_omega
+  have e1 : a + 24#64 + BitVec.ofNat 64 8 = a + 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : a + 32#64 + BitVec.ofNat 64 8 = a + 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : a + 40#64 + BitVec.ofNat 64 8 = a + 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : a + 48#64 + BitVec.ofNat 64 8 = a + 56#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1, e2, e3, e4]
 
 /-- The five words from word 3 of the descriptor, as `capsOut` has them. -/
@@ -230,10 +230,10 @@ theorem words5 (a w3 w4 w5 w6 w7 : BitVec 64) :
     ((a + 24#64) ↦₆₄* [w3, w4, w5, w6, w7]) = (((a + 24#64) ↦₆₄ w3) ∗ ((a + 32#64) ↦₆₄ w4) ∗
       ((a + 40#64) ↦₆₄ w5) ∗ ((a + 48#64) ↦₆₄ w6) ∗ ((a + 56#64) ↦₆₄ w7)) := by
   simp only [pointsToWords64_cons, pointsToWords64_nil, sepConj_emp]
-  have e1 : a + 24#64 + 8#64 = a + 32#64 := by bv_omega
-  have e2 : a + 32#64 + 8#64 = a + 40#64 := by bv_omega
-  have e3 : a + 40#64 + 8#64 = a + 48#64 := by bv_omega
-  have e4 : a + 48#64 + 8#64 = a + 56#64 := by bv_omega
+  have e1 : a + 24#64 + 8#64 = a + 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : a + 32#64 + 8#64 = a + 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : a + 40#64 + 8#64 = a + 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : a + 48#64 + 8#64 = a + 56#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1, e2, e3, e4]
 
 theorem lo_putW0 (x : BitVec 64) (g : BitVec 32) : (putW x 0 .W32 g).setWidth 32 = g := by
@@ -298,37 +298,37 @@ theorem getD_set' (l : List (BitVec 64)) (j k : Nat) (v : BitVec 64) :
 /-- **The u32 cells after a store at u32 index `i`**: `v` at `i`, the others unchanged. -/
 theorem u32At_put32 (ws : List (BitVec 64)) (i : Nat) (v : BitVec 32) (hi : i / 2 < ws.length) (l : Nat) :
     u32At (put32 ws i v) l = if l = i then v else u32At ws l := by
-  have e1 : 4 * i / 8 = i / 2 := by omega
+  have e1 : 4 * i / 8 = i / 2 := by lia
   unfold put32 u32At lo32 hi32
   rw [e1]
   rcases Nat.mod_two_eq_zero_or_one i with hp | hp <;> rcases Nat.mod_two_eq_zero_or_one l with hq | hq
-  · have e2 : 4 * i % 8 = 0 := by omega
+  · have e2 : 4 * i % 8 = 0 := by lia
     rw [e2]
     simp only [hq, ↓reduceIte, getD_set', hi, and_true]
     by_cases hli : l = i
     · subst hli; simp [lo_putW0]
-    · have : ¬ i / 2 = l / 2 := by omega
+    · have : ¬ i / 2 = l / 2 := by lia
       simp [this, hli]
-  · have e2 : 4 * i % 8 = 0 := by omega
+  · have e2 : 4 * i % 8 = 0 := by lia
     rw [e2]
     simp only [hq, getD_set', hi, and_true]
-    have hli : l ≠ i := by omega
+    have hli : l ≠ i := by lia
     by_cases hd : i / 2 = l / 2
     · simp [hd, hli, hi_putW0]
     · simp [hd, hli]
-  · have e2 : 4 * i % 8 = 4 := by omega
+  · have e2 : 4 * i % 8 = 4 := by lia
     rw [e2]
     simp only [hq, getD_set', hi, and_true]
-    have hli : l ≠ i := by omega
+    have hli : l ≠ i := by lia
     by_cases hd : i / 2 = l / 2
     · simp [hd, hli, lo_putW4]
     · simp [hd, hli]
-  · have e2 : 4 * i % 8 = 4 := by omega
+  · have e2 : 4 * i % 8 = 4 := by lia
     rw [e2]
     simp only [hq, getD_set', hi, and_true]
     by_cases hli : l = i
     · subst hli; simp [hi_putW4]
-    · have : ¬ i / 2 = l / 2 := by omega
+    · have : ¬ i / 2 = l / 2 := by lia
       simp [this, hli]
 
 /-! ## Reading the chunks -/
@@ -340,7 +340,7 @@ theorem ro_acc [XHost] {R : RO} {a : BitVec 64} {rec : List (BitVec 64)} (hacc :
   | cons c R ih =>
     obtain ⟨c', hc', o, rfl, hl, hr⟩ := h
     rcases List.mem_cons.mp hc' with rfl | hc'
-    · exact hacc.1.sub _ _ (by omega)
+    · exact hacc.1.sub _ _ (by lia)
     · exact ih hacc.2 ⟨c', hc', o, rfl, hl, hr⟩
 
 /-! ## The cuts -/

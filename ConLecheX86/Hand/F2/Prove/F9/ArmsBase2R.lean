@@ -20,7 +20,7 @@ theorem amC_retR {α β : Type} {sig : ASigR A α β} {m : AArgsR A α → Excep
       ((ACellsR A x.S x.B x.d σ' g' ∗ memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat)) ∗ R)) :
     (amCR A sig m).Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   refine Satisfies.mono ?_ hmem
   refine sepConj_mono (pointsTo64_memRegion _ _) ?_
   rw [show memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 = emp from memRegion_zero _, emp_sepConj]

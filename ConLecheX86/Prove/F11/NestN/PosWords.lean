@@ -20,7 +20,7 @@ theorem words64_two (a w0 kp : BitVec 64) (ws : List (BitVec 64)) :
   have h16 : a + 8#64 + 8#64 = a + 16#64 := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-    have := a.isLt; omega
+    have := a.isLt; lia
   rw [pointsToWords64_cons, pointsToWords64_cons, pointsToWords64_cons, pointsToWords64_cons,
     pointsToWords64_nil, sepConj_emp, h16, sepConj_assoc]
 
@@ -54,12 +54,12 @@ def OutsW (ow : List (BitVec 64)) (L : List (List NestFieldKind × Handle)) : Pr
 /-- Word `2 (j + 1)` of a list is word `2 j` of its tail's tail. -/
 theorem getD_shift2 (w0 kp : BitVec 64) (rest : List (BitVec 64)) (j : Nat) :
     (w0 :: kp :: rest).getD (2 * (j + 1)) 0#64 = rest.getD (2 * j) 0#64 := by
-  rw [show 2 * (j + 1) = (2 * j) + 1 + 1 by omega, List.getD_cons_succ, List.getD_cons_succ]
+  rw [show 2 * (j + 1) = (2 * j) + 1 + 1 by lia, List.getD_cons_succ, List.getD_cons_succ]
 
 /-- Word `2 (j + 1) + 1` of a list is word `2 j + 1` of its tail's tail (the kinds pointer). -/
 theorem getD_shift2' (w0 kp : BitVec 64) (rest : List (BitVec 64)) (j : Nat) :
     (w0 :: kp :: rest).getD (2 * (j + 1) + 1) 0#64 = rest.getD (2 * j + 1) 0#64 := by
-  rw [show 2 * (j + 1) + 1 = (2 * j + 1) + 1 + 1 by omega, List.getD_cons_succ, List.getD_cons_succ]
+  rw [show 2 * (j + 1) + 1 = (2 * j + 1) + 1 + 1 by lia, List.getD_cons_succ, List.getD_cons_succ]
 
 /-- Word `1` of a list is its second word. -/
 theorem getD_one (w0 kp : BitVec 64) (rest : List (BitVec 64)) :
@@ -88,7 +88,7 @@ theorem outsW_cons (w0 kp : BitVec 64) (rest : List (BitVec 64)) (e : List NestF
     (h : OutsW rest es) :
     OutsW (w0 :: kp :: rest) (e :: es) := by
   obtain ⟨hlen, hj⟩ := h
-  refine ⟨by simp only [List.length_cons]; omega, ?_⟩
+  refine ⟨by simp only [List.length_cons]; lia, ?_⟩
   intro j hjlt
   match j with
   | 0 =>
@@ -96,16 +96,16 @@ theorem outsW_cons (w0 kp : BitVec 64) (rest : List (BitVec 64)) (e : List NestF
     exact ⟨h1, h2, h3⟩
   | j + 1 =>
     rw [lo32_shift2, hi32_shift2, getD_shift2']
-    have hjl : j < es.length := by simp only [List.length_cons] at hjlt; omega
+    have hjl : j < es.length := by simp only [List.length_cons] at hjlt; lia
     simpa only [List.getElem_cons_succ] using hj j hjl
 
 theorem outsW_tail (w0 kp : BitVec 64) (rest : List (BitVec 64))
     (e : List NestFieldKind × Handle) (es : List (List NestFieldKind × Handle))
     (h : OutsW (w0 :: kp :: rest) (e :: es)) : OutsW rest es := by
   obtain ⟨hlen, hj⟩ := h
-  refine ⟨by simp only [List.length_cons] at hlen; omega, ?_⟩
+  refine ⟨by simp only [List.length_cons] at hlen; lia, ?_⟩
   intro j hjl
-  have h := hj (j + 1) (by simp only [List.length_cons]; omega)
+  have h := hj (j + 1) (by simp only [List.length_cons]; lia)
   rwa [lo32_shift2, hi32_shift2, getD_shift2', List.getElem_cons_succ] at h
 
 /-! ## The two steps -/
@@ -158,9 +158,9 @@ theorem outsCells_of_words :
   | (ks, closed) :: es, ow, O, hw => by
     have hlen := hw.1
     rcases ow with _ | ⟨w0, tl⟩
-    · exfalso; simp only [List.length_nil, List.length_cons] at hlen; omega
+    · exfalso; simp only [List.length_nil, List.length_cons] at hlen; lia
     rcases tl with _ | ⟨kp, rest⟩
-    · exfalso; simp only [List.length_cons, List.length_nil] at hlen; omega
+    · exfalso; simp only [List.length_cons, List.length_nil] at hlen; lia
     have h0 := hw.2 0 (by simp)
     rw [Nat.mul_zero, List.getElem_cons_zero, lo32_head, hi32_head,
       show (0 : Nat) + 1 = 2 * 0 + 1 from rfl, getD_one] at h0

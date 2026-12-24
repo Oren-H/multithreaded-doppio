@@ -55,7 +55,7 @@ theorem tblGeom_entry (M : LMap) (L' : Nat) (hM : M.Is L') (W : BitVec 64) (inl 
   have hk10 : 10 ≤ k := hk1
   have hp : 2 ^ k ≤ 2 ^ M.sideMaxLog := Nat.pow_le_pow_right (by decide) hmax
   have hpk : 2 ^ k ≤ 2 ^ ConLecheX86.Hand.Prove.F0.MemoLayout.IM_LOG16 := Nat.pow_le_pow_right (by decide) hk2
-  obtain ⟨j, rfl⟩ : ∃ j, k = j + 3 := ⟨k - 3, by omega⟩
+  obtain ⟨j, rfl⟩ : ∃ j, k = j + 3 := ⟨k - 3, by lia⟩
   have e8 : 2 ^ (j + 3) = 2 ^ j * 2 * 2 * 2 := by rw [Nat.pow_succ, Nat.pow_succ, Nat.pow_succ]
   have hj1 : 1 ≤ 2 ^ j := Nat.one_le_two_pow
   rw [e8] at hp hpk ⊢
@@ -65,7 +65,7 @@ theorem tblGeom_entry (M : LMap) (L' : Nat) (hM : M.Is L') (W : BitVec 64) (inl 
     ConLecheX86.F2.Prove.Kept.MemoTable.instW, ConLecheX86.F2.Prove.Kept.MemoTable.inst2W,
     ConLecheX86.Hand.Prove.F0.MemoLayout.IM_LOG16, Nat.reducePow]
     at hpk ⊢
-  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, trivial, by omega,
-    ⟨2 * 2 ^ j, by omega, by omega⟩, by omega⟩
+  refine ⟨by lia, by lia, by lia, by lia, by lia, by lia, trivial, by lia,
+    ⟨2 * 2 ^ j, by lia, by lia⟩, by lia⟩
 
 end ConLecheX86.Hand.KeptTblEntry

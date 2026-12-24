@@ -168,7 +168,7 @@ theorem st_openPisH {cont : List H → H → RM Unit} : ∀ (acc : List H) (n : 
     refine st_bind (rd_viewE e) (fun v => ?_)
     split
     · refine st_bind (st_instListH _ _ _) (fun t => ?_)
-      exact Knot.st_withOpen (fun fv => st_openPisH (fv :: acc) n _ (i + 1) (fun a r => (hc a r).mono (by omega)))
+      exact Knot.st_withOpen (fun fv => st_openPisH (fv :: acc) n _ (i + 1) (fun a r => (hc a r).mono (by lia)))
     · exact st_guardFewH
 
 theorem st_guardRowsH {cont : List H → RM Unit} : ∀ (rows : List H) (k d : Nat) (e : H), (∀ rows, St (d + k) (cont rows)) → St d (guardRowsHF2 cont rows k d e)
@@ -179,7 +179,7 @@ theorem st_guardRowsH {cont : List H → RM Unit} : ∀ (rows : List H) (k d : N
     · exact hc _
     · exact st_guardFewH
   | rows, k + 1, d, e, hc => by
-    have hc' : ∀ rows, St (d + 1 + k) (cont rows) := fun r => (hc r).mono (by omega)
+    have hc' : ∀ rows, St (d + 1 + k) (cont rows) := fun r => (hc r).mono (by lia)
     rw [guardRowsHF2]
     refine st_bind (rd_viewE e) (fun v => ?_)
     split

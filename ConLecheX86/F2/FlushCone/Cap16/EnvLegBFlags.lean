@@ -64,7 +64,7 @@ theorem flags_of_post {st stc st2 : Store} {us0 us1 us2 : List (BitVec 32)} {P :
     have hspan : (q : Nat) + ent.node.units ≤ P :=
       ConLecheX86.Model.Store.TiledS2.no_straddle hwf hT q ent hent hlt
     have hu : u64At us2 (q + 4) = u64At us1 (q + 4) :=
-      ConLecheX86.Prove.Store.u64At_congr (fun m hm => h3 m (by simp only [Handle] at *; omega))
+      ConLecheX86.Prove.Store.u64At_congr (fun m hm => h3 m (by simp only [Handle] at *; lia))
     rw [hu, hdecl q v (by rw [hcn, if_pos hlt]; exact hs)]
   have hhigh : ∀ (q : Handle) (v : NodeN), st2.node? q = some (.n v) → ¬ ((q : Nat) < P) →
       u64At us2 (q + 4) = 0#64 ∧ stc.node? q = none := by
@@ -72,7 +72,7 @@ theorem flags_of_post {st stc st2 : Store} {us0 us1 us2 : List (BitVec 32)} {P :
     obtain ⟨ent, hent, hev⟩ := ConLecheX86.Prove.Env.entry_of_node? hq
     have h6 : 6 ≤ ent.node.units := by rw [hev]; exact six_le_units_n v
     have hsp : (q : Nat) + ent.node.units ≤ st2.top := (hwf2.span q ent hent).2
-    have hlt2 : (q : Nat) < st2.top := Nat.lt_of_lt_of_le (by omega) hsp
+    have hlt2 : (q : Nat) < st2.top := Nat.lt_of_lt_of_le (by lia) hsp
     exact ⟨(h4 q (Nat.le_of_not_lt hge) hlt2).1 (Or.inr (Or.inr ⟨v, hq⟩)), by rw [hcn, if_neg hge]⟩
   refine ⟨?_, ?_⟩
   · intro q v hq
@@ -90,7 +90,7 @@ theorem flags_of_post {st stc st2 : Store} {us0 us1 us2 : List (BitVec 32)} {P :
         rw [BitVec.toNat_ushiftRight]; rfl
       constructor
       · intro hc; simp at hc
-      · intro hc; exfalso; omega
+      · intro hc; exfalso; lia
 
 section
 

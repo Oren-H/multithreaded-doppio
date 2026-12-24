@@ -73,7 +73,7 @@ theorem ls_words {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : 
   obtain ⟨-, hs2⟩ := hspan
   have hlen : hs.length < 2 ^ 32 := by simpa [Node.fits] using hfit
   refine ⟨⟨st.resBit h, by rw [hd]; exact hhdr⟩, hf, ?_, ?_, hlen⟩ <;>
-    (try simp only [ConLecheX86.Model.Handle] at hs2 h2 h3 h4 ⊢) <;> omega
+    (try simp only [ConLecheX86.Model.Handle] at hs2 h2 h3 h4 ⊢) <;> lia
 
 omit [XHost] in
 /-- `MemLoop` with the frame at `r` (= the entry's stack pointer `- 56`). -/
@@ -126,10 +126,10 @@ theorem r_lmiss {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Pro
   obtain ⟨L, hL⟩ := Option.isSome_iff_exists.mp hdls
   obtain ⟨hs, hvl, -, -⟩ := ConLecheX86.Link.decodeLs_inv hL
   obtain ⟨-, ⟨hfl1, hfli⟩, hlw, hvs32, hlen32⟩ := ls_words hok hvl
-  have haw : s.regs.rax.toBitVec.toNat < x.img.us.length := by rw [hrax]; omega
-  have haw3 : s.regs.rax.toBitVec.toNat + 2 + 1 < x.img.us.length := by rw [hrax]; omega
-  have hsp' : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 56 := by rw [hsp]; bv_omega
-  have hfr : StackAt 56 t.regs.rsp.toBitVec := harea.guard (by omega)
+  have haw : s.regs.rax.toBitVec.toNat < x.img.us.length := by rw [hrax]; lia
+  have haw3 : s.regs.rax.toBitVec.toNat + 2 + 1 < x.img.us.length := by rw [hrax]; lia
+  have hsp' : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 56 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have hfr : StackAt 56 t.regs.rsp.toBitVec := harea.guard (by lia)
   have hfw : WrOK s.regs.rsp.toBitVec 64 := by rw [hsp]; exact hfr.2
   have hfr' : RdOK s.regs.rsp.toBitVec 64 := by rw [hsp]; exact hfr.1
   have hS : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hsa.1
@@ -140,7 +140,7 @@ theorem r_lmiss {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Pro
     apply BitVec.eq_of_toNat_eq
     rw [LiftGo.and_m16_toNat]
     simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-    omega
+    lia
   have hOK0 : LS.OK x t.regs.r14.toBitVec (LS.ofArgs x) := LS.OK.ofArgs hpp hsh htab hva
   rw [mem7_fr hsp, ← h15, ← h14, ofArgs_eq, limitCell_eq]
   xrunH hk
@@ -156,15 +156,15 @@ theorem r_lmiss {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Pro
     rw [eN] at hu2
     have hu1' : ¬ s.regs.rsp.toBitVec.toNat < x.lim.toNat := by
       intro h; simp only [BitVec.ult, decide_eq_false_iff_not] at hu1; exact hu1 h
-    have hneed64 : need < 2 ^ 64 := by omega
+    have hneed64 : need < 2 ^ 64 := by lia
     have hu2' : need ≤ s.regs.rsp.toBitVec.toNat - x.lim.toNat := by
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hu2
       rw [BitVec.toNat_sub, BitVec.toNat_ofNat] at hu2
-      omega
-    have hroom : x.lo.toNat + need ≤ s.regs.rsp.toBitVec.toNat := by omega
+      lia
+    have hroom : x.lo.toNat + need ≤ s.regs.rsp.toBitVec.toNat := by lia
     rw [stackCells_below hroom]
     refine exitS_carve (b := s.regs.rsp.toBitVec - BitVec.ofNat 64 need) (n := need) (k := need / 4)
-      (by xent) (by omega) (by omega) (fun cells hcl => ?_)
+      (by xent) (by lia) (by lia) (fun cells hcl => ?_)
     have hpos : 0 < hs.length := by
       cases hs with
       | nil =>
@@ -177,7 +177,7 @@ theorem r_lmiss {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Pro
       | cons a l => exact Nat.succ_pos _
     xcut (.el n vs hs need 0 cells (LS.ofArgs x) w2)
     · refine ⟨⟨?_, hsp, hbx, hbp, h12, h14, h15, hdf, hkept, hF, hlimt, hmiss, hv, hlpv, hlx, hvl, hlen32, hneed,
-        by omega, hpos, by omega, ?_, ?_, rfl⟩, ?_, ?_, hOK0⟩
+        by lia, hpos, by lia, ?_, ?_, rfl⟩, ?_, ?_, hOK0⟩
       · rw [eN, hsp]; rfl
       · show u64At x.img.us (s.regs.rax.toBitVec.toNat + 2) = BitVec.ofNat 64 hs.length
         rw [hrax, hfl1]
@@ -185,7 +185,7 @@ theorem r_lmiss {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Pro
         rw [h15, show s.regs.rax.toBitVec = BitVec.ofNat 64 vs by rw [← hrax]; simp]
         apply BitVec.eq_of_toNat_eq
         simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-        omega
+        lia
       · simp only [List.take_zero, List.map_nil]; exact lvsX_nil _
       · intro r hr; simp at hr
     · rw [memLoop_fr hsp, ← h15, ← h14, ofArgs_eq]

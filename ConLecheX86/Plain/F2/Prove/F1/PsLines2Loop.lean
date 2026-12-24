@@ -42,7 +42,7 @@ variable {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop} {room 
 theorem gen_at (hj : j < x.ls.length) (post : MachineState → Prop) :
     GenH LG room dc x R ra t j p q ((cuts LG room dc x R ra t).Tgt post (10 * (x.ls.length - j) + 1008)) := fun g s hL hm =>
   Runs.done (Or.inr ⟨.gen j p q g, rfl, ⟨⟨hL.norm, hj⟩, hm⟩, by
-    show 10 * (x.ls.length - j) + 1006 < 10 * (x.ls.length - j) + 1008; omega⟩)
+    show 10 * (x.ls.length - j) + 1006 < 10 * (x.ls.length - j) + 1008; lia⟩)
 
 /-- A give-up as an outcome of the call. -/
 theorem give_at (C : Cuts (Cut V W)) (d n : Nat) :
@@ -54,7 +54,7 @@ theorem made_at (post : MachineState → Prop) :
     MadeH LG room dc x R ra t j p q ((cuts LG room dc x R ra t).Tgt post (10 * (x.ls.length - j) + 1008)) :=
   fun g e h p' q' s hC hM hb ha hP hcnt hm =>
   Runs.done (Or.inr ⟨.made j p q g e h p' q', rfl, ⟨⟨hC, hM, hb, ha, hP, hcnt⟩, hm⟩, by
-    show 10 * (x.ls.length - j) + 1005 < 10 * (x.ls.length - j) + 1008; omega⟩)
+    show 10 * (x.ls.length - j) + 1005 < 10 * (x.ls.length - j) + 1008; lia⟩)
 
 end
 

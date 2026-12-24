@@ -58,7 +58,7 @@ theorem lo_unitU {us : List (BitVec 32)} {j a b : Nat} (hf : u64At us j = pack a
   have := (us.getD j 0).isLt
   have := (us.getD (j + 1) 0).isLt
   rw [show (0#32 : BitVec 32) = 0 from rfl]
-  omega
+  lia
 
 /-- The high unit of a packed field (`movl 12(%r15,%rsi,4)` on an fvar's type: unit `h + 3`). -/
 theorem hi_unitU {us : List (BitVec 32)} {j a b : Nat} (hf : u64At us j = pack a b) (ha : a < 2 ^ 32)
@@ -68,7 +68,7 @@ theorem hi_unitU {us : List (BitVec 32)} {j a b : Nat} (hf : u64At us j = pack a
   have := (us.getD j 0).isLt
   have := (us.getD (j + 1) 0).isLt
   rw [show (0#32 : BitVec 32) = 0 from rfl]
-  omega
+  lia
 
 variable (T : TierI)
 

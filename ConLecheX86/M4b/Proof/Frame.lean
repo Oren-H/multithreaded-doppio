@@ -104,23 +104,23 @@ section Frame
 def rangeCut (n : Nat) : Nat := min n (2 ^ 29 + 1)
 
 theorem rangeCut_le {a b c : Nat} (h : rangeCut a = rangeCut b) (hc : c ≤ 2 ^ 29) : a ≤ c ↔ b ≤ c := by
-  unfold rangeCut at h; omega
+  unfold rangeCut at h; lia
 
 theorem rangeCut_max {a b a' b' : Nat} (h : rangeCut a = rangeCut a') (h' : rangeCut b = rangeCut b') : rangeCut (max a b) = rangeCut (max a' b') := by
-  unfold rangeCut at *; omega
+  unfold rangeCut at *; lia
 
 theorem numIn_nil_ge {h k : Nat} (hk : 2 ^ 29 ≤ k) : 2 ^ 29 ≤ Store.numIn [] h k := by
   unfold Store.numIn
   rw [if_neg (Nat.not_lt.mpr hk)]
   simp only [List.idxOf?_nil]
-  omega
+  lia
 
 theorem rangeCut_numIn {ctx : List Handle} (hctx : ctx = []) (h k : Nat) : rangeCut (k + 1) = rangeCut (Store.numIn ctx h k + 1) := by
   subst hctx
   by_cases hk : k < 2 ^ 29
   · rw [Store.numIn_nil hk]
   · have := numIn_nil_ge (h := h) (Nat.le_of_not_lt hk)
-    unfold rangeCut; omega
+    unfold rangeCut; lia
 
 /-- A number below `2 ^ 29` is the node's exactly where it is the variable's. -/
 theorem numIn_eq_iff {ctx : List Handle} (hctx : ctx = []) {h k c : Nat} (hc : c < 2 ^ 29) : Store.numIn ctx h k = c ↔ k = c := by
@@ -128,7 +128,7 @@ theorem numIn_eq_iff {ctx : List Handle} (hctx : ctx = []) {h k c : Nat} (hc : c
   by_cases hk : k < 2 ^ 29
   · rw [Store.numIn_nil hk]
   · have := numIn_nil_ge (h := h) (Nat.le_of_not_lt hk)
-    omega
+    lia
 
 variable {σ : Type} [IndCtx σ] [IndLaw σ]
 

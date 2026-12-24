@@ -44,8 +44,8 @@ theorem SideOK.pa {p : PinP} {st : Store} {img : StoreImg2} {ws : List (BitVec 6
   obtain ⟨h0, -, hb, -⟩ := hrec
   rw [hn] at hb
   rcases hpool.2.1 with hz | ⟨-, hle, -⟩
-  · rw [hz] at hb; simp only [poolRec0] at h0; omega
-  · simp only [poolLimit] at hle; simp only [poolWordsN]; omega
+  · rw [hz] at hb; simp only [poolRec0] at h0; lia
+  · simp only [poolLimit] at hle; simp only [poolWordsN]; lia
 
 variable [XHost] {V : Tables2} {p : PinP}
 

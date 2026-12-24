@@ -67,7 +67,7 @@ theorem go_meets_of_arms {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCo
     (goC V dm dd).Meets dd (Kraken.Labels.label! "ib_replace_fvars_go") := by
   rcases Nat.lt_or_ge dd (2 ^ 64) with hdd | hdd
   · intro x R ra t hcall hargs hacc hstk
-    have hmem := sysv_call_heap (by omega) hcall
+    have hmem := sysv_call_heap (by lia) hcall
     obtain ⟨hal, hdf, _⟩ := hcall
     exact (ConLecheX86.F2.Prove.F11.Rfv.GoM.cuts V dm dd x R ra t).runs_label (fun
       | .entry => r_entry hk V dm dd x R ra t

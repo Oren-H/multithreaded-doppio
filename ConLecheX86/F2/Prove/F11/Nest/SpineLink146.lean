@@ -101,7 +101,7 @@ theorem numArgsS_of_getAppArgsI {σ : RState} (hwf : σ.store.WF) :
             rw [numArgsS_app hv hf, ih]
             congr 1
             simp only [List.length_append, List.length_cons, List.length_nil]
-            omega
+            lia
           · have hna : ∀ f a, v ≠ .app f a := fun f a e => hap ⟨f, a, e⟩
             obtain ⟨tg, ht, hne⟩ := tagOf_otherI hI hv hna
             rw [show fuel + 1 = fuel.succ from rfl, @getAppArgs.eq_2 RState I,
@@ -128,6 +128,6 @@ theorem getAppArgs_len_lt (T : ConLecheX86.F2.Prove.F11.TierI) {σ σ' : RState}
   have he : e < 2 ^ 32 := ConLecheX86.Prove.F7.LiveE.lt32 hwf (liveE_of_numArgsS hk)
   have hle := ConLecheX86.Prove.F11.G4.P2.numArgsS_le (st := σ.store) (e + 1) (Nat.lt_succ_self e) hk
   simp only [Handle] at he hle ⊢
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.F11.Nest.SpineLink146

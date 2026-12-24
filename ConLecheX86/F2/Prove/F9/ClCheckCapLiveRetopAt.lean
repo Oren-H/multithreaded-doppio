@@ -68,7 +68,7 @@ theorem liveRetopAt_the (M : LMap) (rd : ConLecheX86.Model.Parse.LineReader)
       fun h x hx => ConLecheX86.Model.Store.nodes_of_node? ((hnode h).trans (ConLecheX86.Model.Store.node?_of_nodes hx))
     refine (h1 h2).keep (P := σ.core.store.top) (fun h _ => hnode h) (Nat.le_add_right _ _) (fun u hu hp hl hr => ?_) he (Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right e.node.units_pos) hspan.2)
     show ((g.w.img.us ++ wt).getD u 0).toNat % 256 = 0
-    rw [List.getD_eq_getElem?_getD, List.getElem?_append_left (by omega), ← List.getD_eq_getElem?_getD]
+    rw [List.getD_eq_getElem?_getD, List.getElem?_append_left (by lia), ← List.getD_eq_getElem?_getD]
     obtain ⟨h, x, hx, hu2⟩ := hl
     obtain ⟨x2, hx2⟩ := hr
     obtain ⟨y, hy, hy2⟩ := hback h x hx
@@ -85,7 +85,7 @@ theorem liveRetopAt_the (M : LMap) (rd : ConLecheX86.Model.Parse.LineReader)
   have h2 := hR.cap
   have h3 := hR.limit
   have h4 := hR.words
-  have hle : σ.core.store.top ≤ 4294967296 := by omega
+  have hle : σ.core.store.top ≤ 4294967296 := by lia
   have h64 : σ.core.store.top < 2 ^ 64 := Nat.lt_of_le_of_lt hle (by decide)
   show h < (movedG F11 Front M Ln g wt).o.2.promoTop.toNat
   unfold movedG

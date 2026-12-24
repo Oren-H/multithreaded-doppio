@@ -27,18 +27,18 @@ theorem QRep.next (h : QRep M st ws b p (v :: Q) up k) : qIx Q up k < 31 ∧ VRe
     obtain ⟨h1, h2⟩ := h
     rw [List.length_cons] at h1
     refine ⟨?_, h2 0 (Nat.zero_lt_succ _), ?_, fun i hi => ?_⟩
-    · show k < 31; omega
-    · omega
-    · have := h2 (i + 1) (by rw [List.length_cons]; omega)
-      rw [show k + (i + 1) = k + 1 + i by omega] at this
+    · show k < 31; lia
+    · lia
+    · have := h2 (i + 1) (by rw [List.length_cons]; lia)
+      rw [show k + (i + 1) = k + 1 + i by lia] at this
       exact this
   | false =>
     obtain ⟨h1, h2⟩ := h
     rw [List.length_cons] at h1
-    refine ⟨?_, h2 0 (Nat.zero_lt_succ _), by omega, fun i hi => ?_⟩
-    · show Q.length < 31; omega
-    · have := h2 (i + 1) (by rw [List.length_cons]; omega)
-      have e : (v :: Q).length - 1 - (i + 1) = Q.length - 1 - i := by rw [List.length_cons]; omega
+    refine ⟨?_, h2 0 (Nat.zero_lt_succ _), by lia, fun i hi => ?_⟩
+    · show Q.length < 31; lia
+    · have := h2 (i + 1) (by rw [List.length_cons]; lia)
+      have e : (v :: Q).length - 1 - (i + 1) = Q.length - 1 - i := by rw [List.length_cons]; lia
       rw [e] at this
       exact this
 
@@ -49,20 +49,20 @@ theorem qReg {r d : BitVec 64} (hr : r = if up then BitVec.ofNat 64 k else BitVe
   | true =>
     simp only [qIx, if_true] at hk hr hd ⊢
     subst hr hd
-    exact ⟨by rw [BitVec.toNat_ofNat]; omega, by rw [BitVec.ofNat_add, BitVec.add_comm]⟩
+    exact ⟨by rw [BitVec.toNat_ofNat]; lia, by rw [BitVec.ofNat_add, BitVec.add_comm]⟩
   | false =>
     simp only [qIx, Bool.false_eq_true, if_false, List.length_cons] at hk hr hd ⊢
     subst hr hd
-    have e : BitVec.ofNat 64 (Q.length + 1) - 1#64 = BitVec.ofNat 64 Q.length := by rw [BitVec.ofNat_add]; bv_omega
+    have e : BitVec.ofNat 64 (Q.length + 1) - 1#64 = BitVec.ofNat 64 Q.length := by rw [BitVec.ofNat_add]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     rw [e]
-    exact ⟨by rw [BitVec.toNat_ofNat]; omega, by bv_omega⟩
+    exact ⟨by rw [BitVec.toNat_ofNat]; lia, by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)⟩
 
 /-- **The questions stay** where the area's words that they read stay, in a store that has grown. -/
 theorem QRep.keep {st' : Store} {ws' : List (BitVec 64)} {p' : Nat} (h : QRep M st ws b p Q up k) (hx : LKeep st st') (hp : p ≤ p')
     (he : ∀ i, 5 ≤ i → i < p → ws'.getD i 0#64 = ws.getD i 0#64) (hf : ∀ i, b ≤ i → ws'.getD i 0#64 = ws.getD i 0#64) : QRep M st' ws' b p' Q up k := by
   cases up with
-  | true => exact ⟨h.1, fun i hi => by rw [hf _ (by omega)]; exact ((h.2 i hi).keep hx he).mono hp⟩
-  | false => exact ⟨h.1, fun i hi => by rw [hf _ (by omega)]; exact ((h.2 i hi).keep hx he).mono hp⟩
+  | true => exact ⟨h.1, fun i hi => by rw [hf _ (by lia)]; exact ((h.2 i hi).keep hx he).mono hp⟩
+  | false => exact ⟨h.1, fun i hi => by rw [hf _ (by lia)]; exact ((h.2 i hi).keep hx he).mono hp⟩
 
 /-- `cmpq 14336(%rbp), %r11`: no head is allowed below this one. -/
 theorem frame_last {A : BitVec 64} {lv : Nat} (hl : lv ≤ maskLevels) : A + 14336#64 = frameP A lv ↔ lv = 0 := by
@@ -75,7 +75,7 @@ theorem frame_last {A : BitVec 64} {lv : Nat} (hl : lv ≤ maskLevels) : A + 143
       simpa [BitVec.add_comm A, BitVec.add_sub_cancel] using this
     have h2 := congrArg BitVec.toNat h1
     simp only [BitVec.toNat_ofNat] at h2
-    omega
+    lia
   · rintro rfl; rfl
 
 theorem frameP_succ (A : BitVec 64) (lv : Nat) : frameP A (lv + 1) - 256#64 = frameP A lv ∧ frameP A lv + 256#64 = frameP A (lv + 1) := by
@@ -83,7 +83,7 @@ theorem frameP_succ (A : BitVec 64) (lv : Nat) : frameP A (lv + 1) - 256#64 = fr
     unfold frameP frameAt
     rw [BitVec.add_assoc, show (256#64 : BitVec 64) = BitVec.ofNat 64 256 from rfl, BitVec.ofNat_add_ofNat]; congr 2
   rw [e]
-  exact ⟨by bv_omega, rfl⟩
+  exact ⟨by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), rfl⟩
 
 end
 
@@ -103,7 +103,7 @@ theorem r_ql (g : St (KView.withEnv W)) (w : MW) (Q : List MV) (up : Bool) (kk :
   have hr4 : RdOK (s.regs.rbp.toBitVec + 32#64) 8 := h4.rd hP.rd (by decide)
   have hM := hS.area.row.2.2
   have h32 := hP.lt32
-  have hn5 : 5 + w.nx < 2048 := by have h1 := hS.area.nx.2; have h2 : maskEnvCap = 1787 := rfl; omega
+  have hn5 : 5 + w.nx < 2048 := by have h1 := hS.area.nx.2; have h2 : maskEnvCap = 1787 := rfl; lia
   cases Q with
   | nil =>
     have hz : s.regs.r13.toBitVec.ult 1#64 = true := by rw [BitVec.ult, h13]; rfl
@@ -120,19 +120,19 @@ theorem r_ql (g : St (KView.withEnv W)) (w : MW) (Q : List MV) (up : Bool) (kk :
       rw [BitVec.toNat_sub, h13, List.length_cons]
       have : Q.length < 31 := by
         cases up with
-        | true => have := hQ.1; rw [List.length_cons] at this; omega
-        | false => have := hQ.1; rw [List.length_cons] at this; omega
-      simp only [BitVec.toNat_ofNat]; omega
+        | true => have := hQ.1; rw [List.length_cons] at this; lia
+        | false => have := hQ.1; rw [List.length_cons] at this; lia
+      simp only [BitVec.toNat_ofNat]; lia
     obtain ⟨hix, hv, hQ'⟩ := hQ.next
     obtain ⟨hbn, hbx'⟩ := qReg hbx h12 hix
     have h12' := h12
     have hat : AtW x.a.A (g.ws.getD 4 0#64 + s.regs.rbx.toBitVec * 8#64) (frameAt lv + qIx Q up kk) 0 := by
-      have := frame_at x.a.A hS.area.lv (i := qIx Q up kk) (by omega)
+      have := frame_at x.a.A hS.area.lv (i := qIx Q up kk) (by lia)
       rw [hS.frame]
       refine ⟨?_, this.lt, this.c8⟩
       rw [← this.eq]; congr 1
       apply BitVec.eq_of_toNat_eq
-      rw [BitVec.toNat_mul, hbn, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_mul, hbn, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia
     have hrat : RdOK (g.ws.getD 4 0#64 + s.regs.rbx.toBitVec * 8#64) 8 := hat.rd hP.rd (by decide)
     have hbit := hv.bit hM hn5 h32
     have hlo := hv.lo hM hn5 h32
@@ -152,7 +152,7 @@ theorem r_ql (g : St (KView.withEnv W)) (w : MW) (Q : List MV) (up : Bool) (kk :
         · xcut (.ql g w Q up (kk + 1))
           · exact ⟨hP.same, hS, h13', hQ', hbx', h12', hE⟩
           · simp only [Cut.mem, MemF]; exact hm
-          · show 8 + 2 * Q.length < 8 + 2 * (Q.length + 1); omega
+          · show 8 + 2 * Q.length < 8 + 2 * (Q.length + 1); lia
         · rename_i h; rw [hmsb'] at h; exact absurd h (by decide)
       | true =>
         have hmsb' : (g.ws.getD (frameAt lv + qIx Q up kk) 0#64).msb = true := hmsb
@@ -175,17 +175,17 @@ theorem r_ql (g : St (KView.withEnv W)) (w : MW) (Q : List MV) (up : Bool) (kk :
               rw [BitVec.toNat_setWidth, hlo]; exact Nat.mod_eq_of_lt (Nat.lt_trans ht32 (by decide))
             have henv : BitVec.setWidth 64 (BitVec.setWidth 32 (g.ws.getD (frameAt lv + qIx Q up kk) 0#64 >>> 32) &&& 2147483647#32) = BitVec.ofNat 64 (8 * top) := by
               apply BitVec.eq_of_toNat_eq
-              rw [BitVec.toNat_setWidth, hXc, cloW_env ht32 (by omega), BitVec.toNat_ofNat]
+              rw [BitVec.toNat_setWidth, hXc, cloW_env ht32 (by lia), BitVec.toNat_ofNat]
             rw [henv]
             xcut (.qin g w t' V' Q up (kk + 1) top)
             · exact ⟨hP.same, hS, h13', hQ', hbx', h12', hlo', rfl, hS.frame, hl0, hlb, htop, hER, hE⟩
             · simp only [Cut.mem, MemF]; exact hm
-            · show 9 + 2 * Q.length < 8 + 2 * (Q.length + 1); omega
+            · show 9 + 2 * Q.length < 8 + 2 * (Q.length + 1); lia
           · rename_i h; rw [h] at hne; exact absurd hne (by decide)
     | hole j =>
       obtain ⟨hj, hX⟩ := hv.hole_inv
       have hmsb' : (g.ws.getD (frameAt lv + qIx Q up kk) 0#64).msb = true := hmsb
-      have hj16 : j < 16 := by omega
+      have hj16 : j < 16 := by lia
       have hz2 : BitVec.setWidth 32 (g.ws.getD (frameAt lv + qIx Q up kk) 0#64) = 0#32 := BitVec.eq_of_toNat_eq hlo
       xstep 5
       · rename_i h; rw [hmsb'] at h; exact absurd h (by decide)
@@ -216,7 +216,7 @@ theorem r_ql (g : St (KView.withEnv W)) (w : MW) (Q : List MV) (up : Bool) (kk :
         · refine ⟨hP.same, hS, h13', hQ', hbx', h12', ?_⟩
           rw [ask_in hm1] at hE; exact hE
         · simp only [Cut.mem, MemF]; exact hm
-        · show 8 + 2 * Q.length < 8 + 2 * (Q.length + 1); omega
+        · show 8 + 2 * Q.length < 8 + 2 * (Q.length + 1); lia
       · rename_i h
         have hm1 := hT.1 h
         xstep 4
@@ -229,7 +229,7 @@ theorem r_ql (g : St (KView.withEnv W)) (w : MW) (Q : List MV) (up : Bool) (kk :
           xcut (.no g w)
           · exact ⟨hP.same, hS.wait_no, hE⟩
           · simp only [Cut.mem, MemF]; exact hm
-          · show 2 < 8 + 2 * (Q.length + 1); omega
+          · show 2 < 8 + 2 * (Q.length + 1); lia
         · rename_i h6
           have hl6 : w.row.length ≠ maskRow := by
             intro h7
@@ -251,14 +251,14 @@ theorem r_ql (g : St (KView.withEnv W)) (w : MW) (Q : List MV) (up : Bool) (kk :
             · obtain ⟨k1, k2, k3, k4⟩ := hS.kept
               refine ⟨by rw [List.length_set]; exact k1, ?_, fun i h5 h6 => ?_, fun i h5 => ?_⟩
               · rw [getD_set_ne _ (by decide)]; exact k2
-              · rw [getD_set_ne _ (by omega)]; exact k3 i h5 h6
-              · rw [getD_set_ne _ (by unfold frameAt at h5; omega)]; exact k4 i h5
-            · refine hQ'.keep (LKeep.refl _) (Nat.le_refl _) (fun i h5 _ => getD_set_ne _ (by omega)) fun i h5 => getD_set_ne _ (by unfold frameAt at h5; omega)
+              · rw [getD_set_ne _ (by lia)]; exact k3 i h5 h6
+              · rw [getD_set_ne _ (by unfold frameAt at h5; lia)]; exact k4 i h5
+            · refine hQ'.keep (LKeep.refl _) (Nat.le_refl _) (fun i h5 _ => getD_set_ne _ (by lia)) fun i h5 => getD_set_ne _ (by unfold frameAt at h5; lia)
           · show m ⊨ MemF _ x R ra t _ s.regs.rsp.toBitVec
             rw [← hN]
             simp only [MemF, noteE]
             xsep hm
-          · show 8 + 2 * Q.length < 8 + 2 * (Q.length + 1); omega
+          · show 8 + 2 * Q.length < 8 + 2 * (Q.length + 1); lia
 
 end Regions
 

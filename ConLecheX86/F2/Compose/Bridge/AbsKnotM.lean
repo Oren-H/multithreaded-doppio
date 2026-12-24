@@ -119,17 +119,17 @@ theorem fix1_ofM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : ConLecheX86.
     · rw [hdi]; exact (ConLecheX86.F2.Prove.Store.MkApp.kid_facts2 hso (by rw [hE]; rfl)).2.2
     · rw [hdi, hE]; rfl
     · show 48 + dm ≤ y.lim.toNat
-      omega
+      lia
     · show 32 ≤ t.noMem.regs.rsp.toBitVec.toNat
       have : t.noMem.regs.rsp.toBitVec.toNat = y.lo.toNat + (dd + 32) := hsp
-      omega
+      lia
     · intro _
       show t.noMem.regs.rsp.toBitVec.toNat + 16 + dm ≤ dd + y.lim.toNat
       have : t.noMem.regs.rsp.toBitVec.toNat = y.lo.toNat + (dd + 32) := hsp
-      omega
+      lia
     · show y.lo.toNat + (dd + 32) ≤ t.noMem.regs.rsp.toBitVec.toNat
       have : t.noMem.regs.rsp.toBitVec.toNat = y.lo.toNat + (dd + 32) := hsp
-      omega
+      lia
   ·
     refine ⟨⟨?_, ?_, ?_⟩, harea⟩
     · show StoreAcc2 t.noMem.regs.r15.toBitVec t.noMem.regs.r14.toBitVec y.x.img
@@ -182,6 +182,6 @@ theorem abs1I_of_nativeM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : ConL
   exact fix1_ofM M L (nd := nd) a.σ.store a.x.tv hdm
     (meets_area (hn a.σ.store a.x.tv (t.regs.rsp.toBitVec.toNat - a.lo.toNat - 32))) a R ra t hcall
     ⟨hargs, show t.regs.rsp.toBitVec.toNat = a.lo.toNat + (t.regs.rsp.toBitVec.toNat - a.lo.toNat - 32 + 32) by
-      omega, rfl, rfl⟩ hacc hstk
+      lia, rfl, rfl⟩ hacc hstk
 
 end ConLecheX86.F2.Compose.Bridge.AbsKnotM

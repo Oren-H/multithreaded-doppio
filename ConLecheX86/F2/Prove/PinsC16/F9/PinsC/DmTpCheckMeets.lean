@@ -56,7 +56,7 @@ theorem dm_tp_check_meets_code {k : Nat} (hk : XInfixAt code k) (T : Tables2) (W
     (hD : (defeqDCR A).Meets 0 (Kraken.Labels.label! "defeq")) :
     (dmTpCheckCR A W).Meets 0 (Kraken.Labels.label! "dm_tp_check") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts2 A W x R ra t).runs_label (fun
     | .entry => r_entry A hk T W hP hV x R ra t

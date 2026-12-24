@@ -86,12 +86,12 @@ theorem wpS_callKJ {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Machin
   have hsp := ConLecheX86.Prove.F7.callEntry_rsp s 0
   have hrl := s.regs.rsp.toBitVec.isLt
   have hsub : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hsplit : memRegion y.lo (s.regs.rsp.toBitVec.toNat - y.lo.toNat) =
       memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗
         memRegion y.lo ((s.regs.rsp.toBitVec - 8#64).toNat - y.lo.toNat) := by
-    rw [memRegion_split_below (n := 8) (by omega), hsub]
-  refine wpS_callR' htgt hc (x := y) (F := F) (D := 8) (by omega) (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
+    rw [memRegion_split_below (n := 8) (by lia), hsub]
+  refine wpS_callR' htgt hc (x := y) (F := F) (D := 8) (by lia) (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
   ·
     refine SepProp.entails_trans hmem ?_
     show _ ⊢ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 8) 8 ∗
@@ -104,7 +104,7 @@ theorem wpS_callKJ {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Machin
     refine ⟨⟨?_, ?_, hregs, hrep, hn, htop, hlo, ?_⟩, hxf⟩
     · rw [ConLecheX86.Prove.F7.callEntry_r14]; exact h14
     · rw [ConLecheX86.Prove.F7.callEntry_r15]; exact h15
-    · rw [hsp, hsub]; omega
+    · rw [hsp, hsub]; lia
   ·
     intro s' _
     intro mm hmm
@@ -114,7 +114,7 @@ theorem wpS_callKJ {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Machin
     dsimp only at hh1
     rw [sepConj_assoc (⌜_⌝), sepConj_pure_left_comm, pure_sepConj] at hh1
     obtain ⟨⟨hm, hres, hrep', hgeom, hext, hφ, hext_pk⟩, hh1⟩ := hh1
-    refine hret s' v σ' x' φ' hm hres hrep' hgeom hext (by omega) hφ hext_pk mm ⟨hh, ?_, hh2⟩
+    refine hret s' v σ' x' φ' hm hres hrep' hgeom hext (by lia) hφ hext_pk mm ⟨hh, ?_, hh2⟩
     have e : (callEntry s 0).regs.rsp.toBitVec = s.regs.rsp.toBitVec - 8#64 := hsp
     rw [e] at hh1
     refine (show _ ⊢ _ from ?_) hh hh1
@@ -129,7 +129,7 @@ theorem wpS_callKJ {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Machin
     rw [hsp]; exact harea
   ·
     show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
-    exact StackArea.guard (slack := 0) harea (by have := harea.1; omega)
+    exact StackArea.guard (slack := 0) harea (by have := harea.1; lia)
 
 /-- **`unfold_whnf_c` with a limit, at rank `n`**, at the entries where the head of `e` is unfoldable; `nu`: the bytes below `rsp` that the routine and its
 calls before a room test use. -/

@@ -88,11 +88,11 @@ theorem roomOK_alloc {b t l : BitVec 64} {n : Nat} (h : IbRoomOK b t l) (hn : n 
   have ht : (t + BitVec.ofNat 64 n).toNat = t.toNat + n := by
     rw [BitVec.toNat_add, BitVec.toNat_ofNat]
     have := h.le2
-    rw [Nat.mod_eq_of_lt (a := n) (by omega), Nat.mod_eq_of_lt (by omega)]
+    rw [Nat.mod_eq_of_lt (a := n) (by lia), Nat.mod_eq_of_lt (by lia)]
   refine ⟨⟨?_, ?_, ?_, h.al_lim⟩, ht⟩ <;> rw [ht]
-  · have := h.le1; omega
-  · have := h.le2; omega
-  · have := h.al_top; omega
+  · have := h.le1; lia
+  · have := h.le2; lia
+  · have := h.al_top; lia
 
 /-! ## Closing the opened views again -/
 

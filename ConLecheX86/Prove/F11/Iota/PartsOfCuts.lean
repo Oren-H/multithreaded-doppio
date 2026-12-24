@@ -46,16 +46,16 @@ theorem frame9 {lo r : BitVec 64} (h : lo.toNat + 72 ≤ r.toNat) :
   have hr := r.isLt
   rw [memRegion_split_below (n := 72) h]
   have e1 : r - BitVec.ofNat 64 72 = r - 72#64 := rfl
-  have e2 : r - 72#64 + 8#64 = r - 64#64 := by bv_omega
-  have e3 : r - 64#64 + 8#64 = r - 56#64 := by bv_omega
-  have e4 : r - 56#64 + 8#64 = r - 48#64 := by bv_omega
-  have e5 : r - 48#64 + 8#64 = r - 40#64 := by bv_omega
-  have e6 : r - 40#64 + 8#64 = r - 32#64 := by bv_omega
-  have e7 : r - 32#64 + 8#64 = r - 24#64 := by bv_omega
-  have e8 : r - 24#64 + 8#64 = r - 16#64 := by bv_omega
-  have e9 : r - 16#64 + 8#64 = r - 8#64 := by bv_omega
+  have e2 : r - 72#64 + 8#64 = r - 64#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : r - 64#64 + 8#64 = r - 56#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : r - 56#64 + 8#64 = r - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : r - 48#64 + 8#64 = r - 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e6 : r - 40#64 + 8#64 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e7 : r - 32#64 + 8#64 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e8 : r - 24#64 + 8#64 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e9 : r - 16#64 + 8#64 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e10 : r.toNat - 72 - lo.toNat = (r - 72#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e1, e10, sp8 (r - 72#64) 64 (by decide), e2, sp8 (r - 64#64) 56 (by decide), e3,
     sp8 (r - 56#64) 48 (by decide), e4, sp8 (r - 48#64) 40 (by decide), e5, sp8 (r - 40#64) 32 (by decide), e6,
     sp8 (r - 32#64) 24 (by decide), e7, sp8 (r - 24#64) 16 (by decide), e8, sp8 (r - 16#64) 8 (by decide), e9]

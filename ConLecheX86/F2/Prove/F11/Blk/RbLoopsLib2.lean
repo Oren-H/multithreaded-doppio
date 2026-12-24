@@ -51,12 +51,12 @@ theorem words32RO_slice (a : BitVec 64) (vs : List (BitVec 32)) (i n : Nat) (h :
     (a ↦₃₂ᵣ* vs) = (a ↦₃₂ᵣ* vs.take i) ∗ ((a + BitVec.ofNat 64 (4 * i)) ↦₃₂ᵣ* (vs.drop i).take n) ∗
       ((a + BitVec.ofNat 64 (4 * (i + n))) ↦₃₂ᵣ* vs.drop (i + n)) := by
   have e1 := words32RO_append a (vs.take i) (vs.drop i)
-  rw [List.take_append_drop, List.length_take_of_le (by omega)] at e1
+  rw [List.take_append_drop, List.length_take_of_le (by lia)] at e1
   have e2 := words32RO_append (a + BitVec.ofNat 64 (4 * i)) ((vs.drop i).take n) ((vs.drop i).drop n)
-  rw [List.take_append_drop, List.length_take_of_le (by simp; omega), List.drop_drop] at e2
+  rw [List.take_append_drop, List.length_take_of_le (by simp; lia), List.drop_drop] at e2
   rw [e1, e2]
   have e3 : a + BitVec.ofNat 64 (4 * i) + BitVec.ofNat 64 (4 * n) = a + BitVec.ofNat 64 (4 * (i + n)) := by
-    rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; omega
+    rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; lia
   rw [e3]
 
 /-- **A copy of a run of a read-only u32 list**, the list staying whole. -/
@@ -122,18 +122,18 @@ theorem halves_lps {ws : List (BitVec 64)} {top l : Nat} {lps : List Handle}
     ((halves ws).drop (2 * l)).take (lps.length + 1) = BitVec.ofNat 32 lps.length :: lpsCells lps := by
   have h1 := h.1
   simp only [F1.Decl.lpsWords] at h1
-  have hlen : 2 * l + (lps.length + 1) ≤ (halves ws).length := by rw [halves_length]; omega
+  have hlen : 2 * l + (lps.length + 1) ≤ (halves ws).length := by rw [halves_length]; lia
   apply List.ext_getElem
-  · simp only [List.length_take, List.length_drop, List.length_cons, lpsCells_length]; omega
+  · simp only [List.length_take, List.length_drop, List.length_cons, lpsCells_length]; lia
   · intro n h1' h2'
     have hn : 2 * l + n < (halves ws).length := by
-      simp only [List.length_take, List.length_drop] at h1'; omega
+      simp only [List.length_take, List.length_drop] at h1'; lia
     rw [List.getElem_take, List.getElem_drop, halves_getElem ws l n hn]
     cases n with
     | zero => simp only [List.getElem_cons_zero]; rw [h.2.1]
     | succ k =>
       simp only [List.getElem_cons_succ, lpsCells, List.getElem_map]
-      have hk : k < lps.length := by simp at h2'; omega
+      have hk : k < lps.length := by simp at h2'; lia
       rw [h.2.2 k hk]
 
 /-- The list's cells, count first. -/
@@ -151,9 +151,9 @@ theorem lps_take (b : Blk) {L : BitVec 64} {lps : List Handle} (h : b.LpsL L lps
   simp only [F1.Decl.lpsWords] at h1
   rw [wordsRO_halves]
   have := ro32_take b.bb (halves b.bw) (2 * l) (lpsList lps)
-    (by simp only [lpsList, List.length_cons, lpsCells_length, halves_length]; omega)
+    (by simp only [lpsList, List.length_cons, lpsCells_length, halves_length]; lia)
     (by simp only [lpsList, List.length_cons, lpsCells_length]; exact hs)
-  rwa [show 4 * (2 * l) = 8 * l by omega] at this
+  rwa [show 4 * (2 * l) = 8 * l by lia] at this
 
 /-- **A copy of a list of BLOCK given back.** -/
 theorem lps_give (b : Blk) {L : BitVec 64} {lps : List Handle} (h : b.LpsL L lps) (htop : b.top ≤ b.bw.length) :
@@ -164,9 +164,9 @@ theorem lps_give (b : Blk) {L : BitVec 64} {lps : List Handle} (h : b.LpsL L lps
   simp only [F1.Decl.lpsWords] at h1
   rw [wordsRO_halves]
   have := ro32_give b.bb (halves b.bw) (2 * l) (lpsList lps)
-    (by simp only [lpsList, List.length_cons, lpsCells_length, halves_length]; omega)
+    (by simp only [lpsList, List.length_cons, lpsCells_length, halves_length]; lia)
     (by simp only [lpsList, List.length_cons, lpsCells_length]; exact hs)
-  rwa [show 4 * (2 * l) = 8 * l by omega] at this
+  rwa [show 4 * (2 * l) = 8 * l by lia] at this
 
 /-- The list's address is readable: `4 (|lps| + 1)` bytes from `L` inside BLOCK. -/
 theorem lps_rd [XHost] (b : Blk) {L : BitVec 64} {lps : List Handle} (h : b.LpsL L lps)
@@ -175,7 +175,7 @@ theorem lps_rd [XHost] (b : Blk) {L : BitVec 64} {lps : List Handle} (h : b.LpsL
   obtain ⟨l, rfl, hl⟩ := h
   have h1 := hl.1
   simp only [F1.Decl.lpsWords] at h1
-  exact hacc.sub _ _ (by omega)
+  exact hacc.sub _ _ (by lia)
 
 /-! ## The split of a BLOCK entry (E1's `split_some`, `parts_len`, from the records' kinds) -/
 
@@ -185,7 +185,7 @@ theorem splitRecs_kinds : ∀ (l : List CInfoH), (∀ i (hi : i < l.length), F1.
   | c :: rest, h => by
     have hc := h 0 (by simp)
     obtain ⟨rs, h1, h2⟩ := splitRecs_kinds rest (fun i hi => by
-      have := h (i + 1) (by simp; omega); rwa [List.getElem_cons_succ] at this)
+      have := h (i + 1) (by simp; lia); rwa [List.getElem_cons_succ] at this)
     cases c with
     | recInfo cvR mI rP isK rules =>
       exact ⟨(cvR, mI, rP, isK, rules) :: rs, by simp [blockSplitRecs, h1], by simp [h2]⟩
@@ -204,16 +204,16 @@ theorem splitCtors_kinds : ∀ (l : List CInfoH) (nC : Nat), nC ≤ l.length →
     | _ => exact ⟨([], rs), by simp [blockSplitCtors, h1], rfl, by simp [h2]⟩
   | c :: rest, nC + 1, hl, h => by
     have hc := h 0 (by simp)
-    obtain ⟨q, h1, h2, h3⟩ := splitCtors_kinds rest nC (by simp at hl; omega)
+    obtain ⟨q, h1, h2, h3⟩ := splitCtors_kinds rest nC (by simp at hl; lia)
       (fun i hi => by
-        have := h (i + 1) (by simp; omega); rw [List.getElem_cons_succ] at this; rw [this]
+        have := h (i + 1) (by simp; lia); rw [List.getElem_cons_succ] at this; rw [this]
         by_cases hi' : i < nC
-        · simp [hi', show i + 1 < nC + 1 by omega]
-        · simp [hi', show ¬ i + 1 < nC + 1 by omega])
+        · simp [hi', show i + 1 < nC + 1 by lia]
+        · simp [hi', show ¬ i + 1 < nC + 1 by lia])
     cases c with
     | ctorInfo cvC nP nF T' =>
       refine ⟨((cvC, nP, nF) :: q.1, q.2), by simp [blockSplitCtors, h1], by simp [h2], ?_⟩
-      simp only [List.length_cons]; omega
+      simp only [List.length_cons]; lia
     | _ => simp [F1.Decl.ciKind] at hc
 
 /-- **A block whose records are `nT` TYPEs, `nC` CTORs, `nR` RECs in this order splits**, into parts of these
@@ -224,26 +224,26 @@ theorem split_kinds : ∀ (block : List CInfoH) (nT nC nR : Nat), block.length =
     ∃ q, blockSplit block = some q ∧ q.1.length = nT ∧ q.2.1.length = nC ∧ q.2.2.length = nR
   | [], 0, nC, nR, hl, _ => by
     simp only [List.length_nil] at hl
-    exact ⟨([], [], []), rfl, rfl, by simp; omega, by simp; omega⟩
-  | [], _ + 1, _, _, hl, _ => absurd hl (by simp; omega)
+    exact ⟨([], [], []), rfl, rfl, by simp; lia, by simp; lia⟩
+  | [], _ + 1, _, _, hl, _ => absurd hl (by simp; lia)
   | c :: rest, 0, nC, nR, hl, h => by
-    obtain ⟨q, h1, h2, h3⟩ := splitCtors_kinds (c :: rest) nC (by omega) (fun i hi => by simpa using h i hi)
+    obtain ⟨q, h1, h2, h3⟩ := splitCtors_kinds (c :: rest) nC (by lia) (fun i hi => by simpa using h i hi)
     have hc := h 0 (by simp)
     cases c with
     | indInfo => simp [F1.Decl.ciKind] at hc; split at hc <;> simp at hc
-    | _ => exact ⟨([], q.1, q.2), by simp [blockSplit, h1], rfl, h2, by rw [h3]; omega⟩
+    | _ => exact ⟨([], q.1, q.2), by simp [blockSplit, h1], rfl, h2, by rw [h3]; lia⟩
   | c :: rest, nT + 1, nC, nR, hl, h => by
     have hc := h 0 (by simp)
-    obtain ⟨q, h1, h2, h3, h4⟩ := split_kinds rest nT nC nR (by simp at hl; omega)
+    obtain ⟨q, h1, h2, h3, h4⟩ := split_kinds rest nT nC nR (by simp at hl; lia)
       (fun i hi => by
-        have := h (i + 1) (by simp; omega)
+        have := h (i + 1) (by simp; lia)
         simp only [List.getElem_cons_succ] at this
         rw [this]
         by_cases h1 : i < nT
         · simp [h1]
         · by_cases h2 : i < nT + nC
-          · simp [h1, h2, show ¬ i + 1 < nT + 1 by omega, show i + 1 < nT + 1 + nC by omega]
-          · simp [h1, h2, show ¬ i + 1 < nT + 1 by omega, show ¬ i + 1 < nT + 1 + nC by omega])
+          · simp [h1, h2, show ¬ i + 1 < nT + 1 by lia, show i + 1 < nT + 1 + nC by lia]
+          · simp [h1, h2, show ¬ i + 1 < nT + 1 by lia, show ¬ i + 1 < nT + 1 + nC by lia])
     cases c with
     | indInfo cvT caps => exact ⟨(cvT :: q.1, q.2), by simp [blockSplit, h1], by simp [h2], h3, h4⟩
     | _ => simp [F1.Decl.ciKind] at hc

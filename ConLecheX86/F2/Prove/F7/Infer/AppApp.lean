@@ -103,7 +103,7 @@ theorem he_b27k (k : Nat) :
 theorem shr2_eq {a : Nat} (h : 4 * a < 2 ^ 64) : BitVec.ofNat 64 (4 * a) >>> 2 = BitVec.ofNat 64 a := by
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 /-- **The arm's buffer carved** (the walk's layout): the stack area below the arguments' first cell `bp` is the area below `sp`, the six frame words at
 `sp .. sp + 40` and the `nd - 48 - 4 k` bytes at `sp + 48`, which end at `bp`. -/
@@ -112,14 +112,14 @@ theorem buf_split6 {lo sp bp : BitVec 64} {nd k : Nat} (hlo : lo.toNat ≤ sp.to
       memRegion lo (sp.toNat - lo.toNat) ∗ (memRegion sp 8 ∗ memRegion (sp + 8#64) 8 ∗ memRegion (sp + 16#64) 8 ∗ memRegion (sp + 24#64) 8 ∗
         memRegion (sp + 32#64) 8 ∗ memRegion (sp + 40#64) 8 ∗ memRegion (sp + 48#64) (nd - 48 - 4 * k)) := by
   have hqL := bp.isLt
-  have h0 : lo + BitVec.ofNat 64 (sp.toNat - lo.toNat) = sp := BitVec.eq_of_toNat_eq (by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega)
+  have h0 : lo + BitVec.ofNat 64 (sp.toNat - lo.toNat) = sp := BitVec.eq_of_toNat_eq (by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia)
   obtain ⟨r, hr⟩ : ∃ r, r = nd - 48 - 4 * k := ⟨_, rfl⟩
   have h8 : ∀ (a : BitVec 64) (j : Nat), j ≤ 40 → memRegion a (8 + (j + r)) = memRegion a 8 ∗ memRegion (a + 8#64) (j + r) := fun a j hj =>
-    memRegion_split a 8 (j + r) (by omega)
-  rw [show bp.toNat - lo.toNat = (sp.toNat - lo.toNat) + (8 + (40 + r)) by omega, memRegion_split lo _ _ (by omega), h0, h8 sp 40 (by omega),
-    show 40 + r = 8 + (32 + r) by omega, h8 _ 32 (by omega), show 32 + r = 8 + (24 + r) by omega, h8 _ 24 (by omega),
-    show 24 + r = 8 + (16 + r) by omega, h8 _ 16 (by omega), show 16 + r = 8 + (8 + r) by omega, h8 _ 8 (by omega),
-    show 8 + r = 8 + (0 + r) by omega, h8 _ 0 (by omega), show 0 + r = nd - 48 - 4 * k by omega]
+    memRegion_split a 8 (j + r) (by lia)
+  rw [show bp.toNat - lo.toNat = (sp.toNat - lo.toNat) + (8 + (40 + r)) by lia, memRegion_split lo _ _ (by lia), h0, h8 sp 40 (by lia),
+    show 40 + r = 8 + (32 + r) by lia, h8 _ 32 (by lia), show 32 + r = 8 + (24 + r) by lia, h8 _ 24 (by lia),
+    show 24 + r = 8 + (16 + r) by lia, h8 _ 16 (by lia), show 16 + r = 8 + (8 + r) by lia, h8 _ 8 (by lia),
+    show 8 + r = 8 + (0 + r) by lia, h8 _ 0 (by lia), show 0 + r = nd - 48 - 4 * k by lia]
   simp only [BitVec.add_assoc, BitVec.reduceAdd]
 
 end ConLecheX86.F2.Prove.F7.Infer.Body.App

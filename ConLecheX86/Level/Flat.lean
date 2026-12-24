@@ -40,11 +40,11 @@ theorem eval_leaves (φ : Name → Nat) : ∀ {l : Level} {s : Nat} {L : List (O
       simp only [eval]
       refine ⟨fun r hr => ?_, ?_⟩
       · rcases List.mem_append.1 hr with hr | hr
-        · have := a1 r hr; omega
-        · have := b1 r hr; omega
+        · have := a1 r hr; lia
+        · have := b1 r hr; lia
       · rcases Nat.le_total (eval φ a) (eval φ b) with hle | hle
-        · exact ⟨q, List.mem_append.2 (.inr hq), by omega⟩
-        · exact ⟨p, List.mem_append.2 (.inl hp), by omega⟩
+        · exact ⟨q, List.mem_append.2 (.inr hq), by lia⟩
+        · exact ⟨p, List.mem_append.2 (.inl hp), by lia⟩
     · cases h
   | .imax _ _, _, _, h => by cases h
 
@@ -56,7 +56,7 @@ theorem ParamLe.of_lt {L R : List (Option Name × Nat)} {n : Nat} (hn : ∀ x s,
 theorem exists_bound : ∀ L : List (Option Name × Nat), ∃ N, ∀ p ∈ L, p.2 ≤ N
   | [] => ⟨0, fun _ h => by cases h⟩
   | a :: L => have ⟨N, hN⟩ := exists_bound L
-    ⟨N + a.2, fun p hp => by rcases List.mem_cons.1 hp with rfl | hp; omega; have := hN p hp; omega⟩
+    ⟨N + a.2, fun p hp => by rcases List.mem_cons.1 hp with rfl | hp; lia; have := hN p hp; lia⟩
 
 /-- **The order of two levels without an imax.** -/
 theorem le_iff {l r : Level} {L R : List (Option Name × Nat)} (hl : leaves 0 l = some L) (hr : leaves 0 r = some R) :
@@ -69,7 +69,7 @@ theorem le_iff {l r : Level} {L R : List (Option Name × Nat)} (hl : leaves 0 l 
       have h2 := h fun _ => 0
       have hv : ∀ p : Option Name × Nat, val (fun _ => 0) p = p.2 := fun p => by unfold val; split <;> simp
       rw [hv] at h1 eq
-      exact ⟨q, hq, by omega⟩
+      exact ⟨q, hq, by lia⟩
     · obtain ⟨N, hN⟩ := exists_bound R
       let φ : Name → Nat := fun y => if y = x then N + 1 else 0
       obtain ⟨q, hq, eq⟩ := (eval_leaves φ hr).2
@@ -80,12 +80,12 @@ theorem le_iff {l r : Level} {L R : List (Option Name × Nat)} (hl : leaves 0 l 
       obtain ⟨o, m⟩ := q
       simp only [val, hx] at h1 eq hqN
       cases o with
-      | none => simp only at eq; omega
+      | none => simp only at eq; lia
       | some y =>
         by_cases hy : y = x
-        · subst hy; simp only [hx] at eq; exact ⟨m, hq, by omega⟩
+        · subst hy; simp only [hx] at eq; exact ⟨m, hq, by lia⟩
         · have : φ y = 0 := by simp [φ, hy]
-          simp only [this] at eq; omega
+          simp only [this] at eq; lia
   · rintro ⟨hc, hp⟩ φ
     obtain ⟨⟨o, s⟩, hm, em⟩ := (eval_leaves φ hl).2
     cases o with
@@ -93,12 +93,12 @@ theorem le_iff {l r : Level} {L R : List (Option Name × Nat)} (hl : leaves 0 l 
       obtain ⟨q, hq, hle⟩ := hc _ hm
       have h1 := (eval_leaves φ hr).1 q hq
       simp only [val] at em h1 hle
-      omega
+      lia
     | some x =>
       obtain ⟨s', hs', hle⟩ := hp x s ⟨s, hm, Nat.le_refl _⟩
       have h1 := (eval_leaves φ hr).1 _ hs'
       simp only [val] at em h1
-      omega
+      lia
 
 open Classical in
 /-- **The test is con-leche's `leq`.** -/
@@ -143,7 +143,7 @@ theorem walk_spec : ∀ (S : List (Level × Nat)) (n : Nat) (N : List (Option Na
     · rename_i hs
       have hN' : Low ((some x, s) :: N) := fun y s' hm => by
         rcases List.mem_cons.1 hm with e | e
-        · cases e; omega
+        · cases e; lia
         · exact hN y s' e
       have key : ∀ P1, walk S n ((some x, s) :: N) P1 = some (L, P') →
           (∃ Q, pending ((.param x, s) :: S) = some Q ∧ ∀ p, p ∈ L ↔ p ∈ N ∨ p ∈ Q) ∧ Low L := fun P1 h1 => by

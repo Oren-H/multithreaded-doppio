@@ -25,20 +25,20 @@ theorem lxW_put2_ne {ws : List (BitVec 64)} {i j k : Nat} (hij : i ≠ j) (hk : 
     (ks r : BitVec 32) : lxW (lxPutW2 ws j tag ks r) i k = lxW ws i k := by
   unfold lxW lxPutW2
   simp only [List.getD_eq_getElem?_getD]
-  rw [List.getElem?_set_ne (by omega), List.getElem?_set_ne (by omega)]
+  rw [List.getElem?_set_ne (by lia), List.getElem?_set_ne (by lia)]
 
 theorem lxTag_put2 {ws : List (BitVec 64)} {j : Nat} (hj : 2 * j + 1 < ws.length) (tag : BitVec 64)
     (ks r : BitVec 32) : lxTag (lxPutW2 ws j tag ks r) j = tag := by
   unfold lxTag lxW lxPutW2
   simp only [List.getD_eq_getElem?_getD, Nat.add_zero]
-  rw [List.getElem?_set_ne (by omega), List.getElem?_set_self (by omega)]
+  rw [List.getElem?_set_ne (by lia), List.getElem?_set_self (by lia)]
   rfl
 
 theorem lxW1_put2 {ws : List (BitVec 64)} {j : Nat} (hj : 2 * j + 1 < ws.length) (tag : BitVec 64)
     (ks r : BitVec 32) : lxW (lxPutW2 ws j tag ks r) j 1 = BitVec.ofNat 64 (2 ^ 32 * r.toNat + ks.toNat) := by
   unfold lxW lxPutW2
   simp only [List.getD_eq_getElem?_getD]
-  rw [List.getElem?_set_self (by simp only [List.length_set]; omega)]
+  rw [List.getElem?_set_self (by simp only [List.length_set]; lia)]
   rfl
 
 theorem lxKS_put2 {ws : List (BitVec 64)} {j : Nat} (hj : 2 * j + 1 < ws.length) (tag : BitVec 64)
@@ -49,7 +49,7 @@ theorem lxKS_put2 {ws : List (BitVec 64)} {j : Nat} (hj : 2 * j + 1 < ws.length)
   have := r.isLt
   have := ks.isLt
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem lxR_put2 {ws : List (BitVec 64)} {j : Nat} (hj : 2 * j + 1 < ws.length) (tag : BitVec 64)
     (ks r : BitVec 32) : lxR (lxPutW2 ws j tag ks r) j = r := by
@@ -59,7 +59,7 @@ theorem lxR_put2 {ws : List (BitVec 64)} {j : Nat} (hj : 2 * j + 1 < ws.length) 
   have := r.isLt
   have := ks.isLt
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 /-! ## The slot's loads -/
 
@@ -67,16 +67,16 @@ theorem lxR_put2 {ws : List (BitVec 64)} {j : Nat} (hj : 2 * j + 1 < ws.length) 
 theorem rdTag2 {P F : SepProp} {a ea : BitVec 64} {ws : List (BitVec 64)} {j : Nat}
     (h : P ⊢ (a ↦₆₄* ws) ∗ F) (hea : (ea - a).toNat = 16 * j) (hj : 2 * j + 1 < ws.length) :
     X86WP.MemRd (SepProp.Satisfies P) ea .W64 (lxTag ws j) := by
-  have hr := X86WP.Heap.MemRd.of_words64_in_at (w := .W64) h hea (by simp only [Width.bytes]; omega) (by omega)
-  rw [show 16 * j / 8 = 2 * j + 0 by omega, show 8 * (16 * j % 8) = 0 by omega, BitVec.ushiftRight_zero] at hr
+  have hr := X86WP.Heap.MemRd.of_words64_in_at (w := .W64) h hea (by simp only [Width.bytes]; lia) (by lia)
+  rw [show 16 * j / 8 = 2 * j + 0 by lia, show 8 * (16 * j % 8) = 0 by lia, BitVec.ushiftRight_zero] at hr
   exact hr
 
 /-- The 4-byte load of KS (`8(%rcx)`) of slot `j`. -/
 theorem rdKS2 {P F : SepProp} {a ea : BitVec 64} {ws : List (BitVec 64)} {j : Nat}
     (h : P ⊢ (a ↦₆₄* ws) ∗ F) (hea : (ea - a).toNat = 16 * j + 8) (hj : 2 * j + 1 < ws.length) :
     X86WP.MemRd (SepProp.Satisfies P) ea .W32 (lxKS ws j) := by
-  have hr := X86WP.Heap.MemRd.of_words64_in_at (w := .W32) h hea (by simp only [Width.bytes]; omega) (by omega)
-  rw [show (16 * j + 8) / 8 = 2 * j + 1 by omega, show 8 * ((16 * j + 8) % 8) = 0 by omega,
+  have hr := X86WP.Heap.MemRd.of_words64_in_at (w := .W32) h hea (by simp only [Width.bytes]; lia) (by lia)
+  rw [show (16 * j + 8) / 8 = 2 * j + 1 by lia, show 8 * ((16 * j + 8) % 8) = 0 by lia,
     BitVec.ushiftRight_zero] at hr
   exact hr
 
@@ -84,8 +84,8 @@ theorem rdKS2 {P F : SepProp} {a ea : BitVec 64} {ws : List (BitVec 64)} {j : Na
 theorem rdR2 {P F : SepProp} {a ea : BitVec 64} {ws : List (BitVec 64)} {j : Nat}
     (h : P ⊢ (a ↦₆₄* ws) ∗ F) (hea : (ea - a).toNat = 16 * j + 12) (hj : 2 * j + 1 < ws.length) :
     X86WP.MemRd (SepProp.Satisfies P) ea .W32 (lxR ws j) := by
-  have hr := X86WP.Heap.MemRd.of_words64_in_at (w := .W32) h hea (by simp only [Width.bytes]; omega) (by omega)
-  rw [show (16 * j + 12) / 8 = 2 * j + 1 by omega, show 8 * ((16 * j + 12) % 8) = 32 by omega] at hr
+  have hr := X86WP.Heap.MemRd.of_words64_in_at (w := .W32) h hea (by simp only [Width.bytes]; lia) (by lia)
+  rw [show (16 * j + 12) / 8 = 2 * j + 1 by lia, show 8 * ((16 * j + 12) % 8) = 32 by lia] at hr
   exact hr
 
 /-! ## The slot as three cells -/
@@ -100,14 +100,14 @@ theorem lxslot2_cells (a A : BitVec 64) (ws : List (BitVec 64)) (j : Nat) (hA : 
     (a ↦₆₄* ws) = ((A ↦₆₄ lxTag ws j) ∗ (((A + 8#64) ↦₃₂ lxKS ws j) ∗ (((A + 12#64) ↦₃₂ lxR ws j) ∗
       LxRest2 a ws j))) := by
   subst hA
-  rw [X86WP.Heap.WordList.words_cell a ws (2 * j) (by omega), show 8 * (2 * j) = 16 * j by omega,
-    ConLecheX86.Prove.F5c.ILPGo.Out.drop_getD (by omega), pointsToWords64_cons,
+  rw [X86WP.Heap.WordList.words_cell a ws (2 * j) (by lia), show 8 * (2 * j) = 16 * j by lia,
+    ConLecheX86.Prove.F5c.ILPGo.Out.drop_getD (by lia), pointsToWords64_cons,
     pointsTo64_halves (a + BitVec.ofNat 64 (16 * j) + 8#64)]
   have e12 : a + BitVec.ofNat 64 (16 * j) + 8#64 + 4#64 = a + BitVec.ofNat 64 (16 * j) + 12#64 := by
     rw [BitVec.add_assoc]; rfl
   have e16 : a + BitVec.ofNat 64 (16 * j) + 8#64 + 8#64 = a + BitVec.ofNat 64 (16 * j) + 16#64 := by
     rw [BitVec.add_assoc]; rfl
-  rw [e12, e16, show 2 * j + 1 + 1 = 2 * j + 2 by omega]
+  rw [e12, e16, show 2 * j + 1 + 1 = 2 * j + 2 by lia]
   simp only [lxTag, lxKS, lxR, lxW, Nat.add_zero, LxRest2]
   rw [ConLecheX86.Prove.F5c.ILPGo.Out.hi32_eq, ConLecheX86.Prove.F5c.ILPGo.Out.lo32_eq]
   simp only [sepConj_assoc]
@@ -118,10 +118,10 @@ theorem lxslot2_cells (a A : BitVec 64) (ws : List (BitVec 64)) (j : Nat) (hA : 
 theorem lxRest2_put (a : BitVec 64) (ws : List (BitVec 64)) (j : Nat) (tag : BitVec 64) (ks r : BitVec 32) :
     LxRest2 a (lxPutW2 ws j tag ks r) j = LxRest2 a ws j := by
   unfold LxRest2 lxPutW2
-  rw [ConLecheX86.Prove.F5c.ILPGo.Out.take_set_ge _ (by omega),
-    ConLecheX86.Prove.F5c.ILPGo.Out.take_set_ge _ (by omega),
-    ConLecheX86.Prove.F5c.ILPGo.Out.drop_set_lt _ (by omega),
-    ConLecheX86.Prove.F5c.ILPGo.Out.drop_set_lt _ (by omega)]
+  rw [ConLecheX86.Prove.F5c.ILPGo.Out.take_set_ge _ (by lia),
+    ConLecheX86.Prove.F5c.ILPGo.Out.take_set_ge _ (by lia),
+    ConLecheX86.Prove.F5c.ILPGo.Out.drop_set_lt _ (by lia),
+    ConLecheX86.Prove.F5c.ILPGo.Out.drop_set_lt _ (by lia)]
 
 /-- **The slot's cells after the three stores are the table after `lxPutW2`.** -/
 theorem lxslot2_join (a A : BitVec 64) (ws : List (BitVec 64)) (j : Nat) (hA : A = a + BitVec.ofNat 64 (16 * j))
@@ -137,18 +137,18 @@ theorem pa_lt_of_rec {pb : BitVec 64} {pws : List (BitVec 64)} {pa : Nat} (hpool
   obtain ⟨-, hb, -⟩ := hpool
   obtain ⟨-, -, hle, -⟩ := hrec
   have e : poolLimit = 16711680 := rfl
-  rcases hb with hb | ⟨-, hb, -⟩ <;> omega
+  rcases hb with hb | ⟨-, hb, -⟩ <;> lia
 
 /-- A record at the cell `pa`: the low half of its names' address `pb + 4 pa` is not 0. -/
 theorem ks_ne_of_rec {pb : BitVec 64} {pws : List (BitVec 64)} {b pa : Nat} (hpa1 : 1 ≤ pa)
     (hrec : RecOK pb pws b (4 * (pa - 1))) : (pb + BitVec.ofNat 64 (4 * pa)).setWidth 32 ≠ 0#32 := by
   have h := hrec.2.2.2
-  rwa [show 4 * (pa - 1) + 4 = 4 * pa by omega] at h
+  rwa [show 4 * (pa - 1) + 4 = 4 * pa by lia] at h
 
 theorem recN_cell (pws : List (BitVec 64)) (pa : Nat) :
     recN pws (4 * (pa - 1)) = u32Of pws (pa - 1) := by
   unfold recN
-  rw [show 4 * (pa - 1) / 4 = pa - 1 by omega]
+  rw [show 4 * (pa - 1) / 4 = pa - 1 by lia]
 
 /-! ## The image and the shape after the write -/
 
@@ -163,7 +163,7 @@ theorem lxImg_put2 {pb : BitVec 64} {tws pws : List (BitVec 64)} {us n pa h : Na
         ((pb + BitVec.ofNat 64 (4 * pa)).setWidth 32) r) pws =
       lxPut (slOf (keyAt pws us n pa)) (keyAt pws us n pa) (lxImg pb tws pws) h r.toNat := by
   have hj : slOf (keyAt pws us n pa) h < 2 ^ 20 := Nat.mod_lt _ (by decide)
-  have hj1 : 2 * slOf (keyAt pws us n pa) h + 1 < tws.length := by rw [hl, show lxTblWordsN = 2097152 from rfl]; omega
+  have hj1 : 2 * slOf (keyAt pws us n pa) h + 1 < tws.length := by rw [hl, show lxTblWordsN = 2097152 from rfl]; lia
   funext i
   unfold lxPut
   split
@@ -185,7 +185,7 @@ theorem lxImg_put2 {pb : BitVec 64} {tws pws : List (BitVec 64)} {us n pa h : Na
         ((pb + BitVec.ofNat 64 (4 * pa)).setWidth 32) r) i k = lxW tws i k :=
       fun k hk => lxW_put2_ne hi hk _ _ _
     unfold lxImg slotImg slotN slotPa lxTag lxKS lxR
-    rw [e 0 (by omega), e 1 (by omega)]
+    rw [e 0 (by lia), e 1 (by lia)]
 
 /-- **The table's shape after the text's write** (the walk's pairs: a record at the pool's cell `pa ≥ 1` of
 count `n ≥ 1`, the levels' node `us ≠ 0` a level list of the store of at least `n` levels). -/
@@ -198,7 +198,7 @@ theorem LxShape.put2 {st : Store} {pb : BitVec 64} {tws pws : List (BitVec 64)} 
       ((pb + BitVec.ofNat 64 (4 * pa)).setWidth 32) r) pws := by
   obtain ⟨hlen, hall⟩ := hsh
   have hj : slOf (keyAt pws us n pa) h < 2 ^ 20 := Nat.mod_lt _ (by decide)
-  have hj1 : 2 * slOf (keyAt pws us n pa) h + 1 < tws.length := by rw [hlen, show lxTblWordsN = 2097152 from rfl]; omega
+  have hj1 : 2 * slOf (keyAt pws us n pa) h + 1 < tws.length := by rw [hlen, show lxTblWordsN = 2097152 from rfl]; lia
   refine ⟨by rw [length_lxPutW2]; exact hlen, fun i hi => ?_⟩
   by_cases hij : i = slOf (keyAt pws us n pa) h
   · subst hij
@@ -212,16 +212,16 @@ theorem LxShape.put2 {st : Store} {pb : BitVec 64} {tws pws : List (BitVec 64)} 
     dsimp only
     rw [hNn, hp, hT, hK, ConLecheX86.Hand.Lx.ks_sub_toNat pb hpa, ConLecheX86.Hand.Lx.tag_lo hus hn hh,
       ConLecheX86.Hand.Lx.tag_hi hus hn hh, Nat.xor_comm n h, Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
-    exact ⟨by omega, hpa1, hrec, hn1, hus0, rfl, hs, hv, hnv⟩
+    exact ⟨by lia, hpa1, hrec, hn1, hus0, rfl, hs, hv, hnv⟩
   · intro hz
     have e : ∀ k, k < 2 → lxW (lxPutW2 tws (slOf (keyAt pws us n pa) h) (keyW us n ^^^ BitVec.ofNat 64 h)
         ((pb + BitVec.ofNat 64 (4 * pa)).setWidth 32) r) i k = lxW tws i k :=
       fun k hk => lxW_put2_ne hij hk _ _ _
     have h0 : lxTag (lxPutW2 tws (slOf (keyAt pws us n pa) h) (keyW us n ^^^ BitVec.ofNat 64 h)
-        ((pb + BitVec.ofNat 64 (4 * pa)).setWidth 32) r) i = lxTag tws i := e 0 (by omega)
+        ((pb + BitVec.ofNat 64 (4 * pa)).setWidth 32) r) i = lxTag tws i := e 0 (by lia)
     have h1 : lxKS (lxPutW2 tws (slOf (keyAt pws us n pa) h) (keyW us n ^^^ BitVec.ofNat 64 h)
         ((pb + BitVec.ofNat 64 (4 * pa)).setWidth 32) r) i = lxKS tws i := by
-      unfold lxKS; rw [e 1 (by omega)]
+      unfold lxKS; rw [e 1 (by lia)]
     have hpi : slotPa pb (lxPutW2 tws (slOf (keyAt pws us n pa) h) (keyW us n ^^^ BitVec.ofNat 64 h)
         ((pb + BitVec.ofNat 64 (4 * pa)).setWidth 32) r) i = slotPa pb tws i := by
       unfold slotPa; rw [h1]

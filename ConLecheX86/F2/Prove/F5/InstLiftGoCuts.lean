@@ -219,7 +219,7 @@ def cuts (V : Tables2) (m dd : Nat) (x : GoArgs V) (R : SepProp) (ra : Int64) (t
 /-- A child with an exact range is cut at every depth from `satLbr` on. -/
 theorem edge_cut {st : Store} {b c : Nat} (hc : satLbr ≤ c) (hb : st.lbr b < satLbr) : lbrCut st b c = true := by
   simp only [lbrCut, Bool.and_eq_true, decide_eq_true_eq]
-  omega
+  lia
 
 /-- A child whose range is not known is never cut. -/
 theorem edge_go {st : Store} {b c : Nat} (hb : st.lbr b = satLbr) : lbrCut st b c = false := by
@@ -234,7 +234,7 @@ theorem edge_ne {w : BitVec 16} {l : Nat} (hw : (BitVec.setWidth 64 (BitVec.setW
     rw [this] at h; exact absurd h (by decide)
   simp only [BitVec.toNat_setWidth] at hw h2
   unfold satLbr
-  omega
+  lia
 
 /-- The same test: equal, so the range is not known. -/
 theorem edge_eq {w : BitVec 16} {l : Nat} (hw : (BitVec.setWidth 64 (BitVec.setWidth 32 w)).toNat = l)

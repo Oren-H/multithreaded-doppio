@@ -78,17 +78,17 @@ theorem frame_down {lo r : BitVec 64} :
   | 0, _ => by simp [downCells]
   | n + 1, h => by
     have hr := r.isLt
-    rw [frame_down n (by omega)]
+    rw [frame_down n (by lia)]
     have hs : (r - BitVec.ofNat 64 (8 * n)).toNat = r.toNat - 8 * n := by
-      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-    have h1 : lo.toNat + 8 ≤ (r - BitVec.ofNat 64 (8 * n)).toNat := by rw [hs]; omega
+      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+    have h1 : lo.toNat + 8 ≤ (r - BitVec.ofNat 64 (8 * n)).toNat := by rw [hs]; lia
     rw [memRegion_split_below (n := 8) h1]
     have e1 : r - BitVec.ofNat 64 (8 * n) - BitVec.ofNat 64 8 = r - BitVec.ofNat 64 (8 * (n + 1)) := by
       apply BitVec.eq_of_toNat_eq
-      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
     have e2 : (r - BitVec.ofNat 64 (8 * n)).toNat - 8 - lo.toNat =
         (r - BitVec.ofNat 64 (8 * (n + 1))).toNat - lo.toNat := by
-      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
     rw [e1, e2, downCells_front]
     rfl
 

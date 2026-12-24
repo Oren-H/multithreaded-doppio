@@ -18,10 +18,10 @@ theorem sB_cmova_toNat (M Y : BitVec 64) : (if M.ult Y = true then M else Y).toN
   cases hb : M.ult Y
   · have : ¬ M.toNat < Y.toNat := of_decide_eq_false hb
     simp only [Bool.false_eq_true, ↓reduceIte]
-    omega
+    lia
   · have : M.toNat < Y.toNat := of_decide_eq_true hb
     simp only [↓reduceIte]
-    omega
+    lia
 
 /-- `andq $-2`: clearing bit 0 is a shift right and back. -/
 theorem sB_and_m2_eq (v : BitVec 64) : v &&& 18446744073709551614#64 = (v >>> 1) <<< 1 := by
@@ -32,7 +32,7 @@ theorem sB_and_m2_eq (v : BitVec 64) : v &&& 18446744073709551614#64 = (v >>> 1)
   rw [BitVec.getLsbD_and, hc, BitVec.getLsbD_shiftLeft, BitVec.getLsbD_ushiftRight]
   rcases i with _ | j
   · simp
-  · have e : 1 + (j + 1 - 1) = j + 1 := by omega
+  · have e : 1 + (j + 1 - 1) = j + 1 := by lia
     rw [e]; simp [hi]
 
 /-- `andq $-2`, as numbers: rounded down to an even count. -/
@@ -40,12 +40,12 @@ theorem sB_and_m2_toNat (v : BitVec 64) : (v &&& 18446744073709551614#64).toNat 
   rw [sB_and_m2_eq]
   simp only [BitVec.toNat_shiftLeft, BitVec.toNat_ushiftRight, Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow]
   have := v.isLt
-  omega
+  lia
 
 /-- The arena's units as numbers: at most `C_ARENA_WORDS`. -/
 theorem sB_words_le {L : Nat} : smArenaWords L ≤ C_ARENA_WORDS := by
   unfold smArenaWords
-  omega
+  lia
 
 /-- The arena's units (the text's `W_ARENA_SM = (8 << 27) + 9193914368`, the shift `EL_UNIT_SHIFT`, the cap
 `C_ARENA_WORDS`, then `andq $-2`). -/
@@ -56,13 +56,13 @@ theorem sB_arena_eq {L : Nat} (h1 : W_SMALL_MIN ≤ L) (h2 : L < 2 ^ 64) :
   simp only [W_SMALL_MIN] at h1
   have e : ((BitVec.ofNat 64 L - 10267656192#64) >>> 2).toNat = (L - 10267656192) / 4 := by
     simp only [BitVec.toNat_ushiftRight, BitVec.toNat_sub, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]
-    omega
+    lia
   apply BitVec.eq_of_toNat_eq
   rw [sB_and_m2_toNat, sB_cmova_toNat, e]
   simp only [nb, BitVec.toNat_ofNat]
   unfold smArenaWords
   simp only [W_ARENA_SM, EL_UNIT_SHIFT, C_ARENA_WORDS]
-  omega
+  lia
 
 /-- A subtraction that does not wrap. -/
 theorem sB_nb_sub {a b : Nat} (hb : b ≤ a) (ha : a < 2 ^ 64) : nb a - nb b = nb (a - b) := by
@@ -71,7 +71,7 @@ theorem sB_nb_sub {a b : Nat} (hb : b ≤ a) (ha : a < 2 ^ 64) : nb a - nb b = n
   have hab : a - b < 2 ^ 64 := Nat.lt_of_le_of_lt (Nat.sub_le a b) ha
   simp only [nb, BitVec.toNat_sub, BitVec.toNat_ofNat, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb',
     Nat.mod_eq_of_lt hab]
-  omega
+  lia
 
 /-- The arena is whole exactly when the word `A` is `C_ARENA_WORDS`'s. -/
 theorem sB_whole_iff (L : Nat) : nb (smArenaWords L) = 4294967296#64 ↔ smArenaWords L = 4294967296 := by
@@ -80,7 +80,7 @@ theorem sB_whole_iff (L : Nat) : nb (smArenaWords L) = 4294967296#64 ↔ smArena
   · intro h
     have h' := congrArg BitVec.toNat h
     simp only [nb, BitVec.toNat_ofNat] at h'
-    omega
+    lia
   · intro h; rw [h]
 
 /-- The arena has `C_IDMAP_BIG_MIN` units or more exactly when the word `A` is not below it. -/
@@ -88,23 +88,23 @@ theorem sB_big_iff (L : Nat) : (nb (smArenaWords L)).ult 2936012800#64 = false �
   have hw : smArenaWords L ≤ 4294967296 := sB_words_le
   rw [BitVec.ult_eq_decide, decide_eq_false_iff_not]
   simp only [nb, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The entries of the id maps: the `cmovaeq`. -/
 theorem sB_idmap_eq (L : Nat) :
     (if (nb (smArenaWords L)).ult 2936012800#64 = false then 536870912#64 else 134217728#64) = nb (smIdmap L) := by
   rcases smIdmap_cases L with ⟨h1, h2, -, -⟩ | ⟨h1, h2, -, -⟩ | ⟨h1, h2, -, -⟩
-  · rw [if_pos ((sB_big_iff L).2 (by omega)), h2]
+  · rw [if_pos ((sB_big_iff L).2 (by lia)), h2]
   · rw [if_pos ((sB_big_iff L).2 h1.1), h2]
-  · rw [if_neg (fun h => absurd ((sB_big_iff L).1 h) (by omega)), h2]
+  · rw [if_neg (fun h => absurd ((sB_big_iff L).1 h) (by lia)), h2]
 
 /-- The bound on the parse's room: the `cmoveq`. -/
 theorem sB_room_eq (L : Nat) :
     (if nb (smArenaWords L) = 4294967296#64 then 4294967296#64 else 1258291200#64) = nb (smRoomMax L) := by
   rcases smIdmap_cases L with ⟨h1, -, -, h2⟩ | ⟨h1, -, -, h2⟩ | ⟨h1, -, -, h2⟩
   · rw [if_pos ((sB_whole_iff L).2 h1), h2]
-  · rw [if_neg (fun h => absurd ((sB_whole_iff L).1 h) (by omega)), h2]
-  · rw [if_neg (fun h => absurd ((sB_whole_iff L).1 h) (by omega)), h2]
+  · rw [if_neg (fun h => absurd ((sB_whole_iff L).1 h) (by lia)), h2]
+  · rw [if_neg (fun h => absurd ((sB_whole_iff L).1 h) (by lia)), h2]
 
 /-- The units of the three id maps and HOISTIX: `(12 I + C_HOISTIX_SM) >> EL_UNIT_SHIFT`. -/
 theorem sB_top_eq (L : Nat) :
@@ -122,11 +122,11 @@ theorem sB_limit_eq {L : Nat} (h1 : W_SMALL_MIN ≤ L) :
   unfold smArenaLimit
   obtain ⟨T, hT⟩ : ∃ T, smTopBytes L / 2 ^ EL_UNIT_SHIFT = T := ⟨_, rfl⟩
   rw [hT] at hr ⊢
-  rw [sB_nb_sub hr (by omega)]
+  rw [sB_nb_sub hr (by lia)]
   apply BitVec.eq_of_toNat_eq
   rw [sB_cmova_toNat]
   simp only [nb, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The arena limit's second word (`subq $3`): `smArenaLimit L - 3`, no wrap. -/
 theorem sB_app_eq {L : Nat} (h1 : W_SMALL_MIN ≤ L) :
@@ -134,14 +134,14 @@ theorem sB_app_eq {L : Nat} (h1 : W_SMALL_MIN ≤ L) :
   have h := (smTop_fits h1).2
   have hw : smArenaWords L ≤ 4294967296 := sB_words_le
   have hl := (smTop_fits h1).1
-  exact sB_nb_sub (b := 3) (by omega) (by omega)
+  exact sB_nb_sub (b := 3) (by lia) (by lia)
 
 /-- A base `W' + c` plus `4 * a`: `W' + (c + 4 * a)`. -/
 theorem sB_base4_eq (W : BitVec 64) (c a : Nat) :
     W + BitVec.ofNat 64 c + nb a * 4#64 = at' W (c + 4 * a) := by
   apply BitVec.eq_of_toNat_eq
   simp only [at', BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- NMAP's base: the parse's room past the arena's base. -/
 theorem sB_nmap_eq (W : BitVec 64) (l : Nat) :
@@ -154,7 +154,7 @@ theorem sB_next_eq (W : BitVec 64) (c d I : Nat) (h : c + 4 * I = d) :
   subst h
   apply BitVec.eq_of_toNat_eq
   simp only [at', nb, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 variable [XHost]
 
@@ -185,8 +185,8 @@ theorem run_sB {rest : Program} {Q : MachineData → Prop} {E : Int64 → Machin
   rw [sB_arena_eq hL1 hL2, sB_idmap_eq, sB_room_eq, sB_top_eq, sB_limit_eq hL1] at hv
   rw [sB_arena_eq hL1 hL2, sB_idmap_eq, ← hv, sB_app_eq hL1, ← hr9, h10, sB_nmap_eq,
     sB_next_eq x.W _ (W_ARENA_SM + 2 ^ EL_UNIT_SHIFT * smArenaLimit x.L + 4 * smIdmap x.L) (smIdmap x.L) rfl,
-    sB_next_eq x.W _ (W_ARENA_SM + 2 ^ EL_UNIT_SHIFT * smArenaLimit x.L + 8 * smIdmap x.L) (smIdmap x.L) (by omega),
-    sB_next_eq x.W _ (W_ARENA_SM + 2 ^ EL_UNIT_SHIFT * smArenaLimit x.L + 12 * smIdmap x.L) (smIdmap x.L) (by omega)] at hm
+    sB_next_eq x.W _ (W_ARENA_SM + 2 ^ EL_UNIT_SHIFT * smArenaLimit x.L + 8 * smIdmap x.L) (smIdmap x.L) (by lia),
+    sB_next_eq x.W _ (W_ARENA_SM + 2 ^ EL_UNIT_SHIFT * smArenaLimit x.L + 12 * smIdmap x.L) (smIdmap x.L) (by lia)] at hm
   rw [show x.W + 10267656192#64 = at' x.W W_ARENA_SM from rfl] at hm
   rw [slS_sB]
   simp only [cellsAt, u32At, S_ARENA_END, S_ARENA_B, S_IDMAP_CAP, S_HOISTIX_BYTES, S_ARENA_LIMIT,

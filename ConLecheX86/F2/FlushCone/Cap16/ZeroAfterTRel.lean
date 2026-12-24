@@ -44,14 +44,14 @@ theorem u64_lo (us : List (BitVec 32)) (j : Nat) : (u64At us j).toNat % 2 ^ 32 =
   unfold u64At
   rw [BitVec.toNat_append, ← Nat.shiftLeft_add_eq_or_of_lt (us.getD j 0).isLt, Nat.shiftLeft_eq]
   have h1 := (us.getD j 0).isLt
-  omega
+  lia
 
 /-- The high half of `u64At us j` is unit `j + 1`. -/
 theorem u64_hi (us : List (BitVec 32)) (j : Nat) : (u64At us j).toNat / 2 ^ 32 = (us.getD (j + 1) 0).toNat := by
   unfold u64At
   rw [BitVec.toNat_append, ← Nat.shiftLeft_add_eq_or_of_lt (us.getD j 0).isLt, Nat.shiftLeft_eq]
   have h1 := (us.getD j 0).isLt
-  omega
+  lia
 
 /-- A zero 64-bit word at unit `j` is two zero units. -/
 theorem u64_zero {us : List (BitVec 32)} {j : Nat} (h : u64At us j = 0#64) :
@@ -90,18 +90,18 @@ theorem half_keepP {t : Memo Handle Handle} {p : Handle → Handle → Bool} {P 
     have hx' : x' = 0 := by
       by_cases h0 : sb ≤ x
       · exact hcut.1 h0
-      · rw [hcut.2 (by omega)]; exact hx
+      · rw [hcut.2 (by lia)]; exact hx
     rw [hx', dec32_zero]
     rfl
   | some v =>
     rw [ht] at hrel
     obtain ⟨hx0, hvx⟩ := dec32_some hrel.symm
     rcases hlive v ht with hv | hv
-    · have hx' : x' = x := hcut.2 (by omega)
+    · have hx' : x' = x := hcut.2 (by lia)
       rw [hx', Option.filter_some_pos (by rw [hp]; simp [hv])]
       exact hrel
-    · have hx' : x' = 0 := hcut.1 (by omega)
-      rw [hx', Option.filter_some_neg (by rw [hp]; simp; omega), dec32_zero]
+    · have hx' : x' = 0 := hcut.1 (by lia)
+      rw [hx', Option.filter_some_neg (by rw [hp]; simp; lia), dec32_zero]
 
 /-- **A memo relation after the step**, at one node kind `isK`, unit `off` and keep test `p`. -/
 theorem memo_after2 {stB st2 stA : Store} {usB usI us2 usA : List (BitVec 32)} {t : Memo Handle Handle}
@@ -126,14 +126,14 @@ theorem memo_after2 {stB st2 stA : Store} {usB usI us2 usA : List (BitVec 32)} {
   have h2 : isK st2 h := (hK _ _ h (hA2 h)).1 hA
   obtain ⟨ent, hent, hoff⟩ := hW _ _ h2
   have hsp : h + ent.node.units ≤ st2.top := (hwf2.span h ent hent).2
-  rw [hpre _ (by omega)]
+  rw [hpre _ (by lia)]
   by_cases hP : h < P
   · have hB : isK stB h := (hK _ _ h (h2B h hP)).1 h2
     obtain ⟨entB, hentB, hoffB⟩ := hW _ _ hB
     have hst : h + entB.node.units ≤ P := ConLecheX86.Model.Store.TiledS2.no_straddle hwfB hTB h entB hentB hP
-    rw [hlow _ (by omega)]
-    exact half_keepP (fun v => hp h v hP hB) hPsb (hrel h hB) (hcut h hP (by omega) hB) (fun v hv => hlive h v hP hB hv)
-  · rw [hnew h (by omega) (by omega) h2, toNat_zero32, dec32_zero, keep_get]
+    rw [hlow _ (by lia)]
+    exact half_keepP (fun v => hp h v hP hB) hPsb (hrel h hB) (hcut h hP (by lia) hB) (fun v hv => hlive h v hP hB hv)
+  · rw [hnew h (by lia) (by lia) h2, toNat_zero32, dec32_zero, keep_get]
     cases ht : t.get? h with
     | none => rfl
     | some v => exact Option.filter_some_neg (by simp [hpP h v hP])
@@ -178,7 +178,7 @@ theorem isEBig_units (st : Store) (h : Nat) (hE : IsEBig st h) :
   unfold Node.units
   rw [if_neg (by rw [hs]; simp)]
   have := words_e n
-  omega
+  lia
 
 /-- A node of an expression that is not 12 bytes and is no variable: the ones whose unit `h + 5` keeps a head form. -/
 def IsEBigN (st : Store) (h : Nat) : Prop := IsEBig st h ∧ ConLecheX86.F2.Prove.Kept.isFv st h = false
@@ -192,13 +192,13 @@ theorem isConst_units (st : Store) (h : Nat) (hC : IsConstN st h) :
     ∃ ent, st.nodes[h]? = some ent ∧ 7 < ent.node.units := by
   obtain ⟨n, us, hn⟩ := hC
   obtain ⟨ent, he, hv⟩ := ent_of_node hn
-  exact ⟨ent, he, by rw [hv]; show 7 < 8; omega⟩
+  exact ⟨ent, he, by rw [hv]; show 7 < 8; lia⟩
 
 theorem isLevel_units (st : Store) (h : Nat) (hL : IsLevelN st h) :
     ∃ ent, st.nodes[h]? = some ent ∧ 4 < ent.node.units := by
   obtain ⟨l, hn⟩ := hL
   obtain ⟨ent, he, hv⟩ := ent_of_node hn
-  exact ⟨ent, he, by rw [hv]; show 4 < 6; omega⟩
+  exact ⟨ent, he, by rw [hv]; show 4 < 6; lia⟩
 
 /-! ## The three relations after the step, at the model's states -/
 
@@ -242,7 +242,7 @@ theorem trel_after2 {L2 : Lim2} {σB σA : RState} {st2 : Store} {usB usI us2 us
   have one_lt : ∀ h : Nat, h < P → IsConstN σB.store h → 1 < P := fun h hh hC => by
     obtain ⟨e, he, hu⟩ := isConst_units σB.store h hC
     have hst : h + e.node.units ≤ P := ConLecheX86.Model.Store.TiledS2.no_straddle hwfB hTB h e he hh
-    omega
+    lia
   have liveTy : ∀ h v : Nat, h < P → IsConstN σB.store h → σB.constTy.get? h = some v → v < P ∨ sb ≤ v := fun h v hh hC hv => by
     by_cases h1 : v = 1
     · exact Or.inl (h1 ▸ one_lt h hh hC)
@@ -279,7 +279,7 @@ theorem trel_after2 {L2 : Lim2} {σB σA : RState} {st2 : Store} {usB usI us2 us
       ((usB.getD (h + 5) 0#32).toNat < sb → (usI.getD (h + 5) 0#32).toNat = (usB.getD (h + 5) 0#32).toNat) := by
     intro h _ hh hE
     obtain ⟨⟨n, hn⟩, hs⟩ := hE
-    have hw := (hc2 h n hn (by rw [← smallAt_of_node hn]; exact hs) (by omega)).2
+    have hw := (hc2 h n hn (by rw [← smallAt_of_node hn]; exact hs) (by lia)).2
     rw [u64_hi, u64_hi] at hw
     exact hw
   have c6 : ∀ h, h < P → h + 6 < P → IsConstN σB.store h →
@@ -295,7 +295,7 @@ theorem trel_after2 {L2 : Lim2} {σB σA : RState} {st2 : Store} {usB usI us2 us
       ((usB.getD (h + 7) 0#32).toNat < sb → (usI.getD (h + 7) 0#32).toNat = (usB.getD (h + 7) 0#32).toNat) := by
     intro h _ hh hC
     obtain ⟨nm, us, hn⟩ := hC
-    have hw := (hc3 h nm us hn (by omega)).2
+    have hw := (hc3 h nm us hn (by lia)).2
     rw [u64_hi, u64_hi] at hw
     exact hw
   have cL : ∀ h, h < P → h + 4 < P → IsLevelN σB.store h →
@@ -356,7 +356,7 @@ theorem trel_after2 {L2 : Lim2} {σB σA : RState} {st2 : Store} {usB usI us2 us
   refine ⟨⟨?_, ?_, fun p v hv => by rw [hop] at hv; simp at hv, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩⟩
   · intro h hE hs
     rw [ht1]
-    exact memo_after2 isEBig_congr (fun st h hE => let ⟨e, he, hu⟩ := isEBig_units st h hE; ⟨e, he, by omega⟩)
+    exact memo_after2 isEBig_congr (fun st h hE => let ⟨e, he, hu⟩ := isEBig_units st h hE; ⟨e, he, by lia⟩)
       hnA hnB hwfB hTB hwf2 htop2 hpre hlow c4 n4 pT pTn
       (fun h hE => h12.t1 h hE.1 hE.2) (live hl1) hPsb h ⟨hE, hs⟩
   · intro h hE hs
@@ -397,7 +397,7 @@ theorem trel_after2 {L2 : Lim2} {σB σA : RState} {st2 : Store} {usB usI us2 us
   · exact h12.sh2
   · intro h hC
     rw [hty]
-    exact memo_after2 isConst_congr (fun st h hC => let ⟨e, he, hu⟩ := isConst_units st h hC; ⟨e, he, by omega⟩)
+    exact memo_after2 isConst_congr (fun st h hC => let ⟨e, he, hu⟩ := isConst_units st h hC; ⟨e, he, by lia⟩)
       hnA hnB hwfB hTB hwf2 htop2 hpre hlow c6 n6 pC pCn
       h89.ty liveTy hPsb h hC
   · intro h hC
@@ -498,15 +498,15 @@ theorem zavTRel
   · show (w.img2.us ++ _).getD j 0#32 = w.img2.us.getD j 0#32
     simp only [List.getD_eq_getElem?_getD, List.getElem?_append_left hj]
   · intro h n hn hs hh
-    have hc := hc2 h n (by rw [hcutN h (by omega)]; exact hn) hs (by rw [hPt']; exact hh)
+    have hc := hc2 h n (by rw [hcutN h (by lia)]; exact hn) hs (by rw [hPt']; exact hh)
     rw [hsb', hWs'] at hc
     exact hc
   · intro h l hn hh
-    have hc := hc2lo h l (by rw [hcutN h (by omega)]; exact hn) (by rw [hPt']; exact hh)
+    have hc := hc2lo h l (by rw [hcutN h (by lia)]; exact hn) (by rw [hPt']; exact hh)
     rw [hsb', hWs'] at hc
     exact hc
   · intro h nm us hn hh
-    have hc := hc3 h nm us (by rw [hcutN h (by omega)]; exact hn) (by rw [hPt']; exact hh)
+    have hc := hc3 h nm us (by rw [hcutN h (by lia)]; exact hn) (by rw [hPt']; exact hh)
     rw [hsb', hWs'] at hc
     exact hc
   · intro h h1 h2'

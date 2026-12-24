@@ -36,7 +36,7 @@ theorem nodup_len_le : ∀ {l₁ l₂ : List Nat}, l₁.Nodup → l₁ ⊆ l₂ 
     rw [List.length_erase_of_mem ha] at ih
     have := List.length_pos_of_mem ha
     simp only [List.length_cons]
-    omega
+    lia
 
 /-- A `HotOK` table is one, whatever `Ex` is. -/
 theorem HotOKx.of_hotOK (ht : HotOK keyOf st t) : HotOKx keyOf Ex st t :=

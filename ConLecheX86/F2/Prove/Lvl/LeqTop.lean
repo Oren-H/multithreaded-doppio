@@ -34,7 +34,7 @@ theorem tag8L {us : List (BitVec 32)} {r : BitVec 64} {h c : Nat} (hr : r.toNat 
   rw [ht] at h1
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h1 ⊢
-  omega
+  lia
 
 omit [XHost] in
 /-- A handle that decodes to a level is at least 1. -/
@@ -51,7 +51,7 @@ theorem keyA_eq {t : MachineData} (hd : t.regs.rdi.toBitVec.toNat < 2 ^ 32) :
   have h : BitVec.setWidth 64 (BitVec.setWidth 32 t.regs.rdi.toBitVec) = t.regs.rdi.toBitVec := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_setWidth]
-    omega
+    lia
   unfold keyW
   rw [h]
 
@@ -74,7 +74,7 @@ theorem r_entry {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (n : N
   have hsaved' := hsaved
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
   have hcs : cSlack = 331776 := rfl
-  have hrS : RdOK (s.regs.r14.toBitVec + 56#64) 8 := (RdOK.of_wr hacc.1).sub 56 8 (by omega)
+  have hrS : RdOK (s.regs.r14.toBitVec + 56#64) 8 := (RdOK.of_wr hacc.1).sub 56 8 (by lia)
   have hq := HasLlq.len hv
   have hqrd := HasLlq.rd hvacc
   have hqwr := HasLlq.wr hvacc
@@ -88,8 +88,8 @@ theorem r_entry {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (n : N
       have h := ‹s.regs.rsp.toBitVec.ult x.lim = false›
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at h
       exact h
-    have ⟨hr88, hw88⟩ := StackArea.guard (slack := 88) hsa (by omega)
-    rw [split88 (by omega)]
+    have ⟨hr88, hw88⟩ := StackArea.guard (slack := 88) hsa (by lia)
+    rw [split88 (by lia)]
     obtain ⟨hd32, hdd⟩ := hl1
     obtain ⟨hs32, hsd⟩ := hl2
     have hkey := keyA_eq (t := s) hd32
@@ -97,10 +97,10 @@ theorem r_entry {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (n : N
     rw [hkey]
     rw [slotA_eqB]
     obtain ⟨hO32, hOlt⟩ := slotO_off s
-    have hO8 : (slotO s).toNat % 8 = 0 := by omega
-    have hOq : (slotO s).toNat / 8 + 4 ≤ (HasLlq.q x.vi).length := by omega
+    have hO8 : (slotO s).toNat % 8 = 0 := by lia
+    have hOq : (slotO s).toNat / 8 + 4 ≤ (HasLlq.q x.vi).length := by lia
     have hA := slotA_split s
-    have hsW : WrOK (slotA s) 32 := hqwr.within (by rw [hA, bv_add_sub_cancel_left]; omega)
+    have hsW : WrOK (slotA s) 32 := hqwr.within (by rw [hA, bv_add_sub_cancel_left]; lia)
     have hsR : RdOK (slotA s) 32 := RdOK.of_wr hsW
     rw [slot_split (llqBase s.regs.r14.toBitVec) (slotO s) (slotA s) _ hA hO8 hOq]
     have hL4 : (slot4 (HasLlq.q x.vi) ((slotO s).toNat / 8)).length = 4 := rfl
@@ -112,8 +112,8 @@ theorem r_entry {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (n : N
     ·
       rename_i hw0 hw1 hw2
       xend
-      have hj4 : (slotO s).toNat / 8 = 4 * ((slotO s).toNat / 32) := by omega
-      have hhit := HasLlq.hit (V := V) hv (i := (slotO s).toNat / 32) (by omega)
+      have hj4 : (slotO s).toNat / 8 = 4 * ((slotO s).toNat / 32) := by lia
+      have hhit := HasLlq.hit (V := V) hv (i := (slotO s).toNat / 32) (by lia)
       rw [← hj4] at hhit
       rw [slot4_get0] at hw0
       rw [slot4_get1] at hw1
@@ -129,7 +129,7 @@ theorem r_entry {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (n : N
         have h3 := one_le_of_decodeL hok.wf2.toWF hdd
         simp only [keyW] at h1
         rw [h2, BitVec.toNat_zero] at h1
-        omega
+        lia
       obtain ⟨v, hrun, hcode⟩ := hhit (by rw [hw0']; exact hne) x.σ rfl hl
       rw [hw0', hw1'] at hrun
       have e1 : (lo32w (keyW s)).toNat = s.regs.rdi.toBitVec.toNat := by
@@ -150,7 +150,7 @@ theorem r_entry {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (n : N
         unfold hi32w
         rw [BitVec.toNat_setWidth]
       · simp only [LCells, StoreCells2, HasLlq.cells (V := V)]
-        rw [← hsp, ← h14, ← h15, split88 (by omega)]
+        rw [← hsp, ← h14, ← h15, split88 (by lia)]
         rw [slot_split (llqBase s.regs.r14.toBitVec) (slotO s) (slotA s) _ (slotA_split s) hO8 hOq]
         xsep hm
     · xcut (.top x.σ x.img x.vi)
@@ -158,17 +158,17 @@ theorem r_entry {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (n : N
             by rw [← hdi]; exact hd32, by rw [← hsi]; exact hs32, hok.wf2.toWF, hl⟩,
           ⟨LPost.refl hok hv (by rw [← h14]; exact hvacc) hl, by rw [← h14, ← h15]; exact hacc⟩,
           ⟨?_, ?_, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_⟩, ?_⟩
-        · first | (rw [hsp]; done) | (rw [← hsp]; done) | (rw [← hsp]; bv_omega)
-        · rw [toNat_sub_k (by omega)]; omega
+        · first | (rw [hsp]; done) | (rw [← hsp]; done) | (rw [← hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+        · rw [toNat_sub_k (by lia)]; lia
         · show _ ≤ t.regs.rcx.toBitVec.toNat % 2 ^ 32
-          rw [zc, ← hcx]; omega
+          rw [zc, ← hcx]; lia
         · show t.regs.rcx.toBitVec.toNat % 2 ^ 32 < n
           rw [← hcx]; exact hfn
         · rw [zd, Nat.mod_eq_of_lt hd32]; exact hd32
         · rw [zd, Nat.mod_eq_of_lt hd32]; exact hdd
         · rw [zs, Nat.mod_eq_of_lt hs32]; exact hs32
         · rw [zs, Nat.mod_eq_of_lt hs32]; exact hsd
-        · rw [zc]; omega
+        · rw [zc]; lia
         · show leqCoreLHF2 (t.regs.rcx.toBitVec.toNat % 2 ^ 32) t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat
             t.regs.rdx.toBitVec.toInt x.σ = _
           rw [zc, zd, zs, Nat.mod_eq_of_lt hd32, Nat.mod_eq_of_lt hs32, ← hcx, ← hdi, ← hsi, ← hdx]
@@ -178,23 +178,23 @@ theorem r_entry {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (n : N
         rw [slot_split (llqBase s.regs.r14.toBitVec) (slotO s) (slotA s) _ (slotA_split s) hO8 hOq]
         xnormt
         xsep hm
-      · rw [zc]; omega
+      · rw [zc]; lia
     · xcut (.top x.σ x.img x.vi)
       · refine ⟨⟨?_, ?_, h14, h15, hdf, hkept, hlo, by rw [← hsp]; exact hg, by rw [← hsp]; exact hsa, hr88, hw88,
             by rw [← hdi]; exact hd32, by rw [← hsi]; exact hs32, hok.wf2.toWF, hl⟩,
           ⟨LPost.refl hok hv (by rw [← h14]; exact hvacc) hl, by rw [← h14, ← h15]; exact hacc⟩,
           ⟨?_, ?_, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_⟩, ?_⟩
-        · first | (rw [hsp]; done) | (rw [← hsp]; done) | (rw [← hsp]; bv_omega)
-        · rw [toNat_sub_k (by omega)]; omega
+        · first | (rw [hsp]; done) | (rw [← hsp]; done) | (rw [← hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+        · rw [toNat_sub_k (by lia)]; lia
         · show _ ≤ t.regs.rcx.toBitVec.toNat % 2 ^ 32
-          rw [zc, ← hcx]; omega
+          rw [zc, ← hcx]; lia
         · show t.regs.rcx.toBitVec.toNat % 2 ^ 32 < n
           rw [← hcx]; exact hfn
         · rw [zd, Nat.mod_eq_of_lt hd32]; exact hd32
         · rw [zd, Nat.mod_eq_of_lt hd32]; exact hdd
         · rw [zs, Nat.mod_eq_of_lt hs32]; exact hs32
         · rw [zs, Nat.mod_eq_of_lt hs32]; exact hsd
-        · rw [zc]; omega
+        · rw [zc]; lia
         · show leqCoreLHF2 (t.regs.rcx.toBitVec.toNat % 2 ^ 32) t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat
             t.regs.rdx.toBitVec.toInt x.σ = _
           rw [zc, zd, zs, Nat.mod_eq_of_lt hd32, Nat.mod_eq_of_lt hs32, ← hcx, ← hdi, ← hsi, ← hdx]
@@ -204,23 +204,23 @@ theorem r_entry {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (n : N
         rw [slot_split (llqBase s.regs.r14.toBitVec) (slotO s) (slotA s) _ (slotA_split s) hO8 hOq]
         xnormt
         xsep hm
-      · rw [zc]; omega
+      · rw [zc]; lia
     · xcut (.top x.σ x.img x.vi)
       · refine ⟨⟨?_, ?_, h14, h15, hdf, hkept, hlo, by rw [← hsp]; exact hg, by rw [← hsp]; exact hsa, hr88, hw88,
             by rw [← hdi]; exact hd32, by rw [← hsi]; exact hs32, hok.wf2.toWF, hl⟩,
           ⟨LPost.refl hok hv (by rw [← h14]; exact hvacc) hl, by rw [← h14, ← h15]; exact hacc⟩,
           ⟨?_, ?_, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_⟩, ?_⟩
-        · first | (rw [hsp]; done) | (rw [← hsp]; done) | (rw [← hsp]; bv_omega)
-        · rw [toNat_sub_k (by omega)]; omega
+        · first | (rw [hsp]; done) | (rw [← hsp]; done) | (rw [← hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+        · rw [toNat_sub_k (by lia)]; lia
         · show _ ≤ t.regs.rcx.toBitVec.toNat % 2 ^ 32
-          rw [zc, ← hcx]; omega
+          rw [zc, ← hcx]; lia
         · show t.regs.rcx.toBitVec.toNat % 2 ^ 32 < n
           rw [← hcx]; exact hfn
         · rw [zd, Nat.mod_eq_of_lt hd32]; exact hd32
         · rw [zd, Nat.mod_eq_of_lt hd32]; exact hdd
         · rw [zs, Nat.mod_eq_of_lt hs32]; exact hs32
         · rw [zs, Nat.mod_eq_of_lt hs32]; exact hsd
-        · rw [zc]; omega
+        · rw [zc]; lia
         · show leqCoreLHF2 (t.regs.rcx.toBitVec.toNat % 2 ^ 32) t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat
             t.regs.rdx.toBitVec.toInt x.σ = _
           rw [zc, zd, zs, Nat.mod_eq_of_lt hd32, Nat.mod_eq_of_lt hs32, ← hcx, ← hdi, ← hsi, ← hdx]
@@ -230,7 +230,7 @@ theorem r_entry {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (n : N
         rw [slot_split (llqBase s.regs.r14.toBitVec) (slotO s) (slotA s) _ (slotA_split s) hO8 hOq]
         xnormt
         xsep hm
-      · rw [zc]; omega
+      · rw [zc]; lia
 
 set_option maxHeartbeats 4000000 in
 theorem r_top {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (n : Nat) (x : LArgs V) (R : SepProp) (ra : Int64)
@@ -251,13 +251,13 @@ theorem r_top {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (n : Nat
   obtain ⟨vr, hvr'⟩ := isL_of_decodeL hlr
   obtain ⟨hlenl, htagl, -⟩ := ConLecheX86.F2.Prove.Lvl.Zeroness.lnode hok.wf2 hok.arena hvl'
   obtain ⟨hlenr, htagr, -⟩ := ConLecheX86.F2.Prove.Lvl.Zeroness.lnode hok.wf2 hok.arena hvr'
-  have hjl : s.regs.rbx.toBitVec.toNat < img.us.length := by omega
-  have hjr : s.regs.rbp.toBitVec.toNat < img.us.length := by omega
+  have hjl : s.regs.rbx.toBitVec.toNat < img.us.length := by lia
+  have hjr : s.regs.rbp.toBitVec.toNat < img.us.length := by lia
   have hXl := tag8L (us := img.us) rfl htagl
   have hXr := tag8L (us := img.us) rfl htagr
   have h13 : s.regs.r13.toBitVec.toNat < 2 ^ 32 := by
     have : fuel0 t < 2 ^ 32 := Nat.mod_lt _ (by decide)
-    omega
+    lia
   simp only [CM, LCells, StoreCells2]
   rw [← h14, ← h15]
   xrun hk stops ["lvl_leq_core__none", "lvl_leq_core__true", "lvl_leq_core__false", "lvl_leq_core__out"]
@@ -285,11 +285,11 @@ theorem r_top {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (n : Nat
     have hr0 := tagNot16 hn2
     have hdec := r13_dec h13 hne
     xcut (.rest (rcase vl vr) σ img vi)
-    · refine ⟨hfr', hst', ⟨by dsimp only; omega, hfn, ⟨hl32, hld⟩, ⟨hr32, hrdd⟩, by dsimp only; omega⟩, vl, vr, hvl', hvr',
+    · refine ⟨hfr', hst', ⟨by dsimp only; lia, hfn, ⟨hl32, hld⟩, ⟨hr32, hrdd⟩, by dsimp only; lia⟩, vl, vr, hvl', hvr',
         fun h => hv0 h.1, fun h => hr0 h.1, rfl, ?_⟩
       rw [hM, ← hdec]; exact leqCore_rest _ _ _ _ _ hvl' hvr' (fun h => hv0 h.1) (fun h => hr0 h.1)
     · simp only [CM, LCells, StoreCells2]; rw [← h14, ← h15]; xsep hm
-    · omega
+    · lia
   ·
     rename_i _ hne hn1 h16 _ hms
     rw [hXr] at h16
@@ -308,12 +308,12 @@ theorem r_top {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (n : Nat
     have hd := BitVec.toInt_nonneg_of_msb_false hms
     have hdec := r13_dec h13 hne
     xcut (.rest (rcase vl .zero) σ img vi)
-    · refine ⟨hfr', hst', ⟨by dsimp only; omega, hfn, ⟨hl32, hld⟩, ⟨hr32, hrdd⟩, by dsimp only; omega⟩, vl, .zero, hvl', hvr',
-        fun h => hv0 h.1, fun h => absurd h.2 (by omega), rfl, ?_⟩
+    · refine ⟨hfr', hst', ⟨by dsimp only; lia, hfn, ⟨hl32, hld⟩, ⟨hr32, hrdd⟩, by dsimp only; lia⟩, vl, .zero, hvl', hvr',
+        fun h => hv0 h.1, fun h => absurd h.2 (by lia), rfl, ?_⟩
       rw [hM, ← hdec]
-      exact leqCore_rest _ _ _ _ _ hvl' hvr' (fun h => hv0 h.1) (fun h => absurd h.2 (by omega))
+      exact leqCore_rest _ _ _ _ _ hvl' hvr' (fun h => hv0 h.1) (fun h => absurd h.2 (by lia))
     · simp only [CM, LCells, StoreCells2]; rw [← h14, ← h15]; xsep hm
-    · omega
+    · lia
   ·
     rename_i _ hne h16 _ hms hn2
     rw [hXl] at h16; rw [hXr] at hn2
@@ -322,12 +322,12 @@ theorem r_top {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (n : Nat
     have hd := BitVec.toInt_neg_of_msb_true hms
     have hdec := r13_dec h13 hne
     xcut (.rest (rcase .zero vr) σ img vi)
-    · refine ⟨hfr', hst', ⟨by dsimp only; omega, hfn, ⟨hl32, hld⟩, ⟨hr32, hrdd⟩, by dsimp only; omega⟩, .zero, vr, hvl', hvr',
-        fun h => absurd h.2 (by omega), fun h => hr0 h.1, rfl, ?_⟩
+    · refine ⟨hfr', hst', ⟨by dsimp only; lia, hfn, ⟨hl32, hld⟩, ⟨hr32, hrdd⟩, by dsimp only; lia⟩, .zero, vr, hvl', hvr',
+        fun h => absurd h.2 (by lia), fun h => hr0 h.1, rfl, ?_⟩
       rw [hM, ← hdec]
-      exact leqCore_rest _ _ _ _ _ hvl' hvr' (fun h => absurd h.2 (by omega)) (fun h => hr0 h.1)
+      exact leqCore_rest _ _ _ _ _ hvl' hvr' (fun h => absurd h.2 (by lia)) (fun h => hr0 h.1)
     · simp only [CM, LCells, StoreCells2]; rw [← h14, ← h15]; xsep hm
-    · omega
+    · lia
   ·
     rename_i _ hne h16 _ hms h16' _ hms'
     rw [hXl] at h16; rw [hXr] at h16'

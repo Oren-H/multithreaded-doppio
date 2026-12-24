@@ -6,6 +6,7 @@ public import ConLecheX86.M3a.IotaLinkMajor
 public import ConLecheX86.M3b.GuardShift
 public import ConLecheX86.M3a.IotaLinkShared
 public import ConLecheX86.M3a.RedLink
+public import ConLecheX86.M3b.AsksRuns
 public import ConLecheX86.M3b.Runs
 public import ConLecheX86.M3k.Caches
 public import ConLecheX86.M3k.Levels
@@ -895,7 +896,7 @@ theorem iotaCertsFullHAux_runs (hk : KnotSpec P env fe eager k) {d : Nat} :
           have hwb : Expr.WScoped d (bodyE.instantiateList (argE :: accE)) := by
             rw [Expr.instantiateList_cons]
             exact Expr.WScoped.instantiate1_gen hwarg 0 hwbody
-          refine Runs.mono (ih rest body (arg :: acc) (by simp at hn ⊢; omega) hs₃ (decodeE_ext hx hbody)
+          refine Runs.mono (ih rest body (arg :: acc) (by simp at hn ⊢; lia) hs₃ (decodeE_ext hx hbody)
             hacc' (decEs_ext hx (hrest : s₀.store.decEs rest = some restE)) hwb hwrest) ?_
           intro st b _ hb
           show (inferTypeCore .verified eager env d argE >>= _) = _
@@ -928,7 +929,7 @@ theorem iotaCertsFullHAux_runs (hk : KnotSpec P env fe eager k) {d : Nat} :
             refine Runs.bind (instListH_runs_decEs (d := 0) hs hty hacc) fun ty' s₁ _ hs₁ hx₁ hty' => ?_
             have hw' : Expr.WScoped d (((Expr.bvar i).instantiateList (aE :: asE)).instantiateList []) := by
               rw [Expr.instantiateList_nil]; exact hw
-            refine Runs.mono (ih (arg :: rest) ty' [] (by simp at hn ⊢; omega) hs₁ hty' rfl
+            refine Runs.mono (ih (arg :: rest) ty' [] (by simp at hn ⊢; lia) hs₁ hty' rfl
               (decEs_ext hx₁ hargs) hw' hwa) ?_
             intro st b _ hb
             simpa only [List.reverse_nil, Expr.instantiateList_nil] using hb
@@ -1114,7 +1115,7 @@ def iotaCertH (fe : EnvV) (eager : Bool) (k : KnotH) (d : Nat) (us : Handle) (cv
       | .nested lvls _ => substLsH cv.lps usL lvls
       | .plain => do substLsH cv.lps usL (← paramLs cvj.lps)
       | .levels lvls => substLsH cv.lps usL lvls
-    if ← iotaCase3H fe eager k d isK induct cmpLvls then do
+    if ← asks (iotaCase3H fe eager k d isK induct cmpLvls) then do
       let oL ← isEquivListLH (← lsView usj) cmpLvls
       if ← fueled oL then do
         let argsL := args.toList.take (mI + 1)
@@ -1212,7 +1213,7 @@ def iotaCertTailH (fe : EnvV) (eager : Bool) (k : KnotH) (d : Nat) (cv : CValH) 
     (isK : Bool) (args : Array Handle) (cj usj : Handle) (cnP : Nat) (induct : Handle)
     (rl : RecRuleH) (margs : Array Handle) (usL : List Handle) (cmpLvls : List Handle) :
     RM Bool := do
-  if ← iotaCase3H fe eager k d isK induct cmpLvls then do
+  if ← asks (iotaCase3H fe eager k d isK induct cmpLvls) then do
     let oL ← isEquivListLH (← Red.lsView usj) cmpLvls
     if ← Red.fueled oL then do
       let cmpArgs ← cmpArgsH cv usL rP cnP (args.toList.take (mI + 1)) rl.fire
@@ -1321,7 +1322,7 @@ theorem iotaCertH_runs (henv : EnvWF env) (hk : KnotSpec P env fe eager k) {d : 
     (decFire_ext hx₁ hfire₀) cnP (argsE.take (mI + 1)) rP) fun cl s₂ _ hs₂ hx₂ hcl => ?_
   have hx₀₂ := hx₁.trans hx₂
   unfold iotaCertTailH
-  refine Runs.bind (iotaCase3H_runs henv hk hs₂ (decodeN_ext hx₀₂ hind) isK hcl)
+  refine Runs.bind (Runs.asks <| iotaCase3H_runs henv hk hs₂.asked (decodeN_ext hx₀₂ hind) isK hcl)
     fun c3 s₃ _ hs₃ hx₃ hc3 => ?_
   have hx₀₃ := hx₀₂.trans hx₃
   refine Runs.ite (fun hc => ?_) (fun hc => Runs.pure' hs₃ ?_)
@@ -1424,13 +1425,13 @@ theorem pushRangeH_toList (acc A : Array Handle) (i j : Nat) :
   induction acc, i using pushRangeH.induct A j with
   | case1 acc i h ih =>
     rw [pushRangeH, dite_eq_left h, ih]
-    have hi : i < (A.toList.take j).length := by simp; omega
+    have hi : i < (A.toList.take j).length := by simp; lia
     rw [show List.drop i (List.take j A.toList) = _ :: _ from List.drop_eq_getElem_cons hi]
     simp
   | case2 acc i h =>
     rw [pushRangeH, dite_eq_right h]
     have : (A.toList.take j).drop i = [] := by
-      apply List.drop_eq_nil_of_le; simp; omega
+      apply List.drop_eq_nil_of_le; simp; lia
     rw [this, List.append_nil]
 
 theorem iotaValsH_toList (args : Array Handle) (p : Nat) (margs : Array Handle) (q : Nat) :
@@ -1522,7 +1523,7 @@ theorem iotaRecH_runs_rec (henv : EnvWF env) (hk : KnotSpec P env fe eager k) {d
   have hrec := Cached.iotaRec_rec (mode := .verified) (r := pureFns .verified eager env) (d := d)
     hfn hfind
   rw [hgA] at hrec
-  have hlenA : (argsE.take (mI + 1)).length = mI + 1 := by simp; omega
+  have hlenA : (argsE.take (mI + 1)).length = mI + 1 := by simp; lia
   have hlvl' : usL.length = cvE.levelParams.length := by rw [decCV_lps_length hcv]; exact hlvl
   have hrules_ok := Cached.EnvWF.rules_ok henv hfind
   have hpeel := peelPisS_isSome' (mI + 1) hcvty
@@ -1532,16 +1533,16 @@ theorem iotaRecH_runs_rec (henv : EnvWF env) (hk : KnotSpec P env fe eager k) {d
   rotate_left
   · rw [hrec, if_neg (fun h => hp (hpeel.trans h.2.2))]; rfl
   rw [if_pos ⟨hlenA, hlvl', hpeel.symm.trans hp⟩] at hrec
-  have hlt : mI < args.size := by omega
+  have hlt : mI < args.size := by lia
   have hsp : spineArgH args mI = pure args[mI] := by unfold spineArgH; rw [dif_pos hlt]
   rw [hsp]
   refine Runs.pure_bind ?_
   obtain ⟨-, hel⟩ := decEs_getElem hargsE
   have hmaj : s₀.store.decodeE args[mI] = some ((argsE.take (mI + 1)).getD mI (.bvar 0)) := by
-    have := hel mI (by simp; omega) (by omega)
+    have := hel mI (by simp; lia) (by lia)
     simp only [Array.getElem_toList] at this
     rw [this]
-    simp [List.getD_eq_getElem?_getD, List.getElem?_take, List.getElem?_eq_getElem (show mI < argsE.length by omega)]
+    simp [List.getD_eq_getElem?_getD, List.getElem?_take, List.getElem?_eq_getElem (show mI < argsE.length by lia)]
   have hwmaj : Expr.WScoped d ((argsE.take (mI + 1)).getD mI (.bvar 0)) := Cached.AllWS.getD hwA mI
   have hpm : Runs P env fe s₀ (prepareMajorH fe eager k d c isK rules args[mI]) (fun st v =>
       (∃ vE, st.decodeE v.expr = some vE ∧ Expr.WScoped d vE ∧
@@ -1700,7 +1701,7 @@ theorem iotaRecAtH_runs (henv : EnvWF env) (hk : KnotSpec P env fe eager k) {d :
         simp only
         rw [hfind]
         simp only
-        rw [if_neg (fun h => hcond ⟨by omega, by omega⟩)]
+        rw [if_neg (fun h => hcond ⟨by lia, by lia⟩)]
         trivial
       refine Runs.bind_read (fun a s₂ h => by
         obtain ⟨l, -, -, h3⟩ := Red.appArgsArr_ok.mp h; exact h3) fun margs hma => ?_
@@ -1708,24 +1709,24 @@ theorem iotaRecAtH_runs (henv : EnvWF env) (hk : KnotSpec P env fe eager k) {d :
       obtain ⟨hs', hleq, hdec⟩ := appArgsAccS_decode he hl
       rw [List.append_nil] at hleq
       subst l
-      have hlenA : eE.getAppArgs.length = mI + 1 := by omega
+      have hlenA : eE.getAppArgs.length = mI + 1 := by lia
       have hsz : mI + 1 ≤ hs'.toArray.size := by
-        rw [List.size_toArray, ← mapM_length_some hdec]; omega
-      refine Runs.mono (iotaRecH_runs henv hk hs hf hN hUS (by omega) hsz
+        rw [List.size_toArray, ← mapM_length_some hdec]; lia
+      refine Runs.mono (iotaRecH_runs henv hk hs hf hN hUS (by lia) hsz
         (decL_iff.mpr (by rw [List.toList_toArray]; exact hdec))
         (allWSc_of_allWS (Cached.allWS_getAppArgs hw))) ?_
       intro st o _ ho
       obtain ⟨oE, hso, hrec⟩ := ho
       refine ⟨oE, hso, ?_⟩
       have heE : Expr.mkAppN (.const N US) (eE.getAppArgs.take (mI + 1)) = eE := by
-        rw [List.take_of_length_le (by omega), ← hfnE]
+        rw [List.take_of_length_le (by lia), ← hfnE]
         exact Expr.mkAppN_getApp eE
       rw [heE] at hrec
       rw [hfnE]
       simp only
       rw [hfind]
       simp only
-      rw [if_pos ⟨hlenA, by omega⟩]
+      rw [if_pos ⟨hlenA, by lia⟩]
       exact hrec
     · rename_i hnot
       refine Runs.pure' hs ⟨none, trivial, ?_⟩

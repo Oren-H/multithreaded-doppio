@@ -19,16 +19,16 @@ theorem rep_set (c : Nat) (o : List (BitVec 64)) (h : c < o.length) :
 theorem rep_set4 (c : Nat) (o : List (BitVec 64)) (h : c + 4 ≤ o.length) :
     set4 (List.replicate c 0#64 ++ o.drop c) c 0#64 0#64 0#64 0#64 = List.replicate (c + 4) 0#64 ++ o.drop (c + 4) := by
   unfold set4
-  rw [rep_set c o (by omega), rep_set (c + 1) o (by omega), rep_set (c + 1 + 1) o (by omega), rep_set (c + 1 + 1 + 1) o (by omega)]
+  rw [rep_set c o (by lia), rep_set (c + 1) o (by lia), rep_set (c + 1 + 1) o (by lia), rep_set (c + 1 + 1 + 1) o (by lia)]
 
 /-- A row whose word is zero changes no word and leaves no carry. -/
 theorem colLoop_zero (b : List (BitVec 64)) (i : Nat) (W : List (BitVec 64)) :
     ∀ j, i + j ≤ W.length → colLoop 0#64 b i W j = (W, 0#64)
   | 0, _ => rfl
   | j + 1, h => by
-    rw [colLoop, colLoop_zero b i W j (by omega)]
+    rw [colLoop, colLoop_zero b i W j (by lia)]
     simp only [colStep, BitVec.toNat_zero, Nat.mul_zero, Nat.zero_add]
-    have hj : i + j < W.length := by omega
+    have hj : i + j < W.length := by lia
     refine Prod.ext ?_ ?_
     · simp only [BitVec.ofNat_toNat, BitVec.setWidth_eq]
       rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj, Option.getD_some]
@@ -39,9 +39,9 @@ theorem colLoop_zero (b : List (BitVec 64)) (i : Nat) (W : List (BitVec 64)) :
 /-- **A row whose word is zero**: the words are those of the rows before it. -/
 theorem rowLoop_zero_row {a b : List (BitVec 64)} {i : Nat} (hi : i < a.length) (hz : a.getD i 0#64 = 0#64) : rowLoop a b (i + 1) = rowLoop a b i := by
   have hl := rowLoop_length a b i
-  rw [rowLoop, hz, colLoop_zero b i (rowLoop a b i) b.length (by omega)]
+  rw [rowLoop, hz, colLoop_zero b i (rowLoop a b i) b.length (by lia)]
   have h0 := rowLoop_zero a b i (i + b.length) (Nat.le_refl _)
-  have hp : i + b.length < (rowLoop a b i).length := by omega
+  have hp : i + b.length < (rowLoop a b i).length := by lia
   rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hp, Option.getD_some] at h0
   show (rowLoop a b i).set (i + b.length) 0#64 = _
   rw [← h0]
@@ -52,8 +52,8 @@ theorem rowLoop_zero_rows {a b : List (BitVec 64)} {i : Nat} : ∀ {t : Nat}, i 
     rowLoop a b (i + t) = rowLoop a b i
   | 0, _, _ => rfl
   | t + 1, h, hz => by
-    rw [← Nat.add_assoc, rowLoop_zero_row (by omega) (hz (i + t) (by omega) (by omega))]
-    exact rowLoop_zero_rows (by omega) fun p h1 h2 => hz p h1 (by omega)
+    rw [← Nat.add_assoc, rowLoop_zero_row (by lia) (hz (i + t) (by lia) (by lia))]
+    exact rowLoop_zero_rows (by lia) fun p h1 h2 => hz p h1 (by lia)
 
 /-- A read-only word array around the four cells from `i + j` on, the first at `q + j * 8` where `q = p + 8 i`. -/
 theorem wordsRO_fourAt (p q j : BitVec 64) (ws : List (BitVec 64)) (i : Nat) (hq : q = p + BitVec.ofNat 64 (8 * i)) (hj : i + j.toNat + 4 ≤ ws.length) :
@@ -67,9 +67,9 @@ theorem wordsRO_fourAt (p q j : BitVec 64) (ws : List (BitVec 64)) (i : Nat) (hq
     congr 1
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_mul]
-    omega
-  rw [ConLecheX86.WordArrays.wordsRO_split p ws (i + j.toNat) (by omega), e, drop_getD (n := i + j.toNat + 1) (by omega), drop_getD (n := i + j.toNat + 1 + 1) (by omega),
-    drop_getD (n := i + j.toNat + 1 + 1 + 1) (by omega), pointsToWords64RO_cons, pointsToWords64RO_cons, pointsToWords64RO_cons]
+    lia
+  rw [ConLecheX86.WordArrays.wordsRO_split p ws (i + j.toNat) (by lia), e, drop_getD (n := i + j.toNat + 1) (by lia), drop_getD (n := i + j.toNat + 1 + 1) (by lia),
+    drop_getD (n := i + j.toNat + 1 + 1 + 1) (by lia), pointsToWords64RO_cons, pointsToWords64RO_cons, pointsToWords64RO_cons]
   generalize q + j * 8#64 = p
   rw [show p + 8#64 + 8#64 = p + 16#64 by rw [BitVec.add_assoc]; rfl, show p + 16#64 + 8#64 = p + 24#64 by rw [BitVec.add_assoc]; rfl,
     show p + 24#64 + 8#64 = p + 32#64 by rw [BitVec.add_assoc]; rfl]

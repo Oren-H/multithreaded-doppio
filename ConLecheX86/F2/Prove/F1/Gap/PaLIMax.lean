@@ -131,7 +131,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dg : Nat) (hdg :
   · rename_i a1 a2 a3
     obtain ⟨h1, h2⟩ := lmask_of_lt hll a3
     have hlt : s.regs.rsi.toBitVec.toNat < 131072 := by rw [hll] at h1; exact h1
-    refine ConLecheX86.F2.Prove.F1.Masks.mask_look 57741376 (S := s.regs.r14.toBitVec) (idx := s.regs.rsi.toBitVec) (vs := x.ids.lvm) (n := 2 ^ 17) (by xent) h1 hLM (by decide) (by omega) (fun hm1 ha1 => ?_)
+    refine ConLecheX86.F2.Prove.F1.Masks.mask_look 57741376 (S := s.regs.r14.toBitVec) (idx := s.regs.rsi.toBitVec) (vs := x.ids.lvm) (n := 2 ^ 17) (by xent) h1 hLM (by decide) (by lia) (fun hm1 ha1 => ?_)
     xrun hk
     xcut .mask1
     · refine ⟨hA', ⟨by rw [← hr], hsaved, hdf, hkept, by rw [← hr], by rw [← hr], rfl, rfl⟩, ult_cap hcap (hr ▸ a1), ult_cap hcap (hr ▸ a2), ?_⟩
@@ -189,7 +189,7 @@ theorem r_mask1 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dg : Nat) (hdg :
     rw [hax] at a2
     obtain ⟨h1, h2⟩ := lmask_of_lt hll a3
     have hlt : s.regs.rdx.toBitVec.toNat < 131072 := by rw [hll] at h1; exact h1
-    refine ConLecheX86.F2.Prove.F1.Masks.mask_look 57741376 (S := s.regs.r14.toBitVec) (idx := s.regs.rdx.toBitVec) (vs := x.ids.lvm) (n := 2 ^ 17) (by xent) h1 hLM (by decide) (by omega) (fun hm1 ha1 => ?_)
+    refine ConLecheX86.F2.Prove.F1.Masks.mask_look 57741376 (S := s.regs.r14.toBitVec) (idx := s.regs.rdx.toBitVec) (vs := x.ids.lvm) (n := 2 ^ 17) (by xent) h1 hLM (by decide) (by lia) (fun hm1 ha1 => ?_)
     xrun hk
     xcut .mask2
     · exact ⟨hA', ⟨hsp, hsv, hdf, hkept, esi, edx, hax, hr10⟩, hi, by rw [← edx]; exact ult_cap hcap a2, by rw [← edx, ← h2], by rw [← esi]; simpa using a1, by rw [← esi, ← ju]⟩
@@ -200,7 +200,7 @@ theorem r_mask1 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dg : Nat) (hdg :
 theorem r_mask2 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dg : Nat) (hdg : dg + 16 < 2 ^ 64) (hmk : (ConLecheX86.F2.Prove.Store.mkLIMaxVC V).Meets dg (Kraken.Labels.label! "st_mk_limax"))
     (hgap : gapC.Meets 0 (Kraken.Labels.label! "pa_gap")) (x : GArgs V LevelRec) {u v : Nat} (hx : x.r = .imax u v) (R : SepProp) (ra : Int64) (t : MachineData) :
     (cuts V dg x R ra t).Region ((paLIMaxG V).Outcome (dg + 16) x R ra t) .mask2 := by
-  have hk2 : XInfixAt b3 (k + b0.length + b1.length + b2.length) := infix_right_at (A := b0 ++ b1 ++ b2) hk (by simp only [List.length_append]; omega)
+  have hk2 : XInfixAt b3 (k + b0.length + b1.length + b2.length) := infix_right_at (A := b0 ++ b1 ++ b2) hk (by simp only [List.length_append]; lia)
   xenter hk
   obtain ⟨⟨hal, ⟨hok, hvok, hdi, hrg⟩, ⟨hsa, hva, hia, hnam⟩, hstk⟩, ⟨hsp, hsaved, hdf, hkept, esi, edx, hax, hr10⟩, hi, hv, hr9, hne, erdi⟩ := hpre
   have hS := hsa.state
@@ -242,18 +242,18 @@ theorem r_mask2 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dg : Nat) (hdg :
     have hcv := hok.masks.lv.lmask hne2
     rw [← hr9] at hcv
     xcallHe hmk with (⟨x.p.st, x.img, x.vi⟩ : MkArgs2 V) (frame := F)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [ConLecheX86.F2.Prove.Store.mkLIMaxVC, mkVC2, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-      rw [show t.regs.rsp.toBitVec - 16#64 = s.regs.rsp.toBitVec - 8 by rw [hsp]; bv_omega]
+      rw [show t.regs.rsp.toBitVec - 16#64 = s.regs.rsp.toBitVec - 8 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       xent
-    case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; rw [hsp]; bv_omega
+    case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => exact hdf
     case hacc => exact ⟨by rw [h14, h15]; exact hsa, by rw [h14]; exact hva, trivial⟩
     case hstk =>
       show StackAt dg (s.regs.rsp.toBitVec - 8)
-      rw [show s.regs.rsp.toBitVec - 8 = t.regs.rsp.toBitVec - 16#64 by rw [hsp]; bv_omega]
-      exact StackAt.call16 hstk (by omega)
+      rw [show s.regs.rsp.toBitVec - 8 = t.regs.rsp.toBitVec - 16#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+      exact StackAt.call16 hstk (by lia)
     case hargs =>
       refine ⟨hok.st, hvok, ?_⟩
       simp only [callEntry, Reg64s.get64, Reg64s.set64]

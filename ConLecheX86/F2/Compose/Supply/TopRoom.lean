@@ -71,14 +71,14 @@ theorem run32_of_bytes (n : Nat) : ∀ (a : BitVec 64) (bs : List (BitVec 8)), b
   induction n with
   | zero =>
     intro a bs hl
-    have hb : bs = [] := List.length_eq_zero_iff.mp (by omega)
+    have hb : bs = [] := List.length_eq_zero_iff.mp (by lia)
     subst hb
     rw [pointsToBytes_nil, ← X86WP.Heap.pointsToWords32_nil a]
     exact run32_of_words a []
   | succ k ih =>
     intro a bs hl
-    have hlt : (bs.take 4).length = 4 := by rw [List.length_take]; omega
-    have hld : (bs.drop 4).length = 4 * k := by rw [List.length_drop]; omega
+    have hlt : (bs.take 4).length = 4 := by rw [List.length_take]; lia
+    have hld : (bs.drop 4).length = 4 * k := by rw [List.length_drop]; lia
     obtain ⟨w, hw⟩ := bytesW_W32_surj (bs.take 4) hlt
     have hu : unpack32 w = bs.take 4 := by rw [← hw, bytesW_W32]; rfl
     have haddr : (4#64 : BitVec 64) = BitVec.ofNat 64 (bs.take 4).length := by rw [hlt]
@@ -105,9 +105,9 @@ theorem run32_of_four (a : BitVec 64) (v1 v2 v3 : List (BitVec 32)) (bs : List (
     (sepConj_mono (run32_of_words _ v2)
       (sepConj_mono (run32_of_words _ v3) (run32_of_bytes nb _ bs hb)))) ?_
   refine entails_trans (sepConj_mono_right (sepConj_mono_right
-    (run32_append' _ _ v3.length nb (addr_step a _ _ _ (by omega))))) ?_
+    (run32_append' _ _ v3.length nb (addr_step a _ _ _ (by lia))))) ?_
   refine entails_trans (sepConj_mono_right
-    (run32_append' _ _ v2.length _ (addr_step a _ _ _ (by omega)))) ?_
+    (run32_append' _ _ v2.length _ (addr_step a _ _ _ (by lia)))) ?_
   exact run32_append' a _ v1.length _ rfl
 
 /-! ## The room -/

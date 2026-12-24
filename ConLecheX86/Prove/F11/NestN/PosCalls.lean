@@ -42,7 +42,7 @@ theorem isProp_of_resOB3K {v : Option Bool} {σ : RState} {s : MachineData} (h :
     | some b => cases b <;> rw [h] <;> first | rfl | decide | simp [ob3K]
   rw [BitVec.toNat_setWidth, hrv]
   have : (v == some true).toNat < 2 ^ 32 := by cases (v == some true) <;> decide
-  omega
+  lia
 
 end IsProp
 

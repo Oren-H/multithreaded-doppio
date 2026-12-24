@@ -31,10 +31,10 @@ private theorem peel_head {st : Store} {n : Nat} {h b : Handle}
 
 /-- The arithmetic of one step, over `Nat` (a `Handle`-typed `+` is not read by `omega`). -/
 private theorem step_arith {n b h top : Nat} (h1 : 3 * n + 1 ≤ b) (h2 : b + 3 ≤ h) (h3 : h + 3 ≤ top) :
-    3 * (n + 1) + 1 ≤ h ∧ h + 3 ≤ top := ⟨by omega, h3⟩
+    3 * (n + 1) + 1 ≤ h ∧ h + 3 ≤ top := ⟨by lia, h3⟩
 
 private theorem top_arith {n h top : Nat} (h1 : 3 * n + 1 ≤ h) (h2 : h + 3 ≤ top) :
-    3 * (n + 1) + 1 ≤ top := by omega
+    3 * (n + 1) + 1 ≤ top := by lia
 
 /-- The chain's invariant: after `n + 1` binders from `h`, `h` sits at least `3 * n` words above `1`, and its
 node ends below `top`. -/
@@ -49,7 +49,7 @@ private theorem peel_chain {st : Store} (hwf : st.WF) :
     have hs := hwf.span h ent he
     rw [hn] at hs
     simp only [Node.words] at hs
-    omega
+    lia
   | succ n ih =>
     intro h b hp
     obtain ⟨t, b₁, hv, hp₁⟩ := peel_head hp
@@ -73,7 +73,7 @@ private theorem peel_chain {st : Store} (hwf : st.WF) :
 theorem peelPisS_top {st : Store} (hwf : st.WF) {n : Nat} {h b : Handle}
     (hp : Red.peelPisS st n h = some b) : 3 * n + 1 ≤ st.top := by
   cases n with
-  | zero => have := hwf.top_pos; omega
+  | zero => have := hwf.top_pos; lia
   | succ n =>
     obtain ⟨e1, e2⟩ := peel_chain hwf n hp
     exact top_arith e1 e2
@@ -84,7 +84,7 @@ theorem peelPisS_lt {st : Store} (hwf : st.WF) {n : Nat} {h b : Handle}
   have h1 := peelPisS_top hwf hp
   have h2 := hwf.top_le
   have h3 := hwf.cap_le
-  omega
+  lia
 
 /-- (3) The decoded form: a type in the store with `n` syntactic `∀` binders has `3 * n < 2^32`. -/
 theorem peelPis_lt {st : Store} (hwf : st.WF) {h : Handle} {E : Expr} (hd : st.decodeE h = some E)

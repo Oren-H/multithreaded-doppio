@@ -16,11 +16,11 @@ omit [XHost] in
 theorem level_facts {v : Node} (h1 : 16 ≤ tagOf v) (h2 : tagOf v ≤ 20) :
     genFixed v = true ∧ genW3 v = 0#64 ∧ v.words = 3 := by
   cases v with
-  | e e => cases e <;> simp only [tagOf] at h1 <;> omega
+  | e e => cases e <;> simp only [tagOf] at h1 <;> lia
   | l l => cases l <;> exact ⟨rfl, rfl, rfl⟩
-  | ls us => simp only [tagOf] at h2; omega
-  | n n => cases n <;> simp only [tagOf] at h2 <;> omega
-  | s y => simp only [tagOf] at h2; omega
-  | bs y => simp only [tagOf] at h2; omega
+  | ls us => simp only [tagOf] at h2; lia
+  | n n => cases n <;> simp only [tagOf] at h2 <;> lia
+  | s y => simp only [tagOf] at h2; lia
+  | bs y => simp only [tagOf] at h2; lia
 
 end ConLecheX86.Prove.Cap16

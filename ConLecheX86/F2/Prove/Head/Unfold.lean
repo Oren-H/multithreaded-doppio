@@ -20,7 +20,7 @@ structure UnfoldOK [XHost] {W : KView} (hs : W.Stk) (C : EnvV → Bool → KnotH
   kept : ValT9 W
   raw : ∀ (fe : EnvV) (e : Bool) (k : KnotH) (c : Handle), (C fe e k).askRaw c = askRawM c
   gen : ∀ (k : (KView.withEnv W).Kept) ws, wm.gen (hs.setCnt k ws) = wm.gen k ∧ wm.walk (hs.setCnt k ws) = wm.walk k
-  val : (ConLecheX86.F2.Prove.F5c.constValAtK (KView.withEnv W)).Meets 0 (Kraken.Labels.label! "const_val_at")
+  val : (ConLecheX86.F2.Prove.F7.asksConstValK (KView.withEnv W)).Meets 0 (Kraken.Labels.label! "asks_const_val")
 
 section
 open WmCode

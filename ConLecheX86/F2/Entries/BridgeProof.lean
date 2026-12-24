@@ -42,8 +42,8 @@ theorem ptb_cell : ∀ (bs : List (BitVec 8)) (a : BitVec 64) (h : Heap), (point
       apply union_phys_left
       simp [Heap.singleton]
     | succ j =>
-      have ih := ptb_cell bs (a + 1#64) h2 h2h j (by simp at hj; omega)
-      have ha : a + BitVec.ofNat 64 (j + 1) = a + 1#64 + BitVec.ofNat 64 j := by bv_omega
+      have ih := ptb_cell bs (a + 1#64) h2 h2h j (by simp at hj; lia)
+      have ha : a + BitVec.ofNat 64 (j + 1) = a + 1#64 + BitVec.ofNat 64 j := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       rw [ha]
       exact union_phys_right_of hd ih
 
@@ -61,8 +61,8 @@ theorem ptbRO_cell : ∀ (bs : List (BitVec 8)) (a : BitVec 64) (h : Heap), (poi
       apply union_phys_left
       simp [Heap.singletonRO]
     | succ j =>
-      have ih := ptbRO_cell bs (a + 1#64) h2 h2h j (by simp at hj; omega)
-      have ha : a + BitVec.ofNat 64 (j + 1) = a + 1#64 + BitVec.ofNat 64 j := by bv_omega
+      have ih := ptbRO_cell bs (a + 1#64) h2 h2h j (by simp at hj; lia)
+      have ha : a + BitVec.ofNat 64 (j + 1) = a + 1#64 + BitVec.ofNat 64 j := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       rw [ha]
       exact union_phys_right_of hd ih
 
@@ -85,7 +85,7 @@ theorem imageFrom_cell [Kraken.Labels] (addr : Nat → Int64) : ∀ (ds : Progra
       exact union_phys_left (ptbRO_cell _ _ h1 h1h j hj)
     | succ i =>
       have hd' : ds[i]? = some d := by simpa using hd
-      exact union_phys_right_of hdis (imageFrom_cell addr ds (i0 + 1) h2 h2h i d hd' n (by omega) j hj)
+      exact union_phys_right_of hdis (imageFrom_cell addr ds (i0 + 1) h2 h2h i d hd' n (by lia) j hj)
 
 theorem bytesOf_length (b : ByteArray) : (bytesOf b).length = b.size := by
   simp only [bytesOf, List.length_map, Array.length_toList]

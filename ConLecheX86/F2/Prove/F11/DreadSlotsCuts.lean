@@ -70,11 +70,11 @@ theorem sl_live {st : Store} {img : ConLecheX86.Prove.Store.StoreImg2} (hok : Co
   obtain ⟨-, -, h2, hu, h32⟩ := ConLecheX86.Prove.Store.live_facts2 hok hv
   have h3 : 3 ≤ (Node.e e).units := by
     unfold Node.units; split
-    · omega
-    · have := ConLecheX86.Prove.F11.words_e_ge e; omega
+    · lia
+    · have := ConLecheX86.Prove.F11.words_e_ge e; lia
   have := hok.wf2.cap_le
   have := hok.arena.len
-  refine ⟨by omega, by omega, by omega, by omega, h32⟩
+  refine ⟨by lia, by lia, by lia, by lia, h32⟩
 
 /-- The zero-extended low byte of a live expression node's header unit is its tag. -/
 theorem sl_tag {st : Store} {us : List (BitVec 32)} (har : ConLecheX86.Prove.Store.ArenaOK2 st us) {h : Nat}

@@ -31,16 +31,16 @@ theorem SameC.trans {a b c : MachineData} (h1 : SameC a b) (h2 : SameC b c) : Sa
 
 /-- The slot below an offset. -/
 theorem IsSlot.offPred {b o : BitVec 64} {i : Nat} (h : o = BitVec.ofNat 64 (Area.off i)) (hi : 1 ≤ i) : IsSlot (b + (o - 4#64)) b (i - 1) :=
-  ⟨by rw [← slotAt_pred hi, h]; simp only [slotAt]; bv_omega⟩
+  ⟨by rw [← slotAt_pred hi, h]; simp only [slotAt]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)⟩
 theorem IsSlot2.offPred {b o : BitVec 64} {i : Nat} (h : o = BitVec.ofNat 64 (Area.off i)) (hi : 1 ≤ i) : IsSlot2 (b + (o - 4#64) + 4096#64) b (i - 1) :=
-  ⟨by rw [← slotAt_pred hi, h]; simp only [slotAt]; bv_omega⟩
+  ⟨by rw [← slotAt_pred hi, h]; simp only [slotAt]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)⟩
 
 theorem off_pred {i : Nat} (hi : 1 ≤ i) (o : BitVec 64) (h : o = BitVec.ofNat 64 (Area.off i)) : o - 4#64 = BitVec.ofNat 64 (Area.off (i - 1)) := by
-  obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by omega⟩
+  obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by lia⟩
   subst h
   simp only [Area.off, Nat.add_sub_cancel]
-  rw [show 128 + 4 * (j + 1) = (128 + 4 * j) + 4 by omega, ← BitVec.ofNat_add_ofNat]
-  bv_omega
+  rw [show 128 + 4 * (j + 1) = (128 + 4 * j) + 4 by lia, ← BitVec.ofNat_add_ofNat]
+  ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 variable [XHost]
 
@@ -62,22 +62,22 @@ theorem fr_l_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {T : MachineS
     have hac' := hac
     subst hbp'
     have hp1 : PtrAt q.regs.r13.toBitVec q.regs.rbp.toBitVec (sb - k) := ⟨h13⟩
-    have hs1 := IsSlot.offPred (b := q.regs.rbp.toBitVec) h9 (by omega)
-    have hs2 := IsSlot2.offPred (b := q.regs.rbp.toBitVec) h9 (by omega)
-    have ha1 := slot_wr hac (by omega) (IsSlot.pred hp1 (by omega))
-    have ha2 := slot2_wr hac (by omega) (IsSlot2.pred hp1 (by omega))
-    have ha3 := RdOK.of_wr (slot_wr hac (by omega) hs1)
-    have ha4 := RdOK.of_wr (slot2_wr hac (by omega) hs2)
-    have h13' : q.regs.r13.toBitVec - 4#64 = slotAt q.regs.rbp.toBitVec (sb - (k + 1)) := by rw [h13, slotAt_pred (by omega)]; congr 1
-    have h9' : q.regs.r9.toBitVec - 4#64 = BitVec.ofNat 64 (Area.off (sbf - (k + 1))) := by rw [off_pred (by omega) _ h9]; congr 1
+    have hs1 := IsSlot.offPred (b := q.regs.rbp.toBitVec) h9 (by lia)
+    have hs2 := IsSlot2.offPred (b := q.regs.rbp.toBitVec) h9 (by lia)
+    have ha1 := slot_wr hac (by lia) (IsSlot.pred hp1 (by lia))
+    have ha2 := slot2_wr hac (by lia) (IsSlot2.pred hp1 (by lia))
+    have ha3 := RdOK.of_wr (slot_wr hac (by lia) hs1)
+    have ha4 := RdOK.of_wr (slot2_wr hac (by lia) hs2)
+    have h13' : q.regs.r13.toBitVec - 4#64 = slotAt q.regs.rbp.toBitVec (sb - (k + 1)) := by rw [h13, slotAt_pred (by lia)]; congr 1
+    have h9' : q.regs.r9.toBitVec - 4#64 = BitVec.ofNat 64 (Area.off (sbf - (k + 1))) := by rw [off_pred (by lia) _ h9]; congr 1
     xgoto hk hm0
     xrun hk stops ["wm_run__fr_go", "wm_run__fr_l"]
     · rename_i hne
       have hr0 : r ≠ 0 := by
         rintro rfl
-        rw [h9', h8', show k + 1 = n by omega] at hne
+        rw [h9', h8', show k + 1 = n by lia] at hne
         simp at hne
-      refine ExitS_mono (fun m hm => ?_) (ih (r - 1) (by omega) (k + 1) _ (by omega) (hs.trans ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩) h9' h13')
+      refine ExitS_mono (fun m hm => ?_) (ih (r - 1) (by lia) (k + 1) _ (by lia) (hs.trans ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩) h9' h13')
       rw [Area.copyDown_snoc, ← Area.copy_eq]
       rw [Area.h_val, Area.p_val] at hm
       exact hm
@@ -86,7 +86,7 @@ theorem fr_l_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {T : MachineS
         rw [h9', h8'] at heq
         have := congrArg BitVec.toNat heq
         simp only [BitVec.toNat_ofNat, Area.off] at this
-        omega
+        lia
       subst hr0
       refine ExitS_mono (fun m hm => ?_) (hgo _ (hs.trans ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩) (by rw [← hkr]; exact h13'))
       rw [← hkr, Area.copyDown_snoc, ← Area.copy_eq]

@@ -51,7 +51,7 @@ theorem r_fvar {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.
   have hh32' : s.regs.r13.toBitVec.toNat < 2 ^ 32 := by rw [h13']; exact hh32
   have hspan' : s.regs.r13.toBitVec.toNat + 6 ≤ x.img.us.length := by rw [h13']; exact hspan
   have hty' : ty < s.regs.r13.toBitVec.toNat := by rw [h13']; exact hty
-  have hty32 : ty < 2 ^ 32 := by omega
+  have hty32 : ty < 2 ^ 32 := by lia
   have hu := u64At_pack hfv hidx hty32
   have hrd : (BitVec.setWidth 64 (x.img.us.getD (s.regs.r13.toBitVec.toNat + 3) 0#32)).toNat = ty := by
     rw [h13']; exact unit_val hu.2 hty32
@@ -113,7 +113,7 @@ theorem r_fvarT {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove
   have hh32' : s.regs.r13.toBitVec.toNat < 2 ^ 32 := by rw [h13']; exact hh32
   have hspan' : s.regs.r13.toBitVec.toNat + 6 ≤ ls.img.us.length := by rw [h13']; exact hspan
   have hty' : ty < s.regs.r13.toBitVec.toNat := by rw [h13']; exact hty
-  have hty32 : ty < 2 ^ 32 := by omega
+  have hty32 : ty < 2 ^ 32 := by lia
   have hu := u64At_pack hfv hidx hty32
   have hidr : (BitVec.setWidth 64 (ls.img.us.getD (s.regs.r13.toBitVec.toNat + 2) 0#32)).toNat = idx := by
     rw [h13']; exact unit_val hu.1 hidx
@@ -135,9 +135,9 @@ theorem r_fvarT {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove
     have hr2 := Let.internE_lt32 hls.img.wf hok'.wf hmod
     xrun hk
     have hlo56 : x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by
-      have := hfit.1; have hcs : cStackSlack = 331776 := rfl; omega
+      have := hfit.1; have hcs : cStackSlack = 331776 := rfl; lia
     xcut (.out s'.regs.rax.toBitVec.toNat ⟨st', img', vi', ls.ws⟩)
-    · exact ⟨⟨by rw [hsp]; bv_omega, hbx, hbp, h12, h14, h15, rfl, hkept, hF, hlim⟩, hrun, rfl, hr2, hls'⟩
+    · exact ⟨⟨by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), hbx, hbp, h12, h14, h15, rfl, hkept, hF, hlim⟩, hrun, rfl, hr2, hls'⟩
     · exact SepProp.Satisfies.mono (mem7_mem3 hlo56) (Let.mem7_of hr (by rw [h15]) (by rw [h14]) hm)
 
 set_option maxHeartbeats 4000000 in
@@ -167,7 +167,7 @@ theorem r_proj {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.
   have hh32' : s.regs.r13.toBitVec.toNat < 2 ^ 32 := by rw [h13']; exact hh32
   have hspan' : s.regs.r13.toBitVec.toNat + 8 ≤ x.img.us.length := by rw [h13']; exact hspan
   have he' : e < s.regs.r13.toBitVec.toNat := by rw [h13']; exact he
-  have he32 : e < 2 ^ 32 := by omega
+  have he32 : e < 2 ^ 32 := by lia
   have hu := u64At_pack hf1 hsn32 he32
   have hrd : (BitVec.setWidth 64 (x.img.us.getD (s.regs.r13.toBitVec.toNat + 3) 0#32)).toNat = e := by
     rw [h13']; exact unit_val hu.2 he32
@@ -231,7 +231,7 @@ theorem r_projE {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove
   have hh32' : s.regs.r13.toBitVec.toNat < 2 ^ 32 := by rw [h13']; exact hh32
   have hspan' : s.regs.r13.toBitVec.toNat + 8 ≤ ls.img.us.length := by rw [h13']; exact hspan
   have he' : e < s.regs.r13.toBitVec.toNat := by rw [h13']; exact he
-  have he32 : e < 2 ^ 32 := by omega
+  have he32 : e < 2 ^ 32 := by lia
   have hu := u64At_pack hf1 hsn32 he32
   have hsnr : (BitVec.setWidth 64 (ls.img.us.getD (s.regs.r13.toBitVec.toNat + 2) 0#32)).toNat = sn := by
     rw [h13']; exact unit_val hu.1 hsn32
@@ -258,9 +258,9 @@ theorem r_projE {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove
     have hr2 := Let.internE_lt32 hls.img.wf hok'.wf hmod
     xrun hk
     have hlo56 : x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by
-      have := hfit.1; have hcs : cStackSlack = 331776 := rfl; omega
+      have := hfit.1; have hcs : cStackSlack = 331776 := rfl; lia
     xcut (.out s'.regs.rax.toBitVec.toNat ⟨st', img', vi', ls.ws⟩)
-    · exact ⟨⟨by rw [hsp]; bv_omega, hbx, hbp, h12, h14, h15, rfl, hkept, hF, hlim⟩, hrun, rfl, hr2, hls'⟩
+    · exact ⟨⟨by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), hbx, hbp, h12, h14, h15, rfl, hkept, hF, hlim⟩, hrun, rfl, hr2, hls'⟩
     · exact SepProp.Satisfies.mono (mem7_mem3 hlo56) (Let.mem7_of hr (by rw [h15]) (by rw [h14]) hm)
 
 end ConLecheX86.F2.Prove.F5c.ILPGo

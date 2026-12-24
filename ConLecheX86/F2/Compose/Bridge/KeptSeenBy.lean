@@ -1,7 +1,9 @@
 import ConLecheX86.F2.Compose.Bridge.KeptSeen
 import ConLecheX86.Hand.Link.SeenBy
 import ConLecheX86.Hand.Prove.Kept.XSeenByLink
-import ConLecheX86.Hand.Prove.F7.SeenByC
+import ConLecheX86.F2.Prove.F7.Knot
+import ConLecheX86.Prove.F7.Whnf
+import ConLecheX86.Hand.Model.SeenBy
 
 open Kraken.X64
 
@@ -86,85 +88,53 @@ abbrev seenByArgs (K : KeptKRel L2 V) (x : ConLecheX86.F2.Prove.F7.KImg V) (h i 
     ConLecheX86.Hand.Prove.Kept.XSeenBy.Args :=
   ⟨x.img.us, K.xi x.kept, h, i⟩
 
-/-! ## `kr_x_seen_by` meets its knot form -/
-
-/-- **`kr_x_seen_by` meets its knot form** `seenByC`: from `XSeenBy.xsC` (reservation 72) at every kept-table view `K`
-and every need `ns` of at least 72, which it takes from the top of the stack area. The answer is the model's `seenByAns`; the state after is `seenByPut`, whose kept image is the view's
-`back` with the X-map `XSeenBy.after` and every other table as it was. -/
-theorem seenByK_of_meets (K : KeptKRel L2 V) {ns : Nat} (hns : 72 ≤ ns)
-    (h : ConLecheX86.Hand.Prove.Kept.XSeenBy.xsC.Meets 72 (Kraken.Labels.label! "kr_x_seen_by")) :
-    (ConLecheX86.Hand.Prove.F7.SeenBy.seenByC V ns).Meets 0 (Kraken.Labels.label! "kr_x_seen_by") := by
-  refine Contract.Meets.refine (ConLecheX86.Compose.Bridge.meets_area h) ?_
-  intro y t _ _ hargs hacc _
-  obtain ⟨h14, h15, ⟨⟨hdi, hlive⟩, hsi2⟩, hrep, -, -, -, hneed⟩ := hargs
+theorem seenBy_next (K : KeptKRel L2 V) {fe : ConLecheX86.Model.EnvV} {x : ConLecheX86.F2.Prove.F7.KImg V} {σ : RState} (h i : Nat) (hrep : ConLecheX86.F2.Prove.F7.KRep V fe x σ)
+    (hlive : ConLecheX86.Prove.F7.LiveE σ.store h) :
+    ∃ x' : ConLecheX86.F2.Prove.F7.KImg V, ConLecheX86.F2.Prove.F7.KRep V fe x' (seenByPut σ h i) ∧ ConLecheX86.F2.Prove.F7.KGeom V x x' ∧
+      ConLecheX86.Hand.Prove.Kept.XSeenBy.ans (seenByArgs K x h i) = seenByAns σ h i ∧ ConLecheX86.F2.Prove.F7.KPadsKept σ.store (seenByPut σ h i).store x.img x'.img ∧
+      ∀ (S B lim : BitVec 64) (φ : Nat) (e : Bool) (M : SepProp), (ConLecheX86.F2.Prove.F7.KCells V S B x' ∗ KnotWords S lim φ e ∗ emp ∗ M) =
+        ((X86WP.Heap.pointsToWords32 B x.img.us ∗ XCells S (ConLecheX86.Hand.Prove.Kept.XSeenBy.after (seenByArgs K x h i))) ∗ seenFrame K S B x lim φ e M) := by
   obtain ⟨hsi, htok, henv, hhok, hkept⟩ := id hrep
   obtain ⟨hne, -, hcap, hlt, hh32⟩ := ConLecheX86.F2.Prove.F7.Infer.Entry.live_facts hsi hlive
-  obtain ⟨⟨⟨hS, hB, -, -, -⟩, -, -, -, hka⟩, -, hstk⟩ := hacc
-  obtain ⟨hm, hrb, -, -, -, -⟩ := K.acc hka
   have hkr := K.krel hkept
-  have hn : ConLecheX86.F2.Prove.Kept.nres y.x.img.us y.a.1 = !y.σ.store.resBit y.a.1 :=
-    ConLecheX86.F2.Prove.Kept.nres_eq_res hsi
-      (ConLecheX86.Link.decodeE_isSome_of_view hsi.wf2.toWF (Option.get_mem hlive))
-  have hneed' : y.lo.toNat + ns ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
-  refine ⟨(seenByArgs K y.x y.a.1 y.a.2, y.lo),
-    seenFrame K y.S y.B y.x y.lim y.φ y.e emp, ?_,
-    ⟨⟨hdi, hsi2, hlt, hcap, hkr.x.ok⟩, show y.lo.toNat + 72 ≤ _ by omega⟩,
-    ⟨⟨by rw [h15]; exact hB, by rw [h14]; exact hS, hm, hrb⟩, hstk⟩, ?_, fun _ _ => trivial,
-    fun _ _ h => False.elim h⟩
-  · show (ConLecheX86.F2.Prove.F7.KCells V y.S y.B y.x ∗ KnotWords y.S y.lim y.φ y.e ∗ emp ∗
-        memRegion y.lo (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat)) ⊢
-      ((X86WP.Heap.pointsToWords32 t.noMem.regs.r15.toBitVec (seenByArgs K y.x y.a.1 y.a.2).us ∗
-        XCells t.noMem.regs.r14.toBitVec (seenByArgs K y.x y.a.1 y.a.2).t) ∗ memRegion y.lo (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat)) ∗ _
-    rw [h14, h15, pre_seen K y.S y.B y.x y.lim y.φ y.e, seenFrame_area, sepConj_assoc _ (memRegion _ _)]
-    exact SepProp.entails_refl _
-  · intro s
-    show ((⌜s.regs.rax.toBitVec.toNat = ConLecheX86.Hand.Prove.Kept.XSeenBy.ans (seenByArgs K y.x y.a.1 y.a.2)⌝ ∗
-      (X86WP.Heap.pointsToWords32 t.noMem.regs.r15.toBitVec (seenByArgs K y.x y.a.1 y.a.2).us ∗
-        XCells t.noMem.regs.r14.toBitVec (ConLecheX86.Hand.Prove.Kept.XSeenBy.after (seenByArgs K y.x y.a.1 y.a.2)))) ∗
-      memRegion y.lo (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat)) ∗ seenFrame K y.S y.B y.x y.lim y.φ y.e emp ⊢ _
-    rw [sepConj_assoc _ (memRegion _ _), ← seenFrame_area]
-    rw [h14, h15, sepConj_assoc]
-    refine Entails.pure_left fun hr => ?_
-    have hst := seenByPut_store y.σ y.a.1 y.a.2
-    have hans := ConLecheX86.Hand.Prove.Kept.XSeenBy.ans_eq_seenByAns hkr.x y.a.2 hh32 hn
-    have hkr' : KRel L2 (seenByPut y.σ y.a.1 y.a.2) y.x.img.us (K.t1m y.x.kept) (K.t2m y.x.kept)
-        (ConLecheX86.Hand.Prove.Kept.XSeenBy.after (seenByArgs K y.x y.a.1 y.a.2)) (K.pi y.x.kept) (K.hi y.x.kept) :=
-      ⟨ConLecheX86.F2.Roots.Prove.Kept.T12Rel.congr hkr.t12 (seenByPut_t1 _ _ _) (seenByPut_t2 _ _ _) hst (by rw [seenByPut_eq]),
-        ConLecheX86.Hand.Prove.Kept.XSeenBy.rel_seenByPut hkr.x y.a.2 hh32 hne hn, PairRel.seenByPut hkr.pair y.a.1 y.a.2⟩
-    have hstep : PutStep y.σ (seenByPut y.σ y.a.1 y.a.2) y.x.img y.x.img := by
-      refine ⟨?_, ?_⟩
-      · rw [hst]; exact storePut_refl _ _
-      · rw [seenByPut_eq y.σ y.a.1 y.a.2]
-    have hlrel' : LocRel (seenByPut y.σ y.a.1 y.a.2) (K.li y.x.kept) :=
-      LocRel.of_eq (K.lrel hkept) (seenByPut_loc _ _ _) (seenByPut_lgen _ _ _) (seenByPut_localLog _ _ _)
-    have hllive' : LocLive (seenByPut y.σ y.a.1 y.a.2) :=
-      LocLive.of_loc (K.llive hkept) (seenByPut_loc _ _ _) (by rw [hst]; exact ext_refl _)
-    have hrb' : ConLecheX86.Prove.View.RBase (seenByPut y.σ y.a.1 y.a.2).store y.fe := by
-      rw [hst]; exact K.rbase hkept
-    have hg : (ConLecheX86.Hand.Prove.Kept.XSeenBy.after (seenByArgs K y.x y.a.1 y.a.2)).mbase = (K.xi y.x.kept).mbase ∧
-        (ConLecheX86.Hand.Prove.Kept.XSeenBy.after (seenByArgs K y.x y.a.1 y.a.2)).slots.length =
-          (K.xi y.x.kept).slots.length ∧
-        (ConLecheX86.Hand.Prove.Kept.XSeenBy.after (seenByArgs K y.x y.a.1 y.a.2)).rbase = (K.xi y.x.kept).rbase ∧
-        (ConLecheX86.Hand.Prove.Kept.XSeenBy.after (seenByArgs K y.x y.a.1 y.a.2)).recs.length =
-          (K.xi y.x.kept).recs.length := by
-      unfold ConLecheX86.Hand.Prove.Kept.XSeenBy.after
-      split
-      · exact ⟨rfl, rfl, rfl, rfl⟩
-      · exact ConLecheX86.Compose.Bridge.Kept.putK_geom _ _ _ _
-    obtain ⟨g1, g2, g3, g4⟩ := hg
-    obtain ⟨k', hk'ok, hgeom, hxi, hpi, hhi, hli, ht1, ht2, hrest⟩ :=
-      K.back hkept hsi hstep hkr' hlrel' (memoLive_seenByPut (K.live hkept) y.a.1 y.a.2) hllive' hrb'
-        g1 g2 g3 g4 rfl rfl rfl rfl (K.hbound hkept).1 rfl rfl rfl rfl rfl rfl
-    refine Entails.sepExists_right (seenByAns y.σ y.a.1 y.a.2) (Entails.sepExists_right (seenByPut y.σ y.a.1 y.a.2)
-      (Entails.sepExists_right ⟨y.x.img, y.x.tv, y.x.env, k', y.x.hs⟩ (Entails.sepExists_right y.φ ?_)))
-    refine Entails.pure_right ⟨xSeenByH_run y.a.1 y.a.2 y.σ, ⟨hr.trans hans, by rw [← hans]; exact seenBy_ans_le _⟩,
-      ⟨by rw [hst]; exact hsi, by rw [hst]; exact htok, by rw [hst]; exact henv, by rw [hst]; exact hhok, hk'ok⟩,
-      ⟨(kgeom_refl y.x).1, V.tGeom_refl _, rfl, rfl, hgeom⟩,
-      by rw [hst]; exact ext_refl _, Nat.le_refl _, fun _ _ _ => rfl⟩ ?_
-    rw [pre_seen K y.S y.B ⟨y.x.img, y.x.tv, y.x.env, k', y.x.hs⟩ y.lim y.φ y.e]
-    unfold seenFrame
-    dsimp only
-    rw [hxi, hpi, hhi, hli, ht1, ht2, hrest]
-    exact SepProp.entails_refl _
+  have hn : ConLecheX86.F2.Prove.Kept.nres x.img.us h = !σ.store.resBit h :=
+    ConLecheX86.F2.Prove.Kept.nres_eq_res hsi (ConLecheX86.Link.decodeE_isSome_of_view hsi.wf2.toWF (Option.get_mem hlive))
+  have hst := seenByPut_store σ h i
+  have hans := ConLecheX86.Hand.Prove.Kept.XSeenBy.ans_eq_seenByAns hkr.x i hh32 hn
+  have hkr' : KRel L2 (seenByPut σ h i) x.img.us (K.t1m x.kept) (K.t2m x.kept)
+      (ConLecheX86.Hand.Prove.Kept.XSeenBy.after (seenByArgs K x h i)) (K.pi x.kept) (K.hi x.kept) :=
+    ⟨ConLecheX86.F2.Roots.Prove.Kept.T12Rel.congr hkr.t12 (seenByPut_t1 _ _ _) (seenByPut_t2 _ _ _) hst (by rw [seenByPut_eq]),
+      ConLecheX86.Hand.Prove.Kept.XSeenBy.rel_seenByPut hkr.x i hh32 hne hn, PairRel.seenByPut hkr.pair h i⟩
+  have hstep : PutStep σ (seenByPut σ h i) x.img x.img := by
+    refine ⟨?_, ?_⟩
+    · rw [hst]; exact storePut_refl _ _
+    · rw [seenByPut_eq σ h i]
+  have hlrel' : LocRel (seenByPut σ h i) (K.li x.kept) :=
+    LocRel.of_eq (K.lrel hkept) (seenByPut_loc _ _ _) (seenByPut_lgen _ _ _) (seenByPut_localLog _ _ _)
+  have hllive' : LocLive (seenByPut σ h i) :=
+    LocLive.of_loc (K.llive hkept) (seenByPut_loc _ _ _) (by rw [hst]; exact ext_refl _)
+  have hrb' : ConLecheX86.Prove.View.RBase (seenByPut σ h i).store fe := by
+    rw [hst]; exact K.rbase hkept
+  have hg : (ConLecheX86.Hand.Prove.Kept.XSeenBy.after (seenByArgs K x h i)).mbase = (K.xi x.kept).mbase ∧
+      (ConLecheX86.Hand.Prove.Kept.XSeenBy.after (seenByArgs K x h i)).slots.length = (K.xi x.kept).slots.length ∧
+      ((ConLecheX86.Hand.Prove.Kept.XSeenBy.after (seenByArgs K x h i)).rbase, (ConLecheX86.Hand.Prove.Kept.XSeenBy.after (seenByArgs K x h i)).base2) =
+        ((K.xi x.kept).rbase, (K.xi x.kept).base2) ∧
+      (ConLecheX86.Hand.Prove.Kept.XSeenBy.after (seenByArgs K x h i)).recs.length = (K.xi x.kept).recs.length := by
+    unfold ConLecheX86.Hand.Prove.Kept.XSeenBy.after
+    split
+    · exact ⟨rfl, rfl, rfl, rfl⟩
+    · exact ConLecheX86.Compose.Bridge.Kept.putK_geom _ _ _ _
+  obtain ⟨g1, g2, g3, g4⟩ := hg
+  obtain ⟨k', hk'ok, hgeom, hxi, hpi, hhi, hli, ht1, ht2, hrest⟩ :=
+    K.back hkept hsi hstep hkr' hlrel' (memoLive_seenByPut (K.live hkept) h i) hllive' hrb'
+      g1 g2 g3 g4 rfl rfl rfl rfl (K.hbound hkept).1 rfl rfl rfl rfl rfl rfl
+  refine ⟨⟨x.img, x.tv, x.env, k', x.hs⟩, ⟨by rw [hst]; exact hsi, by rw [hst]; exact htok, by rw [hst]; exact henv, by rw [hst]; exact hhok, hk'ok⟩,
+    ⟨(kgeom_refl x).1, V.tGeom_refl _, rfl, rfl, hgeom⟩, hans, fun _ _ _ => rfl, fun S B lim φ e M => ?_⟩
+  rw [pre_seen K S B ⟨x.img, x.tv, x.env, k', x.hs⟩ lim φ e]
+  unfold seenFrame
+  dsimp only
+  rw [hxi, hpi, hhi, hli, ht1, ht2, hrest]
+
+/-! ## `kr_x_seen_by` meets its knot form -/
 
 end ConLecheX86.F2.Compose.Bridge.Kept

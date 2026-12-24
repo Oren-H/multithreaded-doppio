@@ -32,12 +32,12 @@ theorem inv_copy {L D : List (BitVec 64)} {i : Nat} (hi : i < L.length) (hd : D.
 theorem take_set4 {ws : List (BitVec 64)} {n : Nat} (h : n + 4 ≤ ws.length) (a b c d : BitVec 64) :
     (set4 ws n a b c d).take (n + 4) = (((ws.take n ++ [a]) ++ [b]) ++ [c]) ++ [d] := by
   unfold set4
-  rw [show n + 4 = (n + 3) + 1 from rfl, take_set_succ _ (by simp only [List.length_set]; omega), show n + 3 = (n + 2) + 1 from rfl, take_set_succ _ (by simp only [List.length_set]; omega),
-    show n + 2 = (n + 1) + 1 from rfl, take_set_succ _ (by simp only [List.length_set]; omega), take_set_succ _ (by omega)]
+  rw [show n + 4 = (n + 3) + 1 from rfl, take_set_succ _ (by simp only [List.length_set]; lia), show n + 3 = (n + 2) + 1 from rfl, take_set_succ _ (by simp only [List.length_set]; lia),
+    show n + 2 = (n + 1) + 1 from rfl, take_set_succ _ (by simp only [List.length_set]; lia), take_set_succ _ (by lia)]
 
 theorem inv_copy4 {L D : List (BitVec 64)} {i : Nat} (hi : i + 4 ≤ L.length) (hd : D.length = i) (h : limbVal D + 1 = limbVal (L.take i)) :
     limbVal ((((D ++ [L.getD i 0#64]) ++ [L.getD (i + 1) 0#64]) ++ [L.getD (i + 2) 0#64]) ++ [L.getD (i + 3) 0#64]) + 1 = limbVal (L.take (i + 4)) :=
-  inv_copy (by omega) (by simp [hd]) (inv_copy (by omega) (by simp [hd]) (inv_copy (by omega) (by simp [hd]) (inv_copy (by omega) hd h)))
+  inv_copy (by lia) (by simp [hd]) (inv_copy (by lia) (by simp [hd]) (inv_copy (by lia) (by simp [hd]) (inv_copy (by lia) hd h)))
 
 /-- **The borrow ends before the words do.** -/
 theorem borrow_ends {D : List (BitVec 64)} {v k : Nat} (h1 : 1 ≤ v) (hd : D.length = k) (h : limbVal D + 1 = limbVal ((limbList k v).take k) + 2 ^ (64 * k))
@@ -45,7 +45,7 @@ theorem borrow_ends {D : List (BitVec 64)} {v k : Nat} (h1 : 1 ≤ v) (hd : D.le
   rw [List.take_of_length_le (by rw [limbList_length]; exact Nat.le_refl _), hv] at h
   have := limbVal_lt D
   rw [hd] at this
-  omega
+  lia
 
 section Region
 
@@ -95,7 +95,7 @@ theorem lmem_split {x : KArgs V HD} {R : SepProp} {ra : Int64} {t : MachineData}
         (((x.S + 56#64) ↦₆₄ x.lim) ∗ ((x.S + 64#64) ↦₆₄ BitVec.ofNat 64 φ') ∗ ((x.S + 1240#64) ↦₆₄ BitVec.ofNat 64 x.e.toNat)) ∗
         memRegion x.lo (d.toNat - x.lo.toNat) ∗ memRegion (d + BitVec.ofNat 64 (8 * limbs v)) (16 * ((8 * limbs v + 15) / 16) - 8 * limbs v) ∗ FrW t ra bp R
     · show (KCells V x.S x.B x' ∗ _ ∗ _ ∗ (d ↦₆₄* buf') ∗ _ ∗ _) = _
-      rw [kcells_us, arena_limbs x.B x'.img.us (x.a.i + 10) (limbs v) (by omega), hL]
+      rw [kcells_us, arena_limbs x.B x'.img.us (x.a.i + 10) (limbs v) (by lia), hL]
       exact ac_stack _ _ _ _ _ _ _ _ _
   | true =>
     obtain ⟨hd, hroom, rfl⟩ := hd
@@ -111,7 +111,7 @@ theorem lmem_split {x : KArgs V HD} {R : SepProp} {ra : Int64} {t : MachineData}
       rw [kcells_us]
       show (((X86WP.Heap.pointsToWords32 x.B (putUs x'.img.us (limb0 x'.img) buf')) ∗ KRest V x x') ∗ _ ∗ _ ∗ _) = _
       rw [arena_put x.B x'.img.us (limb0 x'.img) buf' (by rw [hb]; exact hroom), hb,
-        arena_limbs x.B (x'.img.us.take (limb0 x'.img)) (x.a.i + 10) (limbs v) (by rw [List.length_take]; omega), limbsAt_take (by omega), hL, hd, unit_addr]
+        arena_limbs x.B (x'.img.us.take (limb0 x'.img)) (x.a.i + 10) (limbs v) (by rw [List.length_take]; lia), limbsAt_take (by lia), hL, hd, unit_addr]
       exact ac_place _ _ _ _ _ _ _ _ _
 
 /-! ## The access facts -/
@@ -125,7 +125,7 @@ theorem dst_wr {n : Nat} {x : KArgs V HD} {t s : MachineData} {g : LG V} (h : LR
   have hT := t.regs.rsp.toBitVec.isLt
   have hsl : cStackSlack = 331776 := rfl
   have hbpn : s.regs.rbp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 24 := by
-    rw [hbp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    rw [hbp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   cases pl with
   | false =>
     obtain ⟨hd, hsp, hls⟩ := hd
@@ -134,7 +134,7 @@ theorem dst_wr {n : Nat} {x : KArgs V HD} {t s : MachineData} {g : LG V} (h : LR
     refine WrOK.within harea.2.2 ?_
     have := s.regs.rsp.toBitVec.isLt
     simp only [BitVec.toNat_sub]
-    omega
+    lia
   | true =>
     obtain ⟨hd, hroom, -⟩ := hd
     dsimp only at hd hroom
@@ -142,7 +142,7 @@ theorem dst_wr {n : Nat} {x : KArgs V HD} {t s : MachineData} {g : LG V} (h : LR
     have hfl := hrep.1.floor
     have htl := top_le_limb0 x'.img
     have hlenB : x'.img.us.length ≤ 2 ^ 32 := by rw [hrep.1.arena.len]; exact hrep.1.wf2.cap_le
-    refine hP.off ?_ ?_ hlenB <;> rw [hd, unit_addr, X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat] <;> omega
+    refine hP.off ?_ ?_ hlenB <;> rw [hd, unit_addr, X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat] <;> lia
 
 variable {V K} in
 /-- The literal's limbs may be read. -/
@@ -155,7 +155,7 @@ theorem src_rd {n : Nat} {x : KArgs V HD} {t s : MachineData} {g : LG V} (h : LR
   have h2 := hrep.1.wf2.cap_le
   refine RdOK.within hB ?_
   rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]
-  omega
+  lia
 
 variable {V K} in
 /-- Another state and other words, the loops' registers the same. -/
@@ -170,7 +170,7 @@ theorem LR.keep {n : Nat} {x : KArgs V HD} {t s s' : MachineData} {g : LG V} (h 
 omit [XHost] in
 theorem reg_at {a j : BitVec 64} {i : Nat} (hj : j.toNat = i) : a + BitVec.ofNat 64 (8 * i) = a + j * 8#64 := by
   congr 1; apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
 
 /-! ## The loops -/
 
@@ -187,10 +187,10 @@ theorem loop_facts {n : Nat} {x : KArgs V HD} {R : SepProp} {ra : Int64} {t s : 
   have h2 := hrep.1.wf2.cap_le
   have hlen := hrep.1.arena.len
   have hit := hrep.1.top
-  have hk32 : limbs g.v < 2 ^ 32 := by omega
-  refine ⟨(limbs_big hbig).1, hk32, by rw [hdx, BitVec.toNat_ofNat]; omega, limbList_big hbig, by omega, limbList_length _ _, ?_⟩
+  have hk32 : limbs g.v < 2 ^ 32 := by lia
+  refine ⟨(limbs_big hbig).1, hk32, by rw [hdx, BitVec.toNat_ofNat]; lia, limbList_big hbig, by lia, limbList_length _ _, ?_⟩
   rw [hdi]
-  exact lmem_split V hd (by omega) (by omega) (limbs_at hL)
+  exact lmem_split V hd (by lia) (by lia) (limbs_at hL)
 
 variable {V} in
 omit [XHost] in
@@ -199,8 +199,8 @@ theorem inv_borrow {g : LG V} {i : Nat} {L : List (BitVec 64)} (hLd : limbList (
   subst hLd
   unfold Inv at h ⊢
   show limbVal ((g.buf.set i _).take (i + 1)) + 1 = _
-  rw [take_set_succ _ (by omega)]
-  exact inv_step' (b := 1#64) (by rw [limbList_length]; exact hik) (by rw [List.length_take]; omega) (by decide) h
+  rw [take_set_succ _ (by lia)]
+  exact inv_step' (b := 1#64) (by rw [limbList_length]; exact hik) (by rw [List.length_take]; lia) (by decide) h
 
 variable {V} in
 omit [XHost] in
@@ -211,7 +211,7 @@ theorem borrow_lt {g : LG V} {i : Nat} (hbig : 2 ^ 64 ≤ g.v) (hik : i ≤ limb
   · obtain rfl : i = limbs g.v := Nat.le_antisymm hik h1
     unfold Inv at h
     rw [List.take_of_length_le (Nat.le_of_eq hb), Nat.one_mul] at h
-    exact (borrow_ends (by omega) hb h (limbList_big hbig)).elim
+    exact (borrow_ends (by lia) hb h (limbList_big hbig)).elim
 
 omit [XHost] in
 /-- `subq $1, %rax` borrows when the limb is 0. -/
@@ -225,18 +225,18 @@ theorem r_borrow {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs V HD) (R 
   obtain ⟨-, hk32, hdxn, -, -, hLl, Fr, hFr⟩ := loop_facts (R := R) (ra := ra) hLR hdi
   have hbl := hLR.2.2.2.2
   have hwr : WrOK (s.regs.rsi.toBitVec + s.regs.rcx.toBitVec * 8#64) 8 := by
-    rw [← reg_at hcx]; exact (dst_wr hLR).sub (8 * i) 8 (by omega)
+    rw [← reg_at hcx]; exact (dst_wr hLR).sub (8 * i) 8 (by lia)
   have hrd : RdOK (s.regs.rdi.toBitVec + s.regs.rcx.toBitVec * 8#64) 8 := by
-    rw [← reg_at hcx, hdi]; exact (src_rd hLR).sub (8 * i) 8 (by omega)
+    rw [← reg_at hcx, hdi]; exact (src_rd hLR).sub (8 * i) 8 (by lia)
   obtain ⟨L, hLd⟩ : ∃ L, limbList (limbs g.v) g.v = L := ⟨_, rfl⟩
   rw [hLd] at hLl hFr
   have h0 : LMem V x R ra t g s.regs.rsp.toBitVec s.regs.rbp.toBitVec = _ := hFr g.buf hbl
-  have hLi : s.regs.rcx.toBitVec.toNat < L.length := by omega
-  have hbi : s.regs.rcx.toBitVec.toNat < g.buf.length := by omega
+  have hLi : s.regs.rcx.toBitVec.toNat < L.length := by lia
+  have hbi : s.regs.rcx.toBitVec.toNat < g.buf.length := by lia
   rw [h0, words_splitB _ s.regs.rcx.toBitVec _ hLi, words_splitB _ s.regs.rcx.toBitVec g.buf hbi]
   clear h0
-  have hc1 : (s.regs.rcx.toBitVec + 1#64).toNat = i + 1 := by rw [BitVec.toNat_add, hcx]; simp only [BitVec.toNat_ofNat]; omega
-  have hc5 : (s.regs.rcx.toBitVec + 5#64).toNat = i + 1 + 4 := by rw [BitVec.toNat_add, hcx]; simp only [BitVec.toNat_ofNat]; omega
+  have hc1 : (s.regs.rcx.toBitVec + 1#64).toNat = i + 1 := by rw [BitVec.toNat_add, hcx]; simp only [BitVec.toNat_ofNat]; lia
+  have hc5 : (s.regs.rcx.toBitVec + 5#64).toNat = i + 1 + 4 := by rw [BitVec.toNat_add, hcx]; simp only [BitVec.toNat_ofNat]; lia
   have hl' : (g.buf.set i (L.getD i 0#64 - 1#64)).length = limbs g.v := by rw [List.length_set]; exact hbl
   xrun hk
   ·
@@ -250,7 +250,7 @@ theorem r_borrow {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs V HD) (R 
       rw [hFr _ hl', words_splitB _ s.regs.rcx.toBitVec _ hLi, ← hcx, words_set_split _ s.regs.rcx.toBitVec g.buf hbi]
       xsep hm
     · show 2 * (limbs g.v - (i + 1)) + 2 < 2 * (limbs g.v - i) + 2
-      omega
+      lia
   ·
     rename_i hc hc2
     have h1 := inv_borrow hLd hik hbl hinv
@@ -262,7 +262,7 @@ theorem r_borrow {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs V HD) (R 
       rw [hFr _ hl', words_splitB _ s.regs.rcx.toBitVec _ hLi, ← hcx, words_set_split _ s.regs.rcx.toBitVec g.buf hbi]
       xsep hm
     · show 2 * (limbs g.v - (i + 1)) + 2 < 2 * (limbs g.v - i) + 2
-      omega
+      lia
   ·
     rename_i hc hc2
     have h1 := inv_borrow hLd hik hbl hinv
@@ -277,7 +277,7 @@ theorem r_borrow {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs V HD) (R 
       rw [hFr _ hl', words_splitB _ s.regs.rcx.toBitVec _ hLi, ← hcx, words_set_split _ s.regs.rcx.toBitVec g.buf hbi]
       xsep hm
     · show 2 * (limbs g.v - (i + 1)) + 2 < 2 * (limbs g.v - i) + 2
-      omega
+      lia
 
 variable {V} in
 omit [XHost] in
@@ -287,8 +287,8 @@ theorem inv_rest {g : LG V} {i : Nat} {L : List (BitVec 64)} (hLd : limbList (li
   unfold Inv at h ⊢
   rw [Nat.zero_mul, Nat.add_zero] at h ⊢
   show limbVal ((g.buf.set i _).take (i + 1)) + 1 = _
-  rw [take_set_succ _ (by omega)]
-  exact inv_copy (by rw [limbList_length]; exact hik) (by rw [List.length_take]; omega) h
+  rw [take_set_succ _ (by lia)]
+  exact inv_copy (by rw [limbList_length]; exact hik) (by rw [List.length_take]; lia) h
 
 variable {V} in
 omit [XHost] in
@@ -298,8 +298,8 @@ theorem inv_four {g : LG V} {i : Nat} {L : List (BitVec 64)} (hLd : limbList (li
   unfold Inv at h ⊢
   rw [Nat.zero_mul, Nat.add_zero] at h ⊢
   show limbVal ((set4 g.buf i _ _ _ _).take (i + 4)) + 1 = _
-  rw [take_set4 (by omega)]
-  exact inv_copy4 (by rw [limbList_length]; exact hik) (by rw [List.length_take]; omega) h
+  rw [take_set4 (by lia)]
+  exact inv_copy4 (by rw [limbList_length]; exact hik) (by rw [List.length_take]; lia) h
 
 set_option maxHeartbeats 4000000 in
 theorem r_rest {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs V HD) (R : SepProp) (ra : Int64) (t : MachineData) (g : LG V) (i : Nat) :
@@ -310,22 +310,22 @@ theorem r_rest {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs V HD) (R : 
   have hbl := hLR.2.2.2.2
   rcases Nat.lt_or_ge i (limbs g.v) with hlt | hge
   · have hwr : WrOK (s.regs.rsi.toBitVec + s.regs.rcx.toBitVec * 8#64) 8 := by
-      rw [← reg_at hcx]; exact (dst_wr hLR).sub (8 * i) 8 (by omega)
+      rw [← reg_at hcx]; exact (dst_wr hLR).sub (8 * i) 8 (by lia)
     have hrd : RdOK (s.regs.rdi.toBitVec + s.regs.rcx.toBitVec * 8#64) 8 := by
-      rw [← reg_at hcx, hdi]; exact (src_rd hLR).sub (8 * i) 8 (by omega)
+      rw [← reg_at hcx, hdi]; exact (src_rd hLR).sub (8 * i) 8 (by lia)
     obtain ⟨L, hLd⟩ : ∃ L, limbList (limbs g.v) g.v = L := ⟨_, rfl⟩
     rw [hLd] at hLl hFr
     have h0 : LMem V x R ra t g s.regs.rsp.toBitVec s.regs.rbp.toBitVec = _ := hFr g.buf hbl
-    have hLi : s.regs.rcx.toBitVec.toNat < L.length := by omega
-    have hbi : s.regs.rcx.toBitVec.toNat < g.buf.length := by omega
+    have hLi : s.regs.rcx.toBitVec.toNat < L.length := by lia
+    have hbi : s.regs.rcx.toBitVec.toNat < g.buf.length := by lia
     rw [h0, words_splitB _ s.regs.rcx.toBitVec _ hLi, words_splitB _ s.regs.rcx.toBitVec g.buf hbi]
     clear h0
-    have hc1 : (s.regs.rcx.toBitVec + 1#64).toNat = i + 1 := by rw [BitVec.toNat_add, hcx]; simp only [BitVec.toNat_ofNat]; omega
+    have hc1 : (s.regs.rcx.toBitVec + 1#64).toNat = i + 1 := by rw [BitVec.toNat_add, hcx]; simp only [BitVec.toNat_ofNat]; lia
     have hl' : (g.buf.set i (L.getD i 0#64)).length = limbs g.v := by rw [List.length_set]; exact hbl
     have hne : (s.regs.rcx.toBitVec == s.regs.rdx.toBitVec) = false := by
       rw [beq_eq_false_iff_ne]; intro e
       have := congrArg BitVec.toNat e
-      omega
+      lia
     xrun hk
     xcut (.rest { g with buf := g.buf.set i (L.getD i 0#64) } (i + 1))
     · exact ⟨LR.keep hLR hl' rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl rfl rfl rfl rfl, hdi, hc1, hlt, inv_rest hLd hlt hbl hinv⟩
@@ -333,7 +333,7 @@ theorem r_rest {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs V HD) (R : 
       rw [hFr _ hl', words_splitB _ s.regs.rcx.toBitVec _ hLi, ← hcx, words_set_split _ s.regs.rcx.toBitVec g.buf hbi]
       xsep hm
     · show 2 * (limbs g.v - (i + 1)) + 2 < 2 * (limbs g.v - i) + 2
-      omega
+      lia
   · have hie : i = limbs g.v := Nat.le_antisymm hik hge
     have he : s.regs.rcx.toBitVec = s.regs.rdx.toBitVec := BitVec.eq_of_toNat_eq (by rw [hcx, hdxn, hie])
     xrun hk
@@ -342,10 +342,10 @@ theorem r_rest {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs V HD) (R : 
       have h := hinv
       unfold Inv at h
       rw [hie, List.take_of_length_le (Nat.le_of_eq hbl), List.take_of_length_le (Nat.le_of_eq hLl), Nat.zero_mul, Nat.add_zero, limbList_big hLR.2.1.2.2.2.1] at h
-      omega
+      lia
     · exact hm
     · show 1 < 2 * (limbs g.v - i) + 2
-      omega
+      lia
 
 set_option maxHeartbeats 4000000 in
 theorem r_four {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs V HD) (R : SepProp) (ra : Int64) (t : MachineData) (g : LG V) (i : Nat) :
@@ -356,10 +356,10 @@ theorem r_four {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs V HD) (R : 
   have hbl := hLR.2.2.2.2
   have hW : ∀ c : Nat, c < 4 → WrOK (s.regs.rsi.toBitVec + s.regs.rcx.toBitVec * 8#64 + BitVec.ofNat 64 (8 * c)) 8 := by
     intro c hc
-    rw [← reg_at hcx, BitVec.add_assoc, BitVec.ofNat_add_ofNat]; exact (dst_wr hLR).sub (8 * i + 8 * c) 8 (by omega)
+    rw [← reg_at hcx, BitVec.add_assoc, BitVec.ofNat_add_ofNat]; exact (dst_wr hLR).sub (8 * i + 8 * c) 8 (by lia)
   have hR : ∀ c : Nat, c < 4 → RdOK (s.regs.rdi.toBitVec + s.regs.rcx.toBitVec * 8#64 + BitVec.ofNat 64 (8 * c)) 8 := by
     intro c hc
-    rw [← reg_at hcx, hdi, BitVec.add_assoc, BitVec.ofNat_add_ofNat]; exact (src_rd hLR).sub (8 * i + 8 * c) 8 (by omega)
+    rw [← reg_at hcx, hdi, BitVec.add_assoc, BitVec.ofNat_add_ofNat]; exact (src_rd hLR).sub (8 * i + 8 * c) 8 (by lia)
   have hw0 : WrOK (s.regs.rsi.toBitVec + s.regs.rcx.toBitVec * 8#64) 8 := by have := hW 0 (by decide); simpa using this
   have hw1 : WrOK (s.regs.rsi.toBitVec + s.regs.rcx.toBitVec * 8#64 + 8#64) 8 := hW 1 (by decide)
   have hw2 : WrOK (s.regs.rsi.toBitVec + s.regs.rcx.toBitVec * 8#64 + 16#64) 8 := hW 2 (by decide)
@@ -372,14 +372,14 @@ theorem r_four {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs V HD) (R : 
   obtain ⟨L, hLd⟩ : ∃ L, limbList (limbs g.v) g.v = L := ⟨_, rfl⟩
   rw [hLd] at hLl hFr
   have h0 : LMem V x R ra t g s.regs.rsp.toBitVec s.regs.rbp.toBitVec = _ := hFr g.buf hbl
-  have eL := words_four s.regs.rdi.toBitVec s.regs.rdi.toBitVec s.regs.rcx.toBitVec L 0 (by simp) (by omega)
-  have eB := words_four s.regs.rsi.toBitVec s.regs.rsi.toBitVec s.regs.rcx.toBitVec g.buf 0 (by simp) (by omega)
-  have eS := words_four_set s.regs.rsi.toBitVec s.regs.rsi.toBitVec s.regs.rcx.toBitVec g.buf 0 (by simp) (by omega)
+  have eL := words_four s.regs.rdi.toBitVec s.regs.rdi.toBitVec s.regs.rcx.toBitVec L 0 (by simp) (by lia)
+  have eB := words_four s.regs.rsi.toBitVec s.regs.rsi.toBitVec s.regs.rcx.toBitVec g.buf 0 (by simp) (by lia)
+  have eS := words_four_set s.regs.rsi.toBitVec s.regs.rsi.toBitVec s.regs.rcx.toBitVec g.buf 0 (by simp) (by lia)
     (L.getD i 0#64) (L.getD (i + 1) 0#64) (L.getD (i + 2) 0#64) (L.getD (i + 3) 0#64)
   rw [Nat.zero_add, hcx] at eL eB eS
   rw [h0, eL, eB]
   clear h0 eB
-  have hc4 : (s.regs.r8.toBitVec + 4#64).toNat = i + 4 + 4 := by rw [BitVec.toNat_add, h8]; simp only [BitVec.toNat_ofNat]; omega
+  have hc4 : (s.regs.r8.toBitVec + 4#64).toNat = i + 4 + 4 := by rw [BitVec.toNat_add, h8]; simp only [BitVec.toNat_ofNat]; lia
   have hl' : (set4 g.buf i (L.getD i 0#64) (L.getD (i + 1) 0#64) (L.getD (i + 2) 0#64) (L.getD (i + 3) 0#64)).length = limbs g.v := by
     simp only [set4, List.length_set]; exact hbl
   xrun hk
@@ -394,7 +394,7 @@ theorem r_four {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs V HD) (R : 
       rw [hFr _ hl', eL, ← eS]
       xsep hm
     · show 2 * (limbs g.v - (i + 4)) + 2 < 2 * (limbs g.v - i) + 2
-      omega
+      lia
   ·
     xcut (.rest { g with buf := set4 g.buf i (L.getD i 0#64) (L.getD (i + 1) 0#64) (L.getD (i + 2) 0#64) (L.getD (i + 3) 0#64) } (i + 4))
     · exact ⟨LR.keep hLR hl' rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl rfl rfl rfl rfl, hdi, h8, hik, inv_four hLd hik hbl hinv⟩
@@ -402,7 +402,7 @@ theorem r_four {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs V HD) (R : 
       rw [hFr _ hl', eL, ← eS]
       xsep hm
     · show 2 * (limbs g.v - (i + 4)) + 2 < 2 * (limbs g.v - i) + 2
-      omega
+      lia
 
 end Region
 

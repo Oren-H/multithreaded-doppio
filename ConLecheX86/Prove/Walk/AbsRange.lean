@@ -35,10 +35,10 @@ omit [XHost] in
 theorem rAbs_split (r : BitVec 64) {dd : Nat} (hd : dd + 16 < 2 ^ 64) :
     memRegion (r - BitVec.ofNat 64 (dd + 16)) (dd + 16) =
       memRegion (r - 8#64) 8 ∗ (memRegion (r - 16#64) 8 ∗ memRegion (r - 16#64 - BitVec.ofNat 64 dd) dd) := by
-  rw [region_top_split (n := 8) (by omega) hd, show r - BitVec.ofNat 64 8 = r - 8#64 from rfl,
-    show dd + 16 - 8 = dd + 8 by omega,
-    region_top_split (r := r - 8#64) (d := dd + 8) (n := 8) (by omega) (by omega),
-    show r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 by bv_omega, show dd + 8 - 8 = dd by omega]
+  rw [region_top_split (n := 8) (by lia) hd, show r - BitVec.ofNat 64 8 = r - 8#64 from rfl,
+    show dd + 16 - 8 = dd + 8 by lia,
+    region_top_split (r := r - 8#64) (d := dd + 8) (n := 8) (by lia) (by lia),
+    show r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show dd + 8 - 8 = dd by lia]
 
 /-- A callee's stack `n` bytes below the entry's (`e + n ≤ D`). -/
 theorem rAbs_stk {D n e : Nat} {r : BitVec 64} (h : StackAt D r) (he : e + n ≤ D) :
@@ -48,10 +48,10 @@ theorem rAbs_stk {D n e : Nat} {r : BitVec 64} (h : StackAt D r) (he : e + n ≤
       ((r - BitVec.ofNat 64 n - BitVec.ofNat 64 e).toNat + j) % 2 ^ 64 := by
     intro j _
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   refine ⟨fun j hj => ?_, fun j hj => ?_⟩
-  · have := h.1 (D - n - e + j) (by omega); rwa [key j hj] at this
-  · have := h.2 (D - n - e + j) (by omega); rwa [key j hj] at this
+  · have := h.1 (D - n - e + j) (by lia); rwa [key j hj] at this
+  · have := h.2 (D - n - e + j) (by lia); rwa [key j hj] at this
 
 /-! ## The two ways out -/
 
@@ -71,11 +71,11 @@ omit [XHost] in
 /-- The F_FVAR test of the text (`testl $256, 0(%r15,%rdi,8)`): the low 32 bits of the header word and `256`. -/
 theorem rAbs_fvb (w : BitVec 64) : (BitVec.setWidth 32 w &&& 256#32 = 0#32) ↔ fld w 8 1 = 0 := by
   rw [show (256#32 : BitVec 32) = BitVec.twoPow 32 8 from rfl, BitVec.and_twoPow]
-  have e : w.toNat % 4294967296 / 256 % 2 = w.toNat / 256 % 2 := by omega
+  have e : w.toNat % 4294967296 / 256 % 2 = w.toNat / 256 % 2 := by lia
   have hne : BitVec.twoPow 32 8 ≠ 0#32 := by decide
   by_cases h : w.toNat / 256 % 2 = 1
   · simp [fld, BitVec.getLsbD, Nat.testBit_eq_decide_div_mod_eq, e, h, hne]
-  · have h0 : w.toNat / 256 % 2 = 0 := by omega
+  · have h0 : w.toNat / 256 % 2 = 0 := by lia
     simp [fld, BitVec.getLsbD, Nat.testBit_eq_decide_div_mod_eq, e, h0]
 
 omit [XHost] in
@@ -83,7 +83,7 @@ theorem rAbs_lt32 {a : BitVec 64} (h : a >>> 32 = 0#64) : a.toNat < 2 ^ 32 := by
   have := congrArg BitVec.toNat h
   simp only [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, BitVec.toNat_ofNat] at this
   have := a.isLt
-  omega
+  lia
 
 omit [XHost] in
 /-- The text's test `(d | k) >> 32 = 0`: both below `2^32`. -/
@@ -96,12 +96,12 @@ omit [XHost] in
 theorem rAbs_r13 {a b : BitVec 64} (ha : a.toNat < 2 ^ 32) (hb : b.toNat < 2 ^ 32) :
     (a ||| b <<< 32).toNat = a.toNat + b.toNat * 2 ^ 32 := by
   rw [BitVec.or_comm, AbsGo.key_or ha hb, absKey, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem rAbs_nc {g : BitVec 32} (h : decide (4294967296 ≤ 1 + g.toNat) = false) : g.toNat + 1 < 2 ^ 32 := by
   simp only [decide_eq_false_iff_not] at h
-  omega
+  lia
 
 /-! ## Opening a callee's post inside `wpS` -/
 

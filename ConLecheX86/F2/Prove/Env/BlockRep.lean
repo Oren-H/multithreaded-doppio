@@ -58,7 +58,7 @@ theorem nwFold_hit (ews : List (BitVec 64)) : ∀ (offs : List Nat) (us : List (
     rw [List.map_cons, List.nodup_cons] at hnd
     by_cases e : o = o0
     · subst e
-      rw [nwFold_other ews _ offs _ (fun o' ho' hh => hnd.1 (List.mem_map.mpr ⟨o', ho', by omega⟩))]
+      rw [nwFold_other ews _ offs _ (fun o' ho' hh => hnd.1 (List.mem_map.mpr ⟨o', ho', by lia⟩))]
       exact getD_set_self2 hlt
     · have ho' : o ∈ offs := by
         rcases List.mem_cons.mp ho with h | h
@@ -105,7 +105,7 @@ theorem behindOK_nwFold {st : Store} (hwf : st.WF2) (ews : List (BitVec 64)) :
     refine h.write_in hwf (ConLecheX86.F2.Prove.Env.Block.setNW_length ..) (j := nameAt ews o + 4)
       ⟨nameAt ews o, en, hen, Nat.lt_add_of_pos_right (by decide), ?_⟩ (fun m hm => getD_set_ne2 (Ne.symm hm))
     have h6 : 6 ≤ en.node.units := by rw [he]; cases v <;> simp [Node.units, Node.small, Node.words]
-    exact Nat.add_lt_add_left (by omega) _
+    exact Nat.add_lt_add_left (by lia) _
 
 /-! ## The theorem -/
 
@@ -157,7 +157,7 @@ theorem blockRep {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : EnvImg
     obtain ⟨c, hc⟩ := br_get_some_of_len hlenO hi
     exact (hcrec i c o hc hi).1
   have hmono : (chainOffs e.ews j0 L.length).Pairwise (· < ·) :=
-    chain_pairwise _ _ _ (fun p hp => by have := hlt p hp; rw [hlast]; omega)
+    chain_pairwise _ _ _ (fun p hp => by have := hlt p hp; rw [hlast]; lia)
   generalize chainOffs e.ews j0 L.length = offs at hlenO hge htile hhead hcrec htin hlaid hthm hlt hmono ⊢
   have h1j0 : 1 ≤ j0 := hR.et_pos
   have hcap32 : e.ews.length < 2 ^ 32 := hR.ews_cap
@@ -179,7 +179,7 @@ theorem blockRep {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : EnvImg
     hR.tables_in
   have hn0 : e.n = 0 := by
     have h : ([] : List CInfoH).length = e.n := hR.ovl_len
-    simp only [List.length_nil] at h; omega
+    simp only [List.length_nil] at h; lia
   have hnm : ∀ (i : Nat) (c : CInfoH) (o : Nat), L[i]? = some c → offs[i]? = some o → nameAt e.ews o = c.cv.name :=
     fun i c o hc ho => (hcrec i c o hc ho).2.1
   have hoffB : ∀ o ∈ offs, ∃ c ∈ L, nameAt e.ews o = c.cv.name := by
@@ -215,10 +215,10 @@ theorem blockRep {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : EnvImg
     have hw := name_word_lt hok hvb
     rw [nw_eq, ← hnm i c o hc ho]
     rw [← hnm i c o hc ho] at hw
-    have hw4 : nameAt e.ews o + 4 < img.us.length := by simp only [Handle] at hw; omega
+    have hw4 : nameAt e.ews o + 4 < img.us.length := by simp only [Handle] at hw; lia
     rw [nwFold_hit _ _ _ _ hnd hom hw4, BitVec.toNat_ofNat]
     have := hlt o hom
-    exact Nat.mod_eq_of_lt (by omega)
+    exact Nat.mod_eq_of_lt (by lia)
   have hnwO : ∀ h : Nat, (∀ c ∈ L, c.cv.name ≠ h) →
       ConLecheX86.F2.Prove.Env.nw (nwFold e.ews img.us offs) h = ConLecheX86.F2.Prove.Env.nw img.us h := by
     intro h hh
@@ -236,7 +236,7 @@ theorem blockRep {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : EnvImg
     obtain ⟨vb, hvb⟩ := hF.names c' hc'
     have hw := (hRword c'.cv.name vb hvb).1.mp (hF.undecl c' hc')
     rw [heq] at hw
-    omega
+    lia
   refine ⟨⟨hwf', arenaOK2_congr (arenaOK2_nwFold hok.wf2 e.ews offs img.us hok.arena hnames) hnodes hres hcap,
     ?_, ?_, hok.tapp.congr hnode, hok.tlam.congr hnode, hok.tpi.congr hnode, ?_, hok.floor, hok.tie_same hnode⟩, ?_⟩
   · show img.top = st'.top
@@ -245,7 +245,7 @@ theorem blockRep {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : EnvImg
     rw [hcap]; exact hok.limit
   · exact (behindOK_nwFold hok.wf2 e.ews _ img.us hok.behind hnames).congr hnode htop rfl (fun _ _ => rfl)
   refine
-    { et_pos := by show 1 ≤ e.et; omega
+    { et_pos := by show 1 ≤ e.et; lia
       et_le := het
       ews_cap := hcap32
       rt_le := hR.rt_le
@@ -304,7 +304,7 @@ theorem blockRep {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : EnvImg
     rcases Nat.lt_or_ge k e.off.length with h1 | h1
     · rw [List.getElem?_append_left h1] at hk; exact hR.off_pos k o hk
     · rw [List.getElem?_append_right h1] at hk
-      have := hge o (List.mem_of_getElem? hk); omega
+      have := hge o (List.mem_of_getElem? hk); lia
   ·
     show (e.off ++ offs).Pairwise (· < ·)
     refine List.pairwise_append.mpr ⟨hR.off_mono, hmono, fun x hx y hy => ?_⟩
@@ -313,13 +313,13 @@ theorem blockRep {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : EnvImg
     obtain ⟨c, hc⟩ := br_arr_some hkl
     have := (hRcrec k c x hc hk).1
     have := hge y hy
-    omega
+    lia
   ·
     show ∀ k c o, (E.consts ++ L.toArray)[k]? = some c → (e.off ++ offs)[k]? = some o → CRecOK e.ews e.et o c
     intro k c o hc ho
     rcases Nat.lt_or_ge k E.consts.size with h1 | h1
     · rw [Array.getElem?_append_left h1] at hc
-      have h1' : k < e.off.length := by omega
+      have h1' : k < e.off.length := by lia
       rw [List.getElem?_append_left h1'] at ho
       exact br_crec_mono (hRcrec k c o hc ho) hj0
     · obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le h1
@@ -338,8 +338,8 @@ theorem blockRep {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : EnvImg
       obtain ⟨o, ho⟩ := br_get_some_of_len hlenO.symm hi
       rw [hdA i c hi, hnwB i c o hi ho]
       have := hge o (List.mem_of_getElem? ho)
-      refine ⟨⟨fun hh => by omega, fun hh => by omega⟩, fun k hk => ?_⟩
-      have hk' : k = E.consts.size + i := by omega
+      refine ⟨⟨fun hh => by lia, fun hh => by lia⟩, fun k hk => ?_⟩
+      have hk' : k = E.consts.size + i := by lia
       subst hk'
       rw [← hlen, br_list_get_right]; exact ho
     · have hb' : ∀ c ∈ L, c.cv.name ≠ h := fun c hc e => hb ⟨c, hc, e⟩
@@ -357,7 +357,7 @@ theorem blockRep {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : EnvImg
     · obtain ⟨c0, hcL, rfl⟩ := hb
       obtain ⟨i, hi⟩ := List.mem_iff_getElem?.mp hcL
       rw [hdA i c0 hi] at hd
-      have hk' : k = E.consts.size + i := by omega
+      have hk' : k = E.consts.size + i := by lia
       subst hk'
       rw [br_arr_get_right, hi] at hc
       obtain rfl : c0 = c := Option.some.inj hc
@@ -365,7 +365,7 @@ theorem blockRep {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : EnvImg
     · have hb' : ∀ c ∈ L, c.cv.name ≠ h := fun c hc e => hb ⟨c, hc, e⟩
       rw [hdB h hb'] at hd
       have hk := (List.getElem?_eq_some_iff.mp ((hRword h v hv).2 k hd)).1
-      have hk' : k < E.consts.size := by omega
+      have hk' : k < E.consts.size := by lia
       rw [Array.getElem?_append_left hk'] at hc
       exact hRname h v k c hv hd hc
   ·
@@ -378,11 +378,11 @@ theorem blockRep {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : EnvImg
       · rw [List.getElem?_append_left h2, ht]
         simp [List.getElem?_eq_getElem h2]
       · rw [List.getElem?_eq_none h2] at ht
-        rw [List.getElem?_append_right h2, show k + 1 - e.off.length = 0 by omega, hhead]
+        rw [List.getElem?_append_right h2, show k + 1 - e.off.length = 0 by lia, hhead]
         exact ht
     · obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le h1
       rw [br_list_get_right] at hk
-      rw [show e.off.length + i + 1 = e.off.length + (i + 1) by omega, br_list_get_right]
+      rw [show e.off.length + i + 1 = e.off.length + (i + 1) by lia, br_list_get_right]
       exact htile i o hk
   ·
     show ∀ (k : Nat) (c : CInfoH) (o : Nat), (E.consts ++ L.toArray)[k]? = some c → (e.off ++ offs)[k]? = some o →
@@ -390,7 +390,7 @@ theorem blockRep {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : EnvImg
     intro k c o hc ho
     rcases Nat.lt_or_ge k E.consts.size with h1 | h1
     · rw [Array.getElem?_append_left h1] at hc
-      have h1' : k < e.off.length := by omega
+      have h1' : k < e.off.length := by lia
       rw [List.getElem?_append_left h1'] at ho
       rw [hnwO c.cv.name (hold k c hc)]
       exact hRown k c o hc ho
@@ -409,7 +409,7 @@ theorem blockRep {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : EnvImg
       apply br_filterMap_congr
       intro x hx
       have hx' : x < E.consts.size := List.mem_range.mp hx
-      have hx'' : x < e.off.length := by omega
+      have hx'' : x < e.off.length := by lia
       simp only [tableOfK, EnvV.ofT]
       rw [Array.getElem?_append_left hx', List.getElem?_append_left hx'']
     · unfold blockTabs
@@ -423,7 +423,7 @@ theorem blockRep {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : EnvImg
     rcases Nat.lt_or_ge k E.consts.size with h1 | h1
     · have hc' : (E.consts ++ L.toArray)[k]? = some c := hc
       rw [Array.getElem?_append_left h1] at hc'
-      have h1' : k < e.off.length := by omega
+      have h1' : k < e.off.length := by lia
       have ho' : (e.off ++ offs)[k]? = some o := ho
       rw [List.getElem?_append_left h1'] at ho'
       exact Nat.le_trans (hRtin k c o hc' ho' hk h5) hj0
@@ -441,16 +441,16 @@ theorem blockRep {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : EnvImg
     exact hm
   ·
     intro j hj
-    exact absurd (show j < e.n from hj) (by omega)
+    exact absurd (show j < e.n from hj) (by lia)
   ·
     intro j hj
-    exact absurd (show j < e.n from hj) (by omega)
+    exact absurd (show j < e.n from hj) (by lia)
   ·
     show ∀ k c o, (E.consts ++ L.toArray)[k]? = some c → (e.off ++ offs)[k]? = some o → Laid.LaidOut e.ews o c
     intro k c o hc ho
     rcases Nat.lt_or_ge k E.consts.size with h1 | h1
     · rw [Array.getElem?_append_left h1] at hc
-      have h1' : k < e.off.length := by omega
+      have h1' : k < e.off.length := by lia
       rw [List.getElem?_append_left h1'] at ho
       exact hR.laid k c o hc ho
     · obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le h1

@@ -17,13 +17,13 @@ theorem u64At_hi (us : List (BitVec 32)) (i : Nat) : (u64At us i).toNat / 2 ^ 32
   simp only [u64At]
   rw [BitVec.toNat_append_eq_mul_add]
   show ((us.getD (i + 1) 0).toNat * 2 ^ 32 + (us.getD i 0).toNat) / 2 ^ 32 = (us.getD (i + 1) 0).toNat
-  omega
+  lia
 
 /-- A name-word write (unit `h + 4`) keeps the high half of the 64-bit load at every unit `i` but `h + 3`. -/
 theorem hi_setNW (ws : List (BitVec 32)) (h v i : Nat) (hi : i ≠ h + 3) :
     (u64At (setNW ws h v) i).toNat / 2 ^ 32 = (u64At ws i).toNat / 2 ^ 32 := by
   rw [u64At_hi, u64At_hi, setNW_def]
-  have hne : h + 4 ≠ i + 1 := by omega
+  have hne : h + 4 ≠ i + 1 := by lia
   simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne hne]
 
 /-- The install's name-word fold keeps the high half of the load at an even unit, when every written name is even. -/
@@ -36,7 +36,7 @@ theorem hi_nwFold (ews : List (BitVec 64)) : ∀ (offs : List Nat) (ws : List (B
     rw [hi_nwFold ews offs _ i hi (fun o' ho' => hoffs o' (List.mem_cons_of_mem _ ho'))]
     apply hi_setNW
     have := hoffs o List.mem_cons_self
-    omega
+    lia
 
 /-- Bits 32..36 of the load at an even unit are kept by the fold. -/
 theorem flag_nwFold (ews : List (BitVec 64)) (offs : List Nat) (ws : List (BitVec 32)) (i : Nat)
@@ -92,7 +92,7 @@ theorem NameFlagsX.of_nwFold {st st' : Store} {fe fe' : EnvV} {ws : List (BitVec
     rw [← e]; exact hv
   have h1 := h c v hv' op
   rw [ConLecheX86.Prove.F7.natBinOpOfH?_wk hw c]
-  have hc4 : ((c : Nat) + 4) % 2 = 0 := by have := hpar c v hv'; simp only [Handle] at this ⊢; omega
+  have hc4 : ((c : Nat) + 4) % 2 = 0 := by have := hpar c v hv'; simp only [Handle] at this ⊢; lia
   rw [flag_nwFold ews offs ws (c + 4) hc4 hoffs]
   exact h1
 
@@ -115,7 +115,7 @@ theorem NameFlagsOK.of_nwFold {st st' : Store} {wk : Wk} {ws : List (BitVec 32)}
       rw [hn]
     rw [← e]; exact hv
   have hf := h n v hv'
-  have hn4 : ((n : Nat) + 4) % 2 = 0 := by have := hpar n v hv'; simp only [Handle] at this ⊢; omega
+  have hn4 : ((n : Nat) + 4) % 2 = 0 := by have := hpar n v hv'; simp only [Handle] at this ⊢; lia
   have e := flagNumW_nwFold ews offs ws (n + 4) hn4 hoffs
   unfold ConLecheX86.Prove.F7.NFlagW at hf ⊢
   rw [e]

@@ -30,7 +30,7 @@ theorem lo32_set2 (hdr : List (BitVec 64)) (lo hi : Nat) (h2 : 2 < hdr.length) (
     rw [List.getD_eq_getElem?_getD, List.getElem?_set_self h2]; rfl
   simp only [lo32, hgs]
   simp only [halves, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The high half of header word 2 after `halves lo hi` was stored there is `hi`. -/
 theorem hi32_set2 (hdr : List (BitVec 64)) (lo hi : Nat) (h2 : 2 < hdr.length) (h : hi < 2 ^ 32) :
@@ -39,7 +39,7 @@ theorem hi32_set2 (hdr : List (BitVec 64)) (lo hi : Nat) (h2 : 2 < hdr.length) (
     rw [List.getD_eq_getElem?_getD, List.getElem?_set_self h2]; rfl
   simp only [hi32, hgs]
   simp only [halves, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem atRec0 {a : IArgs T RbA} {r0 : CValH × Nat × Nat × Bool × List RecRuleH}
     {P : (CValH × Nat × Nat × Bool × List RecRuleH) → Prop}
@@ -74,13 +74,13 @@ theorem zStandsSet {a : IArgs T RbA} {t s : MachineData} {g : G T} (hfx : TFx T 
       Stands T a g.σ.store (zShapeAt T a groups recsL e sv large ip g.ns)
         (hdrFin (g.hdr.set 2 (halves e sv)) (bitsOf large ip (presUpTo a.a.block a.a.nT)))
         g.mw cw g.rw g.rt := by
-  have h2 : 2 < g.hdr.length := by rw [hfx.hdr.len]; omega
+  have h2 : 2 < g.hdr.length := by rw [hfx.hdr.len]; lia
   have hhdr : ∀ e : Handle, HdrN a (g.hdr.set 2 (halves e sv)) g.nc := fun e =>
     hdrN_set_free T (j := 2) (halves e sv) hfx.hdr (by decide) (by decide) (by decide) (by decide)
       (by decide) (by decide) (by decide)
   intro e
   have hlvlw' : (hi32 (g.hdr.set 2 (halves e sv)) 3).toNat = lvls := by
-    rw [hi32, List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), ← List.getD_eq_getElem?_getD]
+    rw [hi32, List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia), ← List.getD_eq_getElem?_getD]
     exact hlvlw
   exact zStands T hfx (hhdr e) (hi32_set2 g.hdr e sv h2 hsvlt) hgroups hrecsL X hXbw hXbb hXo hXblock
     hXk hmw hcw hgr hnc hrt hsvl hplv hlvlw'

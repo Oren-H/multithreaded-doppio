@@ -89,7 +89,7 @@ theorem mapM_internName_hit {σ : RState} (hwf : σ.store.WF) :
   | N :: l, f, hf => by
     have h0 := internName_hit T hwf N (hf 0 (by simp))
     have ih := mapM_internName_hit hwf l (fun i => f (i + 1)) (fun i hi => by
-      simpa using hf (i + 1) (by simp; omega))
+      simpa using hf (i + 1) (by simp; lia))
     rw [List.mapM_cons, RM.bind_ok h0, RM.bind_ok ih, List.length_cons, List.range_succ_eq_map, List.map_cons,
       List.map_map]
     rfl
@@ -157,11 +157,11 @@ theorem reservedRecName_of {σ : RState} (hwf : σ.store.WF) (g : Nat → Handle
   have ho := mapM_internName_hit T hwf ConLeche.natOpNames (fun i => g (18 + i))
     (fun i hi => by
       have hi' : i < 7 := hi
-      rw [hsl (18 + i) (by omega), resNames_op i hi'])
+      rw [hsl (18 + i) (by lia), resNames_op i hi'])
   have hd := mapM_internName_hit T hwf ConLeche.natDivModNames (fun i => g (25 + i))
     (fun i hi => by
       have hi' : i < 8 := hi
-      rw [hsl (25 + i) (by omega), resNames_dm i hi'])
+      rw [hsl (25 + i) (by lia), resNames_dm i hi'])
   have hy := mapM_internName_hit T hwf ConLeche.byteOpNames (fun i => g (byteIx.getD i 0))
     (fun i hi => by
       have hi' : i < 3 := hi
@@ -170,9 +170,9 @@ theorem reservedRecName_of {σ : RState} (hwf : σ.store.WF) (g : Nat → Handle
     (fun i hi => by
       have hi' : i < 2 := hi
       rw [hsl _ (gateIx_lt i hi'), resNames_gate i hi'])
-  have hb := internName_hit T hwf ConLeche.boolName (by rw [hsl 33 (by omega), resNames_bool.1])
-  have ht := internName_hit T hwf ConLeche.boolTrueName (by rw [hsl 34 (by omega), resNames_bool.2.1])
-  have hf := internName_hit T hwf ConLeche.boolFalseName (by rw [hsl 35 (by omega), resNames_bool.2.2])
+  have hb := internName_hit T hwf ConLeche.boolName (by rw [hsl 33 (by lia), resNames_bool.1])
+  have ht := internName_hit T hwf ConLeche.boolTrueName (by rw [hsl 34 (by lia), resNames_bool.2.1])
+  have hf := internName_hit T hwf ConLeche.boolFalseName (by rw [hsl 35 (by lia), resNames_bool.2.2])
   have e1 : ConLeche.litGuardNames.length = 14 := rfl
   have e2 : ConLeche.natOpNames.length = 7 := rfl
   have e3 : ConLeche.natDivModNames.length = 8 := rfl

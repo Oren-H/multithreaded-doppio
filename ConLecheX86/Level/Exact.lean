@@ -45,20 +45,20 @@ theorem leqCore_zero_false : ∀ {fuel : Nat} {r : Level} {diff : Int}, NoImax r
     split at h
     · simp at h
     · next hc =>
-      have hd : diff < 0 := by simp at hc; omega
+      have hd : diff < 0 := by simp at hc; lia
       cases r with
-      | zero => simp only [eval]; omega
-      | param x => simp only [eval]; omega
+      | zero => simp only [eval]; lia
+      | param x => simp only [eval]; lia
       | succ s =>
         simp only [reduceCtorEq, false_and, ↓reduceIte, rest] at h
         have := ih (r := s) hr h
-        simp only [eval]; push_cast; omega
+        simp only [eval]; push_cast; lia
       | max x y =>
         simp only [reduceCtorEq, false_and, ↓reduceIte, rest] at h
         obtain ⟨h1, h2⟩ := bind_or_some_false h
         have := ih (r := x) hr.1 h1
         have := ih (r := y) hr.2 h2
-        simp only [eval]; omega
+        simp only [eval]; lia
       | imax _ _ => exact hr.elim
 
 /-- The assignment with the value `N` at `a` and zero elsewhere. -/
@@ -77,7 +77,7 @@ theorem leqCore_param_false {a : Name} : ∀ {fuel : Nat} {r : Level} {diff : In
     unfold leqCore at h
     simp only [reduceCtorEq, false_and, ↓reduceIte] at h
     cases r with
-    | zero => exact ⟨diff.toNat + 1, fun N hN => by simp only [eval]; omega⟩
+    | zero => exact ⟨diff.toNat + 1, fun N hN => by simp only [eval]; lia⟩
     | param x =>
       simp only [reduceCtorEq, false_and, ↓reduceIte, rest, Option.some.injEq, Bool.and_eq_false_iff,
         decide_eq_false_iff_not] at h
@@ -85,21 +85,21 @@ theorem leqCore_param_false {a : Name} : ∀ {fuel : Nat} {r : Level} {diff : In
       simp only [eval, single]
       by_cases hax : a = x
       · have : ¬ diff ≥ 0 := by rcases h with h | h; exact absurd hax h; exact h
-        simp only [hax, ↓reduceIte]; omega
-      · simp only [hax, ↓reduceIte]; omega
+        simp only [hax, ↓reduceIte]; lia
+      · simp only [hax, ↓reduceIte]; lia
     | succ s =>
       simp only [reduceCtorEq, false_and, ↓reduceIte, rest] at h
       obtain ⟨N₀, H⟩ := ih (r := s) hr h
-      exact ⟨N₀, fun N hN => by have := H N hN; simp only [eval]; push_cast; omega⟩
+      exact ⟨N₀, fun N hN => by have := H N hN; simp only [eval]; push_cast; lia⟩
     | max x y =>
       simp only [reduceCtorEq, false_and, ↓reduceIte, rest] at h
       obtain ⟨h1, h2⟩ := bind_or_some_false h
       obtain ⟨N₁, H1⟩ := ih (r := x) hr.1 h1
       obtain ⟨N₂, H2⟩ := ih (r := y) hr.2 h2
       refine ⟨Max.max N₁ N₂, fun N hN => ?_⟩
-      have := H1 N (by omega)
-      have := H2 N (by omega)
-      simp only [eval]; omega
+      have := H1 N (by lia)
+      have := H2 N (by lia)
+      simp only [eval]; lia
     | imax _ _ => exact hr.elim
 
 /-- **Without an `imax`, `some false` of `leqCore` is right**: some assignment refutes `l ≤ r + diff`. -/
@@ -122,16 +122,16 @@ theorem leqCore_false : ∀ {fuel : Nat} {l r : Level} {diff : Int}, NoImax l �
       split at h
       · next hc =>
         obtain ⟨rfl, hd⟩ := hc
-        exact ⟨fun _ => 0, by simp only [eval]; omega⟩
+        exact ⟨fun _ => 0, by simp only [eval]; lia⟩
       · obtain ⟨φ, H⟩ := ih (l := s) (r := r) hl hr (by simpa only [rest] using h)
-        exact ⟨φ, by simp only [eval]; push_cast; omega⟩
+        exact ⟨φ, by simp only [eval]; push_cast; lia⟩
     | max a b =>
       unfold leqCore at h
       simp only [reduceCtorEq, false_and, ↓reduceIte] at h
       split at h
       · next hc =>
         obtain ⟨rfl, hd⟩ := hc
-        exact ⟨fun _ => 0, by simp only [eval]; omega⟩
+        exact ⟨fun _ => 0, by simp only [eval]; lia⟩
       · have key : ∀ r', NoImax r' → (∀ s, r' ≠ .succ s) → rest fuel (.max a b) r' diff = some false →
             ∃ φ, (eval φ r' : Int) + diff < eval φ (.max a b) := by
           intro r' hr' hns h'
@@ -142,13 +142,13 @@ theorem leqCore_false : ∀ {fuel : Nat} {l r : Level} {diff : Int}, NoImax l �
             | _ => simpa only [rest] using h'
           rcases bind_and_some_false h'' with h1 | h1
           · obtain ⟨φ, H⟩ := ih hl.1 hr' h1
-            exact ⟨φ, by simp only [eval]; omega⟩
+            exact ⟨φ, by simp only [eval]; lia⟩
           · obtain ⟨φ, H⟩ := ih hl.2 hr' h1
-            exact ⟨φ, by simp only [eval]; omega⟩
+            exact ⟨φ, by simp only [eval]; lia⟩
         cases r with
         | succ s =>
           obtain ⟨φ, H⟩ := ih (l := .max a b) (r := s) hl hr (by simpa only [rest] using h)
-          exact ⟨φ, by simp only [eval] at H ⊢; push_cast; omega⟩
+          exact ⟨φ, by simp only [eval] at H ⊢; push_cast; lia⟩
         | zero => exact key _ hr (by simp) h
         | param _ => exact key _ hr (by simp) h
         | max _ _ => exact key _ hr (by simp) h
@@ -267,7 +267,7 @@ theorem leqSplit_false : ∀ {fuel : Nat} {l r : Level}, Simplified l → Simpli
     intro l r hl hr hc hp
     rw [Option.or_eq_none_iff] at hp
     obtain ⟨φ, H⟩ := leqCore_false (noImax_of_pivot hl hp.1) (noImax_of_pivot hr hp.2) hc
-    exact ⟨φ, by omega⟩
+    exact ⟨φ, by lia⟩
   intro fuel
   induction fuel with
   | zero =>
@@ -308,12 +308,12 @@ theorem searchLe_eq {l r : Level} {b : Bool} (h : searchLe l r = some b) : ConLe
     intro φ
     have := leqSplit_true h φ
     rw [eval_simplify, eval_simplify] at this
-    omega
+    lia
   | false =>
     obtain ⟨φ, H⟩ := leqSplit_false (simplified_simplify _) (simplified_simplify _) h
     rw [eval_simplify, eval_simplify] at H
     rw [← Bool.not_eq_true, ConLeche.Level.leq_iff]
-    exact fun hle => absurd (hle φ) (by omega)
+    exact fun hle => absurd (hle φ) (by lia)
 
 /-- **`searchEq` answers as con-leche's `isEquiv`**, wherever it answers. -/
 theorem searchEq_eq {l r : Level} {b : Bool} (h : searchEq l r = some b) : ConLeche.Level.isEquiv l r = b := by

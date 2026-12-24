@@ -53,7 +53,7 @@ theorem r_hbS (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : n
     · exact ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp,
         hbp, head_self hwf hvb hna, hlb, hHA, hSA, hφ, hrep, hacc⟩
     · simp only [CutMem, FrameS, KCells, StoreCells2]; rw [← hsp, ← h15s]; xsep hm
-    all_goals omega
+    all_goals lia
   ·
     have h5 := ‹BitVec.setWidth 8 (y.x.img.us.getD _ 0#32) = 5#8›
     have h5' : BitVec.setWidth 8 (y.x.img.us.getD y.a.b 0#32) = 5#8 := by
@@ -62,7 +62,7 @@ theorem r_hbS (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : n
     · exact ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp,
         hbp, rfl, hlb, hHA, hSA, hφ, hrep, hacc, isApp_of_tag8 hrep.1.arena hlb h5'⟩
     · simp only [CutMem, FrameS, KCells, StoreCells2]; rw [← hsp, ← h15s]; xsep hm
-    all_goals omega
+    all_goals lia
 
 set_option maxHeartbeats 16000000 in
 theorem r_hb (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112 ≤ cStackSlack)
@@ -88,7 +88,7 @@ theorem r_hb (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu
   have hf32 : f < 2 ^ 32 := ConLecheX86.F2.Prove.F7.LiveE.lt32 hwf2 hlf
   obtain ⟨vf, hvf⟩ := Option.isSome_iff_exists.mp hlf
   have hspf := span_of_viewE hrep.1 hvf
-  have hf64 : (BitVec.ofNat 64 f).toNat = f := by simp only [BitVec.toNat_ofNat]; omega
+  have hf64 : (BitVec.ofNat 64 f).toNat = f := by simp only [BitVec.toNat_ofNat]; lia
   xstep 2
   refine hb_wpS_rax (v := BitVec.ofNat 64 f) ?_ ?_
   · exact hb_child hax hfx hf32
@@ -96,22 +96,22 @@ theorem r_hb (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu
   ·
     have h5 := ‹BitVec.setWidth 8 (y.x.img.us.getD _ 0#32) = 5#8›
     have h5' : BitVec.setWidth 8 (y.x.img.us.getD f 0#32) = 5#8 := by
-      first | (rw [hf64] at h5; exact h5) | (rw [Nat.mod_eq_of_lt (by omega)] at h5; exact h5) | exact h5
+      first | (rw [hf64] at h5; exact h5) | (rw [Nat.mod_eq_of_lt (by lia)] at h5; exact h5) | exact h5
     xcut (.hb sl ua hintA hA φc f)
     · exact ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp,
         hf64, happ.trans hh, hlf, hHA, hSA, hφ, hrep, hacc, isApp_of_tag8 hrep.1.arena hlf h5'⟩
     · simp only [CutMem, FrameS, KCells, StoreCells2]; rw [← hsp, ← h15s]; xsep hm
-    all_goals omega
+    all_goals lia
   ·
     have h5 := ‹(BitVec.setWidth 8 (y.x.img.us.getD _ 0#32) == 5#8) = false›
     have h5' : (BitVec.setWidth 8 (y.x.img.us.getD f 0#32) == 5#8) = false := by
-      first | (rw [hf64] at h5; exact h5) | (rw [Nat.mod_eq_of_lt (by omega)] at h5; exact h5) | exact h5
+      first | (rw [hf64] at h5; exact h5) | (rw [Nat.mod_eq_of_lt (by lia)] at h5; exact h5) | exact h5
     have hna : ∀ g z, vf ≠ .app g z := fun g z he => notApp_of_tag8 hrep.1.arena hlf h5' g z (by rw [hvf, he])
     xcut (.hbDone sl ua hintA hA φc f)
     · exact ⟨⟨hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp,
         hf64, (happ.trans hh).trans (head_self hwf hvf hna), hlf, hHA, hSA, hφ, hrep, hacc⟩
     · simp only [CutMem, FrameS, KCells, StoreCells2]; rw [← hsp, ← h15s]; xsep hm
-    all_goals omega
+    all_goals lia
 
 end Regions
 

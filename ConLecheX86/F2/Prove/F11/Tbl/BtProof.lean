@@ -51,7 +51,7 @@ theorem bt_meets_code_keep {k : Nat} (hk : XInfixAt BlockTablesCode.code k)
     (hspb : (spbKC T nd).Meets 0 (Kraken.Labels.label! "ib_struct_proj_bodies")) :
     (blockTablesKW T FA (64 + nd)).Meets 0 (Kraken.Labels.label! "ib_block_tables") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   simp only [blockTablesKW, ibKW, ibWC, ibC, btSig, MachineData.noMem, BitVec.sub_zero, memRegion_zero,
     emp_sepConj, sepConj_emp] at hmem

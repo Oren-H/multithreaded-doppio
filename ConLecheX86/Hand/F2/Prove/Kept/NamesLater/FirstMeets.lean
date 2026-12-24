@@ -24,7 +24,7 @@ theorem names_first_meets_code {k kr : Nat} (hk : XInfixAt firstCode k) (hkr : X
     firstC.Meets 0 (Kraken.Labels.label! "names_first") := by
   have hrep := names_replay_meets hkr hset hgo2
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (fcuts x R ra t).runs_label (fun i => match i with
     | .entry => f_entry hk hsub x R ra t

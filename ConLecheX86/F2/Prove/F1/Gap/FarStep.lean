@@ -22,9 +22,9 @@ structure Ans (m r : RenMap) (ids : IdImg) (fs : Fars) (κ : Nat) (own : Bool) (
 theorem ans_turn (h : FarOK m r ids false cs F fs) (h1 : 1 ≤ κ) (h3 : κ ≤ 3) (hi : i ≤ cntAt ids κ) : Ans m r ids fs κ own i i := by
   obtain ⟨rfl, -, hfs⟩ := h.off rfl
   have hb : (farAt fs κ).bound = cntAt ids κ + 1 := by
-    have : κ = 1 ∨ κ = 2 ∨ κ = 3 := by omega
+    have : κ = 1 ∨ κ = 2 ∨ κ = 3 := by lia
     rcases this with rfl | rfl | rfl <;> (rw [hfs]; rfl)
-  exact ⟨rfl, fun _ => .inl ⟨.inl (by omega), (place_near (by omega)).symm⟩⟩
+  exact ⟨rfl, fun _ => .inl ⟨.inl (by lia), (place_near (by lia)).symm⟩⟩
 
 /-- An operand from the counter on: nothing is bound to it, nor to the counter. -/
 theorem ans_turn_free (h : FarOK m r ids false cs F fs) (h1 : 1 ≤ κ) (h3 : κ ≤ 3) (hi : cntAt ids κ ≤ i) : Ans m r ids fs κ false i (cntAt ids κ) := by
@@ -46,7 +46,7 @@ theorem gap (h : FarOK m r ids false cs F fs) {bN bL bE : Nat} (hN : ids.nn ≤ 
     (h0 : F.mask = 0#64 → bN = ids.cap ∧ bL = ids.cap ∧ bE = ids.cap) :
     FarOK m r ids true cs (F.setBounds (BitVec.ofNat 64 bN) (BitVec.ofNat 64 bL) (BitVec.ofNat 64 bE)) (gapFars bN bL bE) := by
   obtain ⟨rfl, hn, hfs⟩ := h.off rfl
-  have h123 : ∀ {κ : Nat}, 1 ≤ κ → κ ≤ 3 → κ = 1 ∨ κ = 2 ∨ κ = 3 := fun a b => by omega
+  have h123 : ∀ {κ : Nat}, 1 ≤ κ → κ ≤ 3 → κ = 1 ∨ κ = 2 ∨ κ = 3 := fun a b => by lia
   have hsame : ∀ κ, (farAt (gapFars bN bL bE) κ).seen = (farAt fs κ).seen := fun κ => by
     rw [hfs]; unfold farAt gapFars turnFars
     split; · rfl
@@ -57,8 +57,8 @@ theorem gap (h : FarOK m r ids false cs F fs) {bN bL bE : Nat} (hN : ids.nn ≤ 
     split; · rfl
     split; · rfl
     split <;> rfl
-  refine ⟨⟨.gap bN fun i hi => hn 1 (by omega) (by omega) i (Nat.le_trans hN.1 hi), .gap bL fun i hi => hn 2 (by omega) (by omega) i (Nat.le_trans hL.1 hi),
-      .gap bE fun i hi => hn 3 (by omega) (by omega) i (Nat.le_trans hE.1 hi)⟩, (fun e => nomatch e), fun _ κ h1 h3 => ?_, fun κ h1 h3 => ?_, h.le, h.cap, ?_, h.ent⟩
+  refine ⟨⟨.gap bN fun i hi => hn 1 (by lia) (by lia) i (Nat.le_trans hN.1 hi), .gap bL fun i hi => hn 2 (by lia) (by lia) i (Nat.le_trans hL.1 hi),
+      .gap bE fun i hi => hn 3 (by lia) (by lia) i (Nat.le_trans hE.1 hi)⟩, (fun e => nomatch e), fun _ κ h1 h3 => ?_, fun κ h1 h3 => ?_, h.le, h.cap, ?_, h.ent⟩
   · rcases h123 h1 h3 with rfl | rfl | rfl
     · exact ⟨rfl, hN.2⟩
     · exact ⟨rfl, hL.2⟩
@@ -97,14 +97,14 @@ theorem free_word (h : FarOK m r ids true cs F fs) (h1 : 1 ≤ κ) (h3 : κ ≤ 
   obtain ⟨h4, h5⟩ := h.on rfl κ h1 h3
   have := h.cap
   rw [h4, h.count κ h1 h3, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The look came to an empty slot and nothing is written: an operand, or an own number whose place would lie at or above the maps' length. -/
 theorem ans_free (h : FarOK m r ids g cs F fs) (h1 : 1 ≤ κ) (h3 : κ ≤ 3) (hF : (farAt fs κ).bound ≤ i) {e d : Nat} (he : F.ws.length = 2 * 2 ^ e)
     (hp : Path hm (2 ^ e) (slots (dec cs) F.ws) (κ, i) d) (h0 : (slots (dec cs) F.ws).getD (slotAt hm (2 ^ e) (κ, i) d) none = none)
     (hc : own = true → ids.cap ≤ (farAt fs κ).bound + (farAt fs κ).seen.length) : Ans m r ids fs κ own i ((farAt fs κ).bound + (farAt fs κ).seen.length) := by
   obtain ⟨e', n, -, hl, -, hk, -⟩ := h.size
-  have hee : 2 ^ e' = 2 ^ e := by omega
+  have hee : 2 ^ e' = 2 ^ e := by lia
   rw [hee] at hk
   have hn := hk.unseen hp h0
   have hq := (placedAt h.placed h1 h3).get i
@@ -119,7 +119,7 @@ def seeFar (fs : Fars) (κ i : Nat) : Fars :=
 
 theorem farAt_seeFar (h1 : 1 ≤ κ) (h3 : κ ≤ 3) : farAt (seeFar fs κ i) = seeAt (farAt fs) κ i := by
   funext κ'
-  have : κ = 1 ∨ κ = 2 ∨ κ = 3 := by omega
+  have : κ = 1 ∨ κ = 2 ∨ κ = 3 := by lia
   rcases this with rfl | rfl | rfl <;> (unfold farAt seeFar seeAt; by_cases h1 : κ' = 1 <;> by_cases h2 : κ' = 2 <;> by_cases h3 : κ' = 3 <;> simp_all)
 
 /-- **THE LINE'S OWN NUMBER, SEEN FOR THE FIRST TIME**: its entry is written into the empty slot, the room goes down, the kind's count up. -/
@@ -130,12 +130,12 @@ theorem ans_put (h : FarOK m r ids true cs F fs) (h1 : 1 ≤ κ) (h3 : κ ≤ 3)
     FarOK m r ids true cs (F.put κ (slotAt hm (2 ^ e) (κ, i) d) v w) (seeFar fs κ i) ∧
       Ans m r ids (seeFar fs κ i) κ own i ((farAt fs κ).bound + (farAt fs κ).seen.length) := by
   obtain ⟨e', n, he28, hl, hmk, hk, hroom⟩ := h.size
-  have hee : 2 ^ e' = 2 ^ e := by omega
+  have hee : 2 ^ e' = 2 ^ e := by lia
   have hP := placedAt h.placed h1 h3
   have hN := hP.nodup
   rw [hee] at hk
   have hn := hk.unseen hp h0
-  have h123 : κ = 1 ∨ κ = 2 ∨ κ = 3 := by omega
+  have h123 : κ = 1 ∨ κ = 2 ∨ κ = 3 := by lia
   have hslt : slotAt hm (2 ^ e) (κ, i) d < 2 ^ e := slotAt_lt hk.tab.pos
   have hfs := farAt_seeFar (fs := fs) (i := i) h1 h3
   have hself : farAt (seeFar fs κ i) κ = { farAt fs κ with seen := (farAt fs κ).seen ++ [i] } := by rw [hfs]; unfold seeAt; rw [ite_eq_left rfl]
@@ -154,7 +154,7 @@ theorem ans_put (h : FarOK m r ids true cs F fs) (h1 : 1 ≤ κ) (h3 : κ ≤ 3)
     · subst hx; rw [hself]
       refine ⟨(h.on rfl κ' h1 h3).1, ?_⟩
       show (farAt fs κ').bound + ((farAt fs κ').seen ++ [i]).length ≤ ids.cap
-      rw [List.length_append, List.length_singleton]; omega
+      rw [List.length_append, List.length_singleton]; lia
     · rw [hother κ' hx]; exact h.on rfl κ' h1' h3'
   ·
     by_cases hx : κ' = κ
@@ -164,7 +164,7 @@ theorem ans_put (h : FarOK m r ids true cs F fs) (h1 : 1 ≤ κ) (h3 : κ ≤ 3)
       rw [List.length_append, List.length_singleton, BitVec.ofNat_add, ← hcnt]
       rcases h123 with rfl | rfl | rfl <;> rfl
     · rw [hother κ' hx, ← h.count κ' h1' h3']
-      have h123' : κ' = 1 ∨ κ' = 2 ∨ κ' = 3 := by omega
+      have h123' : κ' = 1 ∨ κ' = 2 ∨ κ' = 3 := by lia
       rcases h123 with rfl | rfl | rfl <;> rcases h123' with rfl | rfl | rfl <;> first | rfl | exact absurd rfl hx
   ·
     refine ⟨e', n + 1, he28, ?_, hmk, ?_, ?_⟩
@@ -172,14 +172,14 @@ theorem ans_put (h : FarOK m r ids true cs F fs) (h1 : 1 ≤ κ) (h3 : κ ≤ 3)
       rw [List.length_set, List.length_set]; exact hl
     · rw [hee]
       show ListOK hm (2 ^ e) (slots (dec cs) ((F.ws.set (2 * slotAt hm (2 ^ e) (κ, i) d) v).set (2 * slotAt hm (2 ^ e) (κ, i) d + 1) w)) _ _
-      rw [slots_set v w (by omega), hd, hfs]
+      rw [slots_set v w (by lia), hd, hfs]
       exact hk.see hp h0
     · rcases hroom with hroom | ⟨e0, n0, hb⟩
       · refine .inl ?_
         show (F.room - 1#64).toNat + (n + 1) < 2 ^ e'
         have : F.room.toNat ≠ 0 := fun e => hr (BitVec.eq_of_toNat_eq e)
-        rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-      · exact absurd (hb rfl κ h1 h3) (by omega)
+        rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+      · exact absurd (hb rfl κ h1 h3) (by lia)
   ·
     have hs' : 2 * s + 1 < F.ws.length := by
       have : ((F.ws.set (2 * slotAt hm (2 ^ e) (κ, i) d) v).set (2 * slotAt hm (2 ^ e) (κ, i) d + 1) w).length = F.ws.length := by rw [List.length_set, List.length_set]
@@ -189,9 +189,9 @@ theorem ans_put (h : FarOK m r ids true cs F fs) (h1 : 1 ≤ κ) (h3 : κ ≤ 3)
     simp only [List.getD_eq_getElem?_getD, List.getElem?_set, List.length_set]
     by_cases hx : s = slotAt hm (2 ^ e) (κ, i) d
     · subst hx
-      rw [ite_eq_right (by omega), ite_eq_left rfl, ite_eq_left (by omega), ite_eq_left rfl, ite_eq_left (by omega)]
+      rw [ite_eq_right (by lia), ite_eq_left rfl, ite_eq_left (by lia), ite_eq_left rfl, ite_eq_left (by lia)]
       exact hw
-    · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    · rw [ite_eq_right (by lia), ite_eq_right (by lia), ite_eq_right (by lia), ite_eq_right (by lia)]
       have := h.ent s hs'
       simpa only [List.getD_eq_getElem?_getD] using this
   · have hq := hP.get i

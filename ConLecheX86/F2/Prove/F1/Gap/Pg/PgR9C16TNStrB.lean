@@ -64,7 +64,7 @@ theorem r_acall_nstr' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
     xrunH hk
     xcallHe hnstr with (⟨x.p, x.q.img, x.q.vi, g.wi.ids, idxVal g.idx, .str v1 str, M⟩ : Args V NameRec)
       (frame := F)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [paNStrCT, applyBCT, PaNStr.buf, utf8Bytes_r9, callEntry, MachineData.noMem,
         Reg64s.get64, Reg64s.set64]
@@ -86,7 +86,7 @@ theorem r_acall_nstr' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
       · show V.acc s.regs.r14.toBitVec x.q.vi
         rw [h14]; exact hpacc.2.1
       · show RdOK s.regs.rdx.toBitVec ((utf8Bytes str).map UInt8.toBitVec).length
-        rw [hdx, ho, hlen']; exact hrL.sub o _ (by omega)
+        rw [hdx, ho, hlen']; exact hrL.sub o _ (by lia)
     case hstk => exact stk_call_r9 hsp hstk hdc
     case hend =>
       intro ra' a' s' hends hm'
@@ -112,7 +112,7 @@ theorem r_acall_nstr' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
     xrunH hk
     xcallHe (hns_r9' hnstr) with (⟨x.p, x.q.img, x.q.vi, g.wi.ids, idxVal g.idx, .str v1 str, M⟩ : Args V NameRec)
       (frame := F)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [lendC, aQ_r9, nsO_r9, utf8Bytes_r9, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       xent
@@ -133,7 +133,7 @@ theorem r_acall_nstr' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
       · show V.acc s.regs.r14.toBitVec x.q.vi
         rw [h14]; exact hpacc.2.1
       · show RdOK s.regs.rdx.toBitVec ((utf8Bytes str).map UInt8.toBitVec).length
-        rw [hdx, ho, hlen']; exact RdOK.within_wr hlacc.2.2.1 (by rw [BitVec.sub_self, BitVec.toNat_zero]; omega)
+        rw [hdx, ho, hlen']; exact RdOK.within_wr hlacc.2.2.1 (by rw [BitVec.sub_self, BitVec.toNat_zero]; lia)
     case hstk => exact stk_call_r9 hsp hstk hdc
     case hend =>
       intro ra' a' s' hends hm'

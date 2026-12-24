@@ -68,12 +68,12 @@ theorem findAux_reach (t : XImg) {h ds : Nat} (hz : t.slot (t.place h ds) ≠ 0#
     (hpre : ∀ d', d' < ds → t.slot (t.place h d') ≠ 0#64 ∧ lo32 (t.slot (t.place h d')) ≠ h) :
     ∀ m f d, d + m = ds → t.findAux h (f + m + 1) d = some (t.place h ds)
   | 0, f, d, hd => by
-    rw [show d = ds by omega]
+    rw [show d = ds by lia]
     exact XL.findAux_hit t hz hl
   | m + 1, f, d, hd => by
-    obtain ⟨h1, h2⟩ := hpre d (by omega)
-    rw [show f + (m + 1) + 1 = (f + m + 1) + 1 by omega, XL.findAux_next t h1 h2]
-    exact findAux_reach t hz hl hpre m f (d + 1) (by omega)
+    obtain ⟨h1, h2⟩ := hpre d (by lia)
+    rw [show f + (m + 1) + 1 = (f + m + 1) + 1 by lia, XL.findAux_next t h1 h2]
+    exact findAux_reach t hz hl hpre m f (d + 1) (by lia)
 
 /-! ## Where the probe stops (`stopAux`) -/
 
@@ -97,22 +97,22 @@ theorem stopAux_path (t : XImg) (h : Nat) : ∀ f d, ∃ d'', d ≤ d'' ∧ d'' 
     t.stopAux h f d = t.place h d'' ∧
     (d'' < d + f → t.slot (t.place h d'') = 0#64 ∨ lo32 (t.slot (t.place h d'')) = h) ∧
     ∀ d', d ≤ d' → d' < d'' → t.slot (t.place h d') ≠ 0#64 ∧ lo32 (t.slot (t.place h d')) ≠ h
-  | 0, d => ⟨d, Nat.le_refl _, by omega, rfl, fun hlt => absurd hlt (by omega),
-      fun _ h1 h2 => absurd h2 (by omega)⟩
+  | 0, d => ⟨d, Nat.le_refl _, by lia, rfl, fun hlt => absurd hlt (by lia),
+      fun _ h1 h2 => absurd h2 (by lia)⟩
   | f + 1, d => by
     by_cases hz : t.slot (t.place h d) = 0#64
-    · exact ⟨d, Nat.le_refl _, by omega, stopAux_empty t hz, fun _ => Or.inl hz,
-        fun _ h1 h2 => absurd h2 (by omega)⟩
+    · exact ⟨d, Nat.le_refl _, by lia, stopAux_empty t hz, fun _ => Or.inl hz,
+        fun _ h1 h2 => absurd h2 (by lia)⟩
     · by_cases hl : lo32 (t.slot (t.place h d)) = h
-      · exact ⟨d, Nat.le_refl _, by omega, stopAux_hit t hz hl, fun _ => Or.inr hl,
-          fun _ h1 h2 => absurd h2 (by omega)⟩
+      · exact ⟨d, Nat.le_refl _, by lia, stopAux_hit t hz hl, fun _ => Or.inr hl,
+          fun _ h1 h2 => absurd h2 (by lia)⟩
       · obtain ⟨d'', h1, h2, h3, h4, h5⟩ := stopAux_path t h f (d + 1)
-        refine ⟨d'', by omega, by omega, ?_, fun hlt => h4 (by omega), ?_⟩
+        refine ⟨d'', by lia, by lia, ?_, fun hlt => h4 (by lia), ?_⟩
         · rw [stopAux_next t hz hl]; exact h3
         · intro d' h6 h7
           by_cases hd : d' = d
           · rw [hd]; exact ⟨hz, hl⟩
-          · exact h5 d' (by omega) h7
+          · exact h5 d' (by lia) h7
 
 /-- **The probe's stop in a table with an empty slot**: within `len` steps, at an empty slot or the key's slot,
 through occupied slots of other keys. -/
@@ -125,8 +125,8 @@ theorem stop_path {t : XImg} (hf : ∃ i, i < t.n ∧ t.slot i = 0#64) (h : Nat)
     apply Nat.le_of_not_lt; intro hlt
     exact (h5 de (Nat.zero_le _) hlt).1 hze
   have hst : t.stop h = t.place h ds := h3
-  refine ⟨ds, by omega, hst, ?_, fun d' hd' => h5 d' (Nat.zero_le _) hd'⟩
-  rw [hst]; exact h4 (by omega)
+  refine ⟨ds, by lia, hst, ?_, fun d' hd' => h5 d' (Nat.zero_le _) hd'⟩
+  rw [hst]; exact h4 (by lia)
 
 theorem findAux_stopAux (t : XImg) {h i : Nat} : ∀ f d, t.findAux h f d = some i → t.stopAux h f d = i
   | 0, d, hf => by simp [findAux] at hf
@@ -180,17 +180,17 @@ theorem getD_set4 (l : List (BitVec 64)) (a j : Nat) :
       if a ≤ j ∧ j < a + 4 then 0#64 else l.getD j 0#64 := by
   simp only [List.getD_eq_getElem?_getD, List.getElem?_set, List.length_set]
   by_cases h3 : a + 3 = j
-  · rw [ite_eq_left h3, ite_eq_left (show a ≤ j ∧ j < a + 4 by omega)]; split <;> rfl
+  · rw [ite_eq_left h3, ite_eq_left (show a ≤ j ∧ j < a + 4 by lia)]; split <;> rfl
   · rw [ite_eq_right h3]
     by_cases h2 : a + 2 = j
-    · rw [ite_eq_left h2, ite_eq_left (show a ≤ j ∧ j < a + 4 by omega)]; split <;> rfl
+    · rw [ite_eq_left h2, ite_eq_left (show a ≤ j ∧ j < a + 4 by lia)]; split <;> rfl
     · rw [ite_eq_right h2]
       by_cases h1 : a + 1 = j
-      · rw [ite_eq_left h1, ite_eq_left (show a ≤ j ∧ j < a + 4 by omega)]; split <;> rfl
+      · rw [ite_eq_left h1, ite_eq_left (show a ≤ j ∧ j < a + 4 by lia)]; split <;> rfl
       · rw [ite_eq_right h1]
         by_cases h0 : a = j
-        · rw [ite_eq_left h0, ite_eq_left (show a ≤ j ∧ j < a + 4 by omega)]; split <;> rfl
-        · rw [ite_eq_right h0, ite_eq_right (show ¬ (a ≤ j ∧ j < a + 4) by omega)]
+        · rw [ite_eq_left h0, ite_eq_left (show a ≤ j ∧ j < a + 4 by lia)]; split <;> rfl
+        · rw [ite_eq_right h0, ite_eq_right (show ¬ (a ≤ j ∧ j < a + 4) by lia)]
 
 /-- **A record slot after `setRec`**: the stored value at the slot written, the old field elsewhere. -/
 theorem fld_setRec (recs : List (BitVec 64)) {x k : Nat} (v : Nat) (x' k' : Nat) (hk : k < 8) (hk' : k' < 8)
@@ -198,26 +198,26 @@ theorem fld_setRec (recs : List (BitVec 64)) {x k : Nat} (v : Nat) (x' k' : Nat)
     fld ((setRec recs x k v).getD (4 * x' + k' / 2) 0#64).toNat (32 * (k' % 2)) 32 =
       if x' = x ∧ k' = k then v % 2 ^ 32 else fld (recs.getD (4 * x' + k' / 2) 0#64).toNat (32 * (k' % 2)) 32 := by
   unfold setRec
-  have hidx : 4 * x + k / 2 < recs.length := by omega
+  have hidx : 4 * x + k / 2 < recs.length := by lia
   have hb : 4 * (k % 2) + Width.bytes .W32 ≤ 8 := by
-    show 4 * (k % 2) + 4 ≤ 8; omega
+    show 4 * (k % 2) + 4 ≤ 8; lia
   by_cases hw : 4 * x' + k' / 2 = 4 * x + k / 2
   · rw [hw, List.getD_eq_getElem?_getD, List.getElem?_set_self hidx, Option.getD_some]
     by_cases hkk : k' = k
-    · rw [hkk, ite_eq_left (show x' = x ∧ k = k from ⟨by omega, rfl⟩)]
+    · rw [hkk, ite_eq_left (show x' = x ∧ k = k from ⟨by lia, rfl⟩)]
       have := fld_putW_in' (recs.getD (4 * x + k / 2) 0#64) (BitVec.ofNat 32 v : Width.W32.type)
-        (lo := 32 * (k % 2)) (k := 32) hb (by omega) (by show _ ≤ _ + 32; omega)
-      rw [this, show 32 * (k % 2) - 8 * (4 * (k % 2)) = 0 by omega, fld_zero_lo, BitVec.toNat_ofNat,
+        (lo := 32 * (k % 2)) (k := 32) hb (by lia) (by show _ ≤ _ + 32; lia)
+      rw [this, show 32 * (k % 2) - 8 * (4 * (k % 2)) = 0 by lia, fld_zero_lo, BitVec.toNat_ofNat,
         Nat.mod_mod]
     · rw [ite_eq_right (show ¬ (x' = x ∧ k' = k) from fun hc => hkk hc.2)]
       rcases Nat.mod_two_eq_zero_or_one k with h0 | h0
-      · have h1 : k' % 2 = 1 := by omega
+      · have h1 : k' % 2 = 1 := by lia
         have := fld_putW_above (recs.getD (4 * x + k / 2) 0#64) (BitVec.ofNat 32 v : Width.W32.type)
-          (lo := 32 * (k' % 2)) (k := 32) hb (by show 8 * (4 * (k % 2) + 4) ≤ 32 * (k' % 2); omega)
+          (lo := 32 * (k' % 2)) (k := 32) hb (by show 8 * (4 * (k % 2) + 4) ≤ 32 * (k' % 2); lia)
         exact this
-      · have h1 : k' % 2 = 0 := by omega
+      · have h1 : k' % 2 = 0 := by lia
         have := fld_putW_below (recs.getD (4 * x + k / 2) 0#64) (BitVec.ofNat 32 v : Width.W32.type)
-          (lo := 32 * (k' % 2)) (k := 32) hb (by omega)
+          (lo := 32 * (k' % 2)) (k := 32) hb (by lia)
         exact this
   · rw [X86WP.Heap.getD_set_ne _ _ _ (fun he => hw he.symm)]
     rw [ite_eq_right (show ¬ (x' = x ∧ k' = k) by rintro ⟨rfl, rfl⟩; exact hw rfl)]
@@ -241,9 +241,9 @@ theorem recAt_new {t T : XImg} {k v : Nat}
   unfold recAt
   rw [hr, fld_setRec _ v x' k' hk hk' hlen', getD_set4]
   by_cases h1 : x' = t.top
-  · have hc4 : 4 * t.top ≤ 4 * x' + k' / 2 ∧ 4 * x' + k' / 2 < 4 * t.top + 4 := by omega
+  · have hc4 : 4 * t.top ≤ 4 * x' + k' / 2 ∧ 4 * x' + k' / 2 < 4 * t.top + 4 := by lia
     rw [ite_eq_left hc4, fld_zero64, ite_eq_left h1]
-  · have hc4 : ¬ (4 * t.top ≤ 4 * x' + k' / 2 ∧ 4 * x' + k' / 2 < 4 * t.top + 4) := by omega
+  · have hc4 : ¬ (4 * t.top ≤ 4 * x' + k' / 2 ∧ 4 * x' + k' / 2 < 4 * t.top + 4) := by lia
     rw [ite_eq_right hc4, ite_eq_right (show ¬ (x' = t.top ∧ k' = k) from fun hc => h1 hc.1),
       ite_eq_right (show ¬ (x' = t.top ∧ k' = k) from fun hc => h1 hc.1), ite_eq_right h1]
 
@@ -272,19 +272,19 @@ theorem XInv.find_some {t : XImg} (hinv : XInv t) {i : Nat} (hi : i < t.n) (hs :
             by_cases h2 : ∃ e2, e2 ≤ m ∧ t.place (lo32 (t.slot i)) e2 = i
             · obtain ⟨e2, he2, hwe2⟩ := h2
               obtain ⟨d0, h3, h4, h5⟩ := ihm e2 he2 hwe2
-              exact ⟨d0, by omega, h4, h5⟩
-            · refine ⟨e, he, hwe, fun e' he' hc => h2 ⟨e', by omega, hc⟩⟩
+              exact ⟨d0, by lia, h4, h5⟩
+            · refine ⟨e, he, hwe, fun e' he' hc => h2 ⟨e', by lia, hc⟩⟩
         obtain ⟨d0, h3, h4, h5⟩ := key d e he hwe
-        exact ⟨d0, by omega, h4, h5⟩
-      · exact ⟨d + 1, Nat.le_refl _, hw, fun e he hc => h1 ⟨e, by omega, hc⟩⟩
+        exact ⟨d0, by lia, h4, h5⟩
+      · exact ⟨d + 1, Nat.le_refl _, hw, fun e he hc => h1 ⟨e, by lia, hc⟩⟩
   have hz : t.slot (t.place (lo32 (t.slot i)) d0) ≠ 0#64 := by rw [hw0]; exact hs
   have hl : lo32 (t.slot (t.place (lo32 (t.slot i)) d0)) = lo32 (t.slot i) := by rw [hw0]
   have hpre' : ∀ d', d' < d0 → t.slot (t.place (lo32 (t.slot i)) d') ≠ 0#64 ∧
       lo32 (t.slot (t.place (lo32 (t.slot i)) d')) ≠ lo32 (t.slot i) := fun d' hd' =>
-    ⟨hpre d' (by omega), fun hl' => hmin d' hd' (hinv.nodup _ _ (t.place_lt _ _) hi (hpre d' (by omega)) hs hl')⟩
+    ⟨hpre d' (by lia), fun hl' => hmin d' hd' (hinv.nodup _ _ (t.place_lt _ _) hi (hpre d' (by lia)) hs hl')⟩
   unfold XImg.find
-  have := XImg.findAux_reach t hz hl hpre' d0 (t.len - d0 - 1) 0 (by omega)
-  rw [show t.len - d0 - 1 + d0 + 1 = t.len by omega] at this
+  have := XImg.findAux_reach t hz hl hpre' d0 (t.len - d0 - 1) 0 (by lia)
+  rw [show t.len - d0 - 1 + d0 + 1 = t.len by lia] at this
   rw [this, hw0]
 
 theorem XInv.find_iff {t : XImg} (hinv : XInv t) {h i : Nat} :
@@ -365,9 +365,9 @@ theorem XInv.of_fill {t t' : XImg} (hok : XOK t) (hinv : XInv t) {h : Nat} {w : 
     by_cases hi0 : i = t.stop h <;> by_cases hj0 : j = t.stop h
     · exact hi0.trans hj0.symm
     · rw [ite_eq_left hi0] at hr; rw [ite_eq_right hj0] at hsj hr
-      have := hok.idx j hj hsj; omega
+      have := hok.idx j hj hsj; lia
     · rw [ite_eq_right hi0] at hsi hr; rw [ite_eq_left hj0] at hr
-      have := hok.idx i hi hsi; omega
+      have := hok.idx i hi hsi; lia
     · rw [ite_eq_right hi0] at hsi hr; rw [ite_eq_right hj0] at hsj hr
       exact hinv.rdist i j hi hj hsi hsj hr
 
@@ -378,11 +378,11 @@ theorem XInv.putK {t : XImg} (hok : XOK t) (hinv : XInv t) (k h v : Nat) (hh : h
   · by_cases hc : t.count < t.limit ∧ t.top < t.rlim
     · have hrc := hok.rlim_le
       simp only [cXrec] at hrc
-      have htop : t.top < 2 ^ 32 := by have := hc.2; omega
+      have htop : t.top < 2 ^ 32 := by have := hc.2; lia
       have hjl : t.stop h < t.slots.length := by rw [hok.len]; exact XImg.stop_lt t h
       rw [XImg.putK_eq_new t hz hc]
       exact XInv.of_fill hok hinv rfl rfl (fun i => XImg.slot_set t _ _ i hjl) hz
-        (XImg.new_ne h t.top hh hok.top_pos (by have := hc.2; omega))
+        (XImg.new_ne h t.top hh hok.top_pos (by have := hc.2; lia))
         (XImg.lo32_new h t.top hh htop) (XImg.hi32_new h t.top hh htop)
     · rw [XImg.putK_eq_full t hz hc]; exact hinv
   · rw [XImg.putK_eq_hit t hz]; exact ⟨hinv.nodup, hinv.path, hinv.rdist⟩
@@ -392,9 +392,9 @@ theorem XInv.putK {t : XImg} (hok : XOK t) (hinv : XInv t) (k h v : Nat) (hh : h
 /-! ## The empty X-map -/
 
 /-- **The image of an empty X-map has `XInv`** (no occupied slot). -/
-theorem XInv.empty (lg : Nat) (mbase rbase : BitVec 64) (limit : Nat) (recs : List (BitVec 64)) {rlim : Nat} :
-    XInv ⟨mbase, lg, 0, limit, List.replicate (2 ^ lg) 0#64, rbase, 1, recs, rlim, true⟩ := by
-  have hz : ∀ i, XImg.slot ⟨mbase, lg, 0, limit, List.replicate (2 ^ lg) 0#64, rbase, 1, recs, rlim, true⟩ i = 0#64 := by
+theorem XInv.empty (lg : Nat) (mbase rbase : BitVec 64) (limit : Nat) (recs : List (BitVec 64)) {rlim : Nat} {mk b2 : BitVec 64}
+    {m2 : ConLecheX86.Model.FormSets.Sets} {off : Bool} : XInv ⟨mbase, lg, 0, limit, List.replicate (2 ^ lg) 0#64, rbase, 1, recs, rlim, true, mk, b2, m2, off⟩ := by
+  have hz : ∀ i, XImg.slot ⟨mbase, lg, 0, limit, List.replicate (2 ^ lg) 0#64, rbase, 1, recs, rlim, true, mk, b2, m2, off⟩ i = 0#64 := by
     intro i
     simp only [XImg.slot, List.getD_eq_getElem?_getD, List.getElem?_replicate]
     split <;> rfl

@@ -26,16 +26,16 @@ theorem ind_of_kind {ws : List (BitVec 64)} {lim o : Nat} {c : CInfoH} (hk : Kin
     (h4 : fld (ws.getD o 0) 0 8 = 4) : ∃ cv caps, c = .indInfo cv caps := by
   rcases c with ⟨cv⟩ | ⟨cv, v, hh⟩ | ⟨cv⟩ | ⟨cv, caps⟩ | ⟨cv, np, nf, ind⟩ | ⟨cv, mI, rP, isK, rules⟩
   · have h1 : fld (ws.getD o 0) 0 8 = 1 := hk
-    omega
+    lia
   · have h1 : fld (ws.getD o 0) 0 8 = 2 := hk.1
-    omega
+    lia
   · have h1 : fld (ws.getD o 0) 0 8 = 3 := hk
-    omega
+    lia
   · exact ⟨cv, caps, rfl⟩
   · have h1 : fld (ws.getD o 0) 0 8 = 5 := hk.1
-    omega
+    lia
   · have h1 : fld (ws.getD o 0) 0 8 = 6 := hk.1
-    omega
+    lia
 
 end PmissCalls
 

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Compose.Closed.ReduceNatOutC3M
 import ConLecheX86.F2.Compose.Bridge.NatK
 import ConLecheX86.F2.Compose.Bridge.LitKnotM
@@ -15,10 +15,10 @@ open ConLecheX86.F2.Compose (Views)
 namespace ConLecheX86.F2.Compose.ReduceNatC3MDis
 
 theorem reduceNatOut_c3M_dis [XHost] (M : LMap) {L0 : Nat} (hM : M.Is L0) (V : Views)
-    (nat_succ : ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
+    (nat_succ : ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
       {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.nat_succ k → ∀ dg : Nat, dg + 32 < 2 ^ 64 →
         ConLecheX86.F2.Prove.Nat.Node.succC.Meets (dg + 32) (Kraken.Labels.label! "nat_succ"))
-    (nat_binop : ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
+    (nat_binop : ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
       {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.nat_binop k → ∀ dg : Nat, dg + 136 < 2 ^ 64 →
         ConLecheX86.F2.Prove.Nat.Node.binopC.Meets (dg + 136) (Kraken.Labels.label! "nat_binop"))
     (natKLinkWhole : ∀ (M : LMap) {L0 : Nat}, M.Is L0 → ∀ {L2 : Lim2}
@@ -27,7 +27,7 @@ theorem reduceNatOut_c3M_dis [XHost] (M : LMap) {L0 : Nat} (hM : M.Is L0) (V : V
     (hRun : ∀ {s : RState} {fe : EnvV} {hs : List (BitVec 32)}, s.store.WF →
       ConLecheX86.Prove.View.HOKW fe s.store hs →
       (Red.natLitHF2 fe).run s = .ok (natLitH s.store fe fe.wk, s))
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata] :
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata] :
     ConLecheX86.F2.Compose.PartReduceNatOutM.ReduceNatOutM M V :=
   ConLecheX86.F2.Compose.ReduceNatC3M.reduceNatOut_c3M M hM V nat_succ nat_binop
     (fun M {_} hM {_} L {_ _} hd {_} h =>

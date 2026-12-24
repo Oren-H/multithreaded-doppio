@@ -183,7 +183,7 @@ theorem piTeleLenH_spec : ∀ (h : Handle) (acc k : Nat) (e : Expr), piTeleLenH 
       rw [decodeE_of_view hwf hv] at he
       obtain ⟨et, eb, -, heb, rfl⟩ := opt2_eq_some.1 he
       have := ih b hb (acc + 1) k eb hk heb
-      simp only [indPiTeleLen]; omega
+      simp only [indPiTeleLen]; lia
     · cases hk
   · rename_i v hne hv
     simp only [Except.ok.injEq] at hk; subst hk
@@ -209,7 +209,7 @@ theorem piSortTeleLenH_spec : ∀ (h : Handle) (acc : Nat) (k : Option Nat) (e :
       obtain ⟨et, eb, -, heb, rfl⟩ := opt2_eq_some.1 he
       have := ih b hb (acc + 1) k eb hk heb
       rw [this, Expr.piSortTeleLen?, Option.map_map]
-      congr 1; funext x; simp [Function.comp]; omega
+      congr 1; funext x; simp [Function.comp]; lia
     · cases hk
   · rename_i u hv
     simp only [Except.ok.injEq] at hk; subst hk

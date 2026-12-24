@@ -27,17 +27,17 @@ theorem widen_good {ρ : Nat → Nat} {P : Nat → Prop} {d dr : Nat} (ha : Apar
     unfold widen at h
     split at h <;> split at h
     · next h1 h2 => exact ha h1.1 h2.1 h
-    · next h1 h2 => have := hl i h1.1 h1.2; omega
-    · next h1 h2 => have := hl j h2.1 h2.2; omega
-    · omega
+    · next h1 h2 => have := hl i h1.1 h1.2; lia
+    · next h1 h2 => have := hl j h2.1 h2.2; lia
+    · lia
   low {i} hi := by
     unfold widen
     split
-    · next h => have := hl i h.1 h.2; omega
-    · omega
+    · next h => have := hl i h.1 h.2; lia
+    · lia
   top k := by
     unfold widen
-    rw [if_neg (fun h => by omega)]; omega
+    rw [if_neg (fun h => by lia)]; lia
 
 theorem ren_widen {ρ : Nat → Nat} {P : Nat → Prop} {d dr : Nat} {e : Expr}
     (hP : ∀ i, Occ e i → P i) (hw : WScoped d e) : ren (widen ρ P d dr) e = ren ρ e :=

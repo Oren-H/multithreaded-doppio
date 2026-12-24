@@ -20,7 +20,7 @@ theorem envFireNew_of_blockFire {e e' : EnvImg} {ws : List (BitVec 64)} {et j0 n
     (hBF : ConLecheX86.Prove.F11.Blk.IPfx.BlockFire ws et j0 n st) :
     ConLecheX86.Prove.F11.Blk.EnvFireNew e e' st := by
   intro k o hk ho ws2 st' hag htop hnode
-  rw [hoff, List.getElem?_append_right (by omega)] at ho
+  rw [hoff, List.getElem?_append_right (by lia)] at ho
   refine hBF (k - off0.length) o ho ws2 st' (fun j hj => ?_) htop hnode
   rw [← hews]
   exact hag j (by rw [het]; exact hj)

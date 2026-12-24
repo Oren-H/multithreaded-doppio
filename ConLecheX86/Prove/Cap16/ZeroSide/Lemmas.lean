@@ -26,7 +26,7 @@ theorem zeroPrefix_zero (ws : List (BitVec 64)) : zeroPrefix 0 ws = ws := by
   apply List.ext_getElem (length_zeroPrefix 0 ws)
   intro n h1 h2
   simp only [zeroPrefix, List.getElem_mapIdx]
-  rw [if_neg (by omega)]
+  rw [if_neg (by lia)]
 
 /-- **One store is one step**: the word `k` := 0. -/
 theorem zeroPrefix_succ (k : Nat) (ws : List (BitVec 64)) :
@@ -37,11 +37,11 @@ theorem zeroPrefix_succ (k : Nat) (ws : List (BitVec 64)) :
   by_cases e : k = n
   · subst e
     simp only [if_true, zeroPrefix, List.getElem_mapIdx]
-    rw [if_pos (by omega)]
+    rw [if_pos (by lia)]
   · simp only [e, if_false, zeroPrefix, List.getElem_mapIdx]
     by_cases o : n < k
-    · rw [if_pos (by omega), if_pos o]
-    · rw [if_neg (by omega), if_neg o]
+    · rw [if_pos (by lia), if_pos o]
+    · rw [if_neg (by lia), if_neg o]
 
 /-- **One turn of the loop is eight stores**: the words `k .. k + 7` := 0, in order. Proved by element
 extensionality rather than by eight rewrites, so no chain of `k + 1 + 1 + ...` indices has to be normalised. -/
@@ -49,7 +49,7 @@ theorem zeroPrefix_eight (k : Nat) (ws : List (BitVec 64)) :
     ((((((((zeroPrefix k ws).set k 0#64).set (k + 1) 0#64).set (k + 2) 0#64).set (k + 3) 0#64).set
       (k + 4) 0#64).set (k + 5) 0#64).set (k + 6) 0#64).set (k + 7) 0#64
       = zeroPrefix (k + 8) ws := by
-  rw [show k + 8 = k + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 from by omega,
+  rw [show k + 8 = k + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 from by lia,
     zeroPrefix_succ, zeroPrefix_succ, zeroPrefix_succ, zeroPrefix_succ, zeroPrefix_succ,
     zeroPrefix_succ, zeroPrefix_succ, zeroPrefix_succ]
 
@@ -60,6 +60,6 @@ theorem zeroPrefix_full (k : Nat) (ws : List (BitVec 64)) (h : ws.length ≤ k) 
   intro n h1 h2
   rw [length_zeroPrefix] at h1
   simp only [zeroPrefix, List.getElem_mapIdx, List.getElem_replicate]
-  rw [if_pos (by omega)]
+  rw [if_pos (by lia)]
 
 end ConLecheX86.Prove.Cap16.ZeroSide

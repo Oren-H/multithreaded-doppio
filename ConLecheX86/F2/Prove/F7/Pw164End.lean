@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.F7.Pw164Regions
 import ConLecheX86.F2.Prove.F7.KWalk
 import ConLecheX86.Compose.HostOf
@@ -32,6 +32,6 @@ theorem prop_pw_meets_closed {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.Pr
     (P : ConLecheX86.F2.Prove.F7.Pw164.PwmIn (ConLecheX86.F2.Prove.F7.KView.withEnv W))
     (hpp : ConLecheX86.F2.Prove.Kept.PwmPut.pwmPutC.Meets 0 (Kraken.Labels.label! "pwm_put")) :
     (propPwC W nd).Meets 0 (Kraken.Labels.label! "prop_pw") :=
-  ConLecheX86.F2.Prove.F7.Pw164.prop_pw_meets_all W hk nd (by omega) heft hz hef ⟨ndS, by omega, hlsub⟩ P hpp
+  ConLecheX86.F2.Prove.F7.Pw164.prop_pw_meets_all W hk nd (by lia) heft hz hef ⟨ndS, by lia, hlsub⟩ P hpp
 
 end ConLecheX86.F2.Prove.F7.Pw164End

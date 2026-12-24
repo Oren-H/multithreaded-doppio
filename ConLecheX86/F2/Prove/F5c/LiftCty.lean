@@ -94,8 +94,8 @@ theorem OffKeep.put3 {st : Store} {k : Nat} {ek : Entry} (hk : st.nodes[k]? = so
   have hne : u ≠ k + 6 + o / 4 := by
     intro e
     refine hu k ek hk ⟨?_, ?_⟩
-    · ((try simp only [Handle] at *); omega)
-    · rw [hk8]; ((try simp only [Handle] at *); omega)
+    · ((try simp only [Handle] at *); lia)
+    · rw [hk8]; ((try simp only [Handle] at *); lia)
   rw [ConLecheX86.F2.Prove.Kept.CtPut.put3_def]
   simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hne)]
 

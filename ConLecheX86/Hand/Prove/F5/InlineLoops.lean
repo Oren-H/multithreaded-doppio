@@ -75,23 +75,23 @@ theorem fill_loop {L : String} {k : Nat} (hk : XInfixAt (fillBlk L) k) (x : Fill
   xenter hk
   obtain ⟨hK, hdi, hdx, hsi, hj1, hjk, hnum, hargs, hok, hol, hbuf, hacc, hwr⟩ := hpre
   obtain (⟨v, -, -, h0⟩ | ⟨f, a, hv, hf, -, hnf⟩) := numArgsS_cases hnum
-  · omega
+  · lia
   obtain ⟨htag, ⟨hu1, hu2⟩, h1, h2, h32⟩ := live_facts hok hv
   have hu1' : x.img.us.getD (cur + 1) 0#32 = BitVec.ofNat 32 f := hu1
   have hu2' : x.img.us.getD (cur + 2) 0#32 = BitVec.ofNat 32 a := hu2
   obtain ⟨-, ha, -, -⟩ := app_kids hok.wf hv
-  have hdi' : s.regs.rdi.toBitVec.toNat + 2 < x.img.us.length := by omega
+  have hdi' : s.regs.rdi.toBitVec.toNat + 2 < x.img.us.length := by lia
   have hlen : (bufAt x j suf).length = x.k := by
-    simp only [bufAt, List.length_append, List.length_take, List.length_map]; omega
+    simp only [bufAt, List.length_append, List.length_take, List.length_map]; lia
   have hsi' : s.regs.rsi.toBitVec.toNat + 4 * x.k ≤ 2 ^ 64 := by rw [hsi]; exact hbuf
-  have hdx' : s.regs.rdx.toBitVec.toNat ≤ x.k := by omega
-  have hdx1 : 1 ≤ s.regs.rdx.toBitVec.toNat := by omega
+  have hdx' : s.regs.rdx.toBitVec.toNat ≤ x.k := by lia
+  have hdx1 : 1 ≤ s.regs.rdx.toBitVec.toNat := by lia
   generalize hc : bufAt x j suf = cells at hmem hlen
-  have hj4 : 4 * s.regs.rdx.toBitVec.toNat ≤ 2 ^ 64 := by omega
-  have hidx := idx4m hdx hj1 (by omega)
+  have hj4 : 4 * s.regs.rdx.toBitVec.toNat ≤ 2 ^ 64 := by lia
+  have hidx := idx4m hdx hj1 (by lia)
   have hval : x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32 = BitVec.ofNat 32 a := by rw [hdi, hu2']
   have hnew : cells.set (j - 1) (BitVec.ofNat 32 a) = bufAt x (j - 1) (a :: suf) := by
-    rw [← hc]; exact bufAt_step x j suf a hj1 (by omega)
+    rw [← hc]; exact bufAt_step x j suf a hj1 (by lia)
   xrun hk
   ·
     have hd1 : (s.regs.rdx.toBitVec == 1#64) = false := by assumption
@@ -100,18 +100,18 @@ theorem fill_loop {L : String} {k : Nat} (hk : XInfixAt (fillBlk L) k) (x : Fill
         intro h1'; rw [← hdx] at h1'
         have : s.regs.rdx.toBitVec = 1#64 := BitVec.eq_of_toNat_eq (by rw [h1']; rfl)
         rw [this] at hd1; exact absurd hd1 (by decide)
-      omega
+      lia
     xcut (.loop (j - 1) f (a :: suf))
-    · refine ⟨hK, ?_, ?_, hsi, by omega, by simp only [List.length_cons]; omega, hnf,
+    · refine ⟨hK, ?_, ?_, hsi, by lia, by simp only [List.length_cons]; lia, hnf,
         hargs.trans (appArgsAccS_app hv hf suf), hok, hol, hbuf, hacc, hwr⟩
       · show (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 1) 0#32)).toNat = f
         rw [hdi, hu1']
-        exact unit_zext (by omega)
+        exact unit_zext (by lia)
       · exact sub1_toNat hdx hj1
     · rw [hidx, hval, hnew] at hm
       xsep hm
     · show j - 1 < j
-      omega
+      lia
   ·
     have hd1 : s.regs.rdx.toBitVec = 1#64 := by assumption
     have hj : j = 1 := by rw [← hdx, hd1]; rfl
@@ -119,12 +119,12 @@ theorem fill_loop {L : String} {k : Nat} (hk : XInfixAt (fillBlk L) k) (x : Fill
     obtain (⟨w, hw, hna, -⟩ | ⟨-, -, -, -, h, -⟩) := numArgsS_cases hnf
     · refine nil_end (fun m hm => ⟨rfl, hK, a :: suf, ?_, ?_, ?_⟩)
       · rw [hargs, appArgsAccS_app hv hf, appArgsAccS_other hw hna]
-      · simp only [List.length_cons]; omega
+      · simp only [List.length_cons]; lia
       · show m ⊨ _
         rw [hidx, hval, hnew, hK.2.2.2.2.2.2.2.2.2.2.2.2.1, hsi] at hm
         simp only [bufAt, Nat.sub_self, List.take_zero, List.nil_append] at hm
         xsep hm
-    · omega
+    · lia
 
 /-- **The loop of `spine_fill` under the label `L`, from its first round**: from `L` with `rdi = e`,
 `rdx = k ≥ 1` (`k = numArgsS st e 0`), `rsi = buf` and the memory `(arena ∗ (buf ↦ old)) ∗ F`, every run reaches

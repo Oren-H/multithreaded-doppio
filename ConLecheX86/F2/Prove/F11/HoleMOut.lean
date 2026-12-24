@@ -41,7 +41,7 @@ theorem out_ret {V : Tables2} {dm dd : Nat} {x : RA V} {R : SepProp} {ra : Int64
     (hm : st.dmem ⊨ MemO dd x R ra t ls) :
     (holeC V dm dd).Outcome dd x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [MemO] at hm
   rw [← sepConj_assoc (P3 t)] at hm
   exact Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (P3_region t h24 hdd)
@@ -61,7 +61,7 @@ theorem r_out {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k) 
     obtain ⟨⟨-, -, -, -, -, -, -, -, -, hlim48, hroom⟩, -, -⟩ := he.args
     dsimp only [MachineData.noMem] at hroom
     have := hroom hge
-    omega
+    lia
   have ht : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 24#64 := by rw [hsp]; exact (BitVec.sub_add_cancel _ _).symm
   have hrd := (stack_top hstk (n := 24) h24).1
   rw [show BitVec.ofNat 64 24 = 24#64 from rfl, ← hsp] at hrd
@@ -72,7 +72,7 @@ theorem r_out {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k) 
   xend
   refine out_ret hF ls o hmod hrax hok ?_ hdf ⟨hbx, rfl, rfl, rfl, h14, h15⟩ hkept h24 hdd ?_
   · show s.regs.rsp.toBitVec + 32#64 = _
-    rw [ht]; bv_omega
+    rw [ht]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · simp only [MemO, P3]
     rw [ht]
     xnormt

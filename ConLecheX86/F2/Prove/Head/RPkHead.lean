@@ -26,7 +26,7 @@ theorem tag8_of {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : N
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h2 ⊢
   have h3 : tagOf (.e v) < 256 := by cases v <;> simp [tagOf]
-  omega
+  lia
 
 /-- An application's node: its function's unit; the function lies below it and is live. -/
 theorem app_fn {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h f a : Nat} (hv : st.viewE? h = some (.app f a)) :
@@ -67,7 +67,7 @@ structure PkOK (n : Nat) (y : KArgs (KView.withEnv W) RunA) (K : EnvV → Nat �
 /-- The callees of a projection's step. -/
 structure PkCallees (W : KView) (K : EnvV → Nat → Bool → KnotH) (C : EnvV → Bool → KnotH → WmFns) (n ns : Nat) : Prop where
   wc : (whnfCoreC (KView.withEnv W) K n).Meets 0 (Kraken.Labels.label! "whnf_core")
-  seen : (seenK W K C ns n).Meets 0 (Kraken.Labels.label! "kr_x_seen_by")
+  seen : (seenK W K C ns n).Meets 0 (Kraken.Labels.label! "asks_seen_by")
   hns : ns + 48 ≤ cStackSlack
   kept : KeptOne W
 
@@ -138,7 +138,7 @@ theorem pk_h_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Machi
     cases v <;> first | exact ⟨_, _, rfl⟩ | (exfalso; revert hz2; simp [tagOf]; done)
   obtain ⟨-, -, -, hend, -⟩ := ConLecheX86.F2.Prove.F5.HLB.live_facts2 hw.rep.1 hv
   have h8 : hd + 8 ≤ g'.x.img.us.length := by simpa [Node.units, Node.small, Node.words] using hend
-  have h7 : q.regs.rdx.toBitVec.toNat + 7 < g'.x.img.us.length := by rw [hdx]; omega
+  have h7 : q.regs.rdx.toBitVec.toNat + 7 < g'.x.img.us.length := by rw [hdx]; lia
   obtain ⟨hkv, -⟩ := H.kept hw.rep hv
   rw [← hdx] at hkv
   xrun hk stops ["wm_run__pk_q", "wm_run__pk_old"]
@@ -178,12 +178,12 @@ theorem pk_l_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Machi
   obtain ⟨vf, hvf⟩ := Option.isSome_iff_exists.mp hfl
   have hf32 : f < 2 ^ 32 := Nat.lt_trans hfe he32
   obtain ⟨-, hf3, -, -, -⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.App.live_facts hw.rep.1 hfl
-  have hd1 : q.regs.rdx.toBitVec.toNat + 1 < g'.x.img.us.length := by rw [hdx]; omega
+  have hd1 : q.regs.rdx.toBitVec.toNat + 1 < g'.x.img.us.length := by rw [hdx]; lia
   have hnew : (BitVec.setWidth 64 (g'.x.img.us.getD (q.regs.rdx.toBitVec.toNat + 1) 0#32)).toNat = f := by
     rw [hdx, hu1, BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hf32]; exact Nat.mod_eq_of_lt (Nat.lt_trans hf32 (by decide))
   have ht := tag8_of hw.rep.1 hvf
   rw [← hnew] at ht
-  have hbd : (BitVec.setWidth 64 (g'.x.img.us.getD (q.regs.rdx.toBitVec.toNat + 1) 0#32)).toNat < g'.x.img.us.length := by rw [hnew]; omega
+  have hbd : (BitVec.setWidth 64 (g'.x.img.us.getD (q.regs.rdx.toBitVec.toNat + 1) 0#32)).toNat < g'.x.img.us.length := by rw [hnew]; lia
   have hxf : Red.appFnS g'.σ.store x = Red.appFnS g'.σ.store f := hx.trans (appFnS_app hv hfe)
   obtain rfl := hw.rbp
   have hback : ∀ m, SepProp.Satisfies ((X86WP.Heap.pointsToWords32 q.regs.r15.toBitVec g'.x.img.us ∗ ConLecheX86.F2.Prove.F7.Infer.Body.App.KRest (KView.withEnv W) y.S q.regs.r15.toBitVec g'.x) ∗

@@ -30,18 +30,18 @@ theorem r_keep (f : Fr) (σ : St) (r : Nat × Nat) : Goal x d lo R ra t (.keep f
   ·
     rename_i h0
     have h0' : σ.left = 0 := by
-      simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at h0; omega
+      simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at h0; lia
     xcut (.fail { f with left := f.left - 1#32 })
     · exact ⟨hE, ⟨hG.sp, hG.rbp, hG.r15, hG.r14, hG.df⟩, ⟨hG.st.lens.bits, hG.st.lens.tab, hG.st.lens.W⟩, by rw [hrun, keep_none h0']⟩
     · simp only [cutMem]; unfold BM FrM; rw [hbp]; xsep hm
-    · show cutMeas x _ < cutMeas x _; simp only [cutMeas]; omega
+    · show cutMeas x _ < cutMeas x _; simp only [cutMeas]; lia
   rename_i h0
   obtain ⟨n, hn⟩ : ∃ n, σ.left = n + 1 := by
     simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat] at h0
-    exact ⟨σ.left - 1, by omega⟩
+    exact ⟨σ.left - 1, by lia⟩
   have hl : f.left - 1#32 = BitVec.ofNat 32 n := by
     apply BitVec.eq_of_toNat_eq
-    rw [BitVec.toNat_sub, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_sub, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia
   xrun hk
   obtain ⟨w, hw⟩ : ∃ w, s.regs.rbx.toBitVec * 11400714819323198485#64 = w := ⟨_, rfl⟩
   rw [hw]
@@ -50,7 +50,7 @@ theorem r_keep (f : Fr) (σ : St) (r : Nat × Nat) : Goal x d lo R ra t (.keep f
     rw [Nat.add_zero, Nat.mod_eq_of_lt (home_lt _)]
     exact home_word hG.rbx hw
   · simp only [cutMem]; unfold BM FrM; rw [hbp, ← hl]; xsep hm
-  · show cutMeas x _ < cutMeas x _; simp only [cutMeas]; omega
+  · show cutMeas x _ < cutMeas x _; simp only [cutMeas]; lia
 
 end
 

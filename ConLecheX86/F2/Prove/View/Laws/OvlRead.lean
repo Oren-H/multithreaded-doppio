@@ -48,7 +48,7 @@ theorem od_off_eq_entOff {e : EnvImg} {D : OD} (hw : D.ows = e.ows) (j : Nat) :
   show (D.ows.getD (2 * j + 1) 0#64).toNat / 2 ^ 32
       = (e.ows.getD (2 * j + 1) 0#64).toNat / 2 ^ 32 % 2 ^ 32
   rw [hw]
-  omega
+  lia
 
 theorem fld_zero_eq {w : BitVec 64} {n k : Nat} (h : fld w 0 n = k) : w.toNat % 2 ^ n = k := by
   unfold fld at h
@@ -56,7 +56,7 @@ theorem fld_zero_eq {w : BitVec 64} {n k : Nat} (h : fld w 0 n = k) : w.toNat % 
 
 theorem kind_byte_of_fld {w : BitVec 64} {k : Nat} (h : fld w 0 8 = k) : w.toNat % 256 = k := by
   have := fld_zero_eq h
-  omega
+  lia
 
 /-! ## The law -/
 
@@ -96,7 +96,7 @@ theorem law_ovlRead (T : TierI) (L : EnvLink T.V) {fe : EnvV} {st : Store} {im :
     have h1 := hrep.n_le
     have h2 := hrep.ows_len
     rw [hows']
-    omega
+    lia
   ·
     intro j hj
     have hc : CRecOK (L.img en).rws (L.img en).rt (entOff (L.img en) (j0 + j)) cs[j] := hcrec j hj
@@ -108,18 +108,18 @@ theorem law_ovlRead (T : TierI) (L : EnvLink T.V) {fe : EnvV} {st : Store} {im :
     ·
       have h1 := hc.1
       have h2 := hrep.rt_le
-      omega
+      lia
     ·
       exact ⟨(L.img en).rb, entOff (L.img en) (j0 + j), Or.inr ⟨rfl, rfl, hc⟩⟩
     ·
       have hk := hc.2.2.2.2
       show ((L.img en).rws.getD (entOff (L.img en) (j0 + j)) 0).toNat % 256 = 6 ↔ isRec c
       cases c with
-      | axiomInfo _ => exact iff_of_false (by have := kind_byte_of_fld hk; omega) (by simp [isRec])
-      | defnInfo _ _ _ => exact iff_of_false (by have := kind_byte_of_fld hk.1; omega) (by simp [isRec])
-      | thmInfo _ => exact iff_of_false (by have := kind_byte_of_fld hk; omega) (by simp [isRec])
-      | indInfo _ _ => exact iff_of_false (by have := kind_byte_of_fld hk.1; omega) (by simp [isRec])
-      | ctorInfo _ _ _ _ => exact iff_of_false (by have := kind_byte_of_fld hk.1; omega) (by simp [isRec])
+      | axiomInfo _ => exact iff_of_false (by have := kind_byte_of_fld hk; lia) (by simp [isRec])
+      | defnInfo _ _ _ => exact iff_of_false (by have := kind_byte_of_fld hk.1; lia) (by simp [isRec])
+      | thmInfo _ => exact iff_of_false (by have := kind_byte_of_fld hk; lia) (by simp [isRec])
+      | indInfo _ _ => exact iff_of_false (by have := kind_byte_of_fld hk.1; lia) (by simp [isRec])
+      | ctorInfo _ _ _ _ => exact iff_of_false (by have := kind_byte_of_fld hk.1; lia) (by simp [isRec])
       | recInfo _ _ _ _ _ => exact iff_of_true (kind_byte_of_fld hk.1) (by simp [isRec])
     ·
       rintro cvF2 mI rP kk rulesF2 rfl

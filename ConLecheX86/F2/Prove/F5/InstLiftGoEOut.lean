@@ -29,7 +29,7 @@ theorem e_out_facts {V : Tables2} {x : GoArgs V} {t : MachineData} {r : Nat} {ls
   intro e c he hc' hk
   rw [eKey_eq] at hk
   obtain ⟨rfl, rfl⟩ := LiftGo.liftKey_inj hh32 (by decide) he hc' hk
-  have hres : (BitVec.ofNat 32 r).toNat = r := by simp only [BitVec.toNat_ofNat]; omega
+  have hres : (BitVec.ofNat 32 r).toNat = r := by simp only [BitVec.toNat_ofNat]; lia
   rw [hres]
   exact IStable.of_run hiok.wf hvs hhd hrun (Ext.refl _) hls.img.wf
 
@@ -57,19 +57,19 @@ theorem r_out {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.code
     have h2 := eIx_lt t
     have h3 := hnw
     simp only [aWords, kWords] at h2 h3
-    omega
+    lia
   have hAN : A.toNat = x.wbase.toNat + 16 * eIx t := by
     rw [← hAe, BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by decide : 4194304 < 2 ^ 64), hrcx,
       Nat.mod_eq_of_lt hb]
   obtain ⟨ho0, ho8, ho12⟩ := il_slot_offs hAN hnw (eIx_lt t)
   rw [← hAc]
   clear hAe hAc hrcx hb
-  have hwr0 : WrOK A 8 := WrOK.within hwA2 (by omega)
-  have hwr8 : WrOK (A + 8#64) 4 := WrOK.within hwA2 (by omega)
-  have hwr12 : WrOK (A + 12#64) 4 := WrOK.within hwA2 (by omega)
+  have hwr0 : WrOK A 8 := WrOK.within hwA2 (by lia)
+  have hwr8 : WrOK (A + 8#64) 4 := WrOK.within hwA2 (by lia)
+  have hwr12 : WrOK (A + 12#64) 4 := WrOK.within hwA2 (by lia)
   have ht : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 40#64 := by
     rw [hsp]; exact (BitVec.sub_add_cancel _ _).symm
-  obtain ⟨hrs, hws⟩ := il_stack_top hstk (n := 40) (by omega)
+  obtain ⟨hrs, hws⟩ := il_stack_top hstk (n := 40) (by lia)
   rw [← hsp] at hrs hws
   rw [ht]
   xnormt
@@ -80,9 +80,9 @@ theorem r_out {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.code
     have hres : BitVec.setWidth 32 s.regs.rax.toBitVec = BitVec.ofNat 32 r := by
       apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat, hrax]
     rw [hres, il_area_put_at _ _ _ _ _ _ _ _ _ ho0 ho8 ho12] at hm
-    refine go_ret (by show s.regs.rsp.toBitVec + 48#64 = t.regs.rsp.toBitVec + 8#64; rw [ht]; bv_omega)
-      hdf ⟨rfl, rfl, rfl, h13, h14, h15⟩ hkept (by omega) ?_
-    rw [ht, il_region5 _ (by omega) hd64]
+    refine go_ret (by show s.regs.rsp.toBitVec + 48#64 = t.regs.rsp.toBitVec + 8#64; rw [ht]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+      hdf ⟨rfl, rfl, rfl, h13, h14, h15⟩ hkept (by lia) ?_
+    rw [ht, il_region5 _ (by lia) hd64]
     refine SepProp.Satisfies.mono (SepProp.sepConj_mono_right (SepProp.sepConj_mono_right
       (SepProp.sepConj_mono_left (post_of
         (ls := ⟨ls.st, ls.img, ls.vi, ls.gen, wPut ls.ws (eIx t) (eKey t) ls.gen.own (BitVec.ofNat 32 r)⟩) (by rw [hrax]; exact hrun)

@@ -29,7 +29,7 @@ theorem root_live {x : PLArgs} (h : PLOK x) {r : Nat} (hd : (x.st.decodeE r).isS
   have h2 := hl.2.2.1
   have h3 := hl.2.2.2
   simp only [Handle] at *
-  exact ⟨by omega, by omega, h3, ConLecheX86.F2.Prove.F9.Lp.rd_lp2 h.ok.arena hn⟩
+  exact ⟨by lia, by lia, h3, ConLecheX86.F2.Prove.F9.Lp.rd_lp2 h.ok.arena hn⟩
 
 /-- What holds from the entry on. -/
 structure PFix (x : PLArgs) (t : MachineData) : Prop where
@@ -48,8 +48,8 @@ theorem PFix.ret {x : PLArgs} {t : MachineData} (h : PFix x t) : RdOK t.regs.rsp
   have harea := h.acc.2.2.2.2.2.2.2
   have hroom := h.room
   have hl := t.regs.rsp.toBitVec.isLt
-  refine (harea.guard (slack := 8) (by omega)).1.within ?_
-  rw [show t.regs.rsp.toBitVec - (t.regs.rsp.toBitVec - BitVec.ofNat 64 8) = 8#64 by bv_omega]
+  refine (harea.guard (slack := 8) (by lia)).1.within ?_
+  rw [show t.regs.rsp.toBitVec - (t.regs.rsp.toBitVec - BitVec.ofNat 64 8) = 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   decide
 
 /-- What a state keeps of the entry's. -/

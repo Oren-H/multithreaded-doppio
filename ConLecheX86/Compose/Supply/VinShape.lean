@@ -115,7 +115,7 @@ theorem vIn_give_shapeV_of_shapeIn {R : RO} {pa : BitVec 64} {p : BlockShape}
     refine words_eq_of_cells hH' h3' ?_
     show cw.length = _
     rw [show cw.length = 3 * csEnd p mw0 from ht, List.length_take]
-    omega
+    lia
   subst hcw
   rw [sepConj_comm] at hH
   exact fl_give hs.hdrIn hs.mwIn h3' h hH

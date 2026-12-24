@@ -51,11 +51,11 @@ theorem wk_fuel (hwf : st.WF) : ∀ (e f x n : Nat), LiveE st e → e < f → st
   induction e using Nat.strongRecOn with
   | _ e ih =>
   intro f x n hl hf
-  obtain ⟨f, rfl⟩ : ∃ g, f = g + 1 := ⟨f - 1, by omega⟩
+  obtain ⟨f, rfl⟩ : ∃ g, f = g + 1 := ⟨f - 1, by lia⟩
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.1 hl
   have hk := kids hwf hv
   have go : ∀ c x n, c < e → LiveE st c → st.mqWalk y f c x n = st.mqWalk y e c x n := fun c x n hc hlc =>
-    (ih c hc f x n hlc (by omega)).trans (ih c hc e x n hlc hc).symm
+    (ih c hc f x n hlc (by lia)).trans (ih c hc e x n hlc hc).symm
   unfold wk
   cases n with
   | zero => rw [Store.mqWalk, Store.mqWalk]
@@ -217,14 +217,14 @@ theorem wpS_walk {N : Nat} {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q 
   obtain ⟨bs, hbs, hb⟩ := Kraken.Stack.Owned.elim hown
   have hcell := sat_join_retCell (Mem.storeInt_sep _ 8 bs _ _ ⟨hb, hbs⟩ (Host.addrOf (k + 0 + 1)).toBitVec.toInt)
   have hs8 : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
-    rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := s.regs.rsp.toBitVec.isLt; omega
+    rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := s.regs.rsp.toBitVec.isLt; lia
   refine hw st img y e x n (callEntry { s with dmem := m } (Host.addrOf (k + 0 + 1))) (Host.addrOf (k + 0 + 1)) F _ hok hl he hdi hsi h8 h9 hy hx hn ?_ hrd (RdOK.of_wr hw8) hwn hcell ?_
   · show 16 * n ≤ (s.regs.rsp.toBitVec - 8#64).toNat
-    rw [hs8]; omega
+    rw [hs8]; lia
   intro ax di r8 r9 fl m' hax hm'
   refine Or.inl ⟨rfl, ?_⟩
   have h1 := hret ax di r8 r9 fl hax m' (SepProp.Satisfies.mono (sepConj_mono_left (pointsTo64_memRegion _ _)) hm')
-  have e : s.regs.rsp.toBitVec - 8#64 + 8#64 = s.regs.rsp.toBitVec := by bv_omega
+  have e : s.regs.rsp.toBitVec - 8#64 + 8#64 = s.regs.rsp.toBitVec := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   show Program.wpC rest Q E { (mqOut s ax di r8 r9 fl) with regs := { (mqOut s ax di r8 r9 fl).regs with rsp := ⟨s.regs.rsp.toBitVec - 8#64 + 8#64⟩ }, dmem := m' }
   rw [e]
   exact h1

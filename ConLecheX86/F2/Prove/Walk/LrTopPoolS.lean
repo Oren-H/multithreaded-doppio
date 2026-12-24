@@ -139,7 +139,7 @@ theorem ix_lt (a : PA) : a.ix < 4096 := by
   unfold PA.ix
   rw [BitVec.toNat_and]
   have : (BitVec.setWidth 32 (a.key + a.key)).toNat &&& (65520#32).toNat ≤ 65520 := Nat.and_le_right
-  omega
+  lia
 
 theorem and_mask16 (y : Nat) : (y &&& 65520) % 16 = 0 := by
   rw [← Nat.and_two_pow_sub_one_eq_mod _ 4, Nat.and_assoc]
@@ -154,14 +154,14 @@ theorem ix_off (a : PA) : BitVec.setWidth 64 (BitVec.setWidth 32 (a.key + a.key)
   have h0 : y.toNat &&& 65520 ≤ 65520 := Nat.and_le_right
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, BitVec.toNat_and, show (65520#32).toNat = 65520 from rfl]
-  omega
+  lia
 
 /-- A word of the pool read. -/
 theorem rdWord {S lxb ea : BitVec 64} {W : List (BitVec 64)} {F : SepProp} {j : Nat} (hea : (ea - poolBase lxb).toNat = 8 * j) (hj : j < W.length) :
     MemRd (Satisfies (pm S lxb W F)) ea .W64 (W.getD j 0#64) := by
   have h := X86WP.Heap.MemRd.of_words64_in_at (w := .W64) (P := pm S lxb W F) (F := ((S + 3632#64) ↦₆₄ lxb) ∗ F)
-    (by rw [ConLecheX86.Hand.Lx.PoolIntern.pm_pool]; exact entails_refl _) hea (by simp only [Width.bytes]; omega) (by omega)
-  rw [show 8 * j / 8 = j by omega, show 8 * (8 * j % 8) = 0 by omega, BitVec.ushiftRight_zero] at h
+    (by rw [ConLecheX86.Hand.Lx.PoolIntern.pm_pool]; exact entails_refl _) hea (by simp only [Width.bytes]; lia) (by lia)
+  rw [show 8 * j / 8 = j by lia, show 8 * (8 * j % 8) = 0 by lia, BitVec.ushiftRight_zero] at h
   exact h
 
 /-- A word of the pool written. -/
@@ -175,7 +175,7 @@ theorem wrWord {S lxb ea : BitVec 64} {W : List (BitVec 64)} {F : SepProp} {j : 
     have h2 := ea.isLt
     rw [BitVec.toNat_sub] at hea
     rw [BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [e, ConLecheX86.Hand.Lx.PoolIntern.pm_pool S lxb (W.set j v) F]
   exact h
 
@@ -192,7 +192,7 @@ theorem na_ea {S lxb o : BitVec 64} {i c : Nat} (hb : lxb = S + 301989888#64) (h
     generalize (318767104#64 : BitVec 64) = K
     rw [show S + y + (K + z) = (y + z) + (S + K) by ac_rfl, BitVec.add_sub_cancel]
   rw [h2, BitVec.toNat_ofNat]
-  exact Nat.mod_eq_of_lt (by omega)
+  exact Nat.mod_eq_of_lt (by lia)
 
 /-- **The entry's two words**: where they stand, that they may be read, and that a write to them changes these words of the pool. -/
 theorem na_cells {a : PA} {S : BitVec 64} (hb : a.lxb = S + 301989888#64) (hlen : a.pws.length = 2097152) :
@@ -203,10 +203,10 @@ theorem na_cells {a : PA} {S : BitVec 64} (hb : a.lxb = S + 301989888#64) (hlen 
   have hi := ix_lt a
   have hoff : naOff = 2088960 := rfl
   have e0 : (S + BitVec.ofNat 64 (16 * a.ix) + 335478784#64 - poolBase a.lxb).toNat = 8 * (naOff + 2 * a.ix) := by
-    rw [na_ea (c := 16711680) hb hi (by decide) (by decide), hoff]; omega
+    rw [na_ea (c := 16711680) hb hi (by decide) (by decide), hoff]; lia
   have e8 : (S + BitVec.ofNat 64 (16 * a.ix) + 335478792#64 - poolBase a.lxb).toNat = 8 * (naOff + 2 * a.ix + 1) := by
-    rw [na_ea (c := 16711688) hb hi (by decide) (by decide), hoff]; omega
-  exact ⟨e0, e8, rdWord e0 (by omega), rdWord e8 (by omega)⟩
+    rw [na_ea (c := 16711688) hb hi (by decide) (by decide), hoff]; lia
+  exact ⟨e0, e8, rdWord e0 (by lia), rdWord e8 (by lia)⟩
 
 /-- **The entry's record**: an entry with the call's name gives the address of a record under the bump; when its count is the call's, its names are the call's. -/
 theorem na_rec {a : PA} (hn : NFacts a) (hpok : PoolOK (poolBase a.lxb) a.pws) (hkl : a.ks.length = a.n) (hkey : naKey a.pws a.ix = BitVec.setWidth 64 a.nm) :
@@ -217,41 +217,41 @@ theorem na_rec {a : PA} (hn : NFacts a) (hpok : PoolOK (poolBase a.lxb) a.pws) (
     have := congrArg BitVec.toNat h
     have h2 := a.nm.isLt
     rw [BitVec.toNat_setWidth] at this
-    simp only [BitVec.toNat_ofNat] at this ⊢; omega)
+    simp only [BitVec.toNat_ofNat] at this ⊢; lia)
   have hent := hn.na a.ix (ix_lt a) (by rw [hkey]; exact hnz)
   rw [hkey] at hent
-  have htn : (BitVec.setWidth 64 a.nm).toNat = a.nm.toNat := by rw [BitVec.toNat_setWidth]; have := a.nm.isLt; omega
+  have htn : (BitVec.setWidth 64 a.nm).toNat = a.nm.toNat := by rw [BitVec.toNat_setWidth]; have := a.nm.isLt; lia
   obtain ⟨pa, hv, hpa1, hrec, hnames⟩ := hent.use (ks := a.ks) (n := a.n) (L := a.ks) (by rw [htn]; exact hn.name) rfl
   obtain ⟨hr0, hr4, hrb, hrl⟩ := id hrec
   have hbump : bumpOf a.pws ≤ 16711680 := by
     rcases hpok.2.1 with h0 | ⟨_, h1, _⟩
-    · simp only [poolRec0] at hr0; omega
+    · simp only [poolRec0] at hr0; lia
     · simpa only [poolLimit] using h1
   have em : (naVal a.pws a.ix - 4#64 - poolBase a.lxb).toNat = 4 * (pa - 1) := by
     rw [hv]
     have e : poolBase a.lxb + BitVec.ofNat 64 (4 * pa) - 4#64 - poolBase a.lxb = BitVec.ofNat 64 (4 * (pa - 1)) := by
-      rw [show 4 * pa = 4 * (pa - 1) + 4 by omega, BitVec.ofNat_add]
-      generalize BitVec.ofNat 64 (4 * (pa - 1)) = y; bv_omega
-    rw [e, BitVec.toNat_ofNat]; omega
-  refine ⟨pa, hv, em, by omega, fun hu => ?_⟩
-  have hrn : recN a.pws (4 * (pa - 1)) = a.n := by unfold recN; rw [show 4 * (pa - 1) / 4 = pa - 1 by omega]; exact hu
-  exact ⟨ConLecheX86.Hand.Lx.poolExt_refl _, hpok, hpa1, hrec, hrn, by rw [hnames hrn, List.take_of_length_le (by omega)]⟩
+      rw [show 4 * pa = 4 * (pa - 1) + 4 by lia, BitVec.ofNat_add]
+      generalize BitVec.ofNat 64 (4 * (pa - 1)) = y; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    rw [e, BitVec.toNat_ofNat]; lia
+  refine ⟨pa, hv, em, by lia, fun hu => ?_⟩
+  have hrn : recN a.pws (4 * (pa - 1)) = a.n := by unfold recN; rw [show 4 * (pa - 1) / 4 = pa - 1 by lia]; exact hu
+  exact ⟨ConLecheX86.Hand.Lx.poolExt_refl _, hpok, hpa1, hrec, hrn, by rw [hnames hrn, List.take_of_length_le (by lia)]⟩
 
 theorem na_note {a : PA} (hn : NFacts a) (hpok : PoolOK (poolBase a.lxb) a.pws) (hkl : a.ks.length = a.n) (hn1 : 1 ≤ a.n) {pa : Nat}
     (hg : PoolGot (poolBase a.lxb) a.pws a.pws a.n a.ks pa) :
     PoolNow a (a.noted (poolBase a.lxb + BitVec.ofNat 64 (4 * pa))) ∧
       PoolGot (poolBase a.lxb) (a.noted (poolBase a.lxb + BitVec.ofNat 64 (4 * pa))) (a.noted (poolBase a.lxb + BitVec.ofNat 64 (4 * pa))) a.n a.ks pa := by
   obtain ⟨-, -, g1, g2, g3, g4⟩ := hg
-  have htn : a.key.toNat = a.nm.toNat := by unfold PA.key; rw [BitVec.toNat_setWidth]; have := a.nm.isLt; omega
+  have htn : a.key.toNat = a.nm.toNat := by unfold PA.key; rw [BitVec.toNat_setWidth]; have := a.nm.isLt; lia
   have he : NaEnt a.nmOf (poolBase a.lxb) a.pws a.key (poolBase a.lxb + BitVec.ofNat 64 (4 * pa)) :=
-    ⟨a.ks, pa, a.n, by rw [htn]; exact hn.name, rfl, g1, g2, g3, hn1, by omega, by rw [g4, List.take_of_length_le (by omega)]⟩
+    ⟨a.ks, pa, a.n, by rw [htn]; exact hn.name, rfl, g1, g2, g3, hn1, by lia, by rw [g4, List.take_of_length_le (by lia)]⟩
   have hx := poolExt_na hpok (i := a.ix) a.key (poolBase a.lxb + BitVec.ofNat 64 (4 * pa))
   obtain ⟨e1, e2, e3⟩ := ConLecheX86.Hand.Lx.namesAt_poolExt hx g2
   have hp' : PoolOK (poolBase a.lxb) (a.noted (poolBase a.lxb + BitVec.ofNat 64 (4 * pa))) := ConLecheX86.Hand.Lx.poolOK_na hpok _ _
   refine ⟨⟨hp', hx, hn.na.put hpok he⟩, ConLecheX86.Hand.Lx.poolExt_refl _, hp', g1, e3, e1.trans g3, ?_⟩
   have e := e2
   unfold ConLecheX86.Hand.Lx.recNames at e
-  rw [e1, g3, show 4 * (pa - 1) / 4 + 1 = pa by omega, g4] at e
+  rw [e1, g3, show 4 * (pa - 1) / 4 + 1 = pa by lia, g4] at e
   exact e
 
 end ConLecheX86.F2.Prove.Walk.LrTopPool

@@ -29,11 +29,11 @@ theorem pvAcc_ofC16 {L2 : Lim2} {M : LMap} {Lw : Nat} (hM : M.Is Lw) (F11 Front 
   have hsmv : ConLecheX86.F2.Model.Layout.W_SMALL_MIN = 14159970304 := rfl
   rw [hsmv] at hsm
   obtain ⟨-, -, -, -, -, -, -, hp, hW8, hsb, hcls, htabs⟩ := hPP
-  refine ⟨hp, fun j hj => hW8 j (by omega), hW8.sub 2097152 4194304 (by omega),
+  refine ⟨hp, fun j hj => hW8 j (by lia), hW8.sub 2097152 4194304 (by lia),
     ⟨hW.1, hW.2.1.2, hW.2.1.1⟩, ⟨?_, htabs⟩⟩
-  exact ⟨RdOK.of_wr (hS.sub 840 8 (by omega)), hW8.sub 16384 (4 * 4096) (by omega),
-    hW8.sub 32768 (8 * 131072) (by omega), hS.sub 864 16 (by omega),
-    RdOK.of_wr (hS.sub 1616 8 (by omega)), hsb, hcls, RdOK.of_wr (hS.sub 704 8 (by omega))⟩
+  exact ⟨RdOK.of_wr (hS.sub 840 8 (by lia)), hW8.sub 16384 (4 * 4096) (by lia),
+    hW8.sub 32768 (8 * 131072) (by lia), hS.sub 864 16 (by lia),
+    RdOK.of_wr (hS.sub 1616 8 (by lia)), hsb, hcls, RdOK.of_wr (hS.sub 704 8 (by lia))⟩
 
 section View
 
@@ -411,7 +411,7 @@ theorem splitR_AM
     exact pure_elim (fun _ => entails_refl _)
   · have h8 := hPA.2.1
     rw [hWe] at h8
-    exact fun j hj => h8 j (by omega)
+    exact fun j hj => h8 j (by lia)
   · intro x' hc hq
     obtain ⟨g', h1, h2, h3, h4⟩ :=
       ConLecheX86.F2.Compose.Values.PinsCIGeoM.close_check (theOuter F11 Front) M hP hlo'.1.1

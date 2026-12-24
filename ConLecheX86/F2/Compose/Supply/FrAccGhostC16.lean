@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Compose.Supply.FrAccC16
 import ConLecheX86.F2.Compose.Bridge.FrPreGhostC16
 import ConLecheX86.F2.Compose.Bridge.FrAccBiHbM
@@ -37,7 +37,7 @@ open ConLecheX86.F2.Prove.F9.ClCheck.ELM (ElOK top B lo mapOf mapOf_is)
 
 namespace ConLecheX86.F2.Compose.Supply.FrAccGhostC16
 
-open ConLecheX86.Text.Version26 (rodata)
+open ConLecheX86.Text.Version29 (rodata)
 
 theorem cPbuf_lt_mapOf (a : CallArgs) : (mapOf a).cPbuf < 2 ^ 32 := by
   show (ConLecheX86.F2.Prove.F0.LayoutMap.ofL (Lof a)).cPbuf < 2 ^ 32
@@ -88,7 +88,7 @@ theorem fr_acc_xgC [Host] {code : Program} {k0 k1 : Nat} {a₀ : CallArgs} {t₀
       have hM := mapOf_is hel
       have hend := hM.ok.endB_le
       have hwr : WrOK (Wof a) (mapOf a).endB := by
-        have h0 : (0 : Nat) + (mapOf a).endB ≤ Lof a := by omega
+        have h0 : (0 : Nat) + (mapOf a).endB ≤ Lof a := by lia
         simpa using ConLecheX86.Compose.Values.PartFrAcc.work_wr hb hg.2.2.2.1 h0
       exact ConLecheX86.F2.Prove.F9.FrPreLCellsM.lacc_wiOf hM (Wof a) _
         (ConLecheX86.F2.Prove.F9.FrPreLCellsM.noWrap_of_call a hs hb hel) hwr htab hdesc hcls)

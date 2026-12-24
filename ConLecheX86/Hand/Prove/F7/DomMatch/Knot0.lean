@@ -29,7 +29,7 @@ theorem domMatchGo0FK_of_go0C {V : KView} {nd : Nat}
   rw [hsplit] at hcall
   have hargs' : go0C.args (gOf a) t.noMem := by
     refine ⟨⟨hrep.1, ?_, h10, h11, htop, ?_, ?_, ?_, hcs⟩, ?_, ?_⟩
-    · simp only [ConLecheX86.Prove.F7.cStackSlack] at hslack; simp only [gOf]; omega
+    · simp only [ConLecheX86.Prove.F7.cStackSlack] at hslack; simp only [gOf]; lia
     · show (a.σ.store.decodeE t.regs.rdi.toBitVec.toNat).isSome
       rw [show t.regs.rdi.toBitVec.toNat = a.a.e from hdi]; exact hde
     · show (a.σ.store.decodeE t.regs.rsi.toBitVec.toNat).isSome
@@ -45,7 +45,7 @@ theorem domMatchGo0FK_of_go0C {V : KView} {nd : Nat}
     · show RdOK t.regs.r15.toBitVec (4 * a.x.img.us.length)
       rw [show t.regs.r15.toBitVec = a.B from h15]; exact hka.1.2.1
     · show RdOK (t.regs.r14.toBitVec + 56#64) 8
-      rw [show t.regs.r14.toBitVec = a.S from h14]; exact RdOK.of_wr (hka.1.1.sub 56 8 (by omega))
+      rw [show t.regs.r14.toBitVec = a.S from h14]; exact RdOK.of_wr (hka.1.1.sub 56 8 (by lia))
   refine eventually_weaken _ _ _ _ ?_ (hc (gOf a) (restD V a ∗ R) ra t hcall hargs' hacc' hstk)
   intro st hout
   rcases hout with ⟨hpc, hret, hkept, hres⟩ | ⟨hend, hmem⟩
@@ -59,7 +59,7 @@ theorem domMatchGo0FK_of_go0C {V : KView} {nd : Nat}
       have e3 : t.regs.rdx.toBitVec.toNat = 0 := hdx
       have hsz : a.a.args.size = a.a.cs.length := by
         simp only [DMA.args, List.size_toArray, List.length_map]
-      have hk0 : a.a.cs.length ≠ 0 := by omega
+      have hk0 : a.a.cs.length ≠ 0 := by lia
       simp only [goModel, gOf, MachineData.noMem, e1, e2, e3] at hb
       simp only [domMatchCall, hsz, hk0, ite_false]
       exact hb

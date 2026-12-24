@@ -138,9 +138,9 @@ theorem mkNatLitC2_char (st : Store) (c : Char) :
   have hc : c.toNat < 2 ^ 64 := by
     have := c.val.toNat_lt
     simp only [Char.toNat] at *
-    omega
+    lia
   unfold Store.mkNatLitC2 Store.internEC2 Store.internE2
-  exact internC2_fixed (by simp [Node.chunk2]; omega)
+  exact internC2_fixed (by simp [Node.chunk2]; lia)
 
 /-- `foldS` keeps `WF`, only grows the store, and ends on a handle that decodes. -/
 theorem foldS_grows {ofNat consCh : Handle} :

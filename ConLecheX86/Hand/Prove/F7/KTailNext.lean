@@ -54,7 +54,7 @@ theorem tail_exit_next {α α' β : Type} {sig : ConLecheX86.Prove.F7.KSig α β
     rw [hx0, emp_sepConj]
     exact h
   · have harea := hacc.2.2
-    exact StackArea.guard (slack := 0) harea (by have := harea.1; omega)
+    exact StackArea.guard (slack := 0) harea (by have := harea.1; lia)
   · intro st ho
     refine Eventually.done _ (hT st ?_)
     have hpost : (rmC V sig' m' n').post (KArgs.next V a xi σ φ b) ({ s with dmem := mm } : MachineData).noMem

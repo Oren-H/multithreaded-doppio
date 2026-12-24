@@ -1,6 +1,6 @@
 import ConLecheX86.F2.Prove.F7.Pw164R8
 import ConLecheX86.F2.Prove.Kept.PwmPut
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.Hand.Compose.PwmKept
 import ConLecheX86.Compose.Views
 import ConLecheX86.Prove.F7.Whnf
@@ -44,7 +44,7 @@ open ConLeche ConLecheX86.Model
 namespace ConLecheX86.F2.Prove.Kept.PwmPut
 
 /-- `pwm_put`'s blocks are the text's function `pwm_put`. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version26.fn.pwm_put := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version29.fn.pwm_put := by rfl
 
 end ConLecheX86.F2.Prove.Kept.PwmPut
 
@@ -92,7 +92,7 @@ def pwmInWhole (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : _} (L : ConLec
 
 /-- **`pwm_put` meets its contract in every host that places the text's `pwm_put`.** -/
 theorem pwm_put_meets_placed {code ro : Program} [ConLecheX86.Compose.HostOf code ro]
-    (h : ConLecheX86.Text.Version26.fn.pwm_put <:+: code) :
+    (h : ConLecheX86.Text.Version29.fn.pwm_put <:+: code) :
     ConLecheX86.F2.Prove.Kept.PwmPut.pwmPutC.Meets 0 (Kraken.Labels.label! "pwm_put") := by
   obtain ⟨_, hk⟩ := ConLecheX86.Compose.HostOf.placed (ro := ro) h
   exact ConLecheX86.F2.Prove.Kept.PwmPut.pwmPut_meets_code (ConLecheX86.F2.Prove.Kept.PwmPut.code_eq_text ▸ hk)

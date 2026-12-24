@@ -145,7 +145,7 @@ theorem tag8u {us : List (BitVec 32)} {j c : Nat} (h : Store.fld (hdrAt us j) 0 
   rw [h] at h1
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h1 ⊢
-  omega
+  lia
 
 /-- **The return** from the loop's frame at `r` (the entry's `rsp - 24`): `addq $8, %rsp; popq %rbp; popq %rbx;
 retq` with the answer `v` in `rax` and the model's run `lvlEq x.F a b σ = .ok (v, σ')`. -/
@@ -161,11 +161,11 @@ theorem le_ret [I : IndCtx RState] {n N : Nat} {x : KArgs V LE} {R : SepProp} {r
         ((ConLecheX86.F2.Prove.F7.KCells V x.S x.B x' ∗ (((x.S + 56#64) ↦₆₄ x.lim) ∗ ((x.S + 64#64) ↦₆₄ BitVec.ofNat 64 φ') ∗
           ((x.S + 1240#64) ↦₆₄ BitVec.ofNat 64 x.e.toNat)) ∗ memRegion x.lo (r.toNat - x.lo.toNat)) ∗ R)) :
     (lvlEqB V n N).Outcome 0 x R ra t ⟨st, ra⟩ := by
-  refine ConLecheX86.F2.Prove.F7.rmC.out_ret V v σ' x' φ' (by rw [hrsp, hr]; bv_omega) hdf hsaved hkept ⟨hM, hrax, hrep, hgeo, hext, hφ, hext_pk⟩ ?_
+  refine ConLecheX86.F2.Prove.F7.rmC.out_ret V v σ' x' φ' (by rw [hrsp, hr]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) hdf hsaved hkept ⟨hM, hrax, hrep, hgeo, hext, hφ, hext_pk⟩ ?_
   rw [ConLecheX86.Prove.F11.Iota.LvlEq.split24 hlo, hr]
-  have e1 : r + 24#64 - 8#64 = r + 16#64 := by bv_omega
-  have e2 : r + 24#64 - 16#64 = r + 8#64 := by bv_omega
-  have e3 : r + 24#64 - 24#64 = r := by bv_omega
+  have e1 : r + 24#64 - 8#64 = r + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : r + 24#64 - 16#64 = r + 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : r + 24#64 - 24#64 = r := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1, e2, e3]
   have hm' := Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pointsTo64_memRegion _ _)
     (sepConj_mono_left (pointsTo64_memRegion _ _)))) hm

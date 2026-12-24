@@ -35,9 +35,9 @@ theorem r_kn_f {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Na
     obtain ⟨v, hv, htg, hfl, hspan⟩ := node_at hc.ok hdec
     have hc32 : κ.c < 2 ^ 32 := handle_lt32 hc.ok.wf hdec
     have hw3 : κ.c + 3 ≤ c.img.us.length := by
-      have := three_le_unitsM v; omega
+      have := three_le_unitsM v; lia
     have hbpl : s.regs.rbp.toBitVec.toNat < satLbr := by rw [hbp]; exact hdl'
-    have hdi' : s.regs.rdi.toBitVec.toNat < c.img.us.length := by rw [hdi]; omega
+    have hdi' : s.regs.rdi.toBitVec.toNat < c.img.us.length := by rw [hdi]; lia
     have hdecR : c.st.decodeE s.regs.rdi.toBitVec.toNat = some κ.E := by rw [hdi]; exact hdec
     rw [hW]
     simp only [lrCells, StoreCells2, HotCellsApp2, HotCells, GoN.WalkCellsM, GoN.WalkCells, GoN.StateCells]
@@ -45,7 +45,7 @@ theorem r_kn_f {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Na
     xstep 1
     refine wpS_cmp (RdM.mem AddrEq.base_idx_disp
         (kn_rd_cut (B := s.regs.r15.toBitVec) (r := s.regs.rdi.toBitVec) (us := c.img.us) (by xent) hdi')
-        (kn_acc (r := s.regs.rdi.toBitVec) 2 2 hwB (by omega)))
+        (kn_acc (r := s.regs.rdi.toBitVec) 2 2 hwB (by lia)))
       (OpRdM.rm RdM.reg16) ?_
     xnorm
     xstep 1
@@ -63,7 +63,7 @@ theorem r_kn_f {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Na
     rename_i hlt
     refine wpS_cmp (RdM.mem AddrEq.base_idx_disp
         (kn_rd_tag (B := s.regs.r15.toBitVec) (r := s.regs.rdi.toBitVec) (us := c.img.us) (by xent) hdi')
-        (kn_acc (r := s.regs.rdi.toBitVec) 0 1 hwB (by omega)))
+        (kn_acc (r := s.regs.rdi.toBitVec) 0 1 hwB (by lia)))
       OpRdM.imm ?_
     xnorm
     xstep 1
@@ -93,22 +93,22 @@ theorem r_kn_f {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Na
       rw [hv] at hvi; cases hvi
       obtain ⟨hdi0, hi16⟩ := bvar_facts hc.ok.wf hv hnc hdl'
       have hw2 : s.regs.rdi.toBitVec.toNat + 6 ≤ c.img.us.length := by
-        have := hspan; simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ↓reduceIte] at this; omega
-      have hw3' : s.regs.rdi.toBitVec.toNat + 2 + 1 < c.img.us.length := by omega
+        have := hspan; simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ↓reduceIte] at this; lia
+      have hw3' : s.regs.rdi.toBitVec.toNat + 2 + 1 < c.img.us.length := by lia
       have hfl' : u64At c.img.us (s.regs.rdi.toBitVec.toNat + 2) = BitVec.ofNat 64 i := by rw [hdi]; exact hfl
       have hrA' : RdOK (x.top - BitVec.ofNat 64 (4 * x.vs.length)) (4 * x.vs.length) := hrA
       have hkn := (Nat.le_of_eq hP.kn)
       have htop := hP.top
       have hj' : i - κ.d < x.vs.length := Wn.bvar_below hc.ok.wf hv hdec (kid_fits (t := t) hEx hP.fits hdone hc.ext hdec) hdi0
-      have hjn : x.vs.length - 1 - (i - κ.d) < x.vs.length := by omega
+      have hjn : x.vs.length - 1 - (i - κ.d) < x.vs.length := by lia
       have hag := GoN.af_args_get x.toGoMArgs hjn
       have hcut1 := ConLecheX86.F2.Prove.Walk.GoM.lbrCut_zero κ.d (closed_later hP hc.ext _ _ hag)
       have hvn : x.vs.length ≤ x.args.size := argsL x ▸ Nat.le_refl _
       xrun hk stops ["inst_lr_go_b__fv"]
-      refine kn_block 62 (b := LrBCode.g7) (l' := "inst_lr_go_b__fr") hk rfl rfl ?_
+      refine kn_block 71 (b := LrBCode.g7) (l' := "inst_lr_go_b__fr") hk rfl rfl ?_
       xstep 1
       rw [← hbp] at hj' hjn hag hcut1 hdi0
-      refine GoN.wpS_var (us := c.img.us) (vs := x.vs) (top := x.top) (i := i) (by xent) (by xent) (by xent) hwB hwS hrA' htop hw3' hfl' hdi0 hi16 (by omega) ?_
+      refine GoN.wpS_var (us := c.img.us) (vs := x.vs) (top := x.top) (i := i) (by xent) (by xent) (by xent) hwB hwS hrA' htop hw3' hfl' hdi0 hi16 (by lia) ?_
       rw [hbp] at hj' hjn hag hcut1 hdi0 ⊢
       xrun hk
       xcut (.kw .f κ c.st c (x.vs.getD (x.vs.length - 1 - (i - κ.d)) 0#32).toNat)
@@ -139,9 +139,9 @@ theorem r_kn_a {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Na
     obtain ⟨v, hv, htg, hfl, hspan⟩ := node_at hc.ok hdec
     have hc32 : κ.c < 2 ^ 32 := handle_lt32 hc.ok.wf hdec
     have hw3 : κ.c + 3 ≤ c.img.us.length := by
-      have := three_le_unitsM v; omega
+      have := three_le_unitsM v; lia
     have hbpl : s.regs.rbp.toBitVec.toNat < satLbr := by rw [hbp]; exact hdl'
-    have hdi' : s.regs.rdi.toBitVec.toNat < c.img.us.length := by rw [hdi]; omega
+    have hdi' : s.regs.rdi.toBitVec.toNat < c.img.us.length := by rw [hdi]; lia
     have hdecR : c.st.decodeE s.regs.rdi.toBitVec.toNat = some κ.E := by rw [hdi]; exact hdec
     rw [hW]
     simp only [lrCells, StoreCells2, HotCellsApp2, HotCells, GoN.WalkCellsM, GoN.WalkCells, GoN.StateCells]
@@ -149,7 +149,7 @@ theorem r_kn_a {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Na
     xstep 1
     refine wpS_cmp (RdM.mem AddrEq.base_idx_disp
         (kn_rd_cut (B := s.regs.r15.toBitVec) (r := s.regs.rdi.toBitVec) (us := c.img.us) (by xent) hdi')
-        (kn_acc (r := s.regs.rdi.toBitVec) 2 2 hwB (by omega)))
+        (kn_acc (r := s.regs.rdi.toBitVec) 2 2 hwB (by lia)))
       (OpRdM.rm RdM.reg16) ?_
     xnorm
     xstep 1
@@ -167,7 +167,7 @@ theorem r_kn_a {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Na
     rename_i hlt
     refine wpS_cmp (RdM.mem AddrEq.base_idx_disp
         (kn_rd_tag (B := s.regs.r15.toBitVec) (r := s.regs.rdi.toBitVec) (us := c.img.us) (by xent) hdi')
-        (kn_acc (r := s.regs.rdi.toBitVec) 0 1 hwB (by omega)))
+        (kn_acc (r := s.regs.rdi.toBitVec) 0 1 hwB (by lia)))
       OpRdM.imm ?_
     xnorm
     xstep 1
@@ -197,24 +197,24 @@ theorem r_kn_a {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Na
       rw [hv] at hvi; cases hvi
       obtain ⟨hdi0, hi16⟩ := bvar_facts hc.ok.wf hv hnc hdl'
       have hw2 : s.regs.rdi.toBitVec.toNat + 6 ≤ c.img.us.length := by
-        have := hspan; simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ↓reduceIte] at this; omega
-      have hw3' : s.regs.rdi.toBitVec.toNat + 2 + 1 < c.img.us.length := by omega
+        have := hspan; simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ↓reduceIte] at this; lia
+      have hw3' : s.regs.rdi.toBitVec.toNat + 2 + 1 < c.img.us.length := by lia
       have hfl' : u64At c.img.us (s.regs.rdi.toBitVec.toNat + 2) = BitVec.ofNat 64 i := by rw [hdi]; exact hfl
       have hrA' : RdOK (x.top - BitVec.ofNat 64 (4 * x.vs.length)) (4 * x.vs.length) := hrA
       have hkn := (Nat.le_of_eq hP.kn)
       have htop := hP.top
       have hj' : i - κ.d < x.vs.length := Wn.bvar_below hc.ok.wf hv hdec (kid_fits (t := t) hEx hP.fits hdone hc.ext hdec) hdi0
-      have hjn : x.vs.length - 1 - (i - κ.d) < x.vs.length := by omega
+      have hjn : x.vs.length - 1 - (i - κ.d) < x.vs.length := by lia
       have hag := GoN.af_args_get x.toGoMArgs hjn
       have hcut1 := ConLecheX86.F2.Prove.Walk.GoM.lbrCut_zero κ.d (closed_later hP hc.ext _ _ hag)
       have hvn : x.vs.length ≤ x.args.size := argsL x ▸ Nat.le_refl _
       xrun hk stops ["inst_lr_go_b__av"]
-      refine kn_block 82 (b := LrBCode.g12) (l' := "inst_lr_go_b__ar") hk rfl rfl ?_
+      refine kn_block 32 (b := LrBCode.g12) (l' := "inst_lr_go_b__app") hk rfl rfl ?_
       xstep 1
       rw [← hbp] at hj' hjn hag hcut1 hdi0
-      refine GoN.wpS_var (us := c.img.us) (vs := x.vs) (top := x.top) (i := i) (by xent) (by xent) (by xent) hwB hwS hrA' htop hw3' hfl' hdi0 hi16 (by omega) ?_
+      refine GoN.wpS_var (us := c.img.us) (vs := x.vs) (top := x.top) (i := i) (by xent) (by xent) (by xent) hwB hwS hrA' htop hw3' hfl' hdi0 hi16 (by lia) ?_
       rw [hbp] at hj' hjn hag hcut1 hdi0 ⊢
-      xrun hk
+      refine wpS_nil (show ExitS (fun a s' => X86WP.Runs a s' _) (Kraken.Labels.label! "inst_lr_go_b__app") _ _ from ?_)
       xcut (.kw .a κ c.st c (x.vs.getD (x.vs.length - 1 - (i - κ.d)) 0#32).toNat)
       · exact ⟨hin, zx32 _, hdone, Ans.rev (κ := κ) hkn hc hc hdec hlp
           (enter_bvar_arg hnc hv (by rw [hP.kn]; exact hj') hkn hvn hag (Or.inr hcut1))⟩
@@ -243,9 +243,9 @@ theorem r_kn_t {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Na
     obtain ⟨v, hv, htg, hfl, hspan⟩ := node_at hc.ok hdec
     have hc32 : κ.c < 2 ^ 32 := handle_lt32 hc.ok.wf hdec
     have hw3 : κ.c + 3 ≤ c.img.us.length := by
-      have := three_le_unitsM v; omega
+      have := three_le_unitsM v; lia
     have hbpl : s.regs.rbp.toBitVec.toNat < satLbr := by rw [hbp]; exact hdl'
-    have hdi' : s.regs.rdi.toBitVec.toNat < c.img.us.length := by rw [hdi]; omega
+    have hdi' : s.regs.rdi.toBitVec.toNat < c.img.us.length := by rw [hdi]; lia
     have hdecR : c.st.decodeE s.regs.rdi.toBitVec.toNat = some κ.E := by rw [hdi]; exact hdec
     rw [hW]
     simp only [lrCells, StoreCells2, HotCellsApp2, HotCells, GoN.WalkCellsM, GoN.WalkCells, GoN.StateCells]
@@ -253,7 +253,7 @@ theorem r_kn_t {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Na
     xstep 1
     refine wpS_cmp (RdM.mem AddrEq.base_idx_disp
         (kn_rd_cut (B := s.regs.r15.toBitVec) (r := s.regs.rdi.toBitVec) (us := c.img.us) (by xent) hdi')
-        (kn_acc (r := s.regs.rdi.toBitVec) 2 2 hwB (by omega)))
+        (kn_acc (r := s.regs.rdi.toBitVec) 2 2 hwB (by lia)))
       (OpRdM.rm RdM.reg16) ?_
     xnorm
     xstep 1
@@ -271,7 +271,7 @@ theorem r_kn_t {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Na
     rename_i hlt
     refine wpS_cmp (RdM.mem AddrEq.base_idx_disp
         (kn_rd_tag (B := s.regs.r15.toBitVec) (r := s.regs.rdi.toBitVec) (us := c.img.us) (by xent) hdi')
-        (kn_acc (r := s.regs.rdi.toBitVec) 0 1 hwB (by omega)))
+        (kn_acc (r := s.regs.rdi.toBitVec) 0 1 hwB (by lia)))
       OpRdM.imm ?_
     xnorm
     xstep 1
@@ -301,22 +301,22 @@ theorem r_kn_t {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Na
       rw [hv] at hvi; cases hvi
       obtain ⟨hdi0, hi16⟩ := bvar_facts hc.ok.wf hv hnc hdl'
       have hw2 : s.regs.rdi.toBitVec.toNat + 6 ≤ c.img.us.length := by
-        have := hspan; simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ↓reduceIte] at this; omega
-      have hw3' : s.regs.rdi.toBitVec.toNat + 2 + 1 < c.img.us.length := by omega
+        have := hspan; simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ↓reduceIte] at this; lia
+      have hw3' : s.regs.rdi.toBitVec.toNat + 2 + 1 < c.img.us.length := by lia
       have hfl' : u64At c.img.us (s.regs.rdi.toBitVec.toNat + 2) = BitVec.ofNat 64 i := by rw [hdi]; exact hfl
       have hrA' : RdOK (x.top - BitVec.ofNat 64 (4 * x.vs.length)) (4 * x.vs.length) := hrA
       have hkn := (Nat.le_of_eq hP.kn)
       have htop := hP.top
       have hj' : i - κ.d < x.vs.length := Wn.bvar_below hc.ok.wf hv hdec (kid_fits (t := t) hEx hP.fits hdone hc.ext hdec) hdi0
-      have hjn : x.vs.length - 1 - (i - κ.d) < x.vs.length := by omega
+      have hjn : x.vs.length - 1 - (i - κ.d) < x.vs.length := by lia
       have hag := GoN.af_args_get x.toGoMArgs hjn
       have hcut1 := ConLecheX86.F2.Prove.Walk.GoM.lbrCut_zero κ.d (closed_later hP hc.ext _ _ hag)
       have hvn : x.vs.length ≤ x.args.size := argsL x ▸ Nat.le_refl _
       xrun hk stops ["inst_lr_go_b__tv"]
-      refine kn_block 189 (b := LrBCode.g23) (l' := "inst_lr_go_b__tr") hk rfl rfl ?_
+      refine kn_block 190 (b := LrBCode.g23) (l' := "inst_lr_go_b__tr") hk rfl rfl ?_
       xstep 1
       rw [← hbp] at hj' hjn hag hcut1 hdi0
-      refine GoN.wpS_var (us := c.img.us) (vs := x.vs) (top := x.top) (i := i) (by xent) (by xent) (by xent) hwB hwS hrA' htop hw3' hfl' hdi0 hi16 (by omega) ?_
+      refine GoN.wpS_var (us := c.img.us) (vs := x.vs) (top := x.top) (i := i) (by xent) (by xent) (by xent) hwB hwS hrA' htop hw3' hfl' hdi0 hi16 (by lia) ?_
       rw [hbp] at hj' hjn hag hcut1 hdi0 ⊢
       xrun hk
       xcut (.kw .t κ c.st c (x.vs.getD (x.vs.length - 1 - (i - κ.d)) 0#32).toNat)
@@ -347,9 +347,9 @@ theorem r_kn_b {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Na
     obtain ⟨v, hv, htg, hfl, hspan⟩ := node_at hc.ok hdec
     have hc32 : κ.c < 2 ^ 32 := handle_lt32 hc.ok.wf hdec
     have hw3 : κ.c + 3 ≤ c.img.us.length := by
-      have := three_le_unitsM v; omega
+      have := three_le_unitsM v; lia
     have hbpl : s.regs.rbp.toBitVec.toNat < satLbr := by rw [hbp]; exact hdl'
-    have hdi' : s.regs.rdi.toBitVec.toNat < c.img.us.length := by rw [hdi]; omega
+    have hdi' : s.regs.rdi.toBitVec.toNat < c.img.us.length := by rw [hdi]; lia
     have hdecR : c.st.decodeE s.regs.rdi.toBitVec.toNat = some κ.E := by rw [hdi]; exact hdec
     rw [hW]
     simp only [lrCells, StoreCells2, HotCellsApp2, HotCells, GoN.WalkCellsM, GoN.WalkCells, GoN.StateCells]
@@ -357,7 +357,7 @@ theorem r_kn_b {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Na
     xstep 1
     refine wpS_cmp (RdM.mem AddrEq.base_idx_disp
         (kn_rd_cut (B := s.regs.r15.toBitVec) (r := s.regs.rdi.toBitVec) (us := c.img.us) (by xent) hdi')
-        (kn_acc (r := s.regs.rdi.toBitVec) 2 2 hwB (by omega)))
+        (kn_acc (r := s.regs.rdi.toBitVec) 2 2 hwB (by lia)))
       (OpRdM.rm RdM.reg16) ?_
     xnorm
     xstep 1
@@ -375,7 +375,7 @@ theorem r_kn_b {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Na
     rename_i hlt
     refine wpS_cmp (RdM.mem AddrEq.base_idx_disp
         (kn_rd_tag (B := s.regs.r15.toBitVec) (r := s.regs.rdi.toBitVec) (us := c.img.us) (by xent) hdi')
-        (kn_acc (r := s.regs.rdi.toBitVec) 0 1 hwB (by omega)))
+        (kn_acc (r := s.regs.rdi.toBitVec) 0 1 hwB (by lia)))
       OpRdM.imm ?_
     xnorm
     xstep 1
@@ -405,22 +405,22 @@ theorem r_kn_b {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Na
       rw [hv] at hvi; cases hvi
       obtain ⟨hdi0, hi16⟩ := bvar_facts hc.ok.wf hv hnc hdl'
       have hw2 : s.regs.rdi.toBitVec.toNat + 6 ≤ c.img.us.length := by
-        have := hspan; simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ↓reduceIte] at this; omega
-      have hw3' : s.regs.rdi.toBitVec.toNat + 2 + 1 < c.img.us.length := by omega
+        have := hspan; simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ↓reduceIte] at this; lia
+      have hw3' : s.regs.rdi.toBitVec.toNat + 2 + 1 < c.img.us.length := by lia
       have hfl' : u64At c.img.us (s.regs.rdi.toBitVec.toNat + 2) = BitVec.ofNat 64 i := by rw [hdi]; exact hfl
       have hrA' : RdOK (x.top - BitVec.ofNat 64 (4 * x.vs.length)) (4 * x.vs.length) := hrA
       have hkn := (Nat.le_of_eq hP.kn)
       have htop := hP.top
       have hj' : i - κ.d < x.vs.length := Wn.bvar_below hc.ok.wf hv hdec (kid_fits (t := t) hEx hP.fits hdone hc.ext hdec) hdi0
-      have hjn : x.vs.length - 1 - (i - κ.d) < x.vs.length := by omega
+      have hjn : x.vs.length - 1 - (i - κ.d) < x.vs.length := by lia
       have hag := GoN.af_args_get x.toGoMArgs hjn
       have hcut1 := ConLecheX86.F2.Prove.Walk.GoM.lbrCut_zero κ.d (closed_later hP hc.ext _ _ hag)
       have hvn : x.vs.length ≤ x.args.size := argsL x ▸ Nat.le_refl _
       xrun hk stops ["inst_lr_go_b__bv"]
-      refine kn_block 209 (b := LrBCode.g28) (l' := "inst_lr_go_b__br") hk rfl rfl ?_
+      refine kn_block 210 (b := LrBCode.g28) (l' := "inst_lr_go_b__br") hk rfl rfl ?_
       xstep 1
       rw [← hbp] at hj' hjn hag hcut1 hdi0
-      refine GoN.wpS_var (us := c.img.us) (vs := x.vs) (top := x.top) (i := i) (by xent) (by xent) (by xent) hwB hwS hrA' htop hw3' hfl' hdi0 hi16 (by omega) ?_
+      refine GoN.wpS_var (us := c.img.us) (vs := x.vs) (top := x.top) (i := i) (by xent) (by xent) (by xent) hwB hwS hrA' htop hw3' hfl' hdi0 hi16 (by lia) ?_
       rw [hbp] at hj' hjn hag hcut1 hdi0 ⊢
       xrun hk
       xcut (.kw .b κ c.st c (x.vs.getD (x.vs.length - 1 - (i - κ.d)) 0#32).toNat)

@@ -21,7 +21,7 @@ def slotOf (key : BitVec 64) : Nat := (key * WHC).toNat / 2 ^ 48
 theorem slotOf_lt (key : BitVec 64) : slotOf key < kSlots := by
   unfold slotOf kSlots
   have := (key * WHC).isLt
-  omega
+  lia
 
 /-- The area slot of slot `i` of kind `k`. -/
 abbrev kslot (k i : Nat) : Nat := k * kSlots + i
@@ -121,19 +121,19 @@ theorem wKey_wPut_same (ws : List (BitVec 64)) (j : Nat) (key : BitVec 64) (gen 
     (hj : 2 * j + 1 < ws.length) : wKey (wPut ws j key gen res) j = key := by
   unfold wKey wPut
   simp only
-  rw [getD_set_ne _ _ _ (by omega), getD_set_ne _ _ _ (by omega), getD_set_same _ _ _ (by omega)]
+  rw [getD_set_ne _ _ _ (by lia), getD_set_ne _ _ _ (by lia), getD_set_same _ _ _ (by lia)]
 
 theorem wGen_wPut_same (ws : List (BitVec 64)) (j : Nat) (key : BitVec 64) (gen res : BitVec 32)
     (hj : 2 * j + 1 < ws.length) : wGen (wPut ws j key gen res) j = gen := by
   unfold wGen wPut
   simp only
-  rw [getD_set_same _ _ _ (by simp; omega), lo_putW4, getD_set_same _ _ _ (by simp; omega), lo_putW0]
+  rw [getD_set_same _ _ _ (by simp; lia), lo_putW4, getD_set_same _ _ _ (by simp; lia), lo_putW0]
 
 theorem wRes_wPut_same (ws : List (BitVec 64)) (j : Nat) (key : BitVec 64) (gen res : BitVec 32)
     (hj : 2 * j + 1 < ws.length) : wRes (wPut ws j key gen res) j = res := by
   unfold wRes wPut
   simp only
-  rw [getD_set_same _ _ _ (by simp; omega), hi_putW4]
+  rw [getD_set_same _ _ _ (by simp; lia), hi_putW4]
 
 theorem wPut_getD_ne (ws : List (BitVec 64)) (j : Nat) (key : BitVec 64) (gen res : BitVec 32) {n : Nat}
     (hn : n ≠ 2 * j) (hn' : n ≠ 2 * j + 1) : (wPut ws j key gen res).getD n 0#64 = ws.getD n 0#64 := by
@@ -143,15 +143,15 @@ theorem wPut_getD_ne (ws : List (BitVec 64)) (j : Nat) (key : BitVec 64) (gen re
 
 theorem wKey_wPut_ne (ws : List (BitVec 64)) {j j' : Nat} (key : BitVec 64) (gen res : BitVec 32)
     (h : j' ≠ j) : wKey (wPut ws j key gen res) j' = wKey ws j' := by
-  unfold wKey; exact wPut_getD_ne _ _ _ _ _ (by omega) (by omega)
+  unfold wKey; exact wPut_getD_ne _ _ _ _ _ (by lia) (by lia)
 
 theorem wGen_wPut_ne (ws : List (BitVec 64)) {j j' : Nat} (key : BitVec 64) (gen res : BitVec 32)
     (h : j' ≠ j) : wGen (wPut ws j key gen res) j' = wGen ws j' := by
-  unfold wGen; rw [wPut_getD_ne _ _ _ _ _ (by omega) (by omega)]
+  unfold wGen; rw [wPut_getD_ne _ _ _ _ _ (by lia) (by lia)]
 
 theorem wRes_wPut_ne (ws : List (BitVec 64)) {j j' : Nat} (key : BitVec 64) (gen res : BitVec 32)
     (h : j' ≠ j) : wRes (wPut ws j key gen res) j' = wRes ws j' := by
-  unfold wRes; rw [wPut_getD_ne _ _ _ _ _ (by omega) (by omega)]
+  unfold wRes; rw [wPut_getD_ne _ _ _ _ _ (by lia) (by lia)]
 
 /-! ## The view lemmas: hit, put, bump, wrap, monotonicity -/
 
@@ -167,11 +167,11 @@ theorem memo_put {P : BitVec 64 → BitVec 32 → Prop} {k : Nat} {gen : BitVec 
     {key : BitVec 64} {res : BitVec 32} (hp : P key res) :
     MemoOK P k gen (wPut ws (kslot k i) key gen res) := by
   intro i' hi' hg
-  have hj : 2 * kslot k i + 1 < ws.length := by rw [hlen]; simp only [kslot, kSlots, aWords, kWords] at *; omega
+  have hj : 2 * kslot k i + 1 < ws.length := by rw [hlen]; simp only [kslot, kSlots, aWords, kWords] at *; lia
   by_cases e : i' = i
   · subst e
     rw [wKey_wPut_same _ _ _ _ _ hj, wRes_wPut_same _ _ _ _ _ hj]; exact hp
-  · have ne : kslot k i' ≠ kslot k i := by simp only [kslot]; omega
+  · have ne : kslot k i' ≠ kslot k i := by simp only [kslot]; lia
     rw [wGen_wPut_ne _ _ _ _ ne] at hg
     rw [wKey_wPut_ne _ _ _ _ ne, wRes_wPut_ne _ _ _ _ ne]
     exact hm i' hi' hg
@@ -200,13 +200,13 @@ theorem memo_bump {g : BitVec 32} {ws : List (BitVec 64)} (hs : StampsLe g ws) (
     (∀ P k, k < 16 → MemoOK P k (g + 1#32) ws) ∧ StampsLe (g + 1#32) ws ∧
       (∀ k, DeadExcept k (g + 1#32) ws) := by
   have e : (g + 1#32).toNat = g.toNat + 1 := by
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   refine ⟨?_, ?_, ?_⟩
   · intro P k hk i hi hg
-    have := hs (kslot k i) (by simp only [kslot, kSlots, aSlots] at *; omega)
-    rw [hg, e] at this; omega
-  · intro j hj; have := hs j hj; rw [e]; omega
-  · intro k j hj _; have := hs j hj; rw [e]; omega
+    have := hs (kslot k i) (by simp only [kslot, kSlots, aSlots] at *; lia)
+    rw [hg, e] at this; lia
+  · intro j hj; have := hs j hj; rw [e]; lia
+  · intro k j hj _; have := hs j hj; rw [e]; lia
 
 theorem length_clearStamps (ws : List (BitVec 64)) : (clearStamps ws).length = ws.length := by
   simp [clearStamps]
@@ -218,7 +218,7 @@ theorem wGen_clearStamps (ws : List (BitVec 64)) {j : Nat} (hj : 2 * j + 1 < ws.
   have : ws[2 * j + 1]? = some (ws[2 * j + 1]'hj) := List.getElem?_eq_getElem hj
   rw [this]
   simp only [Option.map_some, Option.getD_some]
-  rw [if_pos (by omega), lo_putW0]
+  rw [if_pos (by lia), lo_putW0]
 
 /-- **walk_begin, carry** (after walk_wrap: every stamp 0, the generation 1): every memo holds every `P`, (WG)
 holds, every slot is dead. -/
@@ -226,10 +226,10 @@ theorem memo_wrap {ws : List (BitVec 64)} (hlen : ws.length = aWords) :
     (∀ P k, k < 16 → MemoOK P k 1#32 (clearStamps ws)) ∧ StampsLe 1#32 (clearStamps ws) ∧
       (∀ k, DeadExcept k 1#32 (clearStamps ws)) := by
   have z : ∀ j, j < aSlots → wGen (clearStamps ws) j = 0#32 := fun j hj =>
-    wGen_clearStamps ws (by rw [hlen]; simp only [aSlots, aWords, kSlots, kWords] at *; omega)
+    wGen_clearStamps ws (by rw [hlen]; simp only [aSlots, aWords, kSlots, kWords] at *; lia)
   refine ⟨?_, ?_, ?_⟩
   · intro P k hk i hi hg
-    rw [z _ (by simp only [kslot, kSlots, aSlots] at *; omega)] at hg
+    rw [z _ (by simp only [kslot, kSlots, aSlots] at *; lia)] at hg
     exact absurd hg (by decide)
   · intro j hj; rw [z j hj]; decide
   · intro k j hj _; rw [z j hj]; decide
@@ -265,7 +265,7 @@ theorem kslot_ne {k k' i i' : Nat} (hk : k ≠ k') (hi : i < kSlots) (hi' : i' <
   simp only [kSlots] at *
   intro e
   apply hk
-  omega
+  lia
 
 /-- A put into kind `k'` keeps every other kind's `LiveFrom`. -/
 theorem LiveFrom.put_ne {k k' : Nat} {gen gen' : BitVec 32} {ws ws' : List (BitVec 64)}
@@ -282,16 +282,16 @@ theorem LiveFrom.bump {k : Nat} (hk : k < 16) {g : BitVec 32} {ws : List (BitVec
     (hnc : g.toNat + 1 < 2 ^ 32) : LiveFrom k g ws (g + 1#32) ws := by
   intro i hi hg
   have e : (g + 1#32).toNat = g.toNat + 1 := by
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have := hs (kslot k i) (by unfold kslot aSlots kSlots at *; omega)
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  have := hs (kslot k i) (by unfold kslot aSlots kSlots at *; lia)
   rw [hg, e] at this
-  omega
+  lia
 
 /-- After a wrap no slot is live (every stamp 0, the generation 1). -/
 theorem LiveFrom.wrap {k : Nat} (hk : k < 16) {g : BitVec 32} {ws : List (BitVec 64)} (hlen : ws.length = aWords) :
     LiveFrom k g ws 1#32 (clearStamps ws) := by
   intro i hi hg
-  rw [wGen_clearStamps ws (by rw [hlen]; unfold kslot aWords kWords kSlots at *; omega)] at hg
+  rw [wGen_clearStamps ws (by rw [hlen]; unfold kslot aWords kWords kSlots at *; lia)] at hg
   exact absurd hg (by decide)
 
 /-- **An enclosing walk's memo invariant survives the call**, for a predicate that only gets weaker (a larger

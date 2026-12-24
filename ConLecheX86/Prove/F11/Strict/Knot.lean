@@ -67,6 +67,39 @@ theorem pass_xPut (k : Handle) (g : XRec → XRec) : Pass (fun s => s.xPut k g) 
   · rcases h s with ⟨e, -⟩ | ⟨m, e, -⟩ <;> exact (congrArg RState.opened e).trans rfl
   · rcases h s with ⟨e, -⟩ | ⟨m, e, -⟩ <;> exact (congrArg RState.lows e).trans rfl
 
+theorem pass_xPutW (q : Bool) (k : Handle) (g : XRec → XRec) : Pass (fun s => s.xPutW q k g) := by
+  have h : ∀ s : RState, ∃ m m2, s.xPutW q k g = { s with xrec := m, xrec2 := m2 } ∧ (up s).xPutW q k g = { up s with xrec := m, xrec2 := m2 } := fun s => by
+    refine ⟨(s.xPutW q k g).xrec, (s.xPutW q k g).xrec2, ConLecheX86.Link.RState.xPutW_eq s q k g, ?_⟩
+    have h1 : ((up s).xPutW q k g).xrec = (s.xPutW q k g).xrec ∧ ((up s).xPutW q k g).xrec2 = (s.xPutW q k g).xrec2 := by
+      unfold RState.xPutW RState.xPut2
+      show (match s.xrec[k]? with | some x => _ | none => _ : RState).xrec = _ ∧ (match s.xrec[k]? with | some x => _ | none => _ : RState).xrec2 = _
+      cases s.xrec[k]? with
+      | some x => exact ⟨rfl, rfl⟩
+      | none =>
+        dsimp only
+        by_cases hc : s.xRoom
+        · rw [ite_eq_left hc, ite_eq_left (show (up s).xRoom from hc)]; exact ⟨rfl, rfl⟩
+        · rw [ite_eq_right hc, ite_eq_right (show ¬ (up s).xRoom from hc)]
+          cases q
+          · exact ⟨rfl, rfl⟩
+          · rw [ite_eq_left rfl, ite_eq_left rfl]
+            cases (g {}).whnfP with
+            | none => exact ⟨rfl, rfl⟩
+            | some v =>
+              dsimp only
+              by_cases h2 : s.x2Off = true
+              · rw [ite_eq_left h2, ite_eq_left (show (up s).x2Off = true from h2)]; exact ⟨rfl, rfl⟩
+              · rw [ite_eq_right h2, ite_eq_right (show ¬ (up s).x2Off = true from h2)]; exact ⟨rfl, rfl⟩
+    rw [ConLecheX86.Link.RState.xPutW_eq (up s) q k g, h1.1, h1.2]
+  refine ⟨fun s => ?_, fun s => ?_, fun s => ?_, fun s => ?_, fun s => ?_⟩
+  · show (up s).xPutW q k g = up (s.xPutW q k g)
+    obtain ⟨m, m2, e1, e2⟩ := h s
+    rw [e1, e2]; rfl
+  · obtain ⟨m, m2, e1, -⟩ := h s; exact (congrArg RState.strict e1).trans rfl
+  · obtain ⟨m, m2, e1, -⟩ := h s; exact (congrArg (fun t : RState => t.store.ctx) e1).trans rfl
+  · obtain ⟨m, m2, e1, -⟩ := h s; exact (congrArg RState.opened e1).trans rfl
+  · obtain ⟨m, m2, e1, -⟩ := h s; exact (congrArg RState.lows e1).trans rfl
+
 /-! The pairs' table is written with no look at the flag. -/
 
 theorem up_put2 (s : RState) (k : PairKey) (r : Bool) : (up s).put2 k r = up (s.put2 k r) := rfl
@@ -170,9 +203,27 @@ theorem st_putConstVal (k v : Handle) : St d (putConstVal k v) := by
   unfold putConstVal
   exact st_pass (Pass.ite (p := fun s => s.store.resBit k = true) (fun _ => Iff.rfl) ⟨fun _ => rfl, fun _ => rfl, fun _ => rfl, fun _ => rfl, fun _ => rfl⟩ Pass.id)
 
+theorem pass_putRule (k : Handle × Handle × Handle) (v : Handle) : Pass (fun s => s.putRule k v) := by
+  have hu : ∀ s : RState, (up s).putRule k v = up (s.putRule k v) := fun s => by
+    unfold RState.putRule RState.dropRule RState.sleep
+    show ({ (match s.ruleC[ruleSlot s.sideLog k]? with | some (k₀, v₀) => _ | none => _ : RState) with ruleC := _ } : RState) = _
+    cases s.ruleC[ruleSlot s.sideLog k]? with
+    | none => rfl
+    | some e =>
+      obtain ⟨k₀, v₀⟩ := e
+      dsimp only
+      by_cases h0 : k₀ = k
+      · rw [ite_eq_left h0, ite_eq_left h0]; rfl
+      · rw [ite_eq_right h0, ite_eq_right h0]
+        show ({ (match RuleSpare.keep s.spareC k₀ v₀ 16 (RuleSpare.start (ruleSlot s.sideLog k)) with | some t => _ | none => _ : RState) with ruleC := _ } : RState) = _
+        cases RuleSpare.keep s.spareC k₀ v₀ 16 (RuleSpare.start (ruleSlot s.sideLog k)) <;> rfl
+  have he := fun s : RState => ConLecheX86.Link.RState.putRule_eq s k v
+  exact ⟨hu, fun s => (congrArg RState.strict (he s)).trans rfl, fun s => (congrArg (fun t : RState => t.store.ctx) (he s)).trans rfl,
+    fun s => (congrArg RState.opened (he s)).trans rfl, fun s => (congrArg RState.lows (he s)).trans rfl⟩
+
 theorem st_putRuleBody (fe : EnvV) (k : Handle × Handle × Handle) (v : Handle) : St d (putRuleBody fe k v) := by
   unfold putRuleBody
-  exact st_pass (Pass.ite (p := fun s => fe.base.declared s.store k.1 = true) (fun _ => Iff.rfl) ⟨fun _ => rfl, fun _ => rfl, fun _ => rfl, fun _ => rfl, fun _ => rfl⟩ Pass.id)
+  exact st_pass (Pass.ite (p := fun s => fe.base.declared s.store k.1 = true) (fun _ => Iff.rfl) (pass_putRule k v) Pass.id)
 
 /-! ### Probes -/
 

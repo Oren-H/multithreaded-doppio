@@ -70,24 +70,24 @@ theorem InRO.sub {R : RO} {a : BitVec 64} {ws : List (BitVec 64)} (h : InRO R a 
     (hl : o + L ≤ ws.length) : InRO R (a + BitVec.ofNat 64 (8 * o)) ((ws.drop o).take L) := by
   obtain ⟨c, hc, o', ha, hlen, hrec⟩ := h
   have hL : ((ws.drop o).take L).length = L := by
-    rw [List.length_take, List.length_drop]; omega
+    rw [List.length_take, List.length_drop]; lia
   refine ⟨c, hc, o' + o, ?_, ?_, ?_⟩
   · rw [ha, BitVec.add_assoc, BitVec.ofNat_add_ofNat]
     congr 2
-    omega
-  · rw [hL]; omega
+    lia
+  · rw [hL]; lia
   · rw [hL]
     apply List.ext_getElem?
     intro j
     simp only [List.getElem?_take, List.getElem?_drop]
     by_cases hj : j < L
     · simp only [hj, ite_true]
-      have hjw : o + j < ws.length := by omega
+      have hjw : o + j < ws.length := by lia
       have h2 : ws[o + j]? = ((c.2.drop o').take ws.length)[o + j]? := by rw [← hrec]
       rw [h2]
       simp only [List.getElem?_take, List.getElem?_drop, hjw, ite_true]
       congr 1
-      omega
+      lia
     · simp only [hj, ite_false]
 
 theorem LpsIn.mono {R R' : RO} (hR : ∀ c ∈ R, c ∈ R') {L : BitVec 64} {lps : List Handle} (h : LpsIn R L lps) :
@@ -116,7 +116,7 @@ theorem getD_take_drop5 (l : List (BitVec 64)) (n j L : Nat) (h : j < L) :
 
 theorem addr40 (a : BitVec 64) (i : Nat) :
     a + BitVec.ofNat 64 (8 * (5 * i)) = a + BitVec.ofNat 64 (40 * i) := by
-  rw [show 8 * (5 * i) = 40 * i by omega]
+  rw [show 8 * (5 * i) = 40 * i by lia]
 
 theorem ms_words {R : RO} {b : Blk} {p : BlockShape} {hdr mw : List (BitVec 64)}
     (hS : G2.ShapeHdr R b p hdr) (hIm : InRO R (G2.shMembers hdr) mw) (hml : mw.length = 5 * p.k)
@@ -124,11 +124,11 @@ theorem ms_words {R : RO} {b : Blk} {p : BlockShape} {hdr mw : List (BitVec 64)}
     MsW R b (G2.shCtors hdr) ((mw.drop (5 * i)).take 5) p.members[i] := by
   obtain ⟨e, hIe, hrest⟩ := hS.2.2.2.2.2.2 i hi
   have hk : p.k = p.members.length := rfl
-  have hsub := InRO.sub hIm (5 * i) 5 (by omega)
+  have hsub := InRO.sub hIm (5 * i) 5 (by lia)
   rw [addr40] at hsub
   have hl5 : e.length = 5 := hrest.1
   have he : e = (mw.drop (5 * i)).take 5 :=
-    hc _ _ _ hIe hsub (by rw [hl5, List.length_take, List.length_drop]; omega)
+    hc _ _ _ hIe hsub (by rw [hl5, List.length_take, List.length_drop]; lia)
   subst he
   exact hrest
 
@@ -170,11 +170,11 @@ theorem shape_transfer {R : RO} {b : Blk} {p : BlockShape} {hdr mw hdr' mw' : Li
       exact Option.some.inj h1
     rw [hv]
     have hlen' : ((mw'.drop (5 * i)).take 5).length = 5 := by
-      rw [List.length_take, List.length_drop]; omega
+      rw [List.length_take, List.length_drop]; lia
     refine ⟨(mw'.drop (5 * i)).take 5, ?_, ?_⟩
     · show InRO _ (hdr'.getD 6 0#64 + BitVec.ofNat 64 (40 * i)) _
       rw [h6, ← addr40]
-      exact InRO.sub (InRO.cons _ (InRO.head R _ mw')) (5 * i) 5 (by omega)
+      exact InRO.sub (InRO.cons _ (InRO.head R _ mw')) (5 * i) 5 (by lia)
     · show MsW _ b (hdr'.getD 7 0#64) ((mw'.drop (5 * i)).take 5) _
       rw [hj 7 (by decide)]
       obtain ⟨hlo0, hhi0⟩ := hlo i hik
@@ -182,11 +182,11 @@ theorem shape_transfer {R : RO} {b : Blk} {p : BlockShape} {hdr mw hdr' mw' : Li
       have e0 : ((mw'.drop (5 * i)).take 5).getD 0 0#64 = mw'.getD (5 * i) 0#64 := by
         rw [getD_take_drop5 _ _ _ _ (by decide), Nat.add_zero]
       have e1 : ((mw'.drop (5 * i)).take 5).getD 1 0#64 = mw.getD (5 * i + 1) 0#64 := by
-        rw [getD_take_drop5 _ _ _ _ (by decide)]; exact hjm _ (by omega)
+        rw [getD_take_drop5 _ _ _ _ (by decide)]; exact hjm _ (by lia)
       have e2 : ((mw'.drop (5 * i)).take 5).getD 2 0#64 = mw.getD (5 * i + 2) 0#64 := by
-        rw [getD_take_drop5 _ _ _ _ (by decide)]; exact hjm _ (by omega)
+        rw [getD_take_drop5 _ _ _ _ (by decide)]; exact hjm _ (by lia)
       have e3 : ((mw'.drop (5 * i)).take 5).getD 3 0#64 = mw.getD (5 * i + 3) 0#64 := by
-        rw [getD_take_drop5 _ _ _ _ (by decide)]; exact hjm _ (by omega)
+        rw [getD_take_drop5 _ _ _ _ (by decide)]; exact hjm _ (by lia)
       have o0 : ((mw.drop (5 * i)).take 5).getD 0 0#64 = mw.getD (5 * i) 0#64 := by
         rw [getD_take_drop5 _ _ _ _ (by decide), Nat.add_zero]
       have o1 : ((mw.drop (5 * i)).take 5).getD 1 0#64 = mw.getD (5 * i + 1) 0#64 :=

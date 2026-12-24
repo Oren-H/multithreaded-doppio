@@ -39,11 +39,11 @@ theorem head_closed {kr kp kc : Nat} (hkr : XInfixAt code_wm_run kr) (hkp : XInf
     intro m
     induction m with
     | zero => exact fun _ => hbase
-    | succ m ih => exact fun hm => wm_run_meets hkr (by omega) (hregs m (by omega) (ih (by omega))) hroom 0
-  refine ⟨fun m nr h0 hm => ?_, fun m np hm => hproj m hm (hrun m (by omega)) np, fun m nc hm => ?_, fun m nc hm => ?_⟩
-  · obtain ⟨m, rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
-    exact wm_run_meets hkr (by omega) (hregs m (by omega) (hrun m (by omega))) hroom nr
-  · exact wm_core_meets hkc hkr hm (fun m' h' => hregs m' (by omega) (hrun m' (by omega))) hroom nc
-  · exact wm_core1_meets hkc hkr hm (fun m' h' => hregs m' (by omega) (hrun m' (by omega))) hroom nc
+    | succ m ih => exact fun hm => wm_run_meets hkr (by lia) (hregs m (by lia) (ih (by lia))) hroom 0
+  refine ⟨fun m nr h0 hm => ?_, fun m np hm => hproj m hm (hrun m (by lia)) np, fun m nc hm => ?_, fun m nc hm => ?_⟩
+  · obtain ⟨m, rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by lia⟩
+    exact wm_run_meets hkr (by lia) (hregs m (by lia) (hrun m (by lia))) hroom nr
+  · exact wm_core_meets hkc hkr hm (fun m' h' => hregs m' (by lia) (hrun m' (by lia))) hroom nc
+  · exact wm_core1_meets hkc hkr hm (fun m' h' => hregs m' (by lia) (hrun m' (by lia))) hroom nc
 
 end ConLecheX86.F2.Prove.Head

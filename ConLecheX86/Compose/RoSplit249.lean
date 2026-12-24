@@ -16,7 +16,7 @@ theorem split_at_label {ro : Program} {l : Kraken.Label} {i : Nat} (m : Nat)
     ro = ro.take i ++ (.label l :: (ro.drop (i + 1)).take m) ++ ro.drop (i + 1 + m) ∧
       (ro.take i).length = i := by
   obtain ⟨hi, he⟩ := List.getElem_of_getElem? hlab
-  refine ⟨?_, by rw [List.length_take]; omega⟩
+  refine ⟨?_, by rw [List.length_take]; lia⟩
   have h1 : ro.drop i = .label l :: ro.drop (i + 1) := by
     rw [List.drop_eq_getElem_cons hi, he]
   have h2 : ro.drop (i + 1) = (ro.drop (i + 1)).take m ++ ro.drop (i + 1 + m) := by

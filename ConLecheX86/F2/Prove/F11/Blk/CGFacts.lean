@@ -41,7 +41,7 @@ theorem tag8 {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h : Ha
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
   show (us.getD h 0#32).toNat % 256 = _ % 256
-  omega
+  lia
 
 theorem code_of_head (x : CGArgs σ) {j : Nat} (hk1 : x.k ≠ 1) {h : Handle} (hh : cgHeadOf x j = some h) :
     x.code j = (cgMemberIdxP (IndCtx.store x.s) x.names x.lvls h).getD x.k := by

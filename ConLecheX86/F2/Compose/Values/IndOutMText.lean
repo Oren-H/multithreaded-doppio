@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Compose.Values.IndOutM
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 
 open Kraken.X64
 
@@ -12,7 +12,7 @@ open ConLecheX86.Model (Lim2)
 
 namespace ConLecheX86.F2.Compose.Values.IndOutM
 
-noncomputable def indOutWholeM_of {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
+noncomputable def indOutWholeM_of {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version29.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V)
     (G : ConLecheX86.F2.Prove.F11.Blk.IndGlue (ConLecheX86.F2.Compose.TierM.tierOfMR M V) ConLecheX86.Prove.F11.Drv.TabsQV ConLecheX86.Prove.F11.Blk.GlueCb.bkW ConLecheX86.Prove.F11.Blk.GlueCb.faW ConLecheX86.Prove.F11.Blk.GlueCb.psW ConLecheX86.Prove.F11.Blk.CR0)
@@ -87,12 +87,12 @@ noncomputable def indOutWholeM_of {ro : Program} [XHost] [HostOf ConLecheX86.Tex
     n4 := 4064
     n5 := 4000
     n6 := 4064
-    b1 := by omega
-    b2 := by omega
-    b3 := by omega
-    b4 := by omega
-    b5 := by omega
-    b6 := by omega
+    b1 := by lia
+    b2 := by lia
+    b3 := by lia
+    b4 := by lia
+    b5 := by lia
+    b6 := by lia
     po := h_po
     rb := h_rb
     cb := h_cb

@@ -37,7 +37,7 @@ theorem words64RO_halves (a : BitVec 64) (ws : List (BitVec 64)) :
 theorem u32At_toNat (lw : List (BitVec 64)) (i : Nat) :
     (u32At lw i).toNat = ((ConLecheX86.Prove.F9.Pin.halves lw).getD i 0#32).toNat := by
   have hh := ConLecheX86.Prove.F9.Pin.halves_getD lw 0 i
-  rw [show 2 * 0 + i = i by omega] at hh
+  rw [show 2 * 0 + i = i by lia] at hh
   rw [hh]
   show (u32At lw i).toNat = (lw.getD (0 + i / 2) 0#64).toNat / 2 ^ (32 * (i % 2)) % 2 ^ 32
   rw [Nat.zero_add]
@@ -52,7 +52,7 @@ theorem getD_eq_getElem' {l : List (BitVec 32)} {i : Nat} (h : i < l.length) : l
 
 theorem halves_len {lps : List Handle} {lw : List (BitVec 64)} (hl : LpsAt lps lw) :
     lps.length + 1 ≤ (ConLecheX86.Prove.F9.Pin.halves lw).length := by
-  rw [ConLecheX86.Prove.F9.Pin.halves_length, hl.1]; omega
+  rw [ConLecheX86.Prove.F9.Pin.halves_length, hl.1]; lia
 
 theorem lps_lt {lps : List Handle} {lw : List (BitVec 64)} (hl : LpsAt lps lw) : lps.length < 2 ^ 32 := by
   rw [← hl.2.1]; exact (u32At lw 0).isLt
@@ -69,7 +69,7 @@ theorem halves_take {lps : List Handle} {lw : List (BitVec 64)} (hl : LpsAt lps 
   have hlen := halves_len hl
   have hvl : vs.length = lps.length := by rw [← hvs, List.length_map]
   apply List.ext_getElem
-  · rw [List.length_take, List.length_cons, hvl]; omega
+  · rw [List.length_take, List.length_cons, hvl]; lia
   · intro i h1 h2
     rw [List.getElem_take]
     rcases i with _ | j
@@ -78,7 +78,7 @@ theorem halves_take {lps : List Handle} {lw : List (BitVec 64)} (hl : LpsAt lps 
       rw [halves_getElem_toNat, hl.2.1, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (lps_lt hl)]
     · rw [List.getElem_cons_succ]
       apply BitVec.eq_of_toNat_eq
-      have hj : j < lps.length := by rw [List.length_cons, hvl] at h2; omega
+      have hj : j < lps.length := by rw [List.length_cons, hvl] at h2; lia
       rw [halves_getElem_toNat, hl.2.2 j hj]
       subst hvs
       rw [List.getElem_map]
@@ -91,11 +91,11 @@ theorem namesOf_map {lps : List Handle} {lw : List (BitVec 64)} (hl : LpsAt lps 
     (namesOf lps lw).map BitVec.toNat = lps := by
   have hlen := halves_len hl
   apply List.ext_getElem
-  · rw [List.length_map, namesOf, List.length_take, List.length_drop]; omega
+  · rw [List.length_map, namesOf, List.length_take, List.length_drop]; lia
   · intro j h1 h2
     simp only [namesOf, List.getElem_map, List.getElem_take, List.getElem_drop]
     rw [halves_getElem_toNat]
-    (try rw [show 1 + j = j + 1 by omega])
+    (try rw [show 1 + j = j + 1 by lia])
     exact hl.2.2 j h2
 
 /-- The u32 cells of the words after the counted list (the high half of the last word, or nothing). -/
@@ -146,7 +146,7 @@ theorem roacc_mem {R : RO} (h : ROAcc R) {c : BitVec 64 × List (BitVec 64)} (hc
 theorem lps_rdok {R : RO} {L : BitVec 64} {lps : List Handle} {lw : List (BitVec 64)} (hacc : ROAcc R)
     (hin : InRO R L lw) (hl : LpsAt lps lw) : RdOK L (4 * (lps.length + 1)) := by
   obtain ⟨c, hc, o, hL, hle, -⟩ := hin
-  have h1 := (roacc_mem hacc hc).sub (8 * o) (4 * (lps.length + 1)) (by rw [hl.1] at hle; omega)
+  have h1 := (roacc_mem hacc hc).sub (8 * o) (4 * (lps.length + 1)) (by rw [hl.1] at hle; lia)
   rw [← hL] at h1
   exact h1
 

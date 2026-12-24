@@ -42,7 +42,7 @@ theorem FarOK.free {m r : RenMap} {ids : ConLecheX86.Prove.F1.Apply.IdImg} {cs :
     m = r ∧ fs = turnFars ids ∧ FarFree F := by
   obtain ⟨h1, h2, h3, h4, h5⟩ := farOK_end h
   obtain ⟨e, n, e1, e2, e3, -, e5⟩ := h.size
-  exact ⟨h1, (h.off rfl).2.2, ⟨e, e1, e2, e3, e5.imp (fun h => by omega) fun h => h.1⟩, h2, h3, h4, h5⟩
+  exact ⟨h1, (h.off rfl).2.2, ⟨e, e1, e2, e3, e5.imp (fun h => by lia) fun h => h.1⟩, h2, h3, h4, h5⟩
 
 omit [XHost] in
 theorem chunkCells_plain : ∀ cs : Chunks, X86WP.Heap.ROPlain (chunkCells cs)
@@ -93,7 +93,7 @@ theorem LineIn.drop {cs : Chunks} {base : BitVec 64} {L : List (BitVec 8)} {o : 
     LineIn cs (base + BitVec.ofNat 64 o) (L.drop o) := fun j n hj => by
   rw [List.length_drop] at hj
   rw [BitVec.add_assoc, ← BitVec.ofNat_add, List.drop_drop]
-  exact h (o + j) n (by omega)
+  exact h (o + j) n (by lia)
 
 /-- **What holds at `ps_plain__gaps` before line `j`**: the frame, `rbx` = the line's first byte, and the lines before it applied with the renumbering by numbers: the parse state
 and what stands beside its image, `pm`, with the image `q`. The mark is 1 at the way in; nothing here reads it. -/
@@ -103,12 +103,12 @@ def GapsRegs {W : RestView} (room : Room) (dc : Nat) (x : LsArgsG V (withTab W))
   s.regs.r14 = t.regs.r14 ∧ s.regs.r15 = t.regs.r15 ∧ s.df = false ∧ Kept t s ∧
   s.regs.rbx.toBitVec = x.base + BitVec.ofNat 64 (off x.ls j) ∧
   j ≤ x.ls.length ∧ linesR (applyLineMF2 room) (x.p, x.k.m) (x.ls.take j) = .ok (pm.1, pm.2.m) ∧ POKG V (withTab W) pm.1 pm.2 q ∧
-  PAccG V (withTab W) t.regs.r15.toBitVec t.regs.r14.toBitVec q pm.2 ∧ Grow2 x.q.img q.img ∧ W.keep x.q.wi q.wi ∧ ConLecheX86.Prove.Twin.IdKeep x.q.ids q.ids ∧ x.k.keep pm.2 ∧
+  PAccG V (withTab W) t.regs.r15.toBitVec t.regs.r14.toBitVec q pm.2 ∧ Grow2 x.q.img q.img ∧ W.keep x.q.wi q.wi ∧ ConLecheX86.Prove.Twin.IdKeepW x.q.ids q.ids ∧ x.k.keep pm.2 ∧
   LinesAt x.ls x.L ∧ RdOK x.base x.L.length ∧ StackAt (dc + 80) t.regs.rsp.toBitVec ∧ dc + 88 < 2 ^ 64 ∧ RdShape g ∧ LineIn x.k.cs x.base x.L
 
 /-- An image and the list as one image over the view of the fast ways, and the lines of a call over it. -/
 def gapImg {z : BitVec 32} {cs : Chunks} {W : RestView} (F : FarImg) (q : PImg V (withTab W)) : PImg V (withTab (farView z cs W)) := ⟨q.img, q.vi, q.ids, (q.wi, F)⟩
-def gapArgs {W : RestView} (b : Bool) (x : LsArgsG V (withTab W)) : LsArgs V (withTab (farView (gapWord b) x.k.cs W)) := ⟨x.p, gapImg x.k.F x.q, x.base, x.ls, x.L, x.x0⟩
+def gapArgs {W : RestView} (b : Bool) (x : LsArgsG V (withTab W)) : LsArgs V (withTab (farView (gapWord b) x.k.cs W)) := ⟨x.p, gapImg x.k.F x.q, x.base, x.ls, x.L⟩
 
 /-- **The memory at `ps_plain__gaps`** relative to `rsp` = `r`: the loop's (`LoopMem`), over the view with the word `S_GAPS` and the list. -/
 def GapsMem {W : RestView} (dc : Nat) (x : LsArgsG V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (k : FarS) (q : PImg V (withTab W)) (g : Rd)

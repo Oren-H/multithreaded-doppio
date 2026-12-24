@@ -95,16 +95,16 @@ theorem r_sm {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) 
   have hrsp := s.regs.rsp.toBitVec.isLt
   have htr := t.regs.rsp.toBitVec.isLt
   have hbpN : s.regs.rbp.toBitVec.toNat = s.regs.rsp.toBitVec.toNat + (g.nd - 4 * g.args.length) := by
-    rw [hbp, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [hbp, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hw1 : WrOK s.regs.rsp.toBitVec 48 := harea.2.2.within (by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; unfold cStackSlack at hslack; omega)
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; unfold cStackSlack at hslack; lia)
   have hw2 : WrOK s.regs.rbp.toBitVec (4 * g.args.length) := harea.2.2.within (by
-    simp only [BitVec.toNat_sub]; unfold cStackSlack at hslack; omega)
+    simp only [BitVec.toNat_sub]; unfold cStackSlack at hslack; lia)
   rw [← h15', ← h14']
-  have hk64 : g.args.length < 2 ^ 64 := by omega
+  have hk64 : g.args.length < 2 ^ 64 := by lia
   have h32 : ∀ a ∈ g.args, a < 2 ^ 32 := hlargs.lt32
-  have hty : s.regs.rbx.toBitVec.toNat < g.x.img.us.length := by omega
-  have hty1 : s.regs.rbx.toBitVec.toNat + 2 < g.x.img.us.length := by omega
+  have hty : s.regs.rbx.toBitVec.toNat < g.x.img.us.length := by lia
+  have hty1 : s.regs.rbx.toBitVec.toNat + 2 < g.x.img.us.length := by lia
   have hpw := pi_word hok.arena hv
   obtain ⟨hld, hlb⟩ := pi_live hok.wf hv
   have hd32 := (live_facts hok hld).2.2.2.2
@@ -113,12 +113,12 @@ theorem r_sm {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) 
   have ha32 : g.args.getD s.regs.r13.toBitVec.toNat 0 < 2 ^ 32 := h32 _ (getD_mem hi')
   have hla : LiveE g.σ.store (g.args.getD s.regs.r13.toBitVec.toNat 0) := hlargs.getD hi'
   have h32p : ∀ a ∈ accOf g.args 0 s.regs.r13.toBitVec.toNat, a < 2 ^ 32 := fun a ha => h32 a (accOf_mem ha)
-  have hlo0 : y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslack; omega
-  have hlo8 : y.lo.toNat + nr + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslack hnr; omega
+  have hlo0 : y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslack; lia
+  have hlo8 : y.lo.toNat + nr + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslack hnr; lia
   have harea8 : StackArea y.lo (s.regs.rsp.toBitVec - 8#64) := area_in harea
-    (by rw [sub_toNat (by unfold cStackSlack at hslack; omega)]; unfold cStackSlack at hslack; omega)
-    (by rw [sub_toNat (by unfold cStackSlack at hslack; omega)]; omega)
-  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by omega
+    (by rw [sub_toNat (by unfold cStackSlack at hslack; lia)]; unfold cStackSlack at hslack; lia)
+    (by rw [sub_toNat (by unfold cStackSlack at hslack; lia)]; lia)
+  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by lia
   xrun hk
   rw [hpw.1]
   rw [arrRRh s.regs.rbp.toBitVec s.regs.r13.toBitVec g.args dom (Nat.zero_le _) hi' rfl,
@@ -142,7 +142,7 @@ theorem r_sm {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) 
         (s.regs.rbp.toBitVec + s.regs.r13.toBitVec * 4#64).toNat
       rw [List.length_map, accOf_length (Nat.zero_le _) (Nat.le_of_lt hi')]
       simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-      omega
+      lia
   case hrep => exact hrep
   case hn => exact Nat.le_trans hφ hφt
   case htop => exact Nat.le_trans hφ hφt
@@ -154,7 +154,7 @@ theorem r_sm {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) 
     refine RdOK.within_wr hw2 ?_
     rw [List.length_map, accOf_length (Nat.zero_le _) (Nat.le_of_lt hi')]
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_mul, BitVec.toNat_ofNat]
-    omega
+    lia
   case harea => exact harea8
   case hal => exact hal0
   case hdf => first | rfl | exact hdf
@@ -236,7 +236,7 @@ theorem r_sm {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) 
         rw [← h15', ← h14', arrRRh s.regs.rbp.toBitVec s.regs.r13.toBitVec g.args dom (Nat.zero_le _) hi' rfl,
           ← xcells_rr dom _ _ 0]
         xsep hm
-      case meas => omega
+      case meas => lia
 
 end
 

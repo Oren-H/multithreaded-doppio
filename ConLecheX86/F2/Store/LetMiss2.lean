@@ -32,7 +32,7 @@ theorem StoreImgOK2.miss_fix_img {img : StoreImg2} (hok : StoreImgOK2 st img)
       obtain ⟨-, h2⟩ := ConLecheX86.Link.intern2_none hc
       rw [hfit] at h2
       simp only [Bool.true_eq_false, false_or] at h2
-      omega
+      lia
     | some p => exact ⟨p, rfl⟩
   obtain ⟨hwf', hX, -, -⟩ := ConLecheX86.Link.intern2_spec_WF2 hwf2 hkids hi
   rcases ConLecheX86.Link.intern2_cases hi with ⟨hidx', -⟩ | ⟨-, -, -, rfl, rfl⟩
@@ -53,7 +53,7 @@ theorem StoreImgOK2.miss_fix_img {img : StoreImg2} (hok : StoreImgOK2 st img)
       have e := congrArg Store.top he
       simp only [ConLecheX86.Link.addNode2] at e
       have := top_le_place st.top v
-      omega
+      lia
     · exact hr
   have hold : ∀ h v', st.node? h = some v' → (ConLecheX86.Link.addNode2 st v).node? h = some v' :=
     fun _ _ hv => hX.node? hv
@@ -82,7 +82,7 @@ theorem StoreImgOK2.miss_fix_img {img : StoreImg2} (hok : StoreImgOK2 st img)
         (fun m hm => ?_) (fun hp => ?_)
       · exact fixWs2_old (by rw [htopimg]; exact hm)
       · show (fixWs2 img.us img.top v w).getD st.top 0 = 0
-        rw [htopimg, fixWs2_pad hp (by have := hok.arena.len; have := hwf2.top_le; omega)]
+        rw [htopimg, fixWs2_pad hp (by have := hok.arena.len; have := hwf2.top_le; lia)]
   · show PayloadOK2 _ (fixWs2 img.us img.top v w)
     rw [htopimg]
     exact PayloadOK2.insert_fix hwf2 hp hfx hnode' (by rw [hok.arena.len]; exact hroom) hnb
@@ -105,8 +105,8 @@ theorem StoreImgOK2.miss_let {img : StoreImg2} {t : GenImg} (hok : StoreImgOK2 s
   have hwf := hok.wf
   have hcap := hwf.cap_le
   have hg' : GenOKx (st.padTop2 (.e (.letE a b c))) t := hg.congr (fun _ => rfl)
-  exact GenOKx.put_fix hg' (hwf.padTop2 _ (by omega)) rfl hnode'
-    (by show placeU st.top (.e (.letE a b c)) < 2 ^ 32; omega) hz hnz hlim
+  exact GenOKx.put_fix hg' (hwf.padTop2 _ (by lia)) rfl hnode'
+    (by show placeU st.top (.e (.letE a b c)) < 2 ^ 32; lia) hz hnz hlim
 
 /-- **A new let right behind its youngest child**: it takes no slot. -/
 theorem StoreImgOK2.new_let {img : StoreImg2} {t : GenImg} (hok : StoreImgOK2 st img) (hg : GenOKx st t)
@@ -126,7 +126,7 @@ theorem StoreImgOK2.new_let {img : StoreImg2} {t : GenImg} (hok : StoreImgOK2 st
     obtain ⟨ent, he, -⟩ := node?_eq_some hv
     have h1 := lt_top_of_nodes hok.wf he
     have h2 := top_le_place st.top (.e (.letE a b c))
-    rw [hnode', ite_eq_right (by simp only [Handle] at *; omega)]
+    rw [hnode', ite_eq_right (by simp only [Handle] at *; lia)]
     exact hv
   refine hg.add_other hold (fun h v hv => ?_)
   rw [hnode'] at hv

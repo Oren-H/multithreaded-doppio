@@ -25,7 +25,7 @@ theorem digits_ge (ds : List UInt8) : ∀ a : Nat, a * 10 ^ ds.length ≤ ds.fol
     rw [List.foldl_cons, List.length_cons, Nat.pow_succ]
     refine Nat.le_trans ?_ (ih _)
     calc a * (10 ^ ds.length * 10) = (10 * a) * 10 ^ ds.length := by ac_rfl
-      _ ≤ _ := Nat.mul_le_mul_right _ (by omega)
+      _ ≤ _ := Nat.mul_le_mul_right _ (by lia)
 
 /-- A number below `10 ^ k` has at most `k` digits and a sign. -/
 theorem number_len {s : List UInt8} {v k : Nat} (h : NumberText s (v : Int)) (hv : v < 10 ^ k) (hk : 1 ≤ k) : s.length ≤ k + 1 := by
@@ -38,17 +38,17 @@ theorem number_len {s : List UInt8} {v k : Nat} (h : NumberText s (v : Int)) (hv
       have hge := digits_ge ds (10 * 0 + (d.toNat - 0x30))
       have hle : 10 ^ ds.length ≤ digitsValue (d :: ds) := by
         refine Nat.le_trans ?_ hge
-        exact Nat.le_mul_of_pos_left _ (by omega)
+        exact Nat.le_mul_of_pos_left _ (by lia)
       have hlt := (Nat.pow_lt_pow_iff_right (a := 10) (by decide)).1 (Nat.lt_of_le_of_lt hle hn)
-      rw [List.length_cons]; omega
+      rw [List.length_cons]; lia
   generalize hz : (v : Int) = z at h
   cases h with
-  | nonneg hi => have := hint hi (by omega); omega
+  | nonneg hi => have := hint hi (by lia); lia
   | neg hi =>
     rename_i n
-    have := hint hi (by have : n = 0 := by omega
+    have := hint hi (by have : n = 0 := by lia
                         subst this; exact Nat.pow_pos (by decide))
-    rw [List.length_cons]; omega
+    rw [List.length_cons]; lia
 
 variable {V : Tables2} {W : RestView} [XHost]
 
@@ -60,11 +60,11 @@ theorem cnt_str {x : LsArgs V (withTab W)} {j : Nat} {p : PState} {q : PImg V (w
     {st1 st' : Store} {img1 img' : StoreImg2} {s1 h' hp : Handle} (h1 : p.st.internSC2 y = some (s1, st1))
     (h2 : st1.mkNStr2 hp s1 = some (h', st')) (hq' : StoreImgOK2 st' img') (k1 : AppKeep q.img img1) (k2 : AppKeep img1 img') :
     CntOK x.ls (j + 1) img'.top img'.limit (img'.tapp.limit - img'.tapp.count) q.ids.ne (min q.ids.cap q.ids.xl) (g.cnt - BitVec.ofNat 64 (L / 16 + 6)) := by
-  have hL : (enc x.ls).length < 2 ^ 64 := by have := hLA.2.2.1; have := hLA.2.2.2; omega
-  have l1 := number_len hI (k := 10) (by omega) (by decide)
-  have l2 := number_len hP (k := 10) (by omega) (by decide)
+  have hL : (enc x.ls).length < 2 ^ 64 := by have := hLA.2.2.1; have := hLA.2.2.2; lia
+  have l1 := number_len hI (k := 10) (by lia) (by decide)
+  have l2 := number_len hP (k := 10) (by lia) (by decide)
   have hJ' : J = 28 + sI.length + sP.length := by
-    rw [← hJ]; simp only [kdPre, kIn, kStrPre, kStrStr, List.length_append, List.length_cons, List.length_nil]; omega
+    rw [← hJ]; simp only [kdPre, kIn, kStrPre, kStrStr, List.length_append, List.length_cons, List.length_nil]; lia
   have hs := off_succ hj
   obtain ⟨t1, c1⟩ := internC2_top h1
   obtain ⟨t2, c2⟩ := intern2_top h2
@@ -72,10 +72,10 @@ theorem cnt_str {x : LsArgs V (withTab W)} {j : Nat} {p : PState} {q : PImg V (w
   have u1 : (Node.s y).units = 2 * (2 + (L + 7) / 8) := by rw [← hy']; rfl
   have u2 : (Node.n (.str hp s1)).units = 6 := rfl
   rw [u1] at t1; rw [u2] at t2
-  refine CntOK.sub (L / 16 + 6) h hL hj (by omega) fun _ => ⟨by omega, ?_, ?_, ?_, by omega⟩
+  refine CntOK.sub (L / 16 + 6) h hL hj (by lia) fun _ => ⟨by lia, ?_, ?_, ?_, by lia⟩
   · rw [hq'.limit, hq.limit, c2, c1]
-  · rw [hq'.top, hq.top]; omega
-  · rw [k2.1, k2.2, k1.1, k1.2]; omega
+  · rw [hq'.top, hq.top]; lia
+  · rw [k2.1, k2.2, k1.1, k1.2]; lia
 
 /-- **The counter behind a numbered name.** -/
 theorem cnt_num {x : LsArgs V (withTab W)} {j : Nat} {p : PState} {q : PImg V (withTab W)} {g : Rd} (h : LoopCnt x j q g)
@@ -86,9 +86,9 @@ theorem cnt_num {x : LsArgs V (withTab W)} {j : Nat} {p : PState} {q : PImg V (w
     {st' : Store} {img' : StoreImg2} {h' hp : Handle}
     (h2 : p.st.mkNNum2 hp K = some (h', st')) (hq' : StoreImgOK2 st' img') (k2 : AppKeep q.img img') :
     CntOK x.ls (j + 1) img'.top img'.limit (img'.tapp.limit - img'.tapp.count) q.ids.ne (min q.ids.cap q.ids.xl) (g.cnt - 3#64) := by
-  have hL : (enc x.ls).length < 2 ^ 64 := by have := hLA.2.2.1; have := hLA.2.2.2; omega
-  have l1 := number_len hI (k := 10) (by omega) (by decide)
-  have l2 := number_len hP (k := 10) (by omega) (by decide)
+  have hL : (enc x.ls).length < 2 ^ 64 := by have := hLA.2.2.1; have := hLA.2.2.2; lia
+  have l1 := number_len hI (k := 10) (by lia) (by decide)
+  have l2 := number_len hP (k := 10) (by lia) (by decide)
   have l3 := number_len hK hK19 (by decide)
   have hJ' : J = 6 + sI.length + kNumI.length + sK.length + kPre.length + sP.length := by
     rw [← hJ]; simp only [kdPre, kIn, List.length_append, List.length_cons, List.length_nil]
@@ -98,9 +98,9 @@ theorem cnt_num {x : LsArgs V (withTab W)} {j : Nat} {p : PState} {q : PImg V (w
   obtain ⟨t2, c2⟩ := intern2_top h2
   have u2 : (Node.n (.num hp K)).units = 8 := rfl
   rw [u2] at t2
-  refine CntOK.sub 3 h hL hj (by omega) fun _ => ⟨by omega, ?_, ?_, ?_, by omega⟩
+  refine CntOK.sub 3 h hL hj (by lia) fun _ => ⟨by lia, ?_, ?_, ?_, by lia⟩
   · rw [hq'.limit, hq.limit, c2]
-  · rw [hq'.top, hq.top]; omega
-  · rw [k2.1, k2.2]; omega
+  · rw [hq'.top, hq.top]; lia
+  · rw [k2.1, k2.2]; lia
 
 end ConLecheX86.F2.Prove.F1.PsLines2

@@ -88,8 +88,8 @@ theorem r_genG {k : Nat} (hk : XInfixAt PsLines2.code k) (room : Room) (dc : Nat
   replace hkp : W.keep x.q.wi q.wi := hkp
   replace hFb : F.base = x.k.F.base := hFb
   replace hFl : F.ws.length = x.k.F.ws.length := hFl
-  replace hidk : ConLecheX86.Prove.Twin.IdKeep x.q.ids q.ids := hidk
-  have hoL : off x.ls j ≤ x.L.length := by have := off_lt hj; have := hLA.2.2.1; omega
+  replace hidk : ConLecheX86.Prove.Twin.IdKeepW x.q.ids q.ids := hidk.toIdKeepW
+  have hoL : off x.ls j ≤ x.L.length := by have := off_lt hj; have := hLA.2.2.1; lia
   have hsz := hok.1.ex.size
   have hle := hok.1.ex.le
   have hcap := hok.1.cap
@@ -114,7 +114,7 @@ theorem r_genG {k : Nat} (hk : XInfixAt PsLines2.code k) (room : Room) (dc : Nat
   have hgp : GapOK p (denseOf p) q.img q.ids false := .ofImg hok.1
   xcallHe hpg with (⟨p, ⟨denseOf p, denseOf p, false, x.k.cs, F, turnFars q.ids⟩, toW q, x.base + BitVec.ofNat 64 (off x.ls j), x.L.drop (off x.ls j), false⟩ : PgArgsG V W)
     (frame := FR)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [pgLineG, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, PCellsG, PCells, IdCells, toW]
     xent
@@ -123,7 +123,7 @@ theorem r_genG {k : Nat} (hk : XInfixAt PsLines2.code k) (room : Room) (dc : Nat
   case hargs => exact ⟨hbx, rfl, lineAt_off hLA hj, ⟨hgp, hok.2.1, hok.2.2, hF.ok hgp _⟩, LineIn.drop hin hoL⟩
   case hacc =>
     refine ⟨hrL.within ?_, ?_⟩
-    · rw [List.length_drop, off_toNat (by have := hLA.2.2.2; omega)]; omega
+    · rw [List.length_drop, off_toNat (by have := hLA.2.2.2; lia)]; lia
     · refine ⟨?_, hcR, hFa⟩
       show PAcc V W s.regs.r15.toBitVec s.regs.r14.toBitVec (toW q)
       rw [h14, h15]; exact ⟨hacc.1, hacc.2.1, hacc.2.2.1, hacc.2.2.2.1⟩
@@ -137,7 +137,6 @@ theorem r_genG {k : Nat} (hk : XInfixAt PsLines2.code k) (room : Room) (dc : Nat
     simp only [pgLineG]
     refine wpS_open3 (fun p' k' q1 hφ => ?_)
     obtain ⟨hst', hok', ⟨hacc', -, hFa'⟩, hgr', hkp', hidk', hfar'⟩ := hφ
-    replace hidk' := keep0 hidk' (hidk.xl.trans x.x0)
     obtain ⟨m', r', b', cs', F', fs'⟩ := k'
     obtain ⟨rfl, hFb', hFl'⟩ := hfar'
     have hfar2 : x.k.keep ⟨m', r', b', x.k.cs, F', fs'⟩ := ⟨rfl, hFb'.trans hFb, hFl'.trans hFl⟩
@@ -161,7 +160,7 @@ theorem r_genG {k : Nat} (hk : XInfixAt PsLines2.code k) (room : Room) (dc : Nat
       refine fun m hm => runs_trans (hgaps room dc hpg x R ra t (j + 1) (p', ⟨m', r', true, x.k.cs, F', fs'⟩) (ofW q1) { g with w20 := BitVec.setWidth 32 (BitVec.ofNat 64 q.ids.ne), cnt := 0#64 } _ ?_ ?_)
         fun _ h => Runs.done (Or.inl h)
       · exact ⟨hsp, hal, h14, h15, rfl, hkept, hbx', hj, linesR_take hj hl0 hst1, hok', ⟨hacc2, hcR, hFa'⟩, Grow2.trans' hgr hgr', W.keep_trans hkp hkp',
-          ConLecheX86.Prove.Twin.IdKeep.trans' hidk hidk', hfar2, hLA, hrL, hstk0, hdc, hsh, hin⟩
+          ConLecheX86.Prove.Twin.IdKeepW.trans' hidk hidk', hfar2, hLA, hrL, hstk0, hdc, hsh, hin⟩
       · unfold GapsMem
         rw [loopMem_rd, rdCells_gen, ← h14]
         show m ⊨ (((s.regs.r14.toBitVec + 2424832#64) ↦₆₄ g.nimg) ∗ ((s.regs.r14.toBitVec + 2424840#64) ↦₆₄ g.pimg) ∗
@@ -189,13 +188,13 @@ theorem r_genG {k : Nat} (hk : XInfixAt PsLines2.code k) (room : Room) (dc : Nat
     have hgn : (gNorm g).off = g.off ∧ (gNorm g).ie = g.ie ∧ (gNorm g).fn = g.fn := by unfold gNorm; split <;> exact ⟨rfl, rfl, rfl⟩
     rw [hgn.1, hgn.2.1, hgn.2.2] at hP
     have hw : BitVec.setWidth 32 (BitVec.ofNat 64 q.ids.ne) = BitVec.ofNat 32 p.exprs.size := by
-      rw [hsz]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+      rw [hsz]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
     xrun hk stops ["ps_plain__gen_n"]
     ·
       rename_i e1 e2
       have e1' : q1.ids.nn = q.ids.nn := by
         have := congrArg BitVec.toNat e1
-        simp only [BitVec.toNat_ofNat] at this; have := hok.1.nm.le; omega
+        simp only [BitVec.toNat_ofNat] at this; have := hok.1.nm.le; lia
       xcut (.genn (j + 1) p' (gapImg F' (ofW q1)) { g with w20 := BitVec.ofNat 32 p.exprs.size, cnt := 0#64, nimg := g.nimg, pimg := g.pimg, noff := g.noff } p.exprs.size)
       · exact ⟨hG.core hLG hC0 _ _ _ _ (Or.inr ⟨e1', by simpa using e2, rfl, rfl, rfl⟩) rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, CntOK.zero .., hbx', hsub, fun h => (h11 h).1, hP, rfl⟩
       · rw [loopMem_rd, rdCells_gen, ← h14]
@@ -208,7 +207,7 @@ theorem r_genG {k : Nat} (hk : XInfixAt PsLines2.code k) (room : Room) (dc : Nat
         rw [hw] at hm
         xsep hm
       · show 10 * (x.ls.length - (j + 1)) + 1012 < 10 * (x.ls.length - j) + 1006
-        omega
+        lia
     ·
       xcut (.genn (j + 1) p' (gapImg F' (ofW q1)) { g with w20 := BitVec.ofNat 32 p.exprs.size, cnt := 0#64, nimg := 0#64, pimg := 0#64, noff := BitVec.ofInt 32 (-6) } p.exprs.size)
       · exact ⟨hG.core hLG hC0 _ _ _ _ (Or.inl ⟨rfl, rfl, rfl⟩) rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, CntOK.zero .., hbx', hsub, fun h => (h11 h).1, hP, rfl⟩
@@ -222,7 +221,7 @@ theorem r_genG {k : Nat} (hk : XInfixAt PsLines2.code k) (room : Room) (dc : Nat
         rw [hw] at hm
         xsep hm
       · show 10 * (x.ls.length - (j + 1)) + 1012 < 10 * (x.ls.length - j) + 1006
-        omega
+        lia
     ·
       xcut (.genn (j + 1) p' (gapImg F' (ofW q1)) { g with w20 := BitVec.ofNat 32 p.exprs.size, cnt := 0#64, nimg := 0#64, pimg := 0#64, noff := BitVec.ofInt 32 (-6) } p.exprs.size)
       · exact ⟨hG.core hLG hC0 _ _ _ _ (Or.inl ⟨rfl, rfl, rfl⟩) rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, CntOK.zero .., hbx', hsub, fun h => (h11 h).1, hP, rfl⟩
@@ -236,7 +235,7 @@ theorem r_genG {k : Nat} (hk : XInfixAt PsLines2.code k) (room : Room) (dc : Nat
         rw [hw] at hm
         xsep hm
       · show 10 * (x.ls.length - (j + 1)) + 1012 < 10 * (x.ls.length - j) + 1006
-        omega
+        lia
 
 end ConLecheX86.F2.Prove.F1.Gap
 

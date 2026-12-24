@@ -25,10 +25,10 @@ theorem fst_objlist {x : OArgs} {sn : Nat} {cc c' : Cells} {j : Nat} (hk1 : 1 �
       (tops cc) (tops c')) :
     FSt x (sn ||| 2 ^ j) c' := by
   obtain ⟨-, -, -, -, hwj, -, -, hcond, -⟩ := rows_ok x.k hk1 hk5 j hj
-  have hwj2 : width (rowOf x.k j) = 2 := by simp [width]; omega
+  have hwj2 : width (rowOf x.k j) = 2 := by simp [width]; lia
   rw [hwj2] at hwj
   have hk35 := hcond hvk
-  have hk4 : x.k ≠ 4 := by omega
+  have hk4 : x.k ≠ 4 := by lia
   have hA : areaOf x.k x.c = x.c.IA := by unfold areaOf; rw [if_neg hk4]
   rw [hA] at hob
   obtain ⟨-, ⟨hLb, -, hLn, -⟩, ⟨hIb, -, hIn, hIw⟩, ⟨hRb, -, hRn, -⟩, -⟩ := hkeep
@@ -39,11 +39,11 @@ theorem fst_objlist {x : OArgs} {sn : Nat} {cc c' : Cells} {j : Nat} (hk1 : 1 �
       c'.IA.W.getD (x.ob + (rowOf x.k j').off + i) 0#64 = cc.IA.W.getD (x.ob + (rowOf x.k j').off + i) 0#64 := by
     intro j' hj' hne hv' i hi
     obtain ⟨-, -, -, -, hw', -⟩ := rows_ok x.k hk1 hk5 j' hj'
-    have hw2' : width (rowOf x.k j') = 2 := by simp [width]; omega
+    have hw2' : width (rowOf x.k j') = 2 := by simp [width]; lia
     have hd := rows_disj x.k hk1 hk5 hj hj' (Ne.symm hne)
     rw [hwj2, hw2'] at hd
     rw [hw2'] at hw'
-    exact hIw _ (by omega) (by omega)
+    exact hIw _ (by lia) (by lia)
   have eo : ∀ (b : BitVec 64) j', j' < (tabOf x.k).m → j' ≠ j → 3 ≤ (rowOf x.k j').vk →
       wOff c'.IA.W b (x.ob + (rowOf x.k j').off) = wOff cc.IA.W b (x.ob + (rowOf x.k j').off) := by
     intro b j' hj' hne hv'
@@ -57,50 +57,50 @@ theorem fst_objlist {x : OArgs} {sn : Nat} {cc c' : Cells} {j : Nat} (hk1 : 1 �
     rw [hkw j' hj' hne hv' 1 (by decide)]
   have hbit : ∀ j', j' ≠ j → (sn ||| 2 ^ j).testBit j' = true → sn.testBit j' = true := fun j' hne hb => by
     rwa [testBit_or_pow_ne (Ne.symm hne)] at hb
-  have hne3 : ∀ j', (rowOf x.k j').vk = 3 → j' ≠ j := fun j' hv' e => by subst e; omega
+  have hne3 : ∀ j', (rowOf x.k j').vk = 3 → j' ≠ j := fun j' hv' e => by subst e; lia
   refine ⟨fun j' hj' hv' hb' => ?_, fun j1 j2 hj1 hj2 hv1 hv2 hne12 hb1 hb2 => ?_,
     fun h3 j' hj' hv' hb' => ?_, fun h5 => ?_⟩
   ·
     have e := hne3 j' hv'
-    rw [eo _ j' hj' e (by omega), en j' hj' e (by omega), hLb]
+    rw [eo _ j' hj' e (by lia), en j' hj' e (by lia), hLb]
     exact (h.nl j' hj' hv' (hbit j' e hb')).mono (Nat.le_refl _) hLn
   ·
     have e1 := hne3 j1 hv1
     have e2 := hne3 j2 hv2
-    rw [eo _ j1 hj1 e1 (by omega), en j1 hj1 e1 (by omega), eo _ j2 hj2 e2 (by omega), en j2 hj2 e2 (by omega),
+    rw [eo _ j1 hj1 e1 (by lia), en j1 hj1 e1 (by lia), eo _ j2 hj2 e2 (by lia), en j2 hj2 e2 (by lia),
       hLb]
     exact h.nl2 j1 j2 hj1 hj2 hv1 hv2 hne12 (hbit j1 e1 hb1) (hbit j2 e2 hb2)
   ·
     by_cases e : j' = j
     · subst e
-      have hs4 : (rowOf x.k j').sub = 4 := by omega
+      have hs4 : (rowOf x.k j').sub = 4 := by lia
       have hAs : ∀ c : Cells, areaOf (rowOf x.k j').sub c = c.RA := fun c => by unfold areaOf; rw [if_pos hs4]
       rw [hAs] at hd0
       rw [hAs, hAs, hs4, show blockWords 4 = 4 by decide] at htop
-      have hos : os.length < 2 ^ 64 := by omega
+      have hos : os.length < 2 ^ 64 := by lia
       have hwo : wOff c'.IA.W c'.RA.b (x.ob + (rowOf x.k j').off) = cc.RA.n :=
-        wOff_eq (by rw [hd0, hRb]) (by omega)
+        wOff_eq (by rw [hd0, hRb]) (by lia)
       have hwn : wn c'.IA.W (x.ob + (rowOf x.k j').off + 1) = os.length := by
         show (c'.IA.W.getD _ 0#64).toNat = _
         rw [hd1, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hos]
       rw [hwo, hwn]
-      exact winIn_of hRn0 (by omega)
-    · rw [eo _ j' hj' e (by omega), en j' hj' e (by omega), hRb]
+      exact winIn_of hRn0 (by lia)
+    · rw [eo _ j' hj' e (by lia), en j' hj' e (by lia), hRb]
       exact (h.rl h3 j' hj' hv' (hbit j' e hb')).mono (Nat.le_refl _) hRn
   ·
     obtain ⟨T, hT1, hT2⟩ := h.ind h5
-    have hs : 1 ≤ (rowOf x.k j).sub ∧ (rowOf x.k j).sub ≤ 3 := by omega
+    have hs : 1 ≤ (rowOf x.k j).sub ∧ (rowOf x.k j).sub ≤ 3 := by lia
     have hAs : ∀ c : Cells, areaOf (rowOf x.k j).sub c = c.IA := fun c => by
-      unfold areaOf; rw [if_neg (by omega)]
+      unfold areaOf; rw [if_neg (by lia)]
     rw [hAs] at hd0 hlf
     rw [hAs, hAs] at htop
     have hbs : 1 ≤ blockWords (rowOf x.k j).sub := by
-      rcases (show (rowOf x.k j).sub = 1 ∨ (rowOf x.k j).sub = 2 ∨ (rowOf x.k j).sub = 3 by omega)
+      rcases (show (rowOf x.k j).sub = 1 ∨ (rowOf x.k j).sub = 2 ∨ (rowOf x.k j).sub = 3 by lia)
         with h' | h' | h' <;> rw [h'] <;> decide
     have hlos : os.length ≤ blockWords (rowOf x.k j).sub * os.length := Nat.le_mul_of_pos_left _ hbs
-    have hos : os.length < 2 ^ 64 := by omega
+    have hos : os.length < 2 ^ 64 := by lia
     have hwo : wOff c'.IA.W c'.IA.b (x.ob + (rowOf x.k j).off) = cc.IA.n :=
-      wOff_eq (by rw [hd0, hIb]) (by omega)
+      wOff_eq (by rw [hd0, hIb]) (by lia)
     have hwn : wn c'.IA.W (x.ob + (rowOf x.k j).off + 1) = os.length := by
       show (c'.IA.W.getD _ 0#64).toNat = _
       rw [hd1, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hos]
@@ -113,8 +113,8 @@ theorem fst_objlist {x : OArgs} {sn : Nat} {cc c' : Cells} {j : Nat} (hk1 : 1 �
         exact ⟨hlf, Nat.le_refl _, Nat.le_of_eq htop.symm, hIn0, Nat.le_refl _, Nat.le_refl _⟩
       · rw [if_neg e]
         obtain ⟨hlf', h1, h2, h3, h4, h6⟩ := hT1 j' hj' hv' (hbit j' e hb')
-        rw [eo _ j' hj' e (by omega), en j' hj' e (by omega), hIb, hLb, hRb]
-        exact ⟨ListFresh.congr (fun q hq => hIw _ (by omega) (by omega)) hlf', h1, h2, h3,
+        rw [eo _ j' hj' e (by lia), en j' hj' e (by lia), hIb, hLb, hRb]
+        exact ⟨ListFresh.congr (fun q hq => hIw _ (by lia) (by lia)) hlf', h1, h2, h3,
           Nat.le_trans h4 hIn, Nat.le_trans h6 hLn⟩
     · dsimp only
       by_cases e1 : j1 = j

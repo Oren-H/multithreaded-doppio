@@ -101,7 +101,7 @@ theorem cr_ret2 {x : Args2} {R : SepProp} {ra : Int64} {t st : MachineData}
         GenCells t.regs.r14.toBitVec g' ∗ TierCells t.regs.r14.toBitVec x.P x.sb) ∗ R)) :
     capRehashC2.Outcome 16 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   refine SepProp.Satisfies.mono ?_ hm
   refine SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.sepConj_mono_right ?_)
   refine SepProp.sepConj_mono_left ?_
@@ -127,7 +127,7 @@ theorem r_test {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra :
     have hlt' : h < x.P := by
       have h1 : s.regs.rdi.toBitVec.toNat < s.regs.r8.toBitVec.toNat := by
         simpa [BitVec.ult] using hlt
-      omega
+      lia
     xcut (Cut2.node img g h)
     · exact ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩, hinv, hlt'⟩
     · exact hm
@@ -138,21 +138,21 @@ theorem r_test {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra :
     have hge : x.P ≤ h := by
       have h1 : ¬ (s.regs.rdi.toBitVec.toNat < s.regs.r8.toBitVec.toNat) := by
         simpa [BitVec.ult] using hult
-      omega
+      lia
     have hPh : h = x.P := Nat.le_antisymm hle hge
     subst hPh
     simp only [cutCells2]
     xrun hk
     xend
     rw [hrsp, h14, h15,
-      show t.regs.rsp.toBitVec - 8#64 + 8#64 = t.regs.rsp.toBitVec from by bv_omega,
+      show t.regs.rsp.toBitVec - 8#64 + 8#64 = t.regs.rsp.toBitVec from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
       show t.regs.rsp.toBitVec - 8#64 - 8#64 = t.regs.rsp.toBitVec - BitVec.ofNat 64 16 from by
-        bv_omega] at hm
+        ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at hm
     refine cr_ret2 ?_ hdf hsaved hkept
-      (scanInv2_post hok.1.wf2 (by rw [← hok.1.top]; exact hpt) (by omega) hcut hinv) ?_
+      (scanInv2_post hok.1.wf2 (by rw [← hok.1.top]; exact hpt) (by lia) hcut hinv) ?_
     · show s.regs.rsp.toBitVec + 16#64 = t.regs.rsp.toBitVec + 8#64
       rw [hrsp]
-      bv_omega
+      ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     · xsep hm
 
 set_option maxHeartbeats 4000000 in
@@ -169,13 +169,13 @@ theorem r_next {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra :
   have hcap : x.st.top ≤ x.st.cap := hok.1.wf2.top_le
   have hcap32 : x.st.cap ≤ 2 ^ 32 := hok.1.wf2.cap_le
   have htop : x.img.top = x.st.top := hok.1.top
-  have hsum : h + sz < 2 ^ 64 := by omega
+  have hsum : h + sz < 2 ^ 64 := by lia
   xrun hk
   xcut (Cut2.test img g (h + sz))
   · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, ?_, hr8, hr9, hspan, hrest⟩, hinv⟩
     have hadd : (s.regs.rsi.toBitVec + s.regs.rdi.toBitVec).toNat = h + sz := by
       simp only [BitVec.toNat_add, hrdi, hrsi]
-      omega
+      lia
     exact hadd
   · simp only [cutCells2, StoreCells2] at hm
     simp only [cutCells2, StoreCells2]

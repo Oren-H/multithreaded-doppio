@@ -184,16 +184,16 @@ theorem name_once {st : Store} {l : List Handle} (hO : OpenedOK st l) {p q : Nat
   simp only [Option.some.injEq, NodeE.fvar.injEq] at h2
   obtain ⟨h2, rfl⟩ := h2
   rcases Nat.lt_trichotomy p q with h | h | h
-  · have := nameCount_lt h hp (varTy_of_view h1); omega
+  · have := nameCount_lt h hp (varTy_of_view h1); lia
   · exact h
-  · have := nameCount_lt h hq (varTy_of_view h1); omega
+  · have := nameCount_lt h hq (varTy_of_view h1); lia
 
 /-- **The first variable of `x`'s type**: number 0, at a smaller place. -/
 theorem mqFirst_ok {s : RState} (hwf : s.store.WF) (hO : OpenedOK s.store s.opened) {x : Handle} (hx : IsX s.store x) {p q : Nat} {x' : Handle} (hf : s.mqFirst x = some (p, q, x')) :
     ∃ i T, s.store.viewE? x = some (.fvar i T) ∧ s.store.hasFV T = false ∧ i ≠ nameBase ∧ s.opened[p]? = some x ∧ s.opened[q]? = some x' ∧ x' ≠ 0 ∧
       s.store.viewE? x' = some (.fvar nameBase T) ∧ q < p := by
   obtain ⟨i, T, vx, hi, hT⟩ := hx
-  have hne : i ≠ nameBase := by unfold mqName at hi; omega
+  have hne : i ≠ nameBase := by unfold mqName at hi; lia
   unfold RState.mqFirst at hf
   rw [varTy_of_view vx] at hf
   cases hp : s.opened.idxOf? x with
@@ -234,7 +234,7 @@ theorem mqFirst_ok {s : RState} (hwf : s.store.WF) (hO : OpenedOK s.store s.open
         obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hv
         rw [List.length_take] at hk
         rw [List.getElem_take]
-        simpa using h2 k (by omega)
+        simpa using h2 k (by lia)
       rw [h4, Nat.add_zero] at h3
       subst h3
       exact ⟨i, T, vx, hT, hne, hp', hq', h0', vj, first_below hO hp' vx hne hq' h0' vj⟩
@@ -335,7 +335,7 @@ theorem mq_open_of_leaf {st : Store} {G O : List Handle} (hwf : st.WF) (hO : Ope
     have h6 := (hG.entry k x h5 (Nat.ne_of_gt h0)).2
     obtain rfl := name_once hO hp h6 (Nat.ne_of_gt h0)
     exact ⟨h1, hlt, h3, hfv⟩
-  · rw [h2] at hlt; omega
+  · rw [h2] at hlt; lia
 
 theorem setCtx_ok {G : List Handle} {s s' : RState} {u : Unit} (h : setCtx G s = .ok (u, s')) : s' = { s with store := s.store.withCtx G } := by cases h; rfl
 
@@ -430,7 +430,7 @@ theorem moved_sides (henv : EnvWF env) {s₀ s₁ s₂ : RState} {d : Nat} {a b 
       | succ l => simp at hl
     · intro l v hl hf
       cases l with
-      | zero => omega
+      | zero => lia
       | succ l => simp at hl
   obtain ⟨v, s5, h5, r3⟩ := RM.bind_ok.mp r2
   obtain ⟨u, s6, h6, r4⟩ := RM.bind_ok.mp r3

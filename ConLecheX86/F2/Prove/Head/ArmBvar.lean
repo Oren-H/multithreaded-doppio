@@ -57,9 +57,9 @@ theorem slot_of {P : WmP} {st : Store} (hwf : st.WF) {l : Lab} (hl : l = .disp �
       rw [← (relOK_safe P.fe).range h3]; exact bounded_iff.mp ((relOK_safe P.fe).bound h4)
     have hr : st.lbr s.t = min (j + 1) satLbr := by simp only [Store.lbr, ConLecheX86.Link.hdrD_of_viewE hwf hv, hdrOf, lbrSucc]
     have hr2 : st.lbr s.t = T.bvarBound := (ConLecheX86.Link.lbr_spec hwf h1).2 h2
-    have hj : j < V.length := by omega
+    have hj : j < V.length := by lia
     obtain ⟨g1, g2, g3⟩ := EnvR.get h5 (List.getElem?_eq_getElem hj)
-    refine ⟨by omega, ?_, _, g3⟩
+    refine ⟨by lia, ?_, _, g3⟩
     cases g3 <;> assumption
   rcases hl with rfl | rfl
   · exact key _ h.at'
@@ -134,11 +134,11 @@ theorem r_bvar (hk : XInfixAt code i) (keeps : StepKeeps L (runP K C n y)) (fall
     | @mk _ e' T T' V h1 h2 _ _ h5 _ _ h8 =>
       exact ⟨e', h1, live_of_dec (by rw [h2]; rfl), h5, fun h0 => live_of_dec (by rw [h8 h0]; rfl)⟩
   have hrI := RecIn.of_made hwA hmade
-  have ho32 : o < 2 ^ 32 := by have := hrI.hi; omega
+  have ho32 : o < 2 ^ 32 := by have := hrI.hi; lia
   have hp2 : PtrRec s.regs.rbp.toBitVec (BitVec.ofNat 64 o) s.regs.rbp.toBitVec o := ⟨rfl⟩
-  have ha3 := RdOK.of_wr (rec_wr (m := 4) hac hrI (by omega) (IsRec.w0 hp2))
-  have ha4 := RdOK.of_wr (rec_wr (m := 4) hac hrI (by omega) (IsRec.w1 hp2))
-  have ha5 := RdOK.of_wr (rec_wr (m := 8) hac hrI (by omega) (IsRec.w2 hp2))
+  have ha3 := RdOK.of_wr (rec_wr (m := 4) hac hrI (by lia) (IsRec.w0 hp2))
+  have ha4 := RdOK.of_wr (rec_wr (m := 4) hac hrI (by lia) (IsRec.w1 hp2))
+  have ha5 := RdOK.of_wr (rec_wr (m := 8) hac hrI (by lia) (IsRec.w2 hp2))
   have hrh := Area.r_lt g.s.A o 2
   have hrl := Area.r_lt g.s.A o 3
   have htop' : (BitVec.setWidth 64 (BitVec.ofNat 32 (g.s.A.r o 1))) = BitVec.ofNat 64 (Area.off e') := by
@@ -154,8 +154,8 @@ theorem r_bvar (hk : XInfixAt code i) (keeps : StepKeeps L (runP K C n y)) (fall
     rename_i hz1
     have hz1' := congrArg BitVec.toNat hz1
     simp only [BitVec.toNat_ofNat] at hz1'
-    have h2 : g.s.A.rh (g.s.A.p (g.s.e - 1 - j)) = 0 := by rw [← ho]; show g.s.A.r o 2 = 0; omega
-    have h3 : g.s.A.rl (g.s.A.p (g.s.e - 1 - j)) = 0 := by rw [← ho]; show g.s.A.r o 3 = 0; omega
+    have h2 : g.s.A.rh (g.s.A.p (g.s.e - 1 - j)) = 0 := by rw [← ho]; show g.s.A.r o 2 = 0; lia
+    have h3 : g.s.A.rl (g.s.A.p (g.s.e - 1 - j)) = 0 := by rw [← ho]; show g.s.A.r o 3 = 0; lia
     have hst := hstep.trans (rBvar_rec hh0 h2 h3)
     rw [← ho, htop, Area.ix_off] at hst
     refine exit_out (exit_lab keeps falls h hms .disp rfl (fun m' hm' => ?_))
@@ -170,12 +170,12 @@ theorem r_bvar (hk : XInfixAt code i) (keeps : StepKeeps L (runP K C n y)) (fall
       intro h0
       rw [h0] at hz2
       have : BitVec.setWidth 32 (BitVec.ofNat 64 (0 + 4294967296 * g.s.A.r o 3)) = 0#32 := by
-        apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+        apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
       rw [this] at hz2; simp at hz2
     have hst := hstep.trans (rBvar_rh hh0 (by rw [← ho]; exact hrh0))
     rw [← ho] at hst
     have hebx : BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.ofNat 64 (g.s.A.r o 2 + 4294967296 * g.s.A.r o 3))) = BitVec.ofNat 64 (g.s.A.r o 2) := by
-      apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+      apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
     refine exit_out (exit_lab keeps falls h hms .disp rfl (fun m' hm' => ?_))
     refine ⟨⟨_, g.σ, g.x, g.φ, g.w⟩, Did.same hl h ⟨rfl, hr.rsp, hr.df, hr.r14, hr.r15⟩ hst ⟨hebx, h13, h12, trivial⟩
       (h.hw.next hl rfl (h.hw.sb hlr) (h.hw.nx hlr) rfl (.inl (h.hw.c_eq hl)) (by intro h; cases h)) (hlrh hrh0) (fun _ _ _ => rfl) (Nat.le_refl _) rfl, ?_⟩
@@ -186,7 +186,7 @@ theorem r_bvar (hk : XInfixAt code i) (keeps : StepKeeps L (runP K C n y)) (fall
     rename_i hz1 _ hz2 _ _
     have hz2' := congrArg BitVec.toNat hz2
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at hz2'
-    have h2 : g.s.A.r o 2 = 0 := by omega
+    have h2 : g.s.A.r o 2 = 0 := by lia
     have h3 : g.s.A.r o 3 ≠ 0 := by
       intro h0
       rw [h2, h0] at hz1; simp at hz1
@@ -194,10 +194,10 @@ theorem r_bvar (hk : XInfixAt code i) (keeps : StepKeeps L (runP K C n y)) (fall
     rw [← ho, htop, Area.ix_off] at hst
     have hL : BitVec.ofNat 64 (g.s.A.r o 2 + 4294967296 * g.s.A.r o 3) >>> 32 = BitVec.ofNat 64 (g.s.A.r o 3) := by
       apply BitVec.eq_of_toNat_eq
-      simp only [BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]; omega
+      simp only [BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]; lia
     refine exit_out (exit_lab keeps falls h hms .ldisp rfl (fun m' hm' => ?_))
     refine ⟨⟨_, g.σ, g.x, g.φ, { g.w with l := BitVec.ofNat 64 (g.s.A.r o 2 + 4294967296 * g.s.A.r o 3) >>> 32 }⟩, Did.same hl h ⟨rfl, hr.rsp, hr.df, hr.r14, hr.r15⟩ hst ⟨hhv (Area.r_lt _ _ _), h13, h12n', trivial⟩
-      (h.hw.next hl rfl (h.hw.sb hlr) (h.hw.nx hlr) rfl (.inl (h.hw.c_eq hl)) (fun _ => by rw [hL]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; show g.s.A.r o 3 % 2 ^ 64 % 2 ^ 32 = g.s.A.r o 3 % 2 ^ 32; omega)) hlt (fun _ _ _ => rfl) (Nat.le_refl _) rfl, ?_⟩
+      (h.hw.next hl rfl (h.hw.sb hlr) (h.hw.nx hlr) rfl (.inl (h.hw.c_eq hl)) (fun _ => by rw [hL]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; show g.s.A.r o 3 % 2 ^ 64 % 2 ^ 32 = g.s.A.r o 3 % 2 ^ 32; lia)) hlt (fun _ _ _ => rfl) (Nat.le_refl _) rfl, ?_⟩
     simp only [Mem, KCells, StoreCells2, HwC]
     rw [← h15s]
     xsep hm'
@@ -213,7 +213,7 @@ theorem arm_bvar {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (r
     have h1 := h.head
     cases lv <;> exact ⟨h1.1, h1.2.1, h1.2.2.1⟩
   have hr := (cuts y R ra t b g).runs_label (post := (ConLecheX86.F2.Prove.Head.cuts L hs K C wm n y R ra t b M).Tgt post (wmMeas g.σ.store g.φ (armL lv) g.s - 1))
-    (fun _ => r_bvar hk' keeps falls hl h (by omega) hv) () (l := "wm_run__bvar") rfl (s := { s with dmem := m })
+    (fun _ => r_bvar hk' keeps falls hl h (by lia) hv) () (l := "wm_run__bvar") rfl (s := { s with dmem := m })
     ⟨⟨h.rbp, h.rsp, h.df, h.r14, h.r15⟩, hh.1, hh.2.1, hh.2.2⟩ hmem
   cases lv <;> exact hr
 

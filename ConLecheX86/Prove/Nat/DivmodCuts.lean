@@ -72,18 +72,18 @@ theorem result_small (x : DivArgs) (hF : Facts x) (hlt : x.a.length < x.b.length
     DivResult x 0#64 (BitVec.ofNat 64 x.a.length) x.q (x.a ++ x.r.drop x.a.length) := by
   obtain ⟨ha53, hb53, hb1, haq, hbr, hq53, hr53, hca, hcb, _⟩ := hF
   have hAB : x.A < x.B := natOfWords_lt_of_length_lt x.a x.b hcb hlt
-  have hla : (BitVec.ofNat 64 x.a.length).toNat = x.a.length := toNat_ofNat_lt (by omega)
+  have hla : (BitVec.ofNat 64 x.a.length).toNat = x.a.length := toNat_ofNat_lt (by lia)
   have htk : (x.a ++ x.r.drop x.a.length).take x.a.length = x.a := List.take_left' rfl
-  refine ⟨rfl, ?_, by simp, by rw [hla]; omega, ?_, ?_, ?_, ?_, rfl, ?_⟩
-  · simp only [List.length_append, List.length_drop]; omega
+  refine ⟨rfl, ?_, by simp, by rw [hla]; lia, ?_, ?_, ?_, ?_, rfl, ?_⟩
+  · simp only [List.length_append, List.length_drop]; lia
   · simp only [BitVec.toNat_ofNat, Nat.zero_mod, List.take_zero, natOfWords_nil]
     exact (Nat.div_eq_of_lt hAB).symm
   · rw [hla, htk]; exact (Nat.mod_eq_of_lt hAB).symm
   · simp only [BitVec.toNat_ofNat, Nat.zero_mod, List.take_zero]; exact Or.inl rfl
   · rw [hla, htk]; exact hca
-  · rw [List.drop_append, List.drop_of_length_le (by omega : x.a.length ≤ x.b.length + 1), List.nil_append,
+  · rw [List.drop_append, List.drop_of_length_le (by lia : x.a.length ≤ x.b.length + 1), List.nil_append,
       List.drop_drop]
-    congr 1; omega
+    congr 1; lia
 
 omit [XHost] in
 theorem take_succ_getD (l : List (BitVec 64)) {n : Nat} (h : n < l.length) :
@@ -101,7 +101,7 @@ theorem mid_getD (P S : List (BitVec 64)) (u : BitVec 64) : (P ++ u :: S).getD P
 
 omit [XHost] in
 theorem mid_drop (P S : List (BitVec 64)) (u : BitVec 64) : (P ++ u :: S).drop (P.length + 1) = S := by
-  rw [List.drop_append, List.drop_of_length_le (by omega), List.nil_append, Nat.add_sub_cancel_left]; rfl
+  rw [List.drop_append, List.drop_of_length_le (by lia), List.nil_append, Nat.add_sub_cancel_left]; rfl
 
 omit [XHost] in
 theorem mid_take' (P S : List (BitVec 64)) (u : BitVec 64) {n : Nat} (h : P.length = n) :

@@ -26,7 +26,7 @@ theorem ibKWC_mono_need {α β : Type} (sig : ConLecheX86.Prove.F11.ISig α β) 
     exact Entails.refl _
   · obtain ⟨h14, h15, hregs, hrep, hphi, hslack, hneed, hroom⟩ := hib
     have hn : ({ sig with need := n } : ConLecheX86.Prove.F11.ISig α β).need = n := rfl
-    exact ⟨⟨h14, h15, hregs, hrep, hphi, hslack, by omega, hroom⟩, hw⟩
+    exact ⟨⟨h14, h15, hregs, hrep, hphi, hslack, by lia, hroom⟩, hw⟩
   · intro s
     simp only [ibKWC, ibWC, ibC, sepConj_emp]
     exact Entails.refl _

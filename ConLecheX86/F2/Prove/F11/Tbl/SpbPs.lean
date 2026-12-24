@@ -62,20 +62,20 @@ theorem r_ps {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Tbl.StructProjBod
   have hs56 : s.regs.rsp.toBitVec.toNat + 56 = t.regs.rsp.toBitVec.toNat := by
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 56) % 2 ^ 64 := by
       rw [htsp, BitVec.toNat_add]; rfl
-    omega
+    lia
   have harea' : StackArea a.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := harea.below (n := 64) (by omega)
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 8#64 by rw [htsp]; bv_omega] at this
-  have hal' : s.regs.rsp.toBitVec.toNat % 16 = 0 := by omega
-  have hk64 : g.k < 2 ^ 64 := by omega
-  have hnP64 : a.a.nP < 2 ^ 64 := by omega
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 56) (by omega)
-  have e56 : t.regs.rsp.toBitVec - BitVec.ofNat 64 56 = s.regs.rsp.toBitVec := by rw [htsp]; bv_omega
+    have := harea.below (n := 64) (by lia)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 8#64 by rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
+  have hal' : s.regs.rsp.toBitVec.toNat % 16 = 0 := by lia
+  have hk64 : g.k < 2 ^ 64 := by lia
+  have hnP64 : a.a.nP < 2 ^ 64 := by lia
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 56) (by lia)
+  have e56 : t.regs.rsp.toBitVec - BitVec.ofNat 64 56 = s.regs.rsp.toBitVec := by rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e56] at hsr hsw
   have hVw : WrOK g.V (4 * (a.a.nP + a.a.nF)) := hra.2.2.2.within (by
     have := g.V.isLt; have := a.rt.isLt; have := hroom.le2
     unfold round8 at hV2
-    rw [BitVec.toNat_sub]; omega)
+    rw [BitVec.toNat_sub]; lia)
   simp only [LMem]
   xrun hk
   case ht =>
@@ -96,20 +96,20 @@ theorem r_ps {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Tbl.StructProjBod
     · exact ⟨hL, Nat.zero_le _, by rw [hvl, hkeq], by rw [hbs]; rfl, hdF⟩
     · simp only [LMem]
       xsep hm
-    · omega
+    · lia
   have hlt : g.k < a.a.nP := by
     rcases Nat.lt_or_ge g.k a.a.nP with h | h
     · exact h
     · exfalso
-      have he : g.k = a.a.nP := by omega
+      have he : g.k = a.a.nP := by lia
       first
       | (have hb : (BitVec.ofNat 64 g.k == BitVec.ofNat 64 a.a.nP) = false := by assumption
          rw [he] at hb; simp at hb)
       | (have hb : (BitVec.ofNat 64 a.a.nP == BitVec.ofNat 64 g.k) = false := by assumption
          rw [he] at hb; simp at hb)
   have hsub : (BitVec.ofNat 64 a.a.nP - BitVec.ofNat 64 g.k).toNat = a.a.nP - g.k := by
-    rw [BitVec.toNat_sub, ofNat64_toNat hk64, ofNat64_toNat hnP64]; omega
-  have hcv0 : 0 < g.cv.length := by omega
+    rw [BitVec.toNat_sub, ofNat64_toNat hk64, ofNat64_toNat hnP64]; lia
+  have hcv0 : 0 < g.cv.length := by lia
   xcallK hbvar with (⟨a.S, a.B, a.fe, g.x, g.σ, g.φ, false, a.lo, a.lim, ⟨a.a.nP - g.k⟩⟩ : KArgs T.V N1)
     (frame := F1)
   case hmem =>
@@ -122,7 +122,7 @@ theorem r_ps {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Tbl.StructProjBod
   case hn => exact Nat.le_trans hφ hφt
   case htop => exact Nat.le_trans hφ hφt
   case hlo => exact hlim
-  case hneed => show a.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show a.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hka
   case hxacc => trivial
   case harea => exact harea'
@@ -140,13 +140,13 @@ theorem r_ps {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Tbl.StructProjBod
     simp only [ConLecheX86.F2.Prove.F7.KAt]
     rw [← hbp] at hVw ⊢
     have hidx : (BitVec.ofNat 64 g.k).toNat < (u32s g.vs ++ g.cv).length := by
-      rw [ofNat64_toNat hk64, List.length_append, List.length_map]; omega
+      rw [ofNat64_toNat hk64, List.length_append, List.length_map]; lia
     xrun hk
     xcut (.ps ⟨g.k + 1, σ1, x1, φ1, g.V, g.rt2, g.h, g.vs ++ [v1], [], g.cv.tail, g.cd⟩)
     · refine ⟨⟨htsp, hbx, hbp, h12, h13, h14, h15, rfl, hkept, hS, hB, ⟨s0, hs0, hargs, hacc⟩, hal, hrep1,
         ConLecheX86.F2.Prove.F11.IGeom.trans T hgeo (ConLecheX86.F2.Prove.F11.IGeom.of_kgeom T hgeo1), hka.of_geom hgeo1, hext.trans hext1, Nat.le_trans hφ1 hφ, (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext1 hext_pk hext1_pk), hrt,
         hV2, hroom, ?_, ?_, LiveE.ext hext1 hlh, ?_, by simp, hgeo1.2.2.1.trans henv⟩, hlt, by simp [hvl], rfl, DonePs.step T.I hlt hdone hm1⟩
-      · simp only [List.length_append, List.length_singleton, List.length_tail]; omega
+      · simp only [List.length_append, List.length_singleton, List.length_tail]; lia
       · rw [hbs] at hld; simpa using hld
       · intro v hv
         rcases List.mem_append.mp hv with h | h
@@ -157,6 +157,6 @@ theorem r_ps {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Tbl.StructProjBod
       rw [hix, set_u32s g.vs g.cv hcv0 _ v1 (lo32_handle hres1'.1), hbs, hbp] at hm
       rw [ofNat64_succ g.k]
       xsep hm
-    · omega
+    · lia
 
 end ConLecheX86.F2.Prove.F11.Tbl.Spb

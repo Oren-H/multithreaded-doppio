@@ -237,7 +237,7 @@ theorem pb_tag8_is {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {
   have hlt : tagOf (.e e) < 256 := by cases e <;> simp [tagOf]
   have := congrArg BitVec.toNat h8
   simp only [BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 omit [XHost] in
 /-- The byte test `cmpb $c` not taken: the node's tag is not `c`. -/
@@ -254,7 +254,7 @@ omit [XHost] in
 theorem pb_zext {r : BitVec 64} {a : Nat} (hr : r.toNat = a) (ha : a < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 r)).toNat = a := by
   rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hr]
-  omega
+  lia
 
 /-- A word that stands for `a` is `a`'s word. -/
 theorem pb_ofNat {r : BitVec 64} {a : Nat} (hr : r.toNat = a) : r = BitVec.ofNat 64 a := by
@@ -308,16 +308,16 @@ theorem r_peel {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConL
       first
       | (rw [hz]; rfl)
       | (have := congrArg BitVec.toNat hz; simpa using this)
-    have hjn' : j = na := by omega
+    have hjn' : j = na := by lia
     xcut (.body g hh na tt)
     · refine ⟨hB0, hHd, h12, hnum, hdi, hlive, ?_⟩
-      have h0' : na - j = 0 := by omega
+      have h0' : na - j = 0 := by lia
       rw [h0'] at htie
       exact Tie.of_eq W K L htie (by rw [pb_plPeel_zero])
     · simp only [Mem, ConLecheX86.F2.Prove.F7.KCells, StoreCells2]
       rw [← h15]
       xsep hm
-    · omega
+    · lia
   ·
     rename_i hne
     have hjn' : j < na := by
@@ -325,13 +325,13 @@ theorem r_peel {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConL
         intro h0
         have e0 : s.regs.rsi.toBitVec = 0#64 := BitVec.eq_of_toNat_eq (by rw [h0]; rfl)
         rw [e0] at hne; simp at hne
-      omega
+      lia
     xcut (.peel_l g hh na j tt)
     · exact ⟨hB0, hHd, h12, hnum, hsi, hdi, hjn', hlive, htie⟩
     · simp only [Mem, ConLecheX86.F2.Prove.F7.KCells, StoreCells2]
       rw [← h15]
       xsep hm
-    · omega
+    · lia
 
 set_option maxHeartbeats 40000000 in
 theorem r_peel_l {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) PL) (R : SepProp) (ra : Int64) (t : MachineData)
@@ -350,11 +350,11 @@ theorem r_peel_l {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (Co
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hlive
   obtain ⟨htag, hfl, h2t, hend, h32⟩ := ConLecheX86.F2.Prove.F5.HLB.live_facts2 hok hv
   have hup := Node.units_pos (Node.e v)
-  have hdi' : s.regs.rdi.toBitVec.toNat < g.x1.img.us.length := by omega
+  have hdi' : s.regs.rdi.toBitVec.toNat < g.x1.img.us.length := by lia
   simp only [Mem, ConLecheX86.F2.Prove.F7.KCells, StoreCells2] at hmem ⊢
   rw [← h15] at hmem ⊢
   have hr12 := s.regs.r12.toBitVec.isLt
-  obtain ⟨m', hm'⟩ : ∃ m', na - j = m' + 1 := ⟨na - j - 1, by omega⟩
+  obtain ⟨m', hm'⟩ : ∃ m', na - j = m' + 1 := ⟨na - j - 1, by lia⟩
   xrun hk
   ·
     rename_i hn6
@@ -368,7 +368,7 @@ theorem r_peel_l {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (Co
         rw [htag, h6, BitVec.toNat_setWidth] at this
         rw [BitVec.toNat_ofNat]
         have hlt := (BitVec.setWidth 8 (g.x1.img.us.getD tt 0#32)).isLt
-        omega
+        lia
       rw [h6'] at hn6
       exact absurd hn6 (by decide)
     rw [hm'] at htie
@@ -377,7 +377,7 @@ theorem r_peel_l {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (Co
     · simp only [Mem, ConLecheX86.F2.Prove.F7.KCells, StoreCells2]
       rw [← h15]
       xsep hm
-    · omega
+    · lia
   ·
     rename_i h6
     rw [hdi] at h6
@@ -388,7 +388,7 @@ theorem r_peel_l {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (Co
     obtain ⟨ty, bd, rfl⟩ := ConLecheX86.Prove.F7.WhnfCore.lam_of_tag hte
     have hfb : g.x1.img.us.getD (tt + 2) 0 = BitVec.ofNat 32 bd := hfl.2
     have hu3 : (Node.e (NodeE.lam ty bd)).units = 3 := rfl
-    have hd2 : s.regs.rdi.toBitVec.toNat + 2 < g.x1.img.us.length := by omega
+    have hd2 : s.regs.rdi.toBitVec.toNat + 2 < g.x1.img.us.length := by lia
     obtain ⟨-, hlb⟩ := ConLecheX86.Prove.F7.WhnfCore.lam_kids_live hok.wf hv
     obtain ⟨bv, hbv⟩ := Option.isSome_iff_exists.mp hlb
     have hb32 := (ConLecheX86.F2.Prove.F5.HLB.live_facts2 hok hbv).2.2.2.2
@@ -399,7 +399,7 @@ theorem r_peel_l {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (Co
       rw [BitVec.toNat_sub, hsi]
       rw [hsi] at hl
       simp only [BitVec.toNat_ofNat]
-      omega
+      lia
     have htie1 : Tie W K L f x (plPeel L x.fe x.e x.a.sn x.a.i x.a.pe hh na m' bd) g.σ1 := by
       rw [hm'] at htie
       exact Tie.of_eq W K L htie (pb_plPeel_lam hv m')
@@ -411,16 +411,16 @@ theorem r_peel_l {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (Co
           intro h1
           have e1 : s.regs.rsi.toBitVec = 1#64 := BitVec.eq_of_toNat_eq (by rw [h1]; rfl)
           rw [e1] at hne; simp at hne
-        omega
+        lia
       xcut (.peel_l g hh na (j + 1) bd)
       · refine ⟨hB0, hHd, h12, hnum, hsi1, hdi1, hj1, hlb, ?_⟩
-        have e1 : na - (j + 1) = m' := by omega
+        have e1 : na - (j + 1) = m' := by lia
         rw [e1]
         exact htie1
       · simp only [Mem, ConLecheX86.F2.Prove.F7.KCells, StoreCells2]
         rw [← h15]
         xsep hm
-      · omega
+      · lia
     ·
       rename_i hz
       have h1 : s.regs.rsi.toBitVec.toNat = 1 := by
@@ -428,7 +428,7 @@ theorem r_peel_l {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (Co
         | (rw [hz]; rfl)
         | (rw [beq_iff_eq.mp hz]; rfl)
         | (simp only [beq_iff_eq] at hz; rw [hz]; rfl)
-      have hm0 : m' = 0 := by omega
+      have hm0 : m' = 0 := by lia
       subst hm0
       xcut (.body g hh na bd)
       · refine ⟨hB0, hHd, h12, hnum, hdi1, hlb, ?_⟩
@@ -436,7 +436,7 @@ theorem r_peel_l {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (Co
       · simp only [Mem, ConLecheX86.F2.Prove.F7.KCells, StoreCells2]
         rw [← h15]
         xsep hm
-      · omega
+      · lia
 
 set_option maxHeartbeats 40000000 in
 theorem r_body {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) PL) (R : SepProp) (ra : Int64) (t : MachineData)
@@ -465,7 +465,7 @@ theorem r_body {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConL
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hlive
   obtain ⟨htag, hfl, h2b, hend, hb32⟩ := ConLecheX86.F2.Prove.F5.HLB.live_facts2 hok hv
   have hup := Node.units_pos (Node.e v)
-  have hdi' : s.regs.rdi.toBitVec.toNat < g.x1.img.us.length := by omega
+  have hdi' : s.regs.rdi.toBitVec.toNat < g.x1.img.us.length := by lia
   have hsl : cStackSlack = 331776 := rfl
   have htr := t.regs.rsp.toBitVec.isLt
   have hsr := s.regs.rsp.toBitVec.isLt
@@ -473,9 +473,9 @@ theorem r_body {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConL
     have := congrArg BitVec.toNat hsp
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at this
     have := harea.2.1
-    omega
-  obtain ⟨hfrR, hfrW⟩ : StackAt 72 t.regs.rsp.toBitVec := harea.guard (by omega)
-  have e72 : t.regs.rsp.toBitVec - BitVec.ofNat 64 72 = s.regs.rsp.toBitVec := by rw [← hsp]; bv_omega
+    lia
+  obtain ⟨hfrR, hfrW⟩ : StackAt 72 t.regs.rsp.toBitVec := harea.guard (by lia)
+  have e72 : t.regs.rsp.toBitVec - BitVec.ofNat 64 72 = s.regs.rsp.toBitVec := by rw [← hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e72] at hfrR hfrW
   simp only [Mem, Fr, Slot, ConLecheX86.F2.Prove.F7.KCells, StoreCells2] at hmem ⊢
   rw [← h15] at hmem ⊢
@@ -498,11 +498,11 @@ theorem r_body {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConL
     have hns : ∀ sh, v ≠ .strLit sh := by
       rintro sh rfl; exact ht10 rfl
     have hareaC : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-      have := harea.below (n := 80) (by omega)
-      rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 80 = s.regs.rsp.toBitVec - 8#64 by rw [← hsp]; bv_omega]
+      have := harea.below (n := 80) (by lia)
+      rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 80 = s.regs.rsp.toBitVec - 8#64 by rw [← hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
         at this
-    have hlo8 : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by omega
-    have halC : s.regs.rsp.toBitVec.toNat % 16 = 0 := by omega
+    have hlo8 : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by lia
+    have halC : s.regs.rsp.toBitVec.toNat % 16 = 0 := by lia
     refine ConLecheX86.F2.Prove.F7.wpS_callK (ConLecheX86.F2.Prove.F7.KView.withEnv W) (by xtgt) hRP
       (⟨x.S, x.B, x.fe, g.x1, g.σ1, g.φ1, x.e, x.lo, x.lim, ⟨x.a.sn, x.a.i, b, x.a.d⟩⟩ :
         KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) ConLecheX86.Prove.F7.WhnfCore.RP) ?_ h14 h15
@@ -515,7 +515,7 @@ theorem r_body {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConL
     · show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat = b
       exact pb_zext hdi hb32
     · show x.lo.toNat + nr + 8 ≤ s.regs.rsp.toBitVec.toNat
-      omega
+      lia
     ·
       intro s' w σ' x' φ' hres hrax hrep' hgeom' hext' hφ' hpk'
       have hok' := hrep'.1
@@ -523,7 +523,7 @@ theorem r_body {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConL
       have hlen' : x'.img.us.length = g.x1.img.us.length := hgeom'.1.1
       have hRd' : RdOK s.regs.r15.toBitVec (4 * x'.img.us.length) := by
         rw [h15]; exact hacc2.1.2.1
-      have hdi2 : s.regs.rdi.toBitVec.toNat < x'.img.us.length := by omega
+      have hdi2 : s.regs.rdi.toBitVec.toNat < x'.img.us.length := by lia
       have hlive' : LiveE σ'.store b := ConLecheX86.Prove.F7.LiveE.ext hext' hlive
       have hv' : σ'.store.viewE? b = some v := ConLecheX86.Prove.F7.WhnfCore.R5Aux.viewE_ext hext' hv
       have hnum' : Red.numArgsS σ'.store x.a.pe 0 = some na :=
@@ -543,7 +543,7 @@ theorem r_body {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConL
             obtain ⟨hv0, hv0'⟩ := Option.isSome_iff_exists.mp hlh
             have h2 := (ConLecheX86.F2.Prove.F5.HLB.live_facts2 hok' hv0').2.2.1
             have : s'.regs.rax.toBitVec.toNat = 0 := by rw [hz]; rfl
-            omega
+            lia
         subst hw
         xcut (.none_ ⟨x', σ', φ'⟩)
         · exact ⟨pb_base_step W K L hB0 x' σ' φ' rfl rfl rfl rfl rfl hrep' hgeom' hext' hφ' hpk',

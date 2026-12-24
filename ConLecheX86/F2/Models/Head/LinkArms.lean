@@ -69,14 +69,14 @@ theorem AtD.push {l : Lab} {L f : Handle} {s : MS} {A₁ : Area} {F F' B' : Expr
   ⟨hl, X, by rw [hX]; exact HeadAt.push hab ha hf ((noSat_iff hwf hf).mpr (hF.noSat.mp hg.app.1.2)) hF hg.app.1 hE hA k hsl, hP.keep k hab⟩
 
 theorem Kp.pred {env : Env} {d : Nat} {st st' : Store} {A A' : Area} {a bt : Nat} (ha : a ≠ 0) (k : Kp env d st A (a - 1 + 1) bt st' A') :
-    Kp env d st A a bt st' A' := by rwa [show a - 1 + 1 = a by omega] at k
+    Kp env d st A a bt st' A' := by rwa [show a - 1 + 1 = a by lia] at k
 
 theorem placeLo_nx {A : Area} {env : Env} {eager cc : Bool} {d r b n m mode : Nat} {X0 X : Expr} {st : Store}
     (h : Prog env eager d r cc X0 st A mode b n m X) : placeLo mode ≤ A.nx := by
   cases h with
   | whnf => exact Nat.zero_le _
   | core => exact Nat.zero_le _
-  | frame h1 h2 => have := h2.hi; unfold placeLo; split <;> omega
+  | frame h1 h2 => have := h2.hi; unfold placeLo; split <;> lia
 
 /-- **R2: an application** under a head without levels to come. -/
 theorem app_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.env = env) {s : MS} {f x : Handle} (h : Lk w q .disp s σ)
@@ -91,7 +91,7 @@ theorem app_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.e
   obtain rfl := h3.zero
   obtain ⟨hgF, hgB⟩ := h4.app
   have hsx := (noSat_iff hwf hx).mpr hgB.2
-  have hin : ∀ (hab : s.a ≠ 0), s.a - 1 < Area.nSlots := fun _ => by have := h.a; have := h.sb; omega
+  have hin : ∀ (hab : s.a ≠ 0), s.a - 1 < Area.nSlots := fun _ => by have := h.a; have := h.sb; lia
   have hbt := placeLo_nx hPr
   unfold rApp
   refine Goes.ite (fun _ => Goes.pure (h.next h.kok (Store.Ext.refl _) h.wf h.sb h.a h.e ⟨X, ?_, hPr⟩)) fun ha => ?_
@@ -99,7 +99,7 @@ theorem app_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.e
   have key : ∀ {A₁ : Area} {σ₁ : RState}, KOKL q.P q.env w.fe σ₁ → Kp q.env w.d σ.store s.A s.a (placeLo s.mode) σ₁.store A₁ →
       SlotR (GdL w.d) (LvE q.env) σ₁.store A₁ s.sb (placeLo s.mode) A₁.nx (s.a - 1) (B.instantiateList V) →
       Goes w q σ₁ (pure (.disp, { s with A := A₁, a := s.a - 1, t := f })) := fun hk k hsl =>
-    Goes.pure (h.next hk k.ext k.wf h.sb (by show s.a - 1 ≤ s.sb; have := h.a; omega) h.e
+    Goes.pure (h.next hk k.ext k.wf h.sb (by show s.a - 1 ≤ s.sb; have := h.a; lia) h.e
       (AtD.lk (AtD.push hwf hl h.a ha hf (LvR.refl F) h4 h5 h6 h7 hPr k hsl)))
   refine Goes.read (lbrM_at x σ) (Goes.ite (fun h0 => ?_) fun hx0 => ?_)
   ·
@@ -114,7 +114,7 @@ theorem app_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.e
         let (v, A) ← w.C.inst s.A x s.e
         pure (.disp, { s with A := A.setH (s.a - 1) v, a := s.a - 1, t := f })) := by
     refine Goes.ite (fun hr => ?_) fun _ => ?_
-    · obtain ⟨p1, p2⟩ := pushRec (lo := s.sb) (bt := placeLo s.mode) hwf h.wf hr (hin ha) (by have := h.a; omega) hx hsx (LvR.refl B) hgB h5 h.e hbt (placeLo s.mode)
+    · obtain ⟨p1, p2⟩ := pushRec (lo := s.sb) (bt := placeLo s.mode) hwf h.wf hr (hin ha) (by have := h.a; lia) hx hsx (LvR.refl B) hgB h5 h.e hbt (placeLo s.mode)
       exact key h.kok (Kp.pred ha p2) p1
     · refine Goes.bind (hF.inst h.kok h.wf hx hsx h5 hgB) fun v σ₁ hk hx₁ hv₁ => ?_
       obtain ⟨v1, v2, v3⟩ := hv₁
@@ -128,7 +128,7 @@ theorem app_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.e
     have hj : j < V.length := by have := hgB.1.bound; simpa [Expr.looseBVarsBounded] using this
     have hVj : V[j]? = some V[j] := List.getElem?_eq_getElem hj
     obtain ⟨g1, g2, g3⟩ := h5.get hVj
-    obtain ⟨p1, p2⟩ := pushVar h.wf (i := s.a - 1) (hin ha) g3 (by have := h.a; omega) (placeLo s.mode)
+    obtain ⟨p1, p2⟩ := pushVar h.wf (i := s.a - 1) (hin ha) g3 (by have := h.a; lia) (placeLo s.mode)
     refine key h.kok (Kp.pred ha p2) ?_
     rw [inst_bvar hVj ((h5.good (gdInst_link w.d)) _ (List.mem_of_getElem? hVj)).1.bound]
     exact p1
@@ -206,7 +206,7 @@ theorem lapp_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.
   obtain ⟨F', B', rfl, hLF, hLB⟩ := h3.app
   obtain ⟨hgF, hgB⟩ := h4.app
   have hsx := (noSat_iff hwf hx).mpr (hLB.noSat.mp hgB.2)
-  have hin : ∀ (hab : s.a ≠ 0), s.a - 1 < Area.nSlots := fun _ => by have := h.a; have := h.sb; omega
+  have hin : ∀ (hab : s.a ≠ 0), s.a - 1 < Area.nSlots := fun _ => by have := h.a; have := h.sb; lia
   have hbt := placeLo_nx hPr
   have hlc := lconv_goes hF rfl rfl h
   unfold rLapp
@@ -214,12 +214,12 @@ theorem lapp_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.
   have key : ∀ {A₁ : Area}, Kp q.env w.d σ.store s.A s.a (placeLo s.mode) σ.store A₁ →
       SlotR (GdL w.d) (LvE q.env) σ.store A₁ s.sb (placeLo s.mode) A₁.nx (s.a - 1) (B'.instantiateList V) →
       Goes w q σ (pure (.ldisp, { s with A := A₁, a := s.a - 1, t := f })) := fun k hsl =>
-    Goes.pure (h.next h.kok k.ext k.wf h.sb (by show s.a - 1 ≤ s.sb; have := h.a; omega) h.e
+    Goes.pure (h.next h.kok k.ext k.wf h.sb (by show s.a - 1 ≤ s.sb; have := h.a; lia) h.e
       (AtD.lk (L := s.L) (AtD.push hwf hl h.a ha hf hLF h4 h5 h6 h7 hPr k hsl)))
   have wait : ∀ {L : Handle}, LvR σ.store q.env L B B' → Goes w q σ (if s.A.room then
       pure (.ldisp, { s with A := (s.A.newRec x s.e L).setRec (s.a - 1) s.A.nx, a := s.a - 1, t := f }) else rLconv w s) := fun hL =>
     Goes.ite (fun hr => by
-      obtain ⟨p1, p2⟩ := pushRec (lo := s.sb) (bt := placeLo s.mode) hwf h.wf hr (hin ha) (by have := h.a; omega) hx hsx hL hgB h5 h.e hbt (placeLo s.mode)
+      obtain ⟨p1, p2⟩ := pushRec (lo := s.sb) (bt := placeLo s.mode) hwf h.wf hr (hin ha) (by have := h.a; lia) hx hsx hL hgB h5 h.e hbt (placeLo s.mode)
       exact key (Kp.pred ha p2) p1) (fun _ => hlc)
   refine Goes.read (hasLPM_run x σ) (Goes.ite (fun _ => wait hLB) fun hp => ?_)
   have hp' : σ.store.hasLP x = false := by simpa using hp
@@ -237,7 +237,7 @@ theorem lapp_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.
     have hj : j < V.length := by have := hgB.1.bound; simpa [Expr.looseBVarsBounded] using this
     have hVj : V[j]? = some V[j] := List.getElem?_eq_getElem hj
     obtain ⟨g1, g2, g3⟩ := h5.get hVj
-    obtain ⟨p1, p2⟩ := pushVar h.wf (i := s.a - 1) (hin ha) g3 (by have := h.a; omega) (placeLo s.mode)
+    obtain ⟨p1, p2⟩ := pushVar h.wf (i := s.a - 1) (hin ha) g3 (by have := h.a; lia) (placeLo s.mode)
     refine key (Kp.pred ha p2) ?_
     rw [inst_bvar hVj ((h5.good (gdInst_link w.d)) _ (List.mem_of_getElem? hVj)).1.bound]
     exact p1

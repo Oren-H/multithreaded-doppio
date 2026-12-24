@@ -80,11 +80,11 @@ theorem getAppFn_of_appFnS : ∀ (F : Nat) {h r : Handle} {σ : RState}, σ.stor
         have hk := ConLecheX86.Prove.F11.WalkPureAux.kids hwf hv
         simp only at hk
         obtain ⟨⟨-, hf3⟩, -⟩ := hk
-        have hlt : f < h := by simp only [Handle] at hf3 ⊢; omega
+        have hlt : f < h := by simp only [Handle] at hf3 ⊢; lia
         simp only [hlt, ite_true] at hs
         rw [if_pos (show etag (NodeE.app f a) = ETag.app from rfl), viewApp_def]
         rm_simp [getStore_run, hI.store, hv]
-        exact getAppFn_of_appFnS F hwf (by simp only [Handle] at hf3 hF ⊢; omega) hs
+        exact getAppFn_of_appFnS F hwf (by simp only [Handle] at hf3 hF ⊢; lia) hs
       | _ => cases hs; rfl
 
 end Runs
@@ -133,7 +133,7 @@ theorem iro_none2 {cv : CValH} {mI rP : Nat} {σ0 σ1 σ2 : RState} {pre : List 
     (hs1 : (stripPis rP cv.type : AM RState _) σ0 = .ok (some (pre, rest), σ1)) (hw : mI - rP + 1 < 2 ^ 64)
     (hs2 : (stripPis (mI - rP + 1) rest : AM RState _) σ1 = .ok (none, σ2)) :
     (iotaRecOfF2 cv mI rP : AM RState (Option IotaRec)) σ0 = .ok (none, σ2) := by
-  have hw' : ¬ 2 ^ 64 ≤ mI - rP + 1 := by omega
+  have hw' : ¬ 2 ^ 64 ≤ mI - rP + 1 := by lia
   simp only [iotaRecOfF2, iotaFrame, addWord, hw', if_false]
   rm_simp [hs1, hs2]
 
@@ -144,7 +144,7 @@ theorem iro_none3 {cv : CValH} {mI rP : Nat} {σ0 σ1 σ2 : RState} {pre doms : 
     (hfn : (getAppFn coreWalkFuel body : AM RState Handle) σ2 = .ok (hd, σ2))
     (hv : σ2.store.viewE? hd = some v) (hne : ∀ k, v ≠ .bvar k) :
     (iotaRecOfF2 cv mI rP : AM RState (Option IotaRec)) σ0 = .ok (none, σ2) := by
-  have hw' : ¬ 2 ^ 64 ≤ mI - rP + 1 := by omega
+  have hw' : ¬ 2 ^ 64 ≤ mI - rP + 1 := by lia
   simp only [iotaRecOfF2, iotaFrame, addWord, hw', if_false]
   rm_simp [hs1, hs2, hfn, tagOf_run hI hv]
   cases v <;> first | rfl | exact absurd rfl (hne _)
@@ -157,7 +157,7 @@ theorem iro_major {cv : CValH} {mI rP : Nat} {σ0 σ1 σ2 : RState} {pre doms : 
     (hv : σ2.store.viewE? hd = some (.bvar k)) :
     (iotaRecOfF2 cv mI rP : AM RState (Option IotaRec)) σ0 =
       (iotaRecMajorF2 pre doms (mI - rP) rP k : AM RState (Option IotaRec)) σ2 := by
-  have hw' : ¬ 2 ^ 64 ≤ mI - rP + 1 := by omega
+  have hw' : ¬ 2 ^ 64 ≤ mI - rP + 1 := by lia
   simp only [iotaRecOfF2, iotaFrame, addWord, hw', if_false]
   rm_simp [hs1, hs2, hfn, tagOf_run hI hv]
   rw [if_pos (show etag (NodeE.bvar k) = ETag.bvar from rfl), viewBVar_def]

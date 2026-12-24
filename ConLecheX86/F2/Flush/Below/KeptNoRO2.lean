@@ -14,6 +14,7 @@ theorem keptCellsW_noRO (S B : BitVec 64) (k : ConLecheX86.F2.Prove.View.KeptW) 
     ConLecheX86.Prove.Kept.DCells, ConLecheX86.Prove.Store.T1MCells, ConLecheX86.Prove.Store.T2MCells,
     ConLecheX86.Prove.Store.SideCells]
   repeat (first
+    | exact ConLecheX86.Prove.View.x2Held_noRO _ _ _
     | exact SepProp.NoRO.pointsTo64 _ _
     | exact SepProp.NoRO.pointsTo32 _ _
     | exact SepProp.NoRO.pointsToWords64 _ _
@@ -40,7 +41,7 @@ theorem law_keptGeom_acc {S B : BitVec 64} {a b : ConLecheX86.F2.Prove.View.Kept
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14⟩ := hacc
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, a8, a9, ?_, ConLecheX86.F2.Prove.View.lbvAcc_of_base e15 a11, ?_, ?_, ?_⟩
   · rw [e1, e2]; exact a1
-  · rw [e3, e4]; exact a2
+  · rw [(Prod.mk.inj e3).1, (Prod.mk.inj e3).2, e4]; exact a2
   · rw [e5, e6]; exact a3
   · rw [e7, e8]; exact a4
   · rw [e9, e10]; exact a5

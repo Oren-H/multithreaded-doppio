@@ -27,8 +27,8 @@ open ConLecheX86.F2.Prove.Head
 
 namespace ConLecheX86.F2.Compose.Supply.WmHeadSupply
 
-local notation "CODE" => ConLecheX86.Text.Version26.code
-local notation "RO" => ConLecheX86.Text.Version26.rodata
+local notation "CODE" => ConLecheX86.Text.Version29.code
+local notation "RO" => ConLecheX86.Text.Version29.rodata
 
 /-- **What `wm_head` calls and reads**, at the rank `n`. -/
 structure HeadCallees [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (num : EnvV → Handle → Nat) (n : Nat) : Prop where
@@ -68,12 +68,12 @@ theorem headCallees_whole {n : Nat} (hk : KnotMeets (KView.withEnv (wholeKView M
     { knot := hk
       range := ConLecheX86.F2.Compose.Bridge.RangeKnotWM.instRevRangeCK_of_rangeShCM M V.WL
         (fun st0 i0 g dd => ConLecheX86.F2.Compose.Supply.StepWalk.rangeShM_wk p_ir p_app p_lam p_pi p_bv p_let p_prj p_ww i0 st0 g dd)
-        65536 (by omega) ConLecheX86.F2.Compose.Supply.StepWalk.dm16_slack
-      opens := ConLecheX86.F2.Compose.Supply.CtxSupply.ctxOpen_c3N (V := V) (by omega) M V.WL
-      closes := ConLecheX86.F2.Compose.Supply.CtxSupply.ctxClose_c3N (V := V) (by omega) M V.WL
+        65536 (by lia) ConLecheX86.F2.Compose.Supply.StepWalk.dm16_slack
+      opens := ConLecheX86.F2.Compose.Supply.CtxSupply.ctxOpen_c3N (V := V) (by lia) M V.WL
+      closes := ConLecheX86.F2.Compose.Supply.CtxSupply.ctxClose_c3N (V := V) (by lia) M V.WL
       val := cval_whole M V
       appn := ConLecheX86.F2.Prove.F5.MkAppNK.mkAppNK_of_native p_ma (W := wholeKView M V.WL) (nm := 65536) (dg := 0) ConLecheX86.Prove.Store.storeT2_keep
-        (ConLecheX86.F2.Prove.Store.MkApp.st_mk_app_meets_f2 p_app) (by omega) (by omega)
+        (ConLecheX86.F2.Prove.Store.MkApp.st_mk_app_meets_f2 p_app) (by lia) (by lia)
       lam := ConLecheX86.F2.Compose.Bridge.MakerAppM.mkLamK_of_mkLamCM M V.WL (ConLecheX86.F2.Prove.Store.MkLam.st_mk_lam_meets p_lam) 65536
       free := ConLecheX86.F2.Prove.View.CtxFreeM.ctxFree_wholeM M V.WL
       numOK := fun hr c v hn => ((name_whole M V.WL hr).2.2 c v hn).2 }

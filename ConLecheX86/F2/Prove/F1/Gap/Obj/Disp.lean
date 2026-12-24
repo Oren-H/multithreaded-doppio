@@ -39,11 +39,11 @@ private theorem ds_vk {vk v : Nat} (hvk : vk < 256) (hv : v < 256) :
   · intro h
     have := congrArg BitVec.toNat h
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this
-    omega
+    lia
   · rintro rfl
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-    omega
+    lia
 
 omit [XHost] in
 private theorem ds_vk_ne {vk v : Nat} (hvk : vk < 256) (hv : v < 256)
@@ -87,18 +87,18 @@ theorem r_disp {kk : Nat} (hk : XInfixAt code kk) (r : Nat) (hr : r ≤ 2)
   have hrd := descAcc_of ⟨hk1, hk5⟩ hfix.acc.2.2.2.2.2
   rw [descWords_length] at hrd
   have hr20 : X86WP.RdOK (s.regs.rax.toBitVec + 20#64) 1 := by
-    rw [hax]; exact hrd.within (by simp only [rowAddr]; bv_omega)
+    rw [hax]; exact hrd.within (by simp only [rowAddr]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
   have hbit32 : (rowOf x.k j).bit < 2 ^ 32 := by
-    rw [hbit]; exact Nat.pow_lt_pow_right (by decide) (by omega)
+    rw [hbit]; exact Nat.pow_lt_pow_right (by decide) (by lia)
   have hvv : ((rowsW x.k).getD (4 * j + 2) 0#64 >>> (8 * 4)).setWidth Width.W8.bits =
       BitVec.ofNat 8 (rowOf x.k j).vk := by
     rw [rowsW_get2 hk1 hk5 hj]
-    exact row_vk hbit32 (by omega) hoff256 hsub256 (by have := idk_le hk1 hk5 hj; omega)
+    exact row_vk hbit32 (by lia) hoff256 hsub256 (by have := idk_le hk1 hk5 hj; lia)
   refine ds_rdRO (a := descAddr x.k + 32#64) (W := rowsW x.k) (4 * j + 2) 4 .W8
-    (rows_in hk1 hk5 (by unfold FMem; xent)) (by rw [rowsW_length]; omega) (by decide)
-    (addr := s.regs.rax.toBitVec + 20#64) (by rw [hax]; simp only [rowAddr]; bv_omega) (fun rv => ?_)
+    (rows_in hk1 hk5 (by unfold FMem; xent)) (by rw [rowsW_length]; lia) (by decide)
+    (addr := s.regs.rax.toBitVec + 20#64) (by rw [hax]; simp only [rowAddr]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (fun rv => ?_)
   rw [hvv] at rv
-  have hvk256 : (rowOf x.k j).vk < 256 := by omega
+  have hvk256 : (rowOf x.k j).vk < 256 := by lia
   xrun hk
   · rename_i h1
     have hvk1 := (ds_vk hvk256 (by decide)).mp h1
@@ -106,27 +106,27 @@ theorem r_disp {kk : Nat} (hk : XInfixAt code kk) (r : Nat) (hr : r ≤ 2)
     · exact ⟨⟨⟨hsp, hbp, h12, h13, h14, h15, hdf, hkept⟩, hdi, hsi, hax⟩, hvk1, hfix, hv⟩
     · exact hm
     · show 8 * (x.L.length + 1 - c3) + 5 < 8 * (x.L.length + 1 - c) + 6
-      omega
+      lia
   · rename_i _ h2
     have hvk2 := (ds_vk hvk256 (by decide)).mp h2
     xcut (.bool c3 j key kvs sn cc)
     · exact ⟨⟨⟨hsp, hbp, h12, h13, h14, h15, hdf, hkept⟩, hdi, hsi, hax⟩, hvk2, hfix, hv⟩
     · exact hm
     · show 8 * (x.L.length + 1 - c3) + 5 < 8 * (x.L.length + 1 - c) + 6
-      omega
+      lia
   · rename_i _ _ h3
     have hvk3 := (ds_vk hvk256 (by decide)).mp h3
     xcut (.natlist c3 j key kvs sn cc)
     · exact ⟨⟨⟨hsp, hbp, h12, h13, h14, h15, hdf, hkept⟩, hdi, hsi, hax⟩, hvk3, hfix, hv⟩
     · exact SepProp.Satisfies.mono (fmem_slot r x (Q.cells x.S ∗ R) ra t _ (rowAddr x.k j) _) hm
     · show 8 * (x.L.length + 1 - c3) + 5 < 8 * (x.L.length + 1 - c) + 6
-      omega
+      lia
   rename_i n1 n2 n3
   have hvk4 : (rowOf x.k j).vk = 4 := by
     have := ds_vk_ne hvk256 (by decide) n1
     have := ds_vk_ne hvk256 (by decide) n2
     have := ds_vk_ne hvk256 (by decide) n3
-    omega
+    lia
   exact r_ol hk r hr hol x Q R ra t c kvs sn cc c3 j key _ ⟨hsp, hbp, h12, h13, h14, h15, hdf, hkept⟩ hdi hsi hax
     hvk4 hfix hv hc
 

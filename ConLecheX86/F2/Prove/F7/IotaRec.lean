@@ -68,7 +68,7 @@ theorem iota_rec_meets_of_regions {k : Nat} (hk : XInfixAt code k) (n : Nat)
     (iotaRecC W K n).Meets 0 (Kraken.Labels.label! "iota_rec") := by
   have hk' : XInfixAt code k := hk
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   simp only [iotaRecC, rmCX, rmC, iotaRecSig, BitVec.sub_zero, memRegion_zero, emp_sepConj] at hmem
   have hD := IotaRecD.runs_ok W K hk' n nd hnd hrba hirr x R ra t

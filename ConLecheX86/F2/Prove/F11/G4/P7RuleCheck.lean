@@ -88,14 +88,14 @@ theorem lbr_mask (w : BitVec 64) :
 
 /-- A handle scaled by 4 (the unit index of `0(%r15,%rbx,4)`), divided back. -/
 theorem idx4 {r : BitVec 64} (h : r.toNat < 2 ^ 32) : (r * 4#64).toNat / 4 = r.toNat := by
-  rw [BitVec.toNat_mul]; simp only [BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_mul]; simp only [BitVec.toNat_ofNat]; lia
 
 /-- A unit zero-extended to 64 bits and cut back to 32 (`movl` into `%eax`, then `testl`/`andl` on `%eax`). -/
 theorem sw32_64 (u : BitVec 32) : BitVec.setWidth 32 (BitVec.setWidth 64 u) = u := by
   apply BitVec.eq_of_toNat_eq
   have := u.isLt
   simp only [BitVec.toNat_setWidth]
-  omega
+  lia
 
 /-- The range field is `0` when the mask finds nothing. -/
 theorem lbr_zero_of {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Handle} {v : NodeE}
@@ -107,7 +107,7 @@ theorem lbr_zero_of {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h
   have := congrArg BitVec.toNat hz
   rw [lbr_mask] at this
   simp only [BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 /-- The range field is `0xFFFF` (saturated) when the masked word is the mask. -/
 theorem lbr_sat_of {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Handle} {v : NodeE}
@@ -119,11 +119,11 @@ theorem lbr_sat_of {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h 
   have := congrArg BitVec.toNat hz
   rw [lbr_mask] at this
   simp only [BitVec.toNat_ofNat] at this
-  have h1 : st.lbr h = 65535 := by omega
+  have h1 : st.lbr h = 65535 := by lia
   obtain ⟨E, hE⟩ := ConLecheX86.F2.Prove.F11.StreamClosed.dec_of_view hok.wf (by rw [hv]; rfl)
   have h2 := (ConLecheX86.Link.lbr_spec hok.wf hE).1
   have h3 : satLbr ≤ 65535 := by decide
-  omega
+  lia
 
 /-- `has_loose_bvar_in(0, 2^32 - 1, e)` answering `false` at a saturated range: the model's bound is closed and the
 state is the same. -/
@@ -137,7 +137,7 @@ theorem hlb_closed {s s' : RState} {e : Handle} (hwf : s.store.WF) (hv : (s.stor
   rw [ConLecheX86.F2.Prove.F11.StreamClosed.lbi_zero hwf hv] at h1
   have h3 : ¬ (0 < ConLecheX86.F2.Prove.F11.StreamClosed.bvP s.store e) := by simpa using h1
   refine ⟨h2, ?_⟩
-  rw [ConLecheX86.F2.Prove.F11.StreamClosed.bvAns_sat hsat]; omega
+  rw [ConLecheX86.F2.Prove.F11.StreamClosed.bvAns_sat hsat]; lia
 
 /-- The model's closedness test at a closed range. -/
 theorem lbf_true (T : TierI) {σ : RState} {e : Handle} (hwf : σ.store.WF) (hv : (σ.store.viewE? e).isSome = true)
@@ -162,14 +162,14 @@ theorem frame7 {lo r : BitVec 64} (h : lo.toNat + 56 ≤ r.toNat) :
     show (24 : Nat) = 8 + 16 from rfl, memRegion_split _ 8 16 (by decide),
     show (16 : Nat) = 8 + 8 from rfl, memRegion_split _ 8 8 (by decide)]
   have e1 : r - BitVec.ofNat 64 (8 + (8 + (8 + (8 + (8 + (8 + 8)))))) = r - 56#64 := rfl
-  have e2 : r - 56#64 + BitVec.ofNat 64 8 = r - 48#64 := by bv_omega
-  have e3 : r - 48#64 + BitVec.ofNat 64 8 = r - 40#64 := by bv_omega
-  have e4 : r - 40#64 + BitVec.ofNat 64 8 = r - 32#64 := by bv_omega
-  have e5 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by bv_omega
-  have e6 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by bv_omega
-  have e7 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by bv_omega
+  have e2 : r - 56#64 + BitVec.ofNat 64 8 = r - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : r - 48#64 + BitVec.ofNat 64 8 = r - 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : r - 40#64 + BitVec.ofNat 64 8 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e6 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e7 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e8 : r.toNat - (8 + (8 + (8 + (8 + (8 + (8 + 8)))))) - lo.toNat = (r - 56#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e1, e2, e3, e4, e5, e6, e7, e8]
   simp only [sepConj_assoc]
 
@@ -273,10 +273,10 @@ theorem r_unres {k : Nat} (hk : XInfixAt code k) (mode : ConLeche.CheckMode) (nd
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 56) % 2 ^ 64 := by
       rw [htsp, BitVec.toNat_add]; rfl
     have := s.regs.rsp.toBitVec.isLt
-    omega
+    lia
   have harea' : StackArea a.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := harea.below (n := 64) (by omega)
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 8#64 by rw [htsp]; bv_omega] at this
+    have := harea.below (n := 64) (by lia)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 8#64 by rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
   have hS' : s.regs.r14.toBitVec = a.S := by rw [h14]; exact hS
   have hB' : s.regs.r15.toBitVec = a.B := by rw [h15]; exact hB
   unfold CM at hmem ⊢
@@ -299,18 +299,18 @@ theorem r_unres {k : Nat} (hk : XInfixAt code k) (mode : ConLeche.CheckMode) (nd
         obtain ⟨w, hw⟩ := Option.isSome_iff_exists.mp hlive
         exact (ConLecheX86.F2.Prove.F11.StreamClosed.live_bounds hrep.1 hw).2.2
       show s.regs.rbx.toBitVec.toNat % 4294967296 % 18446744073709551616 = a.a.gen
-      rw [hbx, Nat.mod_eq_of_lt hg32, Nat.mod_eq_of_lt (by omega)]
+      rw [hbx, Nat.mod_eq_of_lt hg32, Nat.mod_eq_of_lt (by lia)]
   case hrep => exact hrep
   case htop => exact Nat.le_trans hφ hφt
   case hlo => exact hlim
-  case hneed => show a.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show a.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hroom => exact hroom
   case hw => rfl
   case hacc => exact hka
   case hracc => exact hra.mono hrt hroom.le2
   case hxacc => trivial
   case harea => exact harea'
-  case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; omega
+  case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; lia
   case hdf => first | rfl | exact hdf
   case hend =>
     intro ra' a' s' hg' hm'
@@ -334,7 +334,7 @@ theorem pro_addr (r : BitVec 64) :
     r - 56#64 + 56#64 = r ∧ r - 56#64 + 48#64 = r - 8#64 ∧ r - 56#64 + 40#64 = r - 16#64 ∧
       r - 56#64 + 32#64 = r - 24#64 ∧ r - 56#64 + 24#64 = r - 32#64 ∧ r - 56#64 + 16#64 = r - 40#64 ∧
       r - 56#64 + 8#64 = r - 48#64 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> bv_omega
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 4000000 in
@@ -347,14 +347,14 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (mode : ConLeche.CheckMode) (nd
   obtain ⟨h14, h15, ⟨hdi, hsi, hdx, hcx, hr8, hcl, hlps, hlive, hp32, -⟩, hrep, hφ, hlim, hneed, hroom⟩ := id hargs
   obtain ⟨hka, hra, ⟨hcr, hRa⟩, harea⟩ := id hacc
   have hneed' : a.lo.toNat + (nd + 64) ≤ s.regs.rsp.toBitVec.toNat := hneed
-  have h56 : a.lo.toNat + 56 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have h56 : a.lo.toNat + 56 ≤ s.regs.rsp.toBitVec.toNat := by lia
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 56) h56
   obtain ⟨w, hw⟩ := Option.isSome_iff_exists.mp hlive
   have hok := hrep.1
   obtain ⟨-, hgl, hg32⟩ := ConLecheX86.F2.Prove.F11.StreamClosed.live_bounds hok hw
   obtain ⟨hbx0, hbp0, h120, h130, h140, h150⟩ := hsaved
   have hr56 : (s.regs.rsp.toBitVec - 56#64).toNat = s.regs.rsp.toBitVec.toNat - 56 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   obtain ⟨e56, e48, e40, e32, e24, e16, e8⟩ := pro_addr s.regs.rsp.toBitVec
   rw [show (rcC T mode nd).pre a t.noMem = (KCells T.V a.S a.B a.x ∗ KnotWords a.S a.lim a.φ false ∗
       IbRoom a.S a.rb a.rt a.rl ∗ ((a.a.cvA ↦₆₄ᵣ* a.a.cvw) ∗ ROCells a.a.R ∗ HsRO a.a.pL a.a.pushed) ∗
@@ -408,8 +408,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (mode : ConLeche.CheckMode) (nd
            rwa [hbx, ← ConLecheX86.Prove.Store.hdrAt, ConLecheX86.F2.Prove.F11.StreamClosed.hdr_unit] at h)
     have hls := lbr_sat_of hok hw hsat
     have harea' : StackArea a.lo (s.regs.rsp.toBitVec - 56#64 - 8#64) := by
-      have := harea.below (n := 64) (by omega)
-      rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 56#64 - 8#64 by bv_omega] at this
+      have := harea.below (n := 64) (by lia)
+      rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 56#64 - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
     xcallK hH with (⟨a.S, a.B, a.fe, a.x, a.σ, a.φ, false, a.lo, a.lim, ⟨0, 2 ^ 32 - 1, a.a.gen⟩⟩ :
         KArgs T.V HlbArgs) (frame := F1)
     case hmem =>
@@ -426,16 +426,16 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (mode : ConLeche.CheckMode) (nd
         first
           | (show s.regs.rdx.toBitVec.toNat % 4294967296 = a.a.gen; rw [hdx, Nat.mod_eq_of_lt hg32])
           | (show s.regs.rdx.toBitVec.toNat % 4294967296 % 18446744073709551616 = a.a.gen
-             rw [hdx, Nat.mod_eq_of_lt hg32, Nat.mod_eq_of_lt (by omega)])
+             rw [hdx, Nat.mod_eq_of_lt hg32, Nat.mod_eq_of_lt (by lia)])
     case hrep => exact hrep
     case hn => exact hφ
     case htop => exact hφ
     case hlo => exact hlim
-    case hneed => show a.lo.toNat + nd + 8 ≤ (s.regs.rsp.toBitVec - 56#64).toNat; omega
+    case hneed => show a.lo.toNat + nd + 8 ≤ (s.regs.rsp.toBitVec - 56#64).toNat; lia
     case hacc => exact hka
     case hxacc => trivial
     case harea => exact harea'
-    case hal => show (s.regs.rsp.toBitVec - 56#64).toNat % 16 = 0; omega
+    case hal => show (s.regs.rsp.toBitVec - 56#64).toNat % 16 = 0; lia
     case hdf => first | rfl | exact hdf
     case hend =>
       intro ra' a' s' hg' hm'

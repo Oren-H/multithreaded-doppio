@@ -14,14 +14,14 @@ open ConLecheX86.Prove.Store
 theorem keyOf_toNat {h sid g : Nat} (hh : h < 2 ^ 32) (hs : sid < 8) (hg : g < 2 ^ LM_GEN_BITS) :
     (keyOf h sid g).toNat = h + 2 ^ 32 * sid + 2 ^ 35 * g := by
   have hlt : h + 2 ^ 32 * sid + 2 ^ 35 * g < 2 ^ 64 := by
-    simp only [LM_GEN_BITS] at hg; omega
+    simp only [LM_GEN_BITS] at hg; lia
   rw [keyOf, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hlt]
 
 theorem fld_recompose {N : Nat} (h : N < 2 ^ 64) :
     X86WP.Heap.fld N 0 32 + 2 ^ 32 * X86WP.Heap.fld N 32 3
       + 2 ^ 35 * X86WP.Heap.fld N 35 LM_GEN_BITS = N := by
   simp only [X86WP.Heap.fld, LM_GEN_BITS]
-  omega
+  lia
 
 /-- `fld_recompose` at the key word itself. -/
 theorem keyOf_fld (w : BitVec 64) :
@@ -36,21 +36,21 @@ theorem fld_keyOf_h {h sid g : Nat} (hh : h < 2 ^ 32) (hs : sid < 8) (hg : g < 2
     X86WP.Heap.fld (keyOf h sid g).toNat 0 32 = h := by
   rw [keyOf_toNat hh hs hg]
   simp only [X86WP.Heap.fld]
-  omega
+  lia
 
 /-- The memo index read back out of a key. -/
 theorem fld_keyOf_sid {h sid g : Nat} (hh : h < 2 ^ 32) (hs : sid < 8) (hg : g < 2 ^ LM_GEN_BITS) :
     X86WP.Heap.fld (keyOf h sid g).toNat 32 3 = sid := by
   rw [keyOf_toNat hh hs hg]
   simp only [X86WP.Heap.fld]
-  omega
+  lia
 
 /-- The generation read back out of a key. -/
 theorem fld_keyOf_gen {h sid g : Nat} (hh : h < 2 ^ 32) (hs : sid < 8) (hg : g < 2 ^ LM_GEN_BITS) :
     X86WP.Heap.fld (keyOf h sid g).toNat 35 LM_GEN_BITS = g := by
   rw [keyOf_toNat hh hs hg]
   simp only [X86WP.Heap.fld, LM_GEN_BITS] at hg ⊢
-  omega
+  lia
 
 /-! ## One way -/
 
@@ -107,7 +107,7 @@ theorem set_lt (l : LImg) (hlg : l.lg ≤ 64) (sid h : Nat) : l.set sid h < 2 ^ 
   rw [LImg.set]
   refine Nat.div_lt_of_lt_mul ?_
   have h64 : (2 : Nat) ^ (64 - l.lg) * 2 ^ l.lg = 2 ^ 64 := by
-    rw [← Nat.pow_add]; congr 1; omega
+    rw [← Nat.pow_add]; congr 1; lia
   rw [h64]
   exact (HC * l.key sid h).isLt
 
@@ -120,7 +120,7 @@ generation bound and `1 ≤ lgen`. -/
 theorem get_eq {s : RState} {l : LImg} (hr : LocRel s l) {sid h : Nat}
     (hh : h < 2 ^ 32) (hs : sid < 8) :
     l.get sid h = (s.getL sid h).getD 0 := by
-  have hlg : l.lg ≤ 64 := Nat.le_trans hr.ok.lg_le (by omega)
+  have hlg : l.lg ≤ 64 := Nat.le_trans hr.ok.lg_le (by lia)
   have hlt : l.set sid h < 2 ^ l.lg := set_lt l hlg sid h
   have e0 : l.wayRead (4 * l.set sid h) sid h
       = LWay.at? (LImg.wayOf (l.word (4 * l.set sid h))
@@ -129,7 +129,7 @@ theorem get_eq {s : RState} {l : LImg} (hr : LocRel s l) {sid h : Nat}
       = LWay.at? (LImg.wayOf (l.word (4 * l.set sid h + 2))
           (l.word (4 * l.set sid h + 3))) sid s.lgen h := by
     have hw := wayRead_eq (o := 4 * l.set sid h + 2) hr hh hs
-    rwa [show 4 * l.set sid h + 2 + 1 = 4 * l.set sid h + 3 from by omega] at hw
+    rwa [show 4 * l.set sid h + 2 + 1 = 4 * l.set sid h + 3 from by lia] at hw
   have hsets : s.loc[ConLecheX86.Model.locSet s.localLog h sid s.lgen]?
       = l.decSet (l.set sid h) := by
     rw [← set_eq_locSet hr sid h]; exact hr.sets _ hlt
@@ -162,17 +162,17 @@ namespace LImg
 
 /-- The write lands inside the words: the set's four are all in range. -/
 theorem put_bound {l : LImg} (hok : LOK l) (sid h : Nat) : 4 * l.set sid h + 3 < l.ws.length := by
-  have hlg : l.lg ≤ 64 := Nat.le_trans hok.lg_le (by omega)
+  have hlg : l.lg ≤ 64 := Nat.le_trans hok.lg_le (by lia)
   have h1 : l.set sid h < 2 ^ l.lg := set_lt l hlg sid h
-  rw [hok.len]; omega
+  rw [hok.len]; lia
 
 /-- Way 0's key word after the write is the key. -/
 theorem word_put_key {l : LImg} (hok : LOK l) (sid h : Nat) (v : BitVec 64) :
     (l.put sid h v).word (4 * l.set sid h) = l.key sid h := by
   have hb := put_bound hok sid h
   simp only [LImg.put, LImg.word, List.getD_eq_getElem?_getD]
-  rw [List.getElem?_set_ne (show 4 * l.set sid h + 1 ≠ 4 * l.set sid h by omega),
-    List.getElem?_set_self (by simp only [List.length_set]; omega)]
+  rw [List.getElem?_set_ne (show 4 * l.set sid h + 1 ≠ 4 * l.set sid h by lia),
+    List.getElem?_set_self (by simp only [List.length_set]; lia)]
   simp
 
 /-- Way 0's value word after the write is the written word. -/
@@ -180,7 +180,7 @@ theorem word_put_val {l : LImg} (hok : LOK l) (sid h : Nat) (v : BitVec 64) :
     (l.put sid h v).word (4 * l.set sid h + 1) = v := by
   have hb := put_bound hok sid h
   simp only [LImg.put, LImg.word, List.getD_eq_getElem?_getD]
-  rw [List.getElem?_set_self (by simp only [List.length_set]; omega)]
+  rw [List.getElem?_set_self (by simp only [List.length_set]; lia)]
   simp
 
 /-- Way 1's key word after the write is way 0's old key word. -/
@@ -188,10 +188,10 @@ theorem word_put_old_key {l : LImg} (hok : LOK l) (sid h : Nat) (v : BitVec 64) 
     (l.put sid h v).word (4 * l.set sid h + 2) = l.word (4 * l.set sid h) := by
   have hb := put_bound hok sid h
   simp only [LImg.put, LImg.word, List.getD_eq_getElem?_getD]
-  rw [List.getElem?_set_ne (show 4 * l.set sid h + 1 ≠ 4 * l.set sid h + 2 by omega),
-    List.getElem?_set_ne (show 4 * l.set sid h ≠ 4 * l.set sid h + 2 by omega),
-    List.getElem?_set_ne (show 4 * l.set sid h + 3 ≠ 4 * l.set sid h + 2 by omega),
-    List.getElem?_set_self (by omega)]
+  rw [List.getElem?_set_ne (show 4 * l.set sid h + 1 ≠ 4 * l.set sid h + 2 by lia),
+    List.getElem?_set_ne (show 4 * l.set sid h ≠ 4 * l.set sid h + 2 by lia),
+    List.getElem?_set_ne (show 4 * l.set sid h + 3 ≠ 4 * l.set sid h + 2 by lia),
+    List.getElem?_set_self (by lia)]
   simp [LImg.word, List.getD_eq_getElem?_getD]
 
 /-- Way 1's value word after the write is way 0's old value word. -/
@@ -199,9 +199,9 @@ theorem word_put_old_val {l : LImg} (hok : LOK l) (sid h : Nat) (v : BitVec 64) 
     (l.put sid h v).word (4 * l.set sid h + 3) = l.word (4 * l.set sid h + 1) := by
   have hb := put_bound hok sid h
   simp only [LImg.put, LImg.word, List.getD_eq_getElem?_getD]
-  rw [List.getElem?_set_ne (show 4 * l.set sid h + 1 ≠ 4 * l.set sid h + 3 by omega),
-    List.getElem?_set_ne (show 4 * l.set sid h ≠ 4 * l.set sid h + 3 by omega),
-    List.getElem?_set_self (by simp only [List.length_set]; omega)]
+  rw [List.getElem?_set_ne (show 4 * l.set sid h + 1 ≠ 4 * l.set sid h + 3 by lia),
+    List.getElem?_set_ne (show 4 * l.set sid h ≠ 4 * l.set sid h + 3 by lia),
+    List.getElem?_set_self (by simp only [List.length_set]; lia)]
   simp [LImg.word, List.getD_eq_getElem?_getD]
 
 /-- Every word outside the key's four is untouched. -/
@@ -209,10 +209,10 @@ theorem word_put_ne (l : LImg) (sid h : Nat) (v : BitVec 64) {i : Nat}
     (hi : i < 4 * l.set sid h ∨ 4 * l.set sid h + 3 < i) :
     (l.put sid h v).word i = l.word i := by
   simp only [LImg.put, LImg.word, List.getD_eq_getElem?_getD]
-  rw [List.getElem?_set_ne (show 4 * l.set sid h + 1 ≠ i by omega),
-    List.getElem?_set_ne (show 4 * l.set sid h ≠ i by omega),
-    List.getElem?_set_ne (show 4 * l.set sid h + 3 ≠ i by omega),
-    List.getElem?_set_ne (show 4 * l.set sid h + 2 ≠ i by omega)]
+  rw [List.getElem?_set_ne (show 4 * l.set sid h + 1 ≠ i by lia),
+    List.getElem?_set_ne (show 4 * l.set sid h ≠ i by lia),
+    List.getElem?_set_ne (show 4 * l.set sid h + 3 ≠ i by lia),
+    List.getElem?_set_ne (show 4 * l.set sid h + 2 ≠ i by lia)]
 
 /-- **The written set, decoded**: way 0 is the new entry, way 1 is way 0 as it was. -/
 theorem decSet_put_self {l : LImg} (hok : LOK l) (sid h : Nat) (v : BitVec 64)
@@ -227,10 +227,10 @@ theorem decSet_put_self {l : LImg} (hok : LOK l) (sid h : Nat) (v : BitVec 64)
 theorem decSet_put_ne (l : LImg) (sid h : Nat) (v : BitVec 64) {j : Nat} (hj : j ≠ l.set sid h) :
     (l.put sid h v).decSet j = l.decSet j := by
   rw [LImg.decSet, LImg.decSet,
-    word_put_ne l sid h v (show 4 * j < 4 * l.set sid h ∨ 4 * l.set sid h + 3 < 4 * j by omega),
-    word_put_ne l sid h v (show 4 * j + 1 < 4 * l.set sid h ∨ 4 * l.set sid h + 3 < 4 * j + 1 by omega),
-    word_put_ne l sid h v (show 4 * j + 2 < 4 * l.set sid h ∨ 4 * l.set sid h + 3 < 4 * j + 2 by omega),
-    word_put_ne l sid h v (show 4 * j + 3 < 4 * l.set sid h ∨ 4 * l.set sid h + 3 < 4 * j + 3 by omega)]
+    word_put_ne l sid h v (show 4 * j < 4 * l.set sid h ∨ 4 * l.set sid h + 3 < 4 * j by lia),
+    word_put_ne l sid h v (show 4 * j + 1 < 4 * l.set sid h ∨ 4 * l.set sid h + 3 < 4 * j + 1 by lia),
+    word_put_ne l sid h v (show 4 * j + 2 < 4 * l.set sid h ∨ 4 * l.set sid h + 3 < 4 * j + 2 by lia),
+    word_put_ne l sid h v (show 4 * j + 3 < 4 * l.set sid h ∨ 4 * l.set sid h + 3 < 4 * j + 3 by lia)]
 
 end LImg
 
@@ -253,7 +253,7 @@ theorem wayOf_key {l : LImg} {s : RState} (hr : LocRel s l) {sid h : Nat} {q : B
 theorem putL {s : RState} {l : LImg} (hr : LocRel s l) {sid h : Nat} {q : BitVec 64} {v : Nat}
     (hh : h < 2 ^ 32) (hs : sid < 8) (hq : X86WP.Heap.fld q.toNat 0 32 = v) :
     LocRel (s.putLRaw sid h v) (l.put sid h q) := by
-  have hlg : l.lg ≤ 64 := Nat.le_trans hr.ok.lg_le (by omega)
+  have hlg : l.lg ≤ 64 := Nat.le_trans hr.ok.lg_le (by lia)
   have hlt : l.set sid h < 2 ^ l.lg := set_lt l hlg sid h
   have hidx : ConLecheX86.Model.locSet s.localLog h sid s.lgen = l.set sid h :=
     (set_eq_locSet hr sid h).symm
@@ -280,13 +280,13 @@ theorem putL {s : RState} {l : LImg} (hr : LocRel s l) {sid h : Nat} {q : BitVec
         LImg.decSet_put_self hr.ok sid h q hk, wayOf_key hr hh hs hq, ← hold, hidx]
       rfl
     · rw [ConLecheX86.Model.RState.putLRaw, Std.HashMap.getElem?_insert,
-        if_neg (by simp only [beq_iff_eq, hidx]; omega),
+        if_neg (by simp only [beq_iff_eq, hidx]; lia),
         LImg.decSet_put_ne l sid h q he]
       exact hr.sets j hj
   · intro j hj
     simp only [LImg.lg_put] at hj
     rw [ConLecheX86.Model.RState.putLRaw, Std.HashMap.getElem?_insert,
-      if_neg (by simp only [beq_iff_eq, hidx]; omega)]
+      if_neg (by simp only [beq_iff_eq, hidx]; lia)]
     exact hr.big j hj
 
 end ConLecheX86.Prove.Kept

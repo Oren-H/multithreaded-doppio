@@ -45,7 +45,7 @@ theorem im_any (r c0 c1 a0 a1 de cu re : BitVec 64) : imL r c0 c1 a0 a1 de cu re
   have e : anyL r = memRegion r 8 ∗ memRegion (r + 8#64) 8 ∗ memRegion (r + 16#64) 8 ∗ memRegion (r + 24#64) 8 ∗ memRegion (r + 32#64) 8 ∗ memRegion (r + 40#64) 8 ∗
       memRegion (r + 48#64) 8 ∗ memRegion (r + 56#64) 8 := by
     have st : ∀ o n, n ≤ 64 → memRegion (r + BitVec.ofNat 64 o) (8 + n) = memRegion (r + BitVec.ofNat 64 o) 8 ∗ memRegion (r + BitVec.ofNat 64 (o + 8)) n := fun o n h => by
-      rw [memRegion_split (r + BitVec.ofNat 64 o) 8 n (by omega), BitVec.add_assoc, ← BitVec.ofNat_add]
+      rw [memRegion_split (r + BitVec.ofNat 64 o) 8 n (by lia), BitVec.add_assoc, ← BitVec.ofNat_add]
     have z : r = r + BitVec.ofNat 64 0 := (BitVec.add_zero r).symm
     unfold anyL
     rw [show memRegion r 64 = memRegion (r + BitVec.ofNat 64 0) 64 by rw [← z], st 0 56 (by decide), st 8 48 (by decide), st 16 40 (by decide), st 24 32 (by decide), st 32 24 (by decide),
@@ -64,10 +64,10 @@ theorem lim_at (F : BitVec 64) : F + 241056#64 = At (F + 33096#64) 5199 := by un
 
 /-- The test for one more place. -/
 theorem lim_ult {F : BitVec 64} (hF : F.toNat + 241096 < 2 ^ 64) {i : Nat} (hi : i ≤ 5200) : (F + 241056#64).ult (At (F + 33096#64) i) = decide (5199 < i) := by
-  have hP : (F + 33096#64).toNat = F.toNat + 33096 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  have hP : (F + 33096#64).toNat = F.toNat + 33096 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   rw [lim_at]; unfold BitVec.ult
-  rw [At_toNat (by omega) (by omega), At_toNat (by omega) hi]
-  exact decide_eq_decide.mpr (by omega)
+  rw [At_toNat (by lia) (by lia), At_toNat (by lia) hi]
+  exact decide_eq_decide.mpr (by lia)
 
 /-! ## The locals of an `imax`, cell by cell -/
 
@@ -132,7 +132,7 @@ end
 
 /-- A list that is not at its end: the next piece, and the rest. -/
 theorem slice_head {st : Store} {f : Fr} {d : Nat} {σ : St} (h : StOK st f d σ) {i e : Nat} (hi : i < e) (he : e ≤ σ.pool.length) : σ.slice i e = pcAt f.W i :: σ.slice (i + 1) e := by
-  rw [slice_pcs h (by omega) he, slice_pcs h (by omega) he, show e - i = (e - (i + 1)) + 1 by omega, pcs_succ]
+  rw [slice_pcs h (by lia) he, slice_pcs h (by lia) he, show e - i = (e - (i + 1)) + 1 by lia, pcs_succ]
 
 /-- The conditions from the `m`th on. -/
 theorem drop_head {W : List (BitVec 64)} {s m : Nat} {D : List Piece} (h : pcs W s D.length = D) (hm : m < D.length) : D.drop m = pcAt W (s + m) :: D.drop (m + 1) := by
@@ -145,19 +145,19 @@ theorem drop_head {W : List (BitVec 64)} {s m : Nat} {D : List Piece} (h : pcs W
 variable [XHost]
 
 theorem stk {x : GoA} {d : Nat} {lo : BitVec 64} {t : MachineData} (h : Env x d lo t) : WrOK (bas t) 80 :=
-  (h.area.guard (slack := 72) (by have := h.room; omega)).2
+  (h.area.guard (slack := 72) (by have := h.room; lia)).2
 
 theorem area {x : GoA} {d : Nat} {lo : BitVec 64} {t : MachineData} (h : Env x d lo t) : StackArea lo (bas t - 8#64) ∧ lo.toNat + (80 * d + 72) ≤ (bas t).toNat := by
   have h1 := h.room
   have h2 := bas_toNat h1
-  refine ⟨?_, by omega⟩
-  rw [show bas t - 8#64 = t.regs.rsp.toBitVec - BitVec.ofNat 64 80 by unfold bas; bv_omega]
-  exact h.area.below (by omega)
+  refine ⟨?_, by lia⟩
+  rw [show bas t - 8#64 = t.regs.rsp.toBitVec - BitVec.ofNat 64 80 by unfold bas; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+  exact h.area.below (by lia)
 
 theorem pool_ok {x : GoA} {d : Nat} {lo : BitVec 64} {t : MachineData} (h : Env x d lo t) {W : List (BitVec 64)} (hl : W.length = 26000) : PoolOK (x.F + 33096#64) W := by
   have h1 := h.fr.top
-  have h2 : (x.F + 33096#64).toNat = x.F.toNat + 33096 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  exact ⟨hl, by omega, by omega, h.fr.wr.sub 33096 208000 (by decide)⟩
+  have h2 : (x.F + 33096#64).toNat = x.F.toNat + 33096 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  exact ⟨hl, by lia, by lia, h.fr.wr.sub 33096 208000 (by decide)⟩
 
 omit [XHost] in
 theorem live {x : GoA} {d : Nat} {t : MachineData} {f : Fr} {σ : St} {p p' b b' : Nat} {s s' : MachineData} {W' : List (BitVec 64)} (h : Live x d t f σ p b s)
@@ -200,47 +200,47 @@ theorem r_iCopy (f : Fr) (σ : St) (rc a : Nat × Nat) (D : List Piece) (j b : N
   rw [← hsp] at hrds
   by_cases hfull : σ.pool.length + D.length + j < 5200
   · have hlim : (x.F + 241056#64).ult s.regs.rcx.toBitVec = false := by
-      rw [hcx, lim_ult hE.fr.top (by omega)]; exact decide_eq_false (by omega)
+      rw [hcx, lim_ult hE.fr.top (by lia)]; exact decide_eq_false (by lia)
     by_cases hend : rc.1 + j < rc.2
     · have hne : s.regs.rax.toBitVec ≠ At (x.F + 33096#64) rc.2 := fun h => by
-        rw [hax, At_inj hPO.top (by omega) (by omega)] at h; omega
+        rw [hax, At_inj hPO.top (by lia) (by lia)] at h; lia
       obtain ⟨W1, W2, W3, W4, ⟨r0, w0⟩, ⟨r1, w1⟩, ⟨r2, w2⟩, ⟨r3, w3⟩, r4, w4⟩ := put_steps (W := f.W) (F := Rst x.F (bas t) x lo R ra t
         (imL (bas t) (At (x.F + 33096#64) rc.1) (At (x.F + 33096#64) rc.2) (At (x.F + 33096#64) a.1) (At (x.F + 33096#64) a.2)
-          (At (x.F + 33096#64) (σ.pool.length + D.length)) cu (At (x.F + 33096#64) (σ.pool.length + D.length))) f) hax hcx (by omega) (by omega) (by omega) (by omega)
+          (At (x.F + 33096#64) (σ.pool.length + D.length)) cu (At (x.F + 33096#64) (σ.pool.length + D.length))) f) hax hcx (by lia) (by lia) (by lia) (by lia)
       have w4 := w4 (f.W.getD (5 * (rc.1 + j) + 4) 0#64)
-      have hra := piece_rd (n := 5200) (RdOK.of_wr hPO.wr) hax (by omega)
-      have hwc := piece_wr (n := 5200) hPO.wr hcx (by omega)
+      have hra := piece_rd (n := 5200) (RdOK.of_wr hPO.wr) hax (by lia)
+      have hwc := piece_wr (n := 5200) hPO.wr hcx (by lia)
       generalize hQ : Rst x.F (bas t) x lo R ra t _ f = Q at *
       xrun hk
       · rename_i ha
         rw [hlim] at ha; exact absurd ha (by decide)
-      · have hj5 : j < 5200 := by omega
+      · have hj5 : j < 5200 := by lia
         have hsb : SameBelow (5 * (σ.pool.length + D.length + j)) f.W (putv f.W (rc.1 + j) (σ.pool.length + D.length + j) (f.W.getD (5 * (rc.1 + j) + 4) 0#64)) :=
           put5_below _ _ _ _ _ _ (Nat.le_refl _)
-        have hs0 : SameBelow (5 * σ.pool.length) f.W (putv f.W (rc.1 + j) (σ.pool.length + D.length + j) (f.W.getD (5 * (rc.1 + j) + 4) 0#64)) := ⟨hsb.1, fun i hi => hsb.2 i (by omega)⟩
+        have hs0 : SameBelow (5 * σ.pool.length) f.W (putv f.W (rc.1 + j) (σ.pool.length + D.length + j) (f.W.getD (5 * (rc.1 + j) + 4) 0#64)) := ⟨hsb.1, fun i hi => hsb.2 i (by lia)⟩
         xcut (.iCopy { f with W := putv f.W (rc.1 + j) (σ.pool.length + D.length + j) (f.W.getD (5 * (rc.1 + j) + 4) 0#64) } σ rc a D (j + 1) b cu)
-        · refine ⟨hE, live hL hs0 rfl rfl rfl rfl hL.df rfl hL.r12 hL.r13 hL.ble, hT, by omega, hD, by omega,
+        · refine ⟨hE, live hL hs0 rfl rfl rfl rfl hL.df rfl hL.r12 hL.r13 hL.ble, hT, by lia, hD, by lia,
             ?_, ?_, ?_, ?_, hrun⟩
           · show s.regs.rax.toBitVec + 40#64 = _
             rw [hax, At_succ]; rfl
           · show s.regs.rcx.toBitVec + 40#64 = _
             rw [hcx, At_succ]; rfl
-          · rw [hsb.pcs (by omega)]; exact hDW
+          · rw [hsb.pcs (by lia)]; exact hDW
           · show pcs (putv f.W (rc.1 + j) (σ.pool.length + D.length + j) _) (σ.pool.length + D.length) (j + 1) = pcs (putv f.W (rc.1 + j) (σ.pool.length + D.length + j) _) rc.1 (j + 1)
-            rw [hsb.pcs (f := rc.1) (m := j + 1) (by omega), pcs_last f.W rc.1 j]
+            rw [hsb.pcs (f := rc.1) (m := j + 1) (by lia), pcs_last f.W rc.1 j]
             unfold putv
             rw [pcs_put5, hCW]
             congr 2
-            exact pcAt_copy (by omega)
+            exact pcAt_copy (by lia)
         · show _ ⊨ BM x lo R ra t _ { f with W := putv f.W (rc.1 + j) (σ.pool.length + D.length + j) (f.W.getD (5 * (rc.1 + j) + 4) 0#64) }
           rw [BM_eq]
           show _ ⊨ _ ∗ Rst x.F (bas t) x lo R ra t _ f
           rw [hQ]; exact hm
         · show 20000 + (5200 - (j + 1)) < 20000 + (5200 - j)
-          omega
+          lia
     ·
-      have hje : j = rc.2 - rc.1 := by omega
-      have heq : s.regs.rax.toBitVec = At (x.F + 33096#64) rc.2 := by rw [hax]; congr 1; omega
+      have hje : j = rc.2 - rc.1 := by lia
+      have heq : s.regs.rax.toBitVec = At (x.F + 33096#64) rc.2 := by rw [hax]; congr 1; lia
       have w40 : ∀ v, MemWr (Satisfies (((x.F + 33096#64) ↦₆₄* f.W) ∗ Rst x.F (bas t) x lo R ra t (imL (bas t) (At (x.F + 33096#64) rc.1) (At (x.F + 33096#64) rc.2) (At (x.F + 33096#64) a.1)
           (At (x.F + 33096#64) a.2) (At (x.F + 33096#64) (σ.pool.length + D.length)) cu (At (x.F + 33096#64) (σ.pool.length + D.length))) f)) (s.regs.rsp.toBitVec + 40#64) .W64 v
           (Satisfies (((x.F + 33096#64) ↦₆₄* f.W) ∗ Rst x.F (bas t) x lo R ra t (imL (bas t) (At (x.F + 33096#64) rc.1) (At (x.F + 33096#64) rc.2) (At (x.F + 33096#64) a.1)
@@ -265,21 +265,21 @@ theorem r_iCopy (f : Fr) (σ : St) (rc a : Nat × Nat) (D : List Piece) (j b : N
         · show _ ⊨ BM x lo R ra t _ f
           rw [BM_eq, hsll, ← hcx, hQ']; exact hm
         · show 10000 + (D.length - 0) < 20000 + (5200 - j)
-          omega
+          lia
   ·
     have hlim : (x.F + 241056#64).ult s.regs.rcx.toBitVec = true := by
-      rw [hcx, lim_ult hE.fr.top (by omega)]; exact decide_eq_true (by omega)
+      rw [hcx, lim_ult hE.fr.top (by lia)]; exact decide_eq_true (by lia)
     have hsl := slice_length (σ := σ) (f := rc.1) hcin
     xstep 5
     · xcut (.fail f)
       · refine ⟨hE, ⟨hL.sp, hL.rbp, hL.r15, hL.r14, hL.df⟩, hL.st.lens, ?_⟩
-        have hno : ¬ σ.pool.length + D.length + (σ.slice rc.1 rc.2).length < 5200 := by omega
+        have hno : ¬ σ.pool.length + D.length + (σ.slice rc.1 rc.2).length < 5200 := by lia
         rw [hrun, kConds, ite_eq_right hno]
       · show _ ⊨ BM x lo R ra t (anyL (bas t)) f
         rw [← BM_eq] at hm
         exact Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left (im_any _ _ _ _ _ _ _ _)))) hm
       · show 0 < 20000 + (5200 - j)
-        omega
+        lia
     all_goals
       have ha : (x.F + 241056#64).ult s.regs.rcx.toBitVec = false := by assumption
       rw [hlim] at ha; exact absurd ha (by decide)
@@ -313,18 +313,18 @@ theorem r_iCond (hins : insC.Meets (Kraken.Labels.label! "lvl_nf_ins")) (f : Fr)
     (re := re) (W := f.W) hsp
   by_cases hfull : σ.pool.length + acc.length < 5200
   · have hlim : (x.F + 241056#64).ult (At (x.F + 33096#64) (σ.pool.length + acc.length)) = false := by
-      rw [lim_ult hE.fr.top (by omega)]; exact decide_eq_false (by omega)
+      rw [lim_ult hE.fr.top (by lia)]; exact decide_eq_false (by lia)
     by_cases hend : rc.1 + j < rc.2
     · have hne : At (x.F + 33096#64) (rc.1 + j) ≠ At (x.F + 33096#64) rc.2 := fun h => by
-        rw [At_inj hPO.top (by omega) (by omega)] at h; omega
+        rw [At_inj hPO.top (by lia) (by lia)] at h; lia
       obtain ⟨W1, W2, W3, W4, ⟨r0, w0⟩, ⟨r1, w1⟩, ⟨r2, w2⟩, ⟨r3, w3⟩, r4, w4⟩ := put_steps (W := f.W) (B := x.F + 33096#64) (i := rc.1 + j) (j := σ.pool.length + acc.length)
-        (F := Im x lo R ra t f rc a (At (x.F + 33096#64) (σ.pool.length + acc.length)) (At (x.F + 33096#64) (rc.1 + j)) re) rfl rfl (by omega) (by omega) (by omega) (by omega)
+        (F := Im x lo R ra t f rc a (At (x.F + 33096#64) (σ.pool.length + acc.length)) (At (x.F + 33096#64) (rc.1 + j)) re) rfl rfl (by lia) (by lia) (by lia) (by lia)
       have w4 := w4 0#64
-      have hW5 := pcAt_cond (W := f.W) (i := rc.1 + j) (e := σ.pool.length + acc.length) (by omega)
+      have hW5 := pcAt_cond (W := f.W) (i := rc.1 + j) (e := σ.pool.length + acc.length) (by lia)
       have hsb : SameBelow (5 * (σ.pool.length + acc.length)) f.W (putv f.W (rc.1 + j) (σ.pool.length + acc.length) 0#64) := put5_below _ _ _ _ _ _ (Nat.le_refl _)
       generalize putv f.W (rc.1 + j) (σ.pool.length + acc.length) 0#64 = W5 at w4 hW5 hsb
-      have hra := piece_rd (n := 5200) (RdOK.of_wr hPO.wr) (rfl : At (x.F + 33096#64) (rc.1 + j) = _) (by omega)
-      have hwc := piece_wr (n := 5200) hPO.wr (rfl : At (x.F + 33096#64) (σ.pool.length + acc.length) = _) (by omega)
+      have hra := piece_rd (n := 5200) (RdOK.of_wr hPO.wr) (rfl : At (x.F + 33096#64) (rc.1 + j) = _) (by lia)
+      have hwc := piece_wr (n := 5200) hPO.wr (rfl : At (x.F + 33096#64) (σ.pool.length + acc.length) = _) (by lia)
       have hcu5 := im_cu (x := x) (lo := lo) (R := R) (ra := ra) (t := t) (f := f) (c := rc) (a := a) (de := At (x.F + 33096#64) (σ.pool.length + acc.length)) (cu := At (x.F + 33096#64) (rc.1 + j))
         (re := re) (W := W5) hsp
       have hwcu := im_wcu (x := x) (lo := lo) (R := R) (ra := ra) (t := t) (f := f) (c := rc) (a := a) (de := At (x.F + 33096#64) (σ.pool.length + acc.length)) (cu := At (x.F + 33096#64) (rc.1 + j))
@@ -342,7 +342,7 @@ theorem r_iCond (hins : insC.Meets (Kraken.Labels.label! "lvl_nf_ins")) (f : Fr)
         · show _ ⊢ memRegion lo (s.regs.rsp.toBitVec.toNat - lo.toNat) ∗ _
           rw [hsp, im_ins]; exact entails_refl _
         · show lo.toNat + 8 + 8 ≤ s.regs.rsp.toBitVec.toNat
-          rw [hsp]; omega
+          rw [hsp]; lia
         · exact ⟨pool_ok hE hl5, hL.r12, rfl, hfull, hL.r13⟩
         · intro W6 s' hres
           obtain ⟨g12, gsb, hres⟩ := hres
@@ -353,7 +353,7 @@ theorem r_iCond (hins : insC.Meets (Kraken.Labels.label! "lvl_nf_ins")) (f : Fr)
             | none => s'.regs.rax.toBitVec = 0#64
             | some (M, b') => s'.regs.rax.toBitVec = At (x.F + 33096#64) (σ.pool.length + M.length) ∧ s'.regs.r13.toBitVec.toNat = b' ∧ M.length ≤ acc.length + 1 ∧
                 pcs W6 σ.pool.length M.length = M := hres
-          have hs5 : SameBelow (5 * σ.pool.length) f.W W5 := ⟨hsb.1, fun i hi => hsb.2 i (by omega)⟩
+          have hs5 : SameBelow (5 * σ.pool.length) f.W W5 := ⟨hsb.1, fun i hi => hsb.2 i (by lia)⟩
           have hs6 : SameBelow (5 * σ.pool.length) f.W W6 := hs5.trans gsb (Nat.le_refl _)
           have e : memRegion lo (s.regs.rsp.toBitVec.toNat - lo.toNat) ∗ (((x.F + 33096#64) ↦₆₄* W6) ∗ (Limits x.F ∗ ImG x R ra t f rc a (At (x.F + 33096#64) (σ.pool.length + acc.length))
               (At (x.F + 33096#64) (rc.1 + j) + 40#64) re)) = ((x.F + 33096#64) ↦₆₄* W6) ∗ Im x lo R ra t f rc a (At (x.F + 33096#64) (σ.pool.length + acc.length))
@@ -377,24 +377,24 @@ theorem r_iCond (hins : insC.Meets (Kraken.Labels.label! "lvl_nf_ins")) (f : Fr)
               rw [← im_BM] at hm
               exact Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left (im_any _ _ _ _ _ _ _ _)))) hm
             · show 0 < 30000 + (5200 - j)
-              omega
+              lia
           | some q =>
             obtain ⟨M, b'⟩ := q
             rw [hi] at hres
             obtain ⟨g0, g13, gl, gM⟩ := hres
-            have hne0' : s'.regs.rax.toBitVec ≠ 0#64 := by rw [g0]; exact At_ne_zero hPO.pos hPO.top (by omega)
+            have hne0' : s'.regs.rax.toBitVec ≠ 0#64 := by rw [g0]; exact At_ne_zero hPO.pos hPO.top (by lia)
             obtain ⟨k1, k2, k3, -⟩ := ins_ok hi
             xrun hk
             xcut (.iCond { f with W := W6 } σ rc a M (j + 1) b' re)
-            · refine ⟨hE, live hL hs6 rfl rfl rfl rfl rfl rfl (by show s'.regs.r12.toBitVec = _; rw [g12]; exact hL.r12) g13 (Nat.le_trans k3 hL.ble), hT, by omega, Or.inl k1, by omega, gM, ?_⟩
+            · refine ⟨hE, live hL hs6 rfl rfl rfl rfl rfl rfl (by show s'.regs.r12.toBitVec = _; rw [g12]; exact hL.r12) g13 (Nat.le_trans k3 hL.ble), hT, by lia, Or.inl k1, by lia, gM, ?_⟩
               rw [hrun, hhd, conds_cons hfull, hi]
               rfl
             · show _ ⊨ BM x lo R ra t _ { f with W := W6 }
               rw [im_BM, ← g0, show rc.1 + (j + 1) = rc.1 + j + 1 from rfl, ← At_succ]; exact hm
             · show 30000 + (5200 - (j + 1)) < 30000 + (5200 - j)
-              omega
+              lia
     ·
-      have hje : rc.1 + j = rc.2 := by omega
+      have hje : rc.1 + j = rc.2 := by lia
       have hw := im_wre (x := x) (lo := lo) (R := R) (ra := ra) (t := t) (f := f) (c := rc) (a := a) (de := At (x.F + 33096#64) (σ.pool.length + acc.length)) (cu := At (x.F + 33096#64) (rc.1 + j))
         (re := re) (W := f.W) hsp (At (x.F + 33096#64) (σ.pool.length + acc.length))
       have hc0 := im_c0 (x := x) (lo := lo) (R := R) (ra := ra) (t := t) (f := f) (c := rc) (a := a) (de := At (x.F + 33096#64) (σ.pool.length + acc.length)) (cu := At (x.F + 33096#64) (rc.1 + j))
@@ -404,15 +404,15 @@ theorem r_iCond (hins : insC.Meets (Kraken.Labels.label! "lvl_nf_ins")) (f : Fr)
       · rename_i ha
         rw [hlim] at ha; exact absurd ha (by decide)
       · xcut (.iCopy f σ rc a acc 0 b (At (x.F + 33096#64) (rc.1 + j)))
-        · refine ⟨hE, live hL (SameBelow.refl _ _) rfl rfl rfl rfl hL.df rfl hL.r12 hL.r13 hL.ble, hT, by omega, hne0.resolve_right hend, by omega, rfl, rfl, hAW, rfl, ?_⟩
+        · refine ⟨hE, live hL (SameBelow.refl _ _) rfl rfl rfl rfl hL.df rfl hL.r12 hL.r13 hL.ble, hT, by lia, hne0.resolve_right hend, by lia, rfl, rfl, hAW, rfl, ?_⟩
           rw [hrun, hje, slice_nil, conds_nil, ite_eq_left hfull]
         · show _ ⊨ BM x lo R ra t _ { f with W := f.W }
           rw [im_BM]; exact hm
         · show 20000 + (5200 - 0) < 30000 + (5200 - j)
-          omega
+          lia
   ·
     have hlim : (x.F + 241056#64).ult (At (x.F + 33096#64) (σ.pool.length + acc.length)) = true := by
-      rw [lim_ult hE.fr.top (by omega)]; exact decide_eq_true (by omega)
+      rw [lim_ult hE.fr.top (by lia)]; exact decide_eq_true (by lia)
     xstep 7
     · xcut (.fail f)
       · refine ⟨hE, ⟨hL.sp, hL.rbp, hL.r15, hL.r14, hL.df⟩, hL.st.lens, ?_⟩
@@ -421,7 +421,7 @@ theorem r_iCond (hins : insC.Meets (Kraken.Labels.label! "lvl_nf_ins")) (f : Fr)
         rw [← im_BM] at hm
         exact Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left (im_any _ _ _ _ _ _ _ _)))) hm
       · show 0 < 30000 + (5200 - j)
-        omega
+        lia
     all_goals
       have ha : (x.F + 241056#64).ult (At (x.F + 33096#64) (σ.pool.length + acc.length)) = false := by assumption
       rw [hlim] at ha; exact absurd ha (by decide)
@@ -458,8 +458,8 @@ theorem r_iEach (hadd : addC.Meets (Kraken.Labels.label! "lvl_nf_add")) (f : Fr)
   · show _ ⊢ memRegion lo (s.regs.rsp.toBitVec.toNat - lo.toNat) ∗ _
     rw [hsp, im_add]; exact entails_refl _
   · show lo.toNat + 56 + 8 ≤ s.regs.rsp.toBitVec.toNat
-    rw [hsp]; omega
-  · exact ⟨hE.fr, hlen, hbp, rfl, rfl, rfl, rfl, hL.r12, by dsimp only; omega, hT.a, by dsimp only; omega, fun j hj => by cases hj; dsimp only; omega, hL.r13⟩
+    rw [hsp]; lia
+  · exact ⟨hE.fr, hlen, hbp, rfl, rfl, rfl, rfl, hL.r12, by dsimp only; lia, hT.a, by dsimp only; lia, fun j hj => by cases hj; dsimp only; lia, hL.r13⟩
   · intro W6 s' hres
     obtain ⟨g12, gsb, hres⟩ := hres
     have g12 : s'.regs.r12 = s.regs.r12 := g12
@@ -469,7 +469,7 @@ theorem r_iEach (hadd : addC.Meets (Kraken.Labels.label! "lvl_nf_add")) (f : Fr)
       | some (M, b') => s'.regs.rax.toBitVec = At (x.F + 33096#64) (σ.pool.length + D.length + M.length) ∧ s'.regs.r13.toBitVec.toNat = b' ∧ σ.pool.length + D.length + M.length < 5200 ∧
           pcs W6 (σ.pool.length + D.length) M.length = M := hres
     rw [hAW, ← hsl] at hres
-    have hs6 : SameBelow (5 * σ.pool.length) f.W W6 := ⟨gsb.1, fun i hi => gsb.2 i (by omega)⟩
+    have hs6 : SameBelow (5 * σ.pool.length) f.W W6 := ⟨gsb.1, fun i hi => gsb.2 i (by lia)⟩
     have hDW6 : pcs W6 σ.pool.length D.length = D := by rw [gsb.pcs (Nat.le_refl _)]; exact hDW
     have e : memRegion lo (s.regs.rsp.toBitVec.toNat - lo.toNat) ∗ ((Limits x.F ∗ ((x.F + 33096#64) ↦₆₄* W6)) ∗ ImG x R ra t f rc a (At (x.F + 33096#64) (σ.pool.length + D.length))
         (At (x.F + 33096#64) (σ.pool.length + D.length + acc.length)) (At (x.F + 33096#64) (σ.pool.length + D.length))) = ((x.F + 33096#64) ↦₆₄* W6) ∗
@@ -498,36 +498,36 @@ theorem r_iEach (hadd : addC.Meets (Kraken.Labels.label! "lvl_nf_add")) (f : Fr)
         rw [← im_BM] at hm
         exact Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left (im_any _ _ _ _ _ _ _ _)))) hm
       · show 0 < 10000 + (D.length - i)
-        omega
+        lia
     | some q =>
       obtain ⟨M, b'⟩ := q
       rw [ha] at hres
       obtain ⟨g0, g13, gl, gM⟩ := hres
-      have hne0' : s'.regs.rax.toBitVec ≠ 0#64 := by rw [g0]; exact At_ne_zero hPO.pos hPO.top (by omega)
+      have hne0' : s'.regs.rax.toBitVec ≠ 0#64 := by rw [g0]; exact At_ne_zero hPO.pos hPO.top (by lia)
       have hb' := (addL_ok ha (by rw [← hAW]; exact fit_pcs _ _ _) (by rw [hsl]; exact fit_pcs _ _ _)).2.1
       have h12 : s'.regs.r12.toBitVec + 40#64 = At (x.F + 33096#64) (σ.pool.length + (i + 1)) := by rw [g12, hL.r12, At_succ]; rfl
       have hq : s'.regs.r12.toBitVec + 40#64 = At (x.F + 33096#64) (σ.pool.length + D.length) ↔ i + 1 = D.length := by
-        rw [h12, At_inj hPO.top (by omega) (by omega)]; omega
+        rw [h12, At_inj hPO.top (by lia) (by lia)]; lia
       xrun hk
       ·
         rename_i hc
         have hlt : i + 1 < D.length := by
           have : ¬ i + 1 = D.length := fun h => by rw [hq.mpr h] at hc; simp at hc
-          omega
+          lia
         xcut (.iEach { f with W := W6 } σ rc a D M (i + 1) b')
         · refine ⟨hE, live hL hs6 rfl rfl rfl rfl rfl rfl h12 g13 (Nat.le_trans hb' hL.ble), hT, hlt, gl, hDW6, gM, ?_⟩
           rw [hrun, hdr, each_cons, ha]
         · show _ ⊨ BM x lo R ra t _ { f with W := W6 }
           rw [im_BM, ← g0]; exact hm
         · show 10000 + (D.length - (i + 1)) < 10000 + (D.length - i)
-          omega
+          lia
       ·
         rename_i hc
         have hi1 : i + 1 = D.length := hq.mp hc
         have hN : pcs W6 σ.pool.length (D ++ M).length = D ++ M := by rw [List.length_append, pcs_append, hDW6, gM]
-        have hNl : σ.pool.length + (D ++ M).length ≤ 5200 := by rw [List.length_append]; omega
+        have hNl : σ.pool.length + (D ++ M).length ≤ 5200 := by rw [List.length_append]; lia
         have hfit : ∀ p ∈ D ++ M, p.Fit := by rw [← hN]; exact fit_pcs _ _ _
-        have hpl : (σ.pool ++ (D ++ M)).length = σ.pool.length + D.length + M.length := by rw [List.length_append, List.length_append]; omega
+        have hpl : (σ.pool ++ (D ++ M)).length = σ.pool.length + D.length + M.length := by rw [List.length_append, List.length_append]; lia
         xcut (.keep { f with W := W6 } { σ with pool := σ.pool ++ (D ++ M), b := b' } (σ.pool.length + D.length, σ.pool.length + D.length + M.length))
         · refine ⟨hE, ⟨⟨hL.sp, hL.rbp, hL.r15, hL.r14, rfl⟩, hL.rbx, ?_, g13, Nat.le_trans hb' hL.ble, ?_, Nf.Ok.grow hL.ok hfit hNl (Nat.le_trans hb' hL.ble), hL.new⟩, Nat.le_add_right _ _,
             ?_, ⟨rfl, g0⟩, ?_⟩
@@ -543,7 +543,7 @@ theorem r_iEach (hadd : addC.Meets (Kraken.Labels.label! "lvl_nf_add")) (f : Fr)
           rw [← im_BM] at hm
           exact Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left (im_any _ _ _ _ _ _ _ _)))) hm
         · show 5000 < 10000 + (D.length - i)
-          omega
+          lia
 
 end
 end ConLecheX86.F2.Prove.Lvl.Nf.Imax

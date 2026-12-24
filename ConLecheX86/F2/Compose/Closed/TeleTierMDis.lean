@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Closed.TeleTierM
 import ConLecheX86.F2.Prove.F11.G2.Tele
@@ -23,9 +23,9 @@ namespace ConLecheX86.F2.Compose.Closed.TeleTierMDis
 
 /-- **`ib_check_tele` at `TierM.tierOfM M V`, for every rodata `ro`**, no named hypothesis left. -/
 theorem ib_check_tele_tierOfM_dis {ro : Program} (M : LMap) (V : Views)
-    (F : ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro],
+    (F : ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ro],
       ConLecheX86.F2.Compose.KnotM.KnotFnsM M V.WL) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro] {k : Nat},
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ro] {k : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.ib_check_tele k →
       ∀ nd : Nat, ConLecheX86.F2.Prove.F9.Arms.ccvNeed ≤ nd →
         (ConLecheX86.F2.Prove.F11.G2.teleC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nd).Meets 0

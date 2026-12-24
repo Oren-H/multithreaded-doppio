@@ -55,16 +55,16 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.co
       have h2 := hsl'
       have h3 := hwb
       simp only [aWords, kWords] at h2 h3
-      omega
+      lia
     have hA0N : A0.toNat = x.wbase.toNat + 16 * eIx s := by
       rw [← hA0e, BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by decide : 4194304 < 2 ^ 64), hrcN,
         Nat.mod_eq_of_lt hb]
     obtain ⟨ho0, ho8, ho12⟩ := il_slot_offs hA0N hwb hsl'
     rw [← hrc]
     clear hA0e hrcN hb
-    have hrd0 : RdOK A0 8 := RdOK.within_wr hwacc' (by omega)
-    have hrd8 : RdOK (A0 + 8#64) 4 := RdOK.within_wr hwacc' (by omega)
-    have hrd12 : RdOK (A0 + 12#64) 4 := RdOK.within_wr hwacc' (by omega)
+    have hrd0 : RdOK A0 8 := RdOK.within_wr hwacc' (by lia)
+    have hrd8 : RdOK (A0 + 8#64) 4 := RdOK.within_wr hwacc' (by lia)
+    have hrd12 : RdOK (A0 + 12#64) 4 := RdOK.within_wr hwacc' (by lia)
     have hrd := il_ret_rd hstk
     as_aux_lemma =>
       xrun hk
@@ -83,13 +83,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.co
       ·
         have hk1 : x.ws.getD ((A0 - x.wbase).toNat / 8) 0#64 = eKey s := by assumption
         have hg1 : BitVec.setWidth 32 (x.ws.getD ((A0 + 8#64 - x.wbase).toNat / 8) 0#64) = x.gen.own := by assumption
-        rw [ho0, show 16 * eIx s / 8 = 2 * eIx s by omega] at hk1
-        rw [ho8, show (16 * eIx s + 8) / 8 = 2 * eIx s + 1 by omega] at hg1
+        rw [ho0, show 16 * eIx s / 8 = 2 * eIx s by lia] at hk1
+        rw [ho8, show (16 * eIx s + 8) / 8 = 2 * eIx s + 1 by lia] at hg1
         have hst := e_hit hmo hrdi hk1 hg1
         have hls : LS.OK x s.regs.r14.toBitVec (LS.ofArgs x) := LS.OK.ofArgs hok hvok hvacc hwl hmo hsl
         as_aux_lemma =>
           xend
-          refine go_ret (by simp) hdf ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl, rfl⟩ (by omega) ?_
+          refine go_ret (by simp) hdf ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl, rfl⟩ (by lia) ?_
           refine SepProp.Satisfies.mono (SepProp.sepConj_mono_right (SepProp.sepConj_mono_right
             (SepProp.sepConj_mono_left (post_of (ls := LS.ofArgs x) (by rw [il_res_read_at ho12]; exact hst) hls)))) ?_
           simp only [LSCells, LS.ofArgs, ILCells, ILRange, StoreCells2, HotCellsApp2, HotCells]
@@ -123,7 +123,7 @@ theorem r_bvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
   obtain ⟨hok, hvok, hrdi, hdec, hcut, htop, hcs, hwl, hwb, hmo, hsl, hlim48, hlimr⟩ := id hargs
   obtain ⟨hacc, hvacc, hwacc, hracc⟩ := id hacc0
   xrun hk
-  refine ConLecheX86.F2.Prove.F7.IotaB.ISpine.exitS_tail hgo (x := x) (R := R) (ra := ra) (by omega) ?_ ?_ hdf ?_ ?_ ?_ ?_
+  refine ConLecheX86.F2.Prove.F7.IotaB.ISpine.exitS_tail hgo (x := x) (R := R) (ra := ra) (by lia) ?_ ?_ hdf ?_ ?_ ?_ ?_
   · show _ ⊢ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 dd) dd ∗
       ((StoreCells2 s.regs.r15.toBitVec s.regs.r14.toBitVec x.img ∗ V.cells s.regs.r14.toBitVec x.vi ∗
         ILCells s.regs.r14.toBitVec x.lim x.gen x.wbase x.ws ∗ ILRange s.regs.r14.toBitVec x.top x.cs) ∗ R)

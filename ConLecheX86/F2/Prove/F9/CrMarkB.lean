@@ -62,7 +62,7 @@ theorem crJB_lt (key : BitVec 64) : 2 * crJB key + 1 < aWords := by
   have hs := slotOf_lt key
   unfold crJB kslot crKind at *
   simp only [kSlots, aWords, kWords] at *
-  omega
+  lia
 
 /-- `y &&& -16` is `y` rounded down to 16. -/
 theorem and_m16_toNatB (y : BitVec 64) : (y &&& 18446744073709551600#64).toNat = 16 * (y.toNat / 16) := by
@@ -70,7 +70,7 @@ theorem and_m16_toNatB (y : BitVec 64) : (y &&& 18446744073709551600#64).toNat =
   have hm : (18446744073709551600#64).toNat = (2 ^ 60 - 1) <<< 4 := by decide
   rw [hm, ConLecheX86.Prove.Store.and_mask]
   have := y.isLt
-  omega
+  lia
 
 /-- The text's slot offset `((HC * key) >> 44) & -16` is `16 * slotOf key`. -/
 theorem off5B (key : BitVec 64) :
@@ -90,7 +90,7 @@ theorem slot_eq5B (A key : BitVec 64) :
   unfold crSlotB crJB kslot crKind at *
   simp only [kSlots, aWords, kWords] at *
   rw [BitVec.toNat_add, BitVec.toNat_add, BitVec.toNat_add, e1, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem slot_eq5cB (A key : BitVec 64) :
     (A + 5242880#64) + ((11400714819323198485#64 * key) >>> 44 &&& 18446744073709551600#64) = crSlotB A key := by
@@ -103,7 +103,7 @@ theorem slot_in5B (A key : BitVec 64) :
   unfold crSlotB
   rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]
   simp only [aWords, kWords] at *
-  constructor <;> omega
+  constructor <;> lia
 
 /-! ## The slot as two 8-byte cells -/
 
@@ -120,12 +120,12 @@ theorem split5B (A : BitVec 64) (ws : List (BitVec 64)) (key : BitVec 64) (hl : 
     (A ↦₆₄* ws) = (crSlotB A key ↦₆₄ ws.getD (2 * crJB key) 0#64) ∗
       (((crSlotB A key + 8#64) ↦₆₄ ws.getD (2 * crJB key + 1) 0#64) ∗ Rest5B A ws key) := by
   have hj := crJB_lt key
-  rw [ConLecheX86.Prove.Store.words_cell A ws (2 * crJB key) (by omega)]
+  rw [ConLecheX86.Prove.Store.words_cell A ws (2 * crJB key) (by lia)]
   have e : A + BitVec.ofNat 64 (8 * (2 * crJB key)) = crSlotB A key := by
-    unfold crSlotB; rw [show 8 * (2 * crJB key) = 16 * crJB key by omega]
-  rw [e, drop_cons5B (show 2 * crJB key + 1 < ws.length by omega), pointsToWords64_cons]
+    unfold crSlotB; rw [show 8 * (2 * crJB key) = 16 * crJB key by lia]
+  rw [e, drop_cons5B (show 2 * crJB key + 1 < ws.length by lia), pointsToWords64_cons]
   have e16 : crSlotB A key + 8#64 + 8#64 = crSlotB A key + 16#64 := by rw [BitVec.add_assoc]; rfl
-  rw [e16, show 2 * crJB key + 1 + 1 = 2 * crJB key + 2 by omega]
+  rw [e16, show 2 * crJB key + 1 + 1 = 2 * crJB key + 2 by lia]
   unfold Rest5B
   rw [sepConj_left_comm (A ↦₆₄* ws.take (2 * crJB key))]
 
@@ -135,19 +135,19 @@ theorem take_set_ge5B {α : Type} (l : List α) {i n : Nat} (h : n ≤ i) (v : �
   intro m h1 h2
   simp only [List.length_take, List.length_set] at h1
   simp only [List.getElem_take, List.getElem_set]
-  split <;> first | omega | rfl
+  split <;> first | lia | rfl
 
 theorem drop_set_lt5B {α : Type} (l : List α) {i n : Nat} (h : i < n) (v : α) :
     (l.set i v).drop n = l.drop n := by
   apply List.ext_getElem (by simp only [List.length_drop, List.length_set])
   intro m h1 h2
   simp only [List.getElem_drop, List.getElem_set]
-  split <;> first | omega | rfl
+  split <;> first | lia | rfl
 
 theorem rest5_setB (A : BitVec 64) (ws : List (BitVec 64)) (key k W : BitVec 64) :
     Rest5B A ((ws.set (2 * crJB key) k).set (2 * crJB key + 1) W) key = Rest5B A ws key := by
   unfold Rest5B
-  rw [take_set_ge5B _ (by omega), take_set_ge5B _ (by omega), drop_set_lt5B _ (by omega), drop_set_lt5B _ (by omega)]
+  rw [take_set_ge5B _ (by lia), take_set_ge5B _ (by lia), drop_set_lt5B _ (by lia), drop_set_lt5B _ (by lia)]
 
 /-- **The text's two stores folded back**: the slot's cells after the stores, with the rest, are the area with
 the two words set. -/
@@ -159,9 +159,9 @@ theorem join5B (A : BitVec 64) (ws : List (BitVec 64)) (key : BitVec 64) (hl : w
   have hl' : ((ws.set (2 * crJB key) k).set (2 * crJB key + 1) W).length = aWords := by
     simp only [List.length_set]; exact hl
   have g0 : ((ws.set (2 * crJB key) k).set (2 * crJB key + 1) W).getD (2 * crJB key) 0#64 = k := by
-    rw [Walk.getD_set_ne _ _ _ (by omega), Walk.getD_set_same _ _ _ (by omega)]
+    rw [Walk.getD_set_ne _ _ _ (by lia), Walk.getD_set_same _ _ _ (by lia)]
   have g1 : ((ws.set (2 * crJB key) k).set (2 * crJB key + 1) W).getD (2 * crJB key + 1) 0#64 = W := by
-    rw [Walk.getD_set_same _ _ _ (by rw [List.length_set]; omega)]
+    rw [Walk.getD_set_same _ _ _ (by rw [List.length_set]; lia)]
   rw [split5B A _ key hl', rest5_setB, g0, g1]
 
 /-! ## The hit and the put -/
@@ -174,9 +174,9 @@ theorem put5fB {ans : Handle → Option Bool} {x : CArgs} {aws : List (BitVec 64
     AOKf ans x ((aws.set (2 * crJB key) key).set (2 * crJB key + 1) W) f := by
   obtain ⟨⟨hl, hm, hs, hlive⟩, hf⟩ := hok
   have hj := crJB_lt key
-  rw [put2_eq aws (crJB key) key W (by omega), hlo, hhi]
+  rw [put2_eq aws (crJB key) key W (by lia), hlo, hhi]
   exact ⟨⟨by rw [length_wPut]; exact hl, memo_put hm hl (by decide) (slotOf_lt key) hkey,
-    stamps_put hs _ (by omega) _ _,
+    stamps_put hs _ (by lia) _ _,
     fun k hk hne => LiveFrom.put_ne (hlive k hk hne) hne (slotOf_lt key) _ _ _⟩, hf⟩
 
 variable [XHost]
@@ -193,17 +193,17 @@ theorem r_markB {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) 
   have h14s : s.regs.r14.toBitVec = x.S := by rw [h141]; exact h14
   have hbxs : s.regs.rbx.toBitVec = x.A + 5242880#64 := by rw [hbx1]; exact hbx
   have hrsp := t.regs.rsp.toBitVec.isLt
-  have hlo8 : x.lo.toNat + 8 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have hlo8 : x.lo.toNat + 8 ≤ t.regs.rsp.toBitVec.toNat := by lia
   have hlen : aws.length = aWords := haok.1.1
   have hkey : ans s.regs.rbp.toBitVec.toNat = some true := by rw [hbp]; exact hans
-  have e0 : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 8#64 := by rw [hrs]; bv_omega
+  have e0 : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 8#64 := by rw [hrs]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e1 : t.regs.rsp.toBitVec - 8#64 = s.regs.rsp.toBitVec := hrs.symm
   have hW : WrOK s.regs.rsp.toBitVec 16 := by
-    have := (StackArea.guard (slack := 8) hsa (by omega)).2
+    have := (StackArea.guard (slack := 8) hsa (by lia)).2
     rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 8 = s.regs.rsp.toBitVec from e1] at this; exact this
   have hR : RdOK s.regs.rsp.toBitVec 16 := RdOK.of_wr hW
   have hin := slot_in5B x.A s.regs.rbp.toBitVec
-  have hWs : WrOK (crSlotB x.A s.regs.rbp.toBitVec) 16 := hwA.within (by rw [hin.1]; omega)
+  have hWs : WrOK (crSlotB x.A s.regs.rbp.toBitVec) 16 := hwA.within (by rw [hin.1]; lia)
   have hWs8 : WrOK (crSlotB x.A s.regs.rbp.toBitVec + 8#64) 8 :=
     hWs.within (by rw [X86WP.bv_add_sub_cancel_left]; decide)
   have hWG : WrOK (s.regs.r14.toBitVec + 532#64) 4 := by rw [h14s]; exact hwG
@@ -238,7 +238,7 @@ theorem r_markB {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) 
   have hput := put5fB haok s.regs.rbp.toBitVec hkey (4294967296#64 ||| BitVec.setWidth 64 x.gen)
     (ConLecheX86.Prove.F9.Lp.stamp_lo' x.gen) (ConLecheX86.Prove.F9.Lp.stamp_hi' x.gen)
   refine cr_ret1 (b := true) hlo8 ?_ ?_ ?_ ?_ hput hans ?_ hm2
-  · xnormt; rw [← hxv1, e0]; bv_omega
+  · xnormt; rw [← hxv1, e0]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · xn5F hdf
   · refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
     · xn5F hbx1

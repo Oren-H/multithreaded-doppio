@@ -190,7 +190,7 @@ theorem pow2_of_bits {w : BitVec 64} {c : Nat} (hc : c < 64) (h0 : w >>> c ≠ 0
       · simpa using hb
       · have := congrArg (fun v : BitVec 64 => v.getLsbD (i - 1)) h1
         simp only [BitVec.getLsbD_ushiftRight] at this
-        rw [show c + i = c + 1 + (i - 1) by omega]; simpa using this
+        rw [show c + i = c + 1 + (i - 1) by lia]; simpa using this
     · rfl
   have hge : 2 ^ c ≤ w.toNat := Nat.ge_two_pow_of_testBit (by simpa [BitVec.getLsbD] using hbc)
   have hlt : w.toNat < 2 ^ (c + 1) := by
@@ -200,18 +200,18 @@ theorem pow2_of_bits {w : BitVec 64} {c : Nat} (hc : c < 64) (h0 : w >>> c ≠ 0
   rcases Nat.lt_or_ge (2 ^ c) w.toNat with hgt | hle
   · exfalso
     have hp : (w - 1#64).toNat = w.toNat - 1 := by
-      rw [BitVec.toNat_sub_of_le (by rw [BitVec.le_def]; show 1 ≤ _; omega)]; rfl
+      rw [BitVec.toNat_sub_of_le (by rw [BitVec.le_def]; show 1 ≤ _; lia)]; rfl
     have hb2 : (w - 1#64).getLsbD c = true := by
       show Nat.testBit _ c = true
       rw [hp]
       have hq : (w.toNat - 1) / 2 ^ c = 1 := by
         rw [Nat.pow_succ] at hlt
-        exact Nat.div_eq_of_lt_le (by omega) (by omega)
+        exact Nat.div_eq_of_lt_le (by lia) (by lia)
       rw [Nat.testBit_eq_decide_div_mod_eq, hq]; rfl
     have := congrArg (fun v : BitVec 64 => v.getLsbD c) h2
     simp only [BitVec.getLsbD_and, hbc, hb2] at this
     simp at this
-  · omega
+  · lia
 
 omit [XHost] in
 /-- A single canonical limb is not zero. -/
@@ -233,7 +233,7 @@ theorem slice_rd {B : BitVec 64} {us : List (BitVec 32)} {i k : Nat} (hB : X86WP
     X86WP.RdOK (B + BitVec.ofNat 64 (4 * i)) (8 * (View.limbsAt us i k).length) :=
   X86WP.RdOK.within hB (by
     rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat, View.limbsAt_length]
-    omega)
+    lia)
 
 omit [XHost] in
 theorem slice_len {us : List (BitVec 32)} {i k : Nat} (_hik : i + 2 * k ≤ us.length) :
@@ -307,7 +307,7 @@ theorem post_same {x : Args} {t s : MachineData} (hargs : ArgsP x) (hop : x.op =
   have htop : @LT.lt Nat _ x.h1 x.st.top := lt_top_of_nodes hok.wf hent
   have hle := hok.wf.top_le
   have hcap := hok.wf.cap_le
-  have hr : s.regs.rax.toBitVec.toNat = x.h1 := by rw [hrax, BitVec.toNat_ofNat]; omega
+  have hr : s.regs.rax.toBitVec.toNat = x.h1 := by rw [hrax, BitVec.toNat_ofNat]; lia
   refine entails_trans ?_ (post_made_at (o := x.lsp) href rfl)
   refine sepConj_mono_left (sepConj_mono_left ?_)
   rw [litMade_of_mod0 hmz, litPadAt_of_mod0 hmz, Store.mkNatLit2, Store.internE2, intern2_of_node hok.wf2 hn1]
@@ -315,10 +315,10 @@ theorem post_same {x : Args} {t s : MachineData} (hargs : ArgsP x) (hop : x.op =
   refine ex3_intro x.st x.img x.g (pure_intro ⟨by rw [hr], hok, hgen, hpay, Grow2.refl _, rfl, rfl, ?_, ?_⟩)
   · intro w _ h
     rw [hok.top, hr] at h
-    omega
+    lia
   · intro h
     rw [hok.top, hr] at h
-    omega
+    lia
 
 omit [XHost] in
 theorem ref_pow_y0 {x : Args} (hop : x.op = .pow) (h : x.n2 = 0) : RefOK x 1 := by

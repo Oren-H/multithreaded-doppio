@@ -18,7 +18,7 @@ section Helpers
 variable [XHost]
 
 omit [XHost] in
-theorem round8_self {m : Nat} (h : m % 8 = 0) : round8 m = m := by unfold round8; omega
+theorem round8_self {m : Nat} (h : m % 8 = 0) : round8 m = m := by unfold round8; lia
 
 omit [XHost] in
 /-- The stack area of the entry `[lo, r)` is the nine words of the frame (the five slots and the four saved
@@ -29,15 +29,15 @@ theorem frame72 {lo r : BitVec 64} (h : lo.toNat + 72 ≤ r.toNat) :
         (memRegion (r - 16#64) 8 ∗ (memRegion (r - 8#64) 8 ∗
           memRegion lo ((r - 72#64).toNat - lo.toNat))))) := by
   have hr := r.isLt
-  have e72 : (r - 72#64).toNat = r.toNat - 72 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have s1 := memRegion_split (r - 72#64) 40 32 (by omega)
-  have s2 := memRegion_split (r - 32#64) 8 24 (by omega)
-  have s3 := memRegion_split (r - 24#64) 8 16 (by omega)
-  have s4 := memRegion_split (r - 16#64) 8 8 (by omega)
-  have a1 : r - 72#64 + BitVec.ofNat 64 40 = r - 32#64 := by bv_omega
-  have a2 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by bv_omega
-  have a3 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by bv_omega
-  have a4 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by bv_omega
+  have e72 : (r - 72#64).toNat = r.toNat - 72 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have s1 := memRegion_split (r - 72#64) 40 32 (by lia)
+  have s2 := memRegion_split (r - 32#64) 8 24 (by lia)
+  have s3 := memRegion_split (r - 24#64) 8 16 (by lia)
+  have s4 := memRegion_split (r - 16#64) 8 8 (by lia)
+  have a1 : r - 72#64 + BitVec.ofNat 64 40 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a2 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a3 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a4 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   simp only [Nat.reduceAdd] at s1 s2 s3 s4
   rw [a1] at s1; rw [a2] at s2; rw [a3] at s3; rw [a4] at s4
   rw [memRegion_split_below (n := 72) h, e72]
@@ -53,13 +53,13 @@ theorem slots40 (a : BitVec 64) :
       ∃∗ c0 : BitVec 64,
       ((a ↦₆₄ c0) ∗ (((a + 8#64) ↦₆₄ c1) ∗ (((a + 16#64) ↦₆₄ c2) ∗
         (((a + 24#64) ↦₆₄ c3) ∗ ((a + 32#64) ↦₆₄ c4))))) := by
-  have s1 := memRegion_split a 8 32 (by omega)
-  have s2 := memRegion_split (a + 8#64) 8 24 (by omega)
-  have s3 := memRegion_split (a + 16#64) 8 16 (by omega)
-  have s4 := memRegion_split (a + 24#64) 8 8 (by omega)
-  have a1 : a + 8#64 + BitVec.ofNat 64 8 = a + 16#64 := by bv_omega
-  have a2 : a + 16#64 + BitVec.ofNat 64 8 = a + 24#64 := by bv_omega
-  have a3 : a + 24#64 + BitVec.ofNat 64 8 = a + 32#64 := by bv_omega
+  have s1 := memRegion_split a 8 32 (by lia)
+  have s2 := memRegion_split (a + 8#64) 8 24 (by lia)
+  have s3 := memRegion_split (a + 16#64) 8 16 (by lia)
+  have s4 := memRegion_split (a + 24#64) 8 8 (by lia)
+  have a1 : a + 8#64 + BitVec.ofNat 64 8 = a + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a2 : a + 16#64 + BitVec.ofNat 64 8 = a + 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a3 : a + 24#64 + BitVec.ofNat 64 8 = a + 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   simp only [Nat.reduceAdd] at s1 s2 s3 s4
   rw [a1] at s2; rw [a2] at s3; rw [a3] at s4
   rw [s1, s2, s3, s4, memRegion_eight a, memRegion_eight (a + 8#64), memRegion_eight (a + 16#64),
@@ -76,8 +76,8 @@ theorem words64_region (a : BitVec 64) (ws : List (BitVec 64)) (h : 8 * ws.lengt
     exact entails_refl _
   | cons w ws ih =>
     rw [X86WP.Heap.pointsToWords64_cons, List.length_cons,
-      show 8 * (ws.length + 1) = 8 + 8 * ws.length by omega, memRegion_split _ 8 _ (by simp at h; omega)]
-    exact sepConj_mono (pointsTo64_memRegion _ _) (ih _ (by simp at h; omega))
+      show 8 * (ws.length + 1) = 8 + 8 * ws.length by lia, memRegion_split _ 8 _ (by simp at h; lia)]
+    exact sepConj_mono (pointsTo64_memRegion _ _) (ih _ (by simp at h; lia))
 
 omit [XHost] in
 /-- **`8 k` owned bytes are a word list of length `k`** (the DL block `ib_alloc` hands back). -/
@@ -93,8 +93,8 @@ theorem region_words : ∀ (k : Nat) (a : BitVec 64), 8 * k ≤ 2 ^ 64 →
     exact pure_intro rfl
   | succ k ih =>
     intro a h
-    rw [show 8 * (k + 1) = 8 + 8 * k by omega, memRegion_split a 8 (8 * k) (by omega), memRegion_eight]
-    refine SepProp.entails_trans (sepConj_mono_right (ih (a + 8#64) (by omega))) ?_
+    rw [show 8 * (k + 1) = 8 + 8 * k by lia, memRegion_split a 8 (8 * k) (by lia), memRegion_eight]
+    refine SepProp.entails_trans (sepConj_mono_right (ih (a + 8#64) (by lia))) ?_
     rw [sepExists_sepConj_left]
     refine Entails.sepExists_elim fun v => ?_
     rw [sepExists_sepConj_right]
@@ -110,7 +110,7 @@ theorem memRegion_words (k : Nat) (a : BitVec 64) (h : 8 * k ≤ 2 ^ 64) :
   refine Entails.sepExists_elim fun ws => pure_elim fun hw => ?_
   have e : 8 * k = 8 * ws.length := by rw [hw]
   rw [e]
-  exact words64_region a ws (by omega)
+  exact words64_region a ws (by lia)
 
 omit [XHost] in
 /-- A copy of a record of the chunks, the chunks staying whole (an equality, to be rewritten either way). -/
@@ -126,7 +126,7 @@ theorem roRd {R : RO} {a : BitVec 64} {rec : List (BitVec 64)} (h : InRO R a rec
   | cons c R ih =>
     obtain ⟨c', hc', o, rfl, hl, hr⟩ := h
     rcases List.mem_cons.mp hc' with rfl | hc'
-    · exact hacc.1.sub (8 * o) (8 * rec.length) (by omega)
+    · exact hacc.1.sub (8 * o) (8 * rec.length) (by lia)
     · exact ih ⟨c', hc', o, rfl, hl, hr⟩ hacc.2
 
 omit [XHost] in
@@ -159,9 +159,9 @@ omit [XHost] in
 theorem dlSplit (d : BitVec 64) (N : Nat) (h : 8 + 64 * N ≤ 2 ^ 64) :
     memRegion d (8 + 64 * N) = ∃∗ ws : List (BitVec 64), ∃∗ v : BitVec 64,
       ⌜ws.length = 8 * N⌝ ∗ ((d ↦₆₄ v) ∗ ((d + 8#64) ↦₆₄* ws)) := by
-  rw [memRegion_split d 8 (64 * N) (by omega), memRegion_eight d,
-    show 64 * N = 8 * (8 * N) by omega,
-    memRegion_words (8 * N) (d + BitVec.ofNat 64 8) (by omega)]
+  rw [memRegion_split d 8 (64 * N) (by lia), memRegion_eight d,
+    show 64 * N = 8 * (8 * N) by lia,
+    memRegion_words (8 * N) (d + BitVec.ofNat 64 8) (by lia)]
   simp only [sepExists_sepConj_left, sepExists_sepConj_right, sepConj_pure_left_comm]
 
 end Helpers

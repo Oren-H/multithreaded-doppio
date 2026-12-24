@@ -44,9 +44,9 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : LineArgs) (R : SepProp) (ra
   obtain ⟨hsp, hsaved, hdf, hkept, hdi, ⟨⟨e, he, hlen⟩, hL64⟩, hrL, hrS, i, hi, hdx, hws⟩ := hpre
   have r0 := rd_at (Q := s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec ∗ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗
       ((x.p ↦ᵣ x.L) ∗ R)) (addr := s.regs.rdx.toBitVec) i .W8 (by xent)
-    (by simp only [Width.bytes]; omega) hdx
-  have hdist : (s.regs.rdx.toBitVec - x.p).toNat = i := by rw [hdx]; exact off_toNat (by omega)
-  have hrd : X86WP.RdOK s.regs.rdx.toBitVec 1 := X86WP.RdOK.within hrL (by omega)
+    (by simp only [Width.bytes]; lia) hdx
+  have hdist : (s.regs.rdx.toBitVec - x.p).toNat = i := by rw [hdx]; exact off_toNat (by lia)
+  have hrd : X86WP.RdOK s.regs.rdx.toBitVec 1 := X86WP.RdOK.within hrL (by lia)
   have next : IsWsB x.L[i] → LoopRegs x t { s with regs := { s.regs with rdx := { toBitVec := s.regs.rdx.toBitVec + 1#64 } } } ∧
       x.L.length - (s.regs.rdx.toBitVec + 1#64 - x.p).toNat < x.L.length - (s.regs.rdx.toBitVec - x.p).toNat := by
     intro hw
@@ -56,20 +56,20 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : LineArgs) (R : SepProp) (ra
       · subst h; exact ws_ne_lf hw)
     have h1 : s.regs.rdx.toBitVec + 1#64 = x.p + BitVec.ofNat 64 (i + 1) := by
       rw [hdx, BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq; simp
-    refine ⟨⟨hsp, hsaved, hdf, hkept, hdi, ⟨⟨e, he, hlen⟩, hL64⟩, hrL, hrS, i + 1, by omega, h1, fun j hj => ?_⟩, ?_⟩
+    refine ⟨⟨hsp, hsaved, hdf, hkept, hdi, ⟨⟨e, he, hlen⟩, hL64⟩, hrL, hrS, i + 1, by lia, h1, fun j hj => ?_⟩, ?_⟩
     · rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hj) with h | h
       · exact hws j h
       · subst h; exact hw
-    · rw [h1, off_toNat (by omega), hdist]; omega
+    · rw [h1, off_toNat (by lia), hdist]; lia
   xrun hk
   all_goals
     first
     | (rename_i hb
        have hw : IsWsB x.L[i] := by
          first
-           | exact Or.inl (byte_eq_of hi (by omega) hb)
-           | exact Or.inr (Or.inl (byte_eq_of hi (by omega) hb))
-           | exact Or.inr (Or.inr (byte_eq_of hi (by omega) hb))
+           | exact Or.inl (byte_eq_of hi (by lia) hb)
+           | exact Or.inr (Or.inl (byte_eq_of hi (by lia) hb))
+           | exact Or.inr (Or.inr (byte_eq_of hi (by lia) hb))
        obtain ⟨hn, hd⟩ := next hw
        xcut .loop
        · exact hn
@@ -81,16 +81,16 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : LineArgs) (R : SepProp) (ra
               exact not_ws_of_ult hi hgt)
            | (rename_i h32 h9 h13
               rintro (h | h | h)
-              · exact byte_ne_of hi (by omega) h32 h
-              · exact byte_ne_of hi (by omega) h9 h
-              · exact byte_ne_of hi (by omega) h13 h)
+              · exact byte_ne_of hi (by lia) h32 h
+              · exact byte_ne_of hi (by lia) h9 h
+              · exact byte_ne_of hi (by lia) h13 h)
        xend
        rw [hsp] at hm
        refine sw_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept ?_ hm
        have hr := ws_res hi hws hnot
        have hax : BitVec.setWidth 64 (BitVec.setWidth 32 (wordOfBytes .W8 ((x.L.drop i).take 1))) =
            BitVec.ofNat 64 (x.L[i]).toNat := by
-         apply BitVec.eq_of_toNat_eq; rw [byte64_toNat hi, BitVec.toNat_ofNat]; have := x.L[i].isLt; omega
+         apply BitVec.eq_of_toNat_eq; rw [byte64_toNat hi, BitVec.toNat_ofNat]; have := x.L[i].isLt; lia
        show WsRes x (BitVec.setWidth 64 (BitVec.setWidth 32 (wordOfBytes .W8 ((x.L.drop i).take 1)))) s.regs.rdx.toBitVec
        rw [hax, hdx]; exact hr)
 
@@ -103,17 +103,17 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : LineArgs) (R : SepProp) (r
   obtain ⟨⟨e, he, hlen⟩, hL64⟩ := hinv'
   xrun hk
   xcut .loop
-  · exact ⟨hsp, hsaved, hdf, hkept, hdi, hinv, hrL, hrS, 0, by omega, by rw [hdi]; simp, fun j hj => absurd hj (by omega)⟩
+  · exact ⟨hsp, hsaved, hdf, hkept, hdi, hinv, hrL, hrS, 0, by lia, by rw [hdi]; simp, fun j hj => absurd hj (by lia)⟩
   · simp only [skipWsC] at hm
     exact hm
   · show x.L.length - (s.regs.rdi.toBitVec - x.p).toNat < 2 ^ 64
-    omega
+    lia
 
 /-- **`ps_skip_ws` meets its contract** on every host that holds its code, at every placement `k`. -/
 theorem skipWs_meets_code {k : Nat} (hk : XInfixAt code k) :
     skipWsC.Meets 0 (Kraken.Labels.label! "ps_skip_ws") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label
     (fun | .entry => r_entry hk x R ra t | .loop => r_loop hk x R ra t)

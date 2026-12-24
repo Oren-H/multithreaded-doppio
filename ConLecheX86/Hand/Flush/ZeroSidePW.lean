@@ -1,6 +1,8 @@
 import ConLecheX86.Hand.Flush.ZeroSideLX8
 import ConLecheX86.Hand.Flush.ZeroSidePWCode
 import ConLecheX86.Hand.Flush.ZeroSidePWDefs
+import ConLecheX86.F2.Prove.Kept.ZeroRules
+import ConLecheX86.Hand.Prove.F0.X2Layout
 
 open Kraken.X64
 
@@ -25,6 +27,12 @@ abbrev PinCellsPW (x : ZsArgsPW) (S : BitVec 64) (W : SepProp) : SepProp :=
       ((S + oRk) ↦₆₄* List.replicate x.rkWs.length 0#64) ∗ ((S + oNq) ↦₆₄ 0#64) ∗ ((S + oNqA) ↦₆₄ 0#64)) ∗
     PinCellsLX8 x.toZsArgsLX8 S W
 
+abbrev XIn (S r b : BitVec 64) (sp : List (BitVec 64)) : SepProp :=
+  memRegion (r - 48#64) 32 ∗ (((S + 56098816#64) ↦₆₄* sp) ∗ ConLecheX86.F2.Prove.Kept.SecondX.X2Any S b)
+
+abbrev XOut (S r b : BitVec 64) : SepProp :=
+  memRegion (r - 48#64) 32 ∗ (((S + 56098816#64) ↦₆₄* List.replicate ConLecheX86.F2.Prove.Kept.SecondX.spareLen 0#64) ∗ ConLecheX86.F2.Prove.Kept.SecondX.X2Held S b ∅)
+
 /-- The memory of the post: the same with the open context's count 0. -/
 abbrev OutCellsPW (x : ZsArgsPW) (S : BitVec 64) (W : SepProp) : SepProp :=
   (((S + oPwmBase) ↦₆₄ x.pwmP) ∗ ((S + oPwmCount) ↦₆₄ 0#64) ∗ (x.pwmP ↦₆₄* List.replicate x.pwmWs.length 0#64) ∗
@@ -33,7 +41,7 @@ abbrev OutCellsPW (x : ZsArgsPW) (S : BitVec 64) (W : SepProp) : SepProp :=
       ((S + oRk) ↦₆₄* List.replicate x.rkWs.length 0#64) ∗ ((S + oNq) ↦₆₄ 0#64) ∗ ((S + oNqA) ↦₆₄ 0#64)) ∗
     OutCellsLX8 x.toZsArgsLX8 S W
 
-def cutsPW (x : ZsArgsPW) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Side.Cut where
+def cutsPW (x : ZsArgsPW) (R0 R : SepProp) (ra : Int64) (t : MachineData) : Cuts Side.Cut where
   lab
     | .entry => "cap_zero_side"
     | .pins => "cap_zero_side__pins"
@@ -52,7 +60,7 @@ def cutsPW (x : ZsArgsPW) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Si
         x.wbase.toNat + 8 * ConLecheX86.Prove.Walk.aWords ≤ 2 ^ 64
   mem
     | .entry => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
-        memRegion (s.regs.rsp.toBitVec - 16#64) 16 ∗ (zsCPW.pre x t.noMem ∗ R))
+        memRegion (s.regs.rsp.toBitVec - 16#64) 16 ∗ (zsCPW.pre x t.noMem ∗ R0))
     | .pins => fun s => SepProp.Satisfies (((s.regs.rsp.toBitVec + 8#64) ↦₆₄ ra.toBitVec) ∗
         (memRegion s.regs.rsp.toBitVec 8 ∗ memRegion (s.regs.rsp.toBitVec - 8#64) 8) ∗
         (PinCellsPW x t.regs.r14.toBitVec (WalkOut x.toZsArgs t.regs.r14.toBitVec) ∗ R))
@@ -73,15 +81,15 @@ theorem zsPW_ret {x : ZsArgsPW} {R : SepProp} {ra : Int64} {t st : MachineData}
       (OutCellsPW x t.regs.r14.toBitVec (WalkOut x.toZsArgs t.regs.r14.toBitVec) ∗ R)) :
     zsCPW.Outcome zsReserve x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by simp only [zsReserve]; omega)
-  rw [show (zsReserve : Nat) = 16 from rfl, memRegion_split_top (d := 16) (n := 8) (by omega) (by omega)]
+  apply sysv_ret_mem (by simp only [zsReserve]; lia)
+  rw [show (zsReserve : Nat) = 16 from rfl, memRegion_split_top (d := 16) (n := 8) (by lia) (by lia)]
   refine SepProp.Satisfies.mono (SepProp.sepConj_mono_left (pointsTo64_memRegion _ ra.toBitVec)) ?_
   simp only [zsCPW, OutCellsPW, oPwmBase, oPwmCount, oLongv, oFmask, oCtxTop, oAskBase, oRk, oNq, oNqA, zsCLX8, zsCLX, zsCE7, zsCF2, zsCJ, OutCellsLX8, OutCellsLX, OutCellsE7, OutCellsF2, SideJ.OutCellsJ, Side.OutCells, MachineData.noMem] at hm ⊢
   exact hm
 
-theorem r_pinsPW {k : Nat} (hk : XInfixAt codePW k) (x : ZsArgsPW) (R : SepProp) (ra : Int64)
+theorem r_pinsPW {k : Nat} (hk : XInfixAt codePW k) (x : ZsArgsPW) (R0 R : SepProp) (ra : Int64)
     (t : MachineData) :
-    (cutsPW x R ra t).Region (zsCPW.Outcome zsReserve x R ra t) .pins := by
+    (cutsPW x R0 R ra t).Region (zsCPW.Outcome zsReserve x R ra t) .pins := by
   xenter hk
   obtain ⟨⟨hsp, hsaved, hal, hdf, hkept, hdx, hr8, hr9⟩, haccPW, hrS⟩ := hpre
   obtain ⟨haccLX, -, -, -, -, -, hcT, -, -, -⟩ := haccPW
@@ -106,12 +114,12 @@ theorem r_pinsPW {k : Nat} (hk : XInfixAt codePW k) (x : ZsArgsPW) (R : SepProp)
     oRuletBase, oLeqvBase, oInstBase, oWalkBase, oScrBase, oFlushN, oXrecLimit, oArenaEnd]
   xrun hk
   xend
-  refine zsPW_ret (by rw [hsp]; bv_omega) hdf
+  refine zsPW_ret (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) hdf
     ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept ⟨hdx, hr8, hr9⟩ ?_
   show m ⊨ _
   rw [hsp, h14] at hm
-  rw [show t.regs.rsp.toBitVec - 8#64 + 8#64 = t.regs.rsp.toBitVec from by bv_omega,
-    show t.regs.rsp.toBitVec - 8#64 - 8#64 = t.regs.rsp.toBitVec - 16#64 from by bv_omega] at hm
+  rw [show t.regs.rsp.toBitVec - 8#64 + 8#64 = t.regs.rsp.toBitVec from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show t.regs.rsp.toBitVec - 8#64 - 8#64 = t.regs.rsp.toBitVec - 16#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at hm
   simp only [OutCellsPW, oPwmBase, oPwmCount, oLongv, oFmask, oCtxTop, oAskBase, oRk, oNq, oNqA, OutCellsLX8, oWsc, oLlq, oArenaLimitApp, oLpu2Tbl, oLpud2N, OutCellsLX, OutCellsE7, oLxBase, oLpuTbl, oLpudN, OutCellsF2, ZsArgsF2.roWordsF2, ZsArgsF2.wrWordsF2', oT2mBase, oT2mMask, oT1mBase,
     oT1mMask, oT1mCount, oT2mCount,
     SideJ.OutCellsJ, Side.OutCells, ZsArgsJ.roWordsJ, ZsArgs.wrWords', ZsArgs.roWords,
@@ -123,8 +131,8 @@ theorem r_pinsPW {k : Nat} (hk : XInfixAt codePW k) (x : ZsArgsPW) (R : SepProp)
 set_option maxHeartbeats 4000000 in
 theorem r_wrapPW {k : Nat} (hk : XInfixAt codePW k)
     (hw : ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap"))
-    (x : ZsArgsPW) (R : SepProp) (ra : Int64) (t : MachineData) :
-    (cutsPW x R ra t).Region (zsCPW.Outcome zsReserve x R ra t) .wrap := by
+    (x : ZsArgsPW) (R0 R : SepProp) (ra : Int64) (t : MachineData) :
+    (cutsPW x R0 R ra t).Region (zsCPW.Outcome zsReserve x R ra t) .wrap := by
   xenter hk
   obtain ⟨⟨hsp, hsaved, hal, hdf, hkept, hdx, hr8, hr9⟩, haccPW, hrS, hstk0, hcarry, hlen, hbnd⟩ := hpre
   have haccPW0 := haccPW
@@ -151,7 +159,7 @@ theorem r_wrapPW {k : Nat} (hk : XInfixAt codePW k)
     oXrecLimit, oArenaEnd]
   xrun hk
   xcallH hw with (⟨x.warea, x.wbase, 0#32⟩ : ConLecheX86.Prove.Walk.Wrap.WrapArgs)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [ConLecheX86.Prove.Walk.Wrap.wrapC]
     xnormt
@@ -234,11 +242,21 @@ theorem addr_add (S : BitVec 64) {a b c : Nat} (h : a + b = c) :
 set_option maxHeartbeats 4000000 in
 theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
     (hz : zwC.Meets 0 (Kraken.Labels.label! "cap_zero_seen"))
-    (x : ZsArgsPW) (R : SepProp) (ra : Int64) (t : MachineData) :
-    (cutsPW x R ra t).Region (zsCPW.Outcome zsReserve x R ra t) .entry := by
+    (hzr : ConLecheX86.F2.Prove.Kept.SecondX.zrC.Meets 32 (Kraken.Labels.label! "cap_zero_rules"))
+    (x : ZsArgsPW) (b : BitVec 64) (sp : List (BitVec 64)) (R : SepProp) (ra : Int64) (t : MachineData)
+    (hspl : sp.length = ConLecheX86.F2.Prove.Kept.SecondX.spareLen) (hspw : (t.regs.r14.toBitVec + 56098816#64).toNat + 524288 ≤ 2 ^ 64)
+    (hwSp : WrOK (t.regs.r14.toBitVec + 56098816#64) 524288) (hwS : WrOK t.regs.r14.toBitVec 4096) (hw2 : WrOK b ConLecheX86.Hand.Prove.F0.X2Layout.C_X2_BYTES)
+    (hst48 : StackAt 48 t.regs.rsp.toBitVec) :
+    (cutsPW x (XIn t.regs.r14.toBitVec t.regs.rsp.toBitVec b sp ∗ R) (XOut t.regs.r14.toBitVec t.regs.rsp.toBitVec b ∗ R) ra t).Region
+      (zsCPW.Outcome zsReserve x (XOut t.regs.r14.toBitVec t.regs.rsp.toBitVec b ∗ R) ra t) .entry := by
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, hdx, hr8, hr9, hargs, hacc, hal, hstk⟩ := hpre
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
+  rw [← h14] at hspw hwSp hwS
+  rw [← hsp] at hst48
+  have hstkR : StackAt 32 (s.regs.rsp.toBitVec - 8#64 - 8#64) := by
+    rw [show s.regs.rsp.toBitVec - 8#64 - 8#64 = s.regs.rsp.toBitVec - 16#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+    exact ⟨hst48.1.within (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia), hst48.2.within (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)⟩
   obtain ⟨⟨⟨⟨⟨⟨⟨hz1a, hz1b, hz1c⟩, ⟨hz2a, hz2b, hz2c⟩, ⟨hz3a, hz3b, hz3c⟩, ⟨hz4a, hz4b, hz4c⟩,
     ⟨hz5a, hz5b, hz5c⟩, ⟨hz6a, hz6b, hz6c⟩, ⟨hz7a, hz7b, hz7c⟩, ⟨hz8a, hz8b, hz8c⟩,
     hwlen, hwbnd, e1, e2, e3, e4, e5, e6, e7, e8⟩, ⟨hz9a, hz9b, hz9c⟩, ⟨hz10a, hz10b, hz10c⟩,
@@ -259,14 +277,14 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
     hc1, hc2, hc3, hc4, hc5, hc6, hc7, hc8, hc9, hc10, hc11, hc12, hc13, hc14, hc15⟩ := hacc6
   simp only [zsReserve] at hstk
   have hsR : RdOK (s.regs.rsp.toBitVec - 16#64) 8 :=
-    hstk.1.within (by simp only [BitVec.sub_self, BitVec.toNat_zero, Nat.zero_add]; omega)
+    hstk.1.within (by simp only [BitVec.sub_self, BitVec.toNat_zero, Nat.zero_add]; lia)
   have hsW : WrOK (s.regs.rsp.toBitVec - 16#64) 8 :=
-    hstk.2.within (by simp only [BitVec.sub_self, BitVec.toNat_zero, Nat.zero_add]; omega)
+    hstk.2.within (by simp only [BitVec.sub_self, BitVec.toNat_zero, Nat.zero_add]; lia)
   have hrS : RdOK s.regs.rsp.toBitVec 8 :=
-    hstk.1.within (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
+    hstk.1.within (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
   have hstk16 : StackAt 0 (s.regs.rsp.toBitVec - 16#64) := ⟨by simpa using hsR, by simpa using hsW⟩
   have hstk8 : StackAt 0 (s.regs.rsp.toBitVec - 8#64 - 8#64) := by
-    rw [show s.regs.rsp.toBitVec - 8#64 - 8#64 = s.regs.rsp.toBitVec - 16#64 from by bv_omega]
+    rw [show s.regs.rsp.toBitVec - 8#64 - 8#64 = s.regs.rsp.toBitVec - 16#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     exact hstk16
   rw [zsCPW_pre]
   simp only [ZsCellsPW, oPwmBase, oPwmCount, oLongv, oFmask, oCtxTop, oAskBase, oRk, oNq, oNqA, ZsCellsLX8, oWsc, oLlq, oArenaLimitApp, oLpu2Tbl, oLpud2N, ZsCellsLX, ZsCellsE7, oLxBase, oLpuTbl, oLpudN, ZsCellsF2, ZsArgsF2.roWordsF2, ZsArgsF2.wrWordsF2, oT2mBase, oT2mMask, oT1mBase,
@@ -277,7 +295,9 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
     oLeqvMask, oInstMask, oPnN, oPnNext, oXmapBase, oXrecBase, oPairBase, oRuletBase, oLeqvBase,
     oInstBase, oWalkBase, oScrBase, oFlushN, oXrecLimit, oArenaEnd]
   rw [← h14]
-  rw [memRegion_split_top (d := 16) (n := 8) (by omega) (by omega)]
+  rw [memRegion_split_top (d := 16) (n := 8) (by lia) (by lia)]
+  rw [← hsp]
+  simp only [XIn, XOut]
   have hB := codePW_blocks hk
   xstep 2
   refine wpS_mov (OpRdM.rm (RdM.mem AddrEq.base_disp (MemRd.of_pts64 (a := s.regs.r14.toBitVec + 880#64) (by xent))
@@ -288,10 +308,10 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
   xnorm
   xrun hk
   xcallH hz with (⟨x.xmap.p, x.xmap.ws⟩ : ZwArgs)
-  case hd => omega
+  case hd => lia
   case hmem => simp only [zwC]; xnormt; xent
   case hal => have := s.regs.rsp.toBitVec.isLt
-              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   case hdf => first | exact hdf | rfl
   case hargs => exact ⟨hz1a, hz1b, hz1c, rfl, e1⟩
   case hacc => exact ha1
@@ -309,10 +329,10 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
   xnorm
   xrun hk
   xcallH hz with (⟨x.xrec.p, x.xrec.ws⟩ : ZwArgs)
-  case hd => omega
+  case hd => lia
   case hmem => simp only [zwC]; xnormt; xent
   case hal => have := s.regs.rsp.toBitVec.isLt
-              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   case hdf => first | exact hdf | rfl
   case hargs => exact ⟨hz2a, hz2b, hz2c, rfl, e2⟩
   case hacc => exact ha2
@@ -330,10 +350,10 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
   xnorm
   xrun hk
   xcallH hz with (⟨x.pair.p, x.pair.ws⟩ : ZwArgs)
-  case hd => omega
+  case hd => lia
   case hmem => simp only [zwC]; xnormt; xent
   case hal => have := s.regs.rsp.toBitVec.isLt
-              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   case hdf => first | exact hdf | rfl
   case hargs => exact ⟨hz3a, hz3b, hz3c, rfl, e3⟩
   case hacc => exact ha3
@@ -350,19 +370,19 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
     (show RdOK (s.regs.r14.toBitVec + 608#64) 8 from by with_reducible assumption))) WrM.reg64 ?_
   xnorm
   xrun hk
-  xcallH hz with (⟨x.rulet.p, x.rulet.ws⟩ : ZwArgs)
-  case hd => omega
-  case hmem => simp only [zwC]; xnormt; xent
+  xcallH hzr with (⟨⟨x.rulet.p, x.rulet.ws⟩, sp, b⟩ : ConLecheX86.F2.Prove.Kept.SecondX.ZrArgs)
+  case hd => lia
+  case hmem => simp only [ConLecheX86.F2.Prove.Kept.SecondX.zrC, zwC]; xnormt; xent
   case hal => have := s.regs.rsp.toBitVec.isLt
-              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   case hdf => first | exact hdf | rfl
-  case hargs => exact ⟨hz4a, hz4b, hz4c, rfl, e4⟩
-  case hacc => exact ha4
+  case hargs => exact ⟨⟨hz4b, hz4c, rfl, e4⟩, hspl, hspw⟩
+  case hacc => exact ⟨ha4, hwSp, hwS, hw2⟩
   case hend => intro _ _ _ h; exact h.elim
-  case hstk => exact hstk8
+  case hstk => exact hstkR
   case hret =>
   intro _ hres4
-  obtain ⟨-, -, -, -, hdx4, hr84, hr94, -, -⟩ := hres4
+  obtain ⟨hdx4, hr84, hr94, -, -⟩ := hres4
   xnorm
   refine wpS_mov (OpRdM.rm (RdM.mem AddrEq.base_disp (MemRd.of_pts64 (a := s.regs.r14.toBitVec + 912#64) (by xent))
     (show RdOK (s.regs.r14.toBitVec + 912#64) 8 from by with_reducible assumption))) WrM.reg64 ?_
@@ -372,10 +392,10 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
   xnorm
   xrun hk
   xcallH hz with (⟨x.leqv.p, x.leqv.ws⟩ : ZwArgs)
-  case hd => omega
+  case hd => lia
   case hmem => simp only [zwC]; xnormt; xent
   case hal => have := s.regs.rsp.toBitVec.isLt
-              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   case hdf => first | exact hdf | rfl
   case hargs => exact ⟨hz5a, hz5b, hz5c, rfl, e5⟩
   case hacc => exact ha5
@@ -393,10 +413,10 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
   xnorm
   xrun hk
   xcallH hz with (⟨x.inst.p, x.inst.ws⟩ : ZwArgs)
-  case hd => omega
+  case hd => lia
   case hmem => simp only [zwC]; xnormt; xent
   case hal => have := s.regs.rsp.toBitVec.isLt
-              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   case hdf => first | exact hdf | rfl
   case hargs => exact ⟨hz6a, hz6b, hz6c, rfl, e6⟩
   case hacc => exact ha6
@@ -414,10 +434,10 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
   xnorm
   xrun hk
   xcallH hz with (⟨x.t15.p, x.t15.ws⟩ : ZwArgs)
-  case hd => omega
+  case hd => lia
   case hmem => simp only [zwC]; xnormt; xent
   case hal => have := s.regs.rsp.toBitVec.isLt
-              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   case hdf => first | exact hdf | rfl
   case hargs => exact ⟨hz7a, hz7b, hz7c, rfl, e7⟩
   case hacc => exact hwt
@@ -432,10 +452,10 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
   xnorm
   xrun hk
   xcallH hz with (⟨x.lbv.p, x.lbv.ws⟩ : ZwArgs)
-  case hd => omega
+  case hd => lia
   case hmem => simp only [zwC]; xnormt; xent
   case hal => have := s.regs.rsp.toBitVec.isLt
-              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   case hdf => first | exact hdf | rfl
   case hargs => exact ⟨hz8a, hz8b, hz8c, rfl, by
     first
@@ -444,7 +464,7 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
       | (rw [e8]; simp only [cLbvBytes])
       | (rw [e8]; decide)
       | (simp only [cLbvBytes] at e8 ⊢; exact e8.symm)
-      | (simp only [cLbvBytes] at e8 ⊢; omega)
+      | (simp only [cLbvBytes] at e8 ⊢; lia)
       | simp [cLbvBytes, e8]⟩
   case hacc => exact hwl
   case hend => intro _ _ _ h; exact h.elim
@@ -459,16 +479,16 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
   xnorm
   xrun hk
   xcallH hz with (⟨x.lxP, x.lxWs⟩ : ZwArgs)
-  case hd => omega
+  case hd => lia
   case hmem => simp only [zwC]; xnormt; xent
   case hal => have := s.regs.rsp.toBitVec.isLt
-              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   case hdf => first | exact hdf | rfl
   case hargs => exact ⟨hzLa, hzLb, hzLc, rfl, by
     first
       | exact eL.symm
       | (rw [eL]; rfl)
-      | (simp only [ZsArgsLX.lx, Area.n] at eL ⊢; omega)
+      | (simp only [ZsArgsLX.lx, Area.n] at eL ⊢; lia)
       | simp [eL]⟩
   case hacc => exact hwL
   case hend => intro _ _ _ h; exact h.elim
@@ -486,10 +506,10 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
   xnorm
   xrun hk
   xcallH hz with (⟨x.t2m.p, x.t2m.ws⟩ : ZwArgs)
-  case hd => omega
+  case hd => lia
   case hmem => simp only [zwC]; xnormt; xent
   case hal => have := s.regs.rsp.toBitVec.isLt
-              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   case hdf => first | exact hdf | rfl
   case hargs => exact ⟨hz9a, hz9b, hz9c, rfl, e9⟩
   case hacc => exact hw9
@@ -507,10 +527,10 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
   xnorm
   xrun hk
   xcallH hz with (⟨x.t1m.p, x.t1m.ws⟩ : ZwArgs)
-  case hd => omega
+  case hd => lia
   case hmem => simp only [zwC]; xnormt; xent
   case hal => have := s.regs.rsp.toBitVec.isLt
-              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   case hdf => first | exact hdf | rfl
   case hargs => exact ⟨hz10a, hz10b, hz10c, rfl, e10⟩
   case hacc => exact hw10
@@ -523,9 +543,9 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
   xnorm
   xstep 1
   have hc18R : WrOK ((s.regs.r14.toBitVec + 276824064#64) + 256#64) 8 := by
-    rw [show (s.regs.r14.toBitVec + 276824064#64) + 256#64 = s.regs.r14.toBitVec + oLpudN from addr_add _ (by omega)]
+    rw [show (s.regs.r14.toBitVec + 276824064#64) + 256#64 = s.regs.r14.toBitVec + oLpudN from addr_add _ (by lia)]
     exact hc18
-  rw [show s.regs.r14.toBitVec + 276824320#64 = (s.regs.r14.toBitVec + 276824064#64) + 256#64 from (addr_add _ (by omega)).symm]
+  rw [show s.regs.r14.toBitVec + 276824320#64 = (s.regs.r14.toBitVec + 276824064#64) + 256#64 from (addr_add _ (by lia)).symm]
   generalize hR : s.regs.r14.toBitVec + 276824064#64 = R at hc18R ⊢
   refine wpS_mov OpRdM.imm (WrM.mem AddrEq.base_disp (MemWr.of_pts64 (a := R + 256#64) (by xent))
     (show WrOK (R + 256#64) 8 from by with_reducible assumption)) ?_
@@ -538,16 +558,16 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
   xnorm
   xrun hk
   xcallH hz with (⟨s.regs.r14.toBitVec + 281018368#64, x.lpuWs⟩ : ZwArgs)
-  case hd => omega
+  case hd => lia
   case hmem => simp only [zwC]; xnormt; xent
   case hal => have := s.regs.rsp.toBitVec.isLt
-              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   case hdf => first | exact hdf | rfl
-  case hargs => exact ⟨hz11a, hz11b, hz11c, by first | rfl | bv_omega | simp, by
+  case hargs => exact ⟨hz11a, hz11b, hz11c, by first | rfl | ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia) | simp, by
     first
       | exact e11.symm
       | (rw [e11]; rfl)
-      | (simp only [ZsArgsE7.lpu, Area.n] at e11 ⊢; omega)
+      | (simp only [ZsArgsE7.lpu, Area.n] at e11 ⊢; lia)
       | simp [e11]⟩
   case hacc => exact hw11
   case hend => intro _ _ _ h; exact h.elim
@@ -559,25 +579,25 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
   xnorm
   xstep 1
   have hc19R : WrOK ((s.regs.r14.toBitVec + 276824064#64) + 768#64) 8 := by
-    rw [show (s.regs.r14.toBitVec + 276824064#64) + 768#64 = s.regs.r14.toBitVec + oLpud2N from addr_add _ (by omega)]
+    rw [show (s.regs.r14.toBitVec + 276824064#64) + 768#64 = s.regs.r14.toBitVec + oLpud2N from addr_add _ (by lia)]
     exact hc19
-  rw [show s.regs.r14.toBitVec + 276824832#64 = (s.regs.r14.toBitVec + 276824064#64) + 768#64 from (addr_add _ (by omega)).symm]
+  rw [show s.regs.r14.toBitVec + 276824832#64 = (s.regs.r14.toBitVec + 276824064#64) + 768#64 from (addr_add _ (by lia)).symm]
   generalize hR2 : s.regs.r14.toBitVec + 276824064#64 = R2 at hc19R ⊢
   refine wpS_mov OpRdM.imm (WrM.mem AddrEq.base_disp (MemWr.of_pts64 (a := R2 + 768#64) (by xent))
     (show WrOK (R2 + 768#64) 8 from by with_reducible assumption)) ?_
   xnorm
   xrun hk
   xcallH hz with (⟨s.regs.r14.toBitVec + 297795584#64, x.lpu2Ws⟩ : ZwArgs)
-  case hd => omega
+  case hd => lia
   case hmem => simp only [zwC]; xnormt; xent
   case hal => have := s.regs.rsp.toBitVec.isLt
-              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   case hdf => first | exact hdf | rfl
-  case hargs => exact ⟨hz14a, hz14b, hz14c, by first | rfl | bv_omega | simp, by
+  case hargs => exact ⟨hz14a, hz14b, hz14c, by first | rfl | ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia) | simp, by
     first
       | exact e14.symm
       | (rw [e14]; rfl)
-      | (simp only [ZsArgsLX8.lpu2, Area.n] at e14 ⊢; omega)
+      | (simp only [ZsArgsLX8.lpu2, Area.n] at e14 ⊢; lia)
       | simp [e14]⟩
   case hacc => exact hw14
   case hend => intro _ _ _ h; exact h.elim
@@ -587,16 +607,16 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
   obtain ⟨-, -, -, -, hdx14, hr814, hr914, -, -⟩ := hres14
   xrun hk
   xcallH hz with (⟨s.regs.r14.toBitVec + 37748736#64, x.wscWs⟩ : ZwArgs)
-  case hd => omega
+  case hd => lia
   case hmem => simp only [zwC]; xnormt; xent
   case hal => have := s.regs.rsp.toBitVec.isLt
-              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   case hdf => first | exact hdf | rfl
-  case hargs => exact ⟨hz12a, hz12b, hz12c, by first | rfl | bv_omega | simp, by
+  case hargs => exact ⟨hz12a, hz12b, hz12c, by first | rfl | ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia) | simp, by
     first
       | exact e12.symm
       | (rw [e12]; rfl)
-      | (simp only [ZsArgsLX8.wsc, Area.n] at e12 ⊢; omega)
+      | (simp only [ZsArgsLX8.wsc, Area.n] at e12 ⊢; lia)
       | simp [e12]⟩
   case hacc => exact hw12
   case hend => intro _ _ _ h; exact h.elim
@@ -606,16 +626,16 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
   obtain ⟨-, -, -, -, hdx12, hr812, hr912, -, -⟩ := hres12
   xrun hk
   xcallH hz with (⟨s.regs.r14.toBitVec + 520093696#64, x.llqWs⟩ : ZwArgs)
-  case hd => omega
+  case hd => lia
   case hmem => simp only [zwC]; xnormt; xent
   case hal => have := s.regs.rsp.toBitVec.isLt
-              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   case hdf => first | exact hdf | rfl
-  case hargs => exact ⟨hz13a, hz13b, hz13c, by first | rfl | bv_omega | simp, by
+  case hargs => exact ⟨hz13a, hz13b, hz13c, by first | rfl | ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia) | simp, by
     first
       | exact e13.symm
       | (rw [e13]; rfl)
-      | (simp only [ZsArgsLX8.llq, Area.n] at e13 ⊢; omega)
+      | (simp only [ZsArgsLX8.llq, Area.n] at e13 ⊢; lia)
       | simp [e13]⟩
   case hacc => exact hw13
   case hend => intro _ _ _ h; exact h.elim
@@ -625,16 +645,16 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
   obtain ⟨-, -, -, -, hdx13, hr813, hr913, -, -⟩ := hres13
   xrun hk
   xcallH hz with (⟨s.regs.r14.toBitVec + 2490368#64, x.longWs⟩ : ZwArgs)
-  case hd => omega
+  case hd => lia
   case hmem => simp only [zwC]; xnormt; xent
   case hal => have := s.regs.rsp.toBitVec.isLt
-              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   case hdf => first | exact hdf | rfl
-  case hargs => exact ⟨hz16a, hz16b, hz16c, by first | rfl | bv_omega | simp, by
+  case hargs => exact ⟨hz16a, hz16b, hz16c, by first | rfl | ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia) | simp, by
     first
       | exact e16.symm
       | (rw [e16]; rfl)
-      | (simp only [ZsArgsPW.tbl3, Area.n] at e16 ⊢; omega)
+      | (simp only [ZsArgsPW.tbl3, Area.n] at e16 ⊢; lia)
       | simp [e16]⟩
   case hacc => exact hw16
   case hend => intro _ _ _ h; exact h.elim
@@ -644,16 +664,16 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
   obtain ⟨-, -, -, -, hdx16, hr816, hr916, -, -⟩ := hres16
   xrun hk
   xcallH hz with (⟨s.regs.r14.toBitVec + 2850816#64, x.maskWs⟩ : ZwArgs)
-  case hd => omega
+  case hd => lia
   case hmem => simp only [zwC]; xnormt; xent
   case hal => have := s.regs.rsp.toBitVec.isLt
-              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   case hdf => first | exact hdf | rfl
-  case hargs => exact ⟨hz17a, hz17b, hz17c, by first | rfl | bv_omega | simp, by
+  case hargs => exact ⟨hz17a, hz17b, hz17c, by first | rfl | ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia) | simp, by
     first
       | exact e17.symm
       | (rw [e17]; rfl)
-      | (simp only [ZsArgsPW.mask, Area.n] at e17 ⊢; omega)
+      | (simp only [ZsArgsPW.mask, Area.n] at e17 ⊢; lia)
       | simp [e17]⟩
   case hacc => exact hw17
   case hend => intro _ _ _ h; exact h.elim
@@ -668,16 +688,16 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
   xnorm
   xrun hk
   xcallH hz with (⟨x.pwmP, x.pwmWs⟩ : ZwArgs)
-  case hd => omega
+  case hd => lia
   case hmem => simp only [zwC]; xnormt; xent
   case hal => have := s.regs.rsp.toBitVec.isLt
-              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   case hdf => first | exact hdf | rfl
   case hargs => exact ⟨hz15a, hz15b, hz15c, rfl, by
     first
       | exact e15.symm
       | (rw [e15]; rfl)
-      | (simp only [ZsArgsPW.pwm, Area.n] at e15 ⊢; omega)
+      | (simp only [ZsArgsPW.pwm, Area.n] at e15 ⊢; lia)
       | simp [e15]⟩
   case hacc => exact hw15
   case hend => intro _ _ _ h; exact h.elim
@@ -687,16 +707,16 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
   obtain ⟨-, -, -, -, hdx15, hr815, hr915, -, -⟩ := hres15
   xrun hk
   xcallH hz with (⟨s.regs.r14.toBitVec + 56623104#64, x.rkWs⟩ : ZwArgs)
-  case hd => omega
+  case hd => lia
   case hmem => simp only [zwC]; xnormt; xent
   case hal => have := s.regs.rsp.toBitVec.isLt
-              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   case hdf => first | exact hdf | rfl
-  case hargs => exact ⟨hz19a, hz19b, hz19c, by first | rfl | bv_omega | simp, by
+  case hargs => exact ⟨hz19a, hz19b, hz19c, by first | rfl | ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia) | simp, by
     first
       | exact e19.symm
       | (rw [e19]; rfl)
-      | (simp only [ZsArgsPW.rk, Area.n] at e19 ⊢; omega)
+      | (simp only [ZsArgsPW.rk, Area.n] at e19 ⊢; lia)
       | simp [e19]⟩
   case hacc => exact hw19
   case hend => intro _ _ _ h; exact h.elim
@@ -711,16 +731,16 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
   xnorm
   xrun hk
   xcallH hz with (⟨x.askP, x.askWs⟩ : ZwArgs)
-  case hd => omega
+  case hd => lia
   case hmem => simp only [zwC]; xnormt; xent
   case hal => have := s.regs.rsp.toBitVec.isLt
-              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+              simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   case hdf => first | exact hdf | rfl
   case hargs => exact ⟨hz18a, hz18b, hz18c, rfl, by
     first
       | exact e18.symm
       | (rw [e18]; rfl)
-      | (simp only [ZsArgsPW.ask, Area.n] at e18 ⊢; omega)
+      | (simp only [ZsArgsPW.ask, Area.n] at e18 ⊢; lia)
       | simp [e18]⟩
   case hacc => exact hw18
   case hend => intro _ _ _ h; exact h.elim
@@ -756,19 +776,19 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
     xcut .wrap
     · refine ⟨⟨by rw [hsp], ⟨hbx, hbp, h12, h13, h14, h15⟩, by
         have := s.regs.rsp.toBitVec.isLt
-        simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega, rfl, hkept,
+        simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia, rfl, hkept,
         hdx18.trans (hdx19.trans (hdx15.trans (hdx17.trans (hdx16.trans (hdx13.trans (hdx12.trans (hdx14.trans (hdx11.trans (hdx10.trans (hdx9.trans (hdxL.trans (hdx8.trans (hdx7.trans (hdx6.trans
           (hdx5.trans (hdx4.trans (hdx3.trans (hdx2.trans (hdx1.trans hdx))))))))))))))))))),
         hr818.trans (hr819.trans (hr815.trans (hr817.trans (hr816.trans (hr813.trans (hr812.trans (hr814.trans (hr811.trans (hr810.trans (hr89.trans (hr8L.trans (hr88.trans (hr87.trans (hr86.trans
           (hr85.trans (hr84.trans (hr83.trans (hr82.trans (hr81.trans hr8))))))))))))))))))),
         hr918.trans (hr919.trans (hr915.trans (hr917.trans (hr916.trans (hr913.trans (hr912.trans (hr914.trans (hr911.trans (hr910.trans (hr99.trans (hr9L.trans (hr98.trans (hr97.trans (hr96.trans
           (hr95.trans (hr94.trans (hr93.trans (hr92.trans (hr91.trans hr9)))))))))))))))))))⟩,
-        haccPW0, by simpa using hrS, hstk16, Side.gen_carry (by omega), hwlen, hwbnd⟩
+        haccPW0, by simpa using hrS, hstk16, Side.gen_carry (by lia), hwlen, hwbnd⟩
     · rw [← h14]
       subst hR
       subst hR2
-      rw [show x.gen + 1#32 = 0#32 from Side.gen_carry (by omega)] at hm
-      simp only [zwC, Area.zeroed, PinCellsPW, oPwmBase, oPwmCount, oLongv, oFmask, oCtxTop, oAskBase, oRk, oNq, oNqA, PinCellsLX8, oWsc, oLlq, oArenaLimitApp, oLpu2Tbl, oLpud2N, PinCellsLX, PinCellsE7, oLxBase, oLpuTbl, oLpudN, PinCellsF2, ZsArgsF2.roWordsF2, ZsArgsF2.wrWordsF2', oT2mBase,
+      rw [show x.gen + 1#32 = 0#32 from Side.gen_carry (by lia)] at hm
+      simp only [ConLecheX86.F2.Prove.Kept.SecondX.zrC, zwC, Area.zeroed, PinCellsPW, oPwmBase, oPwmCount, oLongv, oFmask, oCtxTop, oAskBase, oRk, oNq, oNqA, PinCellsLX8, oWsc, oLlq, oArenaLimitApp, oLpu2Tbl, oLpud2N, PinCellsLX, PinCellsE7, oLxBase, oLpuTbl, oLpudN, PinCellsF2, ZsArgsF2.roWordsF2, ZsArgsF2.wrWordsF2', oT2mBase,
         oT2mMask, oT1mBase, oT1mMask, oT1mCount, oT2mCount,
         SideJ.PinCellsJ, Side.PinCells, Side.WalkCarry, ZsArgsJ.roWordsJ,
         ZsArgs.roWords, oLocalBase, oLocalMask, oLbvBase, oArenaTop, oArenaLimit, oWalkGen,
@@ -782,7 +802,7 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
     xcut .pins
     · refine ⟨⟨by rw [hsp], ⟨hbx, hbp, h12, h13, h14, h15⟩, by
         have := s.regs.rsp.toBitVec.isLt
-        simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega, rfl, hkept,
+        simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia, rfl, hkept,
         hdx18.trans (hdx19.trans (hdx15.trans (hdx17.trans (hdx16.trans (hdx13.trans (hdx12.trans (hdx14.trans (hdx11.trans (hdx10.trans (hdx9.trans (hdxL.trans (hdx8.trans (hdx7.trans (hdx6.trans
           (hdx5.trans (hdx4.trans (hdx3.trans (hdx2.trans (hdx1.trans hdx))))))))))))))))))),
         hr818.trans (hr819.trans (hr815.trans (hr817.trans (hr816.trans (hr813.trans (hr812.trans (hr814.trans (hr811.trans (hr810.trans (hr89.trans (hr8L.trans (hr88.trans (hr87.trans (hr86.trans
@@ -793,7 +813,7 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
     · rw [← h14]
       subst hR
       subst hR2
-      simp only [zwC, Area.zeroed, PinCellsPW, oPwmBase, oPwmCount, oLongv, oFmask, oCtxTop, oAskBase, oRk, oNq, oNqA, PinCellsLX8, oWsc, oLlq, oArenaLimitApp, oLpu2Tbl, oLpud2N, PinCellsLX, PinCellsE7, oLxBase, oLpuTbl, oLpudN, PinCellsF2, ZsArgsF2.roWordsF2, ZsArgsF2.wrWordsF2', oT2mBase,
+      simp only [ConLecheX86.F2.Prove.Kept.SecondX.zrC, zwC, Area.zeroed, PinCellsPW, oPwmBase, oPwmCount, oLongv, oFmask, oCtxTop, oAskBase, oRk, oNq, oNqA, PinCellsLX8, oWsc, oLlq, oArenaLimitApp, oLpu2Tbl, oLpud2N, PinCellsLX, PinCellsE7, oLxBase, oLpuTbl, oLpudN, PinCellsF2, ZsArgsF2.roWordsF2, ZsArgsF2.wrWordsF2', oT2mBase,
         oT2mMask, oT1mBase, oT1mMask, oT1mCount, oT2mCount,
         SideJ.PinCellsJ, Side.PinCells, ZsArgsJ.roWordsJ, ZsArgs.roWords,
         oLocalBase, oLocalMask, oLbvBase, oArenaTop, oArenaLimit, oWalkGen, oXrecTop,
@@ -806,26 +826,8 @@ theorem r_entryPW {k : Nat} (hk : XInfixAt codePW k)
           (SepProp.sepConj_mono_right
           (SepProp.sepConj_mono_right (SepProp.sepConj_mono_right
           (SepProp.sepConj_mono_right (SepProp.sepConj_mono_right (SepProp.sepConj_mono_left
-            (Side.walkOut_done (Side.gen_nocarry (by omega))))))))))))))) ?_
+            (Side.walkOut_done (Side.gen_nocarry (by lia))))))))))))))) ?_
       simp only [Side.WalkDone, oWalkGen]
       xsep hm
-
-/-! ## The composition: `cap_zero_side` meets `zsCPW` -/
-
-theorem zsPW_meets_code {k : Nat} (hk : XInfixAt codePW k)
-    (hz : zwC.Meets 0 (Kraken.Labels.label! "cap_zero_seen"))
-    (hw : ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :
-    zsCPW.Meets zsReserve (Kraken.Labels.label! "cap_zero_side") := by
-  intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by simp only [zsReserve]; omega) hcall
-  obtain ⟨hal, hdf, -⟩ := hcall
-  exact (cutsPW x R ra t).runs_label
-    (fun | .entry => r_entryPW hk hz x R ra t
-         | .pins => r_pinsPW hk x R ra t
-         | .wrap => r_wrapPW hk hw x R ra t)
-    .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, rfl, rfl, rfl,
-      hargs, hacc, hal, hstk⟩ hmem
-
-/-! ## The axiom guard -/
 
 end ConLecheX86.Hand.Flush.ZeroSidePW.Side

@@ -33,7 +33,7 @@ theorem scaB_meets_code {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat
   induction N using Nat.strongRecOn with
   | _ N ih =>
     intro x R ra t hcall hargs hacc hstk
-    have hmem := sysv_call_heap (by omega) hcall
+    have hmem := sysv_call_heap (by lia) hcall
     obtain ⟨hal, hdf, _⟩ := hcall
     have hrec : (scaB T x.a.e).Meets 0 (Kraken.Labels.label! "subst_const_all") := ih x.a.e hargs.2
     exact (cuts T N x R ra t).runs_label (fun

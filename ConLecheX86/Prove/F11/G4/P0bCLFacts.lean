@@ -51,11 +51,11 @@ theorem region_words32 (n : Nat) : ∀ (a : BitVec 64), 4 * n ≤ 2 ^ 64 →
     exact ⟨rfl, hh⟩
   | succ n ih =>
     intro a hn
-    rw [show 4 * (n + 1) = 4 + 4 * n by omega, memRegion_split _ _ _ (by omega)]
+    rw [show 4 * (n + 1) = 4 + 4 * n by lia, memRegion_split _ _ _ (by lia)]
     intro h hh
     obtain ⟨h1, h2, hd, hu, h1v, h2v⟩ := hh
     obtain ⟨v, hv⟩ := region4_word a h1 h1v
-    obtain ⟨ws, hw⟩ := ih (a + BitVec.ofNat 64 4) (by omega) h2 h2v
+    obtain ⟨ws, hw⟩ := ih (a + BitVec.ofNat 64 4) (by lia) h2 h2v
     dsimp only at hw
     rw [pure_sepConj] at hw
     refine ⟨v :: ws, ?_⟩
@@ -69,9 +69,9 @@ theorem words32_region (A : BitVec 64) (hs : List (BitVec 32)) (hb : 4 * hs.leng
   induction hs generalizing A with
   | nil => rw [Store.pointsToWords32_nil, List.length_nil, Nat.mul_zero, memRegion_zero]; exact entails_refl _
   | cons v vs ih =>
-    rw [Store.pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by omega,
-      memRegion_split _ _ _ (by simp only [List.length_cons] at hb; omega)]
-    refine sepConj_mono ?_ (ih _ (by simp only [List.length_cons] at hb; omega))
+    rw [Store.pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by lia,
+      memRegion_split _ _ _ (by simp only [List.length_cons] at hb; lia)]
+    refine sepConj_mono ?_ (ih _ (by simp only [List.length_cons] at hb; lia))
     have := pointsToBytes_memRegion A [v.extractLsb' 0 8, v.extractLsb' 8 8, v.extractLsb' 16 8, v.extractLsb' 24 8]
     rw [← pointsTo32_eq] at this
     exact this
@@ -93,10 +93,10 @@ theorem alloc_words (a : BitVec 64) (n : Nat) (hn : round8 (4 * n) ≤ 2 ^ 64) :
     memRegion a (round8 (4 * n)) = ∃∗ ws : List (BitVec 32), ⌜ws.length = n⌝ ∗
       (ConLecheX86.Prove.Store.pointsToWords32 a ws ∗
         memRegion (a + BitVec.ofNat 64 (4 * n)) (round8 (4 * n) - 4 * n)) := by
-  have h4 : 4 * n ≤ round8 (4 * n) := by unfold round8; omega
-  rw [show round8 (4 * n) = 4 * n + (round8 (4 * n) - 4 * n) by omega, memRegion_split _ _ _ (by omega),
-    region_eq_words32 a n (by omega), sepExists_sepConj]
-  rw [show 4 * n + (round8 (4 * n) - 4 * n) - 4 * n = round8 (4 * n) - 4 * n by omega]
+  have h4 : 4 * n ≤ round8 (4 * n) := by unfold round8; lia
+  rw [show round8 (4 * n) = 4 * n + (round8 (4 * n) - 4 * n) by lia, memRegion_split _ _ _ (by lia),
+    region_eq_words32 a n (by lia), sepExists_sepConj]
+  rw [show 4 * n + (round8 (4 * n) - 4 * n) - 4 * n = round8 (4 * n) - 4 * n by lia]
   congr 1; funext ws; rw [sepConj_assoc]
 
 /-- A 32-bit load inside a read-only list of 32-bit cells (the twin of `Store.MemRd.of_words32_in`). -/
@@ -105,7 +105,7 @@ theorem alloc_words (a : BitVec 64) (n : Nat) (hn : round8 (4 * n) ≤ 2 ^ 64) :
     (hoff : off / 4 < vs.length) :
     X86WP.MemRd (Satisfies P) ea .W32 (vs.getD (off / 4) 0#32) := by
   have hea : ea = a + BitVec.ofNat 64 (off / 4) * 4#64 := by
-    rw [ConLecheX86.Prove.F9.ofNat_mul4, X86WP.eq_add_of_toNat hk]; congr 2; omega
+    rw [ConLecheX86.Prove.F9.ofNat_mul4, X86WP.eq_add_of_toNat hk]; congr 2; lia
   rw [hea]
   rw [ConLecheX86.Prove.F9.words32RO_split a vs _ hoff, sepConj_assoc, sepConj_assoc, sepConj_left_comm] at h
   exact MemRd.of_pts32RO h
@@ -137,15 +137,15 @@ theorem wpS_rd {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineDa
 theorem rd32RO_at {P F : SepProp} {a ea : BitVec 64} {vs : List (BitVec 32)} {j : Nat}
     (h : P ⊢ (ConLecheX86.Prove.F9.pointsToWords32RO a vs) ∗ F) (hk : (ea - a).toNat = 4 * j) (hj : j < vs.length) :
     MemRd (Satisfies P) ea .W32 (vs.getD j 0#32) := by
-  have := MemRd.of_words32RO_in h hk (by omega) (by omega : 4 * j / 4 < vs.length)
-  rwa [show 4 * j / 4 = j by omega] at this
+  have := MemRd.of_words32RO_in h hk (by lia) (by lia : 4 * j / 4 < vs.length)
+  rwa [show 4 * j / 4 = j by lia] at this
 
 /-- A 32-bit load of cell `j` of an owned list of 32-bit cells. -/
 theorem rd32_at {P F : SepProp} {a ea : BitVec 64} {vs : List (BitVec 32)} {j : Nat}
     (h : P ⊢ (ConLecheX86.Prove.Store.pointsToWords32 a vs) ∗ F) (hk : (ea - a).toNat = 4 * j) (hj : j < vs.length) :
     MemRd (Satisfies P) ea .W32 (vs.getD j 0#32) := by
-  have := Store.MemRd.of_words32_in h hk (by omega) (by omega : 4 * j / 4 < vs.length)
-  rwa [show 4 * j / 4 = j by omega] at this
+  have := Store.MemRd.of_words32_in h hk (by lia) (by lia : 4 * j / 4 < vs.length)
+  rwa [show 4 * j / 4 = j by lia] at this
 
 /-- `ib_close_lams`' blocks, spelled out. -/
 abbrev clCode : Program := P0bCode.c0 ++ P0bCode.c1 ++ P0bCode.c2 ++ P0bCode.c3 ++ P0bCode.c4
@@ -157,19 +157,19 @@ theorem frame7 {lo r : BitVec 64} (h : lo.toNat + 56 ≤ r.toNat) :
   have hr := r.isLt
   rw [memRegion_split_below (n := 56) h]
   have hs : ∀ (b : BitVec 64) (k : Nat), k + 8 ≤ 2 ^ 64 → memRegion b (8 + k) = memRegion b 8 ∗
-      memRegion (b + BitVec.ofNat 64 8) k := fun b k hk => memRegion_split b 8 k (by omega)
+      memRegion (b + BitVec.ofNat 64 8) k := fun b k hk => memRegion_split b 8 k (by lia)
   rw [show (56 : Nat) = 8 + 48 from rfl, hs _ 48 (by decide), show (48 : Nat) = 8 + 40 from rfl, hs _ 40 (by decide),
     show (40 : Nat) = 8 + 32 from rfl, hs _ 32 (by decide), show (32 : Nat) = 8 + 24 from rfl, hs _ 24 (by decide),
     show (24 : Nat) = 8 + 16 from rfl, hs _ 16 (by decide), show (16 : Nat) = 8 + 8 from rfl, hs _ 8 (by decide)]
   have e0 : r - BitVec.ofNat 64 (8 + (8 + (8 + (8 + (8 + (8 + 8)))))) = r - 56#64 := rfl
-  have e1 : r - 56#64 + BitVec.ofNat 64 8 = r - 48#64 := by bv_omega
-  have e2 : r - 48#64 + BitVec.ofNat 64 8 = r - 40#64 := by bv_omega
-  have e3 : r - 40#64 + BitVec.ofNat 64 8 = r - 32#64 := by bv_omega
-  have e4 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by bv_omega
-  have e5 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by bv_omega
-  have e6 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by bv_omega
+  have e1 : r - 56#64 + BitVec.ofNat 64 8 = r - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : r - 48#64 + BitVec.ofNat 64 8 = r - 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : r - 40#64 + BitVec.ofNat 64 8 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e6 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e7 : r.toNat - (8 + (8 + (8 + (8 + (8 + (8 + 8)))))) - lo.toNat = (r - 56#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e0, e1, e2, e3, e4, e5, e6, e7]
   simp only [sepConj_assoc]
 
@@ -213,10 +213,10 @@ theorem roomOK_alloc {b t l : BitVec 64} {n : Nat} (h : IbRoomOK b t l) (hn : n 
   have ht : (t + BitVec.ofNat 64 n).toNat = t.toNat + n := by
     rw [BitVec.toNat_add, BitVec.toNat_ofNat]
     have := h.le2
-    rw [Nat.mod_eq_of_lt (a := n) (by omega), Nat.mod_eq_of_lt (by omega)]
+    rw [Nat.mod_eq_of_lt (a := n) (by lia), Nat.mod_eq_of_lt (by lia)]
   refine ⟨⟨?_, ?_, ?_, h.al_lim⟩, ht⟩ <;> rw [ht]
-  · have := h.le1; omega
-  · have := h.le2; omega
-  · have := h.al_top; omega
+  · have := h.le1; lia
+  · have := h.le2; lia
+  · have := h.al_top; lia
 
 end ConLecheX86.Prove.F11.G4.P0bCuts

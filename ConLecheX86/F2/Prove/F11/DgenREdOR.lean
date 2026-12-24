@@ -139,9 +139,9 @@ theorem oh_join (a b c : BitVec 64) (h1 : a.toNat ≤ b.toNat) (h2 : b.toNat ≤
     apply BitVec.eq_of_toNat_eq
     rw [BitVec.toNat_add, BitVec.toNat_ofNat]
     have := b.isLt
-    rw [Nat.mod_eq_of_lt (by omega : b.toNat - a.toNat < 2 ^ 64), Nat.mod_eq_of_lt (by omega)]
-    omega
-  rw [memRegion_split' a (b.toNat - a.toNat) (c.toNat - b.toNat) (c.toNat - a.toNat) (by omega) (by omega), hb]
+    rw [Nat.mod_eq_of_lt (by lia : b.toNat - a.toNat < 2 ^ 64), Nat.mod_eq_of_lt (by lia)]
+    lia
+  rw [memRegion_split' a (b.toNat - a.toNat) (c.toNat - b.toNat) (c.toNat - a.toNat) (by lia) (by lia), hb]
   exact entails_refl _
 
 /-- Two adjacent regions given by a length. -/
@@ -156,7 +156,7 @@ theorem oh_toNat_add_le (x : BitVec 64) (k : Nat) : (x + BitVec.ofNat 64 k).toNa
 
 theorem oh_toNat_add (x : BitVec 64) (k : Nat) (h : x.toNat + k < 2 ^ 64) :
     (x + BitVec.ofNat 64 k).toNat = x.toNat + k := by
-  rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (show k < 2 ^ 64 by omega), Nat.mod_eq_of_lt h]
+  rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (show k < 2 ^ 64 by lia), Nat.mod_eq_of_lt h]
 
 theorem oh_cell32_region (a : BitVec 64) (v : BitVec 32) : (a ↦₃₂ v) ⊢ memRegion a 4 := by
   have h := pointsToBytes_memRegion a (bytesW .W32 v)
@@ -167,9 +167,9 @@ theorem oh_words32_region (A : BitVec 64) (vs : List (BitVec 32)) (hb : 4 * vs.l
   induction vs generalizing A with
   | nil => rw [X86WP.Heap.pointsToWords32_nil, List.length_nil, Nat.mul_zero, memRegion_zero]; exact entails_refl _
   | cons v vs ih =>
-    rw [X86WP.Heap.pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by omega,
-      memRegion_split _ _ _ (by simp only [List.length_cons] at hb; omega)]
-    exact sepConj_mono (oh_cell32_region _ _) (ih _ (by simp only [List.length_cons] at hb; omega))
+    rw [X86WP.Heap.pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by lia,
+      memRegion_split _ _ _ (by simp only [List.length_cons] at hb; lia)]
+    exact sepConj_mono (oh_cell32_region _ _) (ih _ (by simp only [List.length_cons] at hb; lia))
 
 end Heap
 
@@ -203,7 +203,7 @@ theorem oh_inRO_whole {R : RO} {A : BitVec 64} {ws : List (BitVec 64)} (hc : (A,
 
 theorem oh_inRO_chunk {R : RO} {A : BitVec 64} {ws : List (BitVec 64)} (hc : (A, ws) ∈ R) (o n : Nat)
     (h : o + n ≤ ws.length) : InRO R (A + BitVec.ofNat 64 (8 * o)) ((ws.drop o).take n) := by
-  have hl : ((ws.drop o).take n).length = n := by simp only [List.length_take, List.length_drop]; omega
+  have hl : ((ws.drop o).take n).length = n := by simp only [List.length_take, List.length_drop]; lia
   refine ⟨(A, ws), hc, o, rfl, ?_, ?_⟩
   · rw [hl]; exact h
   · rw [hl]
@@ -254,9 +254,9 @@ theorem tmC_mem : ∀ (A : BitVec 64) (ms : List TargetMajor) (z : List (List (B
       congr 1
       apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-      omega
+      lia
     rw [e1, oh_getD_succ]
-    exact List.mem_cons_of_mem _ (tmC_mem (A + 64#64) ms z.tail c (by simp at hc; omega))
+    exact List.mem_cons_of_mem _ (tmC_mem (A + 64#64) ms z.tail c (by simp at hc; lia))
 
 theorem tmC_region : ∀ (A : BitVec 64) (ms : List TargetMajor) (z : List (List (BitVec 64))),
     (∀ c, c < ms.length → (tmOf (z.getD c [])).length = 8) → A.toNat + 64 * ms.length ≤ 2 ^ 64 →
@@ -270,21 +270,21 @@ theorem tmC_region : ∀ (A : BitVec 64) (ms : List TargetMajor) (z : List (List
       memRegion A (64 * (ms.length + 1))
     simp only [List.length_cons] at hb hl
     have h0 : (tmOf (z.headD [])).length = 8 := by
-      have := hl 0 (by omega)
+      have := hl 0 (by lia)
       rw [oh_getD_zero] at this
       exact this
-    rw [show 64 * (ms.length + 1) = 64 + 64 * ms.length by omega, memRegion_split A 64 (64 * ms.length) (by omega)]
+    rw [show 64 * (ms.length + 1) = 64 + 64 * ms.length by lia, memRegion_split A 64 (64 * ms.length) (by lia)]
     refine sepConj_mono ?_ ?_
     · have := words64_region A (tmOf (z.headD [])) (by rw [h0]; decide)
       rw [h0] at this
       exact this
     · have hA := oh_toNat_add_le A 64
       exact tmC_region (A + 64#64) ms z.tail (fun c hc => by
-        have := hl (c + 1) (by omega)
+        have := hl (c + 1) (by lia)
         rw [oh_getD_succ] at this
         exact this) (by
         have e : (A + 64#64).toNat = (A + BitVec.ofNat 64 64).toNat := rfl
-        omega)
+        lia)
 
 variable [XHost]
 
@@ -295,16 +295,16 @@ theorem tmC_acc : ∀ (A : BitVec 64) (ms : List TargetMajor) (z : List (List (B
   | A, M :: ms, z, n, hw, hn, hl => by
     simp only [List.length_cons] at hn hl
     have h0 : (tmOf (z.headD [])).length = 8 := by
-      have := hl 0 (by omega)
+      have := hl 0 (by lia)
       rw [oh_getD_zero] at this
       exact this
     show RdOK A (8 * (tmOf (z.headD [])).length) ∧ ROAcc (tmC (A + 64#64) ms z.tail)
-    refine ⟨?_, tmC_acc (A + 64#64) ms z.tail (n - 64) (hw.sub 64 (n - 64) (by omega)) (by omega) ?_⟩
+    refine ⟨?_, tmC_acc (A + 64#64) ms z.tail (n - 64) (hw.sub 64 (n - 64) (by lia)) (by lia) ?_⟩
     · rw [h0]
-      have := (RdOK.of_wr hw).sub 0 64 (by omega)
+      have := (RdOK.of_wr hw).sub 0 64 (by lia)
       simpa using this
     · intro c hc
-      have := hl (c + 1) (by omega)
+      have := hl (c + 1) (by lia)
       rw [oh_getD_succ] at this
       exact this
 
@@ -359,7 +359,7 @@ theorem edO_rro_spec (I : IndCtx RState) (mode : ConLeche.CheckMode) (feR : EnvV
               Except Stop (List (CValH × TargetMajor × List Handle) × RState)) = .ok (out, σ') := h
           obtain ⟨ihl, ih⟩ := edO_rro_spec I mode feR pushed g recCls cvGs cvs cs σ2 σ3 rest h3
           cases h'
-          refine ⟨by simp only [List.length_cons, ihl]; omega, ?_⟩
+          refine ⟨by simp only [List.length_cons, ihl]; lia, ?_⟩
           intro j hj hj1 hj2
           match j with
           | 0 =>
@@ -437,7 +437,7 @@ theorem oh_tmMemberS {M : TargetMajor} {tm : List (BitVec 64)} (h : TmMember M t
     refine ⟨hi, ?_⟩
     have hlt : (lo32 tm 2).toNat < 4294967296 := (lo32 tm 2).isLt
     have hne' : (lo32 tm 2).toNat ≠ 4294967295 := fun e => hne (BitVec.eq_of_toNat_eq (by rw [e]; rfl))
-    omega
+    lia
 
 /-- **`out_ret` from the three laws**, for any owned part `MO`. -/
 theorem edO_out_ret (nd : Nat) (nds : Nds) (a : IArgs T GA) (rs : List (BitVec 64))
@@ -474,32 +474,32 @@ theorem edO_out_ret (nd : Nat) (nds : Nds) (a : IArgs T GA) (rs : List (BitVec 6
     rw [hrax]
     refine ⟨ws, oh_inRO_whole memO, hOK.1, hOK.2.1, fun j hj => ?_⟩
     obtain ⟨hw1, hw2, hw3⟩ := hOK.2.2 j hj
-    have hj1 : j < cvGs.length := by omega
-    have hj2 : j < a.a.rd.recCls.length := by omega
-    have hjr : j < a.a.p.recs.length := by omega
+    have hj1 : j < cvGs.length := by lia
+    have hj2 : j < a.a.rd.recCls.length := by lia
+    have hjr : j < a.a.p.recs.length := by lia
     obtain ⟨hcv, hM⟩ := hout j hj hj1 hj2
     have hcN : a.a.rd.recCls[j] < g.ms2.length := by
       rw [hg.2.1]; exact hc1 _ (List.getElem_mem hj2)
     have hMj : (out[j]).2.1 = g.ms2[a.a.rd.recCls[j]] := hM _ (List.getElem?_eq_getElem hcN)
-    have heIn := oh_inRO_chunk memO (1 + 4 * j) 4 (by omega)
-    rw [show 8 * (1 + 4 * j) = 8 + 32 * j by omega] at heIn
+    have heIn := oh_inRO_chunk memO (1 + 4 * j) 4 (by lia)
+    rw [show 8 * (1 + 4 * j) = 8 + 32 * j by lia] at heIn
     have hel : ((ws.drop (1 + 4 * j)).take 4).length = 4 := by
-      simp only [List.length_take, List.length_drop]; omega
+      simp only [List.length_take, List.length_drop]; lia
     have hE : ∀ i, i < 4 → ((ws.drop (1 + 4 * j)).take 4).getD i 0#64 = ws.getD (1 + 4 * j + i) 0#64 :=
       fun i hi => oh_getD_take_drop ws _ _ i _ hi
     have he0 : ((ws.drop (1 + 4 * j)).take 4).getD 0 0#64 = yR.cvw.getD (2 * j) 0#64 := by
-      rw [hE 0 (by omega), Nat.add_zero]; exact hw1
+      rw [hE 0 (by lia), Nat.add_zero]; exact hw1
     have he1 : oeLps ((ws.drop (1 + 4 * j)).take 4) = rs.getD (6 * j + 3) 0#64 := by
       show ((ws.drop (1 + 4 * j)).take 4).getD 1 0#64 = _
-      rw [hE 1 (by omega), show 1 + 4 * j + 1 = 2 + 4 * j by omega, hw2]
+      rw [hE 1 (by lia), show 1 + 4 * j + 1 = 2 + 4 * j by lia, hw2]
       exact (hcvg.2 j hj1).2.2
     have he2 : oeTmaj ((ws.drop (1 + 4 * j)).take 4) =
         slotW T g 5 + BitVec.ofNat 64 (64 * a.a.rd.recCls[j]) := by
       show ((ws.drop (1 + 4 * j)).take 4).getD 2 0#64 = _
-      rw [hE 2 (by omega), show 1 + 4 * j + 2 = 3 + 4 * j by omega, hw3, hygw, hyrd, oh_getD_lt _ _ _ hj2]
+      rw [hE 2 (by lia), show 1 + 4 * j + 2 = 3 + 4 * j by lia, hw3, hygw, hyrd, oh_getD_lt _ _ _ hj2]
     have he3 : oeRhss ((ws.drop (1 + 4 * j)).take 4) = ws.getD (4 + 4 * j) 0#64 := by
       show ((ws.drop (1 + 4 * j)).take 4).getD 3 0#64 = _
-      rw [hE 3 (by omega), show 1 + 4 * j + 3 = 4 + 4 * j by omega]
+      rw [hE 3 (by lia), show 1 + 4 * j + 3 = 4 + 4 * j by lia]
     obtain ⟨hrl, rw, hrwIn, hrwAt⟩ := hrhs j hj
     obtain ⟨hU, cw, hcwIn, hcwAt⟩ := hNT _ hcN
     have hT := hTm _ hcN
@@ -540,7 +540,7 @@ theorem edO_out_ret (nd : Nat) (nds : Nds) (a : IArgs T GA) (rs : List (BitVec 6
       (entails_trans (sepConj_mono hKreg
         (sepConj_mono_right (P := memRegion g.rt (rO.toNat - g.rt.toNat)) hreg)) ?_)
     exact entails_trans (sepConj_mono_right (oh_join g.rt rO rt' hrO hrt'))
-      (oh_join a.rt g.rt rt' hart (by omega))
+      (oh_join a.rt g.rt rt' hart (by lia))
   show _ ⊢ ∃∗ Ro : RO, ⌜GOut (Ro ++ a.a.R) a.a.R32 a.a.b s.regs.rax.toBitVec out ∧ ROAcc Ro⌝ ∗
     (ownCells Ro ∗ RoomRest Ro a.rt rt')
   refine entails_trans ?_ (sepExists_intro (P := fun Ro : RO =>
@@ -569,16 +569,16 @@ theorem oh_nfsV3_body (q T' : BitVec 64) (n : Nat) (es : List NestCtorNf) (as' :
     (hb : q.toNat + 8 * n ≤ 2 ^ 64) :
     memRegion q (8 * (n - es.length)) ∗ (T' ↦₆₄* as') ⊢ memRegion q (8 * n) := by
   have hT' := T'.isLt
-  have hw := words64_region T' as' (by omega)
+  have hw := words64_region T' as' (by lia)
   rw [hl] at hw
   have hq : q + BitVec.ofNat 64 (8 * (n - es.length)) = T' := by
     apply BitVec.eq_of_toNat_eq
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (show 8 * (n - es.length) < 2 ^ 64 by omega),
-      Nat.mod_eq_of_lt (show q.toNat + 8 * (n - es.length) < 2 ^ 64 by omega)]
-    omega
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (show 8 * (n - es.length) < 2 ^ 64 by lia),
+      Nat.mod_eq_of_lt (show q.toNat + 8 * (n - es.length) < 2 ^ 64 by lia)]
+    lia
   refine entails_trans (sepConj_mono_right hw) ?_
   rw [← hq]
-  exact oh_split q (8 * (n - es.length)) (8 * es.length) (8 * n) (by omega) (by omega)
+  exact oh_split q (8 * (n - es.length)) (8 * es.length) (8 * n) (by lia) (by lia)
 
 /-- The MS' NFS words made, class by class (`msOwned` without the TMAJ words). -/
 def msNfs : BitVec 64 → Nat → List TargetMajor → List (List (BitVec 64)) → SepProp
@@ -644,7 +644,7 @@ theorem oh_msOwned_tmok : ∀ (A q : BitVec 64) (n : Nat) (ms : List TargetMajor
       exact (oh_pure hh1).1.1
     | c + 1, hc =>
       rw [oh_getD_succ]
-      exact oh_msOwned_tmok _ _ _ ms msw z.tail h2 hh2 c (by simp at hc; omega)
+      exact oh_msOwned_tmok _ _ _ ms msw z.tail h2 hh2 c (by simp at hc; lia)
 
 theorem oh_msNfs_region : ∀ (q : BitVec 64) (n : Nat) (ms : List TargetMajor)
     (z : List (List (BitVec 64))), (∀ M ∈ ms, M.nfs.length ≤ n) → q.toNat + 8 * n * ms.length ≤ 2 ^ 64 →
@@ -665,12 +665,12 @@ theorem oh_msNfs_region : ∀ (q : BitVec 64) (n : Nat) (ms : List TargetMajor)
       rw [Nat.mul_add, Nat.mul_one, Nat.add_comm]
     simp only [List.length_cons] at hb
     rw [e] at hb ⊢
-    rw [memRegion_split q (8 * n) (8 * n * ms.length) (by omega)]
+    rw [memRegion_split q (8 * n) (8 * n * ms.length) (by lia)]
     have hq := oh_toNat_add_le q (8 * n)
     exact sepConj_mono
       (oh_nfsV3_body q (tmNfs (tmOf (z.headD []))) n M.nfs (asOf (z.headD [])) hq0.1 hq0.2
-        (hM M List.mem_cons_self) (by omega))
-      (oh_msNfs_region _ n ms z.tail (fun M' hM' => hM M' (List.mem_cons_of_mem _ hM')) (by omega))
+        (hM M List.mem_cons_self) (by lia))
+      (oh_msNfs_region _ n ms z.tail (fun M' hM' => hM M' (List.mem_cons_of_mem _ hM')) (by lia))
 
 theorem oh_msPart_split (a : IArgs T GA) (g : G T) (z : List (List (BitVec 64))) :
     msPartOwned T a g z ⊢ ownCells (tmC (slotW T g 5) g.ms2 z) ∗ msNfsPart T a g z := by
@@ -745,13 +745,13 @@ theorem oh_ft_region (a : IArgs T GA) (g : G T) :
   unfold ftPart
   refine sepExists_elim fun vs => pure_elim fun ⟨hl, _, _, h1, h2, _⟩ => ?_
   have h5 := (slotW T g 5).isLt
-  have hw := oh_words32_region (slotW T g 4) vs (by omega)
+  have hw := oh_words32_region (slotW T g 4) vs (by lia)
   rw [hl] at hw
   refine entails_trans (sepConj_mono_right (sepConj_mono_left hw)) ?_
   refine entails_trans (sepConj_mono_right (oh_split (slotW T g 4) (4 * kM T a)
     ((slotW T g 5).toNat - ((slotW T g 4).toNat + 4 * kM T a)) ((slotW T g 5).toNat - (slotW T g 4).toNat)
-    (by omega) (by omega))) ?_
-  exact oh_join a.rt (slotW T g 4) (slotW T g 5) h1 (by omega)
+    (by lia) (by lia))) ?_
+  exact oh_join a.rt (slotW T g 4) (slotW T g 5) h1 (by lia)
 
 omit [XHost] in
 theorem oh_roomRecs_region : ∀ (a b : BitVec 64) (rs : List (BitVec 64 × List (BitVec 64))),
@@ -762,13 +762,13 @@ theorem oh_roomRecs_region : ∀ (a b : BitVec 64) (rs : List (BitVec 64 × List
       (r.1 ↦₆₄* r.2) ∗ G4T.ClassesCtors.RoomRecs (r.1 + BitVec.ofNat 64 (8 * r.2.length)) b rs) ⊢ _
     refine pure_elim fun ⟨h1, h2⟩ => ?_
     have hb := b.isLt
-    have hn := oh_toNat_add r.1 (8 * r.2.length) (by omega)
-    refine entails_trans (sepConj_mono_right (sepConj_mono (words64_region r.1 r.2 (by omega))
+    have hn := oh_toNat_add r.1 (8 * r.2.length) (by lia)
+    refine entails_trans (sepConj_mono_right (sepConj_mono (words64_region r.1 r.2 (by lia))
       (oh_roomRecs_region _ b rs))) ?_
     rw [hn]
     refine entails_trans (sepConj_mono_right (oh_split r.1 (8 * r.2.length)
-      (b.toNat - (r.1.toNat + 8 * r.2.length)) (b.toNat - r.1.toNat) (by omega) (by omega))) ?_
-    exact oh_join a r.1 b h1 (by omega)
+      (b.toNat - (r.1.toNat + 8 * r.2.length)) (b.toNat - r.1.toNat) (by lia) (by lia))) ?_
+    exact oh_join a r.1 b h1 (by lia)
 
 theorem oh_ct_region (a : IArgs T GA) (g : G T) (as : List (BitVec 64)) :
     ((slotW T g 6) ↦₆₄* as) ∗ RMcCc.cctlNs as g.ctors ∗ ctRest T a g (slotW T g 7) as ⊢
@@ -783,16 +783,16 @@ theorem oh_fc_region (a : IArgs T GA) (g : G T) :
   unfold fcPart
   refine sepExists_elim fun us => pure_elim fun ⟨hl, _, _, _, h1, _⟩ => ?_
   have hr := g.rt.isLt
-  have h8 : 4 * nCls T a ≤ round8 (4 * nCls T a) := by unfold round8; omega
-  have hw := oh_words32_region (slotW T g 7) us (by omega)
+  have h8 : 4 * nCls T a ≤ round8 (4 * nCls T a) := by unfold round8; lia
+  have hw := oh_words32_region (slotW T g 7) us (by lia)
   rw [hl] at hw
   refine entails_trans (sepConj_mono_left hw) ?_
   refine entails_trans (Entails.of_eq (sepConj_assoc _ _ _).symm) ?_
   refine entails_trans (sepConj_mono_left (oh_split (slotW T g 7) (4 * nCls T a)
-    (round8 (4 * nCls T a) - 4 * nCls T a) (round8 (4 * nCls T a)) (by omega) (by omega))) ?_
+    (round8 (4 * nCls T a) - 4 * nCls T a) (round8 (4 * nCls T a)) (by lia) (by lia))) ?_
   exact oh_split (slotW T g 7) (round8 (4 * nCls T a))
     (g.rt.toNat - ((slotW T g 7).toNat + round8 (4 * nCls T a))) (g.rt.toNat - (slotW T g 7).toNat)
-    (by omega) (by omega)
+    (by lia) (by lia)
 
 theorem oh_ms_region (a : IArgs T GA) (g : G T) (z : List (List (BitVec 64)))
     (hg : g.ms2.length = nCls T a)
@@ -803,13 +803,13 @@ theorem oh_ms_region (a : IArgs T GA) (g : G T) (z : List (List (BitVec 64)))
   refine oh_pure_r fun ⟨hme, _, hnfs⟩ => ?_
   have hme' : msEnd T a g = (slotW T g 5).toNat + 64 * nCls T a + 8 * a.a.tbl.length * nCls T a := rfl
   rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt hme]
-  have hq := oh_toNat_add (slotW T g 5) (64 * nCls T a) (by omega)
+  have hq := oh_toNat_add (slotW T g 5) (64 * nCls T a) (by lia)
   have hl : ∀ c, c < g.ms2.length → (tmOf (z.getD c [])).length = 8 := fun c hc => (hTm c hc).len
-  refine entails_trans (sepConj_mono (tmC_region _ _ z hl (by rw [hg]; omega))
-    (oh_msNfs_region _ _ _ z hnfs (by rw [hq, hg]; omega))) ?_
+  refine entails_trans (sepConj_mono (tmC_region _ _ z hl (by rw [hg]; lia))
+    (oh_msNfs_region _ _ _ z hnfs (by rw [hq, hg]; lia))) ?_
   rw [hg]
   exact oh_split (slotW T g 5) (64 * nCls T a) (8 * a.a.tbl.length * nCls T a)
-    (msEnd T a g - (slotW T g 5).toNat) (by omega) (by omega)
+    (msEnd T a g - (slotW T g 5).toNat) (by lia) (by lia)
 
 /-- **The TMAJ words and `edRest` are the room `[a.rt, g.rt)`.** -/
 theorem oh_edRest_region (a : IArgs T GA) (g : G T) (z : List (List (BitVec 64)))
@@ -833,10 +833,10 @@ theorem oh_edRest_region (a : IArgs T GA) (g : G T) (z : List (List (BitVec 64))
     (sepConj_mono (oh_ms_region T a g z hg.2.1 hTm)
       (sepConj_mono (oh_ct_region T a g as) (oh_fc_region T a g)))) ?_)
   refine entails_trans (sepConj_mono_right (sepConj_mono_right (oh_join (BitVec.ofNat 64 (msEnd T a g))
-    (slotW T g 7) g.rt (by omega) (by omega)))) ?_
+    (slotW T g 7) g.rt (by lia) (by lia)))) ?_
   refine entails_trans (sepConj_mono_right (oh_join (slotW T g 5) (BitVec.ofNat 64 (msEnd T a g)) g.rt
-    (by omega) (by omega))) ?_
-  exact oh_join a.rt (slotW T g 5) g.rt (by omega) (by omega)
+    (by lia) (by lia))) ?_
+  exact oh_join a.rt (slotW T g 5) g.rt (by lia) (by lia)
 
 theorem moRoom_C (a : IArgs T GA) : MORoom T a (edOwned T a) := by
   intro g z hg
@@ -851,7 +851,7 @@ theorem moRoom_C (a : IArgs T GA) : MORoom T a (edOwned T a) := by
       ROAcc (tmC (slotW T g 5) g.ms2 z) ∧
       (ownCells (tmC (slotW T g 5) g.ms2 z) ∗ K ⊢ memRegion a.rt (g.rt.toNat - a.rt.toNat))⌝ ∗
     (ownCells (tmC (slotW T g 5) g.ms2 z) ∗ K)) (edRest T a g z))
-  exact Entails.pure_right ⟨by omega, hTm, tmC_acc _ _ z _ f4 (by rw [hN']; omega) hl,
+  exact Entails.pure_right ⟨by lia, hTm, tmC_acc _ _ z _ f4 (by rw [hN']; lia) hl,
     oh_edRest_region T a g z hg hTm f1 f2 f3 f5 f6⟩ (entails_refl _)
 
 /-- `CsRep` gives `CsAt`: `csName cw j` IS `lo32 cw (3 * j)` and the field-count word is the same conjunct, so
@@ -875,7 +875,7 @@ theorem oh_msOwned_kept : ∀ (A q : BitVec 64) (n : Nat) (ms : List TargetMajor
       exact (oh_pure hh1).1.2.1
     | c + 1, hc =>
       rw [oh_getD_succ, oh_getD_succ]
-      exact oh_msOwned_kept _ _ _ ms msw z.tail h2 hh2 c (by simp at hc; omega)
+      exact oh_msOwned_kept _ _ _ ms msw z.tail h2 hh2 c (by simp at hc; lia)
 
 /-- **`NfsTm` at `madeC`, with no hypothesis.** The made TMAJ's ds list and CS array sit at the INPUT's
 addresses - `TmKept` keeps words 3 and 4 - and `msPart`'s `MsLink` pins exactly those
@@ -959,17 +959,17 @@ theorem oh_intro3 {α β γ : Sort _} {P : SepProp} {R : α → β → γ → Se
 def padOdd (n : Nat) (p : BitVec 32) : List (BitVec 32) := if n % 2 = 0 then [] else [p]
 
 theorem oh_padOdd_length (n : Nat) (p : BitVec 32) : (padOdd n p).length = n % 2 := by
-  have h : n % 2 = 0 ∨ n % 2 = 1 := by omega
+  have h : n % 2 = 0 ∨ n % 2 = 1 := by lia
   unfold padOdd
   rcases h with h | h
   · simp [h]
-  · simp [show ¬(n % 2 = 0) from by omega, h]
+  · simp [show ¬(n % 2 = 0) from by lia, h]
 
 theorem oh_round8_pad (n : Nat) : round8 (4 * n) - 4 * n = 4 * (n % 2) := by
-  unfold round8; omega
+  unfold round8; lia
 
 theorem oh_round8_words (n : Nat) : 8 * ((n + 1) / 2) = round8 (4 * n) := by
-  unfold round8; omega
+  unfold round8; lia
 
 open ConLecheX86.Prove.Env.Halves (join32 halves_join length_join32 u32At_join32 words_halves)
 
@@ -990,12 +990,12 @@ theorem oh_extract_hi (w : BitVec 64) : w.extractLsb' 32 32 = BitVec.setWidth 32
 theorem oh_u32At_join (vs : List (BitVec 32)) (h : vs.length % 2 = 0) (i : Nat) (hi : i < vs.length) :
     u32At (join32 vs) i = vs.getD i 0 := by
   rw [← u32At_join32 vs h i hi]
-  have h2 : i % 2 = 0 ∨ i % 2 = 1 := by omega
+  have h2 : i % 2 = 0 ∨ i % 2 = 1 := by lia
   unfold u32At
   rcases h2 with h2 | h2
   · rw [if_pos h2, h2, Nat.mul_zero, oh_extract_lo]
     rfl
-  · rw [if_neg (by omega), h2, Nat.mul_one, oh_extract_hi]
+  · rw [if_neg (by lia), h2, Nat.mul_one, oh_extract_hi]
     rfl
 
 /-- **The words a handle list was packed into hold it** (`U32sAt`, the form `GOut` reads the rules in). -/
@@ -1003,12 +1003,12 @@ theorem oh_u32sAt_join (hs : List Handle) (vs : List (BitVec 32)) (p : BitVec 32
     (hv : vs.map BitVec.toNat = hs) : U32sAt hs (join32 (vs ++ padOdd vs.length p)) := by
   subst hv
   have hlen : (vs ++ padOdd vs.length p).length % 2 = 0 := by
-    rw [List.length_append, oh_padOdd_length]; omega
+    rw [List.length_append, oh_padOdd_length]; lia
   have hvs : vs.length = (vs.map BitVec.toNat).length := by rw [List.length_map]
   refine ⟨?_, fun j hj => ?_⟩
-  · rw [length_join32 _ hlen, List.length_append, oh_padOdd_length]; omega
-  · have hjv : j < vs.length := by rw [List.length_map] at hj; omega
-    have hj' : j < (vs ++ padOdd vs.length p).length := by rw [List.length_append]; omega
+  · rw [length_join32 _ hlen, List.length_append, oh_padOdd_length]; lia
+  · have hjv : j < vs.length := by rw [List.length_map] at hj; lia
+    have hj' : j < (vs ++ padOdd vs.length p).length := by rw [List.length_append]; lia
     rw [oh_u32At_join _ hlen j hj']
     have hg : (vs ++ padOdd vs.length p).getD j 0 = vs.getD j 0 := by
       rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_append_left hjv]
@@ -1022,7 +1022,7 @@ theorem oh_chunk_of_cells (A : BitVec 64) (hs : List Handle) (vs : List (BitVec 
     X86WP.Heap.pointsToWords32 A (vs ++ padOdd vs.length p) ⊢
       ∃∗ rw : List (BitVec 64), ⌜U32sAt hs rw ∧ 8 * rw.length = round8 (4 * hs.length)⌝ ∗ (A ↦₆₄* rw) := by
   have hlen : (vs ++ padOdd vs.length p).length % 2 = 0 := by
-    rw [List.length_append, oh_padOdd_length]; omega
+    rw [List.length_append, oh_padOdd_length]; lia
   have hvs : vs.length = hs.length := by rw [← hv, List.length_map]
   rw [oh_words32_join A _ hlen]
   refine entails_trans ?_ (sepExists_intro (P := fun rw : List (BitVec 64) =>
@@ -1030,7 +1030,7 @@ theorem oh_chunk_of_cells (A : BitVec 64) (hs : List Handle) (vs : List (BitVec 
     (join32 (vs ++ padOdd vs.length p)))
   refine Entails.pure_right ⟨oh_u32sAt_join hs vs p hv, ?_⟩ (entails_refl _)
   rw [length_join32 _ hlen, List.length_append, oh_padOdd_length, hvs, ← oh_round8_words]
-  omega
+  lia
 
 theorem oh_join4 (r A q r' : BitVec 64) (n : Nat) (h1 : r.toNat ≤ A.toNat) (h2 : A.toNat + n ≤ q.toNat)
     (h3 : q.toNat ≤ r'.toNat) (hA : (A + BitVec.ofNat 64 n).toNat = A.toNat + n) {P Q : SepProp}
@@ -1043,14 +1043,14 @@ theorem oh_join4 (r A q r' : BitVec 64) (n : Nat) (h1 : r.toNat ≤ A.toNat) (h2
       memRegion (A + BitVec.ofNat 64 n) (q.toNat - (A.toNat + n)) ∗ memRegion q (r'.toNat - q.toNat)
     = memRegion (A + BitVec.ofNat 64 n) (q.toNat - (A + BitVec.ofNat 64 n).toNat) ∗
         memRegion q (r'.toNat - q.toNat) from by rw [hA]))
-    (oh_join (A + BitVec.ofNat 64 n) q r' (by omega) h3)))) ?_
+    (oh_join (A + BitVec.ofNat 64 n) q r' (by lia) h3)))) ?_
   refine entails_trans (sepConj_mono_right (entails_trans (Entails.of_eq (show
       memRegion A n ∗ memRegion (A + BitVec.ofNat 64 n) (r'.toNat - (A + BitVec.ofNat 64 n).toNat)
     = memRegion A ((A + BitVec.ofNat 64 n).toNat - A.toNat) ∗
         memRegion (A + BitVec.ofNat 64 n) (r'.toNat - (A + BitVec.ofNat 64 n).toNat)
-    from by rw [hA]; congr 2; omega))
-    (oh_join A (A + BitVec.ofNat 64 n) r' (by omega) (by omega)))) ?_
-  exact oh_join r A r' h1 (by omega)
+    from by rw [hA]; congr 2; lia))
+    (oh_join A (A + BitVec.ofNat 64 n) r' (by lia) (by lia)))) ?_
+  exact oh_join r A r' h1 (by lia)
 
 variable [XHost]
 
@@ -1067,11 +1067,11 @@ theorem oh_hsSeg_chunk (A : BitVec 64) (hs : List Handle) :
   have hcells : X86WP.Heap.pointsToWords32 A vs ∗
       memRegion (A + BitVec.ofNat 64 (4 * hs.length)) (round8 (4 * hs.length) - 4 * hs.length) ⊢
       ∃∗ rw : List (BitVec 64), ⌜U32sAt hs rw ∧ 8 * rw.length = round8 (4 * hs.length)⌝ ∗ (A ↦₆₄* rw) := by
-    have hpar : hs.length % 2 = 0 ∨ hs.length % 2 = 1 := by omega
+    have hpar : hs.length % 2 = 0 ∨ hs.length % 2 = 1 := by lia
     rcases hpar with hp | hp
     · have hpad : round8 (4 * hs.length) - 4 * hs.length = 0 := by rw [oh_round8_pad, hp]
       have hp0 : padOdd vs.length (0#32) = [] := by
-        unfold padOdd; simp [show vs.length % 2 = 0 from by omega]
+        unfold padOdd; simp [show vs.length % 2 = 0 from by lia]
       rw [hpad, memRegion_zero, sepConj_emp]
       refine entails_trans (Entails.of_eq (show X86WP.Heap.pointsToWords32 A vs
           = X86WP.Heap.pointsToWords32 A (vs ++ padOdd vs.length (0#32)) from by
@@ -1082,7 +1082,7 @@ theorem oh_hsSeg_chunk (A : BitVec 64) (hs : List Handle) :
       refine entails_trans (sepConj_mono_right (oh_region_four _)) ?_
       refine oh_ex_r fun p => ?_
       have hp1 : padOdd vs.length p = [p] := by
-        unfold padOdd; simp [show ¬(vs.length % 2 = 0) from by omega]
+        unfold padOdd; simp [show ¬(vs.length % 2 = 0) from by lia]
       refine entails_trans (Entails.of_eq (show
           X86WP.Heap.pointsToWords32 A vs ∗ ((A + BitVec.ofNat 64 (4 * hs.length)) ↦₃₂ p)
             = X86WP.Heap.pointsToWords32 A (vs ++ padOdd vs.length p) from ?_))
@@ -1161,16 +1161,16 @@ theorem oh_rhsSegs_chunks (ws : List (BitVec 64)) : ∀ (gs : List (CValH × Tar
     have hrwlen : 8 * rw.length = round8 (4 * g.2.2.length) := hrw.2.1
     have hA : (ws.getD (4 + 4 * j) 0#64 + BitVec.ofNat 64 (round8 (4 * g.2.2.length))).toNat
         = (ws.getD (4 + 4 * j) 0#64).toNat + round8 (4 * g.2.2.length) :=
-      oh_toNat_add _ _ (by have := q.isLt; omega)
-    refine Entails.pure_right ⟨by omega, ⟨hrw.2.2, hIH.2.1⟩, ?_, ?_⟩ ?_
+      oh_toNat_add _ _ (by have := q.isLt; lia)
+    refine Entails.pure_right ⟨by lia, ⟨hrw.2.2, hIH.2.1⟩, ?_, ?_⟩ ?_
     · intro i hi
       match i, hi with
       | 0, _ =>
         exact ⟨rw, oh_inRO_whole List.mem_cons_self, hrw.1⟩
       | i + 1, hi =>
-        obtain ⟨rw', hIn, hAt⟩ := hIH.2.2.1 i (by simp only [List.length_cons] at hi; omega)
+        obtain ⟨rw', hIn, hAt⟩ := hIH.2.2.1 i (by simp only [List.length_cons] at hi; lia)
         refine ⟨rw', oh_inRO_mono (fun c hc => List.mem_cons_of_mem _ hc) ?_, hAt⟩
-        rw [show j + (i + 1) = j + 1 + i by omega]
+        rw [show j + (i + 1) = j + 1 + i by lia]
         exact hIn
     · rw [oh_ownCells_cons]
       refine entails_trans (Entails.of_eq (show
@@ -1184,7 +1184,7 @@ theorem oh_rhsSegs_chunks (ws : List (BitVec 64)) : ∀ (gs : List (CValH × Tar
                 (q.toNat - ((ws.getD (4 + 4 * j) 0#64).toNat + round8 (4 * g.2.2.length))) ∗
                 (ownCells Rr ∗ K))) from by ac_rfl)) ?_
       exact oh_join4 r (ws.getD (4 + 4 * j) 0#64) q r' (round8 (4 * g.2.2.length)) hbd.1 hbd.2 hIH.1 hA
-        (entails_trans (words64_region _ rw (by omega))
+        (entails_trans (words64_region _ rw (by lia))
           (Entails.of_eq (show memRegion (ws.getD (4 + 4 * j) 0#64) (8 * rw.length)
             = memRegion (ws.getD (4 + 4 * j) 0#64) (round8 (4 * g.2.2.length))
             from by rw [hrwlen]))) hIH.2.2.2
@@ -1221,27 +1221,27 @@ theorem oh_outRhs_of_segsR (yR : G4.P7.RkA) (out : List (CValH × TargetMajor ×
   have hbig := rt'.isLt
   have hwl : ws.length = 1 + 4 * out.length := hOK.1
   have hbase : (rO + BitVec.ofNat 64 (8 + 32 * out.length)).toNat = rO.toNat + (8 + 32 * out.length) :=
-    oh_toNat_add _ _ (by omega)
+    oh_toNat_add _ _ (by lia)
   refine entails_trans (sepConj_mono_right (oh_rhsSegs_chunks ws out 0
     (rO + BitVec.ofNat 64 (8 + 32 * out.length)) rt')) ?_
   refine oh_ex_r fun Rr => ?_
   refine oh_ex_r fun K => ?_
   refine oh_pure_r fun hC => ?_
   refine oh_intro3 ws Rr K ?_
-  refine Entails.pure_right ⟨hrax, by omega, hOK, ⟨?_, hC.2.1⟩, ?_, ?_⟩ (entails_refl _)
+  refine Entails.pure_right ⟨hrax, by lia, hOK, ⟨?_, hC.2.1⟩, ?_, ?_⟩ (entails_refl _)
   · show RdOK rO (8 * ws.length)
-    rw [hwl, show 8 * (1 + 4 * out.length) = 8 + 32 * out.length from by omega]
+    rw [hwl, show 8 * (1 + 4 * out.length) = 8 + 32 * out.length from by lia]
     exact hrd
   · refine fun j hj => ⟨hlen j hj, ?_⟩
     have h := hC.2.2.1 j hj
     rwa [Nat.zero_add] at h
   · refine entails_trans (sepConj_mono
-      (entails_trans (words64_region _ ws (by omega))
+      (entails_trans (words64_region _ ws (by lia))
         (Entails.of_eq (show memRegion rO (8 * ws.length)
           = memRegion rO ((rO + BitVec.ofNat 64 (8 + 32 * out.length)).toNat - rO.toNat)
-          from by rw [hbase, hwl]; congr 1; omega)))
+          from by rw [hbase, hwl]; congr 1; lia)))
       hC.2.2.2) ?_
-    exact oh_join rO _ rt' (by omega) (by omega)
+    exact oh_join rO _ rt' (by lia) (by lia)
 
 theorem oh_outRhs (ndr : Nat) : OutRhs ndr := fun yR out s rO rt' =>
   oh_outRhs_of_segsR yR out s rO rt'

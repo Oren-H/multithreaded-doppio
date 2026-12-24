@@ -54,7 +54,7 @@ theorem tag6 {st : Store} {ws : List (BitVec 32)} (har : ArenaOK2 st ws) {h : Na
   have htw : (ws.getD h 0#32).toNat % 256 = tagOf (.e e) := ConLecheX86.F2.Roots.ViewE.tag_word2 har hv
   have h7 := congrArg BitVec.toNat ht
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h7
-  cases e <;> simp only [tagOf] at htw <;> first | exact ⟨_, _, rfl⟩ | omega
+  cases e <;> simp only [tagOf] at htw <;> first | exact ⟨_, _, rfl⟩ | lia
 
 theorem ntag6 {st : Store} {ws : List (BitVec 32)} (har : ArenaOK2 st ws) {h : Nat} {e : NodeE}
     (hv : st.viewE? h = some e) (ht : (BitVec.setWidth 8 (ws.getD h 0#32) == 6#8) = false) : tagOf (.e e) ≠ 6 := by
@@ -63,7 +63,7 @@ theorem ntag6 {st : Store} {ws : List (BitVec 32)} (har : ArenaOK2 st ws) {h : N
   apply ne_of_beq_false ht
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 set_option maxHeartbeats 1600000 in
 /-- `infer_body__ni_miss`: one step of `S_FUEL`, behind which one at least is left; T1's cells are taken apart for the callee. -/
@@ -84,12 +84,12 @@ theorem r_nm {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) 
   have hla0 : LiveE g.σ.store (g.args.getD s.regs.r13.toBitVec.toNat 0) := hlargs.getD hi'
   have hrsp := s.regs.rsp.toBitVec.isLt
   have htr := t.regs.rsp.toBitVec.isLt
-  have hlo8' : y.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslack; omega
+  have hlo8' : y.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslack; lia
   obtain ⟨va, hva⟩ := Option.isSome_iff_exists.1 hla0
   obtain ⟨-, ha3, -, -, -⟩ := live_facts hok hla0
   have hj0 : s.regs.rdi.toBitVec.toNat + 3 ≤ g.x.img.us.length := by rw [hdi]; exact ha3
   have hB' : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := h15' ▸ hacc.1.2.1
-  have hφ64 : g.φ < 2 ^ 64 := by unfold fuelTop at hφt; omega
+  have hφ64 : g.φ < 2 ^ 64 := by unfold fuelTop at hφt; lia
   obtain ⟨a, F0, ⟨heq0, hah, hae, hlen, hbig, hcap, hsok, hnb, hBr, hTr, hhit, hnone⟩, hKR⟩ :=
     hT1 y.S y.B y.lim (g.φ - 1) y.fe g.x g.σ (g.args.getD s.regs.r13.toBitVec.toNat 0) emp hrep hla0 hacc
   have heq := ConLecheX86.F2.Prove.Kept.with_area (M := memRegion y.lo ((s.regs.rsp.toBitVec - 8#64).toNat - y.lo.toNat)) heq0
@@ -114,7 +114,7 @@ theorem r_nm {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) 
       (by first | rfl | exact hdf) hkept (end_any hm (by xent))
   rename_i hfu
   have hφ2 := sl_fuel_two hfu hφ64
-  rw [sl_fuel_sub1 (by omega) hφ64]
+  rw [sl_fuel_sub1 (by lia) hφ64]
   xrun hk
   ·
     rename_i htag
@@ -129,7 +129,7 @@ theorem r_nm {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) 
         ConLecheX86.Prove.F7.FuelCell, ConLecheX86.Prove.F7.TowerCell]
       rw [← h14', ← h15']
       xsep hm
-    case meas => omega
+    case meas => lia
   ·
     rename_i htag
     rw [hdi] at htag
@@ -143,7 +143,7 @@ theorem r_nm {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) 
         ConLecheX86.Prove.F7.FuelCell, ConLecheX86.Prove.F7.TowerCell]
       rw [← h14', ← h15']
       xsep hm
-    case meas => omega
+    case meas => lia
 
 set_option maxHeartbeats 4000000 in
 /-- `infer_body__ni_call`: `infer_nio_m`, on to `infer_body__ni_got`. -/
@@ -168,12 +168,12 @@ theorem r_nc {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) 
   have hh : g.args.getD s.regs.r13.toBitVec.toNat 0 < 2 ^ 32 := (live_facts hok hla0).2.2.2.2
   have hrsp := s.regs.rsp.toBitVec.isLt
   have htr := t.regs.rsp.toBitVec.isLt
-  have hlo0 : y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslack; omega
-  have hlo8' : y.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslack; omega
+  have hlo0 : y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslack; lia
+  have hlo8' : y.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslack; lia
   have harea8 : StackArea y.lo (s.regs.rsp.toBitVec - 8#64) := area_in harea
-    (by rw [sub_toNat (by unfold cStackSlack at hslack; omega)]; unfold cStackSlack at hslack; omega)
-    (by rw [sub_toNat (by unfold cStackSlack at hslack; omega)]; omega)
-  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by omega
+    (by rw [sub_toNat (by unfold cStackSlack at hslack; lia)]; unfold cStackSlack at hslack; lia)
+    (by rw [sub_toNat (by unfold cStackSlack at hslack; lia)]; lia)
+  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by lia
   have hLR : ∀ (σ' : RState) (x' : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φ' : Nat),
       KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.fe x' σ' →
       KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) g.x x' → g.σ.store.Ext σ'.store → φ' ≤ g.φ →
@@ -237,7 +237,7 @@ theorem r_nc {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) 
       simp only [LoopMem, KCells_eq, free24]
       rw [← h15', ← h14']
       xsep hm
-    case meas => omega
+    case meas => lia
 
 end
 

@@ -126,7 +126,7 @@ theorem fe5_popOvlTo (a : IArgs (tierE W K I hI hN) CbA) {x : KImg (tierE W K I 
     have hc : ConLecheX86.Prove.Env.COVL = 1048576 := rfl
     rw [hc] at hle
     simp only [n0, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [hlen, h3]
   exact EnvV.popOvlTo_append2 a.fe o1 o2
 

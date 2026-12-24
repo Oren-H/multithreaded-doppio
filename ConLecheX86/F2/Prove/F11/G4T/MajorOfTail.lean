@@ -45,13 +45,13 @@ open_if_ns ConLecheX86.F2.Prove.F11
 theorem take_eq_of_getD {l1 l2 : List Nat} {n : Nat} (h1 : n ≤ l1.length) (h2 : n ≤ l2.length)
     (h : ∀ i, i < n → l1.getD i 0 = l2.getD i 0) : l1.take n = l2.take n := by
   apply List.ext_getElem
-  · simp only [List.length_take]; omega
+  · simp only [List.length_take]; lia
   · intro i hi1 hi2
     simp only [List.length_take] at hi1
-    have hi : i < n := by omega
+    have hi : i < n := by lia
     have := h i hi
-    simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show i < l1.length by omega),
-      List.getElem?_eq_getElem (show i < l2.length by omega), Option.getD_some] at this
+    simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show i < l1.length by lia),
+      List.getElem?_eq_getElem (show i < l2.length by lia), Option.getD_some] at this
     simp only [List.getElem_take]
     exact this
 
@@ -111,8 +111,8 @@ theorem memok_tmok {a : Args} {I us j : Nat} {ms : MemberShape} {rcx r8 r9 rdx r
   have hmsj : a.p.members[j] = ms := by
     rw [List.getElem?_eq_getElem hjl] at hms; exact Option.some.inj hms
   have hwl : a.mw.length = 5 * a.p.k := hmsi.1
-  have hw1 := ms_word a.mw j 1 (by omega) (by omega)
-  have hw2 := ms_word a.mw j 2 (by omega) (by omega)
+  have hw1 := ms_word a.mw j 1 (by lia) (by lia)
+  have hw2 := ms_word a.mw j 2 (by lia) (by lia)
   have hni := hmsi.2 j hjl
   have hnc := hmsc.2 j hjl
   rw [hmsj] at hni hnc
@@ -136,17 +136,17 @@ theorem memok_tmok {a : Args} {I us j : Nat} {ms : MemberShape} {rcx r8 r9 rdx r
         0xFFFFFFFF#32 ∧
       (BitVec.setWidth 32 (BitVec.setWidth 32 (BitVec.ofNat 64 a.pfvs.length) ++ BitVec.setWidth 32 rdx)).toNat = j
     rw [lo32_cat]
-    have h1 : (BitVec.setWidth 32 rdx).toNat = j := sw32_toNat hdx (by omega)
+    have h1 : (BitVec.setWidth 32 rdx).toNat = j := sw32_toNat hdx (by lia)
     refine ⟨fun h => ?_, h1⟩
     have := congrArg BitVec.toNat h
     rw [h1] at this
     simp only [BitVec.toNat_ofNat] at this
-    omega
+    lia
   ·
     show (BitVec.setWidth 32 ((BitVec.setWidth 32 (BitVec.ofNat 64 a.pfvs.length) ++ BitVec.setWidth 32 rdx) >>>
       32)).toNat = a.pfvs.length
     rw [cat_hi]
-    exact sw32_toNat (by rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (by omega)) hpf
+    exact sw32_toNat (by rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (by lia)) hpf
   ·
     show (BitVec.setWidth 32 (0#32 ++ BitVec.setWidth 32 (((a.mw.drop (5 * j)).take 5).getD 2 0#64 >>> 32))).toNat =
       ms.ctors.length
@@ -157,7 +157,7 @@ theorem memok_tmok {a : Args} {I us j : Nat} {ms : MemberShape} {rcx r8 r9 rdx r
     rw [cat_hi]; rfl
   ·
     show (a.fvs.take a.p.nP).length = a.p.nP
-    rw [List.length_take]; omega
+    rw [List.length_take]; lia
   ·
     show a.hdr.getD 7 0#64 + BitVec.setWidth 64 (BitVec.setWidth 32 (((a.mw.drop (5 * j)).take 5).getD 2 0#64 >>> 0)) *
         24#64 = a.hdr.getD 7 0#64 + BitVec.ofNat 64 (24 * (BitVec.setWidth 32 (a.mw.getD (5 * j + 2) 0#64)).toNat)
@@ -166,6 +166,6 @@ theorem memok_tmok {a : Args} {I us j : Nat} {ms : MemberShape} {rcx r8 r9 rdx r
     apply BitVec.eq_of_toNat_eq
     have hlt := (BitVec.setWidth 32 (a.mw.getD (5 * j + 2) 0#64)).isLt
     simp only [BitVec.toNat_mul, BitVec.toNat_setWidth, BitVec.toNat_ofNat] at hlt ⊢
-    omega
+    lia
 
 end ConLecheX86.F2.Prove.F11.G4T.IbTargetMajorOf

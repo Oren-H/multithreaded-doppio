@@ -48,7 +48,7 @@ theorem find_at (xs : List ClassCtor) (C j : Nat) (hj : j < xs.length)
       have h0 := hb 0 (Nat.succ_pos _)
       simp only [List.getElem_cons_zero] at h0
       rw [List.find?_cons_of_neg (by simpa using h0)]
-      exact ih j (by simpa using hj) (fun i hi => by simpa using hb (i + 1) (by omega)) (by simpa using he)
+      exact ih j (by simpa using hj) (fun i hi => by simpa using hb (i + 1) (by lia)) (by simpa using he)
 
 theorem find_none (xs : List ClassCtor) (C : Nat) (hb : ∀ i (hi : i < xs.length), xs[i].cv.name ≠ C) :
     xs.find? (·.cv.name == C) = none := by

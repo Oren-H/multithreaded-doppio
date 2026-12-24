@@ -88,27 +88,27 @@ theorem kn_key_rd (hS : S = t.regs.r14.toBitVec) (hi : idx.toNat < ks.length) :
   exact tab_rd64 2428928 rfl (IxForm.intro _ _ _ _) (by simp only [LoopKn, LoopMem, KnOpen]; xent) hi
 
 theorem kn_ix4 (S idx : BitVec 64) (h : idx.toNat < 4096) : (S + idx * 4#64 + 2461696#64 - (S + 2461696#64)).toNat = 4 * idx.toNat := by
-  rw [show S + idx * 4#64 + 2461696#64 - (S + 2461696#64) = idx * 4#64 by generalize idx * 4#64 = z; bv_omega, BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  rw [show S + idx * 4#64 + 2461696#64 - (S + 2461696#64) = idx * 4#64 by generalize idx * 4#64 = z; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), BitVec.toNat_mul, BitVec.toNat_ofNat]
+  lia
 
 theorem kn_len_rd (hS : S = t.regs.r14.toBitVec) (hl : ns.length = 4096) (hi : idx.toNat < 4096) :
     X86WP.MemRd (Satisfies (LoopKn dc x A R ra t q g r ks ns)) (S + idx * 4#64 + 2461696#64) .W32 (ns.getD idx.toNat 0#32) := by
   subst hS
   have h := MemRd.of_words32_in (P := LoopKn dc x A R ra t q g r ks ns) (a := t.regs.r14.toBitVec + 2461696#64) (vs := ns)
-    (by simp only [LoopKn, LoopMem, KnOpen]; xent) (kn_ix4 _ idx hi) (by omega) (by omega)
-  rwa [show 4 * idx.toNat / 4 = idx.toNat by omega] at h
+    (by simp only [LoopKn, LoopMem, KnOpen]; xent) (kn_ix4 _ idx hi) (by lia) (by lia)
+  rwa [show 4 * idx.toNat / 4 = idx.toNat by lia] at h
 
 /-- The accesses. -/
 theorem kn_key_ok (h : WrOK (S + 2428928#64) 49152) (hi : idx.toNat < 4096) : WrOK (S + idx * 8#64 + 2428928#64) 8 := by
   refine h.within ?_
-  rw [show S + idx * 8#64 + 2428928#64 - (S + 2428928#64) = idx * 8#64 by generalize idx * 8#64 = z; bv_omega, BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  rw [show S + idx * 8#64 + 2428928#64 - (S + 2428928#64) = idx * 8#64 by generalize idx * 8#64 = z; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), BitVec.toNat_mul, BitVec.toNat_ofNat]
+  lia
 
 theorem kn_len_ok (h : WrOK (S + 2428928#64) 49152) (hi : idx.toNat < 4096) : WrOK (S + idx * 4#64 + 2461696#64) 4 := by
   refine h.within ?_
-  rw [show S + idx * 4#64 + 2461696#64 - (S + 2428928#64) = idx * 4#64 + 32768#64 by generalize idx * 4#64 = z; bv_omega, BitVec.toNat_add, BitVec.toNat_mul,
+  rw [show S + idx * 4#64 + 2461696#64 - (S + 2428928#64) = idx * 4#64 + 32768#64 by generalize idx * 4#64 = z; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), BitVec.toNat_add, BitVec.toNat_mul,
     BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 end
 
 end ConLecheX86.F2.Prove.F1.PsLines2

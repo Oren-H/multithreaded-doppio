@@ -51,10 +51,10 @@ theorem defn_reads {x : KImg (KView.withEnv W)} {σ : RState} {nm us c : Handle}
   have hgeo := henv.eb_geom.2
   have hrdE : RdOK x.env.eb (8 * x.env.ews.length) := RdOK.of_wr hacc.2.2.1.1
   obtain ⟨ob, hob9, hob⟩ : ∃ ob : BitVec 64, r9 = x.env.eb + ob * 8#64 ∧ ob.toNat = o := by
-    refine ⟨BitVec.ofNat 64 o, ?_, by rw [BitVec.toNat_ofNat]; omega⟩
+    refine ⟨BitVec.ofNat 64 o, ?_, by rw [BitVec.toNat_ofNat]; lia⟩
     rw [h9]; congr 1
     apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
   have hplist : ConLecheX86.Prove.Env.ListAt x.env.ews x.env.et (fld (x.env.ews.getD (o + 1) 0) 32 32) cc.cv.lps := hcr.2.2.1
   have hple := hplist.1
   have hpv : (BitVec.setWidth 64 (BitVec.setWidth 32 (x.env.ews.getD (ob.toNat + 1) 0#64 >>> 32))).toNat = fld (x.env.ews.getD (o + 1) 0) 32 32 := by
@@ -65,13 +65,13 @@ theorem defn_reads {x : KImg (KView.withEnv W)} {σ : RState} {nm us c : Handle}
   have hcxu : (BitVec.setWidth 64 (x.img.us.getD (rbx.toNat + 3) 0#32)).toNat = us := by
     rw [hbxN]; exact zext_unit (unit_hi_pack hpk hn32 hus32)
   obtain ⟨-, hlsN, hlu4⟩ := viewLs_len2 hok hlus
-  refine ⟨ob, hob9, hob, by rw [h15]; exact hacc.1.2.1, hrdE, by omega, by omega, by rw [idx12 hob (by omega)]; omega, hidxp, ?_, ?_, ?_, by omega, hgeo⟩
-  · rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth]; omega
+  refine ⟨ob, hob9, hob, by rw [h15]; exact hacc.1.2.1, hrdE, by lia, by lia, by rw [idx12 hob (by lia)]; lia, hidxp, ?_, ?_, ?_, by lia, hgeo⟩
+  · rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth]; lia
   · refine hrdE.within ?_
     rw [show x.env.eb + BitVec.setWidth 64 (BitVec.setWidth 32 (x.env.ews.getD (ob.toNat + 1) 0#64 >>> 32)) * 8#64 - x.env.eb
-      = BitVec.setWidth 64 (BitVec.setWidth 32 (x.env.ews.getD (ob.toNat + 1) 0#64 >>> 32)) * 8#64 by bv_omega]
+      = BitVec.setWidth 64 (BitVec.setWidth 32 (x.env.ews.getD (ob.toNat + 1) 0#64 >>> 32)) * 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     rw [BitVec.toNat_mul, BitVec.toNat_ofNat] at hidxp ⊢
-    omega
+    lia
   · rw [hcxu]; exact lsb_of hlsN hlu4
 
 open ConLecheX86.Prove.F7.UnfoldDef (hi32_fld lo32_fld fld_lt32 len_eq len_ne lps_lt lt64_of_lt33) in
@@ -132,12 +132,12 @@ theorem unit_taken {P : WmP} {b : BitVec 64} {s : MS} {w : HW} (h : HwOK P b .cl
   have h1 : w.u = BitVec.ofNat 64 s.u := (h.u (by simp)).elim id fun h => absurd h.1 (by simp)
   have h2 : w.u.toNat = s.u % 2 ^ 64 := by rw [h1, BitVec.toNat_ofNat]
   simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at hu
-  have h0 : s.u ≠ 0 := by intro e; rw [e] at h2; omega
+  have h0 : s.u ≠ 0 := by intro e; rw [e] at h2; lia
   refine ⟨h0, h.d, h.want, h.sn, h.i, h.mode, h.rk, h.sb, h.nx, h.c, fun _ => .inl ?_, h.l⟩
   show w.u - 1#64 = BitVec.ofNat 64 (s.u - 1)
   rw [h1]
   apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 /-- No unfolding is left: the word has been taken below 0. -/
@@ -146,7 +146,7 @@ theorem unit_none {P : WmP} {b : BitVec 64} {s : MS} {w : HW} (h : HwOK P b .cli
   have h1 : w.u = BitVec.ofNat 64 s.u := (h.u (by simp)).elim id fun h => absurd h.1 (by simp)
   have h2 : w.u.toNat = s.u % 2 ^ 64 := by rw [h1, BitVec.toNat_ofNat]
   simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at hu
-  have h0 : s.u = 0 := by omega
+  have h0 : s.u = 0 := by lia
   refine ⟨h0, h.d, h.want, h.sn, h.i, h.mode, h.rk, fun _ => h.sb (by simp), fun _ => h.nx (by simp),
     fun _ => (h.c (by simp)).elim .inl fun h => absurd h.1 (by simp [Lab.looseC]), fun _ => .inr ⟨rfl, h0, ?_⟩, fun h => absurd h (by simp)⟩
   show w.u - 1#64 = -1#64

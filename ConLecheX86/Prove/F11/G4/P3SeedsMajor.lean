@@ -21,12 +21,12 @@ omit [XHost] in
 theorem slot_split (k : BitVec 64) (c : Nat) (h : 24 * (c + 1) ≤ 2 ^ 64) :
     memRegion k (24 * (c + 1)) = memRegion k 4 ∗ memRegion (k + 4#64) 4 ∗ memRegion (k + 8#64) 8 ∗
       memRegion (k + 16#64) 4 ∗ memRegion (k + 20#64) 4 ∗ memRegion (k + 24#64) (24 * c) := by
-  rw [show 24 * (c + 1) = 4 + (4 + (8 + (4 + (4 + 24 * c)))) by omega]
-  rw [memRegion_split k 4 _ (by omega), memRegion_split (k + BitVec.ofNat 64 4) 4 _ (by omega),
-    memRegion_split (k + BitVec.ofNat 64 4 + BitVec.ofNat 64 4) 8 _ (by omega),
-    memRegion_split (k + BitVec.ofNat 64 4 + BitVec.ofNat 64 4 + BitVec.ofNat 64 8) 4 _ (by omega),
+  rw [show 24 * (c + 1) = 4 + (4 + (8 + (4 + (4 + 24 * c)))) by lia]
+  rw [memRegion_split k 4 _ (by lia), memRegion_split (k + BitVec.ofNat 64 4) 4 _ (by lia),
+    memRegion_split (k + BitVec.ofNat 64 4 + BitVec.ofNat 64 4) 8 _ (by lia),
+    memRegion_split (k + BitVec.ofNat 64 4 + BitVec.ofNat 64 4 + BitVec.ofNat 64 8) 4 _ (by lia),
     memRegion_split (k + BitVec.ofNat 64 4 + BitVec.ofNat 64 4 + BitVec.ofNat 64 8 + BitVec.ofNat 64 4) 4 _
-      (by omega)]
+      (by lia)]
   simp only [BitVec.add_assoc, BitVec.reduceAdd]
 
 end ConLecheX86.Prove.F11.G4.P3.ClassSeedsProof

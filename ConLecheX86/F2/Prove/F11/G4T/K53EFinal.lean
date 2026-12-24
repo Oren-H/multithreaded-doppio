@@ -77,7 +77,7 @@ theorem ib_target_k53_meetsE {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_
   rw [ConLecheX86.F2.Prove.F11.G4T.K53Erase.code_split] at h
   have h' := h.append_left
   obtain ⟨h1, h2, h3, h4, h5⟩ := hnd
-  exact k53_of_regionsE T h' (by omega) (reg_entryE T h' h1 hsp her hle hsl hsf hal)
+  exact k53_of_regionsE T h' (by lia) (reg_entryE T h' h1 hsp her hle hsl hsf hal)
     (reg_dE T h' h1 h2 her hle hmc) (regApp_ofE T h' h3 hma hal) (regNames_ofE T h' h4 h5 hno htc)
 
 end ConLecheX86.F2.Prove.F11.G4T.K53

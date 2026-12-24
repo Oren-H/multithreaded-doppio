@@ -35,7 +35,7 @@ theorem r_bin {k : Nat} (hk : XInfixAt code k) {dd : Nat} (x : LiftEArgs) (R : S
       exact ⟨hfo.1, hspan, (kids_forallE hx.img.wf hv).1, fun h => edge_forallE hx.img.wf hv h⟩
   obtain ⟨hfo, hspan, hdt, hself⟩ := hkid
   have ht32 := (ConLecheX86.F2.Prove.Store.MkApp.kid_facts2 hx.img hdt).2.2
-  have hwj : s.regs.rbx.toBitVec.toNat + 1 < x.img.us.length := by omega
+  have hwj : s.regs.rbx.toBitVec.toNat + 1 < x.img.us.length := by lia
   have hhi : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rbx.toBitVec.toNat + 1) 0#32)).toNat = ty :=
     ConLecheX86.F2.Prove.F5.HLB.unit_val (by rw [hrbx]; exact hfo) ht32
   simp only [Mem3, Cells, LiftCells, StoreCells2, HotCellsApp2, HotCells]
@@ -66,10 +66,10 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) {dd : Nat} (x : LiftEArgs) (R : 
   have hfo' : u64At x.img.us (ConLecheX86.Prove.Walk.LiftGo.hOf t + 2) = pack sn e ∧
       u64At x.img.us (ConLecheX86.Prove.Walk.LiftGo.hOf t + 6) = BitVec.ofNat 64 i := hfo
   have hspan' : s.regs.rbx.toBitVec.toNat + 8 ≤ x.img.us.length := by rw [hrbx]; exact hspan
-  have hwj : s.regs.rbx.toBitVec.toNat + 3 < x.img.us.length := by omega
+  have hwj : s.regs.rbx.toBitVec.toNat + 3 < x.img.us.length := by lia
   have hhi : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rbx.toBitVec.toNat + 3) 0#32)).toNat = e := by
-    obtain ⟨-, hu3⟩ := ConLecheX86.F2.Prove.F5.HLB.u64At_pack hfo'.1 (by omega) (by omega)
-    exact ConLecheX86.F2.Prove.F5.HLB.unit_val (by rw [hrbx]; exact hu3) (by omega)
+    obtain ⟨-, hu3⟩ := ConLecheX86.F2.Prove.F5.HLB.u64At_pack hfo'.1 (by lia) (by lia)
+    exact ConLecheX86.F2.Prove.F5.HLB.unit_val (by rw [hrbx]; exact hu3) (by lia)
   simp only [Mem3, Cells, LiftCells, StoreCells2, HotCellsApp2, HotCells]
   rw [← h3.r14, ← h3.r15]
   as_aux_lemma =>

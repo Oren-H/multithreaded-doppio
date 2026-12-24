@@ -37,27 +37,27 @@ theorem sw_lo (w : BitVec 64) (k : Nat) (hk : k + 8 ≤ 32) :
     (w.setWidth 32).extractLsb' k 8 = w.extractLsb' k 8 := by
   ext i hi
   simp only [BitVec.getElem_extractLsb', BitVec.getLsbD_setWidth]
-  have : k + i < 32 := by omega
+  have : k + i < 32 := by lia
   simp [this]
 
 theorem sw_hi (w : BitVec 64) (k : Nat) (hk : k + 8 ≤ 32) :
     ((w >>> 32).setWidth 32).extractLsb' k 8 = w.extractLsb' (32 + k) 8 := by
   ext i hi
   simp only [BitVec.getElem_extractLsb', BitVec.getLsbD_setWidth, BitVec.getLsbD_ushiftRight]
-  have : k + i < 32 := by omega
+  have : k + i < 32 := by lia
   simp only [this, decide_true, Bool.true_and]
-  congr 1; omega
+  congr 1; lia
 
 /-- A read-only word is its two u32 halves, low half first. -/
 theorem w64RO_split32 (a w : BitVec 64) :
     (a ↦₆₄ᵣ w) = ((a ↦₃₂ᵣ w.setWidth 32) ∗ ((a + 4#64) ↦₃₂ᵣ (w >>> 32).setWidth 32)) := by
   simp only [pointsTo64RO, pointsTo32RO, sepConj_assoc]
-  rw [sw_lo w 0 (by omega), sw_lo w 8 (by omega), sw_lo w 16 (by omega), sw_lo w 24 (by omega),
-    sw_hi w 0 (by omega), sw_hi w 8 (by omega), sw_hi w 16 (by omega), sw_hi w 24 (by omega)]
-  have e0 : a + 4#64 + 0#64 = a + 4#64 := by bv_omega
-  have e1 : a + 4#64 + 1#64 = a + 5#64 := by bv_omega
-  have e2 : a + 4#64 + 2#64 = a + 6#64 := by bv_omega
-  have e3 : a + 4#64 + 3#64 = a + 7#64 := by bv_omega
+  rw [sw_lo w 0 (by lia), sw_lo w 8 (by lia), sw_lo w 16 (by lia), sw_lo w 24 (by lia),
+    sw_hi w 0 (by lia), sw_hi w 8 (by lia), sw_hi w 16 (by lia), sw_hi w 24 (by lia)]
+  have e0 : a + 4#64 + 0#64 = a + 4#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e1 : a + 4#64 + 1#64 = a + 5#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : a + 4#64 + 2#64 = a + 6#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : a + 4#64 + 3#64 = a + 7#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e0, e1, e2, e3]
 
 /-- The u32 halves of a word list, low half first. -/
@@ -68,7 +68,7 @@ def halves : List (BitVec 64) → List (BitVec 32)
 theorem halves_length (ws : List (BitVec 64)) : (halves ws).length = 2 * ws.length := by
   induction ws with
   | nil => rfl
-  | cons w ws ih => simp only [halves, List.length_cons, ih]; omega
+  | cons w ws ih => simp only [halves, List.length_cons, ih]; lia
 
 theorem halves_getElem (ws : List (BitVec 64)) (i : Nat) (hi : i < (halves ws).length) :
     (halves ws)[i] = u32At ws i := by
@@ -79,12 +79,12 @@ theorem halves_getElem (ws : List (BitVec 64)) (i : Nat) (hi : i < (halves ws).l
     | 0, _ => simp [halves, u32At]
     | 1, _ => simp [halves, u32At]
     | j + 2, hj =>
-      have hj' : j < (halves ws).length := by simp only [halves, List.length_cons] at hj; omega
+      have hj' : j < (halves ws).length := by simp only [halves, List.length_cons] at hj; lia
       simp only [halves, List.getElem_cons_succ]
       rw [ih j hj']
       unfold u32At
-      have e1 : (j + 2) % 2 = j % 2 := by omega
-      have e2 : (j + 2) / 2 = j / 2 + 1 := by omega
+      have e1 : (j + 2) % 2 = j % 2 := by lia
+      have e2 : (j + 2) / 2 = j / 2 + 1 := by lia
       simp only [e1, e2, lo32, hi32, List.getD_cons_succ]
 
 theorem w64s_w32s (a : BitVec 64) (ws : List (BitVec 64)) : (a ↦₆₄ᵣ* ws) = (a ↦₃₂ᵣ* halves ws) := by
@@ -94,7 +94,7 @@ theorem w64s_w32s (a : BitVec 64) (ws : List (BitVec 64)) : (a ↦₆₄ᵣ* ws)
     show ((a ↦₆₄ᵣ w) ∗ ((a + 8#64) ↦₆₄ᵣ* ws)) =
       ((a ↦₃₂ᵣ w.setWidth 32) ∗ ((a + 4#64) ↦₃₂ᵣ (w >>> 32).setWidth 32) ∗
         ((a + 4#64 + 4#64) ↦₃₂ᵣ* halves ws))
-    rw [w64RO_split32, ih, sepConj_assoc, show a + 4#64 + 4#64 = a + 8#64 by bv_omega]
+    rw [w64RO_split32, ih, sepConj_assoc, show a + 4#64 + 4#64 = a + 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
 
 variable [XHost]
 
@@ -103,7 +103,7 @@ theorem lpsRO_of_words (L : BitVec 64) (lps : List Handle) (lw : List (BitVec 64
   obtain ⟨hl, h0, hj⟩ := h
   rw [w64s_w32s]
   have hH : (halves lw).length = 2 * lw.length := halves_length lw
-  have hn : lps.length + 1 ≤ (halves lw).length := by omega
+  have hn : lps.length + 1 ≤ (halves lw).length := by lia
   rw [← List.take_append_drop (lps.length + 1) (halves lw), words32RO_append]
   refine sepConj_mono ?_ (entails_anyHeap _)
   have hget : ∀ i (hi : i < (halves lw).length), (halves lw)[i] = u32At lw i := halves_getElem lw
@@ -124,15 +124,15 @@ theorem lpsRO_of_words (L : BitVec 64) (lps : List Handle) (lw : List (BitVec 64
     refine entails_trans ?_ (sepExists_intro (H'.take lps.length))
     refine pure_intro ⟨?_, ?_, ?_⟩
     · apply List.ext_getElem
-      · simp only [List.length_map, List.length_take]; simp only [List.length_cons] at hn; omega
+      · simp only [List.length_map, List.length_take]; simp only [List.length_cons] at hn; lia
       · intro j h1 h2
         simp only [List.getElem_map, List.getElem_take]
         have e := hget (j + 1) (by
-          simp only [List.length_cons, List.length_take, List.length_map] at h1 ⊢; omega)
+          simp only [List.length_cons, List.length_take, List.length_map] at h1 ⊢; lia)
         simp only [List.getElem_cons_succ] at e
         rw [e]; exact hj j h2
     · rw [← h0]; exact (u32At lw 0).isLt
-    · exact hrd.within (by rw [BitVec.sub_self, BitVec.toNat_zero]; omega)
+    · exact hrd.within (by rw [BitVec.sub_self, BitVec.toNat_zero]; lia)
 
 theorem Copy.lps {R : RO} {L : BitVec 64} {lps : List Handle} (Y : SepProp) (hR : ROAcc R)
     (h : LpsIn R L lps) : Copy (ROCells R ∗ Y) (LpsRO L lps) := by

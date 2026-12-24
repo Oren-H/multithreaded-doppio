@@ -202,8 +202,8 @@ theorem unit_acc {a idx : BitVec 64} {n c : Nat} (h : RdOK a (4 * n)) (hi : idx.
     (hb : idx.toNat + c / 4 < n) (hc : c % 4 = 0) (hc' : c < 2 ^ 32) :
     RdOK (a + idx * 4#64 + BitVec.ofNat 64 c) 4 := by
   refine h.within ?_
-  rw [show a + idx * 4#64 + BitVec.ofNat 64 c - a = idx * 4#64 + BitVec.ofNat 64 c by bv_omega]
-  simp only [BitVec.toNat_ofNat, BitVec.toNat_add, BitVec.toNat_mul]; omega
+  rw [show a + idx * 4#64 + BitVec.ofNat 64 c - a = idx * 4#64 + BitVec.ofNat 64 c by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+  simp only [BitVec.toNat_ofNat, BitVec.toNat_add, BitVec.toNat_mul]; lia
 
 end Unit
 
@@ -235,7 +235,7 @@ theorem give_back {lo rsp w1 ra : BitVec 64} {A B R : SepProp} {m : DataMem} (h8
     m ⊨ (rsp ↦₆₄ ra) ∗ ((A ∗ B ∗ memRegion lo (rsp.toNat - lo.toNat)) ∗ R) := by
   have hsub : (rsp - 8#64).toNat = rsp.toNat - 8 := by
     have := rsp.isLt
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [memRegion_split_below (n := 8) h8, ← hsub]
   have hm' := Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right
     (sepConj_mono_left (pointsTo64_memRegion _ _))))) hm
@@ -294,7 +294,7 @@ theorem jmp1 {nd nt : Nat} (hnt : nt ≤ nd) {m' : ConLecheX86.Prove.F7.N1 → E
   · refine ⟨?_, ?_, ⟨hregs, hb⟩, hrep, Nat.le_trans hΦ hφt, Nat.le_trans hΦ hφt, hlim, ?_⟩
     · show st.regs.r14.toBitVec = x.S; rw [h14']; exact h14
     · show st.regs.r15.toBitVec = x.B; rw [h15']; exact h15
-    · show x.lo.toNat + nt ≤ st.regs.rsp.toBitVec.toNat; rw [hrsp]; omega
+    · show x.lo.toNat + nt ≤ st.regs.rsp.toBitVec.toNat; rw [hrsp]; lia
   · refine ⟨hacc.of_geom hG, trivial, ?_⟩
     show StackArea x.lo st.regs.rsp.toBitVec; rw [hrsp]; exact harea
 

@@ -18,22 +18,22 @@ theorem set2_get (l : List (BitVec 32)) (p : Nat) (x z : BitVec 32) (hb : p + 1 
     ((l.set p x).set (p + 1) z).getD (p + 1) 0#32 = z ∧ ((l.set p x).set (p + 1) z).getD p 0#32 = x := by
   constructor
   · rw [getD_set_u32, ite_eq_left ⟨rfl, by rw [List.length_set]; exact hb⟩]
-  · rw [getD_set_u32, ite_eq_right (by omega), getD_set_u32, ite_eq_left ⟨rfl, by omega⟩]
+  · rw [getD_set_u32, ite_eq_right (by lia), getD_set_u32, ite_eq_left ⟨rfl, by lia⟩]
 
 /-- Eight bytes written over the slots `i` and `i + 1`. -/
 theorem MemWr.slot2 {P F : SepProp} {ea b : BitVec 64} {A : Area} {i : Nat} {x z : BitVec 32} (hs : ea = slotAt b i) (h : P ⊢ AreaC b A ∗ F) (hw : A.Wf)
     (hi : i + 1 < 1024) : X86WP.MemWr (Satisfies P) ea .W64 (z ++ x) (Satisfies (AreaC b ((A.setH i x.toNat).setH (i + 1) z.toNat) ∗ F)) := by
   subst hs
   have h1 := area_split h
-  have hb1 : i + 1 < A.hp.length := by rw [hw.hp]; omega
+  have hb1 : i + 1 < A.hp.length := by rw [hw.hp]; lia
   rw [ConLecheX86.F2.Flush.Rehash.words32_pair _ _ _ hb1, sepConj_assoc, ← slotAt_word] at h1
   refine X86WP.Heap.MemWr.weaken (MemWr.of_pts64 (v := z ++ x) h1) ?_
   intro m hm
   simp only [AreaC, Area.setH, BitVec.ofNat_toNat, BitVec.setWidth_eq, sepConj_assoc]
   have hl2 : ((A.hp.set i x).set (i + 1) z).length = A.hp.length := by simp only [List.length_set]
   rw [ConLecheX86.F2.Flush.Rehash.words32_pair (b + 128#64) _ i (by rw [hl2]; exact hb1), sepConj_assoc, ← slotAt_word]
-  have t1 : ((A.hp.set i x).set (i + 1) z).take i = A.hp.take i := by rw [List.take_set_of_le (by omega), List.take_set_of_le (by omega)]
-  have t2 : ((A.hp.set i x).set (i + 1) z).drop (i + 1 + 1) = A.hp.drop (i + 1 + 1) := by rw [List.drop_set_of_lt (by omega), List.drop_set_of_lt (by omega)]
+  have t1 : ((A.hp.set i x).set (i + 1) z).take i = A.hp.take i := by rw [List.take_set_of_le (by lia), List.take_set_of_le (by lia)]
+  have t2 : ((A.hp.set i x).set (i + 1) z).drop (i + 1 + 1) = A.hp.drop (i + 1 + 1) := by rw [List.drop_set_of_lt (by lia), List.drop_set_of_lt (by lia)]
   have t3 := set2_get A.hp i x z hb1
   rw [t1, t2, t3.1, t3.2]
   refine Satisfies.mono ?_ hm
@@ -56,7 +56,7 @@ theorem twin_lost {st : Store} {s : MS} {A₂ A' : Area} (h : Twin st .clink s A
     rw [tw.sim.nx, hnx, hnx']
   · have h1 := ho.lo
     have h2 : _ + 16 ≤ A'.nx := ho.hi
-    rw [hnx'] at h2; omega
+    rw [hnx'] at h2; lia
   · obtain ⟨g1, g2, g3⟩ := hs i hi.1 hi.2
     refine ⟨g3, ?_, fun hz => absurd (show A'.h i = 0 from hz) (by rw [g1]; exact g2)⟩
     show A₂.h i = A'.h i
@@ -95,7 +95,7 @@ theorem Facts.lost {g : G W} {q : MachineData} (h : Facts L hs K C wm n y t b M 
     obtain ⟨hd, has⟩ := h.safe.at'.1.hd h.rep.1.wf
     have hsb := h.safe.sb
     have h0 : g.σ.store.lbr g.s.t = 0 := lbr_const h.rep.1.wf hv
-    refine Base.safe ⟨hA, h.safe.a, h.safe.sb, h.safe.e, h.safe.c, h.safe.u, h.safe.want, .none (show g.s.mode ≤ 1 by omega), h.safe.run0⟩ ⟨?_, h.safe.at'.2⟩
+    refine Base.safe ⟨hA, h.safe.a, h.safe.sb, h.safe.e, h.safe.c, h.safe.u, h.safe.want, .none (show g.s.mode ≤ 1 by lia), h.safe.run0⟩ ⟨?_, h.safe.at'.2⟩
     refine Hd.headR h.rep.1.wf ⟨hd.dec, hd.sat, .inl h0, fun j hj => absurd hj (by show ¬ j < g.σ.store.lbr g.s.t; rw [h0]; exact Nat.not_lt_zero _)⟩ ⟨h.safe.a, fun i h1 h2 => ?_⟩
     obtain ⟨g1, g2⟩ := hsl i h1 h2
     have g3 : i < Area.nSlots := Nat.lt_of_lt_of_le h2 hsb
@@ -106,7 +106,7 @@ theorem Facts.lost {g : G W} {q : MachineData} (h : Facts L hs K C wm n y t b M 
   note := by show NoteOK wm _ g.w.nt _ _ _; rw [hnt]; exact NoteOK.zero
   eq := by
     obtain ⟨A₂, ht, e⟩ := h.eq
-    exact ⟨A₂, twin_lost ht hnx hA hnx' (fun i h1 h2 => ⟨(hsl i h1 h2).1, (hsl i h1 h2).2, Nat.lt_of_lt_of_le h2 h.safe.sb⟩) (show g.s.mode ≤ 1 by omega) (lbr_const h.rep.1.wf hv), e⟩
+    exact ⟨A₂, twin_lost ht hnx hA hnx' (fun i h1 h2 => ⟨(hsl i h1 h2).1, (hsl i h1 h2).2, Nat.lt_of_lt_of_le h2 h.safe.sb⟩) (show g.s.mode ≤ 1 by lia) (lbr_const h.rep.1.wf hv), e⟩
 
 variable (hs) in
 /-- `MemT` with the area's bytes as the words of `A`. -/
@@ -149,10 +149,10 @@ theorem exit_lost (hk : StepKeeps L (runP K C n y)) (hf : StepFalls L (runP K C 
     ExitS (fun a s' => Runs a s' ((cuts L hs K C wm n y R ra t b M).Tgt post n₀)) (Kraken.Labels.label! "wm_run__c_link") q A := by
   intro m hmm
   obtain ⟨g', A', h1, k1, k2, k3, k4, k5, k6, k7, k8⟩ := hd m hmm
-  have h3 := hf h.safe h.rep.1.wf (tabOK_of_rep h.rep) h1.step h1.ext h1.rep.1.wf h1.live h1.fuel (fun e => by have := h1.paid e; omega)
+  have h3 := hf h.safe h.rep.1.wf (tabOK_of_rep h.rep) h1.step h1.ext h1.rep.1.wf h1.live h1.fuel (fun e => by have := h1.paid e; lia)
   have e : wmMeas g'.σ.store g'.φ .clink { g'.s with A := A' } = wmMeas g'.σ.store g'.φ .clink g'.s := rfl
   exact Runs.done (Or.inr ⟨.lab .clink { g' with s := { g'.s with A := A' } }, rfl, ⟨(h1.facts hk h).lost k1 k2 k3 k4 k5 k6 k7, k8⟩,
-    by show wmMeas g'.σ.store g'.φ .clink { g'.s with A := A' } < n₀; rw [e]; omega⟩)
+    by show wmMeas g'.σ.store g'.φ .clink { g'.s with A := A' } < n₀; rw [e]; lia⟩)
 
 end
 

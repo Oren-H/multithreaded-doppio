@@ -14,29 +14,6 @@ open scoped Lean.Order
 
 variable {P env : Env} {fe : EnvV}
 
-/-! ## T10's view law -/
-
-/-- **A read of T10 after `putRule`** is the put entry or an old entry (the cell written drops its old
-key: that key then reads none, which only makes a read fail). -/
-theorem RState.ruleBody_putRule {s : RState} {k k' : Handle × Handle × Handle} {v v' : Handle}
-    (h : (s.putRule k v).ruleBody.get? k' = some v') :
-    (k = k' ∧ v = v') ∨ s.ruleBody.get? k' = some v' := by
-  simp only [RState.ruleBody, RState.putRule] at h ⊢
-  generalize ruleSlot s.sideLog k = i at h
-  generalize ruleSlot s.sideLog k' = j at h ⊢
-  rw [Std.HashMap.getElem?_insert] at h
-  by_cases hc : (i == j) = true
-  · rw [ite_eq_left hc] at h
-    dsimp only at h
-    by_cases hk : (k == k') = true
-    · rw [ite_eq_left hk] at h
-      cases h
-      exact Or.inl ⟨eq_of_beq hk, rfl⟩
-    · rw [ite_eq_right hk] at h
-      cases h
-  · rw [ite_eq_right hc] at h
-    exact Or.inr h
-
 /-! ## Run equations -/
 
 theorem ruleBodyAtH_run (compute : Handle × Handle × Handle → RM Handle) (k : Handle × Handle × Handle)
@@ -244,9 +221,15 @@ theorem KOK.putRuleBody {s : RState} (h : KOK P env fe s) {c j ls v : Handle} {n
     KOK P env fe (if fe.base.declared s.store c = true then s.putRule (c, j, ls) v else s) := by
   split
   · rename_i hd
+    have hp : MemoSetOK P false env s.store (s.putRule (c, j, ls) v).plain := MemoSetOK.putRule (e := false) h.plain (c, j, ls) v
+    have he : MemoSetOK P true env s.store (s.putRule (c, j, ls) v).eagerM := MemoSetOK.putRule (e := true) h.eagerM (c, j, ls) v
+    have hr : ∀ k' v', (s.putRule (c, j, ls) v).RuleHas k' v' → ((c, j, ls) = k' ∧ v = v') ∨ s.RuleHas k' v' := fun _ _ => RState.ruleHas_putRule
+    rw [RState.putRule_eq] at hp he hr ⊢
     exact { h with
+      plain := hp
+      eagerM := he
       ruleBody := fun c' j' ls' i' hki => by
-        rcases RState.ruleBody_putRule hki with ⟨heq, rfl⟩ | hold
+        rcases hr _ _ hki with ⟨heq, rfl⟩ | hold
         · simp only [Prod.mk.injEq] at heq
           obtain ⟨rfl, rfl, rfl⟩ := heq
           exact ⟨nc, nj, us, cv, mI, rP, isK, rules, rl, hc, hj, hls,
@@ -283,8 +266,8 @@ theorem KOKL.putRuleBody {s : RState} (h : KOKL P env fe s) {c j ls v : Handle} 
     (hv : s.store.decodeE v = some ((rl.rhs.lamBody (rP + rl.nfields)).instantiateLevelParams
       cv.levelParams us)) :
     KOKL P env fe (if fe.base.declared s.store c = true then s.putRule (c, j, ls) v else s) :=
-  h.frame (h.toKOK.putRuleBody hc hj hls hf hrl hv) (by split <;> rfl) (by split <;> rfl)
-    (by split <;> exact Store.Ext.refl _) (by split <;> rfl)
+  h.frame (h.toKOK.putRuleBody hc hj hls hf hrl hv) (by split <;> first | rw [RState.putRule_eq] | rfl) (by split <;> first | rw [RState.putRule_eq] | rfl)
+    (by split <;> first | rw [RState.putRule_eq]; exact Store.Ext.refl _ | exact Store.Ext.refl _) (by split <;> first | rw [RState.putRule_eq]; rfl | rfl)
 
 /-! ## What `compute` meets, and the cache wrappers meet the same -/
 
@@ -410,7 +393,7 @@ theorem ruleBodyAtH_step {compute : Handle × Handle × Handle → RM Handle}
     simp only [hl, Except.ok.injEq, Prod.mk.injEq] at hr
     obtain ⟨rfl, rfl⟩ := hr
     obtain ⟨nc', nj', us', cv, mI, rP, isK, rules, rl, hc', hj', hls', -, hf, hrl, hi⟩ :=
-      hs.ruleBody c j ls r₀ hl
+      hs.ruleBody c j ls r₀ (RState.ruleHas_of_get hl)
     rw [hcn] at hc'; rw [hjn] at hj'; rw [hls] at hls'
     cases hc'; cases hj'; cases hls'
     exact ⟨hs, Store.Ext.refl _, cv, mI, rP, isK, rules, rl, hf, hrl, hi⟩
@@ -426,8 +409,8 @@ theorem ruleBodyAtH_step {compute : Handle × Handle × Handle → RM Handle}
         triple_iff_run.mp (hc s₀ c j ls nc nj us hs hcn hjn hls) r₁ s₁ hb₁
       refine ⟨hs₁.putRuleBody (decodeN_ext hx₁ hcn) (decodeN_ext hx₁ hjn) (decodeLs_ext hx₁ hls)
         hf hrl hv, ?_, cv, mI, rP, isK, rules, rl, hf, hrl, ?_⟩
-      · split <;> exact hx₁
-      · split <;> exact hv
+      · split <;> first | (rw [RState.putRule_eq]; exact hx₁) | exact hx₁
+      · split <;> first | (rw [RState.putRule_eq]; exact hv) | exact hv
 
 /-! ## whnfCore's memo (the loop is M3a's) -/
 
@@ -477,7 +460,7 @@ variable {P env : Env} {fe : EnvV}
 theorem RState.getU_emptyTables {st : Store} {mn nS nX nP nL : Nat} {hm : HmSt} (e : Bool) (sl : Slot) (k : Handle) :
     RState.getU { store := st, maxNatSize := mn, sideLog := nS, xLog := nX, pairLog := nP, localLog := nL, hm := hm } e sl k
       = none := by
-  cases e <;> cases sl <;> simp [RState.getU, Memo.get?_empty]
+  cases e <;> cases sl <;> simp [RState.getU, RState.xGet, FormSets.look_empty, Memo.get?_empty]
 
 /-- An empty PAIR answers nothing (any state). -/
 theorem RState.getB_of_pair_empty (s : RState) (e : Bool) (k : Handle × Handle) (h : s.pair = ∅) :
@@ -495,17 +478,17 @@ theorem RState.ruleCell_empty (m : Std.HashMap Nat ((Handle × Handle × Handle)
     (match m[i]? with | some (k', b) => if k' == k then some b else none | none => none) = none := by
   rw [h, Std.HashMap.getElem?_empty]
 
-/-- An empty T10 answers nothing (any state). In term form over `ruleCell_empty`: the kernel's replay
-refuses the tactic proofs (simp under the view's binder) with "deep recursion" (region-225106). -/
-theorem RState.ruleBody_of_ruleC_empty (s : RState) (k : Handle × Handle × Handle) (h : s.ruleC = ∅) :
-    s.ruleBody.get? k = none :=
-  RState.ruleCell_empty s.ruleC k (ruleSlot s.sideLog k) h
+theorem RState.ruleBody_of_ruleC_empty (s : RState) (k : Handle × Handle × Handle) (h : s.ruleC = ∅) (h' : s.spareC = ∅) :
+    s.ruleBody.get? k = none := by
+  cases hg : s.ruleBody.get? k with
+  | none => rfl
+  | some v => exact absurd (RState.ruleHas_of_get hg) (RState.no_rule h h')
 
 /-- The empty T10 answers nothing (through the general form, as `getB_emptyTables`). -/
 theorem RState.ruleBody_emptyTables {st : Store} {mn nS nX nP nL : Nat} {hm : HmSt} (k : Handle × Handle × Handle) :
     (RState.ruleBody { store := st, maxNatSize := mn, sideLog := nS, xLog := nX, pairLog := nP, localLog := nL, hm := hm }).get? k
       = none :=
-  RState.ruleBody_of_ruleC_empty _ k rfl
+  RState.ruleBody_of_ruleC_empty _ k rfl rfl
 
 /-- An empty T12 cell answers nothing, at any cell index. -/
 theorem RState.leqvCell_empty (m : Std.HashMap Nat ((Handle × Handle) × Bool)) (k : Handle × Handle)
@@ -545,7 +528,7 @@ theorem KOK.init {st : Store} {mn nS nX nP nL : Nat} {hm : HmSt} (hctx : st.ctx 
       cases sl <;> simp [RState.plain, RState.memos, MemoSet.get, RState.getU_emptyTables] at h,
     fun a b r h => by simp [RState.plain, RState.memos, RState.getB_emptyTables] at h,
     fun _ k v h => by simp [RState.plain, RState.memos, MemoSet.get, RState.getU_emptyTables] at h,
-    fun k W h => by simp [RState.plain, RState.memos, RState.getW] at h,
+    fun k W h => by simp [RState.plain, RState.memos, RState.getW, RState.xGet, FormSets.look_empty, FormSets.look_empty] at h,
     fun i a b r h => by simp [RState.plain, RState.memos, RState.wayAt] at h,
     fun a b r h => by simp [RState.plain, RState.memos] at h⟩
   eagerM := ⟨fun sl k v h => by
@@ -556,7 +539,7 @@ theorem KOK.init {st : Store} {mn nS nX nP nL : Nat} {hm : HmSt} (hctx : st.ctx 
     fun a b r h => by simp [RState.eagerM, RState.memos] at h⟩
   constTy := fun k i h => by simp [Memo.get?_empty] at h
   constVal := fun k i h => by simp [Memo.get?_empty] at h
-  ruleBody := fun c j ls i h => by rw [RState.ruleBody_emptyTables] at h; cases h
+  ruleBody := fun c j ls i h => absurd h (RState.no_rule rfl rfl)
   lsimp := fun u v h => by simp [Memo.get?_empty] at h
   lnz := fun u b h => by simp [Memo.get?_empty] at h
   eqv := fun u v b h => by rw [RState.eqv_emptyTables] at h; cases h

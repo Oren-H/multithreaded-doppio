@@ -25,7 +25,7 @@ theorem var_units {v : Node} (hv : genVar v = true) : v.units = 2 * v.words :=
 
 /-- A chunk at an even top is placed at the top (`st_gen_var` does not align). -/
 theorem var_place {v : Node} (hv : genVar v = true) {top : Nat} (he : top % 2 = 0) : placeU top v = top := by
-  unfold placeU; rw [var_small hv]; simp only [Bool.false_eq_true, ite_false]; omega
+  unfold placeU; rw [var_small hv]; simp only [Bool.false_eq_true, ite_false]; lia
 
 /-! ## The key tag byte of the candidate -/
 
@@ -100,7 +100,7 @@ theorem GenOKx.hit_var {st : Store} {t : GenImg} {us : List (BitVec 32)} {c : Na
   have hlen : (genKeyWords w).length = (genKeyWords v).length := by
     have := var_span hv
     have := var_span hvw
-    omega
+    lia
   have hkeq : genKeyWords w = genKeyWords v := by
     apply List.ext_getElem hlen
     intro j h1 h2
@@ -148,12 +148,12 @@ theorem cmp_bound {st : Store} {t : GenImg} {us : List (BitVec 32)} {c : Nat} {v
   have huw := var_units hvw
   rcases h0 with rfl | h0
   · have := var_klen_pos hvw
-    omega
+    lia
   · have hl0 : (genKeyWords w).getD 0 0#64 = (genKeyWords v).getD 0 0#64 := by
       rw [← hkey 0 (var_klen_pos hvw), ← hc.key 0 (var_klen_pos hv), hoff]
       exact h0
     have := var_words_of_len hv hvw htw hfit hfw hl0
-    omega
+    lia
 
 /-! ## The fields of a new chunk from its key words (`FieldsOK2` of strings and level lists) -/
 
@@ -163,53 +163,53 @@ theorem unit_of_u64At (us : List (BitVec 32)) (J b : Nat) (hb : b < 2) :
   rw [toNat_u64AtU]
   have h0 := (us.getD J 0).isLt
   have h1 := (us.getD (J + 1) 0).isLt
-  rcases (show b = 0 ∨ b = 1 by omega) with rfl | rfl
+  rcases (show b = 0 ∨ b = 1 by lia) with rfl | rfl
   · simp only [Nat.mul_zero, Nat.pow_zero, Nat.div_one, Nat.add_zero]
-    omega
+    lia
   · simp only [Nat.mul_one]
-    omega
+    lia
 
 /-- The fields of a chunk (`FieldsOK2`) from its key words. -/
 theorem fieldsOK2_of_key {us : List (BitVec 32)} {h : Nat} {v : Node} (hv : genVar v = true)
     (hk : ChunkKeyAt2 us h v) (hb : VarBounds v) : FieldsOK2 us h v := by
   rcases var_cases hv with ⟨n, rfl, hn⟩ | ⟨ls, rfl⟩ | ⟨x, rfl⟩ | ⟨b, rfl⟩
   · intro hlt
-    omega
+    lia
   · have h0 := hk 0 (by simp [genKeyWords])
-    have e0 : h + 2 * (genOff (.ls ls) + 1 + 0) = h + 2 := by show h + 2 * (0 + 1 + 0) = h + 2; omega
+    have e0 : h + 2 * (genOff (.ls ls) + 1 + 0) = h + 2 := by show h + 2 * (0 + 1 + 0) = h + 2; lia
     rw [e0] at h0
     refine ⟨h0, ?_⟩
     intro i hi
     have hlen : i / 2 + 1 < (genKeyWords (.ls ls)).length := by
       simp only [genKeyWords, List.length_cons, gen_pairs_length]
-      omega
+      lia
     have h1 := hk (i / 2 + 1) hlen
     have e1 : h + 2 * (genOff (.ls ls) + 1 + (i / 2 + 1)) = h + 4 + 2 * (i / 2) := by
-      show h + 2 * (0 + 1 + (i / 2 + 1)) = h + 4 + 2 * (i / 2); omega
+      show h + 2 * (0 + 1 + (i / 2 + 1)) = h + 4 + 2 * (i / 2); lia
     have e2 : (genKeyWords (.ls ls)).getD (i / 2 + 1) 0#64 = (pairs ls).getD (i / 2) 0#64 := rfl
     rw [e1, e2] at h1
     have hu := unit_of_u64At us (h + 4 + 2 * (i / 2)) (i % 2) (Nat.mod_lt _ (by decide))
     rw [h1, pairs_getD ls hb i hi] at hu
-    have e3 : h + 4 + 2 * (i / 2) + i % 2 = h + 4 + i := by omega
+    have e3 : h + 4 + 2 * (i / 2) + i % 2 = h + 4 + i := by lia
     rw [e3] at hu
     exact hu.symm
   · have h0 := hk 0 (by simp [genKeyWords])
-    have e0 : h + 2 * (genOff (.s x) + 1 + 0) = h + 2 := by show h + 2 * (0 + 1 + 0) = h + 2; omega
+    have e0 : h + 2 * (genOff (.s x) + 1 + 0) = h + 2 := by show h + 2 * (0 + 1 + 0) = h + 2; lia
     rw [e0] at h0
     refine ⟨h0, ?_⟩
     intro j hj
     have hlen : j + 1 < (genKeyWords (.s x)).length := by
       simp only [genKeyWords, List.length_cons]
       rw [gen_chunk8_length _ _ (Nat.le_refl _), gen_utf8Bytes_length]
-      omega
+      lia
     have h1 := hk (j + 1) hlen
     have e1 : h + 2 * (genOff (.s x) + 1 + (j + 1)) = h + 4 + 2 * j := by
-      show h + 2 * (0 + 1 + (j + 1)) = h + 4 + 2 * j; omega
+      show h + 2 * (0 + 1 + (j + 1)) = h + 4 + 2 * j; lia
     have e2 : (genKeyWords (.s x)).getD (j + 1) 0#64 = (chunk8 (utf8Bytes x)).getD j 0#64 := rfl
     rw [e1, e2] at h1
     rw [h1, chunk8_getD j _ (by rw [gen_utf8Bytes_length]; exact hj), leNat_eq, utf8Bytes_eq]
   · have h0 := hk 0 (by simp [genKeyWords])
-    have e0 : h + 2 * (genOff (.bs b) + 1 + 0) = h + 2 := by show h + 2 * (0 + 1 + 0) = h + 2; omega
+    have e0 : h + 2 * (genOff (.bs b) + 1 + 0) = h + 2 := by show h + 2 * (0 + 1 + 0) = h + 2; lia
     rw [e0] at h0
     refine ⟨h0, ?_⟩
     intro j hj
@@ -217,10 +217,10 @@ theorem fieldsOK2_of_key {us : List (BitVec 32)} {h : Nat} {v : Node} (hv : genV
     have hlen : j + 1 < (genKeyWords (.bs b)).length := by
       simp only [genKeyWords, List.length_cons]
       rw [gen_chunk8_length _ _ (Nat.le_refl _), hbl]
-      omega
+      lia
     have h1 := hk (j + 1) hlen
     have e1 : h + 2 * (genOff (.bs b) + 1 + (j + 1)) = h + 4 + 2 * j := by
-      show h + 2 * (0 + 1 + (j + 1)) = h + 4 + 2 * j; omega
+      show h + 2 * (0 + 1 + (j + 1)) = h + 4 + 2 * j; lia
     have e2 : (genKeyWords (.bs b)).getD (j + 1) 0#64 = (chunk8 b.data.toList).getD j 0#64 := rfl
     rw [e1, e2] at h1
     rw [h1, chunk8_getD j _ (by rw [hbl]; exact hj), leNat_eq, byteArray_toList]
@@ -236,15 +236,15 @@ def varImg2 (img : StoreImg2) (v : Node) (y : BitVec 32) : StoreImg2 :=
 theorem Grow2.var (img : StoreImg2) (v : Node) (y : BitVec 32) : Grow2 img (varImg2 img v y) := by
   refine ⟨List.length_set .., ?_, ?_, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩
   · intro m hm
-    exact getD_set_ne2 (by omega)
+    exact getD_set_ne2 (by lia)
   · show img.top ≤ img.top + v.units
-    omega
+    lia
 
 /-- The key part of the candidate is kept by the store into unit `c + 1` (it starts at unit `c + 2`). -/
 theorem key_set2 {us : List (BitVec 32)} {c : Nat} {v : Node} {y : BitVec 32} (hk : ChunkKeyAt2 us c v) :
     ChunkKeyAt2 (us.set (c + 1) y) c v := by
   intro j hj
-  rw [u64At_set_neU _ _ (by omega) (by omega)]
+  rw [u64At_set_neU _ _ (by lia) (by lia)]
   exact hk j hj
 
 theorem ArenaOK2.insert_var {st : Store} {us : List (BitVec 32)} (hwf : st.WF2) (har : ArenaOK2 st us) {v : Node}
@@ -258,11 +258,11 @@ theorem ArenaOK2.insert_var {st : Store} {us : List (BitVec 32)} (hwf : st.WF2) 
   have hlen := har.len
   have h2 := hwf.top_two
   have hold : ∀ m, m < st.top + 1 → (us.set (st.top + 1) y).getD m 0 = us.getD m 0 :=
-    fun m hm => getD_set_ne2 (by omega)
+    fun m hm => getD_set_ne2 (by lia)
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rw [List.length_set, hlen, hcap]
-  · rw [hold 0 (by omega)]; exact har.unit0
-  · rw [hold 1 (by omega)]; exact har.unit1
+  · rw [hold 0 (by lia)]; exact har.unit0
+  · rw [hold 1 (by lia)]; exact har.unit1
   · intro h ent hent
     rw [nodes_insert hst'] at hent
     by_cases hh : h = st.top
@@ -272,7 +272,7 @@ theorem ArenaOK2.insert_var {st : Store} {us : List (BitVec 32)} (hwf : st.WF2) 
       show HdrOK (hdrAt (us.set (st.top + 1) y) st.top) v (hdrOf st v) (st'.resBit st.top) ∧
         FieldsOK2 (us.set (st.top + 1) y) st.top v
       refine ⟨?_, ?_⟩
-      · rw [hdrAt_set_neU _ _ (by omega), hres]
+      · rw [hdrAt_set_neU _ _ (by lia), hres]
         simpa using hw
       · exact fieldsOK2_of_key hv (key_set2 hk) hb
     · simp only [hh, ite_false] at hent
@@ -281,25 +281,25 @@ theorem ArenaOK2.insert_var {st : Store} {us : List (BitVec 32)} (hwf : st.WF2) 
       simp only [Handle] at hsp
       obtain ⟨hH, hF⟩ := har.node h ent hent
       refine ⟨?_, ?_⟩
-      · rw [hdrAt_set_neU _ _ (by omega), hres h]
+      · rw [hdrAt_set_neU _ _ (by lia), hres h]
         simpa [hh] using hH
-      · exact fieldsOK2_of_eq (fun m hm => hold m (by omega)) hF
+      · exact fieldsOK2_of_eq (fun m hm => hold m (by lia)) hF
   · intro h ent hent
     rw [nodes_insert hst'] at hent
     by_cases hh : h = st.top
     · subst hh
       simp only [ite_true, Option.some.injEq] at hent
       subst hent
-      exact FvrW.congr (by rw [hdrAt_set_neU _ _ (by omega)]) (fvrKids_of_genVar hv) hfvr
+      exact FvrW.congr (by rw [hdrAt_set_neU _ _ (by lia)]) (fvrKids_of_genVar hv) hfvr
     · simp only [hh, ite_false] at hent
-      exact har.fvr_old hwf.toWF (fun m hm => hold m (by omega)) hent
+      exact har.fvr_old hwf.toWF (fun m hm => hold m (by lia)) hent
 
 theorem PayloadOK2.insert_var {st : Store} {us : List (BitVec 32)} (hwf : st.WF2) (hp : PayloadOK2 st us)
     {v : Node} (hv : genVar v = true) (hc : CandOK st us st.top v) {st' : Store}
     (hnode' : ∀ g, st'.node? g = if g = st.top then some v else st.node? g) (y : BitVec 32) :
     PayloadOK2 st' (us.set (st.top + 1) y) := by
   have hold : ∀ m, m < st.top + 1 → (us.set (st.top + 1) y).getD m 0 = us.getD m 0 :=
-    fun m hm => getD_set_ne2 (by omega)
+    fun m hm => getD_set_ne2 (by lia)
   have hfx := var_not_fixed hv
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro g v' hv' hf'
@@ -314,10 +314,10 @@ theorem PayloadOK2.insert_var {st : Store} {us : List (BitVec 32)} (hwf : st.WF2
       have hs := GenChunkMk.gen_span2 hwf hv'
       have h2' := gen_two_le_words v'
       have hu := GenChunkMk.units_of_big (GenChunkMk.small_of_genFixed hf')
-      refine ⟨by rw [u64At_congr (fun m hm => hold m (by simp only [Handle] at *; omega))]; exact h1,
+      refine ⟨by rw [u64At_congr (fun m hm => hold m (by simp only [Handle] at *; lia))]; exact h1,
         fun hk => ?_⟩
       have h4 := genKey3_words hk
-      rw [u64At_congr (fun m hm => hold m (by simp only [Handle] at *; omega))]
+      rw [u64At_congr (fun m hm => hold m (by simp only [Handle] at *; lia))]
       exact h3 hk
   · intro g v' hv' hvv
     rw [hnode'] at hv'
@@ -332,7 +332,7 @@ theorem PayloadOK2.insert_var {st : Store} {us : List (BitVec 32)} (hwf : st.WF2
       have hcs := gen_chunk_span hvv
       have hu := var_units hvv
       intro j hj
-      rw [u64At_congr (fun m hm => hold m (by simp only [Handle] at *; omega))]
+      rw [u64At_congr (fun m hm => hold m (by simp only [Handle] at *; lia))]
       exact hk j hj
   · intro g n hv' hbig
     rw [hnode'] at hv'
@@ -341,14 +341,14 @@ theorem PayloadOK2.insert_var {st : Store} {us : List (BitVec 32)} (hwf : st.WF2
       obtain rfl := Option.some.inj hv'
       subst hg
       obtain ⟨h1, -, h3⟩ := hc.big n rfl
-      rw [u64At_set_neU _ _ (by omega) (by omega), u64At_set_neU _ _ (by omega) (by omega)]
+      rw [u64At_set_neU _ _ (by lia) (by lia), u64At_set_neU _ _ (by lia) (by lia)]
       exact ⟨h1, h3⟩
     · rw [ite_eq_right hg] at hv'
       obtain ⟨h1, h3⟩ := hp.bigLink2 g n hv' hbig
       have hs := GenChunkMk.gen_span2 hwf hv'
       rw [GenChunkMk.units_natLit_big hbig] at hs
-      rw [u64At_congr (fun m hm => hold m (by simp only [Handle] at *; omega)),
-        u64At_congr (fun m hm => hold m (by simp only [Handle] at *; omega))]
+      rw [u64At_congr (fun m hm => hold m (by simp only [Handle] at *; lia)),
+        u64At_congr (fun m hm => hold m (by simp only [Handle] at *; lia))]
       exact ⟨h1, h3⟩
   · intro g v' hv'
     rw [hnode'] at hv'
@@ -356,12 +356,12 @@ theorem PayloadOK2.insert_var {st : Store} {us : List (BitVec 32)} (hwf : st.WF2
     · rw [ite_eq_left hg] at hv'
       obtain rfl := Option.some.inj hv'
       subst hg
-      rw [hdrAt_set_neU _ _ (by omega)]
+      rw [hdrAt_set_neU _ _ (by lia)]
       exact hc.natBit
     · rw [ite_eq_right hg] at hv'
       have hs := GenChunkMk.gen_span2 hwf hv'
       have hu := Node.units_pos v'
-      rw [hdrAt_set_neU _ _ (by simp only [Handle] at *; omega)]
+      rw [hdrAt_set_neU _ _ (by simp only [Handle] at *; lia)]
       exact hp.natBit2 g v' hv'
 
 theorem StoreImgOK2.miss_var {st : Store} {img : StoreImg2} {t : GenImg} (hok : StoreImgOK2 st img)
@@ -387,7 +387,7 @@ theorem StoreImgOK2.miss_var {st : Store} {img : StoreImg2} {t : GenImg} (hok : 
       obtain ⟨-, h2⟩ := ConLecheX86.Link.intern2_none hc'
       rw [hfit, hplace] at h2
       simp only [Bool.true_eq_false, false_or] at h2
-      omega
+      lia
     | some p => exact ⟨p, rfl⟩
   rcases ConLecheX86.Link.intern2_cases hi with ⟨hidx', -⟩ | ⟨-, -, -, rfl, rfl⟩
   · rw [hidx] at hidx'; cases hidx'
@@ -445,9 +445,9 @@ theorem StoreImgOK2.miss_var {st : Store} {img : StoreImg2} {t : GenImg} (hok : 
     · exact hok.tlam.add_other hold (hnew keyLam kL)
     · exact hok.tpi.add_other hold (hnew keyPi kP)
     · refine BehindOK.add hwf2 hok.behind (v0 := v) (by rw [hplace]; exact hnode') rfl
-        (by rw [hplace, hok.arena.len]; omega) (Grow2.var img v y).len (fun m hm => ?_) (by rw [hplace]; omega)
+        (by rw [hplace, hok.arena.len]; lia) (Grow2.var img v y).len (fun m hm => ?_) (by rw [hplace]; lia)
       exact (Grow2.var img v y).old m (by rw [htopimg]; exact hm)
-  · exact GenOKx.put_fix hg hwf hin hnode' (by omega) hz hnz hlim
+  · exact GenOKx.put_fix hg hwf hin hnode' (by lia) hz hnz hlim
   · show PayloadOK2 _ (img.us.set (img.top + 1) y)
     rw [htopimg]
     rw [htopimg] at hc
@@ -465,7 +465,7 @@ theorem fresh_var {st : Store} {img : StoreImg2} {v : Node} (hv : genVar v = tru
   · simp only [Bool.false_eq_true, ite_false, List.mem_singleton] at hk
     subst hk
     show u64At (img.us.set (img.top + 1) y) (img.top + 2 * 2) = 0
-    rw [u64At_set_neU _ _ (by omega) (by omega)]
+    rw [u64At_set_neU _ _ (by lia) (by lia)]
     exact (hc.big n rfl).2.1
   all_goals simp at hk
 

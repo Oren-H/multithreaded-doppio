@@ -47,8 +47,8 @@ theorem roomBytes_of_words64RO (a : BitVec 64) (ws : List (BitVec 64)) (hw : 8 *
     intro a hw
     simp only [List.length_cons] at hw
     have hlen : 8 * (w :: ws).length = 8 + 8 * ws.length := by
-      simp only [List.length_cons]; omega
-    rw [pointsToWords64RO_cons, hlen, roomBytes_split a 8 (8 * ws.length) (by omega)]
-    exact sepConj_mono (roomBytes_of_word64RO a w) (ih (a + 8#64) (by omega))
+      simp only [List.length_cons]; lia
+    rw [pointsToWords64RO_cons, hlen, roomBytes_split a 8 (8 * ws.length) (by lia)]
+    exact sepConj_mono (roomBytes_of_word64RO a w) (ih (a + 8#64) (by lia))
 
 end X86WP.Heap

@@ -87,19 +87,19 @@ theorem pn_tc {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
   have hfr' := hfr
   obtain ⟨hsp, hal, h14, h15, hdf, hkept, hlineat, hrL, hstk, hdc⟩ := hfr'
   have hroom : b + 64 < x.L.length := room_ce hlineat hnl
-  have hWl : (NatList.put wi.c.LA.W 0 us).length = wi.c.LA.W.length := put_len_te _ 0 us (by omega)
+  have hWl : (NatList.put wi.c.LA.W 0 us).length = wi.c.LA.W.length := put_len_te _ 0 us (by lia)
   have hz2 : ZImg V cap pre x t (wiSet (wiZ wi) [0#64, 0#64, w2, wi.c.LA.b,
       BitVec.ofNat 64 us.length, 0#64, 0#64, 0#64, 0#64, 0#64, 0#64, 0#64] wi.c.fuel (NatList.put wi.c.LA.W 0 us)
       us.length) :=
     ⟨pok_set_te hzi.1 rfl hWl (by rw [hWl]; exact husl), pacc_set_te hzi.2.1 hWl,
       ⟨LKeepCB.transC hzi.2.2.1 ⟨⟨rfl, rfl, Nat.le_refl _⟩, rfl, rfl, rfl, rfl⟩, hzi.2.2.2⟩⟩
-  have hrdD : RdOK s.regs.rdx.toBitVec 4 := by rw [hdx]; exact hrL.sub b 4 (by omega)
+  have hrdD : RdOK s.regs.rdx.toBitVec 4 := by rw [hdx]; exact hrL.sub b 4 (by lia)
   have hrdE : RdOK (s.regs.rdx.toBitVec + 4#64) 2 := by
-    rw [hdx, addr_add_r3]; exact hrL.sub (b + 4) 2 (by omega)
+    rw [hdx, addr_add_r3]; exact hrL.sub (b + 4) 2 (by lia)
   have hrdF : RdOK (s.regs.rdx.toBitVec + 6#64) 1 := by
-    rw [hdx, addr_add_r3]; exact hrL.sub (b + 6) 1 (by omega)
+    rw [hdx, addr_add_r3]; exact hrL.sub (b + 6) 1 (by lia)
   have hrdG : RdOK (s.regs.rdx.toBitVec + 7#64) 1 := by
-    rw [hdx, addr_add_r3]; exact hrL.sub (b + 7) 1 (by omega)
+    rw [hdx, addr_add_r3]; exact hrL.sub (b + 7) 1 (by lia)
   unfold G_tc restN_tcG
   simp only [FMem32, pcells_r3, LCellsC_def, LCells_def, Obj.ObjCells_def, Obj.AreaCells_def, ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.wiSet, ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.wiZ]
   rw [← h14]
@@ -107,13 +107,13 @@ theorem pn_tc {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
   xnormt
   rw [lrec_cells_r3 s.regs.r14.toBitVec, ← hbp]
   refine wpS_rd_r3 (a := x.base) (L := x.L) b .W32 (addr := s.regs.rdx.toBitVec) (by xent)
-    (by simp only [Width.bytes]; omega) hdx (fun q0 => ?_)
+    (by simp only [Width.bytes]; lia) hdx (fun q0 => ?_)
   refine wpS_rd_r3 (a := x.base) (L := x.L) (b + 4) .W16 (addr := s.regs.rdx.toBitVec + 4#64) (by xent)
-    (by simp only [Width.bytes]; omega) (by rw [hdx, addr_add_r3]) (fun q1 => ?_)
+    (by simp only [Width.bytes]; lia) (by rw [hdx, addr_add_r3]) (fun q1 => ?_)
   refine wpS_rd_r3 (a := x.base) (L := x.L) (b + 6) .W8 (addr := s.regs.rdx.toBitVec + 6#64) (by xent)
-    (by simp only [Width.bytes]; omega) (by rw [hdx, addr_add_r3]) (fun q2 => ?_)
+    (by simp only [Width.bytes]; lia) (by rw [hdx, addr_add_r3]) (fun q2 => ?_)
   refine wpS_rd_r3 (a := x.base) (L := x.L) (b + 7) .W8 (addr := s.regs.rdx.toBitVec + 7#64) (by xent)
-    (by simp only [Width.bytes]; omega) (by rw [hdx, addr_add_r3]) (fun q3 => ?_)
+    (by simp only [Width.bytes]; lia) (by rw [hdx, addr_add_r3]) (fun q3 => ?_)
   xrun hk
   all_goals try (
     xcut (.rzf (wiSet (wiZ wi) [0#64, 0#64, w2, wi.c.LA.b, BitVec.ofNat 64 us.length, 0#64, 0#64,
@@ -130,24 +130,24 @@ theorem pn_tc {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
   have hcE : wordOfBytes Width.W16 (List.take 2 (List.drop (b + 4) x.L)) = 8805#16 := by assumption
   have hcF : wordOfBytes Width.W8 (List.take 1 (List.drop (b + 6) x.L)) = 58#8 := by assumption
   have hwD : Win (bytesU x.L) b [125, 44, 34, 105] :=
-    win_cmp (L := x.L) (o := b) (n := 4) (w := .W32) (c := [125, 44, 34, 105]) (by omega) rfl rfl hcD (by decide)
+    win_cmp (L := x.L) (o := b) (n := 4) (w := .W32) (c := [125, 44, 34, 105]) (by lia) rfl rfl hcD (by decide)
   have hwE : Win (bytesU x.L) (b + 4) [101, 34] :=
-    win_cmp (L := x.L) (o := b + 4) (n := 2) (w := .W16) (c := [101, 34]) (by omega) rfl rfl hcE (by decide)
+    win_cmp (L := x.L) (o := b + 4) (n := 2) (w := .W16) (c := [101, 34]) (by lia) rfl rfl hcE (by decide)
   have hwF : Win (bytesU x.L) (b + 6) [58] :=
-    win_cmp (L := x.L) (o := b + 6) (n := 1) (w := .W8) (c := [58]) (by omega) rfl rfl hcF (by decide)
+    win_cmp (L := x.L) (o := b + 6) (n := 1) (w := .W8) (c := [58]) (by lia) rfl rfl hcF (by decide)
   have hw2' : Win (bytesU x.L) b [125, 44, 34, 105, 101, 34, 58] :=
     win_app (c := [125, 44, 34, 105, 101, 34]) (win_app (c := [125, 44, 34, 105]) hwD hwE) hwF
   have hnlB7 : 0x0A#8 ∉ x.L.take (b + 7) := nolf_win_tc hnl hw2' (by decide)
   clear q0 q1 q2 q3
   xcallHe hown with (⟨x.p, x.q.img, wi.ids, x.base, x.L, b + 7, 3⟩ : IdPA) (frame := Fc3)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [psIdOwnC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     xent
   case hal => exact hal
   case hdf => first | exact hdf | rfl
   case hargs =>
-    exact ⟨by show s.regs.rdx.toBitVec + 7#64 = _; rw [hdx, addr_add_r3], hlineat, hnlB7, by show b + 7 ≤ x.L.length; omega, by show 1 ≤ 3; decide, by show 3 ≤ 3; decide,
+    exact ⟨by show s.regs.rdx.toBitVec + 7#64 = _; rw [hdx, addr_add_r3], hlineat, hnlB7, by show b + 7 ≤ x.L.length; lia, by show 1 ≤ 3; decide, by show 3 ≤ 3; decide,
       rfl, hzi.1.1, KeepG.has hzi.2.2⟩
   case hacc => exact ⟨hrL, by show WrOK s.regs.r14.toBitVec 4096; rw [h14]; exact hzi.2.1.1.1, hzi.2.1.2.2.1⟩
   case hstk => exact stk_call_r3 hsp hstk hdc
@@ -164,7 +164,7 @@ theorem pn_tc {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
     refine wpS_open1_r2 (fun i hi => ?_)
     obtain ⟨hs, hok, hon⟩ := hi
     refine wpS_conseq ?hM (pe_tc hk room dc x R ra t hlend hend hcall ⟨wi.toLImg, i⟩ w16 w24 (I := s3.regs.rax.toBitVec.toNat) ?hc h0 ha hN hNs h1 hab hU hw2'
-      (by show b + 7 < b + 7 + n3; omega) hI.value hI.ws hI.nolf hN64 (BitVec.isLt _) hus64 ?hsN ?hsU hon husl hf hw2 (by rw [BitVec.ofNat_toNat, BitVec.setWidth_eq]; rfl) hr3.rdx)
+      (by show b + 7 < b + 7 + n3; lia) hI.value hI.ws hI.nolf hN64 (BitVec.isLt _) hus64 ?hsN ?hsU hon husl hf hw2 (by rw [BitVec.ofNat_toNat, BitVec.setWidth_eq]; rfl) hr3.rdx)
     case hc => exact ⟨⟨hsp, hal, h14, h15, (by first | rfl | exact hdf), hkept, hlineat, hrL, hstk, hdc⟩, hzi.own (wi := wiZ wi) hs hok,
       hfirst, hbx, h12, hbp⟩
     case hsN => show ConLecheX86.Model.Renum.Stands (renAt i.m 1) (renAt i.r 1) nN N; rw [hs.m, hs.r]; exact hstN

@@ -16,13 +16,13 @@ theorem clog_ge (y mn : Nat) (h1 : 1 ≤ mn) : mn ≤ Nat.log2 (max y (2 ^ mn) -
 theorem logOf_of_le (y mn mx : Nat) (h1 : 1 ≤ mn) (h2 : mx ≤ mn) : logOf y mn mx = mx := by
   have h := clog_ge y mn h1
   unfold logOf
-  exact Nat.min_eq_right (by omega)
+  exact Nat.min_eq_right (by lia)
 
 /-- **The log is at least `min mn mx`.** -/
 theorem logOf_ge_min (y mn mx : Nat) (h1 : 1 ≤ mn) : min mn mx ≤ logOf y mn mx := by
   have h := clog_ge y mn h1
   unfold logOf
-  omega
+  lia
 
 /-- **The log is at most `mx`.** -/
 theorem logOf_le (y mn mx : Nat) : logOf y mn mx ≤ mx := Nat.min_le_right _ _

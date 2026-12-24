@@ -39,7 +39,7 @@ theorem lp_retA0 {ans : Handle → Option Bool} {x : LArgs} {R : SepProp} {ra : 
       (LpCells x aws t.regs.rsp.toBitVec ∗ R)) :
     (lpGoC ans).Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   refine SepProp.Satisfies.mono ?_ hm
   exact SepProp.sepConj_mono (pointsTo64_memRegion _ _)
     (SepProp.sepConj_mono (SepProp.entails_refl _) (SepProp.sepConj_mono_left (post_intro hok)))
@@ -110,7 +110,7 @@ theorem rd_tag2 {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h :
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
   have hlt := ConLecheX86.Prove.F10.B3.rd_tagOf_lt ent.node
-  exact ht.trans (Nat.mod_eq_of_lt (by omega)).symm
+  exact ht.trans (Nat.mod_eq_of_lt (by lia)).symm
 
 omit [XHost] in
 /-- **The F_LPARAM bit**: clear iff the node's `hasLP` is false. -/
@@ -137,10 +137,10 @@ theorem rd_live2 {st : Store} {us : List (BitVec 32)} (hwf : st.WF2) (har : Aren
   have h4 := har.len
   have h5 : 3 ≤ ent.node.units := by
     unfold Node.units; split
-    · omega
-    · have := ConLecheX86.Prove.Store.two_le_words ent.node; omega
+    · lia
+    · have := ConLecheX86.Prove.Store.two_le_words ent.node; lia
   simp only [Handle] at *
-  omega
+  lia
 
 omit [XHost] in
 theorem compound_units {v : Node} (hc : Compound v) : v.units = 2 * v.words := by

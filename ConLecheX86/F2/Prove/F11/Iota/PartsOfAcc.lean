@@ -81,7 +81,7 @@ private theorem po_acc_core {S rt rl base : BitVec 64} {d off n : Nat}
     have h2 := rt.isLt
     have h3 := base.isLt
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
+    lia
   exact ⟨RdOK.of_wr hw, hw⟩
 
 /-- **The room's chain does not wrap:** the `toNat` of `P0 a`, `FD0 a` and `rtF a` from the `.fd` geometry. -/
@@ -92,11 +92,11 @@ private theorem po_chain_toNat {a : IArgs T PO}
       (rtF a).toNat = a.rt.toNat + (round8 (4 * nFOf a) + 72 + round8 (4 * nFOf a)) := by
   have hl := a.rl.isLt
   have hP : (P0 a).toNat = a.rt.toNat + round8 (4 * nFOf a) := by
-    simp only [P0, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    simp only [P0, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hF : (FD0 a).toNat = a.rt.toNat + (round8 (4 * nFOf a) + 72) := by
-    simp only [FD0, BitVec.toNat_add, BitVec.toNat_ofNat, hP]; omega
+    simp only [FD0, BitVec.toNat_add, BitVec.toNat_ofNat, hP]; lia
   refine ⟨hP, hF, ?_⟩
-  simp only [rtF, BitVec.toNat_add, BitVec.toNat_ofNat, hF]; omega
+  simp only [rtF, BitVec.toNat_add, BitVec.toNat_ofNat, hF]; lia
 
 theorem po_rec_acc {a : IArgs T PO} (hacc : IbRoomAcc a.S a.rt a.rl)
     (hgeo : a.rt.toNat + (round8 (4 * nFOf a) + 72 + round8 (4 * nFOf a)) ≤ a.rl.toNat)
@@ -104,19 +104,19 @@ theorem po_rec_acc {a : IArgs T PO} (hacc : IbRoomAcc a.S a.rt a.rl)
     RdOK (P0 a + BitVec.ofNat 64 (8 * i)) 8 ∧ WrOK (P0 a + BitVec.ofNat 64 (8 * i)) 8 := by
   obtain ⟨hP, -, -⟩ := po_chain_toNat T hgeo
   have hr := round8_ge (4 * nFOf a)
-  exact po_acc_core hacc hP (by omega)
+  exact po_acc_core hacc hP (by lia)
 
 theorem po_rec_acc16 {a : IArgs T PO} (hacc : IbRoomAcc a.S a.rt a.rl)
     (hgeo : a.rt.toNat + (round8 (4 * nFOf a) + 72 + round8 (4 * nFOf a)) ≤ a.rl.toNat) :
     RdOK (P0 a + 16#64) 8 ∧ WrOK (P0 a + 16#64) 8 := by
-  have h := po_rec_acc T hacc hgeo 2 (by omega)
+  have h := po_rec_acc T hacc hgeo 2 (by lia)
   have e : (BitVec.ofNat 64 (8 * 2) : BitVec 64) = 16#64 := rfl
   rwa [e] at h
 
 theorem po_rec_acc24 {a : IArgs T PO} (hacc : IbRoomAcc a.S a.rt a.rl)
     (hgeo : a.rt.toNat + (round8 (4 * nFOf a) + 72 + round8 (4 * nFOf a)) ≤ a.rl.toNat) :
     RdOK (P0 a + 24#64) 8 ∧ WrOK (P0 a + 24#64) 8 := by
-  have h := po_rec_acc T hacc hgeo 3 (by omega)
+  have h := po_rec_acc T hacc hgeo 3 (by lia)
   have e : (BitVec.ofNat 64 (8 * 3) : BitVec 64) = 24#64 := rfl
   rwa [e] at h
 
@@ -136,7 +136,7 @@ theorem po_idx_cell_acc {a : IArgs T PO} (args : List Handle) (hacc : IbRoomAcc 
   intro i hi
   have hr := round8_ge (4 * nFOf a)
   have hrA := round8_ge (4 * args.length)
-  obtain ⟨-, -, hR⟩ := po_chain_toNat T (a := a) (by omega)
-  exact po_acc_core hacc hR (by omega)
+  obtain ⟨-, -, hR⟩ := po_chain_toNat T (a := a) (by lia)
+  exact po_acc_core hacc hR (by lia)
 
 end ConLecheX86.F2.Prove.F11.Iota.PartsOf

@@ -36,7 +36,7 @@ theorem low32_zclass_eq_zero_iff (l : Level) :
   · intro h
     have h2 := congrArg BitVec.toNat h
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h2
-    omega
+    lia
   · intro h
     rw [h]
     rfl

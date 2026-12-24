@@ -865,7 +865,7 @@ theorem i1_closed {v : Handle} {st : Store} {E : Expr} {h d : Nat} (hE : st.deco
     split
     · rfl
     · simp only [hv]
-      rw [if_neg (by omega), if_neg (by omega)]
+      rw [if_neg (by lia), if_neg (by lia)]
   | fvar idx T =>
     obtain ⟨_, ty, -, hv, -, -⟩ := decodeE_fvar_inv hE
     rw [i1]; split <;> simp only [hv]
@@ -892,8 +892,8 @@ theorem i1_closed {v : Handle} {st : Store} {E : Expr} {h d : Nat} (hE : st.deco
     rw [i1]
     split
     · rfl
-    · have h1 := ihF (d := d) hf (by omega)
-      have h2 := ihA (d := d) ha (by omega)
+    · have h1 := ihF (d := d) hf (by lia)
+      have h2 := ihA (d := d) ha (by lia)
       simp only [hv, dif_pos hfl, dif_pos hal, h1, h2, rb, if_true]
   | lam T B ihT ihB =>
     obtain ⟨ty, b, hv, htl, hbl, ht, hbd⟩ := decodeE_lam_inv hE
@@ -901,8 +901,8 @@ theorem i1_closed {v : Handle} {st : Store} {E : Expr} {h d : Nat} (hE : st.deco
     rw [i1]
     split
     · rfl
-    · have h1 := ihT (d := d) ht (by omega)
-      have h2 := ihB (d := d + 1) hbd (by omega)
+    · have h1 := ihT (d := d) ht (by lia)
+      have h2 := ihB (d := d + 1) hbd (by lia)
       simp only [hv, dif_pos htl, dif_pos hbl, h1, h2, rb, if_true]
   | forallE T B ihT ihB =>
     obtain ⟨ty, b, hv, htl, hbl, ht, hbd⟩ := decodeE_forallE_inv hE
@@ -910,8 +910,8 @@ theorem i1_closed {v : Handle} {st : Store} {E : Expr} {h d : Nat} (hE : st.deco
     rw [i1]
     split
     · rfl
-    · have h1 := ihT (d := d) ht (by omega)
-      have h2 := ihB (d := d + 1) hbd (by omega)
+    · have h1 := ihT (d := d) ht (by lia)
+      have h2 := ihB (d := d + 1) hbd (by lia)
       simp only [hv, dif_pos htl, dif_pos hbl, h1, h2, rb, if_true]
   | letE T X B ihT ihX ihB =>
     obtain ⟨ty, x, b, hv, htl, hxl, hbl, ht, hx, hbd⟩ := decodeE_letE_inv hE
@@ -919,9 +919,9 @@ theorem i1_closed {v : Handle} {st : Store} {E : Expr} {h d : Nat} (hE : st.deco
     rw [i1]
     split
     · rfl
-    · have h1 := ihT (d := d) ht (by omega)
-      have h2 := ihX (d := d) hx (by omega)
-      have h3 := ihB (d := d + 1) hbd (by omega)
+    · have h1 := ihT (d := d) ht (by lia)
+      have h2 := ihX (d := d) hx (by lia)
+      have h3 := ihB (d := d + 1) hbd (by lia)
       simp only [hv, dif_pos htl, dif_pos hxl, dif_pos hbl, h1, h2, h3, rb, if_true]
   | proj N i X ihX =>
     obtain ⟨nh, eh, hv, -, hel, -, he⟩ := decodeE_proj_inv hE
@@ -929,7 +929,7 @@ theorem i1_closed {v : Handle} {st : Store} {E : Expr} {h d : Nat} (hE : st.deco
     rw [i1]
     split
     · rfl
-    · have h1 := ihX (d := d) he (by omega)
+    · have h1 := ihX (d := d) he (by lia)
       simp only [hv, dif_pos hel, h1, rb, if_true]
 
 theorem instRevGo_refines (p : MemoPolicy) (v : Handle) : ∀ (h : Handle) (d : Nat) (s : WS),
@@ -963,7 +963,7 @@ theorem instRevGo_refines (p : MemoPolicy) (v : Handle) : ∀ (h : Handle) (d : 
       cases he
       obtain ⟨E, hE⟩ := Option.isSome_iff_exists.mp hd
       have hle := decodeE_bvarBound_le hwf hE
-      exact ⟨i1_closed hE (by omega), hm⟩
+      exact ⟨i1_closed hE (by lia), hm⟩
   intro d s hwf hd hvd hm hcut
   have hcut' : ¬ (lbrCut s.st h d = true) := by rw [hcut]; decide
   obtain ⟨w, hw⟩ := view_of_isSome hd
@@ -974,12 +974,12 @@ theorem instRevGo_refines (p : MemoPolicy) (v : Handle) : ∀ (h : Handle) (d : 
     rw [i1, if_neg hcut', hw]
     simp only
     by_cases hb : i < d
-    · rw [if_pos hb, if_neg (by omega), if_neg (by omega)]
+    · rw [if_pos hb, if_neg (by lia), if_neg (by lia)]
       exact leaf
     rw [if_neg hb]
     have hdi : d ≤ i := Nat.le_of_not_lt hb
     by_cases hj : i - d < 1
-    · have hid : i = d := by omega
+    · have hid : i = d := by lia
       have hlt : i - d < 1 ∧ 1 ≤ (#[v] : Array Handle).size := ⟨hj, by simp⟩
       rw [dif_pos hj, dif_pos hlt, if_pos hid]
       intro r s' hrun
@@ -987,9 +987,9 @@ theorem instRevGo_refines (p : MemoPolicy) (v : Handle) : ∀ (h : Handle) (d : 
       · cases hrun
         exact ⟨by simp, hm⟩
       · rename_i hc
-        exfalso; apply hc; simp; omega
-    · have hid : ¬ i = d := by omega
-      have hdi' : d < i := by omega
+        exfalso; apply hc; simp; lia
+    · have hid : ¬ i = d := by lia
+      have hdi' : d < i := by lia
       rw [dif_neg hj, if_neg hid, if_pos hdi']
       intro r s' hrun
       obtain ⟨st', hin, rfl⟩ := WS.intern_eqE2 rfl hrun

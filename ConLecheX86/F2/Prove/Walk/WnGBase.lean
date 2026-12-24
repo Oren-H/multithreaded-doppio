@@ -35,7 +35,7 @@ theorem go_ret [XHost] {V : Tables2} {dm dd : Nat} {x : GoMArgs V} {R : SepProp}
       (cellsAt x t.regs.r15.toBitVec t.regs.r14.toBitVec c ∗ R)) :
     Post V dm dd x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   refine Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono_right (sepConj_mono_left ?_))) hm
   exact Entails.sepExists_right c.st (Entails.sepExists_right c.img (Entails.sepExists_right c.vi
     (Entails.sepExists_right c.ws (SepProp.pure_intro
@@ -115,7 +115,7 @@ theorem StOK.noLPb [XHost] {V : Tables2} {dm dd : Nat} {x : GoMArgs V} {t : Mach
   rw [decodeE_ext hc.ext h0] at hE
   cases hE
   have h := Bnd.kid hdec hv hk h0 hr.1.1
-  rwa [show t.regs.rbp.toBitVec.toNat + x.b + 1 = t.regs.rbp.toBitVec.toNat + 1 + x.b by omega] at h
+  rwa [show t.regs.rbp.toBitVec.toNat + x.b + 1 = t.regs.rbp.toBitVec.toNat + 1 + x.b by lia] at h
 
 /-! ## A recursive call of the walk from the compound frame -/
 
@@ -186,8 +186,8 @@ theorem kid_call [XHost] {V : Tables2} {dm dd : Nat} (ih : GoBelow V dm dd)
       wpS rest Q Ex (afterCall s s') (Satisfies (memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - 40)) (dd - 40) ∗
         (cellsAt x s.regs.r15.toBitVec s.regs.r14.toBitVec ⟨st', img', vi', gen', ws'⟩ ∗ F)))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q Ex s (Satisfies P) := by
-  refine wpS_callR' (x := kidArgs x c E) (D := dd - 40) (F := F) htgt (ih (dd - 48) (by omega)) (by omega)
-    (by omega) hmem hal hdf ⟨hargs, hrm⟩ ?_ ?_ hacc hstk
+  refine wpS_callR' (x := kidArgs x c E) (D := dd - 40) (F := F) htgt (ih (dd - 48) (by lia)) (by lia)
+    (by lia) hmem hal hdf ⟨hargs, hrm⟩ ?_ ?_ hacc hstk
   · intro s' _
     refine wpS_open4 (fun st' img' vi' ws' hφ => ?_)
     obtain ⟨hrun, hok', hvok', hva', hgr, hwl', hm', hsl'⟩ := hφ
@@ -224,8 +224,8 @@ theorem kid_call3 [XHost] {V : Tables2} {dm dd : Nat} (ih : GoBelow V dm dd)
       wpS rest Q Ex (afterCall s s') (Satisfies (memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - 24)) (dd - 24) ∗
         (cellsAt x s.regs.r15.toBitVec s.regs.r14.toBitVec ⟨st', img', vi', gen', ws'⟩ ∗ F)))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q Ex s (Satisfies P) := by
-  refine wpS_callR' (x := kidArgs x c E) (D := dd - 24) (F := F) htgt (ih (dd - 32) (by omega)) (by omega)
-    (by omega) hmem hal hdf ⟨hargs, hrm⟩ ?_ ?_ hacc hstk
+  refine wpS_callR' (x := kidArgs x c E) (D := dd - 24) (F := F) htgt (ih (dd - 32) (by lia)) (by lia)
+    (by lia) hmem hal hdf ⟨hargs, hrm⟩ ?_ ?_ hacc hstk
   · intro s' _
     refine wpS_open4 (fun st' img' vi' ws' hφ => ?_)
     obtain ⟨hrun, hok', hvok', hva', hgr, hwl', hm', hsl'⟩ := hφ
@@ -284,8 +284,8 @@ theorem kid_callB [XHost] {V : Tables2} {dm dd : Nat} (ih : GoBelow V dm dd)
       wpS rest Q Ex (afterCall s s') (Satisfies (memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - 40)) (dd - 40) ∗
         (cellsAtW x s.regs.r15.toBitVec s.regs.r14.toBitVec ⟨st', img', vi', gen', ws'⟩ cw ∗ F)))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q Ex s (Satisfies P) := by
-  refine wpS_callR' (x := kidArgsW x c E cw) (D := dd - 40) (F := F) htgt (ih (dd - 48) (by omega)) (by omega)
-    (by omega) hmem hal hdf ⟨hargs, hrm⟩ ?_ ?_ hacc hstk
+  refine wpS_callR' (x := kidArgsW x c E cw) (D := dd - 40) (F := F) htgt (ih (dd - 48) (by lia)) (by lia)
+    (by lia) hmem hal hdf ⟨hargs, hrm⟩ ?_ ?_ hacc hstk
   · intro s' _
     refine wpS_open4 (fun st' img' vi' ws' hφ => ?_)
     obtain ⟨hrun, hok', hvok', hva', hgr, hwl', hm', hsl'⟩ := hφ

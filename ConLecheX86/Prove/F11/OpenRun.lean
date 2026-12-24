@@ -89,7 +89,7 @@ theorem openNode_ok {d : Nat} {T : Handle} {s s' : RState} {v : Handle} (h : ope
     obtain ⟨st₁, hi, rfl⟩ := runW_ok h1
     replace h : nameNode T v₀ (nameCount st₁ s.opened d T) { s with store := st₁ } = .ok (v, s') := h
     obtain ⟨st₂, hj, rfl⟩ := nameNode_ok h
-    exact ⟨by omega, st₂, (Interned.one hi).trans hj, rfl⟩
+    exact ⟨by lia, st₂, (Interned.one hi).trans hj, rfl⟩
   · split at h
     · obtain ⟨st, hi, rfl⟩ := runW_ok h
       exact ⟨by assumption, st, .one hi, rfl⟩

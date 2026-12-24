@@ -55,15 +55,15 @@ theorem r_new {k : Nat} (hk : XInfixAt code_new k) (x : Args) (R : SepProp) (ra 
       have ht := hok.top
       have hli := hok.limit
       simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at hroom
-      omega
+      lia
     have hTW : WrOK (s.regs.r15.toBitVec + BitVec.ofNat 64 x.img.top * 4#64) (4 * (x.img.us.length - x.img.top)) := by
       first
-        | exact hwP.2.unit (by rw [BitVec.toNat_ofNat]; omega) hok.floor (by omega) hws
-        | (rw [hsaved.2.2.2.2.2]; exact hwP.2.unit (by rw [BitVec.toNat_ofNat]; omega) hok.floor (by omega) hws)
+        | exact hwP.2.unit (by rw [BitVec.toNat_ofNat]; lia) hok.floor (by lia) hws
+        | (rw [hsaved.2.2.2.2.2]; exact hwP.2.unit (by rw [BitVec.toNat_ofNat]; lia) hok.floor (by lia) hws)
     xrun hk
     xend
     have htopN : (BitVec.ofNat 64 x.img.top).toNat = x.img.top := by
-      rw [BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_ofNat]; lia
     rw [hr9, pack_loU, pack_hiU hf32, hF', hA', htopN, hdr3_fold,
       ofNat_add_ofNat, hsp, hsaved.2.2.2.2.1, hsaved.2.2.2.2.2] at hm
     have hroom' : x.st.top + 3 ≤ x.st.cap := by

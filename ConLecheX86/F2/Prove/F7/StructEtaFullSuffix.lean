@@ -200,10 +200,10 @@ theorem counts_suffix_blocks_arena {code : Program} {k : Nat} {Q : MachineData �
       cmpl (%r13), %ecx
       jne struct_eta_full__false⸩ Q E s
       (blocksAssertA s eb bC bA slot ews wsC usA F).Satisfies := by
-  have hj : u + 2 + 1 < usA.length := by omega
+  have hj : u + 2 + 1 < usA.length := by lia
   have haddr : bA + BitVec.ofNat 64 (4 * (u + 2)) = s.regs.r15.toBitVec + slot * 4#64 + 8#64 := by
     rw [hr15, hslot] at *
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hEq : blocksAssertA s eb bC bA slot ews wsC usA F =
       blocksAssert s eb bC slot (u64At usA (u + 2)) ews wsC (arenaRest s bA slot usA u F) := by
     simp only [blocksAssertA, blocksAssert, arenaRest,
@@ -225,7 +225,7 @@ theorem two_cells {ews : List (BitVec 64)} {eb rT rC : BitVec 64} {pT pC : Nat}
             (((rC + 4#64) ↦₃₂ (ews.getD pC 0#64).extractLsb' 32 32) ∗ R)))) := by
   rcases Nat.lt_or_ge pC pT with hlt | hge
   · have hlen : pC < (ews.take pT).length := by
-      rw [List.length_take]; omega
+      rw [List.length_take]; lia
     have hgC : (ews.take pT).getD pC 0#64 = ews.getD pC 0#64 := by
       simp [List.getD_eq_getElem?_getD, hlt]
     refine ⟨((eb ↦₆₄* (ews.take pT).take pC) ∗ ((rC + 8#64) ↦₆₄* (ews.take pT).drop (pC + 1))) ∗
@@ -235,18 +235,18 @@ theorem two_cells {ews : List (BitVec 64)} {eb rT rC : BitVec 64} {pT pC : Nat}
       X86WP.Heap.pointsTo64_halves rT (ews.getD pT 0#64),
       X86WP.Heap.pointsTo64_halves rC (ews.getD pC 0#64)]
     ac_rfl
-  · have hlt : pT < pC := by omega
+  · have hlt : pT < pC := by lia
     have hj : pC - (pT + 1) < (ews.drop (pT + 1)).length := by
-      rw [List.length_drop]; omega
+      rw [List.length_drop]; lia
     have hgC : (ews.drop (pT + 1)).getD (pC - (pT + 1)) 0#64 = ews.getD pC 0#64 := by
       simp only [List.getD_eq_getElem?_getD, List.getElem?_drop]
       congr 2
-      omega
+      lia
     have hcell : rT + 8#64 + BitVec.ofNat 64 (8 * (pC - (pT + 1))) = rC := by
       subst hrT; subst hrC
-      have h8 : 8 * (pC - (pT + 1)) = 8 * pC - 8 * pT - 8 := by omega
+      have h8 : 8 * (pC - (pT + 1)) = 8 * pC - 8 * pT - 8 := by lia
       rw [h8]
-      bv_omega
+      ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     refine ⟨((rT + 8#64) ↦₆₄* (ews.drop (pT + 1)).take (pC - (pT + 1))) ∗
       (((rC + 8#64) ↦₆₄* (ews.drop (pT + 1)).drop (pC - (pT + 1) + 1)) ∗
         (eb ↦₆₄* ews.take pT)), ?_⟩
@@ -313,10 +313,10 @@ theorem counts_suffix_one_at {code : Program} {k : Nat} {Q : MachineData → Pro
   obtain ⟨R, hR⟩ := two_cells
     (ConLecheX86.F2.Prove.F7.StructEtaFullCounts.lt_of_listAt hLT hlimT)
     (ConLecheX86.F2.Prove.F7.StructEtaFullCounts.lt_of_listAt hLC hlimC) hne hrsi hr13
-  have hj : u + 2 + 1 < usA.length := by omega
+  have hj : u + 2 + 1 < usA.length := by lia
   have haddr : bA + BitVec.ofNat 64 (4 * (u + 2)) = s.regs.r15.toBitVec + slot * 4#64 + 8#64 := by
     rw [hr15, hslot] at *
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hEq : blocksAssertOne s eb bA (s.regs.rbp.toBitVec + 64#64) slot ews usA F =
       ((s.regs.rsi.toBitVec ↦₃₂ (ews.getD pT 0#64).extractLsb' 0 32) ∗
         (((s.regs.rbp.toBitVec + 64#64) ↦₆₄ slot) ∗
@@ -413,10 +413,10 @@ theorem counts_suffix_same_at {code : Program} {k : Nat} {Q : MachineData → Pr
       jne struct_eta_full__false⸩ Q E s M.Satisfies := by
   subst hM
   subst hsa
-  have hj : u + 2 + 1 < usA.length := by omega
+  have hj : u + 2 + 1 < usA.length := by lia
   have haddr : bA + BitVec.ofNat 64 (4 * (u + 2)) = s.regs.r15.toBitVec + slot * 4#64 + 8#64 := by
     rw [hr15, hslot] at *
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hEq : blocksAssertOne s eb bA (s.regs.rbp.toBitVec + 64#64) slot ews usA F =
       ((s.regs.rsi.toBitVec ↦₃₂ (ews.getD pT 0#64).extractLsb' 0 32) ∗
         (((s.regs.rbp.toBitVec + 64#64) ↦₆₄ slot) ∗

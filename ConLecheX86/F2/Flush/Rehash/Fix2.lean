@@ -29,7 +29,7 @@ theorem ArenaCut2.widen_k3 {st : Store} {sb h : Nat} {us0 us : List (BitVec 32)}
       have := hwf.apart h ent q e hent hq h1
       hom
   have he : ∀ q : Nat, (cutTo st (h + 8)).node? q = (cutTo st (h + 6)).node? q :=
-    cutTo_widen_node? (by omega) (fun q h1 h2 => hnone q (by omega) h2)
+    cutTo_widen_node? (by lia) (fun q h1 h2 => hnone q (by lia) h2)
   have hsplit : ∀ (q : Handle) (v : Node), (cutTo st (h + 8)).node? q = some v →
       ((q : Nat) < h ∧ ∃ e, st.nodes[q]? = some e ∧ e.node = v ∧ q + e.node.units ≤ h) ∨
         ((q : Nat) = h ∧ v = ent.node) := by
@@ -47,7 +47,7 @@ theorem ArenaCut2.widen_k3 {st : Store} {sb h : Nat} {us0 us : List (BitVec 32)}
         exact hen.symm
   refine
     { len := hA.len
-      high := fun j hj => hA.high j (by omega)
+      high := fun j hj => hA.high j (by lia)
       low := ?_
       hdr := fun q v hv => hA.hdr q v ((he q).symm.trans hv)
       w1 := fun q v hv hs => hA.w1 q v ((he q).symm.trans hv) hs
@@ -114,12 +114,12 @@ theorem r_w3key {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra 
   have htopi : x.img.top = x.st.top := hok.1.top
   have hspan : h + entv.node.units ≤ x.P := Tiles2.le (Tiles2.at_node htiles hlt hentv)
   have hu8 : entv.node.units = 8 := by rw [hnodev]; exact units_of_key3 hk3
-  have hj6 : s.regs.rdi.toBitVec.toNat + 6 < img.us.length := by rw [hrdi]; omega
-  have hj7 : s.regs.rdi.toBitVec.toNat + 7 < img.us.length := by rw [hrdi]; omega
+  have hj6 : s.regs.rdi.toBitVec.toNat + 6 < img.us.length := by rw [hrdi]; lia
+  have hj7 : s.regs.rdi.toBitVec.toNat + 7 < img.us.length := by rw [hrdi]; lia
   have hfixed : genFixed v = true := key3_fixed hk3
   have hw3e : u64At x.img.us (h + 6) = genW3 v := (hok.2.2.fixW2 h v hv hfixed).2 hk3
   have hw3 : u64At img.us (h + 6) = genW3 v := by
-    rw [u64At_congr (hinv.arena.high (h + 6) (by omega)) (hinv.arena.high (h + 6 + 1) (by omega))]
+    rw [u64At_congr (hinv.arena.high (h + 6) (by lia)) (hinv.arena.high (h + 6 + 1) (by lia))]
     exact hw3e
   have hinv8 : ScanInv2 x.st x.sb h (h + 8) x.img img x.g g :=
     ScanInv2.widen_k3 hinv hok.1.wf2 hentv (by rw [hnodev]; exact hk3)
@@ -137,7 +137,7 @@ theorem r_w3key {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra 
     first
       | exact hm
       | xsep hm
-  · exact room_lt (by omega)
+  · exact room_lt (by lia)
 
 set_option maxHeartbeats 4000000 in
 /-- **The fixed hash**: `rax = ((rdx * HC) ^^^ word 1 ^^^ tag) * HC`, word 1 = units `h + 2`,
@@ -161,10 +161,10 @@ theorem r_fix {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : 
   have hns : v.small = false := small_false_of_fixed hfixed
   have hu4 : 4 ≤ v.units := units_ge_four hns
   have hue : entv.node.units = sz := by rw [hnodev]; exact hunits
-  have hj2 : s.regs.rdi.toBitVec.toNat + 2 < img.us.length := by rw [hrdi]; omega
-  have hj3 : s.regs.rdi.toBitVec.toNat + 3 < img.us.length := by rw [hrdi]; omega
+  have hj2 : s.regs.rdi.toBitVec.toNat + 2 < img.us.length := by rw [hrdi]; lia
+  have hj3 : s.regs.rdi.toBitVec.toNat + 3 < img.us.length := by rw [hrdi]; lia
   have hvc : (cutTo x.st (h + sz)).node? h = some v := by
-    rw [cutTo_node?, if_pos (show h < h + sz by omega)]
+    rw [cutTo_node?, if_pos (show h < h + sz by lia)]
     exact hv
   have hw1 : u64At img.us (h + 2) = genW1 v := by
     rw [hinv.arena.w1 h v hvc hns]

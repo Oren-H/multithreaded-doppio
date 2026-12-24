@@ -68,17 +68,17 @@ theorem ra_push {V : Tables2} {x : Args V} {ewsf : List (BitVec 64)}
   have htw' := htw
   obtain ⟨h0, -, -, -, -, h5, -, -⟩ := htw'
   have hsz : crecSize ewsf x.e.et = (x.cv.lps.length + 2) / 2 + 2 + 6 := by
-    rw [ra_crecSize, h0]; exact ra_pk_hi (by decide) (by omega)
+    rw [ra_crecSize, h0]; exact ra_pk_hi (by decide) (by lia)
   refine ⟨rfl, rfl, hlen, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hagr, ?_, hroom, ?_, ?_, ?_⟩
   · show x.e.et + 6 + (x.cv.lps.length + 2) / 2 + 2 = x.e.et + crecSize ewsf x.e.et
-    rw [hsz]; omega
-  · exact ra_crec htw hcop hlps rfl hname hty het (by omega)
+    rw [hsz]; lia
+  · exact ra_crec htw hcop hlps rfl hname hty het (by lia)
   · show c5Of ewsf x.e.et = 0
     rw [ra_c5Of, h5]
     rfl
-  · exact ⟨ra_laid htw hname het (by omega),
-      thm0_of_crec (ra_crec htw hcop hlps rfl hname hty het (by omega)) (by simp [ckOf]),
-      rz_of_crec (ra_crec htw hcop hlps rfl hname hty het (by omega)) (by simp [ckOf])⟩
+  · exact ⟨ra_laid htw hname het (by lia),
+      thm0_of_crec (ra_crec htw hcop hlps rfl hname hty het (by lia)) (by simp [ckOf]),
+      rz_of_crec (ra_crec htw hcop hlps rfl hname hty het (by lia)) (by simp [ckOf])⟩
 
 variable [XHost]
 
@@ -180,7 +180,7 @@ theorem ra_exit (hQ : QuotTypeFact)
   · show RdOK u.regs.r15.toBitVec (4 * (setNW x.img.us x.cv.name x.e.et).length) ∧
       RdOK (u.regs.r14.toBitVec + 8192#64) (4 * x.hs.length) ∧ WrOK (u.regs.r14.toBitVec + 704#64) 8
     rw [h14, h15, hlen2]
-    exact ⟨hB, hH, hS.sub 704 8 (by omega)⟩
+    exact ⟨hB, hH, hS.sub 704 8 (by lia)⟩
   · show StackAt 96 u.regs.rsp.toBitVec
     rw [hsp]
     exact hstk
@@ -227,58 +227,58 @@ theorem r_tcopy {k : Nat} (hk : XInfixAt code k) (hQ : QuotTypeFact)
   have hstk' : StackAt D t.regs.rsp.toBitVec := by rw [← hsp]; exact hstk
   obtain ⟨i, hi⟩ : ∃ i, s.regs.r9.toBitVec.toNat = i := ⟨_, rfl⟩
   rw [hi] at hr9 hcop
-  have hm4 : (s.regs.r9.toBitVec * 4#64).toNat = 4 * i := by rw [ra_mul4 (by omega), hi]
-  have hs1 : (s.regs.r9.toBitVec + 1#64).toNat = i + 1 := by rw [ra_succ (by omega), hi]
+  have hm4 : (s.regs.r9.toBitVec * 4#64).toNat = 4 * i := by rw [ra_mul4 (by lia), hi]
+  have hs1 : (s.regs.r9.toBitVec + 1#64).toNat = i + 1 := by rw [ra_succ (by lia), hi]
   have hvv := ra_v_toNat x.d.bw (lpsOff V x) i
   have hdl1 : (x.d.bw.drop (lpsOff V x)).length = x.d.bw.length - lpsOff V x := List.length_drop ..
   have hel : (ews.drop x.e.et).length = ews.length - x.e.et := List.length_drop ..
   have hdl : (x.d.dw.drop (4 * x.j)).length = x.d.dw.length - 4 * x.j := List.length_drop ..
   have hwsi : RdOK s.regs.rsi.toBitVec (8 * (x.d.bw.length - lpsOff V x)) := by
-    rw [hrsi]; exact hd3.sub _ _ (by omega)
+    rw [hrsi]; exact hd3.sub _ _ (by lia)
   have hwax : WrOK s.regs.rax.toBitVec (8 * (ews.length - x.e.et)) := by
-    rw [hrax]; exact he1.sub _ _ (by omega)
+    rw [hrax]; exact he1.sub _ _ (by lia)
   have hwdi : RdOK s.regs.rdi.toBitVec (8 * (x.d.dw.length - 4 * x.j)) := by
-    rw [hdi, show 32 * x.j = 8 * (4 * x.j) by omega]; exact hd2.sub _ _ (by omega)
+    rw [hdi, show 32 * x.j = 8 * (4 * x.j) by lia]; exact hd2.sub _ _ (by lia)
   simp only [CellsAt, ConLecheX86.Prove.F1.Decl.DeclCells, EnvCells, envWith]
-  rw [ra_rsplit x.d.bb s.regs.rsi.toBitVec x.d.bw (lpsOff V x) (by omega) hrsi,
-    ra_rsplit x.e.eb s.regs.rax.toBitVec ews x.e.et (by omega) hrax,
-    ra_rsplit x.d.db s.regs.rdi.toBitVec x.d.dw (4 * x.j) (by omega)
-      (by rw [hdi, show 32 * x.j = 8 * (4 * x.j) by omega])]
+  rw [ra_rsplit x.d.bb s.regs.rsi.toBitVec x.d.bw (lpsOff V x) (by lia) hrsi,
+    ra_rsplit x.e.eb s.regs.rax.toBitVec ews x.e.et (by lia) hrax,
+    ra_rsplit x.d.db s.regs.rdi.toBitVec x.d.dw (4 * x.j) (by lia)
+      (by rw [hdi, show 32 * x.j = 8 * (4 * x.j) by lia])]
   xrun hk
   ·
     rename_i hne
     have hne' := ra_ne hne
-    have hlt : i + 1 < x.cv.lps.length + 1 := by omega
+    have hlt : i + 1 < x.cv.lps.length + 1 := by lia
     xcut (.tcopy { x.img with us := setNW x.img.us x.cv.name x.e.et }
       (ra_put ews (x.e.et + 6) i (ra_v x.d.bw (lpsOff V x) i)))
     · refine ⟨htop0, hq, hr, rfl, hund, hroom, hrsi, hrax, hr8, ?_, by rw [ra_put_len]; exact hlen,
-        fun j hj => ?_, ra_tw_keep htw (fun q hq => ra_put_other (by omega)), hfit, ?_⟩
+        fun j hj => ?_, ra_tw_keep htw (fun q hq => ra_put_other (by lia)), hfit, ?_⟩
       · rw [hs1]; exact hlt
-      · rw [ra_put_other (by omega)]; exact hagr j hj
-      · rw [hs1]; exact ra_copied_step hcop (by omega) hvv
-    · rw [hm4, show (4 * i + 48) / 8 = 6 + i / 2 by omega, show (4 * i + 48) % 8 = 4 * (i % 2) by omega,
-        show 4 * i / 8 = i / 2 by omega, show 4 * i % 8 = 4 * (i % 2) by omega] at hm
+      · rw [ra_put_other (by lia)]; exact hagr j hj
+      · rw [hs1]; exact ra_copied_step hcop (by lia) hvv
+    · rw [hm4, show (4 * i + 48) / 8 = 6 + i / 2 by lia, show (4 * i + 48) % 8 = 4 * (i % 2) by lia,
+        show 4 * i / 8 = i / 2 by lia, show 4 * i % 8 = 4 * (i % 2) by lia] at hm
       simp only [ra_getD_drop] at hm
       rw [ra_drop_put, show BitVec.setWidth 32 (x.d.bw.getD (lpsOff V x + i / 2) 0#64 >>> (8 * (4 * (i % 2)))) =
         ra_v x.d.bw (lpsOff V x) i from rfl] at hm
       simp only [CellsAt, ConLecheX86.Prove.F1.Decl.DeclCells, EnvCells, envWith]
-      rw [ra_rsplit x.d.bb s.regs.rsi.toBitVec x.d.bw (lpsOff V x) (by omega) hrsi,
+      rw [ra_rsplit x.d.bb s.regs.rsi.toBitVec x.d.bw (lpsOff V x) (by lia) hrsi,
         ra_rsplit x.e.eb s.regs.rax.toBitVec (ra_put ews (x.e.et + 6) i (ra_v x.d.bw (lpsOff V x) i)) x.e.et
-          (by rw [ra_put_len]; omega) hrax,
-        ra_rsplit x.d.db s.regs.rdi.toBitVec x.d.dw (4 * x.j) (by omega)
-          (by rw [hdi, show 32 * x.j = 8 * (4 * x.j) by omega]),
+          (by rw [ra_put_len]; lia) hrax,
+        ra_rsplit x.d.db s.regs.rdi.toBitVec x.d.dw (4 * x.j) (by lia)
+          (by rw [hdi, show 32 * x.j = 8 * (4 * x.j) by lia]),
         ra_put_take, ra_put_len]
       xsep hm
-    · rw [hs1, hi]; omega
+    · rw [hs1, hi]; lia
   ·
     have heq : s.regs.r9.toBitVec + 1#64 = s.regs.r8.toBitVec := by assumption
     have hev : BitVec.setWidth 8 (s.regs.r9.toBitVec + 1#64) &&& 1#8 = 0#8 := by assumption
     have heq' : (s.regs.r9.toBitVec + 1#64).toNat = s.regs.r8.toBitVec.toNat := by rw [heq]
-    have hip : i = x.cv.lps.length := by omega
+    have hip : i = x.cv.lps.length := by lia
     have hpar : (i + 1) % 2 = 0 := by have := ra_even hev; rw [hs1] at this; exact this
     refine exit_runs (fun m hm => ?_)
-    rw [hm4, show (4 * i + 48) / 8 = 6 + i / 2 by omega, show (4 * i + 48) % 8 = 4 * (i % 2) by omega,
-      show 4 * i / 8 = i / 2 by omega, show 4 * i % 8 = 4 * (i % 2) by omega] at hm
+    rw [hm4, show (4 * i + 48) / 8 = 6 + i / 2 by lia, show (4 * i + 48) % 8 = 4 * (i % 2) by lia,
+      show 4 * i / 8 = i / 2 by lia, show 4 * i % 8 = 4 * (i % 2) by lia] at hm
     simp only [ra_getD_drop] at hm
     rw [ra_drop_put, show BitVec.setWidth 32 (x.d.bw.getD (lpsOff V x + i / 2) 0#64 >>> (8 * (4 * (i % 2)))) =
       ra_v x.d.bw (lpsOff V x) i from rfl] at hm
@@ -287,11 +287,11 @@ theorem r_tcopy {k : Nat} (hk : XInfixAt code k) (hQ : QuotTypeFact)
           (envWith x.e (ra_put ews (x.e.et + 6) i (ra_v x.d.bw (lpsOff V x) i))
             (x.e.et + 6 + (x.cv.lps.length + 2) / 2 + 2)) ∗ R) := by
       simp only [CellsAt, ConLecheX86.Prove.F1.Decl.DeclCells, EnvCells, envWith]
-      rw [ra_rsplit x.d.bb s.regs.rsi.toBitVec x.d.bw (lpsOff V x) (by omega) hrsi,
+      rw [ra_rsplit x.d.bb s.regs.rsi.toBitVec x.d.bw (lpsOff V x) (by lia) hrsi,
         ra_rsplit x.e.eb s.regs.rax.toBitVec (ra_put ews (x.e.et + 6) i (ra_v x.d.bw (lpsOff V x) i)) x.e.et
-          (by rw [ra_put_len]; omega) hrax,
-        ra_rsplit x.d.db s.regs.rdi.toBitVec x.d.dw (4 * x.j) (by omega)
-          (by rw [hdi, show 32 * x.j = 8 * (4 * x.j) by omega]),
+          (by rw [ra_put_len]; lia) hrax,
+        ra_rsplit x.d.db s.regs.rdi.toBitVec x.d.dw (4 * x.j) (by lia)
+          (by rw [hdi, show 32 * x.j = 8 * (4 * x.j) by lia]),
         ra_put_take, ra_put_len]
       xsep hm
     refine Runs.mono (post := (installQuotC V).Outcome D x R ra t) ?_ (fun _ h => Or.inl h)
@@ -299,22 +299,22 @@ theorem r_tcopy {k : Nat} (hk : XInfixAt code k) (hQ : QuotTypeFact)
     · show (BitVec.setWidth 64 (BitVec.setWidth 32 ((List.drop (4 * x.j) x.d.dw).getD 1 0#64))).toNat = _
       rw [ra_rdi, ra_getD_drop]; exact hname
     · exact ra_push hroom (by rw [ra_put_len]; exact hlen)
-        (fun j hj => by rw [ra_put_other (by omega)]; exact hagr j hj)
-        (ra_tw_keep htw (fun q hq => ra_put_other (by omega)))
-        (by rw [show x.cv.lps.length + 1 = i + 1 by omega]; exact ra_copied_step hcop (by omega) hvv)
+        (fun j hj => by rw [ra_put_other (by lia)]; exact hagr j hj)
+        (ra_tw_keep htw (fun q hq => ra_put_other (by lia)))
+        (by rw [show x.cv.lps.length + 1 = i + 1 by lia]; exact ra_copied_step hcop (by lia) hvv)
         hlps' hn32 hty32 hrepx.et_pos hcap
   ·
     have heq : s.regs.r9.toBitVec + 1#64 = s.regs.r8.toBitVec := by assumption
     have hod : (BitVec.setWidth 8 (s.regs.r9.toBitVec + 1#64) &&& 1#8 == 0#8) = false := by assumption
     have heq' : (s.regs.r9.toBitVec + 1#64).toNat = s.regs.r8.toBitVec.toNat := by rw [heq]
-    have hip : i = x.cv.lps.length := by omega
+    have hip : i = x.cv.lps.length := by lia
     have hpar : (i + 1) % 2 = 1 := by have := ra_odd hod; rw [hs1] at this; exact this
-    have hm4' : ((s.regs.r9.toBitVec + 1#64) * 4#64).toNat = 4 * (i + 1) := by rw [ra_mul4 (by omega), hs1]
+    have hm4' : ((s.regs.r9.toBitVec + 1#64) * 4#64).toNat = 4 * (i + 1) := by rw [ra_mul4 (by lia), hs1]
     refine exit_runs (fun m hm => ?_)
-    rw [hm4', hm4, show (4 * (i + 1) + 48) / 8 = 6 + (i + 1) / 2 by omega,
-      show (4 * (i + 1) + 48) % 8 = 4 * ((i + 1) % 2) by omega,
-      show (4 * i + 48) / 8 = 6 + i / 2 by omega, show (4 * i + 48) % 8 = 4 * (i % 2) by omega,
-      show 4 * i / 8 = i / 2 by omega, show 4 * i % 8 = 4 * (i % 2) by omega] at hm
+    rw [hm4', hm4, show (4 * (i + 1) + 48) / 8 = 6 + (i + 1) / 2 by lia,
+      show (4 * (i + 1) + 48) % 8 = 4 * ((i + 1) % 2) by lia,
+      show (4 * i + 48) / 8 = 6 + i / 2 by lia, show (4 * i + 48) % 8 = 4 * (i % 2) by lia,
+      show 4 * i / 8 = i / 2 by lia, show 4 * i % 8 = 4 * (i % 2) by lia] at hm
     simp only [ra_getD_drop] at hm
     rw [ra_drop_put] at hm
     simp only [ra_getD_drop] at hm
@@ -325,12 +325,12 @@ theorem r_tcopy {k : Nat} (hk : XInfixAt code k) (hQ : QuotTypeFact)
           (envWith x.e (ra_put (ra_put ews (x.e.et + 6) i (ra_v x.d.bw (lpsOff V x) i)) (x.e.et + 6) (i + 1) 0#32)
             (x.e.et + 6 + (x.cv.lps.length + 2) / 2 + 2)) ∗ R) := by
       simp only [CellsAt, ConLecheX86.Prove.F1.Decl.DeclCells, EnvCells, envWith]
-      rw [ra_rsplit x.d.bb s.regs.rsi.toBitVec x.d.bw (lpsOff V x) (by omega) hrsi,
+      rw [ra_rsplit x.d.bb s.regs.rsi.toBitVec x.d.bw (lpsOff V x) (by lia) hrsi,
         ra_rsplit x.e.eb s.regs.rax.toBitVec
           (ra_put (ra_put ews (x.e.et + 6) i (ra_v x.d.bw (lpsOff V x) i)) (x.e.et + 6) (i + 1) 0#32) x.e.et
-          (by rw [ra_put_len, ra_put_len]; omega) hrax,
-        ra_rsplit x.d.db s.regs.rdi.toBitVec x.d.dw (4 * x.j) (by omega)
-          (by rw [hdi, show 32 * x.j = 8 * (4 * x.j) by omega]),
+          (by rw [ra_put_len, ra_put_len]; lia) hrax,
+        ra_rsplit x.d.db s.regs.rdi.toBitVec x.d.dw (4 * x.j) (by lia)
+          (by rw [hdi, show 32 * x.j = 8 * (4 * x.j) by lia]),
         ra_put_take, ra_put_take, ra_put_len, ra_put_len]
       xsep hm
     refine Runs.mono (post := (installQuotC V).Outcome D x R ra t) ?_ (fun _ h => Or.inl h)
@@ -338,12 +338,12 @@ theorem r_tcopy {k : Nat} (hk : XInfixAt code k) (hQ : QuotTypeFact)
     · show (BitVec.setWidth 64 (BitVec.setWidth 32 ((List.drop (4 * x.j) x.d.dw).getD 1 0#64))).toNat = _
       rw [ra_rdi, ra_getD_drop]; exact hname
     · exact ra_push hroom (by rw [ra_put_len, ra_put_len]; exact hlen)
-        (fun j hj => by rw [ra_put_other (by omega), ra_put_other (by omega)]; exact hagr j hj)
-        (ra_tw_keep (ra_tw_keep htw (fun q hq => ra_put_other (by omega)))
-          (fun q hq => ra_put_other (by omega)))
+        (fun j hj => by rw [ra_put_other (by lia), ra_put_other (by lia)]; exact hagr j hj)
+        (ra_tw_keep (ra_tw_keep htw (fun q hq => ra_put_other (by lia)))
+          (fun q hq => ra_put_other (by lia)))
         (by
-          rw [show x.cv.lps.length + 1 = i + 1 by omega]
-          exact ra_copied_pad (ra_copied_step hcop (by omega) hvv) (by rw [ra_put_len]; omega))
+          rw [show x.cv.lps.length + 1 = i + 1 by lia]
+          exact ra_copied_pad (ra_copied_step hcop (by lia) hvv) (by rw [ra_put_len]; lia))
         hlps' hn32 hty32 hrepx.et_pos hcap
 
 end ConLecheX86.F2.Prove.Env.InstallQuot

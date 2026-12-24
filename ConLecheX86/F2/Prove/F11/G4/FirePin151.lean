@@ -47,13 +47,13 @@ theorem igeom_trans {a b c : KImg T.V} (h1 : IGeom T a b) (h2 : IGeom T b c) : I
 theorem pin_split (L P j : Nat) (hj : j < P) :
     8 + 4 * (2 * ((L + 1) / 2) + 2 * ((P + 2) / 2)) - 4 * (2 + 2 * ((L + 1) / 2) + 1 + j) =
       4 + (8 + 4 * (2 * ((L + 1) / 2) + 2 * ((P + 2) / 2)) - 4 * (2 + 2 * ((L + 1) / 2) + 1 + j) - 4) := by
-  have h1 : P + 1 ≤ 2 * ((P + 2) / 2) := by omega
-  omega
+  have h1 : P + 1 ≤ 2 * ((P + 2) / 2) := by lia
+  lia
 
 theorem pin_fits (L P j : Nat) (hj : j < P) :
     4 * (2 + 2 * ((L + 1) / 2) + 1 + j) + 4 ≤ 8 + 4 * (2 * ((L + 1) / 2) + 2 * ((P + 2) / 2)) := by
-  have h1 : P + 1 ≤ 2 * ((P + 2) / 2) := by omega
-  omega
+  have h1 : P + 1 ≤ 2 * ((P + 2) / 2) := by lia
+  lia
 
 theorem wpS_ent' {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}
     {P P' : SepProp} (he : P ⊢ P') (h : wpS p Q E s (SepProp.Satisfies P')) : wpS p Q E s (SepProp.Satisfies P) :=
@@ -65,6 +65,6 @@ theorem cnt_dec (P i : Nat) (h : i < P) (hP : P < 2 ^ 64) :
   apply BitVec.eq_of_toNat_eq
   have h1 : (1#64 : BitVec 64).toNat = 1 := rfl
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat, h1]
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.F11.G4.AuxFire151

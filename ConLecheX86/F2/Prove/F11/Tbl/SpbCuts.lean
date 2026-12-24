@@ -78,9 +78,9 @@ theorem words32_region (a : BitVec 64) (cs : List (BitVec 32)) (hb : 4 * cs.leng
   induction cs generalizing a with
   | nil => rw [pointsToWords32_nil, List.length_nil, Nat.mul_zero, memRegion_zero]; exact entails_refl _
   | cons v vs ih =>
-    rw [pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by omega,
-      memRegion_split _ _ _ (by simp only [List.length_cons] at hb; omega)]
-    refine sepConj_mono ?_ (ih _ (by simp only [List.length_cons] at hb; omega))
+    rw [pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by lia,
+      memRegion_split _ _ _ (by simp only [List.length_cons] at hb; lia)]
+    refine sepConj_mono ?_ (ih _ (by simp only [List.length_cons] at hb; lia))
     rw [memRegion_four]
     exact sepExists_intro v
 
@@ -91,10 +91,10 @@ theorem region_words32 (a : BitVec 64) (n : Nat) (hb : 4 * n ≤ 2 ^ 64) :
     rw [Nat.mul_zero, memRegion_zero]
     exact Entails.sepExists_right [] (Entails.pure_right rfl (entails_refl _))
   | succ n ih =>
-    rw [show 4 * (n + 1) = 4 + 4 * n by omega, memRegion_split _ _ _ (by omega), memRegion_four]
+    rw [show 4 * (n + 1) = 4 + 4 * n by lia, memRegion_split _ _ _ (by lia), memRegion_four]
     intro h hh
     obtain ⟨h1, h2, hd, rfl, ⟨v, hv⟩, h2'⟩ := hh
-    obtain ⟨cs, hcs⟩ := ih (a + BitVec.ofNat 64 4) (by omega) h2 h2'
+    obtain ⟨cs, hcs⟩ := ih (a + BitVec.ofNat 64 4) (by lia) h2 h2'
     dsimp only at hcs hv
     rw [pure_sepConj] at hcs
     refine ⟨v :: cs, ?_⟩
@@ -139,9 +139,9 @@ theorem wpS_open32p {p : Program} {Q : MachineData → Prop} {E : Int64 → Mach
         (memRegion (a + BitVec.ofNat 64 (4 * n)) (m - 4 * n) ∗ F)))) :
     wpS p Q E s (Satisfies P) := by
   have e : memRegion a m = memRegion a (4 * n) ∗ memRegion (a + BitVec.ofNat 64 (4 * n)) (m - 4 * n) := by
-    rw [← memRegion_split _ _ _ (by omega), Nat.add_sub_cancel' h4]
+    rw [← memRegion_split _ _ _ (by lia), Nat.add_sub_cancel' h4]
   rw [e, sepConj_assoc] at hP
-  exact wpS_open32 (by omega) hP h
+  exact wpS_open32 (by lia) hP h
 
 omit [XHost] in
 /-- The room's used part: the strip's bytes, the value buffer, the pad up to the top after `ib_alloc`. -/
@@ -151,9 +151,9 @@ theorem room_join {r0 V r2 : BitVec 64} {cs : List (BitVec 32)} {n : Nat} (hl : 
       memRegion (V + BitVec.ofNat 64 (4 * n)) (r2.toNat - V.toNat - 4 * n)) ⊢
       memRegion r0 (r2.toNat - r0.toNat) := by
   have hr2 := r2.isLt
-  refine entails_trans (sepConj_mono_right (sepConj_mono_left (words32_region V cs (by omega)))) ?_
-  rw [hl, ← memRegion_split _ _ _ (by omega), show 4 * n + (r2.toNat - V.toNat - 4 * n) = r2.toNat - V.toNat by omega,
-    junk_join h1 (by omega)]
+  refine entails_trans (sepConj_mono_right (sepConj_mono_left (words32_region V cs (by lia)))) ?_
+  rw [hl, ← memRegion_split _ _ _ (by lia), show 4 * n + (r2.toNat - V.toNat - 4 * n) = r2.toNat - V.toNat by lia,
+    junk_join h1 (by lia)]
   exact entails_refl _
 
 omit [XHost] in
@@ -166,10 +166,10 @@ theorem frame7s {lo r : BitVec 64} (h : lo.toNat + 56 ≤ (r + 56#64).toNat) :
   have h56 : (r + 56#64).toNat = r.toNat + 56 := by
     rw [BitVec.toNat_add] at h ⊢
     simp only [BitVec.toNat_ofNat] at h ⊢
-    omega
+    lia
   rw [memRegion_split_below (n := 56) h]
-  have e0 : r + 56#64 - BitVec.ofNat 64 56 = r := by bv_omega
-  have e1 : (r + 56#64).toNat - 56 - lo.toNat = r.toNat - lo.toNat := by omega
+  have e0 : r + 56#64 - BitVec.ofNat 64 56 = r := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e1 : (r + 56#64).toNat - 56 - lo.toNat = r.toNat - lo.toNat := by lia
   rw [e0, e1]
   rw [show (56 : Nat) = 8 + 48 from rfl, memRegion_split r 8 48 (by decide),
     show (48 : Nat) = 8 + 40 from rfl, memRegion_split _ 8 40 (by decide),
@@ -178,11 +178,11 @@ theorem frame7s {lo r : BitVec 64} (h : lo.toNat + 56 ≤ (r + 56#64).toNat) :
     show (24 : Nat) = 8 + 16 from rfl, memRegion_split _ 8 16 (by decide),
     show (16 : Nat) = 8 + 8 from rfl, memRegion_split _ 8 8 (by decide)]
   have a1 : r + BitVec.ofNat 64 8 = r + 8#64 := rfl
-  have a2 : r + 8#64 + BitVec.ofNat 64 8 = r + 16#64 := by bv_omega
-  have a3 : r + 16#64 + BitVec.ofNat 64 8 = r + 24#64 := by bv_omega
-  have a4 : r + 24#64 + BitVec.ofNat 64 8 = r + 32#64 := by bv_omega
-  have a5 : r + 32#64 + BitVec.ofNat 64 8 = r + 40#64 := by bv_omega
-  have a6 : r + 40#64 + BitVec.ofNat 64 8 = r + 48#64 := by bv_omega
+  have a2 : r + 8#64 + BitVec.ofNat 64 8 = r + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a3 : r + 16#64 + BitVec.ofNat 64 8 = r + 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a4 : r + 24#64 + BitVec.ofNat 64 8 = r + 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a5 : r + 32#64 + BitVec.ofNat 64 8 = r + 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a6 : r + 40#64 + BitVec.ofNat 64 8 = r + 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [a1, a2, a3, a4, a5, a6]
   simp only [sepConj_assoc]
 
@@ -196,12 +196,12 @@ theorem frame7 {lo r : BitVec 64} (h : lo.toNat + 56 ≤ r.toNat) :
   have := frame7s (lo := lo) (r := r - 56#64) (by rw [e]; exact h)
   rw [e] at this
   rw [this]
-  have a1 : r - 56#64 + 8#64 = r - 48#64 := by bv_omega
-  have a2 : r - 56#64 + 16#64 = r - 40#64 := by bv_omega
-  have a3 : r - 56#64 + 24#64 = r - 32#64 := by bv_omega
-  have a4 : r - 56#64 + 32#64 = r - 24#64 := by bv_omega
-  have a5 : r - 56#64 + 40#64 = r - 16#64 := by bv_omega
-  have a6 : r - 56#64 + 48#64 = r - 8#64 := by bv_omega
+  have a1 : r - 56#64 + 8#64 = r - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a2 : r - 56#64 + 16#64 = r - 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a3 : r - 56#64 + 24#64 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a4 : r - 56#64 + 32#64 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a5 : r - 56#64 + 40#64 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a6 : r - 56#64 + 48#64 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [a1, a2, a3, a4, a5, a6]
 
 /-! ## The cut table -/

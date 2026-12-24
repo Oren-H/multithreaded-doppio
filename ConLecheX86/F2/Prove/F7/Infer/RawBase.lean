@@ -104,7 +104,7 @@ theorem pi_range {st : Store} (hwf : st.WF) {h dom body : Handle} (hv : st.viewE
     st.lbr dom ≤ m ∧ st.lbr body ≤ m + 1 := by
   have h1 : st.lbr h = max (st.lbr dom) (lbrPred (st.lbr body)) := congrArg Hdr.lbr (ConLecheX86.Link.hdrD_of_viewE hwf hv)
   unfold lbrPred at h1
-  split at h1 <;> omega
+  split at h1 <;> lia
 
 section
 
@@ -157,12 +157,12 @@ theorem lr_side {n : Nat} {y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) H
   have hrsp := s.regs.rsp.toBitVec.isLt
   have htr := t.regs.rsp.toBitVec.isLt
   have hbpN : s.regs.rbp.toBitVec.toNat = s.regs.rsp.toBitVec.toNat + (g.nd - 4 * g.args.length) := by
-    rw [hbp, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [hbp, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hln := accOf_length (Nat.zero_le _) hik
   refine ⟨⟨?_, hle, fun v hv => ?_⟩, ?_⟩
   · rw [List.length_map, hln]
     simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-    omega
+    lia
   · obtain ⟨a, ha, rfl⟩ := List.mem_map.1 hv
     have h32 : (BitVec.ofNat 32 a).toNat = a := by
       rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (hlargs.lt32 a (accOf_mem ha))
@@ -176,7 +176,7 @@ theorem lr_side {n : Nat} {y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) H
     · rw [h] at hlb
       have : lbrCut g.σ.store e 0 = true := by
         simp only [lbrCut, Bool.and_eq_true, decide_eq_true_eq]
-        exact ⟨by have : satLbr = 65535 := rfl; omega, by omega⟩
+        exact ⟨by have : satLbr = 65535 := rfl; lia, by lia⟩
       exact absurd (h0.symm.trans this) (by decide)
     · exact h
 
@@ -232,7 +232,7 @@ theorem lr_hit (hF : RawFnsOK F) {fe : EnvV} {σ σ' : RState} (hwf : σ.store.W
     unfold LvOK
     rw [List.all_eq_true]
     exact fun u hu => levels_dec hwf.toWF hv hl u (List.mem_of_mem_take hu)
-  obtain ⟨rfl, hst⟩ := topF_hit hwf hlv hsz (by intro h; rw [h] at h1; have h4 : usL.length = 0 := h1; omega) ((ownLevels_idle usL c.cv.lps h1).symm.trans h3) h0 hrg hm e4
+  obtain ⟨rfl, hst⟩ := topF_hit hwf hlv hsz (by intro h; rw [h] at h1; have h4 : usL.length = 0 := h1; lia) ((ownLevels_idle usL c.cv.lps h1).symm.trans h3) h0 hrg hm e4
   exact ⟨rfl, by rw [hst]⟩
 
 /-- **The step where the match says yes.** -/

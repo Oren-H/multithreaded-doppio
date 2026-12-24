@@ -22,12 +22,12 @@ open_if_ns ConLecheX86.Prove.View
 
 /-- **A side table as the entry leaves it**: at `base`, log `lg`, count 0, limit `limOf lg` (`cap - cap / 4`, the
 text's `S_T*M_LIMIT`), `2 ^ lg` zero slots. -/
-def sideEntry (base : BitVec 64) (lg : Nat) : SideImg :=
-  { base := base, lg := lg, count := 0, limit := limOf lg, slots := List.replicate (2 ^ lg) 0, ord := true }
+def sideEntry (c : Nat) (base : BitVec 64) (lg : Nat) : SideImg :=
+  { base := base, lg := lg, count := 0, limit := limOf lg, slots := List.replicate (2 ^ lg) 0, ord := some c }
 
 /-- **T1M as the entry leaves it**: `sideEntry` with the zero bits at `bb`. -/
 def t1Entry (base bb : BitVec 64) (lg : Nat) : SideImg :=
-  { sideEntry base lg with bbase := bb, bits := List.replicate bitWords 0#32 }
+  { sideEntry Path.turn1 base lg with bbase := bb, bits := List.replicate bitWords 0#32 }
 
 def keptEntry (W : BitVec 64) (lgx lgp lgs lg1 lg2 : Nat) (bt bf : BitVec 64)
     (lsp : List (BitVec 64)) (l : LImg) (li : ConLecheX86.Prove.F5.Read.LbvImg) (mi : ConLecheX86.F2.Prove.Kept.MemoTable.TblImg) : KeptW where
@@ -41,7 +41,7 @@ def keptEntry (W : BitVec 64) (lgx lgp lgs lg1 lg2 : Nat) (bt bf : BitVec 64)
       top := 1
       recs := List.replicate (4 * cXrec) 0
       rlim := cXrec
-      ord := true }
+      ord := some Path.turnX }
   p := { base := at' W W_PAIR, lg := lgp, ws := List.replicate (4 * 2 ^ lgp) 0 }
   rule := { base := at' W W_RULET, lg := lgs, ws := List.replicate (2 * 2 ^ lgs) 0 }
   leqv := { base := at' W W_LEQV, lg := lgs, ws := List.replicate (2 * 2 ^ lgs) 0 }
@@ -61,7 +61,7 @@ def keptEntry (W : BitVec 64) (lgx lgp lgs lg1 lg2 : Nat) (bt bf : BitVec 64)
   lbvB := li.base
   lbv := li.ws
   t1m := t1Entry (at' W W_T1M) (at' W (W_ARENA - ConLecheX86.F2.Prove.F0.LayoutMap.T1B_BYTES)) lg1
-  t2m := sideEntry (at' W W_T2M) lg2
+  t2m := sideEntry Path.turn2 (at' W W_T2M) lg2
   irK48 := 0
   mem := mi
 
@@ -85,8 +85,8 @@ def keptZeroOffs : List Nat :=
 
 omit [XHost] in
 /-- A side table's entry cells are its four written words, its zero count word and its zero slots. -/
-theorem sideCells_entry (S W : BitVec 64) (o0 o1 o2 o3 o4 : BitVec 64) (o lg : Nat) :
-    SideCells S o0 o1 o2 o3 o4 (sideEntry (at' W o) lg) =
+theorem sideCells_entry {c : Nat} (S W : BitVec 64) (o0 o1 o2 o3 o4 : BitVec 64) (o lg : Nat) :
+    SideCells S o0 o1 o2 o3 o4 (sideEntry c (at' W o) lg) =
       (((S + o0) ↦₆₄ at' W o) ∗ ((S + o1) ↦₆₄ BitVec.ofNat 64 ((2 ^ lg - 1) * 8)) ∗
         ((S + o2) ↦₆₄ BitVec.ofNat 64 (61 - lg)) ∗ ((S + o3) ↦₆₄ BitVec.ofNat 64 0) ∗
         ((S + o4) ↦₆₄ BitVec.ofNat 64 (limOf lg)) ∗ (at' W o ↦₆₄* List.replicate (2 ^ lg) 0)) := rfl

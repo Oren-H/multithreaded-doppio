@@ -53,14 +53,14 @@ theorem slice_decNs {st : Store} {hs : List (BitVec 32)} :
   | nil => intro i _ _; simp
   | cons p ps ih =>
     intro i hl hd
-    have hi : i < hs.length := by simp only [List.length_cons] at hl; omega
+    have hi : i < hs.length := by simp only [List.length_cons] at hl; lia
     rw [List.drop_eq_getElem_cons hi, List.length_cons, List.take_succ_cons, List.map_cons]
     have h0 : st.decodeN hs[i].toNat = some p := by
       have := hd 0 p rfl
       rwa [Nat.add_zero, getD_of_lt hi] at this
-    have h1 := ih (i + 1) (by simp only [List.length_cons] at hl; omega) (fun j x hx => by
+    have h1 := ih (i + 1) (by simp only [List.length_cons] at hl; lia) (fun j x hx => by
       have := hd (j + 1) x (by simpa using hx)
-      rwa [show i + (j + 1) = i + 1 + j by omega] at this)
+      rwa [show i + (j + 1) = i + 1 + j by lia] at this)
     exact mapM_cons_some.mpr ⟨p, ps, h0, h1, rfl⟩
 
 theorem cvH_iff {st : Store} {cv : CValH} {v : ConstantVal} {hs : List (BitVec 32)} {b : Nat}
@@ -98,7 +98,7 @@ theorem lps_map {x : Args} {cv : CValH} (hc : cnt x = cv.lps.length)
   · rw [List.length_map, LpsEqRW.sl_length hlen, hc]
   · intro i h1 h2
     have hi : 2 * x.o + 1 + i < (halves x.lw).length := by
-      rw [List.length_map, LpsEqRW.sl_length hlen] at h1; omega
+      rw [List.length_map, LpsEqRW.sl_length hlen] at h1; lia
     rw [List.getElem_map, ← hl i h2, getD_of_lt hi]
     simp only [LpsEqRW.sl, List.getElem_take, List.getElem_drop]
 
@@ -147,10 +147,10 @@ theorem listAt_halves {ws : List (BitVec 64)} {lim p : Nat} {hs : List Nat}
   · have e := halves_getD ws p 0
     rw [Nat.add_zero] at e
     rw [e]; exact h0
-  · rw [show 2 * p + 1 + i = 2 * p + (i + 1) by omega, halves_getD]
+  · rw [show 2 * p + 1 + i = 2 * p + (i + 1) by lia, halves_getD]
     exact hi i hi'
   · rw [halves_length]
     unfold ConLecheX86.Prove.Env.listWords at hw
-    omega
+    lia
 
 end ConLecheX86.Prove.F9.PinCv

@@ -76,9 +76,9 @@ theorem stack_acc [XHost] {lo r : BitVec 64} (hsa : StackArea lo r) (h56 : lo.to
     apply BitVec.eq_of_toNat_eq
     have := r.isLt
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
-  have h1 := hS.2.sub (56 - k) 8 (by omega)
-  have h2 := hS.1.sub (56 - k) 8 (by omega)
+    lia
+  have h1 := hS.2.sub (56 - k) 8 (by lia)
+  have h2 := hS.1.sub (56 - k) 8 (by lia)
   rw [e] at h1 h2
   exact ⟨h1, h2⟩
 
@@ -122,7 +122,7 @@ theorem mem7_eq {V : Tables2} (x : GXArgs V) (R : SepProp) (ra : Int64) (t : Mac
 theorem fr_addr {r t : BitVec 64} (h : r = t - BitVec.ofNat 64 56) :
     t = r + 56#64 ∧ t - 8#64 = r + 48#64 ∧ t - 16#64 = r + 40#64 ∧ t - 24#64 = r + 32#64 ∧
       t - 32#64 = r + 24#64 ∧ t - 40#64 = r + 16#64 ∧ t - 48#64 = r + 8#64 ∧ t - 56#64 = r := by
-  subst h; refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> bv_omega
+  subst h; refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 theorem mem7_memA {V : Tables2} {x : GXArgs V} {R : SepProp} {ra : Int64} {t : MachineData} {ls : LS V}
     {w0 w1 w2 w3 r B S : BitVec 64} (hr : r = t.regs.rsp.toBitVec - BitVec.ofNat 64 56)
@@ -172,7 +172,7 @@ theorem ix_addr0 (a idx : BitVec 64) (n : Nat) (hi : idx.toNat = n) :
   congr 1
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_mul, BitVec.toNat_ofNat, hi]
-  omega
+  lia
 
 theorem pushed_def {V : Tables2} (x : GXArgs V) (t : MachineData) (w0 w1 w2 w3 : BitVec 64) :
     Pushed x t w0 w1 w2 w3 = Frame7 t (keyOf t) (lxOff x (keyOf t)) t.regs.r13.toBitVec w3 w2 w1 w0 := rfl
@@ -188,7 +188,7 @@ theorem tag8_unit (us : List (BitVec 32)) (j : Nat) :
   rw [show (0#32 : BitVec 32) = 0 from rfl]
   have := (us.getD j 0).isLt
   simp only [ConLecheX86.Prove.Store.fld, hdrAt, BitVec.toNat_setWidth, Nat.pow_zero, Nat.div_one]
-  omega
+  lia
 
 /-- What the dispatch needs of a node: its children lie below it. -/
 def KidsLt (h : Nat) : NodeE → Prop
@@ -226,7 +226,7 @@ theorem view_kids {st : Store} {h : Handle} {E : ConLeche.Expr} (hd : st.decodeE
 
 theorem idx_rdi {s t : MachineData} (hrdi : s.regs.rdi = t.regs.rdi) (h32 : t.regs.rdi.toBitVec.toNat < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat = t.regs.rdi.toBitVec.toNat := by
-  rw [hrdi, BitVec.toNat_setWidth, BitVec.toNat_setWidth]; omega
+  rw [hrdi, BitVec.toNat_setWidth, BitVec.toNat_setWidth]; lia
 
 theorem memA_rd_r13 {V : Tables2} {x : GXArgs V} {R : SepProp} {ra : Int64} {t : MachineData} {ls : LS V}
     {w0 w1 w2 w3 r B S addr : BitVec 64} (haddr : addr = r + 32#64) :
@@ -270,12 +270,12 @@ theorem memA_ret {V : Tables2} {x : GXArgs V} {R : SepProp} {ra : Int64} {t : Ma
   refine entails_trans (memA_mem7 hr hB hS) ?_
   rw [mem7_def, pushed_def, frame7_eq]
   refine entails_trans (sepConj_mono_right (sepConj_mono_left (frame7_region _ _ _ _ _ _ _ _))) ?_
-  have e1 : t.regs.rsp.toBitVec - 56#64 + 8#64 = t.regs.rsp.toBitVec - 48#64 := by bv_omega
-  have e2 : t.regs.rsp.toBitVec - 48#64 + 8#64 = t.regs.rsp.toBitVec - 40#64 := by bv_omega
-  have e3 : t.regs.rsp.toBitVec - 40#64 + 8#64 = t.regs.rsp.toBitVec - 32#64 := by bv_omega
-  have e4 : t.regs.rsp.toBitVec - 32#64 + 8#64 = t.regs.rsp.toBitVec - 24#64 := by bv_omega
-  have e5 : t.regs.rsp.toBitVec - 24#64 + 8#64 = t.regs.rsp.toBitVec - 16#64 := by bv_omega
-  have e6 : t.regs.rsp.toBitVec - 16#64 + 8#64 = t.regs.rsp.toBitVec - 8#64 := by bv_omega
+  have e1 : t.regs.rsp.toBitVec - 56#64 + 8#64 = t.regs.rsp.toBitVec - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : t.regs.rsp.toBitVec - 48#64 + 8#64 = t.regs.rsp.toBitVec - 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : t.regs.rsp.toBitVec - 40#64 + 8#64 = t.regs.rsp.toBitVec - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : t.regs.rsp.toBitVec - 32#64 + 8#64 = t.regs.rsp.toBitVec - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : t.regs.rsp.toBitVec - 24#64 + 8#64 = t.regs.rsp.toBitVec - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e6 : t.regs.rsp.toBitVec - 16#64 + 8#64 = t.regs.rsp.toBitVec - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [lpMem_eq, stackCells_below (n := 56) h56, split8 e1 (k := 48) rfl (by decide),
     split8 e2 (k := 40) rfl (by decide), split8 e3 (k := 32) rfl (by decide), split8 e4 (k := 24) rfl (by decide),
     split8 e5 (k := 16) rfl (by decide), split8 e6 (k := 8) rfl (by decide), lscells_ofArgs]
@@ -286,7 +286,7 @@ theorem tag_of_eq {c : BitVec 8} {n : Nat} (_hn : n < 256) (h : BitVec.setWidth 
   have h1 := congrArg BitVec.toNat h
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.reducePow] at h1
   have := c.isLt
-  omega
+  lia
 
 theorem tag_of_ne {c : BitVec 8} {n : Nat} (_hn : n < 256)
     (h : (BitVec.setWidth 32 c == BitVec.ofNat 32 n) = false) : c.toNat ≠ n := by
@@ -295,7 +295,7 @@ theorem tag_of_ne {c : BitVec 8} {n : Nat} (_hn : n < 256)
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.reducePow]
     have := c.isLt
-    omega
+    lia
   simp [e] at h
 
 theorem limCell (S lim : BitVec 64) : LimitCell S lim = ((S + 56#64) ↦₆₄ lim) := rfl
@@ -307,12 +307,12 @@ theorem walkCells (S : BitVec 64) (g : BitVec 32) (wb : BitVec 64) (ws : List (B
 theorem mem3_open {V : Tables2} {x : GXArgs V} {R : SepProp} {ra : Int64} {t : MachineData} {ls : LS V} {m : Mem 64}
     (h56 : x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat) (hm : m ⊨ Mem3 x R ra t ls) : ∃ w3 w2 w1 w0, m ⊨ Mem7 x R ra t ls w0 w1 w2 w3 := by
   have hl := t.regs.rsp.toBitVec.isLt
-  have e1 : t.regs.rsp.toBitVec - 56#64 + 8#64 = t.regs.rsp.toBitVec - 48#64 := by bv_omega
-  have e2 : t.regs.rsp.toBitVec - 48#64 + 8#64 = t.regs.rsp.toBitVec - 40#64 := by bv_omega
-  have e3 : t.regs.rsp.toBitVec - 40#64 + 8#64 = t.regs.rsp.toBitVec - 32#64 := by bv_omega
-  have e0 : t.regs.rsp.toBitVec - 24#64 - BitVec.ofNat 64 32 = t.regs.rsp.toBitVec - 56#64 := by bv_omega
+  have e1 : t.regs.rsp.toBitVec - 56#64 + 8#64 = t.regs.rsp.toBitVec - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : t.regs.rsp.toBitVec - 48#64 + 8#64 = t.regs.rsp.toBitVec - 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : t.regs.rsp.toBitVec - 40#64 + 8#64 = t.regs.rsp.toBitVec - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e0 : t.regs.rsp.toBitVec - 24#64 - BitVec.ofNat 64 32 = t.regs.rsp.toBitVec - 56#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [ConLecheX86.Hand.Prove.F5c.ILPX.App3.mem3_eq', stackCells_below (n := 32) (r := t.regs.rsp.toBitVec - 24#64) (by
-      rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega), e0,
+      rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; lia), e0,
     split8 e1 (k := 24) rfl (by decide), split8 e2 (k := 16) rfl (by decide), split8 e3 (k := 8) rfl (by decide)] at hm
   simp only [memRegion_eight, sepConj_sepExists, sepExists_sepConj] at hm
   obtain ⟨w3, hm⟩ := ConLecheX86.F2.Prove.F5c.ILPGo.Entry.sat_ex hm
@@ -327,7 +327,7 @@ theorem mem3_open {V : Tables2} {x : GXArgs V} {R : SepProp} {ra : Int64} {t : M
 
 theorem split24 (r : BitVec 64) : memRegion (r - BitVec.ofNat 64 24) 24 = memRegion (r - 24#64) 8 ∗ memRegion (r - 16#64) 8 ∗ memRegion (r - 8#64) 8 := by
   rw [show (24 : Nat) = 8 + 16 from rfl, memRegion_split _ 8 16 (by decide), show (16 : Nat) = 8 + 8 from rfl, memRegion_split _ 8 8 (by decide)]
-  rw [show r - BitVec.ofNat 64 (8 + (8 + 8)) + BitVec.ofNat 64 8 = r - 16#64 by bv_omega, show r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 by bv_omega]
+  rw [show r - BitVec.ofNat 64 (8 + (8 + 8)) + BitVec.ofNat 64 8 = r - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
 
 /-- The function of an application at `w9`: unit 1. -/
 theorem rdFn {P F : SepProp} {B w9 : BitVec 64} {us : List (BitVec 32)} {j : Nat} {v : BitVec 32}
@@ -337,9 +337,9 @@ theorem rdFn {P F : SepProp} {B w9 : BitVec 64} {us : List (BitVec 32)} {j : Nat
   have hB := B.isLt
   have hea : (B + w9 * 4#64 + 4#64 - B).toNat = 4 * (j + 1) := by
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw]
-    omega
-  have e4 : 4 * (j + 1) / 4 = j + 1 := by omega
-  have hr := X86WP.Heap.MemRd.of_words32_in h hea (by omega) (by rw [e4]; exact hj)
+    lia
+  have e4 : 4 * (j + 1) / 4 = j + 1 := by lia
+  have hr := X86WP.Heap.MemRd.of_words32_in h hea (by lia) (by rw [e4]; exact hj)
   rw [e4, hv] at hr
   exact hr
 
@@ -395,7 +395,7 @@ theorem r_entry {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Pro
     simp only [decide_eq_false_iff_not, Nat.not_lt] at hg
     rw [← hsp]; exact hg
   have h24 : x.lo.toNat + 24 ≤ s.regs.rsp.toBitVec.toNat := by
-    have := hfit.1; rw [cStackSlack_def] at this; rw [hsp]; omega
+    have := hfit.1; rw [cStackSlack_def] at this; rw [hsp]; lia
   obtain ⟨hrs, hws⟩ := StackArea.guard hsa (slack := 24) (by rw [← hsp]; exact h24)
   rw [← hsp] at hrs hws
   obtain ⟨E, hE⟩ := hdec
@@ -418,19 +418,19 @@ theorem r_entry {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Pro
       ((StoreCells2 s.regs.r15.toBitVec s.regs.r14.toBitVec x.img ∗ V.cells s.regs.r14.toBitVec x.vi ∗ x.L.cells ∗
         LimitCell s.regs.r14.toBitVec x.lim ∗ WalkCells s.regs.r14.toBitVec x.gen x.wbase x.ws ∗ LxTCells s.regs.r14.toBitVec x.lxb x.tws) ∗ R)) m →
       SepProp.Satisfies (Mem3 x R ra t (LS.ofArgs x)) m := fun m hm => by rw [ConLecheX86.Hand.Prove.F5c.ILPX.App3.mem3_fr hr24, ← h15, ← h14]; exact hm
-  have q0 : s.regs.rsp.toBitVec - 24#64 + 24#64 = s.regs.rsp.toBitVec := by bv_omega
-  have q1 : s.regs.rsp.toBitVec - 24#64 + 16#64 = s.regs.rsp.toBitVec - 8#64 := by bv_omega
-  have q2 : s.regs.rsp.toBitVec - 24#64 + 8#64 = s.regs.rsp.toBitVec - 16#64 := by bv_omega
+  have q0 : s.regs.rsp.toBitVec - 24#64 + 24#64 = s.regs.rsp.toBitVec := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have q1 : s.regs.rsp.toBitVec - 24#64 + 16#64 = s.regs.rsp.toBitVec - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have q2 : s.regs.rsp.toBitVec - 24#64 + 8#64 = s.regs.rsp.toBitVec - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [q0, q1, q2] at hmem3
   rw [stackCells_below (n := 24) h24, split24, storeCells_eq]
   xstep 4
   rw [hdi]
   have hw9' : t.regs.rdi.toBitVec.toNat = hOf t := rfl
   have heaT : (s.regs.r15.toBitVec + t.regs.rdi.toBitVec * 4#64 - s.regs.r15.toBitVec).toNat = 4 * hOf t := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9']; omega
-  have hokT : RdOK (s.regs.r15.toBitVec + t.regs.rdi.toBitVec * 4#64) 1 := hrb.within (by rw [heaT]; omega)
+    simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9']; lia
+  have hokT : RdOK (s.regs.r15.toBitVec + t.regs.rdi.toBitVec * 4#64) 1 := hrb.within (by rw [heaT]; lia)
   refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro (a := s.regs.r15.toBitVec + t.regs.rdi.toBitVec * 4#64) (w := .W8) (v := BitVec.setWidth 8 (x.img.us.getD t.regs.rdi.toBitVec.toNat 0#32))
-    (ConLecheX86.F2.Prove.F5c.ILPTop.rdTagU (F := ?_) (by xent) hw9' (by omega) (by omega)) (fun hrdT => ?_)
+    (ConLecheX86.F2.Prove.F5c.ILPTop.rdTagU (F := ?_) (by xent) hw9' (by lia) (by lia)) (fun hrdT => ?_)
   xstep 2
   all_goals clear hrdT hokT heaT
   ·
@@ -458,20 +458,20 @@ theorem r_entry {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Pro
     have hfl := (ConLecheX86.Prove.Store.kid_facts2 hpx.1 kf).2.1
     have hbt : @LT.lt Nat _ t.regs.rdi.toBitVec.toNat (2 ^ 32) := hh32
     have heaF : (s.regs.r15.toBitVec + t.regs.rdi.toBitVec * 4#64 + 4#64 - s.regs.r15.toBitVec).toNat = 4 * hOf t + 4 := by
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9']; omega
-    have hokF : RdOK (s.regs.r15.toBitVec + t.regs.rdi.toBitVec * 4#64 + 4#64) 4 := hrb.within (by rw [heaF]; omega)
+      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9']; lia
+    have hokF : RdOK (s.regs.r15.toBitVec + t.regs.rdi.toBitVec * 4#64 + 4#64) 4 := hrb.within (by rw [heaF]; lia)
     refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro (a := s.regs.r15.toBitVec + t.regs.rdi.toBitVec * 4#64 + 4#64) (w := .W32) (v := BitVec.ofNat 32 f)
-      (rdFn (F := ?_) (by xent) hw9' (by omega) (by omega) hfld'.1) (fun hrdF => ?_)
+      (rdFn (F := ?_) (by xent) hw9' (by lia) (by lia) hfld'.1) (fun hrdF => ?_)
     xstep 2
     clear hrdF hokF heaF
     rw [ConLecheX86.F2.Prove.F5c.ILPTop.setW64 hf32]
     have hwf : (BitVec.ofNat 64 f).toNat = f := ConLecheX86.Prove.F5c.ILPGo.Const.ofNat_toNat_of_lt hf32
     have hf32' : @LT.lt Nat _ f (2 ^ 32) := hf32
     have heaG : (s.regs.r15.toBitVec + BitVec.ofNat 64 f * 4#64 - s.regs.r15.toBitVec).toNat = 4 * f := by
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, hwf, BitVec.toNat_ofNat]; omega
-    have hokG : RdOK (s.regs.r15.toBitVec + BitVec.ofNat 64 f * 4#64) 4 := hrb.within (by rw [heaG]; omega)
+      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, hwf, BitVec.toNat_ofNat]; lia
+    have hokG : RdOK (s.regs.r15.toBitVec + BitVec.ofNat 64 f * 4#64) 4 := hrb.within (by rw [heaG]; lia)
     refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro (a := s.regs.r15.toBitVec + BitVec.ofNat 64 f * 4#64) (w := .W32) (v := x.img.us.getD f 0#32)
-      (ConLecheX86.Hand.Prove.F5c.ILPX.Loop.rdHdr (F := ?_) (by xent) hwf (by omega) (by omega)) (fun hrdG => ?_)
+      (ConLecheX86.Hand.Prove.F5c.ILPX.Loop.rdHdr (F := ?_) (by xent) hwf (by lia) (by lia)) (fun hrdG => ?_)
     xstep 2
     all_goals clear hrdG hokG heaG
     ·
@@ -518,10 +518,10 @@ theorem r_notapp {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Pr
   obtain ⟨hdf0, ⟨⟨hpx, -, hsh, hdec0, -, -, -, -, hrdi32, hdec, hlp, hfit⟩, hN⟩,
     ⟨⟨hacc, hvacc, hlacc, hwA, hsa⟩, hlxacc⟩, hal⟩ := id hfa
   have h56 : x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by
-    have := hfit.1; rw [cStackSlack_def] at this; omega
-  have k24 := (stack_acc hsa h56 24 (by omega)).2
-  have k0 := (stack_acc hsa h56 0 (by omega)).2
-  have e24 : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 24#64 := by rw [hsp]; bv_omega
+    have := hfit.1; rw [cStackSlack_def] at this; lia
+  have k24 := (stack_acc hsa h56 24 (by lia)).2
+  have k0 := (stack_acc hsa h56 0 (by lia)).2
+  have e24 : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 24#64 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [← hsp] at k24
   rw [BitVec.sub_zero, e24] at k0
   obtain ⟨E, hE⟩ := hdec
@@ -537,14 +537,14 @@ theorem r_notapp {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Pr
   have hr13' : s.regs.r13.toBitVec.toNat = hOf t := by rw [h13r]
   have r0 := memA_rd (x := x) (R := R) (ra := ra) (t := t) (ls := LS.ofArgs x) (w0 := w0) (w1 := w1) (w2 := w2)
     (w3 := w3) (r := s.regs.rsp.toBitVec - 32#64) (B := s.regs.r15.toBitVec) (S := s.regs.r14.toBitVec) (hOf t)
-    .W8 (by rw [ofArgs_img]; omega) (by decide)
+    .W8 (by rw [ofArgs_img]; lia) (by decide)
     (addr := s.regs.r15.toBitVec + s.regs.r13.toBitVec * 4#64)
     (by rw [ix_addr0 _ _ _ hr13']) (v := (x.img.us.getD (hOf t) 0#32).setWidth 8) rfl
   have a0 : RdOK (s.regs.r15.toBitVec + s.regs.r13.toBitVec * 4#64) 1 := by
     rw [ix_addr0 _ _ _ hr13', h15]
-    exact hacc.2.1.sub (4 * hOf t) 1 (by omega)
-  have hr56 : s.regs.rsp.toBitVec - 32#64 = t.regs.rsp.toBitVec - BitVec.ofNat 64 56 := by rw [hsp]; bv_omega
-  have hrsr : s.regs.rsp.toBitVec + 32#64 = t.regs.rsp.toBitVec + 8#64 := by rw [hsp]; bv_omega
+    exact hacc.2.1.sub (4 * hOf t) 1 (by lia)
+  have hr56 : s.regs.rsp.toBitVec - 32#64 = t.regs.rsp.toBitVec - BitVec.ofNat 64 56 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have hrsr : s.regs.rsp.toBitVec + 32#64 = t.regs.rsp.toBitVec + 8#64 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hB := congrArg UInt64.toBitVec h15
   have hS := congrArg UInt64.toBitVec h14
   refine wpS_ent (mem7_memA hr56 hB hS) ?_
@@ -552,10 +552,10 @@ theorem r_notapp {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Pr
   obtain ⟨hok, hvok, hLok, hlen, hwb, hsl⟩ := id hpx
   have rA := memA_rd_r13 (x := x) (R := R) (ra := ra) (t := t) (ls := LS.ofArgs x) (w0 := w0) (w1 := w1)
     (w2 := w2) (w3 := w3) (B := s.regs.r15.toBitVec) (S := s.regs.r14.toBitVec)
-    (addr := s.regs.rsp.toBitVec) (r := s.regs.rsp.toBitVec - 32#64) (by bv_omega)
+    (addr := s.regs.rsp.toBitVec) (r := s.regs.rsp.toBitVec - 32#64) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
   have rR := memA_rd_ret (x := x) (R := R) (ra := ra) (t := t) (ls := LS.ofArgs x) (w0 := w0) (w1 := w1)
     (w2 := w2) (w3 := w3) (B := s.regs.r15.toBitVec) (S := s.regs.r14.toBitVec)
-    (addr := s.regs.rsp.toBitVec + 24#64) (r := s.regs.rsp.toBitVec - 32#64) (by bv_omega)
+    (addr := s.regs.rsp.toBitVec + 24#64) (r := s.regs.rsp.toBitVec - 32#64) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
   xrun hk
   ·
     rename_i hz
@@ -656,7 +656,7 @@ theorem r_notapp {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Pr
     case hm => exact SepProp.Satisfies.mono (memA_ret hr56 hB hS h56) hm
     case hres =>
       try xnormt
-      rw [show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.r13.toBitVec)).toNat = hOf t by have hb : @LT.lt Nat _ (hOf t) (2 ^ 32) := hh32; simp only [BitVec.toNat_setWidth, hr13']; omega]; exact hleaf
+      rw [show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.r13.toBitVec)).toNat = hOf t by have hb : @LT.lt Nat _ (hOf t) (2 ^ 32) := hh32; simp only [BitVec.toNat_setWidth, hr13']; lia]; exact hleaf
     all_goals (try xnormt)
     all_goals first | assumption | (rw [hsp]) | rfl
 

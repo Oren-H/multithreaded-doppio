@@ -207,7 +207,7 @@ theorem Acc.same {S : BitVec 64} {a b : Img} (hs : Same a b) (h : Acc S a) : Acc
 /-- The access facts of a table of the right length, from the work region's. -/
 theorem Acc.of_len {S : BitVec 64} {f : Img} (hl : f.ws.length = 262144) (hw : WrOK S 278921216)
     (hb : S.toNat + 278921216 ≤ 2 ^ 64) : Acc S f := by
-  have e : 4 * f.ws.length = 1048576 := by omega
+  have e : 4 * f.ws.length = 1048576 := by lia
   have h : WrOK (S + 277872640#64) 1048576 := WrOK.sub hw 277872640 1048576 (by decide)
   have h1 : WrOK (S + 54525952#64) 524288 := WrOK.sub hw 54525952 524288 (by decide)
   have h2 : WrOK (S + 55050240#64) 1048576 := WrOK.sub hw 55050240 1048576 (by decide)

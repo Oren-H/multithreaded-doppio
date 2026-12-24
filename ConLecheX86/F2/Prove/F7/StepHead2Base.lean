@@ -43,10 +43,10 @@ theorem ha_viewLs_len2 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img)
   rw [hev] at hF h1
   have hu : 4 ≤ (Node.ls l).units := by
     simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, if_false]
-    omega
+    lia
   refine ⟨hF.1, ?_, hu⟩
   simp only [Handle] at h1 ⊢
-  omega
+  lia
 
 omit [XHost] in
 /-- A level list's length is below `2^33` (as `UnfoldWhnf.viewLs_len_lt2`). -/
@@ -60,7 +60,7 @@ theorem ha_viewLs_len_lt2 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st i
   rw [hev] at h1
   simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, if_false] at h1
   simp only [Handle] at h1 ⊢
-  omega
+  lia
 
 omit [XHost] in
 /-- The high unit of a packed pair (as `UnfoldWhnf.unit_hi_pack`). -/
@@ -70,14 +70,14 @@ theorem ha_unit_hi_pack {us : List (BitVec 32)} {j n m : Nat} (h : u64At us j = 
   rw [h] at h1
   rw [← h1, BitVec.extractLsb'_toNat]
   simp only [pack, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 omit [XHost] in
 /-- A zero-extended unit (as `UnfoldWhnf.zext_unit`). -/
 theorem ha_zext_unit {u : BitVec 32} {m : Nat} (h : u.toNat = m) : (BitVec.setWidth 64 u).toNat = m := by
   have := u.isLt
   rw [BitVec.toNat_setWidth, h]
-  omega
+  lia
 
 omit [XHost] in
 /-- `movl 8(%r15,%rax,4), %edi` at a const node `hd = rax`: the name, unit `hd + 2`. -/
@@ -89,7 +89,7 @@ theorem ha_unit_lo {us : List (BitVec 32)} {r : BitVec 64} {hd nm lsu : Nat} (hr
   rw [hr, BitVec.toNat_setWidth]
   rw [show (0#32 : BitVec 32) = 0 from rfl, ← h1]
   simp only [pack, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- `movl 12(%r15,%rsi,4), %esi` at a const node `hd = rsi`: the level-list handle, unit `hd + 3`. -/
@@ -97,8 +97,8 @@ theorem ha_unit_hi {us : List (BitVec 32)} {r : BitVec 64} {hd nm lsu : Nat} (hr
     (hpk : u64At us (hd + 2) = pack nm lsu) (hn : nm < 2 ^ 32) (hm : lsu < 2 ^ 32) :
     BitVec.setWidth 64 (us.getD (r.toNat + 3) 0#32) = BitVec.ofNat 64 lsu := by
   apply BitVec.eq_of_toNat_eq
-  rw [hr, show hd + 3 = hd + 2 + 1 by omega, ha_zext_unit (ha_unit_hi_pack hpk hn hm), BitVec.toNat_ofNat]
-  omega
+  rw [hr, show hd + 3 = hd + 2 + 1 by lia, ha_zext_unit (ha_unit_hi_pack hpk hn hm), BitVec.toNat_ofNat]
+  lia
 
 omit [XHost] in
 /-- A constant node: its name is a smaller NAME node, its levels a level list. -/
@@ -153,7 +153,7 @@ theorem ha_hi32_read {ws : List (BitVec 64)} {J S j : Nat} (hJ : J = j) (hS : S 
   subst hJ hS
   apply BitVec.eq_of_toNat_eq
   simp only [Store.fld, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat,
-    Nat.shiftRight_eq_div_pow] <;> omega
+    Nat.shiftRight_eq_div_pow] <;> lia
 
 omit [XHost] in
 /-- A 32-bit load of the low half of word `j`, zero-extended. -/
@@ -161,7 +161,7 @@ theorem ha_lo32_read {ws : List (BitVec 64)} {J j : Nat} (hJ : J = j) :
     BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD J 0#64)) = BitVec.ofNat 64 (fld (ws.getD j 0#64) 0 32) := by
   subst hJ
   apply BitVec.eq_of_toNat_eq
-  simp only [Store.fld, BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.pow_zero, Nat.div_one] <;> omega
+  simp only [Store.fld, BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.pow_zero, Nat.div_one] <;> lia
 
 omit [XHost] in
 /-- `cmpq`: a 64-bit word that differs from a count. -/
@@ -197,7 +197,7 @@ theorem ha_child {us : List (BitVec 32)} {r : BitVec 64} {cur f : Nat} (hr : r.t
     BitVec.setWidth 64 (us.getD (r.toNat + 1) 0#32) = BitVec.ofNat 64 f := by
   apply BitVec.eq_of_toNat_eq
   rw [hr, hf, BitVec.toNat_setWidth, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 end Regions
 

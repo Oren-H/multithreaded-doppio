@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Compose.Closed.GenRecMClose
 import ConLecheX86.F2.Compose.Supply.G2LeafishM
 import ConLecheX86.F2.Compose.Supply.PinsSrM
@@ -56,7 +56,7 @@ namespace ConLecheX86.F2.Compose.Supply.HtlAtKGen
 
 theorem genRec_K
     (h_fieldsAgree : fieldsAgree_S) :
-    ∀ [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro]
+    ∀ [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version29.code ro]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat} (_hM : M.Is Lb) (V : ConLecheX86.F2.Compose.Views)
       (_F : ConLecheX86.F2.Compose.KnotM.KnotFnsM M V.WL),
       ∀ nG : Nat, ConLecheX86.F2.Prove.F9.Arms.ccvNeed + 32 ≤ nG →
@@ -171,17 +171,17 @@ theorem genRec_K
         mkLList := ConLecheX86.F2.Compose.Closed.st_mk_llist_closed p_llist
         mkConst := ConLecheX86.F2.Compose.Closed.G3M.st_mk_const_c3R (ro := ro)
         openPis := fun T hV nd h96 =>
-          ConLecheX86.F2.Compose.Closed.G3M.openPisIC_c3M (ro := ro) M V.WL T hV (by omega)
+          ConLecheX86.F2.Compose.Closed.G3M.openPisIC_c3M (ro := ro) M V.WL T hV (by lia)
         piDoms := fun T hV nd h96 =>
           ConLecheX86.F2.Compose.Closed.G3M.ib_target_pi_doms_with_closed_ofM
-            (fun h => ConLecheX86.F2.Prove.F11.G0.Alloc.ib_alloc_meets_f2 h) M hM V.WL T hV p_pdw nd 32 (by omega)
-            (by omega) p_al p_app p_bvar p_lam p_pi p_let p_proj p_wrap p_irm
+            (fun h => ConLecheX86.F2.Prove.F11.G0.Alloc.ib_alloc_meets_f2 h) M hM V.WL T hV p_pdw nd 32 (by lia)
+            (by lia) p_al p_app p_bvar p_lam p_pi p_let p_proj p_wrap p_irm
         ihParts := fun T hV nd h96 =>
-          ConLecheX86.F2.Compose.Closed.G3M.ib_gen_ih_parts_c3M (ro := ro) M V.WL T hV nd (by omega)
+          ConLecheX86.F2.Compose.Closed.G3M.ib_gen_ih_parts_c3M (ro := ro) M V.WL T hV nd (by lia)
         mkAppN := fun T hV nd h96 =>
           ConLecheX86.F2.Compose.F11Edges.G3M.mkAppNK_g4_atM M (V := V)
             (fun hk' hV' hdg' => ConLecheX86.F2.Compose.Closed.G3M.mk_app_n_c3R (ro := ro) hk' hV' hdg')
-            T hV p_mkappn (by omega)
+            T hV p_mkappn (by lia)
         mkApp := fun T hV _ _ =>
           ConLecheX86.F2.Compose.F11Edges.G3M.edge_ib_class_gen_rule__st_mk_appM M
             (fun h => ConLecheX86.F2.Prove.Store.MkApp.st_mk_app_meets_f2 h) V.WL T hV p_app

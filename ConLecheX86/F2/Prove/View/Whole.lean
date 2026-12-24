@@ -28,6 +28,7 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Model.Layout
 import ConLecheX86.Prove.View.Whole
 import ConLecheX86.Hand.Kept.ImView
+import ConLecheX86.Hand.Prove.F0.X2Layout
 
 open Kraken.X64
 
@@ -182,8 +183,8 @@ abbrev keptNoLbvW (S : BitVec 64) (k : KeptW) : SepProp :=
 not wrapping. The state
 block's words are covered by the store's `StoreAcc`; LBV's base word and table are LBV's own; the kept memo field's are `MemoTable.MemAcc`, last. -/
 def keptAccW (S B : BitVec 64) (k : KeptW) : Prop :=
-  WrOK k.x.mbase (8 * k.x.slots.length) ∧ WrOK k.x.rbase (8 * k.x.recs.length) ∧
-    WrOK k.p.base (8 * k.p.ws.length) ∧ WrOK k.rule.base (8 * k.rule.ws.length) ∧
+  WrOK k.x.mbase (8 * k.x.slots.length) ∧ (WrOK k.x.rbase (8 * k.x.recs.length) ∧ WrOK k.x.base2 ConLecheX86.Hand.Prove.F0.X2Layout.C_X2_BYTES) ∧
+    WrOK k.p.base (8 * k.p.ws.length) ∧ (WrOK k.rule.base (8 * k.rule.ws.length) ∧ WrOK (S + 56098816#64) 524288) ∧
     WrOK k.leqv.base (8 * k.leqv.ws.length) ∧ WrOK k.wb (8 * k.walk.length) ∧
     k.wb.toNat + 8 * k.walk.length ≤ 2 ^ 64 ∧
     WrOK (ConLecheX86.F2.Prove.View.limbW S) ConLecheX86.F2.Model.Layout.C_LIMB ∧ S.toNat + ConLecheX86.F2.Model.Layout.W_END ≤ 2 ^ 64 ∧
@@ -192,7 +193,7 @@ def keptAccW (S B : BitVec 64) (k : KeptW) : Prop :=
 /-- What a knot call keeps of the kept tables' image: every area's place and size (LBV: its base; its size is
 `KeptOKW.lbvLen`; the kept memo field: its place, `MemoTable.MemSame`, last). -/
 def keptGeomW (a b : KeptW) : Prop :=
-  b.x.mbase = a.x.mbase ∧ b.x.slots.length = a.x.slots.length ∧ b.x.rbase = a.x.rbase ∧
+  b.x.mbase = a.x.mbase ∧ b.x.slots.length = a.x.slots.length ∧ (b.x.rbase, b.x.base2) = (a.x.rbase, a.x.base2) ∧
     b.x.recs.length = a.x.recs.length ∧ b.p.base = a.p.base ∧ b.p.ws.length = a.p.ws.length ∧
     b.rule.base = a.rule.base ∧ b.rule.ws.length = a.rule.ws.length ∧
     b.leqv.base = a.leqv.base ∧ b.leqv.ws.length = a.leqv.ws.length ∧
@@ -337,7 +338,7 @@ structure KeptOKW (L2 : Lim2) (fe : EnvV) (img : StoreImg2) (k : KeptW) (σ : RS
   lrel : LocRel σ k.l
   lbound : k.l.gen + fe.ovl.length ≤ LM_GEN_LIMIT + C_OVL
   /-- the same of the pairs' number and the overlay's length: a push looks at the number before it rises, a pop does not -/
-  hbound : k.mem.fr.home.num + fe.ovl.length ≤ ConLecheX86.Hand.Kept.FrHome.NUM_LIMIT + C_OVL ∧ fe.ovl.length ≤ C_OVL
+  hbound : k.mem.fr.home.num + fe.ovl.length ≤ ConLecheX86.Hand.Kept.FrHome.NUM_LIMIT + C_OVL ∧ fe.ovl.length ≤ C_OVL ∧ k.mem.fr.len = BitVec.ofNat 32 fe.ovl.length
   lbvLen : k.lbv.length = ConLecheX86.Prove.F5.Read.lbvWords
   lbvFit : k.lbvB.toNat + 8 * ConLecheX86.Prove.F5.Read.lbvWords ≤ 2 ^ 64
   lbvOK : k.lbvI.OK σ.store
@@ -356,7 +357,7 @@ structure KeptMore (fe : EnvV) (k : KeptW) (σ : RState) : Prop where
   node -/
   liveT89 : ∀ h v, ((σ.constTy.get? h = some v ∧ v ≠ 1) ∨ σ.constVal.get? h = some v) → ConLecheX86.Prove.F7.LiveE σ.store v
   /-- the answers of T10 are live expression nodes (iota instantiates the rule body; M3k `KOK.ruleBody`) -/
-  liveRB : ∀ key v, σ.ruleBody.get? key = some v → ConLecheX86.Prove.F7.LiveE σ.store v
+  liveRB : ∀ key v, σ.RuleHas key v → ConLecheX86.Prove.F7.LiveE σ.store v
   /-- the numeral bound is con-leche's default; no step changes it -/
   maxNat : σ.maxNatSize = ConLeche.Cached.maxNatSizeDefault
   /-- the limb space keeps its size (`S + 720 = C_LIMB >> 3`; the natives ask `|lsp| < 2 ^ 53`) -/

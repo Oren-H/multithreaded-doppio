@@ -42,14 +42,14 @@ theorem cs_inRO {C : BitVec 64} {cs : List (CValH × Nat)} {cw : List (BitVec 64
       (lo32 rec 1).toNat = (cs[j]).2 := by
   intro j hj
   obtain ⟨hlen, hent⟩ := hrep
-  have h3 : 3 * j + 3 ≤ cw.length := by rw [hlen]; omega
+  have h3 : 3 * j + 3 ≤ cw.length := by rw [hlen]; lia
   have hrl : ((cw.drop (3 * j)).take 3).length = 3 := by
-    simp only [List.length_take, List.length_drop]; omega
+    simp only [List.length_take, List.length_drop]; lia
   refine ⟨(cw.drop (3 * j)).take 3, ?_, hrl, ?_⟩
   · unfold InRO
     refine ⟨(C, cw), hc, 3 * j, ?_, ?_, ?_⟩
     · show C + BitVec.ofNat 64 (24 * j) = C + BitVec.ofNat 64 (8 * (3 * j))
-      rw [show 8 * (3 * j) = 24 * j by omega]
+      rw [show 8 * (3 * j) = 24 * j by lia]
     · show 3 * j + ((cw.drop (3 * j)).take 3).length ≤ cw.length
       rw [hrl]; exact h3
     · show (cw.drop (3 * j)).take 3 = (cw.drop (3 * j)).take ((cw.drop (3 * j)).take 3).length

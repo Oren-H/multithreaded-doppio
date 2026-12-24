@@ -119,7 +119,7 @@ theorem hotW_put (w : BitVec 64) (v : BitVec 32) : putW w 4 .W32 v = hotW w.toNa
   have hv := v.isLt
   unfold hotW
   rw [BitVec.toNat_append, BitVec.extractLsb'_toNat, BitVec.toNat_ofNat, Nat.shiftRight_zero, Nat.shiftLeft_eq, Nat.mul_comm v.toNat (2 ^ 32), ← Nat.two_pow_add_eq_or_of_lt (Nat.mod_lt _ (by decide))]
-  omega
+  lia
 
 /-- The address `e` is the second word of the place `i`. -/
 structure IsHot (e S : BitVec 64) (i : Nat) : Prop where
@@ -130,7 +130,7 @@ structure IsHot (e S : BitVec 64) (i : Nat) : Prop where
   subst hk
   have h1 := MemWr.of_words64_word (o := 4) (w := .W32) (v := v) h (by decide) hi
   rw [hotW_put] at h1
-  rwa [show hotAt S + BitVec.ofNat 64 (8 * i) + BitVec.ofNat 64 4 = ea by rw [hs.eq, hotAt_eq]; bv_omega] at h1
+  rwa [show hotAt S + BitVec.ofNat 64 (8 * i) + BitVec.ofNat 64 4 = ea by rw [hs.eq, hotAt_eq]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h1
 
 section
 
@@ -172,7 +172,7 @@ theorem RcS.hot {g g' : G W} {r : RcA} {q : MachineData} (h : RcS K C wm n y t b
       · right
         have : (hotW ((hs.hots g'.x).getD i 0#64).toNat v).toNat / 2 ^ 32 = v := by
           unfold hotW
-          rw [BitVec.toNat_ofNat]; omega
+          rw [BitVec.toNat_ofNat]; lia
         rw [this]; exact hv)
     have e : (g'.hot hs i v).σ = { g'.σ with hm := { g'.σ.hm with hot := (hs.hots g'.x).set i (hotW ((hs.hots g'.x).getD i 0#64).toNat v) } } := by
       show hotS g'.σ i v = _
@@ -195,7 +195,7 @@ theorem hot_place {S p : BitVec 64} {i : Nat} (hp : p = S + BitVec.ofNat 64 (8 *
   refine hw.within ?_
   rw [X86WP.bv_add_sub_cancel_left]
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem wpS_hot {rest : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {X F : SepProp} {S : BitVec 64} {ws : List (BitVec 64)} {i : Nat}
     (hs : IsHot (s.regs.rcx.toBitVec + 57671684#64) S i) (hw : WrOK (s.regs.rcx.toBitVec + 57671684#64) 4) (hi : i < ws.length)
@@ -269,7 +269,7 @@ theorem nodes_buf {A : Area} (hA : A.Wf) {a m : Nat} (ham : a + m ≤ 1024) : (A
   · intro j h1 h2
     rw [List.length_map, nodesUp_len] at h1
     simp only [Area.nodesUp, List.map_map, List.getElem_map, List.getElem_range, Function.comp, List.getElem_take, List.getElem_drop, ofNat_h, List.getD_eq_getElem?_getD]
-    rw [List.getElem?_eq_getElem (by omega)]
+    rw [List.getElem?_eq_getElem (by lia)]
     rfl
 
 set_option maxHeartbeats 1000000 in
@@ -293,8 +293,8 @@ theorem wpS_apps {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineD
   have hsn : (slotAt b a).toNat = b.toNat + 128 + 4 * a := by
     have := hac.2
     unfold slotAt Area.off
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have hbuf := hp_buf (b := b) hA (a := a) (m := m) (show a < 1024 by omega)
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  have hbuf := hp_buf (b := b) hA (a := a) (m := m) (show a < 1024 by lia)
   simp only [BufCells] at hbuf
   have hnb := nodes_buf hA ham
   have hnl := nodesUp_len g'.s.A a m
@@ -315,10 +315,10 @@ theorem wpS_apps {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineD
       rw [hnl]
       refine RdOK.of_wr (hac.1.within ?_)
       rw [slotAt, X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]
-      unfold Area.off; omega
+      unfold Area.off; lia
     · show (slotAt b a).toNat + 4 * (g'.s.A.nodesUp a m).length ≤ 2 ^ 64
       have := hac.2
-      rw [hnl, hsn]; omega
+      rw [hnl, hsn]; lia
   · intro s' v σ' x' φ' h1 h2 h3 h4 h5 h6 h7
     refine wpS_conseq ?_ (hret s' v σ' x' φ' (by rw [hH.appsF]; exact h1) h2 h5
       ⟨w.rbp, w.rsp, rfl, w.r14, w.r15, h3, KGeom.trans w.geom h4, w.ext.trans h5, Nat.le_trans h6 w.fuel, KPadsKept.trans w.ext h5 w.pads h7, NoteOK.zero⟩)

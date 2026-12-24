@@ -37,7 +37,7 @@ theorem listRd {rt L top rl : BitVec 64} {lv : List (BitVec 32)} (hacc : WrOK rt
   obtain ⟨h1, h2, h3⟩ := hok
   refine RdOK.within_wr hacc ?_
   have := L.isLt; have := rt.isLt
-  rw [BitVec.toNat_sub]; omega
+  rw [BitVec.toNat_sub]; lia
 
 omit [XHost] in
 /-- Two pieces of a read-only assertion, both in front. -/
@@ -152,7 +152,7 @@ theorem own_aux (p : BlockShape) : (ownR p).length + (auxR p).length = p.recs.le
   induction l with
   | nil => rfl
   | cons x xs ih =>
-    by_cases h : x.tgt < p.k <;> simp [h] <;> omega
+    by_cases h : x.tgt < p.k <;> simp [h] <;> lia
 
 omit [XHost] in
 /-- `nR - k` in 32 bits. -/
@@ -160,22 +160,22 @@ theorem sub32 {x y : BitVec 32} (hle : y.toNat ≤ x.toNat) : (x - y).toNat = x.
   rw [BitVec.toNat_sub]
   have := x.isLt
   have := y.isLt
-  omega
+  lia
 
 omit [XHost] in
 /-- A 32-bit count, zero-extended and shifted left by 2. -/
 theorem shl2 (d : BitVec 32) : (BitVec.setWidth 64 d <<< 2).toNat = 4 * d.toNat := by
   rw [BitVec.toNat_shiftLeft, BitVec.toNat_setWidth, Nat.shiftLeft_eq]
   have := d.isLt
-  rw [Nat.mod_eq_of_lt (by omega : d.toNat < 2 ^ 64)]
-  omega
+  rw [Nat.mod_eq_of_lt (by lia : d.toNat < 2 ^ 64)]
+  lia
 
 omit [XHost] in
 /-- A 32-bit count, zero-extended. -/
 theorem ext64 (d : BitVec 32) : (BitVec.setWidth 64 d).toNat = d.toNat := by
   rw [BitVec.toNat_setWidth]
   have := d.isLt
-  exact Nat.mod_eq_of_lt (by omega)
+  exact Nat.mod_eq_of_lt (by lia)
 
 end R4
 

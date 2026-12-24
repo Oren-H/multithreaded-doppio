@@ -53,13 +53,13 @@ variable [XHost] (T : TierI)
 
 /-- The room the widest callee needs, from the region's own `nd` (the region is stated at `80 + nd`; proved
 once over a variable, because `omega` inside the region's post-call context reads every hypothesis). -/
-theorem nd48 (nd : Nat) : 32 + nd + 48 ≤ 80 + nd := by omega
+theorem nd48 (nd : Nat) : 32 + nd + 48 ≤ 80 + nd := by lia
 
 /-- The byte below the frame (the callee's return cell), from the frame's base. -/
-theorem sub40_sub8 (r : BitVec 64) : r - 40#64 - 8#64 = r - BitVec.ofNat 64 48 := by bv_omega
+theorem sub40_sub8 (r : BitVec 64) : r - 40#64 - 8#64 = r - BitVec.ofNat 64 48 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-- The stack pointer at the return, from the frame's base. -/
-theorem sub40_add48 (r : BitVec 64) : r - 40#64 + 48#64 = r + 8#64 := by bv_omega
+theorem sub40_add48 (r : BitVec 64) : r - 40#64 + 48#64 = r + 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-- A callee's answer `1`/`0` read as a `Bool`'s `toNat` (the form `resB_true`/`resB_false` ask for). -/
 theorem ite_toNat (c : Prop) [Decidable c] :

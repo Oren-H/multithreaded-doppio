@@ -19,7 +19,7 @@ variable [XHost]
 theorem psStr_meets_code {k : Nat} (hk : XInfixAt code k) :
     psStrC.Meets 0 (Kraken.Labels.label! "ps_str") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label
     (fun | .entry => r_entry hk x R ra t | .fast i => r_fast hk x R ra t i | .utf8F i => r_utf8F hk x R ra t i

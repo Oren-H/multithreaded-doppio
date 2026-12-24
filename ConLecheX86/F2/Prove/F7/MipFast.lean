@@ -34,7 +34,7 @@ theorem code_eq {r : BitVec 64} {c v : Nat} (hr : r.toNat = c) (hc : c ≤ 2) (h
     (h : BitVec.setWidth 32 r = BitVec.ofNat 32 v) : c = v := by
   have h' := congrArg BitVec.toNat h
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat, hr] at h'
-  omega
+  lia
 
 /-- The test not taken: the code `c` is not `v`. -/
 theorem code_ne {r : BitVec 64} {c v : Nat} (hr : r.toNat = c)
@@ -65,7 +65,7 @@ theorem r_fast {k : Nat} (hk : XInfixAt MajorIsProof.code k) (n : Nat) (np : Nat
   obtain ⟨hsp, hdf, hkept, h12, h13, h14, h15, hbx, hbp, hS14, hB15, hal, hlo1, harea, hlo, hφn, hφt,
     hrep, hlive, hacc, hφc, hnz⟩ := hpre
   have hb := t_of_s hsp
-  have ht24 : 24 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo1; omega
+  have ht24 : 24 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo1; lia
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 24 := by rw [hsp]; exact sub24_toNat ht24
   have hm32 : x.a.m < 2 ^ 32 := hlive.lt32 hrep.1.wf
   have hS : x.S = s.regs.r14.toBitVec := by rw [h14, hS14]
@@ -75,13 +75,13 @@ theorem r_fast {k : Nat} (hk : XInfixAt MajorIsProof.code k) (n : Nat) (np : Nat
   · rw [frame_rel hb, ← hsp]
     exact fun _ h => h
   simp only [FrameS, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
-  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by omega
+  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by lia
   have harea8 : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := harea.below (n := 32) (by unfold cStackSlack at hlo1; omega)
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 32 = s.regs.rsp.toBitVec - 8#64 by rw [hb]; bv_omega] at this
-  have hneed0 : x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo1; omega
-  have hneedM : x.lo.toNat + np + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo1; omega
-  obtain ⟨hsr, hsw⟩ : StackAt 24 t.regs.rsp.toBitVec := harea.guard (by unfold cStackSlack at hlo1; omega)
+    have := harea.below (n := 32) (by unfold cStackSlack at hlo1; lia)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 32 = s.regs.rsp.toBitVec - 8#64 by rw [hb]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
+  have hneed0 : x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo1; lia
+  have hneedM : x.lo.toNat + np + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo1; lia
+  obtain ⟨hsr, hsw⟩ : StackAt 24 t.regs.rsp.toBitVec := harea.guard (by unfold cStackSlack at hlo1; lia)
   rw [hb] at hsr hsw
   xrun hk
   xcallK hpw with (ConLecheX86.F2.Prove.F7.KArgs.next (ConLecheX86.F2.Prove.F7.KView.withEnv W) x x.x x.σ φc (⟨x.a.m⟩ : HE)) (frame := F1)
@@ -117,9 +117,9 @@ theorem r_fast {k : Nat} (hk : XInfixAt MajorIsProof.code k) (n : Nat) (np : Nat
     ·
       have hne1 : pwCode pw ≠ 1 := code_ne hrax1 (by assumption)
       have hne2 : pwCode pw ≠ 2 := code_ne hrax1 (by assumption)
-      have hc0 : pwCode pw = 0 := by omega
+      have hc0 : pwCode pw = 0 := by lia
       have hlive1 : LiveE σ1.store x.a.m := hlive.ext hX1
-      xcallK hK.infer with (ConLecheX86.F2.Prove.F7.KArgs.next (ConLecheX86.F2.Prove.F7.KView.withEnv W) x x1 σ1 φ1 (⟨x.a.m, true, x.a.d⟩ : HFD)) (frame := F2)
+      xcallK hK.asksInfer with (ConLecheX86.F2.Prove.F7.KArgs.next (ConLecheX86.F2.Prove.F7.KView.withEnv W) x x1 σ1 φ1 (⟨x.a.m, true, x.a.d⟩ : HFD)) (frame := F2)
       case hmem =>
         simp only [KAt, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
         xent
@@ -179,26 +179,26 @@ theorem r_fast {k : Nat} (hk : XInfixAt MajorIsProof.code k) (n : Nat) (np : Nat
           refine mip_ret W K v3 σ3 x3 φ3 hb hlo1 ?_ (by first | rfl | exact hdf)
             ⟨rfl, rfl, h12, h13, h14, h15⟩ hkept
             ⟨(mip_z hnz).trans ((tl_0 hm1 hc0 hm2).trans hm3), hres3, hrep3, hG2.trans hgeo3,
-              hX2.trans hext3, by omega, (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX2 hext3 hX2_pk hext3_pk)⟩ hm ?_
-          · first | rfl | bv_omega
+              hX2.trans hext3, by lia, (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX2 hext3 hX2_pk hext3_pk)⟩ hm ?_
+          · first | rfl | ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
           · simp only [KCells, StoreCells2, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
             xent
     ·
-      have hc1 : pwCode pw = 1 := code_eq hrax1 hle2 (by omega) (by assumption)
+      have hc1 : pwCode pw = 1 := code_eq hrax1 hle2 (by lia) (by assumption)
       xend
       refine mip_ret W K false σ1 x1 φ1 hb hlo1 ?_ (by first | rfl | exact hdf)
         ⟨rfl, rfl, h12, h13, h14, h15⟩ hkept
         ⟨(mip_z hnz).trans (tl_1 hm1 hc1), rfl, hrep1, hG1, hX1, Nat.le_trans hφ1' hφc, hX1_pk⟩ hm ?_
-      · first | rfl | bv_omega
+      · first | rfl | ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       · simp only [KCells, StoreCells2, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
         xent
     ·
-      have hc2 : pwCode pw = 2 := code_eq hrax1 hle2 (by omega) (by assumption)
+      have hc2 : pwCode pw = 2 := code_eq hrax1 hle2 (by lia) (by assumption)
       xend
       refine mip_ret W K true σ1 x1 φ1 hb hlo1 ?_ (by first | rfl | exact hdf)
         ⟨rfl, rfl, h12, h13, h14, h15⟩ hkept
         ⟨(mip_z hnz).trans (tl_2 hm1 hc2), rfl, hrep1, hG1, hX1, Nat.le_trans hφ1' hφc, hX1_pk⟩ hm ?_
-      · first | rfl | bv_omega
+      · first | rfl | ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       · simp only [KCells, StoreCells2, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
         xent
 

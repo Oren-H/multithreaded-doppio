@@ -90,13 +90,13 @@ theorem fill_snoc (A : Area) (n : Nat) (xs : List Handle) (j : Nat) (hj : j < xs
     A.fillDown n (xs.take (j + 1)) = (A.fillDown n (xs.take j)).setH (n - j - 1) (xs.getD j 0) := by
   have e : xs.take (j + 1) = xs.take j ++ [xs.getD j 0] := by
     rw [List.take_add_one, List.getElem?_eq_getElem hj, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj]; rfl
-  rw [e, fillDown_app, List.length_take, Nat.min_eq_left (by omega)]; rfl
+  rw [e, fillDown_app, List.length_take, Nat.min_eq_left (by lia)]; rfl
 
 theorem A0.st_all (a : A0) (h : a.i ≤ a.args.length) : a.st (a.args.length - a.i) = coreFill a.A a.args a.i := by
   have e1 : (a.args.take a.i).reverse.take a.i = (a.args.take a.i).reverse :=
-    List.take_of_length_le (by simp only [List.length_reverse, List.length_take]; omega)
+    List.take_of_length_le (by simp only [List.length_reverse, List.length_take]; lia)
   have e2 : (a.args.drop a.i).reverse.take (a.args.length - a.i) = (a.args.drop a.i).reverse :=
-    List.take_of_length_le (by simp only [List.length_reverse, List.length_drop]; omega)
+    List.take_of_length_le (by simp only [List.length_reverse, List.length_drop]; lia)
   unfold A0.st A0.env coreFill
   rw [e1, e2, fillDown_app, List.length_reverse, List.length_take, Nat.min_eq_left h]
 
@@ -107,20 +107,20 @@ theorem A0.env_zero (a : A0) : a.env 0 = a.A := by simp [A0.env, Area.fillDown]
 /-- The argument that the environment's loop reads. -/
 theorem arg_env {a : A0} (h : a.i ≤ a.args.length) {j : Nat} (hj : j < a.i) :
     a.ws.getD (a.i - j - 1) 0#32 = BitVec.ofNat 32 ((a.args.take a.i).reverse.getD j 0) := by
-  have h1 : a.i - j - 1 < a.args.length := by omega
-  have hl : (a.args.take a.i).length = a.i := by rw [List.length_take]; omega
+  have h1 : a.i - j - 1 < a.args.length := by lia
+  have hl : (a.args.take a.i).length = a.i := by rw [List.length_take]; lia
   unfold A0.ws
   rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_eq_getElem h1, List.getD_eq_getElem?_getD,
-    List.getElem?_reverse (by rw [hl]; exact hj), hl, List.getElem?_take_of_lt (by omega), show a.i - 1 - j = a.i - j - 1 by omega, List.getElem?_eq_getElem h1]
+    List.getElem?_reverse (by rw [hl]; exact hj), hl, List.getElem?_take_of_lt (by lia), show a.i - 1 - j = a.i - j - 1 by lia, List.getElem?_eq_getElem h1]
   rfl
 
 theorem arg_st {a : A0} {j : Nat} (hj : j < a.args.length - a.i) :
     a.ws.getD (a.args.length - j - 1) 0#32 = BitVec.ofNat 32 ((a.args.drop a.i).reverse.getD j 0) := by
-  have h1 : a.args.length - j - 1 < a.args.length := by omega
+  have h1 : a.args.length - j - 1 < a.args.length := by lia
   have hl : (a.args.drop a.i).length = a.args.length - a.i := List.length_drop
   unfold A0.ws
   rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_eq_getElem h1, List.getD_eq_getElem?_getD,
-    List.getElem?_reverse (by rw [hl]; exact hj), hl, List.getElem?_drop, show a.i + (a.args.length - a.i - 1 - j) = a.args.length - j - 1 by omega,
+    List.getElem?_reverse (by rw [hl]; exact hj), hl, List.getElem?_drop, show a.i + (a.args.length - a.i - 1 - j) = a.args.length - j - 1 by lia,
     List.getElem?_eq_getElem h1]
   rfl
 
@@ -131,13 +131,13 @@ theorem setH_ofNat (A : Area) (i v : Nat) : A.setH i (BitVec.ofNat 32 v).toNat =
 theorem ptr_inj {p : BitVec 64} {m n : Nat} (hm : m ≤ 512) (hn : n ≤ 512) (h : p + BitVec.ofNat 64 (4 * m) = p + BitVec.ofNat 64 (4 * n)) : m = n := by
   have := congrArg BitVec.toNat h
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 /-- The word before a pointer into the arguments. -/
 theorem ptr_pred (p : BitVec 64) {n : Nat} (h : 1 ≤ n) : p + BitVec.ofNat 64 (4 * n) - 4#64 = p + BitVec.ofNat 64 (4 * (n - 1)) := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  rw [Nat.add_sub_cancel, show 4 * (m + 1) = 4 * m + 4 by omega, ← BitVec.ofNat_add_ofNat]
-  bv_omega
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
+  rw [Nat.add_sub_cancel, show 4 * (m + 1) = 4 * m + 4 by lia, ← BitVec.ofNat_add_ofNat]
+  ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 variable [XHost] {post : MachineState → Prop} {a : A0} {F : SepProp} {s0 : MachineData}
 
@@ -150,11 +150,11 @@ theorem r_env {k : Nat} (hk : XInfixAt code_wm_core k) (h : a.OK s0) (j : Nat) :
   have hW := h.acc.1
   have hrd := h.rd
   have hAw : (a.env j).Wf := fillDown_wf h.wf _ _
-  have hsl : IsSlot (s.regs.r13.toBitVec - 4#64) a.b (Area.nSlots - j - 1) := IsSlot.pred h13 (by omega)
-  have hswr := slot_wr h.acc (i := Area.nSlots - j - 1) (by omega) hsl
-  have hcx' : s.regs.rcx.toBitVec - 4#64 = a.p + BitVec.ofNat 64 (4 * (a.i - j - 1)) := by rw [hcx, ptr_pred _ (by omega)]
+  have hsl : IsSlot (s.regs.r13.toBitVec - 4#64) a.b (Area.nSlots - j - 1) := IsSlot.pred h13 (by lia)
+  have hswr := slot_wr h.acc (i := Area.nSlots - j - 1) (by lia) hsl
+  have hcx' : s.regs.rcx.toBitVec - 4#64 = a.p + BitVec.ofNat 64 (4 * (a.i - j - 1)) := by rw [hcx, ptr_pred _ (by lia)]
   have hwl : a.ws.length = a.args.length := by simp [A0.ws]
-  have hj1 : a.i - j - 1 < a.ws.length := by omega
+  have hj1 : a.i - j - 1 < a.ws.length := by lia
   simp only [HwC]
   xstep 3
   rw [hcx']
@@ -163,12 +163,12 @@ theorem r_env {k : Nat} (hk : XInfixAt code_wm_core k) (h : a.OK s0) (j : Nat) :
   have hW' : WrOK s.regs.rbp.toBitVec 24880 := hrbp ▸ hW
   have hv : BitVec.setWidth 32 (BitVec.setWidth 64 (a.ws.getD ((BitVec.ofNat 64 (4 * (a.i - j - 1))).toNat / 4) 0#32)) =
       BitVec.ofNat 32 ((a.args.take a.i).reverse.getD j 0) := by
-    rw [show (BitVec.ofNat 64 (4 * (a.i - j - 1))).toNat / 4 = a.i - j - 1 by rw [BitVec.toNat_ofNat]; omega, arg_env h2 hj]
+    rw [show (BitVec.ofNat 64 (4 * (a.i - j - 1))).toNat / 4 = a.i - j - 1 by rw [BitVec.toNat_ofNat]; lia, arg_env h2 hj]
     apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
   have hA1 : (a.env j).setH (Area.nSlots - j - 1) (BitVec.ofNat 32 ((a.args.take a.i).reverse.getD j 0)).toNat = a.env (j + 1) := by
     rw [setH_ofNat]; unfold A0.env
-    rw [fill_snoc _ _ _ _ (by simp only [List.length_reverse, List.length_take]; omega)]
+    rw [fill_snoc _ _ _ _ (by simp only [List.length_reverse, List.length_take]; lia)]
   generalize BitVec.setWidth 64 (a.ws.getD ((BitVec.ofNat 64 (4 * (a.i - j - 1))).toNat / 4) 0#32) = x at hv
   xstep 1
   rw [hv, hA1]
@@ -180,24 +180,24 @@ theorem r_env {k : Nat} (hk : XInfixAt code_wm_core k) (h : a.OK s0) (j : Nat) :
       rcases Nat.lt_or_ge (j + 1) a.i with h' | h'
       · exact h'
       · exfalso
-        rw [hr.rsi, h.rsi, show a.i - j - 1 = 0 by omega] at hne
+        rw [hr.rsi, h.rsi, show a.i - j - 1 = 0 by lia] at hne
         simp at hne
     xcut (.env (j + 1))
     · exact ⟨⟨hr.rbx, hr.rbp, hr.rsp, hr.rsi, hr.r10, hr.r12, hr.r14, hr.r15, hr.df⟩, hj', ⟨hsl.eq.trans (by rw [Nat.sub_sub])⟩, by rw [Nat.sub_sub], h11⟩
     · rw [hrbp] at hm
       simp only [HwC]
       first | exact hm | xsep hm
-    all_goals omega
+    all_goals lia
   ·
     rename_i heq hkk
     have hj' : j + 1 = a.i := by
       rw [hr.rsi, h.rsi] at heq
       have := congrArg BitVec.toNat (BitVec.add_right_eq_self.mp heq)
       simp only [BitVec.toNat_ofNat] at this
-      omega
+      lia
     have hkk' : a.args.length = a.i := by
       rw [h11, hr.r10, h.r10] at hkk
-      exact ptr_inj (by omega) (by omega) hkk
+      exact ptr_inj (by lia) (by lia) hkk
     xcut .go
     · refine ⟨⟨hr.rbx, hr.rbp, hr.rsp, hr.rsi, hr.r10, hr.r12, hr.r14, hr.r15, hr.df⟩, ?_⟩
       rw [hsl.eq, hkk', ← hj', Nat.sub_sub]
@@ -205,28 +205,28 @@ theorem r_env {k : Nat} (hk : XInfixAt code_wm_core k) (h : a.OK s0) (j : Nat) :
       rw [← a.st_all h2, hkk', Nat.sub_self, a.st_zero, ← hj', Nat.sub_add_eq, ← hsl.eq]
       simp only [HwC]
       first | exact hm | xsep hm
-    all_goals omega
+    all_goals lia
   ·
     rename_i heq hkk
     have hj' : j + 1 = a.i := by
       rw [hr.rsi, h.rsi] at heq
       have := congrArg BitVec.toNat (BitVec.add_right_eq_self.mp heq)
       simp only [BitVec.toNat_ofNat] at this
-      omega
+      lia
     have hkk' : a.i < a.args.length := by
       rcases Nat.lt_or_ge a.i a.args.length with h' | h'
       · exact h'
       · exfalso
-        rw [h11, hr.r10, h.r10, show a.args.length = a.i by omega] at hkk
+        rw [h11, hr.r10, h.r10, show a.args.length = a.i by lia] at hkk
         simp at hkk
     xcut (.st 0)
-    · refine ⟨⟨hr.rbx, hr.rbp, hr.rsp, hr.rsi, hr.r10, hr.r12, hr.r14, hr.r15, hr.df⟩, by omega, ⟨?_⟩, h11⟩
+    · refine ⟨⟨hr.rbx, hr.rbp, hr.rsp, hr.rsi, hr.r10, hr.r12, hr.r14, hr.r15, hr.df⟩, by lia, ⟨?_⟩, h11⟩
       rw [hsl.eq, ← hj', Nat.sub_zero, Nat.sub_sub]
     · rw [hrbp] at hm
       rw [a.st_zero, ← hj', Nat.sub_add_eq, ← hsl.eq]
       simp only [HwC]
       first | exact hm | xsep hm
-    all_goals omega
+    all_goals lia
 
 set_option maxHeartbeats 4000000 in
 theorem r_st {k : Nat} (hk : XInfixAt code_wm_core k) (h : a.OK s0) (j : Nat) : (cuts a F s0).Region post (.st j) := by
@@ -237,23 +237,23 @@ theorem r_st {k : Nat} (hk : XInfixAt code_wm_core k) (h : a.OK s0) (j : Nat) : 
   have hW := h.acc.1
   have hrd := h.rd
   have hAw : (a.st j).Wf := fillDown_wf (fillDown_wf h.wf _ _) _ _
-  have hsl : IsSlot (s.regs.r13.toBitVec - 4#64) a.b (Area.nSlots - a.i - j - 1) := IsSlot.pred h13 (by omega)
-  have hswr := slot_wr h.acc (i := Area.nSlots - a.i - j - 1) (by omega) hsl
-  have h11' : s.regs.r11.toBitVec - 4#64 = a.p + BitVec.ofNat 64 (4 * (a.args.length - j - 1)) := by rw [h11, ptr_pred _ (by omega)]
+  have hsl : IsSlot (s.regs.r13.toBitVec - 4#64) a.b (Area.nSlots - a.i - j - 1) := IsSlot.pred h13 (by lia)
+  have hswr := slot_wr h.acc (i := Area.nSlots - a.i - j - 1) (by lia) hsl
+  have h11' : s.regs.r11.toBitVec - 4#64 = a.p + BitVec.ofNat 64 (4 * (a.args.length - j - 1)) := by rw [h11, ptr_pred _ (by lia)]
   have hwl : a.ws.length = a.args.length := by simp [A0.ws]
-  have hj1 : a.args.length - j - 1 < a.ws.length := by omega
+  have hj1 : a.args.length - j - 1 < a.ws.length := by lia
   simp only [HwC]
   xstep 3
   rw [h11']
   xstep 1
   have hv : BitVec.setWidth 32 (BitVec.setWidth 64 (a.ws.getD ((BitVec.ofNat 64 (4 * (a.args.length - j - 1))).toNat / 4) 0#32)) =
       BitVec.ofNat 32 ((a.args.drop a.i).reverse.getD j 0) := by
-    rw [show (BitVec.ofNat 64 (4 * (a.args.length - j - 1))).toNat / 4 = a.args.length - j - 1 by rw [BitVec.toNat_ofNat]; omega, arg_st hj]
+    rw [show (BitVec.ofNat 64 (4 * (a.args.length - j - 1))).toNat / 4 = a.args.length - j - 1 by rw [BitVec.toNat_ofNat]; lia, arg_st hj]
     apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
   have hA1 : (a.st j).setH (Area.nSlots - a.i - j - 1) (BitVec.ofNat 32 ((a.args.drop a.i).reverse.getD j 0)).toNat = a.st (j + 1) := by
     rw [setH_ofNat]; unfold A0.st
-    rw [fill_snoc _ _ _ _ (by simp only [List.length_reverse, List.length_drop]; omega)]
+    rw [fill_snoc _ _ _ _ (by simp only [List.length_reverse, List.length_drop]; lia)]
   generalize BitVec.setWidth 64 (a.ws.getD ((BitVec.ofNat 64 (4 * (a.args.length - j - 1))).toNat / 4) 0#32) = x at hv
   xstep 1
   rw [hv, hA1]
@@ -264,26 +264,26 @@ theorem r_st {k : Nat} (hk : XInfixAt code_wm_core k) (h : a.OK s0) (j : Nat) : 
       rcases Nat.lt_or_ge (j + 1) (a.args.length - a.i) with h' | h'
       · exact h'
       · exfalso
-        rw [hr.r10, h.r10, show a.args.length - j - 1 = a.i by omega] at hne
+        rw [hr.r10, h.r10, show a.args.length - j - 1 = a.i by lia] at hne
         simp at hne
     xcut (.st (j + 1))
     · exact ⟨⟨hr.rbx, hr.rbp, hr.rsp, hr.rsi, hr.r10, hr.r12, hr.r14, hr.r15, hr.df⟩, hj', ⟨hsl.eq.trans (by rw [Nat.sub_add_eq])⟩, by rw [Nat.sub_sub]⟩
     · simp only [HwC]
       first | exact hm | xsep hm
-    all_goals omega
+    all_goals lia
   ·
     rename_i heq
     have hj' : j + 1 = a.args.length - a.i := by
       rw [hr.r10, h.r10] at heq
-      have := ptr_inj (by omega) (by omega) heq
-      omega
+      have := ptr_inj (by lia) (by lia) heq
+      lia
     xcut .go
     · refine ⟨⟨hr.rbx, hr.rbp, hr.rsp, hr.rsi, hr.r10, hr.r12, hr.r14, hr.r15, hr.df⟩, ?_⟩
-      rw [hsl.eq]; congr 1; omega
+      rw [hsl.eq]; congr 1; lia
     · rw [← a.st_all h2, ← hj']
       simp only [HwC]
       first | exact hm | xsep hm
-    all_goals omega
+    all_goals lia
 
 /-- The machine is entered. -/
 theorem r_go {k : Nat} (hk : XInfixAt code_wm_core k) (h : a.OK s0)

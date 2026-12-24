@@ -19,31 +19,31 @@ theorem area_push {lo r : BitVec 64} (h : lo.toNat + 16 ≤ r.toNat) :
       memRegion (r - 16#64) 4 ∗ memRegion (r - 12#64) 12 ∗ memRegion lo ((r - 16#64).toNat - lo.toNat) := by
   rw [memRegion_split_below (n := 16) h, show (16 : Nat) = 4 + 12 from rfl, memRegion_split _ 4 12 (by decide)]
   have e2 : r.toNat - (4 + 12) - lo.toNat = (r - 16#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have e3 : r - BitVec.ofNat 64 (4 + 12) + BitVec.ofNat 64 4 = r - 12#64 := by bv_omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have e3 : r - BitVec.ofNat 64 (4 + 12) + BitVec.ofNat 64 4 = r - 12#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e2, e3]
   simp only [sepConj_assoc]
 
 omit [XHost] in
 theorem fb_toNat {t : MachineData} (h : 120 ≤ t.regs.rsp.toBitVec.toNat) :
     (fb t).toNat = t.regs.rsp.toBitVec.toNat - 120 := by
-  unfold fb; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  unfold fb; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem pk_toNat_r2 {t : MachineData} {P : List Handle} (h : 16 * P.length + 120 ≤ t.regs.rsp.toBitVec.toNat) :
     (pk t P).toNat = t.regs.rsp.toBitVec.toNat - 120 - 16 * P.length := by
   unfold pk
-  have := fb_toNat (t := t) (by omega)
-  have hP : 16 * P.length < 2 ^ 64 := by have := t.regs.rsp.toBitVec.isLt; omega
+  have := fb_toNat (t := t) (by lia)
+  have hP : 16 * P.length < 2 ^ 64 := by have := t.regs.rsp.toBitVec.isLt; lia
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat, this]
-  omega
+  lia
 
 /-- A span of the stack area is writable. -/
 theorem wr_in {lo r a : BitVec 64} {n : Nat} (h : StackArea lo r) (h1 : lo.toNat ≤ a.toNat)
     (h2 : a.toNat + n ≤ r.toNat + 8) : WrOK a n := by
   refine h.2.2.within ?_
   rw [BitVec.toNat_sub_of_le (by simpa [BitVec.le_def] using h1)]
-  omega
+  lia
 
 omit [XHost] in
 theorem cheap_false {c : Bool} (h : BitVec.setWidth 32 (BitVec.ofNat 64 c.toNat) = 0#32) : c = false := by
@@ -58,13 +58,13 @@ theorem eq32_of {a b : BitVec 64} {u v : Nat} (ha : a.toNat = u) (hb : b.toNat =
     (hv : v < 2 ^ 32) (h : BitVec.setWidth 32 a = BitVec.setWidth 32 b) : u = v := by
   have := congrArg BitVec.toNat h
   simp only [BitVec.toNat_setWidth] at this
-  omega
+  lia
 
 omit [XHost] in
 theorem ne32_of {a b : BitVec 64} {u v : Nat} (ha : a.toNat = u) (hb : b.toNat = v)
     (h : (BitVec.setWidth 32 a == BitVec.setWidth 32 b) = false) : u ≠ v := by
   rintro rfl
-  have : a.toNat = b.toNat := by omega
+  have : a.toNat = b.toNat := by lia
   have : a = b := BitVec.eq_of_toNat_eq this
   subst this
   simp at h
@@ -137,8 +137,8 @@ theorem proj_kids {st : Store} (hwf : st.WF) {h sn i pe : Nat} (hv : st.viewE? h
 theorem area_at {lo r r' : BitVec 64} (h : StackArea lo r) (h1 : lo.toNat ≤ r'.toNat) (h2 : r'.toNat ≤ r.toNat) :
     StackArea lo r' := by
   obtain ⟨_, hr, hw⟩ := h
-  refine ⟨h1, by omega, hw.within ?_⟩
-  rw [BitVec.sub_self, BitVec.toNat_zero]; omega
+  refine ⟨h1, by lia, hw.within ?_⟩
+  rw [BitVec.sub_self, BitVec.toNat_zero]; lia
 
 section ModelLet
 variable {fe : EnvV} {e : Bool} {k : KnotH} {d : Nat} {c : Bool} {mf : Nat} {P : List Handle} {cur : Handle}

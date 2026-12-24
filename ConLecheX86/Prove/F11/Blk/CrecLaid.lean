@@ -51,29 +51,29 @@ theorem crec_tailsIn (x : CmE) (ar : Bool) (g : CmG) (hD : DescAtA ar x.b x.R x.
     TailsIn (crecImg x ar g ws o) o x.c := by
   have hb := bounds_of x ar g hD hG
   have hlen := tailOut_length' x ar g o hb
-  have h6 : 6 ≤ szOf x ar g := by have := szOf_ge x ar g; omega
-  have hsz : o + szOf x ar g < 2 ^ 32 := by omega
+  have h6 : 6 ≤ szOf x ar g := by have := szOf_ge x ar g; lia
+  have hsz : o + szOf x ar g < 2 ^ 32 := by lia
   have hHl : (hdrOut x ar g o (szOf x ar g)).length = 6 := rfl
   obtain ⟨hH, hW, hS⟩ := img_parts (ws.take o) (hdrOut x ar g o (szOf x ar g)) (ws.drop (o + szOf x ar g))
-    (tailOut x ar g o) o (by rw [List.length_take]; omega) hHl (by omega)
+    (tailOut x ar g o) o (by rw [List.length_take]; lia) hHl (by lia)
   unfold crecImg at hfire ⊢
   generalize ws.take o ++ hdrOut x ar g o (szOf x ar g) ++ join32 (tailOut x ar g o) ++
     ws.drop (o + szOf x ar g) = ws' at hH hW hS hfire ⊢
   have hDG := descA_G hD
   obtain ⟨h0, h1, _, _, h4, h5⟩ := hdr_words hH
   have hcs : crecSize ws' o = szOf x ar g := by
-    unfold crecSize; rw [h0, fld_pack_hi (Nat.mod_lt _ (by decide)) (by omega)]
+    unfold crecSize; rw [h0, fld_pack_hi (Nat.mod_lt _ (by decide)) (by lia)]
   have hp1 : fld (ws'.getD (o + 1) 0) 32 32 = o + 6 := by
-    rw [h1, fld_pack_hi (Nat.mod_lt _ (by decide)) (by omega)]
+    rw [h1, fld_pack_hi (Nat.mod_lt _ (by decide)) (by lia)]
   have hL1 : LpsAt x.c.cv.lps g.lw := hG.1
   have hlw : listWords x.c.cv.lps.length = lw2 (cntW g.lw) := by
     rw [cntW_of_lps hL1]; simp only [listWords, lw2]
   have hge := szOf_ge x ar g
   have e1 := listOut_length _ (lps_bound hL1)
-  have hoA : offA g o = o + 6 + lw2 (cntW g.lw) := by unfold offA; rw [e1]; omega
+  have hoA : offA g o = o + 6 + lw2 (cntW g.lw) := by unfold offA; rw [e1]; lia
   have hcommon : 6 ≤ crecSize ws' o ∧
       InTile ws' o (fld (ws'.getD (o + 1) 0) 32 32) (listWords x.c.cv.lps.length) :=
-    ⟨by omega, inTile_of (by omega) (by rw [hp1, hlw, hcs]; omega)⟩
+    ⟨by lia, inTile_of (by lia) (by rw [hp1, hlw, hcs]; lia)⟩
   refine ⟨hcommon.1, hcommon.2, ?_⟩
   unfold GOK at hG
   rcases hc : x.c with cv | cv | cv | ⟨cv, caps⟩ | ⟨cv, nP, nF, T⟩ | ⟨cv, mI, rP, isK, rules⟩
@@ -90,8 +90,8 @@ theorem crec_tailsIn (x : CmE) (ar : Bool) (g : CmG) (hD : DescAtA ar x.b x.R x.
     rw [ite_eq_left hk] at h4
     have ea := listOut_length _ (lps_bound hLa)
     have ec := listOut_length _ (lps_bound hLc)
-    have hoC : offC g o = offA g o + lw2 (cntW g.aw) := by unfold offC; rw [ea]; omega
-    have hoT : offT g o = offC g o + lw2 (cntW g.cw) := by unfold offT; rw [ec]; omega
+    have hoC : offC g o = offA g o + lw2 (cntW g.aw) := by unfold offC; rw [ea]; lia
+    have hoT : offT g o = offC g o + lw2 (cntW g.cw) := by unfold offT; rw [ec]; lia
     have hszv : szOf x ar g = 6 + lw2 (cntW g.lw) + (lw2 (cntW g.aw) + lw2 (cntW g.cw) +
         (if hasTab x ar then (nFld g + 5) / 2 else 0)) := by unfold szOf; rw [ite_eq_left hk]
     have hca := cntW_of_lps hLa
@@ -100,9 +100,9 @@ theorem crec_tailsIn (x : CmE) (ar : Bool) (g : CmG) (hD : DescAtA ar x.b x.R x.
     have hwc : listWords caps.ctors.length = lw2 (cntW g.cw) := by rw [hcc]; simp only [listWords, lw2]
     have hTle : offT g o ≤ o + szOf x ar g := by
       have : 0 ≤ (if hasTab x ar then (nFld g + 5) / 2 else 0) := Nat.zero_le _
-      omega
-    have hp4a : fld (ws'.getD (o + 4) 0) 0 32 = offA g o := by rw [h4, fld_pack_lo (by omega) (by omega)]
-    have hp4c : fld (ws'.getD (o + 4) 0) 32 32 = offC g o := by rw [h4, fld_pack_hi (by omega) (by omega)]
+      lia
+    have hp4a : fld (ws'.getD (o + 4) 0) 0 32 = offA g o := by rw [h4, fld_pack_lo (by lia) (by lia)]
+    have hp4c : fld (ws'.getD (o + 4) 0) 32 32 = offC g o := by rw [h4, fld_pack_hi (by lia) (by lia)]
     have hc5 : c5Of ws' o = 0 ∨ (c5Of ws' o = offT g o ∧
         c5Of ws' o + tableWords (fld (ws'.getD (c5Of ws' o) 0) 32 32) ≤ o + crecSize ws' o) := by
       rcases htb : x.tb with _ | t
@@ -117,15 +117,15 @@ theorem crec_tailsIn (x : CmE) (ar : Bool) (g : CmG) (hD : DescAtA ar x.b x.R x.
         obtain ⟨_, _, hle, hnf, _⟩ := tab_ok x ar g o ws' cv caps t hDG0 hT htw (by rw [hc] at hL1; exact hL1) hLa hLc hsz hH hS hW
         right
         have he : c5Of ws' o = offT g o := by
-          unfold c5Of; rw [h5, ite_eq_left hT, fld_ofNat (by omega)]; omega
+          unfold c5Of; rw [h5, ite_eq_left hT, fld_ofNat (by lia)]; lia
         refine ⟨he, ?_⟩
         have hnf' : fld (ws'.getD (c5Of ws' o) 0) 32 32 = t.numFields := hnf
         rw [hnf', hcs]; exact hle
-    refine ⟨⟨inTile_of (by rw [hp4a]; omega) (by rw [hp4a, hwa, hcs]; omega),
-      inTile_of (by rw [hp4c]; omega) (by rw [hp4c, hwc, hcs]; omega), fun hne => ?_⟩, ?_⟩
+    refine ⟨⟨inTile_of (by rw [hp4a]; lia) (by rw [hp4a, hwa, hcs]; lia),
+      inTile_of (by rw [hp4c]; lia) (by rw [hp4c, hwc, hcs]; lia), fun hne => ?_⟩, ?_⟩
     · rcases hc5 with h | ⟨he, hle⟩
       · exact absurd h hne
-      · exact inTile_of (by rw [he]; omega) hle
+      · exact inTile_of (by rw [he]; lia) hle
     · simp only [TailsApart, tailRuns, listRun, hp1, hp4a, hp4c, hlw', hwa, hwc]
       have hr4 : ∀ a : TRun, a.p + a.n ≤ offT g o → RunsApart a
           ⟨c5Of ws' o, if c5Of ws' o = 0 then 0 else tableWords (fld (ws'.getD (c5Of ws' o) 0) 32 32), true⟩ := by
@@ -138,18 +138,18 @@ theorem crec_tailsIn (x : CmE) (ar : Bool) (g : CmG) (hD : DescAtA ar x.b x.R x.
       · intro b hb
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
         rcases hb with rfl | rfl | rfl
-        · exact apart_le (by show o + 6 + lw2 (cntW g.lw) ≤ offA g o; omega)
-        · exact apart_le (by show o + 6 + lw2 (cntW g.lw) ≤ offC g o; omega)
-        · exact hr4 _ (by show o + 6 + lw2 (cntW g.lw) ≤ offT g o; omega)
+        · exact apart_le (by show o + 6 + lw2 (cntW g.lw) ≤ offA g o; lia)
+        · exact apart_le (by show o + 6 + lw2 (cntW g.lw) ≤ offC g o; lia)
+        · exact hr4 _ (by show o + 6 + lw2 (cntW g.lw) ≤ offT g o; lia)
       · intro b hb
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
         rcases hb with rfl | rfl
-        · exact apart_le (by show offA g o + lw2 (cntW g.aw) ≤ offC g o; omega)
-        · exact hr4 _ (by show offA g o + lw2 (cntW g.aw) ≤ offT g o; omega)
+        · exact apart_le (by show offA g o + lw2 (cntW g.aw) ≤ offC g o; lia)
+        · exact hr4 _ (by show offA g o + lw2 (cntW g.aw) ≤ offT g o; lia)
       · intro b hb
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
         rcases hb with rfl
-        exact hr4 _ (by show offC g o + lw2 (cntW g.cw) ≤ offT g o; omega)
+        exact hr4 _ (by show offC g o + lw2 (cntW g.cw) ≤ offT g o; lia)
   ·
     unfold TailsApart tailRuns
     exact ⟨trivial, List.pairwise_singleton _ _⟩
@@ -158,7 +158,7 @@ theorem crec_tailsIn (x : CmE) (ar : Bool) (g : CmG) (hD : DescAtA ar x.b x.R x.
     have hlw' : listWords cv.lps.length = lw2 (cntW g.lw) := by rw [hc] at hlw; exact hlw
     obtain ⟨_, hV, _, _, _, _, _, _, hn, _, _⟩ := hDG
     have hk := kindB_rec hV
-    have hk4 : ¬ kindB x = 4 := by omega
+    have hk4 : ¬ kindB x = 4 := by lia
     rw [ite_eq_right hk4, ite_eq_left hk] at h4
     have hnr : nRul x = rules.length := by unfold nRul; rw [← hn, fld_lo32]
     have hszv : szOf x ar g = 6 + lw2 (cntW g.lw) + (2 * nRul x + (if hasFire x then
@@ -167,17 +167,17 @@ theorem crec_tailsIn (x : CmE) (ar : Bool) (g : CmG) (hD : DescAtA ar x.b x.R x.
     have hRle : offA g o + 2 * nRul x ≤ o + szOf x ar g := by
       have : 0 ≤ (if hasFire x then (nLev g + 3) / 2 + (if fireKind g = 1 then lw2 (nPin g) else 0) else 0) :=
         Nat.zero_le _
-      omega
+      lia
     have hnr_lt : nRul x < 2 ^ 32 := by unfold nRul; exact Nat.mod_lt _ (by decide)
-    have hp4a : fld (ws'.getD (o + 4) 0) 32 32 = offA g o := by rw [h4, fld_pack_hi hnr_lt (by omega)]
-    have hp4n : fld (ws'.getD (o + 4) 0) 0 32 = nRul x := by rw [h4, fld_pack_lo hnr_lt (by omega)]
+    have hp4a : fld (ws'.getD (o + 4) 0) 32 32 = offA g o := by rw [h4, fld_pack_hi hnr_lt (by lia)]
+    have hp4n : fld (ws'.getD (o + 4) 0) 0 32 = nRul x := by rw [h4, fld_pack_lo hnr_lt (by lia)]
     have hfb : (fireExtent ws' o).1 = offA g o + 2 * nRul x := by
       show fireBase ws' o = _
       unfold fireBase rulesExtent
       rw [hp4a, hp4n]
     obtain ⟨hf1, hf2⟩ := hfire cv mI rP isK rules hc
-    refine ⟨⟨inTile_of (by rw [hp4a]; omega) (by rw [hp4a, hcs, ← hnr]; omega), hf1, hf2,
-      fun _ => by rw [hp4a, hcs]; omega⟩, ?_⟩
+    refine ⟨⟨inTile_of (by rw [hp4a]; lia) (by rw [hp4a, hcs, ← hnr]; lia), hf1, hf2,
+      fun _ => by rw [hp4a, hcs]; lia⟩, ?_⟩
     simp only [TailsApart, tailRuns, listRun, hp1, hp4a, hlw']
     have hr3 : ∀ a : TRun, a.p + a.n ≤ offA g o + 2 * nRul x → RunsApart a
         (if FireWalked ws' o then ⟨(fireExtent ws' o).1, (fireExtent ws' o).2, true⟩ else ⟨0, 0, false⟩) := by
@@ -190,12 +190,12 @@ theorem crec_tailsIn (x : CmE) (ar : Bool) (g : CmG) (hD : DescAtA ar x.b x.R x.
     · intro b hb
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
       rcases hb with rfl | rfl
-      · exact apart_le (by show o + 6 + lw2 (cntW g.lw) ≤ offA g o; omega)
-      · exact hr3 _ (by show o + 6 + lw2 (cntW g.lw) ≤ offA g o + 2 * nRul x; omega)
+      · exact apart_le (by show o + 6 + lw2 (cntW g.lw) ≤ offA g o; lia)
+      · exact hr3 _ (by show o + 6 + lw2 (cntW g.lw) ≤ offA g o + 2 * nRul x; lia)
     · intro b hb
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
       rcases hb with rfl
-      exact hr3 _ (by show offA g o + 2 * rules.length ≤ offA g o + 2 * nRul x; omega)
+      exact hr3 _ (by show offA g o + 2 * rules.length ≤ offA g o + 2 * nRul x; lia)
 
 open CrecDecode in
 /-- **The made CREC is no theorem** (`EnvRep.thm0` is vacuous for it): its kind byte is 4, 5 or 6, the kinds the

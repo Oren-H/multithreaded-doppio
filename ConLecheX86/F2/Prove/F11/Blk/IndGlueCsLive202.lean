@@ -128,7 +128,7 @@ private theorem blockFormers_go_mem [ConLecheX86.Link.Ind.IndLaw σ] {p : BlockS
     · exact ⟨0, d, nz, rfl, rfl⟩
     · obtain ⟨j, cv, nz', hj, rfl⟩ := blockFormers_go_mem ds (k + 1) k3 c hc
       refine ⟨j + 1, cv, nz', hj, ?_⟩
-      have hk : k + (j + 1) = k + 1 + j := by omega
+      have hk : k + (j + 1) = k + 1 + j := by lia
       rw [hk]
 
 /-- **Every former is a member's declared former with that member's capability record.** -/

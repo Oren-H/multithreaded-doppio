@@ -1,5 +1,6 @@
 import ConLecheX86.F2.Again.Twice
 import ConLecheX86.F2.Again.RetryBack
+import ConLecheX86.F2.Again.Wider
 import ConLecheX86.F2.Again.NarrowStart
 import ConLecheX86.F2.Compose.Placed
 
@@ -104,7 +105,7 @@ theorem retry_of (X : XHost) {code ro : Program} {k0 k1 : Nat} [hX : HostOf code
     have h1 := (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf_is hel).small_le_endB
     have h2 := (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf_is hel).ok.endB_le
     have h3 : 57741312 + 8 ≤ ConLecheX86.F2.Model.Layout.W_SMALL_MIN := by decide
-    omega
+    lia
   have hgoX := @goOK_wide X (sign false) _ _ _ _ (@P X hX (sign false) hc hr) _ hM.boot hM.whole.el hs hw htbl
   refine ⟨part x q', hostOf_narrow (part x q'), ?_, hgo q' hfr hq' hI hM.boot hel, RdOK.of_wr (hwr.sub 57741312 8 hL57), hgoX.saves, bN.trans hX0.B.symm, tN.trans hX0.top.symm, fun hv mg hkeys hout hmg => ?_⟩
   · rw [sN]
@@ -118,7 +119,7 @@ theorem retry_of (X : XHost) {code ro : Program} {k0 k1 : Nat} [hX : HostOf code
   obtain ⟨h, F, e1, e2, e3, e4, h5, h6, h7, h8⟩ := @retry_back X (sign false) code ro k0 k1 (@P X hX (sign false) hc hr) x w ra R _ F0 hT hE hFr ws m m0 mg q' bs hM hf h0 hX0.top hX0.B hel hs hl hbs hk0 hw hre
     hWit (fun _ => rfl) hv hkeys (fun y hy => hout y fun h => hy h.2) hmg
   refine ⟨h, F, e1, e2, fun s h14 h15 hdf => h5 s h14 (h15.trans hX0.B) hdf, h6, h7, fun m1 s hk1 hm1 => ⟨_, entails_refl _, ?_, e4.trans t1.symm, e3.trans b1.symm,
-    @goOK_wide X (sign true) _ _ _ _ (@P X hX (sign true) hc hr) _ hM.boot (by rw [l1]; exact hel) hs hw htbl⟩⟩
+    @goOK_wide X (sign true) _ _ _ _ (@P X hX (sign true) hc hr) _ hM.boot (by rw [l1]; exact hel) hs hw htbl, fun hk _ _ hs hm _ hT => @wide_go X (sign true) _ _ _ _ _ hk (@P X hX (sign true) hc hr) x s1 (by have h := hwr.sub 0 4096 (by lia); simpa using h) _ _ hs hm _ hT⟩⟩
   refine Satisfies.mono (sepConj_mono_left ?_) (h8 m1 s hk1 hm1)
   have e : @GoMem X (sign true) _ _ _ _ (@P X hX (sign true) hc hr) x = @FoldView X (sign true) _ _ _ _ (@P X hX (sign true) hc hr) x ∗ memRegion (ConLecheX86.F2.Prove.F9.ClCheck.ELM.top x - 8#64) 8 ∗
       ConLecheX86.Prove.F9.PinsC.NatOpTblCells ∗ anyHeap := by

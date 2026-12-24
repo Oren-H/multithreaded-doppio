@@ -30,14 +30,14 @@ theorem r_set {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : RArgs) (R : SepPro
   have hcap := hwf.cap_le
   have hw3 : 3 ≤ ent.node.units := by
     unfold Node.units; split
-    · omega
-    · have := ConLecheX86.Prove.Store.two_le_words ent.node; omega
+    · lia
+    · have := ConLecheX86.Prove.Store.two_le_words ent.node; lia
   have hB : RdOK s.regs.r15.toBitVec (4 * x.us.length) := by rw [hr]; exact hwB
   have hS : RdOK s.regs.r14.toBitVec 4096 := by rw [hr]; exact hrS
-  have hcap32 : x.us.length ≤ 2 ^ 32 := by omega
+  have hcap32 : x.us.length ≤ 2 ^ 32 := by lia
   have hdi' : s.regs.rdi.toBitVec.toNat = x.h := by rw [hr]; exact hdi
   try simp only [Handle] at hdi hdi' hs1 hs2
-  have hix : s.regs.rdi.toBitVec.toNat < x.us.length := by omega
+  have hix : s.regs.rdi.toBitVec.toNat < x.us.length := by lia
   have hst : s.regs.rsp.toBitVec.ult x.lim = false → Static n x t := fun hg =>
     ⟨hwf, har, hname, hl0, hl1, hdec, hlim, hn, hwB, hrS, hstk, by rw [hr] at hg; simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hg; exact hg, hnew, hal, hdi, hkw⟩
   show wpS _ _ _ _ (Satisfies (OutMem x R ra t x.us))
@@ -65,7 +65,7 @@ theorem r_set {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : RArgs) (R : SepPro
     rw [hentv] at hfld
     obtain ⟨hc, hdn⟩ := dec_const hv hdec
     xcut (.const c us)
-    · exact ⟨⟨by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], hdf, by rw [hr], by rw [hr]; exact hax⟩, hst (by assumption), hv, hc, hdn, u64At_lo_pack hfld (by simp only [Handle] at hc; omega)⟩
+    · exact ⟨⟨by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], hdf, by rw [hr], by rw [hr]; exact hax⟩, hst (by assumption), hv, hc, hdn, u64At_lo_pack hfld (by simp only [Handle] at hc; lia)⟩
     · unfold OutMem rwCells; rw [← hr]; xsep hm
   · rename_i htag
     have ht := tag_of2 hhdr' (k := 6) (by decide) htag
@@ -97,7 +97,7 @@ theorem r_set {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : RArgs) (R : SepPro
       simpa [Node.fits] using this
     have hrw : crGo { x.st with res := {} } x.V x.lN x.lS {} x.h x.vis = seqW (Kid x ty x.vis) fun vis => some (true, vis.insert x.h) := crGo_fvar (st := { x.st with res := {} }) hnew hv hty
     xcut (.one ty)
-    · exact ⟨⟨by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], hdf, by rw [hr], by rw [hr]; exact hax⟩, hst (by assumption), hty, fvar_room (hst (by assumption)) hv, hdt, (u64At_pack hfld hi (by simp only [Handle] at hty; omega)).2, fun vis' h => by unfold RwRes; rw [hrw, h, seqW_true],
+    · exact ⟨⟨by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], hdf, by rw [hr], by rw [hr]; exact hax⟩, hst (by assumption), hty, fvar_room (hst (by assumption)) hv, hdt, (u64At_pack hfld hi (by simp only [Handle] at hty; lia)).2, fun vis' h => by unfold RwRes; rw [hrw, h, seqW_true],
         fun vis' h => by unfold RwRes; rw [hrw, h, seqW_false]⟩
     · unfold OutMem rwCells; rw [← hr]; xsep hm
   · rename_i htag
@@ -107,8 +107,8 @@ theorem r_set {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : RArgs) (R : SepPro
     rw [hentv] at hfld
     obtain ⟨he, hsn, hdn, hde⟩ := dec_proj hv hdec
     xcut (.proj sn i e)
-    · exact ⟨⟨by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], hdf, by rw [hr], by rw [hr]; exact hax⟩, hst (by assumption), hv, he, hsn, hdn, hde, (u64At_pack hfld.1 (by simp only [Handle] at hsn; omega) (by simp only [Handle] at he; omega)).1,
-        (u64At_pack hfld.1 (by simp only [Handle] at hsn; omega) (by simp only [Handle] at he; omega)).2⟩
+    · exact ⟨⟨by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], hdf, by rw [hr], by rw [hr]; exact hax⟩, hst (by assumption), hv, he, hsn, hdn, hde, (u64At_pack hfld.1 (by simp only [Handle] at hsn; lia) (by simp only [Handle] at he; lia)).1,
+        (u64At_pack hfld.1 (by simp only [Handle] at hsn; lia) (by simp only [Handle] at he; lia)).2⟩
     · unfold OutMem rwCells; rw [← hr]; xsep hm
   · rename_i htag
     have ht := tag_of2 hhdr' (k := 8) (by decide) htag
@@ -117,8 +117,8 @@ theorem r_set {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : RArgs) (R : SepPro
     rw [hentv] at hfld
     obtain ⟨h1, h2, h3, d1, d2, d3⟩ := dec_let hv hdec
     xcut (.lt ty w b)
-    · exact ⟨⟨by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], hdf, by rw [hr], by rw [hr]; exact hax⟩, hst (by assumption), hv, h1, h2, h3, d1, d2, d3, (u64At_pack hfld.1 (by simp only [Handle] at h1; omega) (by simp only [Handle] at h2; omega)).1,
-        (u64At_pack hfld.1 (by simp only [Handle] at h1; omega) (by simp only [Handle] at h2; omega)).2, u64At_lo_pack hfld.2 (by simp only [Handle] at h3; omega)⟩
+    · exact ⟨⟨by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], hdf, by rw [hr], by rw [hr]; exact hax⟩, hst (by assumption), hv, h1, h2, h3, d1, d2, d3, (u64At_pack hfld.1 (by simp only [Handle] at h1; lia) (by simp only [Handle] at h2; lia)).1,
+        (u64At_pack hfld.1 (by simp only [Handle] at h1; lia) (by simp only [Handle] at h2; lia)).2, u64At_lo_pack hfld.2 (by simp only [Handle] at h3; lia)⟩
     · unfold OutMem rwCells; rw [← hr]; xsep hm
   · rename_i htag
     have ht := tag_of2 hhdr' (k := 9) (by decide) htag

@@ -289,11 +289,11 @@ def frF (k : Nat) : Nat := 40 + 16 * ((4 * k + 15) / 16)
 /-- The u32 slots of the names buffer `[rsp + 32, rsp + frF k)`. -/
 def capN (k : Nat) : Nat := 2 + 4 * ((4 * k + 15) / 16)
 
-theorem frF_eq (k : Nat) : frF k = 32 + 4 * capN k := by unfold frF capN; omega
+theorem frF_eq (k : Nat) : frF k = 32 + 4 * capN k := by unfold frF capN; lia
 
-theorem k_le_cap (k : Nat) : k + 2 ≤ capN k := by unfold capN; omega
+theorem k_le_cap (k : Nat) : k + 2 ≤ capN k := by unfold capN; lia
 
-theorem frF_mod (k : Nat) : frF k % 16 = 8 := by unfold frF; omega
+theorem frF_mod (k : Nat) : frF k % 16 = 8 := by unfold frF; lia
 
 theorem getD_of_lt {α : Type} [Inhabited α] {l : List α} {i : Nat} (hi : i < l.length) :
     l.getD i default = l[i] := by
@@ -341,8 +341,8 @@ theorem words32_memRegion (L : BitVec 64) (vs : List (BitVec 32)) (h : 4 * vs.le
     exact fun _ h => h
   | cons v vs ih =>
     simp only [X86WP.Heap.pointsToWords32_cons, List.length_cons] at h ⊢
-    rw [show 4 * (vs.length + 1) = 4 + 4 * vs.length by omega, memRegion_split _ 4 _ (by omega)]
-    exact sepConj_mono (pointsTo32_memRegion' _ _) (ih (L + 4#64) (by omega))
+    rw [show 4 * (vs.length + 1) = 4 + 4 * vs.length by lia, memRegion_split _ 4 _ (by lia)]
+    exact sepConj_mono (pointsTo32_memRegion' _ _) (ih (L + 4#64) (by lia))
 
 theorem take_sat {R : RO} {a : BitVec 64} {rec : List (BitVec 64)} {Q : SepProp} {m : Mem 64}
     (hin : InRO R a rec) (hm : m ⊨ ROCells R ∗ Q) : m ⊨ (a ↦₆₄ᵣ* rec) ∗ (ROCells R ∗ Q) := by
@@ -363,7 +363,7 @@ theorem ro_acc [XHost] {R : RO} {a : BitVec 64} {rec : List (BitVec 64)} (hacc :
   | nil => cases hc
   | cons c' R ih =>
     rcases List.mem_cons.mp hc with rfl | hc
-    · exact hacc.1.sub _ _ (by omega)
+    · exact hacc.1.sub _ _ (by lia)
     · exact ih hacc.2 hc
 
 theorem u32_toNat (w : BitVec 64) :
@@ -379,11 +379,11 @@ theorem frame4 {lo r : BitVec 64} (h : lo.toNat + 32 ≤ r.toNat) :
     show (24 : Nat) = 8 + 16 from rfl, memRegion_split _ 8 16 (by decide),
     show (16 : Nat) = 8 + 8 from rfl, memRegion_split _ 8 8 (by decide)]
   have e1 : r - BitVec.ofNat 64 (8 + (8 + (8 + 8))) = r - 32#64 := rfl
-  have e2 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by bv_omega
-  have e3 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by bv_omega
-  have e4 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by bv_omega
+  have e2 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e5 : r.toNat - (8 + (8 + (8 + 8))) - lo.toNat = (r - 32#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e1, e2, e3, e4, e5]
   simp only [sepConj_assoc]
 

@@ -70,7 +70,7 @@ theorem namesAt_poolExt {pb : BitVec 64} {pws pws' : List (BitVec 64)} {off : Na
   obtain ⟨h0, h4, hlt, hnz⟩ := hr
   have hn : recN pws' off = recN pws off := by
     unfold recN
-    exact hk _ (by omega) (by omega)
+    exact hk _ (by lia) (by lia)
   refine ⟨hn, ?_, ⟨h0, h4, ?_, hnz⟩⟩
   · unfold recNames
     rw [hn]
@@ -78,9 +78,9 @@ theorem namesAt_poolExt {pb : BitVec 64} {pws pws' : List (BitVec 64)} {off : Na
     apply List.map_congr_left
     intro m hm
     rw [List.mem_range] at hm
-    exact hk _ (by omega) (by omega)
+    exact hk _ (by lia) (by lia)
   · rw [hn]
-    omega
+    lia
 
 /-! ## The index offset of a hash -/
 

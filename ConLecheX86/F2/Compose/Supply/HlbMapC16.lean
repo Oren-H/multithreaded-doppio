@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Supply.ArmsAtMap
@@ -18,10 +18,10 @@ open ConLecheX86.F2.Compose.Supply.ArmsAtMap (armsAt)
 
 namespace ConLecheX86.F2.Compose.Supply.HlbMapC16
 
-theorem p_has_loose_bvar : ConLecheX86.Text.F2.fn.has_loose_bvar <:+: ConLecheX86.Text.Version26.code :=
+theorem p_has_loose_bvar : ConLecheX86.Text.F2.fn.has_loose_bvar <:+: ConLecheX86.Text.Version29.code :=
   ConLecheX86.F2.Compose.Placed3C16.inf3_has_loose_bvar
 
-variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
+variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version29.code ro]
 
 include ro
 

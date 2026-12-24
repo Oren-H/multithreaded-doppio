@@ -42,7 +42,7 @@ theorem arm_rec {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V} (hinv : AtArm x 
     rw [hinv.view_cur k0 gh.i ho rfl, hc]; rfl
   refine ⟨hinv.rep.crec k0 _ gh.i hrow hgo, hinv.tails k0 _ gh.i hrow ho,
     hinv.fire_at_cur k0 gh.i ho (Nat.le_refl _), hinv.fire_cur k0 gh.i ho (Nat.le_refl _), ?_⟩
-  have := tile_le_et hinv.rep hgo; have := hinv.rep.et_le; omega
+  have := tile_le_et hinv.rep hgo; have := hinv.rep.et_le; lia
 
 theorem arm_cv {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V} (hinv : AtArm x gh) {k0 : Nat} {v : CValH}
     {mI rP : Nat} {isK : Bool} {rs : List RecRuleH}

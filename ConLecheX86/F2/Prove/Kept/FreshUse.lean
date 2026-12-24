@@ -35,7 +35,7 @@ theorem nres_clear (w : BitVec 32) : (w &&& ~~~1024#32).toNat / 1024 % 2 = 0 := 
   have : (w &&& ~~~1024#32).toNat / 2 ^ 10 % 2 ≠ 1 := by simpa using h
   have : (w &&& ~~~1024#32).toNat / 2 ^ 10 % 2 < 2 := Nat.mod_lt _ (by decide)
   show (w &&& ~~~1024#32).toNat / 2 ^ 10 % 2 = 0
-  omega
+  lia
 
 /-- **`kr_fresh` only clears R bits**: a bit clear before its call is clear after. -/
 theorem nres_mono {st : Store} {img img' : StoreImg2} (hw : FreshWords st img img') {j : Nat}

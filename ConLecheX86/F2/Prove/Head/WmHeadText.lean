@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.Head.WmHeadC
 
 open Kraken.X64
@@ -6,6 +6,6 @@ open Kraken.X64
 namespace ConLecheX86.F2.Prove.Head.WmHead
 
 set_option maxRecDepth 4096 in
-theorem code_eq_text : code = ConLecheX86.Text.Version26.fn.wm_head := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version29.fn.wm_head := by rfl
 
 end ConLecheX86.F2.Prove.Head.WmHead

@@ -272,10 +272,10 @@ theorem bmc_room {nPd k nC : Nat} {names : List Handle} {rs : List (CValH × Nat
             have htm : t = m := by simpa using hb.symm
             have hlt : t ≠ names.length := by
               simp only [List.length_cons] at hm
-              omega
+              lia
             obtain ⟨q', hsp⟩ := nx_rto_strip ht hlt
             exact Dgen.nIdx_room_of_stripPis hwf (hrl x hx) hsp
-        · exact bmc_room hwf hrl ts (m + 1) (by simp only [List.length_cons] at hm; omega) ns' s3 hrec n hn'
+        · exact bmc_room hwf hrl ts (m + 1) (by simp only [List.length_cons] at hm; lia) ns' s3 hrec n hn'
 
 end Loop
 

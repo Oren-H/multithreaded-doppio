@@ -40,9 +40,9 @@ theorem csv_snoc (cs : List (BitVec 32)) (L : List Nat) (q : Nat) (hL : L.length
   rw [List.length_append, List.length_singleton] at hj
   rw [List.getD_eq_getElem?_getD]
   by_cases hjL : j < L.length
-  · rw [List.getElem?_set_ne (by omega), ← List.getD_eq_getElem?_getD, List.getElem_append_left hjL]
+  · rw [List.getElem?_set_ne (by lia), ← List.getD_eq_getElem?_getD, List.getElem_append_left hjL]
     exact hcsv j hjL
-  · have hjq : j = L.length := by omega
+  · have hjq : j = L.length := by lia
     subst hjq
     rw [List.getElem?_set_self hL, Option.getD_some, List.getElem_append_right (Nat.le_refl _)]
     simp [hX]
@@ -52,16 +52,16 @@ omit [XHost] in
 theorem idx_eq_iff (A Bx Bp : BitVec 64) (t q mot m : Nat) (hA : A.toNat = t) (hBx : Bx.toNat = q)
     (hBp : Bp.toNat = mot) (hlt : mot < q) (ht : t ≤ 4000000000) (hq : q < 2 ^ 32) (hm : m < 2 ^ 16) :
     A + (Bx - Bp - 1#64) = BitVec.ofNat 64 m ↔ m = t + (q - 1 - mot) := by
-  have hv : (A + (Bx - Bp - 1#64)).toNat = t + (q - 1 - mot) := by bv_omega
+  have hv : (A + (Bx - Bp - 1#64)).toNat = t + (q - 1 - mot) := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   constructor
   · intro h
     have h' := congrArg BitVec.toNat h
     rw [hv, BitVec.toNat_ofNat] at h'
-    omega
+    lia
   · intro h
     apply BitVec.eq_of_toNat_eq
     rw [hv, BitVec.toNat_ofNat]
-    omega
+    lia
 
 /-! ## The result -/
 

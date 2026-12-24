@@ -106,7 +106,7 @@ theorem pure_ok158 {v : Unit} {σ σ' : RState} (h : (pure () : RM Unit) σ = .o
 
 /-- The OUTS array's size is a multiple of 8, so `ib_alloc`'s `round8` is the size itself. -/
 theorem round8_16 (n : Nat) : round8 (16 * n) = 16 * n := by
-  unfold round8; omega
+  unfold round8; lia
 
 /-! ## The model's run from its five store steps -/
 

@@ -15,7 +15,7 @@ namespace ConLecheX86.Compose.Supply
 open ConLecheX86.Prove.F7 ConLecheX86.Prove.F7.Infer
 open ConLecheX86.Compose (HostOf)
 
-theorem cNeed_le : cNeed ≤ 65536 := by simp only [cNeed]; omega
+theorem cNeed_le : cNeed ≤ 65536 := by simp only [cNeed]; lia
 
 section
 variable {code ro : Program} {V : Views}

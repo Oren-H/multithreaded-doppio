@@ -37,21 +37,21 @@ theorem u32Of_fld (ws : List (BitVec 64)) (m : Nat) :
 /-- **A u32 cell after a 4-byte store at the cell `c`**: the value stored at `c`, the old cell elsewhere. -/
 theorem u32Of_wr32 (ws : List (BitVec 64)) (c c' : Nat) (v : BitVec 32) (hc : c / 2 < ws.length) :
     u32Of (wr32 ws (4 * c) v) c' = if c' = c then v.toNat else u32Of ws c' := by
-  have e1 : 4 * c / 8 = c / 2 := by omega
-  have e2 : 4 * c % 8 = 4 * (c % 2) := by omega
-  have hb : 4 * (c % 2) + Width.W32.bytes ≤ 8 := by show 4 * (c % 2) + 4 ≤ 8; omega
+  have e1 : 4 * c / 8 = c / 2 := by lia
+  have e2 : 4 * c % 8 = 4 * (c % 2) := by lia
+  have hb : 4 * (c % 2) + Width.W32.bytes ≤ 8 := by show 4 * (c % 2) + 4 ≤ 8; lia
   simp only [wr32, e1, e2, u32Of_fld]
   by_cases h : c' / 2 = c / 2
   · rw [h, getD_set_self64 hc]
     by_cases hcc : c' = c
     · subst hcc
-      rw [if_pos rfl, show 32 * (c' % 2) = 8 * (4 * (c' % 2)) + 0 by omega, fld_putW_in _ _ hb (by decide),
+      rw [if_pos rfl, show 32 * (c' % 2) = 8 * (4 * (c' % 2)) + 0 by lia, fld_putW_in _ _ hb (by decide),
         fld_zero_lo, Nat.mod_eq_of_lt v.isLt]
     · rw [if_neg hcc]
       rcases Nat.mod_two_eq_zero_or_one c with h0 | h0
-      · have h1 : c' % 2 = 1 := by omega
+      · have h1 : c' % 2 = 1 := by lia
         rw [h0, h1, fld_putW_above _ _ (by decide : 4 * 0 + Width.W32.bytes ≤ 8) (by decide)]
-      · have h1 : c' % 2 = 0 := by omega
+      · have h1 : c' % 2 = 0 := by lia
         rw [h0, h1, fld_putW_below _ _ (by decide : 4 * 1 + Width.W32.bytes ≤ 8) (by decide)]
   · have hne : c' ≠ c := fun e => h (by rw [e])
     rw [if_neg hne, getD_set_ne64 (Ne.symm h)]
@@ -60,7 +60,7 @@ theorem u32Of_wr32 (ws : List (BitVec 64)) (c c' : Nat) (v : BitVec 32) (hc : c 
 theorem u32Of_set0 (ws : List (BitVec 64)) (v : BitVec 64) {c : Nat} (hc : 2 ≤ c) :
     u32Of (ws.set 0 v) c = u32Of ws c := by
   simp only [u32Of_fld]
-  rw [getD_set_ne64 (by omega)]
+  rw [getD_set_ne64 (by lia)]
 
 theorem bumpOf_set0 (ws : List (BitVec 64)) (v : BitVec 64) (h : 0 < ws.length) : bumpOf (ws.set 0 v) = v.toNat := by
   simp only [bumpOf, getD_set_self64 h]
@@ -68,26 +68,26 @@ theorem bumpOf_set0 (ws : List (BitVec 64)) (v : BitVec 64) (h : 0 < ws.length) 
 theorem bumpOf_wr32 (ws : List (BitVec 64)) {off : Nat} (v : BitVec 32) (h : 8 ≤ off) :
     bumpOf (wr32 ws off v) = bumpOf ws := by
   simp only [bumpOf, wr32]
-  rw [getD_set_ne64 (by omega)]
+  rw [getD_set_ne64 (by lia)]
 
 /-! ## Reads and stores in the pool's words -/
 
 /-- A 4-byte load at the u32 cell `m` of a word list, as `MemRd.of_words64_in_at` reads it. -/
 theorem rd32m (W : List (BitVec 64)) (m : Nat) :
     BitVec.setWidth 32 (W.getD (4 * m / 8) 0#64 >>> (8 * (4 * m % 8))) = BitVec.ofNat 32 (u32Of W m) := by
-  have e1 : 4 * m / 8 = m / 2 := by omega
-  have e2 : 8 * (4 * m % 8) = 32 * (m % 2) := by omega
+  have e1 : 4 * m / 8 = m / 2 := by lia
+  have e2 : 8 * (4 * m % 8) = 32 * (m % 2) := by lia
   rw [e1, e2]
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, u32Of, Nat.shiftRight_eq_div_pow]
   have : (W.getD (m / 2) 0#64).toNat / 2 ^ (32 * (m % 2)) % 2 ^ 32 < 2 ^ 32 := Nat.mod_lt _ (by decide)
-  omega
+  lia
 
 /-- The u32 cell `m` of the words at `B`. -/
 theorem rdCell {P F : SepProp} {B ea : BitVec 64} {W : List (BitVec 64)} {m : Nat} (h : P ⊢ (B ↦₆₄* W) ∗ F)
     (hea : (ea - B).toNat = 4 * m) (hm : m / 2 < W.length) :
     MemRd (Satisfies P) ea .W32 (BitVec.ofNat 32 (u32Of W m)) := by
-  have hr := MemRd.of_words64_in_at (w := .W32) h hea (by show 4 * m % 8 + 4 ≤ 8; omega) (by omega)
+  have hr := MemRd.of_words64_in_at (w := .W32) h hea (by show 4 * m % 8 + 4 ≤ 8; lia) (by lia)
   rw [rd32m] at hr
   exact hr
 
@@ -100,7 +100,7 @@ theorem rdW0 {P F : SepProp} {B ea : BitVec 64} {W : List (BitVec 64)} (h : P �
 theorem wrCell {P F : SepProp} {B ea : BitVec 64} {W : List (BitVec 64)} {m : Nat} {v : BitVec 32}
     (h : P ⊢ (B ↦₆₄* W) ∗ F) (hea : (ea - B).toNat = 4 * m) (hm : m / 2 < W.length) :
     MemWr (Satisfies P) ea .W32 v (Satisfies ((B ↦₆₄* wr32 W (4 * m) v) ∗ F)) :=
-  MemWr.of_words64_in_at h hea (by show 4 * m % 8 + 4 ≤ 8; omega) (by omega)
+  MemWr.of_words64_in_at h hea (by show 4 * m % 8 + 4 ≤ 8; lia) (by lia)
 
 /-- A store of word 0 of the words at `B`. -/
 theorem wrW0 {P F : SepProp} {B ea : BitVec 64} {W : List (BitVec 64)} {v : BitVec 64}

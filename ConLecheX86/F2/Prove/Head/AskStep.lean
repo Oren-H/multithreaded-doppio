@@ -38,11 +38,11 @@ theorem askHash_area (st : Store) (a : Nat) : ∀ (k : Nat) {A : Area} (x : BitV
     split
     · exact ⟨hA, rfl, rfl, fun _ _ => rfl⟩
     · split
-      · obtain ⟨h1, h2, h3, h4⟩ := askHash_area st a k ((x + BitVec.ofNat 64 (A.nodeOf (a + k))) * askMul) w (by omega)
+      · obtain ⟨h1, h2, h3, h4⟩ := askHash_area st a k ((x + BitVec.ofNat 64 (A.nodeOf (a + k))) * askMul) w (by lia)
         refine ⟨h1, h2.trans (fillNode_rc _ _), h3.trans (fillNode_nx _ _), fun j hj => ?_⟩
-        have e := fillNode_h hA (i := a + k) (by omega) hj
+        have e := fillNode_h hA (i := a + k) (by lia) hj
         rw [h4 j (by rw [e]; exact hj), e]
-      · exact ⟨w, fillNode_rc _ _, fillNode_nx _ _, fun j hj => fillNode_h hA (by omega) hj⟩
+      · exact ⟨w, fillNode_rc _ _, fillNode_nx _ _, fun j hj => fillNode_h hA (by lia) hj⟩
 
 /-- The term under way is read in the records and the state's own words. -/
 theorem askTerm_area {s : MS} {A' : Area} (h : A'.rc = s.A.rc) (σ : RState) : askTerm { s with A := A' } σ = askTerm s σ := by
@@ -126,7 +126,7 @@ theorem rAsk_ask {x : BitVec 64} (hh : askHash σ.store s.A s.a (s.sb - s.a) (Bi
       | some q' =>
         if q'.c = s.t ∧ q'.args = A'.nodesUp s.a (s.sb - s.a) then
           if q'.e = e then rKept { s with A := A' } v σ else
-          (probeU P.fe P.eager .whnf q'.e >>= fun
+          (askGot (probeU P.fe P.eager .whnf q'.e) >>= fun
             | some w => pure (.stopT, { s with A := A', t := w, a := s.sb })
             | none => putAsk (askPlace x) ⟨s.t, e, A'.nodesUp s.a (s.sb - s.a)⟩ >>= fun _ => rKept { s with A := A' } v) σ
         else rKept { s with A := A' } v (withAsk σ (σ.hm.ask.insert (askPlace x) ⟨s.t, e, A'.nodesUp s.a (s.sb - s.a)⟩))) := by
@@ -159,10 +159,10 @@ theorem rAsk_self {x : BitVec 64} (hh : askHash σ.store s.A s.a (s.sb - s.a) (B
 theorem rAsk_hit {x : BitVec 64} {e₀ r : Handle} (hh : askHash σ.store s.A s.a (s.sb - s.a) (BitVec.ofNat 64 s.t) = (A', some x))
     (ht : askTerm { s with A := A' } σ = .ok (e, σ)) (hf : askFar x s.c = false) (h0 : e ≠ 0) (hr : σ.store.resBit e = true)
     (hg : σ.hm.ask.get? (askPlace x) = some ⟨s.t, e₀, A'.nodesUp s.a (s.sb - s.a)⟩) (hne : e₀ ≠ e) (hp : probeU P.fe P.eager .whnf e₀ σ = .ok (some r, σ)) :
-    rAsk P s v σ = .ok ((.stopT, { s with A := A', t := r, a := s.sb }), σ) := by
+    rAsk P s v σ = .ok ((.stopT, { s with A := A', t := r, a := s.sb }), σ.asked) := by
   rw [rAsk_ask hh ht hf h0 hr, hg]
   dsimp only
-  rw [ite_eq_left ⟨rfl, rfl⟩, ite_eq_right hne, runBind hp]
+  rw [ite_eq_left ⟨rfl, rfl⟩, ite_eq_right hne, runBind (askGot_some hp)]
   rfl
 
 /-- **The state is written at its place, and the kept value goes on**: the place holds no record of this state, or one from another term without an answer. -/
@@ -179,7 +179,7 @@ theorem rAsk_new {x : BitVec 64} (hh : askHash σ.store s.A s.a (s.sb - s.a) (Bi
     by_cases hs : c' = s.t ∧ as' = A'.nodesUp s.a (s.sb - s.a)
     · obtain ⟨rfl, rfl⟩ := hs
       obtain ⟨g1, g2⟩ := hg e' hq
-      rw [ite_eq_left ⟨rfl, rfl⟩, ite_eq_right g1, runBind g2]
+      rw [ite_eq_left ⟨rfl, rfl⟩, ite_eq_right g1, runBind (askGot_none g2)]
       rfl
     · rw [ite_eq_right hs]
 
@@ -201,7 +201,7 @@ theorem ask_way {g : G W} {q₀ q : MachineData} (h : Facts L hs K C wm n y t b 
     (hφ : φ' ≤ g.φ) (hpads : KPadsKept g.σ.store g.σ.store g.x.img x'.img) (hgen : wm.gen x'.kept = wm.gen g.x.kept) (hwalk : wm.walk x'.kept = wm.walk g.x.kept) :
     Way wm y t b g { s := { g.s with A := A' }, σ := σ', x := x', φ := φ', w := g.w } q := by
   have hs := h.safe
-  have ha := (askHash_area g.σ.store g.s.a (g.s.sb - g.s.a) (BitVec.ofNat 64 g.s.t) hs.wf (by have := hs.a; have := hs.sb; omega)).2.2.2
+  have ha := (askHash_area g.σ.store g.s.a (g.s.sb - g.s.a) (BitVec.ofNat 64 g.s.t) hs.wf (by have := hs.a; have := hs.sb; lia)).2.2.2
   rw [hh] at ha
   have hn : NoteOK wm g.s.sb g.w.nt g.s.A g.σ.store g.x.kept := h.note
   exact ⟨h1, h2, h3, h4, h5, hrep, hgeo, by rw [hst]; exact Store.Ext.refl _, hφ, by rw [hst]; exact hpads,
@@ -229,13 +229,13 @@ theorem hit_did {g : G W} {q₀ q : MachineData} (h : Facts L hs K C wm n y t b 
     (ht : askTerm { g.s with A := A' } g.σ = .ok (e, g.σ)) (hf : askFar x g.s.c = false) (he0 : e ≠ 0)
     (hr : g.σ.store.resBit e = true) (hg : g.σ.hm.ask.get? (askPlace x) = some ⟨g.s.t, e₀, A'.nodesUp g.s.a (g.s.sb - g.s.a)⟩) (hne : e₀ ≠ e)
     (hp : probeU y.fe y.e .whnf e₀ g.σ = .ok (some r, g.σ)) (hlive : LiveE g.σ.store r) {x' : KImg (KView.withEnv W)} {φ' : Nat}
-    (hw : Way wm y t b g { s := { g.s with A := A' }, σ := g.σ, x := x', φ := φ', w := g.w } q)
+    (hw : Way wm y t b g { s := { g.s with A := A' }, σ := g.σ.asked, x := x', φ := φ', w := g.w } q)
     (hbx : q.regs.rbx.toBitVec = BitVec.ofNat 64 r) (h13 : q.regs.r13.toBitVec = g.w.sb) (h12 : q.regs.r12.toBitVec = slotAt b g.s.e) :
-    Did L K C wm n y t b .disp g .stopT { s := { g.s with A := A', t := r, a := g.s.sb }, σ := g.σ, x := x', φ := φ', w := g.w } q := by
+    Did L K C wm n y t b .disp g .stopT { s := { g.s with A := A', t := r, a := g.s.sb }, σ := g.σ.asked, x := x', φ := φ', w := g.w } q := by
   have hsf := h.safe
-  have hnx := (askHash_area g.σ.store g.s.a (g.s.sb - g.s.a) (BitVec.ofNat 64 g.s.t) hsf.wf (by have := hsf.a; have := hsf.sb; omega)).2.2.1
+  have hnx := (askHash_area g.σ.store g.s.a (g.s.sb - g.s.a) (BitVec.ofNat 64 g.s.t) hsf.wf (by have := hsf.a; have := hsf.sb; lia)).2.2.1
   rw [hh] at hnx
-  have hstep : wmStepF2 L (runP K C n y) .disp g.s g.σ = .ok ((.stopT, { g.s with A := A', t := r, a := g.s.sb }), g.σ) := by
+  have hstep : wmStepF2 L (runP K C n y) .disp g.s g.σ = .ok ((.stopT, { g.s with A := A', t := r, a := g.s.sb }), g.σ.asked) := by
     rw [ha.step]
     exact rAsk_hit hh ht hf he0 hr hg hne hp
   exact (hw.upd { g.s with A := A', t := r, a := g.s.sb } g.w rfl rfl rfl rfl rfl hw.note).did (by decide) (by decide) hstep hlive

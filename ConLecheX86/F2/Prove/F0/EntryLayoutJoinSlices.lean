@@ -34,13 +34,11 @@ def lk (l : List (Nat × BitVec 64)) (o : Nat) : BitVec 64 := (l.lookup o).getD 
 /-- The offsets `os` with the values of `l`. -/
 def wsT (os : List Nat) (l : List (Nat × BitVec 64)) : List (Nat × BitVec 64) := os.map fun o => (o, lk l o)
 
-/-- The contract's words on the full path (`writesJoinB` at the full map, `S_SMALL` = 0). -/
 def lF (W : BitVec 64) (inl : Nat) : List (Nat × BitVec 64) :=
   writesM full W inl ++ newWordsM full W (nb 0) ++ memoWordsM full W inl ++ f2WordsM full W inl ++
     imWordsM full W inl ++ lxWordsM full W inl ++ bindWordsM full W inl ++ appWordsM full ++
     pwmWordsM full W inl ++ askWordsM full W inl ++ fstWordsM full inl ++ pair2WordsM full W inl ++ xlWordsM full inl
 
-/-- The contract's words on the small path (`writesJoinB` at the small map, `S_SMALL` = 1). -/
 def lS (W : BitVec 64) (inl L : Nat) : List (Nat × BitVec 64) :=
   writesM (small L) W inl ++ newWordsM (small L) W (nb 1) ++ memoWordsM (small L) W inl ++ f2WordsM (small L) W inl ++
     imWordsM (small L) W inl ++ lxWordsM (small L) W inl ++ bindWordsM (small L) W inl ++ appWordsM (small L) ++
@@ -75,7 +73,6 @@ def offsF : List Nat := [72, 80, 88, 2048, 2056, 2104, 2112, 128, 136, 144, 160,
 /-- The small path's 132 stores, in the text's order (a word stored twice is named at its first store). -/
 def offsSm : List Nat := [2192, 2144, 1072, 2160, 80, 88, 1024, 1032, 1040, 1608, 72, 2048, 2056, 2104, 2112, 2184, 128, 136, 144, 160, 152, 2064, 2304, 2312, 2320, 192, 200, 2072, 2328, 2336, 208, 224, 216, 256, 264, 2080, 2344, 2352, 272, 288, 280, 320, 328, 336, 352, 2088, 3704, 880, 560, 568, 584, 1496, 1504, 1512, 1528, 1536, 1544, 1552, 1568, 1576, 3688, 3864, 3856, 896, 592, 600, 1480, 656, 664, 1488, 608, 616, 624, 632, 640, 648, 3592, 3600, 3624, 3616, 904, 912, 920, 3608, 3632, 888, 552, 2152, 928, 384, 544, 1392, 1400, 1448, 712, 672, 720, 680, 688, 2168, 744, 1224, 752, 760, 768, 776, 784, 792, 800, 808, 816, 824, 832, 1616, 2176, 1232, 936, 944, 952, 1080, 1096, 1112, 1128, 1192, 840, 1248, 1264, 1256, 1272, 1216, 56, 4048]
 
-/-- The contract's 132 offsets, in the contract's order (`writesJoinB`). -/
 def offsJ : List Nat := [72, 80, 2048, 2056, 2104, 2112, 128, 136, 144, 160, 152, 2064, 192, 200, 208, 224, 216, 2072, 256, 264, 272, 288, 280, 2080, 320, 328, 336, 352, 2088, 880, 560, 568, 584, 896, 592, 600, 608, 616, 624, 632, 640, 648, 904, 912, 920, 888, 552, 928, 384, 544, 1392, 1400, 1448, 712, 672, 720, 680, 688, 744, 1224, 752, 760, 768, 776, 784, 792, 800, 808, 816, 824, 832, 1616, 1232, 936, 944, 952, 1024, 1032, 1040, 1072, 1080, 1096, 1112, 1128, 1192, 1608, 840, 1248, 1264, 1256, 1272, 1216, 56, 2144, 2152, 2160, 2168, 2176, 2184, 2192, 1480, 656, 664, 1488, 2304, 2312, 2320, 1496, 1504, 1512, 1528, 1536, 1544, 1552, 1568, 3592, 3600, 3624, 3616, 3608, 3632, 2328, 2336, 2344, 2352, 88, 1576, 3688, 3704, 3864, 3856, 4048]
 
 #kernel_rfl lF_offs_fn (fun (W : BitVec 64) (inl : Nat) => (lF W inl).map Prod.fst) (fun (_ : BitVec 64) (_ : Nat) => offsJ)
@@ -84,7 +81,7 @@ theorem lF_offs (W : BitVec 64) (inl : Nat) : (lF W inl).map Prod.fst = offsJ :=
 theorem lS_offs (W : BitVec 64) (inl L : Nat) : (lS W inl L).map Prod.fst = offsJ := congrFun (congrFun (congrFun lS_offs_fn W) inl) L
 set_option maxHeartbeats 1000000 in
 set_option maxRecDepth 4000 in
-theorem offsJoinB_lit : offsJoinB = offsJ := rfl
+theorem offsJoinB_lit : offsBaseB = offsJ := rfl
 set_option maxRecDepth 100000 in
 theorem offsJ_nodup : offsJ.Nodup := by decide
 set_option maxRecDepth 100000 in

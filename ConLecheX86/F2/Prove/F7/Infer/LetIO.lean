@@ -79,7 +79,7 @@ theorem view_span (hok : StoreImgOK2 st img) {h : Nat} {e : NodeE} (hv : st.view
   have hs1' : 2 ≤ (h : Nat) := hs1
   have hs2' : (h : Nat) + (Node.e e).units ≤ st.top := hs2
   rw [hok.arena.len]
-  exact ⟨by omega, by omega, by omega⟩
+  exact ⟨by lia, by lia, by lia⟩
 
 /-- `view_span` with the node's unit count named (`w`, given as a literal by the caller: 8 for `letE`, 3 for `lam`
 and `forallE`), so that the bound is a fact over `Nat` that `omega` reads (a fact over `Handle` is not read by it). -/
@@ -164,11 +164,11 @@ theorem live_facts {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h 
   have hs := hok.wf.span h ent he
   have hs2 : (h : Nat) + ent.node.words ≤ st.top := hs.2
   have h3 : 3 ≤ ent.node.words := by
-    rw [hnode]; cases e <;> simp only [Node.words] <;> (try split) <;> omega
+    rw [hnode]; cases e <;> simp only [Node.words] <;> (try split) <;> lia
   have := hok.wf.top_le
   have := hok.wf.cap_le
   rw [hok.arena.len]
-  refine ⟨?_, by omega, by omega, by omega, by omega⟩
+  refine ⟨?_, by lia, by lia, by lia, by lia⟩
   rintro rfl
   exact absurd hs.1 (by decide)
 
@@ -182,7 +182,7 @@ theorem sort_of_tag {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {w
   have h3 := congrArg BitVec.toNat ht
   rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h3
   have hlt := (BitVec.setWidth 8 (img.us.getD w 0#32)).isLt
-  have h3' : tagOf (.e e) = 3 := by omega
+  have h3' : tagOf (.e e) = 3 := by lia
   cases e <;> first | exact ⟨_, hv⟩ | exact absurd h3' (of_decide_eq_false rfl)
 
 /-! ## The fields the arms read, in the normaliser's form -/
@@ -192,7 +192,7 @@ theorem uval {us : List (BitVec 32)} {r : BitVec 64} {h k j a : Nat} (hr : r.toN
     (hu : (us.getD j 0#32).toNat = a) : (BitVec.setWidth 64 (us.getD (r.toNat + k) 0#32)).toNat = a := by
   have hl := (us.getD j 0#32).isLt
   rw [hr, hj, BitVec.toNat_setWidth]
-  omega
+  lia
 
 /-- The two units of a packed 64-bit field (`u64At us j = pack a b`: unit `j` is `a`, unit `j + 1` is `b`). -/
 theorem unit_pack {us : List (BitVec 32)} {j a b : Nat} (h : u64At us j = pack a b) (ha : a < 2 ^ 32)
@@ -202,9 +202,9 @@ theorem unit_pack {us : List (BitVec 32)} {j a b : Nat} (h : u64At us j = pack a
   have h1 := (us.getD j 0#32).isLt
   have h2 := (us.getD (j + 1) 0#32).isLt
   simp only [pack, BitVec.toNat_ofNat] at e
-  have : a + b * 2 ^ 32 < 2 ^ 64 := by omega
+  have : a + b * 2 ^ 32 < 2 ^ 64 := by lia
   rw [Nat.mod_eq_of_lt this] at e
-  constructor <;> omega
+  constructor <;> lia
 
 /-- The children of a 12-byte node (`lam`, `forallE`: units `h + 1`, `h + 2`, `FieldsOK2`). -/
 theorem bin_units {us : List (BitVec 32)} {h t b : Nat}
@@ -304,7 +304,7 @@ theorem r_lio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   have hfo := view_fields hrep.1 hview'
   replace hi32 := ConLecheX86.Prove.F7.Infer.Body.LetIO.natLT hi32
   obtain ⟨hty, hvv, hbb, hlty, hlv, hlb⟩ := let_kids hwf hview'
-  have hfu := let_units hfo (by omega) (by omega) (by omega)
+  have hfu := let_units hfo (by lia) (by lia) (by lia)
   have hacc' := hacc.of_geom hgeo
   have hBw : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hBs ▸ hacc'.1.2.1
   xrun hk stops ["infer_body__ret", "infer_body__binders"]
@@ -321,7 +321,7 @@ theorem r_lio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   case hn => exact Nat.le_trans hφ hφt
   case htop => exact Nat.le_trans hφ hφt
   case hlo => exact hslack
-  case hneed => show y.lo.toNat + ni + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show y.lo.toNat + ni + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hacc'
   case hxacc => trivial
   case harea => exact harea8
@@ -353,7 +353,7 @@ theorem r_lio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
     case hn => exact Nat.le_trans hφ1 (Nat.le_trans hφ hφn)
     case htop => exact Nat.le_trans hφ1 (Nat.le_trans hφ hφt)
     case hlo => exact hslack
-    case hneed => show y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+    case hneed => show y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
     case hacc => exact hacc.of_geom (hgeo.trans hgeo1)
     case hxacc => trivial
     case harea => exact harea8
@@ -402,7 +402,7 @@ theorem r_let {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   have hfo := view_fields hrep.1 hview
   replace hi32 := ConLecheX86.Prove.F7.Infer.Body.LetIO.natLT hi32
   obtain ⟨hty, hvv, hbb, hlty, hlv, hlb⟩ := let_kids hwf hview
-  have hfu := let_units hfo (by omega) (by omega) (by omega)
+  have hfu := let_units hfo (by lia) (by lia) (by lia)
   have hBw : RdOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := hBs ▸ hacc.1.2.1
   cases hf : y.a.f
   · rw [hf] at h13
@@ -420,7 +420,7 @@ theorem r_let {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
     case hn => exact hφn
     case htop => exact hφt
     case hlo => exact hslack
-    case hneed => show y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+    case hneed => show y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
     case hacc => exact hacc
     case hxacc => trivial
     case harea => exact harea8
@@ -452,7 +452,7 @@ theorem r_let {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
       case hn => exact Nat.le_trans hφ1 hφn
       case htop => exact Nat.le_trans hφ1 hφt
       case hlo => exact hslack
-      case hneed => show y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+      case hneed => show y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
       case hacc => exact hacc.of_geom hgeo1
       case hxacc => trivial
       case harea => exact harea8
@@ -477,7 +477,7 @@ theorem r_let {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
         have hBw2 : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := hBs ▸ (hacc.of_geom hG2).1.2.1
         have hv2 := hX2.viewE? hview
         obtain ⟨-, hi4', -⟩ := view_spanW hrep2.1 hv2 8 rfl
-        have hfu2 := let_units (view_fields hrep2.1 hv2) (by omega) (by omega) (by omega)
+        have hfu2 := let_units (view_fields hrep2.1 hv2) (by lia) (by lia) (by lia)
         simp only [KAt]
         rw [KCells_at hBs]
         xrun hk stops ["infer_body__ret", "infer_body__binders"]
@@ -499,7 +499,7 @@ theorem r_let {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
         case hn => exact Nat.le_trans hφ2 (Nat.le_trans hφ1 hφn)
         case htop => exact Nat.le_trans hφ2 (Nat.le_trans hφ1 hφt)
         case hlo => exact hslack
-        case hneed => show y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+        case hneed => show y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
         case hacc => exact hacc.of_geom hG2
         case hxacc => trivial
         case harea => exact harea8
@@ -523,7 +523,7 @@ theorem r_let {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
           have hBw3 : RdOK s.regs.r15.toBitVec (4 * x3.img.us.length) := hBs ▸ (hacc.of_geom hG3).1.2.1
           have hv3 := hX3.viewE? hview
           obtain ⟨-, hi4'', -⟩ := view_spanW hrep3.1 hv3 8 rfl
-          have hfu3 := let_units (view_fields hrep3.1 hv3) (by omega) (by omega) (by omega)
+          have hfu3 := let_units (view_fields hrep3.1 hv3) (by lia) (by lia) (by lia)
           simp only [KAt]
           rw [KCells_at hBs]
           xrun hk stops ["infer_body__ret", "infer_body__binders"]
@@ -540,7 +540,7 @@ theorem r_let {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
           case hn => exact Nat.le_trans hφ3 (Nat.le_trans hφ2 (Nat.le_trans hφ1 hφn))
           case htop => exact Nat.le_trans hφ3 (Nat.le_trans hφ2 (Nat.le_trans hφ1 hφt))
           case hlo => exact hslack
-          case hneed => show y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+          case hneed => show y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
           case hacc => exact hacc.of_geom hG3
           case hxacc => trivial
           case harea => exact harea8
@@ -563,7 +563,7 @@ theorem r_let {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
             have hBw4 : RdOK s.regs.r15.toBitVec (4 * x4.img.us.length) := hBs ▸ (hacc.of_geom hG4).1.2.1
             have hv4 := hX4.viewE? hview
             obtain ⟨-, hi4x, hlen4⟩ := view_spanW hrep4.1 hv4 8 rfl
-            have hfu4 := let_units (view_fields hrep4.1 hv4) (by omega) (by omega) (by omega)
+            have hfu4 := let_units (view_fields hrep4.1 hv4) (by lia) (by lia) (by lia)
             have hlb4 : LiveE σ4.store b := hlb.ext hX4
             obtain ⟨-, hb3, -, hbl4, hb32⟩ := live_facts hrep4.1 hlb4
             have hcx4 : (BitVec.setWidth 64 (x4.img.us.getD (s.regs.rbx.toBitVec.toNat + 6) 0#32)).toNat = b :=
@@ -680,7 +680,7 @@ theorem r_pio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   have hcs : cStackSlack = 331776 := rfl
   obtain ⟨hsn, hroom, harea8, hal0⟩ := ConLecheX86.Prove.F7.Infer.Body.LetIO.stack_facts (s := s) hsp hlim hslack harea hal
   have hSw : WrOK s.regs.rsp.toBitVec (88 + 8) := by
-    have h := (harea.guard (slack := 88) (by omega)).2
+    have h := (harea.guard (slack := 88) (by lia)).2
     rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 88 = s.regs.rsp.toBitVec from hsp.symm] at h
   refine ConLecheX86.Prove.F7.Infer.Body.LetIO.wpS_ent (P' := (X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec y.x.img.us) ∗ (KRest (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.S y.B y.x ∗
     KnotWords y.S y.lim y.φ y.e ∗ memRegion y.lo (s.regs.rsp.toBitVec.toNat - y.lo.toNat) ∗
@@ -693,7 +693,7 @@ theorem r_pio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   have hfo := view_fields hrep.1 hview
   replace hi32 := ConLecheX86.Prove.F7.Infer.Body.LetIO.natLT hi32
   obtain ⟨hty, hbb, hlty, hlb⟩ := pi_kids hwf hview
-  have hfu := bin_units hfo (by omega) (by omega)
+  have hfu := bin_units hfo (by lia) (by lia)
   have hBw : RdOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := hBs ▸ hacc.1.2.1
   xrun hk stops ["infer_body__ret", "infer_body__binders"]
   xcallK2 hKM.infer with { y with a := ⟨ty, true, y.a.d⟩ } (frame := F1)
@@ -708,7 +708,7 @@ theorem r_pio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   case hn => exact hφn
   case htop => exact hφt
   case hlo => exact hslack
-  case hneed => show y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hacc
   case hxacc => trivial
   case harea => exact harea8
@@ -740,7 +740,7 @@ theorem r_pio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   case hn => exact Nat.le_trans hφ1 hφn
   case htop => exact Nat.le_trans hφ1 hφt
   case hlo => exact hslack
-  case hneed => show y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hacc.of_geom hgeo1
   case hxacc => trivial
   case harea => exact harea8
@@ -766,7 +766,7 @@ theorem r_pio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   have hBw2 : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := hBs ▸ (hacc.of_geom hG2).1.2.1
   have hv2 := hX2.viewE? hview
   obtain ⟨-, hi3', -⟩ := view_spanW hrep2.1 hv2 3 rfl
-  have hfu2 := bin_units (view_fields hrep2.1 hv2) (by omega) (by omega)
+  have hfu2 := bin_units (view_fields hrep2.1 hv2) (by lia) (by lia)
   simp only [KAt]
   rw [KCells_at hBs]
   xrun hk stops ["infer_body__ret", "infer_body__binders"]
@@ -776,7 +776,7 @@ theorem r_pio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   rename_i htag _
   obtain ⟨u, hsv⟩ := sort_of_tag hrep2.1 hax2 hlw2 htag
   obtain ⟨hu, hlu⟩ := sort_kid hrep2.1.wf hsv
-  have hfuS := (unit_pack (view_fields hrep2.1 hsv) (by omega) (by decide)).1
+  have hfuS := (unit_pack (view_fields hrep2.1 hsv) (by lia) (by decide)).1
   have hs2 := hcf.strict hrep2
   have hty2 : LiveE σ2.store ty := hlty.ext hX2
   xcallKF2 hFV with { y with x := x2, σ := σ2, φ := φ2, a := ⟨y.a.d, ty, true⟩ } (frame := F3)
@@ -793,7 +793,7 @@ theorem r_pio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   case hn => exact Nat.le_trans hP2 hφt
   case htop => exact Nat.le_trans hP2 hφt
   case hlo => exact hslack
-  case hneed => show y.lo.toNat + nf + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show y.lo.toNat + nf + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hacc.of_geom hG2
   case hxacc => trivial
   case harea => exact harea8
@@ -815,14 +815,14 @@ theorem r_pio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   replace hext3_pk : ConLecheX86.F2.Prove.F7.KPadsKept σ2.store σ3.store x2.img x3.img := hσ3 ▸ hext3_pk
   rw [hσ3] at hext3
   replace hφ3 : φ3 ≤ φ2 := hφ3
-  have hd32 : y.a.d < 2 ^ 32 := by omega
+  have hd32 : y.a.d < 2 ^ 32 := by lia
   have hG3 : KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.x x3 := hG2.trans hgeo3
   have hX3 : ExtC y.σ.store σ3.store := (ExtC.of_ext hX2).trans hext3
   have hP3 : φ3 ≤ y.φ := Nat.le_trans hφ3 hP2
   have hBw3 : RdOK s.regs.r15.toBitVec (4 * x3.img.us.length) := hBs ▸ (hacc.of_geom hG3).1.2.1
   have hv3 := hX3.viewE? hview
   obtain ⟨-, hi3'', -⟩ := view_spanW hrep3.1 hv3 3 rfl
-  have hfu3 := bin_units (view_fields hrep3.1 hv3) (by omega) (by omega)
+  have hfu3 := bin_units (view_fields hrep3.1 hv3) (by lia) (by lia)
   simp only [KAt]
   rw [KCells_at hBs]
   xrun hk stops ["infer_body__ret", "infer_body__binders"]
@@ -840,7 +840,7 @@ theorem r_pio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   case hn => exact Nat.le_trans hP3 hφt
   case htop => exact Nat.le_trans hP3 hφt
   case hlo => exact hslack
-  case hneed => show y.lo.toNat + ni + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show y.lo.toNat + ni + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hacc.of_geom hG3
   case hxacc => trivial
   case harea => exact harea8
@@ -875,7 +875,7 @@ theorem r_pio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   case hn => exact Nat.le_trans hP4 hφn
   case htop => exact Nat.le_trans hP4 hφt
   case hlo => exact hslack
-  case hneed => show y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hacc.of_geom hG4
   case hxacc => trivial
   case harea => exact harea8
@@ -909,7 +909,7 @@ theorem r_pio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   case hn => exact Nat.le_trans hP5 hφn
   case htop => exact Nat.le_trans hP5 hφt
   case hlo => exact hslack
-  case hneed => show y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hacc.of_geom hG5
   case hxacc => trivial
   case harea => exact harea8
@@ -949,7 +949,7 @@ theorem r_pio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   rename_i htag6
   obtain ⟨u2, hsv6⟩ := sort_of_tag hrep6.1 hax6 hlw6 htag6
   obtain ⟨hu2, hlu2⟩ := sort_kid hrep6.1.wf hsv6
-  have hfuS6 := (unit_pack (view_fields hrep6.1 hsv6) (by omega) (by decide)).1
+  have hfuS6 := (unit_pack (view_fields hrep6.1 hsv6) (by lia) (by decide)).1
   xcallK2 hLI with { y with x := x6, σ := σ6, φ := φ6, a := ⟨u, u2⟩ } (frame := F7)
   case hmem =>
     simp only [KAt]
@@ -963,7 +963,7 @@ theorem r_pio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   case hn => exact Nat.le_trans hP6 hφt
   case htop => exact Nat.le_trans hP6 hφt
   case hlo => exact hslack
-  case hneed => show y.lo.toNat + nl + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show y.lo.toNat + nl + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hacc.of_geom hG6
   case hxacc => trivial
   case harea => exact harea8
@@ -998,7 +998,7 @@ theorem r_pio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   case hn => exact Nat.le_trans hP7 hφt
   case htop => exact Nat.le_trans hP7 hφt
   case hlo => exact hslack
-  case hneed => show y.lo.toNat + ns + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show y.lo.toNat + ns + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hacc.of_geom hG7
   case hxacc => trivial
   case harea => exact harea8
@@ -1118,7 +1118,7 @@ theorem r_lamio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   have hfo := view_fields hrep.1 hview
   replace hi32 := ConLecheX86.Prove.F7.Infer.Body.LetIO.natLT hi32
   obtain ⟨hty, hbb, hlty, hlb⟩ := lam_kids hwf hview
-  have hfu := bin_units hfo (by omega) (by omega)
+  have hfu := bin_units hfo (by lia) (by lia)
   have hBw : RdOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := hBs ▸ hacc.1.2.1
   xrun hk stops ["infer_body__ret", "infer_body__binders"]
   have hs0 := hcf.strict hrep
@@ -1136,7 +1136,7 @@ theorem r_lamio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   case hn => exact hφt
   case htop => exact hφt
   case hlo => exact hslack
-  case hneed => show y.lo.toNat + nf + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show y.lo.toNat + nf + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hacc
   case hxacc => trivial
   case harea => exact harea8
@@ -1158,11 +1158,11 @@ theorem r_lamio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   replace hext1_pk : ConLecheX86.F2.Prove.F7.KPadsKept y.σ.store σ1.store y.x.img x1.img := hσ1 ▸ hext1_pk
   rw [hσ1] at hext1 hN1
   replace hφ1 : φ1 ≤ y.φ := hφ1
-  have hd32 : y.a.d < 2 ^ 32 := by omega
+  have hd32 : y.a.d < 2 ^ 32 := by lia
   have hBw1 : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := hBs ▸ (hacc.of_geom hgeo1).1.2.1
   have hv1 := hext1.viewE? hview
   obtain ⟨-, hi3', -⟩ := view_spanW hrep1.1 hv1 3 rfl
-  have hfu1 := bin_units (view_fields hrep1.1 hv1) (by omega) (by omega)
+  have hfu1 := bin_units (view_fields hrep1.1 hv1) (by lia) (by lia)
   simp only [KAt]
   rw [KCells_at hBs]
   xrun hk stops ["infer_body__ret", "infer_body__binders"]
@@ -1180,7 +1180,7 @@ theorem r_lamio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   case hn => exact Nat.le_trans hφ1 hφt
   case htop => exact Nat.le_trans hφ1 hφt
   case hlo => exact hslack
-  case hneed => show y.lo.toNat + ni + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show y.lo.toNat + ni + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hacc.of_geom hgeo1
   case hxacc => trivial
   case harea => exact harea8
@@ -1218,7 +1218,7 @@ theorem r_lamio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   case hn => exact Nat.le_trans hP2 hφn
   case htop => exact Nat.le_trans hP2 hφt
   case hlo => exact hslack
-  case hneed => show y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hacc.of_geom hG2
   case hxacc => trivial
   case harea => exact harea8
@@ -1258,7 +1258,7 @@ theorem r_lamio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   case hn => exact Nat.le_trans hP3 hφt
   case htop => exact Nat.le_trans hP3 hφt
   case hlo => exact hslack
-  case hneed => show y.lo.toNat + na + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show y.lo.toNat + na + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hacc.of_geom hG3
   case hxacc => trivial
   case harea => exact harea8
@@ -1287,7 +1287,7 @@ theorem r_lamio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   have hBw4 : RdOK s.regs.r15.toBitVec (4 * x4.img.us.length) := hBs ▸ (hacc.of_geom hG4).1.2.1
   have hv4 := hX4.viewE? hview
   obtain ⟨-, hi3'', -⟩ := view_spanW hrep4.1 hv4 3 rfl
-  have hfu4 := bin_units (view_fields hrep4.1 hv4) (by omega) (by omega)
+  have hfu4 := bin_units (view_fields hrep4.1 hv4) (by lia) (by lia)
   simp only [KAt]
   rw [KCells_at hBs]
   xrun hk stops ["infer_body__ret", "infer_body__binders"]
@@ -1305,7 +1305,7 @@ theorem r_lamio {k : Nat} (hk : XInfixAt F2.Prove.F7.InferBody.code k) (n : Nat)
   case hn => exact Nat.le_trans hP4 hφt
   case htop => exact Nat.le_trans hP4 hφt
   case hlo => exact hslack
-  case hneed => show y.lo.toNat + np + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show y.lo.toNat + np + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hacc.of_geom hG4
   case hxacc => trivial
   case harea => exact harea8

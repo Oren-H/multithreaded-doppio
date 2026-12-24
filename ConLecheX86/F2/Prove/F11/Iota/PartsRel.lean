@@ -102,33 +102,33 @@ theorem r_entry {k : Nat} (hk : XInfixAt IotaPartsRel.code k) (L : EnvLink T.V) 
       ⟨hus', hus⟩, hcvl⟩, hrep, hφt, hlim, hneed, hroom⟩, hslot⟩ := id hargs
   obtain ⟨hka, hra, ⟨hxa, hpxa⟩, harea⟩ := id hacc
   have hneed' : a.lo.toNat + (48 + (80 + nd)) ≤ s.regs.rsp.toBitVec.toNat := hneed
-  have h48 : a.lo.toNat + 48 ≤ s.regs.rsp.toBitVec.toNat := by omega
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by omega)
-  rw [split40 (show a.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat by omega)]
-  have hw64 : 8 * a.a.ws.length ≤ 2 ^ 64 := by omega
-  have hpw64 : 8 * a.a.pws.length ≤ 2 ^ 64 := by omega
+  have h48 : a.lo.toNat + 48 ≤ s.regs.rsp.toBitVec.toNat := by lia
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by lia)
+  rw [split40 (show a.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat by lia)]
+  have hw64 : 8 * a.a.ws.length ≤ 2 ^ 64 := by lia
+  have hpw64 : 8 * a.a.pws.length ≤ 2 ^ 64 := by lia
   have hRQ' : SegRec a.a.base a.a.ws a.a.Q' 9 := hP'.1
   have hRQ : SegRec a.a.base a.a.ws a.a.Q 9 := hP.1
   have k16' : (s.regs.rdx.toBitVec + 16#64 - a.a.base).toNat = a.a.Q' - a.a.base.toNat + 16 :=
-    ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_off hRQ' hw64 hdx (by omega)
+    ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_off hRQ' hw64 hdx (by lia)
   have k24' : (s.regs.rdx.toBitVec + 24#64 - a.a.base).toNat = a.a.Q' - a.a.base.toNat + 24 :=
-    ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_off hRQ' hw64 hdx (by omega)
+    ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_off hRQ' hw64 hdx (by lia)
   have k16 : (s.regs.rcx.toBitVec + 16#64 - a.a.base).toNat = a.a.Q - a.a.base.toNat + 16 :=
-    ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_off hRQ hw64 hcx (by omega)
+    ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_off hRQ hw64 hcx (by lia)
   have k24 : (s.regs.rcx.toBitVec + 24#64 - a.a.base).toNat = a.a.Q - a.a.base.toNat + 24 :=
-    ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_off hRQ hw64 hcx (by omega)
-  have al16' : (a.a.Q' - a.a.base.toNat + 16) % 8 = 0 := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_al hb8 hRQ' (by omega)
-  have al24' : (a.a.Q' - a.a.base.toNat + 24) % 8 = 0 := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_al hb8 hRQ' (by omega)
-  have al16 : (a.a.Q - a.a.base.toNat + 16) % 8 = 0 := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_al hb8 hRQ (by omega)
-  have al24 : (a.a.Q - a.a.base.toNat + 24) % 8 = 0 := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_al hb8 hRQ (by omega)
-  have in16' : (a.a.Q' - a.a.base.toNat + 16) / 8 < a.a.ws.length := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_in hRQ' (by omega)
-  have in24' : (a.a.Q' - a.a.base.toNat + 24) / 8 < a.a.ws.length := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_in hRQ' (by omega)
-  have in16 : (a.a.Q - a.a.base.toNat + 16) / 8 < a.a.ws.length := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_in hRQ (by omega)
-  have in24 : (a.a.Q - a.a.base.toNat + 24) / 8 < a.a.ws.length := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_in hRQ (by omega)
-  have rd16' : RdOK (s.regs.rdx.toBitVec + 16#64) 8 := RdOK.within hxa (by rw [k16']; omega)
-  have rd24' : RdOK (s.regs.rdx.toBitVec + 24#64) 8 := RdOK.within hxa (by rw [k24']; omega)
-  have rd16 : RdOK (s.regs.rcx.toBitVec + 16#64) 8 := RdOK.within hxa (by rw [k16]; omega)
-  have rd24 : RdOK (s.regs.rcx.toBitVec + 24#64) 8 := RdOK.within hxa (by rw [k24]; omega)
+    ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_off hRQ hw64 hcx (by lia)
+  have al16' : (a.a.Q' - a.a.base.toNat + 16) % 8 = 0 := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_al hb8 hRQ' (by lia)
+  have al24' : (a.a.Q' - a.a.base.toNat + 24) % 8 = 0 := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_al hb8 hRQ' (by lia)
+  have al16 : (a.a.Q - a.a.base.toNat + 16) % 8 = 0 := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_al hb8 hRQ (by lia)
+  have al24 : (a.a.Q - a.a.base.toNat + 24) % 8 = 0 := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_al hb8 hRQ (by lia)
+  have in16' : (a.a.Q' - a.a.base.toNat + 16) / 8 < a.a.ws.length := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_in hRQ' (by lia)
+  have in24' : (a.a.Q' - a.a.base.toNat + 24) / 8 < a.a.ws.length := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_in hRQ' (by lia)
+  have in16 : (a.a.Q - a.a.base.toNat + 16) / 8 < a.a.ws.length := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_in hRQ (by lia)
+  have in24 : (a.a.Q - a.a.base.toNat + 24) / 8 < a.a.ws.length := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_in hRQ (by lia)
+  have rd16' : RdOK (s.regs.rdx.toBitVec + 16#64) 8 := RdOK.within hxa (by rw [k16']; lia)
+  have rd24' : RdOK (s.regs.rdx.toBitVec + 24#64) 8 := RdOK.within hxa (by rw [k24']; lia)
+  have rd16 : RdOK (s.regs.rcx.toBitVec + 16#64) 8 := RdOK.within hxa (by rw [k16]; lia)
+  have rd24 : RdOK (s.regs.rcx.toBitVec + 24#64) 8 := RdOK.within hxa (by rw [k24]; lia)
   xstep 11
   refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (seg_rd (a := a.a.base) (ws := a.a.ws)
     (ea := s.regs.rdx.toBitVec + 16#64) (by xent) k16' al16' in16') rd16')) WrM.reg64 ?_
@@ -148,29 +148,29 @@ theorem r_entry {k : Nat} (hk : XInfixAt IotaPartsRel.code k) (L : EnvLink T.V) 
   have nI : a.a.p.idx.length < 2 ^ 60 := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.seg_len_lt sgI hwl
   have vI' : (a.a.ws.getD ((s.regs.rdx.toBitVec + 16#64 - a.a.base).toNat / 8) 0#64).toNat =
       segW a.a.base a.a.ws (a.a.Q' + 16) := by
-    rw [k16']; exact ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_val hb8 hRQ' (by omega)
+    rw [k16']; exact ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_val hb8 hRQ' (by lia)
   have vI : (a.a.ws.getD ((s.regs.rcx.toBitVec + 16#64 - a.a.base).toNat / 8) 0#64).toNat =
       segW a.a.base a.a.ws (a.a.Q + 16) := by
-    rw [k16]; exact ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_val hb8 hRQ (by omega)
+    rw [k16]; exact ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_val hb8 hRQ (by lia)
   have lI' : a.a.ws.getD ((s.regs.rdx.toBitVec + 24#64 - a.a.base).toNat / 8) 0#64 =
       BitVec.ofNat 64 a.a.p'.idx.length := by
     apply BitVec.eq_of_toNat_eq
-    rw [k24', ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_val hb8 hRQ' (by omega), hP'.2.2.2.1, BitVec.toNat_ofNat,
-      Nat.mod_eq_of_lt (by omega)]
+    rw [k24', ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_val hb8 hRQ' (by lia), hP'.2.2.2.1, BitVec.toNat_ofNat,
+      Nat.mod_eq_of_lt (by lia)]
   have lI : a.a.ws.getD ((s.regs.rcx.toBitVec + 24#64 - a.a.base).toNat / 8) 0#64 =
       BitVec.ofNat 64 a.a.p.idx.length := by
     apply BitVec.eq_of_toNat_eq
-    rw [k24, ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_val hb8 hRQ (by omega), hP.2.2.2.1, BitVec.toNat_ofNat,
-      Nat.mod_eq_of_lt (by omega)]
+    rw [k24, ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_val hb8 hRQ (by lia), hP.2.2.2.1, BitVec.toNat_ofNat,
+      Nat.mod_eq_of_lt (by lia)]
   have hlo40 : s.regs.rsp.toBitVec - 40#64 -
       BitVec.ofNat 64 ((s.regs.rsp.toBitVec - 40#64).toNat - a.lo.toNat) = a.lo := by
     apply BitVec.eq_of_toNat_eq
-    rw [BitVec.toNat_sub, BitVec.toNat_ofNat, toNat_sub_k (by decide) (by omega)]
+    rw [BitVec.toNat_sub, BitVec.toNat_ofNat, toNat_sub_k (by decide) (by lia)]
     have := s.regs.rsp.toBitVec.isLt
     have := a.lo.isLt
-    omega
+    lia
   have hr40 : (s.regs.rsp.toBitVec - 40#64).toNat = s.regs.rsp.toBitVec.toNat - 40 :=
-    toNat_sub_k (by decide) (by omega)
+    toNat_sub_k (by decide) (by lia)
   xcallRe (LpsSeg.seg_meets hlps) with
     (⟨a.a.base, a.a.ws,
       a.a.ws.getD ((s.regs.rdx.toBitVec + 16#64 - a.a.base).toNat / 8) 0#64,
@@ -178,13 +178,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt IotaPartsRel.code k) (L : EnvLink T.V) 
       a.a.ws.getD ((s.regs.rcx.toBitVec + 16#64 - a.a.base).toNat / 8) 0#64,
       ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.segIx a.a.base (segW a.a.base a.a.ws (a.a.Q + 16)) a.a.p.idx, a.a.p.idx.length⟩ : LpsSeg.LS)
   case room => exact (s.regs.rsp.toBitVec - 40#64).toNat - a.lo.toNat
-  case hroom => rw [hr40]; omega
-  case hD => have := s.regs.rsp.toBitVec.isLt; rw [hr40]; omega
+  case hroom => rw [hr40]; lia
+  case hD => have := s.regs.rsp.toBitVec.isLt; rw [hr40]; lia
   case hmem =>
     simp only [Reg64s.get64, LpsSeg.segC, lendC, sepConj_emp]
     rw [hlo40]
     xent
-  case hal => show (s.regs.rsp.toBitVec - 40#64).toNat % 16 = 0; rw [hr40]; omega
+  case hal => show (s.regs.rsp.toBitVec - 40#64).toNat % 16 = 0; rw [hr40]; lia
   case hdf => exact hdf
   case hargs =>
     exact ⟨rfl, lI', rfl, lI, fun h => ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.segIx_addr sgI' hb8 hw64 vI' h,
@@ -193,8 +193,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt IotaPartsRel.code k) (L : EnvLink T.V) 
   case hacc =>
     exact ⟨ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.segIx_rd sgI' hb8 hw64 vI' hxa, ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.segIx_rd sgI hb8 hw64 vI hxa⟩
   case hstk =>
-    have hb := (harea.below (n := 48) (by omega)).guard (slack := 0) (by
-      rw [toNat_sub_k (by decide) (by omega)]; omega)
+    have hb := (harea.below (n := 48) (by lia)).guard (slack := 0) (by
+      rw [toNat_sub_k (by decide) (by lia)]; lia)
     simp only [Reg64s.get64]
     rwa [show s.regs.rsp.toBitVec - 40#64 - 8 = s.regs.rsp.toBitVec - BitVec.ofNat 64 48 from sub40_sub8 _]
   case hend => intro ra' a' s' he hm'; exact he.elim
@@ -205,21 +205,21 @@ theorem r_entry {k : Nat} (hk : XInfixAt IotaPartsRel.code k) (L : EnvLink T.V) 
     have hvI := congrArg BitVec.toNat hrax1
     rw [ite_toNat] at hvI
     have k32' : (s.regs.rdx.toBitVec + 32#64 - a.a.base).toNat = a.a.Q' - a.a.base.toNat + 32 :=
-      ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_off hRQ' hw64 hdx (by omega)
+      ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_off hRQ' hw64 hdx (by lia)
     have k32 : (s.regs.rcx.toBitVec + 32#64 - a.a.base).toNat = a.a.Q - a.a.base.toNat + 32 :=
-      ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_off hRQ hw64 hcx (by omega)
-    have al32' : (a.a.Q' - a.a.base.toNat + 32) % 8 = 0 := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_al hb8 hRQ' (by omega)
-    have al32 : (a.a.Q - a.a.base.toNat + 32) % 8 = 0 := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_al hb8 hRQ (by omega)
-    have in32' : (a.a.Q' - a.a.base.toNat + 32) / 8 < a.a.ws.length := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_in hRQ' (by omega)
-    have in32 : (a.a.Q - a.a.base.toNat + 32) / 8 < a.a.ws.length := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_in hRQ (by omega)
-    have rd32' : RdOK (s.regs.rdx.toBitVec + 32#64) 8 := RdOK.within hxa (by rw [k32']; omega)
-    have rd32 : RdOK (s.regs.rcx.toBitVec + 32#64) 8 := RdOK.within hxa (by rw [k32]; omega)
-    have rd32'4 : RdOK (s.regs.rdx.toBitVec + 32#64) 4 := RdOK.within hxa (by rw [k32']; omega)
-    have rd324 : RdOK (s.regs.rcx.toBitVec + 32#64) 4 := RdOK.within hxa (by rw [k32]; omega)
+      ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_off hRQ hw64 hcx (by lia)
+    have al32' : (a.a.Q' - a.a.base.toNat + 32) % 8 = 0 := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_al hb8 hRQ' (by lia)
+    have al32 : (a.a.Q - a.a.base.toNat + 32) % 8 = 0 := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_al hb8 hRQ (by lia)
+    have in32' : (a.a.Q' - a.a.base.toNat + 32) / 8 < a.a.ws.length := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_in hRQ' (by lia)
+    have in32 : (a.a.Q - a.a.base.toNat + 32) / 8 < a.a.ws.length := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_in hRQ (by lia)
+    have rd32' : RdOK (s.regs.rdx.toBitVec + 32#64) 8 := RdOK.within hxa (by rw [k32']; lia)
+    have rd32 : RdOK (s.regs.rcx.toBitVec + 32#64) 8 := RdOK.within hxa (by rw [k32]; lia)
+    have rd32'4 : RdOK (s.regs.rdx.toBitVec + 32#64) 4 := RdOK.within hxa (by rw [k32']; lia)
+    have rd324 : RdOK (s.regs.rcx.toBitVec + 32#64) 4 := RdOK.within hxa (by rw [k32]; lia)
     have vU' : (a.a.ws.getD ((s.regs.rdx.toBitVec + 32#64 - a.a.base).toNat / 8) 0#64).toNat = a.a.p'.us := by
-      rw [k32', ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_val hb8 hRQ' (by omega), hP'.2.2.2.2.2.1]
+      rw [k32', ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_val hb8 hRQ' (by lia), hP'.2.2.2.2.2.1]
     have vU : (a.a.ws.getD ((s.regs.rcx.toBitVec + 32#64 - a.a.base).toNat / 8) 0#64).toNat = a.a.p.us := by
-      rw [k32, ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_val hb8 hRQ (by omega), hP.2.2.2.2.2.1]
+      rw [k32, ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_val hb8 hRQ (by lia), hP.2.2.2.2.2.1]
     xstep 2
     rotate_left 1
     ·
@@ -230,25 +230,25 @@ theorem r_entry {k : Nat} (hk : XInfixAt IotaPartsRel.code k) (L : EnvLink T.V) 
           | exact decide_eq_true hieq
       clear hvI hrax1
       have k40' : (s.regs.rdx.toBitVec + 40#64 - a.a.base).toNat = a.a.Q' - a.a.base.toNat + 40 :=
-        ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_off hRQ' hw64 hdx (by omega)
+        ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_off hRQ' hw64 hdx (by lia)
       have k48' : (s.regs.rdx.toBitVec + 48#64 - a.a.base).toNat = a.a.Q' - a.a.base.toNat + 48 :=
-        ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_off hRQ' hw64 hdx (by omega)
+        ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_off hRQ' hw64 hdx (by lia)
       have k40 : (s.regs.rcx.toBitVec + 40#64 - a.a.base).toNat = a.a.Q - a.a.base.toNat + 40 :=
-        ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_off hRQ hw64 hcx (by omega)
+        ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_off hRQ hw64 hcx (by lia)
       have k48 : (s.regs.rcx.toBitVec + 48#64 - a.a.base).toNat = a.a.Q - a.a.base.toNat + 48 :=
-        ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_off hRQ hw64 hcx (by omega)
-      have al40' : (a.a.Q' - a.a.base.toNat + 40) % 8 = 0 := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_al hb8 hRQ' (by omega)
-      have al48' : (a.a.Q' - a.a.base.toNat + 48) % 8 = 0 := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_al hb8 hRQ' (by omega)
-      have al40 : (a.a.Q - a.a.base.toNat + 40) % 8 = 0 := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_al hb8 hRQ (by omega)
-      have al48 : (a.a.Q - a.a.base.toNat + 48) % 8 = 0 := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_al hb8 hRQ (by omega)
-      have in40' : (a.a.Q' - a.a.base.toNat + 40) / 8 < a.a.ws.length := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_in hRQ' (by omega)
-      have in48' : (a.a.Q' - a.a.base.toNat + 48) / 8 < a.a.ws.length := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_in hRQ' (by omega)
-      have in40 : (a.a.Q - a.a.base.toNat + 40) / 8 < a.a.ws.length := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_in hRQ (by omega)
-      have in48 : (a.a.Q - a.a.base.toNat + 48) / 8 < a.a.ws.length := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_in hRQ (by omega)
-      have rd40' : RdOK (s.regs.rdx.toBitVec + 40#64) 8 := RdOK.within hxa (by rw [k40']; omega)
-      have rd48' : RdOK (s.regs.rdx.toBitVec + 48#64) 8 := RdOK.within hxa (by rw [k48']; omega)
-      have rd40 : RdOK (s.regs.rcx.toBitVec + 40#64) 8 := RdOK.within hxa (by rw [k40]; omega)
-      have rd48 : RdOK (s.regs.rcx.toBitVec + 48#64) 8 := RdOK.within hxa (by rw [k48]; omega)
+        ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_off hRQ hw64 hcx (by lia)
+      have al40' : (a.a.Q' - a.a.base.toNat + 40) % 8 = 0 := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_al hb8 hRQ' (by lia)
+      have al48' : (a.a.Q' - a.a.base.toNat + 48) % 8 = 0 := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_al hb8 hRQ' (by lia)
+      have al40 : (a.a.Q - a.a.base.toNat + 40) % 8 = 0 := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_al hb8 hRQ (by lia)
+      have al48 : (a.a.Q - a.a.base.toNat + 48) % 8 = 0 := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_al hb8 hRQ (by lia)
+      have in40' : (a.a.Q' - a.a.base.toNat + 40) / 8 < a.a.ws.length := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_in hRQ' (by lia)
+      have in48' : (a.a.Q' - a.a.base.toNat + 48) / 8 < a.a.ws.length := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_in hRQ' (by lia)
+      have in40 : (a.a.Q - a.a.base.toNat + 40) / 8 < a.a.ws.length := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_in hRQ (by lia)
+      have in48 : (a.a.Q - a.a.base.toNat + 48) / 8 < a.a.ws.length := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_in hRQ (by lia)
+      have rd40' : RdOK (s.regs.rdx.toBitVec + 40#64) 8 := RdOK.within hxa (by rw [k40']; lia)
+      have rd48' : RdOK (s.regs.rdx.toBitVec + 48#64) 8 := RdOK.within hxa (by rw [k48']; lia)
+      have rd40 : RdOK (s.regs.rcx.toBitVec + 40#64) 8 := RdOK.within hxa (by rw [k40]; lia)
+      have rd48 : RdOK (s.regs.rcx.toBitVec + 48#64) 8 := RdOK.within hxa (by rw [k48]; lia)
       have sgP' : SegList a.a.pbase a.a.pws (segW a.a.base a.a.ws (a.a.Q' + 40)) a.a.p'.params :=
         hP'.2.2.2.2.2.2.2.1
       have sgP : SegList a.a.base a.a.ws (segW a.a.base a.a.ws (a.a.Q + 40)) a.a.p.params :=
@@ -257,20 +257,20 @@ theorem r_entry {k : Nat} (hk : XInfixAt IotaPartsRel.code k) (L : EnvLink T.V) 
       have nP : a.a.p.params.length < 2 ^ 60 := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.seg_len_lt sgP hwl
       have vP' : (a.a.ws.getD ((s.regs.rdx.toBitVec + 40#64 - a.a.base).toNat / 8) 0#64).toNat =
           segW a.a.base a.a.ws (a.a.Q' + 40) := by
-        rw [k40']; exact ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_val hb8 hRQ' (by omega)
+        rw [k40']; exact ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_val hb8 hRQ' (by lia)
       have vP : (a.a.ws.getD ((s.regs.rcx.toBitVec + 40#64 - a.a.base).toNat / 8) 0#64).toNat =
           segW a.a.base a.a.ws (a.a.Q + 40) := by
-        rw [k40]; exact ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_val hb8 hRQ (by omega)
+        rw [k40]; exact ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_val hb8 hRQ (by lia)
       have lP' : a.a.ws.getD ((s.regs.rdx.toBitVec + 48#64 - a.a.base).toNat / 8) 0#64 =
           BitVec.ofNat 64 a.a.p'.params.length := by
         apply BitVec.eq_of_toNat_eq
-        rw [k48', ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_val hb8 hRQ' (by omega), hP'.2.2.2.2.2.2.1, BitVec.toNat_ofNat,
-          Nat.mod_eq_of_lt (by omega)]
+        rw [k48', ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_val hb8 hRQ' (by lia), hP'.2.2.2.2.2.2.1, BitVec.toNat_ofNat,
+          Nat.mod_eq_of_lt (by lia)]
       have lP : a.a.ws.getD ((s.regs.rcx.toBitVec + 48#64 - a.a.base).toNat / 8) 0#64 =
           BitVec.ofNat 64 a.a.p.params.length := by
         apply BitVec.eq_of_toNat_eq
-        rw [k48, ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_val hb8 hRQ (by omega), hP.2.2.2.2.2.2.1, BitVec.toNat_ofNat,
-          Nat.mod_eq_of_lt (by omega)]
+        rw [k48, ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_val hb8 hRQ (by lia), hP.2.2.2.2.2.2.1, BitVec.toNat_ofNat,
+          Nat.mod_eq_of_lt (by lia)]
       simp only [LpsSeg.segC, lendC, sepConj_emp]
       refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (seg_rd32 (a := a.a.base) (ws := a.a.ws)
         (ea := s.regs.rdx.toBitVec + 32#64) (by xent) k32' al32' in32') rd32'4)) WrM.reg32 ?_
@@ -290,7 +290,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt IotaPartsRel.code k) (L : EnvLink T.V) 
         refine pr_ret T (s.regs.rsp.toBitVec - 40#64) false a.σ a.x a.φ a.rt
           (by rw [← hsp, sub40_add40]) (by rw [sub40_add48]) (by first | rfl | exact hdf | assumption)
           ⟨hsaved.1, hsaved.2.1, hsaved.2.2.1, hsaved.2.2.2.1, hsaved.2.2.2.2.1, hsaved.2.2.2.2.2⟩
-          hkept (by rw [← hsp]; omega)
+          hkept (by rw [← hsp]; lia)
           (ConLecheX86.F2.Prove.F11.Iota.PartsRelM.ipr_us hbeqI hbeqU a.σ) rfl hrep (ConLecheX86.F2.Prove.F11.IGeom.refl T _) hka
           (Store.Ext.refl _) (Nat.le_refl _) (fun _ _ _ => rfl) (Nat.le_refl _) hroom rfl
           (w1 := s.regs.rbx.toBitVec) (w2 := s.regs.rbp.toBitVec) (w3 := s.regs.r12.toBitVec)
@@ -331,14 +331,14 @@ theorem r_entry {k : Nat} (hk : XInfixAt IotaPartsRel.code k) (L : EnvLink T.V) 
             ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.segIx a.a.base (segW a.a.base a.a.ws (a.a.Q + 40)) a.a.p.params,
             a.a.p.params.length⟩ : LpsSeg.LS2)
         case room => exact (s.regs.rsp.toBitVec - 40#64).toNat - a.lo.toNat
-        case hroom => rw [hr40]; omega
-        case hD => have := s.regs.rsp.toBitVec.isLt; rw [hr40]; omega
+        case hroom => rw [hr40]; lia
+        case hD => have := s.regs.rsp.toBitVec.isLt; rw [hr40]; lia
         case hmem =>
           simp only [Reg64s.get64, LpsSeg.segC2, lendC, sepConj_emp]
           first
             | xent
             | (rw [hlo40]; xent)
-        case hal => show (s.regs.rsp.toBitVec - 40#64).toNat % 16 = 0; rw [hr40]; omega
+        case hal => show (s.regs.rsp.toBitVec - 40#64).toNat % 16 = 0; rw [hr40]; lia
         case hdf => first | rfl | exact hdf | assumption
         case hargs =>
           exact ⟨rfl, lP', rfl, lP, fun h => ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.segIx_addr sgP' hpb8 hpw64 vP' h,
@@ -347,8 +347,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt IotaPartsRel.code k) (L : EnvLink T.V) 
         case hacc =>
           exact ⟨ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.segIx_rd sgP' hpb8 hpw64 vP' hpxa, ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.segIx_rd sgP hb8 hw64 vP hxa⟩
         case hstk =>
-          have hb := (harea.below (n := 48) (by omega)).guard (slack := 0) (by
-            rw [toNat_sub_k (by decide) (by omega)]; omega)
+          have hb := (harea.below (n := 48) (by lia)).guard (slack := 0) (by
+            rw [toNat_sub_k (by decide) (by lia)]; lia)
           simp only [Reg64s.get64]
           rwa [show s.regs.rsp.toBitVec - 40#64 - 8 = s.regs.rsp.toBitVec - BitVec.ofNat 64 48
             from sub40_sub8 _]
@@ -374,7 +374,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt IotaPartsRel.code k) (L : EnvLink T.V) 
             refine pr_ret T (s.regs.rsp.toBitVec - 40#64) false a.σ a.x a.φ a.rt
               (by rw [← hsp, sub40_add40]) (by rw [sub40_add48]) (by first | rfl | exact hdf | assumption)
               ⟨hsaved.1, hsaved.2.1, hsaved.2.2.1, hsaved.2.2.2.1, hsaved.2.2.2.2.1, hsaved.2.2.2.2.2⟩
-              hkept (by rw [← hsp]; omega)
+              hkept (by rw [← hsp]; lia)
               (ConLecheX86.F2.Prove.F11.Iota.PartsRelM.ipr_par hbeqI hbeqU hbeqP a.σ) rfl hrep (ConLecheX86.F2.Prove.F11.IGeom.refl T _) hka
               (Store.Ext.refl _) (Nat.le_refl _) (fun _ _ _ => rfl) (Nat.le_refl _) hroom rfl
               (w1 := s.regs.rbx.toBitVec) (w2 := s.regs.rbp.toBitVec) (w3 := s.regs.r12.toBitVec)
@@ -398,25 +398,25 @@ theorem r_entry {k : Nat} (hk : XInfixAt IotaPartsRel.code k) (L : EnvLink T.V) 
             have k0z : (s.regs.rcx.toBitVec - a.a.base).toNat = a.a.Q - a.a.base.toNat :=
               ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_off0 hRQ hw64 hcx
             have k8' : (s.regs.rdx.toBitVec + 8#64 - a.a.base).toNat = a.a.Q' - a.a.base.toNat + 8 :=
-              ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_off hRQ' hw64 hdx (by omega)
+              ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_off hRQ' hw64 hdx (by lia)
             have k8 : (s.regs.rcx.toBitVec + 8#64 - a.a.base).toNat = a.a.Q - a.a.base.toNat + 8 :=
-              ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_off hRQ hw64 hcx (by omega)
+              ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_off hRQ hw64 hcx (by lia)
             have al0' : (a.a.Q' - a.a.base.toNat) % 8 = 0 := by
-              obtain ⟨hba1, hal1, -⟩ := hRQ'; omega
+              obtain ⟨hba1, hal1, -⟩ := hRQ'; lia
             have al0 : (a.a.Q - a.a.base.toNat) % 8 = 0 := by
-              obtain ⟨hba1, hal1, -⟩ := hRQ; omega
-            have al8' : (a.a.Q' - a.a.base.toNat + 8) % 8 = 0 := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_al hb8 hRQ' (by omega)
-            have al8 : (a.a.Q - a.a.base.toNat + 8) % 8 = 0 := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_al hb8 hRQ (by omega)
+              obtain ⟨hba1, hal1, -⟩ := hRQ; lia
+            have al8' : (a.a.Q' - a.a.base.toNat + 8) % 8 = 0 := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_al hb8 hRQ' (by lia)
+            have al8 : (a.a.Q - a.a.base.toNat + 8) % 8 = 0 := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_al hb8 hRQ (by lia)
             have in0' : (a.a.Q' - a.a.base.toNat) / 8 < a.a.ws.length := by
-              obtain ⟨hba1, -, hin1⟩ := hRQ'; omega
+              obtain ⟨hba1, -, hin1⟩ := hRQ'; lia
             have in0 : (a.a.Q - a.a.base.toNat) / 8 < a.a.ws.length := by
-              obtain ⟨hba1, -, hin1⟩ := hRQ; omega
-            have in8' : (a.a.Q' - a.a.base.toNat + 8) / 8 < a.a.ws.length := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_in hRQ' (by omega)
-            have in8 : (a.a.Q - a.a.base.toNat + 8) / 8 < a.a.ws.length := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_in hRQ (by omega)
-            have rd0' : RdOK s.regs.rdx.toBitVec 8 := RdOK.within hxa (by rw [k0'z]; omega)
-            have rd0 : RdOK s.regs.rcx.toBitVec 8 := RdOK.within hxa (by rw [k0z]; omega)
-            have rd8' : RdOK (s.regs.rdx.toBitVec + 8#64) 8 := RdOK.within hxa (by rw [k8']; omega)
-            have rd8 : RdOK (s.regs.rcx.toBitVec + 8#64) 8 := RdOK.within hxa (by rw [k8]; omega)
+              obtain ⟨hba1, -, hin1⟩ := hRQ; lia
+            have in8' : (a.a.Q' - a.a.base.toNat + 8) / 8 < a.a.ws.length := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_in hRQ' (by lia)
+            have in8 : (a.a.Q - a.a.base.toNat + 8) / 8 < a.a.ws.length := ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_in hRQ (by lia)
+            have rd0' : RdOK s.regs.rdx.toBitVec 8 := RdOK.within hxa (by rw [k0'z]; lia)
+            have rd0 : RdOK s.regs.rcx.toBitVec 8 := RdOK.within hxa (by rw [k0z]; lia)
+            have rd8' : RdOK (s.regs.rdx.toBitVec + 8#64) 8 := RdOK.within hxa (by rw [k8']; lia)
+            have rd8 : RdOK (s.regs.rcx.toBitVec + 8#64) 8 := RdOK.within hxa (by rw [k8]; lia)
             have sgF' : SegList a.a.base a.a.ws (segW a.a.base a.a.ws a.a.Q') a.a.p'.fieldDoms := hP'.2.2.1
             have sgF : SegList a.a.base a.a.ws (segW a.a.base a.a.ws a.a.Q) a.a.p.fieldDoms := hP.2.2.1
             have vF' : (a.a.ws.getD ((s.regs.rdx.toBitVec - a.a.base).toNat / 8) 0#64).toNat =
@@ -425,10 +425,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt IotaPartsRel.code k) (L : EnvLink T.V) 
                 segW a.a.base a.a.ws a.a.Q := by rw [k0z]; rfl
             have lF' : (a.a.ws.getD ((s.regs.rdx.toBitVec + 8#64 - a.a.base).toNat / 8) 0#64).toNat =
                 a.a.p'.fieldDoms.length := by
-              rw [k8', ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_val hb8 hRQ' (by omega), hP'.2.1]
+              rw [k8', ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_val hb8 hRQ' (by lia), hP'.2.1]
             have lF : (a.a.ws.getD ((s.regs.rcx.toBitVec + 8#64 - a.a.base).toNat / 8) 0#64).toNat =
                 a.a.p.fieldDoms.length := by
-              rw [k8, ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_val hb8 hRQ (by omega), hP.2.1]
+              rw [k8, ConLecheX86.F2.Prove.F11.Iota.PartsRelRec.rec_val hb8 hRQ (by lia), hP.2.1]
             simp only [LpsSeg.segC2, lendC, sepConj_emp]
             xstep
             xcallKW hll with (⟨a.S, a.B, a.fe, a.x, a.σ, a.φ, a.lo, a.lim, a.rb, a.rt, a.rl,
@@ -448,20 +448,20 @@ theorem r_entry {k : Nat} (hk : XInfixAt IotaPartsRel.code k) (L : EnvLink T.V) 
             case hlo => exact hlim
             case hneed =>
               show a.lo.toNat + (48 + 0) + 8 ≤ (s.regs.rsp.toBitVec - 40#64).toNat
-              rw [hr40]; omega
+              rw [hr40]; lia
             case hroom => exact hroom
             case hw => trivial
             case hacc => exact hka
             case hracc => exact hra
             case hxacc => exact hxa
             case harea =>
-              have hb := harea.below (n := 48) (by omega)
+              have hb := harea.below (n := 48) (by lia)
               simp only [Reg64s.get64]
               rwa [show s.regs.rsp.toBitVec - 40#64 - 8#64 = s.regs.rsp.toBitVec - BitVec.ofNat 64 48
                 from sub40_sub8 _]
             case hal =>
               show (s.regs.rsp.toBitVec - 40#64).toNat % 16 = 0
-              rw [hr40]; omega
+              rw [hr40]; lia
             case hdf => first | rfl | exact hdf | assumption
             case hend =>
               intro ra' a' s' hg' hm'
@@ -497,7 +497,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt IotaPartsRel.code k) (L : EnvLink T.V) 
                        (by first | rfl | exact hdf | assumption)
                        ⟨hsaved.1, hsaved.2.1, hsaved.2.2.1, hsaved.2.2.2.1, hsaved.2.2.2.2.1,
                          hsaved.2.2.2.2.2⟩
-                       hkept (by rw [← hsp]; omega) hbeqI hbeqU hbeqP hM3 rfl
+                       hkept (by rw [← hsp]; lia) hbeqI hbeqU hbeqP hM3 rfl
                        hrep3 hgeo3 hka3 hext3 hφ3 hext3_pk hrt3 hroom3 henv3
                        (w1 := s.regs.rbx.toBitVec) (w2 := s.regs.rbp.toBitVec) (w3 := s.regs.r12.toBitVec)
                        (w4 := s.regs.r13.toBitVec) (w5 := s.regs.r8.toBitVec) ?_
@@ -535,7 +535,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt IotaPartsRel.code k) (L : EnvLink T.V) 
       refine pr_ret T (s.regs.rsp.toBitVec - 40#64) false a.σ a.x a.φ a.rt
         (by rw [← hsp, sub40_add40]) (by rw [sub40_add48]) (by first | rfl | exact hdf | assumption)
         ⟨hsaved.1, hsaved.2.1, hsaved.2.2.1, hsaved.2.2.2.1, hsaved.2.2.2.2.1, hsaved.2.2.2.2.2⟩
-        hkept (by rw [← hsp]; omega)
+        hkept (by rw [← hsp]; lia)
         (ConLecheX86.F2.Prove.F11.Iota.PartsRelM.ipr_idx hbeq a.σ) rfl hrep (ConLecheX86.F2.Prove.F11.IGeom.refl T _) hka
         (Store.Ext.refl _) (Nat.le_refl _) (fun _ _ _ => rfl) (Nat.le_refl _) hroom rfl
         (w1 := s.regs.rbx.toBitVec) (w2 := s.regs.rbp.toBitVec) (w3 := s.regs.r12.toBitVec)

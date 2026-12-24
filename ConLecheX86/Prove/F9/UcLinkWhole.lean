@@ -18,6 +18,6 @@ theorem hsorry_of_hOKW {fe : EnvV} {st : Store} {hs : List (BitVec 32)} (h : hOK
     HSorry hs fe.wk := by
   refine ⟨?_, (h.wk .sorryAxName).2⟩
   have h24 : 24 < hs.length := (h.wk .sorryAxName).1
-  omega
+  lia
 
 end ConLecheX86.Prove.F9.Uc

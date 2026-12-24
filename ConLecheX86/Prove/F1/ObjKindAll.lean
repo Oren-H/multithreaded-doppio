@@ -17,7 +17,7 @@ theorem final_all {k : Nat} (h1 : 1 ≤ k) (h5 : k ≤ 5) {c : Cells} {o : Nat} 
     (h : decodeMembers (kindOf k).fields kvs 0 (kindOf k).init = .ok (seen, st)) (hm : MembersAt k c o kvs)
     (hreq : seen &&& (kindOf k).req = (kindOf k).req) (hw0 : wn (areaOf k c).W o = seen.toNat) :
     BlockAt k c.LA c.IA c.RA o ((kindOf k).fin st) := by
-  rcases (show k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 by omega) with rfl | rfl | rfl | rfl | rfl
+  rcases (show k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 by lia) with rfl | rfl | rfl | rfl | rfl
   · exact final_ty h hm hreq hw0
   · exact final_ct h hm hreq hw0
   · exact final_rc h hm hreq hw0
@@ -36,6 +36,6 @@ theorem obj_ok {k : Nat} {kvs : List (String × Json)} {seen : UInt32} {st : (ki
 
 /-- The required mask of kind `k` is the descriptor's. -/
 theorem req_tab {k : Nat} (h1 : 1 ≤ k) (h5 : k ≤ 5) : (kindOf k).req.toNat = (Desc.tabOf k).req := by
-  rcases (show k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 by omega) with rfl | rfl | rfl | rfl | rfl <;> rfl
+  rcases (show k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 by lia) with rfl | rfl | rfl | rfl | rfl <;> rfl
 
 end ConLecheX86.Prove.F1.Obj

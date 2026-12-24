@@ -121,13 +121,13 @@ theorem lab_pk {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : MachineS
     have hacc' : KAcc (KView.withEnv W) y.S y.B x' := hacc.of_geom h4
     have hB' : RdOK s.regs.r15.toBitVec (4 * x'.img.us.length) := h15 ▸ hacc'.1.2.1
     have hbn : s.regs.rbx.toBitVec.toNat = g.s.t := by rw [hbx, BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (Nat.lt_trans ht32 (by decide))
-    have hb3 : s.regs.rbx.toBitVec.toNat + 3 < x'.img.us.length := by rw [hbn]; have h9 : (g.s.t : Nat) + 8 ≤ x'.img.us.length := h8'; omega
+    have hb3 : s.regs.rbx.toBitVec.toNat + 3 < x'.img.us.length := by rw [hbn]; have h9 : (g.s.t : Nat) + 8 ≤ x'.img.us.length := h8'; lia
     have hrsp : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 40#64 := h.rsp
     have hdx : (BitVec.setWidth 64 (x'.img.us.getD (s.regs.rbx.toBitVec.toNat + 3) 0#32)).toNat = x := by
       rw [hbn, hu3, BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hx32]; exact Nat.mod_eq_of_lt (Nat.lt_trans hx32 (by decide))
     obtain ⟨-, hx3, -, -, -⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.App.live_facts h3.1 hxl
     have hdb : (BitVec.setWidth 64 (x'.img.us.getD (s.regs.rbx.toBitVec.toNat + 3) 0#32)).toNat < x'.img.us.length := by
-      rw [hdx]; have h9 : (x : Nat) + 3 ≤ x'.img.us.length := hx3; omega
+      rw [hdx]; have h9 : (x : Nat) + 3 ≤ x'.img.us.length := hx3; lia
     have hback : ∀ m, SepProp.Satisfies ((X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec x'.img.us ∗ ConLecheX86.F2.Prove.F7.Infer.Body.App.KRest (KView.withEnv W) y.S s.regs.r15.toBitVec x') ∗
         KnotWords y.S y.lim φ' y.e ∗ memRegion y.lo (s.regs.rsp.toBitVec.toNat - y.lo.toNat) ∗
         (HwC s.regs.rbp.toBitVec { g.w with nt := 0#64 } ∗ AreaC s.regs.rbp.toBitVec g.s.A) ∗ (WFrame ra t ∗ R)) m →

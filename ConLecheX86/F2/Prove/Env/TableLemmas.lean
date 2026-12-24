@@ -20,9 +20,9 @@ theorem EnvRep.off_inj (hr : EnvRep st V img e) {k k' o : Nat} (h1 : e.off[k]? =
   obtain ⟨hk, hk1⟩ := List.getElem?_eq_some_iff.mp h1
   obtain ⟨hk', hk2⟩ := List.getElem?_eq_some_iff.mp h2
   rcases Nat.lt_trichotomy k k' with h | h | h
-  · have := hm k k' hk hk' h; omega
+  · have := hm k k' hk hk' h; lia
   · exact h
-  · have := hm k' k hk' hk h; omega
+  · have := hm k' k hk' hk h; lia
 
 /-- Every base table is the table of a prefix constant `k`; its structure name has the word `off[k] > 0`. -/
 theorem EnvRep.table_mem (hr : EnvRep st V img e) {t : ProjTableH} (ht : t ∈ V.base.tables.toList) :
@@ -44,7 +44,7 @@ theorem findTableV_of_nw_zero (hr : EnvRep st V img e) {T : Handle} (h0 : nw img
     obtain ⟨k, c, o, -, -, -, -, hw, ho⟩ := hr.table_mem ht'
     have hn : t.structName = T := by simpa using hp
     rw [hn, h0] at hw
-    omega
+    lia
   · rfl
 
 /-- No overlay constant has a name whose word is not 0. -/
@@ -53,7 +53,7 @@ theorem EnvRep.ovl_nw (hr : EnvRep st V img e) {c : CInfoH} (hc : c ∈ V.ovl) :
   obtain ⟨j, hj, hjc⟩ := List.getElem_of_mem hc'
   have hj' : V.ovl.reverse[j]? = some c := by rw [List.getElem?_eq_getElem hj, hjc]
   have hjn : j < e.n := by
-    have := hr.ovl_len; rw [List.length_reverse] at hj; omega
+    have := hr.ovl_len; rw [List.length_reverse] at hj; lia
   have hok := hr.ovl j c hj'
   have hname : entName e j = c.cv.name := hok.2.1
   rw [← hname]
@@ -158,7 +158,7 @@ theorem nw_eqU (us : List (BitVec 32)) (n : Nat) : nw us n = (us.getD (n + 4) 0#
   have hu : us.getD (n + 4) 0 = us.getD (n + 4) 0#32 := rfl
   rw [BitVec.toNat_append, ← Nat.shiftLeft_add_eq_or_of_lt (us.getD (n + 4) 0).isLt, Nat.shiftLeft_eq, hu]
   have h1 := (us.getD (n + 4) 0#32).isLt
-  omega
+  lia
 
 theorem nw_ltU (us : List (BitVec 32)) (n : Nat) : nw us n < 2 ^ 32 := by
   rw [nw_eqU]; exact (us.getD (n + 4) 0#32).isLt

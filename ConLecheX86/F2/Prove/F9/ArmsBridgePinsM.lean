@@ -145,7 +145,7 @@ theorem pc_pre {α β : Type} (sig : PinsB.PSig α) (mN : PinsB.PArgs → α →
     refine ⟨h14, h15, hsr, ⟨himg, henv'.rep, hokv, hpin, hphi, hlo⟩, ?_⟩
     have hn : lo.toNat + calleeNeed ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed'
     show lo.toNat + sig.need ≤ t.noMem.regs.rsp.toBitVec.toNat
-    omega
+    lia
   ·
     obtain ⟨hsa, -, hea, -⟩ := hP.2.1 hA'
     exact ⟨⟨hsa, hea, hA'.1.1.sub 8192 _ hlen⟩, hxa hDA', hSA⟩
@@ -211,7 +211,7 @@ theorem cvA_ok {σ : St L2} {d : DeclImg} {cv : CValH} {k : Nat}
   obtain ⟨n, hn⟩ := Option.isSome_iff_exists.mp hdN
   obtain ⟨ps, hps⟩ := Option.isSome_iff_exists.mp hdn
   obtain ⟨ty, hty⟩ := Option.isSome_iff_exists.mp hte
-  refine ⟨⟨⟨Nat.le_trans hat.1 htop, hat.2.1, hat.2.2⟩, hnw, (show d.bw.length < 2 ^ 58 by omega)⟩, hn32, ht32,
+  refine ⟨⟨⟨Nat.le_trans hat.1 htop, hat.2.1, hat.2.2⟩, hnw, (show d.bw.length < 2 ^ 58 by lia)⟩, hn32, ht32,
     ⟨n, ps, ty⟩, ConLecheX86.Link.decCV_iff.mpr ⟨hn, hps, hty⟩⟩
 
 /-- **`quot_preds_ok`** over the map, under the pin view `hpins`. -/
@@ -285,7 +285,7 @@ theorem litShape_bridge_of (hpins : HPins M (L2 := L2))
   pc_bridge M O L (PinsB.cvSig 32) (fun x a => litShapeOkH x.st a.cv) (regsNLTR (armsWhole M O L))
     (fun x => pureChk ((armsWhole M O L).K.litShapeOkH (stOR (armsWhole M O L) x.σ) (fvxR (armsWhole M O L) x).wk
       x.a.cv) x.σ)
-    (by show (32 : Nat) ≤ 2048; omega) hpins (ghost_nlt M O L hdn hnw hbl (fun _ _ _ => rfl)) h
+    (by show (32 : Nat) ≤ 2048; lia) hpins (ghost_nlt M O L hdn hnw hbl (fun _ _ _ => rfl)) h
 
 /-- **`quot_pin_hit`** over the map, under the pin view and the three facts of the arms' form. -/
 theorem quotPin_bridge_of (hpins : HPins M (L2 := L2))
@@ -296,7 +296,7 @@ theorem quotPin_bridge_of (hpins : HPins M (L2 := L2))
     (quotPinCR (armsWhole M O L)).Meets 0 l :=
   pc_bridge M O L (PinsB.QuotPin.qkSig 112) (fun x a => quotPinHitH x.st a.k a.cv) (regsQNLTR (armsWhole M O L))
     (fun x => pureChk ((armsWhole M O L).K.quotPinHitH (stOR (armsWhole M O L) x.σ) x.a.1 x.a.2.cv) x.σ)
-    (by show (112 : Nat) ≤ 2048; omega) hpins (ghost_qnlt M O L hdn hnw hbl (fun _ _ _ => rfl)) h
+    (by show (112 : Nat) ≤ 2048; lia) hpins (ghost_qnlt M O L hdn hnw hbl (fun _ _ _ => rfl)) h
 
 /-- **`quot_form_ok`** over the map, under the pin view and the three facts of the arms' form. -/
 theorem quotForm_bridge_of (hpins : HPins M (L2 := L2))
@@ -309,7 +309,7 @@ theorem quotForm_bridge_of (hpins : HPins M (L2 := L2))
     (regsQNLTR (armsWhole M O L))
     (fun x => pureChk ((armsWhole M O L).K.quotFormOkH (stOR (armsWhole M O L) x.σ) (fvxR (armsWhole M O L) x).wk
       (fvxR (armsWhole M O L) x) x.a.1 x.a.2.cv) x.σ)
-    (by show (128 : Nat) ≤ 2048; omega) hpins (ghost_qnlt M O L hdn hnw hbl (fun _ _ _ => rfl)) h
+    (by show (128 : Nat) ≤ 2048; lia) hpins (ghost_qnlt M O L hdn hnw hbl (fun _ _ _ => rfl)) h
 
 /-- The pin view of the whole view over the map: `HOKW.bi` (the fourth conjunct of `WholeM.WholeRep M`). -/
 theorem hpinsW : HPins M (L2 := L2) := fun _ _ hr => hr.2.2.2.1.bi

@@ -40,6 +40,13 @@ theorem kDeclKeep_xSeenH (pe : Handle) : KDeclKeep (xSeenH pe) := by
   · rw [store_xPut]
   · exact DeclFlags.refl' _
 
+theorem kDeclKeep_askRangeH (t : Handle) (args : Array Handle) (s i : Nat) : KDeclKeep (askRangeH t args s i) :=
+  kDeclKeep_bind (kDeclKeep_of_stateSame kStateSame_get) (fun _ => kDeclKeep_asksIf (kDeclKeep_Red_instRevRange _ _ _ _ _))
+
+theorem kDeclKeep_askSeenH (pe : Handle) : KDeclKeep (askSeenH pe) := by
+  unfold askSeenH
+  exact kDeclKeep_bind (kDeclKeep_of_stateSame kStateSame_get) (fun _ => kDeclKeep_bind (kDeclKeep_xSeenH pe) (fun _ => kDeclKeep_ite (kDeclKeep_asks (kDeclKeep_pure _)) (kDeclKeep_pure _)))
+
 /-- `constInstH`: the nodes of the level instantiation, and reads. -/
 theorem kDeclKeep_constInstH (fe : EnvV) (h e : Handle) : KDeclKeep (constInstH fe h e) := by
   unfold constInstH
@@ -57,7 +64,7 @@ theorem kDeclKeep_atLevelsH (fe : EnvV) (h t : Handle) : KDeclKeep (atLevelsH fe
   refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_probeConstVal _)) (fun _ => ?_)
   split
   · exact kDeclKeep_pure _
-  · exact kDeclKeep_constInstH _ _ _
+  · exact kDeclKeep_asks (kDeclKeep_constInstH _ _ _)
 
 /-- `partsAtH`: the constant cache's put and nodes (`constValH`), those of `constInstH`, and reads. -/
 theorem kDeclKeep_partsAtH (fe : EnvV) (h : Handle) (na a : Nat) (b f : Handle) : KDeclKeep (partsAtH fe h na a b f) := by
@@ -66,8 +73,8 @@ theorem kDeclKeep_partsAtH (fe : EnvV) (h : Handle) (na a : Nat) (b f : Handle) 
   split
   · exact kDeclKeep_pure _
   · refine kDeclKeep_ite ?_ ?_
-    · exact kDeclKeep_bind (kDeclKeep_constInstH _ _ _) (fun _ => kDeclKeep_pure _)
-    · refine kDeclKeep_bind (kDeclKeep_constValH _ (fun _ _ _ => kDeclKeep_instLevelParamsH _ _ _) _) (fun _ => ?_)
+    · exact kDeclKeep_bind (kDeclKeep_asks (kDeclKeep_constInstH _ _ _)) (fun _ => kDeclKeep_pure _)
+    · refine kDeclKeep_bind (kDeclKeep_asks (kDeclKeep_constValH _ (fun _ _ _ => kDeclKeep_instLevelParamsH _ _ _) _)) (fun _ => ?_)
       refine kDeclKeep_bind (kDeclKeep_peelLamsH _ _) (fun _ => ?_)
       split <;> exact kDeclKeep_pure _
 
@@ -82,6 +89,7 @@ theorem kDeclKeep_projLazyAtH (fe : EnvV) (eager : Bool)
   repeat' (first
     | with_reducible refine kDeclKeep_bind ?_ (fun _ => ?_)
     | with_reducible refine kDeclKeep_ite ?_ ?_
+    | with_reducible refine kDeclKeep_asks ?_
     | with_reducible kleaf
     | with_reducible exact kDeclKeep_of_stateSame (kStateSame_levelsNilQH _)
     | with_reducible exact kDeclKeep_of_stateSame (kStateSame_probeU _ _ _ _)
@@ -91,8 +99,8 @@ theorem kDeclKeep_projLazyAtH (fe : EnvV) (eager : Bool)
     | with_reducible exact kDeclKeep_partsAtH _ _ _ _ _ _
     | with_reducible exact kDeclKeep_peelLamsH _ _
     | with_reducible exact kDeclKeep_reduceProjCoreH _ _ _ _
-    | with_reducible exact kDeclKeep_Red_instRevRange _ _ _ _ _
-    | with_reducible exact kDeclKeep_xSeenH _
+    | with_reducible exact kDeclKeep_askRangeH _ _ _ _
+    | with_reducible exact kDeclKeep_askSeenH _
     | with_reducible exact kDeclKeep_putUM _ _ _ _ _
     | split)
 
@@ -123,13 +131,14 @@ theorem kDeclKeep_whnfCoreStepP {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (eage
   repeat' (first
     | with_reducible refine kDeclKeep_bind ?_ (fun _ => ?_)
     | with_reducible refine kDeclKeep_ite ?_ ?_
+    | with_reducible refine kDeclKeep_asks ?_
     | with_reducible kleaf
     | with_reducible exact hK.whnf _ _
     | with_reducible exact kDeclKeep_of_stateSame (kStateSame_Red_isStuckHead _)
     | with_reducible exact hK.whnfCore _ _ _
     | with_reducible exact kDeclKeep_projLazyH _ _ _ _ _
     | with_reducible exact kDeclKeep_whnfStuckH hK _ _ _ _ _
-    | with_reducible exact kDeclKeep_whnfAppH hK _ _ _ _ _ _
+    | with_reducible exact kDeclKeep_whnfAppH hK _ _ _ _ _ _ _
     | with_reducible exact kDeclKeep_reduceProjCoreH _ _ _ _
     | split)
 
@@ -148,6 +157,7 @@ theorem kDeclKeep_whnfCoreLoopP {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (eage
     repeat' (first
       | with_reducible refine kDeclKeep_bind ?_ (fun _ => ?_)
       | with_reducible refine kDeclKeep_ite ?_ ?_
+      | with_reducible refine kDeclKeep_asks ?_
       | with_reducible kleaf
       | with_reducible exact kDeclKeep_storeChainFH _ _ _ _ _ _
       | with_reducible exact kDeclKeep_of_stateSame (kStateSame_whnfCoreLookupH _ _ _ _)

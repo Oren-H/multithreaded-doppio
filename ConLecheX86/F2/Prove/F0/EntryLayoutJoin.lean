@@ -53,26 +53,26 @@ theorem oldAt_reorder (S : BitVec 64) (old : Nat → BitVec 64) {os os' : List N
 
 theorem ofL_full {L : Nat} (h : W_END ≤ L) : ofL L = full := if_pos h
 
-theorem ofL_small {L : Nat} (h : L < W_END) : ofL L = small L := if_neg (by omega)
+theorem ofL_small {L : Nat} (h : L < W_END) : ofL L = small L := if_neg (by lia)
 
 theorem writesJoinB_F {W : BitVec 64} {inl L : Nat} (h : W_END ≤ L) :
-    writesJoinB (ofL L) W inl L = lF W inl := by
-  simp only [writesJoinB, writesCapM, ofL_full h, if_pos h]
+    writesBaseB (ofL L) W inl L = lF W inl := by
+  simp only [writesBaseB, writesCapM, ofL_full h, if_pos h]
   rfl
 
 theorem writesJoinB_S {W : BitVec 64} {inl L : Nat} (h : L < W_END) :
-    writesJoinB (ofL L) W inl L = lS W inl L := by
-  have h' : ¬ W_END ≤ L := by omega
-  simp only [writesJoinB, writesCapM, ofL_small h, if_neg h']
+    writesBaseB (ofL L) W inl L = lS W inl L := by
+  have h' : ¬ W_END ≤ L := by lia
+  simp only [writesBaseB, writesCapM, ofL_small h, if_neg h']
   rfl
 
 theorem cellsF (S W : BitVec 64) (inl L : Nat) (h : W_END ≤ L) :
-    cellsAt S (writesJoinB (ofL L) W inl L) = cellsAt S (wsT offsF (lF W inl)) := by
+    cellsAt S (writesBaseB (ofL L) W inl L) = cellsAt S (wsT offsF (lF W inl)) := by
   rw [writesJoinB_F h]
   exact cellsAt_reorder S _ _ (by rw [lF_offs]; exact offsJ_permF) (by rw [lF_offs]; exact offsJ_nodup)
 
 theorem cellsS (S W : BitVec 64) (inl L : Nat) (h : L < W_END) :
-    cellsAt S (writesJoinB (ofL L) W inl L) = cellsAt S (wsT offsSm (lS W inl L)) := by
+    cellsAt S (writesBaseB (ofL L) W inl L) = cellsAt S (wsT offsSm (lS W inl L)) := by
   rw [writesJoinB_S h]
   exact cellsAt_reorder S _ _ (by rw [lS_offs]; exact offsJ_permS) (by rw [lS_offs]; exact offsJ_nodup)
 
@@ -304,43 +304,43 @@ theorem readCells_num (S : BitVec 64) (x : Args) :
 
 set_option maxHeartbeats 1600000 in
 theorem entryLayoutJoinC_pre (x : Args2) (t : MachineData) :
-    entryLayoutJoinC.pre x t = (readCells t.regs.r14.toBitVec x.toArgs ∗
-      cellsAt t.regs.r14.toBitVec (offsJoinB.map fun o => (o, x.old o)) ∗
+    entryLayoutBaseC.pre x t = (readCells t.regs.r14.toBitVec x.toArgs ∗
+      cellsAt t.regs.r14.toBitVec (offsBaseB.map fun o => (o, x.old o)) ∗
       u32At t.regs.r14.toBitVec S_OVL_GEN ((x.old S_OVL_GEN).setWidth 32) ∗
       satC t.regs.r14.toBitVec ((x.old S_HSAT).setWidth 32) (x.old S_WN_D1) ∗
       b1Cell x x.oldB1) := by
-  show (_ ∗ cellsAt _ (((writesJoinB _ _ _ _ ++ stepWords).map Prod.fst).map _) ∗ _ ∗ _ ∗ _) = _
+  show (_ ∗ cellsAt _ (((writesBaseB _ _ _ _ ++ stepWords).map Prod.fst).map _) ∗ _ ∗ _ ∗ _) = _
   rw [List.map_append, List.map_append, cellsAt_append]
-  show (_ ∗ (cellsAt _ (offsJoinB.map _) ∗ cellsAt _ [(S_WN_D1, x.old S_WN_D1)]) ∗ _ ∗ _ ∗ _) = _
+  show (_ ∗ (cellsAt _ (offsBaseB.map _) ∗ cellsAt _ [(S_WN_D1, x.old S_WN_D1)]) ∗ _ ∗ _ ∗ _) = _
   unfold satC
   ac_rfl
 
 set_option maxHeartbeats 1600000 in
 theorem entryLayoutJoinC_post (x : Args2) (t s : MachineData) :
-    entryLayoutJoinC.post x t s = (readCells t.regs.r14.toBitVec x.toArgs ∗
-      cellsAt t.regs.r14.toBitVec (writesJoinB (ofL x.L) x.W x.inl x.L) ∗
+    entryLayoutBaseC.post x t s = (readCells t.regs.r14.toBitVec x.toArgs ∗
+      cellsAt t.regs.r14.toBitVec (writesBaseB (ofL x.L) x.W x.inl x.L) ∗
       u32At t.regs.r14.toBitVec S_OVL_GEN (BitVec.ofNat 32 1) ∗
       satC t.regs.r14.toBitVec (BitVec.ofNat 32 HEIGHT_FIELD) 4294967296#64 ∗
       b1Cell x 0#32) := by
-  show (_ ∗ cellsAt _ (writesJoinB _ _ _ _ ++ stepWords) ∗ _ ∗ _ ∗ _) = _
+  show (_ ∗ cellsAt _ (writesBaseB _ _ _ _ ++ stepWords) ∗ _ ∗ _ ∗ _) = _
   rw [cellsAt_append]
   unfold satC stepWords
-  generalize cellsAt t.regs.r14.toBitVec (writesJoinB (ofL x.L) x.W x.inl x.L) = A
+  generalize cellsAt t.regs.r14.toBitVec (writesBaseB (ofL x.L) x.W x.inl x.L) = A
   ac_rfl
 
 def cuts (x : Args2) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut where
   lab | .entry => "entry_layout" | .small => "entry_layout__small"
   pre
     | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
-        entryLayoutJoinC.args x s ∧ entryLayoutJoinC.acc x s ∧ RdOK s.regs.rsp.toBitVec 8
+        entryLayoutBaseC.args x s ∧ entryLayoutBaseC.acc x s ∧ RdOK s.regs.rsp.toBitVec 8
     | .small => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
-        entryLayoutJoinC.args x s ∧ entryLayoutJoinC.acc x s ∧ RdOK s.regs.rsp.toBitVec 8 ∧
+        entryLayoutBaseC.args x s ∧ entryLayoutBaseC.acc x s ∧ RdOK s.regs.rsp.toBitVec 8 ∧
         s.regs.r10.toBitVec = x.W ∧ s.regs.r11.toBitVec = nb x.inl ∧ s.regs.rax.toBitVec = nb x.L ∧ x.L < W_END
   mem
     | .entry => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
-        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗ (entryLayoutJoinC.pre x t.noMem ∗ R))
+        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗ (entryLayoutBaseC.pre x t.noMem ∗ R))
     | .small => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
-        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗ (entryLayoutJoinC.pre x t.noMem ∗ R))
+        memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗ (entryLayoutBaseC.pre x t.noMem ∗ R))
   meas
     | .entry => fun _ => 1
     | .small => fun _ => 0
@@ -369,7 +369,7 @@ theorem ult_ge {L c : Nat} (hL : L < 2 ^ 64) (hc : c < 2 ^ 64) (h : (nb L).ult (
 theorem mk_exh {x : Args2} {R : SepProp} {ra : Int64} {t st : MachineData} {A C : SepProp}
     (hsp : st.regs.rsp = t.regs.rsp) (h14 : st.regs.r14 = t.regs.r14) (h15 : st.regs.r15 = t.regs.r15)
     (hdf : st.df = false) (hkept : Kept t st) (hL : x.L < W_SMALL_MIN) (hm : st.dmem ⊨ A ∗ (C ∗ R)) :
-    entryLayoutJoinC.Outcome 0 x R ra t ⟨st, Kraken.Labels.label! "cl_leave"⟩ := by
+    entryLayoutBaseC.Outcome 0 x R ra t ⟨st, Kraken.Labels.label! "cl_leave"⟩ := by
   refine Or.inr ⟨⟨⟨rfl, h14, h15, hdf, hkept⟩, hL, hsp⟩, ?_⟩
   rw [← SepProp.sepConj_assoc] at hm
   exact SepProp.Satisfies.mono (SepProp.sepConj_mono_left (SepProp.entails_anyHeap _)) hm
@@ -378,16 +378,16 @@ theorem mk_exh {x : Args2} {R : SepProp} {ra : Int64} {t st : MachineData} {A C 
 theorem mk_ret {x : Args2} {R : SepProp} {ra : Int64} {t st : MachineData}
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st) (hres : W_SMALL_MIN ≤ x.L)
-    (hm : st.dmem ⊨ cellsAt t.regs.r14.toBitVec (writesJoinB (ofL x.L) x.W x.inl x.L) ∗
+    (hm : st.dmem ⊨ cellsAt t.regs.r14.toBitVec (writesBaseB (ofL x.L) x.W x.inl x.L) ∗
       (u32At t.regs.r14.toBitVec S_OVL_GEN (BitVec.ofNat 32 1) ∗
         (satC t.regs.r14.toBitVec (BitVec.ofNat 32 HEIGHT_FIELD) 4294967296#64 ∗ (b1Cell x 0#32 ∗
           ((t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (readCells t.regs.r14.toBitVec x.toArgs ∗ R)))))) :
-    entryLayoutJoinC.Outcome 0 x R ra t ⟨st, ra⟩ := by
+    entryLayoutBaseC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   rw [entryLayoutJoinC_post, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   show st.dmem ⊨ memRegion t.regs.rsp.toBitVec 8 ∗
-    (readCells t.regs.r14.toBitVec x.toArgs ∗ (cellsAt t.regs.r14.toBitVec (writesJoinB (ofL x.L) x.W x.inl x.L) ∗
+    (readCells t.regs.r14.toBitVec x.toArgs ∗ (cellsAt t.regs.r14.toBitVec (writesBaseB (ofL x.L) x.W x.inl x.L) ∗
       (u32At t.regs.r14.toBitVec S_OVL_GEN (BitVec.ofNat 32 1) ∗
         (satC t.regs.r14.toBitVec (BitVec.ofNat 32 HEIGHT_FIELD) 4294967296#64 ∗ b1Cell x 0#32)))) ∗ R
   exact SepProp.Satisfies.mono (Entails.trans (Entails.of_eq (by ac_rfl))
@@ -407,7 +407,7 @@ theorem start {T : Program} {Q : MachineData → Prop} {E : Int64 → MachineDat
                   rsp := s.regs.rsp, rbp := s.regs.rbp, r8 := r8, r9 := r9, r10 := r10, r11 := r11,
                   r12 := s.regs.r12, r13 := s.regs.r13, r14 := s.regs.r14, r15 := s.regs.r15 },
         zmms := zm, status := st, df := s.df, dmem := dm }
-      (A ∗ ((readCells s.regs.r14.toBitVec x ∗ cellsAt s.regs.r14.toBitVec (offsJoinB.map fun o => (o, x.old o)) ∗
+      (A ∗ ((readCells s.regs.r14.toBitVec x ∗ cellsAt s.regs.r14.toBitVec (offsBaseB.map fun o => (o, x.old o)) ∗
         B) ∗ R)).Satisfies :=
   wpS_conseq (fun m hm => by
       rw [lmemL_0, ← oldAt_reorder _ _ hos, ← offsJoinB_lit]
@@ -421,7 +421,7 @@ theorem clamp_eq' {r : UInt64} {inl : Nat} (hr : r.toBitVec = nb inl) (h : inl <
 set_option maxHeartbeats 8000000 in
 set_option maxRecDepth 100000 in
 theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args2) (R : SepProp) (ra : Int64) (t : MachineData) :
-    (cuts x R ra t).Region (entryLayoutJoinC.Outcome 0 x R ra t) .entry := by
+    (cuts x R ra t).Region (entryLayoutBaseC.Outcome 0 x R ra t) .entry := by
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, ⟨hinl, hL, h0⟩, hacc, hrs⟩ := hpre
   obtain ⟨hS, hB⟩ := hacc
@@ -503,7 +503,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args2) (R : SepProp) (ra :
 set_option maxHeartbeats 8000000 in
 set_option maxRecDepth 100000 in
 theorem r_small {k : Nat} (hk : XInfixAt code k) (x : Args2) (R : SepProp) (ra : Int64) (t : MachineData) :
-    (cuts x R ra t).Region (entryLayoutJoinC.Outcome 0 x R ra t) .small := by
+    (cuts x R ra t).Region (entryLayoutBaseC.Outcome 0 x R ra t) .small := by
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, ⟨hinl, hL, h0⟩, hacc, hrs, h10, h11, hax, hLt⟩ := hpre
   obtain ⟨hS, hB⟩ := hacc
@@ -594,9 +594,9 @@ theorem r_small {k : Nat} (hk : XInfixAt code k) (x : Args2) (R : SepProp) (ra :
 /-- **The text's `entry_layout` meets its joined contract** on every host that holds its code, at every placement
 `k`. -/
 theorem entryLayoutJoin_meets_code {k : Nat} (hk : XInfixAt code k) :
-    entryLayoutJoinC.Meets 0 (Kraken.Labels.label! "entry_layout") := by
+    entryLayoutBaseC.Meets 0 (Kraken.Labels.label! "entry_layout") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk x R ra t | .small => r_small hk x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk.ret (by decide)⟩ hmem

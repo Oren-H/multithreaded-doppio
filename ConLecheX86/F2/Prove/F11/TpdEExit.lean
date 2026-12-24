@@ -58,9 +58,9 @@ theorem r_nextE {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T Args)
     · first | rfl | exact hdf
     · show (s.regs.rbp.toBitVec + 1#64).toNat = g.i
       simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-      omega
+      lia
   · exact hm
-  · omega
+  · lia
 
 theorem r_exitFE {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T Args)
     (R : SepProp) (ra : Int64) (t : MachineData) (g : G T) :
@@ -89,16 +89,16 @@ theorem r_retE {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T Args)
   have hfr : a.lo.toNat + 120 ≤ t.regs.rsp.toBitVec.toNat := by
     have h : a.lo.toNat + nd ≤ s0.regs.rsp.toBitVec.toNat := hargs.2.2.2.2.2.2.1
     rw [hs0] at h
-    omega
+    lia
   have hsp120 : s.regs.rsp.toBitVec.toNat + 120 = t.regs.rsp.toBitVec.toNat := by
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 120) % 2 ^ 64 := by
       rw [htsp, BitVec.toNat_add]; rfl
     have := s.regs.rsp.toBitVec.isLt
-    omega
+    lia
   have htl := t.regs.rsp.toBitVec.isLt
   obtain ⟨-, -, -, harea⟩ := id hacc
   rw [hs0] at harea
-  obtain ⟨hsr, hsw⟩ : StackAt 120 t.regs.rsp.toBitVec := harea.guard (by omega)
+  obtain ⟨hsr, hsw⟩ : StackAt 120 t.regs.rsp.toBitVec := harea.guard (by lia)
   have hts : t.regs.rsp.toBitVec - 120#64 = s.regs.rsp.toBitVec := by
     rw [htsp]; exact BitVec.add_sub_cancel _ _
   rw [hts] at hsr hsw
@@ -108,8 +108,8 @@ theorem r_retE {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T Args)
   refine ConLecheX86.F2.Prove.F11.ibEC.out_ret T v g.σ g.x g.φ a.rt ?_ hdf ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept
     ⟨hmodel, hrax, hrep, hgeo, hka, hext, hφ, hext_pk, Nat.le_refl _, hroom⟩ henv ?_
   · show s.regs.rsp.toBitVec + 128#64 = t.regs.rsp.toBitVec + 8#64
-    rw [htsp]; bv_omega
-  · rw [htsp, frameUp15 (lo := a.lo) (b := s.regs.rsp.toBitVec) (by omega) (by omega)]
+    rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  · rw [htsp, frameUp15 (lo := a.lo) (b := s.regs.rsp.toBitVec) (by lia) (by lia)]
     simp only [TargetParamsDefeq.sig, pure_true, emp_sepConj]
     have hcell : argCells T a g.tm ⊢ TargetParamsDefeq.cells a.a := argCells_cells T a g.tm
     have hm2 := Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right
@@ -129,7 +129,7 @@ theorem r_exitEE {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T Args)
   have hfr : a.lo.toNat + 120 ≤ t.regs.rsp.toBitVec.toNat := by
     have h : a.lo.toNat + nd ≤ s0.regs.rsp.toBitVec.toNat := hargs.2.2.2.2.2.2.1
     rw [hs0] at h
-    omega
+    lia
   have hmodel : ConLecheX86.F2.Prove.F11.TargetParamsDefeq.model T a.a a.fe a.σ =
       .ok (decide (a.a.M.ds.length = a.a.eds.length), g.σ) := by
     refine hdone _ _ ?_
@@ -145,11 +145,11 @@ theorem r_exitEE {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T Args)
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 120) % 2 ^ 64 := by
       rw [htsp, BitVec.toNat_add]; rfl
     have := s.regs.rsp.toBitVec.isLt
-    omega
+    lia
   have htl := t.regs.rsp.toBitVec.isLt
   obtain ⟨-, -, -, harea⟩ := id hacc
   rw [hs0] at harea
-  obtain ⟨hsr, hsw⟩ : StackAt 120 t.regs.rsp.toBitVec := harea.guard (by omega)
+  obtain ⟨hsr, hsw⟩ : StackAt 120 t.regs.rsp.toBitVec := harea.guard (by lia)
   have hts : t.regs.rsp.toBitVec - 120#64 = s.regs.rsp.toBitVec := by
     rw [htsp]; exact BitVec.add_sub_cancel _ _
   rw [hts] at hsr hsw
@@ -172,9 +172,9 @@ theorem r_exitEE {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T Args)
         rw [hnds]
         simp only [lo32, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_zero]
         have := (g.tm.getD 1 0#64).isLt
-        omega
+        lia
       have hr : (BitVec.ofNat 64 a.a.eds.length).toNat = a.a.eds.length := by
-        simp only [BitVec.toNat_ofNat]; omega
+        simp only [BitVec.toNat_ofNat]; lia
       rw [beq_of_toNat hl hr]
       cases h : decide (a.a.M.ds.length = a.a.eds.length) <;> rfl
   · simp only [CutMem, frameCells, argCells, TmajROw]

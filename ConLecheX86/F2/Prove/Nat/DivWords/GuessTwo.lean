@@ -14,7 +14,7 @@ theorem top_ge {N B P nt nl bt bl : Nat} (hN : N = nt * P + nl) (hB : B = bt * P
   have h := Nat.div_mul_le_self N B
   generalize N / B = q at h ⊢
   have h1 : q * bt * P ≤ q * B := by rw [hB, Nat.mul_assoc]; exact Nat.mul_le_mul_left q (Nat.le_add_right _ _)
-  have h2 : q * bt * P < (nt + 1) * P := by rw [Nat.succ_mul]; omega
+  have h2 : q * bt * P < (nt + 1) * P := by rw [Nat.succ_mul]; lia
   exact Nat.le_of_lt_succ (Nat.lt_of_mul_lt_mul_right h2)
 
 /-! ## Three words by two, with `divq` -/

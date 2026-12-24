@@ -63,16 +63,16 @@ open_if_ns ConLecheX86.F2.Prove.F11
 open ConLecheX86.Prove.F11.Leaf (u32s)
 open ConLecheX86.F2.Prove.F11.Leaf (EnvLink)
 
-theorem round8_ge (n : Nat) : n ≤ round8 n := by unfold round8; omega
+theorem round8_ge (n : Nat) : n ≤ round8 n := by unfold round8; lia
 
 theorem words32_region' (A : BitVec 64) (hs : List (BitVec 32)) (hb : 4 * hs.length ≤ 2 ^ 64) :
     IbList A hs ⊢ memRegion A (4 * hs.length) := by
   induction hs generalizing A with
   | nil => rw [IbList, X86WP.Heap.pointsToWords32_nil, List.length_nil, Nat.mul_zero, memRegion_zero]; exact entails_refl _
   | cons v vs ih =>
-    rw [IbList, X86WP.Heap.pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by omega,
-      memRegion_split _ _ _ (by simp only [List.length_cons] at hb; omega)]
-    refine sepConj_mono ?_ (by have := ih (A + 4#64) (by simp only [List.length_cons] at hb; omega); exact this)
+    rw [IbList, X86WP.Heap.pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by lia,
+      memRegion_split _ _ _ (by simp only [List.length_cons] at hb; lia)]
+    refine sepConj_mono ?_ (by have := ih (A + 4#64) (by simp only [List.length_cons] at hb; lia); exact this)
     have := pointsToBytes_memRegion A [v.extractLsb' 0 8, v.extractLsb' 8 8, v.extractLsb' 16 8, v.extractLsb' 24 8]
     rw [← pointsTo32_eq] at this
     exact this
@@ -81,12 +81,12 @@ theorem words32_region' (A : BitVec 64) (hs : List (BitVec 32)) (hb : 4 * hs.len
 theorem chunk_region (q : BitVec 64) (hs : List Handle) (hb : q.toNat + round8 (4 * hs.length) ≤ 2 ^ 64) :
     LChunk q hs ⊢ memRegion q (round8 (4 * hs.length)) := by
   have hr := round8_ge (4 * hs.length)
-  have e := memRegion_split q (4 * hs.length) (round8 (4 * hs.length) - 4 * hs.length) (by omega)
-  rw [show 4 * hs.length + (round8 (4 * hs.length) - 4 * hs.length) = round8 (4 * hs.length) by omega] at e
+  have e := memRegion_split q (4 * hs.length) (round8 (4 * hs.length) - 4 * hs.length) (by lia)
+  rw [show 4 * hs.length + (round8 (4 * hs.length) - 4 * hs.length) = round8 (4 * hs.length) by lia] at e
   rw [e]
   unfold LChunk
   refine sepConj_mono ?_ (SepProp.entails_refl _)
-  have := words32_region' q (u32s hs) (by simp only [u32s, List.length_map]; omega)
+  have := words32_region' q (u32s hs) (by simp only [u32s, List.length_map]; lia)
   simpa only [u32s, List.length_map] using this
 
 /-- Bytes from `a` to `x`, then a chunk at `x`: the bytes from `a` to the chunk's end. -/
@@ -94,15 +94,15 @@ theorem region_chunk (a x : BitVec 64) (hs : List Handle) (h1 : a.toNat ≤ x.to
     (hb : x.toNat + round8 (4 * hs.length) < 2 ^ 64) :
     memRegion a (x.toNat - a.toNat) ∗ LChunk x hs ⊢ memRegion a (x.toNat + round8 (4 * hs.length) - a.toNat) := by
   have hx := x.isLt
-  have e := memRegion_split a (x.toNat - a.toNat) (round8 (4 * hs.length)) (by omega)
+  have e := memRegion_split a (x.toNat - a.toNat) (round8 (4 * hs.length)) (by lia)
   have hxa : a + BitVec.ofNat 64 (x.toNat - a.toNat) = x := by
     apply BitVec.eq_of_toNat_eq
     rw [BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
-  rw [hxa, show x.toNat - a.toNat + round8 (4 * hs.length) = x.toNat + round8 (4 * hs.length) - a.toNat by omega]
+    lia
+  rw [hxa, show x.toNat - a.toNat + round8 (4 * hs.length) = x.toNat + round8 (4 * hs.length) - a.toNat by lia]
     at e
   rw [e]
-  exact sepConj_mono (SepProp.entails_refl _) (chunk_region x hs (by omega))
+  exact sepConj_mono (SepProp.entails_refl _) (chunk_region x hs (by lia))
 
 variable (T : TierI)
 
@@ -122,11 +122,11 @@ theorem cells_parl_region (r : BitVec 64) (v0 v1 v2 v3 v4 v5 v6 v7 v8 : BitVec 6
   have h72 : (r + 72#64).toNat = r.toNat + 72 := by
     rw [BitVec.toNat_add]
     show (r.toNat + 72) % 2 ^ 64 = r.toNat + 72
-    omega
+    lia
   have hw : (r ↦₆₄* [v0, v1, v2, v3, v4, v5, v6, v7, v8]) ⊢ memRegion r ((r + 72#64).toNat - r.toNat) := by
-    have := words_region r [v0, v1, v2, v3, v4, v5, v6, v7, v8] (by simp only [List.length_cons, List.length_nil]; omega)
+    have := words_region r [v0, v1, v2, v3, v4, v5, v6, v7, v8] (by simp only [List.length_cons, List.length_nil]; lia)
     rw [h72, show r.toNat + 72 - r.toNat = 8 * [v0, v1, v2, v3, v4, v5, v6, v7, v8].length by
-      simp only [List.length_cons, List.length_nil]; omega]
+      simp only [List.length_cons, List.length_nil]; lia]
     exact this
   simp only [← sepConj_assoc] at e ⊢
   rw [show ((((((((((r ↦₆₄ v0) ∗ (r + 8#64) ↦₆₄ v1) ∗ (r + 16#64) ↦₆₄ v2) ∗ (r + 24#64) ↦₆₄ v3) ∗
@@ -138,9 +138,9 @@ theorem cells_parl_region (r : BitVec 64) (v0 v1 v2 v3 v4 v5 v6 v7 v8 : BitVec 6
   rw [sepConj_pure_left_comm]
   refine Entails.pure_left (fun hrt => ?_)
   refine SepProp.entails_trans (sepConj_mono (sepConj_mono hw (SepProp.entails_refl _)) (SepProp.entails_refl _)) ?_
-  rw [junk_join (a := r) (b := r + 72#64) (c := g.q) (by omega) (by omega)]
-  refine SepProp.entails_trans (region_chunk r g.q params (by omega) (by omega)) ?_
-  rw [show g.q.toNat + round8 (4 * params.length) - r.toNat = g.rt.toNat - r.toNat by omega]
+  rw [junk_join (a := r) (b := r + 72#64) (c := g.q) (by lia) (by lia)]
+  refine SepProp.entails_trans (region_chunk r g.q params (by lia) (by lia)) ?_
+  rw [show g.q.toNat + round8 (4 * params.length) - r.toNat = g.rt.toNat - r.toNat by lia]
   exact SepProp.entails_refl _
 
 theorem cells_lchunk_region (r v0 v1 v2 v3 v4 v5 v6 v7 v8 q rt : BitVec 64) (params : List Handle)
@@ -159,11 +159,11 @@ theorem cells_lchunk_region (r v0 v1 v2 v3 v4 v5 v6 v7 v8 q rt : BitVec 64) (par
   have h72 : (r + 72#64).toNat = r.toNat + 72 := by
     rw [BitVec.toNat_add]
     show (r.toNat + 72) % 2 ^ 64 = r.toNat + 72
-    omega
+    lia
   have hw : (r ↦₆₄* [v0, v1, v2, v3, v4, v5, v6, v7, v8]) ⊢ memRegion r ((r + 72#64).toNat - r.toNat) := by
-    have := words_region r [v0, v1, v2, v3, v4, v5, v6, v7, v8] (by simp only [List.length_cons, List.length_nil]; omega)
+    have := words_region r [v0, v1, v2, v3, v4, v5, v6, v7, v8] (by simp only [List.length_cons, List.length_nil]; lia)
     rw [h72, show r.toNat + 72 - r.toNat = 8 * [v0, v1, v2, v3, v4, v5, v6, v7, v8].length by
-      simp only [List.length_cons, List.length_nil]; omega]
+      simp only [List.length_cons, List.length_nil]; lia]
     exact this
   simp only [← sepConj_assoc] at e ⊢
   rw [show ((((((((((r ↦₆₄ v0) ∗ (r + 8#64) ↦₆₄ v1) ∗ (r + 16#64) ↦₆₄ v2) ∗ (r + 24#64) ↦₆₄ v3) ∗
@@ -172,9 +172,9 @@ theorem cells_lchunk_region (r v0 v1 v2 v3 v4 v5 v6 v7 v8 q rt : BitVec 64) (par
     ((r ↦₆₄* [v0, v1, v2, v3, v4, v5, v6, v7, v8]) ∗ memRegion (r + 72#64) (q.toNat - (r + 72#64).toNat)) ∗
       LChunk q params by rw [e]]
   refine SepProp.entails_trans (sepConj_mono (sepConj_mono hw (SepProp.entails_refl _)) (SepProp.entails_refl _)) ?_
-  rw [junk_join (a := r) (b := r + 72#64) (c := q) (by omega) (by omega)]
-  refine SepProp.entails_trans (region_chunk r q params (by omega) (by omega)) ?_
-  rw [show q.toNat + round8 (4 * params.length) - r.toNat = rt.toNat - r.toNat by omega]
+  rw [junk_join (a := r) (b := r + 72#64) (c := q) (by lia) (by lia)]
+  refine SepProp.entails_trans (region_chunk r q params (by lia) (by lia)) ?_
+  rw [show q.toNat + round8 (4 * params.length) - r.toNat = rt.toNat - r.toNat by lia]
   exact SepProp.entails_refl _
 
 theorem cells_chunk2_region (r v0 v1 v2 v3 v4 v5 v6 v7 v8 q rt rt2 : BitVec 64) (params pd : List Handle)
@@ -191,8 +191,8 @@ theorem cells_chunk2_region (r v0 v1 v2 v3 v4 v5 v6 v7 v8 q rt rt2 : BitVec 64) 
   show (_ ∗ LChunk rt pd) ⊢ _
   refine SepProp.entails_trans (sepConj_mono (cells_lchunk_region r v0 v1 v2 v3 v4 v5 v6 v7 v8 q rt params hq1 hrt)
     (SepProp.entails_refl _)) ?_
-  have := region_chunk r rt pd (by omega) (by omega)
-  rw [show rt.toNat + round8 (4 * pd.length) - r.toNat = rt2.toNat - r.toNat by omega] at this
+  have := region_chunk r rt pd (by lia) (by lia)
+  rw [show rt.toNat + round8 (4 * pd.length) - r.toNat = rt2.toNat - r.toNat by lia] at this
   exact this
 
 theorem getAppArgs_len : ∀ (fuel : Nat) {σ : RState} {h : Handle} {as : List Handle} {σ' : RState},
@@ -224,7 +224,7 @@ theorem getAppArgs_len : ∀ (fuel : Nat) {σ : RState} {h : Handle} {as : List 
               simp only [Prod.mk.injEq] at e'
               obtain ⟨rfl, rfl⟩ := e'
               rw [List.length_append, List.length_singleton]
-              omega
+              lia
       · have e' := Except.ok.inj e
         simp only [Prod.mk.injEq] at e'
         obtain ⟨rfl, rfl⟩ := e'

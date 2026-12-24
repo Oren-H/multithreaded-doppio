@@ -36,41 +36,41 @@ private theorem x15c_idx4K (a r : BitVec 64) (hr : 4 * r.toNat < 2 ^ 64) :
     (a + r * 4#64 - a).toNat = 4 * r.toNat := by
   have e : a + r * 4#64 - a = r * 4#64 := by
     generalize r * 4#64 = D
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e]
   simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- The cell index of a byte offset. -/
 private theorem x15c_cell4K (r : BitVec 64) (hr : 4 * r.toNat < 2 ^ 64) :
     BitVec.toNat (r * 4#64) / 4 = r.toNat := by
   simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- The byte offset of a carved part from the area's base. -/
 private theorem x15c_offK (a : BitVec 64) (o : Nat) (ho : o < 2 ^ 64) : (a + BitVec.ofNat 64 o - a).toNat = o := by
   have e : a + BitVec.ofNat 64 o - a = BitVec.ofNat 64 o := by
     generalize BitVec.ofNat 64 o = D
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt ho]
 
 omit [XHost] in
 private theorem x15c_r8_cellsK (M : Nat) : 4 * (r8Of M / 4) = r8Of M := by
   unfold r8Of
-  omega
+  lia
 
 omit [XHost] in
 private theorem x15c_r8_geK (M : Nat) : M ≤ r8Of M / 4 := by
   unfold r8Of
-  omega
+  lia
 
 omit [XHost] in
 /-- One more than a register, as a number. -/
 private theorem x15c_succK (r : BitVec 64) (h : r.toNat + 1 < 2 ^ 64) : (r + 1#64).toNat = r.toNat + 1 := by
   rw [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! ## Helpers: the 32-bit cell values -/
 
@@ -99,7 +99,7 @@ private theorem x15c_enc_ltK {M : Nat} {tg : Std.HashMap Nat Nat}
   | some v =>
     have h1 := hb q v hh
     simp only [enc]
-    omega
+    lia
 
 /-! ## Helpers: the merged prefix -/
 
@@ -132,10 +132,10 @@ omit [XHost] in
 private theorem x15c_bound_selfK {M p : Nat} {tg : Std.HashMap Nat Nat}
     (hb : ∀ a t : Nat, tg[a]? = some t → t < a ∧ a < M) (hpM : p < M) (hp : tg[p]? = none) :
     (preL M tg p).length + (filtL tg p M).length < M := by
-  have h2 : (preL M tg (p + 1)).length ≤ M := preL_le hb (by omega)
+  have h2 : (preL M tg (p + 1)).length ≤ M := preL_le hb (by lia)
   rw [preL_succ, List.length_append, x15c_mergeAt_noneK hp, List.length_append,
     List.length_singleton] at h2
-  omega
+  lia
 
 /-! ## Helpers: ORDER's image -/
 
@@ -175,13 +175,13 @@ private theorem addr8_x15cK (a r : BitVec 64) (c : Nat) (h : 8 * r.toNat + c < 2
     (a + r * 8#64 + BitVec.ofNat 64 c - a).toNat = 8 * r.toNat + c := by
   have e : a + r * 8#64 + BitVec.ofNat 64 c - a = r * 8#64 + BitVec.ofNat 64 c := by
     generalize r * 8#64 = D
-    bv_omega
-  rw [e]; simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [e]; simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 private theorem addr8b_x15cK (r : BitVec 64) (c : Nat) (h : 8 * r.toNat + c < 2 ^ 64) :
     (r * 8#64 + BitVec.ofNat 64 c).toNat = 8 * r.toNat + c := by
-  simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 private theorem cps_x15cK (l : List Nat) (p : Nat) :
@@ -192,15 +192,15 @@ private theorem cps_x15cK (l : List Nat) (p : Nat) :
   | cons a l ih =>
     simp only [List.countP_cons, ih]
     by_cases h1 : a < p
-    · have h3 : a ≠ p := by omega
-      have h2 : a < p + 1 := by omega
+    · have h3 : a ≠ p := by lia
+      have h2 : a < p + 1 := by lia
       simp [h1, h2, h3]
-      omega
+      lia
     · by_cases h3 : a = p
       · subst h3
         simp
-        omega
-      · have h2 : ¬ a < p + 1 := by omega
+        lia
+      · have h2 : ¬ a < p + 1 := by lia
         simp [h1, h2, h3]
 
 omit [XHost] in
@@ -245,7 +245,7 @@ private theorem cpm_x15cK (l : List Nat) (hs : l.Pairwise (· < ·)) (p : Nat) (
         intro b hb hlt
         have := hs.1 b hb
         simp only [decide_eq_true_eq] at hlt
-        omega
+        lia
       rw [List.countP_cons, hz]
       simp
     · have hp' : p ∈ l := by
@@ -256,7 +256,7 @@ private theorem cpm_x15cK (l : List Nat) (hs : l.Pairwise (· < ·)) (p : Nat) (
       obtain ⟨h1, h2⟩ := ih hs.2 hp'
       rw [List.countP_cons]
       simp only [hap, decide_true, ↓reduceIte, List.length_cons, List.getD_cons_succ]
-      exact ⟨by omega, h2⟩
+      exact ⟨by lia, h2⟩
 
 omit [XHost] in
 private theorem cpa_x15cK (l : List Nat) (p : Nat) (h : l.countP (fun a => decide (a < p)) = l.length) :
@@ -302,7 +302,7 @@ private theorem sh_x15cK (r : BitVec 64) (h : r.toNat ≤ 15) :
     (BitVec.extractLsb' 0 8 (BitVec.setWidth 64 (BitVec.setWidth 32 r))).toNat &&& 63 = r.toNat := by
   rw [show (63 : Nat) = 2 ^ 6 - 1 by rfl, Nat.and_two_pow_sub_one_eq_mod]
   simp only [BitVec.extractLsb'_toNat, BitVec.toNat_setWidth, Nat.shiftRight_zero]
-  omega
+  lia
 
 omit [XHost] in
 private theorem bit0_x15cK (has c : Nat) (hc : c < 64)
@@ -333,18 +333,18 @@ private theorem retm_x15cK (x : HArgs hoistV) (tg : Std.HashMap Nat Nat) (ord : 
     simp only [olOf, List.mem_map] at hc
     obtain ⟨v, hv, rfl⟩ := hc
     obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.1 hv
-    have hjm : j < x.o.m := by simp at hj; omega
-    have hjl : j < x.o.cells.length := by omega
+    have hjm : j < x.o.m := by simp at hj; lia
+    have hjl : j < x.o.cells.length := by lia
     have := hcb j hjm
     simpa [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hjl, List.getElem_take] using this
-  have holen : (olOf x).length = x.o.m := by simp [olOf]; omega
+  have holen : (olOf x).length = x.o.m := by simp [olOf]; lia
   have hxs : (xsOf x).size = x.o.m := by
     show (ofOrder x.all (olOf x)).size = x.o.m
     rw [ofOrder_size _ _ hol, holen]
   have hget : ∀ q ∈ preL x.o.m tg x.o.m, (x.o.cells.getD q 0#32).toNat = (olOf x).getD q 0 := by
     intro q hq
     have hq' := hmemM q hq
-    have hql : q < x.o.cells.length := by omega
+    have hql : q < x.o.cells.length := by lia
     simp [olOf, List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_take, hq',
       List.getElem?_eq_getElem hql]
   have hord' : ord = (mergeList x.o.m tg).map ((olOf x).getD · 0) := by
@@ -395,50 +395,50 @@ theorem r_mPK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
   have hoOff : (aO x g - x.hi.hb).toNat = oOff x.o.m g := by
     refine x15c_offK _ _ ?_
     show 8 * 2 ^ g.lg + r8Of x.o.m < 2 ^ 64
-    omega
+    lia
   have htOff : (aT x g - x.hi.hb).toNat = tOff g := by
     refine x15c_offK _ _ ?_
     show 8 * 2 ^ g.lg < 2 ^ 64
-    omega
+    lia
   have hOldW : WrOK (aO x g) (4 * im.os.length) := by
     refine hAw.within ?_
     rw [hoOff, hosl, x15c_r8_cellsK]
     show 8 * 2 ^ g.lg + r8Of x.o.m + r8Of x.o.m ≤ hxOf x
-    omega
+    lia
   have hTW : WrOK (aT x g) (4 * im.ts.length) := by
     refine hAw.within ?_
     rw [htOff, htsl, x15c_r8_cellsK]
     show 8 * 2 ^ g.lg + r8Of x.o.m ≤ hxOf x
-    omega
+    lia
   rw [← hrsi] at hOw
   rw [← hrdi] at hOldW
   rw [← hr8] at hTW
   have hfwlen : im.fw.length = 79 := hfix.1.1
-  have f144 : (s.regs.rsp.toBitVec + 144#64 - s.regs.rsp.toBitVec).toNat = 144 := x15c_offK _ 144 (by omega)
-  have f160 : (s.regs.rsp.toBitVec + 160#64 - s.regs.rsp.toBitVec).toNat = 160 := x15c_offK _ 160 (by omega)
+  have f144 : (s.regs.rsp.toBitVec + 144#64 - s.regs.rsp.toBitVec).toNat = 144 := x15c_offK _ 144 (by lia)
+  have f160 : (s.regs.rsp.toBitVec + 160#64 - s.regs.rsp.toBitVec).toNat = 160 := x15c_offK _ 160 (by lia)
   have hclen : (opsL x).countP (fun a => decide (a < s.regs.rbx.toBitVec.toNat)) ≤ (opsL x).length :=
     List.countP_le_length
   have h12le : s.regs.r12.toBitVec.toNat ≤ 15 := by
     rw [hr12]; exact Nat.le_trans hclen hops.1
   have i384 : (s.regs.rsp.toBitVec + s.regs.r12.toBitVec * 8#64 + 384#64 - s.regs.rsp.toBitVec).toNat =
-      8 * s.regs.r12.toBitVec.toNat + 384 := addr8_x15cK _ _ 384 (by omega)
+      8 * s.regs.r12.toBitVec.toNat + 384 := addr8_x15cK _ _ 384 (by lia)
   have i384b : (s.regs.r12.toBitVec * 8#64 + 384#64).toNat = 8 * s.regs.r12.toBitVec.toNat + 384 :=
-    addr8b_x15cK _ 384 (by omega)
-  have hrdxn : s.regs.rdx.toBitVec.toNat = x.o.m := by rw [hrdx, BitVec.toNat_ofNat]; omega
+    addr8b_x15cK _ 384 (by lia)
+  have hrdxn : s.regs.rdx.toBitVec.toNat = x.o.m := by rw [hrdx, BitVec.toNat_ofNat]; lia
   have hcsm : x.o.m ≤ im.cs.length := by rw [hcsl]; exact hmle
   have hosm : x.o.m ≤ im.os.length := by rw [hosl]; exact x15c_r8_geK x.o.m
   have htsm : x.o.m ≤ im.ts.length := by rw [htsl]; exact x15c_r8_geK x.o.m
   have hbple : s.regs.rbp.toBitVec.toNat ≤ x.o.m := by rw [hbp]; exact preL_le htgb hbx
   have b4 : (s.regs.rsi.toBitVec + s.regs.rbp.toBitVec * 4#64 - s.regs.rsi.toBitVec).toNat
-      = 4 * s.regs.rbp.toBitVec.toNat := x15c_idx4K _ _ (by omega)
+      = 4 * s.regs.rbp.toBitVec.toNat := x15c_idx4K _ _ (by lia)
   have jcb : BitVec.toNat (s.regs.rbx.toBitVec * 4#64) / 4 = s.regs.rbx.toBitVec.toNat :=
-    x15c_cell4K _ (by omega)
+    x15c_cell4K _ (by lia)
   have jcp : BitVec.toNat (s.regs.rbp.toBitVec * 4#64) / 4 = s.regs.rbp.toBitVec.toNat :=
-    x15c_cell4K _ (by omega)
+    x15c_cell4K _ (by lia)
   have hrbx1 : (s.regs.rbx.toBitVec + 1#64).toNat = s.regs.rbx.toBitVec.toNat + 1 :=
-    x15c_succK _ (by omega)
+    x15c_succK _ (by lia)
   have hrbp1 : (s.regs.rbp.toBitVec + 1#64).toNat = s.regs.rbp.toBitVec.toNat + 1 :=
-    x15c_succK _ (by omega)
+    x15c_succK _ (by lia)
   have hr12c : s.regs.r12.toBitVec.toNat ≤ (opsL x).length := by rw [hr12]; exact hclen
   have hopl : (opsL x).length ≤ 15 := hops.1
   have hops18 : im.fw.getD 18 0#64 = BitVec.ofNat 64 (opsL x).length := hops.2.1
@@ -476,7 +476,7 @@ theorem r_mPK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
       xnormt
       xsep hm
     · show 0 < _
-      omega
+      lia
   rotate_right
   ·
     rename_i hne hne12 heqo _ _ _ _
@@ -484,38 +484,38 @@ theorem r_mPK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
       have hne' : s.regs.rbx.toBitVec ≠ s.regs.rdx.toBitVec := by simpa using hne
       rcases Nat.lt_or_ge s.regs.rbx.toBitVec.toNat x.o.m with h | h
       · exact h
-      · exact absurd (BitVec.eq_of_toNat_eq (by rw [hrdxn]; omega)) hne'
+      · exact absurd (BitVec.eq_of_toNat_eq (by rw [hrdxn]; lia)) hne'
     have hcl : s.regs.r12.toBitVec.toNat < (opsL x).length := by
       have hne' : s.regs.r12.toBitVec ≠ im.fw.getD 18 0#64 := by simpa using hne12
       rw [hops18] at hne'
       rcases Nat.lt_or_ge s.regs.r12.toBitVec.toNat (opsL x).length with h | h
       · exact h
-      · exact absurd (BitVec.eq_of_toNat_eq (by rw [BitVec.toNat_ofNat]; omega)) hne'
+      · exact absurd (BitVec.eq_of_toNat_eq (by rw [BitVec.toNat_ofNat]; lia)) hne'
     have hw : im.fw.getD (48 + s.regs.r12.toBitVec.toNat) 0#64 =
         BitVec.ofNat 64 ((opsL x).getD s.regs.r12.toBitVec.toNat 0) := (hops.2.2 _ hcl).1
-    rw [i384b, show (8 * s.regs.r12.toBitVec.toNat + 384) / 8 = 48 + s.regs.r12.toBitVec.toNat by omega,
+    rw [i384b, show (8 * s.regs.r12.toBitVec.toNat + 384) / 8 = 48 + s.regs.r12.toBitVec.toNat by lia,
       hw] at heqo
     have hmemc := getD_mem_x15cK _ _ hcl
     have hcM := hopsM _ hmemc
     have hpc : s.regs.rbx.toBitVec.toNat = (opsL x).getD s.regs.r12.toBitVec.toNat 0 := by
-      rw [heqo, BitVec.toNat_ofNat]; omega
+      rw [heqo, BitVec.toNat_ofNat]; lia
     have hpin : s.regs.rbx.toBitVec.toNat ∈ opsL x := by rw [hpc]; exact hmemc
     have hR12 : (s.regs.r12.toBitVec + 1#64).toNat =
         (opsL x).countP (fun a => decide (a < s.regs.rbx.toBitVec.toNat + 1)) := by
-      rw [x15c_succK _ (by omega), cps_x15cK, cpo_x15cK _ hsorted _ hpin, hr12]
+      rw [x15c_succK _ (by lia), cps_x15cK, cpo_x15cK _ hsorted _ hpin, hr12]
     have hr9 : (s.regs.rbx.toBitVec + 1#64).toNat = s.regs.rbx.toBitVec.toNat + 1 := hrbx1
     xcut (.mQ g im tg)
     · refine ⟨⟨⟨hsp, h14, h15, hdf, hkept, hsr, hsw, ⟨hok, hds, hneeds, hmle, hcb⟩, ⟨hsa, hda, hoa, hha⟩, hm6, hmn, hn28, htop⟩, hfix, ⟨hgl, hv10, hv26, hfit⟩, ⟨hixl, htsl, hosl, hvsl, hskl, hcsl⟩⟩, h2t, htg, htgeq, hos, hlt, ?_, ?_, ?_, ?_, hR12,
         hr8, hrdi, hrsi, hrdx, ?_⟩
       · show s.regs.rbx.toBitVec.toNat < (s.regs.rbx.toBitVec + 1#64).toNat
-        rw [hr9]; omega
+        rw [hr9]; lia
       · show (s.regs.rbx.toBitVec + 1#64).toNat ≤ x.o.m
-        rw [hr9]; omega
+        rw [hr9]; lia
       · show BitVec.setWidth 64 (BitVec.setWidth 32 (s.regs.rbx.toBitVec + 1#64)) =
           BitVec.ofNat 64 (s.regs.rbx.toBitVec.toNat + 1)
         apply BitVec.eq_of_toNat_eq
         rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hr9, BitVec.toNat_ofNat]
-        omega
+        lia
       · show s.regs.rbp.toBitVec.toNat = (preL x.o.m tg s.regs.rbx.toBitVec.toNat ++
           filtL tg s.regs.rbx.toBitVec.toNat (s.regs.rbx.toBitVec + 1#64).toNat).length
         rw [hr9, filtL_start, List.append_nil]; exact hbp
@@ -531,19 +531,19 @@ theorem r_mPK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
     · show 2 ^ 440 + (x.o.m - s.regs.rbx.toBitVec.toNat) * 2 ^ 40 + (x.o.m + 1 - (s.regs.rbx.toBitVec + 1#64).toNat) <
         2 ^ 440 + (x.o.m + 1 - s.regs.rbx.toBitVec.toNat) * 2 ^ 40
       rw [hr9]
-      have e : x.o.m + 1 - s.regs.rbx.toBitVec.toNat = (x.o.m - s.regs.rbx.toBitVec.toNat) + 1 := by omega
+      have e : x.o.m + 1 - s.regs.rbx.toBitVec.toNat = (x.o.m - s.regs.rbx.toBitVec.toNat) + 1 := by lia
       rw [e, Nat.add_mul, Nat.one_mul]
-      have : x.o.m + 1 - (s.regs.rbx.toBitVec.toNat + 1) < 2 ^ 40 := by omega
-      omega
+      have : x.o.m + 1 - (s.regs.rbx.toBitVec.toNat + 1) < 2 ^ 40 := by lia
+      lia
   ·
     rename_i hne heq12
     have hlt : s.regs.rbx.toBitVec.toNat < x.o.m := by
       have hne' : s.regs.rbx.toBitVec ≠ s.regs.rdx.toBitVec := by simpa using hne
       rcases Nat.lt_or_ge s.regs.rbx.toBitVec.toNat x.o.m with h | h
       · exact h
-      · exact absurd (BitVec.eq_of_toNat_eq (by rw [hrdxn]; omega)) hne'
+      · exact absurd (BitVec.eq_of_toNat_eq (by rw [hrdxn]; lia)) hne'
     have hcl : s.regs.r12.toBitVec.toNat = (opsL x).length := by
-      rw [heq12, hops18, BitVec.toNat_ofNat]; omega
+      rw [heq12, hops18, BitVec.toNat_ofNat]; lia
     have hpn : s.regs.rbx.toBitVec.toNat ∉ opsL x := cpa_x15cK _ _ (by rw [← hr12]; exact hcl)
     have hnf : filtL tg s.regs.rbx.toBitVec.toNat x.o.m = [] := filtL_nil_x15cK (notgt_x15cK htg hpn)
     have hR12 : s.regs.r12.toBitVec.toNat =
@@ -573,11 +573,11 @@ theorem r_mPK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
     ·
       rename_i hT0
       have hpn : tg[s.regs.rbx.toBitVec.toNat]? = none :=
-        x15c_enc_noneK.mp (x15c_ofNat32_injK (x15c_enc_ltK htgb (by omega) _) (by omega)
+        x15c_enc_noneK.mp (x15c_ofNat32_injK (x15c_enc_ltK htgb (by lia) _) (by lia)
           (eP.symm.trans hT0))
       have hbplt : s.regs.rbp.toBitVec.toNat < x.o.m := by
         have := x15c_bound_selfK htgb hlt hpn
-        rw [hbp]; omega
+        rw [hbp]; lia
       xrun hk
       simp only [jcp]
       xcut (.mP g { im with cs := (im.cs.set s.regs.rbp.toBitVec.toNat
@@ -585,19 +585,19 @@ theorem r_mPK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
       · refine ⟨⟨⟨hsp, h14, h15, hdf, hkept, hsr, hsw, ⟨hok, hds, hneeds, hmle, hcb⟩, ⟨hsa, hda, hoa, hha⟩, hm6, hmn, hn28, htop⟩, hfix, ⟨hgl, hv10, hv26, hfit⟩, ⟨hixl, htsl, hosl, hvsl, hskl, ?_⟩⟩, h2t, htg, htgeq, hos, ?_, ?_, ?_, hr8, hrdi, hrsi, hrdx, ?_⟩
         · show (im.cs.set _ _).length = x.o.cells.length
           rw [List.length_set]; exact hcsl
-        · rw [hrbx1]; omega
+        · rw [hrbx1]; lia
         · rw [hrbp1, hrbx1, x15c_preL_succ_noneK hpn, hnf, List.append_nil, List.length_append,
             List.length_singleton]
-          omega
+          lia
         · rw [hrbx1]; exact hR12
         · show im.cs.set _ _ = _
           rw [hrbx1, x15c_preL_succ_noneK hpn, hnf, List.append_nil]
-          exact x15c_cs_appendK _ _ _ _ _ _ hbp (by rw [← hbp]; omega) hcs hvP
+          exact x15c_cs_appendK _ _ _ _ _ _ hbp (by rw [← hbp]; lia) hcs hvP
       · simp only [fr, bodyC, OrderCells, areaC]
         rw [← hrsi, ← hrdi, ← hr8]
         xnormt
         xsep hm
-      · rw [hrbx1]; omega
+      · rw [hrbx1]; lia
     ·
       rename_i hTn
       have hpn : ¬ tg[s.regs.rbx.toBitVec.toNat]? = none := by
@@ -607,7 +607,7 @@ theorem r_mPK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
         rw [hp]; rfl
       xcut (.mP g im tg)
       · refine ⟨⟨⟨hsp, h14, h15, hdf, hkept, hsr, hsw, ⟨hok, hds, hneeds, hmle, hcb⟩, ⟨hsa, hda, hoa, hha⟩, hm6, hmn, hn28, htop⟩, hfix, ⟨hgl, hv10, hv26, hfit⟩, ⟨hixl, htsl, hosl, hvsl, hskl, hcsl⟩⟩, h2t, htg, htgeq, hos, ?_, ?_, ?_, hr8, hrdi, hrsi, hrdx, ?_⟩
-        · rw [hrbx1]; omega
+        · rw [hrbx1]; lia
         · rw [hrbx1, x15c_preL_succ_someK hpn, hnf, List.append_nil]; exact hbp
         · rw [hrbx1]; exact hR12
         · rw [hrbx1, x15c_preL_succ_someK hpn, hnf, List.append_nil]; exact hcs
@@ -615,23 +615,23 @@ theorem r_mPK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
         rw [← hrsi, ← hrdi, ← hr8]
         xnormt
         xsep hm
-      · rw [hrbx1]; omega
+      · rw [hrbx1]; lia
   ·
     rename_i hne hne12 hneo
     have hlt : s.regs.rbx.toBitVec.toNat < x.o.m := by
       have hne' : s.regs.rbx.toBitVec ≠ s.regs.rdx.toBitVec := by simpa using hne
       rcases Nat.lt_or_ge s.regs.rbx.toBitVec.toNat x.o.m with h | h
       · exact h
-      · exact absurd (BitVec.eq_of_toNat_eq (by rw [hrdxn]; omega)) hne'
+      · exact absurd (BitVec.eq_of_toNat_eq (by rw [hrdxn]; lia)) hne'
     have hcl : s.regs.r12.toBitVec.toNat < (opsL x).length := by
       have hne' : s.regs.r12.toBitVec ≠ im.fw.getD 18 0#64 := by simpa using hne12
       rw [hops18] at hne'
       rcases Nat.lt_or_ge s.regs.r12.toBitVec.toNat (opsL x).length with h | h
       · exact h
-      · exact absurd (BitVec.eq_of_toNat_eq (by rw [BitVec.toNat_ofNat]; omega)) hne'
+      · exact absurd (BitVec.eq_of_toNat_eq (by rw [BitVec.toNat_ofNat]; lia)) hne'
     have hw : im.fw.getD (48 + s.regs.r12.toBitVec.toNat) 0#64 =
         BitVec.ofNat 64 ((opsL x).getD s.regs.r12.toBitVec.toNat 0) := (hops.2.2 _ hcl).1
-    rw [i384b, show (8 * s.regs.r12.toBitVec.toNat + 384) / 8 = 48 + s.regs.r12.toBitVec.toNat by omega,
+    rw [i384b, show (8 * s.regs.r12.toBitVec.toNat + 384) / 8 = 48 + s.regs.r12.toBitVec.toNat by lia,
       hw] at hneo
     have hpn : s.regs.rbx.toBitVec.toNat ∉ opsL x := by
       intro hpin
@@ -641,7 +641,7 @@ theorem r_mPK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
       apply hne'
       rw [hr12, h2]
       apply BitVec.eq_of_toNat_eq
-      rw [BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_ofNat]; lia
     have hnf : filtL tg s.regs.rbx.toBitVec.toNat x.o.m = [] := filtL_nil_x15cK (notgt_x15cK htg hpn)
     have hR12 : s.regs.r12.toBitVec.toNat =
         (opsL x).countP (fun a => decide (a < s.regs.rbx.toBitVec.toNat + 1)) := by
@@ -670,11 +670,11 @@ theorem r_mPK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
     ·
       rename_i hT0
       have hpn : tg[s.regs.rbx.toBitVec.toNat]? = none :=
-        x15c_enc_noneK.mp (x15c_ofNat32_injK (x15c_enc_ltK htgb (by omega) _) (by omega)
+        x15c_enc_noneK.mp (x15c_ofNat32_injK (x15c_enc_ltK htgb (by lia) _) (by lia)
           (eP.symm.trans hT0))
       have hbplt : s.regs.rbp.toBitVec.toNat < x.o.m := by
         have := x15c_bound_selfK htgb hlt hpn
-        rw [hbp]; omega
+        rw [hbp]; lia
       xrun hk
       simp only [jcp]
       xcut (.mP g { im with cs := (im.cs.set s.regs.rbp.toBitVec.toNat
@@ -682,19 +682,19 @@ theorem r_mPK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
       · refine ⟨⟨⟨hsp, h14, h15, hdf, hkept, hsr, hsw, ⟨hok, hds, hneeds, hmle, hcb⟩, ⟨hsa, hda, hoa, hha⟩, hm6, hmn, hn28, htop⟩, hfix, ⟨hgl, hv10, hv26, hfit⟩, ⟨hixl, htsl, hosl, hvsl, hskl, ?_⟩⟩, h2t, htg, htgeq, hos, ?_, ?_, ?_, hr8, hrdi, hrsi, hrdx, ?_⟩
         · show (im.cs.set _ _).length = x.o.cells.length
           rw [List.length_set]; exact hcsl
-        · rw [hrbx1]; omega
+        · rw [hrbx1]; lia
         · rw [hrbp1, hrbx1, x15c_preL_succ_noneK hpn, hnf, List.append_nil, List.length_append,
             List.length_singleton]
-          omega
+          lia
         · rw [hrbx1]; exact hR12
         · show im.cs.set _ _ = _
           rw [hrbx1, x15c_preL_succ_noneK hpn, hnf, List.append_nil]
-          exact x15c_cs_appendK _ _ _ _ _ _ hbp (by rw [← hbp]; omega) hcs hvP
+          exact x15c_cs_appendK _ _ _ _ _ _ hbp (by rw [← hbp]; lia) hcs hvP
       · simp only [fr, bodyC, OrderCells, areaC]
         rw [← hrsi, ← hrdi, ← hr8]
         xnormt
         xsep hm
-      · rw [hrbx1]; omega
+      · rw [hrbx1]; lia
     ·
       rename_i hTn
       have hpn : ¬ tg[s.regs.rbx.toBitVec.toNat]? = none := by
@@ -704,7 +704,7 @@ theorem r_mPK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
         rw [hp]; rfl
       xcut (.mP g im tg)
       · refine ⟨⟨⟨hsp, h14, h15, hdf, hkept, hsr, hsw, ⟨hok, hds, hneeds, hmle, hcb⟩, ⟨hsa, hda, hoa, hha⟩, hm6, hmn, hn28, htop⟩, hfix, ⟨hgl, hv10, hv26, hfit⟩, ⟨hixl, htsl, hosl, hvsl, hskl, hcsl⟩⟩, h2t, htg, htgeq, hos, ?_, ?_, ?_, hr8, hrdi, hrsi, hrdx, ?_⟩
-        · rw [hrbx1]; omega
+        · rw [hrbx1]; lia
         · rw [hrbx1, x15c_preL_succ_someK hpn, hnf, List.append_nil]; exact hbp
         · rw [hrbx1]; exact hR12
         · rw [hrbx1, x15c_preL_succ_someK hpn, hnf, List.append_nil]; exact hcs
@@ -712,28 +712,28 @@ theorem r_mPK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
         rw [← hrsi, ← hrdi, ← hr8]
         xnormt
         xsep hm
-      · rw [hrbx1]; omega
+      · rw [hrbx1]; lia
   ·
     rename_i hne hne12 heqo _ _ _ hbz
     have hlt : s.regs.rbx.toBitVec.toNat < x.o.m := by
       have hne' : s.regs.rbx.toBitVec ≠ s.regs.rdx.toBitVec := by simpa using hne
       rcases Nat.lt_or_ge s.regs.rbx.toBitVec.toNat x.o.m with h | h
       · exact h
-      · exact absurd (BitVec.eq_of_toNat_eq (by rw [hrdxn]; omega)) hne'
+      · exact absurd (BitVec.eq_of_toNat_eq (by rw [hrdxn]; lia)) hne'
     have hcl : s.regs.r12.toBitVec.toNat < (opsL x).length := by
       have hne' : s.regs.r12.toBitVec ≠ im.fw.getD 18 0#64 := by simpa using hne12
       rw [hops18] at hne'
       rcases Nat.lt_or_ge s.regs.r12.toBitVec.toNat (opsL x).length with h | h
       · exact h
-      · exact absurd (BitVec.eq_of_toNat_eq (by rw [BitVec.toNat_ofNat]; omega)) hne'
+      · exact absurd (BitVec.eq_of_toNat_eq (by rw [BitVec.toNat_ofNat]; lia)) hne'
     have hw : im.fw.getD (48 + s.regs.r12.toBitVec.toNat) 0#64 =
         BitVec.ofNat 64 ((opsL x).getD s.regs.r12.toBitVec.toNat 0) := (hops.2.2 _ hcl).1
-    rw [i384b, show (8 * s.regs.r12.toBitVec.toNat + 384) / 8 = 48 + s.regs.r12.toBitVec.toNat by omega,
+    rw [i384b, show (8 * s.regs.r12.toBitVec.toNat + 384) / 8 = 48 + s.regs.r12.toBitVec.toNat by lia,
       hw] at heqo
     have hmemc := getD_mem_x15cK _ _ hcl
     have hcM := hopsM _ hmemc
     have hpc : s.regs.rbx.toBitVec.toNat = (opsL x).getD s.regs.r12.toBitVec.toNat 0 := by
-      rw [heqo, BitVec.toNat_ofNat]; omega
+      rw [heqo, BitVec.toNat_ofNat]; lia
     have hpin : s.regs.rbx.toBitVec.toNat ∈ opsL x := by rw [hpc]; exact hmemc
     rw [sh_x15cK _ h12le] at hbz
     have hnf : filtL tg s.regs.rbx.toBitVec.toNat x.o.m = [] := by
@@ -741,10 +741,10 @@ theorem r_mPK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
       intro has h20
       have h20' : im.fw.getD 20 0#64 = BitVec.ofNat 64 has := h20
       rw [h20'] at hbz
-      exact bit0_x15cK has _ (by omega) hbz
+      exact bit0_x15cK has _ (by lia) hbz
     have hR12 : (s.regs.r12.toBitVec + 1#64).toNat =
         (opsL x).countP (fun a => decide (a < s.regs.rbx.toBitVec.toNat + 1)) := by
-      rw [x15c_succK _ (by omega), cps_x15cK, cpo_x15cK _ hsorted _ hpin, hr12]
+      rw [x15c_succK _ (by lia), cps_x15cK, cpo_x15cK _ hsorted _ hpin, hr12]
     have eP : im.ts.getD (BitVec.toNat (s.regs.rbx.toBitVec * 4#64) / 4) (0 : BitVec 32)
         = BitVec.ofNat 32 (enc tg[s.regs.rbx.toBitVec.toNat]?) := by
       rw [jcb]; exact hts _ hlt
@@ -769,11 +769,11 @@ theorem r_mPK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
     ·
       rename_i hT0
       have hpn : tg[s.regs.rbx.toBitVec.toNat]? = none :=
-        x15c_enc_noneK.mp (x15c_ofNat32_injK (x15c_enc_ltK htgb (by omega) _) (by omega)
+        x15c_enc_noneK.mp (x15c_ofNat32_injK (x15c_enc_ltK htgb (by lia) _) (by lia)
           (eP.symm.trans hT0))
       have hbplt : s.regs.rbp.toBitVec.toNat < x.o.m := by
         have := x15c_bound_selfK htgb hlt hpn
-        rw [hbp]; omega
+        rw [hbp]; lia
       xrun hk
       simp only [jcp]
       xcut (.mP g { im with cs := (im.cs.set s.regs.rbp.toBitVec.toNat
@@ -781,19 +781,19 @@ theorem r_mPK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
       · refine ⟨⟨⟨hsp, h14, h15, hdf, hkept, hsr, hsw, ⟨hok, hds, hneeds, hmle, hcb⟩, ⟨hsa, hda, hoa, hha⟩, hm6, hmn, hn28, htop⟩, hfix, ⟨hgl, hv10, hv26, hfit⟩, ⟨hixl, htsl, hosl, hvsl, hskl, ?_⟩⟩, h2t, htg, htgeq, hos, ?_, ?_, ?_, hr8, hrdi, hrsi, hrdx, ?_⟩
         · show (im.cs.set _ _).length = x.o.cells.length
           rw [List.length_set]; exact hcsl
-        · rw [hrbx1]; omega
+        · rw [hrbx1]; lia
         · rw [hrbp1, hrbx1, x15c_preL_succ_noneK hpn, hnf, List.append_nil, List.length_append,
             List.length_singleton]
-          omega
+          lia
         · rw [hrbx1]; exact hR12
         · show im.cs.set _ _ = _
           rw [hrbx1, x15c_preL_succ_noneK hpn, hnf, List.append_nil]
-          exact x15c_cs_appendK _ _ _ _ _ _ hbp (by rw [← hbp]; omega) hcs hvP
+          exact x15c_cs_appendK _ _ _ _ _ _ hbp (by rw [← hbp]; lia) hcs hvP
       · simp only [fr, bodyC, OrderCells, areaC]
         rw [← hrsi, ← hrdi, ← hr8]
         xnormt
         xsep hm
-      · rw [hrbx1]; omega
+      · rw [hrbx1]; lia
     ·
       rename_i hTn
       have hpn : ¬ tg[s.regs.rbx.toBitVec.toNat]? = none := by
@@ -803,7 +803,7 @@ theorem r_mPK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
         rw [hp]; rfl
       xcut (.mP g im tg)
       · refine ⟨⟨⟨hsp, h14, h15, hdf, hkept, hsr, hsw, ⟨hok, hds, hneeds, hmle, hcb⟩, ⟨hsa, hda, hoa, hha⟩, hm6, hmn, hn28, htop⟩, hfix, ⟨hgl, hv10, hv26, hfit⟩, ⟨hixl, htsl, hosl, hvsl, hskl, hcsl⟩⟩, h2t, htg, htgeq, hos, ?_, ?_, ?_, hr8, hrdi, hrsi, hrdx, ?_⟩
-        · rw [hrbx1]; omega
+        · rw [hrbx1]; lia
         · rw [hrbx1, x15c_preL_succ_someK hpn, hnf, List.append_nil]; exact hbp
         · rw [hrbx1]; exact hR12
         · rw [hrbx1, x15c_preL_succ_someK hpn, hnf, List.append_nil]; exact hcs
@@ -811,6 +811,6 @@ theorem r_mPK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
         rw [← hrsi, ← hrdi, ← hr8]
         xnormt
         xsep hm
-      · rw [hrbx1]; omega
+      · rw [hrbx1]; lia
 
 end ConLecheX86.F2.Prove.F10.HoistC16

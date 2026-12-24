@@ -25,7 +25,7 @@ theorem GenOKx.next_lt' (hg : GenOKx st t) {v : Node} {d : Nat} (hs : t.slot (t.
   refine hg.next_lt (v := v) fun e he => ?_
   rcases Nat.lt_or_ge e d with h | h
   · exact hb e h
-  · have e' : e = d := by omega
+  · have e' : e = d := by lia
     rw [e']; exact hs
 
 /-- The low half of a register that a 32-bit instruction wrote. -/
@@ -33,7 +33,7 @@ theorem cnt_reg (c : BitVec 32) : BitVec.setWidth 32 (BitVec.setWidth 64 c) = c 
   apply BitVec.eq_of_toNat_eq
   have := c.isLt
   rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth]
-  omega
+  lia
 
 /-- No carry: the next slot of the same home. (The instance of the test is left open: the kernel would compare two of them by counting.) -/
 theorem on_count {c : BitVec 32} {d : Nat} {i : Decidable (4294967296 ≤ 536870912 + c.toNat)} (hc : c = up 0 d)
@@ -41,12 +41,12 @@ theorem on_count {c : BitVec 32} {d : Nat} {i : Decidable (4294967296 ≤ 536870
     c + 536870912#32 = up 0 (d + 1) ∧ ((d + 1) % 8 ≠ 0 ∨ 528 ≤ d + 1) := by
   subst hc
   have hj := of_decide_eq_false hj
-  have h : (d + 1) % 8 ≠ 0 := fun h => hj (by have := (up_carry (u := 0) (by decide) d).mpr h; omega)
+  have h : (d + 1) % 8 ≠ 0 := fun h => hj (by have := (up_carry (u := 0) (by decide) d).mpr h; lia)
   exact ⟨up_on (by decide) h, Or.inl h⟩
 
 theorem carry_16 {d : Nat} {i : Decidable (4294967296 ≤ 536870912 + (up 0 d).toNat)}
     (hj : @decide (4294967296 ≤ 536870912 + (up 0 d).toNat) i = true) : (d + 1) % 8 = 0 :=
-  (up_carry (u := 0) (by decide) d).mp (by have := of_decide_eq_true hj; omega)
+  (up_carry (u := 0) (by decide) d).mp (by have := of_decide_eq_true hj; lia)
 
 /-- A carry, and the homes are used up: the next slot too. -/
 theorem stay_count {c : BitVec 32} {d : Nat} {i : Decidable (4294967296 ≤ 536870912 + c.toNat)} (hc : c = up 0 d)

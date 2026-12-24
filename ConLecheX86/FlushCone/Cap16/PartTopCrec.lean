@@ -30,7 +30,7 @@ theorem kind_eq_of {w : BitVec 32} {n : Nat} (hn : n < 256)
     (h : BitVec.setWidth 32 (BitVec.setWidth 8 w) = BitVec.ofNat 32 n) : w.toNat % 2 ^ 8 = n := by
   have e := congrArg BitVec.toNat h
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at e
-  omega
+  lia
 
 omit [XHost] in
 /-- The kind byte when `je` falls through. -/
@@ -41,16 +41,16 @@ theorem kind_ne_of {w : BitVec 32} {n : Nat} (hn : n < 256)
   apply h'
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem toNat_setWidth64 (w : BitVec 32) : (BitVec.setWidth 64 w).toNat = w.toNat := by
-  simp only [BitVec.toNat_setWidth]; omega
+  simp only [BitVec.toNat_setWidth]; lia
 
 omit [XHost] in
 theorem toNat_kind64 (w : BitVec 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 8 w))).toNat = w.toNat % 2 ^ 8 := by
-  simp only [BitVec.toNat_setWidth]; omega
+  simp only [BitVec.toNat_setWidth]; lia
 
 omit [XHost] in
 theorem kind_range {ws : List (BitVec 64)} {lim o : Nat} {c : CInfoH} (h : KindAt ws lim o c) :

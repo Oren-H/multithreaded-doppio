@@ -13,21 +13,21 @@ open ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Blk
 /-- **Two things under `2 ^ k` stay under any higher band**: the shape every band change of this table has. -/
 theorem band_lt {k j : Nat} (hk : k + 1 < j) {x y : Nat} (hx : x ≤ 2 ^ k) (hy : y ≤ 2 ^ k) :
     x + y < 2 ^ j := by
-  have h2 : (2:Nat) ^ (k + 1) = 2 ^ k + 2 ^ k := by rw [Nat.pow_succ]; omega
-  have h3 : (2:Nat) ^ (k + 1) < 2 ^ j := Nat.pow_lt_pow_right (by omega) hk
-  omega
+  have h2 : (2:Nat) ^ (k + 1) = 2 ^ k + 2 ^ k := by rw [Nat.pow_succ]; lia
+  have h3 : (2:Nat) ^ (k + 1) < 2 ^ j := Nat.pow_lt_pow_right (by lia) hk
+  lia
 
 theorem band_150_200 : (2:Nat) ^ 150 + 2 ^ 40 < 2 ^ 200 :=
-  band_lt (by omega) (Nat.le_refl _) (Nat.pow_le_pow_right (by omega) (by omega))
+  band_lt (by lia) (Nat.le_refl _) (Nat.pow_le_pow_right (by lia) (by lia))
 
 theorem band_100_150 : (2:Nat) ^ 100 + 2 * 2 ^ 40 < 2 ^ 150 := by
-  refine band_lt (by omega) (Nat.le_refl _) ?_
+  refine band_lt (by lia) (Nat.le_refl _) ?_
   have h : (2:Nat) ^ 41 = 2 ^ 40 * 2 := by rw [Nat.pow_succ]
-  have : (2:Nat) ^ 41 ≤ 2 ^ 100 := Nat.pow_le_pow_right (by omega) (by omega)
-  omega
+  have : (2:Nat) ^ 41 ≤ 2 ^ 100 := Nat.pow_le_pow_right (by lia) (by lia)
+  lia
 
 theorem band_80_100 : (2:Nat) ^ 80 + 2 ^ 40 < 2 ^ 100 :=
-  band_lt (by omega) (Nat.le_refl _) (Nat.pow_le_pow_right (by omega) (by omega))
+  band_lt (by lia) (Nat.le_refl _) (Nat.pow_le_pow_right (by lia) (by lia))
 
 /-! ## `remSteps` -/
 
@@ -49,7 +49,7 @@ theorem remSteps_drop_length (ms : List MemberShape) : remSteps (ms.drop ms.leng
 theorem length_le_remSteps (ms : List MemberShape) : ms.length ≤ remSteps ms := by
   induction ms with
   | nil => simp [remSteps]
-  | cons a rest ih => simp only [List.length_cons, remSteps]; omega
+  | cons a rest ih => simp only [List.length_cons, remSteps]; lia
 
 /-- **`remSteps` counted the other way**: one step per member head and one per constructor is exactly the
 member count plus the block's constructor count. This is what turns the
@@ -57,7 +57,7 @@ SHAPE header's u32 fields into `MidBnd`. -/
 theorem remSteps_eq (ms : List MemberShape) : remSteps ms = ms.length + numCtorsOf ms := by
   induction ms with
   | nil => simp [remSteps, numCtorsOf]
-  | cons a rest ih => simp only [List.length_cons, remSteps, numCtorsOf]; omega
+  | cons a rest ih => simp only [List.length_cons, remSteps, numCtorsOf]; lia
 
 /-- **`MidBnd` from the SHAPE header**: `SH_K`, `SH_NC` and `SH_NR` are u32 fields, so each is below `2 ^ 32`
 and the three together stay below `2 ^ 40`. The entry region proves `MidBnd` with this; every later cut carries
@@ -69,9 +69,9 @@ theorem midBnd_of_u32 {p : BlockShape} (hk : p.k < 2 ^ 32) (hc : p.numCtors < 2 
   have h2 : (2:Nat) ^ 32 + 2 ^ 32 + 2 ^ 32 < 2 ^ 40 := by
     have e : (2:Nat) ^ 33 = 2 ^ 32 * 2 := by rw [Nat.pow_succ]
     have e2 : (2:Nat) ^ 34 = 2 ^ 33 * 2 := by rw [Nat.pow_succ]
-    have e3 : (2:Nat) ^ 34 < 2 ^ 40 := Nat.pow_lt_pow_right (by omega) (by omega)
-    omega
-  omega
+    have e3 : (2:Nat) ^ 34 < 2 ^ 40 := Nat.pow_lt_pow_right (by lia) (by lia)
+    lia
+  lia
 
 variable [XHost] (T : TierI)
 

@@ -19,7 +19,7 @@ theorem strOK_of_arena {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st u
           (ConLecheX86.Prove.Store.bytesLE ((x.toUTF8.toList.drop (8 * j)).take 8)) :=
     (har.node h ⟨.s x, hd⟩ he).2
   refine ⟨hf.1, fun hpos hle => ?_⟩
-  have h0 := hf.2 0 (by omega)
+  have h0 := hf.2 0 (by lia)
   have hlen : x.toUTF8.toList.length ≤ 8 := by
     rw [ConLecheX86.Prove.F1.PvRecs.toList_length]; exact hle
   simp only [Nat.mul_zero, List.drop_zero, Nat.add_zero, List.take_of_length_le hlen] at h0

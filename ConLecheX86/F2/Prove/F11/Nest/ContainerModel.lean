@@ -108,7 +108,7 @@ theorem app_fn_gap' {st : Store} (hwf : st.WF) {h f a : Handle} (hv : st.viewE? 
   have := hwf.apart f e1 h e2 he1 he2 hf
   have := ConLecheX86.Prove.Store.two_le_words e1.node
   simp only [Handle] at *
-  omega
+  lia
 
 theorem getAppFn_hit' {σ : RState} (hwf : σ.store.WF) : ∀ (fuel : Nat) {h r : Handle}, h < 2 * fuel →
     Red.appFnS σ.store h = some r → @getAppFn RState T.I fuel h σ = .ok (r, σ)
@@ -123,7 +123,7 @@ theorem getAppFn_hit' {σ : RState} (hwf : σ.store.WF) : ∀ (fuel : Nat) {h r 
         · rw [appFnS_app' hv hf] at hr
           obtain ⟨w, hw⟩ := appFnS_live hr
           have ih := getAppFn_hit' hwf fuel (h := f)
-            (by have := app_fn_gap' hwf hv hf hw; simp only [Handle] at *; omega) hr
+            (by have := app_fn_gap' hwf hv hf hw; simp only [Handle] at *; lia) hr
           rw [show fuel + 1 = fuel.succ from rfl, @getAppFn.eq_2 RState T.I]
           refine (RM.bind_ok (tagOf_app' T hv)).trans ?_
           simp only [beq_self_eq_true, ↓reduceIte]
@@ -223,7 +223,7 @@ theorem F_head {fe : EnvV} {C n : Handle} {σ : RState} {cv : CValH} {nPc nF I :
       | .const n' _ => if n' = C then some (cv, nPc, nF) else none
       | _ => none), σ) := by
   have hg : @getAppFn RState T.I coreWalkFuel q.2 σ = .ok (h, σ) :=
-    getAppFn_hit' T hwf coreWalkFuel (by unfold coreWalkFuel; simp only [Handle] at *; omega) ha
+    getAppFn_hit' T hwf coreWalkFuel (by unfold coreWalkFuel; simp only [Handle] at *; lia) ha
   unfold ctorF
   refine (RM.bind_ok (find_eq T fe n σ)).trans ?_
   rw [hf]

@@ -44,14 +44,14 @@ private theorem tag_rax' {r : BitVec 64} {c : Nat} (h : r = BitVec.ofNat 64 c) (
   subst h
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 private theorem zext32 {r : BitVec 64} (h : r.toNat < 2 ^ 32) :
     BitVec.setWidth 64 (BitVec.setWidth 32 r) = r := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth]
-  omega
+  lia
 
 omit [XHost] in
 private theorem tag_eq_of {X : BitVec 32} {c d : Nat} (hX : X = BitVec.ofNat 32 c) (hc : c < 256)
@@ -59,7 +59,7 @@ private theorem tag_eq_of {X : BitVec 32} {c d : Nat} (hX : X = BitVec.ofNat 32 
   rw [hX] at h
   have := congrArg BitVec.toNat h
   simp only [BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 omit [XHost] in
 private theorem tag_ne_of {X : BitVec 32} {c d : Nat} (hX : X = BitVec.ofNat 32 c) (hc : c < 256)
@@ -130,7 +130,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
   rw [← hdiB] at h32
   have hal' : t.regs.rsp.toBitVec.toNat % 16 = 8 := by rw [← hspB]; exact hal
   have hlim' : x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat := by rw [← hspB]; exact hlim
-  have h48 : x.lo.toNat + 48 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have h48 : x.lo.toNat + 48 ≤ s.regs.rsp.toBitVec.toNat := by lia
   have h48t : x.lo.toNat + 48 ≤ t.regs.rsp.toBitVec.toNat := by rw [← hspB]; exact h48
   obtain ⟨hsr6, hsw6⟩ := hSA.guard (slack := 48) h48t
   rw [← hspB] at hsr6 hsw6
@@ -148,7 +148,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
     tcutm Cut.armApp
     · rw [cuts_pre_app]
       refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ⟨?_, ?_, ?_, ?_⟩, hal', hargs, hacc, hlim', hn⟩, f, a, hv⟩
-      · xnormt; rw [hspB] <;> try bv_omega
+      · xnormt; rw [hspB] <;> try ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       · xnormt
         first
         | exact (zext32 h32).trans hdiB
@@ -178,7 +178,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
     tcutm Cut.armLam
     · rw [cuts_pre_lam]
       refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ⟨?_, ?_, ?_, ?_⟩, hal', hargs, hacc, hlim', hn⟩, f, a, hv⟩
-      · xnormt; rw [hspB] <;> try bv_omega
+      · xnormt; rw [hspB] <;> try ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       · xnormt
         first
         | exact (zext32 h32).trans hdiB
@@ -208,7 +208,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
     tcutm Cut.armPi
     · rw [cuts_pre_pi]
       refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ⟨?_, ?_, ?_, ?_⟩, hal', hargs, hacc, hlim', hn⟩, f, a, hv⟩
-      · xnormt; rw [hspB] <;> try bv_omega
+      · xnormt; rw [hspB] <;> try ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       · xnormt
         first
         | exact (zext32 h32).trans hdiB
@@ -238,7 +238,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
     tcutm Cut.armLet
     · rw [cuts_pre_let]
       refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ⟨?_, ?_, ?_, ?_⟩, hal', hargs, hacc, hlim', hn⟩, a, b, c, hv⟩
-      · xnormt; rw [hspB] <;> try bv_omega
+      · xnormt; rw [hspB] <;> try ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       · xnormt
         first
         | exact (zext32 h32).trans hdiB
@@ -280,7 +280,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
     tcutm Cut.armProj
     · rw [cuts_pre_proj]
       refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ⟨?_, ?_, ?_, ?_⟩, hal', hargs, hacc, hlim', hn⟩, sn, i, c, hv⟩
-      · xnormt; rw [hspB] <;> try bv_omega
+      · xnormt; rw [hspB] <;> try ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       · xnormt
         first
         | exact (zext32 h32).trans hdiB

@@ -50,13 +50,13 @@ theorem wpS_callA {α β : Type} {sig : ASigR A α β} {m : AArgsR A α → Exce
       wpS rest Q E (afterCall s s') (Satisfies (ACellsR A x.S x.B x.d σ' g' ∗
         memRegion x.lo (s.regs.rsp.toBitVec.toNat - x.lo.toNat) ∗ Fr))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (Satisfies P) := by
-  have hr8 : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have hr8 : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by lia
   have hsub : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
     have := s.regs.rsp.toBitVec.isLt
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hsa8 := hsa.below (n := 8) hr8
   rw [show BitVec.ofNat 64 8 = 8#64 from rfl] at hsa8
-  refine wpS_callHe (x := x) (F := Fr) htgt hc (by omega) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
+  refine wpS_callHe (x := x) (F := Fr) htgt hc (by lia) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
   · simp only [amCR, MachineData.noMem, callEntry_rsp, Reg64s.get64, BitVec.sub_zero, memRegion_zero]
     refine Entails.trans hmem ?_
     rw [area_call hr8]
@@ -65,7 +65,7 @@ theorem wpS_callA {α β : Type} {sig : ASigR A α β} {m : AArgsR A α → Exce
     · simp only [MachineData.noMem, callEntry, Reg64s.set64, Reg64s.get64]; exact h14
     · simp only [MachineData.noMem, callEntry, Reg64s.set64, Reg64s.get64]; exact h15
     · show x.lo.toNat + sig.need ≤ (callEntry s 0).regs.rsp.toBitVec.toNat
-      rw [callEntry_rsp, hsub]; omega
+      rw [callEntry_rsp, hsub]; lia
   · intro s' _
     simp only [amCR, MachineData.noMem, callEntry_rsp, Reg64s.get64, BitVec.sub_zero, memRegion_zero]
     intro mm hm
@@ -92,7 +92,7 @@ theorem wpS_callA {α β : Type} {sig : ASigR A α β} {m : AArgsR A α → Exce
     show StackArea x.lo (callEntry s 0).regs.rsp.toBitVec
     rw [callEntry_rsp]; exact hsa8
   · simp only [Reg64s.get64]
-    exact hsa8.guard (slack := 0) (by rw [hsub]; omega)
+    exact hsa8.guard (slack := 0) (by rw [hsub]; lia)
 
 /-- **A call of a routine in the form `amXCR`** (extra cells handed over and back). -/
 theorem wpS_callX {α β : Type} {sig : ASigR A α β} {X : α → SepProp} {XAcc : α → Prop}
@@ -114,13 +114,13 @@ theorem wpS_callX {α β : Type} {sig : ASigR A α β} {X : α → SepProp} {XAc
       wpS rest Q E (afterCall s s') (Satisfies (ACellsR A x.S x.B x.d σ' g' ∗
         memRegion x.lo (s.regs.rsp.toBitVec.toNat - x.lo.toNat) ∗ X x.a ∗ Fr))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (Satisfies P) := by
-  have hr8 : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have hr8 : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by lia
   have hsub : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
     have := s.regs.rsp.toBitVec.isLt
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hsa8 := hsa.below (n := 8) hr8
   rw [show BitVec.ofNat 64 8 = 8#64 from rfl] at hsa8
-  refine wpS_callHe (x := x) (F := Fr) htgt hc (by omega) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
+  refine wpS_callHe (x := x) (F := Fr) htgt hc (by lia) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
   · simp only [amXCR, MachineData.noMem, callEntry_rsp, Reg64s.get64, BitVec.sub_zero, memRegion_zero]
     refine Entails.trans hmem ?_
     rw [area_call hr8]
@@ -129,7 +129,7 @@ theorem wpS_callX {α β : Type} {sig : ASigR A α β} {X : α → SepProp} {XAc
     · simp only [MachineData.noMem, callEntry, Reg64s.set64, Reg64s.get64]; exact h14
     · simp only [MachineData.noMem, callEntry, Reg64s.set64, Reg64s.get64]; exact h15
     · show x.lo.toNat + sig.need ≤ (callEntry s 0).regs.rsp.toBitVec.toNat
-      rw [callEntry_rsp, hsub]; omega
+      rw [callEntry_rsp, hsub]; lia
   · intro s' _
     simp only [amXCR, MachineData.noMem, callEntry_rsp, Reg64s.get64, BitVec.sub_zero, memRegion_zero]
     intro mm hm
@@ -156,7 +156,7 @@ theorem wpS_callX {α β : Type} {sig : ASigR A α β} {X : α → SepProp} {XAc
     show StackArea x.lo (callEntry s 0).regs.rsp.toBitVec
     rw [callEntry_rsp]; exact hsa8
   · simp only [Reg64s.get64]
-    exact hsa8.guard (slack := 0) (by rw [hsub]; omega)
+    exact hsa8.guard (slack := 0) (by rw [hsub]; lia)
 
 /-! ## The core's functions on the arms' state -/
 

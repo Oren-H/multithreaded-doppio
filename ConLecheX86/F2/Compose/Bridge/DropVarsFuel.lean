@@ -57,7 +57,7 @@ theorem dropVarsIC_of_dropVarsC_fuel (T : ConLecheX86.F2.Prove.F11.TierI) {nd nw
       rw [T.store_eq, he32]; exact hlive
     · show y'.lo.toNat + 32 + nw ≤ t'.noMem.regs.rsp.toBitVec.toNat
       have : y'.lo.toNat + nd ≤ t'.noMem.regs.rsp.toBitVec.toNat := hneed
-      omega
+      lia
   ·
     refine ⟨?_, hsa⟩
     show KAcc T.V t'.noMem.regs.r14.toBitVec t'.noMem.regs.r15.toBitVec y'.x

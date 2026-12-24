@@ -11,7 +11,7 @@ theorem h3840 : (3840#32).toNat = (2 ^ 4 - 1) <<< 8 := by decide
 /-- The flags part of a header with the widened mask: bits 8-11 of the OR. -/
 theorem flags5_toNat (x : BitVec 32) : (x &&& 3840#32).toNat = 256 * (x.toNat / 2 ^ 8 % 2 ^ 4) := by
   rw [BitVec.toNat_and, h3840, and_mask]
-  omega
+  lia
 
 /-- **The header word of the widened-mask makers as a sum of its disjoint fields**: tag (bits 0-7), flags (bits
 8-11), height class (bits 12-15), range (bits 16-31). -/
@@ -20,7 +20,7 @@ theorem word_toNat5 (x y r c tg : BitVec 32) {m k : Nat} (hr : r.toNat = 65536 *
     (BitVec.setWidth 64 ((((x ||| y) &&& 3840#32 ||| r) ||| c) ||| tg)).toNat =
       tg.toNat + 256 * ((x.toNat ||| y.toNat) / 2 ^ 8 % 2 ^ 4) + 4096 * k + 65536 * m := by
   have hlt := BitVec.isLt ((((x ||| y) &&& 3840#32 ||| r) ||| c) ||| tg)
-  rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by omega)]
+  rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by lia)]
   simp only [BitVec.toNat_or, BitVec.toNat_and, hr, hc]
   rw [h3840, and_mask]
   generalize hg : (x.toNat ||| y.toNat) / 2 ^ 8 % 2 ^ 4 = g
@@ -29,14 +29,14 @@ theorem word_toNat5 (x y r c tg : BitVec 32) {m k : Nat} (hr : r.toNat = 65536 *
   have e0 : g * 2 ^ 8 ||| 65536 * m ||| 4096 * k = (65536 * m ||| 4096 * k) ||| g * 2 ^ 8 := by
     rw [Nat.or_assoc, Nat.or_comm]
   have e1 : 65536 * m ||| 4096 * k = 65536 * m + 4096 * k :=
-    (Nat.two_pow_add_eq_or_of_lt (i := 16) (by omega) m).symm
+    (Nat.two_pow_add_eq_or_of_lt (i := 16) (by lia) m).symm
   have e2 : 65536 * m + 4096 * k ||| g * 2 ^ 8 = 65536 * m + 4096 * k + g * 2 ^ 8 := by
-    have e : 65536 * m + 4096 * k = 2 ^ 12 * (16 * m + k) := by omega
+    have e : 65536 * m + 4096 * k = 2 ^ 12 * (16 * m + k) := by lia
     rw [e]
-    exact (Nat.two_pow_add_eq_or_of_lt (i := 12) (by omega) _).symm
-  have e3 : 65536 * m + 4096 * k + g * 2 ^ 8 = 2 ^ 8 * (256 * m + 16 * k + g) := by omega
-  rw [e0, e1, e2, e3, ← Nat.two_pow_add_eq_or_of_lt (by omega : q < 2 ^ 8)]
-  omega
+    exact (Nat.two_pow_add_eq_or_of_lt (i := 12) (by lia) _).symm
+  have e3 : 65536 * m + 4096 * k + g * 2 ^ 8 = 2 ^ 8 * (256 * m + 16 * k + g) := by lia
+  rw [e0, e1, e2, e3, ← Nat.two_pow_add_eq_or_of_lt (by lia : q < 2 ^ 8)]
+  lia
 
 /-- Bit 11 of a word whose value is `tag + 256 * g + 4096 * k + 65536 * m` (tag below 256, `g` below 16) is bit 3
 of `g`. -/
@@ -44,42 +44,42 @@ theorem fld11_of_toNat {w : BitVec 64} {q g k m : Nat} (hw : w.toNat = q + 256 *
     (hq : q < 256) (hg : g < 16) : fld w 11 1 = g / 8 % 2 := by
   unfold fld
   rw [hw]
-  omega
+  lia
 
 /-- The height class (bits 12 to 15) of a word whose value is `tag + 256 * g + 4096 * k + 65536 * m` is `k`. -/
 theorem fld12_of_toNat {w : BitVec 64} {q g k m : Nat} (hw : w.toNat = q + 256 * g + 4096 * k + 65536 * m)
     (hq : q < 256) (hg : g < 16) (hk : k < 16) : fld w 12 4 = k := by
   unfold fld
   rw [hw]
-  omega
+  lia
 
 /-- A saturating step of the height class: one more, at most 15. -/
 theorem step_class {a : BitVec 32} {j : Nat} (ha : a.toNat = 4096 * j) (hj : j < 16) :
     (if (61440#32).ult (a + 4096#32) = true then 61440#32 else a + 4096#32).toNat = 4096 * min 15 (j + 1) := by
   have hH : (61440#32).toNat = 61440 := by decide
   have h4 : (4096#32).toNat = 4096 := by decide
-  have ec : (a + 4096#32).toNat = 4096 * (j + 1) := by rw [BitVec.toNat_add, ha, h4]; omega
+  have ec : (a + 4096#32).toNat = 4096 * (j + 1) := by rw [BitVec.toNat_add, ha, h4]; lia
   split
   · rename_i h
     rw [BitVec.ult_eq_decide, decide_eq_true_eq, hH, ec] at h
-    rw [hH]; omega
+    rw [hH]; lia
   · rename_i h
     rw [BitVec.ult_eq_decide, decide_eq_true_eq, hH, ec] at h
-    rw [ec]; omega
+    rw [ec]; lia
 
 /-- A saturating step of a `let`'s height class: two more, at most 15. -/
 theorem step_class2 {a : BitVec 32} {j : Nat} (ha : a.toNat = 4096 * j) (hj : j < 16) :
     (if (61440#32).ult (a + 8192#32) = true then 61440#32 else a + 8192#32).toNat = 4096 * min 15 (j + 2) := by
   have hH : (61440#32).toNat = 61440 := by decide
   have h4 : (8192#32).toNat = 8192 := by decide
-  have ec : (a + 8192#32).toNat = 4096 * (j + 2) := by rw [BitVec.toNat_add, ha, h4]; omega
+  have ec : (a + 8192#32).toNat = 4096 * (j + 2) := by rw [BitVec.toNat_add, ha, h4]; lia
   split
   · rename_i h
     rw [BitVec.ult_eq_decide, decide_eq_true_eq, hH, ec] at h
-    rw [hH]; omega
+    rw [hH]; lia
   · rename_i h
     rw [BitVec.ult_eq_decide, decide_eq_true_eq, hH, ec] at h
-    rw [ec]; omega
+    rw [ec]; lia
 
 /-- The larger of two numbers of the form `4096 * j`. -/
 theorem max_class {a b : BitVec 32} {i j : Nat} (ha : a.toNat = 4096 * i) (hb : b.toNat = 4096 * j) :
@@ -87,10 +87,10 @@ theorem max_class {a b : BitVec 32} {i j : Nat} (ha : a.toNat = 4096 * i) (hb : 
   split
   · rename_i h
     rw [BitVec.ult_eq_decide, decide_eq_true_eq, ha, hb] at h
-    rw [hb]; omega
+    rw [hb]; lia
   · rename_i h
     rw [BitVec.ult_eq_decide, decide_eq_true_eq, ha, hb] at h
-    rw [ha]; omega
+    rw [ha]; lia
 
 /-- The bits 12 to 15 of a unit, in place. -/
 theorem class_bits (x : BitVec 32) : (x &&& 61440#32).toNat = 4096 * (x.toNat / 4096 % 16) := by
@@ -99,11 +99,11 @@ theorem class_bits (x : BitVec 32) : (x &&& 61440#32).toNat = 4096 * (x.toNat / 
 
 /-- **The height class of a node with two children is one more than the larger one's, at most 15.** -/
 theorem hdrC_val (x y : BitVec 32) : (hdrC x y).toNat = 4096 * min 15 (max (x.toNat / 4096 % 16) (y.toNat / 4096 % 16) + 1) :=
-  step_class (max_class (class_bits x) (class_bits y)) (by omega)
+  step_class (max_class (class_bits x) (class_bits y)) (by lia)
 
 /-- Bit 3 of the flags field `(z / 2^8) % 2^4` is bit 11 of `z`. -/
 theorem flags5_bit3 (z : Nat) : z / 2 ^ 8 % 2 ^ 4 / 8 % 2 = z / 2 ^ 11 % 2 := by
-  omega
+  lia
 
 /-- Bit 11 of an OR of natural numbers. -/
 theorem testBit11_or (a b : Nat) :

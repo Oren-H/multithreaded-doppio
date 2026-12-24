@@ -66,48 +66,48 @@ theorem tnum_json_tmpl {L : List (BitVec 8)} {I K P a b c : Nat} (hL : LineAt L)
   have w5 : skipWs (line (L.drop 5)) = line (L.drop 5) := ws_lit_tmpl b5 (by decide) rfl
   have k0 : parseStringRest (line (L.drop (1 + 1))) = some ("in", line (L.drop 5)) :=
     key_lit_tmpl sb_in_tmpl ue_in_tmpl (win_sub h0 2 ([105, 110] ++ [34]) (by decide) (by decide))
-      (by simp only [List.length_cons, List.length_nil]) (by omega) (nl 5 (by omega))
-  have s0 : LCont L [] 1 := lcont_open_pj (c0 := 0) (by rw [List.drop_zero]; exact w0) b0 w1 (by omega) (nl 1 (by omega))
-  obtain ⟨m0, -⟩ := lmem_key_pj (k := "in") (c := 1) (e := 5) (c2 := 5) (cv := 6) s0 k0 b1 w5 b5 hIs (by omega)
-    (nl 6 (by omega)) (by omega)
-  have s1 := m0 (.num (I : Int)) a (by omega) (by omega) (nl a (by omega)) hI
+      (by simp only [List.length_cons, List.length_nil]) (by lia) (nl 5 (by lia))
+  have s0 : LCont L [] 1 := lcont_open_pj (c0 := 0) (by rw [List.drop_zero]; exact w0) b0 w1 (by lia) (nl 1 (by lia))
+  obtain ⟨m0, -⟩ := lmem_key_pj (k := "in") (c := 1) (e := 5) (c2 := 5) (cv := 6) s0 k0 b1 w5 b5 hIs (by lia)
+    (nl 6 (by lia)) (by lia)
+  have s1 := m0 (.num (I : Int)) a (by lia) (by lia) (nl a (by lia)) hI
   have ba : L[a + 0]? = some 0x2C#8 := win_byte_tmpl h1 0 (b := 0x2C#8) rfl
   have ba1 : L[a + 1]? = some 0x22#8 := win_byte_tmpl h1 1 (b := 0x22#8) rfl
   have ba6 : L[a + 6]? = some 0x3A#8 := win_byte_tmpl h1 6 (b := 0x3A#8) rfl
   have ba7 : L[a + 7]? = some 0x7B#8 := win_byte_tmpl h1 7 (b := 0x7B#8) rfl
   rw [Nat.add_zero] at ba
-  have s2 := lconta_comma_pj s1 (ws_lit_tmpl ba (by decide) rfl) ba (ws_lit_tmpl ba1 (by decide) rfl) (by omega)
-    (nl (a + 1) (by omega))
+  have s2 := lconta_comma_pj s1 (ws_lit_tmpl ba (by decide) rfl) ba (ws_lit_tmpl ba1 (by decide) rfl) (by lia)
+    (nl (a + 1) (by lia))
   have k1 : parseStringRest (line (L.drop (a + 1 + 1))) = some ("num", line (L.drop (a + 6))) :=
     key_lit_tmpl sb_num_tmpl ue_num_tmpl (win_sub h1 2 ([110, 117, 109] ++ [34]) (by decide) (by decide))
-      (by simp only [List.length_cons, List.length_nil]) (by omega) (nl (a + 6) (by omega))
+      (by simp only [List.length_cons, List.length_nil]) (by lia) (nl (a + 6) (by lia))
   obtain ⟨m1, -⟩ := lmem_key_pj (k := "num") (c := a + 1) (e := a + 6) (c2 := a + 6) (cv := a + 7) s2 k1 ba1
-    (ws_lit_tmpl ba6 (by decide) rfl) ba6 (ws_lit_tmpl ba7 (by decide) rfl) (by omega) (nl (a + 7) (by omega))
-    (by omega)
+    (ws_lit_tmpl ba6 (by decide) rfl) ba6 (ws_lit_tmpl ba7 (by decide) rfl) (by lia) (nl (a + 7) (by lia))
+    (by lia)
   have bi0 : L[a + 8 + 0]? = some 0x22#8 := win_byte_tmpl h2 0 (b := 0x22#8) rfl
   have bi3 : L[a + 8 + 3]? = some 0x3A#8 := win_byte_tmpl h2 3 (b := 0x3A#8) rfl
   rw [Nat.add_zero] at bi0
   have o0 : OCont L (a + 7) [] (a + 8) := ocont_open_pj ba7 (ws_lit_tmpl bi0 (by decide) rfl)
   have k2 : parseStringRest (line (L.drop (a + 8 + 1))) = some ("i", line (L.drop (a + 8 + 3))) :=
     key_lit_tmpl sb_i_tmpl ue_i_tmpl (win_sub h2 1 ([105] ++ [34]) (by decide) (by decide))
-      (by simp only [List.length_cons, List.length_nil]) (by omega) (nl (a + 8 + 3) (by omega))
+      (by simp only [List.length_cons, List.length_nil]) (by lia) (nl (a + 8 + 3) (by lia))
   obtain ⟨om0, -⟩ := omem_key_pj (k := "i") (c := a + 8) (e := a + 8 + 3) (c2 := a + 8 + 3) (cv := a + 12) o0 k2
-    bi0 (ws_lit_tmpl bi3 (by decide) rfl) bi3 hKs (by omega) (nl (a + 12) (by omega)) (by omega)
-  have o1 := om0 (.num (K : Int)) b (by omega) (by omega) (nl b (by omega)) hK
+    bi0 (ws_lit_tmpl bi3 (by decide) rfl) bi3 hKs (by lia) (nl (a + 12) (by lia)) (by lia)
+  have o1 := om0 (.num (K : Int)) b (by lia) (by lia) (nl b (by lia)) hK
   have bb : L[b + 0]? = some 0x2C#8 := win_byte_tmpl h3 0 (b := 0x2C#8) rfl
   have bb1 : L[b + 1]? = some 0x22#8 := win_byte_tmpl h3 1 (b := 0x22#8) rfl
   have bb6 : L[b + 6]? = some 0x3A#8 := win_byte_tmpl h3 6 (b := 0x3A#8) rfl
   rw [Nat.add_zero] at bb
-  have o2 := oconta_comma_pj o1 (ws_lit_tmpl bb (by decide) rfl) bb (ws_lit_tmpl bb1 (by decide) rfl) (by omega)
-    (nl (b + 1) (by omega))
+  have o2 := oconta_comma_pj o1 (ws_lit_tmpl bb (by decide) rfl) bb (ws_lit_tmpl bb1 (by decide) rfl) (by lia)
+    (nl (b + 1) (by lia))
   have k3 : parseStringRest (line (L.drop (b + 1 + 1))) = some ("pre", line (L.drop (b + 6))) :=
     key_lit_tmpl sb_pre_tmpl ue_pre_tmpl (win_sub h3 2 ([112, 114, 101] ++ [34]) (by decide) (by decide))
-      (by simp only [List.length_cons, List.length_nil]) (by omega) (nl (b + 6) (by omega))
+      (by simp only [List.length_cons, List.length_nil]) (by lia) (nl (b + 6) (by lia))
   obtain ⟨om1, -⟩ := omem_key_pj (k := "pre") (c := b + 1) (e := b + 6) (c2 := b + 6) (cv := b + 7) o2 k3 bb1
-    (ws_lit_tmpl bb6 (by decide) rfl) bb6 hPs (by omega) (nl (b + 7) (by omega)) (by omega)
-  have o3 := om1 (.num (P : Int)) c (by omega) (by omega) hnl hP
+    (ws_lit_tmpl bb6 (by decide) rfl) bb6 hPs (by lia) (nl (b + 7) (by lia)) (by lia)
+  have o3 := om1 (.num (P : Int)) c (by lia) (by lia) hnl hP
   have pv := oconta_close_pj o3 (ws_lit_tmpl hc0 (by decide) rfl) hc0 hn1
-  have s3 := m1 _ (c + 1) (by omega) (by omega) hn1 pv
+  have s3 := m1 _ (c + 1) (by lia) (by lia) hn1 pv
   refine ⟨?_, hn2, hlen, ws_lit_tmpl hc1 (by decide) rfl⟩
   simpa using s3
 
@@ -146,24 +146,24 @@ theorem r_tnum {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
   have hlacc : LAccC cap t.regs.r14.toBitVec (wiI wi i) := hpacc.2.2.2.1.2
   have hroom : 6 + n + 64 < x.L.length := room_tmpl hlineat hnnl
   have hwS : WrOK (s.regs.r14.toBitVec + 1280#64) 96 := by
-    rw [h14]; exact hlacc.1.sub 1280 96 (by omega)
+    rw [h14]; exact hlacc.1.sub 1280 96 (by lia)
   have hwB : WrOK s.regs.rbp.toBitVec 96 := by rw [hbp]; exact hwS
-  have hrd0 : RdOK s.regs.rdx.toBitVec 8 := by rw [hdx]; exact hrL.sub (6 + n) 8 (by omega)
+  have hrd0 : RdOK s.regs.rdx.toBitVec 8 := by rw [hdx]; exact hrL.sub (6 + n) 8 (by lia)
   have hrd1 : RdOK (s.regs.rdx.toBitVec + 8#64) 4 := by
-    rw [hdx, addr_add_r3]; exact hrL.sub (6 + n + 8) 4 (by omega)
+    rw [hdx, addr_add_r3]; exact hrL.sub (6 + n + 8) 4 (by lia)
   have hrd2 : RdOK (s.regs.rdx.toBitVec + 12#64) 1 := by
-    rw [hdx, addr_add_r3]; exact hrL.sub (6 + n + 12) 1 (by omega)
+    rw [hdx, addr_add_r3]; exact hrL.sub (6 + n + 12) 1 (by lia)
   simp only [FMem, pcells_r3, LCellsC_def, LCells_def]
   rw [lr_wiI, ← h14]
   simp only [pointsToWords64_cons, pointsToWords64_nil]
   xnormt
   rw [lrec_cells_r3 s.regs.r14.toBitVec, ← hbp]
   refine wpS_rd_r3 (a := x.base) (L := x.L) (6 + n) .W64 (addr := s.regs.rdx.toBitVec) (by xent)
-    (by simp only [Width.bytes]; omega) hdx (fun r0 => ?_)
+    (by simp only [Width.bytes]; lia) hdx (fun r0 => ?_)
   refine wpS_rd_r3 (a := x.base) (L := x.L) (6 + n + 8) .W32 (addr := s.regs.rdx.toBitVec + 8#64) (by xent)
-    (by simp only [Width.bytes]; omega) (by rw [hdx, addr_add_r3]) (fun r1 => ?_)
+    (by simp only [Width.bytes]; lia) (by rw [hdx, addr_add_r3]) (fun r1 => ?_)
   refine wpS_rd_r3 (a := x.base) (L := x.L) (6 + n + 12) .W8 (addr := s.regs.rdx.toBitVec + 12#64) (by xent)
-    (by simp only [Width.bytes]; omega) (by rw [hdx, addr_add_r3]) (fun r2 => ?_)
+    (by simp only [Width.bytes]; lia) (by rw [hdx, addr_add_r3]) (fun r2 => ?_)
   xrun hk stops ["pg_line__end"]
   all_goals try (
     xcut (.rz (wiI wi i) w16 w24)
@@ -176,20 +176,20 @@ theorem r_tnum {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
       xsep hm)
   rename_i hc0 hc1 hc2
   have hw1 : Win (bytesU x.L) (6 + n) [44, 34, 110, 117, 109, 34, 58, 123] :=
-    win_cmp (w := .W64) (o := 6 + n) (n := 8) (by omega) rfl rfl hc0 (by decide)
+    win_cmp (w := .W64) (o := 6 + n) (n := 8) (by lia) rfl rfl hc0 (by decide)
   have hw2 : Win (bytesU x.L) (6 + n + 8) [34, 105, 34, 58] :=
-    win_cmp (w := .W32) (o := 6 + n + 8) (n := 4) (by omega) rfl rfl hc1 (by decide)
+    win_cmp (w := .W32) (o := 6 + n + 8) (n := 4) (by lia) rfl rfl hc1 (by decide)
   have hnl8 : 0x0A#8 ∉ x.L.take (6 + n + 8) := nolf_win_tmpl hnnl hw1 (by decide)
   have hnl12 : 0x0A#8 ∉ x.L.take (6 + n + 12) := nolf_win_tmpl hnl8 hw2 (by decide)
   clear r0 r1 r2
   xcallHe (psNum_of hnat) with (⟨x.base, x.L, 6 + n + 12⟩ : NumPA) (frame := F1)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [psNumC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     xent
   case hal => exact hal
   case hdf => exact hdf
-  case hargs => exact ⟨by show s.regs.rdx.toBitVec + 12#64 = _; rw [hdx, addr_add_r3], hlineat, hnl12, by show 6 + n + 12 ≤ x.L.length; omega⟩
+  case hargs => exact ⟨by show s.regs.rdx.toBitVec + 12#64 = _; rw [hdx, addr_add_r3], hlineat, hnl12, by show 6 + n + 12 ≤ x.L.length; lia⟩
   case hacc => exact hrL
   case hstk => exact stk_call_r3 hsp hstk hdc
   case hend =>
@@ -204,19 +204,19 @@ theorem r_tnum {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
     have hn2 : 0 < n2 := hK.pos
     have hn2nl : 0x0A#8 ∉ x.L.take (6 + n + 12 + n2) := hK.nolf
     have hroom2 : 6 + n + 12 + n2 + 64 < x.L.length := room_tmpl hlineat hn2nl
-    have hrd3 : RdOK s1.regs.rdx.toBitVec 4 := by rw [hdx2]; exact hrL.sub (6 + n + 12 + n2) 4 (by omega)
+    have hrd3 : RdOK s1.regs.rdx.toBitVec 4 := by rw [hdx2]; exact hrL.sub (6 + n + 12 + n2) 4 (by lia)
     have hrd4 : RdOK (s1.regs.rdx.toBitVec + 3#64) 4 := by
-      rw [hdx2, addr_add_r3]; exact hrL.sub (6 + n + 12 + n2 + 3) 4 (by omega)
+      rw [hdx2, addr_add_r3]; exact hrL.sub (6 + n + 12 + n2 + 3) 4 (by lia)
     have hrd5 : RdOK (s1.regs.rdx.toBitVec + 7#64) 1 := by
-      rw [hdx2, addr_add_r3]; exact hrL.sub (6 + n + 12 + n2 + 7) 1 (by omega)
+      rw [hdx2, addr_add_r3]; exact hrL.sub (6 + n + 12 + n2 + 7) 1 (by lia)
     xstep 1
     refine wpS_rd_r3 (a := x.base) (L := x.L) (6 + n + 12 + n2) .W32
-      (addr := s1.regs.rdx.toBitVec) (by xent) (by simp only [Width.bytes]; omega) hdx2 (fun r3 => ?_)
+      (addr := s1.regs.rdx.toBitVec) (by xent) (by simp only [Width.bytes]; lia) hdx2 (fun r3 => ?_)
     refine wpS_rd_r3 (a := x.base) (L := x.L) (6 + n + 12 + n2 + 3) .W32
-      (addr := s1.regs.rdx.toBitVec + 3#64) (by xent) (by simp only [Width.bytes]; omega)
+      (addr := s1.regs.rdx.toBitVec + 3#64) (by xent) (by simp only [Width.bytes]; lia)
       (by rw [hdx2, addr_add_r3]) (fun r4 => ?_)
     refine wpS_rd_r3 (a := x.base) (L := x.L) (6 + n + 12 + n2 + 7) .W8
-      (addr := s1.regs.rdx.toBitVec + 7#64) (by xent) (by simp only [Width.bytes]; omega)
+      (addr := s1.regs.rdx.toBitVec + 7#64) (by xent) (by simp only [Width.bytes]; lia)
       (by rw [hdx2, addr_add_r3]) (fun r5 => ?_)
     xrun hk stops ["pg_line__end"]
     all_goals try (
@@ -231,22 +231,22 @@ theorem r_tnum {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
         xsep hm)
     rename_i hc3 hc4 hc5
     have w3a : Win (bytesU x.L) (6 + n + 12 + n2) [44, 34, 112, 114] :=
-      win_cmp (w := .W32) (o := 6 + n + 12 + n2) (n := 4) (by omega) rfl rfl hc3 (by decide)
+      win_cmp (w := .W32) (o := 6 + n + 12 + n2) (n := 4) (by lia) rfl rfl hc3 (by decide)
     have w3b : Win (bytesU x.L) (6 + n + 12 + n2 + 3) [114, 101, 34, 58] :=
-      win_cmp (w := .W32) (o := 6 + n + 12 + n2 + 3) (n := 4) (by omega) rfl rfl hc4 (by decide)
+      win_cmp (w := .W32) (o := 6 + n + 12 + n2 + 3) (n := 4) (by lia) rfl rfl hc4 (by decide)
     have w3 : Win (bytesU x.L) (6 + n + 12 + n2) [44, 34, 112, 114, 101, 34, 58] :=
       win_app (c := [44, 34, 112, 114]) (d := [101, 34, 58]) w3a (win_sub w3b 1 [101, 34, 58] (by decide) (by decide))
     have hnl19 : 0x0A#8 ∉ x.L.take (6 + n + 12 + n2 + 7) := nolf_win_tmpl hn2nl w3 (by decide)
     clear r3 r4 r5
     xcallHe hid with (⟨x.p, x.q.img, wi.ids, x.base, x.L, 6 + n + 12 + n2 + 7, 1⟩ : IdPA) (frame := F2)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [psIdOpC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       xent
     case hal => exact hal
     case hdf => rfl
     case hargs =>
-      exact ⟨by show s1.regs.rdx.toBitVec + 7#64 = _; rw [hdx2, addr_add_r3], hlineat, hnl19, by show 6 + n + 12 + n2 + 7 ≤ x.L.length; omega, Nat.le_refl 1, by show 1 ≤ 3; decide, rfl, hpok.1, KeepG.has hkeep⟩
+      exact ⟨by show s1.regs.rdx.toBitVec + 7#64 = _; rw [hdx2, addr_add_r3], hlineat, hnl19, by show 6 + n + 12 + n2 + 7 ≤ x.L.length; lia, Nat.le_refl 1, by show 1 ≤ 3; decide, rfl, hpok.1, KeepG.has hkeep⟩
     case hacc => exact ⟨hrL, by show WrOK s.regs.r14.toBitVec 4096; rw [h14]; exact hlacc.1, hpacc.2.2.1⟩
     case hstk => exact stk_call_r3 hsp hstk hdc
     case hend =>
@@ -263,10 +263,10 @@ theorem r_tnum {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
       have hn3nl : 0x0A#8 ∉ x.L.take (6 + n + 12 + n2 + 7 + n3) := hP.nolf
       have hroom3 : 6 + n + 12 + n2 + 7 + n3 + 64 < x.L.length := room_tmpl hlineat hn3nl
       have hrd6 : RdOK s2.regs.rdx.toBitVec 2 := by
-        rw [hdx3]; exact hrL.sub (6 + n + 12 + n2 + 7 + n3) 2 (by omega)
+        rw [hdx3]; exact hrL.sub (6 + n + 12 + n2 + 7 + n3) 2 (by lia)
       xstep 1
       refine wpS_rd_r3 (a := x.base) (L := x.L) (6 + n + 12 + n2 + 7 + n3) .W16 (addr := s2.regs.rdx.toBitVec) (by xent)
-        (by simp only [Width.bytes]; omega) hdx3 (fun r6 => ?_)
+        (by simp only [Width.bytes]; lia) hdx3 (fun r6 => ?_)
       xrun hk stops ["pg_line__end"]
       · xcut (.rz (lrw 0#64 (BitVec.ofNat 64 i) s2.regs.rax.toBitVec s1.regs.rax.toBitVec 0#64 (wiI wi i)) w16 w24)
         · exact ⟨⟨hsp, hal, h14, h15, (by first | rfl | exact hdf), hkept, hlineat, hrL, hstk, hdc⟩,
@@ -281,19 +281,19 @@ theorem r_tnum {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
         have hn0 : 0 < n := by
           have := (parseValue_of_number_pj hpn).2
           simp only [List.length_drop] at this
-          omega
+          lia
         have hdrop : (x.L.drop 6).drop n = x.L.drop (6 + n) := by rw [List.drop_drop, Nat.add_comm]
         have hI : parseValue (line (x.L.drop 6)) = some (.num (iN : Int), line (x.L.drop (6 + n))) := by
-          rw [(parseValue_of_number_pj hpn).1, line_drop_eq_pj (by simp only [List.length_drop]; omega)
+          rw [(parseValue_of_number_pj hpn).1, line_drop_eq_pj (by simp only [List.length_drop]; lia)
             (fun h => hnnl (by rw [List.take_add]; exact List.mem_append_right _ h)), hdrop]
         have h4 : Win (bytesU x.L) (6 + n + 12 + n2 + 7 + n3) [125, 125] :=
-          win_cmp (w := .W16) (o := 6 + n + 12 + n2 + 7 + n3) (n := 2) (by omega) rfl rfl hc6 (by decide)
+          win_cmp (w := .W16) (o := 6 + n + 12 + n2 + 7 + n3) (n := 2) (by lia) rfl rfl hc6 (by decide)
         obtain ⟨hLC, hnlc, hlenc, hskc⟩ := tnum_json_tmpl (I := iN) (K := K) (P := P) (a := 6 + n)
-          (b := 6 + n + 12 + n2) (c := 6 + n + 12 + n2 + 7 + n3) hlineat hwin (by omega) hI (ws_num_tmpl hpn)
-          hw1 hw2 (by omega) hK.value hK.ws w3 (by omega) hP.value hP.ws h4 hn3nl
+          (b := 6 + n + 12 + n2) (c := 6 + n + 12 + n2 + 7 + n3) hlineat hwin (by lia) hI (ws_num_tmpl hpn)
+          hw1 hw2 (by lia) hK.value hK.ws w3 (by lia) hP.value hP.ws h4 hn3nl
         have hb7 : x.L[6 + n + 12 + n2 + 7 + n3 + 1]? = some 0x7D#8 := win_byte_tmpl h4 1 rfl
         have hrdlf : RdOK (s2.regs.rdx.toBitVec + 2#64) 1 := by
-          rw [hdx3, addr_add_r3]; exact hrL.sub (6 + n + 12 + n2 + 7 + n3 + 2) 1 (by omega)
+          rw [hdx3, addr_add_r3]; exact hrL.sub (6 + n + 12 + n2 + 7 + n3 + 2) 1 (by lia)
         have hdecG : DecG wi.ids [("in", .num (iN : Int)), ("num", .obj [("i", .num (K : Int)), ("pre", .num (P : Int))])]
             (some (.in, i)) (.name (.num s2.regs.rax.toBitVec.toNat K)) :=
           ⟨_, _, tnum_dec_tmpl iN K P, ⟨rfl, hown⟩, congrArg (fun p => ConLeche.Frontend.NameRec.num p K) hst.word⟩
@@ -301,7 +301,7 @@ theorem r_tnum {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
             (ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.wiI wi.toLImg i)).lr (.name (.num s2.regs.rax.toBitVec.toNat K)) := fun wj w1 =>
           plat_num_tmpl _ (by rw [BitVec.ofNat_toNat, BitVec.setWidth_eq]) hax2 (BitVec.isLt _) (Nat.lt_trans hK19 (by decide))
         refine wpS_rd_r3 (a := x.base) (L := x.L) (6 + n + 12 + n2 + 7 + n3 + 2) .W8 (addr := s2.regs.rdx.toBitVec + 2#64) (by xent)
-          (by simp only [Width.bytes]; omega) (by rw [hdx3, addr_add_r3]) (fun r7 => ?_)
+          (by simp only [Width.bytes]; lia) (by rw [hdx3, addr_add_r3]) (fun r7 => ?_)
         xrun hk stops ["pg_line__end"]
         · refine exit_end fun m hm' => hlend ⟨6 + n + 12 + n2 + 7 + n3 + 1,
               [("in", .num (iN : Int)), ("num", .obj [("i", .num (K : Int)), ("pre", .num (P : Int))])],
@@ -311,10 +311,10 @@ theorem r_tnum {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
             ⟨⟨⟨hsp, hal, h14, h15, (by first | rfl | exact hdf), hkept, hlineat, hrL, hstk, hdc⟩,
               ⟨pok_lr_r3 hpok rfl, pacc_lr_r3 hpacc, hdecG,
                 ⟨fun _ _ => wn1_tmpl _ _ _ _ _ hi64, fun h => absurd h (by simp)⟩,
-                (show 6 + n + 12 + n2 + 7 + n3 + 1 < x.L.length by omega),
-                (show 0x0A#8 ∉ x.L.take (6 + n + 12 + n2 + 7 + n3 + 1) from nolf_le_tmpl (by omega) hnlc), hkeep⟩,
+                (show 6 + n + 12 + n2 + 7 + n3 + 1 < x.L.length by lia),
+                (show 0x0A#8 ∉ x.L.take (6 + n + 12 + n2 + 7 + n3 + 1) from nolf_le_tmpl (by lia) hnlc), hkeep⟩,
               hpl _ _, ?_⟩,
-              hLC, hskc, Nat.le_refl _, (by omega), nolf_le_tmpl (by omega) hnlc, ?_⟩ ?_
+              hLC, hskc, Nat.le_refl _, (by lia), nolf_le_tmpl (by lia) hnlc, ?_⟩ ?_
           · show _ = BitVec.ofNat 64 (idxCode _ + 256 * x.fl)
             simp only [idxCode, h12, hfirst] <;> decide
           · show s2.regs.rdx.toBitVec + 1#64 = _
@@ -331,12 +331,12 @@ theorem r_tnum {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
           obtain ⟨hsr, hsw⟩ := hstk'
           rw [hsp] at hsr hsw
           xrun hk stops ["pg_line__end"]
-          have hlf : x.L[6 + n + 12 + n2 + 7 + n3 + 1 + 1]'(by omega) = 0x0A#8 :=
-            lf_of_cmp0 (o := 6 + n + 12 + n2 + 7 + n3 + 2) (by omega) (by omega) hlf0
+          have hlf : x.L[6 + n + 12 + n2 + 7 + n3 + 1 + 1]'(by lia) = 0x0A#8 :=
+            lf_of_cmp0 (o := 6 + n + 12 + n2 + 7 + n3 + 2) (by lia) (by lia) hlf0
           have hdone := done_tail V cap pre (x := x)
             (g := ⟨6 + n + 12 + n2 + 7 + n3 + 1, [("in", .num (iN : Int)), ("num", .obj [("i", .num (K : Int)), ("pre", .num (P : Int))])], some (.in, i),
               .name (.num s2.regs.rax.toBitVec.toNat K), lrw 2#64 (BitVec.ofNat 64 i) s2.regs.rax.toBitVec s1.regs.rax.toBitVec 0#64 (wiI wi i), w16, w24⟩)
-            (c1 := 6 + n + 12 + n2 + 7 + n3 + 1) hLC hskc hb7 (nolf_le_tmpl (by omega) hnlc) (by omega) hlf hdecG
+            (c1 := 6 + n + 12 + n2 + 7 + n3 + 1) hLC hskc hb7 (nolf_le_tmpl (by lia) hnlc) (by lia) hlf hdecG
             (show (2 : Nat) ≠ 0 by decide) (show (1 : Nat) = clsOf 2 by decide)
             (s16 := s2.regs.rdx.toBitVec + 3#64) (by rw [hdx3, addr_add_r3])
           refine wpS_mono (fun _ h => h) (fun a s' h => Runs.done (Or.inl h)) ?_
@@ -354,8 +354,8 @@ theorem r_tnum {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
               ⟨⟨⟨hsp, hal, h14, h15, (by first | rfl | exact hdf), hkept, hlineat, hrL, hstk, hdc⟩,
                 ⟨pok_lr_r3 hpok rfl, pacc_lr_r3 hpacc, hdecG,
                   ⟨fun _ _ => wn1_tmpl _ _ _ _ _ hi64, fun h => absurd h (by simp)⟩,
-                  (show 6 + n + 12 + n2 + 7 + n3 + 1 < x.L.length by omega),
-                  (show 0x0A#8 ∉ x.L.take (6 + n + 12 + n2 + 7 + n3 + 1) from nolf_le_tmpl (by omega) hnlc), hkeep⟩,
+                  (show 6 + n + 12 + n2 + 7 + n3 + 1 < x.L.length by lia),
+                  (show 0x0A#8 ∉ x.L.take (6 + n + 12 + n2 + 7 + n3 + 1) from nolf_le_tmpl (by lia) hnlc), hkeep⟩,
                 hpl _ _, ?r12⟩,
               hdone, rfl, by decide, hfirst, rfl, rfl, rfl⟩
             case r12 =>

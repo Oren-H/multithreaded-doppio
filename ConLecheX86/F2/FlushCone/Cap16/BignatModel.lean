@@ -103,7 +103,7 @@ theorem cz_internC2 {st1 st2 : Store} {img1 img2 : StoreImg2} {v' : Node} {h' : 
   have hlt_of : ∀ (g : Nat) (w : Node), st1.node? g = some w → g < st1.top := fun g w hw => by
     have hsp := (GoLeafArms.cz_span hwf1 hw).2
     have := Node.words_pos w
-    omega
+    lia
   rcases ConLecheX86.Model.Store.internC2_cases hi with ⟨_, ⟨_, rfl⟩ | ⟨_, _, _, rfl⟩⟩ | ⟨_, _, _, rfl, rfl⟩
   · exact h1'
   · intro h hP _

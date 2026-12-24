@@ -22,10 +22,10 @@ theorem or_sub (c a b : BitVec 32) : c ||| (a - b) = 0#32 ↔ c = 0#32 ∧ a = b
 /-! ## The two applications in one register -/
 
 theorem tops_lo {r : BitVec 64} {a b : Nat} (h : r.toNat = a + 2 ^ 32 * b) (ha : a < 2 ^ 32) : (BitVec.setWidth 32 r).toNat = a := by
-  rw [BitVec.toNat_setWidth, h]; omega
+  rw [BitVec.toNat_setWidth, h]; lia
 
 theorem tops_hi {r : BitVec 64} {a b : Nat} (h : r.toNat = a + 2 ^ 32 * b) (ha : a < 2 ^ 32) : (r >>> 32).toNat = b := by
-  rw [BitVec.toNat_ushiftRight, h, Nat.shiftRight_eq_div_pow]; omega
+  rw [BitVec.toNat_ushiftRight, h, Nat.shiftRight_eq_div_pow]; lia
 
 /-! ## The row with its stop bit -/
 
@@ -36,7 +36,7 @@ theorem packR_cons (j : Nat) (r : List Nat) : packR (j :: r) = j + 16 * packR r 
 theorem packR_pos (r : List Nat) : 1 ≤ packR r := by
   induction r with
   | nil => exact Nat.le_refl 1
-  | cons j r ih => rw [packR_cons]; omega
+  | cons j r ih => rw [packR_cons]; lia
 
 /-- Only the empty row is 1. -/
 theorem packR_one {r : List Nat} : packR r = 1 ↔ r = [] := by
@@ -45,11 +45,11 @@ theorem packR_one {r : List Nat} : packR r = 1 ↔ r = [] := by
   | cons j r =>
     refine ⟨fun h => ?_, fun h => by cases h⟩
     have := packR_pos r
-    rw [packR_cons] at h; omega
+    rw [packR_cons] at h; lia
 
 /-- The next number and the rest. -/
 theorem packR_step {j : Nat} {r : List Nat} (hj : j < 16) : packR (j :: r) % 16 = j ∧ packR (j :: r) / 16 = packR r := by
-  rw [packR_cons]; omega
+  rw [packR_cons]; lia
 
 /-- A number of `c` digits is its digits. -/
 theorem digits (c : Nat) : ∀ z : Nat, z < 16 ^ c → ((List.range c).map fun i => z / 16 ^ i % 16).foldr (fun j n => j + 16 * n) 0 = z := by
@@ -67,7 +67,7 @@ theorem digits (c : Nat) : ∀ z : Nat, z < 16 ^ c → ((List.range c).map fun i
       show z / 16 ^ (i + 1) % 16 = _
       rw [Nat.pow_succ, Nat.mul_comm, ← Nat.div_div_eq_div_mul]
     rw [e, h2, Nat.pow_zero, Nat.div_one]
-    omega
+    lia
 
 /-- **The row as the text packs it**: no digit stands above the count, so the stop bit over the 24 bits is the row's own. -/
 theorem pack_row {y : Nat} {r : List Nat} (h : rowR y = some r) (hz : y % 2 ^ 24 < 16 ^ (y / 2 ^ 24 % 8)) :
@@ -85,9 +85,9 @@ theorem pack_row {y : Nat} {r : List Nat} (h : rowR y = some r) (hz : y % 2 ^ 24
   refine ⟨?_, hz⟩
   have hd : ∀ i, i < c → y / 16 ^ i % 16 = y % 2 ^ 24 / 16 ^ i % 16 := by
     intro i hi
-    have hc6 : c ≤ 6 := by omega
+    have hc6 : c ≤ 6 := by lia
     have e1 : (2 : Nat) ^ 24 = 16 ^ i * (16 * 16 ^ (5 - i)) := by
-      rw [← Nat.pow_succ', ← Nat.pow_add, show i + (5 - i + 1) = 6 by omega]
+      rw [← Nat.pow_succ', ← Nat.pow_add, show i + (5 - i + 1) = 6 by lia]
     rw [e1, Nat.mod_mul_right_div_self, Nat.mod_mul_right_mod]
   have er : r = (List.range c).map fun i => y % 2 ^ 24 / 16 ^ i % 16 := by
     rw [← e]

@@ -91,20 +91,20 @@ theorem spine_regionE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.Fiel
       rw [htsp, BitVec.toNat_add]; rfl
     have := s.regs.rsp.toBitVec.isLt
     have := t.regs.rsp.toBitVec.isLt
-    omega
+    lia
   have hts : t.regs.rsp.toBitVec - 56#64 = s.regs.rsp.toBitVec := by
     rw [htsp]; exact BitVec.add_sub_cancel _ _
-  obtain ⟨hsr, hsw⟩ := hfix.area.guard (slack := 56) (by omega)
+  obtain ⟨hsr, hsw⟩ := hfix.area.guard (slack := 56) (by lia)
   rw [hts] at hsr hsw
   have hwf : g.σ.store.WF := hrep1.1.wf2.toWF
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hcurl
   obtain ⟨htag, hfl, hc1, hc2, hc32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hrep1.1 hv
-  have hcx' : s.regs.rcx.toBitVec.toNat < f.x1.img.us.length := by omega
-  have hcx2 : s.regs.rcx.toBitVec.toNat + 2 < f.x1.img.us.length := by omega
+  have hcx' : s.regs.rcx.toBitVec.toNat < f.x1.img.us.length := by lia
+  have hcx2 : s.regs.rcx.toBitVec.toNat + 2 < f.x1.img.us.length := by lia
   have hrdB : RdOK s.regs.r15.toBitVec (4 * f.x1.img.us.length) := by
     rw [h15, hfix.B]; exact hacc1.1.2.1
   have hrdm : RdOK s.regs.rbp.toBitVec 4 := by
-    have := hrdtm.sub 0 4 (by omega)
+    have := hrdtm.sub 0 4 (by lia)
     rwa [show cxMS a.a.cw + BitVec.ofNat 64 (64 * f.t) + BitVec.ofNat 64 0 = s.regs.rbp.toBitVec by
       rw [hrbp]; simp] at this
   clear hrdtm
@@ -131,13 +131,13 @@ theorem spine_regionE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.Fiel
     · refine ⟨⟨htsp, hrbx, hr12, h14, h15, hdf, hkept⟩, hrbp, hr13, ?_, hsok2, hfix, henv⟩
       show (BitVec.setWidth 64 (f.x1.img.us.getD (s.regs.rcx.toBitVec.toNat + 1) 0#32)).toNat = f'
       rw [hrcx, hw1]
-      exact ConLecheX86.F2.Prove.F5.Spine.unit_zext (by omega)
+      exact ConLecheX86.F2.Prove.F5.Spine.unit_zext (by lia)
     · simp only [Frame, ConLecheX86.F2.Prove.F7.KCells, StoreCells2]
       rw [← hfix.B, ← h15, ← hrbp]
       exact hm
     · show (a.a.fvs.length - g.i - 1) * 2 ^ 34 + 2 ^ 32 + f' <
         (a.a.fvs.length - g.i - 1) * 2 ^ 34 + 2 ^ 32 + cur
-      omega
+      lia
   case ht =>
     xend
     exact faE_out_end T ConLecheX86.Prove.Exit.GiveUp.reject h14 h15 (by first | rfl | exact hdf) hkept
@@ -162,14 +162,14 @@ theorem spine_regionE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.Fiel
   have hnm : nm < cur := (hwf.kids_lt (ConLecheX86.Prove.F5.Spine.node_of_viewE hv) nm (by simp [Node.kids]))
   have hname : nm = f.M.ind := by
     have hus : us < cur := (hwf.kids_lt (ConLecheX86.Prove.F5.Spine.node_of_viewE hv) us (by simp [Node.kids]))
-    have hnm32 : nm < 2 ^ 32 := by simp only [Handle] at *; omega
-    have hus32 : us < 2 ^ 32 := by simp only [Handle] at *; omega
+    have hnm32 : nm < 2 ^ 32 := by simp only [Handle] at *; lia
+    have hus32 : us < 2 ^ 32 := by simp only [Handle] at *; lia
     have h1 := congrArg BitVec.toNat heq
     rw [hrcx, lo_unitU hw1 hnm32 hus32] at h1
     have h2 := htmok.ind
     simp only [TmInd, lo32, BitVec.toNat_setWidth, BitVec.ushiftRight_zero] at h1 h2
     simp only [Handle] at *
-    omega
+    lia
   have hna5 : ∀ f a, NodeE.const nm us ≠ .app f a := fun _ _ h => by cases h
   have hhd : Red.appFnS g.σ.store f.leaf = some cur :=
     hfn.trans (ConLecheX86.Prove.F5.Spine.appFnS_other hv hna5)
@@ -192,7 +192,7 @@ theorem spine_regionE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.Fiel
     exact Nat.mod_eq_of_lt (htysl32 h hh)
   have hcl : (G0.cells32 f.tys).length = f.tys.length := by simp [G0.cells32]
   have hrt1' : f.rt1.toNat ≤ a.rl.toNat := hroom1.le2
-  have hr8le : 4 * f.tys.length ≤ round8 (4 * f.tys.length) := by unfold round8; omega
+  have hr8le : 4 * f.tys.length ≤ round8 (4 * f.tys.length) := by unfold round8; lia
   have hrt1g : a.rt.toNat ≤ f.rt1.toNat := Nat.le_trans hrt (by rw [hrt1]; exact Nat.le_add_right _ _)
   have hrdL : RdOK g.rt (4 * (G0.cells32 f.tys).length) := by
     rw [hcl]
@@ -201,14 +201,14 @@ theorem spine_regionE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.Fiel
     have h4 := g.rt.isLt
     have h5 := hrt
     rw [BitVec.toNat_sub]
-    omega
+    lia
   have hHs : pointsToWords32RO g.rt (G0.cells32 f.tys) ⊢ HsRO g.rt f.tys :=
     Entails.sepExists_right (G0.cells32 f.tys) (SepProp.pure_intro ⟨hmap, hrdL⟩)
   have hout : ∀ (x : Na) (v : Unit) (s : MachineData) (rt rt' : BitVec 64),
       SepProp.NoRO ((naSig nn).out x v s rt rt') := fun _ _ _ _ _ => SepProp.NoRO.memRegion _ _
   have harea8 : StackArea a.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := hfix.area.below (n := 64) (by omega)
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 8#64 by rw [htsp]; bv_omega]
+    have := hfix.area.below (n := 64) (by lia)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 8#64 by rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       at this
   faE_lend hout hna with (⟨a.S, a.B, a.fe, f.x1, g.σ, f.φ1, a.lo, a.lim, a.rb, f.rt1, a.rl,
       ⟨a.a, s.regs.rbp.toBitVec, f.M, tm, g.rt, f.tys, f.leaf, g.i⟩⟩ : IArgs T Na)
@@ -238,14 +238,14 @@ theorem spine_regionE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.Fiel
   case hrep => exact hrep1
   case htop => exact Nat.le_trans hφ1 hfix.top
   case hlo => exact hfix.slack
-  case hneed => show a.lo.toNat + nn + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show a.lo.toNat + nn + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hroom => exact hroom1
   case hacc => exact hacc1
   case hracc => exact hfix.racc.mono hrt1g hroom1.le2
   case hxacc => trivial
   case hxargs => trivial
   case harea => exact harea8
-  case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; have := hfix.al; omega
+  case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; have := hfix.al; lia
   case hdf => first | rfl | exact hdf
   case hend =>
     intro ra' a' s' hg' hm'
@@ -263,15 +263,15 @@ theorem spine_regionE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.Fiel
           ConLecheX86.Model.Store.Ext.trans hext hext2, Nat.le_trans hφ2 hφ1,
           ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext2 hφ1_pk hext2_pk,
           Nat.le_trans hrt1g hrt2, hroom2,
-          (show g.i + 1 ≤ a.a.fvs.length by omega)⟩, hfix, hx2.trans henv⟩
+          (show g.i + 1 ≤ a.a.fvs.length by lia)⟩, hfix, hx2.trans henv⟩
       show (s.regs.r12.toBitVec + 1#64).toNat = g.i + 1
       rw [BitVec.toNat_add, hr12, BitVec.toNat_ofNat]
       have := hfix.ok.nf
       have := (cxNF a.a.cw).isLt
-      omega
+      lia
     · simp only [naSig] at hm
       have hm1 := sat_drop ((s.regs.rbp.toBitVec ↦₆₄ᵣ* tm) ∗ TmajROw s.regs.rbp.toBitVec f.M tm) hm (by xent)
-      have hw := words32_region g.rt (G0.cells32 f.tys) (by rw [hcl]; omega)
+      have hw := words32_region g.rt (G0.cells32 f.tys) (by rw [hcl]; lia)
       rw [hcl] at hw
       have hm2 := sat_repl hm1 (by xent) hw
       have hm3 := sat_repl hm2 (by xent) (pointsTo64_memRegion (s.regs.rsp.toBitVec + 8#64) g.rt)
@@ -281,6 +281,6 @@ theorem spine_regionE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.Fiel
       rw [← junk_join hrt1g hrt2, ← room_join hrt hrt1 hr8le]
       xsep hm4
     · show (a.a.fvs.length - (g.i + 1)) * 2 ^ 34 < (a.a.fvs.length - g.i - 1) * 2 ^ 34 + 2 ^ 32 + cur
-      omega
+      lia
 
 end ConLecheX86.F2.Prove.F11.G4T.FieldsAgree

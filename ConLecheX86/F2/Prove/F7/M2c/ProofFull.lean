@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.F7.StuckIrrel
 import ConLecheX86.F2.Prove.F5.MkAppNC2
 import ConLecheX86.F2.Prove.F5.SpineC2
@@ -94,16 +94,17 @@ theorem meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.cod
     (hws : (F2.Prove.F7.M2c.CallWscoped.wsK (ConLecheX86.F2.Prove.F7.KView.withEnv W)).Meets 0 (Kraken.Labels.label! "wscoped"))
     (hwhnf : (whnfC (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n).Meets 0 (Kraken.Labels.label! "whnf"))
     (hinf : (inferC (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n).Meets 0 (Kraken.Labels.label! "infer"))
+    (hinfA : (asksInferC (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n).Meets 0 (Kraken.Labels.label! "asks_infer"))
     (hdeq : (defeqC (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n).Meets 0 (Kraken.Labels.label! "defeq"))
     {L2 : Lim2} {KK : F2.Compose.Bridge.Kept.KeptKRel L2 (ConLecheX86.F2.Prove.F7.KView.withEnv W)} (LL : F2.Compose.Bridge.Kept.KeptLbv L2 (ConLecheX86.F2.Prove.F7.KView.withEnv W) KK) :
     (majorToCtorC W K n).Meets 0 (Kraken.Labels.label! "major_to_ctor") :=
-  Proof.major_to_ctor_meets_code W K hk n nc nl dm np nk hnc hnl hdm hnp hnk hcv hf hft hlg hpi hinf hwhnf hdeq hsl
+  Proof.major_to_ctor_meets_code W K hk n nc nl dm np nk hnc hnl hdm hnp hnk hcv hf hft hlg hpi hinf hinfA hwhnf hdeq hsl
     (Proof.mkAppNK_of_stated W h32 hman) hws hhlb hsf hmp hmc LL
 
 /-- **`major_to_ctor` meets `majorToCtorC`.** The code the reader reads from the pinned text of
 `major_to_ctor.s`, placed anywhere in any host program, meets `majorToCtorC W K n` at every rank `n`, given the
 contracts of its callees. -/
-theorem major_to_ctor_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.major_to_ctor k) (n : Nat)
+theorem major_to_ctor_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.major_to_ctor k) (n : Nat)
     (nc nl dm : Nat) (hnc : nc ≤ 65536) (hnl : nl ≤ 65536) (hdm : dm ≤ 65536)
     (hcv : (ctorViewK W nc).Meets 0 (Kraken.Labels.label! "ctor_view"))
     (hf : F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
@@ -121,10 +122,11 @@ theorem major_to_ctor_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.
     (hws : (F2.Prove.F7.M2c.CallWscoped.wsK (ConLecheX86.F2.Prove.F7.KView.withEnv W)).Meets 0 (Kraken.Labels.label! "wscoped"))
     (hwhnf : (whnfC (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n).Meets 0 (Kraken.Labels.label! "whnf"))
     (hinf : (inferC (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n).Meets 0 (Kraken.Labels.label! "infer"))
+    (hinfA : (asksInferC (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n).Meets 0 (Kraken.Labels.label! "asks_infer"))
     (hdeq : (defeqC (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n).Meets 0 (Kraken.Labels.label! "defeq"))
     {L2 : Lim2} {KK : F2.Compose.Bridge.Kept.KeptKRel L2 (ConLecheX86.F2.Prove.F7.KView.withEnv W)} (LL : F2.Compose.Bridge.Kept.KeptLbv L2 (ConLecheX86.F2.Prove.F7.KView.withEnv W) KK) :
     (majorToCtorC W K n).Meets 0 (Kraken.Labels.label! "major_to_ctor") :=
   meets_code W K (X86WP.infix_append_right (ConLecheX86.F2.Prove.F7.M2c.Code.code_eq_text ▸ hk)) n nc nl dm hnc hnl hdm hcv hf hft
-    hhlb hlg hman h32 hpi hsf hsl np nk hnp hnk hmc hmp hws hwhnf hinf hdeq LL
+    hhlb hlg hman h32 hpi hsf hsl np nk hnp hnk hmc hmp hws hwhnf hinf hinfA hdeq LL
 
 end ConLecheX86.F2.Prove.F7.M2c.ProofFull

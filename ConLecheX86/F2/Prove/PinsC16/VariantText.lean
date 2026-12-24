@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.PinsC16.Variant
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 
 open Kraken.X64
 
@@ -19,7 +19,7 @@ open_if_ns ConLecheX86.F2.Prove.Pins
 open_if_ns ConLecheX86.F2.Prove.PinsC16
 
 set_option maxRecDepth 8192 in
-theorem code_eq_text2 : ConLecheX86.F2.Prove.PinsC16.Variant.code = ConLecheX86.Text.Version26.fn.pn_variant := by rfl
+theorem code_eq_text2 : ConLecheX86.F2.Prove.PinsC16.Variant.code = ConLecheX86.Text.Version29.fn.pn_variant := by rfl
 
 variable [XHost]
 
@@ -28,7 +28,7 @@ variable [XHost]
 bytes, meets `pnVariantEC` (M6's `pnVariant`, and every node the call made has its cache words zero in the new
 image) with `48 + dD` bytes below its return cell. -/
 theorem pn_variant_meetsE {k : Nat} {dD : Nat} (hdump : pnDumpC.Meets dD (Kraken.Labels.label! "pn_dump"))
-    (hdD : dD + 48 < 2 ^ 64) (hk : XInfixAt ConLecheX86.Text.Version26.fn.pn_variant k) :
+    (hdD : dD + 48 < 2 ^ 64) (hk : XInfixAt ConLecheX86.Text.Version29.fn.pn_variant k) :
     pnVariantEC.Meets (48 + dD) (Kraken.Labels.label! "pn_variant") :=
   pn_variant_meets_codeE (code_eq_text2 ▸ hk) hdD hdump
 

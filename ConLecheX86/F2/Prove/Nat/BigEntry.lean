@@ -37,13 +37,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^
     rw [← hsi, BitVec.ofNat_toNat, BitVec.setWidth_eq]
   xrun hk
   xcallH hview with (⟨x.st, x.img, x.h1, x.n1⟩ : View.Args)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [View.viewC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, binopC, NodeCells]
     rw [h14, h15]
     xnormt
     xent
-  case hal => bv_omega
+  case hal => ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   case hdf => exact hdf
   case hargs =>
     simp only [View.viewC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
@@ -59,12 +59,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^
     refine wpS_pure0 fun hv1 => ?_
     xrun hk
     xcallH hview with (⟨x.st, x.img, x.h2, x.n2⟩ : View.Args)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [View.viewC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       xnormt
       xent
-    case hal => bv_omega
+    case hal => ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => rfl
     case hargs =>
       simp only [View.viewC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
@@ -84,12 +84,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^
       have htop := hok.wf2.top_le
       have hit := hok.top
       have hlim : x.img.limit = x.img.us.length := by rw [hok.limit, hok.arena.len]
-      have hpl := place_l (top := x.img.top) (by omega)
+      have hpl := place_l (top := x.img.top) (by lia)
       xrun hk
       ·
         xcut (.atL false)
-        · exact ⟨⟨by rw [← hsp]; bv_omega, by bv_omega, h14, h15, rfl, hkept⟩,
-            by have := opIdx_lt x.op; simp only [BitVec.toNat_setWidth]; omega,
+        · exact ⟨⟨by rw [← hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), h14, h15, rfl, hkept⟩,
+            by have := opIdx_lt x.op; simp only [BitVec.toNat_setWidth]; lia,
             ⟨⟨hok, hgen, hpay⟩, hlr, hbools, hn1, hn2, hl53⟩, ⟨by rw [← h14, ← h15]; exact hsa, hga, hwL⟩, hF,
             ⟨by rw [← h15]; exact hv1, by rw [← h15]; exact hv2, RoomP.no x, rfl, rfl⟩⟩
         · simp only [CutMem, frameTop, NodeCells, LimbCells, StoreCells2] at hm ⊢
@@ -100,10 +100,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^
         have hr := (by assumption : BitVec.ult (BitVec.ofNat 64 x.img.limit) _ = false)
         rw [hpl] at hr
         have hus := us_le hok
-        have hroom := room_l (by omega) (by omega) hl53 hr
+        have hroom := room_l (by lia) (by lia) hl53 hr
         xcut (.atL true)
-        · refine ⟨⟨by rw [← hsp]; bv_omega, by bv_omega, h14, h15, rfl, hkept⟩,
-            by have := opIdx_lt x.op; simp only [BitVec.toNat_setWidth]; omega,
+        · refine ⟨⟨by rw [← hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), h14, h15, rfl, hkept⟩,
+            by have := opIdx_lt x.op; simp only [BitVec.toNat_setWidth]; lia,
             ⟨⟨hok, hgen, hpay⟩, hlr, hbools, hn1, hn2, hl53⟩, ⟨by rw [← h14, ← h15]; exact hsa, hga, hwL⟩, hF,
             ⟨by rw [← h15]; exact hv1, by rw [← h15]; exact hv2, fun _ => by rw [← hlim]; exact hroom, ?_, rfl⟩⟩
           show s.regs.r15.toBitVec + _ * 4#64 = t.regs.r15.toBitVec + _
@@ -120,14 +120,14 @@ theorem idx_of_eq {w : BitVec 64} {o : ConLeche.Cached.NatBinOp} {N : Nat} (hN :
   have h := congrArg BitVec.toNat h
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h
   have := opIdx_lt o
-  omega
+  lia
 
 /-- It is not: the operation's number is another. -/
 theorem idx_of_ne {w : BitVec 64} {o : ConLeche.Cached.NatBinOp} {N : Nat} (hw : w.toNat = opIdx o)
     (h : (BitVec.setWidth 32 w == BitVec.ofNat 32 N) = false) : opIdx o ≠ N := by
   intro e
   have heq : BitVec.setWidth 32 w = BitVec.ofNat 32 N := by
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
   rw [heq, beq_self_eq_true] at h
   exact Bool.noConfusion h
 
@@ -206,7 +206,7 @@ theorem r_atL {k : Nat} (hk : XInfixAt code k) (dg : Nat) (x : Args) (R : SepPro
     have n12 := idx_of_ne (N := 12) hbx (by assumption)
     have hidx : opIdx x.op = 13 := by
       have := opIdx_lt x.op
-      omega
+      lia
     have hop : x.op = .shiftRight := opIdx_inj (hidx.trans rfl)
     xcut (.op .shiftRight pl)
     · exact ⟨hfr, hop, by rw [hbx, hop], hargs, hacc, hW, hregs, hregs.2.2.2.1⟩

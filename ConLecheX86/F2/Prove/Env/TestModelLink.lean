@@ -160,14 +160,14 @@ theorem findProj_dec (hwf : st.WF) (hV : EnvOKV st V env) {T : Handle} {TN : Nam
         subst hf
         refine ⟨_, TT.entry i, rfl, ?_, hct, hnp, hnf, hlp, fun hB => ?_⟩
         · unfold Env.findProj?
-          simp only [hTT, show i < TT.numFields by omega, ↓reduceIte]
+          simp only [hTT, show i < TT.numFields by lia, ↓reduceIte]
         · have hit : i < t.bodies.size := Nat.lt_of_lt_of_le hi (hB t ht)
           have hb := ProjH.mapM_getElem? hbs i
           rw [Array.getElem?_toList, Array.getElem?_toList, Array.getElem?_eq_getElem hit, Option.bind_some] at hb
           have hd : (st.decodeE t.bodies[i]).isSome := by
             have hl := ProjH.mapM_length hbs
             rw [Array.length_toList, Array.length_toList] at hl
-            rw [hb, Array.getElem?_eq_getElem (by omega)]; rfl
+            rw [hb, Array.getElem?_eq_getElem (by lia)]; rfl
           obtain ⟨b, hbd⟩ := Option.isSome_iff_exists.mp hd
           rw [hbd] at hb
           show st.decodeE (t.bodies.getD i 0) = some (TT.bodies.getD i default)

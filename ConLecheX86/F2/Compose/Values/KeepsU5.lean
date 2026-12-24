@@ -576,7 +576,7 @@ theorem kDeclKeep_propIrrelSH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (depth 
 
 /-- `fusedTermH`: `v` itself, the λ body peeled against the arguments (`betaPeelH`), or `v a1 .. ak`
 (`Red.mkAppN`). -/
-theorem kDeclKeep_fusedTermH (v : H) (args : List H) : KDeclKeep (fusedTermH v args) := by
+theorem kDeclKeep_fusedTermH (e v : H) (args : List H) : KDeclKeep (fusedTermH e v args) := by
   unfold fusedTermH
   split
   · exact kDeclKeep_pure _
@@ -602,11 +602,18 @@ theorem kDeclKeep_unfoldWhnfCH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (depth
       split
       · refine kDeclKeep_bind (kDeclKeep_constValH fe kDeclKeep_instLevelParamsH hd) (fun v' => ?_)
         refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_Red_appArgs e)) (fun args => ?_)
-        refine kDeclKeep_bind (kDeclKeep_fusedTermH v' args) (fun a => ?_)
+        refine kDeclKeep_bind (kDeclKeep_fusedTermH e v' args) (fun a => ?_)
         exact kDeclKeep_bind (hK.whnfCore _ _ _) (fun _ => kDeclKeep_pure _)
       · exact kDeclKeep_pure _
     · exact kDeclKeep_pure _
   · exact kDeclKeep_pure _
+
+theorem kDeclKeep_askConstValH (fe : EnvV) (h : H) : KDeclKeep (askConstValH fe h) := by
+  unfold askConstValH
+  refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_probeConstVal _)) (fun o => ?_)
+  split
+  · exact kDeclKeep_pure _
+  · exact kDeclKeep_asks (kDeclKeep_constValH fe kDeclKeep_instLevelParamsH h)
 
 theorem kDeclKeep_unfoldFusedH (fe : EnvV) (e : H) :
     KDeclKeep (unfoldFusedH fe e) := by
@@ -620,9 +627,9 @@ theorem kDeclKeep_unfoldFusedH (fe : EnvV) (e : H) :
     split
     · refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_lsLen _)) (fun n => ?_)
       split
-      · refine kDeclKeep_bind (kDeclKeep_constValH fe kDeclKeep_instLevelParamsH hd) (fun v' => ?_)
+      · refine kDeclKeep_bind (kDeclKeep_askConstValH fe hd) (fun v' => ?_)
         refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_Red_appArgs e)) (fun args => ?_)
-        refine kDeclKeep_bind (kDeclKeep_fusedTermH v' args) (fun a => ?_)
+        refine kDeclKeep_bind (kDeclKeep_fusedTermH e v' args) (fun a => ?_)
         exact kDeclKeep_pure _
       · exact kDeclKeep_pure _
     · exact kDeclKeep_pure _

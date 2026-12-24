@@ -83,7 +83,7 @@ def c_kt : Program := ⸨prog|
 omit [XHost] in
 theorem ktRaw_split (S : BitVec 64) : memRegion (S + 2425240#64) 208 = (memRegion (S + 2425240#64) 8 ∗ memRegion (S + 2425248#64) 8 ∗ memRegion (S + 2425256#64) 8 ∗ memRegion (S + 2425264#64) 8 ∗ memRegion (S + 2425272#64) 8 ∗ memRegion (S + 2425280#64) 8 ∗ memRegion (S + 2425288#64) 8 ∗ memRegion (S + 2425296#64) 8 ∗ memRegion (S + 2425304#64) 8 ∗ memRegion (S + 2425312#64) 8 ∗ memRegion (S + 2425320#64) 8 ∗ memRegion (S + 2425328#64) 8 ∗ memRegion (S + 2425336#64) 8 ∗ memRegion (S + 2425344#64) 8 ∗ memRegion (S + 2425352#64) 8 ∗ memRegion (S + 2425360#64) 8 ∗ memRegion (S + 2425368#64) 8 ∗ memRegion (S + 2425376#64) 8 ∗ memRegion (S + 2425384#64) 8 ∗ memRegion (S + 2425392#64) 8 ∗ memRegion (S + 2425400#64) 8 ∗ memRegion (S + 2425408#64) 8 ∗ memRegion (S + 2425416#64) 8 ∗ memRegion (S + 2425424#64) 8 ∗ memRegion (S + 2425432#64) 8 ∗ memRegion (S + 2425440#64) 8) := by
   have h (a : BitVec 64) (i j n : Nat) (hn : n = i + j) (hj : n ≤ 1000) : memRegion a n = memRegion a i ∗ memRegion (a + BitVec.ofNat 64 i) j := by
-    subst hn; exact memRegion_split a i j (by omega)
+    subst hn; exact memRegion_split a i j (by lia)
   rw [h _ 8 200 208 rfl (by decide), h _ 8 192 200 rfl (by decide), h _ 8 184 192 rfl (by decide), h _ 8 176 184 rfl (by decide), h _ 8 168 176 rfl (by decide), h _ 8 160 168 rfl (by decide), h _ 8 152 160 rfl (by decide), h _ 8 144 152 rfl (by decide), h _ 8 136 144 rfl (by decide), h _ 8 128 136 rfl (by decide), h _ 8 120 128 rfl (by decide), h _ 8 112 120 rfl (by decide), h _ 8 104 112 rfl (by decide), h _ 8 96 104 rfl (by decide), h _ 8 88 96 rfl (by decide), h _ 8 80 88 rfl (by decide), h _ 8 72 80 rfl (by decide), h _ 8 64 72 rfl (by decide), h _ 8 56 64 rfl (by decide), h _ 8 48 56 rfl (by decide), h _ 8 40 48 rfl (by decide), h _ 8 32 40 rfl (by decide), h _ 8 24 32 rfl (by decide), h _ 8 16 24 rfl (by decide), h _ 8 8 16 rfl (by decide)]
   simp only [BitVec.add_assoc]
   rfl
@@ -98,12 +98,12 @@ theorem wr_part {S : BitVec 64} {b n : Nat} (h : WrOK (S + BitVec.ofNat 64 b) n)
     WrOK (S + BitVec.ofNat 64 o) m := by
   refine h.within ?_
   have e : S + BitVec.ofNat 64 o - (S + BitVec.ofNat 64 b) = BitVec.ofNat 64 (o - b) := by
-    have e1 : BitVec.ofNat 64 o = BitVec.ofNat 64 b + BitVec.ofNat 64 (o - b) := by rw [BitVec.ofNat_add_ofNat]; congr 1; omega
+    have e1 : BitVec.ofNat 64 o = BitVec.ofNat 64 b + BitVec.ofNat 64 (o - b) := by rw [BitVec.ofNat_add_ofNat]; congr 1; lia
     rw [e1, ← BitVec.add_assoc]
     generalize S + BitVec.ofNat 64 b = z
     generalize BitVec.ofNat 64 (o - b) = y
-    bv_omega
-  rw [e, BitVec.toNat_ofNat]; omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [e, BitVec.toNat_ofNat]; lia
 
 /-- What stands between two calls, opened under a WP judgement. -/
 theorem kt_open {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {S : BitVec 64} {F : SepProp}

@@ -126,7 +126,7 @@ theorem top_ret {V : Tables2} {p : Prop} {x : LPArgs V} {R : SepProp} {ra : Int6
       (LPMem x t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rsp.toBitVec img' vi' gen' ws' ∗ R)) :
     (ilpPC V p).Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [BitVec.sub_zero, memRegion_zero, emp_sepConj]
   refine Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono_left ?_)) hm
   exact Entails.sepExists_right st' (Entails.sepExists_right img' (Entails.sepExists_right vi'
@@ -141,7 +141,7 @@ theorem lp_bit {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Na
     simp only [hdrAt, BitVec.toNat_setWidth]
     have := (img.us.getD h 0#32).isLt
     show _ = (img.us.getD h 0#32).toNat % 2 ^ 64 % 2 ^ 32
-    omega
+    lia
   rw [e, ConLecheX86.Prove.F5c.ILPTop.bit9]
   cases hq : st.nodes[h]? with
   | none => rw [ConLecheX86.Link.decodeE_none hq] at hd; cases hd
@@ -184,7 +184,7 @@ theorem lvl_fact {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {v : 
   have h5 := hok.arena.len
   have hu : ent.node.units = 6 := by rw [hen]; rfl
   simp only [Handle] at h1
-  refine ⟨lv, hv, ?_, by omega, by omega, ?_⟩
+  refine ⟨lv, hv, ?_, by lia, by lia, ?_⟩
   · rw [← fld_hdrAt_tag, hH.tag, hen]
   · intro n hn
     subst hn
@@ -199,7 +199,7 @@ theorem lvl_fact {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {v : 
       | imax _ _ => obtain ⟨a, b, hv', -⟩ := ConLecheX86.Link.decodeL_inv hL; rw [hv] at hv'; cases hv'
     rw [hen] at hF
     simp only [Handle] at hlt
-    exact ⟨hlt, (u64At_pack hF (by omega) (by decide)).1⟩
+    exact ⟨hlt, (u64At_pack hF (by lia) (by decide)).1⟩
 
 omit [XHost] in
 theorem u32eq {us : List (BitVec 32)} {j v : Nat} (h : (us.getD j 0).toNat = v) :
@@ -211,13 +211,13 @@ theorem u32eq {us : List (BitVec 32)} {j v : Nat} (h : (us.getD j 0).toNat = v) 
 omit [XHost] in
 theorem setW64 {v : Nat} (h : v < 2 ^ 32) : BitVec.setWidth 64 (BitVec.ofNat 32 v) = BitVec.ofNat 64 v := by
   apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem getD_mem_take {us : List Handle} {i n : Nat} (hi : i < n) (hn : n ≤ us.length) :
     us.getD i 0 ∈ us.take n := by
-  have h1 : i < (us.take n).length := by simp; omega
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega : i < us.length), Option.getD_some]
+  have h1 : i < (us.take n).length := by simp; lia
+  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia : i < us.length), Option.getD_some]
   exact List.mem_iff_getElem.mpr ⟨i, h1, by simp⟩
 
 omit [XHost] in
@@ -233,7 +233,7 @@ theorem ofNat32_inj {a b : Nat} (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) :
   · intro h
     have := congrArg BitVec.toNat h
     simp only [BitVec.toNat_ofNat] at this
-    omega
+    lia
   · intro h; rw [h]
 
 /-! ## The identity test over `n = min |ks| |vs|` pairs (ILPTopFacts' forms take `|ks| = |vs| = n`) -/
@@ -258,23 +258,23 @@ theorem lpIdPairs_true_min {st : Store} : ∀ {ks us : List Handle} {n : Nat}, n
   | _ :: _, [], _, _, _ => rfl
   | k :: ks, u :: us, n, hn, h => by
     simp only [List.length_cons] at hn
-    have h0 := h 0 (by omega)
+    have h0 := h 0 (by lia)
     unfold IdPair at h0
     simp only [List.getD_cons_zero] at h0
     unfold lpIdPairs
     rw [h0]
     simp only [beq_self_eq_true, Bool.true_and]
-    exact lpIdPairs_true_min (n := n - 1) (by omega)
+    exact lpIdPairs_true_min (n := n - 1) (by lia)
       (fun j hj => by
-        have := h (j + 1) (by omega)
+        have := h (j + 1) (by lia)
         unfold IdPair at this ⊢
         simpa only [List.getD_cons_succ] using this)
 
 omit [XHost] in
 theorem lpIdPairs_false_min {st : Store} : ∀ {ks us : List Handle} {n : Nat}, n = min ks.length us.length →
     (∃ j, j < n ∧ ¬ IdPair st ks us j) → lpIdPairs st ks us = false
-  | [], _, n, hn, ⟨j, hj, _⟩ => by simp only [List.length_nil, Nat.zero_min] at hn; omega
-  | _ :: _, [], n, hn, ⟨j, hj, _⟩ => by simp only [List.length_nil, Nat.min_zero] at hn; omega
+  | [], _, n, hn, ⟨j, hj, _⟩ => by simp only [List.length_nil, Nat.zero_min] at hn; lia
+  | _ :: _, [], n, hn, ⟨j, hj, _⟩ => by simp only [List.length_nil, Nat.min_zero] at hn; lia
   | k :: ks, u :: us, n, hn, ⟨j, hj, hne⟩ => by
     simp only [List.length_cons] at hn
     unfold lpIdPairs
@@ -295,8 +295,8 @@ theorem lpIdPairs_false_min {st : Store} : ∀ {ks us : List Handle} {n : Nat}, 
             simp only [List.getD_cons_zero]
             rw [hv, hmk]
           | succ j =>
-            exact lpIdPairs_false_min (n := n - 1) (by omega)
-              ⟨j, by omega, fun hj' => hne (by
+            exact lpIdPairs_false_min (n := n - 1) (by lia)
+              ⟨j, by lia, fun hj' => hne (by
                 unfold IdPair at hj' ⊢
                 simpa only [List.getD_cons_succ] using hj')⟩
       | _ => rfl
@@ -328,7 +328,7 @@ theorem wt_of_go_min {p : MemoPolicy} {st st' : Store} {ks us : List Handle} {n 
 omit [XHost] in
 theorem zext32 {r : BitVec 64} (h : r.toNat < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 r)).toNat = r.toNat := by
-  simp only [BitVec.toNat_setWidth]; omega
+  simp only [BitVec.toNat_setWidth]; lia
 
 set_option maxHeartbeats 4000000 in
 theorem r_entry {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ILPCode.code k)
@@ -357,7 +357,7 @@ theorem r_entry {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ILPCode.code k
     · rw [ilpC_pre, lpMem_eq]
       simp only [StoreCells2]
       xsep hm
-    · omega
+    · lia
   ·
     have h1 : x.img.us.getD s.regs.rcx.toBitVec.toNat 0#32 &&& 512#32 = 0#32 := by assumption
     have hl : x.st.hasLP s.regs.rcx.toBitVec.toNat = false := by

@@ -30,12 +30,12 @@ variable {V : Tables2} {W : RestView} [XHost] [NoteOut]
 
 theorem appIe_runs {k : Nat} (hk : XInfixAt code k) (LG : LGT) (hLG : LGKeep LG)
     (room : Room) (dc : Nat) (hV : TablesKeep2 V) (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (p : PState)
-    (q : PImg V (withTab W)) {T : MachineState → Prop} (hgen : GenH LG room dc x R ra t j p q T) (hmk : AppMkH LG room dc x R ra t j p q T)
+    (q : PImg V (withTab W)) {T : MachineState → Prop} (hgen : GenH LG room dc x R ra t j p q T) (hdone : DoneH LG room dc x R ra t j p q T) (hmk : AppMkH LG room dc x R ra t j p q T)
     (hold : OldH LG room dc x R ra t j p q T) (hrun : RunMadeH LG room dc x R ra t j p q T) : IeH LG room dc x R ra t j p q T := by
   intro g P a f s hF hP ha hf hsi hdi hcv hdx hm
   have hR : ∀ i, (aicuts LG room dc x R ra t j p q).Region (fun st => Runs st.pc st.data T) i := fun
     | .ie g P a f => ai_ie hk LG room dc x R ra t j p q hold hrun hV hLG g P a f
-    | .cnt g c P a f n => ai_cnt hk LG room dc x R ra t j p q g c P a f n
+    | .cnt g c P a f n => ai_cnt hk LG room dc x R ra t j p q hdone g c P a f n
     | .fin g P a f n => ai_fin hk LG room dc x R ra t j p q hgen hmk g P a f n
     | .ieread g P a f => ai_ieread hk LG room dc x R ra t j p q hgen g P a f
     | .ierdv g P a f => ai_ierdv hk LG room dc x R ra t j p q hgen g P a f
@@ -61,13 +61,13 @@ to the loop (`ReH`). -/
 theorem appLine_runs {k : Nat} (hk : XInfixAt code k) (LG : LGT) (hLG : LGKeep LG)
     (room : Room) (dc : Nat) (hV : TablesKeep2 V) (hmk : ConLecheX86.F2.Prove.Store.MkApp.mkAppRC.Meets dc (Kraken.Labels.label! "st_mk_app"))
     (x : LsArgs V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) {T : MachineState → Prop} (j : Nat) (p : PState) (q : PImg V (withTab W))
-    (hg : GenH LG room dc x R ra t j p q T) (hE : GiveH R t T) (hmade : MadeH LG room dc x R ra t j p q T)
+    (hg : GenH LG room dc x R ra t j p q T) (hdone : DoneH LG room dc x R ra t j p q T) (hE : GiveH R t T) (hmade : MadeH LG room dc x R ra t j p q T)
     (hcarry : ∀ p' q', CarryH LG room dc x R ra t (j + 1) p' q' T) (hre : ∀ p' q', ReH LG room dc x R ra t (j + 1) p' q' T) :
     OnH LG room dc x R ra t j p q T ∧ FnreadH LG room dc x R ra t j T p q ∧ IeH LG room dc x R ra t j p q T ∧ AppMkH LG room dc x R ra t j p q T := by
   have hrun := runMade_runs hk LG room dc x R ra t j p q hre hcarry
   have hold := old_runs hk LG hLG room dc hV x R ra t j p q hrun
   have hend := appMk_runs hk LG hLG room dc hV hmk x R ra t j p q hE hmade
-  have hie := appIe_runs hk LG hLG room dc hV x R ra t j p q hg hend hold hrun
+  have hie := appIe_runs hk LG hLG room dc hV x R ra t j p q hg hdone hend hold hrun
   have hfn1 := fn_runs_k hk LG room dc x R ra t j p q hg hie
   have hredo := redo_runs hk LG room dc x R ra t j p q hg hfn1
   exact ⟨arg_runs hk LG room dc x R ra t j p q hg (fn_runs hk LG room dc x R ra t j p q hg hie hredo) hfn1,

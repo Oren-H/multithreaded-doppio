@@ -111,7 +111,7 @@ theorem acc_quot {S B r14 r15 : BitVec 64} (h14 : r14 = S) (h15 : r15 = B) {d : 
   rw [h14, h15]
   have hW := hP.2.1 hA
   have hH := hP.2.2.2
-  exact ⟨hW.1, hW.2.1, hW.2.2.1, hD, hA.1.1.sub 8192 (4 * g.w.hs.length) (by omega)⟩
+  exact ⟨hW.1, hW.2.1, hW.2.2.1, hD, hA.1.1.sub 8192 (4 * g.w.hs.length) (by lia)⟩
 
 /-! ## env_find -/
 
@@ -228,40 +228,40 @@ theorem lpsNodup_bridge (h : ConLecheX86.Prove.F9.LpsNodup.lpsNodupC.Meets 0 l) 
   have hjk : j + lpsWords y.a.cv.lps.length ≤ y.d.bw.length := Nat.le_trans hA.1 hT
   have hlw : ((y.d.bw.drop j).take (lpsWords y.a.cv.lps.length)).length
       = lpsWords y.a.cv.lps.length := by
-    rw [List.length_take, List.length_drop]; omega
+    rw [List.length_take, List.length_drop]; lia
   refine ⟨lpsX y.d j y.a.cv.lps,
     declRest y.S y.d j (lpsWords y.a.cv.lps.length) ∗
       ConLecheX86.F2.Prove.F9.IfaceWholeM.VW O M y.S y.B y.σ y.g ∗
       memRegion y.lo (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat),
     ?_, ?_, ?_, ?_, fun _ _ => trivial, fun _ _ h => False.elim h⟩
-  · exact lps_pre O M y.S y.B y.d y.σ y.g _ j _ (by omega)
+  · exact lps_pre O M y.S y.B y.d y.σ y.g _ j _ (by lia)
   · refine ⟨?_, ?_, ?_, ?_, ?_⟩
     · show t.noMem.regs.rdi.toBitVec = y.d.bb + BitVec.ofNat 64 (8 * j) + BitVec.ofNat 64 (8 * 0) + 4#64
       rw [hdi, hL]; simp
     · show t.noMem.regs.rsi.toBitVec = BitVec.ofNat 64 y.a.cv.lps.length
-      have h64 : y.a.cv.lps.length < 2 ^ 64 := by omega
+      have h64 : y.a.cv.lps.length < 2 ^ 64 := by lia
       apply BitVec.eq_of_toNat_eq
       rw [hsi, BitVec.toNat_ofNat, Nat.mod_eq_of_lt h64]
     · intro i hi
       have hi' : i < y.a.cv.lps.length := hi
       show u32At ((y.d.bw.drop j).take (lpsWords y.a.cv.lps.length)) 0 (i + 1) = y.a.cv.lps[i]'hi'
       have e := hA.2.2 i hi'
-      have hk : (i + 1) / 2 < lpsWords y.a.cv.lps.length := by unfold lpsWords; omega
+      have hk : (i + 1) / 2 < lpsWords y.a.cv.lps.length := by unfold lpsWords; lia
       unfold u32At at e ⊢
       rw [Nat.zero_add, getD_slice _ _ _ _ hk]
       exact e
     · show 0 + lpsWords y.a.cv.lps.length
         ≤ ((y.d.bw.drop j).take (lpsWords y.a.cv.lps.length)).length
-      rw [hlw]; omega
+      rw [hlw]; lia
     · show ((y.d.bw.drop j).take (lpsWords y.a.cv.lps.length)).length < 2 ^ 58
-      rw [hlw]; unfold lpsWords; omega
+      rw [hlw]; unfold lpsWords; lia
   · obtain ⟨⟨-, hDA⟩, -⟩ := hacc
     show X86WP.RdOK (y.d.bb + BitVec.ofNat 64 (8 * j))
       (8 * ((y.d.bw.drop j).take (lpsWords y.a.cv.lps.length)).length)
     rw [hlw]
-    exact (hDA.2.2).sub (8 * j) (8 * lpsWords y.a.cv.lps.length) (by omega)
+    exact (hDA.2.2).sub (8 * j) (8 * lpsWords y.a.cv.lps.length) (by lia)
   · intro s hres
-    refine entails_trans (lps_post O M y.S y.B y.d y.σ y.g _ j _ (by omega)) ?_
+    refine entails_trans (lps_post O M y.S y.B y.d y.σ y.g _ j _ (by lia)) ?_
     refine amC_post_intro (A := ConLecheX86.F2.Prove.F9.Arms.WholeM.armsWhole M O L) (y := y)
       (t := t.noMem) (s := s) (ConLecheX86.Model.nodupH y.a.cv.lps) y.σ y.g ?_ ?_ ?_
     · rfl

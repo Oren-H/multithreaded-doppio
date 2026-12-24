@@ -83,7 +83,7 @@ theorem cb_meets_code_of {k : Nat} (hk : XInfixAt code k) (na : Nat) (hna : na �
     (hdone : DoneRegion W K I hI hN QV BK FA PS nd) :
     (cbIC W K I hI hN QV BK FA PS nd).Meets 0 (Kraken.Labels.label! "ib_check_block") := by
   intro a R ra t hcall hargs hacc _hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal0, hdf, _⟩ := hcall
   exact (cuts W K I hI hN QV BK FA PS nd a R ra t).runs_label (fun
       | .entry => r_entry W K I hI hN QV BK FA PS nd hk a R ra t

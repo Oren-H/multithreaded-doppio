@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import Kraken.X64.Parser
 import X86WP.Core
 import ConLecheX86.F2.Gen.OpenIf
@@ -49,7 +49,6 @@ ovl_push__probe:
   jb cl_exhausted
   jmp ovl_push__probe⸩
 
-/-- `ovl_push__put:` (18 instructions): the entry, the slot, `S_OVL_N`, the generation, the pairs' number and room. -/
 def b2 : Program := ⸨prog|
 ovl_push__put:
   movq %r9, %rax
@@ -67,8 +66,10 @@ ovl_push__put:
   addl $1, 528(%r14)
   cmpl $2147483648, 3860(%r14)
   jae cl_exhausted
-  addl $1, 3860(%r14)
-  movl $0, 3856(%r14)
+  movl %r9d, 3888(%r14)
+  jmp ovl_push_end
+  movl $0, %eax
+  xorl %eax, %eax
   retq⸩
 
 def code : Program := b0 ++ b1 ++ b2

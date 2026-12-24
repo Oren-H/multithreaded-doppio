@@ -132,15 +132,15 @@ theorem wpS_pure [XHost] {φ : Prop} {p : Program} {Q : MachineData → Prop} {E
 
 theorem zx_add {u v : BitVec 32} : (BitVec.setWidth 64 u + BitVec.setWidth 64 v).toNat = u.toNat + v.toNat := by
   have := u.isLt; have := v.isLt
-  simp only [BitVec.toNat_add, BitVec.toNat_setWidth]; omega
+  simp only [BitVec.toNat_add, BitVec.toNat_setWidth]; lia
 
 theorem zx_toNat {u : BitVec 32} : (BitVec.setWidth 64 u).toNat = u.toNat := by
   have := u.isLt
-  simp only [BitVec.toNat_setWidth]; omega
+  simp only [BitVec.toNat_setWidth]; lia
 
 theorem zx_sh0 {w : BitVec 64} {n : Nat} (h : (BitVec.setWidth 32 w).toNat = n) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (w >>> 0))).toNat = n := by
-  simp only [BitVec.ushiftRight_zero, BitVec.toNat_setWidth] at h ⊢; omega
+  simp only [BitVec.ushiftRight_zero, BitVec.toNat_setWidth] at h ⊢; lia
 
 theorem getD_toNat {vs : List (BitVec 32)} {ds : List Nat} (h : vs.map BitVec.toNat = ds) {i : Nat}
     (hi : i < ds.length) : (vs.getD i 0#32).toNat = ds[i] := by
@@ -149,7 +149,7 @@ theorem getD_toNat {vs : List (BitVec 32)} {ds : List Nat} (h : vs.map BitVec.to
   rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi', Option.getD_some, List.getElem_map]
 
 theorem sub_toNat40 {r : BitVec 64} (h : 40 ≤ r.toNat) : (r - 40#64).toNat = r.toNat - 40 := by
-  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 theorem endAny {m : DataMem} {P R X : SepProp} (hm : m ⊨ P) (he : P ⊢ R ∗ X) : m ⊨ anyHeap ∗ R :=
   SepProp.Satisfies.mono (SepProp.entails_trans he (by
@@ -225,7 +225,7 @@ theorem split8 {lo r q : BitVec 64} (hq : r = q + 8#64) (h : lo.toNat + 8 ≤ r.
   have e1 : r - BitVec.ofNat 64 8 = q := by rw [hq]; exact BitVec.add_sub_cancel _ _
   have e2 : r.toNat - 8 = q.toNat := by
     have : q = r - 8#64 := by rw [hq]; exact (BitVec.add_sub_cancel _ _).symm
-    rw [this, BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
+    rw [this, BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; lia
   rw [e1, e2]
 
 omit [XHost] in
@@ -236,12 +236,12 @@ theorem frame5 {lo r : BitVec 64} (h : lo.toNat + 40 ≤ r.toNat) :
         memRegion lo ((r - 40#64).toNat - lo.toNat))))) := by
   have hr := r.isLt
   have hk : ∀ c : Nat, c ≤ 40 → (r - BitVec.ofNat 64 c).toNat = r.toNat - c := by
-    intro c hc; rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  rw [split8 (q := r - 8#64) (BitVec.sub_add_cancel _ _).symm (by omega)]
-  rw [split8 (q := r - 16#64) (by bv_omega) (by rw [hk 8 (by omega)]; omega)]
-  rw [split8 (q := r - 24#64) (by bv_omega) (by rw [hk 16 (by omega)]; omega)]
-  rw [split8 (q := r - 32#64) (by bv_omega) (by rw [hk 24 (by omega)]; omega)]
-  rw [split8 (q := r - 40#64) (by bv_omega) (by rw [hk 32 (by omega)]; omega)]
+    intro c hc; rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  rw [split8 (q := r - 8#64) (BitVec.sub_add_cancel _ _).symm (by lia)]
+  rw [split8 (q := r - 16#64) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by rw [hk 8 (by lia)]; lia)]
+  rw [split8 (q := r - 24#64) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by rw [hk 16 (by lia)]; lia)]
+  rw [split8 (q := r - 32#64) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by rw [hk 24 (by lia)]; lia)]
+  rw [split8 (q := r - 40#64) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by rw [hk 32 (by lia)]; lia)]
 
 omit [XHost] in
 /-- **The frame at the return**, from the loop's `rsp` `p` (the entry's `p + 40`). -/
@@ -250,11 +250,11 @@ theorem frame5s {lo p : BitVec 64} (h : lo.toNat + 40 ≤ (p + 40#64).toNat) :
       (memRegion (p + 16#64) 8 ∗ (memRegion (p + 8#64) 8 ∗ (memRegion p 8 ∗
         memRegion lo (p.toNat - lo.toNat))))) := by
   rw [frame5 h]
-  have e1 : p + 40#64 - 8#64 = p + 32#64 := by bv_omega
-  have e2 : p + 40#64 - 16#64 = p + 24#64 := by bv_omega
-  have e3 : p + 40#64 - 24#64 = p + 16#64 := by bv_omega
-  have e4 : p + 40#64 - 32#64 = p + 8#64 := by bv_omega
-  have e5 : p + 40#64 - 40#64 = p := by bv_omega
+  have e1 : p + 40#64 - 8#64 = p + 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : p + 40#64 - 16#64 = p + 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : p + 40#64 - 24#64 = p + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : p + 40#64 - 32#64 = p + 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : p + 40#64 - 40#64 = p := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1, e2, e3, e4, e5]
 
 /-- **The memory at a return** of the loop, from the loop's frame at `rsp = p`: the saved words, the pad and the
@@ -279,7 +279,7 @@ theorem ret_mem {a : IArgs T DCArgs} {R : SepProp} {ra : Int64} {t : MachineData
       IbRoom a.S a.rb a.rt a.rl ∗ (NB a.a.C a.a.ctx a.a.holes cw ∗ ((a.a.K ↦₆₄ᵣ* kw) ∗
         (kw.getD 1 0#64 ↦₃₂ᵣ* vs))) ∗ memRegion a.rt (a.rt.toNat - a.rt.toNat) ∗
       memRegion a.lo (t.regs.rsp.toBitVec.toNat - a.lo.toNat)) ∗ R)
-  rw [Nat.sub_self, memRegion_zero, htsp, frame5s (by rw [← htsp]; omega)]
+  rw [Nat.sub_self, memRegion_zero, htsp, frame5s (by rw [← htsp]; lia)]
   refine SepProp.Satisfies.mono ?_ hm
   refine SepProp.entails_trans (sepConj_mono_left (pointsTo64_memRegion _ _)) ?_
   refine SepProp.entails_trans (sepConj_mono_right (sepConj_mono_left (pointsTo64_memRegion _ _))) ?_

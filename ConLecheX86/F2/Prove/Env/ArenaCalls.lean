@@ -87,12 +87,12 @@ theorem call_body {α : Type} {c : Contract α} {l : Kraken.Label} {aw : Width} 
       wpS rest Q E (afterCall s s') (Satisfies (Body x R ra t f))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (Satisfies P) := by
   have hr := t.regs.rsp.toBitVec.isLt
-  have h8 : (t.regs.rsp.toBitVec - 8#64).toNat = t.regs.rsp.toBitVec.toNat - 8 := sub_toNat (n := 8) (by omega)
-  have h16 : (t.regs.rsp.toBitVec - 16#64).toNat = t.regs.rsp.toBitVec.toNat - 16 := sub_toNat (n := 16) (by omega)
+  have h8 : (t.regs.rsp.toBitVec - 8#64).toNat = t.regs.rsp.toBitVec.toNat - 8 := sub_toNat (n := 8) (by lia)
+  have h16 : (t.regs.rsp.toBitVec - 16#64).toNat = t.regs.rsp.toBitVec.toNat - 16 := sub_toNat (n := 16) (by lia)
   have hsp16 : s.regs.rsp.toBitVec - 8#64 = t.regs.rsp.toBitVec - 16#64 := by rw [hsp, sub8_8]
-  have hsplit := area8 (lo := x.lo) (r := t.regs.rsp.toBitVec - 8#64) (by omega)
+  have hsplit := area8 (lo := x.lo) (r := t.regs.rsp.toBitVec - 8#64) (by lia)
   rw [sub8_8] at hsplit
-  have harea16 : StackArea x.lo (t.regs.rsp.toBitVec - 16#64) := harea.below (n := 16) (by omega)
+  have harea16 : StackArea x.lo (t.regs.rsp.toBitVec - 16#64) := harea.below (n := 16) (by lia)
   have hB : Body x R ra t f = memRegion (t.regs.rsp.toBitVec - 16#64) 8 ∗
       ((ECells t.regs.r15.toBitVec t.regs.r14.toBitVec x f ∗
         memRegion x.lo ((t.regs.rsp.toBitVec - 16#64).toNat - x.lo.toNat)) ∗
@@ -100,13 +100,13 @@ theorem call_body {α : Type} {c : Contract α} {l : Kraken.Label} {aw : Width} 
     unfold Body; rw [hsplit]; ac_rfl
   refine wpS_callHe (x := y)
     (F := F ∗ ((t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (t.regs.rsp.toBitVec - 8#64) 8 ∗ R))
-    htgt hc (by omega) ?_ ?_ hdf hargs ?_ ?_ hacc ?_
+    htgt hc (by lia) ?_ ?_ hdf hargs ?_ ?_ hacc ?_
   · refine Entails.trans hmem ?_
     rw [hB]
     simp only [Reg64s.get64, BitVec.sub_zero, memRegion_zero, emp_sepConj]
     rw [show (s.regs.rsp.toBitVec - 8 : BitVec 64) = s.regs.rsp.toBitVec - 8#64 from rfl, hsp16, ← sepConj_assoc (c.pre _ _)]
     exact sepConj_mono_right (sepConj_mono_left hpre)
-  · rw [hsp, h8]; omega
+  · rw [hsp, h8]; lia
   · intro s' hres
     obtain ⟨hpost, hw⟩ := hk s' hres
     refine wpS_wk ?_ hw
@@ -118,7 +118,7 @@ theorem call_body {α : Type} {c : Contract α} {l : Kraken.Label} {aw : Width} 
     exact hE a' s' (hends ra' a' _ he) (any_absorb (any_absorb (any_absorb hm')))
   · show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
     rw [hsp16]
-    exact harea16.guard (slack := 0) (by rw [h16]; omega)
+    exact harea16.guard (slack := 0) (by rw [h16]; lia)
 
 /-- The arena is the first part of the store's cells. -/
 def SRestE (S : BitVec 64) (img : StoreImg2) : SepProp :=
@@ -198,7 +198,7 @@ theorem call_zero {aw : Width} {tgt : RelRegOrMem}
       wpS rest Q E (afterCall s s') (Satisfies (Body x R ra t f))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (Satisfies P) := by
   have hr := t.regs.rsp.toBitVec.isLt
-  have h16 : (t.regs.rsp.toBitVec - 16#64).toNat = t.regs.rsp.toBitVec.toNat - 16 := sub_toNat (n := 16) (by omega)
+  have h16 : (t.regs.rsp.toBitVec - 16#64).toNat = t.regs.rsp.toBitVec.toNat - 16 := sub_toNat (n := 16) (by lia)
   have hsp16 : s.regs.rsp.toBitVec - 8#64 = t.regs.rsp.toBitVec - 16#64 := by rw [hsp, sub8_8]
   have hsl := hrep.slack
   refine call_body (y := (⟨t.regs.r14.toBitVec, t.regs.r15.toBitVec, x.st, x.img.us, x.lo, x.lim, u, lv⟩ :
@@ -213,12 +213,12 @@ theorem call_zero {aw : Width} {tgt : RelRegOrMem}
     · show s.regs.r14.toBitVec = _; rw [h14]
     · show s.regs.r15.toBitVec = _; rw [h15]
     · show x.lo.toNat + 32 ≤ x.lim.toNat
-      unfold cSlack at hsl; omega
+      unfold cSlack at hsl; lia
   · refine ⟨hacc.1.arena, ?_, ?_⟩
-    · have := (RdOK.of_wr hacc.1.state).sub 56 8 (by omega)
+    · have := (RdOK.of_wr hacc.1.state).sub 56 8 (by lia)
       exact this
     · show StackArea x.lo (callEntry s 0).regs.rsp.toBitVec
-      rw [callEntry_rsp, hsp16]; exact harea.below (n := 16) (by omega)
+      rw [callEntry_rsp, hsp16]; exact harea.below (n := 16) (by lia)
   · intro ra' a' s' h
     exact GiveUpAt.trans (t := t.noMem) h h14 h15 hkept
   · intro s' hres

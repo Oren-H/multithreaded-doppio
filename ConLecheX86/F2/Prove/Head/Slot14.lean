@@ -17,7 +17,7 @@ noncomputable abbrev headKnot : EnvV → Nat → Bool → KnotH := theKnot L (fu
 
 theorem head_whnf_slot (fe : EnvV) (f : Nat) (e : Bool) (d : Nat) (i : Handle) :
     (headKnot L C dq fe (f + 1) e).whnf d i =
-      ConLecheX86.Prove.F7.Whnf.slotH (probeU fe e .whnf) (putUMF2 L fe e .whnf) (fun i => whnfBodyWF2 L C fe e (headKnot L C dq fe f e) d i) i := by
+      ConLecheX86.Prove.F7.Whnf.slotW (probeU fe e .whnf) (putWMF2 L fe e) (fun i => whnfBodyWF2 L C fe e (headKnot L C dq fe f e) d i) i := by
   cases e <;> rfl
 
 theorem head_wc_slot (fe : EnvV) (f : Nat) (e c : Bool) (d : Nat) (i : Handle) :

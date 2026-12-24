@@ -43,10 +43,10 @@ theorem chain_lt (nm i : Nat) : chain nm i < SLOTS := Nat.mod_lt _ (by decide)
 
 /-- The next slot of the chain: `(chain nm i + 1) % 2^21 = chain nm (i + 1)`. -/
 theorem chain_succ (nm i : Nat) : (chain nm i + 1) % SLOTS = chain nm (i + 1) := by
-  simp only [chain, SLOTS]; omega
+  simp only [chain, SLOTS]; lia
 
 theorem chain_zero (nm : Nat) : chain nm 0 = nm % SLOTS := by
-  simp only [chain, SLOTS]; omega
+  simp only [chain, SLOTS]; lia
 
 /-- The CREC kind code of a constant record. -/
 def ckOf : CInfoH → Nat
@@ -81,8 +81,8 @@ theorem addr_ne_zero {b : BitVec 64} {len o : Nat} (hg : 0 < b.toNat ∧ b.toNat
   intro h
   have := congrArg BitVec.toNat h
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_zero] at this
-  rw [Nat.mod_eq_of_lt (by omega : 8 * o < 2 ^ 64), Nat.mod_eq_of_lt (by omega)] at this
-  omega
+  rw [Nat.mod_eq_of_lt (by lia : 8 * o < 2 ^ 64), Nat.mod_eq_of_lt (by lia)] at this
+  lia
 
 /-- As `addr_ne_zero`, for an area that may end exactly at `2 ^ 64` (the ENV area is the last area of the
 region, so `EnvRep.eb_geom`'s second conjunct is `≤`; an address of a CREC is still strictly inside it). -/
@@ -91,20 +91,20 @@ theorem addr_ne_zero_le {b : BitVec 64} {len o : Nat} (hg : 0 < b.toNat ∧ b.to
   intro h
   have := congrArg BitVec.toNat h
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_zero] at this
-  rw [Nat.mod_eq_of_lt (by omega : 8 * o < 2 ^ 64), Nat.mod_eq_of_lt (by omega)] at this
-  omega
+  rw [Nat.mod_eq_of_lt (by lia : 8 * o < 2 ^ 64), Nat.mod_eq_of_lt (by lia)] at this
+  lia
 
 theorem CRecAt.rax_ne_zero {st : Store} {V : EnvV} {img : StoreImg} {e : EnvImg} {c : CInfoH}
     {rax rdx : BitVec 64} (hr : EnvRep st V img e) (h : CRecAt e c rax rdx) : rax ≠ 0#64 := by
   obtain ⟨o, ⟨rfl, -, hc⟩ | ⟨rfl, -, hc⟩⟩ := h
-  · exact addr_ne_zero_le hr.eb_geom (by have := hc.1; have := hr.et_le; omega)
-  · exact addr_ne_zero hr.rb_geom (by have := hc.1; have := hr.rt_le; omega)
+  · exact addr_ne_zero_le hr.eb_geom (by have := hc.1; have := hr.et_le; lia)
+  · exact addr_ne_zero hr.rb_geom (by have := hc.1; have := hr.rt_le; lia)
 
 /-- A found table's address is not 0. -/
 theorem TableAt.rax_ne_zero {st : Store} {V : EnvV} {img : StoreImg} {e : EnvImg} {t : ProjTableH}
     {rax rdx rcx : BitVec 64} (hr : EnvRep st V img e) (h : TableAt e t rax rdx rcx) : rax ≠ 0#64 := by
   obtain ⟨o, p, c, -, -, rfl, -, -, -, -, -, hb, -⟩ := h
-  exact addr_ne_zero_le hr.eb_geom (by unfold tableWords at hb; have := hr.et_le; omega)
+  exact addr_ne_zero_le hr.eb_geom (by unfold tableWords at hb; have := hr.et_le; lia)
 
 /-- OVLMAP after `j` pushes has `2^21` slots (shared by the find, push and pop proofs). -/
 theorem mapAt_length (e : EnvImg) : ∀ j, (mapAt e j).length = SLOTS

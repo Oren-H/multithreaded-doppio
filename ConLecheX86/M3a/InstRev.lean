@@ -44,7 +44,7 @@ def instRevGo (useMemo : MemoPolicy) (args : Array Handle) (n k : Nat) (h : Hand
     let j := i - d
     if hj : j < k then
       if hlt : j < n ∧ n ≤ args.size then
-        let w := args[n - 1 - j]'(by omega)
+        let w := args[n - 1 - j]'(by lia)
         if j = 0 || lbrCut s.st w d then some (w, s)
         else
           match instRevGo useMemo args n j w d { s with memo := {} } with

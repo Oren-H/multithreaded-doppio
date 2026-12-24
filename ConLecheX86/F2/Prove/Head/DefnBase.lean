@@ -4,6 +4,7 @@ import ConLecheX86.Hand.Prove.F7.Infer.LoopTests
 import ConLecheX86.F2.Store.Facts2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Prove.F5c.ConstAtC
+import ConLecheX86.F2.Prove.F7.AsksK
 import ConLecheX86.F2.Prove.F7.KOut
 import X86WP.Loop.Tactic
 
@@ -211,7 +212,7 @@ def dcuts (n : Nat) (y : KArgs (KView.withEnv W) RunA) (R : SepProp) (ra : Int64
     | .k .. => "wm_run__c_rk"
   pre
     | .v g' v => fun q => Mid L K C wm n y t b l g (rDefnV g'.s v) g' q ∧ q.regs.rax.toBitVec = BitVec.ofNat 64 v ∧ LiveE g'.σ.store v
-    | .c g' => fun q => Mid L K C wm n y t b l g (do let v ← M3c.constValHF2 y.fe g'.s.t; rDefnV g'.s v) g' q
+    | .c g' => fun q => Mid L K C wm n y t b l g (do let v ← asks (M3c.constValHF2 y.fe g'.s.t); rDefnV g'.s v) g' q
     | .x g' cv x hint => fun q => Mid L K C wm n y t b l g (rDefnXF2 (runP K C n y) g'.s x) g' q ∧ LiveE g'.σ.store x ∧
         RecAt g'.x.env (.defnInfo cv x hint) q.regs.r9.toBitVec q.regs.r8.toBitVec
     | .d g' us cv x hint => fun q => Mid L K C wm n y t b l g (rDefnF2 (runP K C n y) g'.s us cv x) g' q ∧ LiveE g'.σ.store x ∧
@@ -249,9 +250,9 @@ theorem r_dv {k : Nat} (hk : XInfixAt codeD k) (hK : StepKeeps L (runP K C n y))
   have hacc := KAcc.of_geom h.acc hmid.geom
   have h15 : s.regs.r15.toBitVec = y.B := by rw [hmid.r15]; exact h.run.h15
   have hB : RdOK s.regs.r15.toBitVec (4 * g'.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
-  have haxN : s.regs.rax.toBitVec.toNat = v := by rw [hax, BitVec.toNat_ofNat]; omega
+  have haxN : s.regs.rax.toBitVec.toNat = v := by rw [hax, BitVec.toNat_ofNat]; lia
   have hu := Node.units_pos (.e vv)
-  have hvl : s.regs.rax.toBitVec.toNat < g'.x.img.us.length := by rw [haxN]; omega
+  have hvl : s.regs.rax.toBitVec.toNat < g'.x.img.us.length := by rw [haxN]; lia
   simp only [Mem, KCells, StoreCells2] at hmem ⊢
   rw [← h15] at hmem ⊢
   xrun hk
@@ -275,12 +276,12 @@ theorem r_dv {k : Nat} (hk : XInfixAt codeD k) (hK : StepKeeps L (runP K C n y))
     · rw [rDefnV, runBind (σ' := g'.σ) (v := g'.σ.store.lbr v) rfl, ite_eq_right (by simp [h0])]; rfl
     · show BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec) = _
       apply BitVec.eq_of_toNat_eq
-      simp only [BitVec.toNat_setWidth, haxN, BitVec.toNat_ofNat]; omega
+      simp only [BitVec.toNat_setWidth, haxN, BitVec.toNat_ofNat]; lia
     · simp only [Mem, KCells, StoreCells2]; rw [← h15]; exact hm'
 
 set_option maxHeartbeats 4000000 in
 theorem r_dc {k : Nat} (hk : XInfixAt codeD k)
-    (hc : (ConLecheX86.F2.Prove.F5c.constValAtK (KView.withEnv W)).Meets 0 (Kraken.Labels.label! "const_val_at")) {post : MachineState → Prop} {n₀ : Nat}
+    (hc : (ConLecheX86.F2.Prove.F7.asksConstValK (KView.withEnv W)).Meets 0 (Kraken.Labels.label! "asks_const_val")) {post : MachineState → Prop} {n₀ : Nat}
     (hpost : EndsAt t R post)
     {l : Lab} {g : G W} {q₀ : MachineData} (h : Facts L hs K C wm n y t b M l g q₀) (g' : G W) :
     (dcuts L K C wm n y R ra t b l g).Region ((cuts L hs K C wm n y R ra t b M).Tgt post n₀) (.c g') := by
@@ -304,7 +305,7 @@ theorem r_dc {k : Nat} (hk : XInfixAt codeD k)
     rw [hmid.rsp]
     xent
   · show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rbx.toBitVec)).toNat = g'.s.t
-    rw [hmid.rbx]; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+    rw [hmid.rbx]; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
   · intro s' v σ' x' φ' h1 h2 h3 h4 h5 h6 h7
     xrun hk
     have hcst' := viewE_grow h5 hcst

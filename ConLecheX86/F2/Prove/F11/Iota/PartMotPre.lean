@@ -114,9 +114,9 @@ theorem motPre_of (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd : Nat) (a 
   ·
     rw [hr12]
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-    omega
+    lia
   · rw [hr13, BitVec.toNat_ofNat]
-    omega
+    lia
   · rw [hrt2eq, e3]
 
 end ConLecheX86.F2.Prove.F11.Iota.PartMotPre

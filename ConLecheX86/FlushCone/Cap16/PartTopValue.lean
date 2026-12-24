@@ -57,18 +57,18 @@ theorem wpS_open4 {α β γ δ : Type} {p : Program} {Q : MachineData → Prop}
 
 theorem addr20 (eb : BitVec 64) (i : Nat) :
     eb + BitVec.ofNat 64 (4 * valJ i) = eb + BitVec.ofNat 64 (8 * i) + BitVec.ofNat 64 20 := by
-  rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; unfold valJ; omega
+  rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; unfold valJ; lia
 
 theorem rsp40 (r : BitVec 64) (hr : 40 ≤ r.toNat) :
     (r - BitVec.ofNat 64 frame).toNat = r.toNat - 40 := by
   have := r.isLt
-  simp only [frame, BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  simp only [frame, BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 theorem rsp48 (r : BitVec 64) (hr : 48 ≤ r.toNat) :
     (r - BitVec.ofNat 64 frame - 8#64).toNat = (r - BitVec.ofNat 64 frame).toNat - 8 := by
-  rw [rsp40 r (by omega)]
+  rw [rsp40 r (by lia)]
   have := r.isLt
-  simp only [frame, BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  simp only [frame, BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 /-! ## The region -/
 

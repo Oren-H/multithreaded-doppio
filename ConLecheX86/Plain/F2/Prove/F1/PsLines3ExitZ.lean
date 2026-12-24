@@ -55,7 +55,7 @@ theorem z_gen {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → B
   simp only [LoopMem, PCells, IdCells, toW, StoreCells2]
   rw [← h14, ← h15]
   xrun hk stops ["ps_plain__gen"]
-  exact exit_end fun m hm => hgen g _ ((h0.regs (by omega) (by omega)).same rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl)
+  exact exit_end fun m hm => hgen g _ ((h0.regs (by lia) (by lia)).same rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl)
     (lp_memw hwv (by simp only [LoopMem, PCells, IdCells, toW, StoreCells2]; rw [← h14, ← h15]; rw [h9, htw] at hm; xsep hm))
 
 set_option maxHeartbeats 4000000 in
@@ -77,7 +77,7 @@ theorem z_slow {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → 
   simp only [LoopMem, PCells, IdCells, toW, StoreCells2]
   rw [← h14, ← h15]
   xrun hk stops ["ps_plain__app_on"]
-  exact exit_end fun m hm => hon g _ (h0.ln (by omega) (by omega) (win_app6 h0.win) (by decide)).same (lp_memw hwv (by simp only [LoopMem, PCells, IdCells, toW, StoreCells2]; rw [← h14, ← h15]; rw [h9, htw] at hm; xsep hm))
+  exact exit_end fun m hm => hon g _ (h0.ln (by lia) (by lia) (win_app6 h0.win) (by decide)).same (lp_memw hwv (by simp only [LoopMem, PCells, IdCells, toW, StoreCells2]; rw [← h14, ← h15]; rw [h9, htw] at hm; xsep hm))
 
 set_option maxHeartbeats 4000000 in
 theorem z_out {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop)
@@ -98,11 +98,11 @@ theorem z_out {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → B
   obtain ⟨hFn, hw, ha, hf, hsi, hdi, hdx⟩ := hpre.2
   have h10 : s.regs.r10.toBitVec = BitVec.ofNat 64 9 - 8#64 := by
     obtain ⟨d1, d2, h1, -⟩ := h0.due
-    rw [h0.r10, h1, sext_off (by omega) (by omega)]
+    rw [h0.r10, h1, sext_off (by lia) (by lia)]
   simp only [LoopMem, PCells, IdCells, toW, StoreCells2]
   rw [← h14, ← h15]
   xrun hk stops ["ps_plain__app_ie"]
-  refine exit_end fun m hm => hie g P a f _ (h0.ln (by omega) (by omega) hw hFn.nlf).same hFn ha hf hsi hdi ?_ (lp_memw hwv (by simp only [LoopMem, PCells, IdCells, toW, StoreCells2]; rw [← h14, ← h15]; rw [h9, htw] at hm; xsep hm))
+  refine exit_end fun m hm => hie g P a f _ (h0.ln (by lia) (by lia) hw hFn.nlf).same hFn ha hf hsi hdi ?_ (lp_memw hwv (by simp only [LoopMem, PCells, IdCells, toW, StoreCells2]; rw [← h14, ← h15]; rw [h9, htw] at hm; xsep hm))
   show s.regs.rdx.toBitVec + s.regs.r10.toBitVec + 14#64 = _
   refine Eq.trans ?_ hdx
   rw [h10, BitVec.ofNat_add, BitVec.add_assoc, sub_add_comm_14]
@@ -124,12 +124,12 @@ theorem z_ffar {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → 
   rw [← hsz] at h9
   have htw := top_w h0.top
   obtain ⟨hA, hw, ha, hsi, hdx⟩ := hpre.2
-  have hF := h0.ln (by omega) (by omega) hw hA.nlf
+  have hF := h0.ln (by lia) (by lia) hw hA.nlf
   have r0 : X86WP.MemRd (Satisfies (LoopMem dc x (LpWords t.regs.r14.toBitVec w v ∗ R) ra t q g s.regs.rsp.toBitVec)) s.regs.rdx.toBitVec .W64
       (win x.L (off x.ls j + P.length)) :=
     hF.rd (R := LpWords t.regs.r14.toBitVec w v ∗ R) (ra := ra) (g' := g) s.regs.rsp.toBitVec 0 .W64 (by decide) hdx
   have k0 := hF.rdok 0 8 (by decide) hdx
-  have hrm := hF.inb (c := 64) (by omega)
+  have hrm := hF.inb (c := 64) (by lia)
   simp only [LoopMem, PCells, IdCells, toW, StoreCells2]
   rw [← h14, ← h15]
   xstep 5
@@ -169,10 +169,10 @@ theorem z_carry {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 →
       rw [ult_nat (by decide)] at hc
       unfold byteAt at h57
       rw [show 2 ^ (8 * 7) = 72057594037927936 from rfl] at h57
-      omega
+      lia
   refine exit_end fun m hm => hcarry g _ ⟨hcore.same rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hbx, ⟨hpos, hr11⟩, ?_⟩ hcnt rfl hu (lp_memw hwv (by simp only [LoopMem, PCells, IdCells, toW, StoreCells2]; rw [← h14, ← h15]; rw [h9, htw] at hm; xsep hm))
   obtain ⟨d1, d2, e1, e2, e3, -, -, e4, e5⟩ := hlive
-  exact MidSt.live 9 d1 d2 (by omega) (by omega) e1 e2 e3 e4 e5
+  exact MidSt.live 9 d1 d2 (by lia) (by lia) e1 e2 e3 e4 e5
 
 set_option maxHeartbeats 4000000 in
 theorem z_noroom {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop)

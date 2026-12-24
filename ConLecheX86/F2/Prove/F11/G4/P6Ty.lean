@@ -102,7 +102,7 @@ theorem r_ty {k : Nat} (hk : XInfixAt code k) (nd : Nat)
         | xsep hm
         | (simp only [loopMem, frameMem]; xsep hm)
       · show 0 < (a.a.g.slots.length - y.g.s - 1) * Wt + 1
-        omega
+        lia
     ·
       have hne : (BitVec.setWidth 32 s.regs.rax.toBitVec == 0#32) = false := by assumption
       have he : BitVec.setWidth 32 s.regs.rax.toBitVec = 0#32 := by
@@ -128,8 +128,8 @@ theorem r_ty {k : Nat} (hk : XInfixAt code k) (nd : Nat)
     have hnp32 : a.a.g.nP < 2 ^ 32 := hnp0 ▸ (BitVec.setWidth 32 (a.a.q.gw.getD 0 0#64)).isLt
     have hns : a.a.g.slots.length < 2 ^ 32 := hsl2 ▸ hfits.2.1
     have hr8 : 4 * (a.a.g.nP + y.g.s) + 4 ≤ round8 (4 * nN T a) := by
-      unfold round8; simp only [nN]; omega
-    have hwr : WrOK (a.rt + BitVec.ofNat 64 (4 * (a.a.g.nP + y.g.s))) 4 := hra.2.2.2.sub _ _ (by omega)
+      unfold round8; simp only [nN]; lia
+    have hwr : WrOK (a.rt + BitVec.ofNat 64 (4 * (a.a.g.nP + y.g.s))) 4 := hra.2.2.2.sub _ _ (by lia)
     have hlenpb : (pbs T a ++ y.g.acc).length = a.a.g.nP + y.g.s := by
       rw [List.length_append, pbs_length T a hpn, hlen]
     have hval : BitVec.ofNat 32 ty = BitVec.setWidth 32 s.regs.rax.toBitVec := by
@@ -147,7 +147,7 @@ theorem r_ty {k : Nat} (hk : XInfixAt code k) (nd : Nat)
       have hcx : (s.regs.rbp.toBitVec +
           BitVec.setWidth 64 (BitVec.setWidth 32 (a.a.q.gw.getD 0 0#64))).toNat = a.a.g.nP + y.g.s := by
         rw [BitVec.toNat_add, BitVec.toNat_setWidth, hnp0, hbp]
-        omega
+        lia
       have hc4 : (s.regs.rbp.toBitVec + BitVec.setWidth 64 (BitVec.setWidth 32 (a.a.q.gw.getD 0 0#64))) * 4#64 =
           BitVec.ofNat 64 (4 * (a.a.g.nP + y.g.s)) := by
         rw [← ConLecheX86.Prove.F9.ofNat_mul4, ← hcx, BitVec.ofNat_toNat, BitVec.setWidth_eq]
@@ -160,7 +160,7 @@ theorem r_ty {k : Nat} (hk : XInfixAt code k) (nd : Nat)
         rw [← hrt4]
         apply BitVec.eq_of_toNat_eq
         simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-        omega
+        lia
       have hwr' : WrOK (s.regs.r12.toBitVec +
           (s.regs.rbp.toBitVec + BitVec.setWidth 64 (BitVec.setWidth 32 (a.a.q.gw.getD 0 0#64))) * 4#64) 4 := by
         rw [← hrt4]; exact hwr
@@ -172,7 +172,7 @@ theorem r_ty {k : Nat} (hk : XInfixAt code k) (nd : Nat)
           @ConLecheX86.F2.Prove.F11.G4.P6.SDone.step RState T.I a.a.g a.σ y.σn y.g.σ y.g.s y.g.acc ty hslt hsd hty', hrep', hgeo, hka',
           hext, hφ', hext_pk, htop', hroom'⟩
         · show (s.regs.rbp.toBitVec + 1#64).toNat = y.g.s + 1
-          rw [BitVec.toNat_add, hbp]; simp only [BitVec.toNat_ofNat]; omega
+          rw [BitVec.toNat_add, hbp]; simp only [BitVec.toNat_ofNat]; lia
         · show (y.g.acc ++ [ty]).length = y.g.s + 1
           rw [List.length_append, hlen]; rfl
         · intro h hh
@@ -189,7 +189,7 @@ theorem r_ty {k : Nat} (hk : XInfixAt code k) (nd : Nat)
         rw [pure_sepConj_of_true ⟨hgok, hGrd0, hsl2, hfits, hRDa, hSAa⟩, words8 _ _ hgok.len, ← hbx,
           ← List.append_assoc, u32s_append_one, hlenpb, hval, hrt5, hrt4,
           show round8 (4 * nN T a) - 4 * (a.a.g.nP + (y.g.s + 1)) =
-            round8 (4 * nN T a) - 4 * (a.a.g.nP + y.g.s) - 0 - 4 by omega]
+            round8 (4 * nN T a) - 4 * (a.a.g.nP + y.g.s) - 0 - 4 by lia]
         xsep hm
       · show (a.a.g.slots.length - (y.g.s + 1)) * Wt < (a.a.g.slots.length - y.g.s - 1) * Wt + 1
         rw [Nat.sub_sub]

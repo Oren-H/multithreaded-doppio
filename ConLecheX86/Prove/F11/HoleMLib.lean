@@ -35,7 +35,7 @@ theorem sat_drop {P Q : SepProp} (J : SepProp) {m : Mem 64} (h : P ⊢ Q ∗ J) 
 theorem ld_lo (w : BitVec 64) : (BitVec.setWidth 64 (BitVec.setWidth 32 (w >>> 0))).toNat = w.toNat % 2 ^ 32 := by
   rw [BitVec.ushiftRight_zero, BitVec.toNat_setWidth, BitVec.toNat_setWidth]
   have := w.isLt
-  omega
+  lia
 
 /-- The rest of the grant below the three pushed words as a callee's return cell, its reservation `D` and the
 rest. -/
@@ -43,18 +43,18 @@ theorem grant_call24 (r : BitVec 64) {dd D : Nat} (h : 32 + D ≤ dd) (hd : dd <
     memRegion (r - 24#64 - BitVec.ofNat 64 (dd - 24)) (dd - 24) =
       memRegion (r - 32#64) 8 ∗ memRegion (r - 32#64 - BitVec.ofNat 64 D) D ∗
         memRegion (r - 24#64 - BitVec.ofNat 64 (dd - 24)) (dd - 32 - D) := by
-  rw [region_top_split (r := r - 24#64) (n := 8) (by omega) (by omega),
-    show r - 24#64 - BitVec.ofNat 64 8 = r - 32#64 by bv_omega]
-  rw [region_top_split (r := r - 32#64) (d := dd - 24 - 8) (n := D) (by omega) (by omega),
-    show dd - 24 - 8 - D = dd - 32 - D by omega]
+  rw [region_top_split (r := r - 24#64) (n := 8) (by lia) (by lia),
+    show r - 24#64 - BitVec.ofNat 64 8 = r - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+  rw [region_top_split (r := r - 32#64) (d := dd - 24 - 8) (n := D) (by lia) (by lia),
+    show dd - 24 - 8 - D = dd - 32 - D by lia]
   congr 3
   apply BitVec.eq_of_toNat_eq
   have := r.isLt
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem sw64 (v : BitVec 32) : (BitVec.setWidth 64 v).toNat = v.toNat := by
-  rw [BitVec.toNat_setWidth]; have := v.isLt; omega
+  rw [BitVec.toNat_setWidth]; have := v.isLt; lia
 
 theorem lo32_toNat (ws : List (BitVec 64)) (j : Nat) : (lo32 ws j).toNat = (ws.getD j 0#64).toNat % 2 ^ 32 := by
   simp only [lo32, BitVec.toNat_setWidth]
@@ -62,7 +62,7 @@ theorem lo32_toNat (ws : List (BitVec 64)) (j : Nat) : (lo32 ws j).toNat = (ws.g
 theorem sum_m1 {a b r : BitVec 64} (ha : a.toNat < 2 ^ 33) (hb : b.toNat < 2 ^ 33) (hr : r.toNat < 2 ^ 33)
     (h1 : 1 ≤ r.toNat) : (a + b + r - 1#64).toNat = a.toNat + b.toNat + r.toNat - 1 := by
   simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! ## The model's facts -/
 
@@ -117,10 +117,10 @@ theorem stack_top {dd n : Nat} {r : BitVec 64} (h : StackAt dd r) (hn : n ≤ dd
     intro j _
     have := r.isLt
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   refine ⟨fun j hj => ?_, fun j hj => ?_⟩
-  · have := h.1 (dd - n + j) (by omega); rwa [key j hj] at this
-  · have := h.2 (dd - n + j) (by omega); rwa [key j hj] at this
+  · have := h.1 (dd - n + j) (by lia); rwa [key j hj] at this
+  · have := h.2 (dd - n + j) (by lia); rwa [key j hj] at this
 
 /-- A callee's stack `n` bytes below the entry's (`n + D ≤ dd`). -/
 theorem stk_sub {dd D n : Nat} {r : BitVec 64} (h : StackAt dd r) (hD : n + D ≤ dd) (hn : n < 2 ^ 64) :
@@ -130,9 +130,9 @@ theorem stk_sub {dd D n : Nat} {r : BitVec 64} (h : StackAt dd r) (hD : n + D �
       ((r - BitVec.ofNat 64 n - BitVec.ofNat 64 D).toNat + j) % 2 ^ 64 := by
     intro j _
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   refine ⟨fun j hj => ?_, fun j hj => ?_⟩
-  · have := h.1 (dd - n - D + j) (by omega); rwa [key j hj] at this
-  · have := h.2 (dd - n - D + j) (by omega); rwa [key j hj] at this
+  · have := h.1 (dd - n - D + j) (by lia); rwa [key j hj] at this
+  · have := h.2 (dd - n - D + j) (by lia); rwa [key j hj] at this
 
 end ConLecheX86.Prove.F11.Rfv.HoleM

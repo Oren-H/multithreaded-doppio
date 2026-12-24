@@ -32,7 +32,7 @@ def numRest (S : BitVec 64) (c : NumSt) (j : Nat) : SepProp :=
 omit [XHost] in
 theorem numCells_place {S Y : BitVec 64} {c : NumSt} {j : Nat} (hl : c.wn.length = wnWords) (hj : j < wnSlots) (hY : Y = BitVec.ofNat 64 (16 * j)) :
     NumCells S c = ((S + Y + 278921216#64) ↦₆₄ nKey c.wn j) ∗ ((S + Y + 278921224#64) ↦₆₄ c.wn.getD (2 * j + 1) 0#64) ∗ numRest S c j := by
-  have h : 2 * j + 1 < c.wn.length := by rw [hl]; simp only [wnWords]; omega
+  have h : 2 * j + 1 < c.wn.length := by rw [hl]; simp only [wnWords]; lia
   rw [NumCells, table_open h hY, numRest, nKey]
   ac_rfl
 
@@ -41,17 +41,17 @@ theorem numCells_put {S Y : BitVec 64} {c : NumSt} {j : Nat} (hl : c.wn.length =
     (key : BitVec 64) (res : BitVec 32) :
     NumCells S { c with wn := nPut c.wn j key res } =
       ((S + Y + 278921216#64) ↦₆₄ key) ∗ ((S + Y + 278921224#64) ↦₆₄ putW (c.wn.getD (2 * j + 1) 0#64) 0 .W32 res) ∗ numRest S c j := by
-  have h : 2 * j + 1 < c.wn.length := by rw [hl]; simp only [wnWords]; omega
+  have h : 2 * j + 1 < c.wn.length := by rw [hl]; simp only [wnWords]; lia
   rw [NumCells, table_put h hY, numRest]
   ac_rfl
 
 theorem place_wr {S Y : BitVec 64} {j : Nat} (hw : WrOK (S + oWn) (8 * wnWords)) (hj : j < wnSlots) (hY : Y = BitVec.ofNat 64 (16 * j)) :
     WrOK (S + Y + 278921216#64) 8 ∧ WrOK (S + Y + 278921224#64) 8 := by
   simp only [wnSlots] at hj
-  have h0 := hw.sub (16 * j) 8 (by simp only [wnWords, wnSlots]; omega)
-  have h1 := hw.sub (16 * j + 8) 8 (by simp only [wnWords, wnSlots]; omega)
-  rw [show S + oWn + BitVec.ofNat 64 (16 * j) = S + Y + 278921216#64 by rw [hY]; unfold oWn; bv_omega] at h0
-  rw [show S + oWn + BitVec.ofNat 64 (16 * j + 8) = S + Y + 278921224#64 by rw [hY, ← BitVec.ofNat_add_ofNat]; unfold oWn; bv_omega] at h1
+  have h0 := hw.sub (16 * j) 8 (by simp only [wnWords, wnSlots]; lia)
+  have h1 := hw.sub (16 * j + 8) 8 (by simp only [wnWords, wnSlots]; lia)
+  rw [show S + oWn + BitVec.ofNat 64 (16 * j) = S + Y + 278921216#64 by rw [hY]; unfold oWn; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h0
+  rw [show S + oWn + BitVec.ofNat 64 (16 * j + 8) = S + Y + 278921224#64 by rw [hY, ← BitVec.ofNat_add_ofNat]; unfold oWn; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h1
   exact ⟨h0, h1⟩
 
 /-- **The put**: the key and the answer written at the place in `rcx`. -/
@@ -64,7 +64,7 @@ theorem wpS_nput {rest : Program} {Q : MachineData → Prop} {E : Int64 → Mach
       movl %eax, 278921224(%r14,%rcx)⸩ ++ rest) Q E s (Satisfies P) := by
   subst h14
   obtain ⟨h0, h1⟩ := place_wr hw hj hcx
-  have h1' : WrOK (s.regs.r14.toBitVec + s.regs.rcx.toBitVec + 278921224#64) 4 := by simpa using h1.sub 0 4 (by omega)
+  have h1' : WrOK (s.regs.r14.toBitVec + s.regs.rcx.toBitVec + 278921224#64) 4 := by simpa using h1.sub 0 4 (by lia)
   rw [numCells_put hl hj hcx] at h
   rw [numCells_place hl hj hcx] at hP
   simp only [List.cons_append, List.nil_append]
@@ -105,7 +105,7 @@ theorem wpS_nload {rest : Program} {Q : MachineData → Prop} {E : Int64 → Mac
     wpS (⸨prog| movl 278921224(%r14,%rcx), %eax⸩ ++ rest) Q E s (Satisfies P) := by
   subst h14
   obtain ⟨h0, h1⟩ := place_wr hw hj hcx
-  have h1' : WrOK (s.regs.r14.toBitVec + s.regs.rcx.toBitVec + 278921224#64) 4 := by simpa using h1.sub 0 4 (by omega)
+  have h1' : WrOK (s.regs.r14.toBitVec + s.regs.rcx.toBitVec + 278921224#64) 4 := by simpa using h1.sub 0 4 (by lia)
   rw [numCells_place hl hj hcx] at hP h
   simp only [List.cons_append, List.nil_append]
   generalize numRest s.regs.r14.toBitVec c j = Z at h hP

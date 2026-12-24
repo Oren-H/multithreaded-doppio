@@ -25,13 +25,13 @@ def Ext (a b : Array Handle) : Prop := b = a ∨ ∃ h, b = a.push h
 
 theorem Ext.size {a b : Array Handle} (h : Ext a b) : a.size ≤ b.size ∧ b.size ≤ a.size + 1 := by
   rcases h with rfl | ⟨x, rfl⟩
-  · omega
+  · lia
   · simp
 
 theorem Ext.get {a b : Array Handle} (h : Ext a b) {i : Nat} (hi : i < a.size) : ∃ hb : i < b.size, b[i] = a[i] := by
   rcases h with rfl | ⟨x, rfl⟩
   · exact ⟨hi, rfl⟩
-  · exact ⟨by simp; omega, by rw [Array.getElem_push_lt hi]⟩
+  · exact ⟨by simp; lia, by rw [Array.getElem_push_lt hi]⟩
 
 theorem ok_of_bind {α β : Type} {x : Except Exit α} {f : α → Except Exit β} {b : β} (h : x.bind f = .ok b) :
     ∃ a, x = .ok a ∧ f a = .ok b := by

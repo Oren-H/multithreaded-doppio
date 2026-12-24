@@ -97,9 +97,9 @@ theorem region_join (a b c : BitVec 64) (h1 : a.toNat ≤ b.toNat) (h2 : b.toNat
     apply BitVec.eq_of_toNat_eq
     rw [BitVec.toNat_add, BitVec.toNat_ofNat]
     have := b.isLt
-    rw [Nat.mod_eq_of_lt (by omega : b.toNat - a.toNat < 2 ^ 64), Nat.mod_eq_of_lt (by omega)]
-    omega
-  rw [memRegion_split' a (b.toNat - a.toNat) (c.toNat - b.toNat) (c.toNat - a.toNat) (by omega) (by omega), hb]
+    rw [Nat.mod_eq_of_lt (by lia : b.toNat - a.toNat < 2 ^ 64), Nat.mod_eq_of_lt (by lia)]
+    lia
+  rw [memRegion_split' a (b.toNat - a.toNat) (c.toNat - b.toNat) (c.toNat - a.toNat) (by lia) (by lia), hb]
   exact entails_refl _
 
 omit [XHost] in
@@ -115,9 +115,9 @@ theorem words32_region (A : BitVec 64) (vs : List (BitVec 32)) (hb : 4 * vs.leng
   induction vs generalizing A with
   | nil => rw [X86WP.Heap.pointsToWords32_nil, List.length_nil, Nat.mul_zero, memRegion_zero]; exact entails_refl _
   | cons v vs ih =>
-    rw [X86WP.Heap.pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by omega,
-      memRegion_split _ _ _ (by simp only [List.length_cons] at hb; omega)]
-    exact sepConj_mono (cell32_region _ _) (ih _ (by simp only [List.length_cons] at hb; omega))
+    rw [X86WP.Heap.pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by lia,
+      memRegion_split _ _ _ (by simp only [List.length_cons] at hb; lia)]
+    exact sepConj_mono (cell32_region _ _) (ih _ (by simp only [List.length_cons] at hb; lia))
 
 omit [XHost] in
 /-- The frame's 11 words and the four saved registers: the 120 bytes from `sp`. -/
@@ -129,9 +129,9 @@ theorem frame_join (sp : BitVec 64) (fw : List (BitVec 64)) (hfw : fw.length = 1
   rw [memRegion_split' sp 88 32 120 rfl (by decide), memRegion_split' _ 8 24 32 rfl (by decide),
     memRegion_split' _ 8 16 24 rfl (by decide), memRegion_split' _ 8 8 16 rfl (by decide)]
   have e1 : sp + BitVec.ofNat 64 88 = sp + 88#64 := rfl
-  have e2 : sp + 88#64 + BitVec.ofNat 64 8 = sp + 96#64 := by bv_omega
-  have e3 : sp + 96#64 + BitVec.ofNat 64 8 = sp + 104#64 := by bv_omega
-  have e4 : sp + 104#64 + BitVec.ofNat 64 8 = sp + 112#64 := by bv_omega
+  have e2 : sp + 88#64 + BitVec.ofNat 64 8 = sp + 96#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : sp + 96#64 + BitVec.ofNat 64 8 = sp + 104#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : sp + 104#64 + BitVec.ofNat 64 8 = sp + 112#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1, e2, e3, e4]
   exact sepConj_mono h88 (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pointsTo64_memRegion _ _)
     (sepConj_mono (pointsTo64_memRegion _ _) (pointsTo64_memRegion _ _))))
@@ -248,8 +248,8 @@ structure EdInv (P : Ph T) (a : IArgs T GA) (t : MachineData) (g : G T) (nd : Nd
 
 theorem EdInv.below {P : Ph T} {a : IArgs T GA} {t : MachineData} {g : G T} {nd : Nds} {L : LawsEd T P a nd}
     {sp : BitVec 64} (I : EdInv T P a t g nd L sp) : StackArea a.lo (sp - 8#64) := by
-  have h := I.area.below (n := 128) (by have := I.need; have := L.need_pop; omega)
-  have e8 : t.regs.rsp.toBitVec - 128#64 = sp - 8#64 := by rw [I.tsp]; bv_omega
+  have h := I.area.below (n := 128) (by have := I.need; have := L.need_pop; lia)
+  have e8 : t.regs.rsp.toBitVec - 128#64 = sp - 8#64 := by rw [I.tsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rwa [e8] at h
 
 /-! ## Seam C: after `ib_alloc` [143] (`b15.drop 34`) -/
@@ -447,7 +447,7 @@ theorem popBumped_eq (a : IArgs T GA) (cvGs : List CValH) (σ : RState) :
   | nil => simp
   | cons x xs =>
     have h1 : a.fe.ovl.length < a.fe.ovl.length + (x :: xs).length := by
-      rw [List.length_cons]; omega
+      rw [List.length_cons]; lia
     simp [h1]
 
 /-- The rules' answer `out` (the model's whole answer `(fe, out)`), the OUT record at `rO` (rax), the records of the

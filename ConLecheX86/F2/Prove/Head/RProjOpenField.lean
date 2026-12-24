@@ -30,7 +30,7 @@ theorem found (hr : EnvRep st V img e) {T : Handle} {v : NodeN} (hT : st.node? T
   have hfv : V.findV st T = V.base.findH st T := by unfold EnvV.findV; rw [hovl]
   refine ⟨c, hfv ▸ hfind, hfind, hr.crec k c _ hc hoff, ?_, fun h4 h5 => by
     have := hr.tables_in k c _ hc hoff h4 h5
-    have h6 := hr.et_le; unfold ConLecheX86.Prove.Env.tableWords at this; omega⟩
+    have h6 := hr.et_le; unfold ConLecheX86.Prove.Env.tableWords at this; lia⟩
   rw [← htab]
   unfold EnvT.findTableH EnvV.findTableV
   rw [hfv]

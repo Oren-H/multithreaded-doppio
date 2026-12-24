@@ -23,6 +23,6 @@ theorem shr32_hi {r : BitVec 64} {j h1 : Nat} (hr : r.toNat = j + h1 * 2 ^ 32) (
 theorem lo32 {r : BitVec 64} {j h1 : Nat} (hr : r.toNat = j + h1 * 2 ^ 32) (hj : j < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 r)).toNat = j := by
   simp only [BitVec.toNat_setWidth, hr]
-  rw [Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hj, Nat.mod_eq_of_lt (by omega)]
+  rw [Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hj, Nat.mod_eq_of_lt (by lia)]
 
 end ConLecheX86.Prove.F7.ReduceNat

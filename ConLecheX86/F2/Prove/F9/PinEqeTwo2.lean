@@ -54,7 +54,7 @@ theorem r_two {k : Nat} (hk : XInfixAt code k) (n : Nat)
     exact (live_e hwf har hn).2.1
   have ha1 := hb32 he1; have ha2 := hb32 he2; have hb1' := hb32 hf1; have hb2' := hb32 hf2
   obtain ⟨hfR, hfW⟩ := harea.guard (slack := 48) hge
-  have hT32 : x.lo.toNat + 32 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have hT32 : x.lo.toNat + 32 ≤ s.regs.rsp.toBitVec.toNat := by lia
   simp only [pinC_pre, pcells_def]
   rw [← hS, ← hB, ← hM]
   rw [← hS] at haH haLim
@@ -63,16 +63,16 @@ theorem r_two {k : Nat} (hk : XInfixAt code k) (n : Nat)
   rw [← hsp, frame_split hT32]
   xstep 7
   xcallHe (ih x.p hpn) with ({ x with r := a1, p := b1, er := e1, ep := f1 } : PArgs Expr) (frame := F)
-  case hd => omega
+  case hd => lia
   case hmem =>
     rw [ebx_pre]; simp only [pcells_def]
     rw [ce_rsp, X86WP.get64_rsp]
     dsimp only
-    rw [sub_24_8 (by omega), memRegion_zero, SepProp.emp_sepConj, ← hB, ← hS, ← hM]
+    rw [sub_24_8 (by lia), memRegion_zero, SepProp.emp_sepConj, ← hB, ← hS, ← hM]
     xent
   case hal =>
     show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0
-    rw [toNat_subk (a := 24) (by omega)]; omega
+    rw [toNat_subk (a := 24) (by lia)]; lia
   case hdf => exact hdf
   case hargs =>
     refine ⟨⟨hS, hB, hM, ?_, ?_, hwf, har, hmap, he1, hf1, hlim⟩, hb1⟩
@@ -82,13 +82,13 @@ theorem r_two {k : Nat} (hk : XInfixAt code k) (n : Nat)
     refine ⟨hB ▸ haW, hS ▸ haH, haL, hS ▸ haLim, hM ▸ haM, ?_⟩
     rw [ce_rsp]
     show StackArea x.lo (s.regs.rsp.toBitVec - 24#64 - 8)
-    rw [sub_24_8 (by omega)]
-    exact harea.below (n := 32) (by omega)
+    rw [sub_24_8 (by lia)]
+    exact harea.below (n := 32) (by lia)
   case hstk =>
     rw [X86WP.get64_rsp]
     show StackAt 0 (s.regs.rsp.toBitVec - 24#64 - 8)
-    rw [sub_24_8 (by omega)]
-    exact (harea.below (n := 32) (by omega)).guard (slack := 0) (by rw [toNat_subk (by omega)]; omega)
+    rw [sub_24_8 (by lia)]
+    exact (harea.below (n := 32) (by lia)).guard (slack := 0) (by rw [toNat_subk (by lia)]; lia)
   case hend =>
     intro ra' a' s'' hend hm'
     refine X86WP.Runs.done (Or.inl (Or.inr ⟨⟨ConLecheX86.Prove.Exit.GiveUpAt.trans hend.1
@@ -103,7 +103,7 @@ theorem r_two {k : Nat} (hk : XInfixAt code k) (n : Nat)
     rw [ebx_post]; simp only [pcells_def]
     rw [ce_rsp, X86WP.get64_rsp, ac_eq]
     dsimp only
-    rw [sub_24_8 (by omega), memRegion_zero, SepProp.emp_sepConj, ← hB, ← hS, ← hM]
+    rw [sub_24_8 (by lia), memRegion_zero, SepProp.emp_sepConj, ← hB, ← hS, ← hM]
     xrun hk
     ·
       rename_i hnz

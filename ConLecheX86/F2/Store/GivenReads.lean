@@ -30,12 +30,12 @@ theorem exit_frame {a : Int64} {P A G : SepProp} (he : P ⊢ A ∗ G) (h : ∀ F
 /-- The access check of a load of `n` bytes at `c(%B,%i,4)`. -/
 theorem acc_unit {B i : BitVec 64} {L : Nat} (c n : Nat) (h : RdOK B (4 * L)) (hj : 4 * i.toNat + c + n ≤ 4 * L)
     (hL : 4 * L < 2 ^ 64) : RdOK (B + i * 4#64 + BitVec.ofNat 64 c) n :=
-  RdOK.within h (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; omega)
+  RdOK.within h (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; lia)
 
 /-- The access check of a load of `n` bytes at `(%B,%i,4)`. -/
 theorem acc_unit0 {B i : BitVec 64} {L : Nat} (n : Nat) (h : RdOK B (4 * L)) (hj : 4 * i.toNat + n ≤ 4 * L)
     (hL : 4 * L < 2 ^ 64) : RdOK (B + i * 4#64) n :=
-  RdOK.within h (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; omega)
+  RdOK.within h (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; lia)
 end Step
 
 section Arena
@@ -45,7 +45,7 @@ variable {P F : SepProp} {B i : BitVec 64} {us : List (BitVec 32)}
 theorem rd_unit (c k : Nat) (h : P ⊢ X86WP.Heap.pointsToWords32 B us ∗ F) (hc : c = 4 * k) (hj : i.toNat + k < us.length) :
     X86WP.MemRd (Satisfies P) (B + i * 4#64 + BitVec.ofNat 64 c) .W32 (us.getD (i.toNat + k) 0#32) := by
   subst hc
-  rw [WordList.ix4_addr _ _ _ (by omega), show 4 * k / 4 = k by omega]
+  rw [WordList.ix4_addr _ _ _ (by lia), show 4 * k / 4 = k by lia]
   exact MemRd.of_pts32 (by rw [WordList.words32_cell B us _ hj, sepConj_assoc] at h; exact h)
 
 /-- `movl (%B,%i,4)`: unit `i`. -/
@@ -64,7 +64,7 @@ theorem rd_tag (h : P ⊢ X86WP.Heap.pointsToWords32 B us ∗ F) (hj : i.toNat <
 theorem rd_low8 (c k : Nat) (h : P ⊢ X86WP.Heap.pointsToWords32 B us ∗ F) (hc : c = 4 * k) (hj : i.toNat + k < us.length) :
     X86WP.MemRd (Satisfies P) (B + i * 4#64 + BitVec.ofNat 64 c) .W8 (BitVec.setWidth 8 (us.getD (i.toNat + k) 0#32)) := by
   subst hc
-  rw [WordList.ix4_addr _ _ _ (by omega), show 4 * k / 4 = k by omega]
+  rw [WordList.ix4_addr _ _ _ (by lia), show 4 * k / 4 = k by lia]
   exact MemRd.of_words32_unit_lowU h (by decide) hj
 
 /-- `cmpw %r, 2(%B,%i,4)`: the upper half of unit `i`. -/
@@ -77,7 +77,7 @@ theorem rd_high16 (h : P ⊢ X86WP.Heap.pointsToWords32 B us ∗ F) (hj : i.toNa
 theorem rd_pair (c k : Nat) (h : P ⊢ X86WP.Heap.pointsToWords32 B us ∗ F) (hc : c = 4 * k) (hj : i.toNat + k + 1 < us.length) :
     X86WP.MemRd (Satisfies P) (B + i * 4#64 + BitVec.ofNat 64 c) .W64 (u64At us (i.toNat + k)) := by
   subst hc
-  rw [WordList.ix4_addr _ _ _ (by omega), show 4 * k / 4 = k by omega]
+  rw [WordList.ix4_addr _ _ _ (by lia), show 4 * k / 4 = k by lia]
   exact MemRd.of_words32_pairU h hj
 end Arena
 

@@ -103,7 +103,7 @@ theorem cbc_meetsX_of_regions (nd : Nat)
     (hcount : ∀ a R ra t g, RegionX T L nd a R ra t (.count g)) :
     (cbcXC T L (nd + 96)).Meets 0 (Kraken.Labels.label! "ib_check_block_classes") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cutsX T L nd x R ra t).runs_label
     (fun

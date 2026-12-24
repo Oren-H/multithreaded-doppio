@@ -24,15 +24,15 @@ variable {dd : Nat}
 
 set_option maxHeartbeats 2000000 in
 theorem st_whnfAppF {K : KnotH} (hK : StKnot K) (fe : EnvV) (eager : Bool) (d : Nat)
-    (args : Array Handle) : ∀ (n i : Nat) (v : Handle), args.size - i ≤ n →
-    St d (whnfAppHF2 fe eager K d v args i) := by
+    (e : Handle) (args : Array Handle) : ∀ (n i : Nat) (v : Handle), args.size - i ≤ n →
+    St d (whnfAppHF2 fe eager K d e v args i) := by
   intro n
   induction n with
   | zero =>
     intro i v hn
     unfold whnfAppHF2
     split
-    · rename_i hi; exact absurd hi (by omega)
+    · rename_i hi; exact absurd hi (by lia)
     · exact st_pure _
   | succ n ih =>
     intro i v hn
@@ -93,17 +93,18 @@ theorem st_whnfAppF {K : KnotH} (hK : StKnot K) (fe : EnvV) (eager : Bool) (d : 
           | with_reducible exact PropPW.st_instLevelParamsH _ _ _
           | with_reducible exact st_constTyAtFH _ (st_constTyCompute _) _
           | with_reducible exact st_ruleBodyAtH _ (st_ruleBodyCompute _) _
-      | with_reducible exact M3a.st_betaPeelH _ _ _ _
+      | with_reducible exact M3a.st_betaPeelH _ _ _ _ _
       | with_reducible exact Iota.st_iotaRecH hK _ _ _ _ _ _ _ _ _ _ _
-      | exact ih (i + 1) _ (by omega)
+      | exact ih (i + 1) _ (by lia)
       | with_reducible refine st_ite ?_ ?_
+      | with_reducible refine st_asks ?_
       | with_reducible refine st_bind ?_ (fun _ => ?_)
       | split)
 
 theorem st_whnfAppH {K : KnotH} (hK : StKnot K) (fe : EnvV) (eager : Bool) (d : Nat)
-    (v : Handle) (args : Array Handle) (i : Nat) :
-    St d (whnfAppHF2 fe eager K d v args i) :=
-  st_whnfAppF hK fe eager d args (args.size - i) i v (Nat.le_refl _)
+    (e v : Handle) (args : Array Handle) (i : Nat) :
+    St d (whnfAppHF2 fe eager K d e v args i) :=
+  st_whnfAppF hK fe eager d e args (args.size - i) i v (Nat.le_refl _)
 
 set_option maxHeartbeats 1000000 in
 theorem st_whnfStuckH {K : KnotH} (hK : StKnot K) (fe : EnvV) (eager : Bool) (d : Nat)
@@ -167,6 +168,7 @@ theorem st_whnfStuckH {K : KnotH} (hK : StKnot K) (fe : EnvV) (eager : Bool) (d 
         | with_reducible exact st_ruleBodyAtH _ (st_ruleBodyCompute _) _
     | with_reducible exact Iota.st_iotaRecH hK _ _ _ _ _ _ _ _ _ _ _
     | with_reducible refine st_ite ?_ ?_
+    | with_reducible refine st_asks ?_
     | with_reducible refine st_bind ?_ (fun _ => ?_)
     | split)
 

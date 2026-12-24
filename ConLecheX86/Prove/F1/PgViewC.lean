@@ -59,11 +59,11 @@ def LAccC (cap : Nat) (S : BitVec 64) (wi : LImg) : Prop :=
 /-- `LAcc` gives `LAccC` at every `cap ≤ 2^28` (STRBUF's span shrinks). -/
 theorem LAcc.toC {cap : Nat} {S : BitVec 64} {wi : LImg} (h : LAcc S wi) (hc : cap ≤ 2 ^ 28) :
     LAccC cap S wi :=
-  ⟨h.1, h.2.1, fun j hj => h.2.2.1 j (by omega), h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1, h.2.2.2.2.2.2⟩
+  ⟨h.1, h.2.1, fun j hj => h.2.2.1 j (by lia), h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1, h.2.2.2.2.2.2⟩
 
 /-- The word `S_STRBUF_BYTES` (`S + 2176`) is readable: it lies in the state block. -/
 theorem LAccC.rd_strbytes {cap : Nat} {S : BitVec 64} {wi : LImg} (h : LAccC cap S wi) :
-    RdOK (S + 2176#64) 8 := fun j hj => XHost.wr_rd _ ((h.1.sub 2176 8 (by omega)) j hj)
+    RdOK (S + 2176#64) 8 := fun j hj => XHost.wr_rd _ ((h.1.sub 2176 8 (by lia)) j hj)
 
 omit [XHost] in
 /-- **What the capped line reader keeps**: `LKeep`, DECL's two capacities, the words `S + 1096` (records) and `S + 1128`, which only `entry_layout` stores, and

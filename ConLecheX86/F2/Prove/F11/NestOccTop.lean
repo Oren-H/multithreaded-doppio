@@ -129,10 +129,10 @@ theorem area_top6 (lo r : BitVec 64) (h : lo.toNat + 48 ≤ r.toNat) :
         (memRegion (r - 32#64) 8 ∗ (memRegion (r - 48#64) 8 ∗ (memRegion (r - 40#64) 8 ∗
           memRegion lo ((r - 48#64).toNat - lo.toNat)))))) := by
   have hr := r.isLt
-  have h32 : lo.toNat + 16 ≤ (r - 32#64).toNat := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  rw [ConLecheX86.Prove.F11.NestOccGo.area_top4 lo r (by omega), ConLecheX86.Prove.F11.NestOccGo.area_top2 lo (r - 32#64) h32]
-  have e1 : r - 32#64 - 16#64 = r - 48#64 := by bv_omega
-  have e2 : r - 32#64 - 8#64 = r - 40#64 := by bv_omega
+  have h32 : lo.toNat + 16 ≤ (r - 32#64).toNat := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  rw [ConLecheX86.Prove.F11.NestOccGo.area_top4 lo r (by lia), ConLecheX86.Prove.F11.NestOccGo.area_top2 lo (r - 32#64) h32]
+  have e1 : r - 32#64 - 16#64 = r - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : r - 32#64 - 8#64 = r - 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1, e2]
 
 omit [XHost] in
@@ -177,7 +177,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hwrap : wrapC.Meets 0 (Kraken.
   ·
     rename_i hc
     have hnc : x.w.gen.toNat + 1 < 2 ^ 32 := by
-      simp only [decide_eq_false_iff_not, Nat.not_le] at hc; omega
+      simp only [decide_eq_false_iff_not, Nat.not_le] at hc; lia
     obtain ⟨hmo, hst', -⟩ := memo_bump hst hnc
     xcutm (Cut.run (x.w.gen + 1#32) x.w.mws)
     · rw [cuts_pre_run]
@@ -209,17 +209,17 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hwrap : wrapC.Meets 0 (Kraken.
       decide
   ·
     rename_i hc
-    have hlo16 : x.w.lo.toNat + 16 ≤ s.regs.rsp.toBitVec.toNat := by omega
+    have hlo16 : x.w.lo.toNat + 16 ≤ s.regs.rsp.toBitVec.toNat := by lia
     rw [ConLecheX86.Prove.F11.NestOccGo.area_top2 x.w.lo s.regs.rsp.toBitVec hlo16]
     xcallHe hwrap with ({ area := x.w.mws, A := x.w.wbase, gen := x.w.gen + 1#32 } : WrapArgs) (frame := F)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [wrapC]
       xnormt
       xent
     case hal =>
       xnormt
-      bv_omega
+      ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => xn hdf
     case hargs =>
       simp only [wrapC]
@@ -230,10 +230,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hwrap : wrapC.Meets 0 (Kraken.
       exact ⟨hW, h532, h928⟩
     case hstk =>
       xnormt
-      exact (hSA.below (n := 16) (by omega)).guard (slack := 0) (by
+      exact (hSA.below (n := 16) (by lia)).guard (slack := 0) (by
         have e : (s.regs.rsp.toBitVec - BitVec.ofNat 64 16).toNat = s.regs.rsp.toBitVec.toNat - 16 := by
-          simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-        rw [e]; omega)
+          simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+        rw [e]; lia)
     case hend =>
       intro ra' a' s' hends _
       exact False.elim hends
@@ -317,26 +317,26 @@ theorem r_run {k : Nat} (hk : XInfixAt code k)
   simp only [WalkCells]
   rw [← hsp, ← h14, ← h15, area_top6 x.w.lo s.regs.rsp.toBitVec hlo48]
   have hWs : WrOK (s.regs.rsp.toBitVec - 32#64) 32 :=
-    hSA.2.2.within (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
+    hSA.2.2.within (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
   have hRs : RdOK (s.regs.rsp.toBitVec - 32#64) 32 := RdOK.of_wr hWs
   have hvl : vs.length = x.names.length := by rw [← hφ.1, List.length_map]
-  have hsp48' : s.regs.rsp.toBitVec - 40#64 - 8 = s.regs.rsp.toBitVec - 48#64 := by bv_omega
+  have hsp48' : s.regs.rsp.toBitVec - 40#64 - 8 = s.regs.rsp.toBitVec - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have h48n : (s.regs.rsp.toBitVec - 48#64).toNat = s.regs.rsp.toBitVec.toNat - 48 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hdi32 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.r8.toBitVec)).toNat =
       (BitVec.setWidth 32 t.regs.r8.toBitVec).toNat := by
     rw [hr8, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (Nat.lt_trans (BitVec.isLt _) (by decide))]
   have hdi32' : (BitVec.setWidth 32 t.regs.r8.toBitVec).toNat < 2 ^ 32 := BitVec.isLt _
   xrun hk
   xcallHe hgo with (goArgs x t g mw vs) (frame := F)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [noccGoC, goArgs, WalkCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     rw [hsp48', memRegion_zero, SepProp.emp_sepConj]
     xent
   case hal =>
     xnormt
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   case hdf => xn hdf
   case hargs =>
     simp only [noccGoC, goArgs, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
@@ -348,11 +348,11 @@ theorem r_run {k : Nat} (hk : XInfixAt code k)
   case hacc =>
     simp only [noccGoC, goArgs, WalkAcc, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     rw [hsp48']
-    exact ⟨⟨hB, h56, h532, h928, hW, hSA.below (by omega)⟩, hφ.2⟩
+    exact ⟨⟨hB, h56, h532, h928, hW, hSA.below (by lia)⟩, hφ.2⟩
   case hstk =>
     simp only [Reg64s.get64]
     rw [hsp48']
-    exact (hSA.below (n := 48) (by omega)).guard (by rw [h48n]; omega)
+    exact (hSA.below (n := 48) (by lia)).guard (by rw [h48n]; lia)
   case hend =>
     intro ra' a' s'' hends hm'
     have hg := GiveUpAt.trans (t := t) hends (by xn h14) (by xn h15)

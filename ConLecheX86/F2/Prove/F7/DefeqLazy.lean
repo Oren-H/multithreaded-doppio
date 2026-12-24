@@ -57,26 +57,26 @@ theorem wrOK_join {lo r : BitVec 64} {m : Nat} (hlo : lo.toNat ≤ r.toNat) (h1 
   intro j hj
   by_cases hc : j < r.toNat - lo.toNat
   · exact h1 j hc
-  · have h := h2 (j - (r.toNat - lo.toNat)) (by omega)
-    have e : r.toNat + (j - (r.toNat - lo.toNat)) = lo.toNat + j := by omega
+  · have h := h2 (j - (r.toNat - lo.toNat)) (by lia)
+    have e : r.toNat + (j - (r.toNat - lo.toNat)) = lo.toNat + j := by lia
     rwa [e] at h
 
 theorem area_up {lo b : BitVec 64} (h8 : lo.toNat + 8 ≤ b.toNat) (hb : b.toNat + 48 ≤ 2 ^ 64)
     (harea : StackArea lo (b - 8#64)) (hsw : WrOK b 48) : StackArea lo (b + 40#64) := by
-  have e : (b + 40#64).toNat = b.toNat + 40 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  have e : (b + 40#64).toNat = b.toNat + 40 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have e8 : (b - 8#64).toNat = b.toNat - 8 := by
-    rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   obtain ⟨-, -, hw⟩ := harea
-  rw [e8, show b.toNat - 8 + 8 - lo.toNat = b.toNat - lo.toNat by omega] at hw
-  refine ⟨by rw [e]; omega, by rw [e]; omega, ?_⟩
-  rw [e, show b.toNat + 40 + 8 - lo.toNat = b.toNat + 48 - lo.toNat by omega]
-  exact wrOK_join (by omega) hw hsw
+  rw [e8, show b.toNat - 8 + 8 - lo.toNat = b.toNat - lo.toNat by lia] at hw
+  refine ⟨by rw [e]; lia, by rw [e]; lia, ?_⟩
+  rw [e, show b.toNat + 40 + 8 - lo.toNat = b.toNat + 48 - lo.toNat by lia]
+  exact wrOK_join (by lia) hw hsw
 
 theorem up40 {b r : BitVec 64} (hsp : b.toNat + 40 = r.toNat) (hal : b.toNat % 16 = 0) :
     r = b + 40#64 ∧ (b + 40#64).toNat = b.toNat + 40 ∧ (b + 40#64).toNat % 16 = 8 ∧ b.toNat + 48 ≤ 2 ^ 64 := by
   have hlt := r.isLt
-  have e : (b + 40#64).toNat = b.toNat + 40 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  exact ⟨BitVec.eq_of_toNat_eq (by rw [e]; omega), e, by rw [e]; omega, by omega⟩
+  have e : (b + 40#64).toNat = b.toNat + 40 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  exact ⟨BitVec.eq_of_toNat_eq (by rw [e]; lia), e, by rw [e]; lia, by lia⟩
 
 /-! ## The routine -/
 

@@ -42,8 +42,8 @@ theorem region_words : ∀ (k : Nat) (a : BitVec 64), 4 * k ≤ 2 ^ 64 →
     rw [Nat.mul_zero, memRegion_zero]
     exact Entails.sepExists_right [] (pure_intro rfl)
   | k + 1, a, hk => by
-    rw [show 4 * (k + 1) = 4 + 4 * k by omega, memRegion_split a 4 (4 * k) (by omega), region_four]
-    refine entails_trans (sepConj_mono_right (region_words k _ (by omega))) ?_
+    rw [show 4 * (k + 1) = 4 + 4 * k by lia, memRegion_split a 4 (4 * k) (by lia), region_four]
+    refine entails_trans (sepConj_mono_right (region_words k _ (by lia))) ?_
     rw [sepExists_sepConj_left]
     refine Entails.sepExists_elim fun v => ?_
     rw [sepExists_sepConj_right]
@@ -58,10 +58,10 @@ theorem words_region : ∀ (ws : List (BitVec 32)) (a : BitVec 64), 4 * ws.lengt
   | [], a, _ => by
     rw [pointsToWords32_nil, List.length_nil, Nat.mul_zero, memRegion_zero]; exact entails_refl _
   | v :: ws, a, hk => by
-    rw [pointsToWords32_cons, List.length_cons, show 4 * (ws.length + 1) = 4 + 4 * ws.length by omega,
-      memRegion_split a 4 (4 * ws.length) (by simp at hk; omega), region_four]
+    rw [pointsToWords32_cons, List.length_cons, show 4 * (ws.length + 1) = 4 + 4 * ws.length by lia,
+      memRegion_split a 4 (4 * ws.length) (by simp at hk; lia), region_four]
     refine sepConj_mono (Entails.sepExists_intro (P := fun v => a ↦₃₂ v) v) ?_
-    exact words_region ws _ (by simp at hk; omega)
+    exact words_region ws _ (by simp at hk; lia)
 
 /-- One word more of a region. -/
 theorem region_step (b : BitVec 64) (i k : Nat) (h : 8 + k ≤ 2 ^ 64) :

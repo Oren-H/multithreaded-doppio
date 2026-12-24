@@ -136,11 +136,11 @@ theorem csRep_nf {cs : List (CValH × Nat)} {cw : List (BitVec 64)} {j : Nat} {c
 theorem csRep_bound {cs : List (CValH × Nat)} {cw : List (BitVec 64)} {j : Nat} {ct : CValH × Nat}
     (h : CsRep cs cw) (hj : cs[j]? = some ct) {i : Nat} (hi : i < 3) : 3 * j + i < cw.length := by
   have hlt := lt_length_of_getElem? hj
-  rw [h.1]; omega
+  rw [h.1]; lia
 
 theorem csRep_nf_bound {cs : List (CValH × Nat)} {cw : List (BitVec 64)} {j : Nat} {ct : CValH × Nat}
     (h : CsRep cs cw) (hj : cs[j]? = some ct) : 3 * j + 1 < cw.length :=
-  csRep_bound h hj (i := 1) (by omega)
+  csRep_bound h hj (i := 1) (by lia)
 
 /-- **The SHAPE opened**: the access facts, the header words at `pA`, the member array at `SH_MEMBERS`. -/
 theorem shapeRO_open [XHost] {pA : BitVec 64} {hdr mw : List (BitVec 64)} :
@@ -160,22 +160,22 @@ theorem shape_bound {hdr : List (BitVec 64)} (h : hdr.length = shWords) {i : Nat
   rw [h]; exact hi
 
 theorem shape_bound0 {hdr : List (BitVec 64)} (h : hdr.length = shWords) : 0 < hdr.length :=
-  shape_bound h (by omega)
+  shape_bound h (by lia)
 
 theorem shape_bound1 {hdr : List (BitVec 64)} (h : hdr.length = shWords) : 1 < hdr.length :=
-  shape_bound h (by omega)
+  shape_bound h (by lia)
 
 /-- A difference of addresses in order, as a difference of numbers (no wrap). -/
 theorem toNat_sub_of_le {x y : BitVec 64} (h : y.toNat ≤ x.toNat) : (x - y).toNat = x.toNat - y.toNat := by
   have := x.isLt; have := y.isLt
-  rw [BitVec.toNat_sub]; omega
+  rw [BitVec.toNat_sub]; lia
 
 /-- **Any span inside the room is writable.** -/
 theorem room_wr [XHost] {S rt rl x : BitVec 64} {n : Nat} (h : IbRoomAcc S rt rl)
     (h1 : rt.toNat ≤ x.toNat) (h2 : x.toNat + n ≤ rl.toNat) : WrOK x n := by
   refine h.2.2.2.within ?_
   rw [toNat_sub_of_le h1]
-  omega
+  lia
 
 /-- **Any span inside the room is readable.** -/
 theorem room_rd [XHost] {S rt rl x : BitVec 64} {n : Nat} (h : IbRoomAcc S rt rl)
@@ -204,7 +204,7 @@ theorem ofNat_of_toNat {r : BitVec 64} {n : Nat} (h : r.toNat = n) : r = BitVec.
 
 /-- A 32-bit value zero-extended to 64 bits keeps its number (the `movl` reads of the region). -/
 theorem setWidth64_32_toNat {w : BitVec 32} : (BitVec.setWidth 64 w).toNat = w.toNat :=
-  BitVec.toNat_setWidth_of_le (by omega)
+  BitVec.toNat_setWidth_of_le (by lia)
 
 /-- The two together: a slot written from a 32-bit load holds `BitVec.ofNat 64` of the field's number. -/
 theorem ofNat_setWidth64_of_toNat {w : BitVec 32} {n : Nat} (h : w.toNat = n) :

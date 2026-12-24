@@ -48,8 +48,8 @@ theorem ctor_slots_split (b : BitVec 64) :
     memRegion_split (b + 48#64) 8 64 (by decide)
   have h2 : memRegion (b + 56#64) 64 = memRegion (b + 56#64) 8 ∗ memRegion (b + 56#64 + BitVec.ofNat 64 8) 56 :=
     memRegion_split (b + 56#64) 8 56 (by decide)
-  have e1 : b + 48#64 + BitVec.ofNat 64 8 = b + 56#64 := by bv_omega
-  have e2 : b + 56#64 + BitVec.ofNat 64 8 = b + 64#64 := by bv_omega
+  have e1 : b + 48#64 + BitVec.ofNat 64 8 = b + 56#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : b + 56#64 + BitVec.ofNat 64 8 = b + 64#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1] at h1
   rw [e2] at h2
   rw [h1, h2]
@@ -74,7 +74,7 @@ theorem ctor_roomAcc_mono [XHost] {S rt rt' rl : BitVec 64} (h : IbRoomAcc S rt 
     (h2 : rt'.toNat ≤ rl.toNat) : IbRoomAcc S rt' rl := by
   refine ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.within ?_⟩
   have := rt.isLt; have := rt'.isLt
-  rw [BitVec.toNat_sub]; omega
+  rw [BitVec.toNat_sub]; lia
 
 /-- A give-up's memory: the frame `R` beside anything. -/
 theorem ctor_end_any {m : Mem 64} {P R X : SepProp} (hm : m ⊨ P) (he : P ⊢ R ∗ X) : m ⊨ anyHeap ∗ R :=
@@ -88,11 +88,11 @@ theorem ctor_roomOK_alloc {b t l : BitVec 64} {n : Nat} (h : IbRoomOK b t l) (hn
   have ht : (t + BitVec.ofNat 64 n).toNat = t.toNat + n := by
     rw [BitVec.toNat_add, BitVec.toNat_ofNat]
     have := h.le2
-    rw [Nat.mod_eq_of_lt (a := n) (by omega), Nat.mod_eq_of_lt (by omega)]
+    rw [Nat.mod_eq_of_lt (a := n) (by lia), Nat.mod_eq_of_lt (by lia)]
   refine ⟨⟨?_, ?_, ?_, h.al_lim⟩, ht⟩ <;> rw [ht]
-  · have := h.le1; omega
-  · have := h.le2; omega
-  · have := h.al_top; omega
+  · have := h.le1; lia
+  · have := h.le2; lia
+  · have := h.al_top; lia
 
 /-- A CS array around entry `j` (a machine word): its first word at `C + j * 24`. -/
 theorem ctor_cs_split (C j : BitVec 64) (ws : List (BitVec 64)) (hj : 3 * j.toNat < ws.length) :
@@ -105,7 +105,7 @@ theorem ctor_cs_split (C j : BitVec 64) (ws : List (BitVec 64)) (hj : 3 * j.toNa
     have h8 : (8 : Nat) % 2 ^ 64 = 8 := by decide
     have h24 : (24 : Nat) % 2 ^ 64 = 24 := by decide
     rw [h8, h24]
-    omega
+    lia
   have := ConLecheX86.WordArrays.wordsRO_split C ws (3 * j.toNat) hj
   rw [e] at this
   exact this
@@ -123,7 +123,7 @@ theorem ctor_cs_close [XHost] {C j : BitVec 64} {cs : List (CValH × Nat)} {cw :
   refine entails_trans ?_ (sepExists_intro cw)
   exact pure_intro h
 
-theorem ctor_round8 (n : Nat) : round8 (8 + 8 * n) = 8 + 8 * n := by unfold round8; omega
+theorem ctor_round8 (n : Nat) : round8 (8 + 8 * n) = 8 + 8 * n := by unfold round8; lia
 
 /-! ## Class `c` done: the cells closed, the CCTL among the records -/
 
@@ -153,14 +153,14 @@ theorem ctor_room_join [XHost] {A L rt : BitVec 64} {rs rs2 : Recs} {lw : List (
     (hl : lw.length = 1 + 3 * nc) (h1 : A.toNat ≤ L.toNat) (h2 : L.toNat + 8 + 24 * nc ≤ rt.toNat) :
     RoomRecs A L rs ∗ (L ↦₆₄* lw) ∗ memRegion (L + BitVec.ofNat 64 (8 * lw.length)) (8 + 24 * nc - 8 * lw.length) ∗
       RoomRecs (L + BitVec.ofNat 64 (8 + 24 * nc)) rt rs2 ⊢ RoomRecs A rt (rs ++ (L, lw) :: rs2) := by
-  have e0 : 8 + 24 * nc - 8 * lw.length = 0 := by omega
-  have e1 : 8 * lw.length = 8 + 24 * nc := by omega
+  have e0 : 8 + 24 * nc - 8 * lw.length = 0 := by lia
+  have e1 : 8 * lw.length = 8 + 24 * nc := by lia
   rw [e0, memRegion_zero, emp_sepConj]
-  refine entails_trans ?_ (roomRecs_append rs ((L, lw) :: rs2) h1 (by omega))
+  refine entails_trans ?_ (roomRecs_append rs ((L, lw) :: rs2) h1 (by lia))
   apply sepConj_mono_right
   simp only [RoomRecs]
   rw [e1, Nat.sub_self, memRegion_zero, emp_sepConj]
-  exact pure_intro ⟨Nat.le_refl _, by omega⟩
+  exact pure_intro ⟨Nat.le_refl _, by lia⟩
 
 theorem ctor_holds_right {P Q : SepProp} {h : Heap} (hh : (P ∗ Q).holds h) : ∃ h', Q.holds h' :=
   let ⟨_, h2, _, _, _, hq⟩ := hh; ⟨h2, hq⟩

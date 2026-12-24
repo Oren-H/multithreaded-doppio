@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Closed.lvl_zeroness
@@ -19,7 +19,7 @@ open ConLecheX86.F2.Prove.F11 (TierI)
 namespace ConLecheX86.F2.Compose.Closed.FormerShapeC3
 
 theorem formerShapeC_closed_c3 {ro : Program} [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ro]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
     (T : TierI) :
     (@ConLecheX86.F2.Prove.F11.G0.formerShapeC _ RState T.I).Meets 0
       (Kraken.Labels.label! "ib_former_shape") := by

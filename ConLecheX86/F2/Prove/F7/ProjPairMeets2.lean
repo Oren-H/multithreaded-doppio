@@ -113,9 +113,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {n : Nat}
   obtain ⟨hka, hxacc, harea⟩ := hacc
   obtain ⟨⟨hwS, hwB, -, -, -⟩, -, -, -, -⟩ := id hka
   have hr56 : X86WP.RdOK (s.regs.r14.toBitVec + 56#64) 8 := by
-    rw [h14]; exact X86WP.RdOK.of_wr (hwS.sub 56 8 (by omega))
+    rw [h14]; exact X86WP.RdOK.of_wr (hwS.sub 56 8 (by lia))
   have hrr : X86WP.RdOK s.regs.rsp.toBitVec 8 := by
-    have := (StackArea.guard (slack := 0) harea (by have := harea.1; omega)).1
+    have := (StackArea.guard (slack := 0) harea (by have := harea.1; lia)).1
     simpa using this
   have h14' := hsaved.2.2.2.2.1
   have h15' := hsaved.2.2.2.2.2
@@ -130,8 +130,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {n : Nat}
   rename_i hg
   have hg' : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
     rw [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hg; exact hg
-  have h56 : x.lo.toNat + 56 ≤ s.regs.rsp.toBitVec.toNat := by rw [hsl] at hlo; omega
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 56) (by omega)
+  have h56 : x.lo.toNat + 56 ≤ s.regs.rsp.toBitVec.toNat := by rw [hsl] at hlo; lia
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 56) (by lia)
   have hsplit : memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat) =
       memRegion (s.regs.rsp.toBitVec - 56#64) 56 ∗ memRegion x.lo (s.regs.rsp.toBitVec.toNat - 56 - x.lo.toNat) := by
     rw [← hsp, memRegion_split_below h56]
@@ -151,11 +151,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {n : Nat}
     rw [← h14, ← hsaved.1, ← hsaved.2.1, ← hsaved.2.2.1, ← hsaved.2.2.2.1]
     have hiv : BitVec.ofNat 64 x.a.i = s.regs.rsi.toBitVec :=
       BitVec.eq_of_toNat_eq (by rw [BitVec.toNat_ofNat, hsi, Nat.mod_eq_of_lt hsi'])
-    have hlen : (s.regs.rsp.toBitVec - 56#64).toNat = s.regs.rsp.toBitVec.toNat - 56 := by bv_omega
+    have hlen : (s.regs.rsp.toBitVec - 56#64).toNat = s.regs.rsp.toBitVec.toNat - 56 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     rw [hiv, hlen]
     xnormt
     xsep hm
-  · exact Nat.lt_of_le_of_lt hφt (by delta fuelTop; omega)
+  · exact Nat.lt_of_le_of_lt hφt (by delta fuelTop; lia)
 
 set_option maxHeartbeats 8000000 in
 theorem r_iter {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : ProjCallees V K UW n)
@@ -169,13 +169,13 @@ theorem r_iter {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : ProjCallees V K 
   have hsl : cStackSlack = 331776 := rfl
   have htr := t.regs.rsp.toBitVec.isLt
   have hsub : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 56 := by
-    rw [hsp]; rw [hsl] at hlo; bv_omega
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 56) (by rw [hsl] at hlo; omega)
+    rw [hsp]; rw [hsl] at hlo; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 56) (by rw [hsl] at hlo; lia)
   rw [← hsp] at hsr hsw
   obtain ⟨⟨hwS, -, -, -, -⟩, -, -, -, -⟩ := id hka
-  have hr64 : X86WP.WrOK (s.regs.r14.toBitVec + 64#64) 8 := by rw [hS]; exact hwS.sub 64 8 (by omega)
+  have hr64 : X86WP.WrOK (s.regs.r14.toBitVec + 64#64) 8 := by rw [hS]; exact hwS.sub 64 8 (by lia)
   have hr64' : X86WP.RdOK (s.regs.r14.toBitVec + 64#64) 8 := X86WP.RdOK.of_wr hr64
-  have hg64 : g.φ < 2 ^ 64 := by delta fuelTop at hφt; omega
+  have hg64 : g.φ < 2 ^ 64 := by delta fuelTop at hφt; lia
   delta IterMem KCells at hmem ⊢
   rw [← hS] at hmem ⊢
   xrun hk
@@ -191,14 +191,14 @@ theorem r_iter {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : ProjCallees V K 
   have hfuel : BitVec.ofNat 64 g.φ - 1#64 = BitVec.ofNat 64 (g.φ - 1) := by
     apply BitVec.eq_of_toNat_eq
     rw [BitVec.toNat_sub, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hg64,
-      Nat.mod_eq_of_lt (by omega : g.φ - 1 < 2 ^ 64)]
-    omega
-  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [hsub]; omega
+      Nat.mod_eq_of_lt (by lia : g.φ - 1 < 2 ^ 64)]
+    lia
+  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [hsub]; lia
   have hsub8 : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
-    rw [hsl] at hlo; bv_omega
+    rw [hsl] at hlo; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have harea8 : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := harea.below (n := 64) (by rw [hsl] at hlo; omega)
-    rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; bv_omega] at this
+    have := harea.below (n := 64) (by rw [hsl] at hlo; lia)
+    rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
     exact this
   rw [hfuel]
   refine wpS_callK V (by xtgt) hc.step ⟨x.S, x.B, x.fe, g.x, g.σ, g.φ - 1, x.e, x.lo, x.lim, ⟨g.a, g.b, x.a.d⟩⟩
@@ -207,24 +207,24 @@ theorem r_iter {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : ProjCallees V K 
       ((s.regs.rsp.toBitVec + 32#64) ↦₆₄ t.regs.r12.toBitVec) ∗
       ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ t.regs.r13.toBitVec) ∗ memRegion (s.regs.rsp.toBitVec + 8#64) 16 ∗
       (s.regs.rsp.toBitVec ↦₆₄ BitVec.ofNat 64 x.a.i) ∗ R)
-    ?_ hS hB ⟨hbx, hbp, h12, hla, hlb⟩ hrep (show g.φ - 1 ≤ n by omega)
-    (show g.φ - 1 ≤ fuelTop by omega) hlo ?_ (hka.of_geom hgeom) trivial harea8 hal0 hdf
+    ?_ hS hB ⟨hbx, hbp, h12, hla, hlb⟩ hrep (show g.φ - 1 ≤ n by lia)
+    (show g.φ - 1 ≤ fuelTop by lia) hlo ?_ (hka.of_geom hgeom) trivial harea8 hal0 hdf
     ?_ ?_
   · delta KAt KCells KnotWords LimitCell FuelCell TowerCell
     rw [← hS]
     xent
   · show x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat
-    rw [hsub]; rw [hsl] at hlo; omega
+    rw [hsub]; rw [hsl] at hlo; lia
   · intro s' v σ' x' φ' hq hres hrep' hgeom' hext' hφ' hext'_pk
     dsimp only at hq hres hφ' hrep' hgeom' hext'
     delta KAt KCells KnotWords LimitCell FuelCell TowerCell
     dsimp only
     have hwf' := hrep'.1.wf
-    obtain ⟨m', hm'⟩ : ∃ m', g.m = m' + 1 := ⟨g.m - 1, by omega⟩
+    obtain ⟨m', hm'⟩ : ∃ m', g.m = m' + 1 := ⟨g.m - 1, by lia⟩
     have hgeo2 := hgeom.trans hgeom'
     have hext2 := hext.trans hext'
     have hext2_pk := ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext' hext_pk hext'_pk
-    have hφ2 : φ' ≤ x.φ := by omega
+    have hφ2 : φ' ≤ x.φ := by lia
     have ht8 : t.regs.rsp.toBitVec.toNat + 8 ≤ 2 ^ 64 := harea.2.1
     have hdn' : (σ'.store.decodeN x.a.sn).isSome := by
       obtain ⟨e, he⟩ := Option.isSome_iff_exists.mp hdn
@@ -238,11 +238,11 @@ theorem r_iter {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : ProjCallees V K 
         xcut (.iter ⟨σ', x', φ', m', a', b'⟩)
         · delta IterPre; dsimp only
           refine ⟨hsp, h14', h15', rfl, hkept, h14, h15, hφn, hφt, hlo, hlim, hal, harea, hka, hi64, h13, h12,
-            lo_half hdx2 ha', hi_half hdx2 ha', hrep', hgeo2, hext2, hla', hlb', hdn', hφ2, hext2_pk, by omega, ?_⟩
+            lo_half hdx2 ha', hi_half hdx2 ha', hrep', hgeo2, hext2, hla', hlb', hdn', hφ2, hext2_pk, by lia, ?_⟩
           rw [hmdl, hm']; exact ldp_cont hq
         · delta IterMem KCells; dsimp only
           xsep hm
-        · show φ' < g.φ; omega
+        · show φ' < g.φ; lia
       · exfalso
         have hax : s'.regs.rax.toBitVec.toNat = 1 := hres
         rw [lo32_eq hax (by decide)] at hz; exact absurd hz (by decide)
@@ -270,12 +270,12 @@ theorem r_iter {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : ProjCallees V K 
           ((s.regs.rsp.toBitVec + 32#64) ↦₆₄ t.regs.r12.toBitVec) ∗
           ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ t.regs.r13.toBitVec) ∗ memRegion (s.regs.rsp.toBitVec + 8#64) 16 ∗
           (s.regs.rsp.toBitVec ↦₆₄ BitVec.ofNat 64 x.a.i) ∗ R)
-        ?_ hS hB ⟨h13, toNat_ofNat64 hi64, hbx, h12, hdn', hla₁⟩ hrep' (show φ' ≤ n by omega)
-        (show φ' ≤ fuelTop by omega) hlo ?_ (hka.of_geom hgeo2) trivial harea8 hal0 rfl ?_ ?_
+        ?_ hS hB ⟨h13, toNat_ofNat64 hi64, hbx, h12, hdn', hla₁⟩ hrep' (show φ' ≤ n by lia)
+        (show φ' ≤ fuelTop by lia) hlo ?_ (hka.of_geom hgeo2) trivial harea8 hal0 rfl ?_ ?_
       · delta KAt KCells KnotWords LimitCell FuelCell TowerCell
         xent
       · show x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat
-        rw [hsub]; rw [hsl] at hlo; omega
+        rw [hsub]; rw [hsl] at hlo; lia
       · intro s₁ v₁ σ₁ x₁ φ₁ hq₁ hres₁ hrep₁ hgeo₁ hext₁ hφ₁ hext₁_pk
         dsimp only at hq₁ hres₁ hφ₁ hrep₁ hgeo₁ hext₁
         delta KAt KCells KnotWords LimitCell FuelCell TowerCell
@@ -307,12 +307,12 @@ theorem r_iter {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : ProjCallees V K 
               ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ t.regs.r13.toBitVec) ∗
               ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ s₁.regs.rax.toBitVec) ∗ memRegion (s.regs.rsp.toBitVec + 16#64) 8 ∗
               (s.regs.rsp.toBitVec ↦₆₄ BitVec.ofNat 64 x.a.i) ∗ R)
-            ?_ hS hB ⟨h13, toNat_ofNat64 hi64, hbp, h12, hdn₂, hlb₂⟩ hrep₁ (show φ₁ ≤ n by omega)
-            (show φ₁ ≤ fuelTop by omega) hlo ?_ (hka.of_geom hgeo3) trivial harea8 hal0 rfl ?_ ?_
+            ?_ hS hB ⟨h13, toNat_ofNat64 hi64, hbp, h12, hdn₂, hlb₂⟩ hrep₁ (show φ₁ ≤ n by lia)
+            (show φ₁ ≤ fuelTop by lia) hlo ?_ (hka.of_geom hgeo3) trivial harea8 hal0 rfl ?_ ?_
           · delta KAt KCells KnotWords LimitCell FuelCell TowerCell
             xent
           · show x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat
-            rw [hsub]; rw [hsl] at hlo; omega
+            rw [hsub]; rw [hsl] at hlo; lia
           · intro s₂ v₂ σ₂ x₂ φ₂ hq₂ hres₂ hrep₂ hgeo₂ hext₂ hφ₂ hext₂_pk
             dsimp only at hq₂ hres₂ hφ₂ hrep₂ hgeo₂ hext₂
             delta KAt KCells KnotWords LimitCell FuelCell TowerCell
@@ -343,12 +343,12 @@ theorem r_iter {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : ProjCallees V K 
                   ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ s₁.regs.rax.toBitVec) ∗
                   memRegion (s.regs.rsp.toBitVec + 16#64) 8 ∗
                   (s.regs.rsp.toBitVec ↦₆₄ BitVec.ofNat 64 x.a.i) ∗ R)
-                ?_ hS hB ⟨hax₁, hax₂, h12, hl₁', hl₂⟩ hrep₂ (show φ₂ ≤ n by omega)
-                (show φ₂ ≤ fuelTop by omega) hlo ?_ (hka.of_geom hgeo4) trivial harea8 hal0 rfl ?_ ?_
+                ?_ hS hB ⟨hax₁, hax₂, h12, hl₁', hl₂⟩ hrep₂ (show φ₂ ≤ n by lia)
+                (show φ₂ ≤ fuelTop by lia) hlo ?_ (hka.of_geom hgeo4) trivial harea8 hal0 rfl ?_ ?_
               · delta KAt KCells KnotWords LimitCell FuelCell TowerCell
                 xent
               · show x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat
-                rw [hsub]; rw [hsl] at hlo; omega
+                rw [hsub]; rw [hsl] at hlo; lia
               · intro s₃ v₃ σ₃ x₃ φ₃ hq₃ hres₃ hrep₃ hgeo₃ hext₃ hφ₃ hext₃_pk
                 dsimp only at hq₃ hres₃ hφ₃ hrep₃ hgeo₃ hext₃
                 delta KAt KCells KnotWords LimitCell FuelCell TowerCell
@@ -357,10 +357,10 @@ theorem r_iter {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : ProjCallees V K 
                   rw [hmdl, hm']; exact (ldp_stop hq hv).trans ((tail_some_some hq₁ hq₂).trans hq₃)
                 xrun hk
                 xend
-                exact p_ret2 V K UW v₃ σ₃ x₃ φ₃ hsp (by rw [hsl] at hlo; omega) ht8
-                  (by show s.regs.rsp.toBitVec + 64#64 = _; rw [hsp]; bv_omega) rfl ⟨rfl, rfl, rfl, rfl, h14', h15'⟩
+                exact p_ret2 V K UW v₃ σ₃ x₃ φ₃ hsp (by rw [hsl] at hlo; lia) ht8
+                  (by show s.regs.rsp.toBitVec + 64#64 = _; rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) rfl ⟨rfl, rfl, rfl, rfl, h14', h15'⟩
                   hkept hM hres₃
-                  hrep₃ (hgeo4.trans hgeo₃) (hext4.trans hext₃) (by omega)
+                  hrep₃ (hgeo4.trans hgeo₃) (hext4.trans hext₃) (by lia)
                   (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext4 hext₃ hext4_pk hext₃_pk) hm
               · intro ra' a' s' hgu hm'
                 exact Runs.done (Or.inl (rmC.out_end_of V hgu h14' h15' hkept (any_absorb (any_absorb
@@ -373,7 +373,7 @@ theorem r_iter {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : ProjCallees V K 
                 have hax : s₂.regs.rax.toBitVec.toNat = h₂ := hres₂.1
                 have : (1 : Nat) ≤ (h₂ : Nat) := live_pos hrep₂.1.wf hres₂.2
                 have h0 : s₂.regs.rax.toBitVec.toNat = 0 := by rw [hz₂]; rfl
-                omega
+                lia
               refine wpS_callK V (by xtgt) hc.defeq
                 ⟨x.S, x.B, x.fe, x₂, σ₂, φ₂, x.e, x.lo, x.lim, ⟨g.a, g.b, x.a.d⟩⟩
                 (F := ((s.regs.rsp.toBitVec + 56#64) ↦₆₄ ra.toBitVec) ∗
@@ -384,12 +384,12 @@ theorem r_iter {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : ProjCallees V K 
                   ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ s₁.regs.rax.toBitVec) ∗
                   memRegion (s.regs.rsp.toBitVec + 16#64) 8 ∗
                   (s.regs.rsp.toBitVec ↦₆₄ BitVec.ofNat 64 x.a.i) ∗ R)
-                ?_ hS hB ⟨hbx, hbp, h12, hla₃, hlb₃⟩ hrep₂ (show φ₂ ≤ n by omega)
-                (show φ₂ ≤ fuelTop by omega) hlo ?_ (hka.of_geom hgeo4) trivial harea8 hal0 rfl ?_ ?_
+                ?_ hS hB ⟨hbx, hbp, h12, hla₃, hlb₃⟩ hrep₂ (show φ₂ ≤ n by lia)
+                (show φ₂ ≤ fuelTop by lia) hlo ?_ (hka.of_geom hgeo4) trivial harea8 hal0 rfl ?_ ?_
               · delta KAt KCells KnotWords LimitCell FuelCell TowerCell
                 xent
               · show x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat
-                rw [hsub]; rw [hsl] at hlo; omega
+                rw [hsub]; rw [hsl] at hlo; lia
               · intro s₃ v₃ σ₃ x₃ φ₃ hq₃ hres₃ hrep₃ hgeo₃ hext₃ hφ₃ hext₃_pk
                 dsimp only at hq₃ hres₃ hφ₃ hrep₃ hgeo₃ hext₃
                 delta KAt KCells KnotWords LimitCell FuelCell TowerCell
@@ -398,10 +398,10 @@ theorem r_iter {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : ProjCallees V K 
                   rw [hmdl, hm']; exact (ldp_stop hq hv).trans ((tail_some_none hq₁ hq₂).trans hq₃)
                 xrun hk
                 xend
-                exact p_ret2 V K UW v₃ σ₃ x₃ φ₃ hsp (by rw [hsl] at hlo; omega) ht8
-                  (by show s.regs.rsp.toBitVec + 64#64 = _; rw [hsp]; bv_omega) rfl ⟨rfl, rfl, rfl, rfl, h14', h15'⟩
+                exact p_ret2 V K UW v₃ σ₃ x₃ φ₃ hsp (by rw [hsl] at hlo; lia) ht8
+                  (by show s.regs.rsp.toBitVec + 64#64 = _; rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) rfl ⟨rfl, rfl, rfl, rfl, h14', h15'⟩
                   hkept hM hres₃
-                  hrep₃ (hgeo4.trans hgeo₃) (hext4.trans hext₃) (by omega)
+                  hrep₃ (hgeo4.trans hgeo₃) (hext4.trans hext₃) (by lia)
                   (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext4 hext₃ hext4_pk hext₃_pk) hm
               · intro ra' a' s' hgu hm'
                 exact Runs.done (Or.inl (rmC.out_end_of V hgu h14' h15' hkept (any_absorb (any_absorb
@@ -417,7 +417,7 @@ theorem r_iter {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : ProjCallees V K 
             have hax : s₁.regs.rax.toBitVec.toNat = h₁ := hres₁.1
             have : (1 : Nat) ≤ (h₁ : Nat) := live_pos hrep₁.1.wf hres₁.2
             have h0 : s₁.regs.rax.toBitVec.toNat = 0 := by rw [hz]; rfl
-            omega
+            lia
           refine wpS_callK V (by xtgt) hc.defeq
             ⟨x.S, x.B, x.fe, x₁, σ₁, φ₁, x.e, x.lo, x.lim, ⟨g.a, g.b, x.a.d⟩⟩
             (F := ((s.regs.rsp.toBitVec + 56#64) ↦₆₄ ra.toBitVec) ∗
@@ -426,22 +426,22 @@ theorem r_iter {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : ProjCallees V K 
               ((s.regs.rsp.toBitVec + 32#64) ↦₆₄ t.regs.r12.toBitVec) ∗
               ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ t.regs.r13.toBitVec) ∗ memRegion (s.regs.rsp.toBitVec + 8#64) 16 ∗
               (s.regs.rsp.toBitVec ↦₆₄ BitVec.ofNat 64 x.a.i) ∗ R)
-            ?_ hS hB ⟨hbx, hbp, h12, hla₂, hlb₂⟩ hrep₁ (show φ₁ ≤ n by omega)
-            (show φ₁ ≤ fuelTop by omega) hlo ?_ (hka.of_geom hgeo3) trivial harea8 hal0 rfl ?_ ?_
+            ?_ hS hB ⟨hbx, hbp, h12, hla₂, hlb₂⟩ hrep₁ (show φ₁ ≤ n by lia)
+            (show φ₁ ≤ fuelTop by lia) hlo ?_ (hka.of_geom hgeo3) trivial harea8 hal0 rfl ?_ ?_
           · delta KAt KCells KnotWords LimitCell FuelCell TowerCell
             xent
           · show x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat
-            rw [hsub]; rw [hsl] at hlo; omega
+            rw [hsub]; rw [hsl] at hlo; lia
           · intro s₂ v₂ σ₂ x₂ φ₂ hq₂ hres₂ hrep₂ hgeo₂ hext₂ hφ₂ hext₂_pk
             dsimp only at hq₂ hres₂ hφ₂ hrep₂ hgeo₂ hext₂
             delta KAt KCells KnotWords LimitCell FuelCell TowerCell
             dsimp only
             xrun hk
             xend
-            exact p_ret V K UW v₂ σ₂ x₂ φ₂ hsp (by rw [hsl] at hlo; omega) ht8
-              (by show s.regs.rsp.toBitVec + 64#64 = _; rw [hsp]; bv_omega) rfl ⟨rfl, rfl, rfl, rfl, h14', h15'⟩
+            exact p_ret V K UW v₂ σ₂ x₂ φ₂ hsp (by rw [hsl] at hlo; lia) ht8
+              (by show s.regs.rsp.toBitVec + 64#64 = _; rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) rfl ⟨rfl, rfl, rfl, rfl, h14', h15'⟩
               hkept (hmdl.trans (by rw [hm']; exact (ldp_stop hq hv).trans ((tail_none hq₁).trans hq₂))) hres₂
-              hrep₂ (hgeo3.trans hgeo₂) (hext3.trans hext₂) (by omega)
+              hrep₂ (hgeo3.trans hgeo₂) (hext3.trans hext₂) (by lia)
               (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext3 hext₂ hext3_pk hext₂_pk) hm
           · intro ra' a' s' hgu hm'
             exact Runs.done (Or.inl (rmC.out_end_of V hgu h14' h15' hkept (any_absorb (any_absorb (any_absorb
@@ -457,9 +457,9 @@ theorem r_iter {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : ProjCallees V K 
         rw [lo32_eq hax (by decide)] at hnz; exact absurd hnz (by decide)
       · have hax : s'.regs.rax.toBitVec.toNat = 1 := hres
         xend
-        refine p_ret V K UW true σ' x' φ' hsp (by rw [hsl] at hlo; omega) ht8 ?_ rfl ⟨rfl, rfl, rfl, rfl, h14', h15'⟩
+        refine p_ret V K UW true σ' x' φ' hsp (by rw [hsl] at hlo; lia) ht8 ?_ rfl ⟨rfl, rfl, rfl, rfl, h14', h15'⟩
           hkept ?_ hax hrep' hgeo2 hext2 hφ2 hext2_pk hm
-        · show s.regs.rsp.toBitVec + 64#64 = _; rw [hsp]; bv_omega
+        · show s.regs.rsp.toBitVec + 64#64 = _; rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
         · rw [hmdl, hm']; exact ldp_eq hq
       · exfalso
         rcases hv with rfl | rfl
@@ -475,7 +475,7 @@ theorem r_iter {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : ProjCallees V K 
 theorem lazy_delta_proj_meets_code {k : Nat} (hk : XInfixAt code k) {n : Nat} (hc : ProjCallees V K UW n) :
     (Loop.projUC V K UW n).Meets 0 (Kraken.Labels.label! "lazy_delta_proj") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts V K UW n x R ra t).runs_label
     (fun | .entry => r_entry V K UW hk x R ra t | .iter g => r_iter V K UW hk hc x R ra t g) .entry rfl

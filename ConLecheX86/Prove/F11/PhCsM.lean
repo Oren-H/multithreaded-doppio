@@ -41,7 +41,7 @@ theorem fvar_fits {st : Store} (hwf : st.WF) {h : Nat} {i : Nat} {ty : Handle}
   simpa [Node.fits] using this
 
 theorem sub1_toNat {r : BitVec 64} (h : r.toNat ≠ 0) : (r - 1#64).toNat = r.toNat - 1 := by
-  rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; lia
 
 theorem ne0_of_beq {r : BitVec 64} (h : (r == 0#64) = false) : r.toNat ≠ 0 := by
   intro h0

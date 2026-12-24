@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Compose.Values.PartPinsC16
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.Prove.Pins.Init
@@ -108,13 +108,13 @@ theorem pins_entry_of (ro : Program) (I : PinsParts code) :
       ∀ {d : Nat}, 16 + ConLecheX86.Prove.Pins.StrC16.D ≤ d → d + 72 < 2 ^ 64 →
         ConLecheX86.F2.Prove.PinsC16.pnEntryC.Meets (8 + d + 56) (Kraken.Labels.label! "pn_entry") := by
   intro _ _ k hk d hd1 hd2
-  have hd : d < 2 ^ 64 := by omega
+  have hd : d < 2 ^ 64 := by lia
   obtain ⟨kr, hkr⟩ := HostOf.placed (ro := ro) I.pn_ref
   obtain ⟨ks, hks⟩ := HostOf.placed (ro := ro) I.pn_str
   obtain ⟨kn, hkn⟩ := HostOf.placed (ro := ro) I.ps_nat
   obtain ⟨ki, hki⟩ := HostOf.placed (ro := ro) I.st_intern_str
   obtain ⟨kapp, hkapp⟩ := HostOf.placed (ro := ro) I.st_mk_app
-  haveI := (HostOf.placed (ro := ro) I.st_app_far).elim fun _ hf => ConLecheX86.F2.Prove.Store.MkApp.farOK_of_place hf
+  haveI := (HostOf.placed (ro := ro) I.st_app_far).elim fun _ hf => (HostOf.placed (ro := ro) I.inst_low).elim fun _ hl => ConLecheX86.F2.Prove.Store.MkApp.farOK_of_place hf hl
   obtain ⟨klam, hklam⟩ := HostOf.placed (ro := ro) I.st_mk_lam
   obtain ⟨kpi, hkpi⟩ := HostOf.placed (ro := ro) I.st_mk_pi
   obtain ⟨kbv, hkbv⟩ := HostOf.placed (ro := ro) I.st_mk_bvar
@@ -135,8 +135,8 @@ theorem pins_entry_of (ro : Program) (I : PinsParts code) :
   obtain ⟨klet, hklet⟩ := HostOf.placed (ro := ro) I.st_mk_let
   obtain ⟨kproj, hkproj⟩ := HostOf.placed (ro := ro) I.st_mk_proj
   exact ConLecheX86.F2.Prove.PinsC16.Entry.pn_entry_meets hd2
-    ((pins_ref_of (ro := ro) I hkr (d := 0) (by omega)).mono_room (by omega) hd)
-    ((pins_str_of (ro := ro) I hks).mono_room (by omega) hd)
+    ((pins_ref_of (ro := ro) I hkr (d := 0) (by lia)).mono_room (by lia) hd)
+    ((pins_str_of (ro := ro) I hks).mono_room (by lia) hd)
     ((ConLecheX86.F2.Prove.F1.PsNat.ps_nat_meets hkn).mono_room (Nat.zero_le _) hd)
     ((ConLecheX86.F2.Prove.Store.GenChunkMk.st_intern_str_meets_full_f2 hki hkv).mono_room
       (Nat.zero_le _) hd)
@@ -168,7 +168,7 @@ theorem pins_entry_of (ro : Program) (I : PinsParts code) :
 
 /-- `pn_blob`, from `pn_lit`, F1's `ps_nat`, `pn_entry` above and three makers. -/
 theorem pins_blob_of (ro : Program) (I : PinsParts code) :
-    ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.pn_blob k →
+    ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.pn_blob k →
       ∀ {d : Nat}, 80 + ConLecheX86.Prove.Pins.StrC16.D ≤ d → d + 72 < 2 ^ 64 →
         ConLecheX86.F2.Prove.PinsC16.pnBlobC.Meets (48 + d) (Kraken.Labels.label! "pn_blob") := by
   intro _ _ k hk d hd1 hd2
@@ -176,17 +176,17 @@ theorem pins_blob_of (ro : Program) (I : PinsParts code) :
   obtain ⟨kn, hkn⟩ := HostOf.placed (ro := ro) I.ps_nat
   obtain ⟨ke, hke⟩ := HostOf.placed (ro := ro) I.pn_entry
   obtain ⟨kapp, hkapp⟩ := HostOf.placed (ro := ro) I.st_mk_app
-  haveI := (HostOf.placed (ro := ro) I.st_app_far).elim fun _ hf => ConLecheX86.F2.Prove.Store.MkApp.farOK_of_place hf
+  haveI := (HostOf.placed (ro := ro) I.st_app_far).elim fun _ hf => (HostOf.placed (ro := ro) I.inst_low).elim fun _ hl => ConLecheX86.F2.Prove.Store.MkApp.farOK_of_place hf hl
   obtain ⟨klam, hklam⟩ := HostOf.placed (ro := ro) I.st_mk_lam
   obtain ⟨kpi, hkpi⟩ := HostOf.placed (ro := ro) I.st_mk_pi
   have h := ConLecheX86.F2.Prove.PinsC16.Blob.pn_blob_meets (dL := d) (dN := d) (dE := d) (dM := d)
-    ((pins_lit_of code ro hkl).mono_room (d' := d) (Nat.zero_le _) (by omega))
-    ((ConLecheX86.F2.Prove.F1.PsNat.ps_nat_meets hkn).mono_room (d' := d) (Nat.zero_le _) (by omega))
-    ((pins_entry_of (ro := ro) I hke (d := 16 + ConLecheX86.Prove.Pins.StrC16.D) (by omega)
-      (by omega)).mono_room (d' := d) (by omega) (by omega))
-    ((ConLecheX86.F2.Prove.Store.MkApp.st_mk_app_meets_f2 hkapp).mono_room (d' := d) (Nat.zero_le _) (by omega))
-    ((ConLecheX86.F2.Prove.Store.MkLam.st_mk_lam_meets hklam).mono_room (d' := d) (Nat.zero_le _) (by omega))
-    ((ConLecheX86.F2.Prove.Store.MkPi.st_mk_pi_meets hkpi).mono_room (d' := d) (Nat.zero_le _) (by omega)) hk
+    ((pins_lit_of code ro hkl).mono_room (d' := d) (Nat.zero_le _) (by lia))
+    ((ConLecheX86.F2.Prove.F1.PsNat.ps_nat_meets hkn).mono_room (d' := d) (Nat.zero_le _) (by lia))
+    ((pins_entry_of (ro := ro) I hke (d := 16 + ConLecheX86.Prove.Pins.StrC16.D) (by lia)
+      (by lia)).mono_room (d' := d) (by lia) (by lia))
+    ((ConLecheX86.F2.Prove.Store.MkApp.st_mk_app_meets_f2 hkapp).mono_room (d' := d) (Nat.zero_le _) (by lia))
+    ((ConLecheX86.F2.Prove.Store.MkLam.st_mk_lam_meets hklam).mono_room (d' := d) (Nat.zero_le _) (by lia))
+    ((ConLecheX86.F2.Prove.Store.MkPi.st_mk_pi_meets hkpi).mono_room (d' := d) (Nat.zero_le _) (by lia)) hk
   simpa using h
 
 /-- `pn_op`, from `pn_lit`, `pn_str`, `pn_blob` and `pn_idname`, all at the field's one reservation `d`. -/
@@ -200,16 +200,16 @@ theorem pins_op_of (ro : Program) (I : PinsParts code) :
   obtain ⟨kb, hkb⟩ := HostOf.placed (ro := ro) I.pn_blob
   obtain ⟨ki, hki⟩ := HostOf.placed (ro := ro) I.pn_idname
   have h := ConLecheX86.F2.Prove.PinsC16.Op.pn_op_meets (dL := d) (dS := d) (dB := d) (dI := d)
-    ((pins_lit_of code ro hkl).mono_room (d' := d) (Nat.zero_le _) (by omega))
-    ((pins_str_of (ro := ro) I hks).mono_room (d' := d) (by omega) (by omega))
-    ((pins_blob_of (ro := ro) I hkb (d := 80 + ConLecheX86.Prove.Pins.StrC16.D) (by omega)
-      (by omega)).mono_room (d' := d) (by omega) (by omega))
-    ((pins_idname_of (ro := ro) I hki (d := ConLecheX86.Prove.Pins.StrC16.D) (by omega)
-      (by omega)).mono_room (d' := d) (by omega) (by omega)) hk
+    ((pins_lit_of code ro hkl).mono_room (d' := d) (Nat.zero_le _) (by lia))
+    ((pins_str_of (ro := ro) I hks).mono_room (d' := d) (by lia) (by lia))
+    ((pins_blob_of (ro := ro) I hkb (d := 80 + ConLecheX86.Prove.Pins.StrC16.D) (by lia)
+      (by lia)).mono_room (d' := d) (by lia) (by lia))
+    ((pins_idname_of (ro := ro) I hki (d := ConLecheX86.Prove.Pins.StrC16.D) (by lia)
+      (by lia)).mono_room (d' := d) (by lia) (by lia)) hk
   simpa using h
 
 theorem pins_dump_of (ro : Program) (I : PinsParts code) :
-    ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.pn_dump k →
+    ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.pn_dump k →
       ∀ {d : Nat}, 176 + ConLecheX86.Prove.Pins.StrC16.D ≤ d → d + 72 < 2 ^ 64 →
         ConLecheX86.F2.Prove.PinsC16.pnDumpC.Meets (48 + d) (Kraken.Labels.label! "pn_dump") := by
   intro _ _ k hk d hd1 hd2
@@ -221,13 +221,13 @@ theorem pins_dump_of (ro : Program) (I : PinsParts code) :
   obtain ⟨kv, hkv⟩ := HostOf.placed (ro := ro) I.st_gen_var
   have h := ConLecheX86.F2.Prove.PinsC16.OpText.pn_dump_meets (dL := d) (dS := d) (dA := d) (dI := d)
       (dO := d)
-    ((pins_lit_of code ro hkl).mono_room (d' := d) (Nat.zero_le _) (by omega))
-    ((pins_str_of (ro := ro) I hks).mono_room (d' := d) (by omega) (by omega))
-    ((pins_sarr_of (ro := ro) I hka).mono_room (d' := d) (by omega) (by omega))
+    ((pins_lit_of code ro hkl).mono_room (d' := d) (Nat.zero_le _) (by lia))
+    ((pins_str_of (ro := ro) I hks).mono_room (d' := d) (by lia) (by lia))
+    ((pins_sarr_of (ro := ro) I hka).mono_room (d' := d) (by lia) (by lia))
     ((ConLecheX86.F2.Prove.Store.GenChunkMk.st_intern_str_meets_full_f2 hki hkv).mono_room (d' := d)
-      (Nat.zero_le _) (by omega))
-    ((pins_op_of (ro := ro) I hko (d := 128 + ConLecheX86.Prove.Pins.StrC16.D) (by omega)
-      (by omega)).mono_room (d' := d) (by omega) (by omega)) hk
+      (Nat.zero_le _) (by lia))
+    ((pins_op_of (ro := ro) I hko (d := 128 + ConLecheX86.Prove.Pins.StrC16.D) (by lia)
+      (by lia)).mono_room (d' := d) (by lia) (by lia)) hk
   simpa using h
 
 end ConLecheX86.F2.Compose.ValuesC16

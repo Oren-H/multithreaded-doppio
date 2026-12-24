@@ -38,7 +38,7 @@ theorem rowAt_keep_po {base : BitVec 64} {L : List (BitVec 8)} {wi wi' : LImg} {
     (hs : vk = 4 → fresh' = true → fresh = true ∧ ∀ p s, StrAt base L wi p s → StrAt base L wi' p s) :
     RowAt base L wi' lr' fresh' vk o rv := by
   rcases (show vk = 1 ∨ vk = 2 ∨ vk = 3 ∨ vk = 4 ∨ vk = 5 ∨ vk = 6 ∨
-      (vk ≠ 1 ∧ vk ≠ 2 ∧ vk ≠ 3 ∧ vk ≠ 4 ∧ vk ≠ 5 ∧ vk ≠ 6) by omega) with
+      (vk ≠ 1 ∧ vk ≠ 2 ∧ vk ≠ 3 ∧ vk ≠ 4 ∧ vk ≠ 5 ∧ vk ≠ 6) by lia) with
     rfl | rfl | rfl | rfl | rfl | rfl | ⟨h1, h2, h3, h4, h5, h6⟩
   · simp only [RowAt, ↓reduceIte] at h ⊢
     obtain ⟨n, e1, e2⟩ := h
@@ -73,7 +73,7 @@ theorem rowAt_keep_po {base : BitVec 64} {L : List (BitVec 8)} {wi wi' : LImg} {
 
 theorem rowZero_keep_po {lr lr' : List (BitVec 64)} {vk o : Nat} (h : RowZero lr vk o)
     (hw : ∀ w ∈ rw_po vk o, wd lr' w = wd lr w) : RowZero lr' vk o := by
-  rcases (show (vk = 3 ∨ vk = 4) ∨ vk = 6 ∨ vk = 7 ∨ (¬ (vk = 3 ∨ vk = 4) ∧ vk ≠ 6 ∧ vk ≠ 7) by omega) with
+  rcases (show (vk = 3 ∨ vk = 4) ∨ vk = 6 ∨ vk = 7 ∨ (¬ (vk = 3 ∨ vk = 4) ∧ vk ≠ 6 ∧ vk ≠ 7) by lia) with
     h1 | rfl | rfl | ⟨h1, h2, h3⟩
   · simp only [RowZero, h1, ↓reduceIte] at h ⊢
     exact ⟨(hw o (by simp [rw_po, h1])).trans h.1, (hw (o + 1) (by simp [rw_po, h1])).trans h.2⟩
@@ -97,16 +97,16 @@ theorem natsAt_keep_po {wi wi' : LImg} {p : BitVec 64} {c : Nat} {xs : List Nat}
     (hk : Obj.Area.Keep wi.c.LA wi'.c.LA (fun _ => False)) : NatsAt wi' p c xs := by
   obtain ⟨hc, hv, o, hp, hle, hw⟩ := h
   obtain ⟨hb, hl, hn, hkw⟩ := hk
-  refine ⟨hc, hv, o, by rw [hb]; exact hp, by omega, ?_⟩
+  refine ⟨hc, hv, o, by rw [hb]; exact hp, by lia, ?_⟩
   rw [← hw]
   apply List.ext_getElem
   · simp [hl]
   · intro i h1 h2
     simp only [List.getElem_take, List.getElem_drop]
     simp only [List.length_take, List.length_drop] at h1 h2
-    have e := hkw (o + i) (by omega) (fun h => h)
-    rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega),
-      List.getElem?_eq_getElem (by omega)] at e
+    have e := hkw (o + i) (by lia) (fun h => h)
+    rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia),
+      List.getElem?_eq_getElem (by lia)] at e
     exact e
 
 /-- `NatsAt` reads LISTBUF only. -/
@@ -122,7 +122,7 @@ theorem keep_put_po (A : Obj.Area) (xs : List Nat) (n' : Nat) (hn : A.n ≤ n')
   refine ⟨rfl, NatList.put_length hl, hn, fun j hj _ => ?_⟩
   dsimp only
   rw [NatList.put_eq, List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.append_assoc,
-    List.getElem?_append_left (by simp; omega), List.getElem?_take_of_lt hj]
+    List.getElem?_append_left (by simp; lia), List.getElem?_take_of_lt hj]
 
 /-- The NATs `pi_natlist` put at LISTBUF's top stand there (`NatsAt`), the top raised past them. -/
 theorem natsAt_put_po {wi : LImg} {xs : List Nat} (hl : wi.c.LA.n + xs.length ≤ wi.c.LA.W.length)
@@ -132,7 +132,7 @@ theorem natsAt_put_po {wi : LImg} {xs : List Nat} (hl : wi.c.LA.n + xs.length �
   refine ⟨rfl, hv, wi.c.LA.n, by rw [hla], by rw [hla]; exact Nat.le_refl _, ?_⟩
   rw [hla]
   dsimp only
-  rw [NatList.put_eq, List.append_assoc, List.drop_append_of_le_length (by simp; omega),
+  rw [NatList.put_eq, List.append_assoc, List.drop_append_of_le_length (by simp; lia),
     List.drop_take_self, List.nil_append, List.take_append_of_le_length (by simp)]
   exact List.take_of_length_le (by simp)
 
@@ -198,9 +198,9 @@ theorem oenc_step_po {k j : Nat} (hk : IsObjKind k) (hj : j < nrows k) {base : B
   obtain ⟨-, -, -, -, -, f, hf, hmask, hfok⟩ := desc_row_pk hk hj
   obtain ⟨-, -, h7, -, -⟩ := desc_hdr_pk hk
   obtain ⟨st', hread, hget, hsame⟩ := hfok v st rv hrv
-  have hor : seen ||| 2 ^ j < 2 ^ nrows k := Nat.or_lt_two_pow hlt (Nat.pow_lt_pow_right (by omega) hj)
-  have hs32 : seen < 2 ^ 32 := Nat.lt_of_lt_of_le hlt (Nat.pow_le_pow_right (by omega) (by omega))
-  have hor32 : seen ||| 2 ^ j < 2 ^ 32 := Nat.lt_of_lt_of_le hor (Nat.pow_le_pow_right (by omega) (by omega))
+  have hor : seen ||| 2 ^ j < 2 ^ nrows k := Nat.or_lt_two_pow hlt (Nat.pow_lt_pow_right (by lia) hj)
+  have hs32 : seen < 2 ^ 32 := Nat.lt_of_lt_of_le hlt (Nat.pow_le_pow_right (by lia) (by lia))
+  have hor32 : seen ||| 2 ^ j < 2 ^ 32 := Nat.lt_of_lt_of_le hor (Nat.pow_le_pow_right (by lia) (by lia))
   have hand : seen &&& 2 ^ j = 0 := by
     apply Nat.eq_of_testBit_eq
     intro i
@@ -256,7 +256,7 @@ theorem oenc_word_po {k j : Nat} (hk : IsObjKind k) (hj : j < nrows k) {base : B
       seen ||| 2 ^ j < 2 ^ nrows k := by
   have hrw : rowWords k j = [drowW k j] := by rcases hvk with h | h | h <;> simp [rowWords, h]
   have ho : drowW k j < 12 := (rowW_lt_po hk hj (drowW k j) (by rw [← rowWords_eq_po, hrw]; simp)).2
-  have e : wd (lr.set (drowW k j) w) (drowW k j) = w := wd_set_eq_po (by omega)
+  have e : wd (lr.set (drowW k j) w) (drowW k j) = w := wd_set_eq_po (by lia)
   refine oenc_step_po hk hj henc hdm hlt hns hrv ?_ ?_ (fun _ _ _ h => natsAt_congr_po h (by rw [hc]))
     (fun hf => ⟨hf, fun _ _ _ _ _ _ _ h => strAt_congr_po h hb hsb⟩) (fun hf => Or.inl hf)
   · rcases hvk with h | h | h <;> rw [h] at hrv ⊢ <;> simp only [rvOf, ↓reduceIte] at hrv <;>
@@ -290,9 +290,9 @@ theorem oenc_list_po {k j : Nat} (hk : IsObjKind k) (hj : j < nrows k) {base : B
   have ho : drowW k j + 1 < 12 :=
     (rowW_lt_po hk hj (drowW k j + 1) (by rw [← rowWords_eq_po, hrw]; simp)).2
   have e1 : wd ((lr.set (drowW k j) ptr).set (drowW k j + 1) (BitVec.ofNat 64 xs.length)) (drowW k j) = ptr := by
-    rw [wd_set_ne_po (by omega), wd_set_eq_po (by omega)]
+    rw [wd_set_ne_po (by lia), wd_set_eq_po (by lia)]
   have e2 : wd ((lr.set (drowW k j) ptr).set (drowW k j + 1) (BitVec.ofNat 64 xs.length)) (drowW k j + 1) =
-      BitVec.ofNat 64 xs.length := wd_set_eq_po (by simp; omega)
+      BitVec.ofNat 64 xs.length := wd_set_eq_po (by simp; lia)
   refine oenc_step_po hk hj henc hdm hlt hns (rv := .nats xs) (by rw [hvk]; simp [rvOf, hrv]) ?_ ?_
     (fun _ _ _ h => natsAt_keep_po h hla)
     (fun hf => ⟨hf, fun _ _ _ _ _ _ _ h => strAt_congr_po h hb hsb⟩) (fun hf => Or.inl hf)
@@ -325,9 +325,9 @@ theorem oenc_str_po {k j : Nat} (hk : IsObjKind k) (hj : j < nrows k) {base : Bi
     (rowW_lt_po hk hj (drowW k j + 1) (by rw [← rowWords_eq_po, hrw]; simp)).2
   have e1 : wd ((lr.set (drowW k j) ptr).set (drowW k j + 1) (BitVec.ofNat 64 s.utf8ByteSize)) (drowW k j) =
       ptr := by
-    rw [wd_set_ne_po (by omega), wd_set_eq_po (by omega)]
+    rw [wd_set_ne_po (by lia), wd_set_eq_po (by lia)]
   have e2 : wd ((lr.set (drowW k j) ptr).set (drowW k j + 1) (BitVec.ofNat 64 s.utf8ByteSize)) (drowW k j + 1) =
-      BitVec.ofNat 64 s.utf8ByteSize := wd_set_eq_po (by simp; omega)
+      BitVec.ofNat 64 s.utf8ByteSize := wd_set_eq_po (by simp; lia)
   refine oenc_step_po hk hj henc hdm hlt hns (rv := .str s) (by rw [hvk]; simp [rvOf, Json.str?]) ?_ ?_
     (fun _ _ _ h => natsAt_congr_po h (by rw [hc]))
     (fun hf => ⟨hf, fun j' hj' hne _ h4 => absurd (str_one_po hk hj' hj h4 hvk) hne⟩) (fun hf => Or.inl hf)
@@ -441,7 +441,7 @@ theorem dec_close_po {k : Nat} (hk : IsObjKind k) {st : (okind k).σ} {seen : Na
     decodeObject (okind k).fields (okind k).req (okind k).init (okind k).pay (.obj okvs) =
       .ok ((okind k).pay st) := by
   obtain ⟨hr, -, h7, -, -⟩ := desc_hdr_pk hk
-  have hs32 : seen < 2 ^ 32 := Nat.lt_of_lt_of_le hlt (Nat.pow_le_pow_right (by omega) (by omega))
+  have hs32 : seen < 2 ^ 32 := Nat.lt_of_lt_of_le hlt (Nat.pow_le_pow_right (by lia) (by lia))
   apply dobj_close_pj hdm
   apply UInt32.toNat_inj.mp
   rw [UInt32.toNat_and, UInt32.toNat_ofNat', Nat.mod_eq_of_lt hs32, ← hr, hreq]
@@ -583,7 +583,7 @@ theorem oenc_close_def_po {base : BitVec 64} {L : List (BitVec 8)} {wi : LImg} {
     decodeObject (okind 18).fields (okind 18).req (okind 18).init (okind 18).pay (.obj okvs) =
         .ok ((okind 18).pay st) ∧
       PlAt base L wi (lr.set 7 2#64) ((okind 18).pay st) := by
-  refine ⟨dec_close_po (by unfold IsObjKind; omega) hdm hlt hreq, ?_⟩
+  refine ⟨dec_close_po (by unfold IsObjKind; lia) hdm hlt hreq, ?_⟩
   have hf : fresh = true := by
     cases hf : fresh
     · obtain ⟨j, hj, hb, h6⟩ := henc.2 hf
@@ -604,7 +604,7 @@ theorem oenc_close_def_po {base : BitVec 64} {L : List (BitVec 8)} {wi : LImg} {
   have r5 := ra1_po (R 5 (by decide) (by decide))
   have r6 := ra1_po (R 6 (by decide) (by decide))
   have ew : ∀ w, w ≠ 7 → wd (lr.set 7 2#64) w = wd lr w := fun w hw => wd_set_ne_po (Ne.symm hw)
-  have e7 : wd (lr.set 7 2#64) 7 = 2#64 := wd_set_eq_po (by omega)
+  have e7 : wd (lr.set 7 2#64) 7 = 2#64 := wd_set_eq_po (by lia)
   show PlAt base L wi (lr.set 7 2#64) (.decl (.defn ⟨nm, lps, ty⟩ val (.regular 0) saf))
   simp only [PlAt, CVAt, wn, ew 0 (by decide), ew 2 (by decide), ew 3 (by decide), ew 4 (by decide),
     ew 5 (by decide), ew 6 (by decide), ew 8 (by decide), ew 9 (by decide), ew 10 (by decide), e7, z.2]
@@ -621,7 +621,7 @@ theorem oenc_close_redo_po {base : BitVec 64} {L : List (BitVec 8)} {wi : LImg} 
       4 < nrows 18 ∧ seen.testBit 4 = true ∧ drowVk 18 4 = 4 ∧
       ∃ cv v h str, (okind 18).pay st = .decl (.defn cv v h str) ∧ (okind 18).get st 4 = .str str ∧
         wn lr 0 = 18 ∧ CVAt wi lr cv ∧ wn lr 6 = v ∧ wn lr 7 = hCode h ∧ wn lr 8 = hHeight h := by
-  refine ⟨dec_close_po (by unfold IsObjKind; omega) hdm hlt hreq, by decide, bit_po hreq (by decide),
+  refine ⟨dec_close_po (by unfold IsObjKind; lia) hdm hlt hreq, by decide, bit_po hreq (by decide),
     by decide, ?_⟩
   have R : ∀ j (hj : j < nrows 18), (dreq 18).testBit j = true →
       RowAt base L wi lr fresh (drowVk 18 j) (drowW 18 j) ((okind 18).get st j) := fun j hj hb =>
@@ -646,9 +646,9 @@ theorem redo_po {base : BitVec 64} {L : List (BitVec 8)} {wi wi' : LImg} {lr : L
       wd ((lr.set 9 ptr).set 10 (BitVec.ofNat 64 str.utf8ByteSize)) w = wd lr w := fun w h1 h2 => by
     rw [wd_set_ne_po (Ne.symm h2), wd_set_ne_po (Ne.symm h1)]
   have e9 : wd ((lr.set 9 ptr).set 10 (BitVec.ofNat 64 str.utf8ByteSize)) 9 = ptr := by
-    rw [wd_set_ne_po (by decide), wd_set_eq_po (by omega)]
+    rw [wd_set_ne_po (by decide), wd_set_eq_po (by lia)]
   have e10 : wd ((lr.set 9 ptr).set 10 (BitVec.ofNat 64 str.utf8ByteSize)) 10 = BitVec.ofNat 64 str.utf8ByteSize :=
-    wd_set_eq_po (by simp; omega)
+    wd_set_eq_po (by simp; lia)
   obtain ⟨a, b, c⟩ := hcv
   simp only [PlAt, CVAt, wn, ew 0 (by decide) (by decide), ew 2 (by decide) (by decide),
     ew 3 (by decide) (by decide), ew 4 (by decide) (by decide), ew 5 (by decide) (by decide),

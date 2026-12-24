@@ -392,7 +392,7 @@ theorem go_ret {V : Tables2} {N : Nat} {x : GXArgs V} {R : SepProp} {ra : Int64}
         LPMem x.toLPArgs t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rsp.toBitVec img' vi' x.gen x.ws) ∗ R)) :
     (goCbX V N).Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [BitVec.sub_zero, memRegion_zero, emp_sepConj]
   refine Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono_left ?_)) hm
   exact Entails.sepExists_right st' (Entails.sepExists_right img' (Entails.sepExists_right vi'
@@ -450,6 +450,6 @@ theorem r12_lo {V : Tables2} {x : GXArgs V} {r : BitVec 64} (hr : r = keyW x.us 
     (hn : x.n < 2 ^ 32) : (BitVec.setWidth 64 (BitVec.setWidth 32 r)).toNat = x.n := by
   have e : (keyW x.us x.n).setWidth 32 = BitVec.ofNat 32 x.n := ConLecheX86.Hand.Prove.F5c.GxFacts.keyW_lo hus hn
   rw [hr, e, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 end ConLecheX86.Hand.Prove.F5c.ILPX

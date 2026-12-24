@@ -11,22 +11,23 @@ namespace ConLecheX86.Link.Head
 
 open ConLeche ConLeche.Cached ConLecheX86.Model ConLecheX86.Model.M3c ConLecheX86.Link ConLecheX86.Link.M3c
 
-/-- **Only the store has grown.** -/
-def StG (σ σ' : RState) : Prop := ∃ st', σ' = { σ with store := st' } ∧ Kept.Grows σ.store st'
+def StG (σ σ' : RState) : Prop := ∃ st' n, σ' = { σ.cnt n with store := st' } ∧ Kept.Grows σ.store st'
 
-theorem StG.refl (σ : RState) : StG σ σ := ⟨σ.store, rfl, .refl _⟩
+theorem StG.refl (σ : RState) : StG σ σ := ⟨σ.store, σ.hm.w.deepSeen, rfl, .refl _⟩
 
 theorem StG.trans {σ σ₁ σ₂ : RState} (h1 : StG σ σ₁) (h2 : StG σ₁ σ₂) : StG σ σ₂ := by
-  obtain ⟨s1, rfl, g1⟩ := h1
-  obtain ⟨s2, rfl, g2⟩ := h2
-  exact ⟨s2, rfl, g1.trans g2⟩
+  obtain ⟨s1, n1, rfl, g1⟩ := h1
+  obtain ⟨s2, n2, rfl, g2⟩ := h2
+  exact ⟨s2, n2, rfl, g1.trans g2⟩
+
+theorem StG.asked (σ : RState) : StG σ σ.asked := ⟨σ.store, σ.hm.w.deepSeen + 1#64, rfl, .refl _⟩
 
 theorem StG.kok {P env : Env} {fe : EnvV} {σ σ' : RState} (h : StG σ σ') (hk : KOKL P env fe σ) (hwf : σ'.store.WF) : KOKL P env fe σ' := by
-  obtain ⟨st', rfl, g⟩ := h
-  exact hk.grow hwf g
+  obtain ⟨st', n, rfl, g⟩ := h
+  exact KOKL.grow (s := σ.cnt n) (hk.hm _ rfl rfl) hwf g
 
 theorem StG.decl {σ σ' : RState} (h : StG σ σ') : σ'.store.decl = σ.store.decl := by
-  obtain ⟨st', rfl, g⟩ := h
+  obtain ⟨st', n, rfl, g⟩ := h
   exact g.decl
 
 /-- The walk that puts levels and values in at once writes in the store alone. -/
@@ -109,7 +110,7 @@ theorem all_grows (hR : RelOK Gd Lv) {lr : Handle → Handle → Array Handle �
     have hn : σ.store.lbr t ≤ V.length := by rw [hlb, ← hR.range h2]; exact bounded_iff.mp (hR.bound hg)
     obtain ⟨hB, h0⟩ := spec.2.2.1 _ _ _ _ _ _ e1 hi V hwf hA hV hn
     have hV1 := hV.keep hR.inst hR.ext (hB.keep lo)
-    exact (k1 _ _ hwf hA hV hn).trans (hG hl hB.wf (decodeE_ext (hB.keep lo).ext h1) (by rw [lbr_ext (hB.keep lo).ext h1]; simp [Area.hsBelow])
+    exact ((k1 _ _ hwf hA hV hn).trans (.asked _)).trans (hG (σ := σ1.asked) hl hB.wf (decodeE_ext (hB.keep lo).ext h1) (by rw [asked_store, lbr_ext (hB.keep lo).ext h1]; simp [Area.hsBelow])
       (hR.ext _ _ _ _ _ (hB.keep lo).ext h2) (args_dec hV1 hn h0))
   · intro fF fS ihF ihS A e n σ A' σ' hrun
     rw [wmSlotsH.eq_def]
@@ -120,12 +121,12 @@ theorem all_grows (hR : RelOK Gd Lv) {lr : Handle → Handle → Array Handle �
     | succ n =>
       dsimp only at hrun ⊢
       have sl : ∀ {hi : Nat} {V : List Expr}, EnvR Gd Lv σ.store A lo bt hi e V → n + 1 ≤ V.length → ∃ X, SlotR Gd Lv σ.store A lo bt hi (e - (n + 1)) X := fun hV hn => by
-        obtain ⟨-, -, hsl⟩ := hV.get (List.getElem?_eq_getElem (show n < _ by omega))
-        exact ⟨_, by rwa [show e - 1 - n = e - (n + 1) by omega] at hsl⟩
+        obtain ⟨-, -, hsl⟩ := hV.get (List.getElem?_eq_getElem (show n < _ by lia))
+        exact ⟨_, by rwa [show e - 1 - n = e - (n + 1) by lia] at hsl⟩
       by_cases h0 : A.h (e - (n + 1)) ≠ 0
       · rw [ite_eq_left h0] at hrun ⊢
         obtain ⟨e1, k1⟩ := ihS _ _ _ _ _ _ hrun
-        exact ⟨e1, fun hi V hwf hA hV hn => k1 hi V hwf hA hV (by omega)⟩
+        exact ⟨e1, fun hi V hwf hA hV hn => k1 hi V hwf hA hV (by lia)⟩
       · rw [ite_eq_right h0] at hrun ⊢
         obtain ⟨r, σ1, hf, hrun⟩ := RM.bind_ok.mp hrun
         obtain ⟨e1, k1⟩ := ihF _ _ _ _ _ hf
@@ -133,7 +134,7 @@ theorem all_grows (hR : RelOK Gd Lv) {lr : Handle → Handle → Array Handle �
         refine ⟨by rw [runBind e1]; exact e2, fun hi V hwf hA hV hn => ?_⟩
         obtain ⟨X, hsl⟩ := sl hV hn
         obtain ⟨hB, -⟩ := spec.1 _ _ _ _ _ e1 _ _ hwf hA hsl
-        exact (k1 _ _ hwf hA hsl).trans (k2 hi V hB.wf hB.awf (hV.keep hR.inst hR.ext (hB.keep lo)) (by omega))
+        exact (k1 _ _ hwf hA hsl).trans (k2 hi V hB.wf hB.awf (hV.keep hR.inst hR.ext (hB.keep lo)) (by lia))
   · intro fS ihS A t e σ v σ' hrun
     obtain ⟨σ0, σ9, hget, hrun⟩ := RM.bind_ok.mp hrun
     cases hget
@@ -152,9 +153,10 @@ theorem all_grows (hR : RelOK Gd Lv) {lr : Handle → Handle → Array Handle �
       have hn : σ.store.lbr t ≤ V.length := by rw [hlb]; exact bounded_iff.mp (hR.bound hg)
       obtain ⟨hB, h0⟩ := spec.2.2.1 _ _ _ _ _ _ e1 hi V hwf hA hV hn
       have hV1 := hV.keep hR.inst hR.ext (hB.keep lo)
+      obtain ⟨cn, hl⟩ := askRangeH_ok hl
       obtain ⟨st', hw, rfl⟩ := Red.runW_ok.mp hl
       obtain ⟨-, g2, -⟩ := instRevRangeW_spec hB.wf (decodeE_ext (hB.keep lo).ext h1) (args_dec hV1 hn h0) hw
-      exact (k1 _ _ hwf hA hV hn).trans ⟨st', rfl, g2⟩
+      exact (k1 _ _ hwf hA hV hn).trans ⟨st', cn, rfl, g2⟩
 
 end Grow
 
@@ -201,7 +203,7 @@ theorem iotaRec_runs {eager : Bool} {k : KnotH} (henv : EnvWF env) (hkn : KnotSp
   have hlen : As.length = as.length := rd_mapM_length ha
   have h : Runs P env fe σ (iotaRecH fe eager k d c us cv mI rP isK rules as.toArray) (fun st o => ∃ oE, SimOE d st o oE ∧
       ConLeche.iotaRec .verified (pureFns .verified eager env) env d (Expr.mkAppN (.const K US) (As.take (mI + 1))) = .ok oE) :=
-    IotaRec.iotaRecH_runs_rec (d := d) henv hkn (args := as.toArray) hk hcv hrs hf hc hus hl (by simp; omega) (argsE := As) (IotaRec.decL_iff.mpr ha) hw
+    IotaRec.iotaRecH_runs_rec (d := d) henv hkn (args := as.toArray) hk hcv hrs hf hc hus hl (by simp; lia) (argsE := As) (IotaRec.decL_iff.mpr ha) hw
   refine h.mono fun st o _ h => ?_
   obtain ⟨oE, h1, h2⟩ := h
   rw [List.take_of_length_le (Nat.le_of_eq hn)] at h2

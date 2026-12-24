@@ -72,7 +72,7 @@ noncomputable def tlPW (fe : EnvV) (e : Bool) (k : KnotH) (d : Nat) (m : Handle)
   if M3c.notPWO pw then pure false
   else if M3c.isPWO pw then pure true
   else do
-    let t ← k.inferIO d m
+    let t ← asks (k.inferIO d m)
     isPropTypeHF2 fe e k d t
 
 theorem mip_eq : majorIsProofHF2 fe e k d rulesF2 m =
@@ -109,7 +109,7 @@ theorem tl_2 {σ σ1 : RState} {pw : Option PropWhen} (h : M3c.proofPWLHF2 fe m 
     · simp only [M3c.notPWO, M3c.isPWO, hp]; rfl
 
 theorem tl_0 {σ σ1 σ2 : RState} {pw : Option PropWhen} {t : Handle} (h : M3c.proofPWLHF2 fe m σ = .ok (pw, σ1))
-    (hc : pwCode pw = 0) (hi : k.inferIO d m σ1 = .ok (t, σ2)) :
+    (hc : pwCode pw = 0) (hi : asks (k.inferIO d m) σ1 = .ok (t, σ2)) :
     tlPW fe e k d m σ = isPropTypeHF2 fe e k d t σ2 := by
   unfold tlPW
   rw [ConLecheX86.Prove.F7.RM.bind_ok h]
@@ -131,10 +131,10 @@ end Model
 
 theorem zext32 {v : BitVec 64} {n : Nat} (hv : v.toNat = n) (hn : n < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 v)).toNat = n := by
-  simp only [BitVec.toNat_setWidth]; omega
+  simp only [BitVec.toNat_setWidth]; lia
 
 theorem sub24_toNat {r : BitVec 64} (h : 24 ≤ r.toNat) : (r - 24#64).toNat = r.toNat - 24 := by
-  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 theorem wpS_ent [XHost] {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}
     {P P' : SepProp} (he : P ⊢ P') (h : wpS p Q E s (SepProp.Satisfies P')) : wpS p Q E s (SepProp.Satisfies P) :=
@@ -151,7 +151,7 @@ theorem wpS_rd [XHost] {p : Program} {Q : MachineData → Prop} {E : Int64 → M
     (k : MemRd (Satisfies P) a w v → wpS p Q E s (Satisfies P)) : wpS p Q E s (Satisfies P) := k hr
 
 theorem t_of_s {s t : BitVec 64} (h : s = t - 24#64) : t = s + 24#64 := by
-  rw [h]; bv_omega
+  rw [h]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-! ## Reading a CREC's words -/
 
@@ -177,7 +177,7 @@ theorem rd_fld {P F : SepProp} {a r : BitVec 64} {ws : List (BitVec 64)} {o j b 
 theorem rd_fld0 {P F : SepProp} {a r : BitVec 64} {ws : List (BitVec 64)} {o : Nat} {w : Width}
     (h : P ⊢ (a ↦₆₄* ws) ∗ F) (hr : r = a + BitVec.ofNat 64 (8 * o)) (hj : o < ws.length) (hw : w.bytes ≤ 8) :
     MemRd (Satisfies P) r w (BitVec.ofNat w.bits (fld (ws.getD o 0#64) 0 w.bits)) := by
-  have hm := rd_fld (j := 0) (b := 0) (c := 0) (w := w) h hr rfl (by omega) (by omega)
+  have hm := rd_fld (j := 0) (b := 0) (c := 0) (w := w) h hr rfl (by lia) (by lia)
   simp only [BitVec.add_zero, Nat.add_zero, Nat.mul_zero] at hm
   exact hm
 
@@ -186,10 +186,10 @@ theorem rdok_fld [XHost] {a r : BitVec 64} {N o c n : Nat} (hw : WrOK a N) (hr :
     (hb : 8 * o + c + n ≤ N) (hN : N ≤ 2 ^ 64) : RdOK (r + BitVec.ofNat 64 c) n := by
   refine RdOK.within_wr hw ?_
   have e : r + BitVec.ofNat 64 c - a = BitVec.ofNat 64 (8 * o + c) := by
-    rw [hr, BitVec.ofNat_add]; bv_omega
+    rw [hr, BitVec.ofNat_add]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e, BitVec.toNat_ofNat]
   have := Nat.mod_le (8 * o + c) (2 ^ 64)
-  omega
+  lia
 
 theorem rdok_fld0 [XHost] {a r : BitVec 64} {N o n : Nat} (hw : WrOK a N) (hr : r = a + BitVec.ofNat 64 (8 * o))
     (hb : 8 * o + n ≤ N) (hN : N ≤ 2 ^ 64) : RdOK r n := by
@@ -231,11 +231,11 @@ theorem crec_split [XHost] {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg
       ∀ S, EnvCells S e ⊢ (base ↦₆₄* ws) ∗ anyHeap := by
   obtain ⟨o, ⟨hR, hb, hok⟩ | ⟨hR, hb, hok⟩⟩ := hc
   · subst hb
-    refine ⟨e.ews, e.et, o, hR, hok, hr.et_le, ha.1, ⟨hr.eb_geom.1, by have := hr.eb_geom.2; omega⟩, fun S => ?_⟩
+    refine ⟨e.ews, e.et, o, hR, hok, hr.et_le, ha.1, ⟨hr.eb_geom.1, by have := hr.eb_geom.2; lia⟩, fun S => ?_⟩
     unfold EnvCells
     repeat (first | exact any_here | exact any_last | apply any_skip)
   · subst hb
-    refine ⟨e.rws, e.rt, o, hR, hok, hr.rt_le, ha.2.2.2, ⟨hr.rb_geom.1, by have := hr.rb_geom.2; omega⟩, fun S => ?_⟩
+    refine ⟨e.rws, e.rt, o, hR, hok, hr.rt_le, ha.2.2.2, ⟨hr.rb_geom.1, by have := hr.rb_geom.2; lia⟩, fun S => ?_⟩
     unfold EnvCells
     repeat (first | exact any_here | exact any_last | apply any_skip)
 
@@ -279,9 +279,9 @@ def FrameS (ra : Int64) (t : MachineData) (b : BitVec 64) : SepProp :=
 omit [XHost] in
 theorem frame_rel {ra : Int64} {t : MachineData} {b : BitVec 64} (hb : t.regs.rsp.toBitVec = b + 24#64) :
     FrameCells ra t = FrameS ra t b := by
-  have e1 : b + 24#64 - 8#64 = b + 16#64 := by bv_omega
-  have e2 : b + 24#64 - 16#64 = b + 8#64 := by bv_omega
-  have e3 : b + 24#64 - 24#64 = b := by bv_omega
+  have e1 : b + 24#64 - 8#64 = b + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : b + 24#64 - 16#64 = b + 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : b + 24#64 - 24#64 = b := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   simp only [FrameCells, FrameS, hb, e1, e2, e3]
 
 /-- What holds at `major_is_proof__fast` besides the memory: the frame pushed, `rbx = m`, `rbp = d`, the state
@@ -338,9 +338,9 @@ theorem ret_mem {m : DataMem} {b lo ra v1 v2 : BitVec 64} {A B C R : SepProp}
       memRegion lo (b.toNat - lo.toNat) ∗ A ∗ B ∗ C ∗ R) :
     m ⊨ memRegion (b + 24#64) 8 ∗ ((A ∗ B ∗ C ∗ memRegion lo ((b + 24#64).toNat - lo.toNat)) ∗ R) := by
   rw [ConLecheX86.Prove.F7.frame3 h24]
-  have e1 : b + 24#64 - 24#64 = b := by bv_omega
-  have e2 : b + 24#64 - 16#64 = b + 8#64 := by bv_omega
-  have e3 : b + 24#64 - 8#64 = b + 16#64 := by bv_omega
+  have e1 : b + 24#64 - 24#64 = b := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : b + 24#64 - 16#64 = b + 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : b + 24#64 - 8#64 = b + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1, e2, e3]
   refine SepProp.Satisfies.mono ?_ hm
   refine SepProp.entails_trans (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pointsTo64_memRegion _ _)
@@ -362,9 +362,9 @@ theorem mip_ret {n : Nat} {x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) M
       KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.S x.B x' ∗ KnotWords x.S x.lim φ' x.e ∗ emp ∗ R) :
     (majorIsProofCN W K n).Outcome 0 x R ra t ⟨st, ra⟩ := by
   rw [out_eq]
-  refine ConLecheX86.F2.Prove.F7.rmC.out_ret (ConLecheX86.F2.Prove.F7.KView.withEnv W) v σ' x' φ' (by rw [hrsp, hb]; bv_omega) hdf hsaved hkept hres ?_
+  refine ConLecheX86.F2.Prove.F7.rmC.out_ret (ConLecheX86.F2.Prove.F7.KView.withEnv W) v σ' x' φ' (by rw [hrsp, hb]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) hdf hsaved hkept hres ?_
   rw [hb]
-  exact ret_mem (by rw [← hb]; unfold cStackSlack at hlo1; omega) (SepProp.Satisfies.mono hP hm)
+  exact ret_mem (by rw [← hb]; unfold cStackSlack at hlo1; lia) (SepProp.Satisfies.mono hP hm)
 
 end Region
 

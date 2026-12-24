@@ -46,7 +46,7 @@ def FindAnsL (fe : EnvV) (st : Store) (e : EnvImg) (nm : Handle) (s : MachineDat
 
 omit [XHost] in
 theorem rsp_sub8_toNat' (r : BitVec 64) (h : 8 ≤ r.toNat) : (r - 8#64).toNat = r.toNat - 8 := by
-  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 /-- **`env_find` called from an F11 function**. -/
 theorem wpS_callEnvFindL {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineData → Prop}
@@ -70,10 +70,10 @@ theorem wpS_callEnvFindL {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : 
       (s'.dmem ⊨ SepProp.anyHeap ∗ F) → E a' s') :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (SepProp.Satisfies P) := by
   have hrl := s.regs.rsp.toBitVec.isLt
-  have hsub := rsp_sub8_toNat' s.regs.rsp.toBitVec (by omega)
+  have hsub := rsp_sub8_toNat' s.regs.rsp.toBitVec (by lia)
   have hsplit : memRegion lo (s.regs.rsp.toBitVec.toNat - lo.toNat) =
       memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ memRegion lo ((s.regs.rsp.toBitVec - 8#64).toNat - lo.toNat) := by
-    rw [memRegion_split_below (n := 8) (by omega), hsub]
+    rw [memRegion_split_below (n := 8) (by lia), hsub]
   let fa : ConLecheX86.F2.Prove.Env.FindArgs := { st := σ.store, V := fe, img := x.img, e := L.img x.env, n := nm, f := φ }
   have e14 : (callEntry s 0).noMem.regs.r14.toBitVec = S := by rw [callEntry_r14]; exact h14
   have e15 : (callEntry s 0).noMem.regs.r15.toBitVec = B := by rw [callEntry_r15]; exact h15
@@ -84,7 +84,7 @@ theorem wpS_callEnvFindL {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : 
     (F := T.V.T.cells S x.tv ∗ ConLecheX86.Prove.Store.pointsToWords32 (S + 8192#64) x.hs ∗
       T.V.keptCells S B x.kept ∗ LimitCell S lim ∗ TowerCell S false ∗
       memRegion lo ((s.regs.rsp.toBitVec - 8#64).toNat - lo.toNat) ∗ F)
-    (D := 8) (by omega) (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
+    (D := 8) (by lia) (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
   · refine SepProp.entails_trans hmem ?_
     show _ ⊢ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 8) 8 ∗ (ConLecheX86.F2.Prove.Env.envFindC.pre fa (callEntry s 0).noMem ∗ _)
     simp only [ConLecheX86.F2.Prove.Env.envFindC, e14, e15, e14', e15', fa, ConLecheX86.F2.Prove.F7.KCells, KnotWords, F7.FuelCell, ConLecheX86.Prove.Env.FuelCell]
@@ -116,6 +116,6 @@ theorem wpS_callEnvFindL {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : 
     · rw [e14, e15]; exact hacc.1
     · exact L.acc _ _ _ hacc.2.2.1
   · show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
-    exact StackArea.guard (slack := 0) harea (by have := harea.1; omega)
+    exact StackArea.guard (slack := 0) harea (by have := harea.1; lia)
 
 end ConLecheX86.F2.Prove.F11.Iota.RuleReads

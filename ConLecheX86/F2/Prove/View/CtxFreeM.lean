@@ -158,7 +158,7 @@ theorem keptOKW_withCtx {L2 : Lim2} {fe : EnvV} {img : StoreImg2} {k : ConLecheX
   krel := ⟨t12_withCtx G h.krel.t12, h.krel.x.store _, h.krel.pair.store _⟩
   t89 := ⟨h.t89.ty, h.t89.val, h.t89.tydom, h.t89.valdom⟩
   t11 := ⟨h.t11.simp, h.t11.dom, h.t11.lnz⟩
-  side := ⟨h.side.rlg, h.side.qlg, h.side.rshape, h.side.qshape, h.side.rule, h.side.leqv⟩
+  side := ⟨h.side.rlg, h.side.qlg, h.side.rshape, h.side.qshape, h.side.rule, h.side.leqv, h.side.spare⟩
   leqvVals := h.leqvVals
   inst := h.inst
   walkLen := h.walkLen

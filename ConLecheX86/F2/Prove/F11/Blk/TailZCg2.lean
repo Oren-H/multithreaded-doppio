@@ -17,7 +17,7 @@ private theorem sum_map_const {α : Type _} (c : Nat) : ∀ (l : List α),
   | _ :: t => by
       rw [List.map_cons, List.sum_cons, sum_map_const c t, List.length_cons, Nat.mul_add,
         Nat.mul_one]
-      omega
+      lia
 
 private theorem sum_map_mul {α : Type _} (c : Nat) (f : α → Nat) : ∀ (l : List α),
     (l.map (fun a => c * f a)).sum = c * (l.map f).sum
@@ -32,7 +32,7 @@ private theorem sum_map_add {α : Type _} (u v : α → Nat) : ∀ (l : List α)
   | a :: t => by
       rw [List.map_cons, List.sum_cons, sum_map_add u v t, List.map_cons, List.sum_cons,
         List.map_cons, List.sum_cons]
-      omega
+      lia
 
 /-- At most one member of `List.range k` is `c`: the indicator sums to one when `c < k`. -/
 private theorem sum_indicator_range (c : Nat) : ∀ (k : Nat),
@@ -42,13 +42,13 @@ private theorem sum_indicator_range (c : Nat) : ∀ (k : Nat),
       rw [show List.range (n + 1) = List.range n ++ [n] from List.range_succ, List.map_append,
         List.sum_append, sum_indicator_range c n]
       rcases Nat.lt_trichotomy c n with h | h | h
-      · have h1 : c < n + 1 := by omega
-        have h2 : c ≠ n := by omega
+      · have h1 : c < n + 1 := by lia
+        have h2 : c ≠ n := by lia
         simp [h, h1, h2]
       · subst h; simp
-      · have h1 : ¬ c < n := by omega
-        have h2 : c ≠ n := by omega
-        have h3 : ¬ c < n + 1 := by omega
+      · have h1 : ¬ c < n := by lia
+        have h2 : c ≠ n := by lia
+        have h3 : ¬ c < n + 1 := by lia
         simp [h1, h2, h3]
 
 /-- The groups are disjoint: the sizes of the groups `f · = m`, `m < k`, add up to at most the whole list. -/
@@ -61,15 +61,15 @@ private theorem filter_count_sum_le (f : Nat → Nat) (k : Nat) : ∀ (L : List 
         intro m
         rw [List.filter_cons]
         by_cases h : f a = m
-        · simp [h]; omega
+        · simp [h]; lia
         · simp [h]
       simp only [hsplit]
       rw [sum_map_add (fun m => if f a = m then 1 else 0)
         (fun m => (t.filter (fun j => f j == m)).length), sum_indicator_range]
       have ht := filter_count_sum_le f k t
-      have hone : (if f a < k then 1 else 0) ≤ 1 := by split <;> omega
+      have hone : (if f a < k then 1 else 0) ≤ 1 := by split <;> lia
       simp only [List.length_cons]
-      omega
+      lia
 
 /-! ## The two halves of SHAPE word 0 -/
 
@@ -82,10 +82,10 @@ theorem hi_cgSetHi32 (w : BitVec 64) (v : Nat) (hv : v < 2 ^ 32) :
   have hbv : BitVec.setWidth 32 (cgSetHi32 w v >>> 32) = BitVec.ofNat 32 v := by
     unfold cgSetHi32
     ext i
-    have h1 : 32 + i < 64 := by omega
-    have h2 : ¬ (32 + i < 32) := by omega
-    have h3 : i < 64 := by omega
-    have h4 : i < 32 := by omega
+    have h1 : 32 + i < 64 := by lia
+    have h2 : ¬ (32 + i < 32) := by lia
+    have h3 : i < 64 := by lia
+    have h4 : i < 32 := by lia
     simp only [← BitVec.getLsbD_eq_getElem, BitVec.getLsbD_ushiftRight, BitVec.getLsbD_setWidth,
       BitVec.getLsbD_or, BitVec.getLsbD_and, BitVec.getLsbD_shiftLeft, BitVec.getLsbD_ofNat, hcst]
     simp [h1, h2, h3, h4]
@@ -97,7 +97,7 @@ theorem lo_cgSetHi32 (w : BitVec 64) (v : Nat) :
   have e1 : BitVec.setWidth 32 (BitVec.ofNat 64 v <<< 32) = 0#32 := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_setWidth, BitVec.toNat_shiftLeft, BitVec.toNat_ofNat]
-    omega
+    lia
   have e2 : BitVec.setWidth 32 (4294967295#64) = BitVec.allOnes 32 := rfl
   unfold cgSetHi32
   rw [BitVec.setWidth_or, BitVec.setWidth_and, e1, e2, BitVec.and_allOnes, BitVec.or_zero]
@@ -143,8 +143,8 @@ theorem cgMs_getD (x : CGArgs σ) (i : Nat) (hi : i % 5 ≠ 2) :
 /-- Word `5 m + 2` of MS entry `m` holds `MS_CTOR0 | MS_NCTORS` of group `m`. -/
 theorem cgMs_getD_two (x : CGArgs σ) (m : Nat) (hm : 5 * m + 2 < x.ms.length) :
     (cgMs x).getD (5 * m + 2) 0#64 = BitVec.ofNat 64 (x.ctor0 m + 2 ^ 32 * x.cnt m) := by
-  have h5 : (5 * m + 2) % 5 = 2 := by omega
-  have hd : (5 * m + 2) / 5 = m := by omega
+  have h5 : (5 * m + 2) % 5 = 2 := by lia
+  have hd : (5 * m + 2) / 5 = m := by lia
   rw [List.getD_eq_getElem?_getD]
   simp only [cgMs, List.getElem?_mapIdx, List.getElem?_eq_getElem hm]
   simp [h5, hd]

@@ -294,7 +294,7 @@ variable [XHost] {V : ConLecheX86.F2.Prove.F7.KView} {L2 : Lim2}
 theorem pgCode_bdec {v : Nat} (h : v ≤ 2) : ConLecheX86.F2.Prove.F7.DefeqC.pgCode (bdec v) = v := by
   rcases Nat.eq_zero_or_pos v with rfl | h1
   · rfl
-  · rcases (show v = 1 ∨ v = 2 by omega) with rfl | rfl
+  · rcases (show v = 1 ∨ v = 2 by lia) with rfl | rfl
     · rfl
     · rfl
 
@@ -336,12 +336,12 @@ theorem pmGetK_of_meets (K : ConLecheX86.F2.Compose.Bridge.Kept.KeptKRel L2 V) {
   obtain ⟨⟨⟨hS, -, -, -, -⟩, -, -, -, hka⟩, -, hstk⟩ := hacc
   obtain ⟨-, -, hpb, hhb, -⟩ := K.acc hka
   have hkr := K.krel hkept
-  have ha1 : y.a.a < 2 ^ 32 - 1 := show @LT.lt Nat instLTNat y.a.a (2 ^ 32 - 1) from by omega
-  have hval := hkr.pair.get (by omega) ha1 hb32 y.e
-  have hle := hkr.pair.get_le (by omega) ha1 hb32 y.e
+  have ha1 : y.a.a < 2 ^ 32 - 1 := show @LT.lt Nat instLTNat y.a.a (2 ^ 32 - 1) from by lia
+  have hval := hkr.pair.get (by lia) ha1 hb32 y.e
+  have hle := hkr.pair.get_le (by lia) ha1 hb32 y.e
   have hneed' : y.lo.toNat + nd ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
   refine ⟨(⟨twoOf K y.x.kept y.σ, y.e, y.a.a, y.a.b⟩, y.lo), pgFrame K y.S y.B y.x y.lim y.φ, ?_,
-    ⟨⟨hkr.pair.ok, hdi, ha1, by rw [hsi2]; exact Nat.mod_eq_of_lt hb32⟩, by show y.lo.toNat + 48 ≤ _; omega⟩,
+    ⟨⟨hkr.pair.ok, hdi, ha1, by rw [hsi2]; exact Nat.mod_eq_of_lt hb32⟩, by show y.lo.toNat + 48 ≤ _; lia⟩,
     ⟨⟨⟨by rw [h14]; exact hS, hhb⟩, hpb⟩, hstk⟩, ?_, fun _ h => h, fun _ _ h => False.elim h⟩
   · show (ConLecheX86.F2.Prove.F7.KCells V y.S y.B y.x ∗ ConLecheX86.Prove.F7.KnotWords y.S y.lim y.φ y.e ∗ emp ∗
         memRegion y.lo (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat)) ⊢

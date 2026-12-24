@@ -23,16 +23,16 @@ theorem clo_at {d n : Nat} {us : List Expr} (hl : us.length = n) (hu : ∀ u ∈
   | bvar i =>
     intro j hb
     have hi : i < j := by simpa [Expr.looseBVarsBounded] using hb
-    simp only [Expr.abstractRange, Expr.instantiateList, ite_eq_left (show i < k + j by omega), ite_eq_left hi]
+    simp only [Expr.abstractRange, Expr.instantiateList, ite_eq_left (show i < k + j by lia), ite_eq_left hi]
   | fvar i ty _ =>
     intro j _
     simp only [Expr.abstractRange]
     split
     · rename_i h
-      have e1 : ∀ m, m + (d + n - 1 - i) - m < us.length := fun m => by omega
-      have key : ∀ m, (Expr.bvar (m + (d + n - 1 - i))).instantiateList us m = us[d + n - 1 - i]'(by omega) := fun m => by
-        rw [Expr.instantiateList, ite_eq_right (by omega), dite_eq_left (e1 m)]
-        have : us[m + (d + n - 1 - i) - m]'(e1 m) = us[d + n - 1 - i]'(by omega) := by congr 1; omega
+      have e1 : ∀ m, m + (d + n - 1 - i) - m < us.length := fun m => by lia
+      have key : ∀ m, (Expr.bvar (m + (d + n - 1 - i))).instantiateList us m = us[d + n - 1 - i]'(by lia) := fun m => by
+        rw [Expr.instantiateList, ite_eq_right (by lia), dite_eq_left (e1 m)]
+        have : us[m + (d + n - 1 - i) - m]'(e1 m) = us[d + n - 1 - i]'(by lia) := by congr 1; lia
         rw [this]
         exact Expr.instantiateList_eq_self (Expr.looseBVarsBounded_mono (Nat.zero_le _) (hu _ (List.getElem_mem _)))
       rw [key, key]
@@ -81,9 +81,9 @@ theorem clo_bounded {d n : Nat} {us : List Expr} (hl : us.length = n) (hu : ∀ 
     simp only [Expr.abstractRange]
     split
     · rename_i h
-      have e1 : j + (d + n - 1 - i) - j < us.length := by omega
+      have e1 : j + (d + n - 1 - i) - j < us.length := by lia
       have hb := Expr.looseBVarsBounded_mono (Nat.zero_le j) (hu _ (List.getElem_mem e1))
-      rw [Expr.instantiateList, ite_eq_right (by omega), dite_eq_left e1, Expr.instantiateList_eq_self hb]
+      rw [Expr.instantiateList, ite_eq_right (by lia), dite_eq_left e1, Expr.instantiateList_eq_self hb]
       exact hb
     · simp only [Expr.instantiateList, Expr.looseBVarsBounded]
   | sort u => intro j _; simp only [Expr.abstractRange, Expr.instantiateList, Expr.looseBVarsBounded]
@@ -126,7 +126,7 @@ theorem clo_inst {d n : Nat} {us vs : List Expr} (hl : us.length = n) (hu : ∀ 
     simp only [Expr.looseBVarsBounded, decide_eq_true_eq] at hb
     by_cases hi : i < k
     · simp only [Expr.instantiateList, ite_eq_left hi, Expr.abstractRange]
-    · have h1 : i - k < vs.length := by omega
+    · have h1 : i - k < vs.length := by lia
       have h2 : i - k < (vs.map (clo d n us)).length := by rw [List.length_map]; exact h1
       have hc := hv _ (List.getElem_mem h1)
       have hcb : (clo d n us vs[i - k]).looseBVarsBounded 0 = true := clo_bounded hl hu _ 0 hc
@@ -146,18 +146,18 @@ theorem clo_inst {d n : Nat} {us vs : List Expr} (hl : us.length = n) (hu : ∀ 
     intro k h hb
     simp only [Expr.hasFvar, Bool.or_eq_false_iff] at h
     simp only [Expr.looseBVarsBounded, Bool.and_eq_true] at hb
-    simp only [Expr.abstractRange, Expr.instantiateList, iht k h.1 hb.1, ihb (k + 1) h.2 (by rw [show k + 1 + vs.length = k + vs.length + 1 by omega]; exact hb.2)]
+    simp only [Expr.abstractRange, Expr.instantiateList, iht k h.1 hb.1, ihb (k + 1) h.2 (by rw [show k + 1 + vs.length = k + vs.length + 1 by lia]; exact hb.2)]
   | forallE t b iht ihb =>
     intro k h hb
     simp only [Expr.hasFvar, Bool.or_eq_false_iff] at h
     simp only [Expr.looseBVarsBounded, Bool.and_eq_true] at hb
-    simp only [Expr.abstractRange, Expr.instantiateList, iht k h.1 hb.1, ihb (k + 1) h.2 (by rw [show k + 1 + vs.length = k + vs.length + 1 by omega]; exact hb.2)]
+    simp only [Expr.abstractRange, Expr.instantiateList, iht k h.1 hb.1, ihb (k + 1) h.2 (by rw [show k + 1 + vs.length = k + vs.length + 1 by lia]; exact hb.2)]
   | letE t v b iht ihv ihb =>
     intro k h hb
     simp only [Expr.hasFvar, Bool.or_eq_false_iff] at h
     simp only [Expr.looseBVarsBounded, Bool.and_eq_true] at hb
     simp only [Expr.abstractRange, Expr.instantiateList, iht k h.1.1 hb.1.1, ihv k h.1.2 hb.1.2,
-      ihb (k + 1) h.2 (by rw [show k + 1 + vs.length = k + vs.length + 1 by omega]; exact hb.2)]
+      ihb (k + 1) h.2 (by rw [show k + 1 + vs.length = k + vs.length + 1 by lia]; exact hb.2)]
   | proj s i e ih =>
     intro k h hb
     simp only [Expr.hasFvar] at h
@@ -272,11 +272,11 @@ theorem clo_vars {dv n : Nat} {us xs : List Expr} (hl : us.length = n) (hu : ∀
     (hv : ∀ m (hm : m < xs.length), ∃ ty, xs[m] = Expr.fvar (dv + m) ty) : xs.reverse.map (clo dv n us) = us := by
   refine List.ext_getElem (by simp only [List.length_map, List.length_reverse, hx, hl]) fun m h1 h2 => ?_
   have hm : m < xs.length := by simpa using h1
-  obtain ⟨ty, e⟩ := hv (xs.length - 1 - m) (by omega)
+  obtain ⟨ty, e⟩ := hv (xs.length - 1 - m) (by lia)
   rw [List.getElem_map, List.getElem_reverse, e]
-  have e1 : 0 + (dv + n - 1 - (dv + (xs.length - 1 - m))) = m := by omega
+  have e1 : 0 + (dv + n - 1 - (dv + (xs.length - 1 - m))) = m := by lia
   simp only [clo, Expr.abstractRange]
-  rw [ite_eq_left (by omega), e1, Expr.instantiateList, ite_eq_right (Nat.not_lt_zero _), dite_eq_left (show m - 0 < us.length by omega)]
+  rw [ite_eq_left (by lia), e1, Expr.instantiateList, ite_eq_right (Nat.not_lt_zero _), dite_eq_left (show m - 0 < us.length by lia)]
   exact Expr.instantiateList_eq_self (hu _ (List.getElem_mem _))
 
 /-- **THE LAW OF THE HEAD FORM.** `R = fun x1 .. xn => B` is `whnfCore`'s answer for the closed `P`; `E` comes from `B`, opened at the variables `xs`, by `j` steps;
@@ -313,7 +313,7 @@ theorem headForm_of {eager : Bool} {env : Env} (henv : EnvWF env) {D D' dv n j :
     (hR : whnfCore .verified eager env D P false = .ok (lamsOf ts B)) (hn : ts.length = n) (hn' : ts'.length = n) (hB : B.hasFvar = false)
     (hBb : B.looseBVarsBounded n = true) (hx : xs.length = n) (hv : ∀ m (hm : m < xs.length), ∃ ty, xs[m] = Expr.fvar (dv + m) ty) (h1 : 1 ≤ n)
     (hj : j ≤ hotRounds) (hrun : HotRun eager env D' (B.instantiateList xs.reverse) j E) : HeadForm eager env P (lamsOf ts' (E.abstractRange dv n)) :=
-  ⟨ts', _, j, rfl, fun h => by rw [h] at hn'; simp at hn'; omega, hj, fun d ys hy hyb =>
+  ⟨ts', _, j, rfl, fun h => by rw [h] at hn'; simp at hn'; lia, hj, fun d ys hy hyb =>
     hot_law henv hP hR hn hn' hB hBb hx hv hrun d ys (hn' ▸ hy) hyb⟩
 
 /-- **The form's binders are among those that stand in front**: who counts all of them against the waiting arguments has counted enough. -/

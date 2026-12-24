@@ -21,7 +21,7 @@ variable [XHost] {W : KView} {K : EnvV → Nat → Bool → KnotH} {num : EnvV �
 
 /-- A handle through a 32-bit move. -/
 theorem zxH {r : BitVec 64} {x : Nat} (h : r.toNat = x) (hx : x < 2 ^ 32) : (BitVec.setWidth 64 (BitVec.setWidth 32 r)).toNat = x := by
-  simp only [BitVec.toNat_setWidth]; omega
+  simp only [BitVec.toNat_setWidth]; lia
 
 /-- **What the frame's place gives**: it is writable, the stack stands on 16 bytes, a callee's area lies below. -/
 theorem Core.room {n : Nat} {y : KArgs (KView.withEnv W) HA} {t : MachineData} {b : BitVec 64} {g : HG W} {s : MachineData} (h : Core n y t b g s) :
@@ -32,10 +32,10 @@ theorem Core.room {n : Nat} {y : KArgs (KView.withEnv W) HA} {t : MachineData} {
   obtain ⟨-, ha2, ha3⟩ := h.ent.area
   have hN : hNeed = 131072 := rfl
   have hb : b.toNat + 136 = t.regs.rsp.toBitVec.toNat := by
-    rw [h.fr, BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have hb8 : (b - 8#64).toNat = b.toNat - 8 := by rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  refine ⟨hb, by omega, by omega, ha3.within (by rw [BitVec.toNat_sub]; omega), ⟨by omega, by omega, ha3.within ?_⟩⟩
-  rw [BitVec.sub_self, hb8]; show 0 + _ ≤ _; omega
+    rw [h.fr, BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have hb8 : (b - 8#64).toNat = b.toNat - 8 := by rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  refine ⟨hb, by lia, by lia, ha3.within (by rw [BitVec.toNat_sub]; lia), ⟨by lia, by lia, ha3.within ?_⟩⟩
+  rw [BitVec.sub_self, hb8]; show 0 + _ ≤ _; lia
 
 set_option maxHeartbeats 2000000 in
 /-- `wm_head__close`. -/
@@ -58,8 +58,8 @@ theorem r_close {k : Nat} (hk : XInfixAt code k) (n : Nat) {nab : Nat} (hnab : n
     rcases Nat.eq_zero_or_pos vs.length with h | h
     · exact absurd (List.length_eq_zero_iff.1 h) hne
     · exact h
-  have hd : (BitVec.ofNat 64 y.a.d).toNat = y.a.d := by rw [BitVec.toNat_ofNat]; have := hent.d64; omega
-  have hvn : (BitVec.ofNat 64 vs.length).toNat = vs.length := by rw [BitVec.toNat_ofNat]; omega
+  have hd : (BitVec.ofNat 64 y.a.d).toNat = y.a.d := by rw [BitVec.toNat_ofNat]; have := hent.d64; lia
+  have hvn : (BitVec.ofNat 64 vs.length).toNat = vs.length := by rw [BitVec.toNat_ofNat]; lia
   simp only [HMem, Loc, hw80]
   xrun hk
   xcallKF2 hcl with ({ y with x := g.x, σ := g.σ, φ := g.φ, a := (⟨E, y.a.d, vs⟩ : CA) } : KArgs (KView.withEnv W) CA) (frame := F1)
@@ -76,7 +76,7 @@ theorem r_close {k : Nat} (hk : XInfixAt code k) (n : Nat) {nab : Nat} (hnab : n
   case hn => exact Nat.le_trans hφ hent.top
   case htop => exact Nat.le_trans hφ hent.top
   case hlo => exact hent.slack
-  case hneed => show y.lo.toNat + nab + 8 ≤ s.regs.rsp.toBitVec.toNat; rw [hsp]; omega
+  case hneed => show y.lo.toNat + nab + 8 ≤ s.regs.rsp.toBitVec.toNat; rw [hsp]; lia
   case hacc => exact hent.acc.of_geom hG
   case hxacc => trivial
   case harea => rw [hsp]; exact harea
@@ -104,7 +104,7 @@ theorem r_close {k : Nat} (hk : XInfixAt code k) (n : Nat) {nab : Nat} (hnab : n
     case mem =>
       simp only [HMem, Loc, hw80]
       xsep hm
-    case meas => show 10 + vs.length < 50; omega
+    case meas => show 10 + vs.length < 50; lia
 
 /-- `wm_head__whole`. -/
 theorem r_whole {k : Nat} (hk : XInfixAt code k) (n : Nat)

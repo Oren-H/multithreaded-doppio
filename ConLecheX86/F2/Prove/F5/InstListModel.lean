@@ -40,8 +40,8 @@ theorem instList_instRev_both (p : MemoPolicy) (vs : Array Handle) :
         by_cases hlt : i - d < vs.size
         · have hlt' : i - d < vs.size ∧ vs.size ≤ vs.reverse.size := ⟨hlt, by simp⟩
           rw [dite_eq_left_of_eq_true (eq_true hlt), dite_eq_left_of_eq_true (eq_true hlt')]
-          have hidx : vs.size - 1 - (vs.size - 1 - (i - d)) = i - d := by omega
-          have hw : vs.reverse[vs.size - 1 - (i - d)]'(by simp; omega) = vs[i - d] := by
+          have hidx : vs.size - 1 - (vs.size - 1 - (i - d)) = i - d := by lia
+          have hw : vs.reverse[vs.size - 1 - (i - d)]'(by simp; lia) = vs[i - d] := by
             simp only [Array.getElem_reverse, hidx]
           rw [hw, (IHk (i - d) hj vs[i - d]).1 d]
           rfl

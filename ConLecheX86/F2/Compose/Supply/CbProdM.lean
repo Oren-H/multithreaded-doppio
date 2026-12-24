@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.Compose.Supply.TailSupply
@@ -57,20 +57,20 @@ variable [XHost]
 /-- **`ib_struct_proj_bodies → inst_lift` at the map**. -/
 theorem edge_ib_struct_proj_bodies__inst_liftM
     (f_inst_lift_tab : ∀ {T : ConLecheX86.Prove.Store.Tables2} {dm k kl : Nat},
-      XInfixAt ConLecheX86.Text.Version26.fn.inst_lift k → XInfixAt ConLecheX86.Text.Version26.fn.lift_loose kl →
+      XInfixAt ConLecheX86.Text.Version29.fn.inst_lift k → XInfixAt ConLecheX86.Text.Version29.fn.lift_loose kl →
       ConLecheX86.F2.Prove.Walk.Callees T dm → ∀ dd,
       (ConLecheX86.F2.Prove.F5.InstLift.instLiftC T dm dd).Meets (dd + 16) (Kraken.Labels.label! "inst_lift"))
-    (f_st_mk_app : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.st_mk_app k →
+    (f_st_mk_app : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.st_mk_app k →
       ConLecheX86.F2.Prove.Store.MkApp.mkAppC2.Meets 0 (Kraken.Labels.label! "st_mk_app"))
-    (f_st_mk_lam : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lam k →
+    (f_st_mk_lam : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lam k →
       ConLecheX86.F2.Prove.Store.mkLamC.Meets 0 (Kraken.Labels.label! "st_mk_lam"))
-    (f_st_mk_pi : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.st_mk_pi k →
+    (f_st_mk_pi : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.st_mk_pi k →
       ConLecheX86.F2.Prove.Store.mkPiC.Meets 0 (Kraken.Labels.label! "st_mk_pi"))
     (f_st_mk_bvar : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar k →
       ConLecheX86.F2.Prove.Store.MkBVar.mkBVarC.Meets 0 (Kraken.Labels.label! "st_mk_bvar"))
-    (f_st_mk_let : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.st_mk_let k →
+    (f_st_mk_let : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.st_mk_let k →
       ConLecheX86.F2.Prove.Store.MkLet.mkLetC.Meets 0 (Kraken.Labels.label! "st_mk_let"))
-    (f_st_mk_proj : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.st_mk_proj k →
+    (f_st_mk_proj : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.st_mk_proj k →
       ConLecheX86.F2.Prove.Store.MkProj.mkProjC.Meets 0 (Kraken.Labels.label! "st_mk_proj"))
     (f_walk_wrap : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.walk_wrap k →
       ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap"))
@@ -78,18 +78,18 @@ theorem edge_ib_struct_proj_bodies__inst_liftM
     (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI)
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) (nd : Nat) (hnd : 16 ≤ nd)
     {k_il k_ll k_app k_lam k_pi k_bvar k_let k_proj k_wrap : Nat}
-    (p_inst_lift : XInfixAt ConLecheX86.Text.Version26.fn.inst_lift k_il)
-    (p_lift_loose : XInfixAt ConLecheX86.Text.Version26.fn.lift_loose k_ll)
-    (p_st_mk_app : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_app k_app)
-    (p_st_mk_lam : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lam k_lam)
-    (p_st_mk_pi : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_pi k_pi)
+    (p_inst_lift : XInfixAt ConLecheX86.Text.Version29.fn.inst_lift k_il)
+    (p_lift_loose : XInfixAt ConLecheX86.Text.Version29.fn.lift_loose k_ll)
+    (p_st_mk_app : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_app k_app)
+    (p_st_mk_lam : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lam k_lam)
+    (p_st_mk_pi : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_pi k_pi)
     (p_st_mk_bvar : XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar k_bvar)
-    (p_st_mk_let : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_let k_let)
-    (p_st_mk_proj : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_proj k_proj)
+    (p_st_mk_let : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_let k_let)
+    (p_st_mk_proj : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_proj k_proj)
     (p_walk_wrap : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap k_wrap) :
     (ConLecheX86.F2.Prove.F11.Tbl.instLiftK T nd).Meets 0 (Kraken.Labels.label! "inst_lift") :=
   ConLecheX86.F2.Prove.F5.InstLiftK.tblInstLiftK_whole_of_native_dwM M L T hV (mk := 0) hnd
-    (by simp only [ConLecheX86.Prove.F7.cStackSlack]; omega)
+    (by simp only [ConLecheX86.Prove.F7.cStackSlack]; lia)
     (fun st0 tv0 dd => f_inst_lift_tab p_inst_lift p_lift_loose
       (ConLecheX86.F2.Compose.Bridge.walkCallees_wk tv0 st0 (f_st_mk_app p_st_mk_app) (f_st_mk_lam p_st_mk_lam)
         (f_st_mk_pi p_st_mk_pi) (f_st_mk_bvar p_st_mk_bvar) (f_st_mk_let p_st_mk_let) (f_st_mk_proj p_st_mk_proj)
@@ -103,12 +103,12 @@ variable [XHost]
 
 /-- **`ib_struct_proj_bodies → st_mk_proj` at the map**. -/
 theorem edge_ib_struct_proj_bodies__st_mk_projM
-    (f_st_mk_proj : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.st_mk_proj k →
+    (f_st_mk_proj : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.st_mk_proj k →
       ConLecheX86.F2.Prove.Store.MkProj.mkProjC.Meets 0 (Kraken.Labels.label! "st_mk_proj"))
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : ConLecheX86.Model.Lim2}
     (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI)
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)
-    {k_pj : Nat} (h_pj : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_proj k_pj) (nd : Nat) :
+    {k_pj : Nat} (h_pj : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_proj k_pj) (nd : Nat) :
     (ConLecheX86.F2.Prove.F11.Tbl.mkProjK T nd).Meets 0 (Kraken.Labels.label! "st_mk_proj") := by
   have h := ConLecheX86.F2.Compose.Bridge.L10M.mkProjK_wholeM M L (f_st_mk_proj h_pj) nd
   have hint : ∀ v : NodeE, (@ConLecheX86.Model.Ind.internEF2 RState T.I v)
@@ -173,18 +173,18 @@ theorem spbKC_closedM [XHost] {code ro : Program} [HostOf code ro] [ConLecheX86.
       (ConLecheX86.F2.Prove.F11.Tbl.spbKC T nd).Meets 0 (Kraken.Labels.label! "ib_struct_proj_bodies"))
     (instLift_of_callees : ∀ [XHost] {T : ConLecheX86.Prove.Store.Tables2} {dm : Nat},
       ConLecheX86.F2.Prove.Walk.Callees T dm → ∀ {k kl : Nat},
-      XInfixAt ConLecheX86.Text.Version26.fn.inst_lift k → XInfixAt ConLecheX86.Text.Version26.fn.lift_loose kl → ∀ (dd : Nat),
+      XInfixAt ConLecheX86.Text.Version29.fn.inst_lift k → XInfixAt ConLecheX86.Text.Version29.fn.lift_loose kl → ∀ (dd : Nat),
       (ConLecheX86.F2.Prove.F5.InstLift.instLiftC T dm dd).Meets (dd + 16) (Kraken.Labels.label! "inst_lift"))
     (P_ib_alloc : ConLecheX86.Text.F2.fn.ib_alloc <:+: code)
     (P_ib_strip_pis : ConLecheX86.Text.F2.fn.ib_strip_pis <:+: code)
     (P_st_mk_bvar : ConLecheX86.Text.F2.fn.st_mk_bvar <:+: code)
-    (P_st_mk_proj : ConLecheX86.Text.Version26.fn.st_mk_proj <:+: code)
-    (P_inst_lift : ConLecheX86.Text.Version26.fn.inst_lift <:+: code)
-    (P_lift_loose : ConLecheX86.Text.Version26.fn.lift_loose <:+: code)
-    (P_st_mk_app : ConLecheX86.Text.Version26.fn.st_mk_app <:+: code)
-    (P_st_mk_lam : ConLecheX86.Text.Version26.fn.st_mk_lam <:+: code)
-    (P_st_mk_pi : ConLecheX86.Text.Version26.fn.st_mk_pi <:+: code)
-    (P_st_mk_let : ConLecheX86.Text.Version26.fn.st_mk_let <:+: code)
+    (P_st_mk_proj : ConLecheX86.Text.Version29.fn.st_mk_proj <:+: code)
+    (P_inst_lift : ConLecheX86.Text.Version29.fn.inst_lift <:+: code)
+    (P_lift_loose : ConLecheX86.Text.Version29.fn.lift_loose <:+: code)
+    (P_st_mk_app : ConLecheX86.Text.Version29.fn.st_mk_app <:+: code)
+    (P_st_mk_lam : ConLecheX86.Text.Version29.fn.st_mk_lam <:+: code)
+    (P_st_mk_pi : ConLecheX86.Text.Version29.fn.st_mk_pi <:+: code)
+    (P_st_mk_let : ConLecheX86.Text.Version29.fn.st_mk_let <:+: code)
     (P_walk_wrap : ConLecheX86.Text.F2.fn.walk_wrap <:+: code)
     {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {V : ConLecheX86.F2.Compose.Views}
     (T : ConLecheX86.F2.Prove.F11.TierI) (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
@@ -235,18 +235,18 @@ theorem cb_spbM {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {code ro : Program}
       (ConLecheX86.F2.Prove.F11.Tbl.spbKC T nd).Meets 0 (Kraken.Labels.label! "ib_struct_proj_bodies"))
     (instLift_of_callees : ∀ [XHost] {T : ConLecheX86.Prove.Store.Tables2} {dm : Nat},
       ConLecheX86.F2.Prove.Walk.Callees T dm → ∀ {k kl : Nat},
-      XInfixAt ConLecheX86.Text.Version26.fn.inst_lift k → XInfixAt ConLecheX86.Text.Version26.fn.lift_loose kl → ∀ (dd : Nat),
+      XInfixAt ConLecheX86.Text.Version29.fn.inst_lift k → XInfixAt ConLecheX86.Text.Version29.fn.lift_loose kl → ∀ (dd : Nat),
       (ConLecheX86.F2.Prove.F5.InstLift.instLiftC T dm dd).Meets (dd + 16) (Kraken.Labels.label! "inst_lift"))
     (P_ib_alloc : ConLecheX86.Text.F2.fn.ib_alloc <:+: code)
     (P_ib_strip_pis : ConLecheX86.Text.F2.fn.ib_strip_pis <:+: code)
     (P_st_mk_bvar : ConLecheX86.Text.F2.fn.st_mk_bvar <:+: code)
-    (P_st_mk_proj : ConLecheX86.Text.Version26.fn.st_mk_proj <:+: code)
-    (P_inst_lift : ConLecheX86.Text.Version26.fn.inst_lift <:+: code)
-    (P_lift_loose : ConLecheX86.Text.Version26.fn.lift_loose <:+: code)
-    (P_st_mk_app : ConLecheX86.Text.Version26.fn.st_mk_app <:+: code)
-    (P_st_mk_lam : ConLecheX86.Text.Version26.fn.st_mk_lam <:+: code)
-    (P_st_mk_pi : ConLecheX86.Text.Version26.fn.st_mk_pi <:+: code)
-    (P_st_mk_let : ConLecheX86.Text.Version26.fn.st_mk_let <:+: code)
+    (P_st_mk_proj : ConLecheX86.Text.Version29.fn.st_mk_proj <:+: code)
+    (P_inst_lift : ConLecheX86.Text.Version29.fn.inst_lift <:+: code)
+    (P_lift_loose : ConLecheX86.Text.Version29.fn.lift_loose <:+: code)
+    (P_st_mk_app : ConLecheX86.Text.Version29.fn.st_mk_app <:+: code)
+    (P_st_mk_lam : ConLecheX86.Text.Version29.fn.st_mk_lam <:+: code)
+    (P_st_mk_pi : ConLecheX86.Text.Version29.fn.st_mk_pi <:+: code)
+    (P_st_mk_let : ConLecheX86.Text.Version29.fn.st_mk_let <:+: code)
     (P_walk_wrap : ConLecheX86.Text.F2.fn.walk_wrap <:+: code)
     (t_spb : ConLecheX86.Text.F2.fn.ib_struct_proj_bodies <:+: code) :
     ∀ [XHost] [HostOf code ro] [ConLecheX86.F2.Prove.Store.MkApp.FarOK] (W : ConLecheX86.F2.Prove.F7.KView) (K : EnvV → Nat → Bool → KnotH)
@@ -263,7 +263,7 @@ theorem cb_spbM {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {code ro : Program}
   subst hW
   exact spbKC_closedM (ro := ro) ib_struct_proj_bodies_meets instLift_of_callees P_ib_alloc P_ib_strip_pis
     P_st_mk_bvar P_st_mk_proj P_inst_lift P_lift_loose P_st_mk_app P_st_mk_lam P_st_mk_pi P_st_mk_let P_walk_wrap
-    (M := M) (V := V) (ConLecheX86.F2.Prove.F11.Drv.tierE _ K I hI hN) rfl hk ntb (by omega)
+    (M := M) (V := V) (ConLecheX86.F2.Prove.F11.Drv.tierE _ K I hI hN) rfl hk ntb (by lia)
 
 end FlSpb
 
@@ -321,11 +321,11 @@ theorem cb_tlM [XHost] {code ro : Program} [HostOf code ro] {M : ConLecheX86.F2.
     hBK
     (fun _ _ _ _ _ hc h => ConLecheX86.Compose.Bridge.OutVW.outRep_of_gout hc h)
     (fun _ _ _ _ _ _ _ _ _ _ _ => trivial)
-    ⟨Nat.le_refl _, by omega, by omega, Nat.le_refl _, Nat.le_refl _⟩
+    ⟨Nat.le_refl _, by lia, by lia, Nat.le_refl _, Nat.le_refl _⟩
     (by
       have h0 : shapeV.need = 0 := rfl
       rw [h0]
-      omega)
+      lia)
     Iota.FlagsAt.Forms.faView
 
 end Tl

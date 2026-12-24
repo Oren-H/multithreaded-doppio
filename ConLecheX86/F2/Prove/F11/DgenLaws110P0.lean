@@ -89,7 +89,7 @@ theorem gl_w32_snoc : ∀ (a : BitVec 64) (vs : List (BitVec 32)) (v : BitVec 32
 /-- Write access to `k + m` bytes at `a` gives it to the last `m` bytes. -/
 theorem gl_wrOK_shift {a : BitVec 64} {k m : Nat} (h : WrOK a (k + m)) : WrOK (a + BitVec.ofNat 64 k) m := by
   intro j hj
-  have := h (k + j) (by omega)
+  have := h (k + j) (by lia)
   rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.add_mod_mod, Nat.mod_add_mod, Nat.add_assoc]
   exact this
 
@@ -135,12 +135,12 @@ theorem gl_ft_hole_P0C (nd : Nat) (a : IArgs T GA) : ∀ g : G T, g.j < kM T a �
           memRegion (g.w.getD 4 0#64 + BitVec.ofNat 64 (4 * (g.j + 1)))
             (g.rt.toNat - ((g.w.getD 4 0#64).toNat + 4 * (g.j + 1))) := by
       have e := memRegion_split (g.w.getD 4 0#64 + BitVec.ofNat 64 (4 * g.j)) 4
-        (g.rt.toNat - ((g.w.getD 4 0#64).toNat + 4 * (g.j + 1))) (by omega)
+        (g.rt.toNat - ((g.w.getD 4 0#64).toNat + 4 * (g.j + 1))) (by lia)
       rw [show 4 + (g.rt.toNat - ((g.w.getD 4 0#64).toNat + 4 * (g.j + 1))) =
-        g.rt.toNat - ((g.w.getD 4 0#64).toNat + 4 * g.j) by omega] at e
-      rw [e, BitVec.add_assoc, BitVec.ofNat_add_ofNat, show 4 * g.j + 4 = 4 * (g.j + 1) by omega]
+        g.rt.toNat - ((g.w.getD 4 0#64).toNat + 4 * g.j) by lia] at e
+      rw [e, BitVec.add_assoc, BitVec.ofNat_add_ofNat, show 4 * g.j + 4 = 4 * (g.j + 1) by lia]
     have hwh : WrOK (g.w.getD 4 0#64 + BitVec.ofNat 64 (4 * g.j)) 4 :=
-      gl_wrOK_shift (fun i hi => hwr i (by omega))
+      gl_wrOK_shift (fun i hi => hwr i (by lia))
     rw [hsplit]
     refine entails_trans ?_ (pure_intro hwh)
     refine entails_trans ?_ (sepConj_mono_right (sepExists_intro vs))
@@ -156,10 +156,10 @@ theorem gl_ft_hole_P0C (nd : Nat) (a : IArgs T GA) : ∀ g : G T, g.j < kM T a �
     simp only [slotW] at ⊢
     refine entails_trans ?_ (sepExists_intro (vs ++ [v]))
     have hmap : (vs ++ [v]).map BitVec.toNat = (ftsM T a).take (g.j + 1) := by
-      rw [List.map_append, hm, gl_take_succ _ _ (by omega)]
+      rw [List.map_append, hm, gl_take_succ _ _ (by lia)]
       simp only [List.map_cons, List.map_nil, hv]
       rfl
-    refine entails_trans ?_ (pure_intro ⟨by simp [hl], hmap, by omega, hrt, hhi, hwr⟩)
+    refine entails_trans ?_ (pure_intro ⟨by simp [hl], hmap, by lia, hrt, hhi, hwr⟩)
     show _ ⊢ memRegion a.rt ((g.w.getD 4 0#64).toNat - a.rt.toNat) ∗
       X86WP.Heap.pointsToWords32 (g.w.getD 4 0#64) (vs ++ [v]) ∗
       memRegion (g.w.getD 4 0#64 + BitVec.ofNat 64 (4 * (g.j + 1)))
@@ -204,7 +204,7 @@ theorem gl_inN_P0C (nd : Nat) {a : IArgs T GA} (W : GlW T a) : ∀ g : G T, g.j 
   simp only [slotW] at hrt hhi hwr ⊢
   have hk : (ftsM T a).length = kM T a := gl_fts_length a.a.toGenA
   have hm' : vs.map BitVec.toNat = RFt.fts T a := by
-    rw [hm, List.take_of_length_le (by omega)]; rfl
+    rw [hm, List.take_of_length_le (by lia)]; rfl
   have hr : RdOK (g.w.getD 4 0#64) (4 * vs.length) := by rw [hl]; exact RdOK.of_wr hwr
   refine entails_trans (sepConj_mono_left (gl_W_nfs_lend T nd (madeC T) W hin hacc hacc32)) ?_
   refine entails_trans ?_ (sepExists_intro vs)
@@ -267,7 +267,7 @@ theorem gl_classesCtors_len {mode : ConLeche.CheckMode} {fe : EnvV} {p : BlockSh
     cases i with
     | zero => exact gl_classCtorsOf_len T m.ctors σ s1 xs h1
     | succ i =>
-      have := l2 i (by simp at hi; omega)
+      have := l2 i (by simp at hi; lia)
       simpa using this
 
 /-! ### [64]'s callee and the cut's class facts at `P0C`: `noRO_C`, `live`, `ctors_fit` -/

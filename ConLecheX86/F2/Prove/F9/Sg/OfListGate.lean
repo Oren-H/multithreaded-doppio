@@ -57,7 +57,7 @@ theorem r_entry : (cuts x cv v hh env R ra t).Region ((ofListGateA A).Outcome 0 
   change x.lo.toNat + 2048 ≤ s.regs.rsp.toBitVec.toNat at hneed
   rw [hrec] at hrecat hlive
   obtain ⟨⟨hlnm, hlty⟩, hlv⟩ := hlive
-  have hst : GStk x.lo s 104 (s.regs.rsp.toBitVec - 104#64) := g_stk rfl hal (by decide) hsa (by omega)
+  have hst : GStk x.lo s 104 (s.regs.rsp.toBitVec - 104#64) := g_stk rfl hal (by decide) hsa (by lia)
   have hrd := hst.rd
   have hwr := hst.wr
   obtain ⟨nm, lp, ty, vl, cnt, hdnm, hdty, hdvl, hdcnt, hrb, hrbb, hrds⟩ := drd_of hkn hsh hrecat hA.2
@@ -65,7 +65,7 @@ theorem r_entry : (cuts x cv v hh env R ra t).Region ((ofListGateA A).Outcome 0 
   have hSw := hA.2.1
   rw [show (ofListGateA A).pre x s.noMem = ACellsR A x.S x.B x.d x.σ x.g ∗
       memRegion x.lo (s.regs.rsp.toBitVec.toNat - x.lo.toNat) from rfl,
-    frame_split x.lo s.regs.rsp.toBitVec (by omega)]
+    frame_split x.lo s.regs.rsp.toBitVec (by lia)]
   have hS1 : RdOK (s.regs.r14.toBitVec + 1080#64) 8 := by rw [h14t]; exact (X86WP.RdOK.of_wr hSw).sub 1080 8 (by decide)
   have hS2 : RdOK (s.regs.r14.toBitVec + 1112#64) 8 := by rw [h14t]; exact (X86WP.RdOK.of_wr hSw).sub 1112 8 (by decide)
   xrun hk
@@ -85,7 +85,7 @@ theorem r_entry : (cuts x cv v hh env R ra t).Region ((ofListGateA A).Outcome 0 
     (by decide) (by decide) hG.eType (fun w2 hw2 hl2 ha2 hd2 => ?_)
   xld hd1 ha1
   xrun hk
-  refine g_shape hFL Fm (by rw [hFm]; unfold Fr; xent) hst rfl hdf rfl rfl h14t h15t hlo (by omega) hA hV0 hNS hw
+  refine g_shape hFL Fm (by rw [hFm]; unfold Fr; xent) hst rfl hdf rfl rfl h14t h15t hlo (by lia) hA hV0 hNS hw
     X86WP.tgt_label hw1 hl1 hw2 rfl rfl rfl rfl ?_
   clear hd2 ha2 hw1 hl1 hw2 hl2
   intro s1 g1 hr1 hg1 hlo1 hf1 hV1
@@ -99,7 +99,7 @@ theorem r_entry : (cuts x cv v hh env R ra t).Region ((ofListGateA A).Outcome 0 
   have hb1 := resZ_true hr1 (by assumption)
   xld hd1 ha1
   xrun hk
-  refine g_fieldE hFL Fm (by xent) hst rfl rfl rfl rfl h14t h15t hlo1 (by omega) hA hV1 hF0
+  refine g_fieldE hFL Fm (by xent) hst rfl rfl rfl rfl h14t h15t hlo1 (by lia) hA hV1 hF0
     X86WP.tgt_label hw1 hw2 (p := 0) (by decide) rfl rfl rfl rfl ?_
   clear hd2 ha2 hw1 hl1 hw2 hl2
   intro s2 g2 hr2 hg2 hlo2 hf2 hV2
@@ -113,7 +113,7 @@ theorem r_entry : (cuts x cv v hh env R ra t).Region ((ofListGateA A).Outcome 0 
   have hb2 := resZ_true hr2 (by assumption)
   xld hd1 ha1
   xrun hk
-  refine g_fieldB hFL Fm (by xent) hst rfl rfl rfl rfl h14t h15t hlo2 (by omega) hA hV2 hF0
+  refine g_fieldB hFL Fm (by xent) hst rfl rfl rfl rfl h14t h15t hlo2 (by lia) hA hV2 hF0
     X86WP.tgt_label hw1 hw2 (p := 0) (by decide) rfl rfl rfl rfl ?_
   clear hd2 ha2 hw1 hl1 hw2 hl2
   intro s3 g3 hr3 hg3 hlo3 hf3 hV3
@@ -127,7 +127,7 @@ theorem r_entry : (cuts x cv v hh env R ra t).Region ((ofListGateA A).Outcome 0 
   have hb3 := resZ_true hr3 (by assumption)
   xld hd1 ha1
   xrun hk
-  refine g_fieldB hFL Fm (by xent) hst rfl rfl rfl rfl h14t h15t hlo3 (by omega) hA hV3 hF0
+  refine g_fieldB hFL Fm (by xent) hst rfl rfl rfl rfl h14t h15t hlo3 (by lia) hA hV3 hF0
     X86WP.tgt_label hw1 hw2 (p := 1) (by decide) rfl rfl rfl rfl ?_
   clear hd2 ha2 hw1 hl1 hw2 hl2
   intro s4 g4 hr4 hg4 hlo4 hf4 hV4
@@ -141,7 +141,7 @@ theorem r_entry : (cuts x cv v hh env R ra t).Region ((ofListGateA A).Outcome 0 
   have hb4 := resZ_true hr4 (by assumption)
   xld hd1 ha1
   xrun hk
-  refine g_fieldE hFL Fm (by xent) hst rfl rfl rfl rfl h14t h15t hlo4 (by omega) hA hV4 hF0
+  refine g_fieldE hFL Fm (by xent) hst rfl rfl rfl rfl h14t h15t hlo4 (by lia) hA hV4 hF0
     X86WP.tgt_label hw1 hw2 (p := 1) (by decide) rfl rfl rfl rfl ?_
   clear hd2 ha2 hw1 hl1 hw2 hl2
   intro s5 g5 hr5 hg5 hlo5 hf5 hV5
@@ -227,7 +227,7 @@ theorem of_list_gate_meets {T : Tables2} {k : Nat} (hk : XInfixAt code k) (hP : 
     (hLp : ∀ S, (loopA A S).Meets 0 (Kraken.Labels.label! "sg_loop")) :
     (ofListGateA A).Meets 0 (Kraken.Labels.label! "of_list_gate") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   obtain ⟨-, -, ⟨-, cv, v, hh, hrec, hnames⟩, hlo, -⟩ := id hargs
   have hH : VHeldR A x.S x.B x.σ x.g := by

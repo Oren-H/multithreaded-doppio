@@ -423,7 +423,7 @@ theorem tabOK_of_rep {fe : EnvV} {x : KImg (KView.withEnv W)} {σ : RState} (h :
   constructor
   · intro m c hf
     obtain ⟨k, hd, hc⟩ := key hf
-    obtain ⟨v, hv⟩ := he.rep.decl_name m (by omega)
+    obtain ⟨v, hv⟩ := he.rep.decl_name m (by lia)
     have hn := he.rep.name m v k c hv hd hc
     rw [List.find?_eq_some_iff_getElem]
     refine ⟨by simp [hn], k, ?_, ?_, ?_⟩
@@ -433,9 +433,9 @@ theorem tabOK_of_rep {fe : EnvV} {x : KImg (KView.withEnv W)} {σ : RState} (h :
       simp only [Bool.not_eq_true', beq_eq_false_iff_ne]
       intro e
       have hlt := (Array.getElem?_eq_some_iff.1 hc).1
-      have h2 := he.rep.own_decl j _ (Array.getElem?_eq_getElem (by omega : j < fe.base.consts.size))
+      have h2 := he.rep.own_decl j _ (Array.getElem?_eq_getElem (by lia : j < fe.base.consts.size))
       simp only [Array.getElem_toList] at e
-      rw [e] at h2; omega
+      rw [e] at h2; lia
   · intro m cv x hint hf
     obtain ⟨k, hd, hc⟩ := key hf
     have hmem : (CInfoH.defnInfo cv x hint) ∈ fe.base.consts.toList := by
@@ -472,10 +472,10 @@ theorem Facts.stk {l : Lab} {g : G W} {q : MachineData} (h : Facts L hs K C wm n
   have h1 := h.run.slack; have h2 := h.run.lim; have h3 := h.run.al; have h4 := h.run.area
   have h5 := t.regs.rsp.toBitVec.isLt
   have hN : r.toNat = t.regs.rsp.toBitVec.toNat - 40 := by
-    rw [hr]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  refine ⟨by omega, by omega, ?_⟩
-  have := h4.below (n := 48) (by omega)
-  rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 48 = r - 8#64 by rw [hr]; bv_omega] at this
+    rw [hr]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  refine ⟨by lia, by lia, ?_⟩
+  have := h4.below (n := 48) (by lia)
+  rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 48 = r - 8#64 by rw [hr]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
 
 /-- **The facts at the next label.** -/
 theorem Did.facts (hk : StepKeeps L (runP K C n y)) {l l' : Lab} {g g' : G W} {q₀ q : MachineData} (h : Facts L hs K C wm n y t b M l g q₀)
@@ -498,16 +498,16 @@ theorem Did.facts (hk : StepKeeps L (runP K C n y)) {l l' : Lab} {g g' : G W} {q
       by_cases hl : l = .round
       · exact (hd.round hl).1
       · have := h.rank; rw [ite_eq_right hl] at this; exact Nat.le_trans hd.fuel this
-    split <;> omega
+    split <;> lia
   mn := h.mn
   units := by
     have h1 := units_stepF2 L hd.step
     have h2 := h.units
     have h3 := hd.fuel
     cases l
-    case round => have := (hd.round rfl).2; simp only [Lab.cost] at h1; omega
-    case old => have := hd.paid (.inr rfl); simp only [Lab.cost] at h1; omega
-    all_goals simp only [Lab.cost] at h1; omega
+    case round => have := (hd.round rfl).2; simp only [Lab.cost] at h1; lia
+    case old => have := hd.paid (.inr rfl); simp only [Lab.cost] at h1; lia
+    all_goals simp only [Lab.cost] at h1; lia
   pads := KPadsKept.trans h.ext hd.ext h.pads hd.pads
   acc := KAcc.of_geom h.acc hd.geom
   note := hd.note
@@ -529,9 +529,9 @@ theorem exit_lab (hk : StepKeeps L (runP K C n y)) (hf : StepFalls L (runP K C n
     ExitS (fun a s' => Runs a s' ((cuts L hs K C wm n y R ra t b M).Tgt post n₀)) (Kraken.Labels.label! lb) q A := by
   intro m hmm
   obtain ⟨g', h1, h2⟩ := hd m hmm
-  have h3 := hf h.safe h.rep.1.wf (tabOK_of_rep h.rep) h1.step h1.ext h1.rep.1.wf h1.live h1.fuel (fun e => by have := h1.paid e; omega)
+  have h3 := hf h.safe h.rep.1.wf (tabOK_of_rep h.rep) h1.step h1.ext h1.rep.1.wf h1.live h1.fuel (fun e => by have := h1.paid e; lia)
   have h4 := h1.facts hk h
-  exact Runs.done (Or.inr ⟨.lab l' g', by simp only [Cuts.addr, cuts_lab, hl], ⟨h4, mem_lab L hs K C wm l' h4.safe.wf.hp h4.safe.wf.rc h2⟩, by show wmMeas _ _ _ _ < n₀; omega⟩)
+  exact Runs.done (Or.inr ⟨.lab l' g', by simp only [Cuts.addr, cuts_lab, hl], ⟨h4, mem_lab L hs K C wm l' h4.safe.wf.hp h4.safe.wf.rc h2⟩, by show wmMeas _ _ _ _ < n₀; lia⟩)
 
 /-- **An exit to a label whose memory is less than the whole one**: the memory as the cut table says it. -/
 theorem exit_labD (hk : StepKeeps L (runP K C n y)) (hf : StepFalls L (runP K C n y)) {post : MachineState → Prop} {n₀ : Nat} {l : Lab} {g : G W}
@@ -541,8 +541,8 @@ theorem exit_labD (hk : StepKeeps L (runP K C n y)) (hf : StepFalls L (runP K C 
     ExitS (fun a s' => Runs a s' ((cuts L hs K C wm n y R ra t b M).Tgt post n₀)) (Kraken.Labels.label! lb) q A := by
   intro m hmm
   obtain ⟨g', h1, h2⟩ := hd m hmm
-  have h3 := hf h.safe h.rep.1.wf (tabOK_of_rep h.rep) h1.step h1.ext h1.rep.1.wf h1.live h1.fuel (fun e => by have := h1.paid e; omega)
-  exact Runs.done (Or.inr ⟨.lab l' g', by simp only [Cuts.addr, cuts_lab, hl], ⟨h1.facts hk h, h2⟩, by show wmMeas _ _ _ _ < n₀; omega⟩)
+  have h3 := hf h.safe h.rep.1.wf (tabOK_of_rep h.rep) h1.step h1.ext h1.rep.1.wf h1.live h1.fuel (fun e => by have := h1.paid e; lia)
+  exact Runs.done (Or.inr ⟨.lab l' g', by simp only [Cuts.addr, cuts_lab, hl], ⟨h1.facts hk h, h2⟩, by show wmMeas _ _ _ _ < n₀; lia⟩)
 
 /-- **An exit to an arm** whose head's node is `v`: the step ends at `armL lv`. -/
 theorem exit_arm (hk : StepKeeps L (runP K C n y)) (hf : StepFalls L (runP K C n y)) {post : MachineState → Prop} {n₀ : Nat} {l : Lab} {g : G W}
@@ -553,9 +553,9 @@ theorem exit_arm (hk : StepKeeps L (runP K C n y)) (hf : StepFalls L (runP K C n
     ExitS (fun a s' => Runs a s' ((cuts L hs K C wm n y R ra t b M).Tgt post n₀)) (Kraken.Labels.label! lb) q A := by
   intro m hmm
   obtain ⟨g', h1, hv', h2⟩ := hd m hmm
-  have h3 := hf h.safe h.rep.1.wf (tabOK_of_rep h.rep) h1.step h1.ext h1.rep.1.wf h1.live h1.fuel (fun e => by have := h1.paid e; omega)
+  have h3 := hf h.safe h.rep.1.wf (tabOK_of_rep h.rep) h1.step h1.ext h1.rep.1.wf h1.live h1.fuel (fun e => by have := h1.paid e; lia)
   exact Runs.done (Or.inr ⟨.arm lv v g', by simp only [Cuts.addr, cuts_arm, hl], ⟨⟨h1.facts hk h, hv', hv⟩, h2⟩,
-    by show wmMeas _ _ _ _ - 1 < n₀; omega⟩)
+    by show wmMeas _ _ _ _ - 1 < n₀; lia⟩)
 
 end
 

@@ -134,7 +134,7 @@ theorem reads_of_lines {b : ByteArray} (hb : b.size < USize.size) :
   · have hlt' : i.toNat < b.size := by
       have := USize.lt_iff_toNat_lt.mp hlt; rwa [hbu] at this
     have hTne : b.data.toList.drop i.toNat ≠ [] := by
-      intro e; rw [e] at hlenT; rw [List.length_nil] at hlenT; omega
+      intro e; rw [e] at hlenT; rw [List.length_nil] at hlenT; lia
     have hlr : lineRest b i = (b.data.toList.drop i.toNat).takeWhile (· != 10) := by
       unfold lineRest; rw [hT]
     rw [splitLines_eq hTne, List.mapM_cons, ← hlr] at h
@@ -172,16 +172,16 @@ theorem reads_of_lines {b : ByteArray} (hb : b.size < USize.size) :
         have hjN := toNat_nextLine (nextLine_ne_zero_iff.mp hnz)
         have hlt2 := nextLine_ne_zero_iff.mp hnz
         rw [hT, hlenT] at hlt2
-        have hjle : (nextLine b i).toNat ≤ b.size := by omega
+        have hjle : (nextLine b i).toNat ≤ b.size := by lia
         rw [hR, tailAt_eq hb] at h
         cases h2 : (splitLines (b.data.toList.drop (nextLine b i).toNat)).mapM lineRecord with
         | none => rw [h2] at h; cases h
         | some rs1 =>
           rw [h2] at h
           cases h
-          exact .line hlt hrd (beq_eq_false_iff_ne.mpr hnz) hij (ih _ (by omega) _ rs1 rfl hjle h2)
+          exact .line hlt hrd (beq_eq_false_iff_ne.mpr hnz) hij (ih _ (by lia) _ rs1 rfl hjle h2)
   · have hge : b.size ≤ i.toNat := by
-      have := mt USize.lt_iff_toNat_lt.mpr hlt; rw [hbu] at this; omega
+      have := mt USize.lt_iff_toNat_lt.mpr hlt; rw [hbu] at this; lia
     rw [List.drop_eq_nil_of_le (by rw [Array.length_toList]; exact hge)] at h
     cases h
     exact .done hlt

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.F9.ClPartsELJ
 import ConLecheX86.F2.Prove.F9.ClCheckCapE
 import ConLecheX86.Hand.Own.Claim
@@ -23,8 +23,8 @@ variable [XHost]
 
 variable [ConLecheX86.F2.Flush.Tiers.SecondRun]
 
-def mkPartsE {code ro : Program} {k0 k1 : Nat} {k : Nat} (hEL : EntryLayoutJoinMeets)
-    (hk : XInfixAt ConLecheX86.Text.Version26.fn.entry_layout k)
+def mkPartsE {code ro : Program} {k0 k1 : Nat} {k k2 : Nat} (hEL : EntryLayoutJoinMeets)
+    (hk : XInfixAt ConLecheX86.Text.Version29.fn.entry_layout k) (hk2 : XInfixAt ConLecheX86.F2.Prove.F0.EntryLayoutX.code k2)
     (M : CallArgs → TopModel) (L : ∀ a, FlushI (M a).I) (E : ∀ a, (M a).I.G → Prop)
     (fold : ∀ a, (ConLecheX86.Prove.F9.Decl.Tbl30C16.foldXFC (M a).I (L a)).Meets 0
       (Kraken.Labels.label! "drv_fold"))
@@ -37,7 +37,7 @@ def mkPartsE {code ro : Program} {k0 k1 : Nat} {k : Nat} (hEL : EntryLayoutJoinM
       ConLecheX86.Hand.Own.PinCells.PinsAt a →
       ((Wof a + 1216#64) ↦₆₄ ConLecheX86.F2.Prove.F9.ClCheck.ELM.top a) ∗
         ((Wof a + 2144#64) ↦₆₄ ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) ∗ ElOut a ∗
-        zbytes (Wof a + 4096#64) 2093048 ∗ ConLecheX86.F2.Prove.F9.ClCheck.ELM.Hole a ∗ RO3 code ro k0 k1 a ⊢
+        zbytes (Wof a + 4096#64) 2093032 ∗ ConLecheX86.F2.Prove.F9.ClCheck.ELM.Hole a ∗ RO3 code ro k0 k1 a ⊢
         frC.pre (frx a) e ∗ FrF a)
     (fr_args : ∀ a (e : MachineData), e.regs.r14.toBitVec = Wof a →
       e.regs.r15.toBitVec = ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a →
@@ -100,7 +100,7 @@ def mkPartsE {code ro : Program} {k0 k1 : Nat} {k : Nat} (hEL : EntryLayoutJoinM
   fold := fold
   EA := ConLecheX86.F2.Prove.F0.LayoutJoinM.Args2
   elC := entryLayoutJoinC
-  el := ConLecheX86.F2.Prove.F9.ClCheck.ELM.el hEL hk
+  el := ConLecheX86.F2.Prove.F9.ClCheck.ELM.el hEL hk hk2
   elx := ConLecheX86.F2.Prove.F9.ClCheck.ELM.elx
   ElF := ElF
   ArenaZ := ArenaZ

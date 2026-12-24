@@ -16,7 +16,7 @@ theorem addr_sub (q : BitVec 64) (a b : Nat) :
     q - BitVec.ofNat 64 a - BitVec.ofNat 64 b = q - BitVec.ofNat 64 (a + b) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- Eight bytes off the top of a region whose top is `q - a`. -/
 theorem split8 (q : BitVec 64) (a d : Nat) (hd : 8 ≤ d) (h : d < 2 ^ 64) :
@@ -70,7 +70,7 @@ theorem words_split2 (a : BitVec 64) (ws : List (BitVec 64)) (i : Nat) (hi : i +
     (a ↦₆₄* ws) = (a ↦₆₄* ws.take i) ∗ ((a + BitVec.ofNat 64 (8 * i)) ↦₆₄ ws.getD i 0#64) ∗
       ((a + BitVec.ofNat 64 (8 * i) + 8#64) ↦₆₄ ws.getD (i + 1) 0#64) ∗
       ((a + BitVec.ofNat 64 (8 * i) + 8#64 + 8#64) ↦₆₄* ws.drop (i + 1 + 1)) := by
-  rw [ConLecheX86.WordArrays.words_split a ws i (by omega), ConLecheX86.WordArrays.ofNat_mul8,
+  rw [ConLecheX86.WordArrays.words_split a ws i (by lia), ConLecheX86.WordArrays.ofNat_mul8,
     List.drop_eq_getElem_cons hi, pointsToWords64_cons]
   simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]
 
@@ -84,15 +84,15 @@ theorem words_set2 (a : BitVec 64) (ws : List (BitVec 64)) (i : Nat) (hi : i + 1
   have hl : i + 1 < ((ws.set i v0).set (i + 1) v1).length := by simp only [List.length_set]; exact hi
   rw [words_split2 a _ i hl]
   have e1 : ((ws.set i v0).set (i + 1) v1).take i = ws.take i := by
-    rw [List.take_set_of_le (by omega), List.take_set_of_le (by omega)]
+    rw [List.take_set_of_le (by lia), List.take_set_of_le (by lia)]
   have e2 : ((ws.set i v0).set (i + 1) v1).getD i 0#64 = v0 := by
-    simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (show i + 1 ≠ i by omega),
-      List.getElem?_set_self (show i < ws.length by omega), Option.getD_some]
+    simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (show i + 1 ≠ i by lia),
+      List.getElem?_set_self (show i < ws.length by lia), Option.getD_some]
   have e3 : ((ws.set i v0).set (i + 1) v1).getD (i + 1) 0#64 = v1 := by
     simp only [List.getD_eq_getElem?_getD, List.getElem?_set_self (show i + 1 < (ws.set i v0).length by
       simp only [List.length_set]; exact hi), Option.getD_some]
   have e4 : ((ws.set i v0).set (i + 1) v1).drop (i + 1 + 1) = ws.drop (i + 1 + 1) := by
-    rw [List.drop_set_of_lt (by omega), List.drop_set_of_lt (by omega)]
+    rw [List.drop_set_of_lt (by lia), List.drop_set_of_lt (by lia)]
   rw [e1, e2, e3, e4]
 
 /-- `pi_natlist`'s ghost values at words `i`, `i + 1` of kind `k`'s area (the cursor `p`, the line `L`). -/
@@ -191,7 +191,7 @@ theorem region_big_false {a b : BitVec 64} {n : Nat} {Q : SepProp} {m : Mem 64} 
   subst hf' hg' e2
   have i1 : InRegion a 8 a := by simp [InRegion]
   have i2 : InRegion b n a := by
-    simp only [InRegion]; have := (a - b).isLt; omega
+    simp only [InRegion]; have := (a - b).isLt; lia
   simp only [regionHeap, Heap.union, i1, i2, ↓reduceIte, Heap.CellDisjoint] at c
   simp at c
 

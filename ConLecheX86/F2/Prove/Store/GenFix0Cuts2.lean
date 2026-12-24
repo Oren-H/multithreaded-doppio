@@ -98,11 +98,11 @@ theorem xorb_low (X r : BitVec 64) :
   show (X.drop 8 ++ (X.setWidth 8 ^^^ r.setWidth 8)).getLsbD i = _
   rw [BitVec.getLsbD_append]
   by_cases h8 : i < 8
-  · have h32 : i < 32 := by omega
+  · have h32 : i < 32 := by lia
     simp [h8, h32]
   · simp [h8, BitVec.drop, BitVec.getLsbD_extractLsb']
-    have e1 : i - 8 < 56 := by omega
-    have e2 : 8 + (i - 8) = i := by omega
+    have e1 : i - 8 < 56 := by lia
+    have e2 : 8 + (i - 8) = i := by lia
     simp [e1, e2]
 
 /-- The hash word the entry block computes when word 3 is 0: `st_gen_fix`'s at `rdx = 0`, whose first round
@@ -119,7 +119,7 @@ omit [XHost] in
 theorem units_lt {v : Node} (hfx : genFixed v = true) : v.units < 16 := by
   have h1 := gen_units2 (show inGen v = true by simp [inGen, hfx])
   have h2 := genFixed_words hfx
-  omega
+  lia
 
 set_option maxHeartbeats 4000000 in
 theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : ConLecheX86.F2.Prove.Store.GenFix.Args) (R : SepProp) (ra : Int64)
@@ -142,13 +142,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : ConLecheX86.F2.Prove.Store
       ⟨hdi, hhdr, hnb, hfv, hrsi, hrdx, up_start hr8 (units_lt hfx), hr9⟩, ⟨⟨hS, hB, hA, hL, hP⟩, hga⟩, hrs, rfl, ?_, ?_, Nat.lt_of_lt_of_le (by decide) (Nat.le_add_right _ _), ?_⟩
     · exact hash32_reg hvar
     · exact hg.first_rax _
-    · intro e he; omega
+    · intro e he; lia
   · rw [hsp, h14, h15] at hm
     simp only [StoreCells2, HotCells, GenCells]
     xsep hm
   · have hn := hg.seqLen_lt
     show 4 * (x.g.seqLen - 0) + 4 < 2 ^ 64
-    omega
+    lia
 
 /-- An end at `cl_exhausted`: the contract's end, the caller's frame unchanged. -/
 theorem fix_exh {x : ConLecheX86.F2.Prove.Store.GenFix.Args} {R : SepProp} {ra : Int64} {t st : MachineData} {A C : SepProp}
@@ -172,7 +172,7 @@ theorem fix_ret {x : ConLecheX86.F2.Prove.Store.GenFix.Args} {R : SepProp} {ra :
       ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ GenCells t.regs.r14.toBitVec g') ∗ R)) :
     genFix0RC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [genFix0RC, withPost, genFix0C, GenMadeRPost2, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   refine SepProp.Satisfies.mono
     (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.sepConj_mono_left ?_)) hm
@@ -226,7 +226,7 @@ theorem hdl_zero_iff {x : ConLecheX86.F2.Prove.Store.GenFix.Args} (hok : StoreIm
     have e := congrArg BitVec.toNat h0
     rw [hhd] at e
     simp at e
-    omega
+    lia
   · intro hs
     apply BitVec.eq_of_toNat_eq
     rw [hhd]

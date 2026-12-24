@@ -20,8 +20,8 @@ theorem nkCode_mod256 (k : NestFieldKind) :
       | .nested _ => 4 := by
   cases k with
   | ordinary => rfl
-  | recursive t => simp only [nkCode]; omega
-  | reflexive t => simp only [nkCode]; omega
+  | recursive t => simp only [nkCode]; lia
+  | reflexive t => simp only [nkCode]; lia
   | inProgress => rfl
   | nested r => cases r <;> rfl
 

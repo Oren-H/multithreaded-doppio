@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.F7.RecEtaTele
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 
 open Kraken.X64
 
@@ -13,6 +13,6 @@ namespace ConLecheX86.F2.Prove.F7.RecEtaTele
 variable (V : KView) [XHost] (K : EnvV → Nat → Bool → KnotH)
 
 omit [XHost] in
-theorem code_eq_text : code = ConLecheX86.Text.Version26.fn.rec_eta_tele := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version29.fn.rec_eta_tele := by rfl
 
 end ConLecheX86.F2.Prove.F7.RecEtaTele

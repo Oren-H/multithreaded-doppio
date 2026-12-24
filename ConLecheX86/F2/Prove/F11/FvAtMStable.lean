@@ -107,7 +107,7 @@ theorem GU.intern (v : Node) : GU (fun s => s.intern2 v) := by
     · cases h; exact Or.inl rfl
     · split at h
       · cases h
-        exact Or.inr (by have := Node.units_pos v; have := top_le_place s.top v; simp only; omega)
+        exact Or.inr (by have := Node.units_pos v; have := top_le_place s.top v; simp only; lia)
       · cases h
   · simp only [] at h
     unfold Store.intern2 at h
@@ -121,7 +121,7 @@ theorem GU.intern (v : Node) : GU (fun s => s.intern2 v) := by
         have := Node.units_pos v
         have := top_le_place s.top v
         simp only at e
-        omega
+        lia
       · cases h
 
 theorem GU.internE (v : NodeE) : GU (fun s => s.internE2 v) := GU.intern (.e v)

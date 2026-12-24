@@ -17,7 +17,7 @@ theorem strBody_noesc {l : List UInt8} {n : Nat} {body r : List UInt8}
       have := ConLeche.Json.strBody_length h
       rw [hr, hn0, List.drop_zero] at this
       exact absurd this (Nat.lt_irrefl _)
-    obtain ⟨n', rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
+    obtain ⟨n', rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by lia⟩
     rw [List.take_succ_cons, List.mem_cons, not_or] at hb
     obtain ⟨hc92, hb'⟩ := hb
     rw [List.drop_succ_cons] at hr

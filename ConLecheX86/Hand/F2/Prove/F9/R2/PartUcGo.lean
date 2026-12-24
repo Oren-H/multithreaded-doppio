@@ -93,8 +93,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) 
   rw [← h14, ← h15, ← hsp]
   rw [← h14] at hrL hrG
   rw [← h15] at hrB
-  have hh : s.regs.rdi.toBitVec.toNat + 2 < x.us.length := by simp only [Handle] at *; omega
-  have hh32 : (x.h : Nat) < 2 ^ 32 := by simp only [Handle] at *; omega
+  have hh : s.regs.rdi.toBitVec.toNat + 2 < x.us.length := by simp only [Handle] at *; lia
+  have hh32 : (x.h : Nat) < 2 ^ 32 := by simp only [Handle] at *; lia
   have hmem0 : ∀ m, m ⊨ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec x.us) ∗
       ((s.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim) ∗ ((s.regs.r14.toBitVec + 532#64) ↦₃₂ x.gen) ∗
       (x.A ↦₆₄* x.aws) ∗ memRegion x.lo (s.regs.rsp.toBitVec.toNat - x.lo.toNat)) ∗ R →
@@ -135,15 +135,15 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) 
     have hus : us < x.h := (ConLecheX86.Prove.F9.Lp.kidE_const hwf.toWF hv).1
     have hf : u64At x.us (x.h + 2) = pack n us := rd_fields2 har hv
     have hlo32 : x.us.getD (x.h + 2) 0#32 = BitVec.ofNat 32 n :=
-      (u64At_pack hf (by simp only [Handle] at hn hh32 ⊢; omega)
-        (by simp only [Handle] at hus hh32 ⊢; omega)).1
+      (u64At_pack hf (by simp only [Handle] at hn hh32 ⊢; lia)
+        (by simp only [Handle] at hus hh32 ⊢; lia)).1
     xend
     refine uc_ret0 (aws := x.aws) (b := (n != x.md))
       (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept haok
       (const_ans hspec hv) ?_ (hmem0 m hm)
     have hb : (x.us.getD (x.h + 2) 0#32 == BitVec.setWidth 32 s.regs.r13.toBitVec) = (n == x.md) := by
       rw [hlo32, hr13]
-      exact beq32 (by simp only [Handle] at hn hh32 ⊢; omega) hmd
+      exact beq32 (by simp only [Handle] at hn hh32 ⊢; lia) hmd
     show (0#64).replaceLow (BitVec.ofNat 8
       (!(x.us.getD (x.h + 2) 0#32 == BitVec.setWidth 32 s.regs.r13.toBitVec)).toNat) = _
     rw [hb, setz_val]
@@ -158,7 +158,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) 
       rw [hdi0]
       exact ConLecheX86.F2.Store.lit_hi hf (hwf.toWF.strLit_lt (ConLecheX86.Link.viewE_of_node hv))
     have hh3 : s.regs.rdi.toBitVec.toNat + 3 < x.us.length := by
-      rw [hdi0]; simp only [Handle] at hlive ⊢; omega
+      rw [hdi0]; simp only [Handle] at hlive ⊢; lia
     have hans := strlit_ans hspec hv
     xrun hk
     ·
@@ -173,7 +173,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) 
         (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept haok
         (by rw [hans]; simp [litAns, hlt]) ?_ (hmem0 _ ‹_›)
       have hb : (BitVec.setWidth 32 s.regs.r13.toBitVec == 0#32) = (x.md == 0) := by
-        rw [hr13]; exact beq32 hmd (by omega)
+        rw [hr13]; exact beq32 hmd (by lia)
       show (0#64).replaceLow
         (BitVec.ofNat 8 (!(BitVec.setWidth 32 s.regs.r13.toBitVec == 0#32)).toNat) = _
       rw [hb, setz_val]

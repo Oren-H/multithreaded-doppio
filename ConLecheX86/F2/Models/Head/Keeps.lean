@@ -55,18 +55,18 @@ theorem Sl.lt {i : Nat} (h : Sl fe st A lo bt hi i) : i < Area.nSlots := by
 theorem As.argsR : ∀ {n sb a : Nat}, sb - a = n → As fe st A lo bt hi sb a → ∃ X, ArgsR GdS (LvS fe) st A lo bt hi sb a X
   | 0, sb, a, hn, h => by
     have := h.le
-    obtain rfl : a = sb := by omega
+    obtain rfl : a = sb := by lia
     exact ⟨[], .nil⟩
   | n + 1, sb, a, hn, h => by
-    obtain ⟨X, hX⟩ := h.sl a (Nat.le_refl _) (by omega)
-    obtain ⟨S, hS⟩ := As.argsR (n := n) (sb := sb) (a := a + 1) (by omega) ⟨by omega, fun i h1 h2 => h.sl i (by omega) h2⟩
-    exact ⟨X :: S, .cons (by omega) hX hS⟩
+    obtain ⟨X, hX⟩ := h.sl a (Nat.le_refl _) (by lia)
+    obtain ⟨S, hS⟩ := As.argsR (n := n) (sb := sb) (a := a + 1) (by lia) ⟨by lia, fun i h1 h2 => h.sl i (by lia) h2⟩
+    exact ⟨X :: S, .cons (by lia) hX hS⟩
 
 theorem As.of_argsR {sb a : Nat} {X : List Expr} (h : ArgsR GdS (LvS fe) st A lo bt hi sb a X) : As fe st A lo bt hi sb a := by
   obtain ⟨h1, h2⟩ := h.slots
-  refine ⟨by omega, fun i h3 h4 => ?_⟩
-  have := h2 (i - a) (by omega)
-  rw [show a + (i - a) = i by omega] at this
+  refine ⟨by lia, fun i h3 h4 => ?_⟩
+  have := h2 (i - a) (by lia)
+  rw [show a + (i - a) = i by lia] at this
   exact ⟨_, this⟩
 
 theorem env_of_slots : ∀ {n e : Nat}, n = 0 ∨ lo + n ≤ e → (∀ j, j < n → Sl fe st A lo bt hi (e - 1 - j)) →
@@ -74,10 +74,10 @@ theorem env_of_slots : ∀ {n e : Nat}, n = 0 ∨ lo + n ≤ e → (∀ j, j < n
   | 0, _, _, _ => ⟨[], rfl, .nil⟩
   | n + 1, e, ht, h => by
     obtain ⟨X, hX⟩ := h 0 (Nat.succ_pos _)
-    obtain ⟨V, hl, hV⟩ := env_of_slots (n := n) (e := e - 1) (by omega) (fun j hj => by
-      have := h (j + 1) (by omega)
-      rwa [show e - 1 - (j + 1) = e - 1 - 1 - j by omega] at this)
-    exact ⟨X :: V, by rw [List.length_cons, hl], .cons (by omega) (by omega) (by simpa using hX) hV⟩
+    obtain ⟨V, hl, hV⟩ := env_of_slots (n := n) (e := e - 1) (by lia) (fun j hj => by
+      have := h (j + 1) (by lia)
+      rwa [show e - 1 - (j + 1) = e - 1 - 1 - j by lia] at this)
+    exact ⟨X :: V, by rw [List.length_cons, hl], .cons (by lia) (by lia) (by simpa using hX) hV⟩
 
 /-- The range is the bound of the variables. -/
 theorem gdS_iff (hwf : st.WF) {t : Handle} {T : Expr} (hd : st.decodeE t = some T) (hs : st.lbr t < satLbr) {n : Nat} : GdS n T ↔ st.lbr t ≤ n := by
@@ -111,7 +111,7 @@ theorem Hd.headR (hwf : st.WF) {L : Handle} {s : MS} {lo : Nat} (h : Hd fe st s.
   obtain ⟨T, T', h1, h2⟩ := h.dec
   obtain ⟨V, hl, hV⟩ := env_of_slots h.top h.sl
   obtain ⟨X, hX⟩ := ha.argsR rfl
-  exact ⟨T, T', V, X, h1, h.sat, h2, (gdS_lv h2).mpr ((gdS_iff hwf h1 h.sat).mpr (by omega)), hV, hX⟩
+  exact ⟨T, T', V, X, h1, h.sat, h2, (gdS_lv h2).mpr ((gdS_iff hwf h1 h.sat).mpr (by lia)), hV, hX⟩
 
 theorem HeadR.hd (hwf : st.WF) {L : Handle} {s : MS} {lo : Nat} (h : HeadR fe st lo L s) :
     Hd fe st s.A lo (placeLo s.mode) s.A.nx L s.t s.e ∧ As fe st s.A lo (placeLo s.mode) s.A.nx s.sb s.a := by
@@ -120,8 +120,8 @@ theorem HeadR.hd (hwf : st.WF) {L : Handle} {s : MS} {lo : Nat} (h : HeadR fe st
   refine ⟨⟨⟨T, T', h1, h2⟩, hsat, ?_, fun j hj => ?_⟩, .of_argsR hX⟩
   · by_cases h0 : V = []
     · subst h0; exact .inl (Nat.le_zero.mp hle)
-    · have := hV.length_le h0; omega
-  · exact ⟨_, (hV.get (List.getElem?_eq_getElem (show j < V.length by omega))).2.2⟩
+    · have := hV.length_le h0; lia
+  · exact ⟨_, (hV.get (List.getElem?_eq_getElem (show j < V.length by lia))).2.2⟩
 
 /-! ## What does not move -/
 
@@ -143,7 +143,7 @@ theorem Moves.trans (h1 : Moves fe bt b st A st' A') (h2 : Moves fe bt b st' A' 
     fun o k g1 g2 g3 g4 => (h2.low o k g1 g2 g3 g4).trans (h1.low o k g1 g2 g3 g4)⟩
 
 theorem Moves.up (h : Moves fe bt b st A st' A') (hb : b ≤ b') : Moves fe bt b' st A st' A' :=
-  ⟨h.ext, h.wf, h.nx, fun g1 g2 => h.slot (by omega) (by omega), fun g1 => h.rcd (by omega), h.low⟩
+  ⟨h.ext, h.wf, h.nx, fun g1 g2 => h.slot (by lia) (by lia), fun g1 => h.rcd (by lia), h.low⟩
 
 theorem Moves.ofKeep (hext : st.Ext st') (hw : A'.Wf) (hnx : A.nx ≤ A'.nx) (hk : ∀ lo, b ≤ lo → Keep GdS (LvS fe) st A lo (fun i => b ≤ i) st' A')
     (hl : ∀ o k, Area.recLo ≤ o → o % 16 = 0 → o < bt → k < 4 → A'.r o k = A.r o k) : Moves fe bt b st A st' A' :=
@@ -157,7 +157,7 @@ theorem Moves.grow (hw : A.Wf) (hx : st.Ext st') : Moves fe bt b st A st' A :=
 /-- Writes to slots below `b`. -/
 theorem Moves.slots (hw : A'.Wf) (hrc : A'.rc = A.rc) (hnx : A'.nx = A.nx) (hs : ∀ i, i < Area.nSlots → b ≤ i → A'.h i = A.h i ∧ A'.p i = A.p i) :
     Moves fe bt b st A st A' :=
-  .ofKeep (Store.Ext.refl _) hw (by rw [hnx]; exact Nat.le_refl _) (fun lo hl => Keep.slots hrc hnx fun i hi h => hs i hi (by rcases h with h | h <;> omega))
+  .ofKeep (Store.Ext.refl _) hw (by rw [hnx]; exact Nat.le_refl _) (fun lo hl => Keep.slots hrc hnx fun i hi h => hs i hi (by rcases h with h | h <;> lia))
     (fun _ _ _ _ _ _ => by unfold Area.r; rw [hrc])
 
 /-- A routine that builds slots. -/
@@ -175,13 +175,13 @@ theorem Sl.mono {lo' bt' hi' i : Nat} (h1 : lo' ≤ lo) (h2 : bt' ≤ bt) (h3 : 
   exact ⟨X, ((h.mono h1).monoBt h2).monoHi h3⟩
 
 theorem As.moves (m : Moves fe bt' b st A st' A') {sb a : Nat} (h1 : b ≤ lo) (h2 : b ≤ a) (h : As fe st A lo bt hi sb a) : As fe st' A' lo bt hi sb a :=
-  ⟨h.le, fun i h3 h4 => (h.sl i h3 h4).moves m h1 (by omega)⟩
+  ⟨h.le, fun i h3 h4 => (h.sl i h3 h4).moves m h1 (by lia)⟩
 
 theorem As.mono {lo' bt' hi' sb a : Nat} (h1 : lo' ≤ lo) (h2 : bt' ≤ bt) (h3 : hi ≤ hi') (h : As fe st A lo bt hi sb a) : As fe st A lo' bt' hi' sb a :=
   ⟨h.le, fun i h4 h5 => (h.sl i h4 h5).mono h1 h2 h3⟩
 
 theorem Hd.mono {lo' bt' hi' e : Nat} {L t : Handle} (h1 : lo' ≤ lo) (h2 : bt' ≤ bt) (h3 : hi ≤ hi') (h : Hd fe st A lo bt hi L t e) : Hd fe st A lo' bt' hi' L t e :=
-  ⟨h.dec, h.sat, by have := h.top; omega, fun j hj => (h.sl j hj).mono h1 h2 h3⟩
+  ⟨h.dec, h.sat, by have := h.top; lia, fun j hj => (h.sl j hj).mono h1 h2 h3⟩
 
 theorem lbr_grow (hx : st.Ext st') {t : Handle} {T : Expr} (h : st.decodeE t = some T) : st'.lbr t = st.lbr t := lbr_ext hx h
 
@@ -190,7 +190,7 @@ theorem Hd.moves (m : Moves fe bt' b st A st' A') {e : Nat} {L t : Handle} (h1 :
   have e1 := lbr_ext m.ext h2
   refine ⟨⟨T, T', decodeE_ext m.ext h2, (relOK_safe fe).ext _ _ _ _ _ m.ext h3⟩, by rw [e1]; exact h.sat, by rw [e1]; exact h.top, fun j hj => ?_⟩
   rw [e1] at hj
-  exact (h.sl j hj).moves m h1 (by have := h.top; omega)
+  exact (h.sl j hj).moves m h1 (by have := h.top; lia)
 
 theorem Clo.grow (hx : st.Ext st') {t : Handle} (h : Clo st t) : Clo st' t := by
   obtain ⟨T, h1, h2⟩ := h.dec
@@ -208,16 +208,16 @@ theorem FrR.moves {mode : Nat} (h : FrR fe st A b mode) : ∀ {b₀ bt : Nat}, M
   | none h => intro _ _ _ _ _; exact .none h
   | @frame b o S i x af sbf V h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 ih =>
     intro b₀ bt m hb hp
-    have hp' : o + 16 ≤ bt := by unfold placeLo at hp; rw [ite_eq_right (by omega)] at hp; exact hp
-    have ho : o < bt := by omega
+    have hp' : o + 16 ≤ bt := by unfold placeLo at hp; rw [ite_eq_right (by lia)] at hp; exact hp
+    have ho : o < bt := by lia
     have hw : ∀ k, k < 4 → A'.r o k = A.r o k := fun k hk => m.low o k h2.lo h2.al ho hk
-    have e1 : A'.fK o = A.fK o := hw 1 (by omega)
-    have e0 : A'.fMode o = A.fMode o := hw 0 (by omega)
-    obtain ⟨X, hX⟩ := ((As.of_argsR h10).moves m (by omega) (by omega)).argsR rfl
+    have e1 : A'.fK o = A.fK o := hw 1 (by lia)
+    have e0 : A'.fMode o = A.fMode o := hw 0 (by lia)
+    obtain ⟨X, hX⟩ := ((As.of_argsR h10).moves m (by lia) (by lia)).argsR rfl
     refine .frame h1 ⟨h2.lo, Nat.le_trans h2.hi m.nx, h2.al⟩ (by rw [e1]; exact h3.grow m.ext) (by rw [e1]; exact viewE_grow m.ext h4)
-      (by rw [hw 2 (by omega)]; exact h5) (by rw [hw 3 (by omega)]; exact h6) h7 h8 h9 (by rw [e0]; exact hX) (by rw [e0]; exact h11) (by rw [e0]; exact h12) ?_
+      (by rw [hw 2 (by lia)]; exact h5) (by rw [hw 3 (by lia)]; exact h6) h7 h8 h9 (by rw [e0]; exact hX) (by rw [e0]; exact h11) (by rw [e0]; exact h12) ?_
     rw [e0]
-    exact ih m (by omega) (by unfold placeLo; split <;> omega)
+    exact ih m (by lia) (by unfold placeLo; split <;> lia)
 
 /-- The places below the last frame's end are made. -/
 theorem FrR.place {mode : Nat} (h : FrR fe st A b mode) : placeLo mode ≤ A.nx := by
@@ -395,7 +395,7 @@ theorem lvS_lt (hwf : st.WF) {T T' : Expr} (h : LvS fe st L T T') : L < 2 ^ 32 :
 theorem Hd.part (h : Hd fe st A lo bt hi L t e) {f : Handle} {F : Expr} (hd : st.decodeE f = some F) (hle : st.lbr f ≤ st.lbr t) : Hd fe st A lo bt hi L f e := by
   obtain ⟨T, T', -, h2⟩ := h.dec
   obtain ⟨F', hF⟩ := lvS_any h2 F
-  exact ⟨⟨F, F', hd, hF⟩, Nat.lt_of_le_of_lt hle h.sat, by have := h.top; omega, fun j hj => h.sl j (by omega)⟩
+  exact ⟨⟨F, F', hd, hF⟩, Nat.lt_of_le_of_lt hle h.sat, by have := h.top; lia, fun j hj => h.sl j (by lia)⟩
 
 /-- The same head without the levels. -/
 theorem Hd.zero (h : Hd fe st A lo bt hi L t e) : Hd fe st A lo bt hi 0 t e := by
@@ -419,14 +419,14 @@ theorem lbr_const (hwf : st.WF) {n us : Handle} (hv : st.viewE? t = some (.const
   simp only [Store.lbr, hdrD_of_viewE hwf hv, hdrOf]
 
 theorem lbr_bvar (hwf : st.WF) {j : Nat} (hv : st.viewE? t = some (.bvar j)) (hs : st.lbr t < satLbr) : st.lbr t = j + 1 := by
-  simp only [Store.lbr, hdrD_of_viewE hwf hv, hdrOf, lbrSucc] at hs ⊢; omega
+  simp only [Store.lbr, hdrD_of_viewE hwf hv, hdrOf, lbrSucc] at hs ⊢; lia
 
 theorem Hd.app (hwf : st.WF) (h : Hd fe st A lo bt hi L t e) {f x : Handle} (hv : st.viewE? t = some (.app f x)) :
     Hd fe st A lo bt hi L f e ∧ Hd fe st A lo bt hi L x e := by
   obtain ⟨T, T', h1, -⟩ := h.dec
   obtain ⟨-, -, F, X, hF, hX, -⟩ := dE_app hv h1
   have := lbr_app hwf hv
-  exact ⟨h.part hF (by omega), h.part hX (by omega)⟩
+  exact ⟨h.part hF (by lia), h.part hX (by lia)⟩
 
 theorem Hd.lt32 (hwf : st.WF) (h : Hd fe st A lo bt hi L t e) : t < 2 ^ 32 := by
   obtain ⟨T, T', h1, -⟩ := h.dec
@@ -459,51 +459,51 @@ theorem Sl.at (m : Moves fe bt' b st A st' A') (hl : b ≤ lo) (hi' : i < Area.n
   | rcd _ h0 hq hp hr => exact .rcd hi' (by rw [e1]; exact h0) (by rw [e2]; exact hq) (by rw [e2]; exact hp) (by rw [e2]; exact m.rcd hl hr)
 
 theorem Moves.setH (hw : A.Wf) (hi' : i < Area.nSlots) (hb : i < b) (hv : v < 2 ^ 32) : Moves fe bt b st A st (A.setH i v) :=
-  .slots (hw.setH _ _) rfl rfl fun k _ hk => ⟨by rw [Area.h_setH hw hi' hv, ite_eq_right (by omega)], Area.p_setH hi'⟩
+  .slots (hw.setH _ _) rfl rfl fun k _ hk => ⟨by rw [Area.h_setH hw hi' hv, ite_eq_right (by lia)], Area.p_setH hi'⟩
 
 theorem Moves.copy (hw : A.Wf) (hi' : i < Area.nSlots) (hb : i < b) : Moves fe bt b st A st (A.copy i j) :=
   .slots (Area.Wf.copy hw _ _) rfl rfl fun k hk hk' =>
-    ⟨by rw [Area.h_copy hw hi' hk, ite_eq_right (by omega)], by rw [Area.p_copy hw hi', ite_eq_right (by omega)]⟩
+    ⟨by rw [Area.h_copy hw hi' hk, ite_eq_right (by lia)], by rw [Area.p_copy hw hi', ite_eq_right (by lia)]⟩
 
-theorem off_lt32 {e : Nat} (he : e ≤ Area.nSlots) : Area.off e < 2 ^ 32 := by simp only [Area.off, Area.nSlots] at he ⊢; omega
+theorem off_lt32 {e : Nat} (he : e ≤ Area.nSlots) : Area.off e < 2 ^ 32 := by simp only [Area.off, Area.nSlots] at he ⊢; lia
 
 theorem Moves.pushRec (hw : A.Wf) (hr : A.room = true) {t L : Handle} {e : Nat} (hi' : i < Area.nSlots) (hb : i < b) (ht : t < 2 ^ 32) (he : Area.off e < 2 ^ 32)
     (hL : L < 2 ^ 32) (hbt : bt ≤ A.nx) : Moves fe bt b st A st ((A.newRec t e L).setRec i A.nx) := by
   have w1 := Area.Wf.newRec hw hr t e L
-  have hnx : A.nx < 2 ^ 32 := by have := hw.hi; simp only [Area.recHi] at this; omega
+  have hnx : A.nx < 2 ^ 32 := by have := hw.hi; simp only [Area.recHi] at this; lia
   have m1 : Moves fe bt b st A st (A.newRec t e L) := by
     refine .ofKeep (Store.Ext.refl _) w1 (Nat.le_add_right _ _) (fun _ _ => Keep.newRec hw hr ht he hL _) (fun o k h1 h2 h3 h4 => ?_)
     have := hw.al
-    exact Area.r_newRec hw hr ⟨h1, by omega, h2⟩ h4 ht he hL
+    exact Area.r_newRec hw hr ⟨h1, by lia, h2⟩ h4 ht he hL
   refine m1.trans (.slots ((w1.setH _ _).setP _ _) rfl rfl fun k hk hk' => ⟨?_, ?_⟩)
   · show (((A.newRec t e L).setH i 0).setP i A.nx).h k = _
-    rw [Area.h_setP hk, Area.h_setH w1 hi' (by omega), ite_eq_right (by omega)]
+    rw [Area.h_setP hk, Area.h_setH w1 hi' (by lia), ite_eq_right (by lia)]
   · show (((A.newRec t e L).setH i 0).setP i A.nx).p k = _
-    rw [Area.p_setP (w1.setH _ _) hi' hnx, ite_eq_right (by omega), Area.p_setH hi']
+    rw [Area.p_setP (w1.setH _ _) hi' hnx, ite_eq_right (by lia), Area.p_setH hi']
 
 /-- The slot that waits. -/
 theorem Sl.pushRec (hwf : st.WF) (hw : A.Wf) (hr : A.room = true) {t L : Handle} {e : Nat} (hi' : i < Area.nSlots) (hb : i < lo) (he : Area.off e < 2 ^ 32)
     (hbt : bt ≤ A.nx) (h : Hd fe st A lo bt A.nx L t e) : Sl fe st ((A.newRec t e L).setRec i A.nx) lo bt (A.nx + 16) i := by
   have w1 := Area.Wf.newRec hw hr t e L
-  have hnx : A.nx < 2 ^ 32 := by have := hw.hi; simp only [Area.recHi] at this; omega
+  have hnx : A.nx < 2 ^ 32 := by have := hw.hi; simp only [Area.recHi] at this; lia
   obtain ⟨T, T', h1, h2⟩ := h.dec
   obtain ⟨V, hl, hV⟩ := env_of_slots h.top h.sl
   have hL := lvS_lt hwf h2
   have hR := relOK_safe fe
-  have hrec := RecR.new hR.inst hR.ext hw hr (h.lt32 hwf) he hL h1 h.sat h2 hV ((gdS_lv h2).mpr ((gdS_iff hwf h1 h.sat).mpr (by omega)))
+  have hrec := RecR.new hR.inst hR.ext hw hr (h.lt32 hwf) he hL h1 h.sat h2 hV ((gdS_lv h2).mpr ((gdS_iff hwf h1 h.sat).mpr (by lia)))
   have k : Moves fe 0 (i + 1) st (A.newRec t e L) st ((A.newRec t e L).setRec i A.nx) := by
     refine .slots ((w1.setH _ _).setP _ _) rfl rfl fun k hk hk' => ⟨?_, ?_⟩
     · show (((A.newRec t e L).setH i 0).setP i A.nx).h k = _
-      rw [Area.h_setP hk, Area.h_setH w1 hi' (by omega), ite_eq_right (by omega)]
+      rw [Area.h_setP hk, Area.h_setH w1 hi' (by lia), ite_eq_right (by lia)]
     · show (((A.newRec t e L).setH i 0).setP i A.nx).p k = _
-      rw [Area.p_setP (w1.setH _ _) hi' hnx, ite_eq_right (by omega), Area.p_setH hi']
+      rw [Area.p_setP (w1.setH _ _) hi' hnx, ite_eq_right (by lia), Area.p_setH hi']
   have e1 : ((A.newRec t e L).setRec i A.nx).h i = 0 := by
     show (((A.newRec t e L).setH i 0).setP i A.nx).h i = _
-    rw [Area.h_setP hi', Area.h_setH w1 hi' (by omega), ite_eq_left rfl]
+    rw [Area.h_setP hi', Area.h_setH w1 hi' (by lia), ite_eq_left rfl]
   have e2 : ((A.newRec t e L).setRec i A.nx).p i = A.nx := by
     show (((A.newRec t e L).setH i 0).setP i A.nx).p i = _
     rw [Area.p_setP (w1.setH _ _) hi' hnx, ite_eq_left rfl]
-  exact ⟨_, .rcd hi' e1 (by rw [e2]; exact hbt) (by rw [e2]; omega) (by rw [e2]; exact k.rcd (by omega) hrec)⟩
+  exact ⟨_, .rcd hi' e1 (by rw [e2]; exact hbt) (by rw [e2]; lia) (by rw [e2]; exact k.rcd (by lia) hrec)⟩
 
 end Write
 
@@ -517,19 +517,19 @@ theorem StR.push {st st' : Store} {A' : Area} {f : Handle} (h : StR P st L s) (m
     (hs : Sl P.fe st' A' s.sb (placeLo s.mode) A'.nx (s.a - 1)) (hf : Hd P.fe st s.A s.sb (placeLo s.mode) s.A.nx L f s.e) :
     StR P st' L { s with A := A', a := s.a - 1, t := f } := by
   obtain ⟨g1, g2, g3⟩ := h.le
-  refine ⟨h.base.step m g1 rfl (show s.a - 1 ≤ s.sb by omega) (Nat.le_refl _) g3 h.base.c h.base.u,
-    (hf.moves m g1).mono (Nat.le_refl _) (Nat.le_refl _) m.nx, ⟨show s.a - 1 ≤ s.sb by omega, fun i h1 h2 => ?_⟩⟩
+  refine ⟨h.base.step m g1 rfl (show s.a - 1 ≤ s.sb by lia) (Nat.le_refl _) g3 h.base.c h.base.u,
+    (hf.moves m g1).mono (Nat.le_refl _) (Nat.le_refl _) m.nx, ⟨show s.a - 1 ≤ s.sb by lia, fun i h1 h2 => ?_⟩⟩
   by_cases hi : i = s.a - 1
   · subst hi; exact hs
   · have h1' : s.a - 1 ≤ i := h1
-    exact ((h.as.sl i (by omega) h2).moves m g1 (by omega)).mono (Nat.le_refl _) (Nat.le_refl _) m.nx
+    exact ((h.as.sl i (by lia) h2).moves m g1 (by lia)).mono (Nat.le_refl _) (Nat.le_refl _) m.nx
 
 /-- A term built under its environment. -/
 theorem inst_head (hF : FnsOK P) {A : Area} {t : Handle} {e lo bt hi : Nat} {v : Handle × Area} (hr : P.C.inst A t e σ = .ok (v, σ')) (hwf : σ.store.WF)
     (hw : A.Wf) (h : Hd P.fe σ.store A lo bt hi 0 t e) : Built GdS (LvS P.fe) bt A σ v.2 σ' ∧ Clo σ'.store v.1 := by
   obtain ⟨T, T', h1, -⟩ := h.dec
   obtain ⟨V, hl, hV⟩ := env_of_slots h.top h.sl
-  have hg : GdS V.length T := (gdS_iff hwf h1 h.sat).mpr (by omega)
+  have hg : GdS V.length T := (gdS_iff hwf h1 h.sat).mpr (by lia)
   obtain ⟨hB, hd⟩ := hF.inst hr hwf hw h1 h.sat hV hg
   exact ⟨hB, .ofDec hB.wf hd ((relOK_safe P.fe).inst V T (hV.good (relOK_safe P.fe).inst) hg)⟩
 
@@ -550,31 +550,31 @@ theorem keep_app (hF : FnsOK P) (h : StR P σ.store 0 s) (hwf : σ.store.WF) {f 
   · rw [ite_eq_left ha] at hr
     obtain ⟨rfl, rfl, rfl⟩ := out_ok hr; exact h.hand hwf
   rw [ite_eq_right ha] at hr
-  have hin : s.a - 1 < Area.nSlots := by omega
+  have hin : s.a - 1 < Area.nSlots := by lia
   rw [bind_lbrM] at hr
   by_cases h0 : σ.store.lbr x = 0
   · rw [ite_eq_left h0] at hr
     obtain ⟨rfl, rfl, rfl⟩ := out_ok hr
-    exact (h.push (.setH h.base.wf hin (by omega) (hx.lt32 hwf)) (.node hwf h.base.wf hin (hx.clo hwf h0)) hf).disp hwf
+    exact (h.push (.setH h.base.wf hin (by lia) (hx.lt32 hwf)) (.node hwf h.base.wf hin (hx.clo hwf h0)) hf).disp hwf
   rw [ite_eq_right h0] at hr
   obtain ⟨v, hvx, hr⟩ := bind_view hr
   split at hr
   · rename_i j
     obtain ⟨rfl, rfl, rfl⟩ := out_ok hr
     have hl := lbr_bvar hwf hvx hx.sat
-    have m : Moves P.fe (placeLo s.mode) s.a σ.store s.A σ.store (s.A.copy (s.a - 1) (s.e - 1 - j)) := .copy h.base.wf hin (by omega)
+    have m : Moves P.fe (placeLo s.mode) s.a σ.store s.A σ.store (s.A.copy (s.a - 1) (s.e - 1 - j)) := .copy h.base.wf hin (by lia)
     exact (h.push m (.at m g1 hin (by rw [Area.h_copy h.base.wf hin hin, ite_eq_left rfl]) (by rw [Area.p_copy h.base.wf hin, ite_eq_left rfl])
-      (hx.sl j (by omega))) hf).disp hwf
+      (hx.sl j (by lia))) hf).disp hwf
   · by_cases hroom : s.A.room = true
     · rw [ite_eq_left hroom] at hr
       obtain ⟨rfl, rfl, rfl⟩ := out_ok hr
-      exact (h.push (.pushRec h.base.wf hroom hin (by omega) (hx.lt32 hwf) g3 (by decide) hp) (.pushRec hwf h.base.wf hroom hin (by omega) g3 hp hx) hf).disp hwf
+      exact (h.push (.pushRec h.base.wf hroom hin (by lia) (hx.lt32 hwf) g3 (by decide) hp) (.pushRec hwf h.base.wf hroom hin (by lia) g3 hp hx) hf).disp hwf
     · rw [ite_eq_right hroom] at hr
       obtain ⟨⟨v, A1⟩, σ1, h1, hr⟩ := RM.bind_ok.mp hr
       obtain ⟨rfl, rfl, rfl⟩ := out_ok hr
       obtain ⟨hB, hc⟩ := inst_head hF h1 hwf h.base.wf hx
       have hv32 : v < 2 ^ 32 := by obtain ⟨T, hT, -⟩ := hc.dec; exact (dec_bounds hwf' hT).2
-      exact (h.push (((Moves.built hB).up (Nat.zero_le _)).trans (.setH hB.awf hin (by omega) hv32)) (.node hwf' hB.awf hin hc) hf).disp hwf'
+      exact (h.push (((Moves.built hB).up (Nat.zero_le _)).trans (.setH hB.awf hin (by lia) hv32)) (.node hwf' hB.awf hin hc) hf).disp hwf'
 
 /-- The levels put into the head. -/
 theorem lv_head (hF : FnsOK P) {A : Area} {t : Handle} {e lo bt hi : Nat} {v : Handle} (hr : P.C.lv t L σ = .ok (v, σ')) (hwf : σ.store.WF)
@@ -610,7 +610,7 @@ theorem keep_lapp (hF : FnsOK P) (h : StR P σ.store s.L s) (hL : s.L ≠ 0) (hw
   · rw [ite_eq_left ha] at hr
     exact keep_lconv hF h hL hwf hT hr
   rw [ite_eq_right ha] at hr
-  have hin : s.a - 1 < Area.nSlots := by omega
+  have hin : s.a - 1 < Area.nSlots := by lia
   have wait : ∀ {M : Handle}, M < 2 ^ 32 → Hd P.fe σ.store s.A s.sb (placeLo s.mode) s.A.nx M x s.e →
       (if s.A.room then pure (.ldisp, { s with A := (s.A.newRec x s.e M).setRec (s.a - 1) s.A.nx, a := s.a - 1, t := f }) else rLconv P s : RM Next) σ =
         .ok ((l', s'), σ') → Safe P σ'.store l' s' := by
@@ -618,7 +618,7 @@ theorem keep_lapp (hF : FnsOK P) (h : StR P σ.store s.L s) (hL : s.L ≠ 0) (hw
     by_cases hroom : s.A.room = true
     · rw [ite_eq_left hroom] at hr
       obtain ⟨rfl, rfl, rfl⟩ := out_ok hr
-      exact (h.push (.pushRec h.base.wf hroom hin (by omega) (hx.lt32 hwf) g3 hM hp) (.pushRec hwf h.base.wf hroom hin (by omega) g3 hp hx) hf).ldisp hwf hL
+      exact (h.push (.pushRec h.base.wf hroom hin (by lia) (hx.lt32 hwf) g3 hM hp) (.pushRec hwf h.base.wf hroom hin (by lia) g3 hp hx) hf).ldisp hwf hL
     · rw [ite_eq_right hroom] at hr
       exact keep_lconv hF h hL hwf hT hr
   rw [bind_hasLPM] at hr
@@ -629,16 +629,16 @@ theorem keep_lapp (hF : FnsOK P) (h : StR P σ.store s.L s) (hL : s.L ≠ 0) (hw
   by_cases h0 : σ.store.lbr x = 0
   · rw [ite_eq_left h0] at hr
     obtain ⟨rfl, rfl, rfl⟩ := out_ok hr
-    exact (h.push (.setH h.base.wf hin (by omega) (hx.lt32 hwf)) (.node hwf h.base.wf hin (hx.clo hwf h0)) hf).ldisp hwf hL
+    exact (h.push (.setH h.base.wf hin (by lia) (hx.lt32 hwf)) (.node hwf h.base.wf hin (hx.clo hwf h0)) hf).ldisp hwf hL
   rw [ite_eq_right h0] at hr
   obtain ⟨v, hvx, hr⟩ := bind_view hr
   split at hr
   · rename_i j
     obtain ⟨rfl, rfl, rfl⟩ := out_ok hr
     have hl := lbr_bvar hwf hvx hx.sat
-    have m : Moves P.fe (placeLo s.mode) s.a σ.store s.A σ.store (s.A.copy (s.a - 1) (s.e - 1 - j)) := .copy h.base.wf hin (by omega)
+    have m : Moves P.fe (placeLo s.mode) s.a σ.store s.A σ.store (s.A.copy (s.a - 1) (s.e - 1 - j)) := .copy h.base.wf hin (by lia)
     exact (h.push m (.at m g1 hin (by rw [Area.h_copy h.base.wf hin hin, ite_eq_left rfl]) (by rw [Area.p_copy h.base.wf hin, ite_eq_left rfl])
-      (hx.sl j (by omega))) hf).ldisp hwf hL
+      (hx.sl j (by lia))) hf).ldisp hwf hL
   · exact wait (by decide) hx.zero hr
 
 /-! ## R3: a variable -/
@@ -657,16 +657,16 @@ theorem RecR.hd {fe : EnvV} {st : Store} {A : Area} {lo bt o : Nat} {X : Expr} (
   obtain @⟨_, e, T, T', V, hm, h1, hsat, h2, h3, hV, hg, hb⟩ := h
   have hle : st.lbr (A.rt o) ≤ V.length := (gdS_iff hwf h1 hsat).mp ((gdS_lv h2).mp hg)
   rw [h3, Area.ix_off]
-  refine ⟨⟨⟨T, T', h1, h2⟩, hsat, ?_, fun j hj => ⟨_, (hV.get (List.getElem?_eq_getElem (show j < V.length by omega))).2.2⟩⟩, ?_⟩
+  refine ⟨⟨⟨T, T', h1, h2⟩, hsat, ?_, fun j hj => ⟨_, (hV.get (List.getElem?_eq_getElem (show j < V.length by lia))).2.2⟩⟩, ?_⟩
   · by_cases h0 : V = []
     · subst h0; exact .inl (Nat.le_zero.mp hle)
-    · have := hV.length_le h0; omega
+    · have := hV.length_le h0; lia
   · rw [← h3]; exact (A.rc.getD _ 0#32).isLt
 
 theorem keep_bvar (h : StR P σ.store L s) (hwf : σ.store.WF) {j : Nat} (hv : σ.store.viewE? s.t = some (.bvar j))
     (hr : rBvar s j σ = .ok ((l', s'), σ')) : Safe P σ'.store l' s' := by
   have hl := lbr_bvar hwf hv h.hd.sat
-  obtain ⟨X, hs⟩ := h.hd.sl j (by omega)
+  obtain ⟨X, hs⟩ := h.hd.sl j (by lia)
   unfold rBvar at hr
   cases hs with
   | node hi h0 h1 hg =>
@@ -746,9 +746,9 @@ theorem askHash_moves {fe : EnvV} {st : Store} {lo bt hi bt₀ a : Nat} (hwf : s
     split
     · exact .refl hw
     · rename_i h0
-      have m : Moves fe bt₀ 0 st A st (A.fillNode (a + k)) := .fillNode hwf hw (h (a + k) (Nat.le_add_right _ _) (by omega)) h0
+      have m : Moves fe bt₀ 0 st A st (A.fillNode (a + k)) := .fillNode hwf hw (h (a + k) (Nat.le_add_right _ _) (by lia)) h0
       split
-      · exact m.trans (askHash_moves hwf k m.wf fun i h1 h2 => (h i h1 (by omega)).moves m (Nat.zero_le _) (Nat.zero_le _))
+      · exact m.trans (askHash_moves hwf k m.wf fun i h1 h2 => (h i h1 (by lia)).moves m (Nat.zero_le _) (Nat.zero_le _))
       · exact m
 
 theorem keep_cval (h : StR P σ.store 0 s) (hwf : σ.store.WF) {n us : Handle} (hv : σ.store.viewE? s.t = some (.const n us))
@@ -775,7 +775,7 @@ theorem keep_cval (h : StR P σ.store 0 s) (hwf : σ.store.WF) {n us : Handle} (
       | hit => exact h'.stopT hwf hlive
     split at hr
     · obtain ⟨m, rfl, o⟩ := rAsk_ok hr
-      exact out (askHash_moves hwf (s.sb - s.a) h.base.wf fun i h3 h4 => h.as.sl i h3 (by have := h.base.a; omega)) rfl o
+      exact out (askHash_moves hwf (s.sb - s.a) h.base.wf fun i h3 h4 => h.as.sl i h3 (by have := h.base.a; lia)) rfl o
     · obtain ⟨rfl, o⟩ := AskOut.ofKept (s := s) (A := s.A) hr
       exact out (.refl h.base.wf) rfl o
   · rw [ite_eq_left h2] at hr
@@ -795,15 +795,15 @@ theorem StR.twoArgs {st st' : Store} {A : Area} {x y : Handle} (hwf : st'.WF) (h
   have w0 : ({ A with nx := Area.recLo } : Area).Wf := ⟨hA.hp, hA.rc, Nat.le_refl _, by show Area.recLo ≤ _; decide, by show Area.recLo % 16 = 0; decide⟩
   have e1 : (s.twoArgs A x y).h s.a = x := by
     unfold MS.twoArgs
-    rw [Area.h_setH (w0.setH _ _) hn (dec_bounds hwf hY).2, ite_eq_right (by omega), Area.h_setH w0 (by omega) (dec_bounds hwf hX).2, ite_eq_left rfl]
+    rw [Area.h_setH (w0.setH _ _) hn (dec_bounds hwf hY).2, ite_eq_right (by lia), Area.h_setH w0 (by lia) (dec_bounds hwf hX).2, ite_eq_left rfl]
   have e2 : (s.twoArgs A x y).h (s.a + 1) = y := by
     unfold MS.twoArgs
     rw [Area.h_setH (w0.setH _ _) hn (dec_bounds hwf hY).2, ite_eq_left rfl]
-  refine ⟨⟨(w0.setH _ _).setH _ _, h.a, h.sb, h.e, h.c, h.u, h.want, .none (show s.mode ≤ 1 by omega), hr⟩, ht.hd, ⟨h.a, fun i h3 h4 => ?_⟩⟩
+  refine ⟨⟨(w0.setH _ _).setH _ _, h.a, h.sb, h.e, h.c, h.u, h.want, .none (show s.mode ≤ 1 by lia), hr⟩, ht.hd, ⟨h.a, fun i h3 h4 => ?_⟩⟩
   have h3' : s.a ≤ i := h3
   have h4' : i < s.sb := h4
-  rcases (show i = s.a ∨ i = s.a + 1 by omega) with rfl | rfl
-  · exact .holds hwf (by omega) e1 hx
+  rcases (show i = s.a ∨ i = s.a + 1 by lia) with rfl | rfl
+  · exact .holds hwf (by lia) e1 hx
   · exact .holds hwf hn e2 hy
 
 theorem keep_nat (hF : FnsOK P) (hN : NatExt P) (h : StR P σ.store 0 s) (hwf : σ.store.WF) {n us : Handle} (hv : σ.store.viewE? s.t = some (.const n us)) {q : Nat}
@@ -825,10 +825,10 @@ theorem keep_nat (hF : FnsOK P) (hN : NatExt P) (h : StR P σ.store 0 s) (hwf : 
   · rw [ite_eq_right (by simpa using h4)] at hr
     obtain ⟨⟨x, A1⟩, σ1, f1, hr⟩ := RM.bind_ok.mp hr
     obtain ⟨⟨y, A2⟩, σ2, f2, hr⟩ := RM.bind_ok.mp hr
-    obtain ⟨hB1, hc1⟩ := force_slot hF f1 hwf h.base.wf (h.as.sl s.a (Nat.le_refl _) (by omega))
+    obtain ⟨hB1, hc1⟩ := force_slot hF f1 hwf h.base.wf (h.as.sl s.a (Nat.le_refl _) (by lia))
     have m1 := Moves.built hB1 (b := 0)
     have h' := h.built m1
-    obtain ⟨hB2, hc2⟩ := force_slot hF f2 hB1.wf hB1.awf (h'.as.sl (s.a + 1) (Nat.le_succ _) (show s.a + 1 < s.sb by omega))
+    obtain ⟨hB2, hc2⟩ := force_slot hF f2 hB1.wf hB1.awf (h'.as.sl (s.a + 1) (Nat.le_succ _) (show s.a + 1 < s.sb by lia))
     have h'' := h'.built (Moves.built hB2)
     dsimp only at hr
     rw [giveM_bind] at hr
@@ -839,11 +839,11 @@ theorem keep_nat (hF : FnsOK P) (hN : NatExt P) (h : StR P σ.store 0 s) (hwf : 
     have hvx : (tkS σ3).store.viewE? s.t = some (.const n us) := viewE_grow hx (viewE_grow (Moves.built hB2 (b := 0)).ext (viewE_grow m1.ext hv))
     split at hr
     · obtain ⟨rfl, rfl, rfl⟩ := out_ok hr
-      have g2' : s.sb = s.a + 2 := by omega
+      have g2' : s.sb = s.a + 2 := by lia
       have g3' := h.base.sb
       have hx1 := (hc1.grow (Moves.built hB2 (b := 0)).ext).grow hx
       have hx2 := hc2.grow hx
-      exact (StR.twoArgs hwf' h.base h4 g2' (by omega) hB2.awf hx1 hx2 (.ofRange hwf' hlive (lbr_const hwf' hvx))
+      exact (StR.twoArgs hwf' h.base h4 g2' (by lia) hB2.awf hx1 hx2 (.ofRange hwf' hlive (lbr_const hwf' hvx))
         (run0_grow hx (run0_grow (Moves.built hB2 (b := 0)).ext (run0_grow m1.ext h.base.run0)))).clink hwf' hvx
     · obtain ⟨b, σ4, f4, hr⟩ := RM.bind_ok.mp hr
       have := isLitH_ok f4
@@ -916,7 +916,7 @@ theorem keep_defnX (hF : FnsOK P) (h : StR P σ.store 0 s) (hwf : σ.store.WF) (
     {hint : ReducibilityHint} (hv : σ.store.viewE? s.t = some (.const n us)) (hl : P.fe.base.findH σ.store n = some (.defnInfo cv x hint))
     (hu : σ.store.lsLen? us = some cv.lps.length) (hr : rDefnX P s x σ = .ok ((l', s'), σ')) (hx : σ.store.Ext σ'.store) (hwf' : σ'.store.WF)
     (hlive : (σ'.store.viewE? s'.t).isSome) : Safe P σ'.store l' s' := by
-  have copy : ∀ {τ : RState}, (M3c.constValH P.fe s.t >>= fun v => rDefnV s v) τ = .ok ((l', s'), σ') → Safe P σ'.store l' s' := by
+  have copy : ∀ {τ : RState}, (asks (M3c.constValH P.fe s.t) >>= fun v => rDefnV s v) τ = .ok ((l', s'), σ') → Safe P σ'.store l' s' := by
     intro τ hr
     obtain ⟨v, σ1, -, hr⟩ := RM.bind_ok.mp hr
     have hs : σ1 = σ' := by
@@ -993,7 +993,7 @@ theorem keep_clink (hF : FnsOK P) (h : StR P σ.store 0 s) (hwf : σ.store.WF) (
           obtain ⟨rfl, rfl, rfl⟩ := out_ok hr
           refine h.base.safe ⟨h.head hwf, fun h1 => ?_, n, us, hv⟩
           rcases hm with hm | hm
-          · omega
+          · lia
           · rw [h.base.want h1] at hm; cases hm
         · obtain ⟨rfl, rfl, rfl⟩ := out_ok hr; exact h.stop hwf
     · obtain ⟨rfl, rfl, rfl⟩ := out_ok hr; exact h.stop hwf
@@ -1064,7 +1064,7 @@ theorem copied_dn {A : Area} (hw : A.Wf) {i j n i' j' : Nat} (hi : i' = i + n) (
     exact Area.copied_down n hw h1 h2 h3
 
 theorem Moves.copied {fe : EnvV} {st : Store} {A A' : Area} {bt b i j n : Nat} (c : Area.Copied A A' i j n) (hb : i + n ≤ b) : Moves fe bt b st A st A' :=
-  .slots c.wf c.rc c.nx fun k hk hk' => ⟨c.hOut k hk (by omega), c.pOut k hk (by omega)⟩
+  .slots c.wf c.rc c.nx fun k hk hk' => ⟨c.hOut k hk (by lia), c.pOut k hk (by lia)⟩
 
 theorem Sl.copied {fe : EnvV} {st : Store} {A A' : Area} {lo bt hi b i j n m k q : Nat} (c : Area.Copied A A' i j n) (hb : i + n ≤ b) (hl : b ≤ lo) (hm : m < n)
     (hk : k = i + m) (hq : q = j + m) (hn : k < Area.nSlots) (h : Sl fe st A lo bt hi q) : Sl fe st A' lo bt hi k := by
@@ -1080,7 +1080,7 @@ theorem lam_body {st : Store} (hwf : st.WF) {t ty b : Handle} (hd : (st.decodeE 
   have h1 := lbr_lam hwf hv
   have h2 := (lbr_spec hwf hB).1
   unfold lbrPred at h1
-  refine ⟨by rw [hB]; rfl, ?_, ?_⟩ <;> split at h1 <;> omega
+  refine ⟨by rw [hB]; rfl, ?_, ?_⟩ <;> split at h1 <;> lia
 
 theorem let_parts {st : Store} (hwf : st.WF) {t ty v b : Handle} (hd : (st.decodeE t).isSome) (hv : st.viewE? t = some (.letE ty v b)) (hs : st.lbr t < satLbr) :
     ((st.decodeE b).isSome ∧ st.lbr b < satLbr ∧ st.lbr b ≤ st.lbr t + 1) ∧ (st.decodeE v).isSome ∧ st.lbr v ≤ st.lbr t := by
@@ -1089,7 +1089,7 @@ theorem let_parts {st : Store} (hwf : st.WF) {t ty v b : Handle} (hd : (st.decod
   have h1 := lbr_let hwf hv
   have h2 := (lbr_spec hwf hB).1
   unfold lbrPred at h1
-  refine ⟨⟨by rw [hB]; rfl, ?_, ?_⟩, by rw [hX]; rfl, ?_⟩ <;> split at h1 <;> omega
+  refine ⟨⟨by rw [hB]; rfl, ?_, ?_⟩, by rw [hX]; rfl, ?_⟩ <;> split at h1 <;> lia
 
 theorem peelTo_ok (hwf : σ.store.WF) : ∀ {n : Nat} {t : Handle} {e : Nat} {t' : Handle} {e' : Nat}, peelTo n t e σ = .ok ((t', e'), σ') →
     (σ.store.decodeE t).isSome → σ.store.lbr t < satLbr →
@@ -1104,10 +1104,10 @@ theorem peelTo_ok (hwf : σ.store.WF) : ∀ {n : Nat} {t : Handle} {e : Nat} {t'
     split at hr
     · obtain ⟨g1, g2, g3⟩ := lam_body hwf h1 hv h2
       obtain ⟨k1, k2, k3, k4, k5, k6⟩ := peelTo_ok hwf hr g1 g2
-      exact ⟨k1, by omega, by omega, k4, k5, by omega⟩
+      exact ⟨k1, by lia, by lia, k4, k5, by lia⟩
     · obtain ⟨h3, h4⟩ := RM.pure_ok.mp hr
       cases h3
-      exact ⟨h4.symm, Nat.le_refl _, by omega, h1, h2, Nat.le_add_right _ _⟩
+      exact ⟨h4.symm, Nat.le_refl _, by lia, h1, h2, Nat.le_add_right _ _⟩
 
 theorem Hd.some {fe : EnvV} {st : Store} {A : Area} {lo bt hi e : Nat} {t : Handle} (h : Hd fe st A lo bt hi L t e) : (st.decodeE t).isSome := by
   obtain ⟨T, T', h1, -⟩ := h.dec
@@ -1115,8 +1115,8 @@ theorem Hd.some {fe : EnvV} {st : Store} {A : Area} {lo bt hi e : Nat} {t : Hand
 
 /-- The environment's end. -/
 theorem Hd.top_le {fe : EnvV} {st : Store} {A : Area} {lo bt hi e : Nat} {t : Handle} (h : Hd fe st A lo bt hi L t e) (h0 : st.lbr t ≠ 0) : e ≤ Area.nSlots := by
-  have := (h.sl 0 (by omega)).lt
-  omega
+  have := (h.sl 0 (by lia)).lt
+  lia
 
 /-- A head from its slots. -/
 theorem Hd.mk' {fe : EnvV} {st : Store} {A A' : Area} {lo bt hi e lo' bt' hi' e' : Nat} {t b : Handle} (h : Hd fe st A lo bt hi L t e) (hb : (st.decodeE b).isSome)
@@ -1146,50 +1146,50 @@ theorem keep_lamStep {next : Lab} {no full : MS → RM Next} (h : StR P σ.store
   dsimp only at hr
   obtain ⟨rfl, k1, k2, k3, k4, k5⟩ := peelTo_ok hwf hp h.hd.some h.hd.sat
   rw [hn] at k5
-  have hna : n ≤ s.a := by omega
-  have c1 : Area.Copied s.A (s.A.copyDown s.a s.e n) (s.a - n) (s.e - n) n := copied_dn h.base.wf (by omega) (by omega) fun h0 => by
+  have hna : n ≤ s.a := by lia
+  have c1 : Area.Copied s.A (s.A.copyDown s.a s.e n) (s.a - n) (s.e - n) n := copied_dn h.base.wf (by lia) (by lia) fun h0 => by
     have := h.hd.top_le (by rw [hn]; exact h0)
-    exact ⟨by omega, by omega, .inr (by omega)⟩
-  have m1 : Moves P.fe (placeLo s.mode) s.a σ.store s.A σ.store (s.A.copyDown s.a s.e n) := .copied c1 (by omega)
+    exact ⟨by lia, by lia, .inr (by lia)⟩
+  have m1 : Moves P.fe (placeLo s.mode) s.a σ.store s.A σ.store (s.A.copyDown s.a s.e n) := .copied c1 (by lia)
   have nx1 : (s.A.copyDown s.a s.e n).nx = s.A.nx := c1.nx
   have hd1 : Hd P.fe σ.store (s.A.copyDown s.a s.e n) (s.a - n) (placeLo s.mode) (s.A.copyDown s.a s.e n).nx L t e := by
-    refine h.hd.mk' k3 k4 (.inr (by omega)) fun j hj => ?_
+    refine h.hd.mk' k3 k4 (.inr (by lia)) fun j hj => ?_
     rw [nx1]
     by_cases hi : s.a ≤ e - 1 - j
-    · exact ((h.as.sl _ hi (by omega)).moves m1 g1 hi).mono (by omega) (Nat.le_refl _) (Nat.le_refl _)
-    · exact ((hsl (n - 1 - (e - 1 - j - (s.a - n))) (by omega)).copied c1 (b := s.a) (by omega) g1 (m := e - 1 - j - (s.a - n)) (by omega) (by omega) (by omega)
-        (by omega)).mono (by omega) (Nat.le_refl _) (Nat.le_refl _)
-  have he : Area.off e < 2 ^ 32 := off_lt32 (by omega)
+    · exact ((h.as.sl _ hi (by lia)).moves m1 g1 hi).mono (by lia) (Nat.le_refl _) (Nat.le_refl _)
+    · exact ((hsl (n - 1 - (e - 1 - j - (s.a - n))) (by lia)).copied c1 (b := s.a) (by lia) g1 (m := e - 1 - j - (s.a - n)) (by lia) (by lia) (by lia)
+        (by lia)).mono (by lia) (Nat.le_refl _) (Nat.le_refl _)
+  have he : Area.off e < 2 ^ 32 := off_lt32 (by lia)
   by_cases h2 : e = s.sb
   · rw [ite_eq_left h2] at hr
     obtain ⟨rfl, rfl, rfl⟩ := out_ok hr
-    exact hNext ⟨h.base.step m1 g1 rfl (Nat.le_refl _) (show s.a - n ≤ s.sb by omega) he h.base.c h.base.u, hd1,
+    exact hNext ⟨h.base.step m1 g1 rfl (Nat.le_refl _) (show s.a - n ≤ s.sb by lia) he h.base.c h.base.u, hd1,
       ⟨Nat.le_refl _, fun i h1 h2 => absurd (Nat.lt_of_le_of_lt h1 h2) (Nat.lt_irrefl _)⟩⟩ rfl
   rw [ite_eq_right h2] at hr
   by_cases h3 : s.a - n < s.sb - e
   · rw [ite_eq_left h3] at hr
-    refine hFull (s2 := { s with A := s.A.copyDown s.a s.e n, t := t, e := e, a := e }) (h.base.step m1 g1 rfl (show e ≤ s.sb by omega) (Nat.le_refl _) he h.base.c h.base.u) (hd1.mono (Nat.zero_le _) (Nat.le_refl _) (Nat.le_refl _))
-      ⟨show e ≤ s.sb by omega, fun i h1 h2 => ?_⟩ rfl hr
+    refine hFull (s2 := { s with A := s.A.copyDown s.a s.e n, t := t, e := e, a := e }) (h.base.step m1 g1 rfl (show e ≤ s.sb by lia) (Nat.le_refl _) he h.base.c h.base.u) (hd1.mono (Nat.zero_le _) (Nat.le_refl _) (Nat.le_refl _))
+      ⟨show e ≤ s.sb by lia, fun i h1 h2 => ?_⟩ rfl hr
     have h1' : e ≤ i := h1
     show Sl P.fe σ.store (s.A.copyDown s.a s.e n) 0 (placeLo s.mode) (s.A.copyDown s.a s.e n).nx i
     rw [nx1]
-    exact ((h.as.sl i (by omega) h2).moves m1 g1 (by omega)).mono (Nat.zero_le _) (Nat.le_refl _) (Nat.le_refl _)
+    exact ((h.as.sl i (by lia) h2).moves m1 g1 (by lia)).mono (Nat.zero_le _) (Nat.le_refl _) (Nat.le_refl _)
   · rw [ite_eq_right h3] at hr
     obtain ⟨rfl, rfl, rfl⟩ := out_ok hr
     have c2 : Area.Copied (s.A.copyDown s.a s.e n) ((s.A.copyDown s.a s.e n).copyDown (s.a - n) s.sb (s.sb - e)) (s.a - n - (s.sb - e)) e (s.sb - e) :=
-      copied_dn c1.wf (by omega) (by omega) fun _ => ⟨by omega, by omega, .inr (by omega)⟩
+      copied_dn c1.wf (by lia) (by lia) fun _ => ⟨by lia, by lia, .inr (by lia)⟩
     have m2 : ∀ {bt : Nat}, Moves P.fe bt (s.a - n) σ.store (s.A.copyDown s.a s.e n) σ.store ((s.A.copyDown s.a s.e n).copyDown (s.a - n) s.sb (s.sb - e)) :=
-      .copied c2 (by omega)
-    refine hNext ⟨h.base.step (m1.trans (m2.up (by omega))) g1 rfl (show s.a - n - (s.sb - e) ≤ s.a - n by omega) (show s.a - n ≤ s.sb by omega) he h.base.c h.base.u,
-      (hd1.moves (m2 (bt := 0)) (Nat.le_refl _)).mono (Nat.le_refl _) (Nat.le_refl _) (m2 (bt := 0)).nx, ⟨show s.a - n - (s.sb - e) ≤ s.a - n by omega, fun i h1 h2 => ?_⟩⟩ rfl
+      .copied c2 (by lia)
+    refine hNext ⟨h.base.step (m1.trans (m2.up (by lia))) g1 rfl (show s.a - n - (s.sb - e) ≤ s.a - n by lia) (show s.a - n ≤ s.sb by lia) he h.base.c h.base.u,
+      (hd1.moves (m2 (bt := 0)) (Nat.le_refl _)).mono (Nat.le_refl _) (Nat.le_refl _) (m2 (bt := 0)).nx, ⟨show s.a - n - (s.sb - e) ≤ s.a - n by lia, fun i h1 h2 => ?_⟩⟩ rfl
     have h1' : s.a - n - (s.sb - e) ≤ i := h1
     have h2' : i < s.a - n := h2
-    have hs := (h.as.sl (e + (i - (s.a - n - (s.sb - e)))) (by omega) (by omega)).moves m1 g1 (by omega)
+    have hs := (h.as.sl (e + (i - (s.a - n - (s.sb - e)))) (by lia) (by lia)).moves m1 g1 (by lia)
     show Sl P.fe σ.store ((s.A.copyDown s.a s.e n).copyDown (s.a - n) s.sb (s.sb - e)) (s.a - n) (placeLo s.mode)
       ((s.A.copyDown s.a s.e n).copyDown (s.a - n) s.sb (s.sb - e)).nx i
     rw [c2.nx, nx1]
-    exact (hs.mono (lo' := s.a - n) (by omega) (Nat.le_refl _) (Nat.le_refl _)).copied c2 (b := s.a - n) (by omega) (Nat.le_refl _)
-      (m := i - (s.a - n - (s.sb - e))) (by omega) (by omega) rfl (by omega)
+    exact (hs.mono (lo' := s.a - n) (by lia) (Nat.le_refl _) (Nat.le_refl _)).copied c2 (b := s.a - n) (by lia) (Nat.le_refl _)
+      (m := i - (s.a - n - (s.sb - e))) (by lia) (by lia) rfl (by lia)
 
 theorem keep_lam (h : StR P σ.store 0 s) (hwf : σ.store.WF) (hr : rLam s σ = .ok ((l', s'), σ')) : Safe P σ'.store l' s' := by
   unfold rLam at hr
@@ -1237,36 +1237,36 @@ theorem keep_letStep {next : Lab} (h : StR P σ.store L s) {A0 : Area} {n : Nat}
   have hsl := h.hd.sl
   have htop := h.hd.top
   rw [hn] at hsl htop
-  have c1 : Area.Copied A0 (A0.copyDown (s.a - 1) s.e n) (s.a - 1 - n) (s.e - n) n := copied_dn m0.wf (by omega) (by omega) fun h0 => by
+  have c1 : Area.Copied A0 (A0.copyDown (s.a - 1) s.e n) (s.a - 1 - n) (s.e - n) n := copied_dn m0.wf (by lia) (by lia) fun h0 => by
     have := h.hd.top_le (by rw [hn]; exact h0)
-    exact ⟨by omega, by omega, .inr (by omega)⟩
-  have m1 : ∀ {bt : Nat}, Moves P.fe bt (s.a - 1) σ.store A0 σ.store (A0.copyDown (s.a - 1) s.e n) := .copied c1 (by omega)
+    exact ⟨by lia, by lia, .inr (by lia)⟩
+  have m1 : ∀ {bt : Nat}, Moves P.fe bt (s.a - 1) σ.store A0 σ.store (A0.copyDown (s.a - 1) s.e n) := .copied c1 (by lia)
   have c2 : Area.Copied (A0.copyDown (s.a - 1) s.e n) ((A0.copyDown (s.a - 1) s.e n).copyDown (s.a - 1 - n) s.sb (s.sb - s.a)) (s.a - 1 - n - (s.sb - s.a)) s.a
-      (s.sb - s.a) := copied_dn c1.wf (by omega) (by omega) fun _ => ⟨by omega, by omega, .inr (by omega)⟩
+      (s.sb - s.a) := copied_dn c1.wf (by lia) (by lia) fun _ => ⟨by lia, by lia, .inr (by lia)⟩
   have m2 : ∀ {bt : Nat}, Moves P.fe bt (s.a - 1 - n) σ.store (A0.copyDown (s.a - 1) s.e n) σ.store
-      ((A0.copyDown (s.a - 1) s.e n).copyDown (s.a - 1 - n) s.sb (s.sb - s.a)) := .copied c2 (by omega)
+      ((A0.copyDown (s.a - 1) s.e n).copyDown (s.a - 1 - n) s.sb (s.sb - s.a)) := .copied c2 (by lia)
   have hnx : ((A0.copyDown (s.a - 1) s.e n).copyDown (s.a - 1 - n) s.sb (s.sb - s.a)).nx = A0.nx := c2.nx.trans c1.nx
-  refine ⟨h.base.step ((m0.trans (m1.up (by omega))).trans (m2.up (by omega))) g1 rfl (show s.a - 1 - n - (s.sb - s.a) ≤ s.a - 1 - n by omega)
-    (show s.a - 1 - n ≤ s.sb by omega) (off_lt32 (show s.a ≤ Area.nSlots by omega)) h.base.c h.base.u, h.hd.mk' hb1 hb2 (.inr (show s.a - 1 - n + σ.store.lbr b ≤ s.a by omega)) fun j hj' => ?_,
-    ⟨show s.a - 1 - n - (s.sb - s.a) ≤ s.a - 1 - n by omega, fun i h1 h2 => ?_⟩⟩
+  refine ⟨h.base.step ((m0.trans (m1.up (by lia))).trans (m2.up (by lia))) g1 rfl (show s.a - 1 - n - (s.sb - s.a) ≤ s.a - 1 - n by lia)
+    (show s.a - 1 - n ≤ s.sb by lia) (off_lt32 (show s.a ≤ Area.nSlots by lia)) h.base.c h.base.u, h.hd.mk' hb1 hb2 (.inr (show s.a - 1 - n + σ.store.lbr b ≤ s.a by lia)) fun j hj' => ?_,
+    ⟨show s.a - 1 - n - (s.sb - s.a) ≤ s.a - 1 - n by lia, fun i h1 h2 => ?_⟩⟩
   · have hj : j < σ.store.lbr b := hj'
     show Sl P.fe σ.store ((A0.copyDown (s.a - 1) s.e n).copyDown (s.a - 1 - n) s.sb (s.sb - s.a)) (s.a - 1 - n) (placeLo s.mode)
       ((A0.copyDown (s.a - 1) s.e n).copyDown (s.a - 1 - n) s.sb (s.sb - s.a)).nx (s.a - 1 - j)
     rw [hnx]
-    refine Sl.moves (m2 (bt := 0)) (Nat.le_refl _) (by omega) ?_
+    refine Sl.moves (m2 (bt := 0)) (Nat.le_refl _) (by lia) ?_
     by_cases hj0 : j = 0
     · subst hj0
-      exact (hv.moves (m1 (bt := 0)) (by omega) (Nat.le_refl _)).mono (by omega) (Nat.le_refl _) (Nat.le_refl _)
-    · exact (((hsl (j - 1) (by omega)).moves m0 g1 (by omega)).mono (Nat.le_refl _) (Nat.le_refl _) m0.nx |>.copied c1 (b := s.a - 1) (by omega) (by omega) (m := n - j) (by omega)
-        (by omega) (by omega) (by omega)).mono (by omega) (Nat.le_refl _) (Nat.le_refl _)
+      exact (hv.moves (m1 (bt := 0)) (by lia) (Nat.le_refl _)).mono (by lia) (Nat.le_refl _) (Nat.le_refl _)
+    · exact (((hsl (j - 1) (by lia)).moves m0 g1 (by lia)).mono (Nat.le_refl _) (Nat.le_refl _) m0.nx |>.copied c1 (b := s.a - 1) (by lia) (by lia) (m := n - j) (by lia)
+        (by lia) (by lia) (by lia)).mono (by lia) (Nat.le_refl _) (Nat.le_refl _)
   · have h1' : s.a - 1 - n - (s.sb - s.a) ≤ i := h1
     have h2' : i < s.a - 1 - n := h2
     show Sl P.fe σ.store ((A0.copyDown (s.a - 1) s.e n).copyDown (s.a - 1 - n) s.sb (s.sb - s.a)) (s.a - 1 - n) (placeLo s.mode)
       ((A0.copyDown (s.a - 1) s.e n).copyDown (s.a - 1 - n) s.sb (s.sb - s.a)).nx i
     rw [hnx]
-    have hs := (((h.as.sl (s.a + (i - (s.a - 1 - n - (s.sb - s.a)))) (by omega) (by omega)).moves m0 g1 (by omega)).moves (m1 (bt := 0)) (by omega) (by omega)).mono
-      (lo' := s.a - 1 - n) (by omega) (Nat.le_refl _) m0.nx
-    exact hs.copied c2 (b := s.a - 1 - n) (by omega) (Nat.le_refl _) (m := i - (s.a - 1 - n - (s.sb - s.a))) (by omega) (by omega) rfl (by omega)
+    have hs := (((h.as.sl (s.a + (i - (s.a - 1 - n - (s.sb - s.a)))) (by lia) (by lia)).moves m0 g1 (by lia)).moves (m1 (bt := 0)) (by lia) (by lia)).mono
+      (lo' := s.a - 1 - n) (by lia) (Nat.le_refl _) m0.nx
+    exact hs.copied c2 (b := s.a - 1 - n) (by lia) (Nat.le_refl _) (m := i - (s.a - 1 - n - (s.sb - s.a))) (by lia) (by lia) rfl (by lia)
 
 theorem keep_let (h : StR P σ.store 0 s) (hwf : σ.store.WF) {ty v b : Handle} (hv : σ.store.viewE? s.t = some (.letE ty v b))
     (hr : rLet s v b σ = .ok ((l', s'), σ')) : Safe P σ'.store l' s' := by
@@ -1286,14 +1286,14 @@ theorem keep_let (h : StR P σ.store 0 s) (hwf : σ.store.WF) {ty v b : Handle} 
     · exact absurd (.inl (by rw [hq]; rfl)) h1
     · rfl
   simp only [letRoom, Bool.and_eq_true, decide_eq_true_eq] at hrm
-  have hin : s.a - 1 < Area.nSlots := by omega
+  have hin : s.a - 1 < Area.nSlots := by lia
   have h' := h.count (c := s.c - 1) (u := s.u) (n := s.n) (Nat.le_trans (Nat.sub_le _ _) h.base.c) h.base.u
   by_cases h0 : σ.store.lbr v = 0
   · rw [ite_eq_left h0]
-    exact (keep_letStep h' rfl (.setH h.base.wf hin (show s.a - 1 < s.a by omega) (hvh.lt32 hwf)) (.node hwf h.base.wf hin (hvh.clo hwf h0)) hrm.1 b1 b2 b3).disp hwf
+    exact (keep_letStep h' rfl (.setH h.base.wf hin (show s.a - 1 < s.a by lia) (hvh.lt32 hwf)) (.node hwf h.base.wf hin (hvh.clo hwf h0)) hrm.1 b1 b2 b3).disp hwf
   · rw [ite_eq_right h0]
-    exact (keep_letStep h' rfl (.pushRec h.base.wf hrm.2 hin (show s.a - 1 < s.a by omega) (hvh.lt32 hwf) g3 (by decide) h.base.fr.place)
-      (.pushRec hwf h.base.wf hrm.2 hin (show s.a - 1 < s.sb by omega) g3 h.base.fr.place hvh) hrm.1 b1 b2 b3).disp hwf
+    exact (keep_letStep h' rfl (.pushRec h.base.wf hrm.2 hin (show s.a - 1 < s.a by lia) (hvh.lt32 hwf) g3 (by decide) h.base.fr.place)
+      (.pushRec hwf h.base.wf hrm.2 hin (show s.a - 1 < s.sb by lia) g3 h.base.fr.place hvh) hrm.1 b1 b2 b3).disp hwf
 
 theorem keep_llet (hF : FnsOK P) (h : StR P σ.store s.L s) (hL : s.L ≠ 0) (hwf : σ.store.WF) (hT : TabOK P.fe σ.store) {ty v b : Handle}
     (hv : σ.store.viewE? s.t = some (.letE ty v b)) (hr : rLlet P s v b σ = .ok ((l', s'), σ')) : Safe P σ'.store l' s' := by
@@ -1313,19 +1313,19 @@ theorem keep_llet (hF : FnsOK P) (h : StR P σ.store s.L s) (hL : s.L ≠ 0) (hw
     · exact absurd (.inl (by rw [hq]; rfl)) h1
     · rfl
   simp only [letRoom, Bool.and_eq_true, decide_eq_true_eq] at hrm
-  have hin : s.a - 1 < Area.nSlots := by omega
+  have hin : s.a - 1 < Area.nSlots := by lia
   have h' := h.count (c := s.c - 1) (u := s.u) (n := s.n) (Nat.le_trans (Nat.sub_le _ _) h.base.c) h.base.u
   by_cases h0 : (!σ.store.hasLP v) = true ∧ σ.store.lbr v = 0
   · rw [ite_eq_left h0]
-    exact StR.ldisp hwf (keep_letStep h' rfl (.setH h.base.wf hin (show s.a - 1 < s.a by omega) (hvh.lt32 hwf)) (.node hwf h.base.wf hin (hvh.clo hwf h0.2)) hrm.1 b1 b2 b3) hL
+    exact StR.ldisp hwf (keep_letStep h' rfl (.setH h.base.wf hin (show s.a - 1 < s.a by lia) (hvh.lt32 hwf)) (.node hwf h.base.wf hin (hvh.clo hwf h0.2)) hrm.1 b1 b2 b3) hL
   · rw [ite_eq_right h0]
     by_cases hlp : σ.store.hasLP v = true
     · rw [ite_eq_left hlp]
-      exact StR.ldisp hwf (keep_letStep h' rfl (.pushRec h.base.wf hrm.2 hin (show s.a - 1 < s.a by omega) (hvh.lt32 hwf) g3 hLt h.base.fr.place)
-        (.pushRec hwf h.base.wf hrm.2 hin (show s.a - 1 < s.sb by omega) g3 h.base.fr.place hvh) hrm.1 b1 b2 b3) hL
+      exact StR.ldisp hwf (keep_letStep h' rfl (.pushRec h.base.wf hrm.2 hin (show s.a - 1 < s.a by lia) (hvh.lt32 hwf) g3 hLt h.base.fr.place)
+        (.pushRec hwf h.base.wf hrm.2 hin (show s.a - 1 < s.sb by lia) g3 h.base.fr.place hvh) hrm.1 b1 b2 b3) hL
     · rw [ite_eq_right hlp]
-      exact StR.ldisp hwf (keep_letStep h' rfl (.pushRec h.base.wf hrm.2 hin (show s.a - 1 < s.a by omega) (hvh.lt32 hwf) g3 (by decide) h.base.fr.place)
-        (.pushRec hwf h.base.wf hrm.2 hin (show s.a - 1 < s.sb by omega) g3 h.base.fr.place hvh.zero) hrm.1 b1 b2 b3) hL
+      exact StR.ldisp hwf (keep_letStep h' rfl (.pushRec h.base.wf hrm.2 hin (show s.a - 1 < s.a by lia) (hvh.lt32 hwf) g3 (by decide) h.base.fr.place)
+        (.pushRec hwf h.base.wf hrm.2 hin (show s.a - 1 < s.sb by lia) g3 h.base.fr.place hvh.zero) hrm.1 b1 b2 b3) hL
 
 /-! ## R7: a recursor -/
 
@@ -1339,7 +1339,7 @@ theorem clo_app {st : Store} (hwf : st.WF) {m f x : Handle} (hv : st.viewE? m = 
   have h1 := lbr_app hwf hv
   obtain ⟨v1, g1⟩ := dE_view hF
   obtain ⟨v2, g2⟩ := dE_view hX
-  exact ⟨.ofRange hwf (by rw [g1]; rfl) (by omega), .ofRange hwf (by rw [g2]; rfl) (by omega)⟩
+  exact ⟨.ofRange hwf (by rw [g1]; rfl) (by lia), .ofRange hwf (by rw [g2]; rfl) (by lia)⟩
 
 theorem putFields_ok (hwf : σ.store.WF) : ∀ {n : Nat} {A : Area} {i : Nat} {m : Handle} {A' : Area}, putFields A i m n σ = .ok (A', σ') → A.Wf → n ≤ i →
     i ≤ Area.nSlots → σ.store.lbr m = 0 →
@@ -1347,7 +1347,7 @@ theorem putFields_ok (hwf : σ.store.WF) : ∀ {n : Nat} {A : Area} {i : Nat} {m
       ∀ k, i - n ≤ k → k < i → Clo σ.store (A'.h k)
   | 0, A, i, m, A', hr, hw, _, _, _ => by
     obtain ⟨rfl, h2⟩ := RM.pure_ok.mp hr
-    exact ⟨h2.symm, hw, rfl, rfl, fun _ _ _ => ⟨rfl, rfl⟩, fun k h1 h2 => by omega⟩
+    exact ⟨h2.symm, hw, rfl, rfl, fun _ _ _ => ⟨rfl, rfl⟩, fun k h1 h2 => by lia⟩
   | n + 1, A, i, m, A', hr, hw, h1, h2, h0 => by
     unfold putFields at hr
     obtain ⟨v, hv, hr⟩ := bind_view hr
@@ -1355,17 +1355,17 @@ theorem putFields_ok (hwf : σ.store.WF) : ∀ {n : Nat} {A : Area} {i : Nat} {m
     · rename_i f x
       obtain ⟨hf, hx⟩ := clo_app hwf hv h0
       have hx32 : x < 2 ^ 32 := by obtain ⟨T, hT, -⟩ := hx.dec; exact (dec_bounds hwf hT).2
-      have hin : i - 1 < Area.nSlots := by omega
-      obtain ⟨g1, g2, g3, g4, g5, g6⟩ := putFields_ok hwf hr (hw.setH _ _) (by omega) (by omega) hf.lbr
+      have hin : i - 1 < Area.nSlots := by lia
+      obtain ⟨g1, g2, g3, g4, g5, g6⟩ := putFields_ok hwf hr (hw.setH _ _) (by lia) (by lia) hf.lbr
       refine ⟨g1, g2, g3, g4, fun k hk hk' => ?_, fun k k1 k2 => ?_⟩
-      · obtain ⟨e1, e2⟩ := g5 k hk (by omega)
-        rw [e1, e2, Area.h_setH hw hin hx32, ite_eq_right (by omega), Area.p_setH hin]
+      · obtain ⟨e1, e2⟩ := g5 k hk (by lia)
+        rw [e1, e2, Area.h_setH hw hin hx32, ite_eq_right (by lia), Area.p_setH hin]
         exact ⟨rfl, rfl⟩
       · by_cases hk : k = i - 1
         · subst hk
           rw [(g5 (i - 1) hin (.inr (Nat.le_refl _))).1, Area.h_setH hw hin hx32, ite_eq_left rfl]
           exact hx
-        · exact g6 k (by omega) (by omega)
+        · exact g6 k (by lia) (by lia)
     · cases hr
 
 /-- A closed head goes on, any other one is handed over. -/
@@ -1398,43 +1398,43 @@ theorem keep_fire (h : StR P σ.store 0 s) (hwf : σ.store.WF) {m p nf : Nat} {b
   obtain ⟨A3, σ1, hf, hr⟩ := RM.bind_ok.mp hr
   generalize hb : min (s.sb - (p + nf)) s.a = b at hf hr
   generalize hrest : s.sb - (s.a + m) = rest at h1 hf hr
-  have c1 : Area.Copied s.A (s.A.copyDown b s.sb rest) (b - rest) (s.a + m) rest := copied_dn h.base.wf (by omega) (by omega) fun _ => ⟨by omega, by omega, .inr (by omega)⟩
+  have c1 : Area.Copied s.A (s.A.copyDown b s.sb rest) (b - rest) (s.a + m) rest := copied_dn h.base.wf (by lia) (by lia) fun _ => ⟨by lia, by lia, .inr (by lia)⟩
   generalize s.A.copyDown b s.sb rest = A1 at c1 hf
   have c2 : Area.Copied A1 (if b = s.a then A1 else A1.copyUp b s.a p) b s.a p := by
     split
     · rename_i hbe; subst hbe; exact .same c1.wf _ _
-    · exact Area.copied_up p c1.wf (by omega) (by omega) (.inl (by omega))
+    · exact Area.copied_up p c1.wf (by lia) (by lia) (.inl (by lia))
   generalize (if b = s.a then A1 else A1.copyUp b s.a p) = A2 at c2 hf
-  obtain ⟨rfl, w3, rc3, nx3, k3, f3⟩ := putFields_ok hwf hf c2.wf (by omega) (by omega) h0
+  obtain ⟨rfl, w3, rc3, nx3, k3, f3⟩ := putFields_ok hwf hf c2.wf (by lia) (by lia) h0
   obtain ⟨rfl, rfl, rfl⟩ := out_ok hr
-  have m1 : ∀ {bt : Nat}, Moves P.fe bt s.sb σ.store s.A σ.store A1 := .copied c1 (by omega)
-  have m1' : ∀ {bt : Nat}, Moves P.fe bt b σ.store s.A σ.store A1 := .copied c1 (by omega)
-  have m2 : ∀ {bt : Nat}, Moves P.fe bt s.sb σ.store A1 σ.store A2 := .copied c2 (by omega)
-  have m3 : ∀ {bt : Nat}, Moves P.fe bt s.sb σ.store A2 σ.store A3 := .slots w3 rc3 nx3 fun k hk hk' => k3 k hk (by omega)
+  have m1 : ∀ {bt : Nat}, Moves P.fe bt s.sb σ.store s.A σ.store A1 := .copied c1 (by lia)
+  have m1' : ∀ {bt : Nat}, Moves P.fe bt b σ.store s.A σ.store A1 := .copied c1 (by lia)
+  have m2 : ∀ {bt : Nat}, Moves P.fe bt s.sb σ.store A1 σ.store A2 := .copied c2 (by lia)
+  have m3 : ∀ {bt : Nat}, Moves P.fe bt s.sb σ.store A2 σ.store A3 := .slots w3 rc3 nx3 fun k hk hk' => k3 k hk (by lia)
   have hnx : A3.nx = s.A.nx := nx3.trans (c2.nx.trans c1.nx)
   obtain ⟨B, hB⟩ := Option.isSome_iff_exists.mp (decodeE_isSome hwf hlive)
-  refine StR.disp hwf ⟨h.base.step ((m1.trans m2).trans m3) (Nat.le_refl _) rfl (show b - rest ≤ b by omega) (show b ≤ s.sb by omega)
-    (off_lt32 (show b + (p + nf) ≤ Area.nSlots by omega)) (Nat.le_trans (Nat.sub_le _ _) h.base.c) h.base.u,
-    ⟨⟨B, B, hB, .inl ⟨rfl, rfl⟩⟩, show σ.store.lbr body < satLbr by simp only [Area.nSlots] at g2; unfold satLbr; omega,
-      .inr (show b + σ.store.lbr body ≤ b + (p + nf) by omega), fun j hj' => ?_⟩, ⟨show b - rest ≤ b by omega, fun i i1' i2' => ?_⟩⟩
+  refine StR.disp hwf ⟨h.base.step ((m1.trans m2).trans m3) (Nat.le_refl _) rfl (show b - rest ≤ b by lia) (show b ≤ s.sb by lia)
+    (off_lt32 (show b + (p + nf) ≤ Area.nSlots by lia)) (Nat.le_trans (Nat.sub_le _ _) h.base.c) h.base.u,
+    ⟨⟨B, B, hB, .inl ⟨rfl, rfl⟩⟩, show σ.store.lbr body < satLbr by simp only [Area.nSlots] at g2; unfold satLbr; lia,
+      .inr (show b + σ.store.lbr body ≤ b + (p + nf) by lia), fun j hj' => ?_⟩, ⟨show b - rest ≤ b by lia, fun i i1' i2' => ?_⟩⟩
   · have hj : j < σ.store.lbr body := hj'
     show Sl P.fe σ.store A3 b (placeLo s.mode) A3.nx (b + (p + nf) - 1 - j)
     by_cases hjn : j < nf
-    · exact .ofClo hwf (by omega) (f3 _ (by omega) (by omega))
-    · have hs := (h.as.sl (s.a + (p + nf - 1 - j)) (by omega) (by omega)).moves (m1' (bt := 0)) (by omega) (by omega)
-      have hs2 := hs.copied c2 (b := s.sb) (by omega) (Nat.le_refl _) (m := p + nf - 1 - j) (k := b + (p + nf) - 1 - j) (by omega) (by omega) rfl (by omega)
-      obtain ⟨e1, e2⟩ := k3 (b + (p + nf) - 1 - j) (by omega) (by omega)
+    · exact .ofClo hwf (by lia) (f3 _ (by lia) (by lia))
+    · have hs := (h.as.sl (s.a + (p + nf - 1 - j)) (by lia) (by lia)).moves (m1' (bt := 0)) (by lia) (by lia)
+      have hs2 := hs.copied c2 (b := s.sb) (by lia) (Nat.le_refl _) (m := p + nf - 1 - j) (k := b + (p + nf) - 1 - j) (by lia) (by lia) rfl (by lia)
+      obtain ⟨e1, e2⟩ := k3 (b + (p + nf) - 1 - j) (by lia) (by lia)
       rw [hnx]
-      exact (hs2.at (m3 (bt := 0)) (Nat.le_refl _) (by omega) e1 e2).mono (by omega) (Nat.le_refl _) (Nat.le_refl _)
+      exact (hs2.at (m3 (bt := 0)) (Nat.le_refl _) (by lia) e1 e2).mono (by lia) (Nat.le_refl _) (Nat.le_refl _)
   · have i1 : b - rest ≤ i := i1'
     have i2 : i < b := i2'
     show Sl P.fe σ.store A3 b (placeLo s.mode) A3.nx i
-    have hs := (h.as.sl (s.a + m + (i - (b - rest))) (by omega) (by omega)).copied c1 (b := s.sb) (by omega) (Nat.le_refl _) (m := i - (b - rest)) (k := i)
-      (by omega) (by omega) rfl (by omega)
-    have hs2 := hs.at (m2 (bt := 0)) (Nat.le_refl _) (by omega) (c2.hOut i (by omega) (by omega)) (c2.pOut i (by omega) (by omega))
-    obtain ⟨e1, e2⟩ := k3 i (by omega) (by omega)
+    have hs := (h.as.sl (s.a + m + (i - (b - rest))) (by lia) (by lia)).copied c1 (b := s.sb) (by lia) (Nat.le_refl _) (m := i - (b - rest)) (k := i)
+      (by lia) (by lia) rfl (by lia)
+    have hs2 := hs.at (m2 (bt := 0)) (Nat.le_refl _) (by lia) (c2.hOut i (by lia) (by lia)) (c2.pOut i (by lia) (by lia))
+    obtain ⟨e1, e2⟩ := k3 i (by lia) (by lia)
     rw [hnx]
-    exact (hs2.at (m3 (bt := 0)) (Nat.le_refl _) (by omega) e1 e2).mono (by omega) (Nat.le_refl _) (Nat.le_refl _)
+    exact (hs2.at (m3 (bt := 0)) (Nat.le_refl _) (by lia) e1 e2).mono (by lia) (Nat.le_refl _) (Nat.le_refl _)
 
 theorem forceAll_ok (hF : FnsOK P) {lo bt hi : Nat} : ∀ {n : Nat} {A : Area} {i : Nat} {r : List Handle × Area} {σ : RState}, forceAll P A i n σ = .ok (r, σ') → σ.store.WF →
     A.Wf → (∀ k, i ≤ k → k < i + n → Sl P.fe σ.store A lo bt hi k) → Built GdS (LvS P.fe) bt A σ r.2 σ'
@@ -1446,8 +1446,8 @@ theorem forceAll_ok (hF : FnsOK P) {lo bt hi : Nat} : ∀ {n : Nat} {A : Area} {
     obtain ⟨⟨x, A1⟩, σ1, f1, hr⟩ := RM.bind_ok.mp hr
     obtain ⟨⟨xs, A2⟩, σ2, f2, hr⟩ := RM.bind_ok.mp hr
     obtain ⟨rfl, rfl⟩ := RM.pure_ok.mp hr
-    obtain ⟨hB, -⟩ := force_slot hF f1 hwf hw (hs i (Nat.le_refl _) (by omega))
-    exact hB.trans (relOK_safe P.fe) (forceAll_ok (n := n) (A := A1) (i := i + 1) (r := (xs, A2)) hF f2 hB.wf hB.awf fun k h1 h2 => (hs k (by omega) (by omega)).moves (Moves.built hB) (Nat.zero_le _) (Nat.zero_le _))
+    obtain ⟨hB, -⟩ := force_slot hF f1 hwf hw (hs i (Nat.le_refl _) (by lia))
+    exact hB.trans (relOK_safe P.fe) (forceAll_ok (n := n) (A := A1) (i := i + 1) (r := (xs, A2)) hF f2 hB.wf hB.awf fun k h1 h2 => (hs k (by lia) (by lia)).moves (Moves.built hB) (Nat.zero_le _) (Nat.zero_le _))
 
 theorem keep_recOld (hF : FnsOK P) (h : StR P σ.store 0 s) (hwf : σ.store.WF) {n us : Handle} (hv : σ.store.viewE? s.t = some (.const n us)) {c vs : Handle} {ci : CInfoH}
     {m : Nat} (hm : m ≤ s.sb - s.a) (hr : rRecOld P s c vs ci m σ = .ok ((l', s'), σ')) (hwf' : σ'.store.WF) (hlive : (σ'.store.viewE? s'.t).isSome) :
@@ -1455,12 +1455,12 @@ theorem keep_recOld (hF : FnsOK P) (h : StR P σ.store 0 s) (hwf : σ.store.WF) 
   obtain ⟨g1, g2, g3⟩ := h.le
   unfold rRecOld at hr
   obtain ⟨⟨xs, A1⟩, σ1, f1, hr⟩ := RM.bind_ok.mp hr
-  have hB := forceAll_ok hF f1 hwf h.base.wf fun k h1 h2 => h.as.sl k h1 (by omega)
+  have hB := forceAll_ok hF f1 hwf h.base.wf fun k h1 h2 => h.as.sl k h1 (by lia)
   dsimp only at hB
   obtain ⟨o, σ2, f2, hr⟩ := RM.bind_ok.mp hr
   have hx := hF.iotaRec f2 hB.wf
   have h' := (h.built (Moves.built hB)).grow hx
-  have he : Area.off (s.a + m) < 2 ^ 32 := off_lt32 (by omega)
+  have he : Area.off (s.a + m) < 2 ^ 32 := off_lt32 (by lia)
   cases o with
   | none =>
     obtain ⟨rfl, rfl, rfl⟩ := out_ok hr
@@ -1469,9 +1469,9 @@ theorem keep_recOld (hF : FnsOK P) (h : StR P σ.store 0 s) (hwf : σ.store.WF) 
   | some r =>
     dsimp only at hr
     have hb2 : Base P σ2.store { s with A := A1, t := r, e := s.a + m, a := s.a + m, c := s.c - 1 } :=
-      h'.base.step (.grow (b := s.sb) h'.base.wf (Store.Ext.refl _)) (Nat.le_refl _) rfl (show s.a + m ≤ s.sb by omega) (Nat.le_refl _) he
+      h'.base.step (.grow (b := s.sb) h'.base.wf (Store.Ext.refl _)) (Nat.le_refl _) rfl (show s.a + m ≤ s.sb by lia) (Nat.le_refl _) he
         (Nat.le_trans (Nat.sub_le _ _) h.base.c) h.base.u
-    have ha2 : As P.fe σ2.store A1 s.sb (placeLo s.mode) A1.nx s.sb (s.a + m) := ⟨by omega, fun i h1 h2 => h'.as.sl i (Nat.le_trans (Nat.le_add_right _ _) h1) h2⟩
+    have ha2 : As P.fe σ2.store A1 s.sb (placeLo s.mode) A1.nx s.sb (s.a + m) := ⟨by lia, fun i h1 h2 => h'.as.sl i (Nat.le_trans (Nat.le_add_right _ _) h1) h2⟩
     by_cases h0 : s.c = 0
     · rw [ite_eq_left h0] at hr
       obtain ⟨rfl, rfl, rfl⟩ := out_ok hr
@@ -1552,42 +1552,42 @@ theorem chainNext_live (hwf : σ.store.WF) {Q g x : Handle} (h0 : σ.store.lbr Q
     cases hv : σ.store.viewE? x with
     | none => rw [Store.decodeE.eq_def, hv] at hX; simp at hX
     | some _ => rfl
-  · have h1 : lbrPred (σ.store.lbr b) = 0 := by omega
+  · have h1 : lbrPred (σ.store.lbr b) = 0 := by lia
     have h2 : σ.store.lbr b ≤ 1 := by
       revert h1; unfold lbrPred; split
       · intro h; exact absurd h (by decide)
-      · intro h; omega
-    omega
+      · intro h; lia
+    lia
 
 /-- **One link more**: the state behind it stands as the one before. -/
 theorem keep_link (hwf : σ.store.WF) (hb : Base P σ.store s) (ha : As P.fe σ.store s.A s.sb (placeLo s.mode) s.A.nx s.sb s.a) (h1 : s.sb - s.a = 1) (h2 : 1 < s.a)
     (h3 : s.A.room = true) {g x : Handle} (hx : (σ.store.viewE? x).isSome) (hx1 : σ.store.lbr x ≤ 1) (hr : chainPush s g x σ = .ok (s', σ')) :
     Base P σ.store s' ∧ As P.fe σ.store s'.A s'.sb (placeLo s'.mode) s'.A.nx s'.sb s'.a := by
   have g3 := hb.sb
-  have hin : s.a - 1 < Area.nSlots := by omega
+  have hin : s.a - 1 < Area.nSlots := by lia
   have hp := hb.fr.place
-  have hy : Sl P.fe σ.store s.A s.a (placeLo s.mode) s.A.nx s.a := (ha.sl s.a (Nat.le_refl _) (by omega)).mono (by omega) (Nat.le_refl _) (Nat.le_refl _)
-  have he : Area.off (s.a + 1) < 2 ^ 32 := by unfold Area.off; unfold Area.nSlots at g3; omega
+  have hy : Sl P.fe σ.store s.A s.a (placeLo s.mode) s.A.nx s.a := (ha.sl s.a (Nat.le_refl _) (by lia)).mono (by lia) (Nat.le_refl _) (Nat.le_refl _)
+  have he : Area.off (s.a + 1) < 2 ^ 32 := by unfold Area.off; unfold Area.nSlots at g3; lia
   have hX : Hd P.fe σ.store s.A s.a (placeLo s.mode) s.A.nx 0 x (s.a + 1) := by
     obtain ⟨X, hd⟩ := Option.isSome_iff_exists.mp (decodeE_isSome hwf hx)
-    refine ⟨⟨X, X, hd, .inl ⟨rfl, rfl⟩⟩, by unfold satLbr; omega, by omega, fun j hj => ?_⟩
-    obtain rfl : j = 0 := by omega
+    refine ⟨⟨X, X, hd, .inl ⟨rfl, rfl⟩⟩, by unfold satLbr; lia, by lia, fun j hj => ?_⟩
+    obtain rfl : j = 0 := by lia
     exact hy
   have fin : ∀ {A' : Area}, Moves P.fe (placeLo s.mode) s.a σ.store s.A σ.store A' → Sl P.fe σ.store A' s.a (placeLo s.mode) A'.nx (s.a - 1) →
       s' = { s with t := g, e := s.a + 1, sb := s.a, a := s.a - 1, A := A' } →
       Base P σ.store s' ∧ As P.fe σ.store s'.A s'.sb (placeLo s'.mode) s'.A.nx s'.sb s'.a := fun {A'} m hs e => by
     subst e
-    refine ⟨hb.step m (by omega) rfl (Nat.sub_le _ _) (by show s.a ≤ s.sb; omega) he hb.c hb.u, ⟨Nat.sub_le _ _, fun i i1 i2 => ?_⟩⟩
+    refine ⟨hb.step m (by lia) rfl (Nat.sub_le _ _) (by show s.a ≤ s.sb; lia) he hb.c hb.u, ⟨Nat.sub_le _ _, fun i i1 i2 => ?_⟩⟩
     have i1 : s.a - 1 ≤ i := i1
     have i2 : i < s.a := i2
-    obtain rfl : i = s.a - 1 := by omega
+    obtain rfl : i = s.a - 1 := by lia
     exact hs
   rcases chainPush_cases hr with ⟨h0, e⟩ | ⟨j, hv, e⟩ | e
   · have hc : Clo σ.store x := .ofRange hwf hx h0
-    exact fin (.setH hb.wf hin (by omega) (hX.lt32 hwf)) (.node hwf hb.wf hin hc) e
-  · have m : Moves P.fe (placeLo s.mode) s.a σ.store s.A σ.store (s.A.copy (s.a - 1) s.a) := .copy hb.wf hin (by omega)
+    exact fin (.setH hb.wf hin (by lia) (hX.lt32 hwf)) (.node hwf hb.wf hin hc) e
+  · have m : Moves P.fe (placeLo s.mode) s.a σ.store s.A σ.store (s.A.copy (s.a - 1) s.a) := .copy hb.wf hin (by lia)
     exact fin m (.at m (Nat.le_refl _) hin (by rw [Area.h_copy hb.wf hin hin, ite_eq_left rfl]) (by rw [Area.p_copy hb.wf hin, ite_eq_left rfl]) hy) e
-  · exact fin (.pushRec hb.wf h3 hin (by omega) (hX.lt32 hwf) he (by decide) hp) (.pushRec hwf hb.wf h3 hin (by omega) he hp hX) e
+  · exact fin (.pushRec hb.wf h3 hin (by lia) (hX.lt32 hwf) he (by decide) hp) (.pushRec hwf hb.wf h3 hin (by lia) he hp hX) e
 
 /-- **A chain**: its end stands. -/
 theorem keep_chain (hwf : σ.store.WF) {c : Nat} {r : Next} (h : ChainTo P σ c s r) (hb : Base P σ.store s) (hc : c ≤ 4096) (h0 : σ.store.lbr s.t = 0)
@@ -1597,12 +1597,12 @@ theorem keep_chain (hwf : σ.store.WF) {c : Nat} {r : Next} (h : ChainTo P σ c 
     exact Base.safe ⟨hb.wf, hb.a, hb.sb, hb.e, Nat.zero_le _, hb.u, hb.want, hb.fr, hb.run0⟩
       ⟨decodeE_isSome hwf hlive, (ha.mono (Nat.zero_le _) (Nat.le_refl _) (Nat.le_refl _)).argsR rfl⟩
   | @stay c s =>
-    exact StR.disp hwf ⟨⟨hb.wf, hb.a, hb.sb, hb.e, by show c ≤ 4096; omega, hb.u, hb.want, hb.fr, hb.run0⟩, Clo.hd (.ofRange hwf hlive h0), ha⟩
+    exact StR.disp hwf ⟨⟨hb.wf, hb.a, hb.sb, hb.e, by show c ≤ 4096; lia, hb.u, hb.want, hb.fr, hb.run0⟩, Clo.hd (.ofRange hwf hlive h0), ha⟩
   | link h1 h2 h3 h4 h5 _ ih =>
     obtain ⟨-, g2, g3, g4⟩ := chainNext_live hwf h0 h4
     obtain ⟨k1, k2⟩ := keep_link hwf hb ha h1 h2 h3 g3 g4 h5
     obtain ⟨-, A', rfl⟩ := chainPush_read h5
-    exact ih k1 (by omega) g2 k2 hlive
+    exact ih k1 (by lia) g2 k2 hlive
 
 /-- **A hit**: the kept form in the place of the recursor and its arguments. -/
 theorem keep_hotHit (h : StR P σ.store 0 s) (hwf : σ.store.WF) {m : Nat} {p : Handle} (hm : m ≤ s.sb - s.a) (hr : rHotHit P s m p σ = .ok (some (l', s'), σ'))
@@ -1611,8 +1611,8 @@ theorem keep_hotHit (h : StR P σ.store 0 s) (hwf : σ.store.WF) {m : Nat} {p : 
   obtain ⟨rfl, h1⟩ := rHotHit_ok hr
   obtain ⟨q, -, -, -, h0, -, e⟩ := h1 _ rfl
   have hb : Base P σ'.store { s with t := q, a := s.a + m } :=
-    h.base.step (.grow (b := s.sb) h.base.wf (Store.Ext.refl _)) (Nat.le_refl _) rfl (show s.a + m ≤ s.sb by omega) (Nat.le_refl _) g3 h.base.c h.base.u
-  have ha : As P.fe σ'.store s.A s.sb (placeLo s.mode) s.A.nx s.sb (s.a + m) := ⟨by omega, fun i h1 h2 => h.as.sl i (Nat.le_trans (Nat.le_add_right _ _) h1) h2⟩
+    h.base.step (.grow (b := s.sb) h.base.wf (Store.Ext.refl _)) (Nat.le_refl _) rfl (show s.a + m ≤ s.sb by lia) (Nat.le_refl _) g3 h.base.c h.base.u
+  have ha : As P.fe σ'.store s.A s.sb (placeLo s.mode) s.A.nx s.sb (s.a + m) := ⟨by lia, fun i h1 h2 => h.as.sl i (Nat.le_trans (Nat.le_add_right _ _) h1) h2⟩
   exact keep_chain hwf (rChain_to e).2 hb h.base.c h0 ha hlive
 
 /-- The recursor's own way. -/
@@ -1623,7 +1623,7 @@ theorem keep_recY (hF : FnsOK P) (h : StR P σ.store 0 s) (hwf : σ.store.WF) {n
   unfold rRecY at hr
   dsimp only at hr
   obtain ⟨⟨x, A1⟩, σ1, f1, hr⟩ := RM.bind_ok.mp hr
-  obtain ⟨hB, -⟩ := force_slot hF f1 hwf h.base.wf (h.as.sl (s.a + mI) (by omega) (by omega))
+  obtain ⟨hB, -⟩ := force_slot hF f1 hwf h.base.wf (h.as.sl (s.a + mI) (by lia) (by lia))
   dsimp only at hr hB
   obtain ⟨o, σ2, f2, hr⟩ := RM.bind_ok.mp hr
   obtain ⟨hx, w2⟩ := hF.iota f2 hB.wf
@@ -1631,15 +1631,15 @@ theorem keep_recY (hF : FnsOK P) (h : StR P σ.store 0 s) (hwf : σ.store.WF) {n
   have hvx : σ2.store.viewE? s.t = some (.const n us) := viewE_grow hx (viewE_grow (Moves.built hB (b := 0)).ext hv)
   cases o with
   | no => obtain ⟨rfl, rfl, rfl⟩ := out_ok hr; exact h'.stop w2
-  | ask => exact keep_recOld hF h' w2 hvx (show mI + 1 ≤ s.sb - s.a by omega) hr hwf' hlive
+  | ask => exact keep_recOld hF h' w2 hvx (show mI + 1 ≤ s.sb - s.a by lia) hr hwf' hlive
   | fire body major nf =>
     dsimp only at hr
     rw [bind_lbrM] at hr
     by_cases h3 : σ2.store.lbr major = 0
     · rw [ite_eq_right (by simpa using h3)] at hr
-      exact keep_fire h' w2 (show mI + 1 ≤ s.sb - s.a by omega) (Nat.min_le_right _ _) h3 hr hlive
+      exact keep_fire h' w2 (show mI + 1 ≤ s.sb - s.a by lia) (Nat.min_le_right _ _) h3 hr hlive
     · rw [ite_eq_left h3] at hr
-      exact keep_recOld hF h' w2 hvx (show mI + 1 ≤ s.sb - s.a by omega) hr hwf' hlive
+      exact keep_recOld hF h' w2 hvx (show mI + 1 ≤ s.sb - s.a by lia) hr hwf' hlive
 
 theorem keep_rec (hF : FnsOK P) (h : StR P σ.store 0 s) (hwf : σ.store.WF)
     (hr : rRecr P s σ = .ok ((l', s'), σ')) (hwf' : σ'.store.WF) (hlive : (σ'.store.viewE? s'.t).isSome) : Safe P σ'.store l' s' := by
@@ -1665,7 +1665,7 @@ theorem keep_rec (hF : FnsOK P) (h : StR P σ.store 0 s) (hwf : σ.store.WF)
         | some r =>
           obtain ⟨rfl, rfl, rfl⟩ := out_ok hr
           obtain ⟨-, p, f2⟩ := rHot_some f1
-          exact keep_hotHit h hwf (show mI + 1 ≤ s.sb - s.a by omega) f2 hlive
+          exact keep_hotHit h hwf (show mI + 1 ≤ s.sb - s.a by lia) f2 hlive
         | none =>
           obtain ⟨hx, w1⟩ := rHot_ok hF f1 hwf
           exact keep_recY hF (h.grow hx) w1 (viewE_grow hx hv) h2 hr hwf' hlive
@@ -1679,10 +1679,10 @@ theorem keep_rec (hF : FnsOK P) (h : StR P σ.store 0 s) (hwf : σ.store.WF)
 theorem keep_round (hwf : σ.store.WF) (hw : s.A.Wf) (hc : Clo σ.store s.t) (hm : s.mode = 0) (h0 : s.e0 ≠ 0 → (σ.store.viewE? s.e0).isSome) :
     Safe P σ.store .disp (rRound s) := by
   have hnx : ({ s.A with nx := Area.recLo } : Area).Wf := ⟨hw.hp, hw.rc, Nat.le_refl _, show Area.recLo ≤ Area.recHi + 16 by decide, show Area.recLo % 16 = 0 by decide⟩
-  refine StR.disp hwf ⟨⟨hnx, Nat.le_refl _, Nat.le_refl _, show Area.off Area.nSlots < 2 ^ 32 by decide, Nat.le_refl _, Nat.le_refl _, fun h => ?_, .none (show s.mode ≤ 1 by omega), h0⟩, hc.hd,
+  refine StR.disp hwf ⟨⟨hnx, Nat.le_refl _, Nat.le_refl _, show Area.off Area.nSlots < 2 ^ 32 by decide, Nat.le_refl _, Nat.le_refl _, fun h => ?_, .none (show s.mode ≤ 1 by lia), h0⟩, hc.hd,
     ⟨Nat.le_refl _, fun i h1 h2 => absurd (Nat.lt_of_le_of_lt h1 h2) (Nat.lt_irrefl _)⟩⟩
   have h' : s.mode = 1 := h
-  omega
+  lia
 
 theorem mkApp_ok (hwf : σ.store.WF) {t x r : Handle} (ht : (σ.store.decodeE t).isSome) (hx : Clo σ.store x) (hr : Red.mkApp t x σ = .ok (r, σ')) :
     σ'.store.WF ∧ σ.store.Ext σ'.store ∧ (σ'.store.decodeE r).isSome ∧ (σ.store.lbr t = 0 → Clo σ'.store r) := by
@@ -1712,7 +1712,7 @@ theorem keep_give (hF : FnsOK P) (hwf : σ.store.WF) (hb : Base P σ.store s) (h
   rw [ite_eq_right h1] at hr
   have := hb.a
   obtain ⟨⟨x, A1⟩, σ1, f1, hr⟩ := RM.bind_ok.mp hr
-  obtain ⟨hB, hc⟩ := force_slot hF f1 hwf hb.wf (ha.sl s.a (Nat.le_refl _) (by omega))
+  obtain ⟨hB, hc⟩ := force_slot hF f1 hwf hb.wf (ha.sl s.a (Nat.le_refl _) (by lia))
   dsimp only at hr hB hc
   obtain ⟨t, σ2, f2, hr⟩ := RM.bind_ok.mp hr
   obtain ⟨rfl, rfl⟩ := RM.pure_ok.mp hr
@@ -1721,7 +1721,7 @@ theorem keep_give (hF : FnsOK P) (hwf : σ.store.WF) (hb : Base P σ.store s) (h
   have hT1 := decodeE_ext m.ext hT
   obtain ⟨w2, hx, hd, hcl⟩ := mkApp_ok hB.wf (by rw [hT1]; rfl) hc f2
   have m2 : Moves P.fe (placeLo s.mode) 0 σ.store s.A σ'.store A1 := m.trans (.grow hB.awf hx)
-  refine ⟨w2, hb.step m2 (Nat.zero_le _) rfl (show s.a + 1 ≤ s.sb by omega) (Nat.le_refl _) hb.e hb.c hb.u, hd, ⟨show s.a + 1 ≤ s.sb by omega, fun i h1 h2 => ?_⟩,
+  refine ⟨w2, hb.step m2 (Nat.zero_le _) rfl (show s.a + 1 ≤ s.sb by lia) (Nat.le_refl _) hb.e hb.c hb.u, hd, ⟨show s.a + 1 ≤ s.sb by lia, fun i h1 h2 => ?_⟩,
     fun h0 => hcl (by rw [lbr_ext m.ext hT]; exact h0)⟩
   exact ((ha.sl i (Nat.le_trans (Nat.le_succ _) h1) h2).moves m2 (Nat.zero_le _) (Nat.zero_le _)).mono (Nat.le_refl _) (Nat.le_refl _) m2.nx
 
@@ -1766,21 +1766,21 @@ theorem TabOK.grow {fe : EnvV} {st st' : Store} (h : TabOK fe st) (hx : st.Ext s
 theorem Moves.levels {fe : EnvV} {st st' : Store} {A : Area} {bt o : Nat} {v : Handle} {T T' : Expr} (hw : A.Wf) (hx : st.Ext st') (hm : A.Made o) (hbt : bt ≤ o)
     (h1 : st.decodeE (A.rt o) = some T) (h2 : LvS fe st (A.rl o) T T') (hv : st'.decodeE v = some T') (hs : st'.lbr v < satLbr) (hv32 : v < 2 ^ 32) :
     Moves fe bt 0 st A st' ((A.setR o 0 v).setR o 3 0) := by
-  have hle : o ≤ Area.recHi := by have := hm.hi; have := hw.hi; omega
+  have hle : o ≤ Area.recHi := by have := hm.hi; have := hw.hi; lia
   have w1 := hw.setR o 0 v
   have key : ∀ o' k, Area.recLo ≤ o' → o' % 16 = 0 → k < 4 → ((A.setR o 0 v).setR o 3 0).r o' k = if o = o' ∧ 3 = k then 0 else if o = o' ∧ 0 = k then v else A.r o' k := by
     intro o' k g1 g2 g3
-    rw [Area.r_setR w1 hm.lo hle hm.al g1 g2 (by omega) g3 (by decide), Area.r_setR hw hm.lo hle hm.al g1 g2 (by omega) g3 hv32]
+    rw [Area.r_setR w1 hm.lo hle hm.al g1 g2 (by lia) g3 (by decide), Area.r_setR hw hm.lo hle hm.al g1 g2 (by lia) g3 hv32]
   have mk : ∀ {lo bt' o1 e : Nat} {T1 T1' : Expr} {V : List Expr}, A.Made o1 → st.decodeE (A.rt o1) = some T1 → st.lbr (A.rt o1) < satLbr →
       LvS fe st (A.rl o1) T1 T1' → A.rtop o1 = Area.off e → GdS V.length T1' → (A.rh o1 ≠ 0 → st.decodeE (A.rh o1) = some (T1'.instantiateList V)) →
       EnvR GdS (LvS fe) st' ((A.setR o 0 v).setR o 3 0) lo bt' o1 e V → RecR GdS (LvS fe) st' ((A.setR o 0 v).setR o 3 0) lo bt' o1 (T1'.instantiateList V) := by
     intro lo bt' o1 e T1 T1' V hm1 g1 gs g2 g3 hg hb ih
     have k0 : ((A.setR o 0 v).setR o 3 0).rt o1 = if o = o1 then v else A.rt o1 := by
-      unfold Area.rt; rw [key o1 0 hm1.lo hm1.al (by omega)]; simp
-    have k1 : ((A.setR o 0 v).setR o 3 0).rtop o1 = A.rtop o1 := by unfold Area.rtop; rw [key o1 1 hm1.lo hm1.al (by omega)]; simp
-    have k2 : ((A.setR o 0 v).setR o 3 0).rh o1 = A.rh o1 := by unfold Area.rh; rw [key o1 2 hm1.lo hm1.al (by omega)]; simp
+      unfold Area.rt; rw [key o1 0 hm1.lo hm1.al (by lia)]; simp
+    have k1 : ((A.setR o 0 v).setR o 3 0).rtop o1 = A.rtop o1 := by unfold Area.rtop; rw [key o1 1 hm1.lo hm1.al (by lia)]; simp
+    have k2 : ((A.setR o 0 v).setR o 3 0).rh o1 = A.rh o1 := by unfold Area.rh; rw [key o1 2 hm1.lo hm1.al (by lia)]; simp
     have k3 : ((A.setR o 0 v).setR o 3 0).rl o1 = if o = o1 then 0 else A.rl o1 := by
-      unfold Area.rl; rw [key o1 3 hm1.lo hm1.al (by omega)]; simp
+      unfold Area.rl; rw [key o1 3 hm1.lo hm1.al (by lia)]; simp
     have hb' : ((A.setR o 0 v).setR o 3 0).rh o1 ≠ 0 → st'.decodeE (((A.setR o 0 v).setR o 3 0).rh o1) = some (T1'.instantiateList V) := by
       rw [k2]; exact fun h0 => decodeE_ext hx (hb h0)
     have hmade : ((A.setR o 0 v).setR o 3 0).Made o1 := ⟨hm1.lo, hm1.hi, hm1.al⟩
@@ -1812,7 +1812,7 @@ theorem Moves.levels {fe : EnvV} {st st' : Store} {A : Area} {bt o : Nat} {v : H
       nd (fun {hi i X} hn h0 hq hp hr ih => rd (lo := lo) (bt' := bt') (hi := hi) (i := i) (X := X) hn h0 hq hp hr ih)
       (fun hm h1 h0 h2 h3 _ hg hb ih => mk hm h1 h0 h2 h3 hg hb ih) .nil
       (fun he hl _ _ ih ihE => .cons he hl ih ihE) h
-  · rw [key o' k g1 g2 g4, ite_eq_right (by omega), ite_eq_right (by omega)]
+  · rw [key o' k g1 g2 g4, ite_eq_right (by lia), ite_eq_right (by lia)]
 
 theorem followVar_ok (hF : FnsOK P) (s₀ : Handle) (e₀ : Nat) : ∀ (A : Area) (x : Handle) (e : Nat) (σ : RState) (v : Area × Handle × Nat × Bool) (σ' : RState),
     followVar P A s₀ e₀ x e σ = .ok (v, σ') → ∀ (lo bt hi : Nat), σ.store.WF → A.Wf → TabOK P.fe σ.store → Hd P.fe σ.store A lo bt hi 0 s₀ e₀ → Area.off e₀ < 2 ^ 32 →
@@ -1829,7 +1829,7 @@ theorem followVar_ok (hF : FnsOK P) (s₀ : Handle) (e₀ : Nat) : ∀ (A : Area
   split at hr
   · rename_i j
     have hl := lbr_bvar hwf hvx hx.sat
-    obtain ⟨X, hs⟩ := hx.sl j (by omega)
+    obtain ⟨X, hs⟩ := hx.sl j (by lia)
     dsimp only at hr
     cases hs with
     | node hi' g0 g1 gg =>
@@ -1881,9 +1881,9 @@ theorem spine_part {st : Store} (hwf : st.WF) : ∀ {y : Handle} {acc args : Lis
       · rename_i hlt
         rcases ih g hlt h (by rw [hF]; rfl) f hf with h1 | ⟨h1, h2⟩
         · rcases List.mem_cons.mp h1 with rfl | h1
-          · exact .inr ⟨by rw [hX]; rfl, by omega⟩
+          · exact .inr ⟨by rw [hX]; rfl, by lia⟩
           · exact .inl h1
-        · exact .inr ⟨h1, by omega⟩
+        · exact .inr ⟨h1, by lia⟩
       · cases h
     · cases h; exact .inl hf
     · cases h
@@ -1903,7 +1903,7 @@ theorem ctorField_ok {fe : EnvV} {S c us : Handle} {i n : Nat} {o : Option Nat} 
       obtain ⟨rfl, h⟩ := RM.pure_ok.mp hr
       refine ⟨h.symm, fun j hj => ?_⟩
       have := Option.some.inj hj
-      omega
+      lia
     · obtain ⟨rfl, h⟩ := RM.pure_ok.mp hr
       exact ⟨h.symm, fun j hj => by cases hj⟩
   · obtain ⟨rfl, h⟩ := RM.pure_ok.mp hr
@@ -1918,7 +1918,7 @@ theorem keep_build (hF : FnsOK P) (h : StR P σ.store 0 s) (hwf : σ.store.WF) (
     Safe P σ'.store .pk { s with A := v.2, t := v.1 } := by
   obtain ⟨T, T', h1, -⟩ := h.hd.dec
   obtain ⟨V, hl, hV⟩ := env_of_slots h.hd.top h.hd.sl
-  have hg : GdS V.length T := (gdS_iff hwf h1 h.hd.sat).mpr (by omega)
+  have hg : GdS V.length T := (gdS_iff hwf h1 h.hd.sat).mpr (by lia)
   obtain ⟨hB, hd⟩ := hF.inst hr hwf h.base.wf h1 h.hd.sat hV hg
   have hc : Clo σ'.store v.1 := .ofDec hB.wf hd ((relOK_safe P.fe).inst V T (hV.good (relOK_safe P.fe).inst) hg)
   obtain ⟨-, N, X, -, -, rfl⟩ := dE_proj hv h1
@@ -2055,25 +2055,25 @@ theorem r_newFrame {A : Area} (hw : A.Wf) (hr : A.room = true) {mode K a sb : Na
   have w1 := hw.setR A.nx 0 mode
   have w2 := w1.setR A.nx 1 K
   have w3 := w2.setR A.nx 2 (Area.off a)
-  rw [Area.r_setR w3 hw.lo hh hw.al hlo.1 hlo.2 (by omega) hk (off_lt32 hb), Area.r_setR w2 hw.lo hh hw.al hlo.1 hlo.2 (by omega) hk (off_lt32 ha),
-    Area.r_setR w1 hw.lo hh hw.al hlo.1 hlo.2 (by omega) hk hK, Area.r_setR hw hw.lo hh hw.al hlo.1 hlo.2 (by omega) hk hm]
+  rw [Area.r_setR w3 hw.lo hh hw.al hlo.1 hlo.2 (by lia) hk (off_lt32 hb), Area.r_setR w2 hw.lo hh hw.al hlo.1 hlo.2 (by lia) hk (off_lt32 ha),
+    Area.r_setR w1 hw.lo hh hw.al hlo.1 hlo.2 (by lia) hk hK, Area.r_setR hw hw.lo hh hw.al hlo.1 hlo.2 (by lia) hk hm]
 
 theorem Moves.frame {fe : EnvV} {st : Store} {A : Area} {bt : Nat} (hw : A.Wf) (hr : A.room = true) {mode K a sb : Nat} (hm : mode < 2 ^ 32) (hK : K < 2 ^ 32)
     (ha : a ≤ Area.nSlots) (hb : sb ≤ Area.nSlots) (hbt : bt ≤ A.nx) : Moves fe bt 0 st A st (A.newFrame mode K a sb) := by
   have hh : A.nx ≤ Area.recHi := by simpa [Area.room] using hr
   have hl := hw.lo; have hal := hw.al
   have w := (((hw.setR A.nx 0 mode).setR A.nx 1 K).setR A.nx 2 (Area.off a)).setR A.nx 3 (Area.off sb)
-  have hwf : (A.newFrame mode K a sb).Wf := ⟨w.hp, w.rc, show Area.recLo ≤ A.nx + 16 by omega, show A.nx + 16 ≤ Area.recHi + 16 by omega, show (A.nx + 16) % 16 = 0 by omega⟩
+  have hwf : (A.newFrame mode K a sb).Wf := ⟨w.hp, w.rc, show Area.recLo ≤ A.nx + 16 by lia, show A.nx + 16 ≤ Area.recHi + 16 by lia, show (A.nx + 16) % 16 = 0 by lia⟩
   have hw' : ∀ {o k : Nat}, A.Made o → k < 4 → (A.newFrame mode K a sb).r o k = A.r o k := fun {o k} ho hk => by
     have := ho.lt
-    rw [r_newFrame hw hr hm hK ha hb (.inl ho) hk, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
-  refine .ofKeep (Store.Ext.refl _) hwf (Nat.le_add_right _ _) (fun lo _ => ?_) (fun o k h1 h2 h3 h4 => hw' ⟨h1, by omega, h2⟩ h4)
-  exact { ext := Store.Ext.refl _, made := fun h => ⟨h.lo, by have := h.hi; show _ ≤ A.nx + 16; omega, h.al⟩, rt := fun h => hw' h (by omega), rtop := fun h => hw' h (by omega),
-          rl := fun h => hw' h (by omega), rh := fun h => .inl (hw' (by cases h; assumption) (by omega)), h := fun _ _ => .inl rfl, p := fun _ _ _ _ => rfl }
+    rw [r_newFrame hw hr hm hK ha hb (.inl ho) hk, ite_eq_right (by lia), ite_eq_right (by lia), ite_eq_right (by lia), ite_eq_right (by lia)]
+  refine .ofKeep (Store.Ext.refl _) hwf (Nat.le_add_right _ _) (fun lo _ => ?_) (fun o k h1 h2 h3 h4 => hw' ⟨h1, by lia, h2⟩ h4)
+  exact { ext := Store.Ext.refl _, made := fun h => ⟨h.lo, by have := h.hi; show _ ≤ A.nx + 16; lia, h.al⟩, rt := fun h => hw' h (by lia), rtop := fun h => hw' h (by lia),
+          rl := fun h => hw' h (by lia), rh := fun h => .inl (hw' (by cases h; assumption) (by lia)), h := fun _ _ => .inl rfl, p := fun _ _ _ _ => rfl }
 
 theorem FrR.lt {fe : EnvV} {st : Store} {A : Area} {b mode : Nat} (h : FrR fe st A b mode) (hw : A.Wf) : mode < A.nx := by
   cases h with
-  | none h => have := hw.lo; simp only [Area.recLo] at this; omega
+  | none h => have := hw.lo; simp only [Area.recLo] at this; lia
   | frame h1 h2 => exact h2.lt
 
 theorem keep_pk (h : StR P σ.store 0 s) (hwf : σ.store.WF) (h0 : σ.store.lbr s.t = 0) (hm : s.mode ≠ 1) (hr : rPk P s σ = .ok ((l', s'), σ'))
@@ -2117,33 +2117,33 @@ theorem keep_pk (h : StR P σ.store 0 s) (hwf : σ.store.WF) (h0 : σ.store.lbr 
           have h' := h.grow hx
           have hv' := viewE_grow hx hv
           have hK := h'.hd.lt32 hwf'
-          have hnx : s.A.nx < 2 ^ 32 := by have := h.base.wf.hi; simp only [Area.recHi] at this; omega
+          have hnx : s.A.nx < 2 ^ 32 := by have := h.base.wf.hi; simp only [Area.recHi] at this; lia
           have hmo := h'.base.fr.lt h.base.wf
-          have ha1 : s.a ≤ Area.nSlots := by omega
+          have ha1 : s.a ≤ Area.nSlots := by lia
           have hlo := h.base.wf.lo
           have hc : Clo σ1.store s.t := by
             refine h'.hd.clo hwf' ?_
             obtain ⟨T, hT⟩ := Option.isSome_iff_exists.mp h.hd.some
             rw [lbr_ext hx hT]; exact h0
           have m : ∀ {bt : Nat}, bt ≤ s.A.nx → Moves P.fe bt 0 σ1.store s.A σ1.store (s.A.newFrame s.mode s.t s.a s.sb) :=
-            fun hb => .frame h.base.wf hroom (by omega) hK ha1 g2 hb
+            fun hb => .frame h.base.wf hroom (by lia) hK ha1 g2 hb
           have hw := (m (Nat.zero_le _)).wf
           have rw' : ∀ k, k < 4 → (s.A.newFrame s.mode s.t s.a s.sb).r s.A.nx k = if 3 = k then Area.off s.sb else if 2 = k then Area.off s.a else if 1 = k then s.t else if 0 = k then s.mode
-              else s.A.r s.A.nx k := fun k hk => by rw [r_newFrame h.base.wf hroom (by omega) hK ha1 g2 (.inr rfl) hk]; simp only [true_and]
-          have e0 : (s.A.newFrame s.mode s.t s.a s.sb).fMode s.A.nx = s.mode := by unfold Area.fMode; rw [rw' 0 (by omega)]; rfl
-          have e1 : (s.A.newFrame s.mode s.t s.a s.sb).fK s.A.nx = s.t := by unfold Area.fK; rw [rw' 1 (by omega)]; rfl
-          have e2 : (s.A.newFrame s.mode s.t s.a s.sb).r s.A.nx 2 = Area.off s.a := by rw [rw' 2 (by omega)]; rfl
-          have e3 : (s.A.newFrame s.mode s.t s.a s.sb).r s.A.nx 3 = Area.off s.sb := by rw [rw' 3 (by omega)]; rfl
+              else s.A.r s.A.nx k := fun k hk => by rw [r_newFrame h.base.wf hroom (by lia) hK ha1 g2 (.inr rfl) hk]; simp only [true_and]
+          have e0 : (s.A.newFrame s.mode s.t s.a s.sb).fMode s.A.nx = s.mode := by unfold Area.fMode; rw [rw' 0 (by lia)]; rfl
+          have e1 : (s.A.newFrame s.mode s.t s.a s.sb).fK s.A.nx = s.t := by unfold Area.fK; rw [rw' 1 (by lia)]; rfl
+          have e2 : (s.A.newFrame s.mode s.t s.a s.sb).r s.A.nx 2 = Area.off s.a := by rw [rw' 2 (by lia)]; rfl
+          have e3 : (s.A.newFrame s.mode s.t s.a s.sb).r s.A.nx 3 = Area.off s.sb := by rw [rw' 3 (by lia)]; rfl
           obtain ⟨X, hX⟩ := (h'.as.moves (m (Nat.zero_le _)) (Nat.zero_le _) (Nat.zero_le _)).argsR rfl
           have hfr : FrR P.fe σ1.store (s.A.newFrame s.mode s.t s.a s.sb) s.a s.A.nx := by
-            refine .frame (by simp only [Area.recLo] at hlo; omega) ⟨h.base.wf.lo, Nat.le_refl _, h.base.wf.al⟩ (by rw [e1]; exact hc) (by rw [e1]; exact hv') e2 e3 (Nat.le_refl _) g1 g2
+            refine .frame (by simp only [Area.recLo] at hlo; lia) ⟨h.base.wf.lo, Nat.le_refl _, h.base.wf.al⟩ (by rw [e1]; exact hc) (by rw [e1]; exact hv') e2 e3 (Nat.le_refl _) g1 g2
               (by rw [e0]; exact hX) (by rw [e0]; exact hmo) (by rw [e0]; exact hm) ?_
             rw [e0]
             exact h'.base.fr.moves (m h'.base.fr.place) (Nat.zero_le _) (Nat.le_refl _)
           have hb : Base P σ1.store { s with A := s.A.newFrame s.mode s.t s.a s.sb, mode := s.A.nx, sb := s.a, t := x, c := s.c - 1 } :=
             ⟨hw, Nat.le_refl _, ha1, g3, Nat.le_trans (Nat.sub_le _ _) h.base.c, h.base.u, fun h1 => by
               have h1' : s.A.nx = 1 := h1
-              simp only [Area.recLo] at hlo; omega, hfr, h'.base.run0⟩
+              simp only [Area.recLo] at hlo; lia, hfr, h'.base.run0⟩
           exact StR.disp hwf' ⟨hb, Clo.hd (.ofRange hwf' hlive (by rw [← lbr_proj hwf' hv']; exact hc.lbr)),
             ⟨Nat.le_refl _, fun i h1 h2 => absurd (Nat.lt_of_le_of_lt h1 h2) (Nat.lt_irrefl _)⟩⟩
         · rw [ite_eq_left h1] at hr
@@ -2159,7 +2159,7 @@ theorem SlotR.cut {fe : EnvV} {st : Store} {A : Area} {lo bt hi i q : Nat} {X : 
   SlotR.rec (Gd := GdS) (Lv := LvS fe) (st := st) (A := A) (lo := lo) (bt := bt) (motive_1 := fun hi i X _ => hi ≤ q → SlotR GdS (LvS fe) st { A with nx := q } lo bt hi i X)
     (motive_2 := fun o X _ => o < q → RecR GdS (LvS fe) st { A with nx := q } lo bt o X) (motive_3 := fun hi e V _ => hi ≤ q → EnvR GdS (LvS fe) st { A with nx := q } lo bt hi e V)
     (fun hn h0 h1 hg _ => .node hn h0 h1 hg) (fun hn h0 hq' hp _ ih hh => .rcd hn h0 hq' hp (ih (Nat.lt_of_lt_of_le hp hh)))
-    (fun hm h1 h0 h2 h3 _ hg hb ih ho => .mk ⟨hm.lo, by have := hm.al; show _ + 16 ≤ q; omega, hm.al⟩ h1 h0 h2 h3 (ih (Nat.le_of_lt ho)) hg hb) (fun _ => .nil)
+    (fun hm h1 h0 h2 h3 _ hg hb ih ho => .mk ⟨hm.lo, by have := hm.al; show _ + 16 ≤ q; lia, hm.al⟩ h1 h0 h2 h3 (ih (Nat.le_of_lt ho)) hg hb) (fun _ => .nil)
     (fun he hl _ _ ih ihE hh => .cons he hl (ih hh) (ihE hh)) h hh
 
 theorem As.cut {fe : EnvV} {st : Store} {A : Area} {lo bt hi sb a q : Nat} (hq : q % 16 = 0) (h : As fe st A lo bt hi sb a) (hh : hi ≤ q) :
@@ -2171,29 +2171,29 @@ theorem FrR.cut {fe : EnvV} {st : Store} {A : Area} {b mode q : Nat} (h : FrR fe
   induction h with
   | none h => exact .none h
   | @frame b o S i x af sbf V h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 ih =>
-    have ho : o < q := by omega
+    have ho : o < q := by lia
     obtain ⟨X, hX⟩ := ((As.of_argsR h10).cut hq (Nat.le_of_lt ho)).argsR rfl
-    exact .frame h1 ⟨h2.lo, by have := h2.al; show o + 16 ≤ q; omega, h2.al⟩ h3 h4 h5 h6 h7 h8 h9 hX h11 h12 (ih (.inl (by omega)))
+    exact .frame h1 ⟨h2.lo, by have := h2.al; show o + 16 ≤ q; lia, h2.al⟩ h3 h4 h5 h6 h7 h8 h9 hX h11 h12 (ih (.inl (by lia)))
 
 theorem FrR.inv {fe : EnvV} {st : Store} {A : Area} {b mode : Nat} (h : FrR fe st A b mode) (hm : 1 < mode) :
     A.Made mode ∧ Clo st (A.fK mode) ∧ (∃ S i x, st.viewE? (A.fK mode) = some (.proj S i x)) ∧ b ≤ A.fA mode ∧ A.fA mode ≤ A.fSB mode ∧ A.fSB mode ≤ Area.nSlots ∧
       As fe st A (A.fSB mode) (placeLo (A.fMode mode)) mode (A.fSB mode) (A.fA mode) ∧ A.fMode mode < mode ∧ A.fMode mode ≠ 1 ∧ FrR fe st A (A.fSB mode) (A.fMode mode) := by
   cases h with
-  | none h => omega
+  | none h => lia
   | @frame b o S i x af sbf V h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 =>
     have e1 : A.fA mode = af := by unfold Area.fA; rw [h5, Area.ix_off]
     have e2 : A.fSB mode = sbf := by unfold Area.fSB; rw [h6, Area.ix_off]
     rw [e1, e2]
     exact ⟨h2, h3, ⟨S, i, x, h4⟩, h7, h8, h9, .of_argsR h10, h11, h12, h13⟩
 
-theorem placeLo_lt {m o : Nat} (h : m < o) (hm : m % 16 = 0 ∨ m ≤ 1) (ho : o % 16 = 0) : placeLo m ≤ o := by unfold placeLo; split <;> omega
+theorem placeLo_lt {m o : Nat} (h : m < o) (hm : m % 16 = 0 ∨ m ≤ 1) (ho : o % 16 = 0) : placeLo m ≤ o := by unfold placeLo; split <;> lia
 
 /-- **The waiting state again.** -/
 theorem keep_unframe {st : Store} (hb : Base P st s) (hm : 1 < s.mode) (t : Handle) :
     Base P st (unframe s t) ∧ As P.fe st (unframe s t).A (unframe s t).sb (placeLo (unframe s t).mode) (unframe s t).A.nx (unframe s t).sb (unframe s t).a := by
   obtain ⟨h1, h2, -, h4, h5, h6, h7, h8, h9, h10⟩ := hb.fr.inv hm
   have hal := h1.al
-  exact ⟨⟨⟨hb.wf.hp, hb.wf.rc, h1.lo, show s.mode ≤ Area.recHi + 16 by have := h1.hi; have := hb.wf.hi; omega, hal⟩, h5, h6, hb.e, hb.c, hb.u, fun h => absurd h h9,
+  exact ⟨⟨⟨hb.wf.hp, hb.wf.rc, h1.lo, show s.mode ≤ Area.recHi + 16 by have := h1.hi; have := hb.wf.hi; lia, hal⟩, h5, h6, hb.e, hb.c, hb.u, fun h => absurd h h9,
     h10.cut hal (.inl h8), hb.run0⟩, h7.cut hal (Nat.le_refl _)⟩
 
 theorem keep_frBuilt (hF : FnsOK P) (hP : PutExt P) (hwf : σ.store.WF) (hb : Base P σ.store s) (hm : 1 < s.mode) {v : Handle} (hr : rFrBuilt P s v σ = .ok ((l', s'), σ'))
@@ -2232,17 +2232,17 @@ theorem keep_frField (hF : FnsOK P) (hP : PutExt P) (h : StR P σ.store 0 s) (hw
         | rcd hin _ hq hp hrec =>
           obtain ⟨hh, he⟩ := hrec.hd hwf
           generalize hn : s.A.fSB s.mode - s.A.fA s.mode = n at h5
-          have hlt : placeLo (s.A.fMode s.mode) ≤ placeLo s.mode := by unfold placeLo; split <;> split <;> omega
+          have hlt : placeLo (s.A.fMode s.mode) ≤ placeLo s.mode := by unfold placeLo; split <;> split <;> lia
           have c : Area.Copied s.A (s.A.copyDown s.sb (s.A.fSB s.mode) n) (s.sb - n) (s.A.fA s.mode) n :=
-            copied_dn h.base.wf (by omega) (by omega) fun _ => ⟨by omega, by omega, .inr (by omega)⟩
-          have m : ∀ {bt : Nat}, Moves P.fe bt s.sb σ.store s.A σ.store (s.A.copyDown s.sb (s.A.fSB s.mode) n) := .copied c (by omega)
+            copied_dn h.base.wf (by lia) (by lia) fun _ => ⟨by lia, by lia, .inr (by lia)⟩
+          have m : ∀ {bt : Nat}, Moves P.fe bt s.sb σ.store s.A σ.store (s.A.copyDown s.sb (s.A.fSB s.mode) n) := .copied c (by lia)
           have hst : ∀ {M : Handle}, M = s.A.rl (s.A.p j) → StR P σ.store M { s with
               A := s.A.copyDown s.sb (s.A.fSB s.mode) n, mode := s.A.fMode s.mode, t := s.A.rt (s.A.p j), L := s.A.rl (s.A.p j),
               e := Area.ix (s.A.rtop (s.A.p j)), a := s.sb - n } := by
             intro M hM
             subst hM
-            refine ⟨⟨c.wf, show s.sb - n ≤ s.sb by omega, g2, he, h.base.c, h.base.u, fun h => absurd h k9,
-              (k10.moves (m (bt := placeLo (s.A.fMode s.mode))) (show s.sb ≤ s.A.fSB s.mode by omega) (Nat.le_refl _)).down (show s.sb ≤ s.A.fSB s.mode by omega), h.base.run0⟩, ?_, ⟨show s.sb - n ≤ s.sb by omega, fun i i1' i2' => ?_⟩⟩
+            refine ⟨⟨c.wf, show s.sb - n ≤ s.sb by lia, g2, he, h.base.c, h.base.u, fun h => absurd h k9,
+              (k10.moves (m (bt := placeLo (s.A.fMode s.mode))) (show s.sb ≤ s.A.fSB s.mode by lia) (Nat.le_refl _)).down (show s.sb ≤ s.A.fSB s.mode by lia), h.base.run0⟩, ?_, ⟨show s.sb - n ≤ s.sb by lia, fun i i1' i2' => ?_⟩⟩
             · show Hd P.fe σ.store (s.A.copyDown s.sb (s.A.fSB s.mode) n) s.sb (placeLo (s.A.fMode s.mode)) (s.A.copyDown s.sb (s.A.fSB s.mode) n).nx
                 (s.A.rl (s.A.p j)) (s.A.rt (s.A.p j)) (Area.ix (s.A.rtop (s.A.p j)))
               rw [c.nx]
@@ -2251,8 +2251,8 @@ theorem keep_frField (hF : FnsOK P) (hP : PutExt P) (h : StR P σ.store 0 s) (hw
               have i2 : i < s.sb := i2'
               show Sl P.fe σ.store (s.A.copyDown s.sb (s.A.fSB s.mode) n) s.sb (placeLo (s.A.fMode s.mode)) (s.A.copyDown s.sb (s.A.fSB s.mode) n).nx i
               rw [c.nx]
-              exact ((k7.sl (s.A.fA s.mode + (i - (s.sb - n))) (by omega) (by omega)).copied c (b := s.sb) (by omega) (by omega) (m := i - (s.sb - n)) (by omega) (by omega) rfl
-                (by omega)).mono (by omega) (Nat.le_refl _) (Nat.le_of_lt k1.lt)
+              exact ((k7.sl (s.A.fA s.mode + (i - (s.sb - n))) (by lia) (by lia)).copied c (b := s.sb) (by lia) (by lia) (m := i - (s.sb - n)) (by lia) (by lia) rfl
+                (by lia)).mono (by lia) (Nat.le_refl _) (Nat.le_of_lt k1.lt)
           by_cases h6 : s.A.rl (s.A.p j) = 0
           · rw [ite_eq_left h6]
             exact (hst h6.symm).disp hwf
@@ -2294,12 +2294,12 @@ theorem keep_ctor (hF : FnsOK P) (hP : PutExt P) (h : StR P σ.store 0 s) (hwf :
       by_cases h0 : s.mode = 0
       · rw [ite_eq_left h0] at hr
         obtain ⟨⟨v, A1⟩, σ3, f3, hr⟩ := RM.bind_ok.mp hr
-        obtain ⟨hB, -⟩ := force_slot hF f3 hwf h.base.wf (h.as.sl (s.a + j) (Nat.le_add_right _ _) (by omega))
+        obtain ⟨hB, -⟩ := force_slot hF f3 hwf h.base.wf (h.as.sl (s.a + j) (Nat.le_add_right _ _) (by lia))
         obtain ⟨rfl, rfl, rfl⟩ := out_ok hr
         have h' := (h.built (Moves.built hB)).base
         exact Base.safe (h'.headed (t := v) (M := s.L) h.base.e h.base.c h.base.u (n := s.n)) (decodeE_isSome hwf' hlive)
       · rw [ite_eq_right h0] at hr
-        exact keep_frField hF hP h hwf (by omega) (Nat.le_add_right _ _) (by omega) hr hwf' hlive
+        exact keep_frField hF hP h hwf (by lia) (Nat.le_add_right _ _) (by lia) hr hwf' hlive
   · cases hr
 
 /-- **The projection's answer from its structure's**, at the end of a frame (behind `frStop`, and behind `wm_proj` at `frHand`). -/
@@ -2457,7 +2457,7 @@ theorem safe_step (hF : FnsOK P) (hN : NatExt P) (hP : PutExt P) {l : Lab} (h : 
         exact hb.safe ⟨hc, h2⟩
       · rw [ite_eq_right h2] at hr
         obtain ⟨rfl, rfl, rfl⟩ := out_ok hr
-        exact hb.safe ⟨hc, by omega⟩
+        exact hb.safe ⟨hc, by lia⟩
   | old => exact keep_old hwf' hb ha.2 hx hr hlive
   | again =>
     unfold wmStep at hr

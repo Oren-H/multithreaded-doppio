@@ -75,7 +75,7 @@ theorem r_hole {k : Nat} (hk : XInfixAt fvCode k) (V : Tables2) (dm dd : Nat)
   ·
     refine exit_runs (fun m hm => ?_)
     refine Contract.Meets.use hh (x := x) (R := R) (ra := ra) ?_ ?_ ?_ ?_ ?_
-    · refine callD_of_sat (by omega) hal hdf ?_
+    · refine callD_of_sat (by lia) hal hdf ?_
       exact Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left hcl))) hm
     · exact ⟨hent, hi32, ctx, prog, N, hF⟩
     · exact ⟨hsA, hvA, hr56, hw532, hr928, hwA⟩

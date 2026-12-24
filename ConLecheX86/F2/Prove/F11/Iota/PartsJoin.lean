@@ -57,7 +57,7 @@ by exactly `|ws1|` and lands in `ws2` unchanged. -/
 theorem segW_append_right {base base' : BitVec 64} {ws1 ws2 : List (BitVec 64)} {a : Nat}
     (hb : base'.toNat = base.toNat + 8 * ws1.length) (ha : base'.toNat ≤ a) :
     segW base (ws1 ++ ws2) a = segW base' ws2 a := by
-  have e1 : a - base.toNat = (a - base'.toNat) + 8 * ws1.length := by omega
+  have e1 : a - base.toNat = (a - base'.toNat) + 8 * ws1.length := by lia
   have e2 : (a - base.toNat) / 8 = (a - base'.toNat) / 8 + ws1.length := by
     rw [e1, Nat.add_mul_div_left _ _ (by decide : 0 < 8)]
   simp only [segW, e2]
@@ -68,7 +68,7 @@ theorem segU32_append_right {ws1 ws2 : List (BitVec 64)} {k : Nat} :
     segU32 (ws1 ++ ws2) (k + 2 * ws1.length) = segU32 ws2 k := by
   have e1 : (k + 2 * ws1.length) / 2 = k / 2 + ws1.length :=
     Nat.add_mul_div_left _ _ (by decide : 0 < 2)
-  have e2 : (k + 2 * ws1.length) % 2 = k % 2 := by omega
+  have e2 : (k + 2 * ws1.length) % 2 = k % 2 := by lia
   simp only [segU32, e1, e2]
   rw [getD_append_right (Nat.le_add_left _ _), Nat.add_sub_cancel]
 
@@ -79,15 +79,15 @@ theorem SegRec_append_left {base : BitVec 64} {ws1 ws2 : List (BitVec 64)} {R k 
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨h1, h2, ?_⟩
   simp only [List.length_append]
-  omega
+  lia
 
 theorem SegRec_append_right {base base' : BitVec 64} {ws1 ws2 : List (BitVec 64)} {R k : Nat}
     (hb : base'.toNat = base.toNat + 8 * ws1.length) (h : SegRec base' ws2 R k) :
     SegRec base (ws1 ++ ws2) R k := by
   obtain ⟨h1, h2, h3⟩ := h
-  refine ⟨by omega, h2, ?_⟩
+  refine ⟨by lia, h2, ?_⟩
   simp only [List.length_append]
-  omega
+  lia
 
 /-- A u32 list of the segment is the same list when the words grow on the right: its own bounds put every cell
 it names below `|ws1|` words. -/
@@ -98,13 +98,13 @@ theorem SegList_append_left {base : BitVec 64} {ws1 ws2 : List (BitVec 64)} {a :
   · obtain ⟨p1, p2, p3⟩ := hbd hne
     refine ⟨p1, p2, ?_⟩
     simp only [List.length_append]
-    omega
+    lia
   · have hne : hs ≠ [] := by
       intro he
       rw [he] at hj
       exact absurd hj (by simp)
     obtain ⟨p1, -, p3⟩ := hbd hne
-    rw [segU32_append_left (by omega)]
+    rw [segU32_append_left (by lia)]
     exact hu j hj
 
 /-- A u32 list of the second piece, read from the earlier base. -/
@@ -114,18 +114,18 @@ theorem SegList_append_right {base base' : BitVec 64} {ws1 ws2 : List (BitVec 64
   obtain ⟨hbd, hu⟩ := h
   refine ⟨fun hne => ?_, fun j hj => ?_⟩
   · obtain ⟨p1, p2, p3⟩ := hbd hne
-    refine ⟨by omega, p2, ?_⟩
+    refine ⟨by lia, p2, ?_⟩
     simp only [List.length_append]
-    omega
+    lia
   · have hne : hs ≠ [] := by
       intro he
       rw [he] at hj
       exact absurd hj (by simp)
     obtain ⟨p1, -, -⟩ := hbd hne
     have ek : (a - base.toNat) / 4 + j = ((a - base'.toNat) / 4 + j) + 2 * ws1.length := by
-      have e1 : a - base.toNat = (a - base'.toNat) + 4 * (2 * ws1.length) := by omega
+      have e1 : a - base.toNat = (a - base'.toNat) + 4 * (2 * ws1.length) := by lia
       rw [e1, Nat.add_mul_div_left _ _ (by decide : 0 < 4)]
-      omega
+      lia
     rw [ek, segU32_append_right]
     exact hu j hj
 
@@ -141,15 +141,15 @@ theorem PartsIn_append_right {base base' : BitVec 64} {ws1 ws2 : List (BitVec 64
   have e : ∀ x : Nat, base'.toNat ≤ x → segW base (ws1 ++ ws2) x = segW base' ws2 x :=
     fun x hx => segW_append_right hb hx
   refine ⟨SegRec_append_right hb hR, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [e (P + 8) (by omega)]; exact h8
-  · rw [e P (by omega)]; exact SegList_append_right hb hFD
-  · rw [e (P + 24) (by omega)]; exact h24
-  · rw [e (P + 16) (by omega)]; exact SegList_append_right hb hIDX
-  · rw [e (P + 32) (by omega)]; exact h32
-  · rw [e (P + 48) (by omega)]; exact h48
-  · rw [e (P + 40) (by omega)]; exact SegList_append_right hb hPAR
-  · rw [e (P + 64) (by omega)]; exact h64
-  · rw [e (P + 56) (by omega)]; exact SegList_append_right hb hPD
+  · rw [e (P + 8) (by lia)]; exact h8
+  · rw [e P (by lia)]; exact SegList_append_right hb hFD
+  · rw [e (P + 24) (by lia)]; exact h24
+  · rw [e (P + 16) (by lia)]; exact SegList_append_right hb hIDX
+  · rw [e (P + 32) (by lia)]; exact h32
+  · rw [e (P + 48) (by lia)]; exact h48
+  · rw [e (P + 40) (by lia)]; exact SegList_append_right hb hPAR
+  · rw [e (P + 64) (by lia)]; exact h64
+  · rw [e (P + 56) (by lia)]; exact SegList_append_right hb hPD
 
 example {rt rt1 : BitVec 64} {ws1 ws2 : List (BitVec 64)} {Q : Nat} {p : IIotaParts} {pd : List Handle}
     (hrt1 : rt1.toNat = rt.toNat + 8 * ws1.length) (h : PartsIn rt1 ws2 Q p pd) :
@@ -167,16 +167,16 @@ theorem PartsOfIn_append_left {base : BitVec 64} {ws : List (BitVec 64)} {R : Na
   obtain ⟨q1, q2, q3⟩ := id hR
   have e : ∀ x : Nat, P ≤ x → x + 8 ≤ P + 72 → segW rt (ws1 ++ ws2) x = segW rt ws1 x := by
     intro x hx1 hx2
-    exact segW_append_left (by omega)
+    exact segW_append_left (by lia)
   refine ⟨SegRec_append_left hR, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [e (P + 8) (by omega) (by omega)]; exact h8
-  · rw [e P (by omega) (by omega)]; exact SegList_append_left hFD
-  · rw [e (P + 24) (by omega) (by omega)]; exact h24
-  · rw [e (P + 16) (by omega) (by omega)]; exact SegList_append_left hIDX
-  · rw [e (P + 32) (by omega) (by omega)]; exact h32
-  · rw [e (P + 40) (by omega) (by omega)]; exact h40
-  · rw [e (P + 48) (by omega) (by omega)]; exact h48
-  · rw [e (P + 56) (by omega) (by omega)]; exact h56
-  · rw [e (P + 64) (by omega) (by omega)]; exact h64
+  · rw [e (P + 8) (by lia) (by lia)]; exact h8
+  · rw [e P (by lia) (by lia)]; exact SegList_append_left hFD
+  · rw [e (P + 24) (by lia) (by lia)]; exact h24
+  · rw [e (P + 16) (by lia) (by lia)]; exact SegList_append_left hIDX
+  · rw [e (P + 32) (by lia) (by lia)]; exact h32
+  · rw [e (P + 40) (by lia) (by lia)]; exact h40
+  · rw [e (P + 48) (by lia) (by lia)]; exact h48
+  · rw [e (P + 56) (by lia) (by lia)]; exact h56
+  · rw [e (P + 64) (by lia) (by lia)]; exact h64
 
 end ConLecheX86.F2.Prove.F11.Iota

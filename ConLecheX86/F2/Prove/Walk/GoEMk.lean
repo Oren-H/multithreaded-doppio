@@ -17,7 +17,7 @@ theorem sw8 (u : BitVec 32) : (BitVec.setWidth 64 u).setWidth 8 = BitVec.setWidt
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth]
   have := u.isLt
-  rw [Nat.mod_eq_of_lt (by omega : u.toNat < 2 ^ 64)]
+  rw [Nat.mod_eq_of_lt (by lia : u.toNat < 2 ^ 64)]
 
 variable [XHost]
 
@@ -32,8 +32,8 @@ theorem r_appA {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
   obtain ⟨hsa, hva, hwW, hrA⟩ := id hacc
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hlim, hrsp, -⟩ := id hargs
   simp only [MachineData.noMem] at hrsp hsa hva
-  have hdd48 : 48 + dm ≤ dd := by have := hrsp hg; omega
-  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have hdd48 : 48 + dm ≤ dd := by have := hrsp hg; lia
+  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by lia
   obtain ⟨ef, hef⟩ := Option.isSome_iff_exists.mp hf'
   obtain ⟨ea, hea⟩ := Option.isSome_iff_exists.mp ha'
   have hf32 : f' < 2 ^ 32 := handle_lt32 hc.ok.wf hef
@@ -43,12 +43,12 @@ theorem r_appA {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
   have hS := hsac.state
   have hB := hsac.arena
   have hstk0 : StackAt 0 (s.regs.rsp.toBitVec - 8) :=
-    (GoM.stack_kid hstk (j := 48) (by omega) hdd (by rw [hsp]; bv_omega)).mono (by omega) (by omega)
-  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [hsp]; bv_omega
+    (GoM.stack_kid hstk (j := 48) (by lia) hdd (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))).mono (by lia) (by lia)
+  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hr12 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.r12.toBitVec)).toNat = f' := by
-    simp only [BitVec.toNat_setWidth]; omega
+    simp only [BitVec.toNat_setWidth]; lia
   have hrdi : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat = a' := by
-    simp only [BitVec.toNat_setWidth]; omega
+    simp only [BitVec.toNat_setWidth]; lia
   simp only [GoM.frame5, GoM.cellsAt, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
   rw [← h14, ← h15, ← hsp]
   xrun hk
@@ -57,7 +57,7 @@ theorem r_appA {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
       (t.regs.rsp.toBitVec - 16#64) ↦₆₄ GoM.slotAddr x t ∗ (t.regs.rsp.toBitVec - 24#64) ↦₆₄ t.regs.rbx.toBitVec ∗
       (t.regs.rsp.toBitVec - 32#64) ↦₆₄ t.regs.rbp.toBitVec ∗ s.regs.rsp.toBitVec ↦₆₄ t.regs.r12.toBitVec ∗
       V.cells s.regs.r14.toBitVec c.vi ∗ WalkCellsM s.regs.r14.toBitVec x.toGoArgs x.gen c.ws x.c48 ∗ R)
-    cal.app (by xtgt) (by omega) hdd ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_
+    cal.app (by xtgt) (by lia) hdd ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_
   · simp only [StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
     xent
   · exact hal0
@@ -92,28 +92,28 @@ theorem r_binT {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
   obtain ⟨hsa, hva, hwW, hrA⟩ := id hacc
   obtain ⟨hok, -, -, -, -, -, -, hdi32, hdec, -, -, -, -, -, -, -, hlim, hrsp, -⟩ := id hargs
   simp only [MachineData.noMem] at hdi32 hdec hrsp hsa hva
-  have hdd48 : 48 + dm ≤ dd := by have := hrsp hg; omega
-  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have hdd48 : 48 + dm ≤ dd := by have := hrsp hg; lia
+  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by lia
   obtain ⟨et, het⟩ := Option.isSome_iff_exists.mp hty'
   obtain ⟨eb, heb⟩ := Option.isSome_iff_exists.mp hb'
   have hb32 : b < 2 ^ 32 := handle_lt32 hc.ok.wf heb
   obtain ⟨v, hv', -, hfl, -⟩ := GoM.node_at hok hdec
   rw [hv] at hv'
   cases hv'
-  obtain ⟨hkv, hkl⟩ := kid_unit hok hc (j := 2) hv (by rw [bin_three]; omega) (bin_units hfl).2 hb32
+  obtain ⟨hkv, hkl⟩ := kid_unit hok hc (j := 2) hv (by rw [bin_three]; lia) (bin_units hfl).2 hb32
   have hbxB : s.regs.rbx.toBitVec = t.regs.rdi.toBitVec := by rw [hbx]
   rw [← hbxB] at hkv hkl
   have htag : (c.img.us.getD s.regs.rbx.toBitVec.toNat 0#32).setWidth 8 =
       BitVec.ofNat 8 (tagOf (.e (GoM.binNode lam ty b))) := by
     rw [hbxB, ← sw8]; exact GoM.stage_tag hok hc.grow hdec hv
-  have hrb : s.regs.rbx.toBitVec.toNat < c.img.us.length := by omega
+  have hrb : s.regs.rbx.toBitVec.toNat < c.img.us.length := by lia
   have hsac : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec c.img := by
     rw [h14, h15]; exact hsa.of_grow hc.grow
   have hS := hsac.state
   have hB := hsac.arena
   have hstk0 : StackAt 0 (s.regs.rsp.toBitVec - 8) :=
-    (GoM.stack_kid hstk (j := 48) (by omega) hdd (by rw [hsp]; bv_omega)).mono (by omega) (by omega)
-  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [hsp]; bv_omega
+    (GoM.stack_kid hstk (j := 48) (by lia) hdd (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))).mono (by lia) (by lia)
+  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   simp only [GoM.frame5, GoM.cellsAt, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
   rw [← h14, ← h15, ← hsp]
   cases lam
@@ -130,7 +130,7 @@ theorem r_binT {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
         (t.regs.rsp.toBitVec - 16#64) ↦₆₄ GoM.slotAddr x t ∗ (t.regs.rsp.toBitVec - 24#64) ↦₆₄ t.regs.rbx.toBitVec ∗
         (t.regs.rsp.toBitVec - 32#64) ↦₆₄ t.regs.rbp.toBitVec ∗ s.regs.rsp.toBitVec ↦₆₄ t.regs.r12.toBitVec ∗
         V.cells s.regs.r14.toBitVec c.vi ∗ WalkCellsM s.regs.r14.toBitVec x.toGoArgs x.gen c.ws x.c48 ∗ R)
-      cal.pi (by xtgt) (by omega) hdd ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_
+      cal.pi (by xtgt) (by lia) hdd ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_
     · simp only [StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
       xent
     · exact hal0
@@ -161,7 +161,7 @@ theorem r_binT {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
         (t.regs.rsp.toBitVec - 16#64) ↦₆₄ GoM.slotAddr x t ∗ (t.regs.rsp.toBitVec - 24#64) ↦₆₄ t.regs.rbx.toBitVec ∗
         (t.regs.rsp.toBitVec - 32#64) ↦₆₄ t.regs.rbp.toBitVec ∗ s.regs.rsp.toBitVec ↦₆₄ t.regs.r12.toBitVec ∗
         V.cells s.regs.r14.toBitVec c.vi ∗ WalkCellsM s.regs.r14.toBitVec x.toGoArgs x.gen c.ws x.c48 ∗ R)
-      cal.lam (by xtgt) (by omega) hdd ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_
+      cal.lam (by xtgt) (by lia) hdd ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_
     · simp only [StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
       xent
     · exact hal0

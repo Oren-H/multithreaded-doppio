@@ -66,7 +66,7 @@ theorem rk_entry {k : Nat} (hk : XInfixAt code k) (x : FindArgs) (R : SepProp) (
     have hcrec := hrep.crec kk c _ hc hoff
     have hetl := hrep.et_le
     have hcap := hrep.ews_cap
-    have hb : nw x.img.us x.n + 6 ≤ x.e.ews.length := by have := hcrec.1; omega
+    have hb : nw x.img.us x.n + 6 ≤ x.e.ews.length := by have := hcrec.1; lia
     have ho32 := nw_ltU x.img.us x.n
     have hoN : (BitVec.ofNat 64 (nw x.img.us x.n)).toNat = nw x.img.us x.n := ofNat_toNat32 ho32
     rw [hdi, sw_nwU]
@@ -82,7 +82,7 @@ theorem rk_entry {k : Nat} (hk : XInfixAt code k) (x : FindArgs) (R : SepProp) (
       have hc5' : c5Of x.e.ews (nw x.img.us x.n) ≠ 0 := sw32_ne hc5
       rw [ite_eq_left_of_eq_true _ _ (eq_true ⟨hkind, hc5'⟩)] at htab
       have hin := hrep.tables_in kk c _ hc hoff hkind hc5'
-      have hpb : c5Of x.e.ews (nw x.img.us x.n) + 2 ≤ x.e.ews.length := by unfold tableWords at hin; omega
+      have hpb : c5Of x.e.ews (nw x.img.us x.n) + 2 ≤ x.e.ews.length := by unfold tableWords at hin; lia
       have hp32 := lo32_lt (x.e.ews.getD (nw x.img.us x.n + 5) 0#64)
       have hpN : (BitVec.ofNat 64 (c5Of x.e.ews (nw x.img.us x.n))).toNat = c5Of x.e.ews (nw x.img.us x.n) :=
         ofNat_toNat32 hp32
@@ -146,7 +146,7 @@ theorem rk_entry {k : Nat} (hk : XInfixAt code k) (x : FindArgs) (R : SepProp) (
 theorem findProjK_meets_code {k : Nat} (hk : XInfixAt code k) :
     envFindProjKC.Meets 0 (Kraken.Labels.label! "env_find_proj") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cutsK x R ra t).runs_label (fun | .entry => rk_entry hk x R ra t)
     .entry rfl ⟨rfl, hdf, hargs, hacc, hstk.ret (by decide)⟩ hmem

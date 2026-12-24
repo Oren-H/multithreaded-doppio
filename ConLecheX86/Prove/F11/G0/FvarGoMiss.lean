@@ -22,8 +22,8 @@ theorem cmova_max (a b : BitVec 64) : (if a.ult b = true then b else a).toNat = 
   have e : a.ult b = decide (a.toNat < b.toNat) := rfl
   rw [e]
   by_cases h : a.toNat < b.toNat
-  · rw [if_pos (decide_eq_true h)]; omega
-  · rw [if_neg (by simpa using h)]; omega
+  · rw [if_pos (decide_eq_true h)]; lia
+  · rw [if_neg (by simpa using h)]; lia
 
 /-- `fxr h`: `xnormt`, then `h` syntactically, or `rfl`. -/
 macro "fxr " h:term : tactic => `(tactic| (xnormt; first | fexact $h | rfl))

@@ -219,7 +219,7 @@ theorem kDeclKeep_majorIsProofH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (eage
   · refine kDeclKeep_bind (kDeclKeep_proofPWLH fe m) (fun pw => ?_)
     refine kDeclKeep_ite (kDeclKeep_pure _) ?_
     refine kDeclKeep_ite (kDeclKeep_pure _) ?_
-    exact kDeclKeep_bind (hK.inferIO d m) (fun t => kDeclKeep_isPropTypeH hK fe eager d t)
+    exact kDeclKeep_bind (kDeclKeep_asks (hK.inferIO d m)) (fun t => kDeclKeep_isPropTypeH hK fe eager d t)
 
 /-- `formerNeverZeroH`: the stored type's residual sort substituted, or the former walked down. -/
 theorem kDeclKeep_formerNeverZeroH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (eager : Bool)
@@ -344,6 +344,7 @@ macro "kcone" : tactic => `(tactic|
    repeat' (first
      | with_reducible refine kDeclKeep_bind ?_ (fun _ => ?_)
      | with_reducible refine kDeclKeep_ite ?_ ?_
+     | with_reducible refine kDeclKeep_asks ?_
      | kleaf
      | with_reducible exact hK.whnf _ _
      | with_reducible exact hK.infer _ _
@@ -378,7 +379,7 @@ theorem kDeclKeep_majorToCtorH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (eager
     · refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_Red_findC fe _)) (fun ci2 => ?_)
       split
       · refine kDeclKeep_ite ?_ ?_
-        · refine kDeclKeep_bind (hK.inferIO d major) (fun t0 => ?_)
+        · refine kDeclKeep_bind (kDeclKeep_asks (hK.inferIO d major)) (fun t0 => ?_)
           refine kDeclKeep_bind (hK.whnf d t0) (fun tmaj => ?_)
           refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_Red_appFn tmaj)) (fun hd => ?_)
           refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_Red_view hd)) (fun hv => ?_)
@@ -406,7 +407,7 @@ theorem kDeclKeep_majorToCtorH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (eager
         · refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_Red_findTable fe _))
             (fun tbl => ?_)
           split
-          · refine kDeclKeep_bind (hK.inferIO d major) (fun t0 => ?_)
+          · refine kDeclKeep_bind (kDeclKeep_asks (hK.inferIO d major)) (fun t0 => ?_)
             refine kDeclKeep_bind (hK.whnf d t0) (fun tmaj => ?_)
             refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_Red_appFn tmaj))
               (fun hd => ?_)
@@ -503,7 +504,7 @@ theorem kDeclKeep_iotaRecH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (eager : B
         cases hfire : rl.fire with
         | nested lvls pins =>
           refine kDeclKeep_bind (kDeclKeep_Red_substLsH _ _ _) (fun _ => ?_)
-          refine kDeclKeep_bind (kDeclKeep_iotaCase3H hK _ _ _ _ _ _) (fun _ => ?_)
+          refine kDeclKeep_bind (kDeclKeep_asks (kDeclKeep_iotaCase3H hK _ _ _ _ _ _)) (fun _ => ?_)
           refine kDeclKeep_ite ?_ (kDeclKeep_pure _)
           refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_Red_lsView _)) (fun _ => ?_)
           refine kDeclKeep_bind (kDeclKeep_isEquivListLH _ _) (fun _ => ?_)
@@ -521,7 +522,7 @@ theorem kDeclKeep_iotaRecH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (eager : B
         | plain =>
           refine kDeclKeep_bind (kDeclKeep_paramLs _) (fun _ => ?_)
           refine kDeclKeep_bind (kDeclKeep_Red_substLsH _ _ _) (fun _ => ?_)
-          refine kDeclKeep_bind (kDeclKeep_iotaCase3H hK _ _ _ _ _ _) (fun _ => ?_)
+          refine kDeclKeep_bind (kDeclKeep_asks (kDeclKeep_iotaCase3H hK _ _ _ _ _ _)) (fun _ => ?_)
           refine kDeclKeep_ite ?_ (kDeclKeep_pure _)
           refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_Red_lsView _)) (fun _ => ?_)
           refine kDeclKeep_bind (kDeclKeep_isEquivListLH _ _) (fun _ => ?_)
@@ -538,7 +539,7 @@ theorem kDeclKeep_iotaRecH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (eager : B
           exact kDeclKeep_iotaIndexOkH hK _ _ _ _ _ _ _ _ _
         | levels lvls =>
           refine kDeclKeep_bind (kDeclKeep_Red_substLsH _ _ _) (fun _ => ?_)
-          refine kDeclKeep_bind (kDeclKeep_iotaCase3H hK _ _ _ _ _ _) (fun _ => ?_)
+          refine kDeclKeep_bind (kDeclKeep_asks (kDeclKeep_iotaCase3H hK _ _ _ _ _ _)) (fun _ => ?_)
           refine kDeclKeep_ite ?_ (kDeclKeep_pure _)
           refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_Red_lsView _)) (fun _ => ?_)
           refine kDeclKeep_bind (kDeclKeep_isEquivListLH _ _) (fun _ => ?_)

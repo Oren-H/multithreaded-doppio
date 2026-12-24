@@ -25,14 +25,14 @@ theorem lv_tag {st : Store} {us : List (BitVec 32)} (hwf : st.WF2) (har : ArenaO
     intro v hv ht
     obtain ⟨h1, h2, -⟩ := lnode hwf har hv
     refine ⟨h1, ?_⟩
-    have hlt : tagOf (.l v) < 256 := by rw [ht]; unfold lvTag; split <;> omega
+    have hlt : tagOf (.l v) < 256 := by rw [ht]; unfold lvTag; split <;> lia
     have h3 := congrArg BitVec.toNat (tagXu h2 hlt)
     rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, ht] at h3
     rw [ht] at hlt
     refine BitVec.eq_of_toNat_eq ?_
     rw [BitVec.toNat_ofNat]
     have := (BitVec.setWidth 8 (us.getD h 0#32)).isLt
-    omega
+    lia
   have hi := decodeL_inv hd
   cases l with
   | zero => exact key hi rfl
@@ -65,17 +65,17 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : SideA) (lo : BitVec 64) (R
   obtain ⟨hlen, -, hfo⟩ := lnode hwf hao hv
   have hcap := hwf.cap_le
   have hlenc := hao.len
-  obtain ⟨hka, hkb'⟩ := kids_units hfo (Nat.lt_trans ha (by omega)) (Nat.lt_trans hb (by omega))
+  obtain ⟨hka, hkb'⟩ := kids_units hfo (Nat.lt_trans ha (by lia)) (Nat.lt_trans hb (by lia))
   obtain ⟨hla, hta⟩ := lv_tag hwf hao hda
   obtain ⟨hlb, htb⟩ := lv_tag hwf hao hdb
-  have hrr := (har.guard (slack := 0) (by omega)).1
+  have hrr := (har.guard (slack := 0) (by lia)).1
   simp only [BitVec.sub_zero, Nat.zero_add] at hrr
   rw [show sideC.mem x = X86WP.Heap.pointsToWords32 x.B x.us from rfl]
   rw [← h15] at hrd ⊢
   rw [← hdi] at hka hkb' hlen
-  have hi1 : s.regs.rdi.toBitVec.toNat + 3 < x.us.length := by omega
-  have hi2 : (BitVec.setWidth 64 (x.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat < x.us.length := by rw [hka]; omega
-  have hi3 : (BitVec.setWidth 64 (x.us.getD (s.regs.rdi.toBitVec.toNat + 3) 0#32)).toNat < x.us.length := by rw [hkb']; omega
+  have hi1 : s.regs.rdi.toBitVec.toNat + 3 < x.us.length := by lia
+  have hi2 : (BitVec.setWidth 64 (x.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat < x.us.length := by rw [hka]; lia
+  have hi3 : (BitVec.setWidth 64 (x.us.getD (s.regs.rdi.toBitVec.toNat + 3) 0#32)).toNat < x.us.length := by rw [hkb']; lia
   have hta' : BitVec.setWidth 8 (x.us.getD (BitVec.setWidth 64 (x.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat 0#32) = BitVec.ofNat 8 (lvTag x.a) := by rw [hka]; exact hta
   have htb' : BitVec.setWidth 8 (x.us.getD (BitVec.setWidth 64 (x.us.getD (s.regs.rdi.toBitVec.toNat + 3) 0#32)).toNat 0#32) = BitVec.ofNat 8 (lvTag x.c) := by rw [hkb']; exact htb
   rw [← hkb'] at hdb
@@ -103,7 +103,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : SideA) (lo : BitVec 64) (R
 /-- **`lvl_nf_side` meets its contract.** -/
 theorem side_meets {k : Nat} (hk : XInfixAt code k) : sideC.Meets (Kraken.Labels.label! "lvl_nf_side") := by
   intro x lo R ra t hdf har hneed hr hargs hm
-  exact (cuts x lo R ra t).runs_label (fun _ => r_entry hk x lo R ra t) () rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl⟩, rfl, rfl, hdf, har, by have := hneed; omega, hr, hargs⟩ hm
+  exact (cuts x lo R ra t).runs_label (fun _ => r_entry hk x lo R ra t) () rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl⟩, rfl, rfl, hdf, har, by have := hneed; lia, hr, hargs⟩ hm
 
 end Side
 

@@ -178,7 +178,7 @@ theorem tail5 (T : TierI) {W : IArgs T Iota.BR → Prop} {nd : Nat} {code : Prog
         rw [show BitVec.setWidth 32 s'.regs.rax.toBitVec = 0#32 from by
           apply BitVec.eq_of_toNat_eq
           simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-          omega] at hne
+          lia] at hne
         simp at hne
     ·
       have hr1 : s'.regs.rax.toBitVec.toNat = 1 := hres
@@ -188,7 +188,7 @@ theorem tail5 (T : TierI) {W : IArgs T Iota.BR → Prop} {nd : Nat} {code : Prog
         rename_i hz
         have hzz := congrArg BitVec.toNat hz
         simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at hzz
-        omega
+        lia
       ·
         exact hret _ σ' x' φ' rt' hM hrep' hgeo hacc' hext hφ hext_pk hrt hroom' henv rfl rfl rfl rfl rfl
           rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl

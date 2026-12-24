@@ -190,7 +190,7 @@ iota_rec__case:
     movq 144(%rbp), %rdx
     movq %r12, %rcx
     movq 40(%rbp), %r8
-    callq iota_case_at
+    callq asks_case_at
     testl %eax, %eax
     je iota_rec__ok
     movq 88(%rbp), %rax

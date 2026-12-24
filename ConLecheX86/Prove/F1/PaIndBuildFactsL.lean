@@ -45,10 +45,10 @@ theorem ib_kept_trans {t s : MachineData} (h1 h2 : Kept t s) (c : MachineData :=
 
 /-- The callee's stack at a call made 48 bytes below the entry (four pushes, `subq $8`, `callq`). -/
 theorem ib_stk48 {r : BitVec 64} (h : StackAt 48 r) : StackAt 0 (r - 48#64) := by
-  have e : r - 48#64 - BitVec.ofNat 64 0 = r - BitVec.ofNat 64 48 := by bv_omega
+  have e : r - 48#64 - BitVec.ofNat 64 0 = r - BitVec.ofNat 64 48 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   refine ⟨?_, ?_⟩ <;> rw [e]
-  · exact h.1.within (by rw [BitVec.sub_self, BitVec.toNat_zero]; omega)
-  · exact h.2.within (by rw [BitVec.sub_self, BitVec.toNat_zero]; omega)
+  · exact h.1.within (by rw [BitVec.sub_self, BitVec.toNat_zero]; lia)
+  · exact h.2.within (by rw [BitVec.sub_self, BitVec.toNat_zero]; lia)
 
 omit [XHost] in
 /-- The ids of a raw list field, as numbers, are the list. -/
@@ -56,18 +56,18 @@ theorem ids_map {LW : List (BitVec 64)} {off : Nat} {l : List Nat} (hoff : off +
     (h : ∀ j (hj : j < l.length), rawR l[j] = some (wn LW (off + j))) :
     ((LW.drop off).take l.length).map BitVec.toNat = l := by
   apply List.ext_getElem
-  · simp only [List.length_map, List.length_take, List.length_drop]; omega
+  · simp only [List.length_map, List.length_take, List.length_drop]; lia
   · intro n h1 h2
     simp only [List.getElem_map, List.getElem_take, List.getElem_drop]
     have e := h n h2
     simp only [rawR, wn, Option.some.injEq, List.getD_eq_getElem?_getD,
-      List.getElem?_eq_getElem (show off + n < LW.length by omega), Option.getD_some] at e
+      List.getElem?_eq_getElem (show off + n < LW.length by lia), Option.getD_some] at e
     exact e.symm
 
 omit [XHost] in
 theorem ids_length {LW : List (BitVec 64)} {off n : Nat} (hoff : off + n ≤ LW.length) :
     ((LW.drop off).take n).length = n := by
-  simp only [List.length_take, List.length_drop]; omega
+  simp only [List.length_take, List.length_drop]; lia
 
 omit [XHost] in
 theorem cv_ok {p : PState} {w : Nat → Nat} {c : CVRec} {nw tw : Nat} {hs : List Handle}
@@ -86,7 +86,7 @@ theorem and_mod32 (a : Nat) : (a % 2 ^ 32) &&& 63488 = a &&& 63488 := by
   · simp [hj]
   · have : (63488 : Nat).testBit j = false :=
       Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (by decide : (63488 : Nat) < 2 ^ 32)
-        (Nat.pow_le_pow_right (by decide) (by omega)))
+        (Nat.pow_le_pow_right (by decide) (by lia)))
     simp [hj, this]
 
 omit [XHost] in
@@ -142,7 +142,7 @@ theorem sets4 (ws : List (BitVec 64)) (q : Nat) (v0 v1 v2 v3 : BitVec 64) (h : q
     ((((ws.set (q + 1) v1).set (q + 2) v2).set (q + 3) v3).set q v0).length = ws.length ∧
     ∀ tp lo, q + 4 ≤ lo → Agree ws ((((ws.set (q + 1) v1).set (q + 2) v2).set (q + 3) v3).set q v0) tp q lo := by
   refine ⟨?_, ?_, ?_, ?_, by simp only [List.length_set], fun tp lo hlo j hj hc => ?_⟩
-  all_goals simp (disch := ((try simp only [List.length_set]); omega)) only [getD_set_ne', getD_set_eq']
+  all_goals simp (disch := ((try simp only [List.length_set]); lia)) only [getD_set_ne', getD_set_eq']
 
 omit [XHost] in
 /-- The two stores of a rule (words `q`, `q + 1`). -/
@@ -151,7 +151,7 @@ theorem sets2 (ws : List (BitVec 64)) (q : Nat) (v0 v1 : BitVec 64) (h : q + 1 <
     ((ws.set q v0).set (q + 1) v1).length = ws.length ∧
     ∀ j, (j < q ∨ q + 2 ≤ j) → ((ws.set q v0).set (q + 1) v1).getD j 0#64 = ws.getD j 0#64 := by
   refine ⟨?_, ?_, by simp only [List.length_set], fun j hc => ?_⟩
-  all_goals simp (disch := ((try simp only [List.length_set]); omega)) only [getD_set_ne', getD_set_eq']
+  all_goals simp (disch := ((try simp only [List.length_set]); lia)) only [getD_set_ne', getD_set_eq']
 
 omit [XHost] in
 /-- One more member of a block: BLOCK after its stores (and a level-parameter list above the old top). -/
@@ -163,9 +163,9 @@ theorem Blk.step {x : Args} {ws ws2 : List (BitVec 64)} {tp tp2 : Nat} {done : L
     (hlo : x.d.top + nW x ≤ (ws2.getD (x.d.top + 1 + membersWords done + 1) 0#64).toNat / 2 ^ 32) :
     Blk x ws2 tp2 (done ++ [m]) := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := hb
-  have hn1 : 1 ≤ nW x := by simp only [nW]; omega
+  have hn1 : 1 ≤ nW x := by simp only [nW]; lia
   obtain ⟨c, d⟩ := MembersAt.agree h6 h7 (Nat.le_refl _) hq hA htp
-  exact ⟨hlen.trans h1, ⟨hlen.trans h2.1, fun j hj => (hA j (by omega) (Or.inl (by omega))).trans (h2.2 j hj)⟩,
-    (hA x.d.top (by omega) (Or.inl (by omega))).trans h3, by omega, htp2, MembersAt.snoc c hm, LoAt.snoc d hlo⟩
+  exact ⟨hlen.trans h1, ⟨hlen.trans h2.1, fun j hj => (hA j (by lia) (Or.inl (by lia))).trans (h2.2 j hj)⟩,
+    (hA x.d.top (by lia) (Or.inl (by lia))).trans h3, by lia, htp2, MembersAt.snoc c hm, LoAt.snoc d hlo⟩
 
 end ConLecheX86.Prove.F1.PaIndBuild

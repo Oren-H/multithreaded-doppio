@@ -18,7 +18,7 @@ theorem addr_succ (a : BitVec 64) (k : Nat) :
   change BitVec.ofNat 64 8 + BitVec.ofNat 64 (8 * k) = BitVec.ofNat 64 (8 * (k + 1))
   rw [BitVec.ofNat_add_ofNat]
   congr 1
-  omega
+  lia
 
 theorem pointsToWords64_append (ptr : BitVec 64) (ws1 ws2 : List (BitVec 64)) :
     (ptr ↦₆₄* (ws1 ++ ws2)) =

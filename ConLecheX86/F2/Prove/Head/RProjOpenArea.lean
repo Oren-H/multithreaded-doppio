@@ -46,12 +46,12 @@ theorem slotAt_word (b : BitVec 64) (i : Nat) : slotAt b i = b + 128#64 + BitVec
 
 theorem slotAt_word2 (b : BitVec 64) (i : Nat) : slotAt b i + 4096#64 = b + 128#64 + BitVec.ofNat 64 (4 * (Area.nSlots + i)) := by
   rw [slotAt_word, BitVec.add_assoc, show (4096#64 : BitVec 64) = BitVec.ofNat 64 4096 from rfl, BitVec.ofNat_add_ofNat]
-  congr 2; simp only [Area.nSlots]; omega
+  congr 2; simp only [Area.nSlots]; lia
 
 theorem rec_word (b : BitVec 64) {o k : Nat} (h1 : Area.recLo ≤ o) (h2 : o % 16 = 0) :
     b + BitVec.ofNat 64 (o + 4 * k) = b + 8320#64 + BitVec.ofNat 64 (4 * ((o - Area.recLo) / 4 + k)) := by
   rw [BitVec.add_assoc, show (8320#64 : BitVec 64) = BitVec.ofNat 64 8320 from rfl, BitVec.ofNat_add_ofNat]
-  congr 2; simp only [Area.recLo] at h1 ⊢; omega
+  congr 2; simp only [Area.recLo] at h1 ⊢; lia
 
 /-! ## The loads and stores of the area -/
 
@@ -73,24 +73,24 @@ theorem area_split2 (h : P ⊢ AreaC b A ∗ F) : P ⊢ X86WP.Heap.pointsToWords
 @[xside] theorem MemRd.slotH {i : Nat} (hk : ea = e) (hs : IsSlot e b i) (h : P ⊢ AreaC b A ∗ F) (hw : A.Wf) (hi : i < 1024) :
     X86WP.MemRd (Satisfies P) ea .W32 (BitVec.ofNat 32 (A.h i)) := by
   subst hk; rw [ofNat_h]
-  exact rd32 (area_split h) (by rw [hw.hp]; omega) (hs.eq.trans (slotAt_word b i))
+  exact rd32 (area_split h) (by rw [hw.hp]; lia) (hs.eq.trans (slotAt_word b i))
 
 @[xside] theorem MemRd.slotP {i : Nat} (hk : ea = e) (hs : IsSlot2 e b i) (h : P ⊢ AreaC b A ∗ F) (hw : A.Wf) (hi : i < 1024) :
     X86WP.MemRd (Satisfies P) ea .W32 (BitVec.ofNat 32 (A.p i)) := by
   subst hk; rw [ofNat_p]
-  exact rd32 (area_split h) (by rw [hw.hp]; simp only [Area.nSlots]; omega) (hs.eq.trans (slotAt_word2 b i))
+  exact rd32 (area_split h) (by rw [hw.hp]; simp only [Area.nSlots]; lia) (hs.eq.trans (slotAt_word2 b i))
 
 @[xside] theorem MemWr.slotH {i : Nat} {v : BitVec 32} (hk : ea = e) (hs : IsSlot e b i) (h : P ⊢ AreaC b A ∗ F) (hw : A.Wf) (hi : i < 1024) :
     X86WP.MemWr (Satisfies P) ea .W32 v (Satisfies (AreaC b (A.setH i v.toNat) ∗ F)) := by
   subst hk
-  have := wr32 (v := v) (area_split h) (j := i) (by rw [hw.hp]; omega) (hs.eq.trans (slotAt_word b i))
+  have := wr32 (v := v) (area_split h) (j := i) (by rw [hw.hp]; lia) (hs.eq.trans (slotAt_word b i))
   simp only [AreaC, Area.setH, BitVec.ofNat_toNat, BitVec.setWidth_eq, sepConj_assoc]
   exact this
 
 @[xside] theorem MemWr.slotP {i : Nat} {v : BitVec 32} (hk : ea = e) (hs : IsSlot2 e b i) (h : P ⊢ AreaC b A ∗ F) (hw : A.Wf) (hi : i < 1024) :
     X86WP.MemWr (Satisfies P) ea .W32 v (Satisfies (AreaC b (A.setP i v.toNat) ∗ F)) := by
   subst hk
-  have := wr32 (v := v) (area_split h) (j := Area.nSlots + i) (by rw [hw.hp]; simp only [Area.nSlots]; omega) (hs.eq.trans (slotAt_word2 b i))
+  have := wr32 (v := v) (area_split h) (j := Area.nSlots + i) (by rw [hw.hp]; simp only [Area.nSlots]; lia) (hs.eq.trans (slotAt_word2 b i))
   simp only [AreaC, Area.setP, BitVec.ofNat_toNat, BitVec.setWidth_eq, sepConj_assoc]
   exact this
 
@@ -101,17 +101,17 @@ structure RecIn (o : Nat) : Prop where
   al : o % 16 = 0
 
 theorem RecIn.of_made {o : Nat} (hw : A.Wf) (h : A.Made o) : RecIn o :=
-  ⟨h.lo, by have := h.hi; have := hw.hi; simp only [Area.recHi] at this; omega, h.al⟩
+  ⟨h.lo, by have := h.hi; have := hw.hi; simp only [Area.recHi] at this; lia, h.al⟩
 
 @[xside] theorem MemRd.recW {o k : Nat} (hk : ea = e) (hs : IsRec e b o k) (h : P ⊢ AreaC b A ∗ F) (hw : A.Wf) (ho : RecIn o) (hk4 : k < 4) :
     X86WP.MemRd (Satisfies P) ea .W32 (BitVec.ofNat 32 (A.r o k)) := by
   subst hk; rw [ofNat_r]
-  refine rd32 (area_split2 h) (by rw [hw.rc]; have := ho.hi; have := ho.lo; simp only [Area.recLo]; omega) (hs.eq.trans (rec_word b ho.lo ho.al))
+  refine rd32 (area_split2 h) (by rw [hw.rc]; have := ho.hi; have := ho.lo; simp only [Area.recLo]; lia) (hs.eq.trans (rec_word b ho.lo ho.al))
 
 @[xside] theorem MemWr.recW {o k : Nat} {v : BitVec 32} (hk : ea = e) (hs : IsRec e b o k) (h : P ⊢ AreaC b A ∗ F) (hw : A.Wf) (ho : RecIn o) (hk4 : k < 4) :
     X86WP.MemWr (Satisfies P) ea .W32 v (Satisfies (AreaC b (A.setR o k v.toNat) ∗ F)) := by
   subst hk
-  have := wr32 (v := v) (area_split2 h) (j := (o - Area.recLo) / 4 + k) (by rw [hw.rc]; have := ho.hi; have := ho.lo; simp only [Area.recLo]; omega)
+  have := wr32 (v := v) (area_split2 h) (j := (o - Area.recLo) / 4 + k) (by rw [hw.rc]; have := ho.hi; have := ho.lo; simp only [Area.recLo]; lia)
     (hs.eq.trans (rec_word b ho.lo ho.al))
   simp only [AreaC, Area.setR, BitVec.ofNat_toNat, BitVec.setWidth_eq, sepConj_assoc]
   rw [sepConj_left_comm]
@@ -126,23 +126,23 @@ theorem r_lt (A : Area) (o k : Nat) : A.r o k < 2 ^ 32 := BitVec.isLt _
 /-! ## The accesses -/
 
 theorem slotAt_toNat {b : BitVec 64} (hb : b.toNat + 24880 < 2 ^ 64) {i : Nat} (hi : i ≤ 1024) : (slotAt b i).toNat = b.toNat + 128 + 4 * i := by
-  simp only [slotAt, Area.off, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  simp only [slotAt, Area.off, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
 
 theorem slot_wr [XHost] {b e : BitVec 64} (ha : AreaAcc b) {i : Nat} (hi : i < 1024) (h : IsSlot e b i) : WrOK e 4 := by
   refine ha.1.within ?_
   rw [h.eq]
-  have h1 := slotAt_toNat ha.2 (show i ≤ 1024 by omega)
+  have h1 := slotAt_toNat ha.2 (show i ≤ 1024 by lia)
   have h2 := (slotAt b i).isLt
   simp only [BitVec.toNat_sub, h1]
-  omega
+  lia
 
 theorem slot2_wr [XHost] {b e : BitVec 64} (ha : AreaAcc b) {i : Nat} (hi : i < 1024) (h : IsSlot2 e b i) : WrOK e 4 := by
   refine ha.1.within ?_
   rw [h.eq]
-  have h1 := slotAt_toNat ha.2 (show i ≤ 1024 by omega)
+  have h1 := slotAt_toNat ha.2 (show i ≤ 1024 by lia)
   have h3 := ha.2
   simp only [BitVec.toNat_sub, BitVec.toNat_add, h1, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem rec_wr [XHost] {b e : BitVec 64} (ha : AreaAcc b) {o k : Nat} (ho : RecIn o) (hk : k < 4) (h : IsRec e b o k) : WrOK e 4 := by
   refine ha.1.within ?_
@@ -150,7 +150,7 @@ theorem rec_wr [XHost] {b e : BitVec 64} (ha : AreaAcc b) {o k : Nat} (ho : RecI
   have h1 := ho.hi
   have h3 := ha.2
   simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem rec_at (b : BitVec 64) (o k : Nat) {c : BitVec 64} (hc : c = BitVec.ofNat 64 (4 * k)) : IsRec (b + BitVec.ofNat 64 o + c) b o k :=
   ⟨by rw [hc, BitVec.add_assoc, BitVec.ofNat_add_ofNat]⟩

@@ -28,7 +28,7 @@ theorem lls_halves_getD : ∀ (ws : List (BitVec 64)) (i : Nat),
     rfl
   | w :: ws, i + 2 => by
     simp only [halves, List.getD_cons_succ]
-    rw [lls_halves_getD ws i, show (i + 2) / 2 = i / 2 + 1 by omega, show (i + 2) % 2 = i % 2 by omega,
+    rw [lls_halves_getD ws i, show (i + 2) / 2 = i / 2 + 1 by lia, show (i + 2) % 2 = i % 2 by lia,
       List.getD_cons_succ]
 
 theorem halves_u32At (ws : List (BitVec 64)) (i : Nat) :
@@ -46,7 +46,7 @@ theorem lls_words32_append (a : BitVec 64) (xs ys : List (BitVec 32)) :
     have e4 : a + 4#64 + BitVec.ofNat 64 (4 * xs.length) = a + BitVec.ofNat 64 (4 * (xs.length + 1)) := by
       rw [BitVec.add_assoc]; congr 1
       change BitVec.ofNat 64 4 + BitVec.ofNat 64 (4 * xs.length) = BitVec.ofNat 64 (4 * (xs.length + 1))
-      rw [BitVec.ofNat_add_ofNat]; congr 1; omega
+      rw [BitVec.ofNat_add_ofNat]; congr 1; lia
     simp only [List.cons_append, X86WP.Heap.pointsToWords32_cons, List.length_cons, ih (a + 4#64),
       sepConj_assoc]
     rw [e4]
@@ -82,11 +82,11 @@ theorem slice_eq (ws : List (BitVec 64)) (q : Nat) (hs : List Handle)
   have hlen : (halves ws).length = 2 * ws.length := length_halves ws
   apply List.ext_getElem
   · rw [List.length_take, List.length_drop, hlen, Leaf.u32s, List.length_map]
-    omega
+    lia
   · intro i h1 h2
     have hi : i < hs.length := by
-      rw [List.length_take, List.length_drop, hlen] at h1; omega
-    have hidx : q + i < (halves ws).length := by rw [hlen]; omega
+      rw [List.length_take, List.length_drop, hlen] at h1; lia
+    have hidx : q + i < (halves ws).length := by rw [hlen]; lia
     have hg : (halves ws).getD (q + i) 0#32 = (halves ws)[q + i] := by
       simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hidx, Option.getD_some]
     have ht : ((halves ws).getD (q + i) 0#32).toNat = hs[i] := by
@@ -110,20 +110,20 @@ theorem envCells_u32s (S : BitVec 64) (e : EnvImg) (A : BitVec 64) (hs : List Ha
       X86WP.Heap.pointsToWords32 (A + BitVec.ofNat 64 (4 * hs.length))
         (((halves e.ews).drop q).drop hs.length) ∗ G0, ?_⟩
     rw [hG0, words_halves,
-      lls_words32_split e.eb (halves e.ews) q (by rw [length_halves]; omega),
+      lls_words32_split e.eb (halves e.ews) q (by rw [length_halves]; lia),
       lls_words32_split _ ((halves e.ews).drop q) hs.length
-        (by rw [List.length_drop, length_halves]; omega),
-      slice_eq e.ews q hs (by omega) hpt, ← hA]
+        (by rw [List.length_drop, length_halves]; lia),
+      slice_eq e.ews q hs (by lia) hpt, ← hA]
     ac_rfl
   · obtain ⟨G0, hG0⟩ := envCells_rb S e
     refine ⟨X86WP.Heap.pointsToWords32 e.rb ((halves e.rws).take q) ∗
       X86WP.Heap.pointsToWords32 (A + BitVec.ofNat 64 (4 * hs.length))
         (((halves e.rws).drop q).drop hs.length) ∗ G0, ?_⟩
     rw [hG0, words_halves,
-      lls_words32_split e.rb (halves e.rws) q (by rw [length_halves]; omega),
+      lls_words32_split e.rb (halves e.rws) q (by rw [length_halves]; lia),
       lls_words32_split _ ((halves e.rws).drop q) hs.length
-        (by rw [List.length_drop, length_halves]; omega),
-      slice_eq e.rws q hs (by omega) hpt, ← hA]
+        (by rw [List.length_drop, length_halves]; lia),
+      slice_eq e.rws q hs (by lia) hpt, ← hA]
     ac_rfl
 
 variable [XHost]
@@ -132,8 +132,8 @@ theorem envAcc_rdOK (e : EnvImg) (A : BitVec 64) (hs : List Handle) (het : e.et 
     (hrt : e.rt ≤ e.rws.length) (ha : EnvAcc e) (hu : Iota.PA.EnvU32At e A hs) :
     RdOK A (4 * hs.length) := by
   rcases hu with ⟨q, ⟨hA, hb, -⟩ | ⟨hA, hb, -⟩⟩
-  · rw [hA]; exact RdOK.sub (RdOK.of_wr ha.1) (4 * q) (4 * hs.length) (by omega)
-  · rw [hA]; exact RdOK.sub (RdOK.of_wr ha.2.2.2) (4 * q) (4 * hs.length) (by omega)
+  · rw [hA]; exact RdOK.sub (RdOK.of_wr ha.1) (4 * q) (4 * hs.length) (by lia)
+  · rw [hA]; exact RdOK.sub (RdOK.of_wr ha.2.2.2) (4 * q) (4 * hs.length) (by lia)
 
 omit [XHost] in
 /-- A level handle that decodes is a live level node (`decodeL_inv`), so it lies below `2 ^ 32`. -/

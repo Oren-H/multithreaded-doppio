@@ -20,16 +20,16 @@ abbrev RoomSpan (x y : BitVec 64) : SepProp := RoomBytes x (y.toNat - x.toNat)
 /-- Two touching spans are one. -/
 theorem roomSpan_join {x y z : BitVec 64} (hxy : x.toNat ≤ y.toNat) (hyz : y.toNat ≤ z.toNat) :
     RoomSpan x y ∗ RoomSpan y z = RoomSpan x z := by
-  have hsum : z.toNat - x.toNat = (y.toNat - x.toNat) + (z.toNat - y.toNat) := by omega
+  have hsum : z.toNat - x.toNat = (y.toNat - x.toNat) + (z.toNat - y.toNat) := by lia
   have hy : x + BitVec.ofNat 64 (y.toNat - x.toNat) = y := by
     apply BitVec.eq_of_toNat_eq
     have hyl := y.isLt
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := y.toNat - x.toNat) (by omega),
-      show x.toNat + (y.toNat - x.toNat) = y.toNat by omega]
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := y.toNat - x.toNat) (by lia),
+      show x.toNat + (y.toNat - x.toNat) = y.toNat by lia]
     exact Nat.mod_eq_of_lt hyl
   unfold RoomSpan
   have hzl := z.isLt
-  rw [hsum, roomBytes_split x _ _ (by omega), hy]
+  rw [hsum, roomBytes_split x _ _ (by lia), hy]
 
 /-- An empty span. -/
 theorem roomSpan_self (x : BitVec 64) : RoomSpan x x = emp := by
@@ -47,7 +47,7 @@ theorem roInside_roomBytes {base x : BitVec 64} {len n : Nat}
     unfold InRegion at hin ⊢
     rw [BitVec.toNat_sub] at hin ⊢
     have := a.isLt; have := x.isLt; have := base.isLt
-    omega
+    lia
   · exact absurd hc (by simp)
 
 /-- The read-only image of a room heap is a room heap. -/

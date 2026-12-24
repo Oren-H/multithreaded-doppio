@@ -146,7 +146,7 @@ whnf_core_ua__fr_k:
     movl 28(%r15,%rdi,4), %eax
     testl %eax, %eax
     jne whnf_core_ua__cv_k
-    callq const_val_at
+    callq asks_const_val
 whnf_core_ua__cv_k:
     testq %r12, %r12
     je whnf_core_ua__k0
@@ -197,7 +197,7 @@ whnf_core_ua__peel_end:
     cmpw $0, 2(%r15,%rbx,4)
     movq %rdx, %rbx
     jne whnf_core_ua__beta_open
-    callq inst_rev_range_c
+    callq asks_range_c
 whnf_core_ua__beta_put:
     cmpq %r12, %rbx
     je whnf_core_ua__peel_done
@@ -212,7 +212,7 @@ whnf_core_ua__peel_done:
     xorl %r12d, %r12d
     jmp whnf_core__loop
 whnf_core_ua__beta_open:
-    callq inst_rev_range_m
+    callq asks_range_m
     jmp whnf_core_ua__beta_put
 whnf_core_ua__k0:
     movl %eax, %edi

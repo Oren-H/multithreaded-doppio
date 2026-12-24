@@ -76,7 +76,7 @@ theorem split8 {lo r : BitVec 64} (h : lo.toNat + 8 ≤ r.toNat) :
     memRegion lo (r.toNat - lo.toNat) = memRegion (r - 8#64) 8 ∗ memRegion lo ((r - 8#64).toNat - lo.toNat) := by
   rw [memRegion_split_below (n := 8) h]
   have e : (r - 8#64).toNat = r.toNat - 8 := by
-    have := r.isLt; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    have := r.isLt; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e]
 
 /-- The function's nine frame words (four saved registers and the 40 bytes of locals) at the top of the stack
@@ -88,34 +88,34 @@ theorem frame9 {lo r : BitVec 64} (h : lo.toNat + 72 ≤ r.toNat) :
       memRegion lo ((r - 72#64).toNat - lo.toNat) := by
   have hr := r.isLt
   have e : ∀ c : Nat, c ≤ 72 → (r - BitVec.ofNat 64 c).toNat = r.toNat - c := by
-    intro c hc; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have s1 := split8 (lo := lo) (r := r) (by omega)
-  have s2 := split8 (lo := lo) (r := r - 8#64) (by rw [e 8 (by omega)]; omega)
-  have s3 := split8 (lo := lo) (r := r - 16#64) (by rw [e 16 (by omega)]; omega)
-  have s4 := split8 (lo := lo) (r := r - 24#64) (by rw [e 24 (by omega)]; omega)
-  have s5 := split8 (lo := lo) (r := r - 32#64) (by rw [e 32 (by omega)]; omega)
-  have s6 := split8 (lo := lo) (r := r - 40#64) (by rw [e 40 (by omega)]; omega)
-  have s7 := split8 (lo := lo) (r := r - 48#64) (by rw [e 48 (by omega)]; omega)
-  have s8 := split8 (lo := lo) (r := r - 56#64) (by rw [e 56 (by omega)]; omega)
-  have s9 := split8 (lo := lo) (r := r - 64#64) (by rw [e 64 (by omega)]; omega)
-  rw [show r - 8#64 - 8#64 = r - 16#64 by bv_omega] at s2
-  rw [show r - 16#64 - 8#64 = r - 24#64 by bv_omega] at s3
-  rw [show r - 24#64 - 8#64 = r - 32#64 by bv_omega] at s4
-  rw [show r - 32#64 - 8#64 = r - 40#64 by bv_omega] at s5
-  rw [show r - 40#64 - 8#64 = r - 48#64 by bv_omega] at s6
-  rw [show r - 48#64 - 8#64 = r - 56#64 by bv_omega] at s7
-  rw [show r - 56#64 - 8#64 = r - 64#64 by bv_omega] at s8
-  rw [show r - 64#64 - 8#64 = r - 72#64 by bv_omega] at s9
+    intro c hc; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have s1 := split8 (lo := lo) (r := r) (by lia)
+  have s2 := split8 (lo := lo) (r := r - 8#64) (by rw [e 8 (by lia)]; lia)
+  have s3 := split8 (lo := lo) (r := r - 16#64) (by rw [e 16 (by lia)]; lia)
+  have s4 := split8 (lo := lo) (r := r - 24#64) (by rw [e 24 (by lia)]; lia)
+  have s5 := split8 (lo := lo) (r := r - 32#64) (by rw [e 32 (by lia)]; lia)
+  have s6 := split8 (lo := lo) (r := r - 40#64) (by rw [e 40 (by lia)]; lia)
+  have s7 := split8 (lo := lo) (r := r - 48#64) (by rw [e 48 (by lia)]; lia)
+  have s8 := split8 (lo := lo) (r := r - 56#64) (by rw [e 56 (by lia)]; lia)
+  have s9 := split8 (lo := lo) (r := r - 64#64) (by rw [e 64 (by lia)]; lia)
+  rw [show r - 8#64 - 8#64 = r - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at s2
+  rw [show r - 16#64 - 8#64 = r - 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at s3
+  rw [show r - 24#64 - 8#64 = r - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at s4
+  rw [show r - 32#64 - 8#64 = r - 40#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at s5
+  rw [show r - 40#64 - 8#64 = r - 48#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at s6
+  rw [show r - 48#64 - 8#64 = r - 56#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at s7
+  rw [show r - 56#64 - 8#64 = r - 64#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at s8
+  rw [show r - 64#64 - 8#64 = r - 72#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at s9
   rw [s1, s2, s3, s4, s5, s6, s7, s8, s9]
 
 /-- Two adjacent spans of bytes are one. -/
 theorem junk_join {a b c : BitVec 64} (h1 : a.toNat ≤ b.toNat) (h2 : b.toNat ≤ c.toNat) :
     (memRegion a (b.toNat - a.toNat) ∗ memRegion b (c.toNat - b.toNat)) = memRegion a (c.toNat - a.toNat) := by
   have := c.isLt
-  have e : c.toNat - a.toNat = (b.toNat - a.toNat) + (c.toNat - b.toNat) := by omega
-  rw [e, memRegion_split _ _ _ (by omega)]
+  have e : c.toNat - a.toNat = (b.toNat - a.toNat) + (c.toNat - b.toNat) := by lia
+  rw [e, memRegion_split _ _ _ (by lia)]
   congr 2
-  apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; have := b.isLt; omega
+  apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; have := b.isLt; lia
 
 theorem igeom_trans {x y z : KImg T.V} (h1 : IGeom T x y) (h2 : IGeom T y z) : IGeom T x z :=
   ⟨h1.1.trans h2.1, T.V.tGeom_trans h1.2.1 h2.2.1, h2.2.2.1.trans h1.2.2.1, T.V.keptGeom_trans h1.2.2.2.1 h2.2.2.2.1, T.V.envG_trans h1.2.2.2.2 h2.2.2.2.2⟩
@@ -124,7 +124,7 @@ theorem room_acc_mono [XHost] {S rt rt' rl : BitVec 64} (h : IbRoomAcc S rt rl) 
     (h2 : rt'.toNat ≤ rl.toNat) : IbRoomAcc S rt' rl := by
   refine ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.within ?_⟩
   have := rt.isLt; have := rt'.isLt
-  rw [BitVec.toNat_sub]; omega
+  rw [BitVec.toNat_sub]; lia
 
 structure G where
   j : Nat
@@ -167,7 +167,7 @@ theorem LoopRec.toIotaRecIn {rt : BitVec 64} {ws : List (BitVec 64)} {R : Nat} {
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, -⟩ := h
   refine ⟨h1, h2, h3, h4, h5, h6, ?_, ?_, ?_⟩
   · rw [h7, hj]
-  · exact fun _ => ⟨h8, h9, by rw [hj]; omega⟩
+  · exact fun _ => ⟨h8, h9, by rw [hj]; lia⟩
   · intro i hi; exact h11 i hi
 
 /-- **The model's answer from the loop's head**: whatever the remaining `exprDropVars` of the `mapM` answer is

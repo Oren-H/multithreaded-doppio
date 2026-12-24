@@ -31,7 +31,7 @@ theorem rl_tag8 (us : List (BitVec 32)) (j : Nat) :
   simp only [hdrAt, BitVec.toNat_setWidth]
   have := (us.getD j 0#32).isLt
   show (us.getD j 0#32).toNat % 2 ^ 64 % 2 ^ 8 = (us.getD j 0#32).toNat % 2 ^ 8
-  omega
+  lia
 
 theorem af_cons {A B R : SepProp} (h : B ⊢ anyHeap ∗ R) : A ∗ B ⊢ anyHeap ∗ R := by
   refine SepProp.entails_trans (SepProp.sepConj_mono_right h) ?_
@@ -60,13 +60,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : WsArgs) (R : Sep
       rw [← hsp]; simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hg; exact hg
     xcut (.loop (c0 t) (e0 t))
     case pre =>
-      exact ⟨⟨hsp, hsaved, hdf, hkept⟩, by rw [hdi], by rw [hsi], ⟨hdec, hfv, by show t.regs.rdi.toBitVec.toNat ≤ n; omega, rfl⟩, hE, hge, hrS⟩
+      exact ⟨⟨hsp, hsaved, hdf, hkept⟩, by rw [hdi], by rw [hsi], ⟨hdec, hfv, by show t.regs.rdi.toBitVec.toNat ≤ n; lia, rfl⟩, hE, hge, hrS⟩
     case mem =>
       simp only [TopMem, wscopedGoC, WsCells, WscCells, LiftCells, MachineData.noMem, BitVec.sub_zero,
         memRegion_zero, SepProp.emp_sepConj]
       rw [← hsaved.2.2.2.2.2, ← hsaved.2.2.2.2.1, ← hsp]
       exact hm
-    case meas => show t.regs.rdi.toBitVec.toNat + 10 < n + 11; omega
+    case meas => show t.regs.rdi.toBitVec.toNat + 10 < n + 11; lia
 
 /-- **A return before the frame** (the hit, the fvar and proj arms' leaves, a named variable, an fvar out of scope): the table as at
 the entry, the answer `b` of the model. -/
@@ -78,7 +78,7 @@ theorem top_ret {N : Nat} {x : WsArgs} {R : SepProp} {ra : Int64} {t st : Machin
     (hm : st.dmem ⊨ TopMem x R ra t) :
     (goCn N).Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, ⟨b, hres, hrax⟩⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [TopMem, wscopedGoC, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj] at hm
   simp only [goCn, wscopedGoC, WsCells, MachineData.noMem, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   refine Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono_left ?_)) hm
@@ -115,8 +115,8 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : WsArgs) (R : SepP
   obtain ⟨v, hv⟩ := Wscoped.viewE_of_dE hdc
   obtain ⟨htag, hfl, h1c, hlenc, h32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hok hv
   have hn := ConLecheX86.F2.Prove.F5.Spine.node_of_viewE hv
-  have hcur32 : s.regs.rdi.toBitVec.toNat < 2 ^ 32 := by omega
-  have hcl : s.regs.rdi.toBitVec.toNat < x.img.us.length := by omega
+  have hcur32 : s.regs.rdi.toBitVec.toNat < 2 ^ 32 := by lia
+  have hcl : s.regs.rdi.toBitVec.toNat < x.img.us.length := by lia
   xrun hk
   ·
     as_aux_lemma =>
@@ -133,7 +133,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : WsArgs) (R : SepP
       have hsl := slotIx_lt cur
       have hofe : ((11400714819323198485#64 * s.regs.rdi.toBitVec) >>> 40 &&& 18446744073709551608#64) =
           BitVec.ofNat 64 (8 * slotIx cur) := by
-        apply BitVec.eq_of_toNat_eq; rw [hoff, BitVec.toNat_ofNat]; unfold wscWords at hsl; omega
+        apply BitVec.eq_of_toNat_eq; rw [hoff, BitVec.toNat_ofNat]; unfold wscWords at hsl; lia
       have hrcA : s.regs.r14.toBitVec + ((11400714819323198485#64 * s.regs.rdi.toBitVec) >>> 40 &&&
           18446744073709551608#64) + 37748736#64 = slotAddr t.regs.r14.toBitVec cur := by
         rw [hofe, ← hsaved.2.2.2.2.1]; unfold slotAddr; ac_rfl
@@ -144,7 +144,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : WsArgs) (R : SepP
         18446744073709551608#64) + 37748736#64) = rc at hrcA ho0 ⊢
       generalize hj : slotIx cur = j at ho0 hsl
       unfold wscWords at hsl hwl
-      have hrd8 : RdOK rc 8 := RdOK.within_wr hwT (by unfold wscWords; omega)
+      have hrd8 : RdOK rc 8 := RdOK.within_wr hwT (by unfold wscWords; lia)
       have hrax : BitVec.setWidth 64 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32) = hdrAt x.img.us cur := by
         rw [hdi]; rfl
       have hmiss : ∀ (s' : MachineData) (m' : DataMem), s'.regs.rsp = s.regs.rsp → s'.regs.rbx = s.regs.rbx →
@@ -184,17 +184,17 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : WsArgs) (R : SepP
          have hle : s.regs.rsi.toBitVec.ult
              (x.wsc.getD ((rc - (s.regs.r14.toBitVec + 37748736#64)).toNat / 8) 0#64 >>> 32) = false := by
            assumption
-         rw [ho0, show 8 * j / 8 = j by omega] at hlo hle
+         rw [ho0, show 8 * j / 8 = j by lia] at hlo hle
          have hlo32 : ConLecheX86.Prove.Lvl.LvlC.lo32 (x.wsc.getD j 0#64) = cur := by
            have e := congrArg BitVec.toNat hlo
            simp only [BitVec.toNat_setWidth] at e
            unfold ConLecheX86.Prove.Lvl.LvlC.lo32
-           rw [e, hdi]; omega
+           rw [e, hdi]; lia
          have hhi : ConLecheX86.Prove.Lvl.LvlC.hi32 (x.wsc.getD j 0#64) ≤ c := by
            simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hle
            rw [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, hsi] at hle
            unfold ConLecheX86.Prove.Lvl.LvlC.hi32; exact hle
-         have hw := hwok.getD j (by rw [hlo32]; omega)
+         have hw := hwok.getD j (by rw [hlo32]; lia)
          have hwc := ConLecheX86.Hand.WscTab.WscOK.hit hw hlo32 hhi
          as_aux_lemma =>
            xend
@@ -227,11 +227,11 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : WsArgs) (R : SepP
       have htyl : ty + 3 ≤ x.img.us.length := ConLecheX86.F2.Prove.F5.Wscoped.kid_len hok dty
       have hnl := ConLecheX86.F2.Prove.F5.Wscoped.node_len hok hn
       simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ite_false] at hnl
-      have hc3 : s.regs.rdi.toBitVec.toNat + 3 < x.img.us.length := by omega
+      have hc3 : s.regs.rdi.toBitVec.toNat + 3 < x.img.us.length := by lia
       have hrt0 : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 3) 0#32)).toNat = ty := by
         rw [hdi]; exact ConLecheX86.Prove.Store.unit_val hu3 hty32
       have hrtl : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 3) 0#32)).toNat <
-          x.img.us.length := by omega
+          x.img.us.length := by lia
       obtain ⟨vt, hvt⟩ := Wscoped.viewE_of_dE dty
       have hnt := ConLecheX86.F2.Prove.F5.Spine.node_of_viewE hvt
       as_aux_lemma =>
@@ -245,7 +245,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : WsArgs) (R : SepP
          as_aux_lemma =>
            xcut (.loop i ty)
            case pre =>
-             exact ⟨⟨hsp, hsaved, hdf, hkept⟩, hrt0, hrsi, ⟨dty, hfty, by omega,
+             exact ⟨⟨hsp, hsaved, hdf, hkept⟩, hrt0, hrsi, ⟨dty, hfty, by lia,
                hW.trans (by rw [Wscoped.ws_fvar hfvc hv hty, if_neg hnm, if_pos hic])⟩, hE, hge, hrS⟩
            case mem => exact top_mem hsp hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hm
            case meas => exact Nat.add_lt_add_right hty 10
@@ -328,11 +328,11 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : WsArgs) (R : SepP
       have hel : e + 3 ≤ x.img.us.length := ConLecheX86.F2.Prove.F5.Wscoped.kid_len hok de
       have hnl := ConLecheX86.F2.Prove.F5.Wscoped.node_len hok hn
       simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ite_false] at hnl
-      have hc3 : s.regs.rdi.toBitVec.toNat + 3 < x.img.us.length := by omega
+      have hc3 : s.regs.rdi.toBitVec.toNat + 3 < x.img.us.length := by lia
       have hE0 : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 3) 0#32)).toNat = e := by
         rw [hdi]; exact ConLecheX86.Prove.Store.unit_val hu3 he32
       have hEl : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 3) 0#32)).toNat <
-          x.img.us.length := by omega
+          x.img.us.length := by lia
       obtain ⟨ve, hve⟩ := Wscoped.viewE_of_dE de
       have hne := ConLecheX86.F2.Prove.F5.Spine.node_of_viewE hve
       xrun hk
@@ -345,7 +345,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : WsArgs) (R : SepP
         as_aux_lemma =>
           xcut (.loop c e)
           case pre =>
-            exact ⟨⟨hsp, hsaved, hdf, hkept⟩, hE0, hsi, ⟨de, hfe, by omega,
+            exact ⟨⟨hsp, hsaved, hdf, hkept⟩, hE0, hsi, ⟨de, hfe, by lia,
               hW.trans (Wscoped.ws_proj hfvc hv he)⟩, hE, hge, hrS⟩
           case mem => exact top_mem hsp hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hm
           case meas => exact Nat.add_lt_add_right he 10

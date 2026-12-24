@@ -14,7 +14,7 @@ theorem EnvV.popOvlTo_append2 (fe : EnvV) (o1 o2 : List CInfoH) :
   simp only [EnvV.popOvlTo, List.length_append]
   congr 1
   rw [show o2.length + o1.length + fe.ovl.length - fe.ovl.length = (o2 ++ o1).length by
-    rw [List.length_append]; omega]
+    rw [List.length_append]; lia]
   exact List.drop_left' (by rfl)
 
 /-- Two extensions compose into one. -/
@@ -118,7 +118,7 @@ theorem consBlockRecsBareTemp_ovl (p : BlockShape) :
     · rw [consBlockRecsBareTemp, ho]
       simp [EnvV.push, EnvV.pushOvl, List.append_assoc]
     · simp [hlen]
-    · rw [consBlockRecsBareTemp, hp]; simp; omega
+    · rw [consBlockRecsBareTemp, hp]; simp; lia
 
 /-- The tail's temporary pushes, popped back off, land exactly on the view they started from. -/
 theorem consBlockRecsBareTemp_pop (p : BlockShape)

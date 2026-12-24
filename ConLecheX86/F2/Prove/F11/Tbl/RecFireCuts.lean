@@ -215,7 +215,7 @@ theorem tag_neU {us : List (BitVec 32)} {h : Nat} {v : NodeE} {c : Nat}
   intro he
   have h0 : BitVec.setWidth 8 (us.getD h 0) = BitVec.ofNat 8 c := by
     apply BitVec.eq_of_toNat_eq
-    rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, htag, he]; omega
+    rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, htag, he]; lia
   rw [h0] at hb; simp at hb
 
 theorem tag_eqU {us : List (BitVec 32)} {h : Nat} {v : NodeE} {c : Nat}
@@ -224,6 +224,6 @@ theorem tag_eqU {us : List (BitVec 32)} {h : Nat} {v : NodeE} {c : Nat}
     ConLecheX86.Prove.Store.tagOf (.e v) = c := by
   have := congrArg BitVec.toNat hb
   rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.F11.Tbl.RecFire

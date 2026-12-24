@@ -64,14 +64,14 @@ theorem r_natlit {k : Nat} (hk : XInfixAt natlitCode k)
     apply BitVec.eq_of_toNat_eq; rw [hdi, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hv]
   have hfits : (Node.e (.natLit x.v)).fits = true := by
     show decide (limbs x.v < 2 ^ 32) = true
-    exact decide_eq_true (by have := limbs_le_one hv; omega)
+    exact decide_eq_true (by have := limbs_le_one hv; lia)
   have hfix : genFixed (.e (.natLit x.v)) = true := decide_eq_true hv
   have hwd := units_natLit hv
   have hnb : ∀ c : Nat, c < 2 ^ 64 → c / 2 ^ 11 % 2 = 0 → NatBitOK (BitVec.ofNat 64 c) (.e (.natLit x.v)) :=
       fun c hc hc11 => by
     show (fld _ 11 1 = 1) = _
-    have : fld (BitVec.ofNat 64 c) 11 1 = 0 := by unfold fld; rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt hc]; omega
-    rw [this]; apply propext; omega
+    have : fld (BitVec.ofNat 64 c) 11 1 = 0 := by unfold fld; rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt hc]; lia
+    rw [this]; apply propext; lia
   have hmc : x.st.mkNatLitC2 x.v = x.st.intern2 (.e (.natLit x.v)) := by
     rw [Store.mkNatLitC2_small hv]; rfl
   rw [show mkNatLitC.pre x t.noMem = ((StoreCells2 t.noMem.regs.r15.toBitVec t.noMem.regs.r14.toBitVec x.img ∗
@@ -125,7 +125,7 @@ theorem natlit_meets_code {k : Nat} (hk : XInfixAt natlitCode k)
     (hgf : GenFix0.genFix0C.Meets 0 (Kraken.Labels.label! "st_gen_fix0")) :
     mkNatLitC.Meets 0 (Kraken.Labels.label! "st_mk_natlit") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (GenMk.cuts "st_mk_natlit" mkNatLitC x R ra t).runs_label (fun | .entry => r_natlit hk hgf x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
@@ -218,7 +218,7 @@ theorem strlit_meets_code {k : Nat} (hk : XInfixAt strlitCode k)
     (hgf : GenFix.genFixC.Meets 0 (Kraken.Labels.label! "st_gen_fix")) :
     mkStrLitC.Meets 0 (Kraken.Labels.label! "st_mk_strlit") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (GenMk.cuts "st_mk_strlit" mkStrLitC x R ra t).runs_label (fun | .entry => r_strlit hk hgf x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem

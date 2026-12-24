@@ -96,7 +96,7 @@ theorem op_of_idx : ∀ j : Nat, j ≤ 13 → ∃ op : NatBinOp, op.ctorIdx = j
   | 11, _ => ⟨.xor, rfl⟩
   | 12, _ => ⟨.shiftLeft, rfl⟩
   | 13, _ => ⟨.shiftRight, rfl⟩
-  | (_ + 14), h => absurd h (by omega)
+  | (_ + 14), h => absurd h (by lia)
 
 /-! ## The inlined `raw(w)` of the text -/
 
@@ -119,7 +119,7 @@ theorem or_shl32 {a b : BitVec 64} {i h : Nat} (ha : a.toNat = i) (hb : b.toNat 
     (hi : i < 2 ^ 32) (hh : h < 2 ^ 32) : (a ||| b <<< 32).toNat = i + h * 2 ^ 32 := by
   have e : (b <<< 32).toNat = h * 2 ^ 32 := by
     simp only [BitVec.toNat_shiftLeft, hb, Nat.shiftLeft_eq]
-    exact Nat.mod_eq_of_lt (by omega)
+    exact Nat.mod_eq_of_lt (by lia)
   rw [BitVec.or_comm, BitVec.toNat_or, e, ha,
     or_disjoint (j := 32) hi ⟨h, Nat.mul_comm h (2 ^ 32)⟩]
   exact Nat.add_comm _ _
@@ -127,24 +127,24 @@ theorem or_shl32 {a b : BitVec 64} {i h : Nat} (ha : a.toNat = i) (hb : b.toNat 
 /-! ## The 24-byte frame: the stack facts at a call -/
 
 theorem sub24_nat (r : BitVec 64) (h : 24 ≤ r.toNat) : (r - 24#64).toNat = r.toNat - 24 := by
-  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := r.isLt; omega
+  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := r.isLt; lia
 
 theorem sub24_8 (r : BitVec 64) (h : 32 ≤ r.toNat) : r - 24#64 - 8#64 = r - BitVec.ofNat 64 32 := by
   apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := r.isLt; omega
+  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := r.isLt; lia
 
 theorem sub24_al (r : BitVec 64) (h : 24 ≤ r.toNat) (hal : r.toNat % 16 = 8) :
     (r - 24#64).toNat % 16 = 0 := by
-  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := r.isLt; omega
+  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := r.isLt; lia
 
 /-! ## The H area's slots: `8212(%r14)` is slot 5, `8472(%r14)` is slot 70 -/
 
 theorem hs_off5 (a : BitVec 64) : (a + 8212#64 - (a + 8192#64)).toNat = 20 := by
-  have e : a + 8212#64 - (a + 8192#64) = 20#64 := by bv_omega
+  have e : a + 8212#64 - (a + 8192#64) = 20#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e]; rfl
 
 theorem hs_off70 (a : BitVec 64) : (a + 8472#64 - (a + 8192#64)).toNat = 280 := by
-  have e : a + 8472#64 - (a + 8192#64) = 280#64 := by bv_omega
+  have e : a + 8472#64 - (a + 8192#64) = 280#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e]; rfl
 
 /-- `cmpl <4j+8192>(%r14), %eax`: the branch taken, i.e. the handle IS the slot's word. -/
@@ -155,7 +155,7 @@ theorem slot_eq {hs : List (BitVec 32)} {j : Nat} {r : BitVec 64} {w : Nat} (hr 
   have h2 := congrArg BitVec.toNat h
   simp only [BitVec.toNat_setWidth, hr] at h2
   have := (hs.getD j 0).isLt
-  omega
+  lia
 
 /-- `cmpl <4j+8192>(%r14), %eax`: the branch not taken. -/
 theorem slot_ne {hs : List (BitVec 32)} {j : Nat} {r : BitVec 64} {w : Nat} (hr : r.toNat = w)
@@ -168,7 +168,7 @@ theorem slot_ne {hs : List (BitVec 32)} {j : Nat} {r : BitVec 64} {w : Nat} (hr 
     rw [hd]
     simp only [BitVec.toNat_setWidth, hr]
     have := (hs.getD j 0).isLt
-    omega
+    lia
   rw [h2] at h
   exact absurd h (by simp)
 
@@ -185,7 +185,7 @@ def FrameC (ra : Int64) (t : MachineData) : SepProp :=
     ((t.regs.rsp.toBitVec - 24#64) ↦₆₄ t.regs.r12.toBitVec)
 
 theorem t_of_s {s t : BitVec 64} (h : s = t - 24#64) : t = s + 24#64 := by
-  rw [h]; bv_omega
+  rw [h]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-- The H area holds slot 70 (`BI_NAT_ZERO`): its handle is a node, so it is not past the area's end. -/
 theorem slot70 {st : Store} (hwf : st.WF) {hs : List (BitVec 32)} {v : Node}
@@ -193,7 +193,7 @@ theorem slot70 {st : Store} (hwf : st.WF) {hs : List (BitVec 32)} {v : Node}
   rcases Nat.lt_or_ge 70 hs.length with hc | hc
   · exact hc
   · exfalso
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by omega)] at h
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by lia)] at h
     simp only [Option.getD_none] at h
     obtain ⟨ent, hent, -⟩ := node?_eq_some h
     exact absurd (hwf.span 0 ent hent).1 (by decide)

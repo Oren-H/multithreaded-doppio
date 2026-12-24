@@ -61,7 +61,7 @@ theorem hlbWE_of_readC (L : HasLooseBVar.LbvView T.V)
     · show a.lo.toNat + 64 ≤ a.g.1.lim.toNat
       have : a.lo.toNat + cStackSlack ≤ a.g.1.lim.toNat := hlo
       simp only [cStackSlack] at this
-      omega
+      lia
     · show (a.σ.core.store.decodeE t.noMem.regs.rdx.toBitVec.toNat).isSome = true
       rw [show t.noMem.regs.rdx.toBitVec.toNat = a.a from hdx]
       exact hlive.2
@@ -71,7 +71,7 @@ theorem hlbWE_of_readC (L : HasLooseBVar.LbvView T.V)
       exact hq.2.1.1.2.1
     · show RdOK (t.noMem.regs.r14.toBitVec + 56#64) 8
       rw [show t.noMem.regs.r14.toBitVec = a.S from h14]
-      exact RdOK.of_wr (hq.2.1.1.1.sub 56 8 (by omega))
+      exact RdOK.of_wr (hq.2.1.1.1.sub 56 8 (by lia))
     · show (L.lbvI a.g.1.x.kept).acc t.noMem.regs.r14.toBitVec
       rw [show t.noMem.regs.r14.toBitVec = a.S from h14]
       exact L.acc hq.2.1.2.2.2.2

@@ -123,7 +123,7 @@ theorem numIn_range {ctx : List Handle} (hctx : ctx = []) {h k lo hi : Nat} (hh 
   by_cases hk : k < 2 ^ 29
   · rw [Store.numIn_nil hk]
   · have := numIn_nil_ge (h := h) (Nat.le_of_not_lt hk)
-    rw [decide_eq_false (p := k < hi) (by omega), decide_eq_false (p := Store.numIn [] h k < hi) (by omega),
+    rw [decide_eq_false (p := k < hi) (by lia), decide_eq_false (p := Store.numIn [] h k < hi) (by lia),
       Bool.and_false, Bool.and_false]
 
 theorem denote_sort_inv' {st : Store} (hwf : st.WF) {h : Handle} {u : Handle} {e : Expr}
@@ -1461,7 +1461,7 @@ theorem dProg_take_succ {st : Store} {prog : List Ind.NestHole} {n : Nat}
   obtain ⟨zs, y, rfl, hz, hy⟩ := mapM_option_snoc' hys
   refine ⟨y, zs.reverse, by simp, hy, ⟨zs, hz, rfl⟩, ?_⟩
   rw [List.length_reverse, ConLeche.option_mapM_length hz, List.length_take]
-  omega
+  lia
 
 theorem getElem?_ROp {st : Store} {hs : List Handle} {xs : List Expr}
     (h : denoteEList st hs = some xs) (j : Nat) :
@@ -1846,7 +1846,7 @@ theorem nestHoleImg_spec (ctx : Ind.NestCtx) (prog : List Ind.NestHole) :
     by_cases hc : (decide (ctx.nP ≤ i) && decide (i < ctx.hiAt 0)) = true
     · rw [ite_eq_left hc] at hrun
       obtain ⟨hlo, hhi⟩ := hiff.mp hc
-      have hj : i - ctx.nP < ctx.names.length := by omega
+      have hj : i - ctx.nP < ctx.names.length := by lia
       obtain ⟨nm, hnm, hn⟩ := denoteNList_getElem?' hN (i - ctx.nP) _
         (List.getElem?_eq_getElem hj)
       have hg : ctx.names.getD (i - ctx.nP) default = ctx.names[i - ctx.nP] := by
@@ -1872,7 +1872,7 @@ theorem nestHoleImg_spec (ctx : Ind.NestCtx) (prog : List Ind.NestHole) :
   | succ n ih =>
     intro i fnd ctxP progP s₀ s' r hok hp hrun
     obtain ⟨h1, h2, h3⟩ := hp
-    have hn : n < prog.length := by omega
+    have hn : n < prog.length := by lia
     obtain ⟨hP, progP', rfl, hH, hprog', hlenP⟩ := dProg_take_succ hn h2
     obtain ⟨namesP, lpsP, paramsP, sortP, _, hctx, hN, _, _, _, _, _⟩ := dCtx_inv h1
     have hlen := denoteNList_length' _ _ hN
@@ -1896,7 +1896,7 @@ theorem nestHoleImg_spec (ctx : Ind.NestCtx) (prog : List Ind.NestHole) :
         (fun st => FvMapRel st (.holeImg ctx prog n) (ConLeche.nestHoleImg ctxP progP'))
         (fun hx h => h.ext hx)
         (fun e eP => replaceFVars_spec_of _ _ hfm e eP) _ _ s₀ s1 ds hok
-        ⟨⟨fnd, ctxP, progP', h1, hprog', by omega, rfl⟩, hcd⟩ k1
+        ⟨⟨fnd, ctxP, progP', h1, hprog', by lia, rfl⟩, hcd⟩ k1
       obtain ⟨hd, s2, k2, z2⟩ := AM.bind_ok z1
       obtain ⟨p2, hhd⟩ := internConstE_run' p1.ok (denoteN_ext' hcn p1.ext)
         (denoteLs_ext' hcl p1.ext) k2
@@ -1907,7 +1907,7 @@ theorem nestHoleImg_spec (ctx : Ind.NestCtx) (prog : List Ind.NestHole) :
       simp only [ConLeche.nestHoleImg]
       rw [ite_eq_left (hiff.mp hc)]
     · rw [ite_eq_right hc] at hrun
-      obtain ⟨hs, hr⟩ := ih i fnd ctxP progP' s₀ s' r hok ⟨h1, hprog', by omega⟩ hrun
+      obtain ⟨hs, hr⟩ := ih i fnd ctxP progP' s₀ s' r hok ⟨h1, hprog', by lia⟩ hrun
       refine ⟨hs, ?_⟩
       have heq : ConLeche.nestHoleImg ctxP (hP :: progP') i =
           ConLeche.nestHoleImg ctxP progP' i := by
@@ -1984,7 +1984,7 @@ theorem phApp?_spec (b : Nat) :
           cases aP <;> first | exact ⟨_, _, rfl⟩ | (simp [exprTag'] at hta)
         obtain ⟨k, ty, hjk, hwa, -, -⟩ := decodeE_fvar_inv ha
         have hiff : k = b + n ↔ j = b + n := by
-          rw [hjk]; exact (numIn_eq_iff hok.ctx (by omega)).symm
+          rw [hjk]; exact (numIn_eq_iff hok.ctx (by lia)).symm
         obtain ⟨o2, s₂, h3, h4⟩ := AM.bind_ok h2
         obtain ⟨hs2, ho2⟩ := viewFVarIdx_run' hwa h3
         subst s₂
@@ -1996,7 +1996,7 @@ theorem phApp?_spec (b : Nat) :
           have heq : Expr.phApp? b (.app fP (.fvar j tP)) (n + 1) = Expr.phApp? b fP n := by
             simp [Expr.phApp?, hj']
           rw [heq]
-          exact ih (by omega) f fP s₀ s' r hok hf h4
+          exact ih (by lia) f fP s₀ s' r hok hf h4
         · rw [ite_eq_right hj] at h4
           obtain ⟨rfl, rfl⟩ := AM.pure_ok h4
           refine ⟨PStep.refl hok, ?_⟩
@@ -2392,8 +2392,8 @@ theorem nestPhs_spec (n : Nat) :
   refine ⟨p, h, ?_⟩
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · exact Nat.zero_le _
-  · have := hlow (n - 1) (List.mem_range.mpr (by omega))
-    omega
+  · have := hlow (n - 1) (List.mem_range.mpr (by lia))
+    lia
 
 /-! ## The list and record helpers, related -/
 

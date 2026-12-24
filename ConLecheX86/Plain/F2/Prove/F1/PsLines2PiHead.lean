@@ -63,7 +63,7 @@ theorem ph_head {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → 
   obtain ⟨⟨hsp, hal, h14, h15, hdf, hkept, hbp, hjl, hlm, hok, hacc, hgr, hkp, hid, hLA, hrL, hrN, hstk, hdc, hst⟩, hbx, h11, hpred⟩ := hL
   clear hacc hst
   have hLlt := hLA.2.2.2
-  have hb1 := in_bytes hLA hj (Nat.zero_le _) (show 64 ≤ 64 by omega)
+  have hb1 := in_bytes hLA hj (Nat.zero_le _) (show 64 ≤ 64 by lia)
   have ⟨hsr, hsw⟩ := hstk
   rw [hsp] at hsr hsw
   have hQ : ∀ c : Nat, s.regs.rbx.toBitVec + BitVec.ofNat 64 c = x.base + BitVec.ofNat 64 (off x.ls j + c) := by
@@ -71,13 +71,13 @@ theorem ph_head {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → 
   have hR : ∀ (bi : BinderInfoRec) (c : Nat), c = (biText bi).length + 27 → s.regs.rbx.toBitVec + BitVec.ofNat 64 c =
       x.base + BitVec.ofNat 64 (off x.ls j + (kPi0 ++ (biText bi ++ [0x22])).length) := by
     intro bi c hc
-    rw [hQ, List.length_append, List.length_append, List.length_singleton, show kPi0.length = 26 from rfl]; congr 2; omega
+    rw [hQ, List.length_append, List.length_append, List.length_singleton, show kPi0.length = 26 from rfl]; congr 2; lia
   have mk : ∀ (c : Nat) (w : Width), c + w.bytes ≤ 41 →
       X86WP.MemRd (Satisfies (LoopMem dc x R ra t q g s.regs.rsp.toBitVec)) (s.regs.rbx.toBitVec + BitVec.ofNat 64 c) w
         (wordOfBytes w ((x.L.drop (off x.ls j + c)).take w.bytes)) ∧
       X86WP.RdOK (s.regs.rbx.toBitVec + BitVec.ofNat 64 c) w.bytes := fun c w hc =>
-    ⟨rd_at (off x.ls j + c) w (by simp only [LoopMem]; xent) (by omega) (hQ c),
-      rd_at_off hrL (o := off x.ls j + c) (by omega) hLlt (hQ c)⟩
+    ⟨rd_at (off x.ls j + c) w (by simp only [LoopMem]; xent) (by lia) (hQ c),
+      rd_at_off hrL (o := off x.ls j + c) (by lia) hLlt (hQ c)⟩
   have ⟨r6, k6⟩ := mk 6 .W32 (by decide)
   have ⟨r14, k14⟩ := mk 10 .W64 (by decide)
   have ⟨r18, k18⟩ := mk 18 .W64 (by decide)
@@ -91,12 +91,12 @@ theorem ph_head {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → 
       wordOfBytes .W64 (List.take 8 (List.drop (off x.ls j + 10) x.L)) = 7306085894398835514#64 →
       wordOfBytes .W64 (List.take 8 (List.drop (off x.ls j + 18) x.L)) = 2466321607793985906#64 → Win (bytesU x.L) (off x.ls j) kPi0 := by
     intro hA hB hC
-    have a : Win (bytesU x.L) (off x.ls j + 6) ((kPi0.drop 6).take 4) := win_cmp (w := .W32) (n := 4) (by omega) rfl rfl hA (by decide)
-    have b : Win (bytesU x.L) (off x.ls j + 10) ((kPi0.drop 10).take 8) := win_cmp (w := .W64) (n := 8) (by omega) rfl rfl hB (by decide)
-    have c : Win (bytesU x.L) (off x.ls j + 18) (kPi0.drop 18) := win_cmp (w := .W64) (n := 8) (by omega) rfl rfl hC (by decide)
-    have a1 : Win (bytesU x.L) (off x.ls j) (kPi0.take 10) := win_ovl_ie w0 a (i := 6) (by decide) (by omega) (by decide)
-    have a2 : Win (bytesU x.L) (off x.ls j) (kPi0.take 18) := win_ovl_ie a1 b (i := 10) (by decide) (by omega) (by decide)
-    exact win_ovl_ie a2 c (i := 18) (by decide) (by omega) (by decide)
+    have a : Win (bytesU x.L) (off x.ls j + 6) ((kPi0.drop 6).take 4) := win_cmp (w := .W32) (n := 4) (by lia) rfl rfl hA (by decide)
+    have b : Win (bytesU x.L) (off x.ls j + 10) ((kPi0.drop 10).take 8) := win_cmp (w := .W64) (n := 8) (by lia) rfl rfl hB (by decide)
+    have c : Win (bytesU x.L) (off x.ls j + 18) (kPi0.drop 18) := win_cmp (w := .W64) (n := 8) (by lia) rfl rfl hC (by decide)
+    have a1 : Win (bytesU x.L) (off x.ls j) (kPi0.take 10) := win_ovl_ie w0 a (i := 6) (by decide) (by lia) (by decide)
+    have a2 : Win (bytesU x.L) (off x.ls j) (kPi0.take 18) := win_ovl_ie a1 b (i := 10) (by decide) (by lia) (by decide)
+    exact win_ovl_ie a2 c (i := 18) (by decide) (by lia) (by decide)
   simp only [LoopMem] at r6 r14 r18 r22 r30b r30 r34b r33 ⊢
   xrun hk stops ["ps_plain__gen", "ps_plain__pi_body"]
   all_goals first
@@ -106,48 +106,48 @@ theorem ph_head {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → 
     rename_i hA hB hC hD
     have wK := wKof hA hB hC
     have wB : Win (bytesU x.L) (off x.ls j + 26) (biText .default ++ [0x22]) :=
-      win_cmp (w := .W64) (n := 8) (by omega) rfl rfl hD (by decide)
+      win_cmp (w := .W64) (n := 8) (by lia) rfl rfl hD (by decide)
     exact exit_end fun m hm => hbody (kPi0 ++ (biText .default ++ [0x22])) .default _
       ⟨LoopRegs.same hL0 rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl, hj, win_app' wK wB rfl, nlf_piPre _, rfl, hcnt⟩ rfl (hR .default 34 rfl) (by simp only [LoopMem]; exact hm)
   ·
     rename_i hA hB hC _ hD hE
     have e1 : Win (bytesU x.L) (off x.ls j + 26) (biText .implicit) :=
-      win_cmp (w := .W64) (n := 8) (by omega) rfl rfl hD (by decide)
+      win_cmp (w := .W64) (n := 8) (by lia) rfl rfl hD (by decide)
     have e2 : Win (bytesU x.L) (off x.ls j + 34) [0x22] :=
-      win_cmp (w := .W8) (n := 1) (by omega) rfl rfl hE (by decide)
+      win_cmp (w := .W8) (n := 1) (by lia) rfl rfl hE (by decide)
     have wK := wKof hA hB hC
     have wB : Win (bytesU x.L) (off x.ls j + 26) (biText .implicit ++ [0x22]) :=
-      win_ovl_ie e1 e2 (i := 8) (by decide) (by omega) (by decide)
+      win_ovl_ie e1 e2 (i := 8) (by decide) (by lia) (by decide)
     exact exit_end fun m hm => hbody (kPi0 ++ (biText .implicit ++ [0x22])) .implicit _
       ⟨LoopRegs.same hL0 rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl, hj, win_app' wK wB rfl, nlf_piPre _, rfl, hcnt⟩ rfl (hR .implicit 35 rfl) (by simp only [LoopMem]; exact hm)
   ·
     rename_i hA hB hC _ _ hD hE hF
     have e1 : Win (bytesU x.L) (off x.ls j + 26) ((biText .instImplicit).take 8) :=
-      win_cmp (w := .W64) (n := 8) (by omega) rfl rfl hD (by decide)
+      win_cmp (w := .W64) (n := 8) (by lia) rfl rfl hD (by decide)
     have e2 : Win (bytesU x.L) (off x.ls j + 34) ((biText .instImplicit).drop 8) :=
-      win_cmp (w := .W32) (n := 4) (by omega) rfl rfl hE (by decide)
+      win_cmp (w := .W32) (n := 4) (by lia) rfl rfl hE (by decide)
     have e3 : Win (bytesU x.L) (off x.ls j + 38) [0x22] :=
-      win_cmp (w := .W8) (n := 1) (by omega) rfl rfl hF (by decide)
+      win_cmp (w := .W8) (n := 1) (by lia) rfl rfl hF (by decide)
     have e12 : Win (bytesU x.L) (off x.ls j + 26) (biText .instImplicit) :=
-      win_ovl_ie e1 e2 (i := 8) (by decide) (by omega) (by decide)
+      win_ovl_ie e1 e2 (i := 8) (by decide) (by lia) (by decide)
     have wK := wKof hA hB hC
     have wB : Win (bytesU x.L) (off x.ls j + 26) (biText .instImplicit ++ [0x22]) :=
-      win_ovl_ie e12 e3 (i := 12) (by decide) (by omega) (by decide)
+      win_ovl_ie e12 e3 (i := 12) (by decide) (by lia) (by decide)
     exact exit_end fun m hm => hbody (kPi0 ++ (biText .instImplicit ++ [0x22])) .instImplicit _
       ⟨LoopRegs.same hL0 rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl, hj, win_app' wK wB rfl, nlf_piPre _, rfl, hcnt⟩ rfl (hR .instImplicit 39 rfl) (by simp only [LoopMem]; exact hm)
   ·
     rename_i hA hB hC _ _ _ hD hE hF
     have e1 : Win (bytesU x.L) (off x.ls j + 26) ((biText .strictImplicit).take 8) :=
-      win_cmp (w := .W64) (n := 8) (by omega) rfl rfl hD (by decide)
+      win_cmp (w := .W64) (n := 8) (by lia) rfl rfl hD (by decide)
     have e2 : Win (bytesU x.L) (off x.ls j + 34) (((biText .strictImplicit).drop 8).take 4) :=
-      win_cmp (w := .W32) (n := 4) (by omega) rfl rfl hE (by decide)
+      win_cmp (w := .W32) (n := 4) (by lia) rfl rfl hE (by decide)
     have e3 : Win (bytesU x.L) (off x.ls j + 37) ((biText .strictImplicit).drop 11 ++ [0x22]) :=
-      win_cmp (w := .W32) (n := 4) (by omega) rfl rfl hF (by decide)
+      win_cmp (w := .W32) (n := 4) (by lia) rfl rfl hF (by decide)
     have e12 : Win (bytesU x.L) (off x.ls j + 26) ((biText .strictImplicit).take 12) :=
-      win_ovl_ie e1 e2 (i := 8) (by decide) (by omega) (by decide)
+      win_ovl_ie e1 e2 (i := 8) (by decide) (by lia) (by decide)
     have wK := wKof hA hB hC
     have wB : Win (bytesU x.L) (off x.ls j + 26) (biText .strictImplicit ++ [0x22]) :=
-      win_ovl_ie e12 e3 (i := 11) (by decide) (by omega) (by decide)
+      win_ovl_ie e12 e3 (i := 11) (by decide) (by lia) (by decide)
     exact exit_end fun m hm => hbody (kPi0 ++ (biText .strictImplicit ++ [0x22])) .strictImplicit _
       ⟨LoopRegs.same hL0 rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl, hj, win_app' wK wB rfl, nlf_piPre _, rfl, hcnt⟩ rfl (hR .strictImplicit 41 rfl) (by simp only [LoopMem]; exact hm)
 

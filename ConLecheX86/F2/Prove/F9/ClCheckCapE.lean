@@ -43,7 +43,7 @@ structure PartsCE (code ro : Program) (k0 k1 : Nat) where
     (Kraken.Labels.label! "drv_fold")
   EA : Type
   elC : Contract EA
-  el : elC.Meets 0 (Kraken.Labels.label! "entry_layout")
+  el : elC.Meets 16 (Kraken.Labels.label! "entry_layout_x")
   elx : CallArgs → EA
   ElF : CallArgs → SepProp
   ArenaZ : CallArgs → SepProp
@@ -77,7 +77,7 @@ structure PartsCE (code ro : Program) (k0 k1 : Nat) where
   lo : CallArgs → BitVec 64
   fr_pre : ∀ a (e : MachineData), e.regs.r14.toBitVec = Wof a → e.regs.r15.toBitVec = B a →
     e.regs.rsp.toBitVec = top a - 8#64 → ElOK a → BootOK a → SliceOk a.work a.wlen → PinsAt a →
-    ((Wof a + 1216#64) ↦₆₄ top a) ∗ ((Wof a + 2144#64) ↦₆₄ B a) ∗ ElOut a ∗ zbytes (Wof a + 4096#64) 2093048 ∗
+    ((Wof a + 1216#64) ↦₆₄ top a) ∗ ((Wof a + 2144#64) ↦₆₄ B a) ∗ ElOut a ∗ zbytes (Wof a + 4096#64) 2093032 ∗
       Hole a ∗ RO3 code ro k0 k1 a ⊢ frC.pre (frx a) e ∗ FrF a
   fr_args : ∀ a (e : MachineData), e.regs.r14.toBitVec = Wof a → e.regs.r15.toBitVec = B a →
     e.regs.rsp.toBitVec = top a - 8#64 → ElOK a → BootOK a → SliceOk a.inp a.b.size →

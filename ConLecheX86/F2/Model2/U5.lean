@@ -66,6 +66,10 @@ import all ConLecheX86.M3a.AbstractLink
 import all ConLecheX86.M3a.FormerLink
 import all ConLecheX86.M3a.Inst1
 import all ConLecheX86.M3a.Inst1Link
+import all ConLecheX86.M3a.Asks
+import all ConLecheX86.M3b.AsksRuns
+import all ConLecheX86.M3k.RuleSpare
+import all ConLecheX86.M3k.FormSets
 import all ConLecheX86.M3a.InstList
 import all ConLecheX86.M3a.InstListLink
 import all ConLecheX86.M3a.InstRev

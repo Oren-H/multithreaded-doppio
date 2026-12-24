@@ -3061,7 +3061,7 @@ theorem nestCanonCrest_spec (names : List Handle) (namesP : List ConLeche.Name)
     dsimp only at h4
     obtain ⟨r1, s₃, h5, h6⟩ := AM.bind_ok h4
     have p12 := p1.trans p2
-    obtain ⟨p3, hr1⟩ := replaceApps_spec names namesP us usP 0 n (by omega) t tP s₂ s₃ r1 p12.ok ⟨denoteNListE_ext_pos' p12.ext _ _ hN, denoteLs_ext_pos' hU p12.ext, ht⟩ h5
+    obtain ⟨p3, hr1⟩ := replaceApps_spec names namesP us usP 0 n (by lia) t tP s₂ s₃ r1 p12.ok ⟨denoteNListE_ext_pos' p12.ext _ _ hN, denoteLs_ext_pos' hU p12.ext, ht⟩ h5
     obtain ⟨rfl, rfl⟩ := AM.pure_ok h6
     exact ⟨p12.trans p3, _, by rw [htP]; rfl, hr1⟩
 
@@ -3340,7 +3340,7 @@ theorem frameHoles_run (hi : Nat) {f : (Handle × Handle) × Nat → AM σ Handl
     obtain ⟨p2, hhs, hlow⟩ := ih ys (k + 1) s₁ s₂ hs p1.ok (dGrp_ext p1.ext _ _ hgs) k2
     obtain ⟨rfl, rfl⟩ := AM.pure_ok z2
     have hk1 := (internFVarE_inv k1).1
-    refine ⟨p1.trans p2, ?_, fun _ => by have := hlow (by omega); simp only [List.length_cons]; omega⟩
+    refine ⟨p1.trans p2, ?_, fun _ => by have := hlow (by lia); simp only [List.length_cons]; lia⟩
     simp only [List.zipIdx_cons, List.map_cons, denoteEList,
       denote_ext_pos' hh1 p2.ext, hhs]
 
@@ -3527,7 +3527,7 @@ theorem nestFields_spec {ctx : Ind.NestCtx} {ctxP : ConLeche.NestCtx} {F : Nat}
       have c4 := c2.trans ((p3.trans p4).toCore c2.ok)
       have hx34 := p3.ext.trans p4.ext
       have hw' : Expr.WScoped (base + (j + 1)) (bP.instantiate1 (.fvar (base + j) aP)) := by
-        rw [show base + (j + 1) = base + j + 1 by omega]
+        rw [show base + (j + 1) = base + j + 1 by lia]
         exact Expr.WScoped.instantiate1 hw.1 0 hw.2
       obtain ⟨c5, v2, ⟨hks2, hnds2, hres2, hns2, hwnds2, hwres2⟩, hF2⟩ :=
         ih (j + 1) b2 _ ns2 v1.2.2 (ks ++ [k]) (nds ++ [nd]) (ndsP ++ [v1.2.1]) hw'
@@ -3548,9 +3548,9 @@ theorem nestFields_spec {ctx : Ind.NestCtx} {ctxP : ConLeche.NestCtx} {F : Nat}
         | succ i =>
           simp only [List.getElem?_cons_succ] at hx
           have := hwnds2 i x hx
-          rwa [show base + (j + 1) + i = base + j + (i + 1) by omega] at this
+          rwa [show base + (j + 1) + i = base + j + (i + 1) by lia] at this
       · simp only [List.length_cons]
-        rw [show base + j + (v2.2.1.length + 1) = base + (j + 1) + v2.2.1.length by omega]
+        rw [show base + j + (v2.2.1.length + 1) = base + (j + 1) + v2.2.1.length by lia]
         exact hwres2
       · simp only [ConLeche.nestFields]
         exact FOk.bind hF1 (FOk.bind hF2 (FOk.pure _))
@@ -3948,10 +3948,10 @@ theorem nestFrame_spec (henv : EnvWF env)
     (fun _ => ConLeche.nestPos (pureOps .verified) env ctxP fuel) (fun _ => by simp)
     (fun _ => by simpa using ih) _ _ (hi + grpP.length)
     (by
-      have := hroom (by omega)
+      have := hroom (by lia)
       simp only [ConLeche.NestCtx.hiAt, List.length_append, List.length_reverse, List.length_mapIdx] at hhi ⊢
-      omega)
-    (by have := hroom (by omega); omega) us usP ds dsP _ _ holes _
+      lia)
+    (by have := hroom (by lia); lia) us usP ds dsP _ _ holes _
     (fun d hd => Expr.WScoped.mono (Nat.le_add_right _ _) (hds d hd))
     (Cached.frameHoles_wscoped hg) (by simp [Cached.frameHoles]) ctors vc ns nsP [] [] hvcl s₆ s₇ q c6.ok
     ⟨dCtx_ext _ hx06 _ _ hctx, hprog2, denoteLs_ext_pos' hus hx06, denoteEList_ext_pos' hx06 _ _ hds',
@@ -4011,7 +4011,7 @@ theorem nestContNew_spec (henv : EnvWF env)
   obtain ⟨hctx, hprog, hn, hus, hds', hcty, hns⟩ := hp
   obtain ⟨-, -, hfind, -, -, -⟩ := dCtx_fields hctx
   have h029 : ctx.hiAt 0 ≤ 2 ^ 29 := by
-    rw [hiAt_eq hctx]; simp only [ConLeche.NestCtx.hiAt] at hb29 ⊢; omega
+    rw [hiAt_eq hctx]; simp only [ConLeche.NestCtx.hiAt] at hb29 ⊢; lia
   have hw29 : ctxP.hiAt (ConLeche.nestWalkStack ctxP progP dsP).length ≤ 2 ^ 29 := by
     unfold ConLeche.nestWalkStack; split
     · rw [← hiAt_eq hctx]; exact h029
@@ -4110,7 +4110,7 @@ theorem nestContKey_spec (henv : EnvWF env)
   intro s₀ s' r hok hp hrun
   obtain ⟨hctx, hprog, hn, hus, hds', hcty, hns⟩ := hp
   have h029 : ctx.hiAt 0 ≤ 2 ^ 29 := by
-    rw [hiAt_eq hctx]; simp only [ConLeche.NestCtx.hiAt] at hb29 ⊢; omega
+    rw [hiAt_eq hctx]; simp only [ConLeche.NestCtx.hiAt] at hb29 ⊢; lia
   rw [Ind.nestContKey.eq_def] at hrun
   dsimp only at hrun
   have hkey : dKey (IndCtx.store s₀) ⟨n, us, ds⟩ = some ⟨nP, usP, dsP⟩ := by
@@ -4436,7 +4436,7 @@ theorem nestPos_succ (henv : EnvWF env)
           split
           · refine List.getElem?_eq_none ?_
             simp only [List.length_append, Ind.NestCtx.rootHoles, List.length_mapIdx]
-            omega
+            lia
           · rfl
         rw [hnone] at h10
         exact absurd h10 (fun hc => AM.fail_ok hc)
@@ -4604,7 +4604,7 @@ theorem nestHolesGo_spec (ctx : Ind.NestCtx) (ctxP : ConLeche.NestCtx) :
       have h1 := List.getElem?_eq_none_iff.mp hform
       obtain ⟨h2, -⟩ := List.getElem?_eq_some_iff.mp hf
       have hl := ConLeche.option_mapM_length (dCtx_formers hctx)
-      omega
+      lia
     | some cvP =>
     rw [hcv] at hform
     have hty := denoteCV_type_pos' hcv
@@ -4639,9 +4639,9 @@ theorem nestHolesGo_spec (ctx : Ind.NestCtx) (ctxP : ConLeche.NestCtx) :
       · rw [hcnP] at hk1
         show ctxP.nP + mm + (xs.length + 1) ≤ 2 ^ 29
         rcases Nat.eq_zero_or_pos xs.length with h0 | h0
-        · omega
+        · lia
         · have := hlow hs (List.ne_nil_of_length_pos h0)
-          omega
+          lia
       rw [hG, htP]
       simp only [Option.map_some, Option.bind_some]
       cases hm : (List.range' (mm + 1) xs.length).mapM (holeAtP ctxP) with
@@ -4954,7 +4954,7 @@ theorem nestSeedOf_spec (fnd : ConLeche.Name → Option ConstantInfo) (ctx : Ind
       obtain ⟨⟨hctx', hholes'⟩, he⟩ := hp
       obtain ⟨hcn', hnP', -, hpar', hlv', -⟩ := dCtx_fields hctx'
       obtain ⟨y, s₁, k1, k2⟩ := AM.bind_ok hrun
-      obtain ⟨q1, hy⟩ := replaceApps_spec ctx.names ctxP.names ctx.lvls _ 0 ctx.nP (by omega) e eP s₀ s₁ y
+      obtain ⟨q1, hy⟩ := replaceApps_spec ctx.names ctxP.names ctx.lvls _ 0 ctx.nP (by lia) e eP s₀ s₁ y
         hok ⟨hcn', hlv', he⟩ k1
       rw [hnP'] at hy
       obtain ⟨q2, hr⟩ := replaceFVars_spec (.keyMap ctx.params holes)

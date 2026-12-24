@@ -52,7 +52,7 @@ theorem none_of_top (hwf : st.WF2) {a b c : Nat} {n : Node} (hy : st.node? (max 
   intro h hn
   obtain ⟨h1, h2⟩ := after_kid hwf hn hy
   unfold placeL at htop
-  omega
+  lia
 
 /-- The let at `LetBehind`'s place, read at the youngest child's node. -/
 theorem behind_eq {a b c h : Nat} {n : Node} (hy : st.node? (max (max a b) c) = some n)
@@ -79,11 +79,11 @@ theorem miss_odd (hwf : st.WF2) (hgap : BehindOK st us) {a b c : Nat} {n : Node}
   rcases hgap.lets _ n hy hk hlt with ⟨w, hw⟩ | ⟨h0, -⟩
   · obtain ⟨ew, hew, -⟩ := node?_eq_some hw
     obtain ⟨eh, heh, -⟩ := node?_eq_some hn
-    have h1 := hwf.apart _ _ _ _ hew heh (by unfold placeL at he; simp only [Handle] at *; omega)
+    have h1 := hwf.apart _ _ _ _ hew heh (by unfold placeL at he; simp only [Handle] at *; lia)
     have h2 := Store.two_le_units ew.node
     unfold placeL at he
     simp only [Handle] at *
-    omega
+    lia
   · exact hne h0
 
 /-- **The words at the place are not the let's**: the let does not stand there. -/
@@ -116,15 +116,15 @@ theorem let_at (har : ArenaOK2 st us) (hgap : BehindOK st us) {a b c : Nat} {n :
     (hodd : (max (max a b) c + n.units) % 2 = 1 → us.getD (max (max a b) c + n.units) 0 = 0)
     (htag : (us.getD (placeL (max (max a b) c) n) 0).toNat % 256 = 8) :
     ∃ a' b' c', st.node? (placeL (max (max a b) c) n) = some (.e (.letE a' b' c')) := by
-  have hlt' : max (max a b) c + n.units < st.top := by unfold placeL at hlt; omega
+  have hlt' : max (max a b) c + n.units < st.top := by unfold placeL at hlt; lia
   obtain ⟨w, hw⟩ : ∃ w, st.node? (placeL (max (max a b) c) n) = some w := by
     rcases Nat.mod_two_eq_zero_or_one (max (max a b) c + n.units) with h2 | h2
-    · have he : placeL (max (max a b) c) n = max (max a b) c + n.units := by unfold placeL; omega
+    · have he : placeL (max (max a b) c) n = max (max a b) c + n.units := by unfold placeL; lia
       rw [he] at htag ⊢
       rcases hgap.lets _ n hy hk hlt' with h | ⟨h0, -⟩
       · exact h
       · rw [h0] at htag; simp at htag
-    · have he : placeL (max (max a b) c) n = max (max a b) c + n.units + 1 := by unfold placeL; omega
+    · have he : placeL (max (max a b) c) n = max (max a b) c + n.units + 1 := by unfold placeL; lia
       rw [he] at htag hlt ⊢
       rcases hgap.lets _ n hy hk hlt' with ⟨w, hw⟩ | ⟨-, h1⟩
       · exfalso
@@ -134,10 +134,10 @@ theorem let_at (har : ArenaOK2 st us) (hgap : BehindOK st us) {a b c : Nat} {n :
         rw [h0] at ht
         have := tagOf_pos ew.node
         simp at ht
-        omega
+        lia
       · rcases h1 h2 hlt with h | h
         · exact h
-        · omega
+        · lia
   obtain ⟨ew, hew, hwv⟩ := node?_eq_some hw
   have ht := har.tag_byte hew
   rw [htag] at ht

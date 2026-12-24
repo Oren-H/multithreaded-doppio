@@ -131,20 +131,20 @@ theorem zStands {a : IArgs T RbA} {t s : MachineData} {g : G T} (hfx : TFx T nd 
     zGsh_mlps T hfx hgl, (zGsh_cs T hfx X hXbw hXbb hXo hXblock hXk hcw hgr).1,
     (zGsh_cs T hfx X hXbw hXbb hXo hXblock hXk hcw hgr).2,
     shNIdxRoom_of_tfx (p := zShapeAt T a groups recsL e sv large ip g.ns) hfx rfl,
-    zGsh_plv T (by have := hhdr.len; omega) hplv hlvlw hlps, ?_⟩
+    zGsh_plv T (by have := hhdr.len; lia) hplv hlvlw hlps, ?_⟩
   ·
     refine ⟨?_, ?_, ?_, ?_, hfx.ms.1, ?_, hfx.rs.1, hrt⟩
     · rw [hdrFin_length]; exact hhdr.len
     · show (hdrFin _ _).getD 6 0#64 = _
-      rw [hdrFin_getD_ne (by omega)]; exact hhdr.ms
+      rw [hdrFin_getD_ne (by lia)]; exact hhdr.ms
     · show (hdrFin _ _).getD 7 0#64 = _
-      rw [hdrFin_getD_ne (by omega)]; exact hhdr.cs
+      rw [hdrFin_getD_ne (by lia)]; exact hhdr.cs
     · show (hdrFin _ _).getD 8 0#64 = _
-      rw [hdrFin_getD_ne (by omega)]; exact hhdr.rs
+      rw [hdrFin_getD_ne (by lia)]; exact hhdr.rs
     · rw [hcw, cgCsWords_length]
       have := total_le_nC X
       rw [hXnC] at this
-      omega
+      lia
   ·
     refine ⟨fun ms hms => ?_, hsvl, ?_⟩
     · obtain ⟨h1, h2, h3⟩ := hmem ms hms

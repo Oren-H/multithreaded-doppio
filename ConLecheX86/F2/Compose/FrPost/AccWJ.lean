@@ -78,7 +78,7 @@ theorem accWJ {code ro : _root_.Kraken.X64.Program} {k0 k1 : Nat} {a : CallArgs}
   have hL : (F2.Prove.F9.ClCheck.ELM.mapOf a).endB ≤ Lof a :=
     (F2.Prove.F9.ClCheck.ELM.mapOf_is hok).ok.endB_le
   have h := ConLecheX86.Compose.Values.PartFrAcc.work_wr hb hg.2.2.2.1 (off := 0)
-    (n := (F2.Prove.F9.ClCheck.ELM.mapOf a).endB) (by omega)
+    (n := (F2.Prove.F9.ClCheck.ELM.mapOf a).endB) (by lia)
   rwa [BitVec.add_zero] at h
 
 end ConLecheX86.F2.Compose.FrPost.AccWJ

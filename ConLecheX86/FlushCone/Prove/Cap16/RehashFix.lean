@@ -23,17 +23,17 @@ theorem hi31 (y : BitVec 64) :
   rw [BitVec.toNat_setWidth, BitVec.toNat_and, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight,
     show ((2147483647#32).toNat) = 2 ^ 31 - 1 from by decide, Nat.and_two_pow_sub_one_eq_mod,
     Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 /-- Every tag is a small number. -/
 theorem tagOf_lt (v : Node) : tagOf v < 2 ^ 64 := by
   cases v with
-  | e e => cases e <;> simp only [tagOf] <;> omega
-  | l l => cases l <;> simp only [tagOf] <;> omega
-  | ls us => simp only [tagOf]; omega
-  | n n => cases n <;> simp only [tagOf] <;> omega
-  | s y => simp only [tagOf]; omega
-  | bs y => simp only [tagOf]; omega
+  | e e => cases e <;> simp only [tagOf] <;> lia
+  | l l => cases l <;> simp only [tagOf] <;> lia
+  | ls us => simp only [tagOf]; lia
+  | n n => cases n <;> simp only [tagOf] <;> lia
+  | s y => simp only [tagOf]; lia
+  | bs y => simp only [tagOf]; lia
 
 /-- **The hash of a fixed node, as the arm computes it**: the key word 3 times the multiplier, exclusive-or
 the key word 1 and the tag byte, times the multiplier again. The model writes every product with the

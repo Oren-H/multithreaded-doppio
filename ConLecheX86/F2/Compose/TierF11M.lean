@@ -19,6 +19,7 @@ theorem keptCellsWM_noRO (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S B : Bit
     ConLecheX86.Prove.Store.T2MCells, ConLecheX86.Prove.Store.SideCells]
   repeat (first
     | with_reducible exact ConLecheX86.F2.Prove.Kept.MemoTable.tblAll_noro _ _
+    | with_reducible exact ConLecheX86.Prove.View.x2Held_noRO _ _ _
     | exact SepProp.NoRO.pointsTo64 _ _
     | exact SepProp.NoRO.pointsTo32 _ _
     | exact SepProp.NoRO.pointsToWords64 _ _

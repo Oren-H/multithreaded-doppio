@@ -51,6 +51,6 @@ theorem kid_facts {st : Store} {img : StoreImg} (hok : StoreImgOK st img) {h : N
   have h2 := hok.wf.top_le
   have h3 := hok.wf.cap_le
   have h4 := hok.arena.len
-  omega
+  lia
 
 end ConLecheX86.Prove.Store.MkApp

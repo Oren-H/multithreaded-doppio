@@ -44,7 +44,6 @@ structure Since (x : HeadArgs) (p : Places) (m0 mg : DataMem) (hF : Heap) : Prop
 
 variable [XHost]
 
-/-- **At `cl_again__go`**: the mapped addresses of the first start, and its bytes but where they may differ. -/
 def AtGoSame : Prop := ∀ (x : HeadArgs) (p : Places) (m0 mg : DataMem) (hF : Heap) (ra : BitVec 64) (s : MachineData) (st : MachineState),
   capRestartC.args x.toRsArgs s → Since x p m0 mg hF → mg ⊨ x.mem ∗ ((x.w.ersp ↦₆₄ ra) ∗ exactly hF) → SameKeys mg st.data.dmem → AtGo x ((x.w.ersp ↦₆₄ ra) ∗ exactly hF) st →
     SameKeys m0 st.data.dmem ∧ SameOut (Outside1 p) m0 st.data.dmem

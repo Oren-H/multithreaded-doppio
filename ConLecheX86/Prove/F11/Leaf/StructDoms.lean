@@ -34,7 +34,7 @@ theorem u32s_getD_toNat {hs : List Handle} {j : Nat} (hj : j < hs.length) (h32 :
   exact Nat.mod_eq_of_lt (Nat.lt_trans h32 (by decide))
 
 theorem zx64_32 (v : BitVec 32) : (BitVec.setWidth 64 v).toNat = v.toNat := by
-  rw [BitVec.toNat_setWidth]; have := v.isLt; omega
+  rw [BitVec.toNat_setWidth]; have := v.isLt; lia
 
 /-- `walkB`'s membership of the domains: entry `j` of `gs.map (fvarTy st)`. -/
 theorem doms_getElem? {st : Store} {gs : List Handle} {j : Nat} (hj : j < gs.length) :

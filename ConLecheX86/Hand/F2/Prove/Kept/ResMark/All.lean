@@ -32,18 +32,18 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : RArgs) (R : SepProp) (ra :
     have htop := hwf.top_le
     have hw3 : 3 ≤ ent.node.units := by
       unfold Node.units; split
-      · omega
-      · have := ConLecheX86.Prove.Store.two_le_words ent.node; omega
+      · lia
+      · have := ConLecheX86.Prove.Store.two_le_words ent.node; lia
     simp only [Handle] at *
-    omega
+    lia
   have hB : RdOK s.regs.r15.toBitVec (4 * x.us.length) := by rw [hr]; exact hwB
   have hS : RdOK s.regs.r14.toBitVec 4096 := by rw [hr]; exact hrS
   have hdi' : s.regs.rdi.toBitVec.toNat = x.h := by rw [hr]; exact hdi
   try simp only [Handle] at hrm hdi'
-  have hix : s.regs.rdi.toBitVec.toNat < x.us.length := by omega
+  have hix : s.regs.rdi.toBitVec.toNat < x.us.length := by lia
   have hR : RdOK s.regs.rsp.toBitVec 8 := by
     rw [hr]
-    have := hstk.guard (slack := 0) (by have := hstk.1; omega)
+    have := hstk.guard (slack := 0) (by have := hstk.1; lia)
     simpa using this.1
   unfold rwCells
   rw [← hr]
@@ -69,27 +69,27 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : RArgs) (R : SepProp) (ra :
     have hge : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hlimf; exact hlimf
     have hst : Stat x t := ⟨hwf, har, hname, hl0, hl1, hdec, hlim, hwB, hrS, hstk, hnew, hdi, hkw⟩
-    have hlo : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by omega
+    have hlo : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by lia
     have e8 : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
       have := s.regs.rsp.toBitVec.isLt
-      rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-    have hW8 : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := hst.wr (by omega) (by rw [← hr]; omega)
+      rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+    have hW8 : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := hst.wr (by lia) (by rw [← hr]; lia)
     rw [free_split hlo]
     xrun hk
     xcut (.node x.vis x.us [] (s.regs.rsp.toBitVec - 8#64) x.h)
-    · refine ⟨⟨rfl, ?_, by omega, by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], hdf⟩, hst, hdi', Inv.start hnew (by rw [dec0]; exact hdec), hnew, .inl rfl, hmk⟩
-      rw [← hr, List.length_nil]; omega
+    · refine ⟨⟨rfl, ?_, by lia, by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], by rw [hr], hdf⟩, hst, hdi', Inv.start hnew (by rw [dec0]; exact hdec), hnew, .inl rfl, hmk⟩
+      rw [← hr, List.length_nil]; lia
     · unfold WMem
       rw [← hr]
       show _ ⊨ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (_ ∗ (_ ∗ (_ ∗ (_ ∗ (emp ∗ (_ ∗ R))))))
       rw [emp_sepConj]
       xsep hm
-    · show turns _ _ _ < turns _ _ _ + _; omega
+    · show turns _ _ _ < turns _ _ _ + _; lia
 
 /-- **`res_mark` meets its contract**, over its code blocks. -/
 theorem res_mark_meets_code {k : Nat} (hk : XInfixAt code k) : resMarkX.Meets 0 (Kraken.Labels.label! "res_mark") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   rw [memRegion_zero, emp_sepConj] at hmem
   have hreg : ∀ i : Cut, (cuts x R ra t).Region (resMarkX.Outcome 0 x R ra t) i := fun i =>

@@ -59,7 +59,7 @@ theorem rule_reads_meets_code {k : Nat} (hk : XInfixAt RuleReads.code k) (nd ndc
   have hwslen := (id hargs).2.2.2.2.2.2.2.1
   have hpal := (id hargs).2.2.2.2.2.2.2.2.1
   have hctyp := (id hargs).2.2.2.2.2.2.2.2.2
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal16, hdf, -⟩ := hcall
   refine (cuts T L nd x R ra t).runs_label (fun i => ?_) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal16, hargs, hacc⟩ ?_

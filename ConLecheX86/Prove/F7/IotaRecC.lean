@@ -121,7 +121,7 @@ theorem frame_wr {lo r b : BitVec 64} (ha : StackArea lo r) (hb : b.toNat + 248 
   refine hw.within ?_
   have := b.isLt; have := lo.isLt
   simp only [BitVec.toNat_sub]
-  omega
+  lia
 
 variable (W : KView) (K : EnvV → Nat → Bool → KnotH) (n : Nat) (x : KArgs (KView.withEnv W) IRA) (t : MachineData)
 
@@ -164,7 +164,7 @@ theorem stack_wr {lo r a : BitVec 64} {m : Nat} (ha : StackArea lo r) (hl : lo.t
   refine hw.within ?_
   have := a.isLt; have := lo.isLt
   simp only [BitVec.toNat_sub]
-  omega
+  lia
 
 omit [XHost] in
 theorem end_any {m : DataMem} {P R X : SepProp} (hm : m ⊨ P) (he : P ⊢ R ∗ X) : m ⊨ anyHeap ∗ R :=
@@ -201,9 +201,9 @@ theorem words32_region (a : BitVec 64) (cs : List (BitVec 32)) (h : 4 * cs.lengt
   induction cs generalizing a with
   | nil => rw [ConLecheX86.Prove.Store.pointsToWords32_nil, List.length_nil, Nat.mul_zero, memRegion_zero]; exact SepProp.entails_refl _
   | cons w cs ih =>
-    rw [ConLecheX86.Prove.Store.pointsToWords32_cons, List.length_cons, show 4 * (cs.length + 1) = 4 + 4 * cs.length by omega,
-      memRegion_split a 4 (4 * cs.length) (by simp only [List.length_cons] at h; omega)]
-    exact sepConj_mono (pts32_region a w) (ih (a + 4#64) (by simp only [List.length_cons] at h; omega))
+    rw [ConLecheX86.Prove.Store.pointsToWords32_cons, List.length_cons, show 4 * (cs.length + 1) = 4 + 4 * cs.length by lia,
+      memRegion_split a 4 (4 * cs.length) (by simp only [List.length_cons] at h; lia)]
+    exact sepConj_mono (pts32_region a w) (ih (a + 4#64) (by simp only [List.length_cons] at h; lia))
 
 omit [XHost] in
 /-- `andq $-8`: the multiple of 8 at or below. -/
@@ -216,8 +216,8 @@ theorem mask8 (a : BitVec 64) : (a &&& 18446744073709551608#64).toNat = 8 * (a.t
   have h2 : (a.toNat &&& 18446744073709551608) / 2 ^ 3 = a.toNat / 8 := by
     rw [Nat.and_div_two_pow, show (18446744073709551608 : Nat) / 2 ^ 3 = 2 ^ 61 - 1 from rfl,
       Nat.and_two_pow_sub_one_eq_mod]
-    have := a.isLt; omega
-  omega
+    have := a.isLt; lia
+  lia
 
 omit [XHost] in
 /-- `andq $-16`: the multiple of 16 at or below. -/
@@ -230,8 +230,8 @@ theorem mask16 (a : BitVec 64) : (a &&& 18446744073709551600#64).toNat = 16 * (a
   have h2 : (a.toNat &&& 18446744073709551600) / 2 ^ 4 = a.toNat / 16 := by
     rw [Nat.and_div_two_pow, show (18446744073709551600 : Nat) / 2 ^ 4 = 2 ^ 60 - 1 from rfl,
       Nat.and_two_pow_sub_one_eq_mod]
-    have := a.isLt; omega
-  omega
+    have := a.isLt; lia
+  lia
 
 omit [XHost] in
 theorem region_cat {a c : BitVec 64} {i j : Nat} (hc : a + BitVec.ofNat 64 i = c) (hij : i + j ≤ 2 ^ 64) :

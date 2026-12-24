@@ -73,7 +73,7 @@ theorem tablesKW_of_blockTablesKW_rd [XHost] (T : ConLecheX86.F2.Prove.F11.TierI
           RdOK.within_wr hwr (by
             have := y.rt.isLt
             rw [BitVec.toNat_sub]
-            omega)
+            lia)
         exact hQV _ _ _ _ _ _ hTQ hlen hrd h2 hw
     have rot : ∀ A B C : SepProp, (A ∗ B ∗ C) ⊢ (C ∗ A ∗ B) := fun A B C => by
       rw [sepConj_comm B C, sepConj_left_comm]; exact entails_refl _

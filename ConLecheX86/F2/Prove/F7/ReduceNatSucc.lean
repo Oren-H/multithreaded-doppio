@@ -87,12 +87,12 @@ theorem r_succ_go {kk : Nat} (hk : XInfixAt code kk) (hV : RnView V) (nd : Nat) 
   have hok := hrep.1
   have hF := hV x.fe x.x x.σ hrep
   have hs : wkIs x.fe cn .natSuccName = true := name_eq hrN hcn32 hwk5 heq
-  have h32 : 32 ≤ s.regs.rsp.toBitVec.toNat := by have : cStackSlack = 331776 := rfl; omega
+  have h32 : 32 ≤ s.regs.rsp.toBitVec.toNat := by have : cStackSlack = 331776 := rfl; lia
   have hneedM : x.lo.toNat + nd + 8 ≤ (s.regs.rsp.toBitVec - 24#64).toNat := by
-    rw [sub24_nat _ (by omega)]; have : cStackSlack = 331776 := rfl; omega
+    rw [sub24_nat _ (by lia)]; have : cStackSlack = 331776 := rfl; lia
   have hareaC : StackArea x.lo (s.regs.rsp.toBitVec - 24#64 - 8#64) := by
-    rw [sub24_8 _ h32]; exact harea.below (by have : cStackSlack = 331776 := rfl; omega)
-  have halC := sub24_al _ (by omega) hal
+    rw [sub24_8 _ h32]; exact harea.below (by have : cStackSlack = 331776 := rfl; lia)
+  have halC := sub24_al _ (by lia) hal
   have hacc0 : KAcc V x.S x.B x.x := ⟨hsA, htA, heA, hhA, hkA⟩
   simp only [KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
   rw [h14, h15]
@@ -157,7 +157,7 @@ theorem r_succ_go {kk : Nat} (hk : XInfixAt code kk) (hV : RnView V) (nd : Nat) 
       case hlo => exact hlo
       case hneed =>
         show x.lo.toNat + 0 + 8 ≤ (s.regs.rsp.toBitVec - 24#64).toNat
-        have := hneedM; omega
+        have := hneedM; lia
       case hacc => exact hacc0.of_geom hgeom1
       case hxacc => trivial
       case harea => exact hareaC
@@ -182,7 +182,7 @@ theorem r_succ_go {kk : Nat} (hk : XInfixAt code kk) (hV : RnView V) (nd : Nat) 
         have hH2 : RdOK (s.regs.r14.toBitVec + 8192#64) (4 * x2.hs.length) := by
           rw [h14]; exact hacc2.2.2.2.1
         have hax2' : s2.regs.rax.toBitVec.toNat < x2.img.us.length := by
-          simp only [Handle] at hw3 hax2 ⊢; omega
+          simp only [Handle] at hw3 hax2 ⊢; lia
         have hF2 := hV x.fe x2 σ2 hrep2
         obtain ⟨us0', hz70', hl0'⟩ := hF2.2.1
         have h70' : 70 < x2.hs.length := slot70 hok2.wf hz70'
@@ -193,7 +193,7 @@ theorem r_succ_go {kk : Nat} (hk : XInfixAt code kk) (hV : RnView V) (nd : Nat) 
               rw [BitVec.add_assoc]; rfl]
             exact X86WP.bv_add_sub_cancel_left _ _
           have e2 : (280#64 : BitVec 64).toNat = 280 := rfl
-          rw [e, e2]; omega
+          rw [e, e2]; lia
         have hX2 : x.σ.store.Ext σ2.store := hext2
         have hX2_pk : ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store σ2.store x.x.img x2.img :=
           ConLecheX86.F2.Prove.F7.KPadsKept.trans hext1 hext2 hext1_pk hext2_pk
@@ -320,13 +320,13 @@ theorem r_sLit {kk : Nat} (hk : XInfixAt code kk) (nd : Nat) (hnd : nd ≤ 65536
   have hl : (σc.store.viewE? h).isSome = true := by rw [hvh]; rfl
   have hh32 : h < 2 ^ 32 := ConLecheX86.F2.Prove.F7.LiveE.lt32 hok.wf2 (show LiveE σc.store h from hl)
   have hnode : σc.store.node? h = some (.e (.natLit n)) := ConLecheX86.F2.Prove.F5.Spine.node_of_viewE hvh
-  have h32 : 32 ≤ t.regs.rsp.toBitVec.toNat := by have : cStackSlack = 331776 := rfl; omega
-  have h24t : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat := by have : cStackSlack = 331776 := rfl; omega
+  have h32 : 32 ≤ t.regs.rsp.toBitVec.toNat := by have : cStackSlack = 331776 := rfl; lia
+  have h24t : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat := by have : cStackSlack = 331776 := rfl; lia
   have hareaC : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-    rw [hsp24, sub24_8 _ h32]; exact harea.below (by have : cStackSlack = 331776 := rfl; omega)
-  have halC : s.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [hsp24]; exact sub24_al _ (by omega) hal
+    rw [hsp24, sub24_8 _ h32]; exact harea.below (by have : cStackSlack = 331776 := rfl; lia)
+  have halC : s.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [hsp24]; exact sub24_al _ (by lia) hal
   have hneedC : x.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat := by
-    rw [hsp24, sub24_nat _ (by omega)]; have : cStackSlack = 331776 := rfl; omega
+    rw [hsp24, sub24_nat _ (by lia)]; have : cStackSlack = 331776 := rfl; lia
   have hfr : StackAt 24 t.regs.rsp.toBitVec := harea.guard h24t
   obtain ⟨hfrR0, hfrW0⟩ := hfr
   have hfrR : RdOK s.regs.rsp.toBitVec (24 + 8) := by rw [hsp24]; exact hfrR0

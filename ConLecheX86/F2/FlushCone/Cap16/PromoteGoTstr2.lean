@@ -80,20 +80,20 @@ theorem bytesLE_lt : ∀ c : List UInt8, bytesLE c < 256 ^ c.length
     have ih := bytesLE_lt c
     have hb := b.toNat_lt
     simp only [bytesLE, List.length_cons, Nat.pow_succ]
-    omega
+    lia
 
 theorem bytesLE_div : ∀ (c : List UInt8) (o : Nat) (ho : o < c.length),
     bytesLE c / 256 ^ o % 256 = (c[o]'ho).toNat
   | b :: c, 0, _ => by
     have hb := b.toNat_lt
     simp only [bytesLE, Nat.pow_zero, Nat.div_one, List.getElem_cons_zero]
-    omega
+    lia
   | b :: c, o + 1, ho => by
-    have ih := bytesLE_div c o (by simp only [List.length_cons] at ho; omega)
+    have ih := bytesLE_div c o (by simp only [List.length_cons] at ho; lia)
     have hb := b.toNat_lt
     simp only [bytesLE, List.getElem_cons_succ]
     rw [Nat.pow_succ, Nat.mul_comm (256 ^ o) 256, ← Nat.div_div_eq_div_mul,
-      show (b.toNat + 256 * bytesLE c) / 256 = bytesLE c by omega]
+      show (b.toNat + 256 * bytesLE c) / 256 = bytesLE c by lia]
     exact ih
 
 /-- Byte `o` of the word that packs at most eight bytes `c`, little-endian. -/
@@ -101,7 +101,7 @@ theorem byte_of_word (c : List UInt8) (hc : c.length ≤ 8) (o : Nat) (ho : o < 
     (BitVec.ofNat 64 (bytesLE c) >>> (8 * o)).setWidth 8 = (c[o]'ho).toBitVec := by
   have hlt : bytesLE c < 2 ^ 64 :=
     Nat.lt_of_lt_of_le (bytesLE_lt c) (by
-      calc 256 ^ c.length ≤ 256 ^ 8 := Nat.pow_le_pow_right (by omega) hc
+      calc 256 ^ c.length ≤ 256 ^ 8 := Nat.pow_le_pow_right (by lia) hc
         _ = 2 ^ 64 := rfl)
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hlt,
@@ -148,7 +148,7 @@ theorem str_words {st : Store} {us : List (BitVec 32)} {h : Nat} {b : ByteArray}
   obtain ⟨hw1, hws⟩ := fields_bytes hf
   have hsz : b.data.toList.length = b.size := Array.length_toList
   rw [hsz]
-  exact ⟨hw1, by omega, by omega, hs1, by omega, hws⟩
+  exact ⟨hw1, by lia, by lia, hs1, by lia, hws⟩
 
 /-- **Byte `b` of the 64-bit word at unit `J` is byte `b % 4` of unit `J + b / 4`** (`b < 8`; little-endian, the
 low unit first: `u64At`). -/
@@ -161,9 +161,9 @@ theorem unit_byte (us : List (BitVec 32)) (J : Nat) {b : Nat} (hb : b < 8) :
   have h1 := (us.getD (J + 1) 0).isLt
   have e0 : (us.getD J 0#32).toNat = (us.getD J 0).toNat := rfl
   have e1 : (us.getD (J + 1) 0#32).toNat = (us.getD (J + 1) 0).toNat := rfl
-  rcases (by omega : b = 0 ∨ b = 1 ∨ b = 2 ∨ b = 3 ∨ b = 4 ∨ b = 5 ∨ b = 6 ∨ b = 7) with
+  rcases (by lia : b = 0 ∨ b = 1 ∨ b = 2 ∨ b = 3 ∨ b = 4 ∨ b = 5 ∨ b = 6 ∨ b = 7) with
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-    simp only [Nat.reduceDiv, Nat.reduceMod, Nat.reduceMul, Nat.reducePow, Nat.add_zero] at h0 h1 ⊢ <;> omega
+    simp only [Nat.reduceDiv, Nat.reduceMod, Nat.reduceMul, Nat.reducePow, Nat.add_zero] at h0 h1 ⊢ <;> lia
 
 /-- **Byte `i` of a string in the arena**, at the unit and byte the text reads it from (`16(%r15,%rbx,4)` + `i`):
 byte `i % 4` of unit `h + 4 + i / 4`. -/
@@ -172,17 +172,17 @@ theorem str_byte {st : Store} {us : List (BitVec 32)} {h : Nat} {b : ByteArray} 
     (us.getD (h + 4 + i / 4) 0#32 >>> (8 * (i % 4))).setWidth 8 =
       wordOfBytes .W8 (List.take 1 (List.drop i (b.data.toList.map UInt8.toBitVec))) := by
   obtain ⟨-, -, -, -, -, hws⟩ := str_words hwf har hn
-  have hj : i / 8 < (b.data.toList.length + 7) / 8 := by omega
+  have hj : i / 8 < (b.data.toList.length + 7) / 8 := by lia
   have hc : ((b.data.toList.drop (8 * (i / 8))).take 8).length ≤ 8 := by
-    simp only [List.length_take]; omega
+    simp only [List.length_take]; lia
   have ho : i % 8 < ((b.data.toList.drop (8 * (i / 8))).take 8).length := by
-    simp only [List.length_take, List.length_drop]; omega
-  have e : h + 4 + i / 4 = (h + 4 + 2 * (i / 8)) + (i % 8) / 4 := by omega
-  have e2 : i % 4 = (i % 8) % 4 := by omega
-  rw [e, e2, unit_byte us _ (Nat.mod_lt i (by omega)), hws _ hj, byte_of_word _ hc _ ho,
+    simp only [List.length_take, List.length_drop]; lia
+  have e : h + 4 + i / 4 = (h + 4 + 2 * (i / 8)) + (i % 8) / 4 := by lia
+  have e2 : i % 4 = (i % 8) % 4 := by lia
+  rw [e, e2, unit_byte us _ (Nat.mod_lt i (by lia)), hws _ hj, byte_of_word _ hc _ ho,
     ConLecheX86.Prove.F1.take1_of_lt (by simpa using hi), TstrCopy.wob8_c]
   simp only [List.getElem_take, List.getElem_drop, List.getElem_map]
   congr 2
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.Cap16.GoTstr

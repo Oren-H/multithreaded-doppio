@@ -103,14 +103,14 @@ theorem kExtKeep_Red_mkAppRangeF (args : Array Handle) :
     intro i j f hn
     unfold Red.mkAppRangeF2
     split
-    · rename_i h; exact absurd h.1 (by omega)
+    · rename_i h; exact absurd h.1 (by lia)
     · exact kExtKeep_pure _
   | succ n ih =>
     intro i j f hn
     unfold Red.mkAppRangeF2
     split
     · rename_i h
-      exact kExtKeep_bind (M3c.kExtKeep_Red_mkApp _ _) (fun _ => ih (i + 1) j _ (by omega))
+      exact kExtKeep_bind (M3c.kExtKeep_Red_mkApp _ _) (fun _ => ih (i + 1) j _ (by lia))
     · exact kExtKeep_pure _
 
 theorem kExtKeep_Red_mkAppRange (f : Handle) (args : Array Handle) (i j : Nat) :
@@ -323,17 +323,23 @@ theorem piResidualW_decl {u : MemoPolicy} {st st' : Store} {e : Handle} {args : 
   unfold piResidualWF2 at hr
   exact piResidualAccW_decl u args [] st e r st' hr
 
+theorem kExtKeep_askRangeH (t : Handle) (args : Array Handle) (s i : Nat) : KExtKeep (askRangeHF2 t args s i) :=
+  kExtKeep_bind (kExtKeep_of_stateSame kStateSame_get) (fun _ => kExtKeep_asksIf (kExtKeep_Red_instRevRange _ _ _ _ _))
+
+theorem kExtKeep_askBetaH (e t : Handle) (args : Array Handle) (s i : Nat) : KExtKeep (askBetaHF2 e t args s i) :=
+  kExtKeep_bind (kExtKeep_of_stateSame kStateSame_get) (fun _ => kExtKeep_asksIf (kExtKeep_Red_instRevRange _ _ _ _ _))
+
 /-- `betaPeelH`: the λ binders peeled, then one bulk substitution from the spine. -/
-theorem kExtKeep_betaPeelF (args : Array Handle) :
-    ∀ (n i s : Nat) (t : Handle), args.size - i ≤ n → KExtKeep (betaPeelHF2 t s args i) := by
+theorem kExtKeep_betaPeelF (e : Handle) (args : Array Handle) :
+    ∀ (n i s : Nat) (t : Handle), args.size - i ≤ n → KExtKeep (betaPeelHF2 e t s args i) := by
   intro n
   induction n with
   | zero =>
     intro i s t hn
     unfold betaPeelHF2
     split
-    · rename_i hi; exact absurd hi (by omega)
-    · exact kExtKeep_bind (kExtKeep_Red_instRevRange _ _ _ _ _) (fun _ => kExtKeep_pure _)
+    · rename_i hi; exact absurd hi (by lia)
+    · exact kExtKeep_bind (kExtKeep_askBetaH _ _ _ _ _) (fun _ => kExtKeep_pure _)
   | succ n ih =>
     intro i s t hn
     unfold betaPeelHF2
@@ -341,14 +347,14 @@ theorem kExtKeep_betaPeelF (args : Array Handle) :
     · rename_i hi
       refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_Red_view t)) (fun v => ?_)
       split
-      · exact ih (i + 1) s _ (by omega)
-      · refine kExtKeep_bind (kExtKeep_Red_instRevRange _ _ _ _ _) (fun _ => ?_)
+      · exact ih (i + 1) s _ (by lia)
+      · refine kExtKeep_bind (kExtKeep_askBetaH _ _ _ _ _) (fun _ => ?_)
         exact kExtKeep_bind (kExtKeep_Red_mkAppRange _ _ _ _) (fun _ => kExtKeep_pure _)
-    · exact kExtKeep_bind (kExtKeep_Red_instRevRange _ _ _ _ _) (fun _ => kExtKeep_pure _)
+    · exact kExtKeep_bind (kExtKeep_askBetaH _ _ _ _ _) (fun _ => kExtKeep_pure _)
 
-theorem kExtKeep_betaPeelH (t : Handle) (s : Nat) (args : Array Handle) (i : Nat) :
-    KExtKeep (betaPeelHF2 t s args i) :=
-  kExtKeep_betaPeelF args (args.size - i) i s t (Nat.le_refl _)
+theorem kExtKeep_betaPeelH (e t : Handle) (s : Nat) (args : Array Handle) (i : Nat) :
+    KExtKeep (betaPeelHF2 e t s args i) :=
+  kExtKeep_betaPeelF e args (args.size - i) i s t (Nat.le_refl _)
 
 /-- `reduceProjCoreH`: the field of a constructor application, with the projection certificate. -/
 theorem kExtKeep_reduceProjCoreH (fe : EnvV) (sn : Handle) (i : Nat) (c : Handle) :

@@ -47,7 +47,7 @@ omit [XHost] in
 /-- The last `m` arguments in the frame's units. -/
 theorem last_units {L : List (BitVec 32)} {as : List Handle} {m : Nat} (h8 : as.length ≤ 8) (hm : m ≤ as.length) (haw : L.drop (8 - as.length) = as.map (BitVec.ofNat 32)) :
     L.drop (8 - m) = (as.drop (as.length - m)).map (BitVec.ofNat 32) := by
-  rw [show 8 - m = 8 - as.length + (as.length - m) by omega, ← List.drop_drop, haw, List.map_drop]
+  rw [show 8 - m = 8 - as.length + (as.length - m) by lia, ← List.drop_drop, haw, List.map_drop]
 
 set_option maxHeartbeats 16000000 in
 /-- **The three calls.** -/
@@ -68,7 +68,7 @@ theorem r_calls {k : Nat} (hk : XInfixAt code k) (hcf : CtxFree (KView.withEnv W
   have hAft : Aft y b g Q E ts vs as s := ⟨hO, hA⟩
   have hF := hC.facts
   have hwb : WrOK s.regs.rbp.toBitVec 136 := by rw [hC.rbp]; exact hF.fr
-  have hmb : (BitVec.ofNat 64 mb).toNat = mb := by rw [BitVec.toNat_ofNat]; omega
+  have hmb : (BitVec.ofNat 64 mb).toNat = mb := by rw [BitVec.toNat_ofNat]; lia
   have hcells : ∀ g' : HG W, HMem y R ra t b g' = ((X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec g'.x.img.us ∗ ConLecheX86.F2.Prove.F7.Infer.Body.Bind.BRest (KView.withEnv W) y.S s.regs.r15.toBitVec g'.x) ∗ KnotWords y.S y.lim g'.φ y.e ∗
       memRegion y.lo (s.regs.rbp.toBitVec.toNat - y.lo.toNat) ∗ Loc s.regs.rbp.toBitVec y.a.d g' ∗ Saved ra t ∗ R) := fun g' => by
     rw [hC.rbp, hF.h15, hmem_eq]
@@ -77,7 +77,7 @@ theorem r_calls {k : Nat} (hk : XInfixAt code k) (hcf : CtxFree (KView.withEnv W
     rw [Nat.sub_self] at h1
     have h2 : s.regs.rbp.toBitVec + 80#64 = argAt b as.length + BitVec.ofNat 64 (4 * as.length) := by rw [hC.rbp, ← h1]; rfl
     have h3 := argAt_count (argAt b as.length) h8
-    rw [h2, hr13, BitVec.toNat_sub, h3, hw88, hmb]; omega
+    rw [h2, hr13, BitVec.toNat_sub, h3, hw88, hmb]; lia
   unfold h5b
   xstep 1
   refine wpS_callH (hC.same rfl rfl hC.df rfl rfl) (by xtgt) hcv ({ k := h } : ConLecheX86.Prove.F5c.CK) (X := Loc b y.a.d g) (emp_sepConj _).symm
@@ -95,7 +95,7 @@ theorem r_calls {k : Nat} (hk : XInfixAt code k) (hcf : CtxFree (KView.withEnv W
   have hBa : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := hFa.bw
   have hra1 : s1.regs.rax.toBitVec.toNat < x1.img.us.length := by
     have e : (g.step σ1 x1 φ1).x.img.us.length = x1.img.us.length := rfl
-    rw [hr1]; omega
+    rw [hr1]; lia
   rw [hcells]
   simp only [Loc]
   xrun hk
@@ -106,17 +106,17 @@ theorem r_calls {k : Nat} (hk : XInfixAt code k) (hcf : CtxFree (KView.withEnv W
     xcut (.close (HG.step g σ1 x1 φ1) Q E ts vs)
     case pre => exact ⟨hCa.same rfl rfl rfl rfl rfl, { hAa.o with rbx := hAa.o.rbx, r12 := hAa.o.r12 }, hcore.trans (under_congr (steps_value_open hE0 hpiece hm1 hvo))⟩
     case mem => rw [hcells]; simp only [Loc]; xsep hm
-    case meas => show 50 < 100 + 32 * j + 20; omega
+    case meas => show 50 < 100 + 32 * j + 20; lia
   have hz : BitVec.setWidth 16 (x1.img.us.getD s1.regs.rax.toBitVec.toNat 0#32 >>> 16) = 0#16 := by assumption
   rw [hr1] at hz
   have hvc := ConLecheX86.Hand.Prove.F7.Infer.LoopTests.lbr_zero16 hok1 he1 hz
   refine wp_ent (P' := HMem y R ra t b (HG.step g σ1 x1 φ1)) (by rw [hcells]; simp only [Loc]; xent) ?_
-  refine wpS_mkn (hCa.same rfl rfl rfl rfl rfl) (by xtgt) han hnma hAa.a (p := 0) (c := as.length - mb) (by omega) hl1' (ConLecheX86.Prove.F7.zx32 hr1 hv32) (by rw [Nat.sub_zero]; exact hr13) rfl hcount ?_
+  refine wpS_mkn (hCa.same rfl rfl rfl rfl rfl) (by xtgt) han hnma hAa.a (p := 0) (c := as.length - mb) (by lia) hl1' (ConLecheX86.Prove.F7.zx32 hr1 hv32) (by rw [Nat.sub_zero]; exact hr13) rfl hcount ?_
     (fun ra' a' s' hg hm => Runs.done (Or.inl (rmC.out_end_of (KView.withEnv W) hg hC.r14 hC.r15 Kept.intro hm)))
   intro s2 C σ2 x2 φ2 hm2 hr2 hl2' hCb hext2
   have hAb := (hAa.regs (q := afterCall _ s1) rfl rfl).step (q := afterCall _ s2) hok1.wf (hcf.strict hCa.rep) (ConLecheX86.F2.Prove.F11.Strict.M3a.st_Red_mkAppRange _ _ _ _) hm2 hext2 x2 φ2 rfl rfl
   rw [List.drop_zero] at hm2
-  have hplen : (as.take (as.length - mb)).length = as.length - mb := by rw [List.length_take]; omega
+  have hplen : (as.take (as.length - mb)).length = as.length - mb := by rw [List.length_take]; lia
   have hm2' : Red.mkAppRangeF2 v1 (as.take (as.length - mb)).toArray 0 (as.take (as.length - mb)).length σ1 = .ok (C, σ2) := by rw [hplen]; exact hm2
   have hFb := hCb.facts
   have hC32 : C < 2 ^ 32 := hl2'.lt32 hCb.rep.1.wf
@@ -131,7 +131,7 @@ theorem r_calls {k : Nat} (hk : XInfixAt code k) (hcf : CtxFree (KView.withEnv W
     (X := Loc b y.a.d (HG.step (HG.step g σ1 x1 φ1) σ2 x2 φ2)) (emp_sepConj _).symm ⟨ConLecheX86.Prove.F7.zx32 hr2 hC32, rfl, ?_, hl2'⟩ hFb.rank (by decide) trivial ?_
     (fun ra' a' s' hg hm => Runs.done (Or.inl (rmC.out_end_of (KView.withEnv W) hg hC.r14 hC.r15 Kept.intro hm)))
   · show (g.w80 + BitVec.ofNat 64 y.a.d).toNat = y.a.d + vs.length
-    rw [hw80, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
+    rw [hw80, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia
   intro s3 w σ3 x3 φ3 hm3 hres3 hCc hext3
   obtain ⟨hr3, hl3'⟩ := hres3
   replace hr3 : s3.regs.rax.toBitVec.toNat = w := hr3
@@ -145,7 +145,7 @@ theorem r_calls {k : Nat} (hk : XInfixAt code k) (hcf : CtxFree (KView.withEnv W
   have hBc : RdOK s.regs.r15.toBitVec (4 * x3.img.us.length) := hFc.bw
   have hra3 : s3.regs.rax.toBitVec.toNat < x3.img.us.length := by
     have e : (HG.step (HG.step (HG.step g σ1 x1 φ1) σ2 x2 φ2) σ3 x3 φ3).x.img.us.length = x3.img.us.length := rfl
-    rw [hr3]; omega
+    rw [hr3]; lia
   rw [hcells]
   simp only [Loc]
   xrun hk
@@ -156,26 +156,26 @@ theorem r_calls {k : Nat} (hk : XInfixAt code k) (hcf : CtxFree (KView.withEnv W
     xcut (.close (HG.step (HG.step (HG.step g σ1 x1 φ1) σ2 x2 φ2) σ3 x3 φ3) Q E ts vs)
     case pre => exact ⟨hCc.same rfl rfl rfl rfl rfl, { hAc.o with rbx := hAc.o.rbx, r12 := hAc.o.r12 }, hcore.trans (under_congr (steps_answer_open hE0 hpiece hm1 hvc hm2' hm3 hwo))⟩
     case mem => rw [hcells]; simp only [Loc]; xsep hm
-    case meas => show 50 < 100 + 32 * j + 20; omega
+    case meas => show 50 < 100 + 32 * j + 20; lia
   have hz : BitVec.setWidth 16 (x3.img.us.getD s3.regs.rax.toBitVec.toNat 0#32 >>> 16) = 0#16 := by assumption
   rw [hr3] at hz
   have hwc0 := ConLecheX86.Hand.Prove.F7.Infer.LoopTests.lbr_zero16 hok3 he3 hz
-  have hbl : (as.drop (as.length - mb)).length = mb := by rw [List.length_drop]; omega
+  have hbl : (as.drop (as.length - mb)).length = mb := by rw [List.length_drop]; lia
   have hplace : s.regs.rbp.toBitVec + 80#64 - g.w88 <<< 2 = argAt b mb := by
     rw [hC.rbp, hw88]
     unfold argAt
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_shiftLeft, BitVec.toNat_ofNat, Nat.shiftLeft_eq]
-    omega
+    lia
   xcut (.take (HG.step (HG.step (HG.step g σ1 x1 φ1) σ2 x2 φ2) σ3 x3 φ3) Q ts vs j w (as.drop (as.length - mb)) 0 w)
   case pre =>
-    refine ⟨hCc.same rfl rfl rfl rfl rfl, { hAc.o with rbx := hAc.o.rbx, r12 := ConLecheX86.Prove.F7.zx32 hr3 hw32, liveE := hl3' }, hj, hw8, ⟨by rw [hbl]; omega, ?_, fun a ha => hAc.a.live a (List.mem_of_mem_drop ha),
+    refine ⟨hCc.same rfl rfl rfl rfl rfl, { hAc.o with rbx := hAc.o.rbx, r12 := ConLecheX86.Prove.F7.zx32 hr3 hw32, liveE := hl3' }, hj, hw8, ⟨by rw [hbl]; lia, ?_, fun a ha => hAc.a.live a (List.mem_of_mem_drop ha),
       fun a ha => hAc.a.rng a (List.mem_of_mem_drop ha)⟩, Nat.zero_le _, rfl, by rw [hbl]; exact hplace, by rw [hbl, Nat.sub_zero]; exact hplace,
       hcore.trans (under_congr (steps_answer hE0 hpiece hm1 hvc hm2' hm3 hwc0))⟩
     rw [hbl]
     exact last_units h8 hml hA.aw
   case mem => rw [hcells]; simp only [Loc]; xsep hm
-  case meas => rw [hbl]; show 100 + 32 * j + 10 + (mb - 0) < 100 + 32 * j + 20; omega
+  case meas => rw [hbl]; show 100 + 32 * j + 10 + (mb - 0) < 100 + 32 * j + 20; lia
 
 end
 

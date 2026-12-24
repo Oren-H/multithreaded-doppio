@@ -73,7 +73,7 @@ theorem litWord_model {st1 : Store} {E1 : EnvT} {wk : Wk} {us1 : List (BitVec 32
     have hb : litByte us1 hs < 8 := by
       unfold litByte; cases natB us1 hs <;> cases strB us1 hs <;> cases byteB us1 hs <;> decide
     have hv : (BitVec.ofNat 8 (litByte us1 hs)).toNat = litByte us1 hs := by
-      rw [BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_ofNat]; lia
     have hw := toNat_putW lr 0 .W8 (BitVec.ofNat 8 (litByte us1 hs)) (by decide)
     rw [hv] at hw
     have hwb : Width.bytes .W8 = 1 := rfl
@@ -82,17 +82,17 @@ theorem litWord_model {st1 : Store} {E1 : EnvT} {wk : Wk} {us1 : List (BitVec 32
       unfold ConLecheX86.Prove.Store.fld
       rw [hw]
       unfold litByte
-      cases natB us1 hs <;> cases strB us1 hs <;> cases byteB us1 hs <;> simp <;> omega
+      cases natB us1 hs <;> cases strB us1 hs <;> cases byteB us1 hs <;> simp <;> lia
     have h1 : fld (putW lr 0 .W8 (BitVec.ofNat 8 (litByte us1 hs))) 1 1 = (strB us1 hs).toNat := by
       unfold ConLecheX86.Prove.Store.fld
       rw [hw]
       unfold litByte
-      cases natB us1 hs <;> cases strB us1 hs <;> cases byteB us1 hs <;> simp <;> omega
+      cases natB us1 hs <;> cases strB us1 hs <;> cases byteB us1 hs <;> simp <;> lia
     have h2 : fld (putW lr 0 .W8 (BitVec.ofNat 8 (litByte us1 hs))) 2 1 = (byteB us1 hs).toNat := by
       unfold ConLecheX86.Prove.Store.fld
       rw [hw]
       unfold litByte
-      cases natB us1 hs <;> cases strB us1 hs <;> cases byteB us1 hs <;> simp <;> omega
+      cases natB us1 hs <;> cases strB us1 hs <;> cases byteB us1 hs <;> simp <;> lia
     refine ⟨?_, ?_, ?_⟩
     · show _ ↔ natB us1 hs = true
       rw [h0]; cases natB us1 hs <;> simp
@@ -118,10 +118,10 @@ theorem findV_ofT_isSome {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e 
     have ho := hk k hd
     have hlt : k < E.consts.size := by
       have := (List.getElem?_eq_some_iff.mp ho).1
-      omega
+      lia
     have hne : nw img.us h ≠ 0 := fun h' => by
       have := h0.mpr h'
-      omega
+      lia
     simp [hlt, hne]
 
 /-- The per-slot fact of `litWord_model` from the view, when the fifteen literal slots hold name nodes. -/

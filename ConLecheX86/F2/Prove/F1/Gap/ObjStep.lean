@@ -54,8 +54,8 @@ theorem ObjG.step (h : ObjG i k okvs seen st) (hk : IsObjKind k) (hj : j < nrows
   obtain ⟨-, -, -, -, -, f, hf, hm, hfo⟩ := desc_row_pk hk hj
   obtain ⟨stN', hr, hgN, hfr⟩ := hfo v stN rvN hrv
   have h7 := ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.Twin.nrows_le_r6 hk
-  have hj32 : 2 ^ j < 2 ^ 32 := Nat.pow_lt_pow_right (by decide) (by omega)
-  have hs32 : seen < 2 ^ 32 := Nat.lt_of_lt_of_le hlt (Nat.pow_le_pow_right (by decide) (by omega))
+  have hj32 : 2 ^ j < 2 ^ 32 := Nat.pow_lt_pow_right (by decide) (by lia)
+  have hs32 : seen < 2 ^ 32 := Nat.lt_of_lt_of_le hlt (Nat.pow_le_pow_right (by decide) (by lia))
   obtain ⟨ha, hor⟩ := ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.Twin.u32_step_r6 hm hs32 hj32 hsj
   refine ⟨⟨stN', by rw [dm_step_pj h1 hf ha hr, hor], fun j' hj' => ?_⟩, okvsP, hP⟩
   by_cases e : j' = j
@@ -197,7 +197,7 @@ theorem ObjG.close (h : ObjG i k okvs seen st) (hk : IsObjKind k) (hlt : seen < 
       revert hb hj
       rcases objKind_cases_pk hk with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> intro hj hb <;>
         (have hj7 : j < 7 := Nat.lt_of_lt_of_le hj (by decide)
-         have : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 ∨ j = 6 := by omega
+         have : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 ∨ j = 6 := by lia
          rcases this with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> first | exact absurd hb (by decide) | exact absurd hj (by decide) | (intro _ e; cases e)))
 
 end ConLecheX86.F2.Prove.F1.Gap.PgL

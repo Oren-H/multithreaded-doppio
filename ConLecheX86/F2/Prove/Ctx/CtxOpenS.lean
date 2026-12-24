@@ -46,12 +46,12 @@ theorem openS_facts {st st' : Store} {opened : List Handle} {d : Nat} {T v : Han
       obtain ⟨w1, g1, n1, f1⟩ := mkVar_facts hw hT h1
       split at h
       · cases h
-        exact ⟨by omega, w1, g1, ⟨_, n1⟩, fun g e hg hn => ⟨_, f1 g e hg hn⟩⟩
+        exact ⟨by lia, w1, g1, ⟨_, n1⟩, fun g e hg hn => ⟨_, f1 g e hg hn⟩⟩
       · have hT1 : (st₁.decodeE T).isSome := by
           obtain ⟨E, hE⟩ := Option.isSome_iff_exists.mp hT
           rw [ConLecheX86.Link.decodeE_ext g1.ext hE]; rfl
         obtain ⟨w2, g2, n2, f2⟩ := mkVar_facts w1 hT1 h
-        refine ⟨by omega, w2, g1.trans g2, ⟨_, n2⟩, fun g e hg hn => ?_⟩
+        refine ⟨by lia, w2, g1.trans g2, ⟨_, n2⟩, fun g e hg hn => ?_⟩
         cases h3 : st₁.nodes[g]? with
         | none => exact ⟨_, f2 g e hg h3⟩
         | some e₁ =>

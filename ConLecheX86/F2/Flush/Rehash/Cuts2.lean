@@ -426,17 +426,17 @@ theorem test_lt_next {P h sz : Nat} : (P - (h + sz)) * MW < (P - (h + sz)) * MW 
 
 /-- The step's end of a pad (one unit) is below the pad's arm. -/
 theorem next_lt_pad {P h : Nat} : (P - (h + 1)) * MW + 1 < (P - h - 1) * MW + (MF + 2) := by
-  have : P - (h + 1) = P - h - 1 := by omega
-  rw [this]; omega
+  have : P - (h + 1) = P - h - 1 := by lia
+  rw [this]; lia
 
 /-- The step's end of a node of at least two units is below any room inside the step. -/
 theorem next_lt_room {P h sz c : Nat} (h2 : 2 ≤ sz) (hle : h + sz ≤ P) :
     (P - (h + sz)) * MW + 1 < (P - h - 1) * MW + c := by
-  have hk : P - (h + sz) + 1 ≤ P - h - 1 := by omega
+  have hk : P - (h + sz) + 1 ≤ P - h - 1 := by lia
   have : (P - (h + sz) + 1) * MW ≤ (P - h - 1) * MW := Nat.mul_le_mul_right MW hk
-  have hMW : 1 < MW := by unfold MW; omega
+  have hMW : 1 < MW := by unfold MW; lia
   rw [Nat.add_mul, Nat.one_mul] at this
-  omega
+  lia
 
 end Measure
 

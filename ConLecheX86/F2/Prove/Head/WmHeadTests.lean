@@ -53,7 +53,7 @@ def h5c : Program := ⸨prog|
 theorem flags24 (w : BitVec 32) : (BitVec.setWidth 8 w &&& 24#8 = 0#8) ↔ ¬ 8 ≤ w.toNat % 32 := by
   have h : ∀ b : BitVec 8, (b &&& 24#8 = 0#8) ↔ ¬ 8 ≤ b.toNat % 32 := by decide
   rw [h, BitVec.toNat_setWidth]
-  rw [show w.toNat % 2 ^ 8 % 32 = w.toNat % 32 by omega]
+  rw [show w.toNat % 2 ^ 8 % 32 = w.toNat % 32 by lia]
 
 /-- A name whose word is not 0: the environment's own constant, its record at that word. -/
 theorem found_base {st : Store} {V : EnvV} {img : StoreImg2} {e : ConLecheX86.Prove.Env.EnvImg} {n : Handle} {v : NodeN} (hr : ConLecheX86.F2.Prove.Env.EnvRep st V img e)
@@ -62,7 +62,7 @@ theorem found_base {st : Store} {V : EnvV} {img : StoreImg2} {e : ConLecheX86.Pr
   have hw : ConLecheX86.F2.Prove.Env.nw img.us n ≠ 0 := by rw [ConLecheX86.F2.Prove.Env.nw_toNat]; exact h0
   obtain ⟨hiff, hk⟩ := hr.word n v hn
   have hd : st.declOf n ≠ 0 := fun h => hw (hiff.mp h)
-  obtain ⟨k, hk1⟩ : ∃ k, st.declOf n = k + 1 := ⟨st.declOf n - 1, by omega⟩
+  obtain ⟨k, hk1⟩ : ∃ k, st.declOf n = k + 1 := ⟨st.declOf n - 1, by lia⟩
   have hoff := hk k hk1
   have hklt : k < V.base.consts.size := by
     have := (List.getElem?_eq_some_iff.mp hoff).1
@@ -115,7 +115,7 @@ theorem tests_count {X : MachineData → Prop} {Y : Int64 → MachineData → Pr
     wpS h5c X Y s (Satisfies (X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec us ∗ (eb ↦₆₄* ews) ∗ F)) := by
   have hb3 : s.regs.rax.toBitVec.toNat + 3 < us.length := by rw [hax]; exact hh
   have hru : (BitVec.setWidth 64 (us.getD (s.regs.rax.toBitVec.toNat + 3) 0#32)).toNat = ls := by
-    rw [hax, hls, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+    rw [hax, hls, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
   unfold h5c
   xstep 2
   generalize BitVec.setWidth 64 (us.getD (s.regs.rax.toBitVec.toNat + 3) 0#32) = rU at hru ⊢
@@ -123,11 +123,11 @@ theorem tests_count {X : MachineData → Prop} {Y : Int64 → MachineData → Pr
   have e9 : s.regs.r9 = { toBitVec := eb + rW * 8#64 } := by rw [← hr9]
   rw [e8, e9]
   xstep 1
-  have hp64 : (BitVec.ofNat 64 p).toNat = p := by simp only [BitVec.toNat_ofNat]; omega
+  have hp64 : (BitVec.ofNat 64 p).toNat = p := by simp only [BitVec.toNat_ofNat]; lia
   rw [ConLecheX86.F2.Prove.F7.Step.ha_hi32_read (ws := ews) (j := o + 1) (by rw [hrW]) rfl, hp]
   xstep 1
   rw [ConLecheX86.F2.Prove.F7.Step.ha_lo32_read (ws := ews) (j := p) (by
-    rw [BitVec.toNat_mul, hp64, BitVec.toNat_ofNat]; omega), hc]
+    rw [BitVec.toNat_mul, hp64, BitVec.toNat_ofNat]; lia), hc]
   xstep 1
   rw [hru, hL]
   xstep 1
@@ -139,7 +139,7 @@ theorem tests_count {X : MachineData → Prop} {Y : Int64 → MachineData → Pr
       have h1 : BitVec.ofNat 64 L = BitVec.ofNat 64 a := by simpa using hc
       have h2 := congrArg BitVec.toNat h1
       simp only [BitVec.toNat_ofNat] at h2
-      omega
+      lia
     exact hrest _ heq rfl rfl rfl rfl rfl rfl rfl rfl rfl
 
 set_option maxHeartbeats 4000000 in
@@ -163,7 +163,7 @@ theorem head_tests (hN : NumOK W num) {n : Nat} {y : KArgs (KView.withEnv W) HA}
   have hBr : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := hB
   have hwb : WrOK s.regs.rbp.toBitVec 136 := by rw [hC.rbp]; exact hC.wr
   obtain ⟨htag, hfl1, hh1, hh2, hh32⟩ := F2.Prove.F5.Spine.live_facts hok hv
-  have hb : s.regs.rax.toBitVec.toNat + 2 < g.x.img.us.length := by rw [hax]; omega
+  have hb : s.regs.rax.toBitVec.toNat + 2 < g.x.img.us.length := by rw [hax]; lia
   have hr8' : s.regs.r8.toBitVec = BitVec.ofNat 64 m := by rw [← hr8, BitVec.ofNat_toNat, BitVec.setWidth_eq]
   rw [HMem_rbp hC.rbp]
   simp only [HMem, KCells, StoreCells2, Loc]
@@ -205,7 +205,7 @@ theorem head_tests (hN : NumOK W num) {n : Nat} {y : KArgs (KView.withEnv W) HA}
   have hnw := ConLecheX86.F2.Prove.Env.name_word_lt_nat hok hvn
   xstep 1
   have hrd : (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rax.toBitVec.toNat + 2) 0#32)).toNat = nm := by
-    rw [hax, hnmu, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+    rw [hax, hnmu, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
   generalize BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rax.toBitVec.toNat + 2) 0#32) = rN at hrd ⊢
   have hn5 : rN.toNat + 5 < g.x.img.us.length := by rw [hrd]; exact hnw
   have hnum := hN hC.rep nm vn hvn
@@ -227,7 +227,7 @@ theorem head_tests (hN : NumOK W num) {n : Nat} {y : KArgs (KView.withEnv W) HA}
     have hSt : RdOK s.regs.r14.toBitVec 4096 := by rw [hb14]; exact RdOK.of_wr hacc.1.1
     refine RdOK.within hSt ?_
     rw [X86WP.bv_add_sub_cancel_left]
-    simp only [BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_ofNat]; lia
   rw [show (KView.withEnv W).envCells y.S s.regs.r15.toBitVec g.x.env = ConLecheX86.Prove.Env.EnvCells y.S g.x.env from rfl]
   simp only [ConLecheX86.Prove.Env.EnvCells]
   rw [← hb14]
@@ -251,7 +251,7 @@ theorem head_tests (hN : NumOK W num) {n : Nat} {y : KArgs (KView.withEnv W) HA}
   obtain ⟨c, hfb, hok2⟩ := found_base her hvn (fun h => by
     rw [show g.x.img.us.getD (nm + 4) 0#32 = 0#32 from BitVec.eq_of_toNat_eq h] at h0; simp at h0)
   have hrw : (BitVec.setWidth 64 (g.x.img.us.getD (rN.toNat + 4) 0#32)).toNat = (g.x.img.us.getD (nm + 4) 0#32).toNat := by
-    rw [hrd, BitVec.toNat_setWidth]; have := (g.x.img.us.getD (nm + 4) 0#32).isLt; omega
+    rw [hrd, BitVec.toNat_setWidth]; have := (g.x.img.us.getD (nm + 4) 0#32).isLt; lia
   generalize BitVec.setWidth 64 (g.x.img.us.getD (rN.toNat + 4) 0#32) = rW at hrw ⊢
   have ho32 := (g.x.img.us.getD (nm + 4) 0#32).isLt
   generalize (g.x.img.us.getD (nm + 4) 0#32).toNat = o at hok2 hrw ho32
@@ -280,7 +280,7 @@ theorem head_tests (hN : NumOK W num) {n : Nat} {y : KArgs (KView.withEnv W) HA}
   obtain ⟨cv, val, hint, p, rfl, hD⟩ := ConLecheX86.F2.Prove.F7.Step.rec_defn hok2 her.et_le hk2'
   obtain ⟨hlw, hlw2, hlw3⟩ := ConLecheX86.F2.Prove.F7.Step.hb_viewLs_len2 hok hL
   have hlw4 := ConLecheX86.F2.Prove.F7.Step.ha_viewLs_len_lt2 hok hL
-  have hus3 : us + 3 < g.x.img.us.length := by omega
+  have hus3 : us + 3 < g.x.img.us.length := by lia
   have hLs : g.σ.store.lsLen? us = some L.length := by simp [Store.lsLen?, hL]
   have hp32 := hD.list_lt
   have hpl := hD.list_in

@@ -68,7 +68,7 @@ def bas (t : MachineData) : BitVec 64 := t.regs.rsp.toBitVec - 72#64
 
 omit [XHost] in
 theorem bas_toNat {t : MachineData} {lo : BitVec 64} {d : Nat} (h : lo.toNat + (80 * d + 144) ≤ t.regs.rsp.toBitVec.toNat) : (bas t).toNat + 72 = t.regs.rsp.toBitVec.toNat := by
-  unfold bas; have := t.regs.rsp.toBitVec.isLt; rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  unfold bas; have := t.regs.rsp.toBitVec.isLt; rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 /-- The registers that hold at every cut of the body. -/
 structure Regs (x : GoA) (t s : MachineData) : Prop where

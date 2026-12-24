@@ -146,7 +146,7 @@ theorem envFindWE_of_envFindK (K : ColdI T.core) (hlb : Store → Handle → Boo
     refine ⟨h14, h15, ⟨hrdi, hdecN⟩, hrep, hφ, hφ, hlo, ?_⟩
     have hneed' : y.lo.toNat + calleeNeed ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
     show y.lo.toNat + nd ≤ t.noMem.regs.rsp.toBitVec.toNat
-    omega
+    lia
   · exact ⟨hkacc, trivial, harea⟩
   ·
     intro s
@@ -241,7 +241,7 @@ theorem ensureSortWE_of_ensureSortC (K : ColdI T.core) (hlb : Store → Handle �
       rw [hrsi]; rfl
     · show y.lo.toNat + 16 ≤ t.noMem.regs.rsp.toBitVec.toNat
       have hn : y.lo.toNat + 2048 ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
-      omega
+      lia
   ·
     exact ⟨hkacc, trivial, harea⟩
   ·

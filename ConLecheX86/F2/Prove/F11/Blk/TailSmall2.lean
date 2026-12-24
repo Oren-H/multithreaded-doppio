@@ -35,20 +35,20 @@ theorem putW_halves (x : BitVec 64) (n : Nat) (_hn : n < 2 ^ 32) :
     show Width.bits Width.W32 = 32 from rfl, Nat.mul_zero, Nat.pow_zero, Nat.mod_one, Nat.mul_one,
     Nat.zero_add, Nat.reduceMul]
   have hx := x.isLt
-  omega
+  lia
 
 /-- The low half of `halves lo hi` is `lo`. -/
 theorem lo_halves (lo hi : Nat) (h : lo < 2 ^ 32) :
     (BitVec.setWidth 32 (halves lo hi)).toNat = lo := by
   simp only [halves, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The high half of `halves lo hi` is `hi`. -/
 theorem hi_halves (lo hi : Nat) (h : hi < 2 ^ 32) :
     (BitVec.setWidth 32 (halves lo hi >>> 32)).toNat = hi := by
   simp only [halves, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat,
     Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 /-- The one cut of this block: the state at its label. -/
 inductive SCut | here

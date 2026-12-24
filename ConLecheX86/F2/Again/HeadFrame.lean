@@ -35,13 +35,13 @@ theorem owns_units (a : BitVec 64) (vs : List (BitVec 32)) : Owns (X86WP.Heap.po
   | nil => exact owns_emp.congr fun x => ⟨False.elim, fun h => absurd h (Nat.not_lt_zero _)⟩
   | cons v vs ih =>
     refine (owns_sepConj (owns_word32 a v) (ih (a + 4#64))).congr fun x => ?_
-    have e0 : x - (a + 4#64) = x - a - 4#64 := by bv_omega
+    have e0 : x - (a + 4#64) = x - a - 4#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     unfold InRegion
     rw [e0, List.length_cons]
     generalize x - a = d
     have hd := d.isLt
     have e1 : (d - 4#64).toNat = (2 ^ 64 - 4 + d.toNat) % 2 ^ 64 := BitVec.toNat_sub ..
-    omega
+    lia
 
 /-- The same for the words of the store's tables. -/
 theorem owns_slots (a : BitVec 64) (vs : List (BitVec 32)) : Owns (ConLecheX86.Prove.Store.pointsToWords32 a vs) (InRegion a (4 * vs.length)) := by

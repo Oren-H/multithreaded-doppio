@@ -18,33 +18,33 @@ namespace ConLecheX86.F2.Compose.Values.F9PinsGeoM
 section Placed
 
 set_option maxRecDepth 100000 in
-theorem pl_env_find : ConLecheX86.Text.F2.fn.env_find <:+: ConLecheX86.Text.Version26.code := by
+theorem pl_env_find : ConLecheX86.Text.F2.fn.env_find <:+: ConLecheX86.Text.Version29.code := by
   rw [← ConLecheX86.Carry.Tie.env_find]
-  delta ConLecheX86.Text.Version26.code
+  delta ConLecheX86.Text.Version29.code
   infix_tree
 
 set_option maxRecDepth 100000 in
-theorem pl_lps_eq : ConLecheX86.Text.F2.fn.lps_eq <:+: ConLecheX86.Text.Version26.code := by
+theorem pl_lps_eq : ConLecheX86.Text.F2.fn.lps_eq <:+: ConLecheX86.Text.Version29.code := by
   rw [← ConLecheX86.Carry.Tie.lps_eq]
-  delta ConLecheX86.Text.Version26.code
+  delta ConLecheX86.Text.Version29.code
   infix_tree
 
 set_option maxRecDepth 100000 in
-theorem pl_consts_resolve : ConLecheX86.Text.Version26.fn.consts_resolve <:+: ConLecheX86.Text.Version26.code := by
-  delta ConLecheX86.Text.Version26.code
+theorem pl_consts_resolve : ConLecheX86.Text.Version29.fn.consts_resolve <:+: ConLecheX86.Text.Version29.code := by
+  delta ConLecheX86.Text.Version29.code
   infix_tree
 
 set_option maxRecDepth 100000 in
-theorem pl_walk_wrap : ConLecheX86.Text.F2.fn.walk_wrap <:+: ConLecheX86.Text.Version26.code := by
+theorem pl_walk_wrap : ConLecheX86.Text.F2.fn.walk_wrap <:+: ConLecheX86.Text.Version29.code := by
   rw [← ConLecheX86.Carry.Tie.walk_wrap]
-  delta ConLecheX86.Text.Version26.code
+  delta ConLecheX86.Text.Version29.code
   infix_tree
 
 end Placed
 
 variable [X86WP.XHost]
 
-theorem consts_resolve_c16 {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro] :
+theorem consts_resolve_c16 {ro : Program} [HostOf ConLecheX86.Text.Version29.code ro] :
     ConLecheX86.F2.Prove.F9.Cr.crTopC.Meets 0 (Kraken.Labels.label! "consts_resolve") := by
   obtain ⟨_, hcr⟩ := HostOf.placed (ro := ro) pl_consts_resolve
   obtain ⟨_, hef⟩ := HostOf.placed (ro := ro) pl_env_find
@@ -68,7 +68,7 @@ variable (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : ConLecheX86.Model.Li
 theorem natOp_geoWM
     (natOp_of : ∀ {A : ArmsIR} (T : Tables2) {k kG kS kS0 : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.nat_op_certify k → XInfixAt ConLecheX86.Text.F2.fn.nat_op_guard kG →
-      XInfixAt ConLecheX86.Text.F2.fn.nat_shape kS → XInfixAt ConLecheX86.Text.Version26.fn.subst_const0 kS0 →
+      XInfixAt ConLecheX86.Text.F2.fn.nat_shape kS → XInfixAt ConLecheX86.Text.Version29.fn.subst_const0 kS0 →
       (∀ wk V ci, A.K.natOpArmH wk V ci = ConLecheX86.Model.NatPins.natOpArmHF2 A.C V ci ci.cv.name) →
       PinsCIR A T → TablesKeep2 T → (∀ st img vi, T.ok st img vi → DeclWordOK2 st img.us) →
       (ConLecheX86.F2.Prove.F9.PinsC.SCA.mkProjVC2 T).Meets 0 (Kraken.Labels.label! "st_mk_proj") →
@@ -82,7 +82,7 @@ theorem natOp_geoWM
     {k kG kS kS0 : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.nat_op_certify k)
     (hkG : XInfixAt ConLecheX86.Text.F2.fn.nat_op_guard kG)
     (hkS : XInfixAt ConLecheX86.Text.F2.fn.nat_shape kS)
-    (hkS0 : XInfixAt ConLecheX86.Text.Version26.fn.subst_const0 kS0)
+    (hkS0 : XInfixAt ConLecheX86.Text.Version29.fn.subst_const0 kS0)
     (hP : ∀ i0, PinsCIR (AGM M O L i0) (ConLecheX86.F2.Compose.Values.ArmsGeoM.TG i0))
     (hVal : ∀ x : AArgsR (AWM M O L) RecK, RecOKR (AWM M O L) x.d x.σ x.a → ∀ cv v hh,
       x.a.r = .defnDecl cv v hh → ((stOR (AWM M O L) x.σ).decodeE v).isSome)
@@ -130,10 +130,10 @@ theorem reducePin_geoWM
         (ConLecheX86.F2.Prove.F9.PinsC.PinMatches.pin_matches_meets hkPM hLPS)) hEF hCR
       (ConLecheX86.F2.Compose.Values.ArmsGeoM.defeqDC_geo M O L i0 hD) hM
 
-theorem natOp_c16 {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro]
+theorem natOp_c16 {ro : Program} [HostOf ConLecheX86.Text.Version29.code ro]
     (natOp_of : ∀ {A : ArmsIR} (T : Tables2) {k kG kS kS0 : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.nat_op_certify k → XInfixAt ConLecheX86.Text.F2.fn.nat_op_guard kG →
-      XInfixAt ConLecheX86.Text.F2.fn.nat_shape kS → XInfixAt ConLecheX86.Text.Version26.fn.subst_const0 kS0 →
+      XInfixAt ConLecheX86.Text.F2.fn.nat_shape kS → XInfixAt ConLecheX86.Text.Version29.fn.subst_const0 kS0 →
       (∀ wk V ci, A.K.natOpArmH wk V ci = ConLecheX86.Model.NatPins.natOpArmHF2 A.C V ci ci.cv.name) →
       PinsCIR A T → TablesKeep2 T → (∀ st img vi, T.ok st img vi → DeclWordOK2 st img.us) →
       (ConLecheX86.F2.Prove.F9.PinsC.SCA.mkProjVC2 T).Meets 0 (Kraken.Labels.label! "st_mk_proj") →
@@ -164,7 +164,7 @@ theorem natOp_c16 {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro]
   rw [he] at hlive
   exact hlive.2.2
 
-theorem reducePin_c16 {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro]
+theorem reducePin_c16 {ro : Program} [HostOf ConLecheX86.Text.Version29.code ro]
     (reducePin_of : ∀ {A : ArmsIR} (T : Tables2) {k kTG : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.reduce_pin k → XInfixAt ConLecheX86.Text.F2.fn.pin_term_guard kTG →
       TablesKeep2 T → PinsCIR A T → AtDeclR A →

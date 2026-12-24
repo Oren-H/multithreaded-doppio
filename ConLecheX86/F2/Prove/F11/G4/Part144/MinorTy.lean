@@ -84,7 +84,7 @@ theorem ib_class_minor_ty_meets_code {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : 
     (hmc : (mkConstK T nd).Meets 0 (Kraken.Labels.label! "st_mk_const")) :
     (mtC T (nd + 64)).Meets 0 (Kraken.Labels.label! "ib_class_minor_ty") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal', hdf, _⟩ := hcall
   exact (cuts2 T nd x R ra t).runs_label
     (fun | .entry => r_entry T hk nd hal htm hop hpd hih han hmv hap hbd hct hsl hsf hmc x R ra t

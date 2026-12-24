@@ -30,7 +30,7 @@ theorem stmtInst1TierM_closed {ro : Program} :
   obtain ⟨_, hkw⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3t_InstRev3_walk_wrap
   exact ConLecheX86.F2.Compose.Bridge.L18M.inst1K_of_native_plainM hM Lw
     (ConLecheX86.F2.Compose.Bridge.DeclHDM.declWordOK_wholeM M Lw)
-    (dm := 16) hn32 (by simp only [ConLecheX86.Prove.F7.cStackSlack]; omega)
+    (dm := 16) hn32 (by simp only [ConLecheX86.Prove.F7.cStackSlack]; lia)
     (fun st0 vi0 g dd =>
       ConLecheX86.F2.Compose.Supply.StepWalk.inst1M_wk hk hka hkl hkp hkb hke hkj hkw vi0 st0 g dd)
 

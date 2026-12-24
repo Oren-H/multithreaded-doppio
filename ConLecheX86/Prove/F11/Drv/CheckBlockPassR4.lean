@@ -49,7 +49,7 @@ theorem roAcc_mem {R : RO} {c : BitVec 64 × List (BitVec 64)} (hR : ROAcc R) (h
 theorem roAcc_rd {R : RO} {a : BitVec 64} {rec : List (BitVec 64)} (hR : ROAcc R) (h : InRO R a rec) :
     RdOK a (8 * rec.length) := by
   obtain ⟨c, hc, o, rfl, hl, -⟩ := h
-  exact (roAcc_mem hR hc).sub (8 * o) (8 * rec.length) (by omega)
+  exact (roAcc_mem hR hc).sub (8 * o) (8 * rec.length) (by lia)
 
 /-- A machine state with the call's argument registers (the witness of `CbA.regs`' entry state). -/
 def wit (s : MachineData) (si dx : BitVec 64) : MachineData :=

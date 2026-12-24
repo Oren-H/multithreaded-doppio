@@ -31,18 +31,18 @@ theorem r_leaf {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : RArgs) (R : SepPr
   have hh3 := node_room hst hv
   have hw3 : 0 < ent.node.units := by
     unfold Node.units; split
-    · omega
-    · have := ConLecheX86.Prove.Store.two_le_words ent.node; omega
+    · lia
+    · have := ConLecheX86.Prove.Store.two_le_words ent.node; lia
   obtain ⟨hrs, hbx, hbp, h12, h13, h14, h15, hrdi, hdf, hdx, hax⟩ := hs
   have hB : RdOK s.regs.r15.toBitVec (4 * us.length) := by rw [h15, hwu]; exact hst.wrB
   have hdi : s.regs.rdi.toBitVec.toNat = x.h := by rw [hrdi]; exact hst.rdi
   have hW : WrOK (s.regs.r15.toBitVec + s.regs.rdi.toBitVec * 4#64 + 1#64) 1 := by rw [h15]; exact hst.kw.mark (viewE?_some.mp hv) hdi
   have hR : RdOK s.regs.rsp.toBitVec 8 := by
     rw [hrs]
-    have := hst.stk.guard (slack := 0) (by have := hst.stk.1; omega)
+    have := hst.stk.guard (slack := 0) (by have := hst.stk.1; lia)
     simpa using this.1
   try simp only [Handle] at hdi hh3
-  have hix : s.regs.rdi.toBitVec.toNat < us.length := by omega
+  have hix : s.regs.rdi.toBitVec.toNat < us.length := by lia
   show wpS _ _ _ _ (Satisfies (OutMem x R ra t us))
   unfold OutMem rwCells
   rw [← hrs, ← h14, ← h15]
@@ -50,7 +50,7 @@ theorem r_leaf {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : RArgs) (R : SepPr
   xend
   rw [ConLecheX86.Hand.F2.Prove.Kept.ResMark.putU_mark, hdi] at hm
   refine .inl ⟨rfl, by rw [← hrs], ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hdx, hax, vis.insert x.h, us.set x.h (us.getD x.h 0#32 &&& ~~~1024#32), hres, ArenaOK2.mark hst.wf hmk.1 hent,
-    FreshW.mark hmk.2 hent (by simp only [Handle]; omega), ?_⟩
+    FreshW.mark hmk.2 hent (by simp only [Handle]; lia), ?_⟩
   unfold rwCells
   rw [← hrs, ← h14, ← h15]
   xsep hm
@@ -100,8 +100,8 @@ theorem r_str {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : RArgs) (R : SepPro
   have hS : RdOK s.regs.r14.toBitVec 4096 := h14 ▸ hst.rdS
   have hdi : s.regs.rdi.toBitVec.toNat = x.h := by rw [hrdi]; exact hst.rdi
   try simp only [Handle] at hdi hs1 hs2
-  have hix : s.regs.rdi.toBitVec.toNat + 3 < x.us.length := by omega
-  have hcap32 : x.us.length ≤ 2 ^ 32 := by omega
+  have hix : s.regs.rdi.toBitVec.toNat + 3 < x.us.length := by lia
+  have hcap32 : x.us.length ≤ 2 ^ 32 := by lia
   have hrw := crGo_str (st := { x.st with res := {} }) (V := x.V) (lN := x.lN) (lS := x.lS) hst.new hv
   show wpS _ _ _ _ (Satisfies (OutMem x R ra t x.us))
   unfold OutMem rwCells
@@ -139,11 +139,11 @@ theorem r_const {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : RArgs) (R : SepP
   have hB : RdOK s.regs.r15.toBitVec (4 * x.us.length) := h15 ▸ hst.wrB
   have hdi : s.regs.rdi.toBitVec.toNat = x.h := by rw [hrdi]; exact hst.rdi
   try simp only [Handle] at hdi hc1 hc2 hc hh3
-  have hix : s.regs.rdi.toBitVec.toNat + 2 < x.us.length := by omega
-  have hcap32 : x.us.length ≤ 2 ^ 32 := by omega
+  have hix : s.regs.rdi.toBitVec.toNat + 2 < x.us.length := by lia
+  have hcap32 : x.us.length ≤ 2 ^ 32 := by lia
   obtain ⟨C, hC⟩ : ∃ C, BitVec.setWidth 64 (x.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32) = C := ⟨_, rfl⟩
-  have hCn : C.toNat = c := by rw [← hC, hdi]; exact rd_unit64 hfld (by omega)
-  have hixC : C.toNat + 4 < x.us.length := by omega
+  have hCn : C.toNat = c := by rw [← hC, hdi]; exact rd_unit64 hfld (by lia)
+  have hixC : C.toNat + 4 < x.us.length := by lia
   have hrw := crGo_const (st := { x.st with res := {} }) (V := x.V) (lN := x.lN) (lS := x.lS) hst.new hv
   have hN := hst.name c hdn
   show wpS _ _ _ _ (Satisfies (OutMem x R ra t x.us))

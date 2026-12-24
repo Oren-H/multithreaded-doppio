@@ -23,7 +23,7 @@ theorem lam_units {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h t
   obtain ⟨-, hF, -, hsp, h32⟩ := live_facts2 hok hv
   obtain ⟨-, hlt, -, hlb⟩ := ConLecheX86.Prove.F7.Pw164.lam_kids hok.wf hv
   have hu : (Node.e (NodeE.lam ty bd)).units = 3 := rfl
-  exact ⟨hF.2, by omega, hlt, by omega, hlb⟩
+  exact ⟨hF.2, by lia, hlt, by lia, hlb⟩
 
 /-- An application's function: the unit that holds it, and what is known of it. -/
 theorem app_units {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h f a : Nat} (hv : st.viewE? h = some (.app f a)) :
@@ -32,7 +32,7 @@ theorem app_units {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h f
   obtain ⟨-, hF, -, hsp, h32⟩ := live_facts2 hok hv
   obtain ⟨hf, ha, hlf, hla⟩ := ConLecheX86.F2.Prove.F5.Spine.app_kids hok.wf hv
   have hu : (Node.e (NodeE.app f a)).units = 3 := rfl
-  exact ⟨hF.1, hF.2, hf, ha, by omega, h32, hlf, hla⟩
+  exact ⟨hF.1, hF.2, hf, ha, by lia, h32, hlf, hla⟩
 
 /-- A variable's number: the word that holds it. -/
 theorem bvar_word {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h j : Nat} (hv : st.viewE? h = some (.bvar j)) :
@@ -43,7 +43,7 @@ theorem bvar_word {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h j
   rw [hn] at hfit
   have hu : (Node.e (NodeE.bvar j)).units = 6 := by simp [Node.units, Node.small, Node.words]
   have hj : j < 65536 := by simpa [Node.fits] using hfit
-  exact ⟨hF, by omega, by omega⟩
+  exact ⟨hF, by lia, by lia⟩
 
 variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
 
@@ -61,7 +61,7 @@ theorem Side.step {x : KArgs V PA} {top j c f a : Nat} {as : List Handle} (hwf :
   obtain ⟨h1, -, L, hL, hl⟩ := h
   obtain ⟨hf, -, hlf, -⟩ := ConLecheX86.F2.Prove.F5.Spine.app_kids hwf hv
   obtain ⟨h2, h3, -⟩ := step_app hwf hv hL
-  exact ⟨by rw [h1, ConLecheX86.F2.Prove.F5.Spine.appFnS_app hv hf], hlf, _, h2, by omega⟩
+  exact ⟨by rw [h1, ConLecheX86.F2.Prove.F5.Spine.appFnS_app hv hf], hlf, _, h2, by lia⟩
 
 omit [XHost] in
 /-- A side that has reached its head. -/
@@ -77,7 +77,7 @@ theorem Side.at_app {x : KArgs V PA} {top j c f a : Nat} {as : List Handle} (hwf
     (hv : x.σ.store.viewE? c = some (.app f a)) : j < as.length := by
   obtain ⟨-, -, L, hL, hl⟩ := h
   have := (step_app hwf hv hL).2.1
-  omega
+  lia
 
 section Regions
 

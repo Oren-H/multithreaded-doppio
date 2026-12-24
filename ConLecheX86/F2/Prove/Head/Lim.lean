@@ -54,7 +54,7 @@ end Model
 
 omit [XHost] in
 theorem rank_lt (hint : ConLeche.ReducibilityHint) : rankOf hint < 2 ^ 64 := by
-  cases hint <;> simp only [rankOf] <;> omega
+  cases hint <;> simp only [rankOf] <;> lia
 
 omit [XHost] in
 /-- One step is taken. -/
@@ -63,12 +63,12 @@ theorem step_taken {P : WmP} {b : BitVec 64} {s : MS} {w : HW} (h : HwOK P b .cl
   have h1 : w.c = BitVec.ofNat 64 s.c := (h.c (by simp)).elim id fun h => absurd h.1 (by simp [Lab.looseC])
   have h2 : w.c.toNat = s.c % 2 ^ 64 := by rw [h1, BitVec.toNat_ofNat]
   simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at hu
-  have h0 : s.c ≠ 0 := by intro e; rw [e] at h2; omega
+  have h0 : s.c ≠ 0 := by intro e; rw [e] at h2; lia
   refine ⟨h0, h.d, h.want, h.sn, h.i, h.mode, h.rk, h.sb, h.nx, fun _ => .inl ?_, h.u, h.l⟩
   show w.c - 1#64 = BitVec.ofNat 64 (s.c - 1)
   rw [h1]
   apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 /-- No step is left: the word has been taken below 0. -/
@@ -77,7 +77,7 @@ theorem step_none {P : WmP} {b : BitVec 64} {s : MS} {w : HW} (h : HwOK P b .cli
   have h1 : w.c = BitVec.ofNat 64 s.c := (h.c (by simp)).elim id fun h => absurd h.1 (by simp [Lab.looseC])
   have h2 : w.c.toNat = s.c % 2 ^ 64 := by rw [h1, BitVec.toNat_ofNat]
   simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at hu
-  have h0 : s.c = 0 := by omega
+  have h0 : s.c = 0 := by lia
   refine ⟨h0, h.d, h.want, h.sn, h.i, h.mode, h.rk, fun _ => h.sb (by simp), fun _ => h.nx (by simp), fun _ => .inr ⟨trivial, h0, ?_⟩,
     fun _ => (h.u (by simp)).elim .inl fun h => absurd h.1 (by simp), fun h => absurd h (by simp)⟩
   show w.c - 1#64 = -1#64

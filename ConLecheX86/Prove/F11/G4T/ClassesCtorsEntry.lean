@@ -34,12 +34,12 @@ theorem cc_frame {lo r : BitVec 64} (h : lo.toNat + 160 ≤ r.toNat) :
       memRegion (r - 16#64) 8 ∗ memRegion (r - 8#64) 8 ∗ memRegion lo ((r - 160#64).toNat - lo.toNat) := by
   have hr := r.isLt
   have hsub : (r - 160#64).toNat = r.toNat - 160 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [memRegion_split_below (n := 160) h, hsub]
   have st : ∀ k i : Nat, i ≤ k → k ≤ 160 →
       r - BitVec.ofNat 64 k + BitVec.ofNat 64 i = r - BitVec.ofNat 64 (k - i) := by
     intro k i hi hk; apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [show r - BitVec.ofNat 64 160 = r - 160#64 from rfl,
     cc_cut (r - 160#64) (r - 152#64) 8 152 160 (st 160 8 (by decide) (by decide)) rfl (by decide),
     cc_cut (r - 152#64) (r - 144#64) 8 144 152 (st 152 8 (by decide) (by decide)) rfl (by decide),
@@ -60,9 +60,9 @@ theorem cc_addrs (r : BitVec 64) :
       r - 152#64 + 128#64 = r - 24#64 ∧ r - 152#64 + 120#64 = r - 32#64 ∧ r - 152#64 + 48#64 = r - 104#64 ∧
       r - 152#64 + 8#64 = r - 144#64 ∧ r - 152#64 + 16#64 = r - 136#64 ∧ r - 152#64 + 24#64 = r - 128#64 ∧
       r - 152#64 + 32#64 = r - 120#64 ∧ r - 152#64 + 40#64 = r - 112#64 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> bv_omega
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
-theorem cc_round8_mul8 (n : Nat) : round8 (8 * n) = 8 * n := by unfold round8; omega
+theorem cc_round8_mul8 (n : Nat) : round8 (8 * n) = 8 * n := by unfold round8; lia
 
 /-- A give-up's memory: the frame `R` beside anything. -/
 theorem cc_any_rest {P Q R : SepProp} {m : DataMem} (h : P ⊢ R ∗ Q) (hm : m ⊨ P) : m ⊨ anyHeap ∗ R := by
@@ -87,13 +87,13 @@ theorem cc_room_ok_alloc {base top lim : BitVec 64} {n : Nat} (h : IbRoomOK base
       (top + BitVec.ofNat 64 (round8 n)).toNat = top.toNat + round8 n := by
   obtain ⟨h1, h2, h3, h4⟩ := h
   have hl := lim.isLt
-  have hr : top.toNat + round8 n ≤ lim.toNat := by unfold round8; omega
+  have hr : top.toNat + round8 n ≤ lim.toNat := by unfold round8; lia
   have e : (top + BitVec.ofNat 64 (round8 n)).toNat = top.toNat + round8 n := by
     rw [BitVec.toNat_add, BitVec.toNat_ofNat]
-    have : round8 n < 2 ^ 64 := by omega
-    rw [Nat.mod_eq_of_lt this, Nat.mod_eq_of_lt (by omega)]
-  refine ⟨⟨by rw [e]; omega, by rw [e]; omega, ?_, h4⟩, e⟩
-  rw [e]; unfold round8; omega
+    have : round8 n < 2 ^ 64 := by lia
+    rw [Nat.mod_eq_of_lt this, Nat.mod_eq_of_lt (by lia)]
+  refine ⟨⟨by rw [e]; lia, by rw [e]; lia, ?_, h4⟩, e⟩
+  rw [e]; unfold round8; lia
 
 variable [XHost] (T : TierI)
 

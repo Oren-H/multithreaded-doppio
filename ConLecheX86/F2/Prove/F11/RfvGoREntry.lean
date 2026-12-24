@@ -85,10 +85,10 @@ theorem leaf_of_tags {v : NodeE} (h2 : tagOf (.e v) ≠ 2) (h5 : tagOf (.e v) �
   cases v <;> simp_all [ConLecheX86.Prove.Store.tagOf, IsLeafR]
 
 theorem lim_le {r l : BitVec 64} (h : r.ult l = false) : l.toNat ≤ r.toNat := by
-  simp only [BitVec.ult, decide_eq_false_iff_not] at h; omega
+  simp only [BitVec.ult, decide_eq_false_iff_not] at h; lia
 
 theorem zext_rdi {r : BitVec 64} (h : r.toNat < 2 ^ 32) : (BitVec.setWidth 64 (BitVec.setWidth 32 r)).toNat = r.toNat := by
-  simp only [BitVec.toNat_setWidth]; omega
+  simp only [BitVec.toNat_setWidth]; lia
 
 variable [XHost]
 
@@ -111,7 +111,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k
   obtain ⟨v, hv⟩ := view_of_isSome hdec
   have htag : BitVec.setWidth 8 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32) = BitVec.ofNat 8 (tagOf (.e v)) :=
     hdr_tag8 hE.iok hv
-  have hix : s.regs.rdi.toBitVec.toNat < x.img.us.length := by have := (MkApp.kid_facts2 hE.iok hdec).2.1; simp only [hOf] at this; omega
+  have hix : s.regs.rdi.toBitVec.toNat < x.img.us.length := by have := (MkApp.kid_facts2 hE.iok hdec).2.1; simp only [hOf] at this; lia
   obtain ⟨hwS, hwB, -, -, -⟩ := id hE.sacc
   rw [goC_pre]
   simp only [GCells, RCells, StoreCells2, HotCells, WalkCells, ConLecheX86.F2.Prove.F11.Rfv.GoM.GS.ofA]
@@ -169,7 +169,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k
       have hleaf := leaf_of_tags (tag_ne h2) (tag_ne h5) (tag_ne h6) (tag_ne h7) (tag_ne h8) (tag_ne h11)
       xend
       refine go_ret' (ConLecheX86.F2.Prove.F11.Rfv.GoM.GS.ofA x) rfl hE.df ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl, rfl⟩
-        (by have := hE.dd64; omega) ?_ hE.gs ?_
+        (by have := hE.dd64; lia) ?_ hE.gs ?_
       · show ConLecheX86.F2.Prove.F11.Replace.rfv _ _ _ = some ((BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat, x.st)
         rw [zext_rdi hE.h32]
         exact rfv_leaf hv hleaf

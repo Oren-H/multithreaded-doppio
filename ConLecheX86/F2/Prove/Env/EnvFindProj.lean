@@ -94,7 +94,7 @@ theorem fp_ret {x : FindArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
       ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗ EnvCells t.regs.r14.toBitVec x.e) ∗ R)) :
     envFindProjC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [envFindProjC, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   exact SepProp.Satisfies.mono (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.entails_refl _)) hm
 
@@ -132,7 +132,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : FindArgs) (R : SepProp) (r
     have hcrec := hrep.crec kk c _ hc hoff
     have hetl := hrep.et_le
     have hcap := hrep.ews_cap
-    have hb : nw x.img.us x.n + 6 ≤ x.e.ews.length := by have := hcrec.1; omega
+    have hb : nw x.img.us x.n + 6 ≤ x.e.ews.length := by have := hcrec.1; lia
     have ho32 := nw_ltU x.img.us x.n
     have hoN : (BitVec.ofNat 64 (nw x.img.us x.n)).toNat = nw x.img.us x.n := ofNat_toNat32 ho32
     rw [hdi, sw_nwU]
@@ -148,7 +148,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : FindArgs) (R : SepProp) (r
       have hc5' : c5Of x.e.ews (nw x.img.us x.n) ≠ 0 := sw32_ne hc5
       rw [ite_eq_left_of_eq_true _ _ (eq_true ⟨hkind, hc5'⟩)] at htab
       have hin := hrep.tables_in kk c _ hc hoff hkind hc5'
-      have hpb : c5Of x.e.ews (nw x.img.us x.n) + 2 ≤ x.e.ews.length := by unfold tableWords at hin; omega
+      have hpb : c5Of x.e.ews (nw x.img.us x.n) + 2 ≤ x.e.ews.length := by unfold tableWords at hin; lia
       have hp32 := lo32_lt (x.e.ews.getD (nw x.img.us x.n + 5) 0#64)
       have hpN : (BitVec.ofNat 64 (c5Of x.e.ews (nw x.img.us x.n))).toNat = c5Of x.e.ews (nw x.img.us x.n) :=
         ofNat_toNat32 hp32
@@ -217,7 +217,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : FindArgs) (R : SepProp) (r
 theorem findProj_meets_code {k : Nat} (hk : XInfixAt code k) :
     envFindProjC.Meets 0 (Kraken.Labels.label! "env_find_proj") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk.ret (by decide)⟩

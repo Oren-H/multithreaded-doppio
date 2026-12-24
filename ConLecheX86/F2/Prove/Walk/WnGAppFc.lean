@@ -27,8 +27,8 @@ theorem r_appFc {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_i
   obtain ⟨hok, hvok, hAD, hkn, hk16, hc48, htop, hdi32, hdec, hsi1, hcut, hwl, hwb, hmi1, hmi2, hsl, hlim, hrsp, -⟩ :=
     id hargs
   simp only at hdi32 hdec hsi1 hcut hrsp hsa hva
-  have hdd48 : 48 + dm ≤ dd := by have := hrsp hg; omega
-  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have hdd48 : 48 + dm ≤ dd := by have := hrsp hg; lia
+  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by lia
   have hc0 : StOK x t.regs.r14.toBitVec (St.init x) := StOK.init hargs hva
   obtain ⟨hfh, hah, ⟨ef, hef⟩, ⟨ea, hea⟩⟩ := ConLecheX86.F2.Prove.Walk.GoM.kids_app hdec hv
   have ha32 : a < 2 ^ 32 := handle_lt32 hok.wf hea
@@ -39,17 +39,17 @@ theorem r_appFc {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_i
     rw [hv] at hv'; cases hv'
     exact hfl.2
   have hUn : (x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32).toNat = a := by
-    rw [hU, BitVec.toNat_ofNat]; omega
+    rw [hU, BitVec.toNat_ofNat]; lia
   have hspan := node_span hok hv
   have hS : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hsa.state
   have hB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hsa.arena
   have hrb : s.regs.rbx.toBitVec.toNat + 3 ≤ x.img.us.length := by
-    rw [hbx]; simp only [Node.units, Node.small, ite_true] at hspan; omega
+    rw [hbx]; simp only [Node.units, Node.small, ite_true] at hspan; lia
   have hlo : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat = a :=
     GoP.kid_val hU ha32
-  have haw : a < x.img.us.length := (MkApp.kid_facts2 hok (by rw [hea]; rfl)).2.1 |> fun h => by omega
+  have haw : a < x.img.us.length := (MkApp.kid_facts2 hok (by rw [hea]; rfl)).2.1 |> fun h => by lia
   have hfw : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat <
-      x.img.us.length := by rw [hlo]; omega
+      x.img.us.length := by rw [hlo]; lia
   have hfw1 : (x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32).toNat < x.img.us.length := by
     rw [hUn]; exact haw
   have hfw2 : (x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32).toNat % 2 ^ 64 < x.img.us.length := by
@@ -70,8 +70,8 @@ theorem r_appFc {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_i
     obtain ⟨i, hvi⟩ := af_tag1 hok hea ht1
     xcut (.appAv a (St.init x) f)
     · refine ⟨⟨hsp, hbp, h12, h13, h14, h15, hdf, hkept⟩, hg, ?_, ?_, ⟨_, hv⟩, ⟨hna, ⟨i, hvi⟩, hda⟩, ?_, hdf', hc0⟩
-      · first | rfl | assumption | omega | (simp only [BitVec.toNat_setWidth]; omega)
-      · first | rfl | assumption | omega | (simp only [BitVec.toNat_setWidth]; omega)
+      · first | rfl | assumption | lia | (simp only [BitVec.toNat_setWidth]; lia)
+      · first | rfl | assumption | lia | (simp only [BitVec.toNat_setWidth]; lia)
       · intro a' st2 r st3 h2 hmk
         exact go_app_run hv hfh hah (enter_cut hcf) h2 hmk
     · rw [hsp, h14, h15] at hm
@@ -83,15 +83,15 @@ theorem r_appFc {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_i
     refine kid_call3 (x := x) (c := St.init x) (E := ea)
       (F := t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec ∗ (t.regs.rsp.toBitVec - 8#64) ↦₆₄ keyOf x t ∗
         (t.regs.rsp.toBitVec - 16#64) ↦₆₄ slotAddr x t ∗ s.regs.rsp.toBitVec ↦₆₄ t.regs.rbx.toBitVec ∗ R)
-      ih (by xtgt) (by omega) hdd ⟨by omega, by
+      ih (by xtgt) (by lia) hdd ⟨by lia, by
         show dm ≤ (s.regs.rsp.toBitVec - 8).toNat
         rw [hsp]
-        bv_omega⟩
+        ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)⟩
       ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_
     · simp only [cellsAt, St.init, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
       xent
     · show s.regs.rsp.toBitVec.toNat % 16 = 0
-      rw [hsp]; bv_omega
+      rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     · refine kid_args hargs hc0 (hc0.noLP hargs hv (Or.inr rfl) hea hea) (by first | rfl | exact hbp | exact hbpB | (simp only [callEntry, MachineData.noMem]; exact hbp)) ?_ ?_ ?_ ?_ ?_
       · show (BitVec.setWidth 64 (x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat < 2 ^ 32
         rw [hlo]; exact ha32
@@ -105,9 +105,9 @@ theorem r_appFc {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_i
           (s.regs.rsp.toBitVec - 8).toNat + 48 + dm ≤ dd - 32 + x.lim.toNat
         have := hrsp hg
         rw [hsp]
-        bv_omega
+        ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     · exact kid_acc hacc hc0 h14 h15
-    · exact stack_kid hstk (j := 32) (by omega) hdd (by rw [hsp]; bv_omega)
+    · exact stack_kid hstk (j := 32) (by lia) hdd (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
     · intro ra' a' s' h1 h2 h3 h4 h5 hm'
       subst h1
       exact Runs.done (Or.inl (go_exh (h2.trans h14) (h3.trans h15) h4 (ConLecheX86.F2.Prove.Walk.GoM.Kept.trans' hkept h5)
@@ -120,8 +120,8 @@ theorem r_appFc {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_i
       xrun hk
       xcut (.appA ⟨st', img', vi', gen', ws'⟩ f s2.regs.rax.toBitVec.toNat)
       · refine ⟨⟨hsp, hbp, h12, h13, h14, h15, rfl, hkept⟩, hg, ?_, ?_, ?_, ?_, by rw [hE']; rfl, hc1⟩
-        · first | rfl | assumption | omega | (simp only [BitVec.toNat_setWidth]; omega)
-        · first | rfl | assumption | omega | (simp only [BitVec.toNat_setWidth]; omega)
+        · first | rfl | assumption | lia | (simp only [BitVec.toNat_setWidth]; lia)
+        · first | rfl | assumption | lia | (simp only [BitVec.toNat_setWidth]; lia)
         · intro r st3 hmk
           rw [hbp] at hen2
           exact go_app_run hv hfh hah (enter_cut hcf) hen2 hmk

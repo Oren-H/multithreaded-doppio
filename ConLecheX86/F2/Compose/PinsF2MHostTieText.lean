@@ -19,41 +19,41 @@ namespace ConLecheX86.F2.Compose.PinsM.HostTie
 set_option maxRecDepth 1000000 in
 /-- The 120 directives after `pr_hoist__deps` hold 120 bytes (pure data). -/
 theorem deps_len120 :
-    120 ≤ (((ConLecheX86.Text.Version26.rodata.drop 4893).take 120).map dirLen).sum := by
+    120 ≤ (((ConLecheX86.Text.Version29.rodata.drop 4893).take 120).map dirLen).sum := by
   decide +kernel
 
 section Img
 
 variable [XHost] {k0 k1 : Nat}
 
-theorem deps_img (hr : Code ConLecheX86.Text.Version26.rodata k1) :
-    ∀ j, j < 120 → ConLecheX86.Check.V2.ImageSet ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata k0 k1
+theorem deps_img (hr : Code ConLecheX86.Text.Version29.rodata k1) :
+    ∀ j, j < 120 → ConLecheX86.Check.V2.ImageSet ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata k0 k1
       ((ConLecheX86.Prove.F10.HoistC16.depsA.toNat + j) % 2 ^ 64) := by
   intro j hj
   exact imageSet_at_label (n := 120) hr rodata_data
-    ConLecheX86.F2.Compose.Bridge.FrPreHcellsRo.deps_at (by have := rodata_length; omega) deps_len120 j hj
+    ConLecheX86.F2.Compose.Bridge.FrPreHcellsRo.deps_at (by have := rodata_length; lia) deps_len120 j hj
 
-theorem cls_img (hr : Code ConLecheX86.Text.Version26.rodata k1) :
-    ∀ j, j < 512 → ConLecheX86.Check.V2.ImageSet ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata k0 k1
+theorem cls_img (hr : Code ConLecheX86.Text.Version29.rodata k1) :
+    ∀ j, j < 512 → ConLecheX86.Check.V2.ImageSet ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata k0 k1
       ((ConLecheX86.Prove.F1.PsStr.clsAddr.toNat + j) % 2 ^ 64) := by
   intro j hj
-  exact imageSet_at_label (n := 512) hr rodata_data lab_cls (by have := rodata_length; omega)
+  exact imageSet_at_label (n := 512) hr rodata_data lab_cls (by have := rodata_length; lia)
     ConLecheX86.F2.Tables.FrAccImage.cls_len j hj
 
-theorem pinTabs_runs (hr : Code ConLecheX86.Text.Version26.rodata k1) :
+theorem pinTabs_runs (hr : Code ConLecheX86.Text.Version29.rodata k1) :
     ∀ r ∈ ConLecheX86.Compose.FrPost.pinTabRuns, ∀ j, j < r.2 →
-      ConLecheX86.Check.V2.ImageSet ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata k0 k1
+      ConLecheX86.Check.V2.ImageSet ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata k0 k1
         ((r.1.toNat + j) % 2 ^ 64) := by
   intro r hr' j hj
   exact ConLecheX86.F2.Tables.PinTabsImage.pinTabs_img hr r hr' j hj
 
 end Img
 
-theorem hdeps_of_code : ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
-    (k0 k1 : Nat), Code ConLecheX86.Text.Version26.code k0 → Code ConLecheX86.Text.Version26.rodata k1 → ∀ (a : CallArgs),
-    ConLecheX86.F2.Compose.FrPost.PostJ.FrCallJ ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata k0 k1 a →
+theorem hdeps_of_code : ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
+    (k0 k1 : Nat), Code ConLecheX86.Text.Version29.code k0 → Code ConLecheX86.Text.Version29.rodata k1 → ∀ (a : CallArgs),
+    ConLecheX86.F2.Compose.FrPost.PostJ.FrCallJ ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata k0 k1 a →
     ∀ x b, (x - ConLecheX86.Prove.F10.HoistC16.depsA).toNat < 120 →
-      ConLecheX86.F2.Compose.PinsM.Keep.RgKw ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata k0 k1 a x (.ro b) := by
+      ConLecheX86.F2.Compose.PinsM.Keep.RgKw ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata k0 k1 a x (.ro b) := by
   intro _ _ k0 k1 _ hr a _ x b hx
   exact rgKw_ro_of_img (deps_img hr) x b hx
 
@@ -62,31 +62,31 @@ section Supp
 variable [XHost] {k0 k1 : Nat} {a : CallArgs}
 
 theorem supp_ro_img {p : BitVec 64} {bs : List (BitVec 8)} (hl : bs.length ≤ 2 ^ 64)
-    (h : ∀ j, j < bs.length → ConLecheX86.Check.V2.ImageSet ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata
+    (h : ∀ j, j < bs.length → ConLecheX86.Check.V2.ImageSet ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata
       k0 k1 ((p.toNat + j) % 2 ^ 64)) :
-    Supp (RgKw ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata k0 k1 a) (p ↦ᵣ bs) :=
+    Supp (RgKw ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata k0 k1 a) (p ↦ᵣ bs) :=
   supp_bytesRO _ _ hl (rgKw_ro_of_img h)
 
 /-- **`clsAddr ↦ᵣ clsBytes` is supported in the call's region**. -/
-theorem supp_cls (hr : Code ConLecheX86.Text.Version26.rodata k1) :
-    Supp (RgKw ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata k0 k1 a)
+theorem supp_cls (hr : Code ConLecheX86.Text.Version29.rodata k1) :
+    Supp (RgKw ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata k0 k1 a)
       (ConLecheX86.Prove.F1.PsStr.clsAddr ↦ᵣ ConLecheX86.Prove.F1.PsStr.clsBytes) :=
   supp_ro_img (by rw [ConLecheX86.Prove.F1.PsStr.clsBytes_length]; decide) (by
     rw [ConLecheX86.Prove.F1.PsStr.clsBytes_length]
     exact cls_img hr)
 
 /-- One table of `pinTabRuns` at its bytes is supported. -/
-theorem supp_tab (hr : Code ConLecheX86.Text.Version26.rodata k1) {p : BitVec 64} {n : Nat}
+theorem supp_tab (hr : Code ConLecheX86.Text.Version29.rodata k1) {p : BitVec 64} {n : Nat}
     (hm : (p, n) ∈ ConLecheX86.Compose.FrPost.pinTabRuns) {bs : List (BitVec 8)} (hl : bs.length = n)
     (hn : n ≤ 2 ^ 64) :
-    Supp (RgKw ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata k0 k1 a) (p ↦ᵣ bs) :=
+    Supp (RgKw ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata k0 k1 a) (p ↦ᵣ bs) :=
   supp_ro_img (by rw [hl]; exact hn) (by
     rw [hl]
     exact pinTabs_runs hr (p, n) hm)
 
 /-- **`PinsC16.PinTabs` is supported in the call's region**. -/
-theorem supp_pinTabsC16 (hr : Code ConLecheX86.Text.Version26.rodata k1) :
-    Supp (RgKw ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata k0 k1 a) ConLecheX86.Prove.PinsC16.PinTabs := by
+theorem supp_pinTabsC16 (hr : Code ConLecheX86.Text.Version29.rodata k1) :
+    Supp (RgKw ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata k0 k1 a) ConLecheX86.Prove.PinsC16.PinTabs := by
   unfold ConLecheX86.Prove.PinsC16.PinTabs
   refine supp_sepConj (supp_tab hr (by simp [ConLecheX86.Compose.FrPost.pinTabRuns])
     ConLecheX86.Prove.Pins.Tabs.dumpLits_length (by decide)) ?_

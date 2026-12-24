@@ -166,9 +166,9 @@ theorem Inv.keep_below {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V}
     have h2 := hinv.img_top
     have h3 := hinv.in_zone
     simp only [zoneImg] at h1
-    omega
+    lia
   intro j hj
-  have hpl' : j < x.pl := by omega
+  have hpl' : j < x.pl := by lia
   have hold := hinv.grow.old j (by simpa only [zoneImg] using hj)
   simp only [zoneImg] at hold
   have h2 : (List.take x.pl x.img.us).getD j (0 : BitVec 32) = x.img.us.getD j (0 : BitVec 32) := by

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.TierF11M
 import ConLecheX86.F2.Compose.CutTieC3
@@ -37,8 +37,8 @@ open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Compose.Closed.BrdRrM
 
-private theorem p3 {a b : Program} (ht : b = a) (h : b <:+: ConLecheX86.Text.Version26.code) :
-    a <:+: ConLecheX86.Text.Version26.code := ht ▸ h
+private theorem p3 {a b : Program} (ht : b = a) (h : b <:+: ConLecheX86.Text.Version29.code) :
+    a <:+: ConLecheX86.Text.Version29.code := ht ▸ h
 
 variable [XHost]
 
@@ -64,8 +64,8 @@ theorem hnames_tierM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX
 /-- **`ib_iota_parts_rel` at the map's tier.** -/
 theorem ib_iota_parts_rel_c3M (hAe : HAe)
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
-    {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ro]
-    (flk : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.lvl_equiv k →
+    {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
+    (flk : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.lvl_equiv k →
       ∀ m : Nat, (ConLecheX86.F2.Prove.F7.lvlEquivC (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) m).Meets 0
         (Kraken.Labels.label! "lvl_equiv"))
     (flkl : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.lvl_equiv_list k →
@@ -114,14 +114,14 @@ theorem ib_iota_parts_rel_c3M (hAe : HAe)
       (32 + Mr) hk hae)
     (ConLecheX86.F2.Prove.F11.Iota.ListAnnEq.ib_list_ann_eq_meetsA (ConLecheX86.F2.Compose.TierM.tierOfMR M V)
       (32 + Mr) hk hae)
-  rw [show 80 + (32 + Mr) = 112 + Mr from by omega] at h
+  rw [show 80 + (32 + Mr) = 112 + Mr from by lia] at h
   exact h
 
 /-- **`ib_rule_reads` at the map's tier**, at room `272 + Mr`, with `ib_iota_parts_rel_c3M`. -/
 theorem ib_rule_reads_c3M (hAe : HAe)
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
-    {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ro]
-    (flk : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.lvl_equiv k →
+    {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
+    (flk : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.lvl_equiv k →
       ∀ m : Nat, (ConLecheX86.F2.Prove.F7.lvlEquivC (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) m).Meets 0
         (Kraken.Labels.label! "lvl_equiv"))
     (flkl : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.lvl_equiv_list k →
@@ -145,7 +145,7 @@ theorem ib_rule_reads_c3M (hAe : HAe)
   have h := ConLecheX86.F2.Prove.F11.Iota.RuleReads.ib_rule_reads_meets_landed
     (ConLecheX86.F2.Compose.TierM.tierOfMR M V) L hk (112 + Mr) hpo (ConLecheX86.F2.Compose.Closed.env_find_closed h_ef) hpa
     (ib_iota_parts_rel_c3M hAe M V (ro := ro) flk flkl L Mr hai)
-  rw [show 160 + (112 + Mr) = 272 + Mr from by omega] at h
+  rw [show 160 + (112 + Mr) = 272 + Mr from by lia] at h
   exact h
 
 end ConLecheX86.F2.Compose.Closed.BrdRrM

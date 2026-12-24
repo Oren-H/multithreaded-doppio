@@ -21,7 +21,7 @@ variable [XHost]
 theorem meets_code {k : Nat} (hk : XInfixAt code k) (ar : Bool) :
     (crecMakeAC ar).Meets 0 (Kraken.Labels.label! "ib_crec_make") := by
   intro x Rf ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   obtain ⟨g, hsrc, hgok⟩ := src_of_desc' x ar hargs.2.2.2.1 hargs.2.2.2.2.2
     ⟨hacc.2.2.1, hacc.2.2.2.1, hacc.2.2.2.2.1, hacc.2.2.2.2.2⟩

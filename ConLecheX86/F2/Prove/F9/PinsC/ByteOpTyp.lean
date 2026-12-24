@@ -47,14 +47,14 @@ theorem r_typ (g : A.G) (fw : List (BitVec 64)) :
   have hN := hmid.nN
   rw [hrec] at hrecat hreclive
   obtain ⟨-, ⟨hnm, hlps, hty⟩, hvv, -⟩ := hrecat
-  have hdw : 4 * x.a.1.k + 4 ≤ x.d.dw.length := by obtain ⟨h1, h2, h3⟩ := hshape; omega
+  have hdw : 4 * x.a.1.k + 4 ≤ x.d.dw.length := by obtain ⟨h1, h2, h3⟩ := hshape; lia
   obtain ⟨hncap, hdwl, hcap, hbwl, htop, hbbt, hdbt⟩ := id hshape
   have hrd16 : X86WP.RdOK (s.regs.rbx.toBitVec + 16#64) 4 := by
     rw [hbx]
     refine X86WP.RdOK.within hdacc.2.1 ?_
     rw [show x.d.db + BitVec.ofNat 64 (32 * x.a.1.k) + 16#64 - x.d.db = BitVec.ofNat 64 (32 * x.a.1.k) + 16#64 by
-      bv_omega]
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+      ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hH : VHeldR A x.S x.B x.σ g := by
     have h := hmem
     simp only [ACellsR] at h
@@ -71,7 +71,7 @@ theorem r_typ (g : A.G) (fw : List (BitVec 64)) :
     simp only [Nat.mul_zero, BitVec.ushiftRight_zero, BitVec.toNat_setWidth]
   refine wpS_rd (s.regs.rbx.toBitVec + 16#64) .W32 w2 (by
     rw [hw2e]
-    exact rd_dw (by xent) (4 * x.a.1.k + 2) (by omega) 0 .W32 (by decide) (by rw [hbx]; bv_omega)) (fun hr => ?_)
+    exact rd_dw (by xent) (4 * x.a.1.k + 2) (by lia) 0 .W32 (by decide) (by rw [hbx]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))) (fun hr => ?_)
   xrunH hk
   · xend
     exact Or.inr ⟨giveUpAt_of GiveUp.decline h14 h15 (by first | rfl | exact hdf) hkept, by xdrop hm⟩
@@ -81,17 +81,17 @@ theorem r_typ (g : A.G) (fw : List (BitVec 64)) :
     rw [← hw2n, ← hz]; exact htyp
   have hr13 : BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.r13.toBitVec) =
       BitVec.ofNat 64 (14336 + 64 * (7 + x.a.2)) := by
-    rw [h13]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+    rw [h13]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
   have hea2 : s.regs.r14.toBitVec + BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.r13.toBitVec) =
       x.S + BitVec.ofNat 64 (8192 + 4 * eqnBase (7 + x.a.2)) := by
-    rw [hr13, h14S]; congr 2; simp only [eqnBase]; omega
+    rw [hr13, h14S]; congr 2; simp only [eqnBase]; lia
   have hac : X86WP.RdOK (s.regs.r14.toBitVec + BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.r13.toBitVec)) 4 :=
-    ac_slot (hra hA) (eqnBase (7 + x.a.2)) (by simp only [eqnBase]; omega) hea2
+    ac_slot (hra hA) (eqnBase (7 + x.a.2)) (by simp only [eqnBase]; lia) hea2
   obtain ⟨c0, hc0e⟩ : ∃ c : BitVec 32, c = hs.getD (eqnBase (7 + x.a.2)) 0#32 := ⟨_, rfl⟩
   have hc0 : c0.toNat = L.length := by rw [hc0e]; exact hcount
   refine wpS_rd (s.regs.r14.toBitVec + BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.r13.toBitVec)) .W32 c0 (by
     rw [hc0e]
-    exact rd_slot hpo hV0 (eqnBase (7 + x.a.2)) (by simp only [eqnBase]; omega) hea2
+    exact rd_slot hpo hV0 (eqnBase (7 + x.a.2)) (by simp only [eqnBase]; lia) hea2
       (by simp only [ACellsR]; xent)) (fun hr => ?_)
   obtain ⟨wv, hwv⟩ := nodeE_of_decodeE (Option.isSome_iff_exists.mp hreclive.2.2).choose_spec
   xrunH hk

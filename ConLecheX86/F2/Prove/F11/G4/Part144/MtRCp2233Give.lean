@@ -93,8 +93,8 @@ theorem cp2_ret_mem {a : IArgs T MtA} {p : ConLecheX86.Prove.F11.G4.Part144.Mino
         memRegion a.rt (rt1.toNat - a.rt.toNat) ∗ LO ∗ R := by
   have hrt1N := rt1.isLt
   have hmid : (allA + BitVec.ofNat 64 (4 * (a.a.x.nF + l))).toNat = allA.toNat + 4 * (a.a.x.nF + l) :=
-    ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by omega)
-  simp only [show 4 * l - 4 * l = 0 from by omega, memRegion_zero, emp_sepConj] at hm
+    ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by lia)
+  simp only [show 4 * l - 4 * l = 0 from by lia, memRegion_zero, emp_sepConj] at hm
   have hm2 : m ⊨ KC ∗ KW ∗ IR ∗
       (memRegion allA (4 * (a.a.x.nF + l)) ∗ memRegion rt0 (rt1.toNat - rt0.toNat)) ∗ LO ∗
       ((sp + 104#64) ↦₆₄ r13 ∗ (sp + 112#64) ↦₆₄ r12 ∗ (sp + 120#64) ↦₆₄ rbp ∗
@@ -113,7 +113,7 @@ theorem cp2_ret_mem {a : IArgs T MtA} {p : ConLecheX86.Prove.F11.G4.Part144.Mino
     refine sepConj_mono (Entails.refl _) (sepConj_mono (Entails.refl _)
       (sepConj_mono (Entails.refl _) ?_))
     refine sepConj_mono (sepConj_mono (ConLecheX86.Prove.F11.G4.Part144.MinorTy.ibList_memRegion' allA (bs ++ ihs) (a.a.x.nF + l)
-      (by rw [List.length_append, hbs, hihs]) (by omega)) (Entails.refl _)) ?_
+      (by rw [List.length_append, hbs, hihs]) (by lia)) (Entails.refl _)) ?_
     refine sepConj_mono (Entails.refl _) ?_
     refine sepConj_mono (Entails.refl _) (sepConj_mono (Entails.refl _)
       (sepConj_mono (Entails.refl _) (sepConj_mono (Entails.refl _)
@@ -127,17 +127,17 @@ theorem cp2_ret_mem {a : IArgs T MtA} {p : ConLecheX86.Prove.F11.G4.Part144.Mino
     refine sepConj_mono (pointsTo64_memRegion _ _) ?_
     refine sepConj_mono (pointsTo64_memRegion _ _) ?_
     refine sepConj_mono (Entails.refl _) (sepConj_mono (Entails.refl _) ?_)
-    refine ConLecheX86.Prove.F11.G4.Part144.MinorTy.merge_head (ConLecheX86.Prove.F11.G4.Part144.MinorTy.slot32_pair (sp + 80#64) (sp + 84#64) concl (by bv_omega)) ?_
+    refine ConLecheX86.Prove.F11.G4.Part144.MinorTy.merge_head (ConLecheX86.Prove.F11.G4.Part144.MinorTy.slot32_pair (sp + 80#64) (sp + 84#64) concl (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))) ?_
     refine sepConj_mono (Entails.refl _) (sepConj_mono (Entails.refl _)
       (sepConj_mono (Entails.refl _) (sepConj_mono (Entails.refl _)
         (sepConj_mono (Entails.refl _) ?_))))
     exact sepConj_mono (roomRecs_give T haddr hat hihs hl) (Entails.refl _)
-  rw [← ConLecheX86.Prove.F11.G4.Part144.MinorTy.memRegion_join (lo := a.rt) (mid := rt0) (hi := rt1) (by omega) hrt01,
+  rw [← ConLecheX86.Prove.F11.G4.Part144.MinorTy.memRegion_join (lo := a.rt) (mid := rt0) (hi := rt1) (by lia) hrt01,
     ← ConLecheX86.Prove.F11.G4.Part144.MinorTy.memRegion_join (lo := a.rt) (mid := allA + BitVec.ofNat 64 (4 * (a.a.x.nF + l))) (hi := rt0)
-      (by rw [hmid]; omega) (by rw [hmid]; omega),
+      (by rw [hmid]; lia) (by rw [hmid]; lia),
     ← ConLecheX86.Prove.F11.G4.Part144.MinorTy.memRegion_join (lo := a.rt) (mid := allA)
-      (hi := allA + BitVec.ofNat 64 (4 * (a.a.x.nF + l))) hrta (by rw [hmid]; omega),
-    hmid, show allA.toNat + 4 * (a.a.x.nF + l) - allA.toNat = 4 * (a.a.x.nF + l) from by omega,
+      (hi := allA + BitVec.ofNat 64 (4 * (a.a.x.nF + l))) hrta (by rw [hmid]; lia),
+    hmid, show allA.toNat + 4 * (a.a.x.nF + l) - allA.toNat = 4 * (a.a.x.nF + l) from by lia,
     ConLecheX86.Prove.F11.G4.Part144.MinorTy.cellsDown13, cctRO_eq, sepExists_sepConj_right, sepExists_sepConj_left,
     sepExists_sepConj_right, sepExists_sepConj_right, sepExists_sepConj_right,
     sepExists_sepConj_right, sepExists_sepConj_right]
@@ -145,7 +145,7 @@ theorem cp2_ret_mem {a : IArgs T MtA} {p : ConLecheX86.Prove.F11.G4.Part144.Mino
   simp only [CctROw]
   rw [pure_sepConj_of_true ⟨hcok, hrdX, hrdk⟩, pointsToWords64RO_cons, pointsToWords64RO_cons,
     pointsToWords64RO_cons, pointsToWords64RO_nil, sepConj_emp, ConLecheX86.Prove.F11.G4.Part144.pointsTo64RO_halves,
-    show X + 8#64 + 8#64 = X + 16#64 from by bv_omega]
+    show X + 8#64 + 8#64 = X + 16#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   xsep hm2
 
 end ConLecheX86.F2.Prove.F11.G4.Part144.MinorTy

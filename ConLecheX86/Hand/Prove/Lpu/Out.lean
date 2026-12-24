@@ -17,7 +17,7 @@ def uslot (h : BitVec 64) : Nat := (h.toNat / 2) % 2 ^ 20
 
 theorem uslot_lt (h : BitVec 64) : uslot h < 2 ^ 20 := by
   unfold uslot
-  omega
+  lia
 
 /-- The register's index is twice the slot number. -/
 theorem uidx_toNat (h : BitVec 64) : (uidx h).toNat = 2 * uslot h := by
@@ -35,11 +35,11 @@ theorem uidx_toNat (h : BitVec 64) : (uidx h).toNat = 2 * uslot h := by
   have hle : h.toNat &&& 2097150 % 2 ^ 64 ≤ 2097150 := Nat.and_le_right
   rw [show (2097151 % 2 ^ 64 : Nat) = 2 ^ 21 - 1 by decide, Nat.and_two_pow_sub_one_eq_mod,
     show (1 % 2 ^ 64 : Nat) = 1 by decide, Nat.and_one_is_mod] at e2
-  omega
+  lia
 
 theorem uslot_words (h : BitVec 64) : 2 * uslot h + 1 < tWords := by
   have := uslot_lt h
-  unfold tWords; omega
+  unfold tWords; lia
 
 /-- The register after `movl` and `andl $0x1ffffe` holds the slot index. -/
 theorem idx_eq (h : BitVec 64) : BitVec.setWidth 64 (BitVec.setWidth 32 h &&& 2097150#32) = uidx h := by
@@ -50,7 +50,7 @@ theorem idx_eq (h : BitVec 64) : BitVec.setWidth 64 (BitVec.setWidth 32 h &&& 20
   have hle : h.toNat &&& 2097150 % 2 ^ 64 ≤ 2097150 := Nat.and_le_right
   rw [show (2097150 % 2 ^ 32 : Nat) = 2097150 % 2 ^ 32 from rfl, ← Nat.and_mod_two_pow,
     show (2097150 % 2 ^ 64 : Nat) = 2097150 by decide] at *
-  omega
+  lia
 
 /-- The same, when the handle was loaded as a 32-bit word: `movl` of the word, then `andl $0x1ffffe`. -/
 theorem idx_eq32 (w : BitVec 32) : BitVec.setWidth 64 (w &&& 2097150#32) = uidx (BitVec.setWidth 64 w) := by
@@ -59,13 +59,13 @@ theorem idx_eq32 (w : BitVec 32) : BitVec.setWidth 64 (w &&& 2097150#32) = uidx 
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth]
   have := w.isLt
-  omega
+  lia
 
 theorem uoff_toNat (h : BitVec 64) : (uoff h).toNat = 16 * uslot h := by
   unfold uoff
   have := uslot_lt h
   rw [BitVec.toNat_mul, uidx_toNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The slot's key word address: the table plus `16 * uslot h`. -/
 theorem slot_key (x : UArgs) (h : BitVec 64) :
@@ -76,7 +76,7 @@ theorem slot_key (x : UArgs) (h : BitVec 64) :
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_add, BitVec.toNat_add, BitVec.toNat_add, BitVec.toNat_add, uoff_toNat, BitVec.toNat_ofNat,
     BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The slot's mask word address. -/
 theorem slot_mask (x : UArgs) (h : BitVec 64) :
@@ -103,7 +103,7 @@ theorem u_ret0 {x : UArgs} {R : SepProp} {ra : Int64} {t st : MachineData} {D : 
       (UCells x D dw ws t.regs.rsp.toBitVec ∗ R)) :
     lpuC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   refine SepProp.Satisfies.mono ?_ hm
   exact SepProp.sepConj_mono (pointsTo64_memRegion _ _)
     (SepProp.sepConj_mono (SepProp.entails_refl _) (SepProp.sepConj_mono_left (u_post_intro hok)))

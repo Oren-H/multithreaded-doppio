@@ -34,8 +34,8 @@ theorem ArenaOK2.bit11_eq_fvr8R {st : Store} {us : List (BitVec 32)} (hwf : st.W
     by_cases hi : idx < 2 ^ 29
     · rw [Store.numIn_nil hi]
     · have h1 : 8 ≤ Store.numIn [] h idx := by
-        unfold Store.numIn; rw [if_neg hi]; simp only [List.idxOf?_nil]; omega
-      rw [decide_eq_true h1, decide_eq_true (by omega : 8 ≤ idx)]
+        unfold Store.numIn; rw [if_neg hi]; simp only [List.idxOf?_nil]; lia
+      rw [decide_eq_true h1, decide_eq_true (by lia : 8 ≤ idx)]
   | sort u =>
     obtain ⟨uh, hv, -, -⟩ := decodeE_sort_inv hd
     have hF : bit11 us h = false := fvrW_of_view har hv

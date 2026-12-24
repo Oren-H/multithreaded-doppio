@@ -69,7 +69,7 @@ theorem faView_of_shapeIn {R : RO} {a : BitVec 64} {p : BlockShape} {hdr mw cw :
     intro t ht j hj
     have he := h.mem t ht
     have hc := he.cbound
-    exact ⟨by omega, (he.ctor j hj).2⟩
+    exact ⟨by lia, (he.ctor j hj).2⟩
 
 /-- **`hFA` at `faView`**: the pass's SHAPE as the tail holds it (`ShapeRd`) is a SHAPE as `ib_flags_at` reads it. -/
 theorem faView_of_shapeRd {R : RO} {b : Blk} {a : BitVec 64} {p : BlockShape} (h : ShapeRd R b a p) :

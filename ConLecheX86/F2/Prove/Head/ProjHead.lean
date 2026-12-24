@@ -26,7 +26,7 @@ omit [XHost] in
 theorem live_ne0 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat} (hl : LiveE st h) : h ≠ 0 := by
   obtain ⟨e, he⟩ := Option.isSome_iff_exists.mp hl
   have h3 := (F5.HLB.live_facts2 hok he).2.2.1
-  omega
+  lia
 
 omit [XHost] in
 theorem live_dec {st : Store} (hwf : st.WF) {h : Handle} (hl : LiveE st h) : (st.decodeE h).isSome := by
@@ -55,7 +55,7 @@ theorem run_none {r : Option (Handle × Bool)} {σ : RState} {s : MachineData} {
     have h32 := Spine.live32 hok.wf h2
     have h3 := congrArg BitVec.toNat hz
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat, h1] at h3
-    exact absurd (by omega) (live_ne0 hok h2)
+    exact absurd (by lia) (live_ne0 hok h2)
 
 omit [XHost] in
 theorem run_some {r : Option (Handle × Bool)} {σ : RState} {s : MachineData} (h : resRun r σ s)
@@ -83,7 +83,7 @@ theorem r_lvh {k : Nat} (hk : XInfixAt WmCode.code_wm_proj k) (np n mb npl : Nat
   obtain ⟨-, -, -, hend, h32⟩ := F5.HLB.live_facts2 hok hv
   have hu := Spine.units3 (.e v)
   have hrd : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := h15 ▸ hS.acc.1.2.1
-  have hix : s.regs.rdx.toBitVec.toNat < x.img.us.length := by rw [hdx]; omega
+  have hix : s.regs.rdx.toBitVec.toNat < x.img.us.length := by rw [hdx]; lia
   have htag := Spine.tag8F2 hok hv
   have hl := hF.live.ext hS.ext
   have hpe32 := Spine.live32 hok.wf hl
@@ -101,7 +101,7 @@ theorem r_lvh {k : Nat} (hk : XInfixAt WmCode.code_wm_proj k) (np n mb npl : Nat
   rw [hdx, htag] at h4
   obtain ⟨nn, us, rfl⟩ := Spine.tag_const8 h4
   rw [Spine.units_const] at hend
-  have hix7 : s.regs.rdx.toBitVec.toNat + 7 < x.img.us.length := by rw [hdx]; omega
+  have hix7 : s.regs.rdx.toBitVec.toNat + 7 < x.img.us.length := by rw [hdx]; lia
   obtain ⟨hcv, -⟩ := hKv hS.rep.2.2.2.2 h ⟨nn, us, ConLecheX86.Link.node?_of_viewE hv⟩
   rw [ConLecheX86.Prove.Kept.dec32_def, ConLecheX86.F2.Prove.Kept.cvalRead] at hcv
   xstep 2
@@ -132,10 +132,10 @@ theorem r_lvh {k : Nat} (hk : XInfixAt WmCode.code_wm_proj k) (np n mb npl : Nat
     obtain ⟨nm, hnm⟩ := Option.isSome_iff_exists.1 hF.sn
     rw [ConLecheX86.Link.decodeN_ext hS.ext hnm]; rfl
   case hrep => exact hS.rep
-  case hn => show φ ≤ mb; omega
-  case htop => show φ ≤ fuelTop; omega
+  case hn => show φ ≤ mb; lia
+  case htop => show φ ≤ fuelTop; lia
   case hlo => exact hF.lo
-  case hneed => show y.lo.toNat + npl + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show y.lo.toNat + npl + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hS.acc
   case hxacc => trivial
   case harea => exact harea

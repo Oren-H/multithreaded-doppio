@@ -41,7 +41,7 @@ private theorem zext32 {r : BitVec 64} (h : r.toNat < 2 ^ 32) :
     BitVec.setWidth 64 (BitVec.setWidth 32 r) = r := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth]
-  omega
+  lia
 
 set_option maxHeartbeats 2000000 in
 theorem r_memo {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
@@ -66,15 +66,15 @@ theorem r_memo {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
   have hwb' : x.wbase.toNat + 16777216 ≤ 2 ^ 64 := hwb
   xrun hk
   simp only [zext32 h32, slot_off, slot13]
-  have hJ16 : (16 * slotOf s.regs.rdi.toBitVec + 13631488) % 16 = 0 := by omega
-  have hJ2 : 16 * slotOf s.regs.rdi.toBitVec + 13631488 + 16 ≤ 16777216 := by omega
+  have hJ16 : (16 * slotOf s.regs.rdi.toBitVec + 13631488) % 16 = 0 := by lia
+  have hJ2 : 16 * slotOf s.regs.rdi.toBitVec + 13631488 + 16 ≤ 16777216 := by lia
   have hj0 : (16 * slotOf s.regs.rdi.toBitVec + 13631488) / 16 =
       kslot absKind (slotOf s.regs.rdi.toBitVec) := by
-    simp only [kslot, kSlots, absKind]; omega
+    simp only [kslot, kSlots, absKind]; lia
   generalize hJ : 16 * slotOf s.regs.rdi.toBitVec + 13631488 = J at hJ16 hJ2 hj0 ⊢
-  have hJl : J / 8 + 1 < x.ws.length := by omega
+  have hJl : J / 8 + 1 < x.ws.length := by lia
   rw [tslot_split x.wbase x.ws hJ16 hJl]
-  have hAw : WrOK (x.wbase + BitVec.ofNat 64 J) 16 := hW'.within (by rw [off_eq _ (by omega)]; omega)
+  have hAw : WrOK (x.wbase + BitVec.ofNat 64 J) 16 := hW'.within (by rw [off_eq _ (by lia)]; lia)
   have hAr : RdOK (x.wbase + BitVec.ofNat 64 J) 16 := RdOK.of_wr hAw
   generalize hA : x.wbase + BitVec.ofNat 64 J = A at hAw hAr ⊢
   xrun hk
@@ -86,7 +86,7 @@ theorem r_memo {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
     rw [← hj0] at hP
     have hrun := hP s.regs.rdi.toBitVec.toNat h32 (by apply BitVec.eq_of_toNat_eq; simp)
     have hres : (BitVec.setWidth 64 (wRes x.ws (J / 16))).toNat = (wRes x.ws (J / 16)).toNat := by
-      rw [BitVec.toNat_setWidth]; exact Nat.mod_eq_of_lt (by have := (wRes x.ws (J / 16)).isLt; omega)
+      rw [BitVec.toNat_setWidth]; exact Nat.mod_eq_of_lt (by have := (wRes x.ws (J / 16)).isLt; lia)
     xend
     refine go_ret x.st x.img x.vi x.ws ?_ ?_ ?_ ?_ ?_ hio hvok hva (Grow2.refl _)
       ⟨hml, hmok, hmst, fun kk _ _ => LiveFrom.refl kk x.gen x.ws⟩ ?_ ?_

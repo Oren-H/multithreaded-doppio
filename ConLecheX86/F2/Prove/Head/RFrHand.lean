@@ -71,7 +71,7 @@ theorem Facts.goesHand (hkp : FrKeeps L (runP K C n y)) (hf : FrFalls L (runP K 
   have h6 := hf h.safe hr hs' h5
   have h7 := frRes_units hr
   have h8 := h.units
-  exact ⟨⟨A₂', k3, heq.trans (wmLoop_frHandF2 L ((k1 _).trans (frameK_proj hv)) hp k2)⟩, hs', by omega, h.le_m (by simp), by omega⟩
+  exact ⟨⟨A₂', k3, heq.trans (wmLoop_frHandF2 L ((k1 _).trans (frameK_proj hv)) hp k2)⟩, hs', by lia, h.le_m (by simp), by lia⟩
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 6400000 in
@@ -107,14 +107,14 @@ theorem fr_h_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Machi
     rw [BitVec.toNat_setWidth, rec_word_fr]; exact Nat.mod_eq_of_lt (Nat.lt_trans hK32 (by decide))
   obtain rfl := hw.rbp
   have hWR : WrOK (q.regs.rbp.toBitVec + w'.mode) (4 * (g.s.A.rc.drop ((g.s.mode - Area.recLo) / 4)).length) := by
-    rw [hmo]; exact hAc.sub g.s.mode _ (by rw [hdl]; omega)
-  have hd1 : 1 < (g.s.A.rc.drop ((g.s.mode - Area.recLo) / 4)).length := by rw [hdl]; omega
+    rw [hmo]; exact hAc.sub g.s.mode _ (by rw [hdl]; lia)
+  have hd1 : 1 < (g.s.A.rc.drop ((g.s.mode - Area.recLo) / 4)).length := by rw [hdl]; lia
   simp only [Mem, HwC, AreaC, ConLecheX86.F2.Prove.F7.Infer.Body.App.KCells_eq] at hm0
   rw [rc_split _ hfr.wf hfr.made, ← hmo, ← h15] at hm0
   generalize hD : g.s.A.rc.drop ((g.s.mode - Area.recLo) / 4) = D at hm0 hWR hd1 hKw
-  have hK7 : (BitVec.setWidth 64 (D.getD 1 0#32)).toNat + 7 < g.x.img.us.length := by rw [hKw]; have h9 : g.s.A.fK g.s.mode + 8 ≤ g.x.img.us.length := h8; omega
-  have hK3 : (BitVec.setWidth 64 (D.getD 1 0#32)).toNat + 3 < g.x.img.us.length := by omega
-  have hK2 : (BitVec.setWidth 64 (D.getD 1 0#32)).toNat + 2 < g.x.img.us.length := by omega
+  have hK7 : (BitVec.setWidth 64 (D.getD 1 0#32)).toNat + 7 < g.x.img.us.length := by rw [hKw]; have h9 : g.s.A.fK g.s.mode + 8 ≤ g.x.img.us.length := h8; lia
+  have hK3 : (BitVec.setWidth 64 (D.getD 1 0#32)).toNat + 3 < g.x.img.us.length := by lia
+  have hK2 : (BitVec.setWidth 64 (D.getD 1 0#32)).toNat + 2 < g.x.img.us.length := by lia
   xgoto hk hm0
   xrun hk stops ["wm_run__fr_res"]
   xcallK2 hpj with { y with x := g.x, σ := g.σ, φ := g.φ, a := (⟨x, S, i, y.a.d, y.a.rank⟩ : PjA) } (frame := F)
@@ -191,7 +191,7 @@ theorem lab_frHand {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Mach
     rename_i hz
     have hc' : 0#64 = BitVec.ofNat 64 g.s.c := by
       rcases hcw with e | e
-      · rw [e] at hz; simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq, decide_eq_false_iff_not] at hz; omega
+      · rw [e] at hz; simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq, decide_eq_false_iff_not] at hz; lia
       · rw [e.2.1]
     refine ExitS_mono (fun m hm' => ?_) (fr_h_runs hk hpj hput hnp hpost h hgo { g.w with c := 0#64 } _ (hway _ _ rfl rfl) hfr h12 (hhw _ hc'))
     simp only [Mem, HwC]; xsep hm'

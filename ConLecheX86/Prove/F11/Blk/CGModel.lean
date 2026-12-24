@@ -33,7 +33,7 @@ theorem cgm_node_of_viewE {st : Store} {h : Handle} {v : NodeE} (hv : st.viewE? 
   unfold Store.node?; rw [he]; simp [hn]
 
 theorem cgm_words_e_ge (v : NodeE) : 3 ≤ (Node.e v).words := by
-  cases v <;> simp only [Node.words] <;> (try split) <;> omega
+  cases v <;> simp only [Node.words] <;> (try split) <;> lia
 
 theorem cgm_viewE_of_decodeE {st : Store} {c : Handle} (hd : (st.decodeE c).isSome) : (st.viewE? c).isSome := by
   rw [Store.decodeE.eq_def] at hd
@@ -181,8 +181,8 @@ theorem cg_findIdx_some {l : List Nat} {n i : Nat} (hi : i < l.length) (hpre : �
       simp only [List.getD_cons_zero] at heq
       simp [heq]
     | succ i =>
-      have ha : a ≠ n := by have := hpre 0 (by omega); simpa using this
-      have := ih (i := i) (by simp at hi; omega) (fun i' hi' => by have := hpre (i' + 1) (by omega); simpa using this)
+      have ha : a ≠ n := by have := hpre 0 (by lia); simpa using this
+      have := ih (i := i) (by simp at hi; lia) (fun i' hi' => by have := hpre (i' + 1) (by lia); simpa using this)
         (by simpa using heq)
       simp [ha, this]
 
@@ -193,7 +193,7 @@ theorem cg_findIdx_none {l : List Nat} {n : Nat} (hall : ∀ i', i' < l.length �
   | cons a l ih =>
     rw [List.findIdx?_cons]
     have ha : a ≠ n := by have := hall 0 (by simp); simpa using this
-    have := ih (fun i' hi' => by have := hall (i' + 1) (by simp; omega); simpa using this)
+    have := ih (fun i' hi' => by have := hall (i' + 1) (by simp; lia); simpa using this)
     simp [ha, this]
 
 /-! ## The block's constructors against the BLOCK words -/
@@ -211,7 +211,7 @@ theorem cgm_splitRecs : ∀ l : List CInfoH, (∀ i (hi : i < l.length), ciKind 
   | m :: l, h => by
     have h0 := h 0 (by simp)
     obtain ⟨rs, hrs⟩ := cgm_splitRecs l (fun i hi => by
-      have := h (i + 1) (by simp; omega); simpa using this)
+      have := h (i + 1) (by simp; lia); simpa using this)
     cases m <;> simp [ciKind] at h0
     simp only [blockSplitRecs, hrs]
     exact ⟨_, rfl⟩
@@ -228,7 +228,7 @@ theorem cgm_splitCtors : ∀ (l : List CInfoH) (c : Nat),
   | m :: l, c + 1, h => by
     have h0 := h 0 (by simp)
     obtain ⟨rs, hrs⟩ := cgm_splitCtors l c (fun i hi => by
-      have := h (i + 1) (by simp; omega); simpa using this)
+      have := h (i + 1) (by simp; lia); simpa using this)
     cases m <;> simp [ciKind] at h0
     exact ⟨rs, by simp [blockSplitCtors, hrs, cgm_ctorOf]⟩
 
@@ -241,19 +241,19 @@ theorem cgm_split : ∀ (l : List CInfoH) (t c : Nat),
     have h0 := h 0 (by simp)
     cases m <;> simp [ciKind] at h0 <;>
       first
-        | (exfalso; split at h0 <;> omega)
+        | (exfalso; split at h0 <;> lia)
         | exact ⟨[], rs, by simp [blockSplit, hrs]⟩
   | m :: l, t + 1, c, h => by
     have h0 := h 0 (by simp)
     obtain ⟨ts, rs, hrs⟩ := cgm_split l t c (fun i hi => by
-      have := h (i + 1) (by simp; omega)
+      have := h (i + 1) (by simp; lia)
       simp only [List.getElem_cons_succ] at this
       rw [this]
       by_cases h1 : i < t
       · simp [h1]
       · by_cases h2 : i < t + c
-        · simp [h1, h2]; omega
-        · simp [h1, h2]; omega)
+        · simp [h1, h2]; lia
+        · simp [h1, h2]; lia)
     cases m <;> simp [ciKind] at h0
     simp only [blockSplit, hrs]
     exact ⟨_, rs, rfl⟩
@@ -262,17 +262,17 @@ theorem cgm_ciWords {c : CInfoH} (h : ciKind c ≠ 3) : ciWords c = 4 := by
   cases c <;> simp_all [ciKind, ciWords]
 
 theorem cgm_memberAt {ws : List (BitVec 64)} {top : Nat} : ∀ (l : List CInfoH) (p i : Nat) (hi : i < l.length),
-    MembersAt ws top p l → (∀ i' (h' : i' < i), ciWords (l[i']'(by omega)) = 4) →
+    MembersAt ws top p l → (∀ i' (h' : i' < i), ciWords (l[i']'(by lia)) = 4) →
     MemberAt ws top (p + 4 * i) l[i]
   | [], _, _, hi, _, _ => by simp at hi
   | m :: l, p, 0, _, hm, _ => by simpa using hm.1
   | m :: l, p, i + 1, hi, hm, hw => by
-    have h0 : ciWords m = 4 := by simpa using hw 0 (by omega)
+    have h0 : ciWords m = 4 := by simpa using hw 0 (by lia)
     have hm2 := hm.2
     rw [h0] at hm2
-    have := cgm_memberAt l (p + 4) i (by simp at hi; omega) hm2 (fun i' h' => by
-      simpa using hw (i' + 1) (by omega))
-    rw [show p + 4 * (i + 1) = p + 4 + 4 * i by omega]
+    have := cgm_memberAt l (p + 4) i (by simp at hi; lia) hm2 (fun i' h' => by
+      simpa using hw (i' + 1) (by lia))
+    rw [show p + 4 * (i + 1) = p + 4 + 4 * i by lia]
     simpa using this
 
 theorem cgm_membersWords_ge : ∀ l : List CInfoH, 4 * l.length ≤ membersWords l
@@ -280,7 +280,7 @@ theorem cgm_membersWords_ge : ∀ l : List CInfoH, 4 * l.length ≤ membersWords
   | m :: l => by
     have := cgm_membersWords_ge l
     have : 4 ≤ ciWords m := by cases m <;> simp [ciWords]
-    simp only [membersWords, List.length_cons]; omega
+    simp only [membersWords, List.length_cons]; lia
 
 /-! ## The model's answer -/
 

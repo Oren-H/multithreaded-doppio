@@ -27,7 +27,7 @@ theorem dec_bounds {st : Store} (hwf : st.WF) {h : Handle} {X : Expr} (hd : st.d
     have h3 := hwf.top_le
     have h4 := hwf.cap_le
     simp only [Handle] at h1 ⊢
-    exact ⟨by omega, by omega⟩
+    exact ⟨by lia, by lia⟩
 
 /-- What is asked of the walk that puts levels and values in at once. -/
 def LrOK (Lv : Store → Handle → Expr → Expr → Prop) (lr : Handle → Handle → Array Handle → RM Handle) : Prop :=
@@ -77,16 +77,16 @@ theorem args_dec {st : Store} {A : Area} {e n : Nat} {V : List Expr} (hE : EnvR 
     (h0 : ∀ j, j < n → A.h (e - 1 - j) ≠ 0) : ArgsDec st (A.hsBelow e n) (V.take n).reverse.toArray := by
   refine ⟨by simp [Area.hsBelow, Nat.min_eq_left hn], fun k hk hk' => ?_⟩
   have hkn : k < n := by simpa [Area.hsBelow] using hk
-  have hg : V[n - 1 - k]? = some (V[n - 1 - k]'(by omega)) := List.getElem?_eq_getElem (by omega)
+  have hg : V[n - 1 - k]? = some (V[n - 1 - k]'(by lia)) := List.getElem?_eq_getElem (by lia)
   obtain ⟨g1, -, g3⟩ := hE.get hg
   have hlen : n ≤ e := by
-    have := (hE.get (List.getElem?_eq_getElem (show n - 1 < V.length by omega))).1; omega
-  have hix : e - 1 - (n - 1 - k) = e - n + k := by omega
+    have := (hE.get (List.getElem?_eq_getElem (show n - 1 < V.length by lia))).1; lia
+  have hix : e - 1 - (n - 1 - k) = e - n + k := by lia
   rw [hix] at g3
-  have hh := h0 (n - 1 - k) (by omega)
+  have hh := h0 (n - 1 - k) (by lia)
   rw [hix] at hh
   have hA : (A.hsBelow e n)[k]'hk = A.h (e - n + k) := by simp [Area.hsBelow]
-  have hV : (V.take n).reverse.toArray[k]'hk' = V[n - 1 - k]'(by omega) := by
+  have hV : (V.take n).reverse.toArray[k]'hk' = V[n - 1 - k]'(by lia) := by
     simp only [List.getElem_toArray, List.getElem_reverse, List.getElem_take, List.length_take, Nat.min_eq_left hn]
   rw [hA, hV]
   cases g3 with
@@ -135,7 +135,7 @@ theorem all_spec (hR : RelOK Gd Lv) {lr : Handle → Handle → Array Handle →
         intro A1 σ1 r hB hd
         obtain ⟨hr0', hr32⟩ := dec_bounds hB.wf hd
         have hm1 := (hB.keep lo).made hm
-        have hle : A.p i ≤ Area.recHi := by have := hm1.hi; have := hB.awf.hi; omega
+        have hle : A.p i ≤ Area.recHi := by have := hm1.hi; have := hB.awf.hi; lia
         have w1 := hB.awf.setR (A.p i) 2 r
         have k1 : ∀ l, Keep Gd Lv σ1.store A1 l (fun _ => True) σ1.store (A1.setR (A.p i) 2 r) := fun l =>
           Keep.force hR.inst hB.awf hm1 hr32 hd (fun _ Y hY => hY.det hR (hr0.keep hR.inst hR.ext (hB.keep lo))) _
@@ -146,7 +146,7 @@ theorem all_spec (hR : RelOK Gd Lv) {lr : Handle → Handle → Array Handle →
         exact ⟨⟨hB.wf, w1.setH i r, hB.nx, fun l => ((hB.keep l).trans hR.inst hR.ext (k1 l)).trans hR.inst hR.ext (k2 l),
           fun o k g1 g2 g3 g4 => by
             show (A1.setR (A.p i) 2 r).r o k = _
-            rw [Area.r_setR hB.awf hm.lo hle hm.al g1 g2 (by omega) g4 hr32, ite_eq_right (by omega)]
+            rw [Area.r_setR hB.awf hm.lo hle hm.al g1 g2 (by lia) g4 hr32, ite_eq_right (by lia)]
             exact hB.low o k g1 g2 g3 g4⟩, hd, hr0',
           by rw [Area.h_setH w1 hin hr32, ite_eq_left rfl]⟩
       split at hrun
@@ -181,7 +181,7 @@ theorem all_spec (hR : RelOK Gd Lv) {lr : Handle → Handle → Array Handle →
     obtain ⟨rfl, rfl⟩ := RM.pure_ok.mp hrun
     obtain ⟨hB, h0⟩ := ihS _ _ _ _ _ _ hs hi V hwf hA hV hn
     have hV1 := hV.keep hR.inst hR.ext (hB.keep lo)
-    obtain ⟨g1, g2, g3⟩ := hlr hl hB.wf (decodeE_ext (hB.keep lo).ext h1) (by rw [lbr_ext (hB.keep lo).ext h1]; simp [Area.hsBelow])
+    obtain ⟨g1, g2, g3⟩ := hlr (σ := σ1.asked) hl hB.wf (decodeE_ext (hB.keep lo).ext h1) (by rw [asked_store, lbr_ext (hB.keep lo).ext h1]; simp [Area.hsBelow])
       (hR.ext _ _ _ _ _ (hB.keep lo).ext h2) (args_dec hV1 hn h0)
     refine ⟨⟨g1, hB.awf, hB.nx, fun l => (hB.keep l).trans hR.inst hR.ext (Keep.ofExt g2 _), hB.low⟩, ?_⟩
     rw [g3]; simp only [List.reverse_reverse]; rw [inst_take hb']
@@ -192,12 +192,12 @@ theorem all_spec (hR : RelOK Gd Lv) {lr : Handle → Handle → Array Handle →
       exact ⟨Built.refl hwf hA, fun j hj => absurd hj (Nat.not_lt_zero _)⟩
     | succ n =>
       simp only at hrun
-      obtain ⟨-, -, hsl⟩ := hV.get (List.getElem?_eq_getElem (show n < V.length by omega))
-      have hix : e - 1 - n = e - (n + 1) := by omega
+      obtain ⟨-, -, hsl⟩ := hV.get (List.getElem?_eq_getElem (show n < V.length by lia))
+      have hix : e - 1 - n = e - (n + 1) := by lia
       rw [hix] at hsl
       split at hrun
       · rename_i h0
-        obtain ⟨hB, h1⟩ := ihS _ _ _ _ _ _ hrun hi V hwf hA hV (by omega)
+        obtain ⟨hB, h1⟩ := ihS _ _ _ _ _ _ hrun hi V hwf hA hV (by lia)
         refine ⟨hB, fun j hj => ?_⟩
         rcases Nat.lt_succ_iff_lt_or_eq.mp hj with h | rfl
         · exact h1 j h
@@ -205,7 +205,7 @@ theorem all_spec (hR : RelOK Gd Lv) {lr : Handle → Handle → Array Handle →
       · obtain ⟨⟨r, A1⟩, σ1, hf, hrun⟩ := RM.bind_ok.mp hrun
         obtain ⟨hB, hd, h0, hh⟩ := ihF _ _ _ _ _ hf _ _ hwf hA hsl
         have hV1 := hV.keep hR.inst hR.ext (hB.keep lo)
-        obtain ⟨hB2, h1⟩ := ihS _ _ _ _ _ _ hrun hi V hB.wf hB.awf hV1 (by omega)
+        obtain ⟨hB2, h1⟩ := ihS _ _ _ _ _ _ hrun hi V hB.wf hB.awf hV1 (by lia)
         refine ⟨hB.trans hR hB2, fun j hj => ?_⟩
         rcases Nat.lt_succ_iff_lt_or_eq.mp hj with h | rfl
         · exact h1 j h
@@ -227,6 +227,7 @@ theorem all_spec (hR : RelOK Gd Lv) {lr : Handle → Handle → Array Handle →
       obtain ⟨rfl, rfl⟩ := RM.pure_ok.mp hrun
       obtain ⟨hB, h0⟩ := ihS _ _ _ _ _ _ hs hi V hwf hA hV hn
       have hV1 := hV.keep hR.inst hR.ext (hB.keep lo)
+      obtain ⟨cn, hl⟩ := askRangeH_ok hl
       obtain ⟨st', hw, rfl⟩ := Red.runW_ok.mp hl
       obtain ⟨g1, g2, g3⟩ := instRevRangeW_spec_ext hB.wf (decodeE_ext (hB.keep lo).ext h1) (args_dec hV1 hn h0) hw
       refine ⟨⟨g1, hB.awf, hB.nx, fun l => (hB.keep l).trans hR.inst hR.ext (Keep.ofExt g2 _), hB.low⟩, ?_⟩

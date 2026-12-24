@@ -25,7 +25,7 @@ theorem zHalvesGetD : ∀ (ws : List (BitVec 64)) (i : Nat),
     rfl
   | w :: ws, i + 2 => by
     simp only [halves, List.getD_cons_succ]
-    rw [zHalvesGetD ws i, show (i + 2) / 2 = i / 2 + 1 by omega, show (i + 2) % 2 = i % 2 by omega,
+    rw [zHalvesGetD ws i, show (i + 2) / 2 = i / 2 + 1 by lia, show (i + 2) % 2 = i % 2 by lia,
       List.getD_cons_succ]
 
 /-- **Cell `2 l + j` of `halves ws` is the j-th u32 of the list at word `l`.** -/
@@ -33,7 +33,7 @@ theorem zHalvesU32 (ws : List (BitVec 64)) (l j : Nat) :
     ((halves ws).getD (2 * l + j) 0#32).toNat = ConLecheX86.Prove.F1.Decl.u32At ws l j := by
   rw [zHalvesGetD]
   unfold ConLecheX86.Prove.F1.Decl.u32At
-  rw [show (2 * l + j) / 2 = l + j / 2 by omega, show (2 * l + j) % 2 = j % 2 by omega]
+  rw [show (2 * l + j) / 2 = l + j / 2 by lia, show (2 * l + j) % 2 = j % 2 by lia]
 
 theorem zU32Cell {ws : List (BitVec 64)} {l : Nat} (hl : 8 * l < 2 ^ 64) :
     (BitVec.setWidth 32 (ws.getD ((BitVec.ofNat 64 (8 * l)).toNat / 8) 0#64 >>>
@@ -41,7 +41,7 @@ theorem zU32Cell {ws : List (BitVec 64)} {l : Nat} (hl : 8 * l < 2 ^ 64) :
       = ConLecheX86.Prove.F1.Decl.u32At ws l 0 := by
   have h1 : (BitVec.ofNat 64 (8 * l)).toNat = 8 * l := by
     rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt hl]
-  rw [h1, show 8 * l / 8 = l by omega, show 8 * l % 8 = 0 by omega]
+  rw [h1, show 8 * l / 8 = l by lia, show 8 * l % 8 = 0 by lia]
   unfold ConLecheX86.Prove.F1.Decl.u32At
   simp [BitVec.toNat_setWidth]
 
@@ -50,11 +50,11 @@ theorem zU32CellN {ws : List (BitVec 64)} {l j n : Nat} (hn : n = 8 * l + 4 * j)
     (BitVec.setWidth 32 (ws.getD (n / 8) 0#64 >>> (8 * (n % 8)))).toNat
       = ConLecheX86.Prove.F1.Decl.u32At ws l j := by
   subst hn
-  rw [show (8 * l + 4 * j) / 8 = l + j / 2 by omega,
-    show (8 * l + 4 * j) % 8 = 4 * (j % 2) by omega]
+  rw [show (8 * l + 4 * j) / 8 = l + j / 2 by lia,
+    show (8 * l + 4 * j) % 8 = 4 * (j % 2) by lia]
   unfold ConLecheX86.Prove.F1.Decl.u32At
   rw [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow,
-    show 8 * (4 * (j % 2)) = 32 * (j % 2) by omega]
+    show 8 * (4 * (j % 2)) = 32 * (j % 2) by lia]
 
 /-! ## The handles of a list read out of BLOCK -/
 
@@ -66,7 +66,7 @@ theorem zLpsBound {ws : List (BitVec 64)} {l : Nat} {lps : List Handle}
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hh
   rw [← hel i hi]
   unfold ConLecheX86.Prove.F1.Decl.u32At
-  exact Nat.mod_lt _ (by omega)
+  exact Nat.mod_lt _ (by lia)
 
 /-! ## The run of cells a list occupies -/
 
@@ -79,21 +79,21 @@ theorem zLpsRun {ws : List (BitVec 64)} {l d : Nat} {lps : List Handle}
   have hlen : (halves ws).length = 2 * ws.length := length_halves ws
   apply List.ext_getElem
   · simp only [List.length_take, List.length_drop, List.length_map, hlen]
-    omega
+    lia
   · intro i h1 h2
     have hi1 : i < lps.length - d := by
       have hc := h1
       simp only [List.length_take, List.length_drop, hlen] at hc
-      omega
-    have hid : d + i < lps.length := by omega
-    have hbnd : 2 * l + 1 + d + i < (halves ws).length := by rw [hlen]; omega
+      lia
+    have hid : d + i < lps.length := by lia
+    have hbnd : 2 * l + 1 + d + i < (halves ws).length := by rw [hlen]; lia
     have hL : (((halves ws).drop (2 * l + 1 + d)).take (lps.length - d))[i]
         = (halves ws)[2 * l + 1 + d + i]'hbnd := by
       rw [List.getElem_take, List.getElem_drop]
     have hgd : (halves ws)[2 * l + 1 + d + i]'hbnd = (halves ws).getD (2 * l + 1 + d + i) 0#32 := by
       rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hbnd, Option.getD_some]
     have he : ((halves ws)[2 * l + 1 + d + i]'hbnd).toNat = lps[d + i] := by
-      rw [hgd, show 2 * l + 1 + d + i = 2 * l + (d + i + 1) by omega, zHalvesU32]
+      rw [hgd, show 2 * l + 1 + d + i = 2 * l + (d + i + 1) by lia, zHalvesU32]
       exact hel (d + i) hid
     have hb : lps[d + i] < 2 ^ 32 := zLpsBound hel _ (List.getElem_mem hid)
     have hR : ((lps.drop d).map (BitVec.ofNat 32))[i] = BitVec.ofNat 32 lps[d + i] := by

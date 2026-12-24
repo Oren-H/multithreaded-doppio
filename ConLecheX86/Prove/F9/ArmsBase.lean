@@ -19,12 +19,12 @@ theorem stack_split (lo r : BitVec 64) (n : Nat) (h : lo.toNat + n ≤ r.toNat) 
       memRegion lo ((r - BitVec.ofNat 64 n).toNat - lo.toNat) ∗ memRegion (r - BitVec.ofNat 64 n) n := by
   have hr := r.isLt
   have e1 : (r - BitVec.ofNat 64 n).toNat = r.toNat - n := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have e2 : lo + BitVec.ofNat 64 ((r - BitVec.ofNat 64 n).toNat - lo.toNat) = r - BitVec.ofNat 64 n := by
     apply BitVec.eq_of_toNat_eq
-    rw [e1]; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have hk : r.toNat - lo.toNat = ((r - BitVec.ofNat 64 n).toNat - lo.toNat) + n := by rw [e1]; omega
-  rw [hk, memRegion_split _ _ _ (by omega), e2]
+    rw [e1]; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  have hk : r.toNat - lo.toNat = ((r - BitVec.ofNat 64 n).toNat - lo.toNat) + n := by rw [e1]; lia
+  rw [hk, memRegion_split _ _ _ (by lia), e2]
 
 /-! ## Opening a callee's post -/
 

@@ -34,8 +34,8 @@ theorem reverse_drop_getElem? {α : Type} (l : List α) (d j : Nat) (c : α) (h 
   have hrt : (l.drop d).reverse = l.reverse.take (l.length - d) := by
     rw [List.take_reverse]
     by_cases hd : d ≤ l.length
-    · congr 2; omega
-    · rw [List.drop_eq_nil_of_le (by omega), List.drop_eq_nil_of_le (by omega)]
+    · congr 2; lia
+    · rw [List.drop_eq_nil_of_le (by lia), List.drop_eq_nil_of_le (by lia)]
   rw [hrt, List.getElem?_take] at h
   split at h
   · exact h
@@ -54,7 +54,7 @@ theorem slot_mask (w : BitVec 64) (h : fld w 0 32 < SLOTS) :
     Nat.and_two_pow_sub_one_eq_mod _ 21
   simp only [BitVec.toNat_setWidth, BitVec.toNat_and, BitVec.toNat_ofNat, fld, SLOTS] at h ⊢
   rw [hm]
-  omega
+  lia
 
 /-- **The view after the pop**: `popOvlTo V k` over `popImg e k`. -/
 theorem EnvRep.pop {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} (h : EnvRep st V img e) (k : Nat) :
@@ -74,15 +74,15 @@ theorem EnvRep.pop {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} (h : E
     · exact Nat.zero_le _
     · exact h.rt_le
   · show min k e.n ≤ COVL
-    have := h.n_le; omega
+    have := h.n_le; lia
   · show (V.ovl.drop (V.ovl.length - k)).length = min k e.n
-    rw [List.length_drop]; omega
+    rw [List.length_drop]; lia
   · intro j c hj
     show CRecOK e.rws (if min k e.n = 0 then 0 else e.rt) (entOff e j) c
     replace hj : (V.ovl.drop (V.ovl.length - k)).reverse[j]? = some c := hj
     by_cases hm : min k e.n = 0
     · exfalso
-      have hd : V.ovl.drop (V.ovl.length - k) = [] := List.drop_eq_nil_of_le (by omega)
+      have hd : V.ovl.drop (V.ovl.length - k) = [] := List.drop_eq_nil_of_le (by lia)
       rw [hd] at hj; simp at hj
     · simp only [hm, ↓reduceIte]
       exact h.ovl j c (reverse_drop_getElem? _ _ _ _ hj)
@@ -91,9 +91,9 @@ theorem EnvRep.pop {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} (h : E
   · intro j hj
     replace hj : j < min k e.n := hj
     rw [mapAt_popImg]
-    exact h.probe j (by omega)
+    exact h.probe j (by lia)
   · intro j hj
     replace hj : j < min k e.n := hj
-    exact h.fresh j (by omega)
+    exact h.fresh j (by lia)
 
 end ConLecheX86.F2.Prove.Env

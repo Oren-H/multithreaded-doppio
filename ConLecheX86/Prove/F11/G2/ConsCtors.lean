@@ -159,7 +159,7 @@ theorem ro_acc {R : RO} {a : BitVec 64} {rec : List (BitVec 64)} (hacc : ROAcc R
   | nil => cases hc
   | cons c' R ih =>
     rcases List.mem_cons.mp hc with rfl | hc
-    · exact hacc.1.sub _ _ (by omega)
+    · exact hacc.1.sub _ _ (by lia)
     · exact ih hacc.2 hc
 
 omit [XHost] in
@@ -173,12 +173,12 @@ theorem frame5 {lo r : BitVec 64} (h : lo.toNat + 40 ≤ r.toNat) :
     show (24 : Nat) = 8 + 16 from rfl, memRegion_split _ 8 16 (by decide),
     show (16 : Nat) = 8 + 8 from rfl, memRegion_split _ 8 8 (by decide)]
   have e1 : r - BitVec.ofNat 64 (8 + (8 + (8 + (8 + 8)))) = r - 40#64 := rfl
-  have e2 : r - 40#64 + BitVec.ofNat 64 8 = r - 32#64 := by bv_omega
-  have e3 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by bv_omega
-  have e4 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by bv_omega
-  have e5 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by bv_omega
+  have e2 : r - 40#64 + BitVec.ofNat 64 8 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e8 : r.toNat - (8 + (8 + (8 + (8 + 8)))) - lo.toNat = (r - 40#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e1, e2, e3, e4, e5, e8]
   simp only [sepConj_assoc]
 
@@ -232,13 +232,13 @@ theorem desc_split (D : BitVec 64) :
   have s7 := memRegion_split (D + 40#64) 8 16 (by decide)
   have s8 := memRegion_split (D + 48#64) 8 8 (by decide)
   have e1 : D + BitVec.ofNat 64 8 = D + 8#64 := rfl
-  have e2 : D + 8#64 + BitVec.ofNat 64 4 = D + 12#64 := by bv_omega
-  have e3 : D + 12#64 + BitVec.ofNat 64 4 = D + 16#64 := by bv_omega
-  have e4 : D + 16#64 + BitVec.ofNat 64 8 = D + 24#64 := by bv_omega
-  have e5 : D + 24#64 + BitVec.ofNat 64 8 = D + 32#64 := by bv_omega
-  have e6 : D + 32#64 + BitVec.ofNat 64 8 = D + 40#64 := by bv_omega
-  have e7 : D + 40#64 + BitVec.ofNat 64 8 = D + 48#64 := by bv_omega
-  have e8 : D + 48#64 + BitVec.ofNat 64 8 = D + 56#64 := by bv_omega
+  have e2 : D + 8#64 + BitVec.ofNat 64 4 = D + 12#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : D + 12#64 + BitVec.ofNat 64 4 = D + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : D + 16#64 + BitVec.ofNat 64 8 = D + 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : D + 24#64 + BitVec.ofNat 64 8 = D + 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e6 : D + 32#64 + BitVec.ofNat 64 8 = D + 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e7 : D + 40#64 + BitVec.ofNat 64 8 = D + 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e8 : D + 48#64 + BitVec.ofNat 64 8 = D + 56#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1] at s1; rw [e2] at s2; rw [e3] at s3; rw [e4] at s4; rw [e5] at s5; rw [e6] at s6; rw [e7] at s7
   rw [e8] at s8
   simp only [Nat.reduceAdd] at s1 s2 s3 s4 s5 s6 s7 s8
@@ -307,7 +307,7 @@ theorem foldl_len_eq (cs : List (Handle × List (CValH × Nat))) (k : Nat) :
     cs.foldl (fun n cg => n + cg.2.length) k = k + (cs.map (fun cg => cg.2.length)).sum := by
   induction cs generalizing k with
   | nil => simp
-  | cons c cs ih => simp only [List.foldl_cons, List.map_cons, List.sum_cons, ih]; omega
+  | cons c cs ih => simp only [List.foldl_cons, List.map_cons, List.sum_cons, ih]; lia
 
 omit [XHost] in
 theorem restMN_zero (p : BlockShape) :
@@ -325,12 +325,12 @@ theorem restMN_succ (p : BlockShape) (i : Nat) (hi : i < p.members.length) :
 omit [XHost] in
 theorem restCN_step (p : BlockShape) (i j : Nat) (hj : j < (p.members.getD i default).ctors.length) :
     restCN p i j = restCN p i (j + 1) + 1 := by
-  unfold restCN; omega
+  unfold restCN; lia
 
 omit [XHost] in
 theorem restCN_end (p : BlockShape) (i j : Nat) (hj : (p.members.getD i default).ctors.length ≤ j) :
     restCN p i j = restMN p (i + 1) := by
-  unfold restCN; omega
+  unfold restCN; lia
 
 omit [XHost] in
 theorem restMN_end (p : BlockShape) (i : Nat) (hi : p.members.length ≤ i) : restMN p i = 0 := by
@@ -425,10 +425,10 @@ theorem or_shl32 (u v : BitVec 32) :
   have hu := u.isLt
   have hv := v.isLt
   rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, BitVec.toNat_setWidth, BitVec.toNat_setWidth,
-    Nat.mod_eq_of_lt (a := u.toNat) (by omega), Nat.mod_eq_of_lt (a := v.toNat) (by omega),
-    Nat.mod_eq_of_lt (a := u.toNat <<< 32) (by rw [Nat.shiftLeft_eq]; omega),
+    Nat.mod_eq_of_lt (a := u.toNat) (by lia), Nat.mod_eq_of_lt (a := v.toNat) (by lia),
+    Nat.mod_eq_of_lt (a := u.toNat <<< 32) (by rw [Nat.shiftLeft_eq]; lia),
     ← Nat.shiftLeft_add_eq_or_of_lt hv, Nat.shiftLeft_eq]
-  omega
+  lia
 
 omit [XHost] in
 /-- Its handles are live. -/

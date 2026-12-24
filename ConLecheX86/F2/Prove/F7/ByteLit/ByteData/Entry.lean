@@ -32,16 +32,16 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {nd nc : Nat} (hnd : nc + 32 �
   have hus : x.x.img.us.length ≤ 2 ^ 32 := by rw [hok.arena.len]; exact hok.wf2.cap_le
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
   have hzx : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat = x.a.v :=
-    zx32 hdi (by omega)
+    zx32 hdi (by lia)
   have hi3 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat + 8 / 4 + 1 < x.x.img.us.length := by
-    rw [hzx]; omega
+    rw [hzx]; lia
   have hHr : RdOK (s.regs.r14.toBitVec + 8192#64) (4 * x.x.hs.length) := by rw [h14]; exact hacc.2.2.2.1
   have hneed1 : x.lo.toNat + nd ≤ s.regs.rsp.toBitVec.toNat := hneed0
-  have h24 : x.lo.toNat + 24 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have h24 : x.lo.toNat + 24 ≤ s.regs.rsp.toBitVec.toNat := by lia
   rw [memRegion_split_below (n := 24) h24]
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 24) (by omega)
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 24) (by lia)
   have hr24 : (s.regs.rsp.toBitVec - 24#64).toNat = s.regs.rsp.toBitVec.toNat - 24 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   simp only [KCells, StoreCells2]
   rw [← h14, ← h15]
   xrun hk
@@ -49,12 +49,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {nd nc : Nat} (hnd : nc + 32 �
   · refine ⟨?_, ?_, hbp0, h14t, h15t, hdf, hkept, ?_, ?_, ?_, ⟨Nat.le_refl _, by rw [List.take_length], hL.live105, hrep,
       KGeom.refl _, Store.Ext.refl _, Nat.le_refl _, fun _ _ _ => rfl⟩⟩
     · rw [← hsp]
-    · show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; omega
+    · show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; lia
     · show s.regs.r15.toBitVec + BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) * 4#64 + 16#64 = _
       rw [h15, BitVec.add_assoc]; congr 1
       apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_add, BitVec.toNat_mul, hzx, BitVec.toNat_ofNat]
-      omega
+      lia
     · show u64At x.x.img.us ((BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat + 8 / 4) = _
       rw [hzx]; exact hw1
     · show (BitVec.setWidth 64 (x.x.hs.getD 105 0#32)).toNat = _
@@ -64,7 +64,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {nd nc : Nat} (hnd : nc + 32 �
     xnormt
     rw [hr24]
     xsep hm
-  · omega
+  · lia
 
 end Region
 end

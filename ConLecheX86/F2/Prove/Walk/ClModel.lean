@@ -457,7 +457,7 @@ theorem cl_self (d : Nat) (vs : List Handle) (hnear : d + vs.length ≤ 65536) :
     split at hrun
     · rename_i hfar
       simp only [farNum, decide_eq_true_eq] at hfar
-      rw [if_neg (by omega)] at hrun
+      rw [if_neg (by lia)] at hrun
       cases hrun; exact ⟨rfl, rfl⟩
     · split at hrun
       · rename_i i hi

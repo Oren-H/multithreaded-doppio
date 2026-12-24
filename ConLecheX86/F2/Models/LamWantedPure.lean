@@ -215,7 +215,7 @@ theorem LeafAt.push {d : Nat} {FV : List Expr} {e x : Expr} (h : LeafAt d FV e) 
   · rw [List.getElem?_append_left hlt] at hm
     exact h l hl m ty hm hlm
   · have := (Expr.WScoped_leaves e hw l hl).1
-    omega
+    lia
 
 /-- One more variable. -/
 theorem TeleOK.push {d : Nat} {FV : List Expr} {T : Expr} (h : TeleOK d FV) (hw : Expr.WScoped (d + FV.length) T)
@@ -224,10 +224,10 @@ theorem TeleOK.push {d : Nat} {FV : List Expr} {T : Expr} (h : TeleOK d FV) (hw 
   rcases Nat.lt_or_ge m FV.length with hlt | hge
   · rw [List.getElem?_append_left hlt] at hm
     obtain ⟨ty, hx, hwt, hbt, hlt'⟩ := h m x hm
-    exact ⟨ty, hx, hwt, hbt, hlt'.push (Expr.WScoped.mono (by omega) hwt)⟩
+    exact ⟨ty, hx, hwt, hbt, hlt'.push (Expr.WScoped.mono (by lia) hwt)⟩
   · have hm' : m = FV.length := by
       have := (List.getElem?_eq_some_iff.mp hm).1
-      simp at this; omega
+      simp at this; lia
     subst hm'
     simp only [List.getElem?_concat_length, Option.some.injEq] at hm
     subst hm
@@ -242,7 +242,7 @@ theorem LeafAt.open {d : Nat} {FV : List Expr} {B T : Expr} (hB : LeafAt d FV B)
   · exact hB.push hwB l h m ty hm hlm
   · simp only [Expr.fvarLeaves, List.mem_cons] at h
     rcases h with rfl | h
-    · have hm' : m = FV.length := by simp only at hlm; omega
+    · have hm' : m = FV.length := by simp only at hlm; lia
       subst hm'
       simp only [List.getElem?_concat_length, Option.some.injEq, Expr.fvar.injEq, true_and] at hm
       exact hm
@@ -302,7 +302,7 @@ theorem abstractRange_instantiateList_scoped {d j : Nat} {vs : List Expr} (hlen 
   | fvar i ty _ =>
     intro c hw _
     simp only [Expr.WScoped] at hw
-    rw [Expr.instantiateList, Expr.abstractRange, ite_eq_right (by omega)]
+    rw [Expr.instantiateList, Expr.abstractRange, ite_eq_right (by lia)]
   | bvar i => intro c _ hb; exact abstractRange_instantiateList_fvars hlen hvs _ c rfl hb
   | sort u => intro c _ _; rw [Expr.instantiateList, Expr.abstractRange]
   | const n us => intro c _ _; rw [Expr.instantiateList, Expr.abstractRange]
@@ -317,19 +317,19 @@ theorem abstractRange_instantiateList_scoped {d j : Nat} {vs : List Expr} (hlen 
     simp only [Expr.WScoped] at hw
     simp only [Expr.looseBVarsBounded, Bool.and_eq_true] at hb
     rw [Expr.instantiateList, Expr.abstractRange, iht c hw.1 hb.1,
-      ihb (c + 1) hw.2 (by rw [show c + 1 + j = c + j + 1 by omega]; exact hb.2)]
+      ihb (c + 1) hw.2 (by rw [show c + 1 + j = c + j + 1 by lia]; exact hb.2)]
   | forallE ty body iht ihb =>
     intro c hw hb
     simp only [Expr.WScoped] at hw
     simp only [Expr.looseBVarsBounded, Bool.and_eq_true] at hb
     rw [Expr.instantiateList, Expr.abstractRange, iht c hw.1 hb.1,
-      ihb (c + 1) hw.2 (by rw [show c + 1 + j = c + j + 1 by omega]; exact hb.2)]
+      ihb (c + 1) hw.2 (by rw [show c + 1 + j = c + j + 1 by lia]; exact hb.2)]
   | letE ty v body iht ihv ihb =>
     intro c hw hb
     simp only [Expr.WScoped] at hw
     simp only [Expr.looseBVarsBounded, Bool.and_eq_true] at hb
     rw [Expr.instantiateList, Expr.abstractRange, iht c hw.1 hb.1.1, ihv c hw.2.1 hb.1.2,
-      ihb (c + 1) hw.2.2 (by rw [show c + 1 + j = c + j + 1 by omega]; exact hb.2)]
+      ihb (c + 1) hw.2.2 (by rw [show c + 1 + j = c + j + 1 by lia]; exact hb.2)]
   | proj s i e ih =>
     intro c hw hb
     simp only [Expr.WScoped] at hw
@@ -371,8 +371,8 @@ theorem TeleOK.rev {d : Nat} {FV : List Expr} (h : TeleOK d FV) {j : Nat} (hj : 
   have hl : (FV.take j).reverse.length = j := by simp [hj]
   refine ⟨hl, fun m hm => ?_⟩
   rw [List.getElem_reverse, List.getElem_take]
-  have hi : (FV.take j).length - 1 - m = j - 1 - m := by simp; omega
-  obtain ⟨ty, hty, -⟩ := h ((FV.take j).length - 1 - m) _ (List.getElem?_eq_getElem (by simp at hm ⊢; omega))
+  have hi : (FV.take j).length - 1 - m = j - 1 - m := by simp; lia
+  obtain ⟨ty, hty, -⟩ := h ((FV.take j).length - 1 - m) _ (List.getElem?_eq_getElem (by simp at hm ⊢; lia))
   exact ⟨ty, by rw [hty, hi]⟩
 
 /-- **The closing gives the wanted type back**: the arrows' body under the telescope's variables, closed as the telescope closes, is the nest

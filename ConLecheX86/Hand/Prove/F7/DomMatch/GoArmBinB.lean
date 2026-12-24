@@ -38,7 +38,7 @@ theorem r_bin_b {k : Nat} (hk : XInfixAt codeG k) (n : Nat) (x : GoA) (R : SepPr
   have hr8 : RdOK s.regs.rsp.toBitVec 8 := by have := hstk.1; simpa using this
   have hdx : (s.regs.rdx.toBitVec + 1#64).toNat = s.regs.rdx.toBitVec.toNat + 1 := by
     have : s.regs.rdx.toBitVec.toNat < 65535 := by simpa [satLbr] using hd
-    rw [BitVec.toNat_add]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_add]; simp only [BitVec.toNat_ofNat]; lia
   xrun hk
   ·
     have hlt : s.regs.rdx.toBitVec.toNat + 1 < satLbr := by
@@ -54,12 +54,12 @@ theorem r_bin_b {k : Nat} (hk : XInfixAt codeG k) (n : Nat) (x : GoA) (R : SepPr
       · show (s.regs.rdx.toBitVec + 1#64).toNat < satLbr
         rw [hdx]; exact hlt
       · show (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat < n
-        rw [hbv]; omega
+        rw [hbv]; lia
       · rw [hgm]; simp only [goModel]; rw [hbv, hbv', hdx, decide_eq_true hlt, Bool.true_and]
     · exact arm_mem hsp h14 h15 hm
     · show 3 * (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat + 2 <
         3 * s.regs.rdi.toBitVec.toNat
-      rw [hbv]; omega
+      rw [hbv]; lia
   ·
     have hge : ¬ (s.regs.rdx.toBitVec.toNat + 1 < satLbr) := by
       have h := ‹(s.regs.rdx.toBitVec + 1#64).ult 65535#64 = false›

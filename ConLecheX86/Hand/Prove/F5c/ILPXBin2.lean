@@ -56,7 +56,7 @@ theorem tag_byte {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : 
     have h1 := hh.tag
     have hl := (img.us.getD h 0).isLt
     simp only [ConLecheX86.Prove.Store.fld, hdrAt, BitVec.toNat_setWidth, Nat.reducePow, Nat.div_one] at h1 hl
-    omega
+    lia
   have hlt : tagOf (.e v) < 256 := by cases v <;> simp [tagOf]
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.reducePow]
@@ -107,15 +107,15 @@ theorem mk_call {V : Tables2} {N n : Nat} {x : GXArgs V} {R : SepProp} {ra : Int
   have hcs : cStackSlack = 331776 := rfl
   have htl := t.regs.rsp.toBitVec.isLt
   have hs56 : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 56 := by
-    rw [hsp, BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
+    rw [hsp, BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; lia
   have hs8 : (s.regs.rsp.toBitVec - 8#64).toNat = t.regs.rsp.toBitVec.toNat - 64 := by
-    rw [BitVec.toNat_sub, hs56]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_sub, hs56]; simp only [BitVec.toNat_ofNat]; lia
   have harea' : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := harea.below (n := 64) (by omega)
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; bv_omega] at this
+    have := harea.below (n := 64) (by lia)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
   have hsplit : StackCells x.lo s.regs.rsp.toBitVec =
       memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ StackCells x.lo (s.regs.rsp.toBitVec - 8#64) :=
-    stackCells_split (by omega)
+    stackCells_split (by lia)
   have hm7 : ∀ ls' : LS V, Mem7 x R ra t ls' w0 w1 w2 w3 = (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       Pushed x t w0 w1 w2 w3 ∗ StackCells x.lo (t.regs.rsp.toBitVec - 56#64) ∗
       ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec ls'.img ∗ V.cells t.regs.r14.toBitVec ls'.vi ∗
@@ -125,7 +125,7 @@ theorem mk_call {V : Tables2} {N n : Nat} {x : GXArgs V} {R : SepProp} {ra : Int
     (F := (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ Pushed x t w0 w1 w2 w3 ∗
       StackCells x.lo (s.regs.rsp.toBitVec - 8#64) ∗
       ((V.cells t.regs.r14.toBitVec ls.vi ∗ x.L.cells ∗ LimitCell t.regs.r14.toBitVec x.lim ∗
-        WalkCells t.regs.r14.toBitVec x.gen x.wbase x.ws ∗ LxTCells t.regs.r14.toBitVec x.lxb ls.lxws) ∗ R)) (D := 8) (by omega) (by decide)
+        WalkCells t.regs.r14.toBitVec x.gen x.wbase x.ws ∗ LxTCells t.regs.r14.toBitVec x.lxb ls.lxws) ∗ R)) (D := 8) (by lia) (by decide)
     ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_
   ·
     refine entails_trans hP ?_
@@ -138,7 +138,7 @@ theorem mk_call {V : Tables2} {N n : Nat} {x : GXArgs V} {R : SepProp} {ra : Int
     rw [hm7, ← hsp, hsplit, h15, h14]
     xent
   · show s.regs.rsp.toBitVec.toNat % 16 = 0
-    omega
+    lia
   · exact ⟨hls.img, hd1, hd2, hdi, hsi⟩
   ·
     intro s' _
@@ -171,7 +171,7 @@ theorem mk_call {V : Tables2} {N n : Nat} {x : GXArgs V} {R : SepProp} {ra : Int
   · show StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec ls.img
     rw [h15, h14]; exact hsacc.of_grow hls.step.1
   · show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
-    exact harea'.guard (slack := 0) (by have := harea'.1; omega)
+    exact harea'.guard (slack := 0) (by have := harea'.1; lia)
 
 end ConLecheX86.Hand.Prove.F5c.ILPX.Bin
 
@@ -207,7 +207,7 @@ theorem r_bin {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove
   have h13' : s.regs.r13.toBitVec.toNat = hOf t := by rw [h13]
   have hf1' : x.img.us.getD (s.regs.r13.toBitVec.toNat + 1) 0#32 = BitVec.ofNat 32 ty := by rw [h13']; exact hf1
   have hspan' : s.regs.r13.toBitVec.toNat + 3 ≤ x.img.us.length := by rw [h13']; exact hspan
-  have hty32 : ty < 2 ^ 32 := by omega
+  have hty32 : ty < 2 ^ 32 := by lia
   have hrd : (BitVec.setWidth 64 (x.img.us.getD (s.regs.r13.toBitVec.toNat + 1) 0#32)).toNat = ty :=
     unit_val hf1' hty32
   have htyl : ty + 3 ≤ x.img.us.length := (kid_facts2 hpre0.1 kty).2.1
@@ -257,7 +257,7 @@ theorem r_binT {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prov
     rw [hsp]; exact (BitVec.sub_add_cancel _ _).symm
   have hcs : cStackSlack = 331776 := rfl
   have hfit1 := hfit.1
-  have hlo56 : x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have hlo56 : x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by lia
   obtain ⟨hrs, hws⟩ := StackArea.guard harea (slack := 56) hlo56
   rw [← hsp] at hrs hws
   obtain ⟨hwS, hwB, hwA, hwL, hwP⟩ := hsacc.of_grow hls.step.1
@@ -272,7 +272,7 @@ theorem r_binT {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prov
   have h13' : s.regs.r13.toBitVec.toNat = hOf t := by rw [h13]
   have hf2' : ls.img.us.getD (s.regs.r13.toBitVec.toNat + 2) 0#32 = BitVec.ofNat 32 b := by rw [h13']; exact hf2
   have hspan' : s.regs.r13.toBitVec.toNat + 3 ≤ ls.img.us.length := by rw [h13']; exact hspan
-  have hb32 : b < 2 ^ 32 := by omega
+  have hb32 : b < 2 ^ 32 := by lia
   have hrd : (BitVec.setWidth 64 (ls.img.us.getD (s.regs.r13.toBitVec.toNat + 2) 0#32)).toNat = b :=
     unit_val hf2' hb32
   have kb' := isSome_ext hls.ext kb
@@ -331,7 +331,7 @@ theorem r_binB {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prov
     rw [hsp]; exact (BitVec.sub_add_cancel _ _).symm
   have hcs : cStackSlack = 331776 := rfl
   have hfit1 := hfit.1
-  have hlo56 : x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have hlo56 : x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by lia
   obtain ⟨hrs, hws⟩ := StackArea.guard harea (slack := 56) hlo56
   rw [← hsp] at hrs hws
   obtain ⟨hwS, hwB, hwA, hwL, hwP⟩ := hsacc.of_grow hls.step.1
@@ -345,7 +345,7 @@ theorem r_binB {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prov
   have h13' : s.regs.r13.toBitVec.toNat = hOf t := by rw [h13]
   have hspan' : s.regs.r13.toBitVec.toNat + 3 ≤ ls.img.us.length := by rw [h13']; exact hspan
   have hrax : s.regs.rax.toBitVec.toNat < 2 ^ 32 := hr32
-  have hty'n := ConLecheX86.Prove.F5c.ILPGo.Let.toNat_ofNat64 (n := ty') (by omega)
+  have hty'n := ConLecheX86.Prove.F5c.ILPGo.Let.toNat_ofNat64 (n := ty') (by lia)
   have hd1 : (ls.st.decodeE ty').isSome := isSome_ext hext hg1.2.2
   xrun hk
   ·

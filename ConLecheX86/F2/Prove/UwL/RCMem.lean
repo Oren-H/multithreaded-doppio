@@ -56,7 +56,7 @@ def WRest (hs : W.Stk) (y : KImg (KView.withEnv W)) (φ : Nat) (A : List Handle)
 omit [XHost] in
 theorem cnt_addr {S A : BitVec 64} {j : Nat} (hA : S + BitVec.ofNat 64 (8 * j) = A) :
     cntAt S + BitVec.ofNat 64 (8 * j) = A + 2785280#64 ∧ cntAt S + BitVec.ofNat 64 (8 * j) + 4#64 = A + 2785284#64 := by
-  subst hA; rw [cntAt_eq]; constructor <;> bv_omega
+  subst hA; rw [cntAt_eq]; constructor <;> ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-- **Mode W with a word of the counts apart.** -/
 theorem memW_open (hs : W.Stk) (g : St (KView.withEnv W)) (L : List Handle) (b : BitVec 64) {j : Nat} (hj : j < (hs.words g.x).length) {A : BitVec 64}
@@ -87,9 +87,9 @@ theorem memW_close (hs : W.Stk) (σ : RState) (y : KImg (KView.withEnv W)) (φ :
 
 theorem memW_back (g : St (KView.withEnv W)) (L : List Handle) (b : BitVec 64) (hL : 4 * L.length ≤ 1024) :
     MemW x R ra t g L b ⊢ MemW x R ra t g [] b := by
-  have hs := memRegion_split b (1024 - 4 * L.length) (4 * L.length) (by omega)
-  rw [show 1024 - 4 * L.length + 4 * L.length = 1024 by omega] at hs
-  have hw := words32_region (b + BitVec.ofNat 64 (1024 - 4 * L.length)) (L.map (BitVec.ofNat 32)) (by rw [List.length_map]; omega)
+  have hs := memRegion_split b (1024 - 4 * L.length) (4 * L.length) (by lia)
+  rw [show 1024 - 4 * L.length + 4 * L.length = 1024 by lia] at hs
+  have hw := words32_region (b + BitVec.ofNat 64 (1024 - 4 * L.length)) (L.map (BitVec.ofNat 32)) (by rw [List.length_map]; lia)
   rw [List.length_map] at hw
   simp only [MemW, List.length_nil, Nat.mul_zero, Nat.sub_zero, List.map_nil, ConLecheX86.Prove.Store.pointsToWords32_nil, emp_sepConj]
   rw [hs, sepConj_assoc]
@@ -107,10 +107,10 @@ def GoRest (y : KImg (KView.withEnv W)) (L : List Handle) (b : BitVec 64) : SepP
 theorem memW_go (g : St (KView.withEnv W)) (L : List Handle) (b : BitVec 64) :
     MemW x R ra t g L b = X86WP.Heap.pointsToWords32 x.B g.x.img.us ∗ (((x.S + 64#64) ↦₆₄ BitVec.ofNat 64 g.φ) ∗
       (memRegion (b + 1048#64) 8 ∗ GoRest x R ra t g.x L b)) := by
-  have e1 := memRegion_split (b + 1024#64) 24 56 (by omega)
-  have e2 := memRegion_split (b + 1048#64) 8 48 (by omega)
-  rw [show b + 1024#64 + BitVec.ofNat 64 24 = b + 1048#64 by bv_omega, show (24 + 56 : Nat) = 80 from rfl] at e1
-  rw [show b + 1048#64 + BitVec.ofNat 64 8 = b + 1056#64 by bv_omega, show (8 + 48 : Nat) = 56 from rfl] at e2
+  have e1 := memRegion_split (b + 1024#64) 24 56 (by lia)
+  have e2 := memRegion_split (b + 1048#64) 8 48 (by lia)
+  rw [show b + 1024#64 + BitVec.ofNat 64 24 = b + 1048#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show (24 + 56 : Nat) = 80 from rfl] at e1
+  rw [show b + 1048#64 + BitVec.ofNat 64 8 = b + 1056#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show (8 + 48 : Nat) = 56 from rfl] at e2
   simp only [MemW, GoRest, Knot, kcells_split, KnotWords, ConLecheX86.Prove.F7.LimitCell, ConLecheX86.Prove.F7.FuelCell, ConLecheX86.Prove.F7.TowerCell]
   rw [e1, e2]
   simp only [sepConj_assoc]
@@ -120,13 +120,13 @@ omit [XHost] in
 /-- Two regions, one behind the other, from `lo`. -/
 theorem region_cut {lo X : BitVec 64} {n : Nat} (h1 : lo.toNat ≤ X.toNat) (h2 : X.toNat + n ≤ 2 ^ 64) :
     memRegion lo (X.toNat - lo.toNat) ∗ memRegion X n = memRegion lo (X.toNat + n - lo.toNat) := by
-  have hs := memRegion_split lo (X.toNat - lo.toNat) n (by omega)
-  rw [show X.toNat - lo.toNat + n = X.toNat + n - lo.toNat by omega] at hs
+  have hs := memRegion_split lo (X.toNat - lo.toNat) n (by lia)
+  rw [show X.toNat - lo.toNat + n = X.toNat + n - lo.toNat by lia] at hs
   have e : lo + BitVec.ofNat 64 (X.toNat - lo.toNat) = X := by
     apply BitVec.eq_of_toNat_eq
     rw [BitVec.toNat_add, BitVec.toNat_ofNat]
     have := X.isLt
-    omega
+    lia
   rw [e] at hs
   exact hs.symm
 
@@ -134,7 +134,7 @@ omit [XHost] in
 theorem region_move {lo A P : BitVec 64} {a p : Nat} (h1 : lo.toNat ≤ A.toNat) (h2 : lo.toNat ≤ P.toNat) (h3 : A.toNat + a = P.toNat + p)
     (h4 : A.toNat + a ≤ 2 ^ 64) :
     memRegion lo (A.toNat - lo.toNat) ∗ memRegion A a = memRegion lo (P.toNat - lo.toNat) ∗ memRegion P p := by
-  rw [region_cut h1 h4, region_cut (n := p) h2 (by omega), h3]
+  rw [region_cut h1 h4, region_cut (n := p) h2 (by lia), h3]
 
 theorem memL_go (g : St (KView.withEnv W)) (L : List Handle) (b p : BitVec 64) (hd : Handle) (hL : 4 * L.length ≤ 1024) (hlo : x.lo.toNat ≤ b.toNat)
     (hb : b.toNat + 1104 ≤ 2 ^ 64) (hp : p.toNat + 80 + bufSz L.length = b.toNat + 1104) :
@@ -142,13 +142,13 @@ theorem memL_go (g : St (KView.withEnv W)) (L : List Handle) (b p : BitVec 64) (
       X86WP.Heap.pointsToWords32 x.B g.x.img.us ∗ (((x.S + 64#64) ↦₆₄ BitVec.ofNat 64 g.φ) ∗
         (((b + 1048#64) ↦₆₄ BitVec.ofNat 64 hd) ∗ GoRest x R ra t g.x L b)) := by
   have hge := bufSz_ge L.length
-  have hbs : bufSz L.length ≤ 1024 := by unfold bufSz; omega
-  have hm := region_move (lo := x.lo) (A := b) (P := p) (a := 1024 - 4 * L.length) (p := bufSz L.length - 4 * L.length) hlo (by omega) (by omega) (by omega)
-  have e3 : b + 1104#64 - 80#64 - BitVec.ofNat 64 (4 * L.length) = b + BitVec.ofNat 64 (1024 - 4 * L.length) := by bv_omega
+  have hbs : bufSz L.length ≤ 1024 := by unfold bufSz; lia
+  have hm := region_move (lo := x.lo) (A := b) (P := p) (a := 1024 - 4 * L.length) (p := bufSz L.length - 4 * L.length) hlo (by lia) (by lia) (by lia)
+  have e3 : b + 1104#64 - 80#64 - BitVec.ofNat 64 (4 * L.length) = b + BitVec.ofNat 64 (1024 - 4 * L.length) := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   simp only [MemL, GoRest, Knot, Args, LCell, kcells_split, KnotWords, ConLecheX86.Prove.F7.LimitCell, ConLecheX86.Prove.F7.FuelCell,
     ConLecheX86.Prove.F7.TowerCell]
-  rw [e3, show b + 1104#64 - 80#64 = b + 1024#64 by bv_omega, show b + 1104#64 - 56#64 = b + 1048#64 by bv_omega,
-    show b + 1104#64 - 48#64 = b + 1056#64 by bv_omega]
+  rw [e3, show b + 1104#64 - 80#64 = b + 1024#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show b + 1104#64 - 56#64 = b + 1048#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show b + 1104#64 - 48#64 = b + 1056#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   have e4 : ∀ X Y : SepProp, X ∗ (memRegion x.lo (b.toNat - x.lo.toNat) ∗ (memRegion b (1024 - 4 * L.length) ∗ Y)) =
       X ∗ (memRegion x.lo (p.toNat - x.lo.toNat) ∗ (memRegion p (bufSz L.length - 4 * L.length) ∗ Y)) := by
     intro X Y; rw [← sepConj_assoc (memRegion x.lo _), hm, sepConj_assoc]

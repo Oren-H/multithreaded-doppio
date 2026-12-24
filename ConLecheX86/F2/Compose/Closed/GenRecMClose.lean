@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Closed.GenRecM
 import ConLecheX86.F2.Prove.F11.DpinsECCuts
@@ -37,7 +37,7 @@ theorem gen_rec_check_atM_c
     (h_motive : motive_S) (h_minor : minor_S) (h_grtTy : grtTy_S) (h_ipw : ipw_S)
     (h_fieldsAgree : fieldsAgree_S) (h_piDoms : piDoms_S)
     (h_rulesOf : rulesOf_S @ConLecheX86.F2.Prove.F11.G4.P7.rulesOfC) :
-    ∀ [XHost] {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ro]
+    ∀ [XHost] {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat} (_hM : M.Is Lb) (V : ConLecheX86.F2.Compose.Views)
       (_F : ConLecheX86.F2.Compose.KnotM.KnotFnsM M V.WL),
       ∀ nG : Nat, ConLecheX86.F2.Prove.F9.Arms.ccvNeed + 32 ≤ nG →

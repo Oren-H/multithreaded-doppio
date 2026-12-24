@@ -10,6 +10,7 @@ open ConLecheX86.Model X86WP.Heap ConLecheX86.Prove.Store
 
 open ConLecheX86.F2.Prove.Kept.PairTwo (Two)
 open ConLecheX86.F2.Prove.Kept.PairHome (HImg)
+open ConLecheX86.Model.FormSets (look)
 
 namespace ConLecheX86.Prove.Kept
 
@@ -50,7 +51,6 @@ def recOf (t : XImg) (x : Nat) : XRec where
 
 end XImg
 
-/-- **The X-records of the model are the records the machine's probe finds.** -/
 structure XRel (s : RState) (t : XImg) : Prop where
   ok : XOK t
   inv : XInv t
@@ -61,6 +61,9 @@ structure XRel (s : RState) (t : XImg) : Prop where
   size : s.xrec.size = t.count
   map : ∀ h, h < 2 ^ 32 → s.xrec[h]? = (t.find h).map fun i => t.recOf (hi32 (t.slot i))
   big : ∀ h, 2 ^ 32 ≤ h → s.xrec[h]? = none
+  two : t.m2 = s.xrec2
+  twoNe : ∀ h v, look t.m2 h = some v → v ≠ 0
+  off : t.off2 = s.x2Off
 
 /-! ## T7: the PAIR -/
 
@@ -129,8 +132,8 @@ theorem M.put_map {K V : Type} [BEq K] [Hashable K] (t : Memo K V) (k : K) (v : 
 
 theorem M.getU_ff_whnfCore (s : RState) (k : Handle) : s.getU false .whnfCore k = s.t2.get? k := rfl
 theorem M.getU_ff_infer (s : RState) (k : Handle) : s.getU false .infer k = s.t1.get? k := rfl
-theorem M.getU_ff_whnf (s : RState) (k : Handle) : s.getU false .whnf k = s.xrec[k]?.bind (·.whnfP) := rfl
-theorem M.getU_ff_inferIO (s : RState) (k : Handle) : s.getU false .inferIO k = s.xrec[k]?.bind (·.inferIOP) := rfl
+theorem M.getU_ff_whnf (s : RState) (k : Handle) : s.getU false .whnf k = s.xGet k (·.whnfP) := rfl
+theorem M.getU_ff_inferIO (s : RState) (k : Handle) : s.getU false .inferIO k = s.xGet k (·.inferIOP) := rfl
 theorem M.getU_tt_whnfCore (s : RState) (k : Handle) : s.getU true .whnfCore k = s.xrec[k]?.bind (·.whnfCoreE) := rfl
 theorem M.getU_tt_whnf (s : RState) (k : Handle) : s.getU true .whnf k = s.xrec[k]?.bind (·.whnfE) := rfl
 theorem M.getU_tt_infer (s : RState) (k : Handle) : s.getU true .infer k = s.xrec[k]?.bind (·.inferE) := rfl

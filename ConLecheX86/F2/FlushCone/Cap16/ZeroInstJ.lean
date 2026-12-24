@@ -1,3 +1,4 @@
+import ConLecheX86.Hand.Flush.ZeroSideX2
 import ConLecheX86.F2.FlushCone.Cap16.ZeroInst
 import ConLecheX86.F2.Flush.ZeroSideDefs
 import ConLecheX86.Hand.Flush.ZeroSideE7Defs
@@ -200,13 +201,30 @@ def AfterCellsPW (S B : BitVec 64) (d : DeclImg) (x : PromoArgs2 PV) (img' : Sto
       ((S + ConLecheX86.Hand.Flush.ZeroSidePW.oNq) ↦₆₄ 0#64) ∗ ((S + ConLecheX86.Hand.Flush.ZeroSidePW.oNqA) ↦₆₄ 0#64)) ∗
     AfterCellsLX8 S B d x img' vi' e' st2 z.toZsArgsLX8 gw aw rest
 
+open ConLecheX86.Hand.Flush.ZeroSideX2 (ZsArgsX2 ZsCellsX2 ZsArgsAccX2 ZsArgsOKX2 X2Clear)
+
+abbrev ZsRestX2 (x : ZsArgsX2) (S : BitVec 64) : SepProp := (ConLecheX86.F2.Prove.Kept.SecondX.X2Any S x.x2b ∗ ((S + 56098816#64) ↦₆₄* x.spWs)) ∗ ZsRestPW x.toZsArgsPW S
+
+theorem zs_cells_splitX2 (x : ZsArgsX2) (S : BitVec 64) :
+    ZsCellsX2 x S = ZsRestX2 x S ∗ ((S + 88#64) ↦₆₄ x.appOld) ∗
+      (((S + 72#64) ↦₆₄ x.arenaTop) ∗ ((S + 80#64) ↦₆₄ x.arenaLimit) ∗
+        ((S + 2048#64) ↦₆₄ x.scrBase)) := by
+  simp only [ZsRestX2, ZsCellsX2]
+  rw [zs_cells_splitPW x.toZsArgsPW S]
+  ac_rfl
+
+def AfterCellsX2 (S B : BitVec 64) (d : DeclImg) (x : PromoArgs2 PV) (img' : StoreImg2) (vi' : StoreTImg)
+    (e' : EnvImg) (st2 : Store) (z : ZsArgsX2) (gw : BitVec 32) (aw : List (BitVec 64))
+    (rest : SepProp) : SepProp :=
+  X2Clear z S ∗ AfterCellsPW S B d x img' vi' e' st2 z.toZsArgsPW gw aw rest
+
 structure ZeroCMF2 (I : Iface) (F : FlushI I) (W : BvarView I) (RV : RehashView2 I F W) (D : PromoData I)
     (promote zero : I.P.St → I.G → I.P.St → I.G → Prop) where
   /-- The zero side's ghost. -/
-  zs : BitVec 64 → BitVec 64 → DeclImg → I.P.St → I.G → M3W I → ZsArgsPW
+  zs : BitVec 64 → BitVec 64 → DeclImg → I.P.St → I.G → M3W I → ZsArgsX2
   rest : BitVec 64 → BitVec 64 → DeclImg → I.P.St → I.G → M3W I → SepProp
-  v_vp : ∀ S B d s' g' (w : M3W I), D.VP S B w.s w.g =
-    (ZsRestPW (zs S B d s' g' w) S ∗ rest S B d s' g' w)
+  v_vp : ∀ S B d s' g' (w : M3W I), D.VP S B w.s w.g ⊢
+    (ZsRestX2 (zs S B d s' g' w) S ∗ rest S B d s' g' w)
   /-- The arena's top word at the entry of the zero part is the promoted image's top. -/
   tie_top : ∀ S B d s' g' (w : M3W I),
     (zs S B d s' g' w).arenaTop = BitVec.ofNat 64 w.img2.top
@@ -222,9 +240,9 @@ structure ZeroCMF2 (I : Iface) (F : FlushI I) (W : BvarView I) (RV : RehashView2
   /-- The arguments of `zsCF2`, from the layout the flush's entry left and the stage's cells. -/
   args_of : ∀ S B d s' g' w (m : Mem 64) (Rf : SepProp), M3Pure F W RV D promote S B s' g' w →
     m ⊨ ConLecheX86.F2.Prove.Cap16.PartZero.M3Cells W RV D S B d w ∗ Rf → AccD I S B d →
-      ZsArgsOKPW (zs S B d s' g' w) S
+      ZsArgsOKX2 (zs S B d s' g' w) S
   acc_of : ∀ S B d s' g' w (t : MachineData), M3Pure F W RV D promote S B s' g' w → AccD I S B d →
-    t.regs.r14.toBitVec = S → ZsArgsAccPW (zs S B d s' g' w) t.regs.r14.toBitVec
+    t.regs.r14.toBitVec = S → ZsArgsAccX2 (zs S B d s' g' w) t.regs.r14.toBitVec
   /-- The state the stage is in after the zero step. -/
   sz : BitVec 64 → BitVec 64 → DeclImg → I.P.St → I.G → M3W I → I.P.St
   /-- Its layout, at the walk case the call took. -/
@@ -240,7 +258,7 @@ structure ZeroCMF2 (I : Iface) (F : FlushI I) (W : BvarView I) (RV : RehashView2
     w.img2.us.length = (ghost W RV D S B w.s w.g w.img' w.gg w.lo).pl
   v_after : ∀ S B d s' g' (w : M3W I) (gw : BitVec 32) (aw : List (BitVec 64)),
     M3Pure F W RV D promote S B s' g' w →
-    AfterCellsPW S B d (ghost W RV D S B w.s w.g w.img' w.gg w.lo) w.img2 w.vi2 w.e2 w.st2
+    AfterCellsX2 S B d (ghost W RV D S B w.s w.g w.img' w.gg w.lo) w.img2 w.vi2 w.e2 w.st2
         (zs S B d s' g' w) gw aw (rest S B d s' g' w) ⊢
       Cells I S B d (sz S B d s' g' w) (gz S B d s' g' w gw aw)
 
@@ -249,34 +267,29 @@ def zfrF2 (Z : ZeroCMF2 I F W RV D promote zero) (S B : BitVec 64) (d : DeclImg)
   PostRest S B (ghost W RV D S B w.s w.g w.img' w.gg w.lo) w.img2 w.vi2 w.e2 w.st2 ∗
     DeclCells S d ∗ Z.rest S B d s' g' w
 
-/-- **The split**: `M3`'s cells are `zsCPW`'s cells and that frame. -/
 theorem zsplitF2 (Z : ZeroCMF2 I F W RV D promote zero) (S B : BitVec 64) (d : DeclImg) (s' : I.P.St)
     (g' : I.G) (w : M3W I) :
-    M3Cells W RV D S B d w ⊢ ZsCellsPW (Z.zs S B d s' g' w) S ∗ zfrF2 Z S B d s' g' w := by
-  simp only [M3Cells, frame, zfrF2, Z.v_vp S B d s' g' w, zs_cells_splitPW, post_cells_split, AppCell,
+    M3Cells W RV D S B d w ⊢ ZsCellsX2 (Z.zs S B d s' g' w) S ∗ zfrF2 Z S B d s' g' w := by
+  refine Entails.trans (sepConj_mono_right (sepConj_mono_right (Z.v_vp S B d s' g' w))) ?_
+  simp only [zfrF2, zs_cells_splitX2, post_cells_split, AppCell,
     Z.tie_top S B d s' g' w, Z.tie_lim S B d s' g' w, Z.tie_scr S B d s' g' w, Z.tie_app S B d s' g' w, ghost]
   exact Entails.of_eq (by ac_rfl)
 
-/-- **The arguments** of `zsCPW` at the ghost. -/
 theorem zargsF2 (Z : ZeroCMF2 I F W RV D promote zero) (S B : BitVec 64) (d : DeclImg) (s' : I.P.St) (g' : I.G)
     (w : M3W I) (m : Mem 64) (Rf : SepProp) (hp : M3Pure F W RV D promote S B s' g' w)
     (hs : m ⊨ ConLecheX86.F2.Prove.Cap16.PartZero.M3Cells W RV D S B d w ∗ Rf) (hacc : AccD I S B d) :
-    ZsArgsOKPW (Z.zs S B d s' g' w) S :=
+    ZsArgsOKX2 (Z.zs S B d s' g' w) S :=
   Z.args_of S B d s' g' w m Rf hp hs hacc
 
-/-- **The access facts** of `zsCPW` at an entry whose `r14` is the state block. -/
 theorem zaccF2 (Z : ZeroCMF2 I F W RV D promote zero) (S B : BitVec 64) (d : DeclImg) (s' : I.P.St) (g' : I.G)
     (w : M3W I) (t : MachineData) (hp : M3Pure F W RV D promote S B s' g' w) (hacc : AccD I S B d)
     (hS : t.regs.r14.toBitVec = S) :
-    ZsArgsAccPW (Z.zs S B d s' g' w) t.regs.r14.toBitVec :=
+    ZsArgsAccX2 (Z.zs S B d s' g' w) t.regs.r14.toBitVec :=
   Z.acc_of S B d s' g' w t hp hacc hS
 
-/-- **The post** of `zsCPW`: PWM's base word, its count word 0 and its table zeroed, LONGV and FMASK zeroed, the open context's count 0, then the side table zeroed and the second count word 0, the two run-long tables zeroed
-and `S_ARENA_LIMIT_APP` at the arena's end less three, then the level memo's base word and its area zeroed, then
-the level-parameter table zeroed and its count word 0; the two side tables come back zeroed, their four words
-unchanged and the two counts at 0, in front of `zsCJ`'s post, and the arena is joined as before. -/
 theorem zpostF2 (Z : ZeroCMF2 I F W RV D promote zero) (S B : BitVec 64) (d : DeclImg) (s' : I.P.St) (g' : I.G)
     (w : M3W I) (lo : BitVec 64) (hp : M3Pure F W RV D promote S B s' g' w) (hlo : I.LoOK g' lo) :
+    X2Clear (Z.zs S B d s' g' w) S ∗
     (((S + ConLecheX86.Hand.Flush.ZeroSidePW.oPwmBase) ↦₆₄ (Z.zs S B d s' g' w).pwmP) ∗
         ((S + ConLecheX86.Hand.Flush.ZeroSidePW.oPwmCount) ↦₆₄ 0#64) ∗ (Z.zs S B d s' g' w).pwm.zeroed ∗
         ((Z.zs S B d s' g' w).tbl3 S).zeroed ∗ ((Z.zs S B d s' g' w).mask S).zeroed ∗
@@ -302,12 +315,10 @@ theorem zpostF2 (Z : ZeroCMF2 I F W RV D promote zero) (S B : BitVec 64) (d : De
   refine Entails.sepExists_right (Z.sz S B d s' g' w, Z.gz S B d s' g' w gw aw)
     (Entails.pure_right ⟨Z.step_of S B d s' g' w gw aw hp, Z.lo_of S B d s' g' w gw aw lo hlo⟩ ?_)
   refine Entails.trans (Entails.of_eq ?_) (Z.v_after S B d s' g' w gw aw hp)
-  simp only [AfterCellsPW, AfterCellsLX8, AfterCellsLX, AfterCellsE7, AfterCellsF2, AfterCellsJ, AfterCells, WalkCond,
+  simp only [AfterCellsX2, AfterCellsPW, AfterCellsLX8, AfterCellsLX, AfterCellsE7, AfterCellsF2, AfterCellsJ, AfterCells, WalkCond,
     ← hj]
   ac_rfl
 
-/-- **The record**: `ZeroLaws` (stated over `zsCPW`) from the instantiation's facts about
-its own view. -/
 def zeroLawsF2 (Z : ZeroCMF2 I F W RV D promote zero) : ZeroLaws F W RV D promote zero where
   zx := Z.zs
   fr := zfrF2 Z

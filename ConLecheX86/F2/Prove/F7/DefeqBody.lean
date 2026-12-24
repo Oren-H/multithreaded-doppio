@@ -178,7 +178,7 @@ theorem hasFV_bit2 {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {
   have e : fld (hdrAt us h) 8 1 = (us.getD h 0#32).toNat / 2 ^ 8 % 2 := by
     have hl := (us.getD h 0#32).isLt
     show (BitVec.setWidth 64 (us.getD h 0#32)).toNat / 2 ^ 8 % 2 ^ 1 = _
-    rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (show (us.getD h 0#32).toNat < 2 ^ 64 by omega)]
+    rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (show (us.getD h 0#32).toNat < 2 ^ 64 by lia)]
   rw [e] at h1
   rw [h2, Nat.testBit_eq_decide_div_mod_eq]
   cases hb : ent.hdr.fv
@@ -217,7 +217,7 @@ theorem on_none {v : Option Handle} {σ : RState} {s : MachineData} (h : resON v
     rw [BitVec.toNat_setWidth, hc] at this
     simp only [handle_eq] at hc0 hc32 this
     rw [Nat.mod_eq_of_lt hc32] at this
-    simp at this; omega
+    simp at this; lia
 
 /-- `defeq_ctor_target`'s answer not 0: a constructor name `c`, below `2^32`. -/
 theorem on_some {v : Option Handle} {σ : RState} {s : MachineData} (h : resON v σ s)
@@ -275,11 +275,11 @@ theorem fv_false2 {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h
 
 theorem sub40_add (r : BitVec 64) : r - 40#64 + 40#64 = r ∧ r - 40#64 + 32#64 = r - 8#64 ∧
     r - 40#64 + 24#64 = r - 16#64 ∧ r - 40#64 + 16#64 = r - 24#64 ∧ r - 40#64 + 8#64 = r - 32#64 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> bv_omega
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 theorem add40_lits (c : BitVec 64) : c + 40#64 - 8#64 = c + 32#64 ∧ c + 40#64 - 16#64 = c + 24#64 ∧
     c + 40#64 - 24#64 = c + 16#64 ∧ c + 40#64 - 32#64 = c + 8#64 ∧ c + 40#64 - 40#64 = c := by
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> bv_omega
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
   (PI : KnotH → EnvV → Nat → H → H → RM Bool) (LDS : Bool → KnotH → EnvV → Nat → H → H → RM DeltaStepH)
@@ -327,7 +327,7 @@ theorem mid_ret {n : Nat} {x : KArgs V HHD} {R : SepProp} {ra : Int64} {t st : M
     (hrep : KRep V x.fe x'' σ'') (hgeo : KGeom V x.x x'') (hext : x.σ.store.Ext σ''.store) (hφ : φ'' ≤ x.φ) (hext_pk : ConLecheX86.F2.Prove.F7.KPadsKept x.σ.store σ''.store x.x.img x''.img)
     (hm : st.dmem ⊨ MidMem V x R ra t x'' φ'' c) :
     (armC V K (fun e k fe => M3c.defeqBodyLH e k fe (M3c.defeqLazyLHF2 e k fe (PI k fe) (LDS e k fe) (LR e k fe))) n).Outcome 0 x R ra t ⟨st, ra⟩ := by
-  refine ConLecheX86.F2.Prove.F7.rmC.out_ret V v σ'' x'' φ'' (by rw [hrsp, ← hc]; bv_omega) hdf hsaved hkept
+  refine ConLecheX86.F2.Prove.F7.rmC.out_ret V v σ'' x'' φ'' (by rw [hrsp, ← hc]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) hdf hsaved hkept
     ⟨hM, hrax, hrep, hgeo, hext, hφ, hext_pk⟩ ?_
   rw [← hc, ProofIrrel.frame5 (by rw [hc]; exact h40)]
   obtain ⟨e8, e16, e24, e32, e40⟩ := add40_lits c

@@ -206,7 +206,7 @@ theorem ds_take32 (y : IArgs T FireArgs32) (b : BitVec 64) (i : Nat) (h : DsAt32
     Dgen.ROCells32 y.a.R32 ⊢ ((b ↦₃₂ᵣ BitVec.ofNat 32 (y.a.M.ds.getD i 0)) ∗ Dgen.ROCells32 y.a.R32) := by
   obtain ⟨tm, -, -, ⟨ws, hin32, hmap⟩, hb⟩ := h
   have hlen : ws.length = y.a.M.ds.length := by rw [← hmap, List.length_map]
-  have hiw : i < ws.length := by omega
+  have hiw : i < ws.length := by lia
   have hval : BitVec.ofNat 32 (y.a.M.ds.getD i 0) = ws.getD i 0#32 := by
     rw [← hmap, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by simpa using hiw), Option.getD_some,
       List.getElem_map, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hiw, Option.getD_some,

@@ -114,7 +114,7 @@ theorem spineFillGF_of_spineFillC {T : ConLecheX86.F2.Prove.F11.TierI} {nd d : N
     injection h2 with h3
     exact (Prod.mk.inj h3).1
   have hlen : y.a.args.length ≤ y.a.e := by rw [eargs]; exact appArgsP_length_le _ _
-  have h4 : 4 * y.a.args.length ≤ 2 ^ 64 := by omega
+  have h4 : 4 * y.a.args.length ≤ 2 ^ 64 := by lia
   have hm1 : m ⊨ (ConLecheX86.F2.Prove.F7.KCells T.V y.S y.B y.x ∗ (KnotWords y.S y.lim y.φ y.e ∗ emp ∗
       memRegion y.lo (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat))) ∗
         memRegion y.a.buf (4 * y.a.args.length) ∗ R := by

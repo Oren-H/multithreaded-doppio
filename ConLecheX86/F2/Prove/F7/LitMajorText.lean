@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.F7.LitMajorFinal2
 
 open Kraken.X64
@@ -16,7 +16,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7
 
 set_option maxRecDepth 20000 in
 /-- The blocks above are the pinned text of `lit_major_to_ctor.s`. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version26.fn.lit_major_to_ctor := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version29.fn.lit_major_to_ctor := by rfl
 
 section Final
 
@@ -28,7 +28,7 @@ whenever the code at `lit_ok`, `st_mk_natlit`, `st_mk_app` and `st_mk_bignat` me
 view's `H` slots 70 and 71 are `Nat.zero` and `Nat.succ` (`NatSlotRuns V`): for every model state the bytes stand for
 (`KRep`) and every live expression handle `e` in `rdi` and depth `d` in `rsi`, the call returns `rax` = the value of
 `litToCtorIfNatHF2 fe e` with the new state's image in memory, or ends at a give-up. -/
-theorem lit_major_to_ctor_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.lit_major_to_ctor k) (n : Nat)
+theorem lit_major_to_ctor_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.lit_major_to_ctor k) (n : Nat)
     {nl nn na nb np : Nat} (L : Lim2) (hnl : nl + 32 ≤ cStackSlack) (hnn : nn + 32 ≤ cStackSlack)
     (hna : na + 32 ≤ cStackSlack) (hnb : nb + 32 ≤ cStackSlack) (hnp : np + 32 ≤ cStackSlack)
     (hlit : (litOkK V nl).Meets 0 (Kraken.Labels.label! "lit_ok"))

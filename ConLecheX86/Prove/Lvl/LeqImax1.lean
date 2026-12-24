@@ -57,7 +57,7 @@ theorem tag32_ne {v : NodeL} {X : BitVec 32} (hX : X = BitVec.ofNat 32 (tagOf (.
   have := congrArg BitVec.toNat he
   have h1 := tagOf_lt v
   simp only [BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 theorem tag8_ne {v : NodeL} {X : BitVec 8} (hX : X = BitVec.ofNat 8 (tagOf (.l v))) {c : Nat}
     (hc : c < 256) (hne : tagOf (.l v) ≠ c) : X ≠ BitVec.ofNat 8 c := by
@@ -65,7 +65,7 @@ theorem tag8_ne {v : NodeL} {X : BitVec 8} (hX : X = BitVec.ofNat 8 (tagOf (.l v
   have := congrArg BitVec.toNat he
   have h1 := tagOf_lt v
   simp only [BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 /-- `eax` holds the tag of a view (`movzbl` then the cut's equation). -/
 theorem eax_tag {r : BitVec 64} {v : NodeL} (h : r = BitVec.ofNat 64 (tagOf (.l v))) :
@@ -74,7 +74,7 @@ theorem eax_tag {r : BitVec 64} {v : NodeL} (h : r = BitVec.ofNat 64 (tagOf (.l 
   apply BitVec.eq_of_toNat_eq
   have := tagOf_lt v
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- A tag 19 is an `imax`; a tag 20 is a parameter. -/
 theorem tag19 {v : NodeL} (h : tagOf (.l v) = 19) : ∃ a b, v = .imax a b := by
@@ -87,22 +87,22 @@ abbrev i1stops : List String := ["lvl_leq_core__none"]
 theorem split24 {r : BitVec 64} (_hr : r.toNat + 24 ≤ 2 ^ 64) :
     memRegion r 24 = memRegion r 4 ∗ memRegion (r + 4#64) 4 ∗ memRegion (r + 8#64) 4 ∗
       memRegion (r + 12#64) 4 ∗ memRegion (r + 16#64) 4 ∗ memRegion (r + 20#64) 4 := by
-  have e1 := memRegion_split r 4 20 (by omega)
-  have e2 := memRegion_split (r + BitVec.ofNat 64 4) 4 16 (by omega)
-  have e3 := memRegion_split (r + BitVec.ofNat 64 4 + BitVec.ofNat 64 4) 4 12 (by omega)
-  have e4 := memRegion_split (r + BitVec.ofNat 64 4 + BitVec.ofNat 64 4 + BitVec.ofNat 64 4) 4 8 (by omega)
+  have e1 := memRegion_split r 4 20 (by lia)
+  have e2 := memRegion_split (r + BitVec.ofNat 64 4) 4 16 (by lia)
+  have e3 := memRegion_split (r + BitVec.ofNat 64 4 + BitVec.ofNat 64 4) 4 12 (by lia)
+  have e4 := memRegion_split (r + BitVec.ofNat 64 4 + BitVec.ofNat 64 4 + BitVec.ofNat 64 4) 4 8 (by lia)
   have e5 := memRegion_split (r + BitVec.ofNat 64 4 + BitVec.ofNat 64 4 + BitVec.ofNat 64 4 +
-    BitVec.ofNat 64 4) 4 4 (by omega)
+    BitVec.ofNat 64 4) 4 4 (by lia)
   rw [show (24 : Nat) = 4 + 20 from rfl, e1, show (20 : Nat) = 4 + 16 from rfl, e2,
     show (16 : Nat) = 4 + 12 from rfl, e3, show (12 : Nat) = 4 + 8 from rfl, e4,
     show (8 : Nat) = 4 + 4 from rfl, e5]
   have a1 : r + BitVec.ofNat 64 4 = r + 4#64 := rfl
-  have a2 : r + BitVec.ofNat 64 4 + BitVec.ofNat 64 4 = r + 8#64 := by bv_omega
-  have a3 : r + BitVec.ofNat 64 4 + BitVec.ofNat 64 4 + BitVec.ofNat 64 4 = r + 12#64 := by bv_omega
+  have a2 : r + BitVec.ofNat 64 4 + BitVec.ofNat 64 4 = r + 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a3 : r + BitVec.ofNat 64 4 + BitVec.ofNat 64 4 + BitVec.ofNat 64 4 = r + 12#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have a4 : r + BitVec.ofNat 64 4 + BitVec.ofNat 64 4 + BitVec.ofNat 64 4 + BitVec.ofNat 64 4 = r + 16#64 := by
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have a5 : r + BitVec.ofNat 64 4 + BitVec.ofNat 64 4 + BitVec.ofNat 64 4 + BitVec.ofNat 64 4 +
-    BitVec.ofNat 64 4 = r + 20#64 := by bv_omega
+    BitVec.ofNat 64 4 = r + 20#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [a5, a4, a3, a2, a1]
 
 /-- The labels `xrun` stops at in `c3` and `c5`. -/

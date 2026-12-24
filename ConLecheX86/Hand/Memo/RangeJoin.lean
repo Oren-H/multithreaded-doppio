@@ -15,7 +15,7 @@ variable [XHost]
 
 /-- **The join**: every region of the cut table met gives the final statement. -/
 theorem rangeMF3_meets_num_of
-    (h_entry : r_entry_stmt) (h_go : r_go_stmt) (h_ima : r_ima_stmt) (h_miss1 : r_miss1_stmt)
+    (h_entry : r_entry_stmt) (h_go : r_go_stmt) (h_low : r_low_stmt) (h_kept : r_kept_stmt) (h_ima : r_ima_stmt) (h_miss1 : r_miss1_stmt)
     (h_imrun : r_imrun_stmt) (h_mmrun : r_mmrun_stmt) (h_mmplain : r_mmplain_stmt)
     (h_kb : r_kb_stmt) (h_kba : r_kba_stmt)
     (h_kz5 : r_kz5_stmt) (h_kz6 : r_kz6_stmt) (h_kc : r_kc_stmt)
@@ -25,10 +25,10 @@ theorem rangeMF3_meets_num_of
     (h_kl : r_kl_stmt) (h_klcmp : r_klcmp_stmt) (h_klobs : r_klobs_stmt) (h_klput : r_klput_stmt)
     (h_base : r_base_stmt) (h_run : r_run_stmt) (h_plain : r_plain_stmt) (h_gen : r_gen_stmt) (h_genm : r_genm_stmt) :
     rangeMF3_meets_num_stmt := by
-  intro k hk V G dm hcl hgn hgp hold hgm dd lows
+  intro k kl hk hl V G dm hcl hgn hgp hold hgm dd lows
   rcases Nat.lt_or_ge dd (2 ^ 64) with hdd | hdd
   · intro y R ra t hcall hargs hacc hstk
-    have hmem := sysv_call_heap (by omega) hcall
+    have hmem := sysv_call_heap (by lia) hcall
     obtain ⟨hal, hdf, _⟩ := hcall
     have hrS : RdOK t.regs.rsp.toBitVec 8 := StackOK.ret hstk hdd
     obtain ⟨x, nst, b, B⟩ := y
@@ -49,8 +49,10 @@ theorem rangeMF3_meets_num_of
     have hto' : ∀ st, (rangeN (imT0 V G) dm dd g).Outcome dd x (frameN g x t R) ra t st → (rangeWC (imT0 V G) dm dd g.lows).Outcome dd (g.args x) R ra t st := by
       subst hg; exact hto
     have key := (cutsN V G dm dd g x R ra t).runs_label (post := (rangeWC (imT0 V G) dm dd g.lows).Outcome dd (g.args x) R ra t) (fun
-      | .entry => region_lift hto' (h_entry hk x (frameN g x t R) ra t) rfl rfl
+      | .entry => region_lift hto' (h_entry hk hl x (frameN g x t R) ra t) rfl rfl
       | .go => region_lift hto' (h_go hk x (frameN g x t R) ra t) rfl rfl
+      | .low => region_lift hto' (h_low (hgp (dd - 16)) hl x (frameN g x t R) ra t) rfl rfl
+      | .kept => region_lift hto' (h_kept hk x (frameN g x t R) ra t) rfl rfl
       | .ima => region_lift hto' (h_ima hk x (frameN g x t R) ra t) rfl rfl
       | .miss1 Y => region_lift hto' (h_miss1 hk x (frameN g x t R) ra t Y) rfl rfl
       | .imrun τ => h_imrun hcl hk x R ra t τ

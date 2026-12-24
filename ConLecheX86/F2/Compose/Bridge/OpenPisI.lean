@@ -126,7 +126,7 @@ theorem top_grow_toNat {base top lim : BitVec 64} {n : Nat} (hg : ConLecheX86.Pr
     (top + BitVec.ofNat 64 n).toNat = top.toNat + n := by
   have h1 := hg.nowrap
   have h2 := lim.isLt
-  rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := n) (by omega), Nat.mod_eq_of_lt (by omega)]
+  rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := n) (by lia), Nat.mod_eq_of_lt (by lia)]
 
 theorem openPisEC_of_openPisC (T : TierI) {nd nw : Nat} {e : Int64} (hnd : 48 + nw ≤ nd)
     (h : ∀ (fe : EnvV) (σ0 : RState) (x0 : KImg T.V) (φ0 : Nat) (lim : BitVec 64),
@@ -166,7 +166,7 @@ theorem openPisEC_of_openPisC (T : TierI) {nd nw : Nat} {e : Int64} (hnd : 48 + 
       rw [T.store_eq, hrsi]; exact hlive
     · show y'.lo.toNat + 48 + nw ≤ t'.noMem.regs.rsp.toBitVec.toNat
       have : y'.lo.toNat + nd ≤ t'.noMem.regs.rsp.toBitVec.toNat := hneed
-      omega
+      lia
   ·
     refine ⟨?_, ?_, ?_, hsa⟩
     · show KAcc T.V t'.noMem.regs.r14.toBitVec t'.noMem.regs.r15.toBitVec y'.x
@@ -224,20 +224,20 @@ theorem openPisEC_of_openPisC (T : TierI) {nd nw : Nat} {e : Int64} (hnd : 48 + 
       refine pure_elim fun hgrow => ?_
       have hrt' := top_grow_toNat hgrow
       have h4 : 4 * fvs.length ≤ ConLecheX86.Prove.F11.round8 (4 * fvs.length) := by
-        unfold ConLecheX86.Prove.F11.round8; omega
+        unfold ConLecheX86.Prove.F11.round8; lia
       refine Entails.sepExists_right (some (fvs, rr)) (Entails.sepExists_right { y'.σ with store := st }
         (Entails.sepExists_right wi'.x (Entails.sepExists_right wi'.φ
           (Entails.sepExists_right (y'.rt + BitVec.ofNat 64 (ConLecheX86.Prove.F11.round8 (4 * fvs.length))) ?_))))
       refine entails_trans ?_ (SepProp.pure_intro ⟨⟨hrun, ⟨hrax, hlr, hfv⟩, hk', hg', hacc'', hx', hφ', hpk',
-        by omega, hgrow.toIbRoomOK⟩, henv'⟩)
+        by lia, hgrow.toIbRoomOK⟩, henv'⟩)
       dsimp only
       have hrdx'' : s.regs.rdx.toBitVec = y'.rt := hrdx'
       rw [hrdx'']
       unfold ConLecheX86.Prove.F11.RoomWith
       have hsub : (y'.rt + BitVec.ofNat 64 (ConLecheX86.Prove.F11.round8 (4 * fvs.length))).toNat -
           (y'.rt.toNat + 4 * fvs.length) =
-          ConLecheX86.Prove.F11.round8 (4 * fvs.length) - 4 * fvs.length := by omega
-      rw [pure_sepConj_of_true hlen, pure_sepConj_of_true ⟨Nat.le_refl _, by omega⟩, Nat.sub_self, memRegion_zero,
+          ConLecheX86.Prove.F11.round8 (4 * fvs.length) - 4 * fvs.length := by lia
+      rw [pure_sepConj_of_true hlen, pure_sepConj_of_true ⟨Nat.le_refl _, by lia⟩, Nat.sub_self, memRegion_zero,
         hsub]
       simp only [ConLecheX86.Prove.F11.G0.StackMem, ConLecheX86.Prove.F11.G0.cells32, SepProp.sepConj_assoc]
       xentU

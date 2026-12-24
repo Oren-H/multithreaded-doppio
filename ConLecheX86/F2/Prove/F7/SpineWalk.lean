@@ -90,14 +90,14 @@ theorem walk_runs {L L1 K : String} {c : Reg64} {k k1 : Nat}
     obtain ⟨vf, hvf⟩ := Option.isSome_iff_exists.mp hlf
     obtain ⟨htagf, hflf, -, hf2, hf32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hok hvf
     have hu1' : img.us.getD (cur + 1) 0#32 = BitVec.ofNat 32 fc := hu1
-    have hdx' : s.regs.rdx.toBitVec.toNat + 1 < img.us.length := by omega
+    have hdx' : s.regs.rdx.toBitVec.toNat + 1 < img.us.length := by lia
     intro d hm
     xgoto hk hm
     xrun hk stops [K, L1]
     have hfv : (BitVec.setWidth 64 (img.us.getD (s.regs.rdx.toBitVec.toNat + 1) 0#32)).toNat = fc := by
-      rw [hdx, hu1']; exact ConLecheX86.F2.Prove.F5.Spine.unit_zext (by omega)
+      rw [hdx, hu1']; exact ConLecheX86.F2.Prove.F5.Spine.unit_zext (by lia)
     have hb1 : (BitVec.setWidth 64 (img.us.getD (s.regs.rdx.toBitVec.toNat + 1) 0#32)).toNat + 1 <
-        img.us.length := by omega
+        img.us.length := by lia
     xrun hk stops [K, L1]
     ·
       have hb : (BitVec.setWidth 8 (img.us.getD
@@ -112,7 +112,7 @@ theorem walk_runs {L L1 K : String} {c : Reg64} {k k1 : Nat}
       · rw [ConLecheX86.F2.Prove.F5.Spine.appFnS_app hv hf, ConLecheX86.F2.Prove.F5.Spine.appFnS_other hvf hna]
       · refine ⟨_, _, _, m', hfv, ?_, hm', rfl⟩
         simp only [Reg64s.get64, BitVec.toNat_add, BitVec.toNat_ofNat, Width.bits] at hcx ⊢
-        omega
+        lia
     ·
       have hb : BitVec.setWidth 8 (img.us.getD
           (BitVec.setWidth 64 (img.us.getD (s.regs.rdx.toBitVec.toNat + 1) 0#32)).toNat 0#32) = 5#8 := by
@@ -126,10 +126,10 @@ theorem walk_runs {L L1 K : String} {c : Reg64} {k k1 : Nat}
       obtain ⟨htagf', -, -, hf'2, hf'32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hok hvf'
       have hf'v : (BitVec.setWidth 64 (img.us.getD
           ((BitVec.setWidth 64 (img.us.getD (s.regs.rdx.toBitVec.toNat + 1) 0#32)).toNat + 1) 0#32)).toNat = f' := by
-        rw [hfv, hw1']; exact ConLecheX86.F2.Prove.F5.Spine.unit_zext (by omega)
+        rw [hfv, hw1']; exact ConLecheX86.F2.Prove.F5.Spine.unit_zext (by lia)
       have hb2 : (BitVec.setWidth 64 (img.us.getD
           ((BitVec.setWidth 64 (img.us.getD (s.regs.rdx.toBitVec.toNat + 1) 0#32)).toNat + 1) 0#32)).toNat <
-          img.us.length := by omega
+          img.us.length := by lia
       xrun hk stops [K, L1, L]
       ·
         have hb' : BitVec.setWidth 8 (img.us.getD (BitVec.setWidth 64 (img.us.getD
@@ -140,9 +140,9 @@ theorem walk_runs {L L1 K : String} {c : Reg64} {k k1 : Nat}
         have hvf'2 : ∃ f'' a'', st.viewE? f' = some (.app f'' a'') := by
           obtain ⟨f'', a'', rfl⟩ := ConLecheX86.F2.Prove.F5.Spine.app_of_tag htagf' hb'
           exact ⟨f'', a'', hvf'⟩
-        refine exitS_mono (ih f' (Nat.lt_trans hf' hf) _ (by exact hB) (n + 1 + 1) (by exact hf'v) hvf'2 (by omega) ?_) ?_
+        refine exitS_mono (ih f' (Nat.lt_trans hf' hf) _ (by exact hB) (n + 1 + 1) (by exact hf'v) hvf'2 (by lia) ?_) ?_
         · simp only [Reg64s.get64, BitVec.toNat_add, BitVec.toNat_ofNat, Width.bits] at hcx ⊢
-          omega
+          lia
         · rintro t ⟨kk, hh, v, hnum, hfn, hvv, hna, fl, x, y, m', hx, hy, hm', rfl⟩
           refine ⟨kk, hh, v, ?_, ?_, hvv, hna, fl, x, y, m', hx, hy, hm', rfl⟩
           · rw [ConLecheX86.F2.Prove.F5.Spine.numArgsS_app hv hf,
@@ -163,7 +163,7 @@ theorem walk_runs {L L1 K : String} {c : Reg64} {k k1 : Nat}
         · rw [ConLecheX86.F2.Prove.F5.Spine.appFnS_app hv hf,
             ConLecheX86.F2.Prove.F5.Spine.appFnS_app hvf hf', ConLecheX86.F2.Prove.F5.Spine.appFnS_other hvf' hna]
         · simp only [Reg64s.get64, BitVec.toNat_add, BitVec.toNat_ofNat, Width.bits] at hcx ⊢
-          omega
+          lia
 
 /-- The loop and its end label inside the caller's text, where the end label's block follows the loop's. -/
 theorem walkK_of {L L1 K : String} {c : Reg64} {rest : Program} {k : Nat}
@@ -211,14 +211,14 @@ theorem head_runs_rdx {L K : String} {k : Nat} (hk : XInfixAt (headK L K .rdx) k
   obtain ⟨vf, hvf⟩ := Option.isSome_iff_exists.mp hlf
   obtain ⟨htagf, -, -, hf2, hf32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hok hvf
   have hu1' : img.us.getD (cur + 1) 0#32 = BitVec.ofNat 32 fc := hu1
-  have hdx' : s.regs.rdx.toBitVec.toNat + 1 < img.us.length := by omega
+  have hdx' : s.regs.rdx.toBitVec.toNat + 1 < img.us.length := by lia
   intro d hm
   xgoto hk hm
   xrun hk stops [K, L]
   have hfv : (BitVec.setWidth 64 (img.us.getD (s.regs.rdx.toBitVec.toNat + 1) 0#32)).toNat = fc := by
-    rw [hdx, hu1']; exact ConLecheX86.F2.Prove.F5.Spine.unit_zext (by omega)
+    rw [hdx, hu1']; exact ConLecheX86.F2.Prove.F5.Spine.unit_zext (by lia)
   have hb1 : (BitVec.setWidth 64 (img.us.getD (s.regs.rdx.toBitVec.toNat + 1) 0#32)).toNat < img.us.length := by
-    omega
+    lia
   xrun hk stops [K, L]
   ·
     have hb : BitVec.setWidth 8 (img.us.getD
@@ -257,14 +257,14 @@ theorem head_runs_rdi {L K : String} {k : Nat} (hk : XInfixAt (headK L K .rdi) k
   obtain ⟨vf, hvf⟩ := Option.isSome_iff_exists.mp hlf
   obtain ⟨htagf, -, -, hf2, hf32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hok hvf
   have hu1' : img.us.getD (cur + 1) 0#32 = BitVec.ofNat 32 fc := hu1
-  have hdx' : s.regs.rdi.toBitVec.toNat + 1 < img.us.length := by omega
+  have hdx' : s.regs.rdi.toBitVec.toNat + 1 < img.us.length := by lia
   intro d hm
   xgoto hk hm
   xrun hk stops [K, L]
   have hfv : (BitVec.setWidth 64 (img.us.getD (s.regs.rdi.toBitVec.toNat + 1) 0#32)).toNat = fc := by
-    rw [hdx, hu1']; exact ConLecheX86.F2.Prove.F5.Spine.unit_zext (by omega)
+    rw [hdx, hu1']; exact ConLecheX86.F2.Prove.F5.Spine.unit_zext (by lia)
   have hb1 : (BitVec.setWidth 64 (img.us.getD (s.regs.rdi.toBitVec.toNat + 1) 0#32)).toNat < img.us.length := by
-    omega
+    lia
   xrun hk stops [K, L]
   ·
     have hb : BitVec.setWidth 8 (img.us.getD

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Placed3.Part1
@@ -26,7 +26,7 @@ open ConLecheX86.Compose (HostOf)
 
 namespace ConLecheX86.F2.Compose.Supply.QaPinFormC16
 
-variable {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ro]
+variable {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
 
 include ro
 

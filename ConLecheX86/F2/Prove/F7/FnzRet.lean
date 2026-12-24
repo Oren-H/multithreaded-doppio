@@ -53,9 +53,9 @@ theorem ret_out40 {n : Nat} {x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W)
       KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.S x.B x' ∗ KnotWords x.S x.lim φ' x.e ∗ x.a.vs.cells ∗ R) :
     (formerNeverZeroC W K n).Outcome 0 x R ra t ⟨st, ra⟩ := by
   rw [outcomeCL]
-  refine ConLecheX86.F2.Prove.F7.rmC.out_ret (ConLecheX86.F2.Prove.F7.KView.withEnv W) v σ' x' φ' (by rw [hrsp, hb]; bv_omega) hdf hsaved hkept hres ?_
+  refine ConLecheX86.F2.Prove.F7.rmC.out_ret (ConLecheX86.F2.Prove.F7.KView.withEnv W) v σ' x' φ' (by rw [hrsp, hb]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) hdf hsaved hkept hres ?_
   rw [hb]
-  exact ret_mem40 (by rw [← hb]; unfold cStackSlack at hlo1; omega) (SepProp.Satisfies.mono (SepProp.entails_trans hP
+  exact ret_mem40 (by rw [← hb]; unfold cStackSlack at hlo1; lia) (SepProp.Satisfies.mono (SepProp.entails_trans hP
     (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left (pointsTo64_memRegion _ _)))))))) hm)
 
 end Ret

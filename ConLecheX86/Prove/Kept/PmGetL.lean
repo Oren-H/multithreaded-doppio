@@ -24,7 +24,7 @@ theorem base9_eq {e : Bool} {g : Nat} (_hg : g < 2 ^ 32) :
   have he := Bool.toNat_le e
   simp only [base9, BitVec.toNat_shiftLeft, BitVec.toNat_add, BitVec.toNat_setWidth, BitVec.toNat_ofNat,
     Nat.shiftLeft_eq]
-  omega
+  lia
 
 /-- **The text's test of a way in use**: the value qword less `base9` is at most 1 exactly when the tower byte and the
 upper half are the phase's, and then it is the value byte. -/
@@ -36,14 +36,14 @@ theorem probe {w : BitVec 64} {e : Bool} {g : Nat} (hg : g < 2 ^ 32)
   have hw := w.isLt
   simp only [X86WP.Heap.fld, hi32, base9, BitVec.toNat_sub, BitVec.toNat_ofNat] at *
   constructor
-  · constructor <;> intro h <;> omega
-  · intro h; omega
+  · constructor <;> intro h <;> lia
+  · intro h; lia
 
 theorem key_ne {a b : Nat} (h1 : 1 ≤ a) (ha : a < 2 ^ 32) (_hb : b < 2 ^ 32) : PairImg.key a b ≠ 0#64 := by
   intro h
   have := congrArg BitVec.toNat h
   simp only [PairImg.key, BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 theorem ways_def (p : PairImg) (o : Nat) (e : Bool) (g a b : Nat) : p.wayReadP o e g a b =
     if p.word o = PairImg.key a b ∧ X86WP.Heap.fld (p.word (o + 1)).toNat 8 8 = 2 + e.toNat ∧ hi32 (p.word (o + 1)) = g
@@ -83,13 +83,13 @@ theorem getP_miss {p : PairImg} {e : Bool} {g a b : Nat} (h0 : p.wayReadP (4 * p
 /-- The low half of a small word plus 1. -/
 theorem lo_small {w : BitVec 64} (h : w.toNat ≤ 1) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (w + 1#64))).toNat = w.toNat + 1 := by
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
 
 theorem le1_of {w : BitVec 64} (h : (1#64).ult w = false) : w.toNat ≤ 1 := by
-  simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at h; omega
+  simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at h; lia
 
 theorem gt1_of {w : BitVec 64} (h : (1#64).ult w = true) : ¬ w.toNat ≤ 1 := by
-  simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at h; omega
+  simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at h; lia
 
 variable [XHost]
 

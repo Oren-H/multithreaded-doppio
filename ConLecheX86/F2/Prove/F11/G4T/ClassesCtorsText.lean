@@ -32,11 +32,11 @@ theorem classes_ctors_meets_of_regions {k : Nat}
     (hFd : FiltdRegion T L k nd) :
     (classesCtorsC T L nd).Meets 0 (Kraken.Labels.label! "ib_classes_ctors") := by
   have hk' : XInfixAt code k := code_eq_text ▸ hk
-  have h160 : 160 ≤ nd := by omega
-  have h176 : 176 + nI ≤ nd := by omega
-  have h208 : 208 + nP ≤ nd := by omega
-  have hnF : 160 + nF ≤ nd := by omega
-  have hnA : 160 + nA ≤ nd := by omega
+  have h160 : 160 ≤ nd := by lia
+  have h176 : 176 + nI ≤ nd := by lia
+  have h208 : 208 + nP ≤ nd := by lia
+  have hnF : 160 + nF ≤ nd := by lia
+  have hnA : 160 + nA ≤ nd := by lia
   exact cc_meets_regions T L nd (entry_region T hk' L nd h160 halloc) (cls_region T hk' L nd h160 halloc)
     (ctor_region T hk' L nd h160 halloc) (filt_region T hk' L nd) hFd
     (join_region T L hk' hnF hnA hfo halloc hfa

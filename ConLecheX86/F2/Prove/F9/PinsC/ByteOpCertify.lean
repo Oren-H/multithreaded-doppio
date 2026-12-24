@@ -31,7 +31,7 @@ theorem byteOpCertify_meets_code (A : ArmsIR) (F : Wk → EnvV → CInfoH → WM
     (hD : (defeqDCR A).Meets 0 (Kraken.Labels.label! "defeq")) :
     (byteOpCR A F).Meets 0 (Kraken.Labels.label! "byte_op_certify") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   obtain ⟨cv, v, hh, hrec, -⟩ := hargs.2.2.1.2.2.2.2.2
   exact (cuts A F x cv v (byteOpNames.getD x.a.2 .anonymous) (byteOpEquations 0 (byteOpNames.getD x.a.2 .anonymous))

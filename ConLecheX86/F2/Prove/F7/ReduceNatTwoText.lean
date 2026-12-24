@@ -21,7 +21,7 @@ open ConLecheX86.Link.Head (natTwoHF2)
 variable (V : KView) [XHost] (K : EnvV → Nat → Bool → KnotH) (nr : Nat)
 
 /-- **`reduce_nat2` at the text.** -/
-theorem reduce_nat2_meets_text {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.reduce_nat k) (hV : RnView V) (nd : Nat) (hnd : nd ≤ 65536)
+theorem reduce_nat2_meets_text {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.reduce_nat k) (hV : RnView V) (nd : Nat) (hnd : nd ≤ 65536)
     (hBin : (binopK V nd).Meets 0 (Kraken.Labels.label! "nat_binop"))
     (hMk : (mkNatLitK V nd).Meets 0 (Kraken.Labels.label! "st_mk_natlit"))
     (f : Nat) (hKB : KnotBelow V K (f + 1)) : (natTwoC V K nr f).Meets 0 (Kraken.Labels.label! "reduce_nat2") :=

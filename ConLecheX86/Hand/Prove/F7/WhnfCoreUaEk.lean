@@ -44,11 +44,9 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaEk.cvk_at {k : Nat}
   simpa only [List.length_append, Nat.add_assoc] using h
 
 set_option maxHeartbeats 40000000 in
-/-- **The region of `.fr`**: to `.cv` (the cached value, or `const_val_at`'s answer), or a give-up inside
-`const_val_at`. -/
 theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaEk.r_fr {k0 : Nat}
     (hk : XInfixAt ConLecheX86.Hand.Prove.F7.WhnfCoreUaCode.uaPre k0) (nua n : Nat)
-    (hCV : (ConLecheX86.F2.Prove.F5c.constValAtK (KView.withEnv W)).Meets 0 (Kraken.Labels.label! "const_val_at"))
+    (hCV : (asksConstValK (KView.withEnv W)).Meets 0 (Kraken.Labels.label! "asks_const_val"))
     (hW : ConLecheX86.Hand.Prove.F7.CvHit.CvT9 W)
     (y : KArgs (KView.withEnv W) HD) (R : SepProp) (ra : Int64) (t : MachineData)
     (kk hd nm lsu : Nat) (cv : CValH) (av : Nat) (bv : ReducibilityHint) (φc : Nat) :
@@ -61,24 +59,24 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaEk.r_fr {k0 : Nat}
   obtain ⟨hal, ⟨hS, hB, ⟨-, -, hlive⟩, hrep, -, hφt, hslk, -⟩, ⟨hacc, -, harea⟩, hlimt⟩ := hE
   have hok := hrep.1
   have he32 : y.a.i < 2 ^ 32 := hlive.lt32 hok.wf
-  have hlo : y.lo.toNat + 331776 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslk; omega
-  have ht120 : 120 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have hlo : y.lo.toNat + 331776 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslk; lia
+  have ht120 : 120 ≤ t.regs.rsp.toBitVec.toNat := by lia
   have hfb := R1Aux.fb_toNat ht120
   rw [pk_nil] at hsp
   have hspN : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 120 := by rw [hsp]; exact hfb
   have hS' : y.S = s.regs.r14.toBitVec := by rw [h14, hS]
   have hB' : y.B = s.regs.r15.toBitVec := by rw [h15, hB]
   have hSw : WrOK s.regs.r14.toBitVec 4096 := hS' ▸ hacc.1.1
-  have halC : s.regs.rsp.toBitVec.toNat % 16 = 0 := by omega
+  have halC : s.regs.rsp.toBitVec.toNat % 16 = 0 := by lia
   have hareaC : StackArea y.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := harea.below (n := 128) (by omega)
+    have := harea.below (n := 128) (by lia)
     rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 128 = s.regs.rsp.toBitVec - 8#64 by
-      rw [hsp]; unfold fb; bv_omega] at this
+      rw [hsp]; unfold fb; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
   obtain ⟨htag, hfl, h2h, hend, hw32⟩ := live_facts2 hok hvhd
   obtain ⟨hnd, ⟨lus, hlus⟩, hn32, hus32, hpk⟩ := ConLecheX86.Hand.Prove.F7.ProjLazy.UW.viewE_const2 hok hvhd
   have hu4 : (Node.e (NodeE.const nm lsu)).units = 8 := by simp [Node.units, Node.small, Node.words]
-  have hd3 : hd + 3 < y.x.img.us.length := by omega
-  have hd7 : hd + 7 < y.x.img.us.length := by omega
+  have hd3 : hd + 3 < y.x.img.us.length := by lia
+  have hd7 : hd + 7 < y.x.img.us.length := by lia
   have hz13 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.r13.toBitVec)).toNat = hd :=
     ConLecheX86.F2.Prove.F7.UnfoldDef.zext32 hr13 hw32
   have h13_3 : s.regs.r13.toBitVec.toNat + 3 < y.x.img.us.length := by rw [hr13]; exact hd3
@@ -106,10 +104,11 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaEk.r_fr {k0 : Nat}
       ConLecheX86.Hand.Prove.F7.CvHit.cvHit_model (ConLecheX86.Hand.Prove.F7.CvHit.cvT9_withEnv hW)
         (⟨y.S, y.B, y.fe, y.x, y.σ, φc, y.e, y.lo, y.lim, ⟨hd⟩⟩ :
           KArgs (KView.withEnv W) ConLecheX86.Prove.F5c.CK) hrep hvhd hw0
+    have hask := askConst_hit (fe := y.fe) (ConLecheX86.Hand.Prove.F7.CvHit.cvHit_kept (ConLecheX86.Hand.Prove.F7.CvHit.cvT9_withEnv hW) hrep hvhd hw0)
     xcut (.cv kk (ConLecheX86.F2.Prove.Kept.cvalRead y.x.img.us hd) y.σ y.x φc)
     · exact ⟨hEnt, ⟨by rw [pk_nil]; exact hsp, hbp, h14, h15, by first | rfl | exact hdf,
         by first | exact hkept | exact Kept.intro⟩, hbx, hu_rax, hr12, hnum, hlive,
-        fun args r σ2 ha hm2 => ConLecheX86.F2.Prove.F7.UnfoldWhnf.uf_some hfn hvhd hfv hl hres1 ha hm2,
+        fun args r σ2 ha hm2 => ConLecheX86.F2.Prove.F7.UnfoldWhnf.uf_some hfn hvhd hfv hl hask ha hm2,
         ⟨hrep, KGeom.refl _, Store.Ext.refl _, fun _ _ _ => rfl, hφc⟩, hacc, hlv⟩
     · simp only [ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.Mem0]
       refine sat_sepExists.2 ⟨l, ?_⟩
@@ -117,15 +116,21 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaEk.r_fr {k0 : Nat}
       rw [← hbp]
       simp only [hS', hB']
       xsep hm
-    try omega
+    try lia
   ·
     have hcvk := ConLecheX86.Hand.Prove.F7.WhnfCoreUaEk.cvk_at hk
+    rename_i hcv
+    have hw0 : ConLecheX86.F2.Prove.Kept.cvalRead y.x.img.us hd = 0 := by
+      rw [hz13] at hcv
+      show (y.x.img.us.getD (hd + 7) 0#32).toNat = 0
+      rw [hcv]; rfl
+    have hnone := ConLecheX86.Hand.Prove.F7.CvHit.cvHit_none (ConLecheX86.Hand.Prove.F7.CvHit.cvT9_withEnv hW) hrep hvhd hw0
     refine ConLecheX86.F2.Prove.F7.wpS_callK (KView.withEnv W)
       (F := ConLecheX86.Prove.F7.WhnfCore.Fr ra t y.a.d false l [] ∗ R) (by xtgt) hCV
       (⟨y.S, y.B, y.fe, y.x, y.σ, φc, y.e, y.lo, y.lim, ⟨hd⟩⟩ :
         KArgs (KView.withEnv W) ConLecheX86.Prove.F5c.CK)
-      ?hmem hS'.symm hB'.symm ?hregs hrep (by show φc ≤ fuelTop; omega) (by show φc ≤ fuelTop; omega) hslk
-      (by show y.lo.toNat + 80 + 8 ≤ s.regs.rsp.toBitVec.toNat; omega) hacc trivial hareaC halC
+      ?hmem hS'.symm hB'.symm ?hregs hrep (by show φc ≤ fuelTop; lia) (by show φc ≤ fuelTop; lia) hslk
+      (by show y.lo.toNat + 80 + 8 ≤ s.regs.rsp.toBitVec.toNat; lia) hacc trivial hareaC halC
       (by first | rfl | exact hdf) ?hret ?hend
     case hmem =>
       simp only [ConLecheX86.F2.Prove.F7.KAt, ConLecheX86.Prove.F7.WhnfCore.Fr, LocCells, KCells, StoreCells2, KnotWords, LimitCell,
@@ -150,13 +155,13 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaEk.r_fr {k0 : Nat}
       · exact ⟨hEnt, ⟨by rw [pk_nil]; exact hsp, hbp, h14, h15, by first | rfl | exact hdf,
           by first | exact hkept | exact Kept.intro⟩, hbx, hrax1.1, hr12,
           ConLecheX86.F2.Prove.F7.UnfoldDef.numArgsS_ext hext1 _ hnum, LiveE.ext hext1 hlive,
-          fun args r σ2 ha hm2 => ConLecheX86.F2.Prove.F7.UnfoldWhnf.uf_some hfn hvhd hfv hl hres1 ha hm2,
+          fun args r σ2 ha hm2 => ConLecheX86.F2.Prove.F7.UnfoldWhnf.uf_some hfn hvhd hfv hl (askConst_miss hnone hres1) ha hm2,
           ⟨hrep1, hgeom1, hext1, hpk1, Nat.le_trans hφ1' hφc⟩, KAcc.of_geom hacc hgeom1, hrax1.2⟩
       · simp only [ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.Mem0]
         refine sat_sepExists.2 ⟨l, ?_⟩
         simp only [ConLecheX86.F2.Prove.F7.KAt] at hm
         rw [show s.regs.rsp.toBitVec = pk t [] by rw [pk_nil]; exact hsp] at hm
         xsep hm
-      try omega
+      try lia
 
 end ConLecheX86.F2.Prove.F7.WhnfCore

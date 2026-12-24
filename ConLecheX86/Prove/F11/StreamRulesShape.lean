@@ -90,7 +90,7 @@ def rsC : Contract Args where
 omit [XHost] in
 theorem rules_join (b : BitVec 64) (ws : List (BitVec 64)) (j : Nat) (h : 2 * j ≤ ws.length) :
     ((b ↦₆₄ᵣ* ws.take (2 * j)) ∗ ((b + BitVec.ofNat 64 (16 * j)) ↦₆₄ᵣ* ws.drop (2 * j))) = (b ↦₆₄ᵣ* ws) := by
-  rw [wordsRO_split b ws (2 * j), List.length_take, Nat.min_eq_left h, show 8 * (2 * j) = 16 * j by omega]
+  rw [wordsRO_split b ws (2 * j), List.length_take, Nat.min_eq_left h, show 8 * (2 * j) = 16 * j by lia]
 
 omit [XHost] in
 theorem rules_step (b : BitVec 64) (ws : List (BitVec 64)) (j : Nat) (h : 2 * j + 2 ≤ ws.length) :
@@ -99,13 +99,13 @@ theorem rules_step (b : BitVec 64) (ws : List (BitVec 64)) (j : Nat) (h : 2 * j 
         ((b + BitVec.ofNat 64 (16 * j) + 16#64) ↦₆₄ᵣ* ws.drop (2 * (j + 1)))) := by
   have e : b + BitVec.ofNat 64 (16 * j) + 16#64 = b + BitVec.ofNat 64 (16 * (j + 1)) := by
     rw [BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
-  rw [e, rules_join b ws j (by omega), rules_join b ws (j + 1) (by omega)]
+    lia
+  rw [e, rules_join b ws j (by lia), rules_join b ws (j + 1) (by lia)]
 
 omit [XHost] in
 theorem cs_join (b : BitVec 64) (ws : List (BitVec 64)) (j : Nat) (h : 3 * j ≤ ws.length) :
     ((b ↦₆₄ᵣ* ws.take (3 * j)) ∗ ((b + BitVec.ofNat 64 (24 * j)) ↦₆₄ᵣ* ws.drop (3 * j))) = (b ↦₆₄ᵣ* ws) := by
-  rw [wordsRO_split b ws (3 * j), List.length_take, Nat.min_eq_left h, show 8 * (3 * j) = 24 * j by omega]
+  rw [wordsRO_split b ws (3 * j), List.length_take, Nat.min_eq_left h, show 8 * (3 * j) = 24 * j by lia]
 
 omit [XHost] in
 theorem cs_step (b : BitVec 64) (ws : List (BitVec 64)) (j : Nat) (h : 3 * j + 3 ≤ ws.length) :
@@ -114,8 +114,8 @@ theorem cs_step (b : BitVec 64) (ws : List (BitVec 64)) (j : Nat) (h : 3 * j + 3
         ((b + BitVec.ofNat 64 (24 * j) + 24#64) ↦₆₄ᵣ* ws.drop (3 * (j + 1)))) := by
   have e : b + BitVec.ofNat 64 (24 * j) + 24#64 = b + BitVec.ofNat 64 (24 * (j + 1)) := by
     rw [BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
-  rw [e, cs_join b ws j (by omega), cs_join b ws (j + 1) (by omega)]
+    lia
+  rw [e, cs_join b ws j (by lia), cs_join b ws (j + 1) (by lia)]
 
 omit [XHost] in
 /-- At a give-up: the handed memory is any heap, the caller's frame `R` unchanged. -/
@@ -170,7 +170,7 @@ theorem sr_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData}
       (((x.a ↦₆₄ᵣ* x.e) ∗ (x.m ↦₆₄ᵣ* x.tw) ∗ (rsRules x.e ↦₆₄ᵣ* x.rw) ∗ (tmCtorsS x.tw ↦₆₄ᵣ* x.cw)) ∗ R)) :
     rsC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [rsC, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   exact SepProp.Satisfies.mono
     (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.entails_refl _)) hm
@@ -181,14 +181,14 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, hcx0, hcxle, hlen, hdx, hr8, ⟨hrwl, hrw⟩, ⟨hcwl, hcw⟩, hdone, hrr, hrc,
     hrS⟩ := hpre
-  have hjlt : jOf x s < x.rc.rules.length := by simp only [jOf]; omega
-  have hjlt' : jOf x s < x.M.ctors.length := by omega
+  have hjlt : jOf x s < x.rc.rules.length := by simp only [jOf]; lia
+  have hjlt' : jOf x s < x.M.ctors.length := by lia
   have hrdx : RdOK s.regs.rdx.toBitVec (8 * (x.rw.drop (2 * jOf x s)).length) := by
-    rw [hdx, List.length_drop]; exact hrr.sub _ _ (by omega)
+    rw [hdx, List.length_drop]; exact hrr.sub _ _ (by lia)
   have hr8' : RdOK s.regs.r8.toBitVec (8 * (x.cw.drop (3 * jOf x s)).length) := by
-    rw [hr8, List.length_drop]; exact hrc.sub _ _ (by omega)
-  have hlr : 2 ≤ (x.rw.drop (2 * jOf x s)).length := by simp only [List.length_drop]; omega
-  have hlc : 3 ≤ (x.cw.drop (3 * jOf x s)).length := by simp only [List.length_drop]; omega
+    rw [hr8, List.length_drop]; exact hrc.sub _ _ (by lia)
+  have hlr : 2 ≤ (x.rw.drop (2 * jOf x s)).length := by simp only [List.length_drop]; lia
+  have hlc : 3 ≤ (x.cw.drop (3 * jOf x s)).length := by simp only [List.length_drop]; lia
   have hv1 : (BitVec.setWidth 32 ((x.rw.drop (2 * jOf x s)).getD 0 0#64 >>> 0)).toNat =
       (x.rc.rules[jOf x s]).ctor := by
     rw [BitVec.ushiftRight_zero, getD_drop', Nat.add_zero]; exact (hrw _ hjlt).1
@@ -203,10 +203,10 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
     rw [BitVec.ushiftRight_zero, getD_drop']; exact (hcw _ hjlt').2
   have hcx1 : (s.regs.rcx.toBitVec - 1#64).toNat = s.regs.rcx.toBitVec.toNat - 1 := by
     have := s.regs.rcx.toBitVec.isLt
-    rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
-  have hjs : x.rc.rules.length - (s.regs.rcx.toBitVec.toNat - 1) = jOf x s + 1 := by simp only [jOf]; omega
-  have h2 : 2 * jOf x s + 2 ≤ x.rw.length := by omega
-  have h3 : 3 * jOf x s + 3 ≤ x.cw.length := by omega
+    rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; lia
+  have hjs : x.rc.rules.length - (s.regs.rcx.toBitVec.toNat - 1) = jOf x s + 1 := by simp only [jOf]; lia
+  have h2 : 2 * jOf x s + 2 ≤ x.rw.length := by lia
+  have h3 : 3 * jOf x s + 3 ≤ x.cw.length := by lia
   xrun hk
   ·
     xend
@@ -232,12 +232,12 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
       · have := congrArg BitVec.toNat e2; rw [hv2, hv4] at this; exact this
     xcut .loop
     · simp only [LoopRegs, jOf, hcx1, hjs]
-      refine ⟨hsp, hsaved, hdf, hkept, by rw [hcx1] at hpos; exact hpos, by omega, hlen, ?_, ?_, ⟨hrwl, hrw⟩,
+      refine ⟨hsp, hsaved, hdf, hkept, by rw [hcx1] at hpos; exact hpos, by lia, hlen, ?_, ?_, ⟨hrwl, hrw⟩,
         ⟨hcwl, hcw⟩, ?_, hrr, hrc, hrS⟩
       · rw [hdx, BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
-        simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+        simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
       · rw [hr8, BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
-        simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+        simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
       · intro i hi hi' hij
         rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hij) with h | h
         · exact hdone i hi hi' h
@@ -246,7 +246,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
       rw [hdx, hr8, ← rules_step _ _ _ h2, ← cs_step _ _ _ h3]
       rw [hdx, hr8] at hm
       exact hm
-    · rw [hcx1]; omega
+    · rw [hcx1]; lia
   ·
     have e1 : BitVec.setWidth 32 ((List.drop (2 * jOf x s) x.rw).getD 0 0#64 >>> 0) =
         BitVec.setWidth 32 ((List.drop (3 * jOf x s) x.cw).getD 0 0#64 >>> 0) := by assumption
@@ -255,20 +255,20 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
     have hz : s.regs.rcx.toBitVec - 1#64 = 0#64 := by assumption
     have hj1 : jOf x s + 1 = x.rc.rules.length := by
       have h0 : (s.regs.rcx.toBitVec - 1#64).toNat = 0 := by rw [hz]; rfl
-      rw [hcx1] at h0; simp only [jOf]; omega
+      rw [hcx1] at h0; simp only [jOf]; lia
     have hpj : (x.rc.rules[jOf x s]).ctor = (x.M.ctors[jOf x s]).1.name ∧
         (x.rc.rules[jOf x s]).nfields = (x.M.ctors[jOf x s]).2 := by
       constructor
       · have := congrArg BitVec.toNat e1; rw [hv1, hv3] at this; exact this
       · have := congrArg BitVec.toNat e2; rw [hv2, hv4] at this; exact this
     xend
-    rw [hdx, rules_join _ _ _ (by omega), hr8, cs_join _ _ _ (by omega)] at hm
+    rw [hdx, rules_join _ _ _ (by lia), hr8, cs_join _ _ _ (by lia)] at hm
     rw [hsp] at hm
     refine sr_ret (by rw [hsp]) hdf hsaved hkept ?_ hm
     refine shapeOK_of hlen (fun i hi hi' => ?_)
     rcases Nat.lt_or_ge i (jOf x s) with h | h
     · exact hdone i hi hi' h
-    · have e : i = jOf x s := by omega
+    · have e : i = jOf x s := by lia
       subst e; exact hpj
 
 set_option maxHeartbeats 2000000 in
@@ -284,7 +284,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
   have htl8 : x.tw.length = 8 := htl
   have hn32 : x.rc.rules.length < 2 ^ 32 := by rw [← hNR]; exact BitVec.isLt _
   have hcx : (BitVec.setWidth 64 (BitVec.setWidth 32 (x.e.getD 2 0#64 >>> 32))).toNat = x.rc.rules.length := by
-    rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by omega)]; exact hNR
+    rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by lia)]; exact hNR
   xrun hk
   ·
     xend
@@ -326,14 +326,14 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
     xend
     rw [hdi, hsi, hsp] at hm
     refine sr_ret (by rw [hsp]) hdf hsaved hkept ?_ hm
-    exact shapeOK_of hlen (fun i hi _ => absurd hi (by omega))
+    exact shapeOK_of hlen (fun i hi _ => absurd hi (by lia))
 
 /-- **`ib_stream_rules_shape` meets its contract** on every host that holds the file's code, at every placement
 `k`. -/
 theorem rules_shape_meets_code {k : Nat} (hk : XInfixAt code k) :
     rsC.Meets 0 (Kraken.Labels.label! "ib_stream_rules_shape") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label
     (fun | .entry => r_entry hk x R ra t | .loop => r_loop hk x R ra t)

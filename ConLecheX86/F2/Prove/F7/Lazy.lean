@@ -440,7 +440,7 @@ theorem headZ_cleared {σ : RState} {a : Handle} {sl : List (BitVec 64)} {i : Na
   | cons v rest ih =>
     cases i with
     | zero => rfl
-    | succ j => exact ih (i := j) (by simp only [List.length_cons] at hi; omega)
+    | succ j => exact ih (i := j) (by simp only [List.length_cons] at hi; lia)
 
 def ResIn (v : LazyStepH) (φc : Nat) (y : KArgs V HHD) (sl : List (BitVec 64)) (s : MachineData) : Prop :=
   match v with
@@ -729,7 +729,7 @@ theorem oh_zero {o : Option Handle} {σ : RState} {img : StoreImg2} (hok : Store
     have := span_of_viewE hok hv
     rw [hz] at h1
     have : (0#64 : BitVec 64).toNat = 0 := rfl
-    omega
+    lia
 
 omit [XHost] in
 /-- An optional handle answer that `testq %rax, %rax` finds nonzero is a live handle. -/

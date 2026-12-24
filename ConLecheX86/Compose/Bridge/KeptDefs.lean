@@ -5,6 +5,7 @@ import ConLecheX86.Prove.Kept.ResWalkDefs
 import ConLecheX86.Prove.View.RBitsDef
 import ConLecheX86.Prove.Kept.LocRelSteps
 import ConLecheX86.Hand.Kept.FrHome
+import ConLecheX86.Hand.Prove.F0.X2Layout
 
 open Kraken.X64
 
@@ -82,7 +83,7 @@ def StorePut (st st' : Store) (img img' : StoreImg) : Prop :=
 
 def PutStep (σ σ' : RState) (img img' : StoreImg) : Prop :=
   StorePut σ.store σ'.store img img' ∧
-    σ' = { σ with store := σ'.store, t1 := σ'.t1, t2 := σ'.t2, xrec := σ'.xrec, pair := σ'.pair,
+    σ' = { σ with store := σ'.store, t1 := σ'.t1, t2 := σ'.t2, xrec := σ'.xrec, xrec2 := σ'.xrec2, pair := σ'.pair,
                   pup := σ'.pup, pair2 := σ'.pair2, pair2At := σ'.pair2At, loc := σ'.loc }
 
 /-! ## What the view must give -/
@@ -115,13 +116,13 @@ structure KeptKRel [XHost] (V : KView) where
   llive : ∀ {fe img k σ}, V.keptOK fe img k σ → LocLive σ
   /-- the X-map's, the PAIR's and T15's areas may be written -/
   acc : ∀ {S B k}, V.keptAcc S B k →
-    WrOK (xi k).mbase (8 * (xi k).slots.length) ∧ WrOK (xi k).rbase (8 * (xi k).recs.length) ∧
+    WrOK (xi k).mbase (8 * (xi k).slots.length) ∧ (WrOK (xi k).rbase (8 * (xi k).recs.length) ∧ WrOK (xi k).base2 ConLecheX86.F2.Prove.Kept.SecondX.x2Bytes) ∧
       WrOK (pi k).base (8 * (pi k).ws.length) ∧ WrOK (hi k).base (8 * (hi k).ws.length) ∧ WrOK (li k).base (8 * (li k).ws.length)
   rbase : ∀ {fe img k σ}, V.keptOK fe img k σ → ConLecheX86.Prove.View.RBase σ.store fe
   back : ∀ {fe img img' k σ σ'} {t : XImg} {p : PairImg} {h : ConLecheX86.F2.Prove.Kept.PairHome.HImg} {l : LImg}, V.keptOK fe img k σ → StoreImgOK σ.store img →
     PutStep σ σ' img img' → KRel σ' img'.ws t p h → LocRel σ' l → MemoLive σ' → LocLive σ' →
     ConLecheX86.Prove.View.RBase σ'.store fe →
-    t.mbase = (xi k).mbase → t.slots.length = (xi k).slots.length → t.rbase = (xi k).rbase →
+    t.mbase = (xi k).mbase → t.slots.length = (xi k).slots.length → (t.rbase, t.base2) = ((xi k).rbase, (xi k).base2) →
     t.recs.length = (xi k).recs.length → p.base = (pi k).base → p.ws.length = (pi k).ws.length → h.base = (hi k).base → h.ws.length = (hi k).ws.length → h.num + fe.ovl.length ≤ ConLecheX86.Hand.Kept.FrHome.NUM_LIMIT + C_OVL →
     l.base = (li k).base → l.ws.length = (li k).ws.length →
     ∃ k', V.keptOK fe img' k' σ' ∧ V.keptGeom k k' ∧ xi k' = t ∧ pi k' = p ∧ hi k' = h ∧ li k' = l ∧

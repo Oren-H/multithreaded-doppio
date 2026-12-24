@@ -130,7 +130,7 @@ theorem list_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.
     rw [← hinv.rep.off_len]; exact (List.getElem?_eq_some_iff.mp hgo).1
   have hmono : x.e.off.Pairwise (· < ·) := hinv.off ▸ hinv.rep.off_mono
   have hwf0 : x.st.WF2 := hinv.scratch.1
-  have hlenL : vs.length = c.cv.lps.length := by have := hpl.length_eq; simp at this; omega
+  have hlenL : vs.length = c.cv.lps.length := by have := hpl.length_eq; simp at this; lia
   have hlps : (rowT gh.rho c).cv.lps = c.cv.lps := by simp [rowT]
   have hnmT : (rowT gh.rho c).cv.name = c.cv.name := by simp [rowT]
   have htyT : (rowT gh.rho c).cv.type = gh.rho c.cv.type := by simp [rowT]
@@ -143,17 +143,17 @@ theorem list_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.
       gh.i + 6 ≤ lpsOff gh ∧ lpsOff gh + listWords c.cv.lps.length ≤ gh.i + crecSize gh.e.ews gh.i := by
     intro hne
     rcases hIT with h | ⟨h, _⟩ | h
-    · unfold listWords at h; omega
+    · unfold listWords at h; lia
     · exact absurd h (hne0 hne)
     · exact h
   have hj : lpsJ gh + vs.length ≤ 2 * gh.e.ews.length := by
     have h1 := hLA.1; have h2 := hinv.rep.et_le
-    simp only [lpsJ, listWords] at h1 ⊢; omega
+    simp only [lpsJ, listWords] at h1 ⊢; lia
   have hwo : ∀ q, q < lpsOff gh ∨ lpsOff gh + listWords c.cv.lps.length ≤ q →
       (setHalves gh.e.ews (lpsJ gh) vs).getD q 0 = gh.e.ews.getD q 0 := by
     intro q hq
     refine getD_setHalves_out _ _ _ hj q ?_
-    simp only [lpsJ, listWords] at hq ⊢; omega
+    simp only [lpsJ, listWords] at hq ⊢; lia
   have hall : c.cv.lps = [] → ∀ q, (setHalves gh.e.ews (lpsJ gh) vs).getD q 0 = gh.e.ews.getD q 0 := by
     intro he q
     have hv0 : vs = [] := List.eq_nil_of_length_eq_zero (by simp [hlenL, he])
@@ -166,12 +166,12 @@ theorem list_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.
     · exact hall he q
     · exact hwo q (hq he)
   have hhdr : ∀ d, d < 6 → (setHalves gh.e.ews (lpsJ gh) vs).getD (gh.i + d) 0 = gh.e.ews.getD (gh.i + d) 0 :=
-    fun d hd => hwo' _ (fun hne => Or.inl (by have := h6p hne; omega))
+    fun d hd => hwo' _ (fun hne => Or.inl (by have := h6p hne; lia))
   have hkr : ∀ q, KRuns gh.e.ews gh.i (rowT gh.rho c) q →
       (setHalves gh.e.ews (lpsJ gh) vs).getD q 0 = gh.e.ews.getD q 0 := by
     intro q hq
     by_cases hL0 : c.cv.lps.length = 0
-    · have hv0 : vs = [] := List.eq_nil_of_length_eq_zero (by omega)
+    · have hv0 : vs = [] := List.eq_nil_of_length_eq_zero (by lia)
       subst hv0
       exact ConLecheX86.Prove.Cap16.TopCrec.setHalves_nil_getD _ _ (by simpa using hj) q
     · have hne : c.cv.lps ≠ [] := fun he => hL0 (by simp [he])
@@ -180,9 +180,9 @@ theorem list_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.
       rw [hlps] at this
       exact hwo q this
   have ka : KAgree gh.e.ews (setHalves gh.e.ews (lpsJ gh) vs) gh.i (rowT gh.rho c) := by
-    have w0 := hhdr 0 (by omega)
+    have w0 := hhdr 0 (by lia)
     simp only [Nat.add_zero] at w0
-    exact ConLecheX86.Prove.Cap16.EnvFrame.KAgree.of_out w0 (by rw [hhdr 2 (by omega)]) (hhdr 3 (by omega)) (hhdr 4 (by omega)) (hhdr 5 (by omega))
+    exact ConLecheX86.Prove.Cap16.EnvFrame.KAgree.of_out w0 (by rw [hhdr 2 (by lia)]) (hhdr 3 (by lia)) (hhdr 4 (by lia)) (hhdr 5 (by lia))
       hkr
   have hlvc : ∀ h ∈ c.cv.lps, x.sb ≤ h → (x.st.node? h).isSome :=
     fun h hh hge => (hb.live k0 c hc h (ConLecheX86.Prove.Cap16.TopCrec.lps_mem_hs c hh) hge).2
@@ -208,25 +208,25 @@ theorem list_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.
     obtain ⟨h0, h1, h2, h3, h4⟩ := hcrec
     refine ⟨h0, ?_, ?_, ?_, ?_⟩
     · show fld ((setHalves gh.e.ews (lpsJ gh) vs).getD (gh.i + 1) 0) 0 32 = (mapCv (rhoL gh c vs) c).cv.name
-      rw [hhdr 1 (by omega), cv_mapCv]
+      rw [hhdr 1 (by lia), cv_mapCv]
       simp only [CValH.mapH]
       rw [hnm, ← hnmT]; exact h1
     · show ListAt (setHalves gh.e.ews (lpsJ gh) vs) gh.e.et
         (fld ((setHalves gh.e.ews (lpsJ gh) vs).getD (gh.i + 1) 0) 32 32) (mapCv (rhoL gh c vs) c).cv.lps
-      rw [hhdr 1 (by omega), cv_mapCv]
+      rw [hhdr 1 (by lia), cv_mapCv]
       show ListAt (setHalves gh.e.ews (lpsJ gh) vs) gh.e.et (lpsOff gh) (c.cv.lps.map (rhoL gh c vs))
       rw [hmapL]
       refine ⟨?_, ?_, ?_⟩
       · rw [List.length_map, hlenL]; exact hLA.1
       · rw [List.length_map, hlenL, ConLecheX86.Prove.Cap16.TopCrec.u32At_halves,
-          halves_getD_out _ _ _ hj _ (by simp only [lpsJ]; omega), ← ConLecheX86.Prove.Cap16.TopCrec.u32At_halves]
+          halves_getD_out _ _ _ hj _ (by simp only [lpsJ]; lia), ← ConLecheX86.Prove.Cap16.TopCrec.u32At_halves]
         exact hLA.2.1
       · intro i hi
         have hi' : i < vs.length := by simpa using hi
-        rw [ConLecheX86.Prove.Cap16.TopCrec.u32At_halves, show 2 * lpsOff gh + (i + 1) = lpsJ gh + i by simp only [lpsJ]; omega,
+        rw [ConLecheX86.Prove.Cap16.TopCrec.u32At_halves, show 2 * lpsOff gh + (i + 1) = lpsJ gh + i by simp only [lpsJ]; lia,
           halves_getD_in _ _ _ hj i hi', List.getElem_map, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi', Option.getD_some]
     · show fld ((setHalves gh.e.ews (lpsJ gh) vs).getD (gh.i + 2) 0) 0 32 = (mapCv (rhoL gh c vs) c).cv.type
-      rw [hhdr 2 (by omega), cv_mapCv]
+      rw [hhdr 2 (by lia), cv_mapCv]
       simp only [CValH.mapH]
       rw [hty, ← htyT]; exact h3
     · show KindAt (setHalves gh.e.ews (lpsJ gh) vs) gh.e.et gh.i (mapCv (rhoL gh c vs) c)
@@ -235,7 +235,7 @@ theorem list_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.
       rw [ConLecheX86.Prove.Cap16.TopCrec.kindAt_rowT] at this; exact this
   have htl0 : TailsIn (setHalves gh.e.ews (lpsJ gh) vs) gh.i (mapCv (rhoL gh c vs) c) := by
     refine ⟨by rw [ka.size_eq]; exact htl.1, ?_, ?_, ?_⟩
-    · rw [hhdr 1 (by omega), cv_mapCv]
+    · rw [hhdr 1 (by lia), cv_mapCv]
       show InTile (setHalves gh.e.ews (lpsJ gh) vs) gh.i (lpsOff gh) (listWords (c.cv.lps.map (rhoL gh c vs)).length)
       rw [List.length_map]
       unfold InTile; rw [ka.size_eq]; exact hIT
@@ -243,15 +243,15 @@ theorem list_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.
       have := ConLecheX86.Prove.Cap16.EnvFrame.KTails.kframe htl.2.2.1 ka
       rw [ConLecheX86.Prove.Cap16.TopCrec.kTails_rowT] at this; exact this
     · unfold TailsApart
-      rw [ConLecheX86.Prove.Cap16.TopCrec.tailRuns_mapCv, ← tailRuns_rowT _ _ gh.rho c, tailRuns_kframe ka (by rw [hhdr 1 (by omega)])]
+      rw [ConLecheX86.Prove.Cap16.TopCrec.tailRuns_mapCv, ← tailRuns_rowT _ _ gh.rho c, tailRuns_kframe ka (by rw [hhdr 1 (by lia)])]
       exact htl.2.2.2
   have hr1 : EnvRep st' ⟨gh.V, [], x.fe.wk⟩ img' gh.e :=
     ConLecheX86.F2.Prove.Env.EnvRep.of_step hinv.imgok hinv.rep hext hdecl' hgr' hnw'
   have hw0 : WAgree gh.e.ews (setHalves gh.e.ews (lpsJ gh) vs) 0 1 :=
-    fun q h1 h2 => hwo' q (fun hne => Or.inl (by have := h6p hne; omega))
+    fun q h1 h2 => hwo' q (fun hne => Or.inl (by have := h6p hne; lia))
   have hout : ∀ q, q < gh.i ∨ gh.i + crecSize gh.e.ews gh.i ≤ q →
       (setHalves gh.e.ews (lpsJ gh) vs).getD q 0 = gh.e.ews.getD q 0 :=
-    fun q hq => hwo' q (fun hne => by have := h6p hne; omega)
+    fun q hq => hwo' q (fun hne => by have := h6p hne; lia)
   have htails : ∀ k c'' o, gh.V.consts[k]? = some c'' → gh.e.off[k]? = some o → k ≠ k0 →
       TailsIn gh.e.ews o c'' :=
     fun k c'' o hc'' ho'' _ => hinv.tails k c'' o hc'' (by rw [← hinv.off]; exact ho'')
@@ -293,7 +293,7 @@ theorem list_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.
         gh.e.ews.getD (c5Of gh.e.ews gh.i) 0 := by
       apply ka.runs
       rw [ConLecheX86.Prove.Cap16.TopCrec.kRuns_rowT]
-      exact Or.inr (Or.inr ⟨h5, Nat.le_refl _, by unfold tableWords; omega⟩)
+      exact Or.inr (Or.inr ⟨h5, Nat.le_refl _, by unfold tableWords; lia⟩)
     rw [wc]
     exact hr1.tables_in k0 _ gh.i hrow hgo h4 h5
   have hlaid0 : ConLecheX86.Prove.Env.Laid.LaidOut (setHalves gh.e.ews (lpsJ gh) vs) gh.i
@@ -355,7 +355,7 @@ theorem list_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.
   ·
     intro k o hoff hlt
     have hlt' : o < gh.i := hlt
-    have hne : k ≠ k0 := fun e => by subst e; rw [ho] at hoff; have := Option.some.inj hoff; omega
+    have hne : k ≠ k0 := fun e => by subst e; rw [ho] at hoff; have := Option.some.inj hoff; lia
     show (gList x gh k0 c st' img' vi' vs).V.consts[k]? = _
     rw [hrowne k hne, hinv.view_below k o hoff hlt']
     cases hck : x.fe.base.consts[k]? with
@@ -372,7 +372,7 @@ theorem list_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.
   ·
     intro k o hoff hlt
     have hlt' : gh.i < o := hlt
-    have hne : k ≠ k0 := fun e => by subst e; rw [ho] at hoff; have := Option.some.inj hoff; omega
+    have hne : k ≠ k0 := fun e => by subst e; rw [ho] at hoff; have := Option.some.inj hoff; lia
     show (gList x gh k0 c st' img' vi' vs).V.consts[k]? = _
     rw [hrowne k hne]; exact hinv.view_above k o hoff hlt'
   ·
@@ -388,13 +388,13 @@ theorem list_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.
     by_cases hoi : o = gh.i
     · subst hoi
       have hk3' : kindOf gh.e.ews gh.i = 3 := by rw [← ka.kind_eq]; exact hk3
-      rw [u32At_hi, hhdr 2 (by omega), ← u32At_hi]
+      rw [u32At_hi, hhdr 2 (by lia), ← u32At_hi]
       exact hinv.thm_low k gh.i hoff hk3'
     · obtain ⟨c'', hc''⟩ := hrowof k o hoff
       have h6 := (hinv.tails k c'' o hc'' hoff).1
       have hta := hother k o hoff hoi
       have hk3' : kindOf gh.e.ews o = 3 := by rw [← (kind_c5_frame hta h6).1]; exact hk3
-      rw [u32At_hi, hta.hdr h6 2 (by omega), ← u32At_hi]
+      rw [u32At_hi, hta.hdr h6 2 (by lia), ← u32At_hi]
       exact hinv.thm_low k o hoff hk3'
   ·
     show img'.limit = x.pl
@@ -406,7 +406,7 @@ theorem list_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.
     exact this
   ·
     show u32At (setHalves gh.e.ews (lpsJ gh) vs) 0 0 = 0
-    rw [u32At_00, hwo' 0 (fun hne => Or.inl (by have := h6p hne; omega)), ← u32At_00]
+    rw [u32At_00, hwo' 0 (fun hne => Or.inl (by have := h6p hne; lia)), ← u32At_00]
     exact hinv.word0
   ·
     intro k c'' o hc'' hoff
@@ -450,7 +450,7 @@ theorem list_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.
     intro k c'' o hc'' hoff hlt h4 h5
     have hlt' : o < gh.i := hlt
     have hoff' : gh.e.off[k]? = some o := by rw [hinv.off]; exact hoff
-    have hoi : o ≠ gh.i := by omega
+    have hoi : o ≠ gh.i := by lia
     have hrk : gh.V.consts[k]? = some (c''.mapH gh.rho) := by rw [hinv.view_below k o hoff hlt', hc'']; rfl
     have hT := TabRow.frame (hinv.tab_below k c'' o hc'' hoff hlt' h4 h5) (hinv.rep.crec k _ o hrk hoff')
       (hinv.tails k _ o hrk hoff) (hother k o hoff hoi) (hinv.tails k _ o hrk hoff).1
@@ -486,7 +486,7 @@ theorem list_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.
     intro k c'' o hc'' hoff hlt h4 h5
     have hlt' : gh.i < o := hlt
     have hoff' : gh.e.off[k]? = some o := by rw [hinv.off]; exact hoff
-    have hoi : o ≠ gh.i := by omega
+    have hoi : o ≠ gh.i := by lia
     have hrk : gh.V.consts[k]? = some c'' := by rw [hinv.view_above k o hoff hlt', hc'']
     show TabRow (setHalves gh.e.ews (lpsJ gh) vs) o c'' (entryTab x o c'')
     exact TabRow.frame (hinv.tab_above k c'' o hc'' hoff hlt' h4 h5) (hinv.rep.crec k _ o hrk hoff')

@@ -59,21 +59,21 @@ theorem split40 (r : BitVec 64) {dd : Nat} (h40 : 40 ≤ dd) (hd : dd < 2 ^ 64) 
     memRegion (r - BitVec.ofNat 64 dd) dd =
       memRegion (r - 8#64) 8 ∗ (memRegion (r - 16#64) 8 ∗ (memRegion (r - 24#64) 8 ∗ (memRegion (r - 32#64) 8 ∗
         (memRegion (r - 40#64) 8 ∗ memRegion (r - BitVec.ofNat 64 dd) (dd - 40))))) := by
-  rw [region_top_split (n := 8) (by omega) hd, show r - BitVec.ofNat 64 8 = r - 8#64 from rfl,
-    region_top_split (r := r - 8#64) (n := 8) (by omega) (by omega),
-    show r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 by bv_omega,
-    region_top_split (r := r - 16#64) (n := 8) (by omega) (by omega),
-    show r - 16#64 - BitVec.ofNat 64 8 = r - 24#64 by bv_omega,
-    region_top_split (r := r - 24#64) (n := 8) (by omega) (by omega),
-    show r - 24#64 - BitVec.ofNat 64 8 = r - 32#64 by bv_omega,
-    region_top_split (r := r - 32#64) (n := 8) (by omega) (by omega),
-    show r - 32#64 - BitVec.ofNat 64 8 = r - 40#64 by bv_omega]
+  rw [region_top_split (n := 8) (by lia) hd, show r - BitVec.ofNat 64 8 = r - 8#64 from rfl,
+    region_top_split (r := r - 8#64) (n := 8) (by lia) (by lia),
+    show r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    region_top_split (r := r - 16#64) (n := 8) (by lia) (by lia),
+    show r - 16#64 - BitVec.ofNat 64 8 = r - 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    region_top_split (r := r - 24#64) (n := 8) (by lia) (by lia),
+    show r - 24#64 - BitVec.ofNat 64 8 = r - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    region_top_split (r := r - 32#64) (n := 8) (by lia) (by lia),
+    show r - 32#64 - BitVec.ofNat 64 8 = r - 40#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   have e : r - 40#64 - BitVec.ofNat 64 (dd - 8 - 8 - 8 - 8 - 8) = r - BitVec.ofNat 64 dd := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
     have := r.isLt
-    omega
-  rw [e, show dd - 8 - 8 - 8 - 8 - 8 = dd - 40 by omega]
+    lia
+  rw [e, show dd - 8 - 8 - 8 - 8 - 8 = dd - 40 by lia]
 
 /-- The rest of a compound arm's reservation as the callee's return cell and reservation `dd - 48`. -/
 theorem split48 (r : BitVec 64) {dd : Nat} (h48 : 48 ≤ dd) (hd : dd < 2 ^ 64) :
@@ -83,9 +83,9 @@ theorem split48 (r : BitVec 64) {dd : Nat} (h48 : 48 ≤ dd) (hd : dd < 2 ^ 64) 
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
     have := r.isLt
-    omega
-  rw [ea, region_top_split (n := 8) (by omega) (by omega), show r - 40#64 - BitVec.ofNat 64 8 = r - 48#64 by bv_omega,
-    show dd - 40 - 8 = dd - 48 by omega]
+    lia
+  rw [ea, region_top_split (n := 8) (by lia) (by lia), show r - 40#64 - BitVec.ofNat 64 8 = r - 48#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show dd - 40 - 8 = dd - 48 by lia]
 
 /-- `Grow` composes. -/
 theorem grow_tr {a b c : StoreImg2} (h1 : Grow2 a b) (h2 : Grow2 b c) : Grow2 a c := ConLecheX86.Prove.Store.Grow2.comp h1 h2
@@ -97,7 +97,7 @@ theorem word_kept {st : Store} {img img' : StoreImg2} (hok : StoreImgOK2 st img)
   obtain ⟨ent, he, hn⟩ := entry_of_viewE hv
   have h2 := (hok.wf.span h ent he).2
   rw [hn] at h2
-  have h3 : h + j < h + (Node.e v).words := by omega
+  have h3 : h + j < h + (Node.e v).words := by lia
   exact hgr.old (h + j) (by rw [hok.top]; exact Nat.lt_of_lt_of_le h3 h2)
 
 theorem unit_kept {st : Store} {img img' : StoreImg2} (hok : StoreImgOK2 st img) (hgr : Grow2 img img') {h : Nat}
@@ -106,13 +106,13 @@ theorem unit_kept {st : Store} {img img' : StoreImg2} (hok : StoreImgOK2 st img)
   obtain ⟨ent, he, hn⟩ := entry_of_viewE hv
   have h2 := (hok.wf2.span h ent he).2
   rw [hn] at h2
-  have h3 : h + j < h + (Node.e v).units := by omega
+  have h3 : h + j < h + (Node.e v).units := by lia
   exact hgr.old (h + j) (by rw [hok.top]; exact Nat.lt_of_lt_of_le h3 h2)
 
 /-- The header word of a viewed node is kept by a grown image. -/
 theorem hdr_kept {st : Store} {img img' : StoreImg2} (hok : StoreImgOK2 st img) (hgr : Grow2 img img') {h : Nat}
     {v : NodeE} (hv : st.viewE? h = some v) : img'.us.getD h 0#32 = img.us.getD h 0#32 := by
-  have := word_kept hok hgr hv (j := 0) (by have := words_e_ge v; omega)
+  have := word_kept hok hgr hv (j := 0) (by have := words_e_ge v; lia)
   simpa using this
 
 /-- **The ghost state after a recursive visit** from the ghost state `g` (the post of `goC` at `RA.sub x g`). -/

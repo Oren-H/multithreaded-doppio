@@ -14,13 +14,13 @@ namespace ConLecheX86.Prove.F10.BiInit
 theorem dec_op (w : BitVec 64) : (BitVec.setWidth 32 (BitVec.setWidth 8 w)).toNat = (decStep w.toNat).op := by
   simp only [decStep, BitVec.toNat_setWidth]
   have := w.isLt
-  omega
+  lia
 
 theorem dec_dst (w : BitVec 64) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 16 (w >>> 8)))).toNat = (decStep w.toNat).dst := by
   simp only [decStep, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]
   have := w.isLt
-  omega
+  lia
 
 theorem dec_a (w : BitVec 64) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (w >>> 24) &&& 1048575#32)).toNat = (decStep w.toNat).a := by
@@ -28,12 +28,12 @@ theorem dec_a (w : BitVec 64) :
     BitVec.toNat_ofNat]
   rw [show (1048575 % 2 ^ 32 : Nat) = 2 ^ 20 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod]
   have := w.isLt
-  omega
+  lia
 
 theorem dec_b (w : BitVec 64) : (w >>> 44).toNat = (decStep w.toNat).b := by
   simp only [decStep, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]
   have := w.isLt
-  omega
+  lia
 
 theorem dec_dst_lt (w : BitVec 64) (h : (BitVec.setWidth 32 (BitVec.setWidth 16 (w >>> 8))).ult 4096#32 = true) :
     (decStep w.toNat).dst < cBIH := by
@@ -41,7 +41,7 @@ theorem dec_dst_lt (w : BitVec 64) (h : (BitVec.setWidth 32 (BitVec.setWidth 16 
   simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h ⊢
   show _ < 4096
   have := w.isLt
-  omega
+  lia
 
 /-! ## The stack at the return: the frame's six words are one region again -/
 
@@ -54,14 +54,14 @@ theorem stack_join (r a b c d : BitVec 64) :
       ((r + 24#64) ↦₆₄ c) ∗ ((r + 32#64) ↦₆₄ d)) ⊢ memRegion (r - 8#64) 48 := by
   show _ ⊢ memRegion (r - 8#64) (8 + (8 + (8 + (8 + (8 + 8)))))
   refine reg_cons (by decide) (entails_refl _) ?_
-  rw [show r - 8#64 + 8#64 = r by bv_omega]
+  rw [show r - 8#64 + 8#64 = r by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   refine reg_cons (by decide) (entails_refl _) ?_
   refine reg_cons (by decide) (pointsTo64_memRegion _ _) ?_
-  rw [show r + 8#64 + 8#64 = r + 16#64 by bv_omega]
+  rw [show r + 8#64 + 8#64 = r + 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   refine reg_cons (by decide) (pointsTo64_memRegion _ _) ?_
-  rw [show r + 16#64 + 8#64 = r + 24#64 by bv_omega]
+  rw [show r + 16#64 + 8#64 = r + 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   refine reg_cons (by decide) (pointsTo64_memRegion _ _) ?_
-  rw [show r + 24#64 + 8#64 = r + 32#64 by bv_omega]
+  rw [show r + 24#64 + 8#64 = r + 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   exact pointsTo64_memRegion _ _
 
 theorem z32' : (0#32 : BitVec 32) = 0 := rfl

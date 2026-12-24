@@ -35,7 +35,7 @@ theorem lpu2_below (hreg : U2Regions) :
     intro x R ra t hcall hargs hacc hstk
     have hr : ∀ i, (u2cuts x R ra t).Region (lpu2C.Outcome 0 x R ra t) i :=
       hreg x R ra t (lpu2Q_mono ih fun _ _ h => Nat.lt_of_lt_of_le h (Nat.le_of_lt_succ hargs.2))
-    have hmem := sysv_call_heap (by omega) hcall
+    have hmem := sysv_call_heap (by lia) hcall
     obtain ⟨hal, hdf, _⟩ := hcall
     exact (u2cuts x R ra t).runs_label hr .entry rfl
       ⟨rfl, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs.1, hacc, hal, hstk.ret (by decide)⟩ hmem

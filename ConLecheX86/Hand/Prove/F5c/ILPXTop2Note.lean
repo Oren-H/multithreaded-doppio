@@ -28,7 +28,7 @@ theorem r_npnote {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   obtain ⟨⟨hrsp, hrdi, hrsi, hrdx, hrcx, h12, h13, h14, h15, hdfs, hF, hl, hov0, hne⟩, hbp, hgot, hna, hbx⟩ := hpre
   obtain ⟨-, ⟨-, -, -, -, -, -, -, hov, -⟩, ⟨-, hlxacc, -⟩, -⟩ := id hF
   obtain ⟨hp, hnz, L, hL, hnL, hLn⟩ : LxPairs x ∧ ConLecheX86.Hand.Lx.LxName x t.regs.r11.toBitVec :=
-    (hov hov0).resolve_right (fun h0 => by obtain ⟨j, hj, -⟩ := hne; omega)
+    (hov hov0).resolve_right (fun h0 => by obtain ⟨j, hj, -⟩ := hne; lia)
   have hwr := pool_wr hlxacc
   have hS : x.lxb = s.regs.r14.toBitVec + ConLecheX86.Hand.Lx.oLxTab := by rw [h14]; exact hlxacc.2.2
   rw [← hbp] at hL
@@ -39,7 +39,7 @@ theorem r_npnote {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   rw [hii] at hi ho
   obtain ⟨hgot', hna'⟩ := na_note (i := i) (k := s.regs.rbp.toBitVec) (v := s.regs.rbx.toBitVec) hgot hna hL hp.2.2.2.2.1 hnL hLn hbx
   have hlenW : pws.length = 2097152 := hgot.2.1.1
-  have hjV : naOff + 2 * i + 1 < pws.length := by rw [hlenW]; simp only [naOff]; omega
+  have hjV : naOff + 2 * i + 1 < pws.length := by rw [hlenW]; simp only [naOff]; lia
   simp only [NpMem, ConLecheX86.Hand.Lx.PoolIntern.pm]
   rw [← h14]
   obtain ⟨pb, hpb⟩ : ∃ pb, poolBase x.lxb = pb := ⟨_, rfl⟩
@@ -52,12 +52,12 @@ theorem r_npnote {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   have heV := na_val_ea hS ho hi
   rw [hpb] at heK heV
   generalize naOff + 2 * i = J at heK heV hjV hgot' hna'
-  have hokK : WrOK (s.regs.r14.toBitVec + o + 335478784#64) 8 := WrOK.within hwr (by rw [heK]; simp only [poolBytes]; rw [hlenW] at hjV; omega)
+  have hokK : WrOK (s.regs.r14.toBitVec + o + 335478784#64) 8 := WrOK.within hwr (by rw [heK]; simp only [poolBytes]; rw [hlenW] at hjV; lia)
   have hwK := wrNa (P := (((s.regs.r14.toBitVec + 3632#64) ↦₆₄ x.lxb) ∗ (pb ↦₆₄* pws)) ∗ NpFrame V x R ra t) (F := ((s.regs.r14.toBitVec + 3632#64) ↦₆₄ x.lxb) ∗ NpFrame V x R ra t)
     (v := s.regs.rbp.toBitVec) (by xent) heK (Nat.lt_of_succ_lt hjV)
   xstep 1
   clear hokK hwK heK
-  have hokV : WrOK (s.regs.r14.toBitVec + o + 335478792#64) 8 := WrOK.within hwr (by rw [heV]; simp only [poolBytes]; rw [hlenW] at hjV; omega)
+  have hokV : WrOK (s.regs.r14.toBitVec + o + 335478792#64) 8 := WrOK.within hwr (by rw [heV]; simp only [poolBytes]; rw [hlenW] at hjV; lia)
   have hwV := wrNa (P := (pb ↦₆₄* pws.set J s.regs.rbp.toBitVec) ∗ (((s.regs.r14.toBitVec + 3632#64) ↦₆₄ x.lxb) ∗ NpFrame V x R ra t))
     (F := ((s.regs.r14.toBitVec + 3632#64) ↦₆₄ x.lxb) ∗ NpFrame V x R ra t)
     (v := s.regs.rbx.toBitVec) (entails_refl _) heV (by rw [List.length_set]; exact hjV)

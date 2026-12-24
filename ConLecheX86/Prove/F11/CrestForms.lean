@@ -80,10 +80,10 @@ theorem words32_memRegion : ∀ (vs : List (BitVec 32)) (a : BitVec 64), 4 * vs.
     rw [X86WP.Heap.pointsToWords32_nil, List.length_nil, Nat.mul_zero, memRegion_zero]
     exact SepProp.entails_refl _
   | v :: vs, a, h => by
-    rw [X86WP.Heap.pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by omega,
-      memRegion_split a 4 (4 * vs.length) (by simp only [List.length_cons] at h; omega)]
+    rw [X86WP.Heap.pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by lia,
+      memRegion_split a 4 (4 * vs.length) (by simp only [List.length_cons] at h; lia)]
     exact SepProp.sepConj_mono (pts32_memRegion a v)
-      (words32_memRegion vs (a + 4#64) (by simp only [List.length_cons] at h; omega))
+      (words32_memRegion vs (a + 4#64) (by simp only [List.length_cons] at h; lia))
 
 /-- Every 4-byte list is the little-endian bytes of one 32-bit word. -/
 theorem bytesW_W32_surj (bs : List (BitVec 8)) (hl : bs.length = 4) :
@@ -124,8 +124,8 @@ theorem memRegion_words32 : ∀ (n : Nat) (a : BitVec 64), 4 * n ≤ 2 ^ 64 →
     rw [X86WP.Heap.pointsToWords32_nil, sepConj_emp]
     exact Entails.pure_right_only rfl (SepProp.entails_refl _)
   | n + 1, a, h => by
-    rw [show 4 * (n + 1) = 4 + 4 * n by omega, memRegion_split a 4 (4 * n) (by omega), memRegion_four]
-    refine SepProp.entails_trans (sepConj_mono_right (memRegion_words32 n (a + BitVec.ofNat 64 4) (by omega))) ?_
+    rw [show 4 * (n + 1) = 4 + 4 * n by lia, memRegion_split a 4 (4 * n) (by lia), memRegion_four]
+    refine SepProp.entails_trans (sepConj_mono_right (memRegion_words32 n (a + BitVec.ofNat 64 4) (by lia))) ?_
     rw [sepExists_sepConj]
     refine sepExists_elim fun v => ?_
     rw [sepConj_sepExists]
@@ -168,20 +168,20 @@ theorem land_mask16 {n : Nat} (hn : n < 2 ^ 64) : n &&& (2 ^ 64 - 16) = n / 16 *
   simp only [Nat.testBit_and, Nat.testBit_shiftLeft, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one]
   by_cases h4 : 4 ≤ i
   · by_cases h64 : i < 64
-    · have e : 4 + (i - 4) = i := by omega
-      simp [h4, show i - 4 < 60 by omega, e]
+    · have e : 4 + (i - 4) = i := by lia
+      simp [h4, show i - 4 < 60 by lia, e]
     · have : n.testBit i = false :=
-        Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hn (Nat.pow_le_pow_right (by omega) (by omega)))
-      simp [this, h4, show ¬ i - 4 < 60 by omega]
+        Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hn (Nat.pow_le_pow_right (by lia) (by lia)))
+      simp [this, h4, show ¬ i - 4 < 60 by lia]
   · simp [h4]
 
 theorem bufSz_ge (k : Nat) : 4 * k ≤ bufSz k := by
-  unfold bufSz; omega
+  unfold bufSz; lia
 
 theorem bufSz_lt (k : Nat) : bufSz k < 4 * k + 16 := by
-  unfold bufSz; omega
+  unfold bufSz; lia
 
 theorem bufSz_mod (k : Nat) : bufSz k % 16 = 0 := by
-  unfold bufSz; omega
+  unfold bufSz; lia
 
 end ConLecheX86.Prove.F11.Crest

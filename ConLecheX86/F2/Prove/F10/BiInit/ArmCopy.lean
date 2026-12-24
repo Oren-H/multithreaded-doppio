@@ -31,10 +31,10 @@ theorem r_copy {k0 : Nat} (hk : XInfixAt code k0) {T : BiTabs} (x : Args T) (R :
   · rename_i hlt
     have hb : s.regs.rdi.toBitVec.toNat < c.hs.length := by
       rw [hhl]
-      have ha : (decStep (x.mws.getD k 0)).a < 2 ^ 20 := by simp only [decStep]; omega
+      have ha : (decStep (x.mws.getD k 0)).a < 2 ^ 20 := by simp only [decStep]; lia
       simp only [rg] at hdi
       simp only [BitVec.ult, BitVec.toNat_setWidth, decide_eq_true_eq] at hlt
-      rw [Nat.mod_eq_of_lt (by omega)] at hlt
+      rw [Nat.mod_eq_of_lt (by lia)] at hlt
       simpa using hlt
     xrun hk
     obtain ⟨h, hhs, hstep⟩ := copy_model hinv hkN hop
@@ -48,12 +48,12 @@ theorem r_copy {k0 : Nat} (hk : XInfixAt code k0) {T : BiTabs} (x : Args T) (R :
     · refine ⟨⟨hsp, hdf, hkept, h14, h15, hbx, h13, ?_⟩, hinv', hacc0, hal⟩
       show s.regs.r12.toBitVec + 1#64 = _
       rw [h12, ofNat_succ64]
-    · have ha20 : s.regs.rdi.toBitVec.toNat < 2 ^ 62 := by omega
-      have hb20 : s.regs.rbp.toBitVec.toNat < 2 ^ 62 := by omega
+    · have ha20 : s.regs.rdi.toBitVec.toNat < 2 ^ 62 := by lia
+      have hb20 : s.regs.rbp.toBitVec.toNat < 2 ^ 62 := by lia
       rw [idx4_eq _ _ ha20, idx4_eq _ _ hb20, hbp, hdi] at hm
       simp only [LoopMem, StackCells, BiCells, HCells, RoCells, stepsA, nstepsA, strlenA, strsA]
       xsep hm
-    · omega
+    · lia
   ·
     xrun hk
     xend

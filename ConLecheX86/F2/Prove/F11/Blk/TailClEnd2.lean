@@ -43,7 +43,7 @@ theorem clEnd_tfx {a : IArgs T RbA} {t s : MachineData} {ns : List Nat} {w : RbC
   have hacc0 := hpre.ent.2
   have hps := split_facts (a := a) (hargs0.2.2.1.1.2.2.2.2.1)
   have hra : IbRoomAcc a.S a.rt a.rl := hacc0.2.1
-  have hrt : a.rt.toNat ≤ (rt5 a).toNat := by have := hpre.fit; omega
+  have hrt : a.rt.toNat ≤ (rt5 a).toNat := by have := hpre.fit; lia
   exact
     {
       toFx := fx_entry hpre.toFx
@@ -79,7 +79,7 @@ theorem cvT0_some {bw : List (BitVec 64)} {top o : Nat} {block : List CInfoH}
     (h : F1.Decl.BlockAt bw top o block) (hnT : (bw.getD o 0#64).toNat % 2 ^ 16 ≠ 0) :
     ∃ cv, (RbCut.parts block).1[0]? = some cv := by
   have hl : (RbCut.parts block).1.length = (bw.getD o 0#64).toNat % 2 ^ 16 := (RbCut.parts_len h).1
-  exact ⟨_, List.getElem?_eq_getElem (by omega)⟩
+  exact ⟨_, List.getElem?_eq_getElem (by lia)⟩
 
 /-- **A node the store views is at a positive handle** (`Store.WF.span`: every entry lies in `[1, top)`), so
 the machine's `0` for "none" is never a live node. -/
@@ -124,7 +124,7 @@ theorem mSort_zero {s : σ} {ty : Handle} {nP nI0 : Nat}
     have h2 : q.2 = 0 := h0
     have h1 : 1 ≤ q.2 := hp
     simp only [Handle] at h1 h2
-    omega
+    lia
 
 /-- **`mSort` answers the sort** when the body's node is one: the `cmpb $3` arm of `rb20`. -/
 theorem mSort_sort {s : σ} {ty : Handle} {nP nI0 : Nat} {q : List Handle × Handle} {u : Handle}
@@ -233,7 +233,7 @@ theorem clEnd_z_pre {a : IArgs T RbA} {t s : MachineData} {ns : List Nat} {w : R
       cs := rfl
       sort := by
         show (hi32 (w.hdr.set 2 (X86WP.Heap.putW (w.hdr.getD 2 0#64) 4 Width.W32 v32)) 2).toNat = u
-        rw [hi32_setW w.hdr 2 v32 (by omega)]
+        rw [hi32_setW w.hdr 2 v32 (by lia)]
         exact hv32
       run := fun cv hcv => by
         have hcc : cv = cv0 := by rw [hcv0] at hcv; exact (Option.some.inj hcv).symm

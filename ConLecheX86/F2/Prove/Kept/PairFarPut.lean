@@ -41,9 +41,9 @@ theorem put_cells {h : HImg} {k : Key} {d : Nat} {r : Bool} {A K D N : BitVec 64
       (putW (((h.ws.set ((A - h.base).toNat / 8) K).set ((A + 8#64 - h.base).toNat / 8)
         (putW ((h.ws.set ((A - h.base).toNat / 8) K).getD ((A + 8#64 - h.base).toNat / 8) 0#64) ((A + 8#64 - h.base).toNat % 8) Width.W32 (BitVec.setWidth 32 D))).getD
         ((A + 12#64 - h.base).toNat / 8) 0#64) ((A + 12#64 - h.base).toNat % 8) Width.W32 (BitVec.setWidth 32 N)) = (h.write k d r room).ws := by
-  rw [off_at0 hA, off_at (o := 8) hA (by decide), off_at (o := 12) hA (by decide), show 16 * way hLg k d / 8 = 2 * way hLg k d by omega,
-    show (16 * way hLg k d + 8) / 8 = 2 * way hLg k d + 1 by omega, show (16 * way hLg k d + 12) / 8 = 2 * way hLg k d + 1 by omega,
-    show (16 * way hLg k d + 8) % 8 = 0 by omega, show (16 * way hLg k d + 12) % 8 = 4 by omega]
+  rw [off_at0 hA, off_at (o := 8) hA (by decide), off_at (o := 12) hA (by decide), show 16 * way hLg k d / 8 = 2 * way hLg k d by lia,
+    show (16 * way hLg k d + 8) / 8 = 2 * way hLg k d + 1 by lia, show (16 * way hLg k d + 12) / 8 = 2 * way hLg k d + 1 by lia,
+    show (16 * way hLg k d + 8) % 8 = 0 by lia, show (16 * way hLg k d + 12) % 8 = 4 by lia]
   show _ = (h.ws.set (2 * way hLg k d) (keyW k.1.1 k.1.2)).set (2 * way hLg k d + 1) (valW r k.2 h.num)
   generalize 2 * way hLg k d = i at hwl ⊢
   rw [hK, List.set_set, getD_same _ (by rw [List.length_set]; exact hwl)]
@@ -54,7 +54,7 @@ theorem put_cells {h : HImg} {k : Key} {d : Nat} {r : Bool} {A K D N : BitVec 64
   unfold valW lowW
   rw [BitVec.toNat_ofNat]
   have : (r.toNat + 2 ^ 8 * k.2) < 2 ^ 32 := by rw [show r.toNat + 2 ^ 8 * k.2 = lowW k r from rfl, ← hD]; exact Nat.mod_lt _ (by decide)
-  omega
+  lia
 
 /-- The return of `pm_in`, said by the state `s` at the head. -/
 theorem in_ret {x : InArgs} {R : SepProp} {ra : Int64} {t s st : MachineData} {h' : HImg} (hr : IRegs x t s)
@@ -70,7 +70,7 @@ theorem in_ret {x : InArgs} {R : SepProp} {ra : Int64} {t s st : MachineData} {h
   rw [a5] at hm
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, ⟨g1.trans a1, g2.trans a2, g3.trans a3, g4.trans a4, g5.trans a5, g6.trans a6⟩, ?_⟩, ⟨j1.trans k1, j2.trans k2, j3.trans k3, j4.trans k4⟩,
     ⟨h2.trans hdx, h3.trans hsi, h4.trans hdi, h5.trans h8, h6.trans h10⟩⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   rw [show BitVec.ofNat 64 32 = 32#64 from rfl, room32w]
   refine SepProp.Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono_right (sepConj_mono_left ?_))) hm
   simp only [inC, MachineData.noMem]
@@ -99,7 +99,7 @@ theorem i_go {k : Nat} (hk : XInfixAt codeI k) (hway : wayC.Meets 16 (Kraken.Lab
     show BitVec.setWidth 64 (BitVec.ofNat 32 h.num) = _
     apply BitVec.eq_of_toNat_eq
     have := hrel.num_lt
-    rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia
   simp only [HCells]
   rw [room32w]
   xrun hk
@@ -107,14 +107,14 @@ theorem i_go {k : Nat} (hk : XInfixAt codeI k) (hway : wayC.Meets 16 (Kraken.Lab
   case hd => decide
   case hmem =>
     simp only [wayC, HCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by bv_omega, show s.regs.rsp.toBitVec - 16#64 - BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 32#64 by bv_omega]
+    rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show s.regs.rsp.toBitVec - 16#64 - BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     xent
-  case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; bv_omega
+  case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   case hdf => exact hdf
   case hacc => exact ⟨hS, hM'⟩
   case hstk =>
     show StackAt 16 (s.regs.rsp.toBitVec - 8#64 - 8)
-    exact ⟨hsr.within (by bv_omega), hsw.within (by bv_omega)⟩
+    exact ⟨hsr.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)), hsw.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))⟩
   case hargs =>
     refine ⟨hrel, hkey, hr8, hnum, ?_⟩
     show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec >>> 8)).toNat % 2 ^ 8 = k0.2
@@ -122,7 +122,7 @@ theorem i_go {k : Nat} (hk : XInfixAt codeI k) (hway : wayC.Meets 16 (Kraken.Lab
     have h256 := hkey.2.2
     unfold lowW at hdxw
     rw [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_setWidth, hdxw, Nat.shiftRight_eq_div_pow]
-    omega
+    lia
   case hend => intro _ _ _ hends _; exact hends.elim
   case hret =>
     intro s1 hres
@@ -147,20 +147,20 @@ theorem i_go {k : Nat} (hk : XInfixAt codeI k) (hway : wayC.Meets 16 (Kraken.Lab
     ·
       have h1 := ne_of_beq (show (BitVec.setWidth 32 _ == _) = false by assumption)
       rw [num_at hax, e6, hnum, num32 hrel.num_lt] at h1
-      have hr32 : h.room < 2 ^ 32 := by have := hrel.room; unfold hBound at this; omega
+      have hr32 : h.room < 2 ^ 32 := by have := hrel.room; unfold hBound at this; lia
       have hr0 : 0 < h.room := hroom
       xend
       refine in_ret (x := ⟨h, mp, k0, r0⟩) (h' := h.write k0 d r0 (h.room - 1)) ⟨hsp, hsaved, hdf, hk0, hdx, hsi, hdi, h8, h10⟩ rfl rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl, rfl⟩ e2 e3 e4 e5 e7
         ⟨hrel.new hend.1 h1 hr0 ⟨hkey.1, hkey.2.1⟩ hkey.2.2 r0, rfl, rfl⟩ (e6 ▸ hnum) ?_
       · rw [put_cells hax hwl (e5 ▸ hr8) (e2 ▸ hdxw) (e6 ▸ hnum) hrel.num_lt (h.room - 1), show BitVec.ofNat 32 h.room - 1#32 = BitVec.ofNat 32 (h.room - 1) by
-          apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_sub, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega] at hm
+          apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_sub, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia] at hm
         simp only [HCells, HImg.write] at hm ⊢
         xsep hm
 
 /-- **`pm_in` meets its contract.** -/
 theorem pm_in_code {k : Nat} (hk : XInfixAt codeI k) (hway : wayC.Meets 16 (Kraken.Labels.label! "pm_way")) : inC.Meets 32 (Kraken.Labels.label! "pm_in") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (icuts x R ra t).runs_label (fun | .go => i_go hk hway x R ra t hal hargs hacc hstk) .go rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, rfl, rfl, rfl, rfl, rfl⟩ hmem

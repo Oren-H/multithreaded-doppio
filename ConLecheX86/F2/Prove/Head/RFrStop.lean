@@ -70,12 +70,12 @@ theorem lab_frStop {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Mach
     rw [BitVec.toNat_setWidth, rec_word_fr]; exact Nat.mod_eq_of_lt (Nat.lt_trans hK32 (by decide))
   obtain rfl := h.rbp
   have hWR : WrOK (s.regs.rbp.toBitVec + g.w.mode) (4 * (g.s.A.rc.drop ((g.s.mode - Area.recLo) / 4)).length) := by
-    rw [hmo]; exact hAc.sub g.s.mode _ (by rw [hdl]; omega)
-  have hd1 : 1 < (g.s.A.rc.drop ((g.s.mode - Area.recLo) / 4)).length := by rw [hdl]; omega
+    rw [hmo]; exact hAc.sub g.s.mode _ (by rw [hdl]; lia)
+  have hd1 : 1 < (g.s.A.rc.drop ((g.s.mode - Area.recLo) / 4)).length := by rw [hdl]; lia
   simp only [Mem, HwC, AreaC, ConLecheX86.F2.Prove.F7.Infer.Body.App.KCells_eq] at hmem ⊢
   rw [rc_split _ hfr.wf hfr.made, ← hmo, ← h15] at hmem ⊢
   generalize hD : g.s.A.rc.drop ((g.s.mode - Area.recLo) / 4) = D at hmem ⊢ hWR hd1 hKw
-  have hK3 : (BitVec.setWidth 64 (D.getD 1 0#32)).toNat + 3 < g.x.img.us.length := by rw [hKw]; have h9 : g.s.A.fK g.s.mode + 8 ≤ g.x.img.us.length := h8; omega
+  have hK3 : (BitVec.setWidth 64 (D.getD 1 0#32)).toNat + 3 < g.x.img.us.length := by rw [hKw]; have h9 : g.s.A.fK g.s.mode + 8 ≤ g.x.img.us.length := h8; lia
   xrun hk stops ["wm_run__fr_res"]
   xcallK2 hxput with { y with x := g.x, σ := g.σ, φ := g.φ, a := (⟨x, g.s.t⟩ : ConLecheX86.Prove.F7.Whnf.HV) } (frame := F)
   case F => exact (HwC s.regs.rbp.toBitVec g.w ∗ AreaC s.regs.rbp.toBitVec g.s.A) ∗ (WFrame ra t ∗ R)
@@ -88,7 +88,7 @@ theorem lab_frStop {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Mach
       rw [hKw, hu3, BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hx32]; exact Nat.mod_eq_of_lt (Nat.lt_trans hx32 (by decide))
     · show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rbx.toBitVec)).toNat = g.s.t
       obtain ⟨-, -, -, -, ht32⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.App.live_facts h.rep.1 hlv
-      rw [hbx]; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+      rw [hbx]; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
   case hrep => exact h.rep
   case hn => exact hφt
   case htop => exact hφt
@@ -109,8 +109,8 @@ theorem lab_frStop {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Mach
     obtain ⟨h64, hi64⟩ := proj_field h3.1 hv'
     have hacc' : KAcc (KView.withEnv W) y.S y.B x' := hacc.of_geom h4
     have hB' : RdOK s.regs.r15.toBitVec (4 * x'.img.us.length) := h15 ▸ hacc'.1.2.1
-    have hK8 : (BitVec.setWidth 64 (D.getD 1 0#32)).toNat + 7 < x'.img.us.length := by rw [hKw]; have h9 : g.s.A.fK g.s.mode + 8 ≤ x'.img.us.length := h8'; omega
-    have hK2 : (BitVec.setWidth 64 (D.getD 1 0#32)).toNat + 2 < x'.img.us.length := by omega
+    have hK8 : (BitVec.setWidth 64 (D.getD 1 0#32)).toNat + 7 < x'.img.us.length := by rw [hKw]; have h9 : g.s.A.fK g.s.mode + 8 ≤ x'.img.us.length := h8'; lia
+    have hK2 : (BitVec.setWidth 64 (D.getD 1 0#32)).toNat + 2 < x'.img.us.length := by lia
     simp only [KAt, HwC, AreaC, ConLecheX86.F2.Prove.F7.Infer.Body.App.KCells_eq]
     rw [rc_split _ hfr.wf hfr.made, ← hmo, hD, ← h15]
     xrun hk stops ["wm_run__fr_res"]
@@ -131,7 +131,7 @@ theorem lab_frStop {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Mach
         rw [hKw, h64, BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt hi64
       · show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rbx.toBitVec)).toNat = g.s.t
         obtain ⟨-, -, -, -, ht32⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.App.live_facts h.rep.1 hlv
-        rw [hbx]; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+        rw [hbx]; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
       · show g.w.d.toNat = y.a.d
         have hd : g.w.d = BitVec.ofNat 64 y.a.d := h.hw.d
         rw [hd, BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt h.run.d

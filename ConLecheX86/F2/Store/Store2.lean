@@ -20,7 +20,7 @@ def Node.units (v : Node) : Nat := if v.small then 3 else 2 * v.words
 theorem Node.units_pos (v : Node) : 0 < v.units := by
   unfold Node.units; split
   · decide
-  · have := Node.words_pos v; omega
+  · have := Node.words_pos v; lia
 
 /-- Every footprint in units is at least M1's in words (so a store placed in units satisfies M1's `WF`). -/
 theorem Node.words_le_units (v : Node) : v.words ≤ v.units := by
@@ -30,7 +30,7 @@ theorem Node.words_le_units (v : Node) : v.words ≤ v.units := by
     cases v with
     | e w => cases w <;> simp_all [Node.small, Node.words]
     | _ => simp_all [Node.small]
-  · omega
+  · lia
 
 /-- A node that is not 12 bytes takes an even number of units. -/
 theorem Node.units_even {v : Node} (h : v.small = false) : v.units % 2 = 0 := by
@@ -41,13 +41,13 @@ at or above `top` (`(top + 1) & -2`). -/
 def placeU (top : Nat) (v : Node) : Nat := if v.small then top else top + top % 2
 
 theorem top_le_place (top : Nat) (v : Node) : top ≤ placeU top v := by
-  unfold placeU; split <;> omega
+  unfold placeU; split <;> lia
 
 theorem place_le_succ (top : Nat) (v : Node) : placeU top v ≤ top + 1 := by
-  unfold placeU; split <;> omega
+  unfold placeU; split <;> lia
 
 theorem place_even {top : Nat} {v : Node} (h : v.small = false) : placeU top v % 2 = 0 := by
-  unfold placeU; rw [h]; simp only [Bool.false_eq_true, ite_false]; omega
+  unfold placeU; rw [h]; simp only [Bool.false_eq_true, ite_false]; lia
 
 /-- A pad is made exactly when a node that is not 12 bytes is placed at an odd top. -/
 theorem place_eq_or_pad (top : Nat) (v : Node) :
@@ -55,8 +55,8 @@ theorem place_eq_or_pad (top : Nat) (v : Node) :
   unfold placeU
   cases hs : v.small
   · rcases Nat.mod_two_eq_zero_or_one top with h | h
-    · left; simp; omega
-    · right; refine ⟨rfl, h, ?_⟩; simp; omega
+    · left; simp; lia
+    · right; refine ⟨rfl, h, ?_⟩; simp; lia
   · left; rfl
 
 namespace Store
@@ -143,19 +143,19 @@ structure WF2 (st : Store) : Prop where
 /-- A `WF2` store is a `WF` store: `span` and `apart` in words follow from the unit forms (`words_le_units`); the
 other fields are M1's. Every M1 lemma that needs `WF` applies to a `WF2` store. -/
 theorem WF2.toWF {st : Store} (h : st.WF2) : st.WF where
-  top_pos := by have := h.top_two; omega
+  top_pos := by have := h.top_two; lia
   top_le := h.top_le
   cap_le := h.cap_le
   span := fun g ent he => by
     obtain ⟨h1, h2⟩ := h.span g ent he
     have h3 := Node.words_le_units ent.node
     simp only [Handle] at *
-    exact ⟨by omega, by omega⟩
+    exact ⟨by lia, by lia⟩
   apart := fun g₁ e₁ g₂ e₂ he₁ he₂ hlt => by
     have h1 := h.apart g₁ e₁ g₂ e₂ he₁ he₂ hlt
     have h3 := Node.words_le_units e₁.node
     simp only [Handle] at *
-    omega
+    lia
   decodes := h.decodes
   fits := h.fits
   hdr := h.hdr

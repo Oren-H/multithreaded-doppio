@@ -16,13 +16,13 @@ theorem keyN_toNat {e d N : Nat} (he : e < 2 ^ 32) (hd : d < 2 ^ 16) (hN : N < 2
     (keyN e d N).toNat = e + d * 2 ^ 32 + N * 2 ^ 48 := by
   unfold keyN
   rw [BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem keyN_inj {e d N e' d' N' : Nat} (he : e < 2 ^ 32) (hd : d < 2 ^ 16) (hN : N < 2 ^ 16) (he' : e' < 2 ^ 32) (hd' : d' < 2 ^ 16) (hN' : N' < 2 ^ 16)
     (h : keyN e d N = keyN e' d' N') : e = e' ∧ d = d' ∧ N = N' := by
   have := congrArg BitVec.toNat h
   rw [keyN_toNat he hd hN, keyN_toNat he' hd' hN'] at this
-  exact ⟨by omega, by omega, by omega⟩
+  exact ⟨by lia, by lia, by lia⟩
 
 /-- `leaq (%r13,%rdi), %rdx`: the key. -/
 theorem keyN_add {r13 rdi : BitVec 64} {e d N : Nat} (h13 : r13 = keyN 0 d N) (hdi : rdi.toNat = e) : r13 + rdi = keyN e d N := by
@@ -30,14 +30,14 @@ theorem keyN_add {r13 rdi : BitVec 64} {e d N : Nat} (h13 : r13 = keyN 0 d N) (h
   apply BitVec.eq_of_toNat_eq
   unfold keyN
   rw [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat, hdi]
-  omega
+  lia
 
 /-- One binder deeper: the word 3648 added to `r13`. -/
 theorem keyN_deeper (d N : Nat) : keyN 0 d N + 4294967296#64 = keyN 0 (d + 1) N := by
   apply BitVec.eq_of_toNat_eq
   unfold keyN
   rw [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- And back. -/
 theorem keyN_back (d N : Nat) : keyN 0 (d + 1) N - 4294967296#64 = keyN 0 d N := by
@@ -48,9 +48,9 @@ theorem keyN_again {d N : Nat} (hd : d < 2 ^ 16) (hN : N < 2 ^ 16) {rbp : BitVec
     (BitVec.setWidth 64 (BitVec.ofNat 32 (N * 65536)) ||| rbp) <<< 32 = keyN 0 d N := by
   apply BitVec.eq_of_toNat_eq
   rw [keyN_toNat (by decide) hd hN, BitVec.toNat_shiftLeft, BitVec.toNat_or, BitVec.toNat_setWidth, BitVec.toNat_ofNat, hb,
-    Nat.mod_eq_of_lt (by omega : N * 65536 < 2 ^ 32), Nat.mod_eq_of_lt (by omega : N * 65536 < 2 ^ 64), show N * 65536 = 2 ^ 16 * N by omega,
+    Nat.mod_eq_of_lt (by lia : N * 65536 < 2 ^ 32), Nat.mod_eq_of_lt (by lia : N * 65536 < 2 ^ 64), show N * 65536 = 2 ^ 16 * N by lia,
     ← Nat.two_pow_add_eq_or_of_lt hd, Nat.shiftLeft_eq]
-  omega
+  lia
 
 /-- The same at the edge, where the depth in `rbp` is one more: `leaq -1(%r13,%rbp)`. -/
 theorem keyN_edge {d N : Nat} (hd : d < 2 ^ 16) (hN : N < 2 ^ 16) {rbp : BitVec 64} (hb : rbp.toNat = d + 1) :
@@ -59,7 +59,7 @@ theorem keyN_edge {d N : Nat} (hd : d < 2 ^ 16) (hN : N < 2 ^ 16) {rbp : BitVec 
   rw [keyN_toNat (by decide) hd hN, BitVec.toNat_shiftLeft, BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_setWidth, hb,
     Nat.shiftLeft_eq]
   simp only [BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The byte offset of the key's place, in 32 bits as the text masks it. -/
 theorem slotN_off (key : BitVec 64) :
@@ -69,7 +69,7 @@ theorem slotN_off (key : BitVec 64) :
   rw [BitVec.toNat_and, show (2097136#32).toNat = (2 ^ 17 - 1) <<< 4 by decide, and_mask, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight,
     Nat.shiftRight_eq_div_pow]
   have := x.isLt
-  omega
+  lia
 
 /-! ## The place -/
 
@@ -93,23 +93,23 @@ theorem getD_set' (l : List (BitVec 64)) (i j : Nat) (v : BitVec 64) :
 theorem nKey_put {wn : List (BitVec 64)} (hl : wn.length = wnWords) {j i : Nat} (hj : j < wnSlots) (key : BitVec 64) (res : BitVec 32) :
     nKey (nPut wn j key res) i = if i = j then key else nKey wn i := by
   unfold nKey nPut
-  have h1 : 2 * j < wn.length := by rw [hl]; unfold wnWords; omega
-  rw [getD_set', ite_eq_right (by omega), getD_set']
+  have h1 : 2 * j < wn.length := by rw [hl]; unfold wnWords; lia
+  rw [getD_set', ite_eq_right (by lia), getD_set']
   by_cases h : i = j
   · subst h; rw [ite_eq_left ⟨rfl, h1⟩, ite_eq_left rfl]
-  · rw [ite_eq_right (by omega), ite_eq_right h]
+  · rw [ite_eq_right (by lia), ite_eq_right h]
 
 theorem nRes_put_self {wn : List (BitVec 64)} (hl : wn.length = wnWords) {j : Nat} (hj : j < wnSlots) (key : BitVec 64) (res : BitVec 32) :
     nRes (nPut wn j key res) j = res := by
   unfold nRes nPut
-  have h1 : 2 * j + 1 < (wn.set (2 * j) key).length := by rw [List.length_set, hl]; unfold wnWords; omega
+  have h1 : 2 * j + 1 < (wn.set (2 * j) key).length := by rw [List.length_set, hl]; unfold wnWords; lia
   rw [getD_set', ite_eq_left ⟨rfl, h1⟩]
   exact lo_putW0 _ _
 
 theorem nRes_put_ne {wn : List (BitVec 64)} {j i : Nat} (h : i ≠ j) (key : BitVec 64) (res : BitVec 32) :
     nRes (nPut wn j key res) i = nRes wn i := by
   unfold nRes nPut
-  rw [getD_set', ite_eq_right (by omega), getD_set', ite_eq_right (by omega)]
+  rw [getD_set', ite_eq_right (by lia), getD_set', ite_eq_right (by lia)]
 
 /-! ## The hit -/
 
@@ -130,7 +130,7 @@ theorem NFresh.put {N : Nat} {wn : List (BitVec 64)} (h : NFresh N wn) (hl : wn.
   intro j hj
   rw [nKey_put hl (slotN_lt _)]
   by_cases hjs : j = slotN (keyN e d N)
-  · rw [ite_eq_left hjs, keyN_toNat he hd hN]; omega
+  · rw [ite_eq_left hjs, keyN_toNat he hd hN]; lia
   · rw [ite_eq_right hjs]; exact h j hj
 
 /-- The empty table carries no number. -/

@@ -34,7 +34,7 @@ theorem KeptBut.put_ne {k k' : Nat} {ws ws' : List (BitVec 64)} (hl : KeptBut k 
 theorem KeptBut.wrap {k : Nat} (hk : k < 16) {ws : List (BitVec 64)} (hlen : ws.length = aWords) :
     KeptBut k ws (clearStamps ws) := by
   intro i hi hg
-  exact absurd (wGen_clearStamps ws (by rw [hlen]; unfold kslot aWords kWords kSlots at *; omega)) hg
+  exact absurd (wGen_clearStamps ws (by rw [hlen]; unfold kslot aWords kWords kSlots at *; lia)) hg
 
 /-- **A walk's memo at a stamp of its own survives the call**: the slots of kind `k` with the stamp `g`, for a predicate
 that only gets weaker (a larger store). -/

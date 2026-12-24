@@ -178,13 +178,13 @@ theorem fixKX_of_dw (T : TierI) (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) 
       rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (hv32 v hv)]
       exact decode_live hwf (hlv v hv)
     · show 48 + mk ≤ y.lim.toNat
-      omega
-    · omega
+      lia
+    · lia
     · intro _
       show t.noMem.regs.rsp.toBitVec.toNat + 32 + mk ≤ dd + y.lim.toNat
-      omega
+      lia
     · show y.lo.toNat + (dd + 16) ≤ t.noMem.regs.rsp.toBitVec.toNat
-      omega
+      lia
   ·
     refine ⟨⟨?_, ?_, ?_, ?_, ?_⟩, harea⟩
     · show StoreAcc2 t.noMem.regs.r15.toBitVec t.noMem.regs.r14.toBitVec y.x.img
@@ -198,7 +198,7 @@ theorem fixKX_of_dw (T : TierI) (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) 
       rw [hr, hlen]; exact hxacc'
     · show WrOK (t.noMem.regs.r14.toBitVec + 472#64) 16
       have hwS : WrOK y.S 4096 := by obtain ⟨h1, -⟩ := hsa; exact h1
-      rw [h14]; exact hwS.sub 472 16 (by omega)
+      rw [h14]; exact hwS.sub 472 16 (by lia)
   ·
     intro s
     show _ ⊢ (ConLecheX86.F2.Prove.F11.Iota.PA.instLiftXK T L nd).post y t.noMem s
@@ -259,7 +259,7 @@ theorem instLiftXK_env_of_native_dw (T : TierI) (L : ConLecheX86.F2.Prove.F11.Le
     ⟨hargs.1, hlocE,
       show t.regs.rsp.toBitVec.toNat = a.lo.toNat + (t.regs.rsp.toBitVec.toNat - a.lo.toNat - 16 + 16) by
         have hlo : a.lo.toNat + nd ≤ t.regs.rsp.toBitVec.toNat := hargs.1.1.2.2.2.2.2.2.2
-        omega,
+        lia,
       rfl, rfl⟩
 
 end Env

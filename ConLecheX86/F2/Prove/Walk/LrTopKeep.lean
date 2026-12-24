@@ -121,7 +121,7 @@ theorem WalkCase.topF {x : TopArgs V} {t : MachineData} (h : WalkCase fe x t) :
   rw [ite_eq_right (by rw [h.lp]; decide), ite_eq_right (by rw [h.opn]; decide), ite_eq_right, ite_eq_right (by rw [h.nid]; decide), hs]
   rintro (hp | hp | hp | hp)
   · simp [TopArgs.ph, h.ovl] at hp
-  · omega
+  · lia
   · rw [hs, h.rng] at hp; cases hp
   · exact h.names hp
 

@@ -591,7 +591,7 @@ theorem BlockShape.derivedFlags_spec {st : Store} {p : Ind.BlockShape}
       rw [hm, Option.bind_some, hd] at hg
       have h1 := (List.getElem?_eq_some_iff.mp hm).1
       have h2 := List.getElem?_eq_none_iff.mp hg
-      omega
+      lia
     | some mP =>
       obtain ⟨-, hnI, hcs, -⟩ := dMember_inv hd
       simp only [Option.bind_some, hd, Option.getD_some]

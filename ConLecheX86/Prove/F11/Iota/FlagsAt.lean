@@ -24,12 +24,12 @@ theorem cif_lt (f : IndFlags) : cifBits f < 2 ^ 32 := by
   unfold cifBits
   have := Bool.toNat_le f.isImpredicative; have := Bool.toNat_le f.isK
   have := Bool.toNat_le f.hasProjections; have := Bool.toNat_le f.hasEta; have := Bool.toNat_le f.hasLargeElim
-  omega
+  lia
 
 theorem sw64_ofNat {n : Nat} (h : n < 2 ^ 32) : BitVec.setWidth 64 (BitVec.ofNat 32 n) = BitVec.ofNat 64 n := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem mask_sub (X : BitVec 32) : (X &&& 16128#32) - (X &&& 256#32) = X &&& 15872#32 := by
   have e : (16128#32 : BitVec 32) = 15872#32 ||| 256#32 := by decide
@@ -52,7 +52,7 @@ theorem impred_bit {X : BitVec 32} {f : IndFlags} (h : X &&& 15872#32 = BitVec.o
 theorem fl_beyond {p : BlockShape} {fl : List IndFlags} (hF : p.flags = some fl) (hl : fl.length = p.k)
     {i : Nat} (hi : ¬ i < p.k) : p.flagsAt i = default := by
   simp only [BlockShape.flagsAt, hF]
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by omega)]
+  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by lia)]
   rfl
 
 theorem fl_at {p : BlockShape} {fl : List IndFlags} (hF : p.flags = some fl) (i : Nat) :
@@ -91,7 +91,7 @@ theorem cif_derived_one {p : BlockShape} (hF : p.flags = none) {i : Nat} {ms : M
   simp only [BlockShape.flagsAt, hF, BlockShape.derivedFlags, hm, hc]
   unfold cifBits dB
   cases p.isProp <;> cases p.large <;> cases (ms.nIdx == 0) <;> cases (p.members.length == 1) <;>
-    cases (c.2 == 0) <;> simp <;> omega
+    cases (c.2 == 0) <;> simp <;> lia
 
 variable [XHost]
 
@@ -142,7 +142,7 @@ theorem fl_ret {x : FlCore} {R : SepProp} {ra : Int64} {t st : MachineData}
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (flCells x.a x.hdr x.mw x.cw ∗ R)) :
     flagsAtCoreC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [flagsAtCoreC]
   refine SepProp.Satisfies.mono ?_ hm
   rw [memRegion_zero, emp_sepConj]
@@ -234,15 +234,15 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : FlCore) (R : SepProp) (ra 
   have hsi' : s.regs.rsi.toBitVec.toNat % 2 ^ 32 = x.i := by
     rw [← hsi, BitVec.toNat_setWidth]
   have hA : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rsi.toBitVec)).toNat = x.i := by
-    rw [BitVec.toNat_setWidth, hsi, Nat.mod_eq_of_lt (by omega)]
+    rw [BitVec.toNat_setWidth, hsi, Nat.mod_eq_of_lt (by lia)]
   have h5 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rsi.toBitVec) +
       BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rsi.toBitVec) * 4#64).toNat = 5 * x.i := by
-    rw [BitVec.toNat_add, BitVec.toNat_mul, hA, BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_add, BitVec.toNat_mul, hA, BitVec.toNat_ofNat]; lia
   have hult : (BitVec.setWidth 32 s.regs.rsi.toBitVec).ult (BitVec.setWidth 32 (x.hdr.getD 0 0#64 >>> 0)) =
       decide (x.i < x.p.k) := by
     simp only [BitVec.ult, hK, hsi]
   have hrsi : BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rsi.toBitVec) = BitVec.ofNat 64 x.i := by
-    apply BitVec.eq_of_toNat_eq; rw [hA, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+    apply BitVec.eq_of_toNat_eq; rw [hA, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
   rcases hF : x.p.flags with _ | fl
   ·
     rw [hF] at hW2
@@ -319,8 +319,8 @@ theorem r_declN {k : Nat} (hk : XInfixAt code k) (x : FlCore) (R : SepProp) (ra 
         xrun hk
         fl_fin rfl (by rw [nr_decl hF, hfl0, List.getD_nil, hL, hP]; rfl)
       · have n0 : BitVec.setWidth 32 (x.hdr.getD 0 0#64 >>> 0) ≠ 0#32 := ne_of_toNat hK (by decide) hk0
-        have hk1 : 1 ≤ x.p.k := by omega
-        have hm0 := hfl.2 0 (by unfold BlockShape.k at hk1; omega)
+        have hk1 : 1 ≤ x.p.k := by lia
+        have hm0 := hfl.2 0 (by unfold BlockShape.k at hk1; lia)
         simp only [msFlags, lo32] at hm0
         cases hI : (fl.getD 0 default).isImpredicative
         · have eI : BitVec.setWidth 32 (x.mw.getD 4 0#64 >>> 0) &&& 512#32 = 0#32 := by
@@ -351,24 +351,24 @@ theorem r_dMember {k : Nat} (hk : XInfixAt code k) (x : FlCore) (R : SepProp) (r
   fl_base
   simp only at hrsi
   have hsi32 : (BitVec.setWidth 32 rsi.toBitVec).toNat = x.i := by
-    rw [BitVec.toNat_setWidth, hrsi]; omega
+    rw [BitVec.toNat_setWidth, hrsi]; lia
   have hml2 : x.mw.length = 5 * x.p.members.length := hml
   clear hml hk32
   by_cases hik : x.i < x.p.members.length
   · have h5 : (rsi.toBitVec + rsi.toBitVec * 4#64).toNat = 5 * x.i := by
-      rw [BitVec.toNat_add, BitVec.toNat_mul, hrsi, BitVec.toNat_ofNat]; omega
-    have hb1 : (rsi.toBitVec + rsi.toBitVec * 4#64).toNat + 1 < x.mw.length := by omega
+      rw [BitVec.toNat_add, BitVec.toNat_mul, hrsi, BitVec.toNat_ofNat]; lia
+    have hb1 : (rsi.toBitVec + rsi.toBitVec * 4#64).toNat + 1 < x.mw.length := by lia
     have hrd12 : RdOK (x.hdr.getD 6 0#64 + (rsi.toBitVec + rsi.toBitVec * 4#64) * 8#64 + 12#64) 4 := by
       refine RdOK.within hrm ?_
       rw [BitVec.add_assoc, bv_add_sub_cancel_left, BitVec.toNat_add, BitVec.toNat_mul, h5]
-      simp only [BitVec.toNat_ofNat]; omega
+      simp only [BitVec.toNat_ofNat]; lia
     have hr9n : rsi.toBitVec + rsi.toBitVec * 4#64 = BitVec.ofNat 64 (5 * x.i) := by
-      apply BitVec.eq_of_toNat_eq; rw [h5, BitVec.toNat_ofNat]; omega
+      apply BitVec.eq_of_toNat_eq; rw [h5, BitVec.toNat_ofNat]; lia
     clear h5
     xstep 8
     all_goals (try (generalize hr9 : rsi.toBitVec + rsi.toBitVec * 4#64 = r9v at *))
     xrun hk
-    all_goals (have h5 : r9v.toNat = 5 * x.i := by rw [hr9n, BitVec.toNat_ofNat]; omega)
+    all_goals (have h5 : r9v.toNat = 5 * x.i := by rw [hr9n, BitVec.toNat_ofNat]; lia)
     · have hkm : x.p.k = x.p.members.length := rfl
       have hult : (BitVec.setWidth 32 rsi.toBitVec).ult (BitVec.setWidth 32 (x.hdr.getD 0 0#64 >>> 0)) = true := by
         simp only [BitVec.ult, hK, hsi32, hkm]; simp [hik]
@@ -415,7 +415,7 @@ theorem r_dMember {k : Nat} (hk : XInfixAt code k) (x : FlCore) (R : SepProp) (r
                    rw [hu] at hh; exact Bool.false_ne_true hh)
     xrun hk
     have hcif : cifBits (x.p.flagsAt x.i) = dB x.p :=
-      cif_derived_none hF (Or.inl (List.getElem?_eq_none (by omega)))
+      cif_derived_none hF (Or.inl (List.getElem?_eq_none (by lia)))
     fl_fin (by rw [hcif]) (by rw [nr_derived hF])
 
 omit [XHost] in
@@ -431,7 +431,7 @@ theorem j3 (Qv : BitVec 32) :
     (BitVec.setWidth 64 Qv + BitVec.setWidth 64 Qv * 2#64).toNat = 3 * Qv.toNat := by
   have h := Qv.isLt
   simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- The `CS_NF` cell's offset from `SH_CTORS`: index, alignment and no wrap, for `8(%r10,%r9,8)`. -/
@@ -440,13 +440,13 @@ theorem j8 {J : BitVec 64} {m : Nat} (hJ : J.toNat = 3 * m) (hm : m < 2 ^ 32) :
       (J * 8#64).toNat + 8 < 2 ^ 64 := by
   have h : (J * 8#64).toNat = 24 * m := by
     rw [BitVec.toNat_mul, BitVec.toNat_ofNat, hJ]
-    omega
+    lia
   rw [h]
-  omega
+  lia
 
 omit [XHost] in
 /-- The `CS_NF` cell is inside the constructor words. -/
-theorem cb1 {m L : Nat} (h : 3 * m + 3 ≤ L) : 3 * m + 1 < L := by omega
+theorem cb1 {m L : Nat} (h : 3 * m + 3 ≤ L) : 3 * m + 1 < L := by lia
 
 omit [XHost] in
 /-- The same, as `orl` writes it: a 32-bit `or`, zero-extended into `rax`. -/
@@ -466,7 +466,7 @@ theorem r_dK {k : Nat} (hk : XInfixAt code k) (x : FlCore) (R : SepProp) (ra : I
   fl_base
   have hikm : x.i < x.p.members.length := by unfold BlockShape.k at hik; exact hik
   have hnc1 : (x.p.members[x.i]).ctors.length = 1 := by
-    have h := hv.nctors.2 x.i hikm; omega
+    have h := hv.nctors.2 x.i hikm; lia
   obtain ⟨c, hc⟩ : ∃ c, (x.p.members[x.i]).ctors = [c] := by
     rcases hcs : (x.p.members[x.i]).ctors with _ | ⟨c0, tl⟩
     · rw [hcs] at hnc1; simp at hnc1
@@ -486,11 +486,11 @@ theorem r_dK {k : Nat} (hk : XInfixAt code k) (x : FlCore) (R : SepProp) (ra : I
     simp only [hc, List.getElem_cons_zero] at h
     exact h
   have hc032 := (msCtor0 x.mw x.i).isLt
-  have hmb : 5 * x.i + 2 < x.mw.length := by omega
+  have hmb : 5 * x.i + 2 < x.mw.length := by lia
   have hraxv : dB x.p + 6144 * (decide ((msNIdx x.mw x.i).toNat = 0)).toNat =
       dB x.p + 6144 * ((x.p.members[x.i]).nIdx == 0).toNat := by rw [hdec]
   have hidxE : (BitVec.ofNat 64 (5 * x.i)).toNat + 2 = 5 * x.i + 2 := by
-    rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (show 5 * x.i < 2 ^ 64 by omega)]
+    rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (show 5 * x.i < 2 ^ 64 by lia)]
   have hmsc : BitVec.setWidth 32 (x.mw.getD ((BitVec.ofNat 64 (5 * x.i)).toNat + 2) 0#64 >>> 0)
       = msCtor0 x.mw x.i := by
     rw [hidxE, BitVec.ushiftRight_zero]
@@ -505,7 +505,7 @@ theorem r_dK {k : Nat} (hk : XInfixAt code k) (x : FlCore) (R : SepProp) (ra : I
     refine RdOK.within hrm ?_
     rw [BitVec.add_assoc, bv_add_sub_cancel_left]
     simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-    omega
+    lia
   have hrdcs : RdOK (x.hdr.getD 7 0#64 +
       (BitVec.setWidth 64 (BitVec.setWidth 32 (x.mw.getD ((BitVec.ofNat 64 (5 * x.i)).toNat + 2) 0#64 >>> 0)) +
         BitVec.setWidth 64 (BitVec.setWidth 32
@@ -514,7 +514,7 @@ theorem r_dK {k : Nat} (hk : XInfixAt code k) (x : FlCore) (R : SepProp) (ra : I
     refine RdOK.within hrc ?_
     rw [BitVec.add_assoc, bv_add_sub_cancel_left]
     simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-    omega
+    lia
   have hJn : (BitVec.setWidth 64 (BitVec.setWidth 32 (x.mw.getD ((BitVec.ofNat 64 (5 * x.i)).toNat + 2) 0#64 >>> 0)) + BitVec.setWidth 64 (BitVec.setWidth 32 (x.mw.getD ((BitVec.ofNat 64 (5 * x.i)).toNat + 2) 0#64 >>> 0)) * 2#64).toNat = 3 * (msCtor0 x.mw x.i).toNat := by rw [j3, hQ]
   obtain ⟨hj', ho', hw'⟩ := j8 hJn hc032
   have hb' := cb1 hcb

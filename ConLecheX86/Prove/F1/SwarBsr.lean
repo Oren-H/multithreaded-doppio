@@ -7,10 +7,10 @@ namespace ConLecheX86.Prove.F1.Swar
 
 /-- `mk L` is `2^(8n) (128 + 256 R)` for the position `n` of the first non-digit (the first part of `ctz_mk`). -/
 theorem mk_toNat_first {bs : List (BitVec 8)} (h8 : 8 ≤ bs.length) {n : Nat} (hn : n < 8)
-    (hd : ∀ i (hi : i < n), IsD (bs[i]'(by omega))) (hnd : ¬ IsD (bs[n]'(by omega))) :
+    (hd : ∀ i (hi : i < n), IsD (bs[i]'(by lia))) (hnd : ¬ IsD (bs[n]'(by lia))) :
     ∃ R, (mk bs).toNat = 2 ^ (8 * n) * (128 + 256 * R) := by
   have hlen := dl_length h8
-  have hnl : n < (dl bs).length := by omega
+  have hnl : n < (dl bs).length := by lia
   have hsplit : dl bs = (dl bs).take n ++ (dl bs)[n] :: (dl bs).drop (n + 1) := by
     rw [← List.drop_eq_getElem_cons, List.take_append_drop]
   have hpre : ∀ a ∈ (dl bs).take n, a ≤ 9 := by
@@ -18,12 +18,12 @@ theorem mk_toNat_first {bs : List (BitVec 8)} (h8 : 8 ≤ bs.length) {n : Nat} (
     obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem ha
     simp only [List.length_take] at hi
     rw [List.getElem_take, dl_getElem, ← isD_iff]
-    exact hd i (by omega)
+    exact hd i (by lia)
   have hdn : 10 ≤ (dl bs)[n] := by
-    rw [dl_getElem]; rw [isD_iff] at hnd; omega
+    rw [dl_getElem]; rw [isD_iff] at hnd; lia
   have hdn' : (dl bs)[n] < 256 := dl_lt _ (List.getElem_mem _)
   obtain ⟨R, hR⟩ := mark_first ((dl bs).take n) (dl bs)[n] ((dl bs).drop (n + 1)) hpre hdn hdn'
-  rw [← hsplit, List.length_take, Nat.min_eq_left (by omega)] at hR
+  rw [← hsplit, List.length_take, Nat.min_eq_left (by lia)] at hR
   exact ⟨R, by rw [mk_toNat h8, hR]⟩
 
 /-- `bswap64` (Kraken's byte reversal, as the rule library writes it) as a number: byte `k` of `a` at byte `7 - k`.
@@ -51,8 +51,8 @@ theorem bswap64_toNat (a : BitVec 64) : (X86WP.bswap64 a).toNat =
   generalize a.toNat / 1099511627776 % 256 = b5 at *
   generalize a.toNat / 281474976710656 % 256 = b6 at *
   generalize a.toNat / 72057594037927936 % 256 = b7 at *
-  rw [Nat.mod_eq_of_lt (by omega)]
-  omega
+  rw [Nat.mod_eq_of_lt (by lia)]
+  lia
 
 theorem bsr_toNat' {a : BitVec 64} (ha : a ≠ 0#64) :
     (63#64 - BitVec.clz a).toNat = Nat.log2 a.toNat := by
@@ -63,43 +63,43 @@ theorem bsr_toNat' {a : BitVec 64} (ha : a ≠ 0#64) :
   have hc : (BitVec.clz a).toNat < 64 := by
     apply Nat.lt_of_not_le
     intro hc
-    have h0 : 64 - (BitVec.clz a).toNat = 0 := by omega
+    have h0 : 64 - (BitVec.clz a).toNat = 0 := by lia
     rw [h0] at h2
-    omega
+    lia
   have hlog : Nat.log2 a.toNat = 63 - (BitVec.clz a).toNat := by
     rw [Nat.log2_eq_iff hne]
     refine ⟨?_, ?_⟩
     · exact h1
-    · have h3 : 63 - (BitVec.clz a).toNat + 1 = 64 - (BitVec.clz a).toNat := by omega
+    · have h3 : 63 - (BitVec.clz a).toNat + 1 = 64 - (BitVec.clz a).toNat := by lia
       rw [h3]; exact h2
   rw [hlog, BitVec.toNat_sub]
   simp only [BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- `bswap m` for the mask of a word whose first non-digit is at `n`: its value lies in `[2^(63-8n), 2^(64-8n))`. -/
 theorem bswap_mk_bounds {bs : List (BitVec 8)} (h8 : 8 ≤ bs.length) {n : Nat} (hn : n < 8)
-    (hd : ∀ i (hi : i < n), IsD (bs[i]'(by omega))) (hnd : ¬ IsD (bs[n]'(by omega))) :
+    (hd : ∀ i (hi : i < n), IsD (bs[i]'(by lia))) (hnd : ¬ IsD (bs[n]'(by lia))) :
     2 ^ (63 - 8 * n) ≤ (X86WP.bswap64 (mk bs)).toNat ∧ (X86WP.bswap64 (mk bs)).toNat < 2 ^ (63 - 8 * n + 1) := by
   obtain ⟨R, hR⟩ := mk_toNat_first h8 hn hd hnd
   have hlt := (mk bs).isLt
   rw [bswap64_toNat, hR]
   rw [hR] at hlt
   obtain rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl :
-      n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 ∨ n = 5 ∨ n = 6 ∨ n = 7 := by omega
-  all_goals (simp only [Nat.reducePow, Nat.reduceMul, Nat.reduceSub, Nat.reduceAdd] at hlt ⊢; omega)
+      n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 ∨ n = 5 ∨ n = 6 ∨ n = 7 := by lia
+  all_goals (simp only [Nat.reducePow, Nat.reduceMul, Nat.reduceSub, Nat.reduceAdd] at hlt ⊢; lia)
 
 theorem bswap_mk_ne {bs : List (BitVec 8)} (h8 : 8 ≤ bs.length) {n : Nat} (hn : n < 8)
-    (hd : ∀ i (hi : i < n), IsD (bs[i]'(by omega))) (hnd : ¬ IsD (bs[n]'(by omega))) :
+    (hd : ∀ i (hi : i < n), IsD (bs[i]'(by lia))) (hnd : ¬ IsD (bs[n]'(by lia))) :
     X86WP.bswap64 (mk bs) ≠ 0#64 := by
   intro h0
   have hb := (bswap_mk_bounds h8 hn hd hnd).1
   rw [h0, BitVec.toNat_zero] at hb
   have := Nat.two_pow_pos (63 - 8 * n)
-  omega
+  lia
 
 /-- **The position**: the value `ecx` holds after `bswapq %rdx; bsrq %rdx, %rcx; xorl $63, %ecx` is `8n`. -/
 theorem pos_bswap_mk {bs : List (BitVec 8)} (h8 : 8 ≤ bs.length) {n : Nat} (hn : n < 8)
-    (hd : ∀ i (hi : i < n), IsD (bs[i]'(by omega))) (hnd : ¬ IsD (bs[n]'(by omega))) :
+    (hd : ∀ i (hi : i < n), IsD (bs[i]'(by lia))) (hnd : ¬ IsD (bs[n]'(by lia))) :
     (BitVec.setWidth 32 (63#64 - (X86WP.bswap64 (mk bs)).clz) ^^^ 63#32).toNat = 8 * n := by
   have hne := bswap_mk_ne h8 hn hd hnd
   have hb := bswap_mk_bounds h8 hn hd hnd
@@ -109,40 +109,40 @@ theorem pos_bswap_mk {bs : List (BitVec 8)} (h8 : 8 ≤ bs.length) {n : Nat} (hn
   have hv : 63#64 - (X86WP.bswap64 (mk bs)).clz = BitVec.ofNat 64 (63 - 8 * n) := by
     apply BitVec.eq_of_toNat_eq
     rw [bsr_toNat' hne, hlog, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [hv]
   obtain rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl :
-      n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 ∨ n = 5 ∨ n = 6 ∨ n = 7 := by omega
+      n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 ∨ n = 5 ∨ n = 6 ∨ n = 7 := by lia
   all_goals decide
 
 /-- The main path's position step (`movl %ecx, %edx; shrl $3, %edx`, the stored `advance` for `8n`). -/
 theorem advance8 {E : BitVec 32} {n : Nat} (hE : E.toNat = 8 * n) (hn : n < 8) :
     BitVec.setWidth 64 (E >>> 3) = BitVec.ofNat 64 n := by
   have hE' : E = BitVec.ofNat 32 (8 * n) := by
-    apply BitVec.eq_of_toNat_eq; rw [hE, BitVec.toNat_ofNat]; omega
+    apply BitVec.eq_of_toNat_eq; rw [hE, BitVec.toNat_ofNat]; lia
   subst hE'
   obtain rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl :
-      n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 ∨ n = 5 ∨ n = 6 ∨ n = 7 := by omega
+      n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 ∨ n = 5 ∨ n = 6 ∨ n = 7 := by lia
   all_goals decide
 
 /-- The shift count of the main path (`negl %ecx; shlq %cl, %rax`) for `ecx = 8n`. -/
 theorem shift_count8 {E : BitVec 32} {n : Nat} (hE : E.toNat = 8 * n) (h1 : 1 ≤ n) (hn : n < 8) :
     (BitVec.extractLsb' 0 8 (BitVec.setWidth 64 (-E))).toNat &&& 63 = 64 - 8 * n := by
   have hE' : E = BitVec.ofNat 32 (8 * n) := by
-    apply BitVec.eq_of_toNat_eq; rw [hE, BitVec.toNat_ofNat]; omega
+    apply BitVec.eq_of_toNat_eq; rw [hE, BitVec.toNat_ofNat]; lia
   subst hE'
   obtain rfl | rfl | rfl | rfl | rfl | rfl | rfl :
-      n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 ∨ n = 5 ∨ n = 6 ∨ n = 7 := by omega
+      n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 ∨ n = 5 ∨ n = 6 ∨ n = 7 := by lia
   all_goals decide
 
 /-- The zero cut's fact from `ecx = 8n` (the register holds `setWidth 64 E`). -/
 theorem zero32 {E : BitVec 32} {n : Nat} (hE : E.toNat = 8 * n) (hn : n < 8) :
     (BitVec.setWidth 32 (BitVec.setWidth 64 E)).toNat = 8 * n := by
   simp only [BitVec.toNat_setWidth, hE, Nat.reducePow]
-  omega
+  lia
 
 theorem pos_zero {E : BitVec 32} {n : Nat} (hE : E.toNat = 8 * n) : E = 0#32 ↔ n = 0 := by
   rw [← BitVec.toNat_inj, hE, BitVec.toNat_zero]
-  omega
+  lia
 
 end ConLecheX86.Prove.F1.Swar

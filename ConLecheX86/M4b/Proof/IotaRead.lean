@@ -1517,20 +1517,20 @@ private theorem minorsFrom_run_ir' (pre : List Handle) (preP : List Expr) (mot :
   | zero =>
     intro q hn s s' r hok hpre hrun
     rw [Ind.minorsFrom] at hrun
-    have hq : ¬ q < pre.length := by omega
+    have hq : ¬ q < pre.length := by lia
     rw [ite_eq_right hq] at hrun
     obtain ⟨rfl, rfl⟩ := AM.pure_ok hrun
     exact ⟨GS_ir'.refl hok, by rw [hn]; rfl⟩
   | succ n ih =>
     intro q hn s s' r hok hpre hrun
     rw [Ind.minorsFrom] at hrun
-    have hq : q < pre.length := by omega
+    have hq : q < pre.length := by lia
     rw [ite_eq_left hq] at hrun
     obtain ⟨b, s₁, h1, h2⟩ := AM.bind_ok hrun
     obtain ⟨g1, hb⟩ := isMinorAt_run_ir' hok hpre h1
     obtain ⟨rest, s₂, h3, h4⟩ := AM.bind_ok h2
-    obtain ⟨g2, hrest⟩ := ih (q + 1) (by omega) g1.ok (denoteEList_ext_ir' g1.ext hpre) h3
-    have e1 : pre.length - (q + 1) = n := by omega
+    obtain ⟨g2, hrest⟩ := ih (q + 1) (by lia) g1.ok (denoteEList_ext_ir' g1.ext hpre) h3
+    have e1 : pre.length - (q + 1) = n := by lia
     rw [e1] at hrest
     rw [hn, List.range'_succ, List.filter_cons, ← hb]
     cases b
@@ -1674,7 +1674,7 @@ private theorem mapIdx_shift_ir' (F : Nat → Expr → Expr) (j : Nat) (x : Expr
   congr 1
   congr 1
   funext i d
-  exact congrArg (fun n => F n d) (by omega)
+  exact congrArg (fun n => F n d) (by lia)
 
 private theorem liftFieldDoms_run_ir' (amt : Nat) : ∀ (ds : List Handle) (dsP : List Expr) (j : Nat)
     {s s' : σ} {r : List Handle},
@@ -1907,22 +1907,22 @@ private theorem iotaBVars_run_ir' (rP n : Nat) : ∀ (m i : Nat), n - i = m → 
   | zero =>
     intro i hm s s' r hok hrun
     rw [Ind.iotaBVars] at hrun
-    have hi : ¬ i < n := by omega
+    have hi : ¬ i < n := by lia
     rw [ite_eq_right hi] at hrun
     obtain ⟨rfl, rfl⟩ := AM.pure_ok hrun
     exact ⟨GS_ir'.refl hok, by rw [hm]; rfl⟩
   | succ m ih =>
     intro i hm s s' r hok hrun
     rw [Ind.iotaBVars] at hrun
-    have hi : i < n := by omega
+    have hi : i < n := by lia
     rw [ite_eq_left hi] at hrun
     obtain ⟨b, s₁, h1, h2⟩ := AM.bind_ok hrun
     obtain ⟨g1, hb⟩ := internBVarE_run_ir' hok h1
     obtain ⟨rest, s₂, h3, h4⟩ := AM.bind_ok h2
-    obtain ⟨g2, hrest⟩ := ih (i + 1) (by omega) g1.ok h3
+    obtain ⟨g2, hrest⟩ := ih (i + 1) (by lia) g1.ok h3
     obtain ⟨rfl, rfl⟩ := AM.pure_ok h4
     refine ⟨g1.trans g2, ?_⟩
-    have e1 : n - (i + 1) = m := by omega
+    have e1 : n - (i + 1) = m := by lia
     rw [e1] at hrest
     rw [hm, List.range'_succ, List.map_cons]
     exact denoteEList_cons_ir' (decodeE_ext g2.ext hb) hrest
@@ -2043,9 +2043,9 @@ private theorem iotaPartsAt_run_ir' {s s' : σ} {cvj : CValH} {cvjP : ConstantVa
             cases hp
             refine ⟨⟨fdP, conclP.getAppArgs.drop cnP, rlP.ctorLevels cvjP.levelParams,
               rlP.iotaParams rP cnP⟩, pdP0, cbP0, ?_, ⟨hfd, hidx, ?_, ?_⟩, hx, ?_⟩
-            · have e1 : (rlP.iotaParams rP cnP).length = cnP := by omega
+            · have e1 : (rlP.iotaParams rP cnP).length = cnP := by lia
               have e3 : conclP.getAppArgs.length - cnP = mI - rP := by
-                rw [← List.length_drop]; omega
+                rw [← List.length_drop]; lia
               simp [ConLeche.iotaPartsAt, hx, hx2, e1, c2, e3, guard]
             · exact decodeLs_ext (g2.trans g3 |>.trans g4).ext hlv
             · exact denoteEList_ext_ir' (g3.trans g4).ext hpar

@@ -60,19 +60,19 @@ theorem getD_drop0 (ws : List (BitVec 64)) (o i : Nat) : (ws.drop o).getD i 0#64
   simp only [List.getD_eq_getElem?_getD, List.getElem?_drop]
 
 theorem zx_lo (w : BitVec 64) : (BitVec.setWidth 64 (BitVec.setWidth 32 w)).toNat = ConLecheX86.Prove.Store.fld w 0 32 := by
-  simp only [BitVec.toNat_setWidth, ConLecheX86.Prove.Store.fld, Nat.pow_zero, Nat.div_one]; omega
+  simp only [BitVec.toNat_setWidth, ConLecheX86.Prove.Store.fld, Nat.pow_zero, Nat.div_one]; lia
 
 theorem zx_hi (w : BitVec 64) : (BitVec.setWidth 64 (BitVec.setWidth 32 (w >>> 32))).toNat = ConLecheX86.Prove.Store.fld w 32 32 := by
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, ConLecheX86.Prove.Store.fld]; omega
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, ConLecheX86.Prove.Store.fld]; lia
 
-theorem fld32_lt (w : BitVec 64) (lo : Nat) : ConLecheX86.Prove.Store.fld w lo 32 < 2 ^ 32 := by unfold ConLecheX86.Prove.Store.fld; omega
+theorem fld32_lt (w : BitVec 64) (lo : Nat) : ConLecheX86.Prove.Store.fld w lo 32 < 2 ^ 32 := by unfold ConLecheX86.Prove.Store.fld; lia
 
 /-- `testl $256, 0(%rdi)`: bit 8 of the word. -/
 theorem and256 (w : BitVec 64) : (BitVec.setWidth 32 w &&& 256#32).toNat = ConLecheX86.Prove.Store.fld w 8 1 * 256 := by
   rw [BitVec.toNat_and, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
   rw [X86WP.Heap.land_shifted_mask _ 1 8 (by decide)]
   simp only [X86WP.Heap.fld, ConLecheX86.Prove.Store.fld]
-  omega
+  lia
 
 theorem bit8_ne0 {w : BitVec 64} {v : Bool} (hv : BitIs w 8 v)
     (h : (BitVec.setWidth 32 w &&& 256#32 == 0#32) = false) : v = true := by
@@ -115,7 +115,7 @@ theorem frame_wr [XHost] {lo r b : BitVec 64} (ha : StackArea lo r) (hb : b.toNa
   refine hw.within ?_
   have := b.isLt; have := lo.isLt
   simp only [BitVec.toNat_sub]
-  omega
+  lia
 
 theorem forall_kids2 {st : Store} (hwf : st.WF) {h ty b : Nat} (hv : st.viewE? h = some (.forallE ty b)) :
     ty < h ∧ b < h ∧ LiveE st ty ∧ LiveE st b := by

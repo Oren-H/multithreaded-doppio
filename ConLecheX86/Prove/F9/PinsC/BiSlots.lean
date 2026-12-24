@@ -138,7 +138,7 @@ theorem cvG_spec {H : Nat → Option BV} {p : Nat} {cv : ConstantVal} (h : cvG H
     replace hj : lps[j]? = some x := hj
     have hjn : j < n := by
       have := (List.getElem?_eq_some_iff.mp hj).1
-      omega
+      lia
     obtain ⟨b, hb, hr⟩ := mapM_getElem? hl (List.getElem?_range hjn)
     rw [hj] at hr; cases hr; exact hb
   · simp [h2] at hl
@@ -159,10 +159,10 @@ theorem eqnG_spec {H : Nat → Option BV} {b : Nat} {eqs : List (Expr × Expr)} 
       have := ConLecheX86.Prove.F9.Pin.mapM_some_length hl
       simpa using this
     unfold EqnArea
-    refine ⟨by omega, by rw [hlen]; exact hn, fun e q hq => ?_⟩
+    refine ⟨by lia, by rw [hlen]; exact hn, fun e q hq => ?_⟩
     have hen : e < n := by
       have := (List.getElem?_eq_some_iff.mp hq).1
-      omega
+      lia
     obtain ⟨b', hb, hr⟩ := mapM_getElem? hl (List.getElem?_range hen)
     rw [hq] at hr; cases hr
     simp only [Option.bind_eq_some_iff, Option.pure_def, Option.some.injEq] at hb
@@ -188,10 +188,10 @@ theorem certG_spec {H : Nat → Option BV} {b : Nat} {cs : List (List Expr × Ex
       have := ConLecheX86.Prove.F9.Pin.mapM_some_length hl
       simpa using this
     unfold CertArea
-    refine ⟨by omega, by rw [hlen]; exact hn, fun s c hc => ?_⟩
+    refine ⟨by lia, by rw [hlen]; exact hn, fun s c hc => ?_⟩
     have hsn : s < n := by
       have := (List.getElem?_eq_some_iff.mp hc).1
-      omega
+      lia
     obtain ⟨b', hb, hr⟩ := mapM_getElem? hl (List.getElem?_range hsn)
     rw [hc] at hr; cases hr
     simp only [Option.bind_eq_some_iff] at hb

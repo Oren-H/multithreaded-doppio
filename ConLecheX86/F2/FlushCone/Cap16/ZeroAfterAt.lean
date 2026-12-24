@@ -82,7 +82,7 @@ theorem pureW_after_at
     have h3 : w.g.o.2.promoLimit.toNat = w.g.o.2.scrBase.toNat := hT'.pl_sb
     subst hg
     show w.img2.fl ≤ w.g.o.2.scrBase.toNat
-    omega
+    lia
   refine ⟨⟨⟨a1, a2, a3, a4, h1, h2, h3, h4, hfl, fun h v hv hl => hso.tie h v ((hn h).symm.trans hv) hl⟩, b1, c1, c2, e1⟩, fun hA => ⟨a5 hA, b2 hA, c3 hA, e2 hA⟩, ?_, ?_,
     hd S B d s' g' w gw aw hpre,
     opened_after M F11 Front Lw L W DF scan hpre⟩

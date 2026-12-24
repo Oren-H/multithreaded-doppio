@@ -45,7 +45,7 @@ def kindsL_r6b : List Nat := [1, 2, 9, 10, 11, 12, 13, 14, 17, 18, 19, 20, 21]
 theorem kinds_mem_r6b {k : Nat} (hk : IsObjKind k) : k ∈ kindsL_r6b := by
   unfold IsObjKind at hk
   simp only [kindsL_r6b, List.mem_cons, List.not_mem_nil, or_false]
-  omega
+  lia
 
 /-- The words of LREC a row of value kind `vk` at word `o` reads (as `rowWords`). -/
 def rwds_r6b (vk o : Nat) : List Nat :=
@@ -64,8 +64,8 @@ theorem hints_words_r6b {k j : Nat} (hk : IsObjKind k) (hj : j < nrows k) (hv : 
     ∀ j' < nrows k, j' ≠ j → 7 ∉ rowWords k j' ∧ 8 ∉ rowWords k j' := by
   have h7 := nrows_le_r6b hk
   intro j' hj' hne
-  exact (tab_r6b k (kinds_mem_r6b hk)).2 j (List.mem_range.mpr (by omega)) hj hv j'
-    (List.mem_range.mpr (by omega)) hj' hne
+  exact (tab_r6b k (kinds_mem_r6b hk)).2 j (List.mem_range.mpr (by lia)) hj hv j'
+    (List.mem_range.mpr (by lia)) hj' hne
 
 theorem natsAt_c_r6b {wi wi' : LImg} (hc : wi'.c = wi.c) {ptr : BitVec 64} {cnt : Nat} {xs : List Nat}
     (h : NatsAt wi ptr cnt xs) : NatsAt wi' ptr cnt xs := by
@@ -213,8 +213,8 @@ theorem stk_call_r6b {dc : Nat} {r tr : BitVec 64} (hsp : tr = r + 72#64) (hstk 
     (hdc : dc + 88 < 2 ^ 64) : StackAt dc (r - 8) := by
   subst hsp
   have e : r - 8 - BitVec.ofNat 64 dc = r + 72#64 - BitVec.ofNat 64 (dc + 80) := by
-    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; bv_omega
-  refine ⟨hstk.1.within ?_, hstk.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> omega
+    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  refine ⟨hstk.1.within ?_, hstk.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> lia
 
 omit [XHost] in
 theorem lineInv_drop_r6b {L : List (BitVec 8)} {i : Nat} (h : LineAt L) (hno : 0x0A#8 ∉ L.take i) :
@@ -227,9 +227,9 @@ theorem lineInv_drop_r6b {L : List (BitVec 8)} {i : Nat} (h : LineAt L) (hno : 0
       exact ⟨eL, by rw [List.getElem?_take, if_pos hc, heL]⟩
     · exact hc
   refine ⟨⟨eL - i, ?_, ?_⟩, ?_⟩
-  · rw [List.getElem?_drop, show i + (eL - i) = eL by omega, heL]
-  · rw [List.length_drop]; omega
-  · rw [List.length_drop]; omega
+  · rw [List.getElem?_drop, show i + (eL - i) = eL by lia, heL]
+  · rw [List.length_drop]; lia
+  · rw [List.length_drop]; lia
 
 omit [XHost] in
 theorem lf_lt_r6b {L : List (BitVec 8)} {i : Nat} (h : LineAt L) (hno : 0x0A#8 ∉ L.take i) : i + 65 ≤ L.length := by
@@ -240,7 +240,7 @@ theorem lf_lt_r6b {L : List (BitVec 8)} {i : Nat} (h : LineAt L) (hno : 0x0A#8 �
       rw [List.mem_iff_getElem?]
       exact ⟨eL, by rw [List.getElem?_take, if_pos hc, heL]⟩
     · exact hc
-  omega
+  lia
 
 omit [XHost] in
 theorem addr_add_r6b (b : BitVec 64) (x c : Nat) :
@@ -264,7 +264,7 @@ theorem wpS_rd_r6b {pr : Program} {Q : MachineData → Prop} {E : Int64 → Mach
 
 theorem rd_drop_r6b {base : BitVec 64} {L : List (BitVec 8)} {a : Nat} (h : RdOK base L.length)
     (ha : a ≤ L.length) : RdOK (base + BitVec.ofNat 64 a) (L.drop a).length := by
-  rw [List.length_drop]; exact h.sub a _ (by omega)
+  rw [List.length_drop]; exact h.sub a _ (by lia)
 
 /-! ## The cut invariants kept -/
 
@@ -282,14 +282,14 @@ omit [XHost] in
 theorem lrec_mid_r6b (a : BitVec 64) (lr : List (BitVec 64)) (h : lr.length = 12) :
     (a ↦₆₄* lr) = (a ↦₆₄* lr.take 7) ∗ ((a + 56#64) ↦₆₄ wd lr 7) ∗ ((a + 64#64) ↦₆₄ wd lr 8) ∗
       ((a + 72#64) ↦₆₄* lr.drop 9) := by
-  rw [ConLecheX86.WordArrays.words_split a lr 7 (by omega), List.drop_eq_getElem_cons (show 8 < lr.length by omega),
+  rw [ConLecheX86.WordArrays.words_split a lr 7 (by lia), List.drop_eq_getElem_cons (show 8 < lr.length by lia),
     pointsToWords64_cons]
   have e1 : BitVec.ofNat 64 7 * 8#64 = 56#64 := by decide
   have e2 : a + 56#64 + 8#64 = a + 64#64 := by rw [BitVec.add_assoc]; rfl
   have e3 : a + 64#64 + 8#64 = a + 72#64 := by rw [BitVec.add_assoc]; rfl
   rw [e1, e2, e3]
   have e4 : lr[8] = wd lr 8 := by
-    simp only [wd, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show 8 < lr.length by omega),
+    simp only [wd, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show 8 < lr.length by lia),
       Option.getD_some]
   rw [e4]
 
@@ -299,12 +299,12 @@ theorem lrec_set2_r6b (a : BitVec 64) (lr : List (BitVec 64)) (h : lr.length = 1
       ((a + 72#64) ↦₆₄* lr.drop 9) := by
   rw [lrec_mid_r6b a _ (by simp only [List.length_set]; exact h)]
   have t1 : ((lr.set 7 u).set 8 v).take 7 = lr.take 7 := by
-    rw [List.take_set_of_le (by omega), List.take_set_of_le (by omega)]
+    rw [List.take_set_of_le (by lia), List.take_set_of_le (by lia)]
   have t2 : ((lr.set 7 u).set 8 v).drop 9 = lr.drop 9 := by
-    rw [List.drop_set_of_lt (by omega), List.drop_set_of_lt (by omega)]
+    rw [List.drop_set_of_lt (by lia), List.drop_set_of_lt (by lia)]
   have t3 : wd ((lr.set 7 u).set 8 v) 7 = u := by
-    rw [wd_set_ne_r6b (by decide), wd_set_eq_r6b (by omega)]
-  have t4 : wd ((lr.set 7 u).set 8 v) 8 = v := wd_set_eq_r6b (by simp only [List.length_set]; omega)
+    rw [wd_set_ne_r6b (by decide), wd_set_eq_r6b (by lia)]
+  have t4 : wd ((lr.set 7 u).set 8 v) 8 = v := wd_set_eq_r6b (by simp only [List.length_set]; lia)
   rw [t1, t2, t3, t4]
 
 /-! ## The region's common facts and goal -/

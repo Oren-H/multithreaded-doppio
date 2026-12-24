@@ -32,7 +32,7 @@ theorem region8_word (a : BitVec 64) : memRegion a 8 ⊢ ∃∗ w : BitVec 64, (
   refine ⟨w, ?_⟩
   show (a ↦₆₄ w).holds _
   rw [pointsTo64_eq, ← bytesW_W64, hw]
-  exact pointsToBytes_holds.mpr ⟨by omega, rfl⟩
+  exact pointsToBytes_holds.mpr ⟨by lia, rfl⟩
 
 /-- `8 n` owned bytes are `n` words. -/
 theorem region_words (a : BitVec 64) (n : Nat) (hn : 8 * n ≤ 2 ^ 64) :
@@ -48,11 +48,11 @@ theorem region_words (a : BitVec 64) (n : Nat) (hn : 8 * n ≤ 2 ^ 64) :
     rw [Nat.mul_zero, memRegion_zero] at hh
     exact hh
   | succ n ih =>
-    rw [show 8 * (n + 1) = 8 + 8 * n by omega, memRegion_split a 8 _ (by omega)]
+    rw [show 8 * (n + 1) = 8 + 8 * n by lia, memRegion_split a 8 _ (by lia)]
     intro h hh
     obtain ⟨h1, h2, hd, rfl, h1p, h2p⟩ := hh
     obtain ⟨w, hw⟩ := region8_word a h1 h1p
-    obtain ⟨ws, hws⟩ := ih (a + BitVec.ofNat 64 8) (by omega) h2 h2p
+    obtain ⟨ws, hws⟩ := ih (a + BitVec.ofNat 64 8) (by lia) h2 h2p
     dsimp only at hws
     rw [pure_sepConj] at hws
     refine ⟨w :: ws, ?_⟩

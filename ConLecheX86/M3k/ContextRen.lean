@@ -27,7 +27,7 @@ theorem phi_numIn (G : List Handle) {h idx : Nat} (h0 : 0 < h) : phi G (numIn []
   · have e : numIn [] h idx = 2 ^ 29 + 2 * h := by simp [numIn, hi]
     rw [e]
     unfold phi
-    rw [ite_eq_right (by omega), ite_eq_left (by omega), ite_eq_right (by omega), show (2 ^ 29 + 2 * h - 2 ^ 29) / 2 = h by omega]
+    rw [ite_eq_right (by lia), ite_eq_left (by lia), ite_eq_right (by lia), show (2 ^ 29 + 2 * h - 2 ^ 29) / 2 = h by lia]
     simp only [numIn, hi, ite_false, Nat.lt_irrefl]
 
 /-- A named variable's number: its place, or a number behind all places that is even over them. -/
@@ -66,28 +66,28 @@ theorem phi_inj (G : List Handle) {i j : Nat} (h : phi G i = phi G j) : i = j :=
       by_cases h2 : (n - 2 ^ 29) % 2 = 0
       · by_cases h3 : n = 2 ^ 29
         · right; left; rw [ite_eq_right h1, ite_eq_left h2, ite_eq_left h3]; exact ⟨h3, rfl⟩
-        · left; rw [ite_eq_right h1, ite_eq_left h2, ite_eq_right h3]; exact ⟨(n - 2 ^ 29) / 2, by omega, by omega, rfl⟩
-      · right; right; rw [ite_eq_right h1, ite_eq_right h2]; exact ⟨by omega, rfl⟩
+        · left; rw [ite_eq_right h1, ite_eq_left h2, ite_eq_right h3]; exact ⟨(n - 2 ^ 29) / 2, by lia, by lia, rfl⟩
+      · right; right; rw [ite_eq_right h1, ite_eq_right h2]; exact ⟨by lia, rfl⟩
   have low := fun n hn => numIn_low G 1 (i := n) hn
   have nam := fun k => numIn_named G k (i := 2 ^ 29) (Nat.lt_irrefl _)
   rcases kind i with ⟨a1, a2⟩ | ⟨k, a0, a1, a2⟩ | ⟨a1, a2⟩ | ⟨a1, a2⟩ <;>
     rcases kind j with ⟨b1, b2⟩ | ⟨m, b0, b1, b2⟩ | ⟨b1, b2⟩ | ⟨b1, b2⟩ <;> rw [a2, b2] at h
-  · rcases numIn_inj (by omega) (by omega) h with h | h <;> omega
-  · rcases numIn_inj (by omega) b0 h with h | h <;> omega
-  · rcases low i a1 with x | x <;> omega
-  · rcases low i a1 with x | x <;> omega
-  · rcases numIn_inj a0 (by omega) h with h | h <;> omega
-  · rcases numIn_inj a0 b0 h with h | h <;> omega
-  · rcases nam k with ⟨p, -, x, y, -⟩ | x <;> omega
-  · rcases nam k with ⟨p, -, x, y, -⟩ | x <;> omega
-  · rcases low j b1 with x | x <;> omega
-  · rcases nam m with ⟨p, -, x, y, -⟩ | x <;> omega
-  · omega
-  · omega
-  · rcases low j b1 with x | x <;> omega
-  · rcases nam m with ⟨p, -, x, y, -⟩ | x <;> omega
-  · omega
-  · omega
+  · rcases numIn_inj (by lia) (by lia) h with h | h <;> lia
+  · rcases numIn_inj (by lia) b0 h with h | h <;> lia
+  · rcases low i a1 with x | x <;> lia
+  · rcases low i a1 with x | x <;> lia
+  · rcases numIn_inj a0 (by lia) h with h | h <;> lia
+  · rcases numIn_inj a0 b0 h with h | h <;> lia
+  · rcases nam k with ⟨p, -, x, y, -⟩ | x <;> lia
+  · rcases nam k with ⟨p, -, x, y, -⟩ | x <;> lia
+  · rcases low j b1 with x | x <;> lia
+  · rcases nam m with ⟨p, -, x, y, -⟩ | x <;> lia
+  · lia
+  · lia
+  · rcases low j b1 with x | x <;> lia
+  · rcases nam m with ⟨p, -, x, y, -⟩ | x <;> lia
+  · lia
+  · lia
 
 theorem phi_apart (G : List Handle) (P : Nat → Prop) : Apart (phi G) P := fun _ _ h => phi_inj G h
 
@@ -340,17 +340,17 @@ theorem decode_agree (hwf : st.WF) {G G' : List Handle} {d : Nat} (hd : d ≤ 2 
       rcases numIn_low G' 0 h1 with ⟨-, z⟩ | ⟨x', -⟩
       · exact z
       · exact absurd ((ha i hlt).trans x) x'
-    · omega
+    · lia
   · rw [ite_eq_right h1] at hlt ⊢
     rw [ite_eq_right h1]
     by_cases h2 : (i - 2 ^ 29) % 2 = 0
     · rw [ite_eq_left h2] at hlt ⊢
       rw [ite_eq_left h2]
       by_cases h3 : i = 2 ^ 29
-      · rw [ite_eq_left h3] at hlt; omega
+      · rw [ite_eq_left h3] at hlt; lia
       · rw [ite_eq_right h3] at hlt ⊢
         rw [ite_eq_right h3]
-        have hk : (i - 2 ^ 29) / 2 ≠ 0 := by omega
+        have hk : (i - 2 ^ 29) / 2 ≠ 0 := by lia
         generalize (i - 2 ^ 29) / 2 = k at hk hlt ⊢
         rcases numIn_named G k (i := 2 ^ 29) (Nat.lt_irrefl _) with ⟨p, -, y, hp, hx, hq⟩ | y
         · rw [y] at hlt ⊢
@@ -367,8 +367,8 @@ theorem decode_agree (hwf : st.WF) {G G' : List Handle} {d : Nat} (hd : d ≤ 2 
               rw [← ha q (Nat.lt_trans hqp hlt), List.getElem?_eq_getElem (Nat.lt_trans hqp hp'), Option.getD_some] at h5
               simpa using h5
           simp only [numIn, Nat.lt_irrefl, ite_false, hi]
-        · omega
-    · rw [ite_eq_right h2] at hlt; omega
+        · lia
+    · rw [ite_eq_right h2] at hlt; lia
 
 end Decode
 

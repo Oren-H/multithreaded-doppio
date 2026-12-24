@@ -41,7 +41,7 @@ theorem gr_meets_of {k : Nat} (hk : XInfixAt code k) (nd : Nat)
       (gcuts T nd a R ra t).Region ((ConLecheX86.F2.Prove.F11.G4.P0b.genRuleC T nd).Outcome 0 a R ra t) (.cp2 g)) :
     (ConLecheX86.F2.Prove.F11.G4.P0b.genRuleC T nd).Meets 0 (Kraken.Labels.label! "ib_class_gen_rule") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal', hdf, _⟩ := hcall
   exact (gcuts T nd x R ra t).runs_label
     (fun | .entry => ConLecheX86.F2.Prove.F11.G4.P0bREcc.gr_entry T hk nd x R ra t

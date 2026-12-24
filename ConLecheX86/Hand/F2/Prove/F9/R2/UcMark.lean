@@ -48,7 +48,7 @@ theorem uslot_split (a : BitVec 64) (ws : List (BitVec 64)) {J : Nat} (h16 : J %
     (hJ : J / 8 + 1 < ws.length) :
     (a ↦₆₄* ws) = ((a + BitVec.ofNat 64 J) ↦₆₄ wKey ws (J / 16)) ∗
       (((a + BitVec.ofNat 64 J + 8#64) ↦₆₄ ws.getD (J / 8 + 1) 0#64) ∗ SlotRest a ws J) := by
-  have e2 : 2 * (J / 16) + 1 = J / 8 + 1 := by omega
+  have e2 : 2 * (J / 16) + 1 = J / 8 + 1 := by lia
   rw [slot_split a ws h16 hJ, pointsTo64_halves (a + BitVec.ofNat 64 J + 8#64) (ws.getD (J / 8 + 1) 0#64),
     add8_12, wGen_eq, wRes_eq, e2, ext_lo, ext_hi, sepConj_assoc]
 
@@ -67,7 +67,7 @@ theorem AOK.put {ans : Handle → Option Bool} {x : UArgs} {aws : List (BitVec 6
     AOK ans x (wPut aws (kslot ucKind i) key x.gen res) := by
   obtain ⟨hl, hm, hs, hlv⟩ := h
   have hj : 2 * kslot ucKind i + 1 < aws.length := by
-    rw [hl]; simp only [kslot, kSlots, aWords, kWords, ucKind] at *; omega
+    rw [hl]; simp only [kslot, kSlots, aWords, kWords, ucKind] at *; lia
   refine ⟨by rw [length_wPut]; exact hl, memo_put hm hl (by decide) hi hp, stamps_put hs _ hj key res, ?_⟩
   intro j hj16 hjk
   exact LiveFrom.put_ne (hlv j hj16 hjk) hjk hi key x.gen res
@@ -92,36 +92,36 @@ theorem r_mark_r12 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code
   have h15s : s.regs.r15.toBitVec = x.B := by rw [h151]; exact h15
   have hbxs : s.regs.rbx.toBitVec = x.A + 5242880#64 := by rw [hbx1]; exact hbx
   have hrsp := t.regs.rsp.toBitVec.isLt
-  have hlo8 : x.lo.toNat + 8 ≤ t.regs.rsp.toBitVec.toNat := by omega
-  have e0 : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 8#64 := by rw [hrs]; bv_omega
+  have hlo8 : x.lo.toNat + 8 ≤ t.regs.rsp.toBitVec.toNat := by lia
+  have e0 : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 8#64 := by rw [hrs]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e1 : t.regs.rsp.toBitVec - 8#64 = s.regs.rsp.toBitVec := hrs.symm
   have hml' : aws.length = 2097152 := hml
   have hwA' : WrOK x.A (8 * aWords) := hwA
   have hsl : slotOf s.regs.rbp.toBitVec < kSlots := slotOf_lt _
   have hslt := slot_lt5 s.regs.rbp.toBitVec
   have hrd16 : RdOK s.regs.rsp.toBitVec 16 := by
-    rw [← e1]; exact (hsa.guard (slack := 8) (by omega)).1
+    rw [← e1]; exact (hsa.guard (slack := 8) (by lia)).1
   have hrsp0 : RdOK s.regs.rsp.toBitVec 8 :=
-    hrd16.within (by rw [BitVec.sub_self, BitVec.toNat_zero]; omega)
+    hrd16.within (by rw [BitVec.sub_self, BitVec.toNat_zero]; lia)
   have hrsp8 : RdOK (s.regs.rsp.toBitVec + 8#64) 8 :=
-    hrd16.within (by rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]; omega)
+    hrd16.within (by rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]; lia)
   simp only [Mem1, UcCells]
   rw [e1, e0, ← h14s, ← h15s]
   rw [← h14s] at hrL hrG
   rw [← h15s] at hrB
   xrun hk
   rw [hbxs, slot_addr5c x.A s.regs.rbp.toBitVec hA]
-  have hJ16 : (16 * kslot ucKind (slotOf s.regs.rbp.toBitVec)) % 16 = 0 := by omega
+  have hJ16 : (16 * kslot ucKind (slotOf s.regs.rbp.toBitVec)) % 16 = 0 := by lia
   have hslt' : 2 * kslot ucKind (slotOf s.regs.rbp.toBitVec) + 1 < 2097152 := hslt
   have hJl : (16 * kslot ucKind (slotOf s.regs.rbp.toBitVec)) / 8 + 1 < aws.length := by
-    rw [hml']; omega
+    rw [hml']; lia
   have hj : (16 * kslot ucKind (slotOf s.regs.rbp.toBitVec)) / 16 =
-      kslot ucKind (slotOf s.regs.rbp.toBitVec) := by omega
-  have hJ2 : 16 * kslot ucKind (slotOf s.regs.rbp.toBitVec) + 16 ≤ 16777216 := by omega
+      kslot ucKind (slotOf s.regs.rbp.toBitVec) := by lia
+  have hJ2 : 16 * kslot ucKind (slotOf s.regs.rbp.toBitVec) + 16 ≤ 16777216 := by lia
   have hA' : x.A.toNat + 16777216 ≤ 2 ^ 64 := hA
   rw [uslot_split x.A aws hJ16 hJl]
   have hAw : WrOK (x.A + BitVec.ofNat 64 (16 * kslot ucKind (slotOf s.regs.rbp.toBitVec))) 16 :=
-    (show WrOK x.A 16777216 from hwA').within (by rw [off_eq _ (by omega)]; omega)
+    (show WrOK x.A 16777216 from hwA').within (by rw [off_eq _ (by lia)]; lia)
   have hAr : RdOK (x.A + BitVec.ofNat 64 (16 * kslot ucKind (slotOf s.regs.rbp.toBitVec))) 16 :=
     RdOK.of_wr hAw
   generalize hJg : 16 * kslot ucKind (slotOf s.regs.rbp.toBitVec) = J at hJ16 hJl hj hJ2 hAw hAr ⊢
@@ -147,7 +147,7 @@ theorem r_mark_r12 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code
       (4294967296#64 ||| BitVec.setWidth 64 x.gen), hAg]
     xsep hm
   refine uc_ret1 (b := true) hlo8 ?_ ?_ ?_ ?_ hok' hans ?_ hm2
-  · xnormt; rw [e0]; bv_omega
+  · xnormt; rw [e0]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · xn hdf
   · refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
     · xn hbx1

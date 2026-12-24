@@ -26,7 +26,7 @@ theorem kind2 {ws : List (BitVec 64)} {lim o : Nat} {c : CInfoH} (hk : Env.KindA
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h2
   have hf : Store.fld (ws.getD o 0) 0 8 = 2 := by
     show Store.fld (ws.getD o 0#64) 0 8 = 2
-    simp only [Store.fld, Nat.pow_zero, Nat.div_one]; omega
+    simp only [Store.fld, Nat.pow_zero, Nat.div_one]; lia
   cases c with
   | defnInfo cv v hh => exact ⟨v, rfl, hk.2.1⟩
   | axiomInfo cv => exact absurd (hf.symm.trans hk) (by decide)

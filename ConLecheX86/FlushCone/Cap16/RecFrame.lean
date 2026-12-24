@@ -106,7 +106,7 @@ theorem KindAt.kframe {ws ws' : List (BitVec 64)} {lim o : Nat} {c : CInfoH} (hk
     refine ⟨h1, h2, h3, h4, h5, fun i hi => ?_⟩
     have hrr : WAgree ws ws' (fld (ws.getD (o + 4) 0) 32 32 + 2 * i)
         (fld (ws.getD (o + 4) 0) 32 32 + 2 * i + 2) :=
-      fun q q1 q2 => ka.runs q (Or.inl ⟨by omega, by omega⟩)
+      fun q q1 q2 => ka.runs q (Or.inl ⟨by lia, by lia⟩)
     exact RuleAt.frame (h6' i hi) hrr (ka.run (fun q hq => Or.inr (Or.inl ⟨i, hi, hq⟩)))
 
 /-- **The kind's runs stay in the tile.** `hsz`: the size word is the same (`KAgree.size`). -/
@@ -121,7 +121,7 @@ theorem KTails.kframe {ws ws' : List (BitVec 64)} {o : Nat} {c : CInfoH} (kt : K
     refine ⟨iT _ _ kt.1, iT _ _ kt.2.1, fun hne => ?_⟩
     have hin := kt.2.2 hne
     have wc : ws'.getD (c5Of ws o) 0 = ws.getD (c5Of ws o) 0 :=
-      ka.runs _ (Or.inr (Or.inr ⟨hne, Nat.le_refl _, by unfold tableWords; omega⟩))
+      ka.runs _ (Or.inr (Or.inr ⟨hne, Nat.le_refl _, by unfold tableWords; lia⟩))
     rw [wc]; exact iT _ _ hin
   | recInfo v mI rP isK rules =>
     simp only [KTails] at kt ⊢
@@ -129,7 +129,7 @@ theorem KTails.kframe {ws ws' : List (BitVec 64)} {o : Nat} {c : CInfoH} (kt : K
     refine ⟨iT _ _ kt.1, fun i hi => ?_, fun hw => ?_, fun hne => ?_⟩
     · have wr : ws'.getD (fld (ws.getD (o + 4) 0) 32 32 + 2 * i + 1) 0 =
           ws.getD (fld (ws.getD (o + 4) 0) 32 32 + 2 * i + 1) 0 :=
-        ka.runs _ (Or.inl ⟨by omega, by omega⟩)
+        ka.runs _ (Or.inl ⟨by lia, by lia⟩)
       rw [wr]; exact iT _ _ (kt.2.1 i hi)
     · have hw0 : FireWalked ws o := ka.fireWalked_iff.mp hw
       rw [ka.fireExtent_eq hw0.1]
@@ -151,12 +151,12 @@ theorem KAgree.rule_word {ws ws' : List (BitVec 64)} {lim o i : Nat} {c : CInfoH
     simp only [KindAt] at hk
     have hlen := hk.2.2.2.2.1
     simp only [EnvFrame.rulesExtent] at hi ⊢
-    exact ka.runs _ (Or.inl ⟨by omega, by omega⟩)
-  | axiomInfo v => exfalso; simp only [KindAt] at hk; omega
-  | defnInfo v w hint => exfalso; simp only [KindAt] at hk; have := hk.1; omega
-  | thmInfo v => exfalso; simp only [KindAt] at hk; omega
-  | indInfo v caps => exfalso; simp only [KindAt] at hk; have := hk.1; omega
-  | ctorInfo v nP nF T => exfalso; simp only [KindAt] at hk; have := hk.1; omega
+    exact ka.runs _ (Or.inl ⟨by lia, by lia⟩)
+  | axiomInfo v => exfalso; simp only [KindAt] at hk; lia
+  | defnInfo v w hint => exfalso; simp only [KindAt] at hk; have := hk.1; lia
+  | thmInfo v => exfalso; simp only [KindAt] at hk; lia
+  | indInfo v caps => exfalso; simp only [KindAt] at hk; have := hk.1; lia
+  | ctorInfo v nP nF T => exfalso; simp only [KindAt] at hk; have := hk.1; lia
 
 /-- A record whose kind byte is 6 is a REC. -/
 theorem rec_of_kind {ws : List (BitVec 64)} {lim o : Nat} {c : CInfoH} (hk : KindAt ws lim o c)
@@ -164,11 +164,11 @@ theorem rec_of_kind {ws : List (BitVec 64)} {lim o : Nat} {c : CInfoH} (hk : Kin
   unfold kindOf at h6
   cases c with
   | recInfo v mI rP isK rules => exact ⟨v, mI, rP, isK, rules, rfl⟩
-  | axiomInfo v => simp only [KindAt] at hk; omega
-  | defnInfo v x hint => simp only [KindAt] at hk; omega
-  | thmInfo v => simp only [KindAt] at hk; omega
-  | indInfo v caps => simp only [KindAt] at hk; omega
-  | ctorInfo v nP nF T => simp only [KindAt] at hk; omega
+  | axiomInfo v => simp only [KindAt] at hk; lia
+  | defnInfo v x hint => simp only [KindAt] at hk; lia
+  | thmInfo v => simp only [KindAt] at hk; lia
+  | indInfo v caps => simp only [KindAt] at hk; lia
+  | ctorInfo v nP nF T => simp only [KindAt] at hk; lia
 
 theorem FireAtW.kframe {ws ws' : List (BitVec 64)} {lim o : Nat} {c : CInfoH} (h : FireAtW ws o)
     (hc : CRecOK ws lim o c) (ka : KAgree ws ws' o c) : FireAtW ws' o := by
@@ -198,16 +198,16 @@ theorem FireLive.kframe {ws ws' : List (BitVec 64)} {lim o sb : Nat} {src : Stor
   have hpin : firePin ws o = fireBase ws o + 1 + (fireLv ws o + 1) / 2 := rfl
   have hu : ∀ p m, fireBase ws o ≤ p + m / 2 → p + m / 2 < fireBase ws o + (fireExtent ws o).2 →
       u32At ws' p m = u32At ws p m := by
-    intro p m h1 h2; unfold u32At; rw [key (p + m / 2) (by omega) (by omega)]
-  have hf0 : ws'.getD (fireBase ws o) 0 = ws.getD (fireBase ws o) 0 := key _ (by omega) (by omega)
+    intro p m h1 h2; unfold u32At; rw [key (p + m / 2) (by lia) (by lia)]
+  have hf0 : ws'.getD (fireBase ws o) 0 = ws.getD (fireBase ws o) 0 := key _ (by lia) (by lia)
   obtain ⟨hA, hB⟩ := h h6' hw
   rw [hb, hl, hp, hf0]
   refine ⟨fun hkb i hi hge => ?_, fun hkb i hi hge => ?_⟩
   · have hx := fireExtent_lv (ews := ws) (o := o) hkb
-    rw [hu (fireBase ws o + 1) i (by omega) (by omega)] at hge ⊢; exact hA hkb i hi hge
+    rw [hu (fireBase ws o + 1) i (by lia) (by lia)] at hge ⊢; exact hA hkb i hi hge
   · have hx := fireExtent_one (ews := ws) (o := o) hkb
     rw [hu0 hkb] at hi
-    rw [hu (firePin ws o) (i + 1) (by omega) (by omega)] at hge ⊢; exact hB hkb i hi hge
+    rw [hu (firePin ws o) (i + 1) (by lia) (by lia)] at hge ⊢; exact hB hkb i hi hge
 
 /-! ## Where `KAgree` comes from -/
 
@@ -218,7 +218,7 @@ theorem kRuns_out {ws : List (BitVec 64)} {o : Nat} {c : CInfoH} (ht : TailsIn w
   have pl : ∀ {p n}, InTile ws o p n → InRun p n q → q = 0 ∨ o + 6 ≤ q := by
     intro p n hin hr
     obtain ⟨r1, r2⟩ := hr
-    rcases hin with h | ⟨hp, hn⟩ | ⟨hp, hn⟩ <;> omega
+    rcases hin with h | ⟨hp, hn⟩ | ⟨hp, hn⟩ <;> lia
   cases c with
   | indInfo v caps =>
     simp only [KTails] at kt
@@ -238,10 +238,10 @@ theorem kRuns_out {ws : List (BitVec 64)} {o : Nat} {c : CInfoH} (ht : TailsIn w
       ·
         right
         have h6 : 6 ≤ crecSize ws o := ht.1
-        have hb : o + crecSize ws o ≤ fireBase ws o := by unfold FireWalked at hw; omega
+        have hb : o + crecSize ws o ≤ fireBase ws o := by unfold FireWalked at hw; lia
         have he1 : (fireExtent ws o).1 = fireBase ws o := rfl
         obtain ⟨r1, -⟩ := hq
-        omega
+        lia
   | axiomInfo v => simp only [KRuns] at hq
   | defnInfo v x hint => simp only [KRuns] at hq
   | thmInfo v => simp only [KRuns] at hq
@@ -257,7 +257,7 @@ theorem tailRuns_kframe {ws ws' : List (BitVec 64)} {o : Nat} {c : CInfoH} (ka :
       by_cases h5 : c5Of ws o = 0
       · rw [if_pos h5, if_pos h5]
       · rw [if_neg h5, if_neg h5,
-          ka.runs (c5Of ws o) (Or.inr (Or.inr ⟨h5, Nat.le_refl _, by unfold tableWords; omega⟩))]
+          ka.runs (c5Of ws o) (Or.inr (Or.inr ⟨h5, Nat.le_refl _, by unfold tableWords; lia⟩))]
     unfold tailRuns
     rw [w1, ka.w4, ka.c5_eq, wt]
   | recInfo v mI rP isK rules =>

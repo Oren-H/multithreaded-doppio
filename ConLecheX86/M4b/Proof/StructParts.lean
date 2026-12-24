@@ -858,7 +858,7 @@ theorem structPsAt_go_run (o nP : Nat) : ∀ (n k : Nat) {s s' : σ}
       refine List.map_congr_left (fun j _ => ?_)
       simp only [Function.comp_apply]
       congr 1
-      omega
+      lia
     rw [hkey]
     exact denoteEList_cons' (decodeE_ext hstep2.ext hb) hrest
 
@@ -934,7 +934,7 @@ theorem structProjPs_eq (nP : Nat) :
   congr 1
   funext k
   congr 1
-  omega
+  lia
 
 theorem structProjPs_spec (nP : Nat) :
     PSpec σ PT (Ind.structProjPs nP) (REL (ConLeche.structProjPs nP)) := by

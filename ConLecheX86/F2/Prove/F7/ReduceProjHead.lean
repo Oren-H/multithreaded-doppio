@@ -68,7 +68,7 @@ theorem r_head {k : Nat} (hk : XInfixAt code k) (n : Nat)
   have he'N : @LT.lt Nat _ e' (2 ^ 32) := he'32
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hlc
   obtain ⟨htag, hfl, hone, hspan, h32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hok1 hv
-  have hdx' : s.regs.r9.toBitVec.toNat + 3 ≤ x1.img.us.length := by omega
+  have hdx' : s.regs.r9.toBitVec.toNat + 3 ≤ x1.img.us.length := by lia
   have hdi' : s.regs.rdi.toBitVec.toNat + 5 < x1.img.us.length := by
     rw [hbx]; exact ConLecheX86.F2.Prove.Env.name_word_lt hok1 hvn1
   have hL : x1.img.us.length ≤ 2 ^ 32 := hok1.arena.len ▸ hok1.wf2.cap_le
@@ -80,7 +80,7 @@ theorem r_head {k : Nat} (hk : XInfixAt code k) (n : Nat)
   simp only [BodyMem, KCells, StoreCells2, hR2, EnvCells]
   rw [← h14, ← h15]
   have hretS : RdOK s.regs.rsp.toBitVec 8 := by
-    rw [hsp]; exact StackOK.ret (t := t) (harea.guard (slack := 0) (by have := harea.1; omega)) (by decide)
+    rw [hsp]; exact StackOK.ret (t := t) (harea.guard (slack := 0) (by have := harea.1; lia)) (by decide)
   xstep 8
   rotate_right 1
   ·
@@ -96,7 +96,7 @@ theorem r_head {k : Nat} (hk : XInfixAt code k) (n : Nat)
     have hcrec := henv.crec kc c _ hc hoff
     have hetl := henv.et_le
     have hcap := henv.ews_cap
-    have hb : nw x1.img.us x.a.sn + 6 ≤ x1.env.ews.length := by have := hcrec.1; omega
+    have hb : nw x1.img.us x.a.sn + 6 ≤ x1.env.ews.length := by have := hcrec.1; lia
     have ho32 := nw_ltU x1.img.us x.a.sn
     have hoN : (BitVec.ofNat 64 (nw x1.img.us x.a.sn)).toNat = nw x1.img.us x.a.sn := ofNat_toNat32 ho32
     rw [hbx, sw_nwU]
@@ -114,7 +114,7 @@ theorem r_head {k : Nat} (hk : XInfixAt code k) (n : Nat)
       rw [ite_eq_left_of_eq_true _ _ (eq_true ⟨hkind, hc5'⟩)] at htab
       have hin := henv.tables_in kc c _ hc hoff hkind hc5'
       have hpb : c5Of x1.env.ews (nw x1.img.us x.a.sn) + 2 ≤ x1.env.ews.length := by
-        unfold tableWords at hin; omega
+        unfold tableWords at hin; lia
       have hp32 := lo32_lt (x1.env.ews.getD (nw x1.img.us x.a.sn + 5) 0#64)
       have hpN : (BitVec.ofNat 64 (c5Of x1.env.ews (nw x1.img.us x.a.sn))).toNat = c5Of x1.env.ews (nw x1.img.us x.a.sn) :=
         ofNat_toNat32 hp32
@@ -136,7 +136,7 @@ theorem r_head {k : Nat} (hk : XInfixAt code k) (n : Nat)
           Nat.mod_lt _ (by decide)
         generalize hq : ConLecheX86.Prove.Store.fld (x1.env.ews.getD (nw x1.img.us x.a.sn + 1) 0#64) 32 32 = q
           at hql hq0 hq32
-        have hqlt : q < x1.env.ews.length := by unfold listWords at hql; omega
+        have hqlt : q < x1.env.ews.length := by unfold listWords at hql; lia
         have hqN : (BitVec.ofNat 64 q).toNat = q := ofNat_toNat32 hq32
         have hX : BitVec.setWidth 64 (BitVec.setWidth 32 (x1.env.ews.getD (nw x1.img.us x.a.sn + 1) 0#64 >>> 32)) =
             BitVec.ofNat 64 q := by
@@ -161,7 +161,7 @@ theorem r_head {k : Nat} (hk : XInfixAt code k) (n : Nat)
         · simp only [BodyMem, KCells, StoreCells2, hR2, EnvCells]
           rw [← h14, ← h15]
           xsep hm
-        all_goals (show @LT.lt Nat _ (2 ^ 41) (2 ^ 42 + cur); omega)
+        all_goals (show @LT.lt Nat _ (2 ^ 41) (2 ^ 42 + cur); lia)
       ·
         have hge : s.regs.rsi.toBitVec.ult (BitVec.setWidth 64 (BitVec.setWidth 32
             (x1.env.ews.getD (BitVec.ofNat 64 (c5Of x1.env.ews (nw x1.img.us x.a.sn))).toNat 0#64 >>> 32))) = false := by

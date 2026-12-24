@@ -31,12 +31,12 @@ section Start
 variable {st : Store} {d i : Nat} {env : Env} {A : Area} {args : List Handle} {As : List Expr}
 
 theorem coreSlots_length : (coreSlots args i).length = args.length := by
-  unfold coreSlots; simp only [List.length_append, List.length_reverse, List.length_take, List.length_drop]; omega
+  unfold coreSlots; simp only [List.length_append, List.length_reverse, List.length_take, List.length_drop]; lia
 
-theorem coreSlots_lt (hi : i ≤ args.length) : ∀ {m : Nat} (h : m < (coreSlots args i).length) (hm : m < i), (coreSlots args i)[m] = args[i - 1 - m]'(by omega) := by
+theorem coreSlots_lt (hi : i ≤ args.length) : ∀ {m : Nat} (h : m < (coreSlots args i).length) (hm : m < i), (coreSlots args i)[m] = args[i - 1 - m]'(by lia) := by
   unfold coreSlots
   intro m h hm
-  have hlv : (args.take i).length = i := by rw [List.length_take]; omega
+  have hlv : (args.take i).length = i := by rw [List.length_take]; lia
   rw [List.getElem_append_left (by rw [List.length_reverse, hlv]; exact hm), List.getElem_reverse, List.getElem_take]
   congr 1
   rw [hlv]
@@ -45,10 +45,10 @@ theorem coreSlots_ge (hi : i ≤ args.length) : ∀ {j : Nat} (hj : i + j < args
     (coreSlots args i)[args.length - 1 - j] = args[i + j] := by
   unfold coreSlots
   intro j hj h
-  have hlv : (args.take i).length = i := by rw [List.length_take]; omega
-  rw [List.getElem_append_right (by rw [List.length_reverse, hlv]; omega), List.getElem_reverse, List.getElem_drop]
+  have hlv : (args.take i).length = i := by rw [List.length_take]; lia
+  rw [List.getElem_append_right (by rw [List.length_reverse, hlv]; lia), List.getElem_reverse, List.getElem_drop]
   congr 1
-  rw [List.length_drop, List.length_reverse, hlv]; omega
+  rw [List.length_drop, List.length_reverse, hlv]; lia
 
 /-- **The arguments stand in the last slots.** -/
 theorem start_slots (hwf : st.WF) (hw : A.Wf) (hd : st.decodeList args = some As) (hg : ∀ a ∈ As, GdL d 0 a) (hl : args.length ≤ Area.nSlots) (hi : i ≤ As.length) :
@@ -63,12 +63,12 @@ theorem start_slots (hwf : st.WF) (hw : A.Wf) (hd : st.decodeList args = some As
       · exact List.mem_of_mem_take (List.mem_reverse.mp h)
       · exact List.mem_of_mem_drop (List.mem_reverse.mp h)
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hx
-    exact dec_lt hwf (decodeList_getElem hd j hj (by omega))
+    exact dec_lt hwf (decodeList_getElem hd j hj (by lia))
   have hf := Area.filled (coreSlots args i) hw (i := Area.nSlots) (by rw [coreSlots_length]; exact hl) (Nat.le_refl _) hnode
   dsimp only
-  have node : ∀ {lo bt hi' k j : Nat} (hk : k < Area.nSlots) (hj : j < As.length), (A.fillDown Area.nSlots (coreSlots args i)).h k = args[j]'(by omega) →
+  have node : ∀ {lo bt hi' k j : Nat} (hk : k < Area.nSlots) (hj : j < As.length), (A.fillDown Area.nSlots (coreSlots args i)).h k = args[j]'(by lia) →
       SlotR (GdL d) (LvE env) st { A.fillDown Area.nSlots (coreSlots args i) with nx := Area.recLo } lo bt hi' k As[j] := fun {lo bt hi' k j} hk hj he => by
-    have hdj := decodeList_getElem hd j (by omega) hj
+    have hdj := decodeList_getElem hd j (by lia) hj
     refine .node hk ?_ ?_ (hg _ (List.getElem_mem hj))
     · show (A.fillDown Area.nSlots (coreSlots args i)).h k ≠ 0
       rw [he]; exact (dec_bounds hwf hdj).1
@@ -77,25 +77,25 @@ theorem start_slots (hwf : st.WF) (hw : A.Wf) (hd : st.decodeList args = some As
   refine ⟨⟨hf.wf.hp, hf.wf.rc, Nat.le_refl _, by show Area.recLo ≤ Area.recHi + 16; decide, by show Area.recLo % 16 = 0; decide⟩, fun lo bt hi' => ?_, fun lo bt hi' => ?_⟩
   · by_cases hlo : Area.nSlots < i + lo
     · exact .inr hlo
-    refine .inl (EnvR.of_slots _ (by rw [List.length_reverse, List.length_take]; omega) fun j hj => ?_)
-    have hj' : j < i := by rw [List.length_reverse, List.length_take] at hj; omega
-    have e1 : (As.take i).reverse[j] = As[i - 1 - j]'(by omega) := by
+    refine .inl (EnvR.of_slots _ (by rw [List.length_reverse, List.length_take]; lia) fun j hj => ?_)
+    have hj' : j < i := by rw [List.length_reverse, List.length_take] at hj; lia
+    have e1 : (As.take i).reverse[j] = As[i - 1 - j]'(by lia) := by
       rw [List.getElem_reverse, List.getElem_take]
       congr 1
-      rw [List.length_take]; omega
+      rw [List.length_take]; lia
     rw [e1]
-    refine node (by omega) (by omega) ?_
-    rw [hf.h j (by rw [coreSlots_length]; omega)]
-    exact coreSlots_lt (by omega) _ hj'
-  · refine ArgsR.of_slots _ (by rw [List.length_drop]; omega) fun j hj => ?_
-    have hj' : i + j < As.length := by rw [List.length_drop] at hj; omega
+    refine node (by lia) (by lia) ?_
+    rw [hf.h j (by rw [coreSlots_length]; lia)]
+    exact coreSlots_lt (by lia) _ hj'
+  · refine ArgsR.of_slots _ (by rw [List.length_drop]; lia) fun j hj => ?_
+    have hj' : i + j < As.length := by rw [List.length_drop] at hj; lia
     rw [List.getElem_drop]
-    refine node (by omega) hj' ?_
-    have hm : args.length - 1 - j < (coreSlots args i).length := by rw [coreSlots_length]; omega
+    refine node (by lia) hj' ?_
+    have hm : args.length - 1 - j < (coreSlots args i).length := by rw [coreSlots_length]; lia
     have := hf.h _ hm
-    rw [show Area.nSlots - 1 - (args.length - 1 - j) = Area.nSlots - args.length + j by omega] at this
+    rw [show Area.nSlots - 1 - (args.length - 1 - j) = Area.nSlots - args.length + j by lia] at this
     rw [this]
-    exact coreSlots_ge (by omega) (by omega) hm
+    exact coreSlots_ge (by lia) (by lia) hm
 
 end Start
 
@@ -117,7 +117,7 @@ theorem wmCoreG_link {P env : Env} {w : WmP} {σ : RState} (hF : FnsLink P env w
   refine Runs.bind (hF.enter hk) fun c σ₁ _ hk₁ hx₁ _ => runs_ite (fun _ => Runs.pure' hk₁ fun _ h => nomatch h) fun _ => ?_
   have hgA' : ∀ a ∈ As, GdL w.d 0 a := fun a h => by
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem h
-    exact ⟨hgA _ h, (noSat_iff hwf (decodeList_getElem ha j (by omega) hj)).mp (h0 _ (List.getElem_mem (by omega)))⟩
+    exact ⟨hgA _ h, (noSat_iff hwf (decodeList_getElem ha j (by lia) hj)).mp (h0 _ (List.getElem_mem (by lia)))⟩
   have hnT : NoSat T' := hL.noSat.mpr ((noSat_iff hwf hb).mp hs)
   have hns : args.length ≤ Area.nSlots := Nat.le_trans (Nat.le_of_not_lt hn) (by decide)
   have hb₁ := decodeE_ext hx₁ hb
@@ -125,11 +125,11 @@ theorem wmCoreG_link {P env : Env} {w : WmP} {σ : RState} (hF : FnsLink P env w
   let q : LkP := ⟨P, env, true, Expr.mkAppN (T'.instantiateList (As.take i).reverse) (As.drop i), .anonymous, σ₁.store⟩
   have hH : HeadAt env w.d σ₁.store (Area.nSlots - i) L (wmCoreStart A b L args i) q.X0 :=
     ⟨T, ⟨T', (As.take i).reverse, As.drop i⟩, hb₁, by show σ₁.store.lbr b < _; rw [lbr_ext hx₁ hb]; exact hs, hL.ext hx₁,
-      by dsimp only; rw [List.length_reverse, List.length_take, Nat.min_eq_left hi]; exact ⟨hg, hnT⟩, (hE _ _ _).resolve_right (by omega), hAr _ _ _, rfl⟩
+      by dsimp only; rw [List.length_reverse, List.length_take, Nat.min_eq_left hi]; exact ⟨hg, hnT⟩, (hE _ _ _).resolve_right (by lia), hAr _ _ _, rfl⟩
   have hPr : Prog env w.eager w.d w.rank true q.X0 σ₁.store (wmCoreStart A b L args i).A 1 (Area.nSlots - i) (wmCoreStart A b L args i).n (wmCoreStart A b L args i).paid q.X0 :=
-    .core (j := 0) rfl (fun _ _ h => h) (by show 8 * 0 + (8 * 4096 + 0 + 9) ≤ 32777; omega)
+    .core (j := 0) rfl (fun _ _ h => h) (by show 8 * 0 + (8 * 4096 + 0 + 9) ≤ 32777; lia)
   have h : Lk w q (if L = 0 then .disp else .ldisp) (wmCoreStart A b L args i) σ₁ := by
-    refine ⟨hk₁, hwA, Nat.sub_le _ _, by show Area.nSlots - args.length ≤ Area.nSlots - i; omega, slotOff_lt (Nat.le_refl _), fun _ => ⟨rfl, rfl⟩, fun _ => hwant, Store.Ext.refl _,
+    refine ⟨hk₁, hwA, Nat.sub_le _ _, by show Area.nSlots - args.length ≤ Area.nSlots - i; lia, slotOff_lt (Nat.le_refl _), fun _ => ⟨rfl, rfl⟩, fun _ => hwant, Store.Ext.refl _,
       fun h => absurd (hwant.symm.trans h) (by decide), (fun h => nomatch h), fun _ h0 => absurd rfl h0, ?_⟩
     by_cases hL0 : L = 0
     · rw [ite_eq_left hL0]

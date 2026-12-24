@@ -25,6 +25,6 @@ theorem room_of_small {D : Nat} (h2 : D + 16 ≤ W_STACK_HI_SM - 8 - W_STACK_LO 
       D + 16 ≤ (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).stackHi - 8 - W_STACK_LO - ConLecheX86.Hand.Prove.F0.MasksLayout.RD_LOW := by
   intro a _
   have := stackHi_ge_small a
-  omega
+  lia
 
 end ConLecheX86.F2.Compose.ValuesM

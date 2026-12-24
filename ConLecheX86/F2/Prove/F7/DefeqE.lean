@@ -49,12 +49,12 @@ theorem putW_byte0 {c : Nat} (hc : c < 256) (v : BitVec 8) :
   apply BitVec.eq_of_toNat_eq
   rw [toNat_putW _ _ _ _ (by decide)]
   have hv := v.isLt
-  have e1 : (BitVec.ofNat 64 c).toNat = c := by rw [BitVec.toNat_ofNat]; omega
-  have e2 : (BitVec.ofNat 64 v.toNat).toNat = v.toNat := by rw [BitVec.toNat_ofNat]; omega
+  have e1 : (BitVec.ofNat 64 c).toNat = c := by rw [BitVec.toNat_ofNat]; lia
+  have e2 : (BitVec.ofNat 64 v.toNat).toNat = v.toNat := by rw [BitVec.toNat_ofNat]; lia
   rw [e1, e2]
   show c % 2 ^ 0 + v.toNat * 2 ^ 0 + c / 2 ^ 8 * 2 ^ 8 = v.toNat
-  rw [Nat.div_eq_of_lt (by omega), Nat.pow_zero]
-  omega
+  rw [Nat.div_eq_of_lt (by lia), Nat.pow_zero]
+  lia
 
 omit [XHost] in
 theorem bool_lt256 (e : Bool) : e.toNat < 256 := by cases e <;> decide
@@ -112,18 +112,18 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqE.code k)
   · rename_i hg hf
     have hge : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hg; exact hg
-    have htop' : x.φ < 2 ^ 64 := by unfold fuelTop at hφt; omega
+    have htop' : x.φ < 2 ^ 64 := by unfold fuelTop at hφt; lia
     have hφ1 := Defeq.fuel_two hf htop'
-    have h8 : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlim; omega
-    have h16 : x.lo.toNat + 16 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlim; omega
+    have h8 : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlim; lia
+    have h16 : x.lo.toNat + 16 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlim; lia
     rw [memRegion_split_below (n := 8) h8, Defeq.fuel_sub1 (Nat.le_of_succ_le hφ1) htop']
-    obtain ⟨hsr, hsw⟩ := harea.guard (slack := 8) (by omega)
+    obtain ⟨hsr, hsw⟩ := harea.guard (slack := 8) (by lia)
     have hr8 : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
-      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
     have harea' : StackArea x.lo (s.regs.rsp.toBitVec - 8#64 - 8#64) := by
       have := harea.below (n := 16) h16
-      rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 8#64 - 8#64 by bv_omega] at this
-    have hal' : (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0 := by omega
+      rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 8#64 - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
+    have hal' : (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0 := by lia
     xrun hk
     xcallK hd with (eagerArgs V x (x.φ - 1)) (frame := F1)
     case hmem =>
@@ -134,10 +134,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqE.code k)
     case h15 => exact h15
     case hregs => exact ⟨hdi, hsi, hdx, hla, hlb⟩
     case hrep => exact hrep
-    case hn => show x.φ - 1 ≤ n; omega
-    case htop => show x.φ - 1 ≤ fuelTop; omega
+    case hn => show x.φ - 1 ≤ n; lia
+    case htop => show x.φ - 1 ≤ fuelTop; lia
     case hlo => exact hlim
-    case hneed => show x.lo.toNat + 0 + 8 ≤ (s.regs.rsp.toBitVec - 8#64).toNat; omega
+    case hneed => show x.lo.toNat + 0 + 8 ≤ (s.regs.rsp.toBitVec - 8#64).toNat; lia
     case hacc => exact hacc
     case hxacc => trivial
     case harea => exact harea'
@@ -156,20 +156,20 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqE.code k)
     xrun hk
     xend
     rw [h14, putW_byte0 (bool_lt256 true), hr8] at hm
-    refine de_ret1 V K hKE v1 σ1 x1 φ1 hsp h8 (by first | rfl | bv_omega) (by first | rfl | exact hdf)
-      hsaved hkept hd1 hr1 hrep1 hgeo1 hext1 (by omega) hext1_pk ?_ (by xsep hm)
+    refine de_ret1 V K hKE v1 σ1 x1 φ1 hsp h8 (by first | rfl | ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by first | rfl | exact hdf)
+      hsaved hkept hd1 hr1 hrep1 hgeo1 hext1 (by lia) hext1_pk ?_ (by xsep hm)
     generalize x.e = e
     cases e <;> first | rfl | decide
   all_goals first
     | (show RdOK s.regs.rsp.toBitVec 8
-       simpa using (harea.guard (slack := 0) (by have := harea.1; omega)).1)
+       simpa using (harea.guard (slack := 0) (by have := harea.1; lia)).1)
 
 theorem defeq_e_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqE.code k)
     (hKE : ∀ fe n e d a b, (K fe n e).defeqE d a b = (K fe n true).defeq d a b)
     (n : Nat) (hd : (defeqC V K n).Meets 0 (Kraken.Labels.label! "defeq")) :
     (defeqEC V K n).Meets 0 (Kraken.Labels.label! "defeq_e") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   simp only [defeqEC, rmC, KnotWords, LimitCell, FuelCell, TowerCell, BitVec.sub_zero,
     memRegion_zero, emp_sepConj] at hmem

@@ -33,7 +33,7 @@ theorem rcP_step {c : Cells} {o : Nat} : ∀ (s : Nat) (st : (kindOf 3).σ) (j :
   intro s st j v f st' hp hj hf hfree hv hr
   have hj' : j < 11 := hj
   obtain rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl :
-    j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 ∨ j = 6 ∨ j = 7 ∨ j = 8 ∨ j = 9 ∨ j = 10 := by omega
+    j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 ∨ j = 6 ∨ j = 7 ∨ j = 8 ∨ j = 9 ∨ j = 10 := by lia
   · rw [show keyOf 3 0 = .kAll by decide] at hf
     cases hf
     obtain ⟨xs, rfl, hl, hb⟩ := valAt3 rfl hv

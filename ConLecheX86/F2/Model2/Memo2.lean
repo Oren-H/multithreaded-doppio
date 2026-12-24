@@ -106,8 +106,8 @@ theorem Memo.smallCount_put2 (lim : Nat) (k v : Handle) :
   by_cases hs : st.smallAt k = true
   · by_cases hn : t.get? k = none
     · by_cases hl : lim ≤ t.smallCount st
-      · rw [if_pos ⟨hs, hn, hl⟩, if_neg (by omega)]
-      · rw [if_neg (by omega), if_pos ⟨hs, hn, by omega⟩, Memo.smallCount_put_new hs hn]
+      · rw [if_pos ⟨hs, hn, hl⟩, if_neg (by lia)]
+      · rw [if_neg (by lia), if_pos ⟨hs, hn, by lia⟩, Memo.smallCount_put_new hs hn]
     · rw [if_neg (fun h => hn h.2.1), if_neg (fun h => hn h.2.1), Memo.smallCount_put_old hn]
   · rw [if_neg (fun h => hs h.1), if_neg (fun h => hs h.1), Memo.smallCount_put_large (by simpa using hs)]
 

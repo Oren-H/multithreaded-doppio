@@ -27,6 +27,6 @@ theorem lo_slack_min (W : BitVec 64)
   have e2 : C_STACK_SLACK = 331776 := rfl
   rw [e1, e2] at hW ⊢
   rw [BitVec.toNat_add, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 end ConLecheX86.Compose.FrPost.LoJ

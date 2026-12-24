@@ -30,19 +30,19 @@ open ConLecheX86.F2.Prove.F10.PrepTwinC16 (hoistTC hoistCK hiKeep16)
 private theorem off_x15dK (a : BitVec 64) (o : Nat) (ho : o < 2 ^ 64) : (a + BitVec.ofNat 64 o - a).toNat = o := by
   have e : a + BitVec.ofNat 64 o - a = BitVec.ofNat 64 o := by
     generalize BitVec.ofNat 64 o = D
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt ho]
 
 private theorem addr8_x15dK (a r : BitVec 64) (c : Nat) (h : 8 * r.toNat + c < 2 ^ 64) :
     (a + r * 8#64 + BitVec.ofNat 64 c - a).toNat = 8 * r.toNat + c := by
   have e : a + r * 8#64 + BitVec.ofNat 64 c - a = r * 8#64 + BitVec.ofNat 64 c := by
     generalize r * 8#64 = D
-    bv_omega
-  rw [e]; simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [e]; simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
 
 private theorem addr8b_x15dK (r : BitVec 64) (c : Nat) (h : 8 * r.toNat + c < 2 ^ 64) :
     (r * 8#64 + BitVec.ofNat 64 c).toNat = 8 * r.toNat + c := by
-  simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
 
 private theorem gs_x15dK (l : List (BitVec 64)) (i j : Nat) (v d : BitVec 64) :
     (l.set i v).getD j d = if i = j ∧ j < l.length then v else l.getD j d := by
@@ -67,7 +67,7 @@ private theorem meas_x15dK (M c : Nat) (h : M ≤ 2 ^ 28) :
   rw [← e2] at h3
   rw [e]
   rw [hq] at h2 h3 ⊢
-  omega
+  lia
 
 private theorem gsne_x15dK (l : List (BitVec 64)) {i j : Nat} (v d : BitVec 64) (h : i ≠ j) :
     (l.set i v).getD j d = l.getD j d := by
@@ -81,7 +81,7 @@ private theorem fixC_set_x15dK {x : HArgs hoistV} {g : Geo} {fw : List (BitVec 6
   obtain ⟨⟨hl, e0, e1, e2, e3, e4, e32⟩, ⟨e6, e7, e9⟩, e5, e10, e11, e12, e13, e14, e15, e16, e78⟩ := h
   refine ⟨⟨by rw [List.length_set]; exact hl, ?_, ?_, ?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     ?_, ?_⟩
-  all_goals (simp (disch := omega) only [gsne_x15dK]; assumption)
+  all_goals (simp (disch := lia) only [gsne_x15dK]; assumption)
 
 /-- A store into FP keeps H1's zero facts. -/
 private theorem z1_set_x15dK {x : HArgs hoistV} {g : Geo} {fw : List (BitVec 64)} (h : Z1 x g (im0 x g fw))
@@ -89,7 +89,7 @@ private theorem z1_set_x15dK {x : HArgs hoistV} {g : Geo} {fw : List (BitVec 64)
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8⟩ := h
   simp only [im0] at a1 a2 a3 a4 a5 a6 a7 a8
   refine ⟨rfl, rfl, rfl, ?_, ?_, ?_, ?_, ?_⟩
-  all_goals (simp (disch := omega) only [im0, gsne_x15dK]; assumption)
+  all_goals (simp (disch := lia) only [im0, gsne_x15dK]; assumption)
 
 /-- IX at the start of H1: empty. -/
 private theorem ixAt0_x15dK (x : HArgs hoistV) (g : Geo) (fw : List (BitVec 64)) (h8 : fw.getD 8 0 = 0) :
@@ -126,11 +126,11 @@ theorem r_fp0K {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp)
   obtain ⟨hsp, h14, h15, hdf, hkept, hrd, hwr, hargs, hacc, hm6, hmn, hn28, ht30⟩ := hcom'
   have hlen : fw.length = 79 := hfix.1.1
   have hf5 : fw.getD 5 0 = (hiOf x).hb := hfix.2.2.1
-  have f40 : (s.regs.rsp.toBitVec + 40#64 - s.regs.rsp.toBitVec).toNat = 40 := off_x15dK _ 40 (by omega)
+  have f40 : (s.regs.rsp.toBitVec + 40#64 - s.regs.rsp.toBitVec).toNat = 40 := off_x15dK _ 40 (by lia)
   have i264 : (s.regs.rsp.toBitVec + s.regs.rcx.toBitVec * 8#64 + 264#64 - s.regs.rsp.toBitVec).toNat =
-      8 * s.regs.rcx.toBitVec.toNat + 264 := addr8_x15dK _ _ 264 (by omega)
+      8 * s.regs.rcx.toBitVec.toNat + 264 := addr8_x15dK _ _ 264 (by lia)
   have i264b : (s.regs.rcx.toBitVec * 8#64 + 264#64).toNat = 8 * s.regs.rcx.toBitVec.toNat + 264 :=
-    addr8b_x15dK _ 264 (by omega)
+    addr8b_x15dK _ 264 (by lia)
   simp only [fr, bodyC, areaC, im0, StoreCells2, DeclCells, OrderCells]
   xrun hk
   ·
@@ -141,18 +141,18 @@ theorem r_fp0K {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp)
       · exfalso
         have e : BitVec.setWidth 32 s.regs.rcx.toBitVec = 15#32 := by
           apply BitVec.eq_of_toNat_eq
-          simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+          simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
         rw [e] at hne; exact absurd hne (by decide)
     have hrc' : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rcx.toBitVec + 1#32)).toNat =
         s.regs.rcx.toBitVec.toNat + 1 := by
-      simp only [BitVec.toNat_setWidth, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-    simp only [i264b, show (8 * s.regs.rcx.toBitVec.toNat + 264) / 8 = 33 + s.regs.rcx.toBitVec.toNat by omega]
+      simp only [BitVec.toNat_setWidth, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+    simp only [i264b, show (8 * s.regs.rcx.toBitVec.toNat + 264) / 8 = 33 + s.regs.rcx.toBitVec.toNat by lia]
     xcut (.fp0 g (fw.set (33 + s.regs.rcx.toBitVec.toNat) 0#64))
-    · refine ⟨⟨hcom, fixC_set_x15dK (fw := fw) hfix 0#64 (by omega) (by omega), hgeo, hlc⟩, ?_,
-        z1_set_x15dK hz1 0#64 (by omega), ?_, ?_, ?_⟩
-      · simp (disch := omega) only [gsne_x15dK]; exact hf8
-      · simp (disch := omega) only [gsne_x15dK]; exact hf18
-      · omega
+    · refine ⟨⟨hcom, fixC_set_x15dK (fw := fw) hfix 0#64 (by lia) (by lia), hgeo, hlc⟩, ?_,
+        z1_set_x15dK hz1 0#64 (by lia), ?_, ?_, ?_⟩
+      · simp (disch := lia) only [gsne_x15dK]; exact hf8
+      · simp (disch := lia) only [gsne_x15dK]; exact hf18
+      · lia
       · rw [hrc']
         intro j' hj'
         rw [gs_x15dK]
@@ -162,23 +162,23 @@ theorem r_fp0K {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp)
           have : j' < s.regs.rcx.toBitVec.toNat := by
             rcases Nat.lt_or_ge j' s.regs.rcx.toBitVec.toNat with h | h
             · exact h
-            · exact absurd ⟨by omega, by omega⟩ hn
+            · exact absurd ⟨by lia, by lia⟩ hn
           exact hcl j' this
     · simp only [fr, bodyC, areaC, im0, StoreCells2, DeclCells, OrderCells]
       xsep hm
-    · omega
+    · lia
   ·
     rename_i heq _
     have h15' : s.regs.rcx.toBitVec.toNat = 15 := by
       have := congrArg BitVec.toNat heq
-      simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this; omega
+      simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this; lia
     xcut (.h1Rec g (im0 x g fw))
     · refine ⟨hbase, hz1, by simp, hf5, ?_, ?_, ?_⟩
       · exact ixAt0_x15dK x g fw hf8
-      · exact fpAt0_x15dK x fw (fun j hj => hcl j (by omega))
+      · exact fpAt0_x15dK x fw (fun j hj => hcl j (by lia))
       · exact opsAt0_x15dK x fw hf18
     · simp only [fr, bodyC, areaC, im0, StoreCells2, DeclCells, OrderCells]
       xsep hm
-    · exact meas_x15dK _ _ (by omega)
+    · exact meas_x15dK _ _ (by lia)
 
 end ConLecheX86.F2.Prove.F10.HoistC16

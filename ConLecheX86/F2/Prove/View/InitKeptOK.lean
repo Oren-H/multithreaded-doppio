@@ -55,7 +55,7 @@ theorem keptOKW_of_empty {L2 : Lim2} (fe : EnvV) {σ : RState} {img : StoreImg2}
     (xrlim : k.x.rlim = σ.xRecLim)
     (pok : PairOK k.p) (plg : k.p.lg = σ.pairLog) (pws : ∀ i, k.p.ws.getD i 0#64 = 0#64)
     (hrel : ConLecheX86.F2.Prove.Kept.PairHome.HRel k.mem.fr.home σ.second) (hnum : k.mem.fr.home.num = σ.pnum) (hat : σ.pair2At ≤ σ.pnum)
-    (hbound : k.mem.fr.home.num + fe.ovl.length ≤ ConLecheX86.Hand.Kept.FrHome.NUM_LIMIT + C_OVL ∧ fe.ovl.length ≤ C_OVL)
+    (hbound : k.mem.fr.home.num + fe.ovl.length ≤ ConLecheX86.Hand.Kept.FrHome.NUM_LIMIT + C_OVL ∧ fe.ovl.length ≤ C_OVL ∧ k.mem.fr.len = BitVec.ofNat 32 fe.ovl.length)
     (rok : DOK k.rule) (rlg : k.rule.lg = σ.sideLog) (rws : ∀ i, k.rule.ws.getD i 0#64 = 0#64)
     (qok : DOK k.leqv) (qlg : k.leqv.lg = σ.sideLog) (qws : ∀ i, k.leqv.ws.getD i 0#64 = 0#64)
     (walkLen : k.walk.length = ConLecheX86.Prove.Walk.aWords)
@@ -66,13 +66,15 @@ theorem keptOKW_of_empty {L2 : Lim2} (fe : EnvV) {σ : RState} {img : StoreImg2}
     (lbvLen : k.lbv.length = ConLecheX86.Prove.F5.Read.lbvWords)
     (lbvFit : k.lbvB.toNat + 8 * ConLecheX86.Prove.F5.Read.lbvWords ≤ 2 ^ 64)
     (lbvOK : k.lbvI.OK σ.store)
-    (geom : KeptGeomOK k.x k.p k.rule k.leqv k.l k.lbvB k.wb k.t1m k.t2m) :
+    (geom : KeptGeomOK k.x k.p k.rule k.leqv k.l k.lbvB k.wb k.t1m k.t2m)
+    (hx2 : σ.xrec2 = {}) (hm2 : k.x.m2 = ∅) (hoff : k.x.off2 = σ.x2Off)
+    (hsp : ConLecheX86.Prove.View.SpareRel σ k.rule) :
     KeptOKW L2 fe img k σ where
-  krel := ConLecheX86.F2.Prove.Kept.KRel.of_empty t12 hx xok (XInv.init xslots) (fun i _ => xslots i) xlg xlimit
+  krel := ConLecheX86.F2.Prove.Kept.KRel.of_empty t12 hx hx2 hm2 hoff xok (XInv.init xslots) (fun i _ => xslots i) xlg xlimit
     xcount xtop xrlim hp pok hrel hnum hat plg (fun j _ => pws j)
   t89 := t89
   t11 := t11
-  side := SideRel.of_empty hrc hqc rlg qlg rok qok rws qws
+  side := SideRel.of_empty hrc hqc rlg qlg rok qok rws qws hsp
   leqvVals := LeqvVals.init qws
   inst := hinst
   walkLen := walkLen

@@ -126,8 +126,8 @@ theorem Done.step {hs : List Handle} {lo hi m : Nat} {e : Handle} {σ0 : RState}
     Done I hs lo hi m e σ0 (j + 1) b σ' := by
   intro v σ'' h
   apply hd
-  obtain ⟨n, hn'⟩ : ∃ n, m - j = n + 1 := ⟨m - j - 1, by omega⟩
-  have e1 : m - (j + 1) = n := by omega
+  obtain ⟨n, hn'⟩ : ∃ n, m - j = n + 1 := ⟨m - j - 1, by lia⟩
+  have e1 : m - (j + 1) = n := by lia
   rw [hn', pd_no I hv hn, ← e1]
   exact h
 
@@ -137,7 +137,7 @@ theorem Done.yes {hs : List Handle} {lo hi m : Nat} {e : Handle} {σ0 : RState} 
     (hn : @nestOcc RState I hs lo hi d σj = .ok (true, σ')) :
     @piDomsOcc RState I hs lo hi m e σ0 = .ok (true, σ') := by
   apply hd
-  obtain ⟨n, hn'⟩ : ∃ n, m - j = n + 1 := ⟨m - j - 1, by omega⟩
+  obtain ⟨n, hn'⟩ : ∃ n, m - j = n + 1 := ⟨m - j - 1, by lia⟩
   rw [hn']
   exact pd_yes I hv hn
 
@@ -145,7 +145,7 @@ theorem Done.last {hs : List Handle} {lo hi m : Nat} {e : Handle} {σ0 : RState}
     {σj : RState} (hj : m ≤ j) (hd : Done I hs lo hi m e σ0 j ej σj) :
     @piDomsOcc RState I hs lo hi m e σ0 = .ok (false, σj) := by
   apply hd
-  rw [show m - j = 0 by omega]
+  rw [show m - j = 0 by lia]
   rfl
 
 theorem Done.other {hs : List Handle} {lo hi m : Nat} {e : Handle} {σ0 : RState} {j : Nat} {ej : Handle}
@@ -153,7 +153,7 @@ theorem Done.other {hs : List Handle} {lo hi m : Nat} {e : Handle} {σ0 : RState
     (hv : (I.store σj).viewE? ej = some w) (hw : ∀ d b, w ≠ .forallE d b) :
     @piDomsOcc RState I hs lo hi m e σ0 = .ok (false, σj) := by
   apply hd
-  obtain ⟨n, hn'⟩ : ∃ n, m - j = n + 1 := ⟨m - j - 1, by omega⟩
+  obtain ⟨n, hn'⟩ : ∃ n, m - j = n + 1 := ⟨m - j - 1, by lia⟩
   rw [hn']
   exact pd_other I hv hw
 
@@ -175,7 +175,7 @@ theorem split8 {lo r q : BitVec 64} (hq : r = q + 8#64) (h : lo.toNat + 8 ≤ r.
   have e2 : r.toNat - 8 = q.toNat := by
     have hr := r.isLt
     have : q = r - 8#64 := by rw [hq]; exact (BitVec.add_sub_cancel _ _).symm
-    rw [this, BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
+    rw [this, BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; lia
   rw [e1, e2]
 
 /-- **The frame of the entry**: the 7 words below `r`, the area below them. -/
@@ -185,14 +185,14 @@ theorem frame7 {lo r : BitVec 64} (h : lo.toNat + 56 ≤ r.toNat) :
         (memRegion (r - 48#64) 8 ∗ (memRegion (r - 56#64) 8 ∗ memRegion lo ((r - 56#64).toNat - lo.toNat))))))) := by
   have hr := r.isLt
   have hk : ∀ c : Nat, c ≤ 56 → (r - BitVec.ofNat 64 c).toNat = r.toNat - c := by
-    intro c hc; rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  rw [split8 (q := r - 8#64) (BitVec.sub_add_cancel _ _).symm (by omega)]
-  rw [split8 (q := r - 16#64) (by bv_omega) (by rw [hk 8 (by omega)]; omega)]
-  rw [split8 (q := r - 24#64) (by bv_omega) (by rw [hk 16 (by omega)]; omega)]
-  rw [split8 (q := r - 32#64) (by bv_omega) (by rw [hk 24 (by omega)]; omega)]
-  rw [split8 (q := r - 40#64) (by bv_omega) (by rw [hk 32 (by omega)]; omega)]
-  rw [split8 (q := r - 48#64) (by bv_omega) (by rw [hk 40 (by omega)]; omega)]
-  rw [split8 (q := r - 56#64) (by bv_omega) (by rw [hk 48 (by omega)]; omega)]
+    intro c hc; rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  rw [split8 (q := r - 8#64) (BitVec.sub_add_cancel _ _).symm (by lia)]
+  rw [split8 (q := r - 16#64) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by rw [hk 8 (by lia)]; lia)]
+  rw [split8 (q := r - 24#64) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by rw [hk 16 (by lia)]; lia)]
+  rw [split8 (q := r - 32#64) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by rw [hk 24 (by lia)]; lia)]
+  rw [split8 (q := r - 40#64) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by rw [hk 32 (by lia)]; lia)]
+  rw [split8 (q := r - 48#64) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by rw [hk 40 (by lia)]; lia)]
+  rw [split8 (q := r - 56#64) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by rw [hk 48 (by lia)]; lia)]
 
 /-- **The frame at the return**, from the loop's `rsp` `p` (the entry's `p + 56`). -/
 theorem frame7s {lo p : BitVec 64} (h : lo.toNat + 56 ≤ (p + 56#64).toNat) :
@@ -200,13 +200,13 @@ theorem frame7s {lo p : BitVec 64} (h : lo.toNat + 56 ≤ (p + 56#64).toNat) :
       (memRegion (p + 32#64) 8 ∗ (memRegion (p + 24#64) 8 ∗ (memRegion (p + 16#64) 8 ∗
         (memRegion (p + 8#64) 8 ∗ (memRegion p 8 ∗ memRegion lo (p.toNat - lo.toNat))))))) := by
   rw [frame7 h]
-  have e1 : p + 56#64 - 8#64 = p + 48#64 := by bv_omega
-  have e2 : p + 56#64 - 16#64 = p + 40#64 := by bv_omega
-  have e3 : p + 56#64 - 24#64 = p + 32#64 := by bv_omega
-  have e4 : p + 56#64 - 32#64 = p + 24#64 := by bv_omega
-  have e5 : p + 56#64 - 40#64 = p + 16#64 := by bv_omega
-  have e6 : p + 56#64 - 48#64 = p + 8#64 := by bv_omega
-  have e7 : p + 56#64 - 56#64 = p := by bv_omega
+  have e1 : p + 56#64 - 8#64 = p + 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : p + 56#64 - 16#64 = p + 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : p + 56#64 - 24#64 = p + 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : p + 56#64 - 32#64 = p + 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : p + 56#64 - 40#64 = p + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e6 : p + 56#64 - 48#64 = p + 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e7 : p + 56#64 - 56#64 = p := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1, e2, e3, e4, e5, e6, e7]
 
 theorem ext_trans {a b c : Store} (h1 : a.Ext b) (h2 : b.Ext c) : a.Ext c :=

@@ -95,7 +95,7 @@ theorem tagAt_eq (us : List (BitVec 32)) (t : Nat) : tagAt us t = ConLecheX86.Pr
   unfold tagAt u ConLecheX86.Prove.Store.fld hdrAt
   rw [show us.getD t 0#32 = us.getD t 0 from rfl, BitVec.toNat_setWidth]
   have := (us.getD t 0).isLt
-  omega
+  lia
 
 theorem u_ofNat {us : List (BitVec 32)} {j n : Nat} (h : us.getD j 0 = BitVec.ofNat 32 n) (hn : n < 2 ^ 32) :
     u us j = n := by
@@ -110,7 +110,7 @@ theorem u_pack_lo {us : List (BitVec 32)} {j x y : Nat} (h : u64At us j = pack x
   unfold u
   rw [show us.getD j 0#32 = us.getD j 0 from rfl, ← hl]
   unfold pack
-  rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega : x + y * 2 ^ 32 < 2 ^ 64), Nat.add_mul_mod_self_right,
+  rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia : x + y * 2 ^ 32 < 2 ^ 64), Nat.add_mul_mod_self_right,
     Nat.mod_eq_of_lt hx]
 
 theorem nw_eq_u (us : List (BitVec 32)) (c : Nat) : nw us c = u us (c + 4) := by
@@ -122,7 +122,7 @@ theorem crTy_eq (cr : List (BitVec 64)) (o : Nat) :
   simp only [crTy, ConLecheX86.Prove.Store.fld, Nat.pow_zero, Nat.div_one]
 
 /-- Arithmetic over `Nat` variables (`omega` reads no hypothesis whose variable is a `Handle`). -/
-theorem lt_of_add5 {a n : Nat} (h : a + 5 < n) : a + 4 < n := by omega
+theorem lt_of_add5 {a n : Nat} (h : a + 5 < n) : a + 4 < n := by lia
 
 /-- **The walk's units at `σ'`'s image** (`OutWF` at `liveE`): every term node is in the arena; a `∀` node's body,
 an application's function are smaller term nodes; a const node's name word lies in the arena, and a nonzero one
@@ -133,46 +133,46 @@ theorem outWF_of {st : Store} {fe : EnvV} {img : StoreImg2} {e : ConLecheX86.Pro
     obtain ⟨v, hv⟩ := view_of_decodeE hl
     have hs := (live_facts2 hI hv).2.2.2.1
     have : 1 ≤ (Node.e v).units := by
-      cases v <;> simp [Node.units, Node.small, Node.words] <;> (split <;> omega)
-    omega
+      cases v <;> simp [Node.units, Node.small, Node.words] <;> (split <;> lia)
+    lia
   pi t hl h7 := by
     obtain ⟨v, hv⟩ := view_of_decodeE hl
     obtain ⟨htag, hf, -, hsp, h32⟩ := live_facts2 hI hv
     rw [tagAt_eq, htag] at h7
-    cases v <;> simp only [tagOf] at h7 <;> try omega
+    cases v <;> simp only [tagOf] at h7 <;> try lia
     rename_i ty b
     obtain ⟨hlt, hdb⟩ := pi_body hv hl
-    have hu : u img.us (t + 2) = b := u_ofNat hf.2 (by omega)
+    have hu : u img.us (t + 2) = b := u_ofNat hf.2 (by lia)
     simp only [Node.units, Node.small, Node.words, ↓reduceIte, Bool.false_eq_true] at hsp
-    refine ⟨by omega, by rw [hu]; exact hlt, by rw [hu]; exact hdb⟩
+    refine ⟨by lia, by rw [hu]; exact hlt, by rw [hu]; exact hdb⟩
   app t hl h5 := by
     obtain ⟨v, hv⟩ := view_of_decodeE hl
     obtain ⟨htag, hf, -, hsp, h32⟩ := live_facts2 hI hv
     rw [tagAt_eq, htag] at h5
-    cases v <;> simp only [tagOf] at h5 <;> try omega
+    cases v <;> simp only [tagOf] at h5 <;> try lia
     rename_i f a
     obtain ⟨hlt, hdf⟩ := app_fn hv hl
-    have hu : u img.us (t + 1) = f := u_ofNat hf.1 (by omega)
+    have hu : u img.us (t + 1) = f := u_ofNat hf.1 (by lia)
     simp only [Node.units, Node.small, Node.words, ↓reduceIte, Bool.false_eq_true] at hsp
-    refine ⟨by omega, by rw [hu]; exact hlt, by rw [hu]; exact hdf⟩
+    refine ⟨by lia, by rw [hu]; exact hlt, by rw [hu]; exact hdf⟩
   cnst t hl h4 := by
     obtain ⟨v, hv⟩ := view_of_decodeE hl
     obtain ⟨htag, hf, -, hsp, h32⟩ := live_facts2 hI hv
     rw [tagAt_eq, htag] at h4
-    cases v <;> simp only [tagOf] at h4 <;> try omega
+    cases v <;> simp only [tagOf] at h4 <;> try lia
     rename_i c us'
     obtain ⟨⟨vc, hvc⟩, -, hc32, hus32⟩ := r3_const_kids hI.wf hv
     have hu : u img.us (t + 2) = c := u_pack_lo hf hc32 hus32
     have hcw : c + 5 < img.us.length := name_word_lt hI hvc
     simp only [Node.units, Node.small, Node.words, ↓reduceIte, Bool.false_eq_true] at hsp
-    refine ⟨by omega, by rw [hu]; exact lt_of_add5 hcw, fun hix => ?_⟩
+    refine ⟨by lia, by rw [hu]; exact lt_of_add5 hcw, fun hix => ?_⟩
     have hix' : crIx img.us t = nw img.us c := by simp only [crIx, hu, nw_eq_u]
     rw [hix'] at hix ⊢
     obtain ⟨ci, hfind, hcrec⟩ := findV_P hE.rep hvc hix
     have hty : crTy e.ews (nw img.us c) = ci.cv.type := by rw [crTy_eq]; exact hcrec.2.2.2.1
     have hlive : liveE st ci.cv.type := hE.types c ci hfind
     have hle := hE.rep.et_le
-    refine ⟨by have := hcrec.1; omega, ?_, by rw [hty]; exact hlive⟩
+    refine ⟨by have := hcrec.1; lia, ?_, by rw [hty]; exact hlive⟩
     rw [hty]
     exact (outWF_lt hI hlive)
 where
@@ -180,8 +180,8 @@ where
     obtain ⟨v, hv⟩ := view_of_decodeE hl
     have hs := (live_facts2 hI hv).2.2.2.1
     have : 1 ≤ (Node.e v).units := by
-      cases v <;> simp [Node.units, Node.small, Node.words] <;> (split <;> omega)
-    omega
+      cases v <;> simp [Node.units, Node.small, Node.words] <;> (split <;> lia)
+    lia
 
 /-! ## The region of `prop_pw__out` -/
 
@@ -267,7 +267,7 @@ omit [XHost] in
 theorem pwCode_le (v : Option PropWhen) : pwCode v ≤ 2 := by
   cases v with
   | none => exact Nat.zero_le _
-  | some pw => simp only [pwCode]; split <;> omega
+  | some pw => simp only [pwCode]; split <;> lia
 
 omit [XHost] in
 theorem same_sidePut (m : SideImg) (h v : Nat) :
@@ -338,7 +338,7 @@ theorem r_out {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) (n
       (ConLecheX86.F2.Prove.Kept.PwGuardImg.guard_of_put hrep'.1 hE' (hext.viewE? hv0) hput hn)
   have hOKA : ConLecheX86.Hand.Kept.FrPwm.OK x.fe σ'
       (outAfter (oargs W P σ' x' v) (ConLecheX86.F2.Prove.Kept.PwOut.key s)) :=
-    ok_outAfter hok' hslot (Nat.mod_lt _ (by decide)) (by have := pwCode_le v; simp only [oargs]; omega)
+    ok_outAfter hok' hslot (Nat.mod_lt _ (by decide)) (by have := pwCode_le v; simp only [oargs]; lia)
   show Runs (Kraken.Labels.label! "prop_pw__out") _ _
   refine (ConLecheX86.F2.Prove.Kept.PwOut.out_meets hko hpp).use (x := oargs W P σ' x' v)
     (R := OutF W P x t x' φ' ∗ R) (ra := ra) ?_ ?_ ?_ ?_ (fun st hst => Eventually.done _ (Or.inl ?_))
@@ -358,7 +358,7 @@ theorem r_out {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) (n
       exact hrep'.1.wf.cap_le
     · show s.regs.rax.toBitVec.toNat % 2 ^ 32 = pwCode v
       rw [hrax]
-      exact Nat.mod_eq_of_lt (by have := pwCode_le v; omega)
+      exact Nat.mod_eq_of_lt (by have := pwCode_le v; lia)
     · intro h0
       obtain ⟨⟨c, us', hv0⟩, -⟩ := hkey h0
       have hv' := hext.viewE? hv0

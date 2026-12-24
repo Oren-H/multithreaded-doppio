@@ -47,19 +47,19 @@ theorem r_aMemT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : X
   rw [← h11] at hOw ⊢
   rw [← h12] at hKw hrsi ⊢
   rw [← h9] at hDw ⊢
-  have a0 := rm_addr0 _ _ p hrsi (by omega)
-  have a8 := rm_addr _ _ p 8 hrsi (by omega)
-  have a20 := rm_addr _ _ p 20 hrsi (by omega)
-  have hRs : WrOK s.regs.rsi.toBitVec (8 * x.d.bw.length - 8 * p) := hKw.within (by rw [a0]; omega)
+  have a0 := rm_addr0 _ _ p hrsi (by lia)
+  have a8 := rm_addr _ _ p 8 hrsi (by lia)
+  have a20 := rm_addr _ _ p 20 hrsi (by lia)
+  have hRs : WrOK s.regs.rsi.toBitVec (8 * x.d.bw.length - 8 * p) := hKw.within (by rw [a0]; lia)
   xstep 5
   rotate_left
   · xend; exact prep_endT (Or.inr (Or.inr rfl)) h14 h15 hdf hkept (by give_mem hm)
   · rename_i hz h4
     have h4' : 4 ≤ s.regs.r8.toBitVec.toNat := by
-      simp only [BitVec.ult_eq_decide, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_ofNat] at h4; omega
+      simp only [BitVec.ult_eq_decide, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_ofNat] at h4; lia
     have hz1 : s.regs.rdi.toBitVec ≠ 0#64 := by simpa using hz
     have hz2 : s.regs.rdi.toBitVec.toNat ≠ 0 := fun h => hz1 (BitVec.eq_of_toNat_eq (by rw [h]; rfl))
-    have hlt : nm.length < blk.length := by omega
+    have hlt : nm.length < blk.length := by lia
     rw [List.drop_eq_getElem_cons hlt] at hmems
     obtain ⟨hm0, hmems'⟩ := hmems
     have hnm' := rm_nm_next blk nm hnm hlt
@@ -68,7 +68,7 @@ theorem r_aMemT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : X
     have hd0mem : DeclH.indDecl blk nP ∈ x.ds.toList := List.mem_of_getElem? hd0
     obtain ⟨hn3, hfl⟩ := hkf _ hd0mem blk[nm.length].cv.name
       (show _ ∈ blk.map (·.cv.name) from List.mem_map.mpr ⟨_, List.getElem_mem hlt, rfl⟩)
-    have j8 : (8 * p + 8) / 8 = p + 1 := by omega
+    have j8 : (8 * p + 8) / 8 = p + 1 := by lia
     xstep 1
     simp only [a8, j8]
     have hrdx : BitVec.setWidth 64 (BitVec.setWidth 32 (x.d.bw.getD (p + 1) 0#64)) =
@@ -76,7 +76,7 @@ theorem r_aMemT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : X
       apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
       rw [← hname]
-      try omega
+      try lia
     rw [hrdx]
     have hnm32 : blk[nm.length].cv.name < 2 ^ 32 := by rw [← hname]; exact Nat.mod_lt _ (by decide)
     obtain ⟨n, hN⟩ : ∃ n : Nat, blk[nm.length].cv.name = n := ⟨_, rfl⟩
@@ -84,17 +84,17 @@ theorem r_aMemT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : X
     have i2 := addr4 s.regs.r15.toBitVec n 20 hnm32 (by decide)
     have hkl := ra_keys_len x hpre5 hkeys
     have hnext := rm_step_next x.keys x.ds.toList cs s.regs.rbx.toBitVec.toNat (nflag x.img.us n) n nm
-      (by omega) hr6 (by omega) hkl hfl hpk
+      (by lia) hr6 (by lia) hkl hfl hpk
     have hF32 : nflag x.img.us n < 32 := Nat.mod_lt _ (by decide)
-    have j1 : (4 * n + 20) / 4 = n + 5 := by omega
-    have j2 : (4 * n + 20) % 4 = 0 := by omega
-    have hnmN : (BitVec.ofNat 64 n).toNat = n := by rw [BitVec.toNat_ofNat]; omega
+    have j1 : (4 * n + 20) / 4 = n + 5 := by lia
+    have j2 : (4 * n + 20) % 4 = 0 := by lia
+    have hnmN : (BitVec.ofNat 64 n).toNat = n := by rw [BitVec.toNat_ofNat]; lia
     have hn3' : n + 6 ≤ x.img.us.length := hn3
-    have j0 : 8 * p / 8 = p := by omega
-    have j20 : (8 * p + 20) / 8 = p + 2 := by omega
-    have j20m : (8 * p + 20) % 8 = 4 := by omega
+    have j0 : 8 * p / 8 = p := by lia
+    have j20 : (8 * p + 20) / 8 = p + 2 := by lia
+    have j20m : (8 * p + 20) % 8 = 4 := by lia
     refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x.img.us) (by xent) hBw (fun hU => ?_)
-    obtain ⟨rf, af⟩ := hU.low8 (BitVec.ofNat 64 n) 20 5 rfl (by rw [hnmN]; omega)
+    obtain ⟨rf, af⟩ := hU.low8 (BitVec.ofNat 64 n) 20 5 rfl (by rw [hnmN]; lia)
     xstep 5
     rotate_left
     · rename_i hja
@@ -102,11 +102,11 @@ theorem r_aMemT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : X
       obtain ⟨hF1, hF6⟩ := ra_ja _ hF32 hja
       rw [ra_rcx _ hF1 hF6]
       have hi4 : (BitVec.ofNat 64 (nflag x.img.us n - 1) * 4#64).toNat / 4 = nflag x.img.us n - 1 := by
-        simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+        simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
       have hsw1 : BitVec.setWidth 32 (s.regs.rbx.toBitVec + 1#64) =
           BitVec.ofNat 32 (s.regs.rbx.toBitVec.toNat + 1) := by
         apply BitVec.eq_of_toNat_eq
-        simp only [BitVec.toNat_setWidth, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+        simp only [BitVec.toNat_setWidth, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
       xrun hk
       all_goals first
         | (xend; exact prep_endT (Or.inr (Or.inr rfl)) h14 h15 hdf hkept (by give_mem hm))
@@ -142,21 +142,21 @@ theorem r_aMemT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : X
   · xrun hk
     rename_i hz
     have hz2 : s.regs.rdi.toBitVec.toNat = 0 := by rw [hz]; rfl
-    have hl : nm.length = blk.length := by omega
+    have hl : nm.length = blk.length := by lia
     rw [hl, List.take_length] at hnm
     have hrb : (s.regs.rbx.toBitVec + 1#64).toNat = s.regs.rbx.toBitVec.toNat + 1 := by
-      rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
     have hnext := rm_done x.keys x.ds.toList cs _ blk nP nm hd0 hnm hr6 hpk
     xcut (.aRec cs)
     · refine ⟨⟨hsp, hal, h14, h15, hdf, hkept, hsr, hsw, ⟨hok, hds, hpre5, hkeys, hkf, hcap, hneeds⟩,
         ⟨hsa, hda, hoa, hha⟩, hn6, hn28, ht30, hdh⟩, ⟨h9, h10, h11, h12, h13⟩, ?_, ?_, ⟨hcl, hcd⟩, ?_⟩
-      · rw [hrb]; omega
-      · rw [hrb]; omega
+      · rw [hrb]; lia
+      · rw [hrb]; lia
       · rw [hrb]; exact hnext
     · simp only [fr, body, StoreCells2, DeclCells, OrderCells]
       rw [← h9, ← h11, ← h12]
       xnormt
       xsep hm
-    · rw [hrb]; omega
+    · rw [hrb]; lia
 
 end ConLecheX86.F2.Prove.F10.PrepareC16

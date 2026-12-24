@@ -138,9 +138,9 @@ theorem fr_ret_fhG {room : Room} {dc : Nat} (hdc : dc + 56 < 2 ^ 64) {x : FrArgs
       ws'.length = x.ws.length ∧ (b' = false → m' = r' ∧ c' = (0#64, 0#64, 0#64) ∧ AreaFree ws'))
     (hm : st.dmem ⊨ FrMemG dc x (AreaPart x t.regs.r14.toBitVec c' ws' ∗ R) ra t (memRegion x.a.tb x.a.pb) q' b' r) :
     (frParseG V W room).Outcome (dc + 48) x R ra t ⟨st, ra⟩ := by
-  refine Or.inl ⟨rfl, ⟨by rw [hrsp, hr]; bv_omega, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
-  rw [hr, grant_frame_fh r dc (by omega)]
+  refine Or.inl ⟨rfl, ⟨by rw [hrsp, hr]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), hdf, hsaved, ?_⟩, hkept, trivial⟩
+  apply sysv_ret_mem (by lia)
+  rw [hr, grant_frame_fh r dc (by lia)]
   simp only [frParseG, MachineData.noMem]
   refine Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left
     (Entails.sepExists_right p' (Entails.sepExists_right m' (Entails.sepExists_right r' (Entails.sepExists_right q' (Entails.sepExists_right b'

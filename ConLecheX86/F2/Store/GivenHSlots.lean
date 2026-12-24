@@ -18,8 +18,8 @@ theorem rd_hslot (c i : Nat) (h : P ⊢ ConLecheX86.Prove.Store.pointsToWords32 
     (hi : i < hs.length) (hb : c < 2 ^ 32) :
     X86WP.MemRd (Satisfies P) (S + BitVec.ofNat 64 c) .W32 (hs.getD i 0#32) := by
   have h2 := ConLecheX86.Prove.Store.MemRd.of_words32_in (ea := S + BitVec.ofNat 64 c) (off := 4 * i) h
-    (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega) (by omega) (by omega)
-  rwa [show 4 * i / 4 = i by omega] at h2
+    (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia) (by lia) (by lia)
+  rwa [show 4 * i / 4 = i by lia] at h2
 
 /-- Slot `i` and its access check, before the next step. -/
 theorem wpS_hslot (S : BitVec 64) (hs : List (BitVec 32)) (c i : Nat)
@@ -28,7 +28,7 @@ theorem wpS_hslot (S : BitVec 64) (hs : List (BitVec 32)) (c i : Nat)
     (k : X86WP.MemRd (Satisfies P) (S + BitVec.ofNat 64 c) .W32 (hs.getD i 0#32) → RdOK (S + BitVec.ofNat 64 c) 4 →
       X86WP.wpS p Q E s (Satisfies P)) : X86WP.wpS p Q E s (Satisfies P) :=
   k (rd_hslot c i h hc hi hb)
-    (RdOK.within hR (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega))
+    (RdOK.within hR (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia))
 end Slots
 
 end ConLecheX86.F2.Store.Given

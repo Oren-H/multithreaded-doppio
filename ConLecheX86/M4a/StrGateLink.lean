@@ -162,7 +162,7 @@ def StmtSc (q : CStmt) : Prop :=
 
 theorem StmtSc.of {q : CStmt} (ht : teleScopedB 0 q.tys = true) (hl : q.tys.length ≤ q.d)
     (hc : q.concl.wscopedB q.d = true) : StmtSc q :=
-  ⟨fun P hP => Expr.WScoped.of_wscopedB (teleApplied_wscopedB q.tys P 0 (wscopedB_of_not_hasFvar hP) ht (by omega)),
+  ⟨fun P hP => Expr.WScoped.of_wscopedB (teleApplied_wscopedB q.tys P 0 (wscopedB_of_not_hasFvar hP) ht (by lia)),
     Expr.WScoped.of_wscopedB hc⟩
 
 theorem termOk_closed {env : Env} {P : Expr} (h : termOk env P = true) : P.hasFvar = false := by

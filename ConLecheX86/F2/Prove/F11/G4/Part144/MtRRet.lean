@@ -81,12 +81,12 @@ theorem r_ret {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 136) % 2 ^ 64 := by
       rw [← hsp, BitVec.toNat_add]; rfl
     have := s.regs.rsp.toBitVec.isLt
-    omega
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 136) (by omega)
+    lia
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 136) (by lia)
   rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 136 = s.regs.rsp.toBitVec by
     rw [← hsp]; apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
-    have := s.regs.rsp.toBitVec.isLt; omega] at hsr hsw
+    have := s.regs.rsp.toBitVec.isLt; lia] at hsr hsw
   unfold ConLecheX86.Prove.F11.G4.Part144.MinorTy.SavedSlots at hmem ⊢
   xnorm_at hmem
   xnormt
@@ -95,12 +95,12 @@ theorem r_ret {k : Nat} (hk : XInfixAt mtCodeF2 k) (nd : Nat)
   have hts : t.regs.rsp.toBitVec - BitVec.ofNat 64 136 = s.regs.rsp.toBitVec := by
     rw [← hsp]; apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
-    have := s.regs.rsp.toBitVec.isLt; omega
+    have := s.regs.rsp.toBitVec.isLt; lia
   refine ConLecheX86.F2.Prove.F11.ibC.out_ret T v g.σ g.x g.φ g.rt ?_ hdf ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept
     ⟨hmodel, hres, hrep, hgeo, hka, hext, hφ, hext_pk, hrt, hroom⟩ ?_
   · show s.regs.rsp.toBitVec + 144#64 = t.regs.rsp.toBitVec + 8#64
-    rw [← hsp]; bv_omega
-  rw [← hsp, frame17s (lo := a.lo) (r := s.regs.rsp.toBitVec) (by rw [hsp]; omega)]
+    rw [← hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [← hsp, frame17s (lo := a.lo) (r := s.regs.rsp.toBitVec) (by rw [hsp]; lia)]
   have hm' := Satisfies.mono (sepConj_mono_left (sepConj_mono (pointsTo64_memRegion _ _)
     (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pointsTo64_memRegion _ _)
       (sepConj_mono (pointsTo64_memRegion _ _) (pointsTo64_memRegion _ _)))))) hm

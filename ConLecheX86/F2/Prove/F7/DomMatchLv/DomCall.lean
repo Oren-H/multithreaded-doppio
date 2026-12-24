@@ -21,13 +21,13 @@ theorem room32 {lo lim : BitVec 64} {r : BitVec 64} (hlim : lo.toNat + 64 ≤ li
     lo.toNat + 32 ≤ r.toNat ∧ StackArea lo (r - 24#64 - 8#64) ∧ StackAt 0 (r - 24#64 - 8#64) ∧ r - 24#64 - 8 = r - 32#64 ∧ (r - 24#64).toNat % 16 = 0 ∧
       RdOK (r - 24#64) 32 ∧ WrOK (r - 24#64) 32 := by
   have hsN := r.isLt
-  have hlo : lo.toNat + 32 ≤ r.toNat := by omega
+  have hlo : lo.toNat + 32 ≤ r.toNat := by lia
   have hsa32 : StackArea lo (r - 24#64 - 8#64) := by
-    rw [show r - 24#64 - 8#64 = r - BitVec.ofNat 64 32 by bv_omega]
-    exact StackArea.below hsa (by omega)
-  have hst0 : StackAt 0 (r - 24#64 - 8#64) := StackArea.guard hsa32 (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
-  obtain ⟨hr24, hw24⟩ := StackArea.guard (slack := 24) hsa (by omega)
-  exact ⟨hlo, hsa32, hst0, by bv_omega, by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega, hr24, hw24⟩
+    rw [show r - 24#64 - 8#64 = r - BitVec.ofNat 64 32 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+    exact StackArea.below hsa (by lia)
+  have hst0 : StackAt 0 (r - 24#64 - 8#64) := StackArea.guard hsa32 (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
+  obtain ⟨hr24, hw24⟩ := StackArea.guard (slack := 24) hsa (by lia)
+  exact ⟨hlo, hsa32, hst0, by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia, hr24, hw24⟩
 
 set_option maxHeartbeats 16000000 in
 /-- The argument of an application, by a call. -/
@@ -45,9 +45,9 @@ theorem rd_call {k : Nat} (hk : XInfixAt codeM k) (n : Nat) (hrec : (dmBelow n).
   have ha32 := (kid_facts2 hok hdA).2.2
   have ha32' := (kid_facts2 hok hdA').2.2
   have ec : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rcx.toBitVec)).toNat = a := by
-    simp only [BitVec.toNat_setWidth, hcx]; clear hd; omega
+    simp only [BitVec.toNat_setWidth, hcx]; clear hd; lia
   have e8 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.r8.toBitVec)).toNat = a' := by
-    simp only [BitVec.toNat_setWidth, h8]; clear hd; omega
+    simp only [BitVec.toNat_setWidth, h8]; clear hd; lia
   have hmdl : dmModel x s = (dmM x a s.regs.rdx.toBitVec.toNat a' && dmM x f s.regs.rdx.toBitVec.toNat f') := by
     simp only [dmModel, dmM]; rw [dl_app hlp hv hvt hf ha]
   obtain ⟨hlo, hsa32, hst0, e32, hal', hr24, hw24⟩ := room32 hlim hg hal hsa

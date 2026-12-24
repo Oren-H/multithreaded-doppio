@@ -75,7 +75,7 @@ theorem words_app : ∀ (a : BitVec 64) (xs ys : List (BitVec 64)), (a ↦₆₄
   | a, w :: xs, ys => by
       rw [List.cons_append, pointsToWords64_cons, pointsToWords64_cons, words_app (a + 8#64) xs ys, sepConj_assoc, List.length_cons,
         show a + 8#64 + BitVec.ofNat 64 (8 * xs.length) = a + BitVec.ofNat 64 (8 * (xs.length + 1)) by
-          rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; omega]
+          rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; lia]
 
 /-- A line in front, cell by cell. -/
 theorem words_line (a w0 w1 w2 w3 w4 w5 w6 w7 : BitVec 64) (ws : List (BitVec 64)) :
@@ -87,10 +87,10 @@ theorem words_line (a w0 w1 w2 w3 w4 w5 w6 w7 : BitVec 64) (ws : List (BitVec 64
 theorem line_of {ws : List (BitVec 64)} {i : Nat} (h : 8 * i + 8 ≤ ws.length) :
     ∃ w0 w1 w2 w3 w4 w5 w6 w7, ws.drop (8 * i) = w0 :: w1 :: w2 :: w3 :: w4 :: w5 :: w6 :: w7 :: ws.drop (8 * (i + 1)) := by
   refine ⟨ws[8 * i], ws[8 * i + 1], ws[8 * i + 2], ws[8 * i + 3], ws[8 * i + 4], ws[8 * i + 5], ws[8 * i + 6], ws[8 * i + 7], ?_⟩
-  rw [show 8 * (i + 1) = 8 * i + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 from rfl, List.drop_eq_getElem_cons (by omega : 8 * i < ws.length), List.drop_eq_getElem_cons (by omega : 8 * i + 1 < ws.length), List.drop_eq_getElem_cons (by omega : 8 * i + 1 + 1 < ws.length),
-    List.drop_eq_getElem_cons (by omega : 8 * i + 1 + 1 + 1 < ws.length), List.drop_eq_getElem_cons (by omega : 8 * i + 1 + 1 + 1 + 1 < ws.length),
-    List.drop_eq_getElem_cons (by omega : 8 * i + 1 + 1 + 1 + 1 + 1 < ws.length), List.drop_eq_getElem_cons (by omega : 8 * i + 1 + 1 + 1 + 1 + 1 + 1 < ws.length),
-    List.drop_eq_getElem_cons (by omega : 8 * i + 1 + 1 + 1 + 1 + 1 + 1 + 1 < ws.length)]
+  rw [show 8 * (i + 1) = 8 * i + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 from rfl, List.drop_eq_getElem_cons (by lia : 8 * i < ws.length), List.drop_eq_getElem_cons (by lia : 8 * i + 1 < ws.length), List.drop_eq_getElem_cons (by lia : 8 * i + 1 + 1 < ws.length),
+    List.drop_eq_getElem_cons (by lia : 8 * i + 1 + 1 + 1 < ws.length), List.drop_eq_getElem_cons (by lia : 8 * i + 1 + 1 + 1 + 1 < ws.length),
+    List.drop_eq_getElem_cons (by lia : 8 * i + 1 + 1 + 1 + 1 + 1 < ws.length), List.drop_eq_getElem_cons (by lia : 8 * i + 1 + 1 + 1 + 1 + 1 + 1 < ws.length),
+    List.drop_eq_getElem_cons (by lia : 8 * i + 1 + 1 + 1 + 1 + 1 + 1 + 1 < ws.length)]
 
 /-- **The zero words behind a turn**: those before it and the line. -/
 theorem zeros_line {p a : BitVec 64} {i : Nat} (ha : a = p + BitVec.ofNat 64 (64 * i)) :
@@ -98,7 +98,7 @@ theorem zeros_line {p a : BitVec 64} {i : Nat} (ha : a = p + BitVec.ofNat 64 (64
       ((a + 32#64) ↦₆₄ 0#64) ∗ ((a + 40#64) ↦₆₄ 0#64) ∗ ((a + 48#64) ↦₆₄ 0#64) ∗ ((a + 56#64) ↦₆₄ 0#64)) := by
   have e := words_line a 0#64 0#64 0#64 0#64 0#64 0#64 0#64 0#64 []
   rw [pointsToWords64_nil, sepConj_emp] at e
-  rw [show 8 * (i + 1) = 8 * i + 8 by omega, ← List.replicate_append_replicate, words_app, List.length_replicate, show 8 * (8 * i) = 64 * i by omega, ← ha]
+  rw [show 8 * (i + 1) = 8 * i + 8 by lia, ← List.replicate_append_replicate, words_app, List.length_replicate, show 8 * (8 * i) = 64 * i by lia, ← ha]
   exact congrArg _ e
 
 variable [XHost]
@@ -148,13 +148,13 @@ theorem next_dist {a : BitVec 64} {n m i : Nat} (hn : n = 64 * m) (h64 : n < 2 ^
   have e : a + 64#64 = BitVec.ofNat 64 (64 * (i + 1)) - BitVec.ofNat 64 n := by
     subst ha
     apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   refine ⟨e, ?_⟩
   rw [e]
   constructor
   · intro h
     have := congrArg BitVec.toNat h
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat] at this; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat] at this; lia
   · rintro rfl; rw [← hn, BitVec.sub_self]
 
 /-! ## The three regions -/
@@ -168,36 +168,36 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : ZwArgs) (R : SepProp) (ra 
   obtain ⟨hsp, hsaved, hdf, hkept, hargk, ⟨hal, ⟨m, hm1, hlen⟩, hnw, hdi, hsi⟩, hacc, hrS⟩ := hpre
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
   obtain ⟨kdi, ksi, kdx, k8, k9, k10, k11⟩ := hargk
-  have hm' : x.m = m := by rw [ZwArgs.m, hlen]; omega
+  have hm' : x.m = m := by rw [ZwArgs.m, hlen]; lia
   have hsi' : s.regs.rsi.toBitVec = BitVec.ofNat 64 x.n := by rw [← hsi, BitVec.ofNat_toNat, BitVec.setWidth_eq]
   xrun hk
   xcut (.loop 0)
   · exact ⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, ⟨ksi, kdx, k8, k9, k10, k11⟩, by rw [hlen, hm'], by rw [← kdi]; exact hdi, by show _ + _ = _; rw [hdi, hsi', BitVec.add_comm], hsi,
-      by show _ - _ = _; rw [hsi'], by omega, hacc, hrS⟩
+      by show _ - _ = _; rw [hsi'], by lia, hacc, hrS⟩
   · show m ⊨ (_ ∗ (x.p ↦₆₄* []) ∗ ((s.regs.rsi.toBitVec + s.regs.rdi.toBitVec + (0#64 - s.regs.rsi.toBitVec)) ↦₆₄* x.ws) ∗ R)
     rw [pointsToWords64_nil, emp_sepConj, show s.regs.rsi.toBitVec + s.regs.rdi.toBitVec + (0#64 - s.regs.rsi.toBitVec) = x.p by
       rw [hdi, BitVec.add_comm s.regs.rsi.toBitVec, BitVec.add_assoc, BitVec.add_comm s.regs.rsi.toBitVec, BitVec.sub_add_cancel, BitVec.add_zero]]
     exact hm
-  · omega
+  · lia
 
 set_option maxHeartbeats 2000000 in
 theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : ZwArgs) (R : SepProp) (ra : Int64) (t : MachineData) (i : Nat) :
     (cuts x R ra t).Region (zwC.Outcome 0 x R ra t) (.loop i) := by
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, ⟨ksi, kdx, k8, k9, k10, k11⟩, hlen, htp, hdi, hsi, hrax, hi, hacc, hrS⟩ := hpre
-  have hn64 : x.n = 64 * x.m := by show 8 * x.ws.length = 64 * x.m; omega
+  have hn64 : x.n = 64 * x.m := by show 8 * x.ws.length = 64 * x.m; lia
   have hlt : x.n < 2 ^ 64 := by rw [← hsi]; exact s.regs.rsi.toBitVec.isLt
   have hA := line_addr hdi hrax
   obtain ⟨hnx, hz0⟩ := next_dist hn64 hlt hi hrax
   have hA64 : s.regs.rdi.toBitVec + (s.regs.rax.toBitVec + 64#64) = s.regs.rdi.toBitVec + s.regs.rax.toBitVec + 64#64 := (BitVec.add_assoc _ _ _).symm
-  have hwL : WrOK (s.regs.rdi.toBitVec + s.regs.rax.toBitVec) 64 := by rw [hA]; exact hacc.sub _ _ (by omega)
+  have hwL : WrOK (s.regs.rdi.toBitVec + s.regs.rax.toBitVec) 64 := by rw [hA]; exact hacc.sub _ _ (by lia)
   have hrL : RdOK (s.regs.rdi.toBitVec + s.regs.rax.toBitVec) 64 := RdOK.of_wr hwL
-  obtain ⟨w0, w1, w2, w3, w4, w5, w6, w7, hws⟩ := line_of (ws := x.ws) (i := i) (by omega)
+  obtain ⟨w0, w1, w2, w3, w4, w5, w6, w7, hws⟩ := line_of (ws := x.ws) (i := i) (by lia)
   have hback : s.regs.rdi.toBitVec - s.regs.rsi.toBitVec = x.p := by
     rw [hdi, show s.regs.rsi.toBitVec = BitVec.ofNat 64 x.n by rw [← hsi, BitVec.ofNat_toNat, BitVec.setWidth_eq], BitVec.add_sub_cancel]
   have hlast : i + 1 = x.m → x.ws.drop (8 * (i + 1)) = [] ∧ 8 * (i + 1) = x.ws.length := fun h => by
-    have : 8 * (i + 1) = x.ws.length := by omega
-    exact ⟨List.drop_eq_nil_of_le (by omega), this⟩
+    have : 8 * (i + 1) = x.ws.length := by lia
+    exact ⟨List.drop_eq_nil_of_le (by lia), this⟩
   refine wpS_said (P' := (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (x.p ↦₆₄* List.replicate (8 * i) 0#64) ∗ (((s.regs.rdi.toBitVec + s.regs.rax.toBitVec) ↦₆₄ w0) ∗
       ((s.regs.rdi.toBitVec + s.regs.rax.toBitVec + 8#64) ↦₆₄ w1) ∗ ((s.regs.rdi.toBitVec + s.regs.rax.toBitVec + 16#64) ↦₆₄ w2) ∗ ((s.regs.rdi.toBitVec + s.regs.rax.toBitVec + 24#64) ↦₆₄ w3) ∗
       ((s.regs.rdi.toBitVec + s.regs.rax.toBitVec + 32#64) ↦₆₄ w4) ∗ ((s.regs.rdi.toBitVec + s.regs.rax.toBitVec + 40#64) ↦₆₄ w5) ∗
@@ -210,16 +210,16 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : ZwArgs) (R : SepProp) (ra :
     obtain ⟨⟨⟨⟨⟨⟨⟨rfl, rfl⟩, rfl⟩, rfl⟩, rfl⟩, rfl⟩, rfl⟩, rfl⟩ := hor
     have hne : ¬ i + 1 = x.m := fun h => by have := hz0.mpr h; simp_all
     xcut (.loop (i + 1))
-    · exact ⟨hsp, hsaved, hdf, hkept, ⟨ksi, kdx, k8, k9, k10, k11⟩, hlen, htp, hdi, hsi, hnx, by omega, hacc, hrS⟩
+    · exact ⟨hsp, hsaved, hdf, hkept, ⟨ksi, kdx, k8, k9, k10, k11⟩, hlen, htp, hdi, hsi, hnx, by lia, hacc, hrS⟩
     · rw [zeros_line hA, hA64]
       xsep hm
-    · omega
+    · lia
   ·
     xcut (.line i)
     · exact ⟨⟨hsp, hsaved, hdf, hkept, ⟨ksi, kdx, k8, k9, k10, k11⟩, hlen, htp, hdi, hsi, hrax, hi, hacc, hrS⟩, trivial⟩
     · rw [hws, words_line]
       xsep hm
-    · omega
+    · lia
   ·
     have hor : w0 ||| w1 ||| w2 ||| w3 ||| w4 ||| w5 ||| w6 ||| w7 = 0#64 := by assumption
     have hor' := hor
@@ -241,19 +241,19 @@ theorem r_line {k : Nat} (hk : XInfixAt code k) (x : ZwArgs) (R : SepProp) (ra :
     (cuts x R ra t).Region (zwC.Outcome 0 x R ra t) (.line i) := by
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept, ⟨ksi, kdx, k8, k9, k10, k11⟩, hlen, htp, hdi, hsi, hrax, hi, hacc, hrS⟩, hcx⟩ := hpre
-  have hn64 : x.n = 64 * x.m := by show 8 * x.ws.length = 64 * x.m; omega
+  have hn64 : x.n = 64 * x.m := by show 8 * x.ws.length = 64 * x.m; lia
   have hlt : x.n < 2 ^ 64 := by rw [← hsi]; exact s.regs.rsi.toBitVec.isLt
   have hA := line_addr hdi hrax
   obtain ⟨hnx, hz0⟩ := next_dist hn64 hlt hi hrax
   have hA64 : s.regs.rdi.toBitVec + (s.regs.rax.toBitVec + 64#64) = s.regs.rdi.toBitVec + s.regs.rax.toBitVec + 64#64 := (BitVec.add_assoc _ _ _).symm
-  have hwL : WrOK (s.regs.rdi.toBitVec + s.regs.rax.toBitVec) 64 := by rw [hA]; exact hacc.sub _ _ (by omega)
+  have hwL : WrOK (s.regs.rdi.toBitVec + s.regs.rax.toBitVec) 64 := by rw [hA]; exact hacc.sub _ _ (by lia)
   have hrL : RdOK (s.regs.rdi.toBitVec + s.regs.rax.toBitVec) 64 := RdOK.of_wr hwL
-  obtain ⟨w0, w1, w2, w3, w4, w5, w6, w7, hws⟩ := line_of (ws := x.ws) (i := i) (by omega)
+  obtain ⟨w0, w1, w2, w3, w4, w5, w6, w7, hws⟩ := line_of (ws := x.ws) (i := i) (by lia)
   have hback : s.regs.rdi.toBitVec - s.regs.rsi.toBitVec = x.p := by
     rw [hdi, show s.regs.rsi.toBitVec = BitVec.ofNat 64 x.n by rw [← hsi, BitVec.ofNat_toNat, BitVec.setWidth_eq], BitVec.add_sub_cancel]
   have hlast : i + 1 = x.m → x.ws.drop (8 * (i + 1)) = [] ∧ 8 * (i + 1) = x.ws.length := fun h => by
-    have : 8 * (i + 1) = x.ws.length := by omega
-    exact ⟨List.drop_eq_nil_of_le (by omega), this⟩
+    have : 8 * (i + 1) = x.ws.length := by lia
+    exact ⟨List.drop_eq_nil_of_le (by lia), this⟩
   refine wpS_said (P' := (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (x.p ↦₆₄* List.replicate (8 * i) 0#64) ∗ (((s.regs.rdi.toBitVec + s.regs.rax.toBitVec) ↦₆₄ w0) ∗
       ((s.regs.rdi.toBitVec + s.regs.rax.toBitVec + 8#64) ↦₆₄ w1) ∗ ((s.regs.rdi.toBitVec + s.regs.rax.toBitVec + 16#64) ↦₆₄ w2) ∗ ((s.regs.rdi.toBitVec + s.regs.rax.toBitVec + 24#64) ↦₆₄ w3) ∗
       ((s.regs.rdi.toBitVec + s.regs.rax.toBitVec + 32#64) ↦₆₄ w4) ∗ ((s.regs.rdi.toBitVec + s.regs.rax.toBitVec + 40#64) ↦₆₄ w5) ∗
@@ -263,19 +263,19 @@ theorem r_line {k : Nat} (hk : XInfixAt code k) (x : ZwArgs) (R : SepProp) (ra :
   ·
     have hne : ¬ i + 1 = x.m := fun h => by have := hz0.mpr h; simp_all
     xcut (.line (i + 1))
-    · exact ⟨⟨hsp, hsaved, hdf, hkept, ⟨ksi, kdx, k8, k9, k10, k11⟩, hlen, htp, hdi, hsi, hnx, by omega, hacc, hrS⟩, hcx⟩
+    · exact ⟨⟨hsp, hsaved, hdf, hkept, ⟨ksi, kdx, k8, k9, k10, k11⟩, hlen, htp, hdi, hsi, hnx, by lia, hacc, hrS⟩, hcx⟩
     · rw [zeros_line hA, hA64]
       simp only [hcx] at hm
       xsep hm
-    · omega
+    · lia
   ·
     have hne : ¬ i + 1 = x.m := fun h => by have := hz0.mpr h; simp_all
     xcut (.loop (i + 1))
-    · exact ⟨hsp, hsaved, hdf, hkept, ⟨ksi, kdx, k8, k9, k10, k11⟩, hlen, htp, hdi, hsi, hnx, by omega, hacc, hrS⟩
+    · exact ⟨hsp, hsaved, hdf, hkept, ⟨ksi, kdx, k8, k9, k10, k11⟩, hlen, htp, hdi, hsi, hnx, by lia, hacc, hrS⟩
     · rw [zeros_line hA, hA64]
       simp only [hcx] at hm
       xsep hm
-    · omega
+    · lia
   ·
     have hend : i + 1 = x.m := hz0.mp (by assumption)
     obtain ⟨hl1, hl2⟩ := hlast hend
@@ -292,7 +292,7 @@ theorem r_line {k : Nat} (hk : XInfixAt code k) (x : ZwArgs) (R : SepProp) (ra :
 /-- **`cap_zero_seen` meets `zwC`** at every placement of its text, with reservation 0. -/
 theorem zs_meets_code {k : Nat} (hk : XInfixAt code k) : zwC.Meets 0 (Kraken.Labels.label! "cap_zero_seen") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label
     (fun | .entry => r_entry hk x R ra t | .loop i => r_loop hk x R ra t i | .line i => r_line hk x R ra t i)

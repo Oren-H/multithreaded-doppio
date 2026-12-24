@@ -42,16 +42,16 @@ theorem MB.r_imrun {V : Tables2} {G : TblImg} {dm dd : Nat} {lows : Gh} (hcl : c
   have hdec' := hdec
   rw [← hdi] at hdec'
   obtain ⟨-, hdiw, -⟩ := MkApp.kid_facts2 hok (by rw [hdec']; rfl)
-  have hrdi' : s.regs.rdi.toBitVec.toNat < x.img.us.length := by omega
+  have hrdi' : s.regs.rdi.toBitVec.toNat < x.img.us.length := by lia
   have hdxv : s.regs.rdx.toBitVec = BitVec.ofNat 64 x.vs.length := by rw [hdx]; exact rdx_eq hrdx
   have hpw : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := by
-    rw [hsp]; exact hstk.wr hdd (j := 8) (by omega) (by omega)
+    rw [hsp]; exact hstk.wr hdd (j := 8) (by lia) (by lia)
   have hpw2 : WrOK (s.regs.rsp.toBitVec - 16#64) 8 := by
-    rw [hsp]; exact hstk.wr hdd (j := 16) (by omega) (by omega)
+    rw [hsp]; exact hstk.wr hdd (j := 16) (by lia) (by lia)
   have hpw2' : WrOK (s.regs.rsp.toBitVec - 8#64 - 8#64) 8 := by rw [sub8_8]; exact hpw2
   refine MB.wpS_r9 hr9 ?_
   simp only [MemF]
-  rw [grant3 _ (by omega) hdd]
+  rw [grant3 _ (by lia) hdd]
   simp only [Cells, StoreCells2, HotCellsApp2, HotCells, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, frameN, NumCells]
   rw [← h14]
   generalize hN0 : numW lows.nst.num = n0
@@ -59,7 +59,7 @@ theorem MB.r_imrun {V : Tables2} {G : TblImg} {dm dd : Nat} {lows : Gh} (hcl : c
   have hrootOf : s.regs.rdx.toBitVec.ult (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 16 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32 >>> 16))) - s.regs.rcx.toBitVec) = false →
       RootIn x t := fun h => rootIn_kept hok.wf hdec hcx' hL.2 hL.1 hk12 hsh (by rw [hdx]; exact hrdx) (by rw [hcx]) (by rw [range_lbr hok hdec', hdi]) h
   have hlookOf : (s.regs.rsp.toBitVec + 4096#64).ult x.lim = false → x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat + 4096 := fun h => by
-    simp only [BitVec.ult, decide_eq_false_iff_not, hsp, BitVec.toNat_add, BitVec.toNat_ofNat] at h; omega
+    simp only [BitVec.ult, decide_eq_false_iff_not, hsp, BitVec.toNat_add, BitVec.toNat_ofNat] at h; lia
   xrun hk
   ·
     xend
@@ -87,13 +87,13 @@ theorem MB.r_imrun {V : Tables2} {G : TblImg} {dm dd : Nat} {lows : Gh} (hcl : c
     have hnc : lows.nst.num + 1 < 2 ^ 16 := by
       have h4 : decide (4294967296 ≤ 65536 + n0.toNat) = false := by assumption
       rw [← hN0, ConLecheX86.F2.Prove.Walk.Wn.numW_toNat hrdy.num] at h4
-      simp only [decide_eq_false_iff_not] at h4; omega
+      simp only [decide_eq_false_iff_not] at h4; lia
     have hmk : 240 ≤ (markOf x.img.us t.regs.rdi.toBitVec.toNat).toNat := by have h := markOf_ge (us := x.img.us) (h := s.regs.rdi.toBitVec.toNat) (by assumption); rwa [hdi] at h
     xcut (.mmrun τ { lows.nst with num := lows.nst.num + 1 })
     · exact ⟨⟨(by first
           | (show s.regs.rsp.toBitVec - 24#64 = _; rw [hsp])
-          | (show s.regs.rsp.toBitVec - 8#64 - 8#64 - 8#64 = _; rw [hsp]; bv_omega)
-          | (show s.regs.rsp.toBitVec - 16#64 - 8#64 = _; rw [hsp]; bv_omega)),
+          | (show s.regs.rsp.toBitVec - 8#64 - 8#64 - 8#64 = _; rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+          | (show s.regs.rsp.toBitVec - 16#64 - 8#64 = _; rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))),
         hdi, hcx, hbx, h12, h13, h14, h15, hdf, hkept⟩, hF, ⟨hL, hlookOf (by with_reducible assumption)⟩, hcx', hk12, hmk, numRun_step hrdy hnc, hpend, hroot⟩
     · show Satisfies (CallMemR dd x (NumCells t.regs.r14.toBitVec { lows.nst with num := lows.nst.num + 1 } ∗ (lowCells t.regs.rsi.toBitVec lows.lows x.vs ∗ R)) ra t _
         x.gen x.ws x.c0 (τ.run x.vi.2)) _
@@ -102,8 +102,8 @@ theorem MB.r_imrun {V : Tables2} {G : TblImg} {dm dd : Nat} {lows : Gh} (hcl : c
       rw [hsi, hdxv, hbp, h13] at hm
       try rw [hcx] at hm
       try simp only [sub8_8, sub16_8, sub24_8] at hm
-      rw [grant3 (s.regs.rsp.toBitVec - 16#64) (dd := dd - 16) (by omega) (by omega),
-        show dd - 16 - 16 = dd - 32 by omega] at hm
+      rw [grant3 (s.regs.rsp.toBitVec - 16#64) (dd := dd - 16) (by lia) (by lia),
+        show dd - 16 - 16 = dd - 32 by lia] at hm
       simp only [sub16_8, sub24_8] at hm
       simp only [sub8_8, sub16_8, sub24_8, sub24_add24, sub24_add16, sub24_add8]
       xsep hm
@@ -112,7 +112,7 @@ theorem MB.r_imrun {V : Tables2} {G : TblImg} {dm dd : Nat} {lows : Gh} (hcl : c
     have hc : ¬ lows.nst.num + 1 < 2 ^ 16 := by
       have h4 : decide (4294967296 ≤ 65536 + n0.toNat) = true := by assumption
       rw [← hN0, ConLecheX86.F2.Prove.Walk.Wn.numW_toNat hrdy.num] at h4
-      simp only [decide_eq_true_eq] at h4; omega
+      simp only [decide_eq_true_eq] at h4; lia
     have hmk : 240 ≤ (markOf x.img.us t.regs.rdi.toBitVec.toNat).toNat := by have h := markOf_ge (us := x.img.us) (h := s.regs.rdi.toBitVec.toNat) (by assumption); rwa [hdi] at h
     have h0 : n0 + 65536#32 = numW 0 := by rw [← hN0]; exact numW_last hrdy.num hc
     rw [h0]
@@ -130,18 +130,18 @@ theorem MB.r_imrun {V : Tables2} {G : TblImg} {dm dd : Nat} {lows : Gh} (hcl : c
     case hmem =>
       simp only [clearC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, StoreCells2, HotCellsApp2, HotCells, tblCells0, tbl1Cells, tbl2Cells,
         tbl3Cells, tagCells, Pend.run, NumCells]
-      rw [hO0, sub8_8', sub16_16r, region16r, grant3 (s.regs.rsp.toBitVec - 16#64) (dd := dd - 16) (by omega) (by omega), show dd - 16 - 16 = dd - 32 by omega]
+      rw [hO0, sub8_8', sub16_16r, region16r, grant3 (s.regs.rsp.toBitVec - 16#64) (dd := dd - 16) (by lia) (by lia), show dd - 16 - 16 = dd - 32 by lia]
       simp only [sub16_8, sub24_8]
       xent
     case hal =>
       show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0
-      rw [hsp]; bv_omega
+      rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => exact hdf
     case hargs => exact ⟨hrdy.len, hng'⟩
     case hacc => exact ⟨hwS, hwT'⟩
     case hstk =>
       show StackAt 16 (s.regs.rsp.toBitVec - 8#64 - 8)
-      rw [hsp]; exact stk_call16 hstk (by omega) hdd (by omega)
+      rw [hsp]; exact stk_call16 hstk (by lia) hdd (by lia)
     case hend => intro _ _ _ h; exact h.elim
     case hret =>
       intro s' _
@@ -152,8 +152,8 @@ theorem MB.r_imrun {V : Tables2} {G : TblImg} {dm dd : Nat} {lows : Gh} (hcl : c
       xcut (.mmrun τ ⟨1, 0, List.replicate wnWords 0#64⟩)
       · exact ⟨⟨(by first
           | (show s.regs.rsp.toBitVec - 24#64 = _; rw [hsp])
-          | (show s.regs.rsp.toBitVec - 8#64 - 8#64 - 8#64 = _; rw [hsp]; bv_omega)
-          | (show s.regs.rsp.toBitVec - 16#64 - 8#64 = _; rw [hsp]; bv_omega)),
+          | (show s.regs.rsp.toBitVec - 8#64 - 8#64 - 8#64 = _; rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+          | (show s.regs.rsp.toBitVec - 16#64 - 8#64 = _; rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))),
           hdi'.trans hdi, hcx, hbx, h12, h13, h14, h15, rfl, hkept⟩, hF, ⟨hL, hlookOf (by with_reducible assumption)⟩, hcx', hk12, hmk, numRun_clear hc, hpend, hroot⟩
       · show Satisfies (CallMemR dd x (NumCells t.regs.r14.toBitVec ⟨1, 0, List.replicate wnWords 0#64⟩ ∗ (lowCells t.regs.rsi.toBitVec lows.lows x.vs ∗ R)) ra t _
           x.gen x.ws x.c0 (τ.run x.vi.2)) _

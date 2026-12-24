@@ -337,7 +337,7 @@ whnf_core__ns_kw_hit:
     movl %eax, %r13d
     jmp whnf_core__finish
 whnf_core__ns_kw_t2m:
-    leaq (,%rdi,4), %rax
+    leaq 10240(,%rdi,4), %rax
     andq 1504(%r14), %rax
     movq 1496(%r14), %rcx
 whnf_core__ns_kw_probe:
@@ -460,7 +460,7 @@ whnf_core__peel_end:
     xorl %ecx, %ecx
     cmpw $0, 2(%r15,%rbx,4)
     jne whnf_core__beta_open
-    callq inst_rev_range_c
+    callq asks_range_c
 whnf_core__beta_put:
     movq 56(%rbp), %rdx
     movq 16(%rbp), %rcx
@@ -473,7 +473,7 @@ whnf_core__peel_done:
     addq 24(%rbp), %rsp
     jmp whnf_core__cont_key
 whnf_core__beta_open:
-    callq inst_rev_range_m
+    callq asks_range_m
     jmp whnf_core__beta_put
 whnf_core__nl:
     callq spine_len
@@ -647,7 +647,7 @@ whnf_core__proj_kw_hit:
     movl %eax, %r13d
     jmp whnf_core__finish
 whnf_core__proj_kw_t2m:
-    leaq (,%rdi,4), %rax
+    leaq 10240(,%rdi,4), %rax
     andq 1504(%r14), %rax
     movq 1496(%r14), %rcx
 whnf_core__proj_kw_probe:
@@ -739,7 +739,7 @@ whnf_core__let_go:
     movl 24(%r15,%rbx,4), %edi
     movl 12(%r15,%rbx,4), %esi
     xorl %edx, %edx
-    callq inst1_m
+    callq asks_inst1_m
     jmp whnf_core__cont_key
 whnf_core__finish:
     testq %r12, %r12

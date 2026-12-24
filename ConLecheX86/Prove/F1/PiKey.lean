@@ -176,7 +176,7 @@ theorem lf_bound {L : List (BitVec 8)} {e i : Nat} (he : L[e]? = some 0x0A#8) (h
   · exfalso; apply hno
     rw [List.mem_iff_getElem?]
     exact ⟨e, by rw [List.getElem?_take, if_pos h, he]⟩
-  · omega
+  · lia
 
 omit [XHost] in
 theorem addr_off (p : BitVec 64) (i c : Nat) :
@@ -206,7 +206,7 @@ theorem key_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData}
       (keyC.pre x t.noMem ∗ R)) :
     keyC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [keyC, BitVec.sub_zero] at hm ⊢
   exact SepProp.Satisfies.mono
     (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.entails_refl _)) hm
@@ -221,6 +221,6 @@ theorem rd_from {p a : BitVec 64} {N j : Nat} (h : X86WP.RdOK p N) (ha : a = p +
     (hj : j ≤ N) (hj64 : j < 2 ^ 64) : X86WP.RdOK a (N - j) := by
   subst ha
   apply h.within
-  rw [off_toNat' hj64]; omega
+  rw [off_toNat' hj64]; lia
 
 end ConLecheX86.Prove.F1.Key

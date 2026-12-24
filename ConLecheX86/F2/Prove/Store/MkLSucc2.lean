@@ -41,7 +41,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
   have hn := ConLecheX86.Link.isSome_nodes_of_decodeL hdu
   obtain ⟨hul, hu32⟩ := kid_lt2 hok hn
   have hdi' : s.regs.rdi.toBitVec.toNat = x.u := hdi
-  have hdil : s.regs.rdi.toBitVec.toNat < x.img.us.length := by omega
+  have hdil : s.regs.rdi.toBitVec.toNat < x.img.us.length := by lia
   simp only [mkLSuccC, StoreCells2, HotCellsApp2, HotCells, GenCells, MachineData.noMem]
   rw [← h14, ← h15]
   xrun hk
@@ -57,7 +57,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
     refine ⟨hok, hg, hp, hdu, rfl, rfl, ?_, ?_, trivial, trivial, ?_, rfl, rfl, rfl⟩
     · show (BitVec.setWidth 64 (x.img.us.getD
         s.regs.rdi.toBitVec.toNat 0#32 &&& 512#32 ||| 1041#32)).toNat < 2 ^ 32
-      rw [hw]; split <;> omega
+      rw [hw]; split <;> lia
     · exact hdrOK_lvl _ hw (by decide) rfl rfl rfl rfl rfl
     · exact pack0 hdi' hu32
   · exact ⟨⟨hS, hB, hA, hL, hP⟩, hG⟩

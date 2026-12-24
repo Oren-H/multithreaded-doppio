@@ -377,7 +377,7 @@ def fvMapAt (f : FvMap) (i : Nat) : AM σ (Option Handle) := do
     pure (some v)
   | .canon pfvs => pure pfvs[i]?
 termination_by (f.rank, 0, 0)
-decreasing_by all_goals (simp_wf; simp only [Prod.lex_def, FvMap.rank] at *; (try split at *) <;> (try simp_all) <;> omega)
+decreasing_by all_goals (simp_wf; simp only [Prod.lex_def, FvMap.rank] at *; (try split at *) <;> (try simp_all) <;> lia)
 
 def replaceFVarsGo (f : FvMap) (memo : Std.HashMap Handle Handle) (fuel : Nat) (h : Handle) :
     AM σ (Handle × Std.HashMap Handle Handle) := do
@@ -428,13 +428,13 @@ def replaceFVarsGo (f : FvMap) (memo : Std.HashMap Handle Handle) (fuel : Nat) (
           | _ => pure (h, memo)
         pure (r, m.insert h r)
 termination_by (f.rank, 0, fuel)
-decreasing_by all_goals (simp_wf; simp only [Prod.lex_def, FvMap.rank] at *; (try split at *) <;> (try simp_all) <;> omega)
+decreasing_by all_goals (simp_wf; simp only [Prod.lex_def, FvMap.rank] at *; (try split at *) <;> (try simp_all) <;> lia)
 
 def replaceFVars (f : FvMap) (e : Handle) : AM σ Handle := do
   let r ← replaceFVarsGo f ∅ coreWalkFuel e
   pure r.1
 termination_by (f.rank, 1, 0)
-decreasing_by all_goals (simp_wf; simp only [Prod.lex_def, FvMap.rank] at *; (try split at *) <;> (try simp_all) <;> omega)
+decreasing_by all_goals (simp_wf; simp only [Prod.lex_def, FvMap.rank] at *; (try split at *) <;> (try simp_all) <;> lia)
 
 def nestHoleImg (ctx : NestCtx) (prog : List NestHole) (n i : Nat) :
     AM σ (Option Handle) := do
@@ -456,7 +456,7 @@ def nestHoleImg (ctx : NestCtx) (prog : List NestHole) (n i : Nat) :
       pure (some r)
     else nestHoleImg ctx prog n i
 termination_by (n, 2, 0)
-decreasing_by all_goals (simp_wf; simp only [Prod.lex_def, FvMap.rank] at *; (try split at *) <;> (try simp_all) <;> omega)
+decreasing_by all_goals (simp_wf; simp only [Prod.lex_def, FvMap.rank] at *; (try split at *) <;> (try simp_all) <;> lia)
 
 end
 
@@ -697,7 +697,7 @@ def nestFields (mode : CheckMode) (fe : EnvV) (ctx : NestCtx) (fuel : Nat)
     else
       fail (.invalid "nested positivity: invalid nested inductive datatype, its constructor type does not bind its fields (official: ill-formed constructor)")
 termination_by (0, fuel, 1, nF)
-decreasing_by all_goals (simp_wf; simp only [Prod.lex_def] at *; (try split at *) <;> (try simp_all) <;> omega)
+decreasing_by all_goals (simp_wf; simp only [Prod.lex_def] at *; (try split at *) <;> (try simp_all) <;> lia)
 
 def nestCtors (mode : CheckMode) (fe : EnvV) (ctx : NestCtx) (root : Bool) (fuel : Nat)
     (prog : List NestHole) (hi : Nat) (us : Handle) (ds : List Handle) (names : List Handle)
@@ -741,7 +741,7 @@ def nestCtors (mode : CheckMode) (fe : EnvV) (ctx : NestCtx) (root : Bool) (fuel
             let ns3 := { ns2 with ctorNfs := ns2.ctorNfs.push nf }
             nestCtors mode fe ctx root fuel prog hi us ds names holes cs' ns3 (outs ++ [(ks, closed)])
 termination_by (if root then 1 else 0, fuel, 2, cs.length)
-decreasing_by all_goals (simp_wf; simp only [Prod.lex_def] at *; (try split at *) <;> (try simp_all) <;> omega)
+decreasing_by all_goals (simp_wf; simp only [Prod.lex_def] at *; (try split at *) <;> (try simp_all) <;> lia)
 
 def nestFrame (mode : CheckMode) (fe : EnvV) (ctx : NestCtx) (fuel : Nat)
     (prog : List NestHole) (hi : Nat) (us : Handle) (ds : List Handle) (nPc : Nat)
@@ -759,7 +759,7 @@ def nestFrame (mode : CheckMode) (fe : EnvV) (ctx : NestCtx) (fuel : Nat)
   if ctx.bound then nestFrameSorts mode fe ctx.sort (hi + grp.length) ctors outs
   pure ns2
 termination_by (0, fuel, 3, 0)
-decreasing_by all_goals (simp_wf; simp only [Prod.lex_def] at *; (try split at *) <;> (try simp_all) <;> omega)
+decreasing_by all_goals (simp_wf; simp only [Prod.lex_def] at *; (try split at *) <;> (try simp_all) <;> lia)
 
 def nestContNew (mode : CheckMode) (fe : EnvV) (ctx : NestCtx) (fuel : Nat)
     (prog : List NestHole) (kb : Nat) (n : Handle) (us : Handle) (ds : List Handle)
@@ -778,7 +778,7 @@ def nestContNew (mode : CheckMode) (fe : EnvV) (ctx : NestCtx) (fuel : Nat)
   let keys := if closed then nestAcceptGroup us ds grp ns2.keys else ns2.keys
   pure (.nested (kb != 0), { keys, active := act, ctorNfs := ns2.ctorNfs })
 termination_by (0, fuel, 4, 0)
-decreasing_by all_goals (simp_wf; simp only [Prod.lex_def] at *; (try split at *) <;> (try simp_all) <;> omega)
+decreasing_by all_goals (simp_wf; simp only [Prod.lex_def] at *; (try split at *) <;> (try simp_all) <;> lia)
 
 def nestContKey (mode : CheckMode) (fe : EnvV) (ctx : NestCtx) (fuel : Nat)
     (prog : List NestHole) (kb : Nat) (n : Handle) (us : Handle) (ds : List Handle)
@@ -793,7 +793,7 @@ def nestContKey (mode : CheckMode) (fe : EnvV) (ctx : NestCtx) (fuel : Nat)
     if closed && ns.keys.contains key then pure (.nested (kb != 0), ns)
     else nestContNew mode fe ctx fuel prog kb n us ds nPc cty ns
 termination_by (0, fuel, 5, 0)
-decreasing_by all_goals (simp_wf; simp only [Prod.lex_def] at *; (try split at *) <;> (try simp_all) <;> omega)
+decreasing_by all_goals (simp_wf; simp only [Prod.lex_def] at *; (try split at *) <;> (try simp_all) <;> lia)
 
 def nestCont (mode : CheckMode) (fe : EnvV) (ctx : NestCtx) (fuel : Nat)
     (prog : List NestHole) (kb : Nat) (n : Handle) (us : Handle) (args : List Handle)
@@ -825,7 +825,7 @@ def nestCont (mode : CheckMode) (fe : EnvV) (ctx : NestCtx) (fuel : Nat)
               fail (.invalid "nested positivity: type expected (a container instance that is not fully applied)")
             else nestContKey mode fe ctx fuel prog kb n us ds nPc cty ns
 termination_by (0, fuel, 6, 0)
-decreasing_by all_goals (simp_wf; simp only [Prod.lex_def] at *; (try split at *) <;> (try simp_all) <;> omega)
+decreasing_by all_goals (simp_wf; simp only [Prod.lex_def] at *; (try split at *) <;> (try simp_all) <;> lia)
 
 def nestPos (mode : CheckMode) (fe : EnvV) (ctx : NestCtx) (fuel : Nat)
     (prog : List NestHole) (dep kb : Nat) (e : Handle) (ns : NestState) :
@@ -874,7 +874,7 @@ def nestPos (mode : CheckMode) (fe : EnvV) (ctx : NestCtx) (fuel : Nat)
           pure (k, w, ns2)
       | _ => fail nestNonValid
 termination_by (0, fuel, 0, 0)
-decreasing_by all_goals (simp_wf; simp only [Prod.lex_def] at *; (try split at *) <;> (try simp_all) <;> omega)
+decreasing_by all_goals (simp_wf; simp only [Prod.lex_def] at *; (try split at *) <;> (try simp_all) <;> lia)
 
 end
 

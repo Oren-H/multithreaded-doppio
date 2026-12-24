@@ -116,11 +116,11 @@ theorem ArenaOK2.insert_bin (bk : Bin) {us : List (BitVec 32)} (hwf : st.WF2) (h
       (((us.set st.top w).set (st.top + 1) (BitVec.ofNat 32 x)).set (st.top + 2) (BitVec.ofNat 32 y)).getD m 0 =
         us.getD m 0 := by
     intro m hm
-    rw [getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega)]
+    rw [getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia)]
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · simp only [List.length_set, hlen, hcap]
-  · rw [hold 0 (by omega)]; exact har.unit0
-  · rw [hold 1 (by omega)]; exact har.unit1
+  · rw [hold 0 (by lia)]; exact har.unit0
+  · rw [hold 1 (by lia)]; exact har.unit1
   · intro h ent hent
     rw [nodes_insert hst'] at hent
     by_cases hh : h = st.top
@@ -129,13 +129,13 @@ theorem ArenaOK2.insert_bin (bk : Bin) {us : List (BitVec 32)} (hwf : st.WF2) (h
       subst hent
       refine ⟨?_, ?_⟩
       · unfold hdrAt
-        rw [getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_self2 (by omega), hres]
+        rw [getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_self2 (by lia), hres]
         simpa using hw
       · show FieldsOK2 _ st.top (.e (bk.node x y))
         rw [bk.fields2]
         refine ⟨?_, ?_⟩
-        · rw [getD_set_ne2 (by omega), getD_set_self2 (by simp only [List.length_set]; omega)]
-        · rw [getD_set_self2 (by simp only [List.length_set]; omega)]
+        · rw [getD_set_ne2 (by lia), getD_set_self2 (by simp only [List.length_set]; lia)]
+        · rw [getD_set_self2 (by simp only [List.length_set]; lia)]
     · simp only [hh, ite_false] at hent
       have hsp := hwf.span h ent hent
       have hwd := Node.units_pos ent.node
@@ -143,9 +143,9 @@ theorem ArenaOK2.insert_bin (bk : Bin) {us : List (BitVec 32)} (hwf : st.WF2) (h
       obtain ⟨hH, hF⟩ := har.node h ent hent
       refine ⟨?_, ?_⟩
       · unfold hdrAt at hH ⊢
-        rw [hold h (by omega), hres h]
+        rw [hold h (by lia), hres h]
         simpa [hh] using hH
-      · exact fieldsOK2_of_eq (fun m hm => hold m (by omega)) hF
+      · exact fieldsOK2_of_eq (fun m hm => hold m (by lia)) hF
   · intro h ent hent
     rw [nodes_insert hst'] at hent
     by_cases hh : h = st.top
@@ -154,7 +154,7 @@ theorem ArenaOK2.insert_bin (bk : Bin) {us : List (BitVec 32)} (hwf : st.WF2) (h
       subst hent
       refine FvrW.of_kidsOK hwf.toWF hk hold ?_ hfvr
       unfold hdrAt
-      rw [getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_self2 (by omega)]
+      rw [getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_self2 (by lia)]
     · simp only [hh, ite_false] at hent
       exact har.fvr_old hwf.toWF hold hent
 
@@ -212,7 +212,7 @@ theorem HotOKw.miss_bin2 (bk : Bin) (hwf : st.WF) (har : ArenaOK2 st us) (ht : H
     rw [hsl]; exact hF
   · subst heq
     rw [hsl] at hz
-    omega
+    lia
   · exact hpre d0 hgt hz
 
 /-! ## The whole image after the miss path -/
@@ -224,9 +224,9 @@ theorem Grow2.missBin (bk : Bin) (img : StoreImg2) (x y j : Nat) (w : BitVec 32)
   · intro m hm
     show (((img.us.set img.top w).set (img.top + 1) (BitVec.ofNat 32 x)).set (img.top + 2)
       (BitVec.ofNat 32 y)).getD m 0 = img.us.getD m 0
-    rw [getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega)]
+    rw [getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia)]
   · show img.top ≤ img.top + 3
-    omega
+    lia
   · cases bk <;> exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- The image after the miss path stands for the store `intern2` returns. -/
@@ -263,7 +263,7 @@ theorem StoreImgOK2.miss_bin (bk : Bin) (hbk : bk ≠ .app) {img : StoreImg2} (h
     by_cases hb : bk' = bk
     · subst hb
       rw [Bin.tbl2_setTbl2, htopimg]
-      exact HotOKw.put hwf h' (v := .e (bk'.node x y)) (k := pack x y) (by cases bk' <;> rfl) hnode' (by omega)
+      exact HotOKw.put hwf h' (v := .e (bk'.node x y)) (k := pack x y) (by cases bk' <;> rfl) hnode' (by lia)
         (Way.seq_lt _ _ _ _) hz hlim (Or.inr ⟨d0, rfl, hnz⟩) (fun _ _ _ hx => hx)
     · rw [Bin.tbl2_setTbl2_ne hb]
       refine h'.add_other hold ?_
@@ -307,9 +307,9 @@ theorem StoreImgOK2.miss_bin (bk : Bin) (hbk : bk ≠ .app) {img : StoreImg2} (h
         (img.top + 2) (BitVec.ofNat 32 y) := fun j => rfl
     refine BehindOK.add hok.wf2 hok.behind (v0 := .e (bk.node x y)) (by rw [hpl]; exact hnode')
       (by rw [hpl, hu3]; exact htop') (by rw [hpl, hu3, hok.arena.len]; exact hroom)
-      (by rw [hus]; simp only [List.length_set]) ?_ (by rw [hpl]; omega)
+      (by rw [hus]; simp only [List.length_set]) ?_ (by rw [hpl]; lia)
     intro m hm
-    rw [hus, getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega)]
+    rw [hus, getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia)]
   · cases bk <;> exact Nat.le_trans hok.floor (Nat.le_add_right _ _)
   · cases bk <;> exact hok.tie_made hnode' (Nat.le_of_eq htopimg)
 
@@ -338,7 +338,7 @@ theorem bin_none_of_top (bk : Bin) (hwf : st.WF2) {x y : Nat} (htop : max x y + 
   obtain ⟨-, hx', -, hy'⟩ := bin_kids_lt bk hwf.toWF hv
   have hcap := hwf.cap_le
   have htl := hwf.top_le
-  obtain ⟨rfl, rfl⟩ := pack_inj hx' hy' (by omega) (by omega) hk'
+  obtain ⟨rfl, rfl⟩ := pack_inj hx' hy' (by lia) (by lia) hk'
   obtain ⟨ent, he, hen⟩ := node?_eq_some hv
   have hs := hwf.span h ent he
   have hu : ent.node.units = 3 := by rw [hen]; exact bk.units x' y'
@@ -366,7 +366,7 @@ theorem bin_none_of_top (bk : Bin) (hwf : st.WF2) {x y : Nat} (htop : max x y + 
   have h3 := Store.two_le_units ex.node
   have h4 := Store.two_le_units ey.node
   simp only [Handle] at *
-  omega
+  lia
 
 theorem StoreImgOK2.new_bin (bk : Bin) (hbk : bk ≠ .app) {img : StoreImg2} (hok : StoreImgOK2 st img) {x y : Nat}
     (hx : (st.decodeE x).isSome) (hy : (st.decodeE y).isSome) (htop : max x y + 3 = img.top)
@@ -433,7 +433,7 @@ theorem StoreImgOK2.new_bin (bk : Bin) (hbk : bk ≠ .app) {img : StoreImg2} (ho
     have hu3 : (Node.e (bk.node x y)).units = 3 := by cases bk <;> rfl
     refine BehindOK.add hok.wf2 hok.behind (v0 := .e (bk.node x y)) (by rw [hpl]; exact hnode')
       (by rw [hpl, hu3]; exact htop') (by rw [hpl, hu3, hok.arena.len]; exact hroom) (Grow2.newBin bk img x y w).len ?_
-      (by rw [hpl]; omega)
+      (by rw [hpl]; lia)
     intro m hm
     exact (Grow2.newBin bk img x y w).old m (by rw [htopimg]; exact hm)
   · cases bk <;> exact Nat.le_trans hok.floor (Nat.le_add_right _ _)

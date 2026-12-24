@@ -4,7 +4,7 @@ public import Doppio.Bytes.Fast
 public import Doppio.Bytes.Binary.Data
 public import Doppio.Bytes.Binary.Symbols
 public import Doppio.Bytes.Binary.Texts
-import all ConLecheX86Text.Version26
+import all ConLecheX86Text.Version29
 import all ConLecheX86Text.PinData_7dff9c53
 
 /-!
@@ -13,80 +13,80 @@ import all ConLecheX86Text.PinData_7dff9c53
 The parts from 0 on, before 70, of the 2178 parts of `Doppio.Bytes.Binary.checkerRodata`, laid over the section
 `rodata`. Lean's kernel checks each theorem by evaluation.
 
-Written by `checker/maker/bytes_parts.lean`; not to be edited.
+Written by `bytes_parts.lean`; not to be edited.
 -/
 
 public section
 
 namespace Doppio.Bytes.Binary
 
-theorem rodata0 : Laid true labels rodata 0 ConLecheX86.Text.Version26.rodataOwn.seg0 2024 :=
+theorem rodata0 : Laid true labels rodata 0 ConLecheX86.Text.Version29.rodataOwn.seg0 2024 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem rodata1 : Laid true labels rodata 2024 ConLecheX86.Text.Version26.rodataOwn.seg1 4072 :=
+theorem rodata1 : Laid true labels rodata 2024 ConLecheX86.Text.Version29.rodataOwn.seg1 4072 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem rodata2 : Laid true labels rodata 4072 ConLecheX86.Text.Version26.rodataOwn.seg2 6120 :=
+theorem rodata2 : Laid true labels rodata 4072 ConLecheX86.Text.Version29.rodataOwn.seg2 6120 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem rodata3 : Laid true labels rodata 6120 ConLecheX86.Text.Version26.rodataOwn.seg3 8168 :=
+theorem rodata3 : Laid true labels rodata 6120 ConLecheX86.Text.Version29.rodataOwn.seg3 8168 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem rodata4 : Laid true labels rodata 8168 ConLecheX86.Text.Version26.rodataOwn.seg4 10216 :=
+theorem rodata4 : Laid true labels rodata 8168 ConLecheX86.Text.Version29.rodataOwn.seg4 10216 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem rodata5 : Laid true labels rodata 10216 ConLecheX86.Text.Version26.rodataOwn.seg5 12264 :=
+theorem rodata5 : Laid true labels rodata 10216 ConLecheX86.Text.Version29.rodataOwn.seg5 12264 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem rodata6 : Laid true labels rodata 12264 ConLecheX86.Text.Version26.rodataOwn.seg6 14288 :=
+theorem rodata6 : Laid true labels rodata 12264 ConLecheX86.Text.Version29.rodataOwn.seg6 14288 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem rodata7 : Laid true labels rodata 14288 ConLecheX86.Text.Version26.rodataOwn.seg7 16336 :=
+theorem rodata7 : Laid true labels rodata 14288 ConLecheX86.Text.Version29.rodataOwn.seg7 16336 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem rodata8 : Laid true labels rodata 16336 ConLecheX86.Text.Version26.rodataOwn.seg8 18384 :=
+theorem rodata8 : Laid true labels rodata 16336 ConLecheX86.Text.Version29.rodataOwn.seg8 18384 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem rodata9 : Laid true labels rodata 18384 ConLecheX86.Text.Version26.rodataOwn.seg9 20432 :=
+theorem rodata9 : Laid true labels rodata 18384 ConLecheX86.Text.Version29.rodataOwn.seg9 20432 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem rodata10 : Laid true labels rodata 20432 ConLecheX86.Text.Version26.rodataOwn.seg10 22480 :=
+theorem rodata10 : Laid true labels rodata 20432 ConLecheX86.Text.Version29.rodataOwn.seg10 22480 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem rodata11 : Laid true labels rodata 22480 ConLecheX86.Text.Version26.rodataOwn.seg11 23672 :=
+theorem rodata11 : Laid true labels rodata 22480 ConLecheX86.Text.Version29.rodataOwn.seg11 23672 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem rodata12 : Laid true labels rodata 23672 ConLecheX86.Text.Version26.rodataOwn.seg12 25004 :=
+theorem rodata12 : Laid true labels rodata 23672 ConLecheX86.Text.Version29.rodataOwn.seg12 25004 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem rodata13 : Laid true labels rodata 25004 ConLecheX86.Text.Version26.rodataOwn.seg13 26376 :=
+theorem rodata13 : Laid true labels rodata 25004 ConLecheX86.Text.Version29.rodataOwn.seg13 26376 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem rodata14 : Laid true labels rodata 26376 ConLecheX86.Text.Version26.rodataOwn.seg14 27454 :=
+theorem rodata14 : Laid true labels rodata 26376 ConLecheX86.Text.Version29.rodataOwn.seg14 27454 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem rodata15 : Laid true labels rodata 27454 ConLecheX86.Text.Version26.rodataOwn.seg15 28081 :=
+theorem rodata15 : Laid true labels rodata 27454 ConLecheX86.Text.Version29.rodataOwn.seg15 28081 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem rodata16 : Laid true labels rodata 28081 ConLecheX86.Text.Version26.rodataOwn.seg16 28336 :=
+theorem rodata16 : Laid true labels rodata 28081 ConLecheX86.Text.Version29.rodataOwn.seg16 28336 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem rodata17 : Laid true labels rodata 28336 ConLecheX86.Text.Version26.rodataOwn.seg17 28599 :=
+theorem rodata17 : Laid true labels rodata 28336 ConLecheX86.Text.Version29.rodataOwn.seg17 28599 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem rodata18 : Laid true labels rodata 28599 ConLecheX86.Text.Version26.rodataOwn.seg18 28855 :=
+theorem rodata18 : Laid true labels rodata 28599 ConLecheX86.Text.Version29.rodataOwn.seg18 28855 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem rodata19 : Laid true labels rodata 28855 ConLecheX86.Text.Version26.rodataOwn.seg19 29109 :=
+theorem rodata19 : Laid true labels rodata 28855 ConLecheX86.Text.Version29.rodataOwn.seg19 29109 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem rodata20 : Laid true labels rodata 29109 ConLecheX86.Text.Version26.rodataOwn.seg20 29365 :=
+theorem rodata20 : Laid true labels rodata 29109 ConLecheX86.Text.Version29.rodataOwn.seg20 29365 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem rodata21 : Laid true labels rodata 29365 ConLecheX86.Text.Version26.rodataOwn.seg21 29515 :=
+theorem rodata21 : Laid true labels rodata 29365 ConLecheX86.Text.Version29.rodataOwn.seg21 29515 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem rodata22 : Laid true labels rodata 29515 ConLecheX86.Text.Version26.rodataPad 29520 :=
+theorem rodata22 : Laid true labels rodata 29515 ConLecheX86.Text.Version29.rodataPad 29520 :=
   .of_fast binary_wf (by decide +kernel)
 
 theorem rodata23 : Laid true labels rodata 29520 ConLecheX86.Text.PinData_7dff9c53.body.seg0 31552 :=

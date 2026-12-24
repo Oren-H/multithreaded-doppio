@@ -18,7 +18,7 @@ variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
 for every model state the bytes stand for (`KRep`), a live handle `e` in `rdi`, a count `n` in `rsi` and a depth `d`
 in `rdx`, the call returns `rax` = 0 where `formerSortLoopH (K fe n eager) d n e` answers `none`, else its level
 handle (a level node that decodes), with the new state's image in memory, or ends at a give-up. -/
-theorem former_sort_loop_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.former_sort_loop k) (n nd : Nat)
+theorem former_sort_loop_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.former_sort_loop k) (n nd : Nat)
     (hnd : nd ≤ 65536) (hK : KnotMeets V K n)
     (hfree : CtxFree V) (hfv : (ctxOpenC V nd).Meets 0 (Kraken.Labels.label! "ctx_open"))
     (hin : (inst1K V nd).Meets 0 (Kraken.Labels.label! "inst1_m")) :

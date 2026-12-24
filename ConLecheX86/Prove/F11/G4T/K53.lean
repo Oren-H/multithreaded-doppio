@@ -76,7 +76,7 @@ variable [XHost]
 theorem nx_toNat {a : BitVec 64} {n : Nat} (h : a.toNat + round8 (4 * n) < 2 ^ 64) :
     (nx a n).toNat = a.toNat + round8 (4 * n) := by
   simp only [nx, BitVec.toNat_add, BitVec.toNat_ofNat]
-  rw [Nat.mod_eq_of_lt (show round8 (4 * n) < 2 ^ 64 by omega)]
+  rw [Nat.mod_eq_of_lt (show round8 (4 * n) < 2 ^ 64 by lia)]
   exact Nat.mod_eq_of_lt h
 
 /-- A W_IB list with its alignment bytes is its `round8` bytes. -/
@@ -84,30 +84,30 @@ theorem lst_region (a : BitVec 64) (vs : List (BitVec 32)) (h : a.toNat + round8
     Lst a vs ⊢ memRegion a (round8 (4 * vs.length)) := by
   unfold Lst
   have hl := K53Erase.le_round8 (4 * vs.length)
-  have hs := memRegion_split a (4 * vs.length) (round8 (4 * vs.length) - 4 * vs.length) (by omega)
+  have hs := memRegion_split a (4 * vs.length) (round8 (4 * vs.length) - 4 * vs.length) (by lia)
   rw [Nat.add_sub_cancel' hl] at hs
   rw [hs]
-  exact sepConj_mono_left (IbTargetMajorOf.ibl_region a vs (by omega))
+  exact sepConj_mono_left (IbTargetMajorOf.ibl_region a vs (by lia))
 
 /-- Two adjacent byte runs `[a, b)` and `[b, c)` are `[a, c)`. -/
 theorem region_join (a b c : BitVec 64) (hab : a.toNat ≤ b.toNat) (hbc : b.toNat ≤ c.toNat) :
     memRegion a (b.toNat - a.toNat) ∗ memRegion b (c.toNat - b.toNat) ⊢ memRegion a (c.toNat - a.toNat) := by
   have hc := c.isLt
-  rw [IbTargetMajorOf.region_cut a b (b.toNat - a.toNat) (c.toNat - b.toNat) (c.toNat - a.toNat) ?_ (by omega)
-    (by omega)]
+  rw [IbTargetMajorOf.region_cut a b (b.toNat - a.toNat) (c.toNat - b.toNat) (c.toNat - a.toNat) ?_ (by lia)
+    (by lia)]
   · exact SepProp.entails_refl _
   · apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]
     have := b.isLt
-    rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)]; omega
+    rw [Nat.mod_eq_of_lt (by lia), Nat.mod_eq_of_lt (by lia)]; lia
 
 /-- A byte run `[a, b)` and a W_IB list at `b` are the bytes `[a, nx b |vs|)`. -/
 theorem lst_join (a b : BitVec 64) (vs : List (BitVec 32)) (hab : a.toNat ≤ b.toNat)
     (h : b.toNat + round8 (4 * vs.length) < 2 ^ 64) :
     memRegion a (b.toNat - a.toNat) ∗ Lst b vs ⊢ memRegion a ((nx b vs.length).toNat - a.toNat) := by
   have e := nx_toNat (a := b) (n := vs.length) h
-  refine SepProp.entails_trans (sepConj_mono_right (lst_region b vs (by omega))) ?_
-  have := region_join a b (nx b vs.length) hab (by omega)
-  rw [e, show b.toNat + round8 (4 * vs.length) - b.toNat = round8 (4 * vs.length) by omega] at this
+  refine SepProp.entails_trans (sepConj_mono_right (lst_region b vs (by lia))) ?_
+  have := region_join a b (nx b vs.length) hab (by lia)
+  rw [e, show b.toNat + round8 (4 * vs.length) - b.toNat = round8 (4 * vs.length) by lia] at this
   rw [e]; exact this
 
 end Lemmas

@@ -27,11 +27,11 @@ are of FIXED shape and take three words. -/
 theorem name_facts {v : Node} (h : tagOf v = 24 ∨ tagOf v = 25) :
     genFixed v = true ∧ genW3 v = 0#64 ∧ v.words = 3 := by
   cases v with
-  | e e => cases e <;> simp only [tagOf] at h <;> omega
-  | l l => cases l <;> simp only [tagOf] at h <;> omega
-  | ls us => simp only [tagOf] at h; omega
-  | n n => cases n <;> simp only [tagOf] at h <;> first | omega | exact ⟨rfl, rfl, rfl⟩
-  | s y => simp only [tagOf] at h; omega
-  | bs y => simp only [tagOf] at h; omega
+  | e e => cases e <;> simp only [tagOf] at h <;> lia
+  | l l => cases l <;> simp only [tagOf] at h <;> lia
+  | ls us => simp only [tagOf] at h; lia
+  | n n => cases n <;> simp only [tagOf] at h <;> first | lia | exact ⟨rfl, rfl, rfl⟩
+  | s y => simp only [tagOf] at h; lia
+  | bs y => simp only [tagOf] at h; lia
 
 end ConLecheX86.Prove.Cap16

@@ -64,7 +64,7 @@ theorem litResOK_of_litView {st : Store} {lr : BitVec 64}
   rw [hs] at hv
   cases hn : st.natRes <;> rw [hn] at hv <;> cases a <;> cases b <;>
     simp only [Bool.toNat_true, Bool.toNat_false] at hv <;>
-    refine ⟨?_, Prod.ext ?_ ?_⟩ <;> simp only [decide_eq_true_iff, decide_eq_false_iff_not] <;> omega
+    refine ⟨?_, Prod.ext ?_ ?_⟩ <;> simp only [decide_eq_true_iff, decide_eq_false_iff_not] <;> lia
 
 /-- **The way back needs the high five bits**: `LitResOK` and `LitBasisWk` read the word only through its bits 0, 1 and
 2; `LitView` reads its whole low byte. -/
@@ -79,7 +79,7 @@ theorem litView_of_litResOK {st : Store} {lr : BitVec 64} (h : LitResOK st lr)
   cases hn : st.natRes <;> cases ha : st.strRes.1 <;> cases hb : st.strRes.2 <;>
     rw [hn] at h0 <;> rw [ha] at h1 <;> rw [hb] at h2 <;>
     simp only [decide_eq_true_iff, decide_eq_false_iff_not] at h0 h1 h2 <;>
-    simp only [Bool.toNat_true, Bool.toNat_false] <;> omega
+    simp only [Bool.toNat_true, Bool.toNat_false] <;> lia
 
 /-- **The high five bits are exactly what `LitView` adds**: `LitView st lr ↔ LitResOK st lr ∧ lr.toNat % 2 ^ 8 < 8`,
 together with the two lemmas above. -/
@@ -89,7 +89,7 @@ theorem litView_hi {st : Store} {lr : BitVec 64}
   have hb1 : st.natRes.toNat ≤ 1 := by cases st.natRes <;> simp
   have hb2 : st.strRes.1.toNat ≤ 1 := by cases st.strRes.1 <;> simp
   have hb3 : st.strRes.2.toNat ≤ 1 := by cases st.strRes.2 <;> simp
-  omega
+  lia
 
 /-- **Off the installed name, the pushed table answers as the old one**, provided the name's declaration
 number does not point at the slot the push fills. -/
@@ -101,7 +101,7 @@ theorem findH_pushConst_ne {st : Store} {E : EnvT} {c : CInfoH} {h : Handle}
   cases hdd : st.declOf h with
   | zero => rfl
   | succ i =>
-    have hi : i ≠ E.consts.size := by omega
+    have hi : i ≠ E.consts.size := by lia
     simp only [Array.getElem?_push, if_neg hi]
 
 /-- **The basis over `ks` is unchanged by an install whose name is none of `ks`.** -/

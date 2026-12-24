@@ -46,7 +46,7 @@ theorem bit9 (w : BitVec 64) : ((BitVec.setWidth 32 w &&& 512#32) == 0#32) = !(d
 omit [XHost] in
 theorem zext32 {r : BitVec 64} (h : r.toNat < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 r)).toNat = r.toNat := by
-  simp only [BitVec.toNat_setWidth]; omega
+  simp only [BitVec.toNat_setWidth]; lia
 
 /-! ## The stack below the entry -/
 
@@ -56,23 +56,23 @@ theorem stack4 {lo r : BitVec 64} (h : lo.toNat + 32 ≤ r.toNat) :
       (memRegion (r - 16#64) 8 ∗ memRegion (r - 8#64) 8))) := by
   have hr := r.isLt
   have e32 : (r - 32#64).toNat = r.toNat - 32 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   show memRegion lo (r.toNat - lo.toNat) = memRegion lo ((r - 32#64).toNat - lo.toNat) ∗ _
   rw [e32]
-  have e1 := memRegion_split lo (r.toNat - 32 - lo.toNat) 32 (by omega)
-  rw [show r.toNat - 32 - lo.toNat + 32 = r.toNat - lo.toNat by omega] at e1
+  have e1 := memRegion_split lo (r.toNat - 32 - lo.toNat) 32 (by lia)
+  rw [show r.toNat - 32 - lo.toNat + 32 = r.toNat - lo.toNat by lia] at e1
   rw [e1]
   have ea : lo + BitVec.ofNat 64 (r.toNat - 32 - lo.toNat) = r - 32#64 := by
     apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [ea]
   congr 1
-  have e2 := memRegion_split (r - 32#64) 8 24 (by omega)
-  have e3 := memRegion_split (r - 24#64) 8 16 (by omega)
-  have e4 := memRegion_split (r - 16#64) 8 8 (by omega)
-  rw [show r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 by bv_omega] at e2
-  rw [show r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 by bv_omega] at e3
-  rw [show r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 by bv_omega] at e4
+  have e2 := memRegion_split (r - 32#64) 8 24 (by lia)
+  have e3 := memRegion_split (r - 24#64) 8 16 (by lia)
+  have e4 := memRegion_split (r - 16#64) 8 8 (by lia)
+  rw [show r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at e2
+  rw [show r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at e3
+  rw [show r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at e4
   rw [show (32 : Nat) = 8 + 24 from rfl, e2, show (24 : Nat) = 8 + 16 from rfl, e3,
     show (16 : Nat) = 8 + 8 from rfl, e4]
 
@@ -93,7 +93,7 @@ theorem kept_trans {t s : MachineData} (h1 h2 : Kept t s) (c : MachineData := t)
   ⟨h2.1.trans h1.1, h2.2.1.trans h1.2.1, h2.2.2.1.trans h1.2.2.1, h2.2.2.2.trans h1.2.2.2⟩
 
 omit [XHost] in
-theorem sub24_8' (r : BitVec 64) : r - 24#64 - 8 = r - 32#64 := by bv_omega
+theorem sub24_8' (r : BitVec 64) : r - 24#64 - 8 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 omit [XHost] in
 theorem sat_open1 {α : Type} {A F : SepProp} {P : α → SepProp} {m : Mem 64}
@@ -123,13 +123,13 @@ theorem wpS_pure1 {φ : Prop} {p : Program} {Q : MachineData → Prop} {E : Int6
   fun m hm => let ⟨hφ, hm'⟩ := sat_pure1 hm; h hφ m hm'
 
 omit [XHost] in
-theorem a24_8 (r : BitVec 64) : r + 24#64 - 8#64 = r + 16#64 := by bv_omega
+theorem a24_8 (r : BitVec 64) : r + 24#64 - 8#64 = r + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 omit [XHost] in
-theorem a24_16 (r : BitVec 64) : r + 24#64 - 16#64 = r + 8#64 := by bv_omega
+theorem a24_16 (r : BitVec 64) : r + 24#64 - 16#64 = r + 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 omit [XHost] in
-theorem a24_24 (r : BitVec 64) : r + 24#64 - 24#64 = r := by bv_omega
+theorem a24_24 (r : BitVec 64) : r + 24#64 - 24#64 = r := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 omit [XHost] in
-theorem a24_32 (r : BitVec 64) : r + 24#64 - 32#64 = r - 8#64 := by bv_omega
+theorem a24_32 (r : BitVec 64) : r + 24#64 - 32#64 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 omit [XHost] in
 theorem sub8_lit (r : BitVec 64) : r - 8 = r - 8#64 := rfl
 

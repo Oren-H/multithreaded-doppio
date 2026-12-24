@@ -36,7 +36,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (N : Nat)
     rw [ConLecheX86.Prove.Store.units_big rfl] at h1
     have h3 := ConLecheX86.Prove.F11.words_e_ge (.proj sn i e')
     simp only [Handle] at h1 h3 ⊢
-    omega
+    lia
   try simp only [Handle] at hix6
   simp only [AMem, GoMem, WalkCells]
   xrun hk
@@ -45,7 +45,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (N : Nat)
     obtain ⟨hb1, hg1, hd1, hl1, hs1, hde1, hm1, hk1⟩ := hp1
     have hLf : Lf x.st x.e = Lf x.st e' := Lf_proj_eq hfvT hv hlt
     exact post_of_par (hpi0.step hlt hg1 hm1 hk1) hb1 (by rw [hLf]; exact hg1) (by rw [hLf]; exact hd1) hl1 hs1 hde1
-  refine tail_go ih (c := e') ?_ ?_ ?_ ?_ ?_ (by arm_kept) hal hSA hlo16 hmd (by omega) himg hdc hbok hl0 hwb hs0
+  refine tail_go ih (c := e') ?_ ?_ ?_ ?_ ?_ (by arm_kept) hal hSA hlo16 hmd (by lia) himg hdc hbok hl0 hwb hs0
     hd0 (hpi0.pre hlt) hlim (by xn h10) (by xn h11) hr10 hr11 (by rw [← h15]; exact hB)
     (by rw [← h14]; exact h56) (by rw [← h14]; exact h532) (by rw [← h14]; exact h928) hW
     (by rw [← hbp]; exact hWs) hpost
@@ -54,14 +54,14 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (N : Nat)
     xent
   · xnormt; rw [hsp]
     first
-      | bv_omega
-      | (simp only [Kraken.X64.Width.bits]; bv_omega)
-      | (simp only [Width.bits]; bv_omega)
+      | ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+      | (simp only [Kraken.X64.Width.bits]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+      | (simp only [Width.bits]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
       | (apply BitVec.eq_of_toNat_eq
          simp only [Width.bits, BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-         omega)
+         lia)
   · exact ⟨by xnormt; rfl, by xn hbp, by xn h12, by xn h13, by xn h14, by xn h15⟩
-  · uread (show x.img.us.getD (x.e + 3) 0 = BitVec.ofNat 32 e' from (ConLecheX86.Prove.Store.u64At_pack hfld hsn (by omega)).2) 12 3
+  · uread (show x.img.us.getD (x.e + 3) 0 = BitVec.ofNat 32 e' from (ConLecheX86.Prove.Store.u64At_pack hfld hsn (by lia)).2) 12 3
   · first | (xnormt; rfl) | xn hdf
 
 theorem r_two {k : Nat} (hk : XInfixAt code k) (N : Nat)
@@ -75,7 +75,7 @@ theorem r_two {k : Nat} (hk : XInfixAt code k) (N : Nat)
   simp only [AMem, GoMem, WalkCells]
   xrun hk
   refine call_go ih (c := f) (by unfold AMem GoMem WalkCells; xent) (by xtgt) (by xstf) (by xstf) (by xstf)
-    (by xstf) ?_ (by xstf) (by xstf) (by xstf) (by arm_kept) hal' hlo' hSA' hmd (by omega) himg hdff hbok hl0 hwb hs0
+    (by xstf) ?_ (by xstf) (by xstf) (by xstf) (by arm_kept) hal' hlo' hSA' hmd (by lia) himg hdff hbok hl0 hwb hs0
     hd0 (hpi0.pre hf) hlim (by xn h10x) (by xn hG11) hB h56 h532 h928 hW hWs ?_
   · uread hfld.1 4 1
   intro σ1 b1 ws1 hq10 hq11 hp1
@@ -95,7 +95,7 @@ theorem r_two {k : Nat} (hk : XInfixAt code k) (N : Nat)
     · rw [hLf]; exact Done.append (Done.mono hg2 hd1) hd2
   simp only [AMem, GoMem, WalkCells]
   xrun hk
-  refine tail_go ih (c := a) ?_ ?_ ?_ ?_ ?_ (by arm_kept) hal hSA hlo16 hmd (by omega) himg hdfa hb1 hl1 hwb hs1
+  refine tail_go ih (c := a) ?_ ?_ ?_ ?_ ?_ (by arm_kept) hal hSA hlo16 hmd (by lia) himg hdfa hb1 hl1 hwb hs1
     hde1 (hpi1.pre ha) hlim (by xn (hq10.trans h10)) (by xn (hq11.trans h11)) hr10 hr11 (by rw [← h15]; exact hB)
     (by rw [← h14]; exact h56) (by rw [← h14]; exact h532) (by rw [← h14]; exact h928) hW
     (by rw [← hbp]; exact hWs) hpost
@@ -104,12 +104,12 @@ theorem r_two {k : Nat} (hk : XInfixAt code k) (N : Nat)
     xent
   · xnormt; rw [hsp]
     first
-      | bv_omega
-      | (simp only [Kraken.X64.Width.bits]; bv_omega)
-      | (simp only [Width.bits]; bv_omega)
+      | ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+      | (simp only [Kraken.X64.Width.bits]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+      | (simp only [Width.bits]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
       | (apply BitVec.eq_of_toNat_eq
          simp only [Width.bits, BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-         omega)
+         lia)
   · exact ⟨by xnormt; rfl, by xn hbp, by xn h12, by xn h13, by xn h14, by xn h15⟩
   · uread hfld.2 8 2
   · first | (xnormt; rfl) | xn hdf

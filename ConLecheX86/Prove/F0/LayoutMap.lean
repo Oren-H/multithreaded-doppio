@@ -259,7 +259,7 @@ theorem adj_head : ∀ {a : Nat × Nat} {l : List (Nat × Nat)}, Adj (a :: l) �
     · exact h.1
     · have := adj_head h.2 c hc
       have := h.1
-      omega
+      lia
 
 /-- Regions laid end to end are pairwise apart. -/
 theorem pairwise_of_adj : ∀ {l : List (Nat × Nat)}, Adj l → l.Pairwise Apart
@@ -280,14 +280,14 @@ theorem small_fixed_below (L : Nat) : ∀ a ∈ fixedAreas (small L), a.1 + a.2 
 /-- The small map's top regions, laid end to end from the arena's base. -/
 theorem small_top_adj (L : Nat) : Adj (topAreas (small L)) := by
   simp only [Adj, topAreas, small, and_true]
-  omega
+  lia
 
 /-- At `W_SMALL_MIN ≤ L` the arena has room for its top end: `R/8 ≤ A`. -/
 theorem smTop_le_words {L : Nat} (hL : W_SMALL_MIN ≤ L) :
     smTopBytes / 2 ^ EL_WORD_SHIFT ≤ smArenaWords L := by
   simp only [smArenaWords, smTopBytes, W_SMALL_MIN, W_ARENA_SM, C_IDMAP_SM, C_HOISTIX_SM, EL_WORD_SHIFT,
     C_ARENA_WORDS] at hL ⊢
-  omega
+  lia
 
 /-- The small map's facts, at every `L ≥ W_SMALL_MIN`. -/
 theorem small_OK {L : Nat} (hL : W_SMALL_MIN ≤ L) : (small L).OK L := by
@@ -295,7 +295,7 @@ theorem small_OK {L : Nat} (hL : W_SMALL_MIN ≤ L) : (small L).OK L := by
   have hW : smArenaWords L ≤ C_ARENA_WORDS := Nat.min_le_right _ _
   have hA : W_ARENA_SM + 8 * smArenaWords L ≤ L := by
     simp only [smArenaWords, W_SMALL_MIN, W_ARENA_SM, EL_WORD_SHIFT] at hL ⊢
-    omega
+    lia
   have hfix := small_fixed_below L
   refine ⟨?_, hA, ?_, Nat.sub_le _ _, hW⟩
   · intro a ha
@@ -303,17 +303,17 @@ theorem small_OK {L : Nat} (hL : W_SMALL_MIN ≤ L) : (small L).OK L := by
     rcases ha with ha | ha
     · have := hfix a ha
       show a.1 + a.2 ≤ W_ARENA_SM + 8 * smArenaWords L
-      omega
+      lia
     · simp only [topAreas, small, List.mem_cons, List.not_mem_nil, or_false] at ha
       simp only [smArenaLimit, smTopBytes, C_IDMAP_SM, C_HOISTIX_SM, EL_WORD_SHIFT] at ha hR ⊢
-      rcases ha with rfl | rfl | rfl | rfl | rfl <;> simp only [small] <;> omega
+      rcases ha with rfl | rfl | rfl | rfl | rfl <;> simp only [small] <;> lia
   · simp only [areas, List.pairwise_append]
     refine ⟨small_fixed_apart L, pairwise_of_adj (small_top_adj L), ?_⟩
     · intro a ha b hb
       have := hfix a ha
       simp only [topAreas, small, List.mem_cons, List.not_mem_nil, or_false] at hb
       unfold Apart
-      rcases hb with rfl | rfl | rfl | rfl | rfl <;> simp only [] <;> omega
+      rcases hb with rfl | rfl | rfl | rfl | rfl <;> simp only [] <;> lia
 
 /-! ## The map `entry_layout` chooses at L -/
 
@@ -332,7 +332,7 @@ theorem ofL_is {L : Nat} (hL : W_SMALL_MIN ≤ L) : (ofL L).Is L := by
   unfold ofL LMap.Is
   by_cases h : W_END ≤ L
   · rw [if_pos h]; exact Or.inl ⟨rfl, h⟩
-  · rw [if_neg h]; exact Or.inr ⟨rfl, hL, by omega⟩
+  · rw [if_neg h]; exact Or.inr ⟨rfl, hL, by lia⟩
 
 theorem LMap.Is.ok {M : LMap} {L : Nat} (h : M.Is L) : M.OK L := by
   rcases h with ⟨rfl, hL⟩ | ⟨rfl, hL, -⟩
@@ -347,7 +347,7 @@ theorem LMap.Is.small_le_endB {M : LMap} {L : Nat} (h : M.Is L) : W_SMALL_MIN �
   · decide
   · show W_SMALL_MIN ≤ W_ARENA_SM + 8 * smArenaWords L
     simp only [smArenaWords, W_ARENA_SM, EL_WORD_SHIFT, W_SMALL_MIN, C_ARENA_WORDS] at hL ⊢
-    omega
+    lia
 
 /-! ## The zero areas handed on at the entry, over the map -/
 

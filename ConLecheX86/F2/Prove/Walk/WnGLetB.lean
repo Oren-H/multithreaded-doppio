@@ -27,8 +27,8 @@ theorem r_letB {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
   obtain ⟨hok, hvok, hAD, hkn, hk16, hc48, htop, hdi32, hdec, hsi1, hcut, hwl, hwb, hmi1, hmi2, hsl, hlim, hrsp, -⟩ :=
     id hargs
   simp only at hdi32 hdec hsi1 hcut hrsp hsa hva
-  have hdd48 : 48 + dm ≤ dd := by have := hrsp hg; omega
-  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have hdd48 : 48 + dm ≤ dd := by have := hrsp hg; lia
+  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by lia
   have hty'32 : ty' < 2 ^ 32 := (MkApp.kid_facts2 hc.ok hdt).2.2
   have hv'32 : v' < 2 ^ 32 := (MkApp.kid_facts2 hc.ok hdv).2.2
   have hb'32 : b' < 2 ^ 32 := (MkApp.kid_facts2 hc.ok hdb).2.2
@@ -38,11 +38,11 @@ theorem r_letB {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
   rw [← h14] at hvac
   have h12n : s.regs.r12.toBitVec.toNat = ty' + v' * 2 ^ 32 := by rw [hq12, pack_toNat hty'32 hv'32]
   have hr12' : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.r12.toBitVec)).toNat = ty' := by
-    simp only [BitVec.toNat_setWidth]; omega
+    simp only [BitVec.toNat_setWidth]; lia
   have hsi' : (s.regs.r12.toBitVec >>> 32).toNat = v' := by
-    rw [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]; omega
+    rw [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]; lia
   have hdi'' : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat = b' := by
-    simp only [BitVec.toNat_setWidth]; omega
+    simp only [BitVec.toNat_setWidth]; lia
   simp only [frame5, cellsAt, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells, oldPart_open]
   rw [← h14, ← h15]
   xrun hk
@@ -53,8 +53,8 @@ theorem r_letB {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
       ((t.regs.rsp.toBitVec - 24#64) ↦₆₄ t.regs.rbx.toBitVec) ∗ ((t.regs.rsp.toBitVec - 32#64) ↦₆₄ t.regs.rbp.toBitVec) ∗
       ((t.regs.rsp.toBitVec - 40#64) ↦₆₄ t.regs.r12.toBitVec) ∗ R
   case room => exact dd - 40
-  case hroom => omega
-  case hD => omega
+  case hroom => lia
+  case hD => lia
   case hmem =>
     simp only [ConLecheX86.F2.Prove.Store.mkLetVC, mkVC2, StoreCells2, HotCellsApp2, HotCells, WalkCellsM,
       WalkCells, StateCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, sepConj_emp, oldPart_open]
@@ -62,7 +62,7 @@ theorem r_letB {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
     xent
   case hal =>
     show s.regs.rsp.toBitVec.toNat % 16 = 0
-    rw [hsp]; bv_omega
+    rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   case hdf => exact hdf
   case hargs =>
     simp only [ConLecheX86.F2.Prove.Store.mkLetVC, mkVC2, callEntry, MachineData.noMem, Reg64s.get64,
@@ -74,8 +74,8 @@ theorem r_letB {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
     exact ⟨hsac, hvac, trivial⟩
   case hstk =>
     show StackAt dm (s.regs.rsp.toBitVec - 8)
-    rw [show s.regs.rsp.toBitVec - 8 = t.regs.rsp.toBitVec - BitVec.ofNat 64 48 by rw [hsp]; bv_omega]
-    exact StackAt.mono (stack_kid hstk (j := 48) (by omega) hdd rfl) (by omega) (by omega)
+    rw [show s.regs.rsp.toBitVec - 8 = t.regs.rsp.toBitVec - BitVec.ofNat 64 48 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+    exact StackAt.mono (stack_kid hstk (j := 48) (by lia) hdd rfl) (by lia) (by lia)
   case hend =>
     intro ra' a' s' hends hm'
     obtain ⟨rfl, -, h14', h15', hdf', hk'⟩ := hends

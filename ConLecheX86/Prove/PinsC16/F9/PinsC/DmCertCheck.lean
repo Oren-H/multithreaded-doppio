@@ -119,13 +119,13 @@ theorem stack_layout (lo r : BitVec 64) (h : lo.toNat + 48 ≤ r.toNat) :
   have hr := r.isLt
   rw [ConLecheX86.Prove.F9.Arms.stack_split lo r 48 h]
   congr 1
-  rw [memRegion_split _ 8 40 (by omega), memRegion_split _ 4 36 (by omega), memRegion_split _ 12 24 (by omega),
-    memRegion_split _ 8 16 (by omega), memRegion_split _ 8 8 (by omega)]
-  have e1 : r - BitVec.ofNat 64 48 + BitVec.ofNat 64 8 = r - 40#64 := by bv_omega
-  have e2 : r - 40#64 + BitVec.ofNat 64 4 = r - 36#64 := by bv_omega
-  have e3 : r - 36#64 + BitVec.ofNat 64 12 = r - 24#64 := by bv_omega
-  have e4 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by bv_omega
-  have e5 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by bv_omega
+  rw [memRegion_split _ 8 40 (by lia), memRegion_split _ 4 36 (by lia), memRegion_split _ 12 24 (by lia),
+    memRegion_split _ 8 16 (by lia), memRegion_split _ 8 8 (by lia)]
+  have e1 : r - BitVec.ofNat 64 48 + BitVec.ofNat 64 8 = r - 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : r - 40#64 + BitVec.ofNat 64 4 = r - 36#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : r - 36#64 + BitVec.ofNat 64 12 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1, e2, e3, e4, e5]
 
 theorem core_trans {C : CoreI} {σ0 σ σ' : DS C} (h1 : σ = { σ0 with core := σ.core })
@@ -137,7 +137,7 @@ theorem zext32 {w : BitVec 64} {h : Nat} (hw : w.toNat = h) (hh : h < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 w)).toNat = h := by
   rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hw]
   have h1 : h % 2 ^ 32 = h := Nat.mod_eq_of_lt hh
-  rw [h1]; exact Nat.mod_eq_of_lt (by omega)
+  rw [h1]; exact Nat.mod_eq_of_lt (by lia)
 
 /-! ## The ends of an `amXC` contract -/
 
@@ -163,9 +163,9 @@ theorem hcell69 (S r : BitVec 64) (hr : r = S) (hs : List (BitVec 32)) (hlen : h
         X86WP.Heap.pointsToWords32 (S + 8472#64) (hs.drop 70)) := by
   subst hr
   unfold PinsB.HCells
-  rw [WordList.words32_cell _ hs 69 (by omega)]
-  have e1 : r + 8192#64 + BitVec.ofNat 64 (4 * 69) = r + 8468#64 := by bv_omega
-  have e2 : r + 8468#64 + 4#64 = r + 8472#64 := by bv_omega
+  rw [WordList.words32_cell _ hs 69 (by lia)]
+  have e1 : r + 8192#64 + BitVec.ofNat 64 (4 * 69) = r + 8468#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : r + 8468#64 + 4#64 = r + 8472#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1, e2]
 
 omit [XHost] in

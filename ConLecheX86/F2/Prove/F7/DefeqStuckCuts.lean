@@ -179,12 +179,12 @@ theorem frame5 {lo r : BitVec 64} (h : lo.toNat + 40 ≤ r.toNat) :
     memRegion_split _ 8 16 (by decide), show (16 : Nat) = 8 + 8 from rfl,
     memRegion_split _ 8 8 (by decide)]
   have e1 : r - BitVec.ofNat 64 (8 + 32) = r - 40#64 := rfl
-  have e2 : r - 40#64 + BitVec.ofNat 64 8 = r - 32#64 := by bv_omega
-  have e3 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by bv_omega
-  have e4 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by bv_omega
-  have e5 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by bv_omega
+  have e2 : r - 40#64 + BitVec.ofNat 64 8 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e6 : r.toNat - (8 + 32) - lo.toNat = (r - 40#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e1, e2, e3, e4, e5, e6, show r - BitVec.ofNat 64 (8 + 24) = r - 32#64 from rfl,
     show r - BitVec.ofNat 64 (8 + 16) = r - 24#64 from rfl,
     show r - BitVec.ofNat 64 (8 + 8) = r - 16#64 from rfl,
@@ -202,7 +202,7 @@ theorem ds_ret {n : Nat} {x : KArgs V HHD} {R : SepProp} {ra : Int64} {t s st : 
   obtain ⟨-, -, hrep, hgeo, hext, hφ, hext_pk, hroom⟩ := hst
   refine ConLecheX86.F2.Prove.F7.rmC.out_ret V v σ xi φ hrsp hdf hsaved hkept ⟨hM, hrax, hrep, hgeo, hext, hφ, hext_pk⟩ ?_
   have hlo : x.lo.toNat + 40 ≤ t.regs.rsp.toBitVec.toNat := by
-    unfold cStackSlack at hroom; omega
+    unfold cStackSlack at hroom; lia
   rw [frame5 hlo]
   have hsp' : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 40#64 := hsp
   have hm' := Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _)
@@ -211,10 +211,10 @@ theorem ds_ret {n : Nat} {x : KArgs V HHD} {R : SepProp} {ra : Int64} {t s st : 
         (sepConj_mono_left (pointsTo64_memRegion _ _))))))) hm
   simp only [DsMem, KnotWords, LimitCell, FuelCell, TowerCell, sigHHDB, emp_sepConj] at hm' ⊢
   rw [hsp'] at hm'
-  rw [show t.regs.rsp.toBitVec - 40#64 + 8#64 = t.regs.rsp.toBitVec - 32#64 by bv_omega,
-    show t.regs.rsp.toBitVec - 40#64 + 16#64 = t.regs.rsp.toBitVec - 24#64 by bv_omega,
-    show t.regs.rsp.toBitVec - 40#64 + 24#64 = t.regs.rsp.toBitVec - 16#64 by bv_omega,
-    show t.regs.rsp.toBitVec - 40#64 + 32#64 = t.regs.rsp.toBitVec - 8#64 by bv_omega] at hm'
+  rw [show t.regs.rsp.toBitVec - 40#64 + 8#64 = t.regs.rsp.toBitVec - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show t.regs.rsp.toBitVec - 40#64 + 16#64 = t.regs.rsp.toBitVec - 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show t.regs.rsp.toBitVec - 40#64 + 24#64 = t.regs.rsp.toBitVec - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show t.regs.rsp.toBitVec - 40#64 + 32#64 = t.regs.rsp.toBitVec - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at hm'
   xsep hm'
 
 end ConLecheX86.F2.Prove.F7.DefeqStuck

@@ -21,12 +21,12 @@ theorem strip_getD_append (P S : List (BitVec 64)) {i : Nat} (h : i < P.length) 
 
 omit [XHost] in
 theorem strip_dec (j : BitVec 64) (hj : 1 ≤ j.toNat) : (j - 1#64).toNat = j.toNat - 1 := by
-  rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem strip_pos {j : BitVec 64} (h : j ≠ 0#64) : 1 ≤ j.toNat := by
   have h0 : j.toNat ≠ 0 := fun e => h (BitVec.eq_of_toNat_eq (by simpa using e))
-  omega
+  lia
 
 /-! ## The arithmetic of the two exits -/
 
@@ -35,7 +35,7 @@ theorem strip_B_pos (x : DivArgs) (hb1 : 1 ≤ x.b.length) (hcb : Canonical x.b)
   have h1 := natOfWords_ge_of_canonical x.b hcb (by intro h; rw [h] at hb1; simp at hb1)
   have h2 : 0 < 2 ^ (64 * (x.b.length - 1)) := Nat.two_pow_pos _
   show 0 < natOfWords x.b
-  omega
+  lia
 
 /-! ## The regions -/
 

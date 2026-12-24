@@ -72,7 +72,7 @@ theorem two_end {kk : Nat} (hk : XInfixAt code kk) (hview : LitView V)
   have hok := hrep.1
   have hL := hview _ _ _ hrep
   have hlen := hL.len
-  have hslot : RdOK (s.regs.r14.toBitVec + 8472#64) 4 := rdSlot hpre 70 (by omega) (by decide)
+  have hslot : RdOK (s.regs.r14.toBitVec + 8472#64) 4 := rdSlot hpre 70 (by lia) (by decide)
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hl
   have hw32 : w < 2 ^ 32 := (live_facts2 hok hv).2.2.2.2
   have hw3 : s.regs.rax.toBitVec.toNat + 3 ≤ xc.img.us.length := by rw [hax]; exact viewE_span hok hv

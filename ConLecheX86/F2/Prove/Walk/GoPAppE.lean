@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.Store.AppKey
 import ConLecheX86.F2.Prove.Walk.GoPApp
 import ConLecheX86.F2.Prove.Walk.GoMAppALem
 
@@ -36,7 +37,7 @@ theorem r_app_e {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
   simp only [Handle] at hf ha
   have hf32 : f < 2 ^ 32 := by
     have : t.regs.rdi.toBitVec.toNat < 2 ^ 32 := hdi32
-    omega
+    lia
   obtain ⟨-, -, -, ew, hew⟩ := enter_spec' (by rw [args_size]; exact Nat.le_refl _) hkn hbpL hok.wf hAD hda' hruna
   have hspB : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec := by rw [hsp]
   have hsay := hsa
@@ -48,7 +49,7 @@ theorem r_app_e {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
   have ⟨hsr, hsw⟩ := hstk'
   have hdfs : (x.st.decodeE f).isSome := by rw [hdf']; rfl
   obtain ⟨hf2, hfw, -⟩ := ConLecheX86.F2.Prove.Store.MkApp.kid_facts2 hok hdfs
-  have hsl := ConLecheX86.F2.Prove.Store.MkApp.slot_facts2 hok (by omega)
+  have hsl := ConLecheX86.F2.Prove.Store.MkApp.slot_facts2 hok (by lia)
   have hws : x.img.us.length ≤ 2 ^ 32 := hok.arena.len ▸ hok.wf2.cap_le
   have hlen : x.img.tapp.slots.length = x.img.tapp.n := hok.tapp.len
   have hpow : x.img.tapp.n ≤ 2 ^ 56 := Nat.pow_le_pow_right (by decide) hok.tapp.lg_le
@@ -56,17 +57,16 @@ theorem r_app_e {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
   rw [← h14, ← h15]
   have hdw : (x.st.decodeE w).isSome := by rw [hew]; rfl
   obtain ⟨-, hww, -⟩ := ConLecheX86.F2.Prove.Store.MkApp.kid_facts2 hok hdw
-  xstep 6
+  xstep 5
   have hM := Behind.max_reg hax hsi hf32 hw32
-  have hkey : s.regs.rax.toBitVec <<< 32 + s.regs.rsi.toBitVec = pack f w := key_lea hsi hax hf32 hw32
-  have hAs : (s.regs.rax.toBitVec <<< 32 >>> 32).toNat = w := by
-    simp only [BitVec.toNat_ushiftRight, BitVec.toNat_shiftLeft, hax, Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow]; omega
+  have hkey : s.regs.rsi.toBitVec + s.regs.rax.toBitVec * 1073741824#64 * 4#64 = pack f w := ConLecheX86.F2.Prove.Store.AppKey.key_mul hsi hax hf32 hw32
+  have hAs : ((s.regs.rax.toBitVec * 1073741824#64) >>> 30).toNat = w := ConLecheX86.F2.Prove.Store.AppKey.arg_back hax hw32
   generalize BitVec.setWidth 64 (if (BitVec.setWidth 32 s.regs.rax.toBitVec).ult (BitVec.setWidth 32 s.regs.rsi.toBitVec) = true
     then BitVec.setWidth 32 s.regs.rsi.toBitVec else BitVec.setWidth 32 s.regs.rax.toBitVec) = M at hM ⊢
-  generalize s.regs.rax.toBitVec <<< 32 + s.regs.rsi.toBitVec = K at hkey ⊢
-  generalize s.regs.rax.toBitVec <<< 32 = A0 at hAs ⊢
-  have hM3 : (M + 3#64).toNat = max f w + 3 := by rw [BitVec.toNat_add, hM]; simp only [BitVec.toNat_ofNat]; omega
-  have htopn : x.img.top < 2 ^ 64 := by have h1 := hok.top; have h2 := hok.wf2.top_le; have h3 := hok.wf2.cap_le; omega
+  generalize s.regs.rsi.toBitVec + s.regs.rax.toBitVec * 1073741824#64 * 4#64 = K at hkey ⊢
+  generalize s.regs.rax.toBitVec * 1073741824#64 = A0 at hAs ⊢
+  have hM3 : (M + 3#64).toNat = max f w + 3 := by rw [BitVec.toNat_add, hM]; simp only [BitVec.toNat_ofNat]; lia
+  have htopn : x.img.top < 2 ^ 64 := by have h1 := hok.top; have h2 := hok.wf2.top_le; have h3 := hok.wf2.cap_le; lia
   xstep 3
   ·
     have hMt : M + 3#64 = BitVec.ofNat 64 x.img.top := by assumption
@@ -75,6 +75,14 @@ theorem r_app_e {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
       rwa [hM3, BitVec.toNat_ofNat, Nat.mod_eq_of_lt htopn] at h
     rw [hMt]
     try simp only [ConLecheX86.F2.Prove.Store.MkApp.n_mk]
+    refine exit_runs (fun m0 hm0 => ?_)
+    xgoto hk hm0
+    xstep 3
+    generalize A0 >>> 30 = A1 at hAs ⊢
+    have hA1 : A1.toNat < x.img.us.length := by rw [hAs]; lia
+    refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_idx_disp (ConLecheX86.F2.Prove.Walk.GoM.rd_unit_at (a := s.regs.r15.toBitVec) (C := A1) (by xent) hA1)
+      (ConLecheX86.F2.Prove.Walk.GoM.acc_unit_at hB hA1 hws))) WrM.reg32 ?_
+    xnorm
     xrun hk
     ·
       xend
@@ -89,21 +97,20 @@ theorem r_app_e {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
         have ht := hok.top
         have hli := hok.limit
         simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at hroom
-        omega
+        lia
       have hTW : WrOK (s.regs.r15.toBitVec + BitVec.ofNat 64 x.img.top * 4#64) (4 * (x.img.us.length - x.img.top)) := by
         first
-          | exact hsay.wr.unit (by rw [BitVec.toNat_ofNat]; omega) hok.floor (by omega) hws
-          | (rw [h15]; exact hsay.wr.unit (by rw [BitVec.toNat_ofNat]; omega) hok.floor (by omega) hws)
+          | exact hsay.wr.unit (by rw [BitVec.toNat_ofNat]; lia) hok.floor (by lia) hws
+          | (rw [h15]; exact hsay.wr.unit (by rw [BitVec.toNat_ofNat]; lia) hok.floor (by lia) hws)
       xrun hk
-      have htopN : (BitVec.ofNat 64 x.img.top).toNat = x.img.top := by rw [BitVec.toNat_ofNat]; omega
+      have htopN : (BitVec.ofNat 64 x.img.top).toNat = x.img.top := by rw [BitVec.toNat_ofNat]; lia
       have hroom' : x.st.top + 3 ≤ x.st.cap := by rw [← hok.top, ← hok.arena.len]; exact htop3
       obtain ⟨st', hmk, hok'⟩ := hok.new_app hdfs hdw htop' hroom'
         (hdrApp5_ok hok.arena hdfs hdw) (hdrApp5_fvr _ _ _)
       have hgr := Grow2.new x.img f w (hdrApp5 (x.img.us.getD f 0) (x.img.us.getD w 0))
       obtain ⟨hwf', hxt, -⟩ := mkApp2_spec hok.wf hdf' hew hmk
       have hy' := hy0.step hok' (cal.keep.app hmk hok hok' hgr hvok) hy0.vacc hgr hwf' hxt
-      have hax3 : (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.ofNat 64 x.img.top))).toNat = x.st.top := by
-        rw [← hok.top]; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+      have hax3 : (BitVec.ofNat 64 x.img.top).toNat = x.st.top := htopN.trans hok.top
       have hrr := go_app_run hv hf ha hrunf hruna hmk
       rw [← hax3] at hrr
       xend
@@ -124,9 +131,9 @@ theorem r_app_e {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
         rw [hM3, BitVec.toNat_ofNat, Nat.mod_eq_of_lt htopn, h])
       rw [h1] at h0; simp at h0
     have hrd := Behind.behind_read hok hdfs hdw hne
-    have hb64 : (M + 3#64).toNat + 1 + 1 < x.img.us.length := by rw [hM3]; omega
-    have hb0 : (M + 3#64).toNat < x.img.us.length := by omega
-    have hMl : M.toNat < x.img.us.length := by rw [hM]; omega
+    have hb64 : (M + 3#64).toNat + 1 + 1 < x.img.us.length := by rw [hM3]; lia
+    have hb0 : (M + 3#64).toNat < x.img.us.length := by lia
+    have hMl : M.toNat < x.img.us.length := by rw [hM]; lia
     refine wpS_cmp (RdM.mem AddrEq.base_idx_disp (rd_two_next (a := s.regs.r15.toBitVec) (C := M + 3#64) (by xent) hb64) (acc_two_next hB hws hb64))
       (OpRdM.of_rm RdM.reg64) ?_
     xnorm
@@ -136,7 +143,7 @@ theorem r_app_e {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
       rw [hkey] at hz
       obtain ⟨h1, h2⟩ := pack_units hz hf32 hw32
       rw [hM3] at h1 h2
-      have hyl : max f w < x.img.us.length := by omega
+      have hyl : max f w < x.img.us.length := by lia
       refine exit_runs (fun m0 hm0 => ?_)
       xgoto hk hm0
       xstep 1
@@ -162,7 +169,7 @@ theorem r_app_e {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
           xcut (.app_et f a w)
           · exact ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept⟩, hv, hkey, Behind.behind_miss hok hdfs hdw (fun h => by
               have h7 : 5 ≤ (x.img.us.getD (max f w) 0#32).toNat % 256 ∧ (x.img.us.getD (max f w) 0#32).toNat % 256 ≤ 7 := h.1
-              omega), hw32,
+              lia), hw32,
               hrunf, hruna⟩
           · simp only [EntryMem, goPC_pre, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
             rw [← h14, ← h15]
@@ -171,7 +178,7 @@ theorem r_app_e {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
           have hr6 : (1#32).ult (BitVec.setWidth 32 (BitVec.setWidth 8 (x.img.us.getD (max f w) 0#32)) - 6#32) = false := by assumption
           rw [ConLecheX86.F2.Prove.Store.MkApp.tag_range6] at hr6
           simp only [Bool.not_eq_false', decide_eq_true_eq] at hr6
-          have htag : 5 ≤ (x.img.us.getD (max f w) 0#32).toNat % 256 ∧ (x.img.us.getD (max f w) 0#32).toNat % 256 ≤ 7 := by omega
+          have htag : 5 ≤ (x.img.us.getD (max f w) 0#32).toNat % 256 ∧ (x.img.us.getD (max f w) 0#32).toNat % 256 ≤ 7 := by lia
           refine exit_runs (fun m1 hm1 => ?_)
           xgoto hk hm1
           xstep 1
@@ -192,8 +199,7 @@ theorem r_app_e {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
             have hr5 : BitVec.setWidth 8 (x.img.us.getD (BitVec.toNat (M + 3#64)) 0#32) = 5#8 := by assumption
             rw [hM3] at hr5
             have hmk := Behind.behind_hit hok hdfs hdw hne htag (Behind.tag_five.mp hr5) h1 h2
-            have hax3 : (BitVec.setWidth 64 (BitVec.setWidth 32 (M + 3#64))).toNat = max f w + 3 := by
-              simp only [BitVec.toNat_setWidth, hM3]; omega
+            have hax3 : (M + 3#64).toNat = max f w + 3 := hM3
             have hrr := go_app_run hv hf ha hrunf hruna hmk
             rw [← hax3] at hrr
             xend
@@ -206,7 +212,7 @@ theorem r_app_e {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
       ·
         have hy5 : BitVec.setWidth 8 (x.img.us.getD (max f w) 0#32) = 5#8 := by assumption
         have hy5' := Behind.tag_five.mp hy5
-        have htag : 5 ≤ (x.img.us.getD (max f w) 0#32).toNat % 256 ∧ (x.img.us.getD (max f w) 0#32).toNat % 256 ≤ 7 := by omega
+        have htag : 5 ≤ (x.img.us.getD (max f w) 0#32).toNat % 256 ∧ (x.img.us.getD (max f w) 0#32).toNat % 256 ≤ 7 := by lia
         refine exit_runs (fun m1 hm1 => ?_)
         xgoto hk hm1
         xstep 1
@@ -227,8 +233,7 @@ theorem r_app_e {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
           have hr5 : BitVec.setWidth 8 (x.img.us.getD (BitVec.toNat (M + 3#64)) 0#32) = 5#8 := by assumption
           rw [hM3] at hr5
           have hmk := Behind.behind_hit hok hdfs hdw hne htag (Behind.tag_five.mp hr5) h1 h2
-          have hax3 : (BitVec.setWidth 64 (BitVec.setWidth 32 (M + 3#64))).toNat = max f w + 3 := by
-            simp only [BitVec.toNat_setWidth, hM3]; omega
+          have hax3 : (M + 3#64).toNat = max f w + 3 := hM3
           have hrr := go_app_run hv hf ha hrunf hruna hmk
           rw [← hax3] at hrr
           xend

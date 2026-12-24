@@ -137,9 +137,9 @@ theorem infer_body_meets {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferB
       (LetIO.lam_io_goal L W K hk f hKM hnf hnin hnar hnp hfv hcf (hSt f) hin har hpi hret y R ra t ty b))
     (fun y R ra t g a => App.app_goal L W K probeT hk f hf1 hKM hsl hsf (hdarg f hKM) hnrr hrr hnrc hrc hnm hdm (hmiss f) putT hK hT1 hfar
       hniom hlamW hputE hnpt htp hngw hwg hnpw hwp (hLR := hLR) (hdmLv := hdmLv) (hngt := hngt) (htg := htg) (hCW := hCW) (hpT := hpT) (hself := hself f) hret y R ra t (.app g a) ⟨g, a, rfl⟩)
-    (fun y R ra t sn i pe => Proj.proj_goal L W K hk f hKM hsl hefp hguard nl (by omega) hilp
+    (fun y R ra t sn i pe => Proj.proj_goal L W K hk f hKM hsl hefp hguard nl (by lia) hilp
       (ProjView.hTy_of_krep W) (ProjView.hPT_of_krep W)
-      (Proj.r_ptail L W K hk f hsf nrr (by omega) hrr) (Proj.r_pmiss L W K hk f heft hef) hret
+      (Proj.r_ptail L W K hk f hsf nrr (by lia) hrr) (Proj.r_pmiss L W K hk f heft hef) hret
       y R ra t (.proj sn i pe) ⟨sn, i, pe, rfl⟩)
 
 end

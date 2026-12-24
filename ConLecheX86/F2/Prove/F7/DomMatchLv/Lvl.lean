@@ -40,7 +40,7 @@ theorem rl_go {k : Nat} (hk : XInfixAt codeL k) (n : Nat) (x : LvA) (R : SepProp
       rw [memRegion_zero, ← h14, ← h15]
       xsep hm
     · show (s.regs.rdi.toBitVec.toNat + 2) * 2 ^ 64 < (s.regs.rdi.toBitVec.toNat + 3) * 2 ^ 64
-      omega
+      lia
 
 omit [XHost] in
 /-- The header of a live level for the tests; its unit for the reads. -/
@@ -97,8 +97,8 @@ theorem rl_top {k : Nat} (hk : XInfixAt codeL k) (n : Nat) (hrec : (lvlBelow n).
   obtain ⟨h_bx, h_bp, h12, h13, h14, h15⟩ := hsaved
   rw [← h14, ← h15]
   have hr8 : RdOK s.regs.rsp.toBitVec 8 := by have := hstk.1; simpa using this
-  have hju : s.regs.rdi.toBitVec.toNat < x.img.us.length := by omega
-  have hjv : s.regs.rsi.toBitVec.toNat < x.img.us.length := by omega
+  have hju : s.regs.rdi.toBitVec.toNat < x.img.us.length := by lia
+  have hjv : s.regs.rsi.toBitVec.toNat < x.img.us.length := by lia
   have hlp1 : (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32 &&& 512#32 == 0#32) = false → x.st.hasLP s.regs.rdi.toBitVec.toNat = true := by
     intro h; rw [hbu] at h; cases h' : x.st.hasLP s.regs.rdi.toBitVec.toNat
     · rw [h'] at h; exact absurd h (by decide)
@@ -125,7 +125,7 @@ theorem rl_top {k : Nat} (hk : XInfixAt codeL k) (n : Nat) (hrec : (lvlBelow n).
       rw [memRegion_zero, ← h14, ← h15]
       xsep hm
     · show 2 ^ 64 + 1 < (s.regs.rdi.toBitVec.toNat + 2) * 2 ^ 64
-      omega
+      lia
   ·
     have h17 := ‹(BitVec.setWidth 8 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32) == 17#8) = false›
     have h20 := ‹(BitVec.setWidth 8 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32) == 20#8) = false›
@@ -151,7 +151,7 @@ theorem rl_top {k : Nat} (hk : XInfixAt codeL k) (n : Nat) (hrec : (lvlBelow n).
       rw [memRegion_zero, ← h14, ← h15]
       xsep hm
     · show (s.regs.rdi.toBitVec.toNat + 2) * 2 ^ 64 - 1 < (s.regs.rdi.toBitVec.toNat + 2) * 2 ^ 64
-      omega
+      lia
   ·
     have h17 := ‹BitVec.setWidth 8 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32) = 17#8›
     have hte := ‹BitVec.setWidth 8 (x.img.us.getD s.regs.rsi.toBitVec.toNat 0#32) = _›

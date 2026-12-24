@@ -43,7 +43,7 @@ theorem lrGo_meets_at {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd 
     (lrGoC V Λ dm dd).Meets dd (Kraken.Labels.label! "inst_lr_go") := by
   rcases Nat.lt_or_ge dd (2 ^ 64) with hdd | hdd
   · intro x R ra t hcall hargs hacc hstk
-    have hmem := sysv_call_heap (by omega) hcall
+    have hmem := sysv_call_heap (by lia) hcall
     obtain ⟨hal, hdf, _⟩ := hcall
     have G : Given V Λ dm dd x t := ⟨hargs, hacc, hstk, hdd, hal, hsl⟩
     refine (cuts V Λ dd x R ra t).runs_label (fun c => ?_) .entry rfl

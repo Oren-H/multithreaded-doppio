@@ -49,9 +49,9 @@ def hasLlq (V : Tables2) (hr : ReplayLaw) : HasLlq (llqT V) where
     refine ⟨h.1, by rw [hlen]; exact h.2.1, fun j hj => ?_, h.2.2.2⟩
     by_cases e : j = i
     · subst e; exact hs
-    · have e0 : (4 * j) / 4 ≠ i := by omega
-      have e1 : (4 * j + 1) / 4 ≠ i := by omega
-      have e2 : (4 * j + 2) / 4 ≠ i := by omega
+    · have e0 : (4 * j) / 4 ≠ i := by lia
+      have e1 : (4 * j + 1) / 4 ≠ i := by lia
+      have e2 : (4 * j + 2) / 4 ≠ i := by lia
       show SlotTrue st img (q'.getD (4 * j) 0#64) (q'.getD (4 * j + 1) 0#64) (q'.getD (4 * j + 2) 0#64)
       rw [heq _ e0, heq _ e1, heq _ e2]
       exact h.2.2.1 j hj

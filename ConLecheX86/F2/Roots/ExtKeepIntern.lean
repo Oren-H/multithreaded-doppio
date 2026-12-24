@@ -18,7 +18,7 @@ theorem padTop2_extTop (st : Store) (v : Node) : ExtTop st (st.padTop2 v) := by
   have h1 := ht.1 g ent he
   show g < placeU st.top v
   simp only [Handle] at *
-  omega
+  lia
 
 /-- A chunk hit's state extends the store: the store itself (a level list) or its pad step. -/
 theorem hitSt_extTop (st : Store) (v : Node) : ExtTop st (st.hitSt v) := by

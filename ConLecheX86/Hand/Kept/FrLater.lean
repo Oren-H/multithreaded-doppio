@@ -69,8 +69,8 @@ theorem Holds.get (h : Holds st f) {i : Nat} (hi : i < f.n.toNat) : Asked st (f.
 /-- **An entry written** behind the last one. -/
 theorem Holds.put {v : BitVec 32} (h : Holds st f) (hn : f.n.toNat < CAP) (hv : Asked st v.toNat) : Holds st { f with n := f.n + 1#64, ws := f.ws.set f.n.toNat v } := by
   have hC := CAP_eq
-  have e : (f.n + 1#64).toNat = f.n.toNat + 1 := by rw [BitVec.toNat_add]; show (f.n.toNat + 1) % 2 ^ 64 = _; omega
-  refine ⟨List.length_set.trans h.1, by show (f.n + 1#64).toNat ≤ CAP; omega, fun i hi => ?_⟩
+  have e : (f.n + 1#64).toNat = f.n.toNat + 1 := by rw [BitVec.toNat_add]; show (f.n.toNat + 1) % 2 ^ 64 = _; lia
+  refine ⟨List.length_set.trans h.1, by show (f.n + 1#64).toNat ≤ CAP; lia, fun i hi => ?_⟩
   replace hi : i < (f.n + 1#64).toNat := hi
   show Asked st ((f.ws.set f.n.toNat v).getD i 0#32).toNat
   by_cases hc : i = f.n.toNat
@@ -78,7 +78,7 @@ theorem Holds.put {v : BitVec 32} (h : Holds st f) (hn : f.n.toNat < CAP) (hv : 
     rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by rw [h.1]; exact hn)]
     exact hv
   · rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hc), ← List.getD_eq_getElem?_getD]
-    exact h.2.2 i (by omega)
+    exact h.2.2 i (by lia)
 
 /-- The entries given up: every one was asked. -/
 theorem Holds.clear (h : Holds st f) : Holds st { f with n := 0#64 } := Holds.none h.1 rfl
@@ -139,7 +139,7 @@ theorem OK.withCtx (h : OK fe σ f) (G : List Handle) : OK fe { σ with store :=
 theorem zero_words (a : BitVec 64) (k : Nat) :
     (a ↦₆₄* List.replicate (8 + k) 0#64) ⊢ ((a ↦₆₄ 0#64) ∗ ((a + 8#64) ↦₆₄ 0#64) ∗ ((a + 16#64) ↦₆₄ 0#64) ∗ ((a + 64#64) ↦₃₂* List.replicate (2 * k) 0#32)) ∗ anyHeap := by
   have e : (a ↦₆₄* List.replicate (8 + k) 0#64) = (a ↦₆₄ 0#64) ∗ ((a + 8#64) ↦₆₄ 0#64) ∗ ((a + 16#64) ↦₆₄ 0#64) ∗ (((a + 16#64 + 8#64) ↦₆₄* List.replicate 5 0#64) ∗ ((a + 64#64) ↦₃₂* List.replicate (2 * k) 0#32)) := by
-    rw [show List.replicate (8 + k) 0#64 = 0#64 :: 0#64 :: 0#64 :: (List.replicate 5 0#64 ++ List.replicate k 0#64) by rw [List.replicate_append_replicate, show 8 + k = 5 + k + 1 + 1 + 1 by omega]; rfl,
+    rw [show List.replicate (8 + k) 0#64 = 0#64 :: 0#64 :: 0#64 :: (List.replicate 5 0#64 ++ List.replicate k 0#64) by rw [List.replicate_append_replicate, show 8 + k = 5 + k + 1 + 1 + 1 by lia]; rfl,
       pointsToWords64_cons, pointsToWords64_cons, pointsToWords64_cons, show a + 8#64 + 8#64 = a + 16#64 by rw [BitVec.add_assoc]; rfl, WordList.words_append, List.length_replicate, FrLpu.words64_zero_halves _ k,
       show a + 16#64 + 8#64 + BitVec.ofNat 64 (8 * 5) = a + 64#64 by simp only [BitVec.add_assoc]; rfl]
   rw [e]

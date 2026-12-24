@@ -50,30 +50,30 @@ theorem r_out {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_ins
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_setWidth]
     have := x.gen.isLt
-    omega
-  have hdd48 : 48 + dm ≤ dd := by have := hrsp hg; omega
+    lia
+  have hdd48 : 48 + dm ≤ dd := by have := hrsp hg; lia
   have hr32 : r < 2 ^ 32 := run_lt32E (t := t.noMem) hc hargs hrun
   have hS : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hsa.1
   have hrd : RdOK s.regs.rsp.toBitVec 48 := by
-    have := StackOK.rd hstk hdd (j := 40) (n := 48) (by omega) (by omega)
+    have := StackOK.rd hstk hdd (j := 40) (n := 48) (by lia) (by lia)
     rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 40 = s.regs.rsp.toBitVec by rw [hsp]] at this
   have e40 : t.regs.rsp.toBitVec - 40#64 = s.regs.rsp.toBitVec := hsp.symm
-  have e32 : t.regs.rsp.toBitVec - 32#64 = s.regs.rsp.toBitVec + 8#64 := by rw [hsp]; bv_omega
-  have e24 : t.regs.rsp.toBitVec - 24#64 = s.regs.rsp.toBitVec + 16#64 := by rw [hsp]; bv_omega
-  have e16 : t.regs.rsp.toBitVec - 16#64 = s.regs.rsp.toBitVec + 24#64 := by rw [hsp]; bv_omega
-  have e8 : t.regs.rsp.toBitVec - 8#64 = s.regs.rsp.toBitVec + 32#64 := by rw [hsp]; bv_omega
-  have e0 : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 40#64 := by rw [hsp]; bv_omega
+  have e32 : t.regs.rsp.toBitVec - 32#64 = s.regs.rsp.toBitVec + 8#64 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e24 : t.regs.rsp.toBitVec - 24#64 = s.regs.rsp.toBitVec + 16#64 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e16 : t.regs.rsp.toBitVec - 16#64 = s.regs.rsp.toBitVec + 24#64 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e8 : t.regs.rsp.toBitVec - 8#64 = s.regs.rsp.toBitVec + 32#64 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e0 : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 40#64 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hsl := slotOf_lt (keyOf x t)
   have hAw : aWords = 2097152 := rfl
   have hKs : kSlots = 65536 := rfl
   have hJ : 2 * slotOf (keyOf x t) + 1 < c.ws.length := by
-    rw [hc.wlen]; simp only [aWords, kWords, kSlots] at hsl ⊢; omega
-  have hW : 16 * slotOf (keyOf x t) + 16 < 2 ^ 64 := by simp only [kSlots] at hsl; omega
+    rw [hc.wlen]; simp only [aWords, kWords, kSlots] at hsl ⊢; lia
+  have hW : 16 * slotOf (keyOf x t) + 16 < 2 ^ 64 := by simp only [kSlots] at hsl; lia
   obtain ⟨Y, hY, hYe⟩ : ∃ Y : BitVec 64, Y.toNat = 16 * slotOf (keyOf x t) ∧ slotAddr x t = x.wbase + Y :=
-    ⟨BitVec.ofNat 64 (16 * slotOf (keyOf x t)), by rw [BitVec.toNat_ofNat]; omega, rfl⟩
-  have ho0 : (x.wbase + Y - x.wbase).toNat = 16 * slotOf (keyOf x t) := by bv_omega
-  have ho8 : (x.wbase + Y + 8#64 - x.wbase).toNat = 16 * slotOf (keyOf x t) + 8 := by bv_omega
-  have ho12 : (x.wbase + Y + 12#64 - x.wbase).toNat = 16 * slotOf (keyOf x t) + 12 := by bv_omega
+    ⟨BitVec.ofNat 64 (16 * slotOf (keyOf x t)), by rw [BitVec.toNat_ofNat]; lia, rfl⟩
+  have ho0 : (x.wbase + Y - x.wbase).toNat = 16 * slotOf (keyOf x t) := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have ho8 : (x.wbase + Y + 8#64 - x.wbase).toNat = 16 * slotOf (keyOf x t) + 8 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have ho12 : (x.wbase + Y + 12#64 - x.wbase).toNat = 16 * slotOf (keyOf x t) + 12 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   simp only [frame5, cellsAt, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
   rw [e40, e32, e24, e16, e8, e0, ← h14, ← h15, hYe]
   xrun hk
@@ -83,20 +83,20 @@ theorem r_out {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_ins
   refine GoM.go_ret (dm := dm) (v := ra.toBitVec) hdd (St.put x t c (BitVec.setWidth 32 s.regs.rax.toBitVec)) ?_ hdf
     ⟨rfl, rfl, rfl, h13, h14, h15⟩ hkept ?_ ?_ ?_
   · show s.regs.rsp.toBitVec + 48#64 = _
-    rw [e0]; bv_omega
+    rw [e0]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · show Run x t s.regs.rax.toBitVec.toNat c.st
     rw [hax]; exact hrun
   · exact StOK.putE (t := t.noMem) hc hargs hrun hres
-  · have i0 : Y.toNat / 8 = 2 * slotOf (keyOf x t) := by omega
-    have i8 : (Y.toNat + 8) / 8 = 2 * slotOf (keyOf x t) + 1 := by omega
-    have i12 : (Y.toNat + 12) / 8 = 2 * slotOf (keyOf x t) + 1 := by omega
-    have r8 : (Y.toNat + 8) % 8 = 0 := by omega
-    have r12 : (Y.toNat + 12) % 8 = 4 := by omega
+  · have i0 : Y.toNat / 8 = 2 * slotOf (keyOf x t) := by lia
+    have i8 : (Y.toNat + 8) / 8 = 2 * slotOf (keyOf x t) + 1 := by lia
+    have i12 : (Y.toNat + 12) / 8 = 2 * slotOf (keyOf x t) + 1 := by lia
+    have r8 : (Y.toNat + 8) % 8 = 0 := by lia
+    have r12 : (Y.toNat + 12) % 8 = 4 := by lia
     rw [i0, i8, i12, r8, r12, ← e0, ← e8, ← e16, ← e24, ← e32, ← e40, h14, h15] at hm
     try rw [hlo13] at hm
     refine Satisfies.mono (sepConj_mono_right (sepConj_mono_left
       (fold5 (r0 := t.regs.rsp.toBitVec) (a := keyOf x t) (b := x.wbase + Y) (c := t.regs.rbx.toBitVec)
-        (d := t.regs.rbp.toBitVec) (e := t.regs.r12.toBitVec) (by omega) hdd))) ?_
+        (d := t.regs.rbp.toBitVec) (e := t.regs.r12.toBitVec) (by lia) hdd))) ?_
     simp only [cellsAt, St.put, wPut, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
     xsep hm
 

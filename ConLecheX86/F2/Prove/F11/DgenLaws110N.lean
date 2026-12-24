@@ -95,9 +95,9 @@ theorem gl_tmNfs_len {mode : ConLeche.CheckMode} {fe : EnvV} {p : BlockShape} {f
     split at h2
     · obtain ⟨b, σ2, -, h3⟩ := ConLecheX86.Link.RM.bind_ok.mp h2
       split at h3
-      · obtain ⟨rfl, rfl⟩ := ConLecheX86.Link.RM.pure_ok.mp h3; simp only [List.length_cons]; omega
-      · obtain ⟨rfl, rfl⟩ := ConLecheX86.Link.RM.pure_ok.mp h3; simp only [List.length_cons]; omega
-    · obtain ⟨rfl, rfl⟩ := ConLecheX86.Link.RM.pure_ok.mp h2; simp only [List.length_cons]; omega
+      · obtain ⟨rfl, rfl⟩ := ConLecheX86.Link.RM.pure_ok.mp h3; simp only [List.length_cons]; lia
+      · obtain ⟨rfl, rfl⟩ := ConLecheX86.Link.RM.pure_ok.mp h3; simp only [List.length_cons]; lia
+    · obtain ⟨rfl, rfl⟩ := ConLecheX86.Link.RM.pure_ok.mp h2; simp only [List.length_cons]; lia
 
 omit [XHost] in
 /-- **Every class `classesNfs` makes has at most the table's entries.** -/
@@ -201,7 +201,7 @@ theorem gl_outN_P0C (nd n : Nat) {a : IArgs T GA} (W : GlW T a) :
     unfold ftPart
     refine entails_trans ?_ (sepExists_intro z)
     have hk : (ftsM T a).length = kM T a := gl_fts_length a.a.toGenA
-    refine entails_trans ?_ (pure_intro ⟨hl, by rw [List.take_of_length_le (by omega)]; exact hm, Nat.le_refl _,
+    refine entails_trans ?_ (pure_intro ⟨hl, by rw [List.take_of_length_le (by lia)]; exact hm, Nat.le_refl _,
       hrt4, hhi, hwr4⟩)
     exact fun _ hh => hh
   ·
@@ -209,7 +209,7 @@ theorem gl_outN_P0C (nd n : Nat) {a : IArgs T GA} (W : GlW T a) :
     rw [hmE, h5, hax]
     have hlt : g.rt.toNat + 64 * nCls T a + 8 * a.a.tbl.length * nCls T a < 2 ^ 64 := by
       rw [← hrt1e']; exact rt1.isLt
-    refine entails_trans ?_ (pure_intro ⟨hlt, gl_wrOK_in hwr hart (by omega), hnf⟩)
+    refine entails_trans ?_ (pure_intro ⟨hlt, gl_wrOK_in hwr hart (by lia), hnf⟩)
     exact fun _ hh => hh
 
 noncomputable def gl_lawsFt_P0C_out (nd nN nC : Nat) (hnN : nN + 80 ≤ nd) (hnC : nC ≤ nd) (a : IArgs T GA)

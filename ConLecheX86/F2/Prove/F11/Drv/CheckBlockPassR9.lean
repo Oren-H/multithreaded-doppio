@@ -102,13 +102,13 @@ theorem r9 {k : Nat} (hk : XInfixAt code k) (FA : FlagsView) (nd na : Nat) (hna 
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 56) % 2 ^ 64 := by
       rw [htsp, BitVec.toNat_add]; rfl
     have := t.regs.rsp.toBitVec.isLt
-    omega
+    lia
   have harea' : StackArea a.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := harea.below (n := 64) (by omega)
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 8#64 by rw [htsp]; bv_omega]
+    have := harea.below (n := 64) (by lia)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 8#64 by rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       at this
-  obtain ⟨hsr, hsw⟩ : StackAt 56 t.regs.rsp.toBitVec := harea.guard (by omega)
-  rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 56 = s.regs.rsp.toBitVec by rw [htsp]; bv_omega] at hsr hsw
+  obtain ⟨hsr, hsw⟩ : StackAt 56 t.regs.rsp.toBitVec := harea.guard (by lia)
+  rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 56 = s.regs.rsp.toBitVec by rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at hsr hsw
   delta CutMem Fr ConLecheX86.F2.Prove.F11.Drv.Pass.KS.cells
   simp only [b0, List.drop_succ_cons, List.drop_zero]
   xrun hk
@@ -127,13 +127,13 @@ theorem r9 {k : Nat} (hk : XInfixAt code k) (FA : FlagsView) (nd na : Nat) (hna 
   case hrep => exact hrep
   case htop => exact Nat.le_trans hφ hφt
   case hlo => exact hlim
-  case hneed => show a.lo.toNat + na + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show a.lo.toNat + na + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hroom => exact hroom
   case hacc => exact hka
   case hracc => exact hra.mono hrt hroom.le2
   case hxacc => trivial
   case harea => exact harea'
-  case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; omega
+  case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; lia
   case hdf => first | rfl | exact hdf
   case hend =>
     intro ra' a' s' hg' hm'
@@ -165,7 +165,7 @@ theorem r9 {k : Nat} (hk : XInfixAt code k) (FA : FlagsView) (nd na : Nat) (hna 
     case ax => exact hax1
     case ok =>
       exact ⟨hrep7, ConLecheX86.F2.Prove.F11.IGeom.trans T hgeo hgeo7, hka7, ConLecheX86.Model.Store.Ext.trans hext hext7, Nat.le_trans hφ7 hφ, (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext7 hext_pk hext7_pk),
-        Nat.le_trans hrt (by omega), hroom7⟩
+        Nat.le_trans hrt (by lia), hroom7⟩
     case mem =>
       delta CutMem Fr ConLecheX86.F2.Prove.F11.Drv.Pass.KS.cells
       dsimp only [afterCall]

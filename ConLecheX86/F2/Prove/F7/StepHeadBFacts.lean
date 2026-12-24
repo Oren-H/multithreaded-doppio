@@ -82,10 +82,10 @@ theorem hb_pack_units {us : List (BitVec 32)} {j n m : Nat} (h : u64At us j = pa
   constructor
   · apply BitVec.eq_of_toNat_eq
     show (us.getD j 0).toNat = _
-    rw [← h1, BitVec.toNat_ofNat]; omega
+    rw [← h1, BitVec.toNat_ofNat]; lia
   · apply BitVec.eq_of_toNat_eq
     show (us.getD (j + 1) 0).toNat = _
-    rw [← h2, BitVec.toNat_ofNat]; omega
+    rw [← h2, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem hb_viewLs_len2 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {us : Nat}
@@ -102,10 +102,10 @@ theorem hb_viewLs_len2 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img)
   rw [hev] at hF h1
   have hu : 4 ≤ (Node.ls l).units := by
     simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ite_false]
-    omega
+    lia
   refine ⟨hF.1, ?_, hu⟩
   simp only [Handle] at h1 ⊢
-  omega
+  lia
 
 omit [XHost] in
 /-- A constant node takes 8 units. -/
@@ -128,25 +128,25 @@ theorem hb_child {us : List (BitVec 32)} {r : BitVec 64} {cur f : Nat} (hr : r.t
     BitVec.setWidth 64 (us.getD (r.toNat + 1) 0#32) = BitVec.ofNat 64 f := by
   apply BitVec.eq_of_toNat_eq
   rw [hr, hf, BitVec.toNat_setWidth, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- **A level list's count**: the 8 bytes `8(%r15,%rsi,4)` at units `u + 2`, `u + 3` of the arena. -/
 theorem hb_count_read {P F : SepProp} {a idx : BitVec 64} {ws : List (BitVec 32)} {u : Nat} (hi : idx.toNat = u)
     (h : P ⊢ X86WP.Heap.pointsToWords32 a ws ∗ F) (hb : u + 3 < ws.length) :
     MemRd (Satisfies P) (a + idx * 4#64 + 8#64) .W64 (u64At ws (u + 2)) := by
-  have hr := MemRd.of_words32_pairU (j := u + 2) h (by omega)
+  have hr := MemRd.of_words32_pairU (j := u + 2) h (by lia)
   rwa [show a + BitVec.ofNat 64 (4 * (u + 2)) = a + idx * 4#64 + 8#64 by
     rw [BitVec.add_assoc]; congr 1
     apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_ofNat, BitVec.toNat_add, BitVec.toNat_mul, hi]; omega] at hr
+    simp only [BitVec.toNat_ofNat, BitVec.toNat_add, BitVec.toNat_mul, hi]; lia] at hr
 
 /-- The access of `hb_count_read` stays in the arena. -/
 theorem hb_count_acc {a idx : BitVec 64} {n u : Nat} (hi : idx.toNat = u) (h : RdOK a (4 * n)) (hb : u + 3 < n)
     (hu : u < 2 ^ 32) : RdOK (a + idx * 4#64 + 8#64) 8 := by
   refine h.within ?_
-  rw [show a + idx * 4#64 + 8#64 - a = idx * 4#64 + 8#64 by bv_omega]
-  simp only [BitVec.toNat_ofNat, BitVec.toNat_add, BitVec.toNat_mul]; omega
+  rw [show a + idx * 4#64 + 8#64 - a = idx * 4#64 + 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+  simp only [BitVec.toNat_ofNat, BitVec.toNat_add, BitVec.toNat_mul]; lia
 
 omit [XHost] in
 /-- **A slot of the frame**: the 8 bytes at `8 * j` above the frame's base. -/
@@ -172,8 +172,8 @@ theorem hb_unit_read {P F : SepProp} {a idx : BitVec 64} {ws : List (BitVec 32)}
 theorem hb_unit_acc {a idx : BitVec 64} {n u : Nat} (hi : idx.toNat = u) (h : RdOK a (4 * n)) (hb : u + 3 < n)
     (hu : u < 2 ^ 32) : RdOK (a + idx * 4#64 + 12#64) 4 := by
   refine h.within ?_
-  rw [show a + idx * 4#64 + 12#64 - a = idx * 4#64 + 12#64 by bv_omega]
-  simp only [BitVec.toNat_ofNat, BitVec.toNat_add, BitVec.toNat_mul]; omega
+  rw [show a + idx * 4#64 + 12#64 - a = idx * 4#64 + 12#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+  simp only [BitVec.toNat_ofNat, BitVec.toNat_add, BitVec.toNat_mul]; lia
 
 end Regions
 

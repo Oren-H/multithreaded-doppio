@@ -42,7 +42,7 @@ theorem ro_split1 (p : BitVec 64) (L : List (BitVec 8)) (h : 1 ≤ L.length) :
 theorem byte0_eq {L : List (BitVec 8)} (h : 1 ≤ L.length)
     (he : wordOfBytes .W8 ((L.drop 0).take 1) = 34#8) : L[0] = 0x22#8 := by
   have e := congrArg BitVec.toNat he
-  rw [wob8_at (by omega)] at e
+  rw [wob8_at (by lia)] at e
   exact BitVec.eq_of_toNat_eq e
 
 /-- The line invariant after the opening quote. -/
@@ -53,8 +53,8 @@ theorem lineInv_drop1 {L : List (BitVec 8)} (hL : LineInv L) (h1 : 1 ≤ L.lengt
     rintro rfl
     rw [List.getElem?_eq_getElem h1, h0] at he
     exact absurd (Option.some.inj he) (by decide)
-  refine ⟨⟨e - 1, ?_, by simp only [List.length_drop]; omega⟩, by simp only [List.length_drop]; omega⟩
-  rw [List.getElem?_drop, show 1 + (e - 1) = e by omega, he]
+  refine ⟨⟨e - 1, ?_, by simp only [List.length_drop]; lia⟩, by simp only [List.length_drop]; lia⟩
+  rw [List.getElem?_drop, show 1 + (e - 1) = e by lia, he]
 
 /-- No backslash among the first `n` bytes: none in the first `n` bytes of the line either. -/
 theorem nobs_line {X : List (BitVec 8)} {n : Nat} (h : 0x5C#8 ∉ X.take n) : (92 : UInt8) ∉ (line X).take n := by
@@ -80,9 +80,9 @@ theorem le_line {X : List (BitVec 8)} {n : Nat} (h : 0x0A#8 ∉ X.take n) (hn : 
     n ≤ (line X).length := by
   have e := line_drop (L := X) (k := n) hn (fun j hj hc => h (by
     rw [List.mem_iff_getElem]
-    exact ⟨j, by simp; omega, by simp [hc]⟩))
+    exact ⟨j, by simp; lia, by simp [hc]⟩))
   rw [e, List.length_append, bytesU_length, List.length_take]
-  omega
+  lia
 
 /-- The quote is not an LF: no LF among the first `n + 1` bytes when none is among the `n` after it. -/
 theorem nolf_cons {L : List (BitVec 8)} {n : Nat} (hL1 : 1 ≤ L.length) (h0 : L[0] ≠ 0x0A#8)
@@ -103,14 +103,14 @@ theorem strAt_of {x : Args} {sl w0 w1 : BitVec 64} {n : Nat} {str : String} {rax
     StrAt x rax rdx := by
   obtain ⟨hp, hn, hlf, hdx, hax⟩ := hout
   have hline : line x.L = 34 :: line (x.L.drop 1) := by
-    have := line_of_ne (L := x.L) (k := 0) (by omega) (by rw [h0]; decide)
+    have := line_of_ne (L := x.L) (k := 0) (by lia) (by rw [h0]; decide)
     rw [List.drop_zero, h0] at this
     exact this
   refine ⟨n + 1, str, ?_, ?_, nolf_cons hL1 (by rw [h0]; decide) hlf, ?_, hax, hby⟩
   · rw [hline, List.drop_succ_cons]
     exact rdStr_of_parse hp (nobs_line hnb)
   · rw [List.length_drop] at hn
-    omega
+    lia
   · rw [hdx, BitVec.add_assoc, BitVec.ofNat_add, BitVec.add_comm (1#64)]
 
 /-- A read-only lend and an owned byte list at the same address, both nonempty, cannot be separate. -/

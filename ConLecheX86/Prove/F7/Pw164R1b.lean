@@ -67,7 +67,7 @@ theorem peel8 {lo r : BitVec 64} (h : lo.toNat + 8 ≤ r.toNat) :
     memRegion lo (r.toNat - lo.toNat) = memRegion (r - 8#64) 8 ∗ memRegion lo ((r - 8#64).toNat - lo.toNat) := by
   rw [memRegion_split_below (n := 8) h]
   have e4 : r.toNat - 8 - lo.toNat = (r - 8#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e4]
 
 /-! ## Reading a word of ENV -/
@@ -97,9 +97,9 @@ theorem rdokFld {a r : BitVec 64} {N o c n : Nat} (hw : WrOK a N) (hr : r = a + 
     (hb : 8 * o + c + n ≤ N) (hN : N < 2 ^ 64) : RdOK (r + BitVec.ofNat 64 c) n := by
   refine RdOK.within_wr hw ?_
   have e : r + BitVec.ofNat 64 c - a = BitVec.ofNat 64 (8 * o + c) := by
-    rw [hr, BitVec.ofNat_add]; bv_omega
-  rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
-  omega
+    rw [hr, BitVec.ofNat_add]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
+  lia
 
 omit [XHost] in
 theorem anyHere {X B : SepProp} : X ∗ B ⊢ X ∗ anyHeap := sepConj_mono_right (entails_anyHeap _)
@@ -124,7 +124,7 @@ theorem anyChain {P Q A : SepProp} (h1 : P ⊢ Q ∗ anyHeap) (h2 : Q ⊢ A ∗ 
 omit [XHost] in
 /-- A 32-bit literal written to a 32-bit register, read back as 64 bits. -/
 theorem zxOfNat32 {v : Nat} (hv : v < 2 ^ 32) : (BitVec.setWidth 64 (BitVec.ofNat 32 v)).toNat = v := by
-  rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hv, Nat.mod_eq_of_lt (by omega)]
+  rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hv, Nat.mod_eq_of_lt (by lia)]
 
 /-- A load the proof states itself, handed to the stepper as an assumption. -/
 theorem wpSRd {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}

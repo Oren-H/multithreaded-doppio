@@ -26,6 +26,10 @@ def withAsk (σ : RState) (m : Std.HashMap Nat AskSlot) : RState := { σ with hm
 
 theorem withAsk_self (σ : RState) : withAsk σ σ.hm.ask = σ := rfl
 
+def withAskN (σ : RState) (q : Std.HashMap Nat AskSlot × BitVec 64) : RState := withAsk (σ.cnt q.2) q.1
+
+theorem withAskN_self (σ : RState) : withAskN σ (σ.hm.ask, σ.hm.w.deepSeen) = σ := rfl
+
 /-- What the question leaves. -/
 inductive AskOut (s : MS) (v : Handle) (A : Area) : Lab → MS → Prop
   | lim : s.u = 0 → AskOut s v A .lim { s with A := A }
@@ -52,16 +56,26 @@ theorem askTerm_state {s : MS} {e : Handle} (h : askTerm s σ = .ok (e, σ')) : 
     · rw [e2]; exact (RM.pure_ok.mp h4).2
     · exact absurd h4 RM.throw_ok
 
-theorem rAskAt_ok {e : Handle} {i : Nat} (h : rAskAt P s v e i σ = .ok ((l', s'), σ')) : ∃ m, σ' = withAsk σ m ∧ AskOut s v s.A l' s' := by
+theorem askGot_ok {eager : Bool} {fe : EnvV} {sl : Model.Slot} {k : Handle} {o : Option Handle} (h : askGot (probeU fe eager sl k) σ = .ok (o, σ')) :
+    ∃ n, σ' = σ.cnt n ∧ (o = none → σ.cnt n = σ) := by
+  unfold askGot at h
+  obtain ⟨a, σ₁, h1, h2⟩ := RM.bind_ok.mp h
+  have e1 : σ₁ = σ := by rw [probeU_run] at h1; cases h1; rfl
+  subst e1
+  cases a with
+  | none => cases h2; exact ⟨_, (cnt_self _).symm, fun _ => rfl⟩
+  | some a => cases h2; exact ⟨_, rfl, fun h => by cases h⟩
+
+theorem rAskAt_ok {e : Handle} {i : Nat} (h : rAskAt P s v e i σ = .ok ((l', s'), σ')) : ∃ m, σ' = withAskN σ m ∧ AskOut s v s.A l' s' := by
   unfold rAskAt at h
-  have new : ∀ q : AskSlot, (putAsk i q >>= fun _ => rKept s v) σ = .ok ((l', s'), σ') → ∃ m, σ' = withAsk σ m ∧ AskOut s v s.A l' s' := fun q h => by
+  have new : ∀ q : AskSlot, (putAsk i q >>= fun _ => rKept s v) σ = .ok ((l', s'), σ') → ∃ m, σ' = withAskN σ m ∧ AskOut s v s.A l' s' := fun q h => by
     obtain ⟨_, σ₁, h1, h2⟩ := RM.bind_ok.mp h
     have e1 : σ₁ = withAsk σ (σ.hm.ask.insert i q) := by unfold putAsk at h1; cases h1; rfl
     obtain ⟨e2, o⟩ := AskOut.ofKept (s := s) (A := s.A) h2
-    exact ⟨_, e2.trans e1, o⟩
-  have old : rKept s v σ = .ok ((l', s'), σ') → ∃ m, σ' = withAsk σ m ∧ AskOut s v s.A l' s' := fun h =>
+    exact ⟨(σ.hm.ask.insert i q, σ.hm.w.deepSeen), e2.trans e1, o⟩
+  have old : rKept s v σ = .ok ((l', s'), σ') → ∃ m, σ' = withAskN σ m ∧ AskOut s v s.A l' s' := fun h =>
     let ⟨e, o⟩ := AskOut.ofKept (s := s) (A := s.A) h
-    ⟨_, e.trans (withAsk_self σ).symm, o⟩
+    ⟨_, e.trans (withAskN_self σ).symm, o⟩
   dsimp only at h
   rw [runBind (show (get : RM RState) σ = .ok (σ, σ) from rfl)] at h
   generalize σ.hm.ask.get? i = q at h
@@ -73,22 +87,21 @@ theorem rAskAt_ok {e : Handle} {i : Nat} (h : rAskAt P s v e i σ = .ok ((l', s'
     · split at h
       · exact old h
       · obtain ⟨o, σ₁, h1, h2⟩ := RM.bind_ok.mp h
-        have e1 : σ₁ = σ := by rw [probeU_run] at h1; cases h1; rfl
-        subst e1
+        obtain ⟨n, rfl, hn⟩ := askGot_ok h1
         cases o with
-        | some w => cases h2; exact ⟨_, (withAsk_self _).symm, .hit⟩
-        | none => exact new _ h2
+        | some w => cases h2; exact ⟨(σ.hm.ask, n), rfl, .hit⟩
+        | none => rw [hn rfl] at h2; exact new _ h2
     · exact new _ h
 
 /-- **The answers of the question.** -/
-theorem rAsk_ok (h : rAsk P s v σ = .ok ((l', s'), σ')) : ∃ m, σ' = withAsk σ m ∧ AskOut s v (askArea σ s) l' s' := by
+theorem rAsk_ok (h : rAsk P s v σ = .ok ((l', s'), σ')) : ∃ m, σ' = withAskN σ m ∧ AskOut s v (askArea σ s) l' s' := by
   unfold rAsk at h
   rw [runBind (show (get : RM RState) σ = .ok (σ, σ) from rfl)] at h
   unfold askArea
   dsimp only at h
-  have old : ∀ A, rKept { s with A := A } v σ = .ok ((l', s'), σ') → ∃ m, σ' = withAsk σ m ∧ AskOut s v A l' s' := fun A h =>
+  have old : ∀ A, rKept { s with A := A } v σ = .ok ((l', s'), σ') → ∃ m, σ' = withAskN σ m ∧ AskOut s v A l' s' := fun A h =>
     let ⟨e, o⟩ := AskOut.ofKept (s := s) (A := A) h
-    ⟨_, e.trans (withAsk_self σ).symm, o⟩
+    ⟨_, e.trans (withAskN_self σ).symm, o⟩
   cases hq : askHash σ.store s.A s.a (s.sb - s.a) (BitVec.ofNat 64 s.t) with
   | mk A o =>
   rw [hq] at h
@@ -227,7 +240,7 @@ theorem ChainTo.out {σ : RState} {c : Nat} {s : MS} {r : Next} (h : ChainTo P �
   | link _ _ _ _ h2 _ ih =>
     obtain ⟨-, A', rfl⟩ := chainPush_read h2
     obtain ⟨g1, g2, g3, g4, g5⟩ := ih
-    exact ⟨g1, g2, g3, g4, .inr ⟨Nat.succ_pos _, by omega⟩⟩
+    exact ⟨g1, g2, g3, g4, .inr ⟨Nat.succ_pos _, by lia⟩⟩
 
 theorem rChain_read : ∀ {c : Nat} {s : MS} {σ σ' : RState} {r : Next}, rChain P c s σ = .ok (r, σ') → σ' = σ
   | 0, s, σ, σ', r, h => by rw [rChain] at h; cases h; rfl
@@ -297,7 +310,7 @@ theorem rHot_some {s : MS} {mI : Nat} {σ σ' : RState} {r : Next} (h : rHot P s
     · obtain ⟨_, _, _, h⟩ := RM.bind_ok.mp h; cases h
     split at h
     · obtain ⟨_, _, _, h⟩ := RM.bind_ok.mp h; cases h
-    · exact ⟨by omega, _, h⟩
+    · exact ⟨by lia, _, h⟩
   · cases h
 
 end ConLecheX86.Link.Head

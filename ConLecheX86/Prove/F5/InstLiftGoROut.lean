@@ -28,20 +28,20 @@ theorem il_region5 (r : BitVec 64) {dd : Nat} (h40 : 40 ≤ dd) (hd : dd < 2 ^ 6
     memRegion (r + 40#64 - BitVec.ofNat 64 dd) dd =
       memRegion (r + 32#64) 8 ∗ (memRegion (r + 24#64) 8 ∗ (memRegion (r + 16#64) 8 ∗ (memRegion (r + 8#64) 8 ∗
         (memRegion r 8 ∗ memRegion (r + 40#64 - BitVec.ofNat 64 dd) (dd - 40))))) := by
-  rw [il_top8 (q := r + 40#64) (by omega) hd, show r + 40#64 - 8#64 = r + 32#64 by bv_omega]
-  rw [il_top8 (q := r + 32#64) (D := dd - 8) (by omega) (by omega), show r + 32#64 - 8#64 = r + 24#64 by bv_omega]
-  rw [il_top8 (q := r + 24#64) (D := dd - 8 - 8) (by omega) (by omega),
-    show r + 24#64 - 8#64 = r + 16#64 by bv_omega]
-  rw [il_top8 (q := r + 16#64) (D := dd - 8 - 8 - 8) (by omega) (by omega),
-    show r + 16#64 - 8#64 = r + 8#64 by bv_omega]
-  rw [il_top8 (q := r + 8#64) (D := dd - 8 - 8 - 8 - 8) (by omega) (by omega),
-    show r + 8#64 - 8#64 = r by bv_omega]
-  have e : dd - 8 - 8 - 8 - 8 - 8 = dd - 40 := by omega
+  rw [il_top8 (q := r + 40#64) (by lia) hd, show r + 40#64 - 8#64 = r + 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+  rw [il_top8 (q := r + 32#64) (D := dd - 8) (by lia) (by lia), show r + 32#64 - 8#64 = r + 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+  rw [il_top8 (q := r + 24#64) (D := dd - 8 - 8) (by lia) (by lia),
+    show r + 24#64 - 8#64 = r + 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+  rw [il_top8 (q := r + 16#64) (D := dd - 8 - 8 - 8) (by lia) (by lia),
+    show r + 16#64 - 8#64 = r + 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+  rw [il_top8 (q := r + 8#64) (D := dd - 8 - 8 - 8 - 8) (by lia) (by lia),
+    show r + 8#64 - 8#64 = r by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+  have e : dd - 8 - 8 - 8 - 8 - 8 = dd - 40 := by lia
   have ea : r - BitVec.ofNat 64 (dd - 8 - 8 - 8 - 8 - 8) = r + 40#64 - BitVec.ofNat 64 dd := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
     have := r.isLt
-    omega
+    lia
   rw [ea, e]
 
 variable [XHost]

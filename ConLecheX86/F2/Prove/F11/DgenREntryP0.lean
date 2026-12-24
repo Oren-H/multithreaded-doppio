@@ -124,7 +124,7 @@ theorem inRO_rd {R : RO} {a : BitVec 64} {rec : List (BitVec 64)} (hR : ROAcc R)
       · exact hR.1
       · exact ih hR.2 hc'
   intro j hj
-  have := hcR (8 * o + j) (by omega)
+  have := hcR (8 * o + j) (by lia)
   rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.add_mod_mod, Nat.mod_add_mod, Nat.add_assoc]
   exact this
 
@@ -182,8 +182,8 @@ theorem lawsE_P0C (nd ndP nc : Nat) (a : IArgs T GA) (ha : EntOK T (P0C T nd) a)
   · refine ⟨(shOf a.a).1, rdw, ROCells a.a.R ∗ ROCells32 a.a.R32 ∗ a.a.b.cells, ro_eq2 hS.hdrIn hrdIn _, hS.hlen,
       hS.k, hS.large, hrdl, hrdms, hmsA.symm, fun ⟨hRA, _⟩ => ⟨inRO_rd hRA hS.hdrIn, inRO_rd hRA hrdIn⟩⟩
   · show ndP + 80 + 128 ≤ nd + 128
-    omega
+    lia
   · show nc + 32 + 128 ≤ nd + 128
-    omega
+    lia
 
 end ConLecheX86.F2.Prove.F11.Dgen

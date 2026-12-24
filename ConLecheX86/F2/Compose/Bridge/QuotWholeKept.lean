@@ -140,15 +140,15 @@ theorem keptOKW_install {L2 : Lim2} {fe fe' : EnvV} {img : StoreImg2} {k : ConLe
     have hu5 := ConLecheX86.F2.Prove.View.five_lt_units_e u
       (ConLecheX86.F2.Prove.View.small_of_smallAt hu hsm)
     have h1 : h + 1 ≠ c.cv.name := ConLecheX86.F2.Prove.Env.start_not_inside hwf hen hent (m := h + 1)
-      (by simp only [Handle] at *; omega) (by rw [hnode]; simp only [Handle] at *; omega)
-    exact ⟨ConLecheX86.F2.Prove.Env.setNW_getD_ne (by simp only [Handle] at *; omega),
-      ConLecheX86.F2.Prove.Env.setNW_getD_ne (by simp only [Handle] at *; omega)⟩
+      (by simp only [Handle] at *; lia) (by rw [hnode]; simp only [Handle] at *; lia)
+    exact ⟨ConLecheX86.F2.Prove.Env.setNW_getD_ne (by simp only [Handle] at *; lia),
+      ConLecheX86.F2.Prove.Env.setNW_getD_ne (by simp only [Handle] at *; lia)⟩
   have hLold : ∀ h, IsLevelN σ.store h →
       (setNW img.us c.cv.name o).getD (h + 4) 0#32 = img.us.getD (h + 4) 0#32 := by
     intro h hL
     obtain ⟨u, hu⟩ := hL
     have hne := gk_ne_of_kind hn hu (fun w e => by cases e)
-    exact ConLecheX86.F2.Prove.Env.setNW_getD_ne (by simp only [Handle] at *; omega)
+    exact ConLecheX86.F2.Prove.Env.setNW_getD_ne (by simp only [Handle] at *; lia)
   have hCold : ∀ h, IsConstN σ.store h →
       (setNW img.us c.cv.name o).getD (h + 6) 0#32 = img.us.getD (h + 6) 0#32 ∧
         (setNW img.us c.cv.name o).getD (h + 7) 0#32 = img.us.getD (h + 7) 0#32 := by
@@ -157,11 +157,11 @@ theorem keptOKW_install {L2 : Lim2} {fe fe' : EnvV} {img : StoreImg2} {k : ConLe
     obtain ⟨ent, hent, hnode⟩ := ConLecheX86.Prove.Env.entry_of_node? hu
     have h8 : ent.node.units = 8 := by rw [hnode]; exact ConLecheX86.F2.Prove.View.units_const n' us
     have h2 : h + 2 ≠ c.cv.name := ConLecheX86.F2.Prove.Env.start_not_inside hwf hen hent (m := h + 2)
-      (by simp only [Handle] at *; omega) (by simp only [Handle] at *; omega)
+      (by simp only [Handle] at *; lia) (by simp only [Handle] at *; lia)
     have h3 : h + 3 ≠ c.cv.name := ConLecheX86.F2.Prove.Env.start_not_inside hwf hen hent (m := h + 3)
-      (by simp only [Handle] at *; omega) (by simp only [Handle] at *; omega)
-    exact ⟨ConLecheX86.F2.Prove.Env.setNW_getD_ne (by simp only [Handle] at *; omega),
-      ConLecheX86.F2.Prove.Env.setNW_getD_ne (by simp only [Handle] at *; omega)⟩
+      (by simp only [Handle] at *; lia) (by simp only [Handle] at *; lia)
+    exact ⟨ConLecheX86.F2.Prove.Env.setNW_getD_ne (by simp only [Handle] at *; lia),
+      ConLecheX86.F2.Prove.Env.setNW_getD_ne (by simp only [Handle] at *; lia)⟩
   have hEnew : ∀ h, ConLecheX86.Prove.Kept.IsE (Block.instStep wk (σ.store, E) c).1 h →
       ¬ ConLecheX86.Prove.Kept.IsE σ.store h → (Block.instStep wk (σ.store, E) c).1.smallAt h = false →
       (setNW img.us c.cv.name o).getD (h + 4) 0#32 = 0#32 ∧ (setNW img.us c.cv.name o).getD (h + 5) 0#32 = 0#32 := by

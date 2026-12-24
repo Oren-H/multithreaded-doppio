@@ -25,13 +25,13 @@ theorem slot_addr5 (A key : BitVec 64) (_hw : A.toNat + 8 * aWords ≤ 2 ^ 64) :
   unfold kslot ucKind at *
   simp only [kSlots, aWords, kWords] at *
   rw [BitVec.toNat_add, BitVec.toNat_add, BitVec.toNat_add, e1, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem slot_lt5 (key : BitVec 64) : 2 * kslot ucKind (slotOf key) + 1 < aWords := by
   have hs := slotOf_lt key
   unfold kslot ucKind at *
   simp only [kSlots, aWords, kWords] at *
-  omega
+  lia
 
 /-! ## 2. The arms by tag -/
 

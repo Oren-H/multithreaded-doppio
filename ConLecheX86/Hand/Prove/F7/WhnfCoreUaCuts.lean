@@ -70,7 +70,7 @@ def Made {V : KView} (y : KArgs V HD) (σ : RState) (x : KImg V) (φ A : Nat) : 
 /-- The head's value is `v` at `σ1`: the fused term of `v` and the call's arguments at `σ1` is the unfolding's answer. -/
 def HeadK {V : KView} (y : KArgs V HD) (v : Nat) (σ1 : RState) : Prop :=
   ∀ (args : List Handle) (r : Handle) (σ2 : RState), Red.appArgsAccS σ1.store y.a.i [] = some args →
-    fusedTermHF2 v args σ1 = .ok (r, σ2) → unfoldFusedHF2 y.fe y.a.i y.σ = .ok (some r, σ2)
+    fusedTermHF2 y.a.i v args σ1 = .ok (r, σ2) → unfoldFusedHF2 y.fe y.a.i y.σ = .ok (some r, σ2)
 
 /-- The entry's facts kept at every cut: the contract's arguments and access facts at the entry `t`, the
 alignment, the stack guard passed (`rsp ≥ lim`). -/
@@ -102,7 +102,7 @@ def PlP (nua n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HD) (
     s.regs.rsi.toBitVec.toNat = i ∧ s.regs.r13.toBitVec = bb t ws.length ∧ s.regs.r12.toBitVec.toNat = ws.length ∧
     1 ≤ i ∧ i ≤ ws.length ∧ LiveE σ.store tb ∧ (∀ c ∈ ws, LiveE σ.store c.toNat) ∧
     Red.appArgsAccS σ.store y.a.i [] = some (ws.map BitVec.toNat) ∧ σ.store.viewE? v = some (.lam ty b) ∧
-    betaPeelHF2 b 0 (ws.map BitVec.toNat).toArray 1 σ = betaPeelHF2 tb 0 (ws.map BitVec.toNat).toArray i σ ∧
+    betaPeelHF2 y.a.i b 0 (ws.map BitVec.toNat).toArray 1 σ = betaPeelHF2 y.a.i tb 0 (ws.map BitVec.toNat).toArray i σ ∧
     s.regs.rbx.toBitVec.toNat = y.a.i
 
 def MemB (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HD) (R : SepProp) (ra : Int64) (t : MachineData)

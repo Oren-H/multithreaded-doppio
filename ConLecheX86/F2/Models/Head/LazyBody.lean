@@ -2,6 +2,7 @@ module
 
 public import ConLecheX86.F2.Models.Head.LazyLink
 public import ConLecheX86.F2.Models.Head.LazyBodyH
+public import ConLecheX86.F2.Models.Head.MaskPure
 
 @[expose] public section
 
@@ -34,7 +35,90 @@ theorem lazyLoop_ok {UW : Nat → Option Nat → H → RM (Option (H × Nat))} {
     | verdict v => exact h _ (Nat.le_refl _)
     | unknown a' b' => obtain ⟨A', B', h1, h2, h3, h4, h⟩ := h; exact ⟨A', B', h1, h2, h3, h4, h _ (Nat.le_refl _)⟩
 
+def TypeApp (env : Env) (A : Expr) : Prop :=
+  ∃ K us xs cv caps, A = Expr.mkAppN (.const K us) xs ∧ xs ≠ [] ∧ env.find? K = some (.indInfo cv caps) ∧ NoOp K
+
+theorem rest_types {mode : CheckMode} {d n : Nat} {A B : Expr} (hA : TypeApp env A) (hB : TypeApp env B) :
+    rest mode eager env d (n + 1) A B = tail mode eager env d A B := by
+  obtain ⟨K, us, xs, cv, caps, rfl, hx, hK, hN⟩ := hA
+  obtain ⟨K', us', ys, cv', caps', rfl, hy, hK', hN'⟩ := hB
+  refine rest_unknown (offset_none (fun J x h => ?_) (isApp_mkAppN hx) (isApp_mkAppN hy)) (reduceNat_const hN.1 hN.2.1 hN.2.2 xs)
+    (reduceNat_const hN'.1 hN'.2.1 hN'.2.2 ys)
+    (step_unknown (unfoldable_none (fun _ _ _ h => by rw [hK] at h; cases h) xs) (unfoldable_none (fun _ _ _ h => by rw [hK'] at h; cases h) ys))
+  have h1 := getAppFn_const K us xs
+  rw [h] at h1
+  cases h1
+  exact hN.1
+
+theorem indAppH_runs {e : H} {E : Expr} (hs : KOKL P env fe s₀) (he : s₀.store.decodeE e = some E) :
+    Runs P env fe s₀ (indAppH fe e) (fun _ o => o = true → TypeApp env E) := by
+  unfold indAppH
+  obtain ⟨X, hX⟩ := rd_view_some he
+  refine rd_bind_view hX ?_
+  have sX := rd_shape hX he
+  cases X with
+  | app f x =>
+    obtain ⟨F, X', -, -, rfl⟩ := sX
+    refine rd_bind_headView he fun g Y hg hY => ?_
+    generalize hG : (Expr.app F X').getAppFn = G at hg
+    have sG := rd_shape hY hg
+    cases Y with
+    | const n us =>
+      obtain ⟨N, US, hN, -, rfl⟩ := sG
+      have key : Runs P env fe s₀ (match fe.base.findH s₀.store n with
+          | some (.indInfo _ _) => pure true
+          | _ => pure false) (fun _ o => o = true → TypeApp env (Expr.app F X')) := by
+        split
+        · rename_i cv caps hf
+          refine Runs.pure' hs fun _ => ?_
+          have hP := hs.base.find n N hN
+          obtain ⟨-, ci, hci⟩ := EnvOK.findH_dec hs.base hf
+          obtain ⟨cv', cp, rfl, -, -⟩ := certs_decCI_indInfo hci
+          rw [hf, Option.bind_some, hci] at hP
+          refine ⟨N, US, (Expr.app F X').getAppArgs, cv', cp, ?_, ?_, hs.tabC.keep _ _ hP.symm, noOp_of ?_ ?_⟩
+          · rw [← hG]; exact (Expr.mkAppN_getApp _).symm
+          · simp [Expr.getAppArgs]
+          · cases hn : natOpName N with
+            | false => rfl
+            | true => obtain ⟨_, _, _, e⟩ := hs.tabP.ops _ _ hP.symm hn; cases e
+          · rintro rfl
+            obtain ⟨_, _, _, _, e⟩ := hs.tabP.nat.2.2 _ hP.symm
+            cases e
+        · exact Runs.pure' hs fun h => absurd h (by decide)
+      exact fun r s' hr => key r s' hr
+    | _ => exact Runs.pure' hs fun h => absurd h (by decide)
+  | _ => exact Runs.pure' hs fun h => absurd h (by decide)
+
+theorem pairIndH_runs {a b : H} {A B : Expr} (hs : KOKL P env fe s₀) (ha : s₀.store.decodeE a = some A) (hb : s₀.store.decodeE b = some B) :
+    Runs P env fe s₀ (pairIndH fe a b) (fun _ o => o = true → TypeApp env A ∧ TypeApp env B) := by
+  unfold pairIndH
+  refine Runs.bind (indAppH_runs hs ha) fun x s₁ _ hs₁ e₁ hx => ?_
+  cases x with
+  | false => exact Runs.pure' hs₁ fun h => absurd h (by decide)
+  | true => exact (indAppH_runs hs₁ (decodeE_ext e₁ hb)).mono fun _ _ _ h ho => ⟨hx rfl, h ho⟩
+
 variable {PI : Nat → H → H → RM Bool} {LDS : Nat → H → H → RM DeltaStepH} {LR : Nat → H → H → RM LazyResH} {DL : Nat → H → H → RM Bool}
+
+theorem gate_runs (hLR : LoopOK P env fe eager LR) {t : Bool} {d : Nat} {a b a' b' : H} {A B A' B' : Expr} (ht : t = true → TypeApp env A ∧ TypeApp env B)
+    (hs : KOKL P env fe s₀) (ha : s₀.store.decodeE a = some A) (hb : s₀.store.decodeE b = some B) (ha' : s₀.store.decodeE a' = some A')
+    (hb' : s₀.store.decodeE b' = some B') (hwa : Expr.WScoped d A') (hwb : Expr.WScoped d B') :
+    Runs P env fe s₀ (if t && a' == a && b' == b then pure (.unknown a' b') else LR d a' b') (fun st r => match r with
+      | .verdict v => rest .verified eager env d defeqLoopFuel A' B' = .ok v
+      | .unknown a₁ b₁ => ∃ A₁ B₁, st.decodeE a₁ = some A₁ ∧ st.decodeE b₁ = some B₁ ∧ Expr.WScoped d A₁ ∧ Expr.WScoped d B₁ ∧
+          rest .verified eager env d defeqLoopFuel A' B' = tail .verified eager env d A₁ B₁) := by
+  by_cases hc : (t && a' == a && b' == b) = true
+  · rw [df_if_pos hc]
+    simp only [Bool.and_eq_true, beq_iff_eq] at hc
+    obtain ⟨⟨h1, rfl⟩, rfl⟩ := hc
+    rw [ha] at ha'; rw [hb] at hb'
+    cases ha'; cases hb'
+    refine Runs.pure' hs ⟨A, B, ha, hb, hwa, hwb, ?_⟩
+    have h0 : 0 < defeqLoopFuel := by unfold defeqLoopFuel; lia
+    have hf : defeqLoopFuel = (defeqLoopFuel - 1) + 1 := by lia
+    rw [hf]
+    exact rest_types (ht h1).1 (ht h1).2
+  · rw [df_if_neg hc]
+    exact hLR hs ha' hb' hwa hwb
 
 /-- **The lazy procedure is con-leche's.** -/
 theorem defeqLazyLH_spec (hPI : PropIrrelOK P env fe eager PI) (hLDS : LazyStepOK P env fe eager LDS) (hLR : LoopOK P env fe eager LR) (hk : KnotSpec P env fe eager k) (henv : EnvWF env) {d : Nat} {a b : H}
@@ -72,17 +156,22 @@ theorem defeqLazyLH_spec (hPI : PropIrrelOK P env fe eager PI) (hLDS : LazyStepO
       simp only [Bool.false_eq_true, ↓reduceIte] at hrun2 ⊢
       have ha2 := decodeE_ext e2 ha1
       have hb2 := decodeE_ext e2 hb1
-      obtain ⟨a', s₃, k3, e3, ⟨A', hA', hwA', qA'⟩, hrun3⟩ :=
-        df_step_bind (df_whnfCore_runs hk true k2 ha2 hwa) hrun2
+      obtain ⟨t, s₂', k2', e2', ht, hrun2'⟩ := df_step_bind (pairIndH_runs k2 ha2 hb2) hrun2
       clear hrun2
-      have hb3 := decodeE_ext e3 hb2
+      have ha2' := decodeE_ext e2' ha2
+      have hb2' := decodeE_ext e2' hb2
+      obtain ⟨a', s₃, k3, e3, ⟨A', hA', hwA', qA'⟩, hrun3⟩ :=
+        df_step_bind (df_whnfCore_runs hk true k2' ha2' hwa) hrun2'
+      clear hrun2'
+      have ha3 := decodeE_ext e3 ha2'
+      have hb3 := decodeE_ext e3 hb2'
       obtain ⟨b', s₄, k4, e4, ⟨B', hB', hwB', qB'⟩, hrun4⟩ :=
         df_step_bind (df_whnfCore_runs hk true k3 hb3 hwb) hrun3
       clear hrun3
       have hA'4 := decodeE_ext e4 hA'
       rw [show whnfCore .verified eager env d A true = .ok A' from qA', df_ok_bind,
         show whnfCore .verified eager env d B true = .ok B' from qB', df_ok_bind]
-      have e14 : s₀.store.Ext s₄.store := e1.trans (e2.trans (e3.trans e4))
+      have e14 : s₀.store.Ext s₄.store := e1.trans (e2.trans (e2'.trans (e3.trans e4)))
       unfold quickRest
       obtain ⟨q', s₅, k5, e5, q5, hrun5⟩ :=
         df_step_bind (runs_of_step (quickDefEqH_spec hk henv k4 hA'4 hB' hwA' hwB')) hrun4
@@ -95,7 +184,8 @@ theorem defeqLazyLH_spec (hPI : PropIrrelOK P env fe eager PI) (hLDS : LazyStepO
       | none =>
         dsimp only at hrun5 ⊢
         obtain ⟨lr, s₆, k6, e6, hlr, hrun6⟩ :=
-          df_step_bind (hLR k5 (decodeE_ext e5 hA'4) (decodeE_ext e5 hB') hwA' hwB') hrun5
+          df_step_bind (gate_runs hLR ht k5 (decodeE_ext e5 (decodeE_ext e4 ha3)) (decodeE_ext e5 (decodeE_ext e4 hb3)) (decodeE_ext e5 hA'4)
+            (decodeE_ext e5 hB') hwA' hwB') hrun5
         clear hrun5
         have e16 : s₀.store.Ext s₆.store := e14.trans (e5.trans e6)
         cases lr with

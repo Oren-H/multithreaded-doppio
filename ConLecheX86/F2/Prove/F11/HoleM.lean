@@ -52,7 +52,7 @@ theorem hole_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCod
     (holeC V dm dd).Meets dd (Kraken.Labels.label! "ib_nest_hole_img") := by
   rcases Nat.lt_or_ge dd (2 ^ 64) with hd64 | hd64
   · intro x R ra t hcall hargs hacc hstk
-    have hmem := sysv_call_heap (by omega) hcall
+    have hmem := sysv_call_heap (by lia) hcall
     obtain ⟨hal, hdf, _⟩ := hcall
     obtain ⟨ctx, prog, N, hF⟩ := hargs.2.2
     have he : EF V dm dd x t := ⟨hargs, hacc, hstk, hal, hd64⟩

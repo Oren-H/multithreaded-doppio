@@ -36,13 +36,13 @@ theorem u64le_gen (buf : ByteArray) : ∀ (n o : Nat), o + n ≤ buf.size →
     rw [List.range_succ_eq_map, List.foldr_cons, List.foldr_map]
     have e : (fun (i : Nat) (acc : Nat) => acc * 256 + (buf.get! (o + (i + 1))).toNat) =
         (fun (i : Nat) (acc : Nat) => acc * 256 + (buf.get! ((o + 1) + i)).toNat) := by
-      funext i acc; rw [show o + (i + 1) = (o + 1) + i by omega]
-    have ho : o < (bitsOf buf).length := by rw [bitsOf_length]; omega
+      funext i acc; rw [show o + (i + 1) = (o + 1) + i by lia]
+    have ho : o < (bitsOf buf).length := by rw [bitsOf_length]; lia
     simp only [Nat.succ_eq_add_one]
-    rw [e, u64le_gen buf n (o + 1) (by omega), List.drop_eq_getElem_cons ho, List.take_succ_cons,
+    rw [e, u64le_gen buf n (o + 1) (by lia), List.drop_eq_getElem_cons ho, List.take_succ_cons,
       leNat_cons, bitsOf_get buf o ho]
     simp only [Nat.add_zero]
-    omega
+    lia
 
 theorem u64le_eq (buf : ByteArray) (o : Nat) (h : o + 8 ≤ buf.size) :
     u64le buf o = leNat (((bitsOf buf).drop o).take 8) := u64le_gen buf 8 o h
@@ -50,7 +50,7 @@ theorem u64le_eq (buf : ByteArray) (o : Nat) (h : o + 8 ≤ buf.size) :
 theorem wob64_u64le (buf : ByteArray) (o : Nat) (h : o + 8 ≤ buf.size) :
     wordOfBytes .W64 (((bitsOf buf).drop o).take 8) = BitVec.ofNat 64 (u64le buf o) := by
   have hl : (((bitsOf buf).drop o).take 8).length = 8 := by
-    rw [List.length_take, List.length_drop, bitsOf_length]; omega
+    rw [List.length_take, List.length_drop, bitsOf_length]; lia
   apply BitVec.eq_of_toNat_eq
   rw [toNat_wordOfBytes (by rw [hl]; decide), BitVec.toNat_ofNat, u64le_eq buf o h, Nat.mod_eq_of_lt]
   have := leNat_lt (((bitsOf buf).drop o).take 8)

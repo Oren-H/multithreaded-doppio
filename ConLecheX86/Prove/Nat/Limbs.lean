@@ -12,7 +12,7 @@ theorem natOfWords_take_drop (l : List (BitVec 64)) (n : Nat) :
   by_cases h : n ≤ l.length
   · conv => lhs; rw [← List.take_append_drop n l]
     rw [natOfWords_append, List.length_take_of_le h]
-  · rw [List.take_of_length_le (by omega), List.drop_of_length_le (by omega)]
+  · rw [List.take_of_length_le (by lia), List.drop_of_length_le (by lia)]
     simp
 
 theorem natOfWords_drop_succ (l : List (BitVec 64)) (i : Nat) (hi : i < l.length) :
@@ -25,8 +25,8 @@ theorem getD_eq_zero_of_le (l : List (BitVec 64)) {i : Nat} (h : l.length ≤ i)
 
 theorem natOfWords_take_lt (l : List (BitVec 64)) (i : Nat) : natOfWords (l.take i) < 2 ^ (64 * i) := by
   have h := natOfWords_lt (l.take i)
-  have hl : (l.take i).length ≤ i := by rw [List.length_take]; omega
-  exact Nat.lt_of_lt_of_le h (Nat.pow_le_pow_right (by decide) (by omega))
+  have hl : (l.take i).length ≤ i := by rw [List.length_take]; lia
+  exact Nat.lt_of_lt_of_le h (Nat.pow_le_pow_right (by decide) (by lia))
 
 /-! ## The strip loop -/
 
@@ -36,13 +36,13 @@ theorem natOfWords_take_zeros (l : List (BitVec 64)) {r n : Nat} (hrn : r ≤ n)
     natOfWords (l.take n) = natOfWords (l.take r) := by
   induction n with
   | zero =>
-    have : r = 0 := by omega
+    have : r = 0 := by lia
     subst this; rfl
   | succ n ih =>
     rcases Nat.eq_or_lt_of_le hrn with h | h
     · rw [h]
-    · rw [natOfWords_take_succ, hz n (by omega) (by omega),
-        ih (by omega) (fun j h1 h2 => hz j h1 (by omega))]
+    · rw [natOfWords_take_succ, hz n (by lia) (by lia),
+        ih (by lia) (fun j h1 h2 => hz j h1 (by lia))]
       simp
 
 /-- A prefix whose top word is not 0 is canonical. -/
@@ -52,7 +52,7 @@ theorem canonical_take_of_top (l : List (BitVec 64)) {r : Nat} (hr : r ≤ l.len
   · subst hr0; exact Or.inl rfl
   · refine Or.inr ?_
     have h' : l.getD (r - 1) 0#64 ≠ 0#64 := h.resolve_left hr0
-    have hlt : r - 1 < l.length := by omega
+    have hlt : r - 1 < l.length := by lia
     rw [List.getLast?_take, ite_eq_right_of_eq_false _ _ (eq_false hr0), List.getElem?_eq_getElem hlt, Option.some_or]
     intro he
     apply h'
@@ -64,7 +64,7 @@ theorem canonical_take_of_top (l : List (BitVec 64)) {r : Nat} (hr : r ≤ l.len
 theorem strip_exit (l : List (BitVec 64)) {r n : Nat} (hrn : r ≤ n) (hn : n ≤ l.length)
     (hz : ∀ j, r ≤ j → j < n → l.getD j 0#64 = 0#64) (htop : r = 0 ∨ l.getD (r - 1) 0#64 ≠ 0#64) :
     natOfWords (l.take r) = natOfWords (l.take n) ∧ Canonical (l.take r) :=
-  ⟨(natOfWords_take_zeros l hrn hz).symm, canonical_take_of_top l (by omega) htop⟩
+  ⟨(natOfWords_take_zeros l hrn hz).symm, canonical_take_of_top l (by lia) htop⟩
 
 /-- One step of the strip loop: `out[r-1] = 0` extends the zero run down by one. -/
 theorem strip_step (l : List (BitVec 64)) {r n : Nat} (hr : 0 < r)
@@ -73,7 +73,7 @@ theorem strip_step (l : List (BitVec 64)) {r n : Nat} (hr : 0 < r)
   intro j h1 h2
   by_cases hj : j = r - 1
   · rw [hj]; exact h0
-  · exact hz j (by omega) h2
+  · exact hz j (by lia) h2
 
 /-! ## Comparison -/
 
@@ -83,8 +83,8 @@ theorem natOfWords_lt_of_length_lt (a b : List (BitVec 64)) (hb : Canonical b) (
   have hne : b ≠ [] := by intro e; rw [e] at h; simp at h
   have h1 := natOfWords_lt a
   have h2 := natOfWords_ge_of_canonical b hb hne
-  have h3 : 2 ^ (64 * a.length) ≤ 2 ^ (64 * (b.length - 1)) := Nat.pow_le_pow_right (by decide) (by omega)
-  omega
+  have h3 : 2 ^ (64 * a.length) ≤ 2 ^ (64 * (b.length - 1)) := Nat.pow_le_pow_right (by decide) (by lia)
+  lia
 
 /-- Two lists equal above word `i`, and word `i` of `a` below that of `b`: `a` is the smaller number. -/
 theorem natOfWords_lt_of_top (a b : List (BitVec 64)) (i : Nat) (ha : i < a.length) (hb : i < b.length)
@@ -100,8 +100,8 @@ theorem natOfWords_lt_of_top (a b : List (BitVec 64)) (i : Nat) (ha : i < a.leng
   generalize (b.getD i 0#64).toNat = y at hlt ⊢
   generalize hP : 2 ^ (64 * i) = P at h1 ⊢
   have : P * (x + 2 ^ 64 * D) + P ≤ P * (y + 2 ^ 64 * D) := by
-    rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left P (by omega)
-  omega
+    rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left P (by lia)
+  lia
 
 /-- One step of the top-down comparison: equal words at `i` extend the equal top part. -/
 theorem drop_eq_of_getD_eq (a b : List (BitVec 64)) (i : Nat) (ha : i < a.length) (hb : i < b.length)
@@ -155,10 +155,10 @@ theorem sub_word (x y : BitVec 64) (c : Bool) :
       x.toNat + (decide (x.toNat < y.toNat + c.toNat)).toNat * 2 ^ 64 := by
   have hx := x.isLt; have hy := y.isLt
   have hc : c.toNat ≤ 1 := by cases c <;> decide
-  rw [BitVec.toNat_sub, BitVec.toNat_sub, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega : c.toNat < 2 ^ 64)]
+  rw [BitVec.toNat_sub, BitVec.toNat_sub, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia : c.toNat < 2 ^ 64)]
   by_cases h : x.toNat < y.toNat + c.toNat
-  · simp only [h, decide_true, Bool.toNat_true]; omega
-  · simp only [h, decide_false, Bool.toNat_false]; omega
+  · simp only [h, decide_true, Bool.toNat_true]; lia
+  · simp only [h, decide_false, Bool.toNat_false]; lia
 
 /-- The loop's words and borrow: `w + B = A + borrow·2^(64 i)` on the prefixes. -/
 theorem subLoop_value (A B : List (BitVec 64)) : ∀ i,
@@ -187,7 +187,7 @@ theorem subLoop_value (A B : List (BitVec 64)) : ∀ i,
     have e2 : P * (c' * 2 ^ 64) = c' * (P * 2 ^ 64) := by
       rw [Nat.mul_comm c', ← Nat.mul_assoc, Nat.mul_comm (P * 2 ^ 64)]
     have e3 : c * P = P * c := Nat.mul_comm c P
-    omega
+    lia
 
 /-- The subtraction loop's exit with no borrow: the words are `A - B`. -/
 theorem subLoop_exit_noborrow (A B : List (BitVec 64)) (n : Nat) (hA : A.length ≤ n) (hB : B.length ≤ n)
@@ -196,7 +196,7 @@ theorem subLoop_exit_noborrow (A B : List (BitVec 64)) (n : Nat) (hA : A.length 
   have hv := subLoop_value A B n
   rw [hc, natOfWords_take_of_le _ hA, natOfWords_take_of_le _ hB] at hv
   simp only [Bool.toNat_false, Nat.zero_mul, Nat.add_zero] at hv
-  omega
+  lia
 
 /-- The subtraction loop's exit with a borrow out of the top word: `A < B`, so the truncated difference is 0. -/
 theorem subLoop_exit_borrow (A B : List (BitVec 64)) (n : Nat) (hA : A.length ≤ n) (hB : B.length ≤ n)
@@ -206,7 +206,7 @@ theorem subLoop_exit_borrow (A B : List (BitVec 64)) (n : Nat) (hA : A.length �
   have hw := natOfWords_lt (subLoop A B n).1
   rw [subLoop_length] at hw
   simp only [Bool.toNat_true, Nat.one_mul] at hv
-  omega
+  lia
 
 /-! ## The carry-word chain of a multiply-by-one-word-and-add loop -/
 
@@ -231,10 +231,10 @@ theorem mulLoop_succ (A : List (BitVec 64)) (m c : BitVec 64) (i : Nat) :
 /-- The high half of `x * m + k` fits in a word. -/
 theorem mul_add_div_lt (x m k : Nat) (hx : x < 2 ^ 64) (hm : m < 2 ^ 64) (hk : k < 2 ^ 64) :
     (x * m + k) / 2 ^ 64 < 2 ^ 64 := by
-  have h1 : x * m ≤ (2 ^ 64 - 1) * (2 ^ 64 - 1) := Nat.mul_le_mul (by omega) (by omega)
+  have h1 : x * m ≤ (2 ^ 64 - 1) * (2 ^ 64 - 1) := Nat.mul_le_mul (by lia) (by lia)
   apply Nat.div_lt_of_lt_mul
   have : (2 ^ 64 - 1) * (2 ^ 64 - 1) + (2 ^ 64 - 1) < 2 ^ 64 * 2 ^ 64 := by decide
-  omega
+  lia
 
 /-- The loop's words and carry word: `w + k·2^(64 i) = A·m + c` on the prefix. -/
 theorem mulLoop_value (A : List (BitVec 64)) (m c : BitVec 64) : ∀ i,
@@ -261,14 +261,14 @@ theorem mulLoop_value (A : List (BitVec 64)) (m c : BitVec 64) : ∀ i,
     generalize p / 2 ^ 64 = q at hdm ⊢
     generalize p % 2 ^ 64 = r at hdm ⊢
     have e1 : P * p = P * r + 2 ^ 64 * (P * q) := by
-      rw [← hdm, Nat.mul_add, Nat.mul_left_comm]; omega
+      rw [← hdm, Nat.mul_add, Nat.mul_left_comm]; lia
     have e2 : P * p = P * (x * M) + P * k := by rw [← hp, Nat.mul_add]
     have e3 : q * (P * 2 ^ 64) = 2 ^ 64 * (P * q) := by
       rw [Nat.mul_comm q, Nat.mul_assoc, Nat.mul_comm (2 ^ 64) q, ← Nat.mul_assoc, Nat.mul_comm (P * q)]
     have e4 : (A' + P * x) * M = A' * M + P * (x * M) := by rw [Nat.add_mul, Nat.mul_assoc]
     have e5 : k * P = P * k := Nat.mul_comm k P
     rw [e3, e4]
-    omega
+    lia
 
 /-! ## Word-wise bit operations -/
 
@@ -330,13 +330,13 @@ theorem land_take_min (A B : List (BitVec 64)) (n : Nat) (hn : n = min A.length 
     Nat.land (natOfWords A) (natOfWords B) = Nat.land (natOfWords (A.take n)) (natOfWords (B.take n)) := by
   rw [natOfWords_take_drop A n, natOfWords_take_drop B n]
   rcases Nat.le_total A.length B.length with h | h
-  · have hd : A.drop n = [] := List.drop_of_length_le (by omega)
+  · have hd : A.drop n = [] := List.drop_of_length_le (by lia)
     rw [hd, natOfWords_nil, Nat.mul_zero, Nat.add_zero]
     show Nat.bitwise and _ _ = Nat.bitwise and _ _
     conv => lhs; rw [← Nat.add_zero (natOfWords (A.take n)), ← Nat.mul_zero (2 ^ (64 * n))]
     rw [bitwise_split and rfl (natOfWords_take_lt A n) (natOfWords_take_lt B n)]
     rw [show Nat.bitwise and 0 (natOfWords (List.drop n B)) = 0 &&& natOfWords (List.drop n B) from rfl, Nat.zero_and, Nat.mul_zero, Nat.add_zero]
-  · have hd : B.drop n = [] := List.drop_of_length_le (by omega)
+  · have hd : B.drop n = [] := List.drop_of_length_le (by lia)
     rw [hd, natOfWords_nil, Nat.mul_zero, Nat.add_zero]
     show Nat.bitwise and _ _ = Nat.bitwise and _ _
     conv => lhs; arg 3; rw [← Nat.add_zero (natOfWords (B.take n)), ← Nat.mul_zero (2 ^ (64 * n))]

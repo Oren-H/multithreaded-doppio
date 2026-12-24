@@ -38,7 +38,7 @@ theorem pad_rd (x : BitVec 64) (v : BitVec 32) : BitVec.setWidth 32 (putW x 0 Wi
   rw [BitVec.toNat_setWidth, BitVec.toNat_append]
   have := v.isLt
   rw [Nat.shiftLeft_eq, Nat.mul_comm, ← Nat.two_pow_add_eq_or_of_lt this]
-  omega
+  lia
 
 omit [XHost] in
 theorem pad_val {x r : BitVec 64} {w : Nat} (h : r.toNat = w) (hw : w < 2 ^ 32) :
@@ -48,7 +48,7 @@ theorem pad_val {x r : BitVec 64} {w : Nat} (h : r.toNat = w) (hw : w < 2 ^ 32) 
 set_option maxHeartbeats 1600000 in
 theorem r_run {k : Nat} (hk : XInfixAt WmCode.code_wm_proj k) (np n mb ns nr npu : Nat) (hns : ns + 48 ≤ cStackSlack) (hnr : nr + 48 ≤ cStackSlack)
     (hnpu : npu + 48 ≤ cStackSlack) (y : KArgs (KView.withEnv W) PjA) (R : SepProp) (ra : Int64) (t : MachineData)
-    (hsb : (seenK W K C ns n).Meets 0 (Kraken.Labels.label! "kr_x_seen_by"))
+    (hsb : (seenK W K C ns n).Meets 0 (Kraken.Labels.label! "asks_seen_by"))
     (hrun : (wmRunC L W K C nr n mb).Meets 0 (Kraken.Labels.label! "wm_run"))
     (hput : (Whnf.putC (KView.withEnv W) (fun fe e => putUMF2 L fe e .whnf) npu).Meets 0 (Kraken.Labels.label! "kr_x_put"))
     (σ : RState) (x : KImg (KView.withEnv W)) (φ : Nat) :
@@ -73,12 +73,12 @@ theorem r_run {k : Nat} (hk : XInfixAt WmCode.code_wm_proj k) (np n mb ns nr npu
     refine ⟨⟨Spine.zext32 hF.rbx h32, hl⟩, ?_⟩
     show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.r12.toBitVec)).toNat = y.a.i % 2 ^ 32
     have := hF.r12
-    simp only [BitVec.toNat_setWidth]; omega
+    simp only [BitVec.toNat_setWidth]; lia
   case hrep => exact hS.rep
-  case hn => show φ ≤ fuelTop; omega
-  case htop => show φ ≤ fuelTop; omega
+  case hn => show φ ≤ fuelTop; lia
+  case htop => show φ ≤ fuelTop; lia
   case hlo => exact hF.lo
-  case hneed => show y.lo.toNat + ns + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show y.lo.toNat + ns + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hS.acc
   case hxacc => trivial
   case harea => exact harea
@@ -92,7 +92,7 @@ theorem r_run {k : Nat} (hk : XInfixAt WmCode.code_wm_proj k) (np n mb ns nr npu
     dsimp only at hm1 hrep1 hgeo1 hext1 hφ1 hpad1
     obtain ⟨hax1, hv1⟩ := hres1
     replace hax1 : s1.regs.rax.toBitVec.toNat = v1 := hax1
-    have hax1' : (BitVec.setWidth 32 s1.regs.rax.toBitVec).toNat = v1 := by rw [BitVec.toNat_setWidth, hax1]; omega
+    have hax1' : (BitVec.setWidth 32 s1.regs.rax.toBitVec).toNat = v1 := by rw [BitVec.toNat_setWidth, hax1]; lia
     simp only [KAt]
     xstep 2
     ·
@@ -119,10 +119,10 @@ theorem r_run {k : Nat} (hk : XInfixAt WmCode.code_wm_proj k) (np n mb ns nr npu
         · obtain ⟨nm, hnm⟩ := Option.isSome_iff_exists.1 hF.sn
           rw [ConLecheX86.Link.decodeN_ext (hS.ext.trans hext1) hnm]; rfl
       case hrep => exact hrep1
-      case hn => show φ1 ≤ mb; omega
-      case htop => show φ1 ≤ fuelTop; omega
+      case hn => show φ1 ≤ mb; lia
+      case htop => show φ1 ≤ fuelTop; lia
       case hlo => exact hF.lo
-      case hneed => show y.lo.toNat + nr + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+      case hneed => show y.lo.toNat + nr + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
       case hacc => exact hS.acc.of_geom hgeo1
       case hxacc => trivial
       case harea => exact harea
@@ -166,7 +166,7 @@ theorem r_run {k : Nat} (hk : XInfixAt WmCode.code_wm_proj k) (np n mb ns nr npu
         refine wpS_pad ?_
         intro pd
         have hwS : WrOK s.regs.rsp.toBitVec 8 := by
-          rw [show s.regs.rsp.toBitVec + 40#64 - BitVec.ofNat 64 40 = s.regs.rsp.toBitVec by bv_omega] at hsw
+          rw [show s.regs.rsp.toBitVec + 40#64 - BitVec.ofNat 64 40 = s.regs.rsp.toBitVec by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at hsw
           have := hsw.sub 0 8 (by decide); rwa [show s.regs.rsp.toBitVec + BitVec.ofNat 64 0 = s.regs.rsp.toBitVec from BitVec.add_zero _] at this
         xrun hk
         wcallK2 hput with (⟨y.S, y.B, y.fe, x2, σ2, φ2, y.e, y.lo, y.lim, ⟨y.a.pe, w⟩⟩ :
@@ -176,10 +176,10 @@ theorem r_run {k : Nat} (hk : XInfixAt WmCode.code_wm_proj k) (np n mb ns nr npu
         case h15 => exact h15
         case hregs => exact ⟨Spine.zext32 hF.rbx h32, rfl, Spine.zext32 hw2 hw32, hl1.ext hext2, hlw⟩
         case hrep => exact hrep2
-        case hn => show φ2 ≤ fuelTop; omega
-        case htop => show φ2 ≤ fuelTop; omega
+        case hn => show φ2 ≤ fuelTop; lia
+        case htop => show φ2 ≤ fuelTop; lia
         case hlo => exact hF.lo
-        case hneed => show y.lo.toNat + npu + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+        case hneed => show y.lo.toNat + npu + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
         case hacc => exact (hS.acc.of_geom hgeo1).of_geom hgeo2
         case hxacc => trivial
         case harea => exact harea

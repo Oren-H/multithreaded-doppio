@@ -193,7 +193,7 @@ theorem sa_ret {x : CArgs CvA} {R : SepProp} {ra : Int64} {t st : MachineData} {
       memRegion x.x.lo ((t.regs.rsp.toBitVec - 32#64).toNat - x.x.lo.toNat)) ∗ (PCells x.x f' ∗ x.a.L.cells) ∗ R)) :
     stdAxiomC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, ⟨false, by simp only [hb], by simpa [resB] using hres⟩⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 0 = t.regs.rsp.toBitVec by simp, memRegion_zero, emp_sepConj]
   simp only [stdAxiomC, pC, cvSig, MachineData.noMem]
   have hm2 : st.dmem ⊨ memRegion t.regs.rsp.toBitVec 8 ∗
@@ -215,7 +215,7 @@ theorem crec_acc {x : PArgs} {a : PinCrec.CrecA} {s' : MachineData} {f1 : Nat} {
   refine ⟨hpacc, trivial, ?_⟩
   show StackArea x.lo s'.regs.rsp.toBitVec
   rw [hrsp]
-  exact hsa.below (n := 32) (by omega)
+  exact hsa.below (n := 32) (by lia)
 
 omit [XHost] in
 /-- The name test that hits: the low word of the name register is the well-known name's handle. -/
@@ -300,11 +300,11 @@ theorem lps_halves {ws : List (BitVec 64)} {o : Nat} {l : List Handle}
   · have e := halves_getD ws o 0
     rw [Nat.add_zero] at e
     rw [e]; exact h0
-  · rw [show 2 * o + 1 + i = 2 * o + (i + 1) by omega, halves_getD]
+  · rw [show 2 * o + 1 + i = 2 * o + (i + 1) by lia, halves_getD]
     exact hi i hi'
   · rw [halves_length]
     unfold ConLecheX86.Prove.F1.Decl.lpsWords at hw
-    omega
+    lia
 
 omit [XHost] in
 /-- `env_find`'s answer register is 0: the model's `findN` finds nothing. -/
@@ -327,8 +327,8 @@ theorem find_some {st : Store} {V : EnvV} {env : Env} {n : Handle} {N : Name} {r
 theorem stk0 {r : BitVec 64} (h : WrOK (r - 32#64) (32 + 8)) : StackAt 0 r := by
   have e : r - BitVec.ofNat 64 0 = r := by simp
   refine ⟨?_, ?_⟩ <;> rw [e]
-  · exact RdOK.of_wr (h.within (by bv_omega))
-  · exact h.within (by bv_omega)
+  · exact RdOK.of_wr (h.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)))
+  · exact h.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
 
 set_option hygiene false in
 /-- The side goals of a call of `pin_crec_ok` from `std_axiom_ok`'s frame (three pushes; the call at `rsp - 24`): the

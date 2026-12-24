@@ -112,12 +112,12 @@ theorem wrOK_inside {a p : BitVec 64} {n k : Nat} (h : WrOK a n) (hin : ∀ x, I
   intro j hj
   have hx : InRegion p k (p + BitVec.ofNat 64 j) := by
     show (p + BitVec.ofNat 64 j - p).toNat < k
-    rw [BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; exact hj
+    rw [BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]; exact hj
   have hy := h _ (hin _ hx)
   have e : (a.toNat + (p + BitVec.ofNat 64 j - a).toNat) % 2 ^ 64 = (p.toNat + j) % 2 ^ 64 := by
     rw [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
     have := a.isLt; have := p.isLt
-    omega
+    lia
   rwa [e] at hy
 
 /-! ## The cells of the read-only parts -/
@@ -129,7 +129,7 @@ theorem supp_bytesRO {Q : BitVec 64 → HeapCell → Prop} : ∀ (bs : List (Bit
     rintro _ rfl
     exact ⟨fun x c hc => (by cases hc), fun x => rfl⟩
   | b :: bs, p, hq => by
-    refine ConLecheX86.F2.Walk.Support.supp_sepConj (P1 := pointsTo8RO p b) ?_ (supp_bytesRO bs (p + 1#64) fun x b' ⟨i, hi, hx⟩ => hq x b' ⟨i + 1, by rw [List.length_cons]; omega, ?_⟩)
+    refine ConLecheX86.F2.Walk.Support.supp_sepConj (P1 := pointsTo8RO p b) ?_ (supp_bytesRO bs (p + 1#64) fun x b' ⟨i, hi, hx⟩ => hq x b' ⟨i + 1, by rw [List.length_cons]; lia, ?_⟩)
     · rintro _ rfl
       refine ⟨fun x c hc => ?_, fun x => rfl⟩
       simp only [Heap.singletonRO] at hc
@@ -137,7 +137,7 @@ theorem supp_bytesRO {Q : BitVec 64 → HeapCell → Prop} : ∀ (bs : List (Bit
       · rename_i hx
         cases hc
         rw [hx]
-        exact hq p b ⟨0, by rw [List.length_cons]; omega, by rw [Nat.add_zero, Nat.mod_eq_of_lt p.isLt]⟩
+        exact hq p b ⟨0, by rw [List.length_cons]; lia, by rw [Nat.add_zero, Nat.mod_eq_of_lt p.isLt]⟩
       · cases hc
     · rw [hx, BitVec.toNat_add, Nat.mod_add_mod, show (1#64).toNat = 1 from rfl, Nat.add_assoc, Nat.add_comm 1 i]
 
@@ -152,7 +152,7 @@ theorem supp_imageFrom [Kraken.Labels] {Q : BitVec 64 → HeapCell → Prop} (ad
   | d :: ds, i0, hq => by
     refine ConLecheX86.F2.Walk.Support.supp_sepConj (P1 := pointsToBytesRO (addr i0).toBitVec (ConLecheX86.Check.dirImage d (addr i0))) (supp_bytesRO _ _ fun x b hx => hq 0 d rfl x b hx) ?_
     refine supp_imageFrom addr ds (i0 + 1) fun i d' hd x b hx => hq (i + 1) d' (by simpa using hd) x b ?_
-    rwa [show i0 + (i + 1) = i0 + 1 + i by omega]
+    rwa [show i0 + (i + 1) = i0 + 1 + i by lia]
 
 omit [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun] in
 /-- The cells of the read-only parts lie in the pin data and in the text's image. -/

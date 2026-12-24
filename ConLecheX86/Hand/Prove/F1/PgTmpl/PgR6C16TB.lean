@@ -43,7 +43,7 @@ def kindsL_r6 : List Nat := [1, 2, 9, 10, 11, 12, 13, 14, 17, 18, 19, 20, 21]
 theorem kinds_mem_r6 {k : Nat} (hk : IsObjKind k) : k ∈ kindsL_r6 := by
   unfold IsObjKind at hk
   simp only [kindsL_r6, List.mem_cons, List.not_mem_nil, or_false]
-  omega
+  lia
 
 /-- The words of LREC a row of value kind `vk` at word `o` reads (as `rowWords`). -/
 def rwds_r6 (vk o : Nat) : List Nat :=
@@ -63,15 +63,15 @@ theorem binfo_nostr_r6 {k j : Nat} (hk : IsObjKind k) (hj : j < nrows k) (hv : d
     ∀ j' < nrows k, drowVk k j' ≠ 4 := by
   have h7 := nrows_le_r6 hk
   intro j' hj'
-  exact ((tab_r6 k (kinds_mem_r6 hk)).2 j (List.mem_range.mpr (by omega)) hj).1 hv j'
-    (List.mem_range.mpr (by omega)) hj'
+  exact ((tab_r6 k (kinds_mem_r6 hk)).2 j (List.mem_range.mpr (by lia)) hj).1 hv j'
+    (List.mem_range.mpr (by lia)) hj'
 
 theorem hints_words_r6 {k j : Nat} (hk : IsObjKind k) (hj : j < nrows k) (hv : drowVk k j = 6) :
     ∀ j' < nrows k, j' ≠ j → 7 ∉ rowWords k j' ∧ 8 ∉ rowWords k j' := by
   have h7 := nrows_le_r6 hk
   intro j' hj' hne
-  exact ((tab_r6 k (kinds_mem_r6 hk)).2 j (List.mem_range.mpr (by omega)) hj).2 hv j'
-    (List.mem_range.mpr (by omega)) hj' hne
+  exact ((tab_r6 k (kinds_mem_r6 hk)).2 j (List.mem_range.mpr (by lia)) hj).2 hv j'
+    (List.mem_range.mpr (by lia)) hj' hne
 
 /-! ## RowAt / RowZero / OEnc kept -/
 
@@ -208,7 +208,7 @@ theorem wpS_slot_r6 {p : Program} {Q : MachineData → Prop} {E : Int64 → Mach
     (h : ∀ w0 w1 : BitVec 64, wpS p Q E s (Satisfies ((r ↦₆₄* [w0, w1]) ∗ F))) : wpS p Q E s (Satisfies M) := by
   intro m hm
   have h1 := Satisfies.mono hM hm
-  rw [show (16 : Nat) = 8 + 8 from rfl, memRegion_split r 8 8 (by omega), memRegion_eight, memRegion_eight] at h1
+  rw [show (16 : Nat) = 8 + 8 from rfl, memRegion_split r 8 8 (by lia), memRegion_eight, memRegion_eight] at h1
   simp only [sepExists_sepConj, sepConj_sepExists] at h1
   obtain ⟨hp, hh, hk⟩ := h1
   obtain ⟨v, hh⟩ := hh
@@ -220,7 +220,7 @@ theorem wpS_slot_r6 {p : Program} {Q : MachineData → Prop} {E : Int64 → Mach
 omit [XHost] in
 theorem words2_region_r6 (r a b : BitVec 64) : (r ↦₆₄* [a, b]) ⊢ memRegion r 16 := by
   rw [pointsToWords64_cons, pointsToWords64_cons, pointsToWords64_nil, sepConj_emp,
-    show (16 : Nat) = 8 + 8 from rfl, memRegion_split r 8 8 (by omega)]
+    show (16 : Nat) = 8 + 8 from rfl, memRegion_split r 8 8 (by lia)]
   exact sepConj_mono (pointsTo64_memRegion _ _) (pointsTo64_memRegion _ _)
 
 omit [XHost] in
@@ -290,8 +290,8 @@ theorem stk_call_r6 {dc : Nat} {r tr : BitVec 64} (hsp : tr = r + 72#64) (hstk :
     (hdc : dc + 88 < 2 ^ 64) : StackAt dc (r - 8) := by
   subst hsp
   have e : r - 8 - BitVec.ofNat 64 dc = r + 72#64 - BitVec.ofNat 64 (dc + 80) := by
-    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; bv_omega
-  refine ⟨hstk.1.within ?_, hstk.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> omega
+    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  refine ⟨hstk.1.within ?_, hstk.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> lia
 
 /-- The frame's 72 bytes at the cut's `rsp` are writable. -/
 theorem frame_wr_r6 {dc : Nat} {r tr : BitVec 64} (hsp : tr = r + 72#64) (hstk : StackAt (dc + 80) tr)
@@ -299,8 +299,8 @@ theorem frame_wr_r6 {dc : Nat} {r tr : BitVec 64} (hsp : tr = r + 72#64) (hstk :
   subst hsp
   refine hstk.2.within ?_
   have e : r - (r + 72#64 - BitVec.ofNat 64 (dc + 80)) = BitVec.ofNat 64 (dc + 8) := by
-    rw [BitVec.ofNat_add, BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; bv_omega
-  rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; omega
+    rw [BitVec.ofNat_add, BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]; lia
 
 omit [XHost] in
 theorem lineInv_drop_r6 {L : List (BitVec 8)} {i : Nat} (h : LineAt L) (hno : 0x0A#8 ∉ L.take i) :
@@ -313,9 +313,9 @@ theorem lineInv_drop_r6 {L : List (BitVec 8)} {i : Nat} (h : LineAt L) (hno : 0x
       exact ⟨eL, by rw [List.getElem?_take, if_pos hc, heL]⟩
     · exact hc
   refine ⟨⟨eL - i, ?_, ?_⟩, ?_⟩
-  · rw [List.getElem?_drop, show i + (eL - i) = eL by omega, heL]
-  · rw [List.length_drop]; omega
-  · rw [List.length_drop]; omega
+  · rw [List.getElem?_drop, show i + (eL - i) = eL by lia, heL]
+  · rw [List.length_drop]; lia
+  · rw [List.length_drop]; lia
 
 omit [XHost] in
 theorem lf_lt_r6 {L : List (BitVec 8)} {i : Nat} (h : LineAt L) (hno : 0x0A#8 ∉ L.take i) : i + 65 ≤ L.length := by
@@ -326,7 +326,7 @@ theorem lf_lt_r6 {L : List (BitVec 8)} {i : Nat} (h : LineAt L) (hno : 0x0A#8 �
       rw [List.mem_iff_getElem?]
       exact ⟨eL, by rw [List.getElem?_take, if_pos hc, heL]⟩
     · exact hc
-  omega
+  lia
 
 omit [XHost] in
 theorem addr_add_r6 (b : BitVec 64) (x c : Nat) :
@@ -395,8 +395,8 @@ theorem dm_row_r6 {o : OS} {j : Nat} {v : Json} {rv : RV} (hk : IsObjKind o.k) (
   obtain ⟨-, -, -, -, -, f, hf, hm, hfo⟩ := desc_row_pk hk hj
   obtain ⟨st', hr, hg, hfr⟩ := hfo v o.st rv hrv
   have h7 := nrows_le_r6 hk
-  have hj32 : 2 ^ j < 2 ^ 32 := Nat.pow_lt_pow_right (by decide) (by omega)
-  have hs32 : o.seen < 2 ^ 32 := Nat.lt_of_lt_of_le hs (Nat.pow_le_pow_right (by decide) (by omega))
+  have hj32 : 2 ^ j < 2 ^ 32 := Nat.pow_lt_pow_right (by decide) (by lia)
+  have hs32 : o.seen < 2 ^ 32 := Nat.lt_of_lt_of_le hs (Nat.pow_le_pow_right (by decide) (by lia))
   obtain ⟨ha, ho⟩ := u32_step_r6 hm hs32 hj32 hsj
   exact ⟨st', by rw [dm_step_pj hdm hf ha hr, ho], hg, hfr⟩
 
@@ -413,14 +413,14 @@ omit [XHost] in
 theorem lrec_mid_r6 (a : BitVec 64) (lr : List (BitVec 64)) (h : lr.length = 12) :
     (a ↦₆₄* lr) = (a ↦₆₄* lr.take 7) ∗ ((a + 56#64) ↦₆₄ wd lr 7) ∗ ((a + 64#64) ↦₆₄ wd lr 8) ∗
       ((a + 72#64) ↦₆₄* lr.drop 9) := by
-  rw [ConLecheX86.WordArrays.words_split a lr 7 (by omega), List.drop_eq_getElem_cons (show 8 < lr.length by omega),
+  rw [ConLecheX86.WordArrays.words_split a lr 7 (by lia), List.drop_eq_getElem_cons (show 8 < lr.length by lia),
     pointsToWords64_cons]
   have e1 : BitVec.ofNat 64 7 * 8#64 = 56#64 := by decide
   have e2 : a + 56#64 + 8#64 = a + 64#64 := by rw [BitVec.add_assoc]; rfl
   have e3 : a + 64#64 + 8#64 = a + 72#64 := by rw [BitVec.add_assoc]; rfl
   rw [e1, e2, e3]
   have e4 : lr[8] = wd lr 8 := by
-    simp only [wd, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show 8 < lr.length by omega),
+    simp only [wd, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show 8 < lr.length by lia),
       Option.getD_some]
   rw [e4]
 
@@ -428,8 +428,8 @@ omit [XHost] in
 theorem lrec_set1_r6 (a : BitVec 64) (lr : List (BitVec 64)) (h : lr.length = 12) (u : BitVec 64) :
     (a ↦₆₄* lr.set 7 u) = (a ↦₆₄* lr.take 7) ∗ ((a + 56#64) ↦₆₄ u) ∗ ((a + 64#64) ↦₆₄ wd lr 8) ∗
       ((a + 72#64) ↦₆₄* lr.drop 9) := by
-  rw [lrec_mid_r6 a _ (by simp only [List.length_set]; exact h), List.take_set_of_le (by omega),
-    List.drop_set_of_lt (by omega), wd_set_eq_r6 (by omega), wd_set_ne_r6 (by decide)]
+  rw [lrec_mid_r6 a _ (by simp only [List.length_set]; exact h), List.take_set_of_le (by lia),
+    List.drop_set_of_lt (by lia), wd_set_eq_r6 (by lia), wd_set_ne_r6 (by decide)]
 
 omit [XHost] in
 theorem lrec_set1n_r6 (S : BitVec 64) (lr : List (BitVec 64)) (h : lr.length = 12) (u : BitVec 64) :

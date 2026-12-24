@@ -93,7 +93,7 @@ theorem appArgsP_length {st : Store} (hwf : st.WF) (h : Handle) (hl : LiveX st h
     rw [appArgsP_app hv (lt3 hf3), List.length_append, List.length_singleton]
     have := appArgsP_length hwf f hf
     have h3 := lt3 hf3
-    omega
+    lia
   | _ =>
     rw [appArgsP_not (by intro f a h; cases h.symm.trans hv)]
     exact Nat.zero_le _
@@ -125,7 +125,7 @@ theorem numArgsS_eq {st : Store} (hwf : st.WF) (h : Handle) (hl : LiveX st h) (n
     rw [Red.numArgsS.eq_1, hv, appArgsP_app hv (lt3 hf3)]
     simp only [lt3 hf3, ↓reduceIte]
     rw [numArgsS_eq hwf f hf (n + 1), List.length_append, List.length_singleton]
-    congr 1; omega
+    congr 1; lia
   | _ =>
     rw [Red.numArgsS.eq_1, hv, appArgsP_not (by intro f a h; cases h.symm.trans hv)]
     simp

@@ -108,7 +108,7 @@ theorem contains_one (k : WkN) (N : Name) : ([k].map WkN.name).contains N = (N =
 theorem flagNumW_flagWord (f : Nat) (_hf : f < 256) : flagNumW (BitVec.ofNat 64 (f * 2 ^ 32)) = f % 32 := by
   unfold flagNumW
   rw [BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! ## The operation of a name, from M6's `wkFlag` -/
 
@@ -182,7 +182,7 @@ theorem flagOf_op (N : Name) (op : ConLeche.Cached.NatBinOp) :
       exact List.find?_eq_none.mp hk' k (wkN_mem_all k) (beq_iff_eq.mpr (beq_iff_eq.mp hb).symm)
     have hnone : natOpOfName N = none := by simp [natOpOfName, hne]
     rw [hnone]
-    exact iff_of_false (by simp) (by show ¬ (0 = op.ctorIdx + 9); omega)
+    exact iff_of_false (by simp) (by show ¬ (0 = op.ctorIdx + 9); lia)
 
 /-! ## The theorem -/
 
@@ -190,7 +190,7 @@ theorem flagOf_op (N : Name) (op : ConLeche.Cached.NatBinOp) :
 theorem fld_flagWord (f : Nat) (_hf : f < 256) : fld (BitVec.ofNat 64 (f * 2 ^ 32)) 0 32 = 0 := by
   unfold fld
   rw [BitVec.toNat_ofNat]
-  omega
+  lia
 
 end ConLecheX86.Prove.View.InitEnv
 

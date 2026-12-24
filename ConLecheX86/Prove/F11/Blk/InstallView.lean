@@ -58,7 +58,7 @@ theorem findV_after {st : Store} {E : EnvT} {wk : Wk} {cs : List CInfoH} (Q : Li
     rw [instAll_declOf_mem wk cs (st, E) hfr.nodup i c (by rw [← hci]; exact List.getElem?_eq_getElem hi),
       envAfter_consts]
     dsimp only
-    rw [Array.getElem?_append_right (by omega)]
+    rw [Array.getElem?_append_right (by lia)]
     simp only [Nat.add_sub_cancel_left, List.getElem?_toArray]
     rw [List.getElem?_eq_getElem hi, hci]
   · have hn' : ∀ c ∈ cs, c.cv.name ≠ n := fun c hc e => hn ⟨c, hc, e⟩

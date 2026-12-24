@@ -147,9 +147,9 @@ theorem instRevGo_stable {As : Array Expr} {args : Array Handle} {n : Nat} (hn :
       cases hrun; rfl
     rw [if_neg hb] at hrun ⊢
     by_cases hj : i - d < k
-    · have hlt : i - d < n ∧ n ≤ args.size := ⟨by omega, hn⟩
+    · have hlt : i - d < n ∧ n ≤ args.size := ⟨by lia, hn⟩
       rw [dif_pos hj, dif_pos hlt] at hrun ⊢
-      have hw := hi.args.2 (n - 1 - (i - d)) (by omega) (by omega)
+      have hw := hi.args.2 (n - 1 - (i - d)) (by lia) (by lia)
       rw [lbrCut_ext hx hw d]
       split at hrun
       · rename_i hc
@@ -161,7 +161,7 @@ theorem instRevGo_stable {As : Array Expr} {args : Array Handle} {n : Nat} (hn :
         · cases hrun
         · rename_i r₁ s₁ hr₁
           cases hrun
-          have hst := ihk (i - d) hj (by omega) _ d { s with memo := {} } _ _ _
+          have hst := ihk (i - d) hj (by lia) _ d { s with memo := {} } _ _ _
             ⟨hi.wf, hi.args, MemoOK.empty _ _⟩ hw hr₁ { t with memo := {} } hwt hxt
           simp only [hst]
     · rw [dif_neg hj] at hrun ⊢

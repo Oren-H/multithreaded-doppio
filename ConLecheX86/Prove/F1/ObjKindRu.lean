@@ -20,7 +20,7 @@ theorem ruP_step {c : Cells} {o : Nat} : ∀ (s : Nat) (st : (kindOf 4).σ) (j :
   intro s st j v f st' hp hj hf hfree hv hr
   have hA : areaOf 4 c = c.RA := rfl
   have hj' : j < 3 := hj
-  obtain rfl | rfl | rfl : j = 0 ∨ j = 1 ∨ j = 2 := by omega
+  obtain rfl | rfl | rfl : j = 0 ∨ j = 1 ∨ j = 2 := by lia
   · rw [show keyOf 4 0 = .kCtor by decide] at hf
     cases hf
     obtain ⟨n, rfl, hw⟩ := valAt1 rfl hv

@@ -27,13 +27,13 @@ theorem pi_words {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h d 
 
 /-- One binder off. -/
 theorem peel_pi {st : Store} {h d a : Handle} {m : Nat} (hv : st.viewE? h = some (.forallE d a)) (hm : 1 ≤ m) : Red.peelPisS st m h = Red.peelPisS st (m - 1) a := by
-  obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
+  obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by lia⟩
   rw [Red.peelPisS, hv]; rfl
 
 /-- No binder. -/
 theorem peel_other {st : Store} {h : Handle} {v : NodeE} {m : Nat} (hv : st.viewE? h = some v) (hn : ∀ d a, v ≠ .forallE d a) (hm : 1 ≤ m) :
     Red.peelPisS st m h = none := by
-  obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
+  obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by lia⟩
   rw [Red.peelPisS, hv]
   cases v <;> first | rfl | exact absurd rfl (hn _ _)
 
@@ -57,7 +57,7 @@ theorem r_pt {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0)
   have hok := ho.fway.rep.1
   obtain ⟨-, -, -, hty, hty32⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.App.live_facts hok hlt
   obtain ⟨vt, hvt⟩ := Option.isSome_iff_exists.mp hlt
-  have hdn : s.regs.rdx.toBitVec.toNat = ty := by rw [hdx, BitVec.toNat_ofNat]; omega
+  have hdn : s.regs.rdx.toBitVec.toNat = ty := by rw [hdx, BitVec.toNat_ofNat]; lia
   have hdl : s.regs.rdx.toBitVec.toNat < g'.x.img.us.length := by rw [hdn]; exact hty
   have hwc : g'.w.c = BitVec.ofNat 64 g'.s.c := (ho.hw.c (by simp)).elim id (fun e => absurd e.1 (by simp [Lab.looseC]))
   obtain ⟨hc1, hc2, hc3⟩ := cnt_sub hwc ho.c
@@ -79,27 +79,27 @@ theorem r_pt {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0)
       have hne : k ≠ 1 := by rintro rfl; rw [hr8] at h2; exact absurd h2 (by decide)
       xcut (.pt g' z e acc j r (k - 1) a)
       case pre =>
-        refine ⟨ho.at' ?_ ⟨rfl, rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl⟩, hdi, hsi, ?_, ?_, hax, hargs, hlz, hla, by omega, by omega, hr1, hr32, hjr⟩
+        refine ⟨ho.at' ?_ ⟨rfl, rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl⟩, hdi, hsi, ?_, ?_, hax, hargs, hlz, hla, by lia, by lia, hr1, hr32, hjr⟩
         · dsimp only; rw [peel_pi hvt hk1]
         · show BitVec.setWidth 64 (g'.x.img.us.getD (s.regs.rdx.toBitVec.toNat + 2) 0#32) = BitVec.ofNat 64 a
           rw [hdn, hw2]; exact zx ha32
         · show s.regs.r8.toBitVec - 1#64 = BitVec.ofNat 64 (k - 1)
           rw [hr8]; apply BitVec.eq_of_toNat_eq
-          simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+          simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
       case mem => simp only [Mem, ConLecheX86.F2.Prove.F7.Infer.Body.App.KCells_eq, HwC]; rw [← h15]; exact hm
-      case meas => omega
+      case meas => lia
     case ht =>
       rename_i h1 h2 h3
       have hm0 : k = 1 := by
         have := congrArg BitVec.toNat h2
-        rw [hr8, BitVec.toNat_ofNat] at this; simp only [BitVec.toNat_ofNat] at this; omega
+        rw [hr8, BitVec.toNat_ofNat] at this; simp only [BitVec.toNat_ofNat] at this; lia
       subst hm0
       have hc0 : g'.s.c ≠ 0 := fun e => by rw [hc1.2 e] at h3; exact absurd h3 (by decide)
-      have hjl : j < acc.length := by omega
+      have hjl : j < acc.length := by lia
       have hpl : (Red.peelPisS g'.σ.store 1 ty).isSome := by rw [peel_pi hvt (Nat.le_refl _)]; rfl
       xcut (.pa ⟨{ g'.s with c := g'.s.c - 1 }, g'.σ, g'.x, g'.φ, { g'.w with c := g'.w.c - 1#64 }⟩ e (acc[j]'hjl) z r acc)
       case pre =>
-        refine ⟨?_, hdi, hsi, hax, hr1, hr32, hlz, hargs, by omega, ?_⟩
+        refine ⟨?_, hdi, hsi, hax, hr1, hr32, hlz, hargs, by lia, ?_⟩
         · exact
             { fway := ho.fway.next (s' := { g'.s with c := g'.s.c - 1 }) (w' := { g'.w with c := g'.w.c - 1#64 }) (by
                 dsimp only
@@ -108,14 +108,14 @@ theorem r_pt {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0)
               hw := { ho.hw.to (l' := .disp) (s' := g'.s) (by simp) (by simp [Lab.looseC]) (by simp) (by simp) ⟨rfl, rfl, rfl, rfl, rfl⟩ with
                 c := fun _ => .inl (hc3 hc0) }
               wf := ho.wf, c := Nat.le_trans (Nat.sub_le _ _) ho.c, env := ho.env, note := ho.note }
-        · rw [show acc.length - r = j by omega]; exact List.getElem?_eq_getElem hjl
+        · rw [show acc.length - r = j by lia]; exact List.getElem?_eq_getElem hjl
       case mem => simp only [Mem, ConLecheX86.F2.Prove.F7.Infer.Body.App.KCells_eq, HwC]; rw [← h15]; xsep hm
-      case meas => omega
+      case meas => lia
     case pos.h.hf.h.h.hf.h.hf =>
       rename_i h1 h2 h3
       have hm0 : k = 1 := by
         have := congrArg BitVec.toNat h2
-        rw [hr8, BitVec.toNat_ofNat] at this; simp only [BitVec.toNat_ofNat] at this; omega
+        rw [hr8, BitVec.toNat_ofNat] at this; simp only [BitVec.toNat_ofNat] at this; lia
       subst hm0
       have hc0 : g'.s.c = 0 := hc1.1 h3
       have hpl : (Red.peelPisS g'.σ.store 1 ty).isSome := by rw [peel_pi hvt (Nat.le_refl _)]; rfl
@@ -134,7 +134,7 @@ theorem r_pt {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0)
       case pre =>
         exact ho.at' (by dsimp only; rw [peel_other hvt (fun d a e => hpi ⟨d, a, e⟩) hk1]; rfl) ⟨rfl, rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl⟩
       case mem => simp only [Mem, ConLecheX86.F2.Prove.F7.Infer.Body.App.KCells_eq, HwC]; rw [← h15]; exact hm
-      case meas => omega
+      case meas => lia
     case neg.h.hf =>
       rename_i h1
       have ht := ConLecheX86.F2.Prove.F7.ReduceProj.tag8_is hok.arena hvt (c := 7) (by decide) (by rw [← hdn]; exact h1)

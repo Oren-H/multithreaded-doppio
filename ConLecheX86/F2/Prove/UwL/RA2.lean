@@ -29,8 +29,8 @@ theorem r_wback (hk : XInfixAt Code.code k) (hL : Laws W E) (hC : Callees W E nc
   have hnu := hF.nu
   have hneed := hF.need
   have hrl := t.regs.rsp.toBitVec.isLt
-  have hrb : s.regs.rsp.toBitVec + 1104#64 = t.regs.rsp.toBitVec - 40#64 := by rw [hrsp]; bv_omega
-  have h1104 : x.lo.toNat + 1104 ≤ (s.regs.rsp.toBitVec + 1104#64).toNat := by rw [hrb]; bv_omega
+  have hrb : s.regs.rsp.toBitVec + 1104#64 = t.regs.rsp.toBitVec - 40#64 := by rw [hrsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have h1104 : x.lo.toNat + 1104 ≤ (s.regs.rsp.toBitVec + 1104#64).toNat := by rw [hrb]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   xrun hk
   xcut (.sl x.a.i 0)
   · exact ⟨hW.regs rfl rfl hW.df, ⟨hrb, hrbx⟩, hr10, hNR, ConLecheX86.Prove.F7.UnfoldDef.zext32 hrbx hF.e32, by trivial, ⟨rfl, rfl⟩, happ⟩
@@ -39,7 +39,7 @@ theorem r_wback (hk : XInfixAt Code.code k) (hL : Laws W E) (hC : Callees W E nc
     xnormt
     simp only [MemW, Knot, g0, List.length_nil, List.map_nil, ConLecheX86.Prove.Store.pointsToWords32_nil, emp_sepConj, Nat.mul_zero, Nat.sub_zero] at hm
     xsep hm
-  · have := hF.e32; omega
+  · have := hF.e32; lia
 
 set_option maxHeartbeats 4000000 in
 /-- The counting walk: two applications a turn. -/
@@ -57,7 +57,7 @@ theorem r_sl (hk : XInfixAt Code.code k) (hL : Laws W E) (hC : Callees W E nc nd
     rw [← hnum] at hkk
     have := numArgsS_le2 (x.a.i + 1) (Nat.lt_succ_self _) hkk
     have := hF.e32
-    omega
+    lia
   obtain ⟨-, ⟨hu1, hu2⟩, h1, h2, h32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hok hv
   obtain ⟨hf, ha, hlf, -⟩ := ConLecheX86.F2.Prove.F5.Spine.app_kids hok.wf hv
   obtain ⟨vf, hvf⟩ := Option.isSome_iff_exists.mp hlf
@@ -90,22 +90,22 @@ theorem r_sl (hk : XInfixAt Code.code k) (hL : Laws W E) (hC : Callees W E nc nd
       obtain ⟨f'', a'', rfl⟩ := ConLecheX86.F2.Prove.F5.Spine.app_of_tag htagf' hb'
       xcut (.sl f' (j + 2))
       · refine ⟨hW.regs rfl rfl hW.df, ⟨hrsp, hrbx⟩, hr10, hNR, hf'v, ?_, ⟨hnum2, hfn2⟩, f'', a'', hvf'⟩
-        rw [BitVec.toNat_add, hr12, BitVec.toNat_ofNat]; omega
+        rw [BitVec.toNat_add, hr12, BitVec.toNat_ofNat]; lia
       · simp only [MemA, Knot, g0, KCells, StoreCells2]
         rw [← h15]
         xsep hm
-      · simp only [Handle] at *; omega
+      · simp only [Handle] at *; lia
     · have hb' := ‹(BitVec.setWidth 8 _ == 5#8) = false›
       rw [hf'v] at hb'
       have hna' := ConLecheX86.F2.Prove.F5.Spine.not_app_of_tag htagf' hb'
       xcut (.sldone f' (j + 2))
       · refine ⟨hW.regs rfl rfl hW.df, ⟨hrsp, hrbx⟩, hr10, hNR, hf'v, ?_,
           by rw [hnum2, ConLecheX86.F2.Prove.F5.Spine.numArgsS_other hvf' hna'], by rw [hfn2, ConLecheX86.F2.Prove.F5.Spine.appFnS_other hvf' hna']⟩
-        rw [BitVec.toNat_add, hr12, BitVec.toNat_ofNat]; omega
+        rw [BitVec.toNat_add, hr12, BitVec.toNat_ofNat]; lia
       · simp only [MemA, Knot, g0, KCells, StoreCells2]
         rw [← h15]
         xsep hm
-      · omega
+      · lia
   ·
     have hb := ‹(BitVec.setWidth 8 _ == 5#8) = false›
     rw [hfv] at hb
@@ -114,11 +114,11 @@ theorem r_sl (hk : XInfixAt Code.code k) (hL : Laws W E) (hC : Callees W E nc nd
     · refine ⟨hW.regs rfl rfl hW.df, ⟨hrsp, hrbx⟩, hr10, hNR, hfv, ?_,
         by rw [hnum, ConLecheX86.F2.Prove.F5.Spine.numArgsS_app hv hf, ConLecheX86.F2.Prove.F5.Spine.numArgsS_other hvf hna],
         by rw [hfn, ConLecheX86.F2.Prove.F5.Spine.appFnS_app hv hf, ConLecheX86.F2.Prove.F5.Spine.appFnS_other hvf hna]⟩
-      rw [BitVec.toNat_add, hr12, BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_add, hr12, BitVec.toNat_ofNat]; lia
     · simp only [MemA, Knot, g0, KCells, StoreCells2]
       rw [← h15]
       xsep hm
-    · omega
+    · lia
 
 set_option maxHeartbeats 4000000 in
 /-- The end of the count: the head is a constant; its name's link word says whether `env_find` is asked. -/

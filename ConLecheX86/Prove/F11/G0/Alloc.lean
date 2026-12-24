@@ -44,7 +44,7 @@ theorem alloc_ret {x : AllocArgs} {R : SepProp} {ra : Int64} {t st : MachineData
         memRegion x.top (round8 t.regs.rdi.toBitVec.toNat)) ∗ R)) :
     ibAllocC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hax, hdi⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [ibAllocC, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   refine SepProp.Satisfies.mono
     (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.sepConj_mono_left ?_)) hm
@@ -66,25 +66,25 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : AllocArgs) (R : SepProp) (
     obtain ⟨hle1, hle2, halt, hall⟩ := hok
     have hlim := x.lim.isLt
     have hsub : (x.lim - x.top).toNat = x.lim.toNat - x.top.toNat := by
-      rw [BitVec.toNat_sub]; omega
+      rw [BitVec.toNat_sub]; lia
     have hn : s.regs.rdi.toBitVec.toNat ≤ x.lim.toNat - x.top.toNat := by
-      simp only [BitVec.ult, decide_eq_false_iff_not, hsub] at hnot; omega
+      simp only [BitVec.ult, decide_eq_false_iff_not, hsub] at hnot; lia
     have h7 : (s.regs.rdi.toBitVec + 7#64).toNat = s.regs.rdi.toBitVec.toNat + 7 := by
-      rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
     have hr8 : (s.regs.rdi.toBitVec + 7#64 &&& 18446744073709551608#64) =
         BitVec.ofNat 64 (round8 s.regs.rdi.toBitVec.toNat) := by
       apply BitVec.eq_of_toNat_eq
-      rw [and_m8_toNat, h7, BitVec.toNat_ofNat]; unfold round8; omega
-    have hr8le : round8 s.regs.rdi.toBitVec.toNat ≤ x.lim.toNat - x.top.toNat := by unfold round8; omega
+      rw [and_m8_toNat, h7, BitVec.toNat_ofNat]; unfold round8; lia
+    have hr8le : round8 s.regs.rdi.toBitVec.toNat ≤ x.lim.toNat - x.top.toNat := by unfold round8; lia
     have htop8 : (x.top + BitVec.ofNat 64 (round8 s.regs.rdi.toBitVec.toNat)).toNat =
         x.top.toNat + round8 s.regs.rdi.toBitVec.toNat := by
-      rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
     have hreg : memRegion x.top (x.lim.toNat - x.top.toNat) =
         memRegion x.top (round8 s.regs.rdi.toBitVec.toNat) ∗
           memRegion (x.top + BitVec.ofNat 64 (round8 s.regs.rdi.toBitVec.toNat))
             (x.lim.toNat - (x.top + BitVec.ofNat 64 (round8 s.regs.rdi.toBitVec.toNat)).toNat) := by
-      rw [htop8, ← memRegion_split _ _ _ (by omega)]
-      congr 1; omega
+      rw [htop8, ← memRegion_split _ _ _ (by lia)]
+      congr 1; lia
     xend
     rw [hr8, hreg] at hm
     refine alloc_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf ⟨hbx, hbp, h12, h13, h14, h15⟩
@@ -98,7 +98,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : AllocArgs) (R : SepProp) (
 theorem ib_alloc_meets_code {k : Nat} (hk : XInfixAt code k) :
     ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, rfl, hargs, hacc,

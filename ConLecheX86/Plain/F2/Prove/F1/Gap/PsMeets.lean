@@ -107,16 +107,16 @@ theorem region_mono {ι : Type} {C : Cuts ι} {post post' : MachineState → Pro
 
 /-- The entry's cut inside the loop's table: it is not entered again. -/
 theorem entry_in {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat) (x : LsArgsG V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData)
-    (hPart14 : RdLoopAcc t.regs.r14.toBitVec) :
+    (hPart14 : RdLoopAcc t.regs.r14.toBitVec) (hx0 : x.q.ids.xl ≤ x.p.exprs.size) :
     (cuts lgList room dc (gapArgs false x) (LpFr t.regs.r14.toBitVec R) ra t).Region
       ((psLinesG V (withTab W) room).Outcome (dc + 80) x (LpFr t.regs.r14.toBitVec R) ra t) .entry := by
   intro s hpre m hm
   obtain ⟨e1, e2, e3, e4, e5, ⟨a1, a2, a3, a4⟩, e7, e8, e9⟩ := hpre
   have h := r_entryG (V := V) (W := W) (z := gapWord false) (cs := x.k.cs) hk lgList room dc (gapArgs false x) R ra t hPart14
     (T := (cuts lgList room dc (gapArgs false x) (LpFr t.regs.r14.toBitVec R) ra t).Tgt
-      ((psLinesG V (withTab W) room).Outcome (dc + 80) x (LpFr t.regs.r14.toBitVec R) ra t) (10 * x.ls.length + 1020)) (fun _ => a4)
+      ((psLinesG V (withTab W) room).Outcome (dc + 80) x (LpFr t.regs.r14.toBitVec R) ra t) (10 * x.ls.length + 1020)) (fun _ => a4) (fun _ => hx0)
     (fun _ g s' h1 h2 hm' => Runs.done (Or.inr ⟨.next 0 x.p (gapImg x.k.F x.q) g, rfl, ⟨⟨h1, h2⟩, hm'⟩, by
-      show 10 * (x.ls.length - 0) + 1009 < 10 * x.ls.length + 1020; omega⟩)) (fun h => absurd rfl h)
+      show 10 * (x.ls.length - 0) + 1009 < 10 * x.ls.length + 1020; lia⟩)) (fun h => absurd rfl h)
   exact runs_trans ((encutsG room dc (gapArgs false x) (RdKt t.regs.r14.toBitVec ∗ R) ra t).runs_label (fun | .entry => h) .entry rfl ⟨e1, e2, e3, e4, e5, ⟨a1, a2, a3⟩, e7, e8, e9⟩
     (Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono (lpInv_raw _) (sepConj_mono_left (kt_raw _)))))) hm)) fun _ h => h
 
@@ -135,7 +135,7 @@ theorem psLinesG_meets_code {k k' : Nat} (hk : XInfixAt code k) (hloop : ∀ cs,
     (hmc : (ConLecheX86.F2.Prove.Store.mkConstVRC V).Meets dc (Kraken.Labels.label! "st_mk_const")) :
     (psLinesG V (withTab (withLoop W)) room).Meets (dc + 80) (Kraken.Labels.label! "ps_plain") := by
   intro y R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   have hLG : LGKeep lgList := fun hp hs => lgList_keep hp hs
   have hWN' : ∀ cs, NameKeep (farView (gapWord false) cs W) := fun _ _ _ _ _ _ h1 h2 => ⟨hWN h1.1 h2, h1.2⟩
@@ -155,12 +155,15 @@ theorem psLinesG_meets_code {k k' : Nat} (hk : XInfixAt code k) (hloop : ∀ cs,
       exact ⟨h0.dense.1, hok'.2.1, hok'.2.2.1, (FarOK.free h1).2.2⟩)
     (fun hz => by
       have hb : x.k.g = false := by cases hb : x.k.g with | false => rfl | true => rw [hb] at hz; exact absurd hz (by decide)
+      exact x.x0 hb)
+    (fun hz => by
+      have hb : x.k.g = false := by cases hb : x.k.g with | false => rfl | true => rw [hb] at hz; exact absurd hz (by decide)
       have h0 := hok'.1
       have h1 := hok'.2.2.2
       rw [hb] at h0 h1 ⊢
       have hx : DenseAt x.p x.k.m := by rw [(FarOK.free h1).1]; exact h0.denseAt
       have hreg : ∀ i, (cuts lgList room dc (gapArgs false x) R' ra t).Region ((psLinesG V (withTab W) room).Outcome (dc + 80) x R' ra t) i := fun
-          | .entry => entry_in hk room dc x R ra t hPart14
+          | .entry => entry_in hk room dc x R ra t hPart14 (x.x0 hb)
           | .next j p q g => region_mono (r_next hk room dc _ R' ra t j p q g) fun _ h => outcome_gap hx hcR h
           | .gen j p q g => r_genG hk room dc hLG hpg x hx hcR hli R' ra t (gaps_stands hk hg) j p q g
           | .app j p q g => region_mono (r_app hk (hloop _) lgList hLG room dc hV hmka hmkl hmkp _ R ra t hPart14 j p q g) fun _ h => outcome_gap hx hcR h
@@ -179,7 +182,7 @@ theorem psLinesG_meets_code {k k' : Nat} (hk : XInfixAt code k) (hloop : ∀ cs,
     (fun _ g s' h1 h2 hm' => by
       obtain ⟨b1, b2, b3, b4, b5, b6, b7⟩ := h1
       refine gaps_stands (V := V) (W := W) hk hg room dc hpg x R' ra t 0 (x.p, x.k) x.q g s' ⟨b1, b2, b3, b4, b5, b6, ?_, Nat.zero_le _, rfl, hok', ⟨hacc', hcR, hFa⟩, Grow2.refl _,
-        W.keep_refl _, ConLecheX86.Prove.Twin.IdKeep.refl' _, .refl _, a3, g1, hstk, hdc, h2, hli⟩ hm'
+        W.keep_refl _, ConLecheX86.Prove.Twin.IdKeepW.refl' _, .refl _, a3, g1, hstk, hdc, h2, hli⟩ hm'
       rw [b7, off_zero]; exact (BitVec.add_zero _).symm)
   refine runs_trans ((encutsG room dc (gapArgs x.k.g x) (RdKt t.regs.r14.toBitVec ∗ R) ra t).runs_label (fun | .entry => hen) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, ⟨a1, a2, a3⟩, ⟨g1, g2, m1, m2, m3, ⟨m4, hFa⟩, m5⟩, hstk, hdc⟩ ?_)

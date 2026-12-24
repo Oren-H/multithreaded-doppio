@@ -34,7 +34,7 @@ theorem findH_of_ne (hr : EnvRep st (EnvV.ofT E wk) img e) {h : Handle} (hn : Is
     have hl : e.off.length = E.consts.size := hr.off_len
     have hlt : k < E.consts.size := by
       have := (List.getElem?_eq_some_iff.mp ho).1
-      omega
+      lia
     have hc : E.consts[k]? = some E.consts[k] := by simp [hlt]
     refine ⟨k, E.consts[k], rfl, hc, ho, ?_, hr.crec k _ _ hc ho⟩
     unfold EnvT.findH
@@ -74,7 +74,7 @@ theorem isCtorH_of_zero (hr : EnvRep st (EnvV.ofT E wk) img e) {h : Handle} (hn 
 theorem crec_at (hr : EnvRep st (EnvV.ofT E wk) img e) {i : Nat} (hi : i < E.consts.size) :
     e.off[i]? = some (startOf e i) ∧ CRecOK e.ews e.et (startOf e i) E.consts[i] := by
   have hl : e.off.length = E.consts.size := hr.off_len
-  have hi' : i < e.off.length := by omega
+  have hi' : i < e.off.length := by lia
   have ho : e.off[i]? = some e.off[i] := by simp [hi']
   have hs : startOf e i = e.off[i] := by simp [startOf, ho]
   rw [hs]
@@ -88,7 +88,7 @@ theorem startOf_succ (hr : EnvRep st (EnvV.ofT E wk) img e) {i : Nat} (hi : i < 
 theorem startOf_size (hr : EnvRep st (EnvV.ofT E wk) img e) : startOf e E.consts.size = e.et := by
   have hl : e.off.length = E.consts.size := hr.off_len
   unfold startOf
-  rw [List.getElem?_eq_none (by omega)]
+  rw [List.getElem?_eq_none (by lia)]
   rfl
 
 /-- Every CREC starts below `et` (so the walk's end test tells the last one). -/
@@ -101,7 +101,7 @@ theorem startOf_le (hr : EnvRep st (EnvV.ofT E wk) img e) {i : Nat} (hi : i ≤ 
     startOf e i ≤ e.et := by
   rcases Nat.lt_or_eq_of_le hi with h | h
   · have := startOf_lt hr h
-    omega
+    lia
   · subst h
     rw [startOf_size hr]
     exact Nat.le_refl _
@@ -140,7 +140,7 @@ theorem tabOk_of_tab (hr : EnvRep st (EnvV.ofT E wk) img e) (hd : (E.decode st).
   refine ⟨?_, hisN, ?_⟩
   · have := hr.tables_in i E.consts[i] (startOf e i) (by simp [EnvV.ofT, hi]) ho hk h5
     unfold tableWords at this
-    omega
+    lia
   · simp only [tabOk, htk]
     exact declared_eq hr hisN
 

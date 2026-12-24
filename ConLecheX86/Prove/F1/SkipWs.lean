@@ -51,21 +51,21 @@ theorem dropWhile_ws {l r : List UInt8} (h : ∀ c ∈ l, ConLeche.Json.isWs c =
     exact ih (fun c hc => h c (by simp [hc]))
 
 theorem not_lf_take {L : List (BitVec 8)} {k : Nat} (hk : k ≤ L.length)
-    (hws : ∀ j (hj : j < k), IsWsB (L[j]'(by omega))) : 0x0A#8 ∉ L.take k := by
+    (hws : ∀ j (hj : j < k), IsWsB (L[j]'(by lia))) : 0x0A#8 ∉ L.take k := by
   intro hm
   obtain ⟨j, hj, he⟩ := List.getElem_of_mem hm
   simp only [List.length_take] at hj
   rw [List.getElem_take] at he
-  exact ws_ne_lf (hws j (by omega)) he
+  exact ws_ne_lf (hws j (by lia)) he
 
 theorem ws_res {x : LineArgs} {k : Nat} (hk : k < x.L.length)
-    (hws : ∀ j (hj : j < k), IsWsB (x.L[j]'(by omega))) (hnot : ¬ IsWsB x.L[k]) :
+    (hws : ∀ j (hj : j < k), IsWsB (x.L[j]'(by lia))) (hnot : ¬ IsWsB x.L[k]) :
     WsRes x (BitVec.ofNat 64 (x.L[k]).toNat) (x.p + BitVec.ofNat 64 k) := by
-  refine ⟨k, hk, rfl, rfl, not_lf_take (by omega) hws, ?_⟩
-  have hnl : ∀ j (hj : j < k), x.L[j]'(by omega) ≠ 0x0A#8 := fun j hj => ws_ne_lf (hws j hj)
-  have hl := line_drop (L := x.L) (k := k) (by omega) hnl
+  refine ⟨k, hk, rfl, rfl, not_lf_take (by lia) hws, ?_⟩
+  have hnl : ∀ j (hj : j < k), x.L[j]'(by lia) ≠ 0x0A#8 := fun j hj => ws_ne_lf (hws j hj)
+  have hl := line_drop (L := x.L) (k := k) (by lia) hnl
   have hlen : (bytesU (x.L.take k)).length = k := by
-    rw [bytesU_length, List.length_take]; omega
+    rw [bytesU_length, List.length_take]; lia
   have hall : ∀ c ∈ bytesU (x.L.take k), ConLeche.Json.isWs c = true := by
     intro c hc
     obtain ⟨j, hj, he⟩ := List.getElem_of_mem hc
@@ -97,7 +97,7 @@ def LoopRegs (x : LineArgs) (t s : MachineData) : Prop :=
     s.regs.rdi.toBitVec = x.p ∧ LineInv x.L ∧
     X86WP.RdOK x.p x.L.length ∧ X86WP.RdOK s.regs.rsp.toBitVec 8 ∧
     ∃ k, ∃ _ : k < x.L.length, s.regs.rdx.toBitVec = x.p + BitVec.ofNat 64 k ∧
-      ∀ j (hj : j < k), IsWsB (x.L[j]'(by omega))
+      ∀ j (hj : j < k), IsWsB (x.L[j]'(by lia))
 
 /-- The loop's measure: the bytes of `L` from `rdx` on. -/
 def dist (x : LineArgs) (s : MachineData) : Nat :=
@@ -127,7 +127,7 @@ theorem sw_ret {x : LineArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
       ((x.p ↦ᵣ x.L) ∗ R)) :
     skipWsC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [skipWsC, BitVec.sub_zero]
   exact SepProp.Satisfies.mono
     (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.entails_refl _)) hm

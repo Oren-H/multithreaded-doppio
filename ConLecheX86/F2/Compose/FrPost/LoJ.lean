@@ -156,10 +156,10 @@ theorem wSmall_of_call {a : ConLecheX86.Check.CallArgs}
   have hW : (ConLecheX86.Prove.F9.ClCheck.Wof a).toNat =
       a.work.toNat + (ConLecheX86.Prove.F9.ClCheck.padOf a.work).toNat := by
     show (a.work + ConLecheX86.Prove.F9.ClCheck.padOf a.work).toNat = _
-    rw [BitVec.toNat_add, Nat.mod_eq_of_lt (by unfold W_SMALL_MIN at he; omega)]
+    rw [BitVec.toNat_add, Nat.mod_eq_of_lt (by unfold W_SMALL_MIN at he; lia)]
   rw [hW]
   unfold W_SMALL_MIN at he ⊢
-  omega
+  lia
 
 omit [XHost] in
 /-- **`lo_slack_min`'s premise from the capped call**, with room to spare: `W_STACK_LO + C_STACK_SLACK` is
@@ -171,7 +171,7 @@ theorem lo_slack_of_call {a : ConLecheX86.Check.CallArgs}
     (ConLecheX86.Prove.F9.ClCheck.Wof a).toNat + (W_STACK_LO + C_STACK_SLACK) < 2 ^ 64 := by
   have hsm := wSmall_of_call hb he hs
   have hle : W_STACK_LO + C_STACK_SLACK < W_SMALL_MIN := by decide
-  omega
+  lia
 
 theorem loJ (code ro : _root_.Kraken.X64.Program) (k0 k1 : Nat) :
     ConLecheX86.F2.Compose.FrPost.HqJ5.LoJS code ro k0 k1 := by

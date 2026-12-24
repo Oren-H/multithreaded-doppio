@@ -18,30 +18,30 @@ omit [XHost] in
 theorem genOff_of_tag_expr {v : Node} (h2 : tagOf v ≤ 11) (hg : genVar v = true) : genOff v = 3 := by
   cases v with
   | e e => cases e <;> simp_all [genVar, genOff]
-  | l l => cases l <;> simp only [tagOf] at h2 <;> omega
-  | ls us => simp only [tagOf] at h2; omega
-  | n n => cases n <;> simp only [tagOf] at h2 <;> omega
-  | s y => simp only [tagOf] at h2; omega
-  | bs y => simp only [tagOf] at h2; omega
+  | l l => cases l <;> simp only [tagOf] at h2 <;> lia
+  | ls us => simp only [tagOf] at h2; lia
+  | n n => cases n <;> simp only [tagOf] at h2 <;> lia
+  | s y => simp only [tagOf] at h2; lia
+  | bs y => simp only [tagOf] at h2; lia
 
 omit [XHost] in
 /-- A const node (tag 4): FIXED shape, no third key word, four words. -/
 theorem const_facts {v : Node} (h : tagOf v = 4) :
     genFixed v = true ∧ genW3 v = 0#64 ∧ v.words = 4 := by
   cases v with
-  | e e => cases e <;> simp only [tagOf] at h <;> first | omega | exact ⟨rfl, rfl, rfl⟩
-  | l l => cases l <;> simp only [tagOf] at h <;> omega
-  | ls us => simp only [tagOf] at h; omega
-  | n n => cases n <;> simp only [tagOf] at h <;> omega
-  | s y => simp only [tagOf] at h; omega
-  | bs y => simp only [tagOf] at h; omega
+  | e e => cases e <;> simp only [tagOf] at h <;> first | lia | exact ⟨rfl, rfl, rfl⟩
+  | l l => cases l <;> simp only [tagOf] at h <;> lia
+  | ls us => simp only [tagOf] at h; lia
+  | n n => cases n <;> simp only [tagOf] at h <;> lia
+  | s y => simp only [tagOf] at h; lia
+  | bs y => simp only [tagOf] at h; lia
 
 omit [XHost] in
 /-- A tag held in a full register, as the dispatch compares it in `%ecx` (32 bits). -/
 theorem tag32' {w : BitVec 64} {ta : Nat} (hw : w.toNat = ta) (hlt : ta < 256) :
     (BitVec.setWidth 32 w).toNat = ta := by
   simp only [BitVec.toNat_setWidth]
-  omega
+  lia
 
 omit [XHost] in
 /-- A level node (tags 16 to 20) is no chunk of T_GEN (`genVar` holds of a level list, a string and a big
@@ -49,9 +49,9 @@ literal only) and no name node. -/
 theorem level_not_var_name {v : Node} (h1 : 16 ≤ tagOf v) (h2 : tagOf v ≤ 20) :
     genVar v = false ∧ ∀ nm : NodeN, v ≠ .n nm := by
   cases v with
-  | e e => cases e <;> simp only [tagOf] at h1 <;> omega
+  | e e => cases e <;> simp only [tagOf] at h1 <;> lia
   | l l => exact ⟨by cases l <;> rfl, fun nm h => by cases h⟩
-  | ls us => simp only [tagOf] at h2; omega
-  | n n => cases n <;> simp only [tagOf] at h2 <;> omega
-  | s y => simp only [tagOf] at h2; omega
-  | bs y => simp only [tagOf] at h2; omega
+  | ls us => simp only [tagOf] at h2; lia
+  | n n => cases n <;> simp only [tagOf] at h2 <;> lia
+  | s y => simp only [tagOf] at h2; lia
+  | bs y => simp only [tagOf] at h2; lia

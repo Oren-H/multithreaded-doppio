@@ -59,10 +59,10 @@ theorem span_eq {st : Store} (hwf : st.WF2) {h k : Nat} {eh ek : Entry} (hh : st
     (he : h + i = k + j) : h = k := by
   rcases Nat.lt_trichotomy h k with hlt | heq | hgt
   · have := hwf.apart h eh k ek hh hk hlt
-    simp only [Handle] at this; omega
+    simp only [Handle] at this; lia
   · exact heq
   · have := hwf.apart k ek h eh hk hh hgt
-    simp only [Handle] at this; omega
+    simp only [Handle] at this; lia
 
 /-! ## What the put does to the units -/
 
@@ -89,8 +89,8 @@ theorem WStep.of_fresh {st : Store} (hwf : st.WF2) {k : Nat} {us us' : List (Bit
     · exact e
     · obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hn
       obtain ⟨ent', hent', -⟩ := entry_of_node hv
-      have := span_eq hwf hh hent' hi (Node.units_pos _) (by omega : h + i = (h + i) + 0)
-      omega
+      have := span_eq hwf hh hent' hi (Node.units_pos _) (by lia : h + i = (h + i) + 0)
+      lia
 
 /-- The write of unit `k + 6 + o / 4` (`o / 4 < 2`: unit 6 or 7 of the const node `k`, 8 units), after a step. -/
 theorem WStep.put3 {st : Store} (hwf : st.WF2) {k : Nat} {ek : Entry} (hk : st.nodes[k]? = some ek)
@@ -104,28 +104,28 @@ theorem WStep.put3 {st : Store} (hwf : st.WF2) {k : Nat} {ek : Entry} (hk : st.n
   · rw [ConLecheX86.F2.Prove.Kept.CtPut.put3_def, List.length_set]; exact hs.len
   · have hne : h ≠ k + 6 + o / 4 := by
       intro e
-      have := span_eq hwf hh hk (Node.units_pos _) (by omega : 6 + o / 4 < ek.node.units)
-        (by omega : h + 0 = k + (6 + o / 4))
-      omega
+      have := span_eq hwf hh hk (Node.units_pos _) (by lia : 6 + o / 4 < ek.node.units)
+        (by lia : h + 0 = k + (6 + o / 4))
+      lia
     rw [hother h hne]; exact hs.hdr h ent hh
   · have hne : h + i ≠ k + 6 + o / 4 := by
       intro e
-      have := span_eq hwf hh hk hi (by omega : 6 + o / 4 < ek.node.units) (by omega : h + i = k + (6 + o / 4))
-      exact hn ⟨this, by omega⟩
+      have := span_eq hwf hh hk hi (by lia : 6 + o / 4 < ek.node.units) (by lia : h + i = k + (6 + o / 4))
+      exact hn ⟨this, by lia⟩
     rw [hother (h + i) hne]; exact hs.inside h ent i hh hi0 hi hn
 
 /-! ## Unit counts -/
 
 theorem units_e {v : NodeE} (hs : (Node.e v).small = false) : 6 ≤ (Node.e v).units := by
   have := words_e v
-  simp only [Node.units, hs, Bool.false_eq_true, ite_false]; omega
+  simp only [Node.units, hs, Bool.false_eq_true, ite_false]; lia
 
 theorem units_l (v : NodeL) : (Node.l v).units = 6 := by
   cases v <;> rfl
 
 theorem units_n (v : NodeN) : 6 ≤ (Node.n v).units := by
   have := words_n v
-  simp only [Node.units, Node.small, Bool.false_eq_true, ite_false]; omega
+  simp only [Node.units, Node.small, Bool.false_eq_true, ite_false]; lia
 
 theorem units_const (n us : Handle) : (Node.e (.const n us)).units = 8 := rfl
 
@@ -145,19 +145,19 @@ theorem WStep.u64 {st : Store} {k : Nat} {us us' : List (BitVec 32)} (hs : WStep
     u64At us' (h + j) = u64At us (h + j) := by
   obtain ⟨ent, he, hent⟩ := entry_of_node hv
   have e0 : us'.getD (h + j) 0 = us.getD (h + j) 0 :=
-    hs.inside h ent j he hj (by rw [hent]; omega) (fun h' => by
+    hs.inside h ent j he hj (by rw [hent]; lia) (fun h' => by
       obtain ⟨h1, h2⟩ := h'
-      rcases h2 with h2 | h2 <;> rcases hk with hk | hk <;> omega)
+      rcases h2 with h2 | h2 <;> rcases hk with hk | hk <;> lia)
   have e1 : us'.getD (h + j + 1) 0 = us.getD (h + j + 1) 0 := by
-    rw [show h + j + 1 = h + (j + 1) by omega]
-    exact hs.inside h ent (j + 1) he (by omega) (by rw [hent]; omega) (fun h' => by
+    rw [show h + j + 1 = h + (j + 1) by lia]
+    exact hs.inside h ent (j + 1) he (by lia) (by rw [hent]; lia) (fun h' => by
       obtain ⟨h1, h2⟩ := h'
-      rcases h2 with h2 | h2 <;> rcases hk with hk | hk <;> omega)
+      rcases h2 with h2 | h2 <;> rcases hk with hk | hk <;> lia)
   unfold u64At; rw [e0, e1]
 
 theorem WStep.w2 {st : Store} {k : Nat} {us us' : List (BitVec 32)} (hs : WStep st k us us') {h : Nat} {v : Node}
     (hv : st.node? h = some v) (h6 : 6 ≤ v.units) : u64At us' (h + 4) = u64At us (h + 4) :=
-  hs.u64 hv (by omega) (by omega) (Or.inr (by omega))
+  hs.u64 hv (by lia) (by lia) (Or.inr (by lia))
 
 /-- A unit inside a live node (`0 < i`) is unchanged by a step, unless it is unit 6 or 7 of the node `k`. -/
 theorem WStep.u32 {st : Store} {k : Nat} {us us' : List (BitVec 32)} (hs : WStep st k us us') {h : Nat} {v : Node}
@@ -166,7 +166,7 @@ theorem WStep.u32 {st : Store} {k : Nat} {us us' : List (BitVec 32)} (hs : WStep
   obtain ⟨ent, he, hent⟩ := entry_of_node hv
   exact hs.inside h ent i he hi (by rw [hent]; exact hi2) (fun h' => by
     obtain ⟨h1, h2⟩ := h'
-    rcases h2 with h2 | h2 <;> rcases hk with hk | hk <;> omega)
+    rcases h2 with h2 | h2 <;> rcases hk with hk | hk <;> lia)
 
 /-! ## Bit 11 after bit 10 is cleared -/
 
@@ -180,8 +180,8 @@ theorem fld11_clear32 (u : BitVec 32) :
   simp only [X86WP.Heap.fld_def, Nat.pow_one]
   by_cases e : (u.setWidth 64).toNat / 2 ^ 11 % 2 = 1
   · rw [e]; simp only [e, decide_true, decide_eq_true_eq] at h; exact h
-  · have e0 : (u.setWidth 64).toNat / 2 ^ 11 % 2 = 0 := by omega
-    rw [e0]; simp only [e, decide_false, decide_eq_false_iff_not] at h; omega
+  · have e0 : (u.setWidth 64).toNat / 2 ^ 11 % 2 = 0 := by lia
+    rw [e0]; simp only [e, decide_false, decide_eq_false_iff_not] at h; lia
 
 /-! ## The store image after the write of unit `k + 6` / `k + 7` -/
 
@@ -203,22 +203,22 @@ theorem StoreImgOK2.put3 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st im
     intro g eg hg
     apply hother
     intro e
-    have := span_eq hwf hg hek (Node.units_pos _) (by omega : 6 + o / 4 < ek.node.units)
-      (by omega : (g : Nat) + 0 = k + (6 + o / 4))
-    omega
+    have := span_eq hwf hg hek (Node.units_pos _) (by lia : 6 + o / 4 < ek.node.units)
+      (by lia : (g : Nat) + 0 = k + (6 + o / 4))
+    lia
   refine ⟨hwf, ⟨?_, ?_, ?_, fun (h : Nat) ent hent => ?_,
     fun g eg hg => fvr_frame hwf.toWF hoff hg (hok.arena.fvr g eg hg)⟩, hok.top, hok.limit, hok.tapp, hok.tlam,
     hok.tpi, hok.behind.write_in hwf (by rw [ConLecheX86.F2.Prove.Kept.CtPut.put3_def, List.length_set])
-      ⟨k, ek, hek, by simp only [Handle] at *; omega, by simp only [Handle] at *; omega⟩ hother, hok.floor, hok.tie⟩
+      ⟨k, ek, hek, by simp only [Handle] at *; lia, by simp only [Handle] at *; lia⟩ hother, hok.floor, hok.tie⟩
   · rw [ConLecheX86.F2.Prove.Kept.CtPut.put3_def, List.length_set]; exact hok.arena.len
-  · rw [hother 0 (by omega)]; exact hok.arena.unit0
-  · rw [hother 1 (by omega)]; exact hok.arena.unit1
+  · rw [hother 0 (by lia)]; exact hok.arena.unit0
+  · rw [hother 1 (by lia)]; exact hok.arena.unit1
   · obtain ⟨hH, hF⟩ := hok.arena.node h ent hent
     have h0 : (h : Nat) ≠ k + 6 + o / 4 := by
       intro e
-      have := span_eq hwf hent hek (Node.units_pos _) (by omega : 6 + o / 4 < ek.node.units)
-        (by omega : (h : Nat) + 0 = k + (6 + o / 4))
-      omega
+      have := span_eq hwf hent hek (Node.units_pos _) (by lia : 6 + o / 4 < ek.node.units)
+        (by lia : (h : Nat) + 0 = k + (6 + o / 4))
+      lia
     refine ⟨by unfold hdrAt; rw [hother _ h0]; exact hH, ?_⟩
     by_cases hhk : (h : Nat) = k
     · subst hhk
@@ -227,13 +227,13 @@ theorem StoreImgOK2.put3 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st im
       show u64At (ConLecheX86.F2.Prove.Kept.CtPut.put3 o img.us h v) (h + 2) = pack n us
       have hF' : u64At img.us (h + 2) = pack n us := hF
       unfold u64At at hF' ⊢
-      rw [hother (h + 2 + 1) (by omega), hother (h + 2) (by omega)]; exact hF'
+      rw [hother (h + 2 + 1) (by lia), hother (h + 2) (by lia)]; exact hF'
     · apply ConLecheX86.F2.Prove.Env.fieldsOK_inside _ hF
       intro m hm1 hm2
       apply hother
       intro e
-      have := span_eq hwf hent hek (by omega : m - h < ent.node.units) (by omega : 6 + o / 4 < ek.node.units)
-        (by omega : (h : Nat) + (m - h) = k + (6 + o / 4))
+      have := span_eq hwf hent hek (by lia : m - h < ent.node.units) (by lia : 6 + o / 4 < ek.node.units)
+        (by lia : (h : Nat) + (m - h) = k + (6 + o / 4))
       exact hhk this
 
 /-! ## The other tables of the store -/
@@ -259,12 +259,12 @@ theorem PayloadOK2.step {st : Store} {us us' : List (BitVec 32)} (hp : PayloadOK
     have hu := units_of_small (small_of_fixed hf)
     have h2 := gen_two_le_words v
     refine ⟨?_, fun hk3 => ?_⟩
-    · rw [hs.u64 hv' (j := 2) (by decide) (by omega) (Or.inr (by decide))]; exact h1
+    · rw [hs.u64 hv' (j := 2) (by decide) (by lia) (Or.inr (by decide))]; exact h1
     · have h4 := gen_key3_words hk3
       have hne : (h : Nat) ≠ k := by
         apply hnotk h v hv'
         intro n' us' e; subst e; simp [genKey3] at hk3
-      rw [hs.u64 hv' (j := 6) (by decide) (by omega) (Or.inl hne)]; exact h3 hk3
+      rw [hs.u64 hv' (j := 6) (by decide) (by lia) (Or.inl hne)]; exact h3 hk3
   · intro h v hv hvar j hj
     have hv' : st.node? h = some v := hv
     have hc := gen_chunk_span hvar
@@ -272,19 +272,19 @@ theorem PayloadOK2.step {st : Store} {us us' : List (BitVec 32)} (hp : PayloadOK
     have hne : (h : Nat) ≠ k := by
       apply hnotk h v hv'
       intro n' us' e; subst e; simp [genVar] at hvar
-    rw [hs.u64 hv' (j := 2 * (genOff v + 1 + j)) (by omega) (by omega) (Or.inl hne)]
+    rw [hs.u64 hv' (j := 2 * (genOff v + 1 + j)) (by lia) (by lia) (Or.inl hne)]
     exact hp.key2 h v hv' hvar j hj
   · intro h n' hv hbig
     have hv' : st.node? h = some (.e (.natLit n')) := hv
     obtain ⟨h1, h3⟩ := hp.bigLink2 h n' hv' hbig
     have hw5 : (Node.e (.natLit n')).words = 5 + limbs n' := by
       show (if n' < 2 ^ 64 then 3 else 5 + limbs n') = 5 + limbs n'
-      split <;> omega
+      split <;> lia
     have hu : (Node.e (.natLit n')).units = 2 * (5 + limbs n') := by
       rw [units_of_small rfl, hw5]
     have hne : (h : Nat) ≠ k := hnotk h _ hv' (fun _ _ e => by cases e)
-    rw [hs.u64 hv' (j := 2) (by decide) (by omega) (Or.inl hne),
-      hs.u64 hv' (j := 6) (by decide) (by omega) (Or.inl hne)]
+    rw [hs.u64 hv' (j := 2) (by decide) (by lia) (Or.inl hne),
+      hs.u64 hv' (j := 6) (by decide) (by lia) (Or.inl hne)]
     exact ⟨h1, h3⟩
   · intro h v hv
     have hv' : st.node? h = some v := hv
@@ -322,7 +322,7 @@ theorem EnvRep.step {st : Store} {V : EnvV} {img img' : StoreImg2} {e : Env.EnvI
     { hr with
       word := fun h v hv => by rw [hnw h v hv]; exact hr.word h v hv
       own := fun k' c o hk ho => by
-        obtain ⟨v, hv⟩ := hr.decl_name c.cv.name (by rw [hr.own_decl k' c hk]; omega)
+        obtain ⟨v, hv⟩ := hr.decl_name c.cv.name (by rw [hr.own_decl k' c hk]; lia)
         rw [hnw _ v hv]; exact hr.own k' c o hk ho
       fresh := fun j hj => by
         obtain ⟨a, b, v, hv⟩ := hr.fresh j hj
@@ -350,7 +350,7 @@ theorem T12Rel.step {L2 : Lim2} {s s' : RState} {us us' : List (BitVec 32)} {t1m
     have hsv : (Node.e v).small = false := by
       have := hsf; simp only [Store.smallAt, hv] at this; exact this
     have := units_e hsv
-    exact hs.u32 hv (by omega) (by omega) (Or.inr (by omega))
+    exact hs.u32 hv (by lia) (by lia) (Or.inr (by lia))
   refine ⟨fun h he hs1 => ?_, fun h he hs1 => ?_,
     ConLecheX86.F2.Prove.Kept.pl_congr hr.pl ho fun v hv => ⟨(ConLecheX86.F2.Prove.Kept.isFv_congr (hn v)).trans hv,
       hw v 5 (ConLecheX86.F2.Prove.Kept.isE_of_isFv hv).1 (ConLecheX86.F2.Prove.Kept.isE_of_isFv hv).2 (Or.inr rfl)⟩, sideView_congr hr.side1 hn (fun h => by rw [h1]),
@@ -394,7 +394,8 @@ theorem keptOKW_put {L2 : Lim2} {fe : EnvV} {img img' : StoreImg2} {kp kp' : Con
     (hlbv : kp'.lbv = kp.lbv := by first | rfl | assumption)
     (hwb : kp'.wb = kp.wb := by first | rfl | assumption)
     (ht1 : kp'.t1m = kp.t1m := by first | rfl | assumption) (ht2 : kp'.t2m = kp.t2m := by first | rfl | assumption)
-    (hhm : kp'.mem.fr.home = kp.mem.fr.home := by first | rfl | assumption) :
+    (hhm : kp'.mem.fr.home = kp.mem.fr.home := by first | rfl | assumption)
+    (hln : kp'.mem.fr.len = kp.mem.fr.len := by first | rfl | assumption) :
     ConLecheX86.F2.Prove.View.KeptOKW L2 fe img' kp' { σ with store := { σ.store with res := r }, constTy := m } := by
   refine ⟨⟨?_, ?_, ?_⟩, h89, ?_, ?_, ?_, hk.inst, hwl, hst, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [ht1, ht2]; exact T12Rel.step hk.krel.t12 hs rfl rfl rfl rfl (fun _ => rfl)
@@ -405,7 +406,7 @@ theorem keptOKW_put {L2 : Lim2} {fe : EnvV} {img img' : StoreImg2} {kp kp' : Con
   · rw [hq]; exact hk.leqvVals
   · rw [hl]; exact LocRel.of_eq hk.lrel rfl rfl rfl
   · rw [hl]; exact hk.lbound
-  · rw [hhm]; exact hk.hbound
+  · rw [hhm, hln]; exact hk.hbound
   · rw [hlbv]; exact hk.lbvLen
   · rw [hlbB]; exact hk.lbvFit
   · show (ConLecheX86.F2.Prove.View.KeptW.lbvI kp').OK { σ.store with res := r }
@@ -422,7 +423,7 @@ an old one or live. -/
 theorem keptMore_step {fe : EnvV} {kp kp' : ConLecheX86.F2.Prove.View.KeptW} {σ σ' : RState} (hk : ConLecheX86.F2.Prove.View.KeptMore fe kp σ)
     (hm : ∀ e, σ'.memos e = σ.memos e) (hx : σ.store.Ext σ'.store) (hwb : kp'.wb = kp.wb)
     (hlimb : kp'.lsp = kp.lsp ∧ kp'.bt = kp.bt ∧ kp'.bf = kp.bf)
-    (hls : σ'.lsimp = σ.lsimp) (hrb : σ'.ruleBody = σ.ruleBody) (hmx : σ'.maxNatSize = σ.maxNatSize)
+    (hls : σ'.lsimp = σ.lsimp) (hrb : σ'.RuleHas = σ.RuleHas) (hmx : σ'.maxNatSize = σ.maxNatSize)
     (h89 : ∀ h v, ((σ'.constTy.get? h = some v ∧ v ≠ 1) ∨ σ'.constVal.get? h = some v) →
       ((σ.constTy.get? h = some v ∧ v ≠ 1) ∨ σ.constVal.get? h = some v) ∨ ConLecheX86.Prove.F7.LiveE σ'.store v)
     (hlr : kp'.lr = kp.lr)

@@ -36,14 +36,14 @@ theorem revGo_tail {xs ys : Array Handle} {n n' : Nat} (hs : SameTail xs ys n n'
       · rw [ite_eq_left hb, ite_eq_left hb]
       rw [ite_eq_right hb, ite_eq_right hb]
       by_cases hj : i - d < k
-      · have h1 : i - d < n' ∧ n' ≤ ys.size := ⟨by omega, hy⟩
-        have h2 : i - d < n ∧ n ≤ xs.size := ⟨by omega, hx⟩
+      · have h1 : i - d < n' ∧ n' ≤ ys.size := ⟨by lia, hy⟩
+        have h2 : i - d < n ∧ n ≤ xs.size := ⟨by lia, hx⟩
         rw [dite_eq_left hj, dite_eq_left hj, dite_eq_left h1, dite_eq_left h2]
-        have hw : ys[n' - 1 - (i - d)]'(by omega) = xs[n - 1 - (i - d)]'(by omega) := by
-          have := hsame (i - d) (by omega)
-          rw [Array.getElem?_eq_getElem (by omega), Array.getElem?_eq_getElem (by omega)] at this
+        have hw : ys[n' - 1 - (i - d)]'(by lia) = xs[n - 1 - (i - d)]'(by lia) := by
+          have := hsame (i - d) (by lia)
+          rw [Array.getElem?_eq_getElem (by lia), Array.getElem?_eq_getElem (by lia)] at this
           exact (Option.some.inj this).symm
-        simp only [hw, ihk (i - d) hj (by omega)]
+        simp only [hw, ihk (i - d) hj (by lia)]
       · rw [dite_eq_right hj, dite_eq_right hj]
     | app f a =>
       dsimp only
@@ -85,16 +85,16 @@ theorem revGo_tail {xs ys : Array Handle} {n n' : Nat} (hs : SameTail xs ys n n'
 /-- Values put in front of an array: its end stays. -/
 theorem SameTail.append (lows xs : Array Handle) {n : Nat} (hn : n ≤ xs.size) (h : n = xs.size) : SameTail xs (lows ++ xs) n (lows.size + n) := by
   subst h
-  refine ⟨hn, by simp, by omega, fun j hj => ?_⟩
-  rw [Array.getElem?_append_right (by omega)]
-  congr 1; omega
+  refine ⟨hn, by simp, by lia, fun j hj => ?_⟩
+  rw [Array.getElem?_append_right (by lia)]
+  congr 1; lia
 
 /-- The values nearest to a top: `n` of them are the end of `n'` of them. -/
 theorem SameTail.hsBelow (A : ConLecheX86.Link.Head.Area) {e n n' : Nat} (hn : n ≤ n') (he : n' ≤ e) : SameTail (A.hsBelow e n) (A.hsBelow e n') n n' := by
   refine ⟨by simp [ConLecheX86.Link.Head.Area.hsBelow], by simp [ConLecheX86.Link.Head.Area.hsBelow], hn, fun j hj => ?_⟩
   simp only [ConLecheX86.Link.Head.Area.hsBelow, List.getElem?_toArray, List.getElem?_map]
-  rw [List.getElem?_range (by omega), List.getElem?_range (by omega)]
+  rw [List.getElem?_range (by lia), List.getElem?_range (by lia)]
   simp only [Option.map_some, Option.some.injEq]
-  congr 1; omega
+  congr 1; lia
 
 end ConLecheX86.F2.Prove.Walk

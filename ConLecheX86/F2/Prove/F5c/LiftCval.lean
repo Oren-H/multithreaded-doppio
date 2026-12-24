@@ -83,7 +83,8 @@ theorem keptOKW_putV {L2 : Lim2} {fe : EnvV} {img img' : StoreImg2} {kp kp' : Co
     (hlbv : kp'.lbv = kp.lbv := by first | rfl | assumption)
     (hwb : kp'.wb = kp.wb := by first | rfl | assumption)
     (ht1 : kp'.t1m = kp.t1m := by first | rfl | assumption) (ht2 : kp'.t2m = kp.t2m := by first | rfl | assumption)
-    (hhm : kp'.mem.fr.home = kp.mem.fr.home := by first | rfl | assumption) :
+    (hhm : kp'.mem.fr.home = kp.mem.fr.home := by first | rfl | assumption)
+    (hln : kp'.mem.fr.len = kp.mem.fr.len := by first | rfl | assumption) :
     ConLecheX86.F2.Prove.View.KeptOKW L2 fe img' kp' { σ with store := { σ.store with res := r }, constVal := m } := by
   refine ⟨⟨?_, ?_, ?_⟩, h89, ?_, ?_, ?_, hk.inst, hwl, hst, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [ht1, ht2]; exact ConLecheX86.F2.Prove.F5c.Lift.Facts.T12Rel.step hk.krel.t12 hs rfl rfl rfl rfl (fun _ => rfl)
@@ -94,7 +95,7 @@ theorem keptOKW_putV {L2 : Lim2} {fe : EnvV} {img img' : StoreImg2} {kp kp' : Co
   · rw [hq]; exact hk.leqvVals
   · rw [hl]; exact ConLecheX86.Prove.Kept.LocRel.of_eq hk.lrel rfl rfl rfl
   · rw [hl]; exact hk.lbound
-  · rw [hhm]; exact hk.hbound
+  · rw [hhm, hln]; exact hk.hbound
   · rw [hlbv]; exact hk.lbvLen
   · rw [hlbB]; exact hk.lbvFit
   · show (ConLecheX86.F2.Prove.View.KeptW.lbvI kp').OK { σ.store with res := r }

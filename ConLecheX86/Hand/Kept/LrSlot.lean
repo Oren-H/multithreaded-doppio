@@ -46,7 +46,7 @@ theorem LrInv.keep {P : List (BitVec 64) → BitVec 64 → Prop} {ws ws' : List 
     apply List.map_congr_left
     intro c hc
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
-    exact e c (by omega)
+    exact e c (by lia)
   rw [hw, e 4 (by decide)]
   exact h q (by rw [← e0]; exact hq)
 
@@ -73,7 +73,7 @@ theorem LrInv.write {P : List (BitVec 64) → BitVec 64 → Prop} {ws ws' : List
   intro j hj
   by_cases hjq : j = q
   · subst hjq; rw [hk, hr]; exact hP
-  · have e : ∀ c, c < 8 → ws'.getD (8 * j + c) 0 = ws.getD (8 * j + c) 0 := fun c hc => hout _ (by omega)
+  · have e : ∀ c, c < 8 → ws'.getD (8 * j + c) 0 = ws.getD (8 * j + c) 0 := fun c hc => hout _ (by lia)
     have e0 := e 0 (by decide)
     rw [Nat.add_zero] at e0
     have hw : lrWords ws' j = lrWords ws j := by
@@ -81,7 +81,7 @@ theorem LrInv.write {P : List (BitVec 64) → BitVec 64 → Prop} {ws ws' : List
       apply List.map_congr_left
       intro c hc
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
-      exact e c (by omega)
+      exact e c (by lia)
     rw [hw, e 4 (by decide)]
     exact h j (by rw [← e0]; exact hj)
 
@@ -95,7 +95,7 @@ theorem lrBit_key2 {w : BitVec 64} {c : InstCall} {ks : List Nat} (h : inst2Key 
   unfold lrBit
   rw [hw]
   apply decide_eq_false
-  omega
+  lia
 
 /-- A write of the second kind's entry in slot `q` keeps the other entries. -/
 theorem LrKeep.key2 {ws ws' : List (BitVec 64)} {q : Nat} (hb : lrBit (ws'.getD (8 * q) 0) = false)
@@ -103,7 +103,7 @@ theorem LrKeep.key2 {ws ws' : List (BitVec 64)} {q : Nat} (hb : lrBit (ws'.getD 
   intro j hj c hc
   by_cases hjq : j = q
   · subst hjq; rw [hb] at hj; cases hj
-  · exact hout _ (by omega)
+  · exact hout _ (by lia)
 
 /-- **The second kind's own clause under a write of `inst_lr`'s entry** in slot `q`: no key of that kind has the bit. -/
 theorem TblInvW.lrWrite {st : Store} {ws ws' : List (BitVec 64)} (h : TblInvW inst2Kind 8 st ws) {q : Nat}
@@ -114,12 +114,12 @@ theorem TblInvW.lrWrite {st : Store} {ws ws' : List (BitVec 64)} (h : TblInvW in
   · subst hjq
     have := lrBit_key2 (w := ws'.getD (8 * j) 0) hk rfl
     rw [hb] at this; cases this
-  · have e : ∀ c, c < 8 → ws'.getD (8 * j + c) 0 = ws.getD (8 * j + c) 0 := fun c hc => hout _ (by omega)
+  · have e : ∀ c, c < 8 → ws'.getD (8 * j + c) 0 = ws.getD (8 * j + c) 0 := fun c hc => hout _ (by lia)
     have hs : slotKey ws' 8 inst2Kind.kpos j = slotKey ws 8 inst2Kind.kpos j := by
       unfold slotKey
       apply List.map_congr_left
       intro p hp
-      rw [e p (by simp only [inst2Kind, List.mem_cons, List.not_mem_nil, or_false] at hp; omega)]
+      rw [e p (by simp only [inst2Kind, List.mem_cons, List.not_mem_nil, or_false] at hp; lia)]
     have hr : slotRes ws' 8 inst2Kind.rpos j = slotRes ws 8 inst2Kind.rpos j := by
       unfold slotRes
       rw [e _ (by show 4 < 8; decide)]

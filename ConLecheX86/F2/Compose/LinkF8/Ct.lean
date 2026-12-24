@@ -57,11 +57,11 @@ theorem no_node_in {st : Store} (hwf : st.WF2) {h : Nat} (hC : IsC st h) {i : Na
   cases he3 : st.nodes[h + i]? with
   | none => rfl
   | some ent3 =>
-    have hlt : (h : Nat) < h + i := by omega
+    have hlt : (h : Nat) < h + i := by lia
     have h4 := hwf.apart h e (h + i) ent3 he he3 hlt
     rw [hen, units_const] at h4
     have h5 : (h : Nat) + 8 ≤ h + i := h4
-    omega
+    lia
 
 theorem no_node_at3 {st : Store} (hwf : st.WF2) {h : Nat} (hC : IsC st h) :
     st.node? (h + 6) = none ∧ st.node? (h + 7) = none :=
@@ -83,20 +83,20 @@ theorem cvalRead_fld (us : List (BitVec 32)) (k : Nat) : cvalRead us k = (us.get
 
 theorem ctyRead_put3_0 {us : List (BitVec 32)} {h : Nat} (v : Nat) (hl : h + 7 < us.length) :
     ctyRead (ConLecheX86.F2.Prove.Kept.CtPut.put3 0 us h v) h = v % 2 ^ 32 := by
-  rw [ctyRead_fld, ConLecheX86.F2.Prove.Kept.CtPut.put3_def, show h + 6 + 0 / 4 = h + 6 by omega,
-    getD_set_self _ (by omega), BitVec.toNat_ofNat]
+  rw [ctyRead_fld, ConLecheX86.F2.Prove.Kept.CtPut.put3_def, show h + 6 + 0 / 4 = h + 6 by lia,
+    getD_set_self _ (by lia), BitVec.toNat_ofNat]
 
 theorem cvalRead_put3_0 {us : List (BitVec 32)} {h : Nat} (v : Nat) (_hl : h + 7 < us.length) :
     cvalRead (ConLecheX86.F2.Prove.Kept.CtPut.put3 0 us h v) h = cvalRead us h := by
-  rw [cvalRead_fld, cvalRead_fld, ConLecheX86.F2.Prove.Kept.CtPut.put3_def, getD_set_other _ (by omega)]
+  rw [cvalRead_fld, cvalRead_fld, ConLecheX86.F2.Prove.Kept.CtPut.put3_def, getD_set_other _ (by lia)]
 
 theorem ctyRead_put3_4 {us : List (BitVec 32)} {h : Nat} (v : Nat) (_hl : h + 7 < us.length) :
     ctyRead (ConLecheX86.F2.Prove.Kept.CtPut.put3 4 us h v) h = ctyRead us h := by
-  rw [ctyRead_fld, ctyRead_fld, ConLecheX86.F2.Prove.Kept.CtPut.put3_def, getD_set_other _ (by omega)]
+  rw [ctyRead_fld, ctyRead_fld, ConLecheX86.F2.Prove.Kept.CtPut.put3_def, getD_set_other _ (by lia)]
 
 theorem cvalRead_put3_4 {us : List (BitVec 32)} {h : Nat} (v : Nat) (hl : h + 7 < us.length) :
     cvalRead (ConLecheX86.F2.Prove.Kept.CtPut.put3 4 us h v) h = v % 2 ^ 32 := by
-  rw [cvalRead_fld, ConLecheX86.F2.Prove.Kept.CtPut.put3_def, show h + 6 + 4 / 4 = h + 7 by omega,
+  rw [cvalRead_fld, ConLecheX86.F2.Prove.Kept.CtPut.put3_def, show h + 6 + 4 / 4 = h + 7 by lia,
     getD_set_self _ hl, BitVec.toNat_ofNat]
 
 /-- **The write `put3 o` leaves every other unit**. -/
@@ -143,13 +143,13 @@ theorem CtRel.putTy {s : RState} {us : List (BitVec 32)} (hr : CtRel s us) {h : 
     by_cases hh : h = h'
     · subst hh; rw [ite_eq_left rfl, ctyRead_put3_0 v hl, dec32_some hv0 hv]
     · have hh' : @Ne Nat h h' := hh
-      rw [ite_eq_right hh, ctyRead_put3_other (o := 0) (h := h) (h' := h') v (by omega)]; exact hr.ty h' hC'
+      rw [ite_eq_right hh, ctyRead_put3_other (o := 0) (h := h) (h' := h') v (by lia)]; exact hr.ty h' hC'
   · intro h' hC'
     show s.constVal.get? h' = _
     by_cases hh : h = h'
     · subst hh; rw [cvalRead_put3_0 v hl]; exact hr.val h hC'
     · have ha := const_apart hwf hC hC' hh
-      rw [cvalRead_put3_other (o := 0) (h := h) (h' := h') v (by omega)]; exact hr.val h' hC'
+      rw [cvalRead_put3_other (o := 0) (h := h) (h' := h') v (by lia)]; exact hr.val h' hC'
   · intro h' hs
     change ((s.constTy.put h v).get? h').isSome = true at hs
     rw [ConLecheX86.Prove.Kept.M.get?_put] at hs
@@ -169,14 +169,14 @@ theorem CtRel.putVal {s : RState} {us : List (BitVec 32)} (hr : CtRel s us) {h :
     by_cases hh : h = h'
     · subst hh; rw [ctyRead_put3_4 v hl]; exact hr.ty h hC'
     · have ha := const_apart hwf hC hC' hh
-      rw [ctyRead_put3_other (o := 4) (h := h) (h' := h') v (by omega)]; exact hr.ty h' hC'
+      rw [ctyRead_put3_other (o := 4) (h := h) (h' := h') v (by lia)]; exact hr.ty h' hC'
   · intro h' hC'
     show (s.constVal.put h v).get? h' = _
     rw [ConLecheX86.Prove.Kept.M.get?_put]
     by_cases hh : h = h'
     · subst hh; rw [ite_eq_left rfl, cvalRead_put3_4 v hl, dec32_some hv0 hv]
     · have hh' : @Ne Nat h h' := hh
-      rw [ite_eq_right hh, cvalRead_put3_other (o := 4) (h := h) (h' := h') v (by omega)]; exact hr.val h' hC'
+      rw [ite_eq_right hh, cvalRead_put3_other (o := 4) (h := h) (h' := h') v (by lia)]; exact hr.val h' hC'
   · exact hr.tydom
   · intro h' hs
     change ((s.constVal.put h v).get? h').isSome = true at hs
@@ -224,7 +224,7 @@ theorem nres_eq_res {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h
     have e : (hdrAt img.us h).toNat = (img.us.getD h 0#32).toNat := by
       show ((img.us.getD h 0#32).setWidth 64).toNat = _
       have hlt := (img.us.getD h 0#32).isLt
-      rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by omega)]
+      rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by lia)]
     show (hdrAt img.us h).toNat / 2 ^ 10 % 2 ^ 1 = _
     rw [e]
   rw [hf] at hn
@@ -236,7 +236,7 @@ theorem nres_eq_res {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h
     rw [h1]; rfl
   · rw [hr] at hn
     have h1 : ¬ (img.us.getD h 0#32).toNat / 1024 % 2 = 1 := by simpa using hn
-    have h0 : (img.us.getD h 0#32).toNat / 1024 % 2 = 0 := by omega
+    have h0 : (img.us.getD h 0#32).toNat / 1024 % 2 = 0 := by lia
     rw [h0]; rfl
 
 /-! ## The puts: `kr_ctty_put` / `kr_ctval_put` are the model's `putConstTyF` / `putConstValF` -/

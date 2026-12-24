@@ -22,18 +22,18 @@ omit [XHost] in
 /-- The frame's addresses from `rsp` inside it. -/
 theorem fr_lits (r : BitVec 64) : r + 40#64 - 40#64 = r ∧ r + 40#64 - 32#64 = r + 8#64 ∧ r + 40#64 - 24#64 = r + 16#64 ∧
     r + 40#64 - 16#64 = r + 24#64 ∧ r + 40#64 - 12#64 = r + 28#64 ∧ r + 40#64 - 8#64 = r + 32#64 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> bv_omega
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 omit [XHost] in
 theorem fr_top {t s : MachineData} (h : InF t s) : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 40#64 := by
-  rw [h.1]; bv_omega
+  rw [h.1]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-- The frame and the return cell are readable and writable. -/
 theorem fr_acc {n : Nat} {x : KArgs V HHD} {t s : MachineData} (hst : Stat V n x t) (h : InF t s) :
     RdOK s.regs.rsp.toBitVec (40 + 8) ∧ WrOK s.regs.rsp.toBitVec (40 + 8) := by
   obtain ⟨-, -, -, -, -, -, -, -, hlim, -, harea, -, hge, -⟩ := hst
   have hsl : cStackSlack = 331776 := rfl
-  rw [h.1]; exact harea.guard (slack := 40) (by omega)
+  rw [h.1]; exact harea.guard (slack := 40) (by lia)
 
 omit [XHost] in
 /-- A give-up's memory with a part of the frame given up. -/
@@ -65,11 +65,11 @@ theorem fcall {bodyF : Bool → KnotH → EnvV → Nat → Handle → Handle →
   obtain ⟨hal, h14, h15, -, -, -, -, hφt, hlim, hacc, harea, -, hge, -⟩ := hst
   obtain ⟨hsp, hsaved, hdf, hkept⟩ := hs
   have hsl : cStackSlack = 331776 := rfl
-  have h48 : x.lo.toNat + 48 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have h48 : x.lo.toNat + 48 ≤ t.regs.rsp.toBitVec.toNat := by lia
   have hS : s.regs.r14.toBitVec = x.S := by rw [hsaved.2.2.2.2.1]; exact h14
   have hB : s.regs.r15.toBitVec = x.B := by rw [hsaved.2.2.2.2.2]; exact h15
   have hr40 : (t.regs.rsp.toBitVec - 40#64).toNat = t.regs.rsp.toBitVec.toNat - 40 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hareaC : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
     have := harea.below (n := 48) h48
     rwa [sub48_lits t.regs.rsp.toBitVec, ← hsp] at this
@@ -82,8 +82,8 @@ theorem fcall {bodyF : Bool → KnotH → EnvV → Nat → Handle → Handle →
     simp only [CMem, KAt, KnotWords, LimitCell, FuelCell, TowerCell]
     rw [hsp]
     xent
-  case hneed => show x.lo.toNat + nc + 8 ≤ s.regs.rsp.toBitVec.toNat; rw [hsp, hr40]; omega
-  case hal => rw [hsp, hr40]; omega
+  case hneed => show x.lo.toNat + nc + 8 ≤ s.regs.rsp.toBitVec.toNat; rw [hsp, hr40]; lia
+  case hal => rw [hsp, hr40]; lia
   case hret =>
     intro s2 v σ2 x2 φ2 hm2 hres2 hrep2 hG2 hX2 hφ2 hpk2
     refine wpS_ent ?_ (hret (afterCall s s2) v σ2 x2 φ2 hm2 hres2 ⟨hsp, hsaved, rfl, hkept⟩ hrep2 (hG.trans hG2) hX2 hφ2
@@ -112,7 +112,7 @@ theorem fret {n : Nat} {x : KArgs V HHD} {P : PairKView V} {R : SepProp} {ra : I
     (defeqC V K n).Outcome 0 x R ra t ⟨st, ra⟩ := by
   obtain ⟨-, -, -, -, -, -, -, -, hlim, -, -, -, hge, -⟩ := hst
   have hsl : cStackSlack = 331776 := rfl
-  have h40 : x.lo.toNat + 40 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have h40 : x.lo.toNat + 40 ≤ t.regs.rsp.toBitVec.toNat := by lia
   refine de_retM V K (s := t) v σ' x' φ' rfl h40 hrsp hdf hsaved hkept hrun hrax hrep hgeo hext hφ hpk ?_
   refine Satisfies.mono ?_ hm
   simp only [CMem, FTop]

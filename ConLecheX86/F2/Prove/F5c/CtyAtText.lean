@@ -23,12 +23,12 @@ namespace ConLecheX86.F2.Prove.F5c.CtAt
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F5c
 variable [XHost]
 
-theorem const_ty_at_meets_of_res {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.const_ty_at k)
+theorem const_ty_at_meets_of_res {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.const_ty_at k)
     (cal : CtCalleesX V) (hres : Facts.ILPRes) (hLR : LxRes) :
     (ctyAtCX V).Meets 0 (Kraken.Labels.label! "const_ty_at") :=
   Cty.cty_meets_code (ConLecheX86.F2.Prove.F5c.CtyCode.code_eq_text ▸ hk) cal hres hLR
 
-theorem const_ty_at_meets {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.const_ty_at k)
+theorem const_ty_at_meets {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.const_ty_at k)
     (cal : CtCalleesX V) (hLR : LxRes) : (ctyAtCX V).Meets 0 (Kraken.Labels.label! "const_ty_at") :=
   const_ty_at_meets_of_res hk cal Facts.ilp_res hLR
 

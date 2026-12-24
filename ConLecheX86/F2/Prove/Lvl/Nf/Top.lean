@@ -68,7 +68,7 @@ theorem r_out (hE : TEnv x t) : (cuts x R ra t).Region ((FormC.formC FormC.nfNee
   xend
   refine Or.inl ⟨rfl, ⟨?_, hs.df, ⟨rfl, rfl, rfl, rfl, hs.r14, hs.r15⟩, sysv_ret_mem (by decide) ?_⟩, Kept.intro, hax⟩
   · show s.regs.rsp.toBitVec + 241136#64 = _
-    rw [hs.sp]; unfold fp; bv_omega
+    rw [hs.sp]; unfold fp; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · refine Satisfies.mono (entails_trans (mem_back hE R ra) (sepConj_mono_left (pointsTo64_memRegion _ _))) ?_
     unfold OM Sav
     rw [← hs.sp]
@@ -85,7 +85,7 @@ theorem fourth (hE : TEnv x t) {s : MachineData} {f : Fr} {a b : BitVec 64} {y z
   have hr := (RdOK.of_wr hE.frame.wr)
   have hF := hE.frame.top
   have hbp := hs.rbp
-  have h300 : RdOK (s.regs.rbp.toBitVec + 300#64) 4 := hr.within (by rw [hbp, show fp t + 300#64 - fp t = 300#64 by bv_omega]; decide)
+  have h300 : RdOK (s.regs.rbp.toBitVec + 300#64) 4 := hr.within (by rw [hbp, show fp t + 300#64 - fp t = 300#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]; decide)
   unfold BM FrM Own Nxt Jmp
   rw [← hbp]
   have h32 : (BitVec.setWidth 32 s.regs.rax.toBitVec == 0#32) = false := by rw [hax]; cases z <;> rfl
@@ -131,8 +131,8 @@ theorem third (hE : TEnv x t) (hbe : belowC.Meets (Kraken.Labels.label! "lvl_nf_
   have hr := hE.frame.wr
   have hF := hE.frame.top
   have hbp := hs.rbp
-  have h300 : WrOK (s.regs.rbp.toBitVec + 300#64) 4 := hr.within (by rw [hbp, show fp t + 300#64 - fp t = 300#64 by bv_omega]; decide)
-  have h312 : RdOK (s.regs.rbp.toBitVec + 312#64) 16 := (RdOK.of_wr hr).within (by rw [hbp, show fp t + 312#64 - fp t = 312#64 by bv_omega]; decide)
+  have h300 : WrOK (s.regs.rbp.toBitVec + 300#64) 4 := hr.within (by rw [hbp, show fp t + 300#64 - fp t = 300#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]; decide)
+  have h312 : RdOK (s.regs.rbp.toBitVec + 312#64) 16 := (RdOK.of_wr hr).within (by rw [hbp, show fp t + 312#64 - fp t = 312#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]; decide)
   have h32 : (BitVec.setWidth 32 s.regs.rax.toBitVec == 0#32) = false := by rw [hax]; cases y <;> rfl
   have hv : BitVec.setWidth 32 s.regs.rax.toBitVec = BitVec.ofNat 32 (1 + y.toNat) := by rw [hax]; cases y <;> rfl
   unfold BM FrM Own
@@ -203,16 +203,16 @@ theorem second (hE : TEnv x t) (hbe : belowC.Meets (Kraken.Labels.label! "lvl_nf
   have hbp := hs.rbp
   have hl := hst.lens
   have hroom := hst.room
-  have h312 : RdOK (s.regs.rbp.toBitVec + 312#64) 16 := (RdOK.of_wr hr).within (by rw [hbp, show fp t + 312#64 - fp t = 312#64 by bv_omega]; decide)
-  have hPt : (fp t + 33096#64).toNat = (fp t).toNat + 33096 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  have h312 : RdOK (s.regs.rbp.toBitVec + 312#64) 16 := (RdOK.of_wr hr).within (by rw [hbp, show fp t + 312#64 - fp t = 312#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]; decide)
+  have hPt : (fp t + 33096#64).toNat = (fp t).toNat + 33096 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have h0 : (s.regs.rax.toBitVec == 0#64) = false := by
-    rw [beq_eq_false_iff_ne, hax]; exact At_ne_zero (by omega) (by omega) (by omega)
+    rw [beq_eq_false_iff_ne, hax]; exact At_ne_zero (by lia) (by lia) (by lia)
   rw [slice_pcs hst hp hp2, slice_pcs hst hq hq2] at hn
   unfold BM FrM Own
   rw [← hbp]
   xrun hk
   refine wpS_conseq (fun m hm => ?_) (call_below hE hbe (f := f) (p := p) (q := q) (n := σ.b) (v := v) (a := At (fp t + 33096#64) p.1) (b := At (fp t + 33096#64) p.2)
-    (K := Sav (fp t) ra t ∗ R) ⟨hs.sp, hs.rbp, hs.r14, hs.r15, hs.df⟩ hl hp (by omega) hq (by omega) ?_ ?_ hax hdx h13 ?_)
+    (K := Sav (fp t) ra t ∗ R) ⟨hs.sp, hs.rbp, hs.r14, hs.r15, hs.df⟩ hl hp (by lia) hq (by lia) ?_ ?_ hax hdx h13 ?_)
   · unfold BM FrM Own
     rw [← hbp]; xsep hm
   · show At (s.regs.rbp.toBitVec + 33096#64) p.1 = _; rw [hbp]
@@ -225,7 +225,7 @@ theorem second (hE : TEnv x t) (hbe : belowC.Meets (Kraken.Labels.label! "lvl_nf
   | some r =>
     obtain ⟨y, b'⟩ := r
     rw [hb] at hr' hn
-    exact third hk x R ra t hE hbe hs' hl hp (by omega) hq (by omega) hr'.1 hax ((congrArg UInt64.toBitVec h12).trans hdx) hr'.2 hn
+    exact third hk x R ra t hE hbe hs' hl hp (by lia) hq (by lia) hr'.1 hax ((congrArg UInt64.toBitVec h12).trans hdx) hr'.2 hn
 
 /-- Behind the first list. -/
 theorem first (hE : TEnv x t) (hgo : goC.Meets (Kraken.Labels.label! "lvl_nf_go")) (hbe : belowC.Meets (Kraken.Labels.label! "lvl_nf_below")) {s : MachineData} {f : Fr} {v : BitVec 32}
@@ -269,11 +269,11 @@ theorem first (hE : TEnv x t) (hgo : goC.Meets (Kraken.Labels.label! "lvl_nf_go"
   have hF := hE.frame.top
   have hbp := hs.rbp
   have hroom := hst.room
-  have h312 : WrOK (s.regs.rbp.toBitVec + 312#64) 16 := hr.within (by rw [hbp, show fp t + 312#64 - fp t = 312#64 by bv_omega]; decide)
-  have h300 : RdOK (s.regs.rbp.toBitVec + 300#64) 4 := (RdOK.of_wr hr).within (by rw [hbp, show fp t + 300#64 - fp t = 300#64 by bv_omega]; decide)
-  have hPt : (fp t + 33096#64).toNat = (fp t).toNat + 33096 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  have h312 : WrOK (s.regs.rbp.toBitVec + 312#64) 16 := hr.within (by rw [hbp, show fp t + 312#64 - fp t = 312#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]; decide)
+  have h300 : RdOK (s.regs.rbp.toBitVec + 300#64) 4 := (RdOK.of_wr hr).within (by rw [hbp, show fp t + 300#64 - fp t = 300#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]; decide)
+  have hPt : (fp t + 33096#64).toNat = (fp t).toNat + 33096 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have h0 : (s.regs.rax.toBitVec == 0#64) = false := by
-    rw [beq_eq_false_iff_ne, hax]; exact At_ne_zero (by omega) (by omega) (by omega)
+    rw [beq_eq_false_iff_ne, hax]; exact At_ne_zero (by lia) (by lia) (by lia)
   unfold BM FrM Own
   rw [← hbp]
   xrun hk
@@ -282,7 +282,7 @@ theorem first (hE : TEnv x t) (hgo : goC.Meets (Kraken.Labels.label! "lvl_nf_go"
   · unfold BM FrM Own
     rw [← hax, ← hdx, ← hbp]; xsep hm
   · show (BitVec.setWidth 64 v).toNat = x.v
-    rw [BitVec.toNat_setWidth, hv, ← hv]; have := v.isLt; omega
+    rw [BitVec.toNat_setWidth, hv, ← hv]; have := v.isLt; lia
   intro f' s' hl hr' hs'
   cases hg : go 1000 x.m σ with
   | none =>
@@ -340,11 +340,11 @@ theorem opened (hE : TEnv x t) (hgo : goC.Meets (Kraken.Labels.label! "lvl_nf_go
   have hr := hE.frame.wr
   have hF := hE.frame.top
   have hbp := hs.rbp
-  have h288 : WrOK (s.regs.rbp.toBitVec + 288#64) 24 := hr.within (by rw [hbp, show fp t + 288#64 - fp t = 288#64 by bv_omega]; decide)
+  have h288 : WrOK (s.regs.rbp.toBitVec + 288#64) 24 := hr.within (by rw [hbp, show fp t + 288#64 - fp t = 288#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]; decide)
   have hv32 : x.v < 2 ^ 32 := by
     obtain ⟨ent, hent⟩ := ConLecheX86.Prove.Lvl.Zww.view_of_decodeL hE.dm
     have := (ConLecheX86.F2.Prove.Lvl.Zeroness.lnode hE.wf hE.ar hent).1
-    have := hE.wf.cap_le; have := hE.ar.len; omega
+    have := hE.wf.cap_le; have := hE.ar.len; lia
   obtain ⟨Z, hZ⟩ : ∃ Z, List.replicate 32 0#64 = Z := ⟨_, rfl⟩
   rw [← hbp, hZ]
   xrun hk
@@ -364,7 +364,7 @@ theorem opened (hE : TEnv x t) (hgo : goC.Meets (Kraken.Labels.label! "lvl_nf_go
     rw [hg] at hr'
     obtain ⟨⟨g1, g2⟩, g5, g3, g4⟩ := hr'
     have hw := go_ok 1000 Ok.init hg
-    exact first hk x R ra t hE hgo hbe hs' (by rw [BitVec.toNat_setWidth, hsi]; omega) g4 hw.ok hw.le hw.inn g1 g2 g5 g3 (by unfold nfCode; rw [hg]; rfl)
+    exact first hk x R ra t hE hgo hbe hs' (by rw [BitVec.toNat_setWidth, hsi]; lia) g4 hw.ok hw.le hw.inn g1 g2 g5 g3 (by unfold nfCode; rw [hg]; rfl)
 
 set_option maxHeartbeats 2000000 in
 /-- The entry. -/
@@ -378,10 +378,10 @@ theorem r_entry (hE : TEnv x t) (hgo : goC.Meets (Kraken.Labels.label! "lvl_nf_g
   have hFW := hE.frame.wr
   have hFt := hE.frame.top
   have hsp : fp t = s.regs.rsp.toBitVec - 241128#64 := by rw [hregs]; rfl
-  have hWs : WrOK (s.regs.rsp.toBitVec - 32#64) 32 := hW.within (by rw [hsp, show s.regs.rsp.toBitVec - 32#64 - (s.regs.rsp.toBitVec - 241128#64) = 241096#64 by bv_omega]; decide)
+  have hWs : WrOK (s.regs.rsp.toBitVec - 32#64) 32 := hW.within (by rw [hsp, show s.regs.rsp.toBitVec - 32#64 - (s.regs.rsp.toBitVec - 241128#64) = 241096#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]; decide)
   unfold Flat.Cells
-  rw [hE.parts, show fp t + 241096#64 = s.regs.rsp.toBitVec - 32#64 by rw [hsp]; bv_omega, show fp t + 241104#64 = s.regs.rsp.toBitVec - 24#64 by rw [hsp]; bv_omega,
-    show fp t + 241112#64 = s.regs.rsp.toBitVec - 16#64 by rw [hsp]; bv_omega, show fp t + 241120#64 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; bv_omega]
+  rw [hE.parts, show fp t + 241096#64 = s.regs.rsp.toBitVec - 32#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show fp t + 241104#64 = s.regs.rsp.toBitVec - 24#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show fp t + 241112#64 = s.regs.rsp.toBitVec - 16#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show fp t + 241120#64 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   xstep 7
   refine wpS_conseq (M' := Satisfies (((∃∗ T : List (BitVec 32), ⌜T.length = 8192⌝ ∗ X86WP.Heap.pointsToWords32 (fp t + 328#64) T) ∗
       (∃∗ W : List (BitVec 64), ⌜W.length = 26000⌝ ∗ ((fp t + 33096#64) ↦₆₄* W)) ∗ (memRegion (fp t + 312#64) 8 ∗ memRegion (fp t + 320#64) 8 ∗ memRegion (fp t) 32 ∗
@@ -390,9 +390,9 @@ theorem r_entry (hE : TEnv x t) (hgo : goC.Meets (Kraken.Labels.label! "lvl_nf_g
   · refine Satisfies.mono ?_ hm
     refine entails_trans ?_ (entails_trans (sepConj_mono_left (Q := X86WP.Heap.pointsToWords32 x.B x.us ∗ memRegion x.lo ((fp t).toNat - x.lo.toNat) ∗ (Sav (fp t) ra t ∗ R)) (frame_open (fp t))) (by xent))
     unfold Sav
-    rw [show fp t + 241096#64 = s.regs.rsp.toBitVec - 32#64 by rw [hsp]; bv_omega, show fp t + 241104#64 = s.regs.rsp.toBitVec - 24#64 by rw [hsp]; bv_omega,
-      show fp t + 241112#64 = s.regs.rsp.toBitVec - 16#64 by rw [hsp]; bv_omega, show fp t + 241120#64 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; bv_omega,
-      show fp t + 241128#64 = s.regs.rsp.toBitVec by rw [hsp]; bv_omega, ← hregs]
+    rw [show fp t + 241096#64 = s.regs.rsp.toBitVec - 32#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show fp t + 241104#64 = s.regs.rsp.toBitVec - 24#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+      show fp t + 241112#64 = s.regs.rsp.toBitVec - 16#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show fp t + 241120#64 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+      show fp t + 241128#64 = s.regs.rsp.toBitVec by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), ← hregs]
     xent
   refine wpS_open2 (fun T W hT hW' => ?_)
   refine wpS_conseq (M' := Satisfies (memRegion (fp t + 312#64) 8 ∗ (memRegion (fp t + 320#64) 8 ∗ memRegion (fp t) 32 ∗ memRegion (fp t + 32#64) 256 ∗ memRegion (fp t + 288#64) 4 ∗

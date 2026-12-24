@@ -98,7 +98,7 @@ theorem r_app (hk : XInfixAt code i) {T : MachineState → Prop} (g : G W) (f x 
   xcut (.appL g f x)
   · exact ⟨h.regs (.inl rfl) ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ rfl, hms, hv, by show s.regs.rbp.toBitVec + 128#64 = _; rw [h.rbp]⟩
   · exact hm
-  all_goals omega
+  all_goals lia
 
 set_option maxHeartbeats 8000000 in
 /-- A closed argument pushed, an argument with variables sent on, or no slot left. -/
@@ -132,11 +132,11 @@ theorem r_appL (hk : XInfixAt code i) (keeps : StepKeeps L (runP K C n y)) (fall
   ·
     rename_i hjbe
     have ha0 : g.s.a = 0 := by
-      have h1 := slotAt_toNat hac.2 (show g.s.a ≤ 1024 by omega)
+      have h1 := slotAt_toNat hac.2 (show g.s.a ≤ 1024 by lia)
       have h2 := hac.2
       rw [h8, h13] at hjbe
       simp only [BitVec.ult, decide_eq_false_iff_not, h1, BitVec.toNat_add, BitVec.toNat_ofNat] at hjbe
-      omega
+      lia
     have hst : wmStepF2 L (runP K C n y) .disp g.s g.σ = .ok ((.hand, g.s), g.σ) := (step_disp hv).trans (rApp_zero ha0)
     refine exit_out (exit_lab keeps falls h hms .hand rfl (fun m' hm' => ?_))
     refine ⟨g, Did.same (.inl rfl) h ⟨rfl, hrg.rsp, hrg.df, hrg.r14, hrg.r15⟩ hst ⟨hbx, h13, h12, trivial⟩
@@ -151,8 +151,8 @@ theorem r_appL (hk : XInfixAt code i) (keeps : StepKeeps L (runP K C n y)) (fall
     rw [h8, h13, ha0, show slotAt s.regs.rbp.toBitVec 0 = s.regs.rbp.toBitVec + 128#64 from rfl] at hjbe
     simp [BitVec.ult] at hjbe
   have hp1 : PtrAt s.regs.r13.toBitVec s.regs.rbp.toBitVec g.s.a := ⟨h13⟩
-  have ha1 := slot_wr hac (by omega) (IsSlot.pred hp1 (by omega))
-  have h13' : s.regs.r13.toBitVec - 4#64 = slotAt s.regs.rbp.toBitVec (g.s.a - 1) := by rw [h13, slotAt_pred (by omega)]
+  have ha1 := slot_wr hac (by lia) (IsSlot.pred hp1 (by lia))
+  have h13' : s.regs.r13.toBitVec - 4#64 = slotAt s.regs.rbp.toBitVec (g.s.a - 1) := by rw [h13, slotAt_pred (by lia)]
   refine wpS_rcx (v := BitVec.ofNat 64 x) ?_ ?_
   · rw [hbx']; exact zext hx1
   xstep 1
@@ -170,19 +170,19 @@ theorem r_appL (hk : XInfixAt code i) (keeps : StepKeeps L (runP K C n y)) (fall
     · simp only [Mem, KCells, StoreCells2]
       rw [← h15s]
       xsep hm
-    all_goals omega
+    all_goals lia
   ·
     rename_i hz
     have hz' : g.σ.store.lbr x = 0 := by rw [← hlbx, ← range0, ← hx64]; exact hz
-    have hxv : (BitVec.setWidth 32 (BitVec.ofNat 64 x)).toNat = x := by simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+    have hxv : (BitVec.setWidth 32 (BitVec.ofNat 64 x)).toNat = x := by simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
     have hst : wmStepF2 L (runP K C n y) .disp g.s g.σ = _ := (step_disp hv).trans (rApp_closed ha0 hz')
     have hp := fun q hq h1 h2 h3 => pushed (q := q) (w' := g.w) keeps falls h hq hst h1 h2 h3
       (h.hw.next (.inl rfl) rfl (h.hw.sb (by intro h; cases h)) (h.hw.nx (by intro h; cases h)) rfl (.inl (h.hw.c_eq (.inl rfl))) (by intro h; cases h)) hlf
-      (fun i h1 _ => Area.h_setH_ne _ (by omega)) rfl
+      (fun i h1 _ => Area.h_setH_ne _ (by lia)) rfl
     have hmm := (hp { s with regs := { s.regs with rbx := ⟨BitVec.ofNat 64 f⟩, r13 := ⟨s.regs.r13.toBitVec - 4#64⟩ } } ⟨rfl, hrg.rsp, hrg.df, hrg.r14, hrg.r15⟩ rfl h13' h12).2
     dsimp only at hmm
     xcut (.next ⟨{ g.s with A := g.s.A.setH (g.s.a - 1) x, a := g.s.a - 1, t := f }, g.σ, g.x, g.φ, g.w⟩)
-    · refine ⟨(hp _ ?_ ?_ ?_ ?_).1, by omega, h8⟩
+    · refine ⟨(hp _ ?_ ?_ ?_ ?_).1, by lia, h8⟩
       · exact ⟨rfl, hrg.rsp, hrg.df, hrg.r14, hrg.r15⟩
       · exact rfl
       · exact h13'
@@ -191,7 +191,7 @@ theorem r_appL (hk : XInfixAt code i) (keeps : StepKeeps L (runP K C n y)) (fall
       simp only [Mem, KCells, StoreCells2]
       rw [← h15s]
       xsep hm
-    all_goals omega
+    all_goals lia
 
 set_option maxHeartbeats 4000000 in
 /-- The new head looked at: another application, or the dispatch. -/
@@ -216,11 +216,11 @@ theorem r_next (hk : XInfixAt code i) {T : MachineState → Prop} (g : G W) : (c
     rw [hbx', tag8 (by decide), htg] at htag
     obtain ⟨f, x, rfl⟩ := isApp htag
     xcut (.appL g f x)
-    · exact ⟨h.regs (.inl rfl) ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ rfl, by omega, hv, h8⟩
+    · exact ⟨h.regs (.inl rfl) ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ rfl, by lia, hv, h8⟩
     · simp only [Mem, KCells, StoreCells2]
       rw [← h15s]
       xsep hm
-    all_goals omega
+    all_goals lia
   ·
     rename_i htag
     have hna : ∀ f x, v ≠ .app f x := by
@@ -234,7 +234,7 @@ theorem r_next (hk : XInfixAt code i) {T : MachineState → Prop} (g : G W) : (c
     · simp only [Mem, KCells, StoreCells2]
       rw [← h15s]
       xsep hm
-    all_goals omega
+    all_goals lia
 
 set_option maxHeartbeats 4000000 in
 /-- **The dispatch behind the test for an application.** -/
@@ -250,7 +250,7 @@ theorem r_dispC (hk : XInfixAt code i) (keeps : StepKeeps L (runP K C n y)) (fal
     intro lb q ha hlb hr hdf m hm
     refine Runs.done (Or.inr ⟨.arm false v g, by simp only [Cuts.addr, cuts_arm, hlb], ⟨⟨h.regs (.inl rfl) hr hdf, hv, ha⟩, hm⟩, ?_⟩)
     show wmMeas _ _ .disp _ - 1 < n₀
-    omega
+    lia
   xrun hk
   iterate 5
     case ht =>
@@ -264,7 +264,7 @@ theorem r_dispC (hk : XInfixAt code i) (keeps : StepKeeps L (runP K C n y)) (fal
     rw [step_disp hv]
     cases v <;> first | rfl | (exfalso; revert a1 a2 a3 a4 a5; simp [tagOf]; done) | exact absurd rfl (hna _ _)
   obtain ⟨hbx, h13, h12, -⟩ := id h.head
-  refine exit_out (exit_lab keeps falls h (by omega) .stop rfl (fun m' hm' => ?_))
+  refine exit_out (exit_lab keeps falls h (by lia) .stop rfl (fun m' hm' => ?_))
   exact ⟨g, Did.same (.inl rfl) h ⟨h.rbp, h.rsp, h.df, h.r14, h.r15⟩ hst ⟨hbx, h13, h12, trivial⟩
     (h.hw.next (.inl rfl) rfl (h.hw.sb (by intro h; cases h)) (h.hw.nx (by intro h; cases h)) rfl (.inl (h.hw.c_eq (.inl rfl))) (by intro h; cases h))
     (by show (g.σ.store.viewE? _).isSome; rw [hv]; rfl) (fun _ _ _ => rfl) (Nat.le_refl _) rfl, hm'⟩

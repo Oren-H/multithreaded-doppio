@@ -49,7 +49,7 @@ def StorePut (st st' : Store) (img img' : StoreImg2) : Prop :=
 
 def PutStep (σ σ' : RState) (img img' : StoreImg2) : Prop :=
   StorePut σ.store σ'.store img img' ∧
-    σ' = { σ with store := σ'.store, t1 := σ'.t1, t2 := σ'.t2, xrec := σ'.xrec, pair := σ'.pair,
+    σ' = { σ with store := σ'.store, t1 := σ'.t1, t2 := σ'.t2, xrec := σ'.xrec, xrec2 := σ'.xrec2, pair := σ'.pair,
                   pup := σ'.pup, pair2 := σ'.pair2, pair2At := σ'.pair2At, loc := σ'.loc }
 
 /-! ## What the view must give -/
@@ -73,6 +73,10 @@ structure KeptKRel [XHost] (L2 : Lim2) (V : ConLecheX86.F2.Prove.F7.KView) where
   rest : BitVec 64 → BitVec 64 → V.Kept → SepProp
   cells : ∀ S B k, V.keptCells S B k = (XCells S (xi k) ∗ PairCells S (pi k) ∗ ConLecheX86.F2.Prove.Kept.PairHome.HCells S (hi k) ∗ LGCells S (li k) ∗ T1MCells S (t1m k) ∗
     T2MCells S (t2m k) ∗ rest S B k)
+  lenW : V.Kept → BitVec 32
+  lenRest : BitVec 64 → BitVec 64 → V.Kept → SepProp
+  lenCells : ∀ S B k, rest S B k = (((S + 3888#64) ↦₃₂ lenW k) ∗ lenRest S B k)
+  lenOK : ∀ {fe img k σ}, V.keptOK fe img k σ → lenW k = BitVec.ofNat 32 fe.ovl.length
   /-- EQUAL STATE of T1 / T2 / T3-T5 / T7 -/
   krel : ∀ {fe img k σ}, V.keptOK fe img k σ → KRel L2 σ img.us (t1m k) (t2m k) (xi k) (pi k) (hi k)
   /-- EQUAL STATE of T15, with its `LOK`, beside `krel` so that `krel`'s users are unchanged -/
@@ -87,14 +91,14 @@ structure KeptKRel [XHost] (L2 : Lim2) (V : ConLecheX86.F2.Prove.F7.KView) where
   llive : ∀ {fe img k σ}, V.keptOK fe img k σ → LocLive σ
   /-- the X-map's, the PAIR's and T15's areas may be written -/
   acc : ∀ {S B k}, V.keptAcc S B k →
-    WrOK (xi k).mbase (8 * (xi k).slots.length) ∧ WrOK (xi k).rbase (8 * (xi k).recs.length) ∧
+    WrOK (xi k).mbase (8 * (xi k).slots.length) ∧ (WrOK (xi k).rbase (8 * (xi k).recs.length) ∧ WrOK (xi k).base2 ConLecheX86.F2.Prove.Kept.SecondX.x2Bytes) ∧
       WrOK (pi k).base (8 * (pi k).ws.length) ∧ WrOK (hi k).base (8 * (hi k).ws.length) ∧ WrOK (li k).base (8 * (li k).ws.length) ∧
       T1Acc B (t1m k) ∧ SideAcc (t2m k)
   rbase : ∀ {fe img k σ}, V.keptOK fe img k σ → ConLecheX86.Prove.View.RBase σ.store fe
   back : ∀ {fe img img' k σ σ'} {t : XImg} {p : PairImg} {h : ConLecheX86.F2.Prove.Kept.PairHome.HImg} {l : LImg} {m1 m2 : SideImg}, V.keptOK fe img k σ → StoreImgOK2 σ.store img →
     PutStep σ σ' img img' → KRel L2 σ' img'.us m1 m2 t p h → LocRel σ' l → MemoLive σ' → LocLive σ' →
     ConLecheX86.Prove.View.RBase σ'.store fe →
-    t.mbase = (xi k).mbase → t.slots.length = (xi k).slots.length → t.rbase = (xi k).rbase →
+    t.mbase = (xi k).mbase → t.slots.length = (xi k).slots.length → (t.rbase, t.base2) = ((xi k).rbase, (xi k).base2) →
     t.recs.length = (xi k).recs.length → p.base = (pi k).base → p.ws.length = (pi k).ws.length → h.base = (hi k).base → h.ws.length = (hi k).ws.length → h.num + fe.ovl.length ≤ ConLecheX86.Hand.Kept.FrHome.NUM_LIMIT + C_OVL →
     l.base = (li k).base → l.ws.length = (li k).ws.length →
     (m1.base, m1.bbase) = ((t1m k).base, (t1m k).bbase) → m1.lg = (t1m k).lg → m2.base = (t2m k).base → m2.lg = (t2m k).lg →
@@ -104,13 +108,13 @@ structure KeptKRel [XHost] (L2 : Lim2) (V : ConLecheX86.F2.Prove.F7.KView) where
   bump : ∀ {fe img k σ} (c : CInfoH), V.keptOK fe img k σ → (li k).gen < LM_GEN_LIMIT → (hi k).num < ConLecheX86.Hand.Kept.FrHome.NUM_LIMIT → fe.ovl.length < C_OVL →
     ∃ k', V.keptOK (fe.pushOvl c) img k' { σ with lgen := σ.lgen + 1 } ∧ V.keptGeom k k' ∧ xi k' = xi k ∧
       pi k' = pi k ∧ hi k' = ConLecheX86.Prove.Kept.riseH (hi k) ∧ li k' = { li k with gen := (li k).gen + 1 } ∧ t1m k' = t1m k ∧ t2m k' = t2m k ∧
-      ∀ S B, rest S B k' = rest S B k
+      ∀ S B, lenRest S B k' = lenRest S B k
   /-- **a generation bump at an `ovl_pop_to` that pops** (`v < fe.ovl.length`): `ovl_pop_to.s:61-62` writes the count
   and `gen + 1`, with no test on the generation; `lbound` leaves the room -/
   bumpPop : ∀ {fe img k σ} (v : Nat), V.keptOK fe img k σ → v < fe.ovl.length →
     ∃ k', V.keptOK (fe.popOvlTo v) img k' { σ with lgen := σ.lgen + 1 } ∧ V.keptGeom k k' ∧ xi k' = xi k ∧
       pi k' = pi k ∧ hi k' = ConLecheX86.Prove.Kept.riseH (hi k) ∧ li k' = { li k with gen := (li k).gen + 1 } ∧ t1m k' = t1m k ∧ t2m k' = t2m k ∧
-      ∀ S B, rest S B k' = rest S B k
+      ∀ S B, lenRest S B k' = lenRest S B k
 
 /-- **The words `kr_fresh` reads besides the store**, with their meaning: `S_OVL_N` among the store's other
 tables' and the environment's cells, `S_LIT_RES` in the kept tables' rest. -/
@@ -125,6 +129,7 @@ structure FreshEnv [XHost] (L2 : Lim2) (V : ConLecheX86.F2.Prove.F7.KView) (K : 
   litCells : ∀ S B k, K.rest S B k = (((S + 704#64) ↦₆₄ lit k) ∗ krest S B k)
   ok : ∀ {fe st img tv en}, StoreImgOK2 st img → V.T.ok st img tv → V.envOK fe st img en →
     (ovl tv en = 0#64 ↔ fe.ovl = []) ∧ ConLecheX86.F2.Prove.Kept.Fresh.NameOK st { fe with ovl := [] } img.us
+  len : ∀ {fe st img tv en}, StoreImgOK2 st img → V.T.ok st img tv → V.envOK fe st img en → ovl tv en = BitVec.ofNat 64 fe.ovl.length ∧ fe.ovl.length < 2 ^ 32
   litOK : ∀ {fe img k σ}, StoreImgOK2 σ.store img → V.keptOK fe img k σ →
     (lit k).getLsbD 0 = σ.store.natRes ∧ ((lit k).getLsbD 1, (lit k).getLsbD 2) = σ.store.strRes
 

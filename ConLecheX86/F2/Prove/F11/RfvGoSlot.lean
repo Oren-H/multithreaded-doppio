@@ -19,7 +19,7 @@ open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Replace ConLecheX86
 theorem slotJ_facts (t : MachineData) :
     (16 * slotIx t) % 16 = 0 ∧ 16 * slotIx t / 16 = slotIx t ∧ 16 * slotIx t / 8 + 1 < aWords := by
   have := slotIx_lt t
-  refine ⟨?_, ?_, ?_⟩ <;> omega
+  refine ⟨?_, ?_, ?_⟩ <;> lia
 
 /-- **The text's slot address is `slotAddr`** (as the sum `wbase + ofNat (16 j)` of `slot_split`). -/
 theorem slot_text10 (wbase key : BitVec 64) (t : MachineData) (hk : key = keyOf t) :
@@ -32,6 +32,6 @@ theorem slot_text10 (wbase key : BitVec 64) (t : MachineData) (hk : key = keyOf 
   refine congrArg (wbase + ·) ?_
   apply BitVec.eq_of_toNat_eq
   rw [e, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.F11.Rfv.GoM

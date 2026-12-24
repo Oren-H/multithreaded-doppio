@@ -34,7 +34,7 @@ theorem caps_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.G2.Caps.c
     (hfl : (flagsAtG T FA nd).Meets 0 (Kraken.Labels.label! "ib_flags_at")) :
     (capsC T FA nd).Meets 0 (Kraken.Labels.label! "ib_caps_at") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal', hdf, _⟩ := hcall
   exact (cuts T FA nd x R ra t).runs_label
     (fun

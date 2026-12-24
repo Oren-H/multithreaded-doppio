@@ -15,7 +15,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.Arms
 theorem hi32_toNat (w : BitVec 64) : ((w >>> (8 * 4)).setWidth 32).toNat = w.toNat / 2 ^ 32 := by
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]
   have := w.isLt
-  exact Nat.mod_eq_of_lt (by omega)
+  exact Nat.mod_eq_of_lt (by lia)
 
 section Fresh
 

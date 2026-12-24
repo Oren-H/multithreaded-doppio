@@ -39,10 +39,10 @@ theorem t1InlineK_of (K : KeptKRel L2 V) (F : FreshEnv L2 V K) :
       (if !fe.ovl.isEmpty then σ.getL (Slot.infer.sid false) h else none), σ) := by
     rw [probeU_run]
     cases σ.getU false .infer h <;> rfl
-  refine ⟨typeArgs K F x false h, typeFrame K F S B x lim φ M, ⟨?_, rfl, rfl, by dsimp only [typeArgs]; omega,
+  refine ⟨typeArgs K F x false h, typeFrame K F S B x lim φ M, ⟨?_, rfl, rfl, by dsimp only [typeArgs]; lia,
     fun hs => ConLecheX86.F2.Prove.Kept.len5_of_isE hsi hE (by rw [← hsm]; exact hs),
-    by dsimp only [typeArgs]; omega, hsok, (F.ovl _ _).isLt, hB, ?_, ?_, ?_⟩, ?_⟩
-  · rw [← pre_type K F S B x lim φ false h M, emp_sepConj]
+    by dsimp only [typeArgs]; lia, hsok, (F.ovl _ _).isLt, hB, ?_, ?_, ?_⟩, ?_⟩
+  · rw [← pre_type K F S B x lim φ false h M (ovl_len K F hrep).2, emp_sepConj]
   · exact (ht1.wr hsok.toSideOK).rd
   · intro hp
     have hres : ConLecheX86.F2.Prove.Kept.TypeGet.res (typeArgs K F x false h) =

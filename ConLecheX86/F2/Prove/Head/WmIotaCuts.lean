@@ -39,13 +39,13 @@ theorem frame_rel {ra : Int64} {t : MachineData} {dv : BitVec 64} {X Y : SepProp
       ((r ↦₆₄ ra.toBitVec) ∗ ((r - 8#64) ↦₆₄ t.regs.rbx.toBitVec) ∗ ((r - 16#64) ↦₆₄ t.regs.rbp.toBitVec) ∗
         ((r - 24#64) ↦₆₄ t.regs.r12.toBitVec) ∗ ((r - 32#64) ↦₆₄ t.regs.r13.toBitVec) ∗ memRegion (r - 40#64) 8 ∗ Y ∗
         memRegion (r - 56#64) 8 ∗ X ∗ ((r - 72#64) ↦₆₄ dv)) := by
-  have e1 : r - 72#64 + 72#64 = r := by bv_omega
-  have e2 : r - 72#64 + 64#64 = r - 8#64 := by bv_omega
-  have e3 : r - 72#64 + 56#64 = r - 16#64 := by bv_omega
-  have e4 : r - 72#64 + 48#64 = r - 24#64 := by bv_omega
-  have e5 : r - 72#64 + 40#64 = r - 32#64 := by bv_omega
-  have e6 : r - 72#64 + 32#64 = r - 40#64 := by bv_omega
-  have e8 : r - 72#64 + 16#64 = r - 56#64 := by bv_omega
+  have e1 : r - 72#64 + 72#64 = r := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : r - 72#64 + 64#64 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : r - 72#64 + 56#64 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : r - 72#64 + 48#64 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : r - 72#64 + 40#64 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e6 : r - 72#64 + 32#64 = r - 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e8 : r - 72#64 + 16#64 = r - 56#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   simp only [FrameS, e1, e2, e3, e4, e5, e6, e8]
 
 /-- A register's low half, zero-extended. -/
@@ -68,15 +68,15 @@ theorem ret_mem {m : DataMem} {b lo ra v1 v2 v3 v4 w0 : BitVec 64} {A B C R : Se
       memRegion (b + 8#64) 8 ∗ (b ↦₆₄ w0) ∗ memRegion lo (b.toNat - lo.toNat) ∗ A ∗ B ∗ C ∗ R) :
     m ⊨ memRegion (b + 72#64) 8 ∗ ((A ∗ B ∗ C ∗ memRegion lo ((b + 72#64).toNat - lo.toNat)) ∗ R) := by
   rw [frame9 h72]
-  have e1 : b + 72#64 - 8#64 = b + 64#64 := by bv_omega
-  have e2 : b + 72#64 - 16#64 = b + 56#64 := by bv_omega
-  have e3 : b + 72#64 - 24#64 = b + 48#64 := by bv_omega
-  have e4 : b + 72#64 - 32#64 = b + 40#64 := by bv_omega
-  have e5 : b + 72#64 - 40#64 = b + 32#64 := by bv_omega
-  have e6 : b + 72#64 - 48#64 = b + 24#64 := by bv_omega
-  have e7 : b + 72#64 - 56#64 = b + 16#64 := by bv_omega
-  have e8 : b + 72#64 - 64#64 = b + 8#64 := by bv_omega
-  have e9 : b + 72#64 - 72#64 = b := by bv_omega
+  have e1 : b + 72#64 - 8#64 = b + 64#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : b + 72#64 - 16#64 = b + 56#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : b + 72#64 - 24#64 = b + 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : b + 72#64 - 32#64 = b + 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : b + 72#64 - 40#64 = b + 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e6 : b + 72#64 - 48#64 = b + 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e7 : b + 72#64 - 56#64 = b + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e8 : b + 72#64 - 64#64 = b + 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e9 : b + 72#64 - 72#64 = b := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1, e2, e3, e4, e5, e6, e7, e8, e9]
   refine SepProp.Satisfies.mono ?_ hm
   refine SepProp.entails_trans (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pointsTo64_memRegion _ _)
@@ -406,10 +406,10 @@ theorem ret_out {n : Nat} {x : A W} {R : SepProp} {ra : Int64} {t st : MachineDa
     (wmIotaC W K n).Outcome 0 x R ra t ⟨st, ra⟩ := by
   unfold wmIotaC
   rw [ConLecheX86.F2.Prove.F7.rmCX.outcome_eq]
-  refine ConLecheX86.F2.Prove.F7.rmC.out_ret _ v σ' x' φ' (by rw [hrsp, hb]; bv_omega) hdf hsaved hkept
+  refine ConLecheX86.F2.Prove.F7.rmC.out_ret _ v σ' x' φ' (by rw [hrsp, hb]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) hdf hsaved hkept
     ⟨hrun, hres, hsp.rep, hsp.geo, hsp.ext, hsp.fuel, hsp.pads⟩ ?_
   rw [hb]
-  exact ret_mem (by rw [← hb]; have := h0.hlo1; unfold cStackSlack at this; omega) (SepProp.Satisfies.mono hP hm)
+  exact ret_mem (by rw [← hb]; have := h0.hlo1; unfold cStackSlack at this; lia) (SepProp.Satisfies.mono hP hm)
 
 /-- **A return without a frame**: a kept rule's answer from the entry's memory. -/
 theorem ret_out0 {n : Nat} {x : A W} {R : SepProp} {ra : Int64} {t s st : MachineData} (v : WmI) (h0 : EA W n x t) (hp : BP W x t s)
@@ -433,7 +433,7 @@ theorem r_none {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : A W) (R : SepProp
   xenter hk
   obtain ⟨h0, hf, hs, hrun⟩ := hpre
   have hb := t_of_s hf.hsp
-  obtain ⟨hsr, hsw⟩ : StackAt 72 t.regs.rsp.toBitVec := h0.harea.guard (by have := h0.hlo1; unfold cStackSlack at this; omega)
+  obtain ⟨hsr, hsw⟩ : StackAt 72 t.regs.rsp.toBitVec := h0.harea.guard (by have := h0.hlo1; unfold cStackSlack at this; lia)
   rw [hb] at hsr hsw
   simp only [FMem0, FMem, FrameS]
   xrun hk
@@ -449,7 +449,7 @@ theorem r_ask {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : A W) (R : SepProp)
   xenter hk
   obtain ⟨h0, hf, hs, hrun⟩ := hpre
   have hb := t_of_s hf.hsp
-  obtain ⟨hsr, hsw⟩ : StackAt 72 t.regs.rsp.toBitVec := h0.harea.guard (by have := h0.hlo1; unfold cStackSlack at this; omega)
+  obtain ⟨hsr, hsw⟩ : StackAt 72 t.regs.rsp.toBitVec := h0.harea.guard (by have := h0.hlo1; unfold cStackSlack at this; lia)
   rw [hb] at hsr hsw
   simp only [FMem0, FMem, FrameS]
   xrun hk

@@ -23,7 +23,7 @@ theorem goN_of_regions {V : Tables2} {dm dd : Nat}
     (goRC V dm dd).Meets dd (Kraken.Labels.label! "inst_rev_go_n") := by
   rcases Nat.lt_or_ge dd (2 ^ 64) with hdd | hdd
   · intro x R ra t hcall hargs hacc hstk
-    have hmem := sysv_call_heap (by omega) hcall
+    have hmem := sysv_call_heap (by lia) hcall
     obtain ⟨hal, hdf, _⟩ := hcall
     exact (cuts V dd x R ra t).runs_label (hreg x R ra t hargs.1 hacc hstk hdd hargs.2 hal) .entry rfl
       ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, rfl, rfl⟩ hmem
@@ -60,7 +60,7 @@ def ofN {V : Tables2} (y : NArgs V) : GoMArgs V where
 omit [XHost] in
 /-- The number as a word. -/
 theorem num_word {N : Nat} (h : N < 2 ^ 16) : (BitVec.ofNat 32 N).toNat = N := by
-  rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (by omega)
+  rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (by lia)
 
 omit [XHost] in
 /-- The two shapes of the walk's cells. -/

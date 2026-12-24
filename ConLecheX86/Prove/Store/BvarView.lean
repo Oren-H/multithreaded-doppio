@@ -77,7 +77,7 @@ theorem BvarOK.put (hwf : st.WF) (hb : BvarOK st b) {i : Nat} (hi : i < 65536) (
   have hlen := hb.len
   have hself : (b.put i st.top).slot i = st.top := by
     simp only [BvarImg.put, BvarImg.slot, List.getD_eq_getElem?_getD,
-      List.getElem?_set_self (show i < b.slots.length by omega), Option.getD_some, BitVec.toNat_ofNat]
+      List.getElem?_set_self (show i < b.slots.length by lia), Option.getD_some, BitVec.toNat_ofNat]
     exact Nat.mod_eq_of_lt htop
   have hne : ∀ j, j ≠ i → (b.put i st.top).slot j = b.slot j := by
     intro j hj

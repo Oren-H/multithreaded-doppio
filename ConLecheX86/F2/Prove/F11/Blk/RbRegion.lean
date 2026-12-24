@@ -109,31 +109,31 @@ theorem rb_records_region {x : RbA} {rt rt' : BitVec 64} {hdr mw cw rw : List (B
   rw [show rt'.toNat - rt.toNat
         = 72 + (40 * x.nT + (8 * cw.length + ((24 * x.nC - 8 * cw.length)
             + (48 * x.nR + (round8 (4 * x.nT) + round8 (4 * x.nC)))))) from by
-      have := L.top; omega]
-  rw [memRegion_split' rt 72 _ _ rfl (by omega)]
+      have := L.top; lia]
+  rw [memRegion_split' rt 72 _ _ rfl (by lia)]
   have hhdr := words_region rt hdr
   refine sepConj_mono (by simpa [L.hlen] using hhdr) ?_
   rw [show rt + BitVec.ofNat 64 72 = rt + 72#64 from rfl]
-  rw [memRegion_split' (rt + 72#64) (40 * x.nT) _ _ rfl (by omega)]
+  rw [memRegion_split' (rt + 72#64) (40 * x.nT) _ _ rfl (by lia)]
   have hms : ((rt + 72#64) ↦₆₄* mw) ⊢ memRegion (rt + 72#64) (40 * x.nT) := by
     have h := words_region (rt + 72#64) mw
-    rwa [L.mlen, show 8 * (5 * x.nT) = 40 * x.nT from by omega] at h
+    rwa [L.mlen, show 8 * (5 * x.nT) = 40 * x.nT from by lia] at h
   refine sepConj_mono hms ?_
   rw [show rt + 72#64 + BitVec.ofNat 64 (40 * x.nT) = rt + BitVec.ofNat 64 (72 + 40 * x.nT) from by
-      apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega]
-  rw [memRegion_split' _ (8 * cw.length) _ _ rfl (by omega)]
+      apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia]
+  rw [memRegion_split' _ (8 * cw.length) _ _ rfl (by lia)]
   refine sepConj_mono (words_region _ cw) ?_
-  rw [memRegion_split' _ (24 * x.nC - 8 * cw.length) _ _ rfl (by omega)]
+  rw [memRegion_split' _ (24 * x.nC - 8 * cw.length) _ _ rfl (by lia)]
   refine sepConj_mono (Entails.refl _) ?_
   rw [show rt + BitVec.ofNat 64 (72 + 40 * x.nT) + BitVec.ofNat 64 (8 * cw.length)
         + BitVec.ofNat 64 (24 * x.nC - 8 * cw.length)
       = rt + BitVec.ofNat 64 (72 + 40 * x.nT + 24 * x.nC) from by
-      apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega]
-  rw [memRegion_split' _ (48 * x.nR) _ _ rfl (by omega)]
+      apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia]
+  rw [memRegion_split' _ (48 * x.nR) _ _ rfl (by lia)]
   have hrs : ((rt + BitVec.ofNat 64 (72 + 40 * x.nT + 24 * x.nC)) ↦₆₄* rw) ⊢
       memRegion (rt + BitVec.ofNat 64 (72 + 40 * x.nT + 24 * x.nC)) (48 * x.nR) := by
     have h := words_region (rt + BitVec.ofNat 64 (72 + 40 * x.nT + 24 * x.nC)) rw
-    rwa [L.rlen, show 8 * (6 * x.nR) = 48 * x.nR from by omega] at h
+    rwa [L.rlen, show 8 * (6 * x.nR) = 48 * x.nR from by lia] at h
   exact sepConj_mono hrs (Entails.refl _)
 
 /-- **The same, in the shape the arm's frame has it**: at the return the four word
@@ -160,10 +160,10 @@ theorem room_join (a b c : BitVec 64) (h1 : a.toNat ≤ b.toNat) (h2 : b.toNat �
   have hb := b.isLt
   have hc := c.isLt
   rw [memRegion_split' a (b.toNat - a.toNat) (c.toNat - b.toNat) (c.toNat - a.toNat)
-      (by omega) (by omega),
+      (by lia) (by lia),
     show a + BitVec.ofNat 64 (b.toNat - a.toNat) = b from by
       apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-      omega]
+      lia]
 
 end ConLecheX86.F2.Prove.F11.Blk.Part255

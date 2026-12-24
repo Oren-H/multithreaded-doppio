@@ -91,7 +91,7 @@ theorem ls_facts2 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h :
     simp only [Node.fits, decide_eq_true_eq] at hfit
     have := hok.wf2.top_le
     have hlen := hok.arena.len
-    refine ⟨by omega, ?_, hfit⟩
+    refine ⟨by lia, ?_, hfit⟩
     have hlo := ConLecheX86.Prove.Store.WordsU.u64At_lo img.us (h + 2)
     rw [hf.1] at hlo
     rw [← hlo]

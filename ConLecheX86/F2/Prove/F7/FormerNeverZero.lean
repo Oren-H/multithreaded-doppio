@@ -66,7 +66,7 @@ theorem tag_ofU {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h :
   have := congrArg BitVec.toNat ht
   simp only [BitVec.toNat_ofNat] at this
   have hlt : tagOf (.e e) < 256 := by cases e <;> simp [tagOf]
-  omega
+  lia
 
 /-- The machine's tag test, not taken: the node's tag is not `c`. -/
 theorem tag_neU {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h : Nat} {e : NodeE}
@@ -211,10 +211,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZero
     crec_where hrep.2.2.1.1 hacc.2.2.1 hxi.1 x.S
   have ho6 := hcrec.1
   have hrC : RdOK s.regs.rdi.toBitVec 32 := by
-    rw [hdi, hax]; exact (RdOK.of_wr hwrB).sub (8 * o) 32 (by omega)
+    rw [hdi, hax]; exact (RdOK.of_wr hwrB).sub (8 * o) 32 (by lia)
   simp only [KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
   rw [show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells x.S x.B x.x.env = EnvCells x.S x.x.env from rfl, hEC,
-    crec_cells base ws o (by omega), ← hax, ← hdi, ← h14, ← hsp]
+    crec_cells base ws o (by lia), ← hax, ← hdi, ← h14, ← hsp]
   xrun hk
   case ht =>
     xend
@@ -229,19 +229,19 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZero
     rename_i hguard
     have hlim : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hguard; exact hguard
-    have h40 : x.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; omega
+    have h40 : x.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; lia
     rw [memRegion_split_below (n := 40) h40]
-    obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by omega)
+    obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by lia)
     xrun hk
     xcut (.res x.a.cvT.type)
     · exact ⟨by rw [hsp], hdf, hkept, hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, hdi, hsi,
         by rw [hdx, hsaved.2.2.2.2.2], hcx, lo32_read hcrec.2.2.2.1,
         by rw [← hsaved.2.2.2.2.1]; exact h14, by rw [← hsaved.2.2.2.2.2]; exact h15,
-        by rw [← hsp]; exact hal, by rw [← hsp]; unfold cStackSlack at hlo ⊢; omega,
+        by rw [← hsp]; exact hal, by rw [← hsp]; unfold cStackSlack at hlo ⊢; lia,
         by rw [← hsp]; exact harea, hlo, hφn, hφt, rfl, hlty, hrep, hacc, hxi, hxacc, hlty, hdecs⟩
     · simp only [FrameCellsD, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
       rw [show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells x.S x.B x.x.env = EnvCells x.S x.x.env from rfl, hEC,
-        crec_cells base ws o (by omega), ← hax, ← hdi, ← h14, ← hsp, sub40_toNat (by omega),
+        crec_cells base ws o (by lia), ← hax, ← hdi, ← h14, ← hsp, sub40_toNat (by lia),
         ← hsaved.1, ← hsaved.2.1, ← hsaved.2.2.1, ← hsaved.2.2.2.1, ← hr8D]
       xsep hm
     · exact Nat.lt_of_lt_of_le (Nat.add_lt_add_right hty32 4) (by decide)
@@ -256,7 +256,7 @@ theorem r_res {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZero.c
   obtain ⟨hsp, hdf, hkept, h14, h15, hbx, hbp, h12, h13, hax, hS14, hB15, hal, hlo1, harea, hlo, hφn, hφt,
     hmod, hcur, hrep, hacc, hxi, hxacc, hlty, hdecs⟩ := hpre
   have hb := t_of_s40 hsp
-  have ht40 : 40 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo1; omega
+  have ht40 : 40 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo1; lia
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 40 := by
     rw [hsp]; exact sub40_toNat ht40
   have hS : x.S = s.regs.r14.toBitVec := by rw [h14, hS14]
@@ -265,8 +265,8 @@ theorem r_res {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZero.c
   obtain ⟨htag1, hfl1, hw1, hw2, hw32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hrep.1 hv
   have hB1 : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
     rw [← hB]; exact hacc.1.2.1
-  have hax0 : s.regs.rax.toBitVec.toNat < x.x.img.us.length := by omega
-  have hax2 : s.regs.rax.toBitVec.toNat + 2 < x.x.img.us.length := by omega
+  have hax0 : s.regs.rax.toBitVec.toNat < x.x.img.us.length := by lia
+  have hax2 : s.regs.rax.toBitVec.toNat + 2 < x.x.img.us.length := by lia
   refine wpS_ent (P' := FrameSD ra t x.a.D s.regs.rsp.toBitVec ∗
       ((KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.S x.B x.x ∗ KnotWords x.S x.lim x.φ x.e ∗ x.a.vs.cells ∗
         memRegion x.lo (s.regs.rsp.toBitVec.toNat - x.lo.toNat)) ∗ R)) ?_ ?_
@@ -289,7 +289,7 @@ theorem r_res {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZero.c
       have ht := congrArg BitVec.toNat (tag_valU hrep.1.arena hv)
       have hlt : tagOf (.e v) < 256 := by cases v <;> simp [tagOf]
       simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at ht ⊢
-      omega
+      lia
     · rw [frame_rel40D hb, ← hsp]
       simp only [FrameSD, KCells, StoreCells2, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
       simp only [hS, hB]

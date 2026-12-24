@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Store.GenChunkMkStr2
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 
 open Kraken.X64
 
@@ -18,29 +18,29 @@ namespace Str
 open_if_ns ConLecheX86.Prove.Store.GenChunkMk.Str
 
 omit [XHost] in
-theorem code_eq_text : code = ConLecheX86.Text.Version26.fn.st_intern_str := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version29.fn.st_intern_str := by rfl
 
 end Str
 
-theorem st_intern_bytes_room_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.st_intern_str k)
+theorem st_intern_bytes_room_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.st_intern_str k)
     (hgv : ConLecheX86.F2.Prove.Store.GenVar.genVarRC.Meets 0 (Kraken.Labels.label! "st_gen_var")) :
     ConLecheX86.F2.Prove.Store.internBytesRC.Meets 0 (Kraken.Labels.label! "st_intern_str") :=
   Str.intern_str_room_code (Str.code_eq_text ▸ hk) hgv
 
 /-- `internBytesC` from the second contract. -/
-theorem st_intern_bytes_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.st_intern_str k)
+theorem st_intern_bytes_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.st_intern_str k)
     (hgv : ConLecheX86.F2.Prove.Store.GenVar.genVarRC.Meets 0 (Kraken.Labels.label! "st_gen_var")) :
     ConLecheX86.F2.Prove.Store.InternBytes.internBytesC.Meets 0 (Kraken.Labels.label! "st_intern_str") :=
   meets_weaken (st_intern_bytes_room_f2 hk hgv) fun _ _ _ => sepConj_mono_left GenMadeRPost2.weaken
 
 /-- **`st_intern_str` meets `internStrC`** (a string): `internBytesC` at the string's UTF-8 bytes. -/
-theorem st_intern_str_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.st_intern_str k)
+theorem st_intern_str_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.st_intern_str k)
     (hgv : ConLecheX86.F2.Prove.Store.GenVar.genVarRC.Meets 0 (Kraken.Labels.label! "st_gen_var")) :
     ConLecheX86.F2.Prove.Store.InternStr.internStrC.Meets 0 (Kraken.Labels.label! "st_intern_str") :=
   ConLecheX86.F2.Prove.Store.InternBytes.internStrC_of_bytes (st_intern_bytes_meets_f2 hk hgv)
 
 /-- **`st_intern_str` meets `internStrRC`** (a string): `internStrC` with T_APP's limit and count kept. -/
-theorem st_intern_str_room_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.st_intern_str k)
+theorem st_intern_str_room_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.st_intern_str k)
     (hgv : ConLecheX86.F2.Prove.Store.GenVar.genVarRC.Meets 0 (Kraken.Labels.label! "st_gen_var")) :
     ConLecheX86.F2.Prove.Store.internStrRC.Meets 0 (Kraken.Labels.label! "st_intern_str") := by
   intro x R ra t hcall hargs hacc hstk

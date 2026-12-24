@@ -31,13 +31,13 @@ theorem lev_and4 (p : BitVec 64) (h4 : p.toNat % 4 = 0) : (p &&& 4#64).toNat = p
   rw [BitVec.toNat_and]
   have hm : (4#64).toNat = (2 ^ 1 - 1) <<< 2 := by decide
   rw [hm, ConLecheX86.Prove.Store.and_mask]
-  omega
+  lia
 
 /-- The first four bytes of an owned region. -/
 theorem lev_split4 (r : BitVec 64) (n : Nat) (h : 4 ≤ n) (hn : n ≤ 2 ^ 64) :
     memRegion r n = memRegion r 4 ∗ memRegion (r + 4#64) (n - 4) := by
-  have := memRegion_split r 4 (n - 4) (by omega)
-  rw [show 4 + (n - 4) = n by omega] at this
+  have := memRegion_split r 4 (n - 4) (by lia)
+  rw [show 4 + (n - 4) = n by lia] at this
   exact this
 
 theorem lev_sub_add4 {x B : BitVec 64} {off : Nat} (h : (x - B).toNat = off) (ho : off + 4 < 2 ^ 64) :
@@ -46,7 +46,7 @@ theorem lev_sub_add4 {x B : BitVec 64} {off : Nat} (h : (x - B).toNat = off) (ho
   rw [BitVec.toNat_add]
   have := x.isLt; have := B.isLt
   simp only [BitVec.toNat_ofNat] at h ⊢
-  omega
+  lia
 
 variable [XHost] (T : TierI)
 
@@ -75,8 +75,8 @@ omit [XHost] in
 /-- The `round8 n` bytes `ib_alloc` hands back: the first `n` and the pad. -/
 theorem lev_split_r8 (r : BitVec 64) (n : Nat) (hn : n + 8 ≤ 2 ^ 64) :
     memRegion r (round8 n) = memRegion r n ∗ memRegion (r + BitVec.ofNat 64 n) (round8 n - n) := by
-  have h := memRegion_split r n (round8 n - n) (by unfold round8; omega)
-  rw [show n + (round8 n - n) = round8 n by unfold round8; omega] at h
+  have h := memRegion_split r n (round8 n - n) (by unfold round8; lia)
+  rw [show n + (round8 n - n) = round8 n by unfold round8; lia] at h
   exact h
 
 omit [XHost] in
@@ -86,6 +86,6 @@ theorem lev_sw32 (n : Nat) : BitVec.setWidth 32 (BitVec.ofNat 64 n) = BitVec.ofN
   exact Nat.mod_mod_of_dvd _ (by decide)
 
 omit [XHost] in
-theorem lev_le_r8 (n : Nat) : n ≤ round8 n := by unfold round8; omega
+theorem lev_le_r8 (n : Nat) : n ≤ round8 n := by unfold round8; lia
 
 end ConLecheX86.Prove.F11.Tbl.RecFire

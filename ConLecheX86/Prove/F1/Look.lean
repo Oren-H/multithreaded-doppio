@@ -42,7 +42,7 @@ theorem Look.mapM (h : Look a w cells cap) : ∀ (l : List (BitVec 64)), (∀ i 
 
 /-- `cmpq cap, i; jae` not taken. -/
 theorem below_of {i : BitVec 64} {cap : Nat} (hc : cap ≤ 2 ^ 32) (h : i.ult (BitVec.ofNat 64 cap) = true) : i.toNat < cap := by
-  simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at h; omega
+  simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at h; lia
 
 /-- `testl e, e; je` not taken, on a loaded word. -/
 theorem word_ne {v : BitVec 32} (h : (v == 0#32) = false) : v ≠ 0#32 := by simpa using h
@@ -50,11 +50,11 @@ theorem word_ne {v : BitVec 32} (h : (v == 0#32) = false) : v ≠ 0#32 := by sim
 /-- The word tested is the word of the id. -/
 theorem bnd_of {v : BitVec 64} (hv4 : (v * 4#64).toNat = 4 * v.toNat) (h1 : v.toNat < cap) (h : (cells.getD ((v * 4#64).toNat / 4) 0#32 == 0#32) = false) :
     Bnd cells cap v.toNat :=
-  ⟨h1, by rw [hv4, show 4 * v.toNat / 4 = v.toNat by omega] at h; exact word_ne h⟩
+  ⟨h1, by rw [hv4, show 4 * v.toNat / 4 = v.toNat by lia] at h; exact word_ne h⟩
 
 /-- The handle that a map cell holds, as the code reads it. -/
 theorem cell_word {v : BitVec 64} (hv4 : (v * 4#64).toNat = 4 * v.toNat) :
     (BitVec.setWidth 64 (cells.getD ((v * 4#64).toNat / 4) 0#32)).toNat = (cells.getD v.toNat 0#32).toNat := by
-  rw [hv4, show 4 * v.toNat / 4 = v.toNat by omega, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (cells.getD v.toNat 0#32).isLt; omega)]
+  rw [hv4, show 4 * v.toNat / 4 = v.toNat by lia, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (cells.getD v.toNat 0#32).isLt; lia)]
 
 end ConLecheX86.Prove.F1

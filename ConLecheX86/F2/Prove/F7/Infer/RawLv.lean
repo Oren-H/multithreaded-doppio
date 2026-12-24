@@ -153,15 +153,15 @@ theorem dmLvK_of (h : dmLvC.Meets 0 (Kraken.Labels.label! "dom_match_lv")) : (dm
   ·
     refine ⟨⟨hok, ?_, h10, h11, htop, ?_, ?_, ?_, hcs⟩, ⟨usL.length, h1, hle.symm, rfl, ⟨?_, ⟨?_, fun i hi => ?_⟩, ⟨?_, fun i hi => ?_⟩, fun v hv => hulv v (List.mem_of_mem_take hv), henv.eb_geom.2⟩,
       ⟨2 * lpsOff a.x.env o, rfl, ?_⟩, ⟨_, rfl⟩, ?_, h12⟩, hcl, fun E hE => ?_⟩
-    · unfold ConLecheX86.Prove.F7.cStackSlack at hslack; show a.lo.toNat + 64 ≤ a.lim.toNat; omega
+    · unfold ConLecheX86.Prove.F7.cStackSlack at hslack; show a.lo.toNat + 64 ≤ a.lim.toNat; lia
     · show (a.σ.store.decodeE t.noMem.regs.rdi.toBitVec.toNat).isSome; rw [hdi]; exact hde
     · show (a.σ.store.decodeE t.noMem.regs.rsi.toBitVec.toNat).isSome; rw [hsi]; exact hdt
     · show t.noMem.regs.rdx.toBitVec.toNat < satLbr; rw [hdx]; decide
-    · show usL.length = min c.cv.lps.length usL.length; omega
+    · show usL.length = min c.cv.lps.length usL.length; lia
     · show 2 * lpsOff a.x.env o + 1 + usL.length ≤ 2 * a.x.env.ews.length; rw [hle]; exact hlpsb
     · show u32Of a.x.env.ews (2 * lpsOff a.x.env o + 1 + i) = _
-      exact hlpsh i (by omega)
-    · show a.a.us + 4 + usL.length ≤ _; omega
+      exact hlpsh i (by lia)
+    · show a.a.us + 4 + usL.length ≤ _; lia
     · exact hush i hi
     · show u32Of a.x.env.ews (2 * lpsOff a.x.env o) = usL.length
       have e := ConLecheX86.Hand.Lx.CtAtX.u32Of_count a.x.env.ews (lpsOff a.x.env o)
@@ -178,7 +178,7 @@ theorem dmLvK_of (h : dmLvC.Meets 0 (Kraken.Labels.label! "dom_match_lv")) : (dm
     · show RdOK t.noMem.regs.r15.toBitVec (4 * a.x.img.us.length)
       rw [h15]; exact hka.1.2.1
     · show RdOK (t.noMem.regs.r14.toBitVec + 56#64) 8
-      rw [h14]; exact RdOK.of_wr (hka.1.1.sub 56 8 (by omega))
+      rw [h14]; exact RdOK.of_wr (hka.1.1.sub 56 8 (by lia))
   ·
     intro s hres
     have hr : s.regs.rax.toBitVec.toNat = (domMatchLv a.σ.store c.cv.lps usL a.a.args a.a.args.size a.a.args.size a.a.e 0 a.a.t).toNat := by

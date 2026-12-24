@@ -87,15 +87,15 @@ theorem pe_tc {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
   have hfr' := hfr
   obtain ⟨hsp, hal, h14, h15, hdf, hkept, hlineat, hrL, hstk, hdc⟩ := hfr'
   have hroom : c + 64 < x.L.length := room_ce hlineat hnl
-  have hWl : (NatList.put wi.c.LA.W 0 us).length = wi.c.LA.W.length := put_len_te _ 0 us (by omega)
+  have hWl : (NatList.put wi.c.LA.W 0 us).length = wi.c.LA.W.length := put_len_te _ 0 us (by lia)
   have hz2 : ZImg V cap pre x t (wiSet (wiZ wi) [0#64, 0#64, BitVec.ofNat 64 N, wi.c.LA.b,
       BitVec.ofNat 64 us.length, 0#64, 0#64, 0#64, 0#64, 0#64, 0#64, 0#64] wi.c.fuel (NatList.put wi.c.LA.W 0 us)
       us.length) :=
     ⟨pok_set_te hzi.1 rfl hWl (by rw [hWl]; exact husl), pacc_set_te hzi.2.1 hWl,
       ⟨LKeepCB.transC hzi.2.2.1 ⟨⟨rfl, rfl, Nat.le_refl _⟩, rfl, rfl, rfl, rfl⟩, hzi.2.2.2⟩⟩
-  have hrdH : RdOK s.regs.rdx.toBitVec 1 := by rw [hdx]; exact hrL.sub c 1 (by omega)
+  have hrdH : RdOK s.regs.rdx.toBitVec 1 := by rw [hdx]; exact hrL.sub c 1 (by lia)
   have hlacc : LAccC cap t.regs.r14.toBitVec (wiZ wi) := hzi.2.1.2.2.2.1.2
-  have hwB : WrOK s.regs.rbp.toBitVec 96 := by rw [hbp, h14]; exact hlacc.1.sub 1280 96 (by omega)
+  have hwB : WrOK s.regs.rbp.toBitVec 96 := by rw [hbp, h14]; exact hlacc.1.sub 1280 96 (by lia)
   unfold G_tc restE_tc
   simp only [FMem32, pcells_r3, LCellsC_def, LCells_def, Obj.ObjCells_def, Obj.AreaCells_def, ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.wiSet, ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.wiZ]
   rw [← h14]
@@ -103,7 +103,7 @@ theorem pe_tc {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
   xnormt
   rw [lrec_cells_r3 s.regs.r14.toBitVec, ← hbp]
   refine wpS_rd_r3 (a := x.base) (L := x.L) c .W8 (addr := s.regs.rdx.toBitVec) (by xent)
-    (by simp only [Width.bytes]; omega) hdx (fun q4 => ?_)
+    (by simp only [Width.bytes]; lia) hdx (fun q4 => ?_)
   xrun hk stops ["pg_line__end"]
   · xcut (.rzf (wiSet (wiZ wi) [0#64, 0#64, BitVec.ofNat 64 N, wi.c.LA.b, BitVec.ofNat 64 us.length, 0#64, 0#64,
       0#64, 0#64, 0#64, 0#64, 0#64] f (NatList.put wi.c.LA.W 0 us) us.length) w16 w24 wi.c.fuel)
@@ -120,12 +120,12 @@ theorem pe_tc {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
   · have hcH : wordOfBytes Width.W8 (List.take 1 (List.drop c x.L)) = 125#8 := by
       assumption
     have hw3 : Win (bytesU x.L) c [125] :=
-      win_cmp (L := x.L) (o := c) (n := 1) (w := .W8) (c := [125]) (by omega) rfl rfl hcH (by decide)
-    have hb7 : x.L[c]? = some 0x7D#8 := byte_eq_r3 (by omega) hcH
+      win_cmp (L := x.L) (o := c) (n := 1) (w := .W8) (c := [125]) (by lia) rfl rfl hcH (by decide)
+    have hb7 : x.L[c]? = some 0x7D#8 := byte_eq_r3 (by lia) hcH
     have hrdlf : RdOK (s.regs.rdx.toBitVec + 1#64) 1 := by
-      rw [hdx, addr_add_r3]; exact hrL.sub (c + 1) 1 (by omega)
+      rw [hdx, addr_add_r3]; exact hrL.sub (c + 1) 1 (by lia)
     refine wpS_rd_r3 (a := x.base) (L := x.L) (c + 1) .W8 (addr := s.regs.rdx.toBitVec + 1#64) (by xent)
-      (by simp only [Width.bytes]; omega) (by rw [hdx, addr_add_r3]) (fun q5 => ?_)
+      (by simp only [Width.bytes]; lia) (by rw [hdx, addr_add_r3]) (fun q5 => ?_)
     xrun hk stops ["pg_line__end"]
     · refine exit_end fun m hm' => ?_
       refine hlend ⟨c, [("const", .obj [("name", .num (nN : Int)), ("us", .arr (nus.map NatList.numJ))]),
@@ -153,7 +153,7 @@ theorem pe_tc {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
       obtain ⟨hsr, hsw⟩ := hstk'
       rw [hsp] at hsr hsw
       xrun hk stops ["pg_line__end"]
-      have hlf : x.L[c + 1]'(by omega) = 0x0A#8 := lf_of_cmp0 (o := c + 1) rfl (by omega) hlf0
+      have hlf : x.L[c + 1]'(by lia) = 0x0A#8 := lf_of_cmp0 (o := c + 1) rfl (by lia) hlf0
       refine wpS_at (fun s5 hs5 => ?_)
       have hE := tconst_end_tc (s := s5) (w16 := w16) (w24 := w24) (f := f)
         (by rw [hs5]; exact ⟨hsp, hal, h14, h15, (by first | rfl | exact hdf), hkept, hlineat, hrL, hstk, hdc⟩)
@@ -168,7 +168,7 @@ theorem pe_tc {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
       subst hs5
       obtain ⟨hLA', hka, hws, -, -, -, -⟩ := hE
       have hdone := done_tail V cap pre (x := x) (g := ⟨c, [("const", .obj [("name", .num (nN : Int)), ("us", .arr (nus.map NatList.numJ))]), ("ie", .num (nI : Int))], some (.ie, I), .expr (.const N us), wiConst wi N I us f, w16, w24⟩)
-        (c1 := c) hka hws hb7 hnl (by omega) hlf hLA'.2.1.2.2.1 (show (9 : Nat) ≠ 0 by decide)
+        (c1 := c) hka hws hb7 hnl (by lia) hlf hLA'.2.1.2.2.1 (show (9 : Nat) ≠ 0 by decide)
         (show (3 : Nat) = clsOf 9 by decide) (s16 := s.regs.rdx.toBitVec + 2#64) (by rw [hdx, addr_add_r3])
       refine wpS_mono (fun _ h => h) (fun a s' h => Runs.done (Or.inl h)) ?_
       refine wpS_conseq (M' := Satisfies (FMem V cap pre dc x R ra t (qw V cap pre x (wiConst wi N I us f))

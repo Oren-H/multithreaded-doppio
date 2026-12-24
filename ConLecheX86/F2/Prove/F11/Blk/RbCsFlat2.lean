@@ -40,16 +40,16 @@ theorem rows_of_groups (cw : List (BitVec 64)) :
       rw [hflat]
       exact h0
     ·
-      have hg : g.length ≤ j := by omega
+      have hg : g.length ≤ j := by lia
       have hlen : (g :: gs).flatten.length = g.length + gs.flatten.length := by
         simp [List.flatten_cons]
-      have hj' : j - g.length < gs.flatten.length := by omega
+      have hj' : j - g.length < gs.flatten.length := by lia
       have hflat : (g :: gs).flatten[j]'hj = gs.flatten[j - g.length]'hj' := by
         simp only [List.flatten_cons]
-        rw [List.getElem_append_right (by omega)]
+        rw [List.getElem_append_right (by lia)]
       have key := ih (o + g.length) ?_ (j - g.length) hj'
       · rw [hflat]
-        have ho : o + g.length + (j - g.length) = o + j := by omega
+        have ho : o + g.length + (j - g.length) = o + j := by lia
         rw [ho] at key
         exact key
       ·
@@ -61,7 +61,7 @@ theorem rows_of_groups (cw : List (BitVec 64)) :
           simp [List.take_succ_cons]
         rw [hsum] at h
         have hidx : o + (g.length + ((gs.take t).map List.length).sum) + jj
-            = o + g.length + ((gs.take t).map List.length).sum + jj := by omega
+            = o + g.length + ((gs.take t).map List.length).sum + jj := by lia
         rw [hidx] at h
         simpa using h
 
@@ -105,13 +105,13 @@ theorem csLps_of_groups {Loc : BitVec 64 → List Handle → Prop} :
       exact h0
     · have hlen : (g :: gs).flatten.length = g.length + gs.flatten.length := by
         simp [List.flatten_cons]
-      have hj' : j - g.length < gs.flatten.length := by omega
+      have hj' : j - g.length < gs.flatten.length := by lia
       have hflat : (g :: gs).flatten[j]'hj = gs.flatten[j - g.length]'hj' := by
         simp only [List.flatten_cons]
-        rw [List.getElem_append_right (by omega)]
+        rw [List.getElem_append_right (by lia)]
       have key := ih cw (o + g.length) ?_ (j - g.length) hj'
       · rw [hflat]
-        have ho : o + g.length + (j - g.length) = o + j := by omega
+        have ho : o + g.length + (j - g.length) = o + j := by lia
         rw [ho] at key
         exact key
       · intro t ht jj hjj
@@ -122,7 +122,7 @@ theorem csLps_of_groups {Loc : BitVec 64 → List Handle → Prop} :
           simp [List.take_succ_cons]
         rw [hsum] at h
         have hidx : o + (g.length + ((gs.take t).map List.length).sum) + jj
-            = o + g.length + ((gs.take t).map List.length).sum + jj := by omega
+            = o + g.length + ((gs.take t).map List.length).sum + jj := by lia
         rw [hidx] at h
         simpa using h
 

@@ -21,7 +21,7 @@ theorem declLive_of_intern {{st st' : Store}} {{v : Node}} {{h : Handle}} (hi : 
     have h1 : g < st.top := hd g (e ▸ hg)
     have h2 := top_le_place st.top v
     show g < placeU st.top v + v.units
-    (try simp only [ConLecheX86.Model.Handle] at *); omega
+    (try simp only [ConLecheX86.Model.Handle] at *); lia
 
 /-- `PinsC16.Idname.declLive_of_intern` at `internC2`. -/
 theorem declLive_of_internC2 {{st st' : Store}} {{v : Node}} {{h : Handle}} (hi : st.internC2 v = some (h, st'))
@@ -33,13 +33,13 @@ theorem declLive_of_internC2 {{st st' : Store}} {{v : Node}} {{h : Handle}} (hi 
     have h1 : g < st.top := hd g (e ▸ hg)
     have h2 := top_le_place st.top v
     show g < (st.hitSt v).top
-    rw [hitSt_top]; split <;> ((try simp only [ConLecheX86.Model.Handle] at *); omega)
+    rw [hitSt_top]; split <;> ((try simp only [ConLecheX86.Model.Handle] at *); lia)
   · intro g hg
     have e : (addNode2 st v).declOf g = st.declOf g := rfl
     have h1 : g < st.top := hd g (e ▸ hg)
     have h2 := top_le_place st.top v
     show g < placeU st.top v + v.units
-    (try simp only [ConLecheX86.Model.Handle] at *); omega
+    (try simp only [ConLecheX86.Model.Handle] at *); lia
 
 /-- `PinsC16.Idname.litResOK_of_intern` at `intern2`. -/
 theorem litResOK_of_intern {st st' : Store} {v : Node} {h : Handle} (hi : st.intern2 v = some (h, st'))

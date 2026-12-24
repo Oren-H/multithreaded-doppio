@@ -52,7 +52,7 @@ theorem node?_of_decodeB {st : Store} {h : Handle} (hd : (st.decodeB h).isSome) 
 /-- The mask of the literal word that `testb $4` reads. -/
 theorem lit_and4 (lr : BitVec 64) : (BitVec.setWidth 8 lr &&& 4#8).toNat = 4 * fld lr 2 1 := by
   rw [BitVec.toNat_and, BitVec.toNat_setWidth, show (4#8).toNat = (2 ^ 1 - 1) <<< 2 from rfl, and_mask]
-  unfold fld; omega
+  unfold fld; lia
 
 /-- `orq` of a handle and the mark is their sum. -/
 theorem word1 {r : BitVec 64} {s : Nat} (hr : r.toNat = s) (hs : s < 2 ^ 32) :
@@ -64,7 +64,7 @@ theorem word1 {r : BitVec 64} {s : Nat} (hr : r.toNat = s) (hs : s < 2 ^ 32) :
   show 2 ^ 32 * 1 ||| s = _
   rw [← e]
   unfold byteMark
-  omega
+  lia
 
 variable [XHost]
 
@@ -99,7 +99,7 @@ theorem r_bytelit {k : Nat} (hk : XInfixAt code k)
   have h15 := hsaved.2.2.2.2.2
   obtain ⟨vs, hvs, -⟩ := node?_of_decodeB hs
   have hs32 : x.s < 2 ^ 32 := (GenMk.live_facts hok hvs).2
-  have hnlt : ¬ (x.s + byteMark < byteMark) := by omega
+  have hnlt : ¬ (x.s + byteMark < byteMark) := by lia
   have hks : x.st.KidsOK (.e (.strLit (x.s + byteMark))) := by
     show if x.s + byteMark < byteMark then _ else (x.st.decodeB (x.s + byteMark - byteMark)).isSome
     rw [ite_eq_right hnlt, Nat.add_sub_cancel]; exact hs
@@ -157,7 +157,7 @@ theorem byteLit_meets_code {k : Nat} (hk : XInfixAt code k)
     (hgf : GenFix.genFixC.Meets 0 (Kraken.Labels.label! "st_gen_fix")) :
     mkByteLitC.Meets 0 (Kraken.Labels.label! "st_mk_bytelit") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (GenMk.cuts "st_mk_bytelit" mkByteLitC x R ra t).runs_label (fun | .entry => r_bytelit hk hgf x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem

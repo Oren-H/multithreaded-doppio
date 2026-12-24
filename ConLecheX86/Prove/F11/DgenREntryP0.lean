@@ -37,7 +37,7 @@ theorem inRO_rd {R : RO} {a : BitVec 64} {rec : List (BitVec 64)} (hR : ROAcc R)
       · exact hR.1
       · exact ih hR.2 hc'
   intro j hj
-  have := hcR (8 * o + j) (by omega)
+  have := hcR (8 * o + j) (by lia)
   rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.add_mod_mod, Nat.mod_add_mod, Nat.add_assoc]
   exact this
 

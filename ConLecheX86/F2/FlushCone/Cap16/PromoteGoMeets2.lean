@@ -57,7 +57,7 @@ theorem goBelow_meets (V : Tables2) (nw : Nat) (L : Nat → LoopCuts V) (hent : 
     exact absurd hargs.2 (Nat.not_lt_zero _)
   | succ n ih =>
     intro x R ra t hcall hargs hacc hstk
-    have hmem := sysv_call_heap (by omega) hcall
+    have hmem := sysv_call_heap (by lia) hcall
     obtain ⟨hal, hdf, _⟩ := hcall
     refine (cuts V (n + 1) nw (L (n + 1)) x R ra t).runs_label (fun c => ?_) .entry rfl
       ⟨rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc,

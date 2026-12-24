@@ -38,7 +38,7 @@ theorem appStep {x : LsArgs V (withTab W)} {j : Nat} (hLA : LinesAt x.ls x.L) (h
   have hline := win_line hLA hj hnL hw
   have hoff : off x.ls (j + 1) = off x.ls j + P.length + 7 + sI.length + 2 := by
     rw [off_succ hj, hline]
-    simp only [List.length_append, show kIe.length = 7 from rfl, show kEnd1.length = 1 from rfl]; omega
+    simp only [List.length_append, show kIe.length = 7 from rfl, show kEnd1.length = 1 from rfl]; lia
   obtain ⟨sA, sF, rfl, hA, hF⟩ := hT
   have l1 := number_len hA.2.1 ha (by decide)
   have l2 := number_len hF.2.1 hf (by decide)
@@ -47,8 +47,8 @@ theorem appStep {x : LsArgs V (withTab W)} {j : Nat} (hLA : LinesAt x.ls x.L) (h
     rw [hline]
     simp only [List.length_append, show kApp0.length = 14 from rfl, show kApp1.length = 6 from rfl, show kIe.length = 7 from rfl,
       show kEnd1.length = 1 from rfl]
-    omega
-  refine ⟨?_, hoff, by omega, by omega, by omega⟩
+    lia
+  refine ⟨?_, hoff, by lia, by lia, by lia⟩
   rw [hline]
   exact ConLecheX86.F2.Prove.F1.PsLines.lineStep_expr (appLine_record hA.2.1 hF.2.1 hI.2.1)
 

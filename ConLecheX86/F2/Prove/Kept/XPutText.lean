@@ -18,7 +18,7 @@ namespace ConLecheX86.F2.Prove.Kept.XPut
 
 variable [XHost]
 
-theorem kr_x_put_meets_N {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.kr_x_put k) (hfar : farXC.Meets 56 (Kraken.Labels.label! "kr_far_x"))
+theorem kr_x_put_meets_N {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.kr_x_put k) (hfar : farXC.Meets 56 (Kraken.Labels.label! "kr_far_x"))
     (hf : freshC.Meets 16 (Kraken.Labels.label! "kr_fresh"))
     (hl : LmPut.lmPutC.Meets 48 (Kraken.Labels.label! "lm_put")) :
     xPutNC.Meets 72 (Kraken.Labels.label! "kr_x_put") :=
@@ -35,7 +35,7 @@ theorem xPut_of_N {k : Nat} {l : Int64} (h : xPutNC.Meets k l) : xPutC.Meets k l
   simp only [xPutNC, xPutC, postN_eq h12, xAfterN_eq h12, lAfterN_eq h12]
   exact SepProp.entails_refl _
 
-theorem kr_x_put_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.kr_x_put k) (hfar : farXC.Meets 56 (Kraken.Labels.label! "kr_far_x"))
+theorem kr_x_put_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.kr_x_put k) (hfar : farXC.Meets 56 (Kraken.Labels.label! "kr_far_x"))
     (hf : freshC.Meets 16 (Kraken.Labels.label! "kr_fresh"))
     (hl : LmPut.lmPutC.Meets 48 (Kraken.Labels.label! "lm_put")) :
     xPutC.Meets 72 (Kraken.Labels.label! "kr_x_put") :=

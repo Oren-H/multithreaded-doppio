@@ -39,7 +39,7 @@ theorem ro_acc [XHost] {R : RO} {a : BitVec 64} {rec : List (BitVec 64)} (hacc :
   | nil => cases hc
   | cons c' R ih =>
     rcases List.mem_cons.mp hc with rfl | hc
-    · exact hacc.1.sub _ _ (by omega)
+    · exact hacc.1.sub _ _ (by lia)
     · exact ih hacc.2 hc
 
 theorem u32_toNat (w : BitVec 64) :
@@ -54,10 +54,10 @@ theorem sub_trunc (x y : BitVec 64) :
   split
   · rename_i h
     simp only [BitVec.ult, decide_eq_true_eq] at h
-    simp only [BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_ofNat]; lia
   · rename_i h
     simp only [BitVec.ult, decide_eq_true_eq] at h
-    rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 /-- **The frame**: the stack area below the return cell at `t`, the 40 bytes of locals at `t - 72` and the four
 pushed words. -/
@@ -70,17 +70,17 @@ theorem frame9 {lo t : BitVec 64} (h : lo.toNat + 72 ≤ t.toNat) :
   have s2 := memRegion_split (t - 32#64) 8 24 (by decide)
   have s3 := memRegion_split (t - 24#64) 8 16 (by decide)
   have s4 := memRegion_split (t - 16#64) 8 8 (by decide)
-  have e2 : t - 72#64 + BitVec.ofNat 64 40 = t - 32#64 := by bv_omega
-  have e3 : t - 32#64 + BitVec.ofNat 64 8 = t - 24#64 := by bv_omega
-  have e4 : t - 24#64 + BitVec.ofNat 64 8 = t - 16#64 := by bv_omega
-  have e5 : t - 16#64 + BitVec.ofNat 64 8 = t - 8#64 := by bv_omega
+  have e2 : t - 72#64 + BitVec.ofNat 64 40 = t - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : t - 32#64 + BitVec.ofNat 64 8 = t - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : t - 24#64 + BitVec.ofNat 64 8 = t - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : t - 16#64 + BitVec.ofNat 64 8 = t - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e2] at s1
   rw [e3] at s2
   rw [e4] at s3
   rw [e5] at s4
   simp only [Nat.reduceAdd] at s1 s2 s3 s4
   have e8 : t.toNat - 72 - lo.toNat = (t - 72#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [memRegion_split_below (n := 72) h, e8, show BitVec.ofNat 64 72 = 72#64 from rfl, s1, s2, s3, s4]
   simp only [sepConj_assoc]
 
@@ -92,9 +92,9 @@ theorem locals5 (r : BitVec 64) :
   have s2 := memRegion_split (r + 8#64) 8 24 (by decide)
   have s3 := memRegion_split (r + 16#64) 8 16 (by decide)
   have s4 := memRegion_split (r + 24#64) 8 8 (by decide)
-  have e2 : r + 8#64 + BitVec.ofNat 64 8 = r + 16#64 := by bv_omega
-  have e3 : r + 16#64 + BitVec.ofNat 64 8 = r + 24#64 := by bv_omega
-  have e4 : r + 24#64 + BitVec.ofNat 64 8 = r + 32#64 := by bv_omega
+  have e2 : r + 8#64 + BitVec.ofNat 64 8 = r + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : r + 16#64 + BitVec.ofNat 64 8 = r + 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : r + 24#64 + BitVec.ofNat 64 8 = r + 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e2] at s2
   rw [e3] at s3
   rw [e4] at s4
@@ -104,7 +104,7 @@ theorem locals5 (r : BitVec 64) :
 /-- The last 16 bytes of the locals. -/
 theorem locals2 (r : BitVec 64) : memRegion (r + 24#64) 16 = memRegion (r + 24#64) 8 ∗ memRegion (r + 32#64) 8 := by
   have s4 := memRegion_split (r + 24#64) 8 8 (by decide)
-  have e4 : r + 24#64 + BitVec.ofNat 64 8 = r + 32#64 := by bv_omega
+  have e4 : r + 24#64 + BitVec.ofNat 64 8 = r + 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e4] at s4
   simp only [Nat.reduceAdd] at s4
   exact s4

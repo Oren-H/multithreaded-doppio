@@ -54,10 +54,10 @@ private theorem fv_lo {us : List (BitVec 32)} {r : BitVec 64} {h i ty : Nat} (hr
   have h0 := (us.getD (h + 2) 0).isLt
   simp only [u64At, pack] at hn
   rw [BitVec.toNat_append_eq_mul_add, BitVec.toNat_ofNat] at hn
-  have : i + ty * 2 ^ 32 < 2 ^ 64 := by omega
+  have : i + ty * 2 ^ 32 < 2 ^ 64 := by lia
   rw [Nat.mod_eq_of_lt this] at hn
   rw [hr, BitVec.toNat_setWidth, show (0#32 : BitVec 32) = 0 from rfl]
-  omega
+  lia
 
 variable [XHost]
 
@@ -71,7 +71,7 @@ theorem r_fvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k)
   have hroom := hE.room hge
   have hl48 := hE.lim48
   have hd64 := hE.dd64
-  have h48 : 48 + dm ≤ dd := by omega
+  have h48 : 48 + dm ≤ dd := by lia
   have hfo : u64At x.img.us (hOf t + 2) = pack i ty := ConLecheX86.F2.Prove.F11.viewE_fields hE.iok.arena hv
   have hn := node_of_viewE hv
   have hi32 : i < 2 ^ 32 := by
@@ -82,19 +82,19 @@ theorem r_fvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k)
   have hh32 : t.regs.rdi.toBitVec.toNat < 2 ^ 32 := hE.h32
   have hty : ty < 2 ^ 32 := by
     have h1 : ty + 3 ≤ t.regs.rdi.toBitVec.toNat := (echildF hE.iok.wf hv).2
-    omega
+    lia
   have hrdi : s.regs.rdi.toBitVec.toNat = hOf t := by rw [hdi]
   have hlo := fv_lo hrdi hfo hi32 hty
   have hrdi' : s.regs.rdi.toBitVec.toNat = t.regs.rdi.toBitVec.toNat := hrdi
   have hix2 : s.regs.rdi.toBitVec.toNat + 2 < x.img.us.length := by
-    have := (MkApp.kid_facts2 hE.iok hE.hdec).2.1; simp only [hOf] at this; omega
+    have := (MkApp.kid_facts2 hE.iok hE.hdec).2.1; simp only [hOf] at this; lia
   obtain ⟨hwS, hwB, -, -, -⟩ := id hE.sacc
   rw [← h14] at hwS
   rw [← h15] at hwB
-  obtain ⟨hrs, hws⟩ := stack_top hE.stk (n := 16) (by omega)
+  obtain ⟨hrs, hws⟩ := stack_top hE.stk (n := 16) (by lia)
   rw [← hsp] at hrs hws
   simp only [Mem0, GCells, RCells, StoreCells2, HotCells, WalkCells, ConLecheX86.F2.Prove.F11.Rfv.GoM.GS.ofA]
-  rw [split16 _ (by omega) hd64, ← hsp, ← h14, ← h15, ← hbx]
+  rw [split16 _ (by lia) hd64, ← hsp, ← h14, ← h15, ← hbx]
   xnormt
   as_aux_lemma =>
     xrun hk
@@ -105,32 +105,32 @@ theorem r_fvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k)
     have hlow : i < 2 ^ 29 := by
       have h := hlow0
       simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h hlo
-      omega
-    xcallHe ((hb (dd - 16) (by omega)).2.1) with x (frame := F1)
+      lia
+    xcallHe ((hb (dd - 16) (by lia)).2.1) with x (frame := F1)
     case F1 =>
       exact ((s.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rdi.toBitVec) ∗ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ R
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [fvAtC, RCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, WalkCells, StoreCells2,
         HotCells]
       xnormt
       xent
-    case hal => have := hE.al; rw [hsp]; bv_omega
+    case hal => have := hE.al; rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => exact hdf
     case hargs =>
       simp only [fvAtC, REntry, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       refine ⟨⟨hE.iok, hE.vok, hE.fok, by rw [h12]; exact hE.lvl, by rw [h12]; exact hE.r12, hE.wlen, hE.wnw,
         hE.memo, hE.stamps, hE.lim48, ?_⟩, by rw [hlo]; exact hi32⟩
       intro _
-      have : (s.regs.rsp.toBitVec - 8#64 - 8).toNat = t.regs.rsp.toBitVec.toNat - 16 := by rw [hsp]; bv_omega
-      omega
+      have : (s.regs.rsp.toBitVec - 8#64 - 8).toNat = t.regs.rsp.toBitVec.toNat - 16 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+      lia
     case hacc =>
       simp only [fvAtC, RAcc, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       rw [h14, h15]
       exact ⟨hE.sacc, hE.vacc, hE.r56, hE.w532, hE.r928, hE.wA⟩
     case hstk =>
       show StackAt (dd - 16) (s.regs.rsp.toBitVec - 8#64 - 8#64)
-      exact stack_kid hE.stk (j := 16) (by omega) hd64 (by rw [hsp]; bv_omega)
+      exact stack_kid hE.stk (j := 16) (by lia) hd64 (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
     case hend =>
       intro ra' a' s' hends hm'
       exact Runs.done (Or.inl (go_end (GiveUpAt.trans hends h14 h15 hkept) hm' (by xaf)))
@@ -162,8 +162,8 @@ theorem r_fvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k)
           simp only [optH] at hrax
           xend
           refine go_ret' ⟨st1, img1, vi1, ws1⟩ (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) rfl
-            ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept (by omega) (by rw [hrax]; exact hmodel) hG ?_
-          rw [split16 _ (by omega) hd64]
+            ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept (by lia) (by rw [hrax]; exact hmodel) hG ?_
+          rw [split16 _ (by lia) hd64]
           simp only [GCells, RCells, StoreCells2, HotCells, WalkCells]
           rw [← hsp, ← h14, ← h15, ← hbx]
           xsep hm
@@ -174,15 +174,15 @@ theorem r_fvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k)
           simp only [optH] at hrax
           have hb1 := dec_bounds hok1 (hg1.2.2 r rfl)
           have : (BitVec.setWidth 32 s'.regs.rax.toBitVec).toNat = r := by
-            simp only [BitVec.toNat_setWidth, hrax]; omega
-          rw [hz] at this; simp at this; omega
+            simp only [BitVec.toNat_setWidth, hrax]; lia
+          rw [hz] at this; simp at this; lia
         | none =>
           xend
           refine go_ret' ⟨st1, img1, vi1, ws1⟩ (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) rfl
-            ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept (by omega) ?_ hG ?_
+            ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept (by lia) ?_ hG ?_
           · show ConLecheX86.F2.Prove.F11.Replace.rfv _ _ _ = some ((BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat, st1)
-            rw [zext_rdi (by omega), hrdi]; exact hmodel
-          · rw [split16 _ (by omega) hd64]
+            rw [zext_rdi (by lia), hrdi]; exact hmodel
+          · rw [split16 _ (by lia) hd64]
             simp only [GCells, RCells, StoreCells2, HotCells, WalkCells]
             rw [← hsp, ← h14, ← h15, ← hbx]
             xsep hm

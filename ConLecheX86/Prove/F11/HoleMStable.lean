@@ -25,7 +25,7 @@ theorem Gr.trans {a b c : Store} (h1 : Gr a b) (h2 : Gr b c) : Gr a c := by
 theorem Gr.antisymm {a b : Store} (h1 : Gr a b) (h2 : Gr b a) : b = a := by
   rcases h1 with h | h
   · exact h
-  · have := h2.le; omega
+  · have := h2.le; lia
 
 /-! ## Interning -/
 

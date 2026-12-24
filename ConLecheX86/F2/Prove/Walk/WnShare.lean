@@ -69,7 +69,7 @@ theorem NFresh.startQ {q : Rest} {args : Array Handle} {n B : Nat} {st : Store} 
   intro j hj e d hk he hd
   have := h j hj
   rw [hk, keyN, BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 section Memo
 
@@ -126,7 +126,7 @@ theorem NInvQ.put (hn : n ≤ args.size) (h : NInvQ q args n B st' N wn) (hl : w
     (hcut : lbrCut st0 e d = false) (hwf0 : st0.WF) (ha0 : ArgsDec st0 args As) {E : Expr} (hdE : st0.decodeE e = some E) (hb : Bnd q (d + B) E) {r : Nat} {res : BitVec 32}
     (hres : res.toNat = r) (hrun : instRevGoF2 memoNever args n n e d { st := st0 } = some (r, { st := st' })) (hwf' : st'.WF) (hx : Ext st0 st') :
     NInvQ q args n B st' N (nPut wn (slotN (keyN e d N)) (keyN e d N) res) := by
-  have hd16 : d < 2 ^ 16 := by have : satLbr = 65535 := rfl; omega
+  have hd16 : d < 2 ^ 16 := by have : satLbr = 65535 := rfl; lia
   refine h.putAt hl hN he hd16 ⟨E, decodeE_ext hx hdE, ?_⟩
   rw [hb.mine, ite_eq_right (by decide), hres]
   exact ⟨hdl, hb, by rw [lbrCut_ext hx hdE]; exact hcut, ConLecheX86.F2.Prove.Walk.StableAt.of_run hn (Nat.le_refl _) hwf0 ha0 hdE hrun hwf'⟩

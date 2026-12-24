@@ -64,14 +64,14 @@ theorem flatten_take_len (tms : List (List (BitVec 64)))
   | zero => simp
   | succ n ih =>
     intro hn
-    have hnl : n < tms.length := by omega
+    have hnl : n < tms.length := by lia
     have hgd : tms[n] = tms.getD n [] := by
       rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hnl]; rfl
     rw [List.take_add_one, List.getElem?_eq_getElem hnl]
     show ((tms.take n ++ [tms[n]]).flatten).length = _
-    rw [List.flatten_append, List.length_append, ih (by omega), List.flatten_cons, List.flatten_nil,
+    rw [List.flatten_append, List.length_append, ih (by lia), List.flatten_cons, List.flatten_nil,
       List.append_nil, hgd, h8 n hnl]
-    omega
+    lia
 
 /-- The MS array's words are the records done and the records left. -/
 theorem flatten_split (tms : List (List (BitVec 64))) (i : Nat) :
@@ -91,7 +91,7 @@ theorem tms_join [XHost] (O : BitVec 64) (tms : List (List (BitVec 64)))
     ((O ↦₆₄* (tms.take i).flatten) ∗
       ((O + BitVec.ofNat 64 (64 * i)) ↦₆₄* (tms.drop i).flatten)) = (O ↦₆₄* tms.flatten) := by
   conv => rhs; rw [flatten_split tms i]
-  rw [WordList.words_append, flatten_take_len tms h8 i hi, show 8 * (8 * i) = 64 * i by omega]
+  rw [WordList.words_append, flatten_take_len tms h8 i hi, show 8 * (8 * i) = 64 * i by lia]
 
 /-- The third word of a record, as the stepper leaves it: the cell at `w + 16`, the two words before it
 and the words from `w + 24` on, folded back into one array. -/
@@ -102,7 +102,7 @@ theorem words_cell2 [XHost] (w : BitVec 64) (xs : List (BitVec 64)) (h : 2 < xs.
   have haddr : w + 16#64 + 8#64 = w + 24#64 := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [← haddr, ← h16]
   exact (WordList.words_cell w xs 2 h).symm
 
@@ -145,11 +145,11 @@ theorem r_count_gen {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Prove.F
     rename_i hz hone
     have hiN : g.i = g.ms.length := by
       have : s.regs.rdx.toBitVec.toNat = 0 := by rw [hz]; rfl
-      omega
+      lia
     have hcnt1 : CbcM.countMem g.ms g.t = 1 := by
       have h1 : s.regs.r8.toBitVec.toNat = 1 := by rw [hone]; rfl
       rw [hiN, List.take_length] at hcnt
-      omega
+      lia
     xcut (.member { g with t := g.t + 1, i := 0, cnt := 0 })
     · refine hup_member _ hEx ?_
       dsimp only [cuts]
@@ -157,21 +157,21 @@ theorem r_count_gen {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Prove.F
         hext, hφ, hext_pk, hrt, hroom⟩, hmaj, hmsl, htmsl, htmok, hkl, hcls, hpk, ?_, ?_, hrbx, ?_, hOle,
         hOend⟩, rfl, rfl⟩
       · show g.t + 1 ≤ a.a.p.k
-        omega
+        lia
       · show ∀ t', t' < g.t + 1 → CbcM.countMem g.ms t' = 1
         intro t' ht'
         rcases Nat.lt_or_ge t' g.t with h | h
         · exact hbelow t' h
-        · rw [show t' = g.t by omega]; exact hcnt1
+        · rw [show t' = g.t by lia]; exact hcnt1
       · show (s.regs.rbp.toBitVec + 1#64).toNat = g.t + 1
         rw [BitVec.toNat_add]
         simp only [BitVec.toNat_ofNat]
-        omega
+        lia
     ·
       exact hm
     · show (a.a.p.k - (g.t + 1)) * BIG + (BIG - 1) < (a.a.p.k - g.t) * BIG + (g.ms.length - g.i)
       rw [hBIG, hiN]
-      omega
+      lia
   case h.hf =>
     rename_i hnz
     have hdxne : (s.regs.rdx.toBitVec == 0#64) = false := hnz
@@ -179,10 +179,10 @@ theorem r_count_gen {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Prove.F
       rcases Nat.eq_zero_or_pos s.regs.rdx.toBitVec.toNat with h | h
       · exact absurd (BitVec.eq_of_toNat_eq (by simpa using h)) (beq_eq_false_iff_ne.1 hdxne)
       · exact h
-    have hims : g.i < g.ms.length := by omega
-    have hitms : g.i < g.tms.length := by omega
+    have hims : g.i < g.ms.length := by lia
+    have hitms : g.i < g.tms.length := by lia
     have h8 : ∀ j, j < g.tms.length → (g.tms.getD j []).length = 8 := fun j hj =>
-      (htmok j (by omega)).len
+      (htmok j (by lia)).len
     have hdrop := flatten_drop_cons g.tms hitms
     have hcurlen : (g.tms.getD g.i [] ++ (g.tms.drop (g.i + 1)).flatten).length
         = 8 + ((g.tms.drop (g.i + 1)).flatten).length := by
@@ -192,22 +192,22 @@ theorem r_count_gen {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Prove.F
     have hrcxN : s.regs.rcx.toBitVec.toNat = g.O.toNat + 64 * g.i := by
       rw [hrcx, BitVec.toNat_add, BitVec.toNat_ofNat]
       have := a.rl.isLt
-      omega
+      lia
     have hrd : RdOK s.regs.rcx.toBitVec 64 := by
       refine RdOK.within_wr hwr ?_
       have hsub : (s.regs.rcx.toBitVec - a.rt).toNat = s.regs.rcx.toBitVec.toNat - a.rt.toNat := by
         rw [BitVec.toNat_sub]
         have := a.rl.isLt
-        omega
+        lia
       rw [hsub]
-      omega
+      lia
     have hlen8 : (g.tms.getD g.i []).length = 8 := h8 g.i hitms
     have hlen8' : (g.tms[g.i]?.getD ([] : List (BitVec 64))).length = 8 := by
       rw [← List.getD_eq_getElem?_getD]; exact hlen8
     have hw2 : (g.tms.getD g.i [] ++ (List.drop (g.i + 1) g.tms).flatten).getD 2 0#64
         = (g.tms.getD g.i []).getD 2 0#64 := by
       rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
-        List.getElem?_append_left (by omega), List.getD_eq_getElem?_getD]
+        List.getElem?_append_left (by lia), List.getD_eq_getElem?_getD]
     have hN : (BitVec.setWidth 64 (BitVec.setWidth 32 ((g.tms.getD g.i []).getD 2 0#64))).toNat
         = (BitVec.setWidth 32 ((g.tms.getD g.i []).getD 2 0#64)).toNat := by
       rw [BitVec.toNat_setWidth]
@@ -228,7 +228,7 @@ theorem r_count_gen {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Prove.F
           rw [hmb] at hmm
           rw [hmm] at h1
           have h2 : (4294967295 : Nat) = g.t := h1
-          omega
+          lia
         | some j =>
           rw [hmb] at hmm
           rw [hmm.2] at h1
@@ -239,26 +239,26 @@ theorem r_count_gen {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Prove.F
         apply BitVec.eq_of_toNat_eq
         rw [hN, hmm'.2, hrbp]
     simp only [CMem, MMade]
-    rw [← tms_join g.O g.tms h8 g.i (by omega), ← hrcx, hdrop,
+    rw [← tms_join g.O g.tms h8 g.i (by lia), ← hrcx, hdrop,
       WordList.words_cell s.regs.rcx.toBitVec
-        (g.tms.getD g.i [] ++ (List.drop (g.i + 1) g.tms).flatten) 2 (by omega),
+        (g.tms.getD g.i [] ++ (List.drop (g.i + 1) g.tms).flatten) 2 (by lia),
       show BitVec.ofNat 64 (8 * 2) = 16#64 from rfl]
     have hrcx' : s.regs.rcx.toBitVec + 64#64 = g.O + BitVec.ofNat 64 (64 * (g.i + 1)) := by
       rw [hrcx, BitVec.add_assoc]
       congr 1
       apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-      omega
+      lia
     have hrdx' : (s.regs.rdx.toBitVec - 1#64).toNat = g.ms.length - (g.i + 1) := by
       rw [BitVec.toNat_sub]
       simp only [BitVec.toNat_ofNat]
       have := s.regs.rdx.toBitVec.isLt
-      omega
+      lia
     have hcntle : g.cnt ≤ g.ms.length := by
       rw [hcnt]
       refine Nat.le_trans (List.length_filter_le _ _) ?_
       rw [List.length_take]
-      omega
+      lia
     xrun hk
     ·
       rename_i hcmp
@@ -269,17 +269,17 @@ theorem r_count_gen {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Prove.F
         dsimp only [cuts]
         refine ⟨⟨⟨htsp, h14e, h15e, hdf, hkept, hS, hB, ⟨s0, hs0, hargs, hacc⟩, hal, hrep, hgeo,
           hka, hext, hφ, hext_pk, hrt, hroom⟩, hmaj, hmsl, htmsl, htmok, hkl, hcls, hpk, htk, hbelow, hrbx,
-          hrbp, hOle, hOend⟩, hlt, by omega, ?_, hrcx', hrdx', ?_⟩
+          hrbp, hOle, hOend⟩, hlt, by lia, ?_, hrcx', hrdx', ?_⟩
         · show g.cnt = CbcM.countMem (List.take (g.i + 1) g.ms) g.t
           rw [CbcM.countMem_take_succ g.ms hims g.t, if_neg hne, hcnt, Nat.add_zero]
         · show s.regs.r8.toBitVec.toNat = g.cnt
           exact hr8
-      · rw [words_cell2 s.regs.rcx.toBitVec _ (by omega), ← hdrop, hrcx,
-          tms_join g.O g.tms h8 g.i (by omega)] at hm
+      · rw [words_cell2 s.regs.rcx.toBitVec _ (by lia), ← hdrop, hrcx,
+          tms_join g.O g.tms h8 g.i (by lia)] at hm
         exact hm
       · show (a.a.p.k - g.t) * BIG + (g.ms.length - (g.i + 1)) <
           (a.a.p.k - g.t) * BIG + (g.ms.length - g.i)
-        omega
+        lia
     ·
       rename_i hcmp
       have heq : (g.ms[g.i]'hims).member = some g.t := hiff.mp hcmp
@@ -288,18 +288,18 @@ theorem r_count_gen {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Prove.F
         dsimp only [cuts]
         refine ⟨⟨⟨htsp, h14e, h15e, hdf, hkept, hS, hB, ⟨s0, hs0, hargs, hacc⟩, hal, hrep, hgeo,
           hka, hext, hφ, hext_pk, hrt, hroom⟩, hmaj, hmsl, htmsl, htmok, hkl, hcls, hpk, htk, hbelow, hrbx,
-          hrbp, hOle, hOend⟩, hlt, by omega, ?_, hrcx', hrdx', ?_⟩
+          hrbp, hOle, hOend⟩, hlt, by lia, ?_, hrcx', hrdx', ?_⟩
         · show g.cnt + 1 = CbcM.countMem (List.take (g.i + 1) g.ms) g.t
           rw [CbcM.countMem_take_succ g.ms hims g.t, if_pos heq, hcnt]
         · show (s.regs.r8.toBitVec + 1#64).toNat = g.cnt + 1
           rw [BitVec.toNat_add]
           simp only [BitVec.toNat_ofNat]
-          omega
-      · rw [words_cell2 s.regs.rcx.toBitVec _ (by omega), ← hdrop, hrcx,
-          tms_join g.O g.tms h8 g.i (by omega)] at hm
+          lia
+      · rw [words_cell2 s.regs.rcx.toBitVec _ (by lia), ← hdrop, hrcx,
+          tms_join g.O g.tms h8 g.i (by lia)] at hm
         exact hm
       · show (a.a.p.k - g.t) * BIG + (g.ms.length - (g.i + 1)) <
           (a.a.p.k - g.t) * BIG + (g.ms.length - g.i)
-        omega
+        lia
 
 end ConLecheX86.F2.Prove.F11.G4.Part144.Cbc

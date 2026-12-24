@@ -93,7 +93,7 @@ theorem r_out {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove
     ⟨⟨hsacc, hvacc0, hlacc, hwA, hsa⟩, hlxacc⟩, hal⟩ := id hF
   obtain ⟨hxb, hks, hvs, hvus, hpok, hpa1, hrec, hrecN, hus0, hus, hn1, hn⟩ := hpairs
   have hslack : cStackSlack = 331776 := rfl
-  have hlo56 : x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by have := hfit.1; omega
+  have hlo56 : x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by have := hfit.1; lia
   obtain ⟨hrs, hws⟩ := StackArea.guard hsa (slack := 56) hlo56
   rw [← hsp] at hrs hws
   have hh : hOf t < 2 ^ 32 := hrdi
@@ -106,7 +106,7 @@ theorem r_out {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove
   have hjlt : slOf x.key (hOf t) < 2 ^ 20 := ConLecheX86.Hand.Prove.F5c.GxFacts.lxSlot_lt _
   have hlen : ls.lxws.length = lxTblWordsN := hls.shape.1
   have hj : 2 * slOf x.key (hOf t) + 1 < ls.lxws.length := by
-    rw [hlen]; show _ < 2097152; omega
+    rw [hlen]; show _ < 2097152; lia
   have hO : lxOff x (keyOf t) = BitVec.ofNat 64 (16 * slOf x.key (hOf t)) := by
     show BitVec.ofNat 64 (16 * slotX (keyOf t)) = _
     rw [hjeq]
@@ -120,7 +120,7 @@ theorem r_out {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove
   have hpa : 4 * x.pa < 2 ^ 32 := pa_lt_of_rec hpok hrec
   have hks0 : (x.L.xb + BitVec.ofNat 64 (4 * x.pa)).setWidth 32 ≠ 0#32 := ks_ne_of_rec hpa1 hrec
   have hNc : u32Of x.L.xws (x.pa - 1) = x.n := by rw [← recN_cell]; exact hrecN
-  have hnv : x.n ≤ x.L.vsL.length := by have := hpreX.2.2.1.1; omega
+  have hnv : x.n ≤ x.L.vsL.length := by have := hpreX.2.2.1.1; lia
   have hKS : s.regs.rbx.toBitVec = x.L.xb + BitVec.ofNat 64 (4 * x.pa) := by
     rw [hbx, hrbx, hks]; rfl
   have hr' : (BitVec.ofNat 32 r).toNat = r := by
@@ -154,7 +154,7 @@ theorem r_out {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove
     exact (gxGo_grows (hOf t) (LS.msX x (LS.ofArgs x)) r (putX x (LS.msX x ls) (hOf t) r) hpreX.1.wf2 hl0 hd0
       hdec0 hrun).2.2.2
   have hwA : WrOK (x.lxb + BitVec.ofNat 64 (16 * slOf x.key (hOf t))) 16 :=
-    hlxacc.1.sub (16 * slOf x.key (hOf t)) 16 (by show _ ≤ 8 * 4194304; omega)
+    hlxacc.1.sub (16 * slOf x.key (hOf t)) 16 (by show _ ≤ 8 * 4194304; lia)
   have hw0 : WrOK (s.regs.r14.toBitVec + lxOff x (keyOf t) + 301989888#64) 8 := by rw [ea0]; exact hwA.within (by simp)
   have hw8 : WrOK (s.regs.r14.toBitVec + lxOff x (keyOf t) + 301989896#64) 4 := by rw [ea8]; exact hwA.sub 8 4 (by decide)
   have hw12 : WrOK (s.regs.r14.toBitVec + lxOff x (keyOf t) + 301989900#64) 4 := by rw [ea12]; exact hwA.sub 12 4 (by decide)
@@ -172,7 +172,7 @@ theorem r_out {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove
     refine go_ret ls.st ls.img ls.vi (lxPutW2 ls.lxws (slOf x.key (hOf t))
         (keyW x.us x.n ^^^ BitVec.ofNat 64 (hOf t)) ((x.L.xb + BitVec.ofNat 64 (4 * x.pa)).setWidth 32)
         (BitVec.ofNat 32 r))
-      (by show s.regs.rsp.toBitVec + 64#64 = t.regs.rsp.toBitVec + 8#64; rw [hsp]; bv_omega)
+      (by show s.regs.rsp.toBitVec + 64#64 = t.regs.rsp.toBitVec + 8#64; rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
       hdf ⟨hbx, hbp, h12, rfl, h14, h15⟩ hkept
       ⟨by rw [hrax]; exact hfinal, hls.img, hls.vok, hls.vacc, hls.step, hshape', hdec'⟩ ?_
     rw [lxTCells_eq, lpMem_eq, stackCells_below (n := 56) hlo56,

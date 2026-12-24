@@ -67,9 +67,9 @@ theorem tthm_end {dc : Nat} {x : RArgs V cap pre} {t s : MachineData} {wi : GImg
   obtain ⟨hcont, hws, hnl1, hlt⟩ :=
     tthm_json_th h0 ha hA h1 hab hP h2 hbc hN hNs h3 hcd hT hTs h4 hde hV hVs h5 hnl
   have hw32 : wi.c.LA.W.length < 2 ^ 32 := hpok.2.2.2.lw32
-  have hWa : (NatList.put wi.c.LA.W 0 as).length = wi.c.LA.W.length := put_len_te _ 0 as (by omega)
+  have hWa : (NatList.put wi.c.LA.W 0 as).length = wi.c.LA.W.length := put_len_te _ 0 as (by lia)
   have hWl : (NatList.put (NatList.put wi.c.LA.W 0 as) 0 ps).length = wi.c.LA.W.length := by
-    rw [put_len_te _ 0 ps (by omega), hWa]
+    rw [put_len_te _ 0 ps (by lia), hWa]
   have hdec : declIds wi.ids.r.names.word wi.ids.r.exprs.word (.thm ⟨n, ps, q⟩ v) = declIds wi.ids.m.names.word wi.ids.m.exprs.word (.thm ⟨N, pN, T⟩ Vv) := by
     show DeclRec.thm ⟨wi.ids.r.names.word n, ps.map wi.ids.r.names.word, wi.ids.r.exprs.word q⟩ (wi.ids.r.exprs.word v) = _
     rw [show wi.ids.r.names.word n = _ from sN.word, show ps.map wi.ids.r.names.word = _ from sP.words, show wi.ids.r.exprs.word q = _ from sT.word,
@@ -83,7 +83,7 @@ theorem tthm_end {dc : Nat} {x : RArgs V cap pre} {t s : MachineData} {wi : GImg
     exact pacc_set_te (wi := wiZ wi) hpacc hWl
   · exact hdec
   · exact ⟨⟨⟨⟨hkc.1.1.1.1, hkc.1.1.1.2.1, Nat.le_trans hf hkc.1.1.1.2.2⟩, hkc.1.1.2.1, hkc.1.1.2.2⟩, hkc.1.2⟩, hkc.2⟩
-  · exact plat_thm_te x.base x.L wi.toLImg n q v as ps f hn64 hq64 hv64 hps64 (by omega)
+  · exact plat_thm_te x.base x.L wi.toLImg n q v as ps f hn64 hq64 hv64 hps64 (by lia)
   · show s.regs.r12.toBitVec = BitVec.ofNat 64 (idxCode none + 256 * x.fl)
     rw [h12, hfirst]
     rfl

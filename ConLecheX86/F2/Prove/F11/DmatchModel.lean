@@ -51,7 +51,7 @@ theorem targetHoles_append (I : IndCtx RState) :
     simp only [List.cons_append, targetHolesF2, targetHoles_append I xs ys (base + 1), bind_assoc, pure_bind,
       List.length_cons, List.cons_append]
     congr 1; funext v; congr 1; funext a; congr 1; funext b
-    rw [show base + 1 + xs.length = base + (xs.length + 1) by omega]
+    rw [show base + 1 + xs.length = base + (xs.length + 1) by lia]
 
 /-- **One more hole**: the holes of the first `t + 1` formers are the first `t`'s and the intern of
 `fvar (base + t) xs[t]`. -/

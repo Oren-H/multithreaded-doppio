@@ -40,7 +40,7 @@ theorem name_len {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {n : 
   have h1 := hok.wf2.top_le
   have h2 := hok.arena.len
   simp only [Handle] at hsp ⊢
-  omega
+  lia
 
 /-- The name's link, as the text loads it. -/
 theorem link_word {us : List (BitVec 32)} {n o : Nat} (h : ConLecheX86.F2.Prove.Env.nw us n = o) : us.getD (n + 4) 0#32 = BitVec.ofNat 32 o := by
@@ -86,13 +86,26 @@ def cuts {V : Tables2} (x : Args V) (R : SepProp) (ra : Int64) (t : MachineData)
     (Mem x t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rsp.toBitVec x.img x.vi x.gen x.ws x.lxws ∗ R))
   meas _ _ := 0
 
+def body : Program := ⸨prog|
+  movl 8(%r15,%rsi,4), %r11d
+  movl 16(%r15,%r11,4), %eax
+  movq 1248(%r14), %r8
+  leaq (%r8,%rax,8), %r9
+  movl 12(%r9), %eax
+  movl %edi, %ecx
+  movl 12(%r15,%rsi,4), %edx
+  leaq 16(%r15,%rdx,4), %rsi
+  leaq 4(%r8,%rax,8), %rdi
+  movl (%r8,%rax,8), %edx
+  jmp inst_lparams_x⸩
+
 set_option maxHeartbeats 4000000 in
-theorem r_all {V : Tables2} {k : Nat} (hk : XInfixAt code k) (hx : (ilpXKC V).Meets 0 (Kraken.Labels.label! "inst_lparams_x"))
-    (x : Args V) (R : SepProp) (ra : Int64) (t : MachineData) (hargs : (wmLvC V).args x t.noMem) (hacc : (wmLvC V).acc x t.noMem)
-    (hdf : t.df = false) (hal : t.regs.rsp.toBitVec.toNat % 16 = 8) (i : Unit) :
-    (cuts x R ra t).Region ((wmLvC V).Outcome 0 x R ra t) i := by
-  xenter hk
-  subst hpre
+theorem run_body {V : Tables2} (hx : (ilpXKC V).Meets 0 (Kraken.Labels.label! "inst_lparams_x"))
+    (x : Args V) (R : SepProp) (ra : Int64) (s : MachineData) (hargs : (wmLvC V).args x s.noMem) (hacc : (wmLvC V).acc x s.noMem)
+    (hdf : s.df = false) (hal : s.regs.rsp.toBitVec.toNat % 16 = 8) {T : MachineState → Prop} (hT : ∀ st, (wmLvC V).Outcome 0 x R ra s st → T st) {Q : MachineData → Prop} :
+    X86WP.wpS body Q (fun a s' => X86WP.Runs a s' T) s (Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
+      (Mem x s.regs.r15.toBitVec s.regs.r14.toBitVec s.regs.rsp.toBitVec x.img x.vi x.gen x.ws x.lxws ∗ R))) := by
+  unfold body
   obtain ⟨hP, hrsi, hrdi, ⟨E, hE⟩, hlim, hfit⟩ := id hargs
   obtain ⟨hsa, hva, hea, hwa, harea, hlxa⟩ := id hacc
   simp only [MachineData.noMem] at hrsi hrdi hE hfit hsa hva harea hlxa
@@ -112,17 +125,17 @@ theorem r_all {V : Tables2} {k : Nat} (hk : XInfixAt code k) (hx : (ilpXKC V).Me
     rw [hrsi, hcn]; exact zx_ofNat hcn32
   have eL3 : BitVec.setWidth 64 (x.img.us.getD (s.regs.rsi.toBitVec.toNat + 3) 0#32) = BitVec.ofNat 64 x.usn := by
     rw [hrsi, hus]; exact zx_ofNat hus32
-  have tcn : (BitVec.ofNat 64 x.cn).toNat = x.cn := by rw [BitVec.toNat_ofNat]; omega
-  have to : (BitVec.ofNat 64 x.o).toNat = x.o := by rw [BitVec.toNat_ofNat]; omega
-  have tof : (BitVec.ofNat 64 x.off).toNat = x.off := by rw [BitVec.toNat_ofNat]; omega
+  have tcn : (BitVec.ofNat 64 x.cn).toNat = x.cn := by rw [BitVec.toNat_ofNat]; lia
+  have to : (BitVec.ofNat 64 x.o).toNat = x.o := by rw [BitVec.toNat_ofNat]; lia
+  have tof : (BitVec.ofNat 64 x.off).toNat = x.off := by rw [BitVec.toNat_ofNat]; lia
   have ecn : BitVec.setWidth 64 (x.img.us.getD ((BitVec.ofNat 64 x.cn).toNat + 4) 0#32) = BitVec.ofNat 64 x.o := by
     rw [tcn, link_word hP.link]; exact zx_ofNat ho32
-  xstep 2
+  xstep 1
   rw [eL2]
-  have hx1 : (BitVec.ofNat 64 x.cn).toNat + 4 < x.img.us.length := by rw [tcn]; omega
+  have hx1 : (BitVec.ofNat 64 x.cn).toNat + 4 < x.img.us.length := by rw [tcn]; lia
   xstep 3
   rw [ecn]
-  have hx2 : (BitVec.ofNat 64 x.o).toNat + 1 < x.e.ews.length := by rw [to]; omega
+  have hx2 : (BitVec.ofNat 64 x.o).toNat + 1 < x.e.ews.length := by rw [to]; lia
   xstep 5
   have hofz : BitVec.setWidth 64 (BitVec.setWidth 32 (x.e.ews.getD ((BitVec.ofNat 64 x.o).toNat + 1) 0#64 >>> 32)) = BitVec.ofNat 64 x.off := by
     rw [to]
@@ -130,11 +143,11 @@ theorem r_all {V : Tables2} {k : Nat} (hk : XInfixAt code k) (hx : (ilpXKC V).Me
     simp only [Args.off, ConLecheX86.Prove.Store.fld, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]
   rw [hofz, eL3]
   have hx3 : (BitVec.ofNat 64 x.off).toNat < x.e.ews.length := by rw [tof]; exact hoffl
-  xrun hk
+  xstep 2
   have hcnt' : (BitVec.setWidth 64 (BitVec.setWidth 32 (x.e.ews.getD ((BitVec.ofNat 64 x.off * 8#64).toNat / 8) 0#64))).toNat =
       x.c.cv.lps.length := by
     have h8 : (BitVec.ofNat 64 x.off * 8#64).toNat / 8 = x.off := by
-      simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+      simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
     have h0 : ConLecheX86.Prove.Env.u32At x.e.ews x.off 0 = x.c.cv.lps.length := hcnt
     have h1 : ConLecheX86.Prove.Env.u32At x.e.ews x.off 0 = (x.e.ews.getD x.off 0#64).toNat % 2 ^ 32 := by
       simp only [ConLecheX86.Prove.Env.u32At, Nat.zero_div, Nat.add_zero, Nat.zero_mod, Nat.mul_zero, ConLecheX86.Prove.Store.fld, Nat.pow_zero, Nat.div_one]
@@ -144,7 +157,7 @@ theorem r_all {V : Tables2} {k : Nat} (hk : XInfixAt code k) (hx : (ilpXKC V).Me
   have hcx : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat = s.regs.rdi.toBitVec.toNat :=
     ConLecheX86.F2.Prove.F5c.ILPTop.zext32 hrdi
   have hEr : RdOK x.e.eb (8 * x.e.ews.length) := RdOK.within_wr hEw (by rw [BitVec.sub_self]; simp)
-  have hstk0 := harea.guard (slack := 0) (by omega)
+  have hstk0 := harea.guard (slack := 0) (by lia)
   refine exitS_tail (ilpXKOwn_meets hx) (x := x.toX) (ra := ra) (R := ((s.regs.r14.toBitVec + 1248#64) ↦₆₄ x.e.eb) ∗
       (((s.regs.r14.toBitVec + 1256#64) ↦₆₄ (x.e.eb + BitVec.ofNat 64 (8 * x.e.et))) ∗
       (((s.regs.r14.toBitVec + 1264#64) ↦₆₄ (x.e.eb + BitVec.ofNat 64 (8 * x.e.ews.length))) ∗
@@ -162,11 +175,11 @@ theorem r_all {V : Tables2} {k : Nat} (hk : XInfixAt code k) (hx : (ilpXKC V).Me
     · show x.e.eb + BitVec.ofNat 64 x.off * 8#64 + 4#64 = x.e.eb + BitVec.ofNat 64 (4 * (2 * x.off + 1))
       rw [BitVec.add_assoc]; congr 1
       apply BitVec.eq_of_toNat_eq
-      simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+      simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
     · show s.regs.r15.toBitVec + BitVec.ofNat 64 x.usn * 4#64 + 16#64 = s.regs.r15.toBitVec + BitVec.ofNat 64 (4 * (x.usn + 4))
       rw [BitVec.add_assoc]; congr 1
       apply BitVec.eq_of_toNat_eq
-      simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+      simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
     · exact Nat.lt_of_le_of_lt (Nat.le_of_eq hcx) hrdi
     · exact (congrArg (fun n => x.st.decodeE n = some E) hcx).mpr hE
     · rcases Nat.eq_zero_or_pos x.c.cv.lps.length with h0 | h0
@@ -188,9 +201,9 @@ theorem r_all {V : Tables2} {k : Nat} (hk : XInfixAt code k) (hx : (ilpXKC V).Me
           rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt hP.en] at h2
           exact h2
   · exact ⟨⟨hsa, hva, ⟨hEr, trivial, trivial⟩, hwa, harea⟩, hlxa,
-      RdOK.within_wr hS (by bv_omega)⟩
+      RdOK.within_wr hS (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))⟩
   · intro m1 st _ ho
-    refine Or.inl ?_
+    refine hT st ?_
     rcases ho with ⟨hpc, ⟨h1, h2, h3, hm⟩, -, -⟩ | ⟨⟨hg, h14, h15, hdf', -⟩, hm⟩
     · refine Or.inl ⟨hpc, ⟨h1, h2, h3, ?_⟩, Kept.intro, trivial⟩
       refine Std.ExtHashMap.sep_mono (fun _ h => h) (fun _ h => Std.ExtHashMap.sep_mono (fun _ h => h) (fun _ h => Satisfies.mono ?_ h) h) hm
@@ -207,11 +220,28 @@ theorem r_all {V : Tables2} {k : Nat} (hk : XInfixAt code k) (hx : (ilpXKC V).Me
     · refine Or.inr ⟨⟨hg, h14, h15, hdf', Kept.intro⟩, ?_⟩
       exact any_absorb (any_absorb (any_absorb (any_absorb (any_absorb (any_absorb (any_absorb (any_absorb (any_absorb (any_absorb hm)))))))))
 
+theorem r_all {V : Tables2} {k : Nat} (hk : XInfixAt code k) (hx : (ilpXKC V).Meets 0 (Kraken.Labels.label! "inst_lparams_x"))
+    (x : Args V) (R : SepProp) (ra : Int64) (t : MachineData) (hargs : (wmLvC V).args x t.noMem) (hacc : (wmLvC V).acc x t.noMem)
+    (hdf : t.df = false) (hal : t.regs.rsp.toBitVec.toNat % 16 = 8) (i : Unit) :
+    (cuts x R ra t).Region ((wmLvC V).Outcome 0 x R ra t) i := by
+  xenter hk
+  subst hpre
+  xstep 1
+  exact run_body hx x R ra _ hargs hacc hdf hal fun _ h => Or.inl h
+
+theorem body_meets {V : Tables2} {k : Nat} (hk : XInfixAt body k) (hx : (ilpXKC V).Meets 0 (Kraken.Labels.label! "inst_lparams_x")) :
+    (wmLvC V).Meets 0 (Host.addrOf k) := by
+  intro x R ra t hcall hargs hacc _
+  have hmem := sysv_call_heap (by lia) hcall
+  obtain ⟨hal, hdf, _⟩ := hcall
+  simp only [BitVec.sub_zero, memRegion_zero, emp_sepConj] at hmem
+  exact X86WP.runs_of_wpS_cont hk hmem (run_body hx x R ra t hargs hacc hdf hal fun _ h => h)
+
 /-- **`wm_lv` meets its contract** on every host that holds its text at `k`, when `inst_lparams_x` meets its own. -/
 theorem wm_lv_meets_code {V : Tables2} {k : Nat} (hk : XInfixAt code k) (hx : (ilpXKC V).Meets 0 (Kraken.Labels.label! "inst_lparams_x")) :
     (wmLvC V).Meets 0 (Kraken.Labels.label! "wm_lv") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   refine (cuts x R ra t).runs_label (fun i => r_all hk hx x R ra t hargs hacc hdf hal i) () rfl rfl ?_
   simp only [BitVec.sub_zero, memRegion_zero, emp_sepConj] at hmem

@@ -53,14 +53,14 @@ theorem r_ret {k : Nat} (hk : XInfixAt code_wm_run k)
   have h1 := h.run.slack; have h2 := h.run.lim; have h3 := h.run.al; have h4 := h.run.area
   have h5 := t.regs.rsp.toBitVec.isLt
   have htop : (hs.stk g.x).top = b + 24880#64 := by rw [hs.stk_geom h.geom]; exact h.run.stk
-  have et : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 40#64 := by rw [h.rsp]; bv_omega
+  have et : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 40#64 := by rw [h.rsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hN : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 40 := by
-    rw [h.rsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have hst : WrOK s.regs.rsp.toBitVec 48 := h4.2.2.within (by simp only [BitVec.toNat_sub]; omega)
-  have e1 : t.regs.rsp.toBitVec - 8#64 = s.regs.rsp.toBitVec + 32#64 := by rw [et]; bv_omega
-  have e2 : t.regs.rsp.toBitVec - 16#64 = s.regs.rsp.toBitVec + 24#64 := by rw [et]; bv_omega
-  have e3 : t.regs.rsp.toBitVec - 24#64 = s.regs.rsp.toBitVec + 16#64 := by rw [et]; bv_omega
-  have e4 : t.regs.rsp.toBitVec - 32#64 = s.regs.rsp.toBitVec + 8#64 := by rw [et]; bv_omega
+    rw [h.rsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have hst : WrOK s.regs.rsp.toBitVec 48 := h4.2.2.within (by simp only [BitVec.toNat_sub]; lia)
+  have e1 : t.regs.rsp.toBitVec - 8#64 = s.regs.rsp.toBitVec + 32#64 := by rw [et]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : t.regs.rsp.toBitVec - 16#64 = s.regs.rsp.toBitVec + 24#64 := by rw [et]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : t.regs.rsp.toBitVec - 24#64 = s.regs.rsp.toBitVec + 16#64 := by rw [et]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : t.regs.rsp.toBitVec - 32#64 = s.regs.rsp.toBitVec + 8#64 := by rw [et]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   clear hmem
   refine wpS_exTop fun T => ?_
   simp only [WFrame, htop, ← h.rsp, e1, e2, e3, e4]
@@ -69,7 +69,7 @@ theorem r_ret {k : Nat} (hk : XInfixAt code_wm_run k)
   xrun hk
   refine exit_end fun mm hm => ?_
   have hbN : (b + 24880#64).toNat = b.toNat + 24880 := by
-    have := h.run.acc.2; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    have := h.run.acc.2; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hlimT := (hs.acc h.acc.2.2.2.2).1
   rw [show hs.get g.x.kept = hs.stk g.x from rfl, htop, hbN] at hlimT
   have hroom : (hs.stk (hs.setTop g.x b)).top.toNat + 24880 ≤ (hs.stk (hs.setTop g.x b)).lim.toNat := by
@@ -85,9 +85,9 @@ theorem r_ret {k : Nat} (hk : XInfixAt code_wm_run k)
     have hrg : memRegion y.lo ((s.regs.rsp.toBitVec + 40#64).toNat - y.lo.toNat) =
         memRegion y.lo (s.regs.rsp.toBitVec.toNat - y.lo.toNat) ∗ memRegion s.regs.rsp.toBitVec 8 ∗ memRegion (s.regs.rsp.toBitVec + 8#64) 8 ∗
           memRegion (s.regs.rsp.toBitVec + 16#64) 8 ∗ memRegion (s.regs.rsp.toBitVec + 24#64) 8 ∗ memRegion (s.regs.rsp.toBitVec + 32#64) 8 := by
-      rw [← et, show t.regs.rsp.toBitVec.toNat - y.lo.toNat = (s.regs.rsp.toBitVec.toNat - y.lo.toNat) + 40 by omega,
-        memRegion_split _ _ 40 (by omega), show y.lo + BitVec.ofNat 64 (s.regs.rsp.toBitVec.toNat - y.lo.toNat) = s.regs.rsp.toBitVec by
-          apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega]
+      rw [← et, show t.regs.rsp.toBitVec.toNat - y.lo.toNat = (s.regs.rsp.toBitVec.toNat - y.lo.toNat) + 40 by lia,
+        memRegion_split _ _ 40 (by lia), show y.lo + BitVec.ofNat 64 (s.regs.rsp.toBitVec.toNat - y.lo.toNat) = s.regs.rsp.toBitVec by
+          apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia]
       have k0 : memRegion s.regs.rsp.toBitVec 40 = memRegion s.regs.rsp.toBitVec 8 ∗ memRegion (s.regs.rsp.toBitVec + 8#64) 32 := memRegion_split _ 8 32 (by decide)
       have k1 : memRegion (s.regs.rsp.toBitVec + 8#64) 32 = memRegion (s.regs.rsp.toBitVec + 8#64) 8 ∗ memRegion (s.regs.rsp.toBitVec + 16#64) 24 :=
         region_step _ 8 24 (by decide)

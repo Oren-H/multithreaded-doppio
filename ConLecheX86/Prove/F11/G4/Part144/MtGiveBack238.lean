@@ -44,17 +44,17 @@ theorem part238_cellsDown13 (sp : BitVec 64) :
         (memRegion (sp + 80#64) 8 ∗
         (memRegion (sp + 88#64) 8 ∗
         (memRegion (sp + 96#64) 8))))))))))))) := by
-  have e1 : sp + 8#64 + 8#64 = sp + 16#64 := by bv_omega
-  have e2 : sp + 16#64 + 8#64 = sp + 24#64 := by bv_omega
-  have e3 : sp + 24#64 + 8#64 = sp + 32#64 := by bv_omega
-  have e4 : sp + 32#64 + 8#64 = sp + 40#64 := by bv_omega
-  have e5 : sp + 40#64 + 8#64 = sp + 48#64 := by bv_omega
-  have e6 : sp + 48#64 + 8#64 = sp + 56#64 := by bv_omega
-  have e7 : sp + 56#64 + 8#64 = sp + 64#64 := by bv_omega
-  have e8 : sp + 64#64 + 8#64 = sp + 72#64 := by bv_omega
-  have e9 : sp + 72#64 + 8#64 = sp + 80#64 := by bv_omega
-  have e10 : sp + 80#64 + 8#64 = sp + 88#64 := by bv_omega
-  have e11 : sp + 88#64 + 8#64 = sp + 96#64 := by bv_omega
+  have e1 : sp + 8#64 + 8#64 = sp + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : sp + 16#64 + 8#64 = sp + 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : sp + 24#64 + 8#64 = sp + 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : sp + 32#64 + 8#64 = sp + 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : sp + 40#64 + 8#64 = sp + 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e6 : sp + 48#64 + 8#64 = sp + 56#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e7 : sp + 56#64 + 8#64 = sp + 64#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e8 : sp + 64#64 + 8#64 = sp + 72#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e9 : sp + 72#64 + 8#64 = sp + 80#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e10 : sp + 80#64 + 8#64 = sp + 88#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e11 : sp + 88#64 + 8#64 = sp + 96#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   simp only [cellsDown, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, sepConj_emp]
 
 /-- **The frame's thirteen words, from the open block to the cut's aggregate.** The block holds the seven
@@ -184,11 +184,11 @@ theorem part238_slots6 (sp : BitVec 64) (v56 v64 v72 v80 v88 v96 : BitVec 64) :
       ⊢ memRegion (sp + 56#64) 8 ∗ memRegion (sp + 56#64 + 8#64) 8 ∗
         memRegion (sp + 56#64 + 16#64) 8 ∗ memRegion (sp + 56#64 + 24#64) 8 ∗
         memRegion (sp + 56#64 + 32#64) 8 ∗ memRegion (sp + 56#64 + 40#64) 8 := by
-  have e1 : sp + 56#64 + 8#64 = sp + 64#64 := by bv_omega
-  have e2 : sp + 56#64 + 16#64 = sp + 72#64 := by bv_omega
-  have e3 : sp + 56#64 + 24#64 = sp + 80#64 := by bv_omega
-  have e4 : sp + 56#64 + 32#64 = sp + 88#64 := by bv_omega
-  have e5 : sp + 56#64 + 40#64 = sp + 96#64 := by bv_omega
+  have e1 : sp + 56#64 + 8#64 = sp + 64#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : sp + 56#64 + 16#64 = sp + 72#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : sp + 56#64 + 24#64 = sp + 80#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : sp + 56#64 + 32#64 = sp + 88#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : sp + 56#64 + 40#64 = sp + 96#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1, e2, e3, e4, e5]
   repeat' first
     | exact pointsTo64_memRegion _ _
@@ -209,18 +209,18 @@ theorem part238_junk_join {base rt rt2 rt4 rt7 rt8 recA Lx Li : BitVec 64} {b : 
           P1.HsOut Li idx ∗ memRegion rt2 (rt4.toNat - rt2.toNat) ∗
           (recA ↦₆₄ i0) ∗ ((recA + 8#64) ↦₆₄ i1) ∗ ((recA + 16#64) ↦₆₄ i2) ∗ J)
       ⊢ memRegion base (rt8.toNat - b) := by
-  have hr8 : 4 * xs.length ≤ round8 (4 * xs.length) := by unfold round8; omega
-  have h47 : rt4.toNat ≤ rt7.toNat := by omega
+  have hr8 : 4 * xs.length ≤ round8 (4 * xs.length) := by unfold round8; lia
+  have h47 : rt4.toNat ≤ rt7.toNat := by lia
   have hrt8 := rt8.isLt
   have h4x : (rt4 + BitVec.ofNat 64 (4 * xs.length)).toNat = rt4.toNat + 4 * xs.length :=
-    toNat_add_ofNat (by omega)
+    toNat_add_ofNat (by lia)
   have hB : P1.HsOut rt4 bs ∗ memRegion (rt4 + BitVec.ofNat 64 (4 * xs.length))
       (round8 (4 * xs.length) - 4 * xs.length) ⊢ memRegion rt4 (rt7.toNat - rt4.toNat) := by
-    refine Entails.trans (sepConj_mono (part238_hsOut_memRegion rt4 bs (by omega)) (Entails.refl _)) ?_
-    rw [show 4 * bs.length = (rt4 + BitVec.ofNat 64 (4 * xs.length)).toNat - rt4.toNat from by omega,
+    refine Entails.trans (sepConj_mono (part238_hsOut_memRegion rt4 bs (by lia)) (Entails.refl _)) ?_
+    rw [show 4 * bs.length = (rt4 + BitVec.ofNat 64 (4 * xs.length)).toNat - rt4.toNat from by lia,
       show round8 (4 * xs.length) - 4 * xs.length
-        = rt7.toNat - (rt4 + BitVec.ofNat 64 (4 * xs.length)).toNat from by omega]
-    exact span_join' (by omega) (by omega)
+        = rt7.toNat - (rt4 + BitVec.ofNat 64 (4 * xs.length)).toNat from by lia]
+    exact span_join' (by lia) (by lia)
   have hA : ((recA ↦₆₄ i0) ∗ ((recA + 8#64) ↦₆₄ i1) ∗ ((recA + 16#64) ↦₆₄ i2)) ∗
       P1.HsOut Lx xs ∗ P1.HsOut Li idx ∗ J ⊢ memRegion rt (rt2.toNat - rt.toNat) := by
     refine Entails.trans (Entails.of_eq ?_) hJ
@@ -236,8 +236,8 @@ theorem part238_junk_join {base rt rt2 rt4 rt7 rt8 recA Lx Li : BitVec 64} {b : 
   refine Entails.trans (sepConj_mono (Entails.refl _) (sepConj_mono hA (sepConj_mono (Entails.refl _)
     (sepConj_mono hB (Entails.refl _))))) ?_
   rw [← hbase]
-  rw [memRegion_join (lo := rt4) h47 h78, memRegion_join (lo := rt2) h24 (by omega),
-    memRegion_join (lo := rt) h12 (by omega), memRegion_join (lo := base) (by omega) (by omega)]
+  rw [memRegion_join (lo := rt4) h47 h78, memRegion_join (lo := rt2) h24 (by lia),
+    memRegion_join (lo := rt) h12 (by lia), memRegion_join (lo := base) (by lia) (by lia)]
   exact Entails.refl _
 
 theorem part238_loop_mem {sp : BitVec 64} {v56 v64 v72 v80 v88 v96 : BitVec 64}

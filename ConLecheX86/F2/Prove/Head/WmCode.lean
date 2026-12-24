@@ -132,7 +132,7 @@ wm_inst__big:
   jne wm_inst__new
   subl $65536, 3640(%r14)
   movl $0, 3644(%r14)
-  callq inst_rev_range_c
+  callq asks_range_big
   movl 56(%rbp), %ecx
   movl %ecx, 3640(%r14)
   popq %r13
@@ -143,7 +143,7 @@ wm_inst__big:
 /-- `wm_inst__new:` (8 instructions). -/
 def ins4 : Program := ⸨prog|
 wm_inst__new:
-  callq inst_rev_range_c
+  callq asks_range_big
   movl 3640(%r14), %ecx
   cmpl %r13d, %ecx
   je wm_inst__r
@@ -204,7 +204,7 @@ wm_inst_l__go:
   movzwl 2(%r15,%rbx,4), %edx
   movq 0(%rsp), %rcx
   movq $0, 56(%rbp)
-  callq inst_lr
+  callq asks_inst_lr
   addq $16, %rsp
   popq %r13
   popq %r12
@@ -539,7 +539,7 @@ def r23 : Program := ⸨prog|
 wm_run__defn_c:
   movl %ebx, %edi
   movq $0, 56(%rbp)
-  callq const_val_at⸩
+  callq asks_const_val⸩
 
 /-- `wm_run__defn_v:` (4 instructions). -/
 def r24 : Program := ⸨prog|
@@ -1224,7 +1224,7 @@ wm_run__pk_q:
   jne wm_run__pk_old
   movl 12(%r15,%rbx,4), %edi
   movl 24(%r15,%rbx,4), %esi
-  callq kr_x_seen_by
+  callq asks_seen_by
   testl %eax, %eax
   jne wm_run__pk_old
   subq $1, 48(%rbp)
@@ -1317,7 +1317,7 @@ wm_run__pv_lv:
   movl (%rbp,%rcx), %edi
   movl 12(%rbp,%rcx), %esi
   movq $0, 56(%rbp)
-  callq wm_lv
+  callq asks_wm_lv
   movq 96(%rbp), %rcx
   movl %eax, (%rbp,%rcx)
   movl $0, 12(%rbp,%rcx)
@@ -1668,7 +1668,7 @@ wm_run__lconv:
   movl %ebx, %edi
   movl 64(%rbp), %esi
   movq $0, 56(%rbp)
-  callq wm_lv
+  callq asks_wm_lv
   movl %eax, %ebx
   jmp wm_run__disp⸩
 
@@ -1800,7 +1800,7 @@ wm_run__llam_full:
   movl %ebx, %edi
   movl 64(%rbp), %esi
   movq $0, 56(%rbp)
-  callq wm_lv
+  callq asks_wm_lv
   movl %eax, %ebx
   jmp wm_run__hand⸩
 
@@ -2020,7 +2020,7 @@ wm_run__old:
 def r120 : Program := ⸨prog|
 wm_run__old_u:
   movl %ebx, %edi
-  callq unfold_def
+  callq asks_unfold
   testq %rax, %rax
   je wm_run__answer
   movl %eax, %ebx
@@ -2173,7 +2173,7 @@ def p4 : Program := ⸨prog|
 wm_proj__run:
   movl %ebx, %edi
   movl %r12d, %esi
-  callq kr_x_seen_by
+  callq asks_seen_by
   cmpl $1, %eax
   ja wm_proj__whnf
   movl %ebx, %edi

@@ -45,7 +45,7 @@ theorem TilesS2.stretch_aux {st : Store} (hwf : st.WF2) {us : List (BitVec 32)} 
     have hne : a ≠ b := fun he => by rw [he, hb] at hnone; cases hnone
     obtain ⟨h1, h2⟩ := ih hc (Nat.lt_of_le_of_ne hab hne) hbc
     cases hn : st.nodes[a + 1]? with
-    | none => exact absurd (h2 hn).1 (by omega)
+    | none => exact absurd (h2 hn).1 (by lia)
     | some e2 => exact ⟨⟨e2, rfl⟩, h1 e2 hn⟩
   | node a c ent hn _ ih =>
     refine ⟨fun _ _ => ?_, fun h0 => (by rw [hn] at h0; cases h0)⟩
@@ -85,15 +85,15 @@ theorem Stretch.keep {st st' : Store} {us us' : List (BitVec 32)} {P : Nat} (hn 
   | refl a => exact .refl a
   | node a b ent he hr ih =>
     have hle := hr.le_of hb
-    obtain ⟨e', h1, h2⟩ := key a ent (by omega) he
+    obtain ⟨e', h1, h2⟩ := key a ent (by lia) he
     exact .node a b e' h1 (by rw [h2]; exact ih hb hbP)
   | pad a b ent e2 he he2 hodd _ _ hr ih =>
     have hle := hr.le_of hb
-    obtain ⟨e', h1, h2⟩ := key a ent (by omega) he
-    obtain ⟨f', h3, _⟩ := key (a + ent.node.units + 1) e2 (by omega) he2
-    refine .pad a b e' f' h1 (by rw [h2]; exact h3) (by rw [h2]; exact hodd) (by rw [h2]; omega) (fun hp => ?_) (by rw [h2]; exact ih hb hbP)
+    obtain ⟨e', h1, h2⟩ := key a ent (by lia) he
+    obtain ⟨f', h3, _⟩ := key (a + ent.node.units + 1) e2 (by lia) he2
+    refine .pad a b e' f' h1 (by rw [h2]; exact h3) (by rw [h2]; exact hodd) (by rw [h2]; lia) (fun hp => ?_) (by rw [h2]; exact ih hb hbP)
     rw [h2] at hp ⊢
-    exact hz _ (by omega) hp ⟨a, e', h1, by rw [h2]⟩ ⟨f', h3⟩
+    exact hz _ (by lia) hp ⟨a, e', h1, by rw [h2]⟩ ⟨f', h3⟩
 
 /-- A node of two units or more starts where the pad would be: so nothing does. -/
 theorem pad_none {st : Store} (hwf : st.WF2) {u : Nat} {e2 : Entry} (hodd : u % 2 = 1) (h2 : st.nodes[u + 1]? = some e2) : st.nodes[u]? = none := by
@@ -106,11 +106,11 @@ theorem pad_none {st : Store} (hwf : st.WF2) {u : Nat} {e2 : Entry} (hodd : u % 
     | false =>
       have h4 := hwf.parity u e h hs
       simp only [Handle] at *
-      omega
+      lia
     | true =>
       have h4 : e.node.units = 3 := by unfold Node.units; rw [hs]; rfl
       simp only [Handle] at *
-      omega
+      lia
 
 /-- **The arena is laid out up to every node** from its first one. -/
 def Laid (st : Store) (us : List (BitVec 32)) : Prop := ∀ (b : Nat) (e : Entry), st.nodes[b]? = some e → Stretch st us 2 b
@@ -120,7 +120,7 @@ theorem TilesS2.start_node {st : Store} {a b : Nat} (h : TilesS2 st a b) (hab : 
   cases h with
   | refl => exact absurd hab (Nat.lt_irrefl _)
   | node _ _ e he _ => exact ⟨e, he⟩
-  | pad _ _ hodd _ _ => exact absurd hodd (by omega)
+  | pad _ _ hodd _ _ => exact absurd hodd (by lia)
 
 /-- **From a store tiled to its top** whose pads have tag byte 0. -/
 theorem Laid.of_tiled {st : Store} (hwf : st.WF2) (hT : st.TiledS2 st.top) {us : List (BitVec 32)} (hp : PadsOK2 st us) : Laid st us := by
@@ -138,7 +138,7 @@ theorem Stretch.split {st : Store} (hwf : st.WF2) {us : List (BitVec 32)} {a c b
   | node a c ent hn hr ih =>
     have hac := hr.le_of hnc
     cases hb with
-    | refl => exact absurd hcb (by have := ent.node.units_pos; simp only [Handle] at *; omega)
+    | refl => exact absurd hcb (by have := ent.node.units_pos; simp only [Handle] at *; lia)
     | node _ _ e1 h1 h2 => rw [hn] at h1; cases h1; exact ih h2 hnc hcb
     | pad _ _ e1 e2 h1 h2 h3 _ _ h4 =>
       rw [hn] at h1; cases h1
@@ -151,7 +151,7 @@ theorem Stretch.split {st : Store} (hwf : st.WF2) {us : List (BitVec 32)} {a c b
     have hac := hr.le_of hnc
     have h0 := pad_none hwf hodd hn2
     cases hb with
-    | refl => exact absurd hcb (by have := ent.node.units_pos; simp only [Handle] at *; omega)
+    | refl => exact absurd hcb (by have := ent.node.units_pos; simp only [Handle] at *; lia)
     | pad _ _ e1 e3 h1 h2 h3 _ _ h4 => rw [hn] at h1; cases h1; exact ih h4 hnc hcb
     | node _ _ e1 h1 h2 =>
       rw [hn] at h1; cases h1

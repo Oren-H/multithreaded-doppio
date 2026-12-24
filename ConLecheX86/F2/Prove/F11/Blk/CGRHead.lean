@@ -34,8 +34,8 @@ theorem r_head {k : Nat} (hk : XInfixAt code k) (x : CGArgs σ) (R : SepProp) (r
   simp only [ctorGroupsC, MachineData.noMem] at hacc
   obtain ⟨hA, hP, hPw, hMr, hMw, hCw, hNr, hBBr, hBr, ⟨hR1, hR2, hR3, hR4⟩, hsa⟩ := hacc
   have hTn := t.regs.rsp.toBitVec.isLt
-  have hsp : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 56#64 := by rw [hT]; bv_omega
-  have ⟨hr56, hw56⟩ := StackArea.guard (slack := 56) hsa (by omega)
+  have hsp : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 56#64 := by rw [hT]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have ⟨hr56, hw56⟩ := StackArea.guard (slack := 56) hsa (by lia)
   rw [← hsp, show 56 + 8 = 64 from rfl] at hr56 hw56
   rw [← h15] at hA
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hnode
@@ -46,8 +46,8 @@ theorem r_head {k : Nat} (hk : XInfixAt code k) (x : CGArgs σ) (R : SepProp) (r
   rw [← hbx] at hP hPw
   rw [← h14] at hBBr hR1 hR2 hR3
   have hc3' : s.regs.rax.toBitVec.toNat + 3 ≤ x.img.us.length := hc3
-  have hb0 : s.regs.rax.toBitVec.toNat < x.img.us.length := by omega
-  have hb1 : s.regs.rax.toBitVec.toNat + 1 < x.img.us.length := by omega
+  have hb0 : s.regs.rax.toBitVec.toNat < x.img.us.length := by lia
+  have hb1 : s.regs.rax.toBitVec.toNat + 1 < x.img.us.length := by lia
   have htag := tag8 hok.arena.2 hv
   have hcur := hhd
   simp only [Body1, Frame, Mem0, Pad, IbRoom]
@@ -61,7 +61,7 @@ theorem r_head {k : Nat} (hk : XInfixAt code k) (x : CGArgs σ) (R : SepProp) (r
     dsimp only [ConLecheX86.Model.Handle] at hf3'
     have hraxf : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rax.toBitVec.toNat + 1) 0#32)).toNat = f := by
       rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by
-        have := (x.img.us.getD (s.regs.rax.toBitVec.toNat + 1) 0#32).isLt; omega)]
+        have := (x.img.us.getD (s.regs.rax.toBitVec.toNat + 1) 0#32).isLt; lia)]
       exact hf
     xcut .head
     · unfold Pre1 PreC
@@ -70,14 +70,14 @@ theorem r_head {k : Nat} (hk : XInfixAt code k) (x : CGArgs σ) (R : SepProp) (r
       exact ⟨⟨⟨hT, hal, h14, h15, hdf, hkept, hbx, hok, hlo, hacc0, hroom⟩, hjle, h12⟩, hj, hk1, hfn, hcur⟩
     · simp only [Body1, Frame, Mem0, Pad, IbRoom]
       xsep hm
-    · rw [hraxf]; simp only [W1]; omega
+    · rw [hraxf]; simp only [W1]; lia
   ·
     rename_i h5 h4
     have h4' := h4
     rw [htag] at h4' h5
     obtain ⟨n, us, rfl⟩ := tag_const.1 h4'
     obtain ⟨hn, hus, hb4⟩ := cgNode_const hok.arena.1 hok.arena.2 hv
-    have hb2 : s.regs.rax.toBitVec.toNat + 2 < x.img.us.length := by omega
+    have hb2 : s.regs.rax.toBitVec.toNat + 2 < x.img.us.length := by lia
     have hb3 : s.regs.rax.toBitVec.toNat + 3 < x.img.us.length := Nat.lt_of_succ_le hb4
     xrun hk
     ·
@@ -85,11 +85,11 @@ theorem r_head {k : Nat} (hk : XInfixAt code k) (x : CGArgs σ) (R : SepProp) (r
       have hus' : us = x.lvls := by rw [← hus, hlv]
       have hrdx : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rax.toBitVec.toNat + 2) 0#32)).toNat = n := by
         rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by
-          have := (x.img.us.getD (s.regs.rax.toBitVec.toNat + 2) 0#32).isLt; omega)]
+          have := (x.img.us.getD (s.regs.rax.toBitVec.toNat + 2) 0#32).isLt; lia)]
         exact hn
       have hh : cgAppFnP (IndCtx.store x.s) s.regs.rax.toBitVec.toNat = s.regs.rax.toBitVec.toNat :=
         cgAppFnP_not_app hv (fun f a h => nomatch h)
-      have hkl : x.k < 2 ^ 16 := by have := hok.nT; omega
+      have hkl : x.k < 2 ^ 16 := by have := hok.nT; lia
       xcut .find
       · unfold Pre1 PreC
         dsimp only
@@ -100,7 +100,7 @@ theorem r_head {k : Nat} (hk : XInfixAt code k) (x : CGArgs σ) (R : SepProp) (r
         · rw [hv, hus']
       · simp only [Body1, Frame, Mem0, Pad, IbRoom]
         xsep hm
-      · simp only [W1]; omega
+      · simp only [W1]; lia
     ·
       rename_i hlv
       have hus' : us ≠ x.lvls := by
@@ -119,7 +119,7 @@ theorem r_head {k : Nat} (hk : XInfixAt code k) (x : CGArgs σ) (R : SepProp) (r
         exact ⟨⟨⟨hT, hal, h14, h15, hdf, hkept, hbx, hok, hlo, hacc0, hroom⟩, hjle, h12⟩, hj, rfl⟩
       · simp only [Body1, Frame, Mem0, Pad, IbRoom]
         xsep hm
-      · simp only [W1]; omega
+      · simp only [W1]; lia
   ·
     rename_i h5 h4
     rw [htag] at h4 h5
@@ -134,6 +134,6 @@ theorem r_head {k : Nat} (hk : XInfixAt code k) (x : CGArgs σ) (R : SepProp) (r
       exact ⟨⟨⟨hT, hal, h14, h15, hdf, hkept, hbx, hok, hlo, hacc0, hroom⟩, hjle, h12⟩, hj, rfl⟩
     · simp only [Body1, Frame, Mem0, Pad, IbRoom]
       xsep hm
-    · simp only [W1]; omega
+    · simp only [W1]; lia
 
 end ConLecheX86.F2.Prove.F11.Blk

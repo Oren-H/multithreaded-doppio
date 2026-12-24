@@ -81,7 +81,7 @@ theorem tag8 {tag n : Nat} (h3 : tag = 5 ∨ tag = 6 ∨ tag = 7) (hn : n < 256)
     (h : BitVec.ofNat 8 tag = BitVec.ofNat 8 n) : tag = n := by
   have := congrArg BitVec.toNat h
   simp only [BitVec.toNat_ofNat] at this
-  rw [Nat.mod_eq_of_lt (by omega : tag < 2 ^ 8), Nat.mod_eq_of_lt (by omega : n < 2 ^ 8)] at this
+  rw [Nat.mod_eq_of_lt (by lia : tag < 2 ^ 8), Nat.mod_eq_of_lt (by lia : n < 2 ^ 8)] at this
   exact this
 
 end ConLecheX86.F2.Prove.F11.Rapp.GoM

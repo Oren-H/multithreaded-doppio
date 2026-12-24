@@ -50,13 +50,13 @@ theorem rest2_ocode_lt (o : Option Bool) : ocode o < 3 := by
   rcases o with _ | _ | _ <;> simp [ocode]
 
 theorem rest2_zx (w : BitVec 64) : (BitVec.setWidth 64 (BitVec.setWidth 32 w)).toNat = w.toNat % 2 ^ 32 := by
-  simp only [BitVec.toNat_setWidth]; omega
+  simp only [BitVec.toNat_setWidth]; lia
 
 /-- The 32-bit view of `rax` when `rax` holds an answer's code. -/
 theorem rest2_eax {w : BitVec 64} {o : Option Bool} (h : w.toNat = ocode o) :
     (BitVec.setWidth 32 w).toNat = ocode o := by
   have := rest2_ocode_lt o
-  simp only [BitVec.toNat_setWidth]; omega
+  simp only [BitVec.toNat_setWidth]; lia
 
 variable [XHost]
 

@@ -97,13 +97,13 @@ theorem appArgs_of_numArgs {st : Store} :
         by_cases hf : f < h
         · simp only [hf, ↓reduceIte] at hk ⊢
           obtain ⟨l, hl, hlen⟩ := ih f hf _ _ (a :: acc) hk
-          exact ⟨l, hl, by simp only [List.length_cons] at hlen; omega⟩
+          exact ⟨l, hl, by simp only [List.length_cons] at hlen; lia⟩
         · simp only [hf, ↓reduceIte] at hk; cases hk
       all_goals
         have hk' : some n = some k := hk
         injection hk' with e
         subst e
-        exact ⟨acc, rfl, by omega⟩
+        exact ⟨acc, rfl, by lia⟩
 
 /-- The count of a spine is at most the head handle above the start (each step goes to a smaller handle). -/
 theorem numArgsS_le {st : Store} : ∀ (h n k : Nat), Red.numArgsS st h n = some k → k ≤ n + h := by
@@ -120,12 +120,12 @@ theorem numArgsS_le {st : Store} : ∀ (h n k : Nat), Red.numArgsS st h n = some
       case app f a =>
         change (if f < h then Red.numArgsS st f (n + 1) else none) = some k at hk
         by_cases hf : f < h
-        · simp only [hf, ↓reduceIte] at hk; have := ih f hf _ _ hk; have hf2 : @LE.le Nat _ (f + 1) h := hf; omega
+        · simp only [hf, ↓reduceIte] at hk; have := ih f hf _ _ hk; have hf2 : @LE.le Nat _ (f + 1) h := hf; lia
         · simp only [hf, ↓reduceIte] at hk; cases hk
       all_goals
         have hk' : some n = some k := hk
         injection hk' with e
-        omega
+        lia
 
 /-! ## Live nodes from a well-formed store -/
 

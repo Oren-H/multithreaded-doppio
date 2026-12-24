@@ -62,7 +62,7 @@ theorem rt2_of_toNat {rt rt2 : BitVec 64} {n : Nat}
     rt2 = rt + 56#64 + BitVec.ofNat 64 n := by
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_add, BitVec.toNat_ofNat, h56, h, h56]
-  omega
+  lia
 
 theorem region_split_two {rt rt2 rt' : BitVec 64} {n m : Nat}
     (h2 : rt2 = rt + 56#64 + BitVec.ofNat 64 n)
@@ -70,9 +70,9 @@ theorem region_split_two {rt rt2 rt' : BitVec 64} {n m : Nat}
     memRegion rt (rt'.toNat - rt.toNat)
       = memRegion rt 56 ∗ memRegion (rt + 56#64) n ∗ memRegion rt2 m := by
   have e1 : memRegion (rt + 56#64) n ∗ memRegion rt2 m = memRegion (rt + 56#64) (n + m) :=
-    memRegion_join (rt + 56#64) n m rt2 h2 (by omega)
+    memRegion_join (rt + 56#64) n m rt2 h2 (by lia)
   have e2 : memRegion rt 56 ∗ memRegion (rt + 56#64) (n + m) = memRegion rt (56 + (n + m)) :=
-    memRegion_join rt 56 (n + m) (rt + 56#64) (by first | rfl | bv_omega) (by omega)
+    memRegion_join rt 56 (n + m) (rt + 56#64) (by first | rfl | ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by lia)
   rw [hlen, e1, e2, Nat.add_assoc]
 
 theorem region_split_two_toNat {rt rt2 rt' : BitVec 64} {vs ws : List (BitVec 32)}
@@ -83,7 +83,7 @@ theorem region_split_two_toNat {rt rt2 rt' : BitVec 64} {vs ws : List (BitVec 32
     memRegion rt (rt'.toNat - rt.toNat)
       = memRegion rt 56 ∗ memRegion (rt + 56#64) (round8 (4 * vs.length)) ∗
         memRegion rt2 (round8 (4 * ws.length)) :=
-  region_split_two (rt2_of_toNat h2 h56 (by omega)) (by omega) (by omega)
+  region_split_two (rt2_of_toNat h2 h56 (by lia)) (by lia) (by lia)
 
 theorem tag_ne_one_of_byte_ne {n : Nat} {w : BitVec n} {v : ConLecheX86.Model.NodeE}
     (htag : BitVec.setWidth 32 (BitVec.setWidth 8 w)
@@ -96,7 +96,7 @@ theorem tag_ne_one_of_byte_ne {n : Nat} {w : BitVec n} {v : ConLecheX86.Model.No
     apply BitVec.eq_of_toNat_eq
     have hc := congrArg BitVec.toNat htag
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at hc ⊢
-    omega
+    lia
   rw [h8] at hz
   exact absurd hz (by decide)
 

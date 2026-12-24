@@ -17,7 +17,7 @@ theorem u64At_high (us : List (BitVec 32)) (j : Nat) :
   unfold u64At
   rw [BitVec.toNat_append, ← Nat.shiftLeft_add_eq_or_of_lt (us.getD j 0).isLt, Nat.shiftLeft_eq]
   have h1 := (us.getD j 0).isLt
-  omega
+  lia
 
 /-- A forced half is an allowed half. -/
 theorem halfCut_of_F {sb a b : Nat} (h : HalfCutF sb a b) : HalfCut sb a b := by
@@ -32,10 +32,10 @@ theorem words_of_small {v : Node} (hs : v.small = true) : v.words = 3 := by
 theorem units_ge_three (v : Node) : 3 ≤ v.units := by
   unfold Node.units; split
   · exact Nat.le_refl 3
-  · have := gen_two_le_words v; omega
+  · have := gen_two_le_words v; lia
 
 theorem units_ge_four {v : Node} (hs : v.small = false) : 4 ≤ v.units := by
-  rw [units_not_small hs]; have := gen_two_le_words v; omega
+  rw [units_not_small hs]; have := gen_two_le_words v; lia
 
 theorem small_false_of_words {v : Node} (hw : v.words ≠ 3) : v.small = false := by
   cases hs : v.small
@@ -44,7 +44,7 @@ theorem small_false_of_words {v : Node} (hw : v.words ≠ 3) : v.small = false :
 
 theorem units_of_key3 {v : Node} (hk : genKey3 v = true) : v.units = 8 := by
   have hw := genKey3_words hk
-  rw [units_not_small (small_false_of_words (by omega)), hw]
+  rw [units_not_small (small_false_of_words (by lia)), hw]
 
 theorem small_false_of_var {v : Node} (hv : genVar v = true) : v.small = false := by
   rcases v with ((_|_|_|_|_|_|_|_|_|_|_)|_|_|_|_) <;> simp_all [Node.small, genVar]
@@ -57,12 +57,12 @@ theorem units_name (nm : NodeN) : 6 ≤ (Node.n nm).units := by
 
 theorem units_big {n : Nat} (hn : 2 ^ 64 ≤ n) : 8 ≤ (Node.e (.natLit n)).units := by
   have := gen_big_words hn
-  rw [units_not_small rfl]; omega
+  rw [units_not_small rfl]; lia
 
 theorem chunk_in {v : Node} (hv : genVar v = true) {j : Nat} (hj : j < (genKeyWords v).length) :
     2 * (genOff v + 1 + j) + 2 ≤ v.units := by
   have := gen_chunk_span hv
-  rw [units_not_small (small_false_of_var hv)]; omega
+  rw [units_not_small (small_false_of_var hv)]; lia
 
 /-! ## What the fields read -/
 
@@ -71,7 +71,7 @@ theorem FieldsOK2.congr_in {us us' : List (BitVec 32)} {h : Nat} {v : Node}
     (heq : ∀ c, c < v.units → us'.getD (h + c) 0 = us.getD (h + c) 0) (hf : FieldsOK2 us h v) :
     FieldsOK2 us' h v := by
   have hu : ∀ c, c + 1 < v.units → u64At us' (h + c) = u64At us (h + c) := fun c hc =>
-    u64At_congr (heq c (by omega)) (by rw [Nat.add_assoc]; exact heq (c + 1) hc)
+    u64At_congr (heq c (by lia)) (by rw [Nat.add_assoc]; exact heq (c + 1) hc)
   cases v with
   | e e =>
     cases e with
@@ -87,7 +87,7 @@ theorem FieldsOK2.congr_in {us us' : List (BitVec 32)} {h : Nat} {v : Node}
       simp only [FieldsOK2] at hf ⊢
       intro hn
       have h6 : 6 ≤ (Node.e (.natLit n)).units := units_ge_six_e rfl
-      rw [hu 2 (by omega)]; exact hf hn
+      rw [hu 2 (by lia)]; exact hf hn
     | strLit x => simp only [FieldsOK2] at hf ⊢; rw [hu 2 (by simp [Node.units, Node.small, Node.words])]; exact hf
     | proj sn i e => simp only [FieldsOK2] at hf ⊢; rw [hu 2 (by simp [Node.units, Node.small, Node.words]), hu 6 (by simp [Node.units, Node.small, Node.words])]; exact hf
   | l l =>
@@ -100,9 +100,9 @@ theorem FieldsOK2.congr_in {us us' : List (BitVec 32)} {h : Nat} {v : Node}
   | ls hs =>
     simp only [FieldsOK2] at hf ⊢
     have hU : (Node.ls hs).units = 2 * (2 + (hs.length + 1) / 2) := rfl
-    refine ⟨by rw [hu 2 (by omega)]; exact hf.1, ?_⟩
+    refine ⟨by rw [hu 2 (by lia)]; exact hf.1, ?_⟩
     intro i hi
-    rw [show h + 4 + i = h + (4 + i) by omega, heq (4 + i) (by omega), ← show h + 4 + i = h + (4 + i) by omega]
+    rw [show h + 4 + i = h + (4 + i) by lia, heq (4 + i) (by lia), ← show h + 4 + i = h + (4 + i) by lia]
     exact hf.2 i hi
   | n nm =>
     cases nm with
@@ -112,18 +112,18 @@ theorem FieldsOK2.congr_in {us us' : List (BitVec 32)} {h : Nat} {v : Node}
   | s x =>
     simp only [FieldsOK2] at hf ⊢
     have hU : (Node.s x).units = 2 * (2 + (x.utf8ByteSize + 7) / 8) := rfl
-    refine ⟨by rw [hu 2 (by omega)]; exact hf.1, ?_⟩
+    refine ⟨by rw [hu 2 (by lia)]; exact hf.1, ?_⟩
     intro j hj
-    rw [show h + 4 + 2 * j = h + (4 + 2 * j) by omega, hu (4 + 2 * j) (by omega),
-      ← show h + 4 + 2 * j = h + (4 + 2 * j) by omega]
+    rw [show h + 4 + 2 * j = h + (4 + 2 * j) by lia, hu (4 + 2 * j) (by lia),
+      ← show h + 4 + 2 * j = h + (4 + 2 * j) by lia]
     exact hf.2 j hj
   | bs x =>
     simp only [FieldsOK2] at hf ⊢
     have hU : (Node.bs x).units = 2 * (2 + (x.size + 7) / 8) := rfl
-    refine ⟨by rw [hu 2 (by omega)]; exact hf.1, ?_⟩
+    refine ⟨by rw [hu 2 (by lia)]; exact hf.1, ?_⟩
     intro j hj
-    rw [show h + 4 + 2 * j = h + (4 + 2 * j) by omega, hu (4 + 2 * j) (by omega),
-      ← show h + 4 + 2 * j = h + (4 + 2 * j) by omega]
+    rw [show h + 4 + 2 * j = h + (4 + 2 * j) by lia, hu (4 + 2 * j) (by lia),
+      ← show h + 4 + 2 * j = h + (4 + 2 * j) by lia]
     exact hf.2 j hj
 
 /-- **An expression or level node's fields do not read units `h + 4`, `h + 5`.** -/
@@ -131,12 +131,12 @@ theorem FieldsOK2.congr_off45 {us us' : List (BitVec 32)} {h : Nat} {v : Node}
     (hv : (∃ n, v = .e n) ∨ (∃ l, v = .l l))
     (heq : ∀ j, j ≠ h + 4 → j ≠ h + 5 → us'.getD j 0 = us.getD j 0) (hf : FieldsOK2 us h v) :
     FieldsOK2 us' h v := by
-  have hg1 : us'.getD (h + 1) 0 = us.getD (h + 1) 0 := heq _ (by omega) (by omega)
-  have hg2 : us'.getD (h + 2) 0 = us.getD (h + 2) 0 := heq _ (by omega) (by omega)
+  have hg1 : us'.getD (h + 1) 0 = us.getD (h + 1) 0 := heq _ (by lia) (by lia)
+  have hg2 : us'.getD (h + 2) 0 = us.getD (h + 2) 0 := heq _ (by lia) (by lia)
   have hu2 : u64At us' (h + 2) = u64At us (h + 2) :=
-    u64At_congr hg2 (heq _ (by omega) (by omega))
+    u64At_congr hg2 (heq _ (by lia) (by lia))
   have hu6 : u64At us' (h + 6) = u64At us (h + 6) :=
-    u64At_congr (heq _ (by omega) (by omega)) (heq _ (by omega) (by omega))
+    u64At_congr (heq _ (by lia) (by lia)) (heq _ (by lia) (by lia))
   rcases hv with ⟨n, rfl⟩ | ⟨l, rfl⟩
   · cases n <;> simp only [FieldsOK2, hg1, hg2, hu2, hu6] at hf ⊢ <;> exact hf
   · cases l <;> simp only [FieldsOK2, hu2] at hf ⊢ <;> exact hf
@@ -158,11 +158,11 @@ theorem ArenaCut2.widen_big {st : Store} {sb h : Nat} {us0 us us' : List (BitVec
   have hk : ∀ j, h ≤ j → us.getD j 0 = us0.getD j 0 := hA.high
   have hk' : ∀ j, h ≤ j → j ≠ h + 4 → j ≠ h + 5 → us'.getD j 0 = us0.getD j 0 := fun j h1 h2 h3 =>
     (hkeep j h2 h3).trans (hk j h1)
-  have hl4 : ∀ j, j < h + 4 → us'.getD j 0 = us.getD j 0 := fun j hj => hkeep j (by omega) (by omega)
+  have hl4 : ∀ j, j < h + 4 → us'.getD j 0 = us.getD j 0 := fun j hj => hkeep j (by lia) (by lia)
   have hu4 : ∀ j, j + 1 < h + 4 → u64At us' j = u64At us j := fun j hj =>
-    u64At_congr (hl4 j (by omega)) (hl4 (j + 1) hj)
+    u64At_congr (hl4 j (by lia)) (hl4 (j + 1) hj)
   have huk : ∀ j, h ≤ j → j + 1 < h + 4 ∨ h + 6 ≤ j → u64At us' j = u64At us0 j := fun j h1 h2 =>
-    u64At_congr (hk' j h1 (by omega) (by omega)) (hk' (j + 1) (by omega) (by omega) (by omega))
+    u64At_congr (hk' j h1 (by lia) (by lia)) (hk' (j + 1) (by lia) (by lia) (by lia))
   have hnone : ∀ q : Nat, h < q → q < h + 6 → st.nodes[q]? = none := by
     intro q h1 h2
     cases hq : st.nodes[q]? with
@@ -199,10 +199,10 @@ theorem ArenaCut2.widen_big {st : Store} {sb h : Nat} {us0 us us' : List (BitVec
       hdrHi := ?_
       kids := ?_
       nodes := ?_ }
-  · intro j hj; exact hk' j (by omega) (by omega) (by omega)
+  · intro j hj; exact hk' j (by lia) (by lia) (by lia)
   · intro j hj
     rcases Nat.lt_or_ge j h with h1 | h1
-    · rw [hl4 j (by omega)]; exact hA.low j h1
+    · rw [hl4 j (by lia)]; exact hA.low j h1
     · by_cases e4 : j = h + 4
       · rw [e4]; exact halfCut_of_F hf4
       · by_cases e5 : j = h + 5
@@ -211,17 +211,17 @@ theorem ArenaCut2.widen_big {st : Store} {sb h : Nat} {us0 us us' : List (BitVec
   · intro q v hv
     rcases hsplit q v hv with ⟨h1, hn, -⟩ | ⟨h1, -⟩
     · rw [hl4 q (by hom)]; exact hA.hdr q v hn
-    · rw [h1]; exact hk' h (Nat.le_refl _) (by omega) (by omega)
+    · rw [h1]; exact hk' h (Nat.le_refl _) (by lia) (by lia)
   · intro q v hv hs
     rcases hsplit q v hv with ⟨h1, hn, -⟩ | ⟨h1, -⟩
     · rw [hu4 _ (by hom)]; exact hA.w1 q v hn hs
-    · rw [h1]; exact huk _ (by omega) (Or.inl (by omega))
+    · rw [h1]; exact huk _ (by lia) (Or.inl (by lia))
   · intro q v hv hs
     rcases hsplit q v hv with ⟨h1, hn, e, -, hen, hsp⟩ | ⟨h1, -⟩
     · have h8 := units_of_key3 hs
       rw [hen] at hsp
       rw [hu4 _ (by hom)]; exact hA.w3 q v hn hs
-    · rw [h1]; exact huk _ (by omega) (Or.inr (by omega))
+    · rw [h1]; exact huk _ (by lia) (Or.inr (by lia))
   · intro q v hv hs j hj
     rcases hsplit q v hv with ⟨h1, hn, e, -, hen, hsp⟩ | ⟨h1, hve⟩
     · have hc := chunk_in hs hj
@@ -230,7 +230,7 @@ theorem ArenaCut2.widen_big {st : Store} {sb h : Nat} {us0 us us' : List (BitVec
     · rw [h1]
       have h2 := hvar (by rw [← hve]; exact hs)
       rw [← hve] at h2
-      exact huk _ (by omega) (Or.inr (by omega))
+      exact huk _ (by lia) (Or.inr (by lia))
   · intro q nm hv
     rcases hsplit q _ hv with ⟨h1, hn, e, -, hen, hsp⟩ | ⟨h1, hve⟩
     · have h6 := units_name nm
@@ -242,13 +242,13 @@ theorem ArenaCut2.widen_big {st : Store} {sb h : Nat} {us0 us us' : List (BitVec
     · have h8 := units_big hn
       rw [hen] at hsp
       rw [hu4 _ (by hom)]; exact hA.big q n hn' hn
-    · rw [h1]; exact huk _ (by omega) (Or.inr (by omega))
+    · rw [h1]; exact huk _ (by lia) (Or.inr (by lia))
   · intro q v hv hs
     rcases hsplit q v hv with ⟨h1, hn, e, -, hen, hsp⟩ | ⟨h1, -⟩
     · have h4 := units_ge_four hs
       rw [hen] at hsp
       rw [hl4 _ (by hom)]; exact hA.hdrHi q v hn hs
-    · rw [h1]; exact hk' _ (by omega) (by omega) (by omega)
+    · rw [h1]; exact hk' _ (by lia) (by lia) (by lia)
   · intro q v hv hs
     rcases hsplit q v hv with ⟨h1, hn, -⟩ | ⟨h1, hve⟩
     · rw [hl4 _ (by hom), hl4 _ (by hom)]; exact hA.kids q v hn hs
@@ -302,7 +302,7 @@ theorem ScanInv2.write_big {st : Store} {sb h : Nat} {img0 img : StoreImg2} {g0 
     (hvar : genVar ent.node = true → 2 ≤ genOff ent.node)
     (hat : NodeCutF2 (cutTo st (h + 6)) (h + 6) sb img0.us us' h) :
     ScanInv2 st sb h (h + 6) img0 { img with us := us' } g0 g := by
-  have hl4 : ∀ j, j < h + 4 → us'.getD j 0 = img.us.getD j 0 := fun j hj => hkeep j (by omega) (by omega)
+  have hl4 : ∀ j, j < h + 4 → us'.getD j 0 = img.us.getD j 0 := fun j hj => hkeep j (by lia) (by lia)
   have hnm : ∀ nm, ent.node ≠ .n nm := by
     intro nm he
     rcases hkind with ⟨n, hn⟩ | ⟨l, hl⟩
@@ -349,9 +349,9 @@ theorem ScanInv2.write_big {st : Store} {sb h : Nat} {img0 img : StoreImg2} {g0 
                    top5_of_getD (hl4 c (Nat.lt_of_lt_of_le (Nat.lt_trans hc.1 hq) (Nat.le_add_right _ _))))
                  (hs.arena_ok.fvr q e he) }
     · show us'.getD 0 0 = 0
-      rw [hl4 0 (by omega)]; exact hs.arena_ok.unit0
+      rw [hl4 0 (by lia)]; exact hs.arena_ok.unit0
     · show us'.getD 1 0 = 0
-      rw [hl4 1 (by omega)]; exact hs.arena_ok.unit1
+      rw [hl4 1 (by lia)]; exact hs.arena_ok.unit1
     · intro q e he
       have hq : (q : Nat) < h := by
         rcases Nat.lt_or_ge q h with h1 | h1
@@ -412,6 +412,6 @@ theorem ScanInv2.write_big {st : Store} {sb h : Nat} {img0 img : StoreImg2} {g0 
     rw [hent] at he; cases he
     refine ⟨?_, FieldsOK2.congr_off45 hkind hkeep hfo⟩
     show HdrOK (hdrAt us' h) _ _ _
-    rw [hdrAt_congr (hkeep h (by omega) (by omega))]; exact hhd
+    rw [hdrAt_congr (hkeep h (by lia) (by lia))]; exact hhd
 
 end ConLecheX86.F2.Flush.Rehash

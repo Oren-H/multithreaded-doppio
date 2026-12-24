@@ -38,7 +38,7 @@ theorem FarOK.free {m r : RenMap} {ids : ConLecheX86.Prove.F1.Apply.IdImg} {cs :
     m = r ∧ fs = turnFars ids ∧ FarFree F := by
   obtain ⟨h1, h2, h3, h4, h5⟩ := farOK_end h
   obtain ⟨e, n, e1, e2, e3, -, e5⟩ := h.size
-  exact ⟨h1, (h.off rfl).2.2, ⟨e, e1, e2, e3, e5.imp (fun h => by omega) fun h => h.1⟩, h2, h3, h4, h5⟩
+  exact ⟨h1, (h.off rfl).2.2, ⟨e, e1, e2, e3, e5.imp (fun h => by lia) fun h => h.1⟩, h2, h3, h4, h5⟩
 
 omit [XHost] in
 theorem chunkCells_plain : ∀ cs : Chunks, X86WP.Heap.ROPlain (chunkCells cs)
@@ -90,7 +90,7 @@ theorem LineIn.drop {cs : Chunks} {base : BitVec 64} {L : List (BitVec 8)} {o : 
     LineIn cs (base + BitVec.ofNat 64 o) (L.drop o) := fun j n hj => by
   rw [List.length_drop] at hj
   rw [BitVec.add_assoc, ← BitVec.ofNat_add, List.drop_drop]
-  exact h (o + j) n (by omega)
+  exact h (o + j) n (by lia)
 
 /-- **What holds at `ps_lines__gaps` before line `j`**: the frame, `rbx` = the line's first byte, and the lines before it applied with the renumbering by numbers: the parse state
 and what stands beside its image, `pm`, with the image `q`. The mark is 1 at the way in; nothing here reads it. -/
@@ -112,11 +112,35 @@ def GapsMem {W : RestView} (dc : Nat) (x : LsArgsG V (withTab W)) (R : SepProp) 
     (r : BitVec 64) : SepProp :=
   LoopMem dc (gapArgs k.g x) R ra t (gapImg k.F q) g r
 
-/-- **THE STATEMENT OF THE LOOP AT `ps_lines__gaps`**: from it every run reaches an outcome of the call. -/
+structure Res {W : RestView} (room : Room) (x : LsArgsG V (withTab W)) (t : MachineData) (i : Nat) (pm : PState × FarS) (q : PImg V (withTab W)) : Prop where
+  lines : linesR (applyLineMF2 room) (x.p, x.k.m) (x.ls.take i) = .ok (pm.1, pm.2.m)
+  ok : POKG V (withTab W) pm.1 pm.2 q
+  acc : PAccG V (withTab W) t.regs.r15.toBitVec t.regs.r14.toBitVec q pm.2
+  grow : Grow2 x.q.img q.img
+  keep : W.keep x.q.wi q.wi
+  ids : ConLecheX86.Prove.Twin.IdKeepW x.q.ids q.ids
+  far : x.k.keep pm.2
+  le : i ≤ x.ls.length
+  rest : i < x.ls.length → q.ids.xl ≤ q.ids.ne ∧ RdOK ConLecheX86.Prove.F1.PfNat.nilAddr 16
+  at_ : LinesAt x.ls x.L
+  rd : RdOK x.base x.L.length
+  inp : LineIn x.k.cs x.base x.L
+  al : t.regs.rsp.toBitVec.toNat % 16 = 8
+
+def HandH {W : RestView} (room : Room) (dc : Nat) (x : LsArgsG V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (T : MachineState → Prop) : Prop :=
+  ∀ (i : Nat) (pm : PState × FarS) (q : PImg V (withTab W)) (g : Rd) (s : MachineData),
+    i < x.ls.length → Res room x t i pm q → RdClean g → StackAt (dc + 80) t.regs.rsp.toBitVec → dc + 88 < 2 ^ 64 →
+    s.regs.rsp = t.regs.rsp → Kraken.X64.SysV.SavedRegs t s → s.df = false → Kept t s →
+    s.regs.rdi.toBitVec = x.base + BitVec.ofNat 64 (off x.ls i) → s.regs.rsi.toBitVec = x.base + BitVec.ofNat 64 (enc x.ls).length →
+    s.dmem ⊨ LoopMem dc (gapArgs pm.2.g x) R ra t (gapImg pm.2.F q) g (t.regs.rsp.toBitVec - 72#64) →
+      Runs (Kraken.Labels.label! "ps_plain") s T
+
 def GapsStatement (V : Tables2) (W : RestView) : Prop :=
   ∀ (room : Room) (dc : Nat), (withScr (pgLineN V W room)).Meets dc (Kraken.Labels.label! "pg_line") →
-    ∀ (x : LsArgsG V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (pm : PState × FarS) (q : PImg V (withTab W)) (g : Rd) (s : MachineData),
+    ∀ (x : LsArgsG V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) (T : MachineState → Prop),
+      (∀ st, (psLinesN V (withTab W) room).Outcome (dc + 80) x R ra t st → T st) → HandH room dc x R ra t T →
+      ∀ (j : Nat) (pm : PState × FarS) (q : PImg V (withTab W)) (g : Rd) (s : MachineData),
       GapsRegs room dc x t j pm q g s → Satisfies (GapsMem dc x R ra t pm.2 q g s.regs.rsp.toBitVec) s.dmem →
-        Runs (Kraken.Labels.label! "ps_lines__gaps") s ((psLinesN V (withTab W) room).Outcome (dc + 80) x R ra t)
+        Runs (Kraken.Labels.label! "ps_lines__gaps") s T
 
 end ConLecheX86.F2.Prove.F1.Gap

@@ -49,7 +49,7 @@ theorem sameNodesR {st : Store} {img0 img : StoreImg2} {g0 g : GenImg} {us : Lis
 /-- Behind the reading no kept half holds a handle at all. -/
 theorem cacheLow_of_zero {st : Store} {us0 : List (BitVec 32)} (hwf : st.WF2) (h : HalvesZero st us0) : CacheLow2 st st.top us0 := by
   have h2 := hwf.top_two
-  have hz : ∀ {u : BitVec 32}, u = 0 → u.toNat < st.top := fun e => by rw [e]; show 0 < st.top; omega
+  have hz : ∀ {u : BitVec 32}, u = 0 → u.toNat < st.top := fun e => by rw [e]; show 0 < st.top; lia
   refine ⟨fun q n hv hsm => ⟨hz (h q _ hv _ ?_), hz (h q _ hv _ ?_)⟩, fun q l hv => hz (h q _ hv _ rfl), fun q nm us hv => ⟨hz (h q _ hv _ ?_), hz (h q _ hv _ ?_)⟩⟩
   · exact Or.inl ⟨hsm, Or.inl rfl⟩
   · exact Or.inl ⟨hsm, Or.inr rfl⟩

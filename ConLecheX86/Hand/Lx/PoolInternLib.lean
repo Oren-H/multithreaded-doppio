@@ -42,7 +42,7 @@ theorem ult_t {x y : BitVec 64} (h : x.ult y = true) : x.toNat < y.toNat := by
   simpa [BitVec.ult_eq_decide] using h
 
 theorem ult_f {x y : BitVec 64} (h : x.ult y = false) : y.toNat ≤ x.toNat := by
-  simp only [BitVec.ult_eq_decide, decide_eq_false_iff_not] at h; omega
+  simp only [BitVec.ult_eq_decide, decide_eq_false_iff_not] at h; lia
 
 variable [XHost]
 
@@ -68,8 +68,8 @@ theorem got_found {pb : BitVec 64} {pws : List (BitVec 64)} {n off : Nat} {ks : 
     (hpok : PoolOK pb pws) (hrec : RecOK pb pws (bumpOf pws) off) (hn : recN pws off = n)
     (hnm : ∀ i, i < n → u32Of pws (off / 4 + 1 + i) = ks.getD i 0) (hkl : ks.length = n) :
     PoolGot pb pws pws n ks (off / 4 + 1) := by
-  have e : 4 * (off / 4 + 1 - 1) = off := by have := hrec.2.1; omega
-  refine ⟨⟨rfl, Nat.le_refl _, fun _ _ _ => rfl⟩, hpok, by omega, by rw [e]; exact hrec, by rw [e]; exact hn, ?_⟩
+  have e : 4 * (off / 4 + 1 - 1) = off := by have := hrec.2.1; lia
+  refine ⟨⟨rfl, Nat.le_refl _, fun _ _ _ => rfl⟩, hpok, by lia, by rw [e]; exact hrec, by rw [e]; exact hn, ?_⟩
   apply List.ext_getElem
   · simp [namesAt, hkl]
   · intro j h1 h2

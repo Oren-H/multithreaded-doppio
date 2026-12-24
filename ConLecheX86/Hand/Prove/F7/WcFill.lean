@@ -95,11 +95,11 @@ theorem alloc_split {lo r : BitVec 64} {B k : Nat} (hn : lo.toNat + B ≤ r.toNa
   have hr := r.isLt
   rw [memRegion_split_below (n := B) hn]
   have e : (r - BitVec.ofNat 64 B).toNat = r.toNat - B := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e, ← sepConj_assoc]
   congr 1
-  have := memRegion_split (r - BitVec.ofNat 64 B) (4 * k) (B - 4 * k) (by omega)
-  rw [show 4 * k + (B - 4 * k) = B by omega] at this
+  have := memRegion_split (r - BitVec.ofNat 64 B) (4 * k) (B - 4 * k) (by lia)
+  rw [show 4 * k + (B - 4 * k) = B by lia] at this
   exact this
 
 variable (V : KView)

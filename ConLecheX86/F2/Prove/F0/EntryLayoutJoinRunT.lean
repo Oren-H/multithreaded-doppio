@@ -37,9 +37,9 @@ theorem run_cT2 {rest : Program} {Q : MachineData → Prop} {E : Int64 → Machi
     rw [show logOf (xOf x.inl / 2 ^ C_T2M_DIVLOG) C_T2M_MINLOG C_T2M_MAXLOG = lgT2M full x.inl from rfl] at hm
     have hr : C_T2M_MINLOG ≤ lgT2M full x.inl ∧ lgT2M full x.inl ≤ C_T2M_MAXLOG :=
       logOf_range (xOf x.inl / 2 ^ C_T2M_DIVLOG) C_T2M_MINLOG C_T2M_MAXLOG (by decide) (by decide)
-    have hL : lgT2M full x.inl < 32 := by have := hr.2; simp only [C_T2M_MAXLOG] at this; omega
-    rw [cnt_eq (by omega), shl1_eq (by omega), mask_eq (by omega), lim_eq (by omega),
-      sh_eq (by omega) (by decide)] at hm
+    have hL : lgT2M full x.inl < 32 := by have := hr.2; simp only [C_T2M_MAXLOG] at this; lia
+    rw [cnt_eq (by lia), shl1_eq (by lia), mask_eq (by lia), lim_eq (by lia),
+      sh_eq (by lia) (by decide)] at hm
     rw [slF_cT2]; el_post
     xsep hm
   · exact dec_ne (by decide)
@@ -64,9 +64,9 @@ theorem run_cT1 {rest : Program} {Q : MachineData → Prop} {E : Int64 → Machi
     rw [show logOf (xOf x.inl / 2 ^ C_T2M_DIVLOG) C_T2M_MINLOG C_T1M_MAXLOG = lgT1M full x.inl from rfl] at hm
     have hr : C_T2M_MINLOG ≤ lgT1M full x.inl ∧ lgT1M full x.inl ≤ C_T1M_MAXLOG :=
       logOf_range (xOf x.inl / 2 ^ C_T2M_DIVLOG) C_T2M_MINLOG C_T1M_MAXLOG (by decide) (by decide)
-    have hL : lgT1M full x.inl < 32 := by have := hr.2; simp only [C_T1M_MAXLOG] at this; omega
-    rw [cnt_eq (by omega), shl1_eq (by omega), mask_eq (by omega), lim_eq (by omega),
-      sh_eq (by omega) (by decide)] at hm
+    have hL : lgT1M full x.inl < 32 := by have := hr.2; simp only [C_T1M_MAXLOG] at this; lia
+    rw [cnt_eq (by lia), shl1_eq (by lia), mask_eq (by lia), lim_eq (by lia),
+      sh_eq (by lia) (by decide)] at hm
     rw [slF_cT1]; el_post
     xsep hm
   · exact dec_ne (by decide)

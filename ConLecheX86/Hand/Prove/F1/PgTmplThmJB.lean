@@ -86,7 +86,7 @@ theorem key_lit_th {L : List (BitVec 8)} {a e : Nat} {P : List UInt8} {s : Strin
   subst he
   have hnl' : 0x0A#8 ∉ (L.drop a).take (P.length + 1) := by
     intro hm; apply hnl; rw [List.take_add]; exact List.mem_append_right _ hm
-  have e := line_split_pj (L := L.drop a) (k := P.length + 1) (by rw [List.length_drop]; omega) hnl'
+  have e := line_split_pj (L := L.drop a) (k := P.length + 1) (by rw [List.length_drop]; lia) hnl'
   have hb : bytesU ((L.drop a).take (P.length + 1)) = P ++ [34] := by
     unfold Win at hw
     simp only [bytesU, List.map_take, List.map_drop, List.length_append, List.length_singleton] at hw ⊢
@@ -224,70 +224,70 @@ theorem tthm_json_th {L : List (BitVec 8)} {N T V : Nat} {A P : Json} {a b c d e
   rw [List.drop_zero] at w0
   have k0 : parseStringRest (line (L.drop (1 + 1))) = some ("thm", line (L.drop 6)) :=
     key_lit_th sb_thm_th ue_thm_th (win_sub h0 2 ([116, 104, 109] ++ [34]) (by decide) (by decide))
-      (by simp only [List.length_cons, List.length_nil]) (by omega) (nl 6 (by omega))
-  have s0 : LCont L [] 1 := lcont_open_pj (c0 := 0) (by rw [List.drop_zero]; exact w0) b0 w1 (by omega) (nl 1 (by omega))
-  obtain ⟨m0, -⟩ := lmem_key_pj (k := "thm") (c := 1) (e := 6) (c2 := 6) (cv := 7) s0 k0 b1 w6 b6 w7 (by omega)
-    (nl 7 (by omega)) (by omega)
+      (by simp only [List.length_cons, List.length_nil]) (by lia) (nl 6 (by lia))
+  have s0 : LCont L [] 1 := lcont_open_pj (c0 := 0) (by rw [List.drop_zero]; exact w0) b0 w1 (by lia) (nl 1 (by lia))
+  obtain ⟨m0, -⟩ := lmem_key_pj (k := "thm") (c := 1) (e := 6) (c2 := 6) (cv := 7) s0 k0 b1 w6 b6 w7 (by lia)
+    (nl 7 (by lia)) (by lia)
   have o0 : OCont L 7 [] 8 := ocont_open_pj b7 w8
   have k1 : parseStringRest (line (L.drop (8 + 1))) = some ("all", line (L.drop 13)) :=
     key_lit_th sb_all_th ue_all_th (win_sub h0 9 ([97, 108, 108] ++ [34]) (by decide) (by decide))
-      (by simp only [List.length_cons, List.length_nil]) (by omega) (nl 13 (by omega))
+      (by simp only [List.length_cons, List.length_nil]) (by lia) (nl 13 (by lia))
   obtain ⟨om0, -⟩ := omem_key_pj (k := "all") (c := 8) (e := 13) (c2 := 13) (cv := 14) o0 k1 b8 w13 b13 w14
-    (by omega) (nl 14 (by omega)) (by omega)
-  have o1 := om0 A a (by omega) (by omega) (nl a (by omega)) hA
+    (by lia) (nl 14 (by lia)) (by lia)
+  have o1 := om0 A a (by lia) (by lia) (nl a (by lia)) hA
   have ba : L[a + 0]? = some 0x2C#8 := win_byte_th h1 0 (b := 0x2C#8) rfl
   have ba1 : L[a + 1]? = some 0x22#8 := win_byte_th h1 1 (b := 0x22#8) rfl
   have ba14 : L[a + 14]? = some 0x3A#8 := win_byte_th h1 14 (b := 0x3A#8) rfl
   have ba15 : L[a + 15]? = some 0x5B#8 := win_byte_th h1 15 (b := 0x5B#8) rfl
   rw [Nat.add_zero] at ba
-  have o2 := oconta_comma_pj o1 (ws_lit_th ba (by decide) rfl) ba (ws_lit_th ba1 (by decide) rfl) (by omega)
-    (nl (a + 1) (by omega))
+  have o2 := oconta_comma_pj o1 (ws_lit_th ba (by decide) rfl) ba (ws_lit_th ba1 (by decide) rfl) (by lia)
+    (nl (a + 1) (by lia))
   have k2 : parseStringRest (line (L.drop (a + 1 + 1))) = some ("levelParams", line (L.drop (a + 14))) :=
     key_lit_th sb_lps_th ue_lps_th
       (win_sub h1 2 ([108, 101, 118, 101, 108, 80, 97, 114, 97, 109, 115] ++ [34]) (by decide) (by decide))
-      (by simp only [List.length_cons, List.length_nil]) (by omega) (nl (a + 14) (by omega))
+      (by simp only [List.length_cons, List.length_nil]) (by lia) (nl (a + 14) (by lia))
   obtain ⟨om1, -⟩ := omem_key_pj (k := "levelParams") (c := a + 1) (e := a + 14) (c2 := a + 14) (cv := a + 15)
-    o2 k2 ba1 (ws_lit_th ba14 (by decide) rfl) ba14 (ws_lit_th ba15 (by decide) rfl) (by omega)
-    (nl (a + 15) (by omega)) (by omega)
-  have o3 := om1 P b (by omega) (by omega) (nl b (by omega)) hP
+    o2 k2 ba1 (ws_lit_th ba14 (by decide) rfl) ba14 (ws_lit_th ba15 (by decide) rfl) (by lia)
+    (nl (a + 15) (by lia)) (by lia)
+  have o3 := om1 P b (by lia) (by lia) (nl b (by lia)) hP
   have bb : L[b + 0]? = some 0x2C#8 := win_byte_th h2 0 (b := 0x2C#8) rfl
   have bb1 : L[b + 1]? = some 0x22#8 := win_byte_th h2 1 (b := 0x22#8) rfl
   have bb7 : L[b + 7]? = some 0x3A#8 := win_byte_th h2 7 (b := 0x3A#8) rfl
   rw [Nat.add_zero] at bb
-  have o4 := oconta_comma_pj o3 (ws_lit_th bb (by decide) rfl) bb (ws_lit_th bb1 (by decide) rfl) (by omega)
-    (nl (b + 1) (by omega))
+  have o4 := oconta_comma_pj o3 (ws_lit_th bb (by decide) rfl) bb (ws_lit_th bb1 (by decide) rfl) (by lia)
+    (nl (b + 1) (by lia))
   have k3 : parseStringRest (line (L.drop (b + 1 + 1))) = some ("name", line (L.drop (b + 7))) :=
     key_lit_th sb_name_th ue_name_th (win_sub h2 2 ([110, 97, 109, 101] ++ [34]) (by decide) (by decide))
-      (by simp only [List.length_cons, List.length_nil]) (by omega) (nl (b + 7) (by omega))
+      (by simp only [List.length_cons, List.length_nil]) (by lia) (nl (b + 7) (by lia))
   obtain ⟨om2, -⟩ := omem_key_pj (k := "name") (c := b + 1) (e := b + 7) (c2 := b + 7) (cv := b + 8)
-    o4 k3 bb1 (ws_lit_th bb7 (by decide) rfl) bb7 hNs (by omega) (nl (b + 8) (by omega)) (by omega)
-  have o5 := om2 (.num (N : Int)) c (by omega) (by omega) (nl c (by omega)) hN
+    o4 k3 bb1 (ws_lit_th bb7 (by decide) rfl) bb7 hNs (by lia) (nl (b + 8) (by lia)) (by lia)
+  have o5 := om2 (.num (N : Int)) c (by lia) (by lia) (nl c (by lia)) hN
   have bc : L[c + 0]? = some 0x2C#8 := win_byte_th h3 0 (b := 0x2C#8) rfl
   have bc1 : L[c + 1]? = some 0x22#8 := win_byte_th h3 1 (b := 0x22#8) rfl
   have bc7 : L[c + 7]? = some 0x3A#8 := win_byte_th h3 7 (b := 0x3A#8) rfl
   rw [Nat.add_zero] at bc
-  have o6 := oconta_comma_pj o5 (ws_lit_th bc (by decide) rfl) bc (ws_lit_th bc1 (by decide) rfl) (by omega)
-    (nl (c + 1) (by omega))
+  have o6 := oconta_comma_pj o5 (ws_lit_th bc (by decide) rfl) bc (ws_lit_th bc1 (by decide) rfl) (by lia)
+    (nl (c + 1) (by lia))
   have k4 : parseStringRest (line (L.drop (c + 1 + 1))) = some ("type", line (L.drop (c + 7))) :=
     key_lit_th sb_type_th ue_type_th (win_sub h3 2 ([116, 121, 112, 101] ++ [34]) (by decide) (by decide))
-      (by simp only [List.length_cons, List.length_nil]) (by omega) (nl (c + 7) (by omega))
+      (by simp only [List.length_cons, List.length_nil]) (by lia) (nl (c + 7) (by lia))
   obtain ⟨om3, -⟩ := omem_key_pj (k := "type") (c := c + 1) (e := c + 7) (c2 := c + 7) (cv := c + 8)
-    o6 k4 bc1 (ws_lit_th bc7 (by decide) rfl) bc7 hTs (by omega) (nl (c + 8) (by omega)) (by omega)
-  have o7 := om3 (.num (T : Int)) d (by omega) (by omega) (nl d (by omega)) hT
+    o6 k4 bc1 (ws_lit_th bc7 (by decide) rfl) bc7 hTs (by lia) (nl (c + 8) (by lia)) (by lia)
+  have o7 := om3 (.num (T : Int)) d (by lia) (by lia) (nl d (by lia)) hT
   have bd : L[d + 0]? = some 0x2C#8 := win_byte_th h4 0 (b := 0x2C#8) rfl
   have bd1 : L[d + 1]? = some 0x22#8 := win_byte_th h4 1 (b := 0x22#8) rfl
   have bd8 : L[d + 8]? = some 0x3A#8 := win_byte_th h4 8 (b := 0x3A#8) rfl
   rw [Nat.add_zero] at bd
-  have o8 := oconta_comma_pj o7 (ws_lit_th bd (by decide) rfl) bd (ws_lit_th bd1 (by decide) rfl) (by omega)
-    (nl (d + 1) (by omega))
+  have o8 := oconta_comma_pj o7 (ws_lit_th bd (by decide) rfl) bd (ws_lit_th bd1 (by decide) rfl) (by lia)
+    (nl (d + 1) (by lia))
   have k5 : parseStringRest (line (L.drop (d + 1 + 1))) = some ("value", line (L.drop (d + 8))) :=
     key_lit_th sb_value_th ue_value_th (win_sub h4 2 ([118, 97, 108, 117, 101] ++ [34]) (by decide) (by decide))
-      (by simp only [List.length_cons, List.length_nil]) (by omega) (nl (d + 8) (by omega))
+      (by simp only [List.length_cons, List.length_nil]) (by lia) (nl (d + 8) (by lia))
   obtain ⟨om4, -⟩ := omem_key_pj (k := "value") (c := d + 1) (e := d + 8) (c2 := d + 8) (cv := d + 9)
-    o8 k5 bd1 (ws_lit_th bd8 (by decide) rfl) bd8 hVs (by omega) (nl (d + 9) (by omega)) (by omega)
-  have o9 := om4 (.num (V : Int)) e (by omega) (by omega) hnl hV
+    o8 k5 bd1 (ws_lit_th bd8 (by decide) rfl) bd8 hVs (by lia) (nl (d + 9) (by lia)) (by lia)
+  have o9 := om4 (.num (V : Int)) e (by lia) (by lia) hnl hV
   have pv := oconta_close_pj o9 (ws_lit_th be (by decide) rfl) be hn1
-  have s1 := m0 _ (e + 1) (by omega) (by omega) hn1 pv
+  have s1 := m0 _ (e + 1) (by lia) (by lia) hn1 pv
   refine ⟨?_, ws_lit_th be1 (by decide) rfl, hn1, hlen⟩
   simpa using s1
 

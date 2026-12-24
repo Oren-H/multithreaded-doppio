@@ -18,6 +18,6 @@ theorem inRegion_of_sub {b1 b2 : BitVec 64} {l1 l2 : Nat} (hnw : b2.toNat + l2 ‚
   have h2 := b1.isLt
   have h3 := b2.isLt
   simp only [InRegion, BitVec.toNat_sub] at ha ‚ä¢
-  omega
+  lia
 
 end ConLecheX86.Prove.Heap

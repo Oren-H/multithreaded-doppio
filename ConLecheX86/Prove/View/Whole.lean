@@ -257,6 +257,8 @@ def leqvCellOf (t : DImg) (i : Nat) : Option ((Handle × Handle) × Bool) :=
   let w1 := t.ws.getD (2 * i + 1) 0#64
   if w0 = 0#64 then none else (bdec (lo32 w1)).map fun b => ((lo32 w0, hi32 w0), b)
 
+def SpareRel (s : RState) (r : DImg) : Prop := r.spare.length = 65536 ∧ ∀ i, i < 32768 → s.spareC[i]? = ruleCellOf r.spares i
+
 structure SideRel (s : RState) (r q : DImg) : Prop where
   rlg : r.lg = s.sideLog
   qlg : q.lg = s.sideLog
@@ -264,6 +266,7 @@ structure SideRel (s : RState) (r q : DImg) : Prop where
   qshape : DOK q
   rule : ∀ i, s.ruleC[i]? = if i < 2 ^ r.lg then ruleCellOf r i else none
   leqv : ∀ i, s.leqvC[i]? = if i < 2 ^ q.lg then leqvCellOf q i else none
+  spare : SpareRel s r
 
 def LeqvVals (q : DImg) : Prop :=
   ∀ i, i < 2 ^ q.lg → q.ws.getD (2 * i) 0#64 ≠ 0#64 →

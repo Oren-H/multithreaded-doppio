@@ -75,13 +75,13 @@ theorem loop_rec_join {rt : BitVec 64} {w0 w1 w2 w3 w4 w5 w6 : BitVec 64}
       Disj rt ([w0, w1, w2, w3, w4, w5, w6] ++ wsP ++ wsD ++ wsM ++ wsA) rt.toNat pre minors := by
   have hlen : ([w0, w1, w2, w3, w4, w5, w6] ++ wsP ++ wsD ++ wsM ++ wsA).length =
       7 + wsP.length + wsD.length + wsM.length + wsA.length := by
-    simp only [List.length_append, List.length_cons, List.length_nil] <;> omega
+    simp only [List.length_append, List.length_cons, List.length_nil] <;> lia
   have hseg : ∀ i, i < 7 → segW rt ([w0, w1, w2, w3, w4, w5, w6] ++ wsP ++ wsD ++ wsM ++ wsA) (rt.toNat + 8 * i) =
       (([w0, w1, w2, w3, w4, w5, w6] : List (BitVec 64)).getD i 0#64).toNat := by
     intro i hi
     rw [show [w0, w1, w2, w3, w4, w5, w6] ++ wsP ++ wsD ++ wsM ++ wsA =
       [w0, w1, w2, w3, w4, w5, w6] ++ (wsP ++ wsD ++ wsM ++ wsA) by simp only [List.append_assoc]]
-    exact segW_append_left _ (by simp only [List.length_cons, List.length_nil] <;> omega)
+    exact segW_append_left _ (by simp only [List.length_cons, List.length_nil] <;> lia)
   have s0 : segW rt ([w0, w1, w2, w3, w4, w5, w6] ++ wsP ++ wsD ++ wsM ++ wsA) rt.toNat = w0.toNat :=
     hseg 0 (by decide)
   have s1 : segW rt ([w0, w1, w2, w3, w4, w5, w6] ++ wsP ++ wsD ++ wsM ++ wsA) (rt.toNat + 8) = w1.toNat :=
@@ -104,8 +104,8 @@ theorem loop_rec_join {rt : BitVec 64} {w0 w1 w2 w3 w4 w5 w6 : BitVec 64}
       [w0, w1, w2, w3, w4, w5, w6] ++ (wsP ++ (wsD ++ wsM ++ wsA)) by simp only [List.append_assoc],
       show (rt.toNat + 56 - rt.toNat) / 4 + j =
         2 * ([w0, w1, w2, w3, w4, w5, w6] : List (BitVec 64)).length + j by
-          simp only [List.length_cons, List.length_nil] <;> omega,
-      segU32_append_right, segU32_append_left wsP (wsD ++ wsM ++ wsA) (j := j) (by omega)]
+          simp only [List.length_cons, List.length_nil] <;> lia,
+      segU32_append_right, segU32_append_left wsP (wsD ++ wsM ++ wsA) (j := j) (by lia)]
     exact hP j hj
   have cM : ∀ j (hj : j < minors.length),
       segU32 ([w0, w1, w2, w3, w4, w5, w6] ++ wsP ++ wsD ++ wsM ++ wsA)
@@ -115,8 +115,8 @@ theorem loop_rec_join {rt : BitVec 64} {w0 w1 w2 w3 w4 w5 w6 : BitVec 64}
       ([w0, w1, w2, w3, w4, w5, w6] ++ wsP ++ wsD) ++ (wsM ++ wsA) by simp only [List.append_assoc],
       show (rt.toNat + 8 * (7 + wsP.length + wsD.length) - rt.toNat) / 4 + j =
         2 * ([w0, w1, w2, w3, w4, w5, w6] ++ wsP ++ wsD).length + j by
-          simp only [List.length_append, List.length_cons, List.length_nil] <;> omega,
-      segU32_append_right, segU32_append_left wsM wsA (j := j) (by omega)]
+          simp only [List.length_append, List.length_cons, List.length_nil] <;> lia,
+      segU32_append_right, segU32_append_left wsM wsA (j := j) (by lia)]
     exact hM j hj
   have cA : ∀ j (hj : j < args.length),
       segU32 ([w0, w1, w2, w3, w4, w5, w6] ++ wsP ++ wsD ++ wsM ++ wsA)
@@ -124,19 +124,19 @@ theorem loop_rec_join {rt : BitVec 64} {w0 w1 w2 w3 w4 w5 w6 : BitVec 64}
     intro j hj
     rw [show (rt.toNat + 8 * (7 + wsP.length + wsD.length + wsM.length) - rt.toNat) / 4 + j =
         2 * ([w0, w1, w2, w3, w4, w5, w6] ++ wsP ++ wsD ++ wsM).length + j by
-          simp only [List.length_append, List.length_cons, List.length_nil] <;> omega,
+          simp only [List.length_append, List.length_cons, List.length_nil] <;> lia,
       segU32_append_right]
     exact hA j hj
-  refine ⟨RecOfStart.loop_start_rec ⟨Nat.le_refl _, hal, by rw [hlen]; omega⟩ (s1.trans hw1) ?_
-    (s3.trans hw3) ?_ (s4.trans hw4) (s6.trans hw6) (by rw [s5, hw5]; omega) (by rw [s5, hw5]; omega)
-    (by rw [s5, hw5, hlen]; omega) (by rw [s5, hw5]; exact cA), ?_⟩
+  refine ⟨RecOfStart.loop_start_rec ⟨Nat.le_refl _, hal, by rw [hlen]; lia⟩ (s1.trans hw1) ?_
+    (s3.trans hw3) ?_ (s4.trans hw4) (s6.trans hw6) (by rw [s5, hw5]; lia) (by rw [s5, hw5]; lia)
+    (by rw [s5, hw5, hlen]; lia) (by rw [s5, hw5]; exact cA), ?_⟩
   · rw [s0, hw0]
-    exact ⟨fun _ => ⟨by omega, by omega, by rw [hlen]; omega⟩, cP⟩
+    exact ⟨fun _ => ⟨by lia, by lia, by rw [hlen]; lia⟩, cP⟩
   · rw [s2, hw2]
-    exact ⟨fun _ => ⟨by omega, by omega, by rw [hlen]; omega⟩, cM⟩
+    exact ⟨fun _ => ⟨by lia, by lia, by rw [hlen]; lia⟩, cM⟩
   · refine RecOfStart.loop_start_disj ?_ ?_ ?_
-    · rw [s5, hw5]; omega
-    · rw [s0, hw0, s5, hw5]; omega
-    · rw [s2, hw2, s5, hw5]; omega
+    · rw [s5, hw5]; lia
+    · rw [s0, hw0, s5, hw5]; lia
+    · rw [s2, hw2, s5, hw5]; lia
 
 end ConLecheX86.F2.Prove.F11.Iota.RecOfMotJ

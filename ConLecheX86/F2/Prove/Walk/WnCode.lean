@@ -51,15 +51,14 @@ inst_rev_go_n__app_fw:
 /-- `inst_rev_go_n__app_a:` (10 instructions). -/
 def n3 : Program := ⸨prog|
 inst_rev_go_n__app_a:
-  movl %eax, %ecx
-  cmpl %ebx, %ecx
-  cmovbl %ebx, %ecx
-  shlq $32, %rax
-  leaq (%rax,%rbx), %r9
-  leaq 3(%rcx), %rcx
-  cmpq 72(%r14), %rcx
+  imulq $1073741824, %rax, %rcx
+  cmpl %ebx, %eax
+  cmovbl %ebx, %eax
+  leaq (%rbx,%rcx,4), %r9
+  leaq 3(%rax), %rax
+  cmpq 72(%r14), %rax
   je inst_rev_go_n__nnew
-  cmpq %r9, 4(%r15,%rcx,4)
+  cmpq %r9, 4(%r15,%rax,4)
   je inst_rev_go_n__nbeh⸩
 
 /-- `inst_rev_go_n__ntab:` (8 instructions). -/
@@ -87,28 +86,28 @@ inst_rev_go_n__out:
 /-- `inst_rev_go_n__nbeh:` (2 instructions). -/
 def n6 : Program := ⸨prog|
 inst_rev_go_n__nbeh:
-  cmpb $5, -12(%r15,%rcx,4)
+  cmpb $5, -12(%r15,%rax,4)
   jne inst_rev_go_n__nbeho⸩
 
 /-- `inst_rev_go_n__nbehk:` (9 instructions). -/
 def n7 : Program := ⸨prog|
 inst_rev_go_n__nbehk:
-  cmpb $5, 0(%r15,%rcx,4)
+  cmpb $5, 0(%r15,%rax,4)
   jne inst_rev_go_n__ntab
-  movl %ecx, %eax
   popq %rbx
   popq %rcx
   popq %rdx
   movq %rdx, 278921216(%r14,%rcx)
   movl %eax, 278921224(%r14,%rcx)
+  retq
   retq⸩
 
 /-- `inst_rev_go_n__nbeho:` (5 instructions). -/
 def n8 : Program := ⸨prog|
 inst_rev_go_n__nbeho:
-  movzbl -12(%r15,%rcx,4), %eax
-  subl $6, %eax
-  cmpl $1, %eax
+  movzbl -12(%r15,%rax,4), %ecx
+  subl $6, %ecx
+  cmpl $1, %ecx
   ja inst_rev_go_n__ntab
   jmp inst_rev_go_n__nbehk⸩
 
@@ -116,8 +115,8 @@ inst_rev_go_n__nbeho:
 def n9 : Program := ⸨prog|
 inst_rev_go_n__nnew:
   movl 0(%r15,%rbx,4), %esi
-  shrq $32, %rax
-  movl 0(%r15,%rax,4), %r10d
+  shrq $30, %rcx
+  movl 0(%r15,%rcx,4), %r10d
   movl %esi, %edx
   orl %r10d, %edx
   andl $3840, %edx
@@ -131,17 +130,18 @@ inst_rev_go_n__nnew:
   cmovbl 2360(%r14), %esi
   leal 5(%rdx,%rsi), %edx
   movw %dx, %r11w
-  cmpq 88(%r14), %rcx
+  cmpq 88(%r14), %rax
   ja cl_exhausted
   addq $3, 72(%r14)
-  movl %r11d, 0(%r15,%rcx,4)
-  movq %r9, 4(%r15,%rcx,4)
-  movl %ecx, %eax
+  movl %r11d, 0(%r15,%rax,4)
+  movq %r9, 4(%r15,%rax,4)
   popq %rbx
   popq %rcx
   popq %rdx
   movq %rdx, 278921216(%r14,%rcx)
   movl %eax, 278921224(%r14,%rcx)
+  retq
+  retq
   retq⸩
 
 /-- `inst_rev_go_n__app_fc:` (6 instructions). -/

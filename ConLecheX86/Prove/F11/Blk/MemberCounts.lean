@@ -36,7 +36,7 @@ open ConLecheX86.Link.Ind.Facts (ExprOpsAux.tagOf_apply ExprOpsAux.viewBind_appl
 set_option linter.unusedVariables false
 
 theorem words_e_ge (w : NodeE) : 3 ≤ (Node.e w).words := by
-  cases w <;> simp only [Node.words] <;> (try split) <;> omega
+  cases w <;> simp only [Node.words] <;> (try split) <;> lia
 
 theorem viewE_isSome_of_decodeE {st : Store} {c : Handle} (hd : (st.decodeE c).isSome = true) :
     (st.viewE? c).isSome = true := by
@@ -63,7 +63,7 @@ theorem below3 {st : Store} (hwf : st.WF) {h c : Handle} {w : NodeE} (hv : st.vi
   have h3 := words_e_ge wc
   rw [hentc] at this
   simp only [Handle] at *
-  omega
+  lia
 
 /-- The body of a `forallE` node of a well-formed store: an expression node, 3 words or more below. -/
 theorem pi_body {st : Store} (hwf : st.WF) {h ty b : Handle} (hv : st.viewE? h = some (.forallE ty b)) :
@@ -108,13 +108,13 @@ theorem piBindP_other {st : Store} {h : Handle} {v : NodeE} (hv : st.viewE? h = 
   rw [piBindP.eq_1, hv]
   cases v <;> first | rfl | exact absurd rfl (hna _ _)
 
-theorem lt3 {h c : Nat} (hc : c + 3 ≤ h) : c < h := by omega
+theorem lt3 {h c : Nat} (hc : c + 3 ≤ h) : c < h := by lia
 
 theorem fuel_lt {h c fuel : Nat} (hc : c + 3 ≤ h) (hlt : h < 3 * (fuel + 1)) : c < 3 * fuel := by
-  omega
+  lia
 
 theorem lt_fuel {e : Nat} (h32 : e < 2 ^ 32) : e < 3 * coreWalkFuel := by
-  unfold coreWalkFuel; omega
+  unfold coreWalkFuel; lia
 
 omit [IndCtx σ] in
 theorem ok_bind {ε α β : Type} (a : α) (f : α → Except ε β) : (Except.ok a >>= f) = f a := rfl
@@ -181,24 +181,24 @@ theorem findM_ok {α : Type} (p : α → AM σ Bool) (s : σ) :
 
 /-- `findM?` with a test that reads only, false before `j` and true at `j`: the `j`-th element. -/
 theorem findM_first {α : Type} (p : α → AM σ Bool) (s : σ) :
-    ∀ (l : List α) (j : Nat) (hj : j < l.length), (∀ i (hi : i < j), p (l[i]'(by omega)) s = .ok (false, s)) →
+    ∀ (l : List α) (j : Nat) (hj : j < l.length), (∀ i (hi : i < j), p (l[i]'(by lia)) s = .ok (false, s)) →
       p l[j] s = .ok (true, s) → l.findM? p s = .ok (some l[j], s)
   | a :: l, 0, _, _, hp => by
     simp only [List.getElem_cons_zero] at hp ⊢
     simp only [List.findM?]
     rw [am_bind_ok hp]; rfl
   | a :: l, j + 1, hj, hpre, hp => by
-    have h0 := hpre 0 (by omega)
+    have h0 := hpre 0 (by lia)
     simp only [List.getElem_cons_zero] at h0
     simp only [List.getElem_cons_succ] at hp ⊢
     simp only [List.findM?]
     rw [am_bind_ok h0]
-    exact findM_first p s l j (by simp at hj; omega) (fun i hi => by
-      have := hpre (i + 1) (by omega); simpa only [List.getElem_cons_succ] using this) hp
+    exact findM_first p s l j (by simp at hj; lia) (fun i hi => by
+      have := hpre (i + 1) (by lia); simpa only [List.getElem_cons_succ] using this) hp
 
 theorem addWord_ok {a b : Nat} {s : σ} (h : a + b < 2 ^ 64) : (addWord a b : AM σ Nat) s = .ok (a + b, s) := by
   unfold addWord
-  simp only [show ¬ 2 ^ 64 ≤ a + b by omega, ↓reduceIte]; rfl
+  simp only [show ¬ 2 ^ 64 ≤ a + b by lia, ↓reduceIte]; rfl
 
 theorem view_ok {s : σ} {h : Handle} {w : NodeE} (hv : (IndCtx.store s).viewE? h = some w) :
     (view (σ := σ) h) s = .ok (w, s) := by
@@ -242,7 +242,7 @@ theorem bc_rec {s : σ} (hwf : (IndCtx.store s).WF) {nPd k nC nR : Nat} {cvT : C
     dsimp only
     rw [am_bind_ok (addWord_ok hck)]
     have hc1 : (decide (rP < nC + k) || decide (mI < rP)) = false := by
-      simp only [Bool.or_eq_false_iff, decide_eq_false_iff_not]; omega
+      simp only [Bool.or_eq_false_iff, decide_eq_false_iff_not]; lia
     simp only [hc1, Bool.false_eq_true, ↓reduceIte]
     by_cases he : rP - (nC + k) = nPd
     · simp only [he, beq_self_eq_true, ↓reduceIte]; rfl
@@ -250,7 +250,7 @@ theorem bc_rec {s : σ} (hwf : (IndCtx.store s).WF) {nPd k nC nR : Nat} {cvT : C
       · exact absurd h3 he
       · have hb : (rP - (nC + k) == nPd) = false := by simp [he]
         simp only [hb, Bool.false_eq_true, ↓reduceIte, hk]
-        rw [am_bind_ok (addWord_ok (by omega))]
+        rw [am_bind_ok (addWord_ok (by lia))]
         rw [am_bind_ok (addWord_ok hs)]
         simp only [hle, ↓reduceIte]; rfl
 
@@ -322,7 +322,7 @@ theorem msW_full {ms : List (BitVec 64)} {ns : List Nat} (h : ms.length = 5 * ns
   simp only [List.getElem_mapIdx]
   simp only [List.length_mapIdx] at h1
   by_cases hi : i % 5 = 1
-  · have : i / 5 < ns.length := by omega
+  · have : i / 5 < ns.length := by lia
     simp [hi, this]
   · simp [hi]
 
@@ -345,7 +345,7 @@ theorem msW_snoc {ms : List (BitVec 64)} {ns : List Nat} (h : 5 * ns.length + 1 
   rw [List.getElem_set, msW_getElem h2]
   by_cases he : 5 * ns.length + 1 = i
   · subst he
-    have h5 : (5 * ns.length + 1) / 5 = ns.length := by omega
+    have h5 : (5 * ns.length + 1) / 5 = ns.length := by lia
     have hg : (msW ms ns).getD (5 * ns.length + 1) 0#64 = ms[5 * ns.length + 1] := by
       rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by simpa [msW_length] using h),
         Option.getD_some, msW_getElem]
@@ -355,11 +355,11 @@ theorem msW_snoc {ms : List (BitVec 64)} {ns : List Nat} (h : 5 * ns.length + 1 
   · rw [if_neg he, msW_getElem]
     simp only [List.length_append, List.length_singleton]
     by_cases hc : i % 5 = 1 ∧ i / 5 < ns.length
-    · have hc' : i % 5 = 1 ∧ i / 5 < ns.length + 1 := ⟨hc.1, by omega⟩
+    · have hc' : i % 5 = 1 ∧ i / 5 < ns.length + 1 := ⟨hc.1, by lia⟩
       rw [if_pos hc, if_pos hc']
       congr 1
       simp [List.getD_eq_getElem?_getD, List.getElem?_append_left hc.2]
-    · have hc' : ¬ (i % 5 = 1 ∧ i / 5 < ns.length + 1) := by omega
+    · have hc' : ¬ (i % 5 = 1 ∧ i / 5 < ns.length + 1) := by lia
       rw [if_neg hc, if_neg hc']
 
 /-- The machine's 32-bit store at byte 4 of a word is `setHi32`. -/
@@ -372,28 +372,28 @@ theorem hi_store_eq (w r : BitVec 64) (n : Nat) (h : r.toNat % 2 ^ 32 = n % 2 ^ 
   simp only [BitVec.getLsbD_append, BitVec.getLsbD_or, BitVec.getLsbD_and, BitVec.getLsbD_shiftLeft,
     BitVec.getLsbD_setWidth, BitVec.getLsbD_extractLsb', BitVec.getLsbD_ofNat, Nat.testBit_two_pow_sub_one]
   by_cases h32 : i < 32
-  · simp [h32]; omega
+  · simp [h32]; lia
   · simp [h32]
     have e1 : r.toNat.testBit (i - 32) = (r.toNat % 2 ^ 32).testBit (i - 32) := by
-      rw [Nat.testBit_mod_two_pow]; simp; omega
+      rw [Nat.testBit_mod_two_pow]; simp; lia
     have e2 : n.testBit (i - 32) = (n % 2 ^ 32).testBit (i - 32) := by
-      rw [Nat.testBit_mod_two_pow]; simp; omega
-    have h1 : i - 32 < 32 := by omega
-    have h2 : i < 64 := by omega
-    have h3 : i - 32 < 64 := by omega
+      rw [Nat.testBit_mod_two_pow]; simp; lia
+    have h1 : i - 32 < 32 := by lia
+    have h2 : i < 64 := by lia
+    have h3 : i - 32 < 64 := by lia
     simp only [h1, h2, h3, decide_true, Bool.true_and, BitVec.getLsbD, e1, e2, h]
 
 /-- The rule library's narrow store at byte 4 (`putW`) is `setHi32`. -/
 theorem putW_hi (w : BitVec 64) (v : BitVec 32) (n : Nat) (h : v.toNat = n % 2 ^ 32) :
     putW w 4 .W32 v = setHi32 w n := by
-  rw [← hi_store_eq w (BitVec.ofNat 64 n) n (by simp only [BitVec.toNat_ofNat]; omega)]
+  rw [← hi_store_eq w (BitVec.ofNat 64 n) n (by simp only [BitVec.toNat_ofNat]; lia)]
   apply BitVec.eq_of_toNat_eq
   rw [toNat_putW w 4 .W32 v (by decide)]
   have hw := w.isLt
   rw [BitVec.toNat_append_eq_mul_add]
   simp only [Width.bytes, BitVec.toNat_setWidth, BitVec.extractLsb'_toNat, BitVec.toNat_ofNat,
     Nat.shiftRight_zero, show 8 * 4 = 32 from rfl, show 8 * (4 + 4) = 64 from rfl]
-  omega
+  lia
 
 end ConLecheX86.Prove.F11.Blk.MC
 
@@ -431,18 +431,18 @@ theorem ms_step (a : BitVec 64) (L : List (BitVec 64)) (i : Nat) (h : 5 * i + 5 
     ((a ↦₆₄* L.take (5 * i)) ∗ ((a + BitVec.ofNat 64 (40 * i)) ↦₆₄* (L.drop (5 * i)).set 1 v)) =
       ((a ↦₆₄* (L.set (5 * i + 1) v).take (5 * (i + 1))) ∗
         ((a + BitVec.ofNat 64 (40 * i) + 40#64) ↦₆₄* (L.set (5 * i + 1) v).drop (5 * (i + 1)))) := by
-  rw [List.set_drop, ← List.take_set_of_le (show 5 * i ≤ 5 * i + 1 by omega) (a := v),
-    show 40 * i = 8 * (5 * i) by omega, words_join _ _ _ (by simp; omega)]
+  rw [List.set_drop, ← List.take_set_of_le (show 5 * i ≤ 5 * i + 1 by lia) (a := v),
+    show 40 * i = 8 * (5 * i) by lia, words_join _ _ _ (by simp; lia)]
   have e : a + BitVec.ofNat 64 (8 * (5 * i)) + 40#64 = a + BitVec.ofNat 64 (8 * (5 * (i + 1))) := by
     rw [BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  rw [e, words_join _ _ _ (by simp; omega)]
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  rw [e, words_join _ _ _ (by simp; lia)]
 
 omit [XHost] in
 /-- The RS split: the entries before `j` and from `j` on. -/
 theorem rs_join' (b : BitVec 64) (rs : List (BitVec 64)) (j : Nat) (h : 6 * j ≤ rs.length) :
     ((b ↦₆₄* rs.take (6 * j)) ∗ ((b + BitVec.ofNat 64 (48 * j)) ↦₆₄* rs.drop (6 * j))) = (b ↦₆₄* rs) := by
-  rw [show 48 * j = 8 * (6 * j) by omega, words_join _ _ _ h]
+  rw [show 48 * j = 8 * (6 * j) by lia, words_join _ _ _ h]
 
 omit [XHost] in
 /-- One RS entry moves from the rest to the done part. -/
@@ -451,8 +451,8 @@ theorem rs_step' (b : BitVec 64) (rs : List (BitVec 64)) (j : Nat) (h : 6 * j + 
       ((b ↦₆₄* rs.take (6 * (j + 1))) ∗ ((b + BitVec.ofNat 64 (48 * j) + 48#64) ↦₆₄* rs.drop (6 * (j + 1)))) := by
   have e : b + BitVec.ofNat 64 (48 * j) + 48#64 = b + BitVec.ofNat 64 (48 * (j + 1)) := by
     rw [BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  rw [e, rs_join' b rs j (by omega), rs_join' b rs (j + 1) (by omega)]
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  rw [e, rs_join' b rs j (by lia), rs_join' b rs (j + 1) (by lia)]
 
 omit [XHost] in
 theorem tag_pi_iff (v : NodeE) : ConLecheX86.Prove.Store.tagOf (.e v) = 7 ↔ ∃ ty b, v = .forallE ty b := by
@@ -506,12 +506,12 @@ theorem find_model {x : MCArgs σ} (hok : MCOK x) {mi j : Nat} {ns : List Nat} (
   have hnpdlt : x.nPd < 2 ^ 32 := (hi32 x.hdr 1).isLt
   have hnC : x.nC < 2 ^ 16 := Nat.mod_lt _ (by decide)
   have hq := findM_first (fun q => (do pure ((← recTargetOf x.names q.2.1 q.1.type) == mi) : AM σ Bool))
-    x.s x.rsM j hjR (fun i hi => (tgt_test (hok.recs i (by omega)).2.2).trans
+    x.s x.rsM j hjR (fun i hi => (tgt_test (hok.recs i (by lia)).2.2).trans
       (by rw [show ((lo32 x.rs (6 * i + 2)).toNat == mi) = false by simpa using hnot i hi]))
     ((tgt_test (hok.recs j hjR).2.2).trans
       (by rw [show ((lo32 x.rs (6 * j + 2)).toNat == mi) = true by simpa using htg]))
   have hbc := bc_rec (k := x.k) (nC := x.nC) (nPd := x.nPd) (nR := x.rsM.length) hok.wf hview hcvt32 hres' hws
-    (by omega) (by rw [hok.rsM_len]; omega) h1 h2 (by rw [hok.rsM_len]; exact h3)
+    (by lia) (by rw [hok.rsM_len]; lia) h1 h2 (by rw [hok.rsM_len]; exact h3)
   exact bmc_step hmi hinv hq hbc
 
 set_option hygiene false in

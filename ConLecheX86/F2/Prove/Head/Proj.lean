@@ -20,7 +20,7 @@ structure PjCallees (ng npu npl ns nr n m : Nat) : Prop where
   get : (Whnf.getC (KView.withEnv W) (fun fe e => probeU fe e .whnf) ng).Meets 0 (Kraken.Labels.label! "kr_x_get")
   put : (Whnf.putC (KView.withEnv W) (fun fe e => putUMF2 L fe e .whnf) npu).Meets 0 (Kraken.Labels.label! "kr_x_put")
   lazy : (ConLecheX86.Hand.Prove.F7.ProjLazy.plC W K L npl m).Meets 0 (Kraken.Labels.label! "proj_lazy")
-  seen : (seenK W K C ns n).Meets 0 (Kraken.Labels.label! "kr_x_seen_by")
+  seen : (seenK W K C ns n).Meets 0 (Kraken.Labels.label! "asks_seen_by")
   whnf : (whnfC (KView.withEnv W) K n).Meets 0 (Kraken.Labels.label! "whnf")
   field : (rpC (KView.withEnv W) K m).Meets 0 (Kraken.Labels.label! "reduce_proj")
   ngL : ng + 48 ≤ cStackSlack
@@ -36,7 +36,7 @@ theorem wm_proj_meets {k : Nat} (hk : XInfixAt WmCode.code_wm_proj k) {ng npu np
     (H : PjCallees L W K C ng npu npl ns nr n m) (hrun : (wmRunC L W K C nr n m).Meets 0 (Kraken.Labels.label! "wm_run")) (np : Nat) :
     (wmProjC L W K C np n m).Meets 0 (Kraken.Labels.label! "wm_proj") := by
   intro y R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   have hmem' : t.dmem ⊨ ((t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       ((KCells (KView.withEnv W) y.S y.B y.x ∗ (((y.S + 56#64) ↦₆₄ y.lim) ∗ ((y.S + 64#64) ↦₆₄ BitVec.ofNat 64 y.φ) ∗

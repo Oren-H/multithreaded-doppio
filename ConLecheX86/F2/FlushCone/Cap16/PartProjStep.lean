@@ -67,37 +67,37 @@ theorem projStep_of_rep (V : Tables2) (hR : ProjRep V) : ProjStep V := by
   have h6p : gh.i + 6 ≤ offTab gh ∧
       offTab gh + tableWords (tabNF gh.e.ews (offTab gh)) ≤ gh.i + crecSize gh.e.ews gh.i := by
     rcases hIT with h | ⟨h, _⟩ | h
-    · unfold tableWords at h; omega
+    · unfold tableWords at h; lia
     · exact absurd h hz
     · exact h
   have hfit := tab_fit hinv hc ho t4 hz
   have hlenT : (tabOf gh.e.ews (offTab gh)).bodies.length = tabNF gh.e.ews (offTab gh) := tabOf_length _ _ hfit
   have hlenV : (projHalves tab').length = 4 + tabNF gh.e.ews (offTab gh) := by
     rw [projHalves_length, hbl, hlenT]
-  have hj : 2 * offTab gh + (projHalves tab').length ≤ 2 * gh.e.ews.length := by rw [hlenV]; omega
+  have hj : 2 * offTab gh + (projHalves tab').length ≤ 2 * gh.e.ews.length := by rw [hlenV]; lia
   have hwo : ∀ q, q < offTab gh ∨ offTab gh + tableWords (tabNF gh.e.ews (offTab gh)) ≤ q →
       (setHalves gh.e.ews (2 * offTab gh) (projHalves tab')).getD q 0 = gh.e.ews.getD q 0 := by
     intro q hq
     refine getD_setHalves_out _ _ _ hj q ?_
     rw [hlenV]
     unfold tableWords at hq
-    omega
+    lia
   have hhdr : ∀ d, d < 6 → (setHalves gh.e.ews (2 * offTab gh) (projHalves tab')).getD (gh.i + d) 0 =
-      gh.e.ews.getD (gh.i + d) 0 := fun d hd => hwo _ (Or.inl (by omega))
+      gh.e.ews.getD (gh.i + d) 0 := fun d hd => hwo _ (Or.inl (by lia))
   have hw0 : WAgree gh.e.ews (setHalves gh.e.ews (2 * offTab gh) (projHalves tab')) 0 1 :=
-    fun q h1 h2 => hwo q (Or.inl (by omega))
+    fun q h1 h2 => hwo q (Or.inl (by lia))
   have hout : ∀ q, q < gh.i ∨ gh.i + crecSize gh.e.ews gh.i ≤ q →
       (setHalves gh.e.ews (2 * offTab gh) (projHalves tab')).getD q 0 = gh.e.ews.getD q 0 :=
-    fun q hq => hwo q (by omega)
+    fun q hq => hwo q (by lia)
   have hkind' : kindOf (setHalves gh.e.ews (2 * offTab gh) (projHalves tab')) gh.i = 4 := by
-    have w0 := hhdr 0 (by omega)
+    have w0 := hhdr 0 (by lia)
     simp only [Nat.add_zero] at w0
     unfold kindOf
     rw [w0]
     exact t4
   have hc5' : c5Of (setHalves gh.e.ews (2 * offTab gh) (projHalves tab')) gh.i = c5Of gh.e.ews gh.i := by
     unfold c5Of
-    rw [hhdr 5 (by omega)]
+    rw [hhdr 5 (by lia)]
   have hlvc : ∀ h ∈ (tabOf gh.e.ews (offTab gh)).hs, x.sb ≤ h → (x.st.node? h).isSome :=
     fun h hh hge => (tab_live hb hinv hc ho hz h hh hge).2
   obtain ⟨hwf', hext, hkeepR, hren, hidx⟩ :=
@@ -117,7 +117,7 @@ theorem projStep_of_rep (V : Tables2) (hR : ProjRep V) : ProjStep V := by
   have hwrite : tableAt (setHalves gh.e.ews (2 * offTab gh) (projHalves tab')) (offTab gh)
       (CInfoH.mapH (rhoP gh (offTab gh) tab') (.indInfo v caps)) =
       (tableAt gh.e.ews (offTab gh) (.indInfo v caps)).mapH (rhoP gh (offTab gh) tab') := by
-    refine tableAt_written gh.e.ews (offTab gh) tab' _ _ (by rw [hbl, hlenT]; omega) ?_ ?_ ?_ ?_
+    refine tableAt_written gh.e.ews (offTab gh) tab' _ _ (by rw [hbl, hlenT]; lia) ?_ ?_ ?_ ?_
     · have h0 : rhoP gh (offTab gh) tab' (tabOf gh.e.ews (offTab gh)).ctor.toNat = tab'.ctor.toNat :=
         hidx 0 (by simp [ProjTab.hs]) (by simp [ProjTab.hs])
       rw [← h0, tabOf_ctor]
@@ -126,9 +126,9 @@ theorem projStep_of_rep (V : Tables2) (hR : ProjRep V) : ProjStep V := by
     · intro i hi
       have hi' : i < (tabOf gh.e.ews (offTab gh)).bodies.length := by rw [← hbl]; exact hi
       have h1 : rhoP gh (offTab gh) tab'
-            (((tabOf gh.e.ews (offTab gh)).bodies.map (·.toNat))[i]'(by simp; omega)) =
-          (tab'.bodies.map (·.toNat))[i]'(by simp; omega) :=
-        hidx (i + 1) (by simp [ProjTab.hs]; omega) (by simp [ProjTab.hs]; omega)
+            (((tabOf gh.e.ews (offTab gh)).bodies.map (·.toNat))[i]'(by simp; lia)) =
+          (tab'.bodies.map (·.toNat))[i]'(by simp; lia) :=
+        hidx (i + 1) (by simp [ProjTab.hs]; lia) (by simp [ProjTab.hs]; lia)
       simp only [List.getElem_map] at h1
       rw [← h1, tabOf_body _ _ hfit i hi']
   have hR' := hR x gh k0 v caps st' img' vi' tab' hwf.toWF hb hinv hc ho hz hpost hmapEq
@@ -185,7 +185,7 @@ theorem projStep_of_rep (V : Tables2) (hR : ProjRep V) : ProjStep V := by
   ·
     intro k o hoff hlt
     have hlt' : o < gh.i := hlt
-    have hne : k ≠ k0 := fun e => by subst e; rw [ho] at hoff; have := Option.some.inj hoff; omega
+    have hne : k ≠ k0 := fun e => by subst e; rw [ho] at hoff; have := Option.some.inj hoff; lia
     show (afterProj x gh k0 (.indInfo v caps) (offTab gh) st' img' vi' tab').V.consts[k]? = _
     rw [hrowne k hne, hinv.view_below k o hoff hlt']
     cases hck : x.fe.base.consts[k]? with
@@ -201,7 +201,7 @@ theorem projStep_of_rep (V : Tables2) (hR : ProjRep V) : ProjStep V := by
   ·
     intro k o hoff hlt
     have hlt' : gh.i < o := hlt
-    have hne : k ≠ k0 := fun e => by subst e; rw [ho] at hoff; have := Option.some.inj hoff; omega
+    have hne : k ≠ k0 := fun e => by subst e; rw [ho] at hoff; have := Option.some.inj hoff; lia
     show (afterProj x gh k0 (.indInfo v caps) (offTab gh) st' img' vi' tab').V.consts[k]? = _
     rw [hrowne k hne]
     exact hinv.view_above k o hoff hlt'
@@ -222,7 +222,7 @@ theorem projStep_of_rep (V : Tables2) (hR : ProjRep V) : ProjStep V := by
       have h6 := (hinv.tails k c'' o hc'' hoff).1
       have hta := hother k o hoff hoi
       have hk3' : kindOf gh.e.ews o = 3 := by rw [← (kind_c5_frame hta h6).1]; exact hk3
-      rw [TopValue.u32At_hi, hta.hdr h6 2 (by omega), ← TopValue.u32At_hi]
+      rw [TopValue.u32At_hi, hta.hdr h6 2 (by lia), ← TopValue.u32At_hi]
       exact hinv.thm_low k o hoff hk3'
   ·
     show img'.limit = x.pl
@@ -234,7 +234,7 @@ theorem projStep_of_rep (V : Tables2) (hR : ProjRep V) : ProjStep V := by
     exact this
   ·
     show u32At (setHalves gh.e.ews (2 * offTab gh) (projHalves tab')) 0 0 = 0
-    rw [TopValue.u32At_00, hwo 0 (Or.inl (by omega)), ← TopValue.u32At_00]
+    rw [TopValue.u32At_00, hwo 0 (Or.inl (by lia)), ← TopValue.u32At_00]
     exact hinv.word0
   ·
     intro k c'' o hc'' hoff
@@ -276,7 +276,7 @@ theorem projStep_of_rep (V : Tables2) (hR : ProjRep V) : ProjStep V := by
     intro k c'' o hc'' hoff hlt h4 h5
     have hlt' : o < gh.i := hlt
     have hoff' : gh.e.off[k]? = some o := by rw [hinv.off]; exact hoff
-    have hoi : o ≠ gh.i := by omega
+    have hoi : o ≠ gh.i := by lia
     have hrk : gh.V.consts[k]? = some (c''.mapH gh.rho) := by rw [hinv.view_below k o hoff hlt', hc'']; rfl
     have hT := TabRow.frame (hinv.tab_below k c'' o hc'' hoff hlt' h4 h5) (hinv.rep.crec k _ o hrk hoff')
       (hinv.tails k _ o hrk hoff) (hother k o hoff hoi) (hinv.tails k _ o hrk hoff).1
@@ -305,7 +305,7 @@ theorem projStep_of_rep (V : Tables2) (hR : ProjRep V) : ProjStep V := by
     intro k c'' o hc'' hoff hlt h4 h5
     have hlt' : gh.i < o := hlt
     have hoff' : gh.e.off[k]? = some o := by rw [hinv.off]; exact hoff
-    have hoi : o ≠ gh.i := by omega
+    have hoi : o ≠ gh.i := by lia
     have hrk : gh.V.consts[k]? = some c'' := by rw [hinv.view_above k o hoff hlt', hc'']
     show TabRow (setHalves gh.e.ews (2 * offTab gh) (projHalves tab')) o c'' (entryTab x o c'')
     exact TabRow.frame (hinv.tab_above k c'' o hc'' hoff hlt' h4 h5) (hinv.rep.crec k _ o hrk hoff')

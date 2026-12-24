@@ -57,12 +57,12 @@ theorem letBehindB_notLet {st : Store} {h : Nat} {v : Node} (hl : v.isLet = fals
 /-- A let is the node with tag 8. -/
 theorem isLet_of_tag {v : Node} (h : tagOf v = 8) : v.isLet = true := by
   cases v with
-  | e e => cases e <;> simp only [tagOf] at h <;> first | rfl | omega
-  | l l => cases l <;> simp only [tagOf] at h <;> omega
-  | ls us => simp only [tagOf] at h; omega
-  | n n => cases n <;> simp only [tagOf] at h <;> omega
-  | s y => simp only [tagOf] at h; omega
-  | bs y => simp only [tagOf] at h; omega
+  | e e => cases e <;> simp only [tagOf] at h <;> first | rfl | lia
+  | l l => cases l <;> simp only [tagOf] at h <;> lia
+  | ls us => simp only [tagOf] at h; lia
+  | n n => cases n <;> simp only [tagOf] at h <;> lia
+  | s y => simp only [tagOf] at h; lia
+  | bs y => simp only [tagOf] at h; lia
 
 theorem notLet_of_tag {v : Node} (h : tagOf v ≠ 8) : v.isLet = false := by
   cases v with
@@ -93,8 +93,8 @@ theorem handleCount_gap {a b : Nat} (hab : a ≤ b) (hg : ∀ j, a ≤ j → j <
   | zero => rw [Nat.le_zero.mp hab]
   | succ n ih =>
     rcases Nat.lt_or_ge n a with h1 | h1
-    · rw [show a = n + 1 by omega]
-    · rw [handleCount_succ, ih (by omega) (fun j hj1 hj2 => hg j hj1 (by omega)), hg n h1 (by omega)]
+    · rw [show a = n + 1 by lia]
+    · rw [handleCount_succ, ih (by lia) (fun j hj1 hj2 => hg j hj1 (by lia)), hg n h1 (by lia)]
       simp
 
 /-- The count only grows with the handle. -/
@@ -103,10 +103,10 @@ theorem handleCount_mono {a b : Nat} (hab : a ≤ b) : handleCount st a p ≤ ha
   | zero => rw [Nat.le_zero.mp hab]; exact Nat.le_refl _
   | succ n ih =>
     rcases Nat.lt_or_ge n a with h1 | h1
-    · rw [show a = n + 1 by omega]; exact Nat.le_refl _
+    · rw [show a = n + 1 by lia]; exact Nat.le_refl _
     · rw [handleCount_succ]
-      have := ih (by omega)
-      omega
+      have := ih (by lia)
+      lia
 
 /-- No node at `h`: the count is the same one handle on. -/
 theorem handleCount_pad {h : Nat} (hn : st.nodes[h]? = none) (p : Nat → Node → Bool) :
@@ -120,17 +120,17 @@ theorem handleCount_pad {h : Nat} (hn : st.nodes[h]? = none) (p : Nat → Node �
 theorem handleCount_step2 {i sz : Nat} {ent : Entry} (hwf : st.WF2) (hP : st.nodes[i]? = some ent)
     (hsz : ent.node.units = sz) (p : Nat → Node → Bool) :
     handleCount st (i + sz) p = handleCount st i p + (if p i ent.node = true then 1 else 0) := by
-  have hpos : 1 ≤ sz := by have := Node.units_pos ent.node; omega
+  have hpos : 1 ≤ sz := by have := Node.units_pos ent.node; lia
   have hnode : st.node? i = some ent.node := by
     unfold ConLecheX86.Model.Store.node?; rw [hP]; rfl
   have hgap : handleCount st (i + sz) p = handleCount st (i + 1) p := by
-    refine handleCount_gap (by omega) (fun j hj1 hj2 => ?_)
+    refine handleCount_gap (by lia) (fun j hj1 hj2 => ?_)
     unfold ConLecheX86.Model.Store.node?
     rcases hn : st.nodes[j]? with _ | e
     · rfl
     · exfalso
-      have hap : i + ent.node.units ≤ j := hwf.apart i ent j e hP hn (by ((try simp only [Handle] at *); omega))
-      ((try simp only [Handle] at *); omega)
+      have hap : i + ent.node.units ≤ j := hwf.apart i ent j e hP hn (by ((try simp only [Handle] at *); lia))
+      ((try simp only [Handle] at *); lia)
   rw [hgap, handleCount_succ, hnode]
 
 theorem enterCount_mono {a b : Nat} (hab : a ≤ b) : enterCount st a keyOf ≤ enterCount st b keyOf := handleCount_mono hab

@@ -69,6 +69,6 @@ theorem lgT1M_small (L inl : Nat) : lgT1M (small L) inl = C_T1M_SM_LOG := by
   have h := ConLecheX86.Prove.F0.Layout.logOf_range (xOf inl / 2 ^ C_T2M_DIVLOG) C_T2M_MINLOG C_T1M_SM_LOG
     (by decide) (by decide)
   show logOf (xOf inl / 2 ^ C_T2M_DIVLOG) C_T2M_MINLOG C_T1M_SM_LOG = C_T1M_SM_LOG
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.F0.LayoutM

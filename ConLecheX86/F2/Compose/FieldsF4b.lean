@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Lvl.SplitAll
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.Prove.Lvl.SimpFn
 import ConLecheX86.F2.Prove.Lvl.EquivTop
@@ -27,7 +27,7 @@ structure AllF4b (code ro : Program) (V : Views) : Prop where
   comparisons by a normal form. -/
   lvl_equiv : ∀ [XHost] [HostOf code ro] {T : Tables2} {kl k : Nat},
     XInfixAt ConLecheX86.F2.Prove.Lvl.Leq.leqText kl →
-    XInfixAt ConLecheX86.Text.Version26.fn.lvl_equiv k →
+    XInfixAt ConLecheX86.Text.Version29.fn.lvl_equiv k →
     leqvGetC.Meets 0 (Kraken.Labels.label! "leqv_get") →
     leqvPutC.Meets 0 (Kraken.Labels.label! "leqv_put") →
     (ConLecheX86.F2.Prove.Lvl.LvlC.simpC T).Meets 0 (Kraken.Labels.label! "lvl_simplify") →

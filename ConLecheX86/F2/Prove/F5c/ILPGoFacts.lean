@@ -27,14 +27,14 @@ theorem cacheWords2_units (v : Node) (w : Nat) (hw : w ∈ cacheWords2 v) : 2 * 
   cases hs : v.small
   · rw [hs] at hw
     have := ConLecheX86.Prove.F5c.ILPGo.Facts.cacheWords_lt v w hw
-    unfold Node.units; rw [hs]; simp only [Bool.false_eq_true, ite_false]; omega
+    unfold Node.units; rw [hs]; simp only [Bool.false_eq_true, ite_false]; lia
   · rw [hs] at hw; simp at hw
 
 /-- The units below the old top, read as a 64-bit value, are kept by a grown image. -/
 theorem u64At_grow {img img' : StoreImg2} (hg : Grow2 img img') {j : Nat} (hj : j + 1 < img.top) :
     u64At img'.us j = u64At img.us j := by
   unfold u64At
-  rw [hg.old j (by omega), hg.old (j + 1) hj]
+  rw [hg.old j (by lia), hg.old (j + 1) hj]
 
 end Facts
 
@@ -124,8 +124,8 @@ theorem holds_grow {img img' : StoreImg2} (hg : Grow2 img img') {xws : List (Bit
   | .arena q, h => by
     have h1 : q + n ≤ img.top := h.1
     have h2 : ∀ i, i < n → (img.us.getD (q + i) 0).toNat = L.getD i 0 := h.2
-    refine ⟨by have := hg.top; omega, fun i hi => ?_⟩
-    rw [hg.old _ (by omega)]
+    refine ⟨by have := hg.top; lia, fun i hi => ?_⟩
+    rw [hg.old _ (by lia)]
     exact h2 i hi
   | .ext _, h => h
   | .ro _ _ _, h => h

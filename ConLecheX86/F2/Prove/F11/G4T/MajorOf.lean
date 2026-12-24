@@ -55,7 +55,7 @@ theorem major_of_meets_code {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 1
     (hout : OutsideRegion T L nd) (hmk : MemokRegion T L nd) :
     (majorOfC T L nd).Meets 0 (Kraken.Labels.label! "ib_target_major_of") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal16, hdf, _⟩ := hcall
   exact (cuts T L nd x R ra t).runs_label
     (fun

@@ -104,17 +104,17 @@ theorem fixC_of (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : ConLecheX86.M
     · show ConLecheX86.F2.Prove.Walk.CloseOK y.σ.store y.x.img.us _ t.noMem.regs.r14.toBitVec t.noMem.regs.rsi.toBitVec.toNat y.a.vs y.σ.opened y.σ.lows _
       rw [hsi, show t.noMem.regs.r14.toBitVec = y.S from h14]; exact hclose
     · show 48 + dm ≤ y.lim.toNat
-      omega
+      lia
     · show 16 ≤ t.noMem.regs.rsp.toBitVec.toNat
       have : t.noMem.regs.rsp.toBitVec.toNat = y.lo.toNat + (dd + 16) := hsp
-      omega
+      lia
     · intro _
       show t.noMem.regs.rsp.toBitVec.toNat + 32 + dm ≤ dd + y.lim.toNat
       have : t.noMem.regs.rsp.toBitVec.toNat = y.lo.toNat + (dd + 16) := hsp
-      omega
+      lia
     · show y.lo.toNat + (dd + 16) ≤ t.noMem.regs.rsp.toBitVec.toNat
       have : t.noMem.regs.rsp.toBitVec.toNat = y.lo.toNat + (dd + 16) := hsp
-      omega
+      lia
   ·
     refine ⟨⟨?_, ?_, ?_, ?_⟩, harea⟩
     · show StoreAcc2 t.noMem.regs.r15.toBitVec t.noMem.regs.r14.toBitVec y.x.img
@@ -175,7 +175,7 @@ theorem ctxCloseK_of_native (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : C
   exact fixC_of M L (nd := nd) a.σ.store a.x.tv hdm
     (meets_area (hn a.σ.store a.x.tv (t.regs.rsp.toBitVec.toNat - a.lo.toNat - 16))) a R ra t hcall
     ⟨hargs, show t.regs.rsp.toBitVec.toNat = a.lo.toNat + (t.regs.rsp.toBitVec.toNat - a.lo.toNat - 16 + 16) by
-      omega, rfl, rfl⟩ hacc hstk
+      lia, rfl, rfl⟩ hacc hstk
 
 /-! ## `ctx_open` -/
 
@@ -258,7 +258,7 @@ theorem fixO_of (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : ConLecheX86.M
       exact ⟨h1, u, h3, h4⟩
     · show y.lo.toNat + n ≤ t.noMem.regs.rsp.toBitVec.toNat
       have : y.lo.toNat + nd ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
-      omega
+      lia
   ·
     refine ⟨⟨?_, ?_, ?_, ?_⟩, harea⟩
     · show StoreAcc2 t.noMem.regs.r15.toBitVec t.noMem.regs.r14.toBitVec y.x.img

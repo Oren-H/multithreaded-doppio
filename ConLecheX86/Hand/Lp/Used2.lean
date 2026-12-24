@@ -125,7 +125,7 @@ theorem add {n : Handle} (hinv : LpInv2 st U D D2 ws) (hn : n ∉ D2) (hlen : D2
     simp only [List.mem_singleton] at hb
     subst hb; subst hab
     exact hn ha
-  refine ⟨by simp only [List.length_append, List.length_cons, List.length_nil]; omega, hnd', fun i hi hk => ?_⟩
+  refine ⟨by simp only [List.length_append, List.length_cons, List.length_nil]; lia, hnd', fun i hi hk => ?_⟩
   obtain ⟨hnode, hm⟩ := hs i hi hk
   exact ⟨hnode, hm.mono hnd'⟩
 
@@ -144,20 +144,20 @@ theorem write (hinv : LpInv2 st U D D2 ws) (i : Nat) {k m1 m2 : BitVec 64}
   simp only [List.length_set] at hj
   by_cases hij : i = j
   · subst hij
-    have h1 : ¬ (4 * i + 2 = 4 * i) := by omega
-    have h2 : ¬ (4 * i + 1 = 4 * i) := by omega
-    have h3 : ¬ (4 * i + 2 = 4 * i + 1) := by omega
+    have h1 : ¬ (4 * i + 2 = 4 * i) := by lia
+    have h2 : ¬ (4 * i + 1 = 4 * i) := by lia
+    have h3 : ¬ (4 * i + 2 = 4 * i + 1) := by lia
     simp only [List.getElem_set, h1, h2, h3, ite_false, ite_true]
     exact fun _ => ⟨hn, hm⟩
-  · have a1 : ¬ (4 * i + 2 = 4 * j) := by omega
-    have a2 : ¬ (4 * i + 1 = 4 * j) := by omega
-    have a3 : ¬ (4 * i = 4 * j) := by omega
-    have b1 : ¬ (4 * i + 2 = 4 * j + 1) := by omega
-    have b2 : ¬ (4 * i + 1 = 4 * j + 1) := by omega
-    have b3 : ¬ (4 * i = 4 * j + 1) := by omega
-    have c1 : ¬ (4 * i + 2 = 4 * j + 2) := by omega
-    have c2 : ¬ (4 * i + 1 = 4 * j + 2) := by omega
-    have c3 : ¬ (4 * i = 4 * j + 2) := by omega
+  · have a1 : ¬ (4 * i + 2 = 4 * j) := by lia
+    have a2 : ¬ (4 * i + 1 = 4 * j) := by lia
+    have a3 : ¬ (4 * i = 4 * j) := by lia
+    have b1 : ¬ (4 * i + 2 = 4 * j + 1) := by lia
+    have b2 : ¬ (4 * i + 1 = 4 * j + 1) := by lia
+    have b3 : ¬ (4 * i = 4 * j + 1) := by lia
+    have c1 : ¬ (4 * i + 2 = 4 * j + 2) := by lia
+    have c2 : ¬ (4 * i + 1 = 4 * j + 2) := by lia
+    have c3 : ¬ (4 * i = 4 * j + 2) := by lia
     simp only [List.getElem_set, a1, a2, a3, b1, b2, b3, c1, c2, c3, ite_false]
     exact hsl j hj
 

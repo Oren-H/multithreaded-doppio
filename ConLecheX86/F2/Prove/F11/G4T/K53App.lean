@@ -59,7 +59,7 @@ variable [XHost] (T : TierI)
 theorem ap_ix4 (a idx : BitVec 64) (h : a.toNat + 4 * idx.toNat < 2 ^ 64) :
     (a + idx * 4#64).toNat = a.toNat + 4 * idx.toNat := by
   rw [BitVec.toNat_add, BitVec.toNat_mul]; simp only [BitVec.toNat_ofNat]
-  rw [Nat.mod_eq_of_lt (show idx.toNat * 4 < 2 ^ 64 by omega)]; omega
+  rw [Nat.mod_eq_of_lt (show idx.toNat * 4 < 2 ^ 64 by lia)]; lia
 
 /-- The list `l.drop i` at an index inside it. -/
 theorem ap_drop_cons {α : Type} (l : List α) (i : Nat) (h : i < l.length) :

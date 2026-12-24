@@ -81,7 +81,7 @@ theorem size_le {l : List (BitVec 64)} {v : Nat} (hv : natOfWords l = v) (hl : l
   simp only [Node.maxNat, ConLeche.Cached.maxNatSizeDefault]
   have h3 : v.log2 / 64 < l.length := by
     rw [Nat.div_lt_iff_lt_mul (by decide)]; rw [Nat.mul_comm]; exact h2
-  omega
+  lia
 
 /-- The post of a callee whose contract hands back a pure fact and `P` (`viewC`). -/
 theorem wpS_pure0 {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop}

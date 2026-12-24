@@ -82,17 +82,17 @@ theorem out_runs {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) {n : 
     have h1 := hlim
     rw [hrsp, BitVec.toNat_add, BitVec.toNat_ofNat] at h1
     have := s.regs.rsp.toBitVec.isLt
-    omega
+    lia
   have hT : t.regs.rsp.toBitVec.toNat = s.regs.rsp.toBitVec.toNat + 88 := by
-    rw [hrsp, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [hrsp, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hq := HasLlq.len hpost.tabs
   have hqrd := HasLlq.rd hpost.tacc
   have hqwr := HasLlq.wr hpost.tacc
   obtain ⟨hO32, hOlt⟩ := slotO_off t
-  have hO8 : (slotO t).toNat % 8 = 0 := by omega
-  have hOq : (slotO t).toNat / 8 + 4 ≤ (HasLlq.q vi).length := by omega
+  have hO8 : (slotO t).toNat % 8 = 0 := by lia
+  have hOq : (slotO t).toNat / 8 + 4 ≤ (HasLlq.q vi).length := by lia
   have hA := slotA_split t
-  have hsW : WrOK (slotA t) 32 := hqwr.within (by rw [hA, bv_add_sub_cancel_left]; omega)
+  have hsW : WrOK (slotA t) 32 := hqwr.within (by rw [hA, bv_add_sub_cancel_left]; lia)
   have hsR : RdOK (slotA t) 32 := RdOK.of_wr hsW
   suffices h : ExitS (fun a s' => Runs a s' (Tg V n x R ra t m)) (Kraken.Labels.label! "lvl_leq_core__out") s
       (SepProp.Satisfies (CM x t R ra img vi s.regs.rsp.toBitVec)) from h s.dmem hm
@@ -105,8 +105,8 @@ theorem out_runs {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) {n : 
   have hA := slotA_split t
   obtain ⟨hdi32, hsi32, hwf0, hls0⟩ := hke
   rw [slot_written] at hm
-  have hj4 : (slotO t).toNat / 8 = 4 * ((slotO t).toNat / 32) := by omega
-  have hi : (slotO t).toNat / 32 < 2 ^ 19 := by omega
+  have hj4 : (slotO t).toNat / 8 = 4 * ((slotO t).toNat / 32) := by lia
+  have hi : (slotO t).toNat / 32 < 2 ^ 19 := by lia
   generalize hL : ([keyW t, t.regs.rdx.toBitVec,
       putW (putW ((HasLlq.q vi).getD ((slotO t).toNat / 8 + 2) 0#64) 0 .W32
         (BitVec.setWidth 32 t.regs.rcx.toBitVec)) 4 .W32 (BitVec.setWidth 32 s.regs.rax.toBitVec),
@@ -130,7 +130,7 @@ theorem out_runs {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) {n : 
   have e4 := putW2_hi ((HasLlq.q vi).getD ((slotO t).toNat / 8 + 2) 0#64) (BitVec.setWidth 32 t.regs.rcx.toBitVec)
     (BitVec.setWidth 32 s.regs.rax.toBitVec)
   have hw := HasLlq.write (V := V) (i := (slotO t).toNat / 32) hpost.tabs hi (join4_length hOq hLl)
-    (fun k hk => getD_join_out hOq hLl (by omega)) (by
+    (fun k hk => getD_join_out hOq hLl (by lia)) (by
       rw [g0, g1, g2]
       intro _ σ' hst' hls'
       have hrep := HasLlq.replay (V := V) hM hwf0 hls0 hpost.imgOK hpost.ls hst' hls'
@@ -139,13 +139,13 @@ theorem out_runs {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) {n : 
         exact hrep
       · rw [e4, BitVec.toNat_setWidth, hax]
         have : ocode o ≤ 2 := by cases o with | none => decide | some b => cases b <;> decide
-        omega)
+        lia)
   refine exit_ret σ img _ ?_ hdf ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept
     ⟨_, hM, hax, LPost.with_vi hpost hw (HasLlq.acc_set hpost.tacc)⟩ ?_
-  · rw [hrsp]; bv_omega
+  · rw [hrsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · simp only [LCells, HasLlq.cells_set (V := V)]
     rw [← slot_join (llqBase t.regs.r14.toBitVec) (slotO t) (slotA t) _ _ hA hO8 hOq hLl]
-    rw [hrsp, frame88 (by rw [← hrsp]; omega) hr88]
+    rw [hrsp, frame88 (by rw [← hrsp]; lia) hr88]
     xsep hm
 
 theorem true_runs {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) {n : Nat} {x : LArgs V} {R : SepProp}

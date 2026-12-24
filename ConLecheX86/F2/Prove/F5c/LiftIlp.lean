@@ -94,7 +94,7 @@ theorem lift_nativeG {nd : Nat} (hnd : 32 ≤ nd)
     have hlive := live_of_dec hdecE
     refine ⟨⟨hok, hF.enter htok henv'.decls, ⟨rfl, holds_uloc henv'.rep hks, holds_uloc henv'.rep hvs, hdecL,
       by simp [ghost, lists]⟩, hk'.walkLen, hwrap, hk'.stamps⟩, ⟨?_, ?_, hrdx⟩, ?_, ?_, hlim,
-      (by show a.lo.toNat + 32 ≤ t.noMem.regs.rsp.toBitVec.toNat; omega)⟩
+      (by show a.lo.toNat + 32 ≤ t.noMem.regs.rsp.toBitVec.toNat; lia)⟩
     · exact hrdi.trans (addr_uloc a.x.env _ _ a.a.ks).symm
     · exact hrsi.trans (addr_uloc a.x.env _ _ a.a.vs).symm
     · show t.noMem.regs.rcx.toBitVec.toNat < 2 ^ 32

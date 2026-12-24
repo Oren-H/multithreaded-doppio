@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.Hand.Compose.CtCalleesXC3
 import ConLecheX86.Hand.Compose.ILPXNativeC3
 
@@ -10,12 +10,12 @@ open ConLecheX86.Compose (HostOf)
 namespace ConLecheX86.Hand.Compose.CtCalleesXC3Dis
 
 theorem ctCalleesX_c3_closed (V : ConLecheX86.F2.Compose.Views) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
       (i0 : ConLecheX86.Prove.Store.StoreTImg),
       ConLecheX86.Hand.Lx.CtAtX.CtCalleesX
         (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg i0)) := by
   intro _ _ i0
-  exact ConLecheX86.Hand.Compose.CtCalleesXC3.ctCalleesX_c3_ro (ro := ConLecheX86.Text.Version26.rodata) V i0
+  exact ConLecheX86.Hand.Compose.CtCalleesXC3.ctCalleesX_c3_ro (ro := ConLecheX86.Text.Version29.rodata) V i0
     (ConLecheX86.F2.Compose.Supply.ILPXNativeC3.ilpx_native_c3 i0)
 
 end ConLecheX86.Hand.Compose.CtCalleesXC3Dis

@@ -83,8 +83,8 @@ theorem addLoop_value (A B : List (BitVec 64)) : ∀ i,
     have hd : ((A.getD i 0#64).toNat + (B.getD i 0#64).toNat + (addLoop A B i).2.toNat) / 2 ^ 64 =
         (decide (2 ^ 64 ≤ (A.getD i 0#64).toNat + (B.getD i 0#64).toNat + (addLoop A B i).2.toNat)).toNat := by
       by_cases h : 2 ^ 64 ≤ (A.getD i 0#64).toNat + (B.getD i 0#64).toNat + (addLoop A B i).2.toNat
-      · simp only [h, decide_true, Bool.toNat_true]; omega
-      · simp only [h, decide_false, Bool.toNat_false]; omega
+      · simp only [h, decide_true, Bool.toNat_true]; lia
+      · simp only [h, decide_false, Bool.toNat_false]; lia
     rw [← hd]; exact key
 
 theorem addLoop_succ_fst (A B : List (BitVec 64)) (i : Nat) :
@@ -143,11 +143,11 @@ theorem result_nocarry (x : Args) (n : Nat) (hN : max x.a.length x.b.length = n)
   have hnb : x.b.length ≤ n := hN ▸ Nat.le_max_right _ _
   have hr : (BitVec.ofNat 64 n).toNat = n := by rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt hn
   unfold AddResult
-  refine ⟨by rw [List.length_append, List.length_drop, hl]; omega, ?_⟩
+  refine ⟨by rw [List.length_append, List.length_drop, hl]; lia, ?_⟩
   rw [ite_eq_right_of_eq_false _ _ (eq_false (hN ▸ hfit)), hr]
   have hval : natOfWords (addLoop x.a x.b n).1 = natOfWords x.a + natOfWords x.b := by
     rw [hv, natOfWords_take_of_le _ hna, natOfWords_take_of_le _ hnb]
-  refine ⟨by omega, ?_, ?_, ?_⟩
+  refine ⟨by lia, ?_, ?_, ?_⟩
   · rw [List.take_left' hl, hval]; rfl
   · rw [List.drop_left' hl]
   · intro hca hcb
@@ -158,14 +158,14 @@ theorem result_nocarry (x : Args) (n : Nat) (hN : max x.a.length x.b.length = n)
     · refine Or.inr ?_
       rw [hl, hval]
       rcases Nat.le_total x.b.length x.a.length with hab | hab
-      · have hla : x.a.length = n := by omega
-        have hane : x.a ≠ [] := fun h => by rw [h] at hla; simp at hla; omega
+      · have hla : x.a.length = n := by lia
+        have hane : x.a ≠ [] := fun h => by rw [h] at hla; simp at hla; lia
         have := natOfWords_ge_of_canonical x.a hca hane
-        rw [hla] at this; omega
-      · have hlb : x.b.length = n := by omega
-        have hbne : x.b ≠ [] := fun h => by rw [h] at hlb; simp at hlb; omega
+        rw [hla] at this; lia
+      · have hlb : x.b.length = n := by lia
+        have hbne : x.b ≠ [] := fun h => by rw [h] at hlb; simp at hlb; lia
         have := natOfWords_ge_of_canonical x.b hcb hbne
-        rw [hlb] at this; omega
+        rw [hlb] at this; lia
 
 theorem result_carry (x : Args) (n : Nat) (hN : max x.a.length x.b.length = n) (hn : n + 1 < 2 ^ 64)
     (hfit : ¬x.o.length ≤ n) (hc : (addLoop x.a x.b n).2 = true) :
@@ -180,9 +180,9 @@ theorem result_carry (x : Args) (n : Nat) (hN : max x.a.length x.b.length = n) (
   have hl1 : ((addLoop x.a x.b n).1 ++ [1#64]).length = n + 1 := by
     rw [List.length_append, hl, List.length_singleton]
   unfold AddResult
-  refine ⟨by rw [List.length_append, List.length_append, List.length_drop, hl]; simp; omega, ?_⟩
+  refine ⟨by rw [List.length_append, List.length_append, List.length_drop, hl]; simp; lia, ?_⟩
   rw [ite_eq_right_of_eq_false _ _ (eq_false (hN ▸ hfit)), hr]
-  refine ⟨by omega, ?_, ?_, ?_⟩
+  refine ⟨by lia, ?_, ?_, ?_⟩
   · rw [List.take_left' hl1, natOfWords_concat, hl]
     show _ = natOfWords x.a + natOfWords x.b
     rw [← natOfWords_take_of_le _ hna, ← natOfWords_take_of_le _ hnb, ← hv]
@@ -194,7 +194,7 @@ theorem result_carry (x : Args) (n : Nat) (hN : max x.a.length x.b.length = n) (
     refine Or.inr ?_
     rw [hl1, Nat.add_sub_cancel, natOfWords_concat, hl]
     simp only [BitVec.toNat_ofNat, Nat.one_mod, Nat.mul_one]
-    omega
+    lia
 
 /-! ## The cut table -/
 
@@ -206,7 +206,7 @@ def Args.pB (x : Args) (sw : Bool) : BitVec 64 := if sw then x.pa else x.pb
 
 theorem max_sw (x : Args) (sw : Bool) (h : (x.B sw).length ≤ (x.A sw).length) :
     max x.a.length x.b.length = (x.A sw).length := by
-  cases sw <;> simp only [Args.A, Args.B, Bool.false_eq_true, ↓reduceIte] at h ⊢ <;> omega
+  cases sw <;> simp only [Args.A, Args.B, Bool.false_eq_true, ↓reduceIte] at h ⊢ <;> lia
 
 theorem addLoop_sw (x : Args) (sw : Bool) (n : Nat) : addLoop (x.A sw) (x.B sw) n = addLoop x.a x.b n := by
   cases sw
@@ -235,7 +235,7 @@ theorem na_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData} (o' : 
       (((x.pa ↦₆₄ᵣ* x.a) ∗ (x.pb ↦₆₄ᵣ* x.b) ∗ (x.po ↦₆₄* o')) ∗ R)) :
     natAddC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [natAddC, BitVec.sub_zero]
   refine SepProp.Satisfies.mono ?_ hm
   refine SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.sepConj_mono (SepProp.entails_refl _) ?_)

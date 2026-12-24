@@ -55,7 +55,7 @@ theorem blockCounts_room {nPd k nC nR : Nat} {cvT : CValH} {r : Option (Nat × N
       simp only [Except.ok.injEq, Prod.mk.injEq] at he
       obtain ⟨-, rfl⟩ := he
       obtain ⟨D, hD1, hD2⟩ := piBinders_room hwf h1
-      exact ⟨D, by omega, hD2⟩
+      exact ⟨D, by lia, hD2⟩
     · exact absurd (ExprOpsAux.pure_ok h4).1 (by simp)
   all_goals
     dsimp only at h4

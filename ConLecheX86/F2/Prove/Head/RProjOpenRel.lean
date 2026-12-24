@@ -22,7 +22,7 @@ def lvPut (A : Area) (o v : Nat) : Area := (A.setR o 0 v).setR o 3 0
 section
 variable {A : Area} {o v : Nat}
 
-theorem recHi_of (hw : A.Wf) (hm : A.Made o) : o ≤ Area.recHi := by have := hm.hi; have := hw.hi; omega
+theorem recHi_of (hw : A.Wf) (hm : A.Made o) : o ≤ Area.recHi := by have := hm.hi; have := hw.hi; lia
 
 theorem lvPut_wf (hw : A.Wf) : (lvPut A o v).Wf := (hw.setR _ _ _).setR _ _ _
 
@@ -30,8 +30,8 @@ theorem lvPut_made {o' : Nat} (h : A.Made o') : (lvPut A o v).Made o' := ⟨h.lo
 
 theorem lvPut_r (hw : A.Wf) (hm : A.Made o) (hv : v < 2 ^ 32) {o' k : Nat} (h' : A.Made o') (hk : k < 4) :
     (lvPut A o v).r o' k = if o = o' ∧ 3 = k then 0 else if o = o' ∧ 0 = k then v else A.r o' k := by
-  rw [lvPut, Area.r_setR (hw.setR _ _ _) hm.lo (recHi_of hw hm) hm.al h'.lo h'.al (by omega) hk (by omega),
-    Area.r_setR hw hm.lo (recHi_of hw hm) hm.al h'.lo h'.al (by omega) hk hv]
+  rw [lvPut, Area.r_setR (hw.setR _ _ _) hm.lo (recHi_of hw hm) hm.al h'.lo h'.al (by lia) hk (by lia),
+    Area.r_setR hw hm.lo (recHi_of hw hm) hm.al h'.lo h'.al (by lia) hk hv]
 
 end
 
@@ -49,12 +49,12 @@ private theorem put_mk (P : LvPut fe st st' A o v) {o' e : Nat} {T T' : Expr} {V
     (hs : st.lbr (A.rt o') < satLbr) (h2 : LvS fe st (A.rl o') T T') (h3 : A.rtop o' = Area.off e) (hg : GdS V.length T')
     (hb : A.rh o' ≠ 0 → st.decodeE (A.rh o') = some (T'.instantiateList V)) (ih : EnvR GdS (LvS fe) st' (lvPut A o v) lo bt o' e V) :
     RecR GdS (LvS fe) st' (lvPut A o v) lo bt o' (T'.instantiateList V) := by
-  have r1 := lvPut_r P.wf P.made P.v32 hm (k := 1) (by omega)
-  have r2 := lvPut_r P.wf P.made P.v32 hm (k := 2) (by omega)
-  have r0 := lvPut_r P.wf P.made P.v32 hm (k := 0) (by omega)
-  have r3 := lvPut_r P.wf P.made P.v32 hm (k := 3) (by omega)
-  simp only [show ¬ (3 = 1) by omega, show ¬ (0 = 1) by omega, show ¬ (3 = 2) by omega, show ¬ (0 = 2) by omega, show ¬ (3 = 0) by omega,
-    show ¬ (0 = 3) by omega, and_false, and_true, ite_false] at r0 r1 r2 r3
+  have r1 := lvPut_r P.wf P.made P.v32 hm (k := 1) (by lia)
+  have r2 := lvPut_r P.wf P.made P.v32 hm (k := 2) (by lia)
+  have r0 := lvPut_r P.wf P.made P.v32 hm (k := 0) (by lia)
+  have r3 := lvPut_r P.wf P.made P.v32 hm (k := 3) (by lia)
+  simp only [show ¬ (3 = 1) by lia, show ¬ (0 = 1) by lia, show ¬ (3 = 2) by lia, show ¬ (0 = 2) by lia, show ¬ (3 = 0) by lia,
+    show ¬ (0 = 3) by lia, and_false, and_true, ite_false] at r0 r1 r2 r3
   have g3 : (lvPut A o v).rtop o' = Area.off e := r1.trans h3
   have gb : (lvPut A o v).rh o' ≠ 0 → st'.decodeE ((lvPut A o v).rh o') = some (T'.instantiateList V) := fun h0 => by
     have e2 : (lvPut A o v).rh o' = A.rh o' := r2
@@ -115,13 +115,13 @@ private theorem countP_lt {p p' : Nat → Bool} {l : List Nat} (h : ∀ k ∈ l,
         have := ih (fun k hk => h' k (List.mem_cons_of_mem _ hk))
         have hb := h' b (by simp)
         simp only [List.countP_cons]
-        cases hp' : p' b <;> cases hp : p b <;> simp_all <;> omega
+        cases hp' : p' b <;> cases hp : p b <;> simp_all <;> lia
     simp only [List.countP_cons]
     rcases List.mem_cons.mp hk with rfl | hk
-    · simp only [h1, h2]; simp; omega
+    · simp only [h1, h2]; simp; lia
     · have := ih (fun k hk => h k (List.mem_cons_of_mem _ hk)) hk
       have ha := h a (by simp)
-      cases hp' : p' a <;> cases hp : p a <;> simp_all <;> omega
+      cases hp' : p' a <;> cases hp : p a <;> simp_all <;> lia
 
 theorem lvLeft_put {A : Area} {o v : Nat} (hw : A.Wf) (hm : A.Made o) (hl : A.rl o ≠ 0) (hv : v < 2 ^ 32) : lvLeft (lvPut A o v) < lvLeft A := by
   have hlo := hm.lo; have hhi := recHi_of hw hm; have hal := hm.al
@@ -129,18 +129,18 @@ theorem lvLeft_put {A : Area} {o v : Nat} (hw : A.Wf) (hm : A.Made o) (hl : A.rl
   have key : ∀ k, (lvPut A o v).rl (Area.recLo + 16 * k) = if o = Area.recLo + 16 * k then 0 else A.rl (Area.recLo + 16 * k) := by
     intro k
     show (lvPut A o v).r _ 3 = _
-    rw [lvPut, Area.r_setR (hw.setR _ _ _) hm.lo (recHi_of hw hm) hm.al (by simp only [Area.recLo]; omega) (by simp only [Area.recLo]; omega) (by omega) (by omega) (by omega),
-      Area.r_setR hw hm.lo (recHi_of hw hm) hm.al (by simp only [Area.recLo]; omega) (by simp only [Area.recLo]; omega) (by omega) (by omega) hv]
+    rw [lvPut, Area.r_setR (hw.setR _ _ _) hm.lo (recHi_of hw hm) hm.al (by simp only [Area.recLo]; lia) (by simp only [Area.recLo]; lia) (by lia) (by lia) (by lia),
+      Area.r_setR hw hm.lo (recHi_of hw hm) hm.al (by simp only [Area.recLo]; lia) (by simp only [Area.recLo]; lia) (by lia) (by lia) hv]
     by_cases h : o = Area.recLo + 16 * k <;> simp [h, Area.rl]
-  refine countP_lt (k := (o - Area.recLo) / 16) (fun k _ h => ?_) (List.mem_range.mpr (by simp only [Area.recLo]; omega)) ?_ ?_
+  refine countP_lt (k := (o - Area.recLo) / 16) (fun k _ h => ?_) (List.mem_range.mpr (by simp only [Area.recLo]; lia)) ?_ ?_
   · have h' := of_decide_eq_true h
     rw [key] at h'
     by_cases h0 : o = Area.recLo + 16 * k
     · rw [ite_eq_left h0] at h'; exact absurd rfl h'
     · rw [ite_eq_right h0] at h'; exact decide_eq_true h'
-  · have e : Area.recLo + 16 * ((o - Area.recLo) / 16) = o := by simp only [Area.recLo]; omega
+  · have e : Area.recLo + 16 * ((o - Area.recLo) / 16) = o := by simp only [Area.recLo]; lia
     rw [e]; exact decide_eq_true hl
-  · have e : o = Area.recLo + 16 * ((o - Area.recLo) / 16) := by simp only [Area.recLo]; omega
+  · have e : o = Area.recLo + 16 * ((o - Area.recLo) / 16) := by simp only [Area.recLo]; lia
     rw [key, ite_eq_left e]; rfl
 
 /-! ## The structure behind a variable -/

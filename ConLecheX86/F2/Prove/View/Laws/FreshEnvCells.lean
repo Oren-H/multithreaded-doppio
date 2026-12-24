@@ -59,6 +59,15 @@ theorem nw_mod (us : List (BitVec 32)) (n : Nat) :
   have e : nw us n = (u64At us (n + 4)).toNat / 2 ^ 0 % 2 ^ 32 := rfl
   rw [e, Nat.pow_zero, Nat.div_one]
 
+theorem whole_fresh_len {fe : EnvV} {st : Store} {img : StoreImg2} {tv : StoreTImg} {en : EnvImg}
+    (_hok : StoreImgOK2 st img) (_hT : wT.ok st img tv) (he : wEnvOK fe st img en) : ovlW tv en = BitVec.ofNat 64 fe.ovl.length ∧ fe.ovl.length < 2 ^ 32 := by
+  have hw : F2.Prove.F7.EnvOKW fe st img en := he
+  have hr : EnvRep st fe img en := hw.rep
+  have h1 := hr.n_le
+  unfold COVL at h1
+  rw [hr.ovl_len]
+  exact ⟨rfl, by lia⟩
+
 /-- **The field `ok` of `FreshEnv` at the whole-state view**: `S_OVL_N` is zero exactly when the view's
 overlay is empty, and the name words describe the view's table (the overlay dropped). -/
 theorem whole_fresh_ok {fe : EnvV} {st : Store} {img : StoreImg2} {tv : StoreTImg} {en : EnvImg}
@@ -72,7 +81,7 @@ theorem whole_fresh_ok {fe : EnvV} {st : Store} {img : StoreImg2} {tv : StoreTIm
     have hlt : en.n < 2 ^ 64 := by
       have := hr.n_le
       unfold COVL at this
-      omega
+      lia
     have hn0 : en.n = 0 := ofNat_eq_zero h0 hlt
     exact List.eq_nil_of_length_eq_zero (hr.ovl_len.trans hn0)
   ·
@@ -90,7 +99,7 @@ theorem whole_fresh_ok {fe : EnvV} {st : Store} {img : StoreImg2} {tv : StoreTIm
     ·
       intro hne
       have hd0 : st.declOf n ≠ 0 := fun h => hne (hiff.mp h)
-      obtain ⟨k, hk1⟩ : ∃ k, st.declOf n = k + 1 := ⟨st.declOf n - 1, by omega⟩
+      obtain ⟨k, hk1⟩ : ∃ k, st.declOf n = k + 1 := ⟨st.declOf n - 1, by lia⟩
       have hoff := hk k hk1
       have hklt : k < fe.base.consts.size := by
         have := (List.getElem?_eq_some_iff.mp hoff).1

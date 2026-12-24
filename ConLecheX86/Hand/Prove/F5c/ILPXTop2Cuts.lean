@@ -134,7 +134,7 @@ theorem top_retX {V : Tables2} {p : Prop} {x : LXArgs V} {R : SepProp} {ra : Int
         LPMem x.toLPArgs t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rsp.toBitVec img' vi' gen' ws') ∗ R)) :
     (ilpXPC V p).Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [BitVec.sub_zero, memRegion_zero, emp_sepConj]
   refine Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono_left ?_)) hm
   exact Entails.sepExists_right st' (Entails.sepExists_right img' (Entails.sepExists_right vi'
@@ -154,19 +154,19 @@ theorem stack2 {lo r : BitVec 64} (h : lo.toNat + 16 ≤ r.toNat) :
     StackCells lo r = StackCells lo (r - 16#64) ∗ (memRegion (r - 16#64) 8 ∗ memRegion (r - 8#64) 8) := by
   have hr := r.isLt
   have e16 : (r - 16#64).toNat = r.toNat - 16 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   show memRegion lo (r.toNat - lo.toNat) = memRegion lo ((r - 16#64).toNat - lo.toNat) ∗ _
   rw [e16]
-  have e1 := memRegion_split lo (r.toNat - 16 - lo.toNat) 16 (by omega)
-  rw [show r.toNat - 16 - lo.toNat + 16 = r.toNat - lo.toNat by omega] at e1
+  have e1 := memRegion_split lo (r.toNat - 16 - lo.toNat) 16 (by lia)
+  rw [show r.toNat - 16 - lo.toNat + 16 = r.toNat - lo.toNat by lia] at e1
   rw [e1]
   have ea : lo + BitVec.ofNat 64 (r.toNat - 16 - lo.toNat) = r - 16#64 := by
     apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [ea]
   congr 1
-  have e2 := memRegion_split (r - 16#64) 8 8 (by omega)
-  rw [show r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 by bv_omega] at e2
+  have e2 := memRegion_split (r - 16#64) 8 8 (by lia)
+  rw [show r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at e2
   rw [show (16 : Nat) = 8 + 8 from rfl, e2]
 
 omit [XHost] in
@@ -176,14 +176,14 @@ theorem keyW_of {v r : BitVec 64} {us n : Nat} (hv : v.toNat = 4 * us) (hr : r.t
     (hn : n < 2 ^ 32) : ((v >>> 2) <<< 32) ||| r = keyW us n := by
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, BitVec.toNat_ushiftRight, hv, hr]
-  have h1 : (4 * us) >>> 2 = us := by rw [Nat.shiftRight_eq_div_pow]; omega
+  have h1 : (4 * us) >>> 2 = us := by rw [Nat.shiftRight_eq_div_pow]; lia
   rw [h1]
   have h2 : us <<< 32 % 2 ^ 64 = us <<< 32 := by
-    rw [Nat.shiftLeft_eq]; apply Nat.mod_eq_of_lt; omega
+    rw [Nat.shiftLeft_eq]; apply Nat.mod_eq_of_lt; lia
   rw [h2, ← Nat.shiftLeft_add_eq_or_of_lt hn, Nat.shiftLeft_eq]
   simp only [keyW, BitVec.toNat_ofNat]
-  rw [Nat.mod_eq_of_lt (by omega)]
-  omega
+  rw [Nat.mod_eq_of_lt (by lia)]
+  lia
 
 theorem walk_mem_eq {V : Tables2} (x : LXArgs V) (R : SepProp) (ra : Int64) (t : MachineData)
     (hlen : x.lxws.length = lxWordsN) (hfit : x.lo.toNat + 32 ≤ t.regs.rsp.toBitVec.toNat) :

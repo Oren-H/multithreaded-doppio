@@ -33,7 +33,7 @@ private theorem declLive_internC2 {st st' : Store} {v : Node} {h : Handle} (hl :
   · refine ConLecheX86.Prove.Pins.DeclLive.of_ext hl rfl ?_
     have := ConLecheX86.Model.top_le_place st.top v
     show st.top ≤ ConLecheX86.Model.placeU st.top v + v.units
-    omega
+    lia
 
 variable [XHost]
 

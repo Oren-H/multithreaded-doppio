@@ -92,14 +92,14 @@ theorem Kp.envs {lo bt' hi e : Nat} {V : List Expr} (k : Kp env d st A b bt st' 
   by_cases hV : V = []
   · subst hV; exact .nil
   · have hl := h.length_le hV
-    refine EnvR.of_slots V (by omega) fun j hj => ?_
+    refine EnvR.of_slots V (by lia) fun j hj => ?_
     obtain ⟨g1, g2, g3⟩ := h.get (List.getElem?_eq_getElem hj)
-    exact k.slot h1 (by omega) g3
+    exact k.slot h1 (by lia) g3
 
 /-- The arguments stay. -/
 theorem Kp.args {lo bt' hi sb a : Nat} {S : List Expr} (k : Kp env d st A b bt st' A') (h1 : b ≤ lo) (h2 : b ≤ a)
     (h : ArgsR (GdL d) (LvE env) st A lo bt' hi sb a S) : ArgsR (GdL d) (LvE env) st' A' lo bt' hi sb a S :=
-  ArgsR.of_slots S h.slots.1 fun j hj => k.slot h1 (by omega) (h.slots.2 j hj)
+  ArgsR.of_slots S h.slots.1 fun j hj => k.slot h1 (by lia) (h.slots.2 j hj)
 
 theorem Kp.ofExt (hw : A.Wf) (hx : st.Ext st') (b bt : Nat) : Kp env d st A b bt st' A :=
   .ofKeep hw (Nat.le_refl _) (fun _ _ => Keep.ofExt hx _) (fun _ _ _ _ _ => rfl)
@@ -129,18 +129,18 @@ theorem Kp.slots (hw : A'.Wf) (hrc : A'.rc = A.rc) (hnx : A'.nx = A.nx) (hs : �
     (fun o k _ _ _ => by unfold Area.r; rw [hrc])
 
 theorem Kp.setH (hw : A.Wf) {i v : Nat} (hi : i < b) (hin : i < Area.nSlots) (hv : v < 2 ^ 32) (bt : Nat) : Kp env d st A b bt st (A.setH i v) :=
-  Kp.slots (A := A) (b := b) (hw.setH i v) rfl rfl (fun j _ (hj : b ≤ j) => ⟨by rw [Area.h_setH hw hin hv, ite_eq_right (by omega)], Area.p_setH hin⟩) bt
+  Kp.slots (A := A) (b := b) (hw.setH i v) rfl rfl (fun j _ (hj : b ≤ j) => ⟨by rw [Area.h_setH hw hin hv, ite_eq_right (by lia)], Area.p_setH hin⟩) bt
 
 theorem Kp.copy (hw : A.Wf) {i j : Nat} (hi : i < b) (hin : i < Area.nSlots) (bt : Nat) : Kp env d st A b bt st (A.copy i j) :=
-  Kp.slots (A := A) (b := b) (hw.copy i j) rfl rfl (fun k hk (hj : b ≤ k) => ⟨by rw [Area.h_copy hw hin hk, ite_eq_right (by omega)], by rw [Area.p_copy hw hin, ite_eq_right (by omega)]⟩) bt
+  Kp.slots (A := A) (b := b) (hw.copy i j) rfl rfl (fun k hk (hj : b ≤ k) => ⟨by rw [Area.h_copy hw hin hk, ite_eq_right (by lia)], by rw [Area.p_copy hw hin, ite_eq_right (by lia)]⟩) bt
 
 theorem Kp.newRec (hw : A.Wf) (hr : A.room = true) {t e L : Nat} (ht : t < 2 ^ 32) (he : Area.off e < 2 ^ 32) (hL : L < 2 ^ 32) (b bt : Nat) :
     Kp env d st A b bt st (A.newRec t e L) :=
-  .ofKeep (Area.Wf.newRec hw hr t e L) (by show A.nx ≤ A.nx + 16; omega) (fun _ _ => Keep.newRec hw hr ht he hL _)
+  .ofKeep (Area.Wf.newRec hw hr t e L) (by show A.nx ≤ A.nx + 16; lia) (fun _ _ => Keep.newRec hw hr ht he hL _)
     (fun _ _ hm _ hk => Area.r_newRec hw hr hm hk ht he hL)
 
 theorem Kp.copied {i j n : Nat} (hc : Area.Copied A A' i j n) (hb : i + n ≤ b) (bt : Nat) : Kp env d st A b bt st A' :=
-  Kp.slots (A := A) (b := b) hc.wf hc.rc hc.nx (fun k hk (hj : b ≤ k) => ⟨hc.hOut k hk (.inr (by omega)), hc.pOut k hk (.inr (by omega))⟩) bt
+  Kp.slots (A := A) (b := b) hc.wf hc.rc hc.nx (fun k hk (hj : b ≤ k) => ⟨hc.hOut k hk (.inr (by lia)), hc.pOut k hk (.inr (by lia))⟩) bt
 
 end Kp
 
@@ -191,16 +191,16 @@ section Terms
 variable {env : Env} {eager : Bool} {d r : Nat} {cc : Bool} {X0 : Expr} {st st' : Store} {A A' : Area} {mode b n m : Nat} {X X' : Expr}
 
 theorem ArgsR.le {Gd : Nat → Expr → Prop} {Lv : Store → Handle → Expr → Expr → Prop} {lo bt hi sb a : Nat} {S : List Expr}
-    (h : ArgsR Gd Lv st A lo bt hi sb a S) : a ≤ sb := by have := h.slots.1; omega
+    (h : ArgsR Gd Lv st A lo bt hi sb a S) : a ≤ sb := by have := h.slots.1; lia
 
-theorem placeLo_le {m m' : Nat} (h : m ≤ m') : placeLo m ≤ placeLo m' := by unfold placeLo; split <;> split <;> omega
+theorem placeLo_le {m m' : Nat} (h : m ≤ m') : placeLo m ≤ placeLo m' := by unfold placeLo; split <;> split <;> lia
 
 theorem Prog.less {m' : Nat} (h : Prog env eager d r cc X0 st A mode b n m X) (hm : m' ≤ m) : Prog env eager d r cc X0 st A mode b n m' X := by
   induction h with
-  | whnf h0 h1 h2 h3 => exact .whnf h0 h1 (by omega) (by omega)
-  | core h0 h1 h2 => exact .core h0 h1 (by omega)
+  | whnf h0 h1 h2 h3 => exact .whnf h0 h1 (by lia) (by lia)
+  | core h0 h1 h2 => exact .core h0 h1 (by lia)
   | frame h1 h2 h3 h4 h4' h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 h16 _ ih =>
-    exact .frame h1 h2 h3 h4 h4' h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 (by omega) (ih hm)
+    exact .frame h1 h2 h3 h4 h4' h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 (by lia) (ih hm)
 
 /-- The bound of the slots may fall. -/
 theorem Prog.bound {b' : Nat} (h : Prog env eager d r cc X0 st A mode b n m X) (hb : b' ≤ b) : Prog env eager d r cc X0 st A mode b' n m X := by
@@ -219,7 +219,7 @@ theorem Prog.up (h : Prog env eager d r cc X0 st A mode b n m X) (hu : Up .verif
   | whnf h0 h1 h2 h3 => exact .whnf h0 (by simpa using hu.loop.trans h1) h2 h3
   | core h0 h1 h2 => exact .core h0 (fun j' W h => h1 j' W (h.up hu)) h2
   | frame h1 h2 h3 h4 h4' h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 h16 h17 =>
-    have hc : cM mode = false := by unfold cM; exact decide_eq_false (by omega)
+    have hc : cM mode = false := by unfold cM; exact decide_eq_false (by lia)
     rw [hc] at hu
     exact .frame h1 h2 h3 h4 h4' h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 (by simpa using hu.loop.trans h15) h16 h17
 
@@ -230,26 +230,26 @@ theorem Prog.step {s s' : TState} (h : Prog env eager d r cc X0 st A mode b n m 
 theorem Prog.round (h : Prog env eager d r cc X0 st A mode b n (m + 1) X) (h1 : mode ≠ 1) (hu : LUp .verified eager env d 1 X' X) :
     Prog env eager d r cc X0 st A mode b n m X' := by
   cases h with
-  | whnf h0 g1 g2 g3 => exact .whnf h0 (hu.trans g1) (by omega) (by omega)
+  | whnf h0 g1 g2 g3 => exact .whnf h0 (hu.trans g1) (by lia) (by lia)
   | core h0 g1 g2 => exact absurd rfl h1
   | frame g1 g2 g3 g4 g4' g5 g6 g7 g8 g9 g10 g11 g12 g13 g14 g15 g16 g17 =>
-    exact .frame g1 g2 g3 g4 g4' g5 g6 g7 g8 g9 g10 g11 g12 g13 g14 (hu.trans g15) (by omega) (g17.less (Nat.le_succ m))
+    exact .frame g1 g2 g3 g4 g4' g5 g6 g7 g8 g9 g10 g11 g12 g13 g14 (hu.trans g15) (by lia) (g17.less (Nat.le_succ m))
 
 /-- **`j` rounds of the loop at once**, paid by as many. -/
 theorem Prog.rounds {j : Nat} (h : Prog env eager d r cc X0 st A mode b n (m + j) X) (h1 : mode ≠ 1) (hu : LUp .verified eager env d j X' X) :
     Prog env eager d r cc X0 st A mode b n m X' := by
   cases h with
-  | whnf h0 g1 g2 g3 => exact .whnf h0 (hu.trans g1) (by omega) (by omega)
+  | whnf h0 g1 g2 g3 => exact .whnf h0 (hu.trans g1) (by lia) (by lia)
   | core h0 g1 g2 => exact absurd rfl h1
   | frame g1 g2 g3 g4 g4' g5 g6 g7 g8 g9 g10 g11 g12 g13 g14 g15 g16 g17 =>
-    exact .frame g1 g2 g3 g4 g4' g5 g6 g7 g8 g9 g10 g11 g12 g13 g14 (hu.trans g15) (by omega) (g17.less (Nat.le_add_right m j))
+    exact .frame g1 g2 g3 g4 g4' g5 g6 g7 g8 g9 g10 g11 g12 g13 g14 (hu.trans g15) (by lia) (g17.less (Nat.le_add_right m j))
 
 /-- **An unfolding in `whnf_core`'s mode.** -/
 theorem Prog.chain (h : Prog env eager d r cc X0 st A 1 b n (m + 8) X)
     (hu : ∀ j' W, CoreChain .verified eager env true d (Above env r) j' X' W → CoreChain .verified eager env true d (Above env r) (j' + 1) X W) :
     Prog env eager d r cc X0 st A 1 b n m X' := by
   cases h with
-  | core h0 g1 g2 => exact .core h0 (fun j' W h => by have := g1 _ _ (hu j' W h); rwa [Nat.add_assoc] at this) (by omega)
+  | core h0 g1 g2 => exact .core h0 (fun j' W h => by have := g1 _ _ (hu j' W h); rwa [Nat.add_assoc] at this) (by lia)
   | frame g1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ => exact absurd g1 (Nat.lt_irrefl _)
 
 /-- **What the words say of the frames stays.** -/
@@ -262,18 +262,18 @@ theorem Prog.keep {b₀ : Nat} (h : Prog env eager d r cc X0 st A mode b n m X) 
     have hR := relOK_link env d
     have hx := k.ext
     have hle := h12.le
-    have hw : ∀ k, k < 4 → A'.r o k = A.r o k := fun q hq => k.low o q h2 (by unfold placeLo; split <;> omega) hq
-    have eK : A'.fK o = A.fK o := hw 1 (by omega)
-    have eM : A'.fMode o = A.fMode o := hw 0 (by omega)
+    have hw : ∀ k, k < 4 → A'.r o k = A.r o k := fun q hq => k.low o q h2 (by unfold placeLo; split <;> lia) hq
+    have eK : A'.fK o = A.fK o := hw 1 (by lia)
+    have eM : A'.fMode o = A.fMode o := hw 0 (by lia)
     have hma := k.made h2
     have hK := lbr_ext hx h4
     refine .frame (Xs := Xs) h1 hma (by rw [eK]; exact viewE_grow hx h3) (by rw [eK]; exact decodeE_ext hx h4) (by rw [eK, hK]; exact h4') (decodeN_ext hx h5)
       (decodeE_ext hx h6) h7
-      (by rw [hw 2 (by omega)]; exact h8) (by rw [hw 3 (by omega)]; exact h9) h10 h11 ?_ (by rw [eM]; exact h13) (by rw [eM]; exact h14) h15 h16 ?_
+      (by rw [hw 2 (by lia)]; exact h8) (by rw [hw 3 (by lia)]; exact h9) h10 h11 ?_ (by rw [eM]; exact h13) (by rw [eM]; exact h14) h15 h16 ?_
     · rw [eM]
-      exact k.args (by omega) (by omega) h12
+      exact k.args (by lia) (by lia) h12
     · rw [eM]
-      exact ih (k.mono (Nat.le_refl _) (placeLo_le (Nat.le_of_lt h13))) (by omega)
+      exact ih (k.mono (Nat.le_refl _) (placeLo_le (Nat.le_of_lt h13))) (by lia)
 
 theorem HeadAt.keep {s : MS} {lo b₀ : Nat} {L : Handle} (h : HeadAt env d st lo L s X) (k : Kp env d st s.A b₀ (placeLo s.mode) st' A') (hlo : b₀ ≤ lo)
     (ha : b₀ ≤ s.a) : HeadAt env d st' lo L { s with A := A' } X := by
@@ -294,7 +294,7 @@ theorem whnf_of_lup {env : Env} {eager : Bool} {d k : Nat} {X X0 V : Expr} (h : 
   rw [whnf_unfold]
   show whnfLoop (pureFns .verified eager env) env d whnfLoopFuel X0 = _
   have := (h (whnfLoopFuel - k - 1 + 1) V).mp (hW _)
-  rwa [show whnfLoopFuel - k - 1 + 1 + k = whnfLoopFuel by omega] at this
+  rwa [show whnfLoopFuel - k - 1 + 1 + k = whnfLoopFuel by lia] at this
 
 /-! ## What holds at a label -/
 
@@ -315,7 +315,7 @@ structure LkP where
 and for a form that is met when no step is left (`HandAt`). -/
 def MS.paid (s : MS) : Nat := 8 * s.c + s.u + 9
 
-theorem paid_pos (s : MS) : 0 < s.paid := by unfold MS.paid; omega
+theorem paid_pos (s : MS) : 0 < s.paid := by unfold MS.paid; lia
 
 /-! ## What waits at a frame -/
 
@@ -346,8 +346,8 @@ theorem Prog.pop {w : WmP} {q : LkP} {st : Store} {s : MS} {X : Expr} (h : Prog 
   generalize hp : s.paid = m at h
   generalize hn : s.n = n at h
   cases h with
-  | whnf => exact absurd h1 (by omega)
-  | core => exact absurd h1 (by omega)
+  | whnf => exact absurd h1 (by lia)
+  | core => exact absurd h1 (by lia)
   | @frame _ _ _ _ k S x i SN Sx af sbf Xs _ g1 g2 g3 g4 g4' g5 g6 g7 g8 g9 g10 g11 g12 g13 g14 g15 g16 g17 =>
     subst hm; subst hb; subst hp; subst hn
     have ea : s.A.fA s.mode = af := by unfold Area.fA; rw [g8, Area.ix_off]
@@ -357,7 +357,7 @@ theorem Prog.pop {w : WmP} {q : LkP} {st : Store} {s : MS} {X : Expr} (h : Prog 
 
 theorem whnf_of_ends {P env : Env} (henv : EnvWF env) {eager : Bool} {st : Store} {d k : Nat} {X X0 V : Expr} (hw : X0.WScoped d) (h : LUp .verified eager env d k X X0)
     (hk : k < ownRounds) (hW : Ends .verified eager env d X V) : ConLeche.whnf .verified eager env d X0 = .ok V ∧ SlotCount P env eager st .whnf X0 :=
-  whnf_of_own henv hw (n := 0 + 1 + k) (by omega) ((h (0 + 1) V).mp (hW 0))
+  whnf_of_own henv hw (n := 0 + 1 + k) (by lia) ((h (0 + 1) V).mp (hW 0))
 
 /-- **The run has come to its end `X`**: con-leche's head normal form of the start, or of the structure that a frame waits for, and the start is counted; in `whnf_core`'s
 mode the end of the chain. -/
@@ -430,7 +430,7 @@ theorem HandAt.last {w : WmP} {q : LkP} {st : Store} {s : MS} {X : Expr} (h : Ha
     Prog q.env w.eager w.d w.rank q.cc q.X0 st s.A s.mode s.sb s.n 0 X := by
   rcases h with h | ⟨-, X', j, h2, h3, h4⟩
   · exact h.less (Nat.zero_le _)
-  · exact (h4.less (m' := 0 + j) (by unfold hotRounds at h2; unfold MS.paid; omega)).rounds h1 h3
+  · exact (h4.less (m' := 0 + j) (by unfold hotRounds at h2; unfold MS.paid; lia)).rounds h1 h3
 
 /-- **The end of a run, from what it is for its start.** -/
 theorem Ended.of_fin {w : WmP} {q : LkP} {st : Store} {s : MS} {X : Expr} (henv : EnvWF q.env) (hx : q.cc = false → q.X0.WScoped w.d)
@@ -438,26 +438,26 @@ theorem Ended.of_fin {w : WmP} {q : LkP} {st : Store} {s : MS} {X : Expr} (henv 
   have hpos := paid_pos s
   unfold Fin at hE
   rcases Nat.lt_trichotomy s.mode 1 with h | h | h
-  · have h0 : s.mode = 0 := by omega
+  · have h0 : s.mode = 0 := by lia
     rw [h0] at hP hE
     cases hP with
     | whnf g0 g1 g2 g3 =>
-      obtain ⟨e1, e2⟩ := whnf_of_ends (P := q.P) (st := st) henv (hx g0) g1 (by omega) (by simpa using hE)
+      obtain ⟨e1, e2⟩ := whnf_of_ends (P := q.P) (st := st) henv (hx g0) g1 (by lia) (by simpa using hE)
       exact .inl ⟨h0, g0, e1, e2⟩
-    | frame h1 => exact absurd h1 (by omega)
+    | frame h1 => exact absurd h1 (by lia)
   · rw [h] at hP hE
     exact .inr (.inl ⟨h, hP, by simpa using hE⟩)
   · obtain ⟨S, x, i, SN, Sx, Xs, k, hp⟩ := hP.pop h
-    rw [ite_eq_right (by omega)] at hE
+    rw [ite_eq_right (by lia)] at hE
     have hh : hitRounds < ownRounds := by rw [ConLecheX86.Link.RoundBudget.ownRounds_eq]; unfold hitRounds; decide
-    obtain ⟨e1, e2⟩ := whnf_of_ends (P := q.P) (st := st) henv hp.good.1.scope hp.run (by have := hp.cnt; omega) hE
+    obtain ⟨e1, e2⟩ := whnf_of_ends (P := q.P) (st := st) henv hp.good.1.scope hp.run (by have := hp.cnt; lia) hE
     exact .inr (.inr ⟨h, S, x, i, SN, Sx, Xs, hp.toWait, e1, e2⟩)
 
 theorem Ended.frame {w : WmP} {q : LkP} {st : Store} {s : MS} {X : Expr} (h : Ended w q st s X) (h1 : 1 < s.mode) :
     ∃ S x i SN Sx Xs, Wait w q st s S x i SN Sx Xs ∧ ConLeche.whnf .verified w.eager q.env w.d Sx = .ok X ∧ SlotCount q.P q.env w.eager st .whnf Sx := by
   rcases h with ⟨h, _⟩ | ⟨h, _⟩ | ⟨_, h⟩
-  · exact absurd h1 (by omega)
-  · exact absurd h1 (by omega)
+  · exact absurd h1 (by lia)
+  · exact absurd h1 (by lia)
   · exact h
 
 /-- What a put of a count asks stays when the store grows. -/
@@ -620,6 +620,9 @@ theorem Lk.tk {l : Lab} {s : MS} (h : Lk w q l s σ) : Lk w q l s (tkS σ) where
   x0 := h.x0
   first := by rw [tkS_store]; exact h.first
   at' := by rw [tkS_store]; exact h.at'
+
+theorem Goes.runAsked {α : Type} {c : RM α} {f : α → RM Next} {a : α} (h : c σ = .ok (a, σ.asked)) (hf : Goes w q σ.asked (f a)) : Goes w q σ (c >>= f) := fun l s σ' hr => by
+  rw [runBind h] at hr; exact hf l s σ' hr
 
 theorem Goes.give {f : Unit → RM Next} (hf : Goes w q (gvS σ) (f ())) : Goes w q σ (giveM >>= f) := fun l s σ' h => hf l s σ' h
 theorem Goes.take {f : Unit → RM Next} (hf : Goes w q (tkS σ) (f ())) : Goes w q σ (takeM >>= f) := fun l s σ' h => hf l s σ' h

@@ -109,11 +109,8 @@ private theorem fl_constTy :
 private theorem fl_constVal :
     (flushZeroSt K st' σ).constVal = σ.constVal.keep (fun a b => K a && K b) := rfl
 private theorem fl_ruleC : (flushZeroSt K st' σ).ruleC = ∅ := rfl
+private theorem fl_spareC : (flushZeroSt K st' σ).spareC = ∅ := rfl
 private theorem fl_loc : (flushZeroSt K st' σ).loc = ∅ := rfl
-
-private theorem ruleBody_none_of_empty {σ' : RState} (hc : σ'.ruleC = ∅)
-    (key : Handle × Handle × Handle) : σ'.ruleBody.get? key = none := by
-  simp [RState.ruleBody, hc]
 
 end Fields
 
@@ -137,12 +134,12 @@ private theorem fl_live {M : LMap} {fe : EnvV} {k : KeptW} {σ : RState} {st' : 
       simp only [Bool.and_eq_true] at hp
       exact liveE_of_node (hnode v hp.1.2) (h.live.1 false .whnfCore key v h0)
     · exact absurd (show (none : Option Handle) = some v from hv) (by simp)
-    · exact absurd (show (∅ : Std.HashMap Handle XRec)[key]?.bind (·.whnfP) = some v from hv) (by simp)
+    · exact absurd (show ((∅ : Std.HashMap Handle XRec)[key]?.bind (·.whnfP)).or ((FormSets.look {} key).bind fun w => ({ whnfP := some w } : XRec).whnfP) = some v from hv) (by simp [FormSets.look_empty])
     · obtain ⟨h0, hp⟩ :=
         Memo.get?_keep (show (σ.t1.keep fun a b => K a && K b && !σ.store.smallAt a).get? key = some v from hv)
       simp only [Bool.and_eq_true] at hp
       exact liveE_of_node (hnode v hp.1.2) (h.live.1 false .infer key v h0)
-    · exact absurd (show (∅ : Std.HashMap Handle XRec)[key]?.bind (·.inferIOP) = some v from hv) (by simp)
+    · exact absurd (show ((∅ : Std.HashMap Handle XRec)[key]?.bind (·.inferIOP)).or ((FormSets.look {} key).bind fun w => ({ whnfP := some w } : XRec).inferIOP) = some v from hv) (by simp [FormSets.look_empty])
   · cases sl
     · exact absurd (show (∅ : Std.HashMap Handle XRec)[key]?.bind (·.whnfCoreE) = some v from hv) (by simp)
     · exact absurd (show (none : Option Handle) = some v from hv) (by simp)
@@ -165,7 +162,7 @@ theorem keptMore_flushRen {M : LMap} {fe : EnvV} {k : KeptW} {σ : RState} {st' 
     (hnil : ∀ nil : Handle, σ.store.node? nil = some (.ls []) → K nil = true)
     (hmem : ConLecheX86.F2.Prove.Kept.MemoTable.KeptTblOK { fe with base := fe.base.mapH ρ } (flushZeroSt K st' σ) m) :
     KeptMore M { fe with base := fe.base.mapH ρ } { k with mem := m } (flushZeroSt K st' σ) where
-  live := ⟨fl_live h hnode, .none fun p => by simp [RState.getW, flushZeroSt, RState.flushT2]⟩
+  live := ⟨fl_live h hnode, .none fun p => by simp [RState.getW, RState.xGet, FormSets.look_empty, flushZeroSt, RState.flushT2]⟩
   wfit := h.wfit
   lsBack u v hv := by
     rw [fl_lsimp] at hv
@@ -182,9 +179,7 @@ theorem keptMore_flushRen {M : LMap} {fe : EnvV} {k : KeptW} {σ : RState} {st' 
     · obtain ⟨h0, hp⟩ := ConLecheX86.Model.Memo.get?_keep hv
       simp only [Bool.and_eq_true] at hp
       exact liveE_of_node (hnode v hp.2) (h.liveT89 g v (Or.inr h0))
-  liveRB key v hv := by
-    rw [ruleBody_none_of_empty (fl_ruleC K st' σ) key] at hv
-    exact absurd hv (by simp)
+  liveRB _ _ hv := absurd hv (RState.no_rule (fl_ruleC K st' σ) (fl_spareC K st' σ))
   maxNat := h.maxNat
   limbLen := h.limbLen
   bools := by

@@ -11,7 +11,6 @@ import ConLecheX86Text.F11IotaRead1
 import ConLecheX86Text.F11Nest1
 import ConLecheX86Text.F11Stream1
 import ConLecheX86Text.F1Ind
-import ConLecheX86Text.F8BMemo1
 import ConLecheX86Text.F9A2
 import ConLecheX86Text.F9Decl2
 import ConLecheX86Text.F9PinsC1
@@ -79,9 +78,6 @@ theorem F1Ind_pv_nparams_c3 : ConLecheX86.Text.Checker5.fn.pv_nparams = ConLeche
 
 set_option maxRecDepth 1000000 in
 theorem F1Ind_pv_unsafe_c3 : ConLecheX86.Text.Checker5.fn.pv_unsafe = ConLecheX86.Text.F1Ind.fn.pv_unsafe := rfl
-
-set_option maxRecDepth 1000000 in
-theorem F8BMemo1_rule_get_c3 : ConLecheX86.Text.Checker5.fn.rule_get = ConLecheX86.Text.F8BMemo1.fn.rule_get := rfl
 
 set_option maxRecDepth 1000000 in
 theorem F9A2_basis_names_ok_c3 : ConLecheX86.Text.Checker5.fn.basis_names_ok = ConLecheX86.Text.F9A2.fn.basis_names_ok := rfl

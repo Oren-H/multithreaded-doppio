@@ -28,13 +28,13 @@ theorem keySegs_le [XHost] : ∀ (kw : List (BitVec 64)) (ks : List ClassKey) (q
   | [], [], _, _, _, _, hh => by
       rw [segs_nil] at hh
       exact Nat.le_of_eq (congrArg BitVec.toNat hh.2)
-  | [], _ :: _, _, _, _, h, _ => by simp only [List.length_cons, List.length_nil] at h; omega
-  | _ :: _, [], _, _, _, h, _ => by simp only [List.length_cons, List.length_nil] at h; omega
-  | [_], _ :: _, _, _, _, h, _ => by simp only [List.length_cons, List.length_nil] at h; omega
-  | [_, _], _ :: _, _, _, _, h, _ => by simp only [List.length_cons, List.length_nil] at h; omega
+  | [], _ :: _, _, _, _, h, _ => by simp only [List.length_cons, List.length_nil] at h; lia
+  | _ :: _, [], _, _, _, h, _ => by simp only [List.length_cons, List.length_nil] at h; lia
+  | [_], _ :: _, _, _, _, h, _ => by simp only [List.length_cons, List.length_nil] at h; lia
+  | [_, _], _ :: _, _, _, _, h, _ => by simp only [List.length_cons, List.length_nil] at h; lia
   | w :: a :: n :: kw, k :: ks, q, q', h, hlen, hh => by
       have h' : kw.length = 3 * ks.length := by
-        simp only [List.length_cons] at hlen; omega
+        simp only [List.length_cons] at hlen; lia
       rw [SlotAux.keySegs_cons] at hh
       obtain ⟨q2, hh⟩ := hh
       dsimp only at hh
@@ -46,7 +46,7 @@ theorem keySegs_le [XHost] : ∀ (kw : List (BitVec 64)) (ks : List ClassKey) (q
       have htail := keySegs_le kw ks q2 q' h3 h' hh
       have hf1 := hfact.1
       have hf2 := hfact.2.1
-      omega
+      lia
 
 /-- **`dsFacts` off the segments** (before the split, which is where the region stands when it has to supply
 the hypothesis). -/
@@ -56,16 +56,16 @@ theorem keySegs_dsFacts [XHost] : ∀ (kw : List (BitVec 64)) (ks : List ClassKe
       base.toNat ≤ q.toNat → q'.toNat - base.toNat ≤ N → SlotAux.dsFacts kw ks
   | [], [], _, _, _, _, _, _, _, _, _, _ => trivial
   | [], _ :: _, _, _, _, _, _, h, _, _, _, _ => by
-      simp only [List.length_cons, List.length_nil] at h; omega
+      simp only [List.length_cons, List.length_nil] at h; lia
   | _ :: _, [], _, _, _, _, _, h, _, _, _, _ => by
-      simp only [List.length_cons, List.length_nil] at h; omega
+      simp only [List.length_cons, List.length_nil] at h; lia
   | [_], _ :: _, _, _, _, _, _, h, _, _, _, _ => by
-      simp only [List.length_cons, List.length_nil] at h; omega
+      simp only [List.length_cons, List.length_nil] at h; lia
   | [_, _], _ :: _, _, _, _, _, _, h, _, _, _, _ => by
-      simp only [List.length_cons, List.length_nil] at h; omega
+      simp only [List.length_cons, List.length_nil] at h; lia
   | w :: a :: n :: kw, k :: ks, q, q', base, N, h, hlen, hh, hwr, hbase, hN => by
       have h' : kw.length = 3 * ks.length := by
-        simp only [List.length_cons] at hlen; omega
+        simp only [List.length_cons] at hlen; lia
       rw [SlotAux.keySegs_cons] at hh
       obtain ⟨q2, hh⟩ := hh
       dsimp only at hh
@@ -83,10 +83,10 @@ theorem keySegs_dsFacts [XHost] : ∀ (kw : List (BitVec 64)) (ks : List ClassKe
       · have hab : (a - base).toNat = a.toNat - base.toNat := by
           rw [BitVec.toNat_sub]
           have := base.isLt; have := a.isLt
-          omega
+          lia
         rw [hab]
-        omega
-      · exact keySegs_dsFacts kw ks q2 q' base N h3 h' hh hwr (by omega) hN
+        lia
+      · exact keySegs_dsFacts kw ks q2 q' base N h3 h' hh hwr (by lia) hN
 
 /-- **The region's form of it**: the room's permission as `IbRoomAcc` states it
 (`WrOK a.rt (a.rl.toNat - a.rt.toNat)`), the segments inside the room. -/
@@ -94,7 +94,7 @@ theorem keySegs_dsFacts_room [XHost] (kw : List (BitVec 64)) (ks : List ClassKey
     (q q' rt rl : BitVec 64) (h : Heap) (hlen : kw.length = 3 * ks.length)
     (hh : (keySegs kw ks q q').holds h) (hwr : WrOK rt (rl.toNat - rt.toNat))
     (hq : rt.toNat ≤ q.toNat) (hq' : q'.toNat ≤ rl.toNat) : SlotAux.dsFacts kw ks :=
-  keySegs_dsFacts kw ks q q' rt (rl.toNat - rt.toNat) h hlen hh hwr hq (by omega)
+  keySegs_dsFacts kw ks q q' rt (rl.toNat - rt.toNat) h hlen hh hwr hq (by lia)
 
 /-! ## The call rule's `hl` -/
 

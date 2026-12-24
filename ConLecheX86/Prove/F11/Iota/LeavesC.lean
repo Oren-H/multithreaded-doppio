@@ -91,10 +91,10 @@ theorem csEndOf_le_csEndN (p : BlockShape) (mw : List (BitVec 64)) :
     simp only [csEndN]
     by_cases ht : t < n
     · have := csEndOf_le_csEndN p mw n t ht
-      omega
-    · have e : t = n := by omega
+      lia
+    · have e : t = n := by lia
       subst e
-      omega
+      lia
 
 theorem csEndN_attained (p : BlockShape) (mw : List (BitVec 64)) :
     ∀ n, csEndN p mw n = 0 ∨ ∃ t, t < n ∧ csEndN p mw n = csEndOf p mw t
@@ -102,10 +102,10 @@ theorem csEndN_attained (p : BlockShape) (mw : List (BitVec 64)) :
   | n + 1 => by
     simp only [csEndN]
     rcases csEndN_attained p mw n with h | ⟨t, ht, he⟩
-    · exact Or.inr ⟨n, by omega, by omega⟩
+    · exact Or.inr ⟨n, by lia, by lia⟩
     · by_cases hle : csEndN p mw n ≤ csEndOf p mw n
-      · exact Or.inr ⟨n, by omega, by omega⟩
-      · exact Or.inr ⟨t, by omega, by omega⟩
+      · exact Or.inr ⟨n, by lia, by lia⟩
+      · exact Or.inr ⟨t, by lia, by lia⟩
 
 /-- Every addressed end is at most `csEnd`. -/
 theorem csEndOf_le_csEnd {p : BlockShape} {mw : List (BitVec 64)} {t : Nat} (ht : t < p.members.length) :
@@ -121,12 +121,12 @@ theorem three_csEnd_le {p : BlockShape} {mw : List (BitVec 64)} {L : Nat}
   show 3 * csEndN p mw p.members.length ≤ L
   rcases csEndN_attained p mw p.members.length with h | ⟨t, ht, he⟩
   · rw [h]
-    omega
+    lia
   · rw [he]
     by_cases hz : (p.members[t]).ctors.length = 0
     · unfold csEndOf
       rw [dif_pos ht, if_pos hz]
-      omega
+      lia
     · rw [csEndOf_eq ht hz]
       exact hb t ht hz
 
@@ -134,8 +134,8 @@ theorem three_csEnd_le {p : BlockShape} {mw : List (BitVec 64)} {L : Nat}
 theorem three_csEnd_le_of_flView {p : BlockShape} {hdr mw cw : List (BitVec 64)} (h : FlView p hdr mw cw) :
     3 * csEnd p mw ≤ cw.length :=
   three_csEnd_le fun t ht hne => by
-    have := (h.nf t ht ((p.members[t]).ctors.length - 1) (by omega)).1
-    omega
+    have := (h.nf t ht ((p.members[t]).ctors.length - 1) (by lia)).1
+    lia
 
 /-- **`FlView` survives the cut to the addressed entries**: every CS index it reads is below `3 * csEnd`. -/
 theorem flView_take {p : BlockShape} {hdr mw cw : List (BitVec 64)} (h : FlView p hdr mw cw) :
@@ -143,12 +143,12 @@ theorem flView_take {p : BlockShape} {hdr mw cw : List (BitVec 64)} (h : FlView 
   refine ⟨h.hlen, h.k, h.large, h.isProp, h.hasFlags, h.nidx, h.nctors, h.flags, ?_⟩
   intro t ht j hj
   have hle := csEndOf_le_csEnd (mw := mw) ht
-  have heq := csEndOf_eq (mw := mw) ht (by omega)
+  have heq := csEndOf_eq (mw := mw) ht (by lia)
   have hL := three_csEnd_le_of_flView h
-  have hlt : 3 * ((msCtor0 mw t).toNat + j) + 3 ≤ 3 * csEnd p mw := by omega
-  refine ⟨by rw [List.length_take]; omega, ?_⟩
+  have hlt : 3 * ((msCtor0 mw t).toNat + j) + 3 ≤ 3 * csEnd p mw := by lia
+  refine ⟨by rw [List.length_take]; lia, ?_⟩
   have hk : (cw.take (3 * csEnd p mw))[3 * ((msCtor0 mw t).toNat + j) + 1]? =
-      cw[3 * ((msCtor0 mw t).toNat + j) + 1]? := List.getElem?_take_of_lt (by omega)
+      cw[3 * ((msCtor0 mw t).toNat + j) + 1]? := List.getElem?_take_of_lt (by lia)
   rw [← (h.nf t ht j hj).2]
   simp only [lo32, List.getD_eq_getElem?_getD, hk]
 
@@ -158,7 +158,7 @@ theorem flTight_take {p : BlockShape} {hdr mw cw : List (BitVec 64)} (h : FlView
   have := three_csEnd_le_of_flView h
   show (cw.take (3 * csEnd p mw)).length = 3 * csEnd p mw
   rw [List.length_take]
-  omega
+  lia
 
 variable [XHost]
 

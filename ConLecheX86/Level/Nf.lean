@@ -129,8 +129,8 @@ def side (a c : Level) : Level × Level := if isMax c then (a, c) else if isMax 
 theorem side_lt (a c : Level) : sizeOf (side a c).2 < sizeOf (Level.max a c) := by
   unfold side
   split
-  · simp only [Level.max.sizeOf_spec]; omega
-  · split <;> (simp only [Level.max.sizeOf_spec]; omega)
+  · simp only [Level.max.sizeOf_spec]; lia
+  · split <;> (simp only [Level.max.sizeOf_spec]; lia)
 
 /-- **`lvl_nf_have`**: a list that stands already. -/
 def St.have (σ : St) : Level → Option (List Piece)

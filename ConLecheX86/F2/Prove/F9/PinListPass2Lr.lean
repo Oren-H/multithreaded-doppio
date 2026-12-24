@@ -41,7 +41,7 @@ theorem lr_slots {x : LArgs} {t s : MachineData} (h : Facts2 x t s) {i : Nat} (h
     recBase (x.r0 + i) + 9 < x.hs.length ∧
       ∀ q, q < nRv x i → recBase (x.r0 + i) + 10 + 8 * q < x.hs.length := by
   have hlp : x.pins.length = x.n := recsG_length h.recs
-  have hip : i < x.pins.length := by omega
+  have hip : i < x.pins.length := by lia
   have hg : recG gH (recBase (x.r0 + i)) = some x.pins[i] :=
     recsG_get h.recs (List.getElem?_eq_getElem hip)
   have hpi : PinAt x.st x.hs (recBase (x.r0 + i)) x.pins[i] := pinAt_of h.pins hg
@@ -51,9 +51,9 @@ theorem lr_slots {x : LArgs} {t s : MachineData} (h : Facts2 x t s) {i : Nat} (h
   have h1 := h.pass1
   rw [e1] at h1
   simp only [Bool.and_eq_true, beq_iff_eq, all_range_iff] at h1
-  have hTle : nTv x ≤ ntcv x := by simp only [nTv, ntcv]; omega
+  have hTle : nTv x ≤ ntcv x := by simp only [nTv, ntcv]; lia
   have hcls : clsOf (nTv x) (ntcv x) i = 3 := by
-    simp only [clsOf, show ¬ i < nTv x by omega, show ¬ i < ntcv x by omega, ↓reduceIte]
+    simp only [clsOf, show ¬ i < nTv x by lia, show ¬ i < ntcv x by lia, ↓reduceIte]
   have hk3 : kindCode x.pins[i] = 3 := by
     rw [← hpi.kind, ← (memberOkM_true (h1.2 i hi)).1]; exact hcls
   have hhs : x.hs.length = cBIH := h.pins.1
@@ -69,7 +69,7 @@ theorem lr_slots {x : LArgs} {t s : MachineData} (h : Facts2 x t s) {i : Nat} (h
   refine ⟨by rw [hhs]; exact ConLecheX86.Prove.F9.PinList.lr_gR_lt hgr, fun q hq => ?_⟩
   rw [hhs]
   have hnr : nRv x i = rules.length := h9
-  exact ConLecheX86.Prove.F9.PinList.lr_ruleG_lt (hru q (by omega))
+  exact ConLecheX86.Prove.F9.PinList.lr_ruleG_lt (hru q (by lia))
 
 /-- **Member `i`'s four words are inside BLOCK** (the block view's `top`, which is inside the word list). -/
 theorem lr_memb_lt {x : LArgs} {t s : MachineData} (h : Facts2 x t s) {i : Nat} (hi : i < x.n) :
@@ -77,21 +77,21 @@ theorem lr_memb_lt {x : LArgs} {t s : MachineData} (h : Facts2 x t s) {i : Nat} 
   obtain ⟨nT, nC, nR, hT, hC, hR, hlen, hhdr, hkind, htop, hms⟩ := h.blockAt
   have eTC : ntcv x = nT + nC := by
     show cntT (hdrW x.d.bw x.o) + cntC (hdrW x.d.bw x.o) = nT + nC
-    unfold cntT cntC hdrW; rw [hhdr]; omega
+    unfold cntT cntC hdrW; rw [hhdr]; lia
   have eR : cntR (hw x) = nR := by
     show cntR (hdrW x.d.bw x.o) = nR
-    unfold cntR hdrW; rw [hhdr]; omega
+    unfold cntR hdrW; rw [hhdr]; lia
   have hcnt := h.cnt
-  have hil : i < x.block.length := by omega
+  have hil : i < x.block.length := by lia
   have hmw : memb x i = x.o + 1 + membersWords (x.block.take i) := by
     show memW x.d.bw x.o (ntcv x) i = _
     rw [eTC]
-    exact memW_eq (by omega) hms (fun q hq => hkind q hq) i (by omega)
+    exact memW_eq (by lia) hms (fun q hq => hkind q hq) i (by lia)
   have h1 := membersWords_take_succ (ms := x.block) (i := i) hil
   have h2 := BlkMember.membersWords_take_le x.block (i + 1)
   have h3 := BlkMember.ciWords_ge x.block[i]
   have h4 := h.tle
-  omega
+  lia
 
 /-! ## The addresses -/
 

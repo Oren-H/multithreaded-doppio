@@ -125,19 +125,19 @@ theorem Prove.Kept.T12Rel.putT1U (hr : ConLecheX86.F2.Prove.Kept.T12Rel L2 s us 
     { t1 := ?_, t2 := ?_, side1 := ?_, side2 := hr.side2, cnt1 := ?_, cnt2 := ?_, lim1 := hr.lim1,
       lim2 := hr.lim2, t1dom := ?_, t2dom := hr.t2dom, t1ok := hr.t1ok, sh2 := hr.sh2
       pl := ConLecheX86.F2.Prove.Kept.pl_congr hr.pl rfl fun x hx => ⟨hx, t12_getD_set_ne (by
-        have := t12_even hwf (ConLecheX86.F2.Prove.Kept.isE_of_isFv hx).1 (ConLecheX86.F2.Prove.Kept.isE_of_isFv hx).2; omega)⟩ }
+        have := t12_even hwf (ConLecheX86.F2.Prove.Kept.isE_of_isFv hx).1 (ConLecheX86.F2.Prove.Kept.isE_of_isFv hx).2; lia)⟩ }
   · intro h' hE' hs'
     show (s.t1.put h v).get? h' =
       ConLecheX86.Prove.Kept.dec32 ((us.set (h + 4) (BitVec.ofNat 32 v)).getD (h' + 4) 0#32).toNat
     rw [ConLecheX86.Prove.Kept.M.get?_put]
     by_cases hh : h = h'
     · subst hh; rw [ite_eq_left rfl, t12_getD_set_self hl, t12_dec32_val hv0 hv]
-    · rw [ite_eq_right hh, t12_getD_set_ne (by omega)]; exact hr.t1 h' hE' hs'
+    · rw [ite_eq_right hh, t12_getD_set_ne (by lia)]; exact hr.t1 h' hE' hs'
   · intro h' hE' hs'
     show s.t2.get? h' =
       ConLecheX86.Prove.Kept.dec32 (ConLecheX86.F2.Prove.Kept.w2hi s.store (us.set (h + 4) (BitVec.ofNat 32 v)) h').toNat
     have hev' := t12_even hwf hE' hs'
-    rw [ConLecheX86.F2.Prove.Kept.w2hi_congr (st := s.store) (us := us) rfl (fun _ => t12_getD_set_ne (by omega))]; exact hr.t2 h' hE' hs'
+    rw [ConLecheX86.F2.Prove.Kept.w2hi_congr (st := s.store) (us := us) rfl (fun _ => t12_getD_set_ne (by lia))]; exact hr.t2 h' hE' hs'
   · apply t12_sideView_congr hr.side1
     intro k w hk hsm
     show (s.t1.put h v).get? k = s.t1.get? k
@@ -171,19 +171,19 @@ theorem Prove.Kept.T12Rel.putT2U (hr : ConLecheX86.F2.Prove.Kept.T12Rel L2 s us 
       lim2 := hr.lim2, t1dom := hr.t1dom, t2dom := ?_, t1ok := hr.t1ok, sh2 := hr.sh2
       pl := ConLecheX86.F2.Prove.Kept.pl_congr hr.pl rfl fun x hx => ⟨hx, t12_getD_set_ne (by
         have hne : h ≠ x := by rintro rfl; rw [hfv] at hx; cases hx
-        omega)⟩ }
+        lia)⟩ }
   · intro h' hE' hs'
     show s.t1.get? h' = _
     have hev' := t12_even hwf hE' hs'
     show _ = ConLecheX86.Prove.Kept.dec32 ((us.set (h + 5) (BitVec.ofNat 32 v)).getD (h' + 4) 0#32).toNat
-    rw [t12_getD_set_ne (by omega)]; exact hr.t1 h' hE' hs'
+    rw [t12_getD_set_ne (by lia)]; exact hr.t1 h' hE' hs'
   · intro h' hE' hs'
     show (s.t2.put h v).get? h' =
       ConLecheX86.Prove.Kept.dec32 (ConLecheX86.F2.Prove.Kept.w2hi s.store (us.set (h + 5) (BitVec.ofNat 32 v)) h').toNat
     rw [ConLecheX86.Prove.Kept.M.get?_put]
     by_cases hh : h = h'
     · subst hh; rw [ite_eq_left rfl, ConLecheX86.F2.Prove.Kept.w2hi_of hfv, t12_getD_set_self hl, t12_dec32_val hv0 hv]
-    · rw [ite_eq_right hh, ConLecheX86.F2.Prove.Kept.w2hi_congr (st := s.store) (us := us) rfl (fun _ => t12_getD_set_ne (by omega))]; exact hr.t2 h' hE' hs'
+    · rw [ite_eq_right hh, ConLecheX86.F2.Prove.Kept.w2hi_congr (st := s.store) (us := us) rfl (fun _ => t12_getD_set_ne (by lia))]; exact hr.t2 h' hE' hs'
   · apply t12_sideView_congr hr.side2
     intro k w hk hsm
     show (s.t2.put h v).get? k = s.t2.get? k
@@ -225,7 +225,7 @@ theorem Prove.Kept.T12Rel.putT1M (hr : ConLecheX86.F2.Prove.Kept.T12Rel L2 s us 
 theorem Prove.Kept.T12Rel.putT2M (hr : ConLecheX86.F2.Prove.Kept.T12Rel L2 s us t1m t2m)
     (hE : ConLecheX86.Prove.Kept.IsE s.store h) (hs : s.store.smallAt h = true) {v : Nat} {t2m' : SideImg}
     (hside : SideView s.store (fun k => (s.putURaw2 L2 false .whnfCore h v).t2.get? k) t2m')
-    (hcnt : t2m'.count = (s.putURaw2 L2 false .whnfCore h v).cnt2) (hlim : t2m'.limit = L2.t2) (hsh2 : t2m'.ord = true) :
+    (hcnt : t2m'.count = (s.putURaw2 L2 false .whnfCore h v).cnt2) (hlim : t2m'.limit = L2.t2) (hsh2 : t2m'.ord = some ConLecheX86.Prove.Kept.Path.turn2) :
     ConLecheX86.F2.Prove.Kept.T12Rel L2 (s.putURaw2 L2 false .whnfCore h v) us t1m t2m' := by
   have hc1 := ((RState.count_law L2 s).2.2.1 h v).2
   refine

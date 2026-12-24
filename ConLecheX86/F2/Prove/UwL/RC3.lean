@@ -33,7 +33,7 @@ theorem r_lookh {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (
     obtain ⟨hv, hhv⟩ := Option.isSome_iff_exists.mp hlh
     obtain ⟨htb, -, -, hendb, hb32⟩ := live_facts2 hok hhv
     have hup := Node.units_pos (Node.e hv)
-    have hd0 : s.regs.rax.toBitVec.toNat < g.x.img.us.length := by omega
+    have hd0 : s.regs.rax.toBitVec.toNat < g.x.img.us.length := by lia
     have htb' : fld (hdrAt g.x.img.us s.regs.rax.toBitVec.toNat) 0 8 = tagOf (Node.e hv) := by rw [hax]; exact htb
     rw [memL_eq, ← h15, ← h14]
     xstep 3
@@ -48,30 +48,30 @@ theorem r_lookh {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (
         xcut (.go g lim v args none b i)
         · exact ⟨hB.nextC rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, h10, hAt, hdi, hsi, look_lam hbv hfn hhv⟩
         · rw [memL_eq, ← h15, ← h14]; exact hm
-        all_goals omega
+        all_goals lia
       ·
         rename_i h6
         have hl := headNotlam_of_tag fun e => absurd ((tag8_iff htb' (by decide)).mpr e) (by simpa using h6)
         xcut (.inst g args none b i)
         · exact ⟨v, hB.nextC (look_no (look_nohead hbv hfn hhv hn hl)) ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hAt, hdi, hsi⟩
         · rw [memL_eq, ← h15, ← h14]; exact hm
-        all_goals omega
+        all_goals lia
     ·
       rename_i h4
       obtain ⟨nm, us, rfl⟩ := const_of_tag ((tag8_iff htb' (by decide)).mp h4)
       obtain ⟨⟨vN, hvN⟩, -, hn32, -, hpk⟩ := viewE_const2 hok hhv
       have hn4 := ConLecheX86.F2.Prove.Env.name_word_lt_nat hok hvN
       have hu8 : (Node.e (NodeE.const nm us)).units = 8 := by simp [Node.units, Node.small, Node.words]
-      have hd2 : s.regs.rax.toBitVec.toNat + 2 < g.x.img.us.length := by omega
+      have hd2 : s.regs.rax.toBitVec.toNat + 2 < g.x.img.us.length := by lia
       have hdn : (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rax.toBitVec.toNat + 2) 0#32)).toNat = nm := by rw [hax]; exact name_unit hpk hn32
-      have hdl : (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rax.toBitVec.toNat + 2) 0#32)).toNat + 5 < g.x.img.us.length := by rw [hdn]; omega
-      have hdl4 : (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rax.toBitVec.toNat + 2) 0#32)).toNat + 4 < g.x.img.us.length := by rw [hdn]; omega
+      have hdl : (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rax.toBitVec.toNat + 2) 0#32)).toNat + 5 < g.x.img.us.length := by rw [hdn]; lia
+      have hdl4 : (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rax.toBitVec.toNat + 2) 0#32)).toNat + 4 < g.x.img.us.length := by rw [hdn]; lia
       have henv : ConLecheX86.F2.Prove.Env.EnvRep g.σ.store x.fe g.x.img g.x.env := hB.way.rep.2.2.1.rep
       obtain ⟨hl0, hl1⟩ := link_found henv hvN
       have hSt : RdOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact RdOK.of_wr hacc.1.1
       have hrdEb : RdOK (s.regs.r14.toBitVec + 1248#64) 8 := by
         refine RdOK.within hSt ?_
-        rw [X86WP.bv_add_sub_cancel_left]; simp only [BitVec.toNat_ofNat]; omega
+        rw [X86WP.bv_add_sub_cancel_left]; simp only [BitVec.toNat_ofNat]; lia
       have hrdE : RdOK g.x.env.eb (8 * g.x.env.ews.length) := RdOK.of_wr hacc.2.2.1.1
       have hnum := hL.num hB.way.rep nm vN hvN
       clear hendb hup hu8
@@ -83,7 +83,7 @@ theorem r_lookh {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (
         xcut (.inst g args none b i)
         · exact ⟨v, hB.nextC (look_no hno) ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hAt, hdi, hsi⟩
         · rw [memL_eq, ← h15, ← h14]; exact hm
-        all_goals omega
+        all_goals lia
       · rename_i hnz
         rw [hdn] at hnz
         obtain ⟨c0, hfc, -, hcr⟩ := hl1 (ConLecheX86.F2.Prove.Env.u32_ne_zero hnz)
@@ -103,7 +103,7 @@ theorem r_lookh {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (
           xcut (.go g lim v args none b i)
           · exact ⟨hB.nextC rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, h10, hAt, hdi, hsi, hans⟩
           · rw [memL_eq, ← h15, ← h14]; exact hm
-          all_goals omega
+          all_goals lia
         ·
           rename_i h6 h2
           have hno : lookAns x.fe lim nm (some c0) = false :=
@@ -112,7 +112,7 @@ theorem r_lookh {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (
           xcut (.inst g args none b i)
           · exact ⟨v, hB.nextC (look_no hans) ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hAt, hdi, hsi⟩
           · rw [memL_eq, ← h15, ← h14]; exact hm
-          all_goals omega
+          all_goals lia
         ·
           rename_i h6 h2 af hfl
           rw [hdn] at hfl
@@ -123,7 +123,7 @@ theorem r_lookh {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (
           xcut (.inst g args none b i)
           · exact ⟨v, hB.nextC (look_no hans) ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hAt, hdi, hsi⟩
           · rw [memL_eq, ← h15, ← h14]; exact hm
-          all_goals omega
+          all_goals lia
         ·
           rename_i h6 h2 af hfl hh1 hh2
           rw [hdn] at hfl
@@ -135,7 +135,7 @@ theorem r_lookh {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (
           · refine ⟨hB.nextC rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, h10, hAt, hdi, hsi, rank_nat (hra hh1 hh2), ?_⟩
             rw [hans, lookAns, hcd, Bool.not_false, Bool.true_and]
           · rw [memL_eq, ← h15, ← h14]; exact hm
-          all_goals omega
+          all_goals lia
         ·
           rename_i h6 h2 af hfl hh1 hh2 af3 of3
           rw [hdn] at hfl
@@ -147,7 +147,7 @@ theorem r_lookh {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (
           · refine ⟨hB.nextC rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, h10, hAt, hdi, hsi, rank_nat (by rw [hw3]; exact hra hh2), ?_⟩
             rw [hans, lookAns, hcd, Bool.not_false, Bool.true_and]
           · rw [memL_eq, ← h15, ← h14]; exact hm
-          all_goals omega
+          all_goals lia
         ·
           rename_i h6 h2 af hfl hh1 af3 of3
           rw [hdn] at hfl
@@ -159,7 +159,7 @@ theorem r_lookh {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (
           · refine ⟨hB.nextC rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, h10, hAt, hdi, hsi, rank_nat (hra hh1), ?_⟩
             rw [hans, lookAns, hcd, Bool.not_false, Bool.true_and]
           · rw [memL_eq, ← h15, ← h14]; exact hm
-          all_goals omega
+          all_goals lia
   | some c =>
     xenter hk
     obtain ⟨hB, h10, hAt, hdi, hsi, hax, hlh, hbv, hfn⟩ := hpre
@@ -171,7 +171,7 @@ theorem r_lookh {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (
     obtain ⟨hv, hhv⟩ := Option.isSome_iff_exists.mp hlh
     obtain ⟨htb, -, -, hendb, hb32⟩ := live_facts2 hok hhv
     have hup := Node.units_pos (Node.e hv)
-    have hd0 : s.regs.rax.toBitVec.toNat < g.x.img.us.length := by omega
+    have hd0 : s.regs.rax.toBitVec.toNat < g.x.img.us.length := by lia
     have htb' : fld (hdrAt g.x.img.us s.regs.rax.toBitVec.toNat) 0 8 = tagOf (Node.e hv) := by rw [hax]; exact htb
     rw [memL_eq, ← h15, ← h14]
     xstep 3
@@ -186,30 +186,30 @@ theorem r_lookh {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (
         xcut (.go g lim v args (some c) b i)
         · exact ⟨hB.nextC rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, h10, hAt, hdi, hsi, look_lam hbv hfn hhv⟩
         · rw [memL_eq, ← h15, ← h14]; exact hm
-        all_goals omega
+        all_goals lia
       ·
         rename_i h6
         have hl := headNotlam_of_tag fun e => absurd ((tag8_iff htb' (by decide)).mpr e) (by simpa using h6)
         xcut (.inst g args (some c) b i)
         · exact ⟨v, hB.nextC (look_no (look_nohead hbv hfn hhv hn hl)) ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hAt, hdi, hsi⟩
         · rw [memL_eq, ← h15, ← h14]; exact hm
-        all_goals omega
+        all_goals lia
     ·
       rename_i h4
       obtain ⟨nm, us, rfl⟩ := const_of_tag ((tag8_iff htb' (by decide)).mp h4)
       obtain ⟨⟨vN, hvN⟩, -, hn32, -, hpk⟩ := viewE_const2 hok hhv
       have hn4 := ConLecheX86.F2.Prove.Env.name_word_lt_nat hok hvN
       have hu8 : (Node.e (NodeE.const nm us)).units = 8 := by simp [Node.units, Node.small, Node.words]
-      have hd2 : s.regs.rax.toBitVec.toNat + 2 < g.x.img.us.length := by omega
+      have hd2 : s.regs.rax.toBitVec.toNat + 2 < g.x.img.us.length := by lia
       have hdn : (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rax.toBitVec.toNat + 2) 0#32)).toNat = nm := by rw [hax]; exact name_unit hpk hn32
-      have hdl : (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rax.toBitVec.toNat + 2) 0#32)).toNat + 5 < g.x.img.us.length := by rw [hdn]; omega
-      have hdl4 : (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rax.toBitVec.toNat + 2) 0#32)).toNat + 4 < g.x.img.us.length := by rw [hdn]; omega
+      have hdl : (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rax.toBitVec.toNat + 2) 0#32)).toNat + 5 < g.x.img.us.length := by rw [hdn]; lia
+      have hdl4 : (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rax.toBitVec.toNat + 2) 0#32)).toNat + 4 < g.x.img.us.length := by rw [hdn]; lia
       have henv : ConLecheX86.F2.Prove.Env.EnvRep g.σ.store x.fe g.x.img g.x.env := hB.way.rep.2.2.1.rep
       obtain ⟨hl0, hl1⟩ := link_found henv hvN
       have hSt : RdOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact RdOK.of_wr hacc.1.1
       have hrdEb : RdOK (s.regs.r14.toBitVec + 1248#64) 8 := by
         refine RdOK.within hSt ?_
-        rw [X86WP.bv_add_sub_cancel_left]; simp only [BitVec.toNat_ofNat]; omega
+        rw [X86WP.bv_add_sub_cancel_left]; simp only [BitVec.toNat_ofNat]; lia
       have hrdE : RdOK g.x.env.eb (8 * g.x.env.ews.length) := RdOK.of_wr hacc.2.2.1.1
       have hnum := hL.num hB.way.rep nm vN hvN
       clear hendb hup hu8
@@ -221,7 +221,7 @@ theorem r_lookh {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (
         xcut (.inst g args (some c) b i)
         · exact ⟨v, hB.nextC (look_no hno) ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hAt, hdi, hsi⟩
         · rw [memL_eq, ← h15, ← h14]; exact hm
-        all_goals omega
+        all_goals lia
       · rename_i hnz
         rw [hdn] at hnz
         obtain ⟨c0, hfc, -, hcr⟩ := hl1 (ConLecheX86.F2.Prove.Env.u32_ne_zero hnz)
@@ -241,7 +241,7 @@ theorem r_lookh {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (
           xcut (.go g lim v args (some c) b i)
           · exact ⟨hB.nextC rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, h10, hAt, hdi, hsi, hans⟩
           · rw [memL_eq, ← h15, ← h14]; exact hm
-          all_goals omega
+          all_goals lia
         ·
           rename_i h6 h2
           have hno : lookAns x.fe lim nm (some c0) = false :=
@@ -250,7 +250,7 @@ theorem r_lookh {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (
           xcut (.inst g args (some c) b i)
           · exact ⟨v, hB.nextC (look_no hans) ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hAt, hdi, hsi⟩
           · rw [memL_eq, ← h15, ← h14]; exact hm
-          all_goals omega
+          all_goals lia
         ·
           rename_i h6 h2 af hfl
           rw [hdn] at hfl
@@ -261,7 +261,7 @@ theorem r_lookh {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (
           xcut (.inst g args (some c) b i)
           · exact ⟨v, hB.nextC (look_no hans) ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hAt, hdi, hsi⟩
           · rw [memL_eq, ← h15, ← h14]; exact hm
-          all_goals omega
+          all_goals lia
         ·
           rename_i h6 h2 af hfl hh1 hh2
           rw [hdn] at hfl
@@ -273,7 +273,7 @@ theorem r_lookh {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (
           · refine ⟨hB.nextC rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, h10, hAt, hdi, hsi, rank_nat (hra hh1 hh2), ?_⟩
             rw [hans, lookAns, hcd, Bool.not_false, Bool.true_and]
           · rw [memL_eq, ← h15, ← h14]; exact hm
-          all_goals omega
+          all_goals lia
         ·
           rename_i h6 h2 af hfl hh1 hh2 af3 of3
           rw [hdn] at hfl
@@ -285,7 +285,7 @@ theorem r_lookh {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (
           · refine ⟨hB.nextC rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, h10, hAt, hdi, hsi, rank_nat (by rw [hw3]; exact hra hh2), ?_⟩
             rw [hans, lookAns, hcd, Bool.not_false, Bool.true_and]
           · rw [memL_eq, ← h15, ← h14]; exact hm
-          all_goals omega
+          all_goals lia
         ·
           rename_i h6 h2 af hfl hh1 af3 of3
           rw [hdn] at hfl
@@ -297,7 +297,7 @@ theorem r_lookh {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (
           · refine ⟨hB.nextC rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, h10, hAt, hdi, hsi, rank_nat (hra hh1), ?_⟩
             rw [hans, lookAns, hcd, Bool.not_false, Bool.true_and]
           · rw [memL_eq, ← h15, ← h14]; exact hm
-          all_goals omega
+          all_goals lia
 
 end
 

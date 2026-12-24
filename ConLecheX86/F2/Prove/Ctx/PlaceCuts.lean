@@ -19,7 +19,7 @@ def slotOf (e : Nat) : Nat := (BitVec.ofNat 32 e * 2654435761#32).toNat / 65536
 theorem slotOf_lt (e : Nat) : slotOf e < 65536 := by
   unfold slotOf
   have := (BitVec.ofNat 32 e * 2654435761#32).isLt
-  omega
+  lia
 
 /-- The slot's address, less the table's. -/
 def slotAd (S : BitVec 64) (e : Nat) : BitVec 64 := S + BitVec.ofNat 64 (16 * slotOf e)
@@ -102,19 +102,19 @@ def cuts (x : PlaceArgs) (lo : BitVec 64) (R : SepProp) (ra : Int64) (t : Machin
 
 omit [XHost] in
 theorem sub8 {T : BitVec 64} (h : 8 ≤ T.toNat) : (T - 8#64).toNat = T.toNat - 8 := by
-  have := T.isLt; rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  have := T.isLt; rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 omit [XHost] in
 theorem sub16 {T : BitVec 64} (h : 16 ≤ T.toNat) : (T - 16#64).toNat = T.toNat - 16 := by
-  have := T.isLt; rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  have := T.isLt; rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 /-- The stack area with its top 8 bytes apart. -/
 theorem area8 {lo T : BitVec 64} (h : lo.toNat + 8 ≤ T.toNat) : memRegion lo (T.toNat - lo.toNat) = memRegion (T - 8#64) 8 ∗ memRegion lo ((T - 8#64).toNat - lo.toNat) := by
-  rw [memRegion_split_below (n := 8) h, sub8 (by omega)]
+  rw [memRegion_split_below (n := 8) h, sub8 (by lia)]
 
 theorem Env.frame {x : PlaceArgs} {lo : BitVec 64} {t : MachineData} (E : Env x lo t) (hl : x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat) :
     lo.toNat + 32 ≤ t.regs.rsp.toBitVec.toNat ∧ 32 ≤ x.room := by
-  have := E.room hl; have := E.need; omega
+  have := E.room hl; have := E.need; lia
 
 theorem Env.e32 {x : PlaceArgs} {lo : BitVec 64} {t : MachineData} (E : Env x lo t) : x.e < 2 ^ 32 := by
   obtain ⟨v, hv⟩ := ConLecheX86.Prove.Walk.view_of_isSome E.live
@@ -123,19 +123,19 @@ theorem Env.e32 {x : PlaceArgs} {lo : BitVec 64} {t : MachineData} (E : Env x lo
 omit [XHost] in
 theorem ofs0 {i : Nat} (h : i < 65536) (S : BitVec 64) : (S + BitVec.ofNat 64 (16 * i) + 55050240#64 - (S + 55050240#64)).toNat = 16 * i := by
   rw [BitVec.add_comm S, BitVec.add_assoc, BitVec.add_sub_cancel, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem ofs4 {i : Nat} (h : i < 65536) (S : BitVec 64) : (S + BitVec.ofNat 64 (16 * i) + 55050244#64 - (S + 55050240#64)).toNat = 16 * i + 4 := by
-  rw [show S + BitVec.ofNat 64 (16 * i) + 55050244#64 - (S + 55050240#64) = BitVec.ofNat 64 (16 * i) + 4#64 by bv_omega,
+  rw [show S + BitVec.ofNat 64 (16 * i) + 55050244#64 - (S + 55050240#64) = BitVec.ofNat 64 (16 * i) + 4#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
     BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem ofs8 {i : Nat} (h : i < 65536) (S : BitVec 64) : (S + BitVec.ofNat 64 (16 * i) + 55050248#64 - (S + 55050240#64)).toNat = 16 * i + 8 := by
-  rw [show S + BitVec.ofNat 64 (16 * i) + 55050248#64 - (S + 55050240#64) = BitVec.ofNat 64 (16 * i) + 8#64 by bv_omega,
+  rw [show S + BitVec.ofNat 64 (16 * i) + 55050248#64 - (S + 55050240#64) = BitVec.ofNat 64 (16 * i) + 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
     BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- The slot's words, by bytes from the table's begin: the term, its place, the number. -/
@@ -149,7 +149,7 @@ omit [XHost] in
 /-- A place's number, by bytes. -/
 theorem ser_off (S r : BitVec 64) (hr : r.toNat < 65536) : (S + r * 8#64 + 54525952#64 - (S + 54525952#64)).toNat = 8 * r.toNat := by
   rw [BitVec.add_assoc, BitVec.add_comm (r * 8#64), ← BitVec.add_assoc, BitVec.add_comm (S + 54525952#64), BitVec.add_sub_cancel, BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! ## The ends -/
 

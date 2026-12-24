@@ -70,25 +70,25 @@ theorem room_acc_mono [XHost] {S rt rt' rl : BitVec 64} (h : IbRoomAcc S rt rl) 
     (h2 : rt'.toNat ≤ rl.toNat) : IbRoomAcc S rt' rl := by
   refine ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.within ?_⟩
   have := rt.isLt; have := rt'.isLt
-  rw [BitVec.toNat_sub]; omega
+  rw [BitVec.toNat_sub]; lia
 
 /-- Two adjacent spans of bytes are one. -/
 theorem junk_join {a b c : BitVec 64} (h1 : a.toNat ≤ b.toNat) (h2 : b.toNat ≤ c.toNat) :
     (memRegion a (b.toNat - a.toNat) ∗ memRegion b (c.toNat - b.toNat)) = memRegion a (c.toNat - a.toNat) := by
   have := c.isLt
-  have e : c.toNat - a.toNat = (b.toNat - a.toNat) + (c.toNat - b.toNat) := by omega
-  rw [e, memRegion_split _ _ _ (by omega)]
+  have e : c.toNat - a.toNat = (b.toNat - a.toNat) + (c.toNat - b.toNat) := by lia
+  rw [e, memRegion_split _ _ _ (by lia)]
   congr 2
-  apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; have := b.isLt; omega
+  apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; have := b.isLt; lia
 
 /-- Words are bytes. -/
 theorem words_region : ∀ (a : BitVec 64) (ws : List (BitVec 64)), 8 * ws.length ≤ 2 ^ 64 →
     (a ↦₆₄* ws) ⊢ memRegion a (8 * ws.length)
   | a, [], _ => by rw [pointsToWords64_nil, List.length_nil, Nat.mul_zero, memRegion_zero]; exact Entails.refl _
   | a, w :: ws, h => by
-    rw [pointsToWords64_cons, List.length_cons, show 8 * (ws.length + 1) = 8 + 8 * ws.length by omega,
-      memRegion_split a 8 _ (by simp only [List.length_cons] at h; omega)]
-    exact sepConj_mono (pointsTo64_memRegion _ _) (words_region _ ws (by simp only [List.length_cons] at h; omega))
+    rw [pointsToWords64_cons, List.length_cons, show 8 * (ws.length + 1) = 8 + 8 * ws.length by lia,
+      memRegion_split a 8 _ (by simp only [List.length_cons] at h; lia)]
+    exact sepConj_mono (pointsTo64_memRegion _ _) (words_region _ ws (by simp only [List.length_cons] at h; lia))
 
 /-! ## The model -/
 

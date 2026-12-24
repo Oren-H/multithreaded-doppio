@@ -65,7 +65,7 @@ theorem exit_out' {ι : Type} {C' : Cuts ι} {T : MachineState → Prop} {n' : N
 
 set_option maxHeartbeats 8000000 in
 theorem v_conv {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (runP K C n y)) (falls : StepFalls L (runP K C n y)) (hend : EndsAt t R post)
-    (hlv : (lvC (KView.withEnv W) (fun fe => (C fe y.e (K fe n y.e)).lv) n).Meets 0 (Kraken.Labels.label! "wm_lv")) (g : G W) {n₀ : Nat} {q₀ : MachineData}
+    (hlv : (lvC (KView.withEnv W) (fun fe => (C fe y.e (K fe n y.e)).lv) n).Meets 0 (Kraken.Labels.label! "asks_wm_lv")) (g : G W) {n₀ : Nat} {q₀ : MachineData}
     (h : Facts L hs K C wm n y t b M .ldisp g q₀) (hms : wmMeas g.σ.store g.φ .ldisp g.s ≤ n₀ + 1) (c' : Nat)
     (hst : wmStepF2 L (runP K C n y) .ldisp g.s g.σ = rLconv (runP K C n y) { g.s with c := c' } g.σ) :
     (vcuts y R ra t b g c').Region (fun st => Runs st.pc st.data ((cuts L hs K C wm n y R ra t b M).Tgt post n₀)) none := by
@@ -92,7 +92,7 @@ theorem v_conv {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (run
   case hregs =>
     refine ⟨?_, ?_⟩
     · show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rbx.toBitVec)).toNat = g.s.t
-      rw [hr.rbx]; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+      rw [hr.rbx]; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
     · show (BitVec.setWidth 64 (BitVec.setWidth 32 g.w.l)).toNat = g.s.L
       rw [hlw, BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hL32]; exact Nat.mod_eq_of_lt (Nat.lt_trans hL32 (by decide))
   case hxi => trivial
@@ -131,7 +131,7 @@ theorem v_conv {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (run
 
 /-- **The exit to `wm_run__lconv`** of an arm of `ldisp`: the counter's word is the number `c'`, and what is left of the step is the levels put into the head. -/
 theorem conv_exit {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (runP K C n y)) (falls : StepFalls L (runP K C n y)) (hend : EndsAt t R post)
-    (hlv : (lvC (KView.withEnv W) (fun fe => (C fe y.e (K fe n y.e)).lv) n).Meets 0 (Kraken.Labels.label! "wm_lv")) (g : G W) {n₀ : Nat} {q₀ : MachineData}
+    (hlv : (lvC (KView.withEnv W) (fun fe => (C fe y.e (K fe n y.e)).lv) n).Meets 0 (Kraken.Labels.label! "asks_wm_lv")) (g : G W) {n₀ : Nat} {q₀ : MachineData}
     (h : Facts L hs K C wm n y t b M .ldisp g q₀) (hms : wmMeas g.σ.store g.φ .ldisp g.s ≤ n₀ + 1) (c' : Nat)
     (hst : wmStepF2 L (runP K C n y) .ldisp g.s g.σ = rLconv (runP K C n y) { g.s with c := c' } g.σ) {q : MachineData} (hr : HRegs t b g.s q)
     {A : DataMem → Prop} (hA : ∀ m, A m → m ⊨ Mem y R ra t b (g.cw (BitVec.ofNat 64 c'))) :
@@ -144,7 +144,7 @@ theorem conv_exit {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (
 
 /-- **The exit to `wm_run__lconv_0`**: no step is left; the counter's word is any. -/
 theorem conv0_exit {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (runP K C n y)) (falls : StepFalls L (runP K C n y)) (hend : EndsAt t R post)
-    (hlv : (lvC (KView.withEnv W) (fun fe => (C fe y.e (K fe n y.e)).lv) n).Meets 0 (Kraken.Labels.label! "wm_lv")) (g : G W) {n₀ : Nat} {q₀ : MachineData}
+    (hlv : (lvC (KView.withEnv W) (fun fe => (C fe y.e (K fe n y.e)).lv) n).Meets 0 (Kraken.Labels.label! "asks_wm_lv")) (g : G W) {n₀ : Nat} {q₀ : MachineData}
     (h : Facts L hs K C wm n y t b M .ldisp g q₀) (hms : wmMeas g.σ.store g.φ .ldisp g.s ≤ n₀ + 1) (hc : g.s.c = 0)
     (hst : wmStepF2 L (runP K C n y) .ldisp g.s g.σ = rLconv (runP K C n y) g.s g.σ) {q : MachineData} (hr : HRegs t b g.s q) (w0 : BitVec 64)
     {A : DataMem → Prop} (hA : ∀ m, A m → m ⊨ Mem y R ra t b (g.cw w0)) :
@@ -158,7 +158,7 @@ theorem conv0_exit {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L 
 
 /-- **A head without an arm of its own** at `ldisp`: the levels are put in. -/
 theorem r_lconv {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (runP K C n y)) (falls : StepFalls L (runP K C n y)) (hend : EndsAt t R post)
-    (hlv : (lvC (KView.withEnv W) (fun fe => (C fe y.e (K fe n y.e)).lv) n).Meets 0 (Kraken.Labels.label! "wm_lv")) (g : G W) (v : NodeE)
+    (hlv : (lvC (KView.withEnv W) (fun fe => (C fe y.e (K fe n y.e)).lv) n).Meets 0 (Kraken.Labels.label! "asks_wm_lv")) (g : G W) (v : NodeE)
     (ha : ∀ f x, v ≠ .app f x) (hl : ∀ ty b, v ≠ .lam ty b) (hb : ∀ j, v ≠ .bvar j) (he : ∀ ty x b, v ≠ .letE ty x b) :
     (cuts L hs K C wm n y R ra t b M).Region post (.arm true v g) := by
   intro s hpre m hmem
@@ -171,7 +171,7 @@ theorem r_lconv {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (ru
   have hst : wmStepF2 L (runP K C n y) .ldisp g.s g.σ = rLconv (runP K C n y) { g.s with c := g.s.c } g.σ := by
     rw [step_ldisp hv]
     cases v <;> first | rfl | exact absurd rfl (ha _ _) | exact absurd rfl (hl _ _) | exact absurd rfl (hb _) | exact absurd rfl (he _ _ _)
-  have hx := conv_exit (R := R) (ra := ra) hk keeps falls hend hlv g h (n₀ := wmMeas g.σ.store g.φ .ldisp g.s - 1) (by omega) g.s.c hst
+  have hx := conv_exit (R := R) (ra := ra) hk keeps falls hend hlv g h (n₀ := wmMeas g.σ.store g.φ .ldisp g.s - 1) (by lia) g.s.c hst
     (q := s) ⟨h.rbp, h.rsp, h.df, h.r14, h.r15, h.head.1, h.head.2.1, h.head.2.2.1⟩ (A := SepProp.Satisfies (Mem y R ra t b g))
     (fun m hm => by simp only [G.cw, ← hcw]; exact hm) m hmem
   have ha' : (cuts L hs K C wm n y R ra t b M).addr (.arm true v g) = Kraken.Labels.label! "wm_run__lconv" := by

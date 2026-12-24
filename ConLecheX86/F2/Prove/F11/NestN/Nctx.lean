@@ -90,7 +90,7 @@ theorem ib_block_nest_ctx_meets_code {k : Nat} (hk : XInfixAt code k)
     (ctxC T FA (max n0 (max n1 (max n2 (max n3 n4))))).Meets 0
       (Kraken.Labels.label! "ib_block_nest_ctx") := by
   intro a R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hali, hdf, -⟩ := hcall
   exact (cuts2 T FA _ a R ra t).runs_label
     (fun
@@ -123,7 +123,7 @@ theorem ctxC_mono_need (FA : RO → BitVec 64 → BlockShape → Prop) {nd nd' :
   refine h a R ra t hcall ⟨h14, h15, hregs, hrep, hφ, hlim, ?_, hroom⟩ hacc hstk
   show a.lo.toNat + (48 + nd) ≤ t.regs.rsp.toBitVec.toNat
   have : a.lo.toNat + (48 + nd') ≤ t.regs.rsp.toBitVec.toNat := hneed
-  omega
+  lia
 
 theorem ib_block_nest_ctx_meets_room {k : Nat}
     (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_block_nest_ctx k)

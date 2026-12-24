@@ -31,14 +31,14 @@ theorem r_miss_let {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.cod
     rw [hrax]
     first
     | exact hdr_tag8 hE.iok hv
-    | (rw [BitVec.setWidth_setWidth_of_le _ (by omega)]; exact hdr_tag8 hE.iok hv)
-  obtain ⟨hrs, hws⟩ := stack_top hE.stk (n := 48) (by omega)
+    | (rw [BitVec.setWidth_setWidth_of_le _ (by lia)]; exact hdr_tag8 hE.iok hv)
+  obtain ⟨hrs, hws⟩ := stack_top hE.stk (n := 48) (by lia)
   rw [← hsp] at hrs hws
   have hrcB : True ∧ s.regs.rcx.toBitVec = slotAddr x t := ⟨trivial, hrcx⟩
   have hrdB : True ∧ s.regs.rdx.toBitVec = keyOf t := ⟨trivial, hrdx⟩
   clear hrcx hrdx
   simp only [Mem0, GCells, RCells, StoreCells, HotCells, WalkCells, GS.ofA]
-  rw [split40 _ (by omega) hd64, ← hsp, ← h14, ← h15, ← hbx]
+  rw [split40 _ (by lia) hd64, ← hsp, ← h14, ← h15, ← hbx]
   xnormt
   as_aux_lemma =>
     xrun hk
@@ -64,14 +64,14 @@ theorem r_miss_proj {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.co
     rw [hrax]
     first
     | exact hdr_tag8 hE.iok hv
-    | (rw [BitVec.setWidth_setWidth_of_le _ (by omega)]; exact hdr_tag8 hE.iok hv)
-  obtain ⟨hrs, hws⟩ := stack_top hE.stk (n := 48) (by omega)
+    | (rw [BitVec.setWidth_setWidth_of_le _ (by lia)]; exact hdr_tag8 hE.iok hv)
+  obtain ⟨hrs, hws⟩ := stack_top hE.stk (n := 48) (by lia)
   rw [← hsp] at hrs hws
   have hrcB : True ∧ s.regs.rcx.toBitVec = slotAddr x t := ⟨trivial, hrcx⟩
   have hrdB : True ∧ s.regs.rdx.toBitVec = keyOf t := ⟨trivial, hrdx⟩
   clear hrcx hrdx
   simp only [Mem0, GCells, RCells, StoreCells, HotCells, WalkCells, GS.ofA]
-  rw [split40 _ (by omega) hd64, ← hsp, ← h14, ← h15, ← hbx]
+  rw [split40 _ (by lia) hd64, ← hsp, ← h14, ← h15, ← hbx]
   xnormt
   as_aux_lemma =>
     xrun hk

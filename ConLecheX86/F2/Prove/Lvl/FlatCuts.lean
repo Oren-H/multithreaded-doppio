@@ -238,17 +238,17 @@ theorem pair32 {vs : List (BitVec 32)} (hj : j + 1 < vs.length) (he : e = a + Bi
   subst he
   have h1 : vs.drop (j + 1) = vs.getD (j + 1) 0#32 :: vs.drop (j + 2) := by
     rw [List.drop_eq_getElem_cons hj, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj]; rfl
-  rw [WordList.words32_cell a vs j (by omega), h1, X86WP.Heap.pointsToWords32_cons]
+  rw [WordList.words32_cell a vs j (by lia), h1, X86WP.Heap.pointsToWords32_cons]
   unfold rest32'
   rw [sepConj_left_comm (X86WP.Heap.pointsToWords32 a (vs.take j))]
 
 theorem pair32_set {vs : List (BitVec 32)} (hj : j + 1 < vs.length) (he : e = a + BitVec.ofNat 64 (4 * j)) (v w : BitVec 32) :
     X86WP.Heap.pointsToWords32 a ((vs.set j v).set (j + 1) w) = (e ↦₃₂ v) ∗ ((e + 4#64) ↦₃₂ w) ∗ rest32' a vs j := by
   rw [pair32 (by simpa using hj) he]
-  have e1 : ((vs.set j v).set (j + 1) w).getD j 0#32 = v := by rw [getD_set_ne (by omega), getD_set_self (by omega)]
+  have e1 : ((vs.set j v).set (j + 1) w).getD j 0#32 = v := by rw [getD_set_ne (by lia), getD_set_self (by lia)]
   have e2 : ((vs.set j v).set (j + 1) w).getD (j + 1) 0#32 = w := getD_set_self (by simpa using hj)
-  have e3 : ((vs.set j v).set (j + 1) w).take j = vs.take j := by rw [List.take_set_of_le (by omega), List.take_set_of_le (Nat.le_refl j)]
-  have e4 : ((vs.set j v).set (j + 1) w).drop (j + 2) = vs.drop (j + 2) := by rw [List.drop_set_of_lt (by omega), List.drop_set_of_lt (by omega)]
+  have e3 : ((vs.set j v).set (j + 1) w).take j = vs.take j := by rw [List.take_set_of_le (by lia), List.take_set_of_le (Nat.le_refl j)]
+  have e4 : ((vs.set j v).set (j + 1) w).drop (j + 2) = vs.drop (j + 2) := by rw [List.drop_set_of_lt (by lia), List.drop_set_of_lt (by lia)]
   rw [e1, e2]; unfold rest32'; rw [e3, e4]
 
 def rest64 (a : BitVec 64) (vs : List (BitVec 64)) (j : Nat) : SepProp :=
@@ -310,13 +310,13 @@ theorem Env.fp_toNat {x : Args} {t : MachineData} (h : Env x t) : (fp t).toNat +
   have := h.room
   have := t.regs.rsp.toBitVec.isLt
   unfold fp
-  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 theorem Env.wr {x : Args} {t : MachineData} (h : Env x t) : WrOK (fp t) 5232 := by
   have h1 := h.fp_toNat
   have h2 := h.room
   refine h.area.2.2.within ?_
-  rw [BitVec.toNat_sub_of_le (by rw [BitVec.le_def]; omega)]; omega
+  rw [BitVec.toNat_sub_of_le (by rw [BitVec.le_def]; lia)]; lia
 
 /-! ## What the walk keeps -/
 
@@ -347,7 +347,7 @@ theorem StkOK.set {st : Store} {ws : List (BitVec 32)} : ∀ {S : List (Level ×
   | [], _, _, _, _ => trivial
   | (a, s) :: S, j, v, ⟨h1, h2, h3⟩, hj => by
     simp only [List.length_cons] at hj
-    exact ⟨by rw [getD_set_ne (by omega)]; exact h1, by rw [getD_set_ne (by omega)]; exact h2, h3.set (by omega)⟩
+    exact ⟨by rw [getD_set_ne (by lia)]; exact h1, by rw [getD_set_ne (by lia)]; exact h2, h3.set (by lia)⟩
 
 /-- **The model's walk from here is the whole model's.** -/
 def Run (x : Args) (o : G) (r : Option (List (Option Name × Nat) × List Name)) : Prop :=

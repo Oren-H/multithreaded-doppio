@@ -37,14 +37,14 @@ theorem r_peel {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (_hL : Laws W E) (
     obtain ⟨htb, -, -, hendb, hb32⟩ := live_facts2 hok hbv
     have hu3 : (Node.e (NodeE.lam ty bb)).units = 3 := rfl
     have hup := Node.units_pos (Node.e bv)
-    have hd2 : s.regs.rdi.toBitVec.toNat + 2 < g.x.img.us.length := by omega
+    have hd2 : s.regs.rdi.toBitVec.toNat + 2 < g.x.img.us.length := by lia
     have hr : (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat = bb :=
       unit_val (by rw [hdi]; exact hfld.2) hb32
-    have hdb : (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat < g.x.img.us.length := by omega
+    have hdb : (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat < g.x.img.us.length := by lia
     have htb' : fld (hdrAt g.x.img.us (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat) 0 8 = tagOf (Node.e bv) := by
       rw [hr]; exact htb
-    have hsi' : s.regs.rsi.toBitVec + 1#64 = BitVec.ofNat 64 (i + 1) - s.regs.r12.toBitVec := by rw [hsi]; bv_omega
-    have hz : s.regs.rsi.toBitVec + 1#64 = 0#64 ↔ i + 1 = args.length := by rw [hsi']; constructor <;> intro h <;> bv_omega
+    have hsi' : s.regs.rsi.toBitVec + 1#64 = BitVec.ofNat 64 (i + 1) - s.regs.r12.toBitVec := by rw [hsi]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    have hz : s.regs.rsi.toBitVec + 1#64 = 0#64 ↔ i + 1 = args.length := by rw [hsi']; constructor <;> intro h <;> ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     rw [memL_eq, ← h15, ← h14]
     clear hend hendb hup hu3
     xrun hk stops ["unfold_whnf_c__peel_end", "unfold_whnf_c__r_peel_end", "unfold_whnf_c__peel", "unfold_whnf_c__r_peel"]
@@ -55,22 +55,22 @@ theorem r_peel {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (_hL : Laws W E) (
       · refine ⟨hB.nextC ((peel_lam hv hi).trans ?_) ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, h10, hAt', hr, hsi'⟩
         rw [e]; exact peel_full _ _
       · rw [memL_eq, ← h15, ← h14]; exact hm
-      · omega
+      · lia
     ·
       rename_i h0 h6
       have e : i + 1 ≠ args.length := fun e => absurd (hz.mpr e) (by simpa using h0)
       obtain ⟨ty', bd', rfl⟩ := ConLecheX86.Prove.F7.WhnfCore.lam_of_tag ((tag8_iff htb' (by decide)).mp h6)
       xcut (.peel g lim v args none bb (i + 1))
-      · exact ⟨hB.nextC (peel_lam hv hi) ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, h10, hAt', by omega, hr, hsi', ty', bd', hbv⟩
+      · exact ⟨hB.nextC (peel_lam hv hi) ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, h10, hAt', by lia, hr, hsi', ty', bd', hbv⟩
       · rw [memL_eq, ← h15, ← h14]; exact hm
-      · omega
+      · lia
     ·
       rename_i h0 h6
       have hn := ConLecheX86.Prove.F7.WhnfCore.notlam_of_tag fun e => absurd ((tag8_iff htb' (by decide)).mpr e) (by simpa using h6)
       xcut (.pend g lim v args none bb (i + 1))
       · exact ⟨hB.nextC ((peel_lam hv hi).trans (peel_end hbv hn)) ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, h10, hAt', hr, hsi'⟩
       · rw [memL_eq, ← h15, ← h14]; exact hm
-      · omega
+      · lia
   | some c =>
     xenter hk
     obtain ⟨hB, h10, hAt, hi, hdi, hsi, ty, bb, hv⟩ := hpre
@@ -86,14 +86,14 @@ theorem r_peel {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (_hL : Laws W E) (
     obtain ⟨htb, -, -, hendb, hb32⟩ := live_facts2 hok hbv
     have hu3 : (Node.e (NodeE.lam ty bb)).units = 3 := rfl
     have hup := Node.units_pos (Node.e bv)
-    have hd2 : s.regs.rdi.toBitVec.toNat + 2 < g.x.img.us.length := by omega
+    have hd2 : s.regs.rdi.toBitVec.toNat + 2 < g.x.img.us.length := by lia
     have hr : (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat = bb :=
       unit_val (by rw [hdi]; exact hfld.2) hb32
-    have hdb : (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat < g.x.img.us.length := by omega
+    have hdb : (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat < g.x.img.us.length := by lia
     have htb' : fld (hdrAt g.x.img.us (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat) 0 8 = tagOf (Node.e bv) := by
       rw [hr]; exact htb
-    have hsi' : s.regs.rsi.toBitVec + 1#64 = BitVec.ofNat 64 (i + 1) - s.regs.r12.toBitVec := by rw [hsi]; bv_omega
-    have hz : s.regs.rsi.toBitVec + 1#64 = 0#64 ↔ i + 1 = args.length := by rw [hsi']; constructor <;> intro h <;> bv_omega
+    have hsi' : s.regs.rsi.toBitVec + 1#64 = BitVec.ofNat 64 (i + 1) - s.regs.r12.toBitVec := by rw [hsi]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    have hz : s.regs.rsi.toBitVec + 1#64 = 0#64 ↔ i + 1 = args.length := by rw [hsi']; constructor <;> intro h <;> ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     rw [memL_eq, ← h15, ← h14]
     clear hend hendb hup hu3
     xrun hk stops ["unfold_whnf_c__peel_end", "unfold_whnf_c__r_peel_end", "unfold_whnf_c__peel", "unfold_whnf_c__r_peel"]
@@ -104,22 +104,22 @@ theorem r_peel {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (_hL : Laws W E) (
       · refine ⟨hB.nextC ((peel_lam hv hi).trans ?_) ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, h10, hAt', hr, hsi'⟩
         rw [e]; exact peel_full _ _
       · rw [memL_eq, ← h15, ← h14]; exact hm
-      · omega
+      · lia
     ·
       rename_i h0 h6
       have e : i + 1 ≠ args.length := fun e => absurd (hz.mpr e) (by simpa using h0)
       obtain ⟨ty', bd', rfl⟩ := ConLecheX86.Prove.F7.WhnfCore.lam_of_tag ((tag8_iff htb' (by decide)).mp h6)
       xcut (.peel g lim v args (some c) bb (i + 1))
-      · exact ⟨hB.nextC (peel_lam hv hi) ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, h10, hAt', by omega, hr, hsi', ty', bd', hbv⟩
+      · exact ⟨hB.nextC (peel_lam hv hi) ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, h10, hAt', by lia, hr, hsi', ty', bd', hbv⟩
       · rw [memL_eq, ← h15, ← h14]; exact hm
-      · omega
+      · lia
     ·
       rename_i h0 h6
       have hn := ConLecheX86.Prove.F7.WhnfCore.notlam_of_tag fun e => absurd ((tag8_iff htb' (by decide)).mpr e) (by simpa using h6)
       xcut (.pend g lim v args (some c) bb (i + 1))
       · exact ⟨hB.nextC ((peel_lam hv hi).trans (peel_end hbv hn)) ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, h10, hAt', hr, hsi'⟩
       · rw [memL_eq, ← h15, ← h14]; exact hm
-      · omega
+      · lia
 
 end
 

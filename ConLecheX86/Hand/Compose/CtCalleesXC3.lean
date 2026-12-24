@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Views
@@ -19,7 +19,7 @@ namespace ConLecheX86.Hand.Compose.CtCalleesXC3
 
 /-- **`CtAtX.CtCalleesX` at every entry image, at every `ro`**, from the contract of `inst_lparams_x` there. -/
 theorem ctCalleesX_c3_ro {ro : Program} (V : ConLecheX86.F2.Compose.Views) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro] (i0 : ConLecheX86.Prove.Store.StoreTImg),
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ro] (i0 : ConLecheX86.Prove.Store.StoreTImg),
       (ConLecheX86.Hand.Lx.ilpXC
         (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg i0))).Meets 0
           (Kraken.Labels.label! "inst_lparams_x") →

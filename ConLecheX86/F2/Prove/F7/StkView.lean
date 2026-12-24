@@ -36,7 +36,7 @@ def raise (k : XStk) (n : Nat) : XStk := { k with top := k.top + BitVec.ofNat 64
 theorem raise_toNat {k : XStk} {n : Nat} (h : k.top.toNat + n ≤ k.lim.toNat) :
     (k.top + BitVec.ofNat 64 n).toNat = k.top.toNat + n := by
   have := k.lim.isLt
-  rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
 
 /-- **The area opened**: the single words, the first `n` bytes, the bytes above them. -/
 theorem region_raise {k : XStk} {n : Nat} (h : k.top.toNat + n ≤ k.lim.toNat) :
@@ -44,8 +44,8 @@ theorem region_raise {k : XStk} {n : Nat} (h : k.top.toNat + n ≤ k.lim.toNat) 
       memRegion k.top n ∗ memRegion (k.raise n).top ((k.raise n).lim.toNat - (k.raise n).top.toNat) := by
   have hl := k.lim.isLt
   show _ = memRegion k.top n ∗ memRegion (k.top + BitVec.ofNat 64 n) (k.lim.toNat - (k.top + BitVec.ofNat 64 n).toNat)
-  rw [raise_toNat h, show k.lim.toNat - k.top.toNat = n + (k.lim.toNat - (k.top.toNat + n)) by omega]
-  exact memRegion_split _ _ _ (by omega)
+  rw [raise_toNat h, show k.lim.toNat - k.top.toNat = n + (k.lim.toNat - (k.top.toNat + n)) by lia]
+  exact memRegion_split _ _ _ (by lia)
 
 /-- What the raised area may access. -/
 theorem acc_raise [XHost] {k : XStk} {n : Nat} (h : k.top.toNat + n ≤ k.lim.toNat) (hn : n % 8 = 0) (ha : k.acc) :
@@ -56,12 +56,12 @@ theorem acc_raise [XHost] {k : XStk} {n : Nat} (h : k.top.toNat + n ≤ k.lim.to
     rw [raise_toNat h]; exact h
   · show WrOK (k.top + BitVec.ofNat 64 n) (k.lim.toNat - (k.top + BitVec.ofNat 64 n).toNat)
     rw [raise_toNat h]
-    exact hw.sub n _ (by omega)
+    exact hw.sub n _ (by lia)
   · show _ ≤ (k.top + BitVec.ofNat 64 n).toNat
-    rw [raise_toNat h]; omega
+    rw [raise_toNat h]; lia
   · show (k.top + BitVec.ofNat 64 n).toNat % 8 = 0
-    rw [raise_toNat h]; omega
-  · have := hw.sub 0 n (by omega)
+    rw [raise_toNat h]; lia
+  · have := hw.sub 0 n (by lia)
     simpa using this
 
 end XStk

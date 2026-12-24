@@ -190,7 +190,7 @@ theorem numArgsS_add (st : Store) : ∀ h n, Red.numArgsS st h n = (Red.numArgsS
         congr 1
         funext x
         simp only [Function.comp]
-        omega
+        lia
       · simp [hf]
     | _ => simp
 

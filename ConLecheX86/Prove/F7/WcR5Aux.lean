@@ -145,7 +145,7 @@ theorem numArgsS_add (st : Store) : ∀ h n, Red.numArgsS st h n = (Red.numArgsS
         congr 1
         funext x
         simp only [Function.comp]
-        omega
+        lia
       · simp [hf]
     | _ => simp
 
@@ -208,7 +208,7 @@ theorem spine_args {st : Store} (hwf : st.WF) (h : Handle) : ∀ (acc L : List H
             · exact hacc b hb)
           refine ⟨j + 1, ?_, ?_, hlv⟩
           · rw [ConLecheX86.Prove.F5.Spine.numArgsS_app hv hf, ConLecheX86.Prove.F5.Spine.numArgsS_shift, hj]; rfl
-          · rw [hlen]; simp only [List.length_cons]; omega
+          · rw [hlen]; simp only [List.length_cons]; lia
         · rw [Red.appArgsAccS, hv] at hL; simp [hf] at hL
       · have hna : ∀ f a, v ≠ .app f a := fun f a he => hav ⟨f, a, he⟩
         rw [ConLecheX86.Prove.F5.Spine.appArgsAccS_other hv hna] at hL
@@ -222,7 +222,7 @@ theorem numArgsS_le {st : Store} (h : Handle) : ∀ j, Red.numArgsS st h 0 = som
     intro j hj
     rcases ConLecheX86.Prove.F5.Spine.numArgsS_cases hj with ⟨_, _, _, rfl⟩ | ⟨f, a, _, hf, h1, hj'⟩
     · exact Nat.zero_le _
-    · have := ih f hf _ hj'; omega
+    · have := ih f hf _ hj'; lia
 
 end Store
 
@@ -231,38 +231,38 @@ end Store
 theorem toNat_sub_of_le {a : BitVec 64} {n : Nat} (h : n ≤ a.toNat) : (a - BitVec.ofNat 64 n).toNat = a.toNat - n := by
   have := a.isLt
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  rw [Nat.mod_eq_of_lt (show n < 2 ^ 64 by omega)]; omega
+  rw [Nat.mod_eq_of_lt (show n < 2 ^ 64 by lia)]; lia
 
 theorem fb_toNat {t : MachineData} (h : 120 ≤ t.regs.rsp.toBitVec.toNat) :
     (fb t).toNat = t.regs.rsp.toBitVec.toNat - 120 := by
-  unfold fb; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  unfold fb; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 theorem pk_toNat {t : MachineData} {P : List Handle} (h : 16 * P.length + 120 ≤ t.regs.rsp.toBitVec.toNat) :
     (pk t P).toNat = t.regs.rsp.toBitVec.toNat - 120 - 16 * P.length := by
   unfold pk
-  have := fb_toNat (t := t) (by omega)
-  have hP : 16 * P.length < 2 ^ 64 := by have := t.regs.rsp.toBitVec.isLt; omega
+  have := fb_toNat (t := t) (by lia)
+  have hP : 16 * P.length < 2 ^ 64 := by have := t.regs.rsp.toBitVec.isLt; lia
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat, this]
-  omega
+  lia
 
 theorem stack_sub [XHost] {lo r r' : BitVec 64} (h : StackArea lo r) (h1 : lo.toNat ≤ r'.toNat)
     (h2 : r'.toNat ≤ r.toNat) : StackArea lo r' := by
   obtain ⟨h0, hr, hw⟩ := h
-  refine ⟨h1, by omega, hw.within ?_⟩
-  rw [BitVec.sub_self, BitVec.toNat_zero]; omega
+  refine ⟨h1, by lia, hw.within ?_⟩
+  rw [BitVec.sub_self, BitVec.toNat_zero]; lia
 
 theorem stack_rd [XHost] {lo r a : BitVec 64} {n : Nat} (h : StackArea lo r) (h1 : lo.toNat ≤ a.toNat)
     (h2 : a.toNat + n ≤ r.toNat + 8) : RdOK a n := by
   obtain ⟨h0, hr, hw⟩ := h
   refine RdOK.within_wr hw ?_
   have := a.isLt; have := lo.isLt
-  simp only [BitVec.toNat_sub]; omega
+  simp only [BitVec.toNat_sub]; lia
 
 theorem wr_in [XHost] {lo r a : BitVec 64} {n : Nat} (h : StackArea lo r) (h1 : lo.toNat ≤ a.toNat)
     (h2 : a.toNat + n ≤ r.toNat + 8) : WrOK a n := by
   refine h.2.2.within ?_
   rw [BitVec.toNat_sub_of_le (by simpa [BitVec.le_def] using h1)]
-  omega
+  lia
 
 theorem hs_size (ws : List (BitVec 32)) : (hs ws).size = ws.length := by simp [hs]
 
@@ -300,25 +300,25 @@ theorem wpS_open_words [XHost] {p : Program} {Q : MachineData → Prop} {E : Int
 theorem hi32_fld (w : BitVec 64) : BitVec.setWidth 64 (BitVec.setWidth 32 (w >>> 32)) = BitVec.ofNat 64 (fld w 32 32) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Store.fld,
-    Nat.shiftRight_eq_div_pow] <;> omega
+    Nat.shiftRight_eq_div_pow] <;> lia
 
 theorem lo32_fld (w : BitVec 64) : BitVec.setWidth 64 (BitVec.setWidth 32 w) = BitVec.ofNat 64 (fld w 0 32) := by
   apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Store.fld, Nat.pow_zero, Nat.div_one] <;> omega
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Store.fld, Nat.pow_zero, Nat.div_one] <;> lia
 
 theorem byte_eq {w : BitVec 64} {c : Nat} (hc : c < 256) (h : BitVec.setWidth 8 w = BitVec.ofNat 8 c) :
     fld w 0 8 = c := by
-  rw [← ConLecheX86.Prove.F5.Spine.tag_byte, h, BitVec.toNat_ofNat]; omega
+  rw [← ConLecheX86.Prove.F5.Spine.tag_byte, h, BitVec.toNat_ofNat]; lia
 
 theorem byte_ne {w : BitVec 64} {c : Nat} (hc : c < 256) (h : (BitVec.setWidth 8 w == BitVec.ofNat 8 c) = false)
     (hf : fld w 0 8 = c) : False := by
   have : BitVec.setWidth 8 w = BitVec.ofNat 8 c := by
     apply BitVec.eq_of_toNat_eq
-    rw [ConLecheX86.Prove.F5.Spine.tag_byte, hf, BitVec.toNat_ofNat]; omega
+    rw [ConLecheX86.Prove.F5.Spine.tag_byte, hf, BitVec.toNat_ofNat]; lia
   rw [this] at h; simp at h
 
 theorem idx8 {ob : BitVec 64} {o : Nat} (h : ob.toNat = o) (ho : o < 2 ^ 61) : (ob * 8#64).toNat / 8 = o := by
-  rw [BitVec.toNat_mul, h, BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_mul, h, BitVec.toNat_ofNat]; lia
 
 theorem fld_lt (w : BitVec 64) (lo n : Nat) : fld w lo n < 2 ^ n := by
   unfold Store.fld; exact Nat.mod_lt _ (Nat.two_pow_pos n)
@@ -331,7 +331,7 @@ theorem ls_len_lt {st : Store} (hwf : st.WF) {us : Handle} {L : List Handle} (hl
   have h4 := hwf.cap_le
   have h5 : ent.node.words = 2 + (L.length + 1) / 2 := by rw [hev]; rfl
   simp only [Handle] at h1
-  omega
+  lia
 
 /-! ## Store and environment facts (after R3, R4) -/
 
@@ -373,11 +373,11 @@ theorem kind_rec {ws : List (BitVec 64)} {lim o : Nat} {c : CInfoH} (hc : CRecOK
   obtain ⟨-, -, -, -, hK⟩ := hc
   cases c with
   | recInfo cv mI rP isK rules => exact ⟨cv, mI, rP, isK, rules, rfl⟩
-  | axiomInfo _ => simp only [KindAt] at hK; omega
-  | defnInfo _ _ _ => simp only [KindAt] at hK; omega
-  | thmInfo _ => simp only [KindAt] at hK; omega
-  | indInfo _ _ => simp only [KindAt] at hK; omega
-  | ctorInfo _ _ _ _ => simp only [KindAt] at hK; omega
+  | axiomInfo _ => simp only [KindAt] at hK; lia
+  | defnInfo _ _ _ => simp only [KindAt] at hK; lia
+  | thmInfo _ => simp only [KindAt] at hK; lia
+  | indInfo _ _ => simp only [KindAt] at hK; lia
+  | ctorInfo _ _ _ _ => simp only [KindAt] at hK; lia
 
 /-- The eight state words of the environment's cells. -/
 def EnvW3 (S : BitVec 64) (e : EnvImg) : SepProp :=
@@ -430,9 +430,9 @@ theorem wpS_free_buf [XHost] {p : Program} {Q : MachineData → Prop} {E : Int64
     wpS p Q E s (SepProp.Satisfies P) := by
   refine wpS_ent (SepProp.entails_trans he (sepConj_mono_left ?_)) h
   have hA := A.isLt
-  rw [memRegion_split_below (lo := lo) (r := A) (n := n) (by omega), hAB,
-    show A.toNat - n - lo.toNat = B.toNat - lo.toNat by omega]
-  exact sepConj_mono_left (buf_region (ws := cs) hcs (by omega))
+  rw [memRegion_split_below (lo := lo) (r := A) (n := n) (by lia), hAB,
+    show A.toNat - n - lo.toNat = B.toNat - lo.toNat by lia]
+  exact sepConj_mono_left (buf_region (ws := cs) hcs (by lia))
 
 /-! ## The model of the three ends of `whnf_core__nl` -/
 

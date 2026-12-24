@@ -20,7 +20,7 @@ theorem low32 {r : BitVec 64} {v : Nat} (h : r.toNat % 2 ^ 32 = v) :
     BitVec.setWidth 32 r = BitVec.ofNat 32 v := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- The five pieces below the return cell at the return of the fresh path (the 16 bytes under `kr_fresh`'s frame,
@@ -32,10 +32,10 @@ theorem frame48 (r a b : BitVec 64) :
   have e2 := memRegion_split (r - 32#64) 8 24 (by decide)
   have e3 := memRegion_split (r - 24#64) 8 16 (by decide)
   have e4 := memRegion_split (r - 16#64) 8 8 (by decide)
-  rw [show r - 48#64 + BitVec.ofNat 64 16 = r - 32#64 by bv_omega] at e1
-  rw [show r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 by bv_omega] at e2
-  rw [show r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 by bv_omega] at e3
-  rw [show r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 by bv_omega] at e4
+  rw [show r - 48#64 + BitVec.ofNat 64 16 = r - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at e1
+  rw [show r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at e2
+  rw [show r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at e3
+  rw [show r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at e4
   rw [show (48 : Nat) = 16 + 32 from rfl, e1, show (32 : Nat) = 8 + 24 from rfl, e2,
     show (24 : Nat) = 8 + 16 from rfl, e3, show (16 : Nat) = 8 + 8 from rfl, e4]
   exact SepProp.sepConj_mono_right (SepProp.sepConj_mono_right (SepProp.sepConj_mono_right

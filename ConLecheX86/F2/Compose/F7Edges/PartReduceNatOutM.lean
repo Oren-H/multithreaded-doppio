@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Compose.FieldsF7
 import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Prove.F7.RnViewM
@@ -74,12 +74,12 @@ theorem reduceNatCallees_ofM (M : LMap) {L0 : Nat} (hM : M.Is L0) {V : Views}
       ∀ dg : Nat, dg + 136 < 2 ^ 64 →
         ConLecheX86.F2.Prove.Nat.Node.binopC.Meets (dg + 136) (Kraken.Labels.label! "nat_binop"))
     (f_st_mk_natlit : ∀ {k : Nat},
-      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_natlit k →
+      XInfixAt ConLecheX86.Text.Version29.fn.st_mk_natlit k →
       ConLecheX86.F2.Prove.Store.MkNatLit.mkNatLitC.Meets 0 (Kraken.Labels.label! "st_mk_natlit"))
     {ks kb km : Nat}
     (hs : XInfixAt ConLecheX86.Text.F2.fn.nat_succ ks)
     (hb : XInfixAt ConLecheX86.Text.F2.fn.nat_binop kb)
-    (hm : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_natlit km)
+    (hm : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_natlit km)
     {nd : Nat} (hnd : 136 ≤ nd) (hnd' : nd ≤ 65536)
     (hlit : (ConLecheX86.F2.Prove.F7.ReduceNat.litNatK (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
       nd).Meets 0 (Kraken.Labels.label! "lit_ok")) :
@@ -93,8 +93,8 @@ theorem reduceNatCallees_ofM (M : LMap) {L0 : Nat} (hM : M.Is L0) {V : Views}
       (ConLecheX86.F2.Prove.F7.mkNatLitK (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) nd).Meets 0
         (Kraken.Labels.label! "st_mk_natlit") :=
   ⟨nd, hnd', hlit,
-    succK_whole M hM V.WL (by omega) (f_nat_succ hs (nd - 32) (by omega)),
-    binopK_whole M hM V.WL (by omega) (f_nat_binop hb (nd - 136) (by omega)),
+    succK_whole M hM V.WL (by lia) (f_nat_succ hs (nd - 32) (by lia)),
+    binopK_whole M hM V.WL (by lia) (f_nat_binop hb (nd - 136) (by lia)),
     ConLecheX86.F2.Compose.Bridge.MkNatLitKM.mkNatLitK_of_mkNatLitCM M V.WL _ rfl
       (fun _ _ _ h => h.2.2.2.2.2.lit.2) (f_st_mk_natlit hm) nd⟩
 
@@ -106,7 +106,7 @@ theorem reduceNatOut_of_fieldsM (M : LMap) {L0 : Nat} (hM : M.Is L0) {code ro : 
       XInfixAt ConLecheX86.Text.F2.fn.nat_binop k → ∀ dg : Nat, dg + 136 < 2 ^ 64 →
         ConLecheX86.F2.Prove.Nat.Node.binopC.Meets (dg + 136) (Kraken.Labels.label! "nat_binop"))
     (st_mk_natlit : ∀ [XHost] [ConLecheX86.Compose.HostOf code ro] {k : Nat},
-      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_natlit k →
+      XInfixAt ConLecheX86.Text.Version29.fn.st_mk_natlit k →
       ConLecheX86.F2.Prove.Store.MkNatLit.mkNatLitC.Meets 0 (Kraken.Labels.label! "st_mk_natlit"))
     (succK_whole : ∀ (M : LMap) {L0 : Nat}, M.Is L0 → ∀ {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
       {d nd : Nat}, d ≤ nd → ∀ {e : Int64}, ConLecheX86.F2.Prove.Nat.Node.succC.Meets d e →
@@ -118,13 +118,13 @@ theorem reduceNatOut_of_fieldsM (M : LMap) {L0 : Nat} (hM : M.Is L0) {code ro : 
     {ks kb km : Nat}
     (hs : XInfixAt ConLecheX86.Text.F2.fn.nat_succ ks)
     (hb : XInfixAt ConLecheX86.Text.F2.fn.nat_binop kb)
-    (hm : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_natlit km)
+    (hm : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_natlit km)
     (hlit : (ConLecheX86.F2.Prove.F7.ReduceNat.litNatK (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
       65536).Meets 0 (Kraken.Labels.label! "lit_ok")) :
     ReduceNatOutM M V :=
   ⟨ConLecheX86.F2.Prove.F7.ReduceNat.ViewFlagsM.rnView_of_whole M V.WL,
     reduceNatCallees_ofM M hM (V := V) succK_whole binopK_whole
-      nat_succ nat_binop st_mk_natlit hs hb hm (by omega) (by omega) hlit⟩
+      nat_succ nat_binop st_mk_natlit hs hb hm (by lia) (by lia) hlit⟩
 
 theorem reduceNatOut_of_closedM (M : LMap) {L0 : Nat} (hM : M.Is L0) {code ro : Program} {V : Views}
     (nat_succ : ∀ [XHost] [ConLecheX86.Compose.HostOf code ro] {k : Nat},
@@ -134,7 +134,7 @@ theorem reduceNatOut_of_closedM (M : LMap) {L0 : Nat} (hM : M.Is L0) {code ro : 
       XInfixAt ConLecheX86.Text.F2.fn.nat_binop k → ∀ dg : Nat, dg + 136 < 2 ^ 64 →
         ConLecheX86.F2.Prove.Nat.Node.binopC.Meets (dg + 136) (Kraken.Labels.label! "nat_binop"))
     (st_mk_natlit : ∀ [XHost] [ConLecheX86.Compose.HostOf code ro] {k : Nat},
-      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_natlit k →
+      XInfixAt ConLecheX86.Text.Version29.fn.st_mk_natlit k →
       ConLecheX86.F2.Prove.Store.MkNatLit.mkNatLitC.Meets 0 (Kraken.Labels.label! "st_mk_natlit"))
     (succK_whole : ∀ (M : LMap) {L0 : Nat}, M.Is L0 → ∀ {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
       {d nd : Nat}, d ≤ nd → ∀ {e : Int64}, ConLecheX86.F2.Prove.Nat.Node.succC.Meets d e →
@@ -150,14 +150,14 @@ theorem reduceNatOut_of_closedM (M : LMap) {L0 : Nat} (hM : M.Is L0) {code ro : 
     {ks kb km kl : Nat}
     (hs : XInfixAt ConLecheX86.Text.F2.fn.nat_succ ks)
     (hb : XInfixAt ConLecheX86.Text.F2.fn.nat_binop kb)
-    (hm : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_natlit km)
-    (hkl : XInfixAt ConLecheX86.Text.Version26.fn.lit_ok kl) :
+    (hm : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_natlit km)
+    (hkl : XInfixAt ConLecheX86.Text.Version29.fn.lit_ok kl) :
     ReduceNatOutM M V :=
   reduceNatOut_of_fieldsM M hM (code := code) (ro := ro) nat_succ nat_binop st_mk_natlit succK_whole binopK_whole
     hs hb hm
     (litNatK_of_litOkKM hRun M V.WL
       (ConLecheX86.F2.Compose.Bridge.LitKnotM.litOkK_of_litOkCM M V.WL
         (fun hwf hd => ConLecheX86.F2.Prove.F7.Slc.nameH_hit' hwf hd) (fun _ _ _ _ hk => hk.2.lit.1)
-        (ConLecheX86.F2.Prove.F7.LitOk.lit_ok_meetsC hkl hfind) (by omega)))
+        (ConLecheX86.F2.Prove.F7.LitOk.lit_ok_meetsC hkl hfind) (by lia)))
 
 end ConLecheX86.F2.Compose.PartReduceNatOutM

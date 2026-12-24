@@ -83,7 +83,7 @@ theorem above_dwT {V : Tables2} (hV : AboveLaw V) : AboveLaw (ConLecheX86.F2.Com
     | num p k => obtain ⟨_, hv, -⟩ := hi; exact ⟨_, ConLecheX86.Link.node?_of_viewN hv⟩
   have hlt := ConLecheX86.F2.Prove.Env.name_word_lt_top2 hok.wf2 hv
   have e : u64At us1 (g + 4) = u64At img.us (g + 4) :=
-    u64At_congr (fun m hm => hag m (by simp only [Handle] at *; omega))
+    u64At_congr (fun m hm => hag m (by simp only [Handle] at *; lia))
   show (u64At us1 (g + 4)).toNat % 2 ^ 32 = 0 ↔ st.declOf g = 0
   rw [e]
   exact h.2 g hg

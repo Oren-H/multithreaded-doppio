@@ -125,7 +125,7 @@ theorem cacheWordsQ2_units {v : Node} {w : Nat} (hw : w ∈ cacheWordsQ2 v) : 2 
     have := ConLecheX86.Prove.F9.PinsC.cacheWordsQ_lt hw
     simp only [Node.units]
     rw [if_neg hs]
-    omega
+    lia
 
 theorem Grow2.trans' {a b c : StoreImg2} (h1 : Grow2 a b) (h2 : Grow2 b c) : Grow2 a c := ConLecheX86.Prove.Store.Grow2.comp h1 h2
 
@@ -146,8 +146,8 @@ theorem StoreStepQ.trans {st1 st2 st3 : Store} {img1 img2 img3 : StoreImg2} (h1 
     have hz := c1 h ent2 hn2 hn1 w hw
     have hsp : (h : Nat) + ent2.node.units ≤ st2.top := (hok.wf2.span h ent2 hn2).2
     have hlt := cacheWordsQ2_units hw
-    have hlt1 : (h : Nat) + 2 * w < img2.top := by rw [hok.top]; exact lt_of_span hsp (by omega)
-    have hlt2 : (h : Nat) + 2 * w + 1 < img2.top := by rw [hok.top, Nat.add_assoc]; exact lt_of_span hsp (by omega)
+    have hlt1 : (h : Nat) + 2 * w < img2.top := by rw [hok.top]; exact lt_of_span hsp (by lia)
+    have hlt2 : (h : Nat) + 2 * w + 1 < img2.top := by rw [hok.top, Nat.add_assoc]; exact lt_of_span hsp (by lia)
     unfold u64At at hz ⊢
     rw [g2.old (h + 2 * w + 1) hlt2, g2.old (h + 2 * w) hlt1]
     exact hz

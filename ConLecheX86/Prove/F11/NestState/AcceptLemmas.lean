@@ -40,9 +40,9 @@ theorem region_words64 (a : BitVec 64) (k : Nat) (hk : 8 * k ≤ 2 ^ 64) :
     rw [pointsToWords64_nil]
     exact pure_intro rfl
   | succ k ih =>
-    rw [show 8 * (k + 1) = 8 + 8 * k by omega, memRegion_split a 8 (8 * k) (by omega), memRegion_eight,
+    rw [show 8 * (k + 1) = 8 + 8 * k by lia, memRegion_split a 8 (8 * k) (by lia), memRegion_eight,
       show a + BitVec.ofNat 64 8 = a + 8#64 from rfl]
-    refine entails_trans (sepConj_mono_right (ih (a + 8#64) (by omega))) ?_
+    refine entails_trans (sepConj_mono_right (ih (a + 8#64) (by lia))) ?_
     rw [sepExists_sepConj_left]
     refine sepExists_elim fun v => ?_
     rw [sepExists_sepConj_right]
@@ -91,14 +91,14 @@ theorem room_alloc32 {base top lim : BitVec 64} (h : IbRoomOK base top lim)
   have h2 := h.le2
   have h3 := h.al_top
   have e : (top + 32#64).toNat = top.toNat + 32 := by
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  refine ⟨e, ⟨by rw [e]; omega, by rw [e]; omega, by rw [e]; omega, h.al_lim⟩⟩
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  refine ⟨e, ⟨by rw [e]; lia, by rw [e]; lia, by rw [e]; lia, h.al_lim⟩⟩
 
 /-- **The room's access facts move with the top.** The bytes above a higher top are a part of the bytes above
 the old one. -/
 theorem roomAcc_mono [XHost] {S top top' lim : BitVec 64} (h : IbRoomAcc S top lim)
     (h1 : top.toNat ≤ top'.toNat) (h2 : top'.toNat ≤ lim.toNat) : IbRoomAcc S top' lim :=
-  ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.within (by bv_omega)⟩
+  ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))⟩
 
 /-- The same two halves in the plain `setWidth` form a field goal has after `show`. -/
 theorem lo32_put04 (w : BitVec 64) (a b : BitVec 32) :
@@ -118,7 +118,7 @@ theorem cell_chain {A nx dsp : BitVec 64} {kw : List (BitVec 64)} {k : NestKey} 
     (h2 : (lo32 kw 0).toNat = k.cname) (h3 : (hi32 kw 0).toNat = k.lvls)
     (h4 : (lo32 kw 2).toNat = k.ds.length) (h6 : kw.getD 1 0#64 = dsp) :
     (A ↦₆₄ᵣ* (nx :: kw)) ∗ (HsRO dsp k.ds ∗ KChain nx ks) ⊢ KChain A (k :: ks) := by
-  have hrd8 : RdOK (A + 8#64) 24 := hrd.sub 8 24 (by omega)
+  have hrd8 : RdOK (A + 8#64) 24 := hrd.sub 8 24 (by lia)
   refine entails_trans ?_ (KChain_cons_intro (nx := nx) hA hrd)
   rw [pointsToWords64RO_cons, sepConj_assoc]
   refine sepConj_mono_right ?_
@@ -143,7 +143,7 @@ theorem sat_cell_chainR {m : Mem 64} {A nx dsp : BitVec 64} {kw : List (BitVec 6
   refine entails_trans (show ((A ↦₆₄ᵣ* (nx :: kw)) ∗ (A ↦₆₄ᵣ* (nx :: kw))) ∗ (HsRO dsp k.ds ∗ KChain nx ks) ⊢
       ((A ↦₆₄ᵣ* (nx :: kw)) ∗ (HsRO dsp k.ds ∗ KChain nx ks)) ∗ (A ↦₆₄ᵣ* (nx :: kw)) from by xent) ?_
   refine sepConj_mono (cell_chain hA hrd h1 h2 h3 h4 h6) ?_
-  have hr := roomBytes_of_words64RO A (nx :: kw) (by rw [hw]; omega)
+  have hr := roomBytes_of_words64RO A (nx :: kw) (by rw [hw]; lia)
   rw [hw] at hr
   exact hr
 

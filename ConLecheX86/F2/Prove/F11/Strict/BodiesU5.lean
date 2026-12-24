@@ -663,13 +663,13 @@ theorem st_propIrrelSH {K : KnotH} (hK : StKnot K) (fe : EnvV) (depth : Nat) (a 
        | with_reducible (refine st_bind ?_ (fun _ => ?_))
        | split))
 
-theorem st_fusedTermH (v : H) (args : List H) : St dd (fusedTermHF2 v args) := by
+theorem st_fusedTermH (e v : H) (args : List H) : St dd (fusedTermHF2 e v args) := by
   unfold fusedTermHF2
   split
   · exact st_pure _
   · refine st_bind (rd_viewE v) (fun w => ?_)
     split
-    · refine st_bind (M3a.st_betaPeelH _ _ _ _) (fun st => ?_)
+    · refine st_bind (M3a.st_betaPeelH _ _ _ _ _) (fun st => ?_)
       split
       · exact st_pure _
       · exact st_pure _
@@ -736,11 +736,18 @@ theorem st_unfoldWhnfCH {K : KnotH} (hK : StKnot K) (fe : EnvV)
     | with_reducible (first
        | exact rd_Red_findC _ _
        | exact M3c.st_constValH _ hinst _
-       | exact st_fusedTermH _ _
+       | exact st_fusedTermH _ _ _
        | exact StKnot.whnfCore hK _ _ _)
     | with_reducible (refine st_ite ?_ ?_)
     | with_reducible (refine st_bind ?_ (fun _ => ?_))
     | split)
+
+theorem st_askConstValH (fe : EnvV) (hinst : ∀ {dp : Nat} ks us v, St dp (instLevelParamsHF2 ks us v)) (h : H) : St dd (askConstValHF2 fe h) := by
+  unfold askConstValHF2
+  refine st_bind (st_probeConstVal _) (fun o => ?_)
+  split
+  · exact st_pure _
+  · exact st_asks (M3c.st_constValH fe hinst h)
 
 set_option maxHeartbeats 1000000 in
 theorem st_unfoldFusedH (fe : EnvV)
@@ -802,8 +809,8 @@ theorem st_unfoldFusedH (fe : EnvV)
         | exact M3c.st_unfoldDefinitionH _ PropPW.st_instLevelParamsH _)
     | with_reducible (first
        | exact rd_Red_findC _ _
-       | exact M3c.st_constValH _ hinst _
-       | exact st_fusedTermH _ _)
+       | exact st_askConstValH _ hinst _
+       | exact st_fusedTermH _ _ _)
     | with_reducible (refine st_ite ?_ ?_)
     | with_reducible (refine st_bind ?_ (fun _ => ?_))
     | split)

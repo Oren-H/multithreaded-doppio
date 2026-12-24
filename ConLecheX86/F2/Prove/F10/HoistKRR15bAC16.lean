@@ -56,14 +56,14 @@ omit [XHost] in
 theorem x15b_Ag_setK {fw fw' : List (BitVec 64)} (h : x15b_AgK fw fw') {i : Nat} (v : BitVec 64)
     (hi : i = 17 ∨ i = 22 ∨ (24 ≤ i ∧ i ≤ 29)) : x15b_AgK fw (fw'.set i v) :=
   ⟨by rw [List.length_set, h.1], fun j h1 h2 h3 => by
-    rw [x15b_getD_set_neK _ _ (by omega)]; exact h.2 j h1 h2 h3⟩
+    rw [x15b_getD_set_neK _ _ (by lia)]; exact h.2 j h1 h2 h3⟩
 
 theorem x15b_fixCK {x : HArgs hoistV} {g : Geo} {fw fw' : List (BitVec 64)} (h : FixC x g fw)
     (ha : x15b_AgK fw fw') : FixC x g fw' := by
   obtain ⟨hl, hj⟩ := ha
   obtain ⟨⟨h0, h1, h2, h3, h4, h5, h6⟩, ⟨l1, l2, l3⟩, f5, f10, f11, f12, f13, f14, f15, f16, f78⟩ := h
   refine ⟨⟨by rw [hl, h0], ?_, ?_, ?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    (rw [hj _ (by omega) (by omega) (by omega)]; assumption)
+    (rw [hj _ (by lia) (by lia) (by lia)]; assumption)
 
 theorem x15b_h2tK {x : HArgs hoistV} {g : Geo} {im : FImg} {fw' : List (BitVec 64)} (h : H2T x g im)
     (ha : x15b_AgK im.fw fw') {sk' : List (BitVec 32)} : H2T x g { im with fw := fw', sk := sk' } := by
@@ -71,17 +71,17 @@ theorem x15b_h2tK {x : HArgs hoistV} {g : Geo} {im : FImg} {fw' : List (BitVec 6
   obtain ⟨⟨cnt, hc, hcl, hix, hnz⟩, hfp, ⟨hol, ho18, hos⟩⟩ := h
   refine ⟨⟨cnt, ?_, hcl, hix, hnz⟩, ?_, ⟨hol, ?_, ?_⟩⟩
   · show fw'.getD 8 0 = _
-    rw [hj _ (by omega) (by omega) (by omega)]; exact hc
+    rw [hj _ (by lia) (by lia) (by lia)]; exact hc
   · intro j hj15
     show fw'.getD (33 + j) 0 = _
-    rw [hj _ (by omega) (by omega) (by omega)]; exact hfp j hj15
+    rw [hj _ (by lia) (by lia) (by lia)]; exact hfp j hj15
   · show fw'.getD 18 0 = _
-    rw [hj _ (by omega) (by omega) (by omega)]; exact ho18
+    rw [hj _ (by lia) (by lia) (by lia)]; exact ho18
   · intro j hjl
     obtain ⟨a, b⟩ := hos j hjl
-    have : j < 15 := by omega
-    exact ⟨by rw [hj _ (by omega) (by omega) (by omega)]; exact a,
-      by rw [hj _ (by omega) (by omega) (by omega)]; exact b⟩
+    have : j < 15 := by lia
+    exact ⟨by rw [hj _ (by lia) (by lia) (by lia)]; exact a,
+      by rw [hj _ (by lia) (by lia) (by lia)]; exact b⟩
 
 theorem x15b_opAtK {x : HArgs hoistV} {im : FImg} {og : OpG} {fw' : List (BitVec 64)} (h : OpAt x im og)
     (ha : x15b_AgK im.fw fw') {sk' : List (BitVec 32)} : OpAt x { im with fw := fw', sk := sk' } og := by
@@ -89,9 +89,9 @@ theorem x15b_opAtK {x : HArgs hoistV} {im : FImg} {og : OpG} {fw' : List (BitVec
   obtain ⟨h1, h2, h3, h4⟩ := h
   refine ⟨h1, ?_, ?_, h4⟩
   · show fw'.getD 30 0 = _
-    rw [hj _ (by omega) (by omega) (by omega)]; exact h2
+    rw [hj _ (by lia) (by lia) (by lia)]; exact h2
   · show fw'.getD 31 0 = _
-    rw [hj _ (by omega) (by omega) (by omega)]; exact h3
+    rw [hj _ (by lia) (by lia) (by lia)]; exact h3
 
 theorem x15b_tgAtK {x : HArgs hoistV} {im : FImg} {tg : Std.HashMap Nat Nat} {ob : Nat}
     {fw' : List (BitVec 64)} (h : TgAt x im tg ob) (ha : x15b_AgK im.fw fw') {sk' : List (BitVec 32)} :
@@ -100,13 +100,13 @@ theorem x15b_tgAtK {x : HArgs hoistV} {im : FImg} {tg : Std.HashMap Nat Nat} {ob
   obtain ⟨h1, h2, ⟨has, hh, hb⟩, h4⟩ := h
   refine ⟨h1, h2, ⟨has, ?_, hb⟩, ?_⟩
   · show fw'.getD 20 0 = _
-    rw [hj _ (by omega) (by omega) (by omega)]; exact hh
+    rw [hj _ (by lia) (by lia) (by lia)]; exact hh
   · show fw'.getD 19 0 = _
-    rw [hj _ (by omega) (by omega) (by omega)]; exact h4
+    rw [hj _ (by lia) (by lia) (by lia)]; exact h4
 
 theorem x15b_R0_leK (x : HArgs hoistV) (g : Geo) : R0Of x g ≤ 2 ^ 32 := by
   have hx34 : hxOf x ≤ 2 ^ 34 := hx34_of x
-  unfold R0Of r10Of; omega
+  unfold R0Of r10Of; lia
 
 /-- The walk cut after the push of a root on the empty walk stack. -/
 theorem x15b_wk_pushK {x : HArgs hoistV} {g : Geo} {im : FImg} {og : OpG} {w : WalkG} {s s' : MachineData}
@@ -124,15 +124,15 @@ theorem x15b_wk_pushK {x : HArgs hoistV} {g : Geo} {im : FImg} {og : OpG} {w : W
   obtain ⟨hop, hgi, htg, hkM, hik, htgk, hds0, hdg, hstk, h21, -, -, hr12, -, hvis, h23, hvc, -, hrbx, hrbp,
     hcs⟩ := hw
   rw [hws] at hstk
-  have hstk' := stk_pushW (v := v) hstk (by simp only [List.length_nil]; omega) hv
+  have hstk' := stk_pushW (v := v) hstk (by simp only [List.length_nil]; lia) hv
   simp only [List.length_nil, Nat.sub_zero] at hstk'
   refine ⟨x15b_opAtK hop ha, hgi, x15b_tgAtK htg ha, hkM, hik, htgk, hds0, hdg, hstk', ?_, h22, h17, ?_, h13, hvis,
     ?_, hvc, hrs, ?_, ?_, hcs⟩
   · show fw'.getD 21 0 = _
-    rw [ha.2 _ (by omega) (by omega) (by omega)]; exact h21
+    rw [ha.2 _ (by lia) (by lia) (by lia)]; exact h21
   · rw [h12]; exact hr12
   · show fw'.getD 23 0 = _
-    rw [ha.2 _ (by omega) (by omega) (by omega)]; exact h23
+    rw [ha.2 _ (by lia) (by lia) (by lia)]; exact h23
   · rw [hbx]; exact hrbx
   · rw [hbp]; exact hrbp
 
@@ -144,15 +144,15 @@ theorem x15b_ol_ltK {x : HArgs hoistV} (hml : x.o.m ≤ x.o.cells.length)
   obtain ⟨a, ha, rfl⟩ := List.mem_map.1 hc'
   obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem ha
   rw [List.length_take] at hj
-  have := hc j (by omega)
+  have := hc j (by lia)
   rw [List.getElem_take]
-  rwa [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some] at this
+  rwa [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia), Option.getD_some] at this
 
 theorem x15b_xs_sizeK {x : HArgs hoistV} (hml : x.o.m ≤ x.o.cells.length)
     (hc : ∀ j < x.o.m, (x.o.cells.getD j 0#32).toNat < x.all.size) : (xsOf x).size = x.o.m := by
   rw [ofOrder_size _ _ (x15b_ol_ltK hml hc)]
   simp only [olOf, List.length_map, List.length_take]
-  omega
+  lia
 
 theorem x15b_dsCur_memK {x : HArgs hoistV} {og : OpG} {w : WalkG}
     (hds0 : ∀ m ∈ w.ds0, opI x og.o < m ∧ m < x.o.m) (hsz : (xsOf x).size = x.o.m) :
@@ -178,7 +178,7 @@ theorem x15b_dsCur_memK {x : HArgs hoistV} {og : OpG} {w : WalkG}
         refine ⟨hcnd.1, ?_⟩
         rw [idx_get] at hn
         have := (ixF_le hn).2 rfl
-        omega
+        lia
       · cases hb
 
 theorem x15b_dfsGoalK {x : HArgs hoistV} {og : OpG} {w : WalkG}
@@ -227,7 +227,7 @@ theorem x15b_dfs_measK {x : HArgs hoistV} {g : Geo} {og : OpG} {w : WalkG} (hkM 
   rw [genOf_insert hkM htgk]
   have e : dfsB { og with tg := og.tg.insert w.k (opI x og.o) } = dfsB og := rfl
   rw [e]
-  omega
+  lia
 
 /-! ## The exits to `wl` (a root pushed) -/
 
@@ -238,10 +238,10 @@ theorem x15b_walkM_pushK (g : Geo) (w w' : WalkG) (hv : w'.vcnt = w.vcnt) (hws :
   unfold walkM
   rw [hv, hws, hws', hl, List.length_nil]
   have e : (2 * (w'.rest.length + 1) + 0 + 0) * 2 ^ 100 = (2 * w'.rest.length + 1 + 0) * 2 ^ 100 + 2 ^ 100 := by
-    rw [show 2 * (w'.rest.length + 1) + 0 + 0 = (2 * w'.rest.length + 1 + 0) + 1 by omega, Nat.add_mul,
+    rw [show 2 * (w'.rest.length + 1) + 0 + 0 = (2 * w'.rest.length + 1 + 0) + 1 by lia, Nat.add_mul,
       Nat.one_mul]
   have h98 : (2 : Nat) ^ 98 < 2 ^ 100 := Nat.pow_lt_pow_right (by decide) (by decide)
-  omega
+  lia
 
 theorem x15b_wl_measK {x : HArgs hoistV} {g : Geo} {og : OpG} {w : WalkG} (v : Handle) (rest' : List Handle)
     (hws : w.ws = []) (hr : w.rest = v :: rest') :
@@ -252,7 +252,7 @@ theorem x15b_wl_measK {x : HArgs hoistV} {g : Geo} {og : OpG} {w : WalkG} (v : H
     (by rw [hr]; rfl)
   have hd : (dsCur x og { w with ws := [v], rest := rest' }).length = (dsCur x og w).length := rfl
   rw [hd]
-  omega
+  lia
 
 /-! ## Handles and words -/
 
@@ -299,7 +299,7 @@ theorem x15b_flagBitsK (f : Option ConLeche.IndFlags) : flagBits f % 256 = 0 := 
   | some f =>
     show (256 + 512 * f.isImpredicative.toNat + 1024 * f.isK.toNat + 2048 * f.hasProjections.toNat +
       4096 * f.hasEta.toNat + 8192 * f.hasLargeElim.toNat) % 256 = 0
-    omega
+    lia
 
 omit [XHost] in
 /-- A member sits inside BLOCK's words. -/
@@ -307,14 +307,14 @@ theorem x15b_mem_ltK {ws : List (BitVec 64)} {top p : Nat} {m : CInfoH} (h : Mem
     p < ws.length := by
   apply x15b_getD_ne0K
   cases m with
-  | indInfo cv caps => rw [h.1]; omega
-  | ctorInfo cv nP nF T => rw [h.1]; omega
-  | recInfo cv major pre isK rules => rw [h.1]; omega
+  | indInfo cv caps => rw [h.1]; lia
+  | ctorInfo cv nP nF T => rw [h.1]; lia
+  | recInfo cv major pre isK rules => rw [h.1]; lia
   | _ => exact (h : False).elim
 
 omit [XHost] in
 theorem x15b_ciWords_posK (m : CInfoH) : 1 ≤ ciWords m := by
-  cases m <;> simp only [ciWords] <;> omega
+  cases m <;> simp only [ciWords] <;> lia
 
 omit [XHost] in
 /-- The members of a block are at most BLOCK's words. -/
@@ -325,8 +325,8 @@ theorem x15b_mems_lenK {ws : List (BitVec 64)} {top : Nat} :
     have hp := x15b_mem_ltK h1
     have hc := x15b_ciWords_posK m
     rcases x15b_mems_lenK h2 with h | h
-    · left; simp only [List.length_cons]; omega
-    · left; subst h; simp only [List.length_cons, List.length_nil]; omega
+    · left; simp only [List.length_cons]; lia
+    · left; subst h; simp only [List.length_cons, List.length_nil]; lia
 
 omit [XHost] in
 /-- The kind byte of a member: 3 exactly on a recursor. -/
@@ -336,16 +336,16 @@ theorem x15b_kindK {ws : List (BitVec 64)} {top p : Nat} {m : CInfoH} (h : Membe
   | indInfo cv caps =>
     have h0 := h.1; have hf := x15b_flagBitsK caps.flags
     constructor
-    · intro h3; omega
+    · intro h3; lia
     · rintro ⟨_, _, _, _, _, h⟩; cases h
   | ctorInfo cv nP nF T =>
     have h0 := h.1
     constructor
-    · intro h3; omega
+    · intro h3; lia
     · rintro ⟨_, _, _, _, _, h⟩; cases h
   | recInfo cv major pre isK rules =>
     have h0 := h.1
-    exact ⟨fun _ => ⟨_, _, _, _, _, rfl⟩, fun _ => by omega⟩
+    exact ⟨fun _ => ⟨_, _, _, _, _, rfl⟩, fun _ => by lia⟩
   | _ => exact (h : False).elim
 
 omit [XHost] in
@@ -366,8 +366,8 @@ theorem x15b_rule_rhsK {ws : List (BitVec 64)} :
   | _, [], _, hi, _ => absurd hi (Nat.not_lt_zero _)
   | p, ru :: rs, 0, _, h => by simpa using h.2.2.1
   | p, ru :: rs, i + 1, hi, h => by
-    have := x15b_rule_rhsK (p := p + 2) (rs := rs) (i := i) (by simp at hi; omega) h.2.2.2.2
-    rw [show p + 2 * (i + 1) + 1 = p + 2 + 2 * i + 1 by omega]
+    have := x15b_rule_rhsK (p := p + 2) (rs := rs) (i := i) (by simp at hi; lia) h.2.2.2.2
+    rw [show p + 2 * (i + 1) + 1 = p + 2 + 2 * i + 1 by lia]
     simpa using this
 
 omit [XHost] in
@@ -376,8 +376,8 @@ theorem x15b_off3K (a : BitVec 64) (o n : Nat) (h1 : 1 ≤ n) (h2 : o + 4 * n < 
   have e : a + BitVec.ofNat 64 o + BitVec.ofNat 64 (4 * n) - 4#64 - a = BitVec.ofNat 64 (o + 4 * n - 4) := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
-  rw [e, BitVec.toNat_ofNat]; omega
+    lia
+  rw [e, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem x15b_off4K (a : BitVec 64) (o n : Nat) (h1 : 1 ≤ n) (h2 : o + 4 * n < 2 ^ 64) :
@@ -386,8 +386,8 @@ theorem x15b_off4K (a : BitVec 64) (o n : Nat) (h1 : 1 ≤ n) (h2 : o + 4 * n < 
       BitVec.ofNat 64 (4 * (n - 1)) := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
-  rw [e, BitVec.toNat_ofNat]; omega
+    lia
+  rw [e, BitVec.toNat_ofNat]; lia
 
 /-- The cell below the walk stack's empty top: its offset from STK, and writable. -/
 theorem x15b_stk_storeK {x : HArgs hoistV} {g : Geo} {r13 : BitVec 64} (hgeo : GeoOK x g)
@@ -398,13 +398,13 @@ theorem x15b_stk_storeK {x : HArgs hoistV} {g : Geo} {r13 : BitVec 64} (hgeo : G
   have hg := hgeo.2.2.2
   have hR := x15b_R0_leK x g
   have hs : sOff x.o.m g + 4 * R0Of x g ≤ hxOf x := by
-    simp only [sOff, R0Of, r10Of] at hg ⊢; omega
+    simp only [sOff, R0Of, r10Of] at hg ⊢; lia
   subst h13
-  refine ⟨x15b_off4K _ _ _ hR1 (by omega), hHw.within ?_⟩
+  refine ⟨x15b_off4K _ _ _ hR1 (by lia), hHw.within ?_⟩
   show ((hiOf x).hb + BitVec.ofNat 64 (sOff x.o.m g) + BitVec.ofNat 64 (4 * R0Of x g) - 4#64 -
     (hiOf x).hb).toNat + 4 ≤ hxOf x
-  rw [x15b_off3K _ _ _ hR1 (by omega)]
-  omega
+  rw [x15b_off3K _ _ _ hR1 (by lia)]
+  lia
 
 omit [XHost] in
 theorem x15b_offK (a : BitVec 64) (n : Nat) (h : n < 2 ^ 64) : (a + BitVec.ofNat 64 n - a).toNat = n := by
@@ -419,7 +419,7 @@ omit [XHost] in
 theorem x15b_off5K (a : BitVec 64) (n c d : Nat) (h : n + c + d < 2 ^ 64) :
     (a + BitVec.ofNat 64 n + BitVec.ofNat 64 c + BitVec.ofNat 64 d - a).toNat = n + c + d := by
   rw [BitVec.add_assoc, BitVec.add_assoc, X86WP.bv_add_sub_cancel_left, ← BitVec.ofNat_add, ← BitVec.ofNat_add,
-    BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega), Nat.add_assoc]
+    BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia), Nat.add_assoc]
 
 /-! ## The exits to `wl`: the cut's facts after the push of a root -/
 
@@ -483,21 +483,21 @@ omit [XHost] in
 theorem x15b_succ64K (n : Nat) (h : n + 1 < 2 ^ 64) : BitVec.ofNat 64 n + 1#64 = BitVec.ofNat 64 (n + 1) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem x15b_pred64K (n : Nat) (h0 : 0 < n) (h : n < 2 ^ 64) :
     BitVec.ofNat 64 n - 1#64 = BitVec.ofNat 64 (n - 1) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem x15b_subNK (n c : Nat) (h0 : c ≤ n) (h : n < 2 ^ 64) :
     BitVec.ofNat 64 n - BitVec.ofNat 64 c = BitVec.ofNat 64 (n - c) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem x15b_addNK (a : BitVec 64) (n c : Nat) (h : n + c < 2 ^ 64) :
@@ -523,7 +523,7 @@ theorem x15b_sub4K (a : BitVec 64) (n : Nat) (h1 : 1 ≤ n) (h2 : 4 * n < 2 ^ 64
   apply BitVec.eq_of_toNat_eq
   have := a.isLt
   simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem x15b_ne0K {n : Nat} (hn : n < 2 ^ 64) (h : (BitVec.ofNat 64 n == 0#64) = false) : n ≠ 0 := by
@@ -532,13 +532,13 @@ theorem x15b_ne0K {n : Nat} (hn : n < 2 ^ 64) (h : (BitVec.ofNat 64 n == 0#64) =
 omit [XHost] in
 theorem x15b_rdlo32K {ws : List (BitVec 64)} {A : BitVec 64} {p : Nat} (hA : A.toNat = 8 * p) :
     BitVec.setWidth 32 (ws.getD (A.toNat / 8) 0#64) = BitVec.ofNat 32 (ws.getD p 0#64).toNat := by
-  rw [hA, show 8 * p / 8 = p by omega, x15b_sw32K]
+  rw [hA, show 8 * p / 8 = p by lia, x15b_sw32K]
 
 omit [XHost] in
 theorem x15b_rdhi32K {ws : List (BitVec 64)} {A : BitVec 64} {p : Nat} (hA : A.toNat = 8 * p + 4) :
     BitVec.setWidth 32 (ws.getD (A.toNat / 8) 0#64 >>> (8 * (A.toNat % 8))) =
       BitVec.ofNat 32 ((ws.getD p 0#64).toNat / 2 ^ 32) := by
-  rw [hA, show (8 * p + 4) / 8 = p by omega, show 8 * ((8 * p + 4) % 8) = 32 by omega, x15b_hi32K]
+  rw [hA, show (8 * p + 4) / 8 = p by lia, show 8 * ((8 * p + 4) % 8) = 32 by lia, x15b_hi32K]
 
 omit [XHost] in
 /-- The count of rules (the high half of a member's third word), zero-extended. -/
@@ -550,7 +550,7 @@ theorem x15b_rdhiK {ws : List (BitVec 64)} {A : BitVec 64} {p n : Nat} (hA : A.t
   apply BitVec.eq_of_toNat_eq
   have := (ws.getD p 0#64).isLt
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem x15b_lo_u32K {ws : List (BitVec 64)} {o v : Nat} (h : u32At ws o 0 = v) :
@@ -565,7 +565,7 @@ theorem x15b_hi_u32K {ws : List (BitVec 64)} {o v : Nat} (h : u32At ws o 1 = v) 
 omit [XHost] in
 theorem x15b_k8K {ws : List (BitVec 64)} {A : BitVec 64} {p : Nat} (hA : A.toNat = 8 * p) :
     BitVec.setWidth 8 (ws.getD (A.toNat / 8) 0#64) = 3#8 ↔ (ws.getD p 0#64).toNat % 256 = 3 := by
-  rw [hA, show 8 * p / 8 = p by omega]
+  rw [hA, show 8 * p / 8 = p by lia]
   constructor
   · intro h
     have := congrArg BitVec.toNat h
@@ -627,7 +627,7 @@ theorem x15b_advK (a : BitVec 64) (q n : Nat) (h : 8 * (q + 4 + 2 * n) < 2 ^ 64)
   apply BitVec.eq_of_toNat_eq
   have := a.isLt
   simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- RTR less a recursor's words. -/
@@ -635,25 +635,25 @@ theorem x15b_sub_roomK (t q n : Nat) (h : q + 4 + 2 * n ≤ t) (ht : t < 2 ^ 64)
     BitVec.ofNat 64 (t - q) - (BitVec.ofNat 64 n * 2#64 + 4#64) = BitVec.ofNat 64 (t - (q + 4 + 2 * n)) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem x15b_ult_roomK {a n : Nat} (ha : a < 2 ^ 64) (hn : n < 2 ^ 32)
     (h : (BitVec.ofNat 64 a).ult (BitVec.ofNat 64 n * 2#64 + 4#64) = false) : 4 + 2 * n ≤ a := by
   simp only [BitVec.ult_eq_decide, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_ofNat, BitVec.toNat_add,
     BitVec.toNat_mul] at h
-  omega
+  lia
 
 omit [XHost] in
 theorem x15b_ult_jnK {n j : Nat} (hn : n < 2 ^ 64) (hj : j + 1 < 2 ^ 64)
     (h : (BitVec.ofNat 64 n).ult (BitVec.ofNat 64 j + 1#64) = false) : j + 1 ≤ n := by
   simp only [BitVec.ult_eq_decide, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_ofNat, BitVec.toNat_add] at h
-  omega
+  lia
 
 omit [XHost] in
 theorem x15b_ult_jtK {n j : Nat} (hn : n < 2 ^ 64) (hj : j + 1 < 2 ^ 64)
     (h : (BitVec.ofNat 64 n).ult (BitVec.ofNat 64 j + 1#64) = true) : n < j + 1 := by
   simp only [BitVec.ult_eq_decide, decide_eq_true_eq, BitVec.toNat_ofNat, BitVec.toNat_add] at h
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.F10.HoistC16

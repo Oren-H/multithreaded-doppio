@@ -60,10 +60,10 @@ theorem take_rw_c {T C : List (BitVec 8)} {i : Nat} (hi : i < C.length) (hT : i 
     (replaceWindow T i 1 [b]).take (i + 1) = C.take (i + 1) := by
   have e1 : C.take (i + 1) = C.take i ++ [b] := by
     rw [List.take_add_one, List.getElem?_eq_getElem hi, hb]; rfl
-  have hl : (T.take i).length = i := by simp only [List.length_take]; omega
+  have hl : (T.take i).length = i := by simp only [List.length_take]; lia
   rw [e1, ← h]
   simp only [replaceWindow, List.append_assoc]
-  rw [List.take_append, hl, List.take_take, show min (i + 1) i = i by omega, show i + 1 - i = 1 by omega]
+  rw [List.take_append, hl, List.take_take, show min (i + 1) i = i by lia, show i + 1 - i = 1 by lia]
   simp
 
 omit [XHost] in
@@ -71,7 +71,7 @@ theorem len_rw_c {T : List (BitVec 8)} {i : Nat} (hT : i < T.length) (b : BitVec
     (replaceWindow T i 1 [b]).length = T.length := by
   simp only [replaceWindow, List.length_append, List.length_take, List.length_drop, List.length_cons,
     List.length_nil]
-  omega
+  lia
 
 set_option maxHeartbeats 4000000 in
 /-- **The region of the loop's cut.** -/
@@ -94,49 +94,49 @@ theorem r_left {k : Nat} (hk : XInfixAt b_cap_promote_go__tstr_copy k) (t0 : Mac
       have hT : T = bs := by
         have e := hTk
         simp only [Nat.sub_zero] at e
-        rwa [List.take_of_length_le (show T.length ≤ bs.length by omega),
+        rwa [List.take_of_length_le (show T.length ≤ bs.length by lia),
           List.take_of_length_le (Nat.le_refl _)] at e
       rw [← hT]; exact hm
   ·
-    have hj : bs.length - r < bs.length := by omega
+    have hj : bs.length - r < bs.length := by lia
     have r0 : MemRd (Satisfies ((buf ↦ₛ T) ∗ F)) s.regs.rsi.toBitVec .W8
         (wordOfBytes .W8 (List.take 1 (List.drop (bs.length - r) bs))) := by
       rw [hsi]; exact hrd T hTl _ hj
-    have hrd1 : X86WP.RdOK s.regs.rsi.toBitVec 1 := by rw [hsi]; exact hR.sub _ 1 (by omega)
-    have hwd1 : X86WP.WrOK s.regs.rdi.toBitVec 1 := by rw [hdi]; exact hW.sub _ 1 (by omega)
+    have hrd1 : X86WP.RdOK s.regs.rsi.toBitVec 1 := by rw [hsi]; exact hR.sub _ 1 (by lia)
+    have hwd1 : X86WP.WrOK s.regs.rdi.toBitVec 1 := by rw [hdi]; exact hW.sub _ 1 (by lia)
     have w0 : MemWr (Satisfies ((buf ↦ₛ T) ∗ F)) s.regs.rdi.toBitVec .W8
         (wordOfBytes .W8 (List.take 1 (List.drop (bs.length - r) bs)))
         (Satisfies ((buf ↦ₛ replaceWindow T (bs.length - r) 1
           (bytesW .W8 (wordOfBytes .W8 (List.take 1 (List.drop (bs.length - r) bs))))) ∗ F)) := by
       rw [hdi]
       exact MemWr.of_bytes_at (P := (buf ↦ₛ T) ∗ F) (F := F) (a := buf) (bs := T) (off := bs.length - r)
-        (w := .W8) (fun _ h => h) (by simp only [Width.bytes]; omega)
+        (w := .W8) (fun _ h => h) (by simp only [Width.bytes]; lia)
     xrun hk
     · rename_i hz
       exfalso
       rw [h10] at hz
       have := congrArg BitVec.toNat hz
       simp only [BitVec.toNat_ofNat] at this
-      rw [Nat.mod_eq_of_lt (by omega)] at this
-      omega
+      rw [Nat.mod_eq_of_lt (by lia)] at this
+      lia
     · rename_i hz
       xcut (.left (r - 1) (replaceWindow T (bs.length - r) 1
         (bytesW .W8 (wordOfBytes .W8 (List.take 1 (List.drop (bs.length - r) bs))))))
-      · refine ⟨hK, by omega, ?_, ?_, ?_, ?_, ?_⟩
+      · refine ⟨hK, by lia, ?_, ?_, ?_, ?_, ?_⟩
         · show s.regs.r10.toBitVec - 1#64 = _
           rw [h10]; apply BitVec.eq_of_toNat_eq
-          simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+          simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
         · show s.regs.rsi.toBitVec + 1#64 = _
           rw [hsi, BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
-          simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+          simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
         · show s.regs.rdi.toBitVec + 1#64 = _
           rw [hdi, BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
-          simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-        · rw [take1_of_lt hj, wob8_c, bytesW8_c, len_rw_c (by omega), hTl]
-        · rw [take1_of_lt hj, wob8_c, bytesW8_c, show bs.length - (r - 1) = bs.length - r + 1 by omega]
-          exact take_rw_c hj (by omega) hTk rfl
+          simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+        · rw [take1_of_lt hj, wob8_c, bytesW8_c, len_rw_c (by lia), hTl]
+        · rw [take1_of_lt hj, wob8_c, bytesW8_c, show bs.length - (r - 1) = bs.length - r + 1 by lia]
+          exact take_rw_c hj (by lia) hTk rfl
       · exact hm
-      · omega
+      · lia
 
 /-- **The loop, from its first round**: from the block's label with `r10 = n`, `rsi = src`, `rdi = buf` and the
 buffer `(buf ↦ₛ old) ∗ F` (`old` of length `n`), every run reaches `cap_promote_go__tstr_mk` with the buffer

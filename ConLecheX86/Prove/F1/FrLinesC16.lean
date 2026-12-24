@@ -41,34 +41,34 @@ private theorem linesAt_cons' {hd : List UInt8} {rest : List (List UInt8)} {L : 
     (h : LinesAt (hd :: rest) L) :
     LineAt L ∧ line L = hd ∧ LinesAt rest (L.drop (hd.length + 1)) := by
   obtain ⟨h1, h2, h3, h4⟩ := h
-  have hlen : (enc (hd :: rest)).length = hd.length + 1 + (enc rest).length := by simp; omega
+  have hlen : (enc (hd :: rest)).length = hd.length + 1 + (enc rest).length := by simp; lia
   have hL : bytesU L = hd ++ 10 :: (enc rest ++ (bytesU L).drop (enc (hd :: rest)).length) := by
     conv => lhs; rw [← List.take_append_drop (enc (hd :: rest)).length (bytesU L)]
     rw [h2, enc_cons]; simp
   have hhd : (10 : UInt8) ∉ hd := h1 hd (by simp)
   refine ⟨⟨⟨hd.length, ?_, ?_⟩, h4⟩, ?_, ⟨fun l hl => h1 l (by simp [hl]), ?_, ?_, ?_⟩⟩
-  · have hlt : hd.length < L.length := by omega
+  · have hlt : hd.length < L.length := by lia
     have : (bytesU L)[hd.length]? = some 10 := by rw [hL]; simp
     rw [bytesU, List.getElem?_map, List.getElem?_eq_getElem hlt] at this
     simp only [Option.map_some, Option.some.injEq] at this
     rw [List.getElem?_eq_getElem hlt, ofBitVec_eq_lf this]
-  · omega
+  · lia
   · unfold line; rw [hL]; exact takeWhile_lf' hhd _
   · rw [bytesU_drop', hL]
     simp
-  · simp; omega
-  · simp; omega
+  · simp; lia
+  · simp; lia
 
 private theorem getLast_take' {B : List (BitVec 8)} {qo : Nat} (hq : 0 < qo) (hle : qo ≤ B.length)
     (h : B[qo - 1]? = some 0x0A#8) : (bytesU (B.take qo)).getLast? = some 10 := by
   rw [bytesU_getLast', List.getLast?_eq_getElem?, List.length_take, Nat.min_eq_left hle,
-    List.getElem?_take_of_lt (by omega), h]
+    List.getElem?_take_of_lt (by lia), h]
   rfl
 
 private theorem enc_tail' {B : List (BitVec 8)} {qo : Nat} (hq : qo < B.length) :
     enc (splitLines (bytesU (B.drop qo))) = bytesU (tailOf B qo) := by
   have hlast : (B.drop qo).getLast? = B.getLast? := by
-    rw [List.getLast?_drop, ite_eq_right (by omega)]
+    rw [List.getLast?_drop, ite_eq_right (by lia)]
   unfold tailOf
   by_cases hl : B.getLast? = some 0x0A#8
   · rw [ite_eq_left hl, List.append_nil]
@@ -79,7 +79,7 @@ private theorem enc_tail' {B : List (BitVec 8)} {qo : Nat} (hq : qo < B.length) 
     · intro he
       have := congrArg List.length he
       simp [bytesU_length] at this
-      omega
+      lia
     · rw [bytesU_getLast', hlast]; intro h; apply hl
       cases hB : B.getLast? with
       | none => rw [hB] at h; simp at h
@@ -99,7 +99,7 @@ theorem lines_split {B : List (BitVec 8)} {qo : Nat} (h : SplitPt B qo) :
     · exact absurd h hq
     · conv => lhs; rw [← List.take_append_drop qo B]
       rw [bytesU_append']
-      exact splitLines_append _ (getLast_take' (by omega) (by omega) hlf)
+      exact splitLines_append _ (getLast_take' (by lia) (by lia) hlf)
 
 /-- A main region that is not empty: its first line `hd` is the line at the stream's start (`pg_line`'s view), and
 its other lines `rest` lie after `hd`'s LF, with the reader's margin (`ps_lines`' view), up to `qo`. -/
@@ -107,14 +107,14 @@ theorem main_lines {B : List (BitVec 8)} {qo : Nat} (h : SplitPt B qo) (hq0 : 0 
     ∃ hd rest, splitLines (bytesU (B.take qo)) = hd :: rest ∧ LineAt B ∧ line B = hd ∧
       LinesAt rest (B.drop (hd.length + 1)) ∧ hd.length + 1 + (enc rest).length = qo := by
   rcases h with h0 | ⟨hle, hlf⟩
-  · omega
-  have hA : (bytesU (B.take qo)).getLast? = some 10 := getLast_take' hq0 (by omega) hlf
+  · lia
+  have hA : (bytesU (B.take qo)).getLast? = some 10 := getLast_take' hq0 (by lia) hlf
   have hne : bytesU (B.take qo) ≠ [] := by
     intro he; rw [he] at hA; simp at hA
   obtain ⟨hd, rest, hs⟩ := splitLines_cons_of_ne_nil hne
   have henc : enc (hd :: rest) = bytesU (B.take qo) := by rw [← hs]; exact enc_splitLines_lf (Or.inr hA)
   have hlenA : (bytesU (B.take qo)).length = qo := by
-    rw [bytesU_length, List.length_take]; omega
+    rw [bytesU_length, List.length_take]; lia
   have hLs : LinesAt (hd :: rest) B := by
     refine ⟨?_, ?_, ?_, hB⟩
     · rw [← hs]; exact splitLines_noLF
@@ -124,7 +124,7 @@ theorem main_lines {B : List (BitVec 8)} {qo : Nat} (h : SplitPt B qo) (hq0 : 0 
   refine ⟨hd, rest, hs, hla, hli, hlr, ?_⟩
   have := congrArg List.length henc
   rw [hlenA, enc_cons] at this
-  simp at this; omega
+  simp at this; lia
 
 /-- The tail's lines lie in TAIL with the reader's margin, and fill the copy. -/
 theorem tail_lines {B T : List (BitVec 8)} {qo pb : Nat} (hq : qo < B.length) (hT : T.length = pb)
@@ -136,7 +136,7 @@ theorem tail_lines {B T : List (BitVec 8)} {qo pb : Nat} (hq : qo < B.length) (h
     rw [he, bytesU_length]
   refine ⟨⟨splitLines_noLF, ?_, ?_, ?_⟩, hlen⟩
   · rw [hlen, ← bytesU_take', htk, he]
-  · rw [hlen, tailOf_length', hT]; split <;> omega
+  · rw [hlen, tailOf_length', hT]; split <;> lia
   · rw [hT]; exact hpb
 
 /-- No main region: the stream's first line `hd` is the line at TAIL's start (`pg_line`'s view), the other lines
@@ -149,12 +149,12 @@ theorem tail_head {B T : List (BitVec 8)} {pb : Nat} (hn : 0 < B.length) (hT : T
     intro he
     have := congrArg List.length he
     rw [bytesU_length, List.length_nil] at this
-    omega
+    lia
   obtain ⟨hd, rest, hs⟩ := splitLines_cons_of_ne_nil hne
   obtain ⟨hLs, hlen⟩ := tail_lines (B := B) (qo := 0) hn hT (by rw [Nat.sub_zero]; exact hc) htk hpb
   rw [List.drop_zero, hs] at hLs hlen
   obtain ⟨hla, hli, hlr⟩ := linesAt_cons' hLs
   refine ⟨hd, rest, hs, hla, hli, hlr, ?_⟩
-  rw [← hlen, enc_cons]; simp; omega
+  rw [← hlen, enc_cons]; simp; lia
 
 end ConLecheX86.Prove.F1.FrParseC16

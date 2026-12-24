@@ -193,7 +193,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code_ib_nest_holes k) (nd : Nat) (hnd :
   obtain ⟨⟨h14, h15, ⟨hdi, hnk32, hlivep, hlivef⟩, hrep, hφ, hlim, hneed, hroom⟩, -⟩ := id hargs
   obtain ⟨hka, hra, hxa, harea⟩ := id hacc
   have hneed' : a.lo.toNat + nd ≤ s.regs.rsp.toBitVec.toNat := hneed
-  have h40 : a.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have h40 : a.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat := by lia
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) h40
   refine ConLecheX86.Prove.F11.Nest.Proof.wpS_sat_ex (by
     conv =>
@@ -217,41 +217,41 @@ theorem r_entry {k : Nat} (hk : XInfixAt code_ib_nest_holes k) (nd : Nat) (hnd :
     exact entails_refl _) (fun hfv => ?_)
   have hnp' := hnp
   obtain ⟨hcwl, hk0, hnp0, hpl, hnil, hfl, hlps, hsort, hlvls, hbound, hrdC⟩ := hnp'
-  have hcw8 : 8 < cw.length := by omega
+  have hcw8 : 8 < cw.length := by lia
   rw [← hsp, ConLecheX86.Prove.F11.Nest.Proof.frame5 h40, ← hdi]
   have hrdC' := hrdC
   rw [← hdi] at hrdC'
   xrun hk
   have hr0 := s.regs.rsp.toBitVec.isLt
   have hr40 : (s.regs.rsp.toBitVec - 40#64).toNat = s.regs.rsp.toBitVec.toNat - 40 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hlo' : s.regs.rsp.toBitVec - 40#64 - BitVec.ofNat 64 ((s.regs.rsp.toBitVec - 40#64).toNat - a.lo.toNat) =
       a.lo := by
-    apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_sub, BitVec.toNat_ofNat, hr40]; omega
+    apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_sub, BitVec.toNat_ofNat, hr40]; lia
   have hkv : (BitVec.setWidth 64 (BitVec.setWidth 32 (cw.getD 0 0#64 >>> 0))).toNat = a.a.ctx.names.length := by
     rw [BitVec.ushiftRight_zero, BitVec.toNat_setWidth]
     have : (BitVec.setWidth 32 (cw.getD 0 0#64)).toNat < 2 ^ 64 := Nat.lt_trans (BitVec.isLt _) (by decide)
     rw [Nat.mod_eq_of_lt this]; exact hk0
   have h4k : (BitVec.setWidth 64 (BitVec.setWidth 32 (cw.getD 0 0#64 >>> 0)) * 4#64).toNat =
       4 * a.a.ctx.names.length := by
-    rw [BitVec.toNat_mul, hkv, BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_mul, hkv, BitVec.toNat_ofNat]; lia
   xcallRe hal0 with (⟨a.rb, a.rt, a.rl⟩ : AllocArgs)
   case room => exact (s.regs.rsp.toBitVec - 40#64).toNat - a.lo.toNat
-  case hroom => rw [hr40]; omega
-  case hD => omega
+  case hroom => rw [hr40]; lia
+  case hD => lia
   case hmem =>
     simp only [Reg64s.get64, ibAllocC, ConLecheX86.Prove.F11.Nest.Proof.callEntry_r14']
     rw [hlo', h14]
     xent
-  case hal => show (s.regs.rsp.toBitVec - 40#64).toNat % 16 = 0; rw [hr40]; omega
+  case hal => show (s.regs.rsp.toBitVec - 40#64).toNat % 16 = 0; rw [hr40]; lia
   case hdf => exact hdf
   case hargs => exact hroom
   case hacc => show IbRoomAcc _ _ _; rw [ConLecheX86.Prove.F11.Nest.Proof.callEntry_r14', h14]; exact hra
   case hstk =>
-    have := (harea.below (n := 48) (by omega)).guard (slack := 0) (by
-      rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
+    have := (harea.below (n := 48) (by lia)).guard (slack := 0) (by
+      rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
     simp only [Reg64s.get64]
-    rwa [show s.regs.rsp.toBitVec - 40#64 - 8 = s.regs.rsp.toBitVec - BitVec.ofNat 64 48 by bv_omega]
+    rwa [show s.regs.rsp.toBitVec - 40#64 - 8 = s.regs.rsp.toBitVec - BitVec.ofNat 64 48 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   case hend =>
     intro ra' a' s' hg hm'
     refine Runs.done (Or.inl (ConLecheX86.F2.Prove.F11.ibC.out_end_of T hg ?_ ?_ hkept ?_))
@@ -270,7 +270,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code_ib_nest_holes k) (nd : Nat) (hnd :
     xrun hk
     obtain ⟨hbx, hbp, h12, h13, h14', h15'⟩ := hsaved
     have hr8le : round8 (4 * a.a.ctx.names.length) ≤ a.rl.toNat - a.rt.toNat :=
-      ConLecheX86.Prove.F11.Nest.Proof.round8_le hal1.1 (by have := hroom.al_lim; have := hroom.al_top; have := hroom.le2; omega)
+      ConLecheX86.Prove.F11.Nest.Proof.round8_le hal1.1 (by have := hroom.al_lim; have := hroom.al_top; have := hroom.le2; lia)
     obtain ⟨hroom8, ht8⟩ := ConLecheX86.Prove.F11.Nest.Proof.roomOK_alloc hroom hr8le (ConLecheX86.Prove.F11.Nest.Proof.round8_mod _)
     xcut (.loop ⟨0, a.σ, a.x, a.φ, top8 T a, [], cw, fvs⟩)
     · unfold LoopRegs
@@ -286,7 +286,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code_ib_nest_holes k) (nd : Nat) (hnd :
       xnormt
       xsep hm
     · show a.a.ctx.names.length - 0 < a.a.ctx.names.length + 1
-      omega
+      lia
 
 set_option maxHeartbeats 4000000 in
 theorem r_loop {k : Nat} (hk : XInfixAt code_ib_nest_holes k) (nd dP dM : Nat) (hnd : 48 + max (dP + 48) dM ≤ nd)
@@ -302,17 +302,17 @@ theorem r_loop {k : Nat} (hk : XInfixAt code_ib_nest_holes k) (nd dP dM : Nat) (
   rw [hs0] at hneed harea
   have hnp' := hnp
   obtain ⟨hcwl, hk0, hnp0, hpl, hnil, hfl, hlps, hsort, hlvls, hbound, hrdC⟩ := hnp'
-  have hcw8 : 8 < g.cw.length := by omega
+  have hcw8 : 8 < g.cw.length := by lia
   have hneed' : a.lo.toNat + nd ≤ t.regs.rsp.toBitVec.toNat := hneed
   have hs40 : s.regs.rsp.toBitVec.toNat + 40 = t.regs.rsp.toBitVec.toNat := by
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 40) % 2 ^ 64 := by
       rw [htsp, BitVec.toNat_add]; rfl
     have := s.regs.rsp.toBitVec.isLt
     have := harea.2.1
-    omega
+    lia
   have hxa' : WrOK (s.regs.rbx.toBitVec + 72#64) 8 := by rw [hrbx]; exact hxa
   have hts : t.regs.rsp.toBitVec - 40#64 = s.regs.rsp.toBitVec := by rw [htsp]; exact BitVec.add_sub_cancel _ _
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by omega)
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by lia)
   rw [hts] at hsr hsw
   unfold loopMem
   rw [← hrbx]
@@ -325,18 +325,18 @@ theorem r_loop {k : Nat} (hk : XInfixAt code_ib_nest_holes k) (nd dP dM : Nat) (
     have hmk : g.mm = a.a.ctx.names.length := by
       have h1 : ¬ s.regs.r12.toBitVec.toNat < s.regs.rbp.toBitVec.toNat := by
         simpa [BitVec.ult] using hge
-      omega
+      lia
     have hmod : @nestHolesF2 RState T.I a.a.ctx a.σ = .ok (some g.outs, g.σ) := by
       rw [hmodel, hmk, List.drop_length, go_nil]
-    have hol : g.outs.length = a.a.ctx.names.length := by omega
+    have hol : g.outs.length = a.a.ctx.names.length := by lia
     refine ConLecheX86.F2.Prove.F11.ibC.out_ret T (some g.outs) g.σ g.x g.φ g.rt ?_ (by first | rfl | exact hdf) ⟨rfl, rfl, rfl, rfl, h14, h15⟩
-      hkept ⟨hmod, ?_, hrep, hgeo, hka, hext, hφ, hext_pk, by omega, hroom⟩ ?_
+      hkept ⟨hmod, ?_, hrep, hgeo, hka, hext, hφ, hext_pk, by lia, hroom⟩ ?_
     · show s.regs.rsp.toBitVec + 48#64 = t.regs.rsp.toBitVec + 8#64
-      rw [htsp]; bv_omega
+      rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     · show (BitVec.setWidth 32 (1#64)).toNat = 1
       rfl
     · have hx40 : (s.regs.rsp.toBitVec + 40#64).toNat = t.regs.rsp.toBitVec.toNat := by rw [htsp]
-      rw [htsp, ConLecheX86.Prove.F11.Nest.Proof.frame5s (lo := a.lo) (r := s.regs.rsp.toBitVec) (by omega)]
+      rw [htsp, ConLecheX86.Prove.F11.Nest.Proof.frame5s (lo := a.lo) (r := s.regs.rsp.toBitVec) (by lia)]
       rw [hr13, hrbx] at hm
       have hm' := Satisfies.mono (sepConj_mono_right (sepConj_mono (pointsTo64_memRegion _ _)
         (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pointsTo64_memRegion _ _)
@@ -351,11 +351,11 @@ theorem r_loop {k : Nat} (hk : XInfixAt code_ib_nest_holes k) (nd dP dM : Nat) (
   rename_i hlt
   have hlt' : g.mm < a.a.ctx.names.length := by
     have h1 : s.regs.r12.toBitVec.toNat < s.regs.rbp.toBitVec.toNat := by simpa [BitVec.ult] using hlt
-    omega
+    lia
   have hflen : g.fvs.length = a.a.ctx.names.length := by
-    have := congrArg List.length hfv1; simp only [List.length_map] at this; omega
-  have hj : s.regs.r12.toBitVec.toNat < g.fvs.length := by omega
-  obtain ⟨cv, hcv⟩ : ∃ cv, a.a.ctx.formers[g.mm]? = some cv := ⟨_, List.getElem?_eq_getElem (by omega)⟩
+    have := congrArg List.length hfv1; simp only [List.length_map] at this; lia
+  have hj : s.regs.r12.toBitVec.toNat < g.fvs.length := by lia
+  obtain ⟨cv, hcv⟩ : ∃ cv, a.a.ctx.formers[g.mm]? = some cv := ⟨_, List.getElem?_eq_getElem (by lia)⟩
   have hcvm : cv ∈ a.a.ctx.formers := List.mem_of_getElem? hcv
   have hfvv : (g.fvs.getD s.regs.r12.toBitVec.toNat 0#32).toNat = cv.type := by
     have := congrArg (·[g.mm]?) hfv1
@@ -365,9 +365,9 @@ theorem r_loop {k : Nat} (hk : XInfixAt code_ib_nest_holes k) (nd dP dM : Nat) (
     | none => rw [h] at this; simp at this
     | some w => rw [h] at this; simp only [Option.map_some, Option.some.injEq] at this; simpa using this
   have harea' : StackArea a.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := harea.below (n := 48) (by omega)
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 8#64 by rw [htsp]; bv_omega] at this
-  have hrtg : a.rt.toNat ≤ g.rt.toNat := by omega
+    have := harea.below (n := 48) (by lia)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 8#64 by rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
+  have hrtg : a.rt.toNat ≤ g.rt.toNat := by lia
   rw [F9.words32RO_splitB (g.cw.getD 6 0#64) s.regs.r12.toBitVec g.fvs hj]
   xrun hk
   xcallI hip with (⟨a.S, a.B, a.fe, g.x, g.σ, g.φ, a.lo, a.lim, a.rb, g.rt, a.rl,
@@ -389,13 +389,13 @@ theorem r_loop {k : Nat} (hk : XInfixAt code_ib_nest_holes k) (nd dP dM : Nat) (
   case hrep => exact hrep
   case htop => exact Nat.le_trans hφ hφt
   case hlo => exact hlim
-  case hneed => show a.lo.toNat + (dP + 48) + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show a.lo.toNat + (dP + 48) + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hroom => exact hroom
   case hacc => exact hka
   case hracc => exact ConLecheX86.Prove.F11.Nest.Proof.IbRoomAcc.mono' hra hrtg hroom.le2
   case hxacc => trivial
   case harea => exact harea'
-  case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; omega
+  case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; lia
   case hdf => first | rfl | exact hdf
   case hend =>
     intro ra' a' s' hg' hm'
@@ -429,13 +429,13 @@ theorem r_loop {k : Nat} (hk : XInfixAt code_ib_nest_holes k) (nd dP dM : Nat) (
         rw [hmodel, hcons]
         exact go_none T.I a.a.ctx g.mm _ _ g.outs cv hcv g.σ σ1 hM1
       refine ConLecheX86.F2.Prove.F11.ibC.out_ret T none σ1 x1 φ1 rt1 ?_ (by first | rfl | exact hdf) ⟨rfl, rfl, rfl, rfl, h14, h15⟩
-        hkept ⟨hmod, ?_, hrep1, IGeom.trans' T hgeo hgeo1, hka1, hext.trans hext1, by omega, (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext1 hext_pk hext1_pk), by omega, hroom1⟩ ?_
+        hkept ⟨hmod, ?_, hrep1, IGeom.trans' T hgeo hgeo1, hka1, hext.trans hext1, by lia, (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext1 hext_pk hext1_pk), by lia, hroom1⟩ ?_
       · show s.regs.rsp.toBitVec + 48#64 = t.regs.rsp.toBitVec + 8#64
-        rw [htsp]; bv_omega
+        rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       · show (BitVec.setWidth 32 (0#64)).toNat = 0
         rfl
       · have hx40 : (s.regs.rsp.toBitVec + 40#64).toNat = t.regs.rsp.toBitVec.toNat := by rw [htsp]
-        rw [htsp, ConLecheX86.Prove.F11.Nest.Proof.frame5s (lo := a.lo) (r := s.regs.rsp.toBitVec) (by omega)]
+        rw [htsp, ConLecheX86.Prove.F11.Nest.Proof.frame5s (lo := a.lo) (r := s.regs.rsp.toBitVec) (by lia)]
         rw [hrbx, ← F9.words32RO_splitB _ _ _ hj] at hm
         simp only [InstPis.ipSig] at hm
         have hm' := Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right
@@ -446,7 +446,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code_ib_nest_holes k) (nd dP dM : Nat) (
         refine entails_trans ?_ (sepConj_mono_right (sepConj_mono_left (sepConj_mono_right (sepConj_mono_right
           (sepConj_mono_right (sepConj_mono (ConLecheX86.Prove.F11.Nest.Proof.nctx_close a.a.C a.a.ctx g.cw g.fvs hnp hfv1 hfv2)
             (sepConj_mono_left (ConLecheX86.Prove.F11.Nest.Proof.out_close_none a.a t a.rt rt1 (top8 T a) g.outs a.a.ctx.names.length
-              (by omega) ht8 (by omega)))))))))
+              (by lia) ht8 (by lia)))))))))
         rw [houtl, ← ConLecheX86.Prove.F11.Nest.Proof.junk_join (a := top8 T a) (b := g.rt) (c := rt1) htop hrt1]
         xent
     rename_i _ hnz
@@ -465,12 +465,12 @@ theorem r_loop {k : Nat} (hk : XInfixAt code_ib_nest_holes k) (nd dP dM : Nat) (
       rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (Nat.lt_trans (BitVec.isLt _) (by decide))]
       exact hnp0
     have hr12e : s.regs.r12.toBitVec = BitVec.ofNat 64 g.mm := by
-      apply BitVec.eq_of_toNat_eq; rw [h12v, BitVec.toNat_ofNat]; omega
+      apply BitVec.eq_of_toNat_eq; rw [h12v, BitVec.toNat_ofNat]; lia
     have hea : a.rt + BitVec.ofNat 64 (4 * g.mm) = s.regs.r13.toBitVec + s.regs.r12.toBitVec * 4#64 := by
       rw [hr13, hr12e, F9.ofNat_mul4]
     have hr8 := ConLecheX86.Prove.F11.Nest.Proof.round8_ge (4 * a.a.ctx.names.length)
     have htop8 := (top8 T a).isLt
-    rw [ConLecheX86.Prove.F11.Nest.Proof.region_take4 a.rt g.mm (round8 (4 * a.a.ctx.names.length)) (by omega) (by omega), hea]
+    rw [ConLecheX86.Prove.F11.Nest.Proof.region_take4 a.rt g.mm (round8 (4 * a.a.ctx.names.length)) (by lia) (by lia), hea]
     xcallK hmf with (⟨a.S, a.B, a.fe, x1, σ1, φ1, false, a.lo, a.lim, ⟨a.a.ctx.nP + g.mm, t0⟩⟩ : KArgs T.V ConLecheX86.Prove.F7.NH)
       (frame := F2)
     case hmem =>
@@ -483,18 +483,18 @@ theorem r_loop {k : Nat} (hk : XInfixAt code_ib_nest_holes k) (nd dP dM : Nat) (
       refine ⟨?_, ?_, hl1⟩
       · show (s.regs.r12.toBitVec + BitVec.setWidth 64 (BitVec.setWidth 32 (g.cw.getD 0 0#64 >>> 32))).toNat =
           a.a.ctx.nP + g.mm
-        rw [BitVec.toNat_add, hnpv, h12v]; omega
+        rw [BitVec.toNat_add, hnpv, h12v]; lia
       · show (BitVec.setWidth 64 (BitVec.setWidth 32 s1.regs.rax.toBitVec)).toNat = t0
-        rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hr1]; omega
+        rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hr1]; lia
     case hrep => exact hrep1
     case hn => exact Nat.le_trans hφ1 (Nat.le_trans hφ hφt)
     case htop => exact Nat.le_trans hφ1 (Nat.le_trans hφ hφt)
     case hlo => exact hlim
-    case hneed => show a.lo.toNat + dM + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+    case hneed => show a.lo.toNat + dM + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
     case hacc => exact hka1
     case hxacc => trivial
     case harea => exact harea'
-    case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; omega
+    case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; lia
     case hdf => first | rfl | exact hdf
     case hend =>
       intro ra' a' s' hg' hm'
@@ -510,20 +510,20 @@ theorem r_loop {k : Nat} (hk : XInfixAt code_ib_nest_holes k) (nd dP dM : Nat) (
       have hwH : WrOK (s.regs.r13.toBitVec + s.regs.r12.toBitVec * 4#64) 4 := by
         rw [← hea]
         have hle := hroom.le2
-        exact hra.2.2.2.sub (4 * g.mm) 4 (by omega)
+        exact hra.2.2.2.sub (4 * g.mm) 4 (by lia)
       delta ConLecheX86.F2.Prove.F7.KAt
       dsimp only
       xrun hk
       xcut (.loop ⟨g.mm + 1, σ2, x2, φ2, rt1, g.outs ++ [v2], g.cw, g.fvs⟩)
       · unfold LoopRegs
-        refine ⟨htsp, hrbx, hrbp, ?_, hr13, by show g.mm + 1 ≤ a.a.ctx.names.length; omega,
+        refine ⟨htsp, hrbx, hrbp, ?_, hr13, by show g.mm + 1 ≤ a.a.ctx.names.length; lia,
           by rw [List.length_append, houtl]; rfl, ?_, h14, h15, ?_,
           hkept, hS, hB, ⟨s0, hs0, hargs, hacc⟩, hal, ?_, hrep2, ?_, ConLecheX86.F2.Prove.F7.KAcc.of_geom hka1 hgeo2,
-          (hext.trans hext1).trans hext2, by show φ2 ≤ a.φ; omega, (ConLecheX86.F2.Prove.F7.KPadsKept.trans (hext.trans hext1) hext2 (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext1 hext_pk hext1_pk) hext2_pk), ht8,
-          by show (top8 T a).toNat ≤ rt1.toNat; omega, hroom1, hnp, hfv1, hfv2⟩
+          (hext.trans hext1).trans hext2, by show φ2 ≤ a.φ; lia, (ConLecheX86.F2.Prove.F7.KPadsKept.trans (hext.trans hext1) hext2 (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext1 hext_pk hext1_pk) hext2_pk), ht8,
+          by show (top8 T a).toNat ≤ rt1.toNat; lia, hroom1, hnp, hfv1, hfv2⟩
         · show (s.regs.r12.toBitVec + 1#64).toNat = g.mm + 1
           simp only [BitVec.toNat_add, BitVec.toNat_ofNat, h12v]
-          omega
+          lia
         · intro h hh
           rcases List.mem_append.1 hh with hh | hh
           · exact hout32 h hh
@@ -543,7 +543,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code_ib_nest_holes k) (nd dP dM : Nat) (
         xnormt
         xsep hm
       · show a.a.ctx.names.length - (g.mm + 1) < a.a.ctx.names.length - g.mm
-        omega
+        lia
 
 theorem holes_meets_code {k : Nat} (hk : XInfixAt code_ib_nest_holes k) (nd dP dM : Nat)
     (hnd : 48 + max (dP + 48) dM ≤ nd)
@@ -552,10 +552,10 @@ theorem holes_meets_code {k : Nat} (hk : XInfixAt code_ib_nest_holes k) (nd dP d
     (hmf : (mkFVarK T.V dM).Meets 0 (Kraken.Labels.label! "st_mk_fvar")) :
     (holesC T nd).Meets 0 (Kraken.Labels.label! "ib_nest_holes") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts T nd x R ra t).runs_label
-    (fun | .entry => r_entry T hk nd (by omega) hal0 x R ra t
+    (fun | .entry => r_entry T hk nd (by lia) hal0 x R ra t
          | .loop g => r_loop T hk nd dP dM hnd hip hmf x R ra t g)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
 

@@ -41,20 +41,20 @@ theorem frame2 {lo r : BitVec 64} (h : lo.toNat + 16 ≤ r.toNat) :
   have hr := r.isLt
   rw [memRegion_split_below (n := 16) h, show (16 : Nat) = 8 + 8 from rfl, memRegion_split _ 8 8 (by decide)]
   have e1 : r - BitVec.ofNat 64 (8 + 8) = r - 16#64 := rfl
-  have e2 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by bv_omega
+  have e2 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e4 : r.toNat - (8 + 8) - lo.toNat = (r - 16#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e1, e2, e4, sepConj_assoc]
 
 theorem frame5 {lo r : BitVec 64} (h : lo.toNat + 40 ≤ r.toNat) :
     memRegion lo (r.toNat - lo.toNat) = memRegion (r - 24#64) 8 ∗ (memRegion (r - 16#64) 8 ∗
       (memRegion (r - 8#64) 8 ∗ (memRegion (r - 40#64) 8 ∗ (memRegion (r - 32#64) 8 ∗
         memRegion lo ((r - 40#64).toNat - lo.toNat))))) := by
-  rw [frame3 (by omega : lo.toNat + 24 ≤ r.toNat)]
-  have h24 : (r - 24#64).toNat = r.toNat - 24 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  rw [frame2 (r := r - 24#64) (by omega)]
-  have e1 : r - 24#64 - 16#64 = r - 40#64 := by bv_omega
-  have e2 : r - 24#64 - 8#64 = r - 32#64 := by bv_omega
+  rw [frame3 (by lia : lo.toNat + 24 ≤ r.toNat)]
+  have h24 : (r - 24#64).toNat = r.toNat - 24 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  rw [frame2 (r := r - 24#64) (by lia)]
+  have e1 : r - 24#64 - 16#64 = r - 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : r - 24#64 - 8#64 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1, e2]
 
 theorem take2 {R : RO} {a1 a2 : BitVec 64} {r1 r2 : List (BitVec 64)} (h1 : InRO R a1 r1)
@@ -72,7 +72,7 @@ theorem ro_acc {R : RO} {a : BitVec 64} {rec : List (BitVec 64)} (h : InRO R a r
   | cons c R ih =>
     obtain ⟨c', hc', o, rfl, hl, hr⟩ := h
     rcases List.mem_cons.mp hc' with rfl | hc'
-    · exact hacc.1.sub _ _ (by omega)
+    · exact hacc.1.sub _ _ (by lia)
     · exact ih ⟨c', hc', o, rfl, hl, hr⟩ hacc.2
 
 open ConLecheX86.Prove.Store in
@@ -155,7 +155,7 @@ theorem viewLs_span {st : Store} {us : List (BitVec 32)} (hwf : st.WF2) (har : C
   have h3 := hwf.top_le
   refine ⟨Nat.le_trans (by decide) h1, ?_⟩
   simp only [Handle] at h2' ⊢
-  omega
+  lia
 
 /-- The fields of a level list node: the count at units 2, 3, the handles as u32 units from unit 4. -/
 theorem viewLs_fields {st : Store} {us : List (BitVec 32)} (har : ConLecheX86.Prove.Store.ArenaOK2 st us) {h : Handle}
@@ -181,11 +181,11 @@ theorem const_ls {st : Store} (hwf : st.WF2) {h n us : Handle} (hv : st.viewE? h
 theorem units_e_ge (v : NodeE) : 3 ≤ (Node.e v).units := by
   unfold Node.units; split
   · exact Nat.le_refl 3
-  · have := ConLecheX86.Prove.F11.words_e_ge v; omega
+  · have := ConLecheX86.Prove.F11.words_e_ge v; lia
 
 theorem units_const_ge (n u : Nat) : 4 ≤ (Node.e (.const n u)).units := by
   have := ConLecheX86.Prove.F11.words_e_ge (.const n u)
-  unfold Node.units; simp only [Node.small, Bool.false_eq_true, ↓reduceIte]; omega
+  unfold Node.units; simp only [Node.small, Bool.false_eq_true, ↓reduceIte]; lia
 
 theorem const_lvls_unit {us : List (BitVec 32)} {h n u : Nat} (hf : ConLecheX86.Prove.Store.FieldsOK2 us h (.e (.const n u)))
     (hn : n < 2 ^ 32) : us.getD (h + 3) 0#32 = BitVec.ofNat 32 u := by
@@ -208,7 +208,7 @@ theorem tag_eq_of {us : List (BitVec 32)} {h t : Nat} {v : NodeE}
     (htag : (us.getD h 0).toNat % 256 = ConLecheX86.Prove.Store.tagOf (.e v)) (ht : t < 256)
     (hc : BitVec.setWidth 8 (us.getD h 0#32) = BitVec.ofNat 8 t) : ConLecheX86.Prove.Store.tagOf (.e v) = t := by
   have := congrArg BitVec.toNat hc
-  rw [show (0#32 : BitVec 32) = 0 from rfl, tag8U htag, BitVec.toNat_ofNat] at this; omega
+  rw [show (0#32 : BitVec 32) = 0 from rfl, tag8U htag, BitVec.toNat_ofNat] at this; lia
 
 /-- `cmpb $t` against the tag byte of a live node, not equal. -/
 theorem tag_ne_of {us : List (BitVec 32)} {h t : Nat} {v : NodeE}
@@ -217,7 +217,7 @@ theorem tag_ne_of {us : List (BitVec 32)} {h t : Nat} {v : NodeE}
     ConLecheX86.Prove.Store.tagOf (.e v) ≠ t := by
   intro he
   have e : BitVec.setWidth 8 (us.getD h 0#32) = BitVec.ofNat 8 t := by
-    apply BitVec.eq_of_toNat_eq; rw [show (0#32 : BitVec 32) = 0 from rfl, tag8U htag, he, BitVec.toNat_ofNat]; omega
+    apply BitVec.eq_of_toNat_eq; rw [show (0#32 : BitVec 32) = 0 from rfl, tag8U htag, he, BitVec.toNat_ofNat]; lia
   rw [e] at hc; simp at hc
 
 /-- A 32-bit value read and zero-extended. -/
@@ -228,7 +228,7 @@ theorem zx64 {v : BitVec 32} {n : Nat} (h : v.toNat = n) : (BitVec.setWidth 64 v
 theorem live_ne0 {r : BitVec 64} {h : Nat} (hr : r.toNat = h) (h1 : 1 ≤ h) (h32 : h < 2 ^ 32)
     (hz : BitVec.setWidth 32 r = 0#32) : False := by
   have := congrArg BitVec.toNat hz
-  rw [BitVec.toNat_setWidth, hr] at this; simp at this; omega
+  rw [BitVec.toNat_setWidth, hr] at this; simp at this; lia
 
 /-! ## The room's junk -/
 
@@ -237,8 +237,8 @@ theorem junk_join' {a b c : BitVec 64} {n : Nat} (h1 : a.toNat + n ≤ b.toNat) 
       memRegion (a + BitVec.ofNat 64 n) (c.toNat - (a.toNat + n)) := by
   have hb := b.isLt
   have e : (a + BitVec.ofNat 64 n).toNat = a.toNat + n := by
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have := junk_join (a := a + BitVec.ofNat 64 n) (b := b) (c := c) (by omega) h2
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  have := junk_join (a := a + BitVec.ofNat 64 n) (b := b) (c := c) (by lia) h2
   rw [e] at this; exact this
 
 /-! ## The ghost of a cut from the state facts -/

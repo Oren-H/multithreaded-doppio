@@ -107,7 +107,7 @@ theorem appArgsP_live (hwf : st.WF) : ∀ (h : Handle), LiveE st h → ∀ a ∈
     cases v with
     | app f b =>
       obtain ⟨hf, hb, hfh, hbh⟩ := ConLecheX86.Prove.F11.echild2 hwf hv (Or.inl rfl)
-      have hlt : f < h := by simp only [Handle] at hfh ⊢; omega
+      have hlt : f < h := by simp only [Handle] at hfh ⊢; lia
       rw [appArgsP_app hv hlt] at ha
       rcases List.mem_append.mp ha with ha | ha
       · exact ih f hlt hf a ha
@@ -219,7 +219,7 @@ theorem minorsFrom_inv : ∀ (n : Nat) {pre : List Handle} {mot q : Nat} {σ σ'
     pre.length - q ≤ n → (minorsFromF2 pre mot q : AM RState (List Nat)) σ = .ok (qs, σ') →
     σ' = σ ∧ ∀ x ∈ qs, q ≤ x ∧ x < pre.length
   | 0, pre, mot, q, σ, σ', qs, hn, hr => by
-    rw [minorsFrom_ge (by omega) σ] at hr
+    rw [minorsFrom_ge (by lia) σ] at hr
     cases hr
     exact ⟨rfl, by simp⟩
   | n + 1, pre, mot, q, σ, σ', qs, hn, hr => by
@@ -229,16 +229,16 @@ theorem minorsFrom_inv : ∀ (n : Nat) {pre : List Handle} {mot q : Nat} {σ σ'
       have e1 := isMinorAt_state hq h1
       subst e1
       obtain ⟨rest, s2, h3, h4⟩ := am_bind_ok_inv h2
-      obtain ⟨e2, hmem⟩ := minorsFrom_inv n (by omega) h3
+      obtain ⟨e2, hmem⟩ := minorsFrom_inv n (by lia) h3
       subst e2
       split at h4
       · cases h4
         refine ⟨rfl, fun x hx => ?_⟩
         rcases List.mem_cons.mp hx with rfl | hx
         · exact ⟨Nat.le_refl _, hq⟩
-        · exact ⟨by have := (hmem x hx).1; omega, (hmem x hx).2⟩
+        · exact ⟨by have := (hmem x hx).1; lia, (hmem x hx).2⟩
       · cases h4
-        exact ⟨rfl, fun x hx => ⟨by have := (hmem x hx).1; omega, (hmem x hx).2⟩⟩
+        exact ⟨rfl, fun x hx => ⟨by have := (hmem x hx).1; lia, (hmem x hx).2⟩⟩
     · rw [minorsFrom_ge hq σ] at hr
       cases hr
       exact ⟨rfl, by simp⟩
@@ -335,7 +335,7 @@ theorem iotaRecMajor_facts
     (IndCtx.store σ).Ext (IndCtx.store σ1) ∧ rr.pre = pre ∧ ∀ x ∈ rr.minors, x < pre.length := by
   simp only [iotaRecMajorF2] at h
   obtain ⟨minors, s1, h1, h2⟩ := am_bind_ok_inv h
-  obtain ⟨e1, hmem⟩ := minorsFrom_inv pre.length (by omega) h1
+  obtain ⟨e1, hmem⟩ := minorsFrom_inv pre.length (by lia) h1
   subst s1
   obtain ⟨dom, s2, h3, h4⟩ := am_bind_ok_inv h2
   have hdl : LiveE (IndCtx.store σ) doms[nIdx] := hdoms _ (List.getElem_mem hn)
@@ -408,11 +408,11 @@ theorem iotaRecOf_facts' (hstore : ∀ s : RState, IndCtx.store s = s.store)
       subst s4
       split at h8
       · cases h8
-      · obtain ⟨hx, hrp, hmin⟩ := iotaRecMajor_facts hset hbump hwf' hdoml (by omega) h8
+      · obtain ⟨hx, hrp, hmin⟩ := iotaRecMajor_facts hset hbump hwf' hdoml (by lia) h8
         have hx' : σ.store.Ext σ1.store := by rw [hstore, hstore] at hx; exact hx
         refine ⟨fun q hq => ?_, fun d hd' => ?_⟩
         · rw [hrp]
-          exact ⟨hmin q hq, by have := hmin q hq; omega⟩
+          exact ⟨hmin q hq, by have := hmin q hq; lia⟩
         · rw [hrp] at hd'
           have hdd := hprel d hd'
           rw [hstore] at hdd

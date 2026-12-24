@@ -99,7 +99,7 @@ end Model
 /-- Two numbers of 32 bits in one register. -/
 theorem or_pack {r r' : BitVec 64} {a b : Nat} (h : r.toNat = a) (ha : a < 2 ^ 32) (h' : r'.toNat = b) (hb : b < 2 ^ 32) :
     (r ||| r' <<< 32).toNat = a + 2 ^ 32 * b := by
-  rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, h, h', Nat.shiftLeft_eq, Nat.mod_eq_of_lt (by omega), Nat.or_comm, Nat.mul_comm b,
+  rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, h, h', Nat.shiftLeft_eq, Nat.mod_eq_of_lt (by lia), Nat.or_comm, Nat.mul_comm b,
     ← Nat.two_pow_add_eq_or_of_lt ha, Nat.add_comm]
 
 /-- The question for the head has one answer at every state that stands for the environment. -/
@@ -156,13 +156,13 @@ theorem field_g {nm N : Nat} (hnm : nm + 48 ≤ cStackSlack) (hN : 2 ^ 19 < N) (
   obtain ⟨hsn, -, -, hi64, -, hdn⟩ := ProjPair.proj_facts hok hvp
   obtain ⟨-, -, -, -, hvp32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hok hvp
   have hB : RdOK s.regs.r15.toBitVec (4 * g.xi.img.us.length) := by rw [h15]; exact hP.kacc.1.2.1
-  have hv2 : s.regs.r13.toBitVec.toNat + 2 < g.xi.img.us.length := by omega
-  have hv6 : s.regs.r13.toBitVec.toNat + 6 < g.xi.img.us.length := by omega
-  have hv7 : s.regs.r13.toBitVec.toNat + 7 < g.xi.img.us.length := by omega
+  have hv2 : s.regs.r13.toBitVec.toNat + 2 < g.xi.img.us.length := by lia
+  have hv6 : s.regs.r13.toBitVec.toNat + 6 < g.xi.img.us.length := by lia
+  have hv7 : s.regs.r13.toBitVec.toNat + 7 < g.xi.img.us.length := by lia
   have hrsn : (BitVec.setWidth 64 (g.xi.img.us.getD (s.regs.r13.toBitVec.toNat + 2) 0#32)).toNat = q.sn := by
-    rw [h13, hp2]; exact ConLecheX86.F2.Prove.F5.Spine.unit_zext (by omega)
+    rw [h13, hp2]; exact ConLecheX86.F2.Prove.F5.Spine.unit_zext (by lia)
   have hri : (u64At g.xi.img.us (s.regs.r13.toBitVec.toNat + 6)).toNat = q.i := by
-    rw [h13, hp6, BitVec.toNat_ofNat]; omega
+    rw [h13, hp6, BitVec.toNat_ofNat]; lia
   simp only [MemS]
   rw [kc_split, ← h15]
   xrun hk
@@ -178,7 +178,7 @@ theorem field_g {nm N : Nat} (hnm : nm + 48 ≤ cStackSlack) (hN : 2 ^ 19 < N) (
   case hn => exact hφt
   case htop => exact hφt
   case hlo => exact hlo
-  case hneed => show x.lo.toNat + nm + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show x.lo.toNat + nm + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hP.kacc
   case hxacc => trivial
   case harea => exact harea
@@ -207,7 +207,7 @@ theorem field_g {nm N : Nat} (hnm : nm + 48 ≤ cStackSlack) (hN : 2 ^ 19 < N) (
   case hn => exact Nat.le_trans hφ1 hφn
   case htop => exact Nat.le_trans hφ1 hφt
   case hlo => exact hlo
-  case hneed => show x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hP1.kacc
   case hxacc => trivial
   case harea => exact harea
@@ -227,9 +227,9 @@ theorem field_g {nm N : Nat} (hnm : nm + 48 ≤ cStackSlack) (hN : 2 ^ 19 < N) (
   have hlw2 := (hlw.ext hext1).ext hext2
   have hw32 := hlw2.lt32 hrep2.1.wf
   simp only [Handle] at hw32
-  have hz1 : (BitVec.setWidth 32 s1.regs.rax.toBitVec).toNat = p := by rw [BitVec.toNat_setWidth, hr1']; omega
-  have hz2 : (BitVec.setWidth 32 s2.regs.rax.toBitVec).toNat = w' := by rw [BitVec.toNat_setWidth, hr2']; omega
-  have hzw : (BitVec.setWidth 32 s.regs.rbp.toBitVec).toNat = w := by rw [BitVec.toNat_setWidth, hbp]; omega
+  have hz1 : (BitVec.setWidth 32 s1.regs.rax.toBitVec).toNat = p := by rw [BitVec.toNat_setWidth, hr1']; lia
+  have hz2 : (BitVec.setWidth 32 s2.regs.rax.toBitVec).toNat = w' := by rw [BitVec.toNat_setWidth, hr2']; lia
+  have hzw : (BitVec.setWidth 32 s.regs.rbp.toBitVec).toNat = w := by rw [BitVec.toNat_setWidth, hbp]; lia
   have hzi : ∀ {r r' : BitVec 32} {v v' : Nat}, r.toNat = v → r'.toNat = v' → v = v' → r = r' :=
     fun h h' e => BitVec.eq_of_toNat_eq (h.trans (e.trans h'.symm))
   simp only [KAt, Fr]
@@ -337,13 +337,13 @@ theorem field_f {nm N : Nat} (hds : DefStable V) (hnm : nm + 48 ≤ cStackSlack)
   obtain ⟨hsn, -, -, hi64, -, hdn⟩ := ProjPair.proj_facts hok hvp
   obtain ⟨-, -, -, -, hvp32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hok hvp
   have hB : RdOK s.regs.r15.toBitVec (4 * g.xi.img.us.length) := by rw [h15]; exact hP.kacc.1.2.1
-  have hv2 : s.regs.r13.toBitVec.toNat + 2 < g.xi.img.us.length := by omega
-  have hv6 : s.regs.r13.toBitVec.toNat + 6 < g.xi.img.us.length := by omega
-  have hv7 : s.regs.r13.toBitVec.toNat + 7 < g.xi.img.us.length := by omega
+  have hv2 : s.regs.r13.toBitVec.toNat + 2 < g.xi.img.us.length := by lia
+  have hv6 : s.regs.r13.toBitVec.toNat + 6 < g.xi.img.us.length := by lia
+  have hv7 : s.regs.r13.toBitVec.toNat + 7 < g.xi.img.us.length := by lia
   have hrsn : (BitVec.setWidth 64 (g.xi.img.us.getD (s.regs.r13.toBitVec.toNat + 2) 0#32)).toNat = q.sn := by
-    rw [h13, hp2]; exact ConLecheX86.F2.Prove.F5.Spine.unit_zext (by omega)
+    rw [h13, hp2]; exact ConLecheX86.F2.Prove.F5.Spine.unit_zext (by lia)
   have hri : (u64At g.xi.img.us (s.regs.r13.toBitVec.toNat + 6)).toNat = q.i := by
-    rw [h13, hp6, BitVec.toNat_ofNat]; omega
+    rw [h13, hp6, BitVec.toNat_ofNat]; lia
   simp only [MemS]
   rw [kc_split, ← h15]
   xrun hk
@@ -359,7 +359,7 @@ theorem field_f {nm N : Nat} (hds : DefStable V) (hnm : nm + 48 ≤ cStackSlack)
   case hn => exact hφt
   case htop => exact hφt
   case hlo => exact hlo
-  case hneed => show x.lo.toNat + nm + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show x.lo.toNat + nm + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hP.kacc
   case hxacc => trivial
   case harea => exact harea
@@ -391,7 +391,7 @@ theorem field_f {nm N : Nat} (hds : DefStable V) (hnm : nm + 48 ≤ cStackSlack)
   case hn => exact Nat.le_trans hφ1 hφn
   case htop => exact Nat.le_trans hφ1 hφt
   case hlo => exact hlo
-  case hneed => show x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hP1.kacc
   case hxacc => trivial
   case harea => exact harea
@@ -410,8 +410,8 @@ theorem field_f {nm N : Nat} (hds : DefStable V) (hnm : nm + 48 ≤ cStackSlack)
   have hof := of_def (k := K x.fe n x.e) (d := x.a.d) hh hv hd hm1 hm2
   have hlo32 := tops_lo hpkd hg32
   have hhi32 := tops_hi hpkd hg32
-  have hz1 : (BitVec.setWidth 32 (pk >>> 32)).toNat = p := by rw [BitVec.toNat_setWidth, hhi32]; omega
-  have hz2 : (BitVec.setWidth 32 s2.regs.rax.toBitVec).toNat = w := by rw [BitVec.toNat_setWidth, hr2']; omega
+  have hz1 : (BitVec.setWidth 32 (pk >>> 32)).toNat = p := by rw [BitVec.toNat_setWidth, hhi32]; lia
+  have hz2 : (BitVec.setWidth 32 s2.regs.rax.toBitVec).toNat = w := by rw [BitVec.toNat_setWidth, hr2']; lia
   simp only [KAt]
   xstep 4
   ·

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.F7.Infer.GuardEntry
 import ConLecheX86.F2.Prove.F7.Infer.GuardGrows
 import ConLecheX86.F2.Prove.F7.Infer.GuardHalf
@@ -47,7 +47,7 @@ theorem infer_guard_meets [XHost] {k : Nat} (hk : XInfixAt InferGuard.code k) (W
         hnl hni hnf hilp hil hCF hco hef o cvT caps σ1 x1 φ1 g gs)
 
 /-- `infer_guard` at the pinned text of `infer.s`. -/
-theorem infer_guard_meets_f2 [XHost] {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.infer k) (W : KView)
+theorem infer_guard_meets_f2 [XHost] {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.infer k) (W : KView)
     (K : EnvV → Nat → Bool → KnotH)
     (L2 : Lim2) (KR : KeptKRel L2 (KView.withEnv W)) (L : KeptLbv L2 (KView.withEnv W) KR)
     (n : Nat) (hKM : KnotMeets (KView.withEnv W) K n)

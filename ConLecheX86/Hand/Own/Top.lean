@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.Hand.Own.WeakLemmas
 import ConLecheX86.Hand.Own.PinCells
 
@@ -14,7 +14,7 @@ def TwoStepOwnOf (code ro : Program) : Prop :=
   TwoStepOwnW @CallInE code ro
 
 def TwoStepF2Own : Prop :=
-  TwoStepOwnOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata
+  TwoStepOwnOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata
 
 /-- The two-call form with `ClaimOwn` from the closed text, its two labels and the "eventually" clauses. -/
 theorem twoStepOwn_of_G {code ro : Program} (hC : V2.ClosedText code ro)

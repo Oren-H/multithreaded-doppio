@@ -123,21 +123,21 @@ theorem XlKeep.refl (a : IdImg) : XlKeep a a := .inl ⟨rfl, rfl⟩
 theorem XlKeep.off (a : IdImg) : XlKeep a (offIds a) := .inr ⟨rfl, rfl⟩
 
 theorem XlKeep.trans {a b c : IdImg} (h1 : XlKeep a b) (h2 : XlKeep b c) : XlKeep a c := by
-  unfold XlKeep at *; omega
+  unfold XlKeep at *; lia
 
 /-- The maps' whole length never changes. -/
 theorem XlKeep.places {a b : IdImg} (h : XlKeep a b) : b.cap + b.xl = a.cap + a.xl := by
-  unfold XlKeep at h; omega
+  unfold XlKeep at h; lia
 
 theorem XlKeep.cap_le {a b : IdImg} (h : XlKeep a b) : a.cap ≤ b.cap := by
-  unfold XlKeep at h; omega
+  unfold XlKeep at h; lia
 
 /-- As many masks as before, or none. -/
 theorem XlKeep.sw {a b : IdImg} (h : XlKeep a b) : b.xl = a.xl ∨ b.xl = 0 := by
-  unfold XlKeep at h; omega
+  unfold XlKeep at h; lia
 
 theorem XlKeep.xl_le {a b : IdImg} (h : XlKeep a b) : b.xl ≤ a.xl := by
-  unfold XlKeep at h; omega
+  unfold XlKeep at h; lia
 
 variable [XHost]
 

@@ -28,11 +28,11 @@ theorem r_walk {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Han
   obtain ⟨⟨hrsp, hrdi, hrsi, hrdx, hrcx, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdfs, hkept, hF, -, hl, hov0, hr11⟩, hne⟩ := hpre
   obtain ⟨hdf, ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks, hvs, hn⟩, hcx, ⟨E, hE⟩, ⟨hlim, hfit⟩, hlx, hlxb, hov, hna⟩,
     ⟨⟨hacc, hvacc, hLacc, hwacc, harea⟩, hlxacc, hovacc⟩, hal⟩ := id hF
-  have hfitT : x.lo.toNat + 32 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have hfitT : x.lo.toNat + 32 ≤ t.regs.rsp.toBitVec.toNat := by lia
   rw [← hrsp] at hfit harea hal
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 48) hfit
   obtain ⟨hp, hnz, L, hL, hnL, hLn⟩ : LxPairs x ∧ ConLecheX86.Hand.Lx.LxName x t.regs.r11.toBitVec :=
-    (hov hov0).resolve_right (fun h0 => by obtain ⟨j, hj, -⟩ := hne; omega)
+    (hov hov0).resolve_right (fun h0 => by obtain ⟨j, hj, -⟩ := hne; lia)
   have hpok : PoolOK (poolBase x.lxb) (poolWs x.lxws) := (ConLecheX86.Hand.Lx.LxOK.parts hlx).2.2.1
   have hwr := pool_wr hlxacc
   have hS : x.lxb = s.regs.r14.toBitVec + ConLecheX86.Hand.Lx.oLxTab := by rw [h14]; exact hlxacc.2.2
@@ -47,8 +47,8 @@ theorem r_walk {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Han
   have hi := naIx_lt s.regs.r11.toBitVec
   have ho := na_off s.regs.r11.toBitVec
   rw [hpb, hW]
-  have hjV : naOff + 2 * naIx s.regs.r11.toBitVec + 1 < W.length := by rw [hlenW]; simp only [naOff]; omega
-  have hjC : ∀ c, 4 * c ≤ poolLimit → c / 2 < W.length := fun c hc => by rw [hlenW]; simp only [poolLimit] at hc; omega
+  have hjV : naOff + 2 * naIx s.regs.r11.toBitVec + 1 < W.length := by rw [hlenW]; simp only [naOff]; lia
+  have hjC : ∀ c, 4 * c ≤ poolLimit → c / 2 < W.length := fun c hc => by rw [hlenW]; simp only [poolLimit] at hc; lia
   clear hlenW
   xstep 6
   obtain ⟨o, hoe⟩ : ∃ o, BitVec.setWidth 64 (BitVec.setWidth 32 (s.regs.r11.toBitVec + s.regs.r11.toBitVec) &&& 65520#32) = o := ⟨_, rfl⟩
@@ -65,8 +65,8 @@ theorem r_walk {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Han
   rw [hpb] at heK heV
   have hoks : ∀ c : Bool, RdOK (s.regs.r14.toBitVec + o + (if c then 335478784#64 else 335478792#64)) 8 := fun c => by
     cases c
-    · exact RdOK.within_wr hwr (by rw [show (if false = true then 335478784#64 else 335478792#64) = 335478792#64 from rfl, heV]; simp only [naOff, poolBytes]; omega)
-    · exact RdOK.within_wr hwr (by rw [show (if true = true then 335478784#64 else 335478792#64) = 335478784#64 from rfl, heK]; simp only [naOff, poolBytes]; omega)
+    · exact RdOK.within_wr hwr (by rw [show (if false = true then 335478784#64 else 335478792#64) = 335478792#64 from rfl, heV]; simp only [naOff, poolBytes]; lia)
+    · exact RdOK.within_wr hwr (by rw [show (if true = true then 335478784#64 else 335478792#64) = 335478784#64 from rfl, heK]; simp only [naOff, poolBytes]; lia)
   have hrd : ∀ {P F : SepProp}, (P ⊢ (pb ↦₆₄* W) ∗ F) → MemRd (Satisfies P) (s.regs.r14.toBitVec + o + 335478792#64) .W64 (naVal W i) ∧
       MemRd (Satisfies P) (s.regs.r14.toBitVec + o + 335478784#64) .W64 (naKey W i) :=
     fun h => ⟨rdNa h heV hjV, rdNa h heK (Nat.lt_of_succ_lt hjV)⟩
@@ -100,10 +100,10 @@ theorem r_walk {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Han
     have hpb4 : (v - 4#64 - pb).toNat = 4 * (pa - 1) := by
       rw [hvpa]; simp only [poolLimit] at hpal
       have := pb.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-    have hok4 : RdOK (v - 4#64) 4 := RdOK.within_wr hwr (by rw [hpb4]; simp only [poolLimit] at hpal; simp only [poolBytes]; omega)
+      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+    have hok4 : RdOK (v - 4#64) 4 := RdOK.within_wr hwr (by rw [hpb4]; simp only [poolLimit] at hpal; simp only [poolBytes]; lia)
     refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro (a := v - 4#64) (w := .W32) (v := BitVec.ofNat 32 (u32Of W (pa - 1)))
-      (ConLecheX86.Hand.Lx.PoolIntern.rdCell (F := ?_) (by xent) hpb4 (hjC _ (by simp only [poolLimit] at hpal ⊢; omega))) (fun hrdN => ?_)
+      (ConLecheX86.Hand.Lx.PoolIntern.rdCell (F := ?_) (by xent) hpb4 (hjC _ (by simp only [poolLimit] at hpal ⊢; lia))) (fun hrdN => ?_)
     xstep 2
     all_goals clear hrdN hok4 hpb4
     ·
@@ -115,7 +115,7 @@ theorem r_walk {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Han
         have h2 := hp.2.2.2.2.2
         unfold recN
         rw [Nat.mul_div_cancel_left _ (by decide)]
-        omega
+        lia
       have hgot := huse hrn
       refine X86WP.Loop.exit_cut (C := cuts V x R ra t) (.npok (poolWs x.lxws) pa) rfl (fun m hm => ⟨?pre, ?mem, ?meas⟩)
       case pre =>

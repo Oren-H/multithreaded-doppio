@@ -64,7 +64,7 @@ theorem restOk_step (st : Store) (E : EnvT) (wk : Wk) (e : EnvImg) {i : Nat} (hi
     rw [List.drop_eq_getElem_cons (by simpa using hi)]
     simp
   have h2 : List.range' i (E.consts.size - i) = i :: List.range' (i + 1) (E.consts.size - (i + 1)) := by
-    rw [show E.consts.size - i = (E.consts.size - (i + 1)) + 1 by omega]
+    rw [show E.consts.size - i = (E.consts.size - (i + 1)) + 1 by lia]
     rfl
   rw [h1, h2, List.all_cons, List.filterMap_cons]
   unfold tabOk

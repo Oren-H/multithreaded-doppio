@@ -102,8 +102,8 @@ theorem PromotedList.map_rhoList (hwf0 : src.WF2) {st st' : Store} {hs hs' : Lis
     · have hge := Nat.le_of_not_lt hlt
       obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp (hlive q.1 hq1 hge)
       exact TopCanon74.agree_canon hwf0.toWF hv hwf'.toWF (Store.Ext.refl _) (a1 hge).2 (b1 hge).2
-  have e1 : (hs.zip hs').map Prod.fst = hs := List.map_fst_zip (by omega)
-  have e2 : (hs.zip hs').map Prod.snd = hs' := List.map_snd_zip (by omega)
+  have e1 : (hs.zip hs').map Prod.fst = hs := List.map_fst_zip (by lia)
+  have e2 : (hs.zip hs').map Prod.snd = hs' := List.map_snd_zip (by lia)
   calc hs.map (rhoList rho hs hs') = ((hs.zip hs').map Prod.fst).map (rhoList rho hs hs') := by rw [e1]
     _ = (hs.zip hs').map Prod.snd := by
         rw [List.map_map]; exact List.map_congr_left (fun q hq => key q hq)

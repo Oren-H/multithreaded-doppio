@@ -78,11 +78,11 @@ theorem r_nm {k : Nat} (hk : XInfixAt code k) (LG : LGT) (hLG : LGKeep LG)
   refine nm_runs hk LG hLG hWN room dc hin hmk hmn x R ra t j p q g ?_ ?_ ?_
     (LoopRegs.same hL rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl) hj hh hcn hm
   · intro g' s' hL' hj' hm'
-    exact Runs.done (Or.inr ⟨.gen j p q g', rfl, ⟨⟨hL', hj'⟩, hm'⟩, by show 10 * (x.ls.length - j) + 1006 < 10 * (x.ls.length - j) + 1008; omega⟩)
+    exact Runs.done (Or.inr ⟨.gen j p q g', rfl, ⟨⟨hL', hj'⟩, hm'⟩, by show 10 * (x.ls.length - j) + 1006 < 10 * (x.ls.length - j) + 1008; lia⟩)
   · intro a s' hg hm'
     exact Runs.done (Or.inl (ps_end2 (s := t) rfl rfl ⟨rfl, rfl, rfl, rfl⟩ hg hm'))
   · intro p' q' g' s' hL' hcn' hm'
     exact Runs.done (Or.inr ⟨.next (j + 1) p' q' g', rfl, ⟨⟨hL', hcn'⟩, hm'⟩, by
-      show 10 * (x.ls.length - (j + 1)) + 1009 < 10 * (x.ls.length - j) + 1008; omega⟩)
+      show 10 * (x.ls.length - (j + 1)) + 1009 < 10 * (x.ls.length - j) + 1008; lia⟩)
 
 end ConLecheX86.F2.Prove.F1.PsLines2

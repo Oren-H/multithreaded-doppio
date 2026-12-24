@@ -17,7 +17,7 @@ variable [Host]
 theorem inText_of_execIn {code : Program} {k0 : Nat} {p : Std.Rco Int64} (h : ExecIn code k0 p) :
     InText code k0 p.lower := by
   obtain ⟨off, len, hle, hlt, hlo, -⟩ := h
-  exact ⟨off, by omega, hlo⟩
+  exact ⟨off, by lia, hlo⟩
 
 /-- **A step made in the text**: the step relation `T`, at a program counter inside the written `.text` only. -/
 def StepIn [Host] (code : Program) (k0 : Nat) (T : MachineState → (MachineState → Prop) → Prop) (s : MachineState)

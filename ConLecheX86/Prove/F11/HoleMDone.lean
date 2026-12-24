@@ -56,21 +56,21 @@ theorem sat_rel {m : Mem 64} {P F Q J : SepProp} (r : BitVec 64) (cs : List (Bit
   refine sat_drop J (entails_trans h1 (entails_trans (sepConj_mono_left ?_) h2)) hm
   have e1 : memRegion r sz = memRegion r (4 * cs.length) ∗
       memRegion (r + BitVec.ofNat 64 (4 * cs.length)) (sz - 4 * cs.length) := by
-    have := memRegion_split r (4 * cs.length) (sz - 4 * cs.length) (by omega)
-    rwa [show 4 * cs.length + (sz - 4 * cs.length) = sz by omega] at this
+    have := memRegion_split r (4 * cs.length) (sz - 4 * cs.length) (by lia)
+    rwa [show 4 * cs.length + (sz - 4 * cs.length) = sz by lia] at this
   have e2 : memRegion (r - 8#64) (8 + sz) = memRegion (r - 8#64) 8 ∗ memRegion r sz := by
-    rw [memRegion_split (r - 8#64) 8 sz (by omega), show r - 8#64 + BitVec.ofNat 64 8 = r from
+    rw [memRegion_split (r - 8#64) 8 sz (by lia), show r - 8#64 + BitVec.ofNat 64 8 = r from
       BitVec.sub_add_cancel _ _]
   have e3 : memRegion (r - 8#64 - BitVec.ofNat 64 D1) (D1 + (8 + sz)) =
       memRegion (r - 8#64 - BitVec.ofNat 64 D1) D1 ∗ memRegion (r - 8#64) (8 + sz) := by
-    rw [memRegion_split _ D1 (8 + sz) (by omega), BitVec.sub_add_cancel]
+    rw [memRegion_split _ D1 (8 + sz) (by lia), BitVec.sub_add_cancel]
   have e4 : memRegion (r - 8#64 - BitVec.ofNat 64 D1 - BitVec.ofNat 64 D2) (D2 + D1 + 8 + sz) =
       memRegion (r - 8#64 - BitVec.ofNat 64 D1 - BitVec.ofNat 64 D2) D2 ∗
         memRegion (r - 8#64 - BitVec.ofNat 64 D1) (D1 + (8 + sz)) := by
-    rw [show D2 + D1 + 8 + sz = D2 + (D1 + (8 + sz)) by omega, memRegion_split _ D2 (D1 + (8 + sz)) (by omega),
+    rw [show D2 + D1 + 8 + sz = D2 + (D1 + (8 + sz)) by lia, memRegion_split _ D2 (D1 + (8 + sz)) (by lia),
       BitVec.sub_add_cancel]
   rw [e4, e3, e2, e1]
-  refine entails_trans (sepConj_mono_left (sepConj_mono_left (words32_region r cs (by omega)))) ?_
+  refine entails_trans (sepConj_mono_left (sepConj_mono_left (words32_region r cs (by lia)))) ?_
   xent
 
 end ConLecheX86.Prove.F11.Rfv.HoleM

@@ -39,17 +39,17 @@ theorem tag_of_small {v : Node} (h : v.small = true) : 5 ≤ tagOf v ∧ tagOf v
 
 theorem units_ge (v : Node) : 3 ≤ v.units := by
   unfold Node.units; split
-  · omega
-  · have := two_le_words v; omega
+  · lia
+  · have := two_le_words v; lia
 
 /-- An expression node that has not 3 units has at least 6. -/
 theorem units_expr {v : NodeE} (h : (Node.e v).small = false) : 6 ≤ (Node.e v).units := by
   unfold Node.units; rw [h]
   have : 3 ≤ (Node.e v).words := by
     cases v with
-    | natLit n => simp only [Node.words]; split <;> omega
+    | natLit n => simp only [Node.words]; split <;> lia
     | _ => simp [Node.words]
-  simp only [Bool.false_eq_true, if_false]; omega
+  simp only [Bool.false_eq_true, if_false]; lia
 
 /-- A decodable expression's entry. -/
 theorem entry_of_decodeE {st : Store} {h : Nat} (hd : (st.decodeE h).isSome) :
@@ -77,14 +77,14 @@ structure Two (mk : Handle → Handle → NodeE) (t : Nat) : Prop where
   only : ∀ v : Node, tagOf v = t → ∃ f a, v = .e (mk f a)
 
 theorem two_app : Two .app 5 where
-  range := by omega
+  range := by lia
   tag _ _ := rfl
   kids f a := by simp [Node.kids]
   fields _ _ _ _ := Iff.rfl
   only _ h := app_of_tag h
 
 theorem two_lam : Two .lam 6 where
-  range := by omega
+  range := by lia
   tag _ _ := rfl
   kids f a := by simp [Node.kids]
   fields _ _ _ _ := Iff.rfl
@@ -98,7 +98,7 @@ theorem two_lam : Two .lam 6 where
     | bs w => simp_all [tagOf]
 
 theorem two_pi : Two .forallE 7 where
-  range := by omega
+  range := by lia
   tag _ _ := rfl
   kids f a := by simp [Node.kids]
   fields _ _ _ _ := Iff.rfl
@@ -128,25 +128,25 @@ theorem max_reg {x y : BitVec 64} {f a : Nat} (hx : x.toNat = a) (hy : y.toNat =
   have h : (BitVec.setWidth 32 x).ult (BitVec.setWidth 32 y) = decide (a < f) := by simp only [BitVec.ult, e1, e2]
   rw [h]
   by_cases hc : a < f
-  · rw [if_pos (by simpa using hc), BitVec.toNat_setWidth, e2]; omega
-  · rw [if_neg (by simpa using hc), BitVec.toNat_setWidth, e1]; omega
+  · rw [if_pos (by simpa using hc), BitVec.toNat_setWidth, e2]; lia
+  · rw [if_neg (by simpa using hc), BitVec.toNat_setWidth, e1]; lia
 
 /-- `movzbl -12(.., rcx, 4)` with `rcx = y + 3` reads the first byte of the unit `y`. -/
 theorem unit_back {M : BitVec 64} {y : Nat} (hM : M.toNat = y) (hy : y < 2 ^ 32) :
     ((M + 3#64) * 4#64 - 12#64).toNat / 4 = y := by
-  simp only [BitVec.toNat_sub, BitVec.toNat_mul, BitVec.toNat_add, BitVec.toNat_ofNat, hM]; omega
+  simp only [BitVec.toNat_sub, BitVec.toNat_mul, BitVec.toNat_add, BitVec.toNat_ofNat, hM]; lia
 
 /-- `subl $5, %eax; cmpl $2, %eax; ja`: not taken exactly for the tags 5, 6 and 7. -/
 theorem tag_range (u : BitVec 32) : (2#32).ult (BitVec.setWidth 32 (BitVec.setWidth 8 u) - 5#32) =
     !decide (5 ≤ u.toNat % 256 ∧ u.toNat % 256 ≤ 7) := by
   have h : (BitVec.setWidth 32 (BitVec.setWidth 8 u)).toNat = u.toNat % 256 := by
-    simp only [BitVec.toNat_setWidth]; omega
+    simp only [BitVec.toNat_setWidth]; lia
   have h2 : (BitVec.setWidth 32 (BitVec.setWidth 8 u) - 5#32).toNat = (2 ^ 32 - 5 + u.toNat % 256) % 2 ^ 32 := by
     rw [BitVec.toNat_sub, h]; rfl
   simp only [BitVec.ult, h2, BitVec.toNat_ofNat]
   rw [Bool.eq_iff_iff]
   simp only [decide_eq_true_eq, Bool.not_eq_true', decide_eq_false_iff_not]
-  omega
+  lia
 
 /-- `cmpb $5`: the tag of an application. -/
 theorem tag_five {u : BitVec 32} : BitVec.setWidth 8 u = 5#8 ↔ u.toNat % 256 = 5 := by
@@ -174,7 +174,7 @@ theorem behind_none_of {mk : Handle → Handle → NodeE} {t : Nat} (h2 : Two mk
   have h7 := units_ge eh.node
   rw [hok.top] at htop
   simp only [Handle] at h4 h5
-  omega
+  lia
 
 /-- **The arena ends right behind `y`**: no node of the store is `app f a`. -/
 theorem behind_none (hok : StoreImgOK2 st img) {f a : Nat} (hf : (st.decodeE f).isSome) (ha : (st.decodeE a).isSome)
@@ -192,10 +192,10 @@ theorem behind_read (hok : StoreImgOK2 st img) {f a : Nat} (hf : (st.decodeE f).
   cases hs : ey.node.small with
   | true =>
     have h4 := units_ge ey.node
-    exact (hok.behind.three _ _ (node_of_entry hey) hs (by simp only [Handle]; omega)).1
+    exact (hok.behind.three _ _ (node_of_entry hey) hs (by simp only [Handle]; lia)).1
   | false =>
     have h4 : 6 ≤ ey.node.units := by rw [hvy] at hs ⊢; exact units_expr hs
-    omega
+    lia
 
 /-- **A hit behind the younger child**: `y`'s tag is 5, 6 or 7, the tag behind it is the
 kind's, the two units there are `f` and `a`: the node stands there. -/
@@ -214,7 +214,7 @@ theorem behind_hit_of {mk : Handle → Handle → NodeE} {t : Nat} (h2t : Two mk
   have h4 := units_ge ey.node
   rw [hok.top] at hne
   simp only [Handle] at h3
-  obtain ⟨-, ⟨w, hw⟩ | h0⟩ := hok.behind.three _ _ (node_of_entry hey) hs (by simp only [Handle]; omega)
+  obtain ⟨-, ⟨w, hw⟩ | h0⟩ := hok.behind.three _ _ (node_of_entry hey) hs (by simp only [Handle]; lia)
   · obtain ⟨e', he', -⟩ := node?_eq_some hw
     have ht := hok.arena.tag_byte he'
     rw [h5] at ht
@@ -230,18 +230,18 @@ theorem behind_hit_of {mk : Handle → Handle → NodeE} {t : Nat} (h2t : Two mk
       have h8 := hok.wf2.top_le
       have h9 := hok.wf2.cap_le
       simp only [Handle] at h6
-      omega
+      lia
     have ef : f1 = f := by
       have := congrArg BitVec.toNat (g1.symm.trans h1)
       simp only [BitVec.toNat_ofNat] at this
-      rwa [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt hf32] at this
+      rwa [Nat.mod_eq_of_lt (by lia), Nat.mod_eq_of_lt hf32] at this
     have ea : a1 = a := by
       have := congrArg BitVec.toNat (g2.symm.trans h2)
       simp only [BitVec.toNat_ofNat] at this
-      rwa [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt ha32] at this
+      rwa [Nat.mod_eq_of_lt (by lia), Nat.mod_eq_of_lt ha32] at this
     subst ef; subst ea
     exact hn
-  · have := h2t.range; omega
+  · have := h2t.range; lia
 
 /-- **A hit behind the younger child**: `y`'s tag is 5, 6 or 7, the tag behind it is 5, the two units there are `f` and `a`. -/
 theorem behind_hit (hok : StoreImgOK2 st img) {f a : Nat} (hf : (st.decodeE f).isSome)
@@ -264,14 +264,14 @@ theorem behind_miss_of {mk : Handle → Handle → NodeE} {t : Nat} (h2t : Two m
   obtain ⟨ey, vy, hey, hvy⟩ := entry_max hf ha
   refine hno ⟨?_, ?_, ?_⟩
   · rw [hok.arena.tag_byte hey]
-    have h1 := hok.wf2.apart _ _ _ _ hey he' (by simp only [Handle]; omega)
+    have h1 := hok.wf2.apart _ _ _ _ hey he' (by simp only [Handle]; lia)
     cases hs : ey.node.small with
     | true =>
       exact tag_of_small hs
     | false =>
       have h2 : 6 ≤ ey.node.units := by rw [hvy] at hs ⊢; exact units_expr hs
       simp only [Handle] at h1
-      omega
+      lia
   · rw [hok.arena.tag_byte he', hev]; exact h2t.tag _ _
   · have hfo := (hok.arena.node _ _ he').2
     rw [hev] at hfo

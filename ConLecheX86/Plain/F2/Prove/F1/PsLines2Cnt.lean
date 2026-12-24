@@ -23,9 +23,9 @@ open ConLecheX86.Prove ConLecheX86.Prove.F1 ConLecheX86.Prove.F1.PsLines
 theorem toInt_sub {c : BitVec 64} {n : Nat} (hn : n < 2 ^ 63) (h2 : -(2 : Int) ^ 63 ≤ c.toInt - n) :
     (c - BitVec.ofNat 64 n).toInt = c.toInt - n := by
   have e : (BitVec.ofNat 64 n).toInt = n := by
-    rw [BitVec.toInt_ofNat', Int.bmod_eq_of_le] <;> omega
+    rw [BitVec.toInt_ofNat', Int.bmod_eq_of_le] <;> lia
   have hc := BitVec.toInt_lt (x := c)
-  rw [BitVec.toInt_sub, e, Int.bmod_eq_of_le] <;> omega
+  rw [BitVec.toInt_sub, e, Int.bmod_eq_of_le] <;> lia
 
 /-- **One line on.** The line takes `n` from the counter, and has taken `e` before: it has at least two and a half times as many bytes (LF included), and, while the counter is positive,
 at most `64 n`, `4 n` units, `n` slots of T_APP and `n` ids. -/
@@ -37,12 +37,12 @@ theorem CntOK.sub {ls : List (List UInt8)} {k top limit room ne cap top' limit' 
   have hs := off_succ hk
   have hle := off_lt hk
   have hlow := h.low
-  have e : (c - BitVec.ofNat 64 n).toInt = c.toInt - n := toInt_sub (by omega) (by omega)
-  refine ⟨by rw [e, hs]; push_cast; omega, ?_, ?_, ?_, ?_⟩ <;> rw [e] <;> intro h0 <;> obtain ⟨h1, h2, h3, h4, h5⟩ := H (by omega)
-  · have := h.bytes (by omega); rw [hs]; push_cast; omega
-  · have := h.arena (by omega); subst h2; omega
-  · have := h.slots (by omega); omega
-  · have := h.ids (by omega); omega
+  have e : (c - BitVec.ofNat 64 n).toInt = c.toInt - n := toInt_sub (by lia) (by lia)
+  refine ⟨by rw [e, hs]; push_cast; lia, ?_, ?_, ?_, ?_⟩ <;> rw [e] <;> intro h0 <;> obtain ⟨h1, h2, h3, h4, h5⟩ := H (by lia)
+  · have := h.bytes (by lia); rw [hs]; push_cast; lia
+  · have := h.arena (by lia); subst h2; lia
+  · have := h.slots (by lia); lia
+  · have := h.ids (by lia); lia
 
 /-! ## What a maker does to the arena's top -/
 
@@ -51,11 +51,11 @@ theorem intern2_top {st st' : Store} {v : Node} {h : Handle} (hi : st.intern2 v 
     st'.top ≤ st.top + v.units + 1 ∧ st'.cap = st.cap := by
   unfold Store.intern2 at hi
   split at hi
-  · cases hi; exact ⟨by omega, rfl⟩
+  · cases hi; exact ⟨by lia, rfl⟩
   · split at hi
     · cases hi
       have := place_le_succ st.top v
-      exact ⟨by show placeU st.top v + v.units ≤ _; omega, rfl⟩
+      exact ⟨by show placeU st.top v + v.units ≤ _; lia, rfl⟩
     · cases hi
 
 theorem internC2_top {st st' : Store} {v : Node} {h : Handle} (hi : st.internC2 v = some (h, st')) :
@@ -65,12 +65,12 @@ theorem internC2_top {st st' : Store} {v : Node} {h : Handle} (hi : st.internC2 
   · unfold Store.internP2 Store.intern2 at h1
     have := place_le_succ st.top v
     split at h1
-    · cases h1; exact ⟨by show placeU st.top v ≤ _; omega, rfl⟩
+    · cases h1; exact ⟨by show placeU st.top v ≤ _; lia, rfl⟩
     · split at h1
       · cases h1
         refine ⟨?_, rfl⟩
         show placeU (placeU st.top v) v + v.units ≤ _
-        rw [show placeU (placeU st.top v) v = placeU st.top v by unfold placeU; split <;> omega]; omega
+        rw [show placeU (placeU st.top v) v = placeU st.top v by unfold placeU; split <;> lia]; lia
       · cases h1
 
 variable {V : Tables2} {W : RestView} [XHost]
@@ -82,10 +82,10 @@ theorem CntOK.made {x : LsArgs V (withTab W)} {k : Nat} {p p' : PState} {q q' : 
     (H : 0 < g.cnt.toInt → x.ls[k].length + 1 ≤ 192 ∧ p'.st.top ≤ p.st.top + 12 ∧ p'.st.cap = p.st.cap ∧
       q'.img.tapp.limit = q.img.tapp.limit ∧ q'.img.tapp.count ≤ q.img.tapp.count + 3) :
     CntOK x.ls (k + 1) q'.img.top q'.img.limit (q'.img.tapp.limit - q'.img.tapp.count) (q.ids.ne + 1) q.ids.cap (g.cnt - 3#64) := by
-  have hL : (enc x.ls).length < 2 ^ 64 := by have := hLA.2.2.1; have := hLA.2.2.2; omega
-  refine CntOK.sub 3 h hL hk (by omega) fun h0 => ?_
+  have hL : (enc x.ls).length < 2 ^ 64 := by have := hLA.2.2.1; have := hLA.2.2.2; lia
+  refine CntOK.sub 3 h hL hk (by lia) fun h0 => ?_
   obtain ⟨h1, h2, h3, h4, h5⟩ := H h0
-  exact ⟨by omega, by rw [hq'.limit, hq.limit, h3], by rw [hq'.top, hq.top]; omega, by omega, by omega⟩
+  exact ⟨by lia, by rw [hq'.limit, hq.limit, h3], by rw [hq'.top, hq.top]; lia, by lia, by lia⟩
 
 end ConLecheX86.F2.Prove.F1.PsLines2
 

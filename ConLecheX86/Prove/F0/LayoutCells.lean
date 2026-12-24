@@ -70,7 +70,7 @@ def Fits : Nat → List (Nat × Nat) → Nat → Prop
 
 theorem Fits.le : ∀ {a : Nat} {l : List (Nat × Nat)} {e : Nat}, Fits a l e → a ≤ e
   | _, [], _, h => h
-  | _, (_, _) :: _, _, ⟨h1, h2⟩ => by have := Fits.le h2; omega
+  | _, (_, _) :: _, _, ⟨h1, h2⟩ => by have := Fits.le h2; lia
 
 theorem any_any (P Q : SepProp) : (P ∗ anyHeap) ∗ (Q ∗ anyHeap) ⊢ (P ∗ Q) ∗ anyHeap :=
   Entails.trans (Entails.of_eq (by ac_rfl : _ = (P ∗ Q) ∗ (anyHeap ∗ anyHeap))) (sepConj_mono_right (entails_anyHeap _))
@@ -81,7 +81,7 @@ theorem carve (W : BitVec 64) : ∀ (a : Nat) (l : List (Nat × Nat)) (e : Nat),
   | a, [], e, _ => by rw [zeroAreas, emp_sepConj]; exact entails_anyHeap _
   | a, (o, n) :: r, e, ⟨h1, h2⟩ => by
     have h3 := Fits.le h2
-    have hs : e - a = (o - a) + (n + (e - (o + n))) := by omega
+    have hs : e - a = (o - a) + (n + (e - (o + n))) := by lia
     rw [hs, zbytes_add, zbytes_add, at'_add, at'_add, Nat.add_sub_cancel' h1, zeroAreas]
     refine Entails.trans (sepConj_mono_right (sepConj_mono_right (carve W (o + n) r e h2))) ?_
     refine Entails.trans (sepConj_mono_left (entails_anyHeap _)) ?_

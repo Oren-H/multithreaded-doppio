@@ -27,10 +27,10 @@ theorem put_units_of_small {v : Node} (hs : v.small = false) : v.units = 2 * v.w
   unfold Node.units; simp [hs]
 
 theorem put_five_lt_units_e {n : NodeE} (hs : (Node.e n).small = false) : 5 < (Node.e n).units := by
-  rw [put_units_of_small hs]; have := put_two_lt_words_e n; omega
+  rw [put_units_of_small hs]; have := put_two_lt_words_e n; lia
 
 theorem put_five_lt_units_n (v : NodeN) : 5 < (Node.n v).units := by
-  rw [put_units_of_small (by simp [Node.small])]; have := put_two_lt_words_n v; omega
+  rw [put_units_of_small (by simp [Node.small])]; have := put_two_lt_words_n v; lia
 
 theorem put_small_of_genFixed {v : Node} (hf : genFixed v = true) : v.small = false := by
   rcases v with ((_|_|_|_|_|_|_|_|_|_|_)|_|_|_|_) <;> simp_all [genFixed, Node.small]
@@ -65,8 +65,8 @@ theorem put_old_word {st : Store} {img img' : StoreImg2} (hok : StoreImgOK2 st i
     rcases hv2 : st.node? (h + w) with _ | v2
     · rw [hv2] at hstart; simp at hstart
     · obtain ⟨ent2, hent2, -⟩ := put_entry_of_node? hv2
-      have hap := put_apart hok.wf2 hn hent2 (by omega)
-      omega
+      have hap := put_apart hok.wf2 hn hent2 (by lia)
+      lia
   · exfalso
     obtain ⟨n2, hn2⟩ := hE
     obtain ⟨ent2, hent2, hnode2⟩ := put_entry_of_node? hn2
@@ -74,13 +74,13 @@ theorem put_old_word {st : Store} {img img' : StoreImg2} (hok : StoreImgOK2 st i
       rw [hnode2]; exact put_five_lt_units_e (put_small_of_smallAt hn2 hsm)
     rcases Nat.lt_trichotomy h h2 with hlt | heq | hgt
     · have hap := put_apart hok.wf2 hn hent2 hlt
-      omega
+      lia
     · subst heq
-      have hw45 : w = 4 ∨ w = 5 := by omega
+      have hw45 : w = 4 ∨ w = 5 := by lia
       have hee : ent = ent2 := by rw [hn] at hent2; exact Option.some.inj hent2
       exact hne hw45 n2 (by rw [hee, hnode2])
     · have hap := put_apart hok.wf2 hent2 hn hgt
-      omega
+      lia
 
 /-- **The two units of word `k` of a live node are unchanged by a put** (`0 < k`, inside the footprint, and not
 the T1 / T2 word of an expression node). -/
@@ -90,9 +90,9 @@ theorem put_old_u64 {st : Store} {img img' : StoreImg2} (hok : StoreImgOK2 st im
     (hne : k = 2 → ∀ n : NodeE, ent.node ≠ .e n) :
     u64At img'.us (h + 2 * k) = u64At img.us (h + 2 * k) := by
   apply put_u64At
-  · exact put_old_word hok hpw hn (by omega) (by omega) (fun hc => hne (by omega))
+  · exact put_old_word hok hpw hn (by lia) (by lia) (fun hc => hne (by lia))
   · rw [Nat.add_assoc]
-    exact put_old_word hok hpw hn (by omega) (by omega) (fun hc => hne (by omega))
+    exact put_old_word hok hpw hn (by lia) (by lia) (fun hc => hne (by lia))
 
 /-! ## The header unit -/
 
@@ -109,8 +109,8 @@ theorem fld_hdr_mark (u : BitVec 32) :
     ConLecheX86.Prove.Store.fld ((u &&& ~~~1024#32).setWidth 64) 11 1 =
       ConLecheX86.Prove.Store.fld (u.setWidth 64) 11 1 := by
   unfold ConLecheX86.Prove.Store.fld
-  have h1 : (u &&& ~~~1024#32).toNat < 2 ^ 64 := by have := (u &&& ~~~1024#32).isLt; omega
-  have h2 : u.toNat < 2 ^ 64 := by have := u.isLt; omega
+  have h1 : (u &&& ~~~1024#32).toNat < 2 ^ 64 := by have := (u &&& ~~~1024#32).isLt; lia
+  have h2 : u.toNat < 2 ^ 64 := by have := u.isLt; lia
   rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, Nat.mod_eq_of_lt h1, Nat.mod_eq_of_lt h2]
   apply put_div_mod_of_testBit
   have e : (~~~1024#32 : BitVec 32).toNat = 4294966271 := by decide
@@ -141,12 +141,12 @@ theorem put_payload {st st' : Store} {img img' : StoreImg2} (hpay : PayloadOK2 s
     have hge2 : 2 ≤ v.words := gen_two_le_words v
     have hu : v.units = 2 * v.words := put_units_of_small (put_small_of_genFixed hf)
     refine ⟨?_, fun hk => ?_⟩
-    · have e := put_old_u64 hok hpw hent (k := 1) (by omega) (by rw [hen, hu]; omega)
-        (fun hc => absurd hc (by omega))
+    · have e := put_old_u64 hok hpw hent (k := 1) (by lia) (by rw [hen, hu]; lia)
+        (fun hc => absurd hc (by lia))
       rw [e]; exact h1
     · have h4 : v.words = 4 := gen_key3_words hk
-      have e := put_old_u64 hok hpw hent (k := 3) (by omega) (by rw [hen, hu]; omega)
-        (fun hc => absurd hc (by omega))
+      have e := put_old_u64 hok hpw hent (k := 3) (by lia) (by rw [hen, hu]; lia)
+        (fun hc => absurd hc (by lia))
       rw [e]; exact h3 hk
   ·
     intro g v hv hvar j hj
@@ -155,14 +155,14 @@ theorem put_payload {st st' : Store} {img img' : StoreImg2} (hpay : PayloadOK2 s
     have hc := gen_chunk_span hvar
     have hu : v.units = 2 * v.words := put_units_of_small (put_small_of_genVar hvar)
     have hkey := hpay.key2 g v hv hvar j hj
-    rw [put_old_u64 hok hpw hent (k := genOff v + 1 + j) (by omega) (by rw [hen, hu]; omega) ?_]
+    rw [put_old_u64 hok hpw hent (k := genOff v + 1 + j) (by lia) (by rw [hen, hu]; lia) ?_]
     · exact hkey
     · intro hc2 n hen2
       have hve : v = .e n := by rw [← hen]; exact hen2
       rw [hve] at hvar
       have := put_genVar_e_off hvar
       rw [hve] at hc2
-      omega
+      lia
   ·
     intro g n hv hbig
     rw [hnode] at hv
@@ -170,15 +170,15 @@ theorem put_payload {st st' : Store} {img img' : StoreImg2} (hpay : PayloadOK2 s
     obtain ⟨h1, h3⟩ := hpay.bigLink2 g n hv hbig
     have hw5 : (Node.e (.natLit n)).words = 5 + limbs n := by
       show (if n < 2 ^ 64 then 3 else 5 + limbs n) = 5 + limbs n
-      split <;> omega
+      split <;> lia
     have hu : (Node.e (.natLit n)).units = 2 * (5 + limbs n) := by
       rw [put_units_of_small (by simp [Node.small]), hw5]
     refine ⟨?_, ?_⟩
-    · have e := put_old_u64 hok hpw hent (k := 1) (by omega) (by rw [hen, hu]; omega)
-        (fun hc => absurd hc (by omega))
+    · have e := put_old_u64 hok hpw hent (k := 1) (by lia) (by rw [hen, hu]; lia)
+        (fun hc => absurd hc (by lia))
       rw [e]; exact h1
-    · have e := put_old_u64 hok hpw hent (k := 3) (by omega) (by rw [hen, hu]; omega)
-        (fun hc => absurd hc (by omega))
+    · have e := put_old_u64 hok hpw hent (k := 3) (by lia) (by rw [hen, hu]; lia)
+        (fun hc => absurd hc (by lia))
       rw [e]; exact h3
   ·
     intro g v hv
@@ -212,8 +212,8 @@ theorem put_natBit_of_putWords {st : Store} {img img' : StoreImg2} (hok : StoreI
     obtain ⟨ent2, hent2, hnode2⟩ := put_entry_of_node? hn2
     have h6 : 5 < ent2.node.units := by
       rw [hnode2]; exact put_five_lt_units_e (put_small_of_smallAt hn2 hsm)
-    have hap := put_apart hok.wf2 hent2 hentg (by omega)
-    omega
+    have hap := put_apart hok.wf2 hent2 hentg (by lia)
+    lia
 
 /-! ## The environment's view -/
 
@@ -224,7 +224,7 @@ theorem put_nw {st : Store} {img img' : StoreImg2} (hok : StoreImgOK2 st img)
   obtain ⟨ent, hent, hen⟩ := put_entry_of_node? hv
   have hu := put_five_lt_units_n v
   unfold ConLecheX86.F2.Prove.Env.nw
-  rw [put_old_u64 hok hpw hent (k := 2) (by omega) (by rw [hen]; omega) (fun _ n => by rw [hen]; simp)]
+  rw [put_old_u64 hok hpw hent (k := 2) (by lia) (by rw [hen]; lia) (fun _ n => by rw [hen]; simp)]
 
 /-- **The environment relation carries over a put.** -/
 theorem put_envRep {fe : EnvV} {st st' : Store} {img img' : StoreImg2} {e : ConLecheX86.Prove.Env.EnvImg}
@@ -257,7 +257,7 @@ theorem put_envRep {fe : EnvV} {st st' : Store} {img img' : StoreImg2} {e : ConL
     rw [hdec] at hk
     exact hr.name g v k c hn hk hc
   · intro k c o hc ho
-    obtain ⟨w, hw⟩ := hr.decl_name c.cv.name (by rw [hr.own_decl k c hc]; omega)
+    obtain ⟨w, hw⟩ := hr.decl_name c.cv.name (by rw [hr.own_decl k c hc]; lia)
     rw [put_nw hok hpw hw]
     exact hr.own k c o hc ho
   · intro j hj
@@ -294,7 +294,7 @@ theorem put_w2 {st st' : Store} {img img' : StoreImg2} (hok : StoreImgOK2 st img
     (hv : st.node? n = some (.n v)) : u64At img'.us (n + 4) = u64At img.us (n + 4) := by
   obtain ⟨ent, hent, hen⟩ := put_entry_of_node? hv
   have hu := put_five_lt_units_n v
-  exact put_old_u64 hok hp.2.2 hent (k := 2) (by omega) (by rw [hen]; omega)
+  exact put_old_u64 hok hp.2.2 hent (k := 2) (by lia) (by rw [hen]; lia)
     (fun _ n2 hc => by rw [hen] at hc; exact absurd hc (by simp))
 
 /-- **The name flags are kept by a put**: a put changes only node HEADERS (bit 10 cleared) and units 4-5 of

@@ -86,11 +86,11 @@ theorem r_finK {k : Nat} (hk : XInfixAt CrestCode.code k) (nd : Nat) (hnd : 72 �
   refine ConLecheX86.F2.Prove.F11.ibEC.out_ret T g.o g.σ g.x g.φ g.rt ?_ hdf ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept
     ⟨hncc, hres, hrep, hgeo, hka, hext, hφ, hext_pk, hrt, hroom⟩ henv ?_
   · show s.regs.r13.toBitVec + 80#64 = t.regs.rsp.toBitVec + 8#64
-    rw [htsp]; bv_omega
+    rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · simp only [ccSig, ccSig0]
     rw [htsp]
     rw [hrsp, hrbx] at hm
-    have hb := ConLecheX86.Prove.F11.Crest.Canon.back_frame (lo := a.lo) (f := s.regs.r13.toBitVec) hbl (bufSz_ge a.a.n) (by omega) (by omega)
+    have hb := ConLecheX86.Prove.F11.Crest.Canon.back_frame (lo := a.lo) (f := s.regs.r13.toBitVec) hbl (bufSz_ge a.a.n) (by lia) (by lia)
       (BitVec.ofNat 64 a.a.cty) (BitVec.ofNat 64 a.a.us) (BitVec.ofNat 64 a.a.names.length) a.a.p
       t.regs.r13.toBitVec t.regs.r12.toBitVec t.regs.rbp.toBitVec t.regs.rbx.toBitVec
     refine Satisfies.mono ?_ hm

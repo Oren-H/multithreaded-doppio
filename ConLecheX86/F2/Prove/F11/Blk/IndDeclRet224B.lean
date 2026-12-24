@@ -124,7 +124,7 @@ theorem qws_rd {rb rl qa : BitVec 64} {n : Nat} (hw : WrOK rb (rl.toNat - rb.toN
     have := qa.isLt
     have := rb.isLt
     rw [BitVec.toNat_sub]
-    omega)
+    lia)
 
 theorem instGhost_xacc (T : TierI) (z : IArgs T Drv.CbA) (qa : BitVec 64) (qws : List (BitVec 64))
     (Q : List ProjTableH) (x : KImg T.V) (σ : RState) (φ : Nat) (rt : BitVec 64)

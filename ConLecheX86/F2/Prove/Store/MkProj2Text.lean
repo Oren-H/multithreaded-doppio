@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Store.MkProj2
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 
 open Kraken.X64
 
@@ -12,9 +12,9 @@ open_if_ns ConLecheX86.Prove.Store.MkProj ConLecheX86.Prove.Store ConLecheX86.Pr
 variable [XHost]
 
 omit [XHost] in
-theorem code_eq_text : code = ConLecheX86.Text.Version26.fn.st_mk_proj := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version29.fn.st_mk_proj := by rfl
 
-theorem st_mk_proj_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_proj k) :
+theorem st_mk_proj_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_proj k) :
     mkProjC.Meets 0 (Kraken.Labels.label! "st_mk_proj") :=
   mkProj_meets_code (code_eq_text ▸ hk)
 

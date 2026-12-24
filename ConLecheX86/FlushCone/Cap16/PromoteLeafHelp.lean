@@ -186,7 +186,7 @@ theorem small_of {w : BitVec 64} {v : Nat} (hb : (fld w 11 1 = 1) = (2 ^ 64 ≤ 
   have : ¬ (2 ^ 64 ≤ v) := by
     intro hv
     exact hf (by rw [hb]; exact hv)
-  omega
+  lia
 
 /-! ## The literal word survives an intern -/
 
@@ -198,7 +198,7 @@ theorem area_split {lo r : BitVec 64} (h : lo.toNat + 8 ≤ r.toNat) :
   have e : (r - 8#64).toNat = r.toNat - 8 := by
     have := r.isLt
     rw [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [memRegion_split_below (n := 8) h, e]
 
 /-- The caller's frame out of a callee's frame at an end. -/

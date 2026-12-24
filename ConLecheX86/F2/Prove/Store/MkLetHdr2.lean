@@ -49,20 +49,20 @@ theorem rngLet_toNat (x y z : BitVec 32) :
   · rename_i h
     rw [BitVec.ult_eq_decide, decide_eq_true_eq, er', ep] at h
     rw [ep, Nat.max_def]
-    split <;> omega
+    split <;> lia
   · rename_i h
     rw [BitVec.ult_eq_decide, decide_eq_true_eq, er', ep] at h
     rw [er', Nat.max_def]
-    split <;> omega
+    split <;> lia
 
 /-- **The height class of a let header is two more than the largest of its three children's, at most 15.** -/
 theorem hcLet_cls (us : List (BitVec 32)) (ty v b : Nat) : ∃ k, k < 16 ∧ (hcLet (us.getD ty 0) (us.getD v 0) (us.getD b 0)).toNat = 4096 * k ∧
     k = min 15 (max (max (cls us ty) (cls us v)) (cls us b) + 2) := by
-  refine ⟨_, by omega, ?_, rfl⟩
+  refine ⟨_, by lia, ?_, rfl⟩
   rw [cls_unit, cls_unit, cls_unit]
   exact ConLecheX86.Hand.F2.HdrMask5.step_class2 (ConLecheX86.Hand.F2.HdrMask5.max_class
     (ConLecheX86.Hand.F2.HdrMask5.max_class (ConLecheX86.Hand.F2.HdrMask5.class_bits _) (ConLecheX86.Hand.F2.HdrMask5.class_bits _))
-    (ConLecheX86.Hand.F2.HdrMask5.class_bits _)) (by omega)
+    (ConLecheX86.Hand.F2.HdrMask5.class_bits _)) (by lia)
 
 theorem hdrLet_toNat (wt wv wb : BitVec 64) {c : BitVec 32} {k : Nat} (hc : c.toNat = 4096 * k) (hk : k < 16) :
     (hdrLet wt wv wb c).toNat = 8 + 256 * (((BitVec.setWidth 32 wt ||| BitVec.setWidth 32 wv).toNat |||
@@ -74,7 +74,7 @@ theorem hdrLet_toNat (wt wv wb : BitVec 64) {c : BitVec 32} {k : Nat} (hc : c.to
     have h1 : (BitVec.setWidth 32 wt).toNat / 65536 % 65536 < 65536 := Nat.mod_lt _ (by decide)
     have h2 : (BitVec.setWidth 32 wv).toNat / 65536 % 65536 < 65536 := Nat.mod_lt _ (by decide)
     have h3 := lbrPred_lt (Nat.mod_lt ((BitVec.setWidth 32 wb).toNat / 65536) (by decide : 0 < 65536))
-    rw [Nat.max_def, Nat.max_def]; split <;> split <;> omega
+    rw [Nat.max_def, Nat.max_def]; split <;> split <;> lia
   exact ConLecheX86.Hand.F2.HdrMask5.word_toNat5 _ _ _ _ 8#32 (rngLet_toNat _ _ _) hm hc hk (by decide)
 
 theorem hdrLet_lt (wt wv wb : BitVec 64) {c : BitVec 32} {k : Nat} (hc : c.toNat = 4096 * k) (hk : k < 16) :
@@ -87,8 +87,8 @@ theorem hdrLet_lt (wt wv wb : BitVec 64) {c : BitVec 32} {k : Nat} (hc : c.toNat
     have h1 : (BitVec.setWidth 32 wt).toNat / 65536 % 65536 < 65536 := Nat.mod_lt _ (by decide)
     have h2 : (BitVec.setWidth 32 wv).toNat / 65536 % 65536 < 65536 := Nat.mod_lt _ (by decide)
     have h3 := lbrPred_lt (Nat.mod_lt ((BitVec.setWidth 32 wb).toNat / 65536) (by decide : 0 < 65536))
-    rw [Nat.max_def, Nat.max_def]; split <;> split <;> omega
-  omega
+    rw [Nat.max_def, Nat.max_def]; split <;> split <;> lia
+  lia
 
 /-- The header word of a new let node stands for the node M1 interns. -/
 theorem hdrLet_ok {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {ty v b : Nat}
@@ -131,14 +131,14 @@ theorem hdrLet_ok {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {t
     rw [← fld1_iff, HV.nres]; cases st.resBit v <;> simp)
   have bb10 : wb.toNat.testBit 10 = !st.resBit b := bool_eq_of (by
     rw [← fld1_iff, HB.nres]; cases st.resBit b <;> simp)
-  have hlt : wt.toNat % 2 ^ 32 / 65536 % 65536 = entt.hdr.lbr := by rw [← HT.lbr]; unfold fld; omega
-  have hlv : wv.toNat % 2 ^ 32 / 65536 % 65536 = entv.hdr.lbr := by rw [← HV.lbr]; unfold fld; omega
-  have hlb : wb.toNat % 2 ^ 32 / 65536 % 65536 = entb.hdr.lbr := by rw [← HB.lbr]; unfold fld; omega
+  have hlt : wt.toNat % 2 ^ 32 / 65536 % 65536 = entt.hdr.lbr := by rw [← HT.lbr]; unfold fld; lia
+  have hlv : wv.toNat % 2 ^ 32 / 65536 % 65536 = entv.hdr.lbr := by rw [← HV.lbr]; unfold fld; lia
+  have hlb : wb.toNat % 2 ^ 32 / 65536 % 65536 = entb.hdr.lbr := by rw [← HB.lbr]; unfold fld; lia
   have hmx : max (max entt.hdr.lbr entv.hdr.lbr) (lbrPred entb.hdr.lbr) < 65536 := by
-    have h1 : entt.hdr.lbr < 65536 := by rw [← HT.lbr]; unfold fld; omega
-    have h2 : entv.hdr.lbr < 65536 := by rw [← HV.lbr]; unfold fld; omega
-    have h3 : lbrPred entb.hdr.lbr < 65536 := lbrPred_lt (by rw [← HB.lbr]; unfold fld; omega)
-    rw [Nat.max_def, Nat.max_def]; split <;> split <;> omega
+    have h1 : entt.hdr.lbr < 65536 := by rw [← HT.lbr]; unfold fld; lia
+    have h2 : entv.hdr.lbr < 65536 := by rw [← HV.lbr]; unfold fld; lia
+    have h3 : lbrPred entb.hdr.lbr < 65536 := lbrPred_lt (by rw [← HB.lbr]; unfold fld; lia)
+    rw [Nat.max_def, Nat.max_def]; split <;> split <;> lia
   rw [hlt, hlv, hlb] at e
   generalize hO : wt.toNat % 2 ^ 32 ||| wv.toNat % 2 ^ 32 ||| wb.toNat % 2 ^ 32 = O at e
   have hOb : ∀ j, j < 32 → O.testBit j = (wt.toNat.testBit j || wv.toNat.testBit j || wb.toNat.testBit j) := by
@@ -153,18 +153,18 @@ theorem hdrLet_ok {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {t
   · show fld _ 0 8 = 8
     unfold fld
     rw [e]
-    omega
-  · rw [show fld (hdrLet wt wv wb c) 8 1 = O / 2 ^ 8 % 2 by unfold fld; rw [e]; omega, bitO,
+    lia
+  · rw [show fld (hdrLet wt wv wb c) 8 1 = O / 2 ^ 8 % 2 by unfold fld; rw [e]; lia, bitO,
       hOb 8 (by decide), bt8, bv8, bb8]
-  · rw [show fld (hdrLet wt wv wb c) 9 1 = O / 2 ^ 9 % 2 by unfold fld; rw [e]; omega, bitO,
+  · rw [show fld (hdrLet wt wv wb c) 9 1 = O / 2 ^ 9 % 2 by unfold fld; rw [e]; lia, bitO,
       hOb 9 (by decide), bt9, bv9, bb9]
-  · rw [show fld (hdrLet wt wv wb c) 10 1 = O / 2 ^ 10 % 2 by unfold fld; rw [e]; omega, bitO,
+  · rw [show fld (hdrLet wt wv wb c) 10 1 = O / 2 ^ 10 % 2 by unfold fld; rw [e]; lia, bitO,
       hOb 10 (by decide), bt10, bv10, bb10]
     cases st.resBit ty <;> cases st.resBit v <;> cases st.resBit b <;> simp
   · show fld _ 16 16 = Mx
     unfold fld
     rw [e]
-    omega
+    lia
 
 /-- **Bit 11 of a new let node's header word is the OR of its three children's bit 11, its height class two more than their largest** (`FvrW` of the node). -/
 theorem hdrLet_fvr (us : List (BitVec 32)) (ty v b : Nat) {c : BitVec 32} {k : Nat} (hc : c.toNat = 4096 * k)

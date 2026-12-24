@@ -61,7 +61,7 @@ theorem nameNodupIC_of_nameNodupC (T : TierI) {nd : Nat} (hnd : 16 ≤ nd) {entr
     · rw [hlenu]; exact hsi
     · rw [hlenu]; exact hlen
     · show y.lo.toNat + 16 ≤ t.noMem.regs.rsp.toBitVec.toNat
-      omega
+      lia
   ·
     exact ⟨hrd, harea⟩
   ·

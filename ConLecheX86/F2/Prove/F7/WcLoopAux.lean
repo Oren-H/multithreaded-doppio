@@ -50,7 +50,7 @@ theorem com_next {n f : Nat} {y : KArgs (KView.withEnv W) HFD} {t : MachineData}
   obtain ⟨h14t, h15t, hal8, harea, hslack, hlimt, hφtop, -, hbp0, -, h140, h150, -, -, -, -, -, -, hn, hyn, hφy, hpk0,
     hmod0, -, hgeo0, hext0, hacc0, -, -⟩ := hC
   exact ⟨h14t, h15t, hal8, harea, hslack, hlimt, hφtop, hsp, by rw [hbp]; exact hbp0, h12, by rw [h14, h140],
-    by rw [h15, h150], hdf, hkept, hal, hlim, hsppk, hP, hn, hyn, by omega,
+    by rw [h15, h150], hdf, hkept, hal, hlim, hsppk, hP, hn, hyn, by lia,
     ConLecheX86.F2.Prove.F7.KPadsKept.trans hext0 hext hpk0 hext_pk, hmod0.trans hmod, hrep, hgeo0.trans hgeo,
     hext0.trans hext, hacc0.of_geom hgeo, hlive, hcheap⟩
 
@@ -65,7 +65,7 @@ theorem tag_eq {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h : 
   have := congrArg BitVec.toNat ht
   have hlt : tagOf (.e e) < 256 := by cases e <;> simp [tagOf]
   simp only [BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 omit [XHost] in
 /-- The loop head's tag test did not find `c`: the node's tag is not `c`. -/

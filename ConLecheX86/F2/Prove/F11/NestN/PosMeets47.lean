@@ -78,7 +78,7 @@ theorem pos_meets_of_entry {k : Nat} (hk : XInfixAt PosCode.code k) (nd : Nat)
       (ConLecheX86.F2.Prove.F11.NestN.Nctx.cuts T nd a R ra t).Region ((posC T nd).Outcome 0 a R ra t) .entry) :
     (posC T nd).Meets 0 (Kraken.Labels.label! "ib_check_positivity") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (ConLecheX86.F2.Prove.F11.NestN.Nctx.cuts T nd x R ra t).runs_label
     (fun

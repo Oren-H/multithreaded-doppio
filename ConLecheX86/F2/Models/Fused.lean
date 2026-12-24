@@ -8,17 +8,22 @@ namespace ConLecheX86.Model.M3c
 
 open ConLeche ConLeche.Cached
 
-def fusedTermH (v : H) (args : List H) : RM H := do
+def fusedTermH (e v : H) (args : List H) : RM H := do
   match args with
   | [] => pure v
   | _ :: _ =>
     match ← viewE v with
     | .lam _ body => do
-      let st ← betaPeelH body 0 args.toArray 1
+      let st ← betaPeelH e body 0 args.toArray 1
       match st with
       | .cont e' => pure e'
       | .done e' => pure e'
     | _ => Red.mkAppN v args
+
+def askConstValH (fe : EnvV) (h : H) : RM H := do
+  match ← probeConstVal h with
+  | some v => pure v
+  | none => asks (constValH fe h)
 
 /-- **`unfold_whnf_c(e, d)`**: `none` (rax 0) exactly where
 `unfoldDefinitionH` answers `none` (the same tests in the same order: the spine head a const, its
@@ -35,7 +40,7 @@ def unfoldWhnfCH (k : KnotH) (fe : EnvV) (depth : Nat) (e : H) : RM (Option H) :
       if (← lsLen us) = cv.lps.length then do
         let v ← constValH fe hd
         let args ← Red.appArgs e
-        let a ← fusedTermH v args
+        let a ← fusedTermH e v args
         let r ← k.whnfCore true depth a
         pure (some r)
       else pure none
@@ -51,9 +56,9 @@ def unfoldFusedH (fe : EnvV) (e : H) : RM (Option H) := do
     match ← findC fe n with
     | some (.defnInfo cv _ _) =>
       if (← lsLen us) = cv.lps.length then do
-        let v ← constValH fe hd
+        let v ← askConstValH fe hd
         let args ← Red.appArgs e
-        let a ← fusedTermH v args
+        let a ← fusedTermH e v args
         pure (some a)
       else pure none
     | _ => pure none

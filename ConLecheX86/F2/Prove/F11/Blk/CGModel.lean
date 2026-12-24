@@ -27,7 +27,7 @@ variable {σ : Type} [IndCtx σ]
 
 theorem cgm_units_e_ge (v : NodeE) : 3 ≤ (Node.e v).units := by
   have := ConLecheX86.Prove.F11.Blk.cgm_words_e_ge v
-  unfold Node.units; split <;> omega
+  unfold Node.units; split <;> lia
 
 theorem cgm_lt_cap2 {st : Store} (hwf : st.WF2) {h : Handle} {v : NodeE} (hv : st.viewE? h = some v) :
     2 ≤ h ∧ h + (Node.e v).units ≤ st.cap := by
@@ -99,43 +99,43 @@ theorem cgm_block {x : CGArgs σ} (hok : CGOK x) :
   have hnT := hok.nT
   have e0 : x.bw.getD x.o 0 = x.bw.getD x.o 0#64 := rfl
   have hk : nT = x.k := by
-    rw [e0, hhdr] at hnT; omega
+    rw [e0, hhdr] at hnT; lia
   have hc : nC' = x.nC := by
     show nC' = (x.bw.getD x.o 0).toNat / 2 ^ 16 % 2 ^ 16
-    rw [e0, hhdr]; omega
+    rw [e0, hhdr]; lia
   subst hk hc
   obtain ⟨ts, rs, hsp⟩ := ConLecheX86.Prove.F11.Blk.cgm_split x.block x.k x.nC hkind
-  refine ⟨by omega, ?_, hkind, htop, hmem⟩
+  refine ⟨by lia, ?_, hkind, htop, hmem⟩
   show cgCtors x.block = _
   simp only [cgCtors, hsp]
 
 theorem cg_ctors_len {x : CGArgs σ} (hok : CGOK x) : x.ctors.length = x.nC := by
   obtain ⟨hl, hc, -⟩ := cgm_block hok
-  rw [hc, List.length_map, List.length_map, List.length_take, List.length_drop]; omega
+  rw [hc, List.length_map, List.length_map, List.length_take, List.length_drop]; lia
 
 theorem cg_header_lt {x : CGArgs σ} (hok : CGOK x) : x.o < x.bw.length := by
   obtain ⟨-, -, -, ht, -⟩ := cgm_block hok
   have := hok.blk_top
-  omega
+  lia
 
 /-- The record words of constructor `j` (word `recW j`): its type (w2 low), its field count (w3 high), in BLOCK. -/
 theorem cg_ctor_words {x : CGArgs σ} (hok : CGOK x) {j : Nat} (hj : j < x.nC) :
     (x.ctors.getD j default).1.type = (lo32 x.bw (x.recW j + 2)).toNat ∧
       (x.ctors.getD j default).2 = (hi32 x.bw (x.recW j + 3)).toNat ∧ x.recW j + 4 ≤ x.bw.length := by
   obtain ⟨hl, hc, hkind, htop, hmem⟩ := cgm_block hok
-  have hi : x.k + j < x.block.length := by omega
+  have hi : x.k + j < x.block.length := by lia
   have hg : x.ctors.getD j default =
       ((ConLecheX86.Prove.F11.Blk.cgm_ctorOf x.block[x.k + j]).1, (ConLecheX86.Prove.F11.Blk.cgm_ctorOf x.block[x.k + j]).2.2) := by
     rw [hc, List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_map, List.getElem?_take, if_pos hj,
       List.getElem?_drop, List.getElem?_eq_getElem hi]
     rfl
   have hkd : ciKind x.block[x.k + j] = 2 := by
-    rw [hkind (x.k + j) hi]; split <;> (try split) <;> omega
-  have hw : ∀ i' (h' : i' < x.k + j), ciWords (x.block[i']'(by omega)) = 4 := by
+    rw [hkind (x.k + j) hi]; split <;> (try split) <;> lia
+  have hw : ∀ i' (h' : i' < x.k + j), ciWords (x.block[i']'(by lia)) = 4 := by
     intro i' h'
     apply ConLecheX86.Prove.F11.Blk.cgm_ciWords
-    rw [hkind i' (by omega)]
-    split <;> (try split) <;> omega
+    rw [hkind i' (by lia)]
+    split <;> (try split) <;> lia
   have hma := ConLecheX86.Prove.F11.Blk.cgm_memberAt x.block (x.o + 1) (x.k + j) hi hmem hw
   have hwl := ConLecheX86.Prove.F11.Blk.cgm_membersWords_ge x.block
   have hbt := hok.blk_top
@@ -148,21 +148,21 @@ theorem cg_ctor_words {x : CGArgs σ} (hok : CGOK x) {j : Nat} (hj : j < x.nC) :
     obtain ⟨-, ⟨-, -, hty⟩, -, h3, hnP⟩ := hma
     rw [hg]
     simp only [ConLecheX86.Prove.F11.Blk.cgm_ctorOf]
-    have e2 : x.o + 1 + 4 * (x.k + j) = x.recW j := by simp only [ConLecheX86.F2.Prove.F11.Blk.CGArgs.recW]; omega
+    have e2 : x.o + 1 + 4 * (x.k + j) = x.recW j := by simp only [ConLecheX86.F2.Prove.F11.Blk.CGArgs.recW]; lia
     rw [e2] at hty h3
     have h3lt := (x.bw.getD (x.recW j + 3) 0#64).isLt
     refine ⟨?_, ?_, ?_⟩
     · rw [← hty]; simp [lo32, BitVec.toNat_setWidth]
     · simp only [hi32, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, h3]
-      omega
-    · simp only [ConLecheX86.F2.Prove.F11.Blk.CGArgs.recW]; omega
+      lia
+    · simp only [ConLecheX86.F2.Prove.F11.Blk.CGArgs.recW]; lia
   | _ => simp [ciKind] at hkd
 
 theorem cg_type_node {x : CGArgs σ} (hok : CGOK x) {j : Nat} (hj : j < x.nC) :
     ((IndCtx.store x.s).viewE? (x.ctors.getD j default).1.type).isSome := by
   have hl := cg_ctors_len hok
   apply hok.types
-  have hj' : j < x.ctors.length := by omega
+  have hj' : j < x.ctors.length := by lia
   rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj', Option.getD_some]
   exact List.getElem_mem hj'
 
@@ -170,7 +170,7 @@ theorem cg_type_node {x : CGArgs σ} (hok : CGOK x) {j : Nat} (hj : j < x.nC) :
 theorem cg_code_le {x : CGArgs σ} (hok : CGOK x) (j : Nat) : x.code j ≤ x.k := by
   simp only [ConLecheX86.F2.Prove.F11.Blk.CGArgs.code, cgCode]
   split
-  · omega
+  · lia
   · generalize hm : cgMemberP (IndCtx.store x.s) x.names x.lvls x.nP (x.ctors.getD j default) = o
     cases o with
     | none => simp
@@ -185,7 +185,7 @@ theorem cg_code_le {x : CGArgs σ} (hok : CGOK x) (j : Nat) : x.code j ≤ x.k :
           · obtain ⟨hlt, -⟩ := List.findIdx?_eq_some_iff_getElem.mp hm
             have := hok.nms_len
             simp only [ConLecheX86.F2.Prove.F11.Blk.CGArgs.names, List.length_map] at hlt
-            omega
+            lia
           · simp at hm
         · simp at hm
 
@@ -213,7 +213,7 @@ theorem cg_blockGroups {x : CGArgs σ} (hok : CGOK x) :
     simp only [cgCode, if_neg hk1]
     cases cgMemberP (IndCtx.store x.s) x.names x.lvls x.nP c with
     | none =>
-      have : (x.k == m) = false := by rw [beq_eq_false_iff_ne]; omega
+      have : (x.k == m) = false := by rw [beq_eq_false_iff_ne]; lia
       simp only [Option.getD_none, this]; rfl
     | some t => rfl
 
@@ -263,7 +263,7 @@ theorem cgm_S_succ (x : CGArgs σ) (n : Nat) : ∀ m, cgm_S x (n + 1) m = cgm_S 
   | 0 => by simp [cgm_S]
   | m + 1 => by
     rw [cgm_S_succ_m, cgm_S_succ_m, cgm_S_succ x n m, cgCnt_succ]
-    split <;> split <;> split <;> omega
+    split <;> split <;> split <;> lia
 
 theorem cgm_S_zero (x : CGArgs σ) : ∀ m, cgm_S x 0 m = 0
   | 0 => by simp [cgm_S]
@@ -274,14 +274,14 @@ theorem cgm_S_le (x : CGArgs σ) (m : Nat) : ∀ n, cgm_S x n m ≤ n
   | n + 1 => by
     rw [cgm_S_succ]
     have := cgm_S_le x m n
-    split <;> omega
+    split <;> lia
 
 theorem cgm_cnt_mono (x : CGArgs σ) (m j : Nat) : ∀ d, cgCnt x m j ≤ cgCnt x m (j + d)
   | 0 => Nat.le_refl _
   | d + 1 => by
     rw [← Nat.add_assoc, cgCnt_succ]
     have := cgm_cnt_mono x m j d
-    omega
+    lia
 
 theorem cg_ctor0_le (x : CGArgs σ) (m : Nat) {j : Nat} (hj : j ≤ x.nC) : x.ctor0 m + cgCnt x m j ≤ x.nC := by
   have e : x.ctor0 m = cgm_S x x.nC m := rfl
@@ -289,7 +289,7 @@ theorem cg_ctor0_le (x : CGArgs σ) (m : Nat) {j : Nat} (hj : j ≤ x.nC) : x.ct
   rw [Nat.add_sub_cancel' hj] at h1
   have h2 := cgm_S_le x (m + 1) x.nC
   rw [cgm_S_succ_m] at h2
-  omega
+  lia
 
 omit [IndCtx σ] in
 theorem cgm_flat3 (x : CGArgs σ) (m : Nat) : ∀ l : List Nat,
@@ -297,7 +297,7 @@ theorem cgm_flat3 (x : CGArgs σ) (m : Nat) : ∀ l : List Nat,
   | [] => by simp
   | i :: l => by
     rw [List.flatMap_cons, List.length_append, cgm_flat3 x m l]
-    simp [cgEntry]; omega
+    simp [cgEntry]; lia
 
 theorem cgm_groups_length (x : CGArgs σ) : ∀ m,
     ((List.range m).flatMap fun m' => (x.idx m').flatMap fun i => cgEntry x i m').length = 3 * x.ctor0 m
@@ -307,14 +307,14 @@ theorem cgm_groups_length (x : CGArgs σ) : ∀ m,
     simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil]
     rw [cgm_flat3]
     simp only [ConLecheX86.F2.Prove.F11.Blk.CGArgs.cnt]
-    omega
+    lia
 
 theorem cgCsDone_length (x : CGArgs σ) (m j : Nat) :
     (cgCsDone x m j).length = 3 * (x.ctor0 m + cgCnt x m j) := by
   unfold cgCsDone
   rw [List.length_append, cgm_groups_length, cgm_flat3]
   simp only [cgCnt]
-  omega
+  lia
 
 theorem cgCsDone_succ (x : CGArgs σ) (m j : Nat) :
     cgCsDone x m (j + 1) = cgCsDone x m j ++ (if x.code j = m then cgEntry x j m else []) := by
@@ -343,7 +343,7 @@ theorem cgMsDone_length (x : CGArgs σ) (m : Nat) : (cgMsDone x m).length = x.ms
   simp [cgMsDone]
 
 theorem cgMsDone_getD (x : CGArgs σ) (m : Nat) : (cgMsDone x m).getD (5 * m + 2) 0 = x.ms.getD (5 * m + 2) 0 := by
-  have hc : ¬ ((5 * m + 2) % 5 = 2 ∧ (5 * m + 2) / 5 < m) := by omega
+  have hc : ¬ ((5 * m + 2) % 5 = 2 ∧ (5 * m + 2) / 5 < m) := by lia
   simp only [cgMsDone, List.getD_eq_getElem?_getD, List.getElem?_mapIdx]
   cases x.ms[5 * m + 2]? with
   | none => rfl
@@ -358,14 +358,14 @@ theorem cgMsDone_succ (x : CGArgs σ) (m : Nat) :
     simp only [cgMsDone, List.getElem_mapIdx]
     by_cases hi : 5 * m + 2 = i
     · subst hi
-      have e : (5 * m + 2) / 5 = m := by omega
-      have hc : (5 * m + 2) % 5 = 2 ∧ (5 * m + 2) / 5 < m + 1 := by omega
+      have e : (5 * m + 2) / 5 = m := by lia
+      have hc : (5 * m + 2) % 5 = 2 ∧ (5 * m + 2) / 5 < m + 1 := by lia
       rw [if_pos hc, if_pos rfl, e]
     · rw [if_neg hi]
       by_cases hc : i % 5 = 2 ∧ i / 5 < m
-      · have hc' : i % 5 = 2 ∧ i / 5 < m + 1 := by omega
+      · have hc' : i % 5 = 2 ∧ i / 5 < m + 1 := by lia
         rw [if_pos hc, if_pos hc']
-      · have hc' : ¬ (i % 5 = 2 ∧ i / 5 < m + 1) := by omega
+      · have hc' : ¬ (i % 5 = 2 ∧ i / 5 < m + 1) := by lia
         rw [if_neg hc, if_neg hc']
 
 theorem cgMsDone_k {x : CGArgs σ} (hok : CGOK x) : cgMsDone x x.k = cgMs x := by
@@ -376,7 +376,7 @@ theorem cgMsDone_k {x : CGArgs σ} (hok : CGOK x) : cgMsDone x x.k = cgMs x := b
     have hl := hok.ms_len
     have hi : i < x.ms.length := by simpa [cgMsDone] using h1
     by_cases hc : i % 5 = 2
-    · have hc' : i % 5 = 2 ∧ i / 5 < x.k := ⟨hc, by omega⟩
+    · have hc' : i % 5 = 2 ∧ i / 5 < x.k := ⟨hc, by lia⟩
       rw [if_pos hc', if_pos hc]
     · have hc' : ¬ (i % 5 = 2 ∧ i / 5 < x.k) := fun h => hc h.1
       rw [if_neg hc', if_neg hc]

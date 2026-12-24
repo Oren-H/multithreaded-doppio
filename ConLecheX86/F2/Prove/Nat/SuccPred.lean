@@ -118,14 +118,14 @@ theorem rs_entry {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 16 < 2 
   replace htop : x.st.top ≤ x.st.cap := htop
   have hw6 : 6 ≤ (Node.e (.natLit x.n)).units := by
     simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ite_false]
-    split <;> omega
+    split <;> lia
   have hfld := (hok.arena.node x.h ent hent).2
   rw [hev] at hfld
   have hnb : (fld (hdrAt x.img.us x.h) 11 1 = 1) = (2 ^ 64 ≤ x.n) := hpay.natBit2 _ _ hnode
-  have hhw : s.regs.rdi.toBitVec.toNat + 6 ≤ x.img.us.length := by omega
-  have hws : x.img.us.length ≤ 2 ^ 32 := by omega
+  have hhw : s.regs.rdi.toBitVec.toNat + 6 ≤ x.img.us.length := by lia
+  have hws : x.img.us.length ≤ 2 ^ 32 := by lia
   have hrB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hwB
-  have hj : s.regs.rdi.toBitVec.toNat < x.img.us.length := by omega
+  have hj : s.regs.rdi.toBitVec.toNat < x.img.us.length := by lia
   simp only [Node.succC, Node.EntryCells, LimbCells, StoreCells2, HotCells, HotCellsApp2, MachineData.noMem]
   rw [← h14, ← h15, ConLecheX86.Prove.Nat.Make.grant_pad_call _ _ hdg]
   xrun hk
@@ -149,25 +149,25 @@ theorem rs_entry {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 16 < 2 
     have hsmall : x.n < 2 ^ 64 := by
       have h : ¬ (fld (hdrAt x.img.us x.h) 11 1 = 1) := bit11_clr32 hbit
       rw [hnb] at h
-      omega
+      lia
     have hv : u64At x.img.us (x.h + 2) = BitVec.ofNat 64 x.n :=
       (hfld : x.n < 2 ^ 64 → u64At x.img.us (x.h + 2) = BitVec.ofNat 64 x.n) hsmall
     rw [hv] at hc
     simp only [decide_eq_false_iff_not, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hsmall] at hc
     xcallH hnl with (⟨x.st, x.img, x.g, x.n + 1, x.lr⟩ : ConLecheX86.F2.Prove.Store.MkNatLit.Args)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [ConLecheX86.F2.Prove.Store.MkNatLit.mkNatLitC, callEntry, MachineData.noMem, Reg64s.get64,
         Reg64s.set64, StoreCells2, HotCells, HotCellsApp2]
       xnormt
       xent
-    case hal => bv_omega
+    case hal => ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => exact hdf
     case hargs =>
       refine ⟨⟨hok, hgen, hpay⟩, hlr, ?_⟩
       show (u64At x.img.us (s.regs.rdi.toBitVec.toNat + 2) + 1#64).toNat = x.n + 1
       rw [hdi, hv, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-      omega
+      lia
     case hacc => exact ⟨hsa, hga⟩
     case hstk => exact ConLecheX86.Prove.Nat.Make.stk_call hW
     case hend =>
@@ -181,12 +181,12 @@ theorem rs_entry {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 16 < 2 
       xend
       refine Or.inl ⟨rfl, ⟨?_, rfl, ⟨hbx, hbp, h12, h13, h14, h15⟩, ?_⟩, hkept, trivial⟩
       · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64; rw [hsp]
-      · apply sysv_ret_mem (by omega)
+      · apply sysv_ret_mem (by lia)
         rw [← hsp, ConLecheX86.Prove.Nat.Make.grant_pad_call _ _ hdg]
         refine Satisfies.mono (sepConj_mono_left (pointsTo64_memRegion _ ra.toBitVec)) ?_
         refine Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left
-          (succ_post_of (o := x.lsp) rfl (litPad_lt (by omega)) ?_)))) ?_
-        · rw [ConLecheX86.Prove.Nat.Node.natSizeBytes_small (by omega)]; decide
+          (succ_post_of (o := x.lsp) rfl (litPad_lt (by lia)) ?_)))) ?_
+        · rw [ConLecheX86.Prove.Nat.Node.natSizeBytes_small (by lia)]; decide
         simp only [ConLecheX86.F2.Prove.Store.MkNatLit.mkNatLitC, GenMadePost2, callEntry, MachineData.noMem,
           Reg64s.get64, Reg64s.set64] at hm ⊢
         rw [h14, h15] at hm
@@ -206,18 +206,18 @@ theorem rs_big {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 16 < 2 ^ 
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := id hsaved
   have hcap := hok.wf2.cap_le
   have hlen := hok.arena.len
-  have hws : x.img.us.length ≤ 2 ^ 32 := by omega
+  have hws : x.img.us.length ≤ 2 ^ 32 := by lia
   obtain ⟨hwS, hwB, hwA, hwL', hwP⟩ := id hsa
   simp only [Node.succC, Node.EntryCells, LimbCells, MachineData.noMem]
   rw [← h14, ← h15, ConLecheX86.Prove.Nat.Make.grant_pad_call _ _ hdg]
   xrun hk
   xcallH hview with (⟨x.st, x.img, x.h, x.n⟩ : ConLecheX86.F2.Prove.Nat.View.Args)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [ConLecheX86.F2.Prove.Nat.View.viewC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     xnormt
     xent
-  case hal => bv_omega
+  case hal => ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   case hdf => exact hdf
   case hargs => exact ⟨hok, hpay, hnode, hdi⟩
   case hacc => exact hsa
@@ -239,16 +239,16 @@ theorem rs_big {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 16 < 2 ^ 
     rw [arena_limbs s.regs.r15.toBitVec x.img.us i s1.regs.rdx.toBitVec.toNat hik]
     xcallH hadd with (⟨s.regs.r15.toBitVec + BitVec.ofNat 64 (4 * i), s.regs.rsp.toBitVec - 8#64, x.L,
         limbsAt x.img.us i s1.regs.rdx.toBitVec.toNat, [1#64], x.lsp⟩ : ConLecheX86.Pilot.Args)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [natAddOwnC, lendC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64,
         pointsToWords64_cons, pointsToWords64_nil, SepProp.sepConj_emp]
       xnormt
       xent
-    case hal => bv_omega
+    case hal => ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => rfl
     case hargs =>
-      refine ⟨hrax, ?_, rfl, rfl, rfl, rfl, by rw [hsl]; omega, by simp, hl53⟩
+      refine ⟨hrax, ?_, rfl, rfl, rfl, rfl, by rw [hsl]; lia, by simp, hl53⟩
       show s1.regs.rdx.toBitVec = BitVec.ofNat 64 (limbsAt x.img.us i s1.regs.rdx.toBitVec.toNat).length
       rw [hsl, BitVec.ofNat_toNat, BitVec.setWidth_eq]
     case hacc => exact ⟨slice_rd2 hwB hik hws, push_rd hdg hW, hwL⟩
@@ -271,27 +271,27 @@ theorem rs_big {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 16 < 2 ^ 
         · exact absurd hne (by rw [hres.1]; decide)
         obtain ⟨hr, hv, -, -⟩ := hres
         rw [add_one, hval] at hv
-        have hsz := size_le hv (by omega) (by simp only [List.length_take]; omega)
-        rw [take_split x.L o' s2.regs.rax.toBitVec.toNat (by omega)]
+        have hsz := size_le hv (by lia) (by simp only [List.length_take]; lia)
+        rw [take_split x.L o' s2.regs.rax.toBitVec.toNat (by lia)]
         xcallH hmake with (⟨x.st, x.img, x.g, o'.take s2.regs.rax.toBitVec.toNat, x.lr⟩ :
           ConLecheX86.F2.Prove.Nat.Make.Args)
-        case hd => omega
+        case hd => lia
         case hmem =>
           simp only [ConLecheX86.F2.Prove.Nat.Big.makeOwnC, lendC, callEntry, MachineData.noMem, Reg64s.get64,
             Reg64s.set64, StoreCells2]
           rw [arena_limbs s.regs.r15.toBitVec x.img.us i s1.regs.rdx.toBitVec.toNat hik]
           xnormt
           xent
-        case hal => bv_omega
+        case hal => ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
         case hdf => rfl
         case hargs =>
           refine ⟨⟨hok, hgen, hpay⟩, hlr, ?_⟩
           show s2.regs.rax.toBitVec.toNat = (o'.take s2.regs.rax.toBitVec.toNat).length
-          rw [List.length_take]; omega
+          rw [List.length_take]; lia
         case hacc =>
           refine ⟨hsa, hga, X86WP.RdOK.within_wr hwL ?_⟩
           show (x.L - x.L).toNat + 8 * (o'.take s2.regs.rax.toBitVec.toNat).length ≤ 8 * x.lsp.length
-          rw [BitVec.sub_self]; simp only [BitVec.toNat_zero, List.length_take]; omega
+          rw [BitVec.sub_self]; simp only [BitVec.toNat_zero, List.length_take]; lia
         case hstk => exact ConLecheX86.Prove.Nat.Make.stk_call hW
         case hend =>
           intro ra' a' s' hends hm'
@@ -304,14 +304,14 @@ theorem rs_big {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 16 < 2 ^ 
           xrun hk
           xend
           refine Or.inl ⟨rfl, ⟨?_, rfl, ⟨hbx, hbp, h12, h13, h14, h15⟩, ?_⟩, hkept, trivial⟩
-          · rw [← hsp]; bv_omega
-          · apply sysv_ret_mem (by omega)
+          · rw [← hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+          · apply sysv_ret_mem (by lia)
             rw [← hsp, ConLecheX86.Prove.Nat.Make.grant_pad_call _ _ hdg]
             refine Satisfies.mono (sepConj_mono_left (pointsTo64_memRegion _ ra.toBitVec)) ?_
             refine Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left
               (succ_post_of (o := o') (p := Node.litPad x.img (x.n + 1) s3) hlo
                 (by unfold Node.litPad; split <;> rfl) hsz)))) ?_
-            rw [take_split x.L o' s2.regs.rax.toBitVec.toNat (by omega)]
+            rw [take_split x.L o' s2.regs.rax.toBitVec.toNat (by lia)]
             simp only [GenMadePost2, Node.litPad, hv, pointsToWords64_cons, pointsToWords64_nil,
               SepProp.sepConj_emp] at hm ⊢
             rw [h14, h15] at hm
@@ -370,14 +370,14 @@ theorem rp_entry {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 16 < 2 
   replace htop : x.st.top ≤ x.st.cap := htop
   have hw6 : 6 ≤ (Node.e (.natLit x.n)).units := by
     simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ite_false]
-    split <;> omega
+    split <;> lia
   have hfld := (hok.arena.node x.h ent hent).2
   rw [hev] at hfld
   have hnb : (fld (hdrAt x.img.us x.h) 11 1 = 1) = (2 ^ 64 ≤ x.n) := hpay.natBit2 _ _ hnode
-  have hhw : s.regs.rdi.toBitVec.toNat + 6 ≤ x.img.us.length := by omega
-  have hws : x.img.us.length ≤ 2 ^ 32 := by omega
+  have hhw : s.regs.rdi.toBitVec.toNat + 6 ≤ x.img.us.length := by lia
+  have hws : x.img.us.length ≤ 2 ^ 32 := by lia
   have hrB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hwB
-  have hj : s.regs.rdi.toBitVec.toNat < x.img.us.length := by omega
+  have hj : s.regs.rdi.toBitVec.toNat < x.img.us.length := by lia
   simp only [Node.predC, Node.EntryCells, LimbCells, StoreCells2, HotCells, HotCellsApp2, MachineData.noMem]
   rw [← h14, ← h15, ConLecheX86.Prove.Nat.Make.grant_pad_call _ _ hdg]
   xrun hk
@@ -393,23 +393,23 @@ theorem rp_entry {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 16 < 2 
     have hsmall : x.n < 2 ^ 64 := by
       have h : ¬ (fld (hdrAt x.img.us x.h) 11 1 = 1) := bit11_clr32 hbit
       rw [hnb] at h
-      omega
+      lia
     have hv : u64At x.img.us (x.h + 2) = BitVec.ofNat 64 x.n :=
       (hfld : x.n < 2 ^ 64 → u64At x.img.us (x.h + 2) = BitVec.ofNat 64 x.n) hsmall
     xcallH hnl with (⟨x.st, x.img, x.g, x.n - 1, x.lr⟩ : ConLecheX86.F2.Prove.Store.MkNatLit.Args)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [ConLecheX86.F2.Prove.Store.MkNatLit.mkNatLitC, callEntry, MachineData.noMem, Reg64s.get64,
         Reg64s.set64, StoreCells2, HotCells, HotCellsApp2]
       xnormt
       xent
-    case hal => bv_omega
+    case hal => ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => exact hdf
     case hargs =>
       refine ⟨⟨hok, hgen, hpay⟩, hlr, ?_⟩
       show (u64At x.img.us (s.regs.rdi.toBitVec.toNat + 2) - 1#64).toNat = x.n - 1
       rw [hdi, hv, BitVec.toNat_sub, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-      omega
+      lia
     case hacc => exact ⟨hsa, hga⟩
     case hstk => exact ConLecheX86.Prove.Nat.Make.stk_call hW
     case hend =>
@@ -423,11 +423,11 @@ theorem rp_entry {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 16 < 2 
       xend
       refine Or.inl ⟨rfl, ⟨?_, rfl, ⟨hbx, hbp, h12, h13, h14, h15⟩, ?_⟩, hkept, trivial⟩
       · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64; rw [hsp]
-      · apply sysv_ret_mem (by omega)
+      · apply sysv_ret_mem (by lia)
         rw [← hsp, ConLecheX86.Prove.Nat.Make.grant_pad_call _ _ hdg]
         refine Satisfies.mono (sepConj_mono_left (pointsTo64_memRegion _ ra.toBitVec)) ?_
         refine Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left
-          (made_of (o := x.lsp) rfl (litPad_lt (by omega)))))) ?_
+          (made_of (o := x.lsp) rfl (litPad_lt (by lia)))))) ?_
         simp only [ConLecheX86.F2.Prove.Store.MkNatLit.mkNatLitC, GenMadePost2, callEntry, MachineData.noMem,
           Reg64s.get64, Reg64s.set64] at hm ⊢
         rw [h14, h15] at hm
@@ -447,18 +447,18 @@ theorem rp_big {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 16 < 2 ^ 
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := id hsaved
   have hcap := hok.wf2.cap_le
   have hlen := hok.arena.len
-  have hws : x.img.us.length ≤ 2 ^ 32 := by omega
+  have hws : x.img.us.length ≤ 2 ^ 32 := by lia
   obtain ⟨hwS, hwB, hwA, hwL', hwP⟩ := id hsa
   simp only [Node.predC, Node.EntryCells, LimbCells, MachineData.noMem]
   rw [← h14, ← h15, ConLecheX86.Prove.Nat.Make.grant_pad_call _ _ hdg]
   xrun hk
   xcallH hview with (⟨x.st, x.img, x.h, x.n⟩ : ConLecheX86.F2.Prove.Nat.View.Args)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [ConLecheX86.F2.Prove.Nat.View.viewC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     xnormt
     xent
-  case hal => bv_omega
+  case hal => ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   case hdf => exact hdf
   case hargs => exact ⟨hok, hpay, hnode, hdi⟩
   case hacc => exact hsa
@@ -480,16 +480,16 @@ theorem rp_big {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 16 < 2 ^ 
     rw [arena_limbs s.regs.r15.toBitVec x.img.us i s1.regs.rdx.toBitVec.toNat hik]
     xcallH hsub with (⟨s.regs.r15.toBitVec + BitVec.ofNat 64 (4 * i), s.regs.rsp.toBitVec - 8#64, x.L,
         limbsAt x.img.us i s1.regs.rdx.toBitVec.toNat, [1#64], x.lsp⟩ : ConLecheX86.Prove.Nat.Sub.Args)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [natSubOwnC, lendC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64,
         pointsToWords64_cons, pointsToWords64_nil, SepProp.sepConj_emp]
       xnormt
       xent
-    case hal => bv_omega
+    case hal => ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => rfl
     case hargs =>
-      refine ⟨hrax, ?_, rfl, rfl, rfl, rfl, by rw [hsl]; omega, by simp, hl53, hcan, Or.inr (by simp)⟩
+      refine ⟨hrax, ?_, rfl, rfl, rfl, rfl, by rw [hsl]; lia, by simp, hl53, hcan, Or.inr (by simp)⟩
       show s1.regs.rdx.toBitVec = BitVec.ofNat 64 (limbsAt x.img.us i s1.regs.rdx.toBitVec.toNat).length
       rw [hsl, BitVec.ofNat_toNat, BitVec.setWidth_eq]
     case hacc => exact ⟨slice_rd2 hwB hik hws, push_rd hdg hW, hwL⟩
@@ -514,26 +514,26 @@ theorem rp_big {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 16 < 2 ^ 
         obtain ⟨hr, hv, -, -⟩ := hres
         rw [hsl] at hr
         rw [sub_one, hval] at hv
-        rw [take_split x.L o' s2.regs.rax.toBitVec.toNat (by omega)]
+        rw [take_split x.L o' s2.regs.rax.toBitVec.toNat (by lia)]
         xcallH hmake with (⟨x.st, x.img, x.g, o'.take s2.regs.rax.toBitVec.toNat, x.lr⟩ :
           ConLecheX86.F2.Prove.Nat.Make.Args)
-        case hd => omega
+        case hd => lia
         case hmem =>
           simp only [ConLecheX86.F2.Prove.Nat.Big.makeOwnC, lendC, callEntry, MachineData.noMem, Reg64s.get64,
             Reg64s.set64, StoreCells2]
           rw [arena_limbs s.regs.r15.toBitVec x.img.us i s1.regs.rdx.toBitVec.toNat hik]
           xnormt
           xent
-        case hal => bv_omega
+        case hal => ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
         case hdf => rfl
         case hargs =>
           refine ⟨⟨hok, hgen, hpay⟩, hlr, ?_⟩
           show s2.regs.rax.toBitVec.toNat = (o'.take s2.regs.rax.toBitVec.toNat).length
-          rw [List.length_take]; omega
+          rw [List.length_take]; lia
         case hacc =>
           refine ⟨hsa, hga, X86WP.RdOK.within_wr hwL ?_⟩
           show (x.L - x.L).toNat + 8 * (o'.take s2.regs.rax.toBitVec.toNat).length ≤ 8 * x.lsp.length
-          rw [BitVec.sub_self]; simp only [BitVec.toNat_zero, List.length_take]; omega
+          rw [BitVec.sub_self]; simp only [BitVec.toNat_zero, List.length_take]; lia
         case hstk => exact ConLecheX86.Prove.Nat.Make.stk_call hW
         case hend =>
           intro ra' a' s' hends hm'
@@ -546,14 +546,14 @@ theorem rp_big {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 16 < 2 ^ 
           xrun hk
           xend
           refine Or.inl ⟨rfl, ⟨?_, rfl, ⟨hbx, hbp, h12, h13, h14, h15⟩, ?_⟩, hkept, trivial⟩
-          · rw [← hsp]; bv_omega
-          · apply sysv_ret_mem (by omega)
+          · rw [← hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+          · apply sysv_ret_mem (by lia)
             rw [← hsp, ConLecheX86.Prove.Nat.Make.grant_pad_call _ _ hdg]
             refine Satisfies.mono (sepConj_mono_left (pointsTo64_memRegion _ ra.toBitVec)) ?_
             refine Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left
               (made_of (o := o') (p := Node.litPad x.img (x.n - 1) s3) hlo
                 (by unfold Node.litPad; split <;> rfl))))) ?_
-            rw [take_split x.L o' s2.regs.rax.toBitVec.toNat (by omega)]
+            rw [take_split x.L o' s2.regs.rax.toBitVec.toNat (by lia)]
             simp only [GenMadePost2, Node.litPad, hv, pointsToWords64_cons, pointsToWords64_nil, SepProp.sepConj_emp] at hm ⊢
             rw [h14, h15] at hm
             xsep hm
@@ -571,7 +571,7 @@ theorem succ_meets_code {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 
     (hnl : ConLecheX86.F2.Prove.Store.MkNatLit.mkNatLitC.Meets dg (Kraken.Labels.label! "st_mk_natlit")) :
     Node.succC.Meets (dg + 16) (Kraken.Labels.label! "nat_succ") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (scuts dg x R ra t).runs_label
     (fun | .entry => rs_entry hk dg hdg hnl x R ra t
@@ -586,7 +586,7 @@ theorem pred_meets_code {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 
     (hnl : ConLecheX86.F2.Prove.Store.MkNatLit.mkNatLitC.Meets dg (Kraken.Labels.label! "st_mk_natlit")) :
     Node.predC.Meets (dg + 16) (Kraken.Labels.label! "nat_pred") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (pcuts dg x R ra t).runs_label
     (fun | .entry => rp_entry hk dg hdg hnl x R ra t

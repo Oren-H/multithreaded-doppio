@@ -39,7 +39,7 @@ theorem roomHeap_disjoint {a : BitVec 64} {i j : Nat} (hij : i + j ≤ 2 ^ 64)
   by_cases hx : InRegion a i x
   · right; left
     have hy : ¬ InRegion (a + BitVec.ofNat 64 i) j x := by
-      unfold InRegion at hx ⊢; bv_omega
+      unfold InRegion at hx ⊢; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     simp only [roomHeap_phys, if_neg hy]
   · left; simp only [roomHeap_phys, if_neg hx]
 
@@ -51,13 +51,13 @@ theorem roomHeap_union {a : BitVec 64} {i j : Nat} (hij : i + j ≤ 2 ^ 64)
   · funext x
     simp only [Heap.union_phys, roomHeap_phys]
     by_cases hx : InRegion a i x
-    · have h2 : InRegion a (i + j) x := by unfold InRegion at hx ⊢; omega
+    · have h2 : InRegion a (i + j) x := by unfold InRegion at hx ⊢; lia
       rw [if_pos hx, if_pos h2, if_pos hx]; rfl
     · rw [if_neg hx, Option.none_or]
       by_cases hy : InRegion (a + BitVec.ofNat 64 i) j x
-      · have h2 : InRegion a (i + j) x := by unfold InRegion at hx hy ⊢; bv_omega
+      · have h2 : InRegion a (i + j) x := by unfold InRegion at hx hy ⊢; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
         rw [if_pos hy, if_pos h2, if_neg hx]
-      · have h2 : ¬ InRegion a (i + j) x := by unfold InRegion at hx hy ⊢; bv_omega
+      · have h2 : ¬ InRegion a (i + j) x := by unfold InRegion at hx hy ⊢; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
         rw [if_neg hy, if_neg h2]
   · funext x; rfl
 
@@ -82,14 +82,14 @@ theorem roomBytes_zero (a : BitVec 64) : RoomBytes a 0 = emp := by
   · rintro ⟨g, rfl⟩
     apply Heap.ext
     · funext x
-      rw [roomHeap_phys, if_neg (show ¬ InRegion a 0 x by unfold InRegion; omega)]; rfl
+      rw [roomHeap_phys, if_neg (show ¬ InRegion a 0 x by unfold InRegion; lia)]; rfl
     · funext x; rfl
   · intro hh
     refine ⟨fun _ => .rw 0, ?_⟩
     rw [SepProp.holds_emp_iff.mp hh]
     apply Heap.ext
     · funext x
-      rw [roomHeap_phys, if_neg (show ¬ InRegion a 0 x by unfold InRegion; omega)]; rfl
+      rw [roomHeap_phys, if_neg (show ¬ InRegion a 0 x by unfold InRegion; lia)]; rfl
     · funext x; rfl
 
 /-- The all-owned heap of a room's bytes: the witness `sat_regain` is applied to. -/

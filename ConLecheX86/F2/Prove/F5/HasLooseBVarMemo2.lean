@@ -41,7 +41,7 @@ theorem m_memo {k : Nat} (hk : XInfixAt codeM k) (n : Nat) (hgo : goC.Meets 0 (K
   have hj : s.regs.rdx.toBitVec.toNat < x.img.us.length := by
     have := hfacts.2.2.2.1
     have := Node.units_pos (Node.e v)
-    omega
+    lia
   have hret : RdOK s.regs.rsp.toBitVec 8 := by simpa using hstk.1
   have hlb : RdOK (s.regs.r14.toBitVec + 1488#64) 8 := hlacc.1
   have hlr : RdOK x.li.base (8 * lbvWords) := hlacc.2.1
@@ -52,7 +52,7 @@ theorem m_memo {k : Nat} (hk : XInfixAt codeM k) (n : Nat) (hgo : goC.Meets 0 (K
     have hlt := Nat.mod_lt
       ((s.regs.rdi.toBitVec <<< 32 ||| BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec)).toNat
         * ConLecheX86.Model.hcBin) (show 0 < 2 ^ 64 by decide)
-    omega
+    lia
   have hslot1 : 2 * ConLecheX86.Model.hcTop 22
       (s.regs.rdi.toBitVec <<< 32 ||| BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec)).toNat + 1 < x.li.ws.length := by
     rw [hlen]
@@ -60,7 +60,7 @@ theorem m_memo {k : Nat} (hk : XInfixAt codeM k) (n : Nat) (hgo : goC.Meets 0 (K
     have hlt := Nat.mod_lt
       ((s.regs.rdi.toBitVec <<< 32 ||| BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec)).toNat
         * ConLecheX86.Model.hcBin) (show 0 < 2 ^ 64 by decide)
-    omega
+    lia
   simp only [LbvImg.cells, sLbvBase]
   refine X86WP.Loop.exit_goto_at (at_m5 hk) (X86WP.Loop.label_head (at_m5 hk) rfl) rfl ?_
   xstep 13
@@ -71,12 +71,12 @@ theorem m_memo {k : Nat} (hk : XInfixAt codeM k) (n : Nat) (hgo : goC.Meets 0 (K
   generalize hJ : ConLecheX86.Model.hcTop 22
     (s.regs.rdi.toBitVec <<< 32 ||| BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec)).toNat = J at hslot hslot1 ⊢
   have hJ22 : J < 2 ^ 22 := by
-    rw [hlen] at hslot1; simp only [lbvWords, lbvSlots] at hslot1; omega
+    rw [hlen] at hslot1; simp only [lbvWords, lbvSlots] at hslot1; lia
   have hrA : RdOK (x.li.base + BitVec.ofNat 64 (8 * (2 * J))) 16 := by
     apply hlr.within
     rw [BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat]
     simp only [lbvWords, lbvSlots]
-    omega
+    lia
   rw [words_slot x.li.base x.li.ws (2 * J) hslot1]
   generalize hA : x.li.base + BitVec.ofNat 64 (8 * (2 * J)) = A at hrA ⊢
   clear hlr
@@ -121,18 +121,18 @@ theorem m_entry {k : Nat} (hk : XInfixAt codeM k) (n : Nat)
   have hj : s.regs.rdx.toBitVec.toNat < x.img.us.length := by
     have := hfacts.2.2.2.1
     have := Node.units_pos (Node.e v)
-    omega
+    lia
   have hret : RdOK s.regs.rsp.toBitVec 8 := by simpa using hstk.1
   have hsplit : (BitVec.setWidth 32 (BitVec.setWidth 8 (x.img.us.getD s.regs.rdx.toBitVec.toNat 0#32)) = 1#32 ∧
       s.regs.rdx.toBitVec.toNat + 4 ≤ x.img.us.length) ∨ BitVec.setWidth 32 (BitVec.setWidth 8 (x.img.us.getD s.regs.rdx.toBitVec.toNat 0#32)) ≠ 1#32 := by
-    have htl : tagOf (.e v) < 256 := by cases v <;> simp only [tagOf] <;> omega
+    have htl : tagOf (.e v) < 256 := by cases v <;> simp only [tagOf] <;> lia
     by_cases hb : ∃ j, v = .bvar j
     · obtain ⟨j, rfl⟩ := hb
       left
       refine ⟨tagXu hfacts.1, ?_⟩
       have := hfacts.2.2.2.1
       simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ite_false] at this
-      omega
+      lia
     · right
       rw [tagXu hfacts.1 htl]
       intro he
@@ -140,11 +140,11 @@ theorem m_entry {k : Nat} (hk : XInfixAt codeM k) (n : Nat)
       apply tagE_bvar
       have := congrArg BitVec.toNat he
       simp only [BitVec.toNat_ofNat] at this
-      omega
+      lia
   have hul : x.img.us.length ≤ 2 ^ 32 := hok.arena.len ▸ hok.wf2.cap_le
   xnorm
-  have a0 := acc_unit0 (i := s.regs.rdx.toBitVec) 1 hrB (by omega) (by omega)
-  have a2 : RdOK (s.regs.r15.toBitVec + s.regs.rdx.toBitVec * 4#64 + 2#64) 2 := acc_unit 2 2 hrB (by omega) (by omega)
+  have a0 := acc_unit0 (i := s.regs.rdx.toBitVec) 1 hrB (by lia) (by lia)
+  have a2 : RdOK (s.regs.r15.toBitVec + s.regs.rdx.toBitVec * 4#64 + 2#64) 2 := acc_unit 2 2 hrB (by lia) (by lia)
   refine wpS_rd (rd_tag (B := s.regs.r15.toBitVec) (i := s.regs.rdx.toBitVec) (us := x.img.us) (by xent) hj) (fun g0 => ?_)
   refine wpS_rd (rd_high16 (B := s.regs.r15.toBitVec) (i := s.regs.rdx.toBitVec) (us := x.img.us) (by xent) hj) (fun g2 => ?_)
   rcases hsplit with ⟨hX, hU4⟩ | hX1 <;> (xstep 1; xrun hk stops ["has_loose_bvar_in_go_m__memo"])
@@ -189,7 +189,7 @@ theorem m_entry {k : Nat} (hk : XInfixAt codeM k) (n : Nat)
        have hc : ConLecheX86.Model.lbrCut x.st s.regs.rdx.toBitVec.toNat s.regs.rdi.toBitVec.toNat = true := by
          unfold ConLecheX86.Model.lbrCut ConLecheX86.Model.satLbr
          simp only [Bool.and_eq_true, decide_eq_true_eq]
-         omega
+         lia
        xend
        refine m_ret false (by rw [hsp]) hdf hsaved hkept ?_ rfl hlen hliok ?_
        · simp only [goModel]
@@ -219,7 +219,7 @@ theorem m_entry {k : Nat} (hk : XInfixAt codeM k) (n : Nat)
        | (refine m_ret false (by rw [hsp]) hdf hsaved hkept ?_ rfl hlen hliok ?_
           · have hlt := bvar_below hw1' hj16 (by assumption)
             have e : decide (s.regs.rdi.toBitVec.toNat ≤ j) = false := by
-              simp only [decide_eq_false_iff_not]; omega
+              simp only [decide_eq_false_iff_not]; lia
             simp only [goModel]
             rw [← hsi, ← hdx, ← hdi, lbi_bvar hcut hv, e, Bool.false_and]
           ·

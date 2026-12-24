@@ -77,8 +77,8 @@ theorem stk_fk {dc : Nat} {r tr : BitVec 64} (hsp : tr = r + 40#64) (hstk : Stac
     StackAt dc (r - 8) := by
   subst hsp
   have e : r - 8 - BitVec.ofNat 64 dc = r + 40#64 - BitVec.ofNat 64 (dc + 48) := by
-    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; bv_omega
-  refine ⟨hstk.1.within ?_, hstk.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> omega
+    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  refine ⟨hstk.1.within ?_, hstk.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> lia
 
 /-- Everything in front of the frame `R` is dropped into `anyHeap`. -/
 macro "fk_drop " h:ident : tactic =>

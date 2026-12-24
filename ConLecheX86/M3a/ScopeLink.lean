@@ -151,7 +151,7 @@ theorem wscopedBW_true {st : Store} (hwf : st.WF) :
           simp only [numIn, hi, if_true] at h1 ⊢
           split at h1
           · rename_i h0; rw [if_pos h0]
-          · omega
+          · lia
         subst he
         rw [if_neg hn, if_pos hw.1]
         exact iht idx ty (Nat.le_of_lt hi) hty hw.2

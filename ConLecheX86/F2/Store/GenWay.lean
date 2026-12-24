@@ -22,22 +22,22 @@ theorem path_lt (hN : 0 < N) (n : Nat) : path N home n < N := Nat.mod_lt _ hN
 
 /-- **One slot further**: but where a new home begins. -/
 theorem path_on {n : Nat} (hn : (n + 1) % 8 ≠ 0 ∨ 528 ≤ n + 1) : path N home (n + 1) = (path N home n + 1) % N := by
-  have e : placeOf (n + 1) = placeOf n := by unfold placeOf; omega
-  have e2 : n + 1 - 8 * placeOf n = (n - 8 * placeOf n) + 1 := by unfold placeOf; omega
+  have e : placeOf (n + 1) = placeOf n := by unfold placeOf; lia
+  have e2 : n + 1 - 8 * placeOf n = (n - 8 * placeOf n) + 1 := by unfold placeOf; lia
   unfold path
   rw [e, e2, Nat.mod_add_mod, Nat.add_assoc]
 
 /-- **The next home**: after 8 slots, 65 times. -/
 theorem path_far {n : Nat} (h16 : (n + 1) % 8 = 0) (hn : n + 1 < 528) :
     path N home (n + 1) = home (placeOf (n + 1)) % N := by
-  have e2 : n + 1 - 8 * placeOf (n + 1) = 0 := by unfold placeOf; omega
+  have e2 : n + 1 - 8 * placeOf (n + 1) = 0 := by unfold placeOf; lia
   unfold path
   rw [e2, Nat.add_zero]
 
 /-- Behind the last home the path goes round the table. -/
 theorem path_ring (d : Nat) : path N home (520 + d) = (home 65 + d) % N := by
-  have e : placeOf (520 + d) = 65 := by unfold placeOf; omega
-  have e2 : 520 + d - 8 * 65 = d := by omega
+  have e : placeOf (520 + d) = 65 := by unfold placeOf; lia
+  have e2 : 520 + d - 8 * 65 = d := by lia
   unfold path
   rw [e, e2]
 
@@ -46,13 +46,13 @@ theorem path_meets {i : Nat} (hi : i < N) : ∃ d, d < 520 + N ∧ path N home d
   have hN : 0 < N := Nat.lt_of_le_of_lt (Nat.zero_le _) hi
   refine ⟨520 + (i + N - home 65 % N) % N, ?_, ?_⟩
   · have := Nat.mod_lt (i + N - home 65 % N) hN
-    omega
+    lia
   rw [path_ring, Nat.add_mod_mod]
   have e : home 65 + (i + N - home 65 % N) = i + N * (home 65 / N + 1) := by
     rw [Nat.mul_add, Nat.mul_one]
     have := Nat.div_add_mod (home 65) N
     have := Nat.mod_lt (home 65) hN
-    omega
+    lia
   rw [e, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hi]
 
 end Path
@@ -94,7 +94,7 @@ theorem homeW_lt (t : GenImg) (v : Node) (i : Nat) (h2 : t.lg ≤ 64) : t.homeW 
     intro w l hl
     unfold n
     rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos _), ← Nat.pow_add]
-    exact Nat.lt_of_lt_of_le w.isLt (Nat.pow_le_pow_right (by decide) (by omega))
+    exact Nat.lt_of_lt_of_le w.isLt (Nat.pow_le_pow_right (by decide) (by lia))
   unfold homeW
   split
   · exact hw _ _ (Nat.min_le_right _ _)
@@ -144,7 +144,7 @@ theorem home_bytes {l : Nat} (h2 : l ≤ 56) (w : BitVec 64) :
   have e : 2 ^ (64 - l) = 2 ^ (61 - l) * 8 := by
     rw [show (8 : Nat) = 2 ^ 3 from rfl, ← Nat.pow_add]
     congr 1
-    omega
+    lia
   rw [e, ← Nat.div_div_eq_div_mul]
   have hlt : w.toNat / 2 ^ (61 - l) < 2 ^ 64 := Nat.lt_of_le_of_lt (Nat.div_le_self _ _) hw
   generalize w.toNat / 2 ^ (61 - l) = q at hlt ⊢
@@ -155,23 +155,23 @@ theorem home_bytes {l : Nat} (h2 : l ≤ 56) (w : BitVec 64) :
       intro i hi
       simp only [BitVec.getLsbD_and, BitVec.getLsbD_shiftLeft, BitVec.getLsbD_ushiftRight, hi, decide_true, Bool.true_and]
       by_cases h3 : i < 3
-      · have : i = 0 ∨ i = 1 ∨ i = 2 := by omega
+      · have : i = 0 ∨ i = 1 ∨ i = 2 := by lia
         rcases this with rfl | rfl | rfl <;> simp
-      · rw [show 3 + (i - 3) = i by omega]
+      · rw [show 3 + (i - 3) = i by lia]
         have hc : (18446744073709551608#64).getLsbD i = true := by
           have : ∀ j : Fin 64, 3 ≤ j.val → (18446744073709551608#64).getLsbD j.val = true := by decide
-          exact this ⟨i, hi⟩ (by show 3 ≤ i; omega)
+          exact this ⟨i, hi⟩ (by show 3 ≤ i; lia)
         simp [h3, hc]
     rw [hh, BitVec.toNat_shiftLeft, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hlt,
       Nat.shiftRight_eq_div_pow, Nat.shiftLeft_eq]
-    omega
+    lia
   rw [BitVec.toNat_and, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hlt] at this
   exact this
 
 /-- The first look: the hash of the node, `shrq` by the first range's shift; `andq $-8`. -/
 theorem GenImg.first_step {t : GenImg} (h1 : t.flg ≤ t.lg) (h2 : t.lg ≤ 31) (v : Node) :
     ((genH64 v >>> (61 - t.flg)) &&& 18446744073709551608#64).toNat = 8 * t.way v 0 := by
-  rw [home_bytes (by omega), t.way_zero v (by omega)]
+  rw [home_bytes (by lia), t.way_zero v (by lia)]
   unfold GenImg.homeF
   rw [Nat.min_eq_left h1]
 
@@ -189,9 +189,9 @@ theorem GenImg.on_step {t : GenImg} (h2 : t.lg ≤ 31) {v : Node} {n : Nat} {r :
   have e1 : r + 8#64 = BitVec.ofNat 64 ((i + 1) * 8) := by
     apply BitVec.eq_of_toNat_eq
     rw [BitVec.toNat_add, hr, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-    omega
-  rw [e1, BitVec.toNat_and, BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega : (i + 1) * 8 < 2 ^ 64),
-    Nat.mod_eq_of_lt (by omega : (t.n - 1) * 8 < 2 ^ 64)]
+    lia
+  rw [e1, BitVec.toNat_and, BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia : (i + 1) * 8 < 2 ^ 64),
+    Nat.mod_eq_of_lt (by lia : (t.n - 1) * 8 < 2 ^ 64)]
   have e2 : (i + 1) * 8 = (i + 1) <<< 3 := by rw [Nat.shiftLeft_eq]
   have e3 : (t.n - 1) * 8 = (t.n - 1) <<< 3 := by rw [Nat.shiftLeft_eq]
   rw [e2, e3, ← Nat.shiftLeft_and_distrib, hn2, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftLeft_eq, Nat.mul_comm]
@@ -201,19 +201,19 @@ theorem GenImg.far_step {t : GenImg} (h1 : 3 ≤ t.lg) (h2 : t.lg ≤ 31) {v : N
     (hw : w = (wayWords v).foldl foldW (BitVec.ofNat 64 (placeOf (n + 1)))) (h16 : (n + 1) % 8 = 0) (hn : n + 1 < 528) :
     (((HC * w) >>> (61 - t.lg)) &&& 18446744073709551608#64).toNat = 8 * t.way v (n + 1) := by
   have e0 : t.way v (n + 1) = t.homeW v (placeOf (n + 1)) % t.n := path_far h16 hn
-  have hne : placeOf (n + 1) ≠ 0 := by unfold placeOf; omega
-  rw [home_bytes (by omega), e0, Nat.mod_eq_of_lt (t.homeW_lt v _ (by omega))]
+  have hne : placeOf (n + 1) ≠ 0 := by unfold placeOf; lia
+  rw [home_bytes (by lia), e0, Nat.mod_eq_of_lt (t.homeW_lt v _ (by lia))]
   unfold GenImg.homeW homeG
   rw [ite_eq_right hne, hw]
 
 theorem placeOf_on {n : Nat} (hn : (n + 1) % 8 ≠ 0) : placeOf (n + 1) = placeOf n ∧ (n + 1) % 8 = n % 8 + 1 := by
-  unfold placeOf; omega
+  unfold placeOf; lia
 
 theorem placeOf_far {n : Nat} (h16 : (n + 1) % 8 = 0) (hn : n + 1 < 528) : placeOf (n + 1) = placeOf n + 1 := by
-  unfold placeOf; omega
+  unfold placeOf; lia
 
 theorem placeOf_stay {n : Nat} (hn : 528 ≤ n + 1) (h16 : (n + 1) % 8 = 0) : placeOf (n + 1) = 65 ∧ placeOf n = 65 := by
-  unfold placeOf; omega
+  unfold placeOf; lia
 
 theorem placeOf_le (n : Nat) : placeOf n ≤ 65 := Nat.min_le_right _ _
 
@@ -227,13 +227,13 @@ theorem up_toNat {u : Nat} (hu : u < 16) (n : Nat) : (up u n).toNat = u + 16 * p
   rw [BitVec.toNat_ofNat]
   apply Nat.mod_eq_of_lt
   unfold placeOf
-  omega
+  lia
 
 /-- `addl $536870912`: the carry says that a home ends. -/
 theorem up_carry {u : Nat} (hu : u < 16) (n : Nat) : 2 ^ 32 ≤ (up u n).toNat + 536870912 ↔ (n + 1) % 8 = 0 := by
   rw [up_toNat hu]
   unfold placeOf
-  omega
+  lia
 
 /-- The same step inside a home. -/
 theorem up_on {u : Nat} (hu : u < 16) {n : Nat} (hn : (n + 1) % 8 ≠ 0) : up u n + 536870912#32 = up u (n + 1) := by
@@ -242,23 +242,23 @@ theorem up_on {u : Nat} (hu : u < 16) {n : Nat} (hn : (n + 1) % 8 ≠ 0) : up u 
   have h1 := placeOf_le n
   rw [BitVec.toNat_add, up_toNat hu, up_toNat hu, e1, e2]
   simp only [BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The step where a home ends: the 8 steps are gone, the number stands. -/
 theorem up_end {u : Nat} (hu : u < 16) {n : Nat} (h16 : (n + 1) % 8 = 0) :
     (up u n + 536870912#32).toNat = u + 16 * placeOf n := by
   have h1 := placeOf_le n
-  have h2 : n % 8 = 7 := by omega
+  have h2 : n % 8 = 7 := by lia
   rw [BitVec.toNat_add, up_toNat hu, h2]
   simp only [BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- `cmpl $1040; jae`: the homes are used up. -/
 theorem up_last {u : Nat} (hu : u < 16) {n : Nat} (h16 : (n + 1) % 8 = 0) :
     1040 ≤ (up u n + 536870912#32).toNat ↔ 528 ≤ n + 1 := by
   rw [up_end hu h16]
   unfold placeOf
-  omega
+  lia
 
 /-- Then the count is the next step's already. -/
 theorem up_stay {u : Nat} (hu : u < 16) {n : Nat} (h16 : (n + 1) % 8 = 0) (hn : 528 ≤ n + 1) :
@@ -274,7 +274,7 @@ theorem up_far {u : Nat} (hu : u < 16) {n : Nat} (h16 : (n + 1) % 8 = 0) (hn : n
   have h1 := placeOf_le n
   rw [BitVec.toNat_add, up_end hu h16, up_toNat hu, placeOf_far h16 hn, h16]
   simp only [BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- `movl; shrl $4`: the seed of the fold. -/
 theorem up_seed {u : Nat} (hu : u < 16) {n : Nat} (h16 : n % 8 = 0) :
@@ -282,13 +282,13 @@ theorem up_seed {u : Nat} (hu : u < 16) {n : Nat} (h16 : n % 8 = 0) :
   apply BitVec.eq_of_toNat_eq
   have h1 := placeOf_le n
   rw [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, up_toNat hu, h16, Nat.shiftRight_eq_div_pow, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- `andl $15`: the units again. -/
 theorem up_units {u : Nat} (hu : u < 16) (n : Nat) : up u n &&& 15#32 = BitVec.ofNat 32 u := by
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_and, up_toNat hu, show (15#32).toNat = 2 ^ 4 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! ### The count that goes down: the seed -/
 
@@ -300,6 +300,6 @@ theorem left_seed {n : Nat} (hn : n ≤ 520) (h16 : n % 8 = 0) :
     Nat.shiftRight_eq_div_pow, BitVec.toNat_ofNat]
   simp only [BitVec.toNat_ofNat]
   unfold placeOf
-  omega
+  lia
 
 end ConLecheX86.Prove.Store

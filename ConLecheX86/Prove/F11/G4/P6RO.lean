@@ -38,7 +38,7 @@ omit [XHost] in
 theorem addr24_step (b : BitVec 64) (j : Nat) :
     b + 24#64 + BitVec.ofNat 64 (24 * j) = b + BitVec.ofNat 64 (24 * (j + 1)) := by
   rw [BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
 
 theorem cctArr_split : ∀ (j : Nat) (b : BitVec 64) (xs : List ClassCtor) (hj : j < xs.length),
     cctArrRO b xs = (cctArrRO b (xs.take j) ∗ (CctRO (b + BitVec.ofNat 64 (24 * j)) xs[j] ∗

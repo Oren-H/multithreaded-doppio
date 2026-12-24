@@ -2265,7 +2265,7 @@ theorem targetHoles_cons (ty : Expr) (tys : List Expr) (base : Nat) :
   intro t _
   simp only [Function.comp, List.getD_cons_succ]
   congr 1
-  omega
+  lia
 
 theorem targetHoles_spec : ∀ (tys : List Handle) (tysP : List Expr) (base : Nat),
     PSpec σ (fun st => denoteEList st tys = some tysP)
@@ -2419,7 +2419,7 @@ theorem closed4_bind_run {β : Type} {k : Bool → AM σ β} {s₀ s' : σ} {a b
       by_cases c3 : x3 > n
       · rw [ite_eq_left c3] at z3
         refine ⟨s3, (p1.trans p2).trans p3, ?_⟩
-        have : ¬ aP.fvarB ≤ n := by omega
+        have : ¬ aP.fvarB ≤ n := by lia
         have e : (aP.bvarB == 0 && bP.bvarB == 0 && decide (aP.fvarB ≤ n) &&
           decide (bP.fvarB ≤ n)) = false := by simp [c1, c2, this]
         rw [e]; exact z3
@@ -2430,7 +2430,7 @@ theorem closed4_bind_run {β : Type} {k : Bool → AM σ β} {s₀ s' : σ} {a b
         have hle4 : decide (x4 ≤ n) = decide (bP.fvarB ≤ n) := decide_eq_decide.mpr (rangeCut_le hr4 hn)
         rw [hle4] at z4
         refine ⟨s4, p123.trans p4, ?_⟩
-        have : aP.fvarB ≤ n := by omega
+        have : aP.fvarB ≤ n := by lia
         have e : (aP.bvarB == 0 && bP.bvarB == 0 && decide (aP.fvarB ≤ n) &&
           decide (bP.fvarB ≤ n)) = decide (bP.fvarB ≤ n) := by simp [c1, c2, this]
         rw [e]; exact z4
@@ -2667,7 +2667,7 @@ theorem targetClassMatch_spec {env : Env} (fe : EnvV)
         (pfvsP.length + formerTysP.length) p.memberNames bl hs pfvs pP.memberNames
         (pP.lps.map Level.param) (ConLeche.targetHoles formerTysP pfvsP.length) pfvsP
         (targetAbs_WScoped (Cached.targetHoles_WScoped hformer pfvsP.length))
-        (fun x hx => (hp x hx).mono (by omega)) h29 ds eds dsP edsP s3 s' r c3.ok
+        (fun x hx => (hp x hx).mono (by lia)) h29 ds eds dsP edsP s3 s' r c3.ok
         ⟨⟨denoteNListE_ext_rc' c13.ext _ _ (BlockShape.memberNames_spec hsh),
             denoteLs_ext_rc' hbl c3.ext, by rw [denoteEList_eq_mapM]; exact hhs⟩,
           denoteEList_ext_rc' c13.ext _ _ hpf, denoteEList_ext_rc' c13.ext _ _ hds,

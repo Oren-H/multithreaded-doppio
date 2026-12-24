@@ -48,13 +48,13 @@ omit [XHost] in
 theorem byte_name {wk : Wk} {n : Handle} {w : BitVec 64} (h : NFlagOK wk n w) (h1 : 23 ≤ flagNum w)
     (h2 : flagNum w < 26) : n = wk.get (WkN.byteOpNames.getD (flagNum w - 23) default) := by
   obtain ⟨-, -, hb, -, h23, h24⟩ := h
-  have hc : flagNum w = 23 ∨ flagNum w = 24 ∨ flagNum w = 25 := by omega
+  have hc : flagNum w = 23 ∨ flagNum w = 24 ∨ flagNum w = 25 := by lia
   rcases hc with e | e | e
   · rw [e]; exact beq_iff_eq.1 (h23.2 e)
   · rw [e]; exact beq_iff_eq.1 (h24.2 e)
   · have hm := hb.2 ⟨h1, h2⟩
-    have n1 : n ≠ wk.get .byteArraySizeName := fun h' => by have := h23.1 (beq_iff_eq.2 h'); omega
-    have n2 : n ≠ wk.get .byteArrayGetAsNatName := fun h' => by have := h24.1 (beq_iff_eq.2 h'); omega
+    have n1 : n ≠ wk.get .byteArraySizeName := fun h' => by have := h23.1 (beq_iff_eq.2 h'); lia
+    have n2 : n ≠ wk.get .byteArrayGetAsNatName := fun h' => by have := h24.1 (beq_iff_eq.2 h'); lia
     rw [e]
     simp only [byteOpNamesH, nameIn, nameIs, WkN.byteOpNames, List.any_cons, List.any_nil, Bool.or_false,
       Bool.or_eq_true, beq_iff_eq, n1, n2, false_or] at hm

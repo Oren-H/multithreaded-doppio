@@ -28,8 +28,8 @@ theorem lineInv_drop {L : List (BitVec 8)} {c : Nat} (h : LineInv L) (hno : 0x0A
       rw [List.mem_iff_getElem?]
       exact ⟨e, by rw [List.getElem?_take, ite_eq_left_iff.mpr (fun h => absurd h' h), he]⟩
     · exact h'
-  refine ⟨⟨e - c, ?_, by simp; omega⟩, by simp; omega⟩
-  rw [List.getElem?_drop, show c + (e - c) = e by omega, he]
+  refine ⟨⟨e - c, ?_, by simp; lia⟩, by simp; lia⟩
+  rw [List.getElem?_drop, show c + (e - c) = e by lia, he]
 
 theorem nolf_one {L : List (BitVec 8)} (h : 1 ≤ L.length) (hb : L.getD 0 0#8 ≠ 0x0A#8) :
     0x0A#8 ∉ L.take 1 := by
@@ -73,7 +73,7 @@ theorem parseValue_shorter {l r : List UInt8} {v : Json} (h : parseValue l = som
     r.length < l.length := by
   obtain ⟨s, hl, hs⟩ := parseValue_sound h
   have := hs.length_pos
-  rw [hl, List.length_append]; omega
+  rw [hl, List.length_append]; lia
 
 def ContJ (L : List (BitVec 8)) (vs : List Json) (c : Nat) : Prop :=
   ∀ ws rest, parseElements (line (L.drop c)) = some (ws, rest) →

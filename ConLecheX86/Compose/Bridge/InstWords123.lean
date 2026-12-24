@@ -35,7 +35,7 @@ theorem instAll_ext_rev (wk : Wk) (L : List CInfoH) (st : Store) (E : EnvT) :
   exact ⟨fun h ent hh => by rw [← h1]; exact hh, Nat.le_of_eq h3, h4.symm, (instAll_ctx wk L (st, E)).symm⟩
 
 theorem words_e_ge3 (w : NodeE) : 3 ≤ (Node.e w).words := by
-  cases w <;> simp only [Node.words] <;> (try split) <;> omega
+  cases w <;> simp only [Node.words] <;> (try split) <;> lia
 
 /-! ## The words `nwFold` keeps -/
 
@@ -73,8 +73,8 @@ theorem instStep_hlt (wk : Wk) (st : Store) (E : EnvT) (c : CInfoH)
   dsimp only at hd
   rw [ConLecheX86.Prove.Env.Block.declOf_setDecl] at hd
   split at hd
-  · omega
-  · have := hlt h k hd; omega
+  · lia
+  · have := hlt h k hd; lia
 
 theorem instStep_lit (wk : Wk) (st : Store) (E : EnvT) (c : CInfoH)
     (hlt : ∀ h k, st.declOf h = k + 1 → k < E.consts.size)
@@ -89,7 +89,7 @@ theorem instStep_lit (wk : Wk) (st : Store) (E : EnvT) (c : CInfoH)
   have hfree : ∀ k ∈ natWk ++ byteWk ++ strWk, st.declOf (wk.get k) ≠ E.consts.size + 1 := by
     intro k _ hd
     have := hlt _ _ hd
-    omega
+    lia
   rw [instStep_snd]
   by_cases hl : litNameH wk c.cv.name = true
   · have e1 : (instStep wk (st, E) c).1 = (EnvT.pushConst st E c).1.setLitRes

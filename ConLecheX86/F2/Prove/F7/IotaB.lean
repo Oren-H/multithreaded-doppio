@@ -85,6 +85,8 @@ theorem caseSigD_xcells (x : CaseD) : caseSigD.xcells x = ConLecheX86.Prove.F7.I
 /-- **`iota_case_at`** at rank `n`. -/
 def iotaCaseAtK (n : Nat) : Contract (KArgs V CaseD) := rmC V caseSigD (caseM K n) n
 
+def asksCaseAtK (n : Nat) : Contract (KArgs V CaseD) := rmC V caseSigD (fun x fe e => asks (caseM K n x fe e)) n
+
 /-- **`leaf_guard`**: con-leche's `Expr.leafGuard`. -/
 def leafGuardK (nd : Nat) : Contract (KArgs V HH) := rmC V (ConLecheX86.Prove.F7.IotaB.leafSig nd) ConLecheX86.Prove.F7.IotaB.leafM fuelTop
 

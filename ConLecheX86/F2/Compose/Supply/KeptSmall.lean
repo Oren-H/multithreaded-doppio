@@ -130,7 +130,7 @@ theorem kept_small (a : CallArgs) (L : Nat) (hM : mapOf a = small L) (hL : W_SMA
     rw [hh.2.1]
     show (List.replicate (mapOf a).cHoistix (0#8)).length = _
     rw [List.length_replicate, hM]; rfl
-  have h4 : smHoistRoom L = 4 * (smHoistRoom L / 4) := by omega
+  have h4 : smHoistRoom L = 4 * (smHoistRoom L / 4) := by lia
   have hdiff : (mapOf a).arenaWords - (mapOf a).arenaLimit = smArenaWords L - smArenaLimit L := by rw [hM]; rfl
   rw [show XT hoistV (Wof a) ids hi = XTo hoistV (Wof a) (whole ids) hi from xt_whole ll lx fun h => (ho h).1]
   refine PartCarve.carve_of_kept (mapOf a) (Wof a) (F2.Prove.F9.ClCheck.ELM.B a) (whole ids) hi
@@ -146,13 +146,13 @@ theorem kept_small (a : CallArgs) (L : Nat) (hM : mapOf a = small L) (hL : W_SMA
     rw [blv, bnm, hn, ConLecheX86.Prove.F0.Layout.at'_add]
   · show ids.ex.base = ids.nm.base + BitVec.ofNat 64 (4 * ids.nm.cells.length + 4 * (whole ids).lv.cells.length)
     rw [bex, bnm, hn, hl, ConLecheX86.Prove.F0.Layout.at'_add,
-      show 4 * smIdmap L + 4 * smIdmap L = 8 * smIdmap L by omega]
+      show 4 * smIdmap L + 4 * smIdmap L = 8 * smIdmap L by lia]
   · show hi.hb = ids.nm.base + BitVec.ofNat 64 (4 * ids.nm.cells.length + 4 * (whole ids).lv.cells.length + 4 * ids.ex.cells.length)
     rw [bhb, bnm, hn, hl, he, ConLecheX86.Prove.F0.Layout.at'_add,
-      show 4 * smIdmap L + 4 * smIdmap L + 4 * smIdmap L = 12 * smIdmap L by omega]
+      show 4 * smIdmap L + 4 * smIdmap L + 4 * smIdmap L = 12 * smIdmap L by lia]
   · rw [barea]; exact h4
   · show ids.nm.cells.length + ((whole ids).lv.cells.length + (ids.ex.cells.length + smHoistRoom L / 4)) = _
-    rw [hn, hl, he, hdiff]; omega
+    rw [hn, hl, he, hdiff]; lia
 
 theorem kept_full (M : LMap) (S B : BitVec 64) (ids : IdImg) (hi : HImg)
     (h : M.arenaWords = M.arenaLimit) :

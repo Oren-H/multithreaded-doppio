@@ -18,13 +18,13 @@ the key's (`p ≤ 6`) holds them for the miss side too. -/
 theorem miss_of_hit {m : TblImg} {Y : BitVec 64} {K : List Nat} {p : Nat} (h : Hit2 m Y K p) (hp : p ≤ 6) :
     Miss2 m Y K p m.ws2 := by
   obtain ⟨h0, h1, h2, h3, h5, h6⟩ := h
-  exact ⟨rfl, fun _ _ => rfl, fun _ => ⟨h0, h1, h2, h3⟩, h5, h6, fun h7 => absurd h7 (by omega)⟩
+  exact ⟨rfl, fun _ _ => rfl, fun _ => ⟨h0, h1, h2, h3⟩, h5, h6, fun h7 => absurd h7 (by lia)⟩
 
 /-- The hit side with the slot's word 5 equal to the key's word 4. -/
 theorem hit5 {m : TblImg} {Y : BitVec 64} {K : List Nat} (h : Hit2 m Y K 4)
     (hw : m.ws2.getD (Y.toNat / 8 + 5) 0 = kv K 4) : Hit2 m Y K 5 := by
   obtain ⟨h0, h1, h2, h3, -, -⟩ := h
-  exact ⟨h0, h1, h2, h3, fun _ => hw, fun h6 => absurd h6 (by omega)⟩
+  exact ⟨h0, h1, h2, h3, fun _ => hw, fun h6 => absurd h6 (by lia)⟩
 
 /-- The hit side with the slot's word 6 equal to the key's word 5. -/
 theorem hit6 {m : TblImg} {Y : BitVec 64} {K : List Nat} (h : Hit2 m Y K 5)
@@ -48,7 +48,7 @@ theorem slot_rd {P F : SepProp} {b Y : BitVec 64} {ws : List (BitVec 64)} (c p :
     MemRd (Satisfies P) (b + Y + BitVec.ofNat 64 c) .W64 (ws.getD (Y.toNat / 8 + p) 0#64) := by
   have h1 := MemRd.of_words64_word (o := 0) (w := .W64) h (by decide) hl
   have e : b + BitVec.ofNat 64 (8 * (Y.toNat / 8 + p)) + BitVec.ofNat 64 0 = b + Y + BitVec.ofNat 64 c := by
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   rw [e] at h1
   simpa using h1
 
@@ -58,7 +58,7 @@ theorem arg_off {A : BitVec 64} {n c i : Nat} (hc : c + 4 * i = 4 * n) (hc0 : 0 
     (A - BitVec.ofNat 64 c - (A - BitVec.ofNat 64 (4 * n))).toNat = 4 * i := by
   have := A.isLt
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- `-c(%rsi)`, 4 bytes: value `i`, `c = 4 (n - i)`. -/
@@ -66,8 +66,8 @@ theorem arg_rd32 {P F : SepProp} {A : BitVec 64} {vs : List (BitVec 32)} (c i : 
     (h : P ⊢ X86WP.Heap.pointsToWords32 (A - BitVec.ofNat 64 (4 * vs.length)) vs ∗ F) (hc : c + 4 * i = 4 * vs.length) (hc0 : 0 < c)
     (hA : 4 * vs.length ≤ A.toNat) :
     MemRd (Satisfies P) (A - BitVec.ofNat 64 c) .W32 (vs.getD i 0#32) := by
-  have := X86WP.Heap.MemRd.of_words32_in h (arg_off hc hc0 hA) (by omega) (by omega)
-  rwa [show 4 * i / 4 = i by omega] at this
+  have := X86WP.Heap.MemRd.of_words32_in h (arg_off hc hc0 hA) (by lia) (by lia)
+  rwa [show 4 * i / 4 = i by lia] at this
 
 omit [XHost] in
 /-- `-c(%rsi)`, 8 bytes: the values `i` and `i + 1`. -/
@@ -75,13 +75,13 @@ theorem arg_rd64 {P F : SepProp} {A : BitVec 64} {vs : List (BitVec 32)} (c i : 
     (h : P ⊢ X86WP.Heap.pointsToWords32 (A - BitVec.ofNat 64 (4 * vs.length)) vs ∗ F) (hc : c + 4 * i = 4 * vs.length) (hc0 : 4 < c)
     (hA : 4 * vs.length ≤ A.toNat) :
     MemRd (Satisfies P) (A - BitVec.ofNat 64 c) .W64 (u64At vs i) := by
-  have := MemRd.of_words32_in_u64U h (arg_off hc (by omega) hA) (by omega) (by omega)
-  rwa [show 4 * i / 4 = i by omega] at this
+  have := MemRd.of_words32_in_u64U h (arg_off hc (by lia) hA) (by lia) (by lia)
+  rwa [show 4 * i / 4 = i by lia] at this
 
 /-- The access check of the two. -/
 theorem arg_acc {A : BitVec 64} {n : Nat} (c i l : Nat) (h : RdOK (A - BitVec.ofNat 64 (4 * n)) (4 * n)) (hc : c + 4 * i = 4 * n)
     (hl : l ≤ c) (hl0 : 0 < l) (hA : 4 * n ≤ A.toNat) : RdOK (A - BitVec.ofNat 64 c) l :=
-  RdOK.within h (by rw [arg_off hc (by omega) hA]; omega)
+  RdOK.within h (by rw [arg_off hc (by lia) hA]; lia)
 
 set_option maxHeartbeats 4000000 in
 /-- **`kc4`**: the slot's word 5 compared with the key's word 4 (in `r8`); differs → `kcm4`; equal → `kz5` for at
@@ -103,51 +103,51 @@ theorem r_kc4 : r_kc4_stmt := by
   have hY' := hY
   obtain ⟨hY64, hYlen⟩ := hY'
   have hw2 : WrOK x.vi.2.base2 (8 * x.vi.2.ws2.length) := htacc.2.1
-  have hYc : (Y + 40#64).toNat = Y.toNat + 40 := T2.toNat_add_c (by omega)
-  have hrc : RdOK (x.vi.2.base2 + Y + 40#64) 8 := RdOK.of_wr (T2.slot_wr hw2 40 (by omega))
+  have hYc : (Y + 40#64).toNat = Y.toNat + 40 := T2.toNat_add_c (by lia)
+  have hrc : RdOK (x.vi.2.base2 + Y + 40#64) 8 := RdOK.of_wr (T2.slot_wr hw2 40 (by lia))
   refine wpS_r9 hr9 ?_
   simp only [MemF, Cells, ← words32_eq, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
   rw [← hsiv]
-  refine wpS_rd (slot_rd (b := x.vi.2.base2) (Y := Y) (ws := x.vi.2.ws2) 40 5 (by xent) (by omega) rfl (by omega)) (fun hw => ?_)
+  refine wpS_rd (slot_rd (b := x.vi.2.base2) (Y := Y) (ws := x.vi.2.ws2) 40 5 (by xent) (by lia) rfl (by lia)) (fun hw => ?_)
   xstep 3
   ·
     xcut (.kcm4 Y x.vi.2.ws2)
-    · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hk7, hY, rfl, MCH.miss_of_hit hh (by omega), hr8⟩
+    · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hk7, hY, rfl, MCH.miss_of_hit hh (by lia), hr8⟩
     · simp only [MemF, Cells, ← words32_eq, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       rw [← hsiv]
       xsep hm
   have heq : x.vi.2.ws2.getD (Y.toNat / 8 + 5) 0#64 = s.regs.r8.toBitVec := by assumption
   xstep 2
   ·
-    have hlo : x.vs.length ≤ 8 := ult_false_le (by assumption) hdxS (by omega)
+    have hlo : x.vs.length ≤ 8 := ult_false_le (by assumption) hdxS (by lia)
     xcut (.kz5 Y)
     · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hlo, hY, rfl, MCH.hit5 hh (by rw [← hr8]; exact heq)⟩
     · simp only [MemF, Cells, ← words32_eq, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       rw [← hsiv]
       xsep hm
-  have hhi : 8 < x.vs.length := ult_true_lt (by assumption) hdxS (by omega)
-  refine wpS_rd (arg_rd32 (A := s.regs.rsi.toBitVec) 36 (x.vs.length - 9) (by xent) (by omega) (by omega) htopS) (fun hv1 => ?_)
-  have ha1 := arg_acc 36 (x.vs.length - 9) 4 hracc' (by omega) (by omega) (by omega) htopS
+  have hhi : 8 < x.vs.length := ult_true_lt (by assumption) hdxS (by lia)
+  refine wpS_rd (arg_rd32 (A := s.regs.rsi.toBitVec) 36 (x.vs.length - 9) (by xent) (by lia) (by lia) htopS) (fun hv1 => ?_)
+  have ha1 := arg_acc 36 (x.vs.length - 9) 4 hracc' (by lia) (by lia) (by lia) htopS
   xstep 3
   ·
-    have h9 : x.vs.length = 9 := by rw [← hdxS]; exact rdx_of_eq (by assumption) (by omega)
+    have h9 : x.vs.length = 9 := by rw [← hdxS]; exact rdx_of_eq (by assumption) (by lia)
     xcut (.kc5 Y)
-    · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, by omega, hY, rfl, MCH.hit5 hh (by rw [← hr8]; exact heq), ?_⟩
+    · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, by lia, hY, rfl, MCH.hit5 hh (by rw [← hr8]; exact heq), ?_⟩
       show BitVec.setWidth 64 (x.vs.getD (x.vs.length - 9) 0#32) = _
-      rw [T2.kv_one x t (n := 5) (by omega) (by omega) h12 (by omega), h9]
+      rw [T2.kv_one x t (n := 5) (by lia) (by lia) h12 (by lia), h9]
     · simp only [MemF, Cells, ← words32_eq, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       rw [← hsiv]
       xsep hm
   have h9 : x.vs.length ≠ 9 := fun h => rdx_ne (by assumption) (by rw [hdxS, h])
-  refine wpS_rd (arg_rd64 (A := s.regs.rsi.toBitVec) 40 (x.vs.length - 10) (by xent) (by omega) (by omega) htopS) (fun hv2 => ?_)
-  have ha2 := arg_acc 40 (x.vs.length - 10) 8 hracc' (by omega) (by omega) (by omega) htopS
+  refine wpS_rd (arg_rd64 (A := s.regs.rsi.toBitVec) 40 (x.vs.length - 10) (by xent) (by lia) (by lia) htopS) (fun hv2 => ?_)
+  have ha2 := arg_acc 40 (x.vs.length - 10) 8 hracc' (by lia) (by lia) (by lia) htopS
   xrun hk
   xcut (.kc5 Y)
-  · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, by omega, hY, rfl, MCH.hit5 hh (by rw [← hr8]; exact heq), ?_⟩
+  · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, by lia, hY, rfl, MCH.hit5 hh (by rw [← hr8]; exact heq), ?_⟩
     show u64At x.vs (x.vs.length - 10) = _
-    rw [T2.kv_pair x t (n := 5) (by omega) (by omega) h12 (by omega)]
+    rw [T2.kv_pair x t (n := 5) (by lia) (by lia) h12 (by lia)]
     unfold ConLecheX86.Prove.Store.u64At
-    rw [show x.vs.length - 10 + 1 = x.vs.length + 1 - 2 * 5 by omega]
+    rw [show x.vs.length - 10 + 1 = x.vs.length + 1 - 2 * 5 by lia]
     rfl
   · simp only [MemF, Cells, ← words32_eq, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
     rw [← hsiv]
@@ -173,51 +173,51 @@ theorem r_kc5 : r_kc5_stmt := by
   have hY' := hY
   obtain ⟨hY64, hYlen⟩ := hY'
   have hw2 : WrOK x.vi.2.base2 (8 * x.vi.2.ws2.length) := htacc.2.1
-  have hYc : (Y + 48#64).toNat = Y.toNat + 48 := T2.toNat_add_c (by omega)
-  have hrc : RdOK (x.vi.2.base2 + Y + 48#64) 8 := RdOK.of_wr (T2.slot_wr hw2 48 (by omega))
+  have hYc : (Y + 48#64).toNat = Y.toNat + 48 := T2.toNat_add_c (by lia)
+  have hrc : RdOK (x.vi.2.base2 + Y + 48#64) 8 := RdOK.of_wr (T2.slot_wr hw2 48 (by lia))
   refine wpS_r9 hr9 ?_
   simp only [MemF, Cells, ← words32_eq, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
   rw [← hsiv]
-  refine wpS_rd (slot_rd (b := x.vi.2.base2) (Y := Y) (ws := x.vi.2.ws2) 48 6 (by xent) (by omega) rfl (by omega)) (fun hw => ?_)
+  refine wpS_rd (slot_rd (b := x.vi.2.base2) (Y := Y) (ws := x.vi.2.ws2) 48 6 (by xent) (by lia) rfl (by lia)) (fun hw => ?_)
   xstep 3
   ·
     xcut (.kcm5 Y x.vi.2.ws2)
-    · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hk9, hY, rfl, MCH.miss_of_hit hh (by omega), hr8⟩
+    · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hk9, hY, rfl, MCH.miss_of_hit hh (by lia), hr8⟩
     · simp only [MemF, Cells, ← words32_eq, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       rw [← hsiv]
       xsep hm
   have heq : x.vi.2.ws2.getD (Y.toNat / 8 + 6) 0#64 = s.regs.r8.toBitVec := by assumption
   xstep 2
   ·
-    have hlo : x.vs.length ≤ 10 := ult_false_le (by assumption) hdxS (by omega)
+    have hlo : x.vs.length ≤ 10 := ult_false_le (by assumption) hdxS (by lia)
     xcut (.kz6 Y)
     · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hlo, hY, rfl, MCH.hit6 hh (by rw [← hr8]; exact heq)⟩
     · simp only [MemF, Cells, ← words32_eq, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       rw [← hsiv]
       xsep hm
-  have hhi : 10 < x.vs.length := ult_true_lt (by assumption) hdxS (by omega)
-  refine wpS_rd (arg_rd32 (A := s.regs.rsi.toBitVec) 44 (x.vs.length - 11) (by xent) (by omega) (by omega) htopS) (fun hv1 => ?_)
-  have ha1 := arg_acc 44 (x.vs.length - 11) 4 hracc' (by omega) (by omega) (by omega) htopS
+  have hhi : 10 < x.vs.length := ult_true_lt (by assumption) hdxS (by lia)
+  refine wpS_rd (arg_rd32 (A := s.regs.rsi.toBitVec) 44 (x.vs.length - 11) (by xent) (by lia) (by lia) htopS) (fun hv1 => ?_)
+  have ha1 := arg_acc 44 (x.vs.length - 11) 4 hracc' (by lia) (by lia) (by lia) htopS
   xstep 3
   ·
-    have h9 : x.vs.length = 11 := by rw [← hdxS]; exact rdx_of_eq (by assumption) (by omega)
+    have h9 : x.vs.length = 11 := by rw [← hdxS]; exact rdx_of_eq (by assumption) (by lia)
     xcut (.kc6 Y)
-    · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, by omega, hY, rfl, MCH.hit6 hh (by rw [← hr8]; exact heq), ?_⟩
+    · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, by lia, hY, rfl, MCH.hit6 hh (by rw [← hr8]; exact heq), ?_⟩
       show BitVec.setWidth 64 (x.vs.getD (x.vs.length - 11) 0#32) = _
-      rw [T2.kv_one x t (n := 6) (by omega) (by omega) h12 (by omega), h9]
+      rw [T2.kv_one x t (n := 6) (by lia) (by lia) h12 (by lia), h9]
     · simp only [MemF, Cells, ← words32_eq, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       rw [← hsiv]
       xsep hm
   have h9 : x.vs.length ≠ 11 := fun h => rdx_ne (by assumption) (by rw [hdxS, h])
-  refine wpS_rd (arg_rd64 (A := s.regs.rsi.toBitVec) 48 (x.vs.length - 12) (by xent) (by omega) (by omega) htopS) (fun hv2 => ?_)
-  have ha2 := arg_acc 48 (x.vs.length - 12) 8 hracc' (by omega) (by omega) (by omega) htopS
+  refine wpS_rd (arg_rd64 (A := s.regs.rsi.toBitVec) 48 (x.vs.length - 12) (by xent) (by lia) (by lia) htopS) (fun hv2 => ?_)
+  have ha2 := arg_acc 48 (x.vs.length - 12) 8 hracc' (by lia) (by lia) (by lia) htopS
   xrun hk
   xcut (.kc6 Y)
-  · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, by omega, hY, rfl, MCH.hit6 hh (by rw [← hr8]; exact heq), ?_⟩
+  · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, by lia, hY, rfl, MCH.hit6 hh (by rw [← hr8]; exact heq), ?_⟩
     show u64At x.vs (x.vs.length - 12) = _
-    rw [T2.kv_pair x t (n := 6) (by omega) (by omega) h12 (by omega)]
+    rw [T2.kv_pair x t (n := 6) (by lia) (by lia) h12 (by lia)]
     unfold ConLecheX86.Prove.Store.u64At
-    rw [show x.vs.length - 12 + 1 = x.vs.length + 1 - 2 * 6 by omega]
+    rw [show x.vs.length - 12 + 1 = x.vs.length + 1 - 2 * 6 by lia]
     rfl
   · simp only [MemF, Cells, ← words32_eq, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
     rw [← hsiv]
@@ -236,27 +236,27 @@ theorem r_kc6 : r_kc6_stmt := by
   have hY' := hY
   obtain ⟨hY64, hYlen⟩ := hY'
   have hw2 : WrOK x.vi.2.base2 (8 * x.vi.2.ws2.length) := htacc.2.1
-  have hY32 : (Y + 32#64).toNat = Y.toNat + 32 := T2.toNat_add_c (by omega)
-  have hY56 : (Y + 56#64).toNat = Y.toNat + 56 := T2.toNat_add_c (by omega)
-  have hr32 : RdOK (x.vi.2.base2 + Y + 32#64) 8 := RdOK.of_wr (T2.slot_wr hw2 32 (by omega))
-  have hr56 : RdOK (x.vi.2.base2 + Y + 56#64) 8 := RdOK.of_wr (T2.slot_wr hw2 56 (by omega))
+  have hY32 : (Y + 32#64).toNat = Y.toNat + 32 := T2.toNat_add_c (by lia)
+  have hY56 : (Y + 56#64).toNat = Y.toNat + 56 := T2.toNat_add_c (by lia)
+  have hr32 : RdOK (x.vi.2.base2 + Y + 32#64) 8 := RdOK.of_wr (T2.slot_wr hw2 32 (by lia))
+  have hr56 : RdOK (x.vi.2.base2 + Y + 56#64) 8 := RdOK.of_wr (T2.slot_wr hw2 56 (by lia))
   have hrR : RdOK s.regs.rsp.toBitVec 8 := by rw [hsp]; exact hrS
-  have i32 : (Y.toNat + 32) / 8 = Y.toNat / 8 + 4 := by omega
-  have i56 : (Y.toNat + 56) / 8 = Y.toNat / 8 + 7 := by omega
+  have i32 : (Y.toNat + 32) / 8 = Y.toNat / 8 + 4 := by lia
+  have i56 : (Y.toNat + 56) / 8 = Y.toNat / 8 + 7 := by lia
   refine wpS_r9 hr9 ?_
   simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
   xrun hk
   ·
     xcut (.kcm6 Y x.vi.2.ws2)
     · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hk11, hY, rfl,
-        MCH.miss_of_hit hh (by omega), hr8⟩
+        MCH.miss_of_hit hh (by lia), hr8⟩
     · simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
   ·
     rename_i h7
     xend
-    have e32 : (Y.toNat + 32) % 8 = 0 := by omega
-    have e56 : (Y.toNat + 56) % 8 = 0 := by omega
+    have e32 : (Y.toNat + 32) % 8 = 0 := by lia
+    have e56 : (Y.toNat + 56) % 8 = 0 := by lia
     rw [e56, i56, Nat.mul_zero, BitVec.ushiftRight_zero, T2.getD0, hr8] at h7
     have hres := T2.hit_res x t htok hok.wf hrdi hsat hT hY hh h7
     obtain ⟨hbx, hbp, h12', h13, h14, h15⟩ := id hsaved

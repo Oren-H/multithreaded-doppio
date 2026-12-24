@@ -133,7 +133,7 @@ theorem room_wr {nd : Nat} {a : IArgs T MtA} {s0 : MachineData} (hacc : (mtC T n
   refine (hroom.2.2.2).within ?_
   have := p.isLt; have := a.rt.isLt; have := a.rl.isLt
   rw [BitVec.toNat_sub]
-  omega
+  lia
 
 /-- **Read access to a span the function made in the room.** -/
 theorem room_rd {nd : Nat} {a : IArgs T MtA} {s0 : MachineData} (hacc : (mtC T nd).acc a s0)
@@ -186,81 +186,81 @@ theorem roomRecs_give {a : IArgs T MtA} {p : ConLecheX86.Prove.F11.G4.Part144.Mi
   have lw : (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s p.ws).length = p.ws.length := List.length_map ..
   have li : (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s ihs).length = l := by rw [List.length_map]; exact hihs
   have ef : (p.fvsA + BitVec.ofNat 64 (4 * p.fvs.length)).toNat = p.fvsA.toNat + 4 * p.fvs.length :=
-    ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by omega)
+    ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by lia)
   have ew : (p.wsA + BitVec.ofNat 64 (4 * p.ws.length)).toNat = p.wsA.toNat + 4 * p.ws.length :=
-    ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by omega)
-  have el : (p.ihsA + BitVec.ofNat 64 (4 * l)).toNat = p.ihsA.toNat + 4 * l := ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by omega)
+    ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by lia)
+  have el : (p.ihsA + BitVec.ofNat 64 (4 * l)).toNat = p.ihsA.toNat + 4 * l := ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by lia)
   have en : (p.ihsA + BitVec.ofNat 64 (4 * a.a.x.nF)).toNat = p.ihsA.toNat + 4 * a.a.x.nF :=
-    ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by omega)
+    ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by lia)
   have hlen8 : (P1.tmDefaultWords p.ci.ind p.ci.lvls).length = 8 := rfl
   have htm : TmHeld T a p ⊢ memRegion a.rt ((tmTop T a).toNat - a.rt.toNat) := by
     by_cases hc : a.a.c < a.a.g.cls.length
     · simp only [TmHeld, tmTop, if_pos hc]
-      rw [show a.rt.toNat - a.rt.toNat = 0 from by omega, memRegion_zero]
+      rw [show a.rt.toNat - a.rt.toNat = 0 from by lia, memRegion_zero]
       exact Entails.refl _
     · have hout : p.ciA = a.rt ∧ a.rt.toNat + 64 ≤ p.fvsA.toNat ∧
           TmOK p.ci (P1.tmDefaultWords p.ci.ind p.ci.lvls) := by
         simpa only [TmAt, if_neg hc] using hat
       have e64 : (a.rt + 64#64).toNat = a.rt.toNat + 64 :=
-        ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by have := p.fvsA.isLt; omega)
+        ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by have := p.fvsA.isLt; lia)
       simp only [TmHeld, tmTop, if_neg hc]
-      rw [hout.1, e64, show a.rt.toNat + 64 - a.rt.toNat = 8 * 8 from by omega, ← hlen8]
-      exact ConLecheX86.Prove.F11.G4.Part144.MinorTy.words64_memRegion _ _ (by rw [hlen8]; omega)
+      rw [hout.1, e64, show a.rt.toNat + 64 - a.rt.toNat = 8 * 8 from by lia, ← hlen8]
+      exact ConLecheX86.Prove.F11.G4.Part144.MinorTy.words64_memRegion _ _ (by rw [hlen8]; lia)
   have hrt : a.rt.toNat ≤ (tmTop T a).toNat := by
     by_cases hc : a.a.c < a.a.g.cls.length
     · simp only [tmTop, if_pos hc]
-      omega
+      lia
     · have hout : p.ciA = a.rt ∧ a.rt.toNat + 64 ≤ p.fvsA.toNat ∧
           TmOK p.ci (P1.tmDefaultWords p.ci.ind p.ci.lvls) := by
         simpa only [TmAt, if_neg hc] using hat
       simp only [tmTop, if_neg hc]
-      rw [ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by have := p.fvsA.isLt; omega)]
-      omega
+      rw [ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by have := p.fvsA.isLt; lia)]
+      lia
   have htop : (tmTop T a).toNat ≤ p.fvsA.toNat := b1
   have cf : IbList p.fvsA (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s p.fvs) ⊢
       memRegion p.fvsA ((p.fvsA + BitVec.ofNat 64 (4 * p.fvs.length)).toNat - p.fvsA.toNat) := by
     rw [ef, show p.fvsA.toNat + 4 * p.fvs.length - p.fvsA.toNat = 4 * (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s p.fvs).length from by
-      rw [lf]; omega]
-    exact ConLecheX86.Prove.F11.G4.Part144.MinorTy.ibList_memRegion _ _ (by rw [lf]; omega)
+      rw [lf]; lia]
+    exact ConLecheX86.Prove.F11.G4.Part144.MinorTy.ibList_memRegion _ _ (by rw [lf]; lia)
   have cw : IbList p.wsA (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s p.ws) ⊢
       memRegion p.wsA ((p.wsA + BitVec.ofNat 64 (4 * p.ws.length)).toNat - p.wsA.toNat) := by
-    rw [ew, show p.wsA.toNat + 4 * p.ws.length - p.wsA.toNat = 4 * (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s p.ws).length from by rw [lw]; omega]
-    exact ConLecheX86.Prove.F11.G4.Part144.MinorTy.ibList_memRegion _ _ (by rw [lw]; omega)
+    rw [ew, show p.wsA.toNat + 4 * p.ws.length - p.wsA.toNat = 4 * (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s p.ws).length from by rw [lw]; lia]
+    exact ConLecheX86.Prove.F11.G4.Part144.MinorTy.ibList_memRegion _ _ (by rw [lw]; lia)
   have ci2 : IbList p.ihsA (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s ihs) ⊢
       memRegion p.ihsA ((p.ihsA + BitVec.ofNat 64 (4 * l)).toNat - p.ihsA.toNat) := by
-    rw [el, show p.ihsA.toNat + 4 * l - p.ihsA.toNat = 4 * (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s ihs).length from by rw [li]; omega]
-    exact ConLecheX86.Prove.F11.G4.Part144.MinorTy.ibList_memRegion _ _ (by rw [li]; omega)
+    rw [el, show p.ihsA.toNat + 4 * l - p.ihsA.toNat = 4 * (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s ihs).length from by rw [li]; lia]
+    exact ConLecheX86.Prove.F11.G4.Part144.MinorTy.ibList_memRegion _ _ (by rw [li]; lia)
   have cn : memRegion (p.ihsA + BitVec.ofNat 64 (4 * l)) (4 * a.a.x.nF - 4 * l) =
       memRegion (p.ihsA + BitVec.ofNat 64 (4 * l))
         ((p.ihsA + BitVec.ofNat 64 (4 * a.a.x.nF)).toNat - (p.ihsA + BitVec.ofNat 64 (4 * l)).toNat) := by
     congr 1
-    omega
+    lia
   unfold RoomRecs
   rw [cn, ← ef, ← ew, ← en]
   refine Entails.trans (sepConj_mono htm (sepConj_mono_right (sepConj_mono cf (sepConj_mono_right
     (sepConj_mono cw (sepConj_mono_right (sepConj_mono_left ci2))))))) ?_
   refine Entails.trans (ConLecheX86.Prove.F11.G4.Part144.MinorTy.regions_join_left hrt htop) ?_
-  refine Entails.trans (ConLecheX86.Prove.F11.G4.Part144.MinorTy.regions_join_left (by omega) (by omega)) ?_
-  refine Entails.trans (ConLecheX86.Prove.F11.G4.Part144.MinorTy.regions_join_left (by omega) (by omega)) ?_
-  refine Entails.trans (ConLecheX86.Prove.F11.G4.Part144.MinorTy.regions_join_left (by omega) (by omega)) ?_
-  refine Entails.trans (ConLecheX86.Prove.F11.G4.Part144.MinorTy.regions_join_left (by omega) (by omega)) ?_
-  refine Entails.trans (ConLecheX86.Prove.F11.G4.Part144.MinorTy.regions_join_left (by omega) (by omega)) ?_
-  refine Entails.trans (ConLecheX86.Prove.F11.G4.Part144.MinorTy.regions_join_left (by omega) (by omega)) ?_
-  rw [ConLecheX86.Prove.F11.G4.Part144.MinorTy.memRegion_join (by omega : a.rt.toNat ≤ (p.ihsA + BitVec.ofNat 64 (4 * a.a.x.nF)).toNat)
-    (by omega : (p.ihsA + BitVec.ofNat 64 (4 * a.a.x.nF)).toNat ≤ rt.toNat)]
+  refine Entails.trans (ConLecheX86.Prove.F11.G4.Part144.MinorTy.regions_join_left (by lia) (by lia)) ?_
+  refine Entails.trans (ConLecheX86.Prove.F11.G4.Part144.MinorTy.regions_join_left (by lia) (by lia)) ?_
+  refine Entails.trans (ConLecheX86.Prove.F11.G4.Part144.MinorTy.regions_join_left (by lia) (by lia)) ?_
+  refine Entails.trans (ConLecheX86.Prove.F11.G4.Part144.MinorTy.regions_join_left (by lia) (by lia)) ?_
+  refine Entails.trans (ConLecheX86.Prove.F11.G4.Part144.MinorTy.regions_join_left (by lia) (by lia)) ?_
+  refine Entails.trans (ConLecheX86.Prove.F11.G4.Part144.MinorTy.regions_join_left (by lia) (by lia)) ?_
+  rw [ConLecheX86.Prove.F11.G4.Part144.MinorTy.memRegion_join (by lia : a.rt.toNat ≤ (p.ihsA + BitVec.ofNat 64 (4 * a.a.x.nF)).toNat)
+    (by lia : (p.ihsA + BitVec.ofNat 64 (4 * a.a.x.nF)).toNat ≤ rt.toNat)]
   exact Entails.refl _
 
 theorem rt_le_tmTop {a : IArgs T MtA} {p : ConLecheX86.Prove.F11.G4.Part144.MinorTy.Pre4} (hat : TmAt T a p) :
     a.rt.toNat ≤ (tmTop T a).toNat := by
   by_cases hc : a.a.c < a.a.g.cls.length
   · simp only [tmTop, if_pos hc]
-    omega
+    lia
   · have hout : p.ciA = a.rt ∧ a.rt.toNat + 64 ≤ p.fvsA.toNat ∧
         TmOK p.ci (P1.tmDefaultWords p.ci.ind p.ci.lvls) := by
       simpa only [TmAt, if_neg hc] using hat
     simp only [tmTop, if_neg hc]
-    rw [ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by have := p.fvsA.isLt; omega)]
-    omega
+    rw [ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by have := p.fvsA.isLt; lia)]
+    lia
 
 /-! ## The loop head -/
 

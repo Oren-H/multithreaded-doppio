@@ -147,9 +147,9 @@ theorem ind_meets_code_at {k : Nat} (hk : XInfixAt code k) (hAt : AtDeclR A)
     (hstk : StackOK 0 t) :
     Eventually (step1C Host.exe) ((armCR A 6).Outcome 0 x R ra t)
       ⟨t, Kraken.Labels.label! "ib_check_ind_decl"⟩ := by
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, -⟩ := hcall
-  have hrd : X86WP.RdOK t.regs.rsp.toBitVec 8 := hstk.ret (by omega)
+  have hrd : X86WP.RdOK t.regs.rsp.toBitVec 8 := hstk.ret (by lia)
   exact (idCuts A x R ra t).runs_label
     (fun
       | .entry => IndArm.r_entry A hk H.br hAt H.glue H.b1 H.b2 H.b3 H.b4 H.b5 H.b6 H.po H.rb H.cb H.inst H.brd

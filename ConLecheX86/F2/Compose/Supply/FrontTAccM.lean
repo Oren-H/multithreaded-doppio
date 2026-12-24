@@ -26,7 +26,7 @@ theorem limb_wr {a : CallArgs} (hb : BootOK a) (hel : ConLecheX86.F2.Prove.F9.Cl
       (by simp only [ConLecheX86.F2.Prove.F0.LayoutMap.areas, ConLecheX86.F2.Prove.F0.LayoutMap.fixedAreas,
         List.mem_append, List.mem_cons, true_or, or_true])
   have hend := hok.endB_le
-  have hle : (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).limb + 8 * n ≤ Lof a := by omega
+  have hle : (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).limb + 8 * n ≤ Lof a := by lia
   exact ConLecheX86.Compose.Values.PartFrAcc.work_wr hb hw hle
 
 theorem limb_wr_full {a : CallArgs} (hb : BootOK a) (hel : ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElOK a)

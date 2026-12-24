@@ -90,12 +90,12 @@ it) is met by the walk as a pad step, whose tag byte `Tiles2` fixes to 0; inside
 theorem tiles_pads {st : Store} {us : List (BitVec 32)} {a b : Nat} (h : Tiles2 st us a b) :
     ∀ u, a ≤ u → u < b → st.PadAt u → (us.getD u 0).toNat % 256 = 0 := by
   induction h with
-  | refl a => intro u h1 h2; omega
+  | refl a => intro u h1 h2; lia
   | node a b ent hn _ ih =>
     intro u hau hub hpad
     by_cases hu : u < a + ent.node.units
     · exact absurd ⟨hau, hu⟩ (hpad.2 a ent hn)
-    · exact ih u (by omega) hub hpad
+    · exact ih u (by lia) hub hpad
   | pad a b _ _ htag _ ih =>
     intro u hau hub hpad
     rcases Nat.eq_or_lt_of_le hau with rfl | hlt
@@ -139,7 +139,7 @@ theorem entry_inv {V : Tables2}
     intro u hu hpad
     have hlt : u < x.pl := Nat.lt_of_lt_of_le hu hwfZ.top_le
     rcases Nat.lt_or_ge u 2 with h2 | h2
-    · have h1 : u = 1 := by have := hpad.1; omega
+    · have h1 : u = 1 := by have := hpad.1; lia
       subst h1
       rw [hA.imgok.arena.unit1]; rfl
     · have htz : (x.img.us.getD u 0).toNat % 256 = 0 := tiles_pads hA.packed u h2 hu hpad
@@ -152,7 +152,7 @@ theorem entry_inv {V : Tables2}
       have := hwfZ.top_le
       have hcap : (zoneSt x).cap = x.pl := rfl
       have := Node.units_pos e.node
-      ((try simp only [Handle] at *); omega)
+      ((try simp only [Handle] at *); lia)
     have htz : (x.img.us.getD ((zoneSt x).top - 1) 0).toNat % 256 = 0 :=
       ConLecheX86.Model.Store.Tiles2.edge_zero (st := x.stc)
         (fun h₁ e₁ h₂ e₂ => hA.imgok.wf2.apart h₁ e₁ h₂ e₂) hA.packed g e hg (hA.imgok.wf2.span g e hg).1 hend
@@ -228,6 +228,6 @@ theorem entry_inv {V : Tables2}
         intro h hP hlt
         have h1 : h < x.stc.top := hlt
         have h2 := hA.top
-        omega }
+        lia }
 
 end ConLecheX86.F2.Prove.Cap16.Top.Entry54

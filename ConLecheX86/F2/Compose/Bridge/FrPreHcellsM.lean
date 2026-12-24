@@ -61,11 +61,11 @@ theorem hacc_of (a : CallArgs) (hb : BootOK a) (hok : ElOK a)
       (by simp only [areas, topAreas, List.mem_append, List.mem_cons, true_or, or_true])
   have hok' : W_SMALL_MIN ≤ a.wlen - (padOf a.work).toNat := hok
   have h0 : 0 < W_SMALL_MIN := by decide
-  have hwF : WrOK (Wof a) (Lof a) := wr_from a.work hw (by omega)
+  have hwF : WrOK (Wof a) (Lof a) := wr_from a.work hw (by lia)
   refine ⟨?_, hdeps⟩
   show WrOK (Wof a + BitVec.ofNat 64 (mapOf a).hoistix) (List.replicate (mapOf a).cHoistix 0#8).length
   rw [List.length_replicate]
-  exact wr_at hwF (mapOf a).hoistix (mapOf a).cHoistix (by omega) rfl
+  exact wr_at hwF (mapOf a).hoistix (mapOf a).cHoistix (by lia) rfl
 
 /-- **`hacc_of` from the premises `FrSide.fr_acc` gives**, over the map (`BootOK a`, `ELM.ElOK a`,
 `GrantAcc code ro k0 k1 a`); `RdOK depsA 120` stays an input. -/

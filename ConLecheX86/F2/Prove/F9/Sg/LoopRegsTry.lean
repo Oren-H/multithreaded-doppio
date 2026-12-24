@@ -54,7 +54,7 @@ theorem r_att {T : Tables2} {W : BitVec 64} {k : Nat} (hk : XInfixAt code k) (x 
     ⟨_, rfl⟩
   rw [hPe] at hdx
   have hPo : own = true → P = x.a.T + 32#64 := by intro h; rw [← hPe, h]; rfl
-  obtain ⟨Rs, hRs⟩ := words_own (x.a.T + 32#64) spw sps own P hPo (by omega) hown
+  obtain ⟨Rs, hRs⟩ := words_own (x.a.T + 32#64) spw sps own P hPo (by lia) hown
   simp only [MemC, Stk, TX]
   rw [hRs]
   xrun hk
@@ -71,12 +71,12 @@ theorem r_att {T : Tables2} {W : BitVec 64} {k : Nat} (hk : XInfixAt code k) (x 
       refine ⟨hnown h, ?_⟩
       show P = _
       rw [← hPe]; simp only at h; rw [h]; rfl
-  case hneed => show x.lo.toNat + (1280 + 8) ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show x.lo.toNat + (1280 + 8) ≤ s.regs.rsp.toBitVec.toNat; lia
   case hx =>
-    refine ⟨RdOK.of_wr (hT96.sub 0 32 (by omega)) |> (by simpa using ·), fun h => ?_⟩
+    refine ⟨RdOK.of_wr (hT96.sub 0 32 (by lia)) |> (by simpa using ·), fun h => ?_⟩
     show RdOK P (8 * sps.length)
     rw [hPo h]
-    exact RdOK.of_wr (hT96.sub 32 (8 * sps.length) (by omega))
+    exact RdOK.of_wr (hT96.sub 32 (8 * sps.length) (by lia))
   case hend =>
     intro ra' a' s' hg hm'
     refine Runs.done (Or.inl (Or.inr ⟨?_, by xdrop hm'⟩))
@@ -102,13 +102,13 @@ theorem r_att {T : Tables2} {W : BitVec 64} {k : Nat} (hk : XInfixAt code k) (x 
         rw [hW, hpst]
         exact try_false (ldOf A x) (rdOf x.a.k v σ.pst (x.σ.pins.drop (v + 1)) q) hrun
       xcut (.variant σ2 g2 (v + 1) spw)
-      · refine ⟨⟨hsp, h14, h15, rfl, hkept, hbx⟩, hK.step ?_ hg2 hlo2 hfv2, by omega, ?_, hspw, hWn⟩
+      · refine ⟨⟨hsp, h14, h15, rfl, hkept, hbx⟩, hK.step ?_ hg2 hlo2 hfv2, by lia, ?_, hspw, hWn⟩
         · rw [hpst]; exact hs2
-        · rw [h13]; bv_omega
+        · rw [h13]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       · simp only [MemC, Stk, TX]
         rw [hRs]
         xsep hm
-      · omega
+      · lia
     ·
       rename_i hz
       have hb : b = true := by
@@ -135,15 +135,15 @@ theorem r_att {T : Tables2} {W : BitVec 64} {k : Nat} (hk : XInfixAt code k) (x 
       refine DmCertCheck.amXC_ret A (v := ()) (σ' := σ2) (g' := g2) ?_ rfl ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept hm0
         trivial (A.grows_trans hK.grows hg2) ?_
       · show s.regs.rsp.toBitVec + 48#64 = _
-        rw [← hsp]; bv_omega
+        rw [← hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       · have h1 : (TaskCells x.a.T x.S x.a.k ∗ if own = true then (P ↦₆₄* prfWords sps) else emp) ∗ Rs ⊢
             LoopX x.S x.a := by
           rw [sepConj_assoc, ← hRs]
           refine sepConj_mono_right ?_
-          have h := w64_region (x.a.T + 32#64) spw (by omega)
+          have h := w64_region (x.a.T + 32#64) spw (by lia)
           rw [hspw] at h
           exact h
-        have h2 := stk_back x.lo s.regs.rsp.toBitVec ra t t.regs.rsp.toBitVec hsp (by omega)
+        have h2 := stk_back x.lo s.regs.rsp.toBitVec ra t t.regs.rsp.toBitVec hsp (by lia)
         have hm' : m ⊨ Stk x.lo s.regs.rsp.toBitVec ra t ∗ (((TaskCells x.a.T x.S x.a.k ∗
             if own = true then (P ↦₆₄* prfWords sps) else emp) ∗ Rs) ∗ (ACellsR A x.S x.B x.d σ2 g2 ∗ R)) := by
           refine Satisfies.mono (Entails.of_eq ?_) hm

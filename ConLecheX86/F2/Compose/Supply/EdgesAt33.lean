@@ -55,7 +55,7 @@ import ConLecheX86.F2.Prove.Kept.FreshStep
 import ConLecheX86.F2.Prove.Kept.FreshUse
 import ConLecheX86.F2.Prove.Kept.ModelRel
 import ConLecheX86.Prove.Kept.PmGet
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.Kept.PmPut
 import ConLecheX86.F2.Prove.Kept.PmPutWrite
 import ConLecheX86.F2.Prove.Kept.PutLemmas
@@ -158,12 +158,12 @@ theorem out_some {rt rt' r : BitVec 64} {ds : List Handle} {n : Nat} (hr : r = r
         memRegion (rt + BitVec.ofNat 64 (4 * ds.length)) (round8 (4 * ds.length) - 4 * ds.length) ⊢
       ⌜ds.length = n⌝ ∗ RoomWith rt rt' r (4 * ds.length) (IbList r (ds.map (BitVec.ofNat 32))) := by
   subst hr
-  have h8 : 4 * ds.length ≤ round8 (4 * ds.length) := by unfold round8; omega
+  have h8 : 4 * ds.length ≤ round8 (4 * ds.length) := by unfold round8; lia
   refine entails_trans ?_ (SepProp.pure_intro hlen)
   unfold RoomWith
-  refine entails_trans ?_ (SepProp.pure_intro ⟨Nat.le_refl _, by omega⟩)
+  refine entails_trans ?_ (SepProp.pure_intro ⟨Nat.le_refl _, by lia⟩)
   rw [Nat.sub_self, memRegion_zero, emp_sepConj,
-    show rt'.toNat - (r.toNat + 4 * ds.length) = round8 (4 * ds.length) - 4 * ds.length by omega]
+    show rt'.toNat - (r.toNat + 4 * ds.length) = round8 (4 * ds.length) - 4 * ds.length by lia]
   exact entails_refl _
 
 /-! ## The bridge -/
@@ -190,7 +190,7 @@ theorem stripLamsIC_of_stripLamsC {T : ConLecheX86.F2.Prove.F11.TierI} {d nd : N
     · show ((T.I.store y.σ).viewE? t.noMem.regs.rsi.toBitVec.toNat).isSome
       rw [hst, hrsi]; exact hlive
     · show y.lo.toNat + d ≤ t.noMem.regs.rsp.toBitVec.toNat
-      omega
+      lia
   ·
     refine ⟨⟨?_, ?_⟩, harea⟩
     · show RdOK t.noMem.regs.r15.toBitVec (4 * y.x.img.us.length)
@@ -236,7 +236,7 @@ theorem stripLamsIC_of_stripLamsC {T : ConLecheX86.F2.Prove.F11.TierI} {d nd : N
         have h1 := hgrow.nowrap
         have h2 : y.rl.toNat < 2 ^ 64 := y.rl.isLt
         simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-        omega
+        lia
       exact entails_trans
         (post_join_someQ h14 h15 y.x y.lim y.φ y.rb
           (y.rt + BitVec.ofNat 64 (round8 (4 * tys.length))) y.rl _ _ _ _
@@ -246,7 +246,7 @@ theorem stripLamsIC_of_stripLamsC {T : ConLecheX86.F2.Prove.F11.TierI} {d nd : N
             (Entails.sepExists_right (y.rt + BitVec.ofNat 64 (round8 (4 * tys.length)))
               (SepProp.pure_intro ⟨hrun', ⟨hax, hbl, hds⟩, hrep,
                 ConLecheX86.F2.Prove.F11.IGeom.of_kgeom T (ConLecheX86.F2.Prove.F11.StreamClosedK.kgeom_refl T.V y.x), hka, Store.Ext.refl _,
-                Nat.le_refl _, fun _ _ _ => rfl, by omega, hgrow.toIbRoomOK⟩))))))
+                Nat.le_refl _, fun _ _ _ => rfl, by lia, hgrow.toIbRoomOK⟩))))))
   ·
     intro _ _; trivial
   ·

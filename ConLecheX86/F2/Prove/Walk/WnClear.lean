@@ -19,7 +19,7 @@ variable [XHost]
 omit [XHost] in
 theorem split16 (r : BitVec 64) : memRegion (r - 16#64) 16 = memRegion (r - 16#64) 8 ∗ memRegion (r - 8#64) 8 := by
   have h := memRegion_split (r - 16#64) 8 8 (by decide)
-  rw [show r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 by bv_omega] at h
+  rw [show r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h
   exact h
 
 /-- The one cut: the entry. -/
@@ -51,12 +51,12 @@ theorem r_clear {k : Nat} (hk : XInfixAt WnCode.code_inst_rev_n_clear k) (hz : z
   case hd => decide
   case hmem =>
     simp only [zwC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, memRegion_zero, emp_sepConj]
-    rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by bv_omega]
+    rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     generalize s.regs.rsp.toBitVec - 16#64 = r16, s.regs.rsp.toBitVec - 8#64 = r8
     exact Entails.of_eq (by ac_rfl)
   case hal =>
     show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   case hdf => exact hdf
   case hargs =>
     refine ⟨hg1, ⟨32768, by decide, by rw [hlen]; rfl⟩, ?_, rfl, ?_⟩
@@ -69,7 +69,7 @@ theorem r_clear {k : Nat} (hk : XInfixAt WnCode.code_inst_rev_n_clear k) (hz : z
     rw [hlen]; exact hwT
   case hstk =>
     show StackAt 0 (s.regs.rsp.toBitVec - 8#64 - 8)
-    exact ⟨hsr.within (by bv_omega), hsw.within (by bv_omega)⟩
+    exact ⟨hsr.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)), hsw.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))⟩
   case hend => intro _ _ _ h; exact h.elim
   case hret =>
     intro s' hres

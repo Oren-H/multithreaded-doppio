@@ -267,7 +267,7 @@ theorem lvlEquivC_of_native (M : LMapF2) {L2 : Lim2} (L : WholeLaws L2) (K : Lvl
     refine ⟨hr15 ▸ hr14 ▸ hsacc, ⟨hr14 ▸ htacc, hr14 ▸ hllqW⟩, ?_, hstk⟩
     show WrOK y.x.kept.leqv.base (16 * y.x.kept.leqv.cap)
     rw [show 16 * y.x.kept.leqv.cap = 8 * y.x.kept.leqv.ws.length from by
-      simp only [DImg.cap, hdok.len]; omega]
+      simp only [DImg.cap, hdok.len]; lia]
     exact hleqvW
 
 /-- **`lvl_equiv` placed anywhere meets its knot form**, given the native level theorem at every entry
@@ -372,7 +372,7 @@ theorem equivListK_of_native (M : LMapF2) {L2 : Lim2} (L : WholeLaws L2) (K : Lv
     refine ⟨hr15 ▸ hr14 ▸ hsacc, ⟨hr14 ▸ htacc, hr14 ▸ hllqW⟩, ?_, hstk⟩
     show WrOK y.x.kept.leqv.base (16 * y.x.kept.leqv.cap)
     rw [show 16 * y.x.kept.leqv.cap = 8 * y.x.kept.leqv.ws.length from by
-      simp only [DImg.cap, hdok.len]; omega]
+      simp only [DImg.cap, hdok.len]; lia]
     exact hleqvW
 
 /-- **`lvl_equiv_list` placed anywhere meets its knot form**, given the native level-list theorem at every
@@ -407,7 +407,7 @@ theorem keptStepM (M : LMapF2) {L2 : Lim2} (fe : EnvV) (img img' : StoreImg2) (k
   have hlog : σ'.sideLog = σ.sideLog := by rw [honly]
   have hside : ConLecheX86.Prove.View.SideRel σ' kp.rule kp'.leqv ∧
       ConLecheX86.Prove.View.LeqvVals kp'.leqv :=
-    ConLecheX86.Compose.LinkF8.sideRel_of_leqvRel hkept.1.side hrule hlog hrel hdok
+    ConLecheX86.Compose.LinkF8.sideRel_of_leqvRel hkept.1.side hrule hlog (by rw [honly]) hrel hdok
   have hrq : kp'.rule = kp.rule := by rw [hkeq]
   have hlen : kp'.leqv.ws.length = kp.leqv.ws.length := by
     rw [hdok.len, hlg, ← hkept.1.side.qshape.len]

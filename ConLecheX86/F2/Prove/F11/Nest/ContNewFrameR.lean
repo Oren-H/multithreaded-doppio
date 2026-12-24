@@ -132,12 +132,12 @@ theorem slots_cells (b : BitVec 64) (w0 w1 w2 w3 w4 w5 w6 w7 : BitVec 64) :
       ((b ↦₆₄ w0) ∗ ((b + 8#64) ↦₆₄ w1) ∗ ((b + 16#64) ↦₆₄ w2) ∗ ((b + 24#64) ↦₆₄ w3) ∗
         ((b + 32#64) ↦₆₄ w4) ∗ ((b + 40#64) ↦₆₄ w5) ∗ ((b + 48#64) ↦₆₄ w6) ∗ ((b + 56#64) ↦₆₄ w7)) := by
   simp only [pointsToWords64_cons, pointsToWords64_nil, sepConj_emp]
-  rw [show b + 8#64 + 8#64 = b + 16#64 from by bv_omega,
-    show b + 16#64 + 8#64 = b + 24#64 from by bv_omega,
-    show b + 24#64 + 8#64 = b + 32#64 from by bv_omega,
-    show b + 32#64 + 8#64 = b + 40#64 from by bv_omega,
-    show b + 40#64 + 8#64 = b + 48#64 from by bv_omega,
-    show b + 48#64 + 8#64 = b + 56#64 from by bv_omega]
+  rw [show b + 8#64 + 8#64 = b + 16#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show b + 16#64 + 8#64 = b + 24#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show b + 24#64 + 8#64 = b + 32#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show b + 32#64 + 8#64 = b + 40#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show b + 40#64 + 8#64 = b + 48#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show b + 48#64 + 8#64 = b + 56#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
 
 /-! ## Moves on the memory assertion -/
 
@@ -199,15 +199,15 @@ theorem nctx_progF {X : BitVec 64} (ctx : NestCtx) (holes : List Handle) :
   obtain ⟨hl, -, -, -, -, -, -, -, -, -, -, h10, hrd⟩ := id hc
   have hsp := wordsRO_split X cw 10
   have hd : cw.drop 10 = [0#64] := by
-    rw [List.drop_eq_getElem_cons (by omega), List.drop_eq_nil_of_le (by omega)]
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some] at h10
+    rw [List.drop_eq_getElem_cons (by lia), List.drop_eq_nil_of_le (by lia)]
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia), Option.getD_some] at h10
     rw [h10]
-  rw [hd, List.length_take, Nat.min_eq_left (by omega), pointsToWords64RO_cons, pointsToWords64RO_nil,
+  rw [hd, List.length_take, Nat.min_eq_left (by lia), pointsToWords64RO_cons, pointsToWords64RO_nil,
     sepConj_emp, show X + BitVec.ofNat 64 (8 * 10) = X + 80#64 from rfl] at hsp
   have hP : ((X + 80#64) ↦₆₄ᵣ 0#64) ⊢ ProgRO (X + 80#64) [] := by
     unfold ProgRO
     refine entails_trans ?_ (ex_intro_pureF (C := fun w => ((X + 80#64) ↦₆₄ᵣ w) ∗ HolesNRO (X + 80#64 + 8#64) [])
-      (0#64) ⟨rfl, hrd.sub 80 8 (by omega)⟩)
+      (0#64) ⟨rfl, hrd.sub 80 8 (by lia)⟩)
     simp only [HolesNRO, sepConj_emp]
     exact entails_refl _
   have hs2 : (X ↦₆₄ᵣ* cw) ⊢ (X ↦₆₄ᵣ* cw.take 10) ∗ ((X + 80#64) ↦₆₄ᵣ 0#64) := by
@@ -299,10 +299,10 @@ theorem r_frame {k : Nat} (hk : XInfixAt newCode k) (nd ndF : Nat) (Q : Nat → 
     have := hfix.nsacc
     unfold NsAcc at this
     rw [hbx]
-    exact this.within (by simp; bv_omega)
+    exact this.within (by simp; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
   have hslk := hfix.slack
   have hguard := hfix.guard
-  have h104 : x.lo.toNat + 104 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslk; omega
+  have h104 : x.lo.toNat + 104 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslk; lia
   obtain ⟨hsr, hsw⟩ := hfix.area.guard (slack := 104) h104
   rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 104 = s.regs.rbp.toBitVec from by rw [hbp]] at hsr hsw
   have hr8' : s.regs.r8.toBitVec = headOf T M := by rw [hr8]; rfl
@@ -327,7 +327,7 @@ theorem r_frame {k : Nat} (hk : XInfixAt newCode k) (nd ndF : Nat) (Q : Nat → 
     have hfl : x.a.fuel < 2 ^ 64 := by rw [← hsi]; exact BitVec.isLt _
     have hwl : M.wp.length ≤ x.a.prog.length := by
       rcases hmid.wpL with ⟨h, -⟩ | ⟨h, -⟩ <;> rw [h] <;> simp
-    have hhw : x.a.ctx.hiAt M.wp.length < 2 ^ 64 := by unfold NestCtx.hiAt at hhi ⊢; omega
+    have hhw : x.a.ctx.hiAt M.wp.length < 2 ^ 64 := by unfold NestCtx.hiAt at hhi ⊢; lia
     have hgl := growGroup_length (σ := RState) hmid.runG
     have hml := hmid.mlen
     refine ⟨hbx, ?_, rfl, ?_, h13, rfl, hmid.glive, fun h hh => LiveE.ext hmid.ext (hds h hh),
@@ -335,7 +335,7 @@ theorem r_frame {k : Nat} (hk : XInfixAt newCode k) (nd ndF : Nat) (Q : Nat → 
     · show (BitVec.ofNat 64 x.a.fuel).toNat = x.a.fuel
       rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt hfl]
     · show (BitVec.ofNat 64 (x.a.ctx.hiAt M.wp.length)).toNat = x.a.ctx.hiAt M.wp.length
-      rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+      rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
     · rcases growGroup_mem (σ := RState) hmid.runG hg with h | h
       · simp only [List.map_cons, List.map_nil, List.mem_singleton] at h
         rw [h]; exact isNameN_ext hmid.ext hcn
@@ -343,7 +343,7 @@ theorem r_frame {k : Nat} (hk : XInfixAt newCode k) (nd ndF : Nat) (Q : Nat → 
     ·
       show M.wp.length ≤ x.a.ctx.hiAt M.wp.length ∧ M.grp.length < 2 ^ 58
       simp only [List.length_singleton] at hgl
-      exact ⟨by unfold NestCtx.hiAt; omega, by omega⟩
+      exact ⟨by unfold NestCtx.hiAt; lia, by lia⟩
     ·
       have hfv1 := Replace.FvMapOK.mono hmid.ext hfv
       show Replace.FvMapOK M.σ1.store (.holeImg x.a.ctx M.wp M.wp.length)
@@ -360,7 +360,7 @@ theorem r_frame {k : Nat} (hk : XInfixAt newCode k) (nd ndF : Nat) (Q : Nat → 
     rw [hsp, BitVec.toNat_sub, BitVec.toNat_ofNat]
     have := t.regs.rsp.toBitVec.isLt
     unfold cStackSlack at hslk hndF
-    omega
+    lia
   case hroom => exact hmid.room
   case hw => exact ⟨⟨hfix.warg.1, NsRoomOK.mono (ns := ns1Of T x M.grp) hfix.warg.2 hmid.rtle⟩, hQ⟩
   case hacc => exact hmid.acc
@@ -368,15 +368,15 @@ theorem r_frame {k : Nat} (hk : XInfixAt newCode k) (nd ndF : Nat) (Q : Nat → 
   case hxacc => exact hfix.nsacc
   case harea =>
     show StackArea x.lo (s.regs.rsp.toBitVec - 8#64)
-    have := hfix.area.below (n := 112) (by unfold cStackSlack at hslk; omega)
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 112 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; bv_omega]
+    have := hfix.area.below (n := 112) (by unfold cStackSlack at hslk; lia)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 112 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       at this
   case hal =>
     show s.regs.rsp.toBitVec.toNat % 16 = 0
     have hal := hfix.al
     rw [hsp, BitVec.toNat_sub, BitVec.toNat_ofNat]
     have := t.regs.rsp.toBitVec.isLt
-    omega
+    lia
   case hdf => exact hdf
   case hend =>
     intro ra' a' s' hg' hm'
@@ -415,22 +415,22 @@ theorem r_frame {k : Nat} (hk : XInfixAt newCode k) (nd ndF : Nat) (Q : Nat → 
       rw [hsp, BitVec.toNat_sub, BitVec.toNat_ofNat]
       have := t.regs.rsp.toBitVec.isLt
       unfold cStackSlack at hslk
-      omega
+      lia
     case hroom => exact hroom2
     case hacc => exact hka2
     case hracc => exact hmid.racc.mono hrt2 hroom2.le2
     case hxacc => trivial
     case harea =>
       show StackArea x.lo (s.regs.rsp.toBitVec - 8#64)
-      have := hfix.area.below (n := 112) (by unfold cStackSlack at hslk; omega)
-      rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 112 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; bv_omega]
+      have := hfix.area.below (n := 112) (by unfold cStackSlack at hslk; lia)
+      rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 112 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
         at this
     case hal =>
       show s.regs.rsp.toBitVec.toNat % 16 = 0
       have hal := hfix.al
       rw [hsp, BitVec.toNat_sub, BitVec.toNat_ofNat]
       have := t.regs.rsp.toBitVec.isLt
-      omega
+      lia
     case hdf => first | rfl | exact hdf
     case hend =>
       intro ra' a' s' hg' hm'
@@ -487,7 +487,7 @@ theorem r_frame {k : Nat} (hk : XInfixAt newCode k) (nd ndF : Nat) (Q : Nat → 
           (fuel := x.a.fuel) hmid.runW hmid.runM hmid.runG hm2 hm3
         simp only [ite_true] at hrun
         have hgl : 8 * (M.grp.length + 1) ≤ 2 ^ 64 := by
-          have := hmid.alloc; have := hmid.nz; have := M.rt1.isLt; omega
+          have := hmid.alloc; have := hmid.nz; have := M.rt1.isLt; lia
         refine wpS_callKWC T (F := ?F3) (by xtgt) hag
           (⟨x.S, x.B, x.fe, x3, σ3, φ3, x.lo, x.lim, x.rb, rt3, x.rl,
             ⟨x.a.C, ns2, x.a.K, x.a.key, M.G, M.grp⟩⟩ : IArgs T AGArgs)
@@ -507,7 +507,7 @@ theorem r_frame {k : Nat} (hk : XInfixAt newCode k) (nd ndF : Nat) (Q : Nat → 
           rw [hsp, BitVec.toNat_sub, BitVec.toNat_ofNat]
           have := t.regs.rsp.toBitVec.isLt
           unfold cStackSlack at hslk
-          omega
+          lia
         case hroom3 => exact hroom3
         case hw3 => exact hfix.warg.1
         case hacc3 => exact hka3
@@ -515,15 +515,15 @@ theorem r_frame {k : Nat} (hk : XInfixAt newCode k) (nd ndF : Nat) (Q : Nat → 
         case hxacc3 => exact hfix.nsacc
         case harea3 =>
           show StackArea x.lo (s.regs.rsp.toBitVec - 8#64)
-          have := hfix.area.below (n := 112) (by unfold cStackSlack at hslk; omega)
-          rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 112 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; bv_omega]
+          have := hfix.area.below (n := 112) (by unfold cStackSlack at hslk; lia)
+          rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 112 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
             at this
         case hal3 =>
           show s.regs.rsp.toBitVec.toNat % 16 = 0
           have hal := hfix.al
           rw [hsp, BitVec.toNat_sub, BitVec.toNat_ofNat]
           have := t.regs.rsp.toBitVec.isLt
-          omega
+          lia
         case hdf3 => first | rfl | exact hdf
         case hend3 =>
           intro ra' a' s' hg' hm'

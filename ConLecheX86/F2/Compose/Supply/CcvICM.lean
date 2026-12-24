@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Compose.TierF11M
 import ConLecheX86.F2.Prove.F11.CcvCompose
 import ConLecheX86.F2.Compose.Supply.CcvEMFacts
@@ -31,7 +31,7 @@ noncomputable abbrev theCcvM (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.Vi
 nothing left but the eight callee facts and the text placement. -/
 theorem ccvIC_tier_of_eightM (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
     {nc : Nat} (hnc : ccvNeed ≤ nc) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version26.fn.check_constant_val k)
+    (hk : XInfixAt ConLecheX86.Text.Version29.fn.check_constant_val k)
     (hF : ∀ cap, (CcvI.envFindW (theCcvM M L cap)).Meets 0
       (Kraken.Labels.label! "env_find"))
     (hLS : ∀ cap, (CcvI.litShapeW (theCcvM M L cap)).Meets 0

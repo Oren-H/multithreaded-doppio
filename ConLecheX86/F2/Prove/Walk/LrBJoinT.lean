@@ -33,14 +33,14 @@ theorem r_kwt {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Nat
   have hsp' : t.regs.rsp.toBitVec - 40#64 = s.regs.rsp.toBitVec := hsp.symm
   have hroom := G.room.2.2
   have hdd48 : 48 + (dm - 672) ≤ dd := G.dd48
-  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by have := G.r48; omega
+  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by have := G.r48; lia
   obtain ⟨lam, b, hv, hrb, hd, hd1, rfl⟩ := hdone
   have hc := hA.ok
   have hwS : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hsa.state
   have hwB : RdOK s.regs.r15.toBitVec (4 * c.img.us.length) := by rw [h15]; exact (hsa.of_grow hc.grow).arena
   have hcap : c.img.us.length ≤ 2 ^ 32 := by rw [hc.ok.arena.len]; exact hc.ok.wf2.cap_le
   have hwP : WrOK s.regs.rsp.toBitVec 8 := by
-    have := StackOK.wr hstk hdd (j := 40) (n := 8) (by omega) (by omega)
+    have := StackOK.wr hstk hdd (j := 40) (n := 8) (by lia) (by lia)
     rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 40 = s.regs.rsp.toBitVec from hsp'] at this
   have hvc : c.st.viewE? (hOf t) = some (binNode lam κ.c b) := hc.ext.viewE? hv
   have hdecC := decodeE_ext hc.ext hdecT
@@ -50,7 +50,7 @@ theorem r_kwt {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Nat
   have hbxN : s.regs.rbx.toBitVec.toNat = hOf t := by rw [hbx, hrb]
   have hwu : s.regs.rbx.toBitVec.toNat + 3 ≤ c.img.us.length := by
     rw [hbxN]; show t.regs.rdi.toBitVec.toNat + 3 ≤ _
-    have := three_le_unitsM (binNode lam κ.c b); omega
+    have := three_le_unitsM (binNode lam κ.c b); lia
   have hU : c.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32 = BitVec.ofNat 32 b := by
     rw [hbxN]; cases lam <;> exact hfl.2
   have ha32 : b < 2 ^ 32 := handle_lt32 hc.ok.wf hea
@@ -60,16 +60,16 @@ theorem r_kwt {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Nat
   simp only [lrCells, StoreCells2, HotCellsApp2, HotCells, GoN.WalkCellsM, GoN.WalkCells, GoN.StateCells, GoN.OldPart, Wn.NumCells]
   rw [← h14, ← h15]
   xstep 5
-  have hd16 : κ.d + 1 < 2 ^ 16 := by rw [hd]; have : satLbr = 65535 := rfl; omega
+  have hd16 : κ.d + 1 < 2 ^ 16 := by rw [hd]; have : satLbr = 65535 := rfl; lia
   have hbpA : (s.regs.rbp.toBitVec + 1#64).toNat = κ.d + 1 := by
-    rw [BitVec.toNat_add, hbp]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_add, hbp]; simp only [BitVec.toNat_ofNat]; lia
   have h13' : s.regs.r13.toBitVec + 4294967296#64 = keyN 0 (κ.d + 1) x.gen.toNat := by rw [h13]; exact Wn.keyN_deeper _ _
   generalize s.regs.rbp.toBitVec + 1#64 = B at hbpA ⊢
   have hbpl : B.toNat < satLbr := by rw [hbpA, hd]; exact hd1
   have hA' : (BitVec.setWidth 64 (c.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat = b := GoP.kid_val hU ha32
   generalize BitVec.setWidth 64 (c.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32) = A at hA' ⊢
   have hAl : A.toNat < c.img.us.length := by
-    have := (MkApp.kid_facts2 hc.ok (by rw [hea]; rfl)).2.1; omega
+    have := (MkApp.kid_facts2 hc.ok (by rw [hea]; rfl)).2.1; lia
   obtain ⟨va, hva1, -⟩ := node_at hc.ok hea
   have hnA : c.st.node? A.toNat = some (.e va) := by rw [hA']; exact node?_of_viewE hva1
   have heaA : c.st.decodeE A.toNat = some ea := by rw [hA']; exact hea

@@ -16,7 +16,7 @@ open ConLeche ConLeche.Expr ConLecheX86.Names
 /-- The variables `D` higher. -/
 def up (D i : Nat) : Nat := D + i
 
-theorem up_apart (D : Nat) (P : Nat → Prop) : Apart (up D) P := fun _ _ h => by unfold up at h; omega
+theorem up_apart (D : Nat) (P : Nat → Prop) : Apart (up D) P := fun _ _ h => by unfold up at h; lia
 
 theorem wscoped_up {D : Nat} : ∀ {e : Expr} {d : Nat}, WScoped d e → WScoped (D + d) (ren (up D) e) := by
   intro e
@@ -24,7 +24,7 @@ theorem wscoped_up {D : Nat} : ∀ {e : Expr} {d : Nat}, WScoped d e → WScoped
   | fvar idx ty ih =>
     intro d h
     simp only [WScoped, ren, up] at h ⊢
-    exact ⟨by omega, ih h.2⟩
+    exact ⟨by lia, ih h.2⟩
   | app f a ihf iha => intro d h; simp only [WScoped, ren] at h ⊢; exact ⟨ihf h.1, iha h.2⟩
   | lam f a ihf iha => intro d h; simp only [WScoped, ren] at h ⊢; exact ⟨ihf h.1, iha h.2⟩
   | forallE f a ihf iha => intro d h; simp only [WScoped, ren] at h ⊢; exact ⟨ihf h.1, iha h.2⟩
@@ -126,8 +126,8 @@ theorem projGuardRowsGo_depth : ∀ (k d : Nat) {e : Expr} {rows : List (Nat × 
           intro p hp
           rcases List.mem_cons.1 hp with rfl | hp
           · exact Nat.le_add_right _ _
-          · have := ih (d + 1) hr p hp; omega
-      · intro p hp; have := ih (d + 1) h p hp; omega
+          · have := ih (d + 1) hr p hp; lia
+      · intro p hp; have := ih (d + 1) h p hp; lia
     | _ => simp [projGuardRowsGo] at h
 
 theorem guardRowsFrom_depth {D nP idx : Nat} {cty : Expr} {rows : List (Nat × Expr)} (h : guardRowsFrom D nP idx cty = some rows) :

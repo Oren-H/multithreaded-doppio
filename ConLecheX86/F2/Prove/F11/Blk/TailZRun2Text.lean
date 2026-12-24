@@ -215,7 +215,7 @@ theorem zExit4Flags {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_read_bloc
       { g with hdr := g.hdr.set 2 (halves elim sv) }) u.dmem)
     (hpost : ∀ st, Tgt T nd a R ra t st → post st) :
     Runs (Kraken.Labels.label! "ib_read_block__flags") u post :=
-  have h2 : 2 < g.hdr.length := by rw [hfx.hdr.len]; omega
+  have h2 : 2 < g.hdr.length := by rw [hfx.hdr.len]; lia
   have hsvlt : sv < 2 ^ 32 := by rw [← hsort]; exact (hi32 g.hdr 2).isLt
   (flags_runs T hk
     (zPflags T nd (zFxHdrW T nd (zFxScratch T nd hfx hsp hbx h14 h15 hdf hkept) (halves elim sv))

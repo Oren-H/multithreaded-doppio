@@ -24,7 +24,7 @@ def irTailNoLlq (S : BitVec 64) (k : KeptW) : SepProp :=
   ((S + 3840#64) ↦₆₄ k.irK48) ∗ ConLecheX86.F2.Prove.Kept.MemoTable.tblCells S k.mem ∗
     ((S + 640#64) ↦₆₄ k.mem.zmask) ∗ ConLecheX86.Hand.Kept.FrLpu.cells S k.mem.fr.lpu ∗
     ConLecheX86.Hand.Kept.FrLx.cells S k.mem.fr.lx ∗ ConLecheX86.Hand.Kept.FrWsc.cells S k.mem.fr.wsc ∗
-    ConLecheX86.Hand.Kept.FrPwm.cells S k.mem.fr.pwm ∗ ConLecheX86.Hand.Kept.FrXs.cells S k.mem.fr.xs ∗ ConLecheX86.Hand.Kept.FrCtx.cells S k.mem.fr.ctx ∗ ConLecheX86.Hand.Kept.FrAsk.cells S k.mem.fr.ask ∗ ConLecheX86.Hand.Kept.FrHome.cells S k.mem.fr.home ∗ ConLecheX86.Hand.Kept.FrLater.cells S k.mem.fr.later
+    ConLecheX86.Hand.Kept.FrPwm.cells S k.mem.fr.pwm ∗ ConLecheX86.Hand.Kept.FrXs.cells S k.mem.fr.xs ∗ ConLecheX86.Hand.Kept.FrCtx.cells S k.mem.fr.ctx ∗ ConLecheX86.Hand.Kept.FrAsk.cells S k.mem.fr.ask ∗ ConLecheX86.Hand.Kept.FrHome.cells S k.mem.fr.home ∗ ConLecheX86.Hand.Kept.FrLater.cells S k.mem.fr.later ∗ ((S + 3888#64) ↦₃₂ k.mem.fr.len)
 
 /-- The LLQ tenant's cells are the table's words at `llqBase S`. -/
 theorem llq_cells_eq (S : BitVec 64) (f : ConLecheX86.Hand.Kept.FrLlq.Img) :

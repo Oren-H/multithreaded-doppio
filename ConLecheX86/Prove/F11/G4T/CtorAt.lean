@@ -69,7 +69,7 @@ theorem ct_list_lt {ws : List (BitVec 64)} {lim p : Nat} {ks : List Handle} (h :
     (hl : lim ≤ ws.length) : p < ws.length := by
   have h1 := h.1
   unfold listWords at h1
-  omega
+  lia
 
 omit [XHost] in
 /-- The list's count, as `movl 0(A)` zero-extends it: the low half of its first word. -/

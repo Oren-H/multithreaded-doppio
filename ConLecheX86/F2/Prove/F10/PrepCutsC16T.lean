@@ -55,20 +55,20 @@ theorem r_entryT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : 
   xrun hk
   all_goals try (xend; exact prep_endT (Or.inr (Or.inr rfl)) h14 h15 hdf hkept (by give_mem hm))
   rename_i hn6 _ _
-  have hn6' := ult_ofNat_false (by omega) (by decide) hn6
-  have hn28' : x.d.n ≤ 2 ^ 28 := by omega
-  have ht30' : x.d.top ≤ 2 ^ 32 := by omega
+  have hn6' := ult_ofNat_false (by lia) (by decide) hn6
+  have hn28' : x.d.n ≤ 2 ^ 28 := by lia
+  have ht30' : x.d.top ≤ 2 ^ 32 := by lia
   have e8 : s.regs.rsp.toBitVec - 40#64 - 8#64 - BitVec.ofNat 64 dh =
       s.regs.rsp.toBitVec - BitVec.ofNat 64 (dh + 48) := by
-    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dh = D; bv_omega
+    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dh = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   xcut (.aRec (zero5 x.o.cells))
   · refine ⟨⟨?_, ?_, h14, h15, hdf, hkept, ?_, ?_, ⟨hok, hds, hpre5, hkeys, hkf, hcap, hneeds⟩,
       ⟨hsa, hda, hoa, hha⟩, hn6', hn28', ht30', hdh⟩, ⟨rfl, rfl, rfl, rfl, rfl⟩, by decide, hn6',
       ⟨zero5_length _, zero5_drop _⟩, ?_⟩
     · show t.regs.rsp.toBitVec = s.regs.rsp.toBitVec - 40#64 + 40#64
-      rw [← hsp]; bv_omega
+      rw [← hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     · show (s.regs.rsp.toBitVec - 40#64).toNat % 16 = 0
-      bv_omega
+      ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     · show RdOK (s.regs.rsp.toBitVec - 40#64 - 8#64 - BitVec.ofNat 64 dh) (dh + 56)
       rw [e8]; exact hsr
     · show WrOK (s.regs.rsp.toBitVec - 40#64 - 8#64 - BitVec.ofNat 64 dh) (dh + 56)
@@ -79,7 +79,7 @@ theorem r_entryT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : 
       rw [Nat.sub_self, pickAt_zero]
   · simp only [fr, body, StoreCells2, DeclCells, OrderCells, zero5]
     rw [← hbx, ← hbp, ← h12, ← h13]
-    rw [grantPad _ _ (by omega)] at hm
+    rw [grantPad _ _ (by lia)] at hm
     xnorm_at hm
     xnormt
     xsep hm

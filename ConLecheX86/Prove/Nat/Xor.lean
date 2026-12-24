@@ -85,8 +85,8 @@ theorem strip_result (op : BitVec 64 → BitVec 64 → BitVec 64) (f : Bool → 
     (opLoop op A B n ++ o.drop n).drop n = o.drop n := by
   have hl := opLoop_length op A B n
   have hlen : (opLoop op A B n ++ o.drop n).length = o.length := by
-    rw [List.length_append, List.length_drop, hl]; omega
-  obtain ⟨hv, hc⟩ := strip_exit (opLoop op A B n ++ o.drop n) hrn (by omega) hz htop
+    rw [List.length_append, List.length_drop, hl]; lia
+  obtain ⟨hv, hc⟩ := strip_exit (opLoop op A B n ++ o.drop n) hrn (by lia) hz htop
   refine ⟨hlen, ?_, hc, List.drop_left' hl⟩
   rw [hv, List.take_left' hl, opLoop_value op f hf hop]
 
@@ -120,8 +120,8 @@ theorem words_splitTop (a j : BitVec 64) (ws : List (BitVec 64)) (h0 : 0 < j.toN
       (a ↦₆₄* ws.take (j.toNat - 1)) ∗ ((a + j * 8#64 - 8#64) ↦₆₄ ws.getD (j.toNat - 1) 0#64) ∗
         ((a + j * 8#64) ↦₆₄* ws.drop j.toNat) := by
   have hj1 : (j - 1#64).toNat = j.toNat - 1 := by
-    rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have h := ConLecheX86.WordArrays.words_splitB a (j - 1#64) ws (by omega)
+    rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have h := ConLecheX86.WordArrays.words_splitB a (j - 1#64) ws (by lia)
   have e1 : a + (j - 1#64) * 8#64 = a + j * 8#64 - 8#64 := by
     rw [BitVec.mul_comm (j - 1#64), BitVec.mul_sub, BitVec.mul_one, BitVec.mul_comm 8#64 j,
       BitVec.sub_eq_add_neg, BitVec.sub_eq_add_neg, BitVec.add_assoc]
@@ -149,7 +149,7 @@ theorem result_strip (x : Args) (r : BitVec 64) (hrn : r.toNat ≤ x.n) (hno : x
   obtain ⟨hlen, hv, hc, hd⟩ := strip_result xorW bne rfl xorW_toNat x.a x.b x.o x.n r.toNat hrn hno hz htop
   unfold XorResult
   refine ⟨hlen, ?_⟩
-  rw [ite_eq_right_of_eq_false _ _ (eq_false (by unfold Args.n at hno; omega))]
+  rw [ite_eq_right_of_eq_false _ _ (eq_false (by unfold Args.n at hno; lia))]
   refine ⟨hrn, ?_, hc, hd⟩
   rw [Args.W, hv, natOfWords_take_of_le _ (show x.a.length ≤ x.n from Nat.le_max_left _ _),
     natOfWords_take_of_le _ (show x.b.length ≤ x.n from Nat.le_max_right _ _)]
@@ -165,7 +165,7 @@ def Args.pB (x : Args) (sw : Bool) : BitVec 64 := if sw then x.pa else x.pb
 
 theorem max_sw (x : Args) (sw : Bool) (h : (x.B sw).length ≤ (x.A sw).length) :
     max x.a.length x.b.length = (x.A sw).length := by
-  cases sw <;> simp only [Args.A, Args.B, Bool.false_eq_true, ↓reduceIte] at h ⊢ <;> omega
+  cases sw <;> simp only [Args.A, Args.B, Bool.false_eq_true, ↓reduceIte] at h ⊢ <;> lia
 
 theorem xorLoop_sw (x : Args) (sw : Bool) (n : Nat) :
     opLoop xorW (x.A sw) (x.B sw) n = opLoop xorW x.a x.b n := by
@@ -195,7 +195,7 @@ theorem xor_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData} (o' :
       (((x.pa ↦₆₄ᵣ* x.a) ∗ (x.pb ↦₆₄ᵣ* x.b) ∗ (x.po ↦₆₄* o')) ∗ R)) :
     natXorC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [natXorC, BitVec.sub_zero]
   refine SepProp.Satisfies.mono ?_ hm
   refine SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.sepConj_mono (SepProp.entails_refl _) ?_)

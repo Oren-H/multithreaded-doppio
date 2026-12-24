@@ -29,10 +29,10 @@ theorem entry_of_node {st : Store} {h : Handle} {v : Node} (hv : st.node? h = so
 /-! ## Word counts -/
 
 theorem words_e (v : NodeE) : 3 ≤ (Node.e v).words := by
-  cases v <;> simp only [Node.words] <;> (try split) <;> omega
+  cases v <;> simp only [Node.words] <;> (try split) <;> lia
 
 theorem words_n (v : NodeN) : 3 ≤ (Node.n v).words := by
-  cases v <;> simp only [Node.words] <;> omega
+  cases v <;> simp only [Node.words] <;> lia
 
 /-! ## Bit 11 after bit 10 is cleared -/
 
@@ -54,9 +54,9 @@ theorem NamesOK.res {st : Store} {fe : EnvV} (h : F7.NamesOK st fe) (r : HSet) :
 /-! ## The kept tables besides T8 / T9 -/
 
 theorem XRel.congr {s s' : RState} {t : XImg} (hr : XRel s t) (hx : s'.xrec = s.xrec) (hl : s'.xLog = s.xLog)
-    (hq : s'.xRecLim = s.xRecLim := by first | rfl | assumption) :
-    XRel s' t := by
-  refine ⟨hr.ok, hr.inv, ?_, ?_, hr.top, ?_, ?_, ?_, ?_⟩
+    (hq : s'.xRecLim = s.xRecLim := by first | rfl | assumption) (h2 : s'.xrec2 = s.xrec2 := by first | rfl | assumption)
+    (h3 : s'.x2Off = s.x2Off := by first | rfl | assumption) : XRel s' t := by
+  refine ⟨hr.ok, hr.inv, ?_, ?_, hr.top, ?_, ?_, ?_, ?_, by rw [h2]; exact hr.two, hr.twoNe, hr.off.trans h3.symm⟩
   · rw [hl]; exact hr.lg
   · rw [hl]; exact hr.limit
   · rw [hq]; exact hr.rlim
@@ -68,8 +68,8 @@ theorem PairRel.congr {s s' : RState} {p : PairImg} {h : ConLecheX86.F2.Prove.Ke
     (h3 : s'.pairLog = s.pairLog) : PairRel s' p h := ConLecheX86.Prove.Kept.PairRel.congr hr h1 h2 h3
 
 theorem SideRel.congr {s s' : RState} {r q : DImg} (hr : View.SideRel s r q) (h1 : s'.sideLog = s.sideLog)
-    (h2 : s'.ruleC = s.ruleC) (h3 : s'.leqvC = s.leqvC) : View.SideRel s' r q := by
-  refine ⟨by rw [h1]; exact hr.rlg, by rw [h1]; exact hr.qlg, hr.rshape, hr.qshape, fun i => ?_, fun i => ?_⟩
+    (h2 : s'.ruleC = s.ruleC) (h3 : s'.leqvC = s.leqvC) (h4 : s'.spareC = s.spareC := by rfl) : View.SideRel s' r q := by
+  refine ⟨by rw [h1]; exact hr.rlg, by rw [h1]; exact hr.qlg, hr.rshape, hr.qshape, fun i => ?_, fun i => ?_, hr.spare.1, fun i hi => by rw [h4]; exact hr.spare.2 i hi⟩
   · rw [h2]; exact hr.rule i
   · rw [h3]; exact hr.leqv i
 
@@ -115,7 +115,7 @@ theorem cvPutS_live (s : RState) (k v : Handle) :
 theorem constTy_filter_none {o : Option Handle} (h : ∀ v, o = some v → v ≤ 1) : (o.filter fun i => decide (1 < i)) = none := by
   cases o with
   | none => rfl
-  | some v => exact Option.filter_some_neg (by have := h v rfl; simp; omega)
+  | some v => exact Option.filter_some_neg (by have := h v rfl; simp; lia)
 
 theorem constTyAtFH_hit {fe : EnvV} {compute : Handle → RM Handle} {k v : Handle} {σ : RState}
     (h : σ.constTy.get? k = some v) (h1 : 1 < v) : constTyAtFH fe compute k σ = .ok (v, σ) := by

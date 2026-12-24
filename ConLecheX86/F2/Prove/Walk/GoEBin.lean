@@ -46,8 +46,8 @@ theorem r_bin {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_ins
     id hargs
   simp only [MachineData.noMem] at hdi32 hdec hbpE hcut hrsp hsa hva
   have hc0 : GoM.StOK x t.regs.r14.toBitVec (GoM.St.init x) := StOK.initE hargs hva
-  have hdd48 : 48 + dm ≤ dd := by have := hrsp hg; omega
-  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have hdd48 : 48 + dm ≤ dd := by have := hrsp hg; lia
+  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by lia
   have hbpE' : s.regs.rbp.toBitVec.toNat = satLbr := by rw [hbp]; exact hbpE
   obtain ⟨hth, hbh, ⟨et, hkid⟩, ⟨eb, heb⟩⟩ := GoM.kids_bin hdec hv
   have hdlE : ¬ t.regs.rbp.toBitVec.toNat < satLbr := by rw [hbpE]; exact Nat.lt_irrefl _
@@ -55,7 +55,7 @@ theorem r_bin {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_ins
   rw [hv] at hv'
   cases hv'
   have hkid32 : ty < 2 ^ 32 := handle_lt32 hc0.ok.wf hkid
-  obtain ⟨hkv, hkl⟩ := kid_unit hok hc0 (j := 1) hv (by rw [bin_three]; omega) (bin_units hfl).1 hkid32
+  obtain ⟨hkv, hkl⟩ := kid_unit hok hc0 (j := 1) hv (by rw [bin_three]; lia) (bin_units hfl).1 hkid32
   have hbxB : s.regs.rbx.toBitVec = t.regs.rdi.toBitVec := by rw [hbx]
   rw [← hbxB] at hkv hkl
   have hfw := (MkApp.kid_facts2 hc0.ok (show (x.st.decodeE ty).isSome from by rw [hkid]; rfl)).2.1
@@ -65,7 +65,7 @@ theorem r_bin {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_ins
   have hB := hsac.arena
   try simp only [GoM.St.init] at hkv hkl hfw
   have hfw' : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rbx.toBitVec.toNat + 1) 0#32)).toNat <
-      x.img.us.length := by rw [hkv]; have := hc0.grow.len; omega
+      x.img.us.length := by rw [hkv]; have := hc0.grow.len; lia
   simp only [GoM.frame5, GoM.cellsAt, GoM.St.init, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
   rw [← h14, ← h15, ← hsp]
   xrun hk
@@ -92,11 +92,11 @@ theorem r_bin {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_ins
       (F := t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec ∗ (t.regs.rsp.toBitVec - 8#64) ↦₆₄ GoM.keyOf x t ∗
         (t.regs.rsp.toBitVec - 16#64) ↦₆₄ GoM.slotAddr x t ∗ (t.regs.rsp.toBitVec - 24#64) ↦₆₄ t.regs.rbx.toBitVec ∗
         (t.regs.rsp.toBitVec - 32#64) ↦₆₄ t.regs.rbp.toBitVec ∗ s.regs.rsp.toBitVec ↦₆₄ t.regs.r12.toBitVec ∗ R)
-      ih (by xtgt) (by omega) hdd ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_
+      ih (by xtgt) (by lia) hdd ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_
     · simp only [GoM.cellsAtW, GoM.St.init, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
       xent
     · show s.regs.rsp.toBitVec.toNat % 16 = 0
-      rw [hsp]; bv_omega
+      rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     · refine GoM.kid_argsEE hargs hc0 (hc0.noLPE hargs hv (GoM.kid_binL lam ty b) hkid hkid) ?_ ?_ ?_ ?_ ?_ (by exact h13)
       · show (BitVec.setWidth 64 (x.img.us.getD (s.regs.rbx.toBitVec.toNat + 1) 0#32)).toNat < 2 ^ 32
         rw [hkv]; exact hkid32
@@ -109,9 +109,9 @@ theorem r_bin {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_ins
           (s.regs.rsp.toBitVec - 8).toNat + 48 + dm ≤ dd - 48 + x.lim.toNat
         have := hrsp hg
         rw [hsp]
-        bv_omega
+        ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     · exact GoM.kid_accE (dd := dd) hacc hc0 h14 h15
-    · exact GoM.stack_kid hstk (j := 48) (by omega) hdd (by rw [hsp]; bv_omega)
+    · exact GoM.stack_kid hstk (j := 48) (by lia) hdd (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
     · intro ra' a' s' h1 h2 h3 h4 h5 hm'
       subst h1
       exact Runs.done (Or.inl (GoM.go_exh (dm := dm) (h2.trans h14) (h3.trans h15) h4 (GoM.Kept.trans' hkept h5)
@@ -124,7 +124,7 @@ theorem r_bin {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_ins
         (by rw [← h14]; exact hva') hgr hwl' hm' hsl'
       have hr32 : s2.regs.rax.toBitVec.toNat < 2 ^ 32 := handle_lt32 hok'.wf hE'
       have hrax : (BitVec.setWidth 64 (BitVec.setWidth 32 s2.regs.rax.toBitVec)).toNat = s2.regs.rax.toBitVec.toNat := by
-        simp only [BitVec.toNat_setWidth]; omega
+        simp only [BitVec.toNat_setWidth]; lia
       xrun hk
       xcut (.binT lam b ⟨st', img', vi', gen', ws'⟩ s2.regs.rax.toBitVec.toNat)
       · exact ⟨⟨⟨hsp, h13, h14, h15, rfl, hkept⟩, hg, hbx, hbp⟩, hrax, ⟨ty, hv⟩, fun r st3 hm3 => go_bin_edge hv hth hbh hdlE hen hm3,

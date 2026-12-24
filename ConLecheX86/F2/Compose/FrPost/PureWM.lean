@@ -77,7 +77,7 @@ def wEntryM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (W : BitVec 64) (img : 
   env := envEntryM M W
   kept := ConLecheX86.F2.Prove.View.EntryCellsM.keptEntry M W (initAt M st inl).xLog (initAt M st inl).pairLog
     (initAt M st inl).sideLog (ConLecheX86.F2.Prove.F0.LayoutM.lgT1M M inl) (ConLecheX86.F2.Prove.F0.LayoutM.lgT2M M inl)
-    bt bf lsp l li mi
+    bt bf lsp l li mi (ConLecheX86.Hand.Prove.F0.X2Words.xmapWordM M inl)
   hs := hs
 
 /-! ## The whole image's access facts at the entry, over the map -/

@@ -132,7 +132,7 @@ theorem ovl_lt {fe : EnvV} {x : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)} 
   have h1 := hrep.2.2.1.1.ovl_len
   have h2 := hrep.2.2.1.1.n_le
   unfold COVL at h2
-  omega
+  lia
 
 /-- **The knot cells with the word `S_OVL_N` first, its value the view's overlay count** (`S = r`: the cells' base
 and the value of `r14` the load names). -/
@@ -148,7 +148,7 @@ end
 theorem ovl_acc [XHost] {V : ConLecheX86.F2.Prove.F7.KView} {S B r : BitVec 64} {x : KImg V} (hacc : KAcc V S B x) (h : S = r) :
     RdOK (r + 536#64) 8 := by
   subst h
-  exact (RdOK.of_wr hacc.1.1).sub 536 8 (by omega)
+  exact (RdOK.of_wr hacc.1.1).sub 536 8 (by lia)
 
 /-! ## At the tier `tierE W K I hI hN` (the cut table's form `T.V`) -/
 

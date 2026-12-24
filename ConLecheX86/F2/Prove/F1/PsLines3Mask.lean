@@ -23,24 +23,24 @@ theorem lm_exm_rd (hS : S = q.ids.ex.base) (hl : q.ids.exm.length = q.ids.xl ∧
     X86WP.MemRd (Satisfies (LoopMem dc x R ra t q g r)) (S + idx * 4#64 - 536868800#64) .W32 (q.ids.exm.getD idx.toNat 0#32) := by
   subst hS
   have h := ConLecheX86.Prove.Store.MemRd.of_words32_in (P := LoopMem dc x R ra t q g r) (a := xmB q.ids.ex.base) (vs := q.ids.exm)
-    (by dsimp only [LoopMem, PCells, IdCells, MaskCells, toW]; xent) (xm_at q.ids.ex.base (idx := idx) (by omega)) (by omega) (by omega)
-  rwa [show 4 * idx.toNat / 4 = idx.toNat by omega] at h
+    (by dsimp only [LoopMem, PCells, IdCells, MaskCells, toW]; xent) (xm_at q.ids.ex.base (idx := idx) (by lia)) (by lia) (by lia)
+  rwa [show 4 * idx.toNat / 4 = idx.toNat by lia] at h
 
 /-- **The load of the mask of the expression before.** -/
 theorem lm_exm_rdp (hS : S = q.ids.ex.base) (hl : q.ids.exm.length = q.ids.xl ∧ q.ids.xl ≤ 2 ^ 28) (h0 : 0 < idx.toNat) (hi : idx.toNat ≤ q.ids.xl) :
     X86WP.MemRd (Satisfies (LoopMem dc x R ra t q g r)) (S + idx * 4#64 - 536868804#64) .W32 (q.ids.exm.getD (idx.toNat - 1) 0#32) := by
   subst hS
   have h := ConLecheX86.Prove.Store.MemRd.of_words32_in (P := LoopMem dc x R ra t q g r) (a := xmB q.ids.ex.base) (vs := q.ids.exm)
-    (by dsimp only [LoopMem, PCells, IdCells, MaskCells, toW]; xent) (xm_prev_at q.ids.ex.base (idx := idx) h0 (by omega)) (by omega) (by omega)
-  rwa [show 4 * (idx.toNat - 1) / 4 = idx.toNat - 1 by omega] at h
+    (by dsimp only [LoopMem, PCells, IdCells, MaskCells, toW]; xent) (xm_prev_at q.ids.ex.base (idx := idx) h0 (by lia)) (by lia) (by lia)
+  rwa [show 4 * (idx.toNat - 1) / 4 = idx.toNat - 1 by lia] at h
 
 /-- **The store of an expression's mask.** -/
 theorem lm_exm_wr (hS : S = q.ids.ex.base) (hl : q.ids.exm.length = q.ids.xl ∧ q.ids.xl ≤ 2 ^ 28) (hi : idx.toNat < q.ids.xl) (v : BitVec 32) :
     X86WP.MemWr (Satisfies (LoopMem dc x R ra t q g r)) (S + idx * 4#64 - 536868800#64) .W32 v (Satisfies (LoopMem dc x R ra t (q.ahead idx.toNat v) g r)) := by
   subst hS
   have h := ConLecheX86.Prove.Store.MemWr.of_words32_in (v := v) (P := LoopMem dc x R ra t q g r) (a := xmB q.ids.ex.base) (vs := q.ids.exm)
-    (by dsimp only [LoopMem, PCells, IdCells, MaskCells, toW]; xent) (xm_at q.ids.ex.base (idx := idx) (by omega)) (by omega) (by omega)
-  rw [show 4 * idx.toNat / 4 = idx.toNat by omega] at h
+    (by dsimp only [LoopMem, PCells, IdCells, MaskCells, toW]; xent) (xm_at q.ids.ex.base (idx := idx) (by lia)) (by lia) (by lia)
+  rw [show 4 * idx.toNat / 4 = idx.toNat by lia] at h
   refine X86WP.Heap.MemWr.weaken h fun m hm => ?_
   dsimp only [LoopMem, PCells, IdCells, MaskCells, toW, PImg.ahead]
   xsep hm
@@ -72,27 +72,27 @@ variable {dc : Nat} {x : LsArgs V (withTab W)} {R : SepProp} {ra : Int64} {t : M
 
 omit [XHost] in
 theorem ofNat_idx (hr : idx = BitVec.ofNat 64 v) (hv : v ≤ 2 ^ 28) : idx.toNat = v := by
-  rw [hr, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+  rw [hr, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
 
 /-- The mask of the expression `v`. -/
 theorem lp_exm (hS : S = q.ids.ex.base) (hl : q.ids.exm.length = q.ids.xl ∧ q.ids.xl ≤ 2 ^ 28) (hr : idx = BitVec.ofNat 64 v) (hv : v < q.ids.xl) :
     X86WP.MemRd (Satisfies (LoopMem dc x R ra t q g r)) (S + idx * 4#64 - 536868800#64) .W32 (q.ids.exm.getD v 0#32) := by
   have e := ofNat_idx hr (Nat.le_trans (Nat.le_of_lt hv) hl.2)
-  have h := lm_exm_rd (dc := dc) (x := x) (R := R) (ra := ra) (t := t) (q := q) (g := g) (r := r) (idx := idx) hS hl (by omega)
+  have h := lm_exm_rd (dc := dc) (x := x) (R := R) (ra := ra) (t := t) (q := q) (g := g) (r := r) (idx := idx) hS hl (by lia)
   rwa [e] at h
 
 /-- The mask of the expression before `v`. -/
 theorem lp_exmp (hS : S = q.ids.ex.base) (hl : q.ids.exm.length = q.ids.xl ∧ q.ids.xl ≤ 2 ^ 28) (hr : idx = BitVec.ofNat 64 v) (h0 : 0 < v) (hv : v ≤ q.ids.xl) :
     X86WP.MemRd (Satisfies (LoopMem dc x R ra t q g r)) (S + idx * 4#64 - 536868804#64) .W32 (q.ids.exm.getD (v - 1) 0#32) := by
   have e := ofNat_idx hr (Nat.le_trans hv hl.2)
-  have h := lm_exm_rdp (dc := dc) (x := x) (R := R) (ra := ra) (t := t) (q := q) (g := g) (r := r) (idx := idx) hS hl (by omega) (by omega)
+  have h := lm_exm_rdp (dc := dc) (x := x) (R := R) (ra := ra) (t := t) (q := q) (g := g) (r := r) (idx := idx) hS hl (by lia) (by lia)
   rwa [e] at h
 
 /-- The mask of the expression `v` is written. -/
 theorem lp_exm_wr (hS : S = q.ids.ex.base) (hl : q.ids.exm.length = q.ids.xl ∧ q.ids.xl ≤ 2 ^ 28) (hr : idx = BitVec.ofNat 64 v) (hv : v < q.ids.xl) (m : BitVec 32) :
     X86WP.MemWr (Satisfies (LoopMem dc x R ra t q g r)) (S + idx * 4#64 - 536868800#64) .W32 m (Satisfies (LoopMem dc x R ra t (q.ahead v m) g r)) := by
   have e := ofNat_idx hr (Nat.le_trans (Nat.le_of_lt hv) hl.2)
-  have h := lm_exm_wr (dc := dc) (x := x) (R := R) (ra := ra) (t := t) (q := q) (g := g) (r := r) (idx := idx) hS hl (by omega) m
+  have h := lm_exm_wr (dc := dc) (x := x) (R := R) (ra := ra) (t := t) (q := q) (g := g) (r := r) (idx := idx) hS hl (by lia) m
   rwa [e] at h
 
 theorem lp_exmok (h : WrOK (xmB b) (4 * xl)) (hS : S = b) (hl : A ∧ xl ≤ 2 ^ 28) (hr : idx = BitVec.ofNat 64 v) (hv : v < xl) :

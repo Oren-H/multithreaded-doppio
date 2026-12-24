@@ -188,9 +188,10 @@ theorem KRel.grow {L2 : Lim2} {s s' : RState} {us us' : List (BitVec 32)}
     (hnew : ∀ h, ConLecheX86.Prove.Kept.IsE s'.store h → ¬ ConLecheX86.Prove.Kept.IsE s.store h →
       s'.store.smallAt h = false → us'.getD (h + 4) 0#32 = 0#32 ∧ us'.getD (h + 5) 0#32 = 0#32)
     (hxr : s'.xRecLim = s.xRecLim := by first | rfl | assumption)
-    (ho : s'.opened = s.opened := by first | rfl | assumption) (hg : s'.lgen = s.lgen := by first | rfl | assumption) :
+    (ho : s'.opened = s.opened := by first | rfl | assumption) (hg : s'.lgen = s.lgen := by first | rfl | assumption)
+    (hx2 : s'.xrec2 = s.xrec2 := by first | rfl | assumption) (ho2 : s'.x2Off = s.x2Off := by first | rfl | assumption) :
     ConLecheX86.F2.Prove.Kept.KRel L2 s' us' t1m t2m t p hh :=
-  ⟨T12Rel.grow hr.t12 h1 h2 hc1 hc2 hext hold hnew ho, ConLecheX86.Prove.Kept.XRel.congr hr.x hx hxl hxr,
+  ⟨T12Rel.grow hr.t12 h1 h2 hc1 hc2 hext hold hnew ho, ConLecheX86.Prove.Kept.XRel.congr hr.x hx hxl hxr hx2 ho2,
     ConLecheX86.Prove.Kept.PairRel.congr hr.pair hp hg hpl⟩
 
 end ConLecheX86.F2.Prove.Kept

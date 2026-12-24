@@ -92,7 +92,7 @@ theorem cg_false {i : Nat} (hQ : i < d.Q.length) (hp : i < d.ps.length) {c c' : 
 theorem cg_stop {i : Nat} (hm : min d.Q.length d.ps.length ≤ i) {c : C.CS} :
     rCg C d i c = aCg C d true c := by
   have h1 : teleGuardsHF2 C d.V d.fl d.s (d.Q.drop i) (d.ps.drop i) c = .ok (true, c) := by
-    rcases (by omega : d.Q.length ≤ i ∨ d.ps.length ≤ i) with h | h
+    rcases (by lia : d.Q.length ≤ i ∨ d.ps.length ≤ i) with h | h
     · rw [List.drop_eq_nil_of_le h]; rfl
     · rw [List.drop_eq_nil_of_le h]
       cases d.Q.drop i <;> rfl
@@ -159,14 +159,14 @@ theorem cc_stop {i : Nat} (h : i = min d.Q.length d.ps.length) {c : C.CS} :
     rCc C d i c = .ok (decide (d.Q.length = d.ps.length), c) := by
   unfold rCc
   rcases Nat.lt_trichotomy d.Q.length d.ps.length with h1 | h1 | h1
-  · rw [List.drop_eq_nil_of_le (by omega : d.Q.length ≤ i),
-      List.drop_eq_getElem_cons (by omega : i < d.ps.length), decide_eq_false (by omega)]
+  · rw [List.drop_eq_nil_of_le (by lia : d.Q.length ≤ i),
+      List.drop_eq_getElem_cons (by lia : i < d.ps.length), decide_eq_false (by lia)]
     rfl
-  · rw [List.drop_eq_nil_of_le (by omega : d.Q.length ≤ i), List.drop_eq_nil_of_le (by omega : d.ps.length ≤ i),
+  · rw [List.drop_eq_nil_of_le (by lia : d.Q.length ≤ i), List.drop_eq_nil_of_le (by lia : d.ps.length ≤ i),
       decide_eq_true h1]
     rfl
-  · rw [List.drop_eq_nil_of_le (by omega : d.ps.length ≤ i),
-      List.drop_eq_getElem_cons (by omega : i < d.Q.length), decide_eq_false (by omega)]
+  · rw [List.drop_eq_nil_of_le (by lia : d.ps.length ≤ i),
+      List.drop_eq_getElem_cons (by lia : i < d.Q.length), decide_eq_false (by lia)]
     rfl
 
 end

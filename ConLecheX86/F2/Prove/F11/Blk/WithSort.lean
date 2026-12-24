@@ -83,7 +83,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd na nz nq : Nat) (hna : 32 +
   obtain ⟨h14, h15, ⟨⟨hdi, hshape, hlive⟩, hsi, hsdec, hs32⟩, hrep, hφ, hlim, hneed, hroom⟩ := id hargs
   obtain ⟨hka, hra, ⟨hroa, hba⟩, harea⟩ := id hacc
   have hneed' : a.lo.toNat + nd ≤ s.regs.rsp.toBitVec.toNat := hneed
-  have h24 : a.lo.toNat + 24 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have h24 : a.lo.toNat + 24 ≤ s.regs.rsp.toBitVec.toNat := by lia
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 24) h24
   simp only [wsC, Drv.withSortIC]
   delta ibC MachineData.noMem
@@ -92,10 +92,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd na nz nq : Nat) (hna : 32 +
   xrun hk
   have hr24 : (s.regs.rsp.toBitVec - 24#64).toNat = s.regs.rsp.toBitVec.toNat - 24 := by
     have := s.regs.rsp.toBitVec.isLt
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have harea1 : StackArea a.lo (s.regs.rsp.toBitVec - 24#64 - 8#64) := by
-    have := harea.below (n := 32) (by omega)
-    rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 32 = s.regs.rsp.toBitVec - 24#64 - 8#64 by bv_omega] at this
+    have := harea.below (n := 32) (by lia)
+    rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 32 = s.regs.rsp.toBitVec - 24#64 - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
   refine F2.Prove.F11.wpS_callIE _ (F := ?F1) (by xtgt) hA (⟨a.S, a.B, a.fe, a.x, a.σ, a.φ, a.lo, a.lim, a.rb, a.rt, a.rl, ⟨72⟩⟩ : IArgs T G2.AlA)
 
     ?hmem ?h14 ?h15 ?hregs ?hxargs ?hrep ?htop ?hlo ?hneed ?hroom ?hacc
@@ -111,13 +111,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd na nz nq : Nat) (hna : 32 +
   case hrep => exact hrep
   case htop => exact hφ
   case hlo => exact hlim
-  case hneed => show a.lo.toNat + na + 8 ≤ (s.regs.rsp.toBitVec - 24#64).toNat; omega
+  case hneed => show a.lo.toNat + na + 8 ≤ (s.regs.rsp.toBitVec - 24#64).toNat; lia
   case hroom => exact hroom
   case hacc => exact hka
   case hracc => exact hra
   case hxacc => trivial
   case harea => exact harea1
-  case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; omega
+  case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; lia
   case hdf => first | rfl | exact hdf
   case hend =>
     intro ra' a' s' hg' hm'
@@ -171,7 +171,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd na nz nq : Nat) (hna : 32 +
       rw [hrax']
       have h2 : rt1.toNat ≤ a.rl.toNat := hroom1.le2
       have hr72 : rt1.toNat = a.rt.toNat + 72 := hrt1e
-      have := WrOK.sub hra.2.2.2 0 72 (by omega)
+      have := WrOK.sub hra.2.2.2 0 72 (by lia)
       simpa using this
     rw [← hdi, ← hrax'] at hmm1
     refine (?g : wpS _ _ _ (afterCall _ s1) (SepProp.Satisfies _)) mm hmm1
@@ -189,11 +189,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd na nz nq : Nat) (hna : 32 +
       case hn => exact Nat.le_trans hφ1 hφ
       case htop => exact Nat.le_trans hφ1 hφ
       case hlo => exact hlim
-      case hneed => show a.lo.toNat + nz + 8 ≤ (s.regs.rsp.toBitVec - 24#64).toNat; omega
+      case hneed => show a.lo.toNat + nz + 8 ≤ (s.regs.rsp.toBitVec - 24#64).toNat; lia
       case hacc => exact hka1
       case hxacc => trivial
       case harea => exact harea1
-      case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; omega
+      case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; lia
       case hdf => first | rfl | exact hdf
       case hend =>
         intro ra' a' s' hg' hm'
@@ -233,11 +233,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd na nz nq : Nat) (hna : 32 +
         case hn => exact Nat.le_trans hφ2 (Nat.le_trans hφ1 hφ)
         case htop => exact Nat.le_trans hφ2 (Nat.le_trans hφ1 hφ)
         case hlo => exact hlim
-        case hneed => show a.lo.toNat + nq + 8 ≤ (s.regs.rsp.toBitVec - 24#64).toNat; omega
+        case hneed => show a.lo.toNat + nq + 8 ≤ (s.regs.rsp.toBitVec - 24#64).toNat; lia
         case hacc => exact hka1.of_geom hgeo2
         case hxacc => trivial
         case harea => exact harea1
-        case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; omega
+        case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; lia
         case hdf => first | rfl | exact hdf
         case hend =>
           intro ra' a' s' hg' hm'
@@ -276,7 +276,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd na nz nq : Nat) (hna : 32 +
           · show m ⊨ _
             dsimp only
             rw [← hsp, frame3 h24]
-            have h0 : rt1.toNat - (a.rt.toNat + 72) = 0 := by omega
+            have h0 : rt1.toNat - (a.rt.toNat + 72) = 0 := by lia
             rw [h0, memRegion_zero]
             rw [hrax'] at hm
             have hm3 := Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right ( (ws_ro_give9 hdi hin))))))))))))))))))) hm
@@ -290,7 +290,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd na nz nq : Nat) (hna : 32 +
                    w4, w5, w6, w7, w8] (pure_intro ?_))
                 obtain ⟨l12, l2, l3, l4, l5, l6, l7⟩ := ws_hdr_facts w0 w1 w2 w3 w4 w5 w6 w7 w8
                   s.regs.rsi.toBitVec s3.regs.rax.toBitVec a.a.s c hsi hc
-                exact ⟨hrax', by omega, hin, hhdr, l12, l2, l3, l4, l5, l6, l7⟩)))))))) ?h
+                exact ⟨hrax', by lia, hin, hhdr, l12, l2, l3, l4, l5, l6, l7⟩)))))))) ?h
             case h =>
               simp only [pointsToWords64_cons, pointsToWords64_nil, BitVec.add_assoc, BitVec.reduceAdd, sepConj_emp]
               xsep hm3
@@ -304,7 +304,7 @@ theorem ws_meets_code {k : Nat} (hk : XInfixAt code k) (nd na nz nq : Nat) (hna 
     (hQ : (lvlEquivK T nq).Meets 0 (Kraken.Labels.label! "lvl_equiv")) :
     (wsC T nd).Meets 0 (Kraken.Labels.label! "ib_with_sort") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts T nd x R ra t).runs_label
     (fun | .entry => r_entry T hk nd na nz nq hna hnz hnq hA hZ hQ x R ra t)

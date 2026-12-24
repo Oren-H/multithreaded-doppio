@@ -419,7 +419,7 @@ theorem leaf_guard_meetsM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Con
     · show (y.σ.store.viewE? t.regs.rsi.toBitVec.toNat).isSome = true
       rw [show t.regs.rsi.toBitVec.toNat = y.a.b from hsi]; exact hlb
     · show y.lo.toNat + 32 ≤ y.lim.toNat
-      unfold cStackSlack at hslack; omega
+      unfold cStackSlack at hslack; lia
   ·
     show RdOK t.regs.r15.toBitVec (4 * y.x.img.us.length) ∧ RdOK (t.regs.r14.toBitVec + 56#64) 8 ∧
       WrOK (t.regs.r14.toBitVec + 532#64) 4 ∧ RdOK (t.regs.r14.toBitVec + 928#64) 8 ∧

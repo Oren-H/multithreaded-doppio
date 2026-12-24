@@ -30,8 +30,8 @@ theorem ldisp_arm {g : G W} {s q : MachineData} (h : Facts L hs K C wm n y t b M
   intro m hm
   refine Runs.done (Or.inr ⟨.arm true v g, by simp only [Cuts.addr, cuts_arm, hlb], ⟨⟨h.regs (.inr rfl) hr hdf, hv, rfl⟩, hm⟩, ?_⟩)
   show wmMeas _ _ .ldisp _ - 1 < wmMeas _ _ .ldisp _
-  have : 1 ≤ wmMeas g.σ.store g.φ .ldisp g.s := by unfold wmMeas; simp only [Lab.sub]; omega
-  omega
+  have : 1 ≤ wmMeas g.σ.store g.φ .ldisp g.s := by unfold wmMeas; simp only [Lab.sub]; lia
+  lia
 
 set_option maxHeartbeats 4000000 in
 /-- **The dispatch of a head with levels to come.** -/
@@ -45,7 +45,7 @@ theorem r_ldisp {k : Nat} (hk : XInfixAt code_wm_run k) (g : G W) : (cuts L hs K
     obtain ⟨⟨T, _, _, _, hd, _⟩, -⟩ := h.safe.at'
     exact live_of_dec (by rw [hd]; rfl)
   obtain ⟨-, h3, -, -, h32⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.App.live_facts h.rep.1 hl
-  have hbn : s.regs.rbx.toBitVec.toNat = g.s.t := by rw [hbx, BitVec.toNat_ofNat]; omega
+  have hbn : s.regs.rbx.toBitVec.toNat = g.s.t := by rw [hbx, BitVec.toNat_ofNat]; lia
   have hB : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := h15' ▸ h.acc.1.2.1
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.1 hl
   have ht : BitVec.setWidth 32 (BitVec.setWidth 8 (g.x.img.us.getD s.regs.rbx.toBitVec.toNat 0#32)) = BitVec.ofNat 32 (tagOf (.e v)) := by

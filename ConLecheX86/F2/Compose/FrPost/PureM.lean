@@ -72,17 +72,17 @@ theorem front_pureM (M : LMap) (O : Outer L2) {rd : Parse.LineReader} {room : Pa
   have hc : ord.getD i 0 < all.size := by
     rw [List.getD_eq_getElem?_getD]
     cases h : ord[i]? with
-    | none => rw [List.getElem?_eq_none_iff] at h; omega
+    | none => rw [List.getElem?_eq_none_iff] at h; lia
     | some c => exact hord c (List.mem_of_getElem? h)
   have h32 : ord.getD i 0 < 2 ^ 32 := by
     rw [List.getD_eq_getElem?_getD]
     cases h : ord[i]? with
-    | none => rw [List.getElem?_eq_none_iff] at h; omega
+    | none => rw [List.getElem?_eq_none_iff] at h; lia
     | some c => exact hord32 c (List.mem_of_getElem? h)
   have hget : (ord.map (BitVec.ofNat 32)).getD i 0#32 = BitVec.ofNat 32 (ord.getD i 0) := by
     rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_map]
     cases h : ord[i]? with
-    | none => rw [List.getElem?_eq_none_iff] at h; omega
+    | none => rw [List.getElem?_eq_none_iff] at h; lia
     | some c => simp
   have htoNat : ((ord.map (BitVec.ofNat 32)).getD i 0#32).toNat = ord.getD i 0 := by
     rw [hget]; simpa using Nat.mod_eq_of_lt h32

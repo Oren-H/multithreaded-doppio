@@ -57,7 +57,7 @@ theorem r_stop {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (run
   obtain ⟨T, T', V, X, hd, hsat, hlv, hgd, henv, -⟩ := h.safe.at'
   have hl : LiveE g.σ.store g.s.t := live_of_dec (by rw [hd]; rfl)
   obtain ⟨-, h3, -, -, h32⟩ := live_facts h.rep.1 hl
-  have hbn : s.regs.rbx.toBitVec.toNat = g.s.t := by rw [hbx, BitVec.toNat_ofNat]; omega
+  have hbn : s.regs.rbx.toBitVec.toNat = g.s.t := by rw [hbx, BitVec.toNat_ofNat]; lia
   obtain ⟨hal, hlo, harea⟩ := h.stk h.rsp (u := 0) (by decide)
   xrun hk
   refine wpS_callA (KView.withEnv W) (y := ⟨y.S, y.B, y.fe, g.x, g.σ, g.φ, y.e, y.lo, y.lim, ⟨⟨g.s.t, g.s.e, 0⟩, b, g.s.A, g.w.nt, 0⟩⟩)
@@ -67,11 +67,11 @@ theorem r_stop {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (run
     simp only [ArAt, Mem, HwC, HwR, h.rsp]
     xent
   · show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rbx.toBitVec)).toNat = g.s.t
-    rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hbn]; omega
+    rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hbn]; lia
   · show s.regs.r12.toBitVec = s.regs.rbp.toBitVec + _
     rw [h12, h.rbp]; rfl
   · show s.regs.rsp.toBitVec.toNat ≤ _
-    have := hni s.regs.rsp.toBitVec; omega
+    have := hni s.regs.rsp.toBitVec; lia
   · intro s' v A1 nt1 σ1 x1 φ1 hrun hres hrep1 hgeo1 hext1 hφ1 hpk1 hnt1
     replace hrun : wmInstHF2 (lr y.fe) g.s.A g.s.t g.s.e g.σ = .ok ((v, A1), σ1) := hrun
     have hT := (relOK_safe y.fe).zero hlv
@@ -100,7 +100,7 @@ theorem r_stop {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (run
       all_goals first | rfl | exact h.df | skip
       apply BitVec.eq_of_toNat_eq
       show (BitVec.setWidth 64 (BitVec.setWidth 32 s'.regs.rax.toBitVec)).toNat = _
-      rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, show s'.regs.rax.toBitVec.toNat = v from hrax, BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, show s'.regs.rax.toBitVec.toNat = v from hrax, BitVec.toNat_ofNat]; lia
     case mem =>
       simp only [Mem, HwC, ← h.rsp]
       simp only [HwR] at hm
@@ -123,7 +123,7 @@ theorem r_hand {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (run
   obtain ⟨T, T', V, X, hd, hsat, hlv, hgd, henv, -⟩ := h.safe.at'
   have hl : LiveE g.σ.store g.s.t := live_of_dec (by rw [hd]; rfl)
   obtain ⟨-, h3, -, -, h32⟩ := live_facts h.rep.1 hl
-  have hbn : s.regs.rbx.toBitVec.toNat = g.s.t := by rw [hbx, BitVec.toNat_ofNat]; omega
+  have hbn : s.regs.rbx.toBitVec.toNat = g.s.t := by rw [hbx, BitVec.toNat_ofNat]; lia
   obtain ⟨hal, hlo, harea⟩ := h.stk h.rsp (u := 0) (by decide)
   xrun hk
   refine wpS_callA (KView.withEnv W) (y := ⟨y.S, y.B, y.fe, g.x, g.σ, g.φ, y.e, y.lo, y.lim, ⟨⟨g.s.t, g.s.e, 0⟩, b, g.s.A, g.w.nt, 0⟩⟩)
@@ -133,11 +133,11 @@ theorem r_hand {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (run
     simp only [ArAt, Mem, HwC, HwR, h.rsp]
     xent
   · show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rbx.toBitVec)).toNat = g.s.t
-    rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hbn]; omega
+    rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hbn]; lia
   · show s.regs.r12.toBitVec = s.regs.rbp.toBitVec + _
     rw [h12, h.rbp]; rfl
   · show s.regs.rsp.toBitVec.toNat ≤ _
-    have := hni s.regs.rsp.toBitVec; omega
+    have := hni s.regs.rsp.toBitVec; lia
   · intro s' v A1 nt1 σ1 x1 φ1 hrun hres hrep1 hgeo1 hext1 hφ1 hpk1 hnt1
     replace hrun : wmInstHF2 (lr y.fe) g.s.A g.s.t g.s.e g.σ = .ok ((v, A1), σ1) := hrun
     have hT := (relOK_safe y.fe).zero hlv
@@ -166,7 +166,7 @@ theorem r_hand {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (run
       all_goals first | rfl | exact h.df | skip
       apply BitVec.eq_of_toNat_eq
       show (BitVec.setWidth 64 (BitVec.setWidth 32 s'.regs.rax.toBitVec)).toNat = _
-      rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, show s'.regs.rax.toBitVec.toNat = v from hrax, BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, show s'.regs.rax.toBitVec.toNat = v from hrax, BitVec.toNat_ofNat]; lia
     case mem =>
       simp only [Mem, HwC, ← h.rsp]
       simp only [HwR] at hm
@@ -182,7 +182,7 @@ private theorem slotAt_ne {b : BitVec 64} {i j : Nat} (hi : i ≤ Area.nSlots) (
   unfold slotAt at e
   have h1 := congrArg (fun x => (x - b).toNat) e
   simp only [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat, Area.off, Area.nSlots] at h1 hi hj
-  omega
+  lia
 
 omit [XHost] in
 theorem slotAt_eq {b : BitVec 64} {i j : Nat} (hi : i ≤ Area.nSlots) (hj : j ≤ Area.nSlots) (h : slotAt b i = slotAt b j) : i = j := by
@@ -200,10 +200,10 @@ omit [XHost] in
 /-- The frame word is small. -/
 theorem mode_lt {fe : EnvV} {st : Store} {A : Area} {b mode : Nat} (hA : A.Wf) (h : FrR fe st A b mode) : mode < 2 ^ 32 := by
   cases h with
-  | none h => omega
+  | none h => lia
   | frame _ hm =>
     have h1 := hm.hi; have h2 := hA.hi
-    simp only [Area.recHi] at h2; omega
+    simp only [Area.recHi] at h2; lia
 
 omit [XHost] in
 /-- The first argument stands for something. -/
@@ -246,7 +246,7 @@ theorem r_stopT {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (ru
   obtain ⟨hclo, X, hargs⟩ := h.safe.at'
   have hl : LiveE g.σ.store g.s.t := live_of_dec hclo
   obtain ⟨-, h3, -, -, h32⟩ := live_facts h.rep.1 hl
-  have hbn : s.regs.rbx.toBitVec.toNat = g.s.t := by rw [hbx, BitVec.toNat_ofNat]; omega
+  have hbn : s.regs.rbx.toBitVec.toNat = g.s.t := by rw [hbx, BitVec.toNat_ofNat]; lia
   obtain ⟨hal, hlo, harea⟩ := h.stk h.rsp (u := 0) (by decide)
   have hsb := h.hw.sb (by decide)
   simp only [Mem, HwC] at hmem ⊢
@@ -260,7 +260,7 @@ theorem r_stopT {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (ru
             fuel := Nat.le_refl _, pads := KPadsKept.refl _ _ }
   have hmo : (BitVec.ofNat 64 g.s.mode).toNat = g.s.mode := by
     rw [BitVec.toNat_ofNat]
-    have := mode_lt h.safe.wf h.safe.fr; omega
+    have := mode_lt h.safe.wf h.safe.fr; lia
   xrun hk
   rotate_left
   ·
@@ -276,7 +276,7 @@ theorem r_stopT {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (ru
     · show s.regs.r13.toBitVec = s.regs.rbp.toBitVec + _
       rw [h13]; rfl
     · show s.regs.rsp.toBitVec.toNat ≤ _
-      have := hni s.regs.rsp.toBitVec; omega
+      have := hni s.regs.rsp.toBitVec; lia
     · intro s' x A1 nt1 σ1 x1 φ1 hrun hres hrep1 hgeo1 hext1 hφ1 hpk1 hnt1
       replace hrun : wmForceHF2 (lr y.fe) g.s.A g.s.a g.σ = .ok ((x, A1), σ1) := hrun
       obtain ⟨hbt, hv, -, -⟩ := (all_specF2 (relOK_safe y.fe) hlr).1 _ _ _ _ _ hrun _ _ h.rep.1.wf h.safe.wf hslot
@@ -294,9 +294,9 @@ theorem r_stopT {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (ru
       case hregs =>
         refine ⟨?_, ?_, hlt1, hlx⟩
         · show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rbx.toBitVec)).toNat = g.s.t
-          rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hbn]; omega
+          rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hbn]; lia
         · show (BitVec.setWidth 64 (BitVec.setWidth 32 s'.regs.rax.toBitVec)).toNat = x
-          rw [BitVec.toNat_setWidth, hrax]; omega
+          rw [BitVec.toNat_setWidth, hrax]; lia
       case hrep => exact hrep1
       case hn => exact Nat.le_trans (Nat.le_trans hφ1 h.fuel) h.run.top
       case htop => exact Nat.le_trans (Nat.le_trans hφ1 h.fuel) h.run.top
@@ -337,7 +337,7 @@ theorem r_stopT {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (ru
           all_goals first | rfl | exact h.df | skip
           apply BitVec.eq_of_toNat_eq
           show (BitVec.setWidth 64 (BitVec.setWidth 32 s1.regs.rax.toBitVec)).toNat = _
-          rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hr2, BitVec.toNat_ofNat]; omega
+          rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hr2, BitVec.toNat_ofNat]; lia
         case mem =>
           simp only [Mem, HwC, ← h.rsp]
           simp only [HwR] at hm
@@ -377,7 +377,7 @@ theorem r_stopT {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (ru
       rw [ite_eq_right hm1]; rfl) (by decide) trivial (fun _ => trivial)
     have hax : BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rbx.toBitVec) = BitVec.ofNat 64 g.s.t := by
       apply BitVec.eq_of_toNat_eq
-      rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hbn, BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hbn, BitVec.toNat_ofNat]; lia
     xcut (.lab (.ret false) g)
     case pre => exact (Did.out keeps falls h (hd _ (by rfl) (by rfl) (by rfl) (by rfl) (by rfl) (by exact ⟨hax, rfl⟩))).1
     case mem => refine SepProp.Satisfies.mono (entails_trans (mem_memA h.safe.wf.hp h.safe.wf.rc) (memA_memD hs)) ?_; simp only [Mem, HwC]; xsep hm
@@ -403,7 +403,7 @@ theorem r_handT {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (ru
   obtain ⟨hdec, X, hargs⟩ := h.safe.at'
   have hl : LiveE g.σ.store g.s.t := live_of_dec hdec
   obtain ⟨-, h3, -, -, h32⟩ := live_facts h.rep.1 hl
-  have hbn : s.regs.rbx.toBitVec.toNat = g.s.t := by rw [hbx, BitVec.toNat_ofNat]; omega
+  have hbn : s.regs.rbx.toBitVec.toNat = g.s.t := by rw [hbx, BitVec.toNat_ofNat]; lia
   obtain ⟨hal, hlo, harea⟩ := h.stk h.rsp (u := 0) (by decide)
   have hsb := h.hw.sb (by decide)
   simp only [Mem, HwC] at hmem ⊢
@@ -417,7 +417,7 @@ theorem r_handT {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (ru
             fuel := Nat.le_refl _, pads := KPadsKept.refl _ _ }
   have hmo : (BitVec.ofNat 64 g.s.mode).toNat = g.s.mode := by
     rw [BitVec.toNat_ofNat]
-    have := mode_lt h.safe.wf h.safe.fr; omega
+    have := mode_lt h.safe.wf h.safe.fr; lia
   xrun hk stops ["wm_run__core_end"]
   ·
     rename_i he hmd
@@ -440,7 +440,7 @@ theorem r_handT {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (ru
       show (rGiveF2 (runP K C n y) g.s >>= _) g.σ = _
       rw [runBind (give_none (P := runP K C n y) ha)]
       dsimp only
-      rw [ite_eq_right (show ¬ g.s.mode = 1 by omega), ite_eq_right (show ¬ g.s.mode = 0 by omega)]; rfl) (by decide) trivial (fun _ => trivial)
+      rw [ite_eq_right (show ¬ g.s.mode = 1 by lia), ite_eq_right (show ¬ g.s.mode = 0 by lia)]; rfl) (by decide) trivial (fun _ => trivial)
     xcut (.lab .frHand g)
     case pre => exact (Did.out keeps falls h (hd _ (by rfl) (by rfl) (by rfl) (by rfl) (by rfl) (by exact ⟨hbx, h12⟩))).1
     case mem => simp only [Mem, HwC]; xsep hm
@@ -455,12 +455,12 @@ theorem r_handT {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (ru
         have := of_decide_eq_false hmd; rw [hmo] at this; exact this hlt
       have k2 : g.s.mode ≠ 1 := by
         intro e; rw [h.hw.mode, e] at hm0; simp at hm0
-      omega
+      lia
     have hd := hstay .old (by
       show (rGiveF2 (runP K C n y) g.s >>= _) g.σ = _
       rw [runBind (give_none (P := runP K C n y) ha)]
       dsimp only
-      rw [ite_eq_right (show ¬ g.s.mode = 1 by omega), ite_eq_left hm1]; rfl) (by decide) trivial (fun _ => trivial)
+      rw [ite_eq_right (show ¬ g.s.mode = 1 by lia), ite_eq_left hm1]; rfl) (by decide) trivial (fun _ => trivial)
     xcut (.lab .old g)
     case pre => exact (Did.out keeps falls h (hd _ (by rfl) (by rfl) (by rfl) (by rfl) (by rfl) (by exact hbx))).1
     case mem => refine SepProp.Satisfies.mono (entails_trans (mem_memA h.safe.wf.hp h.safe.wf.rc) (memA_memD hs)) ?_; simp only [Mem, HwC]; xsep hm
@@ -479,7 +479,7 @@ theorem r_handT {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (ru
     · show s.regs.r13.toBitVec = s.regs.rbp.toBitVec + _
       rw [h13]; rfl
     · show s.regs.rsp.toBitVec.toNat ≤ _
-      have := hni s.regs.rsp.toBitVec; omega
+      have := hni s.regs.rsp.toBitVec; lia
     · intro s' x A1 nt1 σ1 x1 φ1 hrun hres hrep1 hgeo1 hext1 hφ1 hpk1 hnt1
       replace hrun : wmForceHF2 (lr y.fe) g.s.A g.s.a g.σ = .ok ((x, A1), σ1) := hrun
       obtain ⟨hbt, hv, -, -⟩ := (all_specF2 (relOK_safe y.fe) hlr).1 _ _ _ _ _ hrun _ _ h.rep.1.wf h.safe.wf hslot
@@ -497,9 +497,9 @@ theorem r_handT {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (ru
       case hregs =>
         refine ⟨?_, ?_, hlt1, hlx⟩
         · show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rbx.toBitVec)).toNat = g.s.t
-          rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hbn]; omega
+          rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hbn]; lia
         · show (BitVec.setWidth 64 (BitVec.setWidth 32 s'.regs.rax.toBitVec)).toNat = x
-          rw [BitVec.toNat_setWidth, hrax]; omega
+          rw [BitVec.toNat_setWidth, hrax]; lia
       case hrep => exact hrep1
       case hn => exact Nat.le_trans (Nat.le_trans hφ1 h.fuel) h.run.top
       case htop => exact Nat.le_trans (Nat.le_trans hφ1 h.fuel) h.run.top
@@ -540,7 +540,7 @@ theorem r_handT {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (ru
           all_goals first | rfl | exact h.df | skip
           apply BitVec.eq_of_toNat_eq
           show (BitVec.setWidth 64 (BitVec.setWidth 32 s1.regs.rax.toBitVec)).toNat = _
-          rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hr2, BitVec.toNat_ofNat]; omega
+          rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hr2, BitVec.toNat_ofNat]; lia
         case mem =>
           simp only [Mem, HwC, ← h.rsp]
           simp only [HwR] at hm

@@ -65,10 +65,11 @@ whnf__full:
   pushq %rbp
   pushq %r12
   pushq %r13
-  subq $8, %rsp
+  movq 3768(%r14), %rax
+  pushq %rax
   movl %edi, %ebx
   movq %rsi, %r12
-  movl $0, %esi
+  xorl %esi, %esi
   callq kr_x_get
   testl %eax, %eax
   jne whnf__ret
@@ -146,9 +147,9 @@ def b4 : Program := ⸨prog|
 whnf__put:
   movl %eax, %r13d
   movl %ebx, %edi
-  movl $0, %esi
   movl %eax, %edx
-  callq kr_x_put
+  movq 0(%rsp), %r11
+  callq kr_x_put_w
   movl %r13d, %eax⸩
 
 def b5 : Program := ⸨prog|
@@ -181,6 +182,45 @@ whnf__r1:
 
 def code : Program := b0 ++ b0t ++ b0f ++ b0o ++ b1 ++ b1w ++ b1r ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7
 
+def FrameW (ra : Int64) (t : MachineData) (c : BitVec 64) : SepProp :=
+  (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((t.regs.rsp.toBitVec - 8#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
+    ((t.regs.rsp.toBitVec - 16#64) ↦₆₄ t.regs.rbp.toBitVec) ∗
+    ((t.regs.rsp.toBitVec - 24#64) ↦₆₄ t.regs.r12.toBitVec) ∗
+    ((t.regs.rsp.toBitVec - 32#64) ↦₆₄ t.regs.r13.toBitVec) ∗ ((t.regs.rsp.toBitVec - 40#64) ↦₆₄ c)
+
+def FrameSW (ra : Int64) (t : MachineData) (c b : BitVec 64) : SepProp :=
+  ((b + 40#64) ↦₆₄ ra.toBitVec) ∗ ((b + 32#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
+    ((b + 24#64) ↦₆₄ t.regs.rbp.toBitVec) ∗ ((b + 16#64) ↦₆₄ t.regs.r12.toBitVec) ∗
+    ((b + 8#64) ↦₆₄ t.regs.r13.toBitVec) ∗ (b ↦₆₄ c)
+
+theorem frameW_rel {ra : Int64} {t : MachineData} {c b : BitVec 64} (hb : t.regs.rsp.toBitVec = b + 40#64) : FrameW ra t c = FrameSW ra t c b := by
+  have e1 : b + 40#64 - 8#64 = b + 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : b + 40#64 - 16#64 = b + 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : b + 40#64 - 24#64 = b + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : b + 40#64 - 32#64 = b + 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : b + 40#64 - 40#64 = b := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  simp only [FrameW, FrameSW, hb, e1, e2, e3, e4, e5]
+
+theorem ret_memW {m : DataMem} {r lo ra v1 v2 v3 v4 c : BitVec 64} {A B C R : SepProp}
+    (h40 : lo.toNat + 40 ≤ r.toNat)
+    (hm : m ⊨ (r ↦₆₄ ra) ∗ ((r - 8#64) ↦₆₄ v1) ∗ ((r - 16#64) ↦₆₄ v2) ∗ ((r - 24#64) ↦₆₄ v3) ∗
+      ((r - 32#64) ↦₆₄ v4) ∗ ((r - 40#64) ↦₆₄ c) ∗ memRegion lo ((r - 40#64).toNat - lo.toNat) ∗
+      A ∗ B ∗ C ∗ R) :
+    m ⊨ memRegion r 8 ∗ ((A ∗ B ∗ C ∗ memRegion lo (r.toNat - lo.toNat)) ∗ R) :=
+  ConLecheX86.Prove.F7.Whnf.ret_mem h40 (SepProp.Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right
+    (sepConj_mono_left (pointsTo64_memRegion _ _))))))) hm)
+
+theorem ret_memW_b {m : DataMem} {b lo ra v1 v2 v3 v4 c : BitVec 64} {A B C R : SepProp}
+    (h40 : lo.toNat + 40 ≤ (b + 40#64).toNat) (hb : b.toNat + 40 < 2 ^ 64)
+    (hm : m ⊨ ((b + 40#64) ↦₆₄ ra) ∗ ((b + 32#64) ↦₆₄ v1) ∗ ((b + 24#64) ↦₆₄ v2) ∗ ((b + 16#64) ↦₆₄ v3) ∗
+      ((b + 8#64) ↦₆₄ v4) ∗ (b ↦₆₄ c) ∗ memRegion lo (b.toNat - lo.toNat) ∗ A ∗ B ∗ C ∗ R) :
+    m ⊨ memRegion (b + 40#64) 8 ∗ ((A ∗ B ∗ C ∗ memRegion lo ((b + 40#64).toNat - lo.toNat)) ∗ R) :=
+  ConLecheX86.Prove.F7.Whnf.ret_mem_b h40 hb (SepProp.Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right
+    (sepConj_mono_left (pointsTo64_memRegion _ _))))))) hm)
+
+structure AsksView (V : KView) : Prop where
+  cell : ∀ {fe : EnvV} {x : KImg V} {σ : RState} (S B : BitVec 64), KRep V fe x σ → ∃ Rst : SepProp, KCells V S B x = (((S + 3768#64) ↦₆₄ σ.hm.w.deepSeen) ∗ Rst)
+
 /-- A live expression node is not handle 0 and lies below `2^32`; its first three units lie inside the arena. -/
 theorem live_facts {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat} (hl : LiveE st h) :
     h ≠ 0 ∧ h + 3 ≤ img.us.length ∧ img.us.length ≤ 2 ^ 32 ∧ h < img.us.length ∧ h < 2 ^ 32 := by
@@ -189,11 +229,11 @@ theorem live_facts {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h 
   have hu : 3 ≤ (Node.e e).units := by
     unfold Node.units
     split
-    · omega
-    · have := two_le_words (Node.e e); omega
+    · lia
+    · have := two_le_words (Node.e e); lia
   have := hok.wf2.cap_le
   have := hok.arena.len
-  refine ⟨by omega, by omega, by omega, by omega, h32⟩
+  refine ⟨by lia, by lia, by lia, by lia, h32⟩
 
 /-- The zero-extended low byte of a live expression node's header unit is its tag. -/
 theorem tag_val {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h : Nat} {e : NodeE}

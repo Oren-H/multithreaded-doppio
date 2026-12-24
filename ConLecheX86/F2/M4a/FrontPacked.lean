@@ -355,7 +355,7 @@ theorem loopM_internsMkF2_lt {rd : LineReader} {room : Room} {b : ByteArray} :
             · rw [dite_eq_left hij] at h
               have hlt := usizeInBounds b i hi
               have hij' := USize.lt_iff_toNat_lt.mp hij
-              exact (applyLineM_internsMkF2 happ).trans (ih (by omega) h)
+              exact (applyLineM_internsMkF2 happ).trans (ih (by lia) h)
             · rw [dite_eq_right hij] at h
               cases h
     · rw [dite_eq_right hi] at h

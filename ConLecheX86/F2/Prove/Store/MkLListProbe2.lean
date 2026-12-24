@@ -33,29 +33,29 @@ theorem imgOK_pad {x : Args} (n : Nat) (hok : StoreImgOK2 x.st x.img) : StoreImg
   have htop := hok.top
   have h2 := hok.wf2.top_two
   have hag : ∀ j, j < x.st.top → (padL x n).getD j 0 = x.img.us.getD j 0 :=
-    fun j hj => padL_old x n (by omega)
+    fun j hj => padL_old x n (by lia)
   refine ⟨hok.wf2, ⟨?_, ?_, ?_, ?_, fun h ent hent =>
     ArenaOK2.fvr_old (st := x.st) hok.wf hok.arena hag hent⟩, hok.top, hok.limit, hok.tapp, hok.tlam, hok.tpi,
     hok.behind.congr (fun _ => rfl) rfl (padL_len x n) hag, hok.floor, hok.tie⟩
   · show (padL x n).length = x.st.cap
     rw [padL_len]; exact hok.arena.len
   · show (padL x n).getD 0 0 = 0
-    rw [hag 0 (by omega)]; exact hok.arena.unit0
+    rw [hag 0 (by lia)]; exact hok.arena.unit0
   · show (padL x n).getD 1 0 = 0
-    rw [hag 1 (by omega)]; exact hok.arena.unit1
+    rw [hag 1 (by lia)]; exact hok.arena.unit1
   · intro h ent hent
     obtain ⟨hh, hf⟩ := hok.arena.node h ent hent
     have hs := hok.wf2.span h ent hent
     have hu := Node.units_pos ent.node
-    refine ⟨?_, fieldsOK2_of_eq (fun m hm => hag m (by simp only [Handle] at *; omega)) hf⟩
+    refine ⟨?_, fieldsOK2_of_eq (fun m hm => hag m (by simp only [Handle] at *; lia)) hf⟩
     have e : hdrAt (padL x n) h = hdrAt x.img.us h := by
-      unfold hdrAt; rw [hag h (by simp only [Handle] at *; omega)]
+      unfold hdrAt; rw [hag h (by simp only [Handle] at *; lia)]
     rw [e]; exact hh
 
 /-- The payload facts hold on the units with the pad unit (they read below the top only). -/
 theorem pay_pad {x : Args} (n : Nat) (hok : StoreImgOK2 x.st x.img) (hp : PayloadOK2 x.st x.img.us) :
     PayloadOK2 x.st (padImg x n).us :=
-  GenChunkMk.PayloadOK2.of_agree hok.wf2 hp (fun j hj => padL_old x n (by have := hok.top; omega))
+  GenChunkMk.PayloadOK2.of_agree hok.wf2 hp (fun j hj => padL_old x n (by have := hok.top; lia))
 
 /-- The pad store keeps the length, the units below the top, the top and the hot tables. -/
 theorem grow_pad (x : Args) (n : Nat) : Grow2 x.img (padImg x n) :=
@@ -66,7 +66,7 @@ theorem pad_pad (x : Args) (n : Nat) (hlt : x.img.top < x.img.us.length) :
     Pad02 x.img (padImg x n) (placeU x.img.top x.v) :=
   fun _ => by
     show (padL x n).getD x.img.top 0#32 = 0#32
-    rw [getD_set_ne32 (by omega), getD_set_self32 hlt]
+    rw [getD_set_ne32 (by lia), getD_set_self32 hlt]
 
 /-! ## The facts the compares leave -/
 
@@ -97,14 +97,14 @@ theorem slot_ne0 {x : Args} (hv : Virt x) {i : Nat} (hh : (x.g.slot i).toNat % 2
   intro h0
   have hc : hash32 x.v / 2 ^ 31 = 1 := by rw [hash32_class]; exact hv.var
   rw [h0, show (0#64 : BitVec 64).toNat = 0 from rfl, Nat.zero_mod] at hh
-  omega
+  lia
 
 /-- The words of the call's node number `2 + ⌈k/2⌉`; its key words `1 + ⌈k/2⌉`. -/
 theorem words_ll (x : Args) : x.v.words = 2 + (x.hs.length + 1) / 2 := by
   have h1 := ConLecheX86.Prove.Store.GenVar.var_span (v := x.v) rfl
   have h2 := key_len x
   have h3 : genOff x.v = 0 := rfl
-  omega
+  lia
 
 omit [XHost] in
 theorem and1_toNat (r : BitVec 64) : (r &&& 1#64).toNat = r.toNat % 2 := by
@@ -135,11 +135,11 @@ omit [XHost] in
 theorem hit_rax {x : Args} {d : Nat} {r : BitVec 64} (hr : r.toNat = 8 * slotAt x d) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (x.g.slots.getD ((r.toNat + 4) / 8) 0#64 >>>
       (8 * ((r.toNat + 4) % 8))))).toNat = x.g.hdl (slotAt x d) := by
-  rw [hr, show (8 * slotAt x d + 4) / 8 = slotAt x d by omega, show 8 * ((8 * slotAt x d + 4) % 8) = 32 by omega]
+  rw [hr, show (8 * slotAt x d + 4) / 8 = slotAt x d by lia, show 8 * ((8 * slotAt x d + 4) % 8) = 32 by lia]
   have := (x.g.slots.getD (slotAt x d) 0#64).isLt
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]
   show _ = (x.g.slots.getD (slotAt x d) 0#64).toNat / 2 ^ 32
-  omega
+  lia
 
 /-- A fact kept away from the stepper's frame matches. -/
 structure Keep (p : Prop) : Prop where
@@ -174,7 +174,7 @@ theorem r_chk {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code k
     · rw [hsp, h14, h15, hdi, hr8] at hm
       simp only [LkMem, StoreCells2, HotCellsApp2, HotCells, GenCells]
       xsep hm
-    all_goals (first | omega | (simp only [pm, np]; omega))
+    all_goals (first | lia | (simp only [pm, np]; lia))
   ·
     have hnz : (s.regs.r11.toBitVec == 0#64) = false := by assumption
     have hs : x.g.slot (slotAt x d) ≠ 0#64 := by
@@ -187,7 +187,7 @@ theorem r_chk {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code k
     · rw [hsp, h14, h15, hdi, hr8] at hm
       simp only [LkMem, StoreCells2, HotCellsApp2, HotCells, GenCells]
       xsep hm
-    all_goals (first | omega | (simp only [pm, np]; omega))
+    all_goals (first | lia | (simp only [pm, np]; lia))
 
 set_option maxHeartbeats 4000000 in
 /-- The tag and word 1 of the slot's node: either differs, the next slot; both equal, the key compare at word 0 (or
@@ -210,24 +210,24 @@ theorem r_tag {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code k
   have ht := hok.top
   have h0 : genOff x.v = 0 := rfl
   have hlimw : x.img.limit = x.img.us.length := hok.limit.trans hok.arena.len.symm
-  have hpl : x.img.top ≤ pl x := by unfold pl; omega
-  have hroom' : pl x + 2 * (2 + (x.hs.length + 1) / 2) ≤ x.img.us.length := by omega
+  have hpl : x.img.top ≤ pl x := by unfold pl; lia
+  have hroom' : pl x + 2 * (2 + (x.hs.length + 1) / 2) ≤ x.img.us.length := by lia
   have hhd : (s.regs.r11.toBitVec >>> 32).toNat = x.g.hdl (slotAt x d) := hdl_r11 hr11
   have hlen : (padL x d).length = x.img.us.length := padL_len x d
-  have hbt : (s.regs.r11.toBitVec >>> 32).toNat < (padL x d).length := by omega
-  have hbt3 : (s.regs.r11.toBitVec >>> 32).toNat + 2 + 1 < (padL x d).length := by omega
+  have hbt : (s.regs.r11.toBitVec >>> 32).toNat < (padL x d).length := by lia
+  have hbt3 : (s.regs.r11.toBitVec >>> 32).toNat + 2 + 1 < (padL x d).length := by lia
   have hklen := key_len x
   have hu0 : (padL x d).getD (s.regs.r11.toBitVec >>> 32).toNat 0#32 =
       (candL x).getD (x.g.hdl (slotAt x d)) 0#32 := by
-    rw [hhd]; exact mem_cand hn32 hroom' (by omega)
-  have e2 : (s.regs.r11.toBitVec >>> 32).toNat + 2 = x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + 0) := by omega
+    rw [hhd]; exact mem_cand hn32 hroom' (by lia)
+  have e2 : (s.regs.r11.toBitVec >>> 32).toNat + 2 = x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + 0) := by lia
   have hm0 : u64At (padL x d) ((s.regs.r11.toBitVec >>> 32).toNat + 2) =
       u64At (candL x) (x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + 0)) := by
-    rw [e2]; exact mem_cand64 hn32 hroom' (by omega)
+    rw [e2]; exact mem_cand64 hn32 hroom' (by lia)
   have hk0 : (genKeyWords x.v).getD 0 0#64 = s.regs.rsi.toBitVec := by
-    rw [key_zero]; apply BitVec.eq_of_toNat_eq; rw [hsi, BitVec.toNat_ofNat]; omega
+    rw [key_zero]; apply BitVec.eq_of_toNat_eq; rw [hsi, BitVec.toNat_ofNat]; lia
   have hc0 : u64At (candL x) (pl x + 2 * (genOff x.v + 1 + 0)) = s.regs.rsi.toBitVec := by
-    rw [h0, cand_key hv (j := 0) (by omega), hk0]
+    rw [h0, cand_key hv (j := 0) (by lia), hk0]
   have hr9 : (s.regs.rsi.toBitVec >>> 1).toNat = np x := by
     rw [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, hsi]
   have hr11' : s.regs.r15.toBitVec + (s.regs.r11.toBitVec >>> 32) * 4#64 =
@@ -236,7 +236,7 @@ theorem r_tag {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code k
     congr 2
     apply BitVec.eq_of_toNat_eq
     rw [hhd, BitVec.toNat_ofNat]
-    omega
+    lia
   simp only [LkMem, StoreCells2, HotCellsApp2, HotCells, GenCells]
   rw [← h14, ← h15, ← hr8, ← hsp, ← hdi]
   refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := padL x d) (by xent) (by rw [hlen]; exact hB) (fun hUp => ?_)
@@ -257,21 +257,21 @@ theorem r_tag {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code k
     · rw [hsp, h14, h15, hdi, hr8] at hm
       simp only [LkMem, StoreCells2, HotCellsApp2, HotCells, GenCells]
       xsep hm
-    all_goals (first | omega | (simp only [pm, np]; omega))
+    all_goals (first | lia | (simp only [pm, np]; lia))
   ·
     have hwne : (u64At (padL x d) ((s.regs.r11.toBitVec >>> 32).toNat + 2) ==
         s.regs.rsi.toBitVec) = false := by assumption
     rw [hm0, ← hc0] at hwne
     have hnot : (stP x).node? (x.g.hdl (slotAt x d)) ≠ some x.v :=
       GenOKx.next_var hv.gen hv.ok.wf2 hv.ok.arena hv.pay hv.cand hv.var hwl hs
-        (Or.inr (Or.inr ⟨0, by omega, fun he => by rw [he] at hwne; simp at hwne⟩))
+        (Or.inr (Or.inr ⟨0, by lia, fun he => by rw [he] at hwne; simp at hwne⟩))
     xcut (.next d)
     · exact ⟨⟨⟨hsp, hsaved, hdf, hkept, hstk, hdi, hsi, ⟨hok, hg, hp⟩, hdec, hacc, hG, hrd, hn32, hroom⟩, hr8, hr10,
         hrax, hd, hprev⟩, hs, hnot⟩
     · rw [hsp, h14, h15, hdi, hr8] at hm
       simp only [LkMem, StoreCells2, HotCellsApp2, HotCells, GenCells]
       xsep hm
-    all_goals (first | omega | (simp only [pm, np]; omega))
+    all_goals (first | lia | (simp only [pm, np]; lia))
   ·
     have htq : BitVec.setWidth 8 ((padL x d).getD (s.regs.r11.toBitVec >>> 32).toNat 0#32) =
         21#8 := by assumption
@@ -289,13 +289,13 @@ theorem r_tag {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code k
       · show (0#64 : BitVec 64).toNat = np x
         rw [hnp]; rfl
       · intro i hi
-        have : i = 0 := by omega
+        have : i = 0 := by lia
         subst this
         exact hweq
     · rw [hsp, h14, h15, hdi, hr8] at hm
       simp only [LkMem, StoreCells2, HotCellsApp2, HotCells, GenCells]
       xsep hm
-    all_goals (first | omega | (simp only [pm, np]; omega))
+    all_goals (first | lia | (simp only [pm, np]; lia))
   ·
     have htq : BitVec.setWidth 8 ((padL x d).getD (s.regs.r11.toBitVec >>> 32).toNat 0#32) =
         21#8 := by assumption
@@ -311,18 +311,18 @@ theorem r_tag {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code k
       · have e : s.regs.rsi.toBitVec >>> 1 = 0#64 := BitVec.eq_of_toNat_eq (by rw [hr9, h]; rfl)
         rw [e] at hnz1; exact absurd hnz1 (by decide)
       · exact h
-    have hnp32 : np x < 2 ^ 32 := by simp only [np]; omega
+    have hnp32 : np x < 2 ^ 32 := by simp only [np]; lia
     xcut (.cmp d 0)
     · refine ⟨⟨⟨⟨hsp, hsaved, hdf, hkept, hstk, hdi, hsi, ⟨hok, hg, hp⟩, hdec, hacc, hG, hrd, hn32, hroom⟩, hr8,
         hr10, hrax, hd, hprev⟩, hs, hlow, htag, hr11', hr9, by first | trivial | rfl, ?_⟩, hnp⟩
       intro i hi
-      have : i = 0 := by omega
+      have : i = 0 := by lia
       subst this
       exact hweq
     · rw [hsp, h14, h15, hdi, hr8] at hm
       simp only [LkMem, StoreCells2, HotCellsApp2, HotCells, GenCells]
       xsep hm
-    all_goals (first | omega | (simp only [pm, np]; omega))
+    all_goals (first | lia | (simp only [pm, np]; lia))
 
 set_option maxHeartbeats 4000000 in
 /-- Key word `1 + j` of the slot's node against the caller's handles `2 j`, `2 j + 1`: differs, the next slot;
@@ -346,36 +346,36 @@ theorem r_cmp {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code k
   have hwds := words_ll x
   have hklen := key_len x
   have hnpd : np x = x.hs.length / 2 := rfl
-  have hj2 : 2 * j + 1 < x.hs.length := by simp only [np] at hj; omega
-  have hcb := cmp_bound0 hv hok.wf2 hwl hs hlow htag (j := 1 + j) (by omega) (Or.inr (hkw 0 (by omega)))
+  have hj2 : 2 * j + 1 < x.hs.length := by simp only [np] at hj; lia
+  have hcb := cmp_bound0 hv hok.wf2 hwl hs hlow htag (j := 1 + j) (by lia) (Or.inr (hkw 0 (by lia)))
   have ht := hok.top
   have hlimw : x.img.limit = x.img.us.length := hok.limit.trans hok.arena.len.symm
-  have hpl : x.img.top ≤ pl x := by unfold pl; omega
-  have hroom' : pl x + 2 * (2 + (x.hs.length + 1) / 2) ≤ x.img.us.length := by omega
+  have hpl : x.img.top ≤ pl x := by unfold pl; lia
+  have hroom' : pl x + 2 * (2 + (x.hs.length + 1) / 2) ≤ x.img.us.length := by lia
   have hlen : (padL x d).length = x.img.us.length := padL_len x d
   have hr15 := s.regs.r15.toBitVec.isLt
   have hoB : (s.regs.r11.toBitVec + s.regs.rcx.toBitVec * 8#64 + 16#64 - s.regs.r15.toBitVec).toNat =
       4 * (x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (1 + j))) := by
     rw [hr11, ← h15]
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hrcx, h0]
-    omega
+    lia
   have hiB : (s.regs.r11.toBitVec + s.regs.rcx.toBitVec * 8#64 + 16#64 - s.regs.r15.toBitVec).toNat / 4 =
-      x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (1 + j)) := by omega
+      x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (1 + j)) := by lia
   have hRdB : RdOK (s.regs.r11.toBitVec + s.regs.rcx.toBitVec * 8#64 + 16#64) 8 :=
-    RdOK.within hB (by rw [hoB]; omega)
+    RdOK.within hB (by rw [hoB]; lia)
   have hRdC : RdOK (s.regs.rdi.toBitVec + s.regs.rcx.toBitVec * 8#64) 8 :=
     RdOK.within hrd' (by
       rw [bv_add_sub_cancel_left, BitVec.toNat_mul, hrcx, BitVec.toNat_ofNat]
-      omega)
-  have hbd : x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (1 + j)) + 1 < x.img.top := by omega
+      lia)
+  have hbd : x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (1 + j)) + 1 < x.img.top := by lia
   have hcj : u64At (candL x) (pl x + 2 * (genOff x.v + 1 + (1 + j))) = u64At x.hs (2 * j) := by
-    rw [h0, cand_key hv (j := 1 + j) (by omega), key_pair x hj]
+    rw [h0, cand_key hv (j := 1 + j) (by lia), key_pair x hj]
   simp only [LkMem, StoreCells2, HotCellsApp2, HotCells, GenCells]
   rw [← h14, ← h15, ← hr8, ← hsp, ← hdi]
   rw [w32RO_pair s.regs.rdi.toBitVec x.hs (2 * s.regs.rcx.toBitVec.toNat) (by rw [hrcx]; exact hj2),
     ← ix8_addr s.regs.rdi.toBitVec s.regs.rcx.toBitVec]
   refine ConLecheX86.F2.Store.Given.wpS_rd (ConLecheX86.Prove.Store.MemRd.of_words32_in_u64U (a := s.regs.r15.toBitVec) (us := padL x d)
-    (ea := s.regs.r11.toBitVec + s.regs.rcx.toBitVec * 8#64 + 16#64) (by xent) rfl (by rw [hoB]; omega) (by rw [hiB]; omega)) (fun rkw => ?_)
+    (ea := s.regs.r11.toBitVec + s.regs.rcx.toBitVec * 8#64 + 16#64) (by xent) rfl (by rw [hoB]; lia) (by rw [hiB]; lia)) (fun rkw => ?_)
   bv_hiddenK xstep 4
   all_goals (rename_i hbr; replace hbr := Keep.mk hbr)
   ·
@@ -386,7 +386,7 @@ theorem r_cmp {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code k
     rw [hiB, mem_cand64 hn32 hroom' hbd, hrcx, ← hcj] at hne
     have hnot : (stP x).node? (x.g.hdl (slotAt x d)) ≠ some x.v :=
       GenOKx.next_var hv.gen hv.ok.wf2 hv.ok.arena hv.pay hv.cand hv.var hwl hs
-        (Or.inr (Or.inr ⟨1 + j, by omega, fun he => by rw [he] at hne; simp at hne⟩))
+        (Or.inr (Or.inr ⟨1 + j, by lia, fun he => by rw [he] at hne; simp at hne⟩))
     xcut (.next d)
     · exact ⟨⟨⟨hsp, hsaved, hdf, hkept, hstk, hdi, hsi, ⟨hok, hg, hp⟩, hdec, hacc, hG, hrd, hn32, hroom⟩, hr8, hr10,
         hrax, hd, hprev⟩, hs, hnot⟩
@@ -397,7 +397,7 @@ theorem r_cmp {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code k
         (by rw [BitVec.add_assoc]; rfl : t.regs.rdi.toBitVec + s.regs.rcx.toBitVec * 8#64 + 4#64 + 4#64 =
           t.regs.rdi.toBitVec + s.regs.rcx.toBitVec * 8#64 + 8#64)]
       xsep hm
-    all_goals (first | omega | (simp only [pm, np]; omega))
+    all_goals (first | lia | (simp only [pm, np]; lia))
   · xrunH hk
     ·
       have heq : u64At (padL x d)
@@ -409,18 +409,18 @@ theorem r_cmp {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code k
       have hj1 : j + 1 < np x := by
         simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_add, hrcx, hr9, BitVec.toNat_ofNat] at hlt
         simp only [np] at hj ⊢
-        omega
+        lia
       xcut (.cmp d (j + 1))
       · refine ⟨⟨⟨⟨hsp, hsaved, hdf, hkept, hstk, hdi, hsi, ⟨hok, hg, hp⟩, hdec, hacc, hG, hrd, hn32, hroom⟩, hr8,
           hr10, hrax, hd, hprev⟩, hs, hlow, htag, hr11, hr9, ?_, ?_⟩, hj1⟩
         · show (s.regs.rcx.toBitVec + 1#64).toNat = j + 1
           rw [BitVec.toNat_add, hrcx, BitVec.toNat_ofNat]
           simp only [np] at hj
-          omega
+          lia
         · intro i hi
           rcases Nat.lt_or_ge i (1 + j) with h | h
           · exact hkw i h
-          · have : i = 1 + j := by omega
+          · have : i = 1 + j := by lia
             subst this
             exact heq
       · rw [hsp, h14, h15, hdi, hr8] at hm
@@ -430,7 +430,7 @@ theorem r_cmp {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code k
           (by rw [BitVec.add_assoc]; rfl : t.regs.rdi.toBitVec + s.regs.rcx.toBitVec * 8#64 + 4#64 + 4#64 =
             t.regs.rdi.toBitVec + s.regs.rcx.toBitVec * 8#64 + 8#64)]
         xsep hm
-      all_goals (first | omega | (simp only [pm, np]; omega))
+      all_goals (first | lia | (simp only [pm, np]; lia))
     ·
       have heq : u64At (padL x d)
           ((s.regs.r11.toBitVec + s.regs.rcx.toBitVec * 8#64 + 16#64 - s.regs.r15.toBitVec).toNat / 4) =
@@ -441,18 +441,18 @@ theorem r_cmp {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code k
       have hj1 : j + 1 = np x := by
         simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_add, hrcx, hr9, BitVec.toNat_ofNat] at hlt
         simp only [np] at hj ⊢
-        omega
+        lia
       xcut (.codd d)
       · refine ⟨⟨⟨hsp, hsaved, hdf, hkept, hstk, hdi, hsi, ⟨hok, hg, hp⟩, hdec, hacc, hG, hrd, hn32, hroom⟩, hr8,
           hr10, hrax, hd, hprev⟩, hs, hlow, htag, hr11, hr9, ?_, ?_⟩
         · show (s.regs.rcx.toBitVec + 1#64).toNat = np x
           rw [BitVec.toNat_add, hrcx, BitVec.toNat_ofNat]
           simp only [np] at hj hj1 ⊢
-          omega
+          lia
         · intro i hi
           rcases Nat.lt_or_ge i (1 + j) with h | h
           · exact hkw i h
-          · have : i = 1 + j := by omega
+          · have : i = 1 + j := by lia
             subst this
             exact heq
       · rw [hsp, h14, h15, hdi, hr8] at hm
@@ -462,7 +462,7 @@ theorem r_cmp {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code k
           (by rw [BitVec.add_assoc]; rfl : t.regs.rdi.toBitVec + s.regs.rcx.toBitVec * 8#64 + 4#64 + 4#64 =
             t.regs.rdi.toBitVec + s.regs.rcx.toBitVec * 8#64 + 8#64)]
         xsep hm
-      all_goals (first | omega | (simp only [pm, np]; omega))
+      all_goals (first | lia | (simp only [pm, np]; lia))
 
 set_option maxHeartbeats 4000000 in
 /-- The odd last word and the hit: for an even `k` every key word is equal already; for an odd `k` the last key
@@ -492,13 +492,13 @@ theorem r_codd {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code 
   have hklen := key_len x
   have ht := hok.top
   have hlimw : x.img.limit = x.img.us.length := hok.limit.trans hok.arena.len.symm
-  have hpl : x.img.top ≤ pl x := by unfold pl; omega
-  have hroom' : pl x + 2 * (2 + (x.hs.length + 1) / 2) ≤ x.img.us.length := by omega
-  have htl : x.img.top < x.img.us.length := by omega
+  have hpl : x.img.top ≤ pl x := by unfold pl; lia
+  have hroom' : pl x + 2 * (2 + (x.hs.length + 1) / 2) ≤ x.img.us.length := by lia
+  have htl : x.img.top < x.img.us.length := by lia
   have hlen : (padL x d).length = x.img.us.length := padL_len x d
   have hr15 := s.regs.r15.toBitVec.isLt
   have hoff4 : (s.regs.rax.toBitVec + 4#64).toNat = 8 * slotAt x d + 4 := by
-    rw [BitVec.toNat_add, hrax, BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_add, hrax, BitVec.toNat_ofNat]; lia
   have hnp : np x = x.hs.length / 2 := rfl
   simp only [LkMem, StoreCells2, HotCellsApp2, HotCells, GenCells]
   rw [← h14, ← h15, ← hr8, ← hsp, ← hdi]
@@ -507,29 +507,29 @@ theorem r_codd {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code 
   ·
     have hod : (s.regs.rsi.toBitVec &&& 1#64 == 0#64) = false := by assumption
     have hodd : x.hs.length % 2 = 1 := odd_of_and1 hsi hod
-    have hb1 : 2 * s.regs.rcx.toBitVec.toNat < x.hs.length := by omega
-    have hcb := cmp_bound0 hv hok.wf2 hwl hs hlow htag (j := 1 + np x) (by omega) (Or.inr (hkw 0 (by omega)))
+    have hb1 : 2 * s.regs.rcx.toBitVec.toNat < x.hs.length := by lia
+    have hcb := cmp_bound0 hv hok.wf2 hwl hs hlow htag (j := 1 + np x) (by lia) (Or.inr (hkw 0 (by lia)))
     have hoB : (s.regs.r11.toBitVec + s.regs.rcx.toBitVec * 8#64 + 16#64 - s.regs.r15.toBitVec).toNat =
         4 * (x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (1 + np x))) := by
       rw [hr11, ← h15]
       simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hrcx, h0]
-      omega
+      lia
     have hiB : (s.regs.r11.toBitVec + s.regs.rcx.toBitVec * 8#64 + 16#64 - s.regs.r15.toBitVec).toNat / 4 =
-        x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (1 + np x)) := by omega
+        x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (1 + np x)) := by lia
     have hRdB : RdOK (s.regs.r11.toBitVec + s.regs.rcx.toBitVec * 8#64 + 16#64) 8 :=
-      RdOK.within hB (by rw [hoB]; omega)
+      RdOK.within hB (by rw [hoB]; lia)
     have hRdC : RdOK (s.regs.rdi.toBitVec + s.regs.rcx.toBitVec * 8#64) 4 :=
       RdOK.within hrd' (by
         rw [bv_add_sub_cancel_left, BitVec.toNat_mul, hrcx, BitVec.toNat_ofNat]
-        omega)
-    have hbd : x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (1 + np x)) + 1 < x.img.top := by omega
+        lia)
+    have hbd : x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (1 + np x)) + 1 < x.img.top := by lia
     have hcj : u64At (candL x) (pl x + 2 * (genOff x.v + 1 + (1 + np x))) =
         BitVec.setWidth 64 (x.hs.getD (2 * np x) 0#32) := by
-      rw [h0, cand_key hv (j := 1 + np x) (by omega), key_odd x hodd]
+      rw [h0, cand_key hv (j := 1 + np x) (by lia), key_odd x hodd]
     rw [w32RO_at s.regs.rdi.toBitVec x.hs (2 * s.regs.rcx.toBitVec.toNat) hb1,
       ← ix8_addr s.regs.rdi.toBitVec s.regs.rcx.toBitVec]
     refine ConLecheX86.F2.Store.Given.wpS_rd (ConLecheX86.Prove.Store.MemRd.of_words32_in_u64U (a := s.regs.r15.toBitVec) (us := padL x d)
-      (ea := s.regs.r11.toBitVec + s.regs.rcx.toBitVec * 8#64 + 16#64) (by xent) rfl (by rw [hoB]; omega) (by rw [hiB]; omega)) (fun rkw => ?_)
+      (ea := s.regs.r11.toBitVec + s.regs.rcx.toBitVec * 8#64 + 16#64) (by xent) rfl (by rw [hoB]; lia) (by rw [hiB]; lia)) (fun rkw => ?_)
     xrunH hk
     ·
       have hne : (u64At (padL x d)
@@ -538,7 +538,7 @@ theorem r_codd {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code 
       rw [hiB, mem_cand64 hn32 hroom' hbd, hrcx, ← hcj] at hne
       have hnot : (stP x).node? (x.g.hdl (slotAt x d)) ≠ some x.v :=
         GenOKx.next_var hv.gen hv.ok.wf2 hv.ok.arena hv.pay hv.cand hv.var hwl hs
-          (Or.inr (Or.inr ⟨1 + np x, by omega, fun he => by rw [he] at hne; simp at hne⟩))
+          (Or.inr (Or.inr ⟨1 + np x, by lia, fun he => by rw [he] at hne; simp at hne⟩))
       xcut (.next d)
       · exact ⟨⟨⟨hsp, hsaved, hdf, hkept, hstk, hdi, hsi, ⟨hok, hg, hp⟩, hdec, hacc, hG, hrd, hn32, hroom⟩, hr8,
           hr10, hrax, hd, hprev⟩, hs, hnot⟩
@@ -547,7 +547,7 @@ theorem r_codd {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code 
         rw [w32RO_at t.regs.rdi.toBitVec x.hs (2 * s.regs.rcx.toBitVec.toNat) hb1,
           ← ix8_addr t.regs.rdi.toBitVec s.regs.rcx.toBitVec]
         xsep hm
-      all_goals (first | omega | (simp only [pm, np]; omega))
+      all_goals (first | lia | (simp only [pm, np]; lia))
     ·
       have heq : u64At (padL x d)
           ((s.regs.r11.toBitVec + s.regs.rcx.toBitVec * 8#64 + 16#64 - s.regs.r15.toBitVec).toNat / 4) =
@@ -559,7 +559,7 @@ theorem r_codd {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code 
         intro i hi
         rcases Nat.lt_or_ge i (1 + np x) with h | h
         · exact hkw i h
-        · have : i = 1 + np x := by omega
+        · have : i = 1 + np x := by lia
           subst this
           exact heq
       have hv0 : x.st.node? (x.g.hdl (slotAt x d)) = some x.v := by
@@ -583,7 +583,7 @@ theorem r_codd {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Store.MkLList.code 
     have hall : ∀ i, i < (genKeyWords x.v).length →
         u64At (candL x) (x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + i)) =
           u64At (candL x) (pl x + 2 * (genOff x.v + 1 + i)) :=
-      fun i hi => hkw i (by omega)
+      fun i hi => hkw i (by lia)
     have hv0 : x.st.node? (x.g.hdl (slotAt x d)) = some x.v := by
       rw [← Store.padTop2_node? x.st x.v]
       exact GenOKx.hit_var hv.gen hv.ok.wf2 hv.ok.arena hv.pay hv.cand hv.var hv.fit

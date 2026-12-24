@@ -33,7 +33,7 @@ inst_rev_go_b__miss:
   jbe inst_rev_go_b__app_fc
   callq inst_rev_go_b⸩
 
-/-- `inst_rev_go_b__app_fw:` (7 instructions). -/
+/-- `inst_rev_go_b__app_fw:` (6 instructions). -/
 def n2 : Program := ⸨prog|
 inst_rev_go_b__app_fw:
   movl 8(%r15,%rbx,4), %edi
@@ -41,21 +41,27 @@ inst_rev_go_b__app_fw:
   cmpw %bp, 2(%r15,%rdi,4)
   jbe inst_rev_go_b__app_ac
   cmpb $1, 0(%r15,%rdi,4)
-  je inst_rev_go_b__app_av
-  callq inst_rev_go_b⸩
+  jne inst_rev_go_b__app_call⸩
+
+/-- `inst_rev_go_b__app_av:` (4 instructions). -/
+def n12 : Program := ⸨prog|
+inst_rev_go_b__app_av:
+  movq %rbp, %rcx
+  subq 8(%r15,%rdi,4), %rcx
+  movq 448(%r14), %r8
+  movl -4(%r8,%rcx,4), %eax⸩
 
 /-- `inst_rev_go_b__app_a:` (10 instructions). -/
 def n3 : Program := ⸨prog|
 inst_rev_go_b__app_a:
-  movl %eax, %ecx
-  cmpl %ebx, %ecx
-  cmovbl %ebx, %ecx
-  shlq $32, %rax
-  leaq (%rax,%rbx), %r9
-  leaq 3(%rcx), %rcx
-  cmpq 72(%r14), %rcx
+  imulq $1073741824, %rax, %rcx
+  cmpl %ebx, %eax
+  cmovbl %ebx, %eax
+  leaq (%rbx,%rcx,4), %r9
+  leaq 3(%rax), %rax
+  cmpq 72(%r14), %rax
   je inst_rev_go_b__nnew
-  cmpq %r9, 4(%r15,%rcx,4)
+  cmpq %r9, 4(%r15,%rax,4)
   je inst_rev_go_b__nbeh⸩
 
 /-- `inst_rev_go_b__ntab:` (8 instructions). -/
@@ -83,28 +89,28 @@ inst_rev_go_b__out:
 /-- `inst_rev_go_b__nbeh:` (2 instructions). -/
 def n6 : Program := ⸨prog|
 inst_rev_go_b__nbeh:
-  cmpb $5, -12(%r15,%rcx,4)
+  cmpb $5, -12(%r15,%rax,4)
   jne inst_rev_go_b__nbeho⸩
 
 /-- `inst_rev_go_b__nbehk:` (9 instructions). -/
 def n7 : Program := ⸨prog|
 inst_rev_go_b__nbehk:
-  cmpb $5, 0(%r15,%rcx,4)
+  cmpb $5, 0(%r15,%rax,4)
   jne inst_rev_go_b__ntab
-  movl %ecx, %eax
   popq %rbx
   popq %rcx
   popq %rdx
   movq %rdx, 278921216(%r14,%rcx)
   movl %eax, 278921224(%r14,%rcx)
+  retq
   retq⸩
 
 /-- `inst_rev_go_b__nbeho:` (5 instructions). -/
 def n8 : Program := ⸨prog|
 inst_rev_go_b__nbeho:
-  movzbl -12(%r15,%rcx,4), %eax
-  subl $6, %eax
-  cmpl $1, %eax
+  movzbl -12(%r15,%rax,4), %ecx
+  subl $6, %ecx
+  cmpl $1, %ecx
   ja inst_rev_go_b__ntab
   jmp inst_rev_go_b__nbehk⸩
 
@@ -112,8 +118,8 @@ inst_rev_go_b__nbeho:
 def n9 : Program := ⸨prog|
 inst_rev_go_b__nnew:
   movl 0(%r15,%rbx,4), %esi
-  shrq $32, %rax
-  movl 0(%r15,%rax,4), %r10d
+  shrq $30, %rcx
+  movl 0(%r15,%rcx,4), %r10d
   movl %esi, %edx
   orl %r10d, %edx
   andl $3840, %edx
@@ -127,26 +133,30 @@ inst_rev_go_b__nnew:
   cmovbl 2360(%r14), %esi
   leal 5(%rdx,%rsi), %edx
   movw %dx, %r11w
-  cmpq 88(%r14), %rcx
+  cmpq 88(%r14), %rax
   ja cl_exhausted
   addq $3, 72(%r14)
-  movl %r11d, 0(%r15,%rcx,4)
-  movq %r9, 4(%r15,%rcx,4)
-  movl %ecx, %eax
+  movl %r11d, 0(%r15,%rax,4)
+  movq %r9, 4(%r15,%rax,4)
   popq %rbx
   popq %rcx
   popq %rdx
   movq %rdx, 278921216(%r14,%rcx)
   movl %eax, 278921224(%r14,%rcx)
+  retq
+  retq
   retq⸩
 
-/-- `inst_rev_go_b__app_fc:` (6 instructions). -/
+/-- `inst_rev_go_b__app_fc:` (4 instructions). -/
 def n10 : Program := ⸨prog|
 inst_rev_go_b__app_fc:
   xchgq %rbx, %rdi
   movl 8(%r15,%rdi,4), %edi
   cmpb $1, 0(%r15,%rdi,4)
-  je inst_rev_go_b__app_av
+  je inst_rev_go_b__app_av⸩
+
+def n13 : Program := ⸨prog|
+inst_rev_go_b__app_call:
   callq inst_rev_go_b
   jmp inst_rev_go_b__app_a⸩
 
@@ -154,15 +164,6 @@ inst_rev_go_b__app_fc:
 def n11 : Program := ⸨prog|
 inst_rev_go_b__app_ac:
   movl %edi, %eax
-  jmp inst_rev_go_b__app_a⸩
-
-/-- `inst_rev_go_b__app_av:` (5 instructions). -/
-def n12 : Program := ⸨prog|
-inst_rev_go_b__app_av:
-  movq %rbp, %rcx
-  subq 8(%r15,%rdi,4), %rcx
-  movq 448(%r14), %r8
-  movl -4(%r8,%rcx,4), %eax
   jmp inst_rev_go_b__app_a⸩
 
 /-- `inst_rev_go_b__notapp:` (13 instructions). -/
@@ -359,7 +360,7 @@ inst_rev_go_b__bin_e:
   movl %eax, %edi
   jmp inst_rev_go_b__bin_b⸩
 
-/-- `inst_rev_go_b__let_e:` (12 instructions). -/
+/-- `inst_rev_go_b__let_e:` (18 instructions). -/
 def n37 : Program := ⸨prog|
 inst_rev_go_b__let_e:
   movl 24(%r15,%rbx,4), %edi
@@ -373,10 +374,16 @@ inst_rev_go_b__let_e:
   leaq -1(%r13,%rbp), %r13
   shlq $32, %r13
   movl %eax, %edi
-  jmp inst_rev_go_b__let_b⸩
+  jmp inst_rev_go_b__let_b
+  retq
+  retq
+  retq
+  retq
+  retq
+  retq⸩
 
-/-- `inst_rev_go_b` (252 instructions). -/
+/-- `inst_rev_go_b` (248 instructions). -/
 def code_inst_rev_go_b : Program :=
-  n0 ++ n1 ++ n2 ++ n3 ++ n4 ++ n5 ++ n6 ++ n7 ++ n8 ++ n9 ++ n10 ++ n11 ++ n12 ++ n16 ++ n17 ++ n20 ++ n21 ++ n22 ++ n23 ++ n24 ++ n25 ++ n27 ++ n28 ++ n30 ++ n31 ++ n32 ++ n33 ++ n34 ++ n35 ++ n36 ++ n37
+  n0 ++ n1 ++ n2 ++ n12 ++ n3 ++ n4 ++ n5 ++ n6 ++ n7 ++ n8 ++ n9 ++ n10 ++ n13 ++ n11 ++ n16 ++ n17 ++ n20 ++ n21 ++ n22 ++ n23 ++ n24 ++ n25 ++ n27 ++ n28 ++ n30 ++ n31 ++ n32 ++ n33 ++ n34 ++ n35 ++ n36 ++ n37
 
 end ConLecheX86.F2.Prove.Walk.WnBCode

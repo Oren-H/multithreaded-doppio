@@ -110,47 +110,47 @@ theorem r_stored {k : Nat} (hk : XInfixAt code k) (T : Tables2)
   have hHr : RdOK (s.regs.r14.toBitVec + 8192#64) 16384 := by
     have := hqacc.2.2.2.1; rw [hS14, hlen] at this; exact this
   have hrsp : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 40 := by
-    rw [hsp, BitVec.toNat_sub_of_le (by rw [BitVec.le_def]; simp only [BitVec.toNat_ofNat]; omega)]
+    rw [hsp, BitVec.toNat_sub_of_le (by rw [BitVec.le_def]; simp only [BitVec.toNat_ofNat]; lia)]
     simp only [BitVec.toNat_ofNat]
-  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by omega
+  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by lia
   have harea0 : StackArea x.x.lo s.regs.rsp.toBitVec := by
-    rw [hsp]; exact harea.below (n := 40) (by omega)
-  have hroom0 : x.x.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat := by omega
-  obtain ⟨hsr, -⟩ := harea.guard (slack := 40) (by omega)
+    rw [hsp]; exact harea.below (n := 40) (by lia)
+  have hroom0 : x.x.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat := by lia
+  obtain ⟨hsr, -⟩ := harea.guard (slack := 40) (by lia)
   have hst : RdOK s.regs.rsp.toBitVec 48 := by rw [hsp]; exact hsr
-  have hp8 : RdOK (s.regs.rsp.toBitVec + 8#64) 8 := hst.sub 8 8 (by omega)
-  have hp16 : RdOK (s.regs.rsp.toBitVec + 16#64) 8 := hst.sub 16 8 (by omega)
-  have hp24 : RdOK (s.regs.rsp.toBitVec + 24#64) 8 := hst.sub 24 8 (by omega)
-  have hp32 : RdOK (s.regs.rsp.toBitVec + 32#64) 8 := hst.sub 32 8 (by omega)
-  have hp40 : RdOK (s.regs.rsp.toBitVec + 40#64) 8 := hst.sub 40 8 (by omega)
+  have hp8 : RdOK (s.regs.rsp.toBitVec + 8#64) 8 := hst.sub 8 8 (by lia)
+  have hp16 : RdOK (s.regs.rsp.toBitVec + 16#64) 8 := hst.sub 16 8 (by lia)
+  have hp24 : RdOK (s.regs.rsp.toBitVec + 24#64) 8 := hst.sub 24 8 (by lia)
+  have hp32 : RdOK (s.regs.rsp.toBitVec + 32#64) 8 := hst.sub 32 8 (by lia)
+  have hp40 : RdOK (s.regs.rsp.toBitVec + 40#64) 8 := hst.sub 40 8 (by lia)
   clear hsr hst
   have hTr : RdOK s.regs.r12.toBitVec 48 := by
-    rw [hr12]; exact htacc.sub (48 * j) 48 (by rw [natOpWords_length]; omega)
+    rw [hr12]; exact htacc.sub (48 * j) 48 (by rw [natOpWords_length]; lia)
   have hdlen : x.a.d.dw.length = 4 * x.a.d.cap := hshape.2.1
   have hnc := hshape.1
   have hRb : RdOK s.regs.rbx.toBitVec 32 := by
-    rw [hrbx]; exact (hdacc.2.1).sub (8 * (4 * x.a.k)) 32 (by omega)
+    rw [hrbx]; exact (hdacc.2.1).sub (8 * (4 * x.a.k)) 32 (by lia)
   have h8360 : RdOK (s.regs.r14.toBitVec + 8360#64) 4 := hrd hHr 8360 (by decide) (by decide)
   have h8484 : RdOK (s.regs.r14.toBitVec + 8484#64) 4 := hrd hHr 8484 (by decide) (by decide)
   have e12 : s.regs.rbx.toBitVec + 8#64 + 4#64 = s.regs.rbx.toBitVec + 12#64 := by rw [BitVec.add_assoc]; rfl
   have h1112 : RdOK (s.regs.r14.toBitVec + 1112#64) 8 := by
-    rw [← hS14, ← hS]; exact (RdOK.of_wr hdacc.1).sub 1112 8 (by omega)
+    rw [← hS14, ← hS]; exact (RdOK.of_wr hdacc.1).sub 1112 8 (by lia)
   have hlps := hrec.2.1.2.1
   have ho : (x.a.d.dw.getD (4 * x.a.k + 1) 0#64).toNat / 2 ^ 32 < x.a.d.bw.length := by
-    have := hlps.1; unfold ConLecheX86.Prove.F1.Decl.lpsWords at this; omega
+    have := hlps.1; unfold ConLecheX86.Prove.F1.Decl.lpsWords at this; lia
   have hRw : RdOK (BitVec.setWidth 64 (BitVec.extractLsb' 32 32 (x.a.d.dw.getD (4 * x.a.k + 1) 0#64)) <<< 3 +
       x.a.d.bb) 8 := by
-    rw [bw_addr]; exact (hdacc.2.2).sub _ 8 (by omega)
+    rw [bw_addr]; exact (hdacc.2.2).sub _ 8 (by lia)
   have hTy : OffOk (ent j).ty := (ent_ok ⟨j, hj⟩).2.1
   have hHN : RdOK (s.regs.r14.toBitVec + BitVec.setWidth 64 (BitVec.ofNat 32 (ent j).ty)) 4 := by
     rw [← hcell_addr' _ hTy.1 hTy.2.1]
-    exact hHr.sub _ 4 (by have := hTy.1; have := hTy.2.1; have := hTy.2.2; omega)
+    exact hHr.sub _ 4 (by have := hTy.1; have := hTy.2.1; have := hTy.2.2; lia)
   obtain ⟨e1, e2, e3, e4, e5⟩ := fr_addr hsp
   clear hmem
   refine wpS_cut (fun q hq1 hq2 => ?_)
   simp only [BodyMem, QCells, DeclCells, HCells, ConLecheX86.Prove.F9.PinsB.HCells, QX.upd]
   rw [hS, hS14, ← hsp, e1, e2, e3, e4, e5, tbl_cells j hj hr12,
-    words_rec4 x.a.d.db _ x.a.d.dw (4 * x.a.k) (by omega) hrbx, pointsTo64_halves (s.regs.rbx.toBitVec + 8#64), e12,
+    words_rec4 x.a.d.db _ x.a.d.dw (4 * x.a.k) (by lia) hrbx, pointsTo64_halves (s.regs.rbx.toBitVec + 8#64), e12,
     WordList.words_cell x.a.d.bb x.a.d.bw _ ho, ← bw_addr (x.a.d.dw.getD (4 * x.a.k + 1) 0#64) x.a.d.bb,
     hcell _ _ hTy hlen]
   have hf2 : ((BitVec.ofNat 32 (ent j).flags &&& 2#32) == 0#32) = ((ent j).flags / 2 % 2 == 0) := flag2 ⟨j, hj⟩
@@ -242,7 +242,7 @@ theorem natOpGuard_meets_code {k : Nat} (hk : XInfixAt code k) (T : Tables2)
     (hef : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find")) :
     (natOpGuardC T).Meets 0 (Kraken.Labels.label! "nat_op_guard") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts T x R ra t).runs_label (fun
       | .entry => r_entry hk T x R ra t

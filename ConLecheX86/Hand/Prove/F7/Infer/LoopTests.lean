@@ -19,12 +19,12 @@ theorem w8_eq_iff (x : BitVec 32) (c : Nat) (hc : c < 256) :
     apply BitVec.eq_of_toNat_eq
     have := congrArg BitVec.toNat h
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this ⊢
-    omega
+    lia
   · intro h
     rw [h]
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-    omega
+    lia
 
 theorem w16_eq0_iff (x : BitVec 32) :
     BitVec.setWidth 32 (BitVec.setWidth 16 x) = 0#32 ↔ BitVec.setWidth 16 x = 0#16 := by
@@ -33,7 +33,7 @@ theorem w16_eq0_iff (x : BitVec 32) :
     apply BitVec.eq_of_toNat_eq
     have := congrArg BitVec.toNat h
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this ⊢
-    omega
+    lia
   · intro h
     rw [h]
     rfl

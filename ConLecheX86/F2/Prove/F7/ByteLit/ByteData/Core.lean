@@ -185,8 +185,8 @@ theorem rd_stack {lo r a : BitVec 64} {n : Nat} (ha : StackArea lo r) (h1 : lo.t
   obtain ⟨_, h8, hw⟩ := ha
   refine RdOK.within_wr hw ?_
   have e : (a - lo).toNat = a.toNat - lo.toNat := by
-    have := a.isLt; simp only [BitVec.toNat_sub]; omega
-  rw [e]; omega
+    have := a.isLt; simp only [BitVec.toNat_sub]; lia
+  rw [e]; lia
 
 omit [XHost] in
 /-- The address of the byte that the loop reads. -/
@@ -196,7 +196,7 @@ theorem byte_ea {B rbx r12 : BitVec 64} {tn m : Nat} (hbx : rbx = B + BitVec.ofN
   rw [hbx, h12]
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- **The byte that the loop reads**: byte `m - 1` of the list. -/
@@ -206,18 +206,18 @@ theorem byte_rd {P F : SepProp} {B rbx r12 : BitVec 64} {us : List (BitVec 32)} 
     (hbyte : ∀ i (hi : i < bs.length),
       ((us.getD (tn + 4 + i / 4) 0#32 >>> (8 * (i % 4))).setWidth 8).toNat = (bs[i]'hi).toNat)
     (hbx : rbx = B + BitVec.ofNat 64 (4 * tn + 16)) (h12 : r12 = BitVec.ofNat 64 m) :
-    ∃ v : BitVec 8, (∀ h0 : 0 < m, v.toNat = (bs[m - 1]'(by omega)).toNat) ∧
+    ∃ v : BitVec 8, (∀ h0 : 0 < m, v.toNat = (bs[m - 1]'(by lia)).toNat) ∧
       MemRd (Satisfies P) (rbx + r12 - 1#64) .W8 v := by
   have hrd := MemRd.of_words32_unitU (j := (4 * tn + 16 + m - 1) / 4) (o := (4 * tn + 16 + m - 1) % 4) (w := .W8) h
-    (by simp [Width.bytes]; omega) (by omega)
+    (by simp [Width.bytes]; lia) (by lia)
   have e : B + BitVec.ofNat 64 (4 * ((4 * tn + 16 + m - 1) / 4)) + BitVec.ofNat 64 ((4 * tn + 16 + m - 1) % 4) =
       rbx + r12 - 1#64 := by
-    rw [byte_ea hbx h12, BitVec.add_assoc, ← BitVec.ofNat_add]; congr 2; omega
+    rw [byte_ea hbx h12, BitVec.add_assoc, ← BitVec.ofNat_add]; congr 2; lia
   rw [e] at hrd
   refine ⟨_, fun h0 => ?_, hrd⟩
-  have e1 : (4 * tn + 16 + m - 1) / 4 = tn + 4 + (m - 1) / 4 := by omega
-  have e2 : (4 * tn + 16 + m - 1) % 4 = (m - 1) % 4 := by omega
-  have := hbyte (m - 1) (by omega)
+  have e1 : (4 * tn + 16 + m - 1) / 4 = tn + 4 + (m - 1) / 4 := by lia
+  have e2 : (4 * tn + 16 + m - 1) % 4 = (m - 1) % 4 := by lia
+  have := hbyte (m - 1) (by lia)
   rw [← e1, ← e2] at this
   exact this
 
@@ -225,8 +225,8 @@ theorem byte_rdok {B rbx r12 : BitVec 64} {L tn m len : Nat} (hB : RdOK B (4 * L
     (hspan : tn + 4 + 2 * ((len + 7) / 8) ≤ L) (hm : m ≤ len)
     (hbx : rbx = B + BitVec.ofNat 64 (4 * tn + 16)) (h12 : r12 = BitVec.ofNat 64 m) : RdOK (rbx + r12 - 1#64) 1 :=
   hB.within (by
-    rw [byte_ea hbx h12, BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
-    omega)
+    rw [byte_ea hbx h12, BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
+    lia)
 
 omit [XHost] in
 /-- **The stack area at the frame of the three pushed words**: `s` is `rsp` in the loop, `r` at the entry. -/
@@ -235,17 +235,17 @@ theorem frame_up {lo r s : BitVec 64} (h : r = s + 24#64) (hlo : lo.toNat + 24 �
       memRegion lo (s.toNat - lo.toNat))) := by
   rw [frame3 hlo]
   have e1 : r - 24#64 = s := by rw [h, BitVec.add_sub_cancel]
-  have e2 : r - 16#64 = s + 8#64 := by rw [h]; bv_omega
-  have e3 : r - 8#64 = s + 16#64 := by rw [h]; bv_omega
+  have e2 : r - 16#64 = s + 8#64 := by rw [h]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : r - 8#64 = s + 16#64 := by rw [h]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1, e2, e3]
 
 omit [XHost] in
 /-- The list up to `m`, with its last byte apart. -/
 theorem take_last {bs : List UInt8} {m : Nat} (h0 : 0 < m) (hm : m ≤ bs.length) :
-    bs.take m = bs.take (m - 1) ++ [bs[m - 1]'(by omega)] := by
-  obtain ⟨j, rfl⟩ : ∃ j, m = j + 1 := ⟨m - 1, by omega⟩
+    bs.take m = bs.take (m - 1) ++ [bs[m - 1]'(by lia)] := by
+  obtain ⟨j, rfl⟩ : ∃ j, m = j + 1 := ⟨m - 1, by lia⟩
   simp only [Nat.add_sub_cancel]
-  rw [List.take_succ_eq_append_getElem (by omega)]
+  rw [List.take_succ_eq_append_getElem (by lia)]
 
 end Region
 end

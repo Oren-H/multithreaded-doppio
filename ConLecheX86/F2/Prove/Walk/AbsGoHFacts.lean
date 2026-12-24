@@ -32,7 +32,7 @@ theorem node_words {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h 
   have h5 := Node.units_pos ent.node
   rw [hev] at hhdr hf hspan h5
   obtain ⟨-, hs⟩ := hspan
-  refine ⟨⟨st.resBit h, by rw [hd]; exact hhdr⟩, hf, ?_, ?_⟩ <;> simp only [Handle] at hs h5 ⊢ <;> omega
+  refine ⟨⟨st.resBit h, by rw [hd]; exact hhdr⟩, hf, ?_, ?_⟩ <;> simp only [Handle] at hs h5 ⊢ <;> lia
 
 /-- The text's F_FVAR read (bit 8 of the header unit) is the header's `fv`. -/
 theorem fv_bit {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Handle} {v : NodeE}
@@ -46,7 +46,7 @@ theorem unit_bit_iff (u : BitVec 32) {i : Nat} (hi : i < 32) :
   have hb : fld (u.setWidth 64) i 1 = if u.getLsbD i then 1 else 0 := by
     have e : (u.setWidth 64).toNat = u.toNat := by
       simp only [BitVec.toNat_setWidth]
-      exact Nat.mod_eq_of_lt (by have := u.isLt; omega)
+      exact Nat.mod_eq_of_lt (by have := u.isLt; lia)
     rw [← BitVec.testBit_toNat, Nat.testBit_eq_decide_div_mod_eq]
     simp only [fld, Nat.pow_one, e]
     rcases Nat.mod_two_eq_zero_or_one (u.toNat / 2 ^ i) with h | h <;> simp [h]
@@ -78,7 +78,7 @@ def tmask (d : Nat) : BitVec 32 := if d < 8 then 256#32 else 2048#32
 
 /-- From `d = 8` the mask is `2048` (F_FVR), the constant that `abs_goh` tests. -/
 theorem tmask_hi {d : Nat} (h8 : 8 ≤ d) : tmask d = 2048#32 := by
-  unfold tmask; exact if_neg (by omega)
+  unfold tmask; exact if_neg (by lia)
 
 /-- **The text's cutoff test is `absTCut`**: the header unit of a viewed node masked by `tmask d` is zero
 iff the text's cut holds. -/
@@ -96,12 +96,12 @@ theorem tcut_iff {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : 
     · rw [hb] at hfv
       simp only [Bool.not_false, iff_true]
       have : ¬ fld (hdrAt img.us h) 8 1 = 1 := by rw [hfv]; simp
-      omega
+      lia
     · rw [hb] at hfv
       simp only [Bool.not_true, Bool.false_eq_true, iff_false]
       have : fld (hdrAt img.us h) 8 1 = 1 := by rw [hfv]
-      omega
-  · rw [ite_eq_right h8, absTCut_ge (by omega), show (2048#32 : BitVec 32) = BitVec.twoPow 32 11 by decide,
+      lia
+  · rw [ite_eq_right h8, absTCut_ge (by lia), show (2048#32 : BitVec 32) = BitVec.twoPow 32 11 by decide,
       unit_bit_iff _ (by decide), e]
     have hfr := fvr_bit hok hd
     have hlt : fld (hdrAt img.us h) 11 1 < 2 := by unfold fld; exact Nat.mod_lt _ (by decide)
@@ -109,11 +109,11 @@ theorem tcut_iff {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : 
     · rw [hb] at hfr
       simp only [Bool.not_false, iff_true]
       have : ¬ fld (hdrAt img.us h) 11 1 = 1 := by rw [hfr]; simp
-      omega
+      lia
     · rw [hb] at hfr
       simp only [Bool.not_true, Bool.false_eq_true, iff_false]
       have : fld (hdrAt img.us h) 11 1 = 1 := by rw [hfr]
-      omega
+      lia
 
 /-- The text's test not zero: the text walks the node (`absTCut` false). -/
 theorem tcut_false {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Handle} {v : NodeE}

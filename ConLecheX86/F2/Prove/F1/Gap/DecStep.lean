@@ -109,16 +109,16 @@ theorem wpS_keykind {pr : Program} {Q : MachineData → Prop} {E : Int64 → Mac
     (hM : M ⊢ (PgTables.keysAddr ↦₆₄ᵣ* PgTables.keysW) ∗ F) {a : BitVec 64} (ha : a = PgTables.keysAddr + BitVec.ofNat 64 (32 * r))
     (h : X86WP.MemRd (Satisfies M) (a + 28#64) .W32 (BitVec.ofNat 32 (keyKind r)) → wpS pr Q E s (Satisfies M)) : wpS pr Q E s (Satisfies M) := by
   have hl := PgTables.keysW_length
-  obtain ⟨-, a2⟩ := halves_pk (4 * r + 3) hM (by omega)
+  obtain ⟨-, a2⟩ := halves_pk (4 * r + 3) hM (by lia)
   have e : a + 28#64 = PgTables.keysAddr + BitVec.ofNat 64 (8 * (4 * r + 3) + 4) := by
     rw [ha, BitVec.add_assoc]; congr 1
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   rw [← e] at a2
   exact h a2
 
 omit [XHost] in
 /-- The kind is at most 2. -/
 theorem keyKind_le {r : Nat} (hr : r < 27) (ha : keyAct r = 2) : keyKind r ≤ 2 := by
-  rcases kind_l r (List.mem_range.mpr hr) ha with ⟨-, hk⟩ | ⟨-, hk⟩ | ⟨-, hk⟩ | ⟨-, hk⟩ <;> omega
+  rcases kind_l r (List.mem_range.mpr hr) ha with ⟨-, hk⟩ | ⟨-, hk⟩ | ⟨-, hk⟩ | ⟨-, hk⟩ <;> lia
 
 end ConLecheX86.F2.Prove.F1.Gap.PgL

@@ -57,7 +57,7 @@ theorem region {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_read_block k) 
   case hn => exact Nat.le_trans hpre.φleG hphit
   case htop => exact Nat.le_trans hpre.φleG hphit
   case hlo => exact hlim
-  case hneed => show a.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show a.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hpre.kaccG
   case hxacc => trivial
   case harea => exact (stk_area hfx).1
@@ -73,7 +73,7 @@ theorem region {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_read_block k) 
   have hM : (@internNNodeF2 RState T.I .anonymous) g.σ = .ok (v1, sigma1) := hm1
   have hv32 : v1 < 2 ^ 32 :=
     let ⟨_, hv⟩ := ConLecheX86.Prove.F1.Apply.live_of_decodeN hlv; (handle_bounds hrep1.1.wf hv).2
-  have hhl : 2 < g.hdr.length := by rw [hpre.hdr.len]; omega
+  have hhl : 2 < g.hdr.length := by rw [hpre.hdr.len]; lia
   have hwr : WrOK (s.regs.rbx.toBitVec + 16#64) 4 := by
     refine (hracc0.2.2.2).within ?_
     have h1 := hpre.fit
@@ -82,7 +82,7 @@ theorem region {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_read_block k) 
       rw [hpre.rbx]; show (a.rt + 16#64 - a.rt).toNat = 16
       rw [X86WP.bv_add_sub_cancel_left]; rfl
     rw [h3]
-    omega
+    lia
   rw [← hpre.rbx]
   xrun hc stops ["ib_read_block__flags"]
   refine X86WP.Loop.exit_runs (fun m hm => ?_)

@@ -21,8 +21,8 @@ theorem alloc_split (b : BitVec 64) (n : Nat) (hn : round8 (4 * n) ≤ 2 ^ 64) :
     memRegion b (round8 (4 * n)) =
       memRegion b (4 * n) ∗ memRegion (b + BitVec.ofNat 64 (4 * n)) (round8 (4 * n) - 4 * n) := by
   have hge := round8_ge (4 * n)
-  have h := memRegion_split b (4 * n) (round8 (4 * n) - 4 * n) (by omega)
-  rw [show 4 * n + (round8 (4 * n) - 4 * n) = round8 (4 * n) by omega] at h
+  have h := memRegion_split b (4 * n) (round8 (4 * n) - 4 * n) (by lia)
+  rw [show 4 * n + (round8 (4 * n) - 4 * n) = round8 (4 * n) by lia] at h
   exact h
 
 end Room

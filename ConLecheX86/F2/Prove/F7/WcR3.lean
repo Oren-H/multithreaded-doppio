@@ -57,14 +57,14 @@ theorem app_sl {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K L N) (f
   xgoto hk hm0
   refine wpS_subst { s with regs := { s.regs with r15 := UInt64.ofBitVec y.B } } (by rw [← h15']) ?_
   have hr15 : UInt64.ofBitVec y.B = s.regs.r15 := UInt64.toBitVec_inj.mp (by rw [h15'])
-  have hdx' : s.regs.rdx.toBitVec.toNat + 1 < x.img.us.length := by omega
+  have hdx' : s.regs.rdx.toBitVec.toNat + 1 < x.img.us.length := by lia
   have hBw : RdOK y.B (4 * x.img.us.length) := hacc.1.2.1
   have hB1 : RdOK y.B (4 * x.img.us.length) := hBw
   xstep 2
   have hfv : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdx.toBitVec.toNat + 1) 0#32)).toNat = fc := by
-    rw [hdx, hu1']; exact ConLecheX86.F2.Prove.F5.Spine.unit_zext (by omega)
+    rw [hdx, hu1']; exact ConLecheX86.F2.Prove.F5.Spine.unit_zext (by lia)
   have hb1 : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdx.toBitVec.toNat + 1) 0#32)).toNat + 1 <
-      x.img.us.length := by omega
+      x.img.us.length := by lia
   xrun hk stops ["whnf_core__app_sl", "whnf_core__app_k"]
   ·
     have hb : BitVec.setWidth 8 (x.img.us.getD
@@ -79,10 +79,10 @@ theorem app_sl {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K L N) (f
     obtain ⟨htagf', -, -, hf'2, hf'32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hok hvf'
     have hf'v : (BitVec.setWidth 64 (x.img.us.getD
         ((BitVec.setWidth 64 (x.img.us.getD (s.regs.rdx.toBitVec.toNat + 1) 0#32)).toNat + 1) 0#32)).toNat = f' := by
-      rw [hfv, hw1']; exact ConLecheX86.F2.Prove.F5.Spine.unit_zext (by omega)
+      rw [hfv, hw1']; exact ConLecheX86.F2.Prove.F5.Spine.unit_zext (by lia)
     have hb2 : (BitVec.setWidth 64 (x.img.us.getD
         ((BitVec.setWidth 64 (x.img.us.getD (s.regs.rdx.toBitVec.toNat + 1) 0#32)).toNat + 1) 0#32)).toNat <
-        x.img.us.length := by omega
+        x.img.us.length := by lia
     xrun hk stops ["whnf_core__app_sl", "whnf_core__app_k"]
     ·
       have hb' : BitVec.setWidth 8 (x.img.us.getD (BitVec.setWidth 64 (x.img.us.getD
@@ -99,10 +99,10 @@ theorem app_sl {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K L N) (f
       case hax =>
         show (s.regs.rax.toBitVec + 2#64).toNat = n + 1 + 1
         rw [BitVec.toNat_add, hax, BitVec.toNat_ofNat]
-        omega
+        lia
       case hnum => rw [hnum, ConLecheX86.F2.Prove.F5.Spine.numArgsS_app hv hf, ConLecheX86.F2.Prove.F5.Spine.numArgsS_app hvf hf']
       case hfn => rw [hfn, ConLecheX86.F2.Prove.F5.Spine.appFnS_app hv hf, ConLecheX86.F2.Prove.F5.Spine.appFnS_app hvf hf']
-      case hbd => omega
+      case hbd => lia
       case hmem => first | exact hm | (simp only [KAt, KCells, StoreCells2, Fr, LocCells] at hm ⊢; first | exact hm | xsep hm)
     ·
       have hb' : (BitVec.setWidth 8 (x.img.us.getD (BitVec.setWidth 64 (x.img.us.getD
@@ -125,7 +125,7 @@ theorem app_sl {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K L N) (f
       case hrax =>
         show (s.regs.rax.toBitVec + 2#64).toNat = n + 1 + 1
         rw [BitVec.toNat_add, hax, BitVec.toNat_ofNat]
-        omega
+        lia
       case hrdx => exact hf'v
       case hmem => first | exact hm | (simp only [KAt, KCells, StoreCells2, Fr, LocCells] at hm ⊢; first | exact hm | xsep hm)
   ·
@@ -145,7 +145,7 @@ theorem app_sl {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K L N) (f
     case hrax =>
       show (s.regs.rax.toBitVec + 1#64).toNat = n + 1
       rw [BitVec.toNat_add, hax, BitVec.toNat_ofNat]
-      omega
+      lia
     case hrdx => exact hfv
     case hmem => first | exact hm | (simp only [KAt, KCells, StoreCells2, Fr, LocCells] at hm ⊢; first | exact hm | xsep hm)
 
@@ -167,13 +167,13 @@ theorem r_app {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K L N) (n 
   xrun hk stops ["whnf_core__app_sl"]
   refine ConLecheX86.Prove.F7.WhnfCore.R4.exitS_conseq (fun m hm => ?hmem)
     (app_sl W K L hk H f hbelow y R ra t σ x φ mf P cur hd _ ?hn0 l hφm a0 b0 hvc cur 0 _ ?hc ?hbx ?hdx ?hax rfl rfl
-      ⟨a0, b0, hvc⟩ (by omega))
+      ⟨a0, b0, hvc⟩ (by lia))
   case hc => exact com_walk W K hcom rfl rfl rfl rfl rfl rfl
   case hbx => exact hbx
-  case hn0 => simp only [fuelOf, rank]; omega
+  case hn0 => simp only [fuelOf, rank]; lia
   case hdx =>
     show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rbx.toBitVec)).toNat = cur
-    simp only [BitVec.toNat_setWidth, hbx]; omega
+    simp only [BitVec.toNat_setWidth, hbx]; lia
   case hax => simp
   case hmem =>
     simp only [KAt, KCells, StoreCells2, Fr, LocCells] at hm ⊢

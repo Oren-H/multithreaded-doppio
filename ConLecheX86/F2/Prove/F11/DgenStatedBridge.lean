@@ -129,7 +129,7 @@ theorem ib_gen_rec_check_meets_bridge {k : Nat}
     (hru : ∀ mode, (ConLecheX86.F2.Prove.F11.G4.P7.rulesOkC T mode nRu).Meets 0 (Kraken.Labels.label! "ib_class_rules_ok"))
     (nPop : Nat) (hnPop : nPop ≤ nd)
     (hpop : (ConLecheX86.F2.Prove.F11.G2.ovlPopToICN T nPop).Meets 0 (Kraken.Labels.label! "ovl_pop_to")) (hPL : PopLookup T)
-    (hLE_w150 : ∀ a, EntOK T (P0C T nd) a →
+    (hLE_part150 : ∀ a, EntOK T (P0C T nd) a →
       (∀ (x : KImg T.V) (σ : RState), KRep T.V a.fe x σ →
         ∃ Q, KCells T.V a.S a.B x = ((a.S + 536#64) ↦₆₄ BitVec.ofNat 64 a.fe.ovl.length) ∗ Q) →
       a.fe.ovl.length < 2 ^ 64 →
@@ -158,7 +158,7 @@ theorem ib_gen_rec_check_meets_bridge {k : Nat}
       show L.img x1.env = a.a.E
       rw [hx1, hgx]; exact hE)
     (fun a => ctors_live_P0C T nd a)
-    (fun a ha => hLE_w150 a ha (ConLecheX86.F2.Prove.F11.Dgen.Ovl.ovl_cell_of T hT a) (ConLecheX86.F2.Prove.F11.Dgen.Ovl.ovl_len_of T hT (hrep a ha))
+    (fun a ha => hLE_part150 a ha (ConLecheX86.F2.Prove.F11.Dgen.Ovl.ovl_cell_of T hT a) (ConLecheX86.F2.Prove.F11.Dgen.Ovl.ovl_len_of T hT (hrep a ha))
       (hroom _ hPb) (hroom _ hRt) (hroom _ hFe) (hroom _ hRu) (hroom _ hnPop))
 
 end ConLecheX86.F2.Prove.F11.Dgen

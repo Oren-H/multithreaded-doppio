@@ -54,10 +54,10 @@ theorem r_full (hk : XInfixAt code i) (keeps : StepKeeps L (runP K C n y)) (fall
   have hrx : g.σ.store.lbr x ≤ g.σ.store.lbr g.s.t := by
     rw [ConLecheX86.Hand.Prove.Walk.LbrApp.lbr_app hok.wf hv]; exact Nat.le_max_right _ _
   obtain ⟨hsat, hge⟩ := h.safe.range hok.wf (.inl rfl)
-  obtain ⟨hge, he⟩ := hge (by omega)
+  obtain ⟨hge, he⟩ := hge (by lia)
   have hp1 : PtrAt s.regs.r13.toBitVec s.regs.rbp.toBitVec (g.s.a - 1) := ⟨h13⟩
-  have ha1 := slot_wr hac (by omega) (IsSlot.here hp1)
-  have ha2 := slot2_wr hac (by omega) (IsSlot2.here hp1)
+  have ha1 := slot_wr hac (by lia) (IsSlot.here hp1)
+  have ha2 := slot2_wr hac (by lia) (IsSlot2.here hp1)
   obtain ⟨T, T', V, X, hd, -, hlv, hgd, henv, -⟩ := h.safe.at'
   have hTT := (relOK_safe y.fe).zero hlv
   subst hTT
@@ -77,7 +77,7 @@ theorem r_full (hk : XInfixAt code i) (keeps : StepKeeps L (runP K C n y)) (fall
     simp only [ArAt, Mem, HwC, HwR, hr.rsp]
     xent
   · show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rcx.toBitVec)).toNat = x
-    rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hcx']; omega
+    rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hcx']; lia
   · exact h12
   · have := hni s.regs.rsp.toBitVec; exact Nat.le_trans this (Nat.le_add_right _ _)
   · intro s' v A1 nt1 σ1 x1 φ1 hrun hres hrep1 hgeo1 hext1 hφ1 hpk1 hnt1
@@ -101,17 +101,17 @@ theorem r_full (hk : XInfixAt code i) (keeps : StepKeeps L (runP K C n y)) (fall
               hw := h.hw.next (.inl rfl) rfl (h.hw.sb (by intro h; cases h)) ((h.hw.nx (by intro h; cases h)).trans (by rw [show g1.s.A.nx = g.s.A.nx from hbt.nx])) rfl
                 (.inl (h.hw.c_eq (.inl rfl))) (by intro h; cases h),
               note := noteAt_step (l := .disp) (.inl rfl) (s := { g.s with A := A1 }) (w := { g.w with nt := nt1 }) hnt1
-                (fun i h1 h2 _ => Area.h_setH_ne _ (by have h1' : g.s.sb ≤ i := h1; omega)) (Nat.le_refl _) rfl rfl rfl hrep1.1.wf2 hrep1.1.wf2 (Store.Ext.refl _),
+                (fun i h1 h2 _ => Area.h_setH_ne _ (by have h1' : g.s.sb ≤ i := h1; lia)) (Nat.le_refl _) rfl rfl rfl hrep1.1.wf2 hrep1.1.wf2 (Store.Ext.refl _),
               rep := hrep1, geom := hgeo1, ext := hext1, fuel := hφ1, pads := hpk1 }
     have hrax : (afterCall _ s').regs.rax.toBitVec.toNat = v := hres
     have hrax' : (BitVec.setWidth 32 s'.regs.rax.toBitVec).toNat = v := by
-      rw [BitVec.toNat_setWidth, show s'.regs.rax.toBitVec.toNat = v from hrax]; omega
+      rw [BitVec.toNat_setWidth, show s'.regs.rax.toBitVec.toNat = v from hrax]; lia
     have hmm := (Did.out keeps falls h (hd1 s hr hbx h13 h12)).2
     simp only [ArAt]
     xrunH hk
     xcut (.next g1)
     case pre =>
-      refine ⟨(Did.out keeps falls h (hd1 _ ?_ ?_ ?_ ?_)).1, by omega, rfl⟩
+      refine ⟨(Did.out keeps falls h (hd1 _ ?_ ?_ ?_ ?_)).1, by lia, rfl⟩
       · exact ⟨rfl, hr.rsp, by first | rfl | exact hr.df, hr.r14, hr.r15⟩
       · exact hbx
       · exact h13
@@ -121,7 +121,7 @@ theorem r_full (hk : XInfixAt code i) (keeps : StepKeeps L (runP K C n y)) (fall
       simp only [Mem, HwC, ← hr.rsp]
       simp only [HwR] at hm
       xsep hm
-    case meas => omega
+    case meas => lia
   · intro ra' a' s' hg' hm'
     exact Runs.done (Or.inl (Or.inl (hend _ _ (ConLecheX86.Prove.Exit.GiveUpAt.trans hg' hr.r14 hr.r15 Kept.intro) (end_any hm' (by xent)))))
 end

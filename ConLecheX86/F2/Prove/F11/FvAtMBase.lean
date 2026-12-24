@@ -306,26 +306,26 @@ theorem grant_pad (r : BitVec 64) {dd : Nat} (h16 : 16 ≤ dd) (hd : dd < 2 ^ 64
     memRegion (r - BitVec.ofNat 64 dd) dd =
       memRegion (r - 8#64) 8 ∗ (memRegion (r - 16#64) 8 ∗
         memRegion (r - 16#64 - BitVec.ofNat 64 (dd - 16)) (dd - 16)) := by
-  obtain ⟨dg, rfl⟩ : ∃ dg, dd = dg + 16 := ⟨dd - 16, by omega⟩
-  rw [show dg + 16 - 16 = dg by omega]
-  rw [memRegion_split_top (n := 8) (by omega) hd, show dg + 16 - 8 = dg + 8 by omega]
+  obtain ⟨dg, rfl⟩ : ∃ dg, dd = dg + 16 := ⟨dd - 16, by lia⟩
+  rw [show dg + 16 - 16 = dg by lia]
+  rw [memRegion_split_top (n := 8) (by lia) hd, show dg + 16 - 8 = dg + 8 by lia]
   have ha : r - BitVec.ofNat 64 (dg + 16) = (r - 8#64) - BitVec.ofNat 64 (dg + 8) := by
-    rw [BitVec.ofNat_add, BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; bv_omega
-  rw [ha, memRegion_split_top (r := r - 8#64) (n := 8) (by omega) (by omega), show dg + 8 - 8 = dg by omega]
-  have hb : r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 := by bv_omega
+    rw [BitVec.ofNat_add, BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [ha, memRegion_split_top (r := r - 8#64) (n := 8) (by lia) (by lia), show dg + 8 - 8 = dg by lia]
+  have hb : r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hc : r - 8#64 - BitVec.ofNat 64 (dg + 8) = r - 16#64 - BitVec.ofNat 64 dg := by
-    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; bv_omega
+    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [hb, hc]
 
 /-- A callee's stack 16 bytes below the entry (`pushq; callq`): its reservation `dd - 16` and return cell lie in
 the reservation `dd`. -/
 theorem stack16 {dd : Nat} {r : BitVec 64} (h : StackAt dd r) (h16 : 16 ≤ dd) (hd : dd < 2 ^ 64) :
     StackAt (dd - 16) (r - 16#64) := by
-  obtain ⟨dg, rfl⟩ : ∃ dg, dd = dg + 16 := ⟨dd - 16, by omega⟩
-  rw [show dg + 16 - 16 = dg by omega]
+  obtain ⟨dg, rfl⟩ : ∃ dg, dd = dg + 16 := ⟨dd - 16, by lia⟩
+  rw [show dg + 16 - 16 = dg by lia]
   have e : r - 16#64 - BitVec.ofNat 64 dg = r - BitVec.ofNat 64 (dg + 16) := by
-    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; bv_omega
-  refine ⟨h.1.within ?_, h.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> omega
+    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  refine ⟨h.1.within ?_, h.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> lia
 
 omit [XHost] in
 /-- A tail jump's entry state is a call state of the callee with the caller's reservation `d`. -/
@@ -346,7 +346,7 @@ theorem lt32N {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat
   have h1 : h < st.top := lt_top_of_nodes hok.wf hent
   have h2 := hok.wf.top_le
   have h3 := hok.wf.cap_le
-  omega
+  lia
 
 omit [XHost] in
 theorem lt32E {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat}
@@ -387,7 +387,7 @@ theorem fv_ret {V : Tables2} {dm dd : Nat} {x : RA V} {R : SepProp} {ra : Int64}
         memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 dd) dd ∗
         (RCells t.regs.r14.toBitVec t.regs.r15.toBitVec t.regs.rbx.toBitVec x img' vi' ws' ∗ R)) :
     (fvAtC V dm dd).Outcome dd x R ra t ⟨st, ra⟩ := by
-  refine Or.inl ⟨rfl, ⟨by rw [hrsp]; rfl, hdf, hsaved, sysv_ret_mem (by omega) ?_⟩, hkept, trivial⟩
+  refine Or.inl ⟨rfl, ⟨by rw [hrsp]; rfl, hdf, hsaved, sysv_ret_mem (by lia) ?_⟩, hkept, trivial⟩
   refine Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono_right (sepConj_mono_left ?_))) hm
   exact Entails.sepExists_right o (Entails.sepExists_right st' (Entails.sepExists_right img'
     (Entails.sepExists_right vi' (Entails.sepExists_right ws' (pure_intro ⟨h1, h2, h3⟩)))))

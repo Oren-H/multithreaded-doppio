@@ -39,7 +39,7 @@ theorem peelLams_bounded : ∀ {n m : Nat} {T B : Expr}, T.looseBVarsBounded m =
       simp only [peelLams] at hp
       simp only [Expr.looseBVarsBounded, Bool.and_eq_true] at h
       have := peelLams_bounded h.2 hp
-      rwa [show m + (n + 1) = m + 1 + n by omega]
+      rwa [show m + (n + 1) = m + 1 + n by lia]
     | _ => simp [peelLams] at hp
 
 /-- The field of a constructor's application is one of its arguments. -/
@@ -51,7 +51,7 @@ theorem reduceProjCore_bounded {n i : Nat} {SN K : Name} {us : List Level} {B m 
     · rename_i hc
       split at h
       · simp only [Option.some.injEq] at h
-        rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some] at h
+        rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia), Option.getD_some] at h
         rw [← h]
         exact looseBVarsBounded_getAppArgs hB _ (List.getElem_mem _)
       · cases h
@@ -113,7 +113,7 @@ theorem projLazyAtOH_runs {LR : Handle → Handle → Array Handle → RM Handle
     rename_i hT1
     have hn1 : PE.getAppArgs.length = 1 → US = [] → ¬ UnOpName C := by
       intro h1 hU hCs
-      refine hT1 ⟨by omega, by rw [hl2', hU]; rfl, ?_⟩
+      refine hT1 ⟨by lia, by rw [hl2', hU]; rfl, ?_⟩
       have hI : ∀ k : WkN, M3c.wkIs fe c k = (C == k.name) := fun k => nameIs_iff hs.wf hs.view.wk hC k
       rw [hI, hI]
       rcases hCs with h | h
@@ -121,7 +121,7 @@ theorem projLazyAtOH_runs {LR : Handle → Handle → Array Handle → RM Handle
       · exact .inr (by rw [h]; exact beq_self_eq_true _)
     have hn2 : PE.getAppArgs.length = 2 → US = [] → ¬ BinOpName C := by
       intro h1 hU hb
-      exact hT2 ⟨by omega, by rw [hl1', hU]; rfl, opNameH_of hs hC (.inl hb)⟩
+      exact hT2 ⟨by lia, by rw [hl1', hU]; rfl, opNameH_of hs hC (.inl hb)⟩
     refine RunsA.bind_read (fun a s₁ h => (Red.findC_ok.mp h).2) ?_
     intro o ho
     have hfv := Link.M3c.rd_findV hs.view hC
@@ -142,7 +142,7 @@ theorem projLazyAtOH_runs {LR : Handle → Handle → Array Handle → RM Handle
           Link.M3c.rd_mapM_length (Link.M3c.rd_decCV hcv).2.1
         split
         · rename_i hlen
-          have hlv : US.length = cv.levelParams.length := by omega
+          have hlv : US.length = cv.levelParams.length := by lia
           · have hh' : s₀.store.decodeE h = some (.const C US) := by rw [hh, hCeq]
             refine RunsA.bind_read (fun a s₁ h => (Prod.mk.inj (Except.ok.inj h)).2.symm) ?_
             intro kv hkv
@@ -262,13 +262,13 @@ theorem projLazyAtOH_runs {LR : Handle → Handle → Array Handle → RM Handle
                       refine RunsA.pure' hs₃ ?_
                       intro f hf
                       cases hf
-                      have hnil : PE.getAppArgs = [] := List.eq_nil_of_length_eq_zero (by omega)
+                      have hnil : PE.getAppArgs = [] := List.eq_nil_of_length_eq_zero (by lia)
                       refine ⟨_, hf₁, hwmL, ?_⟩
                       rw [hstep, hnil, List.reverse_nil, Expr.instantiateList_nil]
                     ·
-                      refine RunsA.bind (xSeenH_runs hs₂ pe) ?_
+                      refine RunsA.bind (askSeenH_runs hs₂ pe) ?_
                       intro a s₃ hr₃ hs₃ hx₃ _
-                      have hcv₃ : s₃.constVal.get? h = kv := by rw [xSeenH_constVal hr₃, hcv₂]
+                      have hcv₃ : s₃.constVal.get? h = kv := by rw [askSeenH_constVal hr₃, hcv₂]
                       split
                       · exact PLAns.none' hs₃
                       have hx₀₃ := hx₂.trans hx₃
@@ -288,9 +288,9 @@ theorem projLazyAtOH_runs {LR : Handle → Handle → Array Handle → RM Handle
                         have hsz : args.size = na := by
                           have h1 : As.size = args.size := by first | exact hAs.1 | exact hAs.1.symm
                           rw [← h1, hna, ← hAsL, Array.length_toList]
-                        have hL : RunsA P env fe s₄ (LR h f0 args) (fun st r => st.decodeE r =
+                        have hL : RunsA P env fe s₄ (asks (LR h f0 args)) (fun st r => st.decodeE r =
                             some ((m.instantiateLevelParams cv.levelParams US).instantiateList As.toList.reverse)) :=
-                          hLR hs₄ (decodeE_ext (hx₃.trans hx₄) hm) (dec_bounds hs₄.wf hh₄).1
+                          RunsA.asks <| hLR hs₄.asked (decodeE_ext (hx₃.trans hx₄) hm) (dec_bounds hs₄.wf hh₄).1
                             (.inr ⟨(dec_bounds hs₄.wf hh₄).1, C, US, cv, val, hint, hh₄, hfind, hlv, rfl⟩)
                             (by rw [hsz]; exact reduceProjCore_bounded hbB hKeq hO) hAs
                         refine RunsA.bind hL ?_
@@ -320,7 +320,7 @@ theorem projLazyAtOH_runs {LR : Handle → Handle → Array Handle → RM Handle
                       split
                       ·
                         rename_i ha0
-                        refine RunsA.bind (Red.instRevRange_runs hs₅ (decodeE_ext hx₅ (hpf ha0)) hAs) ?_
+                        refine RunsA.bind (askRangeH_runs hs₅ (decodeE_ext hx₅ (hpf ha0)) hAs) ?_
                         intro r s₆ _ hs₆ hx₆ hr
                         refine RunsA.pure' hs₆ ?_
                         intro f hf
@@ -336,7 +336,7 @@ theorem projLazyAtOH_runs {LR : Handle → Handle → Array Handle → RM Handle
                             hBL hctor hn1 hn2 hk1 hk2
                           rw [← hPE] at h1
                           exact h1
-                        refine RunsA.bind (Red.instRevRange_runs hs₅ (decodeE_ext hx₅ (hpb ha0)) hAs) ?_
+                        refine RunsA.bind (askRangeH_runs hs₅ (decodeE_ext hx₅ (hpb ha0)) hAs) ?_
                         intro e' s₆ _ hs₆ hx₆ he'
                         rw [hext] at he'
                         have hx₀₆ := hx₀₄.trans (hx₅.trans hx₆)
@@ -392,7 +392,7 @@ theorem projLazyOH_runs {LR : Handle → Handle → Array Handle → RM Handle} 
       refine RunsA.bind_read (fun a s₁ h => (Red.appFn_ok.mp h).2) ?_
       intro hd hhd
       have hH := appFnS_decode hpe (Red.appFn_ok.mp hhd).1
-      exact projLazyAtOH_runs hLR henv hk hs hsn hpe hw hH (by omega)
+      exact projLazyAtOH_runs hLR henv hk hs hsn hpe hw hH (by lia)
   case const c us =>
     dsimp only
     refine RunsA.bind_read (fun a s₁ h => probeU_state h) ?_

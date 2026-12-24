@@ -58,11 +58,11 @@ def numEntry : NumK := ⟨⟨0, 0, List.replicate wnWords 0#64⟩, NumOK.zero (b
 @[irreducible] def numW (N : Nat) : BitVec 32 := BitVec.ofNat 32 (N * 65536)
 
 theorem numW_toNat {N : Nat} (h : N < 2 ^ 16) : (numW N).toNat = N * 65536 := by
-  unfold numW; rw [BitVec.toNat_ofNat]; omega
+  unfold numW; rw [BitVec.toNat_ofNat]; lia
 
 theorem numW_inj {a b : Nat} (ha : a < 2 ^ 16) (hb : b < 2 ^ 16) (h : numW a = numW b) : a = b := by
   have := congrArg BitVec.toNat h
-  rw [numW_toNat ha, numW_toNat hb] at this; omega
+  rw [numW_toNat ha, numW_toNat hb] at this; lia
 
 theorem numW_zero : numW 0 = 0#32 := by unfold numW; rfl
 theorem numW_one : numW 1 = 65536#32 := by unfold numW; rfl
@@ -85,6 +85,6 @@ def NumAcc [XHost] (S : BitVec 64) : Prop := WrOK (S + oWn) (8 * wnWords) ∧ Nu
 theorem NumGeom.of_room {S : BitVec 64} (h8 : S.toNat % 8 = 0) (hr : S.toNat + 281018368 ≤ 2 ^ 64) : NumGeom S := by
   unfold NumGeom oWn wnWords wnSlots
   rw [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.Walk.Wn

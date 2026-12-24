@@ -72,9 +72,9 @@ noncomputable def TierI.toCcvR (K : ColdI T.core) (hlb : Store → Handle → Bo
     have h1 := entails_trans hP (sepConj_mono_left (entails_trans (ccvW_cells T S B d σ.core g.1)
       (ccvCells_h T S B d g.1)))
     rw [sepConj_assoc] at h1
-    have := ConLecheX86.Prove.Store.MemRd.of_words32_in (ea := ea) (off := 4 * j) h1 (by subst hea; bv_omega)
-      (by omega) (by omega)
-    rwa [show 4 * j / 4 = j by omega] at this
+    have := ConLecheX86.Prove.Store.MemRd.of_words32_in (ea := ea) (off := 4 * j) h1 (by subst hea; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+      (by lia) (by lia)
+    rwa [show 4 * j / 4 = j by lia] at this
   hdr S B d σ g h hle _ := by
     classical
     have hl := hle.1
@@ -123,7 +123,7 @@ noncomputable def TierI.toCcvR (K : ColdI T.core) (hlb : Store → Handle → Bo
   lps_rd S B d L lps hL ha := by
     obtain ⟨l, hLe, hl, _⟩ := lps_word hL.1 hL.2
     rw [hLe]
-    exact ha.2.2.sub _ _ (by omega)
+    exact ha.2.2.sub _ _ (by lia)
   lps_len S B d L lps hL := by
     obtain ⟨l, _, _, hc⟩ := lps_word hL.1 hL.2
     rw [← hc]; exact Nat.mod_lt _ (by decide)
@@ -175,7 +175,7 @@ theorem ccvIC_of_WR (K : ColdI T.core) (hlb : Store → Handle → Bool) (hf : C
         ⟨⟨liveN_of_liveE hcvl.2, hrepat⟩, hdec⟩⟩, ccv_decNs_isSome _ hlpsd⟩, hslack, ?_⟩
       have hneed' : a.lo.toNat + nc ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
       show a.lo.toNat + ccvNeed ≤ t.noMem.regs.rsp.toBitVec.toNat
-      omega
+      lia
     ·
       refine ⟨⟨?_, ?_, hxa⟩, hsa⟩
       · have := hka.1.2.1

@@ -32,7 +32,7 @@ theorem r_tele {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.ParamsOk.c
   have hc32 : @LT.lt Nat instLTNat cur (2 ^ 32) := ConLecheX86.F2.Prove.F7.LiveE.lt32 hwf2 hlc
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hlc
   have h1 := ConLecheX86.Prove.F11.WalkPureAux.one_le hwf hv
-  obtain ⟨F1, rfl⟩ : ∃ F1, F = F1 + 1 := ⟨F - 1, by omega⟩
+  obtain ⟨F1, rfl⟩ : ∃ F1, F = F1 + 1 := ⟨F - 1, by lia⟩
   have hT8 := tag8n (us := a.x.img.us) hax (tag_v har hv)
   obtain ⟨hbx, hbp, h12, h13, h14', h15'⟩ := hsaved
   have hB' : s.regs.r15.toBitVec = a.B := by rw [h15', h15]
@@ -41,10 +41,10 @@ theorem r_tele {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.ParamsOk.c
   have hlen := har.len
   have hj : s.regs.rax.toBitVec.toNat + 3 ≤ a.x.img.us.length := by
     have h3 : cur + 3 ≤ a.x.img.us.length := ConLecheX86.F2.Prove.F7.viewE_span hrep.1 hv
-    omega
+    lia
   have hnT := hb.nT
   have hsr8 : RdOK s.regs.rsp.toBitVec 8 := by
-    obtain ⟨hsr, -⟩ := harea.guard (slack := 0) (by omega)
+    obtain ⟨hsr, -⟩ := harea.guard (slack := 0) (by lia)
     rw [hsp]; simpa using hsr
   have htop := hb.top
   have hbnd := hb.bnd
@@ -62,18 +62,18 @@ theorem r_tele {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.ParamsOk.c
     obtain ⟨⟨hlt, ht3⟩, hlb, hb3⟩ := ConLecheX86.Prove.F11.WalkPureAux.kids hwf hv
     have ht32 : t1 < 2 ^ 32 := ConLecheX86.F2.Prove.F7.LiveE.lt32 hwf2 hlt
     have hb32 : b < 2 ^ 32 := ConLecheX86.F2.Prove.F7.LiveE.lt32 hwf2 hlb
-    have hn64 : n + 1 < 2 ^ 64 := by unfold coreWalkFuel at hnF; omega
+    have hn64 : n + 1 < 2 ^ 64 := by unfold coreWalkFuel at hnF; lia
     have hb3' := hb3
     simp only [Handle] at hb3'
-    have hbF : @LT.lt Nat _ b (3 * F1) := by omega
-    have hbc : @LT.lt Nat _ b cur := by omega
+    have hbF : @LT.lt Nat _ b (3 * F1) := by lia
+    have hbc : @LT.lt Nat _ b cur := by lia
     xrun hk
     xcut (.tele i (n + 1) b F1 cv.type)
     case pre =>
       refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14', h15'⟩, hdf, hkept, hargsT, haccT, hb, hsi⟩, hr9, hiT, hr8, hcx,
-        hmod, ?_, ?_, hlb, hbF, by omega, ⟨cv, caps, hcv, rfl⟩, TDone.pi T hdone hv⟩
+        hmod, ?_, ?_, hlb, hbF, by lia, ⟨cv, caps, hcv, rfl⟩, TDone.pi T hdone hv⟩
       · show (s.regs.rdx.toBitVec + 1#64).toNat = n + 1
-        rw [BitVec.toNat_add, hdx]; simp only [BitVec.toNat_ofNat]; omega
+        rw [BitVec.toNat_add, hdx]; simp only [BitVec.toNat_ofNat]; lia
       · exact unit32n 2 hax hf hb32
     case mem =>
       rw [show (paramsOkIC32 T nd).pre a t.noMem = KCells T.V a.S a.B a.x ∗ KnotWords a.S a.lim a.φ false ∗
@@ -84,11 +84,11 @@ theorem r_tele {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.ParamsOk.c
       xsep hm
     case meas =>
       show (a.a.nT - i - 1) * 2 ^ 33 + 2 ^ 17 + 1 + b < (a.a.nT - i - 1) * 2 ^ 33 + 2 ^ 17 + 1 + cur
-      omega
+      lia
   · have hne : ConLecheX86.Prove.Store.tagOf (.e v) ≠ 7 := by
       intro h; apply hpi; cases v <;> simp [ConLecheX86.Prove.Store.tagOf] at h ⊢
     have hT : BitVec.setWidth 8 (a.x.img.us.getD s.regs.rax.toBitVec.toNat 0#32) ≠ 7#8 :=
-      ne8 hT8 7 ⟨hne, by cases v <;> simp only [ConLecheX86.Prove.Store.tagOf] <;> omega, by decide⟩
+      ne8 hT8 7 ⟨hne, by cases v <;> simp only [ConLecheX86.Prove.Store.tagOf] <;> lia, by decide⟩
     by_cases hso : ∃ u, v = .sort u
     · obtain ⟨u, rfl⟩ := hso
       replace hT8 : BitVec.setWidth 8 (a.x.img.us.getD s.regs.rax.toBitVec.toNat 0#32) = 3#8 := hT8
@@ -118,12 +118,12 @@ theorem r_tele {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.ParamsOk.c
           rw [hult] at hx; cases hx
         xcut (.types (i + 1))
         case pre =>
-          refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14', h15'⟩, hdf, hkept, hargsT, haccT, hb, hsi⟩, hr9, by omega, ?_, ?_,
-            MAt.ty_some T hmod hcv hpst (by omega)⟩
+          refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14', h15'⟩, hdf, hkept, hargsT, haccT, hb, hsi⟩, hr9, by lia, ?_, ?_,
+            MAt.ty_some T hmod hcv hpst (by lia)⟩
           · show (s.regs.r8.toBitVec + 32#64).toNat = a.a.b.bb.toNat + 8 * (a.a.o + 1 + 4 * (i + 1))
-            rw [BitVec.toNat_add, hr8]; simp only [BitVec.toNat_ofNat]; omega
+            rw [BitVec.toNat_add, hr8]; simp only [BitVec.toNat_ofNat]; lia
           · show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rcx.toBitVec - 1#32)).toNat = a.a.nT - (i + 1)
-            simp only [BitVec.toNat_setWidth, BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+            simp only [BitVec.toNat_setWidth, BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
         case mem =>
           rw [show (paramsOkIC32 T nd).pre a t.noMem = KCells T.V a.S a.B a.x ∗ KnotWords a.S a.lim a.φ false ∗
             IbRoom a.S a.rb a.rt a.rl ∗ ((a.a.b.bb ↦₆₄ᵣ* a.a.b.bw) ∗ ((a.a.S + 1112#64) ↦₆₄ᵣ a.a.b.bb)) ∗
@@ -133,21 +133,21 @@ theorem r_tele {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.ParamsOk.c
           xsep hm
         case meas =>
           show (a.a.nT - (i + 1)) * 2 ^ 33 + 2 ^ 17 < (a.a.nT - i - 1) * 2 ^ 33 + 2 ^ 17 + 1 + cur
-          omega
+          lia
     · have hne3 : ConLecheX86.Prove.Store.tagOf (.e v) ≠ 3 := by
         intro h; apply hso; cases v <;> simp [ConLecheX86.Prove.Store.tagOf] at h ⊢
       have hT3 : BitVec.setWidth 8 (a.x.img.us.getD s.regs.rax.toBitVec.toNat 0#32) ≠ 3#8 :=
-        ne8 hT8 3 ⟨hne3, by cases v <;> simp only [ConLecheX86.Prove.Store.tagOf] <;> omega, by decide⟩
+        ne8 hT8 3 ⟨hne3, by cases v <;> simp only [ConLecheX86.Prove.Store.tagOf] <;> lia, by decide⟩
       have hpst := TDone.other T hdone hv hne hne3
       xrun hk
       xcut (.types (i + 1))
       case pre =>
-        refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14', h15'⟩, hdf, hkept, hargsT, haccT, hb, hsi⟩, hr9, by omega, ?_, ?_,
+        refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14', h15'⟩, hdf, hkept, hargsT, haccT, hb, hsi⟩, hr9, by lia, ?_, ?_,
           MAt.ty_none T hmod hcv hpst⟩
         · show (s.regs.r8.toBitVec + 32#64).toNat = a.a.b.bb.toNat + 8 * (a.a.o + 1 + 4 * (i + 1))
-          rw [BitVec.toNat_add, hr8]; simp only [BitVec.toNat_ofNat]; omega
+          rw [BitVec.toNat_add, hr8]; simp only [BitVec.toNat_ofNat]; lia
         · show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rcx.toBitVec - 1#32)).toNat = a.a.nT - (i + 1)
-          simp only [BitVec.toNat_setWidth, BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+          simp only [BitVec.toNat_setWidth, BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
       case mem =>
         rw [show (paramsOkIC32 T nd).pre a t.noMem = KCells T.V a.S a.B a.x ∗ KnotWords a.S a.lim a.φ false ∗
           IbRoom a.S a.rb a.rt a.rl ∗ ((a.a.b.bb ↦₆₄ᵣ* a.a.b.bw) ∗ ((a.a.S + 1112#64) ↦₆₄ᵣ a.a.b.bb)) ∗
@@ -157,6 +157,6 @@ theorem r_tele {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.ParamsOk.c
         xsep hm
       case meas =>
         show (a.a.nT - (i + 1)) * 2 ^ 33 + 2 ^ 17 < (a.a.nT - i - 1) * 2 ^ 33 + 2 ^ 17 + 1 + cur
-        omega
+        lia
 
 end ConLecheX86.F2.Prove.F11.Iota.ParamsOkI

@@ -32,12 +32,12 @@ theorem dsp_live {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : 
   have hs2 : (h : Nat) + ent.node.units ≤ st.top := hs.2
   have h3 : 3 ≤ ent.node.units := by
     unfold Node.units; split
-    · omega
-    · have := two_le_words ent.node; omega
+    · lia
+    · have := two_le_words ent.node; lia
   have := hok.wf2.top_le
   have := hok.wf2.cap_le
   rw [hok.arena.len]
-  exact ⟨by omega, by omega, by omega, by omega, by omega⟩
+  exact ⟨by lia, by lia, by lia, by lia, by lia⟩
 
 theorem dsp_end_any {m : DataMem} {P R X : SepProp} (hm : m ⊨ P) (he : P ⊢ R ∗ X) : m ⊨ anyHeap ∗ R :=
   SepProp.Satisfies.mono (SepProp.entails_trans he (by
@@ -145,8 +145,8 @@ theorem disp_region {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.c
       hsaved.2.2.2.2.2 hdf hkept (dsp_end_any hm (by xent))
   rename_i hg
   have hge : y.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by simpa [BitVec.ult] using hg
-  have h88 : y.lo.toNat + 88 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; omega
-  have h88' : 88 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have h88 : y.lo.toNat + 88 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; lia
+  have h88' : 88 ≤ s.regs.rsp.toBitVec.toNat := by lia
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 88) h88
   rw [memRegion_split_below (n := 88) h88]
   xstep 8
@@ -163,7 +163,7 @@ theorem disp_region {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.c
   have hsp88 : s.regs.rsp.toBitVec - 88#64 = t.regs.rsp.toBitVec - 88#64 := by rw [hsp]
   have htag := dsp_tag hrep.1.arena hvv
   refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := y.x.img.us) (by xent) hBw (fun hUd => ?_)
-  obtain ⟨rd0, ad0⟩ := hUd.tag (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)) (by rw [hbx]; omega)
+  obtain ⟨rd0, ad0⟩ := hUd.tag (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)) (by rw [hbx]; lia)
   cases vv
   case bvar j =>
     simp only [tagOf] at htag
@@ -217,7 +217,7 @@ theorem body_meets_of_arms [XHost] {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove
     (hproj : ∀ y R ra t sn i pe, ArmGoal L W K "infer_body__proj" n y R ra t (.proj sn i pe)) :
     (bodyC L W K n).Meets 0 (Kraken.Labels.label! "infer_body") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   rw [memRegion_zero, emp_sepConj] at hmem
   have hm2 : t.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.S x.B x.x ∗

@@ -53,10 +53,10 @@ theorem wrA {v : BitVec 64} (hk : ea = e) (ha : AtW A e j 0) (h : P ⊢ (A ↦�
 
 theorem AtW.within (h : AtW A e j c) (hn : c + n ≤ 8) : (e - A).toNat + n ≤ 16384 := by
   have h1 := h.lt
-  have h2 : e - A = BitVec.ofNat 64 (8 * j + c) := by rw [h.eq]; bv_omega
+  have h2 : e - A = BitVec.ofNat 64 (8 * j + c) := by rw [h.eq]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [h2, BitVec.toNat_ofNat]
   have := Nat.mod_le (8 * j + c) (2 ^ 64)
-  omega
+  lia
 
 variable [XHost]
 
@@ -79,7 +79,7 @@ theorem getD_set_self {ws : List (BitVec 64)} {i : Nat} (v : BitVec 64) (h : i <
 /-- The numbers below 16, one by one. -/
 theorem lt16 {P : Nat → Prop} (h : P 0 ∧ P 1 ∧ P 2 ∧ P 3 ∧ P 4 ∧ P 5 ∧ P 6 ∧ P 7 ∧ P 8 ∧ P 9 ∧ P 10 ∧ P 11 ∧ P 12 ∧ P 13 ∧ P 14 ∧ P 15) (j : Nat) (hj : j < 16) : P j := by
   obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
-  rcases (by omega : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 ∨ j = 6 ∨ j = 7 ∨ j = 8 ∨ j = 9 ∨ j = 10 ∨ j = 11 ∨ j = 12 ∨ j = 13 ∨ j = 14 ∨ j = 15) with
+  rcases (by lia : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 ∨ j = 6 ∨ j = 7 ∨ j = 8 ∨ j = 9 ∨ j = 10 ∨ j = 11 ∨ j = 12 ∨ j = 13 ∨ j = 14 ∨ j = 15) with
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> assumption
 
 theorem holeW_lo (j : Nat) (hj : j < 16) : BitVec.setWidth 32 (holeW j) = 0#32 := by
@@ -104,23 +104,23 @@ theorem cloW_toNat {t top : Nat} {o : Bool} (ht : t < 2 ^ 32) (hp : top < 2048) 
 
 theorem cloW_lo {t top : Nat} {o : Bool} (ht : t < 2 ^ 32) (hp : top < 2048) : (BitVec.setWidth 32 (cloW t top o)).toNat = t := by
   rw [BitVec.toNat_setWidth, cloW_toNat ht hp]
-  rcases mark o with ⟨-, h, -⟩ | ⟨-, h, -⟩ <;> rw [h] <;> omega
+  rcases mark o with ⟨-, h, -⟩ | ⟨-, h, -⟩ <;> rw [h] <;> lia
 
 theorem cloW_hi {t top : Nat} {o : Bool} (ht : t < 2 ^ 32) (hp : top < 2048) : (cloW t top o >>> 32).toNat = 8 * top + if o then 2 ^ 31 else 0 := by
   rw [BitVec.toNat_ushiftRight, cloW_toNat ht hp, Nat.shiftRight_eq_div_pow]
-  rcases mark o with ⟨-, h, h'⟩ | ⟨-, h, h'⟩ <;> rw [h, h'] <;> omega
+  rcases mark o with ⟨-, h, h'⟩ | ⟨-, h, h'⟩ <;> rw [h, h'] <;> lia
 
 theorem cloW_bit {t top : Nat} {o : Bool} (ht : t < 2 ^ 32) (hp : top < 2048) : (cloW t top o).getLsbD 63 = o := by
   rw [BitVec.getLsbD, cloW_toNat ht hp, Nat.testBit_eq_decide_div_mod_eq]
   rcases mark o with ⟨e, h, -⟩ | ⟨e, h, -⟩ <;> rw [h, e]
-  · exact decide_eq_false (by omega)
-  · exact decide_eq_true (by omega)
+  · exact decide_eq_false (by lia)
+  · exact decide_eq_true (by lia)
 
 /-- `shrq $32; andl $2147483647`: the end of the environment that a value names, from the area. -/
 theorem cloW_env {t top : Nat} {o : Bool} (ht : t < 2 ^ 32) (hp : top < 2048) :
     (BitVec.setWidth 32 (cloW t top o >>> 32) &&& 2147483647#32).toNat = 8 * top := by
   rw [BitVec.toNat_and, BitVec.toNat_setWidth, cloW_hi ht hp, show (2147483647#32).toNat = 2 ^ 31 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod]
-  rcases mark o with ⟨-, -, h⟩ | ⟨-, -, h⟩ <;> rw [h] <;> omega
+  rcases mark o with ⟨-, -, h⟩ | ⟨-, -, h⟩ <;> rw [h] <;> lia
 
 section
 variable {M : Nat} {st st' : Store} {ws : List (BitVec 64)} {p : Nat} {x : BitVec 64} {v : MV}
@@ -128,9 +128,9 @@ variable {M : Nat} {st st' : Store} {ws : List (BitVec 64)} {p : Nat} {x : BitVe
 /-- The open bit of a value's word. -/
 theorem VRep.bit (h : VRep M st ws p x v) (hM : M ≤ 16) (hp : p < 2048) (hwf : ∀ t, LiveE st t → t < 2 ^ 32) : x.getLsbD 63 = v.isOpen := by
   cases h with
-  | hole hj => exact holeW_bit _ (by omega)
-  | node hl hr => exact cloW_bit (hwf _ hl) (by omega)
-  | clo hl hr h5 hq hV => exact cloW_bit (hwf _ hl) (by omega)
+  | hole hj => exact holeW_bit _ (by lia)
+  | node hl hr => exact cloW_bit (hwf _ hl) (by lia)
+  | clo hl hr h5 hq hV => exact cloW_bit (hwf _ hl) (by lia)
 
 /-- The low half of a value's word: 0 for an open argument, else the node. -/
 def loOf : MV → Nat
@@ -139,15 +139,15 @@ def loOf : MV → Nat
 
 theorem VRep.lo (h : VRep M st ws p x v) (hM : M ≤ 16) (hp : p < 2048) (hwf : ∀ t, LiveE st t → t < 2 ^ 32) : (BitVec.setWidth 32 x).toNat = loOf v := by
   cases h with
-  | hole hj => rw [holeW_lo _ (by omega)]; rfl
-  | node hl hr => exact cloW_lo (hwf _ hl) (by omega)
-  | clo hl hr h5 hq hV => exact cloW_lo (hwf _ hl) (by omega)
+  | hole hj => rw [holeW_lo _ (by lia)]; rfl
+  | node hl hr => exact cloW_lo (hwf _ hl) (by lia)
+  | clo hl hr h5 hq hV => exact cloW_lo (hwf _ hl) (by lia)
 
 /-- **A value that is a node**: what stands in its word, and its environment. -/
 theorem VRep.clo_inv {t : Handle} {V : List MV} {o : Bool} (h : VRep M st ws p x (.clo t V o)) :
     LiveE st t ∧ st.lbr t ≤ V.length ∧ ∃ top, x = cloW t top o ∧ top ≤ p ∧ ((V = [] ∧ top = 0 ∧ o = false) ∨ ERep M st ws top V) := by
   cases h with
-  | node hl hr => exact ⟨hl, by omega, 0, rfl, Nat.zero_le _, .inl ⟨rfl, rfl, rfl⟩⟩
+  | node hl hr => exact ⟨hl, by lia, 0, rfl, Nat.zero_le _, .inl ⟨rfl, rfl, rfl⟩⟩
   | clo hl hr h5 hq hV => exact ⟨hl, hr, _, rfl, hq, .inr ⟨h5, hV⟩⟩
 
 theorem VRep.hole_inv {j : Nat} (h : VRep M st ws p x (.hole j)) : j < M ∧ x = holeW j := by
@@ -161,17 +161,17 @@ theorem EnvR.get {A a : BitVec 64} {nx : Nat} {E : List MV} (h : EnvR M st ws A 
   · exact absurd hi (Nat.not_lt_zero _)
   · refine ⟨top, ha, ht, h5, ?_, hV i hi⟩
     have : maskEnvCap = 1787 := rfl
-    omega
+    lia
 
 /-- The address of the environment's value `i`, `8 * i + 8` bytes below its end. -/
 theorem env_at {A a : BitVec 64} {top i : Nat} (ha : a = A + BitVec.ofNat 64 (8 * top)) (hi : i < top) (ht : top ≤ 1792) :
     AtW A (a - BitVec.ofNat 64 (8 * i + 8)) (top - 1 - i) 0 ∧ AtW A (a - BitVec.ofNat 64 (8 * i + 4)) (top - 1 - i) 4 := by
   subst ha
-  refine ⟨⟨?_, by omega, by decide⟩, ⟨?_, by omega, by decide⟩⟩
+  refine ⟨⟨?_, by lia, by decide⟩, ⟨?_, by lia, by decide⟩⟩
   · apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   · apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
 
 end
 
@@ -235,10 +235,10 @@ theorem HeadS.bare {s : MachineData} (H : HeadS x lv g w h E L p s) : BareS x lv
 /-- **The address of the argument that stands `i` words up in the frame.** -/
 theorem frame_at (A : BitVec 64) {lv i : Nat} (hl : lv ≤ maskLevels) (hi : i < 32) : AtW A (frameP A lv + BitVec.ofNat 64 (8 * i)) (frameAt lv + i) 0 := by
   have : maskLevels = 7 := rfl
-  refine ⟨?_, by unfold frameAt; omega, by decide⟩
+  refine ⟨?_, by unfold frameAt; lia, by decide⟩
   unfold frameP
   rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]
-  congr 2; omega
+  congr 2; lia
 
 /-- What the frame's word at 32 of the area says. -/
 theorem WalkS.frame (H : WalkS x lv g w) : g.ws.getD 4 0#64 = frameP x.a.A lv := H.area.frame
@@ -311,13 +311,13 @@ theorem out_end {mdl : WM} {F : SepProp} {ra : Int64} {t' st : MachineData} {pc 
 theorem PreF.callee (H : PreF V np lv x t g s) {nc : Nat} (hn : nc ≤ np) : x.lo.toNat + nc + 8 ≤ s.regs.rsp.toBitVec.toNat := by
   have h1 := H.need
   unfold walkNeed at h1
-  omega
+  lia
 
 /-- **The stack is enough for the walk one head deeper.** -/
 theorem PreF.deeper (H : PreF V np (lv + 1) x t g s) : x.lo.toNat + walkNeed np lv + 8 ≤ s.regs.rsp.toBitVec.toNat := by
   have h1 := H.need
   unfold walkNeed at h1 ⊢
-  omega
+  lia
 
 end
 

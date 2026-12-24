@@ -44,7 +44,7 @@ theorem tag_rd {st : Store} {au : List (BitVec 32)} (har : ArenaOK2 st au) {h : 
   have := tagOf_lt ent.node
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! ## The two ways out -/
 
@@ -113,7 +113,7 @@ theorem sc_ret {T : Tables2} {N : Nat} {x : QArgs T SC0Args} {R : SepProp} {ra :
       ((QCells x' ∗ memRegion x.x.lo (t.regs.rsp.toBitVec.toNat - x.x.lo.toNat)) ∗ R)) :
     (scaB T N).Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   refine Satisfies.mono ?_ hmem
   refine sepConj_mono (pointsTo64_memRegion _ _) ?_
   rw [show memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 = emp from memRegion_zero _, emp_sepConj]

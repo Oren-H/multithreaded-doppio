@@ -20,7 +20,7 @@ theorem tag_const {v : NodeE} : BitVec.ofNat 8 (tagOf (.e v)) = 4#8 ↔ ∃ n us
   cases v <;> simp [ConLecheX86.Prove.Store.tagOf]
 
 theorem lo32_nat (w : BitVec 64) : (BitVec.setWidth 64 (BitVec.setWidth 32 (w >>> 0))).toNat = w.toNat % 2 ^ 32 := by
-  simp [BitVec.toNat_setWidth]; omega
+  simp [BitVec.toNat_setWidth]; lia
 
 theorem lo32_eq (ws : List (BitVec 64)) (j : Nat) : (lo32 ws j).toNat = (ws.getD j 0#64).toNat % 2 ^ 32 := by
   simp [lo32, BitVec.toNat_setWidth]
@@ -41,7 +41,7 @@ theorem memberIdx_const {st : Store} {names : List Handle} {lvls h n us : Handle
   unfold cgMemberIdxP; rw [hv]
 
 theorem lo32_nat0 (w : BitVec 64) : (BitVec.setWidth 64 (BitVec.setWidth 32 w)).toNat = w.toNat % 2 ^ 32 := by
-  simp [BitVec.toNat_setWidth]; omega
+  simp [BitVec.toNat_setWidth]; lia
 
 theorem not_app_of {v : NodeE} (h : (BitVec.ofNat 8 (tagOf (.e v)) == 5#8) = false) : ∀ f a, v ≠ .app f a := by
   intro f a he; subst he; simp [ConLecheX86.Prove.Store.tagOf] at h
@@ -58,16 +58,16 @@ theorem ult32_false {a b : BitVec 64} :
   rw [← ult32]; simp
 
 theorem w32_nat {r : BitVec 64} (h : r.toNat < 2 ^ 32) : (BitVec.setWidth 64 (BitVec.setWidth 32 r)).toNat = r.toNat := by
-  rw [lo32_nat0]; omega
+  rw [lo32_nat0]; lia
 
 theorem eq32_nat {r : BitVec 64} {v : BitVec 32} (h : BitVec.setWidth 32 r = v) (hr : r.toNat < 2 ^ 32) :
     v.toNat = r.toNat := by
-  rw [← h, BitVec.toNat_setWidth]; omega
+  rw [← h, BitVec.toNat_setWidth]; lia
 
 theorem ne32_nat {r : BitVec 64} {v : BitVec 32} (h : (BitVec.setWidth 32 r == v) = false) (hr : r.toNat < 2 ^ 32) :
     v.toNat ≠ r.toNat := by
   intro he; apply absurd h
-  have : BitVec.setWidth 32 r = v := BitVec.eq_of_toNat_eq (by rw [BitVec.toNat_setWidth, he]; omega)
+  have : BitVec.setWidth 32 r = v := BitVec.eq_of_toNat_eq (by rw [BitVec.toNat_setWidth, he]; lia)
   simp [this]
 
 end ConLecheX86.Prove.F11.Blk

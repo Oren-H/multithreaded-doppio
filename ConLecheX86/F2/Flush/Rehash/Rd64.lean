@@ -18,7 +18,7 @@ theorem pts32_pair (a : BitVec 64) (lo hi : BitVec 32) :
 theorem words32_pair (a : BitVec 64) (vs : List (BitVec 32)) (j : Nat) (hb : j + 1 < vs.length) :
     (a ↦₃₂* vs) = ((a + BitVec.ofNat 64 (4 * j)) ↦₆₄ (vs.getD (j + 1) 0#32 ++ vs.getD j 0#32)) ∗
       ((a ↦₃₂* vs.take j) ∗ ((a + BitVec.ofNat 64 (4 * j) + 4#64 + 4#64) ↦₃₂* vs.drop (j + 1 + 1))) := by
-  rw [WordList.words32_cell a vs j (by omega), List.drop_eq_getElem_cons hb, pointsToWords32_cons,
+  rw [WordList.words32_cell a vs j (by lia), List.drop_eq_getElem_cons hb, pointsToWords32_cons,
     sepConj_left_comm (a ↦₃₂* vs.take j), ← sepConj_assoc, pts32_pair]
   congr 3
   rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hb, Option.getD_some]

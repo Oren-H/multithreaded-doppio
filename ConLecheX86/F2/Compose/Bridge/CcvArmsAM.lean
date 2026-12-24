@@ -230,7 +230,7 @@ theorem hlb_bridge {Ln : Nat} (hM : M.Is Ln)
     refine ⟨hpw.1.1, ?_, ?_⟩
     · show y.lo.toNat + 64 ≤ (y.g : DG O).lim.toNat
       simp only [ConLecheX86.F2.Model.Layout.C_STACK_SLACK] at hlo'
-      omega
+      lia
     · refine ⟨(keptOKWM_lbv hpw.1.2.2.2.2).1, (keptOKWM_lbv hpw.1.2.2.2.2).2.1,
         (keptOKWM_lbv hpw.1.2.2.2.2).2.2, ?_⟩
       show ((St.rs y.σ).store.decodeE t.noMem.regs.rdx.toBitVec.toNat).isSome

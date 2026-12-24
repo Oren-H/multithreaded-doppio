@@ -77,7 +77,7 @@ theorem ib_read_block_meets {k nd : Nat}
     (readBlockIC T nd).Meets 0 (Kraken.Labels.label! "ib_read_block") := by
   have hk' : XInfixAt RbCode.code k := RbCode.code_eq_text ▸ hk
   exact ib_read_block_meets_of T hk hal hmc hle
-    (fun a R ra t j w => RbRs.r_rs hk' a R ra t j w hrt (by omega))
+    (fun a R ra t j w => RbRs.r_rs hk' a R ra t j w hrt (by lia))
     (fun a R ra t ns w => RbCut.r_of_runs T nd (fun s hpre m hmem => by
       simp only [RbCut.cuts, Cuts.addr] at hpre hmem ⊢
       exact RbTail.clEnd_runs T hk hnd hsp hz hlv hpl hcg hle hlh han (rb_runspec T a.a.nPd a.a.block)

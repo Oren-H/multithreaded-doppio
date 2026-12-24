@@ -35,28 +35,28 @@ theorem r3_idx4K (a r : BitVec 64) (hr : 4 * r.toNat < 2 ^ 64) :
     (a + r * 4#64 - a).toNat = 4 * r.toNat := by
   have e : a + r * 4#64 - a = r * 4#64 := by
     generalize r * 4#64 = D
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e]
   simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- The byte offset of a carved part from the area's base. -/
 theorem r3_offK (a : BitVec 64) (o : Nat) (ho : o < 2 ^ 64) : (a + BitVec.ofNat 64 o - a).toNat = o := by
   have e : a + BitVec.ofNat 64 o - a = BitVec.ofNat 64 o := by
     generalize BitVec.ofNat 64 o = D
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt ho]
 
 omit [XHost] in
 theorem r3_r8_cellsK (M : Nat) : 4 * (r8Of M / 4) = r8Of M := by
   unfold r8Of
-  omega
+  lia
 
 omit [XHost] in
 theorem r3_r8_geK (M : Nat) : M ≤ r8Of M / 4 := by
   unfold r8Of
-  omega
+  lia
 
 omit [XHost] in
 theorem r3_take_succK (os cs : List (BitVec 32)) (j : Nat) (hj : j < os.length) (hjc : j < cs.length)
@@ -91,18 +91,18 @@ theorem r_copyK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp
   have hoOff : (aO x g - x.hi.hb).toNat = oOff x.o.m g := by
     refine r3_offK _ _ ?_
     show 8 * 2 ^ g.lg + r8Of x.o.m < 2 ^ 64
-    omega
+    lia
   have hOldW : WrOK (aO x g) (4 * im.os.length) := by
     refine hAw.within ?_
     rw [hoOff, hosl, r3_r8_cellsK]
     show 8 * 2 ^ g.lg + r8Of x.o.m + r8Of x.o.m ≤ hxOf x
-    omega
+    lia
   rw [← hrsi] at hOw
   rw [← hrdi] at hOldW
   simp only [fr, bodyC, OrderCells, areaC]
   rw [← hrsi, ← hrdi]
   have hrdxn : s.regs.rdx.toBitVec.toNat = x.o.m := by
-    rw [hrdx, BitVec.toNat_ofNat]; omega
+    rw [hrdx, BitVec.toNat_ofNat]; lia
   have hcsm : x.o.m ≤ im.cs.length := by rw [hcsl]; exact hmle
   have hosm : x.o.m ≤ im.os.length := by rw [hosl]; exact r3_r8_geK x.o.m
   xrun hk
@@ -111,19 +111,19 @@ theorem r_copyK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp
     have hlt : s.regs.rcx.toBitVec.toNat < x.o.m := by
       rcases Nat.lt_or_ge s.regs.rcx.toBitVec.toNat x.o.m with h | h
       · exact h
-      · exact absurd (BitVec.eq_of_toNat_eq (by omega)) hne
+      · exact absurd (BitVec.eq_of_toNat_eq (by lia)) hne
     have a4 : (s.regs.rsi.toBitVec + s.regs.rcx.toBitVec * 4#64 - s.regs.rsi.toBitVec).toNat
-        = 4 * s.regs.rcx.toBitVec.toNat := r3_idx4K _ _ (by omega)
+        = 4 * s.regs.rcx.toBitVec.toNat := r3_idx4K _ _ (by lia)
     have b4 : (s.regs.rdi.toBitVec + s.regs.rcx.toBitVec * 4#64 - s.regs.rdi.toBitVec).toNat
-        = 4 * s.regs.rcx.toBitVec.toNat := r3_idx4K _ _ (by omega)
-    have j4 : 4 * s.regs.rcx.toBitVec.toNat / 4 = s.regs.rcx.toBitVec.toNat := by omega
+        = 4 * s.regs.rcx.toBitVec.toNat := r3_idx4K _ _ (by lia)
+    have j4 : 4 * s.regs.rcx.toBitVec.toNat / 4 = s.regs.rcx.toBitVec.toNat := by lia
     xrun hk
     have jc : BitVec.toNat (s.regs.rcx.toBitVec * 4#64) / 4 = s.regs.rcx.toBitVec.toNat := by
       simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]
-      omega
+      lia
     have hrcx1 : (s.regs.rcx.toBitVec + 1#64).toNat = s.regs.rcx.toBitVec.toNat + 1 := by
       rw [BitVec.toNat_add, BitVec.toNat_ofNat]
-      omega
+      lia
     simp only [jc]
     xcut (.copy g { im with os := im.os.set s.regs.rcx.toBitVec.toNat (im.cs.getD s.regs.rcx.toBitVec.toNat 0#32) } tg)
     · refine ⟨⟨⟨hsp, h14, h15, hdf, hkept, hsr, hsw, ⟨hok, hds, hneeds, hmle, hcb⟩,
@@ -131,21 +131,21 @@ theorem r_copyK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp
         ⟨hixl, htsl, ?_, hvsl, hskl, hcsl⟩⟩, h2t, htg, htgeq, hcs, ?_, hrsi, hrdi, hrdx, ?_⟩
       · show (im.os.set _ _).length = r8Of x.o.m / 4
         rw [List.length_set]; exact hosl
-      · rw [hrcx1]; omega
+      · rw [hrcx1]; lia
       · rw [hrcx1]
         show (im.os.set _ _).take _ = _
         rw [hcs]
-        exact r3_take_succK im.os x.o.cells _ (by omega) (by omega) (hcs ▸ hos)
+        exact r3_take_succK im.os x.o.cells _ (by lia) (by lia) (hcs ▸ hos)
     · simp only [fr, bodyC, OrderCells, areaC]
       rw [← hrsi, ← hrdi]
       xnormt
       xsep hm
-    · rw [hrcx1]; omega
+    · rw [hrcx1]; lia
   · have hceq : s.regs.rcx.toBitVec.toNat = x.o.m := by
       have h : s.regs.rcx.toBitVec = s.regs.rdx.toBitVec := by assumption
       rw [h]; exact hrdxn
     have f112 : (s.regs.rsp.toBitVec + 112#64 - s.regs.rsp.toBitVec).toNat = 112 :=
-      r3_offK _ 112 (by omega)
+      r3_offK _ 112 (by lia)
     xrun hk
     xcut (.mP g im tg)
     · refine ⟨⟨⟨hsp, h14, h15, hdf, hkept, hsr, hsw, ⟨hok, hds, hneeds, hmle, hcb⟩,
@@ -153,7 +153,7 @@ theorem r_copyK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp
         ⟨hixl, htsl, hosl, hvsl, hskl, hcsl⟩⟩, h2t, htg, htgeq, ?_, ?_, ?_, ?_, hfw14, hrdi, hrsi,
         hrdx, ?_⟩
       · rw [← hceq]; exact hos
-      · omega
+      · lia
       · rw [preL_zero]; rfl
       · simp
       · rw [preL_zero]; simpa using hcs
@@ -161,6 +161,6 @@ theorem r_copyK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp
       rw [← hrsi, ← hrdi]
       xnormt
       xsep hm
-    · omega
+    · lia
 
 end ConLecheX86.F2.Prove.F10.HoistC16

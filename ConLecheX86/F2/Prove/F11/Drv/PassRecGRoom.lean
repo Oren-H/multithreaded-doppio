@@ -72,10 +72,10 @@ theorem proom_words64_memRegion : ∀ (ws : List (BitVec 64)) (a : BitVec 64), 8
     exact entails_refl _
   | w :: ws, a, h => by
     simp only [List.length_cons] at h ⊢
-    rw [pointsToWords64_cons, show 8 * (ws.length + 1) = 8 + 8 * ws.length from by omega,
-      memRegion_split a 8 (8 * ws.length) (by omega)]
+    rw [pointsToWords64_cons, show 8 * (ws.length + 1) = 8 + 8 * ws.length from by lia,
+      memRegion_split a 8 (8 * ws.length) (by lia)]
     exact sepConj_mono (pointsTo64_memRegion a w)
-      (proom_words64_memRegion ws (a + BitVec.ofNat 64 8) (by omega))
+      (proom_words64_memRegion ws (a + BitVec.ofNat 64 8) (by lia))
 
 variable [XHost]
 
@@ -94,18 +94,18 @@ theorem PassRecG.room {FA : FlagsView} {Ex : ConLecheX86.Prove.Env.EnvImg} {st :
   have hr2 : r2.toNat < 2 ^ 64 := r2.isLt
   have h56 : (pp + 56#64).toNat = pp.toNat + 56 := by
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
+    lia
   have hmid : (pp ↦₆₄* [p1, rd, prm, L, ntbl, kflat, C]) ⊢
       RoomBytes pp ((pp + 56#64).toNat - pp.toNat) := by
     rw [h56, show pp.toNat + 56 - pp.toNat = 8 * [p1, rd, prm, L, ntbl, kflat, C].length by
-      simp only [List.length_cons, List.length_nil]; omega]
-    exact entails_trans (proom_words64_memRegion _ pp (by simp only [List.length_cons, List.length_nil]; omega))
+      simp only [List.length_cons, List.length_nil]; lia]
+    exact entails_trans (proom_words64_memRegion _ pp (by simp only [List.length_cons, List.length_nil]; lia))
       (memRegion_entails_roomBytes _ _)
   have htile : RoomBytes r1 (pp.toNat - r1.toNat) ∗ (pp ↦₆₄* [p1, rd, prm, L, ntbl, kflat, C]) ∗
       RoomBytes (pp + 56#64) (r2.toNat - (pp.toNat + 56)) ⊢ RoomBytes r1 (r2.toNat - r1.toNat) := by
     rw [← h56]
     refine entails_trans (sepConj_mono_right (sepConj_mono_left hmid)) ?_
-    exact roomBytes_seq3 h1 (by omega) (by omega)
+    exact roomBytes_seq3 h1 (by lia) (by lia)
   rw [sepConj_left_comm (pp ↦₆₄* [p1, rd, prm, L, ntbl, kflat, C]) (ROCells Rn),
     sepConj_left_comm (pp ↦₆₄* [p1, rd, prm, L, ntbl, kflat, C]) (Dgen.ROCells32 Rn32),
     sepConj_left_comm (pp ↦₆₄* [p1, rd, prm, L, ntbl, kflat, C]) (RoomBytes r1 (pp.toNat - r1.toNat))]

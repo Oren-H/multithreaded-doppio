@@ -85,7 +85,7 @@ theorem ncc_meets_codeK {k : Nat} (hk : XInfixAt CrestCode.code k) (nd : Nat) {n
     (nccKC T nd).Meets 0 (Kraken.Labels.label! "ib_nest_canon_crest") := by
   obtain ⟨h72, hsm, hsi, hsa⟩ := hnd
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cutsK T nd x R ra t).runs_label
     (fun

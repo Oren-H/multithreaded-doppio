@@ -70,7 +70,7 @@ omit [XHost] in
 theorem area_split (W : BitVec 64) (o n m : Nat) (h : 8 * m ≤ n) :
     pointsToBytes (at' W o) (List.replicate n 0)
       = (at' W o ↦₆₄* List.replicate m (0 : BitVec 64)) ∗ areaTail W o n m := by
-  rw [words64_zero, areaTail, ← at'_add, ← zbytes_add, show 8 * m + (n - 8 * m) = n from by omega]
+  rw [words64_zero, areaTail, ← at'_add, ← zbytes_add, show 8 * m + (n - 8 * m) = n from by lia]
 
 omit [XHost] in
 /-- A zero 64-bit word is two zero 32-bit words (`S_IR_ONE` / `S_IR_ONE_END`). -/

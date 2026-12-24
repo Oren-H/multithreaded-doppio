@@ -174,7 +174,7 @@ theorem peelPisSt_spec {st : Store} :
   | k + 1, h, E, hd => by
     obtain ⟨v, hv, ht⟩ := viewE_tag hd
     by_cases hE : exprTag E = 6
-    · cases E <;> simp only [exprTag] at hE <;> try omega
+    · cases E <;> simp only [exprTag] at hE <;> try lia
       rename_i T B
       obtain ⟨ty, b, hv', _, _, _, hb⟩ := decodeE_forallE_inv hd
       simp only [peelPisSt, hv', Expr.peelPis]
@@ -214,15 +214,15 @@ theorem binderPairS_spec {st : Store} {lam : Bool} {a b : Handle} {A B : Expr}
   · obtain ⟨hkA, hkB⟩ := hk
     cases lam
     · simp only [Bool.false_eq_true, if_false] at hkA hkB
-      cases A <;> simp only [exprTag] at hkA <;> try omega
-      cases B <;> simp only [exprTag] at hkB <;> try omega
+      cases A <;> simp only [exprTag] at hkA <;> try lia
+      cases B <;> simp only [exprTag] at hkB <;> try lia
       obtain ⟨t₁, b₁, hv₁, _, _, h₁, h₂⟩ := decodeE_forallE_inv ha
       obtain ⟨t₂, b₂, hv₂, _, _, h₃, h₄⟩ := decodeE_forallE_inv hb
       simp only [binderPairS, hv₁, hv₂, Expr.binderPair?, OptRel, QuadDec]
       exact ⟨h₁, h₂, h₃, h₄⟩
     · simp only [if_true] at hkA hkB
-      cases A <;> simp only [exprTag] at hkA <;> try omega
-      cases B <;> simp only [exprTag] at hkB <;> try omega
+      cases A <;> simp only [exprTag] at hkA <;> try lia
+      cases B <;> simp only [exprTag] at hkB <;> try lia
       obtain ⟨t₁, b₁, hv₁, _, _, h₁, h₂⟩ := decodeE_lam_inv ha
       obtain ⟨t₂, b₂, hv₂, _, _, h₃, h₄⟩ := decodeE_lam_inv hb
       simp only [binderPairS, hv₁, hv₂, Expr.binderPair?, OptRel, QuadDec]
@@ -236,17 +236,17 @@ theorem isEagerReduceS_spec {st : Store} (hwf : st.WF) {er : Handle}
     (hd : st.decodeE h = some E) : isEagerReduceS st er h = E.isEagerReduce := by
   obtain ⟨v, hv, ht⟩ := viewE_tag hd
   by_cases h1 : exprTag E = 4
-  · cases E <;> simp only [exprTag] at h1 <;> try omega
+  · cases E <;> simp only [exprTag] at h1 <;> try lia
     rename_i G X
     obtain ⟨g, x, hv₁, _, _, hg, _⟩ := decodeE_app_inv hd
     obtain ⟨w, hw, htw⟩ := viewE_tag hg
     by_cases h2 : exprTag G = 4
-    · cases G <;> simp only [exprTag] at h2 <;> try omega
+    · cases G <;> simp only [exprTag] at h2 <;> try lia
       rename_i C Y
       obtain ⟨c, y, hv₂, _, _, hc, _⟩ := decodeE_app_inv hg
       obtain ⟨z, hz, htz⟩ := viewE_tag hc
       by_cases h3 : exprTag C = 3
-      · cases C <;> simp only [exprTag] at h3 <;> try omega
+      · cases C <;> simp only [exprTag] at h3 <;> try lia
         rename_i n us
         obtain ⟨nh, ush, hv₃, _, _, hn, _⟩ := decodeE_const_inv hc
         simp only [isEagerReduceS, hv₁, hv₂, hv₃, Expr.isEagerReduce]

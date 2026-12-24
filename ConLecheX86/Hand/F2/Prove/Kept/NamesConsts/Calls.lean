@@ -18,13 +18,13 @@ omit [XHost] in
 theorem sub8_toNat {p : BitVec 64} {lo : Nat} (h : lo + 8 ≤ p.toNat) : (p - 8#64).toNat = p.toNat - 8 := by
   have := p.isLt
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The slot of a call's return address, cut from the top of the stack area. -/
 theorem ncells_push {x : NArgs} {B S : BitVec 64} {v : NSt} {p : BitVec 64} (h : x.r.lo.toNat + 8 ≤ p.toNat) :
     NCells B S x v p = (memRegion (p - 8#64) 8 ∗ NCells B S x v (p - 8#64)) := by
   have e : memRegion x.r.lo (p.toNat - x.r.lo.toNat) = (memRegion (p - 8#64) 8 ∗ memRegion x.r.lo ((p - 8#64).toNat - x.r.lo.toNat)) := by
-    rw [memRegion_split_below (n := 8) (by omega), sub8_toNat h]
+    rw [memRegion_split_below (n := 8) (by lia), sub8_toNat h]
   unfold NCells rwCells
   rw [e]
   generalize X86WP.Heap.pointsToWords32 B v.us = A
@@ -52,7 +52,7 @@ structure AtWalk (x : NArgs) (v : NSt) (c : Handle) (s : MachineData) : Prop ext
 
 theorem AtCall.wr {x : NArgs} {v : NSt} {c : Handle} {s : MachineData} (h : AtCall x v c s) : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := by
   have h1 := h.room
-  have h2 : x.r.lo.toNat + 0 ≤ (s.regs.rsp.toBitVec - 8#64).toNat := by rw [sub8_toNat (lo := x.r.lo.toNat) (by omega)]; omega
+  have h2 : x.r.lo.toNat + 0 ≤ (s.regs.rsp.toBitVec - 8#64).toNat := by rw [sub8_toNat (lo := x.r.lo.toNat) (by lia)]; lia
   have h3 := (h.area.guard (slack := 0) h2).2
   rwa [BitVec.sub_zero] at h3
 
@@ -68,12 +68,12 @@ theorem wpS_nset (hset : ∀ n, SetRuns n) {aw : Width} {tgt : RelRegOrMem} {res
     (hend : ∀ (ra a' : Int64) (s' : MachineData), GiveUpAt (callEntry s ra).noMem a' s'.noMem → a' = Kraken.Labels.label! "cl_exhausted" → (s'.dmem ⊨ anyHeap ∗ F) → E a' s') :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (Satisfies P) := by
   have hroom := hc.room
-  have hsub := sub8_toNat (p := s.regs.rsp.toBitVec) (lo := x.r.lo.toNat) (by omega)
+  have hsub := sub8_toNat (p := s.regs.rsp.toBitVec) (lo := x.r.lo.toNat) (by lia)
   have hG := hc.good
   have hback : ∀ (vis' : HSet) (us' : List (BitVec 32)), memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ (rwCells s.regs.r15.toBitVec s.regs.r14.toBitVec (x.at v c).r us'
       (s.regs.rsp.toBitVec - 8#64) ∗ (RCells x.R v.D v.dw v.ws ∗ F)) ⊢ NCells s.regs.r15.toBitVec s.regs.r14.toBitVec x { v with vis := vis', us := us' } s.regs.rsp.toBitVec ∗ F := by
     intro vis' us'
-    rw [ncells_push (x := x) (v := { v with vis := vis', us := us' }) (by omega)]
+    rw [ncells_push (x := x) (v := { v with vis := vis', us := us' }) (by lia)]
     unfold NCells
     show _ ⊢ (memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ (rwCells s.regs.r15.toBitVec s.regs.r14.toBitVec (x.at v c).r us' (s.regs.rsp.toBitVec - 8#64) ∗ RCells x.R v.D v.dw v.ws)) ∗ F
     exact Entails.of_eq (by simp only [sepConj_assoc])
@@ -81,13 +81,13 @@ theorem wpS_nset (hset : ∀ n, SetRuns n) {aw : Width} {tgt : RelRegOrMem} {res
     ⟨h1, hG.fr.trans h2, hG.grow, hG.dict, hG.len, hG.inv⟩
   refine wpS_callSet (hset (2 ^ 64)) (x.at v c).r (F := RCells x.R v.D v.dw v.ws ∗ F) htgt ?_ hc.al hc.df hrax ?_ hnc ?_ hc.wr ?_ ?_ ?_
   · refine entails_trans hmem ?_
-    rw [ncells_push (x := x) (v := v) (by omega)]
+    rw [ncells_push (x := x) (v := v) (by lia)]
     unfold NCells
     show (memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ (rwCells s.regs.r15.toBitVec s.regs.r14.toBitVec (x.at v c).r v.us (s.regs.rsp.toBitVec - 8#64) ∗ RCells x.R v.D v.dw v.ws)) ∗ F ⊢ _
     exact Entails.of_eq (by simp only [sepConj_assoc]; rfl)
   · refine ⟨hc.rdi, hc.fix.wf, hG.ar, NameOK.fresh hc.fix.name hG.fr hc.fix.wf, hc.fix.l0, hc.fix.l1, hdc, ?_, ?_⟩
     · show x.r.lo.toNat + 16 ≤ x.r.lim.toNat
-      have := hc.fix.lim; omega
+      have := hc.fix.lim; lia
     · exact (callEntry s 0).regs.rsp.toBitVec.isLt
   · refine ⟨?_, hc.fix.rdS, ?_, hc.fix.kw⟩
     · show RdOK s.regs.r15.toBitVec (4 * v.us.length)
@@ -129,12 +129,12 @@ theorem wpS_nlp {Rq : UArgs → MachineData → Prop} {f : Int64} (hlp : (lpuQ R
     rw [← hcell]
     exact entails_refl _
   · obtain ⟨w, hw, hkw⟩ := hk
-    exact ⟨rfl, rfl, hc.rbx, hc.rdi, wf2_marks hc.fix.wf v.vis, hG.ar, ⟨w, hw, hkw⟩, hc.fix.used, hG.inv, hG.dict, hG.len, (by have := hc.fix.lim; show x.r.lo.toNat + 32 ≤ x.r.lim.toNat; omega), hc.fix.rtop⟩
+    exact ⟨rfl, rfl, hc.rbx, hc.rdi, wf2_marks hc.fix.wf v.vis, hG.ar, ⟨w, hw, hkw⟩, hc.fix.used, hG.inv, hG.dict, hG.len, (by have := hc.fix.lim; show x.r.lo.toNat + 32 ≤ x.r.lim.toNat; lia), hc.fix.rtop⟩
   · show RdOK s.regs.r15.toBitVec (4 * v.us.length)
     rw [hG.fr.1]; exact hc.fix.wrB
   · exact hc.fix.rdS.sub 56 8 (by decide)
   · show x.r.lo.toNat + 8 ≤ _
-    omega
+    lia
   · intro s' D' dw' ws' hp
     obtain ⟨h1, h2, h3, h4, h5⟩ := hp
     have h := hret s' { v with D := D', dw := dw', ws := ws' } ⟨hG.ar, hG.fr, hG.grow.trans h1, h2, h3, h4⟩ rfl h1 h5
@@ -158,12 +158,12 @@ theorem wpS_nown {f : Int64} {aw : Width} {tgt : RelRegOrMem} {rest : Program} {
     (hend : ∀ (ra a' : Int64) (s' : MachineData), GiveUpAt (callEntry s ra).noMem a' s'.noMem → a' = Kraken.Labels.label! "cl_exhausted" → (s'.dmem ⊨ anyHeap ∗ F) → E a' s') :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (Satisfies P) := by
   have hroom := hc.deep
-  have hsub := sub8_toNat (p := s.regs.rsp.toBitVec) (lo := x.r.lo.toNat) (by omega)
+  have hsub := sub8_toNat (p := s.regs.rsp.toBitVec) (lo := x.r.lo.toNat) (by lia)
   have hget : s.regs.get64 .rsp - 8 = s.regs.rsp.toBitVec - 8#64 := rfl
   have hback0 : ∀ v' : NSt, memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ (NCells s.regs.r15.toBitVec s.regs.r14.toBitVec (x.at v c) v' (s.regs.rsp.toBitVec - 8#64) ∗ F) ⊢
       NCells s.regs.r15.toBitVec s.regs.r14.toBitVec x v' s.regs.rsp.toBitVec ∗ F := by
     intro v'
-    rw [ncells_push (x := x) (v := v') (p := s.regs.rsp.toBitVec) (by omega), sepConj_assoc]
+    rw [ncells_push (x := x) (v := v') (p := s.regs.rsp.toBitVec) (by lia), sepConj_assoc]
     exact entails_refl _
   have hback : ∀ (ra : Int64) (v' : NSt), ((s.regs.rsp.toBitVec - 8#64) ↦₆₄ ra.toBitVec) ∗ (NCells s.regs.r15.toBitVec s.regs.r14.toBitVec (x.at v c) v' (s.regs.rsp.toBitVec - 8#64) ∗ F) ⊢
       NCells s.regs.r15.toBitVec s.regs.r14.toBitVec x v' s.regs.rsp.toBitVec ∗ F := fun ra v' => entails_trans (sepConj_mono_left (pointsTo64_memRegion _ _)) (hback0 v')
@@ -171,7 +171,7 @@ theorem wpS_nown {f : Int64} {aw : Width} {tgt : RelRegOrMem} {rest : Program} {
   · intro m hm
     refine ⟨_, sat_split_region (F := NCells s.regs.r15.toBitVec s.regs.r14.toBitVec x v (s.regs.rsp.toBitVec - 8#64) ∗ F) (by decide) ?_⟩
     have h := Satisfies.mono hmem hm
-    rw [ncells_push (x := x) (v := v) (p := s.regs.rsp.toBitVec) (by omega), sepConj_assoc] at h
+    rw [ncells_push (x := x) (v := v) (p := s.regs.rsp.toBitVec) (by lia), sepConj_assoc] at h
     exact h
   · intro m hm ra
     rw [Int64.ofBitVec_toBitVec]
@@ -179,7 +179,7 @@ theorem wpS_nown {f : Int64} {aw : Width} {tgt : RelRegOrMem} {rest : Program} {
         (NCells s.regs.r15.toBitVec s.regs.r14.toBitVec x v (s.regs.rsp.toBitVec - 8#64) ∗ F) := by
       rw [memRegion_zero, emp_sepConj]
       have h := Satisfies.mono hmem hm
-      rw [ncells_push (x := x) (v := v) (p := s.regs.rsp.toBitVec) (by omega), sepConj_assoc] at h
+      rw [ncells_push (x := x) (v := v) (p := s.regs.rsp.toBitVec) (by lia), sepConj_assoc] at h
       exact h
     have hcall := callEntry_call (s := { s with dmem := m }) (ra := ra) (d := 0) (sysv_ret_mem (by decide) hm0) hc.al hc.df
     have hh := sysv_call_heap (by decide) hcall
@@ -189,7 +189,7 @@ theorem wpS_nown {f : Int64} {aw : Width} {tgt : RelRegOrMem} {rest : Program} {
     · rw [e]; exact hc.area
     · rw [e, hsub]
       show x.r.lo.toNat + 48 ≤ _
-      omega
+      lia
     · rw [e] at hh ⊢
       exact hh
   · intro ra st hst
@@ -199,7 +199,7 @@ theorem wpS_nown {f : Int64} {aw : Width} {tgt : RelRegOrMem} {rest : Program} {
     · refine .inl ⟨hpc, ?_⟩
       have hsp' : st.data.regs.rsp = s.regs.rsp := by
         apply UInt64.toBitVec_inj.mp
-        rw [hsp, e]; bv_omega
+        rw [hsp, e]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       have hst' : { afterCall s st.data with dmem := st.data.dmem } = st.data := by
         obtain ⟨⟨regs, zmms, status, df, dmem⟩, pc⟩ := st
         cases regs

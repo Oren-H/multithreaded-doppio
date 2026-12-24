@@ -11,7 +11,7 @@ namespace ConLecheX86.F2.Prove.Lvl.Nf
 theorem home_lt (h : Nat) : home h < 2048 := by
   unfold home; rw [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]
   have := (BitVec.ofNat 64 h * 11400714819323198485#64).isLt
-  omega
+  lia
 
 /-- A level's handle is a 32-bit number. -/
 theorem decodeL_lt32 {st : Store} (hwf : st.WF) {u : Handle} {l : Level} (h : st.decodeL u = some l) : u < 2 ^ 32 := by
@@ -29,7 +29,7 @@ theorem nodup_le : ∀ {l m : List Nat}, l.Nodup → (∀ x ∈ l, x ∈ m) → 
     have := nodup_le (l := l) (m := m.erase a) h1.2 (fun x hx => (List.mem_erase_of_ne (by rintro rfl; exact h1.1 hx)).mpr (hs x (List.mem_cons_of_mem _ hx)))
     rw [List.length_erase_of_mem ha] at this
     have h2 := List.length_pos_of_mem ha
-    simp only [List.length_cons]; omega
+    simp only [List.length_cons]; lia
 
 section
 variable {st : Store} {bits : List (BitVec 64)} {tab : List (BitVec 32)} {memo : List (Level × Nat × Nat)}
@@ -46,14 +46,14 @@ theorem TabOK.free (hT : TabOK st bits tab memo) {a d : Nat} (h : ∀ j, j < d �
     refine List.Pairwise.imp_of_mem ?_ List.nodup_range
     intro x y hx hy hne e
     have := List.mem_range.mp hx; have := List.mem_range.mp hy
-    exact hne (by omega)
+    exact hne (by lia)
   have h2 := nodup_le h1 (m := sl) (fun x hx => by
     obtain ⟨j, hj, rfl⟩ := List.mem_map.mp hx
     have := List.mem_range.mp hj
-    exact (hs _ (Nat.mod_lt _ (by decide))).mp (h j (by omega)))
+    exact (hs _ (Nat.mod_lt _ (by decide))).mp (h j (by lia)))
   rw [List.length_map, List.length_range, hl] at h2
   have := hT.most
-  omega
+  lia
 
 /-- The entries as pairs of a place and a kept list. -/
 theorem zip_of_left {sl : List Nat} (hl : sl.length = memo.length) {i : Nat} (hi : i ∈ sl) : ∃ q ∈ memo, (i, q) ∈ sl.zip memo := by

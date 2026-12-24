@@ -24,7 +24,7 @@ theorem goP_meets_below {V : Tables2} {dm dd : Nat} (cal : CalleesM V dm) (ih : 
     (goPC V dm dd).Meets dd (Kraken.Labels.label! "inst_rev_go_p") := by
   rcases Nat.lt_or_ge dd (2 ^ 64) with hdd | hdd
   · intro x R ra t hcall hargs hacc hstk
-    have hmem := sysv_call_heap (by omega) hcall
+    have hmem := sysv_call_heap (by lia) hcall
     obtain ⟨hal, hdf, _⟩ := hcall
     refine (cuts V dm dd x R ra t).runs_label (fun c => ?_) .entry rfl rfl hmem
     cases c with

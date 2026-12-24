@@ -28,7 +28,7 @@ theorem XRel.putK (L : Lim2) {s : RState} {t : XImg} (hr : XRel s t) {e : Bool} 
 theorem XRel.putT (L : Lim2) {s : RState} {t : XImg} (hr : XRel s t) (sl : Slot)
     (hsl : sl = .infer ∨ sl = .whnfCore) (h v : Handle) : XRel (s.putURaw2 L false sl h v) t := by
   rcases hsl with rfl | rfl
-  · exact ⟨hr.ok, hr.inv, hr.lg, hr.limit, hr.top, hr.rlim, hr.size, hr.map, hr.big⟩
-  · exact ⟨hr.ok, hr.inv, hr.lg, hr.limit, hr.top, hr.rlim, hr.size, hr.map, hr.big⟩
+  · exact ⟨hr.ok, hr.inv, hr.lg, hr.limit, hr.top, hr.rlim, hr.size, hr.map, hr.big, hr.two, hr.twoNe, hr.off⟩
+  · exact ⟨hr.ok, hr.inv, hr.lg, hr.limit, hr.top, hr.rlim, hr.size, hr.map, hr.big, hr.two, hr.twoNe, hr.off⟩
 
 end ConLecheX86.F2.Prove.Kept

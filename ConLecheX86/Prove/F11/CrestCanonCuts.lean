@@ -25,7 +25,7 @@ theorem split8 {lo r : BitVec 64} (h : lo.toNat + 8 ≤ r.toNat) :
   have hr := r.isLt
   rw [memRegion_split_below (n := 8) h]
   have e : r.toNat - 8 - lo.toNat = (r - 8#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e]
 
 omit [XHost] in
@@ -36,13 +36,13 @@ theorem splitk {lo r : BitVec 64} {k k' : Nat} (hk : k + 8 = k') (h : lo.toNat +
   subst hk
   have hr := r.isLt
   have e1 : (r - BitVec.ofNat 64 k).toNat = r.toNat - k := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have e2 : (r - BitVec.ofNat 64 (k + 8)).toNat = r.toNat - (k + 8) := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  rw [memRegion_split_below (n := 8) (r := r - BitVec.ofNat 64 k) (by rw [e1]; omega)]
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  rw [memRegion_split_below (n := 8) (r := r - BitVec.ofNat 64 k) (by rw [e1]; lia)]
   have e3 : r - BitVec.ofNat 64 k - BitVec.ofNat 64 8 = r - BitVec.ofNat 64 (k + 8) := by
-    apply BitVec.eq_of_toNat_eq; rw [e2]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  rw [e3, e1, e2, show r.toNat - k - 8 - lo.toNat = r.toNat - (k + 8) - lo.toNat by omega]
+    apply BitVec.eq_of_toNat_eq; rw [e2]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  rw [e3, e1, e2, show r.toNat - k - 8 - lo.toNat = r.toNat - (k + 8) - lo.toNat by lia]
 
 omit [XHost] in
 /-- **The stack area at a frame of nine words** (`[r - 72, r)`: eight pushes and the alignment word). -/
@@ -51,10 +51,10 @@ theorem frame9 {lo r : BitVec 64} (h : lo.toNat + 72 ≤ r.toNat) :
       (memRegion (r - 24#64) 8 ∗ (memRegion (r - 32#64) 8 ∗ (memRegion (r - 40#64) 8 ∗
       (memRegion (r - 48#64) 8 ∗ (memRegion (r - 56#64) 8 ∗ (memRegion (r - 64#64) 8 ∗
       (memRegion (r - 72#64) 8 ∗ memRegion lo ((r - 72#64).toNat - lo.toNat))))))))) := by
-  rw [split8 (by omega), splitk (k := 8) (k' := 16) rfl (by omega), splitk (k := 16) (k' := 24) rfl (by omega),
-    splitk (k := 24) (k' := 32) rfl (by omega), splitk (k := 32) (k' := 40) rfl (by omega),
-    splitk (k := 40) (k' := 48) rfl (by omega), splitk (k := 48) (k' := 56) rfl (by omega),
-    splitk (k := 56) (k' := 64) rfl (by omega), splitk (k := 64) (k' := 72) rfl (by omega)]
+  rw [split8 (by lia), splitk (k := 8) (k' := 16) rfl (by lia), splitk (k := 16) (k' := 24) rfl (by lia),
+    splitk (k := 24) (k' := 32) rfl (by lia), splitk (k := 32) (k' := 40) rfl (by lia),
+    splitk (k := 40) (k' := 48) rfl (by lia), splitk (k := 48) (k' := 56) rfl (by lia),
+    splitk (k := 56) (k' := 64) rfl (by lia), splitk (k := 64) (k' := 72) rfl (by lia)]
 
 omit [XHost] in
 /-- **The buffer below the frame**: the area `[lo, f)` is the buffer's `n` u32 cells (contents any) at `f - B`, the
@@ -68,11 +68,11 @@ theorem area_buf {lo f : BitVec 64} {n B : Nat} (h4 : 4 * n ≤ B) (hB : lo.toNa
   rw [memRegion_split_below (n := B) hB]
   have e : f.toNat - B - lo.toNat = (f - BitVec.ofNat 64 B).toNat - lo.toNat := by
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    rw [Nat.mod_eq_of_lt (a := B) (by omega)]
-    omega
-  rw [e, show B = 4 * n + (B - 4 * n) by omega, memRegion_split _ (4 * n) (B - 4 * n) (by omega),
-    memRegion_words32B n _ (by omega), show 4 * n + (B - 4 * n) - 4 * n = B - 4 * n by omega,
-    show 4 * n + (B - 4 * n) = B by omega, sepConj_assoc]
+    rw [Nat.mod_eq_of_lt (a := B) (by lia)]
+    lia
+  rw [e, show B = 4 * n + (B - 4 * n) by lia, memRegion_split _ (4 * n) (B - 4 * n) (by lia),
+    memRegion_words32B n _ (by lia), show 4 * n + (B - 4 * n) - 4 * n = B - 4 * n by lia,
+    show 4 * n + (B - 4 * n) = B by lia, sepConj_assoc]
 
 omit [XHost] in
 theorem af_base (R : SepProp) : R ⊢ anyHeap ∗ R := by
@@ -98,10 +98,10 @@ theorem bufSz_bv {k : Nat} (hk : 4 * k + 15 < 2 ^ 64) {r : BitVec 64} (hr : r.to
   have h1 : (r * 4#64 + 15#64).toNat = 4 * k + 15 := by
     rw [BitVec.toNat_add, BitVec.toNat_mul, hr]
     simp only [BitVec.toNat_ofNat]
-    omega
+    lia
   have h2 : (18446744073709551600#64).toNat = 2 ^ 64 - 16 := by decide
-  rw [h1, h2, land_mask16 (by omega), BitVec.toNat_ofNat]
-  unfold bufSz; omega
+  rw [h1, h2, land_mask16 (by lia), BitVec.toNat_ofNat]
+  unfold bufSz; lia
 
 /-! ## The cuts -/
 

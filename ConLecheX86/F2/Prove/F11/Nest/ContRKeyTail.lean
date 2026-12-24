@@ -56,16 +56,16 @@ parameters' area from byte 24 on. `R` is the rounded size, which is at least the
 theorem keyBlock_split (K : BitVec 64) (R : Nat) (hR : 24 ≤ R) (hle : R ≤ 2 ^ 64) :
     memRegion K R = memRegion K 4 ∗ (memRegion (K + 4#64) 4 ∗ (memRegion (K + 8#64) 8 ∗
       (memRegion (K + 16#64) 4 ∗ (memRegion (K + 20#64) 4 ∗ memRegion (K + 24#64) (R - 24))))) := by
-  rw [ConLecheX86.Prove.F11.Nest.GrowGroup.region_peel K (K + 4#64) 4 (R - 4) R (by omega) (by bv_omega)
-      (by omega),
-    ConLecheX86.Prove.F11.Nest.GrowGroup.region_peel (K + 4#64) (K + 8#64) 4 (R - 8) (R - 4) (by omega)
-      (by bv_omega) (by omega),
-    ConLecheX86.Prove.F11.Nest.GrowGroup.region_peel (K + 8#64) (K + 16#64) 8 (R - 16) (R - 8) (by omega)
-      (by bv_omega) (by omega),
-    ConLecheX86.Prove.F11.Nest.GrowGroup.region_peel (K + 16#64) (K + 20#64) 4 (R - 20) (R - 16) (by omega)
-      (by bv_omega) (by omega),
-    ConLecheX86.Prove.F11.Nest.GrowGroup.region_peel (K + 20#64) (K + 24#64) 4 (R - 24) (R - 20) (by omega)
-      (by bv_omega) (by omega)]
+  rw [ConLecheX86.Prove.F11.Nest.GrowGroup.region_peel K (K + 4#64) 4 (R - 4) R (by lia) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+      (by lia),
+    ConLecheX86.Prove.F11.Nest.GrowGroup.region_peel (K + 4#64) (K + 8#64) 4 (R - 8) (R - 4) (by lia)
+      (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by lia),
+    ConLecheX86.Prove.F11.Nest.GrowGroup.region_peel (K + 8#64) (K + 16#64) 8 (R - 16) (R - 8) (by lia)
+      (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by lia),
+    ConLecheX86.Prove.F11.Nest.GrowGroup.region_peel (K + 16#64) (K + 20#64) 4 (R - 20) (R - 16) (by lia)
+      (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by lia),
+    ConLecheX86.Prove.F11.Nest.GrowGroup.region_peel (K + 20#64) (K + 24#64) 4 (R - 24) (R - 20) (by lia)
+      (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by lia)]
 
 /-- The same, with the rounded size written as the region's code computes it (`leaq 24(,%rdi,4)` rounded up to a
 multiple of 8), so that a caller does not have to restate the two bounds. -/
@@ -73,7 +73,7 @@ theorem keyBlock_split_round8 (K : BitVec 64) (nPc : Nat) (hle : round8 (24 + 4 
     memRegion K (round8 (24 + 4 * nPc)) = memRegion K 4 ∗ (memRegion (K + 4#64) 4 ∗
       (memRegion (K + 8#64) 8 ∗ (memRegion (K + 16#64) 4 ∗ (memRegion (K + 20#64) 4 ∗
         memRegion (K + 24#64) (round8 (24 + 4 * nPc) - 24))))) :=
-  keyBlock_split K _ (by unfold round8; omega) hle
+  keyBlock_split K _ (by unfold round8; lia) hle
 
 /-! ## The successor cut's `KeyPart` at `m = 0` -/
 

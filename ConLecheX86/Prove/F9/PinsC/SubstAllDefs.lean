@@ -79,6 +79,6 @@ theorem wpS_open1 {α : Type} {p : Program} {Q : MachineData → Prop} {E : Int6
 omit [XHost] in
 theorem cacheWordsQ_lt (v : Node) : ∀ w ∈ cacheWordsQ v, w < v.words := by
   rcases v with ((_|_|_|_|_|_|_|_|_|_|_)|(_|_|_|_|_)|_|(_|_|_)|_) <;>
-    simp [cacheWordsQ, Node.words] <;> (try split) <;> omega
+    simp [cacheWordsQ, Node.words] <;> (try split) <;> lia
 
 end ConLecheX86.Prove.F9.PinsC.SCA

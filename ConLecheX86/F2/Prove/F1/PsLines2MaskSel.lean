@@ -25,10 +25,10 @@ theorem nc_sub (a b : BitVec 64) : CondCode.nc.interp (Flags.sub a b) = !a.ult b
 
 /-- What the compare with the length `m` of the masks' list says of the number `n`. -/
 theorem ult_ge {n m : Nat} (ha : a.toNat = n) (hm : m ≤ 2 ^ 28) (h : a.ult (BitVec.ofNat 64 m) = false) : m ≤ n := by
-  simp only [BitVec.ult, ha, BitVec.toNat_ofNat, decide_eq_false_iff_not] at h; omega
+  simp only [BitVec.ult, ha, BitVec.toNat_ofNat, decide_eq_false_iff_not] at h; lia
 
 theorem ult_lt {n m : Nat} (ha : a.toNat = n) (hm : m ≤ 2 ^ 28) (h : a.ult (BitVec.ofNat 64 m) = true) : n < m := by
-  simp only [BitVec.ult, ha, BitVec.toNat_ofNat, decide_eq_true_eq] at h; omega
+  simp only [BitVec.ult, ha, BitVec.toNat_ofNat, decide_eq_true_eq] at h; lia
 
 /-- **The mask of a child in `ecx`, the constant out of line**: the taken jump goes to a block that writes it and comes back to the label `l'`. -/
 theorem wpS_jae_out {l' : String} (hs : s.status = Flags.sub a b) (c : BitVec 32)

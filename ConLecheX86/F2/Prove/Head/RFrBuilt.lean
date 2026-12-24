@@ -21,11 +21,11 @@ theorem fr_facts {fe : EnvV} {st : Store} {A : Area} {b mode : Nat} (h : FrR fe 
     ∃ S i x af sbf, A.Made mode ∧ Clo st (A.fK mode) ∧ st.viewE? (A.fK mode) = some (.proj S i x) ∧ A.r mode 2 = Area.off af ∧ A.r mode 3 = Area.off sbf ∧
       b ≤ af ∧ af ≤ sbf ∧ sbf ≤ Area.nSlots ∧ A.fMode mode ≠ 1 ∧ A.fMode mode < mode := by
   cases h with
-  | none h => omega
+  | none h => lia
   | frame h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 => exact ⟨_, _, _, _, _, h2, h3, h4, h5, h6, h7, h8, h9, h12, h11⟩
 
 theorem sw32 {x : Nat} (h : x < 2 ^ 32) : BitVec.setWidth 64 (BitVec.ofNat 32 x) = BitVec.ofNat 64 x := by
-  apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
 
 section
 
@@ -44,14 +44,14 @@ theorem wpS_raxV {p : Program} {Q : MachineData → Prop} {E : Int64 → Machine
 omit [XHost] in
 theorem rec_toNat {b : BitVec 64} (hb : b.toNat + 24880 < 2 ^ 64) {o : Nat} (h : RecIn o) : (b + BitVec.ofNat 64 o).toNat = b.toNat + o := by
   have := h.hi
-  simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
 
 theorem rec_wr16 {b : BitVec 64} (ha : WrOK b 24880) (hb : b.toNat + 24880 < 2 ^ 64) {o : Nat} (h : RecIn o) : WrOK (b + BitVec.ofNat 64 o) 16 := by
   refine ha.within ?_
   have h1 := rec_toNat hb h
   have h2 := h.hi
   simp only [BitVec.toNat_sub, h1]
-  omega
+  lia
 
 /-- `kr_wcore_put` in the knot form (`WhnfCoreBase`'s `wputC`, word for word: that module stands over the text of the version). -/
 def cputC (L : Lim2) (W : KView) (np : Nat) : Contract (KArgs (KView.withEnv W) ConLecheX86.Prove.F7.WhnfCore.HV) :=
@@ -105,7 +105,7 @@ theorem fr_built_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : M
   case hregs =>
     refine ⟨?_, rfl, ?_, hv⟩
     · show (BitVec.setWidth 64 (BitVec.setWidth 32 q.regs.rbx.toBitVec)).toNat = v
-      simp only [BitVec.toNat_setWidth, hbx]; omega
+      simp only [BitVec.toNat_setWidth, hbx]; lia
     · show g'.w.d.toNat = y.a.d
       rw [hd, BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt h.run.d
   case hrep => exact hw.rep
@@ -128,7 +128,7 @@ theorem fr_built_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : M
     have hK1 := hK.ext h5
     have hax1' : s1.regs.rax.toBitVec.toNat = v1 := hax1
     have hsw : (BitVec.setWidth 64 (BitVec.setWidth 32 s1.regs.rax.toBitVec)).toNat = v1 := by
-      simp only [BitVec.toNat_setWidth, hax1']; omega
+      simp only [BitVec.toNat_setWidth, hax1']; lia
     have hw1 := (hw.next (run' := (K y.fe n y.e).whnfCore false y.a.d v >>= fun r => putUMF2 L y.fe y.e .whnfCore (g'.s.A.fK g'.s.mode) r >>= fun _ =>
       rEnter { unframe g'.s v with t := r, e := Area.nSlots }) (s' := g'.s) (w' := g'.w) rfl ⟨rfl, rfl, hw.df, rfl, rfl⟩).after h1 h3 h4 h5 h6 h7 g'.s g'.w (q' := q)
       ⟨rfl, rfl, hw.df, rfl, rfl⟩
@@ -180,7 +180,7 @@ theorem fr_built_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : M
           sn := hhw.sn
           i := hhw.i
           mode := sw32 (Area.r_lt _ _ _)
-          rk := ⟨fun e => absurd e hfm1, fun _ => hhw.rk.2 (by omega)⟩
+          rk := ⟨fun e => absurd e hfm1, fun _ => hhw.rk.2 (by lia)⟩
           sb := fun _ => by
             show q.regs.rbp.toBitVec + BitVec.setWidth 64 (BitVec.ofNat 32 (g'.s.A.r g'.s.mode 3)) = slotAt _ (Area.ix (g'.s.A.r g'.s.mode 3))
             rw [sw32 (Area.r_lt _ _ _), hr3, Area.ix_off]; rfl

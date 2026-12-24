@@ -71,6 +71,6 @@ theorem plat_def_td (base : BitVec 64) (L : List (BitVec 8)) (wi : LImg) (N T Vv
   · show wi.c.LA.b = wi.c.LA.b + BitVec.ofNat 64 (8 * 0)
     simp
   · show 0 + ps.length ≤ ps.length
-    omega
+    lia
 
 end ConLecheX86.F2.Prove.F1.PgLineC16BTmpl

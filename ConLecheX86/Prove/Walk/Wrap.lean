@@ -103,7 +103,7 @@ theorem wrap_ret {x : WrapArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
         ((t.regs.r14.toBitVec + 928#64) ↦₆₄ x.A)) ∗ R)) :
     wrapC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [wrapC, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   refine SepProp.Satisfies.mono ?_ hm
   exact SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.entails_refl _)
@@ -128,28 +128,28 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : WrapArgs) (R : SepProp) (ra
   obtain ⟨hsp, hsaved, hdf, hkept, hargk, hlen, hrax, hr11, hr10, hi, hwA, hwG, hrS⟩ := hpre
   have hlen' : (clearPrefix i x.area).length = 2097152 := by rw [length_clearPrefix, hlen]; rfl
   have hwA' : WrOK s.regs.rax.toBitVec 16777216 := hwA
-  have hj : (s.regs.r10.toBitVec.toNat + 8) / 8 = 2 * i + 1 := by omega
-  have ho : (s.regs.r10.toBitVec.toNat + 8) % 8 = 0 := by omega
+  have hj : (s.regs.r10.toBitVec.toNat + 8) / 8 = 2 * i + 1 := by lia
+  have ho : (s.regs.r10.toBitVec.toNat + 8) % 8 = 0 := by lia
   have h11 : s.regs.r11.toBitVec.toNat = 16777216 := by rw [hr11]; rfl
   have hadd : (s.regs.r10.toBitVec + 16#64).toNat = 16 * (i + 1) := by
-    rw [BitVec.toNat_add, hr10]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_add, hr10]; simp only [BitVec.toNat_ofNat]; lia
   have hstep : clearPrefix (i + 1) x.area = (clearPrefix i x.area).set (2 * i + 1)
       (putW ((clearPrefix i x.area).getD (2 * i + 1) 0#64) 0 .W32 0#32) :=
-    clearPrefix_succ i x.area (by rw [hlen]; simp only [aWords, kWords]; omega)
+    clearPrefix_succ i x.area (by rw [hlen]; simp only [aWords, kWords]; lia)
   xrun hk
   ·
     have hne : (s.regs.r10.toBitVec + 16#64 == s.regs.r11.toBitVec) = false := by assumption
     have hne' : (s.regs.r10.toBitVec + 16#64).toNat ≠ s.regs.r11.toBitVec.toNat := by
       intro e; have := BitVec.eq_of_toNat_eq e; simp [this] at hne
     xcut (.loop (i + 1))
-    · exact ⟨hsp, hsaved, hdf, hkept, hargk, hlen, hrax, hr11, hadd, by omega, hwA, hwG, hrS⟩
+    · exact ⟨hsp, hsaved, hdf, hkept, hargk, hlen, hrax, hr11, hadd, by lia, hwA, hwG, hrS⟩
     · rw [hj, ho, ← hstep] at hm
       xsep hm
-    · omega
+    · lia
   ·
     have heq : s.regs.r10.toBitVec + 16#64 = s.regs.r11.toBitVec := by assumption
     have hn : i + 1 = 2 ^ 20 := by
-      have := congrArg BitVec.toNat heq; rw [hadd, h11] at this; omega
+      have := congrArg BitVec.toNat heq; rw [hadd, h11] at this; lia
     xend
     rw [hj, ho, ← hstep, hn, clearPrefix_full _ _ (by rw [hlen]; exact Nat.le_refl _), hrax] at hm
     obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
@@ -165,7 +165,7 @@ of the two regions. -/
 theorem wrap_meets_code {k : Nat} (hk : XInfixAt code k) :
     wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label
     (fun | .entry => r_entry hk x R ra t | .loop i => r_loop hk x R ra t i)

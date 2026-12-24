@@ -60,23 +60,23 @@ theorem r_key' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {HK : H.
   have hsz : (F.d g.wi).n = (#[] ++ g.p1.decls).size := hdo.size
   have e0 : (#[] ++ g.p1.decls) = g.p1.decls := by simp
   have hdo' : DeclsOK g.p1.decls (F.d g.wi) := e0 ▸ hdo
-  have hc : s.regs.rcx.toBitVec.toNat < g.p1.decls.size := by omega
+  have hc : s.regs.rcx.toBitVec.toNat < g.p1.decls.size := by lia
   have hrec := hdo'.recs _ hc
   have hbl := hdo'.blen
   have htl := hdo'.tle
   have hb32 := hdo'.bcap32
   have i0 : (BitVec.ofNat 64 (32 * s.regs.rcx.toBitVec.toNat)).toNat / 8 = 4 * s.regs.rcx.toBitVec.toNat := by
-    rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; omega
+    rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]; lia
   generalize hb : (F.d g.wi).db = b at hDw ⊢
   have i3 : (b + BitVec.ofNat 64 (32 * s.regs.rcx.toBitVec.toNat) + 24#64 - b).toNat / 8 =
       4 * s.regs.rcx.toBitVec.toNat + 3 := by
     have e : b + BitVec.ofNat 64 (32 * s.regs.rcx.toBitVec.toNat) + 24#64 - b =
         BitVec.ofNat 64 (32 * s.regs.rcx.toBitVec.toNat + 24) := by
-      rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 (32 * s.regs.rcx.toBitVec.toNat) = D; bv_omega
-    rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; omega
+      rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 (32 * s.regs.rcx.toBitVec.toNat) = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]; lia
   have i3' : (BitVec.ofNat 64 (32 * s.regs.rcx.toBitVec.toNat) + 24#64).toNat / 8 =
       4 * s.regs.rcx.toBitVec.toNat + 3 := by
-    rw [← BitVec.ofNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; omega
+    rw [← BitVec.ofNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]; lia
   conv => arg 1; unfold b1
   apply wpS_label
   xstep
@@ -94,12 +94,12 @@ theorem r_key' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {HK : H.
     ·
       rename_i _ hnz
       have iW : (W * 8#64).toNat / 8 = W.toNat := by
-        rw [BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+        rw [BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
       rw [iW] at hnz
       have hnt : ((F.d g.wi).bw.getD W.toNat 0#64).toNat % 2 ^ 16 ≠ 0 := by
         intro h0; apply absurd hnz; simp only [beq_eq_false_iff_ne, ne_eq, Decidable.not_not]
         apply BitVec.eq_of_toNat_eq
-        simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+        simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
       have hkc : KeyOK g.p1.decls[s.regs.rcx.toBitVec.toNat] := by rw [hr]; exact rk_keyOK_ind hblk hnt
       xcut (.flag g)
       · refine ⟨⟨hsp, hal, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hstk, hret8, hargs, hacc, hD'⟩,
@@ -112,7 +112,7 @@ theorem r_key' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {HK : H.
       · simp only [ConLecheX86.Prove.F10.FrMainC16.fr, body, BiCells, HCells, RoCells, StoreCells2, IdCells, DeclCells, Fixed, OrderCells]
         rw [hb]
         xsep hm
-      · omega
+      · lia
     ·
       intro m hm
       have hm' := any_frame hm
@@ -125,7 +125,7 @@ theorem r_key' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {HK : H.
     have hne' : ((F.d g.wi).dw.getD (4 * s.regs.rcx.toBitVec.toNat) 0#64).toNat % 256 ≠ 6 := by
       intro h0; apply absurd hne; simp only [beq_eq_false_iff_ne, ne_eq, Decidable.not_not]
       apply BitVec.eq_of_toNat_eq
-      simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+      simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
     have hkc := rk_keyOK_ne hrec hne'
     xcut (.flag g)
     · refine ⟨⟨hsp, hal, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hstk, hret8, hargs, hacc, hD'⟩,
@@ -138,6 +138,6 @@ theorem r_key' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {HK : H.
     · simp only [ConLecheX86.Prove.F10.FrMainC16.fr, body, BiCells, HCells, RoCells, StoreCells2, IdCells, DeclCells, Fixed, OrderCells]
       rw [hb]
       xsep hm
-    · omega
+    · lia
 
 end ConLecheX86.F2.Prove.F10.FrMainC16.Twin

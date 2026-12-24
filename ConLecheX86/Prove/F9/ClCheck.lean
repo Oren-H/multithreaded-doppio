@@ -39,7 +39,7 @@ theorem padOf_toNat (w : BitVec 64) : (padOf w).toNat = (2 ^ 64 - w.toNat) % 2 ^
   simp only [padOf, BitVec.toNat_setWidth, BitVec.toNat_and]
   rw [show (2097151#32).toNat = 2 ^ 21 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod, BitVec.toNat_neg]
   have hw := w.isLt
-  omega
+  lia
 
 theorem padOf_lt (w : BitVec 64) : (padOf w).toNat < 2 ^ 21 := by
   rw [padOf_toNat]; exact Nat.mod_lt _ (by decide)
@@ -50,8 +50,8 @@ theorem wbase_aligned (w : BitVec 64) (L : Nat) (hw : w.toNat + L ≤ 2 ^ 64) (h
   have h1 := padOf_toNat w
   have hw' := w.isLt
   constructor
-  · rw [BitVec.toNat_add]; omega
-  · rw [BitVec.toNat_add]; omega
+  · rw [BitVec.toNat_add]; lia
+  · rw [BitVec.toNat_add]; lia
 
 theorem zb_region (a : BitVec 64) (n : Nat) : zbytes a n ⊢ memRegion a n := by
   have h := pointsToBytes_memRegion a (List.replicate n 0#8)
@@ -87,7 +87,7 @@ theorem wr_at [XHost] {b : BitVec 64} {N : Nat} (h : WrOK b N) (o n : Nat) (ho :
     (he : ea = b + BitVec.ofNat 64 o) : WrOK ea n := he ▸ h.sub o n ho
 
 theorem addr_boot (a : BitVec 64) : a + 2097152#64 - 8 - BitVec.ofNat 64 0 = a + BitVec.ofNat 64 2097144 := by
-  bv_omega
+  ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 theorem addr_zero (a : BitVec 64) : a = a + BitVec.ofNat 64 0 := by simp
 
@@ -123,13 +123,13 @@ theorem carve (w : BitVec 64) (n : Nat) (hb : (padOf w).toNat + 2097152 ≤ n) :
     zbytes w n = zbytes w (padOf w).toNat ∗ (zbytes (w + padOf w) 4096 ∗
       zbytes (w + padOf w + 4096#64) 2093048 ∗ zbytes (w + padOf w + 2097144#64) 8 ∗
       zbytes (w + padOf w + 2097152#64) (n - (padOf w).toNat - 2097152)) := by
-  have e1 : n = (padOf w).toNat + (n - (padOf w).toNat) := by omega
+  have e1 : n = (padOf w).toNat + (n - (padOf w).toNat) := by lia
   rw [e1, zbytes_split, BitVec.ofNat_toNat, BitVec.setWidth_eq, Nat.add_sub_cancel_left]
   congr 1
   have e0 : w + padOf w = w + padOf w + BitVec.ofNat 64 0 := by simp
-  rw [e0, zsplit (w + padOf w) 0 4096 (n - (padOf w).toNat - 4096) _ 4096 (by omega) rfl,
-    zsplit (w + padOf w) 4096 2093048 (n - (padOf w).toNat - 2097144) _ 2097144 (by omega) rfl,
-    zsplit (w + padOf w) 2097144 8 (n - (padOf w).toNat - 2097152) _ 2097152 (by omega) rfl, ← e0]
+  rw [e0, zsplit (w + padOf w) 0 4096 (n - (padOf w).toNat - 4096) _ 4096 (by lia) rfl,
+    zsplit (w + padOf w) 4096 2093048 (n - (padOf w).toNat - 2097144) _ 2097144 (by lia) rfl,
+    zsplit (w + padOf w) 2097144 8 (n - (padOf w).toNat - 2097152) _ 2097152 (by lia) rfl, ← e0]
 
 /-- The boot check not taken, as numbers. -/
 theorem boot_of_ult (w v : BitVec 64) (h : v.ult (padOf w + 2097152#64) = false) :
@@ -137,14 +137,14 @@ theorem boot_of_ult (w v : BitVec 64) (h : v.ult (padOf w + 2097152#64) = false)
   have hp := padOf_lt w
   simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at h
   have e : (padOf w + 2097152#64).toNat = (padOf w).toNat + 2097152 := by
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   rw [e] at h
   exact h
 
 /-- The writable bytes from `W'` on. -/
 theorem wr_from [XHost] (w : BitVec 64) {n : Nat} (h : WrOK w n) (hb : (padOf w).toNat ≤ n) :
     WrOK (w + padOf w) (n - (padOf w).toNat) := by
-  have := h.sub (padOf w).toNat (n - (padOf w).toNat) (by omega)
+  have := h.sub (padOf w).toNat (n - (padOf w).toNat) (by lia)
   rwa [BitVec.ofNat_toNat, BitVec.setWidth_eq] at this
 
 /-! ## The region of `cl_check` -/

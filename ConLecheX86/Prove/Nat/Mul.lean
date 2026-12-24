@@ -31,16 +31,16 @@ theorem natOfWords_set (W : List (BitVec 64)) (p : Nat) (v : BitVec 64) (hp : p 
   rw [hS, hg]
   conv => rhs; rw [hW]
   rw [natOfWords_append, natOfWords_append, hl, natOfWords_cons, natOfWords_cons, Nat.mul_add, Nat.mul_add]
-  omega
+  lia
 
 /-- The product of two words plus two words fits in two words: `(2^64-1)^2 + 2 (2^64-1) = 2^128 - 1`. -/
 theorem mul_add_add_lt (x y c d : Nat) (hx : x < 2 ^ 64) (hy : y < 2 ^ 64) (hc : c < 2 ^ 64)
     (hd : d < 2 ^ 64) : x * y + c + d < 2 ^ 128 := by
   have h1 : x * y ≤ (2 ^ 64 - 1) * (2 ^ 64 - 1) :=
-    Nat.mul_le_mul (by omega) (by omega)
+    Nat.mul_le_mul (by lia) (by lia)
   have h2 : (2 ^ 64 - 1) * (2 ^ 64 - 1) = 2 ^ 128 - 2 ^ 65 + 1 := by decide
   rw [h2] at h1
-  omega
+  lia
 
 /-- The product of two canonical non-empty numbers has at most one zero word on top:
 `A * B ≥ 2^(64 (la + lb - 2))`. -/
@@ -50,7 +50,7 @@ theorem natOfWords_mul_ge (a b : List (BitVec 64)) (ha : Canonical a) (hb : Cano
   have h2 := natOfWords_ge_of_canonical b hb hbne
   have hla : 1 ≤ a.length := List.length_pos_iff.mpr hane
   have hlb : 1 ≤ b.length := List.length_pos_iff.mpr hbne
-  have e : 64 * (a.length + b.length - 2) = 64 * (a.length - 1) + 64 * (b.length - 1) := by omega
+  have e : 64 * (a.length + b.length - 2) = 64 * (a.length - 1) + 64 * (b.length - 1) := by lia
   rw [e, Nat.pow_add]
   exact Nat.mul_le_mul h1 h2
 
@@ -86,8 +86,8 @@ theorem colLoop_getD_of_ge (ai : BitVec 64) (b : List (BitVec 64)) (i : Nat) (W 
   | 0, _, _ => by simp only [colLoop]
   | j + 1, p, hp => by
     simp only [colLoop, colStep]
-    rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), ← List.getD_eq_getElem?_getD]
-    exact colLoop_getD_of_ge ai b i W j p (by omega)
+    rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia), ← List.getD_eq_getElem?_getD]
+    exact colLoop_getD_of_ge ai b i W j p (by lia)
 
 /-- The value of the columns: the words and the carry hold the row's start plus `ai * b[0, j)` at place `i`. -/
 theorem colLoop_value (ai : BitVec 64) (b : List (BitVec 64)) (i : Nat) (W : List (BitVec 64)) :
@@ -96,7 +96,7 @@ theorem colLoop_value (ai : BitVec 64) (b : List (BitVec 64)) (i : Nat) (W : Lis
         natOfWords W + 2 ^ (64 * i) * (ai.toNat * natOfWords (b.take j))
   | 0, _ => by simp [colLoop]
   | j + 1, hj => by
-    have ih := colLoop_value ai b i W j (by omega)
+    have ih := colLoop_value ai b i W j (by lia)
     have hlen := colLoop_length ai b i W j
     simp only [colLoop, colStep]
     generalize hC : (colLoop ai b i W j).1 = C at ih hlen
@@ -107,12 +107,12 @@ theorem colLoop_value (ai : BitVec 64) (b : List (BitVec 64)) (i : Nat) (W : Lis
     have hd := (C.getD (i + j) 0#64).isLt
     generalize ht : (b.getD j 0#64).toNat * ai.toNat + k.toNat + (C.getD (i + j) 0#64).toNat = t
     have htlt : t < 2 ^ 128 := ht ▸ mul_add_add_lt _ _ _ _ hx hy hc hd
-    have hset := natOfWords_set C (i + j) (BitVec.ofNat 64 t) (by omega)
+    have hset := natOfWords_set C (i + j) (BitVec.ofNat 64 t) (by lia)
     rw [BitVec.toNat_ofNat] at hset
-    rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega : t / 2 ^ 64 < 2 ^ 64)]
+    rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia : t / 2 ^ 64 < 2 ^ 64)]
     rw [natOfWords_take_succ]
     have hP : 2 ^ (64 * (i + (j + 1))) = 2 ^ (64 * (i + j)) * 2 ^ 64 := by
-      rw [show 64 * (i + (j + 1)) = 64 * (i + j) + 64 by omega, Nat.pow_add]
+      rw [show 64 * (i + (j + 1)) = 64 * (i + j) + 64 by lia, Nat.pow_add]
     have hQ : 2 ^ (64 * (i + j)) = 2 ^ (64 * i) * 2 ^ (64 * j) := by
       rw [Nat.mul_add, Nat.pow_add]
     rw [hP]
@@ -139,7 +139,7 @@ theorem colLoop_value (ai : BitVec 64) (b : List (BitVec 64)) (i : Nat) (W : Lis
       ac_rfl
     have e5 : kk * (Pi * Pj) = Pi * Pj * kk := Nat.mul_comm _ _
     rw [e1, e4]
-    omega
+    lia
 
 theorem rowLoop_length (a b : List (BitVec 64)) : ∀ i, (rowLoop a b i).length = a.length + b.length
   | 0 => by simp [rowLoop]
@@ -153,9 +153,9 @@ theorem rowLoop_zero (a b : List (BitVec 64)) : ∀ i p, i + b.length ≤ p → 
     split <;> rfl
   | i + 1, p, hp => by
     simp only [rowLoop]
-    rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), ← List.getD_eq_getElem?_getD,
-      colLoop_getD_of_ge _ _ _ _ _ _ (by omega)]
-    exact rowLoop_zero a b i p (by omega)
+    rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia), ← List.getD_eq_getElem?_getD,
+      colLoop_getD_of_ge _ _ _ _ _ _ (by lia)]
+    exact rowLoop_zero a b i p (by lia)
 
 /-- The value of the rows: after `i` rows the words hold `a[0, i) * b`. -/
 theorem rowLoop_value (a b : List (BitVec 64)) : ∀ i, i ≤ a.length →
@@ -167,15 +167,15 @@ theorem rowLoop_value (a b : List (BitVec 64)) : ∀ i, i ≤ a.length →
     | zero => simp
     | succ n ih => simp [List.replicate_succ, ih]
   | i + 1, hi => by
-    have ih := rowLoop_value a b i (by omega)
+    have ih := rowLoop_value a b i (by lia)
     have hlen := rowLoop_length a b i
     simp only [rowLoop]
     have hcl := colLoop_length (a.getD i 0#64) b i (rowLoop a b i) b.length
-    have hcv := colLoop_value (a.getD i 0#64) b i (rowLoop a b i) b.length (by omega)
+    have hcv := colLoop_value (a.getD i 0#64) b i (rowLoop a b i) b.length (by lia)
     have h0 := colLoop_getD_of_ge (a.getD i 0#64) b i (rowLoop a b i) b.length (i + b.length) (Nat.le_refl _)
     rw [rowLoop_zero a b i (i + b.length) (Nat.le_refl _)] at h0
     generalize (colLoop (a.getD i 0#64) b i (rowLoop a b i) b.length) = C at hcl hcv h0 ⊢
-    have hset := natOfWords_set C.1 (i + b.length) C.2 (by omega)
+    have hset := natOfWords_set C.1 (i + b.length) C.2 (by lia)
     rw [h0] at hset
     simp only [BitVec.toNat_zero, Nat.mul_zero, Nat.add_zero] at hset
     rw [List.take_of_length_le (Nat.le_refl _)] at hcv
@@ -197,7 +197,7 @@ theorem words_cell (p q j : BitVec 64) (ws : List (BitVec 64)) (i : Nat)
     congr 1
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_mul]
-    omega
+    lia
   rw [ConLecheX86.WordArrays.words_split p ws (i + j.toNat) hj, e]
 
 /-- After a store of `v` into that cell: the split form folds back to `ws.set (i + j) v`. -/
@@ -228,11 +228,11 @@ theorem getD_append_left (W T : List (BitVec 64)) {p : Nat} (h : p < W.length) :
 
 theorem rep_take (c d : Nat) (X : List (BitVec 64)) (h : c ≤ d) :
     (List.replicate d 0#64 ++ X).take c = List.replicate c 0#64 := by
-  rw [List.take_append_of_le_length (by simp; omega), List.take_replicate, Nat.min_eq_left h]
+  rw [List.take_append_of_le_length (by simp; lia), List.take_replicate, Nat.min_eq_left h]
 
 theorem rep_getD (c d : Nat) (X : List (BitVec 64)) (h : c < d) :
     (List.replicate d 0#64 ++ X).getD c 0#64 = 0#64 := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_append_left (by simp; omega), List.getElem?_replicate]
+  rw [List.getD_eq_getElem?_getD, List.getElem?_append_left (by simp; lia), List.getElem?_replicate]
   simp [h]
 
 theorem rep_drop_succ (c : Nat) (o : List (BitVec 64)) :
@@ -313,7 +313,7 @@ theorem result_top (x : MulArgs) (hfit : x.a.length + x.b.length ≤ x.o.length)
   rw [List.take_of_length_le (Nat.le_refl _)] at hv
   have hr : (BitVec.ofNat 64 (x.a.length + x.b.length)).toNat = x.a.length + x.b.length := by
     rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt hn
-  refine ⟨by rw [List.length_append, List.length_drop, hl]; omega, ?_⟩
+  refine ⟨by rw [List.length_append, List.length_drop, hl]; lia, ?_⟩
   rw [ite_eq_right_iff.mpr (fun h' => absurd hfit (Nat.not_le.mpr h')), hr]
   refine ⟨Nat.le_refl _, ?_, List.drop_left' hl, fun _ _ => ?_⟩
   · rw [List.take_left' hl, hv]
@@ -321,8 +321,8 @@ theorem result_top (x : MulArgs) (hfit : x.a.length + x.b.length ≤ x.o.length)
     apply canonical_of_ge
     refine Or.inr ?_
     have hs := natOfWords_take_succ (rowLoop x.a x.b x.a.length) (x.a.length + x.b.length - 1)
-    rw [show x.a.length + x.b.length - 1 + 1 = x.a.length + x.b.length by omega,
-      List.take_of_length_le (by omega)] at hs
+    rw [show x.a.length + x.b.length - 1 + 1 = x.a.length + x.b.length by lia,
+      List.take_of_length_le (by lia)] at hs
     have h1 : 1 ≤ ((rowLoop x.a x.b x.a.length).getD (x.a.length + x.b.length - 1) 0#64).toNat := by
       rcases Nat.eq_zero_or_pos ((rowLoop x.a x.b x.a.length).getD (x.a.length + x.b.length - 1) 0#64).toNat
         with h | h
@@ -331,7 +331,7 @@ theorem result_top (x : MulArgs) (hfit : x.a.length + x.b.length ≤ x.o.length)
     rw [hl, hs]
     have := Nat.mul_le_mul_left (2 ^ (64 * (x.a.length + x.b.length - 1))) h1
     rw [Nat.mul_one] at this
-    omega
+    lia
 
 omit [XHost] in
 theorem result_dec (x : MulArgs) (hfit : x.a.length + x.b.length ≤ x.o.length)
@@ -343,17 +343,17 @@ theorem result_dec (x : MulArgs) (hfit : x.a.length + x.b.length ≤ x.o.length)
   have hv := rowLoop_value x.a x.b x.a.length (Nat.le_refl _)
   rw [List.take_of_length_le (Nat.le_refl _)] at hv
   have hr : (BitVec.ofNat 64 (x.a.length + x.b.length) - 1#64).toNat = x.a.length + x.b.length - 1 := by
-    rw [BitVec.toNat_sub, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_sub, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia
   have hs := natOfWords_take_succ (rowLoop x.a x.b x.a.length) (x.a.length + x.b.length - 1)
-  rw [show x.a.length + x.b.length - 1 + 1 = x.a.length + x.b.length by omega,
-    List.take_of_length_le (by omega), htop] at hs
+  rw [show x.a.length + x.b.length - 1 + 1 = x.a.length + x.b.length by lia,
+    List.take_of_length_le (by lia), htop] at hs
   simp only [BitVec.toNat_zero, Nat.mul_zero, Nat.add_zero] at hs
   have ht : (rowLoop x.a x.b x.a.length ++ x.o.drop (x.a.length + x.b.length)).take
       (x.a.length + x.b.length - 1) = (rowLoop x.a x.b x.a.length).take (x.a.length + x.b.length - 1) :=
-    List.take_append_of_le_length (by omega)
-  refine ⟨by rw [List.length_append, List.length_drop, hl]; omega, ?_⟩
+    List.take_append_of_le_length (by lia)
+  refine ⟨by rw [List.length_append, List.length_drop, hl]; lia, ?_⟩
   rw [ite_eq_right_iff.mpr (fun h' => absurd hfit (Nat.not_le.mpr h')), hr]
-  refine ⟨by omega, ?_, List.drop_left' hl, fun hca hcb => ?_⟩
+  refine ⟨by lia, ?_, List.drop_left' hl, fun hca hcb => ?_⟩
   · rw [ht, ← hs, hv]
   · rw [ht]
     apply canonical_of_ge
@@ -361,8 +361,8 @@ theorem result_dec (x : MulArgs) (hfit : x.a.length + x.b.length ≤ x.o.length)
     have hane : x.a ≠ [] := fun h => by rw [h] at ha0; simp at ha0
     have hbne : x.b ≠ [] := fun h => by rw [h] at hb0; simp at hb0
     have hge := natOfWords_mul_ge x.a x.b hca hcb hane hbne
-    rw [List.length_take, hl, ← hs, hv, Nat.min_eq_left (by omega),
-      show x.a.length + x.b.length - 1 - 1 = x.a.length + x.b.length - 2 by omega]
+    rw [List.length_take, hl, ← hs, hv, Nat.min_eq_left (by lia),
+      show x.a.length + x.b.length - 1 - 1 = x.a.length + x.b.length - 2 by lia]
     exact hge
 
 omit [XHost] in
@@ -389,7 +389,7 @@ theorem mul_ret {x : MulArgs} {R : SepProp} {ra : Int64} {t st : MachineData} (o
       (((x.pa ↦₆₄ᵣ* x.a) ∗ (x.pb ↦₆₄ᵣ* x.b) ∗ (x.po ↦₆₄* o')) ∗ R)) :
     natMulC.Outcome 8 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [natMulC_eq]
   refine SepProp.Satisfies.mono ?_ hm
   refine SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.sepConj_mono (SepProp.entails_refl _) ?_)

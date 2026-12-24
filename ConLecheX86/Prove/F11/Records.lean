@@ -57,7 +57,7 @@ theorem wordsRO_split (a : BitVec 64) (ws : List (BitVec 64)) (n : Nat) :
 /-- The words before `6 j` and the words from `6 j` on, at the `j`-th 48-byte entry, are the whole list. -/
 theorem rs_join (b : BitVec 64) (rs : List (BitVec 64)) (j : Nat) (h : 6 * j ≤ rs.length) :
     ((b ↦₆₄ᵣ* rs.take (6 * j)) ∗ ((b + BitVec.ofNat 64 (48 * j)) ↦₆₄ᵣ* rs.drop (6 * j))) = (b ↦₆₄ᵣ* rs) := by
-  rw [wordsRO_split b rs (6 * j), List.length_take, Nat.min_eq_left h, show 8 * (6 * j) = 48 * j by omega]
+  rw [wordsRO_split b rs (6 * j), List.length_take, Nat.min_eq_left h, show 8 * (6 * j) = 48 * j by lia]
 
 /-- One 48-byte entry moves from the rest to the done part. -/
 theorem rs_step (b : BitVec 64) (rs : List (BitVec 64)) (j : Nat) (h : 6 * j + 6 ≤ rs.length) :
@@ -65,8 +65,8 @@ theorem rs_step (b : BitVec 64) (rs : List (BitVec 64)) (j : Nat) (h : 6 * j + 6
       ((b ↦₆₄ᵣ* rs.take (6 * (j + 1))) ∗ ((b + BitVec.ofNat 64 (48 * j) + 48#64) ↦₆₄ᵣ* rs.drop (6 * (j + 1)))) := by
   have e : b + BitVec.ofNat 64 (48 * j) + 48#64 = b + BitVec.ofNat 64 (48 * (j + 1)) := by
     rw [BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
-  rw [e, rs_join b rs j (by omega), rs_join b rs (j + 1) (by omega)]
+    lia
+  rw [e, rs_join b rs j (by lia), rs_join b rs (j + 1) (by lia)]
 
 theorem getD_drop' (l : List (BitVec 64)) (n i : Nat) : (l.drop n).getD i 0#64 = l.getD (n + i) 0#64 := by
   simp only [List.getD_eq_getElem?_getD, List.getElem?_drop]

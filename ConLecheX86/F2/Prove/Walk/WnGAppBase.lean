@@ -41,7 +41,7 @@ theorem af_sw8 (u : BitVec 32) : (BitVec.setWidth 64 u).setWidth 8 = BitVec.setW
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth]
   have := u.isLt
-  rw [Nat.mod_eq_of_lt (by omega : u.toNat < 2 ^ 64)]
+  rw [Nat.mod_eq_of_lt (by lia : u.toNat < 2 ^ 64)]
 
 omit [XHost] in
 /-- A node whose header unit has the low byte 1 (`cmpb $1, 0(%r15,%r,4); je` taken) is a bound variable. -/

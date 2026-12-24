@@ -47,25 +47,25 @@ theorem r_rest_pp {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (cs 
   have hb := r1_param_lt hrd hvr
   have ha : @LT.lt Nat instLTNat a s.regs.rbx.toBitVec.toNat := ha
   have hb : @LT.lt Nat instLTNat b s.regs.rbp.toBitVec.toNat := hb
-  have hj : s.regs.rbx.toBitVec.toNat < img.us.length := by omega
-  have hj2 : s.regs.rbp.toBitVec.toNat < img.us.length := by omega
+  have hj : s.regs.rbx.toBitVec.toNat < img.us.length := by lia
+  have hj2 : s.regs.rbp.toBitVec.toNat < img.us.length := by lia
   have hX := tagXu (us := img.us) (j := s.regs.rbx.toBitVec.toNat) htagl
   have hY := tagXu (us := img.us) (j := s.regs.rbp.toBitVec.toNat) htagr
-  have ea := r1_lo (us := img.us) hfol (by omega) (by decide)
-  have eb := r1_lo (us := img.us) hfor (by omega) (by decide)
+  have ea := r1_lo (us := img.us) hfol (by lia) (by decide)
+  have eb := r1_lo (us := img.us) hfor (by lia) (by decide)
   rw [rest_pp] at hM
   simp only [CM, LCells, StoreCells2]
   rw [← h15]
   refine wpS_rdU (rd_tagU (a := s.regs.r15.toBitVec) (idx := s.regs.rbx.toBitVec) (us := img.us) (by xent) hj) fun hT1 => ?_
-  have hA1 : RdOK (s.regs.r15.toBitVec + s.regs.rbx.toBitVec * 4#64) 1 := acc_unitR0 hrdB (by omega)
+  have hA1 : RdOK (s.regs.r15.toBitVec + s.regs.rbx.toBitVec * 4#64) 1 := acc_unitR0 hrdB (by lia)
   refine wpS_rdU (rd_tagU (a := s.regs.r15.toBitVec) (idx := s.regs.rbp.toBitVec) (us := img.us) (by xent) hj2) fun hT2 => ?_
-  have hA2 : RdOK (s.regs.r15.toBitVec + s.regs.rbp.toBitVec * 4#64) 1 := acc_unitR0 hrdB (by omega)
-  refine wpS_rdU (rd_u32 (a := s.regs.r15.toBitVec) (idx := s.regs.rbx.toBitVec) (us := img.us) (c := 8) (by xent) rfl rfl (by omega))
+  have hA2 : RdOK (s.regs.r15.toBitVec + s.regs.rbp.toBitVec * 4#64) 1 := acc_unitR0 hrdB (by lia)
+  refine wpS_rdU (rd_u32 (a := s.regs.r15.toBitVec) (idx := s.regs.rbx.toBitVec) (us := img.us) (c := 8) (by xent) rfl rfl (by lia))
     fun hW1 => ?_
-  have hB1 : RdOK (s.regs.r15.toBitVec + s.regs.rbx.toBitVec * 4#64 + 8#64) 4 := acc_unitR (c := 8) hrdB (by omega) (by decide)
-  refine wpS_rdU (rd_u32 (a := s.regs.r15.toBitVec) (idx := s.regs.rbp.toBitVec) (us := img.us) (c := 8) (by xent) rfl rfl (by omega))
+  have hB1 : RdOK (s.regs.r15.toBitVec + s.regs.rbx.toBitVec * 4#64 + 8#64) 4 := acc_unitR (c := 8) hrdB (by lia) (by decide)
+  refine wpS_rdU (rd_u32 (a := s.regs.r15.toBitVec) (idx := s.regs.rbp.toBitVec) (us := img.us) (c := 8) (by xent) rfl rfl (by lia))
     fun hW2 => ?_
-  have hB2 : RdOK (s.regs.r15.toBitVec + s.regs.rbp.toBitVec * 4#64 + 8#64) 4 := acc_unitR (c := 8) hrdB (by omega) (by decide)
+  have hB2 : RdOK (s.regs.r15.toBitVec + s.regs.rbp.toBitVec * 4#64 + 8#64) 4 := acc_unitR (c := 8) hrdB (by lia) (by decide)
   xstep 3
   clear hT1 hA1 hT2 hA2
   rw [hX, hY]
@@ -82,8 +82,8 @@ theorem r_rest_pp {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (cs 
       r1kill hm0
       intro m' hm'
       exact true_runs hk _ hfr hst hM (by simp only [CM, LCells, StoreCells2]; rw [← h15]; exact hm')
-    · have hm1 := r1_msb_true (by omega : s.regs.r12.toBitVec.toInt < 0)
-      have hdf' : decide (s.regs.r12.toBitVec.toInt ≥ 0) = false := decide_eq_false (by omega)
+    · have hm1 := r1_msb_true (by lia : s.regs.r12.toBitVec.toInt < 0)
+      have hdf' : decide (s.regs.r12.toBitVec.toInt ≥ 0) = false := decide_eq_false (by lia)
       rw [beq_self_eq_true, hdf'] at hM
       xrun hk stops r1stops
       r1kill hm1
@@ -91,7 +91,7 @@ theorem r_rest_pp {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (cs 
       exact false_runs hk _ hfr hst hM (by simp only [CM, LCells, StoreCells2]; rw [← h15]; exact hm')
   · have hne : img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32 ≠
         img.us.getD (s.regs.rbp.toBitVec.toNat + 2) 0#32 := by
-      rw [ea, eb]; exact r1_ofNat32_ne (by omega) (by omega) hab
+      rw [ea, eb]; exact r1_ofNat32_ne (by lia) (by lia) hab
     have hbe : (a == b) = false := by simp [hab]
     rw [hbe] at hM
     xrun hk stops r1stops
@@ -118,17 +118,17 @@ theorem r_rest_pz {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (cs 
   obtain ⟨hlenr, htagr, -, hhr⟩ := lnodeI hok hvr
   replace htagl : fld (hdrAt img.us s.regs.rbx.toBitVec.toNat) 0 8 = 20 := htagl
   replace htagr : fld (hdrAt img.us s.regs.rbp.toBitVec.toNat) 0 8 = 16 := htagr
-  have hj : s.regs.rbx.toBitVec.toNat < img.us.length := by omega
-  have hj2 : s.regs.rbp.toBitVec.toNat < img.us.length := by omega
+  have hj : s.regs.rbx.toBitVec.toNat < img.us.length := by lia
+  have hj2 : s.regs.rbp.toBitVec.toNat < img.us.length := by lia
   have hX := tagXu (us := img.us) (j := s.regs.rbx.toBitVec.toNat) htagl
   have hY := tagXu (us := img.us) (j := s.regs.rbp.toBitVec.toNat) htagr
   rw [rest_pz] at hM
   simp only [CM, LCells, StoreCells2]
   rw [← h15]
   refine wpS_rdU (rd_tagU (a := s.regs.r15.toBitVec) (idx := s.regs.rbx.toBitVec) (us := img.us) (by xent) hj) fun hT1 => ?_
-  have hA1 : RdOK (s.regs.r15.toBitVec + s.regs.rbx.toBitVec * 4#64) 1 := acc_unitR0 hrdB (by omega)
+  have hA1 : RdOK (s.regs.r15.toBitVec + s.regs.rbx.toBitVec * 4#64) 1 := acc_unitR0 hrdB (by lia)
   refine wpS_rdU (rd_tagU (a := s.regs.r15.toBitVec) (idx := s.regs.rbp.toBitVec) (us := img.us) (by xent) hj2) fun hT2 => ?_
-  have hA2 : RdOK (s.regs.r15.toBitVec + s.regs.rbp.toBitVec * 4#64) 1 := acc_unitR0 hrdB (by omega)
+  have hA2 : RdOK (s.regs.r15.toBitVec + s.regs.rbp.toBitVec * 4#64) 1 := acc_unitR0 hrdB (by lia)
   xstep 3
   clear hT1 hA1 hT2 hA2
   rw [hX, hY]
@@ -156,21 +156,21 @@ theorem r_rest_zp {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (cs 
   obtain ⟨hlenr, htagr, -, hhr⟩ := lnodeI hok hvr
   replace htagl : fld (hdrAt img.us s.regs.rbx.toBitVec.toNat) 0 8 = 16 := htagl
   replace htagr : fld (hdrAt img.us s.regs.rbp.toBitVec.toNat) 0 8 = 20 := htagr
-  have hj : s.regs.rbx.toBitVec.toNat < img.us.length := by omega
-  have hj2 : s.regs.rbp.toBitVec.toNat < img.us.length := by omega
+  have hj : s.regs.rbx.toBitVec.toNat < img.us.length := by lia
+  have hj2 : s.regs.rbp.toBitVec.toNat < img.us.length := by lia
   have hX := tagXu (us := img.us) (j := s.regs.rbx.toBitVec.toNat) htagl
   have hY := tagXu (us := img.us) (j := s.regs.rbp.toBitVec.toNat) htagr
   have hd0 : s.regs.r12.toBitVec.toInt < 0 :=
-    Classical.byContradiction fun h => hz1 ⟨rfl, by omega⟩
+    Classical.byContradiction fun h => hz1 ⟨rfl, by lia⟩
   have hm1 := r1_msb_true hd0
-  have hdf' : decide (s.regs.r12.toBitVec.toInt ≥ 0) = false := decide_eq_false (by omega)
+  have hdf' : decide (s.regs.r12.toBitVec.toInt ≥ 0) = false := decide_eq_false (by lia)
   rw [rest_zp, hdf'] at hM
   simp only [CM, LCells, StoreCells2]
   rw [← h15]
   refine wpS_rdU (rd_tagU (a := s.regs.r15.toBitVec) (idx := s.regs.rbx.toBitVec) (us := img.us) (by xent) hj) fun hT1 => ?_
-  have hA1 : RdOK (s.regs.r15.toBitVec + s.regs.rbx.toBitVec * 4#64) 1 := acc_unitR0 hrdB (by omega)
+  have hA1 : RdOK (s.regs.r15.toBitVec + s.regs.rbx.toBitVec * 4#64) 1 := acc_unitR0 hrdB (by lia)
   refine wpS_rdU (rd_tagU (a := s.regs.r15.toBitVec) (idx := s.regs.rbp.toBitVec) (us := img.us) (by xent) hj2) fun hT2 => ?_
-  have hA2 : RdOK (s.regs.r15.toBitVec + s.regs.rbp.toBitVec * 4#64) 1 := acc_unitR0 hrdB (by omega)
+  have hA2 : RdOK (s.regs.r15.toBitVec + s.regs.rbp.toBitVec * 4#64) 1 := acc_unitR0 hrdB (by lia)
   xstep 3
   clear hT1 hA1 hT2 hA2
   rw [hX, hY]
@@ -201,21 +201,21 @@ theorem r_rest_sl {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (cs 
   replace hfol : u64At img.us (s.regs.rbx.toBitVec.toNat + 2) = pack c 0 := hfol
   obtain ⟨hcl, hcd⟩ := r1_succ_kid hld hvl
   have hcl : @LT.lt Nat instLTNat c s.regs.rbx.toBitVec.toNat := hcl
-  have hj : s.regs.rbx.toBitVec.toNat < img.us.length := by omega
-  have hj2 : s.regs.rbp.toBitVec.toNat < img.us.length := by omega
+  have hj : s.regs.rbx.toBitVec.toNat < img.us.length := by lia
+  have hj2 : s.regs.rbp.toBitVec.toNat < img.us.length := by lia
   have hX := tagXu (us := img.us) (j := s.regs.rbx.toBitVec.toNat) htagl
-  have ec := r1_lo64 (us := img.us) hfol (by omega) (by decide)
-  have hsub := r1_sub1 (r := s.regs.r12.toBitVec) (by omega)
+  have ec := r1_lo64 (us := img.us) hfol (by lia) (by decide)
+  have hsub := r1_sub1 (r := s.regs.r12.toBitVec) (by lia)
   rw [rest_sl] at hM
   simp only [CM, LCells, StoreCells2]
   rw [← h15]
   refine wpS_rdU (rd_tagU (a := s.regs.r15.toBitVec) (idx := s.regs.rbx.toBitVec) (us := img.us) (by xent) hj) fun hT1 => ?_
-  have hA1 : RdOK (s.regs.r15.toBitVec + s.regs.rbx.toBitVec * 4#64) 1 := acc_unitR0 hrdB (by omega)
+  have hA1 : RdOK (s.regs.r15.toBitVec + s.regs.rbx.toBitVec * 4#64) 1 := acc_unitR0 hrdB (by lia)
   refine wpS_rdU (rd_tagU (a := s.regs.r15.toBitVec) (idx := s.regs.rbp.toBitVec) (us := img.us) (by xent) hj2) fun hT2 => ?_
-  have hA2 : RdOK (s.regs.r15.toBitVec + s.regs.rbp.toBitVec * 4#64) 1 := acc_unitR0 hrdB (by omega)
-  refine wpS_rdU (rd_u32 (a := s.regs.r15.toBitVec) (idx := s.regs.rbx.toBitVec) (us := img.us) (c := 8) (by xent) rfl rfl (by omega))
+  have hA2 : RdOK (s.regs.r15.toBitVec + s.regs.rbp.toBitVec * 4#64) 1 := acc_unitR0 hrdB (by lia)
+  refine wpS_rdU (rd_u32 (a := s.regs.r15.toBitVec) (idx := s.regs.rbx.toBitVec) (us := img.us) (c := 8) (by xent) rfl rfl (by lia))
     fun hW1 => ?_
-  have hB1 : RdOK (s.regs.r15.toBitVec + s.regs.rbx.toBitVec * 4#64 + 8#64) 4 := acc_unitR (c := 8) hrdB (by omega) (by decide)
+  have hB1 : RdOK (s.regs.r15.toBitVec + s.regs.rbx.toBitVec * 4#64 + 8#64) 4 := acc_unitR (c := 8) hrdB (by lia) (by decide)
   xstep 3
   clear hT1 hA1 hT2 hA2
   rw [hX]
@@ -224,14 +224,14 @@ theorem r_rest_sl {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (cs 
   · refine ⟨hfr, hst, ?_, ?_⟩
     · unfold Lp
       refine ⟨?_, hf2, ?_, ⟨hr32, hrd⟩, ?_⟩
-      · dsimp only; omega
-      · dsimp only; simp only [LArg, ec]; exact ⟨by omega, hcd⟩
-      · dsimp only; rw [hsub]; omega
+      · dsimp only; lia
+      · dsimp only; simp only [LArg, ec]; exact ⟨by lia, hcd⟩
+      · dsimp only; rw [hsub]; lia
     · try dsimp only
       rw [ec, hsub]; exact hM
   · simp only [CM, LCells, StoreCells2]; rw [← h15]; exact hm
   · try dsimp only
-    omega
+    lia
 
 set_option maxHeartbeats 4000000 in
 /-- **A successor on the right** (none on the left): `r := s`, `diff := diff + 1`, back to the loop head. -/
@@ -258,20 +258,20 @@ theorem r_rest_sr {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (cs 
   replace hfor : u64At img.us (s.regs.rbp.toBitVec.toNat + 2) = pack c 0 := hfor
   obtain ⟨hcr, hcd⟩ := r1_succ_kid hrd hvr
   have hcr : @LT.lt Nat instLTNat c s.regs.rbp.toBitVec.toNat := hcr
-  have hj : s.regs.rbx.toBitVec.toNat < img.us.length := by omega
-  have hj2 : s.regs.rbp.toBitVec.toNat < img.us.length := by omega
+  have hj : s.regs.rbx.toBitVec.toNat < img.us.length := by lia
+  have hj2 : s.regs.rbp.toBitVec.toNat < img.us.length := by lia
   have hY := tagXu (us := img.us) (j := s.regs.rbp.toBitVec.toNat) htagr
-  have ec := r1_lo64 (us := img.us) hfor (by omega) (by decide)
-  have hadd := r1_add1 (r := s.regs.r12.toBitVec) (by omega)
+  have ec := r1_lo64 (us := img.us) hfor (by lia) (by decide)
+  have hadd := r1_add1 (r := s.regs.r12.toBitVec) (by lia)
   simp only [CM, LCells, StoreCells2]
   rw [← h15]
   refine wpS_rdU (rd_tagU (a := s.regs.r15.toBitVec) (idx := s.regs.rbx.toBitVec) (us := img.us) (by xent) hj) fun hT1 => ?_
-  have hA1 : RdOK (s.regs.r15.toBitVec + s.regs.rbx.toBitVec * 4#64) 1 := acc_unitR0 hrdB (by omega)
+  have hA1 : RdOK (s.regs.r15.toBitVec + s.regs.rbx.toBitVec * 4#64) 1 := acc_unitR0 hrdB (by lia)
   refine wpS_rdU (rd_tagU (a := s.regs.r15.toBitVec) (idx := s.regs.rbp.toBitVec) (us := img.us) (by xent) hj2) fun hT2 => ?_
-  have hA2 : RdOK (s.regs.r15.toBitVec + s.regs.rbp.toBitVec * 4#64) 1 := acc_unitR0 hrdB (by omega)
-  refine wpS_rdU (rd_u32 (a := s.regs.r15.toBitVec) (idx := s.regs.rbp.toBitVec) (us := img.us) (c := 8) (by xent) rfl rfl (by omega))
+  have hA2 : RdOK (s.regs.r15.toBitVec + s.regs.rbp.toBitVec * 4#64) 1 := acc_unitR0 hrdB (by lia)
+  refine wpS_rdU (rd_u32 (a := s.regs.r15.toBitVec) (idx := s.regs.rbp.toBitVec) (us := img.us) (c := 8) (by xent) rfl rfl (by lia))
     fun hW2 => ?_
-  have hB2 : RdOK (s.regs.r15.toBitVec + s.regs.rbp.toBitVec * 4#64 + 8#64) 4 := acc_unitR (c := 8) hrdB (by omega) (by decide)
+  have hB2 : RdOK (s.regs.r15.toBitVec + s.regs.rbp.toBitVec * 4#64 + 8#64) 4 := acc_unitR (c := 8) hrdB (by lia) (by decide)
   xstep 3
   clear hT1 hA1 hT2 hA2
   rcases hvls with rfl | ⟨a, rfl⟩ | ⟨a, b, rfl⟩ | ⟨a, b, rfl⟩
@@ -284,13 +284,13 @@ theorem r_rest_sr {k : Nat} {V : Tables2} [HasLlq V] (hk : XInfixAt code k) (cs 
     · refine ⟨hfr, hst, ?_, ?_⟩
       · unfold Lp
         refine ⟨?_, hf2, ⟨hl32, hld⟩, ?_, ?_⟩
-        · dsimp only; omega
-        · dsimp only; simp only [LArg, ec]; exact ⟨by omega, hcd⟩
-        · dsimp only; rw [hadd]; omega
+        · dsimp only; lia
+        · dsimp only; simp only [LArg, ec]; exact ⟨by lia, hcd⟩
+        · dsimp only; rw [hadd]; lia
       · try dsimp only
         rw [ec, hadd]; exact hM
     · simp only [CM, LCells, StoreCells2]; rw [← h15]; exact hm
     · try dsimp only
-      omega
+      lia
 
 end ConLecheX86.F2.Prove.Lvl.Leq

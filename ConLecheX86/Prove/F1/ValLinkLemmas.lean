@@ -42,7 +42,7 @@ theorem gets_forIn {ε α β : Type} {f : α → β → Except ε (ForInStep β)
     simp only [List.getElem_cons_zero] at hf
     rw [hf, ok_bind]
     exact gets_forIn (fun i s => I (i + 1) s) hI (fun i hi s hIs => by
-      have := hs (i + 1) (by simp; omega) s hIs
+      have := hs (i + 1) (by simp; lia) s hIs
       simpa using this)
 
 /-- A loop with no state whose every step yields. -/
@@ -60,7 +60,7 @@ theorem mapM_ok {ε α β : Type} {f : α → Except ε β} : ∀ {xs : List α}
   | x :: xs, g, h => by
     have h0 : f x = .ok (g 0) := h 0 (by simp)
     have ih := mapM_ok (xs := xs) (fun i => g (i + 1)) (fun i hi => by
-      have := h (i + 1) (by simp; omega)
+      have := h (i + 1) (by simp; lia)
       simpa using this)
     rw [List.mapM_cons, h0, ok_bind, ih, ok_bind]
     simp [List.range_succ_eq_map, List.map_map, Function.comp_def, pure_ok]
@@ -79,12 +79,12 @@ theorem S_succ (c : Nat → Nat) (n : Nat) : S c (n + 1) = S c n + c n := by
 
 theorem S_mono (c : Nat → Nat) {i n : Nat} (h : i ≤ n) : S c i ≤ S c n := by
   induction n with
-  | zero => have : i = 0 := by omega
+  | zero => have : i = 0 := by lia
             subst this; exact Nat.le_refl _
   | succ n ih =>
     rcases Nat.lt_or_ge i (n + 1) with h1 | h1
-    · have := ih (by omega); rw [S_succ]; omega
-    · have : i = n + 1 := by omega
+    · have := ih (by lia); rw [S_succ]; lia
+    · have : i = n + 1 := by lia
       subst this; exact Nat.le_refl _
 
 theorem S_lt (c : Nat → Nat) {i n : Nat} (h : i < n) : S c i + c i ≤ S c n := by
@@ -111,26 +111,26 @@ theorem getD_flatMap_range {β : Type} (F : Nat → List β) (c : Nat → Nat) (
   | 0, _, i, j, hi, _ => absurd hi (Nat.not_lt_zero _)
   | n + 1, hc, i, j, hi, hj => by
     rw [List.range_succ, List.flatMap_append]
-    have hlen := length_flatMap_range F c (n := n) (fun i hi => hc i (by omega))
+    have hlen := length_flatMap_range F c (n := n) (fun i hi => hc i (by lia))
     rcases Nat.lt_or_ge i n with h1 | h1
     · have hlt : S c i + j < ((List.range n).flatMap F).length := by
-        rw [hlen]; have := S_lt c h1; omega
+        rw [hlen]; have := S_lt c h1; lia
       rw [List.getD_eq_getElem?_getD, List.getElem?_append_left hlt, ← List.getD_eq_getElem?_getD]
-      exact getD_flatMap_range F c d (fun i hi => hc i (by omega)) h1 hj
-    · have : i = n := by omega
+      exact getD_flatMap_range F c d (fun i hi => hc i (by lia)) h1 hj
+    · have : i = n := by lia
       subst this
-      rw [List.getD_eq_getElem?_getD, List.getElem?_append_right (by omega), hlen]
+      rw [List.getD_eq_getElem?_getD, List.getElem?_append_right (by lia), hlen]
       simp [List.getD_eq_getElem?_getD]
 
 /-- The words `[a, a + c)` of a word list, as numbers. -/
 theorem map_toNat_take_drop (LW : List (BitVec 64)) (a c : Nat) (h : a + c ≤ LW.length) :
     ((LW.drop a).take c).map BitVec.toNat = (List.range c).map (fun j => wn LW (a + j)) := by
   apply List.ext_getElem
-  · simp; omega
+  · simp; lia
   · intro i h1 h2
     have hi : i < c := by simpa using h2
     simp only [List.getElem_map, List.getElem_take, List.getElem_drop, List.getElem_range, wn,
-      List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show a + i < LW.length by omega), Option.getD_some]
+      List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show a + i < LW.length by lia), Option.getD_some]
 
 /-! ## `lastIdx` and the last index of a name -/
 
@@ -172,7 +172,7 @@ theorem off_eq {lb : BitVec 64} {a b : Nat} (h : lb + BitVec.ofNat 64 (8 * a) = 
   have := congrArg BitVec.toNat h
   simp only [BitVec.toNat_ofNat] at this
   rw [Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb] at this
-  omega
+  lia
 
 /-- **A list field, looked up at `p`'s names**: the lookups succeed, and give the words at the field's offset. -/
 theorem listAt_mapM {p : PState} {lb : BitVec 64} {LW : List (BitVec 64)} {ptr cnt : BitVec 64} {xs : List Nat}
@@ -181,7 +181,7 @@ theorem listAt_mapM {p : PState} {lb : BitVec 64} {LW : List (BitVec 64)} {ptr c
     xs.length = cnt.toNat ∧
     xs.mapM (lk p.names) = .ok ((List.range xs.length).map (fun j => wn LW (ols + j))) := by
   obtain ⟨hc, off, hoff, hle, hj⟩ := h
-  have hoo : off = ols := off_eq (hoff.symm.trans hp) (by omega) (by omega)
+  have hoo : off = ols := off_eq (hoff.symm.trans hp) (by lia) (by lia)
   subst hoo
   refine ⟨hc.symm, mapM_ok _ (fun j hj' => lk_of (hj j hj'))⟩
 

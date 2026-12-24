@@ -9,17 +9,17 @@ namespace ConLecheX86.Prove.Store
 
 private theorem addr_at {a ea : BitVec 64} {off : Nat} (hk : (ea - a).toNat = off) :
     ea = a + BitVec.ofNat 64 (8 * (off / 8)) + BitVec.ofNat 64 (off % 8) := by
-  rw [X86WP.eq_add_of_toNat hk, BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; omega
+  rw [X86WP.eq_add_of_toNat hk, BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; lia
 
 private theorem addr_w {a ea : BitVec 64} {off : Nat} (hk : (ea - a).toNat = off) (hal : off % 8 = 0) :
     ea = a + BitVec.ofNat 64 (8 * (off / 8)) := by
-  rw [X86WP.eq_add_of_toNat hk]; congr 2; omega
+  rw [X86WP.eq_add_of_toNat hk]; congr 2; lia
 
 private theorem addr_w4 {a ea : BitVec 64} {off : Nat} (hk : (ea - a).toNat = off) (hal : off % 8 = 4) :
     ea = a + BitVec.ofNat 64 (8 * (off / 8)) + 4#64 := by
   rw [X86WP.eq_add_of_toNat hk, BitVec.add_assoc]
   change _ = a + (BitVec.ofNat 64 (8 * (off / 8)) + BitVec.ofNat 64 4)
-  rw [BitVec.ofNat_add_ofNat]; congr 2; omega
+  rw [BitVec.ofNat_add_ofNat]; congr 2; lia
 
 /-- A narrow load at a byte offset (not 0) inside a word of a word list. -/
 @[xside] theorem MemRd.of_words64_in_at {P F : SepProp} {a ea : BitVec 64} {ws : List (BitVec 64)} {off : Nat}
@@ -69,6 +69,6 @@ theorem hi32_hi_append (x : BitVec 32) (y : BitVec 32) : ((x ++ y) >>> 32).setWi
   rw [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_append_eq_mul_add,
     Nat.shiftRight_eq_div_pow]
   have hx := x.isLt; have hy := y.isLt
-  omega
+  lia
 
 end ConLecheX86.Prove.Store

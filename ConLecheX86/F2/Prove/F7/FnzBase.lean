@@ -52,10 +52,10 @@ theorem crec_where {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} {c : C
       base.toNat + 8 * ws.length ≤ 2 ^ 64 := by
   obtain ⟨o, ⟨hax, hdx, hc⟩ | ⟨hax, hdx, hc⟩⟩ := h
   · refine ⟨e.eb, e.ews, e.et, o, EnvState S e ∗ (e.ob ↦₆₄* e.ows) ∗ (e.mb ↦₆₄* e.mws) ∗ (e.rb ↦₆₄* e.rws), hax,
-      hdx, hc, hr.et_le, ?_, hacc.1, (by have := hr.eb_geom.2; omega)⟩
+      hdx, hc, hr.et_le, ?_, hacc.1, (by have := hr.eb_geom.2; lia)⟩
     unfold EnvCells EnvState; ac_rfl
   · refine ⟨e.rb, e.rws, e.rt, o, EnvState S e ∗ (e.eb ↦₆₄* e.ews) ∗ (e.ob ↦₆₄* e.ows) ∗ (e.mb ↦₆₄* e.mws), hax,
-      hdx, hc, hr.rt_le, ?_, hacc.2.2.2, (by have := hr.rb_geom.2; omega)⟩
+      hdx, hc, hr.rt_le, ?_, hacc.2.2.2, (by have := hr.rb_geom.2; lia)⟩
     unfold EnvCells EnvState; ac_rfl
 
 /-! ## An L_LIST node of the store -/

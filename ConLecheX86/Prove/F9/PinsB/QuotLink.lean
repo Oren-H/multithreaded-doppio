@@ -75,7 +75,7 @@ theorem nodupH_decode {st : Store} (hwf : st.WF) :
         exact List.mem_of_getElem? hb.symm
       · intro hm
         obtain ⟨i, hi, hin⟩ := List.getElem_of_mem hm
-        have hi' : i < hs.length := by omega
+        have hi' : i < hs.length := by lia
         have hb := mapM_getElem? hns i
         rw [List.getElem?_eq_getElem hi', Option.bind_some, List.getElem?_eq_getElem hi, hin] at hb
         have := decodeN_inj hwf hb hn

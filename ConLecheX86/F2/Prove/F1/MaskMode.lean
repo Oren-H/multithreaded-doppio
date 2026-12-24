@@ -14,7 +14,7 @@ theorem addrC (S idx : BitVec 64) (C : Nat) : S + idx * BitVec.ofNat 64 4 + BitV
   congr 1
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- **The load of a mask.** -/
 theorem disp_rd {P F : SepProp} {S idx ea e : BitVec 64} {vs : List (BitVec 32)} (C : Nat) (hk : ea = e) (hf : IxForm e S idx 4 C)
@@ -40,7 +40,7 @@ theorem disp_wr {P F : SepProp} {S idx ea e : BitVec 64} {vs : List (BitVec 32)}
 theorem wr_disp [XHost] {S idx : BitVec 64} {C n : Nat} (h : WrOK (S + BitVec.ofNat 64 C) (4 * n)) (hn : n ≤ 2 ^ 32) (hi : idx.toNat < n) : WrOK (S + idx * 4#64 + BitVec.ofNat 64 C) 4 := by
   have e := addrC S idx C
   rw [show (4#64 : BitVec 64) = BitVec.ofNat 64 4 from rfl, e]
-  exact h.within (by rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]; omega)
+  exact h.within (by rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]; lia)
 
 /-- **Ahead of a load of a mask**: the load's value and its access, given to the stepper. -/
 theorem mask_look [XHost] {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp} {S idx : BitVec 64} {vs : List (BitVec 32)} (C : Nat) {n : Nat}
@@ -52,7 +52,7 @@ theorem mask_look [XHost] {p : Program} {Q : MachineData → Prop} {E : Int64 �
 theorem addrU (b idx K : BitVec 64) : b + idx * 4#64 - K = b - K + idx * BitVec.ofNat 64 4 + BitVec.ofNat 64 0 := by
   rw [show BitVec.ofNat 64 0 = (0#64 : BitVec 64) from rfl, BitVec.add_zero, show BitVec.ofNat 64 4 = (4#64 : BitVec 64) from rfl]
   generalize idx * 4#64 = y
-  bv_omega
+  ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-- An access inside such a list. -/
 theorem wr_under [XHost] {b idx K : BitVec 64} {n : Nat} (h : WrOK (b - K) (4 * n)) (hn : n ≤ 2 ^ 32) (hi : idx.toNat < n) : WrOK (b + idx * 4#64 - K) 4 := by

@@ -32,22 +32,22 @@ theorem r_entryAt {k : Nat} (hk : XInfixAt code k) (x : ZwArgs) (R : SepProp) (r
   obtain ⟨hsp, hsaved, hdf, hkept, hargk, ⟨⟨m, hm1, hlen⟩, hdi, hsi⟩, hacc, hrS⟩ := hpre
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
   obtain ⟨kdi, ksi, kdx, k8, k9, k10, k11⟩ := hargk
-  have hm' : x.m = m := by rw [ZwArgs.m, hlen]; omega
+  have hm' : x.m = m := by rw [ZwArgs.m, hlen]; lia
   have hsi' : s.regs.rsi.toBitVec = BitVec.ofNat 64 x.n := by rw [← hsi, BitVec.ofNat_toNat, BitVec.setWidth_eq]
   xrun hk
   xcut (.loop 0)
   · exact ⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, ⟨ksi, kdx, k8, k9, k10, k11⟩, by rw [hlen, hm'], by rw [← kdi]; exact hdi, by show _ + _ = _; rw [hdi, hsi', BitVec.add_comm], hsi,
-      by show _ - _ = _; rw [hsi'], by omega, hacc, hrS⟩
+      by show _ - _ = _; rw [hsi'], by lia, hacc, hrS⟩
   · show m ⊨ (_ ∗ (x.p ↦₆₄* []) ∗ ((s.regs.rsi.toBitVec + s.regs.rdi.toBitVec + (0#64 - s.regs.rsi.toBitVec)) ↦₆₄* x.ws) ∗ R)
     rw [pointsToWords64_nil, emp_sepConj, show s.regs.rsi.toBitVec + s.regs.rdi.toBitVec + (0#64 - s.regs.rsi.toBitVec) = x.p by
       rw [hdi, BitVec.add_comm s.regs.rsi.toBitVec, BitVec.add_assoc, BitVec.add_comm s.regs.rsi.toBitVec, BitVec.sub_add_cancel, BitVec.add_zero]]
     exact hm
-  · show 2 * (x.m - 0) + 1 < 2 * x.m + 2; omega
+  · show 2 * (x.m - 0) + 1 < 2 * x.m + 2; lia
 
 /-- **`cap_zero_seen` clears an area, wherever it lies.** -/
 theorem zsAt_meets_code {k : Nat} (hk : XInfixAt code k) : zwAtC.Meets 0 (Kraken.Labels.label! "cap_zero_seen") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   have hreg : ∀ i, (cuts x R ra t).Region (zwC.Outcome 0 x R ra t) i := fun | .entry => r_entry hk x R ra t | .loop i => r_loop hk x R ra t i | .line i => r_line hk x R ra t i
   exact (cutsAt x R ra t).runs_label

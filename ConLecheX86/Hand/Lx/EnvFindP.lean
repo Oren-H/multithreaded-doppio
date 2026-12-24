@@ -65,7 +65,7 @@ theorem r_entryP {k : Nat} (hk : XInfixAt code k) (x : FindArgs) (R : SepProp) (
   have hnw := name_word_lt_nat hok hnv
   have hn0 := name_pos_nat hok hnv
   have hcap := ws_cap_nat hok
-  have hdi4 : s.regs.rdi.toBitVec.toNat + 4 < x.img.us.length := by omega
+  have hdi4 : s.regs.rdi.toBitVec.toNat + 4 < x.img.us.length := by lia
   xrun hk
   ·
     have hne : (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 4) 0#32 == 0#32) = false := by assumption

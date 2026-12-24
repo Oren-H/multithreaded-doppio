@@ -46,7 +46,7 @@ omit [XHost] in
 theorem rdB_saved (S : BitVec 64) (g : Rd) : RdB S g = (memRegion (S + 2424860#64) 4 ∗ memRegion (S + 2424864#64) 8 ∗
     memRegion (S + 2424872#64) 8 ∗ memRegion (S + 2424880#64) 8 ∗ RdC S g) := by
   have h (a : BitVec 64) (i j n : Nat) (hn : n = i + j) (hj : n ≤ 1000) : memRegion a n = memRegion a i ∗ memRegion (a + BitVec.ofNat 64 i) j := by
-    subst hn; exact memRegion_split a i j (by omega)
+    subst hn; exact memRegion_split a i j (by lia)
   have e : memRegion (S + 2424860#64) 28 = (memRegion (S + 2424860#64) 4 ∗ memRegion (S + 2424864#64) 8 ∗
       memRegion (S + 2424872#64) 8 ∗ memRegion (S + 2424880#64) 8) := by
     rw [h _ 4 24 28 rfl (by decide), h _ 8 16 24 rfl (by decide), h _ 8 8 16 rfl (by decide)]
@@ -70,10 +70,10 @@ theorem lend_out {dc : Nat} {x : LsArgs V (withTab W)} {R : SepProp} {ra : Int64
   rw [loopMem_buf, rdB_saved, ← words32_same]
   have e : memRegion (t.regs.r14.toBitVec + 2424896#64) 128 = (memRegion (t.regs.r14.toBitVec + 2424896#64) (4 * hs.length) ∗
       memRegion (t.regs.r14.toBitVec + 2424896#64 + BitVec.ofNat 64 (4 * hs.length)) (4 * rest.length)) := by
-    rw [← memRegion_split _ _ _ (by omega)]; congr 1; omega
+    rw [← memRegion_split _ _ _ (by lia)]; congr 1; lia
   rw [e]
   simp only [SepProp.sepConj_assoc]
-  exact sepConj_mono (words32_reg _ _ (by omega)) (sepConj_mono (words32_reg _ _ (by omega)) (sepConj_mono (entails_refl _)
+  exact sepConj_mono (words32_reg _ _ (by lia)) (sepConj_mono (words32_reg _ _ (by lia)) (sepConj_mono (entails_refl _)
     (sepConj_mono h1 (sepConj_mono h2 (sepConj_mono h3 (entails_refl _))))))
 
 omit [XHost] in

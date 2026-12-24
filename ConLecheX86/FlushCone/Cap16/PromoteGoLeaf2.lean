@@ -82,10 +82,10 @@ theorem kids_nstr {st : Store} (hwf : st.WF) {h p xs : Handle}
   exact opt2_some hd
 
 omit [XHost] in
-theorem sub8_8' (r : BitVec 64) : r - 8#64 - 8#64 = r - 16#64 := by bv_omega
+theorem sub8_8' (r : BitVec 64) : r - 8#64 - 8#64 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 omit [XHost] in
-theorem sub16_8'' (r : BitVec 64) : r - 16#64 - 8#64 = r - 24#64 := by bv_omega
+theorem sub16_8'' (r : BitVec 64) : r - 16#64 - 8#64 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 omit [XHost] in
 /-- A points-to cell of eight bytes, given back as a region (the pushed word, when the frame is handed on). -/
@@ -97,7 +97,7 @@ theorem pts_region {P Q : SepProp} {a v : BitVec 64} (h : P ⊢ (a ↦₆₄ v) 
 theorem area_at {lo r r' : BitVec 64} {d : Nat} (h : StackArea lo r) (hd : lo.toNat + d ≤ r.toNat)
     (he : r'.toNat + d = r.toNat) : StackArea lo r' := by
   have e : r' = r - BitVec.ofNat 64 d := by
-    apply BitVec.eq_of_toNat_eq; have := r.isLt; rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    apply BitVec.eq_of_toNat_eq; have := r.isLt; rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e]; exact h.below hd
 
 end ConLecheX86.Prove.Cap16.GoLeaf2

@@ -27,7 +27,7 @@ theorem promoSlot_addr (wb key : BitVec 64) :
   rw [promoSlot_eq]
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_add, BitVec.toNat_add, BitVec.toNat_add, e1, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The slot's two words lie inside the area. -/
 theorem promoSlot_lt {ws : List (BitVec 64)} (hlen : ws.length = aWords) (key : BitVec 64) :
@@ -35,7 +35,7 @@ theorem promoSlot_lt {ws : List (BitVec 64)} (hlen : ws.length = aWords) (key : 
   have hs : slotOf key < 65536 := slotOf_lt key
   rw [hlen, promoSlot_eq]
   show _ < 16 * 2 ^ 17
-  omega
+  lia
 
 variable [XHost]
 
@@ -47,7 +47,7 @@ theorem promoSlot_acc {wb A key : BitVec 64} (h : WrOK wb (8 * aWords))
   refine h.sub _ _ ?_
   rw [promoSlot_eq]
   show _ ≤ 8 * (16 * 2 ^ 17)
-  omega
+  lia
 
 /-- **The family's cells with one slot taken out.** -/
 theorem memT_slot (V : Tables2) (src : Store) (gen : BitVec 32) (wb S : BitVec 64) (vi : V.Img)

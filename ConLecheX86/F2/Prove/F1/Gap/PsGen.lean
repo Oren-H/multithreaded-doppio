@@ -45,8 +45,9 @@ made an expression. -/
 theorem r_genG {k : Nat} (hk : XInfixAt PsLines2.code k) (room : Room) (dc : Nat) (hLG : LGKeep LG)
     (hpg : (withScr (pgLineN V W room)).Meets dc (Kraken.Labels.label! "pg_line"))
     (x : LsArgsG V (withTab W)) (hx : ConLecheX86.Link.Renum.DenseAt x.p x.k.m) (hcR : ∀ c ∈ x.k.cs, RdOK c.1 c.2.length) (hin : LineIn x.k.cs x.base x.L) (R : SepProp) (ra : Int64) (t : MachineData) (hgaps : GapsStatement V W)
+    {T : MachineState → Prop} (hT : ∀ st, (psLinesN V (withTab W) room).Outcome (dc + 80) x R ra t st → T st) (hH : HandH room dc x R ra t T)
     (j : Nat) (p : PState) (q : PImg V (withTab (farView (gapWord false) x.k.cs W))) (g : Rd) :
-    (cuts (W := farView (gapWord false) x.k.cs W) LG room dc (gapArgs false x) R ra t).Region ((psLinesN V (withTab W) room).Outcome (dc + 80) x R ra t)
+    (cuts (W := farView (gapWord false) x.k.cs W) LG room dc (gapArgs false x) R ra t).Region T
       (.gen j p q g) := by
   xenter hk
   obtain ⟨⟨hC, hbx, h11, hP⟩, hj⟩ := hpre
@@ -71,7 +72,7 @@ theorem r_genG {k : Nat} (hk : XInfixAt PsLines2.code k) (room : Room) (dc : Nat
   replace hFb : F.base = x.k.F.base := hFb
   replace hFl : F.ws.length = x.k.F.ws.length := hFl
   replace hidk : ConLecheX86.Prove.Twin.IdKeepW x.q.ids q.ids := hidk
-  have hoL : off x.ls j ≤ x.L.length := by have := off_lt hj; have := hLA.2.2.1; omega
+  have hoL : off x.ls j ≤ x.L.length := by have := off_lt hj; have := hLA.2.2.1; lia
   have hsz := hok.1.ex.size
   have hle := hok.1.ex.le
   have hcap := hok.1.cap
@@ -90,14 +91,14 @@ theorem r_genG {k : Nat} (hk : XInfixAt PsLines2.code k) (room : Room) (dc : Nat
   rw [loopMem_rd, rdCells_gen, ← h14]
   refine wpS_weak (sepConj_mono_left (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left (scr_out _ _))))))) ?_
   rw [loopF_gap]
-  generalize hT : RdT s.regs.r14.toBitVec g = T
+  generalize hTb : RdT s.regs.r14.toBitVec g = Tb
   simp only [PCells, IdCells, toW]
   rw [lend_split x.base x.L hoL, ← h14, ← h15]
   xrun hk
   have hgp : GapOK p (denseOf p) q.img q.ids false := .ofImg hok.1
   xcallHe hpg with (⟨p, ⟨denseOf p, denseOf p, false, x.k.cs, F, turnFars q.ids⟩, toW q, x.base + BitVec.ofNat 64 (off x.ls j), x.L.drop (off x.ls j), false⟩ : PgArgsG V W)
     (frame := FR)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [withScr, pgLineN, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, PCellsN, PCells, IdCells, toW]
     xent
@@ -106,14 +107,14 @@ theorem r_genG {k : Nat} (hk : XInfixAt PsLines2.code k) (room : Room) (dc : Nat
   case hargs => exact ⟨hbx, rfl, lineAt_off hLA hj, ⟨hgp, hok.2.1, hok.2.2, hF.ok hgp _⟩, hin.drop hoL⟩
   case hacc =>
     refine ⟨hrL.within ?_, ?_⟩
-    · rw [List.length_drop, off_toNat (by have := hLA.2.2.2; omega)]; omega
+    · rw [List.length_drop, off_toNat (by have := hLA.2.2.2; lia)]; lia
     · refine ⟨?_, hcR, hFa⟩
       show PAcc V W s.regs.r15.toBitVec s.regs.r14.toBitVec (toW q)
       rw [h14, h15]; exact ⟨hacc.1, hacc.2.1, hacc.2.2.1, hacc.2.2.2.1⟩
   case hstk => exact stk_call2 hsp hstk0 hdc
   case hend =>
     intro ra' a' s' hends hm'
-    refine Runs.done (Or.inl (Or.inr ⟨⟨hends.1, hends.2.1.trans h14, hends.2.2.1.trans h15, hends.2.2.2.1, Kept.trans' hkept hends.2.2.2.2⟩, ?_⟩))
+    refine Runs.done (Or.inl (hT _ (Or.inr ⟨⟨hends.1, hends.2.1.trans h14, hends.2.2.1.trans h15, hends.2.2.2.1, Kept.trans' hkept hends.2.2.2.2⟩, ?_⟩)))
     have h0 := ConLecheX86.Prove.F1.Apply.any_frame hm'; xdrop_s h0
   case hret =>
     intro s' hres
@@ -141,7 +142,7 @@ theorem r_genG {k : Nat} (hk : XInfixAt PsLines2.code k) (room : Room) (dc : Nat
       have hsh : RdShape { g with w20 := BitVec.setWidth 32 (BitVec.ofNat 64 q.ids.ne), cnt := 0#64, macc := mac } := .of hst _ _ _
       simp only [PCellsN, show gapWord true = 1#32 from rfl]
       xrun hk stops ["ps_lines__gaps"]
-      refine fun m hm => runs_trans (hgaps room dc hpg x R ra t (j + 1) (p', ⟨m', r', true, x.k.cs, F', fs'⟩) (ofW q1) { g with w20 := BitVec.setWidth 32 (BitVec.ofNat 64 q.ids.ne), cnt := 0#64, macc := mac } _ ?_ ?_)
+      refine fun m hm => runs_trans (hgaps room dc hpg x R ra t T hT hH (j + 1) (p', ⟨m', r', true, x.k.cs, F', fs'⟩) (ofW q1) { g with w20 := BitVec.setWidth 32 (BitVec.ofNat 64 q.ids.ne), cnt := 0#64, macc := mac } _ ?_ ?_)
         fun _ h => Runs.done (Or.inl h)
       · exact ⟨hsp, hal, h14, h15, rfl, hkept, hbx', hj, linesR_take hj hl0 hst1, hok', ⟨hacc2, hcR, hFa'⟩, Grow2.trans' hgr hgr', W.keep_trans hkp hkp',
           ConLecheX86.Prove.Twin.IdKeepW.trans' hidk hidk', hfar2, hLA, hrL, hstk0, hdc, hsh, hin⟩
@@ -150,7 +151,7 @@ theorem r_genG {k : Nat} (hk : XInfixAt PsLines2.code k) (room : Room) (dc : Nat
         show m ⊨ (((s.regs.r14.toBitVec + 2424832#64) ↦₆₄ g.nimg) ∗ ((s.regs.r14.toBitVec + 2424840#64) ↦₆₄ g.pimg) ∗
           ((s.regs.r14.toBitVec + 2424848#64) ↦₃₂ g.noff) ∗ memRegion (s.regs.r14.toBitVec + 2424864#64) 8 ∗
           (((s.regs.r14.toBitVec + 4032#64) ↦₃₂ mac) ∗ memRegion (s.regs.r14.toBitVec + 4040#64) 8) ∗ RdT s.regs.r14.toBitVec g) ∗ _
-        rw [hT, loopF_gap]
+        rw [hTb, loopF_gap]
         simp only [PCellsN, show gapWord true = 1#32 from rfl, toW, ofW]
         rw [lend_split x.base x.L hoL, ← h14, ← h15]
         xsep hm
@@ -173,27 +174,27 @@ theorem r_genG {k : Nat} (hk : XInfixAt PsLines2.code k) (room : Room) (dc : Nat
     have hgn : (gNorm g).off = g.off ∧ (gNorm g).ie = g.ie ∧ (gNorm g).fn = g.fn := by unfold gNorm; split <;> exact ⟨rfl, rfl, rfl⟩
     rw [hgn.1, hgn.2.1, hgn.2.2] at hP
     have hw : BitVec.setWidth 32 (BitVec.ofNat 64 q.ids.ne) = BitVec.ofNat 32 p.exprs.size := by
-      rw [hsz]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+      rw [hsz]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
     xrun hk stops ["ps_lines__gen_n"]
     ·
       rename_i e1 e2
       have e1' : q1.ids.nn = q.ids.nn := by
         have := congrArg BitVec.toNat e1
-        simp only [BitVec.toNat_ofNat] at this; have := hok.1.nm.le; omega
+        simp only [BitVec.toNat_ofNat] at this; have := hok.1.nm.le; lia
       xcut (.genn (j + 1) p' (gapImg F' (ofW q1)) { g with w20 := BitVec.ofNat 32 p.exprs.size, cnt := 0#64, nimg := g.nimg, pimg := g.pimg, noff := g.noff, macc := mac } p.exprs.size)
       · exact ⟨hG.core hLG hC0 _ _ _ _ _ (Or.inr ⟨e1', by simpa using e2, rfl, rfl, rfl⟩) rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, CntOK.zero .., hbx', hsub, fun h => (h11 h).1, hP, rfl⟩
       · rw [loopMem_rd, rdCells_gen, ← h14]
         show m ⊨ (((s.regs.r14.toBitVec + 2424832#64) ↦₆₄ g.nimg) ∗ ((s.regs.r14.toBitVec + 2424840#64) ↦₆₄ g.pimg) ∗
           ((s.regs.r14.toBitVec + 2424848#64) ↦₃₂ g.noff) ∗ memRegion (s.regs.r14.toBitVec + 2424864#64) 8 ∗
           (((s.regs.r14.toBitVec + 4032#64) ↦₃₂ mac) ∗ memRegion (s.regs.r14.toBitVec + 4040#64) 8) ∗ RdT s.regs.r14.toBitVec g) ∗ _
-        rw [hT]
+        rw [hTb]
         rw [loopF_gap]
         simp only [PCellsN, show gapWord false = 0#32 from rfl, PCells, IdCells, toW, ofW]
         rw [lend_split x.base x.L hoL, ← h14, ← h15]
         rw [hw] at hm
         xsep hm
       · show 10 * (x.ls.length - (j + 1)) + 1012 < 10 * (x.ls.length - j) + 1006
-        omega
+        lia
     ·
       xcut (.genn (j + 1) p' (gapImg F' (ofW q1)) { g with w20 := BitVec.ofNat 32 p.exprs.size, cnt := 0#64, nimg := 0#64, pimg := 0#64, noff := BitVec.ofInt 32 (-6), macc := mac } p.exprs.size)
       · exact ⟨hG.core hLG hC0 _ _ _ _ _ (Or.inl ⟨rfl, rfl, rfl⟩) rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, CntOK.zero .., hbx', hsub, fun h => (h11 h).1, hP, rfl⟩
@@ -201,14 +202,14 @@ theorem r_genG {k : Nat} (hk : XInfixAt PsLines2.code k) (room : Room) (dc : Nat
         show m ⊨ (((s.regs.r14.toBitVec + 2424832#64) ↦₆₄ 0#64) ∗ ((s.regs.r14.toBitVec + 2424840#64) ↦₆₄ 0#64) ∗
           ((s.regs.r14.toBitVec + 2424848#64) ↦₃₂ 4294967290#32) ∗ memRegion (s.regs.r14.toBitVec + 2424864#64) 8 ∗
           (((s.regs.r14.toBitVec + 4032#64) ↦₃₂ mac) ∗ memRegion (s.regs.r14.toBitVec + 4040#64) 8) ∗ RdT s.regs.r14.toBitVec g) ∗ _
-        rw [hT]
+        rw [hTb]
         rw [loopF_gap]
         simp only [PCellsN, show gapWord false = 0#32 from rfl, PCells, IdCells, toW, ofW]
         rw [lend_split x.base x.L hoL, ← h14, ← h15]
         rw [hw] at hm
         xsep hm
       · show 10 * (x.ls.length - (j + 1)) + 1012 < 10 * (x.ls.length - j) + 1006
-        omega
+        lia
     ·
       xcut (.genn (j + 1) p' (gapImg F' (ofW q1)) { g with w20 := BitVec.ofNat 32 p.exprs.size, cnt := 0#64, nimg := 0#64, pimg := 0#64, noff := BitVec.ofInt 32 (-6), macc := mac } p.exprs.size)
       · exact ⟨hG.core hLG hC0 _ _ _ _ _ (Or.inl ⟨rfl, rfl, rfl⟩) rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, CntOK.zero .., hbx', hsub, fun h => (h11 h).1, hP, rfl⟩
@@ -216,13 +217,13 @@ theorem r_genG {k : Nat} (hk : XInfixAt PsLines2.code k) (room : Room) (dc : Nat
         show m ⊨ (((s.regs.r14.toBitVec + 2424832#64) ↦₆₄ 0#64) ∗ ((s.regs.r14.toBitVec + 2424840#64) ↦₆₄ 0#64) ∗
           ((s.regs.r14.toBitVec + 2424848#64) ↦₃₂ 4294967290#32) ∗ memRegion (s.regs.r14.toBitVec + 2424864#64) 8 ∗
           (((s.regs.r14.toBitVec + 4032#64) ↦₃₂ mac) ∗ memRegion (s.regs.r14.toBitVec + 4040#64) 8) ∗ RdT s.regs.r14.toBitVec g) ∗ _
-        rw [hT]
+        rw [hTb]
         rw [loopF_gap]
         simp only [PCellsN, show gapWord false = 0#32 from rfl, PCells, IdCells, toW, ofW]
         rw [lend_split x.base x.L hoL, ← h14, ← h15]
         rw [hw] at hm
         xsep hm
       · show 10 * (x.ls.length - (j + 1)) + 1012 < 10 * (x.ls.length - j) + 1006
-        omega
+        lia
 
 end ConLecheX86.F2.Prove.F1.Gap

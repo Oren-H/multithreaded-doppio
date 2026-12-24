@@ -100,7 +100,7 @@ theorem RB.args_suffix {st : Store} : ∀ (h : Handle) (acc args : List Handle) 
           refine ⟨l ++ [a], by rw [h1]; simp, ?_⟩
           rw [ConLecheX86.Prove.F5.Spine.numArgsS_app hv hf, h2]
           simp only [List.length_append, List.length_singleton]
-          congr 1; omega
+          congr 1; lia
         · rw [Red.appArgsAccS, hv] at ha; simp [hf] at ha
       · have hna : ∀ f a, v ≠ .app f a := fun f a he => hav ⟨f, a, he⟩
         rw [ConLecheX86.Prove.F5.Spine.appArgsAccS_other hv hna] at ha
@@ -112,7 +112,7 @@ theorem RB.args_drop {st : Store} {h : Handle} {acc args : List Handle} {j : Nat
     (hn : Red.numArgsS st h 0 = some j) : args.drop j = acc := by
   obtain ⟨l, h1, h2⟩ := args_suffix h acc args 0 ha
   rw [h2] at hn
-  have hj : j = l.length := by injection hn with hn; omega
+  have hj : j = l.length := by injection hn with hn; lia
   rw [h1, hj, List.drop_left]
 
 omit [XHost] in
@@ -128,7 +128,7 @@ omit [XHost] in
 /-- As many arguments as the side's handle at most. -/
 theorem RB.args_le {st : Store} {h : Handle} {args : List Handle} (ha : Red.appArgsAccS st h [] = some args) : args.length ≤ h := by
   have := numArgsS_le2 (h + 1) (Nat.lt_succ_self h) (args_num ha)
-  simp only [Handle] at *; omega
+  simp only [Handle] at *; lia
 
 omit [XHost] in
 /-- The tag byte of a node, as the text tests it. -/
@@ -151,14 +151,14 @@ theorem RB.room_of {r lim : BitVec 64} {n : Nat} (hn : n < 2 ^ 64) (h1 : r.ult l
   have hr := r.isLt
   have hl := lim.isLt
   simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_sub, BitVec.toNat_ofNat] at h1 h2
-  omega
+  lia
 
 /-- The frame's place in numbers. -/
 theorem RB.EntF.sub40 (F : EntF E x t) (hnu : 4096 ≤ E.nu) {r : BitVec 64} (h : r = t.regs.rsp.toBitVec - 40#64) :
     r.toNat + 40 = t.regs.rsp.toBitVec.toNat ∧ x.lo.toNat + (E.nu - 40) ≤ r.toNat := by
   have h1 := F.need
   have h2 := t.regs.rsp.toBitVec.isLt
-  rw [h]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  rw [h]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 /-! ## Mode L at another state -/
 

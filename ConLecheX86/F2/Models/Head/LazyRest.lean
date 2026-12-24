@@ -106,7 +106,7 @@ theorem isApp_not_str {b x : Expr} (hb : IsApp b) : strOfListExpand env b x = no
 
 /-- The hint test cannot hold both ways. -/
 theorem hint_lt_asymm {h h' : ReducibilityHint} (hl : ReducibilityHint.lt h h' = true) : ReducibilityHint.lt h' h = false := by
-  cases h <;> cases h' <;> simp_all [ReducibilityHint.lt] <;> omega
+  cases h <;> cases h' <;> simp_all [ReducibilityHint.lt] <;> lia
 
 /-- The step unfolds the first side again. -/
 theorem step_againA {b x X₂ W : Expr} (hb : Waits mode eager env d b) (hx : Again env b x) (hu : unfoldDefinition env x = some X₂)
@@ -152,7 +152,7 @@ theorem rest_chainA {b : Expr} (hb : Waits mode eager env d b) : ∀ {j : Nat} {
   | _, _, _, .next (k := j) (W := W₁) h hP hd hc, n, a, ho, hf, hs => by
     obtain ⟨hax, ho', -, hf', -⟩ := again_quiet hb hP
     have h1 := lazyTurn_quick (n := n + 1 + j) ho hf (hs _ h)
-    rw [show n + 1 + (j + 1) = n + 1 + j + 1 by omega, h1]
+    rw [show n + 1 + (j + 1) = n + 1 + j + 1 by lia, h1]
     have ih := rest_chainA hb hc n ho' hf' (fun W₂ hW₂ => step_againA hb hP hd hW₂)
     unfold quickRest
     by_cases hne : W₁ = b
@@ -175,7 +175,7 @@ theorem rest_chainB {a : Expr} (ha : Waits mode eager env d a) : ∀ {j : Nat} {
   | _, _, _, .next (k := j) (W := W₁) h hP hd hc, n, b, ho, hf, hs => by
     obtain ⟨hax, -, ho', -, hf'⟩ := again_quiet ha hP
     have h1 := lazyTurn_quick (n := n + 1 + j) ho hf (hs _ h)
-    rw [show n + 1 + (j + 1) = n + 1 + j + 1 by omega, h1]
+    rw [show n + 1 + (j + 1) = n + 1 + j + 1 by lia, h1]
     have ih := rest_chainB ha hc n ho' hf' (fun W₂ hW₂ => step_againB ha hP hd hW₂)
     unfold quickRest
     by_cases hne : a = W₁

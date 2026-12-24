@@ -34,7 +34,7 @@ theorem constsResolveK_of_constsResolveDC {T : ConLecheX86.F2.Prove.F11.TierI} {
   ·
     refine ⟨h14, h15, hregs, hrep, hφn, hφ, hslack, ?_⟩
     show y.lo.toNat + nd ≤ t.noMem.regs.rsp.toBitVec.toNat
-    omega
+    lia
   ·
     intro s
     rw [sepConj_emp]

@@ -45,7 +45,7 @@ theorem hi16_eq_iff (w : BitVec 64) :
     have := congrArg BitVec.toNat h
     rw [hi16_toNat] at this
     simp only [BitVec.toNat_ofNat] at this
-    omega
+    lia
   · intro h
     apply BitVec.eq_of_toNat_eq
     rw [hi16_toNat, h]; rfl

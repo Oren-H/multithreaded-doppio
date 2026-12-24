@@ -72,7 +72,7 @@ theorem inst {V : List Expr} (hV : ∀ v ∈ V, Good d 0 v) : ∀ {T : Expr} {m 
     intro T m h
     rw [Expr.instantiateList_cons]
     have h' := ih (fun w hw => hV w (by simp [hw])) (T := T) (m := m + 1)
-      (by rw [show m + 1 + V.length = m + (v :: V).length by simp; omega]; exact h)
+      (by rw [show m + 1 + V.length = m + (v :: V).length by simp; lia]; exact h)
     have hv := hV v (by simp)
     exact ⟨Expr.looseBVarsBounded_instantiate1_gen hv.bound h'.bound,
       Expr.WScoped.instantiate1_gen hv.scope m h'.scope⟩

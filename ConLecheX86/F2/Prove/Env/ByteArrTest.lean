@@ -111,8 +111,8 @@ theorem r_byteArr {k : Nat} (hk : XInfixAt codeByteArr k)
   subst hpre
   obtain ⟨hal, hdf, ⟨hN, hpins, hdec⟩, hrep, hroom, hacc, harea⟩ := hx
   have hroom64 : x.x.lo.toNat + 64 ≤ s.regs.rsp.toBitVec.toNat := hroom
-  have hroom48 : x.x.lo.toNat + 48 ≤ s.regs.rsp.toBitVec.toNat := by omega
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 0) (by omega)
+  have hroom48 : x.x.lo.toNat + 48 ≤ s.regs.rsp.toBitVec.toNat := by lia
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 0) (by lia)
   have hr0 : RdOK s.regs.rsp.toBitVec 8 := by simpa using hsr
   have hH := hacc.2.2
   have hlen : x.x.hs.length = 4096 := hrep.len
@@ -129,9 +129,9 @@ theorem r_byteArr {k : Nat} (hk : XInfixAt codeByteArr k)
       st.df = false → Kraken.X64.SysV.SavedRegs s st → (byteArrM x.x.st x.x.V x.x.hs).getD false = b → resB b st →
       st.dmem ⊨ Body x.x R ra s f' → byteArrC.Outcome 0 x R ra s ⟨st, ra⟩ := by
     intro st b f' h1 h2 h3 h4 h5 h6 h7
-    exact ret_eC (by omega) h2 h3 h4 ⟨rfl, rfl, rfl, rfl⟩ h1
+    exact ret_eC (by lia) h2 h3 h4 ⟨rfl, rfl, rfl, rfl⟩ h1
       (by show resB ((byteArrM x.x.st x.x.V x.x.hs).getD false) st; rw [h5]; exact h6) h7
-  refine wpS_wk (body_of_entry (sig := sigByteArr) (c := x) (t := s) (by omega)) ?_
+  refine wpS_wk (body_of_entry (sig := sigByteArr) (c := x) (t := s) (by lia)) ?_
   xrun hk
   refine call_eC (sig := sigNat) (a := ()) (f := x.x.f) hnat X86WP.tgt_label (Entails.refl _) rfl rfl rfl hdf
     ⟨rfl, rfl, rfl, rfl⟩ hal hrep (Nat.le_refl _) hroom64 hacc harea

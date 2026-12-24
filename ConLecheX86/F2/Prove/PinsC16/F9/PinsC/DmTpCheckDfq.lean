@@ -59,22 +59,22 @@ theorem r_dfq_pf {k : Nat} (hk : XInfixAt code k) (T : Tables2) (W : BitVec 64) 
     hn, ht, hpj, h13, hn32, ht32, hdi, hlvs, hdvs, hlvt, hlo1, hgr1, hfv1, hM, hst⟩ := hpre
   simp only [ConLecheX86.Prove.F9.PinsC.C16.dmNeed] at hneed
   rw [stk_at A x ra t s.regs.rsp.toBitVec hsp]
-  have hspn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 24 := by rw [hsp]; bv_omega
+  have hspn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 24 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hj : s.regs.r12.toBitVec.toNat < (tpx A x).length := by
     rcases Nat.lt_or_ge s.regs.r12.toBitVec.toNat (tpx A x).length with h | h
     · exact h
     · rw [List.getElem?_eq_none h] at hpj; cases hpj
-  obtain ⟨hrd32, hwr32⟩ := hsa.guard (slack := 32) (by omega)
+  obtain ⟨hrd32, hwr32⟩ := hsa.guard (slack := 32) (by lia)
   have hstk8 : StackAt 0 (s.regs.rsp.toBitVec - 8) := by
-    have h1 := hsa.below (n := 32) (by omega)
+    have h1 := hsa.below (n := 32) (by lia)
     have h2 := h1.guard (slack := 0) (by
-      have : (t.regs.rsp.toBitVec - BitVec.ofNat 64 32).toNat = t.regs.rsp.toBitVec.toNat - 32 := by bv_omega
-      omega)
-    have e : s.regs.rsp.toBitVec - 8 = t.regs.rsp.toBitVec - BitVec.ofNat 64 32 := by rw [hsp]; bv_omega
+      have : (t.regs.rsp.toBitVec - BitVec.ofNat 64 32).toNat = t.regs.rsp.toBitVec.toNat - 32 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+      lia)
+    have e : s.regs.rsp.toBitVec - 8 = t.regs.rsp.toBitVec - BitVec.ofNat 64 32 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     rw [e]; exact h2
   have hsa8 : StackArea x.lo (s.regs.rsp.toBitVec - 8) := by
-    have h1 := hsa.below (n := 32) (by omega)
-    have e : s.regs.rsp.toBitVec - 8 = t.regs.rsp.toBitVec - BitVec.ofNat 64 32 := by rw [hsp]; bv_omega
+    have h1 := hsa.below (n := 32) (by lia)
+    have e : s.regs.rsp.toBitVec - 8 = t.regs.rsp.toBitVec - BitVec.ofNat 64 32 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     rw [e]; exact h1
   have hH : VHeldR A x.S x.B (stC A x c1) g1 := by
     have h := hmem
@@ -86,9 +86,9 @@ theorem r_dfq_pf {k : Nat} (hk : XInfixAt code k) (T : Tables2) (W : BitVec 64) 
   have hlen4 := (blk_facts hrok hq hk8 hf8).2.1
   have hr12' : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.r12.toBitVec + 1#32)).toNat =
       s.regs.r12.toBitVec.toNat + 1 := by
-    have h1 : s.regs.r12.toBitVec.toNat < 4 := by simp only [tpx] at hj; omega
+    have h1 : s.regs.r12.toBitVec.toNat < 4 := by simp only [tpx] at hj; lia
     simp only [BitVec.toNat_setWidth, BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
+    lia
   have hdrop : (tpx A x).drop s.regs.r12.toBitVec.toNat = (hn, ht) :: (tpx A x).drop (s.regs.r12.toBitVec.toNat + 1) := by
     rw [List.drop_eq_getElem_cons hj, List.getElem?_eq_getElem hj] at *
     rw [Option.some.inj hpj]
@@ -100,7 +100,7 @@ theorem r_dfq_pf {k : Nat} (hk : XInfixAt code k) (T : Tables2) (W : BitVec 64) 
     xnormt; xent
   case hal =>
     show s.regs.rsp.toBitVec.toNat % 16 = 0
-    omega
+    lia
   case hdf => exact hdf
   case hargs =>
     simp only [defeqDCR, amCR, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
@@ -136,13 +136,13 @@ theorem r_dfq_pf {k : Nat} (hk : XInfixAt code k) (T : Tables2) (W : BitVec 64) 
     · refine ⟨⟨hsp, hbp, h14', h15', rfl, hkept, h14, h15, hbx, hk8, hf8, hq, hal, hneed, ⟨hacc, hdacc⟩, hsa⟩, ?_,
         A.lo_grows _ _ _ _ _ hg2' hlo1, A.grows_trans hgr1 hg2',
         ((hKV (stC A x c1) g1 c2 p'.2 hg2').trans hfv1 :), ?_⟩
-      · rw [hr12']; omega
+      · rw [hr12']; lia
       · rw [hr12', hM, hdrop, hctp]; rfl
     · rw [stk_at A x ra t s.regs.rsp.toBitVec hsp, ← hσ2]
       xsep hm
     · show 2 * ((tpx A x).length - (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.r12.toBitVec + 1#32)).toNat) + 1 <
         2 * ((tpx A x).length - s.regs.r12.toBitVec.toNat)
-      rw [hr12']; omega
+      rw [hr12']; lia
   ·
     rename_i hz _
     have hb : b = false := by
@@ -154,7 +154,7 @@ theorem r_dfq_pf {k : Nat} (hk : XInfixAt code k) (T : Tables2) (W : BitVec 64) 
     have hm' : _ := hm
     refine amC_retR A (v := false) (σ' := stC A x c2) (g' := p'.2) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
     · show s.regs.rsp.toBitVec + 32#64 = t.regs.rsp.toBitVec + 8#64
-      rw [hsp]; bv_omega
+      rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     · first | rfl | exact hdf
     · exact ⟨rfl, hbp, rfl, rfl, h14', h15'⟩
     · exact hkept
@@ -165,7 +165,7 @@ theorem r_dfq_pf {k : Nat} (hk : XInfixAt code k) (T : Tables2) (W : BitVec 64) 
       decide
     · exact A.grows_trans hgr1 hg2'
     · refine ret_mem (v1 := t.regs.rbx.toBitVec) (v2 := t.regs.r12.toBitVec) (v3 := t.regs.r13.toBitVec)
-        s.regs.rsp.toBitVec hsp (by omega) ?_
+        s.regs.rsp.toBitVec hsp (by lia) ?_
       rw [← hσ2]
       xsep hm'
 

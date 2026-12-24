@@ -18,10 +18,10 @@ theorem move_meets {kw k : Nat} (hw : XInfixAt walkCode kw) (hk : XInfixAt moveC
     (hcl : (ctxCloseC (KView.withEnv W) nc).Meets 0 (Kraken.Labels.label! "ctx_close")) (hin : (inst1K (KView.withEnv W) ni).Meets 0 (Kraken.Labels.label! "inst1_m"))
     (hfree : CtxFree (KView.withEnv W)) (hnm : 32840 ≤ nm) (hnc : nc + 40 ≤ nm) (hni : ni + 40 ≤ nm) : (moveC (KView.withEnv W) nm).Meets 0 (Kraken.Labels.label! "mq_move") := by
   intro y R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, -⟩ := hcall
   have N : Need W nm nc ni := ⟨walk_runs hw, hcl, hin, hfree, hnc, hni, hnm⟩
-  have hnm' : 32 ≤ nm := by omega
+  have hnm' : 32 ≤ nm := by lia
   refine (moveCuts hc y R ra t nm).runs_label (fun
     | .entry => r_entry hc hk nm y R ra t hnm'
     | .look n => r_look hc hk nm y R ra t N n

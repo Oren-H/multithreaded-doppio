@@ -77,7 +77,7 @@ theorem found {st : Store} {tm : Memo Handle Handle} {t : SideImg}
   · cases hf : (SX t).find k with
     | none =>
       have : t.get k = 0 := by rw [get_SX, hf]
-      omega
+      lia
     | some j => exact ⟨j, rfl⟩
 
 /-- **Every occupied slot holds a 12-byte key of the model's memo, and the probe of that key finds it**: the
@@ -131,7 +131,7 @@ theorem occ_found {st : Store} {tm : Memo Handle Handle} {t : SideImg}
   have e3 := hv.ok.count
   have hpos : 0 < ((List.range t.n).filter (fun i => t.slot i != 0#64)).length :=
     List.length_pos_of_mem (List.mem_filter.mpr ⟨List.mem_range.mpr hi, by simpa using hsi⟩)
-  omega
+  lia
 
 /-! ## A put at the stop slot: the probes after -/
 
@@ -160,8 +160,8 @@ theorem fill_find {X X' : XImg} (hlg : X'.lg = X.lg) (hsh : X'.ord = X.ord) {h j
         lo32 (X'.slot (X'.place k d')) ≠ k := by
       intro d' hd'; rw [hplace]; exact hpre d' hd'
     unfold XImg.find
-    have := XImg.findAux_reach X' hz' hl' hpre' ds (X'.len - ds - 1) 0 (by omega)
-    rw [show X'.len - ds - 1 + ds + 1 = X'.len by omega] at this
+    have := XImg.findAux_reach X' hz' hl' hpre' ds (X'.len - ds - 1) 0 (by lia)
+    rw [show X'.len - ds - 1 + ds + 1 = X'.len by lia] at this
     rw [this, hplace]
   obtain ⟨ds, hds, hsw, hpre⟩ := hpath h
   rw [hstop] at hsw
@@ -221,13 +221,13 @@ theorem fill_find {X X' : XImg} (hlg : X'.lg = X.lg) (hsh : X'.ord = X.ord) {h j
 theorem word_toNat {h v : Nat} (hh : h < 2 ^ 32) (hv32 : v < 2 ^ 32) :
     (sideWord h v).toNat = h + 2 ^ 32 * v := by
   unfold sideWord
-  rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt hv32, Nat.mod_eq_of_lt (by omega)]
+  rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt hv32, Nat.mod_eq_of_lt (by lia)]
 
 theorem word_ne {h v : Nat} (h0 : h ≠ 0) (hh : h < 2 ^ 32) (hv32 : v < 2 ^ 32) : sideWord h v ≠ 0#64 := by
   intro he
   have := congrArg BitVec.toNat he
   rw [word_toNat hh hv32, BitVec.toNat_zero] at this
-  omega
+  lia
 
 theorem word_lo {h v : Nat} (hh : h < 2 ^ 32) (hv32 : v < 2 ^ 32) : lo32 (sideWord h v) = h := by
   show (sideWord h v).toNat / 2 ^ 0 % 2 ^ 32 = h
@@ -427,22 +427,22 @@ theorem sideView_put {st : Store} {tm : Memo Handle Handle} {lim : Nat} {t : Sid
       · exact hm
       · exfalso
         have : t.get h = 0 := by rw [get_SX, hfn]
-        omega
+        lia
     by_cases hcl : t.count < t.limit
     · have hput2 : tm.put2 st lim h v = tm.put h v := by
         unfold Memo.put2
         rw [if_neg]
         rintro ⟨-, -, hle⟩
-        omega
+        lia
       rw [SP.sidePut_new t hz hcl, hput2]
       have hocc := occ_fill_new t (t.count + 1) (setBit t.bits h) hjn hjl hz (word_ne h0 hh hv32)
-      refine ⟨view_fill hv hc hs h0 hh hv0 hv32 (t.count + 1) (by rw [hocc, hok.count]) (by omega) (Or.inl hz),
+      refine ⟨view_fill hv hc hs h0 hh hv0 hv32 (t.count + 1) (by rw [hocc, hok.count]) (by lia) (Or.inl hz),
         ?_, hl⟩
       show t.count + 1 = _
       rw [Memo.smallCount_put_new hs hgn, hc]
     · have hput2 : tm.put2 st lim h v = tm := by
         unfold Memo.put2
-        rw [if_pos ⟨hs, hgn, by omega⟩]
+        rw [if_pos ⟨hs, hgn, by lia⟩]
       rw [SP.sidePut_full t hz hcl, hput2]
       exact ⟨hv, hc, hl⟩
   · have hlh : lo32 ((SX t).slot ((SX t).stop h)) = h := hor.resolve_left hz

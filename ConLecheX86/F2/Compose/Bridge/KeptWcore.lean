@@ -93,12 +93,12 @@ def wgFrame (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (S B : BitVec 64) (x : Con
       HotCellsLam2 S x.img.tlam ∗
       HotCellsPi2 S x.img.tpi) ∗
     F.rest S B x.tv x.env ∗ ConLecheX86.Prove.Store.pointsToWords32 (S + 8192#64) x.hs ∗
-    PairCells S (K.pi x.kept) ∗ ConLecheX86.F2.Prove.Kept.PairHome.HCells S (K.hi x.kept) ∗ T1MCells S (K.t1m x.kept) ∗ K.rest S B x.kept ∗ LimitCell S lim ∗ FuelCell S φ
+    PairCells S (K.pi x.kept) ∗ ConLecheX86.F2.Prove.Kept.PairHome.HCells S (K.hi x.kept) ∗ T1MCells S (K.t1m x.kept) ∗ K.lenRest S B x.kept ∗ LimitCell S lim ∗ FuelCell S φ
 
 /-- The knot's memory at `kr_wcore_get`, reordered: the call's cells and the area `M` in front, the rest
 `wgFrame`. -/
 theorem pre_wget (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (S B : BitVec 64) (x : ConLecheX86.F2.Prove.F7.KImg V)
-    (lim : BitVec 64) (φ : Nat) (e : Bool) (h : Nat) (M : SepProp) :
+    (lim : BitVec 64) (φ : Nat) (e : Bool) (h : Nat) (M : SepProp) (hl : K.lenW x.kept = BitVec.ofNat 32 (F.ovl x.tv x.env).toNat) :
     (ConLecheX86.F2.Prove.F7.KCells V S B x ∗ KnotWords S lim φ e ∗ emp ∗ M) =
       ((ConLecheX86.F2.Prove.Kept.WcoreGet.Cells S B (wgArgs K F x e h) ∗ M) ∗ wgFrame K F S B x lim φ) := by
   have h1 : (ConLecheX86.F2.Prove.F7.KCells V S B x ∗ KnotWords S lim φ e ∗ emp ∗ M) =
@@ -108,17 +108,17 @@ theorem pre_wget (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (S B : BitVec 64) (x 
     unfold ConLecheX86.F2.Prove.F7.KCells
     rw [emp_sepConj]
     ac_rfl
-  rw [h1, F.cells, K.cells]
+  have h2 : BitVec.ofNat 64 (F.ovl x.tv x.env).toNat = F.ovl x.tv x.env := by rw [BitVec.ofNat_toNat, BitVec.setWidth_eq]
+  rw [h1, F.cells, K.cells, K.lenCells, hl]
   unfold ConLecheX86.F2.Prove.Kept.WcoreGet.Cells wgArgs wgFrame StoreCells2 KnotWords LGCells
-  simp only [ConLecheX86.Prove.Kept.TowerCell, ConLecheX86.Prove.F7.TowerCell, BitVec.ofNat_toNat,
-    BitVec.setWidth_eq]
+  simp only [ConLecheX86.Prove.Kept.TowerCell, ConLecheX86.Prove.F7.TowerCell, h2]
   ac_rfl
 
 omit [XHost] in
 private theorem six_le_units_w {n : NodeE} (hs : (Node.e n).small = false) : 6 ≤ (Node.e n).units := by
   have h3 := ConLecheX86.Compose.Bridge.Kept.three_le_words_e n
   have hu : (Node.e n).units = 2 * (Node.e n).words := by unfold Node.units; rw [hs]; rfl
-  omega
+  lia
 
 omit [XHost] in
 theorem h5_lt_of_E {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat}
@@ -133,7 +133,7 @@ theorem h5_lt_of_E {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h 
   have hspan : h + en.node.units ≤ st.top := (hok.wf2.span h en hen).2
   have htop := hok.wf2.top_le
   have hlen := hok.arena.len
-  omega
+  lia
 
 theorem wgetK_of_meets {W : ConLecheX86.F2.Prove.F7.KView}
     (K : KeptKRel L2 (ConLecheX86.F2.Prove.F7.KView.withEnv W))
@@ -147,7 +147,7 @@ theorem wgetK_of_meets {W : ConLecheX86.F2.Prove.F7.KView}
   obtain ⟨hsi, -, -, -, hkept⟩ := id hrep
   obtain ⟨-, hlen3, hcap, -, hh32⟩ := ConLecheX86.F2.Prove.F7.Infer.Entry.live_facts hsi hlive
   obtain ⟨⟨⟨hS, hB, -, -, -⟩, -, -, -, hka⟩, -, hstk⟩ := hacc
-  obtain ⟨hm, hrb, -, -, hwl, -, hs2⟩ := K.acc hka
+  obtain ⟨hm, ⟨hrb, hb2⟩, -, -, hwl, -, hs2⟩ := K.acc hka
   have hneed' : y.lo.toNat + ng ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
   have hE := live_isE hlive
   have hkr := K.krel hkept
@@ -160,18 +160,18 @@ theorem wgetK_of_meets {W : ConLecheX86.F2.Prove.F7.KView}
     hl h6
   have hside : T2OK (K.t2m y.x.kept) := ⟨hkr.t12.side2.ok, hkr.t12.sh2⟩
   refine ⟨(wgArgs K F y.x y.e y.a, y.lo), wgFrame K F y.S y.B y.x y.lim y.φ, ?_,
-    ⟨⟨hdi, by dsimp only [wgArgs]; omega, fun hs => h5_lt_of_E hsi hE hs, by dsimp only [wgArgs]; omega,
-      hkr.x.ok, (F.ovl _ _).isLt, hlr.ok, hside⟩,
-      by show y.lo.toNat + 88 ≤ t.noMem.regs.rsp.toBitVec.toNat; omega⟩,
+    ⟨⟨hdi, by dsimp only [wgArgs]; lia, fun hs => h5_lt_of_E hsi hE hs, by dsimp only [wgArgs]; lia,
+      hkr.x.ok, (ovl_len K F hrep).1, hlr.ok, hside⟩,
+      by show y.lo.toNat + 88 ≤ t.noMem.regs.rsp.toBitVec.toNat; lia⟩,
     ⟨⟨by rw [h14]; exact RdOK.of_wr hS, by rw [h15]; exact hB, RdOK.of_wr hm, RdOK.of_wr hrb,
-      RdOK.of_wr hwl, by dsimp only [wgArgs]; rw [hside.len]; exact RdOK.of_wr hs2⟩, hstk⟩, ?_,
+      RdOK.of_wr hwl, by dsimp only [wgArgs]; rw [hside.len]; exact RdOK.of_wr hs2, RdOK.of_wr hb2⟩, hstk⟩, ?_,
     fun _ h => h, fun _ _ h => False.elim h⟩
   · show (ConLecheX86.F2.Prove.F7.KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.S y.B y.x ∗
         KnotWords y.S y.lim y.φ y.e ∗ emp ∗ memRegion y.lo (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat)) ⊢
       (ConLecheX86.F2.Prove.Kept.WcoreGet.Cells t.noMem.regs.r14.toBitVec t.noMem.regs.r15.toBitVec
         (wgArgs K F y.x y.e y.a) ∗ memRegion y.lo (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat)) ∗
         wgFrame K F y.S y.B y.x y.lim y.φ
-    rw [h14, h15, pre_wget K F y.S y.B y.x y.lim y.φ y.e y.a]
+    rw [h14, h15, pre_wget K F y.S y.B y.x y.lim y.φ y.e y.a _ (ovl_len K F hrep).2]
     exact SepProp.entails_refl _
   · intro s
     show ((⌜s.regs.rax.toBitVec.toNat = ConLecheX86.F2.Prove.Kept.WcoreGet.res (wgArgs K F y.x y.e y.a)⌝ ∗
@@ -189,7 +189,7 @@ theorem wgetK_of_meets {W : ConLecheX86.F2.Prove.F7.KView}
     · show probeU y.fe y.e .whnfCore y.a y.σ = _
       rw [probeU_run]
       cases y.σ.getU y.e .whnfCore y.a <;> rfl
-    rw [pre_wget K F y.S y.B y.x y.lim y.φ y.e y.a]
+    rw [pre_wget K F y.S y.B y.x y.lim y.φ y.e y.a _ (ovl_len K F hrep).2]
     exact Entails.of_eq (by ac_rfl)
 
 /-! ## `kr_wcore_put` -/
@@ -231,7 +231,7 @@ omit [XHost] in
 theorem tAfter_geom (x : ConLecheX86.F2.Prove.Kept.WcorePut.Args) (img' : StoreImg2) :
     (ConLecheX86.F2.Prove.Kept.WcorePut.tAfter x img').mbase = x.t.mbase ∧
       (ConLecheX86.F2.Prove.Kept.WcorePut.tAfter x img').slots.length = x.t.slots.length ∧
-      (ConLecheX86.F2.Prove.Kept.WcorePut.tAfter x img').rbase = x.t.rbase ∧
+      ((ConLecheX86.F2.Prove.Kept.WcorePut.tAfter x img').rbase, (ConLecheX86.F2.Prove.Kept.WcorePut.tAfter x img').base2) = (x.t.rbase, x.t.base2) ∧
       (ConLecheX86.F2.Prove.Kept.WcorePut.tAfter x img').recs.length = x.t.recs.length := by
   unfold ConLecheX86.F2.Prove.Kept.WcorePut.tAfter
   split
@@ -330,15 +330,15 @@ theorem wputK_of_meets {W : ConLecheX86.F2.Prove.F7.KView}
   obtain ⟨hne0, hlen3, hcap, -, ha32⟩ := ConLecheX86.F2.Prove.F7.Infer.Entry.live_facts hsok hla
   obtain ⟨hvne0, -, -, -, hv32⟩ := ConLecheX86.F2.Prove.F7.Infer.Entry.live_facts hsok hlv
   obtain ⟨⟨hSA, -, -, -, hka⟩, -, hstk⟩ := hacc
-  obtain ⟨hwm, hwr, -, -, hwl, -, hs2⟩ := K.acc hka
+  obtain ⟨hwm, ⟨hwr, -⟩, -, -, hwl, -, hs2⟩ := K.acc hka
   have hkr := K.krel hkept
   have hside : T2OK (K.t2m y.x.kept) := ⟨hkr.t12.side2.ok, hkr.t12.sh2⟩
   have hneed' : y.lo.toNat + np ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
-  have hR72 : y.lo.toNat + 72 ≤ t.noMem.regs.rsp.toBitVec.toNat := by omega
+  have hR72 : y.lo.toNat + 72 ≤ t.noMem.regs.rsp.toBitVec.toNat := by lia
   let fx : FArgs := ⟨y.σ.store, y.x.img, y.fe, F.ovl y.x.tv y.x.env, F.lit y.x.kept, y.lim, y.lo, y.a.h⟩
   have hfok : ConLecheX86.F2.Prove.Kept.TypePut.FreshOK fx :=
     ⟨hsok, ConLecheX86.Link.decodeE_isSome_of_view hsok.wf2.toWF (Option.get_mem hla), hfo, hfl0, hfl1,
-      fun h0 => (envV_ovl_nil h0) ▸ hname, by show y.lo.toNat + 16 ≤ y.lim.toNat; unfold cStackSlack at hslack; omega⟩
+      fun h0 => (envV_ovl_nil h0) ▸ hname, by show y.lo.toNat + 16 ≤ y.lim.toNat; unfold cStackSlack at hslack; lia⟩
   have hl2 : (y.a.h : Nat) + 2 < y.x.img.us.length := Nat.lt_of_lt_of_le (Nat.lt_succ_self _) hlen3
   let xa : ConLecheX86.F2.Prove.Kept.WcorePut.Args :=
     ⟨fx, K.xi y.x.kept, y.e, y.a.h, y.a.v, K.li y.x.kept, K.t2m y.x.kept⟩
@@ -368,7 +368,7 @@ theorem wputK_of_meets {W : ConLecheX86.F2.Prove.F7.KView}
     generalize t.noMem.regs.rsp.toBitVec = R at hR72 ⊢
     have hr := R.isLt
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   · intro s
     show ((∃∗ st' : Store, ∃∗ img' : StoreImg2, ⌜ConLecheX86.F2.Prove.Kept.WcorePut.Post xa st' img'⌝ ∗
         ((fCells t.noMem.regs.r15.toBitVec t.noMem.regs.r14.toBitVec fx img' (t.noMem.regs.rsp.toBitVec - 56#64) ∗

@@ -22,7 +22,7 @@ variable {V : Tables2} {W : RestView} [XHost] {LG : LGT}
 theorem region28 (S : BitVec 64) : memRegion (S + 2424860#64) 28 =
     (memRegion (S + 2424860#64) 4 ∗ memRegion (S + 2424864#64) 8 ∗ memRegion (S + 2424872#64) 16) := by
   have h (a : BitVec 64) (i j n : Nat) (hn : n = i + j) (hj : n ≤ 1000) : memRegion a n = memRegion a i ∗ memRegion (a + BitVec.ofNat 64 i) j := by
-    subst hn; exact memRegion_split a i j (by omega)
+    subst hn; exact memRegion_split a i j (by lia)
   rw [h _ 4 24 28 rfl (by decide), h _ 8 16 24 rfl (by decide)]
   simp only [BitVec.add_assoc]
   rfl
@@ -102,6 +102,6 @@ theorem GenOK.core (hLG : LGKeep LG) {room : Room} {dc : Nat} {x : LsArgs V (wit
       obtain ⟨a1, a2⟩ := this h0
       show 0 < p'.names.size ∧ g.pnam = nmAt q'.ids (p'.names.size - 1)
       rw [hsz]
-      exact ⟨a1, a2.trans (MapOK.keep h10.1.nm hG.ok.1.nm hext (by omega)).symm⟩
+      exact ⟨a1, a2.trans (MapOK.keep h10.1.nm hG.ok.1.nm hext (by lia)).symm⟩
 
 end ConLecheX86.F2.Prove.F1.PsLines2

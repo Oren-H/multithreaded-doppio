@@ -19,7 +19,7 @@ theorem natOfWords_append (l₁ l₂ : List (BitVec 64)) :
     simp only [List.cons_append, natOfWords_cons, ih, List.length_cons]
     rw [Nat.mul_add 64, Nat.mul_one, Nat.pow_add, Nat.mul_add, Nat.mul_comm (2 ^ (64 * ws.length)) (2 ^ 64),
       Nat.mul_assoc]
-    omega
+    lia
 
 theorem natOfWords_concat (l : List (BitVec 64)) (w : BitVec 64) :
     natOfWords (l ++ [w]) = natOfWords l + 2 ^ (64 * l.length) * w.toNat := by
@@ -28,7 +28,7 @@ theorem natOfWords_concat (l : List (BitVec 64)) (w : BitVec 64) :
 /-- A list of `n` words reads as a number below `2^(64 n)`. -/
 theorem natOfWords_lt (l : List (BitVec 64)) : natOfWords l < 2 ^ (64 * l.length) := by
   induction l with
-  | nil => simp only [natOfWords_nil, List.length_nil, Nat.mul_zero, Nat.pow_zero]; omega
+  | nil => simp only [natOfWords_nil, List.length_nil, Nat.mul_zero, Nat.pow_zero]; lia
   | cons w ws ih =>
     simp only [natOfWords_cons, List.length_cons]
     rw [Nat.mul_add 64, Nat.mul_one, Nat.pow_add]
@@ -37,7 +37,7 @@ theorem natOfWords_lt (l : List (BitVec 64)) : natOfWords l < 2 ^ (64 * l.length
       have := Nat.mul_le_mul_left (2 ^ 64) (Nat.succ_le_of_lt ih)
       rw [Nat.mul_succ] at this; exact this
     rw [Nat.mul_comm (2 ^ (64 * ws.length)) (2 ^ 64)]
-    omega
+    lia
 
 /-- Taking one more word adds that word (or nothing past the end) at its place. -/
 theorem natOfWords_take_succ (l : List (BitVec 64)) (i : Nat) :
@@ -48,7 +48,7 @@ theorem natOfWords_take_succ (l : List (BitVec 64)) (i : Nat) :
     rw [natOfWords_concat, List.length_take_of_le (Nat.le_of_lt hi)]
     simp [List.getD, List.getElem?_eq_getElem hi]
   · have hle : l.length ≤ i := Nat.le_of_not_lt hi
-    rw [List.take_of_length_le hle, List.take_of_length_le (by omega)]
+    rw [List.take_of_length_le hle, List.take_of_length_le (by lia)]
     simp [List.getD, List.getElem?_eq_none hle]
 
 theorem natOfWords_take_of_le (l : List (BitVec 64)) {i : Nat} (h : l.length ≤ i) :
@@ -80,7 +80,7 @@ theorem add_step (p a b : List (BitVec 64)) (i c : Nat) (hp : p.length = i)
   have e2 : 2 ^ (64 * i) * s = 2 ^ (64 * i) * (a.getD i 0#64).toNat + 2 ^ (64 * i) * (b.getD i 0#64).toNat +
       c * 2 ^ (64 * i) := by
     rw [hs, Nat.mul_add, Nat.mul_add, Nat.mul_comm c]
-  omega
+  lia
 
 /-- A canonical nonempty list reads as at least `2^(64 (len - 1))`: its top word is not 0. -/
 theorem natOfWords_ge_of_canonical (l : List (BitVec 64)) (hc : Canonical l) (hne : l ≠ []) :
@@ -99,7 +99,7 @@ theorem natOfWords_ge_of_canonical (l : List (BitVec 64)) (hc : Canonical l) (hn
   rw [← hsplit, natOfWords_concat, List.length_append, List.length_singleton, Nat.add_sub_cancel]
   have := Nat.mul_le_mul_left (2 ^ (64 * l.dropLast.length)) hw1
   rw [Nat.mul_one] at this
-  omega
+  lia
 
 /-- A list whose value reaches `2^(64 (len - 1))` is canonical: a top word 0 would keep it below. -/
 theorem canonical_of_ge (l : List (BitVec 64)) (h : l = [] ∨ 2 ^ (64 * (l.length - 1)) ≤ natOfWords l) :
@@ -118,6 +118,6 @@ theorem canonical_of_ge (l : List (BitVec 64)) (h : l = [] ∨ 2 ^ (64 * (l.leng
       have hlt := natOfWords_lt l.dropLast
       have hlen : l.length - 1 = l.dropLast.length := by rw [List.length_dropLast]
       rw [hlen, hv] at h
-      omega
+      lia
 
 end ConLecheX86

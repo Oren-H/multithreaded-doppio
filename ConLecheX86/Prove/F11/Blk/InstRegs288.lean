@@ -24,13 +24,13 @@ read back. The bound on the high half is free — the word is 64 bits wide. -/
 theorem fld_of_pair {w : BitVec 64} {c n : Nat} (h : w.toNat = c + 2 ^ 32 * n) (hc : c < 2 ^ 32) :
     Store.fld w 0 32 = c ∧ Store.fld w 32 32 = n := by
   have hlt : w.toNat < 2 ^ 64 := w.isLt
-  constructor <;> simp only [Store.fld, Nat.pow_zero, Nat.div_one] <;> omega
+  constructor <;> simp only [Store.fld, Nat.pow_zero, Nat.div_one] <;> lia
 
 /-- **A word carrying one u32 field in its low half**, when the whole word is that number. -/
 theorem fld_of_val {w : BitVec 64} {v : Nat} (h : w.toNat = v) (hv : v < 2 ^ 32) :
     Store.fld w 0 32 = v := by
   simp only [Store.fld, Nat.pow_zero, Nat.div_one]
-  omega
+  lia
 
 /-- A word of a 48-byte entry is that word of the whole array. -/
 theorem getD_sub (l : List (BitVec 64)) (n m k : Nat) (hk : k < m) :
@@ -53,14 +53,14 @@ theorem rs_entry_block {R : RO} {b : Blk} {p : BlockShape} {hdr rw : List (BitVe
     (j : Nat) (hj : j < p.recs.length) :
     Tbl.RsFire R (shRecs hdr + BitVec.ofNat 64 (48 * j)) p.recs[j] ∧
       RsInst b R (shRecs hdr + BitVec.ofNat 64 (48 * j)) p.recs[j] := by
-  have hfit : 6 * j + 6 ≤ rw.length := by rw [hrsf.1]; omega
+  have hfit : 6 * j + 6 ≤ rw.length := by rw [hrsf.1]; lia
   have hsub : InRO R (shRecs hdr + BitVec.ofNat 64 (48 * j)) ((rw.drop (6 * j)).take 6) := by
-    have h8 : 8 * (6 * j) = 48 * j := by omega
+    have h8 : 8 * (6 * j) = 48 * j := by lia
     have := Drv.CheckBlock.InRO.sub hrwIn (6 * j) 6 hfit
     rwa [h8] at this
   have hlen6 : ((rw.drop (6 * j)).take 6).length = rsWords := by
     show _ = 6
-    rw [List.length_take, List.length_drop]; omega
+    rw [List.length_take, List.length_drop]; lia
   have hword : ∀ k, k < 6 → ((rw.drop (6 * j)).take 6).getD k 0#64 = rw.getD (6 * j + k) 0#64 :=
     fun k hk => getD_sub rw (6 * j) 6 k hk
   have hlo : ∀ k, k < 6 → lo32 ((rw.drop (6 * j)).take 6) k = lo32 rw (6 * j + k) := by
@@ -74,56 +74,56 @@ theorem rs_entry_block {R : RO} {b : Blk} {p : BlockShape} {hdr rw : List (BitVe
   have hf : RsField b rw j p.recs[j] := hrsf.2 j hj
   have htype : RsType p.recs[j] ((rw.drop (6 * j)).take 6) := by
     show (hi32 _ 0).toNat = _
-    rw [hhi 0 (by omega)]; exact hf.type
+    rw [hhi 0 (by lia)]; exact hf.type
   have hmi : RsMI p.recs[j] ((rw.drop (6 * j)).take 6) := by
     show (lo32 _ 1).toNat = _
-    rw [hlo 1 (by omega)]; exact hf.mI
+    rw [hlo 1 (by lia)]; exact hf.mI
   have hrp : RsRP p.recs[j] ((rw.drop (6 * j)).take 6) := by
     show (hi32 _ 1).toNat = _
-    rw [hhi 1 (by omega)]; exact hf.rP
+    rw [hhi 1 (by lia)]; exact hf.rP
   refine ⟨⟨_, hsub, hlen6, htype, hmi, hrp, ?_⟩,
     ⟨_, hsub, hlen6, ?_, ?_, htype, ?_, ?_, ?_, hmi, hrp, hf.mI_lt, hf.rP_lt⟩⟩
   ·
     show (lo32 _ 2).toNat = _
-    rw [hlo 2 (by omega)]; exact htgt.2 j hj
+    rw [hlo 2 (by lia)]; exact htgt.2 j hj
   ·
     show (lo32 _ 5).toNat = _
     have hk32 : (p.recs[j]).isK.toNat < 2 ^ 32 := by cases (p.recs[j]).isK <;> decide
     show (BitVec.setWidth 32 (((rw.drop (6 * j)).take 6).getD 5 0#64)).toNat = _
-    rw [BitVec.toNat_setWidth, hword 5 (by omega), hf.isK]
-    omega
+    rw [BitVec.toNat_setWidth, hword 5 (by lia), hf.isK]
+    lia
   ·
     show (lo32 _ 0).toNat = _
-    rw [hlo 0 (by omega)]; exact hf.name
+    rw [hlo 0 (by lia)]; exact hf.name
   ·
     refine Or.inl ?_
-    rw [hword 3 (by omega)]
+    rw [hword 3 (by lia)]
     exact hf.lps
   ·
     show (hi32 _ 2).toNat = _
-    rw [hhi 2 (by omega)]; exact hf.nrules
+    rw [hhi 2 (by lia)]; exact hf.nrules
   ·
     intro _
     obtain ⟨l, haddr, hb2, hrhs, hra⟩ := hbw j hj
     have hwslen : ((b.bw.drop l).take (2 * (p.recs[j]).rules.length)).length =
         2 * (p.recs[j]).rules.length := by
-      rw [List.length_take, List.length_drop]; omega
+      rw [List.length_take, List.length_drop]; lia
     refine ⟨(b.bw.drop l).take (2 * (p.recs[j]).rules.length), Or.inl ⟨l, ?_, ?_, ?_⟩, hwslen,
       fun i hi => ?_⟩
     · show rsRules _ = _
       rw [show rsRules ((rw.drop (6 * j)).take 6) = ((rw.drop (6 * j)).take 6).getD 4 0#64 from rfl,
-        hword 4 (by omega)]
+        hword 4 (by lia)]
       exact haddr
-    · rw [hwslen]; omega
+    · rw [hwslen]; lia
     · rw [hwslen]
     · obtain ⟨hg1, hg2, hg3⟩ := ConLecheX86.Prove.F11.Blk.RbTail.rulesAt_get hra i hi
       have he0 : ((b.bw.drop l).take (2 * (p.recs[j]).rules.length)).getD (2 * i) 0#64 =
           b.bw.getD (l + 2 * i) 0#64 :=
-        getD_sub b.bw l (2 * (p.recs[j]).rules.length) (2 * i) (by omega)
+        getD_sub b.bw l (2 * (p.recs[j]).rules.length) (2 * i) (by lia)
       have he1 : ((b.bw.drop l).take (2 * (p.recs[j]).rules.length)).getD (2 * i + 1) 0#64 =
           b.bw.getD (l + 2 * i + 1) 0#64 := by
-        have := getD_sub b.bw l (2 * (p.recs[j]).rules.length) (2 * i + 1) (by omega)
-        rwa [show l + (2 * i + 1) = l + 2 * i + 1 from by omega] at this
+        have := getD_sub b.bw l (2 * (p.recs[j]).rules.length) (2 * i + 1) (by lia)
+        rwa [show l + (2 * i + 1) = l + 2 * i + 1 from by lia] at this
       rw [he0, he1]
       exact ⟨(fld_of_pair hg1 hg2).1, (fld_of_pair hg1 hg2).2, fld_of_val hg3 (hrhs i hi)⟩
 

@@ -23,7 +23,7 @@ theorem strLit_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.str_li
     strLitC.Meets 32 (Kraken.Labels.label! "str_lit_to_ctor") := by
   rw [code_eq_text] at hk
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun
     | .entry => r_entry hk x R ra t hal hstk hdf hargs hacc

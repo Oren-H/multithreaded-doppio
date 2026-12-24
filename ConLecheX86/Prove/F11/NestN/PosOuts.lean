@@ -17,14 +17,14 @@ theorem ofNat_sixteen_succ (n : Nat) :
     (16#64 : BitVec 64) + BitVec.ofNat 64 (16 * n) = BitVec.ofNat 64 (16 * (n + 1)) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- A zero address step. -/
 theorem add_ofNat_zero (O : BitVec 64) : O + BitVec.ofNat 64 0 = O := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
   have := O.isLt
-  omega
+  lia
 
 /-- **The OUTS array cut in two**: the entries of `L₁` from `O`, the entries of `L₂` from `O + 16 |L₁|`. -/
 theorem outsCells_append :

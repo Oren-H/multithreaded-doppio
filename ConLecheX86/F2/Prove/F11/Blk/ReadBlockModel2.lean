@@ -122,7 +122,7 @@ theorem membersAt_C {ws : List (BitVec 64)} {top : Nat} : ∀ {p : Nat} {B : Lis
   | p, a :: A, h, 0, _ => h.1
   | p, a :: A, h, m + 1, hm => by
     have := membersAt_C h.2 m (by simpa using hm)
-    rw [show p + 4 * (m + 1) = p + ciWords (cI a) + 4 * m by simp [ciWords, cI]; omega]
+    rw [show p + 4 * (m + 1) = p + ciWords (cI a) + 4 * m by simp [ciWords, cI]; lia]
     exact this
 
 theorem membersAt_R {ws : List (BitVec 64)} {top : Nat} : ∀ {p : Nat}
@@ -135,20 +135,20 @@ theorem membersAt_R {ws : List (BitVec 64)} {top : Nat} : ∀ {p : Nat}
     have := membersAt_R h.2 m (by simpa using hm)
     rw [show p + ((List.take (m + 1) (a :: A)).map fun r => 4 + 2 * r.2.2.2.2.length).sum =
       p + ciWords (rI a) + ((A.take m).map fun r => 4 + 2 * r.2.2.2.2.length).sum by
-        simp [ciWords, rI, List.take_succ_cons, List.map_cons, List.sum_cons]; omega]
+        simp [ciWords, rI, List.take_succ_cons, List.map_cons, List.sum_cons]; lia]
     exact this
 
 theorem membersWords_append : ∀ (l1 l2 : List CInfoH), membersWords (l1 ++ l2) = membersWords l1 + membersWords l2
   | [], l2 => by simp [membersWords]
-  | m :: ms, l2 => by simp only [List.cons_append, membersWords, membersWords_append ms l2]; omega
+  | m :: ms, l2 => by simp only [List.cons_append, membersWords, membersWords_append ms l2]; lia
 
 theorem membersWords_T : ∀ (A : List (CValH × IndCapsH)), membersWords (A.map tI) = 4 * A.length
   | [] => rfl
-  | a :: A => by simp only [List.map_cons, membersWords, membersWords_T A, ciWords, tI, List.length_cons]; omega
+  | a :: A => by simp only [List.map_cons, membersWords, membersWords_T A, ciWords, tI, List.length_cons]; lia
 
 theorem membersWords_C : ∀ (B : List (CValH × Nat × Nat × Handle)), membersWords (B.map cI) = 4 * B.length
   | [] => rfl
-  | a :: A => by simp only [List.map_cons, membersWords, membersWords_C A, ciWords, cI, List.length_cons]; omega
+  | a :: A => by simp only [List.map_cons, membersWords, membersWords_C A, ciWords, cI, List.length_cons]; lia
 
 /-- **The decomposition of a decoded BLOCK entry**: `nT` TYPE records, `nC` CTOR records, `nR` REC records. -/
 theorem decomp {bw : List (BitVec 64)} {top o : Nat} {block : List CInfoH} (h : F1.Decl.BlockAt bw top o block) :
@@ -157,9 +157,9 @@ theorem decomp {bw : List (BitVec 64)} {top o : Nat} {block : List CInfoH} (h : 
       block = A.map tI ++ B.map cI ++ C.map rI ∧ A.length = hT bw o ∧ B.length = hC bw o ∧
         C.length = hR bw o ∧ MembersAt bw top (o + 1) block := by
   obtain ⟨nT, nC, nR, h1, h2, h3, hlen, hw, hk, -, hm⟩ := h
-  have hT' : hT bw o = nT := by simp only [hT, hw]; omega
-  have hC' : hC bw o = nC := by simp only [hC, hw]; omega
-  have hR' : hR bw o = nR := by simp only [hR, hw]; omega
+  have hT' : hT bw o = nT := by simp only [hT, hw]; lia
+  have hC' : hC bw o = nC := by simp only [hC, hw]; lia
+  have hR' : hR bw o = nR := by simp only [hR, hw]; lia
   have e1 : block = block.take nT ++ (block.drop nT).take nC ++ block.drop (nT + nC) := by
     rw [List.append_assoc, ← List.drop_drop, List.take_append_drop, List.take_append_drop]
   refine ⟨(block.take nT).map gT, ((block.drop nT).take nC).map gC, (block.drop (nT + nC)).map gR, ?_, ?_, ?_, ?_, hm⟩
@@ -169,23 +169,23 @@ theorem decomp {bw : List (BitVec 64)} {top o : Nat} {block : List CInfoH} (h : 
       obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hx
       apply rI_gR
       simp only [List.getElem_drop, List.length_drop] at hi ⊢
-      rw [hk _ (by omega)]
-      simp only [show ¬ (nT + nC + i < nT) by omega, show ¬ (nT + nC + i < nT + nC) by omega, ite_false]
+      rw [hk _ (by lia)]
+      simp only [show ¬ (nT + nC + i < nT) by lia, show ¬ (nT + nC + i < nT + nC) by lia, ite_false]
     · intro x hx
       obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hx
       apply cI_gC
       simp only [List.getElem_take, List.getElem_drop, List.length_drop, List.length_take] at hi ⊢
-      rw [hk _ (by omega)]
-      simp only [show ¬ (nT + i < nT) by omega, show (nT + i < nT + nC) by omega, ite_false, ite_true]
+      rw [hk _ (by lia)]
+      simp only [show ¬ (nT + i < nT) by lia, show (nT + i < nT + nC) by lia, ite_false, ite_true]
     · intro x hx
       obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hx
       apply tI_gT
       simp only [List.getElem_take, List.length_take] at hi ⊢
-      rw [hk _ (by omega)]
-      simp only [show (i < nT) by omega, ite_true]
-  · simp only [List.length_map, List.length_take]; omega
-  · simp only [List.length_map, List.length_take, List.length_drop]; omega
-  · simp only [List.length_map, List.length_drop]; omega
+      rw [hk _ (by lia)]
+      simp only [show (i < nT) by lia, ite_true]
+  · simp only [List.length_map, List.length_take]; lia
+  · simp only [List.length_map, List.length_take, List.length_drop]; lia
+  · simp only [List.length_map, List.length_drop]; lia
 
 theorem parts_eq (A : List (CValH × IndCapsH)) (B : List (CValH × Nat × Nat × Handle))
     (C : List (CValH × Nat × Nat × Bool × List RecRuleH)) :
@@ -239,7 +239,7 @@ theorem rec_at (h : F1.Decl.BlockAt bw top o block) {j : Nat} {r : CValH × Nat 
   rw [membersWords_append, membersWords_T, membersWords_C] at h2
   have hpos : o + recW C (hT bw o) (hC bw o) j = o + 1 + (4 * A.length + 4 * B.length) +
       ((C.take j).map fun r => 4 + 2 * r.2.2.2.2.length).sum := by
-    simp only [recW, hA, hB]; omega
+    simp only [recW, hA, hB]; lia
   dsimp only
   rw [hpos]; exact h2
 
@@ -255,11 +255,11 @@ theorem sum_take_add_getElem_le : ∀ (l : List Nat) (n : Nat) (h : n < l.length
   | [], _, h => absurd h (Nat.not_lt_zero _)
   | a :: l, 0, _ => by
     simp only [List.take_zero, List.sum_nil, List.getElem_cons_zero, List.sum_cons]
-    omega
+    lia
   | a :: l, n + 1, h => by
-    have := sum_take_add_getElem_le l n (by simp at h; omega)
+    have := sum_take_add_getElem_le l n (by simp at h; lia)
     simp only [List.take_succ_cons, List.sum_cons, List.getElem_cons_succ]
-    omega
+    lia
 
 theorem rec_end (h : F1.Decl.BlockAt bw top o block) {j : Nat} {r : CValH × Nat × Nat × Bool × List RecRuleH}
     (hj : (parts block).2.2[j]? = some r) :
@@ -274,7 +274,7 @@ theorem rec_end (h : F1.Decl.BlockAt bw top o block) {j : Nat} {r : CValH × Nat
   have hs := sum_take_add_getElem_le (C.map fun r => 4 + 2 * r.2.2.2.2.length) j (by simp [hjC])
   simp only [← List.map_take, List.getElem_map] at hs
   simp only [recW, ← hA, ← hB]
-  omega
+  lia
 
 /-- Every member of the parts is a record of the block (for the liveness facts). -/
 theorem mem_type (h : F1.Decl.BlockAt bw top o block) {cv : CValH} (hc : cv ∈ (parts block).1) :
@@ -733,7 +733,7 @@ theorem sort_word {st : Store} {us : List (BitVec 32)} {h : Handle} {v : NodeE}
     have e : (us.getD (h + 2) 0#32) = (us.getD (h + 2) 0) := rfl
     rw [e]
     simp only [Handle] at hb ⊢
-    omega
+    lia
 
 /-- `view` of a live node answers it. -/
 theorem view_run {σ : Type} [IndCtx σ] {s : σ} {h : Handle} {v : NodeE}

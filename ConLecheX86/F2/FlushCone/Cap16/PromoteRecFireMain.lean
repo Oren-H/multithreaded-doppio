@@ -67,22 +67,22 @@ theorem rec_inv_fire' {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi
   have k4 : nOf gh.e.ews gh.i = rs.length := hk.2.2.2.2.1
   obtain ⟨ho6, h2, hlen0, hfw⟩ := walked_geom hcrec htl hT hwk
   have hlen : 2 * pOf gh.e.ews gh.i + recLen gh.e.ews (pOf gh.e.ews gh.i) (nOf gh.e.ews gh.i) ≤
-      2 * gh.e.ews.length := by omega
-  have h : 2 * pOf gh.e.ews gh.i + 4 * nOf gh.e.ews gh.i ≤ 2 * gh.e.ews.length := by omega
+      2 * gh.e.ews.length := by lia
+  have h : 2 * pOf gh.e.ews gh.i + 4 * nOf gh.e.ews gh.i ≤ 2 * gh.e.ews.length := by lia
   have hrl : (recRun gh.e.ews (pOf gh.e.ews gh.i) (nOf gh.e.ews gh.i) rs' fi').length =
       recLen gh.e.ews (pOf gh.e.ews gh.i) (nOf gh.e.ews gh.i) :=
     length_recRun gh.e.ews _ _ h2 hlen rs' fi' hn hlv hpn hkd
   have hr : RunIn gh.e.ews gh.i (pOf gh.e.ews gh.i)
       (recRun gh.e.ews (pOf gh.e.ews gh.i) (nOf gh.e.ews gh.i) rs' fi') :=
-    ⟨by rw [hrl]; exact hlen, ho6, by rw [hrl]; omega⟩
+    ⟨by rw [hrl]; exact hlen, ho6, by rw [hrl]; lia⟩
   have hH := length_halves gh.e.ews
   have hrl0 : recLen gh.e.ews (pOf gh.e.ews gh.i) (nOf gh.e.ews gh.i) =
       4 * nOf gh.e.ews gh.i + (fireAt gh.e.ews (pOf gh.e.ews gh.i + 2 * nOf gh.e.ews gh.i)).2.2 := rfl
   have hA : 2 * (pOf gh.e.ews gh.i + 2 * nOf gh.e.ews gh.i) + 2 ≤ (halves gh.e.ews).length := by
-    rw [hH]; omega
+    rw [hH]; lia
   have hX : 2 * (pOf gh.e.ews gh.i + 2 * nOf gh.e.ews gh.i) +
       (fireAt gh.e.ews (pOf gh.e.ews gh.i + 2 * nOf gh.e.ews gh.i)).2.2 ≤ (halves gh.e.ews).length := by
-    rw [hH]; omega
+    rw [hH]; lia
   have hlive : ∀ u ∈ fireHs gh.e.ews gh.i, x.sb ≤ u → (x.st.node? u).isSome := by
     intro u hu hge
     rcases List.mem_append.mp hu with hu | hu
@@ -97,14 +97,14 @@ theorem rec_inv_fire' {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi
       u32At gh.e.ews (pOf gh.e.ews gh.i + 2 * i + 1) 1 = 0 ∨
       u32At gh.e.ews (pOf gh.e.ews gh.i + 2 * i + 1) 1 = pOf gh.e.ews gh.i + 2 * nOf gh.e.ews gh.i := by
     intro i hi
-    have hA' := hfa h6 i (by simp only [rulesExtent]; omega)
+    have hA' := hfa h6 i (by simp only [rulesExtent]; lia)
     have e1 : (fireExtent gh.e.ews gh.i).1 = pOf gh.e.ews gh.i + 2 * nOf gh.e.ews gh.i :=
       (fireExt_eq _ _).1
     have e2 : (rulesExtent gh.e.ews gh.i).1 = pOf gh.e.ews gh.i := rfl
     rw [e1, e2, RecMem.fld_hi] at hA'
     exact hA'
   have hkn := kind_rec_new gh.e.ews gh.e.et gh.i (pOf gh.e.ews gh.i) (nOf gh.e.ews gh.i) rs' fi' h2 hlen hn hkd
-    hlv hpn hfh hg hnf hfo (by omega) (by rw [← RecMem.fld_hi])
+    hlv hpn hfh hg hnf hfo (by lia) (by rw [← RecMem.fld_hi])
     (v' := v.mapH (rhoR gh (fireHs gh.e.ews gh.i) (ruleHs rs' ++ fi'.hs))) hk k4.symm hfa1
   have hcv := arm_cv hinv hc ho hl hlive
   have hfo1 : ∀ i, i < rs.length →
@@ -113,7 +113,7 @@ theorem rec_inv_fire' {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi
         32 32 = fld (gh.e.ews.getD (pOf gh.e.ews gh.i + 2 * i + 1) 0) 32 32 := by
     intro i hi
     rw [RecMem.fld_hi, RecMem.fld_hi]
-    exact fire_word_new gh.e.ews _ _ rs' fi' h2 hlen hn hlv hpn hkd hfo i (by omega)
+    exact fire_word_new gh.e.ews _ _ rs' fi' h2 hlen hn hlv hpn hkd hfo i (by lia)
   have hlenL : (v.mapH gh.rho).lps.length = v.lps.length := by simp [CValH.mapH]
   have hTl : InTile gh.e.ews gh.i (fld (gh.e.ews.getD (gh.i + 1) 0) 32 32) (listWords v.lps.length) := by
     have := htl.2.1
@@ -151,20 +151,20 @@ theorem rec_inv_fire' {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi
     · exact absurd hd2 (by decide)
     rcases hLR with ⟨-, hd⟩ | hLR
     · have hd' := of_decide_eq_false hd
-      omega
-    · omega
+      lia
+    · lia
   obtain ⟨hcrec0, htl0⟩ := new_row hcrec htl hr rfl hcv hlps hkn hfo1
     (fun _ => fire_ext_new gh.e.ews gh.i rs' fi' h2 hlen hn hlv hpn hkd hr)
   have hfo2 : ∀ i, i < fld (gh.e.ews.getD (gh.i + 4) 0) 0 32 →
       fld ((setHalves gh.e.ews (2 * pOf gh.e.ews gh.i)
         (recRun gh.e.ews (pOf gh.e.ews gh.i) (nOf gh.e.ews gh.i) rs' fi')).getD (pOf gh.e.ews gh.i + 2 * i + 1) 0)
         32 32 = fld (gh.e.ews.getD (pOf gh.e.ews gh.i + 2 * i + 1) 0) 32 32 :=
-    fun i hi => hfo1 i (by omega)
+    fun i hi => hfo1 i (by lia)
   have hext := PromotedList.ext' hl
   have htop : st'.top ≤ x.sb := by
     have := hok'.wf.top_le
     rw [hext.cap, ← hinv.imgok.limit, hinv.img_limit] at this
-    omega
+    lia
   have hfi : ∀ u ∈ fi'.hs, u < x.sb := by
     intro u hu
     rw [hfh] at hu
@@ -182,7 +182,7 @@ theorem rec_inv_fire' {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi
   · left; exact hu
   · right
     obtain ⟨i, hi, hu'⟩ := mem_recHs.mp hu
-    have hi2 : i < (rulesAt gh.e.ews (pOf gh.e.ews gh.i) (nOf gh.e.ews gh.i)).length := by omega
+    have hi2 : i < (rulesAt gh.e.ews (pOf gh.e.ews gh.i) (nOf gh.e.ews gh.i)).length := by lia
     obtain ⟨e0, e2⟩ := rule_hs_old hcrec h i hi _ (List.getElem?_eq_getElem hi2)
     show u ∈ ruleHs (rulesAt gh.e.ews (pOf gh.e.ews gh.i) (nOf gh.e.ews gh.i)) ++
       (fireOf gh.e.ews (pOf gh.e.ews gh.i) (nOf gh.e.ews gh.i)).1.hs

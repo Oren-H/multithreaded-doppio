@@ -31,8 +31,8 @@ theorem r_open {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f nd : Nat) (
   obtain ⟨⟨hsp, hdf, hkept, h14, h15, hS14, hB15, hal, hlim, harea, hlo, hφn, hφt⟩, hbx, hbp, h12, h13, hm0,
     hvc, hopen, hrep, hgeo, hext, hφc, hext_pk, hld, hacc⟩ := hpre
   have hb := t_of_s hsp
-  have ht48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; omega
-  have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 40 := by rw [hsp]; exact sub40_toNat (by omega)
+  have ht48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; lia
+  have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 40 := by rw [hsp]; exact sub40_toNat (by lia)
   have hS : x.S = s.regs.r14.toBitVec := by rw [h14, hS14]
   have hB : x.B = s.regs.r15.toBitVec := by rw [h15, hB15]
   have hc32 : cur < 2 ^ 32 := (show LiveE σc.store cur from by unfold LiveE; rw [hvc]; rfl).lt32 hrep.1.wf
@@ -41,11 +41,11 @@ theorem r_open {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f nd : Nat) (
   have hb32 : body < 2 ^ 32 := Nat.lt_trans hbw hc32
   rw [← hsp]
   simp only [FrameS]
-  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by omega
+  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by lia
   have harea8 : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := harea.below (n := 48) (by unfold cStackSlack at hlo; omega)
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 8#64 by rw [hb]; bv_omega] at this
-  have hneedM : x.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; omega
+    have := harea.below (n := 48) (by unfold cStackSlack at hlo; lia)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 8#64 by rw [hb]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
+  have hneedM : x.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; lia
   xrun hk
   xcallKF2 (show (ctxOpenK (ConLecheX86.F2.Prove.F7.KView.withEnv W) opF2 nd).Meets 0 (Kraken.Labels.label! "ctx_open") from hfv) with (ConLecheX86.F2.Prove.F7.KArgs.next (ConLecheX86.F2.Prove.F7.KView.withEnv W) x xc σc φc (⟨dc, dom, true⟩ : OA)) (frame := F1)
   case hmem =>
@@ -89,7 +89,7 @@ theorem r_open {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f nd : Nat) (
     have hv2 : σ2.store.viewE? cur = some (.forallE dom body) := hext2.viewE? hvc
     obtain ⟨-, hfl2, -, hw2, -⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hrep2.1 hv2
     have hpk : x2.img.us.getD (cur + 2) 0 = BitVec.ofNat 32 body := hfl2.2
-    have hbx2 : s.regs.rbx.toBitVec.toNat + 2 < x2.img.us.length := by rw [hbx]; omega
+    have hbx2 : s.regs.rbx.toBitVec.toNat + 2 < x2.img.us.length := by rw [hbx]; lia
     have hB2 : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by
       rw [← hB]; exact hacc2.1.2.1
     simp only [KAt, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
@@ -129,15 +129,15 @@ theorem r_open {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f nd : Nat) (
       · refine ⟨⟨hsp, rfl, hkept, h14, h15, hS14, hB15, hal, hlim, harea, hlo, hφn, hφt⟩,
           FormerSortLoop.zext32 hb3 hb'32, ?_, ?_, hrun.go (fields_step hm3) hext3, hrep3, hG2.trans hgeo3,
           hX2.snoc hext3, Nat.le_trans hφ3 hΦ2, KPadsKept.transC hX2 (.of_ext hext3) hX2_pk hext3_pk, hlb3, hacc.of_geom ((hgeo2).trans hgeo3)⟩
-        · simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+        · simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
         · have := s.regs.r12.toBitVec.isLt
-          simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+          simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
       · rw [← hsp]
         simp only [FrameS, KCells, StoreCells2, KnotWords, LimitCell, FuelCell, TowerCell]
         simp only [hS, hB]
         xsep hm
       · show 2 * (j - 1) < 2 * j - 1
-        omega
+        lia
 
 end Cuts
 

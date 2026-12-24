@@ -29,8 +29,8 @@ theorem fireAt_lev_room (ws : List (BitVec 64)) (f : Nat) (h : 2 * f + 2 ≤ (ha
     (hk : fld (ws.getD f 0) 0 8 = 1 ∨ fld (ws.getD f 0) 0 8 = 2) :
     2 + fireLev ws f ≤ (fireAt ws f).2.2 := by
   rcases hk with hk | hk
-  · rw [fireAt_ext_one ws f h hk]; omega
-  · rw [fireAt_ext_two ws f h hk]; omega
+  · rw [fireAt_ext_one ws f h hk]; lia
+  · rw [fireAt_ext_two ws f h hk]; lia
 
 theorem fireLv_eq (ws : List (BitVec 64)) (o : Nat) :
     fireLv ws o = u32At ws (pOf ws o + 2 * nOf ws o) 1 := RecMem.fld_hi ws _
@@ -59,7 +59,7 @@ theorem fireExt_eq (ws : List (BitVec 64)) (o : Nat) :
   · rw [if_pos h1, fireExtent_one (by rw [hkd]; exact h1), firePin_eq]
     have e4 : firePinW ws (pOf ws o + 2 * nOf ws o) =
         pOf ws o + 2 * nOf ws o + 1 + (u32At ws (pOf ws o + 2 * nOf ws o) 1 + 1) / 2 := rfl
-    omega
+    lia
   · rw [if_neg h1]
     by_cases h2 : fld (ws.getD (pOf ws o + 2 * nOf ws o) 0) 0 8 = 2
     · rw [if_pos h2, fireExtent_two (by rw [hkd]; exact h2), fireLv_eq]
@@ -87,24 +87,24 @@ theorem walked_geom {ws : List (BitVec 64)} {o lim : Nat} {v : CValH} {mI rP : N
   have hwk' := (walked_iff ws o).mp hwk
   have hH := length_halves ws
   have hpos := fireExtent_pos ws o
-  have hfw : (fireExtent ws o).1 + (fireExtent ws o).2 ≤ o + crecSize ws o := by omega
-  have hA : 2 * (pOf ws o + 2 * nOf ws o) + 2 ≤ (halves ws).length := by rw [hH]; omega
+  have hfw : (fireExtent ws o).1 + (fireExtent ws o).2 ≤ o + crecSize ws o := by lia
+  have hA : 2 * (pOf ws o + 2 * nOf ws o) + 2 ≤ (halves ws).length := by rw [hH]; lia
   have hpa := pad_add (fireLev ws (pOf ws o + 2 * nOf ws o))
   have eL : fireLev ws (pOf ws o + 2 * nOf ws o) = u32At ws (pOf ws o + 2 * nOf ws o) 1 := rfl
   have hrl : recLen ws (pOf ws o) (nOf ws o) =
       4 * nOf ws o + (fireAt ws (pOf ws o + 2 * nOf ws o)).2.2 := rfl
-  refine ⟨by omega, by omega, ?_, hfw⟩
+  refine ⟨by lia, by lia, ?_, hfw⟩
   by_cases h1 : fld (ws.getD (pOf ws o + 2 * nOf ws o) 0) 0 8 = 1
   · have hFL := fireAt_ext_one ws (pOf ws o + 2 * nOf ws o) hA h1
     rw [if_pos h1] at hf2
-    omega
+    lia
   · by_cases h2 : fld (ws.getD (pOf ws o + 2 * nOf ws o) 0) 0 8 = 2
     · have hFL := fireAt_ext_two ws (pOf ws o + 2 * nOf ws o) hA h2
       rw [if_neg h1, if_pos h2] at hf2
-      omega
+      lia
     · have hFL := fireAt_ext_other ws (pOf ws o + 2 * nOf ws o) hA h1 h2
       rw [if_neg h1, if_neg h2] at hf2
-      omega
+      lia
 
 /-! ## The handles the walked call reads -/
 
@@ -124,7 +124,7 @@ theorem fire_live_old {ws : List (BitVec 64)} {o sb : Nat} {src : Store}
         ((fireOf ws (pOf ws o) (nOf ws o)).1.lev.getD i 0).toNat = u32At ws (pOf ws o + 2 * nOf ws o + 1) i := by
     intro hk
     have hR := fireAt_lev_room ws _ hA hk
-    exact fireAt_lev ws _ hA (by omega) hk
+    exact fireAt_lev ws _ hA (by lia) hk
   have hpin : ∀ (hk : fld (ws.getD (pOf ws o + 2 * nOf ws o) 0) 0 8 = 1),
       (fireOf ws (pOf ws o) (nOf ws o)).1.pins.length = u32At ws (firePinW ws (pOf ws o + 2 * nOf ws o)) 0 ∧
       ∀ i, i < u32At ws (firePinW ws (pOf ws o + 2 * nOf ws o)) 0 →
@@ -146,7 +146,7 @@ theorem fire_live_old {ws : List (BitVec 64)} {o sb : Nat} {src : Store}
     · simp only [List.mem_map] at hu
       obtain ⟨w, hw, rfl⟩ := hu
       obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hw
-      have hi2 : i < u32At ws (pOf ws o + 2 * nOf ws o) 1 := by omega
+      have hi2 : i < u32At ws (pOf ws o + 2 * nOf ws o) 1 := by lia
       have hv := hl2 i hi2
       simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some] at hv
       rw [hv] at hge ⊢
@@ -154,7 +154,7 @@ theorem fire_live_old {ws : List (BitVec 64)} {o sb : Nat} {src : Store}
     · simp only [List.mem_map] at hu
       obtain ⟨w, hw, rfl⟩ := hu
       obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hw
-      have hi2 : i < u32At ws (firePinW ws (pOf ws o + 2 * nOf ws o)) 0 := by omega
+      have hi2 : i < u32At ws (firePinW ws (pOf ws o + 2 * nOf ws o)) 0 := by lia
       have hv := hp2 i hi2
       simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some] at hv
       rw [hv] at hge ⊢
@@ -166,7 +166,7 @@ theorem fire_live_old {ws : List (BitVec 64)} {o sb : Nat} {src : Store}
     simp only [List.mem_map] at hu
     obtain ⟨w, hw, rfl⟩ := hu
     obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hw
-    have hi2 : i < u32At ws (pOf ws o + 2 * nOf ws o) 1 := by omega
+    have hi2 : i < u32At ws (pOf ws o + 2 * nOf ws o) 1 := by lia
     have hv := hl2 i hi2
     simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some] at hv
     rw [hv] at hge ⊢
@@ -187,7 +187,7 @@ theorem rule_fire_hs {ws : List (BitVec 64)} {o lim : Nat} {v : CValH} {mI rP : 
   have e3 : fireBase ws o = fld (ws.getD (o + 4) 0) 32 32 + 2 * fld (ws.getD (o + 4) 0) 0 32 := rfl
   have hR := hk.2.2.2.2.2 i hi
   obtain ⟨-, -, -, -, hF⟩ := hR
-  have hA' := hfa k0 i (by simp only [rulesExtent]; omega)
+  have hA' := hfa k0 i (by simp only [rulesExtent]; lia)
   simp only [rulesExtent, fireExtent] at hA'
   have hlev : ∀ (hk : fld (ws.getD (pOf ws o + 2 * nOf ws o) 0) 0 8 = 1 ∨
       fld (ws.getD (pOf ws o + 2 * nOf ws o) 0) 0 8 = 2),
@@ -196,7 +196,7 @@ theorem rule_fire_hs {ws : List (BitVec 64)} {o lim : Nat} {v : CValH} {mI rP : 
         ((fireOf ws (pOf ws o) (nOf ws o)).1.lev.getD i 0).toNat = u32At ws (pOf ws o + 2 * nOf ws o + 1) i := by
     intro hk
     have hR := fireAt_lev_room ws _ hA hk
-    exact fireAt_lev ws _ hA (by omega) hk
+    exact fireAt_lev ws _ hA (by lia) hk
   have hpin : ∀ (hk : fld (ws.getD (pOf ws o + 2 * nOf ws o) 0) 0 8 = 1),
       (fireOf ws (pOf ws o) (nOf ws o)).1.pins.length = u32At ws (firePinW ws (pOf ws o + 2 * nOf ws o)) 0 ∧
       ∀ i, i < u32At ws (firePinW ws (pOf ws o + 2 * nOf ws o)) 0 →
@@ -214,7 +214,7 @@ theorem rule_fire_hs {ws : List (BitVec 64)} {o lim : Nat} {v : CValH} {mI rP : 
     rw [hf] at hF hu
     obtain ⟨h0, hb, hkb, hc, hv⟩ := hF
     have hf' : fld (ws.getD (fld (ws.getD (o + 4) 0) 32 32 + 2 * i + 1) 0) 32 32 =
-        fld (ws.getD (o + 4) 0) 32 32 + 2 * fld (ws.getD (o + 4) 0) 0 32 := by omega
+        fld (ws.getD (o + 4) 0) 32 32 + 2 * fld (ws.getD (o + 4) 0) 0 32 := by lia
     rw [hf'] at hkb hc hv
     have hkb' : fld (ws.getD (pOf ws o + 2 * nOf ws o) 0) 0 8 = 2 := hkb
     obtain ⟨hl1, hl2⟩ := hlev (Or.inr hkb')
@@ -222,13 +222,13 @@ theorem rule_fire_hs {ws : List (BitVec 64)} {o lim : Nat} {v : CValH} {mI rP : 
     have hc' : u32At ws (pOf ws o + 2 * nOf ws o) 1 = lv.length := hc
     have hv' : ∀ j (hj : j < lv.length), u32At ws (pOf ws o + 2 * nOf ws o + 1) j = lv[j] := hv
     have hkind : (fireOf ws (pOf ws o) (nOf ws o)).1.kind.toNat % 256 = 2 := by rw [← hbyte]; exact hkb'
-    have hn1 : ¬ ((fireOf ws (pOf ws o) (nOf ws o)).1.kind.toNat % 256 = 1) := by omega
+    have hn1 : ¬ ((fireOf ws (pOf ws o) (nOf ws o)).1.kind.toNat % 256 = 1) := by lia
     simp only [RecRuleFireH.hs] at hu
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hu
     unfold Fire.hs
     rw [if_neg hn1, if_pos hkind]
-    have hjl : j < (fireOf ws (pOf ws o) (nOf ws o)).1.lev.length := by omega
-    have e := hl2 j (by omega)
+    have hjl : j < (fireOf ws (pOf ws o) (nOf ws o)).1.lev.length := by lia
+    have e := hl2 j (by lia)
     simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hjl, Option.getD_some] at e
     rw [← hv' j hj, ← e]
     exact List.mem_map_of_mem (List.getElem_mem hjl)
@@ -236,7 +236,7 @@ theorem rule_fire_hs {ws : List (BitVec 64)} {o lim : Nat} {v : CValH} {mI rP : 
     rw [hf] at hF hu
     obtain ⟨h0, hb, hkb, hc, hv, hlb, hl0, hlp⟩ := hF
     have hf' : fld (ws.getD (fld (ws.getD (o + 4) 0) 32 32 + 2 * i + 1) 0) 32 32 =
-        fld (ws.getD (o + 4) 0) 32 32 + 2 * fld (ws.getD (o + 4) 0) 0 32 := by omega
+        fld (ws.getD (o + 4) 0) 32 32 + 2 * fld (ws.getD (o + 4) 0) 0 32 := by lia
     rw [hf'] at hkb hc hv hl0 hlp
     have hkb' : fld (ws.getD (pOf ws o + 2 * nOf ws o) 0) 0 8 = 1 := hkb
     obtain ⟨hl1, hl2⟩ := hlev (Or.inl hkb')
@@ -258,15 +258,15 @@ theorem rule_fire_hs {ws : List (BitVec 64)} {o lim : Nat} {v : CValH} {mI rP : 
     rcases hu with hu | hu
     · left
       obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hu
-      have hjl : j < (fireOf ws (pOf ws o) (nOf ws o)).1.lev.length := by omega
-      have e := hl2 j (by omega)
+      have hjl : j < (fireOf ws (pOf ws o) (nOf ws o)).1.lev.length := by lia
+      have e := hl2 j (by lia)
       simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hjl, Option.getD_some] at e
       rw [← hv' j hj, ← e]
       exact List.mem_map_of_mem (List.getElem_mem hjl)
     · right
       obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hu
-      have hjl : j < (fireOf ws (pOf ws o) (nOf ws o)).1.pins.length := by omega
-      have e := hp2 j (by omega)
+      have hjl : j < (fireOf ws (pOf ws o) (nOf ws o)).1.pins.length := by lia
+      have e := hp2 j (by lia)
       simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hjl, Option.getD_some] at e
       rw [← hlp' j hj, ← e]
       exact List.mem_map_of_mem (List.getElem_mem hjl)
@@ -281,13 +281,13 @@ theorem fire_word_new (ws : List (BitVec 64)) (p n : Nat) (rs' : List Rule) (fi'
     (hfo : rs'.map Rule.fire = (rulesAt ws p n).map Rule.fire) (i : Nat) (hi : i < n) :
     u32At (setHalves ws (2 * p) (recRun ws p n rs' fi')) (p + 2 * i + 1) 1 = u32At ws (p + 2 * i + 1) 1 := by
   obtain ⟨-, hn0, -⟩ := run_eq ws p n h2 hlen
-  obtain ⟨r, hr0⟩ : ∃ r, (rulesAt ws p n)[i]? = some r := ⟨_, List.getElem?_eq_getElem (by omega)⟩
-  obtain ⟨r', hr1⟩ : ∃ r', rs'[i]? = some r' := ⟨_, List.getElem?_eq_getElem (by omega)⟩
+  obtain ⟨r, hr0⟩ : ∃ r, (rulesAt ws p n)[i]? = some r := ⟨_, List.getElem?_eq_getElem (by lia)⟩
+  obtain ⟨r', hr1⟩ : ∃ r', rs'[i]? = some r' := ⟨_, List.getElem?_eq_getElem (by lia)⟩
   have hj : 2 * p + (recRun ws p n rs' fi').length ≤ 2 * ws.length := by
     rw [length_recRun ws p n h2 hlen rs' fi' hn hlv hpn hkd]; exact hlen
   obtain ⟨-, -, -, n3⟩ := rule_new ws p n rs' fi' hj hn i r' hr1
   have o3 : u32At ws (p + 2 * i + 1) 1 = r.fire.toNat :=
-    rule_old ws p n h2 hlen i r hr0 3 (by omega) (p + 2 * i + 1) 1 (by omega)
+    rule_old ws p n h2 hlen i r hr0 3 (by lia) (p + 2 * i + 1) 1 (by lia)
   have hfo' : r'.fire = r.fire := by
     have := congrArg (·[i]?) hfo
     simp only [List.getElem?_map, hr0, hr1, Option.map_some, Option.some.injEq] at this
@@ -306,18 +306,18 @@ theorem fire_ext_new (ws : List (BitVec 64)) (o : Nat) (rs' : List Rule) (fi' : 
   have hF2 := two_le_length_fireU32 (fireOf ws (pOf ws o) (nOf ws o)).1 (fireOf ws (pOf ws o) (nOf ws o)).2.1
   obtain ⟨-, -, hpad⟩ := run_eq ws _ _ h2 hlen
   have hH := length_halves ws
-  have hA : 2 * (pOf ws o + 2 * nOf ws o) + 2 ≤ (halves ws).length := by rw [hH]; omega
+  have hA : 2 * (pOf ws o + 2 * nOf ws o) + 2 ≤ (halves ws).length := by rw [hH]; lia
   have hF := length_fire_old ws _ _ h2 hlen
   have hrl0 : recLen ws (pOf ws o) (nOf ws o) =
       4 * nOf ws o + (fireAt ws (pOf ws o + 2 * nOf ws o)).2.2 := rfl
   have e3 : fireBase ws o = pOf ws o + 2 * nOf ws o := rfl
   have hcn : u32At (setHalves ws (2 * pOf ws o) (recRun ws (pOf ws o) (nOf ws o) rs' fi'))
       (pOf ws o + 2 * nOf ws o) 1 = u32At ws (pOf ws o + 2 * nOf ws o) 1 :=
-    fire_same ws _ _ rs' fi' h2 hlen hn hlv hpn hkd (pOf ws o + 2 * nOf ws o) 1 1 (by omega) (by omega)
+    fire_same ws _ _ rs' fi' h2 hlen hn hlv hpn hkd (pOf ws o + 2 * nOf ws o) 1 1 (by lia) (by lia)
       (by rw [fireU32_count, fireU32_count, hlv])
   have hkn : u32At (setHalves ws (2 * pOf ws o) (recRun ws (pOf ws o) (nOf ws o) rs' fi'))
       (pOf ws o + 2 * nOf ws o) 0 = u32At ws (pOf ws o + 2 * nOf ws o) 0 :=
-    fire_same ws _ _ rs' fi' h2 hlen hn hlv hpn hkd (pOf ws o + 2 * nOf ws o) 0 0 (by omega) (by omega)
+    fire_same ws _ _ rs' fi' h2 hlen hn hlv hpn hkd (pOf ws o + 2 * nOf ws o) 0 0 (by lia) (by lia)
       (by rw [fireU32_kind, fireU32_kind, hkd])
   have hfb : fireBase (setHalves ws (2 * pOf ws o) (recRun ws (pOf ws o) (nOf ws o) rs' fi')) o =
       fireBase ws o := hr.fb_eq
@@ -346,7 +346,7 @@ theorem fire_ext_new (ws : List (BitVec 64)) (o : Nat) (rs' : List Rule) (fi' : 
       rw [hpad, padK_lev12 (Or.inl hk1)]
     have hFL := fireAt_len ws _ hA h1'
     have hB : 2 * (pOf ws o + 2 * nOf ws o) + 2 + fireLev ws (pOf ws o + 2 * nOf ws o) ≤ (halves ws).length := by
-      omega
+      lia
     have hl1 : (fireOf ws (pOf ws o) (nOf ws o)).1.lev.length = u32At ws (pOf ws o + 2 * nOf ws o) 1 :=
       (fireAt_lev ws _ hA hB (Or.inl h1')).1
     have hpa := pad_add (fireOf ws (pOf ws o) (nOf ws o)).1.lev.length
@@ -360,7 +360,7 @@ theorem fire_ext_new (ws : List (BitVec 64)) (o : Nat) (rs' : List Rule) (fi' : 
       rw [firePin_eq]
       exact fire_same ws _ _ rs' fi' h2 hlen hn hlv hpn hkd (firePinW ws (pOf ws o + 2 * nOf ws o)) 0
         (2 + (fireOf ws (pOf ws o) (nOf ws o)).1.lev.length + (fireOf ws (pOf ws o) (nOf ws o)).2.1.length)
-        (by omega) (by omega) (by rw [e1, e2])
+        (by lia) (by lia) (by rw [e1, e2])
     rw [if_pos h1, if_pos h1, hpc]
   · rw [if_neg h1, if_neg h1]
 

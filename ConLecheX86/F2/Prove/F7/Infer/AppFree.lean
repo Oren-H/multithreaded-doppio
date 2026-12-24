@@ -38,14 +38,14 @@ open_if_ns ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F7.Infer
 /-- An owned region is its first `i` bytes beside the rest, at the address `b` the rest starts at. -/
 theorem mr_cons (a b : BitVec 64) (i n : Nat) (hab : b.toNat = a.toNat + i) (hn : i ≤ n)
     (htop : a.toNat + n ≤ 2 ^ 64) : memRegion a n = memRegion a i ∗ memRegion b (n - i) := by
-  have := memRegion_split a i (n - i) (by omega)
-  rw [show i + (n - i) = n by omega] at this
+  have := memRegion_split a i (n - i) (by lia)
+  rw [show i + (n - i) = n by lia] at this
   rw [this]
   congr 2
   apply BitVec.eq_of_toNat_eq
   have hb := b.isLt
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- **The arm's buffer given back**: the stack area below `sp`, the six words of the frame at `sp .. sp + 40`, the `k` argument cells at `bp` (ending at
 `sp + nd`) and the `nd - 48 - 4 k` bytes at `sp + 48` are the stack area below `sp + nd`. -/
@@ -57,24 +57,24 @@ theorem frame_free2 {lo sp bp : BitVec 64} {nd k : Nat} (L : List (BitVec 32)) (
         memRegion (sp + 40#64) 8 ∗ X86WP.Heap.pointsToWords32 bp L ∗
         memRegion (sp + 48#64) (nd - 48 - 4 * k)) ⊢
       memRegion lo (sp.toNat + nd - lo.toNat) := by
-  have t8 : (sp + 8#64).toNat = sp.toNat + 8 := by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have t16 : (sp + 16#64).toNat = (sp + 8#64).toNat + 8 := by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have t24 : (sp + 24#64).toNat = (sp + 16#64).toNat + 8 := by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have t32 : (sp + 32#64).toNat = (sp + 24#64).toNat + 8 := by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have t40 : (sp + 40#64).toNat = (sp + 32#64).toNat + 8 := by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have t48 : (sp + 48#64).toNat = (sp + 40#64).toNat + 8 := by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  rw [mr_cons lo sp (sp.toNat - lo.toNat) (sp.toNat + nd - lo.toNat) (by omega) (by omega) (by omega),
-    show sp.toNat + nd - lo.toNat - (sp.toNat - lo.toNat) = 48 + (nd - 48) by omega,
-    mr_cons sp (sp + 8#64) 8 (48 + (nd - 48)) t8 (by omega) (by omega),
-    mr_cons (sp + 8#64) (sp + 16#64) 8 (48 + (nd - 48) - 8) t16 (by omega) (by omega),
-    mr_cons (sp + 16#64) (sp + 24#64) 8 (48 + (nd - 48) - 8 - 8) t24 (by omega) (by omega),
-    mr_cons (sp + 24#64) (sp + 32#64) 8 (48 + (nd - 48) - 8 - 8 - 8) t32 (by omega) (by omega),
-    mr_cons (sp + 32#64) (sp + 40#64) 8 (48 + (nd - 48) - 8 - 8 - 8 - 8) t40 (by omega) (by omega),
-    mr_cons (sp + 40#64) (sp + 48#64) 8 (48 + (nd - 48) - 8 - 8 - 8 - 8 - 8) t48 (by omega) (by omega),
-    mr_cons (sp + 48#64) bp (nd - 48 - 4 * k) (48 + (nd - 48) - 8 - 8 - 8 - 8 - 8 - 8) (by omega) (by omega) (by omega),
-    show 48 + (nd - 48) - 8 - 8 - 8 - 8 - 8 - 8 - (nd - 48 - 4 * k) = 4 * k by omega]
+  have t8 : (sp + 8#64).toNat = sp.toNat + 8 := by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  have t16 : (sp + 16#64).toNat = (sp + 8#64).toNat + 8 := by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  have t24 : (sp + 24#64).toNat = (sp + 16#64).toNat + 8 := by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  have t32 : (sp + 32#64).toNat = (sp + 24#64).toNat + 8 := by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  have t40 : (sp + 40#64).toNat = (sp + 32#64).toNat + 8 := by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  have t48 : (sp + 48#64).toNat = (sp + 40#64).toNat + 8 := by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  rw [mr_cons lo sp (sp.toNat - lo.toNat) (sp.toNat + nd - lo.toNat) (by lia) (by lia) (by lia),
+    show sp.toNat + nd - lo.toNat - (sp.toNat - lo.toNat) = 48 + (nd - 48) by lia,
+    mr_cons sp (sp + 8#64) 8 (48 + (nd - 48)) t8 (by lia) (by lia),
+    mr_cons (sp + 8#64) (sp + 16#64) 8 (48 + (nd - 48) - 8) t16 (by lia) (by lia),
+    mr_cons (sp + 16#64) (sp + 24#64) 8 (48 + (nd - 48) - 8 - 8) t24 (by lia) (by lia),
+    mr_cons (sp + 24#64) (sp + 32#64) 8 (48 + (nd - 48) - 8 - 8 - 8) t32 (by lia) (by lia),
+    mr_cons (sp + 32#64) (sp + 40#64) 8 (48 + (nd - 48) - 8 - 8 - 8 - 8) t40 (by lia) (by lia),
+    mr_cons (sp + 40#64) (sp + 48#64) 8 (48 + (nd - 48) - 8 - 8 - 8 - 8 - 8) t48 (by lia) (by lia),
+    mr_cons (sp + 48#64) bp (nd - 48 - 4 * k) (48 + (nd - 48) - 8 - 8 - 8 - 8 - 8 - 8) (by lia) (by lia) (by lia),
+    show 48 + (nd - 48) - 8 - 8 - 8 - 8 - 8 - 8 - (nd - 48 - 4 * k) = 4 * k by lia]
   have hw : X86WP.Heap.pointsToWords32 bp L ⊢ memRegion bp (4 * k) := by
-    rw [← hL]; exact words32_region L bp (by omega)
+    rw [← hL]; exact words32_region L bp (by lia)
   refine entails_trans (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right
     (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left hw)))))))) ?_
   exact Entails.of_eq (by ac_rfl)
@@ -84,18 +84,18 @@ theorem stretch {sp bp r : BitVec 64} {nd k i : Nat} (L : List (BitVec 32)) (hL 
     (hbp : bp.toNat + 4 * k = sp.toNat + nd) (hk : 4 * k + 48 ≤ nd) (htop : sp.toNat + nd < 2 ^ 64) (hi : i ≤ k) (hr : r.toNat = i) :
     X86WP.Heap.pointsToWords32 bp L ∗ memRegion (sp + 48#64) (nd - 48 - 4 * k) ⊢
       X86WP.Heap.pointsToWords32 (bp + r * 4#64) (L.drop i) ∗ memRegion (sp + 48#64) (nd - 48 - 4 * (k - i)) := by
-  have t48 : (sp + 48#64).toNat = sp.toNat + 48 := by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  have t48 : (sp + 48#64).toNat = sp.toNat + 48 := by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hb : bp + r * 4#64 = bp + BitVec.ofNat 64 (4 * i) := by
     congr 1
     apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_mul, BitVec.toNat_ofNat, hr]; omega
+    simp only [BitVec.toNat_mul, BitVec.toNat_ofNat, hr]; lia
   conv => lhs; rw [← List.take_append_drop i L]
-  have hl : (L.take i).length = i := by rw [List.length_take]; omega
+  have hl : (L.take i).length = i := by rw [List.length_take]; lia
   rw [WordList.words32_append, hl, ← hb,
-    mr_cons (sp + 48#64) bp (nd - 48 - 4 * k) (nd - 48 - 4 * (k - i)) (by omega) (by omega) (by omega),
-    show nd - 48 - 4 * (k - i) - (nd - 48 - 4 * k) = 4 * i by omega]
+    mr_cons (sp + 48#64) bp (nd - 48 - 4 * k) (nd - 48 - 4 * (k - i)) (by lia) (by lia) (by lia),
+    show nd - 48 - 4 * (k - i) - (nd - 48 - 4 * k) = 4 * i by lia]
   have hw : X86WP.Heap.pointsToWords32 bp (L.take i) ⊢ memRegion bp (4 * i) := by
-    have := words32_region (L.take i) bp (by omega)
+    have := words32_region (L.take i) bp (by lia)
     rwa [hl] at this
   refine entails_trans (sepConj_mono_left (sepConj_mono_left hw)) ?_
   exact Entails.of_eq (by ac_rfl)
@@ -120,13 +120,13 @@ theorem stretch_bp {sp bp r : BitVec 64} {nd i : Nat} {args : List Handle} (hbp 
   rw [hbp, List.length_drop]
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hr]
-  omega
+  lia
 
 /-- The new stretch's number of arguments, as the text takes it. -/
 theorem stretch_len {r : BitVec 64} {i : Nat} {args : List Handle} (hk : args.length < 2 ^ 64) (hi : i ≤ args.length) (hr : r.toNat = i) :
     BitVec.ofNat 64 args.length - r = BitVec.ofNat 64 (args.length - i) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat, hr]
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.F7.Infer.Body.App

@@ -89,7 +89,7 @@ theorem memo_intern {st st' : Store} {v : Node} {h : Handle} {img img' : StoreIm
 theorem el_units (u : Node) (hu : (∃ e, u = .e e) ∨ (∃ l, u = .l l)) (hs : u.small = false) : 6 ≤ u.units := by
   have := el_words u hu
   rw [units_of_not_small2 hs]
-  omega
+  lia
 
 /-- The kind `ElW2` reads: an expression or level node that is not 12 bytes. -/
 abbrev ElKind (u : Node) : Prop := ((∃ e, u = .e e) ∨ (∃ l, u = .l l)) ∧ u.small = false
@@ -182,8 +182,8 @@ theorem e2_set2 {st : Store} {us : List (BitVec 32)} {h : Handle} {j : Nat} (w :
   have hsu : u.small = false := by unfold Store.smallAt at hs; rw [hu] at hs; exact hs
   have h6 := el_units u hk hsu
   obtain ⟨z0, z1⟩ := he2 g hg hs
-  rw [getD_set_ne2 (ne_name_units hwf hu hnv hgh (i := 4) (by omega) hj),
-    getD_set_ne2 (ne_name_units hwf hu hnv hgh (i := 5) (by omega) hj)]
+  rw [getD_set_ne2 (ne_name_units hwf hu hnv hgh (i := 4) (by lia) hj),
+    getD_set_ne2 (ne_name_units hwf hu hnv hgh (i := 5) (by lia) hj)]
   exact ⟨z0, z1⟩
 
 /-- **`ConstW3` after FLAG's write** of unit `h + 4` or `h + 5` of a NAME node: no constant node holds it (nodes lie
@@ -198,8 +198,8 @@ theorem c3_set2 {st : Store} {us : List (BitVec 32)} {h : Handle} {j : Nat} (w :
     rw [hnv] at hc; cases hc
   have h8 : 8 ≤ (Node.e (.const c cs)).units := by simp [Node.units, Node.small, Node.words]
   obtain ⟨z0, z1⟩ := hc3 g ⟨c, cs, hc⟩
-  rw [getD_set_ne2 (ne_name_units hwf hc hnv hgh (i := 6) (by omega) hj),
-    getD_set_ne2 (ne_name_units hwf hc hnv hgh (i := 7) (by omega) hj)]
+  rw [getD_set_ne2 (ne_name_units hwf hc hnv hgh (i := 6) (by lia) hj),
+    getD_set_ne2 (ne_name_units hwf hc hnv hgh (i := 7) (by lia) hj)]
   exact ⟨z0, z1⟩
 
 end ConLecheX86.F2.Prove.F10.BiInit

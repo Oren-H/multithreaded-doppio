@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.F9.PinsC.SubstConst0Base
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 
 open Kraken.X64
 
@@ -16,6 +16,6 @@ namespace ConLecheX86.F2.Prove.F9.PinsC.SC0
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.PinsC
 open ConLecheX86.Prove.F9.PinsC.SCA (lp_proj_facts lp_wpS_open3 lp_mk_give)
 
-theorem code_eq_text : code = ConLecheX86.Text.Version26.fn.subst_const0 := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version29.fn.subst_const0 := by rfl
 
 end ConLecheX86.F2.Prove.F9.PinsC.SC0

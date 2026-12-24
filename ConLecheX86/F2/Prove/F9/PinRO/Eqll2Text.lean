@@ -17,7 +17,7 @@ namespace ConLecheX86.F2.Prove.F9.PinEq.RO.Eqll
 open_if_ns ConLecheX86.Prove.F9.PinEq.RO.Eqll ConLecheX86.Prove.F9.PinEq.RO ConLecheX86.Prove.F9.PinEq ConLecheX86.Prove.F9 ConLecheX86.Prove
 variable [XHost]
 
-theorem pin_eqll_meetsX {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.pin_eq k)
+theorem pin_eqll_meetsX {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.pin_eq k)
     (hl : (ConLecheX86.Prove.F9.Exh.exh ConLecheX86.F2.Prove.F9.PinEq.RO.eqlC).Meets 0 (Kraken.Labels.label! "pin_eql")) :
     (exh eqllC).Meets 0 (Kraken.Labels.label! "pin_eqll") :=
   pin_eqll_meetsX_code (code_eq_text ▸ hk) hl

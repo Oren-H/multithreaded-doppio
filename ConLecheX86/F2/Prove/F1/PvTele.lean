@@ -59,12 +59,12 @@ theorem live_bound {st : Store} {us : List (BitVec 32)} (hwf : st.WF2) (har : Ar
   obtain ⟨ent, hn, he⟩ := viewE_entry hv
   have hs : (h : Nat) + ent.node.units ≤ st.top := (hwf.span h ent hn).2
   have h3 : 3 ≤ ent.node.words := by
-    rw [he]; cases e <;> simp only [Node.words] <;> (try split) <;> omega
+    rw [he]; cases e <;> simp only [Node.words] <;> (try split) <;> lia
   have hwu := Node.words_le_units ent.node
   have := hwf.top_le
   have := hwf.cap_le
   rw [har.len]
-  omega
+  lia
 
 /-- The tag byte of unit `j` (byte 0) is the header field `HdrOK.tag` fixes, read on `hdrAt`. -/
 theorem tag_byte (us : List (BitVec 32)) (j : Nat) :
@@ -72,7 +72,7 @@ theorem tag_byte (us : List (BitVec 32)) (j : Nat) :
   show _ = (BitVec.setWidth 64 (us.getD j 0#32)).toNat / 2 ^ 0 % 2 ^ 8
   have := (us.getD j 0#32).isLt
   simp only [BitVec.toNat_setWidth, Nat.pow_zero, Nat.div_one]
-  omega
+  lia
 
 /-- The zero-extended low byte of a live expression node's header unit is its tag (`HdrOK.tag`). -/
 theorem tag_val {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h : Nat} {e : NodeE}
@@ -85,7 +85,7 @@ theorem tag_val {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h :
   have ht' : (BitVec.setWidth 8 (us.getD h 0#32)).toNat = tagOf (.e e) := by rw [tag_byte]; exact ht
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_setWidth, ht', BitVec.toNat_ofNat]
-  all_goals omega
+  all_goals lia
 
 /-- The body unit of a live `forallE` node (unit `h + 2`, `FieldsOK2`), zero-extended, is its body handle. -/
 theorem body_val {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h ty b : Nat}
@@ -98,7 +98,7 @@ theorem body_val {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h 
   have h2' : us.getD (h + 2) 0#32 = BitVec.ofNat 32 b := h2
   rw [h2']
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! ## Machine-level helpers: loads of a unit of the arena -/
 
@@ -108,14 +108,14 @@ theorem ix4_addr (a idx : BitVec 64) (n c : Nat) (hi : idx.toNat = n) :
   rw [BitVec.add_assoc]; congr 1
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hi]
-  omega
+  lia
 
 theorem ix4_addr0 (a idx : BitVec 64) (n : Nat) (hi : idx.toNat = n) :
     a + idx * 4#64 = a + BitVec.ofNat 64 (4 * n) := by
   congr 1
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_mul, BitVec.toNat_ofNat, hi]
-  omega
+  lia
 
 /-- A load of at most 4 bytes at byte 0 of unit `j` of a unit list (the unit's low bits). -/
 theorem rd_unit_low {Q F : SepProp} {a : BitVec 64} {us : List (BitVec 32)} (h : Q ⊢ (X86WP.Heap.pointsToWords32 a us) ∗ F) (j : Nat)
@@ -168,7 +168,7 @@ theorem tele_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData}
     (hres : TeleRes x.st x.h st.regs.rax.toBitVec st.regs.rdx.toBitVec)
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((X86WP.Heap.pointsToWords32 x.B x.us) ∗ R)) :
     pvTeleC.Outcome 0 x R ra t ⟨st, ra⟩ :=
-  Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, sysv_ret_mem (by omega) (ret_mem0 hm)⟩, hkept, hres⟩
+  Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, sysv_ret_mem (by lia) (ret_mem0 hm)⟩, hkept, hres⟩
 
 theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int64)
     (t : MachineData) :
@@ -178,17 +178,17 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
   obtain ⟨e, hv⟩ := Option.isSome_iff_exists.1 hlive
   have hlt := live_bound hwf har hv
   have a0 : X86WP.RdOK (s.regs.r15.toBitVec + s.regs.rcx.toBitVec * 4#64) 1 := by
-    rw [ix4_addr0 _ _ hh hcx]; exact hacc.sub _ _ (by omega)
+    rw [ix4_addr0 _ _ hh hcx]; exact hacc.sub _ _ (by lia)
   have a1 : X86WP.RdOK (s.regs.r15.toBitVec + s.regs.rcx.toBitVec * 4#64 + 8#64) 4 := by
     rw [show (8#64 : BitVec 64) = BitVec.ofNat 64 8 from rfl, ix4_addr _ _ hh 8 hcx]
-    exact hacc.sub _ _ (by omega)
+    exact hacc.sub _ _ (by lia)
   have r0 := rd_unit_low (Q := s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec ∗ X86WP.Heap.pointsToWords32 x.B x.us ∗ R) (by xent) hh .W8
-    (by decide) (by omega) (addr := s.regs.r15.toBitVec + s.regs.rcx.toBitVec * 4#64)
+    (by decide) (by lia) (addr := s.regs.r15.toBitVec + s.regs.rcx.toBitVec * 4#64)
     (by rw [ix4_addr0 _ _ hh hcx, h15])
   have r1 := rd_unit_low (Q := s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec ∗ X86WP.Heap.pointsToWords32 x.B x.us ∗ R) (by xent) (hh + 2) .W32
-    (by decide) (by omega) (addr := s.regs.r15.toBitVec + s.regs.rcx.toBitVec * 4#64 + 8#64)
+    (by decide) (by lia) (addr := s.regs.r15.toBitVec + s.regs.rcx.toBitVec * 4#64 + 8#64)
     (by rw [show (8#64 : BitVec 64) = BitVec.ofNat 64 8 from rfl, ix4_addr _ _ hh 8 hcx, h15,
-      show 4 * hh + 8 = 4 * (hh + 2) by omega])
+      show 4 * hh + 8 = 4 * (hh + 2) by lia])
   have htag := tag_val har hv
   xrun hk
   ·
@@ -200,11 +200,11 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
     obtain ⟨ty, b, rfl⟩ := tag_eq7 h7
     obtain ⟨hty, hbh, hlive'⟩ := forall_kids hwf.toWF hv
     have hV : (BitVec.setWidth 64 (BitVec.setWidth 32 (x.us.getD (hh + 2) 0#32))).toNat = b :=
-      body_val har hv (by omega)
+      body_val har hv (by lia)
     have hax' : (s.regs.rax.toBitVec + 1#64).toNat = i + 1 := by
-      rw [BitVec.toNat_add, hax]; simp only [BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_add, hax]; simp only [BitVec.toNat_ofNat]; lia
     xcut .loop
-    · exact ⟨hsp, hsaved, hdf, hkept, hrs, h15, hacc, h32, hwf, har, b, i + 1, hV, hax', by omega, hlive',
+    · exact ⟨hsp, hsaved, hdf, hkept, hrs, h15, hacc, h32, hwf, har, b, i + 1, hV, hax', by lia, hlive',
         by rw [he1, tele_step hv hbh], by rw [he2, sort_step hv hbh]⟩
     · exact hm
     · show (BitVec.setWidth 64 (BitVec.setWidth 32 (x.us.getD (hh + 2) 0#32))).toNat <
@@ -228,18 +228,18 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
   obtain ⟨hsp, hsaved, hdf, hkept, ⟨h15, hdi, h32, hwf, har, hlive⟩, hacc, hrs⟩ := hpre
   have hacc' : X86WP.RdOK s.regs.r15.toBitVec (4 * x.us.length) := by rw [h15]; exact hacc
   have hcx : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat = x.h := by
-    rw [hdi]; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+    rw [hdi]; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
   xrun hk
   xcut .loop
-  · exact ⟨hsp, hsaved, hdf, hkept, hrs, h15, hacc', h32, hwf, har, x.h, 0, hcx, rfl, by omega, hlive, rfl, rfl⟩
+  · exact ⟨hsp, hsaved, hdf, hkept, hrs, h15, hacc', h32, hwf, har, x.h, 0, hcx, rfl, by lia, hlive, rfl, rfl⟩
   · simpa [pvTeleC] using hm
   · show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat < 2 ^ 64 + 1
-    rw [hcx]; omega
+    rw [hcx]; lia
 
 theorem pvTele_meets_code {k : Nat} (hk : XInfixAt code k) :
     pvTeleC.Meets 0 (Kraken.Labels.label! "pv_tele") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label
     (fun | .entry => r_entry hk x R ra t | .loop => r_loop hk x R ra t)

@@ -98,7 +98,7 @@ theorem r_projn (g : St (KView.withEnv W)) (w : MW) (h : Handle) (L : List MV) (
       simp only [MemF]
       xsep hm
     · show w.steps * 2 ^ 40 + 2 ^ 32 < w.steps * 2 ^ 40 + 2 ^ 37
-      omega
+      lia
 
 end Regions
 

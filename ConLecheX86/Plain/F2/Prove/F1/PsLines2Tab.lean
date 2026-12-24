@@ -22,7 +22,7 @@ def slot (k : Nat) (t : BitVec 64) : Nat := (cMul * t).toNat / 2 ^ (64 - k)
 
 theorem slot_lt {k : Nat} (hk : k ≤ 64) (t : BitVec 64) : slot k t < 2 ^ k := by
   unfold slot
-  rw [Nat.div_lt_iff_lt_mul (Nat.pos_of_ne_zero (by simp)), ← Nat.pow_add, show k + (64 - k) = 64 by omega]
+  rw [Nat.div_lt_iff_lt_mul (Nat.pos_of_ne_zero (by simp)), ← Nat.pow_add, show k + (64 - k) = 64 by lia]
   exact (cMul * t).isLt
 
 theorem slot_zero (k : Nat) : slot k 0#64 = 0 := by simp [slot]
@@ -69,13 +69,13 @@ theorem Tab.put (h : Tab Good k keys vals) (hk : k ≤ 64) {t : BitVec 64} {v n 
     by_cases hp : slot k t = p
     · subst hp
       rw [List.getElem?_set_self (by rw [h.lk]; exact hs)] at h1
-      rw [List.getElem?_set_ne (by omega), List.getElem?_set_self (by rw [h.lv]; omega)] at h4
-      rw [List.getElem?_set_self (by rw [List.length_set, h.lv]; omega)] at h5
+      rw [List.getElem?_set_ne (by lia), List.getElem?_set_self (by rw [h.lv]; lia)] at h4
+      rw [List.getElem?_set_self (by rw [List.length_set, h.lv]; lia)] at h5
       rw [← Option.some.inj h1, ← Option.some.inj h4, ← Option.some.inj h5]
       exact hg
     · rw [List.getElem?_set_ne hp] at h1
-      rw [List.getElem?_set_ne (by omega), List.getElem?_set_ne (by omega)] at h4
-      rw [List.getElem?_set_ne (by omega), List.getElem?_set_ne (by omega)] at h5
+      rw [List.getElem?_set_ne (by lia), List.getElem?_set_ne (by lia)] at h4
+      rw [List.getElem?_set_ne (by lia), List.getElem?_set_ne (by lia)] at h5
       exact h.good p t' v' n' h1 h2 h3 h4 h5
 
 /-- **The entry**: all keys 0 and then 1 at place 0; the values may be anything. `h1`: the text 1 is asked elsewhere. -/
@@ -109,7 +109,7 @@ structure NumAt (L : List (BitVec 8)) (n v : Nat) : Prop where
 
 theorem _root_.ConLecheX86.Hand.Prove.F1.PsLinesPredict.HitN.numAtPlain {L : List (BitVec 8)} {n v : Nat}
     (h : ConLecheX86.Hand.Prove.F1.PsLinesPredict.HitN L n v) : NumAt L n v :=
-  ⟨by have := h.1; omega, h.2.2.1, h.2.2.2.2, Or.inr h.2.2.2.1⟩
+  ⟨by have := h.1; lia, h.2.2.1, h.2.2.2.2, Or.inr h.2.2.2.1⟩
 
 theorem NumAt.no_lf {L : List (BitVec 8)} {n v : Nat} (h : NumAt L n v) : 0x0A#8 ∉ L.take n := by
   intro hm
@@ -122,23 +122,23 @@ theorem NumAt.resolve {L : List (BitVec 8)} {n v : Nat} (h : NumAt L n v) (hlen 
     (hc : ConLeche.Json.isDigit (UInt8.ofBitVec (L[n]'hlen)) = false) (hnl : L[n]'hlen ≠ 0x0A#8) :
     ConLeche.Json.parseNumber (line L) = some ((v : Int), (line L).drop n) := by
   have hno := h.no_lf
-  have hne : ∀ j (hj : j < n + 1), L[j]'(by omega) ≠ 0x0A#8 := by
+  have hne : ∀ j (hj : j < n + 1), L[j]'(by lia) ≠ 0x0A#8 := by
     intro j hj he
     by_cases hjn : j = n
     · subst hjn; exact hnl he
     · apply hno
       rw [List.mem_iff_getElem]
-      exact ⟨j, by simp; omega, by simp [List.getElem_take, he]⟩
-  have hsplit := ConLecheX86.Prove.F1.line_drop (k := n + 1) (by omega) hne
+      exact ⟨j, by simp; lia, by simp [List.getElem_take, he]⟩
+  have hsplit := ConLecheX86.Prove.F1.line_drop (k := n + 1) (by lia) hne
   have hlen' : n < (line L).length := by
-    rw [hsplit, List.length_append, ConLecheX86.Prove.F1.bytesU_length, List.length_take]; omega
+    rw [hsplit, List.length_append, ConLecheX86.Prove.F1.bytesU_length, List.length_take]; lia
   have hget : (line L)[n]? = some (UInt8.ofBitVec L[n]) := by
-    rw [hsplit, List.getElem?_append_left (by rw [ConLecheX86.Prove.F1.bytesU_length, List.length_take]; omega)]
+    rw [hsplit, List.getElem?_append_left (by rw [ConLecheX86.Prove.F1.bytesU_length, List.length_take]; lia)]
     simp [bytesU]
   have hget' : (line L)[n]'hlen' = UInt8.ofBitVec L[n] := by
     rw [List.getElem?_eq_getElem hlen'] at hget; exact Option.some.inj hget
   have htake : (line L).take n = digitsN n v := by
-    rw [hsplit, List.take_append_of_le_length (by rw [ConLecheX86.Prove.F1.bytesU_length, List.length_take]; omega),
+    rw [hsplit, List.take_append_of_le_length (by rw [ConLecheX86.Prove.F1.bytesU_length, List.length_take]; lia),
       ← h.bytes]
     simp [bytesU, List.take_take]
   by_cases hz : 10 ^ (n - 1) ≤ v
@@ -168,7 +168,7 @@ def NumGood (c : Nat) (m : Nat → BitVec 32) (t : BitVec 64) (v n : BitVec 32) 
 theorem NumGood.mono {c c' : Nat} {m m' : Nat → BitVec 32} (hc : c ≤ c') (hm : ∀ i, i < c → m' i = m i) {t : BitVec 64}
     {v n : BitVec 32} (h : NumGood c m t v n) : NumGood c' m' t v n := by
   obtain ⟨d, i, l, h1, h2, h3, h4, h5, h6, h7⟩ := h
-  exact ⟨d, i, l, h1, h2, h3, h4, h5, by omega, by rw [hm i h6]; exact h7⟩
+  exact ⟨d, i, l, h1, h2, h3, h4, h5, by lia, by rw [hm i h6]; exact h7⟩
 
 /-- A number's text is not the word 0. -/
 theorem NumAt.word_ne {l : List (BitVec 8)} (hl : l.length = 8) {n v : Nat} (h : NumAt l n v) :
@@ -176,15 +176,15 @@ theorem NumAt.word_ne {l : List (BitVec 8)} (hl : l.length = 8) {n v : Nat} (h :
   intro h0
   have hb := byteAt_wob hl (k := 0) (by decide)
   rw [h0] at hb
-  have hz : l[0]'(by omega) = 0#8 := by
+  have hz : l[0]'(by lia) = 0#8 := by
     apply BitVec.eq_of_toNat_eq
     rw [← hb]
     decide
-  have hmem : UInt8.ofBitVec (l[0]'(by omega)) ∈ digitsN n v := by
+  have hmem : UInt8.ofBitVec (l[0]'(by lia)) ∈ digitsN n v := by
     rw [← h.bytes, bytesU]
     refine List.mem_map_of_mem ?_
     rw [List.mem_iff_getElem]
-    exact ⟨0, by simp; have := h.pos; omega, by simp⟩
+    exact ⟨0, by simp; have := h.pos; lia, by simp⟩
   have hd := isDigit_of_mem_digitsN hmem
   rw [hz] at hd
   exact absurd hd.1 (by decide)
@@ -195,17 +195,17 @@ theorem NumGood.at {c : Nat} {m : Nat → BitVec 32} {L : List (BitVec 8)} {o : 
     (hL : o + 8 ≤ L.length) (h : NumGood c m (win L o) v n) :
     ∃ d i : Nat, d ≤ 8 ∧ n = BitVec.ofNat 32 d ∧ NumAt (L.drop o) d i ∧ i < c ∧ v = m i := by
   obtain ⟨d, i, l, h1, h2, h3, h4, h5, h6, h7⟩ := h
-  have he : (L.drop o).take 8 = l := wob_inj (by simp; omega) h2 h1
+  have he : (L.drop o).take 8 = l := wob_inj (by simp; lia) h2 h1
   refine ⟨d, i, h3, h4, ⟨h5.pos, ?_, h5.lt, h5.lead⟩, h6, h7⟩
-  rw [← h5.bytes, ← he, List.take_take, show min d 8 = d by omega]
+  rw [← h5.bytes, ← he, List.take_take, show min d 8 = d by lia]
 
 /-- What the routine puts in: the id just read at `o`, of at most eight digits. -/
 theorem NumAt.good {c : Nat} {m : Nat → BitVec 32} {L : List (BitVec 8)} {o d i : Nat} (hL : o + 8 ≤ L.length)
     (hd : d ≤ 8) (h : NumAt (L.drop o) d i) (hi : i < c) :
     NumGood c m (win L o) (m i) (BitVec.ofNat 32 d) ∧ win L o ≠ 0#64 := by
   have h' : NumAt ((L.drop o).take 8) d i :=
-    ⟨h.pos, by rw [List.take_take, show min d 8 = d by omega]; exact h.bytes, h.lt, h.lead⟩
-  exact ⟨⟨d, i, _, rfl, by simp; omega, hd, rfl, h', hi, rfl⟩, h'.word_ne (by simp; omega)⟩
+    ⟨h.pos, by rw [List.take_take, show min d 8 = d by lia]; exact h.bytes, h.lt, h.lead⟩
+  exact ⟨⟨d, i, _, rfl, by simp; lia, hd, rfl, h', hi, rfl⟩, h'.word_ne (by simp; lia)⟩
 
 /-- A number con-leche reads at `L`, as `NumAt`; `h0`: it does not begin with a minus (`-0` is a number too). -/
 theorem NumAt.of_parse {L : List (BitVec 8)} {n v : Nat}
@@ -214,21 +214,21 @@ theorem NumAt.of_parse {L : List (BitVec 8)} {n v : Nat}
   by_cases hv : 1 ≤ v
   · obtain ⟨h1, h2, h3, h4⟩ := parse_digitsN hp hn hno hv
     exact ⟨h4, h1, h3, Or.inr h2⟩
-  · have hv0 : v = 0 := by omega
+  · have hv0 : v = 0 := by lia
     subst hv0
     obtain ⟨s, hs, hst, _⟩ := ConLeche.Json.parseNumber_sound hp
     have hsplit := ConLecheX86.Prove.F1.line_drop hn
       (ConLecheX86.Hand.Prove.F1.PsLinesPredict.ne_lf_of_not_mem_take hn hno)
     have hnl : n ≤ (line L).length := by
-      rw [hsplit, List.length_append, ConLecheX86.Prove.F1.bytesU_length, List.length_take]; omega
+      rw [hsplit, List.length_append, ConLecheX86.Prove.F1.bytesU_length, List.length_take]; lia
     have hsl : s.length = n := by
       have := congrArg List.length hs
       simp only [List.length_append, List.length_drop] at this
-      omega
+      lia
     have htake : s = bytesU (L.take n) := by
       have e1 : (line L).take n = s := by rw [hs, List.take_left' hsl]
       have e2 : (line L).take n = bytesU (L.take n) := by
-        rw [hsplit, List.take_left' (by rw [ConLecheX86.Prove.F1.bytesU_length, List.length_take]; omega)]
+        rw [hsplit, List.take_left' (by rw [ConLecheX86.Prove.F1.bytesU_length, List.length_take]; lia)]
       rw [← e1, e2]
     generalize hz : ((0 : Nat) : Int) = z at hst
     cases hst with
@@ -248,7 +248,7 @@ theorem NumAt.of_parse {L : List (BitVec 8)} {n v : Nat}
           have h2 := congrArg UInt8.toBitVec h1
           exact congrArg some h2.symm
     | @nonneg _ m hi =>
-      have hm : m = 0 := by omega
+      have hm : m = 0 := by lia
       cases hi with
       | zero =>
         have hn1 : n = 1 := by simpa using hsl.symm
@@ -259,7 +259,7 @@ theorem NumAt.of_parse {L : List (BitVec 8)} {n v : Nat}
         have hge := ConLecheX86.Hand.Prove.F1.PsLinesPredict.digitsValue_ge (ds := ds) hd1
         have h10 : 0 < 10 ^ ds.length := Nat.pos_of_ne_zero (by simp)
         rw [hm] at hge
-        omega
+        lia
 
 end ConLecheX86.F2.Prove.F1.PsLines2
 

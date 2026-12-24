@@ -41,21 +41,21 @@ theorem r_bvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnBCode.code_i
   have hsw : WrOK (s.regs.rsp.toBitVec - BitVec.ofNat 64 dd) (dd + 8) := by rw [hsp']; exact hstk.2
   have hsr : RdOK (s.regs.rsp.toBitVec - BitVec.ofNat 64 dd) (dd + 8) := by rw [hsp']; exact hstk.1
   obtain ⟨v, hv, htg, hfl, hspan⟩ := node_at hok hdec
-  obtain ⟨i, rfl⟩ := view_tag1 (tag_of_eq (by omega) htg htag)
+  obtain ⟨i, rfl⟩ := view_tag1 (tag_of_eq (by lia) htg htag)
   obtain ⟨hdi', hi16⟩ := bvar_facts hok.wf hv hcut hsi1
   rw [← hdi] at hdec hv htg hfl hspan hdi32 hcut
   rw [← hbp] at hsi1 hdi' hcut
   have hw2 : s.regs.rdi.toBitVec.toNat + 6 ≤ x.img.us.length := by
-    have := hspan; simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ↓reduceIte] at this; omega
-  have hw3 : s.regs.rdi.toBitVec.toNat + 2 + 1 < x.img.us.length := by omega
+    have := hspan; simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ↓reduceIte] at this; lia
+  have hw3 : s.regs.rdi.toBitVec.toNat + 2 + 1 < x.img.us.length := by lia
   have hfl' : u64At x.img.us (s.regs.rdi.toBitVec.toNat + 2) = BitVec.ofNat 64 i := hfl
   have hrA' : RdOK (x.top - BitVec.ofNat 64 (4 * x.vs.length)) (4 * x.vs.length) := hrA
   obtain ⟨hj', hsh⟩ := hc0.var hargs hv hdec (by rw [hbp]; exact hrest.1.1) hdi'
-  have hjn : x.vs.length - 1 - (i - s.regs.rbp.toBitVec.toNat) < x.vs.length := by omega
+  have hjn : x.vs.length - 1 - (i - s.regs.rbp.toBitVec.toNat) < x.vs.length := by lia
   have hag := args_get' x hjn
   simp only [cellsAt, ConLecheX86.F2.Prove.Walk.GoN.St.init, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells, oldPart_open]
   rw [← h14, ← h15, ← hsp']
-  refine wpS_var (us := x.img.us) (vs := x.vs) (top := x.top) (i := i) (by xent) (by xent) (by xent) hwB hwS hrA' htop hw3 hfl' hdi' hi16 (by omega) ?_
+  refine wpS_var (us := x.img.us) (vs := x.vs) (top := x.top) (i := i) (by xent) (by xent) (by xent) hwB hwS hrA' htop hw3 hfl' hdi' hi16 (by lia) ?_
   obtain ⟨vw, hvw⟩ : ∃ vw, x.vs.getD (x.vs.length - 1 - (i - s.regs.rbp.toBitVec.toNat)) 0#32 = vw := ⟨_, rfl⟩
   rw [hvw] at hag ⊢
   have hvw32 := vw.isLt
@@ -65,7 +65,7 @@ theorem r_bvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnBCode.code_i
   · show s.regs.rsp.toBitVec + 8#64 = _
     rw [hsp']
   · show Run x t (BitVec.setWidth 64 vw).toNat x.st
-    rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by omega)]
+    rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by lia)]
     exact go_bvar_arg (by rw [← hdi]; exact hv) (by rw [← hbp]; exact hj') hkn (args_size x ▸ Nat.le_refl _) (by rw [← hbp]; exact hag)
       (Or.inr (hsh _ hag _)) (by rw [← hbp]; exact hdi')
   · rw [hsp', h14, h15] at hm

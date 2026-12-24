@@ -50,7 +50,7 @@ theorem r_put {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : Hy
   have hms0 := hms
   obtain ⟨hS', hB', hstep, hV, henv, he, hhs, hf, hlim', hwb', hlo', hacc⟩ := hms0
   have hsl : x.x.lo.toNat + 331776 ≤ x.x.lim.toNat := hq.slack
-  have h56 : x.x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have h56 : x.x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by lia
   obtain ⟨hfR, hfW⟩ := harea.guard (slack := 56) h56
   have e56' : t.regs.rsp.toBitVec - BitVec.ofNat 64 56 = s.regs.rsp.toBitVec := by rw [hsp]
   rw [e56'] at hfR hfW
@@ -64,12 +64,12 @@ theorem r_put {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : Hy
   have hi' : slotOf s.regs.r12.toBitVec < 65536 := hi
   have hwlen := hq'.wlen
   have hj : 2 * kslot kSall (slotOf s.regs.r12.toBitVec) + 1 < x'.ws.length := by
-    rw [hwlen, kslot15]; show _ < 2097152; omega
+    rw [hwlen, kslot15]; show _ < 2097152; lia
   have hA := slot_addr15 x'.wb s.regs.r12.toBitVec
   have hwa' : WrOK x'.wb (8 * aWords) := by rw [hwb']; exact hwa
   have hwA : WrOK (x'.wb + ((11400714819323198485#64 * s.regs.r12.toBitVec) >>> 44 &&& 18446744073709551600#64) +
       15728640#64) 16 := by
-    rw [hA]; refine hwa'.sub _ _ ?_; rw [kslot15]; show _ ≤ 8 * 2097152; omega
+    rw [hA]; refine hwa'.sub _ _ ?_; rw [kslot15]; show _ ≤ 8 * 2097152; lia
   generalize hAg : (x'.wb + ((11400714819323198485#64 * s.regs.r12.toBitVec) >>> 44 &&& 18446744073709551600#64) +
       15728640#64) = Ag at hwA hA ⊢
   rw [slot64 x'.wb Ag x'.ws _ hA hj]
@@ -83,14 +83,14 @@ theorem r_put {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : Hy
   have hwr : ((BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec) <<< 32 |||
       BitVec.setWidth 64 x'.gen) >>> 32).setWidth 32 = BitVec.ofNat 32 e' := by
     rw [hi_or_shl]; apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; rw [hrax]; omega
+    simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; rw [hrax]; lia
   generalize hW : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec) <<< 32 |||
       BitVec.setWidth 64 x'.gen) = W at hm hw32 hwr ⊢
   obtain ⟨Nn, hNn⟩ := Option.isSome_iff_exists.mp hnd
   obtain ⟨Rr, hRr⟩ := Option.isSome_iff_exists.mp hrd
   have hF := scaM_find hwf hNn hRr hen hmod
   have hkey : s.regs.r12.toBitVec = BitVec.ofNat 64 x.a.e := by
-    apply BitVec.eq_of_toNat_eq; rw [h12, BitVec.toNat_ofNat]; omega
+    apply BitVec.eq_of_toNat_eq; rw [h12, BitVec.toNat_ofNat]; lia
   have hdec : (x'.st.decodeE (s.regs.r12.toBitVec).toNat).isSome := by
     obtain ⟨v, hv, -⟩ := hcomp
     obtain ⟨E, hE⟩ := Option.isSome_iff_exists.mp (decodeE_isSome_of_view hwf hv)
@@ -105,7 +105,7 @@ theorem r_put {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : Hy
   refine sc_ret ({ x' with ws := wSet2 x'.ws j s.regs.r12.toBitVec W } : QX T) ?_ hdf
     ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept hms hq2 hacc' hgen hmo2 ?_ ?_
   · show s.regs.rsp.toBitVec + 64#64 = t.regs.rsp.toBitVec + 8#64
-    rw [e0]; bv_omega
+    rw [e0]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · show _ = some ((BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec)).toNat, x'.st)
     rw [zext32_toNat hrax he'32]; exact hmod
   · simp only [QCells, StoreCells2, LimitCell, ConLecheX86.Prove.F9.PinsB.LimitCell, WalkArea]

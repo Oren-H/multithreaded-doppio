@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Compose.Supply.KnotC3Open4
 import ConLecheX86.F2.Compose.Supply.KnotC3IotaFlat
 import ConLecheX86.F2.Compose.Supply.KnotC3IotaRanked
@@ -12,7 +12,7 @@ namespace ConLecheX86.F2.Compose.Supply.KnotC3Iota
 open ConLecheX86.F2.Compose.Supply.KnotC3
 
 theorem iotaCallees_c3 [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata] :
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata] :
     ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
       ∀ V : ConLecheX86.F2.Compose.Views, ConLecheX86.F2.Compose.Knot.PlugIR.IotaCalleesAt M V := by
   intro M _ hM V
@@ -21,7 +21,7 @@ theorem iotaCallees_c3 [XHost]
 
 /-- **`hc3` relative to `oA` only.** -/
 theorem knotFns_c3_open5 [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
     (oWR : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
       ∀ V : ConLecheX86.F2.Compose.Views, WmRunAt M V)
     (oA : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb → ∀ V : ConLecheX86.F2.Compose.Views,

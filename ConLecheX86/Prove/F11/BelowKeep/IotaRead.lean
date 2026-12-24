@@ -221,16 +221,16 @@ theorem dkr_minorsFrom (pre : List Handle) (mot : Nat) :
   | zero =>
     intro q hq
     rw [@minorsFrom.eq_def RState T.I]
-    have : ¬ q < pre.length := by omega
+    have : ¬ q < pre.length := by lia
     simp only [this, ↓reduceIte]
     exact DKX.pure _
   | succ n ih =>
     intro q hq
     rw [@minorsFrom.eq_def RState T.I]
-    have hlt : q < pre.length := by omega
+    have hlt : q < pre.length := by lia
     simp only [hlt, ↓reduceIte]
     exact DKX.bind (dkr_isMinorAt T pre mot q) fun b =>
-      DKX.bind (ih (q + 1) (by omega)) fun rest => by dkY
+      DKX.bind (ih (q + 1) (by lia)) fun rest => by dkY
 theorem dkr_minorsFrom' (pre : List Handle) (mot q : Nat) : DKX (@minorsFrom RState T.I pre mot q) :=
   dkr_minorsFrom T pre mot _ q rfl
 local macro_rules | `(tactic| dkY_known) => `(tactic| apply dkr_minorsFrom')
@@ -273,16 +273,16 @@ theorem dkr_iotaBVars (rP n : Nat) : ∀ (m i : Nat), n - i = m → DKX (@iotaBV
   | zero =>
     intro i hi
     rw [@iotaBVars.eq_def RState T.I]
-    have : ¬ i < n := by omega
+    have : ¬ i < n := by lia
     simp only [this, ↓reduceIte]
     exact DKX.pure _
   | succ m ih =>
     intro i hi
     rw [@iotaBVars.eq_def RState T.I]
-    have hlt : i < n := by omega
+    have hlt : i < n := by lia
     simp only [hlt, ↓reduceIte]
     exact DKX.bind (dkx_internBVarE T _) fun b =>
-      DKX.bind (ih (i + 1) (by omega)) fun rest => DKX.pure _
+      DKX.bind (ih (i + 1) (by lia)) fun rest => DKX.pure _
 theorem dkr_iotaBVars' (rP n i : Nat) : DKX (@iotaBVars RState T.I rP n i) := dkr_iotaBVars T rP n _ i rfl
 local macro_rules | `(tactic| dkY_known) => `(tactic| apply dkr_iotaBVars')
 

@@ -42,7 +42,7 @@ theorem r_t {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) (x :
     · exact ⟨hM _ ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hdi', kids_in hI hwf.toWF hv hkd trivial (ks := [a, b]) rfl, hf, hlt⟩
     · unfold WMem; rw [← e15]; xsep hm
     · show turns g s + 11 < turns g s + 17
-      omega
+      lia
   ·
     obtain ⟨a, b, rfl⟩ := shape7 (htk 7 (by decide) (by assumption))
     obtain ⟨hf, hlt⟩ := two_flds (a := a) (b := b) hC hle hv trivial rfl rfl
@@ -50,7 +50,7 @@ theorem r_t {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) (x :
     · exact ⟨hM _ ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hdi', kids_in hI hwf.toWF hv hkd trivial (ks := [a, b]) rfl, hf, hlt⟩
     · unfold WMem; rw [← e15]; xsep hm
     · show turns g s + 11 < turns g s + 17
-      omega
+      lia
   ·
     obtain ⟨n, us, rfl⟩ := ConLecheX86.Prove.F9.Lp.tag4 (htk 4 (by decide) (by assumption))
     obtain ⟨f1, f2⟩ := kid2_read hwf.toWF har hv trivial trivial
@@ -58,23 +58,23 @@ theorem r_t {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) (x :
     · exact ⟨hM _ ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hdi', kids_in hI hwf.toWF hv hkd trivial (ks := [us]) rfl, fld_units hC hv (units_lt rfl rfl (by simp [Node.words])) f1 f2⟩
     · unfold WMem; rw [← e15]; xsep hm
     · show turns g s + 6 < turns g s + 17
-      omega
+      lia
   ·
     obtain ⟨us, rfl⟩ := ConLecheX86.Prove.F9.Lp.tag21 (htk 21 (by decide) (by assumption))
     xcut (.list g c us)
     · exact ⟨hC.to ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hdi', hI, hv⟩
     · unfold WMem; rw [← e15]; xsep hm
     · show turns g s + 7 < turns g s + 17
-      omega
+      lia
   ·
     obtain ⟨n, rfl⟩ := ConLecheX86.Prove.F9.Lp.tag20 (htk 20 (by decide) (by assumption))
     have hnm : (n : Nat) < c := ConLecheX86.Prove.F9.Lp.param_lt hwf.toWF hv
     have hf : u64At x.us (c + 2) = pack n 0 := ConLecheX86.F2.Prove.F9.Lp.rd_fields2 har hv
     xcut (.param g c n)
-    · exact ⟨hC.to ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hdi', hI, hv, fld_units hC hv (units_lt rfl rfl (by simp [Node.words])) (u64At_pack hf (by simp only [Handle] at *; omega) (by decide)).1 hnm⟩
+    · exact ⟨hC.to ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hdi', hI, hv, fld_units hC hv (units_lt rfl rfl (by simp [Node.words])) (u64At_pack hf (by simp only [Handle] at *; lia) (by decide)).1 hnm⟩
     · unfold WMem; rw [← e15]; xsep hm
     · show turns g s + 7 < turns g s + 17
-      omega
+      lia
   ·
     obtain ⟨a, b, rfl⟩ := shape18 (htk 18 (by decide) (by assumption))
     obtain ⟨f1, f2⟩ := kid1_read hwf.toWF har hv trivial trivial
@@ -83,7 +83,7 @@ theorem r_t {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) (x :
     · exact ⟨hM _ ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hdi', kids_in hI hwf.toWF hv hkd trivial (ks := [a, b]) rfl, ⟨fld_units hC hv (units_lt rfl rfl (by simp [Node.words])) f1 f2, fld_units hC hv (units_lt rfl rfl (by simp [Node.words])) u1 u2⟩, Nat.lt_of_lt_of_le u2 hle⟩
     · unfold WMem; rw [← e15]; xsep hm
     · show turns g s + 11 < turns g s + 17
-      omega
+      lia
   · obtain ⟨a, b, rfl⟩ := shape19 (htk 19 (by decide) (by assumption))
     obtain ⟨f1, f2⟩ := kid1_read hwf.toWF har hv trivial trivial
     obtain ⟨u1, u2⟩ := kid2_read hwf.toWF har hv trivial trivial
@@ -91,7 +91,7 @@ theorem r_t {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) (x :
     · exact ⟨hM _ ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hdi', kids_in hI hwf.toWF hv hkd trivial (ks := [a, b]) rfl, ⟨fld_units hC hv (units_lt rfl rfl (by simp [Node.words])) f1 f2, fld_units hC hv (units_lt rfl rfl (by simp [Node.words])) u1 u2⟩, Nat.lt_of_lt_of_le u2 hle⟩
     · unfold WMem; rw [← e15]; xsep hm
     · show turns g s + 11 < turns g s + 17
-      omega
+      lia
   ·
     obtain ⟨a, rfl⟩ := shape17 (htk 17 (by decide) (by assumption))
     obtain ⟨f1, f2⟩ := kid1_read hwf.toWF har hv trivial trivial
@@ -99,7 +99,7 @@ theorem r_t {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) (x :
     · exact ⟨hM _ ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hdi', kids_in hI hwf.toWF hv hkd trivial (ks := [a]) rfl, fld_units hC hv (units_lt rfl rfl (by simp [Node.words])) f1 f2⟩
     · unfold WMem; rw [← e15]; xsep hm
     · show turns g s + 6 < turns g s + 17
-      omega
+      lia
   ·
     obtain ⟨a, rfl⟩ := shape3 (htk 3 (by decide) (by assumption))
     obtain ⟨f1, f2⟩ := kid1_read hwf.toWF har hv trivial trivial
@@ -107,7 +107,7 @@ theorem r_t {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) (x :
     · exact ⟨hM _ ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hdi', kids_in hI hwf.toWF hv hkd trivial (ks := [a]) rfl, fld_units hC hv (units_lt rfl rfl (by simp [Node.words])) f1 f2⟩
     · unfold WMem; rw [← e15]; xsep hm
     · show turns g s + 6 < turns g s + 17
-      omega
+      lia
   ·
     obtain ⟨sn, i, e, rfl⟩ := ConLecheX86.Prove.F9.Lp.tag11 (htk 11 (by decide) (by assumption))
     obtain ⟨f1, f2⟩ := kid2_read hwf.toWF har hv trivial trivial
@@ -115,7 +115,7 @@ theorem r_t {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) (x :
     · exact ⟨hM _ ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hdi', kids_in hI hwf.toWF hv hkd trivial (ks := [e]) rfl, fld_units hC hv (units_lt rfl rfl (by simp [Node.words])) f1 f2⟩
     · unfold WMem; rw [← e15]; xsep hm
     · show turns g s + 6 < turns g s + 17
-      omega
+      lia
   ·
     obtain ⟨a, b, d, rfl⟩ := ConLecheX86.Prove.F9.Lp.tag8 (htk 8 (by decide) (by assumption))
     obtain ⟨f1, f2⟩ := kid1_read hwf.toWF har hv trivial trivial
@@ -126,7 +126,7 @@ theorem r_t {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) (x :
         ⟨fld_units hC hv (units_lt rfl rfl (by simp [Node.words])) f1 f2, fld_units hC hv (units_lt rfl rfl (by simp [Node.words])) u1 u2, fld_units hC hv (units_lt rfl rfl (by simp [Node.words])) w1 w2⟩, Nat.lt_of_lt_of_le u2 hle, Nat.lt_of_lt_of_le w2 hle⟩
     · unfold WMem; rw [← e15]; xsep hm
     · show turns g s + 16 < turns g s + 17
-      omega
+      lia
   ·
     xend
     refine m_end hC.rk.r14 hC.rk.r15 hC.rk.df (Satisfies.mono (wmem_any (x := x) (R := R) (ra := ra) (t := t) (g := g)) ?_)
@@ -138,6 +138,6 @@ theorem r_t {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) (x :
     · exact ⟨hM _ ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hdi', kids_in hI hwf.toWF hv hkd trivial (ks := [ty]) rfl, fld_units hC hv (units_lt rfl rfl (by simp [Node.words])) f1 f2⟩
     · unfold WMem; rw [← e15]; xsep hm
     · show turns g s + 6 < turns g s + 17
-      omega
+      lia
 
 end ConLecheX86.Hand.F2.Prove.Kept.LpMark

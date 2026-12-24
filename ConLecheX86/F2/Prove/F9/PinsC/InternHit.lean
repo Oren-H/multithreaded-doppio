@@ -105,12 +105,12 @@ theorem mkVarAs_hit2 {i : Nat} {ty h : Handle} {et : Expr} (hwf : st.WF) (ht : s
       rw [if_pos ⟨hj, h0⟩]
       exact hmake hj
     · have e : i = 2 ^ 29 + (st.ctx.length + (2 * j + 1)) := by rw [hij]; simp only [Store.numIn, hj, h0, if_true, if_false]
-      rw [if_neg (by omega)]
+      rw [if_neg (by lia)]
       split
       · next h1 => exact same h1
       · split
         · next h1 => exact same h1
-        · have e2 : (i - 2 ^ 29 - st.ctx.length) / 2 = j := by omega
+        · have e2 : (i - 2 ^ 29 - st.ctx.length) / 2 = j := by lia
           rw [e2, if_pos ⟨hj, (Store.numIn_plain hj).trans hij.symm⟩]
           exact hmake hj
   · cases hp : st.ctx.idxOf? h with
@@ -125,10 +125,10 @@ theorem mkVarAs_hit2 {i : Nat} {ty h : Handle} {et : Expr} (hwf : st.WF) (ht : s
       rw [hc, if_neg (fun hx => Nat.ne_of_gt hpos hx.2), if_pos hself]
     | none =>
       have e : i = 2 ^ 29 + (st.ctx.length + 2 * h) := by rw [hij]; simp only [Store.numIn, hj, if_false, hp]
-      rw [if_neg (by omega)]
+      rw [if_neg (by lia)]
       split
       · next h1 => exact same h1
-      · have e2 : (i - 2 ^ 29 - st.ctx.length) / 2 = h := by show @Eq Nat _ _; omega
+      · have e2 : (i - 2 ^ 29 - st.ctx.length) / 2 = h := by show @Eq Nat _ _; lia
         rw [e2, if_pos hself]
 
 /-- **The memoised term intern hits**: with a sound memo, a term some handle `h` decodes to is interned to `h`,

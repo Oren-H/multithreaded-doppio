@@ -17,7 +17,7 @@ theorem inst_spec (hlr : LrOK (LvS fe) lr) {t : Handle} {e : Nat} {v : Handle ×
     (h : Hd fe σ.store A lo bt hi 0 t e) : Built GdS (LvS fe) bt A σ v.2 σ' ∧ Clo σ'.store v.1 := by
   obtain ⟨T, T', h1, -⟩ := h.dec
   obtain ⟨V, hl, hV⟩ := env_of_slots h.top h.sl
-  have hg : GdS V.length T := (gdS_iff hwf h1 h.sat).mpr (by omega)
+  have hg : GdS V.length T := (gdS_iff hwf h1 h.sat).mpr (by lia)
   obtain ⟨hB, hd⟩ := (all_spec (relOK_safe fe) hlr).2.2.2 _ _ _ _ _ _ hr _ _ _ hwf hw h1 h.sat hV hg
   exact ⟨hB, .ofDec hB.wf hd ((relOK_safe fe).inst V T (hV.good (relOK_safe fe).inst) hg)⟩
 
@@ -25,7 +25,7 @@ theorem instL_spec (hlr : LrOK (LvS fe) lr) {t L : Handle} {e : Nat} {v : Handle
     (h : Hd fe σ.store A lo bt hi L t e) : Built GdS (LvS fe) bt A σ v.2 σ' ∧ Clo σ'.store v.1 := by
   obtain ⟨T, T', h1, h2⟩ := h.dec
   obtain ⟨V, hl, hV⟩ := env_of_slots h.top h.sl
-  have hg : GdS V.length T' := (gdS_lv h2).mpr ((gdS_iff hwf h1 h.sat).mpr (by omega))
+  have hg : GdS V.length T' := (gdS_lv h2).mpr ((gdS_iff hwf h1 h.sat).mpr (by lia))
   obtain ⟨hB, hd⟩ := (all_spec (relOK_safe fe) hlr).2.1 _ _ _ _ _ _ _ hr _ _ _ _ hwf hw h1 h.sat h2 hV hg
   exact ⟨hB, .ofDec hB.wf hd ((relOK_safe fe).inst V T' (hV.good (relOK_safe fe).inst) hg)⟩
 
@@ -45,8 +45,8 @@ theorem hsBelow_eq {st : Store} {E O : Nat → Prop} {A₁ A₂ : Area} (h : Sim
   apply List.map_congr_left
   intro k hk
   have hk := List.mem_range.mp hk
-  have := h.hEq (hE (n - 1 - k) (by omega))
-  rw [show e - 1 - (n - 1 - k) = e - n + k by omega] at this
+  have := h.hEq (hE (n - 1 - k) (by lia))
+  rw [show e - 1 - (n - 1 - k) = e - n + k by lia] at this
   exact this
 
 /-- **The four functions over two areas**, all at once: the first run, that of an approximation, is one of the function itself; and the function over the other
@@ -143,7 +143,7 @@ theorem all_zero (hlr : LrOK (LvS fe) lr) :
       obtain ⟨T, hT⟩ := Option.isSome_iff_exists.mp hd
       have hE : ∀ j, j < τ.store.lbr t → E (e - 1 - j) := fun j hj => hc j (by rw [lbr_ext hst hT] at hj; exact hj)
       refine .bind (Q := fun a b _ => Sim st E O a b) (fun v σ' h => (ihS _ _ _ _ _ _ h).2 st E O A₂ lo bt hi hst hwf hw hh.sl hs hE) fun q q' σ₂ _ hq => ?_
-      rw [hsBelow_eq hq (by have := hh.top; omega) hE]
+      rw [hsBelow_eq hq (by have := hh.top; lia) hE]
       exact .same fun r σ₃ _ => .pure ⟨rfl, hq⟩
   · intro fF fS ihF ihS A e n σ A' σ' hr
     have real : wmSlotsH lr A e n σ = .ok (A', σ') := by
@@ -163,19 +163,19 @@ theorem all_zero (hlr : LrOK (LvS fe) lr) :
       cases n with
       | zero => rw [wmSlotsH_zero]; exact .pure hs
       | succ n =>
-        have hix : e - 1 - n = e - (n + 1) := by omega
-        have hEn := hE n (by omega)
-        have hsn := hsl n (by omega)
+        have hix : e - 1 - n = e - (n + 1) := by lia
+        have hEn := hE n (by lia)
+        have hsn := hsl n (by lia)
         rw [hix] at hEn hsn
         rw [wmSlotsH_succ, hs.hEq hEn]
-        refine .ite (fun _ => fun v σ' h => (ihS _ _ _ _ _ _ h).2 st E O A₂ lo bt hi hst hwf hw (fun j hj => hsl j (by omega)) hs (fun j hj => hE j (by omega))) (fun _ => ?_)
+        refine .ite (fun _ => fun v σ' h => (ihS _ _ _ _ _ _ h).2 st E O A₂ lo bt hi hst hwf hw (fun j hj => hsl j (by lia)) hs (fun j hj => hE j (by lia))) (fun _ => ?_)
         refine .bind (Q := fun q q' σ₁ => QR st E O q q' σ₁ ∧ Built GdS (LvS fe) bt A σ q.2 σ₁) (fun v σ' h => ?_) fun q q' σ₂ _ hq => ?_
         · obtain ⟨k1, k2⟩ := ihF _ _ _ _ _ h
           obtain ⟨v', k3, k4⟩ := k2 st E O A₂ lo bt hi hst hwf hw hsn hs hEn
           exact ⟨v', k3, k4, (force_spec' hlr k1 hwf hw hsn).1⟩
         · obtain ⟨⟨-, s1⟩, hB⟩ := hq
           exact fun v σ' h => (ihS _ _ _ _ _ _ h).2 st E O q'.2 lo bt hi (hst.trans (hB.keep 0).ext) hB.wf hB.awf
-            (fun j hj => (hsl j (by omega)).moves (Moves.built hB) (Nat.zero_le _) (Nat.zero_le _)) s1 (fun j hj => hE j (by omega))
+            (fun j hj => (hsl j (by lia)).moves (Moves.built hB) (Nat.zero_le _) (Nat.zero_le _)) s1 (fun j hj => hE j (by lia))
   · intro fS ihS A t e σ v σ' hr
     have real : wmInstH lr A t e σ = .ok (v, σ') := by
       obtain ⟨v', h1, rfl⟩ := RR.use (R := fun a b _ => b = a) (y := wmInstH lr A t e) hr (by
@@ -195,7 +195,7 @@ theorem all_zero (hlr : LrOK (LvS fe) lr) :
       obtain ⟨T, hT⟩ := Option.isSome_iff_exists.mp hd
       have hE : ∀ j, j < τ.store.lbr t → E (e - 1 - j) := fun j hj => hc j (by rw [lbr_ext hst hT] at hj; exact hj)
       refine .bind (Q := fun a b _ => Sim st E O a b) (fun v σ' h => (ihS _ _ _ _ _ _ h).2 st E O A₂ lo bt hi hst hwf hw hh.sl hs hE) fun q q' σ₂ _ hq => ?_
-      rw [hsBelow_eq hq (by have := hh.top; omega) hE]
+      rw [hsBelow_eq hq (by have := hh.top; lia) hE]
       exact .same fun r σ₃ _ => .pure ⟨rfl, hq⟩
 
 end

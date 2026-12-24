@@ -50,7 +50,7 @@ theorem tag_of_view {st : Store} {img : StoreImg2} (hI : StoreImgOK2 st img) {h 
   show (img.us.getD h 0).toNat % 256 = (BitVec.setWidth 64 (img.us.getD h 0)).toNat / 2 ^ 0 % 2 ^ 8
   rw [BitVec.toNat_setWidth, Nat.pow_zero, Nat.div_one]
   have := (img.us.getD h 0).isLt
-  omega
+  lia
 
 /-- The `F_NRES` bit clear gives the R bit. -/
 theorem res_of_nres {st : Store} {img : StoreImg2} (hI : StoreImgOK2 st img) {h : Nat} {v : NodeE}
@@ -67,7 +67,7 @@ theorem res_of_nres {st : Store} {img : StoreImg2} (hI : StoreImgOK2 st img) {h 
     show ¬ ((BitVec.setWidth 64 (img.us.getD h 0)).toNat / 2 ^ 10 % 2 ^ 1 = 1)
     rw [BitVec.toNat_setWidth]
     have := (img.us.getD h 0).isLt
-    omega
+    lia
   rw [e] at hf
   cases hr : st.resBit h
   · exact absurd hr hf
@@ -126,7 +126,7 @@ theorem base_rec {st : Store} {fe : EnvV} {img : StoreImg2} {e : ConLecheX86.Pro
       ci.cv.type = crTy e.ews (nw img.us c) ∧ (st.decodeE ci.cv.type).isSome = true := by
   obtain ⟨hiff, hk⟩ := hE.rep.word c w hn
   have hd : st.declOf c ≠ 0 := fun h => hw (hiff.mp h)
-  obtain ⟨k, hk1⟩ : ∃ k, st.declOf c = k + 1 := ⟨st.declOf c - 1, by omega⟩
+  obtain ⟨k, hk1⟩ : ∃ k, st.declOf c = k + 1 := ⟨st.declOf c - 1, by lia⟩
   have hoff := hk k hk1
   have hklt : k < fe.base.consts.size := by
     have := (List.getElem?_eq_some_iff.mp hoff).1

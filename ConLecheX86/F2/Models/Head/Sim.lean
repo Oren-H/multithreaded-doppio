@@ -656,7 +656,7 @@ theorem Loop.run : ∀ {k : Nat} {a b : Expr}, Loop mode eager env d k a b → �
       Bool.and_self, hsp, bind, Except.bind]
     rfl
   | _, _, _, .unfold (K := K) (us := us) (xs := xs) (ys := ys) (hint := hint) (cv := cv) (v := v) (a := a) (b := b) hf hl hh hK hlen h1 h2 hr, n + 1, hn => by
-    have ih := Loop.run hr n (by omega)
+    have ih := Loop.run hr n (by lia)
     by_cases hx : xs = []
     · have hy : ys = [] := List.length_eq_zero_iff.mp (by rw [← hlen, hx]; rfl)
       subst hx; subst hy; exact quickRest_same _ _

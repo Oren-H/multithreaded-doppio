@@ -105,7 +105,7 @@ theorem fixRegs0 {st : Store} {us : List (BitVec 32)} {v : Node} {t : MachineDat
     (hdx : t.regs.rdx.toBitVec = 0#64) (h8 : t.regs.r8.toBitVec = 6#64) (h9 : t.regs.r9.toBitVec = 0#64) :
     ConLecheX86.F2.Prove.Store.GenFix.FixRegs st us v t := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [hdi, BitVec.toNat_ofNat]; omega
+  · rw [hdi, BitVec.toNat_ofNat]; lia
   · rw [hdi]; exact hh
   · rw [hdi]; exact hn
   · rw [hdi]; exact hfv
@@ -125,7 +125,7 @@ theorem fixRegs0z {st : Store} {us : List (BitVec 32)} {v : Node} {t : MachineDa
     (h8 : t.regs.r8.toBitVec = 6#64) :
     ConLecheX86.F2.Prove.Store.GenFix0.FixRegs0 st us v t := by
   refine ⟨?_, ?_, ?_, ?_, ?_, h3, ?_, hk⟩
-  · rw [hdi, BitVec.toNat_ofNat]; omega
+  · rw [hdi, BitVec.toNat_ofNat]; lia
   · rw [hdi]; exact hh
   · rw [hdi]; exact hn
   · rw [hdi]; exact hfv
@@ -161,7 +161,7 @@ theorem nanon_meets_code {k : Nat} (hk : XInfixAt nanonCode k)
     (hgf : ConLecheX86.F2.Prove.Store.GenFix.genFixC.Meets 0 (Kraken.Labels.label! "st_gen_fix")) :
     mkNAnonC.Meets 0 (Kraken.Labels.label! "st_mk_nanon") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts "st_mk_nanon" (.n .anonymous) x R ra t).runs_label (fun | .entry => r_nanon hk hgf x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
@@ -204,7 +204,7 @@ theorem lzero_meets_code {k : Nat} (hk : XInfixAt lzeroCode k)
     (hgf : ConLecheX86.F2.Prove.Store.GenFix0.genFix0C.Meets 0 (Kraken.Labels.label! "st_gen_fix0")) :
     mkLZeroC.Meets 0 (Kraken.Labels.label! "st_mk_lzero") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts "st_mk_lzero" (.l .zero) x R ra t).runs_label (fun | .entry => r_lzero hk hgf x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem

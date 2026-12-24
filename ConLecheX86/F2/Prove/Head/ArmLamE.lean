@@ -52,7 +52,7 @@ theorem r_lam (hk : XInfixAt code i) (hkp : StepKeeps L (runP K C n y)) (hfl : S
   xstep 8
   ·
     rename_i heq
-    have heq' : g.s.a = g.s.sb := (slotAt_inj hac.2 (by omega) (by omega)).mp (by rw [← h13, heq, hsbw])
+    have heq' : g.s.a = g.s.sb := (slotAt_inj hac.2 (by lia) (by lia)).mp (by rw [← h13, heq, hsbw])
     have hst : wmStepF2 L (runP K C n y) .disp g.s g.σ = .ok ((.stop, g.s), g.σ) := (step_disp hv).trans (rLam_stop heq')
     refine exit_out (exit_lab hkp hfl h hms .stop rfl (fun m' hm' => ?_))
     refine ⟨⟨_, g.σ, g.x, g.φ, g.w⟩, Did.same (.inl rfl) h ⟨rfl, hr.rsp, hr.df, hr.r14, hr.r15⟩ hst ⟨hbx, h13, h12, trivial⟩
@@ -67,7 +67,7 @@ theorem r_lam (hk : XInfixAt code i) (hkp : StepKeeps L (runP K C n y)) (hfl : S
     have hc0 : g.s.c = 0 := by
       rw [hcw] at hz
       simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at hz
-      omega
+      lia
     have hst : wmStepF2 L (runP K C n y) .disp g.s g.σ = .ok ((.hand, g.s), g.σ) := (step_disp hv).trans (rLam_zero hab' hc0)
     refine exit_out (exit_lab hkp hfl h hms .hand rfl (fun m' hm' => ?_))
     refine ⟨⟨_, g.σ, g.x, g.φ, { g.w with c := g.w.c - 1#64 }⟩, Did.same (.inl rfl) h ⟨rfl, hr.rsp, hr.df, hr.r14, hr.r15⟩ hst ⟨hbx, h13, h12, trivial⟩
@@ -84,7 +84,7 @@ theorem r_lam (hk : XInfixAt code i) (hkp : StepKeeps L (runP K C n y)) (hfl : S
     rw [hcw, hc0] at hz
     exact absurd hz (by decide)
   have hcw' : g.w.c - 1#64 = BitVec.ofNat 64 (g.s.c - 1) := by
-    rw [hcw]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    rw [hcw]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [hcw']
   refine wpS_rdx (v := BitVec.ofNat 64 (rng g)) ?_ ?_
   · exact rangeW (by rw [hbx']; exact hlbr)
@@ -93,7 +93,7 @@ theorem r_lam (hk : XInfixAt code i) (hkp : StepKeeps L (runP K C n y)) (hfl : S
     rename_i _ hn0 _ _ hroom
     have hn0' : rng g ≠ 0 := by
       intro h0; rw [h0] at hn0; exact absurd hn0 (by decide)
-    rw [neg_shift, h13, slot_room hac.2 hlow (by omega) (by omega)] at hroom
+    rw [neg_shift, h13, slot_room hac.2 hlow (by lia) (by lia)] at hroom
     simp only [decide_eq_true_eq] at hroom
     have hst : wmStepF2 L (runP K C n y) .disp g.s g.σ = .ok ((.hand, { g.s with c := g.s.c - 1 }), g.σ) :=
       (step_disp hv).trans ((rLam_go hab' hc0).trans (lamStep_no (s := { g.s with c := g.s.c - 1 }) hn0' hroom))
@@ -109,25 +109,25 @@ theorem r_lam (hk : XInfixAt code i) (hkp : StepKeeps L (runP K C n y)) (hfl : S
     rename_i _ hn0 _ _ hroom
     have hn0' : rng g ≠ 0 := by
       intro h0; rw [h0] at hn0; exact absurd hn0 (by decide)
-    rw [neg_shift, h13, slot_room hac.2 hlow (by omega) (by omega)] at hroom
+    rw [neg_shift, h13, slot_room hac.2 hlow (by lia) (by lia)] at hroom
     simp only [decide_eq_false_iff_not, Nat.not_lt] at hroom
     xcut (.env 0)
     · exact ⟨⟨rfl, hr.rsp, hr.df, hr.r14, hr.r15⟩, hbx, h13, hsbw, by rw [neg_shift, h13, slotAt_sub hroom], h13,
-        by rw [Nat.sub_zero, ← h12]; bv_omega, by omega, hroom, by omega, hc0, ⟨ty, bd, hv⟩⟩
+        by rw [Nat.sub_zero, ← h12]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), by lia, hroom, by lia, hc0, ⟨ty, bd, hv⟩⟩
     · simp only [Mem, G.put, KCells, StoreCells2, HwC, wc, Area.copyDown]
       rw [← h15s]
       xsep hm
-    all_goals omega
+    all_goals lia
   ·
     rename_i _ hn0
-    have hn0' : rng g = 0 := (zero32 (by omega)).mp hn0
+    have hn0' : rng g = 0 := (zero32 (by lia)).mp hn0
     xcut (.peel g.s.t g.s.a)
-    · exact ⟨⟨rfl, hr.rsp, hr.df, hr.r14, hr.r15⟩, hbx, h13, hsbw, by rw [hn0']; exact h13, h13, by omega, Nat.le_refl _, by omega, hc0, ⟨ty, bd, hv⟩, rfl, ⟨ty, bd, hv⟩⟩
+    · exact ⟨⟨rfl, hr.rsp, hr.df, hr.r14, hr.r15⟩, hbx, h13, hsbw, by rw [hn0']; exact h13, h13, by lia, Nat.le_refl _, by lia, hc0, ⟨ty, bd, hv⟩, rfl, ⟨ty, bd, hv⟩⟩
     · simp only [Mem, G.put, KCells, StoreCells2, HwC, wc]
       rw [← h15s, hn0']
       simp only [Area.copyDown]
       xsep hm
-    all_goals omega
+    all_goals lia
 
 end
 

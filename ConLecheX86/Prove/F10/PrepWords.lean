@@ -27,8 +27,8 @@ theorem words32_two (a : BitVec 64) (vs : List (BitVec 32)) (j : Nat) (hj : j + 
     (a ↦₃₂* vs) = ((a + BitVec.ofNat 64 (4 * j)) ↦₃₂ vs.getD j 0#32) ∗
       (((a + BitVec.ofNat 64 (4 * j) + 4#64) ↦₃₂ vs.getD (j + 1) 0#32) ∗
         ((a ↦₃₂* vs.take j) ∗ ((a + BitVec.ofNat 64 (4 * j) + 4#64 + 4#64) ↦₃₂* vs.drop (j + 2)))) := by
-  rw [words32_cell a vs j (by omega)]
-  have hd : (vs.drop (j + 1)).length > 0 := by rw [List.length_drop]; omega
+  rw [words32_cell a vs j (by lia)]
+  have hd : (vs.drop (j + 1)).length > 0 := by rw [List.length_drop]; lia
   obtain ⟨u, us, hu⟩ : ∃ u us, vs.drop (j + 1) = u :: us := by
     cases h : vs.drop (j + 1) with
     | nil => rw [h] at hd; simp at hd
@@ -38,7 +38,7 @@ theorem words32_two (a : BitVec 64) (vs : List (BitVec 32)) (j : Nat) (hj : j + 
     rw [List.getElem?_drop, Nat.add_zero] at h0
     rw [List.getD_eq_getElem?_getD, h0]; rfl
   have hu2 : vs.drop (j + 2) = us := by
-    rw [show j + 2 = (j + 1) + 1 by omega, ← List.drop_drop, hu]; rfl
+    rw [show j + 2 = (j + 1) + 1 by lia, ← List.drop_drop, hu]; rfl
   rw [hu, pointsToWords32_cons, hu1, hu2]
   congr 1
   rw [sepConj_left_comm]
@@ -50,7 +50,7 @@ theorem cells32_pair (a : BitVec 64) (x y : BitVec 32) :
 
 private theorem addr_idx4' {a ea : BitVec 64} {off : Nat} (hk : (ea - a).toNat = off) (hal : off % 4 = 0) :
     ea = a + BitVec.ofNat 64 (4 * (off / 4)) := by
-  rw [X86WP.eq_add_of_toNat hk]; congr 2; omega
+  rw [X86WP.eq_add_of_toNat hk]; congr 2; lia
 
 /-- A 64-bit store at cell `j` of a list of 32-bit cells: cell `j` gets the low half, cell `j + 1` the high. -/
 @[xside] theorem MemWr.of_words32_in_64 {P F : SepProp} {a ea : BitVec 64} {vs : List (BitVec 32)} {off : Nat}
@@ -68,14 +68,14 @@ private theorem addr_idx4' {a ea : BitVec 64} {off : Nat} (hk : (ea - a).toNat =
     simp only [List.length_set]; exact hoff
   rw [words32_two a _ j hl]
   have e0 : ((vs.set j (v.extractLsb' 0 32)).set (j + 1) (v.extractLsb' 32 32)).getD j 0#32 = v.extractLsb' 0 32 := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), List.getElem?_set_self (by omega)]; rfl
+    rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia), List.getElem?_set_self (by lia)]; rfl
   have e1 : ((vs.set j (v.extractLsb' 0 32)).set (j + 1) (v.extractLsb' 32 32)).getD (j + 1) 0#32 =
       v.extractLsb' 32 32 := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by simp only [List.length_set]; omega)]; rfl
+    rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by simp only [List.length_set]; lia)]; rfl
   have e2 : ((vs.set j (v.extractLsb' 0 32)).set (j + 1) (v.extractLsb' 32 32)).take j = vs.take j := by
-    rw [List.take_set_of_le (by omega), List.take_set_of_le (by omega)]
+    rw [List.take_set_of_le (by lia), List.take_set_of_le (by lia)]
   have e3 : ((vs.set j (v.extractLsb' 0 32)).set (j + 1) (v.extractLsb' 32 32)).drop (j + 2) = vs.drop (j + 2) := by
-    rw [List.drop_set_of_lt (by omega), List.drop_set_of_lt (by omega)]
+    rw [List.drop_set_of_lt (by lia), List.drop_set_of_lt (by lia)]
   rw [e0, e1, e2, e3, ← sepConj_assoc, ← pointsTo64_halves, sepConj_assoc]
   exact hm
 

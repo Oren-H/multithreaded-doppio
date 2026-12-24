@@ -7,6 +7,7 @@ import ConLecheX86.F2.Prove.F7.InstRevPolicyClose
 import ConLecheX86.F2.Prove.F5c.CtyAtText
 import ConLecheX86.Hand.Lx.EnvFindPText
 import ConLecheX86.F2.Prove.Kept.RulePutText
+import ConLecheX86.F2.Compose.Placed3.New
 import ConLecheX86.F2.Compose.Supply.PartWalkText
 import ConLecheX86.F2.Compose.Supply.ZeroWordsText
 import ConLecheX86.F2.Prove.Kept.CtGetText
@@ -64,10 +65,10 @@ namespace ConLecheX86.F2.Compose.Supply.KnotC3IotaFlat
 variable [XHost]
 open ConLecheX86.Compose (HostOf)
 
-abbrev RO : Program := ConLecheX86.Text.Version26.rodata
+abbrev RO : Program := ConLecheX86.Text.Version29.rodata
 
 /-- **`iota_rec`'s seven rank-free callees at every map and views, at the need 65536**, with no hypothesis. -/
-theorem iotaFlat_c3 [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
+theorem iotaFlat_c3 [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat} (hM : M.Is Lb) (V : ConLecheX86.F2.Compose.Views) :
     ∃ nd, nd ≤ 65536 ∧
       ConLecheX86.F2.Compose.Knot.PlugIR.IotaFlat (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) nd := by
@@ -101,6 +102,7 @@ theorem iotaFlat_c3 [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code 
   obtain ⟨_, p_rba⟩ := HostOf.placed (ro := RO) ConLecheX86.F2.Compose.Placed3.inf3_rule_body_at
   obtain ⟨_, p_rg⟩ := HostOf.placed (ro := RO) ConLecheX86.F2.Compose.Placed3.inf3_rule_get
   obtain ⟨_, p_rp⟩ := HostOf.placed (ro := RO) ConLecheX86.F2.Compose.Placed3.inf3_rule_put
+  obtain ⟨_, p_rs⟩ := HostOf.placed (ro := RO) ConLecheX86.F2.Compose.Placed3.inf3_rule_spare
   obtain ⟨_, p_lp⟩ := HostOf.placed (ro := RO) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lparam
   have hgf0 := ConLecheX86.F2.Prove.Store.GenFix0.st_gen_fix0_meets_f2 p_gf
   have m_app := ConLecheX86.F2.Prove.Store.MkApp.st_mk_app_meets_f2 p_ap
@@ -119,14 +121,14 @@ theorem iotaFlat_c3 [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code 
   have m_lm := ConLecheX86.F2.Prove.Store.MkLMax.st_mk_lmax_meets p_lm hgf0
   have m_li := ConLecheX86.F2.Prove.Store.MkLIMax.st_mk_limax_meets p_li hgf0
   have hrbc : ∀ st0 vi0, ConLecheX86.F2.Prove.Kept.RBA.RbaCallees (freshT (dwT (wTg vi0)) st0) := fun st0 vi0 =>
-    { get := ConLecheX86.F2.Prove.Kept.RuleGet.rule_get_meets_f2 p_rg
-      put := ConLecheX86.F2.Prove.Kept.rule_put_meets_f2 p_rp
+    { get := ConLecheX86.F2.Prove.Kept.RuleGet.rule_get_meets_f2 p_rg p_rs
+      put := ConLecheX86.F2.Prove.Kept.rule_put_meets_f2 p_rp p_rs
       find := ConLecheX86.F2.Prove.Env.EnvFind.env_find_meets p_ef
       ilp := ConLecheX86.F2.Prove.F5c.ILPGo.inst_lparams_meets (dm := 0) p_ilp
         (ConLecheX86.F2.Compose.Supply.KnotC3Lvl.Rba.f5cCallees_fdw_of (genPartG vi0) (wTg_keep vi0) st0 m_app m_swk m_new m_lam m_pi m_sort m_const m_fvar m_let
           m_proj m_llist m_wrap (lvlSubstC_fdw (genPartG vi0) st0 p_su m_ls m_lm m_li)
           (fun {_} G {_} h {_} hs => ConLecheX86.F2.Compose.Bridge.B11.mkLListVC_of_native G h hs)
-          (by unfold ConLecheX86.Prove.F7.cStackSlack; omega)) }
+          (by unfold ConLecheX86.Prove.F7.cStackSlack; lia)) }
   have hrange : (ConLecheX86.F2.Prove.F7.instRevRangeK (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
       65536).Meets 0 (Kraken.Labels.label! "inst_rev_range_m") :=
     ConLecheX86.F2.Compose.Supply.KnotC3Wc.RangeMap.instRevRangeK_of_rangeCM M V.WL
@@ -167,7 +169,7 @@ theorem iotaFlat_c3 [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code 
       (ConLecheX86.F2.Prove.Store.MkLParam.st_mk_lparam_meets_full p_lp p_gf) 65536
 
 /-- The theorem's type at every map (the task's statement, checked by the elaborator). -/
-theorem iotaFlat_c3_all [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata] :
+theorem iotaFlat_c3_all [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata] :
     ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb → ∀ V : ConLecheX86.F2.Compose.Views,
       ∃ nd, nd ≤ 65536 ∧
         ConLecheX86.F2.Compose.Knot.PlugIR.IotaFlat (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) nd :=

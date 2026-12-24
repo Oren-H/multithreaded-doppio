@@ -1,5 +1,6 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.Env.OvlPush
+import ConLecheX86.F2.Prove.Env.OvlEndsText
 import ConLecheX86Text.F2
 
 open Kraken.X64
@@ -14,10 +15,10 @@ open_if_ns ConLecheX86.F2.Prove.Env
 variable [XHost]
 
 omit [XHost] in
-theorem code_eq_text : code = ConLecheX86.Text.Version26.fn.ovl_push := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version29.fn.ovl_push := by rfl
 
-theorem ovl_push_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.ovl_push k) :
+theorem ovl_push_meets {k ke : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.ovl_push k) (he : XInfixAt ConLecheX86.Text.Version29.fn.x2_ends ke) :
     ovlPushC.Meets 0 (Kraken.Labels.label! "ovl_push") :=
-  ovlPush_meets_code (code_eq_text ▸ hk)
+  ovlPush_meets_code (code_eq_text ▸ hk) (Ends.push_end_meets he)
 
 end ConLecheX86.F2.Prove.Env.OvlPush

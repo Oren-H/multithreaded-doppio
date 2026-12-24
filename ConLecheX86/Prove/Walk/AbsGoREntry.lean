@@ -28,21 +28,21 @@ omit [XHost] in
 theorem rFvar_d {r13 : BitVec 64} {d k : Nat} (h : r13.toNat = d + k * 2 ^ 32) (hd : d < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 r13)).toNat = d := by
   simp only [BitVec.toNat_setWidth, h]
-  omega
+  lia
 
 omit [XHost] in
 /-- `shrq $32`: the high half of `r13 = d | k << 32` is `k`. -/
 theorem rFvar_k {r13 : BitVec 64} {d k : Nat} (h : r13.toNat = d + k * 2 ^ 32) (hd : d < 2 ^ 32) :
     (r13 >>> 32).toNat = k := by
   simp only [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, h]
-  omega
+  lia
 
 omit [XHost] in
 /-- The text's range test `cmpq k, idx - d; jae keep` (64-bit, `idx - d` wraps below `d`) is `d ≤ idx < d + k`. -/
 theorem rFvar_ult {I D K : BitVec 64} {i d k : Nat} (hI : I.toNat = i) (hD : D.toNat = d) (hK : K.toNat = k)
     (hi : i < 2 ^ 32) (hd : d < 2 ^ 32) (hk : k < 2 ^ 32) : (I - D).ult K = true ↔ (d ≤ i ∧ i < d + k) := by
   simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_sub, hI, hD, hK]
-  omega
+  lia
 
 omit [XHost] in
 /-- The argument `leaq -1(%rsi,%rdx), %rdi` with `rdx = k - (idx - d)`: `c + (d + k - 1 - idx)`. -/
@@ -52,7 +52,7 @@ theorem rFvar_arg {C I D K : BitVec 64} {i d k : Nat} (hI : I.toNat = i) (hD : D
   have := I.isLt
   have := D.isLt
   simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat, hI, hD, hK]
-  omega
+  lia
 
 /-! ## The entry `abs_go` -/
 

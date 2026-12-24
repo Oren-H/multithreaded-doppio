@@ -132,7 +132,7 @@ theorem mulLoop_succ_snd (A : List (BitVec 64)) (m c : BitVec 64) (i : Nat) :
 theorem lo_eq (v m k : BitVec 64) : k + v * m = BitVec.ofNat 64 (v.toNat * m.toNat + k.toNat) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- `mulq; addq %rcx, %rax; adcq $0, %rdx`: the high word of `v * m + k`. -/
 theorem hi_eq (v m k : BitVec 64) :
@@ -144,8 +144,8 @@ theorem hi_eq (v m k : BitVec 64) :
   have hk := k.isLt
   generalize v.toNat * m.toNat = P
   by_cases h : 18446744073709551616 ≤ k.toNat + P % 2 ^ 64
-  · simp only [h, decide_true, Bool.toNat_true]; omega
-  · simp only [h, decide_false, Bool.toNat_false]; omega
+  · simp only [h, decide_true, Bool.toNat_true]; lia
+  · simp only [h, decide_false, Bool.toNat_false]; lia
 
 /-- An owned word array around cell `j - 1`, with the cell's address `a + j * 8 - 8` (a load at
 `-8(%a,%j,8)`). -/
@@ -154,18 +154,18 @@ theorem words_splitPrev (a j : BitVec 64) (ws : List (BitVec 64)) (h0 : 0 < j.to
       (a ↦₆₄* ws.take (j.toNat - 1)) ∗ ((a + j * 8#64 - 8#64) ↦₆₄ ws.getD (j.toNat - 1) 0#64) ∗
         ((a + j * 8#64) ↦₆₄* ws.drop j.toNat) := by
   have hj1 : (j - 1#64).toNat = j.toNat - 1 := by
-    rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; lia
   have e : a + (j - 1#64) * 8#64 = a + j * 8#64 - 8#64 := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_mul, BitVec.toNat_ofNat, hj1]
     have := j.isLt
-    omega
-  have := ConLecheX86.WordArrays.words_splitB a (j - 1#64) ws (by omega)
-  rw [hj1, e, show j.toNat - 1 + 1 = j.toNat by omega, BitVec.sub_add_cancel] at this
+    lia
+  have := ConLecheX86.WordArrays.words_splitB a (j - 1#64) ws (by lia)
+  rw [hj1, e, show j.toNat - 1 + 1 = j.toNat by lia, BitVec.sub_add_cancel] at this
   exact this
 
 theorem outF_length (x : Args) (h : x.a.length < x.o.length) : (outF x).length = x.o.length := by
-  simp only [outF, List.length_append, List.length_drop, mulLoop_length, List.length_singleton]; omega
+  simp only [outF, List.length_append, List.length_drop, mulLoop_length, List.length_singleton]; lia
 
 /-! ## The cut table (disjoint buffers) -/
 
@@ -199,10 +199,10 @@ theorem result_strip (x : Args) (rv : BitVec 64) (hao : x.a.length < x.o.length)
   have hl1 : ((mulLoop x.a x.m x.c x.a.length).1 ++ [(mulLoop x.a x.m x.c x.a.length).2]).length =
       x.a.length + 1 := by
     simp only [List.length_append, mulLoop_length, List.length_singleton]
-  obtain ⟨hv, hc⟩ := strip_exit (outF x) hr (by omega) hz htop
+  obtain ⟨hv, hc⟩ := strip_exit (outF x) hr (by lia) hz htop
   unfold MulResult
   refine ⟨hlenF, ?_⟩
-  rw [ite_eq_right_of_eq_false _ _ (eq_false (by omega))]
+  rw [ite_eq_right_of_eq_false _ _ (eq_false (by lia))]
   refine ⟨hr, ?_, hc, ?_⟩
   · rw [hv, outF, List.take_left' hl1, natOfWords_concat, mulLoop_length]
     have := mulLoop_value x.a x.m x.c x.a.length
@@ -269,7 +269,7 @@ theorem mr_ret_ip {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData} (o'
       ((x.po ↦₆₄* o') ∗ R)) :
     mulIPC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [mulIPC, BitVec.sub_zero]
   refine SepProp.Satisfies.mono ?_ hm
   refine SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.sepConj_mono (SepProp.entails_refl _) ?_)
@@ -282,17 +282,17 @@ theorem r_loop_ip {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra 
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept⟩, hdi, hr8, hx, hsi, hr10, hao, ho, hi, hcx, hacc⟩ := hpre
   obtain ⟨hrA, hwO, hrS⟩ := hacc
-  have hn53 : x.a.length < 2 ^ 53 := by omega
+  have hn53 : x.a.length < 2 ^ 53 := by lia
   have hsn : s.regs.rsi.toBitVec.toNat = x.a.length := by
-    rw [hsi, BitVec.toNat_ofNat]; omega
+    rw [hsi, BitVec.toNat_ofNat]; lia
   have h88 : s.regs.r8.toBitVec = s.regs.rdi.toBitVec := by rw [hr8, hdi]
   xrun hk
   · rename_i hlt
-    rw [hsi, ult_ofNat _ (by omega)] at hlt
+    rw [hsi, ult_ofNat _ (by lia)] at hlt
     simp only [decide_eq_true_eq] at hlt
     have hlenO : s.regs.r11.toBitVec.toNat <
         ((mulLoop x.a x.m x.c s.regs.r11.toBitVec.toNat).1 ++ x.o.drop s.regs.r11.toBitVec.toNat).length := by
-      simp only [List.length_append, List.length_drop, mulLoop_length]; omega
+      simp only [List.length_append, List.length_drop, mulLoop_length]; lia
     rw [ConLecheX86.WordArrays.words_splitB _ s.regs.r11.toBitVec _ hlenO,
       out_take _ _ (mulLoop_length _ _ _ _), out_drop _ _ (mulLoop_length _ _ _ _),
       ip_getD x hx _ (mulLoop_length _ _ _ _) hlt]
@@ -300,47 +300,47 @@ theorem r_loop_ip {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra 
     xrun hk
     rw [← h88]
     have hi1 : (s.regs.r11.toBitVec + 1#64).toNat = s.regs.r11.toBitVec.toNat + 1 := by
-      simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+      simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
     xrun hk
     xcut .loop
-    · refine ⟨⟨hsp, hsaved, hdf, hkept⟩, hdi, hr8, hx, hsi, hr10, hao, ho, by rw [hi1]; omega, ?_, hrA, hwO, hrS⟩
+    · refine ⟨⟨hsp, hsaved, hdf, hkept⟩, hdi, hr8, hx, hsi, hr10, hao, ho, by rw [hi1]; lia, ?_, hrA, hwO, hrS⟩
       rw [hi1, mulLoop_succ_snd, hi_eq, hcx, hr10]
     · rw [hi1]
       have hlen' : s.regs.r11.toBitVec.toNat <
           ((mulLoop x.a x.m x.c (s.regs.r11.toBitVec.toNat + 1)).1 ++
             x.o.drop (s.regs.r11.toBitVec.toNat + 1)).length := by
-        simp only [List.length_append, List.length_drop, mulLoop_length]; omega
+        simp only [List.length_append, List.length_drop, mulLoop_length]; lia
       rw [ConLecheX86.WordArrays.words_splitB _ s.regs.r11.toBitVec _ hlen', mulLoop_succ_fst,
         new_take _ _ _ (mulLoop_length _ _ _ _), new_getD _ _ _ (mulLoop_length _ _ _ _),
         new_drop _ _ _ (mulLoop_length _ _ _ _)]
       rw [lo_eq (x.a.getD _ 0#64) s.regs.r10.toBitVec s.regs.rcx.toBitVec, hcx, hr10] at hm
       xsep hm
-    · rw [hi1]; omega
+    · rw [hi1]; lia
   · rename_i hge
-    rw [hsi, ult_ofNat _ (by omega)] at hge
+    rw [hsi, ult_ofNat _ (by lia)] at hge
     simp only [decide_eq_false_iff_not] at hge
-    have hn : s.regs.r11.toBitVec.toNat = x.a.length := by omega
+    have hn : s.regs.r11.toBitVec.toNat = x.a.length := by lia
     have hlen : s.regs.rsi.toBitVec.toNat <
         ((mulLoop x.a x.m x.c x.a.length).1 ++ x.o.drop x.a.length).length := by
-      rw [hsn, List.length_append, List.length_drop, mulLoop_length]; omega
+      rw [hsn, List.length_append, List.length_drop, mulLoop_length]; lia
     rw [hn, ConLecheX86.WordArrays.words_splitB _ s.regs.rsi.toBitVec _ hlen, hsn,
       out_take _ _ (mulLoop_length _ _ _ _), out_drop _ _ (mulLoop_length _ _ _ _)]
     rw [hn] at hcx
     have hr1 : (s.regs.rsi.toBitVec + 1#64).toNat = x.a.length + 1 := by
-      simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+      simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
     xrun hk
     xcut .strip
     · refine ⟨⟨hsp, hsaved, hdf, hkept⟩, hr8, hao, ho, by rw [hr1]; exact Nat.le_refl _, hwO, hrS, ?_⟩
-      intro j h1 h2; rw [hr1] at h1; omega
+      intro j h1 h2; rw [hr1] at h1; lia
     · have hlen' : s.regs.rsi.toBitVec.toNat < (outF x).length := by
         rw [hsn]; simp only [outF, List.length_append, List.length_drop, mulLoop_length, List.length_singleton]
-        omega
+        lia
       rw [ConLecheX86.WordArrays.words_splitB _ s.regs.rsi.toBitVec _ hlen', hsn, outF,
         new_take _ _ _ (mulLoop_length _ _ _ _), new_getD _ _ _ (mulLoop_length _ _ _ _),
         new_drop _ _ _ (mulLoop_length _ _ _ _)]
       rw [hcx] at hm
       xsep hm
-    · rw [hr1]; omega
+    · rw [hr1]; lia
 
 theorem r_strip_ip {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int64)
     (t : MachineData) :
@@ -355,21 +355,21 @@ theorem r_strip_ip {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra
       · have : s.regs.rax.toBitVec = 0#64 := BitVec.eq_of_toNat_eq (by rw [h]; rfl)
         rw [this] at hnz; exact absurd hnz (by decide)
       · exact h
-    rw [words_splitPrev _ s.regs.rax.toBitVec (outF x) h0 (by omega)]
+    rw [words_splitPrev _ s.regs.rax.toBitVec (outF x) h0 (by lia)]
     have hr1 : (s.regs.rax.toBitVec - 1#64).toNat = s.regs.rax.toBitVec.toNat - 1 := by
-      rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; lia
     xrun hk
     · rename_i hz0
       xcut .strip
-      · refine ⟨⟨hsp, hsaved, hdf, hkept⟩, hr8, hao, ho, by rw [hr1]; omega, hwO, hrS, ?_⟩
+      · refine ⟨⟨hsp, hsaved, hdf, hkept⟩, hr8, hao, ho, by rw [hr1]; lia, hwO, hrS, ?_⟩
         rw [hr1]
         exact strip_step (outF x) h0 hz hz0
-      · rw [words_splitPrev _ s.regs.rax.toBitVec (outF x) h0 (by omega)]
+      · rw [words_splitPrev _ s.regs.rax.toBitVec (outF x) h0 (by lia)]
         xsep hm
-      · rw [hr1]; omega
+      · rw [hr1]; lia
     · rename_i hnz0
       xend
-      rw [← words_splitPrev _ s.regs.rax.toBitVec (outF x) h0 (by omega), hr8, hsp] at hm
+      rw [← words_splitPrev _ s.regs.rax.toBitVec (outF x) h0 (by lia), hr8, hsp] at hm
       refine mr_ret_ip _ (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept ?_ hm
       refine result_strip x _ hao hr hz (Or.inr ?_)
       intro he; rw [he] at hnz0; exact absurd hnz0 (by decide)
@@ -389,8 +389,8 @@ theorem r_entry_ip {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra
   have hrA : X86WP.RdOK s.regs.rdi.toBitVec (8 * x.a.length) := hdi ▸ hra
   have hwO : X86WP.WrOK s.regs.r8.toBitVec (8 * x.o.length) := hr8 ▸ hwo
   simp only [mulIPC] at hmem
-  have hsn : s.regs.rsi.toBitVec.toNat = x.a.length := by rw [hsi, BitVec.toNat_ofNat]; omega
-  have hon : s.regs.r9.toBitVec.toNat = x.o.length := by rw [hr9, BitVec.toNat_ofNat]; omega
+  have hsn : s.regs.rsi.toBitVec.toNat = x.a.length := by rw [hsi, BitVec.toNat_ofNat]; lia
+  have hon : s.regs.r9.toBitVec.toNat = x.o.length := by rw [hr9, BitVec.toNat_ofNat]; lia
   xrun hk
   · rename_i hfit _
     simp only [BitVec.ult, hsn, hon, decide_eq_true_eq] at hfit
@@ -401,20 +401,20 @@ theorem r_entry_ip {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra
       simp only [mulLoop, List.drop_zero, List.nil_append]
       rw [hr8]
       xsep hm
-    · show x.a.length - 0 + x.a.length + 2 < 2 ^ 64; omega
+    · show x.a.length - 0 + x.a.length + 2 < 2 ^ 64; lia
   · rename_i hfit
     simp only [BitVec.ult, hsn, hon, decide_eq_false_iff_not] at hfit
     xend
     simp only [mulIPC] at hm
     rw [hsp] at hm
     exact mr_ret_ip x.o (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept
-      (result_nofit x (by omega)) hm
+      (result_nofit x (by lia)) hm
 
 /-- **`nat_mul1add` meets its contract in place.** -/
 theorem nat_mul1add_inplace_meets_code {k : Nat} (hk : XInfixAt code k) :
     mulIPC.Meets 0 (Kraken.Labels.label! "nat_mul1add") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cutsIP x R ra t).runs_label
     (fun | .entry => r_entry_ip hk x R ra t | .loop => r_loop_ip hk x R ra t

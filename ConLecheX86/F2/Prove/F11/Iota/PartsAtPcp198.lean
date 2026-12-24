@@ -134,18 +134,18 @@ theorem r_pcp {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 112 ≤ nd)
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 104) % 2 ^ 64 := by
       rw [htsp, BitVec.toNat_add]; rfl
     have := s.regs.rsp.toBitVec.isLt
-    omega
+    lia
   have hts : t.regs.rsp.toBitVec - 104#64 = s.regs.rsp.toBitVec := by
     rw [htsp]; exact BitVec.add_sub_cancel _ _
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 104) (by omega)
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 104) (by lia)
   rw [hts] at hsr hsw
-  have hrl : a.rt.toNat + 72 ≤ a.rl.toNat := by have := hroom.le2; omega
-  have hr48 := rec_rd hra hrbx hrl 48 (by omega)
-  have hr40 := rec_rd hra hrbx hrl 40 (by omega)
+  have hrl : a.rt.toNat + 72 ≤ a.rl.toNat := by have := hroom.le2; lia
+  have hr48 := rec_rd hra hrbx hrl 48 (by lia)
+  have hr40 := rec_rd hra hrbx hrl 40 (by lia)
   have hrbp' : s.regs.rbp.toBitVec = BitVec.ofNat 64 i := by
-    apply BitVec.eq_of_toNat_eq; rw [hrbp, BitVec.toNat_ofNat]; omega
-  have hlenle : (pins.take i).length = i := by rw [List.length_take]; omega
-  have hr8 : round8 (4 * pins.length) ≥ 4 * pins.length := by unfold round8; omega
+    apply BitVec.eq_of_toNat_eq; rw [hrbp, BitVec.toNat_ofNat]; lia
+  have hlenle : (pins.take i).length = i := by rw [List.length_take]; lia
+  have hr8 : round8 (4 * pins.length) ≥ 4 * pins.length := by unfold round8; lia
   have hgrt := g.rt.isLt
   delta FrameB RoomU LPart
   rw [words9 hrbx.symm hwl, RecC, hw5, hw6]
@@ -155,8 +155,8 @@ theorem r_pcp {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 112 ≤ nd)
     have hge : ¬ i < pins.length := by
       rw [hrbp'] at hc
       simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at hc
-      omega
-    have hieq : i = pins.length := by omega
+      lia
+    have hieq : i = pins.length := by lia
     xcut (.pd g lvls pins)
     · exact ⟨⟨htsp, hrbx, hr12, hr13, h14, h15, hdf, hkept, hS, hB, ⟨s0, hs0, hargs, hacc⟩, hal, hrep, hgeo,
         henv, hka, hext, hφ, hext_pk, hq1, hq2, hroom, hwl, hcnP, hmI, hrP, hnF⟩, hw4, hw6, hw5, hhead, hlv, hlive⟩
@@ -170,40 +170,40 @@ theorem r_pcp {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 112 ≤ nd)
       refine sat_pure_intro hrt ?_
       xsep hm'
     · show 3 < 4 + (pins.length - i)
-      omega
+      lia
   ·
     rename_i hc
     have hlt : i < pins.length := by
       rw [hrbp'] at hc
       simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at hc
-      omega
+      lia
     have hER : EnvRep g.σ.store a.fe g.x.img (L.img a.x.env) := by
       rw [← henv]; exact L.ok _ _ _ _ hrep.2.2.1
     have hEA : EnvAcc (L.img a.x.env) := by rw [← henv]; exact L.acc _ _ _ hka.2.2.1
     obtain ⟨b, ws, lim, q, Gr, hAe, hq, hlim', hval, hnw, hrd, hsplit⟩ :=
       env_u32 (S := a.S) hER hEA hu32
     obtain ⟨Q, hK⟩ := kcellsSplit T L a.S a.B g.x (by rw [henv]; exact hsplit)
-    have hqi : q + i < 2 * ws.length := by omega
+    have hqi : q + i < 2 * ws.length := by lia
     have hA : A.toNat = b.toNat + 4 * q := by
       rw [hAe, BitVec.toNat_add, BitVec.toNat_ofNat]
-      omega
-    have hi32 : i < 2 ^ 32 := by omega
+      lia
+    have hi32 : i < 2 ^ 32 := by lia
     have hkrd : (A + s.regs.rbp.toBitVec * 4#64 - b).toNat = 4 * (q + i) := by
       rw [hAe, hrbp', show b + BitVec.ofNat 64 (4 * q) + BitVec.ofNat 64 i * 4#64 - b
-          = BitVec.ofNat 64 (4 * q) + BitVec.ofNat 64 i * 4#64 by bv_omega,
+          = BitVec.ofNat 64 (4 * q) + BitVec.ofNat 64 i * 4#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
         BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_ofNat,
         show (4#64 : BitVec 64).toNat = 4 from rfl]
-      omega
+      lia
     have e4 : (g.q + s.regs.rbp.toBitVec * 4#64).toNat = g.q.toNat + 4 * i := by
       rw [BitVec.toNat_add, BitVec.toNat_mul, hrbp, show (4#64 : BitVec 64).toNat = 4 from rfl]
-      omega
+      lia
     have haddr : g.q + BitVec.ofNat 64 (4 * i) = g.q + s.regs.rbp.toBitVec * 4#64 := by
       apply BitVec.eq_of_toNat_eq
       rw [e4, BitVec.toNat_add, BitVec.toNat_ofNat]
-      omega
-    have hsz : round8 (4 * pins.length) - 4 * i = 4 + (round8 (4 * pins.length) - 4 * i - 4) := by omega
+      lia
+    have hsz : round8 (4 * pins.length) - 4 * i = 4 + (round8 (4 * pins.length) - 4 * i - 4) := by lia
     have hwr : WrOK (g.q + s.regs.rbp.toBitVec * 4#64) 4 :=
-      room_wr hra (by rw [e4]; omega) (by rw [e4]; have := hroom.le2; omega)
+      room_wr hra (by rw [e4]; lia) (by rw [e4]; have := hroom.le2; lia)
     have hpi32 : pins[i] < 2 ^ 32 := by
       have h := hval i hlt; rw [← h]; exact Nat.mod_lt _ (by decide)
     have hcell : (halves ws).getD (q + i) 0#32 = BitVec.ofNat 32 pins[i] := by
@@ -212,33 +212,33 @@ theorem r_pcp {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 112 ≤ nd)
       apply BitVec.eq_of_toNat_eq
       rw [e, hval i hlt, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hpi32]
     rw [hlenle, hK, ← hS, ← hB, words_halves b ws, words32_eq b (halves ws), haddr, hsz,
-      memRegion_split _ 4 _ (by omega)]
+      memRegion_split _ 4 _ (by lia)]
     refine wpS_have_rd198 (ConLecheX86.Prove.Store.MemRd.of_words32_in (a := b) (vs := halves ws)
-      (off := 4 * (q + i)) (by xent) hkrd (by omega) (by rw [length_halves]; omega)) fun hmrd => ?_
-    rw [show 4 * (q + i) / 4 = q + i by omega, hcell] at hmrd
+      (off := 4 * (q + i)) (by xent) hkrd (by lia) (by rw [length_halves]; lia)) fun hmrd => ?_
+    rw [show 4 * (q + i) / 4 = q + i by lia, hcell] at hmrd
     xrun hk
     xcut (.pcp g lvls pins (i + 1) A)
     · refine ⟨⟨htsp, hrbx, hr12, hr13, h14, h15, by first | rfl | exact hdf, hkept, hS, hB,
         ⟨s0, hs0, hargs, hacc⟩, hal, hrep, hgeo, henv, hka, hext, hφ, hext_pk, hq1, hq2, hroom, hwl, hcnP, hmI, hrP,
-        hnF⟩, ⟨lv, hfire⟩, hu32, ?_, by omega, hlen32, hrt, hw4, hw5, hw6, hcont, hlv, hlive⟩
+        hnF⟩, ⟨lv, hfire⟩, hu32, ?_, by lia, hlen32, hrt, hw4, hw5, hw6, hcont, hlv, hlive⟩
       show (s.regs.rbp.toBitVec + 1#64).toNat = i + 1
       rw [BitVec.toNat_add, hrbp, show (1#64 : BitVec 64).toNat = 1 from rfl]
-      omega
+      lia
     · have htake : pins.take (i + 1) = pins.take i ++ [pins[i]] := by
         rw [List.take_add_one, List.getElem?_eq_getElem hlt]; rfl
       have hu32s : u32s (pins.take (i + 1)) = u32s (pins.take i) ++ [BitVec.ofNat 32 pins[i]] := by
         rw [htake]; simp only [u32s, List.map_append, List.map_cons, List.map_nil]
-      have hlen1 : (pins.take (i + 1)).length = i + 1 := by rw [List.length_take]; omega
+      have hlen1 : (pins.take (i + 1)).length = i + 1 := by rw [List.length_take]; lia
       have hlenu : (u32s (pins.take i)).length = i := by
-        simp only [u32s, List.length_map, List.length_take]; omega
+        simp only [u32s, List.length_map, List.length_take]; lia
       have haddr2 : g.q + BitVec.ofNat 64 (4 * (i + 1)) = g.q + s.regs.rbp.toBitVec * 4#64 + 4#64 := by
         have e5 : (g.q + s.regs.rbp.toBitVec * 4#64 + 4#64).toNat = g.q.toNat + 4 * i + 4 := by
           rw [BitVec.toNat_add, e4, show (4#64 : BitVec 64).toNat = 4 from rfl]
-          omega
+          lia
         apply BitVec.eq_of_toNat_eq
         rw [e5, BitVec.toNat_add, BitVec.toNat_ofNat]
-        omega
-      have hsz2 : round8 (4 * pins.length) - 4 * (i + 1) = round8 (4 * pins.length) - 4 * i - 4 := by omega
+        lia
+      have hsz2 : round8 (4 * pins.length) - 4 * (i + 1) = round8 (4 * pins.length) - 4 * i - 4 := by lia
       delta FrameB RoomU LPart
       dsimp only
       rw [words9 hrbx.symm hwl, RecC, hw5, hw6, hK, ← hS, ← hB, words_halves b ws,
@@ -248,6 +248,6 @@ theorem r_pcp {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 112 ≤ nd)
       simp only [IbList] at hm
       xsep hm
     · show 4 + (pins.length - (i + 1)) < 4 + (pins.length - i)
-      omega
+      lia
 
 end ConLecheX86.F2.Prove.F11.Iota.PA

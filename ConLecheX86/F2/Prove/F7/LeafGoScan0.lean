@@ -23,15 +23,15 @@ open ConLecheX86.Prove.F7.IotaB.Leaf
 open ConLecheX86.F2.Prove.F7.IotaB.Leaf
 
 theorem ofNat_toNat_small {n : Nat} (h : n ≤ 1024) : (BitVec.ofNat 64 n).toNat = n := by
-  rw [BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_ofNat]; lia
 
 theorem w32_toNat {r : BitVec 64} {e : Nat} (h : r.toNat = e) (he : e < 2 ^ 32) :
     (BitVec.setWidth 32 r).toNat = e := by
-  rw [BitVec.toNat_setWidth, h]; omega
+  rw [BitVec.toNat_setWidth, h]; lia
 
 theorem w32_eq {r : BitVec 64} {e : Nat} (h : r.toNat = e) (he : e < 2 ^ 32) :
     BitVec.setWidth 32 r = BitVec.ofNat 32 e := by
-  apply BitVec.eq_of_toNat_eq; rw [w32_toNat h he, BitVec.toNat_ofNat]; omega
+  apply BitVec.eq_of_toNat_eq; rw [w32_toNat h he, BitVec.toNat_ofNat]; lia
 
 theorem ne_of_beq64 {a b : BitVec 64} (h : (a == b) = false) : a.toNat ≠ b.toNat :=
   fun h' => absurd (BitVec.eq_of_toNat_eq h') (beq_eq_false_iff_ne.mp h)
@@ -48,7 +48,7 @@ theorem scan_more {F : List (BitVec 32)} {e j : Nat} (h : ∀ k, k < j → (F.ge
 
 theorem add1_eq {r : BitVec 64} {n : Nat} (h : r.toNat = n) (hn : n < 1024) :
     r + 1#64 = BitVec.ofNat 64 (n + 1) := by
-  apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, h, BitVec.toNat_ofNat, BitVec.toNat_ofNat] <;> omega
+  apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, h, BitVec.toNat_ofNat, BitVec.toNat_ofNat] <;> lia
 
 variable [XHost]
 
@@ -86,7 +86,7 @@ theorem r_fvar {k : Nat} (hk : XInfixAt code k) (N : Nat) (x : GoArgs) (R : SepP
       have h := ne_of_beq64 hc
       rw [ofNat_toNat_small hc1024] at h
       simp only [BitVec.toNat_ofNat] at h
-      omega
+      lia
     xcut (Cut2.scan0 i ty 0)
     · exact ⟨⟨hsp, hbx, hbp, h12, h13, h14, h15, h10, h11, hdf, hkept⟩, hstatic, hfv, hm0, trivial, ofNat_toNat_small hc1024,
         hc0, fun k hk => absurd hk (Nat.not_lt_zero k)⟩
@@ -114,13 +114,13 @@ theorem r_scan0 {k : Nat} (hk : XInfixAt code k) (N : Nat) (x : GoArgs) (R : Sep
   have hlen := har.len
   have hw3 := ConLecheX86.Prove.F11.words_e_ge v
   have hwu := ConLecheX86.Model.Node.words_le_units (.e v)
-  have he32 : x.e < 2 ^ 32 := by simp only [Handle] at *; omega
+  have he32 : x.e < 2 ^ 32 := by simp only [Handle] at *; lia
   simp only [ArmMem, GoMem, hmd, BlkCells]
   rw [← hbp]
   have hjlt : j < x.b.c := hjc
   have h4 : (s.regs.rcx.toBitVec * 4#64).toNat = 4 * j := by
-    rw [BitVec.toNat_mul, hrcx]; simp only [BitVec.toNat_ofNat]; omega
-  have h4' : (s.regs.rcx.toBitVec * 4#64).toNat / 4 = j := by omega
+    rw [BitVec.toNat_mul, hrcx]; simp only [BitVec.toNat_ofNat]; lia
+  have h4' : (s.regs.rcx.toBitVec * 4#64).toNat / 4 = j := by lia
   xrun hk
   ·
     rename_i hhit
@@ -132,36 +132,36 @@ theorem r_scan0 {k : Nat} (hk : XInfixAt code k) (N : Nat) (x : GoArgs) (R : Sep
     · simp only [ArmMem, GoMem, hmd, BlkCells]
       rw [← hbp]
       xsep hm
-    · omega
+    · lia
   ·
     rename_i hmiss hend
     rw [h4'] at hmiss
     have hF : (x.b.F.getD j 0#32).toNat ≠ x.e := by
       have := ne_of_beq32 hmiss; rwa [w32_toNat hbx he32] at this
     have hj1 : (s.regs.rcx.toBitVec + 1#64).toNat = j + 1 := by
-      rw [add1_eq hrcx (by omega), BitVec.toNat_ofNat]; omega
+      rw [add1_eq hrcx (by lia), BitVec.toNat_ofNat]; lia
     have hne' := ne_of_beq64 hend
     rw [hj1, hr8] at hne'
     xcut (Cut2.scan0 i ty (j + 1))
-    · exact ⟨⟨hsp, hbx, hbp, h12, h13, h14, h15, h10, h11, hdf, hkept⟩, hstatic, hfv, hm0, hj1, hr8, by omega, scan_more hne hF⟩
+    · exact ⟨⟨hsp, hbx, hbp, h12, h13, h14, h15, h10, h11, hdf, hkept⟩, hstatic, hfv, hm0, hj1, hr8, by lia, scan_more hne hF⟩
     · simp only [ArmMem, GoMem, hmd, BlkCells]
       rw [← hbp]
       xsep hm
-    · omega
+    · lia
   ·
     rename_i hmiss hend
     rw [h4'] at hmiss
     have hF : (x.b.F.getD j 0#32).toNat ≠ x.e := by
       have := ne_of_beq32 hmiss; rwa [w32_toNat hbx he32] at this
     have hj1 : (s.regs.rcx.toBitVec + 1#64).toNat = j + 1 := by
-      rw [add1_eq hrcx (by omega), BitVec.toNat_ofNat]; omega
+      rw [add1_eq hrcx (by lia), BitVec.toNat_ofNat]; lia
     have hjc' : j + 1 = x.b.c := by rw [← hj1, hend, hr8]
     xcut (Cut2.app i ty)
     · exact ⟨⟨hsp, hbx, hbp, h12, h13, h14, h15, h10, h11, hdf, hkept⟩, hstatic, hfv, hm0, hr8, by rw [← hjc']; exact scan_more hne hF⟩
     · simp only [ArmMem, GoMem, hmd, BlkCells]
       rw [← hbp]
       xsep hm
-    · omega
+    · lia
 
 theorem r_append {k : Nat} (hk : XInfixAt code k) (N : Nat) (x : GoArgs) (R : SepProp) (ra : Int64)
     (t : MachineData) (i ty : Nat) :
@@ -188,10 +188,10 @@ theorem r_append {k : Nat} (hk : XInfixAt code k) (N : Nat) (x : GoArgs) (R : Se
     have hc' : x.b.c < 1024 := by
       have h1 := ne_of_beq64 hne1024
       simp only [BitVec.toNat_ofNat] at h1
-      omega
+      lia
     have h4 : (s.regs.r8.toBitVec * 4#64).toNat = 4 * x.b.c := by
-      rw [BitVec.toNat_mul, hr8]; simp only [BitVec.toNat_ofNat]; omega
-    have h4' : (s.regs.r8.toBitVec * 4#64).toNat / 4 = x.b.c := by omega
+      rw [BitVec.toNat_mul, hr8]; simp only [BitVec.toNat_ofNat]; lia
+    have h4' : (s.regs.r8.toBitVec * 4#64).toNat / 4 = x.b.c := by lia
     xrun hk
     obtain ⟨hok', hg', hd'⟩ := step0_append (by rw [← hm0]; exact hbok) he32 hne hc'
     xcut (Cut2.type i ty { F := x.b.F.set x.b.c (BitVec.ofNat 32 x.e), c := x.b.c + 1 })

@@ -64,7 +64,7 @@ theorem cur_lt_r5 {L : List (BitVec 8)} {i : Nat} (hL : LineAt L) (hno : 0x0A#8 
   · exfalso; apply hno
     rw [List.mem_iff_getElem?]
     exact ⟨e, by rw [List.getElem?_take, ite_eq_left_iff.mpr (fun h' => absurd h h'), he]⟩
-  · omega
+  · lia
 
 /-- The line invariant from the cursor `c` on (as `ObjList.lineInv_drop`, from `LineAt`). -/
 theorem lineInv_drop_r5 {L : List (BitVec 8)} {c : Nat} (hL : LineAt L) (hno : 0x0A#8 ∉ L.take c) :
@@ -77,21 +77,21 @@ theorem lineInv_drop_r5 {L : List (BitVec 8)} {c : Nat} (hL : LineAt L) (hno : 0
       rw [List.mem_iff_getElem?]
       exact ⟨e, by rw [List.getElem?_take, ite_eq_left_iff.mpr (fun h => absurd h' h), he]⟩
     · exact h'
-  refine ⟨⟨e - c, ?_, by simp; omega⟩, by simp; omega⟩
-  rw [List.getElem?_drop, show c + (e - c) = e by omega, he]
+  refine ⟨⟨e - c, ?_, by simp; lia⟩, by simp; lia⟩
+  rw [List.getElem?_drop, show c + (e - c) = e by lia, he]
 
 theorem lr2_take_r5 (lr : List (BitVec 64)) (w : Nat) (a b : BitVec 64) :
     ((lr.set w a).set (w + 1) b).take w = lr.take w := by
-  rw [List.take_set, List.take_set, List.set_eq_of_length_le (by simp; omega), List.set_eq_of_length_le (by simp; omega)]
+  rw [List.take_set, List.take_set, List.set_eq_of_length_le (by simp; lia), List.set_eq_of_length_le (by simp; lia)]
 theorem lr2_drop_r5 (lr : List (BitVec 64)) (w : Nat) (a b : BitVec 64) :
     ((lr.set w a).set (w + 1) b).drop (w + 2) = lr.drop (w + 2) := by
-  rw [List.drop_set_of_lt (by omega), List.drop_set_of_lt (by omega)]
+  rw [List.drop_set_of_lt (by lia), List.drop_set_of_lt (by lia)]
 theorem lr2_get0_r5 (lr : List (BitVec 64)) (w : Nat) (a b : BitVec 64) (h : w + 1 < lr.length) :
     ((lr.set w a).set (w + 1) b).getD w 0#64 = a := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), List.getElem?_set_self (by omega)]; rfl
+  rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia), List.getElem?_set_self (by lia)]; rfl
 theorem lr2_get1_r5 (lr : List (BitVec 64)) (w : Nat) (a b : BitVec 64) (h : w + 1 < lr.length) :
     ((lr.set w a).set (w + 1) b).getD (w + 1) 0#64 = b := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by simp; omega)]; rfl
+  rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by simp; lia)]; rfl
 theorem lr2_getD_r5 (lr : List (BitVec 64)) {w i : Nat} (a b : BitVec 64) (h1 : w ≠ i) (h2 : w + 1 ≠ i) :
     ((lr.set w a).set (w + 1) b).getD i 0#64 = lr.getD i 0#64 := by
   rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_set_ne h2, List.getElem?_set_ne h1]
@@ -253,12 +253,12 @@ theorem strAt_size_r5 {base : BitVec 64} {L : List (BitVec 8)} {wi : LImg} {ptr 
     (h : StrAt base L wi ptr s) (hL : L.length < 2 ^ 64) (hsb : wi.sbuf.length = cap) (hc : cap ≤ 2 ^ 28) :
     s.utf8ByteSize < 2 ^ 64 := by
   rcases h with ⟨o, -, ho, -⟩ | ⟨-, hb⟩
-  · omega
+  · lia
   · have h1 := congrArg List.length hb
     rw [bytes_toList_data_pj] at h1
     simp only [bytesU, List.length_map, List.length_take, hsb] at h1
     simp at h1
-    omega
+    lia
 
 omit [XHost] in
 theorem str_step_r5 {base : BitVec 64} {L : List (BitVec 8)} {wi : LImg} {a : Nat} {x : PsStrC16.StrArgs}
@@ -276,7 +276,7 @@ theorem str_step_r5 {base : BitVec 64} {L : List (BitVec 8)} {wi : LImg} {a : Na
   refine ⟨n, s, h1, h2, h3, h4, h5, h6, h7, ?_⟩
   rcases hwh with ⟨hptr, -, hn, -, hby⟩ | ⟨hptr, -, hby, -⟩
   · left
-    refine ⟨a + 1, by rw [hptr, hp], by omega, ?_⟩
+    refine ⟨a + 1, by rw [hptr, hp], by lia, ?_⟩
     rw [← hL]; exact hby
   · right
     exact ⟨by rw [hptr, hsb], by rw [← hbuf]; exact hby⟩
@@ -328,15 +328,15 @@ theorem stk_call_r5 {dc : Nat} {r tr : BitVec 64} (hsp : tr = r + 72#64) (hstk :
     (_hdc : dc + 88 < 2 ^ 64) : StackAt dc (r - 8) := by
   subst hsp
   have e : r - 8 - BitVec.ofNat 64 dc = r + 72#64 - BitVec.ofNat 64 (dc + 80) := by
-    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; bv_omega
-  refine ⟨hstk.1.within ?_, hstk.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> omega
+    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  refine ⟨hstk.1.within ?_, hstk.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> lia
 
 /-- Slot 24 of a cut's frame is writable (inside the caller's stack grant). -/
 theorem slot24_r5 {dc : Nat} {r tr : BitVec 64} (hsp : tr = r + 72#64) (hstk : StackAt (dc + 80) tr) :
     WrOK (r + 24#64) 8 := by
-  have h := hstk.2.sub (dc + 32) 8 (by omega)
+  have h := hstk.2.sub (dc + 32) 8 (by lia)
   have e : tr - BitVec.ofNat 64 (dc + 80) + BitVec.ofNat 64 (dc + 32) = r + 24#64 := by
-    subst hsp; simp only [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; bv_omega
+    subst hsp; simp only [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rwa [e] at h
 
 end ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.Twin

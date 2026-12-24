@@ -91,19 +91,19 @@ theorem r_find {k : Nat} (hk : XInfixAt code k) (nd nt : Nat) (hnt : nt + 144 �
   have hsr40 : s.regs.rsp.toBitVec.toNat + 40 = t.regs.rsp.toBitVec.toNat := by
     have e : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 40#64 := by
       rw [hsp]; exact (BitVec.add_sub_cancel _ _).symm
-    have ht48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by rw [← hs0]; omega
-    rw [e, BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
+    have ht48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by rw [← hs0]; lia
+    rw [e, BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; lia
   have hnN : a.a.g.nP + a.a.g.slots.length < 2 ^ 62 := by
     have h1 := a.rl.isLt
     have h2 := a.rt.isLt
     simp only [nN, round8] at hrl
-    omega
+    lia
   simp only [findMem, loopMem, frameMem]
   by_cases hj : f.j = (a.a.g.ctors.getD f.c []).length
   ·
     xrunH hk
     ·
-      have hfn := find_none (a.a.g.ctors.getD f.c []) f.C (fun i hi => hbef i hi (by omega))
+      have hfn := find_none (a.a.g.ctors.getD f.c []) f.C (fun i hi => hbef i hi (by lia))
       have ht : (@slotTy RState T.I a.a.g f.g.s a.a.g.slots[f.g.s]).run f.g.σ = .ok (Option.none, f.g.σ) := by
         rw [hx, @slotTy_minor RState T.I, hfn]; rfl
       xcut (.none f.g)
@@ -112,13 +112,13 @@ theorem r_find {k : Nat} (hk : XInfixAt code k) (nd nt : Nat) (hnt : nt + 144 �
         exact sat_drop ((gCtors a.a.q.gw ↦₆₄ᵣ* f.as) ∗
           CctlRO (f.as.getD f.c 0#64) (a.a.g.ctors.getD f.c [])) (by xent) hm
       · show 0 < (a.a.g.slots.length - f.g.s - 1) * Wt + 3 + ((a.a.g.ctors.getD f.c []).length - f.j)
-        omega
+        lia
     ·
       exfalso
       have hne : (s.regs.rcx.toBitVec == s.regs.r10.toBitVec) = false := by assumption
       exact beq_eq_false_iff_ne.1 hne (BitVec.eq_of_toNat_eq (by rw [hcx, h10, hj]))
   ·
-    have hjl : f.j < (a.a.g.ctors.getD f.c []).length := by omega
+    have hjl : f.j < (a.a.g.ctors.getD f.c []).length := by lia
     have hxj : (a.a.g.ctors.getD f.c []).getD f.j default = (a.a.g.ctors.getD f.c [])[f.j]'hjl :=
       getD_of_lt _ _ hjl
     rw [cctl_focus hjl, show f.as.getD f.c 0#64 + 8#64 + BitVec.ofNat 64 (24 * f.j) = s.regs.r8.toBitVec from
@@ -141,14 +141,14 @@ theorem r_find {k : Nat} (hk : XInfixAt code k) (nd nt : Nat) (hnt : nt + 144 �
       have h1 : (BitVec.setWidth 32 (cw.getD 0 0#64 >>> 32)).toNat =
           ((a.a.g.ctors.getD f.c []).getD f.j default).nF := hok.1.nf
       have h2 := (BitVec.setWidth 32 (cw.getD 0 0#64 >>> 32)).isLt
-      omega
+      lia
     xrunH hk
     ·
       exfalso
       have he : s.regs.rcx.toBitVec = s.regs.r10.toBitVec := by assumption
       have h1 := congrArg BitVec.toNat he
       rw [hcx, h10] at h1
-      omega
+      lia
     ·
       have hne : ((a.a.g.ctors.getD f.c []).getD f.j default).cv.name ≠ f.C := by
         have he : (BitVec.setWidth 32 (cw.getD 0 0#64 >>> 0) ==
@@ -157,7 +157,7 @@ theorem r_find {k : Nat} (hk : XInfixAt code k) (nd nt : Nat) (hnt : nt + 144 �
         intro hEq
         refine he (BitVec.eq_of_toNat_eq ?_)
         rw [hnm, hEq, BitVec.toNat_setWidth, h11]
-        omega
+        lia
       have hne' : ((a.a.g.ctors.getD f.c [])[f.j]'hjl).cv.name ≠ f.C := by rw [← hxj]; exact hne
       have haddr : s.regs.r8.toBitVec + 24#64 = cctAt f.as f.c (f.j + 1) := by
         rw [hr8]
@@ -167,22 +167,22 @@ theorem r_find {k : Nat} (hk : XInfixAt code k) (nd nt : Nat) (hnt : nt + 144 �
         congr 1
         apply BitVec.eq_of_toNat_eq
         simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-        omega
+        lia
       xcut (.find ⟨f.g, f.as, f.c, f.C, f.j + 1⟩)
       · refine ⟨hL, hs, ⟨ihs, hsl'⟩, hcl, hC32, hsi, h11, hdx, hasl, hasr, h10, haddr, ?_, ?_, ?_⟩
         · show (s.regs.rcx.toBitVec + 1#64).toNat = f.j + 1
           rw [BitVec.toNat_add]
           simp only [BitVec.toNat_ofNat]
           rw [hcx]
-          omega
+          lia
         · show f.j + 1 ≤ (a.a.g.ctors.getD f.c []).length
-          omega
+          lia
         · intro i hl hi
           have hl' : i < (a.a.g.ctors.getD f.c []).length := hl
           have hi' : i < f.j + 1 := hi
           rcases Nat.lt_or_ge i f.j with h1 | h1
           · exact hbef i hl' h1
-          · have hif : i = f.j := by omega
+          · have hif : i = f.j := by lia
             subst hif
             exact hne'
       · simp only [findMem, loopMem, frameMem]
@@ -196,7 +196,7 @@ theorem r_find {k : Nat} (hk : XInfixAt code k) (nd nt : Nat) (hnt : nt + 144 �
         xsep hm
       · show (a.a.g.slots.length - f.g.s - 1) * Wt + 3 + ((a.a.g.ctors.getD f.c []).length - (f.j + 1)) <
           (a.a.g.slots.length - f.g.s - 1) * Wt + 3 + ((a.a.g.ctors.getD f.c []).length - f.j)
-        omega
+        lia
     ·
       have hname : ((a.a.g.ctors.getD f.c []).getD f.j default).cv.name = f.C := by
         have he : BitVec.setWidth 32 (cw.getD 0 0#64 >>> 0) =
@@ -217,11 +217,11 @@ theorem r_find {k : Nat} (hk : XInfixAt code k) (nd nt : Nat) (hnt : nt + 144 �
           ((a.a.g.slots.take f.g.s).filter isMot).length := by
         rw [motCount_succ _ _ hs, hx]; simp [isMot]
       have hstk : a.lo.toNat + (144 + nt) + 8 ≤ s.regs.rsp.toBitVec.toNat := by
-        rw [hs0] at hneed'; omega
+        rw [hs0] at hneed'; lia
       have harea' : StackArea a.lo (s.regs.rsp.toBitVec - 8#64) := by
-        have := harea.below (n := 48) (by omega)
+        have := harea.below (n := 48) (by lia)
         rwa [show s0.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 8#64 by
-          rw [hs0, hsp]; bv_omega] at this
+          rw [hs0, hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
       xcallI hmt with (⟨a.S, a.B, a.fe, f.g.x, f.g.σ, f.g.φ, a.lo, a.lim, a.rb, f.g.rt, a.rl,
           ⟨a.a.G, a.a.g, a.a.q, f.c, s.regs.r8.toBitVec,
             (a.a.g.ctors.getD f.c []).getD f.j default, a.a.g.nP + f.g.s⟩⟩ :
@@ -242,19 +242,19 @@ theorem r_find {k : Nat} (hk : XInfixAt code k) (nd nt : Nat) (hnt : nt + 144 �
         refine ⟨hbx, hsi, rfl, hdx, ?_, P2.GLive.ext hext hlive, hcctl⟩
         show a.a.g.nP + f.g.s + 2 * ((a.a.g.ctors.getD f.c []).getD f.j default).nF < 2 ^ 32
         have hb := hsz f.c f.j
-        omega
+        lia
       case hrep => exact hrep'
       case htop => exact Nat.le_trans hφ' hφ
       case hlo => exact hlim
-      case hneed => show a.lo.toNat + (144 + nt) + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+      case hneed => show a.lo.toNat + (144 + nt) + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
       case hroom => exact hroom'
       case hacc => exact hka'
-      case hracc => exact hra.mono (rt' := f.g.rt) (by omega) hroom'.le2
+      case hracc => exact hra.mono (rt' := f.g.rt) (by lia) hroom'.le2
       case hxacc => trivial
       case harea => exact harea'
       case hal =>
         show s.regs.rsp.toBitVec.toNat % 16 = 0
-        omega
+        lia
       case hdf => first | rfl | exact hdf
       case hend =>
         intro ra' a' s' hg' hm'
@@ -284,6 +284,6 @@ theorem r_find {k : Nat} (hk : XInfixAt code k) (nd nt : Nat) (hnt : nt + 144 �
               cctlHole (f.as.getD f.c 0#64) (a.a.g.ctors.getD f.c []) f.j)) (by xent) hm
         · show (a.a.g.slots.length - f.g.s - 1) * Wt + 1 <
             (a.a.g.slots.length - f.g.s - 1) * Wt + 3 + ((a.a.g.ctors.getD f.c []).length - f.j)
-          omega
+          lia
 
 end ConLecheX86.F2.Prove.F11.G4.P6.Find

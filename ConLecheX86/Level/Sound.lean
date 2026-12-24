@@ -60,7 +60,7 @@ theorem sem_of_split {p : Name} {l r : Level} {diff : Int}
       funext n; simp only [upd, eval]; split <;> simp_all
     rw [hupd] at this
     exact this
-  · obtain ⟨k, hk⟩ : ∃ k, φ p = k + 1 := ⟨φ p - 1, by omega⟩
+  · obtain ⟨k, hk⟩ : ∃ k, φ p = k + 1 := ⟨φ p - 1, by lia⟩
     have := ss (upd φ p k)
     rw [eval_simplify, eval_simplify, eval_subst_single, eval_subst_single] at this
     have hupd : upd (upd φ p k) p (eval (upd φ p k) (Level.succ (Level.param p))) = φ := by
@@ -110,26 +110,26 @@ theorem leqCore_sound : ∀ {fuel : Nat} {l r : Level} {diff : Int},
       split at h
       · simp only [Option.some.injEq, Bool.and_eq_true, decide_eq_true_eq] at h
         obtain ⟨rfl, hd⟩ := h
-        intro φ; omega
+        intro φ; lia
       · simp at h
       · simp only [Option.some.injEq, decide_eq_true_eq] at h
-        intro φ; simp only [eval]; omega
-      · intro φ; have H := ih h φ; simp only [eval]; push_cast; omega
-      · intro φ; have H := ih h φ; simp only [eval] at H ⊢; push_cast at H ⊢; omega
+        intro φ; simp only [eval]; lia
+      · intro φ; have H := ih h φ; simp only [eval]; push_cast; lia
+      · intro φ; have H := ih h φ; simp only [eval] at H ⊢; push_cast at H ⊢; lia
       · obtain ⟨h1, h2⟩ := bind_and_some_true h
         intro φ; have H1 := ih h1 φ; have H2 := ih h2 φ
-        simp only [eval] at H1 H2 ⊢; omega
+        simp only [eval] at H1 H2 ⊢; lia
       · rcases bind_or_some_true h with h1 | h1 <;>
-          { intro φ; have H := ih h1 φ; simp only [eval] at H ⊢; omega }
+          { intro φ; have H := ih h1 φ; simp only [eval] at H ⊢; lia }
       · rcases bind_or_some_true h with h1 | h1 <;>
-          { intro φ; have H := ih h1 φ; simp only [eval] at H ⊢; omega }
+          { intro φ; have H := ih h1 φ; simp only [eval] at H ⊢; lia }
       · split at h
         · split at h
           · subst_eqs
             rename_i hcond
             simp only [Bool.and_eq_true, decide_eq_true_eq] at hcond
             obtain ⟨⟨rfl, rfl⟩, hd⟩ := hcond
-            intro φ; omega
+            intro φ; lia
           · exact imaxRules_sound h
         · exact imaxRules_sound h
     intro l r diff h
@@ -137,7 +137,7 @@ theorem leqCore_sound : ∀ {fuel : Nat} {l r : Level} {diff : Int},
     split at h
     · next hc =>
       obtain ⟨rfl, hd⟩ := hc
-      intro φ; simp only [eval]; omega
+      intro φ; simp only [eval]; lia
     · split at h
       · simp at h
       · exact rest_sound h

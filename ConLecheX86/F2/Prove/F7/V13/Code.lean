@@ -605,8 +605,8 @@ def b_pz2i_l_t : Program := ⸨prog|
   testl %r10d, %r10d
   je defeq_lazy__pz2_c
   movq 1248(%r14), %r11
-  cmpb $6, (%r11,%r10,8)
-  je defeq_lazy__pz2_c⸩
+  cmpb $4, (%r11,%r10,8)
+  jae defeq_two_types⸩
 
 /-- `defeq_lazy__q2h:` (1 instructions). -/
 def b_q2h : Program := ⸨prog|
@@ -774,6 +774,22 @@ def b_s_pz2_l_t : Program := ⸨prog|
 def code : Program := b_entry ++ b_q1 ++ b_q1n ++ b_pis ++ b_pi0 ++ b_pz1_l ++ b_pz1_l_t ++ b_pz2_c ++ b_q2 ++ b_q2n ++ b_s_q1n ++ b_s_ha ++ b_s_pis ++ b_s_pi0 ++ b_pz2i_l ++ b_pz2i_l_t ++ b_q2h ++ b_q2c ++ b_np ++ b_full ++ b_restart ++ b_stuck ++ b_true ++ b_ret ++ b_pz1_c ++ b_pz2 ++ b_pz2_l ++ b_pz2_l_t ++ b_s_pz1_c ++ b_s_pz2 ++ b_s_pz2_l ++ b_s_pz2_l_t
 
 end ConLecheX86.F2.Prove.F7.V13.DefeqLazy
+
+namespace ConLecheX86.F2.Prove.F7.V13.TwoTypes
+
+def code : Program := ⸨prog|
+defeq_two_types:
+  cmpb $6, 0(%r11,%r10,8)
+  je defeq_lazy__pz2_c
+  cmpb $4, 0(%r11,%r10,8)
+  jne defeq_lazy__q2h
+  movl 8(%r15,%rcx,4), %eax
+  movl 16(%r15,%rax,4), %eax
+  cmpb $4, 0(%r11,%rax,8)
+  jne defeq_lazy__q2h
+  jmp defeq_lazy__stuck⸩
+
+end ConLecheX86.F2.Prove.F7.V13.TwoTypes
 
 namespace ConLecheX86.F2.Prove.F7.V13.CtorTarget 
 

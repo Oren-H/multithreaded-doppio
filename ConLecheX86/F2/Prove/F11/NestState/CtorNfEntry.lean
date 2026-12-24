@@ -67,19 +67,19 @@ theorem frame88e {lo r : BitVec 64} (h : lo.toNat + 88 ≤ r.toNat) :
         (memRegion (r - 32#64) 8 ∗ (memRegion (r - 24#64) 8 ∗
         (memRegion (r - 16#64) 8 ∗ (memRegion (r - 8#64) 8 ∗ memRegion lo ((r - 88#64).toNat - lo.toNat))))))) := by
   have hr := r.isLt
-  have e88 : (r - 88#64).toNat = r.toNat - 88 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have s0 := memRegion_split (r - 88#64) 40 48 (by omega)
-  have s1 := memRegion_split (r - 48#64) 8 40 (by omega)
-  have s2 := memRegion_split (r - 40#64) 8 32 (by omega)
-  have s3 := memRegion_split (r - 32#64) 8 24 (by omega)
-  have s4 := memRegion_split (r - 24#64) 8 16 (by omega)
-  have s5 := memRegion_split (r - 16#64) 8 8 (by omega)
-  have a0 : r - 88#64 + BitVec.ofNat 64 40 = r - 48#64 := by bv_omega
-  have a1 : r - 48#64 + BitVec.ofNat 64 8 = r - 40#64 := by bv_omega
-  have a2 : r - 40#64 + BitVec.ofNat 64 8 = r - 32#64 := by bv_omega
-  have a3 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by bv_omega
-  have a4 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by bv_omega
-  have a5 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by bv_omega
+  have e88 : (r - 88#64).toNat = r.toNat - 88 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have s0 := memRegion_split (r - 88#64) 40 48 (by lia)
+  have s1 := memRegion_split (r - 48#64) 8 40 (by lia)
+  have s2 := memRegion_split (r - 40#64) 8 32 (by lia)
+  have s3 := memRegion_split (r - 32#64) 8 24 (by lia)
+  have s4 := memRegion_split (r - 24#64) 8 16 (by lia)
+  have s5 := memRegion_split (r - 16#64) 8 8 (by lia)
+  have a0 : r - 88#64 + BitVec.ofNat 64 40 = r - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a1 : r - 48#64 + BitVec.ofNat 64 8 = r - 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a2 : r - 40#64 + BitVec.ofNat 64 8 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a3 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a4 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a5 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   simp only [Nat.reduceAdd] at s0 s1 s2 s3 s4 s5
   rw [a0] at s0; rw [a1] at s1; rw [a2] at s2; rw [a3] at s3; rw [a4] at s4; rw [a5] at s5
   rw [memRegion_split_below (n := 88) h, e88]
@@ -95,7 +95,7 @@ theorem words11 (F : BitVec 64) (fw : List (BitVec 64)) (h : fw.length = 11) :
       ((F + 72#64) ↦₆₄ fw.getD 9 0#64) ∗ ((F + 80#64) ↦₆₄ fw.getD 10 0#64)) := by
   rcases fw with _ | ⟨f0, _ | ⟨f1, _ | ⟨f2, _ | ⟨f3, _ | ⟨f4, _ | ⟨f5, _ | ⟨f6, _ | ⟨f7, _ | ⟨f8, _ | ⟨f9,
     _ | ⟨f10, _ | ⟨_, _⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩
-  all_goals (try (simp only [List.length_cons, List.length_nil] at h <;> omega))
+  all_goals (try (simp only [List.length_cons, List.length_nil] at h <;> lia))
   simp [BitVec.add_assoc]
 
 /-- The NFS cell's bytes: the header's pieces as the text writes them, the ds list, the padding. -/
@@ -106,23 +106,23 @@ theorem cell_split (a : BitVec 64) (n : Nat) (h : round8 (40 + 4 * n) ≤ 2 ^ 64
         memRegion (a + BitVec.ofNat 64 (40 + 4 * n)) (round8 (40 + 4 * n) - (40 + 4 * n)))))))) := by
   have hr := le_round8 (40 + 4 * n)
   have e1 : memRegion a (round8 (40 + 4 * n)) = memRegion a ((40 + 4 * n) + (round8 (40 + 4 * n) - (40 + 4 * n))) := by
-    congr 1; omega
-  rw [e1, memRegion_split a _ _ (by omega)]
-  have s1 := memRegion_split a 8 (32 + 4 * n) (by omega)
-  have s2 := memRegion_split (a + 8#64) 4 (28 + 4 * n) (by omega)
-  have s3 := memRegion_split (a + 12#64) 4 (24 + 4 * n) (by omega)
-  have s4 := memRegion_split (a + 16#64) 8 (16 + 4 * n) (by omega)
-  have s5 := memRegion_split (a + 24#64) 8 (8 + 4 * n) (by omega)
-  have s6 := memRegion_split (a + 32#64) 8 (4 * n) (by omega)
-  have a2 : a + 8#64 + BitVec.ofNat 64 4 = a + 12#64 := by bv_omega
-  have a3 : a + 12#64 + BitVec.ofNat 64 4 = a + 16#64 := by bv_omega
-  have a4 : a + 16#64 + BitVec.ofNat 64 8 = a + 24#64 := by bv_omega
-  have a5 : a + 24#64 + BitVec.ofNat 64 8 = a + 32#64 := by bv_omega
-  have a6 : a + 32#64 + BitVec.ofNat 64 8 = a + 40#64 := by bv_omega
+    congr 1; lia
+  rw [e1, memRegion_split a _ _ (by lia)]
+  have s1 := memRegion_split a 8 (32 + 4 * n) (by lia)
+  have s2 := memRegion_split (a + 8#64) 4 (28 + 4 * n) (by lia)
+  have s3 := memRegion_split (a + 12#64) 4 (24 + 4 * n) (by lia)
+  have s4 := memRegion_split (a + 16#64) 8 (16 + 4 * n) (by lia)
+  have s5 := memRegion_split (a + 24#64) 8 (8 + 4 * n) (by lia)
+  have s6 := memRegion_split (a + 32#64) 8 (4 * n) (by lia)
+  have a2 : a + 8#64 + BitVec.ofNat 64 4 = a + 12#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a3 : a + 12#64 + BitVec.ofNat 64 4 = a + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a4 : a + 16#64 + BitVec.ofNat 64 8 = a + 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a5 : a + 24#64 + BitVec.ofNat 64 8 = a + 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a6 : a + 32#64 + BitVec.ofNat 64 8 = a + 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [a2] at s2; rw [a3] at s3; rw [a4] at s4; rw [a5] at s5; rw [a6] at s6
-  rw [show 40 + 4 * n = 8 + (32 + 4 * n) by omega, s1, show 32 + 4 * n = 4 + (28 + 4 * n) by omega, s2,
-    show 28 + 4 * n = 4 + (24 + 4 * n) by omega, s3, show 24 + 4 * n = 8 + (16 + 4 * n) by omega, s4,
-    show 16 + 4 * n = 8 + (8 + 4 * n) by omega, s5, show 8 + 4 * n = 8 + 4 * n by rfl, s6]
+  rw [show 40 + 4 * n = 8 + (32 + 4 * n) by lia, s1, show 32 + 4 * n = 4 + (28 + 4 * n) by lia, s2,
+    show 28 + 4 * n = 4 + (24 + 4 * n) by lia, s3, show 24 + 4 * n = 8 + (16 + 4 * n) by lia, s4,
+    show 16 + 4 * n = 8 + (8 + 4 * n) by lia, s5, show 8 + 4 * n = 8 + 4 * n by rfl, s6]
   simp only [sepConj_assoc]
 
 /-- Every part of an assertion but the caller's frame goes into `anyHeap`. -/

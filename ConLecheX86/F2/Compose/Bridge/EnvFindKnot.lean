@@ -50,7 +50,7 @@ theorem crec_ne_zero {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} {c :
     rw [h0] at hax
     have := congrArg BitVec.toNat hax
     rw [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat] at this
-    omega
+    lia
   · have h1 := hok.1
     have h2 := hrep.rt_le
     have h3 := hrep.rb_geom
@@ -58,7 +58,7 @@ theorem crec_ne_zero {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} {c :
     rw [h0] at hax
     have := congrArg BitVec.toNat hax
     rw [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat] at this
-    omega
+    lia
 
 /-- A table `env_find_table` returns lies above address 0: word `p` of ENV, `0 < p ≤ et`. -/
 theorem table_ne_zero {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} {tb : ProjTableH}
@@ -71,7 +71,7 @@ theorem table_ne_zero {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} {tb
   rw [h0] at hax
   have := congrArg BitVec.toNat hax
   rw [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 /-- The model's lookup runs on the state's own store and keeps the state. -/
 theorem find_run (T : ConLecheX86.F2.Prove.F11.TierI) (fe : EnvV) (n : Handle) (σ : RState) :
@@ -104,7 +104,7 @@ theorem g4EnvFindK_of_envFindC (T : ConLecheX86.F2.Prove.F11.TierI) (L : ConLech
     xentU
   ·
     have hft : fuelTop = 4611686018427387904 := rfl
-    exact ⟨⟨hrep.1, henv, ConLecheX86.Compose.Bridge.EnvFindKnot.liveN hdn, hdi⟩, show y.φ < 2 ^ 64 by omega⟩
+    exact ⟨⟨hrep.1, henv, ConLecheX86.Compose.Bridge.EnvFindKnot.liveN hdn, hdi⟩, show y.φ < 2 ^ 64 by lia⟩
   ·
     show ConLecheX86.Prove.Store.StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec y.x.img ∧
       EnvAcc (L.img y.x.env)
@@ -154,7 +154,7 @@ theorem tblEnvFindK_of_envFindC (T : ConLecheX86.F2.Prove.F11.TierI) (L : ConLec
     rw [show t.regs.r14.toBitVec = y.S from h14, show t.regs.r15.toBitVec = y.B from h15]
     xentU
   · have hft : fuelTop = 4611686018427387904 := rfl
-    exact ⟨⟨hrep.1, henv, ConLecheX86.Compose.Bridge.EnvFindKnot.liveN hdn, hdi⟩, show y.φ < 2 ^ 64 by omega⟩
+    exact ⟨⟨hrep.1, henv, ConLecheX86.Compose.Bridge.EnvFindKnot.liveN hdn, hdi⟩, show y.φ < 2 ^ 64 by lia⟩
   · show ConLecheX86.Prove.Store.StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec y.x.img ∧
       EnvAcc (L.img y.x.env)
     rw [show t.regs.r14.toBitVec = y.S from h14, show t.regs.r15.toBitVec = y.B from h15]

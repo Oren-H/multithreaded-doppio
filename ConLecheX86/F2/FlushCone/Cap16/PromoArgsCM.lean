@@ -30,7 +30,7 @@ variable [XHost]
 theorem no_straddle2 {st : Store} {us : List (BitVec 32)} {P : Nat} (hwf : st.WF2) (hT : TiledTo2 st us P) :
     ∀ (q : Handle) (e : Entry), st.nodes[q]? = some e → q < P → q + e.node.units ≤ P :=
   ConLecheX86.F2.Flush.Rehash.Tiles2.below hwf hT
-    (fun q e hq hlt => absurd (hwf.span q e hq).1 (by ((try simp only [Handle] at *); omega)))
+    (fun q e hq hlt => absurd (hwf.span q e hq).1 (by ((try simp only [Handle] at *); lia)))
 
 /-! ## BeforeRehash -/
 
@@ -48,7 +48,7 @@ theorem before_rehash {V : Tables2} (x : PromoArgs2 V) (himgs : GenImgsOK2 x.st 
   tier := htier
   top := htop
   sb_lt := hsb
-  sb_pos := by ((try simp only [Handle] at *); omega)
+  sb_pos := by ((try simp only [Handle] at *); lia)
 
 /-! ## The zone store -/
 
@@ -80,7 +80,7 @@ theorem foot_take {st : Store} {us : List (BitVec 32)} {P pl : Nat}
   intro h ent hent j h1 h2
   obtain ⟨hh, hs⟩ := cut_nodes_some hent
   have := hb h ent hs hh
-  exact getD_take32 (by ((try simp only [Handle] at *); omega))
+  exact getD_take32 (by ((try simp only [Handle] at *); lia))
 
 /-- **The arena of the zone image**: the first `pl` units of step 1's arena stand for the zone store. -/
 theorem zone_arena {st : Store} {P pl : Nat} {us : List (BitVec 32)} (hwf : st.WF)
@@ -93,23 +93,23 @@ theorem zone_arena {st : Store} {P pl : Nat} {us : List (BitVec 32)} (hwf : st.W
   · show (us.take pl).length = pl
     rw [List.length_take, hlen]
     exact Nat.min_eq_left hpl
-  · rw [getD_take32 (by ((try simp only [Handle] at *); omega))]; exact har.unit0
-  · rw [getD_take32 (by ((try simp only [Handle] at *); omega))]; exact har.unit1
+  · rw [getD_take32 (by ((try simp only [Handle] at *); lia))]; exact har.unit0
+  · rw [getD_take32 (by ((try simp only [Handle] at *); lia))]; exact har.unit1
   · have hent' : (cutTo st P).nodes[h]? = some ent := hent
     obtain ⟨hh, hf⟩ := har.node h ent hent'
     have hu := Node.units_pos ent.node
     refine ⟨?_, ConLecheX86.F2.Prove.Env.fieldsOK_inside
       (fun m hm1 hm2 => hag h ent hent' m (Nat.le_of_lt hm1) hm2) hf⟩
     have e : hdrAt (us.take pl) h = hdrAt us h := by
-      unfold hdrAt; rw [hag h ent hent' h (Nat.le_refl _) (by ((try simp only [Handle] at *); omega))]
+      unfold hdrAt; rw [hag h ent hent' h (Nat.le_refl _) (by ((try simp only [Handle] at *); lia))]
     rw [e]
     exact hh
   ·
     have hent' : (cutTo st P).nodes[h]? = some ent := hent
     obtain ⟨hh, hs⟩ := cut_nodes_some hent'
-    refine FvrW.congr (top5_of_getD (getD_take32 (by ((try simp only [Handle] at *); omega))))
+    refine FvrW.congr (top5_of_getD (getD_take32 (by ((try simp only [Handle] at *); lia))))
       ((fvrKids_of_node hwf hs).mono fun c hc => top5_of_getD (getD_take32 (by
-        have := hc.1; ((try simp only [Handle] at *); omega)))) (har.fvr h ent hent')
+        have := hc.1; ((try simp only [Handle] at *); lia)))) (har.fvr h ent hent')
 
 /-- **The payload of the zone image.** -/
 theorem zone_payload {st : Store} {P pl : Nat} {us : List (BitVec 32)}
@@ -156,7 +156,7 @@ theorem zone_imgok {st : Store} {P pl : Nat} {img0 img : StoreImg2} {g0 g : GenI
 /-- A 64-bit read at or above `P` is the entry's. -/
 theorem u64At_high {us0 us : List (BitVec 32)} {P j : Nat} (hhigh : ∀ j, P ≤ j → us.getD j 0 = us0.getD j 0)
     (hj : P ≤ j) : u64At us j = u64At us0 j := by
-  unfold u64At; rw [hhigh j hj, hhigh (j + 1) (by ((try simp only [Handle] at *); omega))]
+  unfold u64At; rw [hhigh j hj, hhigh (j + 1) (by ((try simp only [Handle] at *); lia))]
 
 /-- **Step 1's arena units stand for the uncut store.** -/
 theorem arena_uncut {st : Store} {P : Nat} {us0 us : List (BitVec 32)} (hwf : st.WF2) (har0 : ArenaOK2 st us0)
@@ -173,7 +173,7 @@ theorem arena_uncut {st : Store} {P : Nat} {us0 us : List (BitVec 32)} (hwf : st
   · have hP : P ≤ h := Nat.le_of_not_lt hh
     obtain ⟨hd, hf⟩ := har0.node h ent hent
     refine ⟨?_, ConLecheX86.F2.Prove.Env.fieldsOK_inside
-      (fun m h1 _ => hhigh m (by ((try simp only [Handle] at *); omega))) hf⟩
+      (fun m h1 _ => hhigh m (by ((try simp only [Handle] at *); lia))) hf⟩
     have e : hdrAt us h = hdrAt us0 h := by unfold hdrAt; rw [hhigh h hP]
     rw [e]
     exact hd
@@ -195,20 +195,20 @@ theorem payload_uncut {st : Store} {P : Nat} {us0 us : List (BitVec 32)} (hp0 : 
     · exact hp.fixW2 h v (by rw [cut_node? hh]; exact hv) hf
     · have hP := Nat.le_of_not_lt hh
       obtain ⟨h1, h3⟩ := hp0.fixW2 h v hv hf
-      exact ⟨by rw [u64At_high hhigh (by ((try simp only [Handle] at *); omega))]; exact h1,
-        fun hk => by rw [u64At_high hhigh (by ((try simp only [Handle] at *); omega))]; exact h3 hk⟩
+      exact ⟨by rw [u64At_high hhigh (by ((try simp only [Handle] at *); lia))]; exact h1,
+        fun hk => by rw [u64At_high hhigh (by ((try simp only [Handle] at *); lia))]; exact h3 hk⟩
   · by_cases hh : h < P
     · exact hp.key2 h v (by rw [cut_node? hh]; exact hv) hg
     · have hP := Nat.le_of_not_lt hh
       intro j hj
-      rw [u64At_high hhigh (by ((try simp only [Handle] at *); omega))]
+      rw [u64At_high hhigh (by ((try simp only [Handle] at *); lia))]
       exact hp0.key2 h v hv hg j hj
   · by_cases hh : h < P
     · exact hp.bigLink2 h n (by rw [cut_node? hh]; exact hv) hn
     · have hP := Nat.le_of_not_lt hh
       obtain ⟨h1, h3⟩ := hp0.bigLink2 h n hv hn
-      exact ⟨by rw [u64At_high hhigh (by ((try simp only [Handle] at *); omega))]; exact h1,
-        by rw [u64At_high hhigh (by ((try simp only [Handle] at *); omega))]; exact h3⟩
+      exact ⟨by rw [u64At_high hhigh (by ((try simp only [Handle] at *); lia))]; exact h1,
+        by rw [u64At_high hhigh (by ((try simp only [Handle] at *); lia))]; exact h3⟩
   · by_cases hh : h < P
     · exact hp.natBit2 h v (by rw [cut_node? hh]; exact hv)
     · have hP := Nat.le_of_not_lt hh
@@ -229,7 +229,7 @@ theorem nw_keep {st : Store} {P : Nat} {us0 us : List (BitVec 32)}
   unfold nw
   by_cases hh : h < P
   · rw [hdecl h v (by rw [cut_node? hh]; exact hv)]
-  · rw [u64At_high hhigh (by ((try simp only [Handle] at *); omega))]
+  · rw [u64At_high hhigh (by ((try simp only [Handle] at *); lia))]
 
 /-- **`EnvRep` moves to an image whose name declaration words agree.** -/
 theorem envRep_of_nw {st : Store} {V : EnvV} {img img' : StoreImg2} {e : EnvImg} (hr : EnvRep st V img e)
@@ -238,7 +238,7 @@ theorem envRep_of_nw {st : Store} {V : EnvV} {img img' : StoreImg2} {e : EnvImg}
   { hr with
     word := fun h v hv => by rw [hnw h v hv]; exact hr.word h v hv
     own := fun k c o hc ho => by
-      obtain ⟨v, hv⟩ := hr.decl_name c.cv.name (by rw [hr.own_decl k c hc]; omega)
+      obtain ⟨v, hv⟩ := hr.decl_name c.cv.name (by rw [hr.own_decl k c hc]; lia)
       rw [hnw _ v hv]; exact hr.own k c o hc ho
     fresh := fun j hj => by
       obtain ⟨h1, h2, v, hv⟩ := hr.fresh j hj
@@ -261,7 +261,7 @@ theorem envRep_cut {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} {P pl 
     have h3 := three_le_words_n v
     have hu : ent.node.units = 2 * (Node.n v).words := by rw [hnode]; rfl
     unfold nw u64At
-    rw [getD_take32 (by ((try simp only [Handle] at *); omega)), getD_take32 (by ((try simp only [Handle] at *); omega))]
+    rw [getD_take32 (by ((try simp only [Handle] at *); lia)), getD_take32 (by ((try simp only [Handle] at *); lia))]
   exact
   { hr with
     word := fun h v hv => by
@@ -283,7 +283,7 @@ theorem envRep_cut {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} {P pl 
       exact hr.name h v k c hv' hd hc
     own := fun k c o hc ho => by
       have hlt := hname k c hc
-      obtain ⟨v, hv⟩ := hr.decl_name c.cv.name (by rw [hr.own_decl k c hc]; omega)
+      obtain ⟨v, hv⟩ := hr.decl_name c.cv.name (by rw [hr.own_decl k c hc]; lia)
       have hvc : (cutTo st P).node? c.cv.name = some (.n v) := by rw [cut_node? hlt]; exact hv
       show nw (img.us.take pl) c.cv.name = o
       rw [cnw _ v hvc]; exact hr.own k c o hc ho

@@ -1,6 +1,7 @@
 import ConLecheX86.Prove.F7.EnvKView
 import ConLecheX86.Prove.View.Whole
 import ConLecheX86.Prove.F11.TierLend
+import ConLecheX86.Prove.View.WholeNoRO
 
 open Kraken.X64
 
@@ -52,6 +53,7 @@ theorem keptCellsW_noRO (S B : BitVec 64) (k : ConLecheX86.Prove.View.KeptW) :
   simp only [keptCellsW, ConLecheX86.Prove.Kept.XCells, ConLecheX86.Prove.Kept.PairCells,
     ConLecheX86.Prove.Kept.DCells]
   repeat (first
+    | exact ConLecheX86.Prove.View.x2Held_noRO _ _ _
     | exact SepProp.NoRO.pointsTo64 _ _
     | exact SepProp.NoRO.pointsTo32 _ _
     | exact SepProp.NoRO.pointsToWords64 _ _

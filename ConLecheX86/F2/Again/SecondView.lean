@@ -28,23 +28,23 @@ theorem in_cons32 (a x : BitVec 64) (n : Nat) (h : 4 * (n + 1) ≤ 2 ^ 64) : InR
   · intro h1
     by_cases h2 : (x - a).toNat < 4
     · exact Or.inl h2
-    · right; bv_omega
+    · right; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · rintro (h1 | h1)
-    · omega
-    · bv_omega
+    · lia
+    · ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-- A list of 32-bit words owns its stretch. -/
 theorem owns_words32 : ∀ (ws : List (BitVec 32)) (a : BitVec 64), 4 * ws.length ≤ 2 ^ 64 → Owns (ConLecheX86.Prove.Store.pointsToWords32 a ws) (InRegion a (4 * ws.length))
-  | [], a, _ => Owns.congr owns_emp fun x => ⟨False.elim, fun h => by have : (x - a).toNat < 0 := h; omega⟩
+  | [], a, _ => Owns.congr owns_emp fun x => ⟨False.elim, fun h => by have : (x - a).toNat < 0 := h; lia⟩
   | w :: ws, a, h => by
     have h' : 4 * (ws.length + 1) ≤ 2 ^ 64 := by simpa using h
-    exact Owns.congr (owns_sepConj (owns_word32 a w) (owns_words32 ws (a + 4#64) (by omega))) fun x => (in_cons32 a x ws.length h').symm
+    exact Owns.congr (owns_sepConj (owns_word32 a w) (owns_words32 ws (a + 4#64) (by lia))) fun x => (in_cons32 a x ws.length h').symm
 
 theorem owns_words32H : ∀ (ws : List (BitVec 32)) (a : BitVec 64), 4 * ws.length ≤ 2 ^ 64 → Owns (X86WP.Heap.pointsToWords32 a ws) (InRegion a (4 * ws.length))
-  | [], a, _ => Owns.congr owns_emp fun x => ⟨False.elim, fun h => by have : (x - a).toNat < 0 := h; omega⟩
+  | [], a, _ => Owns.congr owns_emp fun x => ⟨False.elim, fun h => by have : (x - a).toNat < 0 := h; lia⟩
   | w :: ws, a, h => by
     have h' : 4 * (ws.length + 1) ≤ 2 ^ 64 := by simpa using h
-    exact Owns.congr (owns_sepConj (owns_word32 a w) (owns_words32H ws (a + 4#64) (by omega))) fun x => (in_cons32 a x ws.length h').symm
+    exact Owns.congr (owns_sepConj (owns_word32 a w) (owns_words32H ws (a + 4#64) (by lia))) fun x => (in_cons32 a x ws.length h').symm
 
 /-- What the store's image and the tables own: places and sizes alone. -/
 def storeD (S B : BitVec 64) (nu : Nat) (ba : BitVec 64) (na : Nat) (bl : BitVec 64) (nl : Nat) (bp : BitVec 64) (np : Nat) (bg : BitVec 64) (ng : Nat) (bb : BitVec 64) (nb : Nat) : BitVec 64 → Prop :=
@@ -124,14 +124,15 @@ theorem free_stays {W : Nat → Prop} (M : LMap) (S : BitVec 64) (lsp : List (Bi
   unfold FreeCells
   have h1 : Loose W (ConLecheX86.Prove.View.WholeM.limbW M.toLMap S ↦₆₄* lsp) ⊢ ∃∗ ws : List (BitVec 64), ⌜ws.length = lsp.length⌝ ∗ (ConLecheX86.Prove.View.WholeM.limbW M.toLMap S ↦₆₄* ws) :=
     entails_trans (loose_to_region (words64_region _ _ hl)) (ConLecheX86.F2.Again.Restart.region_words _ _ hl)
-  refine entails_trans loose_sepConj (entails_trans (sepConj_mono h1 (entails_trans loose_sepConj (sepConj_mono loose_region (entails_trans loose_sepConj (sepConj_mono (loose_words32 _ _) loose_bytes))))) ?_)
-  rintro _ ⟨g1, g2, hd1, rfl, ⟨lsp', h2⟩, g3, g4, hd2, rfl, h3, g5, g6, hd3, rfl, ⟨lw', h4⟩, ⟨sbuf', h5⟩⟩
+  have h2 : Loose W (X2Fits (at' S M.x2)) ⊢ X2Fits (at' S M.x2) := loose_pure
+  refine entails_trans loose_sepConj (entails_trans (sepConj_mono h2 (entails_trans loose_sepConj (sepConj_mono h1 (entails_trans loose_sepConj (sepConj_mono loose_region (entails_trans loose_sepConj (sepConj_mono (loose_words32 _ _) loose_bytes))))))) ?_)
+  rintro _ ⟨g0, _, hd0, rfl, hx, g1, _, hd1, rfl, ⟨lsp', h2⟩, g3, _, hd2, rfl, h3, g5, g6, hd3, rfl, ⟨lw', h4⟩, ⟨sbuf', h5⟩⟩
   dsimp only at h2 h4 h5
   rw [pure_sepConj] at h2 h4 h5
   refine ⟨lsp', lw', sbuf', ?_⟩
   dsimp only
   rw [pure_sepConj]
-  exact ⟨⟨h2.1, h4.1, h5.1.1⟩, g1, _, hd1, rfl, h2.2, g3, _, hd2, rfl, h3, g5, g6, hd3, rfl, h4.2, h5.2⟩
+  exact ⟨⟨h2.1, h4.1, h5.1.1⟩, g0, _, hd0, rfl, hx, g1, _, hd1, rfl, h2.2, g3, _, hd2, rfl, h3, g5, g6, hd3, rfl, h4.2, h5.2⟩
 
 /-! ## The pure facts -/
 

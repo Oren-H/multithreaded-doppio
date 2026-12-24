@@ -25,7 +25,7 @@ theorem max_lt (x y : BitVec 32) :
     max (x.toNat / 65536 % 65536) (lbrPred (y.toNat / 65536 % 65536)) < 65536 := by
   have h1 : x.toNat / 65536 % 65536 < 65536 := Nat.mod_lt _ (by decide)
   have h2 := lbrPred_lt (Nat.mod_lt (y.toNat / 65536) (by decide : 0 < 65536))
-  rw [Nat.max_def]; split <;> omega
+  rw [Nat.max_def]; split <;> lia
 
 /-- The header unit as a sum of its fields. -/
 theorem hdrBin5_toNat (tag : BitVec 32) (htg : tag.toNat < 256) (x y : BitVec 32) : ∃ k, k < 16 ∧
@@ -60,7 +60,7 @@ theorem hdrBin5_ok {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {
   unfold hdrAt at HF HA
   generalize us.getD x 0 = ux at HF ⊢
   generalize us.getD y 0 = uy at HA ⊢
-  obtain ⟨k, hk, e⟩ := hdrBin5_toNat tag (by omega) ux uy
+  obtain ⟨k, hk, e⟩ := hdrBin5_toNat tag (by lia) ux uy
   have tx := toNat_sw64 ux
   have ty := toNat_sw64 uy
   have bf8 : ux.toNat.testBit 8 = entf.hdr.fv := bool_eq_of (by rw [← tx, ← fld1_iff]; exact HF.fv)
@@ -89,25 +89,25 @@ theorem hdrBin5_ok {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {
   generalize hM : max entf.hdr.lbr (lbrPred enta.hdr.lbr) = Mx at e hmx
   have hg : O / 2 ^ 8 % 2 ^ 4 < 16 := Nat.mod_lt _ (by decide)
   generalize hgg : O / 2 ^ 8 % 2 ^ 4 = g at e hg
-  have hg8 : O / 2 ^ 8 % 2 = g % 2 := by rw [← hgg]; omega
-  have hg9 : O / 2 ^ 9 % 2 = g / 2 % 2 := by rw [← hgg]; omega
-  have hg10 : O / 2 ^ 10 % 2 = g / 4 % 2 := by rw [← hgg]; omega
+  have hg8 : O / 2 ^ 8 % 2 = g % 2 := by rw [← hgg]; lia
+  have hg9 : O / 2 ^ 9 % 2 = g / 2 % 2 := by rw [← hgg]; lia
+  have hg10 : O / 2 ^ 10 % 2 = g / 4 % 2 := by rw [← hgg]; lia
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rw [htag]
     unfold fld
     rw [e]
-    omega
-  · rw [show fld ((hdrBin5 tag ux uy).setWidth 64) 8 1 = O / 2 ^ 8 % 2 by unfold fld; rw [e, hg8]; omega, bitO,
+    lia
+  · rw [show fld ((hdrBin5 tag ux uy).setWidth 64) 8 1 = O / 2 ^ 8 % 2 by unfold fld; rw [e, hg8]; lia, bitO,
       hOb 8, bf8, ba8]
-  · rw [show fld ((hdrBin5 tag ux uy).setWidth 64) 9 1 = O / 2 ^ 9 % 2 by unfold fld; rw [e, hg9]; omega, bitO,
+  · rw [show fld ((hdrBin5 tag ux uy).setWidth 64) 9 1 = O / 2 ^ 9 % 2 by unfold fld; rw [e, hg9]; lia, bitO,
       hOb 9, bf9, ba9]
-  · rw [show fld ((hdrBin5 tag ux uy).setWidth 64) 10 1 = O / 2 ^ 10 % 2 by unfold fld; rw [e, hg10]; omega, bitO,
+  · rw [show fld ((hdrBin5 tag ux uy).setWidth 64) 10 1 = O / 2 ^ 10 % 2 by unfold fld; rw [e, hg10]; lia, bitO,
       hOb 10, bf10, ba10]
     cases st.resBit x <;> cases st.resBit y <;> simp
   · show fld _ 16 16 = Mx
     unfold fld
     rw [e]
-    omega
+    lia
 
 theorem hdrBin5_bit11 (tag : BitVec 32) (htg : tag.toNat < 256) (us : List (BitVec 32)) (x y : Nat) :
     decide (fld ((hdrBin5 tag (us.getD x 0) (us.getD y 0)).setWidth 64) 11 1 = 1) = (bit11 us x || bit11 us y) := by
@@ -118,7 +118,7 @@ theorem hdrBin5_bit11 (tag : BitVec 32) (htg : tag.toNat < 256) (us : List (BitV
 /-- **The height class of the binder header unit**: one more than the larger child's, at most 15. -/
 theorem hdrBin5_cls (tag : BitVec 32) (htg : tag.toNat < 256) (us : List (BitVec 32)) (x y : Nat) :
     fld ((hdrBin5 tag (us.getD x 0) (us.getD y 0)).setWidth 64) 12 4 = min 15 (max (cls us x) (cls us y) + 1) := by
-  rw [hdrBin5_eq, HdrMask5.fld12_word5 _ _ _ _ _ (hdrRB_toNat _ _) (max_lt _ _) (HdrMask5.hdrC_val _ _) (by omega) htg, cls_unit, cls_unit]
+  rw [hdrBin5_eq, HdrMask5.fld12_word5 _ _ _ _ _ (hdrRB_toNat _ _) (max_lt _ _) (HdrMask5.hdrC_val _ _) (by lia) htg, cls_unit, cls_unit]
 
 theorem hdrLam5_ok {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {x y : Nat}
     (hx : (st.decodeE x).isSome) (hy : (st.decodeE y).isSome) :

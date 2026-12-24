@@ -176,7 +176,7 @@ iota_rec__case:
     movq 144(%rbp), %rdx
     movq %r12, %rcx
     movq 40(%rbp), %r8
-    callq iota_case_at
+    callq asks_case_at
     testl %eax, %eax
     je iota_rec__ok⸩
 /-- The block CC starts (no label: it follows `je iota_rec__ok` after `callq iota_case_at`). -/
@@ -326,7 +326,7 @@ noncomputable def okB (cj usj : Handle) (cvj : CValH) (cnP : Nat) (induct : Hand
       | .nested lvls _ => substLsHF2 cv.lps usL lvls
       | .plain => do substLsHF2 cv.lps usL (← paramLsF2 cvj.lps)
       | .levels lvls => substLsHF2 cv.lps usL lvls
-    if ← iotaCase3HF2 fe eager k d isK induct cmpLvls then
+    if ← asks (iotaCase3HF2 fe eager k d isK induct cmpLvls) then
       okC fe eager k d cv mI rP args cj usj cnP rl margs usL cmpLvls
     else pure true
 

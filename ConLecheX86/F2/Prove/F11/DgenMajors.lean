@@ -60,7 +60,7 @@ theorem classReadSlots_len (p : BlockShape) (fe : EnvV) (np : Nat) :
             have hr := ih _ _ _ h8
             subst he
             simp only [List.length_cons]
-            omega
+            lia
     · rw [if_neg ht] at h1
       obtain ⟨he, -⟩ := ExprOpsAux.pure_ok h1
       exact absurd he.symm (by simp)
@@ -92,6 +92,6 @@ theorem classRead_slots_le {p : BlockShape} {fe : EnvV} {nP : Nat} {rc0 : RecSha
         have hs := ConLecheX86.F2.Prove.F11.Dgen.classReadSlots_len p fe nP _ [] nP body h2
         subst he
         dsimp only
-        omega
+        lia
 
 end ConLecheX86.F2.Prove.F11.Dgen

@@ -30,7 +30,7 @@ theorem lm_exb_rd (hS : S = t.regs.r14.toBitVec) : X86WP.MemRd (Satisfies (LoopM
   subst hS
   exact MemRd.of_pts64 (F := _) (by simp only [LoopMem, PCells, IdCells, show (toW q).ids = q.ids from rfl]; xent)
 
-theorem exb_ok (h : X86WP.WrOK S 4096) : X86WP.RdOK (S + 1040#64) 8 := X86WP.RdOK.of_wr (h.within (by rw [show S + 1040#64 - S = 1040#64 by bv_omega]; decide))
+theorem exb_ok (h : X86WP.WrOK S 4096) : X86WP.RdOK (S + 1040#64) 8 := X86WP.RdOK.of_wr (h.within (by rw [show S + 1040#64 - S = 1040#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]; decide))
 
 theorem lm_xm_rd (hl : q.ids.exm.length = q.ids.xl ∧ q.ids.xl ≤ 2 ^ 28) (hb : idx.toNat < q.ids.xl) :
     X86WP.MemRd (Satisfies (LoopMem dc x R ra t q g r)) (q.ids.ex.base + idx * 4#64 - 536868800#64) .W32 (q.ids.exm.getD idx.toNat 0#32) := by
@@ -40,24 +40,24 @@ theorem lm_xm_prev (hl : q.ids.exm.length = q.ids.xl ∧ q.ids.xl ≤ 2 ^ 28) (h
     X86WP.MemRd (Satisfies (LoopMem dc x R ra t q g r)) (q.ids.ex.base + idx * 4#64 - 536868804#64) .W32 (q.ids.exm.getD (idx.toNat - 1) 0#32) := by
   exact xm_prev_rd (by simp only [LoopMem, PCells, IdCells, show (toW q).ids = q.ids from rfl]; xent) hl h0 hb
 
-theorem macc_ok (h : X86WP.WrOK S 4096) : X86WP.WrOK (S + 4032#64) 4 := h.within (by rw [show S + 4032#64 - S = 4032#64 by bv_omega]; decide)
+theorem macc_ok (h : X86WP.WrOK S 4096) : X86WP.WrOK (S + 4032#64) 4 := h.within (by rw [show S + 4032#64 - S = 4032#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]; decide)
 
-theorem ne_ok (h : X86WP.WrOK S 4096) : X86WP.RdOK (S + 1064#64) 8 := X86WP.RdOK.of_wr (h.within (by rw [show S + 1064#64 - S = 1064#64 by bv_omega]; decide))
+theorem ne_ok (h : X86WP.WrOK S 4096) : X86WP.RdOK (S + 1064#64) 8 := X86WP.RdOK.of_wr (h.within (by rw [show S + 1064#64 - S = 1064#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]; decide))
 
-theorem xl_ok (h : X86WP.WrOK S 4096) : X86WP.RdOK (S + 4048#64) 8 := X86WP.RdOK.of_wr (h.within (by rw [show S + 4048#64 - S = 4048#64 by bv_omega]; decide))
+theorem xl_ok (h : X86WP.WrOK S 4096) : X86WP.RdOK (S + 4048#64) 8 := X86WP.RdOK.of_wr (h.within (by rw [show S + 4048#64 - S = 4048#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]; decide))
 
 /-- The access to a mask beside a place of the number table. -/
 theorem nmask_ok (h : RdTabAcc S) (hi : idx.toNat < 4096) : X86WP.WrOK (S + idx * 4#64 + 3112960#64) 4 := by
   have e : S + idx * 4#64 + 3112960#64 = S + BitVec.ofNat 64 (3112960 + 4 * idx.toNat) := by
     have e1 : idx * 4#64 = BitVec.ofNat 64 (4 * idx.toNat) := by
-      apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+      apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
     rw [e1, BitVec.add_assoc, show (3112960#64) = BitVec.ofNat 64 3112960 from rfl, BitVec.ofNat_add_ofNat, Nat.add_comm]
   rw [e]
-  exact mkTab_wr h _ 4 (by omega) (by omega)
+  exact mkTab_wr h _ 4 (by lia) (by lia)
 
 /-! ### A number put into its table: the word at 4044 holds the child's mask on the way -/
 
-theorem c4_ok (h : X86WP.WrOK S 4096) : X86WP.WrOK (S + 4044#64) 4 := h.within (by rw [show S + 4044#64 - S = 4044#64 by bv_omega]; decide)
+theorem c4_ok (h : X86WP.WrOK S 4096) : X86WP.WrOK (S + 4044#64) 4 := h.within (by rw [show S + 4044#64 - S = 4044#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]; decide)
 
 /-- The store of the word at 4044. -/
 theorem lm_c4_wr (hS : S = t.regs.r14.toBitVec) (v : BitVec 32) :

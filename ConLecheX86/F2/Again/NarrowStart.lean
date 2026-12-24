@@ -58,7 +58,7 @@ theorem words_in {a : CallArgs} (hok : ElOK a) : (mapOf a).arena + 4 * (mapOf a)
 /-- **The stack's area touches none of the five**, in both maps. -/
 theorem stack_beside {a : CallArgs} (hok : ElOK a) : Beside a W_STACK_LO ((mapOf a).stackHi - W_STACK_LO) := by
   have hf := stack_facts hok
-  have h0 : W_STACK_LO + ((mapOf a).stackHi - W_STACK_LO) ≤ Lof a := by omega
+  have h0 : W_STACK_LO + ((mapOf a).stackHi - W_STACK_LO) ≤ Lof a := by lia
   rcases mapOf_is hok with ⟨hf, -⟩ | ⟨hf, -, -⟩
   · refine ⟨h0, ?_, ?_, ?_, ?_, ?_⟩ <;> (rw [hf]; unfold Two; decide)
   · refine ⟨h0, ?_, ?_, ?_, ?_, ?_⟩ <;> (rw [hf]; unfold Two; simp only [small]; first | exact Or.inl (by decide) | exact Or.inr (by decide))
@@ -71,14 +71,14 @@ theorem firstW_block [XHost] {a : CallArgs} (hS : SliceOk a.work a.wlen) (hok : 
   intro j hj
   obtain ⟨hn, t1, t2, t3, t4, t5⟩ := hs
   obtain ⟨d1, d2, d3, d4, d5⟩ := five_in hok
-  refine ⟨?_, inBlock_wof a (by omega)⟩
+  refine ⟨?_, inBlock_wof a (by lia)⟩
   unfold firstQ
   rw [block_byte]
   refine ⟨?_, ?_, ?_, ?_, fun h => absurd h ?_⟩
   · rw [hP.db]; exact two_not hS t1 hn d1 hP.dlen hj
   · rw [hP.bb]; exact two_not hS t2 hn d2 hP.blen hj
   · rw [hP.ob]; exact two_not hS t3 hn d3 hP.olen hj
-  · exact two_not hS t5 hn d5 (by have := hP.hlen; omega) hj
+  · exact two_not hS t5 hn d5 (by have := hP.hlen; lia) hj
   · exact two_not hS t4 hn d4 (Nat.le_trans (Nat.mul_le_mul_left 4 hfl) hP.ulen) hj
 
 /-- **The two units behind the arena's nodes lie in the part**, where the arena has room for them. -/
@@ -89,17 +89,17 @@ theorem firstW_units [XHost] {a : CallArgs} (hS : SliceOk a.work a.wlen) (hok : 
     ∀ j, j < 8 → firstW a q fl old (((Wof a).toNat + ((mapOf a).arena + 4 * fl + j)) % 2 ^ 64) := by
   intro j hj
   obtain ⟨d1, d2, d3, d4, d5⟩ := five_in hok
-  obtain ⟨t1, t2, t3, t5⟩ := hbe ((mapOf a).arena + 4 * fl) 8 (by omega) (by omega)
-  have hn : (mapOf a).arena + 4 * fl + 8 ≤ Lof a := by have := words_in hok; omega
-  refine ⟨?_, inBlock_wof a (by omega)⟩
+  obtain ⟨t1, t2, t3, t5⟩ := hbe ((mapOf a).arena + 4 * fl) 8 (by lia) (by lia)
+  have hn : (mapOf a).arena + 4 * fl + 8 ≤ Lof a := by have := words_in hok; lia
+  refine ⟨?_, inBlock_wof a (by lia)⟩
   unfold firstQ
   rw [block_byte]
   refine ⟨?_, ?_, ?_, ?_, fun h => absurd h ?_⟩
   · rw [hP.db]; exact two_not hS t1 hn d1 hP.dlen hj
   · rw [hP.bb]; exact two_not hS t2 hn d2 hP.blen hj
   · rw [hP.ob]; exact two_not hS t3 hn d3 hP.olen hj
-  · exact two_not hS t5 hn d5 (by have := hP.hlen; omega) hj
-  · exact two_not (o1 := (mapOf a).arena + 4 * fl) (n1 := 8) (o2 := (mapOf a).arena) (n2 := 4 * fl) hS (Or.inr (Nat.le_refl _)) hn (by omega) (Nat.le_refl _) hj
+  · exact two_not hS t5 hn d5 (by have := hP.hlen; lia) hj
+  · exact two_not (o1 := (mapOf a).arena + 4 * fl) (n1 := 8) (o2 := (mapOf a).arena) (n2 := 4 * fl) hS (Or.inr (Nat.le_refl _)) hn (by lia) (Nat.le_refl _) hj
 
 /-- The arena's blocks touch none of the four others. -/
 theorem arena_beside {a : CallArgs} (hok : ElOK a) : ∀ o n, (mapOf a).arena ≤ o → o + n ≤ (mapOf a).arena + 4 * (mapOf a).arenaWords →
@@ -108,7 +108,7 @@ theorem arena_beside {a : CallArgs} (hok : ElOK a) : ∀ o n, (mapOf a).arena �
   have sub : ∀ s, Two ((mapOf a).arena, 4 * (mapOf a).arenaWords) s → Two (o, n) s := fun s h => by
     unfold Two at h ⊢
     dsimp only at h ⊢
-    omega
+    lia
   clear h1 h2
   suffices h : Two ((mapOf a).arena, 4 * (mapOf a).arenaWords) ((mapOf a).decl, 32 * (mapOf a).cDecl) ∧ Two ((mapOf a).arena, 4 * (mapOf a).arenaWords) ((mapOf a).block, 8 * (mapOf a).cBlock) ∧
       Two ((mapOf a).arena, 4 * (mapOf a).arenaWords) ((mapOf a).order, 4 * (mapOf a).cDecl) ∧ Two ((mapOf a).arena, 4 * (mapOf a).arenaWords) (8192, 2482176) from
@@ -173,14 +173,14 @@ theorem stack_len {a : CallArgs} (hhL : (mapOf a).stackHi < Lof a) (h8 : W_STACK
   generalize (Wof a).toNat = w
   generalize (mapOf a).stackHi = h at *
   generalize W_STACK_LO = l at *
-  omega
+  lia
 
 /-- The word at the area's end. -/
 theorem cell_of_area [XHost] {lo r : BitVec 64} (h : StackArea lo r) : WrOK r 8 := by
   obtain ⟨h1, h2, hw⟩ := h
   refine hw.within ?_
   have := r.isLt; have := lo.isLt
-  rw [BitVec.toNat_sub]; omega
+  rw [BitVec.toNat_sub]; lia
 
 section Go
 open ConLecheX86.F2.Compose.B (C R)
@@ -213,12 +213,12 @@ theorem narrow_facts {X1 : XHost} (hX1 : FoldHostOK X1 C R k0 k1 a) (hb : BootOK
   have c0 := ConLecheX86.F2.Model.Layout.W_STACK_LO.eq_1
   have c1 := ConLecheX86.F2.Model.Layout.C_STACK_SLACK.eq_1
   have c2 := ConLecheX86.F2.Model.Layout.W_SMALL_MIN.eq_1
-  have hwn := (ConLecheX86.Prove.F9.ClCheck.wbase_aligned a.work a.wlen hS (by have := ConLecheX86.Prove.F9.ClCheck.padOf_lt a.work; simp only [Lof] at hok'; omega)).1
+  have hwn := (ConLecheX86.Prove.F9.ClCheck.wbase_aligned a.work a.wlen hS (by have := ConLecheX86.Prove.F9.ClCheck.padOf_lt a.work; simp only [Lof] at hok'; lia)).1
   have hL : (Wof a).toNat + Lof a ≤ 2 ^ 64 := by
     have hs' : a.work.toNat + a.wlen ≤ 2 ^ 64 := hS
     have : (Wof a).toNat = a.work.toNat + (padOf a.work).toNat := hwn
-    simp only [Lof] at hok' ⊢; omega
-  obtain ⟨et, er, -, el⟩ := ConLecheX86.F2.Prove.F9.ClCheck.ELM.stk_numsM (Wof a) (Lof a) (mapOf a).stackHi hL hhL (by omega) (by omega)
+    simp only [Lof] at hok' ⊢; lia
+  obtain ⟨et, er, -, el⟩ := ConLecheX86.F2.Prove.F9.ClCheck.ELM.stk_numsM (Wof a) (Lof a) (mapOf a).stackHi hL hhL (by lia) (by lia)
   have hW0 := hblk _ _ (stack_beside hok)
   have hlen := stack_len (a := a) hhL h8 et er el
   have ear : @StackArea (X1.narrow (@part X1 a q)) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.lo a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.top a - 8#64) :=
@@ -241,7 +241,7 @@ theorem narrow_facts {X1 : XHost} (hX1 : FoldHostOK X1 C R k0 k1 a) (hb : BootOK
     show @WrOK (X1.narrow (@part X1 a q)) (Wof a + BitVec.ofNat 64 (mapOf a).arena + BitVec.ofNat 64 (4 * (@viewImg X1 a q.g0).img.top)) 8
     rw [BitVec.add_assoc, ← BitVec.ofNat_add]
     have hin := words_in hok
-    exact wrOK_wof_offQ hX2 (by omega) (@firstW_units X1 a hS hok q _ (@stOf X1 a q.σ0) hP (by omega) (arena_beside hok))
+    exact wrOK_wof_offQ hX2 (by lia) (@firstW_units X1 a hS hok q _ (@stOf X1 a q.σ0) hP (by lia) (arena_beside hok))
 
 end Go
 

@@ -41,8 +41,8 @@ theorem g_loop {k : Nat} (hg : XInfixAt gcode k) (room : Room) (dc : Nat) (hpg :
   rw [cells_gap]
   rcases Nat.lt_or_ge j x.ls.length with hj | hj
   · have hne : s.regs.rbx.toBitVec ≠ x.base + BitVec.ofNat 64 (enc x.ls).length := by
-      rw [hbx]; intro h; have := (cursor_eq_iff hLA hjl x.base).1 h; omega
-    have hoL : off x.ls j ≤ x.L.length := by have := off_lt hj; have := hLA.2.2.1; omega
+      rw [hbx]; intro h; have := (cursor_eq_iff hLA hjl x.base).1 h; lia
+    have hoL : off x.ls j ≤ x.L.length := by have := off_lt hj; have := hLA.2.2.1; lia
     show wpS _ _ _ s (Satisfies (((s.regs.rsp.toBitVec + 72#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 64#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
       ((s.regs.rsp.toBitVec + 56#64) ↦₆₄ t.regs.rbp.toBitVec) ∗ ((s.regs.rsp.toBitVec + 48#64) ↦₆₄ t.regs.r12.toBitVec) ∗
       ((s.regs.rsp.toBitVec + 40#64) ↦₆₄ t.regs.r13.toBitVec) ∗ (s.regs.rsp.toBitVec ↦₆₄ g.fn) ∗ ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ g.ie) ∗
@@ -57,7 +57,7 @@ theorem g_loop {k : Nat} (hg : XInfixAt gcode k) (room : Room) (dc : Nat) (hpg :
     xrun hg
     xcallHe hpg with (⟨pm.1, pm.2, toW q, x.base + BitVec.ofNat 64 (off x.ls j), x.L.drop (off x.ls j), false⟩ : PgArgsG V W)
       (frame := F)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [pgLineG, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, PCellsG, hfar.1]
       xent
@@ -66,7 +66,7 @@ theorem g_loop {k : Nat} (hg : XInfixAt gcode k) (room : Room) (dc : Nat) (hpg :
     case hargs => exact ⟨hbx, rfl, lineAt_off hLA hj, hok, by rw [hfar.1]; exact LineIn.drop hin hoL⟩
     case hacc =>
       refine ⟨hrL.within ?_, ?_⟩
-      · rw [List.length_drop, off_toNat (by have := hLA.2.2.2; omega)]; omega
+      · rw [List.length_drop, off_toNat (by have := hLA.2.2.2; lia)]; lia
       · show PAccG V W s.regs.r15.toBitVec s.regs.r14.toBitVec (toW q) pm.2
         rw [h14, h15]; exact ⟨⟨hacc.1.1, hacc.1.2.1, hacc.1.2.2.1, hacc.1.2.2.2.1⟩, hacc.2⟩
     case hstk => exact stk_call2 hsp hstk0 hdc
@@ -79,7 +79,6 @@ theorem g_loop {k : Nat} (hg : XInfixAt gcode k) (room : Room) (dc : Nat) (hpg :
       simp only [pgLineG]
       refine wpS_open3 (fun p' k' q1 hφ => ?_)
       obtain ⟨hst', hok', hacc', hgr', hkp', hidk', hfar'⟩ := hφ
-      replace hidk' := keep0 hidk' (hidk.xl.trans x.x0)
       have hbx' : s'.regs.rdx.toBitVec = x.base + BitVec.ofNat 64 (off x.ls (j + 1)) := by
         have hres' : s'.regs.rdx.toBitVec = x.base + BitVec.ofNat 64 (off x.ls j) +
             BitVec.ofNat 64 ((line (x.L.drop (off x.ls j))).length + 1) := hres
@@ -90,7 +89,7 @@ theorem g_loop {k : Nat} (hg : XInfixAt gcode k) (room : Room) (dc : Nat) (hpg :
       simp only [PCellsG, hf2.1]
       xcut (.loop (j + 1) (p', k') (ofW q1) g)
       · refine ⟨hsp, hal, h14, h15, rfl, hkept, hbx', hj, ?_, hok', ⟨⟨by rw [← h14, ← h15]; exact hacc'.1.1, by rw [← h14]; exact hacc'.1.2.1, hacc'.1.2.2.1,
-          by rw [← h14]; exact hacc'.1.2.2.2, hacc.1.2.2.2.2⟩, hacc'.2⟩, Grow2.trans hgr hgr', W.keep_trans hkp hkp', ConLecheX86.Prove.Twin.IdKeep.trans' hidk hidk', hf2, hLA, hrL,
+          by rw [← h14]; exact hacc'.1.2.2.2, hacc.1.2.2.2.2⟩, hacc'.2⟩, Grow2.trans hgr hgr', W.keep_trans hkp hkp', ConLecheX86.Prove.Twin.IdKeepW.trans' hidk hidk', hf2, hLA, hrL,
           hstk0, hdc, hsh, hin⟩
         have h1 : lineStepR (applyLineMF2 room) (pm.1, pm.2.m) x.ls[j] = .ok (p', k'.m) := by rw [← line_off hLA hj]; exact hst'
         rw [List.take_succ_eq_append_getElem hj, linesR_append, hlr]
@@ -110,8 +109,8 @@ theorem g_loop {k : Nat} (hg : XInfixAt gcode k) (room : Room) (dc : Nat) (hpg :
         rw [lend_split x.base x.L hoL, ← h14, ← h15, hT]
         xsep hm
       · show (x.ls.length - (j + 1)) + 1001 < (x.ls.length - j) + 1001
-        omega
-  · have hjl' : j = x.ls.length := by omega
+        lia
+  · have hjl' : j = x.ls.length := by lia
     have heq : s.regs.rbx.toBitVec = x.base + BitVec.ofNat 64 (enc x.ls).length := by
       rw [hbx, (cursor_eq_iff hLA hjl x.base).2 hjl']
     have heq' : s.regs.rbx.toBitVec = (gapArgs pm.2.g x).base + BitVec.ofNat 64 (enc (gapArgs pm.2.g x).ls).length := heq
@@ -122,7 +121,7 @@ theorem g_loop {k : Nat} (hg : XInfixAt gcode k) (room : Room) (dc : Nat) (hpg :
       rw [cells_gap]
       exact hm
     · show 1000 < (x.ls.length - j) + 1001
-      omega
+      lia
 
 set_option maxHeartbeats 1000000 in
 /-- **Behind the last line**: the tables are emptied, when they were used. -/
@@ -146,7 +145,7 @@ theorem g_done {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat) (x : Ls
       rw [← h14, ← h15]
       exact hm
     · show 150 * 2 + (512 - 0) < 1000
-      omega
+      lia
   ·
     rename_i h0
     xend

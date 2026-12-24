@@ -64,11 +64,11 @@ theorem ret_mem_b {m : DataMem} {b lo ra v1 v2 v3 v4 : BitVec 64} {A B C D E R :
       memRegion lo (b.toNat - lo.toNat) ∗ A ∗ B ∗ C ∗ D ∗ E ∗ R) :
     m ⊨ memRegion (b + 104#64) 8 ∗
       ((A ∗ B ∗ C ∗ D ∗ E ∗ memRegion lo ((b + 104#64).toNat - lo.toNat)) ∗ R) := by
-  have e1 : b + 104#64 - 8#64 = b + 96#64 := by bv_omega
-  have e2 : b + 104#64 - 16#64 = b + 88#64 := by bv_omega
-  have e3 : b + 104#64 - 24#64 = b + 80#64 := by bv_omega
-  have e4 : b + 104#64 - 32#64 = b + 72#64 := by bv_omega
-  have e5 : b + 104#64 - 104#64 = b := by bv_omega
+  have e1 : b + 104#64 - 8#64 = b + 96#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : b + 104#64 - 16#64 = b + 88#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : b + 104#64 - 24#64 = b + 80#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : b + 104#64 - 32#64 = b + 72#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : b + 104#64 - 104#64 = b := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have h := @ret_mem m (b + 104#64) lo ra v1 v2 v3 v4 A B C D E R h104
   rw [e1, e2, e3, e4, e5] at h
   exact h hm
@@ -157,18 +157,18 @@ theorem r_mem {k : Nat} (hk : XInfixAt fnIbNestPos k) (c nd f : Nat) (hnd : 112 
   xrun hk
   · rename_i hge
     have hge' : x.a.ctx.names.length ≤ i := by
-      simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hge; omega
+      simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hge; lia
     xcut (Cut.cont u q n us fw)
     · exact ⟨⟨hregs.rsp, hregs.rbx, hregs.rbp, hregs.r12, hregs.r13, hregs.r14, hregs.r15, hregs.df,
         hregs.kept⟩, hwok, hspok, hhd, ⟨Nat.le_refl _, notmem_all hge' hmemok.none⟩, hslot, hspslot, hfix⟩
     · exact SepProp.Satisfies.mono
         (posMemN_mem T x t ra R u fw (ConLecheX86.Prove.F11.Nest.Pos.SpineBuf q) q.sp np) hm
-    · simp only [posMeas, lex, ConLecheX86.Prove.F11.Nest.Pos.mW]; omega
+    · simp only [posMeas, lex, ConLecheX86.Prove.F11.Nest.Pos.mW]; lia
   · rename_i hlt
     have hlt' : i < x.a.ctx.names.length := by
-      simp only [BitVec.ult, decide_eq_true_eq] at hlt; omega
+      simp only [BitVec.ult, decide_eq_true_eq] at hlt; lia
     have hjl : s.regs.rsi.toBitVec.toNat < (u32l x.a.ctx.names).length := by
-      simp only [u32l, List.length_map]; omega
+      simp only [u32l, List.length_map]; lia
     have hrd : RdOK s.regs.rcx.toBitVec (4 * x.a.ctx.names.length) := by rw [hrcx]; exact hnames.rd
     simp only [PosMemN, PosRecsN, ← hrcx]
     rw [hsRO_eq s.regs.rcx.toBitVec x.a.ctx.names,
@@ -189,16 +189,16 @@ theorem r_mem {k : Nat} (hk : XInfixAt fnIbNestPos k) (c nd f : Nat) (hnd : 112 
       have hk32 := hfix.k32
       xcut (Cut.mem u q n us (i + 1) np fw)
       · refine ⟨⟨hregs.rsp, hregs.rbx, hregs.rbp, hregs.r12, hregs.r13, hregs.r14, hregs.r15, hregs.df,
-          hregs.kept⟩, hwok, hspok, hhd, ⟨by omega, notmem_succ hlt' hmemok.none hne'⟩, hslot, hspslot,
+          hregs.kept⟩, hwok, hspok, hhd, ⟨by lia, notmem_succ hlt' hmemok.none hne'⟩, hslot, hspslot,
           hfix, ?_, hrax, hrcx, hrdx, hnames⟩
         simp only [BitVec.toNat_add, BitVec.toNat_ofNat, hrsi]
-        omega
+        lia
       · refine SepProp.Satisfies.mono ?_ hm
         simp only [PosMemN, PosRecsN, ← hrcx, memRegion_zero, emp_sepConj]
         rw [hsRO_eq s.regs.rcx.toBitVec x.a.ctx.names,
           words32RO_splitB s.regs.rcx.toBitVec s.regs.rsi.toBitVec (u32l x.a.ctx.names) hjl]
         xent
-      · simp only [posMeas, lex, ConLecheX86.Prove.F11.Nest.Pos.mW]; omega
+      · simp only [posMeas, lex, ConLecheX86.Prove.F11.Nest.Pos.mW]; lia
 
 /-- **`ib_nest_pos__hargs`: the index count into slot 56, the counter to zero.** -/
 theorem r_hargs {k : Nat} (hk : XInfixAt fnIbNestPos k) (c nd f : Nat) (hnd : 112 + c ≤ nd)
@@ -210,7 +210,7 @@ theorem r_hargs {k : Nat} (hk : XInfixAt fnIbNestPos k) (c nd f : Nat) (hnd : 11
   obtain ⟨hregs, hwok, hspok, hhd, hhole, hslot, hspslot, hfix, hrdx⟩ := hpre
   have hlen := hslot.len
   have h104 : x.lo.toNat + 104 ≤ t.regs.rsp.toBitVec.toNat := by
-    have hn := hfix.need; have hc' := hfix.ndc; omega
+    have hn := hfix.need; have hc' := hfix.ndc; lia
   obtain ⟨hsr, hsw⟩ : StackAt 104 t.regs.rsp.toBitVec := hfix.area.guard h104
   rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 104 = s.regs.rbp.toBitVec by rw [hregs.rbp]] at hsr hsw
   simp only [PosMem, ConLecheX86.Prove.F11.Nest.Pos.SlotW, ← hregs.rbp]
@@ -228,11 +228,11 @@ theorem r_hargs {k : Nat} (hk : XInfixAt fnIbNestPos k) (c nd f : Nat) (hnd : 11
     · rw [getD_set_ne (by decide)]; exact hspslot.nargs
     · rw [getD_set_ne (by decide)]; exact hspslot.hd
     · show ((fw.set 7 s.regs.rdx.toBitVec).getD 7 0#64).toNat = nIdx
-      rw [getD_set_self (by omega)]; exact hrdx
+      rw [getD_set_self (by lia)]; exact hrdx
   · refine SepProp.Satisfies.mono ?_ hm
     simp only [PosMem, ConLecheX86.Prove.F11.Nest.Pos.SlotW, ← hregs.rbp, memRegion_zero, emp_sepConj]
     xent
-  · simp only [posMeas, lex, ConLecheX86.Prove.F11.Nest.Pos.mW]; omega
+  · simp only [posMeas, lex, ConLecheX86.Prove.F11.Nest.Pos.mW]; lia
 
 omit [XHost] in
 private theorem sepConj_pure_rightT {φ : Prop} (h : φ) (P : SepProp) : (P ∗ ⌜φ⌝) = P := by
@@ -250,8 +250,8 @@ theorem r_ret {k : Nat} (hk : XInfixAt fnIbNestPos k) (c nd f : Nat) (hnd : 112 
   obtain ⟨⟨hax, hdx, hbp, h14, h15, hdf, hkept⟩,
     ⟨hrun, hrep, hgeo, hkacc, hext, hφle, hext_pk, hrtle, hroom, hlive, hnsr, henv⟩, hfix⟩ := hpre
   have h104 : x.lo.toNat + 104 ≤ t.regs.rsp.toBitVec.toNat := by
-    have hn := hfix.need; have hc' := hfix.ndc; omega
-  have hb : t.regs.rsp.toBitVec = s.regs.rbp.toBitVec + 104#64 := by rw [hbp]; bv_omega
+    have hn := hfix.need; have hc' := hfix.ndc; lia
+  have hb : t.regs.rsp.toBitVec = s.regs.rbp.toBitVec + 104#64 := by rw [hbp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   refine wpS_ent (P' :=
     ((s.regs.rbp.toBitVec + 104#64) ↦₆₄ ra.toBitVec) ∗
       ((s.regs.rbp.toBitVec + 96#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
@@ -262,14 +262,14 @@ theorem r_ret {k : Nat} (hk : XInfixAt fnIbNestPos k) (c nd f : Nat) (hnd : 112 
       ConLecheX86.F2.Prove.F7.KCells T.V x.S x.B x' ∗ KnotWords x.S x.lim φ' false ∗ IbRoom x.S x.rb rt' x.rl ∗
       NctxFix x.a.C x.a.ctx x.a.nh ∗ ProgRO x.a.P x.a.prog ∗ nsOutR x.a.C v.2.2 x.rt rt' ∗ R) ?_ ?_
   · simp only [RetMem, ConLecheX86.Prove.F11.Nest.Pos.SavedW, memRegion_zero, emp_sepConj, hb]
-    simp only [show s.regs.rbp.toBitVec + 104#64 - 32#64 = s.regs.rbp.toBitVec + 72#64 by bv_omega,
-      show s.regs.rbp.toBitVec + 104#64 - 24#64 = s.regs.rbp.toBitVec + 80#64 by bv_omega,
-      show s.regs.rbp.toBitVec + 104#64 - 16#64 = s.regs.rbp.toBitVec + 88#64 by bv_omega,
-      show s.regs.rbp.toBitVec + 104#64 - 8#64 = s.regs.rbp.toBitVec + 96#64 by bv_omega,
-      show s.regs.rbp.toBitVec + 104#64 - 104#64 = s.regs.rbp.toBitVec by bv_omega]
+    simp only [show s.regs.rbp.toBitVec + 104#64 - 32#64 = s.regs.rbp.toBitVec + 72#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+      show s.regs.rbp.toBitVec + 104#64 - 24#64 = s.regs.rbp.toBitVec + 80#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+      show s.regs.rbp.toBitVec + 104#64 - 16#64 = s.regs.rbp.toBitVec + 88#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+      show s.regs.rbp.toBitVec + 104#64 - 8#64 = s.regs.rbp.toBitVec + 96#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+      show s.regs.rbp.toBitVec + 104#64 - 104#64 = s.regs.rbp.toBitVec by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     xent
   obtain ⟨hsr, hsw⟩ : StackAt 104 t.regs.rsp.toBitVec := hfix.area.guard h104
-  rw [hb, show s.regs.rbp.toBitVec + 104#64 - BitVec.ofNat 64 104 = s.regs.rbp.toBitVec by bv_omega]
+  rw [hb, show s.regs.rbp.toBitVec + 104#64 - BitVec.ofNat 64 104 = s.regs.rbp.toBitVec by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     at hsr hsw
   xrun hk
   xend
@@ -278,10 +278,10 @@ theorem r_ret {k : Nat} (hk : XInfixAt fnIbNestPos k) (c nd f : Nat) (hnd : 112 
     (m := fun y fe => @nestPosF2 RState T.I y.mode fe y.ctx y.fuel y.prog y.dep y.kb y.e y.ns)
     v σ' x' φ' rt' ?_ hdf ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept
     ⟨hrun, ⟨hax, hdx, hlive⟩, hrep, hgeo, hkacc, hext, hφle, hext_pk, hrtle, hroom⟩ henv ?_
-  · rw [hb]; bv_omega
+  · rw [hb]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · rw [hb]
     refine ret_mem_b (ra := ra.toBitVec) (v1 := t.regs.rbx.toBitVec) (v2 := t.regs.rbp.toBitVec)
-      (v3 := t.regs.r12.toBitVec) (v4 := t.regs.r13.toBitVec) (by rw [← hb]; omega)
+      (v3 := t.regs.r12.toBitVec) (v4 := t.regs.r13.toBitVec) (by rw [← hb]; lia)
       (SepProp.Satisfies.mono (by simp only [npSig]; rw [sepConj_pure_rightT hnsr]; xent) hm)
 
 end ConLecheX86.F2.Prove.F11.Nest.Pos

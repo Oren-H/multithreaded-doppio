@@ -36,7 +36,7 @@ cl_again:
     cmpq 56(%r14), %rsp
     jb cl_leave
     movq 57738432(%r14), %rsp
-    callq cap_restart
+    jmp cl_again_more
 cl_again__go:
     callq cap_tiers_2
     callq drv_fold
@@ -87,7 +87,7 @@ cap_restart__w:
     callq cap_zero_seen
     leaq 56623104(%r14), %rdi
     movl $1081344, %esi
-    callq cap_zero_seen
+    callq cap_zero_again
     leaq 67108864(%r14), %rdi
     movl $201326592, %esi
     callq cap_zero_seen

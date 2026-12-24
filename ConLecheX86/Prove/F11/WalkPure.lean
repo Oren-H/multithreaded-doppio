@@ -66,7 +66,7 @@ variable {σ : Type} [IndCtx σ]
 namespace WalkPureAux
 
 theorem words_e_ge (w : NodeE) : 3 ≤ (Node.e w).words := by
-  cases w <;> simp only [Node.words] <;> (try split) <;> omega
+  cases w <;> simp only [Node.words] <;> (try split) <;> lia
 
 theorem viewE_isSome_of_decodeE {st : Store} {c : Handle} (hd : (st.decodeE c).isSome = true) :
     (st.viewE? c).isSome = true := by
@@ -103,7 +103,7 @@ theorem below3 {st : Store} (hwf : st.WF) {h c : Handle} {w : NodeE} (hv : st.vi
   have h3 := words_e_ge wc
   rw [hentc] at this
   simp only [Handle] at *
-  omega
+  lia
 
 /-- A good expression child of `h`: an expression node, 3 words or more below `h`. -/
 def Good (st : Store) (h c : Handle) : Prop := (st.viewE? c).isSome = true ∧ c + 3 ≤ h
@@ -139,21 +139,21 @@ theorem kids {st : Store} (hwf : st.WF) {h : Handle} {w : NodeE} (hv : st.viewE?
 
 /-! Arithmetic on `Nat` (stated over `Nat`: `omega` does not see a `<` stated on `Handle`). -/
 
-theorem lt3 {h c : Nat} (hc : c + 3 ≤ h) : c < h := by omega
+theorem lt3 {h c : Nat} (hc : c + 3 ≤ h) : c < h := by lia
 
 theorem fuel_lt {h c fuel : Nat} (hc : c + 3 ≤ h) (hlt : h < 3 * (fuel + 1)) : c < 3 * fuel := by
-  omega
+  lia
 
 theorem lt_fuel {e : Nat} (h32 : e < 2 ^ 32) : e < 3 * coreWalkFuel := by
-  unfold coreWalkFuel; omega
+  unfold coreWalkFuel; lia
 
-theorem le1 {a f h : Nat} (ha : a ≤ f) (hf : f + 3 ≤ h) : a + 1 ≤ h := by omega
+theorem le1 {a f h : Nat} (ha : a ≤ f) (hf : f + 3 ≤ h) : a + 1 ≤ h := by lia
 
 theorem le2 {a b f g h : Nat} (ha : a ≤ f) (hb : b ≤ g) (hf : f + 3 ≤ h) (hg : g + 3 ≤ h) :
-    max a b + 1 ≤ h := by omega
+    max a b + 1 ≤ h := by lia
 
 theorem le3 {a b c f g k h : Nat} (ha : a ≤ f) (hb : b ≤ g) (hc : c ≤ k) (hf : f + 3 ≤ h)
-    (hg : g + 3 ≤ h) (hk : k + 3 ≤ h) : max (max a b) c + 1 ≤ h := by omega
+    (hg : g + 3 ≤ h) (hk : k + 3 ≤ h) : max (max a b) c + 1 ≤ h := by lia
 
 /-! The monad. -/
 

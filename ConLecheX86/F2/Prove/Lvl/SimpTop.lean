@@ -51,7 +51,7 @@ theorem SImax_mono_d {V : Tables2} {n : Nat} {x : LArgs V} {t s : MachineData} {
     SimpW.SImax V n x t s σ₂ img₂ vi₂ 2 := by
   obtain ⟨hF, k, xh, la, lb, a, b, sa, sb, hc, hv, hbp, hsi, ha32, hb32, hda, hdb, hP, hmod, h1, h2⟩ := h
   exact ⟨hF, k, xh, la, lb, a, b, sa, sb, hc, hv, hbp, hsi, ha32, hb32, hda, hdb, hP, hmod,
-    fun _ => h1 (by omega), fun _ => h2 (by omega)⟩
+    fun _ => h1 (by lia), fun _ => h2 (by lia)⟩
 
 /-- The region at every stage above 2, from the region at stage 2: the same label (`lvl_simplify__mk2`), the same
 memory assertion, a `pre` that asks more, and a measure that is not smaller. -/
@@ -66,7 +66,7 @@ theorem r_imax_ge3_d {V : Tables2} {n : Nat} {x : LArgs V} {R : SepProp} {ra : I
   have hμ : (SimpW.scuts V n x R ra t).meas (SimpW.SCut.imax σ₂ img₂ vi₂ 2) s
       ≤ (SimpW.scuts V n x R ra t).meas (SimpW.SCut.imax σ₂ img₂ vi₂ (st + 3)) s := by
     show 2 ^ 38 - 2 ≤ 2 ^ 38 - min (st + 3) 2
-    omega
+    lia
   rw [eaddr]
   exact h.mono fun _ hst' => tgt_mono_d hμ hst'
 

@@ -17,22 +17,22 @@ theorem cz_units_e (e : NodeE) (hs : (Node.e e).small = false) : 6 ≤ (Node.e e
     cases e with
     | natLit v =>
       simp only [Node.words]
-      split <;> omega
+      split <;> lia
     | _ => simp [Node.words]
   have hu : (Node.e e).units = 2 * (Node.e e).words := by simp only [Node.units, hs]; rfl
-  omega
+  lia
 
 /-- A level spans six units at least. -/
 theorem cz_units_l (l : NodeL) : 6 ≤ (Node.l l).units := by
   have hw : 3 ≤ (Node.l l).words := by cases l <;> simp [Node.words]
   have hu : (Node.l l).units = 2 * (Node.l l).words := by simp [Node.units, Node.small]
-  omega
+  lia
 
 /-- A name spans six units at least. -/
 theorem cz_units_n (v : NodeN) : 6 ≤ (Node.n v).units := by
   have hw : 3 ≤ (Node.n v).words := by cases v <;> simp [Node.words]
   have hu : (Node.n v).units = 2 * (Node.n v).words := by simp [Node.units, Node.small]
-  omega
+  lia
 
 /-- A node of a `WF` store starts at handle 1 or above. -/
 theorem cz_span {st : Store} (hwf : st.WF) {h : Nat} {v : Node} (hn : st.node? h = some v) :
@@ -55,23 +55,23 @@ theorem cz_below2 {st : Store} (hwf : st.WF2) {h : Nat}
       (∃ v, st.node? h = some (.n v))) : h + 5 < st.top := by
   rcases hk with ⟨e, hn, hs⟩ | ⟨l, hn⟩ | ⟨v, hn⟩
   · have hsp := (cz_span2 hwf hn).2; have hu := cz_units_e e hs
-    omega
+    lia
   · have hsp := (cz_span2 hwf hn).2; have hu := cz_units_l l
-    omega
+    lia
   · have hsp := (cz_span2 hwf hn).2; have hu := cz_units_n v
-    omega
+    lia
 
 /-- Units 6 and 7 of a constant lie below the top (eight units). -/
 theorem cz_below3 {st : Store} (hwf : st.WF2) {h : Nat} {n us : Handle}
     (hn : st.node? h = some (.e (.const n us))) : h + 7 < st.top := by
   have hsp := (cz_span2 hwf hn).2
   have hw : (Node.e (.const n us)).units = 8 := rfl
-  omega
+  lia
 
 /-- A 64-bit read of two units below the old top is kept by `Grow2`. -/
 theorem cz_u64_old {img1 img2 : StoreImg2} (hgr : Grow2 img1 img2) {j : Nat} (hj : j + 1 < img1.top) :
     u64At img2.us j = u64At img1.us j := by
-  unfold u64At; rw [hgr.old (j + 1) hj, hgr.old j (by omega)]
+  unfold u64At; rw [hgr.old (j + 1) hj, hgr.old j (by lia)]
 
 /-- The cache clause at the entry store: vacuous, no
 handle is both at or above `st.top` and below it. -/
@@ -84,10 +84,10 @@ theorem cz_old {st1 : Store} {img1 img2 : StoreImg2} {P : Nat} (_hwf1 : st1.WF) 
   obtain ⟨hA, hB⟩ := h1 h hP ht
   refine ⟨fun hk => ?_, fun hk => ?_⟩
   · have hlt : h + 5 < img1.top := by rw [hok1.top]; exact cz_below2 hok1.wf2 hk
-    rw [cz_u64_old hgr (j := h + 4) (by omega)]; exact hA hk
+    rw [cz_u64_old hgr (j := h + 4) (by lia)]; exact hA hk
   · obtain ⟨n, us, hn⟩ := hk
     have hlt : h + 7 < img1.top := by rw [hok1.top]; exact cz_below3 hok1.wf2 hn
-    rw [cz_u64_old hgr (j := h + 6) (by omega)]; exact hB ⟨n, us, hn⟩
+    rw [cz_u64_old hgr (j := h + 6) (by lia)]; exact hB ⟨n, us, hn⟩
 
 theorem cz_trans {st1 st2 : Store} {img1 img2 : StoreImg2} {P sb : Nat} (hwf1 : st1.WF)
     (hok1 : StoreImgOK2 st1 img1) (hgr : Grow2 img1 img2) (hwf2 : st2.WF) (hK : KeepsBelow st1 st2 sb)
@@ -102,7 +102,7 @@ theorem cz_trans {st1 st2 : Store} {img1 img2 : StoreImg2} {P sb : Nat} (hwf1 : 
       exact hc
     · have hn : ∀ w, st2.node? h ≠ some w := fun w hw => by
         have h1h : 1 ≤ h := (cz_span hwf2 hw).1
-        omega
+        lia
       refine ⟨fun hk => ?_, fun hk => ?_⟩
       · rcases hk with ⟨e, he⟩ | ⟨l, hl⟩ | ⟨v, hv⟩
         · exact absurd he.1 (hn _)

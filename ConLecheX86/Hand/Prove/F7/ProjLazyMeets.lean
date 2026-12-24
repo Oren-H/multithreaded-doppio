@@ -37,22 +37,22 @@ theorem proj_lazy_meets_code {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) {n
     (hEF : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
     (hG : (ConLecheX86.F2.Prove.F7.Whnf.getC (ConLecheX86.F2.Prove.F7.KView.withEnv W)
       (fun fe e h => probeU fe e .whnf h) ng).Meets 0 (Kraken.Labels.label! "kr_x_get"))
-    (hXS : (seenC (ConLecheX86.F2.Prove.F7.KView.withEnv W) ns).Meets 0 (Kraken.Labels.label! "kr_x_seen"))
+    (hXS : (ConLecheX86.Hand.Prove.F7.AsksC.asksSeenK (ConLecheX86.F2.Prove.F7.KView.withEnv W) ns).Meets 0 (Kraken.Labels.label! "asks_seen"))
     (hP : (ConLecheX86.F2.Prove.F7.Whnf.putC (ConLecheX86.F2.Prove.F7.KView.withEnv W)
       (fun fe e h v => putUMF2 L fe e .whnf h v) np).Meets 0 (Kraken.Labels.label! "kr_x_put"))
-    (hCV : (ConLecheX86.F2.Prove.F5c.constValAtK (ConLecheX86.F2.Prove.F7.KView.withEnv W)).Meets 0
-      (Kraken.Labels.label! "const_val_at"))
-    (hCI : (ConLecheX86.Hand.Prove.F7.ConstInst.constInstAtK (ConLecheX86.F2.Prove.F7.KView.withEnv W)).Meets 0
-      (Kraken.Labels.label! "const_inst_at"))
+    (hCV : (ConLecheX86.F2.Prove.F7.asksConstValK (ConLecheX86.F2.Prove.F7.KView.withEnv W)).Meets 0
+      (Kraken.Labels.label! "asks_const_val"))
+    (hCI : (ConLecheX86.Hand.Prove.F7.AsksC.asksConstInstK (ConLecheX86.F2.Prove.F7.KView.withEnv W)).Meets 0
+      (Kraken.Labels.label! "asks_const_inst"))
     (hW : ConLecheX86.Hand.Prove.F7.CvHit.CvT9 W)
     (hRP : (ConLecheX86.F2.Prove.F7.WhnfCore.rpC W K nr f).Meets 0 (Kraken.Labels.label! "reduce_proj"))
     (hSF : ConLecheX86.F2.Prove.F5.Spine.spineFillC2.Meets 0 (Kraken.Labels.label! "spine_fill"))
-    (hIR : (ConLecheX86.F2.Prove.F7.instRevRangeK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nrr).Meets 0
-      (Kraken.Labels.label! "inst_rev_range_m"))
-    (hLR : (ConLecheX86.F2.Prove.F7.InstLr.instLrK (ConLecheX86.F2.Prove.F7.KView.withEnv W)).Meets 0 (Kraken.Labels.label! "inst_lr")) :
+    (hIR : (ConLecheX86.Hand.Prove.F7.AsksC.asksRangeMcK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nrr).Meets 0
+      (Kraken.Labels.label! "asks_range_mc"))
+    (hLR : (ConLecheX86.Hand.Prove.F7.AsksC.asksInstLrK (ConLecheX86.F2.Prove.F7.KView.withEnv W)).Meets 0 (Kraken.Labels.label! "asks_inst_lr")) :
     (plC W K L npl f).Meets 0 (Kraken.Labels.label! "proj_lazy") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts W K L npl f x R ra t).runs_label
     (fun

@@ -103,7 +103,7 @@ theorem inst_bounded : ∀ {V : List Expr}, (∀ v ∈ V, v.looseBVarsBounded 0 
   | v :: V, hV, T, k, h => by
     rw [Expr.instantiateList_cons]
     refine Expr.looseBVarsBounded_instantiate1_gen (hV v (by simp)) (inst_bounded (fun w hw => hV w (by simp [hw])) ?_)
-    rw [show k + 1 + V.length = k + (v :: V).length by simp only [List.length_cons]; omega]
+    rw [show k + 1 + V.length = k + (v :: V).length by simp only [List.length_cons]; lia]
     exact h
 
 theorem den_closed : ∀ {v : XV}, XVOk d v → (den d v).looseBVarsBounded 0 = true := by
@@ -358,7 +358,7 @@ theorem Reads.back {p : MPl} {k : Nat} {e e' : Expr} (h : Reads d env A p k e') 
   | new => exact hN h
   | field => exact ⟨hN h.1, hL h.2⟩
 
-theorem lt_loopFuel {j : Nat} (h : j ≤ 1024) : j < defeqLoopFuel := by unfold defeqLoopFuel; omega
+theorem lt_loopFuel {j : Nat} (h : j ≤ 1024) : j < defeqLoopFuel := by unfold defeqLoopFuel; lia
 
 /-- The term stands where the walk stops, and its arguments are asked. -/
 theorem Reads.here {p : MPl} {j k : Nat} {e : Expr} (hr : ∀ c, Red .verified false env d c e e) (hl : ML .verified false env d A j e) (hj : j ≤ k) (hk : k ≤ 1024)
@@ -572,14 +572,14 @@ theorem MT.reads (henv : EnvWF env) (hH : HeadEnv env) : ∀ {p : MPl} {k : Nat}
     exact .head (fun c => still_const _ fun _ _ _ _ _ e => by rw [hf] at e; cases e) (.regular hf hl (noOp_defn hH hf hN) hq) (Nat.zero_le _) hk hne hm
   | _, _, _, _, _, .value (K := K) (us := us) (cv := cv) (v := v) hf hl hN hm hne hb h, hk, _, hS => by
     have hs : (v.instantiateLevelParams cv.levelParams us).WScoped d := Expr.WScoped.of_not_hasFvar (unfoldDefinition_value_wf henv hf us).1
-    have ih := MT.reads henv hH h (by omega) (.alone hs hb) hS
+    have ih := MT.reads henv hH h (by lia) (.alone hs hb) hS
     rw [tm_shut hb] at ih
     rw [tm_shut rfl]
     exact .unfold henv hH hf hl hN hm hne hk ih fun _ h => h
   | _, _, _, _, _, .projFn (i := i) (sn := sn) (us := us) (cv := cv) (ts := ts) (F := F) (W := W) (S₁ := S₁) (S₂ := S₂) hf hl hN hm hts hb hne h, hk, _, hS => by
     have hF : XVOk d (.clo F W) := hS _ (by simp)
     have hFs : (Expr.proj sn i F).WScoped d := by simp only [Expr.WScoped]; exact hF.scoped
-    have ih := MT.reads henv hH h (by omega) (.alone hFs hb) (fun v hv => hS v (by simp [hv]))
+    have ih := MT.reads henv hH h (by lia) (.alone hFs hb) (fun v hv => hS v (by simp [hv]))
     rw [tm_shut (show (Expr.proj sn i F).looseBVarsBounded 0 = true from hb)] at ih
     rw [tm_shut rfl]
     refine .unfold henv hH hf hl hN hm (by simp) hk ih fun t hr f hf' => ?_

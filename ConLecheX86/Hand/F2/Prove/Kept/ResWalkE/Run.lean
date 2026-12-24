@@ -113,26 +113,26 @@ theorem r_mark {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : RArgs) (R : SepPr
   have hcap := hwf.cap_le
   have hw3 : 3 ≤ ent.node.units := by
     unfold Node.units; split
-    · omega
-    · have := ConLecheX86.Prove.Store.two_le_words ent.node; omega
+    · lia
+    · have := ConLecheX86.Prove.Store.two_le_words ent.node; lia
   obtain ⟨hs1, hs2⟩ := hwf.span x.h ent hent
   simp only [Handle] at hs1 hs2
   have hwl : us.length = x.us.length := hfw.1
-  have hcap32 : us.length ≤ 2 ^ 32 := by omega
+  have hcap32 : us.length ≤ 2 ^ 32 := by lia
   obtain ⟨hrs, hbx, hbp, h12, h13, h14, h15, hdf, hdx, hax⟩ := hs
   have hW : RdOK s.regs.r15.toBitVec (4 * us.length) := by rw [h15, hwl]; exact hst.wrB
   have hB : RdOK s.regs.r15.toBitVec (4 * us.length) := hW
   have hlo : x.lo.toNat + 16 ≤ t.regs.rsp.toBitVec.toNat := Nat.le_trans hst.lim hst.ge
   have hst16 := hst.stk.guard (slack := 16) hlo
-  have ht8 : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 8#64 := by rw [hrs]; bv_omega
+  have ht8 : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 8#64 := by rw [hrs]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hR : RdOK s.regs.rsp.toBitVec 16 := by
     rw [hrs]
     exact hst16.1.within (by
-      rw [show t.regs.rsp.toBitVec - 8#64 - (t.regs.rsp.toBitVec - BitVec.ofNat 64 16) = 8#64 by bv_omega]
+      rw [show t.regs.rsp.toBitVec - 8#64 - (t.regs.rsp.toBitVec - BitVec.ofNat 64 16) = 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       decide)
   have hdi := hst.rdi
   try simp only [Handle] at hdi
-  have hix : t.regs.rdi.toBitVec.toNat < us.length := by omega
+  have hix : t.regs.rdi.toBitVec.toNat < us.length := by lia
   have hback := armMem_back (x := x) (R := R) (ra := ra) (t := t) (ws := us.set x.h (us.getD x.h 0#32 &&& ~~~1024#32)) hlo
   show wpS _ _ _ _ (Satisfies (ArmMem x R ra t us))
   unfold ArmMem rwCells
@@ -143,8 +143,8 @@ theorem r_mark {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : RArgs) (R : SepPr
   · have hb := armMem_back (x := x) (R := R) (ra := ra) (t := t) (ws := us) hlo
     refine Satisfies.mono hb ?_
     unfold ArmMem rwCells
-    rw [ht8, ← h14, ← h15, show s.regs.rsp.toBitVec + 8#64 - 8#64 = s.regs.rsp.toBitVec by bv_omega,
-      show s.regs.rsp.toBitVec + 8#64 - 16#64 = s.regs.rsp.toBitVec - 8#64 by bv_omega]
+    rw [ht8, ← h14, ← h15, show s.regs.rsp.toBitVec + 8#64 - 8#64 = s.regs.rsp.toBitVec by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+      show s.regs.rsp.toBitVec + 8#64 - 16#64 = s.regs.rsp.toBitVec - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     xsep hm
 
 /-- The arena's words behind the marks: their number and its bound. -/
@@ -152,20 +152,20 @@ theorem units_of {n : Nat} {x : RArgs} {t : MachineData} {vis : HSet} {us : List
     us.length = x.us.length ∧ us.length ≤ 2 ^ 32 := by
   have h1 : x.us.length = x.st.cap := hst.ar.len
   have h2 := hst.wf.cap_le
-  exact ⟨h.2.1, by rw [h.2.1]; omega⟩
+  exact ⟨h.2.1, by rw [h.2.1]; lia⟩
 
 /-- The node has three units at least. -/
 theorem node_room {n : Nat} {x : RArgs} {t : MachineData} (hst : Static n x t) {v : NodeE} (hv : x.st.viewE? x.h = some v) : x.h + 3 ≤ x.us.length := by
   obtain ⟨ent, hent, hentv⟩ := nodes_of_viewE hv
   have hw3 : 3 ≤ ent.node.units := by
     unfold Node.units; split
-    · omega
-    · have := ConLecheX86.Prove.Store.two_le_words ent.node; omega
+    · lia
+    · have := ConLecheX86.Prove.Store.two_le_words ent.node; lia
   obtain ⟨hs1, hs2⟩ := hst.wf.span x.h ent hent
   have hlen : x.us.length = x.st.cap := hst.ar.len
   have htop := hst.wf.top_le
   simp only [Handle] at hs1 hs2 ⊢
-  omega
+  lia
 
 /-- A let has eight units. -/
 theorem let_room {n : Nat} {x : RArgs} {t : MachineData} (hst : Static n x t) {ty w b : Nat} (hv : x.st.viewE? x.h = some (.letE ty w b)) : x.h + 8 ≤ x.us.length := by
@@ -175,14 +175,14 @@ theorem let_room {n : Nat} {x : RArgs} {t : MachineData} (hst : Static n x t) {t
   have hlen : x.us.length = x.st.cap := hst.ar.len
   have htop := hst.wf.top_le
   simp only [Handle] at hs1 hs2 ⊢
-  omega
+  lia
 
 /-- The marks keep a let's third word. -/
 theorem let_unit {n : Nat} {x : RArgs} {t : MachineData} (hst : Static n x t) {ty w b : Nat} (hv : x.st.viewE? x.h = some (.letE ty w b)) {us : List (BitVec 32)}
     (hf : FreshW x.st x.us us) : us.getD (x.h + 6) 0#32 = x.us.getD (x.h + 6) 0#32 := by
   obtain ⟨ent, hent, hentv⟩ := nodes_of_viewE hv
   have hw8 : ent.node.units = 8 := by rw [hentv]; rfl
-  exact hf.keep hst.wf hent (by simp only [Handle]; omega) (by simp only [Handle]; omega)
+  exact hf.keep hst.wf hent (by simp only [Handle]; lia) (by simp only [Handle]; lia)
 
 /-- The two words of the frame may be read; the node; the room. -/
 theorem frame_of {n : Nat} {x : RArgs} {t s : MachineData} (hst : Static n x t) (hs : ArmR t s) :
@@ -191,7 +191,7 @@ theorem frame_of {n : Nat} {x : RArgs} {t s : MachineData} (hst : Static n x t) 
   refine ⟨?_, hst.rdi, hlo⟩
   rw [hs.rsp]
   exact (hst.stk.guard (slack := 16) hlo).1.within (by
-    rw [show t.regs.rsp.toBitVec - 8#64 - (t.regs.rsp.toBitVec - BitVec.ofNat 64 16) = 8#64 by bv_omega]
+    rw [show t.regs.rsp.toBitVec - 8#64 - (t.regs.rsp.toBitVec - BitVec.ofNat 64 16) = 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     decide)
 
 theorem kid_bit {x : RArgs} {vis : HSet} {us : List (BitVec 32)} (h : Marks x vis us) {c : Handle} (hdc : (x.st.decodeE c).isSome = true) :
@@ -219,23 +219,23 @@ theorem r_k1 {k : Nat} (hk : XInfixAt code k) (n : Nat) (hih : ∀ m, m < n → 
   have hB : RdOK s.regs.r15.toBitVec (4 * us.length) := by rw [h15, hmk.2.1]; exact hst.wrB
   have hh3 := node_room hst hv
   try simp only [Handle] at hh3 ha
-  have ht8 : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 8#64 := by rw [hrs]; bv_omega
-  have hix : t.regs.rdi.toBitVec.toNat + 2 < us.length := by omega
+  have ht8 : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 8#64 := by rw [hrs]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have hix : t.regs.rdi.toBitVec.toNat + 2 < us.length := by lia
   obtain ⟨C, hC⟩ : ∃ C, BitVec.setWidth 64 (us.getD (t.regs.rdi.toBitVec.toNat + 2) 0#32) = C := ⟨_, rfl⟩
-  have hCn : C.toNat = a := by rw [← hC, hdi]; exact rd_unit64 hu (by omega)
-  have hixC : C.toNat < us.length := by omega
+  have hCn : C.toNat = a := by rw [← hC, hdi]; exact rd_unit64 hu (by lia)
+  have hixC : C.toNat < us.length := by lia
   have hmf : ∀ mm : Mem 64, mm ⊨ ((X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec us) ∗ ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ ra.toBitVec) ∗ (s.regs.rsp.toBitVec ↦₆₄ t.regs.rdi.toBitVec) ∗
       memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ (((s.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim) ∗ ((s.regs.r14.toBitVec + 704#64) ↦₆₄ x.lit) ∗
         memRegion x.lo ((s.regs.rsp.toBitVec - 8#64).toNat - x.lo.toNat)) ∗ R) → mm ⊨ ArmMem x R ra t us := by
     intro mm hm
     unfold ArmMem rwCells
-    rw [ht8, ← h14, ← h15, show s.regs.rsp.toBitVec + 8#64 - 8#64 = s.regs.rsp.toBitVec by bv_omega,
-      show s.regs.rsp.toBitVec + 8#64 - 16#64 = s.regs.rsp.toBitVec - 8#64 by bv_omega]
+    rw [ht8, ← h14, ← h15, show s.regs.rsp.toBitVec + 8#64 - 8#64 = s.regs.rsp.toBitVec by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+      show s.regs.rsp.toBitVec + 8#64 - 16#64 = s.regs.rsp.toBitVec - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     xsep hm
   show wpS _ _ _ _ (Satisfies (ArmMem x R ra t us))
   unfold ArmMem rwCells
-  rw [ht8, ← h14, ← h15, show s.regs.rsp.toBitVec + 8#64 - 8#64 = s.regs.rsp.toBitVec by bv_omega,
-    show s.regs.rsp.toBitVec + 8#64 - 16#64 = s.regs.rsp.toBitVec - 8#64 by bv_omega]
+  rw [ht8, ← h14, ← h15, show s.regs.rsp.toBitVec + 8#64 - 8#64 = s.regs.rsp.toBitVec by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show s.regs.rsp.toBitVec + 8#64 - 16#64 = s.regs.rsp.toBitVec - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   clear hu
   xstep 3
   rw [hC]
@@ -277,23 +277,23 @@ theorem r_l1 {k : Nat} (hk : XInfixAt code k) (n : Nat) (hih : ∀ m, m < n → 
   have hB : RdOK s.regs.r15.toBitVec (4 * us.length) := by rw [h15, hmk.2.1]; exact hst.wrB
   have hh3 := let_room hst hv
   try simp only [Handle] at hh3 ha
-  have ht8 : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 8#64 := by rw [hrs]; bv_omega
-  have hix : t.regs.rdi.toBitVec.toNat + 3 < us.length := by omega
+  have ht8 : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 8#64 := by rw [hrs]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have hix : t.regs.rdi.toBitVec.toNat + 3 < us.length := by lia
   obtain ⟨C, hC⟩ : ∃ C, BitVec.setWidth 64 (us.getD (t.regs.rdi.toBitVec.toNat + 3) 0#32) = C := ⟨_, rfl⟩
-  have hCn : C.toNat = w := by rw [← hC, hdi]; exact rd_unit64 hu (by omega)
-  have hixC : C.toNat < us.length := by omega
+  have hCn : C.toNat = w := by rw [← hC, hdi]; exact rd_unit64 hu (by lia)
+  have hixC : C.toNat < us.length := by lia
   have hmf : ∀ mm : Mem 64, mm ⊨ ((X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec us) ∗ ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ ra.toBitVec) ∗ (s.regs.rsp.toBitVec ↦₆₄ t.regs.rdi.toBitVec) ∗
       memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ (((s.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim) ∗ ((s.regs.r14.toBitVec + 704#64) ↦₆₄ x.lit) ∗
         memRegion x.lo ((s.regs.rsp.toBitVec - 8#64).toNat - x.lo.toNat)) ∗ R) → mm ⊨ ArmMem x R ra t us := by
     intro mm hm
     unfold ArmMem rwCells
-    rw [ht8, ← h14, ← h15, show s.regs.rsp.toBitVec + 8#64 - 8#64 = s.regs.rsp.toBitVec by bv_omega,
-      show s.regs.rsp.toBitVec + 8#64 - 16#64 = s.regs.rsp.toBitVec - 8#64 by bv_omega]
+    rw [ht8, ← h14, ← h15, show s.regs.rsp.toBitVec + 8#64 - 8#64 = s.regs.rsp.toBitVec by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+      show s.regs.rsp.toBitVec + 8#64 - 16#64 = s.regs.rsp.toBitVec - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     xsep hm
   show wpS _ _ _ _ (Satisfies (ArmMem x R ra t us))
   unfold ArmMem rwCells
-  rw [ht8, ← h14, ← h15, show s.regs.rsp.toBitVec + 8#64 - 8#64 = s.regs.rsp.toBitVec by bv_omega,
-    show s.regs.rsp.toBitVec + 8#64 - 16#64 = s.regs.rsp.toBitVec - 8#64 by bv_omega]
+  rw [ht8, ← h14, ← h15, show s.regs.rsp.toBitVec + 8#64 - 8#64 = s.regs.rsp.toBitVec by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show s.regs.rsp.toBitVec + 8#64 - 16#64 = s.regs.rsp.toBitVec - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   clear hu
   xstep 3
   rw [hC]
@@ -337,23 +337,23 @@ theorem r_l2 {k : Nat} (hk : XInfixAt code k) (n : Nat) (hih : ∀ m, m < n → 
   have hB : RdOK s.regs.r15.toBitVec (4 * us.length) := by rw [h15, hmk.2.1]; exact hst.wrB
   have hh3 := let_room hst hv
   try simp only [Handle] at hh3 ha
-  have ht8 : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 8#64 := by rw [hrs]; bv_omega
-  have hix : t.regs.rdi.toBitVec.toNat + 6 < us.length := by omega
+  have ht8 : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 8#64 := by rw [hrs]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have hix : t.regs.rdi.toBitVec.toNat + 6 < us.length := by lia
   obtain ⟨C, hC⟩ : ∃ C, BitVec.setWidth 64 (us.getD (t.regs.rdi.toBitVec.toNat + 6) 0#32) = C := ⟨_, rfl⟩
-  have hCn : C.toNat = b := by rw [← hC, hdi]; exact rd_unit64 hu (by omega)
-  have hixC : C.toNat < us.length := by omega
+  have hCn : C.toNat = b := by rw [← hC, hdi]; exact rd_unit64 hu (by lia)
+  have hixC : C.toNat < us.length := by lia
   have hmf : ∀ mm : Mem 64, mm ⊨ ((X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec us) ∗ ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ ra.toBitVec) ∗ (s.regs.rsp.toBitVec ↦₆₄ t.regs.rdi.toBitVec) ∗
       memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ (((s.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim) ∗ ((s.regs.r14.toBitVec + 704#64) ↦₆₄ x.lit) ∗
         memRegion x.lo ((s.regs.rsp.toBitVec - 8#64).toNat - x.lo.toNat)) ∗ R) → mm ⊨ ArmMem x R ra t us := by
     intro mm hm
     unfold ArmMem rwCells
-    rw [ht8, ← h14, ← h15, show s.regs.rsp.toBitVec + 8#64 - 8#64 = s.regs.rsp.toBitVec by bv_omega,
-      show s.regs.rsp.toBitVec + 8#64 - 16#64 = s.regs.rsp.toBitVec - 8#64 by bv_omega]
+    rw [ht8, ← h14, ← h15, show s.regs.rsp.toBitVec + 8#64 - 8#64 = s.regs.rsp.toBitVec by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+      show s.regs.rsp.toBitVec + 8#64 - 16#64 = s.regs.rsp.toBitVec - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     xsep hm
   show wpS _ _ _ _ (Satisfies (ArmMem x R ra t us))
   unfold ArmMem rwCells
-  rw [ht8, ← h14, ← h15, show s.regs.rsp.toBitVec + 8#64 - 8#64 = s.regs.rsp.toBitVec by bv_omega,
-    show s.regs.rsp.toBitVec + 8#64 - 16#64 = s.regs.rsp.toBitVec - 8#64 by bv_omega]
+  rw [ht8, ← h14, ← h15, show s.regs.rsp.toBitVec + 8#64 - 8#64 = s.regs.rsp.toBitVec by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show s.regs.rsp.toBitVec + 8#64 - 16#64 = s.regs.rsp.toBitVec - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   clear hu
   xstep 3
   rw [hC]

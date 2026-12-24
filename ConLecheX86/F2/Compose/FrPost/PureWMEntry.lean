@@ -54,21 +54,21 @@ theorem envEntryW_envEntry {M : LMap} {L : Nat} {W : BitVec 64} (hM : M.Is L)
       · refine ⟨by simp only [small]; decide, ?_⟩
         have := (ConLecheX86.F2.Prove.F0.LayoutMap.small_is (L := L) hL hL').small_le_endB
         have c : (small L).env < W_SMALL_MIN := by simp only [small]; decide
-        omega
+        lia
     simp only [envEntryM, List.length_replicate]
-    exact ConLecheX86.Prove.F9.ClEnvGeomM.area_geom_le hwrap hpos.1 hpos.2 (by simp at hin; omega)
+    exact ConLecheX86.Prove.F9.ClEnvGeomM.area_geom_le hwrap hpos.1 hpos.2 (by simp at hin; lia)
   rb_geom := by
     have hlo := hM.small_le_endB
     have c : W_OVLREC + C_OVLREC < W_SMALL_MIN := by decide
     simp only [envEntryM, List.length_replicate]
-    exact ConLecheX86.Prove.F9.ClEnvGeomM.area_geom hwrap (by decide) (by omega)
+    exact ConLecheX86.Prove.F9.ClEnvGeomM.area_geom hwrap (by decide) (by lia)
   ob_geom := by
     have hlo := hM.small_le_endB
     have c : W_OVL + 8 * (2 * C_OVL) < W_SMALL_MIN := by decide
     simp only [envEntryM, List.length_replicate]
-    exact ConLecheX86.Prove.F9.ClEnvGeomM.area_geom hwrap (by decide) (by omega)
+    exact ConLecheX86.Prove.F9.ClEnvGeomM.area_geom hwrap (by decide) (by lia)
   rb_eb := by
-    have e : ∀ a b : BitVec 64, (W + a) - (W + b) = a - b := by intro a b; bv_omega
+    have e : ∀ a b : BitVec 64, (W + a) - (W + b) = a - b := by intro a b; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     simp only [envEntryM, at']
     rw [e]
     rcases hM with ⟨rfl, -⟩ | ⟨rfl, -, -⟩
@@ -85,16 +85,16 @@ theorem envAcc_envEntry {M : LMap} {W : BitVec 64} {L : Nat} (hW : WrOK W L) (hM
     ConLecheX86.F2.Prove.F0.LayoutMap.fixedAreas])
   simp only at henv
   refine ⟨?_, ?_, ?_, ?_⟩ <;> simp only [envEntryM, List.length_replicate]
-  · exact ConLecheX86.F2.Prove.F0.LayoutM.wr_areaM hW hM M.env (8 * (M.cEnv / 8)) (by omega)
+  · exact ConLecheX86.F2.Prove.F0.LayoutM.wr_areaM hW hM M.env (8 * (M.cEnv / 8)) (by lia)
   · refine ConLecheX86.F2.Prove.F0.LayoutM.wr_areaM hW hM W_OVL (8 * (2 * C_OVL)) ?_
     have c : W_OVL + 8 * (2 * C_OVL) ≤ W_SMALL_MIN := by decide
-    omega
+    lia
   · refine ConLecheX86.F2.Prove.F0.LayoutM.wr_areaM hW hM W_OVLMAP (8 * 2 ^ C_OVLMAP_LOG) ?_
     have c : W_OVLMAP + 8 * 2 ^ C_OVLMAP_LOG ≤ W_SMALL_MIN := by decide
-    omega
+    lia
   · refine ConLecheX86.F2.Prove.F0.LayoutM.wr_areaM hW hM W_OVLREC (8 * (C_OVLREC / 8)) ?_
     have c : W_OVLREC + C_OVLREC ≤ W_SMALL_MIN := by decide
-    omega
+    lia
 
 omit [XHost] in
 /-- **Both maps clamp their table logs**. -/
@@ -127,7 +127,7 @@ theorem wholeAcc_entry_at {M : LMap} {W S B : BitVec 64} {L : Nat} {st : Store} 
     ConLecheX86.F2.Prove.View.EntryCellsM.keptAccW_keptEntry M hW hM hwrap hS
       (initAt_xLog_le (logsOK_of_is hM) st inl) (initAt_pairLog_le (logsOK_of_is hM) st inl)
       (initAt_sideLog_le (logsOK_of_is hM) st inl) (lgT1M_le M inl) (lgT2M_le M inl)
-      bt bf lsp l hl li hli mi hmi⟩
+      bt bf lsp l hl li hli mi hmi _⟩
 
 /-- **`WholeRep M L2` at the entry ghost**. -/
 theorem wholeRep_entry {M : LMap} {L : Nat} (hR : ConLecheX86.F2.Prove.ViewM.KeptOKWEntryM M)
@@ -169,7 +169,7 @@ theorem wholeRep_entry {M : LMap} {L : Nat} (hR : ConLecheX86.F2.Prove.ViewM.Kep
     (hal1 : (at' W M.t1m).toNat % 8 = 0) (hal2 : (at' W M.t2m).toNat % 8 = 0)
     (hw1 : (at' W M.t1m).toNat + 8 * 2 ^ ConLecheX86.F2.Prove.F0.LayoutM.lgT1M M inl < 2 ^ 64)
     (hw2' : (at' W M.t2m).toNat + 8 * 2 ^ ConLecheX86.F2.Prove.F0.LayoutM.lgT2M M inl < 2 ^ 64)
-    (hhr : ConLecheX86.F2.Prove.Kept.PairHome.HRel mi.fr.home ∅) (hhn : mi.fr.home.num = 1)
+    (hhr : ConLecheX86.F2.Prove.Kept.PairHome.HRel mi.fr.home ∅) (hhn : mi.fr.home.num = 1) (hln : mi.fr.len = 0#32)
     (hMore : ConLecheX86.F2.Prove.View.WholeM.KeptMore M (EnvV.ofT EnvT.empty wk)
       (wEntryM M W img tv hs st inl bt bf lsp l li mi).kept (initAt M st inl)) :
     ConLecheX86.F2.Prove.View.WholeM.WholeRep M L2 (ConLecheX86.F2.Prove.F9.IfaceWhole.fvW σ)
@@ -177,11 +177,6 @@ theorem wholeRep_entry {M : LMap} {L : Nat} (hR : ConLecheX86.F2.Prove.ViewM.Kep
   rw [hrs, hfv]
   have henv := ConLecheX86.F2.Prove.View.envOKWEntry wk st img (envEntryM M W) hso hwk hdecl hflags
     (envEntryW_envEntry hMis hwrap)
-  have hovl : (EnvV.ofT EnvT.empty wk).ovl.length ≤ ConLecheX86.Model.Layout.C_OVL := by
-    have h := henv.rep.n_le
-    rw [henv.rep.ovl_len]
-    simp only [ConLecheX86.Model.Layout.C_OVL, ConLecheX86.Prove.Env.COVL] at h ⊢
-    omega
   have hoff : M.xmap % 8 = 0 ∧ M.xrec % 8 = 0 ∧ M.pair % 8 = 0 ∧ M.rulet % 8 = 0 ∧ M.leqv % 8 = 0 ∧
       M.walk % 8 = 0 ∧ (∃ m, M.cXrec = 2 * m) ∧ M.xmap < M.endB ∧ M.xrec < M.endB ∧ M.pair < M.endB ∧
       M.rulet < M.endB ∧ M.leqv < M.endB ∧ M.walk < M.endB := by
@@ -190,11 +185,11 @@ theorem wholeRep_entry {M : LMap} {L : Nat} (hR : ConLecheX86.F2.Prove.ViewM.Kep
         by decide, by decide, by decide, by decide, by decide, by decide⟩
     · refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ⟨C_XREC_SM / 2, ?_⟩, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
         (simp only [small, W_XMAP_SM, W_XREC_SM, W_PAIR_SM, W_RULET_SM, W_LEQV_SM, W_WALK_SM,
-          W_ARENA_SM, C_XREC_SM]; try omega)
+          W_ARENA_SM, C_XREC_SM]; try lia)
   have hat : ∀ o : Nat, o % 8 = 0 → o < M.endB → (at' W o).toNat % 8 = 0 := by
     intro o ho hoE
-    rw [at'_toNat W o (by omega)]
-    omega
+    rw [at'_toNat W o (by lia)]
+    lia
   have halxm := hat M.xmap hoff.1 hoff.2.2.2.2.2.2.2.1
   have halxr := hat M.xrec hoff.2.1 hoff.2.2.2.2.2.2.2.2.1
   have halp := hat M.pair hoff.2.2.1 hoff.2.2.2.2.2.2.2.2.2.1
@@ -204,23 +199,23 @@ theorem wholeRep_entry {M : LMap} {L : Nat} (hR : ConLecheX86.F2.Prove.ViewM.Kep
   have hxre := hoff.2.2.2.2.2.2.1
   have hlgx : 3 ≤ (initAt M st inl).xLog := by
     show 3 ≤ xLogAt M.xmapMaxLog inl
-    simp only [xLogAt, C_XMAP_MINLOG]; omega
+    simp only [xLogAt, C_XMAP_MINLOG]; lia
   have hlgp : 1 ≤ (initAt M st inl).pairLog := by
     show 1 ≤ pairLogAt M.pairMaxLog inl
-    simp only [pairLogAt, C_PAIR_MINLOG]; omega
+    simp only [pairLogAt, C_PAIR_MINLOG]; lia
   have hlgs : 2 ≤ (initAt M st inl).sideLog := by
     show 2 ≤ sideLogAt M.sideMaxLog inl
-    simp only [sideLogAt, C_SIDE_MINLOG]; omega
+    simp only [sideLogAt, C_SIDE_MINLOG]; lia
   have hlgl : 1 ≤ l.lg := by
     rw [hllg]
     show 1 ≤ ConLecheX86.Model.localLogOfF2 inl
-    simp only [ConLecheX86.Model.localLogOfF2]; omega
+    simp only [ConLecheX86.Model.localLogOfF2]; lia
   exact ⟨hso, htv, henv, hh,
-    hR L2 _ st inl img _ hovl hso hw2 hw3
+    hR L2 _ st inl img _ rfl hso hw2 hw3
       (ConLecheX86.F2.Prove.View.EntryCellsM.keptEntryW_keptEntry M W (initAt M st inl) bt bf lsp hlsp hwfit
         hxm hxr hpw hllg hlle hlLen hlwrap hlgen hlws hbl hbf hb0
         halxm halxr halp halr halq halw hall halbv hlgx hlgp hlgs hlgl hxre hrw hqw
-        hlg1 hlg2 hlim1 hlim2 hal1 hal2 hw1 hw2' hhr hhn), hMore⟩
+        hlg1 hlg2 hlim1 hlim2 hal1 hal2 hw1 hw2' hhr hhn hln _), hMore⟩
 
 theorem pureW_entry {L2 : ConLecheX86.Model.Lim2} (O : ConLecheX86.F2.Prove.F9.IfaceWhole.Outer L2) {M : LMap}
     {W S B : BitVec 64} {st : Store} {inl : Nat} {img : StoreImg2} {tv}
@@ -243,7 +238,7 @@ omit [XHost] in
 theorem initAt_memos {M : LMap} {st : Store} {inl : Nat} (e : Bool) (sl : Slot) (key : Handle) :
     (((initAt M st inl).memos e).get sl).get? key = none := by
   cases e <;> cases sl <;>
-    simp only [RState.memos, MemoSet.get, RState.getU, initAt, Memo.get?_empty,
+    simp only [RState.memos, MemoSet.get, RState.getU, RState.xGet, ConLecheX86.Model.FormSets.look_empty, initAt, Memo.get?_empty,
       ConLecheX86.Prove.View.empty_xrec] <;>
     rfl
 
@@ -260,13 +255,8 @@ theorem initAt_constVal {M : LMap} {st : Store} {inl : Nat} (h : Handle) :
     (initAt M st inl).constVal.get? h = none := by simp [initAt, Memo.get?_empty]
 
 omit [XHost] in
-theorem initAt_ruleC {M : LMap} {st : Store} {inl : Nat} (i : Nat) :
-    (initAt M st inl).ruleC[i]? = none := by simp [initAt]
-
-omit [XHost] in
-theorem initAt_ruleBody {M : LMap} {st : Store} {inl : Nat} (key : Handle × Handle × Handle) :
-    (initAt M st inl).ruleBody.get? key = none := by
-  simp only [RState.ruleBody, initAt_ruleC]
+theorem initAt_noRule {M : LMap} {st : Store} {inl : Nat} (key : Handle × Handle × Handle) (v : Handle) : ¬ (initAt M st inl).RuleHas key v :=
+  RState.no_rule rfl rfl
 
 omit [XHost] in
 theorem initAt_maxNatSize {M : LMap} {st : Store} {inl : Nat} :
@@ -290,9 +280,9 @@ theorem keptMore_initAt {M : LMap} {fe : EnvV} {k : ConLecheX86.F2.Prove.View.Ke
     (hmg : ConLecheX86.F2.Prove.Kept.MemoTable.TblGeom k.mem) (hmf : k.mem.fr = ConLecheX86.F2.Prove.Kept.MemoTable.frEntry pb xb xl ab hb)
     (hpb : pb.toNat + 8 * ConLecheX86.Hand.Kept.FrPwm.PWM_WORDS < 2 ^ 64) (hab : ab.toNat + 33554432 < 2 ^ 64) (hxr : xl.toNat - xb.toNat = M.cXstk) :
     ConLecheX86.F2.Prove.View.KeptMore fe k (initAt M st inl) :=
-  ConLecheX86.F2.Prove.View.keptMore_entry (env := env) (fun e sl key => initAt_memos e sl key) (fun p => by simp only [RState.getW, initAt, ConLecheX86.Prove.View.empty_xrec]; rfl)
+  ConLecheX86.F2.Prove.View.keptMore_entry (env := env) (fun e sl key => initAt_memos e sl key) (fun p => by simp only [RState.getW, RState.xGet, ConLecheX86.Model.FormSets.look_empty, initAt, ConLecheX86.Prove.View.empty_xrec]; rfl)
     (fun u => initAt_lsimp u) (fun h => initAt_constTy h) (fun h => initAt_constVal h)
-    (fun key => initAt_ruleBody key) hwb hlsp initAt_maxNatSize hbools hdecl hnat hstr hlr hctx hok hwk hres
+    initAt_noRule hwb hlsp initAt_maxNatSize hbools hdecl hnat hstr hlr hctx hok hwk hres
     ⟨⟨ConLecheX86.F2.Prove.Kept.MemoTable.TblOK.replicate hmz hmz2 hmz3 hmg, by
       rw [hmz2]
       exact ConLecheX86.F2.Prove.Kept.MemoTable.LrInv.zero _ _⟩, by
@@ -358,7 +348,7 @@ theorem wholeRep_entry_of_store {M : LMap} {L : Nat} (hR : ConLecheX86.F2.Prove.
       (wEntryM M W img tv hs st inl bt bf lsp l li mi) σ.rs :=
   wholeRep_entry hR hrs hfv hso htv hh hwk hdecl hflags hw2 hw3 hlsp hMis hwrap hwfit hxm hxr hpw
     hllg hlle hlLen hlwrap hlgen hlws hbl hbf hb0 hrw hqw hal hall halbv
-    hlg1 hlg2 hlim1 hlim2 hal1 hal2 hw1 hw2' (by rw [hmf]; exact ConLecheX86.Hand.Kept.FrHome.entry_rel hhb) (by rw [hmf]; rfl)
+    hlg1 hlg2 hlim1 hlim2 hal1 hal2 hw1 hw2' (by rw [hmf]; exact ConLecheX86.Hand.Kept.FrHome.entry_rel hhb) (by rw [hmf]; rfl) (by rw [hmf]; rfl)
     (ConLecheX86.F2.Prove.View.WholeM.keptMore_ofOld (ConLecheX86.Model.Layout.C_LIMB / 8)
       (keptMore_initAt (env := env) hwfit List.length_replicate hbools hdecl hnat hstr rfl hctx hok hwk hres hmz hmz2 hmz3 hmg hmf hpb hab hxsz)
       hlsp)

@@ -54,7 +54,7 @@ theorem crGoSet_below_of_regions (ans : Handle → Option Bool)
         crGoBelowX_mono ih.1 (Nat.le_of_lt_succ hargs.2)
       have hbs : (crGoSetBelowX ans x.h).Meets 0 (Kraken.Labels.label! "cr_go_set") :=
         crGoSetBelowX_mono ih.2 (Nat.le_of_lt_succ hargs.2)
-      have hmem := sysv_call_heap (by omega) hcall
+      have hmem := sysv_call_heap (by lia) hcall
       obtain ⟨hal, hdf, _⟩ := hcall
       exact (cuts ans x R ra t).runs_label (hreg x R ra t hb hbs) .entry rfl
         ⟨rfl, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs.1, hacc, hal, hstk.ret (by decide)⟩ hmem
@@ -63,7 +63,7 @@ theorem crGoSet_below_of_regions (ans : Handle → Option Bool)
         crGoBelowX_mono ih.1 (Nat.le_of_lt_succ hargs.2)
       have hbs : (crGoSetBelowX ans x.h).Meets 0 (Kraken.Labels.label! "cr_go_set") :=
         crGoSetBelowX_mono ih.2 (Nat.le_of_lt_succ hargs.2)
-      have hmem := sysv_call_heap (by omega) hcall
+      have hmem := sysv_call_heap (by lia) hcall
       obtain ⟨hal, hdf, _⟩ := hcall
       exact (cuts ans x R ra t).runs_label (hreg x R ra t hb hbs) .set rfl
         ⟨rfl, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs.1.1, hargs.1.2, hacc, hal, hstk.ret (by decide)⟩ hmem

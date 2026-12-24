@@ -22,7 +22,7 @@ theorem ctxOpen_meets {k : Nat} (hk : XInfixAt code k) {V : Tables2} {mk : Nat}
     (ctxOpenC V).Meets (mk + 32) (Kraken.Labels.label! "ctx_open") := by
   rcases Nat.lt_or_ge (mk + 32) (2 ^ 64) with hdd | hdd
   · intro x R ra t hcall hargs hacc hstk
-    have hmem := sysv_call_heap (by omega) hcall
+    have hmem := sysv_call_heap (by lia) hcall
     obtain ⟨hal, hdf, -⟩ := hcall
     exact (openCuts V mk x R ra t).runs_label (fun
       | .entry => r_entry hk V mk x R ra t hfv

@@ -18,14 +18,14 @@ the reservation `dd` (`r` = the stack pointer at the cut, the entry's `rsp - 16`
 theorem rNotapp_region2 (r : BitVec 64) {dd : Nat} (h16 : 16 ≤ dd) (hd : dd < 2 ^ 64) :
     memRegion (r + 16#64 - BitVec.ofNat 64 dd) dd =
       memRegion (r + 8#64) 8 ∗ (memRegion r 8 ∗ memRegion (r + 16#64 - BitVec.ofNat 64 dd) (dd - 16)) := by
-  rw [top8 (q := r + 16#64) (by omega) hd, show r + 16#64 - 8#64 = r + 8#64 by bv_omega]
-  rw [top8 (q := r + 8#64) (D := dd - 8) (by omega) (by omega), show r + 8#64 - 8#64 = r by bv_omega]
-  have e : dd - 8 - 8 = dd - 16 := by omega
+  rw [top8 (q := r + 16#64) (by lia) hd, show r + 16#64 - 8#64 = r + 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+  rw [top8 (q := r + 8#64) (D := dd - 8) (by lia) (by lia), show r + 8#64 - 8#64 = r by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+  have e : dd - 8 - 8 = dd - 16 := by lia
   have ea : r - BitVec.ofNat 64 (dd - 8 - 8) = r + 16#64 - BitVec.ofNat 64 dd := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
     have := r.isLt
-    omega
+    lia
   rw [ea, e]
 
 omit [XHost] in
@@ -39,12 +39,12 @@ theorem rProj_split (r : BitVec 64) {dd : Nat} (h48 : 48 ≤ dd) (hd : dd < 2 ^ 
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
     have := r.isLt
-    omega
-  rw [ea, region_top_split (n := 8) (by omega) (by omega), show r - BitVec.ofNat 64 8 = r - 8#64 from rfl,
-    region_top_split (r := r - 8#64) (n := 8) (by omega) (by omega), show r - 8#64 - 8#64 = r - 16#64 by bv_omega,
-    region_top_split (r := r - 16#64) (n := 8) (by omega) (by omega), show r - 16#64 - 8#64 = r - 24#64 by bv_omega,
-    region_top_split (r := r - 24#64) (n := 8) (by omega) (by omega), show r - 24#64 - 8#64 = r - 32#64 by bv_omega,
-    show dd - 16 - 8 - 8 - 8 - 8 = dd - 48 by omega]
+    lia
+  rw [ea, region_top_split (n := 8) (by lia) (by lia), show r - BitVec.ofNat 64 8 = r - 8#64 from rfl,
+    region_top_split (r := r - 8#64) (n := 8) (by lia) (by lia), show r - 8#64 - 8#64 = r - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    region_top_split (r := r - 16#64) (n := 8) (by lia) (by lia), show r - 16#64 - 8#64 = r - 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    region_top_split (r := r - 24#64) (n := 8) (by lia) (by lia), show r - 24#64 - 8#64 = r - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show dd - 16 - 8 - 8 - 8 - 8 = dd - 48 by lia]
 
 omit [XHost] in
 theorem rProj_sat_openE {α : Type} {A B F : SepProp} {P : α → SepProp} {m : Mem 64}
@@ -81,8 +81,8 @@ theorem rProj_stk {dd : Nat} {r r' : BitVec 64} (h : StackAt dd r) (h48 : 48 ≤
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
     have := r.isLt
-    omega
-  refine ⟨h.1.within ?_, h.2.within ?_⟩ <;> rw [e, BitVec.sub_self] <;> simp <;> omega
+    lia
+  refine ⟨h.1.within ?_, h.2.within ?_⟩ <;> rw [e, BitVec.sub_self] <;> simp <;> lia
 
 omit [XHost] in
 open ConLecheX86.Link in
@@ -122,8 +122,8 @@ theorem rProj_join (r : BitVec 64) {dd : Nat} (h48 : 48 ≤ dd) (hd : dd < 2 ^ 6
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
     have := r.isLt
-    omega
-  rw [ea, region_top_split (n := 8) (by omega) (by omega), show r - 24#64 - BitVec.ofNat 64 8 = r - 32#64 by bv_omega,
-    show dd - 40 - 8 = dd - 48 by omega]
+    lia
+  rw [ea, region_top_split (n := 8) (by lia) (by lia), show r - 24#64 - BitVec.ofNat 64 8 = r - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show dd - 40 - 8 = dd - 48 by lia]
 
 end ConLecheX86.Prove.Walk.LiftGo

@@ -41,7 +41,7 @@ theorem putWords_trans {st st1 : Store} {us us1 us2 : List (BitVec 32)}
     PutWords st us us2 := by
   obtain ⟨hl1, hj1⟩ := h1
   obtain ⟨hl2, hj2⟩ := h2
-  refine ⟨by omega, fun j => ?_⟩
+  refine ⟨by lia, fun j => ?_⟩
   rcases hj2 j with he2 | ⟨hn2, hw2⟩ | ⟨h, hje, hE2, hs2⟩
   · rcases hj1 j with he1 | ⟨hn1, hw1⟩ | ⟨h, hje, hE1, hs1⟩
     · exact Or.inl (by rw [he2, he1])
@@ -131,10 +131,10 @@ theorem area64 {lo R : BitVec 64} (h : lo.toNat + 64 ≤ R.toNat) :
       (memRegion (R - 64#64) (R.toNat - (R - 64#64).toNat) ∗ memRegion lo ((R - 48#64 - 16#64).toNat - lo.toNat)) := by
   have hR := R.isLt
   have e1 : (R - 64#64).toNat = R.toNat - 64 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have e2 : (R - 48#64 - 16#64).toNat = R.toNat - 64 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  rw [e1, e2, show R.toNat - (R.toNat - 64) = 64 by omega]
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  rw [e1, e2, show R.toNat - (R.toNat - 64) = 64 by lia]
   exact ConLecheX86.Compose.Bridge.area_split (d := 64) h
 
 /-- The rest of the knot's memory at `pm_put`; `R` is the kept tables' rest without `S_LIT_RES`. -/
@@ -175,9 +175,9 @@ theorem pmPutK_of_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws V
   obtain ⟨⟨hSA, -, -, -, hka⟩, -, hstk⟩ := hacc
   obtain ⟨-, -, hpb, hhb, -⟩ := K.acc hka
   have hkr := K.krel hkept
-  have ha1 : y.a.a < 2 ^ 32 - 1 := show @LT.lt Nat instLTNat y.a.a (2 ^ 32 - 1) from by omega
+  have ha1 : y.a.a < 2 ^ 32 - 1 := show @LT.lt Nat instLTNat y.a.a (2 ^ 32 - 1) from by lia
   have hneed' : y.lo.toNat + np ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
-  have hR64 : y.lo.toNat + 64 ≤ t.noMem.regs.rsp.toBitVec.toNat := by omega
+  have hR64 : y.lo.toNat + 64 ≤ t.noMem.regs.rsp.toBitVec.toNat := by lia
   have hdea : (y.σ.store.decodeE y.a.a).isSome :=
     ConLecheX86.Link.decodeE_isSome_of_view hsok.wf (Option.get_mem hla)
   have hdeb : (y.σ.store.decodeE y.a.b).isSome :=
@@ -190,7 +190,7 @@ theorem pmPutK_of_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws V
         show y.lo.toNat + 16 ≤ y.lim.toNat
         have hs' : y.lo.toNat + ConLecheX86.Prove.F7.cStackSlack ≤ y.lim.toNat := hslack
         unfold ConLecheX86.Prove.F7.cStackSlack at hs'
-        omega⟩
+        lia⟩
   have hdx2 : t.noMem.regs.rdx.toBitVec.toNat % 2 = y.a.r.toNat := by rw [hdx]; cases y.a.r <;> rfl
   let g : PutArgs := ⟨fx, twoOf K y.x.kept y.σ, y.e, y.a.a, y.a.b, y.a.r⟩
   refine ⟨(g, t.noMem.regs.rsp.toBitVec - 64#64), putFramePm K F y.S y.B y.x y.φ (F.krest y.S y.B y.x.kept), ?_,
@@ -211,7 +211,7 @@ theorem pmPutK_of_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws V
     generalize t.noMem.regs.rsp.toBitVec = R at hR64 ⊢
     have hr := R.isLt
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   · intro s
     show ((∃∗ st' : Store, ∃∗ z : StoreImg2 × Two, ⌜g.Post st' z.1 ∧ g.After z.1 z.2⌝ ∗
         (fCells t.noMem.regs.r15.toBitVec t.noMem.regs.r14.toBitVec fx z.1 (t.noMem.regs.rsp.toBitVec - 48#64) ∗
@@ -234,7 +234,7 @@ theorem pmPutK_of_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws V
       rcases hcapn with h1 | h1
       · rw [h1]; exact hb
       · have h2 : (2 : Nat) ^ 31 = ConLecheX86.Hand.Kept.FrHome.NUM_LIMIT := rfl
-        omega
+        lia
     obtain ⟨s1, s', hf1, hif, hst', hkr', -⟩ :=
       ConLecheX86.F2.Prove.Kept.link_pm_put (x := g) hkr rfl rfl hfok rfl hdeb (Nat.pos_of_ne_zero hane) ha1 hb32 hpost haft
     obtain ⟨hrun, hshape, hlive'⟩ := pm_model (K.live hkept) hf1 hif

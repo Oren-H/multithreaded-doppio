@@ -79,7 +79,7 @@ theorem rd_tag2 {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h :
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
   have hlt := ConLecheX86.Prove.F10.B3.rd_tagOf_lt ent.node
-  exact ht.trans (Nat.mod_eq_of_lt (by omega)).symm
+  exact ht.trans (Nat.mod_eq_of_lt (by lia)).symm
 
 theorem tag_of {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h : Handle} {v : Node}
     (hv : st.node? h = some v) {k : Nat} (hk : k < 256)
@@ -98,10 +98,10 @@ theorem rd_live2 {st : Store} {us : List (BitVec 32)} (hwf : st.WF2) (har : Aren
   have h4 := har.len
   have h5 : 3 ≤ ent.node.units := by
     unfold Node.units; split
-    · omega
-    · have := ConLecheX86.Prove.Store.two_le_words ent.node; omega
+    · lia
+    · have := ConLecheX86.Prove.Store.two_le_words ent.node; lia
   simp only [Handle] at *
-  omega
+  lia
 
 /-- **A `let`'s type** (`uc_go__miss`, `movl 8(%r15,%rbp,4),%edi`): unit `h + 2`. -/
 theorem kid1_rd {st : Store} {us : List (BitVec 32)} (hwf : st.WF) (har : ArenaOK2 st us) {h : Handle} {v : Node}

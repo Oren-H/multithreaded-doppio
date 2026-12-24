@@ -61,7 +61,7 @@ theorem leafLpsHasK_of_lpsHasC (T : ConLecheX86.F2.Prove.F11.TierI) {entry : Int
   refine ⟨lpsArgs T y t,
     KCells T.V y.S y.B y.x ∗ KnotWords y.S y.lim y.φ y.e ∗
       memRegion y.lo (t.regs.rsp.toBitVec.toNat - y.lo.toNat),
-    ?_, ⟨hdi, hsi', rfl, by show (Leaf.u32s y.a.xs).length < 2 ^ 60; rw [hlenm]; omega⟩,
+    ?_, ⟨hdi, hsi', rfl, by show (Leaf.u32s y.a.xs).length < 2 ^ 60; rw [hlenm]; lia⟩,
     ?_, ?_, fun _ _ => trivial, fun _ _ he => he.elim⟩
   ·
     show KCells T.V y.S y.B y.x ∗ KnotWords y.S y.lim y.φ y.e ∗ IbList y.a.X (Leaf.u32s y.a.xs) ∗

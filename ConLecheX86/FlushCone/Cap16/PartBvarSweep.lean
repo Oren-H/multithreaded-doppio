@@ -56,7 +56,7 @@ theorem no_scratch (b : BvarImg) (scr i : Nat) :
   · exact Or.inl (by simp [h])
   · refine Or.inr ?_
     rw [if_neg h]
-    omega
+    lia
 
 /-! ## The invariant the rest of the flush runs under -/
 
@@ -144,7 +144,7 @@ theorem sweepUpto_all (b : BvarImg) (scr i : Nat) (h : b.slots.length ≤ i) :
 theorem sweepUpto_len (b : BvarImg) (scr i : Nat) :
     (sweepUpto b scr i).slots.length = b.slots.length := by
   simp [sweepUpto]
-  omega
+  lia
 
 /-- The stage image, split where the loop stands: swept prefix, then the entries from `i` on. -/
 theorem sweepUpto_split (b : BvarImg) (scr i : Nat) :
@@ -162,7 +162,7 @@ theorem drop_cons (b : BvarImg) (i : Nat) (h : i < b.slots.length) :
 
 /-- The index arithmetic of the addressing mode `(%r8,%rcx,4)`. -/
 theorem idx4 {r : BitVec 64} (h : r.toNat < 2 ^ 32) : (r * 4#64).toNat / 4 = r.toNat := by
-  rw [BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
 
 /-- Two images agree when the base and the cells do (the table is only those two). -/
 private theorem img_ext {b c : BvarImg} (hb : b.base = c.base) (hs : b.slots = c.slots) : b = c := by
@@ -193,7 +193,7 @@ theorem sweepUpto_zeroed (b : BvarImg) (scr i : Nat) (h : i < b.slots.length)
     sweepUpto b scr (i + 1) = BvarImg.put (sweepUpto b scr i) i 0 :=
   img_ext rfl (by
     have hlen : ((b.slots.take i).map (fun w => if scr ≤ w.toNat then 0#32 else w)).length = i := by
-      simp; omega
+      simp; lia
     rw [sweepUpto_succ_split b scr i h, if_pos hge, BvarImg.put, sweepUpto_split, drop_cons b i h,
       List.set_append, hlen]
     simp)
@@ -350,14 +350,14 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (F : FlushI I) (W : BvarView I)
     I.inv_of x.S x.B x.s x.g m _ (SepProp.Satisfies.mono
       (hpick_right (hpick_left (hpick_left (hpick_right hpick_rhere)))) hmem)
   have hr384 : X86WP.RdOK (s.regs.r14.toBitVec + 384#64) 8 := by
-    rw [h14]; exact X86WP.RdOK.of_wr (hwS.sub 384 8 (by omega))
+    rw [h14]; exact X86WP.RdOK.of_wr (hwS.sub 384 8 (by lia))
   have hr2048 : X86WP.RdOK (s.regs.r14.toBitVec + 2048#64) 8 := by
-    rw [h14]; exact X86WP.RdOK.of_wr (hwS.sub 2048 8 (by omega))
+    rw [h14]; exact X86WP.RdOK.of_wr (hwS.sub 2048 8 (by lia))
   simp only [CellsT, Cells, W.v_bvar, BvarCells]
   rw [← h14]
   xrun hk
   xcut (.loop 0)
-  · exact ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14', h15'⟩, hdf, hkept, by rw [h14], by rw [h14], rfl, by omega⟩,
+  · exact ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14', h15'⟩, hdf, hkept, by rw [h14], by rw [h14], rfl, by lia⟩,
       ⟨⟨hA, hwS, hwD, hwB⟩, harea, hlok, hroom, h14, h15, hwr, hrok, hinv⟩⟩
   · simp only [stageMem, stageImg, sweepUpto_zero, BvarCells, StackCells]
     rw [← h14]
@@ -377,9 +377,9 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (F : FlushI I) (W : BvarView I) 
   obtain ⟨⟨hA, hwS, hwD, hwB⟩, harea, hlok, hroom, h14, h15, hwr, hrok, hinv⟩ := hacc
   obtain ⟨hbx, hbp, h12, h13, h14', h15'⟩ := hsaved
   have hlen : (W.bv x.S x.B x.s x.g).slots.length = 65536 := (W.ok x.S x.B x.s x.g hinv).len
-  have hil : i < (W.bv x.S x.B x.s x.g).slots.length := by omega
-  have hrcxn : s.regs.rcx.toBitVec.toNat = i := by rw [hrcx, BitVec.toNat_ofNat]; omega
-  have hidx : (s.regs.rcx.toBitVec * 4#64).toNat / 4 = i := by rw [idx4 (by omega), hrcxn]
+  have hil : i < (W.bv x.S x.B x.s x.g).slots.length := by lia
+  have hrcxn : s.regs.rcx.toBitVec.toNat = i := by rw [hrcx, BitVec.toNat_ofNat]; lia
+  have hidx : (s.regs.rcx.toBitVec * 4#64).toNat / 4 = i := by rw [idx4 (by lia), hrcxn]
   have hslen : (stageImg W x i).slots.length = 65536 := by rw [stageImg, sweepUpto_len, hlen]
   have hwr' : X86WP.WrOK s.regs.r8.toBitVec (4 * 65536) := by rw [hr8]; exact hwr
   have hrd : X86WP.RdOK s.regs.r8.toBitVec (4 * 65536) := X86WP.RdOK.of_wr hwr'
@@ -399,7 +399,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (F : FlushI I) (W : BvarView I) 
     simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_setWidth] at hb
     have himg : sweepUpto (W.bv x.S x.B x.s x.g) (W.scr x.S x.B x.s x.g).toNat (i + 1)
         = sweepUpto (W.bv x.S x.B x.s x.g) (W.scr x.S x.B x.s x.g).toNat i :=
-      sweepUpto_keep _ _ _ hil (by omega)
+      sweepUpto_keep _ _ _ hil (by lia)
     xcut (.next i)
     · exact ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14', h15'⟩, hdf, hkept, hr8, hr9, hrcx, hi⟩,
         ⟨⟨hA, hwS, hwD, hwB⟩, harea, hlok, hroom, h14, h15, hwr, hrok, hinv⟩⟩
@@ -407,7 +407,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (F : FlushI I) (W : BvarView I) 
       simp only [stageMem, stageImg, StackCells, BvarCells, sweepUpto_base, himg]
       xnorm_at hm
       xsep hm
-    · omega
+    · lia
   ·
     have hb : (BitVec.setWidth 64 ((sweepUpto (W.bv s.regs.r14.toBitVec x.B x.s x.g)
         (W.scr s.regs.r14.toBitVec x.B x.s x.g).toNat i).slots.getD
@@ -418,7 +418,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (F : FlushI I) (W : BvarView I) 
     simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_setWidth] at hb
     have himg : sweepUpto (W.bv x.S x.B x.s x.g) (W.scr x.S x.B x.s x.g).toNat (i + 1)
         = BvarImg.put (sweepUpto (W.bv x.S x.B x.s x.g) (W.scr x.S x.B x.s x.g).toNat i) i 0 :=
-      sweepUpto_zeroed _ _ _ hil (by omega)
+      sweepUpto_zeroed _ _ _ hil (by lia)
     xcut (.next i)
     · exact ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14', h15'⟩, hdf, hkept, hr8, hr9, hrcx, hi⟩,
         ⟨⟨hA, hwS, hwD, hwB⟩, harea, hlok, hroom, h14, h15, hwr, hrok, hinv⟩⟩
@@ -426,13 +426,13 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (F : FlushI I) (W : BvarView I) 
       simp only [stageMem, stageImg, StackCells, BvarCells, sweepUpto_base, himg, BvarImg.put]
       xnorm_at hm
       xsep hm
-    · omega
+    · lia
 
 /-- `rcx` after `addq $1, %rcx`. -/
 theorem add1_ofNat (i : Nat) : BitVec.ofNat 64 i + 1#64 = BitVec.ofNat 64 (i + 1) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 8000 in
@@ -453,33 +453,33 @@ theorem r_next {k : Nat} (hk : XInfixAt code k) (F : FlushI I) (W : BvarView I) 
     have hi1 : i + 1 ≠ 65536 := by intro h; rw [h] at hne; simp at hne
     xcut (.loop (i + 1))
     · exact ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14', h15'⟩, hdf, hkept, hr8, hr9,
-        by rw [hrcx, add1_ofNat], by omega⟩,
+        by rw [hrcx, add1_ofNat], by lia⟩,
         ⟨⟨hA, hwS, hwD, hwB⟩, harea, hlok, hroom, h14, h15, hwr, hrok, hinv⟩⟩
     · simp only [stageMem, StackCells] at hm ⊢
       xnorm_at hm
       xsep hm
-    · omega
+    · lia
   ·
     have heq : s.regs.rcx.toBitVec + 1#64 = 65536#64 := by assumption
     rw [hrcx, add1_ofNat] at heq
     have hi1 : i + 1 = 65536 := by
       have := congrArg BitVec.toNat heq
       simp only [BitVec.toNat_ofNat] at this
-      omega
+      lia
     xend
     have himg : stageImg W x (i + 1)
         = sweepScr (W.bv x.S x.B x.s x.g) (W.scr x.S x.B x.s x.g).toNat := by
       rw [stageImg, hi1]
-      exact sweepUpto_all _ _ _ (by omega)
+      exact sweepUpto_all _ _ _ (by lia)
     have hent : stageMem F W x (i + 1) s ⊢
         M1 F W x.S x.B x.d x.s x.g ∗ StackCells x.lo t.noMem := by
       simp only [stageMem, himg, M1, StackCells, hsp]
       exact SepProp.sepConj_mono_left (SepProp.sepConj_mono_right
         (SepProp.entails_trans (SepProp.pure_intro (bvarOKBelow_M1 W x.S x.B x.s x.g hinv))
           (SepProp.pure_intro hinv)))
-    refine Or.inl ⟨rfl, ⟨by rw [hsp]; bv_omega, hdf,
+    refine Or.inl ⟨rfl, ⟨by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), hdf,
       ⟨hbx, hbp, h12, h13, h14', h15'⟩, ?_⟩, hkept, trivial⟩
-    apply sysv_ret_mem (by omega)
+    apply sysv_ret_mem (by lia)
     rw [hsp] at hm
     simp only [partC, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
     refine SepProp.Satisfies.mono ?_ hm
@@ -498,7 +498,7 @@ theorem capBvarSweep_meets_code {k : Nat} (hk : XInfixAt code k) (F : FlushI I) 
       ConLecheX86.Prove.Store.BvarAcc (W.bv x.S x.B x.s x.g)) :
     CapBvarSweepClaim F W := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   have hV : t.dmem ⊨ I.V x.S x.B x.s x.g ∗
       ((t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (t.regs.rsp.toBitVec - 0#64) 0 ∗
         ((⌜F.Tiled x.s x.g⌝ ∗ DeclCells x.S x.d) ∗ StackCells x.lo t.noMem) ∗ R) := by

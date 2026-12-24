@@ -36,6 +36,10 @@ def xSeenByH (pe : Handle) (i : Nat) : RM Nat := do
   set (seenByPut s pe i)
   pure (seenByAns s pe i)
 
+def askSeenByH (pe : Handle) (i : Nat) : RM Nat := do
+  let a ← xSeenByH pe i
+  if a = 0 then asks (pure a) else pure a
+
 /-- `xSeenByH` as a state function. -/
 theorem xSeenByH_run (pe : Handle) (i : Nat) (s : RState) :
     xSeenByH pe i s = .ok (seenByAns s pe i, seenByPut s pe i) := rfl

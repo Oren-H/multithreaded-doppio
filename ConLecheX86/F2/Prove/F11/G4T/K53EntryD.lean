@@ -100,13 +100,13 @@ theorem e_room {base top lim : BitVec 64} {n : Nat} (h : IbRoomOK base top lim)
       (top + BitVec.ofNat 64 (round8 n)).toNat = top.toNat + round8 n := by
   obtain ⟨h1, h2, h3, h4⟩ := h
   have hl := lim.isLt
-  have hr : top.toNat + round8 n ≤ lim.toNat := by unfold round8; omega
+  have hr : top.toNat + round8 n ≤ lim.toNat := by unfold round8; lia
   have e : (top + BitVec.ofNat 64 (round8 n)).toNat = top.toNat + round8 n := by
     rw [BitVec.toNat_add, BitVec.toNat_ofNat]
-    have : round8 n < 2 ^ 64 := by omega
-    rw [Nat.mod_eq_of_lt this, Nat.mod_eq_of_lt (by omega)]
-  refine ⟨⟨by rw [e]; omega, by rw [e]; omega, ?_, h4⟩, e⟩
-  rw [e]; unfold round8; omega
+    have : round8 n < 2 ^ 64 := by lia
+    rw [Nat.mod_eq_of_lt this, Nat.mod_eq_of_lt (by lia)]
+  refine ⟨⟨by rw [e]; lia, by rw [e]; lia, ?_, h4⟩, e⟩
+  rw [e]; unfold round8; lia
 
 omit [XHost] in
 /-- The `round8 (4 n)` bytes of an allocation: the list's `4 n` bytes and the pad. -/
@@ -114,7 +114,7 @@ theorem e_split (a : BitVec 64) (n : Nat) (h : round8 (4 * n) ≤ 2 ^ 64) :
     memRegion a (round8 (4 * n)) = memRegion a (4 * n) ∗
       memRegion (a + BitVec.ofNat 64 (4 * n)) (round8 (4 * n) - 4 * n) := by
   have := ConLecheX86.F2.Prove.F11.G4T.K53Erase.le_round8 (4 * n)
-  rw [← memRegion_split _ _ _ (by omega)]; congr 1; omega
+  rw [← memRegion_split _ _ _ (by lia)]; congr 1; lia
 
 variable (T : TierI)
 

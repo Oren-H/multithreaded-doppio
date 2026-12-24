@@ -40,7 +40,7 @@ theorem name_facts {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {c 
   have h6 := hok.arena.len
   rw [hu] at h1
   (try simp only [Handle] at h1 ⊢)
-  omega
+  lia
 
 /-- A level-list node: its count is the 64-bit word at unit `u + 2`, and the list is short. -/
 theorem ls_facts {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {u : Nat} {l : List Handle}
@@ -57,11 +57,11 @@ theorem ls_facts {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {u : 
   have hfits := hok.wf2.fits u ent hent
   rw [hev] at hF hfits h1
   have hu : Node.units (.ls l) = 2 * Node.words (.ls l) := rfl
-  have h2 : 2 ≤ Node.words (.ls l) := by simp only [Node.words]; omega
+  have h2 : 2 ≤ Node.words (.ls l) := by simp only [Node.words]; lia
   rw [hu] at h1
   refine ⟨h1.1, ?_, ?_, hF.1, ?_⟩
-  · (try simp only [Handle] at h1 ⊢); omega
-  · (try simp only [Handle] at h1 ⊢); omega
+  · (try simp only [Handle] at h1 ⊢); lia
+  · (try simp only [Handle] at h1 ⊢); lia
   · simpa [Node.fits] using hfits
 
 /-! ## Tag bytes (unit `h`, byte 0) -/
@@ -99,7 +99,7 @@ theorem tag32_eq {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h 
   have h2 := congrArg BitVec.toNat hh
   simp only [BitVec.toNat_setWidth, Nat.reducePow] at h2 ht
   have := tag_lt e
-  omega
+  lia
 
 /-- `movzbl (%r15,<h>,4), %ecx; cmpl $c, %ecx`: the branch not taken. -/
 theorem tag32_ne {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h : Nat} {e : NodeE}
@@ -112,7 +112,7 @@ theorem tag32_ne {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h 
     have ht := tag8 har hv
     simp only [BitVec.toNat_setWidth, Nat.reducePow] at ht ⊢
     have := c.isLt
-    omega
+    lia
   rw [h2] at hh
   exact absurd hh (by simp)
 
@@ -127,10 +127,10 @@ theorem ls_nil_of_zero {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img)
   rw [hw] at h
   have h2 := congrArg BitVec.toNat h
   simp only [BitVec.toNat_ofNat] at h2
-  have h3 : l.length = 0 := by omega
+  have h3 : l.length = 0 := by lia
   cases l with
   | nil => rfl
-  | cons a t => simp only [List.length_cons] at h3; omega
+  | cons a t => simp only [List.length_cons] at h3; lia
 
 /-- `cmpq $0, 8(%r15,<us>,4)`: a nonzero count word means a nonempty level list. -/
 theorem ls_ne_nil_of_nz {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {u : Nat} {l : List Handle}
@@ -157,7 +157,7 @@ theorem flag_val (us : List (BitVec 32)) (c : Nat) :
     Nat.shiftRight_eq_div_pow, Nat.reducePow, Nat.reduceMod]
   rw [show (31 : Nat) = 2 ^ 5 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod]
   simp only [Nat.reducePow] at hu h0 ⊢
-  omega
+  lia
 
 /-- The flag number in `[9, 22]` names the operation of `natBinOpOfH?`. -/
 theorem op_of_flag {fe : EnvV} {st : Store} {us : List (BitVec 32)} {hs : List (BitVec 32)}
@@ -180,7 +180,7 @@ theorem no_op_of_flag {fe : EnvV} {st : Store} {us : List (BitVec 32)} {hs : Lis
     exfalso
     have h1 := (hflag c v hc op).mp hn
     have h2 := ctorIdx_le op
-    omega
+    lia
 
 theorem ne_get_of_flag {fe : EnvV} {st : Store} {us : List (BitVec 32)} {hs : List (BitVec 32)}
     (hF : RnFacts fe st us hs) {c : Handle} {v : NodeN} (hc : st.node? c = some (.n v))
@@ -408,7 +408,7 @@ theorem jmp_byte {f : Nat} (hrb : (reduceByteC V K f).Meets 0 (Kraken.Labels.lab
   · refine ⟨?_, ?_, ⟨⟨hdi, hsi, hlive⟩, hhead⟩, hrep, hφn, hφt, hlo, ?_⟩
     · show st.regs.r14.toBitVec = x.S; rw [hsaved.2.2.2.2.1]; exact h14
     · show st.regs.r15.toBitVec = x.B; rw [hsaved.2.2.2.2.2]; exact h15
-    · show x.lo.toNat + 0 ≤ st.regs.rsp.toBitVec.toNat; rw [hrsp]; omega
+    · show x.lo.toNat + 0 ≤ st.regs.rsp.toBitVec.toNat; rw [hrsp]; lia
   · refine ⟨hacc, trivial, ?_⟩
     show StackArea x.lo st.regs.rsp.toBitVec; rw [hrsp]; exact harea
 

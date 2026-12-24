@@ -51,7 +51,7 @@ theorem r0_app_f {k : Nat} (hk : XInfixAt code0 k) (hc : goC.Meets 0 (Kraken.Lab
   have hdt : (x.st.decodeE (BitVec.setWidth 64 (x.img.us.getD (s.regs.rsi.toBitVec.toNat + 1) 0#32)).toNat).isSome := by
     rw [hgv]; exact hdg
   have hnE : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 1) 0#32)).toNat < n := by
-    rw [hfv]; omega
+    rw [hfv]; lia
   have hmE : goModel x s = domMatchGo x.st x.args x.cs.length x.cs.length
       (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 1) 0#32)).toNat s.regs.rdx.toBitVec.toNat
       (BitVec.setWidth 64 (x.img.us.getD (s.regs.rsi.toBitVec.toNat + 1) 0#32)).toNat := by
@@ -65,9 +65,9 @@ theorem r0_app_f {k : Nat} (hk : XInfixAt code0 k) (hc : goC.Meets 0 (Kraken.Lab
   obtain ⟨htag, hfl, h1, h2, h32⟩ := live_facts2 hok hv
   obtain ⟨htagt, hflt, h1t, h2t, h32t⟩ := live_facts2 hok hvt
   have hj : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 1) 0#32)).toNat < x.img.us.length := by
-    have := Node.units_pos (Node.e v); omega
+    have := Node.units_pos (Node.e v); lia
   have hjt : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rsi.toBitVec.toNat + 1) 0#32)).toNat < x.img.us.length := by
-    have := Node.units_pos (Node.e vt); omega
+    have := Node.units_pos (Node.e vt); lia
   have hret : ∀ {st : MachineData}, st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64 → st.df = false →
       Kraken.X64.SysV.SavedRegs t st → st.regs.r10 = t.regs.r10 → st.regs.r11 = t.regs.r11 →
       st.regs.rax.toBitVec.toNat = (goModel x s).toNat →
@@ -126,13 +126,13 @@ theorem r0_app_f {k : Nat} (hk : XInfixAt code0 k) (hc : goC.Meets 0 (Kraken.Lab
                  · exact ⟨At.tail hAt0 rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl hde hdt hd hnE (by rw [hmE]; rfl), hd0, hftE,
                      by rw [hd0]; exact hnc, f', a', g', b', hv, hvt⟩
                  · exact hmem_at hm
-                 · omega)
+                 · lia)
               | (xrun hk
                  xcut .app
                  · exact ⟨At.tail hAt0 rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl hde hdt hd hnE (by rw [hmE]; rfl), hd0, hftE,
                      by rw [hd0]; exact hnc, f', a', g', b', hv, hvt⟩
                  · exact hmem_at hm
-                 · omega))
+                 · lia))
          | (
             have h5tn : (BitVec.setWidth 8 (x.img.us.getD (BitVec.setWidth 64 (x.img.us.getD (s.regs.rsi.toBitVec.toNat + 1) 0#32)).toNat 0#32) == 5#8) = false := by assumption
             have h5t := tag8_ne (c := 5) h5tn

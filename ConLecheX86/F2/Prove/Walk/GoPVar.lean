@@ -20,16 +20,16 @@ theorem var_run {V : Tables2} {x : GoMArgs V} (hkn : x.k ≤ x.vs.length) {S : B
     i - d < x.vs.length ∧ Run x c d y.st y.st (x.vs.getD (x.vs.length - 1 - (i - d)) 0#32).toNat := by
   obtain ⟨b, hb, hEb, hs⟩ := hf
   have hj : i - d < b := Wn.bvar_below hwf hv hE hEb hdi
-  have hw := args_get x.toGoArgs (i := x.vs.length - 1 - (i - d)) (by omega)
+  have hw := args_get x.toGoArgs (i := x.vs.length - 1 - (i - d)) (by lia)
   have hcy : lbrCut y.st c d = false := (ConLecheX86.F2.Prove.Walk.lbrCut_ext hy.ext hE _).trans hcut
-  exact ⟨by omega, (enter_go hcy).trans (go_bvar_arg (hy.ext.viewE? hv) (by omega) hkn (by rw [args_size]; exact Nat.le_refl _) hw
+  exact ⟨by lia, (enter_go hcy).trans (go_bvar_arg (hy.ext.viewE? hv) (by lia) hkn (by rw [args_size]; exact Nat.le_refl _) hw
     (Or.inr ((hs.ext hy.ad0 hy.ext).at hj hw d)) hdi)⟩
 
 variable [XHost]
 
 /-- A read of 8 bytes at `c(%r14)` stays inside the state block. -/
 theorem var_acc_state {S : BitVec 64} (c : Nat) (h : WrOK S 4096) (hc : c + 8 ≤ 4096) : RdOK (S + BitVec.ofNat 64 c) 8 :=
-  RdOK.within_wr h (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega)
+  RdOK.within_wr h (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia)
 
 /-- **The value of a variable, read in place**: the four instructions leave in `rax` a handle `W` that is the walk's answer at the variable `c`, the store
 unchanged. -/
@@ -57,9 +57,9 @@ theorem var_step {V : Tables2} {x : GoMArgs V} (hkn : x.k ≤ x.vs.length) (htop
   have hix : u64At y.img.us (s.regs.rdi.toBitVec.toNat + 2) = BitVec.ofNat 64 i := by rw [hdi]; exact hfl
   have hu : s.regs.rdi.toBitVec.toNat + 2 + 1 < y.img.us.length := by
     rw [show (Node.e (NodeE.bvar i)).units = 6 from rfl] at hwd
-    rw [hdi]; exact Nat.lt_of_lt_of_le (by omega) hwd
+    rw [hdi]; exact Nat.lt_of_lt_of_le (by lia) hwd
   have hJ : (BitVec.ofNat 64 i - s.regs.rbp.toBitVec).toNat = i - d := by
-    rw [BitVec.toNat_sub, BitVec.toNat_ofNat, hbp]; omega
+    rw [BitVec.toNat_sub, BitVec.toNat_ofNat, hbp]; lia
   have hneg : s.regs.rbp.toBitVec - BitVec.ofNat 64 i = -(BitVec.ofNat 64 i - s.regs.rbp.toBitVec) := by
     rw [BitVec.neg_sub, BitVec.sub_eq_add_neg, BitVec.add_comm]
   simp only [List.cons_append, List.nil_append]
@@ -78,7 +78,7 @@ theorem var_step {V : Tables2} {x : GoMArgs V} (hkn : x.k ≤ x.vs.length) (htop
   generalize x.vs.getD (x.vs.length - 1 - (i - d)) 0#32 = w at hrun ⊢
   have hw : (BitVec.setWidth 64 w).toNat = w.toNat := by
     have := w.isLt
-    rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by omega)]
+    rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by lia)]
   exact h _ _ _ (by rw [hw]; exact w.isLt) (by rw [hw]; exact hrun)
 
 end ConLecheX86.F2.Prove.Walk.GoP

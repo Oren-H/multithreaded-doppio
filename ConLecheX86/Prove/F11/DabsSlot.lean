@@ -30,17 +30,17 @@ theorem tslot_split (a : BitVec 64) (ws : List (BitVec 64)) {J : Nat} (h16 : J %
     (a ↦₆₄* ws) = ((a + BitVec.ofNat 64 J) ↦₆₄ wKey ws (J / 16)) ∗
       (((a + BitVec.ofNat 64 J + 8#64) ↦₃₂ wGen ws (J / 16)) ∗
         (((a + BitVec.ofNat 64 J + 12#64) ↦₃₂ wRes ws (J / 16)) ∗ TSlotRest a ws J)) := by
-  have e2 : 2 * (J / 16) = J / 8 := by omega
+  have e2 : 2 * (J / 16) = J / 8 := by lia
   rw [twGen_eq, twRes_eq, wKey, e2]
-  rw [words_cell a ws (J / 8) (by omega)]
-  have e8 : 8 * (J / 8) = J := by omega
+  rw [words_cell a ws (J / 8) (by lia)]
+  have e8 : 8 * (J / 8) = J := by lia
   rw [e8, tdrop_cons (show J / 8 + 1 < ws.length from hJ), pointsToWords64_cons,
     pointsTo64_halves (a + BitVec.ofNat 64 J + 8#64)]
   have e12 : a + BitVec.ofNat 64 J + 8#64 + 4#64 = a + BitVec.ofNat 64 J + 12#64 := by
     rw [BitVec.add_assoc]; rfl
   have e16 : a + BitVec.ofNat 64 J + 8#64 + 8#64 = a + BitVec.ofNat 64 J + 16#64 := by
     rw [BitVec.add_assoc]; rfl
-  rw [e12, e16, show J / 8 + 1 + 1 = J / 8 + 2 by omega]
+  rw [e12, e16, show J / 8 + 1 + 1 = J / 8 + 2 by lia]
   unfold TSlotRest
   congr 1
   rw [sepConj_assoc, sepConj_left_comm]
@@ -53,22 +53,22 @@ private theorem ttake_set_ge {α : Type} (l : List α) {i n : Nat} (h : n ≤ i)
   intro m h1 h2
   simp only [List.length_take, List.length_set] at h1
   simp only [List.getElem_take, List.getElem_set]
-  split <;> first | omega | rfl
+  split <;> first | lia | rfl
 
 private theorem tdrop_set_lt {α : Type} (l : List α) {i n : Nat} (h : i < n) (v : α) :
     (l.set i v).drop n = l.drop n := by
   apply List.ext_getElem (by simp only [List.length_drop, List.length_set])
   intro m h1 h2
   simp only [List.getElem_drop, List.getElem_set]
-  split <;> first | omega | rfl
+  split <;> first | lia | rfl
 
 theorem tslotRest_wPut (a : BitVec 64) (ws : List (BitVec 64)) {J : Nat} (h16 : J % 16 = 0) (key : BitVec 64)
     (g r : BitVec 32) : TSlotRest a (wPut ws (J / 16) key g r) J = TSlotRest a ws J := by
-  have e2 : 2 * (J / 16) = J / 8 := by omega
+  have e2 : 2 * (J / 16) = J / 8 := by lia
   unfold TSlotRest wPut
   simp only [e2]
-  rw [ttake_set_ge _ (by omega), ttake_set_ge _ (by omega), ttake_set_ge _ (by omega),
-    tdrop_set_lt _ (by omega), tdrop_set_lt _ (by omega), tdrop_set_lt _ (by omega)]
+  rw [ttake_set_ge _ (by lia), ttake_set_ge _ (by lia), ttake_set_ge _ (by lia),
+    tdrop_set_lt _ (by lia), tdrop_set_lt _ (by lia), tdrop_set_lt _ (by lia)]
 
 /-- **A put folded back**: the three cells after the text's three stores, with the rest, are the area after
 `wPut`. -/
@@ -78,9 +78,9 @@ theorem tslot_join (a : BitVec 64) (ws : List (BitVec 64)) {J : Nat} (h16 : J % 
       (((a + BitVec.ofNat 64 J + 8#64) ↦₃₂ g) ∗
         (((a + BitVec.ofNat 64 J + 12#64) ↦₃₂ r) ∗ TSlotRest a ws J)) =
       (a ↦₆₄* wPut ws (J / 16) key g r) := by
-  have e2 : 2 * (J / 16) = J / 8 := by omega
+  have e2 : 2 * (J / 16) = J / 8 := by lia
   have hl : J / 8 + 1 < (wPut ws (J / 16) key g r).length := by rw [length_wPut]; exact hJ
-  have hj : 2 * (J / 16) + 1 < ws.length := by omega
+  have hj : 2 * (J / 16) + 1 < ws.length := by lia
   rw [tslot_split a _ h16 hl, tslotRest_wPut a ws h16, wKey_wPut_same _ _ _ _ _ hj, wGen_wPut_same _ _ _ _ _ hj,
     wRes_wPut_same _ _ _ _ _ hj]
 

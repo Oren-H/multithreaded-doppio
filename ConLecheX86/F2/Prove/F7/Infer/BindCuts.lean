@@ -68,7 +68,7 @@ theorem region_take {lo r : BitVec 64} {c : Nat} (hn : lo.toNat + c ≤ r.toNat)
       memRegion lo ((r - BitVec.ofNat 64 c).toNat - lo.toNat) ∗ memRegion (r - BitVec.ofNat 64 c) c := by
   have hr := r.isLt
   have e : (r - BitVec.ofNat 64 c).toNat = r.toNat - c := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [memRegion_split_below hn, e, sepConj_comm]
   exact SepProp.entails_refl _
 
@@ -105,7 +105,7 @@ theorem memRegion_four (a : BitVec 64) : memRegion a 4 = (∃∗ v : BitVec 32, 
 theorem peel64 {m : DataMem} {a a' : BitVec 64} {n : Nat} {F : SepProp} (h : m ⊨ memRegion a n ∗ F)
     (hn : 8 ≤ n) (hn' : n ≤ 2 ^ 64) (ha : a' = a + 8#64) :
     ∃ v : BitVec 64, m ⊨ memRegion a' (n - 8) ∗ ((a ↦₆₄ v) ∗ F) := by
-  rw [show n = 8 + (n - 8) by omega, memRegion_split a 8 (n - 8) (by omega), memRegion_eight,
+  rw [show n = 8 + (n - 8) by lia, memRegion_split a 8 (n - 8) (by lia), memRegion_eight,
     sepConj_assoc, sepExists_sepConj_left] at h
   obtain ⟨hh, ⟨v, hv⟩, hk⟩ := h
   refine ⟨v, ?_⟩
@@ -116,7 +116,7 @@ theorem peel64 {m : DataMem} {a a' : BitVec 64} {n : Nat} {F : SepProp} (h : m �
 theorem peel32 {m : DataMem} {a a' : BitVec 64} {n : Nat} {F : SepProp} (h : m ⊨ memRegion a n ∗ F)
     (hn : 4 ≤ n) (hn' : n ≤ 2 ^ 64) (ha : a' = a + 4#64) :
     ∃ v : BitVec 32, m ⊨ memRegion a' (n - 4) ∗ ((a ↦₃₂ v) ∗ F) := by
-  rw [show n = 4 + (n - 4) by omega, memRegion_split a 4 (n - 4) (by omega), memRegion_four,
+  rw [show n = 4 + (n - 4) by lia, memRegion_split a 4 (n - 4) (by lia), memRegion_four,
     sepConj_assoc, sepExists_sepConj_left] at h
   obtain ⟨hh, ⟨v, hv⟩, hk⟩ := h
   refine ⟨v, ?_⟩
@@ -127,7 +127,7 @@ theorem peel32 {m : DataMem} {a a' : BitVec 64} {n : Nat} {F : SepProp} (h : m �
 theorem peelR {m : DataMem} {a a' : BitVec 64} {n i : Nat} {F : SepProp} (h : m ⊨ memRegion a n ∗ F)
     (hn : i ≤ n) (hn' : n ≤ 2 ^ 64) (ha : a' = a + BitVec.ofNat 64 i) :
     m ⊨ memRegion a' (n - i) ∗ (memRegion a i ∗ F) := by
-  rw [show n = i + (n - i) by omega, memRegion_split a i (n - i) (by omega), sepConj_assoc] at h
+  rw [show n = i + (n - i) by lia, memRegion_split a i (n - i) (by lia), sepConj_assoc] at h
   rw [ha, sepConj_left_comm]
   exact h
 
@@ -140,12 +140,12 @@ theorem peelW : ∀ (k : Nat) {m : DataMem} {a a' : BitVec 64} {n : Nat} {F : Se
     rw [ha, show 4 * 0 = 0 from rfl, BitVec.add_zero, Nat.sub_zero, X86WP.Heap.pointsToWords32_nil, emp_sepConj]
     exact h
   | k + 1, m, a, a', n, F, h, hk, hn, ha => by
-    obtain ⟨v, hv⟩ := peel32 h (by omega) hn rfl
-    obtain ⟨ws, hl, hw⟩ := peelW k hv (by omega) (by omega) (a' := a') (by
+    obtain ⟨v, hv⟩ := peel32 h (by lia) hn rfl
+    obtain ⟨ws, hl, hw⟩ := peelW k hv (by lia) (by lia) (a' := a') (by
       rw [ha, BitVec.add_assoc]; congr 1
-      apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega)
+      apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia)
     refine ⟨v :: ws, by simp [hl], ?_⟩
-    rw [show n - 4 * (k + 1) = n - 4 - 4 * k by omega, X86WP.Heap.pointsToWords32_cons,
+    rw [show n - 4 * (k + 1) = n - 4 - 4 * k by lia, X86WP.Heap.pointsToWords32_cons,
       sepConj_assoc (a ↦₃₂ v), sepConj_left_comm (a ↦₃₂ v)]
     exact hw
 
@@ -166,21 +166,21 @@ theorem buf_sat {m : DataMem} {r : BitVec 64} {nm c : Nat} {F : SepProp} (hn : 1
       gf.length = nm - 1 ∧ gs.length = nm - 1 ∧ m ⊨ Buf r nm c v0 v1 v2 v3 v4 f0 s0 gf gs ∗ F := by
   have a8 : ∀ k : Nat, r + BitVec.ofNat 64 k + 8#64 = r + BitVec.ofNat 64 (k + 8) := by
     intro k; rw [BitVec.add_assoc, show (8#64 : BitVec 64) = BitVec.ofNat 64 8 from rfl, BitVec.ofNat_add]
-  obtain ⟨v0, h⟩ := peel64 h (by omega) hr (a' := r + 8#64) rfl
-  obtain ⟨v1, h⟩ := peel64 h (by omega) (by omega) (a' := r + 16#64) (by rw [BitVec.add_assoc]; rfl)
-  obtain ⟨v2, h⟩ := peel64 h (by omega) (by omega) (a' := r + 24#64) (by rw [BitVec.add_assoc]; rfl)
-  obtain ⟨v3, h⟩ := peel64 h (by omega) (by omega) (a' := r + 32#64) (by rw [BitVec.add_assoc]; rfl)
-  obtain ⟨v4, h⟩ := peel64 h (by omega) (by omega) (a' := r + 40#64) (by rw [BitVec.add_assoc]; rfl)
-  have h := peelR (i := 8) h (by omega) (by omega) (a' := r + 48#64) (by rw [BitVec.add_assoc]; rfl)
-  obtain ⟨f0, h⟩ := peel32 h (by omega) (by omega) (a' := r + 48#64 + BitVec.ofNat 64 (4 * 1)) rfl
-  obtain ⟨gf, hgf, h⟩ := peelW (nm - 1) h (by omega) (by omega) (a' := r + 48#64 + BitVec.ofNat 64 (4 * nm)) (by
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega)
-  obtain ⟨s0, h⟩ := peel32 h (by omega) (by omega)
+  obtain ⟨v0, h⟩ := peel64 h (by lia) hr (a' := r + 8#64) rfl
+  obtain ⟨v1, h⟩ := peel64 h (by lia) (by lia) (a' := r + 16#64) (by rw [BitVec.add_assoc]; rfl)
+  obtain ⟨v2, h⟩ := peel64 h (by lia) (by lia) (a' := r + 24#64) (by rw [BitVec.add_assoc]; rfl)
+  obtain ⟨v3, h⟩ := peel64 h (by lia) (by lia) (a' := r + 32#64) (by rw [BitVec.add_assoc]; rfl)
+  obtain ⟨v4, h⟩ := peel64 h (by lia) (by lia) (a' := r + 40#64) (by rw [BitVec.add_assoc]; rfl)
+  have h := peelR (i := 8) h (by lia) (by lia) (a' := r + 48#64) (by rw [BitVec.add_assoc]; rfl)
+  obtain ⟨f0, h⟩ := peel32 h (by lia) (by lia) (a' := r + 48#64 + BitVec.ofNat 64 (4 * 1)) rfl
+  obtain ⟨gf, hgf, h⟩ := peelW (nm - 1) h (by lia) (by lia) (a' := r + 48#64 + BitVec.ofNat 64 (4 * nm)) (by
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia)
+  obtain ⟨s0, h⟩ := peel32 h (by lia) (by lia)
     (a' := r + 48#64 + BitVec.ofNat 64 (4 * nm) + BitVec.ofNat 64 (4 * 1)) rfl
-  obtain ⟨gs, hgs, h⟩ := peelW (nm - 1) h (by omega) (by omega) (a' := r + 48#64 + BitVec.ofNat 64 (8 * nm)) (by
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega)
+  obtain ⟨gs, hgs, h⟩ := peelW (nm - 1) h (by lia) (by lia) (a' := r + 48#64 + BitVec.ofNat 64 (8 * nm)) (by
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia)
   refine ⟨v0, v1, v2, v3, v4, f0, s0, gf, gs, hgf, hgs, ?_⟩
-  rw [show c - 8 - 8 - 8 - 8 - 8 - 8 - 4 - 4 * (nm - 1) - 4 - 4 * (nm - 1) = c - 48 - 8 * nm by omega] at h
+  rw [show c - 8 - 8 - 8 - 8 - 8 - 8 - 4 - 4 * (nm - 1) - 4 - 4 * (nm - 1) = c - 48 - 8 * nm by lia] at h
   simp only [Buf]
   xsep h
 
@@ -202,7 +202,7 @@ theorem setWidth_ofNat32 {x : Nat} (_hx : x < 2 ^ 32) :
     BitVec.setWidth 32 (BitVec.ofNat 64 x) = BitVec.ofNat 32 x := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The store's and the view's cells besides the arena. -/
 def BRest [XHost] (V : KView) (S B : BitVec 64) (x : KImg V) : SepProp :=
@@ -225,10 +225,10 @@ theorem blive_facts {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h
   have h2 : 2 ≤ (h : Nat) := h2
   have hs : (h : Nat) + (Node.e e).units ≤ img.us.length := hs
   have h3 : 3 ≤ (Node.e e).units := by
-    simp only [Node.units]; split <;> (try cases e) <;> simp_all [Node.words, Node.small] <;> (try split) <;> omega
+    simp only [Node.units]; split <;> (try cases e) <;> simp_all [Node.words, Node.small] <;> (try split) <;> lia
   have := hok.wf2.cap_le
   have := hok.arena.len
-  refine ⟨by omega, by omega, by omega, by omega, by omega⟩
+  refine ⟨by lia, by lia, by lia, by lia, by lia⟩
 
 theorem fvar_ty_unit {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h i ty : Nat}
     (hv : st.viewE? h = some (.fvar i ty)) :
@@ -254,12 +254,12 @@ theorem fvar_ty_unit {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {
       | some _ => rfl
     exact hl.lt32 hwf
   have hu : (Node.e (.fvar i ty)).units = 6 := by simp [Node.units, Node.small, Node.words]
-  refine ⟨?_, by omega, hty⟩
+  refine ⟨?_, by lia, hty⟩
   have h1 := ConLecheX86.Prove.Store.WordsU.u64At_hi img.us (h + 2)
   rw [hf] at h1
   rw [← h1, BitVec.extractLsb'_toNat]
   simp only [pack, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 /-- What the text keeps in `fvs`: fvar nodes (`infer_body__lslow` reads unit `fv + 3`, their type). -/
 def FvOK (st : Store) (fvs : List Handle) : Prop := ∀ v ∈ fvs, ∃ i ty, st.viewE? v = some (.fvar i ty)
@@ -297,7 +297,7 @@ theorem bend_any {m : DataMem} {P R X : SepProp} (hm : m ⊨ P) (he : P ⊢ R �
 theorem ix4_0 {r : BitVec 64} {i : Nat} (h : r.toNat = i) (hi : i < 2 ^ 32) :
     (r * 4#64).toNat / 4 = i := by
   simp only [BitVec.toNat_mul, BitVec.toNat_ofNat, h]
-  omega
+  lia
 
 theorem LiveL_lt32 {st : Store} {h : Handle} (hwf : st.WF2) (hl : LiveL st h) : h < 2 ^ 32 := by
   have hl' : (match st.node? h with | some (.l v) => some v | _ => none : Option NodeL).isSome = true := hl
@@ -316,7 +316,7 @@ theorem sort_of_tag {st : Store} {ws : List (BitVec 32)} (har : ArenaOK2 st ws) 
   have h3 : (ws.getD h 0#32).toNat % 256 = 3 := by
     have := congrArg BitVec.toNat ht
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this
-    omega
+    lia
   rw [h3] at htw
   cases e <;> simp only [tagOf] at htw <;> first | exact ⟨_, hv⟩ | exact absurd htw (by decide)
 

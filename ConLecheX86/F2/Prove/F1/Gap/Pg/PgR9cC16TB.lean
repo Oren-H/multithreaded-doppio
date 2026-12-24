@@ -92,7 +92,7 @@ theorem r_acall_sort' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
   xrun hk
   xcallHe hsort with (⟨x.p, x.q.img, x.q.vi, g.wi.ids, idxVal g.idx, .sort v1, M⟩ : Args V ExprRec)
     (frame := F)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [paSortCT, applyCT, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     xent
@@ -151,7 +151,7 @@ theorem r_acall_app' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
   xrun hk
   xcallHe happ with (⟨x.p, x.q.img, x.q.vi, g.wi.ids, idxVal g.idx, .app v1 v2, M⟩ : Args V ExprRec)
     (frame := F)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [paAppCT, applyCT, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     xent
@@ -212,7 +212,7 @@ theorem r_acall_lam' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
   xrun hk
   xcallHe hlam with (⟨x.p, x.q.img, x.q.vi, g.wi.ids, idxVal g.idx, .lam v1 v2 v3 v4, M⟩ : Args V ExprRec)
     (frame := F)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [paLamCT, applyCT, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     xent
@@ -273,7 +273,7 @@ theorem r_acall_pi' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
   xrun hk
   xcallHe hpi with (⟨x.p, x.q.img, x.q.vi, g.wi.ids, idxVal g.idx, .forallE v1 v2 v3 v4, M⟩ : Args V ExprRec)
     (frame := F)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [paPiCT, applyCT, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     xent

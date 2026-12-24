@@ -178,8 +178,8 @@ def ArmsI.toCcv (hFL : FvLift A) : CcvI where
     obtain ⟨hs, F, hV, hok, hrd⟩ := A.harea S B σ g (sat_V A hsat)
     refine ⟨hs, hok, fun h => hrd h.1, fun P R j ea hP hj hjb hea => ?_⟩
     have h := ent_mid (D := DeclCells S d) (R := R) hP hV
-    have := MemRd.of_words32_in (ea := ea) (off := 4 * j) h (by subst hea; bv_omega) (by omega) (by omega)
-    rwa [show 4 * j / 4 = j by omega] at this
+    have := MemRd.of_words32_in (ea := ea) (off := 4 * j) h (by subst hea; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by lia) (by lia)
+    rwa [show 4 * j / 4 = j by lia] at this
   hdr S B d σ g h hl hsat := by
     obtain ⟨w, F, hV, hok, hrd⟩ := A.hdr S B σ g h hl (sat_V A hsat)
     exact ⟨w, hok, fun h => hrd h.1, fun P R hP => MemRd.of_pts64 (ent_mid hP hV)⟩

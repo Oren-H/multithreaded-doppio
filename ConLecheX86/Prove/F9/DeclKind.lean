@@ -48,7 +48,7 @@ theorem tag_of_byte {w a b : BitVec 64} {c : Nat} (hc : c < 256)
   rw [e, BitVec.toNat_zero, Nat.mul_zero, BitVec.ushiftRight_zero] at h
   have := congrArg BitVec.toNat h
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 /-- The posts of two kind contracts agree on two states with the same stack pointer. -/
 theorem post_eq {tg tg' : Option Nat} {x : KArgs I} {s t : MachineData} (h : s.regs.rsp = t.regs.rsp) :

@@ -107,7 +107,7 @@ omit [XHost] in
 theorem bv_and_w90 {seen d : Nat} (hs : seen < 2 ^ 32) (hd : d < 2 ^ 32) :
     ((BitVec.ofNat 64 seen).setWidth 32 &&& BitVec.ofNat 32 d).toNat = seen &&& d := by
   rw [BitVec.toNat_and, BitVec.toNat_setWidth, BitVec.toNat_ofNat, BitVec.toNat_ofNat,
-    Nat.mod_eq_of_lt (by omega : seen < 2 ^ 64), Nat.mod_eq_of_lt hs, Nat.mod_eq_of_lt hd]
+    Nat.mod_eq_of_lt (by lia : seen < 2 ^ 64), Nat.mod_eq_of_lt hs, Nat.mod_eq_of_lt hd]
 
 omit [XHost] in
 /-- A line member whose value is an object of kind `keyCode r` that decodes to `pl'`. -/

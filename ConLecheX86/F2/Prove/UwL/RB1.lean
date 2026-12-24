@@ -66,7 +66,7 @@ theorem r_tailv {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (
   have hneed := F.need
   have hnu := hE.nu
   have hb : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 40#64 := ConLecheX86.Prove.F7.Whnf.t_of_s hsp
-  obtain ⟨hsr, hsw⟩ : StackAt 40 t.regs.rsp.toBitVec := F.area.guard (by omega)
+  obtain ⟨hsr, hsw⟩ : StackAt 40 t.regs.rsp.toBitVec := F.area.guard (by lia)
   rw [hb] at hsr hsw
   have ha32 : a < 2 ^ 32 := ConLecheX86.F2.Prove.F7.LiveE.lt32 hw.rep.1.wf2 hlive
   have hrd0 := rd_d0 (b := s.regs.rsp.toBitVec) (ra := ra.toBitVec) (v1 := t.regs.rbx.toBitVec) (v2 := t.regs.rbp.toBitVec) (v3 := t.regs.r12.toBitVec)
@@ -74,7 +74,7 @@ theorem r_tailv {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (
   simp only [MemA, TailFr]
   xrun hk
   refine ConLecheX86.F2.Prove.F7.IotaB.ISpine.exitS_tail hC.wc (x := tailArg x g a) (R := R) (ra := ra) (by decide) ?_ ?_ hw.df ?_ ?_ ?_ ?_
-  · exact tail_ent (by rw [← hb]; omega)
+  · exact tail_ent (by rw [← hb]; lia)
   · show (s.regs.rsp.toBitVec + 40#64).toNat % 16 = 8
     rw [← hb]; exact hal
   · refine ⟨?_, ?_, ⟨?rdi, rfl, F.rdx, hlive⟩, hw.rep, Nat.le_trans hw.fuel F.n, Nat.le_trans hw.fuel F.top, F.lo, ?_⟩
@@ -87,12 +87,12 @@ theorem r_tailv {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (
       rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hrax, Nat.mod_eq_of_lt ha32]
       exact Nat.mod_eq_of_lt (Nat.lt_trans ha32 (by decide))
     · show x.lo.toNat + 0 ≤ (s.regs.rsp.toBitVec + 40#64).toNat
-      rw [← hb]; omega
+      rw [← hb]; lia
   · refine ⟨hw.accB F, trivial, ?_⟩
     show StackArea x.lo (s.regs.rsp.toBitVec + 40#64)
     rw [← hb]; exact F.area
   · show StackAt 0 (s.regs.rsp.toBitVec + 40#64)
-    rw [← hb]; exact F.area.guard (by omega)
+    rw [← hb]; exact F.area.guard (by lia)
   · intro m st _ ho
     refine Or.inl (tail_out ho hw ?_ ⟨rfl, rfl, rfl, rfl, hw.r14, hw.r15⟩)
     show s.regs.rsp.toBitVec + 40#64 = t.regs.rsp.toBitVec

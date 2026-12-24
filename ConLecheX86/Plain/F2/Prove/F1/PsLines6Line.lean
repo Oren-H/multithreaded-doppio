@@ -54,13 +54,13 @@ theorem LmLine.rooms {e : ExprRec} {ty : Nat} (h : LmLine e LG room dc x t n j p
     CntOK x.ls (j + 1) (q.img.top + 3) q.img.limit (q.img.tapp.limit - q.img.tapp.count) (q.ids.ne + 1) q.ids.cap (lpCnt g p.exprs.size - 2#64) := by
   obtain ⟨hj, h12, h128⟩ := h.len
   have hLA : LinesAt x.ls x.L := h.core.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  have hL : (ConLecheX86.Prove.F1.Lines.enc x.ls).length < 2 ^ 64 := by have := hLA.2.2.1; have := hLA.2.2.2; omega
+  have hL : (ConLecheX86.Prove.F1.Lines.enc x.ls).length < 2 ^ 64 := by have := hLA.2.2.1; have := hLA.2.2.2; lia
   have hsz := h.core.2.2.2.2.2.2.2.2.2.1.1.ex.size
   have e := lpCnt_toInt (N := p.exprs.size) h.low.1 h.low.2
-  have hc : 2 ≤ (lpCnt g p.exprs.size).toInt := by rw [e]; have := h.low.1; omega
-  have c2 := h.cnt.arena (by omega)
-  have c4 := h.cnt.ids (by omega)
-  exact ⟨by omega, by omega, CntOK.sub 2 h.cnt hL hj (by omega) (fun _ => ⟨by omega, rfl, by omega, by omega, by omega⟩)⟩
+  have hc : 2 ≤ (lpCnt g p.exprs.size).toInt := by rw [e]; have := h.low.1; lia
+  have c2 := h.cnt.arena (by lia)
+  have c4 := h.cnt.ids (by lia)
+  exact ⟨by lia, by lia, CntOK.sub 2 h.cnt hL hj (by lia) (fun _ => ⟨by lia, rfl, by lia, by lia, by lia⟩)⟩
 
 set_option maxHeartbeats 4000000 in
 /-- **A lambda line's node.** -/
@@ -77,16 +77,16 @@ theorem lmL_made {rest : Program} {Q : MachineData → Prop} {E : Int64 → Mach
   have hio := hok.1
   have hcap := hio.cap
   obtain ⟨hpos, h11⟩ := h.r11
-  have hb : p.exprs.size - 1 < p.exprs.size := by omega
+  have hb : p.exprs.size - 1 < p.exprs.size := by lia
   have hty := h.ty_lt
   have et : (exAt q.ids ty).toNat = p.exprs[ty] := hio.ex.cell ty hty
   have eb : (exAt q.ids (p.exprs.size - 1)).toNat = p.exprs[p.exprs.size - 1] := hio.ex.cell _ hb
   have hfd := hio.exDec _ (Array.getElem_mem hty)
   have had := hio.exDec _ (Array.getElem_mem hb)
   have hdi : s.regs.rdi.toBitVec.toNat = p.exprs[ty] := by
-    rw [h.rdi, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (exAt q.ids ty).isLt; omega)]; exact et
+    rw [h.rdi, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (exAt q.ids ty).isLt; lia)]; exact et
   have hr11 : s.regs.r11.toBitVec.toNat = p.exprs[p.exprs.size - 1] := by
-    rw [h11, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (exAt q.ids (p.exprs.size - 1)).isLt; omega)]; exact eb
+    rw [h11, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (exAt q.ids (p.exprs.size - 1)).isLt; lia)]; exact eb
   have htop := h.top
   rw [hr11] at htop
   have hsa : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec q.img := by rw [h14, h15]; exact hacc.1
@@ -98,7 +98,7 @@ theorem lmL_made {rest : Program} {Q : MachineData → Prop} {E : Int64 → Mach
   obtain ⟨ea, hea⟩ := Option.isSome_iff_exists.1 had
   obtain ⟨-, hX, hdec⟩ := ConLecheX86.Link.mkLam2_spec hio.st.wf hef hea hmk
   have hentry : p.exprs.size < q.ids.cap → exprEntryF2 p p.exprs.size (.lam nm bi ty (p.exprs.size - 1)) =
-      .ok { p with st := st', exprs := p.exprs.push q.img.top } := fun hc => ConLecheX86.F2.Prove.F1.Apply.exprEntryF2_lam (n := nm) (bi := bi) rfl (by omega) hty hb hmk
+      .ok { p with st := st', exprs := p.exprs.push q.img.top } := fun hc => ConLecheX86.F2.Prove.F1.Apply.exprEntryF2_lam (n := nm) (bi := bi) rfl (by lia) hty hb hmk
   have hgr : Grow2 q.img (newImgBin2 .lam q.img p.exprs[ty] p.exprs[p.exprs.size - 1] w') := Grow2.newBin _ _ _ _ _
   have hM : MadeOK room x t.regs.r14.toBitVec j p q (.lam nm bi ty (p.exprs.size - 1)) q.img.top { p with st := st', exprs := p.exprs.push q.img.top }
       ⟨newImgBin2 .lam q.img p.exprs[ty] p.exprs[p.exprs.size - 1] w', q.vi, q.ids, q.wi⟩ :=
@@ -115,7 +115,7 @@ theorem lmL_made {rest : Program} {Q : MachineData → Prop} {E : Int64 → Mach
   have e3r : (s2.regs.r11.toBitVec + 3#64).toNat = q.img.top := by
     rw [e7, BitVec.toNat_add, hr11, BitVec.toNat_ofNat]
     have := hio.st.limit; have := hio.st.wf2.cap_le
-    omega
+    lia
   unfold c_add3
   simp only [List.cons_append, List.nil_append]
   xstep 1
@@ -148,16 +148,16 @@ theorem lmP_made {rest : Program} {Q : MachineData → Prop} {E : Int64 → Mach
   have hio := hok.1
   have hcap := hio.cap
   obtain ⟨hpos, h11⟩ := h.r11
-  have hb : p.exprs.size - 1 < p.exprs.size := by omega
+  have hb : p.exprs.size - 1 < p.exprs.size := by lia
   have hty := h.ty_lt
   have et : (exAt q.ids ty).toNat = p.exprs[ty] := hio.ex.cell ty hty
   have eb : (exAt q.ids (p.exprs.size - 1)).toNat = p.exprs[p.exprs.size - 1] := hio.ex.cell _ hb
   have hfd := hio.exDec _ (Array.getElem_mem hty)
   have had := hio.exDec _ (Array.getElem_mem hb)
   have hdi : s.regs.rdi.toBitVec.toNat = p.exprs[ty] := by
-    rw [h.rdi, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (exAt q.ids ty).isLt; omega)]; exact et
+    rw [h.rdi, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (exAt q.ids ty).isLt; lia)]; exact et
   have hr11 : s.regs.r11.toBitVec.toNat = p.exprs[p.exprs.size - 1] := by
-    rw [h11, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (exAt q.ids (p.exprs.size - 1)).isLt; omega)]; exact eb
+    rw [h11, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (exAt q.ids (p.exprs.size - 1)).isLt; lia)]; exact eb
   have htop := h.top
   rw [hr11] at htop
   have hsa : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec q.img := by rw [h14, h15]; exact hacc.1
@@ -169,7 +169,7 @@ theorem lmP_made {rest : Program} {Q : MachineData → Prop} {E : Int64 → Mach
   obtain ⟨ea, hea⟩ := Option.isSome_iff_exists.1 had
   obtain ⟨-, hX, hdec⟩ := ConLecheX86.Link.mkForallE2_spec hio.st.wf hef hea hmk
   have hentry : p.exprs.size < q.ids.cap → exprEntryF2 p p.exprs.size (.forallE nm bi ty (p.exprs.size - 1)) =
-      .ok { p with st := st', exprs := p.exprs.push q.img.top } := fun hc => ConLecheX86.F2.Prove.F1.PaPi.exprEntry_forallE (n := nm) (bi := bi) rfl (by omega) hty hb hmk
+      .ok { p with st := st', exprs := p.exprs.push q.img.top } := fun hc => ConLecheX86.F2.Prove.F1.PaPi.exprEntry_forallE (n := nm) (bi := bi) rfl (by lia) hty hb hmk
   have hgr : Grow2 q.img (newImgBin2 .pi q.img p.exprs[ty] p.exprs[p.exprs.size - 1] w') := Grow2.newBin _ _ _ _ _
   have hM : MadeOK room x t.regs.r14.toBitVec j p q (.forallE nm bi ty (p.exprs.size - 1)) q.img.top { p with st := st', exprs := p.exprs.push q.img.top }
       ⟨newImgBin2 .pi q.img p.exprs[ty] p.exprs[p.exprs.size - 1] w', q.vi, q.ids, q.wi⟩ :=
@@ -186,7 +186,7 @@ theorem lmP_made {rest : Program} {Q : MachineData → Prop} {E : Int64 → Mach
   have e3r : (s2.regs.r11.toBitVec + 3#64).toNat = q.img.top := by
     rw [e7, BitVec.toNat_add, hr11, BitVec.toNat_ofNat]
     have := hio.st.limit; have := hio.st.wf2.cap_le
-    omega
+    lia
   unfold c_add3
   simp only [List.cons_append, List.nil_append]
   xstep 1
@@ -235,9 +235,9 @@ theorem LmMade.cntq {e : ExprRec} {p' : PState} {q' : PImg V (withTab W)} (h : L
   have h1 := h.low.1
   have h2 := h.low.2
   have e2 : (lpCnt g p.exprs.size - 2#64).toInt = (lpCnt g p.exprs.size).toInt - 2 := by
-    have := toInt_sub (c := lpCnt g p.exprs.size) (n := 2) (by omega) (by omega)
+    have := toInt_sub (c := lpCnt g p.exprs.size) (n := 2) (by lia) (by lia)
     exact this
-  exact CntOK.less hl h1 (by rw [e2, e]; omega)
+  exact CntOK.less hl h1 (by rw [e2, e]; lia)
 
 /-- The five instructions behind the node when a line of another kind follows: the handle in the map, count's and top's word written. -/
 def c_lstep : Program := ⸨prog|
@@ -272,17 +272,17 @@ theorem lmStep {e : ExprRec} {rest : Program} {Q : MachineData → Prop} {E : In
   have hv : (BitVec.setWidth 32 s.regs.r11.toBitVec).toNat = q.img.top := by
     rw [BitVec.toNat_setWidth, h11, Nat.mod_eq_of_lt h32]
   have hsz' : p'.exprs.size = p.exprs.size + 1 := by rw [hM.exprs, Array.size_push]
-  have hN9 : s.regs.r9.toBitVec.toNat = p.exprs.size := by rw [h.r9, BitVec.toNat_ofNat]; omega
+  have hN9 : s.regs.r9.toBitVec.toNat = p.exprs.size := by rw [h.r9, BitVec.toNat_ofNat]; lia
   have hix : (s.regs.r8.toBitVec + s.regs.r9.toBitVec * 4#64 - s.regs.r8.toBitVec).toNat = 4 * p.exprs.size := by
-    rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_mul, hN9, BitVec.toNat_ofNat]; omega
+    rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_mul, hN9, BitVec.toNat_ofNat]; lia
   have hEx := hacc.2.2.1.2.2.1
   have h8 := h.r8
   rw [← h8] at hEx
-  have k1 : WrOK (s.regs.r8.toBitVec + s.regs.r9.toBitVec * 4#64) 4 := hEx.within (by rw [hix]; omega)
+  have k1 : WrOK (s.regs.r8.toBitVec + s.regs.r9.toBitVec * 4#64) 4 := hEx.within (by rw [hix]; lia)
   have hS := hacc.1.state
   rw [← h14] at hS
   have i4 : (s.regs.r9.toBitVec * 4#64).toNat / 4 = p.exprs.size := by
-    rw [BitVec.toNat_mul, hN9, BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_mul, hN9, BitVec.toNat_ofNat]; lia
   have i1 : s.regs.r9.toBitVec + 1#64 = BitVec.ofNat 64 (p.exprs.size + 1) := by rw [h.r9, BitVec.ofNat_add]
   have etop : s.regs.r11.toBitVec + 3#64 = BitVec.ofNat 64 q'.img.top := by
     apply BitVec.eq_of_toNat_eq
@@ -290,9 +290,9 @@ theorem lmStep {e : ExprRec} {rest : Program} {Q : MachineData → Prop} {E : In
   have hids := hM.ids
   have hget : exAt (exPush q' (BitVec.setWidth 32 s.regs.r11.toBitVec)).ids (p'.exprs.size - 1) = BitVec.setWidth 32 s.regs.r11.toBitVec := by
     show (q'.ids.ex.cells.set q'.ids.ne _).getD _ 0#32 = _
-    rw [hM.ids, hsz', Nat.add_sub_cancel, ← hsz, List.getD_eq_getElem?_getD, List.getElem?_set_self (by omega)]; rfl
+    rw [hM.ids, hsz', Nat.add_sub_cancel, ← hsz, List.getD_eq_getElem?_getD, List.getElem?_set_self (by lia)]; rfl
   have hr11 : s.regs.r11.toBitVec = (exAt (exPush q' (BitVec.setWidth 32 s.regs.r11.toBitVec)).ids (p'.exprs.size - 1)).setWidth 64 := by
-    rw [hget]; apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_setWidth, hv, h11]; omega
+    rw [hget]; apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_setWidth, hv, h11]; lia
   have hcnt := h.cntq
   clear hEx
   unfold c_lstep
@@ -309,7 +309,7 @@ theorem lmStep {e : ExprRec} {rest : Program} {Q : MachineData → Prop} {E : In
     xsep hm
   · rfl
   · rfl
-  · refine ⟨MadeOK.core hC' hM (by omega) hv g.fn g.ie g.off g.cnt rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ hbp, h.rbx, ⟨by omega, hr11⟩, ?_⟩
+  · refine ⟨MadeOK.core hC' hM (by lia) hv g.fn g.ie g.off g.cnt rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ hbp, h.rbx, ⟨by lia, hr11⟩, ?_⟩
     rw [hsz', Nat.add_sub_cancel]
     obtain ⟨d1, d2, a1, a2, a3, a4, a5, a6, a7⟩ := h.due
     exact .live n d1 d2 h3 h9 a1 a2 a3 a6 a7

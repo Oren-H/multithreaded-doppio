@@ -27,8 +27,8 @@ theorem stk_numsM (w : BitVec 64) (L h : Nat) (h1 : w.toNat + L ≤ 2 ^ 64) (hh 
     (w + BitVec.ofNat 64 (W_STACK_LO + C_STACK_SLACK)).toNat = w.toNat + (W_STACK_LO + C_STACK_SLACK) ∧
     (w + BitVec.ofNat 64 W_STACK_LO).toNat = w.toNat + W_STACK_LO := by
   have hw := w.isLt
-  rw [addr_slotM w h h8 (by omega)]
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> (rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega)
+  rw [addr_slotM w h h8 (by lia)]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> (rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia)
 
 /-! ## The fields over the map -/
 
@@ -60,7 +60,7 @@ theorem stack_facts {a : CallArgs} (h : ElOK a) :
   have hM := mapOf_is h
   have hS := hM.stackOK
   have := hS.lt_small
-  exact ⟨hS.slack, hS.room, by unfold ElOK at h; omega, hS.al⟩
+  exact ⟨hS.slack, hS.room, by unfold ElOK at h; lia, hS.al⟩
 
 theorem hole : ∀ a, BootOK a → ElOK a →
     zbytes (Wof a + 2097152#64) (Lof a - 2097152) ⊢ memRegion (top a - 8#64) 8 ∗ Hole a := by
@@ -68,14 +68,14 @@ theorem hole : ∀ a, BootOK a → ElOK a →
   obtain ⟨-, h1, h2, -⟩ := stack_facts hok
   have c0 := ConLecheX86.F2.Model.Layout.W_STACK_LO.eq_1
   have e1 : Lof a - 2097152 = ((mapOf a).stackHi - 8 - 2097152) + (8 + (Lof a - (mapOf a).stackHi)) := by
-    omega
+    lia
   have hlt : (mapOf a).stackHi < 2 ^ 64 := by
     have := (mapOf_is hok).stackOK.lt_small
     have : W_SMALL_MIN < 2 ^ 64 := by decide
-    omega
+    lia
   rw [e1, zbytes_split, zbytes_split]
   simp only [Hole, top]
-  rw [addr_hole_slotM _ _ (by omega) hlt, addr_hole_topM]
+  rw [addr_hole_slotM _ _ (by lia) hlt, addr_hole_topM]
   refine entails_trans (sepConj_mono_right (sepConj_mono_left (zb_region _ _))) ?_
   xent
 
@@ -91,23 +91,23 @@ theorem stk : ∀ a, BootOK a → ElOK a → SliceOk a.work a.wlen → WrOK a.wo
   have c1 := ConLecheX86.F2.Model.Layout.C_STACK_SLACK.eq_1
   have c2 := ConLecheX86.F2.Model.Layout.W_SMALL_MIN.eq_1
   have hp := padOf_lt a.work
-  have hal := wbase_aligned a.work a.wlen hs (by simp only [Lof] at hok'; omega)
+  have hal := wbase_aligned a.work a.wlen hs (by simp only [Lof] at hok'; lia)
   have hwn : (Wof a).toNat = a.work.toNat + (padOf a.work).toNat := hal.1
   have hwa : (Wof a).toNat % 2 ^ 21 = 0 := hal.2
   have hs' : a.work.toNat + a.wlen ≤ 2 ^ 64 := hs
-  have hwF : WrOK (Wof a) (Lof a) := wr_from a.work hw (by simp only [Lof] at hok'; omega)
-  have hL : (Wof a).toNat + Lof a ≤ 2 ^ 64 := by simp only [Lof]; omega
-  obtain ⟨et, er, -, el⟩ := stk_numsM (Wof a) (Lof a) (mapOf a).stackHi hL hhL (by omega) (by omega)
+  have hwF : WrOK (Wof a) (Lof a) := wr_from a.work hw (by simp only [Lof] at hok'; lia)
+  have hL : (Wof a).toNat + Lof a ≤ 2 ^ 64 := by simp only [Lof]; lia
+  obtain ⟨et, er, -, el⟩ := stk_numsM (Wof a) (Lof a) (mapOf a).stackHi hL hhL (by lia) (by lia)
   simp only [lo, top, room]
   refine ⟨⟨?_, ?_, ?_⟩, ?_, ?_, ?_⟩
-  · rw [er, el]; omega
-  · rw [er]; omega
+  · rw [er, el]; lia
+  · rw [er]; lia
   · rw [er, el, show (Wof a).toNat + (mapOf a).stackHi - 8 + 8 - ((Wof a).toNat + W_STACK_LO) =
-      (mapOf a).stackHi - W_STACK_LO by omega]
-    exact wr_at hwF W_STACK_LO ((mapOf a).stackHi - W_STACK_LO) (by omega) rfl
-  · rw [er, el]; omega
-  · rw [et]; omega
-  · exact wr_at hwF ((mapOf a).stackHi - 8) 8 (by omega) (addr_slotM _ _ (by omega) (by omega))
+      (mapOf a).stackHi - W_STACK_LO by lia]
+    exact wr_at hwF W_STACK_LO ((mapOf a).stackHi - W_STACK_LO) (by lia) rfl
+  · rw [er, el]; lia
+  · rw [et]; lia
+  · exact wr_at hwF ((mapOf a).stackHi - 8) 8 (by lia) (addr_slotM _ _ (by lia) (by lia))
 
 open ConLecheX86.Prove.F0.Layout (at' cellsAt cellsAt_filter)
 open ConLecheX86.F2.Prove.F0.LayoutJoinM (Args2 entryLayoutJoinC writesJoinM)
@@ -117,8 +117,8 @@ def elx (a : CallArgs) : Args2 := ⟨⟨Wof a, a.b.size, Lof a, fun _ => 0#64⟩
 
 theorem el_args : ∀ a (e : MachineData), e.regs.r14.toBitVec = Wof a → BootOK a → SliceOk a.work a.wlen →
     a.b.size < 2 ^ 64 → a.wlen < 2 ^ 64 → entryLayoutJoinC.args (elx a) e := by
-  intro a e _ _ _ hb hw
-  exact ⟨hb, show a.wlen - (padOf a.work).toNat < 2 ^ 64 by omega, rfl⟩
+  intro a e h14 _ _ hb hw
+  exact ⟨hb, show a.wlen - (padOf a.work).toNat < 2 ^ 64 by lia, rfl, rfl, h14⟩
 
 /-- The words the text writes but the stack top and the arena base. -/
 def writesNoTopB (M : LMap) (W : BitVec 64) (inl L : Nat) : List (Nat × BitVec 64) :=

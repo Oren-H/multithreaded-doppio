@@ -16,7 +16,7 @@ open ConLecheX86.F2.Prove.F11.G0.DropVarsCode (code)
 variable [XHost]
 
 theorem ib_drop_vars_meets_of {σ : Type} [IndCtx σ] [ConLecheX86.Link.Ind.IndLaw σ] (W : SView) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version26.fn.ib_drop_vars k)
+    (hk : XInfixAt ConLecheX86.Text.Version29.fn.ib_drop_vars k)
     (hlz : (lzeroWC σ W).Meets 0 (Kraken.Labels.label! "st_mk_lzero"))
     (hso : (sortWC σ W).Meets 0 (Kraken.Labels.label! "st_mk_sort"))
     (hi1 : (inst1WC σ W).Meets 0 (Kraken.Labels.label! "inst1_m")) (hI1 : Inst1WF2) :
@@ -24,7 +24,7 @@ theorem ib_drop_vars_meets_of {σ : Type} [IndCtx σ] [ConLecheX86.Link.Ind.IndL
   dv_meets_code σ W (ConLecheX86.F2.Prove.F11.G0.DropVarsCode.code_eq_text ▸ hk) hlz hso hi1 hI1
 
 theorem ib_drop_vars_meets {σ : Type} [IndCtx σ] [ConLecheX86.Link.Ind.IndLaw σ] (W : SView) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version26.fn.ib_drop_vars k)
+    (hk : XInfixAt ConLecheX86.Text.Version29.fn.ib_drop_vars k)
     (hlz : (lzeroWC σ W).Meets 0 (Kraken.Labels.label! "st_mk_lzero"))
     (hso : (sortWC σ W).Meets 0 (Kraken.Labels.label! "st_mk_sort"))
     (hi1 : (inst1WC σ W).Meets 0 (Kraken.Labels.label! "inst1_m")) :

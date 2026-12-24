@@ -28,11 +28,11 @@ theorem rec_kind {ws : List (BitVec 64)} {lim o : Nat} {ρ : Handle → Handle} 
     ∃ (v : CValH) (mI rP : Nat) (isK : Bool) (rs : List RecRuleH), c = .recInfo v mI rP isK rs := by
   unfold kindOf at hk6
   cases c with
-  | axiomInfo v => simp only [mapCv, KindAt] at hk; omega
-  | defnInfo v x h => simp only [mapCv, KindAt] at hk; have := hk.1; omega
-  | thmInfo v => simp only [mapCv, KindAt] at hk; omega
-  | indInfo v caps => simp only [mapCv, KindAt] at hk; have := hk.1; omega
-  | ctorInfo v nP nF T => simp only [mapCv, KindAt] at hk; have := hk.1; omega
+  | axiomInfo v => simp only [mapCv, KindAt] at hk; lia
+  | defnInfo v x h => simp only [mapCv, KindAt] at hk; have := hk.1; lia
+  | thmInfo v => simp only [mapCv, KindAt] at hk; lia
+  | indInfo v caps => simp only [mapCv, KindAt] at hk; have := hk.1; lia
+  | ctorInfo v nP nF T => simp only [mapCv, KindAt] at hk; have := hk.1; lia
   | recInfo v mI rP isK rs => exact ⟨v, mI, rP, isK, rs, rfl⟩
 
 /-! ## The header word, as two halves -/
@@ -66,12 +66,12 @@ theorem walk_tile {ws : List (BitVec 64)} {o n : Nat} (hf : RecFacts ws o n) (hw
       fireBase ws o + (fireExtent ws o).2 ≤ o + crecSize ws o ∧ 1 ≤ (fireExtent ws o).2 := by
   have hin := hf.walk hwk
   have hp : pOf ws o ≠ 0 := hwk.1
-  have hfb : fireBase ws o ≠ 0 := by rw [fireBase_eq]; omega
+  have hfb : fireBase ws o ≠ 0 := by rw [fireBase_eq]; lia
   have hpos := fireExtent_pos ws o
   have he1 : (fireExtent ws o).1 = fireBase ws o := rfl
   unfold InTile at hin
   rw [he1] at hin
-  omega
+  lia
 
 /-- **The rules of a walked record start past the header.** -/
 theorem walk_p6 {ws : List (BitVec 64)} {o n : Nat} (hf : RecFacts ws o n) (hwk : FireWalked ws o) :
@@ -79,7 +79,7 @@ theorem walk_p6 {ws : List (BitVec 64)} {o n : Nat} (hf : RecFacts ws o n) (hwk 
   rcases Nat.eq_zero_or_pos n with h0 | hpos
   · have h := (walk_tile hf hwk).1
     rw [fireBase_eq, hf.len, h0] at h
-    omega
+    lia
   · exact (hf.rules hpos).1
 
 /-- **The halves of the walked record**: the rules and the fire record with its pad fit in ENV. -/
@@ -90,27 +90,27 @@ theorem walk_len {ws : List (BitVec 64)} {o n : Nat} (hf : RecFacts ws o n) (hwk
   have hfits := hf.fits
   have hfb := fireBase_eq ws o
   have hfp : firePin ws o = fireBase ws o + 1 + (fireLv ws o + 1) / 2 := rfl
-  have hA : 2 * fireBase ws o + 2 ≤ (halves ws).length := by rw [length_halves]; omega
+  have hA : 2 * fireBase ws o + 2 ≤ (halves ws).length := by rw [length_halves]; lia
   have hlev : fireLev ws (fireBase ws o) = fireLv ws o := by
     simp only [fireLev, u32At, fireLv, Nat.reduceDiv, Nat.reduceMod, Nat.reduceMul, Nat.add_zero]
   have hpin : firePinW ws (fireBase ws o) = firePin ws o := by
     simp only [firePinW, firePin, hlev]
   have hrl : recLen ws (pOf ws o) (nOf ws o) = 4 * nOf ws o + (fireAt ws (fireBase ws o)).2.2 := rfl
-  refine ⟨by omega, ?_⟩
+  refine ⟨by lia, ?_⟩
   by_cases h1 : fireKind ws o = 1
   · have hx := fireAt_ext_one ws (fireBase ws o) hA h1
     rw [hlev, hpin] at hx
     have he := fireExtent_one h1
     unfold padLen at hx
-    rw [hrl, hx]; omega
+    rw [hrl, hx]; lia
   · by_cases h2 : fireKind ws o = 2
     · have hx := fireAt_ext_two ws (fireBase ws o) hA h2
       rw [hlev] at hx
       have he := fireExtent_two h2
       unfold padLen at hx
-      rw [hrl, hx]; omega
+      rw [hrl, hx]; lia
     · have hx := fireAt_ext_other ws (fireBase ws o) hA h1 h2
-      rw [hrl, hx]; omega
+      rw [hrl, hx]; lia
 
 /-- **The rules alone fit in ENV** (some rules, not walked or walked). -/
 theorem rules_len {ws : List (BitVec 64)} {o n : Nat} (hf : RecFacts ws o n) (hpos : 0 < n) :
@@ -118,7 +118,7 @@ theorem rules_len {ws : List (BitVec 64)} {o n : Nat} (hf : RecFacts ws o n) (hp
   obtain ⟨r1, r2⟩ := hf.rules hpos
   have := hf.fits
   have := hf.len
-  omega
+  lia
 
 /-! ## The guard -/
 
@@ -127,11 +127,11 @@ omit [X86WP.XHost] in
 theorem ult_off (eb : BitVec 64) (a b : Nat) (hb : eb.toNat + b < 2 ^ 64) (hab : a ≤ b) :
     ((eb + BitVec.ofNat 64 a).ult (eb + BitVec.ofNat 64 b) = true) ↔ a < b := by
   have ha' : (eb + BitVec.ofNat 64 a).toNat = eb.toNat + a := by
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hb' : (eb + BitVec.ofNat 64 b).toNat = eb.toNat + b := by
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   rw [BitVec.ult, ha', hb', decide_eq_true_iff]
-  omega
+  lia
 
 theorem hasFire_iff {ws : List (BitVec 64)} {o n : Nat} (eb : BitVec 64) (hf : RecFacts ws o n)
     (hfit : eb.toNat + 8 * (o + crecSize ws o) < 2 ^ 64) (hp : pOf ws o ≠ 0)
@@ -143,18 +143,18 @@ theorem hasFire_iff {ws : List (BitVec 64)} {o n : Nat} (eb : BitVec 64) (hf : R
   · have h1 := hwk.2
     rw [fireBase_eq] at h1
     refine ⟨fun _ => hwk, fun _ => ?_⟩
-    rw [ult_off eb _ _ (by omega) (by omega)]
-    omega
+    rw [ult_off eb _ _ (by lia) (by lia)]
+    lia
   · have hle : pOf ws o + 2 * n ≤ o + crecSize ws o := by
       rcases Nat.eq_zero_or_pos n with h0 | hpos
-      · rw [h0]; omega
+      · rw [h0]; lia
       · exact (hf.rules hpos).2
     have hge : o + crecSize ws o ≤ pOf ws o + 2 * n := by
       have : ¬ (pOf ws o + 2 * nOf ws o < o + crecSize ws o) := fun h => hwk ⟨hp, by rw [fireBase_eq]; exact h⟩
-      omega
+      lia
     refine ⟨fun h => ?_, fun h => absurd h hwk⟩
-    rw [ult_off eb _ _ (by omega) (by omega)] at h
-    omega
+    rw [ult_off eb _ _ (by lia) (by lia)] at h
+    lia
 
 theorem top_of_some {st : Store} (hwf : st.WF) {h : Handle} (hs : (st.node? h).isSome) : h < st.top := by
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hs
@@ -172,7 +172,7 @@ theorem fire_live {ws : List (BitVec 64)} {o sb : Nat} {src : Store} (hwf : src.
     ∀ u ∈ (fireAt ws (fireBase ws o)).1.hs, sb ≤ u → u < src.top ∧ (src.node? u).isSome := by
   obtain ⟨hlv, hpn⟩ := hfl hk6 hwk
   have hL : 2 ≤ ((halves ws).drop (2 * fireBase ws o)).length := by
-    rw [List.length_drop, length_halves]; omega
+    rw [List.length_drop, length_halves]; lia
   have hfa : fireAt ws (fireBase ws o) = fireFrom (((halves ws).drop (2 * fireBase ws o)).getD 0 0 ::
       ((halves ws).drop (2 * fireBase ws o)).getD 1 0 :: ((halves ws).drop (2 * fireBase ws o)).drop 2) :=
     fireFrom_cons _ hL
@@ -183,7 +183,7 @@ theorem fire_live {ws : List (BitVec 64)} {o sb : Nat} {src : Store} (hwf : src.
     rw [getD_drop', toNat_half_hi]; rfl
   have hr : ∀ k, (((halves ws).drop (2 * fireBase ws o)).drop 2).getD k 0 =
       (halves ws).getD (2 * fireBase ws o + 2 + k) 0 := by
-    intro k; rw [getD_drop', getD_drop']; congr 1; omega
+    intro k; rw [getD_drop', getD_drop']; congr 1; lia
   rw [hfa]
   intro u hu hsb
   have hlevel : ∀ y ∈ (((halves ws).drop (2 * fireBase ws o)).drop 2).take (fireLv ws o),
@@ -191,10 +191,10 @@ theorem fire_live {ws : List (BitVec 64)} {o sb : Nat} {src : Store} (hwf : src.
       sb ≤ y.toNat → y.toNat < src.top ∧ (src.node? y.toNat).isSome := by
     intro y hy hk hs
     obtain ⟨i, hi, hiy⟩ := mem_getD hy
-    have hi' : i < fireLv ws o := by rw [List.length_take] at hi; omega
+    have hi' : i < fireLv ws o := by rw [List.length_take] at hi; lia
     rw [getD_take_lt _ _ _ hi', hr] at hiy
     have e : y.toNat = u32At ws (fireBase ws o + 1) i := by
-      rw [← hiy, show 2 * fireBase ws o + 2 + i = 2 * (fireBase ws o + 1) + i by omega, toNat_half_u32At]
+      rw [← hiy, show 2 * fireBase ws o + 2 + i = 2 * (fireBase ws o + 1) + i by lia, toNat_half_u32At]
     rw [e] at hs ⊢
     exact hlv hk i hi' hs
   have hpin : ∀ y ∈ ((((halves ws).drop (2 * fireBase ws o)).drop 2).drop
@@ -204,17 +204,17 @@ theorem fire_live {ws : List (BitVec 64)} {o sb : Nat} {src : Store} (hwf : src.
       sb ≤ y.toNat → y.toNat < src.top ∧ (src.node? y.toNat).isSome := by
     intro y hy hk hs
     obtain ⟨i, hi, hiy⟩ := mem_getD hy
-    have hpl : fireLv ws o + padLen (fireLv ws o) = 2 * ((fireLv ws o + 1) / 2) := by unfold padLen; omega
+    have hpl : fireLv ws o + padLen (fireLv ws o) = 2 * ((fireLv ws o + 1) / 2) := by unfold padLen; lia
     have hcnt : ((((halves ws).drop (2 * fireBase ws o)).drop 2).getD
         (fireLv ws o + padLen (fireLv ws o)) 0).toNat = u32At ws (firePin ws o) 0 := by
       rw [hr, hpl, show 2 * fireBase ws o + 2 + 2 * ((fireLv ws o + 1) / 2) = 2 * firePin ws o + 0 by
-        unfold firePin; omega, toNat_half_u32At]
+        unfold firePin; lia, toNat_half_u32At]
     rw [hcnt] at hi hiy
-    have hi' : i < u32At ws (firePin ws o) 0 := by rw [List.length_take] at hi; omega
+    have hi' : i < u32At ws (firePin ws o) 0 := by rw [List.length_take] at hi; lia
     rw [getD_take_lt _ _ _ hi', getD_drop', hr] at hiy
     have e : y.toNat = u32At ws (firePin ws o) (i + 1) := by
       rw [← hiy, show 2 * fireBase ws o + 2 + (fireLv ws o + padLen (fireLv ws o) + 1 + i) =
-        2 * firePin ws o + (i + 1) by unfold firePin; omega, toNat_half_u32At]
+        2 * firePin ws o + (i + 1) by unfold firePin; lia, toNat_half_u32At]
     rw [e] at hs ⊢
     exact hpn hk i hi' hs
   by_cases h1 : fld (ws.getD (fireBase ws o) 0) 0 8 = 1

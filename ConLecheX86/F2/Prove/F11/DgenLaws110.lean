@@ -85,7 +85,7 @@ theorem gl_in_wN (h : GenIn x) : x.wN = BitVec.ofNat 64 x.tbl.length := h.2.2.2.
 theorem gl_tbl_lt (h : GenIn x) : x.tbl.length < 2 ^ 32 := h.2.2.2.2.2.2.1
 theorem gl_ncls_lt (h : GenIn x) : x.ms.length < 2 ^ 32 := h.2.2.2.2.2.2.2.1
 theorem gl_npslots_lt (h : GenIn x) : x.p.nP + x.rd.slots.length < 2 ^ 32 := h.2.2.2.2.2.2.2.2.1
-theorem gl_nslots_lt (h : GenIn x) : x.rd.slots.length < 2 ^ 32 := by have := gl_npslots_lt h; omega
+theorem gl_nslots_lt (h : GenIn x) : x.rd.slots.length < 2 ^ 32 := by have := gl_npslots_lt h; lia
 theorem gl_npk_lt (h : GenIn x) : x.p.nP + x.p.k < 2 ^ 32 := h.2.2.2.2.2.2.2.2.2.1
 theorem gl_in_tbl (h : GenIn x) : GTbl x.R x.R32 x.wT x.as x.tbl := h.2.2.2.1
 theorem gl_ih_range (h : GenIn x) : G4T.ClassesCtors.IhRange x.rd x.ms.length := h.2.2.2.2.2.2.2.2.2.2.1
@@ -93,7 +93,7 @@ theorem gl_ih_range (h : GenIn x) : G4T.ClassesCtors.IhRange x.rd x.ms.length :=
 /-- The ntbl word (`r8` at the entry, `rcx` at [57]) as a count. -/
 theorem gl_wN_toNat (h : GenIn x) : x.wN.toNat = x.tbl.length := by
   rw [gl_in_wN h, BitVec.toNat_ofNat]
-  exact Nat.mod_eq_of_lt (by have := gl_tbl_lt h; omega)
+  exact Nat.mod_eq_of_lt (by have := gl_tbl_lt h; lia)
 
 /-- **Every class's constructor count fits its u32 `TMAJ_NCTORS` field**. -/
 theorem gl_ctors_lt (h : GenIn x) : ∀ M ∈ x.ms, M.ctors.length < 2 ^ 32 := by
@@ -116,12 +116,12 @@ theorem gl_sum_lt : ∀ (l : List Nat), l.length < 2 ^ 32 → (∀ a ∈ l, a < 
       have h1 := hb a (List.mem_cons_self ..)
       have h2 := ih (fun b hb' => hb b (List.mem_cons_of_mem _ hb'))
       simp only [List.sum_cons, List.length_cons, Nat.succ_mul]
-      omega
+      lia
   have h1 := key l ha
   have h2 : l.length * (2 ^ 32 - 1) < 2 ^ 64 := by
-    have : l.length * (2 ^ 32 - 1) ≤ (2 ^ 32 - 1) * (2 ^ 32 - 1) := Nat.mul_le_mul_right _ (by omega)
-    omega
-  omega
+    have : l.length * (2 ^ 32 - 1) ≤ (2 ^ 32 - 1) * (2 ^ 32 - 1) := Nat.mul_le_mul_right _ (by lia)
+    lia
+  lia
 
 theorem gl_ctors_sum_lt (h : GenIn x) : (x.ms.map (·.ctors.length)).sum < 2 ^ 64 :=
   gl_sum_lt _ (by simpa using gl_ncls_lt h) (by
@@ -216,7 +216,7 @@ theorem gl_inRO_rd {R : RO} {a : BitVec 64} {rec : List (BitVec 64)} (h : InRO R
   | cons c R ih =>
     obtain ⟨c', hc', o, rfl, hl, hr⟩ := h
     rcases List.mem_cons.mp hc' with rfl | hc'
-    · exact hacc.1.sub (8 * o) (8 * rec.length) (by omega)
+    · exact hacc.1.sub (8 * o) (8 * rec.length) (by lia)
     · exact ih ⟨c', hc', o, rfl, hl, hr⟩ hacc.2
 
 /-- **The RD's 32 bytes are readable** (`rd_rd`: its first 16; `RdOK a.a.rdA 8` of `r_mc`). -/
@@ -229,7 +229,7 @@ theorem gl_rd_rd {x : GenA} (hin : GenIn x) (hacc : ROAcc x.R) : RdOK x.wR 32 :=
 theorem gl_nfs_acc (n : Nat) {x : GenA} (hin : GenIn x) (hacc : ROAcc x.R) (hdr mw : List (BitVec 64))
     (msA f : BitVec 64) (msw : List (List (BitVec 64))) :
     (G4.P3.ClassesNfs.sig n).xacc (gl_nfsA x hdr mw msA f msw) :=
-  ⟨(gl_rd_rd hin hacc).sub 4 4 (by omega), (gl_rd_rd hin hacc).sub 24 8 (by omega)⟩
+  ⟨(gl_rd_rd hin hacc).sub 4 4 (by lia), (gl_rd_rd hin hacc).sub 24 8 (by lia)⟩
 
 /-! ## `ib_classes_ctors` ([64]) -/
 
@@ -328,7 +328,7 @@ theorem gl_ro64_halves (a v : BitVec 64) :
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
   · apply BitVec.eq_of_toNat_eq
     simp only [BitVec.extractLsb'_toNat, Nat.shiftRight_eq_div_pow]
-    omega
+    lia
 
 omit [XHost] in
 theorem gl_lo_ext (v : BitVec 64) : v.extractLsb' 0 32 = BitVec.setWidth 32 v := by
@@ -359,12 +359,12 @@ theorem gl_words4 (o : BitVec 64) (rw : List (BitVec 64)) (hl : rw.length = 4) :
       ((o + 16#64) ↦₆₄ᵣ rw.getD 2 0#64) ∗ ((o + 24#64) ↦₆₄ᵣ rw.getD 3 0#64)) := by
   obtain ⟨w0, w1, w2, w3, rfl⟩ : ∃ a b c d, rw = [a, b, c, d] := by
     rcases rw with _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨d, _ | ⟨e, l⟩⟩⟩⟩⟩
-    · simp only [List.length_nil] at hl; omega
-    · simp only [List.length_nil, List.length_cons] at hl; omega
-    · simp only [List.length_nil, List.length_cons] at hl; omega
-    · simp only [List.length_nil, List.length_cons] at hl; omega
+    · simp only [List.length_nil] at hl; lia
+    · simp only [List.length_nil, List.length_cons] at hl; lia
+    · simp only [List.length_nil, List.length_cons] at hl; lia
+    · simp only [List.length_nil, List.length_cons] at hl; lia
     · exact ⟨a, b, c, d, rfl⟩
-    · simp only [List.length_cons] at hl; omega
+    · simp only [List.length_cons] at hl; lia
   have e16 : o + 8#64 + 8#64 = o + 16#64 := by rw [BitVec.add_assoc]; rfl
   have e24 : o + 16#64 + 8#64 = o + 24#64 := by rw [BitVec.add_assoc]; rfl
   rw [pointsToWords64RO_cons, pointsToWords64RO_cons, pointsToWords64RO_cons, pointsToWords64RO_cons,
@@ -409,7 +409,7 @@ theorem gl_Ps_cons (w0 w1 w2 : BitVec 64) (sw : List (BitVec 64)) (n : Nat) :
   · apply List.map_congr_left
     intro j _
     show (w0 :: w1 :: w2 :: sw).getD (3 * (j + 1) + 2) 0#64 = sw.getD (3 * j + 2) 0#64
-    rw [show 3 * (j + 1) + 2 = (3 * j + 2) + 1 + 1 + 1 by omega, List.getD_cons_succ, List.getD_cons_succ,
+    rw [show 3 * (j + 1) + 2 = (3 * j + 2) + 1 + 1 + 1 by lia, List.getD_cons_succ, List.getD_cons_succ,
       List.getD_cons_succ]
 
 omit [XHost] in
@@ -427,17 +427,17 @@ theorem gl_slotArr : ∀ (slots : List ClassSlot) (sw : List (BitVec 64)) (A : B
   | sl :: sls, sw, A, hl, hf => by
     obtain ⟨w0, w1, w2, sw', rfl⟩ : ∃ a b c d, sw = a :: b :: c :: d := by
       rcases sw with _ | ⟨a, _ | ⟨b, _ | ⟨c, d⟩⟩⟩
-      · simp only [List.length_nil, List.length_cons] at hl; omega
-      · simp only [List.length_nil, List.length_cons] at hl; omega
-      · simp only [List.length_nil, List.length_cons] at hl; omega
+      · simp only [List.length_nil, List.length_cons] at hl; lia
+      · simp only [List.length_nil, List.length_cons] at hl; lia
+      · simp only [List.length_nil, List.length_cons] at hl; lia
       · exact ⟨a, b, c, d, rfl⟩
-    have hl' : sw'.length = 3 * sls.length := by simp only [List.length_cons] at hl; omega
+    have hl' : sw'.length = 3 * sls.length := by simp only [List.length_cons] at hl; lia
     have hf' : ∀ j (hj : j < sls.length), lo32 sw' (3 * j) = G4T.MinorSlot.slotKind sls[j] ∧
         hi32 sw' (3 * j) = G4T.MinorSlot.slotM sls[j] ∧ lo32 sw' (3 * j + 1) = G4T.MinorSlot.slotA sls[j] ∧
         hi32 sw' (3 * j + 1) = G4T.MinorSlot.slotB sls[j] := by
       intro j hj
-      have h := hf (j + 1) (by simp only [List.length_cons]; omega)
-      rw [show 3 * (j + 1) = 3 * j + 3 by omega, show 3 * j + 3 + 1 = (3 * j + 1) + 3 by omega,
+      have h := hf (j + 1) (by simp only [List.length_cons]; lia)
+      rw [show 3 * (j + 1) = 3 * j + 3 by lia, show 3 * j + 3 + 1 = (3 * j + 1) + 3 by lia,
         gl_lo32_3, gl_hi32_3, gl_lo32_3, gl_hi32_3] at h
       simpa only [List.getElem_cons_succ] using h
     obtain ⟨hk, hm, ha, hb⟩ := hf 0 (by simp)
@@ -510,7 +510,7 @@ theorem gl_cellAt_ro32 (a : BitVec 64) (v : BitVec 32) (k : Nat) (hk : k < 4) :
       (Drv.ROCohProof.CellAt.left (Drv.ROCohProof.cellAt_ro8 _ _)))
   | 3, _ => exact Drv.ROCohProof.CellAt.right (Drv.ROCohProof.CellAt.right
       (Drv.ROCohProof.CellAt.right (Drv.ROCohProof.cellAt_ro8 _ _)))
-  | k + 4, h => exact absurd h (by omega)
+  | k + 4, h => exact absurd h (by lia)
 
 omit [XHost] in
 /-- Byte `k` of cell `j` of a read-only u32 run is a read-only cell at `a + 4 j + k`. -/
@@ -529,9 +529,9 @@ theorem gl_cellAt_words32 (ws : List (BitVec 32)) (a : BitVec 64) (j : Nat) (hj 
       have e : a + BitVec.ofNat 64 (4 * (j + 1) + k) = (a + 4#64) + BitVec.ofNat 64 (4 * j + k) := by
         rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]
         congr 2
-        omega
+        lia
       rw [e]
-      exact Drv.ROCohProof.CellAt.right (ih (a + 4#64) j (by simp at hj; omega))
+      exact Drv.ROCohProof.CellAt.right (ih (a + 4#64) j (by simp at hj; lia))
 
 omit [XHost] in
 /-- Every byte of every u32 chunk is a read-only cell of every heap of `ROCells32 R32`. -/
@@ -661,13 +661,13 @@ theorem gl_InDom_ro8 {R : RO} {R32 : RO32} {a : BitVec 64} {b : BitVec 8} (ha : 
 omit [XHost] in
 theorem gl_InRange_mono {R : RO} {R32 : RO32} {a : BitVec 64} {m n : Nat} (hle : m ≤ n)
     (h : gl_InRange R R32 a n) : gl_InRange R R32 a m :=
-  fun i hi => h i (by omega)
+  fun i hi => h i (by lia)
 
 omit [XHost] in
 theorem gl_InRange_shift {R : RO} {R32 : RO32} {a : BitVec 64} {d n : Nat} (h : gl_InRange R R32 a (d + n)) :
     gl_InRange R R32 (a + BitVec.ofNat 64 d) n := by
   intro i hi
-  have := h (d + i) (by omega)
+  have := h (d + i) (by lia)
   rwa [BitVec.add_assoc, BitVec.ofNat_add_ofNat]
 
 omit [XHost] in
@@ -675,20 +675,20 @@ theorem gl_InRange_of_InRO {R : RO} {R32 : RO32} {a : BitVec 64} {x : List (BitV
     gl_InRange R R32 a (8 * x.length) := by
   obtain ⟨c, hc, o, rfl, hl, -⟩ := h
   intro i hi
-  refine Or.inl ⟨c, hc, o + i / 8, by omega, i % 8, Nat.mod_lt _ (by omega), ?_⟩
+  refine Or.inl ⟨c, hc, o + i / 8, by lia, i % 8, Nat.mod_lt _ (by lia), ?_⟩
   rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]
   congr 2
-  omega
+  lia
 
 omit [XHost] in
 theorem gl_InRange_of_InRO32 {R : RO} {R32 : RO32} {a : BitVec 64} {ws : List (BitVec 32)} (h : InRO32 R32 a ws) :
     gl_InRange R R32 a (4 * ws.length) := by
   obtain ⟨c, hc, o, rfl, hl, -⟩ := h
   intro i hi
-  refine Or.inr ⟨c, hc, o + i / 4, by omega, i % 4, Nat.mod_lt _ (by omega), ?_⟩
+  refine Or.inr ⟨c, hc, o + i / 4, by lia, i % 4, Nat.mod_lt _ (by lia), ?_⟩
   rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]
   congr 2
-  omega
+  lia
 
 omit [XHost] in
 theorem gl_InDom_bytes {R : RO} {R32 : RO32} : ∀ (a : BitVec 64) (bs : List (BitVec 8)),
@@ -717,10 +717,10 @@ theorem gl_InDom_words64 {R : RO} {R32 : RO32} : ∀ (a : BitVec 64) (ws : List 
   | _, [], _ => gl_InDom_emp R R32
   | a, w :: ws, h => by
     have h' : gl_InRange R R32 a (8 + 8 * ws.length) := by
-      have e : 8 * (w :: ws).length = 8 + 8 * ws.length := by simp only [List.length_cons]; omega
+      have e : 8 * (w :: ws).length = 8 + 8 * ws.length := by simp only [List.length_cons]; lia
       rw [e] at h; exact h
     rw [pointsToWords64RO_cons]
-    exact gl_InDom_sep (gl_InDom_ro64 (gl_InRange_mono (by omega) h'))
+    exact gl_InDom_sep (gl_InDom_ro64 (gl_InRange_mono (by lia) h'))
       (gl_InDom_words64 (a + 8#64) ws (gl_InRange_shift h'))
 
 omit [XHost] in
@@ -729,10 +729,10 @@ theorem gl_InDom_words32 {R : RO} {R32 : RO32} : ∀ (a : BitVec 64) (vs : List 
   | _, [], _ => gl_InDom_emp R R32
   | a, v :: vs, h => by
     have h' : gl_InRange R R32 a (4 + 4 * vs.length) := by
-      have e : 4 * (v :: vs).length = 4 + 4 * vs.length := by simp only [List.length_cons]; omega
+      have e : 4 * (v :: vs).length = 4 + 4 * vs.length := by simp only [List.length_cons]; lia
       rw [e] at h; exact h
     rw [ConLecheX86.Prove.F9.pointsToWords32RO_cons]
-    exact gl_InDom_sep (gl_InDom_ro32 (gl_InRange_mono (by omega) h'))
+    exact gl_InDom_sep (gl_InDom_ro32 (gl_InRange_mono (by lia) h'))
       (gl_InDom_words32 (a + 4#64) vs (gl_InRange_shift h'))
 
 omit [XHost] in
@@ -768,7 +768,7 @@ theorem gl_len_of_map {vs ws : List (BitVec 32)} {hs : List Handle} (h1 : vs.map
   have e1 := congrArg List.length h1
   have e2 := congrArg List.length h2
   simp only [List.length_map] at e1 e2
-  omega
+  lia
 
 theorem gl_InDom_hs {R : RO} {R32 : RO32} {L : BitVec 64} {hs : List Handle} (h : U32In R32 L hs) :
     gl_InDom R R32 (HsRO L hs) := by
@@ -794,7 +794,7 @@ theorem gl_InDom_nfsCells {R : RO} {R32 : RO32} : ∀ (as : List (BitVec 64)) (e
   | a :: as, e :: es, hl, h => by
     show gl_InDom R R32 (NfsRO a e ∗ nfsCellsRO as es)
     refine gl_InDom_sep (gl_InDom_nfs (h 0 (by simp))) (gl_InDom_nfsCells as es (by simpa using hl) fun i hi => ?_)
-    exact h (i + 1) (by simp; omega)
+    exact h (i + 1) (by simp; lia)
 
 def gl_tblW (T : BitVec 64) (as : List (BitVec 64)) (es : List NestCtorNf) : SepProp :=
   ⌜as.length = es.length ∧ RdOK T (8 * as.length)⌝ ∗ (T ↦₆₄ᵣ* as) ∗ nfsCellsRO as es
@@ -863,9 +863,9 @@ theorem gl_GMsW_cons {R : RO} {R32 : RO32} {b : Blk} {E : ConLecheX86.Prove.Env.
   · have := hc 0 (by simp) (by simp)
     rw [show 64 * 0 = 0 from rfl, BitVec.add_zero] at this
     exact this
-  · have := hc (c + 1) (by simp; omega) (by simp; omega)
+  · have := hc (c + 1) (by simp; lia) (by simp; lia)
     rw [show a + BitVec.ofNat 64 (64 * (c + 1)) = a + 64#64 + BitVec.ofNat 64 (64 * c) by
-      rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; omega] at this
+      rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; lia] at this
     exact this
 
 theorem gl_InDom_tmajw {R : RO} {R32 : RO32} {b : Blk} {E : ConLecheX86.Prove.Env.EnvImg} {a : BitVec 64} {M : TargetMajor}
@@ -887,9 +887,9 @@ theorem gl_GMs_cons {R : RO} {R32 : RO32} {b : Blk} {E : ConLecheX86.Prove.Env.E
   · have := h 0 (by simp)
     rw [show 64 * 0 = 0 from rfl, BitVec.add_zero] at this
     exact this
-  · have := h (c + 1) (by simp; omega)
+  · have := h (c + 1) (by simp; lia)
     rw [show a + BitVec.ofNat 64 (64 * (c + 1)) = a + 64#64 + BitVec.ofNat 64 (64 * c) by
-      rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; omega] at this
+      rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; lia] at this
     exact this
 
 /-- **The MS at its words** lies in the chunks. -/
@@ -915,8 +915,8 @@ theorem gl_InDom_rd {R : RO} {R32 : RO32} {o : BitVec 64} {rw : List (BitVec 64)
     gl_InDom R R32 (((o + 4#64) ↦₃₂ᵣ v) ∗ ((o + 24#64) ↦₆₄ᵣ w)) := by
   have hr := gl_InRange_of_InRO (R32 := R32) hin
   rw [hl] at hr
-  exact gl_InDom_sep (gl_InDom_ro32 (gl_InRange_shift (d := 4) (gl_InRange_mono (by omega) hr)))
-    (gl_InDom_ro64 (gl_InRange_shift (d := 24) (gl_InRange_mono (by omega) hr)))
+  exact gl_InDom_sep (gl_InDom_ro32 (gl_InRange_shift (d := 4) (gl_InRange_mono (by lia) hr)))
+    (gl_InDom_ro64 (gl_InRange_shift (d := 24) (gl_InRange_mono (by lia) hr)))
 
 /-- **`P` is a copy of records of the chunks.** -/
 def gl_Cp (R : RO) (R32 : RO32) (P : SepProp) : Prop :=
@@ -964,7 +964,7 @@ theorem gl_chunk32_take (b : BitVec 64) (ws : List (BitVec 32)) (o : Nat) (rec :
         (ws.drop o).drop rec.length)) := by
     conv => lhs; rw [← List.take_append_drop o ws, ← List.take_append_drop rec.length (ws.drop o)]
     rw [ConLecheX86.Prove.F9.words32RO_append, ConLecheX86.Prove.F9.words32RO_append, ← hr, List.length_take,
-      Nat.min_eq_left (by omega), sepConj_left_comm]
+      Nat.min_eq_left (by lia), sepConj_left_comm]
   rw [e]
   exact entails_trans (sepConj_mono_left (Lend.dup (gl_roPlain_w32 _ rec))) (Entails.of_eq (by ac_rfl))
 
@@ -993,7 +993,7 @@ theorem gl_inRO32_rd {R32 : RO32} {a : BitVec 64} {ws : List (BitVec 32)} (h : I
       · exact hR.1
       · exact ih hR.2 hc'
   intro j hj
-  have := hcR (4 * o + j) (by omega)
+  have := hcR (4 * o + j) (by lia)
   rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.add_mod_mod, Nat.mod_add_mod, Nat.add_assoc]
   exact this
 
@@ -1039,7 +1039,7 @@ theorem gl_Cp_nfsCells {R : RO} {R32 : RO32} (hacc : ROAcc R) (hacc32 : ROAcc32 
   | a :: as, e :: es, h => by
     show gl_Cp R R32 (NfsRO a e ∗ nfsCellsRO as es)
     exact gl_Cp_sep (gl_Cp_nfs (h 0 (by simp)) hacc hacc32)
-      (gl_Cp_nfsCells hacc hacc32 as es fun i hi => h (i + 1) (by simp; omega))
+      (gl_Cp_nfsCells hacc hacc32 as es fun i hi => h (i + 1) (by simp; lia))
 
 /-- **The positivity table of the chunks** (`GTbl`). -/
 theorem gl_Cp_tbl {R : RO} {R32 : RO32} {T : BitVec 64} {as : List (BitVec 64)} {es : List NestCtorNf}
@@ -1186,7 +1186,7 @@ theorem gl_mccc_xcells (nd : Nat) (made : K → IArgs T GA → G T → SepProp) 
   obtain ⟨W⟩ := gl_W_ne T h
   refine ⟨W.rw.getD 2 0#64, gl_Ps W.sw a.a.rd.slots.length,
     ((a.a.wR + 24#64) ↦₆₄ᵣ W.rw.getD 3 0#64) ∗ (genSig nd).xcells a.a.toGenA, ?_, gl_W_fits W hin,
-    gl_ncls_lt hin, fun j hj => gl_rd_rd hin hacc j (by omega), ?_⟩
+    gl_ncls_lt hin, fun j hj => gl_rd_rd hin hacc j (by lia), ?_⟩
   · rw [W.slotsA]
     exact gl_xc_rdro (x := a.a.toGenA) nd W.rdIn W.rdLen W.rdS W.rdC W.swIn W.swLen W.swF
   · rw [W.slotsA]; exact W.swRd
@@ -1217,12 +1217,12 @@ theorem gl_ft_xc_rd (nd : Nat) (made : K → IArgs T GA → G T → SepProp) {a 
 theorem gl_ft_counts {nd : Nat} {made : K → IArgs T GA → G T → SepProp} {a : IArgs T GA}
     (h : EntOK T (P0 T nd made) a) : RdOK a.a.rdA 16 ∧ nSlots T a < 2 ^ 32 ∧ nCls T a < 2 ^ 32 := by
   obtain ⟨hin, -, -, hacc⟩ := gl_ent T h
-  exact ⟨fun j hj => gl_rd_rd hin hacc j (by omega), gl_nslots_lt hin, gl_ncls_lt hin⟩
+  exact ⟨fun j hj => gl_rd_rd hin hacc j (by lia), gl_nslots_lt hin, gl_ncls_lt hin⟩
 
 /-- **`needN`, `needC`**: a callee whose `need` is at most `nd`. -/
 theorem gl_ft_need {α β : Type} (nd : Nat) (made : K → IArgs T GA → G T → SepProp) (s : ISig α β)
     (hs : s.need ≤ nd) : 128 + s.need ≤ (P0 T nd made).sig.need := by
-  show 128 + s.need ≤ nd + 128; omega
+  show 128 + s.need ≤ nd + 128; lia
 
 /-- **`xN`**: `ib_classes_nfs`' ghost at the words, formerTys at `f`. -/
 def gl_xN {a : IArgs T GA} (W : GlW T a) (f : BitVec 64) : G4.P3.ClassesNfs.Args :=
@@ -1330,19 +1330,19 @@ theorem gl_rw_rw_nogo {P Q : SepProp} {p : BitVec 64} (hP : gl_RwAt P p) (hQ : g
 /-- Read access to `k + m` bytes at `a` gives it to the last `m` bytes. -/
 theorem gl_rdOK_shift {a : BitVec 64} {k m : Nat} (h : RdOK a (k + m)) : RdOK (a + BitVec.ofNat 64 k) m := by
   intro j hj
-  have := h (k + j) (by omega)
+  have := h (k + j) (by lia)
   rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.add_mod_mod, Nat.mod_add_mod, Nat.add_assoc]
   exact this
 
 theorem gl_rdOK_le {a : BitVec 64} {k m : Nat} (h : RdOK a m) (hk : k ≤ m) : RdOK a k :=
-  fun j hj => h j (by omega)
+  fun j hj => h j (by lia)
 
 /-- The NFS address words of a class sit at the end of its `8 n`-byte block. -/
 theorem gl_rdOK_at {q T : BitVec 64} {n e : Nat} (h : RdOK q (8 * n)) (he : e ≤ n)
     (hT : T.toNat = q.toNat + 8 * (n - e)) : RdOK T (8 * e) := by
   intro j hj
   rw [hT]
-  have := h (8 * (n - e) + j) (by omega)
+  have := h (8 * (n - e) + j) (by lia)
   rwa [← Nat.add_assoc] at this
 
 omit [XHost] in
@@ -1486,14 +1486,14 @@ theorem gl_lends_msLc (E : ConLecheX86.Prove.Env.EnvImg) :
   | A, q, n, M :: ms, tm0 :: msw, hA, hq, hn => by
     unfold gl_msMadeL G4T.msROc
     have hA' : RdOK A (64 + 64 * ms.length) := by
-      have e : 64 * (M :: ms).length = 64 + 64 * ms.length := by simp; omega
+      have e : 64 * (M :: ms).length = 64 + 64 * ms.length := by simp; lia
       rwa [e] at hA
     have hq' : RdOK q (8 * n + 8 * n * ms.length) := by
       have e : 8 * n * (M :: ms).length = 8 * n + 8 * n * ms.length := by
-        simp only [List.length_cons, Nat.mul_add, Nat.mul_one]; omega
+        simp only [List.length_cons, Nat.mul_add, Nat.mul_one]; lia
       rwa [e] at hq
-    refine Lends.sepConj (gl_lends_tmajL (G4T.LocOf E M) (gl_rdOK_le hA' (by omega)) fun T hT =>
-      gl_rdOK_at (gl_rdOK_le hq' (by omega)) (hn M (by simp)) hT) ?_
+    refine Lends.sepConj (gl_lends_tmajL (G4T.LocOf E M) (gl_rdOK_le hA' (by lia)) fun T hT =>
+      gl_rdOK_at (gl_rdOK_le hq' (by lia)) (hn M (by simp)) hT) ?_
     exact gl_lends_msLc E _ _ n ms msw (gl_rdOK_shift hA') (gl_rdOK_shift hq') fun M' hM => hn M' (by simp [hM])
 
 theorem gl_lends_msWLc (E : ConLecheX86.Prove.Env.EnvImg) {A : BitVec 64} {n k : Nat} {ms : List TargetMajor}
@@ -1502,7 +1502,7 @@ theorem gl_lends_msWLc (E : ConLecheX86.Prove.Env.EnvImg) {A : BitVec 64} {n k :
     Lends (gl_msMadeL tas tbl (G4T.LocOf E) A (A + BitVec.ofNat 64 (64 * k)) n ms msw) (G4T.msROc E A ms) := by
   have hr := RdOK.of_wr hw
   subst hlen
-  exact gl_lends_msLc E A _ n ms msw (gl_rdOK_le hr (by omega)) (gl_rdOK_shift hr) hn
+  exact gl_lends_msLc E A _ n ms msw (gl_rdOK_le hr (by lia)) (gl_rdOK_shift hr) hn
 
 /-- **The chunks' CS words of an MS's classes, placed**: TMAJ `c`'s words `msw[c]` name a run `cw` of the chunks at
 their `TMAJ_CTORS`, the CS words of class `c`, placed by `Loc ms[c]`. -/
@@ -1516,7 +1516,7 @@ theorem gl_CsAt_cons {R : RO} {Loc : TargetMajor → BitVec 64 → List Handle �
     {ms : List TargetMajor} {tm : List (BitVec 64)} {msw : List (List (BitVec 64))}
     (h : gl_CsAt R Loc (M :: ms) (tm :: msw)) :
     (∃ cw, InRO R (tmCtors tm) cw ∧ CsRep M.ctors cw ∧ CsLps (Loc M) M.ctors cw) ∧ gl_CsAt R Loc ms msw :=
-  ⟨h 0 (by simp) (by simp), fun c h1 h2 => h (c + 1) (by simp; omega) (by simp; omega)⟩
+  ⟨h 0 (by simp) (by simp), fun c h1 h2 => h (c + 1) (by simp; lia) (by simp; lia)⟩
 
 omit [XHost] in
 theorem gl_frame5 (B W H1 H2 C N : SepProp) : B ∗ (W ∗ H1 ∗ H2 ∗ C ∗ N) = W ∗ H1 ∗ H2 ∗ (B ∗ C) ∗ N := by
@@ -1716,7 +1716,7 @@ theorem gl_roPlain_ccChunk (x : GenA) (hdr mw : List (BitVec 64)) (SA RC : BitVe
 omit [XHost] in
 theorem gl_flat_len : ∀ ihs : List (Nat × Nat), (ihs.flatMap fun q => [q.1, q.2]).length = 2 * ihs.length
   | [] => rfl
-  | q :: r => by rw [List.flatMap_cons, List.length_append, gl_flat_len r]; simp; omega
+  | q :: r => by rw [List.flatMap_cons, List.length_append, gl_flat_len r]; simp; lia
 
 omit [XHost] in
 theorem gl_ihWords_eq : ∀ ihs : List (Nat × Nat),
@@ -1741,7 +1741,7 @@ theorem gl_hs_ih (P : BitVec 64) (ihs : List (Nat × Nat)) :
   subst hv
   refine pure_intro ?_
   rw [hl] at hr
-  exact fun j hj => hr j (by omega)
+  exact fun j hj => hr j (by lia)
 
 theorem gl_Cp_minor {R : RO} {R32 : RO32} (hacc32 : ROAcc32 R32) : ∀ (sls : List ClassSlot) (Ps : List (BitVec 64)),
     (∀ j (hj : j < sls.length) (hj' : j < Ps.length), GPayload R32 sls[j] Ps[j]) →
@@ -1751,10 +1751,10 @@ theorem gl_Cp_minor {R : RO} {R32 : RO32} (hacc32 : ROAcc32 R32) : ∀ (sls : Li
   | .minor _ _ _ :: _, [], _ => by unfold G4T.ClassesCtors.minorPayloadsRO; exact gl_Cp_emp R R32
   | .motive _ :: sls, _ :: Ps, h => by
     unfold G4T.ClassesCtors.minorPayloadsRO
-    exact gl_Cp_minor hacc32 sls Ps fun j hj hj' => h (j + 1) (by simp; omega) (by simp; omega)
+    exact gl_Cp_minor hacc32 sls Ps fun j hj hj' => h (j + 1) (by simp; lia) (by simp; lia)
   | .minor c cn ihs :: sls, P :: Ps, h => by
     unfold G4T.ClassesCtors.minorPayloadsRO
-    refine gl_Cp_sep ?_ (gl_Cp_minor hacc32 sls Ps fun j hj hj' => h (j + 1) (by simp; omega) (by simp; omega))
+    refine gl_Cp_sep ?_ (gl_Cp_minor hacc32 sls Ps fun j hj hj' => h (j + 1) (by simp; lia) (by simp; lia))
     have hp : U32In R32 P (ihs.flatMap fun q => [q.1, q.2]) := h 0 (by simp) (by simp)
     exact entails_trans (gl_Cp_hs (R := R) hp hacc32) (sepConj_mono_right (gl_hs_ih P ihs))
 
@@ -1766,11 +1766,11 @@ theorem gl_InDom_minor {R : RO} {R32 : RO32} : ∀ (sls : List ClassSlot) (Ps : 
   | .minor _ _ _ :: _, [], _ => by unfold G4T.ClassesCtors.minorPayloadsRO; exact gl_InDom_emp R R32
   | .motive _ :: sls, _ :: Ps, h => by
     unfold G4T.ClassesCtors.minorPayloadsRO
-    exact gl_InDom_minor sls Ps fun j hj hj' => h (j + 1) (by simp; omega) (by simp; omega)
+    exact gl_InDom_minor sls Ps fun j hj hj' => h (j + 1) (by simp; lia) (by simp; lia)
   | .minor c cn ihs :: sls, P :: Ps, h => by
     unfold G4T.ClassesCtors.minorPayloadsRO
     refine gl_InDom_sep (gl_InDom_sep (gl_InDom_pure _ _ _) ?_)
-      (gl_InDom_minor sls Ps fun j hj hj' => h (j + 1) (by simp; omega) (by simp; omega))
+      (gl_InDom_minor sls Ps fun j hj hj' => h (j + 1) (by simp; lia) (by simp; lia))
     have hp : U32In R32 P (ihs.flatMap fun q => [q.1, q.2]) := h 0 (by simp) (by simp)
     obtain ⟨w, hw, hmap⟩ := hp
     have hfl := gl_flat_len ihs
@@ -1789,10 +1789,10 @@ theorem gl_InDom_rdCells {R : RO} {R32 : RO32} {o : BitVec 64} {rw : List (BitVe
   have hr := gl_InRange_of_InRO (R32 := R32) hin
   rw [hl] at hr
   unfold G4T.MinorSlot.RdCellsRO
-  refine gl_InDom_sep (gl_InDom_ro32 (gl_InRange_mono (by omega) hr)) (gl_InDom_sep
-    (gl_InDom_ro32 (gl_InRange_shift (d := 4) (gl_InRange_mono (by omega) hr))) (gl_InDom_sep
-    (gl_InDom_ro64 (gl_InRange_shift (d := 8) (gl_InRange_mono (by omega) hr)))
-    (gl_InDom_ro64 (gl_InRange_shift (d := 16) (gl_InRange_mono (by omega) hr)))))
+  refine gl_InDom_sep (gl_InDom_ro32 (gl_InRange_mono (by lia) hr)) (gl_InDom_sep
+    (gl_InDom_ro32 (gl_InRange_shift (d := 4) (gl_InRange_mono (by lia) hr))) (gl_InDom_sep
+    (gl_InDom_ro64 (gl_InRange_shift (d := 8) (gl_InRange_mono (by lia) hr)))
+    (gl_InDom_ro64 (gl_InRange_shift (d := 16) (gl_InRange_mono (by lia) hr)))))
 
 /-- **`xcells` gives the RD with its SLOT array** (r_mc's equation `gl_xc_rdro`, `RD_MS` merged back). -/
 theorem gl_xc_lend_rdro (nd : Nat) {x : GenA} {rw sw : List (BitVec 64)} (hin : InRO x.R x.wR rw)
@@ -1807,7 +1807,7 @@ theorem gl_xc_lend_rdro (nd : Nat) {x : GenA} {rw sw : List (BitVec 64)} (hin : 
   rw [hl] at hr
   conv => lhs; rw [gl_xc_rdro nd hin hl hs hc hsw hswl hf]
   exact sepConj_mono_right (gl_xc_back nd
-    (gl_InDom_ro64 (gl_InRange_shift (d := 24) (gl_InRange_mono (by omega) hr))))
+    (gl_InDom_ro64 (gl_InRange_shift (d := 24) (gl_InRange_mono (by lia) hr))))
 
 omit [XHost] in
 theorem gl_InDom_rdRO {x : GenA} {rw sw : List (BitVec 64)} (hin : InRO x.R x.wR rw)
@@ -1882,7 +1882,7 @@ theorem gl_W_cc_lend (nd : Nat) (made : K → IArgs T GA → G T → SepProp) {a
     (sepConj_mono_right (sepConj_mono_right h3)) ?_))
   unfold gl_ccChunk
   refine entails_trans (pure_intro (φ := RdOK a.a.wR 16 ∧ RdOK (W.rw.getD 1 0#64) (24 * a.a.rd.slots.length))
-    ⟨fun j hj => gl_rd_rd hin hacc j (by omega), W.swRd⟩) ?_
+    ⟨fun j hj => gl_rd_rd hin hacc j (by lia), W.swRd⟩) ?_
   exact Entails.of_eq (by ac_rfl)
 
 /-- **After [64]: the chunk merges back into `xcells`.** -/

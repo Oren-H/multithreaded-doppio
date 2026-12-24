@@ -89,9 +89,9 @@ theorem GaveUp.nums (h : GaveUp a E q ws w v W hF m0 mg) : (Wof a).toNat + Lof a
   have hb : (padOf a.work).toNat + 2097152 ≤ a.wlen := h.boot
   have hs : a.work.toNat + a.wlen ≤ 2 ^ 64 := h.slice
   have hL : Lof a = a.wlen - (padOf a.work).toNat := rfl
-  obtain ⟨e1, e2⟩ := ConLecheX86.Prove.F9.ClCheck.wbase_aligned a.work a.wlen hs (by omega)
+  obtain ⟨e1, e2⟩ := ConLecheX86.Prove.F9.ClCheck.wbase_aligned a.work a.wlen hs (by lia)
   have eW : (Wof a).toNat = (a.work + padOf a.work).toNat := rfl
-  refine ⟨by omega, h.el, by omega⟩
+  refine ⟨by lia, h.el, by lia⟩
 
 /-- **Outside the call's work region the two memories agree**: the first fold writes the region alone. -/
 theorem GaveUp.outside (h : GaveUp a E q ws w v W hF m0 mg) {x : BitVec 64} (hx : ¬ InRegion a.work a.wlen x) : mg[x]? = m0[x]? :=
@@ -162,11 +162,11 @@ theorem heads_beside {n sa sl sp sg u L : Nat} (h : Shrunk (headOffs n sa sl sp 
   have hin : ∀ p ∈ headOffs n sa sl sp sg, p.1 + p.2 ≤ 10267656192 := fun p hp => by
     obtain ⟨s, hs, e1, e2⟩ := h.mem p hp
     have := headMax_in s hs
-    omega
+    lia
   refine ⟨List.pairwise_append.mpr ⟨h.beside headMax_beside, List.pairwise_singleton _ _, fun p hp q hq => ?_⟩, fun p hp => ?_⟩
   · rw [List.mem_singleton.mp hq]; exact Or.inl (hin p hp)
   · rcases List.mem_append.mp hp with hp | hp
-    · have := hin p hp; omega
+    · have := hin p hp; lia
     · rw [List.mem_singleton.mp hp]; exact hu
 
 theorem anyAreas_pieces (S : BitVec 64) : ∀ l : List (Nat × Nat), pieces (offs S l) = anyAreas S l
@@ -219,7 +219,7 @@ theorem HeadPure.shrunk (hp : HeadPure a q ws mg) : Shrunk (headOffs (memoBytes 
   have p2 : 2 ^ (imgAt a q).tlam.lg ≤ 2 ^ 26 := Nat.pow_le_pow_right (by decide) hp.tlam.2
   have p3 : 2 ^ (imgAt a q).tpi.lg ≤ 2 ^ 26 := Nat.pow_le_pow_right (by decide) hp.tpi.2
   have p4 : 2 ^ (genAt a q).lg ≤ 2 ^ 26 := Nat.pow_le_pow_right (by decide) hp.tgen.2
-  exact headOffs_shrunk hp.memoLe (by omega) (by omega) (by omega) (by omega)
+  exact headOffs_shrunk hp.memoLe (by lia) (by lia) (by lia) (by lia)
 
 /-- The arena lies in the region. -/
 theorem HeadPure.arena (hp : HeadPure a q ws mg) (h : GaveUp a E q ws w v W hF m0 mg) : 10267656192 + 4 * (imgAt a q).us.length ≤ Lof a := by
@@ -232,7 +232,7 @@ theorem HeadPure.arena (hp : HeadPure a q ws mg) (h : GaveUp a E q ws w v W hF m
   have u := hp.units
   dsimp only at i
   rw [e1, e2, show 2 ^ ConLecheX86.F2.Model.Layout.EL_UNIT_SHIFT = 4 from rfl] at i
-  omega
+  lia
 
 theorem HeadPure.top (hp : HeadPure a q ws mg) : ConLecheX86.F2.Prove.F9.ClCheck.ELM.top a = Wof a + 2751463424#64 := by
   show Wof a + BitVec.ofNat 64 (mapOf a).stackHi = _
@@ -245,7 +245,7 @@ theorem HeadPure.base (hp : HeadPure a q ws mg) : ConLecheX86.F2.Prove.F9.ClChec
 /-- By the small map's places `HeadArgs.mem` is that. -/
 theorem headMem_eq (hp : HeadPure a q ws mg) (f : Found) {Rst : SepProp} :
     (headOf a q ws w v f Rst).mem = HeadMem (Wof a) f.vs ws v f.us f.sa f.sl f.sp f.sg (memoBytes (ws.getD 80 0#64)) := by
-  have et : ConLecheX86.F2.Prove.F9.ClCheck.ELM.top a - 40#64 = Wof a + 2751463384#64 := by rw [hp.top]; bv_omega
+  have et : ConLecheX86.F2.Prove.F9.ClCheck.ELM.top a - 40#64 = Wof a + 2751463384#64 := by rw [hp.top]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   show ((Wof a ↦₆₄* f.vs) ∗ ((Wof a + 57737216#64) ↦₆₄* ws) ∗ ((Wof a + 57741312#64) ↦₆₄ v) ∗ memRegion (ConLecheX86.F2.Prove.F9.ClCheck.ELM.top a - 40#64) 40 ∗
     (anyAreas (Wof a) restartAreas ∗ memRegion (ws.getD 115 0#64) (memoBytes (ws.getD 80 0#64)) ∗
       ((X86WP.Heap.pointsToWords32 (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) f.us) ∗ (ConLecheX86.Prove.Store.pointsToWords32 (imgAt a q).tapp.base f.sa) ∗
@@ -268,7 +268,7 @@ theorem giveUp_mem (h : GaveUp a E q ws w v W hF m0 mg) (hp : HeadPure a q ws mg
     exact in_off hS hins ⟨p, hp, hx⟩
   rw [pieces_heads] at h1
   replace h1 := Satisfies.mono (Entails.of_eq (sepConj_assoc _ _ _)) h1
-  have b1 : 4 * (imgAt a q).us.length ≤ 2 ^ 64 := by omega
+  have b1 : 4 * (imgAt a q).us.length ≤ 2 ^ 64 := by lia
   obtain ⟨l1, l2, l3, l4⟩ := hp.lens
   have p1 : 2 ^ (imgAt a q).tapp.lg ≤ 2 ^ 29 := Nat.pow_le_pow_right (by decide) hp.tapp.2
   have p2 : 2 ^ (imgAt a q).tlam.lg ≤ 2 ^ 26 := Nat.pow_le_pow_right (by decide) hp.tlam.2
@@ -278,11 +278,11 @@ theorem giveUp_mem (h : GaveUp a E q ws w v W hF m0 mg) (hp : HeadPure a q ws mg
   have h3 := sat_swap (owns_region _ _) (Owns.congr (owns_words64 (Wof a + 57737216#64) ws) fun x => by rw [h.len]) (sat_next h2) h.copy
   have h4 := sat_swap (owns_region _ _) (owns_word64 (Wof a + 57741312#64) v) (sat_next h3) h.flag
   have h5 := sat_next (sat_next (sat_next (sat_next h4)))
-  obtain ⟨sa, lsa, h6⟩ := sat_open (region_words32 _ (Wof a + 4294967296#64) (by omega)) h5
-  obtain ⟨sl, lsl, h7⟩ := sat_open (region_words32 _ (Wof a + 3221225472#64) (by omega)) (sat_next h6)
-  obtain ⟨sp, lsp, h8⟩ := sat_open (region_words32 _ (Wof a + 3489660928#64) (by omega)) (sat_next h7)
-  obtain ⟨sg, lsg, h9⟩ := sat_open (Restart.region_words _ (Wof a + 3758096384#64) (by omega)) (sat_next h8)
-  obtain ⟨us, lus, h10⟩ := sat_open (region_words32 _ (Wof a + 10267656192#64) (by omega)) (sat_rot h9)
+  obtain ⟨sa, lsa, h6⟩ := sat_open (region_words32 _ (Wof a + 4294967296#64) (by lia)) h5
+  obtain ⟨sl, lsl, h7⟩ := sat_open (region_words32 _ (Wof a + 3221225472#64) (by lia)) (sat_next h6)
+  obtain ⟨sp, lsp, h8⟩ := sat_open (region_words32 _ (Wof a + 3489660928#64) (by lia)) (sat_next h7)
+  obtain ⟨sg, lsg, h9⟩ := sat_open (Restart.region_words _ (Wof a + 3758096384#64) (by lia)) (sat_next h8)
+  obtain ⟨us, lus, h10⟩ := sat_open (region_words32 _ (Wof a + 10267656192#64) (by lia)) (sat_rot h9)
   refine ⟨⟨vs, us, sa, sl, sp, sg⟩, ⟨lvs, lus, lsa, lsl, lsp, lsg⟩, Satisfies.mono (Entails.of_eq ?_) h10⟩
   unfold HeadMem
   ac_rfl

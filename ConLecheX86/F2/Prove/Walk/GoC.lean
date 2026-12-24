@@ -28,7 +28,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Walk
 def kF (k : Nat) : Nat := if k < 2 ^ 16 then k else 0
 
 theorem kF_lt (k : Nat) : kF k < 2 ^ 16 := by
-  unfold kF; split <;> omega
+  unfold kF; split <;> lia
 
 theorem kF_of_lt {k : Nat} (h : k < 2 ^ 16) : kF k = k := if_pos h
 
@@ -43,7 +43,7 @@ theorem kF_inj {n k k' : Nat} (h : KOK n k) (h' : KOK n k') (he : kF k = kF k') 
   obtain ⟨h0, h1⟩ := h
   obtain ⟨h0', h1'⟩ := h'
   unfold kF at he
-  split at he <;> split at he <;> omega
+  split at he <;> split at he <;> lia
 
 def mkKey (e d k : Nat) : BitVec 64 := BitVec.ofNat 64 (e + d * 2 ^ 32 + kF k * 2 ^ 48)
 
@@ -180,7 +180,7 @@ omit [XHost] in
 theorem Shut.at {st : Store} {args : Array Handle} (h : Shut st args) {j d : Nat} {w : Handle} (hw : args[j]? = some w) : lbrCut st w d = true := by
   have := h j w hw
   simp only [lbrCut, Bool.and_eq_true, decide_eq_true_eq] at this ⊢
-  exact ⟨this.1, by omega⟩
+  exact ⟨this.1, by lia⟩
 
 def goMC (V : Tables2) (dm : Nat) (memo : Bool) (dd : Nat) : Contract (GoMArgs V) where
   pre x t := StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗ V.cells t.regs.r14.toBitVec x.vi ∗

@@ -22,7 +22,7 @@ theorem off_succ {ls : List (List UInt8)} {k : Nat} (hk : k < ls.length) :
   simp only [off]
   rw [List.take_add_one, List.getElem?_eq_getElem hk, Option.toList_some, enc_append]
   simp
-  omega
+  lia
 
 theorem off_full (ls : List (List UInt8)) : off ls ls.length = (enc ls).length := by
   simp [off]
@@ -34,7 +34,7 @@ private theorem enc_take_drop (ls : List (List UInt8)) (k : Nat) :
 private theorem off_le' (ls : List (List UInt8)) (k : Nat) : off ls k ≤ (enc ls).length := by
   unfold off
   rw [enc_take_drop ls k, List.length_append]
-  omega
+  lia
 
 /-- Line `k` and its LF end at or before the end of the lines. -/
 theorem off_lt {ls : List (List UInt8)} {k : Nat} (hk : k < ls.length) :
@@ -48,8 +48,8 @@ theorem off_le {ls : List (List UInt8)} {k : Nat} (hk : k ≤ ls.length) : off l
 theorem off_eq_full {ls : List (List UInt8)} {k : Nat} (hk : k ≤ ls.length) (h : off ls k = (enc ls).length) :
     k = ls.length := by
   rcases Nat.lt_or_ge k ls.length with hlt | hge
-  · have := off_lt hlt; omega
-  · omega
+  · have := off_lt hlt; lia
+  · lia
 
 /-- The cursor as a 64-bit address: at the end of the lines iff `k` is the line count (no wrap: the lines and
 their margin are below `2^64`). -/
@@ -62,7 +62,7 @@ theorem cursor_eq_iff {ls : List (List UInt8)} {L : List (BitVec 8)} (hLA : Line
   · intro h
     have h2 := (BitVec.add_right_inj base).mp h
     have h3 := congrArg BitVec.toNat h2
-    rw [BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at h3
+    rw [BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia), Nat.mod_eq_of_lt (by lia)] at h3
     exact off_eq_full hk h3
   · rintro rfl; rw [off_full]
 
@@ -107,7 +107,7 @@ private theorem lf_getU {ls : List (List UInt8)} {L : List (BitVec 8)} (hLA : Li
     (hk : k < ls.length) : (bytesU (L.drop (off ls k)))[ls[k].length]? = some 10 := by
   have h : ((bytesU (L.drop (off ls k))).take (ls[k].length + 1))[ls[k].length]? =
       (ls[k] ++ [10])[ls[k].length]? := by rw [drop_off hLA hk]
-  rw [List.getElem?_take_of_lt (by omega)] at h
+  rw [List.getElem?_take_of_lt (by lia)] at h
   rw [h]
   simp
 
@@ -138,8 +138,8 @@ theorem lineAt_off {ls : List (List UInt8)} {L : List (BitVec 8)} (hLA : LinesAt
   have hlt := off_lt hk
   have ⟨_, _, hE, hL⟩ := hLA
   refine ⟨⟨ls[k].length, lf_get hLA hk, ?_⟩, ?_⟩
-  · simp; omega
-  · simp; omega
+  · simp; lia
+  · simp; lia
 
 /-- `pf_nat`'s line invariant inside line `k`, at `j` bytes from its start (`j` at most its length). -/
 theorem lineInv_in {ls : List (List UInt8)} {L : List (BitVec 8)} (hLA : LinesAt ls L) {k j : Nat}
@@ -149,17 +149,17 @@ theorem lineInv_in {ls : List (List UInt8)} {L : List (BitVec 8)} (hLA : LinesAt
   have h := lf_get hLA hk
   rw [List.getElem?_drop] at h
   refine ⟨⟨ls[k].length - j, ?_, ?_⟩, ?_⟩
-  · rw [List.getElem?_drop, show off ls k + j + (ls[k].length - j) = off ls k + ls[k].length by omega]
+  · rw [List.getElem?_drop, show off ls k + j + (ls[k].length - j) = off ls k + ls[k].length by lia]
     exact h
-  · simp; omega
-  · simp; omega
+  · simp; lia
+  · simp; lia
 
 /-- A read of up to 64 bytes from at most `ls[k].length` bytes after the cursor stays inside `L`. -/
 theorem in_bytes {ls : List (List UInt8)} {L : List (BitVec 8)} (hLA : LinesAt ls L) {k j n : Nat}
     (hk : k < ls.length) (hj : j ≤ ls[k].length) (hn : n ≤ 64) : off ls k + j + n ≤ L.length := by
   have hlt := off_lt hk
   have ⟨_, _, hE, hL⟩ := hLA
-  omega
+  lia
 
 /-- A prefix without LF read at the cursor lies inside line `k`. -/
 theorem prefix_le {ls : List (List UInt8)} {L : List (BitVec 8)} (hLA : LinesAt ls L) {k : Nat}
@@ -227,7 +227,7 @@ theorem wob_low32 {bs : List (BitVec 8)} (hb : bs.length = 8) :
   simp only [Width.bits, BitVec.ofInt_natCast]
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! ## The lend of the lines, split at an offset -/
 
@@ -243,14 +243,14 @@ theorem nat_text {L : List (BitVec 8)} {n v : Nat} (hn : n ≤ L.length) (hno : 
     (hp : ConLeche.Json.parseNumber (line L) = some ((v : Int), (line L).drop n)) :
     ConLeche.Json.NumberText (bytesU (L.take n)) (v : Int) := by
   obtain ⟨s, hs, hT, _⟩ := ConLeche.Json.parseNumber_sound hp
-  have hne : ∀ j (hj : j < n), L[j]'(by omega) ≠ 0x0A#8 := by
+  have hne : ∀ j (hj : j < n), L[j]'(by lia) ≠ 0x0A#8 := by
     intro j hj he
     apply hno
-    have e : (L.take n)[j]'(by simp; omega) = L[j] := List.getElem_take
+    have e : (L.take n)[j]'(by simp; lia) = L[j] := List.getElem_take
     rw [← he, ← e]
     exact List.getElem_mem _
   have hline := line_drop hn hne
-  have hlen : (bytesU (L.take n)).length = n := by rw [bytesU_length, List.length_take]; omega
+  have hlen : (bytesU (L.take n)).length = n := by rw [bytesU_length, List.length_take]; lia
   have htake : (line L).take n = bytesU (L.take n) := by
     rw [hline, List.take_left' hlen]
   have hs' : (line L).take n = s := List.append_cancel_right ((List.take_append_drop n (line L)).trans hs)

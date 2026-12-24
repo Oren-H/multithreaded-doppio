@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Compose.FrPost.HEPay
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.F10.HoistRoomC16
 import ConLecheX86.F2.Compose.PinsF2M
 import ConLecheX86.F2.Compose.FrPost.HpostTAt

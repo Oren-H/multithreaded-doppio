@@ -90,7 +90,7 @@ include hK in
 theorem headOpen_lam {fe : EnvV} {num : Handle → Nat} {d : Nat} : ∀ (n : Nat) {b : Handle} {ts vs : List Handle} {σ σ' : RState} {q : Handle},
     (ts = [] → 1 ≤ n ∧ ∃ ty body, σ.store.viewE? b = some (.lam ty body)) → StOK σ.store → LamZ σ.store R → headOpenHF2 fe num k d R n b ts vs σ = .ok (q, σ') →
     StOK σ'.store ∧ LamZ σ'.store q
-  | 0, b, ts, vs, σ, σ', q, h0, hok, hR, hr => headBody_lam hK (fun e => absurd (h0 e).1 (by omega)) hok hR hr
+  | 0, b, ts, vs, σ, σ', q, h0, hok, hR, hr => headBody_lam hK (fun e => absurd (h0 e).1 (by lia)) hok hR hr
   | n + 1, b, ts, vs, σ, σ', q, h0, hok, hR, hr => by
     rw [headOpen_succ] at hr
     have h2 := hr
@@ -148,7 +148,7 @@ theorem wmHead_lam {fe : EnvV} {num : Handle → Nat} {p : Handle} {d nk : Nat} 
       simp only [hv] at h6
       split at h6
       · rename_i hq
-        have h7 := headOpen_lam hK (min nk 4) (fun _ => ⟨by omega, ty, b, hv⟩) k1.1 ⟨⟨ty, b, hv⟩, hq.1⟩ h6
+        have h7 := headOpen_lam hK (min nk 4) (fun _ => ⟨by lia, ty, b, hv⟩) k1.1 ⟨⟨ty, b, hv⟩, hq.1⟩ h6
         exact ⟨h7.2.1, h7.2.2⟩
       · exact (no h6).elim
     | _ => simp only [hv] at h6; exact (no h6).elim

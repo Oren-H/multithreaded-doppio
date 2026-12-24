@@ -104,10 +104,10 @@ theorem hi32_mul8 (w : BitVec 64) :
     BitVec.setWidth 64 (BitVec.setWidth 32 (w >>> 32)) * 8#64 = BitVec.ofNat 64 (8 * (w.toNat / 2 ^ 32)) := by
   apply BitVec.eq_of_toNat_eq
   have := w.isLt
-  have h1 : w.toNat / 2 ^ 32 < 2 ^ 32 := by omega
+  have h1 : w.toNat / 2 ^ 32 < 2 ^ 32 := by lia
   rw [BitVec.toNat_mul, BitVec.toNat_setWidth, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight,
     Nat.shiftRight_eq_div_pow, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! The definition wrapper's registers: the hint byte, c0's low half, the value, the height. -/
 
@@ -115,7 +115,7 @@ omit [XHost] in
 theorem byte1_toNat (w : BitVec 64) :
     (BitVec.setWidth 32 (BitVec.setWidth 8 (w >>> 8))).toNat = w.toNat / 256 % 256 := by
   rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 omit [XHost] in
 theorem defn_rdx (w : BitVec 64) :
@@ -123,16 +123,16 @@ theorem defn_rdx (w : BitVec 64) :
       2 + 256 * (w.toNat / 256 % 256) := by
   have hb := byte1_toNat w
   rw [BitVec.toNat_setWidth, BitVec.toNat_or, BitVec.toNat_shiftLeft, hb, Nat.shiftLeft_eq]
-  have h1 : w.toNat / 256 % 256 * 2 ^ 8 % 2 ^ 32 = w.toNat / 256 % 256 * 2 ^ 8 := Nat.mod_eq_of_lt (by omega)
+  have h1 : w.toNat / 256 % 256 * 2 ^ 8 % 2 ^ 32 = w.toNat / 256 % 256 * 2 ^ 8 := Nat.mod_eq_of_lt (by lia)
   rw [h1, show (2#32).toNat = 2 from rfl, mul_two_pow_lor _ (show 2 < 2 ^ 8 by decide)]
-  omega
+  lia
 
 omit [XHost] in
 theorem defn_r8 (w : BitVec 64) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (w >>> 32))).toNat % 2 ^ 32 = w.toNat / 2 ^ 32 := by
   have := w.isLt
   rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 omit [XHost] in
 theorem defn_r9 (w v : BitVec 64) :

@@ -85,7 +85,7 @@ theorem frontAtQ_first {X1 : XHost} (hX1 : FoldHostOK X1 code ro k0 k1 a) (hok :
     unfold firstQ
     rw [hback]
     have hl : fl ≤ (@viewImg X1 a q.g0).img.us.length := Nat.le_trans hr.floor (by rw [hI.top, hI.arena.len]; exact hI.wf2.top_le)
-    exact ⟨h1, h2, h5, h4, fun ⟨j, hj, e⟩ => absurd ⟨j, by omega, e⟩ h3⟩
+    exact ⟨h1, h2, h5, h4, fun ⟨j, hj, e⟩ => absurd ⟨j, by lia, e⟩ h3⟩
   have hfr := freeQ_placed hok hS (hP hE) hQ
   have hQf : ∀ j, 4 * fl ≤ j → j < 4 * (@viewImg X1 a q.g0).img.us.length → @firstQ X1 a q fl old (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a + BitVec.ofNat 64 j).toNat := fun j h1 h2 => by
     unfold firstQ
@@ -94,7 +94,7 @@ theorem frontAtQ_first {X1 : XHost} (hX1 : FoldHostOK X1 code ro k0 k1 a) (hok :
     refine ⟨n1, n2, n3, n4, fun ⟨i, hi, e⟩ => ?_⟩
     have e2 := congrArg BitVec.toNat (BitVec.add_right_inj (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) |>.mp e)
     simp only [BitVec.toNat_ofNat] at e2
-    omega
+    lia
   have hQk : ∀ x, KeptByte (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) old x → @firstQ X1 a q fl old x.toNat := fun x hx => by
     unfold firstQ
     rw [hback]
@@ -102,7 +102,7 @@ theorem frontAtQ_first {X1 : XHost} (hX1 : FoldHostOK X1 code ro k0 k1 a) (hok :
       obtain ⟨g, v, hv, p, hp, j, hj, e⟩ := hx
       have h1 := @ConLecheX86.Prove.Store.keptOf_units X1 v p hp
       have h2 := hr.inside g v hv
-      exact ⟨_, by omega, e⟩
+      exact ⟨_, by lia, e⟩
     obtain ⟨n1, n2, n3, n4⟩ := hA x hin
     exact ⟨n1, n2, n3, n4, fun _ => hx⟩
   have hX2 : FoldHostQ (X1.narrow (@firstW X1 a q fl old)) (@firstQ X1 a q fl old) code ro k0 k1 a :=

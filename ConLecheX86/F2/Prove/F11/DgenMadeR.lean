@@ -158,7 +158,7 @@ theorem tmaj_toR (A B : BitVec 64) (M M0 : TargetMajor) (tm0 : List (BitVec 64))
   have hle : M.nfs.length ≤ tbl.length := by
     have := hsub.length_le
     simp only [List.length_zip] at this
-    omega
+    lia
   have h3 : tmDs tm = tmDs tm0 := hk.2.1 3 (by decide) (by decide)
   have h4 : tmCtors tm = tmCtors tm0 := hk.2.1 4 (by decide) (by decide)
   have h6 : tmPfvs tm = tmPfvs tm0 := hk.2.1 6 (by decide) (by decide)
@@ -193,7 +193,7 @@ theorem msMade_toR (tas : List (BitVec 64)) (tbl : List NestCtorNf) (n : Nat) :
     have hl' : v.length = ms.length := by simpa using hl
     have hk' : ∀ i (h1 : i < v.length) (h2 : i < ms.length), v[i] = { ms[i] with nfs := v[i].nfs } := by
       intro i h1 h2
-      exact hk (i + 1) (by simp only [List.length_cons]; omega) (by simp only [List.length_cons]; omega)
+      exact hk (i + 1) (by simp only [List.length_cons]; lia) (by simp only [List.length_cons]; lia)
     show (TmajMade A M tm0 q n tas tbl ∗ msMade tas tbl (A + 64#64) (q + BitVec.ofNat 64 (8 * n)) n v msw) ∗
         ((TmajROw B M0 tm0 ∗ msROw (B + 64#64) ms msw) ∗ nfsCellsRO tas tbl) ⊢
       ⌜∀ M' ∈ M :: v, M'.nfs.length ≤ tbl.length⌝ ∗

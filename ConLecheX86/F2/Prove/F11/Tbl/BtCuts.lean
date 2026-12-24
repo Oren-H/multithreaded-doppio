@@ -69,7 +69,7 @@ theorem ro_acc [XHost] {R : RO} {a : BitVec 64} {rec : List (BitVec 64)} (hacc :
   | nil => cases hc
   | cons c' R ih =>
     rcases List.mem_cons.mp hc with rfl | hc
-    · exact hacc.1.sub _ _ (by omega)
+    · exact hacc.1.sub _ _ (by lia)
     · exact ih hacc.2 hc
 
 /-- Opening the existential and the pure fact at the head of a memory assertion. -/

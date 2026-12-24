@@ -123,7 +123,7 @@ theorem view_eq {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V} (hR0 : EnvRep x.
     intro k c hc
     obtain ⟨o, ho, ho6⟩ := const_off hR0 hc
     refine ⟨o, ho, ho6, ?_⟩
-    rw [hinv.view_below k o ho (by omega), hc]
+    rw [hinv.view_below k o ho (by lia), hc]
     rfl
   have hc' : gh.V.consts = (x.fe.base.mapH gh.rho).consts := by
     apply Array.ext_getElem?
@@ -137,7 +137,7 @@ theorem view_eq {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V} (hR0 : EnvRep x.
       rfl
     | none =>
       have hk : x.fe.base.consts.size ≤ k := Array.getElem?_eq_none_iff.mp hc
-      exact (Array.getElem?_eq_none_iff.mpr (by omega) : gh.V.consts[k]? = none)
+      exact (Array.getElem?_eq_none_iff.mpr (by lia) : gh.V.consts[k]? = none)
   have ht' : gh.V.tables = (x.fe.base.mapH gh.rho).tables := by
     apply Array.ext'
     have h1 : gh.V.tables.toList = (List.range gh.V.consts.size).filterMap
@@ -159,7 +159,7 @@ theorem view_eq {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V} (hR0 : EnvRep x.
     simp only [tableOfK, hg, hog, hc, ho]
     rw [hkind, h5]
     by_cases hcond : kindOf x.e.ews o = 4 ∧ c5Of x.e.ews o ≠ 0
-    · have hT := (hinv.tab_below k c o hc ho (by omega) hcond.1 hcond.2).2.2
+    · have hT := (hinv.tab_below k c o hc ho (by lia) hcond.1 hcond.2).2.2
       rw [h5] at hT
       simp only [if_pos hcond, Option.map_some]
       exact congrArg some hT
@@ -181,9 +181,9 @@ theorem done_key {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V}
     · obtain ⟨k, hk⟩ := List.mem_iff_getElem?.mp hcm
       rw [Array.getElem?_toList] at hk
       obtain ⟨o, ho, ho6⟩ := const_off hR0 hk
-      exact hinv.renamed_below k c o hk ho (by omega) r hrc
+      exact hinv.renamed_below k c o hk ho (by lia) r hrc
     · obtain ⟨k, c, o, hc, ho, ho6, h4, h5, rfl⟩ := table_of_mem hR0 htm
-      exact hinv.tab_ren k c o hc ho (Or.inl (by omega)) h4 h5 r hrt
+      exact hinv.tab_ren k c o hc ho (Or.inl (by lia)) h4 h5 r hrt
   have hsplit : ∀ h, promoteRoots x.fe.base.consts.toList x.fe.base.tables.toList h →
       x.sb ≤ h ∨ h < x.P := by
     intro h hr
@@ -442,11 +442,11 @@ theorem done_region_of_D3 {V : Tables2}
   have hB : ∀ (i : BitVec 64), gh.st.top ≤ i.toNat → i.toNat < x.pl → WrOK (t.regs.r15.toBitVec + i * 4#64) 4 := fun i h1 h2 => by
     have hf : x.img.fl ≤ gh.st.top := by
       have := hinv.imgok.floor; rw [hinv.img_top, hinv.grow.keep.1] at this; exact this
-    exact wr_less (hsa.wr.unit (i := i) rfl (Nat.le_trans hf h1) (by omega) hxc) (by omega)
+    exact wr_less (hsa.wr.unit (i := i) rfl (Nat.le_trans hf h1) (by lia) hxc) (by lia)
   have htl := hinv.in_zone
   have htn : (BitVec.ofNat 64 gh.img.top).toNat = gh.st.top := by
-    rw [hinv.img_top, BitVec.toNat_ofNat]; omega
-  have hpn : (BitVec.ofNat 64 x.pl).toNat = x.pl := by rw [BitVec.toNat_ofNat]; omega
+    rw [hinv.img_top, BitVec.toNat_ofNat]; lia
+  have hpn : (BitVec.ofNat 64 x.pl).toNat = x.pl := by rw [BitVec.toNat_ofNat]; lia
   have e14 : t.regs.r14.toBitVec = s.regs.r14.toBitVec := by rw [h14]
   have ersp : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 40#64 := by
     rw [hsp]; simp only [frame, BitVec.sub_add_cancel]
@@ -454,10 +454,10 @@ theorem done_region_of_D3 {V : Tables2}
     rw [hsp]; rfl
   have hSw : WrOK s.regs.r14.toBitVec 4096 := by rw [← e14]; exact hsa.1
   have hSr : RdOK s.regs.r14.toBitVec 4096 := RdOK.of_wr hSw
-  have hat : StackAt 40 t.regs.rsp.toBitVec := hSA.guard (by omega)
+  have hat : StackAt 40 t.regs.rsp.toBitVec := hSA.guard (by lia)
   have hKw : WrOK s.regs.rsp.toBitVec 48 := by rw [← hsp40]; exact hat.2
   have hKr : RdOK s.regs.rsp.toBitVec 48 := RdOK.of_wr hKw
-  have hlo40 : x.lo.toNat + 40 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have hlo40 : x.lo.toNat + 40 ≤ t.regs.rsp.toBitVec.toNat := by lia
   have e15 : t.regs.r15.toBitVec = s.regs.r15.toBitVec := by rw [h15]
   rw [e15] at hB
   simp only [Core, Saved, StoreCells2, EnvCells, PromoTopCell, ZoneCells, ScanCell, O_ENV_SCAN,
@@ -484,9 +484,9 @@ theorem done_region_of_D3 {V : Tables2}
       rw [hulen]; exact of_decide_eq_true h1
     have hidx : T.toNat < gh.img.us.length := by rw [htn]; exact hlt
     have htn1 : (T + 1#64).toNat = gh.st.top + 1 := by
-      rw [BitVec.toNat_add, htn]; simp only [BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_add, htn]; simp only [BitVec.toNat_ofNat]; lia
     have hlen1 : (gh.img.us.set T.toNat 0#32).length = gh.img.us.length := List.length_set ..
-    have hw0 := hB T (by omega) (by omega)
+    have hw0 := hB T (by lia) (by lia)
     xrun hk
     ·
       have hlt1 : gh.st.top + 1 < gh.img.us.length := by
@@ -494,17 +494,17 @@ theorem done_region_of_D3 {V : Tables2}
         have h1 := hroom
         rw [BitVec.ult_eq_decide, htn1, hpn] at h1
         rw [hulen]; exact of_decide_eq_true h1
-      have hw1 := hB (T + 1#64) (by omega) (by omega)
+      have hw1 := hB (T + 1#64) (by lia) (by lia)
       have hidx1 : (T + 1#64).toNat < (gh.img.us.set T.toNat 0#32).length := by rw [htn1, hlen1]; exact hlt1
       xrun hk
       xend
       refine fin ((gh.img.us.set T.toNat 0#32).set (T + 1#64).toNat 0#32) _ _ (by rw [List.length_set, List.length_set]) (fun j hj => ?_)
         ⟨fun _ => ?_, fun _ => ?_⟩ rfl ?_ ?_ ?_ hkept ?_
-      · rw [htn, htn1, List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), List.getElem?_set_ne (by omega),
+      · rw [htn, htn1, List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia), List.getElem?_set_ne (by lia),
           ← List.getD_eq_getElem?_getD]
-      · rw [htn, htn1, List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), List.getElem?_set_self hlt]; rfl
+      · rw [htn, htn1, List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia), List.getElem?_set_self hlt]; rfl
       · rw [htn1, List.getD_eq_getElem?_getD, List.getElem?_set_self (by rw [hlen1]; exact hlt1)]; rfl
-      · xnormt; rw [ersp]; bv_omega
+      · xnormt; rw [ersp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       · xnormt; exact hdf
       · exact ⟨rfl, rfl, rfl, rfl, by xnormt; exact h14, by xnormt; exact h15⟩
       · simp only [PostCells]
@@ -523,9 +523,9 @@ theorem done_region_of_D3 {V : Tables2}
       xend
       refine fin (gh.img.us.set T.toNat 0#32) _ _ (List.length_set ..) (fun j hj => ?_)
         ⟨fun _ => ?_, fun h => absurd h hge1⟩ rfl ?_ ?_ ?_ hkept ?_
-      · rw [htn, List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), ← List.getD_eq_getElem?_getD]
+      · rw [htn, List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia), ← List.getD_eq_getElem?_getD]
       · rw [htn, List.getD_eq_getElem?_getD, List.getElem?_set_self hlt]; rfl
-      · xnormt; rw [ersp]; bv_omega
+      · xnormt; rw [ersp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       · xnormt; exact hdf
       · exact ⟨rfl, rfl, rfl, rfl, by xnormt; exact h14, by xnormt; exact h15⟩
       · simp only [PostCells]
@@ -543,7 +543,7 @@ theorem done_region_of_D3 {V : Tables2}
       rw [h1] at hfull; cases hfull
     xend
     refine fin gh.img.us _ _ rfl (fun _ _ => rfl) ⟨fun h => absurd h hge, fun h => absurd (Nat.lt_of_succ_lt h) hge⟩ rfl ?_ ?_ ?_ hkept ?_
-    · xnormt; rw [ersp]; bv_omega
+    · xnormt; rw [ersp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     · xnormt; exact hdf
     · exact ⟨rfl, rfl, rfl, rfl, by xnormt; exact h14, by xnormt; exact h15⟩
     · simp only [PostCells]

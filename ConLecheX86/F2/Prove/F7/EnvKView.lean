@@ -54,7 +54,7 @@ theorem NameFlagsOK.of_words {st st' : Store} {wk : Wk} {ws ws' : List (BitVec 3
 theorem w2_storeStep {st st' : Store} {img img' : StoreImg2} (hok : StoreImgOK2 st img) (hs : StoreStep2 st st' img img')
     {n : Handle} {v : NodeN} (hn : st.node? n = some (.n v)) : u64At img'.us (n + 4) = u64At img.us (n + 4) := by
   have hlt := ConLecheX86.F2.Prove.Env.name_word_lt_top2 hok.wf2 hn
-  exact ConLecheX86.Prove.Store.u64At_congr (fun m hm => hs.1.old m (by rw [hok.top]; simp only [Handle] at *; omega))
+  exact ConLecheX86.Prove.Store.u64At_congr (fun m hm => hs.1.old m (by rw [hok.top]; simp only [Handle] at *; lia))
 
 /-- A name node a store step makes has word 2 = 0. -/
 theorem w2_new_storeStep {st st' : Store} {img img' : StoreImg2} (hs : StoreStep2 st st' img img')
@@ -100,7 +100,7 @@ theorem NameFlagsX.of_words {st st' : Store} {fe : EnvV} {ws ws' : List (BitVec 
     have hz : ((0 : BitVec 64) >>> 32).toNat = 0 := by rw [BitVec.toNat_ushiftRight]; rfl
     rw [h0, hz]
     simp only [reduceCtorEq, false_iff, Nat.zero_mod]
-    all_goals omega
+    all_goals lia
   | some w =>
     have hw' := ConLecheX86.Prove.Env.node_ext hx hs
     rw [hn] at hw'
@@ -153,7 +153,7 @@ theorem _root_.ConLecheX86.F2.Prove.Store.DeclWordOK.of_words {st st' : Store} {
       cases hz : st.declOf g with
       | zero => rfl
       | succ m =>
-        obtain ⟨u, hu⟩ := hdn g (by omega)
+        obtain ⟨u, hu⟩ := hdn g (by lia)
         rw [hs] at hu; cases hu
     rw [hd0]
     simp

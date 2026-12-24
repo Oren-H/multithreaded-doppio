@@ -11,7 +11,7 @@ open ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Iota
 theorem segU32_append_left (A B : List (BitVec 64)) (j : Nat) (hj : j < 2 * A.length) :
     segU32 (A ++ B) j = segU32 A j := by
   unfold segU32
-  have h : j / 2 < A.length := by omega
+  have h : j / 2 < A.length := by lia
   have hg : (A ++ B).getD (j / 2) 0#64 = A.getD (j / 2) 0#64 := by
     first
       | rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_append_left h]
@@ -27,10 +27,10 @@ theorem segList_mid (rt : BitVec 64) (A W B : List (BitVec 64)) (hs : List Nat)
     (hWlen : 4 * hs.length ≤ 8 * W.length)
     (hW : ∀ i (hi : i < hs.length), segU32 W i = hs[i]) :
     SegList rt (A ++ W ++ B) (rt.toNat + 8 * A.length) hs := by
-  refine ⟨fun _ => ⟨by omega, by omega, ?_⟩, fun j hj => ?_⟩
-  · simp only [List.length_append]; omega
-  · rw [show (rt.toNat + 8 * A.length - rt.toNat) / 4 + j = 2 * A.length + j by omega, List.append_assoc,
-      segU32_append, segU32_append_left W B j (by omega)]
+  refine ⟨fun _ => ⟨by lia, by lia, ?_⟩, fun j hj => ?_⟩
+  · simp only [List.length_append]; lia
+  · rw [show (rt.toNat + 8 * A.length - rt.toNat) / 4 + j = 2 * A.length + j by lia, List.append_assoc,
+      segU32_append, segU32_append_left W B j (by lia)]
     exact hW j hj
 
 end ConLecheX86.Prove.F11.Iota.PartsOf

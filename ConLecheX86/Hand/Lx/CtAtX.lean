@@ -40,7 +40,7 @@ theorem lxName_of_find {V : Tables2} {x : LXArgs V} {st : Store} {img : StoreImg
   obtain ⟨w, hw⟩ := hn
   have hp := name_pos_nat hok hw
   refine ⟨fun h => ?_, c.cv.lps, ?_, hle, by rw [hks]⟩
-  · rw [h] at hr; simp at hr; omega
+  · rw [h] at hr; simp at hr; lia
   · have ho : env.ovl = [] := List.length_eq_zero_iff.mp (hrep.ovl_len.trans h0)
     unfold EnvV.findV at hf
     rw [ho] at hf
@@ -93,7 +93,7 @@ theorem ctyHeld_some {us : List (BitVec 32)} {k : Nat} (h : 1 < ctyRead us k) : 
 omit [XHost] in
 /-- Nothing kept: the word is 0 or the mark. -/
 theorem ctyHeld_eq_zero {us : List (BitVec 32)} {k : Nat} : ctyHeld us k = 0 ↔ ctyRead us k ≤ 1 := by
-  unfold ctyHeld; split <;> omega
+  unfold ctyHeld; split <;> lia
 
 /-- **`const_ty_at`** with LX: the low half without the mark, any record, its type. -/
 def ctyAtCX (V : Tables2) : Contract (CtArgsX V) := ctAtCX V 0 ctyHeld (fun c => some c.cv.type)
@@ -144,7 +144,7 @@ theorem ct_retX {V : Tables2} {o : Nat} {read : List (BitVec 32) → Nat → Nat
         (LxCells t.regs.r14.toBitVec x.lxb lxws' ∗ R))) :
     (ctAtCX V o read pick).Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [BitVec.sub_zero, memRegion_zero, emp_sepConj]
   refine Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _) ?_) hm
   rw [← sepConj_assoc]
@@ -299,10 +299,10 @@ theorem crec_splitX {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} {c : 
         (e.rb ↦₆₄* e.rws), ?_, hrd, hc, hrep.et_le, hrep.eb_geom.1, hrep.eb_geom.2, RdOK.of_wr hacc.1, ?_,
         fun _ _ => ⟨rfl, rfl, rfl⟩⟩
     · rw [hra]; congr 1; apply BitVec.eq_of_toNat_eq
-      simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+      simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
     · apply SepProp.Entails.antisymm <;> (simp only [EnvCells]; xent)
   · have hrws : e.rws ≠ [] := by
-      intro h0; have := hc.1; have := hrep.rt_le; rw [h0] at this; simp at this; omega
+      intro h0; have := hc.1; have := hrep.rt_le; rw [h0] at this; simp at this; lia
     refine ⟨e.rb, e.rws, e.rt, o,
       ((S + 1248#64) ↦₆₄ e.eb) ∗ ((S + 1256#64) ↦₆₄ (e.eb + BitVec.ofNat 64 (8 * e.et))) ∗
         ((S + 1264#64) ↦₆₄ (e.eb + BitVec.ofNat 64 (8 * e.ews.length))) ∗
@@ -311,15 +311,15 @@ theorem crec_splitX {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} {c : 
         (e.mb ↦₆₄* e.mws), ?_, hrd, hc, hrep.rt_le, hrep.rb_geom.1, (Nat.le_of_lt hrep.rb_geom.2),
         RdOK.of_wr hacc.2.2.2, ?_, fun he hne => absurd (hrd.symm.trans he) (Ne.symm (hne hrws))⟩
     · rw [hra]; congr 1; apply BitVec.eq_of_toNat_eq
-      simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+      simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
     · apply SepProp.Entails.antisymm <;> (simp only [EnvCells]; xent)
 
 /-- The u32 cell before a list's first element is its count. -/
 theorem u32Of_count (ws : List (BitVec 64)) (p : Nat) :
     u32Of ws (2 * p + 1 - 1) = ConLecheX86.Prove.Env.u32At ws p 0 := by
   unfold u32Of ConLecheX86.Prove.Env.u32At Store.fld
-  rw [show 2 * p + 1 - 1 = 2 * p by omega, show 2 * p / 2 = p + 0 / 2 by omega,
-    show 2 * p % 2 = 0 % 2 by omega]
+  rw [show 2 * p + 1 - 1 = 2 * p by lia, show 2 * p / 2 = p + 0 / 2 by lia,
+    show 2 * p % 2 = 0 % 2 by lia]
   rfl
 
 /-- A word list as its first `l` words and the rest. -/
@@ -334,7 +334,7 @@ theorem ct_words_append : ∀ (a : BitVec 64) (xs ys : List (BitVec 64)),
     congr 3
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat, List.length_cons]
-    omega
+    lia
 
 /-- The words split at `l`. -/
 theorem ct_words_split (a : BitVec 64) (ws : List (BitVec 64)) (l : Nat) (hl : l ≤ ws.length) :

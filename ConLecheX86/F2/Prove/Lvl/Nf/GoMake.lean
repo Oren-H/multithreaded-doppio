@@ -17,22 +17,22 @@ variable [XHost]
 theorem area_split {x : GoA} {d : Nat} {lo : BitVec 64} {t : MachineData} (hE : Env x d lo t) : memRegion lo (t.regs.rsp.toBitVec.toNat - lo.toNat) =
     memRegion lo ((bas t).toNat - lo.toNat) ∗ (memRegion (bas t) 64 ∗ memRegion (bas t + 64#64) 8) := by
   obtain ⟨h1, h2, h3⟩ := hE.bas
-  rw [← h1, show (bas t).toNat + 72 - lo.toNat = ((bas t).toNat - lo.toNat) + 72 by omega, memRegion_split lo _ 72 (by have := t.regs.rsp.toBitVec.isLt; omega)]
+  rw [← h1, show (bas t).toNat + 72 - lo.toNat = ((bas t).toNat - lo.toNat) + 72 by lia, memRegion_split lo _ 72 (by have := t.regs.rsp.toBitVec.isLt; lia)]
   have e2 : lo + BitVec.ofNat 64 ((bas t).toNat - lo.toNat) = bas t := by
     apply BitVec.eq_of_toNat_eq
     have := (bas t).isLt
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   rw [e2, show (72 : Nat) = 64 + 8 from rfl, memRegion_split (bas t) 64 8 (by decide)]
 
 /-- Where the stack stands for a call out of the body. -/
 theorem Env.under {x : GoA} {d : Nat} {lo : BitVec 64} {t : MachineData} (h : Env x d lo t) : StackArea lo (Nf.bas t - 8#64) := by
   have h1 := h.room
-  rw [show Nf.bas t - 8#64 = t.regs.rsp.toBitVec - BitVec.ofNat 64 80 by unfold Nf.bas; bv_omega]
-  exact h.area.below (by omega)
+  rw [show Nf.bas t - 8#64 = t.regs.rsp.toBitVec - BitVec.ofNat 64 80 by unfold Nf.bas; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+  exact h.area.below (by lia)
 
 theorem Env.pool {x : GoA} {d : Nat} {lo : BitVec 64} {t : MachineData} (h : Env x d lo t) : 0 < (x.F + 33096#64).toNat ∧ (x.F + 33096#64).toNat + 208000 < 2 ^ 64 := by
   have := h.fr.top
-  rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
 
 seal At
 
@@ -59,17 +59,17 @@ theorem r_make (hgo : (goAt d).Meets (Kraken.Labels.label! "lvl_nf_go")) (hG : G
   have hdi : s.regs.rdi.toBitVec.toNat = x.h := by rw [hM.rdi]; exact a5
   have hrsp : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec := by rw [hM.rsp]
   have hba : bas t = s.regs.rsp.toBitVec - 72#64 := by unfold bas; rw [hrsp]
-  have hbb : bas t + 64#64 = s.regs.rsp.toBitVec - 8#64 := by rw [hba]; bv_omega
-  have hbc : bas t + 72#64 = s.regs.rsp.toBitVec := by rw [hba]; bv_omega
+  have hbb : bas t + 64#64 = s.regs.rsp.toBitVec - 8#64 := by rw [hba]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have hbc : bas t + 72#64 = s.regs.rsp.toBitVec := by rw [hba]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hdep := a9.dep
   rw [hE.hd] at hdep
   have hdl := hE.dlt
-  have hdep' : (x.f.dep - 1#32).toNat = d := by rw [BitVec.toNat_sub, hdep, BitVec.toNat_ofNat]; omega
+  have hdep' : (x.f.dep - 1#32).toNat = d := by rw [BitVec.toNat_sub, hdep, BitVec.toNat_ofNat]; lia
   have hj : s.regs.rdi.toBitVec.toNat < x.us.length := by
-    rw [hdi]; obtain ⟨ent, hent⟩ := ConLecheX86.Prove.Lvl.Zww.view_of_decodeL a6; have := (lnode hwf har hent).1; omega
+    rw [hdi]; obtain ⟨ent, hent⟩ := ConLecheX86.Prove.Lvl.Zww.view_of_decodeL a6; have := (lnode hwf har hent).1; lia
   have hdw : BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) = s.regs.rdi.toBitVec := by
     apply BitVec.eq_of_toNat_eq
-    rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth]; omega
+    rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth]; lia
   simp only [cutMem]
   unfold EM FrM
   rw [area_split hE, hbb, hrsp, hba]
@@ -79,7 +79,7 @@ theorem r_make (hgo : (goAt d).Meets (Kraken.Labels.label! "lvl_nf_go")) (hG : G
   xstep 3
   ·
     rename_i h0
-    simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at h0; omega
+    simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at h0; lia
   rename_i h0
   clear h0
   xstep 3
@@ -100,9 +100,9 @@ theorem r_make (hgo : (goAt d).Meets (Kraken.Labels.label! "lvl_nf_go")) (hG : G
     have hah : a < 2 ^ 32 := decodeL_lt32 hwf.toWF hda
     obtain ⟨hka, -⟩ := kids_units hfo hah (by decide)
     have har1 : StackArea lo (s.regs.rsp.toBitVec - 72#64 - 8#64) := by rw [← hba]; exact hE.under
-    have hneed : lo.toNat + goNeed d + 8 ≤ (s.regs.rsp.toBitVec - 72#64).toNat := by rw [← hba]; unfold goNeed; omega
+    have hneed : lo.toNat + goNeed d + 8 ≤ (s.regs.rsp.toBitVec - 72#64).toNat := by rw [← hba]; unfold goNeed; lia
     have hPO := hE.pool
-    have hl1 : sizeOf l1 < sizeOf x.l := by rw [hl]; simp only [Level.succ.sizeOf_spec]; omega
+    have hl1 : sizeOf l1 < sizeOf x.l := by rw [hl]; simp only [Level.succ.sizeOf_spec]; lia
     xrun hk
     refine wpS_callP hgo ⟨⟨s.regs.r15.toBitVec, x.st, x.us⟩, s.regs.rbp.toBitVec, { x.f with dep := x.f.dep - 1#32 }, d, x.σ, a, l1⟩ lo
       (F := (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rbx.toBitVec) ∗ memRegion (s.regs.rsp.toBitVec - 72#64) 64 ∗ R) ?_ hM.df har1 hneed ?_ ?_
@@ -130,7 +130,7 @@ theorem r_make (hgo : (goAt d).Meets (Kraken.Labels.label! "lvl_nf_go")) (hG : G
           rw [hbb, hbc, hba, hbp, hB, hrbx]
           xsep hm
         · show cutMeas x _ < cutMeas x _
-          simp only [cutMeas]; omega
+          simp only [cutMeas]; lia
       | some q =>
         obtain ⟨r, σ₁⟩ := q
         rw [hgo1] at hres hgs
@@ -141,7 +141,7 @@ theorem r_make (hgo : (goAt d).Meets (Kraken.Labels.label! "lvl_nf_go")) (hG : G
         have wl := w.le
         have wi := w.inn
         have wp := w.ok.pool
-        have hne : s'.regs.rax.toBitVec ≠ 0#64 := by rw [h1]; exact At_ne_zero hPO.1 hPO.2 (by omega)
+        have hne : s'.regs.rax.toBitVec ≠ 0#64 := by rw [h1]; exact At_ne_zero hPO.1 hPO.2 (by lia)
         xrun hk
         xcut (.sCopy y σ₁ r 0)
         · exact ⟨hE, ⟨⟨hba.symm, hM.rbp, hM.r15, hM.r14, rfl⟩, hdi, h3, h4, w.ok.steps, hS, w.ok, go_new a10 hgo1 hM.new hl1⟩, wl, wi, Nat.zero_le _, wp, h1, h2, h3, rfl, rfl, hgs⟩
@@ -150,7 +150,7 @@ theorem r_make (hgo : (goAt d).Meets (Kraken.Labels.label! "lvl_nf_go")) (hG : G
           rw [hbb, hbc, hba, hbp, hB, hrbx]
           xsep hm
         · show cutMeas x _ < cutMeas x _
-          simp only [cutMeas]; omega
+          simp only [cutMeas]; lia
   ·
     obtain ⟨a, b, hv, ha, hb, hda, hdb⟩ := decodeL_inv (hl ▸ a6)
     obtain ⟨hlen, htag, hfo⟩ := lnode hwf har hv
@@ -161,16 +161,16 @@ theorem r_make (hgo : (goAt d).Meets (Kraken.Labels.label! "lvl_nf_go")) (hG : G
     xrun hk
     xcut (.mFirst { x.f with dep := x.f.dep - 1#32 } x.σ (BitVec.setWidth 32 s.regs.rdi.toBitVec) l1 l2)
     · refine ⟨hE, ⟨⟨hba.symm, hM.rbp, hM.r15, hM.r14, hM.df⟩, hdi, h12, h13, hsm, hst, a10, hM.new⟩, ?_, by rw [hl]; exact Nat.le_refl _, by rw [hl]; rfl, ?_⟩
-      · rw [BitVec.toNat_setWidth, hdi, Nat.mod_eq_of_lt (by omega), a6, hl]
+      · rw [BitVec.toNat_setWidth, hdi, Nat.mod_eq_of_lt (by lia), a6, hl]
       · rw [hE.hd, hl]; exact go_max (hl ▸ hM.new)
     · simp only [cutMem]
       unfold BM FrM fstL
-      rw [hbb, hbc, hba, hbp, hB, hrbx, show s.regs.rsp.toBitVec - 72#64 + 4#64 = s.regs.rsp.toBitVec - 68#64 by bv_omega]
+      rw [hbb, hbc, hba, hbp, hB, hrbx, show s.regs.rsp.toBitVec - 72#64 + 4#64 = s.regs.rsp.toBitVec - 68#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       xsep hm
     · show cutMeas x _ < cutMeas x _
       simp only [cutMeas, hl]
-      have : 0 < sizeOf (Level.max l1 l2) := by simp only [Level.max.sizeOf_spec]; omega
-      omega
+      have : 0 < sizeOf (Level.max l1 l2) := by simp only [Level.max.sizeOf_spec]; lia
+      lia
   ·
     obtain ⟨a, b, hv, ha, hb, hda, hdb⟩ := decodeL_inv (hl ▸ a6)
     obtain ⟨hlen, htag, hfo⟩ := lnode hwf har hv
@@ -185,7 +185,7 @@ theorem r_make (hgo : (goAt d).Meets (Kraken.Labels.label! "lvl_nf_go")) (hG : G
       rw [hbb, hbc, hba, hbp, hB, hrbx]
       xsep hm
     · show cutMeas x _ < cutMeas x _
-      simp only [cutMeas]; omega
+      simp only [cutMeas]; lia
   ·
     obtain ⟨a, hv, -, hda⟩ := decodeL_inv (hl ▸ a6)
     obtain ⟨hlen, htag, hfo⟩ := lnode hwf har hv
@@ -200,7 +200,7 @@ theorem r_make (hgo : (goAt d).Meets (Kraken.Labels.label! "lvl_nf_go")) (hG : G
       rw [hbb, hbc, hba, hbp, hB, hrbx]
       xsep hm
     · show cutMeas x _ < cutMeas x _
-      simp only [cutMeas]; omega
+      simp only [cutMeas]; lia
 
 end
 

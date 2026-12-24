@@ -465,9 +465,9 @@ theorem instListGo_replay {useMemo : MemoPolicy} (hU : MemoStable useMemo) {As :
       cases hrun; rfl
     rw [if_neg hb] at hrun ⊢
     by_cases hj : i - d < k
-    · have hlt : i - d < args.size := by omega
+    · have hlt : i - d < args.size := by lia
       rw [dif_pos hj, dif_pos hlt] at hrun ⊢
-      have hw := hi.args.2 (i - d) hlt (by have := hi.args.1; omega)
+      have hw := hi.args.2 (i - d) hlt (by have := hi.args.1; lia)
       rw [lbrCut_ext hxs hw d]
       split at hrun
       · rename_i hc
@@ -479,7 +479,7 @@ theorem instListGo_replay {useMemo : MemoPolicy} (hU : MemoStable useMemo) {As :
         · cases hrun
         · rename_i r₁ s₁ hr₁
           cases hrun
-          have hrep := ihk (i - d) hj (by omega) args[i - d] d { s with memo := {} } _ _ _ T
+          have hrep := ihk (i - d) hj (by lia) args[i - d] d { s with memo := {} } _ _ _ T
             ⟨hi.wf, hi.args, MemoOK.empty _ _⟩ hw hr₁ hxT hT
           simp only [] at hrep ⊢
           rw [hrep]

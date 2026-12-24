@@ -52,7 +52,9 @@ ovl_push__put:
     addl $1, 528(%r14)
     cmpl $2147483648, 3860(%r14)
     jae cl_exhausted
-    addl $1, 3860(%r14)
-    movl $0, 3856(%r14)
+    movl %r9d, 3888(%r14)
+    jmp ovl_push_end
+    movl $0, %eax
+    xorl %eax, %eax
     retq
 .size ovl_push, .-ovl_push

@@ -16,7 +16,7 @@ set_option maxRecDepth 8192
 instance instDecIsLetter_pk : DecidablePred Key.IsLetter := fun c => by unfold Key.IsLetter; infer_instance
 
 theorem char_lt_pk {c : Char} (h : Key.IsLetter c) : c.toNat < 256 := by
-  unfold Key.IsLetter at h; omega
+  unfold Key.IsLetter at h; lia
 
 theorem packNat_inj_pk : ∀ (n : Nat) (cs ds : List Char), cs.length = n → ds.length = n →
     (∀ c ∈ cs, c.toNat < 256) → (∀ d ∈ ds, d.toNat < 256) → Key.packNat cs = Key.packNat ds → cs = ds := by
@@ -37,8 +37,8 @@ theorem packNat_inj_pk : ∀ (n : Nat) (cs ds : List Char), cs.length = n → ds
     have hc' : c.toNat < 256 := hc c (by simp)
     have hd' : d.toNat < 256 := hd d (by simp)
     rw [Key.packNat_snoc, Key.packNat_snoc] at hp
-    have e1 : c.toNat = d.toNat := by omega
-    have e2 : Key.packNat cs' = Key.packNat ds' := by omega
+    have e1 : c.toNat = d.toNat := by lia
+    have e2 : Key.packNat cs' = Key.packNat ds' := by lia
     have := ih cs' ds' h1 h2 (fun x hx => hc x (by simp [hx])) (fun x hx => hd x (by simp [hx])) e2
     rw [this, show c = d from Char.ext (UInt32.toNat_inj.mp e1)]
 
@@ -47,19 +47,19 @@ theorem pack_inj_pk {cs ds : List Char} (hc : ∀ c ∈ cs, c.toNat < 256) (hd :
   have pc := Key.packNat_lt cs hc
   have pd := Key.packNat_lt ds hd
   have e1 : (256 : Nat) ^ cs.length ≤ 2 ^ 120 := by
-    calc (256 : Nat) ^ cs.length ≤ 256 ^ 15 := Nat.pow_le_pow_right (by omega) hlc
+    calc (256 : Nat) ^ cs.length ≤ 256 ^ 15 := Nat.pow_le_pow_right (by lia) hlc
       _ = 2 ^ 120 := by decide
   have e2 : (256 : Nat) ^ ds.length ≤ 2 ^ 120 := by
-    calc (256 : Nat) ^ ds.length ≤ 256 ^ 15 := Nat.pow_le_pow_right (by omega) hld
+    calc (256 : Nat) ^ ds.length ≤ 256 ^ 15 := Nat.pow_le_pow_right (by lia) hld
       _ = 2 ^ 120 := by decide
   unfold Key.PACK at h
   have hl : cs.length = ds.length := by
     have h1 : (cs.length * 2 ^ 120 + Key.packNat cs) / 2 ^ 120 = cs.length := by
-      rw [Nat.mul_comm, Nat.mul_add_div (by decide), Nat.div_eq_of_lt (by omega)]; rfl
+      rw [Nat.mul_comm, Nat.mul_add_div (by decide), Nat.div_eq_of_lt (by lia)]; rfl
     have h2 : (ds.length * 2 ^ 120 + Key.packNat ds) / 2 ^ 120 = ds.length := by
-      rw [Nat.mul_comm, Nat.mul_add_div (by decide), Nat.div_eq_of_lt (by omega)]; rfl
+      rw [Nat.mul_comm, Nat.mul_add_div (by decide), Nat.div_eq_of_lt (by lia)]; rfl
     rw [← h1, ← h2, h]
-  exact packNat_inj_pk _ cs ds rfl hl.symm hc hd (by rw [hl] at h; omega)
+  exact packNat_inj_pk _ cs ds rfl hl.symm hc hd (by rw [hl] at h; lia)
 
 /-- A letter text of at most 15 characters whose PACK is that of a spelling `s` of letters (at most 15) is `s`. -/
 theorem ofList_of_pack_pk {cs : List Char} {s : String} (hl : ∀ c ∈ cs, Key.IsLetter c) (h15 : cs.length ≤ 15)
@@ -239,7 +239,7 @@ theorem line_obj_pk {r : Nat} (hr : r < 27) (ha : keyAct r = 4) :
   have hrow := act4_l_pk r (List.mem_range.mpr hr) ha
   refine ⟨?_, hdesc, ?_⟩
   · rcases hrow with ⟨hc, -⟩ | ⟨hc, -⟩ | ⟨hc, -⟩ | ⟨hc, -⟩ | ⟨hc, -⟩ | ⟨hc, -⟩ | ⟨hc, -⟩ | ⟨hc, -⟩ | ⟨hc, -⟩ |
-      ⟨hc, -⟩ | ⟨hc, -⟩ | ⟨hc, -⟩ | ⟨hc, -⟩ <;> rw [hc] <;> unfold IsObjKind <;> omega
+      ⟨hc, -⟩ | ⟨hc, -⟩ | ⟨hc, -⟩ | ⟨hc, -⟩ <;> rw [hc] <;> unfold IsObjKind <;> lia
   intro v pl' idx h
   rcases hrow with ⟨hc, hk⟩ | ⟨hc, hk⟩ | ⟨hc, hk⟩ | ⟨hc, hk⟩ | ⟨hc, hk⟩ | ⟨hc, hk⟩ | ⟨hc, hk⟩ | ⟨hc, hk⟩ |
       ⟨hc, hk⟩ | ⟨hc, hk⟩ | ⟨hc, hk⟩ | ⟨hc, hk⟩ | ⟨hc, hk⟩ <;> rw [hc] at h
@@ -299,7 +299,7 @@ def objKindsL : List Nat := [1, 2, 9, 10, 11, 12, 13, 14, 17, 18, 19, 20, 21]
 theorem objKind_cases_pk {k : Nat} (hk : IsObjKind k) :
     k = 1 ∨ k = 2 ∨ k = 9 ∨ k = 10 ∨ k = 11 ∨ k = 12 ∨ k = 13 ∨ k = 14 ∨ k = 17 ∨ k = 18 ∨ k = 19 ∨ k = 20 ∨
       k = 21 := by
-  unfold IsObjKind at hk; omega
+  unfold IsObjKind at hk; lia
 
 theorem objKind_mem_pk {k : Nat} (hk : IsObjKind k) : k ∈ objKindsL := by
   rcases objKind_cases_pk hk with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
@@ -389,31 +389,31 @@ theorem desc_field_pk {k j : Nat} (hk : IsObjKind k) (hj : j < nrows k) :
       FieldOK (okind k) (nrows k) j (drowVk k j) f := by
   rcases objKind_cases_pk hk with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · rw [show nrows 1 = 2 by decide] at hj ⊢
-    rcases j with _ | _ | j <;> first | omega | row_pk
+    rcases j with _ | _ | j <;> first | lia | row_pk
   · rw [show nrows 2 = 2 by decide] at hj ⊢
-    rcases j with _ | _ | j <;> first | omega | row_pk
+    rcases j with _ | _ | j <;> first | lia | row_pk
   · rw [show nrows 9 = 2 by decide] at hj ⊢
-    rcases j with _ | _ | j <;> first | omega | row_pk
+    rcases j with _ | _ | j <;> first | lia | row_pk
   · rw [show nrows 10 = 2 by decide] at hj ⊢
-    rcases j with _ | _ | j <;> first | omega | row_pk
+    rcases j with _ | _ | j <;> first | lia | row_pk
   · rw [show nrows 11 = 4 by decide] at hj ⊢
-    rcases j with _ | _ | _ | _ | j <;> first | omega | row_pk
+    rcases j with _ | _ | _ | _ | j <;> first | lia | row_pk
   · rw [show nrows 12 = 4 by decide] at hj ⊢
-    rcases j with _ | _ | _ | _ | j <;> first | omega | row_pk
+    rcases j with _ | _ | _ | _ | j <;> first | lia | row_pk
   · rw [show nrows 13 = 5 by decide] at hj ⊢
-    rcases j with _ | _ | _ | _ | _ | j <;> first | omega | row_pk
+    rcases j with _ | _ | _ | _ | _ | j <;> first | lia | row_pk
   · rw [show nrows 14 = 3 by decide] at hj ⊢
-    rcases j with _ | _ | _ | j <;> first | omega | row_pk
+    rcases j with _ | _ | _ | j <;> first | lia | row_pk
   · rw [show nrows 17 = 4 by decide] at hj ⊢
-    rcases j with _ | _ | _ | _ | j <;> first | omega | row_pk
+    rcases j with _ | _ | _ | _ | j <;> first | lia | row_pk
   · rw [show nrows 18 = 7 by decide] at hj ⊢
-    rcases j with _ | _ | _ | _ | _ | _ | _ | j <;> first | omega | row_pk
+    rcases j with _ | _ | _ | _ | _ | _ | _ | j <;> first | lia | row_pk
   · rw [show nrows 19 = 5 by decide] at hj ⊢
-    rcases j with _ | _ | _ | _ | _ | j <;> first | omega | row_pk
+    rcases j with _ | _ | _ | _ | _ | j <;> first | lia | row_pk
   · rw [show nrows 20 = 6 by decide] at hj ⊢
-    rcases j with _ | _ | _ | _ | _ | _ | j <;> first | omega | row_pk
+    rcases j with _ | _ | _ | _ | _ | _ | j <;> first | lia | row_pk
   · rw [show nrows 21 = 4 by decide] at hj ⊢
-    rcases j with _ | _ | _ | _ | j <;> first | omega | row_pk
+    rcases j with _ | _ | _ | _ | j <;> first | lia | row_pk
 
 theorem desc_row_pk {k j : Nat} (hk : IsObjKind k) (hj : j < nrows k) :
     drowBit k j = 2 ^ j ∧ 1 ≤ drowVk k j ∧ drowVk k j ≤ 7 ∧ drowOff k j = 8 * drowW k j ∧
@@ -453,7 +453,7 @@ theorem binfo_pk {r : Nat} {cs : List Char} (hr : r < 4) (hl : ∀ c ∈ cs, Key
   · exact ⟨.implicit, rfl, rfl⟩
   · exact ⟨.strictImplicit, rfl, rfl⟩
   · exact ⟨.instImplicit, rfl, rfl⟩
-  · omega
+  · lia
 
 theorem hstr_pk {r : Nat} {cs : List Char} (hr : r < 2) (hl : ∀ c ∈ cs, Key.IsLetter c) (h15 : cs.length ≤ 15)
     (hp : Key.PACK cs = Key.rowPack PgTables.hstrW r) :
@@ -463,13 +463,13 @@ theorem hstr_pk {r : Nat} {cs : List Char} (hr : r < 2) (hl : ∀ c ∈ cs, Key.
   rcases r with _ | _ | r
   · exact ⟨.opaque, rfl, rfl, rfl⟩
   · exact ⟨.abbrev, rfl, rfl, rfl⟩
-  · omega
+  · lia
 
 theorem hreg_pk {r : Nat} {cs : List Char} (hr : r < 1) (hl : ∀ c ∈ cs, Key.IsLetter c) (h15 : cs.length ≤ 15)
     (hp : Key.PACK cs = Key.rowPack PgTables.hregW r) : Key.ofString (String.ofList cs) = .kRegular := by
   obtain ⟨hs, hsl, hsn⟩ := small_l_pk.2.2 r (List.mem_range.mpr hr)
   rw [ofList_of_pack_pk hl h15 hsl hsn (hp.trans hs.symm)]
-  obtain rfl : r = 0 := by omega
+  obtain rfl : r = 0 := by lia
   decide
 
 /-! ## D. The loads (from the read-only tables in any frame) -/
@@ -486,7 +486,7 @@ theorem lo32_pk {Q F : SepProp} {a v : BitVec 64} (h : Q ⊢ (a ↦₆₄ᵣ v) 
   have e : (v.setWidth Width.W32.bits : BitVec 32) = BitVec.ofNat 32 (v.toNat % 2 ^ 32) := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Width.bits]
-    omega
+    lia
   exact e ▸ r
 
 omit [X86WP.XHost] in
@@ -498,7 +498,7 @@ theorem hi32_pk {Q F : SepProp} {a v : BitVec 64} (h : Q ⊢ (a ↦₆₄ᵣ v) 
   have e : ((v >>> (8 * 4)).setWidth Width.W32.bits : BitVec 32) = BitVec.ofNat 32 (v.toNat / 2 ^ 32) := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Width.bits,
-      Nat.shiftRight_eq_div_pow] <;> omega
+      Nat.shiftRight_eq_div_pow] <;> lia
   exact e ▸ r
 
 omit [X86WP.XHost] in
@@ -537,12 +537,12 @@ theorem keys_rd_pk {P F : SepProp} (h : P ⊢ PgTables.TabImg ∗ F) {r : Nat} (
     MemRd (Satisfies P) (PgTables.keysAddr + BitVec.ofNat 64 (32 * r + 24)) .W32 (BitVec.ofNat 32 (keyDesc r)) := by
   obtain ⟨F', h'⟩ := tab_keys_pk h
   have hl := PgTables.keysW_length
-  obtain ⟨a1, a2⟩ := halves_pk (4 * r + 2) h' (by omega)
-  obtain ⟨a3, -⟩ := halves_pk (4 * r + 3) h' (by omega)
+  obtain ⟨a1, a2⟩ := halves_pk (4 * r + 2) h' (by lia)
+  obtain ⟨a3, -⟩ := halves_pk (4 * r + 3) h' (by lia)
   refine ⟨?_, ?_, ?_⟩
-  · rw [show 32 * r + 16 = 8 * (4 * r + 2) by omega]; exact a1
-  · rw [show 32 * r + 20 = 8 * (4 * r + 2) + 4 by omega]; exact a2
-  · rw [show 32 * r + 24 = 8 * (4 * r + 3) by omega]; exact a3
+  · rw [show 32 * r + 16 = 8 * (4 * r + 2) by lia]; exact a1
+  · rw [show 32 * r + 20 = 8 * (4 * r + 2) + 4 by lia]; exact a2
+  · rw [show 32 * r + 24 = 8 * (4 * r + 3) by lia]; exact a3
 
 theorem desc_rd_pk {P F : SepProp} (h : P ⊢ PgTables.TabImg ∗ F) {k : Nat} (hk : IsObjKind k) :
     MemRd (Satisfies P) (PgTables.descAddr + BitVec.ofNat 64 (kdesc k)) .W32 (BitVec.ofNat 32 (nrows k)) ∧
@@ -557,22 +557,22 @@ theorem desc_rd_pk {P F : SepProp} (h : P ⊢ PgTables.TabImg ∗ F) {k : Nat} (
   obtain ⟨F', h'⟩ := tab_desc_pk h
   have hl := PgTables.descW_length
   obtain ⟨-, h1, -, h8, h208⟩ := desc_hdr_pk hk
-  obtain ⟨a1, a2⟩ := halves_pk (kdesc k / 8) h' (by omega)
+  obtain ⟨a1, a2⟩ := halves_pk (kdesc k / 8) h' (by lia)
   refine ⟨?_, ?_, fun j hj => ?_⟩
-  · rw [show kdesc k = 8 * (kdesc k / 8) by omega]; exact a1
-  · rw [show kdesc k + 4 = 8 * (kdesc k / 8) + 4 by omega]; exact a2
-  obtain ⟨b1, b2⟩ := halves_pk (kdesc k / 8 + 2 + 4 * j + 2) h' (by omega)
-  obtain ⟨b3, -⟩ := halves_pk (kdesc k / 8 + 2 + 4 * j + 3) h' (by omega)
+  · rw [show kdesc k = 8 * (kdesc k / 8) by lia]; exact a1
+  · rw [show kdesc k + 4 = 8 * (kdesc k / 8) + 4 by lia]; exact a2
+  obtain ⟨b1, b2⟩ := halves_pk (kdesc k / 8 + 2 + 4 * j + 2) h' (by lia)
+  obtain ⟨b3, -⟩ := halves_pk (kdesc k / 8 + 2 + 4 * j + 3) h' (by lia)
   refine ⟨?_, ?_, ?_⟩
-  · rw [show kdesc k + 32 * j + 32 = 8 * (kdesc k / 8 + 2 + 4 * j + 2) by omega]; exact b1
-  · rw [show kdesc k + 32 * j + 36 = 8 * (kdesc k / 8 + 2 + 4 * j + 2) + 4 by omega]; exact b2
-  · rw [show kdesc k + 32 * j + 40 = 8 * (kdesc k / 8 + 2 + 4 * j + 3) by omega]; exact b3
+  · rw [show kdesc k + 32 * j + 32 = 8 * (kdesc k / 8 + 2 + 4 * j + 2) by lia]; exact b1
+  · rw [show kdesc k + 32 * j + 36 = 8 * (kdesc k / 8 + 2 + 4 * j + 2) + 4 by lia]; exact b2
+  · rw [show kdesc k + 32 * j + 40 = 8 * (kdesc k / 8 + 2 + 4 * j + 3) by lia]; exact b3
 
 theorem tab_rdok_pk (h : PgTables.TabAcc) :
     (∀ r < 27, ∀ o, o + 4 ≤ 32 → RdOK (PgTables.keysAddr + BitVec.ofNat 64 (32 * r + o)) 4) ∧
     (∀ b, b + 4 ≤ 1664 → RdOK (PgTables.descAddr + BitVec.ofNat 64 b) 4) := by
   obtain ⟨hk, hd, -⟩ := h
-  exact ⟨fun r hr o ho => hk.sub _ _ (by omega), fun b hb => hd.sub _ _ (by omega)⟩
+  exact ⟨fun r hr o ho => hk.sub _ _ (by lia), fun b hb => hd.sub _ _ (by lia)⟩
 
 /-- The descriptor rows of kind k, lent to pi_key, and the rest. -/
 theorem desc_split_pk {k : Nat} (hk : IsObjKind k) :
@@ -582,7 +582,7 @@ theorem desc_split_pk {k : Nat} (hk : IsObjKind k) :
   obtain ⟨-, h1, -, h8, h208⟩ := desc_hdr_pk hk
   conv => lhs; rw [← List.take_append_drop (kdesc k / 8 + 2) PgTables.descW]
   rw [ConLecheX86.WordArrays.pointsToWords64RO_append, List.length_take, PgTables.descW_length,
-    show 8 * min (kdesc k / 8 + 2) 208 = kdesc k + 16 by omega]
+    show 8 * min (kdesc k / 8 + 2) 208 = kdesc k + 16 by lia]
 
 end Loads
 

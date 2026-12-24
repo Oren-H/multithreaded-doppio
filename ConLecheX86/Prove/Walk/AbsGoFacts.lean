@@ -25,8 +25,8 @@ theorem absKey_inj {e c e' c' : Nat} (he : e < 2 ^ 32) (hc : c < 2 ^ 31) (he' : 
     (h : absKey e c = absKey e' c') : e = e' ∧ c = c' := by
   have := congrArg BitVec.toNat h
   simp only [absKey, BitVec.toNat_ofNat] at this
-  rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at this
-  omega
+  rw [Nat.mod_eq_of_lt (by lia), Nat.mod_eq_of_lt (by lia)] at this
+  lia
 
 /-- The mask `-16` clears the low four bits. -/
 theorem and_m16_toNat (y : BitVec 64) : (y &&& 18446744073709551600#64).toNat = 16 * (y.toNat / 16) := by
@@ -34,7 +34,7 @@ theorem and_m16_toNat (y : BitVec 64) : (y &&& 18446744073709551600#64).toNat = 
   have hm : (18446744073709551600#64).toNat = (2 ^ 60 - 1) <<< 4 := by decide
   rw [hm, and_mask]
   have := y.isLt
-  omega
+  lia
 
 /-- **The slot address of the text** (`((key * HC) >> 44) & -16`, plus the area's address, plus kind 2's offset) is
 the area's byte `16 j`, `j = kslot 2 (slotOf key)`, with no wrap. -/
@@ -50,7 +50,7 @@ theorem slot_addr (wbase key : BitVec 64) (hw : wbase.toNat + 8 * aWords ≤ 2 ^
   unfold kslot absWalkKind at *
   simp only [kSlots, aWords, kWords] at *
   rw [BitVec.toNat_add, BitVec.toNat_add, e1, BitVec.toNat_ofNat]
-  omega
+  lia
 
 open ConLecheX86.Link in
 /-- A projection's F_FVAR bit is its structure's, so its cutoff is its structure's. -/

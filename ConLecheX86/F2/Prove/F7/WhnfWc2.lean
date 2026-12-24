@@ -33,7 +33,7 @@ theorem r_wc {k : Nat} (hk : XInfixAt code k) (hRn : ConLecheX86.F2.Prove.F7.Red
   have hBw : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := hB ▸ hacc1.1.2.1
   have h13 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec)).toNat = v1 := zext32 hax hv32
   have h13l : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec)).toNat + 3 ≤ x1.img.us.length := by
-    omega
+    lia
   rw [KCells_eq_at V _ hB.symm]
   simp only [KRest]
   rw [hSr]
@@ -54,7 +54,7 @@ theorem r_wc {k : Nat} (hk : XInfixAt code k) (hRn : ConLecheX86.F2.Prove.F7.Red
       simp only [KRest]
       rw [hSr]
       xsep hm
-    · show 3 * φ1 + 1 < 3 * φ1 + 3; omega
+    · show 3 * φ1 + 1 < 3 * φ1 + 3; lia
   ·
     have h5 : BitVec.setWidth 8 (x1.img.us.getD (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec)).toNat
         0#32) = 5#8 := by assumption
@@ -72,7 +72,7 @@ theorem r_wc {k : Nat} (hk : XInfixAt code k) (hRn : ConLecheX86.F2.Prove.F7.Red
     generalize BitVec.setWidth 64 (x1.img.us.getD
       ((BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec)).toNat + 1) 0#32) = r1 at hrcx ⊢
     have hr1 := hrcx
-    have hr13 : r1.toNat + 3 ≤ x1.img.us.length := by omega
+    have hr13 : r1.toNat + 3 ≤ x1.img.us.length := by lia
     have hHr : RdOK (s.regs.r14.toBitVec + 8192#64) (4 * x1.hs.length) := by
       rw [← hSr]; exact hacc1.2.2.2.1
     xstep 3
@@ -89,7 +89,7 @@ theorem r_wc {k : Nat} (hk : XInfixAt code k) (hRn : ConLecheX86.F2.Prove.F7.Red
       have hr2 : (BitVec.setWidth 64 (x1.img.us.getD (r1.toNat + 1) 0#32)).toNat = f2 := by
         rw [hr1]; exact unit_val hkid1.1 hf232
       generalize BitVec.setWidth 64 (x1.img.us.getD (r1.toNat + 1) 0#32) = r2 at hr2 ⊢
-      have hr23 : r2.toNat + 3 ≤ x1.img.us.length := by omega
+      have hr23 : r2.toNat + 3 ≤ x1.img.us.length := by lia
       xstep 2
       ·
         have h4 : (BitVec.setWidth 8 (x1.img.us.getD r2.toNat 0#32) == 4#8) = false := by assumption
@@ -104,7 +104,7 @@ theorem r_wc {k : Nat} (hk : XInfixAt code k) (hRn : ConLecheX86.F2.Prove.F7.Red
           simp only [KRest]
           rw [hSr]
           xsep hm
-        · show 3 * φ1 + 1 < 3 * φ1 + 3; omega
+        · show 3 * φ1 + 1 < 3 * φ1 + 3; lia
       ·
         have h4 : BitVec.setWidth 8 (x1.img.us.getD r2.toNat 0#32) = 4#8 := by assumption
         rw [hr2] at h4
@@ -117,12 +117,12 @@ theorem r_wc {k : Nat} (hk : XInfixAt code k) (hRn : ConLecheX86.F2.Prove.F7.Red
         have hend := (ConLecheX86.Prove.Store.live_facts2 hok hv2).2.2.2.1
         have hu8 : (Node.e (NodeE.const c us)).units = 8 := by simp [Node.units, Node.small, Node.words]
         rw [hu8] at hend
-        have hr28 : r2.toNat + 8 ≤ x1.img.us.length := by omega
+        have hr28 : r2.toNat + 8 ≤ x1.img.us.length := by lia
         xstep 1
         have hrU : (BitVec.setWidth 64 (x1.img.us.getD (r2.toNat + 3) 0#32)).toNat = us := by
           rw [hr2]; exact ConLecheX86.Prove.Store.unit_val hu23.2 hus32
         generalize BitVec.setWidth 64 (x1.img.us.getD (r2.toNat + 3) 0#32) = rU at hrU ⊢
-        have hrU4 : rU.toNat + 4 ≤ x1.img.us.length := by omega
+        have hrU4 : rU.toNat + 4 ≤ x1.img.us.length := by lia
         xstep
         ·
           rename_i hz0
@@ -136,7 +136,7 @@ theorem r_wc {k : Nat} (hk : XInfixAt code k) (hRn : ConLecheX86.F2.Prove.F7.Red
             simp only [KRest]
             rw [hSr]
             xsep hm
-          · show 3 * φ1 + 1 < 3 * φ1 + 3; omega
+          · show 3 * φ1 + 1 < 3 * φ1 + 3; lia
         ·
           rename_i hz0
           have hnil : ls = [] := ConLecheX86.F2.Prove.F7.ReduceNat.ls_nil_of_zero hok hus hrU hz0
@@ -146,7 +146,7 @@ theorem r_wc {k : Nat} (hk : XInfixAt code k) (hRn : ConLecheX86.F2.Prove.F7.Red
           have hrC : (BitVec.setWidth 64 (x1.img.us.getD (r2.toNat + 2) 0#32)).toNat = c := by
             rw [hr2]; exact ConLecheX86.Prove.Store.unit_val hu23.1 hcn32
           generalize BitVec.setWidth 64 (x1.img.us.getD (r2.toNat + 2) 0#32) = rC at hrC ⊢
-          have hrC6 : rC.toNat + 6 ≤ x1.img.us.length := by omega
+          have hrC6 : rC.toNat + 6 ≤ x1.img.us.length := by lia
           have hz64 := ConLecheX86.F2.Prove.F7.ReduceNat.be_flag_eq (us := x1.img.us) hrC
           have hF32 : (u64At x1.img.us (rC.toNat + 4) >>> 32).toNat % 32 < 32 := Nat.mod_lt _ (by decide)
           xrun hk
@@ -155,12 +155,12 @@ theorem r_wc {k : Nat} (hk : XInfixAt code k) (hRn : ConLecheX86.F2.Prove.F7.Red
             simp only [ConLecheX86.F2.Prove.F7.ReduceNat.flag_val] at hjbe
             have h8 := ConLecheX86.Prove.F7.ReduceNat.fl_le8 hF32 hjbe
             xcut (.unf f σc cur mf σ1 v1 σ1 x1 φ1)
-            · exact ⟨hsp, by first | rfl | exact hdf, hkept, h14, h15, hbx, h12, h13, hS14, hB15, hal, hlo1, harea, hlo, htop, rfl, hmod, hm1, ConLecheX86.F2.Prove.F7.ReduceNat.rn_b_flag hF hv hv1 hv2 hus hcn (by omega), hrep1, hgeo1, hext1, hφ, hext1_pk, hφm, hl1, hi, hacc1, hφf⟩
+            · exact ⟨hsp, by first | rfl | exact hdf, hkept, h14, h15, hbx, h12, h13, hS14, hB15, hal, hlo1, harea, hlo, htop, rfl, hmod, hm1, ConLecheX86.F2.Prove.F7.ReduceNat.rn_b_flag hF hv hv1 hv2 hus hcn (by lia), hrep1, hgeo1, hext1, hφ, hext1_pk, hφm, hl1, hi, hacc1, hφf⟩
             · rw [KCells_eq_at V _ hB.symm]
               simp only [KRest]
               rw [hSr]
               xsep hm
-            · show 3 * φ1 + 1 < 3 * φ1 + 3; omega
+            · show 3 * φ1 + 1 < 3 * φ1 + 3; lia
           ·
             xcut (.rn f σc cur mf σ1 x1 φ1 v1)
             · exact ⟨hsp, by first | rfl | exact hdf, hkept, h14, h15, hbx, h12, h13, hS14, hB15, hal, hlo1, harea, hlo, htop, rfl, hmod, hm1, hrep1, hgeo1, hext1, hφ, hext1_pk, hφm, hl1, hi, hacc1, hφf⟩
@@ -168,7 +168,7 @@ theorem r_wc {k : Nat} (hk : XInfixAt code k) (hRn : ConLecheX86.F2.Prove.F7.Red
               simp only [KRest]
               rw [hSr]
               xsep hm
-            · show 3 * φ1 + 2 < 3 * φ1 + 3; omega
+            · show 3 * φ1 + 2 < 3 * φ1 + 3; lia
     xrun hk
     ·
       have h5e : (BitVec.setWidth 8 (x1.img.us.getD r1.toNat 0#32) == 5#8) = false := by assumption
@@ -188,7 +188,7 @@ theorem r_wc {k : Nat} (hk : XInfixAt code k) (hRn : ConLecheX86.F2.Prove.F7.Red
         simp only [KRest]
         rw [hSr]
         xsep hm
-      · show 3 * φ1 + 1 < 3 * φ1 + 3; omega
+      · show 3 * φ1 + 1 < 3 * φ1 + 3; lia
     ·
       have h4 : BitVec.setWidth 8 (x1.img.us.getD r1.toNat 0#32) = 4#8 := by assumption
       rw [hr1] at h4
@@ -200,12 +200,12 @@ theorem r_wc {k : Nat} (hk : XInfixAt code k) (hRn : ConLecheX86.F2.Prove.F7.Red
       have hend := (ConLecheX86.Prove.Store.live_facts2 hok hv1).2.2.2.1
       have hu8 : (Node.e (NodeE.const c us)).units = 8 := by simp [Node.units, Node.small, Node.words]
       rw [hu8] at hend
-      have hr18 : r1.toNat + 8 ≤ x1.img.us.length := by omega
+      have hr18 : r1.toNat + 8 ≤ x1.img.us.length := by lia
       xstep 1
       have hrU : (BitVec.setWidth 64 (x1.img.us.getD (r1.toNat + 3) 0#32)).toNat = us := by
         rw [hr1]; exact ConLecheX86.Prove.Store.unit_val hu23.2 hus32
       generalize BitVec.setWidth 64 (x1.img.us.getD (r1.toNat + 3) 0#32) = rU at hrU ⊢
-      have hrU4 : rU.toNat + 4 ≤ x1.img.us.length := by omega
+      have hrU4 : rU.toNat + 4 ≤ x1.img.us.length := by lia
       xstep
       ·
         rename_i hz0
@@ -219,7 +219,7 @@ theorem r_wc {k : Nat} (hk : XInfixAt code k) (hRn : ConLecheX86.F2.Prove.F7.Red
           simp only [KRest]
           rw [hSr]
           xsep hm
-        · show 3 * φ1 + 1 < 3 * φ1 + 3; omega
+        · show 3 * φ1 + 1 < 3 * φ1 + 3; lia
       ·
         rename_i hz0
         have hnil : ls = [] := ConLecheX86.F2.Prove.F7.ReduceNat.ls_nil_of_zero hok hus hrU hz0
@@ -233,7 +233,7 @@ theorem r_wc {k : Nat} (hk : XInfixAt code k) (hRn : ConLecheX86.F2.Prove.F7.Red
         obtain ⟨us0, hz70, -⟩ := hF.2.1
         have h70 := @id (70 < x1.hs.length) (ConLecheX86.Prove.F7.ReduceNat.slot70 hok.wf hz70)
         have hR5 : RdOK (s.regs.r14.toBitVec + 8212#64) 4 :=
-          RdOK.within hHr (by rw [ConLecheX86.Prove.F7.ReduceNat.hs_off5]; omega)
+          RdOK.within hHr (by rw [ConLecheX86.Prove.F7.ReduceNat.hs_off5]; lia)
         xstep 1
         xstep
         ·
@@ -243,14 +243,14 @@ theorem r_wc {k : Nat} (hk : XInfixAt code k) (hRn : ConLecheX86.F2.Prove.F7.Red
             simp only [KRest]
             rw [hSr]
             xsep hm
-          · show 3 * φ1 + 2 < 3 * φ1 + 3; omega
+          · show 3 * φ1 + 2 < 3 * φ1 + 3; lia
         ·
           rename_i hne5
           have hc5 := @id (c ≠ (x1.hs.getD 5 0).toNat) (ConLecheX86.Prove.F7.ReduceNat.slot_ne hrC hcn32 hne5)
           have hs := ConLecheX86.F2.Prove.F7.ReduceNat.wk_false h5s hc5
           have h101 := @id (101 < x1.hs.length) hF.2.2.2.2.2
           have hR101 : RdOK (s.regs.r14.toBitVec + 8596#64) 4 :=
-            RdOK.within hHr (by rw [ConLecheX86.Hand.Prove.F7.ProjLazy.ap_hs_off101]; omega)
+            RdOK.within hHr (by rw [ConLecheX86.Hand.Prove.F7.ProjLazy.ap_hs_off101]; lia)
           have hsz := @id ((x1.hs.getD 101 0).toNat = y.fe.wk.get .byteArraySizeName) hF.2.2.2.2.1
           xrun hk
           all_goals first
@@ -263,7 +263,7 @@ theorem r_wc {k : Nat} (hk : XInfixAt code k) (hRn : ConLecheX86.F2.Prove.F7.Red
                  simp only [KRest]
                  rw [hSr]
                  xsep hm
-               · show 3 * φ1 + 1 < 3 * φ1 + 3; omega)
+               · show 3 * φ1 + 1 < 3 * φ1 + 3; lia)
             | (
                xcut (.rn f σc cur mf σ1 x1 φ1 v1)
                · exact ⟨hsp, by first | rfl | exact hdf, hkept, h14, h15, hbx, h12, h13, hS14, hB15, hal, hlo1, harea, hlo, htop, rfl, hmod, hm1, hrep1, hgeo1, hext1, hφ, hext1_pk, hφm, hl1, hi, hacc1, hφf⟩
@@ -271,6 +271,6 @@ theorem r_wc {k : Nat} (hk : XInfixAt code k) (hRn : ConLecheX86.F2.Prove.F7.Red
                  simp only [KRest]
                  rw [hSr]
                  xsep hm
-               · show 3 * φ1 + 2 < 3 * φ1 + 3; omega)
+               · show 3 * φ1 + 2 < 3 * φ1 + 3; lia)
 
 end ConLecheX86.F2.Prove.F7.Whnf

@@ -84,9 +84,9 @@ theorem lmemo_area_split (M : LMap) (W : BitVec 64) (inl : Nat) :
       (at' W M.lmemo ↦₆₄* List.replicate (4 * 2 ^ lgLocal inl) (0 : BitVec 64)) ∗
         ConLecheX86.Prove.View.areaTail W M.lmemo (32 * 2 ^ C_LOCAL_MAXLOG) (4 * 2 ^ lgLocal inl) := by
   refine ConLecheX86.Prove.View.area_split W M.lmemo _ _ ?_
-  have h2 : 0 < 2 := by omega
+  have h2 : 0 < 2 := by lia
   have h : (2 : Nat) ^ lgLocal inl ≤ 2 ^ C_LOCAL_MAXLOG := Nat.pow_le_pow_right h2 (lgLocal_le inl)
-  omega
+  lia
 
 omit [XHost] in
 /-- **LBV's table is its whole zero area** (`8 * lbvWords = C_LBV_BYTES`). -/
@@ -149,7 +149,7 @@ theorem fr_zero_entry (S pb xb xl ab hb : BitVec 64) (m : ConLecheX86.F2.Prove.K
             ConLecheX86.Hand.Kept.FrPwm.entryExtra S pb) ∗
           (ConLecheX86.Hand.Kept.FrCtx.entryExtra S ∗ ConLecheX86.Hand.Kept.FrXs.entryExtra S) ∗
           (((ab ↦₆₄* List.replicate ConLecheX86.Hand.Kept.FrAsk.ASK_WORDS 0#64) ∗ ConLecheX86.Hand.Kept.FrAsk.entryExtra S ab) ∗
-            ((hb ↦₆₄* List.replicate ConLecheX86.Hand.Kept.FrHome.HOME_WORDS 0#64) ∗ ConLecheX86.Hand.Kept.FrHome.entryExtra S hb) ∗ ConLecheX86.Hand.Kept.FrLater.entryZ S))) ⊢
+            ((hb ↦₆₄* List.replicate ConLecheX86.Hand.Kept.FrHome.HOME_WORDS 0#64) ∗ ConLecheX86.Hand.Kept.FrHome.entryExtra S hb) ∗ ConLecheX86.Hand.Kept.FrLater.entryZ S ∗ ((S + 3888#64) ↦₃₂ 0#32)))) ⊢
       (ConLecheX86.Hand.Kept.TblHead.tblLow S m ∗
         ConLecheX86.F2.Prove.Kept.MemoTable.frCellsNS S (ConLecheX86.F2.Prove.Kept.MemoTable.frEntry pb xb xl ab hb)) ∗ anyHeap := by
   refine entails_trans (sepConj_mono_right (Entails.of_eq ((fun Z X P C D => by ac_rfl : ∀ Z X P C D : SepProp, Z ∗ (X ∗ P ∗ C ∗ D) = ((Z ∗ X) ∗ P) ∗ C ∗ D) _ _ _ _ _))) ?_
@@ -161,6 +161,13 @@ theorem fr_zero_entry (S pb xb xl ab hb : BitVec 64) (m : ConLecheX86.F2.Prove.K
       anyHeap)) ?_
   exact sepConj_mono_left (sepConj_mono_left (ConLecheX86.Hand.Kept.TblHead.tblLow_entry S m hz3 hzn))
 
+omit [XHost] in
+theorem pull_last (a b c d e f x R : SepProp) : (a ∗ b ∗ c ∗ d ∗ e ∗ f ∗ x) ∗ R = ((a ∗ b ∗ c ∗ d ∗ e ∗ f) ∗ R) ∗ x := by ac_rfl
+
+omit [XHost] in
+/-- (variables only) -/
+theorem put_first (k t c f x : SepProp) : (k ∗ t ∗ c ∗ f) ∗ x = (k ∗ x) ∗ t ∗ c ∗ f := by ac_rfl
+
 /-! ## Obligation (1) at the widened frame -/
 
 theorem frFJ5_entails_keeM {M : LMap} (a : CallArgs)
@@ -169,7 +176,8 @@ theorem frFJ5_entails_keeM {M : LMap} (a : CallArgs)
     (hcg : cg = ConLecheX86.F2.Compose.FrPost.FrameJ5.capGJ M (Wof a) a.b.size (Lof a))
     :
     ConLecheX86.F2.Compose.FrPost.FrameJ5.FrFJ5 a ⊢
-      ConLecheX86.Compose.FrPostM.keptEntryExtraM M.toLMap (Wof a) (lZ M a) (liZ M a) ∗
+      (ConLecheX86.Compose.FrPostM.keptEntryExtraM M.toLMap (Wof a) (lZ M a) (liZ M a) ∗ (ConLecheX86.F2.Prove.Kept.SecondX.X2Cells (Wof a) (ConLecheX86.F2.Prove.Kept.SecondX.x2Entry (at' (Wof a) M.x2)) ∗
+        ((Wof a + 56098816#64) ↦₆₄* List.replicate ConLecheX86.Prove.Kept.SPARE_WORDS 0#64))) ∗
         ConLecheX86.Hand.Kept.TblHead.tblNS (Wof a)
           (ConLecheX86.Hand.KeptTblEntry.tblEntry M (Wof a) a.b.size) ∗
         ConLecheX86.F2.Compose.OuterCap.capWordsNS (Wof a) cg ∗
@@ -190,6 +198,8 @@ theorem frFJ5_entails_keeM {M : LMap} (a : CallArgs)
     rw [← frLayoutJ5_eq_kee M a (Lof a)]
     ac_rfl
   rw [e]
+  refine entails_trans (Entails.of_eq (pull_last _ _ _ _ _ _ _ _)) ?_
+  refine entails_trans (sepConj_mono_left ?_) (Entails.of_eq (put_first _ _ _ _ _))
   exact perm_drop_frx _ _ _ _ _ _ _ _ _ _ (fr_zero_entry (Wof a) (at' (Wof a) M.pwm) _ _ (at' (Wof a) M.ask) (at' (Wof a) M.pair2) _ rfl rfl)
 
 end ConLecheX86.F2.Compose.FrPost.PostJ5Cap

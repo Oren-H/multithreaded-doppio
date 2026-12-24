@@ -18,8 +18,8 @@ namespace ConLecheX86.Prove.F11.G4.CbcFill
 theorem mseq {a b c : BitVec 64} (hab : a.toNat ≤ b.toNat) (hbc : b.toNat ≤ c.toNat) :
     memRegion a (b.toNat - a.toNat) ∗ memRegion b (c.toNat - b.toNat) ⊢ memRegion a (c.toNat - a.toNat) := by
   have hc := c.isLt
-  rw [show c.toNat - a.toNat = (b.toNat - a.toNat) + (c.toNat - b.toNat) by omega,
-    memRegion_split a (b.toNat - a.toNat) (c.toNat - b.toNat) (by omega), add_sub_toNat_self hab]
+  rw [show c.toNat - a.toNat = (b.toNat - a.toNat) + (c.toNat - b.toNat) by lia,
+    memRegion_split a (b.toNat - a.toNat) (c.toNat - b.toNat) (by lia), add_sub_toNat_self hab]
   exact entails_refl _
 
 /-- **Two spans that meet are one**, each with its order fact. -/
@@ -38,8 +38,8 @@ theorem sseq {P Q : SepProp} {a b c : BitVec 64}
 theorem sone {P : SepProp} {a b : BitVec 64} {n : Nat} (hP : P ⊢ memRegion a n)
     (hb : b.toNat = a.toNat + n) :
     P ⊢ ⌜a.toNat ≤ b.toNat⌝ ∗ memRegion a (b.toNat - a.toNat) := by
-  rw [show b.toNat - a.toNat = n by omega]
-  exact entails_trans hP (pure_intro (by omega))
+  rw [show b.toNat - a.toNat = n by lia]
+  exact entails_trans hP (pure_intro (by lia))
 
 /-- Owned bytes between two ordered addresses, as a span. -/
 theorem smem {a b : BitVec 64} (h : a.toNat ≤ b.toNat) :
@@ -83,9 +83,9 @@ theorem ws64_owned : ∀ (ws : List (BitVec 64)) (a : BitVec 64), 8 * ws.length 
     exact entails_refl _
   | w :: ws, a, h => by
     simp only [List.length_cons] at h ⊢
-    rw [pointsToWords64_cons, show 8 * (ws.length + 1) = 8 + 8 * ws.length from by omega,
-      memRegion_split a 8 (8 * ws.length) (by omega)]
-    exact sepConj_mono (pointsTo64_memRegion a w) (ws64_owned ws (a + BitVec.ofNat 64 8) (by omega))
+    rw [pointsToWords64_cons, show 8 * (ws.length + 1) = 8 + 8 * ws.length from by lia,
+      memRegion_split a 8 (8 * ws.length) (by lia)]
+    exact sepConj_mono (pointsTo64_memRegion a w) (ws64_owned ws (a + BitVec.ofNat 64 8) (by lia))
 
 /-- An owned u32 list is the owned bytes it occupies. -/
 theorem ib_owned (a : BitVec 64) (vs : List (BitVec 32)) (h : 4 * vs.length ≤ 2 ^ 64) :
@@ -101,11 +101,11 @@ theorem ctsOut_span (Loc : BitVec 64 → List Handle → Prop) (rt rt' c : BitVe
   refine sepExists_elim fun cw => pure_elim fun ⟨_, _, h1, h2⟩ => ?_
   have ht := rt'.isLt
   have he : (c + BitVec.ofNat 64 (8 + 8 * cw.length)).toNat = c.toNat + (8 + 8 * cw.length) :=
-    Dread.SlotsProof.ofNat_toNat_add (by omega)
+    Dread.SlotsProof.ofNat_toNat_add (by lia)
   have hl : (BitVec.ofNat 64 cs.length :: cw).length = cw.length + 1 := rfl
-  exact sseq (smem h1) (sseq (sone (ws64_owned _ c (by omega))
-      (b := c + BitVec.ofNat 64 (8 + 8 * cw.length)) (by omega))
-    (sone (entails_refl _) (b := rt') (by omega)))
+  exact sseq (smem h1) (sseq (sone (ws64_owned _ c (by lia))
+      (b := c + BitVec.ofNat 64 (8 + 8 * cw.length)) (by lia))
+    (sone (entails_refl _) (b := rt') (by lia)))
 
 /-- What `ib_target_major_of` left after its TMAJ (`MajRest`) is the owned span `[r, rt')`. -/
 theorem majRest_span (a : G4T.IbTargetMajorOf.Args) (v : TargetMajor) (tm : List (BitVec 64)) (r rt' : BitVec 64) :
@@ -119,8 +119,8 @@ theorem majRest_span (a : G4T.IbTargetMajorOf.Args) (v : TargetMajor) (tm : List
   · refine sepExists_elim fun avs => sepExists_elim fun c => pure_elim fun ⟨_, _, _, hrc⟩ => ?_
     have hc := c.isLt
     have he : (r + BitVec.ofNat 64 (4 * avs.length)).toNat = r.toNat + 4 * avs.length :=
-      Dread.SlotsProof.ofNat_toNat_add (by omega)
-    exact sseq (sone (ib_owned r avs (by omega)) (b := r + BitVec.ofNat 64 (4 * avs.length)) he)
+      Dread.SlotsProof.ofNat_toNat_add (by lia)
+    exact sseq (sone (ib_owned r avs (by lia)) (b := r + BitVec.ofNat 64 (4 * avs.length)) he)
       (ctsOut_span _ _ _ _ _)
 
 /-- `ib_class_majors`' segments are the owned span `[r, r')`, and their TMAJs are 8 words each. -/
@@ -138,7 +138,7 @@ theorem majSegs_span (x : G4.P4.MjA) : ∀ (vs : List TargetMajor) (tms : List (
     refine sepExists_elim fun q => sepExists_elim fun q2 => pure_elim fun ⟨hok, _, _, _, _, hrq, hqq⟩ => ?_
     have htm : tm.length = 8 := hok.len
     have hq := q.isLt
-    have h64 : (r + 64#64).toNat = r.toNat + 64 := Dread.SlotsProof.ofNat_toNat_add (by omega)
+    have h64 : (r + 64#64).toNat = r.toNat + 64 := Dread.SlotsProof.ofNat_toNat_add (by lia)
     refine entails_trans (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right
       (majSegs_span x vs tms q2 r')))) ?_
     refine entails_trans pull3 ?_
@@ -146,8 +146,8 @@ theorem majSegs_span (x : G4.P4.MjA) : ∀ (vs : List TargetMajor) (tms : List (
     have hfl' : (tm :: tms).flatten.length = tm.length + tms.flatten.length := by
       simp only [List.flatten_cons, List.length_append]
     have hll : (tm :: tms).length = tms.length + 1 := rfl
-    refine entails_trans ?_ (pure_intro (by omega))
-    exact sseq (sone (ws64_owned tm r (by omega)) (b := r + 64#64) (by omega))
+    refine entails_trans ?_ (pure_intro (by lia))
+    exact sseq (sone (ws64_owned tm r (by lia)) (b := r + 64#64) (by lia))
       (sseq (majRest_span _ v tm (r + 64#64) q) (sseq (smem hqq) (entails_refl _)))
   | [], _ :: _, _, _ => by simp only [G4.P4.majSegs]; exact false_ent
   | _ :: _, [], _, _ => by simp only [G4.P4.majSegs]; exact false_ent
@@ -161,7 +161,7 @@ theorem tmajs_span (y : G4.P4.MjA) (vs : List TargetMajor) (tms : List (List (Bi
   refine entails_trans pull1 ?_
   refine pure_elim fun hfl => ?_
   have hrl := r.isLt
-  exact sseq (sone (ws64_owned tms.flatten O (by omega)) (b := r) (by omega)) (entails_refl _)
+  exact sseq (sone (ws64_owned tms.flatten O (by lia)) (b := r) (by lia)) (entails_refl _)
 
 /-! ## The classes' ds lists -/
 
@@ -180,11 +180,11 @@ theorem keySegs_span : ∀ (kw : List (BitVec 64)) (ks : List ClassKey) (q q' : 
     have hq2 := q2.isLt
     have hr8 := Dread.SlotsProof.le_round8 (4 * k.ds.length)
     have he : (a + BitVec.ofNat 64 (4 * k.ds.length)).toNat = a.toNat + 4 * k.ds.length :=
-      Dread.SlotsProof.ofNat_toNat_add (by omega)
+      Dread.SlotsProof.ofNat_toNat_add (by lia)
     have hl : (k.ds.map (BitVec.ofNat 32)).length = k.ds.length := by simp
-    exact sseq (smem h1) (sseq (sone (ib_owned a _ (by omega)) (b := a + BitVec.ofNat 64 (4 * k.ds.length))
-        (by omega))
-      (sseq (sone (entails_refl _) (b := q2) (by omega)) (keySegs_span kw ks q2 q')))
+    exact sseq (smem h1) (sseq (sone (ib_owned a _ (by lia)) (b := a + BitVec.ofNat 64 (4 * k.ds.length))
+        (by lia))
+      (sseq (sone (entails_refl _) (b := q2) (by lia)) (keySegs_span kw ks q2 q')))
   | [], _ :: _, _, _ => by
     first
       | exact false_ent
@@ -237,15 +237,15 @@ theorem slotsReg_span (sls : List ClassSlot) (A M w : BitVec 64) :
   have hc := Dread.SlotsModel.motPosOf_length_le sls
   have hr8 := Dread.SlotsProof.le_round8 (4 * sls.length)
   have a2 : (M + BitVec.ofNat 64 (4 * (Dread.motPosOf sls).length)).toNat =
-      M.toNat + 4 * (Dread.motPosOf sls).length := Dread.SlotsProof.ofNat_toNat_add (by omega)
+      M.toNat + 4 * (Dread.motPosOf sls).length := Dread.SlotsProof.ofNat_toNat_add (by lia)
   have a3 : (M + BitVec.ofNat 64 (round8 (4 * sls.length))).toNat = M.toNat + round8 (4 * sls.length) :=
-    Dread.SlotsProof.ofNat_toNat_add (by omega)
+    Dread.SlotsProof.ofNat_toNat_add (by lia)
   have hl : (G4T.MinorSlot.u32s (Dread.motPosOf sls)).length = (Dread.motPosOf sls).length := by
     simp [G4T.MinorSlot.u32s]
-  exact sseq (sone (Dread.SlotsProof.slotArr_region A sls Ps hPs (by omega)) (b := M) (by omega))
-    (sseq (sone (Dread.SlotsProof.words32_region M _ (by omega))
-        (b := M + BitVec.ofNat 64 (4 * (Dread.motPosOf sls).length)) (by omega))
-      (sseq (sone (entails_refl _) (b := M + BitVec.ofNat 64 (round8 (4 * sls.length))) (by omega))
+  exact sseq (sone (Dread.SlotsProof.slotArr_region A sls Ps hPs (by lia)) (b := M) (by lia))
+    (sseq (sone (Dread.SlotsProof.words32_region M _ (by lia))
+        (b := M + BitVec.ofNat 64 (4 * (Dread.motPosOf sls).length)) (by lia))
+      (sseq (sone (entails_refl _) (b := M + BitVec.ofNat 64 (round8 (4 * sls.length))) (by lia))
         (chunks_span sls Ps _ w)))
 
 /-- The room part of `readOut` (`some`): the bytes up to the SLOT array, the slots, the classes' u32 list and
@@ -258,28 +258,28 @@ theorem readRest_span (rt rt' SA M RC : BitVec 64) (cr : ClassRead)
       ⌜rt.toNat ≤ rt'.toNat⌝ ∗ memRegion rt (rt'.toNat - rt.toNat) := by
   have ht := rt'.isLt
   have he : (RC + BitVec.ofNat 64 (4 * cr.recCls.length)).toNat = RC.toNat + 4 * cr.recCls.length :=
-    Dread.SlotsProof.ofNat_toNat_add (by omega)
+    Dread.SlotsProof.ofNat_toNat_add (by lia)
   have hl : (G4T.MinorSlot.u32s cr.recCls).length = cr.recCls.length := by simp [G4T.MinorSlot.u32s]
   exact sseq (smem h1) (sseq (slotsReg_span cr.slots SA M RC)
-    (sseq (sone (ib_owned RC _ (by omega)) (b := RC + BitVec.ofNat 64 (4 * cr.recCls.length)) (by omega))
-      (sone (entails_refl _) (b := rt') (by omega))))
+    (sseq (sone (ib_owned RC _ (by lia)) (b := RC + BitVec.ofNat 64 (4 * cr.recCls.length)) (by lia))
+      (sone (entails_refl _) (b := rt') (by lia))))
 
 /-- The RD's first 24 bytes (`RdCells`) and its `RD_MS` word at `o + 24` are the owned span `[o, o + 32)`. -/
 theorem rd32_span (o O : BitVec 64) (n m : Nat) (SA RC : BitVec 64) (h : o.toNat + 32 < 2 ^ 64) :
     Dread.RdCells o n m SA RC ∗ ((o + 24#64) ↦₆₄ O) ⊢
       ⌜o.toNat ≤ (o + 32#64).toNat⌝ ∗ memRegion o ((o + 32#64).toNat - o.toNat) := by
-  have a4 : (o + 4#64).toNat = o.toNat + 4 := Dread.SlotsProof.ofNat_toNat_add (by omega)
-  have a8 : (o + 8#64).toNat = o.toNat + 8 := Dread.SlotsProof.ofNat_toNat_add (by omega)
-  have a16 : (o + 16#64).toNat = o.toNat + 16 := Dread.SlotsProof.ofNat_toNat_add (by omega)
-  have a24 : (o + 24#64).toNat = o.toNat + 24 := Dread.SlotsProof.ofNat_toNat_add (by omega)
-  have a32 : (o + 32#64).toNat = o.toNat + 32 := Dread.SlotsProof.ofNat_toNat_add (by omega)
+  have a4 : (o + 4#64).toNat = o.toNat + 4 := Dread.SlotsProof.ofNat_toNat_add (by lia)
+  have a8 : (o + 8#64).toNat = o.toNat + 8 := Dread.SlotsProof.ofNat_toNat_add (by lia)
+  have a16 : (o + 16#64).toNat = o.toNat + 16 := Dread.SlotsProof.ofNat_toNat_add (by lia)
+  have a24 : (o + 24#64).toNat = o.toNat + 24 := Dread.SlotsProof.ofNat_toNat_add (by lia)
+  have a32 : (o + 32#64).toNat = o.toNat + 32 := Dread.SlotsProof.ofNat_toNat_add (by lia)
   unfold Dread.RdCells
   simp only [sepConj_assoc]
-  exact sseq (sone (Dread.SlotsProof.pts32_region _ _) (b := o + 4#64) (by omega))
-    (sseq (sone (Dread.SlotsProof.pts32_region _ _) (b := o + 8#64) (by omega))
-      (sseq (sone (Dread.SlotsProof.pts64_region _ _) (b := o + 16#64) (by omega))
-        (sseq (sone (Dread.SlotsProof.pts64_region _ _) (b := o + 24#64) (by omega))
-          (sone (Dread.SlotsProof.pts64_region _ _) (b := o + 32#64) (by omega)))))
+  exact sseq (sone (Dread.SlotsProof.pts32_region _ _) (b := o + 4#64) (by lia))
+    (sseq (sone (Dread.SlotsProof.pts32_region _ _) (b := o + 8#64) (by lia))
+      (sseq (sone (Dread.SlotsProof.pts64_region _ _) (b := o + 16#64) (by lia))
+        (sseq (sone (Dread.SlotsProof.pts64_region _ _) (b := o + 24#64) (by lia))
+          (sone (Dread.SlotsProof.pts64_region _ _) (b := o + 32#64) (by lia)))))
 
 /-- In `cbcOut`'s use (`readOut RD (some rd) (RD + 32) q1` and the `RD_MS` word): the owned span `[RD, q1)`. -/
 theorem readOutRD_span (RD O q1 : BitVec 64) (cr : ClassRead) (h : RD.toNat + 32 ≤ q1.toNat) :
@@ -296,7 +296,7 @@ theorem readOutRD_span (RD O q1 : BitVec 64) (cr : ClassRead) (h : RD.toNat + 32
   rw [sepConj_assoc]
   refine pure_elim fun ⟨h1, h2, _, _⟩ => ?_
   refine entails_trans rearr ?_
-  exact sseq (rd32_span RD O _ _ SA RC (by omega)) (readRest_span (RD + 32#64) q1 SA M RC cr h1 h2)
+  exact sseq (rd32_span RD O _ _ SA RC (by lia)) (readRest_span (RD + 32#64) q1 SA M RC cr h1 h2)
 
 /-! ## The classes' out -/
 
@@ -311,14 +311,14 @@ theorem cbcOut_span (x : G4.P4.CbA) (v : ClassRead × List TargetMajor) (s : Mac
   have hrt := rt'.isLt
   have hq2 := q2.isLt
   have hK : (K + BitVec.ofNat 64 (24 * keys.length)).toNat = K.toNat + 24 * keys.length :=
-    Dread.SlotsProof.ofNat_toNat_add (by omega)
+    Dread.SlotsProof.ofNat_toNat_add (by lia)
   have hO : (O + BitVec.ofNat 64 (64 * keys.length)).toNat = O.toNat + 64 * keys.length :=
-    Dread.SlotsProof.ofNat_toNat_add (by omega)
+    Dread.SlotsProof.ofNat_toNat_add (by lia)
   refine entails_trans (sepConj_mono_right grp) ?_
   exact sseq (smem h1) (sseq (readOutRD_span RD O q1 v.1 h2) (sseq (smem h3)
-    (sseq (sone (ws64_owned kw K (by omega)) (b := K + BitVec.ofNat 64 (24 * keys.length)) (by omega))
+    (sseq (sone (ws64_owned kw K (by lia)) (b := K + BitVec.ofNat 64 (24 * keys.length)) (by lia))
       (sseq (keySegs_span kw keys _ q2) (sseq (smem h5)
-        (tmajs_span _ v.2 tms O _ rt' (by omega)))))))
+        (tmajs_span _ v.2 tms O _ rt' (by lia)))))))
 
 theorem cbcOut_fill (x : G4.P4.CbA) (v : ClassRead × List TargetMajor) (s : MachineData) (rt rt' : BitVec 64) :
     G4.P4.cbcOut x v s rt rt' ⊢ RoomBytes rt (rt'.toNat - rt.toNat) :=

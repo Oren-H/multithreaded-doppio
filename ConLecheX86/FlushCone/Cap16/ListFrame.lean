@@ -36,7 +36,7 @@ theorem u32At_setHalves_out (ws : List (BitVec 64)) (j : Nat) (vs : List (BitVec
 theorem u32At_zero_setHalves (ws : List (BitVec 64)) (j : Nat) (vs : List (BitVec 32))
     (hj : j + vs.length ≤ 2 * ws.length) (hpos : 1 ≤ j) :
     u32At (setHalves ws j vs) 0 0 = u32At ws 0 0 :=
-  u32At_setHalves_out ws j vs hj 0 0 (by omega) (by omega)
+  u32At_setHalves_out ws j vs hj 0 0 (by lia) (by lia)
 
 /-- **The geometry carries across a list write**: what held of the entry's image against the ghost's holds
 against the ghost after the call. -/

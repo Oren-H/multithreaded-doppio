@@ -140,7 +140,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd : Nat)
   obtain ⟨⟨h14, h15, ⟨⟨hdi, hsi, hdx, hseg, hlive⟩, hal4, hn32⟩, hrep, hφ, hlim, hneed, hroom⟩, -⟩ := id hargs
   obtain ⟨hka, hra, hxa, harea⟩ := id hacc
   have hneed' : a.lo.toNat + (64 + nd) ≤ s.regs.rsp.toBitVec.toNat := hneed
-  have h56 : a.lo.toNat + 56 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have h56 : a.lo.toNat + 56 ≤ s.regs.rsp.toBitVec.toNat := by lia
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 56) h56
   rw [show (minorsFromXC T nd).pre a t.noMem = KCells T.V a.S a.B a.x ∗ KnotWords a.S a.lim a.φ false ∗
     IbRoom a.S a.rb a.rt a.rl ∗ ((a.a.base ↦₆₄* a.a.ws) ∗ emp) ∗
@@ -152,29 +152,29 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd : Nat)
   xrun hk
   have hr0 := s.regs.rsp.toBitVec.isLt
   have hn4 : (s.regs.rsi.toBitVec * 4#64).toNat = 4 * a.a.pre.length := by
-    rw [BitVec.toNat_mul, hsi, BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_mul, hsi, BitVec.toNat_ofNat]; lia
   have hr56 : (s.regs.rsp.toBitVec - 56#64).toNat = s.regs.rsp.toBitVec.toNat - 56 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hlo' : s.regs.rsp.toBitVec - 56#64 - BitVec.ofNat 64 ((s.regs.rsp.toBitVec - 56#64).toNat - a.lo.toNat) =
       a.lo := by
-    apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_sub, BitVec.toNat_ofNat, hr56]; omega
+    apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_sub, BitVec.toNat_ofNat, hr56]; lia
   xcallRe hal0 with (⟨a.rb, a.rt, a.rl⟩ : AllocArgs)
   case room => exact (s.regs.rsp.toBitVec - 56#64).toNat - a.lo.toNat
-  case hroom => rw [hr56]; omega
-  case hD => omega
+  case hroom => rw [hr56]; lia
+  case hD => lia
   case hmem =>
     simp only [Reg64s.get64, ibAllocC, callEntry_r14']
     rw [hlo', h14]
     xent
-  case hal => show (s.regs.rsp.toBitVec - 56#64).toNat % 16 = 0; rw [hr56]; omega
+  case hal => show (s.regs.rsp.toBitVec - 56#64).toNat % 16 = 0; rw [hr56]; lia
   case hdf => exact hdf
   case hargs => exact hroom
   case hacc => show IbRoomAcc _ _ _; rw [callEntry_r14']; rw [h14]; exact hra
   case hstk =>
-    have := (harea.below (n := 64) (by omega)).guard (slack := 0) (by
-      rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
+    have := (harea.below (n := 64) (by lia)).guard (slack := 0) (by
+      rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
     simp only [Reg64s.get64]
-    rwa [show s.regs.rsp.toBitVec - 56#64 - 8 = s.regs.rsp.toBitVec - BitVec.ofNat 64 64 by bv_omega]
+    rwa [show s.regs.rsp.toBitVec - 56#64 - 8 = s.regs.rsp.toBitVec - BitVec.ofNat 64 64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   case hend =>
     intro ra' a' s' hg hm'
     refine Runs.done (Or.inl (ConLecheX86.F2.Prove.F11.ibKW.out_end_of T hg ?_ ?_ hkept ?_))
@@ -191,9 +191,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd : Nat)
     simp only [Reg64s.get64, callEntry_r14', callEntry_rdi', hn4, ConLecheX86.Prove.F11.Iota.MinorsFrom.round8_4n] at hal1 ⊢
     rw [hlo', h14]
     have hnw : 8 * ((a.a.pre.length + 1) / 2) ≤ a.rl.toNat - a.rt.toNat := by
-      have := hroom.al_top; have := hroom.al_lim; have := hroom.le2; have := hal1.1; omega
+      have := hroom.al_top; have := hroom.al_lim; have := hroom.le2; have := hal1.1; lia
     have hrl := a.rl.isLt
-    refine wpS_sat_ent (ConLecheX86.Prove.F11.Iota.MinorsFrom.ent_conv (by xent) (ConLecheX86.Prove.F11.Iota.MinorsFrom.buf_cells a.rt a.a.pre.length (by omega))) ?_
+    refine wpS_sat_ent (ConLecheX86.Prove.F11.Iota.MinorsFrom.ent_conv (by xent) (ConLecheX86.Prove.F11.Iota.MinorsFrom.buf_cells a.rt a.a.pre.length (by lia))) ?_
     refine wpS_sat_ex (by
       conv => lhs; simp only [sepExists_sepConj, sepConj_sepExists]
       exact entails_refl _) (fun cs => ?_)
@@ -202,19 +202,19 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd : Nat)
       exact entails_refl _) (fun hcs => ?_)
     xrun hk
     obtain ⟨hbx, hbp, h12, h13, h14', h15'⟩ := hsaved
-    obtain ⟨hroom8, ht8⟩ := roomOK_alloc hroom hnw (by omega)
+    obtain ⟨hroom8, ht8⟩ := roomOK_alloc hroom hnw (by lia)
     xcut (.loop 0 [] cs a.x a.φ w)
     · unfold LoopRegs
       refine ⟨?_, rfl, hdx, hdi, hsi, Nat.zero_le _, Nat.le_refl _, h14', h15', rfl, hkept,
         by rw [← h14']; exact h14, by rw [← h15']; exact h15, ⟨s, hsp, hargs, hacc⟩, by rw [← hsp]; exact hal,
         @Done.zero T.I _ _ _, hrep, ConLecheX86.F2.Prove.F11.IGeom.refl T _, hka, rfl, Nat.le_refl _, fun _ _ _ => rfl, hcs,
-        fun j hj => absurd hj (Nat.not_lt_zero _), by have := hroom.le2; simp only [nW]; omega, hroom8⟩
+        fun j hj => absurd hj (Nat.not_lt_zero _), by have := hroom.le2; simp only [nW]; lia, hroom8⟩
       rw [← hsp]; exact (BitVec.sub_add_cancel _ _).symm
     · rw [hrax', hbx, hbp, h12, h13] at hm
       simp only [loopMem, List.length_nil, top1, nW]
       xnormt
       xsep hm
     · show a.a.pre.length - 0 < a.a.pre.length + 1
-      omega
+      lia
 
 end ConLecheX86.F2.Prove.F11.Iota.MinorsFrom

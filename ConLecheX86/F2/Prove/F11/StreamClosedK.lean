@@ -172,9 +172,9 @@ theorem closedK_of {T : TierI} {L2 : Lim2} {K : KeptKRel L2 T.V} (L : KeptLbv L2
   ·
     refine ⟨hrep.1, ?_, ?_, ?_, ?_, hlen0, hfit0, hok0⟩
     · show y.lo.toNat + 64 ≤ y.lim.toNat
-      omega
+      lia
     · show y.lo.toNat + 32 ≤ t.noMem.regs.rsp.toBitVec.toNat
-      omega
+      lia
     · show (y.σ.store.decodeE t.noMem.regs.rdi.toBitVec.toNat).isSome
       rw [hrdi]; exact isSome_dec hrep.1.wf hla
     · show (y.σ.store.decodeE t.noMem.regs.rsi.toBitVec.toNat).isSome

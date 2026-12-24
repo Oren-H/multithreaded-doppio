@@ -1,5 +1,6 @@
 import ConLecheX86.F2.Prove.F0.LayoutJoinM
-import ConLecheX86Text.Version26
+import ConLecheX86.F2.Prove.F0.EntryLayoutX
+import ConLecheX86Text.Version29
 
 open Kraken.X64
 
@@ -19,9 +20,12 @@ open ConLecheX86.Hand.Prove.F0.AskWords (askWordsM)
 
 namespace ConLecheX86.F2.Prove.F0.LayoutJoinM
 
-/-- **The row's real obligation**: the text's `entry_layout` meets the contract. -/
+def EntryLayoutBaseMeets [XHost] : Prop :=
+  ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.entry_layout k →
+    entryLayoutBaseC.Meets 0 (Kraken.Labels.label! "entry_layout")
+
 def EntryLayoutJoinMeets [XHost] : Prop :=
-  ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.entry_layout k →
-    entryLayoutJoinC.Meets 0 (Kraken.Labels.label! "entry_layout")
+  ∀ {k k2 : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.entry_layout k → XInfixAt EntryLayoutX.code k2 →
+    entryLayoutJoinC.Meets 16 (Kraken.Labels.label! "entry_layout_x")
 
 end ConLecheX86.F2.Prove.F0.LayoutJoinM

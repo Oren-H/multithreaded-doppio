@@ -17,15 +17,15 @@ namespace ConLecheX86.Prove.F11.KnotKeepWhnfCore
 set_option maxHeartbeats 2000000 in
 /-- `whnfAppH`: the spine consumed against the head normal form — a λ head peels, another head tries ι. -/
 theorem kDeclKeep_whnfAppF {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (eager : Bool) (d : Nat)
-    (args : Array Handle) : ∀ (n i : Nat) (v : Handle), args.size - i ≤ n →
-    KDeclKeep (whnfAppH fe eager K d v args i) := by
+    (e : Handle) (args : Array Handle) : ∀ (n i : Nat) (v : Handle), args.size - i ≤ n →
+    KDeclKeep (whnfAppH fe eager K d e v args i) := by
   intro n
   induction n with
   | zero =>
     intro i v hn
     unfold whnfAppH
     split
-    · rename_i hi; exact absurd hi (by omega)
+    · rename_i hi; exact absurd hi (by lia)
     · exact kDeclKeep_pure _
   | succ n ih =>
     intro i v hn
@@ -34,17 +34,18 @@ theorem kDeclKeep_whnfAppF {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (eager : B
     repeat' (first
       | with_reducible refine kDeclKeep_bind ?_ (fun _ => ?_)
       | with_reducible refine kDeclKeep_ite ?_ ?_
+      | with_reducible refine kDeclKeep_asks ?_
       | kleaf
       | with_reducible exact kDeclKeep_betaPeelH _ _ _ _
       | with_reducible exact kDeclKeep_Red_mkApp _ _
       | with_reducible exact kDeclKeep_iotaRecH hK _ _ _ _ _ _ _ _ _ _ _
-      | with_reducible exact ih (i + 1) _ (by omega)
+      | with_reducible exact ih (i + 1) _ (by lia)
       | split)
 
 theorem kDeclKeep_whnfAppH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (eager : Bool) (d : Nat)
-    (v : Handle) (args : Array Handle) (i : Nat) :
-    KDeclKeep (whnfAppH fe eager K d v args i) :=
-  kDeclKeep_whnfAppF hK fe eager d args (args.size - i) i v (Nat.le_refl _)
+    (e v : Handle) (args : Array Handle) (i : Nat) :
+    KDeclKeep (whnfAppH fe eager K d e v args i) :=
+  kDeclKeep_whnfAppF hK fe eager d e args (args.size - i) i v (Nat.le_refl _)
 
 set_option maxHeartbeats 1000000 in
 /-- `whnfStuckH`: one ι attempt on a spine whose head is its own head normal form. -/
@@ -55,6 +56,7 @@ theorem kDeclKeep_whnfStuckH {K : KnotH} (hK : KnotKeeps K) (fe : EnvV) (eager :
   repeat' (first
     | with_reducible refine kDeclKeep_bind ?_ (fun _ => ?_)
     | with_reducible refine kDeclKeep_ite ?_ ?_
+    | with_reducible refine kDeclKeep_asks ?_
     | kleaf
     | with_reducible exact kDeclKeep_iotaRecH hK _ _ _ _ _ _ _ _ _ _ _
     | split)

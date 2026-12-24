@@ -35,7 +35,7 @@ omit [XHost] in
 theorem room_ce {L : List (BitVec 8)} {c : Nat} (hL : LineAt L) (hno : 0x0A#8 ∉ L.take c) : c + 64 < L.length := by
   obtain ⟨⟨eL, heL, hlen⟩, -⟩ := hL
   have := cur_le_r3 heL hno
-  omega
+  lia
 
 /-- The rest of the block `hTConst` after its third `ps_nat`. -/
 def restE_tc : Program := ⸨prog|

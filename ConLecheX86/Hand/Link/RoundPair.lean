@@ -86,7 +86,7 @@ theorem Counted.le_fuel {Q : Expr → Prop} {env : Env} (henv : EnvWF env) {eage
   have h4 : n ≤ ownRounds + hitRounds * 2 ^ 32 :=
     h2.le (fun a E E' d d' k k' ⟨⟨G, h⟩, _⟩ ⟨⟨G', h'⟩, _⟩ hw hw' hr hr' => (rounds_names henv hwf h h' hw hw' hr).unique hr') fun a E ⟨⟨G, h⟩, _⟩ => stands_lt hwf (G := G) h
   have h5 : whnfLoopFuel = 4611686018427387904 := by unfold whnfLoopFuel; rfl
-  rw [h5]; rw [ownRounds_eq] at h4; unfold hitRounds at h4; omega
+  rw [h5]; rw [ownRounds_eq] at h4; unfold hitRounds at h4; lia
 
 /-- **What the loop answers for a counted term at any budget is con-leche's own answer.** -/
 theorem Counted.whnf {Q : Expr → Prop} {env : Env} (henv : EnvWF env) {eager : Bool} {st : Store} (hwf : st.WF) {E w : Expr} (h : Counted Q env eager st E)
@@ -109,6 +109,6 @@ theorem Counted.hit {Q : Expr → Prop} {env : Env} (henv : EnvWF env) {eager : 
   obtain ⟨n, h1, h2⟩ := h
   obtain ⟨w, hw⟩ := (h1 d hF.to_wscopedB).1
   obtain ⟨m, hm, hr⟩ := rounds_of_ok (hup n w hw)
-  exact ⟨m, fun d' hd' => rounds_depth henv hE (Expr.WScoped.of_wscopedB hd') hr, h2.hit hi hE hr (by omega)⟩
+  exact ⟨m, fun d' hd' => rounds_depth henv hE (Expr.WScoped.of_wscopedB hd') hr, h2.hit hi hE hr (by lia)⟩
 
 end ConLecheX86.Link

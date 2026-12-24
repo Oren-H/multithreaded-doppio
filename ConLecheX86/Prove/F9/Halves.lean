@@ -22,7 +22,7 @@ theorem halves_cons (w : BitVec 64) (ws : List (BitVec 64)) :
 @[simp] theorem halves_length (ws : List (BitVec 64)) : (halves ws).length = 2 * ws.length := by
   induction ws with
   | nil => rfl
-  | cons w ws ih => simp only [halves_cons, List.length_cons, ih]; omega
+  | cons w ws ih => simp only [halves_cons, List.length_cons, ih]; lia
 
 theorem unpack64_split (w : BitVec 64) :
     unpack64 w = unpack32 (w.extractLsb' 0 32) ++ unpack32 (w.extractLsb' 32 32) := by
@@ -35,10 +35,10 @@ theorem unpack64_split (w : BitVec 64) :
   simp only [List.cons_append, List.nil_append, List.cons.injEq, and_true]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> (ext i hi; simp [BitVec.getElem_extractLsb']) <;>
     first
-    | (intro _; omega)
-    | (rw [show 32 + (8 + i) = 40 + i by omega]; simp; omega)
-    | (rw [show 32 + (16 + i) = 48 + i by omega]; simp; omega)
-    | (rw [show 32 + (24 + i) = 56 + i by omega]; simp; omega)
+    | (intro _; lia)
+    | (rw [show 32 + (8 + i) = 40 + i by lia]; simp; lia)
+    | (rw [show 32 + (16 + i) = 48 + i by lia]; simp; lia)
+    | (rw [show 32 + (24 + i) = 56 + i by lia]; simp; lia)
 
 /-- A 64-bit cell is its two u32 halves. -/
 theorem pts64_halves (a w : BitVec 64) :
@@ -62,12 +62,12 @@ theorem words32_slice (a : BitVec 64) (vs : List (BitVec 32)) (i n : Nat) (h : i
     (a ↦₃₂* vs) = (a ↦₃₂* vs.take i) ∗ ((a + BitVec.ofNat 64 (4 * i)) ↦₃₂* (vs.drop i).take n) ∗
       ((a + BitVec.ofNat 64 (4 * (i + n))) ↦₃₂* vs.drop (i + n)) := by
   have e1 := WordList.words32_append a (vs.take i) (vs.drop i)
-  rw [List.take_append_drop, List.length_take_of_le (by omega)] at e1
+  rw [List.take_append_drop, List.length_take_of_le (by lia)] at e1
   have e2 := WordList.words32_append (a + BitVec.ofNat 64 (4 * i)) ((vs.drop i).take n) ((vs.drop i).drop n)
-  rw [List.take_append_drop, List.length_take_of_le (by simp; omega), List.drop_drop] at e2
+  rw [List.take_append_drop, List.length_take_of_le (by simp; lia), List.drop_drop] at e2
   rw [e1, e2]
   have e3 : a + BitVec.ofNat 64 (4 * i) + BitVec.ofNat 64 (4 * n) = a + BitVec.ofNat 64 (4 * (i + n)) := by
-    rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; omega
+    rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; lia
   rw [e3]
 
 /-- **A u32 list lends itself read-only.** -/
@@ -95,14 +95,14 @@ theorem halves_getD (ws : List (BitVec 64)) (o j : Nat) :
     · rcases j with _ | _ | j
       · simp [halves_cons, BitVec.extractLsb'_toNat]
       · simp [halves_cons, BitVec.extractLsb'_toNat, Nat.shiftRight_eq_div_pow]
-      · have e : 2 * 0 + (j + 2) = 2 * 0 + j + 2 := by omega
+      · have e : 2 * 0 + (j + 2) = 2 * 0 + j + 2 := by lia
         rw [e, halves_cons, List.getD_cons_succ, List.getD_cons_succ, ih 0 j]
-        have e2 : 0 + (j + 2) / 2 = (0 + j / 2) + 1 := by omega
-        have e3 : (j + 2) % 2 = j % 2 := by omega
+        have e2 : 0 + (j + 2) / 2 = (0 + j / 2) + 1 := by lia
+        have e3 : (j + 2) % 2 = j % 2 := by lia
         rw [e2, e3, List.getD_cons_succ]
-    · have e : 2 * (o + 1) + j = 2 * o + j + 2 := by omega
+    · have e : 2 * (o + 1) + j = 2 * o + j + 2 := by lia
       rw [e, halves_cons, List.getD_cons_succ, List.getD_cons_succ, ih o j]
-      have e2 : o + 1 + j / 2 = (o + j / 2) + 1 := by omega
+      have e2 : o + 1 + j / 2 = (o + j / 2) + 1 := by lia
       rw [e2, List.getD_cons_succ]
 
 end ConLecheX86.Prove.F9.Pin

@@ -41,11 +41,11 @@ theorem land_mask16 {n : Nat} (hn : n < 2 ^ 64) : n &&& (2 ^ 64 - 16) = n / 16 *
   simp only [Nat.testBit_and, Nat.testBit_shiftLeft, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one]
   by_cases h4 : 4 ≤ i
   · by_cases h64 : i < 64
-    · have e : 4 + (i - 4) = i := by omega
-      simp [h4, show i - 4 < 60 by omega, e]
+    · have e : 4 + (i - 4) = i := by lia
+      simp [h4, show i - 4 < 60 by lia, e]
     · have : n.testBit i = false :=
-        Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hn (Nat.pow_le_pow_right (by omega) (by omega)))
-      simp [this, h4, show ¬ i - 4 < 60 by omega]
+        Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hn (Nat.pow_le_pow_right (by lia) (by lia)))
+      simp [this, h4, show ¬ i - 4 < 60 by lia]
   · simp [h4]
 
 /-- The text's buffer size (`leaq 15(,%rax,4), %rcx; andq $-16, %rcx`) is `bufSz k`. -/
@@ -56,19 +56,19 @@ theorem bufSz_bv {k : Nat} (hk : 4 * k + 15 < 2 ^ 64) {r : BitVec 64} (hr : r.to
   have h1 : (r * 4#64 + 15#64).toNat = 4 * k + 15 := by
     rw [BitVec.toNat_add, BitVec.toNat_mul, hr]
     simp only [BitVec.toNat_ofNat]
-    omega
+    lia
   have h2 : (BitVec.ofInt 64 (-16)).toNat = 2 ^ 64 - 16 := by decide
-  rw [h1, h2, land_mask16 (by omega), BitVec.toNat_ofNat]
-  unfold bufSz; omega
+  rw [h1, h2, land_mask16 (by lia), BitVec.toNat_ofNat]
+  unfold bufSz; lia
 
 theorem bufSz_ge (k : Nat) : 4 * k ≤ bufSz k := by
-  unfold bufSz; omega
+  unfold bufSz; lia
 
 theorem bufSz_lt (k : Nat) : bufSz k < 4 * k + 16 := by
-  unfold bufSz; omega
+  unfold bufSz; lia
 
 theorem bufSz_mod (k : Nat) : bufSz k % 16 = 0 := by
-  unfold bufSz; omega
+  unfold bufSz; lia
 
 /-! ## The frame's addresses -/
 
@@ -80,7 +80,7 @@ theorem pk_cons (t : MachineData) (p : Handle) (P : List Handle) :
   congr 1
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem pk_nil (t : MachineData) : pk t [] = fb t := by
   unfold pk; simp
@@ -91,7 +91,7 @@ theorem pend_push (t : MachineData) (p : Handle) (P : List Handle) :
       PendAt (pk t (p :: P)) (p :: P) := by
   rw [pk_cons]
   simp only [PendAt]
-  rw [show pk t P - 16#64 + 16#64 = pk t P by bv_omega]
+  rw [show pk t P - 16#64 + 16#64 = pk t P by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
 
 /-- **A pop** (the store loop: the key at `rsp`, then `addq $16, %rsp`). -/
 theorem pend_pop (t : MachineData) (p : Handle) (P : List Handle) :
@@ -149,8 +149,8 @@ theorem memRegion_words32 (a : BitVec 64) (k : Nat) (h : 4 * k ≤ 2 ^ 64) :
       obtain ⟨hl, hh⟩ := hh
       rw [List.length_eq_zero_iff.mp hl] at hh; exact hh
   | succ k ih =>
-    rw [show 4 * (k + 1) = 4 + 4 * k by omega, memRegion_split a 4 (4 * k) (by omega), memRegion_four,
-      ih _ (by omega)]
+    rw [show 4 * (k + 1) = 4 + 4 * k by lia, memRegion_split a 4 (4 * k) (by lia), memRegion_four,
+      ih _ (by lia)]
     ext hp
     constructor
     · rintro ⟨h1, h2, hd, rfl, ⟨v, hv⟩, ⟨old, ho⟩⟩
@@ -177,7 +177,7 @@ theorem memRegion_words32 (a : BitVec 64) (k : Nat) (h : 4 * k ≤ 2 ^ 64) :
 /-- A region of `4k` bytes is `k` u32 cells (the buffer handed to `spine_fill`). -/
 theorem region_words32 {a : BitVec 64} {k : Nat} (h : a.toNat + 4 * k ≤ 2 ^ 64) :
     memRegion a (4 * k) ⊢ ∃∗ old : List (BitVec 32), ⌜old.length = k⌝ ∗ ConLecheX86.Prove.Store.pointsToWords32 a old := by
-  rw [memRegion_words32 a k (by omega)]; exact fun _ hh => hh
+  rw [memRegion_words32 a k (by lia)]; exact fun _ hh => hh
 
 /-- u32 cells are a region again (a buffer freed). -/
 theorem words32_region (a : BitVec 64) (ws : List (BitVec 32)) (h : 4 * ws.length ≤ 2 ^ 64) :
@@ -191,10 +191,10 @@ theorem words32_region (a : BitVec 64) (ws : List (BitVec 32)) (h : 4 * ws.lengt
 /-- A filled buffer given back as a region of its size. -/
 theorem buf_region {a : BitVec 64} {ws : List (BitVec 32)} {sz : Nat} (h : 4 * ws.length ≤ sz)
     (h2 : a.toNat + sz ≤ 2 ^ 64) : Buf a ws sz ⊢ memRegion a sz := by
-  have e := memRegion_split a (4 * ws.length) (sz - 4 * ws.length) (by omega)
-  rw [show 4 * ws.length + (sz - 4 * ws.length) = sz by omega] at e
+  have e := memRegion_split a (4 * ws.length) (sz - 4 * ws.length) (by lia)
+  rw [show 4 * ws.length + (sz - 4 * ws.length) = sz by lia] at e
   rw [e]
   unfold Buf
-  exact sepConj_mono_left (words32_region a ws (by omega))
+  exact sepConj_mono_left (words32_region a ws (by lia))
 
 end ConLecheX86.Prove.F7.WhnfCore

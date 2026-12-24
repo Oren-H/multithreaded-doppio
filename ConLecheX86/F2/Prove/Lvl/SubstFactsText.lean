@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Lvl.SubstFacts
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 
 open Kraken.X64
 
@@ -18,6 +18,6 @@ namespace ConLecheX86.F2.Prove.Lvl.Subst
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Lvl
 
 /-- The blocks are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version26.fn.lvl_subst := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version29.fn.lvl_subst := by rfl
 
 end ConLecheX86.F2.Prove.Lvl.Subst

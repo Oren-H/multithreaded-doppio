@@ -18,7 +18,7 @@ theorem and2048 (s : Nat) : s &&& 2048 = s / 2 ^ 11 % 2 ^ 1 * 2 ^ 11 := by
   rw [Nat.testBit_and, Nat.testBit_mul_two_pow, Nat.testBit_mul_two_pow,
     Nat.testBit_two_pow_sub_one, Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow]
   by_cases h : 11 ≤ i
-  · rw [show i - 11 + 11 = i by omega]
+  · rw [show i - 11 + 11 = i by lia]
     simp only [h, decide_true, Bool.true_and]
     exact Bool.and_comm ..
   · simp [h]
@@ -36,12 +36,12 @@ theorem test2048_fld {w : BitVec 64} :
     have h0 : w.toNat % 2 ^ 32 &&& 2048 = 0 := by rw [← hb, h]; rfl
     rw [and2048] at h0
     simp only [Store.fld]
-    omega
+    lia
   · intro h
     simp only [Store.fld] at h
     apply BitVec.eq_of_toNat_eq
     rw [hb, and2048, BitVec.toNat_ofNat]
-    omega
+    lia
 
 omit [XHost] in
 /-- A SMALL literal: bit 11 clear means a value below `2 ^ 64`, which is a fixed node of three words whose
@@ -52,18 +52,18 @@ theorem natlit_small {w : BitVec 64} {v : Node} (h9 : tagOf v = 9) (hnb : NatBit
   | e e =>
     cases e <;>
       first
-        | (simp only [tagOf] at h9 <;> omega)
+        | (simp only [tagOf] at h9 <;> lia)
         | (rename_i n
            simp only [NatBitOK] at hnb
            have hlt : n < 2 ^ 64 := by
              have hns : ¬ (2 ^ 64 ≤ n) := by rw [← hnb, hbit]; decide
-             omega
+             lia
            exact ⟨by simp [genFixed, hlt], rfl, by simp [Node.words, hlt]⟩)
-  | l l => cases l <;> simp only [tagOf] at h9 <;> omega
-  | ls us => simp only [tagOf] at h9; omega
-  | n n => cases n <;> simp only [tagOf] at h9 <;> omega
-  | s y => simp only [tagOf] at h9; omega
-  | bs y => simp only [tagOf] at h9; omega
+  | l l => cases l <;> simp only [tagOf] at h9 <;> lia
+  | ls us => simp only [tagOf] at h9; lia
+  | n n => cases n <;> simp only [tagOf] at h9 <;> lia
+  | s y => simp only [tagOf] at h9; lia
+  | bs y => simp only [tagOf] at h9; lia
 
 omit [XHost] in
 /-- A BIG literal: bit 11 set means a chunk, whose key part starts three words into the node. -/
@@ -73,15 +73,15 @@ theorem natlit_var {w : BitVec 64} {v : Node} (h9 : tagOf v = 9) (hnb : NatBitOK
   | e e =>
     cases e <;>
       first
-        | (simp only [tagOf] at h9 <;> omega)
+        | (simp only [tagOf] at h9 <;> lia)
         | (rename_i n
            simp only [NatBitOK] at hnb
            have hge : 2 ^ 64 ≤ n := by rw [← hnb]; exact hbit
            exact ⟨by simp [genVar, hge], rfl⟩)
-  | l l => cases l <;> simp only [tagOf] at h9 <;> omega
-  | ls us => simp only [tagOf] at h9; omega
-  | n n => cases n <;> simp only [tagOf] at h9 <;> omega
-  | s y => simp only [tagOf] at h9; omega
-  | bs y => simp only [tagOf] at h9; omega
+  | l l => cases l <;> simp only [tagOf] at h9 <;> lia
+  | ls us => simp only [tagOf] at h9; lia
+  | n n => cases n <;> simp only [tagOf] at h9 <;> lia
+  | s y => simp only [tagOf] at h9; lia
+  | bs y => simp only [tagOf] at h9; lia
 
 end ConLecheX86.Prove.Cap16

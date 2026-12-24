@@ -123,7 +123,7 @@ theorem tail_meets_of_regions_w (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) 
         ((tailXC T L PR TailPL TabsQV BK nd).Outcome 0 a R ra t) (.recs g)) :
     (tailXC T L PR TailPL TabsQV BK nd).Meets 0 (Kraken.Labels.label! "ib_check_block_tail") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   simp only [tailXC, tailIC, ibEC, ibC] at hmem
   obtain ⟨w, hF, hm⟩ := sat_exists_pure (Satisfies.mono (unpack_ent (hun _ _ _ _ _ _ _ _ _ hacc.2.2.1.2.2)) hmem)

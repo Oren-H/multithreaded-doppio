@@ -24,18 +24,18 @@ theorem LiveN.last {n N : Nat} {r : BitVec 64} {g : Rd} (h : LiveN n N r g) (h4 
   obtain ⟨-, -, -, -, -, -, -, hd, -⟩ := h
   cases hd with
   | img pre hpre h1 h2 h =>
-    obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
+    obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by lia⟩
     obtain ⟨q, a, b, c, hN, ha, hb, hc⟩ := dig3_ex N
     have hu := imgW_upper hpre hN ha hb hc
-    rw [h, hu.2.2.1]; omega
-  | dead h3 => omega
+    rw [h, hu.2.2.1]; lia
+  | dead h3 => lia
 
 theorem byte7_lt {r : BitVec 64} (h : r.ult 4107282860161892352#64 = true) : byteAt r 7 < 57 := by
   rw [ult_nat (by decide)] at h
   unfold byteAt
   rw [show 2 ^ (8 * 7) = 72057594037927936 from rfl]
   generalize r.toNat = N at *
-  omega
+  lia
 
 theorem byte7_ge {r : BitVec 64} (h : r.ult 4107282860161892352#64 = false) : 57 ≤ byteAt r 7 := by
   have hr := r.isLt
@@ -44,23 +44,23 @@ theorem byte7_ge {r : BitVec 64} (h : r.ult 4107282860161892352#64 = false) : 57
   unfold byteAt
   rw [show 2 ^ (8 * 7) = 72057594037927936 from rfl]
   generalize r.toNat = N at *
-  omega
+  lia
 
 /-- The compare behind the addition tells the last digit. -/
 theorem LiveN.nine {n N : Nat} {r : BitVec 64} {g : Rd} (h : LiveN n N r g) (h4 : 4 ≤ n) :
     ((r + 72057594037927936#64).ult 4179340454199820288#64 = true ↔ N % 10 ≠ 9) := by
   have hl := h.last h4
-  have h57 : byteAt r 7 ≤ 57 := by omega
+  have h57 : byteAt r 7 ≤ 57 := by lia
   constructor
-  · intro hu; have := byte7_lt (ult_of_add h57 hu); omega
+  · intro hu; have := byte7_lt (ult_of_add h57 hu); lia
   · intro hn
     cases hc : (r + 72057594037927936#64).ult 4179340454199820288#64 with
     | true => rfl
-    | false => have := byte7_ge (ult_not_add hc); omega
+    | false => have := byte7_ge (ult_not_add hc); lia
 
 theorem lpCnt_step {g : Rd} {N : Nat} (h : N % 10 ≠ 9) : lpCnt g N - 2#64 = lpCnt g (N + 1) := by
   unfold lpCnt
-  have e : 2 * (10 - N % 10) = 2 * (10 - (N + 1) % 10) + 2 := by omega
+  have e : 2 * (10 - N % 10) = 2 * (10 - (N + 1) % 10) + 2 := by lia
   rw [e, BitVec.ofNat_add, ← BitVec.add_assoc]; exact BitVec.add_sub_cancel _ _
 
 theorem lpCnt_nine {g : Rd} {N : Nat} (h : N % 10 = 9) : lpCnt g N - 2#64 = g.cnt := by
@@ -106,13 +106,13 @@ theorem lp_core (hC : LoopCore (fun _ => LG p') room dc x t j p q g s) (hM : Mad
   have hv : (BitVec.setWidth 32 s.regs.r11.toBitVec).toNat = h := by
     rw [BitVec.toNat_setWidth, h11, Nat.mod_eq_of_lt h32]
   have hsz' : p'.exprs.size = p.exprs.size + 1 := by rw [hM.exprs, Array.size_push]
-  refine ⟨MadeOK.core hC' hM (by omega) hv g.fn g.ie g.off g.cnt hT.rsp hT.r14 hT.r15 hT.df hT.kept (by rw [hT.rbp]; exact hbp), hsz', ?_⟩
+  refine ⟨MadeOK.core hC' hM (by lia) hv g.fn g.ie g.off g.cnt hT.rsp hT.r14 hT.r15 hT.df hT.kept (by rw [hT.rbp]; exact hbp), hsz', ?_⟩
   rw [hT.r11]
   have e : s.regs.r11.toBitVec = BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.r11.toBitVec) := by
-    apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_setWidth, hv, h11]; omega
+    apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_setWidth, hv, h11]; lia
   have hget : exAt (exPush q' (BitVec.setWidth 32 s.regs.r11.toBitVec)).ids (p'.exprs.size - 1) = BitVec.setWidth 32 s.regs.r11.toBitVec := by
     show (q'.ids.ex.cells.set q'.ids.ne _).getD _ 0#32 = _
-    rw [hM.ids, hsz', Nat.add_sub_cancel, ← hsz, List.getD_eq_getElem?_getD, List.getElem?_set_self (by omega)]; rfl
+    rw [hM.ids, hsz', Nat.add_sub_cancel, ← hsz, List.getD_eq_getElem?_getD, List.getElem?_set_self (by lia)]; rfl
   rw [hget]; exact e
 
 /-- **No nine: the loop's state at the next line**, whose first bytes are `kw`; the node is the arena's last. -/
@@ -127,9 +127,9 @@ theorem lp_on {kw : List UInt8} (hC : LoopCore (fun _ => LG p') room dc x t j p 
   rw [hT.r13] at hu
   have h9 := (hd.nine h4).1 hu
   refine { core := hcore, lt := hj1, win := hw, rbx := by rw [hT.rbx]; exact hbx, r8 := ?_, r9 := by rw [hsz']; exact hT.r9, r10 := by rw [hT.r10]; exact h10,
-           r11 := ⟨by omega, hr11⟩, top := by rw [hT.r11, h11]; exact htop, due := ?_, last := ?_, low := ⟨hl0, hl1⟩, cnt := ?_ }
+           r11 := ⟨by lia, hr11⟩, top := by rw [hT.r11, h11]; exact htop, due := ?_, last := ?_, low := ⟨hl0, hl1⟩, cnt := ?_ }
   · rw [hT.r8]; show q.ids.ex.base = q'.ids.ex.base; rw [hM.ids]
-  · rw [hsz', hT.r13]; exact hd.one (by omega) hu
+  · rw [hsz', hT.r13]; exact hd.one (by lia) hu
   · rw [hsz', Nat.add_sub_cancel, hT.r12]
     obtain ⟨d1, d2, a1, a2, a3, a4, a5, a6, a7⟩ := hd
     exact ⟨a6, fun hn => ⟨d1, a2, a7 hn⟩⟩
@@ -151,12 +151,12 @@ theorem lp_wrap {kw : List UInt8} (hC : LoopCore (fun _ => LG p') room dc x t j 
     rcases Decidable.em (p.exprs.size % 10 = 9) with h | h
     · exact h
     · rw [(hd.nine h4).2 h] at hu; exact Bool.noConfusion hu
-  refine ⟨⟨hcore, hj1, by rw [hT.rbx]; exact hbx, ?_, by rw [hsz']; exact hT.r9, by rw [hT.r10]; exact h10, by omega, hr11, by rw [hT.r11, h11]; exact htop⟩, hw, ?_, ?_, ?_,
+  refine ⟨⟨hcore, hj1, by rw [hT.rbx]; exact hbx, ?_, by rw [hsz']; exact hT.r9, by rw [hT.r10]; exact h10, by lia, hr11, by rw [hT.r11, h11]; exact htop⟩, hw, ?_, ?_, ?_,
     hl0, hl1, ?_⟩
   · rw [hT.r8]; show q.ids.ex.base = q'.ids.ex.base; rw [hM.ids]
   · rw [hsz', Nat.add_sub_cancel, hT.r12]; exact hd
   · rw [hT.r13, hT.r12]
-  · rw [hT.r12, hd.last h4]; omega
+  · rw [hT.r12, hd.last h4]; lia
   · rw [lpCnt_nine h9] at hcn
     show CntOK _ _ q'.img.top q'.img.limit _ (q'.ids.ne + 1) q'.ids.cap _
     rw [hM.ids]; exact hcn
@@ -180,13 +180,13 @@ theorem ltail_wpS {rest : Program} {Q : MachineData → Prop} {E : Int64 → Mac
     (hQ : ∀ s' : MachineData, TailR nd N q s s' → wpS rest Q E s' (Satisfies (LoopMem dc x (LpWords t.regs.r14.toBitVec w v ∗ R) ra t
       (qSt (exPush q' (BitVec.setWidth 32 s.regs.r11.toBitVec)) c0 t0) g s.regs.rsp.toBitVec))) :
     wpS (c_ltail ++ rest) Q E s (Satisfies (LoopMem dc x (LpWords t.regs.r14.toBitVec w v ∗ R) ra t (qSt q' c0 t0) g s.regs.rsp.toBitVec)) := by
-  have hN9 : s.regs.r9.toBitVec.toNat = N := by rw [h9, BitVec.toNat_ofNat]; omega
+  have hN9 : s.regs.r9.toBitVec.toNat = N := by rw [h9, BitVec.toNat_ofNat]; lia
   have hix : (s.regs.r8.toBitVec + s.regs.r9.toBitVec * 4#64 - s.regs.r8.toBitVec).toNat = 4 * N := by
-    rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_mul, hN9, BitVec.toNat_ofNat]; omega
+    rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_mul, hN9, BitVec.toNat_ofNat]; lia
   rw [← h8] at hEx
-  have k1 : WrOK (s.regs.r8.toBitVec + s.regs.r9.toBitVec * 4#64) 4 := hEx.within (by rw [hix]; omega)
+  have k1 : WrOK (s.regs.r8.toBitVec + s.regs.r9.toBitVec * 4#64) 4 := hEx.within (by rw [hix]; lia)
   have i4 : (s.regs.r9.toBitVec * 4#64).toNat / 4 = N := by
-    rw [BitVec.toNat_mul, hN9, BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_mul, hN9, BitVec.toNat_ofNat]; lia
   have i1 : s.regs.r9.toBitVec + 1#64 = BitVec.ofNat 64 (N + 1) := by rw [h9, BitVec.ofNat_add]
   clear hEx
   unfold c_ltail

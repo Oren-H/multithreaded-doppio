@@ -58,7 +58,7 @@ theorem clink_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q
             rw [paid_u hu, hX] at hPr'
             exact delta_prog hf hlv h1 (hrn h0) hPr'
           have hb : Lk w q .hand { s with u := s.u - 1 } σ :=
-            h.next h.kok (Store.Ext.refl _) h.wf h.sb h.a h.e ⟨X, hH.low, hPr.less (by unfold MS.paid; dsimp only; omega)⟩ (fun h1' => absurd h1' h1)
+            h.next h.kok (Store.Ext.refl _) h.wf h.sb h.a h.e ⟨X, hH.low, hPr.less (by unfold MS.paid; dsimp only; lia)⟩ (fun h1' => absurd h1' h1)
           dsimp only
           refine Goes.run (keptVal_run s.t σ) ?_
           cases hkv : σ.constVal.get? s.t with
@@ -83,7 +83,7 @@ theorem clink_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q
         refine Goes.ite (fun _ => Goes.pure hh) fun h1 => toStop ?_
         rw [hX]
         have hAl := hA.slots.1
-        exact fin_const hr hdf (reduceNat_args (fun h' => by omega) (fun _ => by simp [natBinNames]; decide))
+        exact fin_const hr hdf (reduceNat_args (fun h' => by lia) (fun _ => by simp [natBinNames]; decide))
       · have h0 : N ≠ natSuccName := by
           rintro rfl
           rw [hz] at hs; exact hs (beq_self_eq_true _)
@@ -91,7 +91,7 @@ theorem clink_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q
         refine h.next h.kok (Store.Ext.refl _) h.wf h.sb h.a h.e ⟨⟨n, us, hv⟩, fun _ => ?_, X, hH, hPr, hNat⟩
         have hw1 : s.mode = 1 → w.want = false := fun h1 => by rw [h1] at hPr; exact h.want hPr.mode1
         rcases hm with hm | hm
-        · exact ⟨by omega, fun h => by omega, N, US, CV, nP, nF, TN, ht, h0, hf⟩
+        · exact ⟨by lia, fun h => by lia, N, US, CV, nP, nF, TN, ht, h0, hf⟩
         · exact ⟨fun h1 => (by rw [hw1 h1] at hm; exact Bool.noConfusion hm), fun _ => hm, N, US, CV, nP, nF, TN, ht, h0, hf⟩
     | axiomInfo cv =>
       obtain ⟨CV, hcv, rfl⟩ := hd
@@ -143,15 +143,15 @@ theorem lim_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.e
       refine Goes.ite (fun _ => toStop) fun hr => Goes.run (lsLen_run hUS) (Goes.ite (fun _ => toStop) fun hne => Goes.ite (fun _ => Goes.pure hh) fun hc => ?_)
       have hlv : US.length = CV.levelParams.length := by rw [hlen]; exact Decidable.of_not_not hne
       have hXs : Xs ≠ [] := by rintro rfl; have := hA.slots.1; simp at this; exact ha this
-      obtain ⟨hno1, hno2⟩ := hF.num h.kok hN (.inl (by omega))
+      obtain ⟨hno1, hno2⟩ := hF.num h.kok hN (.inl (by lia))
       have hP' : Prog q.env w.eager w.d w.rank q.cc q.X0 σ.store s.A s.mode s.sb s.n ({ s with c := s.c - 1 } : MS).paid
           (Expr.mkAppN (val.instantiateLevelParams CV.levelParams US) Xs) := by
         have hPr' := hPr
         rw [paid_c hc, hX, hm1] at hPr'
         rw [hm1]
-        exact chain_prog hf hlv hXs ⟨h0, hno1, hno2⟩ (by omega) hPr'
+        exact chain_prog hf hlv hXs ⟨h0, hno1, hno2⟩ (by lia) hPr'
       have hb : Lk w q .hand { s with c := s.c - 1 } σ :=
-        h.next h.kok (Store.Ext.refl _) h.wf h.sb h.a h.e ⟨X, hH.low, hPr.less (by unfold MS.paid; dsimp only; omega)⟩
+        h.next h.kok (Store.Ext.refl _) h.wf h.sb h.a h.e ⟨X, hH.low, hPr.less (by unfold MS.paid; dsimp only; lia)⟩
       refine Goes.run (keptVal_run s.t σ) ?_
       cases hkv : σ.constVal.get? s.t with
       | some v =>

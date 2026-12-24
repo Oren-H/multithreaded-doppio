@@ -65,11 +65,11 @@ theorem r_pa {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0)
   obtain ⟨h14, h15, hB, hS, hA, hA2, hacc⟩ := ho.regs h
   have hok := ho.fway.rep.1
   obtain ⟨-, -, -, -, hc32⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.App.live_facts hok hlc
-  obtain ⟨f', a, l, hv, hl, rfl⟩ := args_last hlc (fun f a hv => (app_words hok hv).2.2.2.1) hargs (by omega)
+  obtain ⟨f', a, l, hv, hl, rfl⟩ := args_last hlc (fun f a hv => (app_words hok hv).2.2.2.1) hargs (by lia)
   obtain ⟨hcl, hw1, hw2, hf', ha, hlf, hla, -⟩ := app_words hok hv
   obtain ⟨-, -, -, hfl, hf32⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.App.live_facts hok hlf
   obtain ⟨-, -, -, -, ha32⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.App.live_facts hok hla
-  have hdn : s.regs.rdi.toBitVec.toNat = cur := by rw [hdi, BitVec.toNat_ofNat]; omega
+  have hdn : s.regs.rdi.toBitVec.toNat = cur := by rw [hdi, BitVec.toNat_ofNat]; lia
   have hdl : s.regs.rdi.toBitVec.toNat + 3 ≤ g'.x.img.us.length := by rw [hdn]; exact hcl
   simp only [List.length_append, List.length_cons, List.length_nil] at hrl hfe
   obtain rfl := ho.fway.rbp
@@ -81,24 +81,24 @@ theorem r_pa {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0)
     have hr2 : r ≠ 1 := by rintro rfl; rw [hax] at hz; exact absurd hz (by decide)
     xcut (.pa g' e f f' (r - 1) l)
     case pre =>
-      refine ⟨ho.at' rfl ⟨rfl, rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl⟩, ?_, hsi, ?_, by omega, by omega, hlf, hl, by omega, ?_⟩
+      refine ⟨ho.at' rfl ⟨rfl, rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl⟩, ?_, hsi, ?_, by lia, by lia, hlf, hl, by lia, ?_⟩
       · show BitVec.setWidth 64 (g'.x.img.us.getD (s.regs.rdi.toBitVec.toNat + 1) 0#32) = BitVec.ofNat 64 f'
         rw [hdn, hw1]; exact zx hf32
       · show s.regs.rax.toBitVec - 1#64 = BitVec.ofNat 64 (r - 1)
         rw [hax]; apply BitVec.eq_of_toNat_eq
-        simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-      · rw [show l.length - (r - 1) = l.length + (0 + 1) - r by omega]
-        rw [List.getElem?_append_left (by omega)] at hfe; exact hfe
+        simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+      · rw [show l.length - (r - 1) = l.length + (0 + 1) - r by lia]
+        rw [List.getElem?_append_left (by lia)] at hfe; exact hfe
     case mem => simp only [Mem, ConLecheX86.F2.Prove.F7.Infer.Body.App.KCells_eq, HwC]; rw [← h15]; exact hm
-    case meas => omega
+    case meas => lia
   case h.hf.h.h =>
     rename_i hz
     have hr0 : r = 1 := by
       have := congrArg BitVec.toNat hz
-      rw [hax, BitVec.toNat_ofNat] at this; simp only [BitVec.toNat_ofNat] at this; omega
+      rw [hax, BitVec.toNat_ofNat] at this; simp only [BitVec.toNat_ofNat] at this; lia
     subst hr0
     have hfa : f = a := by
-      rw [show l.length + (0 + 1) - 1 = l.length by omega, List.getElem?_append_right (Nat.le_refl _), Nat.sub_self] at hfe
+      rw [show l.length + (0 + 1) - 1 = l.length by lia, List.getElem?_append_right (Nat.le_refl _), Nat.sub_self] at hfe
       exact (Option.some.inj hfe).symm
     subst hfa
     refine exit_in (exit_lab hkp hf h hm .disp rfl (fun m hm' => ⟨_, ho.fway.did (s' := { g'.s with t := f, e := e }) (w' := g'.w) rfl hla rfl rfl ho.fway.df rfl rfl
@@ -120,7 +120,7 @@ theorem r_pn {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {lr : EnvV → Han
   obtain ⟨bt, T, V, hd, hsat, hgd, henv⟩ := ho.env
   have hlt : LiveE g'.σ.store g'.s.t := by obtain ⟨_, hv⟩ := ho.view; rw [LiveE, hv]; rfl
   obtain ⟨-, h3, -, -, h32⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.App.live_facts ho.fway.rep.1 hlt
-  have hbn : s.regs.rbx.toBitVec.toNat = g'.s.t := by rw [ho.rbx, BitVec.toNat_ofNat]; omega
+  have hbn : s.regs.rbx.toBitVec.toNat = g'.s.t := by rw [ho.rbx, BitVec.toNat_ofNat]; lia
   obtain ⟨hal, hlo, harea⟩ := h.stk ho.fway.rsp (u := 0) (by decide)
   have hφt : g'.φ ≤ fuelTop := Nat.le_trans (Nat.le_trans ho.fway.fuel h.fuel) h.run.top
   have hrsp := ho.fway.rsp
@@ -132,7 +132,7 @@ theorem r_pn {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {lr : EnvV → Han
     simp only [ArAt, Mem, HwC, HwR, hrsp]
     xent
   · show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rbx.toBitVec)).toNat = g'.s.t
-    rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hbn]; omega
+    rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hbn]; lia
   · show s.regs.r12.toBitVec = s.regs.rbp.toBitVec + _
     rw [ho.r12, ho.fway.rbp, slotAt]
   · exact Nat.le_add_right _ _

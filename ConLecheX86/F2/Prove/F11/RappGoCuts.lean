@@ -214,16 +214,16 @@ theorem Callees.of {V : Tables2} {dm dd : Nat} (hc : RappCallees V dm)
     (hdd : dd < 2 ^ 64) : Callees V dm dd where
   keep := hc.keep
   decl := hc.decl
-  go h := hb (dd - 32) (by omega)
-  app _ := hc.app.mono_room (Nat.zero_le _) (by omega)
-  lam _ := hc.lam.mono_room (Nat.zero_le _) (by omega)
-  pi _ := hc.pi.mono_room (Nat.zero_le _) (by omega)
-  letE h := hc.letE.mono_room (by omega) (by omega)
-  proj h := hc.proj.mono_room (by omega) (by omega)
-  ph16 _ := hph.mono_room (Nat.zero_le _) (by omega)
-  cs16 h := hcs.mono_room (by omega) (by omega)
-  ph32 _ := hph.mono_room (Nat.zero_le _) (by omega)
-  cs32 h := hcs.mono_room (by omega) (by omega)
+  go h := hb (dd - 32) (by lia)
+  app _ := hc.app.mono_room (Nat.zero_le _) (by lia)
+  lam _ := hc.lam.mono_room (Nat.zero_le _) (by lia)
+  pi _ := hc.pi.mono_room (Nat.zero_le _) (by lia)
+  letE h := hc.letE.mono_room (by lia) (by lia)
+  proj h := hc.proj.mono_room (by lia) (by lia)
+  ph16 _ := hph.mono_room (Nat.zero_le _) (by lia)
+  cs16 h := hcs.mono_room (by lia) (by lia)
+  ph32 _ := hph.mono_room (Nat.zero_le _) (by lia)
+  cs32 h := hcs.mono_room (by lia) (by lia)
 
 /-- The contract's pre, unfolded (a `rfl` lemma for the regions). -/
 theorem rgoC_pre (V : Tables2) (dm dd : Nat) (x : PA V) (t : MachineData) :

@@ -70,7 +70,7 @@ theorem pr_meets_code {k : Nat} (hk : XInfixAt IotaPartsRel.code k) (L : EnvLink
     (hla : (listAnnEqCA T (32 + nd)).Meets 0 (Kraken.Labels.label! "ib_list_ann_eq")) :
     (iotaPartsRelCA T L (80 + nd)).Meets 0 (Kraken.Labels.label! "ib_iota_parts_rel") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   refine (cuts T L (80 + nd) x R ra t).runs_label
     (fun | .entry => r_entry T hk L nd hlps hll hsps hlaR hla x R ra t)

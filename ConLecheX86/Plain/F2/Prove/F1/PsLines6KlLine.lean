@@ -48,34 +48,34 @@ theorem LpStW.lam_line (h : LpStW kLamW LG room dc x t n j p q g s) {P : List UI
   have hnL : (10 : UInt8) ∉ P ++ kEnd2 := by simp only [List.mem_append, not_or]; exact ⟨hnl, by decide⟩
   have hline := win_line hLA h.lt hnL hwL
   have hoff : off x.ls (j + 1) = off x.ls j + (P.length + 3) := by
-    rw [off_succ h.lt, hline, List.length_append, show kEnd2.length = 2 from rfl]; omega
+    rw [off_succ h.lt, hline, List.length_append, show kEnd2.length = 2 from rfl]; lia
   have hgo : (x.ls[j]'h.lt).length + 1 < 128 → j + 1 < x.ls.length := fun hl => by
     have e := lpCnt_toInt (N := p.exprs.size) h.low.1 h.low.2
-    have hc : 2 ≤ (lpCnt g p.exprs.size).toInt := by rw [e]; have := h.low.1; omega
-    have c1 := h.cnt.bytes (by omega)
+    have hc : 2 ≤ (lpCnt g p.exprs.size).toInt := by rw [e]; have := h.low.1; lia
+    have c1 := h.cnt.bytes (by lia)
     have hlen1 := off_succ h.lt
     rcases Nat.lt_or_ge (j + 1) x.ls.length with h' | h'
     · exact h'
     · exfalso
-      have e : j + 1 = x.ls.length := by have := h.lt; omega
+      have e : j + 1 = x.ls.length := by have := h.lt; lia
       have := off_full x.ls
       rw [← e] at this
-      omega
+      lia
   obtain ⟨P2, sT, ⟨P1, sN, v2, ⟨P0, sB, ⟨sI, rfl, hI⟩, rfl, hB⟩, rfl, hN⟩, rfl, hTT⟩ := hT
   have hst : ∀ hj : j < x.ls.length, lineStep room p x.ls[j] = exprEntryF2 p p.exprs.size (.lam v2 bi v3 (p.exprs.size - 1)) := by
     intro hj
     rw [hline, ← lamLine_eq_lb]
     exact ConLecheX86.F2.Prove.F1.PsLines.lineStep_expr (lamLine_record hI.2.1 hB.2.1 hN.2.1 hTT.2.1 bi)
   have hlen : 12 ≤ (x.ls[j]'h.lt).length + 1 ∧ (x.ls[j]'h.lt).length + 1 < 128 := by
-    have h1 := number_len hI.2.1 (k := 10) (by omega) (by decide)
-    have h2 := number_len hB.2.1 (k := 10) (by omega) (by decide)
+    have h1 := number_len hI.2.1 (k := 10) (by lia) (by decide)
+    have h2 := number_len hB.2.1 (k := 10) (by lia) (by decide)
     have h3 := hN.2.2
-    have h4 := number_len hTT.2.1 (k := 10) (by omega) (by decide)
+    have h4 := number_len hTT.2.1 (k := 10) (by lia) (by decide)
     have hbi : 7 ≤ (biText bi).length ∧ (biText bi).length ≤ 14 := by cases bi <;> decide
     rw [hline]
     simp only [List.length_append, lamPre_length_ie, show (kBody.drop 1).length = 8 from rfl, show kName.length = 8 from rfl,
       show kType.length = 8 from rfl, show kEnd2.length = 2 from rfl]
-    omega
+    lia
   exact ⟨⟨v2, {
     core := h.core.same hrsp h14 h15 hdf hk hbp
     step := hst

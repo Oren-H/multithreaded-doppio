@@ -111,10 +111,10 @@ theorem lbr_test {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : 
   constructor
   · intro hz
     have := congrArg BitVec.toNat hz
-    simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this; omega
+    simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this; lia
   · intro h0
     apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
 
 inductive Cut (V : KView) where
   | entry
@@ -240,19 +240,19 @@ def cuts (probeW : EnvV → Bool → Handle → RM (Option Handle))
     | .full => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
         ((KCells V y.S y.B y.x ∗ KnotWords y.S y.lim (y.φ - 1) y.e ∗
           memRegion y.lo (t.regs.rsp.toBitVec.toNat - y.lo.toNat)) ∗ R))
-    | .loop _ _ xc φc _ _ => fun _ => SepProp.Satisfies (FrameCells ra t ∗
+    | .loop _ _ xc φc _ _ => fun _ => SepProp.Satisfies (FrameW ra t y.σ.hm.w.deepSeen ∗
         ((KCells V y.S y.B xc ∗ KnotWords y.S y.lim φc y.e ∗
           memRegion y.lo ((t.regs.rsp.toBitVec - 40#64).toNat - y.lo.toNat)) ∗ R))
-    | .wc _ _ _ _ _ x1 φ1 _ => fun _ => SepProp.Satisfies (FrameCells ra t ∗
+    | .wc _ _ _ _ _ x1 φ1 _ => fun _ => SepProp.Satisfies (FrameW ra t y.σ.hm.w.deepSeen ∗
         ((KCells V y.S y.B x1 ∗ KnotWords y.S y.lim φ1 y.e ∗
           memRegion y.lo ((t.regs.rsp.toBitVec - 40#64).toNat - y.lo.toNat)) ∗ R))
-    | .rn _ _ _ _ _ x1 φ1 _ => fun _ => SepProp.Satisfies (FrameCells ra t ∗
+    | .rn _ _ _ _ _ x1 φ1 _ => fun _ => SepProp.Satisfies (FrameW ra t y.σ.hm.w.deepSeen ∗
         ((KCells V y.S y.B x1 ∗ KnotWords y.S y.lim φ1 y.e ∗
           memRegion y.lo ((t.regs.rsp.toBitVec - 40#64).toNat - y.lo.toNat)) ∗ R))
-    | .unf _ _ _ _ _ _ _ x2 φ2 => fun _ => SepProp.Satisfies (FrameCells ra t ∗
+    | .unf _ _ _ _ _ _ _ x2 φ2 => fun _ => SepProp.Satisfies (FrameW ra t y.σ.hm.w.deepSeen ∗
         ((KCells V y.S y.B x2 ∗ KnotWords y.S y.lim φ2 y.e ∗
           memRegion y.lo ((t.regs.rsp.toBitVec - 40#64).toNat - y.lo.toNat)) ∗ R))
-    | .put _ xp φp _ => fun _ => SepProp.Satisfies (FrameCells ra t ∗
+    | .put _ xp φp _ => fun _ => SepProp.Satisfies (FrameW ra t y.σ.hm.w.deepSeen ∗
         ((KCells V y.S y.B xp ∗ KnotWords y.S y.lim φp y.e ∗
           memRegion y.lo ((t.regs.rsp.toBitVec - 40#64).toNat - y.lo.toNat)) ∗ R))
   meas

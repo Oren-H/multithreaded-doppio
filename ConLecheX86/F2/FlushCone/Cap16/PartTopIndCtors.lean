@@ -52,10 +52,10 @@ theorem ctors_step (V : Tables2) : CtorsStep V := by
   have hmono : x.e.off.Pairwise (· < ·) := hinv.off ▸ hinv.rep.off_mono
   have hle : gh.e.et ≤ gh.e.ews.length := hinv.rep.et_le
   have hLA : ListAt gh.e.ews gh.e.et (offCtors gh) caps.ctors :=
-    ind_listAt hcrec.2.2.2.2 (m := 1) (by omega)
+    ind_listAt hcrec.2.2.2.2 (m := 1) (by lia)
   have hmapC : (listHs gh.e.ews (offCtors gh)).map (·.toNat) = caps.ctors := listHs_map hLA hle
   have hlenC : hs'.length = caps.ctors.length := by rw [hlenP, ← hmapC, List.length_map]
-  have hw := own_write (m := 1) (by omega) hcrec htl hinv.word0 hle (off := offCtors gh) rfl (hs' := hs') hlenC
+  have hw := own_write (m := 1) (by lia) hcrec htl hinv.word0 hle (off := offCtors gh) rfl (hs' := hs') hlenC
   have hlvc : ∀ h ∈ (listHs gh.e.ews (offCtors gh)).map (·.toNat), x.sb ≤ h → (x.st.node? h).isSome := by
     rw [hmapC]
     exact fun h hh hge => (hb.live k0 _ hc h (by simp [CInfoH.hs, IndCapsH.hs, hh]) hge).2
@@ -124,7 +124,7 @@ theorem ctors_step (V : Tables2) : CtorsStep V := by
           (c5Of (setHalves gh.e.ews (2 * offCtors gh + 1) hs') gh.i) 0) 32 32) ≤ gh.e.et := by
     intro h4 h5
     rw [hw.kind] at h4; rw [hw.c5] at h5 ⊢
-    rw [hw.tab h5 (c5Of gh.e.ews gh.i) (Nat.le_refl _) (by unfold tableWords; omega)]
+    rw [hw.tab h5 (c5Of gh.e.ews gh.i) (Nat.le_refl _) (by unfold tableWords; lia)]
     exact hr1.tables_in k0 _ gh.i hrow hgo h4 h5
   have hkd4 : kindOf (setHalves gh.e.ews (2 * offCtors gh + 1) hs') gh.i = 4 := by
     rw [hw.kind]
@@ -134,13 +134,13 @@ theorem ctors_step (V : Tables2) : CtorsStep V := by
   have hlaid0 : ConLecheX86.Prove.Env.Laid.LaidOut (setHalves gh.e.ews (2 * offCtors gh + 1) hs') gh.i
       (curCtors (rhoL gh (offCtors gh) hs') (.indInfo v caps)) :=
     ⟨(ConLecheX86.Prove.Cap16.EnvGate.tailsIn_laid _ _ _).2 htl1,
-      ConLecheX86.Prove.Env.Laid.fireAtW_of_kind (by rw [hkd4]; omega),
-      ConLecheX86.Prove.Env.Laid.fireNamed_of_kind (by rw [hkd4]; omega)⟩
+      ConLecheX86.Prove.Env.Laid.fireAtW_of_kind (by rw [hkd4]; lia),
+      ConLecheX86.Prove.Env.Laid.fireNamed_of_kind (by rw [hkd4]; lia)⟩
   have hthm00 : kindOf (setHalves gh.e.ews (2 * offCtors gh + 1) hs') gh.i = 3 →
       u32At (setHalves gh.e.ews (2 * offCtors gh + 1) hs') (gh.i + 2) 1 = 0 := by
     intro h3
     rw [hkd4] at h3
-    omega
+    lia
   have hrep : ConLecheX86.F2.Prove.Env.EnvRep st' ⟨(gC gh k0 v caps st' img' vi' hs').V, [], x.fe.wk⟩ img'
       { gh.e with ews := setHalves gh.e.ews (2 * offCtors gh + 1) hs' } :=
     ConLecheX86.F2.Prove.Cap16.EnvFrame.EnvRep.of_write hr1 hw.len hgo hw.w0 hw.out htails hsize hrowne hc0' hcrec1 hlaid0 hthm00 hname0 hw.size
@@ -196,7 +196,7 @@ theorem ctors_step (V : Tables2) : CtorsStep V := by
   ·
     intro k o hoff hlt
     have hlt' : o < gh.i := hlt
-    have hne : k ≠ k0 := fun e => by subst e; rw [ho] at hoff; have := Option.some.inj hoff; omega
+    have hne : k ≠ k0 := fun e => by subst e; rw [ho] at hoff; have := Option.some.inj hoff; lia
     show (gC gh k0 v caps st' img' vi' hs').V.consts[k]? = _
     rw [hrowne k hne, hinv.view_below k o hoff hlt']
     cases hck : x.fe.base.consts[k]? with
@@ -213,7 +213,7 @@ theorem ctors_step (V : Tables2) : CtorsStep V := by
   ·
     intro k o hoff hlt
     have hlt' : gh.i < o := hlt
-    have hne : k ≠ k0 := fun e => by subst e; rw [ho] at hoff; have := Option.some.inj hoff; omega
+    have hne : k ≠ k0 := fun e => by subst e; rw [ho] at hoff; have := Option.some.inj hoff; lia
     show (gC gh k0 v caps st' img' vi' hs').V.consts[k]? = _
     rw [hrowne k hne]; exact hinv.view_above k o hoff hlt'
   ·
@@ -233,7 +233,7 @@ theorem ctors_step (V : Tables2) : CtorsStep V := by
       have h6 := (hinv.tails k c'' o hc'' hoff).1
       have hta := hother k o hoff hoi
       have hk3' : kindOf gh.e.ews o = 3 := by rw [← (kind_c5_frame hta h6).1]; exact hk3
-      rw [u32At_hi, hta.hdr h6 2 (by omega), ← u32At_hi]
+      rw [u32At_hi, hta.hdr h6 2 (by lia), ← u32At_hi]
       exact hinv.thm_low k o hoff hk3'
   ·
     show img'.limit = x.pl
@@ -245,7 +245,7 @@ theorem ctors_step (V : Tables2) : CtorsStep V := by
     exact this
   ·
     show u32At (setHalves gh.e.ews (2 * offCtors gh + 1) hs') 0 0 = 0
-    rw [u32At_00, hw.w0 0 (Nat.le_refl _) (by omega), ← u32At_00]
+    rw [u32At_00, hw.w0 0 (Nat.le_refl _) (by lia), ← u32At_00]
     exact hinv.word0
   ·
     intro k c'' o hc'' hoff
@@ -289,7 +289,7 @@ theorem ctors_step (V : Tables2) : CtorsStep V := by
     intro k c'' o hc'' hoff hlt h4 h5
     have hlt' : o < gh.i := hlt
     have hoff' : gh.e.off[k]? = some o := by rw [hinv.off]; exact hoff
-    have hoi : o ≠ gh.i := by omega
+    have hoi : o ≠ gh.i := by lia
     have hrk : gh.V.consts[k]? = some (c''.mapH gh.rho) := by rw [hinv.view_below k o hoff hlt', hc'']; rfl
     have hT := TabRow.frame (hinv.tab_below k c'' o hc'' hoff hlt' h4 h5) (hinv.rep.crec k _ o hrk hoff')
       (hinv.tails k _ o hrk hoff) (hother k o hoff hoi) (hinv.tails k _ o hrk hoff).1
@@ -320,7 +320,7 @@ theorem ctors_step (V : Tables2) : CtorsStep V := by
     intro k c'' o hc'' hoff hlt h4 h5
     have hlt' : gh.i < o := hlt
     have hoff' : gh.e.off[k]? = some o := by rw [hinv.off]; exact hoff
-    have hoi : o ≠ gh.i := by omega
+    have hoi : o ≠ gh.i := by lia
     have hrk : gh.V.consts[k]? = some c'' := by rw [hinv.view_above k o hoff hlt', hc'']
     show TabRow (setHalves gh.e.ews (2 * offCtors gh + 1) hs') o c'' (entryTab x o c'')
     exact TabRow.frame (hinv.tab_above k c'' o hc'' hoff hlt' h4 h5) (hinv.rep.crec k _ o hrk hoff')

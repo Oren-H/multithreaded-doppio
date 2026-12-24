@@ -44,7 +44,7 @@ theorem r_disp (g : St (KView.withEnv W)) (w : MW) (h : Handle) (E L : List MV) 
   ·
     rename_i hc
     have h0 : w.steps = 0 := by
-      rw [hs] at hc; simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at hc; omega
+      rw [hs] at hc; simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at hc; lia
     xcut (.no { g with ws := g.ws.set 2 (g.ws.getD 2 0#64 - 1#64) } w)
     · refine ⟨(hP.same).store (List.length_set ..), ?_, ?_⟩
       · show (g.ws.set 2 _).getD 3 0#64 ≠ 0#64 ↔ _
@@ -52,14 +52,14 @@ theorem r_disp (g : St (KView.withEnv W)) (w : MW) (h : Handle) (E L : List MV) 
       · unfold DispIs at hD; rw [h0, disp_zero] at hD; exact hD
     · simp only [Cut.mem]; rw [memF_split, ← hP.r15]; xsep hm
     · show 2 < w.steps * 2 ^ 40 + 2 ^ 20
-      omega
+      lia
   rename_i hc
   obtain ⟨n, hn⟩ : ∃ n, w.steps = n + 1 := by
     refine ⟨w.steps - 1, ?_⟩
-    rw [hs] at hc; simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at hc; omega
+    rw [hs] at hc; simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at hc; lia
   have hy : g.ws.getD 2 0#64 - 1#64 = BitVec.ofNat 64 n := by
     rw [hs, hn]; apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hS : StepIs x lv { g with ws := g.ws.set 2 (g.ws.getD 2 0#64 - 1#64) } { w with steps := n } (maskStepF2 x.fe h E L p { w with steps := n }) := by
     unfold DispIs at hD; rw [disp_turn hn] at hD; exact hD
   have hH' := hH.pay (s' := s) hn hy
@@ -84,7 +84,7 @@ theorem r_disp (g : St (KView.withEnv W)) (w : MW) (h : Handle) (E L : List MV) 
     · exact ⟨hP'.same, hH'.regs, hv, hS⟩
     · simp only [Cut.mem]; rw [memF_split, ← hP.r15, ← hgw, ← hgx, ← hgp]; xsep hm
     · show n * 2 ^ 40 + 2 ^ 38 < w.steps * 2 ^ 40 + 2 ^ 20
-      omega
+      lia
   ·
     rename_i hz
     obtain ⟨c, us, rfl⟩ := kind4 (hT hz)
@@ -92,7 +92,7 @@ theorem r_disp (g : St (KView.withEnv W)) (w : MW) (h : Handle) (E L : List MV) 
     · exact ⟨hP'.same, hH'.bare.regs, hv, hS.congr (turn_const hv)⟩
     · simp only [Cut.mem]; rw [memF_split, ← hP.r15, ← hgw, ← hgx, ← hgp]; xsep hm
     · show n * 2 ^ 40 + 2 ^ 38 < w.steps * 2 ^ 40 + 2 ^ 20
-      omega
+      lia
   ·
     rename_i hz
     obtain ⟨ty, b, rfl⟩ := kind6 (hT hz)
@@ -100,7 +100,7 @@ theorem r_disp (g : St (KView.withEnv W)) (w : MW) (h : Handle) (E L : List MV) 
     · exact ⟨hP'.same, hH'.regs, hv, hS⟩
     · simp only [Cut.mem]; rw [memF_split, ← hP.r15, ← hgw, ← hgx, ← hgp]; xsep hm
     · show n * 2 ^ 40 + 2 ^ 38 < w.steps * 2 ^ 40 + 2 ^ 20
-      omega
+      lia
   ·
     rename_i hz
     obtain ⟨i, rfl⟩ := kind1 (hT hz)
@@ -108,7 +108,7 @@ theorem r_disp (g : St (KView.withEnv W)) (w : MW) (h : Handle) (E L : List MV) 
     · exact ⟨hP'.same, hH'.regs, hv, hS⟩
     · simp only [Cut.mem]; rw [memF_split, ← hP.r15, ← hgw, ← hgx, ← hgp]; xsep hm
     · show n * 2 ^ 40 + 2 ^ 38 < w.steps * 2 ^ 40 + 2 ^ 20
-      omega
+      lia
   ·
     rename_i hz
     obtain ⟨sn, i, e, rfl⟩ := kind11 (hT hz)
@@ -116,7 +116,7 @@ theorem r_disp (g : St (KView.withEnv W)) (w : MW) (h : Handle) (E L : List MV) 
     · exact ⟨hP'.same, hH'.regs, hv, hS⟩
     · simp only [Cut.mem]; rw [memF_split, ← hP.r15, ← hgw, ← hgx, ← hgp]; xsep hm
     · show n * 2 ^ 40 + 2 ^ 38 < w.steps * 2 ^ 40 + 2 ^ 20
-      omega
+      lia
   ·
     rename_i hz
     obtain ⟨i, ty, rfl⟩ := kind2 (hT hz)
@@ -124,7 +124,7 @@ theorem r_disp (g : St (KView.withEnv W)) (w : MW) (h : Handle) (E L : List MV) 
     · exact ⟨hP'.same, hH'.bare.regs, hS.congr (turn_fvar hv)⟩
     · simp only [Cut.mem]; rw [memF_split, ← hP.r15, ← hgw, ← hgx, ← hgp]; xsep hm
     · show n * 2 ^ 40 + 2 ^ 30 < w.steps * 2 ^ 40 + 2 ^ 20
-      omega
+      lia
   ·
     rename_i hz
     obtain ⟨ty, v, b, rfl⟩ := kind8 (hT hz)
@@ -132,14 +132,14 @@ theorem r_disp (g : St (KView.withEnv W)) (w : MW) (h : Handle) (E L : List MV) 
     · exact ⟨hP'.same, hH'.toWalkS.word3, hS.to_no (turn_letE hv)⟩
     · simp only [Cut.mem]; rw [memF_split, ← hP.r15, ← hgw, ← hgx, ← hgp]; xsep hm
     · show 2 < w.steps * 2 ^ 40 + 2 ^ 20
-      omega
+      lia
   ·
     rename_i h5 h4 h6 h1 h11 h2 hz
     xcut (.other g' { w with steps := n } h E L p)
     · exact ⟨hP'.same, hH'.regs, hS.congr (turn_rest hv (hN h5) (hN h4) (hN h6) (hN h1) (hN h11) (hN h2) (hN hz))⟩
     · simp only [Cut.mem]; rw [memF_split, ← hP.r15, ← hgw, ← hgx, ← hgp]; xsep hm
     · show n * 2 ^ 40 + 2 ^ 30 < w.steps * 2 ^ 40 + 2 ^ 20
-      omega
+      lia
 
 set_option maxHeartbeats 4000000 in
 /-- An application: its argument as it stands, a variable's word, or a node under the head's environment. -/
@@ -170,17 +170,17 @@ theorem r_app (g : St (KView.withEnv W)) (w : MW) (h : Handle) (E L : List MV) (
     have hL : 31 ≤ L.length := by
       have h1 := hH.r13
       simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at hr
-      omega
+      lia
     xcut (.no g w)
     · exact ⟨hP.same, hH.toWalkS.word3, hS.to_no (turn_app_full hv hL)⟩
     · simp only [Cut.mem]; rw [memF_split, ← hP.r15]; xsep hm
     · show 2 < w.steps * 2 ^ 40 + 2 ^ 38
-      omega
+      lia
   rename_i hr
   have hL : L.length < 31 := by
     have h1 := hH.r13
     simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at hr
-    omega
+    lia
   clear hr
   obtain ⟨u, hu⟩ := Option.isSome_iff_exists.mp hla
   have hal := (Infer.Body.App.rng_lbr hok hu)
@@ -188,10 +188,10 @@ theorem r_app (g : St (KView.withEnv W)) (w : MW) (h : Handle) (E L : List MV) (
   rw [← hX] at hza ⊢
   have hua : a < g.xi.img.us.length := node_lt hok hu
   have hi2 : X.toNat < g.xi.img.us.length := by rw [hza]; exact hua
-  have hXa : X = BitVec.ofNat 64 a := BitVec.eq_of_toNat_eq (by rw [hza, BitVec.toNat_ofNat]; exact (Nat.mod_eq_of_lt (by omega)).symm)
+  have hXa : X = BitVec.ofNat 64 a := BitVec.eq_of_toNat_eq (by rw [hza, BitVec.toNat_ofNat]; exact (Nat.mod_eq_of_lt (by lia)).symm)
   have hF : ∀ {s' : MachineData}, s'.regs.r13 = s.regs.r13 → s'.regs.r12 = s.regs.r12 →
       s'.regs.rbx.toBitVec = BitVec.setWidth 64 (g.xi.img.us.getD (s.regs.rbx.toBitVec.toNat + 1) 0#32) → HeadS x lv g w f E L p s' :=
-    fun h1 h2 h3 => ⟨hH.toArgS.regs h1, by rw [h3]; exact hzf, hlf, by omega, by rw [h2]; exact hH.env⟩
+    fun h1 h2 h3 => ⟨hH.toArgS.regs h1, by rw [h3]; exact hzf, hlf, by lia, by rw [h2]; exact hH.env⟩
   xstep 4
   ·
     rename_i hz
@@ -203,7 +203,7 @@ theorem r_app (g : St (KView.withEnv W)) (w : MW) (h : Handle) (E L : List MV) (
       exact .node hla h0
     · simp only [Cut.mem]; rw [memF_split, ← hP.r15]; xsep hm
     · show w.steps * 2 ^ 40 + 2 ^ 36 < w.steps * 2 ^ 40 + 2 ^ 38
-      omega
+      lia
   rename_i hz
   have h0 : g.σ.store.lbr a ≠ 0 := Infer.Body.App.lbr_ne_zero hok hu (by rw [← hza]; exact hz)
   clear hz
@@ -213,9 +213,9 @@ theorem r_app (g : St (KView.withEnv W)) (w : MW) (h : Handle) (E L : List MV) (
     have hn := Infer.Body.App.tag1_not_bvar hok hu (by rw [← hza]; exact hz)
     xrun hk
     xcut (.appany g w f a E L p 0)
-    · refine ⟨hP.same, hF rfl rfl rfl, hL, hla, by omega, by omega, hXa, ?_, ?_, ?_, hS.to_disp (turn_app hv hL (arg_node h0 hu hn))⟩
+    · refine ⟨hP.same, hF rfl rfl rfl, hL, hla, by lia, by lia, hXa, ?_, ?_, ?_, hS.to_disp (turn_app hv hL (arg_node h0 hu hn))⟩
       · show (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 16 (g.xi.img.us.getD X.toNat 0#32 >>> 16)))).toNat = _
-        rw [BitVec.toNat_setWidth, hza, hal]; omega
+        rw [BitVec.toNat_setWidth, hza, hal]; lia
       · exact (BitVec.sub_zero _).symm
       · rw [List.take_zero]; exact openBit_of0
     · simp only [Cut.mem]; rw [memF_split, ← hP.r15]; xsep hm
@@ -223,14 +223,14 @@ theorem r_app (g : St (KView.withEnv W)) (w : MW) (h : Handle) (E L : List MV) (
       have := hH.env.len
       have := hH.area.nx.2
       have hc : maskEnvCap = 1787 := rfl
-      omega
+      lia
   ·
     rename_i hz
     obtain ⟨i, rfl⟩ := Infer.Body.App.tag1_bvar hok hu (by rw [← hza]; exact hz)
     clear hz
     have hcap := hH.area.nx.2
     obtain ⟨hw, hsa⟩ := bvar_node hok hu
-    have hi := var_lt hok.wf hu (by omega) hH.env hcap
+    have hi := var_lt hok.wf hu (by lia) hH.env hcap
     obtain ⟨j, h2, hV⟩ := var_at (n := u64At g.xi.img.us (X.toNat + 2)) hH.env hi hcap (by rw [hza]; exact hw)
     have hE : E[i]? = some E[i] := List.getElem?_eq_getElem hi
     have a1 := h2.rd (n := 8) hP.rd (by decide)
@@ -242,7 +242,7 @@ theorem r_app (g : St (KView.withEnv W)) (w : MW) (h : Handle) (E L : List MV) (
     · exact ⟨hP.same, hF rfl rfl rfl, hL, hV, hS.to_disp (turn_app hv hL (arg_var h0 hu hE))⟩
     · simp only [Cut.mem]; rw [memF_split, ← hP.r15]; xsep hm
     · show w.steps * 2 ^ 40 + 2 ^ 36 < w.steps * 2 ^ 40 + 2 ^ 38
-      omega
+      lia
 
 set_option maxHeartbeats 4000000 in
 /-- One value of the environment more; behind the last one the node's word is put together. -/
@@ -254,14 +254,14 @@ theorem r_appany (g : St (KView.withEnv W)) (w : MW) (f a : Handle) (E L : List 
   have hcap := hH.area.nx.2
   have hM := hH.area.row.2.2
   have hc : maskEnvCap = 1787 := rfl
-  have hjE : j < E.length := by omega
+  have hjE : j < E.length := by lia
   obtain ⟨top, ha, ht, h5, h17, hV⟩ := hH.env.get hjE hcap
-  have hbit := hV.bit hM (by omega) hP.lt32
+  have hbit := hV.bit hM (by lia) hP.lt32
   have h2 : AtW x.a.A (s.regs.rsi.toBitVec - 4#64) (top - 1 - j) 4 := by
-    have h3 := (env_at ha (show j < top by omega) h17).2
+    have h3 := (env_at ha (show j < top by lia) h17).2
     rwa [show s.regs.r12.toBitVec - BitVec.ofNat 64 (8 * j + 4) = s.regs.rsi.toBitVec - 4#64 by
       rw [hsi]; apply BitVec.eq_of_toNat_eq
-      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega] at h3
+      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia] at h3
   have a1 := h2.rd (n := 4) hP.rd (by decide)
   have b1 : top - 1 - j < g.ws.length := by rw [hP.len]; exact h2.lt
   have hop' : openBit (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec ||| BitVec.setWidth 32 (g.ws.getD (top - 1 - j) 0#64 >>> 32))) = anyOpen (E.take (j + 1)) := by
@@ -273,23 +273,23 @@ theorem r_appany (g : St (KView.withEnv W)) (w : MW) (f a : Handle) (E L : List 
     have hj2 : j + 1 < g.σ.store.lbr a := by
       rcases Nat.lt_or_ge (j + 1) (g.σ.store.lbr a) with h1 | h1
       · exact h1
-      · rw [show s.regs.rcx.toBitVec = 1#64 from BitVec.eq_of_toNat_eq (by rw [hcx]; show _ = 1; omega)] at hz
+      · rw [show s.regs.rcx.toBitVec = 1#64 from BitVec.eq_of_toNat_eq (by rw [hcx]; show _ = 1; lia)] at hz
         exact absurd hz (by decide)
     xcut (.appany g w f a E L p (j + 1))
     · refine ⟨hP.same, hH.regs, hL, hla, hlE, hj2, hax, ?_, ?_, hop', hD⟩
       · show (s.regs.rcx.toBitVec - 1#64).toNat = _
-        rw [BitVec.toNat_sub, hcx]; simp only [BitVec.toNat_ofNat]; omega
+        rw [BitVec.toNat_sub, hcx]; simp only [BitVec.toNat_ofNat]; lia
       · show s.regs.rsi.toBitVec - 8#64 = s.regs.r12.toBitVec - BitVec.ofNat 64 (8 * (j + 1))
         rw [hsi]; apply BitVec.eq_of_toNat_eq
-        simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+        simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
     · simp only [Cut.mem, MemF]; xsep hm
     · show w.steps * 2 ^ 40 + (2 ^ 37 + (g.σ.store.lbr a - (j + 1))) < w.steps * 2 ^ 40 + (2 ^ 37 + (g.σ.store.lbr a - j))
-      omega
+      lia
   ·
     rename_i hz _ _ _ _ _
     have hj2 : j + 1 = g.σ.store.lbr a := by
       rw [hz] at hcx; have : (1#64).toNat = 1 := rfl
-      omega
+      lia
     have ha32 := hP.lt32 _ hla
     have hen : ERep x.a.M g.σ.store g.ws top E := by
       rcases hH.env with h1 | ⟨top', h1, h2', h3⟩
@@ -298,7 +298,7 @@ theorem r_appany (g : St (KView.withEnv W)) (w : MW) (f a : Handle) (E L : List 
         have h6 : top' = top := by
           have h7 := congrArg BitVec.toNat (h1.symm.trans ha)
           simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at h7
-          omega
+          lia
         rw [← h6]; exact h3
     have hwd := word_node (d := BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec ||| BitVec.setWidth 32 (g.ws.getD (top - 1 - j) 0#64 >>> 32))) ha32 h17 ha
     rw [hop', hj2, BitVec.setWidth_setWidth_of_le _ (by decide), BitVec.setWidth_eq, ← hax, ← hP.rbp] at hwd
@@ -309,7 +309,7 @@ theorem r_appany (g : St (KView.withEnv W)) (w : MW) (f a : Handle) (E L : List 
       exact .clo hla hlE hen.1 ht hen.2
     · simp only [Cut.mem, MemF]; xsep hm
     · show w.steps * 2 ^ 40 + 2 ^ 36 < w.steps * 2 ^ 40 + (2 ^ 37 + (g.σ.store.lbr a - j))
-      omega
+      lia
 
 set_option maxHeartbeats 4000000 in
 /-- An argument's word goes into the frame. -/
@@ -319,9 +319,9 @@ theorem r_appput (g : St (KView.withEnv W)) (w : MW) (f : Handle) (E L : List MV
   obtain ⟨hP, hH, hL, hv, hD⟩ := hpre
   have h4 : AtW x.a.A (s.regs.rbp.toBitVec + 32#64) 4 0 := ⟨by rw [hP.rbp], by decide, by decide⟩
   have hf : AtW x.a.A (g.ws.getD 4 0#64 + s.regs.r13.toBitVec * 8#64) (frameAt lv + L.length) 0 := by
-    have h1 := frame_at x.a.A hH.area.lv (show L.length < 32 by omega)
+    have h1 := frame_at x.a.A hH.area.lv (show L.length < 32 by lia)
     have h2 : s.regs.r13.toBitVec * 8#64 = BitVec.ofNat 64 (8 * L.length) := by
-      apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_mul, hH.r13]; simp only [BitVec.toNat_ofNat]; omega
+      apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_mul, hH.r13]; simp only [BitVec.toNat_ofNat]; lia
     rw [hH.toWalkS.frame, h2]; exact h1
   have a1 := h4.rd (n := 8) hP.rd (by decide)
   have a2 := hf.wr (n := 8) hP.wr (by decide)
@@ -333,7 +333,7 @@ theorem r_appput (g : St (KView.withEnv W)) (w : MW) (f : Handle) (E L : List MV
   · exact ⟨(hP.same).store (List.length_set ..), hH.put hL hv, hD.words _⟩
   · simp only [Cut.mem, MemF]; xsep hm
   · show w.steps * 2 ^ 40 + 2 ^ 20 < w.steps * 2 ^ 40 + 2 ^ 36
-    omega
+    lia
 
 set_option maxHeartbeats 4000000 in
 /-- A variable at the head gives way to its value. -/
@@ -357,7 +357,7 @@ theorem r_bvar (g : St (KView.withEnv W)) (w : MW) (h : Handle) (E L : List MV) 
   have a1 := h2.rd (n := 8) hP.rd (by decide)
   have b1 : j < g.ws.length := by rw [hP.len]; exact h2.lt
   have hi1 : s.regs.rbx.toBitVec.toNat + 3 < g.xi.img.us.length := by rw [hbx]; exact hsp
-  have hlo := hV.lo hM (by omega) hP.lt32
+  have hlo := hV.lo hM (by lia) hP.lt32
   clear hw hvE
   simp only [Cut.mem]
   rw [memF_split, ← hP.r15]
@@ -368,7 +368,7 @@ theorem r_bvar (g : St (KView.withEnv W)) (w : MW) (h : Handle) (E L : List MV) 
       rw [← hlo]
       have h1 := congrArg BitVec.toNat hz
       simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h1 ⊢
-      omega
+      lia
     cases v with
     | clo t' V' o =>
       have h1 := (hV.clo_inv).1
@@ -381,19 +381,19 @@ theorem r_bvar (g : St (KView.withEnv W)) (w : MW) (h : Handle) (E L : List MV) 
       · exact ⟨hP.same, hH.toWalkS.word3, hS.to_no (turn_var_hole hv hE)⟩
       · simp only [Cut.mem]; rw [memF_split, ← hP.r15]; xsep hm
       · show 2 < w.steps * 2 ^ 40 + 2 ^ 38
-        omega
+        lia
   ·
     have hz := ‹(_ == (0#32 : BitVec 32)) = false›
     cases v with
     | hole j' =>
       exfalso
       rw [(hV.hole_inv).2] at hz
-      rw [holeW_lo j' (by have := hV.hole_inv.1; omega)] at hz
+      rw [holeW_lo j' (by have := hV.hole_inv.1; lia)] at hz
       exact absurd hz (by decide)
     | clo t' V' o =>
       obtain ⟨hl, hr, top, hx, ht, hen⟩ := hV.clo_inv
       have ht32 := hP.lt32 _ hl
-      have he := cloW_env (o := o) ht32 (show top < 2048 by omega)
+      have he := cloW_env (o := o) ht32 (show top < 2048 by lia)
       rw [← hx] at he
       have hlo' : (BitVec.setWidth 64 (BitVec.setWidth 32 (g.ws.getD j 0#64))).toNat = t' := by
         rw [BitVec.toNat_setWidth, hlo]; exact Nat.mod_eq_of_lt (Nat.lt_trans ht32 (by decide))
@@ -407,7 +407,7 @@ theorem r_bvar (g : St (KView.withEnv W)) (w : MW) (h : Handle) (E L : List MV) 
           rw [BitVec.toNat_setWidth, he, BitVec.toNat_ofNat]
       · simp only [Cut.mem]; rw [memF_split, ← hP.r15]; xsep hm
       · show w.steps * 2 ^ 40 + 2 ^ 20 < w.steps * 2 ^ 40 + 2 ^ 38
-        omega
+        lia
 
 end Regions
 

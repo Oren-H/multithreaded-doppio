@@ -36,7 +36,7 @@ def restCx (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S : BitVec 64) (k : Con
     ConLecheX86.Prove.Nat.Node.LimbCells S (ConLecheX86.Prove.View.WholeM.limbW M.toLMap S) k.lsp ∗ ConLecheX86.Prove.Nat.Node.BoolCells S k.bt k.bf ∗
     k.lbvI.cells S ∗ T1MCells S k.t1m ∗ T2MCells S k.t2m ∗ ((S + 3840#64) ↦₆₄ k.irK48) ∗ tblCells S k.mem ∗ ((S + 640#64) ↦₆₄ k.mem.zmask) ∗
     FrLpu.cells S k.mem.fr.lpu ∗ FrLx.cells S k.mem.fr.lx ∗ FrWsc.cells S k.mem.fr.wsc ∗ FrLlq.cells S k.mem.fr.llq ∗ FrPwm.cells S k.mem.fr.pwm ∗
-    FrXs.cells S k.mem.fr.xs ∗ FrAsk.cells S k.mem.fr.ask ∗ FrHome.cells S k.mem.fr.home ∗ FrLater.cells S k.mem.fr.later
+    FrXs.cells S k.mem.fr.xs ∗ FrAsk.cells S k.mem.fr.ask ∗ FrHome.cells S k.mem.fr.home ∗ FrLater.cells S k.mem.fr.later ∗ ((S + 3888#64) ↦₃₂ k.mem.fr.len)
 
 /-- **The kept cells are the walk's three, the open context's and the rest.** -/
 theorem keptCellsW_cx (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S B : BitVec 64) (k : ConLecheX86.F2.Prove.View.KeptW) :
@@ -73,7 +73,7 @@ def restCq (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S : BitVec 64) (k : Con
     ConLecheX86.Prove.Nat.Node.LimbCells S (ConLecheX86.Prove.View.WholeM.limbW M.toLMap S) k.lsp ∗ ConLecheX86.Prove.Nat.Node.BoolCells S k.bt k.bf ∗
     k.lbvI.cells S ∗ T1MCells S k.t1m ∗ T2MCells S k.t2m ∗ ((S + 3840#64) ↦₆₄ k.irK48) ∗ tblCells S k.mem ∗ ((S + 640#64) ↦₆₄ k.mem.zmask) ∗
     FrLpu.cells S k.mem.fr.lpu ∗ FrLx.cells S k.mem.fr.lx ∗ FrWsc.cells S k.mem.fr.wsc ∗ FrLlq.cells S k.mem.fr.llq ∗ FrPwm.cells S k.mem.fr.pwm ∗
-    FrXs.cntCells S k.mem.fr.xs ∗ FrXs.maskCells S k.mem.fr.xs ∗ FrXs.stkCells S k.mem.fr.xs ∗ restHm S k.mem.fr.xs.w ∗ FrAsk.cells S k.mem.fr.ask ∗ FrHome.cells S k.mem.fr.home ∗ FrLater.cells S k.mem.fr.later
+    FrXs.cntCells S k.mem.fr.xs ∗ FrXs.maskCells S k.mem.fr.xs ∗ FrXs.stkCells S k.mem.fr.xs ∗ restHm S k.mem.fr.xs.w ∗ FrAsk.cells S k.mem.fr.ask ∗ FrHome.cells S k.mem.fr.home ∗ FrLater.cells S k.mem.fr.later ∗ ((S + 3888#64) ↦₃₂ k.mem.fr.len)
 
 theorem restCx_mq (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S : BitVec 64) (k : ConLecheX86.F2.Prove.View.KeptW) :
     restCx M S k = restCq M S k ∗ ((S + 3744#64) ↦₃₂ k.mem.fr.xs.w.mqPlace) := by
@@ -137,11 +137,11 @@ theorem place_ne {st : Store} (hwf : st.WF2) {v : Nat} (hv : isFv st v = true) {
   intro e
   have hE := isE_of_isFv hv
   rcases Nat.lt_trichotomy g v with h1 | h1 | h1
-  · omega
+  · lia
   · rcases h with h | h
-    · omega
+    · lia
     · exact h h1
-  · rw [no_node_at45 hwf hE.1 hE.2 (j := g) h1 (by omega)] at hg
+  · rw [no_node_at45 hwf hE.1 hE.2 (j := g) h1 (by lia)] at hg
     exact nomatch hg
 
 theorem keptOKW_open {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {L2 : Lim2} {fe : EnvV} {img : StoreImg2} {k : ConLecheX86.F2.Prove.View.KeptW} {σ : RState}
@@ -168,10 +168,10 @@ theorem keptOKW_open {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {L2 : Lim2} {f
         ⟨{ t with
             t1 := fun g hg hs => by
               show σ.t1.get? g = _
-              rw [unit g hg (by omega) (.inl (by omega))]; exact t.t1 g hg hs
+              rw [unit g hg (by lia) (.inl (by lia))]; exact t.t1 g hg hs
             t2 := fun g hg hs => by
               show σ.t2.get? g = dec32 (w2hi σ.store us' g).toNat
-              rw [w2hi_congr (st := σ.store) (us := img.us) rfl fun hf => unit g hg (by omega) (.inr fun e => by rw [e, hv] at hf; exact nomatch hf)]
+              rw [w2hi_congr (st := σ.store) (us := img.us) rfl fun hf => unit g hg (by lia) (.inr fun e => by rw [e, hv] at hf; exact nomatch hf)]
               exact t.t2 g hg hs
             pl := hpl },
           h1.krel.x.congr rfl rfl, h1.krel.pair.congr rfl rfl rfl⟩

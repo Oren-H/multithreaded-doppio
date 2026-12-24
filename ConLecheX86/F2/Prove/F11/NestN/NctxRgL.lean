@@ -97,11 +97,11 @@ theorem r_lists {k : Nat} (hk : XInfixAt code k) (FA : RO → BitVec 64 → Bloc
     have hroacc : ROAcc a.a.R := hacc.2.2.1
     have hrdE : RdOK s.regs.r13.toBitVec 40 := by
       rw [h13]; have h := ConLecheX86.F2.Prove.F11.NestN.Nctx.InRO.rd hroacc hEin; rw [hElen] at h; exact h
-    have hw1 : WrOK (aNm g.X) (12 * a.a.p.members.length) := hwr.sub 128 _ (by omega)
+    have hw1 : WrOK (aNm g.X) (12 * a.a.p.members.length) := hwr.sub 128 _ (by lia)
     have hw2 : WrOK (aIx g.X a.a.p.members.length) (8 * a.a.p.members.length) :=
-      hw1.sub (4 * a.a.p.members.length) _ (by omega)
+      hw1.sub (4 * a.a.p.members.length) _ (by lia)
     have hw3 : WrOK (aFm g.X a.a.p.members.length) (4 * a.a.p.members.length) :=
-      hw2.sub (4 * a.a.p.members.length) _ (by omega)
+      hw2.sub (4 * a.a.p.members.length) _ (by lia)
     rw [← hdx] at hw1
     rw [← hsi] at hw2
     rw [← hdi] at hw3
@@ -111,7 +111,7 @@ theorem r_lists {k : Nat} (hk : XInfixAt code k) (FA : RO → BitVec 64 → Bloc
       exfalso
       have hult : BitVec.ult s.regs.rcx.toBitVec s.regs.r12.toBitVec = false := by assumption
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hult
-      omega
+      lia
     ·
       xrunH hk
       xcut (Cut.lists (⟨g.i + 1, g.x, g.φ, g.rt, g.X, g.M, g.cw,
@@ -135,10 +135,10 @@ theorem r_lists {k : Nat} (hk : XInfixAt code k) (FA : RO → BitVec 64 → Bloc
               getD_set_other _ _ _ _ _ (Nat.ne_of_lt hjl),
               getD_set_other _ _ _ _ _ (Nat.ne_of_lt hjl)]
             exact hpref j hjl
-          · have hje : j = g.i := by omega
+          · have hje : j = g.i := by lia
             subst hje
-            rw [getD_set_self2 g.nm g.i _ _ (by omega), getD_set_self2 g.nx g.i _ _ (by omega),
-              getD_set_self2 g.fm g.i _ _ (by omega)]
+            rw [getD_set_self2 g.nm g.i _ _ (by lia), getD_set_self2 g.nx g.i _ _ (by lia),
+              getD_set_self2 g.fm g.i _ _ (by lia)]
             refine ⟨?_, ?_, ?_⟩
             · rw [BlockShape.memberNames, getD_map_at _ _ _ _ hiN, ← hEnm, shiftRight_zero64]
             · rw [BlockShape.nIdxs, getD_map_at _ _ _ _ hiN, ← hEix]
@@ -147,20 +147,20 @@ theorem r_lists {k : Nat} (hk : XInfixAt code k) (FA : RO → BitVec 64 → Bloc
               rw [← hEty]
         ·
           show (s.regs.rcx.toBitVec + 1#64).toNat = g.i + 1
-          have hb : s.regs.rcx.toBitVec.toNat < 2 ^ 24 := by omega
+          have hb : s.regs.rcx.toBitVec.toNat < 2 ^ 24 := by lia
           simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-          omega
-        · omega
+          lia
+        · lia
         ·
           show s.regs.r13.toBitVec + 40#64 = g.M + BitVec.ofNat 64 (40 * (g.i + 1))
-          rw [h13]; bv_omega
+          rw [h13]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       case mem =>
         show _ ⊨ _
         rw [hcx] at hm
         unfold CM Made
         rw [ro_eq1 hEin, ← h13, ← hdx, ← hsi, ← hdi]
         xsep hm
-      case meas => omega
+      case meas => lia
   ·
     xrunH hk
     ·
@@ -171,12 +171,12 @@ theorem r_lists {k : Nat} (hk : XInfixAt code k) (FA : RO → BitVec 64 → Bloc
           ⟨hdr, hhdr, hshdr, hM⟩, ⟨hcwl, hnml, hnxl, hfml, hc1, hc5, hc6, hpref⟩, hbp, h12,
           Nat.le_antisymm hile hiN⟩
       case mem => show _ ⊨ _; unfold CM Made; xsep hm
-      case meas => omega
+      case meas => lia
     ·
       exfalso
       have hult : BitVec.ult s.regs.rcx.toBitVec s.regs.r12.toBitVec = true := by assumption
       simp only [BitVec.ult, decide_eq_true_eq] at hult
-      omega
+      lia
 
 end Regions
 

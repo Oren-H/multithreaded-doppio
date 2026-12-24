@@ -27,7 +27,7 @@ abbrev blkW (k f : Nat) : Nat := 256 * k + 16 + 16 * f
 
 theorem cacheWordsQ_lt {v : Node} {w : Nat} (hw : w ∈ cacheWordsQ v) : w < v.words := by
   have h3 : ∀ x : NodeE, 3 ≤ (Node.e x).words := by
-    intro x; cases x <;> simp only [Node.words] <;> (try split) <;> omega
+    intro x; cases x <;> simp only [Node.words] <;> (try split) <;> lia
   rcases v with x | l | us | nn | str | b
   · cases x with
     | const c us =>

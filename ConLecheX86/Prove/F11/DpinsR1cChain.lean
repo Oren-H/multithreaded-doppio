@@ -57,7 +57,7 @@ theorem wpS_chain {Q : MachineData → Prop} {E : Int64 → MachineData → Prop
 /-- The displacement as a number. -/
 theorem dispH_toNat {j : Nat} (hj : j < 4096) : (dispH j).toBitVec.toNat = 8192 + 4 * j := by
   show (BitVec.ofNat 64 (8192 + 4 * j)).toNat = _
-  rw [BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_ofNat]; lia
 
 /-- **One H slot's read and access fact**, at every slot index `j < 4096`. -/
 theorem slot_facts {P F : SepProp} {x : BitVec 64} {hs : List (BitVec 32)} (hl : hs.length = 4096)
@@ -69,10 +69,10 @@ theorem slot_facts {P F : SepProp} {x : BitVec 64} {hs : List (BitVec 32)} (hl :
   have hk : (x + (dispH j).toBitVec - (x + 8192#64)).toNat = 4 * j := by
     rw [X86WP.add_sub_add_cancel, BitVec.toNat_sub, hd]
     simp only [BitVec.toNat_ofNat]
-    omega
-  refine ⟨?_, RdOK.within hH (by rw [hk]; omega)⟩
-  have := ConLecheX86.Prove.Store.MemRd.of_words32_in hP hk (by omega) (by rw [hl]; omega)
-  rwa [show 4 * j / 4 = j by omega] at this
+    lia
+  refine ⟨?_, RdOK.within hH (by rw [hk]; lia)⟩
+  have := ConLecheX86.Prove.Store.MemRd.of_words32_in hP hk (by lia) (by rw [hl]; lia)
+  rwa [show 4 * j / 4 = j by lia] at this
 
 theorem pick2 {A B C : SepProp} : (A ∗ B) ∗ C ⊢ B ∗ (A ∗ C) := by
   rw [sepConj_comm A B, sepConj_assoc]; exact entails_refl _

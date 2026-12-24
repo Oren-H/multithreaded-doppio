@@ -29,9 +29,9 @@ omit [XHost] in
 theorem grant_fh (r : BitVec 64) (dc : Nat) (hd : dc + 16 < 2 ^ 64) :
     memRegion (r + 8#64 - BitVec.ofNat 64 (dc + 16)) (dc + 16) =
       memRegion r 8 ∗ (memRegion (r - 8#64) 8 ∗ memRegion (r - 8#64 - BitVec.ofNat 64 dc) dc) := by
-  rw [region_top_split (n := 8) (by omega) hd, show dc + 16 - 8 = dc + 8 by omega,
-    show r + 8#64 - BitVec.ofNat 64 8 = r by bv_omega,
-    region_top_split (r := r) (n := 8) (by omega) (by omega), show dc + 8 - 8 = dc by omega]
+  rw [region_top_split (n := 8) (by lia) hd, show dc + 16 - 8 = dc + 8 by lia,
+    show r + 8#64 - BitVec.ofNat 64 8 = r by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    region_top_split (r := r) (n := 8) (by lia) (by lia), show dc + 8 - 8 = dc by lia]
 
 omit [XHost] in
 /-- The frame's grant of `dc + 48` bytes below the entry `rsp` `r + 40`, as the cuts hold it. -/
@@ -39,15 +39,15 @@ theorem grant_frame_fh (r : BitVec 64) (dc : Nat) (hd : dc + 48 < 2 ^ 64) :
     memRegion (r + 40#64 - BitVec.ofNat 64 (dc + 48)) (dc + 48) =
       memRegion (r + 32#64) 8 ∗ (memRegion (r + 24#64) 8 ∗ (memRegion (r + 16#64) 8 ∗ (memRegion (r + 8#64) 8 ∗
         (memRegion r 8 ∗ (memRegion (r - 8#64) 8 ∗ memRegion (r - 8#64 - BitVec.ofNat 64 dc) dc))))) := by
-  rw [region_top_split (n := 8) (by omega) hd, show dc + 48 - 8 = dc + 40 by omega,
-    show r + 40#64 - BitVec.ofNat 64 8 = r + 32#64 by bv_omega,
-    region_top_split (r := r + 32#64) (n := 8) (by omega) (by omega), show dc + 40 - 8 = dc + 32 by omega,
-    show r + 32#64 - BitVec.ofNat 64 8 = r + 24#64 by bv_omega,
-    region_top_split (r := r + 24#64) (n := 8) (by omega) (by omega), show dc + 32 - 8 = dc + 24 by omega,
-    show r + 24#64 - BitVec.ofNat 64 8 = r + 16#64 by bv_omega,
-    region_top_split (r := r + 16#64) (n := 8) (by omega) (by omega), show dc + 24 - 8 = dc + 16 by omega,
-    show r + 16#64 - BitVec.ofNat 64 8 = r + 8#64 by bv_omega,
-    grant_fh r dc (by omega)]
+  rw [region_top_split (n := 8) (by lia) hd, show dc + 48 - 8 = dc + 40 by lia,
+    show r + 40#64 - BitVec.ofNat 64 8 = r + 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    region_top_split (r := r + 32#64) (n := 8) (by lia) (by lia), show dc + 40 - 8 = dc + 32 by lia,
+    show r + 32#64 - BitVec.ofNat 64 8 = r + 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    region_top_split (r := r + 24#64) (n := 8) (by lia) (by lia), show dc + 32 - 8 = dc + 24 by lia,
+    show r + 24#64 - BitVec.ofNat 64 8 = r + 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    region_top_split (r := r + 16#64) (n := 8) (by lia) (by lia), show dc + 24 - 8 = dc + 16 by lia,
+    show r + 16#64 - BitVec.ofNat 64 8 = r + 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    grant_fh r dc (by lia)]
 
 omit [XHost] in
 /-- The byte the scan compares, as the stream's byte at `a`. -/

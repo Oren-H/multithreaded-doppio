@@ -21,7 +21,7 @@ variable [XHost]
 
 omit [XHost] in
 theorem sw32_64 (u : BitVec 32) : BitVec.setWidth 32 (BitVec.setWidth 64 u) = u := by
-  apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; have := u.isLt; omega
+  apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; have := u.isLt; lia
 
 omit [XHost] in
 /-- `testl $256` on the header unit not zero: the bit F_FVAR is set. -/
@@ -63,8 +63,8 @@ omit [XHost] in
 /-- An expression node takes at least 3 units. -/
 theorem units_e_ge (v : NodeE) : 3 ≤ (Node.e v).units := by
   unfold Node.units; split
-  · omega
-  · have := words_e_ge v; omega
+  · lia
+  · have := words_e_ge v; lia
 
 omit [XHost] in
 /-- The index unit of an fvar node (`movl 8(%r15,%rdi,4), %eax`: unit `h + 2`, the low half of word 1;
@@ -79,10 +79,10 @@ theorem fvar_rax {st : Store} {us : List (BitVec 32)} (hwf : st.WF2) (har : Aren
   have hs2' : h + (Node.e (.fvar i ty)).units ≤ us.length := hs2
   have hcap := hwf.cap_le
   have hl := har.len
-  have hty32 : ty < 2 ^ 32 := by simp only [Handle] at *; omega
+  have hty32 : ty < 2 ^ 32 := by simp only [Handle] at *; lia
   have hlo := (u64At_pack hf hi hty32).1
   rw [fvP_fvar hv, BitVec.toNat_add, unit_val hlo hi, show (1#64 : BitVec 64).toNat = 1 from rfl]
-  omega
+  lia
 
 set_option maxHeartbeats 4000000 in
 theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : WalkArgs) (R : SepProp) (ra : Int64)
@@ -101,8 +101,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : WalkArgs) (R : S
   have hspan := viewE_span hwf har hv
   have hw3 := units_e_ge v
   have hs2' : s.regs.rdi.toBitVec.toNat + (Node.e v).units ≤ x.ws.length := hspan.2
-  have hix : s.regs.rdi.toBitVec.toNat < x.ws.length := by omega
-  have hix2 : s.regs.rdi.toBitVec.toNat + 2 < x.ws.length := by omega
+  have hix : s.regs.rdi.toBitVec.toNat < x.ws.length := by lia
+  have hix2 : s.regs.rdi.toBitVec.toNat + 2 < x.ws.length := by lia
   have htag : (x.ws.getD s.regs.rdi.toBitVec.toNat 0#32).toNat % 256 = tagOf (.e v) := viewE_tag har hv
   have hfvi : fld (BitVec.setWidth 64 (x.ws.getD s.regs.rdi.toBitVec.toNat 0#32)) 8 1 = 1 ↔
       x.st.hasFV s.regs.rdi.toBitVec.toNat = true := ConLecheX86.F2.Prove.F11.G0.Fvar.fvbit_iff har hv
@@ -319,14 +319,14 @@ theorem r_memo {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : WalkArgs) (R : Se
   have hbx' : s.regs.rbx.toBitVec = x.wbase + 7340032#64 := by rw [hbx]; exact hrbx
   xrun hk
   rw [hbx', slot_off, slot7]
-  have hJ16 : (16 * slotOf s.regs.rdi.toBitVec + 7340032) % 16 = 0 := by omega
-  have hJ2 : 16 * slotOf s.regs.rdi.toBitVec + 7340032 + 16 ≤ 16777216 := by omega
+  have hJ16 : (16 * slotOf s.regs.rdi.toBitVec + 7340032) % 16 = 0 := by lia
+  have hJ2 : 16 * slotOf s.regs.rdi.toBitVec + 7340032 + 16 ≤ 16777216 := by lia
   generalize hJ : 16 * slotOf s.regs.rdi.toBitVec + 7340032 = J at hJ16 hJ2 ⊢
-  have hJl : J / 8 + 1 < x.mws.length := by omega
+  have hJl : J / 8 + 1 < x.mws.length := by lia
   have hj : J / 16 = kslot fvKind (slotOf s.regs.rdi.toBitVec) := by
-    simp only [kslot, kSlots, fvKind]; omega
+    simp only [kslot, kSlots, fvKind]; lia
   rw [slot_split x.wbase x.mws hJ16 hJl]
-  have hAw : WrOK (x.wbase + BitVec.ofNat 64 J) 16 := hW'.within (by rw [off_eq _ (by omega)]; omega)
+  have hAw : WrOK (x.wbase + BitVec.ofNat 64 J) 16 := hW'.within (by rw [off_eq _ (by lia)]; lia)
   have hAr : RdOK (x.wbase + BitVec.ofNat 64 J) 16 := RdOK.of_wr hAw
   generalize hA : x.wbase + BitVec.ofNat 64 J = A at hAw hAr ⊢
   xrun hk
@@ -414,7 +414,7 @@ theorem r_memo {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : WalkArgs) (R : Se
       · fxs hkept.2.2.2
     · xnormt
       rw [BitVec.toNat_add, BitVec.toNat_setWidth, show (1#64 : BitVec 64).toNat = 1 from rfl, ← hrdi, ← hh, ← hj]
-      omega
+      lia
 
 set_option maxHeartbeats 4000000 in
 theorem r_c3 {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : WalkArgs) (R : SepProp) (ra : Int64)
@@ -439,14 +439,14 @@ theorem r_c3 {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : WalkArgs) (R : SepP
   have hbx' : s.regs.rbx.toBitVec = x.wbase + 7340032#64 := by rw [hbx]; exact hrbx
   xrun hk
   rw [hbx', slot_off, slot7]
-  have hJ16 : (16 * slotOf s.regs.rdi.toBitVec + 7340032) % 16 = 0 := by omega
-  have hJ2 : 16 * slotOf s.regs.rdi.toBitVec + 7340032 + 16 ≤ 16777216 := by omega
+  have hJ16 : (16 * slotOf s.regs.rdi.toBitVec + 7340032) % 16 = 0 := by lia
+  have hJ2 : 16 * slotOf s.regs.rdi.toBitVec + 7340032 + 16 ≤ 16777216 := by lia
   generalize hJ : 16 * slotOf s.regs.rdi.toBitVec + 7340032 = J at hJ16 hJ2 ⊢
-  have hJl : J / 8 + 1 < x.mws.length := by omega
+  have hJl : J / 8 + 1 < x.mws.length := by lia
   have hj : J / 16 = kslot fvKind (slotOf s.regs.rdi.toBitVec) := by
-    simp only [kslot, kSlots, fvKind]; omega
+    simp only [kslot, kSlots, fvKind]; lia
   rw [slot_split x.wbase x.mws hJ16 hJl]
-  have hAw : WrOK (x.wbase + BitVec.ofNat 64 J) 16 := hW'.within (by rw [off_eq _ (by omega)]; omega)
+  have hAw : WrOK (x.wbase + BitVec.ofNat 64 J) 16 := hW'.within (by rw [off_eq _ (by lia)]; lia)
   have hAr : RdOK (x.wbase + BitVec.ofNat 64 J) 16 := RdOK.of_wr hAw
   generalize hA : x.wbase + BitVec.ofNat 64 J = A at hAw hAr ⊢
   xrun hk
@@ -534,6 +534,6 @@ theorem r_c3 {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : WalkArgs) (R : SepP
       · fxs hkept.2.2.2
     · xnormt
       rw [BitVec.toNat_add, BitVec.toNat_setWidth, show (1#64 : BitVec 64).toNat = 1 from rfl, ← hrdi, ← hh, ← hj]
-      omega
+      lia
 
 end ConLecheX86.F2.Prove.F11.G0.FvarGo

@@ -33,9 +33,9 @@ theorem fire_kind_new (ws : List (BitVec 64)) (o : Nat) (rs' : List Rule) (fi' :
   have e3 : fireBase ws o = pOf ws o + 2 * nOf ws o := rfl
   unfold fireKind
   rw [hfb, e3, ← kind_byte, ← kind_byte, RecMem.fld_lo, RecMem.fld_lo,
-    fire_same ws (pOf ws o) (nOf ws o) rs' fi' h2 hlen hn hlv hpn hkd (pOf ws o + 2 * nOf ws o) 0 0 (by omega)
+    fire_same ws (pOf ws o) (nOf ws o) rs' fi' h2 hlen hn hlv hpn hkd (pOf ws o + 2 * nOf ws o) 0 0 (by lia)
       (by have := two_le_length_fireU32 (fireOf ws (pOf ws o) (nOf ws o)).1 (fireOf ws (pOf ws o) (nOf ws o)).2.1
-          omega)
+          lia)
       (by rw [fireU32_kind, fireU32_kind]; exact hkd)]
 
 end ConLecheX86.Prove.Cap16.RecInv

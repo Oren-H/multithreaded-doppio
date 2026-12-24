@@ -77,9 +77,9 @@ theorem room32 (r a b c : BitVec 64) : memRegion (r - 32#64) 8 ∗ ((r - 24#64) 
   have h1 := memRegion_split (r - 32#64) 8 24 (by decide)
   have h2 := memRegion_split (r - 24#64) 8 16 (by decide)
   have h3 := memRegion_split (r - 16#64) 8 8 (by decide)
-  rw [show r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 by bv_omega] at h1
-  rw [show r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 by bv_omega] at h2
-  rw [show r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 by bv_omega] at h3
+  rw [show r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h1
+  rw [show r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h2
+  rw [show r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h3
   refine entails_trans ?_ (Entails.of_eq h1.symm)
   refine sepConj_mono_right (entails_trans (sepConj_mono (pointsTo64_memRegion _ _) ?_) (Entails.of_eq h2.symm))
   exact entails_trans (sepConj_mono (pointsTo64_memRegion _ _) (pointsTo64_memRegion _ _)) (Entails.of_eq h3.symm)
@@ -99,7 +99,7 @@ theorem off_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData} (hrsp
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (t.regs.rsp.toBitVec - 32#64) 32 ∗ (mskOffW.post x t.noMem st.noMem ∗ R)) :
     mskOffW.Outcome 32 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   refine SepProp.Satisfies.mono ?_ hm
   exact sepConj_mono_left (pointsTo64_memRegion _ _)
 
@@ -111,7 +111,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hz : zwAtC.Meets 0 (Kraken.Lab
   obtain ⟨hsr, hsw⟩ := hstk
   have hwf : (BitVec.ofNat 64 x.xl = 0#64) ↔ x.xl = 0 := by
     constructor
-    · intro e; have := congrArg BitVec.toNat e; simp only [BitVec.toNat_ofNat] at this; omega
+    · intro e; have := congrArg BitVec.toNat e; simp only [BitVec.toNat_ofNat] at this; lia
     · intro e; rw [e]
   obtain ⟨eb, cap, xl, ms⟩ := x
   simp only [mskOffW, MachineData.noMem] at *
@@ -135,18 +135,18 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hz : zwAtC.Meets 0 (Kraken.Lab
     rw [place_words _ hlen]
     xrun hk
     xcallHe hz with (⟨eb - 536868800#64, join32 ms⟩ : ZwArgs) (frame := F0)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [zwAtC, Reg64s.get64, memRegion_zero]
       xnormt
       xent
-    case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; bv_omega
+    case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => exact hdf
     case hargs => exact ⟨⟨8388575, by decide, by rw [hj]⟩, rfl,
         by show _ = 8 * (join32 ms).length; rw [hj]; rfl⟩
     case hacc => show WrOK _ (8 * (join32 ms).length); rw [hj]; exact hP
     case hstk =>
-      have e : s.regs.rsp.toBitVec - 24#64 - 8 - BitVec.ofNat 64 0 = s.regs.rsp.toBitVec - 32#64 := by bv_omega
+      have e : s.regs.rsp.toBitVec - 24#64 - 8 - BitVec.ofNat 64 0 = s.regs.rsp.toBitVec - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       refine ⟨?_, ?_⟩
       · show RdOK (s.regs.rsp.toBitVec - 24#64 - 8 - BitVec.ofNat 64 0) 8
         rw [e]; exact (hsr.sub 0 8 (by decide)).within (by simp)
@@ -179,7 +179,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hz : zwAtC.Meets 0 (Kraken.Lab
 /-- **`msk_off` gives the masks up**, when `cap_zero_seen` clears an area. -/
 theorem msk_off_words {k : Nat} (hk : XInfixAt code k) (hz : zwAtC.Meets 0 (Kraken.Labels.label! "cap_zero_seen")) : mskOffW.Meets 32 (Kraken.Labels.label! "msk_off") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk hz x R ra t) .entry rfl ⟨rfl, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
 

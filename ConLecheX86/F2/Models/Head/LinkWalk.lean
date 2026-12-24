@@ -37,7 +37,7 @@ theorem lrAt_inv {σ : RState} {L t : Handle} {args : Array Handle} {q : Handle 
 theorem lrAt_ok (h : LrAt P env fe lr) : LrOK (LvE env) (lrAt P env fe lr) := by
   intro L t args σ σ' r T T' As hr _ ht hs hL ha
   obtain ⟨hk, hr⟩ := lrAt_inv hr
-  obtain ⟨⟨st', rfl, g⟩, h2, h3⟩ := h hk hr ht hs hL ha
+  obtain ⟨⟨st', n, rfl, g⟩, h2, h3⟩ := h hk hr ht hs hL ha
   exact ⟨h2, g.ext, h3⟩
 
 theorem lrAt_grows (h : LrAt P env fe lr) : LrG (LvE env) (lrAt P env fe lr) := by
@@ -108,7 +108,7 @@ theorem all_at {d lo bt : Nat} (hlr : LrAt P env fe lr) :
     have e1 := ihS _ _ _ _ _ _ hs hi V hk hA hV hn
     obtain ⟨hB, -⟩ := spec.2.2.1 _ _ _ _ _ _ e1 hi V hk.wf hA hV hn
     have hk1 := ((grow.2.2.1 _ _ _ _ _ _ e1).2 hi V hk.wf hA hV hn).kok hk hB.wf
-    rw [wmInstLH, runBind (show (get : RM RState) σ = .ok (σ, σ) from rfl), runBind e1, runBind ((lrAt_eq hk1 _ _ _).trans hl)]
+    rw [wmInstLH, runBind (show (get : RM RState) σ = .ok (σ, σ) from rfl), runBind e1, asks_bind, runBind ((lrAt_eq hk1.asked _ _ _).trans hl)]
     exact hrun
   · intro fF fS ihF ihS A e n σ A' σ' hrun hi V hk hA hV hn
     rw [wmSlotsH.eq_def]
@@ -116,18 +116,18 @@ theorem all_at {d lo bt : Nat} (hlr : LrAt P env fe lr) :
     | zero => exact hrun
     | succ n =>
       dsimp only at hrun ⊢
-      obtain ⟨-, -, hsl⟩ := hV.get (List.getElem?_eq_getElem (show n < _ by omega))
-      rw [show e - 1 - n = e - (n + 1) by omega] at hsl
+      obtain ⟨-, -, hsl⟩ := hV.get (List.getElem?_eq_getElem (show n < _ by lia))
+      rw [show e - 1 - n = e - (n + 1) by lia] at hsl
       by_cases h0 : A.h (e - (n + 1)) ≠ 0
       · rw [ite_eq_left h0] at hrun ⊢
-        exact ihS _ _ _ _ _ _ hrun hi V hk hA hV (by omega)
+        exact ihS _ _ _ _ _ _ hrun hi V hk hA hV (by lia)
       · rw [ite_eq_right h0] at hrun ⊢
         obtain ⟨r, σ1, hf, hrun⟩ := RM.bind_ok.mp hrun
         have e1 := ihF _ _ _ _ _ hf _ _ hk hA hsl
         obtain ⟨hB, -⟩ := spec.1 _ _ _ _ _ e1 _ _ hk.wf hA hsl
         have hk1 := ((grow.1 _ _ _ _ _ e1).2 _ _ hk.wf hA hsl).kok hk hB.wf
         rw [runBind e1]
-        exact ihS _ _ _ _ _ _ hrun hi V hk1 hB.awf (hV.keep hR.inst hR.ext (hB.keep lo)) (by omega)
+        exact ihS _ _ _ _ _ _ hrun hi V hk1 hB.awf (hV.keep hR.inst hR.ext (hB.keep lo)) (by lia)
   · intro fS ihS A t e σ v σ' hrun hi T V hk hA h1 hsat hV hg
     obtain ⟨σ0, σ9, hget, hrun⟩ := RM.bind_ok.mp hrun
     cases hget
@@ -180,7 +180,7 @@ theorem fnsLink_walk {P env : Env} {w : WmP} {lr : Handle → Handle → Array H
   cvLen := cvLen
   force := fun hk hw hs => by rw [hC.force]; exact force_at hlr hk hw hs
   inst := fun hk hw ht hs hE hg => by rw [hC.inst]; exact inst_at hlr hk hw ht hs hE hg
-  lv := fun hk ht hL h => by rw [hC.lv]; exact lv_runs hk ht hL h
+  lv := fun hk ht hL h => by rw [hC.lv]; exact Runs.asks (lv_runs hk.asked ht hL h)
   lr := by rw [hC.lr]; exact hR
   iota := fun hk hcv hrs hf hfP hc hr hl hm hw => by
     rw [hC.iota]

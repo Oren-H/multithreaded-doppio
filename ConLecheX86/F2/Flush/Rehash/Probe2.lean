@@ -46,16 +46,16 @@ theorem r_lprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
   have hwl : Way.bin.seq img.tlam (hotKey2 img h) d < img.tlam.n := Way.bin.seq_lt _ _ _
   have hn56 : img.tlam.n ≤ 2 ^ 56 := by
     unfold HotImg.n
-    exact Nat.pow_le_pow_right (by omega) hlgl
-  have hix : s.regs.rax.toBitVec.toNat / 4 = Way.bin.seq img.tlam (hotKey2 img h) d := by omega
+    exact Nat.pow_le_pow_right (by lia) hlgl
+  have hix : s.regs.rax.toBitVec.toNat / 4 = Way.bin.seq img.tlam (hotKey2 img h) d := by lia
   have hcap : x.st.top ≤ x.st.cap := hok.1.wf2.top_le
   have hcap32 : x.st.cap ≤ 2 ^ 32 := hok.1.wf2.cap_le
   have htop : x.img.top = x.st.top := hok.1.top
-  have hh32 : h < 2 ^ 32 := by omega
+  have hh32 : h < 2 ^ 32 := by lia
   have hh1 : 1 ≤ h := by
     have hs := (hok.1.wf2.span h entv hentv).1
     simp only [Handle] at hs
-    omega
+    lia
   simp only [cutCells2, StoreCells2, HotCellsLam2, HotCellsPi2, HotCellsApp2, HotCells]
   rw [← hr11]
   have hocc : img.tlam.slot (Way.bin.seq img.tlam (hotKey2 img h) d) ≠ 0 → d + 1 < seqLen img.tlam ∧ ∀ e, e < d + 1 → img.tlam.slot (Way.bin.seq img.tlam (hotKey2 img h) e) ≠ 0 := by
@@ -64,7 +64,7 @@ theorem r_lprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
       intro e he
       rcases Nat.lt_or_ge e d with h1 | h1
       · exact hmiss e h1
-      · obtain rfl : e = d := by omega
+      · obtain rfl : e = d := by lia
         exact hnz
     exact ⟨hinv.tables.tlam.next_lt hall, hall⟩
   have hd32 := hinv.tables.tlam.seqLen_lt
@@ -79,7 +79,7 @@ theorem r_lprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
       rw [← hix, hzz]
       rfl
     have hwfc : (cutTo x.st h).WF :=
-      cutTo_wf2 hok.1.wf2 hinv.below (by omega) hh1
+      cutTo_wf2 hok.1.wf2 hinv.below (by lia) hh1
     have hkeyv : keyLam v = some (hotKey2 img h) := hkey
     have hcount : enterCount x.st (h + sz) keyLam = enterCount x.st h keyLam + 1 :=
       enterCount_one hok.1.wf2 hentv (by rw [hnodev, hwords]) (by rw [hnodev]; exact hkeyv) (by rw [hnodev]; exact hnb)
@@ -88,19 +88,19 @@ theorem r_lprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
     have hroomc : img.tlam.count < img.tlam.limit := by
       have hc := hinv.room.count_lam
       have hl := hinv.room.limit_lam
-      omega
+      lia
     obtain ⟨fh, ah, hvlam⟩ := lam_of_keyLam hkey
     have hszn : entv.node.units = sz := by rw [hnodev, hwords]
     have hsz1 : 1 ≤ sz := by
       have h2 := Node.units_pos v
-      omega
+      lia
     have hkappv : keyApp v = none := by rw [hvlam]; rfl
     have hkpiv : keyPi v = none := by rw [hvlam]; rfl
     have hgenv : inGen v = false := by rw [hvlam]; rfl
     have hfixn : genFixed entv.node = false := by rw [hnodev, hvlam]; rfl
     have hvarn : genVar entv.node = false := by rw [hnodev, hvlam]; rfl
     have hat : (cutTo x.st (h + sz)).node? h = some v := by
-      rw [cutTo_node?, if_pos (show h < h + sz by omega)]
+      rw [cutTo_node?, if_pos (show h < h + sz by lia)]
       exact hv
     have hagree : ∀ q : Handle, (q : Nat) ≠ h →
         (cutTo x.st (h + sz)).node? q = (cutTo x.st h).node? q :=
@@ -113,7 +113,7 @@ theorem r_lprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
       exact (Option.some.inj hv').symm
     have hput : HotOKw .bin keyLam (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) (cutTo x.st (h + sz))
         (img.tlam.put (Way.bin.seq img.tlam (hotKey2 img h) d) h) := by
-      refine HotOKw.put hwfc hinv.tables.tlam hkeyv ?_ (by rw [cutTo_top]; omega) (Way.bin.seq_lt _ _ _) hz0
+      refine HotOKw.put hwfc hinv.tables.tlam hkeyv ?_ (by rw [cutTo_top]; lia) (Way.bin.seq_lt _ _ _) hz0
         hroomc (Or.inr ⟨d, rfl, fun e he => hmiss e he⟩) (fun _ _ _ hx => hx)
       intro q
       rw [cutTo_top]
@@ -169,7 +169,7 @@ theorem r_lprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
       simp only [HotImg.n] at hm ⊢
       xsep hm
     · have h3 : v.units = 3 := by rw [hvlam]; rfl
-      exact next_lt_room (by omega) hspan
+      exact next_lt_room (by lia) hspan
   ·
     have hnz : (img.tlam.slots.getD (s.regs.rax.toBitVec.toNat / 4) 0#32 == 0#32) = false := by with_reducible assumption
     obtain ⟨hd1, hall⟩ := hocc (by
@@ -183,9 +183,9 @@ theorem r_lprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
     have h16 := (left_low4 _).mp h16'
     have hn : d + 1 < 528 := by
       refine Nat.lt_of_not_le fun h => ?_
-      have := (left_above h16 (Nat.succ_pos d) (by omega)).mpr h
+      have := (left_above h16 (Nat.succ_pos d) (by lia)).mpr h
       simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at ha
-      omega
+      lia
     have hr : s.regs.r10.toBitVec * 11400714819323198485#64 = runKey (Way.bin.base (hotKey2 img h)) (d + 1) := by
       rw [hr10, BitVec.mul_comm]; exact runKey_far _ h16 hn
     have hb := hinv.tables.tlam.bytes_step (hinv.tables.tlam.far_step hr h16 hn)
@@ -207,7 +207,7 @@ theorem r_lprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
              | xsep hm)
         | (simp only [cutCells2, StoreCells2, HotCellsLam2, HotCellsPi2, HotCellsApp2, HotCells]
            xsep hm)
-    · exact room_lt (by omega)
+    · exact room_lt (by lia)
   ·
     have hnz : (img.tlam.slots.getD (s.regs.rax.toBitVec.toNat / 4) 0#32 == 0#32) = false := by with_reducible assumption
     obtain ⟨hd1, hall⟩ := hocc (by
@@ -220,9 +220,9 @@ theorem r_lprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
     rw [hc] at h16' ha
     have h16 := (left_low4 _).mp h16'
     have hn : 528 ≤ d + 1 := by
-      refine (left_above h16 (Nat.succ_pos d) (by omega)).mp ?_
+      refine (left_above h16 (Nat.succ_pos d) (by lia)).mp ?_
       simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at ha
-      omega
+      lia
     xcut (Cut2.lprobe img g h sz (d + 1) v)
     · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩, hinv,
         hv, hwords, hlt, { rax := hinv.tables.tlam.on_step4 hrax (Or.inr hn), r11 := hr11, rsi := hrsi, rcx := (zext32_32 _).trans hc, r10 := hr10.trans (runKey_on _ (Or.inr hn)).symm, key := hkey, apart := hnb, miss := hall }⟩
@@ -235,7 +235,7 @@ theorem r_lprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
              | xsep hm)
         | (simp only [cutCells2, StoreCells2, HotCellsLam2, HotCellsPi2, HotCellsApp2, HotCells]
            xsep hm)
-    · exact room_lt (by omega)
+    · exact room_lt (by lia)
   ·
     have hnz : (img.tlam.slots.getD (s.regs.rax.toBitVec.toNat / 4) 0#32 == 0#32) = false := by with_reducible assumption
     obtain ⟨hd1, hall⟩ := hocc (by
@@ -258,7 +258,7 @@ theorem r_lprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
              | xsep hm)
         | (simp only [cutCells2, StoreCells2, HotCellsLam2, HotCellsPi2, HotCellsApp2, HotCells]
            xsep hm)
-    · exact room_lt (by omega)
+    · exact room_lt (by lia)
 
 set_option maxHeartbeats 4000000 in
 /-- T_PI's probe: an occupied slot sends the walk on, an empty one takes the node. -/
@@ -293,16 +293,16 @@ theorem r_pprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
   have hwl : Way.bin.seq img.tpi (hotKey2 img h) d < img.tpi.n := Way.bin.seq_lt _ _ _
   have hn56 : img.tpi.n ≤ 2 ^ 56 := by
     unfold HotImg.n
-    exact Nat.pow_le_pow_right (by omega) hlgl
-  have hix : s.regs.rax.toBitVec.toNat / 4 = Way.bin.seq img.tpi (hotKey2 img h) d := by omega
+    exact Nat.pow_le_pow_right (by lia) hlgl
+  have hix : s.regs.rax.toBitVec.toNat / 4 = Way.bin.seq img.tpi (hotKey2 img h) d := by lia
   have hcap : x.st.top ≤ x.st.cap := hok.1.wf2.top_le
   have hcap32 : x.st.cap ≤ 2 ^ 32 := hok.1.wf2.cap_le
   have htop : x.img.top = x.st.top := hok.1.top
-  have hh32 : h < 2 ^ 32 := by omega
+  have hh32 : h < 2 ^ 32 := by lia
   have hh1 : 1 ≤ h := by
     have hs := (hok.1.wf2.span h entv hentv).1
     simp only [Handle] at hs
-    omega
+    lia
   simp only [cutCells2, StoreCells2, HotCellsLam2, HotCellsPi2, HotCellsApp2, HotCells]
   rw [← hr11]
   have hocc : img.tpi.slot (Way.bin.seq img.tpi (hotKey2 img h) d) ≠ 0 → d + 1 < seqLen img.tpi ∧ ∀ e, e < d + 1 → img.tpi.slot (Way.bin.seq img.tpi (hotKey2 img h) e) ≠ 0 := by
@@ -311,7 +311,7 @@ theorem r_pprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
       intro e he
       rcases Nat.lt_or_ge e d with h1 | h1
       · exact hmiss e h1
-      · obtain rfl : e = d := by omega
+      · obtain rfl : e = d := by lia
         exact hnz
     exact ⟨hinv.tables.tpi.next_lt hall, hall⟩
   have hd32 := hinv.tables.tpi.seqLen_lt
@@ -326,7 +326,7 @@ theorem r_pprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
       rw [← hix, hzz]
       rfl
     have hwfc : (cutTo x.st h).WF :=
-      cutTo_wf2 hok.1.wf2 hinv.below (by omega) hh1
+      cutTo_wf2 hok.1.wf2 hinv.below (by lia) hh1
     have hkeyv : keyPi v = some (hotKey2 img h) := hkey
     have hcount : enterCount x.st (h + sz) keyPi = enterCount x.st h keyPi + 1 :=
       enterCount_one hok.1.wf2 hentv (by rw [hnodev, hwords]) (by rw [hnodev]; exact hkeyv) (by rw [hnodev]; exact hnb)
@@ -335,19 +335,19 @@ theorem r_pprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
     have hroomc : img.tpi.count < img.tpi.limit := by
       have hc := hinv.room.count_pi
       have hl := hinv.room.limit_pi
-      omega
+      lia
     obtain ⟨fh, ah, hvpi⟩ := pi_of_keyPi hkey
     have hszn : entv.node.units = sz := by rw [hnodev, hwords]
     have hsz1 : 1 ≤ sz := by
       have h2 := Node.units_pos v
-      omega
+      lia
     have hklamv : keyLam v = none := by rw [hvpi]; rfl
     have hkappv : keyApp v = none := by rw [hvpi]; rfl
     have hgenv : inGen v = false := by rw [hvpi]; rfl
     have hfixn : genFixed entv.node = false := by rw [hnodev, hvpi]; rfl
     have hvarn : genVar entv.node = false := by rw [hnodev, hvpi]; rfl
     have hat : (cutTo x.st (h + sz)).node? h = some v := by
-      rw [cutTo_node?, if_pos (show h < h + sz by omega)]
+      rw [cutTo_node?, if_pos (show h < h + sz by lia)]
       exact hv
     have hagree : ∀ q : Handle, (q : Nat) ≠ h →
         (cutTo x.st (h + sz)).node? q = (cutTo x.st h).node? q :=
@@ -360,7 +360,7 @@ theorem r_pprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
       exact (Option.some.inj hv').symm
     have hput : HotOKw .bin keyPi (ConLecheX86.Hand.Prove.Store.HotNear.BehindEx placeApp) (cutTo x.st (h + sz))
         (img.tpi.put (Way.bin.seq img.tpi (hotKey2 img h) d) h) := by
-      refine HotOKw.put hwfc hinv.tables.tpi hkeyv ?_ (by rw [cutTo_top]; omega) (Way.bin.seq_lt _ _ _) hz0
+      refine HotOKw.put hwfc hinv.tables.tpi hkeyv ?_ (by rw [cutTo_top]; lia) (Way.bin.seq_lt _ _ _) hz0
         hroomc (Or.inr ⟨d, rfl, fun e he => hmiss e he⟩) (fun _ _ _ hx => hx)
       intro q
       rw [cutTo_top]
@@ -416,7 +416,7 @@ theorem r_pprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
       simp only [HotImg.n] at hm ⊢
       xsep hm
     · have h3 : v.units = 3 := by rw [hvpi]; rfl
-      exact next_lt_room (by omega) hspan
+      exact next_lt_room (by lia) hspan
   ·
     have hnz : (img.tpi.slots.getD (s.regs.rax.toBitVec.toNat / 4) 0#32 == 0#32) = false := by with_reducible assumption
     obtain ⟨hd1, hall⟩ := hocc (by
@@ -430,9 +430,9 @@ theorem r_pprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
     have h16 := (left_low4 _).mp h16'
     have hn : d + 1 < 528 := by
       refine Nat.lt_of_not_le fun h => ?_
-      have := (left_above h16 (Nat.succ_pos d) (by omega)).mpr h
+      have := (left_above h16 (Nat.succ_pos d) (by lia)).mpr h
       simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at ha
-      omega
+      lia
     have hr : s.regs.r10.toBitVec * 11400714819323198485#64 = runKey (Way.bin.base (hotKey2 img h)) (d + 1) := by
       rw [hr10, BitVec.mul_comm]; exact runKey_far _ h16 hn
     have hb := hinv.tables.tpi.bytes_step (hinv.tables.tpi.far_step hr h16 hn)
@@ -454,7 +454,7 @@ theorem r_pprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
              | xsep hm)
         | (simp only [cutCells2, StoreCells2, HotCellsLam2, HotCellsPi2, HotCellsApp2, HotCells]
            xsep hm)
-    · exact room_lt (by omega)
+    · exact room_lt (by lia)
   ·
     have hnz : (img.tpi.slots.getD (s.regs.rax.toBitVec.toNat / 4) 0#32 == 0#32) = false := by with_reducible assumption
     obtain ⟨hd1, hall⟩ := hocc (by
@@ -467,9 +467,9 @@ theorem r_pprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
     rw [hc] at h16' ha
     have h16 := (left_low4 _).mp h16'
     have hn : 528 ≤ d + 1 := by
-      refine (left_above h16 (Nat.succ_pos d) (by omega)).mp ?_
+      refine (left_above h16 (Nat.succ_pos d) (by lia)).mp ?_
       simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at ha
-      omega
+      lia
     xcut (Cut2.pprobe img g h sz (d + 1) v)
     · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩, hinv,
         hv, hwords, hlt, { rax := hinv.tables.tpi.on_step4 hrax (Or.inr hn), r11 := hr11, rsi := hrsi, rcx := (zext32_32 _).trans hc, r10 := hr10.trans (runKey_on _ (Or.inr hn)).symm, key := hkey, apart := hnb, miss := hall }⟩
@@ -482,7 +482,7 @@ theorem r_pprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
              | xsep hm)
         | (simp only [cutCells2, StoreCells2, HotCellsLam2, HotCellsPi2, HotCellsApp2, HotCells]
            xsep hm)
-    · exact room_lt (by omega)
+    · exact room_lt (by lia)
   ·
     have hnz : (img.tpi.slots.getD (s.regs.rax.toBitVec.toNat / 4) 0#32 == 0#32) = false := by with_reducible assumption
     obtain ⟨hd1, hall⟩ := hocc (by
@@ -505,6 +505,6 @@ theorem r_pprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
              | xsep hm)
         | (simp only [cutCells2, StoreCells2, HotCellsLam2, HotCellsPi2, HotCellsApp2, HotCells]
            xsep hm)
-    · exact room_lt (by omega)
+    · exact room_lt (by lia)
 
 end ConLecheX86.F2.Flush.Rehash

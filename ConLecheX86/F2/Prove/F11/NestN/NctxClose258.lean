@@ -61,11 +61,11 @@ theorem close_pure {X rt rt0 rt' : BitVec 64} {n : Nat} (hge : rt.toNat ≤ X.to
     (htop : X.toNat + round8 (128 + 12 * n) = rt0.toNat) (hrt : rt0.toNat ≤ rt'.toNat)
     (hwr : WrOK X (128 + 12 * n)) :
     rt.toNat ≤ X.toNat ∧ X.toNat + 128 ≤ rt'.toNat ∧ NsAcc X ∧ WrOK (X + 120#64) 8 := by
-  refine ⟨hge, ?_, ?_, hwr.sub 120 8 (by omega)⟩
-  · have h128 : 128 ≤ round8 (128 + 12 * n) := by unfold round8; omega
-    omega
+  refine ⟨hge, ?_, ?_, hwr.sub 120 8 (by lia)⟩
+  · have h128 : 128 ≤ round8 (128 + 12 * n) := by unfold round8; lia
+    lia
   · show WrOK (X + 88#64) 32
-    exact hwr.sub 88 32 (by omega)
+    exact hwr.sub 88 32 (by lia)
 
 /-! ## The five state words -/
 

@@ -38,7 +38,7 @@ theorem r_counted {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.cod
   obtain ⟨hS, hB, hal, hlim, harea, hslack, hφn, hφt, hd64, hi32⟩ := hent
   have hBs : s.regs.r15.toBitVec = y.B := by rw [h15]; exact hB
   have hSs : s.regs.r14.toBitVec = y.S := by rw [h14]; exact hS
-  have hlo88 : y.lo.toNat + 88 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslack; omega
+  have hlo88 : y.lo.toNat + 88 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslack; lia
   obtain ⟨hsr, hsw⟩ : StackAt 88 t.regs.rsp.toBitVec := harea.guard hlo88
   have hb88' : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - BitVec.ofNat 64 88 := hsp
   rw [← hb88'] at hsr hsw
@@ -53,38 +53,38 @@ theorem r_counted {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.cod
     exact ConLecheX86.F2.Prove.F7.rmC.out_end (ConLecheX86.F2.Prove.F7.KView.withEnv W) ConLecheX86.Prove.Exit.GiveUp.exhausted h14 h15 (by first | rfl | exact hdf)
       hkept (bend_any hm (by xent))
   rename_i hr1 hr2
-  have hnmB : nm ≤ 16777217 := by rw [peelFuel_val] at hcF; omega
-  have hc48 : 32 + 4 * nm ≤ nOf nm := by unfold nOf; omega
-  have hcB : nOf nm ≤ 4 * nm + 47 := by unfold nOf; omega
+  have hnmB : nm ≤ 16777217 := by rw [peelFuel_val] at hcF; lia
+  have hc48 : 32 + 4 * nm ≤ nOf nm := by unfold nOf; lia
+  have hcB : nOf nm ≤ 4 * nm + 47 := by unfold nOf; lia
   have hrcx : s.regs.rax.toBitVec * 4#64 + 47#64 &&& 18446744073709551600#64 = BitVec.ofNat 64 (nOf nm) := by
     apply BitVec.eq_of_toNat_eq
     rw [nand16_toNat]
     simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hax, nOf]
-    omega
+    lia
   rw [hrcx] at hr2 ⊢
   have hb88 : s.regs.rsp.toBitVec.toNat + 88 = t.regs.rsp.toBitVec.toNat := by
-    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hroom1 : y.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
     simpa [BitVec.ult] using hr1
   have hroom2 : y.lim.toNat + nOf nm ≤ s.regs.rsp.toBitVec.toNat := by
     have h2 := hr2
     simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_sub, BitVec.toNat_ofNat] at h2
     have := s.regs.rsp.toBitVec.isLt
-    omega
-  have hcb : y.lo.toNat + nOf nm ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslack; omega
-  have hlob : y.lo.toNat + (88 + nOf nm) ≤ t.regs.rsp.toBitVec.toNat := by omega
+    lia
+  have hcb : y.lo.toNat + nOf nm ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslack; lia
+  have hlob : y.lo.toNat + (88 + nOf nm) ≤ t.regs.rsp.toBitVec.toNat := by lia
   obtain ⟨hbr, hbw⟩ : StackAt (88 + nOf nm) t.regs.rsp.toBitVec := harea.guard hlob
   have hbase : t.regs.rsp.toBitVec - BitVec.ofNat 64 (88 + nOf nm) =
       s.regs.rsp.toBitVec - BitVec.ofNat 64 (nOf nm) := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [hbase] at hbr hbw
   have hbbN : (s.regs.rsp.toBitVec - BitVec.ofNat 64 (nOf nm)).toNat = s.regs.rsp.toBitVec.toNat - nOf nm := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   refine bwpS_frame (F := ?fr2) (region_take (lo := y.lo) (r := s.regs.rsp.toBitVec) hcb) ?he2 ?_
   case he2 => xent
-  refine bwpS_nbuf (F := ?fr3) (r := s.regs.rsp.toBitVec - BitVec.ofNat 64 (nOf nm)) hc1 hc48 (by omega) ?he3 ?_
+  refine bwpS_nbuf (F := ?fr3) (r := s.regs.rsp.toBitVec - BitVec.ofNat 64 (nOf nm)) hc1 hc48 (by lia) ?he3 ?_
   case he3 => xent
   intro v0 v1 v2 v3 f0 gf hgf
   simp only [NBuf, sepConj_assoc]
@@ -103,9 +103,9 @@ theorem r_counted {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.cod
       hφn, hφt, hd64, hi32⟩, hf, hview, hacc⟩, ⟨hrep, hG, hX, hφ, hX_pk⟩, ?_, rfl, ?_, rfl, hgf, ?_,
       ⟨tc, hwalk, hstop⟩, Nat.le_refl 1, hc1, hcF, ?_⟩
     · show bb.toNat + nOf nm + 88 = t.regs.rsp.toBitVec.toNat
-      omega
+      lia
     · show y.lim.toNat ≤ bb.toNat
-      omega
+      lia
     · show (BitVec.setWidth 64 (xc.img.us.getD (s.regs.rbx.toBitVec.toNat + 6) 0#32)).toNat = b
       rw [hbx]; exact lunit_val hwb hb32
     · rw [Nat.sub_self, Nat.sub_zero]
@@ -118,7 +118,7 @@ theorem r_counted {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.cod
         have h1 := congrArg BitVec.toNat h0
         rw [← App.rng_lbr hrep.1 hviewc, ← hbx]
         simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h1 ⊢
-        omega
+        lia
       obtain ⟨-, ⟨h2, -⟩, h3, h4⟩ := Bind.lbr_let hrep.1.wf hviewc (p := 0) (Nat.le_of_eq hz) (by rw [hz]; decide)
       refine ⟨fun a ha => ?_, h3, h4⟩
       rw [List.mem_singleton] at ha

@@ -93,15 +93,15 @@ theorem po_ret_tail {nd : Nat} {a : IArgs T PO} {R : SepProp} {ra : Int64} {t st
     (iotaPartsOfC T nd).Outcome 0 a R ra t ⟨st, ra⟩ := by
   refine ConLecheX86.F2.Prove.F11.ibKW.out_ret T v σ' x' φ' rt' hrsp hdf hsaved hkept hres (Satisfies.mono ?_ hm)
   subst hb
-  have e72 : t.regs.rsp.toBitVec - 72#64 + 72#64 = t.regs.rsp.toBitVec := by bv_omega
-  have e64 : t.regs.rsp.toBitVec - 72#64 + 64#64 = t.regs.rsp.toBitVec - 8#64 := by bv_omega
-  have e56 : t.regs.rsp.toBitVec - 72#64 + 56#64 = t.regs.rsp.toBitVec - 16#64 := by bv_omega
-  have e48 : t.regs.rsp.toBitVec - 72#64 + 48#64 = t.regs.rsp.toBitVec - 24#64 := by bv_omega
-  have e40 : t.regs.rsp.toBitVec - 72#64 + 40#64 = t.regs.rsp.toBitVec - 32#64 := by bv_omega
-  have e32 : t.regs.rsp.toBitVec - 72#64 + 32#64 = t.regs.rsp.toBitVec - 40#64 := by bv_omega
-  have e24 : t.regs.rsp.toBitVec - 72#64 + 24#64 = t.regs.rsp.toBitVec - 48#64 := by bv_omega
-  have e16 : t.regs.rsp.toBitVec - 72#64 + 16#64 = t.regs.rsp.toBitVec - 56#64 := by bv_omega
-  have e8 : t.regs.rsp.toBitVec - 72#64 + 8#64 = t.regs.rsp.toBitVec - 64#64 := by bv_omega
+  have e72 : t.regs.rsp.toBitVec - 72#64 + 72#64 = t.regs.rsp.toBitVec := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e64 : t.regs.rsp.toBitVec - 72#64 + 64#64 = t.regs.rsp.toBitVec - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e56 : t.regs.rsp.toBitVec - 72#64 + 56#64 = t.regs.rsp.toBitVec - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e48 : t.regs.rsp.toBitVec - 72#64 + 48#64 = t.regs.rsp.toBitVec - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e40 : t.regs.rsp.toBitVec - 72#64 + 40#64 = t.regs.rsp.toBitVec - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e32 : t.regs.rsp.toBitVec - 72#64 + 32#64 = t.regs.rsp.toBitVec - 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e24 : t.regs.rsp.toBitVec - 72#64 + 24#64 = t.regs.rsp.toBitVec - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e16 : t.regs.rsp.toBitVec - 72#64 + 16#64 = t.regs.rsp.toBitVec - 56#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e8 : t.regs.rsp.toBitVec - 72#64 + 8#64 = t.regs.rsp.toBitVec - 64#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   refine entails_trans (sepConj_mono_left
     (ConLecheX86.Prove.F11.Iota.PartsOf.frameP_cells (t.regs.rsp.toBitVec - 72#64) c0 c1 c2 c3 c4 hc0 hc1 hc2 hc3 hc4)) ?_
   rw [ConLecheX86.Prove.F11.Iota.PartsOf.frame9 (lo := a.lo) (r := t.regs.rsp.toBitVec) hlo]
@@ -119,9 +119,9 @@ theorem r_none {k : Nat} (hk : XInfixAt PartsOfT.code k) (nd : Nat)
   obtain ⟨⟨hS0, hB0, hregs, hrep, hφ, hlim, hneed, hroom⟩, hrt0⟩ := id hargs
   obtain ⟨hka, hra, hxacc, harea⟩ := id hacc
   have hneed' : a.lo.toNat + (80 + nd) ≤ t.regs.rsp.toBitVec.toNat := by rw [← hs0]; exact hneed
-  have h72 : a.lo.toNat + 72 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have h72 : a.lo.toNat + 72 ≤ t.regs.rsp.toBitVec.toNat := by lia
   have harea' : StackArea a.lo t.regs.rsp.toBitVec := by rw [← hs0]; exact harea
-  obtain ⟨hsr, hsw⟩ : StackAt 72 t.regs.rsp.toBitVec := harea'.guard (by omega)
+  obtain ⟨hsr, hsw⟩ : StackAt 72 t.regs.rsp.toBitVec := harea'.guard (by lia)
   have hsr' : RdOK s.regs.rsp.toBitVec 80 := by rw [hsp]; exact hsr
   have hsw' : WrOK s.regs.rsp.toBitVec 80 := by rw [hsp]; exact hsw
   have hS : s.regs.r14.toBitVec = a.S := by rw [h14t, ← hs014]; exact hS0
@@ -132,10 +132,10 @@ theorem r_none {k : Nat} (hk : XInfixAt PartsOfT.code k) (nd : Nat)
   rw [← hS]
   xrun hk
   xend
-  have hb8 : t.regs.rsp.toBitVec - 72#64 + 8#64 = t.regs.rsp.toBitVec - 64#64 := by bv_omega
-  have hb16 : t.regs.rsp.toBitVec - 72#64 + 16#64 = t.regs.rsp.toBitVec - 56#64 := by bv_omega
-  have hb24 : t.regs.rsp.toBitVec - 72#64 + 24#64 = t.regs.rsp.toBitVec - 48#64 := by bv_omega
-  have hb32 : t.regs.rsp.toBitVec - 72#64 + 32#64 = t.regs.rsp.toBitVec - 40#64 := by bv_omega
+  have hb8 : t.regs.rsp.toBitVec - 72#64 + 8#64 = t.regs.rsp.toBitVec - 64#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have hb16 : t.regs.rsp.toBitVec - 72#64 + 16#64 = t.regs.rsp.toBitVec - 56#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have hb24 : t.regs.rsp.toBitVec - 72#64 + 24#64 = t.regs.rsp.toBitVec - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have hb32 : t.regs.rsp.toBitVec - 72#64 + 32#64 = t.regs.rsp.toBitVec - 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   refine po_ret_tail T none a.σ a.x a.φ a.rt (t.regs.rsp.toBitVec - 72#64)
     ((t.regs.rsp.toBitVec - 72#64) ↦₆₄ a.rt)
     ((t.regs.rsp.toBitVec - 64#64) ↦₆₄ BitVec.ofNat 64 (nFOf a))
@@ -149,7 +149,7 @@ theorem r_none {k : Nat} (hk : XInfixAt PartsOfT.code k) (nd : Nat)
     ⟨⟨hmodel, ⟨⟨fun _ => rfl, fun _ => rfl⟩, fun _ h => nomatch h⟩, hrep, ConLecheX86.F2.Prove.F11.IGeom.of_kgeom T (ConLecheX86.F2.Prove.F7.KGeom.refl a.x), hka,
       Store.Ext.refl _, Nat.le_refl _, fun _ _ _ => rfl, Nat.le_refl _, hroom⟩, rfl⟩ ?_
   · show s.regs.rsp.toBitVec + 80#64 = t.regs.rsp.toBitVec + 8#64
-    rw [hsp]; bv_omega
+    rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · show m ⊨ _
     rw [hS, ← ha72] at hm
     simp only [ConLecheX86.Prove.F11.Iota.PartsOf.FrameP, IbRoom, sigPO, eq_self_iff_true, pure_true, emp_sepConj, sepConj_emp]

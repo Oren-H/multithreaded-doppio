@@ -318,7 +318,7 @@ theorem table_name_inj (hrep : ConLecheX86.F2.Prove.Env.EnvRep st (EnvV.ofT E wk
     have e1 := hrep.own_decl k' c' hc'
     have e2 := hrep.own_decl k c hc
     rw [hcn, e2] at e1
-    omega
+    lia
   subst hkk
   have hcc : c' = c := Option.some_inj.mp (hc'.symm.trans hc)
   subst hcc

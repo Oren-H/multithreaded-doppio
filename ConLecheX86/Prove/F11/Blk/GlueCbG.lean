@@ -24,37 +24,37 @@ theorem shapeHdr_of_gShape {R : RO} {b : Blk} {pa : BitVec 64} {p : BlockShape} 
   obtain ⟨cwg, hcwg, hrep, hlps⟩ := cs_slice hG (t := i) (m := p.members[i]) (List.getElem?_eq_getElem hi) rfl
   have hc0 : lo32 ((mw.drop (5 * i)).take 5) 2 = msCtor0 mw i := by
     show BitVec.setWidth 32 (((mw.drop (5 * i)).take 5).getD 2 0#64) = BitVec.setWidth 32 (mw.getD (5 * i + 2) 0#64)
-    rw [getD_slice mw (5 * i) 5 2 (by omega)]
+    rw [getD_slice mw (5 * i) 5 2 (by lia)]
   unfold G2.MsIn
   refine ⟨(mw.drop (5 * i)).take 5, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, fun j hj => ?_⟩
-  · have h := inRO_sub hG.mwIn (5 * i) 5 (by omega)
-    rwa [show 8 * (5 * i) = 40 * i by omega] at h
-  · simp only [List.length_take, List.length_drop]; omega
+  · have h := inRO_sub hG.mwIn (5 * i) 5 (by lia)
+    rwa [show 8 * (5 * i) = 40 * i by lia] at h
+  · simp only [List.length_take, List.length_drop]; lia
   · show (BitVec.setWidth 32 (((mw.drop (5 * i)).take 5).getD 0 0#64)).toNat = _
-    rw [getD_slice mw (5 * i) 5 0 (by omega)]; exact hm.name
+    rw [getD_slice mw (5 * i) 5 0 (by lia)]; exact hm.name
   · show (BitVec.setWidth 32 (((mw.drop (5 * i)).take 5).getD 0 0#64 >>> 32)).toNat = _
-    rw [getD_slice mw (5 * i) 5 0 (by omega)]; exact hm.type
+    rw [getD_slice mw (5 * i) 5 0 (by lia)]; exact hm.type
   · show (BitVec.setWidth 32 (((mw.drop (5 * i)).take 5).getD 1 0#64)).toNat = _
-    rw [getD_slice mw (5 * i) 5 1 (by omega)]; exact hm.dtype
+    rw [getD_slice mw (5 * i) 5 1 (by lia)]; exact hm.dtype
   · show (BitVec.setWidth 32 (((mw.drop (5 * i)).take 5).getD 1 0#64 >>> 32)).toNat = _
-    rw [getD_slice mw (5 * i) 5 1 (by omega)]; exact hm.nidx
+    rw [getD_slice mw (5 * i) 5 1 (by lia)]; exact hm.nidx
   · show (BitVec.setWidth 32 (((mw.drop (5 * i)).take 5).getD 2 0#64 >>> 32)).toNat = _
-    rw [getD_slice mw (5 * i) 5 2 (by omega)]; exact hm.nctors
-  · rw [getD_slice mw (5 * i) 5 3 (by omega)]; exact hm.lps.1
-  · rw [hc0, show 24 * j = 8 * (3 * j) by omega]
+    rw [getD_slice mw (5 * i) 5 2 (by lia)]; exact hm.nctors
+  · rw [getD_slice mw (5 * i) 5 3 (by lia)]; exact hm.lps.1
+  · rw [hc0, show 24 * j = 8 * (3 * j) by lia]
     have hlen : cwg.length = 3 * p.members[i].ctors.length := hrep.1
-    have hsub := inRO_sub hcwg (3 * j) 3 (by omega)
+    have hsub := inRO_sub hcwg (3 * j) 3 (by lia)
     obtain ⟨e1, e2, e3⟩ := hrep.2 j hj
     unfold G2.CsIn
     refine ⟨(cwg.drop (3 * j)).take 3, hsub, ?_, ?_, ?_, ?_, ?_⟩
-    · simp only [List.length_take, List.length_drop]; omega
+    · simp only [List.length_take, List.length_drop]; lia
     · show (BitVec.setWidth 32 (((cwg.drop (3 * j)).take 3).getD 0 0#64)).toNat = _
-      rw [getD_slice cwg (3 * j) 3 0 (by omega)]; exact e1
+      rw [getD_slice cwg (3 * j) 3 0 (by lia)]; exact e1
     · show (BitVec.setWidth 32 (((cwg.drop (3 * j)).take 3).getD 0 0#64 >>> 32)).toNat = _
-      rw [getD_slice cwg (3 * j) 3 0 (by omega)]; exact e2
+      rw [getD_slice cwg (3 * j) 3 0 (by lia)]; exact e2
     · show (BitVec.setWidth 32 (((cwg.drop (3 * j)).take 3).getD 1 0#64)).toNat = _
-      rw [getD_slice cwg (3 * j) 3 1 (by omega)]; exact e3
-    · rw [getD_slice cwg (3 * j) 3 2 (by omega)]; exact (hlps j hj).1
+      rw [getD_slice cwg (3 * j) 3 1 (by lia)]; exact e3
+    · rw [getD_slice cwg (3 * j) 3 2 (by lia)]; exact (hlps j hj).1
 
 theorem cb_glue' (x : RbA) (σ : RState) (t : MachineData) (rt rt' : BitVec 64) (p : Ind.BlockShape)
     (hdr mw cw rw : List (BitVec 64)) (mode : ConLeche.CheckMode)
@@ -95,14 +95,14 @@ theorem cb_glue' (x : RbA) (σ : RState) (t : MachineData) (rt rt' : BitVec 64) 
     have h3 : x.nT < 2 ^ 16 := Nat.mod_lt _ (by decide)
     unfold Drv.ShKRoom
     unfold BlockShape.k at h1
-    omega
+    lia
   have hctors : p.allCtors.length < 2 ^ 60 := by
     have hnc : (hi32 hdr 0).toNat = p.numCtors := hdsin.nc
     have hlt := (hi32 hdr 0).isLt
     unfold BlockShape.allCtors
     rw [← numCtorsOf_eq]
     unfold BlockShape.numCtors at hnc
-    omega
+    lia
   have hfa : faW (rbR x.b rt hdr mw cw rw) rt p := Drv.TailFA.faView_of_shapeIn hdsin
   have hps : psW σ.store (rbR x.b rt hdr mw cw rw) x.b x.block rt p := by
     unfold psW Drv.PassPS Drv.PassPSG Drv.PassPS0

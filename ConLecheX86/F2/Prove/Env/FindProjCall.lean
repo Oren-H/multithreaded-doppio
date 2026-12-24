@@ -31,7 +31,7 @@ theorem entryAt_of {e : EnvImg} {i : Nat} {tb : ProjTableH} {rax rdx rcx : BitVe
   obtain ⟨o, p, c, h1, h2, h3, hc, -, -, -, -, hw, ht⟩ := h
   have hn : fld (e.ews.getD p 0#64) 32 32 = tb.numFields := by rw [← ht]; rfl
   refine ⟨o, p, h1, h2, h3, hc.1, ?_, by rw [← ht]; rfl, hn, by rw [← ht]; rfl, ?_, ?_⟩
-  · unfold tableWords at hw; omega
+  · unfold tableWords at hw; lia
   · have hb : tb.bodies = Array.ofFn (fun j : Fin (fld (e.ews.getD p 0#64) 32 32) => u32At e.ews (p + 2) j.val) := by
       rw [← ht]; rfl
     show _ = tb.bodies.getD i 0
@@ -67,17 +67,17 @@ theorem call_findProj {aw : Width} {tgt : RelRegOrMem}
       wpS rest Q E (afterCall s s') (Satisfies (Body x R ra t f))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (Satisfies P) := by
   have hr := t.regs.rsp.toBitVec.isLt
-  have h8 : (t.regs.rsp.toBitVec - 8#64).toNat = t.regs.rsp.toBitVec.toNat - 8 := sub_toNat (n := 8) (by omega)
-  have h16 : (t.regs.rsp.toBitVec - 16#64).toNat = t.regs.rsp.toBitVec.toNat - 16 := sub_toNat (n := 16) (by omega)
+  have h8 : (t.regs.rsp.toBitVec - 8#64).toNat = t.regs.rsp.toBitVec.toNat - 8 := sub_toNat (n := 8) (by lia)
+  have h16 : (t.regs.rsp.toBitVec - 16#64).toNat = t.regs.rsp.toBitVec.toNat - 16 := sub_toNat (n := 16) (by lia)
   have hsp16 : s.regs.rsp.toBitVec - 8#64 = t.regs.rsp.toBitVec - 16#64 := by rw [hsp, sub8_8]
-  have hsplit := area8 (lo := x.lo) (r := t.regs.rsp.toBitVec - 8#64) (by omega)
+  have hsplit := area8 (lo := x.lo) (r := t.regs.rsp.toBitVec - 8#64) (by lia)
   rw [sub8_8] at hsplit
-  have harea16 : StackArea x.lo (t.regs.rsp.toBitVec - 16#64) := harea.below (n := 16) (by omega)
+  have harea16 : StackArea x.lo (t.regs.rsp.toBitVec - 16#64) := harea.below (n := 16) (by lia)
   refine wpS_callHe (x := (⟨x.st, x.V, x.img, x.e, n, i, f⟩ : ConLecheX86.F2.Prove.Env.FindArgs))
     (F := (FuelCell t.regs.r14.toBitVec f ∗ LimitCell t.regs.r14.toBitVec x.lim ∗ HCells t.regs.r14.toBitVec x.hs ∗
         memRegion x.lo ((t.regs.rsp.toBitVec - 16#64).toNat - x.lo.toNat) ∗
         (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (t.regs.rsp.toBitVec - 8#64) 8) ∗ R)
-    htgt hc (by omega) ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_
+    htgt hc (by lia) ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_
   ·
     refine Entails.trans hmem ?_
     simp only [FindProj.envFindProjKC, ConLecheX86.F2.Prove.Env.envFindProjC, MachineData.noMem, Reg64s.get64,
@@ -85,7 +85,7 @@ theorem call_findProj {aw : Width} {tgt : RelRegOrMem}
     rw [show (s.regs.rsp.toBitVec - 8 : BitVec 64) = s.regs.rsp.toBitVec - 8#64 from rfl, hsp16, hsplit]
     simp only [callEntry, Reg64s.set64, h14, h15]
     exact Entails.of_eq (by ac_rfl)
-  · rw [hsp, h8]; omega
+  · rw [hsp, h8]; lia
   · exact ⟨⟨hrep.img, hrep.env, hn, hdi⟩, hsi⟩
   ·
     intro s' hres mm hm
@@ -111,7 +111,7 @@ theorem call_findProj {aw : Width} {tgt : RelRegOrMem}
     rw [e14, e15, h14, h15]; exact ⟨hacc.1, hacc.2.1⟩
   · show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
     rw [hsp16]
-    exact harea16.guard (slack := 0) (by rw [h16]; omega)
+    exact harea16.guard (slack := 0) (by rw [h16]; lia)
 
 /-! ## Compares of 32-bit words -/
 
@@ -122,7 +122,7 @@ theorem cmp_lo {r w : BitVec 64} {k n : Nat} (hr : r.toNat % 2 ^ 32 = k) (hw : f
   unfold ConLecheX86.Prove.Store.fld at hw
   rw [Nat.pow_zero, Nat.div_one] at hw
   rw [← BitVec.toNat_inj, BitVec.toNat_setWidth, BitVec.toNat_setWidth]
-  omega
+  lia
 
 omit [XHost] in
 /-- A 32-bit compare of a register with the high half of a word. -/
@@ -131,7 +131,7 @@ theorem cmp_hi {r w : BitVec 64} {k n : Nat} (hr : r.toNat % 2 ^ 32 = k) (hw : f
   unfold ConLecheX86.Prove.Store.fld at hw
   rw [← BitVec.toNat_inj, BitVec.toNat_setWidth, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight,
     Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 omit [XHost] in
 /-- The low half of a word against 0. -/
@@ -139,6 +139,6 @@ theorem lo_zero {w : BitVec 64} {n : Nat} (hw : fld w 0 32 = n) : (BitVec.setWid
   unfold ConLecheX86.Prove.Store.fld at hw
   rw [Nat.pow_zero, Nat.div_one] at hw
   rw [← BitVec.toNat_inj, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.Env.Tests

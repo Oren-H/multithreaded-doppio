@@ -31,12 +31,12 @@ theorem abstractRange_instantiateList_fvars {d j : Nat} {vs : List Expr} (hlen :
     by_cases hic : i < c
     · rw [Expr.instantiateList, ite_eq_left hic]
       rfl
-    · have hlt : i - c < vs.length := by omega
+    · have hlt : i - c < vs.length := by lia
       obtain ⟨ty, hty⟩ := hvs (i - c) hlt
       rw [Expr.instantiateList, ite_eq_right hic, dite_eq_left hlt, hty, Expr.instantiateList,
-        Expr.abstractRange, ite_eq_left (by omega)]
+        Expr.abstractRange, ite_eq_left (by lia)]
       congr 1
-      omega
+      lia
   | fvar _ _ _ => intro c h; simp [Expr.hasFvar] at h
   | sort u => intro c _ _; rw [Expr.instantiateList, Expr.abstractRange]
   | const n us => intro c _ _; rw [Expr.instantiateList, Expr.abstractRange]
@@ -51,21 +51,21 @@ theorem abstractRange_instantiateList_fvars {d j : Nat} {vs : List Expr} (hlen :
     simp only [Expr.hasFvar, Bool.or_eq_false_iff] at hf
     simp only [Expr.looseBVarsBounded, Bool.and_eq_true] at hb
     have hb2 : body.looseBVarsBounded (c + 1 + j) = true := by
-      rw [show c + 1 + j = c + j + 1 by omega]; exact hb.2
+      rw [show c + 1 + j = c + j + 1 by lia]; exact hb.2
     rw [Expr.instantiateList, Expr.abstractRange, iht c hf.1 hb.1, ihb (c + 1) hf.2 hb2]
   | forallE ty body iht ihb =>
     intro c hf hb
     simp only [Expr.hasFvar, Bool.or_eq_false_iff] at hf
     simp only [Expr.looseBVarsBounded, Bool.and_eq_true] at hb
     have hb2 : body.looseBVarsBounded (c + 1 + j) = true := by
-      rw [show c + 1 + j = c + j + 1 by omega]; exact hb.2
+      rw [show c + 1 + j = c + j + 1 by lia]; exact hb.2
     rw [Expr.instantiateList, Expr.abstractRange, iht c hf.1 hb.1, ihb (c + 1) hf.2 hb2]
   | letE ty v body iht ihv ihb =>
     intro c hf hb
     simp only [Expr.hasFvar, Bool.or_eq_false_iff] at hf
     simp only [Expr.looseBVarsBounded, Bool.and_eq_true] at hb
     have hb3 : body.looseBVarsBounded (c + 1 + j) = true := by
-      rw [show c + 1 + j = c + j + 1 by omega]; exact hb.2
+      rw [show c + 1 + j = c + j + 1 by lia]; exact hb.2
     rw [Expr.instantiateList, Expr.abstractRange, iht c hf.1.1 hb.1.1, ihv c hf.1.2 hb.1.2,
       ihb (c + 1) hf.2 hb3]
   | proj s i e ih =>
@@ -112,9 +112,9 @@ theorem RawStk.append {st : Store} {d : Nat} {FV X : List Expr} :
   | _ :: _, [], _, h => h.elim
   | _ :: rest, _ :: _, hl, ⟨⟨A, hA, hT⟩, hF, hr⟩ => by
     simp only [List.length_cons] at hl
-    refine ⟨⟨A, hA, ?_⟩, ?_, RawStk.append (by omega) hr⟩
-    · rw [List.take_append_of_le_length (by omega)]; exact hT
-    · rw [List.getElem?_append_left (by omega)]; exact hF
+    refine ⟨⟨A, hA, ?_⟩, ?_, RawStk.append (by lia) hr⟩
+    · rw [List.take_append_of_le_length (by lia)]; exact hT
+    · rw [List.getElem?_append_left (by lia)]; exact hF
 
 /-! ## The short path closes the binder as con-leche does -/
 
@@ -129,15 +129,15 @@ theorem strictCut_abstract {st : Store} (hwf : st.WF) {d j : Nat} {FV : List Exp
   have hA1 : A.hasFvar = false := by rw [← hasFV_spec hwf hA]; exact hfv
   have hA2 : A.looseBVarsBounded (0 + j) = true := by
     rw [Nat.zero_add, Expr.looseBVarsBounded_iff, ← (lbr_spec hwf hA).2 hlt]; exact hle
-  have hlen : ((FV.take j).reverse).length = j := by simp [List.length_take]; omega
+  have hlen : ((FV.take j).reverse).length = j := by simp [List.length_take]; lia
   refine abstractRange_instantiateList_fvars hlen ?_ A 0 hA1 hA2
   intro m hm
   rw [hlen] at hm
-  obtain ⟨ty, hty, -⟩ := hFV (j - 1 - m) (by omega)
+  obtain ⟨ty, hty, -⟩ := hFV (j - 1 - m) (by lia)
   refine ⟨ty, ?_⟩
   rw [List.getElem_reverse, List.getElem_take]
   simp only [List.length_take]
-  have he : min j FV.length - 1 - m = j - 1 - m := by omega
+  have he : min j FV.length - 1 - m = j - 1 - m := by lia
   simp only [he]
   exact hty
 
@@ -158,7 +158,7 @@ theorem FVsAt.scoped {d D : Nat} {FV : List Expr} (h : FVsAt d FV) (hD : d + FV.
   obtain ⟨ty, h1, h2⟩ := h m hm
   rw [h1]
   simp only [Expr.WScoped]
-  exact ⟨by omega, h2⟩
+  exact ⟨by lia, h2⟩
 
 /-- The type of the variable at a binder level. -/
 theorem FVsAt.at {d j : Nat} {FV : List Expr} {T : Expr} (h : FVsAt d FV) (hF : FV[j]? = some (.fvar (d + j) T)) : Expr.WScoped (d + j) T := by
@@ -179,7 +179,7 @@ theorem RawStk.keep {P env : Env} {fe : EnvV} {s₀ s₁ : RState} {d D : Nat} {
     have hj := (List.getElem?_eq_some_iff.mp hF).1
     have hw := hFV.at hF
     rw [hT] at hw
-    exact ⟨⟨A, h.keep hwf hA ((wscoped_of_instantiateList _ _ _ hw).mono (by omega)), hT⟩, hF, RawStk.keep h hwf hFV hD hr⟩
+    exact ⟨⟨A, h.keep hwf hA ((wscoped_of_instantiateList _ _ _ hw).mono (by lia)), hT⟩, hF, RawStk.keep h hwf hFV hD hr⟩
 
 /-- `lamDomSH` returns con-leche's closed domain `TYO.abstractRange d j`. -/
 theorem lamDomSH_runs {d : Nat} {fvs : Array H} {FV : List Expr} {a : H}
@@ -211,7 +211,7 @@ theorem lamDomSH_runs {d : Nat} {fvs : Array H} {FV : List Expr} {a : H}
     have hl : (fvs.toList.take j).length = j := by
       have := congrArg List.length hfv
       simp only [List.length_map] at this
-      rw [List.length_take]; omega
+      rw [List.length_take]; lia
     have h1 := Runs.closeH hs (hN.take j) hdty
     rw [hl] at h1
     exact Runs.viewE_at hvty h1
@@ -265,7 +265,7 @@ theorem inferLamsLeafSH_runs (hI : IfaceOK P env fe) (hk : RecSpec P env fe k r)
   have hl : fvs.toList.length = n := by
     have := congrArg List.length hfv
     simp only [List.length_map] at this
-    omega
+    lia
   have hcl := Runs.closeH hs₂ (hN.ext (hx₁.trans hx₂)) hbt
   rw [hl] at hcl
   refine Runs.bind hcl ?_
@@ -321,14 +321,14 @@ theorem inferLamsSH_loop (henv : EnvWF env) (hI : IfaceOK P env fe) (hk : RecSpe
         have hl : fvs.toList.length = n := by
           have := congrArg List.length hfv
           simp only [List.length_map] at this
-          omega
+          lia
         refine Runs.withOpen henv hs₃ (decodeE_ext hx₁₃ htyo) hwty (Q' := fun st res => ∃ v, st.decodeE res = some v ∧ Expr.WScoped d v ∧
           inferLams r d (fuel + 1) (.lam TY BODY) n FV.reverse STK = .ok v) (fun fv s₄ hO => ?inside) (fun st res _ hq hkeep => ?outside)
         case outside =>
           obtain ⟨v, h1, h2, h3⟩ := hq
           exact ⟨v, hkeep res v h1 (h2.mono (Nat.le_add_right d n)), h2, h3⟩
         have hs₄ := hO.ok
-        have hD : d + FV.length ≤ d + n := by omega
+        have hD : d + FV.length ≤ d + n := by lia
         have hwT := wscoped_of_instantiateList _ _ _ hw
         simp only [Expr.WScoped] at hwT
         have hrev : (FV ++ [Expr.fvar (d + n) (TY.instantiateList FV.reverse)]).reverse
@@ -345,10 +345,10 @@ theorem inferLamsSH_loop (henv : EnvWF env) (hI : IfaceOK P env fe) (hk : RecSpe
           rcases Nat.lt_or_ge m FV.length with h | h
           · obtain ⟨ty', hty', hwt'⟩ := hFV m h
             exact ⟨ty', by rw [List.getElem_append_left h]; exact hty', hwt'⟩
-          · have hm' : m = FV.length := by omega
+          · have hm' : m = FV.length := by lia
             subst hm'
             exact ⟨TY.instantiateList FV.reverse, by simp [hFVn], by rw [hFVn]; exact hwty⟩
-        · refine ⟨⟨TY, hO.keep hs₃.wf (decodeE_ext hx hTY) hwT.1, ?_⟩, ?_, RawStk.append (by omega) (RawStk.keep hO hs₃.wf hFV hD (RawStk.ext hx hstk))⟩
+        · refine ⟨⟨TY, hO.keep hs₃.wf (decodeE_ext hx hTY) hwT.1, ?_⟩, ?_, RawStk.append (by lia) (RawStk.keep hO hs₃.wf hFV hD (RawStk.ext hx hstk))⟩
           · rw [hn, ← hFVn]; simp
           · rw [hn, ← hFVn]; simp
         · rw [hrev]; exact hwbody

@@ -58,7 +58,7 @@ theorem frame104 {lo r : BitVec 64} (h : lo.toNat + 104 ≤ r.toNat) :
       memRegion (r - 104#64) 72 ∗ (memRegion (r - 32#64) 8 ∗ (memRegion (r - 24#64) 8 ∗
         (memRegion (r - 16#64) 8 ∗ (memRegion (r - 8#64) 8 ∗
           memRegion lo ((r - 104#64).toNat - lo.toNat))))) :=
-  frame4 (m := 72) (by omega)
+  frame4 (m := 72) (by lia)
 
 variable (T : TierI)
 
@@ -69,7 +69,7 @@ theorem slots_memRegion (x : IArgs T NKA) (b : BitVec 64) (M : Mid T) :
   have hw : (b ↦₆₄* [BitVec.ofNat 64 x.a.fuel, x.a.P, BitVec.ofNat 64 x.a.kb, BitVec.ofNat 64 x.a.cty,
       M.L, BitVec.ofNat 64 (x.a.ctx.hiAt M.wp.length), M.G, M.ah]) ⊢ memRegion b 64 :=
     words64_memRegion b _ (by simp)
-  rw [Slots, msplit b (i := 64) (j := 8) rfl (by omega)]
+  rw [Slots, msplit b (i := 64) (j := 8) rfl (by lia)]
   exact sepConj_mono hw (entails_refl _)
 
 theorem ret_mem104 {m : DataMem} {r lo ra v1 v2 v3 v4 : BitVec 64} {A B C D E R : SepProp}
@@ -95,11 +95,11 @@ theorem ret_mem104_b {m : DataMem} {b lo ra v1 v2 v3 v4 : BitVec 64} {A B C D E 
       ((b + 72#64) ↦₆₄ v4) ∗ memRegion b 72 ∗ memRegion lo (b.toNat - lo.toNat) ∗ A ∗ B ∗ C ∗ D ∗ E ∗ R) :
     m ⊨ memRegion (b + 104#64) 8 ∗
       ((A ∗ B ∗ C ∗ D ∗ E ∗ memRegion lo ((b + 104#64).toNat - lo.toNat)) ∗ R) := by
-  have e1 : b + 104#64 - 8#64 = b + 96#64 := by bv_omega
-  have e2 : b + 104#64 - 16#64 = b + 88#64 := by bv_omega
-  have e3 : b + 104#64 - 24#64 = b + 80#64 := by bv_omega
-  have e4 : b + 104#64 - 32#64 = b + 72#64 := by bv_omega
-  have e5 : b + 104#64 - 104#64 = b := by bv_omega
+  have e1 : b + 104#64 - 8#64 = b + 96#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : b + 104#64 - 16#64 = b + 88#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : b + 104#64 - 24#64 = b + 80#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : b + 104#64 - 32#64 = b + 72#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : b + 104#64 - 104#64 = b := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have h := @ret_mem104 _ m (b + 104#64) lo ra v1 v2 v3 v4 A B C D E R h104
   rw [e1, e2, e3, e4, e5] at h
   exact h hm
@@ -128,12 +128,12 @@ theorem words8_carved (b w0 w1 w2 w3 w4 w5 w6 w7 : BitVec 64) :
           (b + 64#64) ↦₆₄* [])) ⊢
       (b ↦₆₄* [w0, w1, w2, w3, w4, w5, w6, w7]) := by
   simp only [pointsToWords64_cons, pointsToWords64_nil, sepConj_emp]
-  rw [show b + 8#64 + 8#64 = b + 16#64 from by bv_omega,
-    show b + 16#64 + 8#64 = b + 24#64 from by bv_omega,
-    show b + 24#64 + 8#64 = b + 32#64 from by bv_omega,
-    show b + 32#64 + 8#64 = b + 40#64 from by bv_omega,
-    show b + 40#64 + 8#64 = b + 48#64 from by bv_omega,
-    show b + 48#64 + 8#64 = b + 56#64 from by bv_omega]
+  rw [show b + 8#64 + 8#64 = b + 16#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show b + 16#64 + 8#64 = b + 24#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show b + 24#64 + 8#64 = b + 32#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show b + 32#64 + 8#64 = b + 40#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show b + 40#64 + 8#64 = b + 48#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show b + 48#64 + 8#64 = b + 56#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   xent
 
 /-- `words8_carved` at `Slots`' own eight words, with the eight bytes above them: the form `r_done` holds at the

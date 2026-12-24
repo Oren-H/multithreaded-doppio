@@ -96,15 +96,15 @@ theorem at_bound {k : Nat} (hk : XInfixAt code k) (nd : Nat) (es : List (Option 
       rw [htsp, BitVec.toNat_add]; rfl
     have := t.regs.rsp.toBitVec.isLt
     have := harea.2.1
-    omega
+    lia
   have hts56 : t.regs.rsp.toBitVec - 56#64 = s.regs.rsp.toBitVec := by
     rw [htsp]; exact BitVec.add_sub_cancel _ _
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 56) (by omega)
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 56) (by lia)
   rw [hts56] at hsr hsw
   have hj1 : BitVec.ofNat 64 g.j + 1#64 = BitVec.ofNat 64 (g.j + 1) := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
+    lia
   have hM : (BitVec.setWidth 32 fc ≠ 0#32 →
       @CtModel.bodyCheck RState T.I a.fe g.t g.t.bodies[g.j] g.σ = .ok (true, σ')) ∧
       BodyDone T.I a.fe g.t g.σi g.j g.σ ∧ TabDone T.I a.fe a.a.ts es a.σ g.i g.σi := ⟨hfc, hbd, hdone⟩
@@ -124,7 +124,7 @@ theorem at_bound {k : Nat} (hk : XInfixAt code k) (nd : Nat) (es : List (Option 
     rename_i hz
     have hnz : BitVec.setWidth 32 fc ≠ 0#32 := beq_eq_false_iff_ne.mp hz
     xcut (.body ⟨g.i, g.σi, g.t, g.o, g.j + 1, σ', x', φ'⟩)
-    · refine ⟨⟨htsp, hrbx, hrbp, h14, h15, ?_, hukept⟩, hi12, hlt, hr13, ⟨hil, htb⟩, hwo, hob, by omega,
+    · refine ⟨⟨htsp, hrbx, hrbp, h14, h15, ?_, hukept⟩, hi12, hlt, hr13, ⟨hil, htb⟩, hwo, hob, by lia,
         hM.2.2, body_step81 hjb hM.2.1 (hM.1 hnz), hrep', ConLecheX86.F2.Prove.F11.IGeom.trans T hgeo (ConLecheX86.F2.Prove.F11.IGeom.of_kgeom T hG'),
         hka.of_geom hG', hext.trans hX', Nat.le_trans hΦ' hφ, (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hX' hext_pk hX'_pk)⟩
       first | rfl | exact hdf
@@ -135,6 +135,6 @@ theorem at_bound {k : Nat} (hk : XInfixAt code k) (nd : Nat) (es : List (Option 
         (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right
           (sepConj_mono_left (pointsTo64_memRegion _ _)))))))) hm1
       first | xsep hm2 | (xnormt; xsep hm2)
-    · first | omega | (unfold W; omega) | (simp only [W]; omega)
+    · first | lia | (unfold W; lia) | (simp only [W]; lia)
 
 end ConLecheX86.F2.Prove.F11.Tbl.CheckTablesTail81

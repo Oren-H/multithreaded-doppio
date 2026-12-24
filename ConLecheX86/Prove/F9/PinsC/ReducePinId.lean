@@ -53,13 +53,13 @@ theorem rpid_area (lo r : BitVec 64) (h : lo.toNat + 32 ≤ (r + 24#64).toNat) :
     memRegion lo ((r + 24#64).toNat - lo.toNat) =
       memRegion lo ((r - 8#64).toNat - lo.toNat) ∗ (memRegion (r - 8#64) 8 ∗ (memRegion r 8 ∗
         (memRegion (r + 8#64) 8 ∗ memRegion (r + 16#64) 8))) := by
-  have e0 : r + 24#64 - BitVec.ofNat 64 32 = r - 8#64 := by bv_omega
+  have e0 : r + 24#64 - BitVec.ofNat 64 32 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [stack_split lo (r + 24#64) 32 h, e0]
   rw [show (32 : Nat) = 8 + 24 from rfl, memRegion_split _ 8 24 (by decide),
     show (24 : Nat) = 8 + 16 from rfl, memRegion_split _ 8 16 (by decide),
     show (16 : Nat) = 8 + 8 from rfl, memRegion_split _ 8 8 (by decide)]
-  have a1 : r - 8#64 + BitVec.ofNat 64 8 = r := by bv_omega
-  have a3 : r + BitVec.ofNat 64 8 + BitVec.ofNat 64 8 = r + 16#64 := by bv_omega
+  have a1 : r - 8#64 + BitVec.ofNat 64 8 = r := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a3 : r + BitVec.ofNat 64 8 + BitVec.ofNat 64 8 = r + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [a1, a3]
 
 /-! ## The region -/

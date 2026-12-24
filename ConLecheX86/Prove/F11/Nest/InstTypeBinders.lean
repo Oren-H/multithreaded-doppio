@@ -11,7 +11,7 @@ open ConLecheX86.Prove.F11.G0.PiBinders (piBindP piBindP_pi piBindP_other piBind
 open ConLecheX86.Prove.F11.WalkPureAux (kids lt3)
 open ConLecheX86.Prove.F7 (LiveE)
 
-private theorem lt32 {c h : Nat} (hc : c + 3 ≤ h) (h32 : h < 2 ^ 32) : c < 2 ^ 32 := by omega
+private theorem lt32 {c h : Nat} (hc : c + 3 ≤ h) (h32 : h < 2 ^ 32) : c < 2 ^ 32 := by lia
 
 /-- **The memo-free value of `piBinders` at a live node below `2^32`**: every domain of the leading `forallE`
 binders, and the first body that is no `forallE`, is a live expression node below `2^32`. -/

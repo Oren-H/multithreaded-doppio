@@ -15,7 +15,7 @@ kr_wcore_put__write:
     movl %esi, 20(%r15,%rdi,4)
     retq
 kr_wcore_put__t2m:
-    leaq (,%rdi,4), %rax
+    leaq 10240(,%rdi,4), %rax
     andq 1504(%r14), %rax
     movq 1496(%r14), %r8
 kr_wcore_put__probe:

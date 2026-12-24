@@ -72,7 +72,7 @@ theorem take_split {B X Y : List (BitVec 8)} {c m n : Nat} (h : (B.drop c).take 
   have hl := congrArg List.length h
   simp only [List.length_append, List.length_take, List.length_drop] at hl
   have e : ((B.drop c).take m).length = X.length := by
-    simp only [List.length_take, List.length_drop]; omega
+    simp only [List.length_take, List.length_drop]; lia
   exact List.append_inj h e
 
 theorem byte_of_take1 {B : List (BitVec 8)} {k : Nat} {v : BitVec 8} (h : (B.drop k).take 1 = [v]) :
@@ -80,7 +80,7 @@ theorem byte_of_take1 {B : List (BitVec 8)} {k : Nat} {v : BitVec 8} (h : (B.dro
   have hk : k < B.length := by
     have := congrArg List.length h
     simp only [List.length_take, List.length_drop, List.length_singleton] at this
-    omega
+    lia
   refine ⟨hk, ?_⟩
   rw [List.drop_eq_getElem_cons hk, List.take_succ_cons, List.take_zero] at h
   exact List.head_eq_of_cons_eq h
@@ -89,29 +89,29 @@ theorem len_of_take {B T : List (BitVec 8)} {c : Nat} (h : (B.drop c).take T.len
     c + T.length ≤ B.length := by
   have := congrArg List.length h
   simp only [List.length_take, List.length_drop] at this
-  omega
+  lia
 
 theorem cur_adv {B : List (BitVec 8)} {c a n : Nat} {ls : Lines} (h : Cur B c a ls)
     (hn : 0x0A#8 ∉ (B.drop c).take n) (hcn : c + n ≤ B.length) : Cur B (c + n) a ls := by
   obtain ⟨hac, -, hL, hno⟩ := h
-  refine ⟨by omega, hcn, hL, ?_⟩
+  refine ⟨by lia, hcn, hL, ?_⟩
   have e : (B.drop a).take (c + n - a) = (B.drop a).take (c - a) ++ (B.drop c).take n := by
-    rw [show c + n - a = (c - a) + n by omega, List.take_add, List.drop_drop, show a + (c - a) = c by omega]
+    rw [show c + n - a = (c - a) + n by lia, List.take_add, List.drop_drop, show a + (c - a) = c by lia]
   rw [e, List.mem_append]
   exact fun h' => h'.elim hno hn
 
 theorem cur_lf {B : List (BitVec 8)} {c a : Nat} {ls : Lines} (h : Cur B c a ls) (hc : c < B.length)
     (hlf : B[c] = 0x0A#8) : Cur B (c + 1) (c + 1) (ls ++ [F1.bytesU ((B.drop a).take (c - a))]) := by
   obtain ⟨hac, -, hL, hno⟩ := h
-  have hk : c - a < (B.drop a).length := by simp only [List.length_drop]; omega
+  have hk : c - a < (B.drop a).length := by simp only [List.length_drop]; lia
   have hlf' : (B.drop a)[c - a] = 0x0A#8 := by
     rw [List.getElem_drop]
-    simp only [show a + (c - a) = c by omega]
+    simp only [show a + (c - a) = c by lia]
     exact hlf
   obtain ⟨h1, hline⟩ := linesAt_one hk hlf' hno
   have h2 := linesAt_append hL h1
-  rw [hline, show a + (c - a + 1) = c + 1 by omega] at h2
-  exact ⟨Nat.le_refl _, by omega, h2, by simp⟩
+  rw [hline, show a + (c - a + 1) = c + 1 by lia] at h2
+  exact ⟨Nat.le_refl _, by lia, h2, by simp⟩
 
 theorem cur_lit {B T : List (BitVec 8)} {c a : Nat} {ls : Lines} (h : Cur B c a ls)
     (hm : (B.drop c).take T.length = T) (hT : 0x0A#8 ∉ T) : Cur B (c + T.length) a ls :=
@@ -132,7 +132,7 @@ theorem ls_close {B P : List (BitVec 8)} {c : Nat} {ls : Lines} (h : LinesAt B c
   have hc : c ≤ B.length := h.1
   have h0 : Cur B c c ls := ⟨Nat.le_refl _, hc, h, by simp⟩
   have h1 := (cur_close h0 hm hP).2.2.1
-  rw [show c + P.length - c = P.length by omega, (take_split hm rfl rfl).1] at h1
+  rw [show c + P.length - c = P.length by lia, (take_split hm rfl rfl).1] at h1
   exact h1
 
 /-- The first bytes of a line, from the bytes at its start. -/
@@ -149,17 +149,17 @@ theorem notOps_line {B Q : List (BitVec 8)} {a k : Nat} (hq : (B.drop a).take Q.
   · rfl
   · exfalso
     have he := congrArg (List.take 3) (beq_iff_eq.mp hb)
-    rw [line_take hq hNQ.1 (by have := hNQ.1; omega),
+    rw [line_take hq hNQ.1 (by have := hNQ.1; lia),
       show (lit "\"ops\":[").take 3 = [34, 111, 112] by decide +kernel] at he
     exact hNQ.2 he
 
 theorem hcur_open {B Q : List (BitVec 8)} {c : Nat} {hdr : Lines} (h : LS B c hdr)
     (hm : (B.drop c).take Q.length = Q) (hQ : 0x0A#8 ∉ Q) (hNQ : NQ Q) : HCur B (c + Q.length) c hdr Q :=
-  ⟨cur_lit ⟨Nat.le_refl _, h.1, h.2.1, by simp⟩ hm hQ, h.2.2, by omega, hm, hNQ⟩
+  ⟨cur_lit ⟨Nat.le_refl _, h.1, h.2.1, by simp⟩ hm hQ, h.2.2, by lia, hm, hNQ⟩
 
 theorem hcur_adv {B Q : List (BitVec 8)} {c a n : Nat} {hdr : Lines} (h : HCur B c a hdr Q)
     (hn : 0x0A#8 ∉ (B.drop c).take n) (hcn : c + n ≤ B.length) : HCur B (c + n) a hdr Q :=
-  ⟨cur_adv h.1 hn hcn, h.2.1, by have := h.2.2.1; omega, h.2.2.2.1, h.2.2.2.2⟩
+  ⟨cur_adv h.1 hn hcn, h.2.1, by have := h.2.2.1; lia, h.2.2.2.1, h.2.2.2.2⟩
 
 theorem hcur_lit {B Q T : List (BitVec 8)} {c a : Nat} {hdr : Lines} (h : HCur B c a hdr Q)
     (hm : (B.drop c).take T.length = T) (hT : 0x0A#8 ∉ T) : HCur B (c + T.length) a hdr Q :=
@@ -171,19 +171,19 @@ theorem hcur_field {B Q T P : List (BitVec 8)} {c a : Nat} {hdr : Lines} (hT : T
     HCur B (c + T.length) (c + 2) (hdr ++ [F1.bytesU ((B.drop a).take (c + 1 - a))]) P := by
   subst hT
   obtain ⟨h1, h2⟩ := take_split (B := B) (c := c) (m := 2) (n := P.length) (X := [44#8, 0x0A#8]) (Y := P)
-    (by rw [show 2 + P.length = (44#8 :: 0x0A#8 :: P).length by simp; omega]; exact hm) rfl rfl
+    (by rw [show 2 + P.length = (44#8 :: 0x0A#8 :: P).length by simp; lia]; exact hm) rfl rfl
   have hc := cur_close (P := [44#8]) h.1 h1 (by decide)
   simp only [List.length_singleton] at hc
   have hc2 := cur_lit hc h2 hP
-  have hnot := notOps_line h.2.2.2.1 h.2.2.2.2 (k := c + 1 - a) (by have := h.2.2.1; omega)
+  have hnot := notOps_line h.2.2.2.1 h.2.2.2.2 (k := c + 1 - a) (by have := h.2.2.1; lia)
   refine ⟨?_, ?_, ?_, ?_, hNP⟩
-  · rw [show c + (44#8 :: 0x0A#8 :: P).length = c + 1 + 1 + P.length by simp; omega]
+  · rw [show c + (44#8 :: 0x0A#8 :: P).length = c + 1 + 1 + P.length by simp; lia]
     simpa using hc2
   · intro l hl
     rcases List.mem_append.mp hl with hl | hl
     · exact h.2.1 l hl
     · rw [List.mem_singleton.mp hl]; exact hnot
-  · simp; omega
+  · simp; lia
   · exact h2
 
 /-- A literal `P` LF: the header line closes at a line start. -/
@@ -191,7 +191,7 @@ theorem hcur_close {B Q P : List (BitVec 8)} {c a : Nat} {hdr : Lines} (h : HCur
     (hm : (B.drop c).take (P.length + 1) = P ++ [0x0A#8]) (hP : 0x0A#8 ∉ P) :
     LS B (c + P.length + 1) (hdr ++ [F1.bytesU ((B.drop a).take (c + P.length - a))]) := by
   have hc := cur_close h.1 hm hP
-  have hnot := notOps_line h.2.2.2.1 h.2.2.2.2 (k := c + P.length - a) (by have := h.2.2.1; omega)
+  have hnot := notOps_line h.2.2.2.1 h.2.2.2.2 (k := c + P.length - a) (by have := h.2.2.1; lia)
   refine ⟨hc.2.1, by simpa using hc.2.2.1, ?_⟩
   intro l hl
   rcases List.mem_append.mp hl with hl | hl
@@ -225,7 +225,7 @@ theorem tc_none {B Q : List (BitVec 8)} {a k : Nat} (hq : (B.drop a).take Q.leng
     | some ys =>
       exfalso
       have he := congrArg (List.take 2) (strip_eq hst)
-      rw [line_take hq h2 (by omega), List.take_append_of_le_length (by decide +kernel),
+      rw [line_take hq h2 (by lia), List.take_append_of_le_length (by decide +kernel),
         show (lit "\"toolchain\":").take 2 = [34, 116] by decide +kernel] at he
       exact hne he
   simp only [rdStrLine, hs, Option.bind_eq_bind, Option.bind_none]
@@ -239,18 +239,18 @@ theorem tc_line {B : List (BitVec 8)} {a c n : Nat} {str : String}
   obtain ⟨h44a, h44b⟩ := take_split (m := 1) (n := 1) (X := [44#8]) (Y := [0x0A#8]) h44 rfl rfl
   obtain ⟨hk1, hv1⟩ := byte_of_take1 h44a
   obtain ⟨hk2, hv2⟩ := byte_of_take1 h44b
-  have hnB : n ≤ (B.drop c).length := by simp only [List.length_drop]; omega
+  have hnB : n ≤ (B.drop c).length := by simp only [List.length_drop]; lia
   have hline : F1.line (B.drop c) = F1.bytesU ((B.drop c).take n) ++ [44] := by
     rw [F1.line_drop (L := B.drop c) (k := n) hnB (fun j hj hc' => hno (by
       rw [List.mem_iff_getElem]
-      exact ⟨j, by simp only [List.length_take]; omega, by simp only [List.getElem_take]; exact hc'⟩)),
+      exact ⟨j, by simp only [List.length_take]; lia, by simp only [List.getElem_take]; exact hc'⟩)),
       List.drop_drop, F1.line_of_ne hk1 (by rw [hv1]; decide), hv1, F1.line_of_lf hk2 hv2]
     rfl
   have hlen : (F1.bytesU ((B.drop c).take n)).length = n := by
-    rw [F1.bytesU_length, List.length_take]; omega
+    rw [F1.bytesU_length, List.length_take]; lia
   rw [hline, List.drop_left' hlen] at hrd
   have e : (B.drop a).take (c + n + 1 - a) = (Tabs.dumpLits.drop 65).take 12 ++ ((B.drop c).take n ++ [44#8]) := by
-    rw [show c + n + 1 - a = 12 + (n + 1) by omega, List.take_add, hq, List.drop_drop, ← hc, List.take_add,
+    rw [show c + n + 1 - a = 12 + (n + 1) by lia, List.take_add, hq, List.drop_drop, ← hc, List.take_add,
       List.drop_drop, h44a]
   rw [e, bytesU_append, bytesU_append,
     show F1.bytesU ((Tabs.dumpLits.drop 65).take 12) = lit "\"toolchain\":" by decide +kernel]
@@ -353,7 +353,7 @@ theorem recOK_of {rws : List (BitVec 64)} {hT : Handle} {hs : List OpH} (hl : hs
     simp only [List.getD_eq_getElem?_getD, List.getElem?_map]
     rw [List.getElem?_eq_getElem (by rw [hlen]; exact hf)]
     rfl
-  rw [e1, e2, e3, hsel, show 0 + 16 + 16 * f = opBlock (fieldAt.getD j 0) by rw [hfj, opBlock]; try omega]
+  rw [e1, e2, e3, hsel, show 0 + 16 + 16 * f = opBlock (fieldAt.getD j 0) by rw [hfj, opBlock]; try lia]
   exact hb j hj
 
 /-- An op block is read only in its 16 words. -/
@@ -361,13 +361,13 @@ theorem opBlockOK_congr {ws ws' : List (BitVec 64)} {b : Nat} {pin : Handle} {pr
     {tps : List (Handle × Handle)} (h : OpBlockOK ws b pin prf tps)
     (he : ∀ q, b ≤ q → q < b + 16 → ws'.getD q 0 = ws.getD q 0) : OpBlockOK ws' b pin prf tps := by
   obtain ⟨h0, h1, h2, h3, h4, h5, h6⟩ := h
-  refine ⟨by rw [he b (by omega) (by omega)]; exact h0, by rw [he (b + 1) (by omega) (by omega)]; exact h1,
-    by rw [he (b + 2) (by omega) (by omega)]; exact h2, h3, h4, ?_, ?_⟩
+  refine ⟨by rw [he b (by lia) (by lia)]; exact h0, by rw [he (b + 1) (by lia) (by lia)]; exact h1,
+    by rw [he (b + 2) (by lia) (by lia)]; exact h2, h3, h4, ?_, ?_⟩
   · intro i hi
-    rw [he (b + 4 + i) (by omega) (by omega)]
+    rw [he (b + 4 + i) (by lia) (by lia)]
     exact h5 i hi
   · intro i hi
-    rw [he (b + 12 + i) (by omega) (by omega)]
+    rw [he (b + 12 + i) (by lia) (by lia)]
     exact h6 i hi
 
 /-- Two op objects' fields are two blocks. -/

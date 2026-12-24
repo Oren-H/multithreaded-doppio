@@ -48,8 +48,11 @@ inst_rev_range_m__open:
 inst_rev_range_c:
     movzwl 2(%r15,%rdi,4), %r8d
     cmpq %rcx, %r8
-    jbe inst_rev_range_c__lo
+    jbe inst_low__lo
 inst_rev_range_c__go:
+    cmpb $80, 1(%r15,%rdi,4)
+    jb inst_low
+inst_rev_range_c__kept:
     leaq -1(%rdx), %r8
     cmpq $3, %r8
     ja inst_rev_range_c__kb
@@ -375,12 +378,8 @@ inst_rev_range_c__ret:
 inst_rev_range_c__ret0:
     movl %edi, %eax
     retq
-inst_rev_range_c__lo:
-    cmpq $65535, %r8
-    jb inst_rev_range_c__ret0
-    testq %rdx, %rdx
-    je inst_rev_range_c__ret0
-    jmp cl_exhausted
+    movl $0, %eax
+    xorl %eax, %eax
 .size inst_rev_range_c, .-inst_rev_range_c
 .globl inst1_m
 .type inst1_m, @function
@@ -862,15 +861,14 @@ inst_rev_go_n__app_fw:
     je inst_rev_go_n__app_av
     callq inst_rev_go_n
 inst_rev_go_n__app_a:
-    movl %eax, %ecx
-    cmpl %ebx, %ecx
-    cmovbl %ebx, %ecx
-    shlq $32, %rax
-    leaq (%rax,%rbx), %r9
-    leaq 3(%rcx), %rcx
-    cmpq 72(%r14), %rcx
+    imulq $1073741824, %rax, %rcx
+    cmpl %ebx, %eax
+    cmovbl %ebx, %eax
+    leaq (%rbx,%rcx,4), %r9
+    leaq 3(%rax), %rax
+    cmpq 72(%r14), %rax
     je inst_rev_go_n__nnew
-    cmpq %r9, 4(%r15,%rcx,4)
+    cmpq %r9, 4(%r15,%rax,4)
     je inst_rev_go_n__nbeh
 inst_rev_go_n__ntab:
     movabsq $21474836484, %rax
@@ -889,28 +887,28 @@ inst_rev_go_n__out:
     movl %eax, 278921224(%r14,%rcx)
     retq
 inst_rev_go_n__nbeh:
-    cmpb $5, -12(%r15,%rcx,4)
+    cmpb $5, -12(%r15,%rax,4)
     jne inst_rev_go_n__nbeho
 inst_rev_go_n__nbehk:
-    cmpb $5, 0(%r15,%rcx,4)
+    cmpb $5, 0(%r15,%rax,4)
     jne inst_rev_go_n__ntab
-    movl %ecx, %eax
     popq %rbx
     popq %rcx
     popq %rdx
     movq %rdx, 278921216(%r14,%rcx)
     movl %eax, 278921224(%r14,%rcx)
     retq
+    retq
 inst_rev_go_n__nbeho:
-    movzbl -12(%r15,%rcx,4), %eax
-    subl $6, %eax
-    cmpl $1, %eax
+    movzbl -12(%r15,%rax,4), %ecx
+    subl $6, %ecx
+    cmpl $1, %ecx
     ja inst_rev_go_n__ntab
     jmp inst_rev_go_n__nbehk
 inst_rev_go_n__nnew:
     movl 0(%r15,%rbx,4), %esi
-    shrq $32, %rax
-    movl 0(%r15,%rax,4), %r10d
+    shrq $30, %rcx
+    movl 0(%r15,%rcx,4), %r10d
     movl %esi, %edx
     orl %r10d, %edx
     andl $3840, %edx
@@ -924,17 +922,18 @@ inst_rev_go_n__nnew:
     cmovbl 2360(%r14), %esi
     leal 5(%rdx,%rsi), %edx
     movw %dx, %r11w
-    cmpq 88(%r14), %rcx
+    cmpq 88(%r14), %rax
     ja cl_exhausted
     addq $3, 72(%r14)
-    movl %r11d, 0(%r15,%rcx,4)
-    movq %r9, 4(%r15,%rcx,4)
-    movl %ecx, %eax
+    movl %r11d, 0(%r15,%rax,4)
+    movq %r9, 4(%r15,%rax,4)
     popq %rbx
     popq %rcx
     popq %rdx
     movq %rdx, 278921216(%r14,%rcx)
     movl %eax, 278921224(%r14,%rcx)
+    retq
+    retq
     retq
 inst_rev_go_n__app_fc:
     xchgq %rbx, %rdi
@@ -1143,18 +1142,21 @@ inst_rev_go_b__app_fw:
     cmpw %bp, 2(%r15,%rdi,4)
     jbe inst_rev_go_b__app_ac
     cmpb $1, 0(%r15,%rdi,4)
-    je inst_rev_go_b__app_av
-    callq inst_rev_go_b
+    jne inst_rev_go_b__app_call
+inst_rev_go_b__app_av:
+    movq %rbp, %rcx
+    subq 8(%r15,%rdi,4), %rcx
+    movq 448(%r14), %r8
+    movl -4(%r8,%rcx,4), %eax
 inst_rev_go_b__app_a:
-    movl %eax, %ecx
-    cmpl %ebx, %ecx
-    cmovbl %ebx, %ecx
-    shlq $32, %rax
-    leaq (%rax,%rbx), %r9
-    leaq 3(%rcx), %rcx
-    cmpq 72(%r14), %rcx
+    imulq $1073741824, %rax, %rcx
+    cmpl %ebx, %eax
+    cmovbl %ebx, %eax
+    leaq (%rbx,%rcx,4), %r9
+    leaq 3(%rax), %rax
+    cmpq 72(%r14), %rax
     je inst_rev_go_b__nnew
-    cmpq %r9, 4(%r15,%rcx,4)
+    cmpq %r9, 4(%r15,%rax,4)
     je inst_rev_go_b__nbeh
 inst_rev_go_b__ntab:
     movabsq $21474836484, %rax
@@ -1173,28 +1175,28 @@ inst_rev_go_b__out:
     movl %eax, 278921224(%r14,%rcx)
     retq
 inst_rev_go_b__nbeh:
-    cmpb $5, -12(%r15,%rcx,4)
+    cmpb $5, -12(%r15,%rax,4)
     jne inst_rev_go_b__nbeho
 inst_rev_go_b__nbehk:
-    cmpb $5, 0(%r15,%rcx,4)
+    cmpb $5, 0(%r15,%rax,4)
     jne inst_rev_go_b__ntab
-    movl %ecx, %eax
     popq %rbx
     popq %rcx
     popq %rdx
     movq %rdx, 278921216(%r14,%rcx)
     movl %eax, 278921224(%r14,%rcx)
     retq
+    retq
 inst_rev_go_b__nbeho:
-    movzbl -12(%r15,%rcx,4), %eax
-    subl $6, %eax
-    cmpl $1, %eax
+    movzbl -12(%r15,%rax,4), %ecx
+    subl $6, %ecx
+    cmpl $1, %ecx
     ja inst_rev_go_b__ntab
     jmp inst_rev_go_b__nbehk
 inst_rev_go_b__nnew:
     movl 0(%r15,%rbx,4), %esi
-    shrq $32, %rax
-    movl 0(%r15,%rax,4), %r10d
+    shrq $30, %rcx
+    movl 0(%r15,%rcx,4), %r10d
     movl %esi, %edx
     orl %r10d, %edx
     andl $3840, %edx
@@ -1208,33 +1210,29 @@ inst_rev_go_b__nnew:
     cmovbl 2360(%r14), %esi
     leal 5(%rdx,%rsi), %edx
     movw %dx, %r11w
-    cmpq 88(%r14), %rcx
+    cmpq 88(%r14), %rax
     ja cl_exhausted
     addq $3, 72(%r14)
-    movl %r11d, 0(%r15,%rcx,4)
-    movq %r9, 4(%r15,%rcx,4)
-    movl %ecx, %eax
+    movl %r11d, 0(%r15,%rax,4)
+    movq %r9, 4(%r15,%rax,4)
     popq %rbx
     popq %rcx
     popq %rdx
     movq %rdx, 278921216(%r14,%rcx)
     movl %eax, 278921224(%r14,%rcx)
     retq
+    retq
+    retq
 inst_rev_go_b__app_fc:
     xchgq %rbx, %rdi
     movl 8(%r15,%rdi,4), %edi
     cmpb $1, 0(%r15,%rdi,4)
     je inst_rev_go_b__app_av
+inst_rev_go_b__app_call:
     callq inst_rev_go_b
     jmp inst_rev_go_b__app_a
 inst_rev_go_b__app_ac:
     movl %edi, %eax
-    jmp inst_rev_go_b__app_a
-inst_rev_go_b__app_av:
-    movq %rbp, %rcx
-    subq 8(%r15,%rdi,4), %rcx
-    movq 448(%r14), %r8
-    movl -4(%r8,%rcx,4), %eax
     jmp inst_rev_go_b__app_a
 inst_rev_go_b__notapp:
     movl 0(%r15,%rdi,4), %eax
@@ -1392,6 +1390,12 @@ inst_rev_go_b__let_e:
     shlq $32, %r13
     movl %eax, %edi
     jmp inst_rev_go_b__let_b
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
 .size inst_rev_go_b, .-inst_rev_go_b
 .globl inst_rev_n_old
 .type inst_rev_n_old, @function
@@ -1452,15 +1456,14 @@ inst_rev_go_p:
     movq 448(%r14), %r8
     movl -4(%r8,%rcx,4), %eax
 inst_rev_go_p__app_e:
-    movl %eax, %ecx
-    cmpl %esi, %ecx
-    cmovbl %esi, %ecx
-    shlq $32, %rax
-    leaq (%rax,%rsi), %r9
-    leaq 3(%rcx), %rcx
-    cmpq 72(%r14), %rcx
+    imulq $1073741824, %rax, %rcx
+    cmpl %esi, %eax
+    cmovbl %esi, %eax
+    leaq (%rsi,%rcx,4), %r9
+    leaq 3(%rax), %rax
+    cmpq 72(%r14), %rax
     je inst_rev_go_p__enew
-    cmpq %r9, 4(%r15,%rcx,4)
+    cmpq %r9, 4(%r15,%rax,4)
     je inst_rev_go_p__ebeh
 inst_rev_go_p__etab:
     movabsq $21474836484, %rax
@@ -1474,23 +1477,23 @@ inst_rev_go_p__etab:
 inst_rev_go_p__app_ek:
     jmp st_mk_app_swk
 inst_rev_go_p__ebeh:
-    cmpb $5, -12(%r15,%rcx,4)
+    cmpb $5, -12(%r15,%rax,4)
     jne inst_rev_go_p__ebeho
 inst_rev_go_p__ebehk:
-    cmpb $5, 0(%r15,%rcx,4)
+    cmpb $5, 0(%r15,%rax,4)
     jne inst_rev_go_p__etab
-    movl %ecx, %eax
+    retq
     retq
 inst_rev_go_p__ebeho:
-    movzbl -12(%r15,%rcx,4), %eax
-    subl $6, %eax
-    cmpl $1, %eax
+    movzbl -12(%r15,%rax,4), %ecx
+    subl $6, %ecx
+    cmpl $1, %ecx
     ja inst_rev_go_p__etab
     jmp inst_rev_go_p__ebehk
 inst_rev_go_p__enew:
     movl 0(%r15,%rsi,4), %esi
-    shrq $32, %rax
-    movl 0(%r15,%rax,4), %r10d
+    shrq $30, %rcx
+    movl 0(%r15,%rcx,4), %r10d
     movl %esi, %edx
     orl %r10d, %edx
     andl $3840, %edx
@@ -1504,12 +1507,13 @@ inst_rev_go_p__enew:
     cmovbl 2360(%r14), %esi
     leal 5(%rdx,%rsi), %edx
     movw %dx, %r11w
-    cmpq 88(%r14), %rcx
+    cmpq 88(%r14), %rax
     ja cl_exhausted
     addq $3, 72(%r14)
-    movl %r11d, 0(%r15,%rcx,4)
-    movq %r9, 4(%r15,%rcx,4)
-    movl %ecx, %eax
+    movl %r11d, 0(%r15,%rax,4)
+    movq %r9, 4(%r15,%rax,4)
+    retq
+    retq
     retq
 inst_rev_go_p__app_gc:
     pushq %rbx
@@ -1527,18 +1531,21 @@ inst_rev_go_p__app_fw:
     cmpw %bp, 2(%r15,%rdi,4)
     jbe inst_rev_go_p__app_ac
     cmpb $1, 0(%r15,%rdi,4)
-    je inst_rev_go_p__app_av
-    callq inst_rev_go_p
+    jne inst_rev_go_p__app_call
+inst_rev_go_p__app_av:
+    movq %rbp, %rcx
+    subq 8(%r15,%rdi,4), %rcx
+    movq 448(%r14), %r8
+    movl -4(%r8,%rcx,4), %eax
 inst_rev_go_p__app_a:
-    movl %eax, %ecx
-    cmpl %ebx, %ecx
-    cmovbl %ebx, %ecx
-    shlq $32, %rax
-    leaq (%rax,%rbx), %r9
-    leaq 3(%rcx), %rcx
-    cmpq 72(%r14), %rcx
+    imulq $1073741824, %rax, %rcx
+    cmpl %ebx, %eax
+    cmovbl %ebx, %eax
+    leaq (%rbx,%rcx,4), %r9
+    leaq 3(%rax), %rax
+    cmpq 72(%r14), %rax
     je inst_rev_go_p__nnew
-    cmpq %r9, 4(%r15,%rcx,4)
+    cmpq %r9, 4(%r15,%rax,4)
     je inst_rev_go_p__nbeh
 inst_rev_go_p__ntab:
     movabsq $21474836484, %rax
@@ -1554,24 +1561,24 @@ inst_rev_go_p__appk:
     popq %rbx
     jmp st_mk_app_swk
 inst_rev_go_p__nbeh:
-    cmpb $5, -12(%r15,%rcx,4)
+    cmpb $5, -12(%r15,%rax,4)
     jne inst_rev_go_p__nbeho
 inst_rev_go_p__nbehk:
-    cmpb $5, 0(%r15,%rcx,4)
+    cmpb $5, 0(%r15,%rax,4)
     jne inst_rev_go_p__ntab
-    movl %ecx, %eax
     popq %rbx
     retq
+    retq
 inst_rev_go_p__nbeho:
-    movzbl -12(%r15,%rcx,4), %eax
-    subl $6, %eax
-    cmpl $1, %eax
+    movzbl -12(%r15,%rax,4), %ecx
+    subl $6, %ecx
+    cmpl $1, %ecx
     ja inst_rev_go_p__ntab
     jmp inst_rev_go_p__nbehk
 inst_rev_go_p__nnew:
     movl 0(%r15,%rbx,4), %esi
-    shrq $32, %rax
-    movl 0(%r15,%rax,4), %r10d
+    shrq $30, %rcx
+    movl 0(%r15,%rcx,4), %r10d
     movl %esi, %edx
     orl %r10d, %edx
     andl $3840, %edx
@@ -1585,22 +1592,20 @@ inst_rev_go_p__nnew:
     cmovbl 2360(%r14), %esi
     leal 5(%rdx,%rsi), %edx
     movw %dx, %r11w
-    cmpq 88(%r14), %rcx
+    cmpq 88(%r14), %rax
     ja cl_exhausted
     addq $3, 72(%r14)
-    movl %r11d, 0(%r15,%rcx,4)
-    movq %r9, 4(%r15,%rcx,4)
-    movl %ecx, %eax
+    movl %r11d, 0(%r15,%rax,4)
+    movq %r9, 4(%r15,%rax,4)
     popq %rbx
+    retq
+    retq
     retq
 inst_rev_go_p__app_ac:
     movl %edi, %eax
     jmp inst_rev_go_p__app_a
-inst_rev_go_p__app_av:
-    movq %rbp, %rcx
-    subq 8(%r15,%rdi,4), %rcx
-    movq 448(%r14), %r8
-    movl -4(%r8,%rcx,4), %eax
+inst_rev_go_p__app_call:
+    callq inst_rev_go_p
     jmp inst_rev_go_p__app_a
 inst_rev_go_p__notapp:
     movl 0(%r15,%rdi,4), %eax

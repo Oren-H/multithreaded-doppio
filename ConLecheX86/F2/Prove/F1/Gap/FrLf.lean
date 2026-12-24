@@ -89,13 +89,13 @@ theorem r_lfG {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F1.FrParse.code k)
       · exact absurd h hq0
       · exact h.1
     obtain ⟨hd, rest, hml, hLA, hlineB, hLsA, hlen⟩ := main_lines hsplit (Nat.pos_of_ne_zero hq0) hnlt
-    obtain ⟨hTLA, htlen⟩ := tail_lines (by omega) hTl hcap htk x.a.pb_lt
-    have hj : hd.length + 1 ≤ x.a.B.length := by omega
-    have p1 : InPiece x.a.base x.a.B x.a.tb T x.a.base x.a.B := .inl ⟨0, by omega, by simp, rfl⟩
+    obtain ⟨hTLA, htlen⟩ := tail_lines (by lia) hTl hcap htk x.a.pb_lt
+    have hj : hd.length + 1 ≤ x.a.B.length := by lia
+    have p1 : InPiece x.a.base x.a.B x.a.tb T x.a.base x.a.B := .inl ⟨0, by lia, by simp, rfl⟩
     have p2 : InPiece x.a.base x.a.B x.a.tb T (x.a.base + BitVec.ofNat 64 (hd.length + 1)) (x.a.B.drop (hd.length + 1)) := .inl ⟨_, hj, rfl, rfl⟩
-    have p3 : InPiece x.a.base x.a.B x.a.tb T x.a.tb T := .inr ⟨0, by omega, by simp, rfl⟩
+    have p3 : InPiece x.a.base x.a.B x.a.tb T x.a.tb T := .inr ⟨0, by lia, by simp, rfl⟩
     xcallHe hlpg with (⟨x.a.p, k0 x T L, x.a.q, x.a.base, x.a.B, true⟩ : PgArgsG V W) (frame := F1)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [lendC, lendQ_eq (k := k0 x T L) rfl p1, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       refine entails_trans (dup_fk (X := ?dupK1) ((ROPlain.pointsToBytesRO x.a.base x.a.B).sepConj W.roPlain) ?dupK1a ?dupK1b) ?dupK1c
@@ -119,7 +119,7 @@ theorem r_lfG {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F1.FrParse.code k)
       have hres1' : s1.regs.rdx.toBitVec = x.a.base + BitVec.ofNat 64 ((line x.a.B).length + 1) := hres1
       xrun hk
       xcallHe hlps with (⟨p1', k1, q1, x.a.base + BitVec.ofNat 64 (hd.length + 1), rest, x.a.B.drop (hd.length + 1)⟩ : LsArgsG V W) (frame := F2)
-      case hd => omega
+      case hd => lia
       case hmem =>
         simp only [lendC, lendQ_eq hkk1.1 p2, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
         refine entails_trans (dup_fk (X := ?dupK2) ((ROPlain.pointsToBytesRO x.a.base x.a.B).sepConj ((ROPlain.pointsToBytesRO PfNat.nilAddr ConLecheX86.Prove.F1.PsView.nilBytes).sepConj W.roPlain)) ?dupK2a ?dupK2b) ?dupK2c
@@ -134,7 +134,7 @@ theorem r_lfG {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F1.FrParse.code k)
           rw [hres1', hlineB]
         · show s.regs.r12.toBitVec = _
           rw [h12, ← hlen, ofNat_add3_fk]
-      case hacc => exact ⟨by rw [List.length_drop]; exact hrB.sub _ _ (by omega), hrN, hacc1⟩
+      case hacc => exact ⟨by rw [List.length_drop]; exact hrB.sub _ _ (by lia), hrN, hacc1⟩
       case hstk => exact stk_fk hsp hstk
       case hend =>
         intro ra' a' s' hends hm'
@@ -148,7 +148,7 @@ theorem r_lfG {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F1.FrParse.code k)
         have hkk2' := hkk1.trans hkk2
         xrun hk
         xcallHe hlps with (⟨p2', k2, q2, x.a.tb, splitLines (bytesU (x.a.B.drop qo)), T⟩ : LsArgsG V W) (frame := F3)
-        case hd => omega
+        case hd => lia
         case hmem =>
           simp only [lendC, lendQ_eq hkk2'.1 p3, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
           refine entails_trans (dup_fk (X := ?dupK3) ((ROPlain.pointsToBytesRO x.a.base x.a.B).sepConj ((ROPlain.pointsToBytesRO PfNat.nilAddr ConLecheX86.Prove.F1.PsView.nilBytes).sepConj W.roPlain)) ?dupK3a ?dupK3b) ?dupK3c
@@ -189,16 +189,16 @@ theorem r_lfG {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F1.FrParse.code k)
   ·
     rename_i heq
     have hq0 : qo = 0 := by
-      rw [h12, hbx] at heq; have := hnlt; bv_omega
+      rw [h12, hbx] at heq; have := hnlt; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     subst hq0
-    obtain ⟨hd, rest, hsl, hLAT, hlineT, hLsAT, hlenT⟩ := tail_head hn0 hTl (by omega) htk x.a.pb_lt
+    obtain ⟨hd, rest, hsl, hLAT, hlineT, hLsAT, hlenT⟩ := tail_head hn0 hTl (by lia) htk x.a.pb_lt
     have htkl : (tailOf x.a.B 0).length ≤ T.length := by
-      have := congrArg List.length htk; simp only [List.length_take] at this; omega
-    have hjT : hd.length + 1 ≤ T.length := by omega
-    have p1 : InPiece x.a.base x.a.B x.a.tb T x.a.tb T := .inr ⟨0, by omega, by simp, rfl⟩
+      have := congrArg List.length htk; simp only [List.length_take] at this; lia
+    have hjT : hd.length + 1 ≤ T.length := by lia
+    have p1 : InPiece x.a.base x.a.B x.a.tb T x.a.tb T := .inr ⟨0, by lia, by simp, rfl⟩
     have p2 : InPiece x.a.base x.a.B x.a.tb T (x.a.tb + BitVec.ofNat 64 (hd.length + 1)) (T.drop (hd.length + 1)) := .inr ⟨_, hjT, rfl, rfl⟩
     xcallHe hlpg with (⟨x.a.p, k0 x T L, x.a.q, x.a.tb, T, true⟩ : PgArgsG V W) (frame := G1)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [lendC, lendQ_eq (k := k0 x T L) rfl p1, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       refine entails_trans (dup_fk (X := ?dupJ1) ((ROPlain.pointsToBytesRO x.a.base x.a.B).sepConj W.roPlain) ?dupJ1a ?dupJ1b) ?dupJ1c
@@ -222,7 +222,7 @@ theorem r_lfG {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F1.FrParse.code k)
       have hres1' : s1.regs.rdx.toBitVec = x.a.tb + BitVec.ofNat 64 ((line T).length + 1) := hres1
       xrun hk
       xcallHe hlps with (⟨p1', k1, q1, x.a.tb + BitVec.ofNat 64 (hd.length + 1), rest, T.drop (hd.length + 1)⟩ : LsArgsG V W) (frame := G2)
-      case hd => omega
+      case hd => lia
       case hmem =>
         simp only [lendC, lendQ_eq hkk1.1 p2, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
         refine entails_trans (dup_fk (X := ?dupJ2) ((ROPlain.pointsToBytesRO x.a.base x.a.B).sepConj ((ROPlain.pointsToBytesRO PfNat.nilAddr ConLecheX86.Prove.F1.PsView.nilBytes).sepConj W.roPlain)) ?dupJ2a ?dupJ2b) ?dupJ2c
@@ -237,7 +237,7 @@ theorem r_lfG {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F1.FrParse.code k)
           rw [hres1', hlineT]
         · show s.regs.rdi.toBitVec = _
           rw [hdi, ← hlenT, ofNat_add3_fk]
-      case hacc => exact ⟨by rw [List.length_drop]; exact hrT'.sub _ _ (by omega), hrN, hacc1⟩
+      case hacc => exact ⟨by rw [List.length_drop]; exact hrT'.sub _ _ (by lia), hrN, hacc1⟩
       case hstk => exact stk_fk hsp hstk
       case hend =>
         intro ra' a' s' hends hm'

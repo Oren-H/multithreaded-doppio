@@ -1,6 +1,6 @@
 import ConLecheX86.F2.Prove.Kept.KrFar
 import ConLecheX86.Prove.Kept.LmGet
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.Prove.Store.WordsAt
 
 open Kraken.X64
@@ -102,7 +102,7 @@ kr_far_x:
   popq %r8
   retq⸩
 
-theorem code_eq_text : code ++ doorT1M ++ doorT2M ++ doorX = ConLecheX86.Text.Version26.fn.kr_far := by rfl
+theorem code_eq_text : code ++ doorT1M ++ doorT2M ++ doorX = ConLecheX86.Text.Version29.fn.kr_far := by rfl
 
 /-- A call: the table's words, their number `2 ^ m`, the node. -/
 structure Args where
@@ -144,11 +144,11 @@ theorem mul_word {v : BitVec 64} {h k : Nat} (hv : v.toNat = mulK h k) : (v * 18
 omit [XHost] in
 theorem low7 (v : BitVec 64) : (BitVec.setWidth 8 v &&& 127#8).toNat = v.toNat % 128 := by
   rw [BitVec.toNat_and, BitVec.toNat_setWidth, show (127#8).toNat = 2 ^ 7 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod]
-  omega
+  lia
 
 omit [XHost] in
 theorem count_word {n : Nat} (h1 : 1 ≤ n) (h2 : n ≤ 64) : (BitVec.setWidth 32 (BitVec.ofNat 64 n) - 1#32).toNat = n - 1 := by
-  simp only [BitVec.toNat_sub, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_sub, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
 
 /-! ## The cuts -/
 
@@ -209,7 +209,7 @@ omit [XHost] in
 theorem upto {x : Args} {i : Nat} (h : ∀ j, j < i → ¬ Stop x j) (hi : ¬ Stop x i) : ∀ j, j < i + 1 → ¬ Stop x j := fun j hj => by
   rcases Nat.lt_or_ge j i with h1 | h1
   · exact h j h1
-  · rw [show j = i by omega]; exact hi
+  · rw [show j = i by lia]; exact hi
 
 /-! ## What a look says -/
 
@@ -248,7 +248,7 @@ theorem next_word (hA : A.toNat = 8 * farAt x.m x.h i) (h4 : 4 ≤ x.m) (h31 : x
   have h1 := far_lt h4 x.h i
   have h2 : 2 ^ x.m ≤ 2 ^ 31 := Nat.pow_le_pow_right (by decide) h31
   rw [BitVec.toNat_add, hA, show (8#64).toNat = 8 from rfl]
-  omega
+  lia
 
 omit [XHost] in
 /-- The number of the rounds left, one less. -/
@@ -304,15 +304,15 @@ theorem r_entry {post : MachineState → Prop} : (cuts Z x R ra t).Region post .
   have e24 : memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 24) 24 = memRegion (t.regs.rsp.toBitVec - 24#64) 8 ∗ memRegion (t.regs.rsp.toBitVec - 16#64) 8 ∗
       memRegion (t.regs.rsp.toBitVec - 8#64) 8 := by
     rw [show (24 : Nat) = 8 + 16 from rfl, memRegion_split _ 8 16 (by decide), show (16 : Nat) = 8 + 8 from rfl, memRegion_split _ 8 8 (by decide)]
-    rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 (8 + (8 + 8)) + BitVec.ofNat 64 8 = t.regs.rsp.toBitVec - 16#64 by bv_omega,
-      show t.regs.rsp.toBitVec - 16#64 + BitVec.ofNat 64 8 = t.regs.rsp.toBitVec - 8#64 by bv_omega]
+    rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 (8 + (8 + 8)) + BitVec.ofNat 64 8 = t.regs.rsp.toBitVec - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+      show t.regs.rsp.toBitVec - 16#64 + BitVec.ofNat 64 8 = t.regs.rsp.toBitVec - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   rw [e24]
   xrun hk
   xcut (.place 0)
   case pre =>
     exact ⟨⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, Kept.intro, rfl, rfl, rfl, rfl, rfl⟩, by decide, by rw [mulK_zero ok.hh]; exact ok.hdi, by first | trivial | rfl, fun j hj => absurd hj (Nat.not_lt_zero j)⟩
   case mem => unfold FMem; xsep hm
-  case meas => show 3 * (Z - 16 * 0) + 3 < 3 * Z + 4; omega
+  case meas => show 3 * (Z - 16 * 0) + 3 < 3 * Z + 4; lia
 
 theorem r_place {post : MachineState → Prop} (i : Nat) : (cuts Z x R ra t).Region post (.place i) := by
   xenter hk
@@ -322,12 +322,12 @@ theorem r_place {post : MachineState → Prop} (i : Nat) : (cuts Z x R ra t).Reg
   have hd := mul_word hdx
   have ha := grp_word hd (mask := s.regs.r9.toBitVec) (by rw [h9]; exact ok.mask)
   rw [← far_group hi] at ha
-  have e1 : 16 * i / 16 = i := by omega
+  have e1 : 16 * i / 16 = i := by lia
   xrun hk
   refine X86WP.Loop.exit_cut (C := cuts Z x R ra t) (.look (16 * i)) rfl (fun m hm => ⟨?pre, ?mem, ?meas⟩)
-  case pre => exact at_look hc (by omega) (by rw [e1]; exact hd) (by rw [e1]; exact h10) ha hno
+  case pre => exact at_look hc (by lia) (by rw [e1]; exact hd) (by rw [e1]; exact h10) ha hno
   case mem => show SepProp.Satisfies (FMem x R ra t) m; unfold FMem; exact hm
-  case meas => show 3 * (Z - 16 * i) + 2 < 3 * (Z - 16 * i) + 3; omega
+  case meas => show 3 * (Z - 16 * i) + 2 < 3 * (Z - 16 * i) + 3; lia
 
 theorem r_look {post : MachineState → Prop} (i : Nat) : (cuts Z x R ra t).Region post (.look i) := by
   xenter hk
@@ -338,8 +338,8 @@ theorem r_look {post : MachineState → Prop} (i : Nat) : (cuts Z x R ra t).Regi
   have hacc := ok.acc
   unfold FMem
   have hlt := far_lt ok.m4 x.h i
-  have hl : s.regs.rax.toBitVec.toNat / 8 < x.ws.length := by rw [hax, ok.len]; omega
-  have h8m : s.regs.rax.toBitVec.toNat % 8 = 0 := by omega
+  have hl : s.regs.rax.toBitVec.toNat / 8 < x.ws.length := by rw [hax, ok.len]; lia
+  have h8m : s.regs.rax.toBitVec.toNat % 8 = 0 := by lia
   have hnx := next_word hax ok.m4 ok.m31
   have hmod := far_mod (m := x.m) (h := x.h) hi
   rw [← h8] at hacc ⊢
@@ -348,46 +348,46 @@ theorem r_look {post : MachineState → Prop} (i : Nat) : (cuts Z x R ra t).Regi
     refine X86WP.Loop.exit_cut (C := cuts Z x R ra t) (.ret i) rfl (fun m hm => ⟨?pre, ?mem, ?meas⟩)
     case pre => exact at_ret hc hax (stop_zero hax h0) hno
     case mem => show SepProp.Satisfies (FMem x R ra t) m; unfold FMem; rw [← h8]; exact hm
-    case meas => show 0 < 3 * (Z - i) + 2; omega
+    case meas => show 0 < 3 * (Z - i) + 2; lia
   · rename_i _ _ h1
     refine X86WP.Loop.exit_cut (C := cuts Z x R ra t) (.ret i) rfl (fun m hm => ⟨?pre, ?mem, ?meas⟩)
     case pre => exact at_ret hc hax (stop_key hax hdi ok.hh h1) hno
     case mem => show SepProp.Satisfies (FMem x R ra t) m; unfold FMem; rw [← h8]; exact hm
-    case meas => show 0 < 3 * (Z - i) + 2; omega
+    case meas => show 0 < 3 * (Z - i) + 2; lia
   · rename_i h2
     have hn := stop_not hax hdi ok.hh (by assumption) (by assumption)
     have hz := before ok.z hno hn
-    have h15 : i % 16 ≠ 15 := fun h => (beq_eq_false_iff_ne.mp h2) (BitVec.eq_of_toNat_eq (by rw [low7, hnx]; show _ = 0; omega))
-    have e1 : (i + 1) / 16 = i / 16 := by omega
+    have h15 : i % 16 ≠ 15 := fun h => (beq_eq_false_iff_ne.mp h2) (BitVec.eq_of_toNat_eq (by rw [low7, hnx]; show _ = 0; lia))
+    have e1 : (i + 1) / 16 = i / 16 := by lia
     refine X86WP.Loop.exit_cut (C := cuts Z x R ra t) (.look (i + 1)) rfl (fun m hm => ⟨?pre, ?mem, ?meas⟩)
-    case pre => exact at_look hc (by omega) (by rw [e1]; exact hdx) (by rw [e1]; exact h10) (by rw [far_next hi h15]; exact hnx) (upto hno hn)
+    case pre => exact at_look hc (by lia) (by rw [e1]; exact hdx) (by rw [e1]; exact h10) (by rw [far_next hi h15]; exact hnx) (upto hno hn)
     case mem => show SepProp.Satisfies (FMem x R ra t) m; unfold FMem; rw [← h8]; exact hm
-    case meas => show 3 * (Z - (i + 1)) + 2 < 3 * (Z - i) + 2; omega
+    case meas => show 3 * (Z - (i + 1)) + 2 < 3 * (Z - i) + 2; lia
   · rename_i h2 h3
     have hn := stop_not hax hdi ok.hh (by assumption) (by assumption)
     have hz := before ok.z hno hn
-    have h15 : i % 16 = 15 := by have := congrArg BitVec.toNat h2; rw [low7, hnx, show (0#8).toNat = 0 from rfl] at this; omega
+    have h15 : i % 16 = 15 := by have := congrArg BitVec.toNat h2; rw [low7, hnx, show (0#8).toNat = 0 from rfl] at this; lia
     have h63 : i / 16 ≠ 63 := fun h => (beq_eq_false_iff_ne.mp h3) (by rw [h10, h]; rfl)
-    have e1 : 16 * (i / 16 + 1) = i + 1 := by omega
+    have e1 : 16 * (i / 16 + 1) = i + 1 := by lia
     refine X86WP.Loop.exit_cut (C := cuts Z x R ra t) (.place (i / 16 + 1)) rfl (fun m hm => ⟨?pre, ?mem, ?meas⟩)
-    case pre => exact at_place hc (by omega) hdx ((count_next h10 (by omega) (by omega)).trans (by rw [Nat.sub_sub])) (by rw [e1]; exact upto hno hn)
+    case pre => exact at_place hc (by lia) hdx ((count_next h10 (by lia) (by lia)).trans (by rw [Nat.sub_sub])) (by rw [e1]; exact upto hno hn)
     case mem => show SepProp.Satisfies (FMem x R ra t) m; unfold FMem; rw [← h8]; exact hm
-    case meas => show 3 * (Z - 16 * (i / 16 + 1)) + 3 < 3 * (Z - i) + 2; omega
+    case meas => show 3 * (Z - 16 * (i / 16 + 1)) + 3 < 3 * (Z - i) + 2; lia
   · rename_i h2 h3
     have hn := stop_not hax hdi ok.hh (by assumption) (by assumption)
     have hz := before ok.z hno hn
-    have h15 : i % 16 = 15 := by have := congrArg BitVec.toNat h2; rw [low7, hnx, show (0#8).toNat = 0 from rfl] at this; omega
+    have h15 : i % 16 = 15 := by have := congrArg BitVec.toNat h2; rw [low7, hnx, show (0#8).toNat = 0 from rfl] at this; lia
     have h63 : i / 16 = 63 := by
       have := congrArg BitVec.toNat h3
       rw [h10, show (1#32).toNat = 1 from rfl, BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this
-      omega
-    have e1 : i + 1 = 1024 := by omega
+      lia
+    have e1 : i + 1 = 1024 := by lia
     refine X86WP.Loop.exit_cut (C := cuts Z x R ra t) (.on 1024) rfl (fun m hm => ⟨?pre, ?mem, ?meas⟩)
     case pre =>
       refine at_on hc (Nat.le_refl _) ?_ (by rw [← e1]; exact upto hno hn)
-      rw [ring_word hnx (by rw [h9]; exact ok.mask), far_ring0, far_last (by omega)]
+      rw [ring_word hnx (by rw [h9]; exact ok.mask), far_ring0, far_last (by lia)]
     case mem => show SepProp.Satisfies (FMem x R ra t) m; unfold FMem; rw [← h8]; exact hm
-    case meas => show 3 * (Z - 1024) + 2 < 3 * (Z - i) + 2; omega
+    case meas => show 3 * (Z - 1024) + 2 < 3 * (Z - i) + 2; lia
 
 theorem r_on {post : MachineState → Prop} (i : Nat) : (cuts Z x R ra t).Region post (.on i) := by
   xenter hk
@@ -398,8 +398,8 @@ theorem r_on {post : MachineState → Prop} (i : Nat) : (cuts Z x R ra t).Region
   have hacc := ok.acc
   unfold FMem
   have hlt := far_lt ok.m4 x.h i
-  have hl : (s.regs.rax.toBitVec &&& s.regs.r9.toBitVec).toNat / 8 < x.ws.length := by rw [hax, ok.len]; omega
-  have h8m : (s.regs.rax.toBitVec &&& s.regs.r9.toBitVec).toNat % 8 = 0 := by omega
+  have hl : (s.regs.rax.toBitVec &&& s.regs.r9.toBitVec).toNat / 8 < x.ws.length := by rw [hax, ok.len]; lia
+  have h8m : (s.regs.rax.toBitVec &&& s.regs.r9.toBitVec).toNat % 8 = 0 := by lia
   have hnx := next_word hax ok.m4 ok.m31
   rw [← h8] at hacc ⊢
   xrun hk
@@ -407,39 +407,39 @@ theorem r_on {post : MachineState → Prop} (i : Nat) : (cuts Z x R ra t).Region
     refine X86WP.Loop.exit_cut (C := cuts Z x R ra t) (.ret i) rfl (fun m hm => ⟨?pre, ?mem, ?meas⟩)
     case pre => exact at_ret hc hax (stop_zero hax h0) hno
     case mem => show SepProp.Satisfies (FMem x R ra t) m; unfold FMem; rw [← h8]; exact hm
-    case meas => show 0 < 3 * (Z - i) + 2; omega
+    case meas => show 0 < 3 * (Z - i) + 2; lia
   · rename_i _ _ h1
     refine X86WP.Loop.exit_cut (C := cuts Z x R ra t) (.ret i) rfl (fun m hm => ⟨?pre, ?mem, ?meas⟩)
     case pre => exact at_ret hc hax (stop_key hax hdi ok.hh h1) hno
     case mem => show SepProp.Satisfies (FMem x R ra t) m; unfold FMem; rw [← h8]; exact hm
-    case meas => show 0 < 3 * (Z - i) + 2; omega
+    case meas => show 0 < 3 * (Z - i) + 2; lia
   · have hn := stop_not hax hdi ok.hh (by assumption) (by assumption)
     have hz := before ok.z hno hn
     refine X86WP.Loop.exit_cut (C := cuts Z x R ra t) (.on (i + 1)) rfl (fun m hm => ⟨?pre, ?mem, ?meas⟩)
-    case pre => exact at_on hc (by omega) (by rw [ring_word hnx (by rw [h9]; exact ok.mask), far_ring hi]) (upto hno hn)
+    case pre => exact at_on hc (by lia) (by rw [ring_word hnx (by rw [h9]; exact ok.mask), far_ring hi]) (upto hno hn)
     case mem => show SepProp.Satisfies (FMem x R ra t) m; unfold FMem; rw [← h8]; exact hm
-    case meas => show 3 * (Z - (i + 1)) + 2 < 3 * (Z - i) + 2; omega
+    case meas => show 3 * (Z - (i + 1)) + 2 < 3 * (Z - i) + 2; lia
 
 theorem r_ret (i : Nat) : (cuts Z x R ra t).Region (krFarC.Outcome 24 x R ra t) (.ret i) := by
   xenter hk
   obtain ⟨⟨hsp, hsv, hdf, hkp, hsi, hdi, h8, h9, h11⟩, hax, hst, hno⟩ := hpre
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsv
   obtain ⟨hsr, hsw⟩ := ok.stk
-  have e1 : t.regs.rsp.toBitVec - 16#64 = s.regs.rsp.toBitVec + 8#64 := by rw [hsp]; bv_omega
-  have e2 : t.regs.rsp.toBitVec - 8#64 = s.regs.rsp.toBitVec + 16#64 := by rw [hsp]; bv_omega
-  have e3 : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 24#64 := by rw [hsp]; bv_omega
+  have e1 : t.regs.rsp.toBitVec - 16#64 = s.regs.rsp.toBitVec + 8#64 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : t.regs.rsp.toBitVec - 8#64 = s.regs.rsp.toBitVec + 16#64 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 24#64 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [← hsp] at hsr
   unfold FMem
   rw [← hsp, e1, e2, e3]
   xrun hk
   xend
-  refine Or.inl ⟨rfl, ⟨by show s.regs.rsp.toBitVec + 32#64 = _; rw [e3]; bv_omega, hdf, ⟨hbx, hbp, h12, h13, h14, h15⟩, ?_⟩, hkp, trivial⟩
-  apply sysv_ret_mem (by omega)
+  refine Or.inl ⟨rfl, ⟨by show s.regs.rsp.toBitVec + 32#64 = _; rw [e3]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), hdf, ⟨hbx, hbp, h12, h13, h14, h15⟩, ?_⟩, hkp, trivial⟩
+  apply sysv_ret_mem (by lia)
   show SepProp.Satisfies (_ ∗ memRegion (t.regs.rsp.toBitVec - 24#64) 24 ∗ krFarC.post x t.noMem _ ∗ R) m
   have e24 : memRegion (t.regs.rsp.toBitVec - 24#64) 24 = memRegion s.regs.rsp.toBitVec 8 ∗ memRegion (s.regs.rsp.toBitVec + 8#64) 8 ∗
       memRegion (s.regs.rsp.toBitVec + 16#64) 8 := by
     rw [← hsp, show (24 : Nat) = 8 + 16 from rfl, memRegion_split _ 8 16 (by decide), show (16 : Nat) = 8 + 8 from rfl, memRegion_split _ 8 8 (by decide)]
-    rw [show s.regs.rsp.toBitVec + BitVec.ofNat 64 8 + BitVec.ofNat 64 8 = s.regs.rsp.toBitVec + 16#64 by bv_omega]
+    rw [show s.regs.rsp.toBitVec + BitVec.ofNat 64 8 + BitVec.ofNat 64 8 = s.regs.rsp.toBitVec + 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   rw [e24, e3]
   refine SepProp.Satisfies.mono (SepProp.sepConj_mono (pointsTo64_memRegion _ _) ?_) hm
   refine entails_trans ?_ (SepProp.sepConj_mono_right (SepProp.sepConj_mono_left (SepProp.pure_intro (P := t.regs.r8.toBitVec ↦₆₄* x.ws)
@@ -452,7 +452,7 @@ end
 /-- **`kr_far` meets its contract**, with the 24 bytes of its three pushes. -/
 theorem krFar_meets_code {k : Nat} (hk : XInfixAt code k) : krFarC.Meets 24 (Kraken.Labels.label! "kr_far") := by
   intro x R ra t hcall ⟨hdi, hh, m4, m31, len, mask, p, hp, h0⟩ hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨-, hdf, -⟩ := hcall
   obtain ⟨Z, hZ⟩ := far_meets x.m x.h hp
   have ok : Ok x t Z := ⟨hdi, hh, m4, m31, len, mask, .inl (by rw [hZ]; exact h0), hacc, hstk, hdf⟩
@@ -461,7 +461,7 @@ theorem krFar_meets_code {k : Nat} (hk : XInfixAt code k) : krFarC.Meets 24 (Kra
     .entry rfl rfl hmem
 
 /-- **`kr_far` meets its contract** on every host that holds this text of it, at every placement. -/
-theorem kr_far_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.kr_far k) : krFarC.Meets 24 (Kraken.Labels.label! "kr_far") :=
+theorem kr_far_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.kr_far k) : krFarC.Meets 24 (Kraken.Labels.label! "kr_far") :=
   krFar_meets_code (by rw [← code_eq_text] at hk; exact hk.append_left.append_left.append_left)
 
 end ConLecheX86.F2.Prove.Kept.KrFar

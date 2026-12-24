@@ -34,7 +34,7 @@ theorem argsS_len {st : Store} : ∀ {h : Handle} {acc r : List Handle}, Red.app
         split at hr
         · rename_i hf
           have := ih f hf hr
-          simp only [List.length_cons] at this; omega
+          simp only [List.length_cons] at this; lia
         · cases hr
       | _ => injection hr with hr; subst hr; exact Nat.le_refl _
 
@@ -59,9 +59,9 @@ theorem args_of_num {st : Store} :
           obtain ⟨L, hL, hlen⟩ := ih f hf (acc := a :: acc) hr
           rw [ite_eq_left hf]
           refine ⟨L, hL, ?_⟩
-          simp only [List.length_cons] at hlen; omega
+          simp only [List.length_cons] at hlen; lia
         · cases hr
-      | _ => injection hr with hr; subst hr; exact ⟨acc, rfl, by omega⟩
+      | _ => injection hr with hr; subst hr; exact ⟨acc, rfl, by lia⟩
 
 theorem args_ext {st st' : Store} (hx : st.Ext st') : ∀ (h : Nat) (acc : List Handle) {r : List Handle},
     Red.appArgsAccS st h acc = some r → Red.appArgsAccS st' h acc = some r := by
@@ -93,7 +93,7 @@ theorem num_live {st : Store} (hwf : st.WF) : ∀ {h : Handle} {n : Nat}, LiveE 
     · obtain ⟨f, a, rfl⟩ := happ
       obtain ⟨hf, -, hlf, -⟩ := ConLecheX86.F2.Prove.F5.Spine.app_kids hwf hv
       obtain ⟨m, hm, hle⟩ := ih f hf (n := n + 1) hlf
-      exact ⟨m, (ConLecheX86.F2.Prove.F5.Spine.numArgsS_app hv hf n).trans hm, by omega⟩
+      exact ⟨m, (ConLecheX86.F2.Prove.F5.Spine.numArgsS_app hv hf n).trans hm, by lia⟩
     · exact ⟨n, ConLecheX86.F2.Prove.F5.Spine.numArgsS_other hv (fun f a h => happ ⟨f, a, h⟩) n, Nat.le_refl _⟩
 
 /-- A node with an argument is an application. -/
@@ -167,9 +167,9 @@ theorem callA (hE : Ent E x t) {s : MachineData} (h : s.regs.rsp.toBitVec = t.re
   have hneed := hF.need
   have hal := hE.al
   rw [h]
-  refine ⟨?_, by bv_omega, by bv_omega⟩
-  rw [ConLecheX86.Prove.F7.UnfoldDef.sub40_8 _ (by omega)]
-  exact hF.area.below (by omega)
+  refine ⟨?_, by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)⟩
+  rw [ConLecheX86.Prove.F7.UnfoldDef.sub40_8 _ (by lia)]
+  exact hF.area.below (by lia)
 
 /-- A give-up of the routine. -/
 theorem out_exh {R : SepProp} {ra : Int64} {s : MachineData} (h14 : s.regs.r14 = t.regs.r14) (h15 : s.regs.r15 = t.regs.r15) (hdf : s.df = false)
@@ -187,13 +187,13 @@ omit [XHost] in
 /-- The stack area and the bytes above it are one area. -/
 theorem area_join {lo b : BitVec 64} {n : Nat} (h1 : lo.toNat ≤ b.toNat) (h2 : b.toNat + n ≤ 2 ^ 64) :
     memRegion lo (b.toNat - lo.toNat) ∗ memRegion b n = memRegion lo (b.toNat + n - lo.toNat) := by
-  have hs := memRegion_split lo (b.toNat - lo.toNat) n (by omega)
-  rw [show b.toNat - lo.toNat + n = b.toNat + n - lo.toNat by omega] at hs
+  have hs := memRegion_split lo (b.toNat - lo.toNat) n (by lia)
+  rw [show b.toNat - lo.toNat + n = b.toNat + n - lo.toNat by lia] at hs
   have e : lo + BitVec.ofNat 64 (b.toNat - lo.toNat) = b := by
     apply BitVec.eq_of_toNat_eq
     rw [BitVec.toNat_add, BitVec.toNat_ofNat]
     have := b.isLt
-    omega
+    lia
   rw [e] at hs
   exact hs.symm
 
@@ -202,18 +202,18 @@ theorem area_move {lo b : BitVec 64} {c p : Nat} (h1 : lo.toNat ≤ b.toNat) (h2
     memRegion lo (b.toNat - lo.toNat) ∗ memRegion b (c + p) =
       memRegion lo ((b + BitVec.ofNat 64 c).toNat - lo.toNat) ∗ memRegion (b + BitVec.ofNat 64 c) p := by
   have e : (b + BitVec.ofNat 64 c).toNat = b.toNat + c := by
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  rw [area_join h1 (by omega), area_join (by rw [e]; omega) (by rw [e]; omega), e, show b.toNat + c + p = b.toNat + (c + p) by omega]
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  rw [area_join h1 (by lia), area_join (by rw [e]; lia) (by rw [e]; lia), e, show b.toNat + c + p = b.toNat + (c + p) by lia]
 
 /-- The arguments stored are the walk's bytes again. -/
 theorem memW_free {R : SepProp} {ra : Int64} {g : St (KView.withEnv W)} {A : List Handle} {b : BitVec 64} (hA : A.length ≤ 255) :
     MemW x R ra t g A b ⊢ MemW x R ra t g [] b := by
   simp only [MemW, List.length_nil, List.map_nil, ConLecheX86.Prove.Store.pointsToWords32_nil, emp_sepConj, Nat.mul_zero, Nat.sub_zero]
   refine sepConj_mono_right (sepConj_mono_right ?_)
-  have hs := memRegion_split b (1024 - 4 * A.length) (4 * A.length) (by omega)
-  rw [show 1024 - 4 * A.length + 4 * A.length = 1024 by omega] at hs
+  have hs := memRegion_split b (1024 - 4 * A.length) (4 * A.length) (by lia)
+  rw [show 1024 - 4 * A.length + 4 * A.length = 1024 by lia] at hs
   rw [hs, sepConj_assoc]
-  have hw := words32_region (b + BitVec.ofNat 64 (1024 - 4 * A.length)) (A.map (BitVec.ofNat 32)) (by rw [List.length_map]; omega)
+  have hw := words32_region (b + BitVec.ofNat 64 (1024 - 4 * A.length)) (A.map (BitVec.ofNat 32)) (by rw [List.length_map]; lia)
   rw [List.length_map] at hw
   exact sepConj_mono_right (sepConj_mono_left hw)
 
@@ -223,20 +223,20 @@ theorem memW_lbody {R : SepProp} {ra : Int64} {g : St (KView.withEnv W)} {A : Li
     MemW x R ra t g A b ⊢
       MemL x R ra t g A.length (Args A (b + 1104#64)) none (b + 1104#64) (b + BitVec.ofNat 64 (1024 - bufSz A.length)) := by
   have hB4 := bufSz_ge A.length
-  have hB24 : bufSz A.length ≤ 1024 := by unfold bufSz; omega
-  have e1 := area_move (lo := x.lo) (b := b) (c := 1024 - bufSz A.length) (p := bufSz A.length - 4 * A.length) h1 (by omega)
-  rw [show 1024 - bufSz A.length + (bufSz A.length - 4 * A.length) = 1024 - 4 * A.length by omega] at e1
+  have hB24 : bufSz A.length ≤ 1024 := by unfold bufSz; lia
+  have e1 := area_move (lo := x.lo) (b := b) (c := 1024 - bufSz A.length) (p := bufSz A.length - 4 * A.length) h1 (by lia)
+  rw [show 1024 - bufSz A.length + (bufSz A.length - 4 * A.length) = 1024 - 4 * A.length by lia] at e1
   have e2 : b + 1104#64 - 80#64 - BitVec.ofNat 64 (4 * A.length) = b + BitVec.ofNat 64 (1024 - 4 * A.length) := by
     apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have e3 := memRegion_split (b + 1024#64) 24 56 (by decide)
   have e4 := memRegion_split (b + 1024#64 + BitVec.ofNat 64 24) 8 48 (by decide)
   rw [show (24 : Nat) + 56 = 80 from rfl] at e3
   rw [show (8 : Nat) + 48 = 56 from rfl] at e4
   rw [e4] at e3
   simp only [MemW, MemL, Knot, Args, LCell]
-  rw [e2, e3, show b + 1104#64 - 80#64 = b + 1024#64 by bv_omega, show b + 1104#64 - 56#64 = b + 1024#64 + BitVec.ofNat 64 24 by bv_omega,
-    show b + 1104#64 - 48#64 = b + 1024#64 + BitVec.ofNat 64 24 + BitVec.ofNat 64 8 by bv_omega]
+  rw [e2, e3, show b + 1104#64 - 80#64 = b + 1024#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show b + 1104#64 - 56#64 = b + 1024#64 + BitVec.ofNat 64 24 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show b + 1104#64 - 48#64 = b + 1024#64 + BitVec.ofNat 64 24 + BitVec.ofNat 64 8 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   have key : ∀ {P1 P2 Q1 Q2 T1 K1 K2 C1 M1 M2 M3 : SepProp}, P1 ∗ P2 = Q1 ∗ Q2 →
       T1 ∗ ((K1 ∗ (K2 ∗ P1)) ∗ (P2 ∗ (C1 ∗ ((M1 ∗ (M2 ∗ M3)) ∗ R)))) ⊢ T1 ∗ ((K1 ∗ (K2 ∗ Q1)) ∗ (Q2 ∗ (C1 ∗ ((M1 ∗ (M2 ∗ M3)) ∗ R)))) := by
     intro P1 P2 Q1 Q2 T1 K1 K2 C1 M1 M2 M3 h
@@ -248,7 +248,7 @@ theorem memW_lbody {R : SepProp} {ra : Int64} {g : St (KView.withEnv W)} {A : Li
 omit [XHost] in
 /-- A unit read into a register. -/
 theorem unit64 (v : BitVec 32) : (BitVec.setWidth 64 v).toNat = v.toNat := by
-  rw [BitVec.toNat_setWidth]; have := v.isLt; omega
+  rw [BitVec.toNat_setWidth]; have := v.isLt; lia
 
 omit [XHost] in
 /-- A live node with a lambda's tag is a lambda. -/
@@ -289,7 +289,7 @@ theorem head_at (h : EntF E x t) (hu : unfoldableHeadH x.fe x.a.i x.σ = .ok (tr
     apply BitVec.eq_of_toNat_eq
     rw [show (0#32 : BitVec 32) = 0 from rfl, ← h1, BitVec.toNat_ofNat]
     simp only [pack, BitVec.toNat_ofNat]
-    omega
+    lia
   · have hr : ConLecheX86.F2.Prove.Env.EnvRep x.σ.store x.fe x.x.img x.x.env := h.rep.2.2.1.rep
     have h1 := (hr.word nm w hw).1
     rw [ConLecheX86.F2.Prove.Env.nw_toNat] at h1

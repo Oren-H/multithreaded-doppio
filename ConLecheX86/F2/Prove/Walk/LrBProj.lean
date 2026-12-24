@@ -40,9 +40,9 @@ theorem r_proj {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Na
   have hbxN : s.regs.rbx.toBitVec.toNat = hOf t := by rw [hbx]
   have hwu : s.regs.rbx.toBitVec.toNat + 8 ≤ x.img.us.length := by
     rw [hbxN]; show t.regs.rdi.toBitVec.toNat + 8 ≤ _
-    have := hspan; simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ↓reduceIte] at this; omega
+    have := hspan; simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ↓reduceIte] at this; lia
   have hU : x.img.us.getD (s.regs.rbx.toBitVec.toNat + 3) 0#32 = BitVec.ofNat 32 e := by
-    rw [hbxN]; exact (GoP.pack_units hfl.1 (by have := (ConLecheX86.F2.Prove.Walk.GoM.proj_kids' hP.ok.wf hv hdecT).1; simp only [Handle, hOf] at this; omega) (handle_lt32 hP.ok.wf hea)).2
+    rw [hbxN]; exact (GoP.pack_units hfl.1 (by have := (ConLecheX86.F2.Prove.Walk.GoM.proj_kids' hP.ok.wf hv hdecT).1; simp only [Handle, hOf] at this; lia) (handle_lt32 hP.ok.wf hea)).2
   have ha32 : e < 2 ^ 32 := handle_lt32 hP.ok.wf hea
   rw [hW]
   simp only [lrCells, LSt.init, StoreCells2, HotCellsApp2, HotCells, GoN.WalkCellsM, GoN.WalkCells, GoN.StateCells]
@@ -53,7 +53,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Na
   have hA' : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rbx.toBitVec.toNat + 3) 0#32)).toNat = e := GoP.kid_val hU ha32
   generalize BitVec.setWidth 64 (x.img.us.getD (s.regs.rbx.toBitVec.toNat + 3) 0#32) = A at hA' ⊢
   have hAl : A.toNat < x.img.us.length := by
-    have := (MkApp.kid_facts2 hP.ok (by rw [hea]; rfl)).2.1; omega
+    have := (MkApp.kid_facts2 hP.ok (by rw [hea]; rfl)).2.1; lia
   obtain ⟨va, hva1, -⟩ := node_at hP.ok hea
   have hnA : x.st.node? A.toNat = some (.e va) := by rw [hA']; exact node?_of_viewE hva1
   have heaA : x.st.decodeE A.toNat = some ea := by rw [hA']; exact hea

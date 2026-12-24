@@ -57,14 +57,14 @@ theorem edge_depth {r : BitVec 64} {c : Nat} (hr : r.toNat = c) (hc : c < satLbr
     (h : BitVec.ult (r + 1#64) 65535#64 = false) : c + 1 = satLbr := by
   simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_add, BitVec.toNat_ofNat] at h
   unfold satLbr at *
-  omega
+  lia
 
 /-- A body whose stored range is not the saturation is cut at the depth `satLbr`. -/
 theorem edge_cut {st : Store} {b : Handle} (hlt : st.lbr b < 2 ^ 16) (hne : st.lbr b ≠ satLbr) :
     lbrCut st b satLbr = true := by
   unfold lbrCut; unfold satLbr at *
   simp only [Bool.and_eq_true, decide_eq_true_eq]
-  omega
+  lia
 
 /-- `cmpl $65535, %eax` on a stored range, not equal: the range is known. -/
 theorem edge_known {X : BitVec 32} {n : Nat} (hX : (BitVec.setWidth 64 X).toNat = n) (h : (X == 65535#32) = false) :
@@ -76,7 +76,7 @@ theorem edge_known {X : BitVec 32} {n : Nat} (hX : (BitVec.setWidth 64 X).toNat 
   have := X.isLt
   unfold satLbr at he
   simp only [BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- A run of `lwE` (cut or walk) from a decodable handle grows the store and its result decodes. -/
 theorem lwE_grows' {amount : Nat} {x : Handle} {c : Nat} {st : Store} {r : Handle} {st1 : Store}

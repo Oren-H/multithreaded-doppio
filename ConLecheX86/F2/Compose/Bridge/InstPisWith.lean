@@ -29,7 +29,7 @@ variable [XHost]
 theorem instPisWithIC_of_ipwC {T : ConLecheX86.F2.Prove.F11.TierI} {nd : Nat} (h48 : 48 ≤ nd)
     (h : (ConLecheX86.F2.Prove.F11.InstPis.ipwC T (nd - 48)).Meets 0 (Kraken.Labels.label! "ib_inst_pis_with")) :
     (ConLecheX86.F2.Prove.F11.G4.instPisWithIC T nd).Meets 0 (Kraken.Labels.label! "ib_inst_pis_with") := by
-  obtain ⟨n, rfl⟩ : ∃ n, nd = n + 48 := ⟨nd - 48, by omega⟩
+  obtain ⟨n, rfl⟩ : ∃ n, nd = n + 48 := ⟨nd - 48, by lia⟩
   rw [Nat.add_sub_cancel] at h
   refine Contract.Meets.refine h ?_
   intro y t _ _ hargs hacc _

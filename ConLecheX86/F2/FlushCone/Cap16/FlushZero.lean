@@ -185,7 +185,7 @@ theorem m3_exists (S B : BitVec 64) (d : DeclImg) (s' : I.P.St) (g' : I.G) :
 
 /-- **`Callees.zero` from `cap_zero_side`'s contract and the laws.** -/
 theorem callees_zero (L : ZeroLaws F W RV D promote zero)
-    (h : ConLecheX86.Hand.Flush.ZeroSidePW.zsCPW.Meets ConLecheX86.Prove.Cap16.ZeroSide.zsReserve
+    (h : ConLecheX86.Hand.Flush.ZeroSideX2.zsCX2.Meets ConLecheX86.Hand.Flush.ZeroSideX2.zsReserveX2
       (Kraken.Labels.label! "cap_zero_side")) :
     (partC I (ConLecheX86.F2.Prove.Cap16.Part119.M3 W RV D promote) (Cells I) zero).Meets 0
       (Kraken.Labels.label! "cap_zero_side") := by
@@ -205,7 +205,7 @@ theorem callees_zero (L : ZeroLaws F W RV D promote zero)
     have hcells : m ⊨ M3Cells W RV D y.S y.B y.d w ∗ (StackCells y.lo t.noMem ∗ R) := by
       rw [pure_sepConj_of_true hφ] at hs; exact hs
     obtain ⟨hS, _hB, hlo, hroom⟩ := hargs
-    have hzargs : ConLecheX86.Hand.Flush.ZeroSidePW.ZsArgsOKPW (L.zx y.S y.B y.d y.s y.g w)
+    have hzargs : ConLecheX86.Hand.Flush.ZeroSideX2.ZsArgsOKX2 (L.zx y.S y.B y.d y.s y.g w)
         t.noMem.regs.r14.toBitVec := by
       have h := L.args y.S y.B y.d y.s y.g w m _ hφ hcells hacc.1
       rw [hS]; exact h
@@ -213,15 +213,16 @@ theorem callees_zero (L : ZeroLaws F W RV D promote zero)
       ⟨L.acc _ _ _ _ _ _ t.noMem hφ hacc.1 hS, hacc.2⟩, fun s => ?_, fun _ _ => trivial,
       fun _ _ he => False.elim he⟩
     · show P3 F W RV D promote y.S y.B y.d y.s y.g w ∗ StackCells y.lo t.noMem ⊢
-        (ConLecheX86.Hand.Flush.ZeroSidePW.ZsCellsPW (L.zx y.S y.B y.d y.s y.g w) t.noMem.regs.r14.toBitVec ∗
+        (ConLecheX86.Hand.Flush.ZeroSideX2.ZsCellsX2 (L.zx y.S y.B y.d y.s y.g w) t.noMem.regs.r14.toBitVec ∗
             StackCells y.lo t.noMem) ∗
           L.fr y.S y.B y.d y.s y.g w
       rw [hS, sepConj_right_comm]
       refine sepConj_mono_left (Entails.pure_left fun hp => ?_)
       exact L.split _ _ _ _ _ _ hp
-    · show y.lo.toNat + 16 ≤ t.noMem.regs.rsp.toBitVec.toNat
-      omega
-    · show (((((t.noMem.regs.r14.toBitVec + ConLecheX86.Hand.Flush.ZeroSidePW.oPwmBase) ↦₆₄
+    · show y.lo.toNat + 48 ≤ t.noMem.regs.rsp.toBitVec.toNat
+      have hr : 32 ≤ ConLecheX86.Prove.F9.Decl.room := by decide
+      lia
+    · show (((ConLecheX86.Hand.Flush.ZeroSideX2.X2Clear (L.zx y.S y.B y.d y.s y.g w) t.noMem.regs.r14.toBitVec ∗ ((((t.noMem.regs.r14.toBitVec + ConLecheX86.Hand.Flush.ZeroSidePW.oPwmBase) ↦₆₄
                 (L.zx y.S y.B y.d y.s y.g w).pwmP) ∗
               ((t.noMem.regs.r14.toBitVec + ConLecheX86.Hand.Flush.ZeroSidePW.oPwmCount) ↦₆₄ 0#64) ∗
               (L.zx y.S y.B y.d y.s y.g w).pwm.zeroed ∗
@@ -246,7 +247,7 @@ theorem callees_zero (L : ZeroLaws F W RV D promote zero)
                 (L.zx y.S y.B y.d y.s y.g w).wrWordsF2' t.noMem.regs.r14.toBitVec) ∗
               (((L.zx y.S y.B y.d y.s y.g w).t15.zeroed ∗ (L.zx y.S y.B y.d y.s y.g w).lbv.zeroed ∗
                   (L.zx y.S y.B y.d y.s y.g w).roWordsJ t.noMem.regs.r14.toBitVec) ∗
-                ZsPost (L.zx y.S y.B y.d y.s y.g w).toZsArgs t.noMem.regs.r14.toBitVec)))))) ∗
+                ZsPost (L.zx y.S y.B y.d y.s y.g w).toZsArgs t.noMem.regs.r14.toBitVec)))))))) ∗
             StackCells y.lo t.noMem) ∗
           L.fr y.S y.B y.d y.s y.g w ⊢
         ∃∗ p : I.P.St × I.G, ⌜zero y.s y.g p.1 p.2 ∧ I.LoOK p.2 y.lo⌝ ∗

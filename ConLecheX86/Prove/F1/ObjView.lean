@@ -42,7 +42,7 @@ theorem Area.Keep.trans {A A' A'' : Area} {X : Nat → Prop} (h1 : A.Keep A' X) 
     A.Keep A'' X := by
   obtain ⟨b1, l1, n1, w1⟩ := h1
   obtain ⟨b2, l2, n2, w2⟩ := h2
-  exact ⟨b2.trans b1, l2.trans l1, Nat.le_trans n1 n2, fun j hj hx => (w2 j (by omega) hx).trans (w1 j hj hx)⟩
+  exact ⟨b2.trans b1, l2.trans l1, Nat.le_trans n1 n2, fun j hj hx => (w2 j (by lia) hx).trans (w1 j hj hx)⟩
 
 theorem Area.Keep.mono {A A' : Area} {X Y : Nat → Prop} (h : A.Keep A' X) (hxy : ∀ j, X j → Y j) :
     A.Keep A' Y :=

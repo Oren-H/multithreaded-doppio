@@ -39,18 +39,18 @@ def dlTbs (es : List (Option ProjTableH)) (n : Nat) : List (Option ProjTableH) :
 
 @[simp] theorem dlTbs_length (es : List (Option ProjTableH)) (n : Nat) : (dlTbs es n).length = n := by
   simp [dlTbs, List.length_take, List.length_append]
-  omega
+  lia
 
 theorem dlTbs_getElem (es : List (Option ProjTableH)) (n j : Nat) (hj : j < n) (hj' : j < es.length) :
     (dlTbs es n)[j]'(by simpa using hj) = es[j] := by
-  have : j < (es.take n).length := by simp [List.length_take]; omega
+  have : j < (es.take n).length := by simp [List.length_take]; lia
   simp [dlTbs, List.getElem_append_left this, List.getElem_take]
 
 theorem dlTbs_getElem_none (es : List (Option ProjTableH)) (n j : Nat) (hj : j < n) (hj' : es.length ≤ j) :
     (dlTbs es n)[j]'(by simpa using hj) = none := by
-  have hl : (es.take n).length = es.length := by simp [List.length_take]; omega
-  have : ¬ j < (es.take n).length := by omega
-  simp [dlTbs, List.getElem_append_right (by omega : (es.take n).length ≤ j), hl]
+  have hl : (es.take n).length = es.length := by simp [List.length_take]; lia
+  have : ¬ j < (es.take n).length := by lia
+  simp [dlTbs, List.getElem_append_right (by lia : (es.take n).length ≤ j), hl]
 
 theorem dlTbs_filterMap (es : List (Option ProjTableH)) (n : Nat) (h : es.length ≤ n) :
     (dlTbs es n).filterMap id = es.filterMap id := by
@@ -77,7 +77,7 @@ theorem WRLay_append {base : BitVec 64} {W : WR} {ws new : List (BitVec 64)} (h 
       rw [BitVec.add_assoc]
       congr 1
       simp only [List.length_append]
-      rw [show 8 * (es.length + tl.length) = 8 * es.length + 8 * tl.length by omega]
+      rw [show 8 * (es.length + tl.length) = 8 * es.length + 8 * tl.length by lia]
       exact BitVec.ofNat_add_ofNat _ _
     rw [he] at this
     exact this
@@ -136,7 +136,7 @@ theorem MidOK.dl_out {a : IArgs T InA} {CR : T.V.Env → BitVec 64 → CInfoH �
       ∀ fv ∈ fvs, ConLecheX86.Prove.F7.FireLive m.σ.store fv := by
   obtain ⟨hd0, hd1, hlen, hts, -, -, -, -, -, -, -, -, -, -, -, -, -, hdesc, fvs, hfl, hfe, hlive⟩ := h
   have hk : m.tbs.length ≤ m.cs.length := by
-    rw [hlen, hfull]; simp [BlockShape.k]; omega
+    rw [hlen, hfull]; simp [BlockShape.k]; lia
   refine ⟨fvs, ⟨dlTbs m.tbs m.cs.length, ?_, ?_, ?_, ?_, ?_, hfl, hfe⟩, hlive⟩
   · rw [dlTbs_filterMap _ _ hk]; exact hts
   · rw [hd0, hfull]

@@ -51,6 +51,10 @@ def KeptKRel.withEnv {L2 : Lim2} {V : ConLecheX86.F2.Prove.F7.KView}
   t2m := K.t2m
   rest := K.rest
   cells := K.cells
+  lenW := K.lenW
+  lenRest := K.lenRest
+  lenCells := K.lenCells
+  lenOK := K.lenOK
   krel := K.krel
   lrel := K.lrel
   lbound := K.lbound

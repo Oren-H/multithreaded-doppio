@@ -451,7 +451,7 @@ def pinsFrom (buf : ByteArray) (o : Nat) : List NatOpPinSet :=
     | some x => x :: pinsFrom buf (o + 8 + L)
     | none => []
 termination_by buf.size - o
-decreasing_by have := sliceAt_le h; omega
+decreasing_by have := sliceAt_le h; lia
 
 /-- **THE PIN VIEW** (ghost): the pin list a pin buffer denotes. -/
 def pinsOfBuf (buf : ByteArray) : List NatOpPinSet := pinsFrom buf 0

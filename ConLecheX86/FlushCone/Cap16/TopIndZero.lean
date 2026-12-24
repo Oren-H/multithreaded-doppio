@@ -18,9 +18,9 @@ theorem idx_unique {l : List Nat} (hm : l.Pairwise (· < ·)) {a b v : Nat} (ha 
   obtain ⟨hb1, hb2⟩ := List.getElem?_eq_some_iff.mp hb
   have hp := List.pairwise_iff_getElem.mp hm
   rcases Nat.lt_trichotomy a b with h | h | h
-  · have := hp a b ha1 hb1 h; omega
+  · have := hp a b ha1 hb1 h; lia
   · exact h
-  · have := hp b a hb1 ha1 h; omega
+  · have := hp b a hb1 ha1 h; lia
 
 variable [X86WP.XHost]
 

@@ -72,12 +72,12 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : H
   rw [hentn] at hfit
   have hi64 : i < 2 ^ 64 := by simpa [Node.fits] using hfit
   have he32 : x.a.e < 2 ^ 32 := lt32_of_ent hwf hent
-  have hex3 : s.regs.r12.toBitVec.toNat + 7 < x.x.img.us.length := by omega
+  have hex3 : s.regs.r12.toBitVec.toNat + 7 < x.x.img.us.length := by lia
   have hsl : x.x.lo.toNat + 331776 ≤ x.x.lim.toNat := hq.slack
-  have hT56 : 56 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have hT56 : 56 ≤ t.regs.rsp.toBitVec.toNat := by lia
   have hsp' : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 56 := by
     rw [hsp]; exact toNat_subk (a := 56) hT56
-  obtain ⟨hfR, hfW⟩ := harea.guard (slack := 64) (by omega)
+  obtain ⟨hfR, hfW⟩ := harea.guard (slack := 64) (by lia)
   rw [hT] at hfR hfW
   xnorm_at hfR
   xnorm_at hfW
@@ -86,31 +86,31 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : H
   have hS4 := hsa.state
   have hBw := hsa.arena
   obtain ⟨hyy, hsn, hdsn, hdy⟩ := lp_proj_facts hwf hview
-  have hy32 : y < 2 ^ 32 := by omega
-  have hsn32 : sn < 2 ^ 32 := by omega
-  have hlo64 : x.x.lo.toNat + 64 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have hy32 : y < 2 ^ 32 := by lia
+  have hsn32 : sn < 2 ^ 32 := by lia
+  have hlo64 : x.x.lo.toNat + 64 ≤ s.regs.rsp.toBitVec.toNat := by lia
   have hA8 : StackArea x.x.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have h := harea.below (n := 64) (by omega)
+    have h := harea.below (n := 64) (by lia)
     have e : t.regs.rsp.toBitVec - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 8#64 := by
       rw [hT]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
-      omega
+      lia
     rwa [e] at h
   have hqa0 : QAcc x.x := ⟨hsa0, hta, hea, hha, hwa⟩
-  rw [below8 (T := s.regs.rsp.toBitVec) (by omega)]
+  rw [below8 (T := s.regs.rsp.toBitVec) (by lia)]
   xrun hk
   · xend
     refine sc_give GiveUp.exhausted h14' h15' hdf hkept ?_
     lp_drop hm
-  rw [show s.regs.r12.toBitVec.toNat + 24 / 4 = x.a.e + 6 by omega, hw3']
+  rw [show s.regs.r12.toBitVec.toNat + 24 / 4 = x.a.e + 6 by lia, hw3']
   xcallHe hrec with (⟨x.x, ⟨x.a.n, x.a.r, y⟩⟩ : QArgs T SC0Args) (frame := F1)
-  case hd => omega
+  case hd => lia
   case hmem =>
     rw [pre_eq]
     dsimp only [callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     simp only [QCells, StoreCells2, LimitCell, ConLecheX86.Prove.F9.PinsB.LimitCell, WalkArea]
     rw [memRegion_zero, SepProp.emp_sepConj, ← hS, ← hB]
     xent
-  case hal => show (s.regs.rsp.toBitVec).toNat % 16 = 0; omega
+  case hal => show (s.regs.rsp.toBitVec).toNat % 16 = 0; lia
   case hdf => exact hdf
   case hargs =>
     refine ⟨⟨hS, hB, ⟨⟨?_, ?_, ?_, hn32, hr32, nodes_of_dec hdy, hrv⟩, hnd, hrd, hmemo⟩, hq, ?_⟩, hyy⟩
@@ -118,11 +118,11 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : H
     · exact zext32_toNat hbp hr32
     · exact hi_pack_toNat hsn32 hy32
     · show x.x.lo.toNat + 0 ≤ (s.regs.rsp.toBitVec - 8).toNat
-      have := hA8.1; omega
+      have := hA8.1; lia
   case hacc => exact ⟨hqa0, trivial, hA8⟩
   case hstk =>
     show StackAt 0 (s.regs.rsp.toBitVec - 8)
-    exact hA8.guard (slack := 0) (by have := hA8.1; omega)
+    exact hA8.guard (slack := 0) (by have := hA8.1; lia)
   case hend =>
     intro ra' a' s'' hend hm'
     exact Runs.done (Or.inl (Or.inr ⟨hend.trans h14' h15' hkept, by lp_drop hm'⟩))
@@ -162,7 +162,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : H
           WalkArea]
         rw [hT, hS1', hB1']
         xnormt
-        rw [below8 (T := s.regs.rsp.toBitVec) (by omega)]
+        rw [below8 (T := s.regs.rsp.toBitVec) (by lia)]
         xsep hm
     ·
       rename_i hc
@@ -174,7 +174,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : H
       have hdm := hH.dm_le
       have hcs : cSlack = 331776 := rfl
       have hlodm : x.x.lo.toNat + dm ≤ (s.regs.rsp.toBitVec - 8#64).toNat := by
-        have := hA8.1; rw [toNat_subk (a := 8) (by omega)]; omega
+        have := hA8.1; rw [toNat_subk (a := 8) (by lia)]; lia
       have hd1' : (x1.st.decodeE (BitVec.setWidth 64 (BitVec.setWidth 32 s1.regs.rax.toBitVec)).toNat).isSome := by
         rw [zext32_toNat rfl hr1]; exact hdr1
       have hdsn' : (x1.st.decodeN (BitVec.setWidth 64 (BitVec.setWidth 32 (pack sn y))).toNat).isSome := by
@@ -184,7 +184,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : H
       rw [hS1', hB1'] at hsa1
       rw [hS1'] at hta1
       xcallHe hH.proj with (⟨x1.st, x1.img, x1.tv⟩ : MkArgs2 T) (frame := F4)
-      case hd => omega
+      case hd => lia
       case hmem =>
         rw [memRegion_split_below (n := dm) hlodm]
         simp only [mkProjVC2, mkVC2]
@@ -192,13 +192,13 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : H
         simp only [StoreCells2]
         xnormt
         xent
-      case hal => show (s.regs.rsp.toBitVec).toNat % 16 = 0; omega
+      case hal => show (s.regs.rsp.toBitVec).toNat % 16 = 0; lia
       case hdf => rfl
       case hargs => exact ⟨hq1.img, hq1.tab, hdecl, hdsn', hd1'⟩
       case hacc => exact ⟨hsa1, hta1, trivial⟩
       case hstk =>
         show StackAt dm (s.regs.rsp.toBitVec - 8)
-        exact hA8.guard (slack := dm) (by have := hA8.1; omega)
+        exact hA8.guard (slack := dm) (by have := hA8.1; lia)
       case hend =>
         intro ra' a' s'' hend hm'
         exact Runs.done (Or.inl (Or.inr ⟨lp_mk_give hend h14' h15' hkept, by lp_drop hm'⟩))
@@ -224,7 +224,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : H
             WalkArea]
           rw [hT, hS1', hB1']
           xnormt
-          rw [below8 (T := s.regs.rsp.toBitVec) (by omega), memRegion_split_below (n := dm) hlodm]
+          rw [below8 (T := s.regs.rsp.toBitVec) (by lia), memRegion_split_below (n := dm) hlodm]
           simp only [StoreCells2] at hm
           xsep hm
 

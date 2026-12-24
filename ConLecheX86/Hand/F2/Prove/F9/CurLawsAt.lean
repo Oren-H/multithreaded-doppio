@@ -71,7 +71,7 @@ theorem CurF.step {C : CapView O} {σ σ' : St L2} {g g' : DG O} {r : DeclH} (hl
   refine ⟨curW_next hl.1 hc.1 hg he, ?_⟩
   have hp : C.pt g'.o = C.pt g.o := C.pt_grows _ _ _ _ (growsW_o hg)
   have hb := hl.2
-  have num : ∀ c t v p : Nat, t < p → v < p → (c = 2 ∨ c < p) → max c (max t v) = 2 ∨ max c (max t v) < p := by intro c t v p h1 h2 h3; omega
+  have num : ∀ c t v p : Nat, t < p → v < p → (c = 2 ∨ c < p) → max c (max t v) = 2 ∨ max c (max t v) < p := by intro c t v p h1 h2 h3; lia
   have key : ∀ {t v : Handle}, t ∈ r.hs → v ∈ r.hs → σ'.cur = max σ.cur (max t v) → σ'.cur = 2 ∨ σ'.cur < C.pt g'.o := by
     intro t v ht hv he
     rw [he, hp]

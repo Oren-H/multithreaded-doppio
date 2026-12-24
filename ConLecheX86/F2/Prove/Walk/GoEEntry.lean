@@ -34,7 +34,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_i
     rw [hr13]; apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_setWidth]
     have := x.gen.isLt
-    omega
+    lia
   have hc0 : StOK x t.regs.r14.toBitVec (ConLecheX86.F2.Prove.Walk.GoM.St.init x) := StOK.initE hargs hva
   have hwS : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hsa.1
   have hwB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hsa.2.1
@@ -45,7 +45,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_i
   rw [← hdi] at hdec hv htg hfl hspan hdi32
   have hbpE : t.regs.rbp.toBitVec.toNat = satLbr := hsi1
   have hw1 : s.regs.rdi.toBitVec.toNat < x.img.us.length := by
-    have := units_pos' v; (try simp only [Handle] at hspan); omega
+    have := units_pos' v; (try simp only [Handle] at hspan); lia
   have hsi16 : s.regs.rbp.toBitVec.toNat < 2 ^ 16 := by rw [hsi, hbpE]; decide
   have hk16' : KOK x.vs.length x.k := hk16
   have hbpN : BitVec.ofNat 64 satLbr = s.regs.rbp.toBitVec := by
@@ -78,10 +78,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_i
   rw [hYe]
   have hj16 : slotOf (keyOf x t) < 2 ^ 16 := slotOf_lt _
   have hrR : RdOK s.regs.rsp.toBitVec 8 := by
-    have := hstk.1.sub dd 8 (by omega)
+    have := hstk.1.sub dd 8 (by lia)
     rwa [BitVec.sub_add_cancel, ← hsp'] at this
   have hcx : x.wbase + Y = slotAddr x t :=
-    congrArg (x.wbase + ·) (BitVec.eq_of_toNat_eq (by rw [hY, BitVec.toNat_ofNat]; omega))
+    congrArg (x.wbase + ·) (BitVec.eq_of_toNat_eq (by rw [hY, BitVec.toNat_ofNat]; lia))
   xrun hk
   ·
     xcut .miss
@@ -99,24 +99,24 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_i
     rename_i hke hge
     try rw [hlo13] at hge
     have hkw : wKey x.ws (slotOf (keyOf x t)) = keyOf x t := by
-      unfold wKey; rw [show 2 * slotOf (keyOf x t) = Y.toNat / 8 by omega]; exact hke
+      unfold wKey; rw [show 2 * slotOf (keyOf x t) = Y.toNat / 8 by lia]; exact hke
     have hgw : wGen x.ws (slotOf (keyOf x t)) = x.gen := by
       have hY8 : (Y + 8#64).toNat = Y.toNat + 8 := by
-        have := Y.isLt; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+        have := Y.isLt; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
       unfold wGen
       first
-      | (rw [show 2 * slotOf (keyOf x t) + 1 = (Y.toNat + 8) / 8 by omega]
-         rw [show (Y.toNat + 8) % 8 = 0 by omega, Nat.mul_zero, BitVec.ushiftRight_zero] at hge
+      | (rw [show 2 * slotOf (keyOf x t) + 1 = (Y.toNat + 8) / 8 by lia]
+         rw [show (Y.toNat + 8) % 8 = 0 by lia, Nat.mul_zero, BitVec.ushiftRight_zero] at hge
          exact hge)
-      | (rw [show 2 * slotOf (keyOf x t) + 1 = (Y + 8#64).toNat / 8 by omega]; exact hge)
+      | (rw [show 2 * slotOf (keyOf x t) + 1 = (Y + 8#64).toNat / 8 by lia]; exact hge)
     have hst := memo_hit_stable (hmi2) (hdi ▸ hdec) (fun h => (hrest.2 h).1) (hdi ▸ hdi32) (hsi ▸ hsi16) hk16' hkw hgw
     have hres : (BitVec.setWidth 64 (BitVec.setWidth 32
         (x.ws.getD ((Y.toNat + 12) / 8) 0#64 >>> (8 * ((Y.toNat + 12) % 8))))).toNat =
         (wRes x.ws (slotOf (keyOf x t))).toNat := by
-      rw [show (Y.toNat + 12) / 8 = 2 * slotOf (keyOf x t) + 1 by omega, show (Y.toNat + 12) % 8 = 4 by omega]
+      rw [show (Y.toNat + 12) / 8 = 2 * slotOf (keyOf x t) + 1 by lia, show (Y.toNat + 12) % 8 = 4 by lia]
       unfold wRes
       simp only [BitVec.toNat_setWidth, Nat.reduceMul]
-      omega
+      lia
     xend
     refine GoM.go_ret (dm := dm) (v := ra.toBitVec) hdd (ConLecheX86.F2.Prove.Walk.GoM.St.init x) ?_ hdf hsaved hkept ?_ hc0 ?_
     · show s.regs.rsp.toBitVec + 8#64 = _

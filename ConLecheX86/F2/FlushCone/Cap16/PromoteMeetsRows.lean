@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.FlushCone.Cap16.PromoteMeets648
 import ConLecheX86.F2.FlushCone.Cap16.PartCode648PlacedC16
 import ConLecheX86.F2.FlushCone.Cap16.PromoteGoBignat
@@ -65,7 +65,7 @@ open ConLecheX86.F2.Prove.Cap16.Top (FromGen)
 open ConLecheX86.F2.Prove.Cap16.GoTable (LoopCuts)
 
 theorem capPromote_whole_648_c16_of_rows (V : Tables2) (Ls : Nat → LoopCuts V) {ro : Program} [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ro]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
     (hP : PayloadLaw V) (hmk : Makers V) (hrows : Rows V Ls)
     (hVA : ConLecheX86.F2.Prove.Cap16.Top.Units.AboveLaw V) :
     Callees V ∧ FromGen V := by
@@ -74,7 +74,7 @@ theorem capPromote_whole_648_c16_of_rows (V : Tables2) (Ls : Nat → LoopCuts V)
   exact capPromote_whole_648 V Ls hk hkg hkk hkl hkp hkr hkf hkfi hP hmk hrows hVA
 
 theorem capPromote_whole_648_c16_rows (V : Tables2) {ro : Program} [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ro]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
     (hP : PayloadLaw V) (hmk : Makers V)
     (htstr : ∀ n, KidB V n → ∀ x R ra t, GoRegion V (goLoops V) n x R ra t (.arm 28))
     (hVA : ConLecheX86.F2.Prove.Cap16.Top.Units.AboveLaw V) :

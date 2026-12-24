@@ -159,8 +159,8 @@ theorem kDeclKeep_rDefnV (s : MS) (v : H) : KDeclKeep (rDefnV s v) := by
 
 theorem kDeclKeep_rDefnX (hC : FnsKeep P.C) (s : MS) (x : H) : KDeclKeep (rDefnXF2 P s x) := by
   unfold rDefnXF2; dsimp only
-  have hc : KDeclKeep (constValHF2 P.fe s.t >>= fun v => rDefnV s v) :=
-    kDeclKeep_bind (ConLecheX86.Prove.F11.KnotKeepM3c.kDeclKeep_constValHF2 P.fe ConLecheX86.Prove.F11.KnotKeepPropPW.kDeclKeep_instLevelParamsHF2 s.t) (fun _ => kDeclKeep_rDefnV s _)
+  have hc : KDeclKeep (asks (constValHF2 P.fe s.t) >>= fun v => rDefnV s v) :=
+    kDeclKeep_bind (kDeclKeep_asks (ConLecheX86.Prove.F11.KnotKeepM3c.kDeclKeep_constValHF2 P.fe ConLecheX86.Prove.F11.KnotKeepPropPW.kDeclKeep_instLevelParamsHF2 s.t)) (fun _ => kDeclKeep_rDefnV s _)
   refine kDeclKeep_bind (kDeclKeep_hasLPM _) (fun _ => ?_)
   refine kDeclKeep_bind (kDeclKeep_lbrM _) (fun _ => ?_)
   exact kDeclKeep_ite (kDeclKeep_bind (hC.askRaw _) (fun _ => kDeclKeep_ite (kDeclKeep_pure _) hc)) hc
@@ -491,7 +491,7 @@ theorem kDeclKeep_rOld (hK : KnotKeeps P.k) (s : MS) : KDeclKeep (rOldF2 P s) :=
   refine kDeclKeep_bind (ConLecheX86.Prove.F11.KnotKeepM3cMk.kDeclKeep_reduceNatHMkF2 hK _ _ _) (fun o => ?_)
   split
   · exact kDeclKeep_bind kDeclKeep_takeM fun _ => kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_isLitH _)) (fun _ => kDeclKeep_ite (kDeclKeep_pure _) (kDeclKeep_pure _))
-  · refine kDeclKeep_bind (ConLecheX86.Prove.F11.KnotKeepM3c.kDeclKeep_unfoldDefinitionHF2 _ ConLecheX86.Prove.F11.KnotKeepPropPW.kDeclKeep_instLevelParamsHF2 _) (fun o => ?_)
+  · refine kDeclKeep_bind (kDeclKeep_asks (ConLecheX86.Prove.F11.KnotKeepM3c.kDeclKeep_unfoldDefinitionHF2 _ ConLecheX86.Prove.F11.KnotKeepPropPW.kDeclKeep_instLevelParamsHF2 _)) (fun o => ?_)
     split
     · exact kDeclKeep_bind kDeclKeep_takeM fun _ => kDeclKeep_pure _
     · exact kDeclKeep_bind kDeclKeep_takeM fun _ => kDeclKeep_pure _
@@ -699,7 +699,7 @@ theorem kDeclKeep_whnfCoreStepW (d : Nat) (cheap : Bool) (h e : H) : KDeclKeep (
     refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_Red_isStuckHead _)) (fun _ => ?_)
     refine kDeclKeep_ite (ConLecheX86.Prove.F11.KnotKeepWhnfCore.kDeclKeep_whnfStuckHF2 hK _ _ _ _ _) ?_
     refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_Red_appArgsArr _)) (fun _ => ?_)
-    exact kDeclKeep_bind (hK.whnfCore _ _ _) (fun _ => ConLecheX86.Prove.F11.KnotKeepWhnfCore.kDeclKeep_whnfAppHF2 hK _ _ _ _ _ _)
+    exact kDeclKeep_bind (hK.whnfCore _ _ _) (fun _ => ConLecheX86.Prove.F11.KnotKeepWhnfCore.kDeclKeep_whnfAppHF2 hK _ _ _ _ _ _ _)
   | proj sn i pe =>
     refine kDeclKeep_bind (kDeclKeep_ite (kDeclKeep_pure _) (kDeclKeep_wmProjH Lm (P := wmPm C fe eager K d) hC hK _ _ _)) (fun o => ?_)
     split
@@ -709,7 +709,7 @@ theorem kDeclKeep_whnfCoreStepW (d : Nat) (cheap : Bool) (h e : H) : KDeclKeep (
           | none => pure (.done e)) :=
         fun c => kDeclKeep_bind (ConLecheX86.Prove.F11.KnotKeepM3a.kDeclKeep_reduceProjCoreHF2 _ _ _ _) (fun o => by split <;> exact kDeclKeep_pure _)
       exact kDeclKeep_ite (kDeclKeep_bind (hK.whnfCore _ _ _) hc) (kDeclKeep_bind (hK.whnf _ _) hc)
-  | letE _ _ _ => exact kDeclKeep_bind (ConLecheX86.Prove.F11.KnotKeepM3c.kDeclKeep_Red_inst1F2 _ _ _) (fun _ => kDeclKeep_pure _)
+  | letE _ _ _ => exact kDeclKeep_bind (kDeclKeep_asks (ConLecheX86.Prove.F11.KnotKeepM3c.kDeclKeep_Red_inst1F2 _ _ _)) (fun _ => kDeclKeep_pure _)
   | bvar _ => exact kDeclKeep_throw _
   | _ => exact kDeclKeep_pure _
 

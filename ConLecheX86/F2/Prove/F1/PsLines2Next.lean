@@ -17,11 +17,6 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1 ConLecheX86.Prove.F1.PsLines
 
 variable {V : Tables2} {W : RestView} [XHost] {LG : LGT}
 
-/-- The keys at the entry's limit 0 are clean. -/
-theorem clean_of_bare {p : PState} {m : IdImg} {g : Rd} (h : RdSt LG p m g) (h0 : g.lim = 0#64) : RdClean g := by
-  obtain ⟨e1, e2, e3⟩ := h.bare h0
-  exact ⟨⟨_, e1.trans (set0 4095 _ _)⟩, ⟨_, e2.trans (set0 1023 _ _)⟩, ⟨_, e3.trans (set0 1023 _ _)⟩, h.num.lv, h.nam.lv, h.lst.lv, ⟨h.num.lm, h.lst.lm⟩⟩
-
 set_option maxHeartbeats 1000000 in
 /-- **The loop's head**: line `k`'s first bytes choose the path; behind the last line the tables are emptied, when they were used. -/
 theorem r_next {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp)
@@ -40,14 +35,14 @@ theorem r_next {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat) (x : Ls
   rw [hsp] at hsr hsw
   rcases Nat.lt_or_ge j x.ls.length with hj | hj
   · have hne : s.regs.rbx.toBitVec ≠ x.base + BitVec.ofNat 64 (enc x.ls).length := by
-      rw [hbx]; intro h; have := (cursor_eq_iff hLA hjl x.base).1 h; omega
-    have hin := in_bytes hLA hj (Nat.zero_le _) (show 8 ≤ 64 by omega)
+      rw [hbx]; intro h; have := (cursor_eq_iff hLA hjl x.base).1 h; lia
+    have hin := in_bytes hLA hj (Nat.zero_le _) (show 8 ≤ 64 by lia)
     have r0 := rd_at (Q := LoopMem dc x R ra t q g s.regs.rsp.toBitVec) (addr := s.regs.rbx.toBitVec)
-      (off x.ls j) .W64 (by simp only [LoopMem]; xent) (by simp only [Width.bytes]; omega) hbx
+      (off x.ls j) .W64 (by simp only [LoopMem]; xent) (by simp only [Width.bytes]; lia) hbx
     have hrd : X86WP.RdOK s.regs.rbx.toBitVec 8 :=
-      X86WP.RdOK.within hrL (by rw [hbx, off_toNat (by have := hLA.2.2.2; omega)]; omega)
+      X86WP.RdOK.within hrL (by rw [hbx, off_toNat (by have := hLA.2.2.2; lia)]; lia)
     have hw8 : (List.take 8 (List.drop (off x.ls j) x.L)).length = 8 := by
-      simp only [List.length_take, List.length_drop]; omega
+      simp only [List.length_take, List.length_drop]; lia
     have hD8 : (D x j).take 8 = bytesU (List.take 8 (List.drop (off x.ls j) x.L)) := by
       simp only [D, bytesU_take]
     have hD4 : (D x j).take 4 = bytesU ((List.take 8 (List.drop (off x.ls j) x.L)).take 4) := by
@@ -62,7 +57,7 @@ theorem r_next {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat) (x : Ls
         rw [hD8]
         exact wob_eq (w := .W64) hw8 (by decide) (by rw [hc]; decide)
       · exact hm
-      · omega
+      · lia
     ·
       rename_i hc
       xcut (.lam j p q g)
@@ -71,7 +66,7 @@ theorem r_next {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat) (x : Ls
         exact wob_eq (w := .W32) (by simp only [List.length_take, hw8]; decide) (by decide)
           (by rw [← wob_low32 hw8, hc]; decide)
       · exact hm
-      · omega
+      · lia
     ·
       rename_i hc
       xcut (.pi j p q g)
@@ -79,7 +74,7 @@ theorem r_next {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat) (x : Ls
         rw [hD8]
         exact wob_eq (w := .W64) hw8 (by decide) (by rw [hc]; decide)
       · exact hm
-      · omega
+      · lia
     ·
       rename_i hc
       xcut (.nm j p q g)
@@ -88,7 +83,7 @@ theorem r_next {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat) (x : Ls
         exact wob_eq (w := .W32) (by simp only [List.length_take, hw8]; decide) (by decide)
           (by rw [← wob_low32 hw8, hc]; decide)
       · exact hm
-      · omega
+      · lia
     ·
       rename_i hc
       xcut (.cst j p q g)
@@ -96,34 +91,23 @@ theorem r_next {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat) (x : Ls
         rw [hD8]
         exact wob_eq (w := .W64) hw8 (by decide) (by rw [hc]; decide)
       · exact hm
-      · omega
+      · lia
     ·
       xcut (.gen j p q g)
       · exact ⟨hL.norm, hj⟩
       · exact hm
-      · omega
-  · have hjl' : j = x.ls.length := by omega
+      · lia
+  · have hjl' : j = x.ls.length := by lia
     have heq : s.regs.rbx.toBitVec = x.base + BitVec.ofNat 64 (enc x.ls).length := by
       rw [hbx, (cursor_eq_iff hLA hjl x.base).2 hjl']
-    simp only [LoopMem, RdCells]
-    rw [← h14, ← h15]
+    simp only [LoopMem]
     clear h11 hP
-    xrun hk stops ["ps_lines__wipe"]
-    · xcut (.wipe .num 0 p q g g.kn)
-      · refine ⟨hsp, h14, h15, hdf, hkept, by rw [hjl', List.take_length] at hlm; exact hlm, hok, hacc, hgr, hkp, hidk, hstk0, hdc,
-          hst.num.lv, hst.nam.lv, hst.lst.lv, ⟨hst.num.lm, hst.lst.lm⟩, rfl, by decide, hst.num.lk, ⟨rfl, hst.nam.lk, hst.lst.lk⟩, rfl, rfl⟩
-      · simp only [LoopMem, RdCells]
-        rw [← h14, ← h15]
-        exact hm
-      · show 150 * 2 + (512 - 0) < _
-        omega
-    ·
-      rename_i h0
-      xend
-      refine ps_ret2 (r := s.regs.rsp.toBitVec) hdc p q g (clean_of_bare hst h0) hsp rfl hdf ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept
-        ⟨by rw [hjl', List.take_length] at hlm; exact hlm, hok, hacc, hgr, hkp, hidk⟩ ?_
-      simp only [LoopMem, RdCells]
-      rw [← h14, ← h15]
+    xrun hk
+    xcut (.done j p q g)
+    · exact ⟨hL.1, hbx, fun h => absurd h (by lia)⟩
+    · simp only [LoopMem]
       exact hm
+    · show 0 < _
+      lia
 
 end ConLecheX86.F2.Prove.F1.PsLines2

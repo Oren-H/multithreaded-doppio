@@ -110,49 +110,49 @@ theorem var_lt {a l : Handle} {k : Nat} {st : Store} {ps : PinSt} (h : k < ps.pa
 
 theorem var_gt {a l : Handle} {k : Nat} {st : Store} {ps : PinSt} (h : ps.parsed.size < k) :
     pnVariantF2 a l k st ps = .ok (none, st, ps) := by
-  unfold pnVariantF2; rw [dite_eq_right (by omega), ite_eq_right (by omega)]
+  unfold pnVariantF2; rw [dite_eq_right (by lia), ite_eq_right (by lia)]
 
 theorem var_none {a l : Handle} {k : Nat} {st : Store} {ps : PinSt} (h : k = ps.parsed.size)
     (hs : sliceAt ps.buf ps.next = none) : pnVariantF2 a l k st ps = .ok (none, st, ps) := by
-  unfold pnVariantF2; rw [dite_eq_right (by omega), ite_eq_left h, hs]
+  unfold pnVariantF2; rw [dite_eq_right (by lia), ite_eq_left h, hs]
 
 theorem var_some {a l : Handle} {k L : Nat} {st st' : Store} {ps : PinSt} {d : PDump} {q : PinSetH}
     (h : k = ps.parsed.size) (hs : sliceAt ps.buf ps.next = some L) (h8 : ps.parsed.size < 8)
     (hd : scanDump ps.buf (ps.next + 8) L = some d) (hq : setHMkF2 a l d st = some (q, st')) :
     pnVariantF2 a l k st ps = .ok (some q, st', ⟨ps.buf, ps.next + 8 + L, ps.parsed.push q⟩) := by
-  unfold pnVariantF2; rw [dite_eq_right (by omega), ite_eq_left h, hs]
-  have h8' : ¬ (8 ≤ ps.parsed.size) := by omega
+  unfold pnVariantF2; rw [dite_eq_right (by lia), ite_eq_left h, hs]
+  have h8' : ¬ (8 ≤ ps.parsed.size) := by lia
   simp only [maxVariants, h8', ite_false, hd, hq]
 
 /-! ## PNBUF during the copy -/
 
 theorem dx_length (x : VarArgs) (h : x.ps.next + 8 + Lx x ≤ x.ps.buf.size) : (Dx x).length = Lx x := by
-  simp only [Dx, List.length_take, List.length_drop, bitsOf_length]; omega
+  simp only [Dx, List.length_take, List.length_drop, bitsOf_length]; lia
 
 theorem buf_length (x : VarArgs) (j : Nat) (hj : j ≤ Lx x) (h : x.ps.next + 8 + Lx x ≤ x.ps.buf.size)
     (hp : j ≤ x.pb.length) : (Buf x j).length = x.pb.length := by
-  simp only [Buf, List.length_append, List.length_take, List.length_drop, dx_length x h]; omega
+  simp only [Buf, List.length_append, List.length_take, List.length_drop, dx_length x h]; lia
 
 theorem dx_window (x : VarArgs) (j n : Nat) (hj : j + n ≤ Lx x) :
     ((bitsOf x.ps.buf).drop (x.ps.next + 8 + j)).take n = ((Dx x).drop j).take n := by
   simp only [Dx, List.drop_take, List.take_take, List.drop_drop]
-  rw [Nat.min_eq_left (by omega)]
+  rw [Nat.min_eq_left (by lia)]
 
 theorem buf_step (x : VarArgs) (j n : Nat) (hj : j + n ≤ Lx x) (h : x.ps.next + 8 + Lx x ≤ x.ps.buf.size) :
     replaceWindow (Buf x j) j n (((bitsOf x.ps.buf).drop (x.ps.next + 8 + j)).take n) = Buf x (j + n) := by
   have hD := dx_length x h
-  have htj : ((Dx x).take j).length = j := by rw [List.length_take]; omega
+  have htj : ((Dx x).take j).length = j := by rw [List.length_take]; lia
   rw [dx_window x j n hj]
   simp only [replaceWindow, Buf]
-  have hdn : ((Dx x).take j).drop (j + n) = [] := List.drop_eq_nil_of_le (by rw [htj]; omega)
-  rw [List.take_append_of_le_length (by omega), List.take_take, Nat.min_self,
-    List.drop_append, htj, hdn, List.nil_append, List.drop_drop, show j + n - j = n by omega, List.take_add,
+  have hdn : ((Dx x).take j).drop (j + n) = [] := List.drop_eq_nil_of_le (by rw [htj]; lia)
+  rw [List.take_append_of_le_length (by lia), List.take_take, Nat.min_self,
+    List.drop_append, htj, hdn, List.nil_append, List.drop_drop, show j + n - j = n by lia, List.take_add,
     List.append_assoc]
 
 theorem buf_w (x : VarArgs) (i : Nat) (hi : i + 8 ≤ Lx x) (h : x.ps.next + 8 + Lx x ≤ x.ps.buf.size) :
     replaceWindow (Buf x i) i 8 (bytesW .W64 (wordOfBytes .W64
       (((bitsOf x.ps.buf).drop (x.ps.next + 8 + i)).take 8))) = Buf x (i + 8) := by
-  rw [ConLecheX86.Prove.PinsC16.Variant.bytesW_wob64 _ (by rw [List.length_take, List.length_drop, bitsOf_length]; omega), buf_step x _ _ hi h]
+  rw [ConLecheX86.Prove.PinsC16.Variant.bytesW_wob64 _ (by rw [List.length_take, List.length_drop, bitsOf_length]; lia), buf_step x _ _ hi h]
 
 theorem buf_w4 (x : VarArgs) (i : Nat) (hi : i + 32 ≤ Lx x) (h : x.ps.next + 8 + Lx x ≤ x.ps.buf.size) :
     replaceWindow (replaceWindow (replaceWindow (replaceWindow (Buf x i)
@@ -160,8 +160,8 @@ theorem buf_w4 (x : VarArgs) (i : Nat) (hi : i + 32 ≤ Lx x) (h : x.ps.next + 8
       (i + 8) 8 (bytesW .W64 (wordOfBytes .W64 (((bitsOf x.ps.buf).drop (x.ps.next + 8 + (i + 8))).take 8))))
       (i + 16) 8 (bytesW .W64 (wordOfBytes .W64 (((bitsOf x.ps.buf).drop (x.ps.next + 8 + (i + 16))).take 8))))
       (i + 24) 8 (bytesW .W64 (wordOfBytes .W64 (((bitsOf x.ps.buf).drop (x.ps.next + 8 + (i + 24))).take 8))) = Buf x (i + 32) := by
-  rw [buf_w x i (by omega) h, buf_w x (i + 8) (by omega) h, show i + 8 + 8 = i + 16 by omega, buf_w x (i + 16) (by omega) h,
-    show i + 16 + 8 = i + 24 by omega, buf_w x (i + 24) (by omega) h]
+  rw [buf_w x i (by lia) h, buf_w x (i + 8) (by lia) h, show i + 8 + 8 = i + 16 by lia, buf_w x (i + 16) (by lia) h,
+    show i + 16 + 8 = i + 24 by lia, buf_w x (i + 24) (by lia) h]
 
 /-- The words' part of the list: its length less the last five bits. -/
 theorem and32 {L : Nat} (hL : L < 2 ^ 64) : BitVec.ofNat 64 L &&& 18446744073709551584#64 = BitVec.ofNat 64 (32 * (L / 32)) := by
@@ -176,20 +176,20 @@ theorem and32 {L : Nat} (hL : L < 2 ^ 64) : BitVec.ofNat 64 L &&& 18446744073709
   have h2 : (32 * (L / 32)).testBit j = (decide (5 ≤ j) && L.testBit j) := by
     rw [show 32 * (L / 32) = 2 ^ 5 * (L / 2 ^ 5) by rfl, Nat.testBit_two_pow_mul, Nat.testBit_div_two_pow]
     by_cases h : 5 ≤ j
-    · rw [show j - 5 + 5 = j by omega]
+    · rw [show j - 5 + 5 = j by lia]
     · simp [h]
   rw [h2]
   by_cases h : j < 5
-  · simp [h, hj, show ¬ 5 ≤ j by omega]
-  · simp [h, hj, show 5 ≤ j by omega]
+  · simp [h, hj, show ¬ 5 ≤ j by lia]
+  · simp [h, hj, show 5 ≤ j by lia]
 
 theorem words_toNat {L : Nat} (hL : L < 2 ^ 64) : (BitVec.ofNat 64 (32 * (L / 32))).toNat = 32 * (L / 32) := by
-  rw [BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_ofNat]; lia
 
 theorem buf_b (x : VarArgs) (i : Nat) (hi : i + 1 ≤ Lx x) (h : x.ps.next + 8 + Lx x ≤ x.ps.buf.size) :
     replaceWindow (Buf x i) i 1 (bytesW .W8 (wordOfBytes .W8
       (((bitsOf x.ps.buf).drop (x.ps.next + 8 + i)).take 1))) = Buf x (i + 1) := by
-  rw [ConLecheX86.Prove.PinsC16.Variant.bytesW_wob8 _ _ (by rw [bitsOf_length]; omega), buf_step x _ _ hi h]
+  rw [ConLecheX86.Prove.PinsC16.Variant.bytesW_wob8 _ _ (by rw [bitsOf_length]; lia), buf_step x _ _ hi h]
 
 /-! ## Records and the dump's bytes -/
 
@@ -246,7 +246,7 @@ theorem var_ret {dD : Nat} (hd : dD + 48 < 2 ^ 64) {x : VarArgs} {R : SepProp} {
       (PostCells x t.regs.r14.toBitVec t.regs.r15.toBitVec ps' recs' pb' w' g' ∗ R)) :
     pnVariantEC.Outcome (48 + dD) x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   refine Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _)
     (sepConj_mono_right (sepConj_mono_left ?_))) hm
   intro h hh
@@ -402,12 +402,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.PinsC16.Variant.co
   xrun hk
   case ht.hf.h.h.h.h.h.h.h.h.h.hf.h.hf.h.h =>
     have heq : s.regs.rdi.toBitVec = BitVec.ofNat 64 x.ps.parsed.size := by assumption
-    have hkN : x.k = x.ps.parsed.size := by rw [← hdi, heq, ConLecheX86.Prove.PinsC16.Variant.toNat_ofNat_lt (by omega)]
+    have hkN : x.k = x.ps.parsed.size := by rw [← hdi, heq, ConLecheX86.Prove.PinsC16.Variant.toNat_ofNat_lt (by lia)]
     have hb4 : BitVec.ult (BitVec.ofNat 64 x.ps.buf.size - BitVec.ofNat 64 x.ps.next) 8#64 = false := by
       assumption
     have hn8 : x.ps.next + 8 ≤ x.ps.buf.size := by
-      have := ConLecheX86.Prove.PinsC16.Variant.ult_sub_false (by omega) hnx (by decide) hb4
-      omega
+      have := ConLecheX86.Prove.PinsC16.Variant.ult_sub_false (by lia) hnx (by decide) hb4
+      lia
     have hL := ConLecheX86.Prove.PinsC16.Variant.u64le_lt x.ps.buf x.ps.next hn8
     xrun hk
     ·
@@ -420,10 +420,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.PinsC16.Variant.co
       exact var_end (Or.inr (Or.inr rfl)) h14 h15 hdf hkept hm
     ·
       have h8 : s.regs.rdi.toBitVec.ult 8#64 = true := by assumption
-      have hk8 : x.k < 8 := by have := ConLecheX86.Prove.PinsC16.Variant.ult_true (by decide) h8; omega
+      have hk8 : x.k < 8 := by have := ConLecheX86.Prove.PinsC16.Variant.ult_true (by decide) h8; lia
       have hf : BitVec.ult (BitVec.ofNat 64 x.ps.buf.size - BitVec.ofNat 64 x.ps.next - 8#64)
           (BitVec.ofNat 64 (u64le x.ps.buf x.ps.next)) = false := by assumption
-      have hfit := ConLecheX86.Prove.PinsC16.Variant.fit_of (by omega) hn8 hL hf
+      have hfit := ConLecheX86.Prove.PinsC16.Variant.fit_of (by lia) hn8 hL hf
       have hm4 : (4194288#64).ult (BitVec.ofNat 64 (u64le x.ps.buf x.ps.next)) = false := by assumption
       have hmax := ConLecheX86.Prove.PinsC16.Variant.ult_const_false (by decide) hm4
       rw [ConLecheX86.Prove.PinsC16.Variant.toNat_ofNat_lt hL] at hmax
@@ -444,12 +444,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.PinsC16.Variant.co
         xnormt
         xsep hm
       · show u64le x.ps.buf x.ps.next - 0 + 2 < _
-        omega
+        lia
     ·
       xend
       have hf : BitVec.ult (BitVec.ofNat 64 x.ps.buf.size - BitVec.ofNat 64 x.ps.next - 8#64)
           (BitVec.ofNat 64 (u64le x.ps.buf x.ps.next)) = true := by assumption
-      have hnf := ConLecheX86.Prove.PinsC16.Variant.nofit_of (by omega) hn8 hL hf
+      have hnf := ConLecheX86.Prove.PinsC16.Variant.nofit_of (by lia) hn8 hL hf
       refine var_ret hdD (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept
         (post_same (var_none hkN (ConLecheX86.Prove.PinsC16.Variant.slice_long hn8 hnf)) rfl hA hwacc') ?_
       show m ⊨ _
@@ -459,10 +459,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.PinsC16.Variant.co
       xsep hm
     ·
       have h8 : s.regs.rdi.toBitVec.ult 8#64 = true := by assumption
-      have hk8 : x.k < 8 := by have := ConLecheX86.Prove.PinsC16.Variant.ult_true (by decide) h8; omega
+      have hk8 : x.k < 8 := by have := ConLecheX86.Prove.PinsC16.Variant.ult_true (by decide) h8; lia
       have hf : BitVec.ult (BitVec.ofNat 64 x.ps.buf.size - BitVec.ofNat 64 x.ps.next - 8#64)
           (BitVec.ofNat 64 (u64le x.ps.buf x.ps.next)) = false := by assumption
-      have hfit := ConLecheX86.Prove.PinsC16.Variant.fit_of (by omega) hn8 hL hf
+      have hfit := ConLecheX86.Prove.PinsC16.Variant.fit_of (by lia) hn8 hL hf
       have hm4 : (4194288#64).ult (BitVec.ofNat 64 (u64le x.ps.buf x.ps.next)) = false := by assumption
       have hmax := ConLecheX86.Prove.PinsC16.Variant.ult_const_false (by decide) hm4
       rw [ConLecheX86.Prove.PinsC16.Variant.toNat_ofNat_lt hL] at hmax
@@ -484,10 +484,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.PinsC16.Variant.co
         xsep hm
     ·
       have h8 : s.regs.rdi.toBitVec.ult 8#64 = true := by assumption
-      have hk8 : x.k < 8 := by have := ConLecheX86.Prove.PinsC16.Variant.ult_true (by decide) h8; omega
+      have hk8 : x.k < 8 := by have := ConLecheX86.Prove.PinsC16.Variant.ult_true (by decide) h8; lia
       have hf : BitVec.ult (BitVec.ofNat 64 x.ps.buf.size - BitVec.ofNat 64 x.ps.next - 8#64)
           (BitVec.ofNat 64 (u64le x.ps.buf x.ps.next)) = false := by assumption
-      have hfit := ConLecheX86.Prove.PinsC16.Variant.fit_of (by omega) hn8 hL hf
+      have hfit := ConLecheX86.Prove.PinsC16.Variant.fit_of (by lia) hn8 hL hf
       have hm4 : (4194288#64).ult (BitVec.ofNat 64 (u64le x.ps.buf x.ps.next)) = false := by assumption
       have hmax := ConLecheX86.Prove.PinsC16.Variant.ult_const_false (by decide) hm4
       rw [ConLecheX86.Prove.PinsC16.Variant.toNat_ofNat_lt hL] at hmax
@@ -510,15 +510,15 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.PinsC16.Variant.co
         xnormt
         xsep hm
       · show u64le x.ps.buf x.ps.next - 0 + 1 < _
-        omega
+        lia
   ·
     have hlt : s.regs.rdi.toBitVec.ult (BitVec.ofNat 64 x.ps.parsed.size) = true := by assumption
-    have hkN : x.k < x.ps.parsed.size := by have := ConLecheX86.Prove.PinsC16.Variant.ult_true (by omega) hlt; omega
+    have hkN : x.k < x.ps.parsed.size := by have := ConLecheX86.Prove.PinsC16.Variant.ult_true (by lia) hlt; lia
     xend
     refine var_ret hdD (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept
       (post_same (var_lt hkN) ?_ hA hwacc') ?_
     · show x.W + s.regs.rdi.toBitVec <<< 11 = x.W + BitVec.ofNat 64 (2048 * x.k)
-      rw [ConLecheX86.Prove.PinsC16.Variant.shl11 hdi (by omega)]
+      rw [ConLecheX86.Prove.PinsC16.Variant.shl11 hdi (by lia)]
     · show m ⊨ _
       rw [ConLecheX86.Prove.PinsC16.Variant.grant_split _ _ hdD, ← hsp, ← h14, ← h15]
       simp only [PostCells, PinWords, ConLecheX86.Prove.PinsC16.Variant.dumpCells_eq]
@@ -528,11 +528,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.PinsC16.Variant.co
     have hge : s.regs.rdi.toBitVec.ult (BitVec.ofNat 64 x.ps.parsed.size) = false := by assumption
     have hne : (s.regs.rdi.toBitVec == BitVec.ofNat 64 x.ps.parsed.size) = false := by assumption
     have hgt : x.ps.parsed.size < x.k := by
-      have h1 := ConLecheX86.Prove.PinsC16.Variant.ult_false (by omega) hge
+      have h1 := ConLecheX86.Prove.PinsC16.Variant.ult_false (by lia) hge
       have h2 : s.regs.rdi.toBitVec ≠ BitVec.ofNat 64 x.ps.parsed.size := by simpa using hne
       have h3 : s.regs.rdi.toBitVec.toNat ≠ x.ps.parsed.size := fun h =>
-        h2 (BitVec.eq_of_toNat_eq (by rw [h, ConLecheX86.Prove.PinsC16.Variant.toNat_ofNat_lt (by omega)]))
-      omega
+        h2 (BitVec.eq_of_toNat_eq (by rw [h, ConLecheX86.Prove.PinsC16.Variant.toNat_ofNat_lt (by lia)]))
+      lia
     xend
     refine var_ret hdD (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept
       (post_same (var_gt hgt) rfl hA hwacc') ?_
@@ -543,17 +543,17 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.PinsC16.Variant.co
     xsep hm
   all_goals
     have heq : s.regs.rdi.toBitVec = BitVec.ofNat 64 x.ps.parsed.size := by assumption
-    have hkN : x.k = x.ps.parsed.size := by rw [← hdi, heq, ConLecheX86.Prove.PinsC16.Variant.toNat_ofNat_lt (by omega)]
+    have hkN : x.k = x.ps.parsed.size := by rw [← hdi, heq, ConLecheX86.Prove.PinsC16.Variant.toNat_ofNat_lt (by lia)]
     have hshort : x.ps.buf.size < x.ps.next + 8 := by
       first
       | (have hc : (BitVec.ofNat 64 x.ps.buf.size).ult (BitVec.ofNat 64 x.ps.next) = true := by assumption
-         have := ConLecheX86.Prove.PinsC16.Variant.ult_true (by omega) hc
-         rw [ConLecheX86.Prove.PinsC16.Variant.toNat_ofNat_lt (by omega)] at this
-         omega)
+         have := ConLecheX86.Prove.PinsC16.Variant.ult_true (by lia) hc
+         rw [ConLecheX86.Prove.PinsC16.Variant.toNat_ofNat_lt (by lia)] at this
+         lia)
       | (have hc : BitVec.ult (BitVec.ofNat 64 x.ps.buf.size - BitVec.ofNat 64 x.ps.next) 8#64 = true := by
            assumption
-         have := ConLecheX86.Prove.PinsC16.Variant.ult_sub_true (by omega) hnx (by decide) hc
-         omega)
+         have := ConLecheX86.Prove.PinsC16.Variant.ult_sub_true (by lia) hnx (by decide) hc
+         lia)
     xend
     refine var_ret hdD (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept
       (post_same (var_none hkN (ConLecheX86.Prove.PinsC16.Variant.slice_short hshort)) rfl hA hwacc') ?_
@@ -585,7 +585,7 @@ theorem cp_len {L : List (BitVec 8)} {off N : Nat} {v : BitVec 64} (hL : L.lengt
     (replaceWindow L off 8 (bytesW .W64 v)).length = N := by
   rw [X86WP.Heap.length_replaceWindow, X86WP.Heap.bytesW_length]
   show min off L.length + 8 + (L.length - (off + 8)) = N
-  omega
+  lia
 
 /-- The copy's memory: the list, the place it goes to, the rest. -/
 theorem stk_data (dD : Nat) (x : VarArgs) (R : SepProp) (ra : Int64) (t : MachineData) (c S B : BitVec 64) (pb : List (BitVec 8)) :
@@ -615,39 +615,39 @@ theorem r_q {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.PinsC16.Variant.code k
   have hpsz := hA.2.1.2.2.2.1
   have hW := hA.2.2.2.1
   have hbl := bitsOf_length x.ps.buf
-  have hL : Lx x < 2 ^ 64 := by omega
-  have hi4 : s.regs.rdx.toBitVec.toNat + 32 ≤ Lx x := by omega
+  have hL : Lx x < 2 ^ 64 := by lia
+  have hi4 : s.regs.rdx.toBitVec.toNat + 32 ≤ Lx x := by lia
   obtain ⟨i, hie⟩ : ∃ i, s.regs.rdx.toBitVec.toNat = i := ⟨_, rfl⟩
   have hiv : s.regs.rdx.toBitVec = BitVec.ofNat 64 i := by rw [← hie, BitVec.ofNat_toNat, BitVec.setWidth_eq]
   rw [hie] at hi32 hi hi4
   have hBl : (Buf x i).length = 4194304 := by
-    rw [buf_length x _ (by omega) hfit (by omega), hpb]
+    rw [buf_length x _ (by lia) hfit (by lia), hpb]
   have hea : ∀ j, s.regs.rsi.toBitVec + s.regs.rdx.toBitVec + BitVec.ofNat 64 j = x.p + BitVec.ofNat 64 (x.ps.next + 8 + (i + j)) := by
-    intro j; rw [hsi, hiv]; bv_omega
+    intro j; rw [hsi, hiv]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hwa : ∀ j, s.regs.rdi.toBitVec + s.regs.rdx.toBitVec + BitVec.ofNat 64 j = x.W + 2097152#64 + BitVec.ofNat 64 (i + j) := by
-    intro j; rw [hdi, hiv]; bv_omega
+    intro j; rw [hdi, hiv]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hra : ∀ j, i + j + 8 ≤ Lx x → RdOK (s.regs.rsi.toBitVec + s.regs.rdx.toBitVec + BitVec.ofNat 64 j) 8 := by
-    intro j hj; rw [hea]; exact ConLecheX86.Prove.PinsC16.Variant.rd_ok_at hrp (by omega) (by omega)
+    intro j hj; rw [hea]; exact ConLecheX86.Prove.PinsC16.Variant.rd_ok_at hrp (by lia) (by lia)
   have hwr : ∀ j, i + j + 8 ≤ Lx x → WrOK (s.regs.rdi.toBitVec + s.regs.rdx.toBitVec + BitVec.ofNat 64 j) 8 := by
-    intro j hj; rw [hwa]; exact ConLecheX86.Prove.PinsC16.Variant.wr_ok_at hwB (by omega) (by omega)
+    intro j hj; rw [hwa]; exact ConLecheX86.Prove.PinsC16.Variant.wr_ok_at hwB (by lia) (by lia)
   have a0 : s.regs.rsi.toBitVec + s.regs.rdx.toBitVec = x.p + BitVec.ofNat 64 (x.ps.next + 8 + i) := by simpa using hea 0
   have a8 := hea 8; have a16 := hea 16; have a24 := hea 24
   have w0 : s.regs.rdi.toBitVec + s.regs.rdx.toBitVec = x.W + 2097152#64 + BitVec.ofNat 64 i := by simpa using hwa 0
   have w8 := hwa 8; have w16 := hwa 16; have w24 := hwa 24
-  have r0 : RdOK (s.regs.rsi.toBitVec + s.regs.rdx.toBitVec) 8 := by simpa using hra 0 (by omega)
-  have r8 := hra 8 (by omega); have r16 := hra 16 (by omega); have r24 := hra 24 (by omega)
-  have o0 : WrOK (s.regs.rdi.toBitVec + s.regs.rdx.toBitVec) 8 := by simpa using hwr 0 (by omega)
-  have o8 := hwr 8 (by omega); have o16 := hwr 16 (by omega); have o24 := hwr 24 (by omega)
+  have r0 : RdOK (s.regs.rsi.toBitVec + s.regs.rdx.toBitVec) 8 := by simpa using hra 0 (by lia)
+  have r8 := hra 8 (by lia); have r16 := hra 16 (by lia); have r24 := hra 24 (by lia)
+  have o0 : WrOK (s.regs.rdi.toBitVec + s.regs.rdx.toBitVec) 8 := by simpa using hwr 0 (by lia)
+  have o8 := hwr 8 (by lia); have o16 := hwr 16 (by lia); have o24 := hwr 24 (by lia)
   clear hea hwa hra hwr
   have hr1 : (s.regs.rdx.toBitVec + 32#64).toNat = i + 32 := by
-    rw [BitVec.toNat_add, hie, BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_add, hie, BitVec.toNat_ofNat]; lia
   rw [hie, stk_data]
   obtain ⟨Z, hZ⟩ : ∃ Z, Z = ConLecheX86.Prove.PinsC16.Variant.Stk dD ra t s.regs.rsp.toBitVec
     (PinWords t.regs.r14.toBitVec x.p x.ps ∗ (x.W ↦₆₄* x.recs) ∗ WholeCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.w ∗
       DumpCellsV t.regs.r14.toBitVec x.W x.g ∗ R) := ⟨_, rfl⟩
   rw [← hZ]
   have hbf := buf_w4 x i hi4 hfit
-  have hbs : x.ps.next + 8 + i + 32 ≤ (bitsOf x.ps.buf).length := by omega
+  have hbs : x.ps.next + 8 + i + 32 ≤ (bitsOf x.ps.buf).length := by lia
   clear hmem
   obtain ⟨L, hLe⟩ : ∃ L, L = Buf x i := ⟨_, rfl⟩
   obtain ⟨bs, hbse⟩ : ∃ bs, bs = bitsOf x.ps.buf := ⟨_, rfl⟩
@@ -657,23 +657,23 @@ theorem r_q {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.PinsC16.Variant.code k
   rw [← hD] at w0 w8 w16 w24 ⊢
   obtain ⟨n8, hn8⟩ : ∃ n8, n8 = x.ps.next + 8 := ⟨_, rfl⟩
   rw [← hn8] at a0 a8 a16 a24 hbf hbs
-  have l0 := cp_rd (D := D) (L := L) (Z := Z) a0 (by omega : n8 + i + 8 ≤ bs.length)
-  have l8 := cp_rd (D := D) (L := L) (Z := Z) a8 (by omega : n8 + (i + 8) + 8 ≤ bs.length)
-  have s0 := cp_wr (p := x.p) (bs := bs) (Z := Z) (v := wordOfBytes .W64 ((bs.drop (n8 + i)).take 8)) w0 (by omega : i + 8 ≤ L.length)
+  have l0 := cp_rd (D := D) (L := L) (Z := Z) a0 (by lia : n8 + i + 8 ≤ bs.length)
+  have l8 := cp_rd (D := D) (L := L) (Z := Z) a8 (by lia : n8 + (i + 8) + 8 ≤ bs.length)
+  have s0 := cp_wr (p := x.p) (bs := bs) (Z := Z) (v := wordOfBytes .W64 ((bs.drop (n8 + i)).take 8)) w0 (by lia : i + 8 ≤ L.length)
   obtain ⟨L1, hL1⟩ : ∃ L1, L1 = replaceWindow L i 8 (bytesW .W64 (wordOfBytes .W64 ((bs.drop (n8 + i)).take 8))) := ⟨_, rfl⟩
   rw [← hL1] at s0 hbf
-  have h1 : L1.length = 4194304 := by rw [hL1]; exact cp_len hBl (by omega)
-  have s8 := cp_wr (p := x.p) (bs := bs) (Z := Z) (v := wordOfBytes .W64 ((bs.drop (n8 + (i + 8))).take 8)) w8 (by omega : i + 8 + 8 ≤ L1.length)
+  have h1 : L1.length = 4194304 := by rw [hL1]; exact cp_len hBl (by lia)
+  have s8 := cp_wr (p := x.p) (bs := bs) (Z := Z) (v := wordOfBytes .W64 ((bs.drop (n8 + (i + 8))).take 8)) w8 (by lia : i + 8 + 8 ≤ L1.length)
   obtain ⟨L2, hL2⟩ : ∃ L2, L2 = replaceWindow L1 (i + 8) 8 (bytesW .W64 (wordOfBytes .W64 ((bs.drop (n8 + (i + 8))).take 8))) := ⟨_, rfl⟩
   rw [← hL2] at s8 hbf
-  have h2 : L2.length = 4194304 := by rw [hL2]; exact cp_len h1 (by omega)
-  have l16 := cp_rd (D := D) (L := L2) (Z := Z) a16 (by omega : n8 + (i + 16) + 8 ≤ bs.length)
-  have l24 := cp_rd (D := D) (L := L2) (Z := Z) a24 (by omega : n8 + (i + 24) + 8 ≤ bs.length)
-  have s16 := cp_wr (p := x.p) (bs := bs) (Z := Z) (v := wordOfBytes .W64 ((bs.drop (n8 + (i + 16))).take 8)) w16 (by omega : i + 16 + 8 ≤ L2.length)
+  have h2 : L2.length = 4194304 := by rw [hL2]; exact cp_len h1 (by lia)
+  have l16 := cp_rd (D := D) (L := L2) (Z := Z) a16 (by lia : n8 + (i + 16) + 8 ≤ bs.length)
+  have l24 := cp_rd (D := D) (L := L2) (Z := Z) a24 (by lia : n8 + (i + 24) + 8 ≤ bs.length)
+  have s16 := cp_wr (p := x.p) (bs := bs) (Z := Z) (v := wordOfBytes .W64 ((bs.drop (n8 + (i + 16))).take 8)) w16 (by lia : i + 16 + 8 ≤ L2.length)
   obtain ⟨L3, hL3⟩ : ∃ L3, L3 = replaceWindow L2 (i + 16) 8 (bytesW .W64 (wordOfBytes .W64 ((bs.drop (n8 + (i + 16))).take 8))) := ⟨_, rfl⟩
   rw [← hL3] at s16 hbf
-  have h3 : L3.length = 4194304 := by rw [hL3]; exact cp_len h2 (by omega)
-  have s24 := cp_wr (p := x.p) (bs := bs) (Z := Z) (v := wordOfBytes .W64 ((bs.drop (n8 + (i + 24))).take 8)) w24 (by omega : i + 24 + 8 ≤ L3.length)
+  have h3 : L3.length = 4194304 := by rw [hL3]; exact cp_len h2 (by lia)
+  have s24 := cp_wr (p := x.p) (bs := bs) (Z := Z) (v := wordOfBytes .W64 ((bs.drop (n8 + (i + 24))).take 8)) w24 (by lia : i + 24 + 8 ≤ L3.length)
   rw [hbf] at s24
   have K := fun (_ : Unit) => And.intro hZ (And.intro hLe (And.intro hbse (And.intro hD hn8)))
   clear hZ hLe hbse hD hn8 hL1 hL2 hL3 hbf a0 a8 a16 a24 w0 w8 w16 w24
@@ -686,18 +686,18 @@ theorem r_q {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.PinsC16.Variant.code k
       rw [e] at hne; simp at hne
     xcut .q
     · refine ⟨hfr0, hA, hacc0, hpath0, ⟨hbx, hbp, h13, hsi, hdi, hcx⟩, ?_, ?_⟩
-      · show (s.regs.rdx.toBitVec + 32#64).toNat % 32 = 0; omega
-      · show (s.regs.rdx.toBitVec + 32#64).toNat < 32 * (Lx x / 32); omega
+      · show (s.regs.rdx.toBitVec + 32#64).toNat % 32 = 0; lia
+      · show (s.regs.rdx.toBitVec + 32#64).toNat < 32 * (Lx x / 32); lia
     · rw [hr1, stk_data, ← hZ, ← hbse, ← hD]; exact hm
     · show Lx x - (s.regs.rdx.toBitVec + 32#64).toNat + 2 < _
-      rw [hr1]; omega
+      rw [hr1]; lia
   ·
     have he2 : s.regs.rdx.toBitVec + 32#64 = s.regs.rbp.toBitVec := by assumption
     have hL8 : i + 32 = Lx x := by rw [← hr1, he2, hbp, ConLecheX86.Prove.PinsC16.Variant.toNat_ofNat_lt hL]
     xcut .copied
     · exact ⟨hfr0, hA, hacc0, hpath0, ⟨hbx, hbp, h13, hsi, hdi, hcx⟩⟩
     · rw [stk_data, ← hZ, ← hbse, ← hD, ← hL8]; exact hm
-    · show 0 < _; omega
+    · show 0 < _; lia
   ·
     have hne : (s.regs.rdx.toBitVec + 32#64 == s.regs.rbp.toBitVec) = false := by assumption
     have hlt : i + 32 ≠ Lx x := fun h => by
@@ -706,10 +706,10 @@ theorem r_q {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.PinsC16.Variant.code k
     xcut .b
     · refine ⟨hfr0, hA, hacc0, hpath0, ⟨hbx, hbp, h13, hsi, hdi, hcx⟩, ?_⟩
       show (s.regs.rdx.toBitVec + 32#64).toNat < Lx x
-      omega
+      lia
     · rw [hr1, stk_data, ← hZ, ← hbse, ← hD]; exact hm
     · show Lx x - (s.regs.rdx.toBitVec + 32#64).toNat + 1 < _
-      rw [hr1]; omega
+      rw [hr1]; lia
 
 set_option maxHeartbeats 4000000 in
 theorem r_b {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.PinsC16.Variant.code k) (dD : Nat) (x : VarArgs)
@@ -728,21 +728,21 @@ theorem r_b {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.PinsC16.Variant.code k
   have hpsz := hA.2.1.2.2.2.1
   have hW := hA.2.2.2.1
   have hbl := bitsOf_length x.ps.buf
-  have hL : Lx x < 2 ^ 64 := by omega
+  have hL : Lx x < 2 ^ 64 := by lia
   have hBl : (Buf x s.regs.rdx.toBitVec.toNat).length = 4194304 := by
-    rw [buf_length x _ (by omega) hfit (by omega), hpb]
+    rw [buf_length x _ (by lia) hfit (by lia), hpb]
   have hea : s.regs.rsi.toBitVec + s.regs.rdx.toBitVec =
       x.p + BitVec.ofNat 64 (x.ps.next + 8 + s.regs.rdx.toBitVec.toNat) := by
-    rw [hsi]; bv_omega
+    rw [hsi]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hwa : s.regs.rdi.toBitVec + s.regs.rdx.toBitVec =
       x.W + 2097152#64 + BitVec.ofNat 64 s.regs.rdx.toBitVec.toNat := by
     rw [hdi, BitVec.ofNat_toNat, BitVec.setWidth_eq]
   have hra : RdOK (s.regs.rsi.toBitVec + s.regs.rdx.toBitVec) 1 := by
-    rw [hea]; exact ConLecheX86.Prove.PinsC16.Variant.rd_ok_at hrp (by omega) (by omega)
+    rw [hea]; exact ConLecheX86.Prove.PinsC16.Variant.rd_ok_at hrp (by lia) (by lia)
   have hwr : WrOK (s.regs.rdi.toBitVec + s.regs.rdx.toBitVec) 1 := by
-    rw [hwa]; exact ConLecheX86.Prove.PinsC16.Variant.wr_ok_at hwB (by omega) (by omega)
+    rw [hwa]; exact ConLecheX86.Prove.PinsC16.Variant.wr_ok_at hwB (by lia) (by lia)
   have hr1 : (s.regs.rdx.toBitVec + 1#64).toNat = s.regs.rdx.toBitVec.toNat + 1 := by
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   simp only [ConLecheX86.Prove.PinsC16.Variant.Stk, Data, PinWords, ConLecheX86.Prove.PinsC16.Variant.dumpCells_eq]
   xrun hk
   ·
@@ -754,13 +754,13 @@ theorem r_b {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.PinsC16.Variant.code k
     xcut .b
     · refine ⟨hfr0, hA, hacc0, hpath0, ⟨hbx, hbp, h13, hsi, hdi, hcx⟩, ?_⟩
       show (s.regs.rdx.toBitVec + 1#64).toNat < Lx x
-      omega
+      lia
     · rw [hr1]
       simp only [ConLecheX86.Prove.PinsC16.Variant.Stk, Data, PinWords, ConLecheX86.Prove.PinsC16.Variant.dumpCells_eq]
-      rw [buf_b x _ (by omega) hfit] at hm
+      rw [buf_b x _ (by lia) hfit] at hm
       xnormt
       xsep hm
-    all_goals (rw [hr1]; omega)
+    all_goals (rw [hr1]; lia)
   ·
     have he : s.regs.rdx.toBitVec + 1#64 = s.regs.rbp.toBitVec := by assumption
     have hlast : s.regs.rdx.toBitVec.toNat + 1 = Lx x := by
@@ -768,10 +768,10 @@ theorem r_b {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.PinsC16.Variant.code k
     xcut .copied
     · exact ⟨hfr0, hA, hacc0, hpath0, ⟨hbx, hbp, h13, hsi, hdi, hcx⟩⟩
     · simp only [ConLecheX86.Prove.PinsC16.Variant.Stk, Data, PinWords, ConLecheX86.Prove.PinsC16.Variant.dumpCells_eq]
-      rw [buf_b x _ (by omega) hfit, hlast] at hm
+      rw [buf_b x _ (by lia) hfit, hlast] at hm
       xnormt
       xsep hm
-    all_goals omega
+    all_goals lia
 
 omit [XHost] in
 /-- PNBUF after the sentinel: the lent bytes (the slice, LF, 15 more), then the rest. -/
@@ -780,14 +780,14 @@ theorem pnbuf_lb (x : VarArgs) (h : x.ps.next + 8 + Lx x ≤ x.ps.buf.size) :
       (Dx x ++ 0x0A#8 :: (x.pb.drop (Lx x + 1)).take 15) ++ x.pb.drop (Lx x + 16) := by
   have hD := dx_length x h
   have hb : Buf x (Lx x) = Dx x ++ x.pb.drop (Lx x) := by
-    simp only [Buf]; rw [List.take_of_length_le (by omega)]
+    simp only [Buf]; rw [List.take_of_length_le (by lia)]
   rw [hb, ConLecheX86.Prove.PinsC16.Variant.bytes10]
   simp only [replaceWindow]
-  rw [List.take_append_of_le_length (by omega), List.take_of_length_le (by omega), List.drop_append,
-    List.drop_eq_nil_of_le (by omega), List.nil_append, hD, List.drop_drop,
-    show Lx x + (Lx x + 1 - Lx x) = Lx x + 1 by omega]
+  rw [List.take_append_of_le_length (by lia), List.take_of_length_le (by lia), List.drop_append,
+    List.drop_eq_nil_of_le (by lia), List.nil_append, hD, List.drop_drop,
+    show Lx x + (Lx x + 1 - Lx x) = Lx x + 1 by lia]
   conv => lhs; rw [← List.take_append_drop 15 (List.drop (Lx x + 1) x.pb)]
-  rw [List.drop_drop, show Lx x + 1 + 15 = Lx x + 16 by omega]
+  rw [List.drop_drop, show Lx x + 1 + 15 = Lx x + 16 by lia]
   simp only [List.append_assoc, List.cons_append, List.nil_append]
 
 omit [XHost] in
@@ -797,7 +797,7 @@ theorem var_some_x {x : VarArgs} {d : PDump} {q : PinSetH} {st' : Store} (hpath 
     pnVariantF2 x.anonH x.lzH x.k x.st x.ps =
       .ok (some q, st', ⟨x.ps.buf, x.ps.next + 8 + Lx x, x.ps.parsed.push q⟩) := by
   obtain ⟨hkN, hk8, hfit, -⟩ := hpath
-  refine var_some hkN (ConLecheX86.Prove.PinsC16.Variant.slice_ok hfit) (by omega) ?_ hset
+  refine var_some hkN (ConLecheX86.Prove.PinsC16.Variant.slice_ok hfit) (by lia) ?_ hset
   rw [scanDump_eq, ConLecheX86.Prove.PinsC16.Variant.extract_bytesU]; exact hsd
 
 /-- The post's facts on the parse path. -/
@@ -816,9 +816,9 @@ theorem post_push {x : VarArgs} {t : MachineData} {st' : Store} {w' : WholeImg2}
   obtain ⟨hkN, hk8, hfit, hmax⟩ := hpath
   have hpb := hA.2.2.1
   refine ⟨⟨some q, var_some_x hpath0 hsd hset, rfl⟩, hstok, hsenv, hwg, hwacc, ?_, ?_, hdok, hkeep, hfresh, hgeo, hpz⟩
-  · rw [hkN]; exact ConLecheX86.Prove.PinsC16.Variant.pinok_push hA.2.1 (by omega) hfit hrws hrec
+  · rw [hkN]; exact ConLecheX86.Prove.PinsC16.Variant.pinok_push hA.2.1 (by lia) hfit hrws hrec
   · simp only [List.length_append, List.length_cons, List.length_take, List.length_drop, dx_length x hfit]
-    omega
+    lia
 
 section CopiedRules
 
@@ -842,19 +842,19 @@ theorem r_copied {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.PinsC16.Variant.c
   have hW := hA.2.2.2.1
   have hlen : x.recs.length = 2048 := hA.2.1.1
   have hbl := bitsOf_length x.ps.buf
-  have hL : Lx x < 2 ^ 64 := by omega
+  have hL : Lx x < 2 ^ 64 := by lia
   have hBl : (Buf x (Lx x)).length = 4194304 := by
-    rw [buf_length x _ (Nat.le_refl _) hfit (by omega), hpb]
+    rw [buf_length x _ (Nat.le_refl _) hfit (by lia), hpb]
   have hwa : s.regs.rdi.toBitVec + s.regs.rbp.toBitVec = x.W + 2097152#64 + BitVec.ofNat 64 (Lx x) := by
     rw [hdi, hbp]
   have hwr : WrOK (s.regs.rdi.toBitVec + s.regs.rbp.toBitVec) 1 := by
-    rw [hwa]; exact ConLecheX86.Prove.PinsC16.Variant.wr_ok_at hwB (by omega) (by omega)
+    rw [hwa]; exact ConLecheX86.Prove.PinsC16.Variant.wr_ok_at hwB (by lia) (by lia)
   have hS : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hwacc.1.1
-  have hA1 : (x.recs.take (256 * x.k)).length = 256 * x.k := by rw [List.length_take]; omega
+  have hA1 : (x.recs.take (256 * x.k)).length = 256 * x.k := by rw [List.length_take]; lia
   have hM1 : ((x.recs.drop (256 * x.k)).take 256).length = 256 := by
-    rw [List.length_take, List.length_drop]; omega
+    rw [List.length_take, List.length_drop]; lia
   have hdi' : x.W + s.regs.r13.toBitVec <<< 11 = x.W + BitVec.ofNat 64 (2048 * x.k) := by
-    rw [ConLecheX86.Prove.PinsC16.Variant.shl11 (by rw [h13, ConLecheX86.Prove.PinsC16.Variant.toNat_ofNat_lt (by omega)]) hk8]
+    rw [ConLecheX86.Prove.PinsC16.Variant.shl11 (by rw [h13, ConLecheX86.Prove.PinsC16.Variant.toNat_ofNat_lt (by lia)]) hk8]
   have hdx := dx_length x hfit
   simp only [ConLecheX86.Prove.PinsC16.Variant.Stk, Data, PinWords, ConLecheX86.Prove.PinsC16.Variant.dumpCells_eq]
   rw [← h14, ← h15]
@@ -866,7 +866,7 @@ theorem r_copied {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.PinsC16.Variant.c
   xcallHe (dump_lend hdump) with (⟨x.st, x.w, x.anonH, x.lzH, x.W + 2097152#64, Dx x,
       (x.pb.drop (Lx x + 1)).take 15, x.W + BitVec.ofNat 64 (2048 * x.k), (x.recs.drop (256 * x.k)).take 256,
       x.W, x.g⟩ : DumpArgs) (frame := F)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [lendC, Own, Qd, LBytes]
     xnormt
@@ -874,32 +874,32 @@ theorem r_copied {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.PinsC16.Variant.c
   case hal => exact hal
   case hdf => exact hdf
   case hargs =>
-    refine ⟨rfl, hdi, ?_, ?_, ?_, hM1, hA.1, hA.2.2.2.2.1, by omega, hA.2.2.2.2.2, ?_⟩
+    refine ⟨rfl, hdi, ?_, ?_, ?_, hM1, hA.1, hA.2.2.2.2.1, by lia, hA.2.2.2.2.2, ?_⟩
     · show s.regs.rdi.toBitVec + s.regs.rbp.toBitVec = x.W + 2097152#64 + BitVec.ofNat 64 (Dx x).length
       rw [hwa, hdx]
     · show (x.W + 2097152#64).toNat + (Dx x).length + 16 < 2 ^ 64
-      rw [hdx, BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
-      omega
+      rw [hdx, BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
+      lia
     · show ((x.pb.drop (Lx x + 1)).take 15).length = 15
-      rw [List.length_take, List.length_drop]; omega
+      rw [List.length_take, List.length_drop]; lia
     · show (x.W + BitVec.ofNat 64 (2048 * x.k)).toNat + 8 * 256 ≤ 2 ^ 64
-      rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := 2048 * x.k) (by omega),
-        Nat.mod_eq_of_lt (by omega)]
-      omega
+      rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := 2048 * x.k) (by lia),
+        Nat.mod_eq_of_lt (by lia)]
+      lia
   case hacc =>
     refine ⟨?_, ?_, ?_, ?_⟩
     · show RdOK (x.W + 2097152#64) ((Dx x).length + 16)
-      exact RdOK.within_wr hwB (by rw [hdx, BitVec.sub_self, BitVec.toNat_zero]; omega)
+      exact RdOK.within_wr hwB (by rw [hdx, BitVec.sub_self, BitVec.toNat_zero]; lia)
     · show WrOK (x.W + BitVec.ofNat 64 (2048 * x.k)) (8 * 256)
-      exact ConLecheX86.Prove.PinsC16.Variant.wr_ok_at hwW (by omega) (by omega)
+      exact ConLecheX86.Prove.PinsC16.Variant.wr_ok_at hwW (by lia) (by lia)
     · show WholeAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec x.w
       rw [h14, h15]; exact hwacc
     · show DumpAcc s.regs.r14.toBitVec x.W x.g
       rw [h14]; exact hdacc
   case hstk =>
     show StackAt dD (s.regs.rsp.toBitVec - 8#64)
-    exact ⟨hsr.within (by rw [BitVec.sub_self, BitVec.toNat_zero]; omega),
-      hsw.within (by rw [BitVec.sub_self, BitVec.toNat_zero]; omega)⟩
+    exact ⟨hsr.within (by rw [BitVec.sub_self, BitVec.toNat_zero]; lia),
+      hsw.within (by rw [BitVec.sub_self, BitVec.toNat_zero]; lia)⟩
   case hend =>
     intro ra' a' s' hends hm'
     simp only [← sepConj_assoc] at hm'
@@ -912,24 +912,24 @@ theorem r_copied {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.PinsC16.Variant.c
     have hwacc2 : WholeAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec w' := by rw [← h14, ← h15]; exact hwacc'
     have hpost := post_push (t := t) hA hpath0 hsd hset hrec hrws hstok hsenv hwg hwacc2 hdok hkeep hfresh hgeo hpz
     simp only [Own, QdC, LBytes]
-    have hsz : x.ps.buf.size < 2 ^ 64 := by have := hA.2.1.2.2.2.1; omega
+    have hsz : x.ps.buf.size < 2 ^ 64 := by have := hA.2.1.2.2.2.1; lia
     have e848 : s.regs.r13.toBitVec + 1#64 = BitVec.ofNat 64 (x.ps.parsed.push q).size := by
       rw [h13, Array.size_push, ← hkN]
       apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-      omega
+      lia
     have e856 : s.regs.rbx.toBitVec + s.regs.rbp.toBitVec + 8#64 = BitVec.ofNat 64 (x.ps.next + 8 + Lx x) := by
       rw [hbx, hbp]
       apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-      omega
+      lia
     have hkeep' : g'.sbase = x.g.sbase := hkeep.1
     have hkeepc : g'.cap = x.g.cap := hkeep.2.2
     xrun hk
     xend
     refine var_ret hdD ?_ rfl ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept hpost ?_
     · show s.regs.rsp.toBitVec + 48#64 = t.regs.rsp.toBitVec + 8#64
-      rw [hrsp]; bv_omega
+      rw [hrsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     · show m ⊨ _
       rw [e848, e856] at hm
       rw [hrsp, ConLecheX86.Prove.PinsC16.Variant.grant_at _ _ hdD, ← h14, ← h15]
@@ -950,7 +950,7 @@ theorem pn_variant_meets_codeE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Pin
     (hdump : pnDumpC.Meets dD (Kraken.Labels.label! "pn_dump")) :
     pnVariantEC.Meets (48 + dD) (Kraken.Labels.label! "pn_variant") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts2 dD x R ra t).runs_label (fun
       | .entry => r_entry hk dD hdD x R ra t

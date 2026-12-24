@@ -79,13 +79,13 @@ theorem major_of_meets_final (T : TierI) (L : ConLecheX86.F2.Prove.F11.Leaf.EnvL
     (hoi : ∀ mode, (ConLecheX86.F2.Prove.F11.G4T.FSpec.outsideInstC T mode nF nI nP).Meets 0 (Kraken.Labels.label! "ib_target_outside_inst"))
     (hle : (lvlEquivK T nL).Meets 0 (Kraken.Labels.label! "lvl_equiv")) :
     (majorOfC T L nd).Meets 0 (Kraken.Labels.label! "ib_target_major_of") :=
-  major_of_meets_regions T L hk nd (by omega) hal hsl hsf
+  major_of_meets_regions T L hk nd (by lia) hal hsl hsf
     (Out.major_of_outside T L (F2.Prove.F11.G4T.Code.IbTargetMajorOf.code_eq_text ▸ hk) nd nN hnN hq hnc
       (Out.seg_closed T L (F2.Prove.F11.G4T.Code.IbTargetMajorOf.code_eq_text ▸ hk) nd nH nR hnH hnR hhl hfr hal)
-      (Out.seg_names T L (F2.Prove.F11.G4T.Code.IbTargetMajorOf.code_eq_text ▸ hk) nd (by omega))
+      (Out.seg_names T L (F2.Prove.F11.G4T.Code.IbTargetMajorOf.code_eq_text ▸ hk) nd (by lia))
       (Out.seg_any T L (F2.Prove.F11.G4T.Code.IbTargetMajorOf.code_eq_text ▸ hk) nd nO nF nI nP nL hnO hnF hnL
         hno hoi hle
-        (Out.seg_outok T L (F2.Prove.F11.G4T.Code.IbTargetMajorOf.code_eq_text ▸ hk) nd (by omega))))
-    (memok_region T L (F2.Prove.F11.G4T.Code.IbTargetMajorOf.code_eq_text ▸ hk) nd (by omega))
+        (Out.seg_outok T L (F2.Prove.F11.G4T.Code.IbTargetMajorOf.code_eq_text ▸ hk) nd (by lia))))
+    (memok_region T L (F2.Prove.F11.G4T.Code.IbTargetMajorOf.code_eq_text ▸ hk) nd (by lia))
 
 end ConLecheX86.F2.Prove.F11.G4T.IbTargetMajorOf

@@ -86,7 +86,7 @@ theorem frame_close {x : LArgs} {t : MachineData} (r : BitVec 64) (h : x.lo.toNa
       memRegion x.lo (r.toNat - x.lo.toNat) := by
   rw [stack_split x.lo r 120 h]
   refine entails_trans (sepConj_mono_left (frame_region (x := x) (t := t) _ j lp0 tt)) ?_
-  rw [show r - BitVec.ofNat 64 120 = r - 120#64 by bv_omega]
+  rw [show r - BitVec.ofNat 64 120 = r - 120#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   xent
 
 /-! ## The facts that hold through PASS 2 -/
@@ -145,9 +145,9 @@ theorem linkOkM_rec {x : LArgs} {i : Nat} (hi : ntcv x ≤ i) :
     linkOkM x.st x.d.bw x.o x.hs x.r0 x.n (nTv x) (ntcv x) i =
       (List.range (nRv x i)).all (fun j => ruleLinkM x j i) := by
   have h1 : ¬ i < nTv x := by
-    have : nTv x ≤ ntcv x := by simp only [nTv, ntcv]; omega
-    omega
-  have h2 : ¬ i < ntcv x := by omega
+    have : nTv x ≤ ntcv x := by simp only [nTv, ntcv]; lia
+    lia
+  have h2 : ¬ i < ntcv x := by lia
   simp only [linkOkM, h1, h2, ↓reduceIte, nRv, ruleLinkM, memb, Lv]
   rfl
 
@@ -232,7 +232,7 @@ theorem facts2_align {x : LArgs} {t s : MachineData} (h : Facts2 x t s) :
   have h1 : t.regs.rsp.toBitVec.toNat % 16 = 8 := h.al
   have h2 : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 120#64 := h.rsp
   rw [h2]
-  bv_omega
+  ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 abbrev pinListX : Contract LArgs := Exh.exh pinListC
 

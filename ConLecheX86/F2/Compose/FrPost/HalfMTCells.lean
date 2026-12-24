@@ -56,7 +56,7 @@ theorem cells_halfT {M : LMap} {L : Nat} (hM : M.Is L) {H : ConLecheX86.F2.Prove
         (g.wi : ConLecheX86.Prove.F1.PgView.LImg).sbuf M.cStrbuf))
     (hcap : ConLecheX86.F2.Compose.OuterCap.CapPureM M L σ cg) (hsm : x.sm = cg.small) :
     ConLecheX86.F2.Compose.FrPost.PostJ.postCellsN preB x g (ConLecheX86.Prove.F9.ClCheck.Wof a) B ∗
-      ConLecheX86.Compose.FrPostM.keptEntryExtraM M.toLMap (ConLecheX86.Prove.F9.ClCheck.Wof a) l li ∗
+      keptExtraX M (ConLecheX86.Prove.F9.ClCheck.Wof a) l li ∗
       ConLecheX86.Hand.Kept.TblHead.tblNS (ConLecheX86.Prove.F9.ClCheck.Wof a) mi ∗
       ConLecheX86.F2.Compose.OuterCap.capWordsNS (ConLecheX86.Prove.F9.ClCheck.Wof a) cg ∗
       FrF5K M a ⊢
@@ -69,7 +69,7 @@ theorem cells_halfT {M : LMap} {L : Nat} (hM : M.Is L) {H : ConLecheX86.F2.Prove
           (g.ord.map (BitVec.ofNat 32))) ∗ XT H (ConLecheX86.Prove.F9.ClCheck.Wof a) g.ids g.hi) ∗ anyHeap := by
   unfold XT
   refine ConLecheX86.F2.Compose.FrPost.PostJ.cells_drop_small ?_
-  rw [hsm, sepConj_left_comm _ (ConLecheX86.Compose.FrPostM.keptEntryExtraM _ _ _ _), sepConj_left_comm _ (ConLecheX86.Hand.Kept.TblHead.tblNS _ _),
+  rw [hsm, sepConj_left_comm _ (keptExtraX _ _ _ _), sepConj_left_comm _ (ConLecheX86.Hand.Kept.TblHead.tblNS _ _),
     ← sepConj_assoc _ (ConLecheX86.F2.Compose.OuterCap.capWordsNS _ _), ← ConLecheX86.F2.Compose.OuterCap.capWords_small]
   generalize hS : ConLecheX86.Prove.F9.ClCheck.Wof a = S at hW hal hpure hpacc ⊢
   have hF : FrF5K M a = FrLayout5K M S a.b.size ∗ ConLecheX86.Compose.FrPost.FrRO a ∗ anyHeap := by

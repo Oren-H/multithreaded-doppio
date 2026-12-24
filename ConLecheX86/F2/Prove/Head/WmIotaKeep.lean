@@ -27,10 +27,10 @@ theorem place_bits (v : BitVec 64) : BitVec.setWidth 64 (BitVec.setWidth 32 (v >
   · rw [mask_bits i h32]
     by_cases h4 : 4 ≤ i
     · by_cases h20 : i < 20
-      · simp [h32, h4, h20, hi, show ¬ i < 4 by omega, show 48 + (i - 4) = 44 + i by omega]
-      · simp [h32, h20, hi, show ¬ i < 4 by omega, BitVec.getLsbD_of_ge v (48 + (i - 4)) (by omega)]
-    · simp [h4, show i < 4 by omega]
-  · have : BitVec.getLsbD v (48 + (i - 4)) = false := BitVec.getLsbD_of_ge v _ (by omega)
+      · simp [h32, h4, h20, hi, show ¬ i < 4 by lia, show 48 + (i - 4) = 44 + i by lia]
+      · simp [h32, h20, hi, show ¬ i < 4 by lia, BitVec.getLsbD_of_ge v (48 + (i - 4)) (by lia)]
+    · simp [h4, show i < 4 by lia]
+  · have : BitVec.getLsbD v (48 + (i - 4)) = false := BitVec.getLsbD_of_ge v _ (by lia)
     simp [h32, this]
 
 /-- **The place's bytes from the key**, as the text computes them. -/
@@ -43,22 +43,22 @@ theorem rk_off {k : BitVec 64} {x : Nat} (h : k.toNat = x) :
   have e : ((k * 18446744072069020081#64) >>> 48).toNat = rkPlace x := by
     rw [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, hk]; rfl
   rw [BitVec.toNat_shiftLeft, e, Nat.shiftLeft_eq, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- **The key from the constructor's name and the node.** -/
 theorem rk_key {c r : BitVec 64} {cj n : Nat} (hc : c.toNat = cj) (hr : r.toNat = n) (hc32 : cj < 2 ^ 32) (hr32 : n < 2 ^ 32) : ((c <<< 32) ||| r).toNat = rkKey n cj := by
-  have e1 : (c <<< 32).toNat = 2 ^ 32 * cj := by rw [BitVec.toNat_shiftLeft, Nat.shiftLeft_eq, hc]; omega
+  have e1 : (c <<< 32).toNat = 2 ^ 32 * cj := by rw [BitVec.toNat_shiftLeft, Nat.shiftLeft_eq, hc]; lia
   rw [BitVec.toNat_or, e1, hr, ← Nat.two_pow_add_eq_or_of_lt hr32]
-  unfold rkKey; omega
+  unfold rkKey; lia
 
 /-- **A rule's value**: the number of arguments, the number of fields, the body. -/
 theorem rk_value {a f b : BitVec 64} {na nf bd : Nat} (ha : a.toNat = na) (hf : f.toNat = nf) (hb : b.toNat = bd) (hna : na < 2 ^ 16) (hnf : nf < 2 ^ 16) (hbd : bd < 2 ^ 32) :
     ((((a <<< 16) ||| f) <<< 32) ||| b).toNat = bd + nf * 2 ^ 32 + na * 2 ^ 48 := by
-  have e1 : (a <<< 16).toNat = 2 ^ 16 * na := by rw [BitVec.toNat_shiftLeft, Nat.shiftLeft_eq, ha]; omega
+  have e1 : (a <<< 16).toNat = 2 ^ 16 * na := by rw [BitVec.toNat_shiftLeft, Nat.shiftLeft_eq, ha]; lia
   have e2 : ((a <<< 16) ||| f).toNat = 2 ^ 16 * na + nf := by rw [BitVec.toNat_or, e1, hf, ← Nat.two_pow_add_eq_or_of_lt hnf]
-  have e3 : (((a <<< 16) ||| f) <<< 32).toNat = 2 ^ 32 * (2 ^ 16 * na + nf) := by rw [BitVec.toNat_shiftLeft, Nat.shiftLeft_eq, e2]; omega
+  have e3 : (((a <<< 16) ||| f) <<< 32).toNat = 2 ^ 32 * (2 ^ 16 * na + nf) := by rw [BitVec.toNat_shiftLeft, Nat.shiftLeft_eq, e2]; lia
   rw [BitVec.toNat_or, e3, hb, ← Nat.two_pow_add_eq_or_of_lt hbd]
-  omega
+  lia
 
 /-! ## What the two words say -/
 
@@ -87,7 +87,7 @@ theorem keep_no (h : fe.base.findH σ.store cj = none ∨ 65535 < na) : keepS fe
   rintro ⟨h1, h2⟩
   rcases h with h | h
   · rw [h] at h1; exact Bool.false_ne_true h1
-  · omega
+  · lia
 
 end Model
 
@@ -103,7 +103,7 @@ theorem rkWs_length (p : Nat) (k v : BitVec 64) (ws : List (BitVec 64)) : (rkWs 
 /-- A key's place lies in the table. -/
 theorem rk_in {ws : List (BitVec 64)} (hl : ws.length = RK_WORDS) (x : Nat) : 2 * rkPlace x + 1 < ws.length := by
   have := rkPlace_lt x
-  rw [hl, RK_WORDS_eq]; omega
+  rw [hl, RK_WORDS_eq]; lia
 
 /-- The table's words before and behind the place `p`. -/
 def rkRest (S : BitVec 64) (p : Nat) (ws : List (BitVec 64)) : SepProp :=
@@ -111,13 +111,13 @@ def rkRest (S : BitVec 64) (p : Nat) (ws : List (BitVec 64)) : SepProp :=
 
 theorem rkRest_ws (S : BitVec 64) (p : Nat) (k v : BitVec 64) (ws : List (BitVec 64)) : rkRest S p (rkWs p k v ws) = rkRest S p ws := by
   unfold rkRest rkWs
-  rw [List.take_set_of_le (by omega), List.take_set_of_le (Nat.le_refl _), List.drop_set_of_lt (by omega), List.drop_set_of_lt (by omega)]
+  rw [List.take_set_of_le (by lia), List.take_set_of_le (Nat.le_refl _), List.drop_set_of_lt (by lia), List.drop_set_of_lt (by lia)]
 
 theorem rk_addr (B : BitVec 64) (p : Nat) : B + BitVec.ofNat 64 (2 * p) * 8#64 = B + BitVec.ofNat 64 (16 * p) := by
   congr 1
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem rk_addr1 (S : BitVec 64) (o : BitVec 64) : rkAt S + o = S + o + 56623104#64 := by rw [rkAt_eq, BitVec.add_assoc, BitVec.add_comm 56623104#64 o, ← BitVec.add_assoc]
 
@@ -130,7 +130,7 @@ theorem rk_addr3 (S o : BitVec 64) : S + o + 56623112#64 + 8#64 = rkAt S + o + 1
 theorem words_two (a : BitVec 64) (ws : List (BitVec 64)) (i : Nat) (hi : i + 1 < ws.length) :
     (a ↦₆₄* ws) = ((a ↦₆₄* ws.take i) ∗ ((a + BitVec.ofNat 64 i * 8#64) ↦₆₄ ws.getD i 0#64) ∗ ((a + BitVec.ofNat 64 i * 8#64 + 8#64) ↦₆₄ ws.getD (i + 1) 0#64) ∗
       ((a + BitVec.ofNat 64 i * 8#64 + 8#64 + 8#64) ↦₆₄* ws.drop (i + 2))) := by
-  rw [ConLecheX86.WordArrays.words_split a ws i (by omega)]
+  rw [ConLecheX86.WordArrays.words_split a ws i (by lia)]
   congr 2
   rw [List.drop_eq_getElem_cons (show i + 1 < ws.length from hi), pointsToWords64_cons, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi]
   rfl
@@ -175,10 +175,10 @@ theorem kcells_put {fe : EnvV} {σ : RState} {xc : KImg (KView.withEnv W)} (hr :
   have hp := rk_in hl x
   have e1 : (rkWs (rkPlace x) k v (hs.rks xc)).getD (2 * rkPlace x) 0#64 = k := by
     simp only [rkWs, List.getD_eq_getElem?_getD]
-    rw [List.getElem?_set_ne (by omega), List.getElem?_set_self (by omega)]; rfl
+    rw [List.getElem?_set_ne (by lia), List.getElem?_set_self (by lia)]; rfl
   have e2 : (rkWs (rkPlace x) k v (hs.rks xc)).getD (2 * rkPlace x + 1) 0#64 = v := by
     simp only [rkWs, List.getD_eq_getElem?_getD]
-    rw [List.getElem?_set_self (by rw [List.length_set]; omega)]; rfl
+    rw [List.getElem?_set_self (by rw [List.length_set]; lia)]; rfl
   rw [putRk, hs.kcells_setRks, rk_words S (by rw [rkWs_length]; exact hp), e1, e2, rkRest_ws, rkOff]
   exact place_cells
 
@@ -205,8 +205,8 @@ theorem rk_wr {fe : EnvV} {σ : RState} {S B : BitVec 64} {xc : KImg (KView.with
     WrOK (S + BitVec.ofNat 64 (16 * rkPlace x) + 56623104#64) 8 ∧ WrOK (S + BitVec.ofNat 64 (16 * rkPlace x) + 56623112#64) 8 := by
   have h1 := hs.kacc_rks h
   have hp := rk_in (hs.krep_rks hr).len x
-  have a1 := h1.sub (16 * rkPlace x) 8 (by omega)
-  have a2 := h1.sub (16 * rkPlace x + 8) 8 (by omega)
+  have a1 := h1.sub (16 * rkPlace x) 8 (by lia)
+  have a2 := h1.sub (16 * rkPlace x + 8) 8 (by lia)
   rw [rk_addr1] at a1
   refine ⟨a1, ?_⟩
   rw [BitVec.ofNat_add, ← BitVec.add_assoc, rk_addr1] at a2

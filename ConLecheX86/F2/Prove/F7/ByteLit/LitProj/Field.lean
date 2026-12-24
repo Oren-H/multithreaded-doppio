@@ -29,20 +29,20 @@ theorem r_field {k : Nat} (hk : XInfixAt code k) {nd nc : Nat} (hnd : nc + 16 �
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
   have hzx : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec)).toNat = x.a.h := zx32 hdx hi32
   have hi3 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec)).toNat + 3 < x.x.img.us.length := by
-    rw [hzx]; omega
+    rw [hzx]; lia
   have hL := hview _ _ _ hrep
   have hlen := hL.len
   have hHr : RdOK (s.regs.r14.toBitVec + 8192#64) (4 * x.x.hs.length) := by rw [h14]; exact hacc.2.2.2.1
   have hneed1 : x.lo.toNat + nd ≤ s.regs.rsp.toBitVec.toNat := hneed0
-  have h8 : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have h8 : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by lia
   rw [memRegion_split_below (n := 8) h8]
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 8) (by omega)
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 8) (by lia)
   have hr8 : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have harea' : StackArea x.lo (s.regs.rsp.toBitVec - 8#64 - 8#64) := by
-    have := harea.below (n := 16) (by omega)
-    rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 8#64 - 8#64 by bv_omega] at this
-  have hal' : (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0 := by omega
+    have := harea.below (n := 16) (by lia)
+    rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 8#64 - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
+  have hal' : (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0 := by lia
   simp only [KCells, StoreCells2]
   rw [← h14, ← h15]
   xstep 5

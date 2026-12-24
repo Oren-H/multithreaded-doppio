@@ -28,16 +28,16 @@ theorem cutTo_step_nodes2 {st : Store} {i sz : Nat} {ent : Entry} (hwf : st.WF2)
     (hP : st.nodes[i]? = some ent) (hsz : ent.node.units = sz) (q : Nat) (hne : q ≠ i) :
     (cutTo st (i + sz)).nodes[q]? = (cutTo st i).nodes[q]? := by
   by_cases h1 : q < i
-  · have h2 : q < i + sz := by omega
+  · have h2 : q < i + sz := by lia
     simp [cutTo, ConLecheX86.Link.restrict_nodes, h1, h2]
   · by_cases h2 : q < i + sz
     · have hq : st.nodes[q]? = none := by
         rcases hn : st.nodes[q]? with _ | e
         · rfl
         · exfalso
-          have hiq : i < q := by omega
+          have hiq : i < q := by lia
           have hap : i + ent.node.units ≤ q := hwf.apart i ent q e hP hn hiq
-          omega
+          lia
       simp [cutTo, ConLecheX86.Link.restrict_nodes, h1, h2, hq]
     · simp [cutTo, ConLecheX86.Link.restrict_nodes, h1, h2]
 
@@ -72,7 +72,7 @@ theorem ScanInv2.step_tabled {st : Store} {sb i ia sz : Nat} {ent : Entry}
     (hnear : img'.tapp.near = img.tapp.near ∧ img'.tlam.near = img.tlam.near ∧ img'.tpi.near = img.tpi.near ∧ g'.flg = g.flg := by
       exact ⟨rfl, rfl, rfl, rfl⟩) :
     ScanInv2 st sb (i + sz) (i + sz) img0 img' g0 g' := by
-  have hsz1 : 1 ≤ sz := by have := Node.units_pos ent.node; omega
+  have hsz1 : 1 ≤ sz := by have := Node.units_pos ent.node; lia
   have hat : (cutTo st (i + sz)).node? i = some ent.node := by
     unfold ConLecheX86.Model.Store.node?
     rw [cutTo_step_at hsz1 hP]
@@ -86,7 +86,7 @@ theorem ScanInv2.step_tabled {st : Store} {sb i ia sz : Nat} {ent : Entry}
   have hhigh : ∀ j, i + sz ≤ j → img'.us.getD j 0 = img0.us.getD j 0 := by
     intro j hj
     rw [hus]
-    exact hs.arena.high j (by omega)
+    exact hs.arena.high j (by lia)
   refine
     { tables :=
         { tapp := htapp
@@ -113,7 +113,7 @@ theorem ScanInv2.step_tabled {st : Store} {sb i ia sz : Nat} {ent : Entry}
       limit := by rw [hlim']; exact hs.limit }
   · intro q e hq hlt
     rcases Nat.lt_trichotomy q i with h1 | h1 | h1
-    · have := hs.below q e hq h1; ((try simp only [Handle] at *); omega)
+    · have := hs.below q e hq h1; ((try simp only [Handle] at *); lia)
     · have h1' : q = i := h1
       rw [h1', hP] at hq
       obtain rfl := Option.some.inj hq
@@ -121,7 +121,7 @@ theorem ScanInv2.step_tabled {st : Store} {sb i ia sz : Nat} {ent : Entry}
       exact Nat.le_refl _
     · exfalso
       have hap := hwf.apart i ent q e hP hq h1
-      ((try simp only [Handle] at *); omega)
+      ((try simp only [Handle] at *); lia)
   · rw [hus]; exact hia ▸ hs.arena
   · refine { len := ?_, unit0 := ?_, unit1 := ?_, node := ?_, fvr := ?_ }
     rotate_left 4
@@ -204,7 +204,7 @@ theorem ScanInv2.step_tabled {st : Store} {sb i ia sz : Nat} {ent : Entry}
 /-- One taken off the room left: `limit - count` less one is `limit - (count + 1)` while `count < limit`. -/
 theorem ofNat64_room_pred (l c : Nat) (h : c < l) :
     BitVec.ofNat 64 (l - c) - 1#64 = BitVec.ofNat 64 (l - (c + 1)) := by
-  rw [show l - c = (l - (c + 1)) + 1 by omega]
+  rw [show l - c = (l - (c + 1)) + 1 by lia]
   rw [show BitVec.ofNat 64 (l - (c + 1) + 1) = BitVec.ofNat 64 (l - (c + 1)) + 1#64 from
     BitVec.eq_of_toNat_eq (by
       rw [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat]

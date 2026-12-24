@@ -58,7 +58,7 @@ theorem nctx_take {C : BitVec 64} {ctx : NestCtx} {holes : List Handle} {cw : Li
     (hp : NctxP C ctx holes cw) :
     NctxBody C ctx holes cw ⊢ NctxX C ctx holes cw ∗ NctxRest C ctx cw := by
   obtain ⟨hlen, hk, hnp, hpar, hni, hfo, hho, hlps, hsort, hlvls, hb, h10, hrd⟩ := hp
-  have h8 : (cw.take 8).length = 8 := by rw [List.length_take, hlen]; omega
+  have h8 : (cw.take 8).length = 8 := by rw [List.length_take, hlen]; lia
   have hsplit : (C ↦₆₄ᵣ* cw) = ((C ↦₆₄ᵣ* cw.take 8) ∗ ((C + 64#64) ↦₆₄ᵣ* cw.drop 8)) := by
     rw [wordsRO_split C cw 8, h8]
   have hP8 : (cw.take 8).length = 8 ∧ (lo32 (cw.take 8) 0).toNat = ctx.names.length ∧
@@ -66,17 +66,17 @@ theorem nctx_take {C : BitVec 64} {ctx : NestCtx} {holes : List Handle} {cw : Li
       ctx.params.length = ctx.nP ∧ RdOK C 64 := by
     refine ⟨h8, ?_, ?_, ?_, hpar, hrd.within (by simp)⟩
     · show (BitVec.setWidth 32 ((cw.take 8).getD 0 0#64)).toNat = ctx.names.length
-      rw [getD_take_lt cw (show (0 : Nat) < 8 by omega)]
+      rw [getD_take_lt cw (show (0 : Nat) < 8 by lia)]
       exact hk
     · show (BitVec.setWidth 32 ((cw.take 8).getD 0 0#64 >>> 32)).toNat = ctx.nP
-      rw [getD_take_lt cw (show (0 : Nat) < 8 by omega)]
+      rw [getD_take_lt cw (show (0 : Nat) < 8 by lia)]
       exact hnp
     · show (BitVec.setWidth 32 ((cw.take 8).getD 7 0#64 >>> 32)).toNat = ctx.lvls
-      rw [getD_take_lt cw (show (7 : Nat) < 8 by omega)]
+      rw [getD_take_lt cw (show (7 : Nat) < 8 by lia)]
       exact hlvls
   simp only [NctxBody, NctxX, NctxRest, G4.P3.ClassSeeds.NctxRO]
-  rw [hsplit, getD_take_lt cw (show (1 : Nat) < 8 by omega),
-    getD_take_lt cw (show (4 : Nat) < 8 by omega),
+  rw [hsplit, getD_take_lt cw (show (1 : Nat) < 8 by lia),
+    getD_take_lt cw (show (4 : Nat) < 8 by lia),
     perm8 (C ↦₆₄ᵣ* cw.take 8) ((C + 64#64) ↦₆₄ᵣ* cw.drop 8)
       (HsRO (cw.getD 1 0#64) ctx.names) (LpsRO (cw.getD 2 0#64) ctx.lps)
       (HsRO (cw.getD 4 0#64) ctx.params) (Nest.NsRO (cw.getD 5 0#64) ctx.nIdxs)
@@ -87,12 +87,12 @@ theorem nctx_give {C : BitVec 64} {ctx : NestCtx} {holes : List Handle} {cw : Li
     (hp : NctxP C ctx holes cw) :
     NctxX C ctx holes cw ∗ NctxRest C ctx cw ⊢ NctxBody C ctx holes cw := by
   obtain ⟨hlen, hk, hnp, hpar, hni, hfo, hho, hlps, hsort, hlvls, hb, h10, hrd⟩ := hp
-  have h8 : (cw.take 8).length = 8 := by rw [List.length_take, hlen]; omega
+  have h8 : (cw.take 8).length = 8 := by rw [List.length_take, hlen]; lia
   have hsplit : (C ↦₆₄ᵣ* cw) = ((C ↦₆₄ᵣ* cw.take 8) ∗ ((C + 64#64) ↦₆₄ᵣ* cw.drop 8)) := by
     rw [wordsRO_split C cw 8, h8]
   simp only [NctxBody, NctxX, NctxRest, G4.P3.ClassSeeds.NctxRO]
-  rw [hsplit, getD_take_lt cw (show (1 : Nat) < 8 by omega),
-    getD_take_lt cw (show (4 : Nat) < 8 by omega),
+  rw [hsplit, getD_take_lt cw (show (1 : Nat) < 8 by lia),
+    getD_take_lt cw (show (4 : Nat) < 8 by lia),
     perm8 (C ↦₆₄ᵣ* cw.take 8) ((C + 64#64) ↦₆₄ᵣ* cw.drop 8)
       (HsRO (cw.getD 1 0#64) ctx.names) (LpsRO (cw.getD 2 0#64) ctx.lps)
       (HsRO (cw.getD 4 0#64) ctx.params) (Nest.NsRO (cw.getD 5 0#64) ctx.nIdxs)

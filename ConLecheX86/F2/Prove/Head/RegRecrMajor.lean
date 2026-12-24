@@ -142,7 +142,7 @@ theorem r_m {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (runP K C 
     obtain ⟨ws, lim, o, hA, hR9, ho61, hcok, hlim, hbw, hrdE⟩ := crec_place w2.rep.2.2.1.1 (KAcc.of_geom h.acc w2.geom).2.2.1 hcr2
     obtain ⟨rest, hE2⟩ := ConLecheX86.F2.Prove.F7.IotaRecD.env_split y.S hA
     obtain ⟨hol, -, -, -, ⟨-, -, -, hrP, -⟩⟩ := id hcok
-    have hon : (BitVec.ofNat 64 o).toNat = o := by rw [BitVec.toNat_ofNat]; omega
+    have hon : (BitVec.ofNat 64 o).toNat = o := by rw [BitVec.toNat_ofNat]; lia
     have hrP' : ConLecheX86.Prove.Store.fld (ws.getD (o + 3) 0#64) 32 32 = r.rP := hrP
     have hrP32 : r.rP < 2 ^ 32 := by rw [← hrP']; exact Nat.mod_lt _ (by decide)
     rw [show (KView.withEnv W).envCells y.S s.regs.r15.toBitVec im2.env = ConLecheX86.Prove.Env.EnvCells y.S im2.env from rfl, hE2, hR9] at hmo
@@ -159,9 +159,9 @@ theorem r_m {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (runP K C 
         ⟨⟨hS2.regs e1 e2 e3 e4 e5 e6, rfl, ?_, ?_, ?_, ?_, hlb, hdec, hlen, ?_⟩, e11, e12⟩ (hP m hm)
       · show q.regs.r12.toBitVec = _; rw [e7]; exact h12
       · show q.regs.rax.toBitVec = _; rw [e8]
-        apply BitVec.eq_of_toNat_eq; rw [hax, BitVec.toNat_ofNat]; omega
+        apply BitVec.eq_of_toNat_eq; rw [hax, BitVec.toNat_ofNat]; lia
       · show q.regs.rdx.toBitVec = _; rw [e9]
-        apply BitVec.eq_of_toNat_eq; rw [hdx, BitVec.toNat_ofNat]; omega
+        apply BitVec.eq_of_toNat_eq; rw [hdx, BitVec.toNat_ofNat]; lia
       · show q.regs.rcx.toBitVec = _; rw [e10]
         apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_ofNat, hcx2]
         exact (Nat.mod_eq_of_lt (by rw [← hcx2]; exact BitVec.isLt _)).symm
@@ -170,13 +170,13 @@ theorem r_m {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (runP K C 
         rw [runBind (show lbrM major σ2 = .ok (σ2.store.lbr major, σ2) from rfl), ite_eq_right (by rw [h0]; exact fun h => h rfl)]
     have hma := hx.args
     have hsb : g.s.sb ≤ 1024 := h.safe.sb
-    have e4m : (BitVec.ofNat 64 (4 * (r.mI + 1))).toNat = 4 * (r.mI + 1) := by rw [BitVec.toNat_ofNat]; omega
+    have e4m : (BitVec.ofNat 64 (4 * (r.mI + 1))).toNat = 4 * (r.mI + 1) := by rw [BitVec.toNat_ofNat]; lia
     have ehi : BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD ((BitVec.ofNat 64 o).toNat + 3) 0#64 >>> 32)) = BitVec.ofNat 64 r.rP := by
       rw [hon, r3_hi32, hrP']
     have esh : BitVec.ofNat 64 r.rP <<< 2 = BitVec.ofNat 64 (4 * r.rP) := by
       apply BitVec.eq_of_toNat_eq
-      rw [BitVec.toNat_shiftLeft, BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.shiftLeft_eq]; omega
-    have e4p : (BitVec.ofNat 64 (4 * r.rP)).toNat = 4 * r.rP := by rw [BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_shiftLeft, BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.shiftLeft_eq]; lia
+    have e4p : (BitVec.ofNat 64 (4 * r.rP)).toNat = 4 * r.rP := by rw [BitVec.toNat_ofNat]; lia
     have hz : BitVec.setWidth 16 (im2.img.us.getD s2.regs.rdx.toBitVec.toNat 0#32 >>> 16) = 0#16 → σ2.store.lbr major = 0 := fun h0 => by
       rw [hdx] at h0; rw [← hlbm, h0]; rfl
     rw [← hmo]
@@ -198,7 +198,7 @@ theorem r_m {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (runP K C 
       have hle := of_decide_eq_false hle
       refine hfire h0 _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl ?_ rfl (fun m hm => hmo ▸ hm)
       show BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD ((BitVec.ofNat 64 o).toNat + 3) 0#64 >>> 32)) <<< 2 = _
-      rw [ehi, esh]; congr 2; omega
+      rw [ehi, esh]; congr 2; lia
     ·
       have h0 := hz (by assumption)
       rename_i hle
@@ -206,7 +206,7 @@ theorem r_m {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (runP K C 
       have hle := of_decide_eq_true hle
       refine hfire h0 _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl ?_ rfl (fun m hm => hmo ▸ hm)
       show BitVec.ofNat 64 (4 * (r.mI + 1)) = _
-      congr 2; omega
+      congr 2; lia
     all_goals
       exfalso
       have h0 : BitVec.setWidth 32 s2.regs.rax.toBitVec = 0#32 := by assumption

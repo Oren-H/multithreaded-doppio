@@ -27,22 +27,22 @@ theorem tile_apart {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} (hr : 
   rcases Nat.lt_or_gt_of_ne hk with hlt | hgt
   · left
     have ht := hr.tile k o ho
-    have hs : e.off[k + 1]? = some e.off[k + 1] := List.getElem?_eq_getElem (by omega)
+    have hs : e.off[k + 1]? = some e.off[k + 1] := List.getElem?_eq_getElem (by lia)
     rw [hs, Option.getD_some] at ht
     rcases Nat.lt_or_ge (k + 1) k0 with h | h
-    · have := off_lt hr.off_mono h hs ho0; omega
-    · have hk1 : k + 1 = k0 := by omega
+    · have := off_lt hr.off_mono h hs ho0; lia
+    · have hk1 : k + 1 = k0 := by lia
       subst hk1
-      rw [hs] at ho0; have := Option.some.inj ho0; omega
+      rw [hs] at ho0; have := Option.some.inj ho0; lia
   · right
     have ht := hr.tile k0 o0 ho0
-    have hs : e.off[k0 + 1]? = some e.off[k0 + 1] := List.getElem?_eq_getElem (by omega)
+    have hs : e.off[k0 + 1]? = some e.off[k0 + 1] := List.getElem?_eq_getElem (by lia)
     rw [hs, Option.getD_some] at ht
     rcases Nat.lt_or_ge (k0 + 1) k with h | h
-    · have := off_lt hr.off_mono h hs ho; omega
-    · have hk1 : k0 + 1 = k := by omega
+    · have := off_lt hr.off_mono h hs ho; lia
+    · have hk1 : k0 + 1 = k := by lia
       subst hk1
-      rw [hs] at ho; have := Option.some.inj ho; omega
+      rw [hs] at ho; have := Option.some.inj ho; lia
 
 theorem tileAgree_of_apart {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} (hr : EnvRep st V img e)
     {ws' : List (BitVec 64)} {k k0 o o0 : Nat} (hk : k ≠ k0) (ho : e.off[k]? = some o)
@@ -151,7 +151,7 @@ theorem EnvRep.of_write {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} (
       obtain ⟨ek, e5⟩ := kind_c5_frame ha ht.1
       rw [ek] at hkd; rw [e5] at hc5 ⊢
       have hta := table_agree (hr.crec k c o hc ho) ht ha hkd hc5
-      rw [hta (c5Of e.ews o) (Nat.le_refl _) (by unfold tableWords; omega)]
+      rw [hta (c5Of e.ews o) (Nat.le_refl _) (by unfold tableWords; lia)]
       exact hr.tables_in k c o hc ho hkd hc5
   · show e.mws = mapAt { e with ews := ws' } e.n; rw [mapAt_ews]; exact hr.map
   · intro j hj; simp only [mapAt_ews]; exact hr.probe j hj
@@ -162,13 +162,13 @@ theorem EnvRep.of_write {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} (
     · have ha := tileAgree_of_apart hr hk ho ho0 hw0 hout
       have h6 := (htails k c o hc ho hk).1
       exact (hr.laid k c o hc ho).frame (hr.crec k c o hc ho)
-        ⟨fun q h1 h2 => ha.1 q h1 (by omega), fun q h1 h2 => ha.1 q (by omega) h2,
+        ⟨fun q h1 h2 => ha.1 q h1 (by lia), fun q h1 h2 => ha.1 q (by lia) h2,
           fun q h1 h2 => ha.2 q h1 h2⟩
   ·
     have hz := hr.w0
     show u32At ws' 0 0 = 0
     unfold u32At at hz ⊢
-    rw [hw0 (0 + 0 / 2) (Nat.le_refl _) (by omega)]
+    rw [hw0 (0 + 0 / 2) (Nat.le_refl _) (by lia)]
     exact hz
   ·
     intro k o ho hkd
@@ -179,8 +179,8 @@ theorem EnvRep.of_write {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} (
     · obtain ⟨c, hc⟩ := rowV k o ho
       have ha := tileAgree_of_apart hr hk ho ho0 hw0 hout
       have ht := (htails k c o hc ho hk).1
-      have hwo : ws'.getD o 0 = e.ews.getD o 0 := ha.1 o (Nat.le_refl _) (by omega)
-      have hw2 : ws'.getD (o + 2 + 1 / 2) 0 = e.ews.getD (o + 2 + 1 / 2) 0 := ha.1 _ (by omega) (by omega)
+      have hwo : ws'.getD o 0 = e.ews.getD o 0 := ha.1 o (Nat.le_refl _) (by lia)
+      have hw2 : ws'.getD (o + 2 + 1 / 2) 0 = e.ews.getD (o + 2 + 1 / 2) 0 := ha.1 _ (by lia) (by lia)
       have hk3 : kindOf e.ews o = 3 := by unfold kindOf at hkd ⊢; rw [← hwo]; exact hkd
       have hz := hr.thm0 k o ho hk3
       show u32At ws' (o + 2) 1 = 0

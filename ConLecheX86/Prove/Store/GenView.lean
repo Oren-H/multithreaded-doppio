@@ -67,7 +67,7 @@ def leNat : List UInt8 → Nat
 def chunk8 (bs : List UInt8) : List (BitVec 64) :=
   if h : bs = [] then [] else BitVec.ofNat 64 (leNat (bs.take 8)) :: chunk8 (bs.drop 8)
 termination_by bs.length
-decreasing_by simp only [List.length_drop]; have := List.length_pos_iff.mpr h; omega
+decreasing_by simp only [List.length_drop]; have := List.length_pos_iff.mpr h; lia
 
 /-- Handles packed two per word, the first in the low half, an odd last one with a zero high half. -/
 def pairs : List Nat → List (BitVec 64)
@@ -216,14 +216,14 @@ structure PayloadOK (st : Store) (ws : List (BitVec 64)) : Prop where
   natBit : ∀ (h : Handle) (v : Node), st.node? h = some v → NatBitOK (ws.getD h 0#64) v
 
 theorem gen_two_le_words (v : Node) : 2 ≤ v.words := by
-  unfold Node.words; split <;> (try split) <;> omega
+  unfold Node.words; split <;> (try split) <;> lia
 
 theorem gen_genFixed_genVar {v : Node} (hf : genFixed v = true) : genVar v = false := by
   rcases v with ((_|_|_|_|_|_|_|_|n|_|_)|_|_|_|_) <;> simp_all [genFixed, genVar]
 
 theorem gen_inGen_of_natLit (n : Nat) : inGen (.e (.natLit n)) = true := by
   simp only [inGen, genFixed, genVar, Bool.or_eq_true, decide_eq_true_eq]
-  omega
+  lia
 
 theorem gen_key3_words {v : Node} (hk : genKey3 v = true) : v.words = 4 := by
   rcases v with ((_|_|_|_|_|_|_|_|_|_|_)|_|_|(_|_|_)|_) <;> simp_all [genKey3, Node.words]
@@ -231,7 +231,7 @@ theorem gen_key3_words {v : Node} (hk : genKey3 v = true) : v.words = 4 := by
 theorem gen_chunk8_length : ∀ (n : Nat) (bs : List UInt8), bs.length ≤ n →
     (chunk8 bs).length = (bs.length + 7) / 8
   | 0, bs, h => by
-    have : bs = [] := List.eq_nil_of_length_eq_zero (by omega)
+    have : bs = [] := List.eq_nil_of_length_eq_zero (by lia)
     subst this
     rw [chunk8]; simp
   | n + 1, bs, h => by
@@ -241,16 +241,16 @@ theorem gen_chunk8_length : ∀ (n : Nat) (bs : List UInt8), bs.length ≤ n →
     · rename_i hne
       have hp := List.length_pos_iff.mpr hne
       simp only [List.length_cons]
-      rw [gen_chunk8_length n (bs.drop 8) (by simp only [List.length_drop]; omega)]
+      rw [gen_chunk8_length n (bs.drop 8) (by simp only [List.length_drop]; lia)]
       simp only [List.length_drop]
-      omega
+      lia
 
 theorem gen_pairs_length : ∀ (l : List Nat), (pairs l).length = (l.length + 1) / 2
   | [] => rfl
   | [_] => by simp [pairs]
   | _ :: _ :: r => by
     simp only [pairs, List.length_cons, gen_pairs_length r]
-    omega
+    lia
 
 theorem gen_limbList_length : ∀ (k v : Nat), (limbList k v).length = k
   | 0, _ => rfl
@@ -266,19 +266,19 @@ theorem gen_chunk_span {v : Node} (hv : genVar v = true) :
     genOff v + 1 + (genKeyWords v).length ≤ v.words := by
   rcases v with ((_|_|_|_|_|_|_|_|n|_|_)|_|us|_|x|b) <;> simp only [genVar, Bool.false_eq_true] at hv
   · simp only [decide_eq_true_eq] at hv
-    have : ¬ n < 2 ^ 64 := by omega
+    have : ¬ n < 2 ^ 64 := by lia
     simp only [genOff, genKeyWords, List.length_cons, gen_limbList_length, Node.words, this,
       ite_false]
-    omega
+    lia
   · simp only [genOff, genKeyWords, List.length_cons, gen_pairs_length, Node.words]
-    omega
+    lia
   · simp only [genOff, genKeyWords, List.length_cons, Node.words]
     rw [gen_chunk8_length _ _ (Nat.le_refl _), gen_utf8Bytes_length]
-    omega
+    lia
   · simp only [genOff, genKeyWords, List.length_cons, Node.words]
     rw [gen_chunk8_length _ _ (Nat.le_refl _), Array.length_toList]
     show 0 + 1 + ((b.size + 7) / 8 + 1) ≤ 2 + (b.size + 7) / 8
-    omega
+    lia
 
 /-! ### The STRING node of any byte string -/
 
@@ -353,7 +353,7 @@ theorem gen_intern_old {st st' : Store} {v : Node} {h : Handle} (hwf : st.WF)
   · exact hw
   · have := gen_span hwf hw
     have := gen_two_le_words w
-    rw [hn, ite_eq_right (by simp only [Handle] at *; omega)]
+    rw [hn, ite_eq_right (by simp only [Handle] at *; lia)]
     exact hw
 
 /-! ## What a function that does not touch T_GEN keeps (pure lemmas) -/
@@ -379,7 +379,7 @@ theorem PayloadOK.of_intern_nonGen {st st' : Store} {img img' : StoreImg} {v : N
   have hwf := hok.wf
   have htop := hok.top
   have hold : ∀ j, j < st.top → img'.ws.getD j 0#64 = img.ws.getD j 0#64 :=
-    fun j hj => hgr.old j (by omega)
+    fun j hj => hgr.old j (by lia)
   have hfx : genFixed v = false := by
     cases h1 : genFixed v
     · rfl
@@ -395,9 +395,9 @@ theorem PayloadOK.of_intern_nonGen {st st' : Store} {img img' : StoreImg} {v : N
     · obtain ⟨h1, h3⟩ := hp.fixW g w hw0 hf
       have hs := gen_span hwf hw0
       have h2 := gen_two_le_words w
-      refine ⟨by rw [hold _ (by simp only [Handle] at *; omega)]; exact h1, fun hk => ?_⟩
+      refine ⟨by rw [hold _ (by simp only [Handle] at *; lia)]; exact h1, fun hk => ?_⟩
       have h4 := gen_key3_words hk
-      rw [hold _ (by simp only [Handle] at *; omega)]
+      rw [hold _ (by simp only [Handle] at *; lia)]
       exact h3 hk
   · intro g w hw hvw
     rcases gen_intern_live hi hw with ⟨-, rfl⟩ | hw0
@@ -406,7 +406,7 @@ theorem PayloadOK.of_intern_nonGen {st st' : Store} {img img' : StoreImg} {v : N
       have hs := gen_span hwf hw0
       have hc := gen_chunk_span hvw
       intro j hj
-      rw [hold _ (by simp only [Handle] at *; omega)]
+      rw [hold _ (by simp only [Handle] at *; lia)]
       exact hk j hj
   · intro g n hw hbig
     rcases gen_intern_live hi hw with ⟨-, hvn⟩ | hw0
@@ -417,10 +417,10 @@ theorem PayloadOK.of_intern_nonGen {st st' : Store} {img img' : StoreImg} {v : N
       have hs := gen_span hwf hw0
       have hw5 : (Node.e (.natLit n)).words = 5 + limbs n := by
         simp only [Node.words]
-        have : ¬ n < 2 ^ 64 := by omega
+        have : ¬ n < 2 ^ 64 := by lia
         simp [this]
       rw [hw5] at hs
-      rw [hold _ (by simp only [Handle] at *; omega), hold _ (by simp only [Handle] at *; omega)]
+      rw [hold _ (by simp only [Handle] at *; lia), hold _ (by simp only [Handle] at *; lia)]
       exact ⟨h1, h3⟩
   · intro g w hw
     rcases gen_intern_live hi hw with ⟨-, rfl⟩ | hw0
@@ -429,7 +429,7 @@ theorem PayloadOK.of_intern_nonGen {st st' : Store} {img img' : StoreImg} {v : N
       cases hv
     · have hs := gen_span hwf hw0
       have h2 := gen_two_le_words w
-      rw [hold _ (by simp only [Handle] at *; omega)]
+      rw [hold _ (by simp only [Handle] at *; lia)]
       exact hp.natBit g w hw0
 
 end ConLecheX86.Prove.Store

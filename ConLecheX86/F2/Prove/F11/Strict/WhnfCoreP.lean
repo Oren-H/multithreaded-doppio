@@ -52,6 +52,10 @@ theorem st_xSeenH (pe : Handle) : St dd (xSeenH pe) := fun s s' a hs h => by
   refine ⟨⟨h2.trans hs, by rw [h3]; exact .refl _ _, by rw [h4]; exact .refl _ _⟩, fun _ => ⟨?_, h5⟩⟩
   rw [xSeenH_run, h1]; rfl
 
+theorem st_askSeenH (pe : Handle) : St dd (askSeenH pe) := by
+  unfold askSeenH
+  exact st_get_bind (fun _ => rfl) (fun _ => st_bind (st_xSeenH pe) (fun _ => st_ite (st_asks (st_pure _)) (st_pure _)))
+
 theorem st_constInstH (fe : EnvV) (h e : Handle) : St dd (constInstHF2 fe h e) := by
   unfold constInstHF2
   refine st_bind (rd_Red_view _) (fun _ => ?_)
@@ -67,7 +71,7 @@ theorem st_atLevelsH (fe : EnvV) (h t : Handle) : St dd (atLevelsHF2 fe h t) := 
   refine st_bind (st_probeConstVal _) (fun _ => ?_)
   split
   · exact st_pure _
-  · exact st_constInstH _ _ _
+  · exact st_asks (st_constInstH _ _ _)
 
 theorem st_partsAtH (fe : EnvV) (h : Handle) (na a : Nat) (b f : Handle) : St dd (partsAtHF2 fe h na a b f) := by
   unfold partsAtHF2
@@ -75,9 +79,9 @@ theorem st_partsAtH (fe : EnvV) (h : Handle) (na a : Nat) (b f : Handle) : St dd
   split
   · exact st_pure _
   · refine st_ite ?_ ?_
-    · exact st_bind (st_constInstH _ _ _) (fun _ => st_pure _)
-    · refine st_bind (ConLecheX86.F2.Prove.F11.Strict.M3c.st_constValH _
-        (fun _ _ _ => ConLecheX86.F2.Prove.F11.Strict.PropPW.st_instLevelParamsH _ _ _) _) (fun _ => ?_)
+    · exact st_bind (st_asks (st_constInstH _ _ _)) (fun _ => st_pure _)
+    · refine st_bind (st_asks (ConLecheX86.F2.Prove.F11.Strict.M3c.st_constValH _
+        (fun _ _ _ => ConLecheX86.F2.Prove.F11.Strict.PropPW.st_instLevelParamsH _ _ _) _)) (fun _ => ?_)
       refine st_bind (st_peelLamsH _ _) (fun _ => ?_)
       split <;> exact st_pure _
 
@@ -150,10 +154,11 @@ theorem st_projLazyAtH (L : Lim2) (fe : EnvV) (eager : Bool)
     | with_reducible exact st_partsAtH _ _ _ _ _ _
     | with_reducible exact st_peelLamsH _ _
     | with_reducible exact ConLecheX86.F2.Prove.F11.Strict.M3a.st_reduceProjCoreH _ _ _ _
-    | with_reducible exact ConLecheX86.F2.Prove.F11.Strict.M3c.st_Red_instRevRange _ _ _ _ _
-    | with_reducible exact st_xSeenH _
+    | with_reducible exact ConLecheX86.F2.Prove.F11.Strict.M3a.st_askRangeH _ _ _ _
+    | with_reducible exact st_askSeenH _
     | with_reducible exact Knot.st_putUM _ _ _ _ _ _
     | with_reducible refine st_ite ?_ ?_
+    | with_reducible refine st_asks ?_
     | with_reducible refine st_bind ?_ (fun _ => ?_)
     | split)
 
@@ -238,9 +243,10 @@ theorem st_whnfCoreStepP {K : KnotH} (hK : StKnot K) (L : Lim2) (fe : EnvV) (eag
     | with_reducible exact hK.whnfCore _ _ _
     | with_reducible exact st_projLazyH _ _ _ _ _ _
     | with_reducible exact ConLecheX86.F2.Prove.F11.Strict.WhnfCore.st_whnfStuckH hK _ _ _ _ _
-    | with_reducible exact ConLecheX86.F2.Prove.F11.Strict.WhnfCore.st_whnfAppH hK _ _ _ _ _ _
+    | with_reducible exact ConLecheX86.F2.Prove.F11.Strict.WhnfCore.st_whnfAppH hK _ _ _ _ _ _ _
     | with_reducible exact ConLecheX86.F2.Prove.F11.Strict.M3a.st_reduceProjCoreH _ _ _ _
     | with_reducible refine st_ite ?_ ?_
+    | with_reducible refine st_asks ?_
     | with_reducible refine st_bind ?_ (fun _ => ?_)
     | split)
 
@@ -315,6 +321,7 @@ theorem st_whnfCoreLoopP {K : KnotH} (hK : StKnot K) (L : Lim2) (fe : EnvV) (eag
       | with_reducible exact st_whnfCoreStepP hK _ _ _ _ _ _ _
       | exact ih _ _
       | with_reducible refine st_ite ?_ ?_
+      | with_reducible refine st_asks ?_
       | with_reducible refine st_bind ?_ (fun _ => ?_)
       | split)
 

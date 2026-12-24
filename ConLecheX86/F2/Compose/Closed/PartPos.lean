@@ -25,9 +25,9 @@ theorem ib_check_positivity_field_of (T : ConLecheX86.F2.Prove.F11.TierI) {k : N
   have h : (ConLecheX86.F2.Prove.F11.NestN.Nctx.posC T (max 0 (max 0 (max 48 (64 + 128))))).Meets 0
       (Kraken.Labels.label! "ib_check_positivity") :=
     ConLecheX86.F2.Compose.Closed.F4Levels.ib_check_positivity_closed_of T hk 0 0 48 128
-      (by simp only [ConLecheX86.Prove.F7.cStackSlack]; omega)
-      (by simp only [ConLecheX86.Prove.F7.cStackSlack]; omega)
-      (by omega) huni hal hroot hz heq hab
+      (by simp only [ConLecheX86.Prove.F7.cStackSlack]; lia)
+      (by simp only [ConLecheX86.Prove.F7.cStackSlack]; lia)
+      (by lia) huni hal hroot hz heq hab
   rw [hjoin] at h
   exact ConLecheX86.F2.Prove.F11.NestN.Nctx.posC_mono_need T h192 h
 

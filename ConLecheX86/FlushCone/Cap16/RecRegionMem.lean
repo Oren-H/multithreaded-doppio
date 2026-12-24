@@ -45,17 +45,17 @@ theorem envHole_eq (S : BitVec 64) (e : EnvImg) (j n : Nat) :
 theorem extract_two (l : List (BitVec 32)) (j : Nat) (h : j + 2 ≤ l.length) :
     l.extract j (j + 2) = [l.getD j 0, l.getD (j + 1) 0] := by
   rw [List.extract_eq_take_drop, Nat.add_sub_cancel_left, show (2 : Nat) = 1 + 1 from rfl,
-    take_cons_getD l j 1 (by omega), take_cons_getD l (j + 1) 0 (by omega), List.take_zero]
+    take_cons_getD l j 1 (by lia), take_cons_getD l (j + 1) 0 (by lia), List.take_zero]
 
 omit [X86WP.XHost] in
 theorem addr32 (eb : BitVec 64) (i : Nat) :
     eb + BitVec.ofNat 64 (4 * (2 * (i + 4))) = eb + BitVec.ofNat 64 (8 * i) + 32#64 := by
-  rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; omega
+  rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; lia
 
 omit [X86WP.XHost] in
 theorem addr36 (eb : BitVec 64) (i : Nat) :
     eb + BitVec.ofNat 64 (4 * (2 * (i + 4))) + 4#64 = eb + BitVec.ofNat 64 (8 * i) + 36#64 := by
-  rw [BitVec.add_assoc, BitVec.add_assoc, BitVec.ofNat_add_ofNat, BitVec.ofNat_add_ofNat]; congr 2; omega
+  rw [BitVec.add_assoc, BitVec.add_assoc, BitVec.ofNat_add_ofNat, BitVec.ofNat_add_ofNat]; congr 2; lia
 
 /-! ## The call's ghost, its cells and its frame -/
 

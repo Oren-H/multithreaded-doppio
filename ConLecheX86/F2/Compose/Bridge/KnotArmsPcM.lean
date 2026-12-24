@@ -360,7 +360,7 @@ theorem lvlEquiv_bridge_of_lift (KVm : ConLecheX86.F2.Prove.F7.KView) (hlift : L
   rw [lvlEquivC_eq M O L]
   exact hlift ConLecheX86.Prove.Lvl.Equiv.HH (Option Bool) (Handle × Handle)
     ConLecheX86.Prove.Lvl.Equiv.sigEqv.regs ConLecheX86.Prove.Lvl.Equiv.resOB 48 eqvM (lvlS M O L)
-    (lvlA M O L) lvlK (lvl_hregs M O L) (by show (48 : Nat) ≤ 2048; omega) (lvl_hmodel M O L)
+    (lvlA M O L) lvlK (lvl_hregs M O L) (by show (48 : Nat) ≤ 2048; lia) (lvl_hmodel M O L)
     (lvl_hres M O L KVm) h
 
 /-! ## 2. `st_mk_lzero` -/

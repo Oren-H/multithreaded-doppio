@@ -42,7 +42,7 @@ theorem go_step {k : Nat} (hk : XInfixAt code k) (n : Nat) (htop : TopRegions k 
     (ih : (goCn n).Meets 0 (Kraken.Labels.label! "wscoped_go")) :
     (goCn (n + 1)).Meets 0 (Kraken.Labels.label! "wscoped_go") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts n x R ra t).runs_label
     (fun

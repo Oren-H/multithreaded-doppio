@@ -29,7 +29,7 @@ theorem zRoPointsTo64RO_halves (a v : BitVec 64) :
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
   · apply BitVec.eq_of_toNat_eq
     simp only [BitVec.extractLsb'_toNat, Nat.shiftRight_eq_div_pow]
-    omega
+    lia
 
 theorem zRoHalves (a : BitVec 64) (ws : List (BitVec 64)) : (a ↦₆₄ᵣ* ws) = (a ↦₃₂ᵣ* halves ws) := by
   induction ws generalizing a with

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.F11.G4.P3SeedsMeets
@@ -405,18 +405,18 @@ open ConLecheX86.Prove.F11 (ibAllocC)
 theorem edge_ib_rec_fire__ib_drop_vars
     (f_drop_vars : ∀ {σ : Type} [IndCtx σ] [ConLecheX86.Link.Ind.IndLaw σ]
         (W : ConLecheX86.F2.Prove.F11.G0.SView) {k : Nat},
-      XInfixAt ConLecheX86.Text.Version26.fn.ib_drop_vars k →
+      XInfixAt ConLecheX86.Text.Version29.fn.ib_drop_vars k →
       (ConLecheX86.F2.Prove.F11.G0.lzeroWC σ W).Meets 0 (Kraken.Labels.label! "st_mk_lzero") →
       (ConLecheX86.F2.Prove.F11.G0.sortWC σ W).Meets 0 (Kraken.Labels.label! "st_mk_sort") →
       (ConLecheX86.F2.Prove.F11.G0.inst1WC σ W).Meets 0 (Kraken.Labels.label! "inst1_m") →
       (ConLecheX86.F2.Prove.F11.G0.dropVarsC σ W).Meets 0 (Kraken.Labels.label! "ib_drop_vars"))
     (T : ConLecheX86.F2.Prove.F11.TierI) (G : ConLecheX86.F2.Compose.Bridge.TGen T.V) {nd : Nat} (hnd : 64 ≤ nd)
-    {k_dv : Nat} (p_drop_vars : XInfixAt ConLecheX86.Text.Version26.fn.ib_drop_vars k_dv)
+    {k_dv : Nat} (p_drop_vars : XInfixAt ConLecheX86.Text.Version29.fn.ib_drop_vars k_dv)
     (h_lzero : ConLecheX86.F2.Prove.F10.Mk0.mkLZeroC.Meets 0 (Kraken.Labels.label! "st_mk_lzero"))
     (h_sort : ConLecheX86.F2.Prove.Store.MkSort.mkSortC.Meets 0 (Kraken.Labels.label! "st_mk_sort"))
     (h_inst1 : (ConLecheX86.F2.Prove.F11.Dread.inst1C T 32).Meets 0 (Kraken.Labels.label! "inst1_m")) :
     (ConLecheX86.F2.Prove.F11.Tbl.dropVarsIC T nd).Meets 0 (Kraken.Labels.label! "ib_drop_vars") :=
-  ConLecheX86.F2.Compose.Bridge.dropVarsIC_of_dropVarsC_fuel T (nw := 32) (by omega)
+  ConLecheX86.F2.Compose.Bridge.dropVarsIC_of_dropVarsC_fuel T (nw := 32) (by lia)
     (fun fe σ0 x0 φ0 hφ0 lim => by
       letI : ConLecheX86.Model.Ind.IndCtx RState := T.I
       letI := ConLecheX86.F2.Compose.Bridge.dvLaw T

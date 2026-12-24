@@ -62,8 +62,8 @@ theorem AtAsk.next {q : MachineData} (h : AtAsk hs y t b g q₀) (hk : KpE q₀ 
   ⟨h.run, by rw [hk.rbp]; exact h.rbp, by rw [hk.rsp]; exact h.rsp, hk.df.trans h.df, hk.r14.trans h.r14, hk.r15.trans h.r15, h.rep, h.acc, h.fuel⟩
 
 /-- **The question whole.** `e` is the term under way; the state is the constant `g.s.t` with the slots from `g.s.a` to `g.s.sb`. -/
-theorem ask_runs {i : Nat} (hk : XInfixAt code i) (hng : ng + 80 ≤ cStackSlack)
-    (hget : (getQC (KView.withEnv W) (fun fe e => probeU fe e .whnf) ng).Meets 0 (Kraken.Labels.label! "kr_x_get")) (hend : EndsAt t R post)
+theorem ask_runs {wm : WMem (KView.withEnv W)} {i : Nat} (hk : XInfixAt code i) (hng : ng + 80 ≤ cStackSlack)
+    (hget : (asksGetK (KView.withEnv W) wm ng).Meets 0 (Kraken.Labels.label! "asks_get")) (hend : EndsAt t R post)
     (h : AtAsk hs y t b g q₀) (hR : ReadyH b g.s.A g.σ.store g.s.a (g.s.sb - g.s.a) g.w q₀ (BitVec.ofNat 64 g.s.t)) (hT : TermAt g.s.A g.x.img g.w e)
     (hcn : g.w.c = BitVec.ofNat 64 g.s.c) (hc1 : g.s.c ≤ 4096) (hbx : q₀.regs.rbx.toBitVec = BitVec.ofNat 64 g.s.t) (hlt : LiveE g.σ.store g.s.t)
     (hel : e ≠ 0 → LiveE g.σ.store e)
@@ -73,9 +73,10 @@ theorem ask_runs {i : Nat} (hk : XInfixAt code i) (hng : ng + 80 ≤ cStackSlack
     (hself : ∀ A' x, askHash g.σ.store g.s.A g.s.a (g.s.sb - g.s.a) (BitVec.ofNat 64 g.s.t) = (A', some x) → askFar x g.s.c = false → e ≠ 0 → g.σ.store.resBit e = true →
       g.σ.hm.ask[askPlace x]? = some ⟨g.s.t, e, A'.nodesUp g.s.a (g.s.sb - g.s.a)⟩ →
       ∀ q, KpA q₀ q → (q.dmem ⊨ Mem y R ra t b (withA g A')) → Runs (Kraken.Labels.label! "wm_run__asked") q post)
-    (hhit : ∀ A' x e₀ r, askHash g.σ.store g.s.A g.s.a (g.s.sb - g.s.a) (BitVec.ofNat 64 g.s.t) = (A', some x) → askFar x g.s.c = false → e ≠ 0 → g.σ.store.resBit e = true →
+    (hhit : ∀ A' x e₀ r x', askHash g.σ.store g.s.A g.s.a (g.s.sb - g.s.a) (BitVec.ofNat 64 g.s.t) = (A', some x) → askFar x g.s.c = false → e ≠ 0 → g.σ.store.resBit e = true →
       g.σ.hm.ask[askPlace x]? = some ⟨g.s.t, e₀, A'.nodesUp g.s.a (g.s.sb - g.s.a)⟩ → e₀ ≠ e → probeU y.fe y.e .whnf e₀ g.σ = .ok (some r, g.σ) → LiveE g.σ.store r →
-      ∀ q, KpE q₀ q → q.regs.rbx.toBitVec = BitVec.ofNat 64 r → q.regs.r13.toBitVec = g.w.sb → (q.dmem ⊨ Mem y R ra t b (withA g A')) →
+      Counted wm y.fe g.x x' g.σ → ∀ q, KpE q₀ q → q.regs.rbx.toBitVec = BitVec.ofNat 64 r → q.regs.r13.toBitVec = g.w.sb →
+      (q.dmem ⊨ Mem y R ra t b { withA g A' with x := x', σ := g.σ.asked }) →
       Runs (Kraken.Labels.label! "wm_run__stop_t") q post)
     (hput : ∀ A' x us, askHash g.σ.store g.s.A g.s.a (g.s.sb - g.s.a) (BitVec.ofNat 64 g.s.t) = (A', some x) → askFar x g.s.c = false → e ≠ 0 → g.σ.store.resBit e = true →
       (∀ e₀, g.σ.hm.ask[askPlace x]? = some ⟨g.s.t, e₀, A'.nodesUp g.s.a (g.s.sb - g.s.a)⟩ → e₀ ≠ e ∧ probeU y.fe y.e .whnf e₀ g.σ = .ok (none, g.σ)) →
@@ -89,7 +90,7 @@ theorem ask_runs {i : Nat} (hk : XInfixAt code i) (hng : ng + 80 ≤ cStackSlack
   obtain ⟨ht0, -, -, -, ht32⟩ := live_facts h.rep.1 hlt
   have htab := (hs.krep_asks h.rep).1
   have htw := (hs.kacc_asks h.acc).1
-  have hbn : q₀.regs.rbx.toBitVec.toNat = g.s.t := by rw [hbx, BitVec.toNat_ofNat]; omega
+  have hbn : q₀.regs.rbx.toBitVec.toNat = g.s.t := by rw [hbx, BitVec.toNat_ofNat]; lia
   have hD : Dock y.S b g.σ.store g.x.img q₀ :=
     ⟨h14, h.rbp, h.rep.1, by rw [h15]; exact h.acc.1.2.1, RdOK.of_wr h.acc.1.1, (RdOK.of_wr h.run.acc.1).within (by simp)⟩
   have hp : ∀ x, askPlace x < PLACES := fun x => by rw [PLACES_eq]; exact askPlace_lt x
@@ -101,7 +102,7 @@ theorem ask_runs {i : Nat} (hk : XInfixAt code i) (hng : ng + 80 ≤ cStackSlack
   ·
     rw [h15, ← hF] at h10
     refine ask_same_runs (g := withA g A') hk hng hget hend (h.next h7.kpA.toKpE A') (hp x) h5 h8 h9 (hel h3)
-      (fun g1 q' g2 g3 => ?_) (fun r g1 g2 g3 q' g4 g5 g6 g7 => hhit A' x e₀ r h1 h2 h3 h4 h5 g1 g2 g3 q' (h7.kpA.toKpE.trans g4) g5 g6 g7)
+      (fun g1 q' g2 g3 => ?_) (fun r x' g1 g2 g3 g0 q' g4 g5 g6 g7 => hhit A' x e₀ r x' h1 h2 h3 h4 h5 g1 g2 g3 g0 q' (h7.kpA.toKpE.trans g4) g5 g6 g7)
       (fun us g1 g2 g3 g4 q' g5 g6 => ?_) h10
     · subst g1; exact hself A' x h1 h2 h3 h4 h5 q' (h7.kpA.trans g2) g3
     · refine hput A' x us h1 h2 h3 h4 (fun e₁ g7 => ?_) g1 g4 q' (h7.kpA.trans g5) g6

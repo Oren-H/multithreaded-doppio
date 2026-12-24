@@ -22,10 +22,10 @@ theorem FreshFrom.refl (st : Store) (img : StoreImg) : FreshFrom st st img := by
 /-- A cache word lies inside its node. -/
 theorem cacheWords_lt (v : Node) {w : Nat} (hw : w ∈ cacheWords v) : w < v.words := by
   rcases v with e | l | us | n | x | x
-  · cases e <;> simp [cacheWords, Node.words] at hw ⊢ <;> (try split) <;> omega
-  · simp [cacheWords, Node.words] at hw ⊢; omega
+  · cases e <;> simp [cacheWords, Node.words] at hw ⊢ <;> (try split) <;> lia
+  · simp [cacheWords, Node.words] at hw ⊢; lia
   · simp [cacheWords] at hw
-  · cases n <;> simp [cacheWords, Node.words] at hw ⊢ <;> omega
+  · cases n <;> simp [cacheWords, Node.words] at hw ⊢ <;> lia
   · simp [cacheWords] at hw
   · simp [cacheWords] at hw
 
@@ -38,7 +38,7 @@ theorem FreshFrom.intern {st0 st st' : Store} {img img' : StoreImg} {v : Node} {
     intro g ent hg hn w hw
     have hsp := (hok.wf.span g ent hg).2
     have hlt := cacheWords_lt ent.node hw
-    exact (hgr.old (g + w) (by rw [hok.top]; simp only [Handle] at hsp ⊢; omega)).trans (hf g ent hg hn w hw)
+    exact (hgr.old (g + w) (by rw [hok.top]; simp only [Handle] at hsp ⊢; lia)).trans (hf g ent hg hn w hw)
   intro g ent hg hn w hw
   rcases ConLecheX86.Link.intern_cases hint with ⟨-, rfl⟩ | ⟨-, -, -, rfl, rfl⟩
   · exact old g ent hg hn w hw

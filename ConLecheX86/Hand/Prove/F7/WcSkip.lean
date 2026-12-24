@@ -115,14 +115,14 @@ end Model
 /-- The fuel word's test of the skip, `subq $2, 64(%r14); jb`: passed, there were two steps left. -/
 theorem fuel_ge2 {φ : Nat} (h : (BitVec.ofNat 64 φ).ult 2#64 = false) (h2 : φ < 2 ^ 64) : 2 ≤ φ := by
   simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at h
-  omega
+  lia
 
 /-- The fuel word counted down by two. -/
 theorem fuel_sub2 {φ : Nat} (h2 : 2 ≤ φ) (h : φ < 2 ^ 64) :
     BitVec.ofNat 64 φ - 2#64 = BitVec.ofNat 64 (φ - 2) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- A record whose kind byte is not `CK_CTOR` (5) is not a constructor's. -/
 theorem kind_ne_ctor {ws : List (BitVec 64)} {lim o : Nat} {ci : CInfoH}
@@ -134,7 +134,7 @@ theorem kind_ne_ctor {ws : List (BitVec 64)} {lim o : Nat} {ci : CInfoH}
   have : BitVec.setWidth 8 (ws.getD o 0) = 5#8 := by
     apply BitVec.eq_of_toNat_eq
     simp only [ConLecheX86.Prove.Store.fld, Nat.pow_zero, Nat.div_one] at hK
-    simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
   rw [this] at hk; exact absurd hk (by decide)
 
 /-! ## The walk -/
@@ -163,7 +163,7 @@ theorem pcs_walk {T : MachineState → Prop} {k : Nat} (hk : XInfixAt ConLecheX8
   obtain ⟨htag, hflc, h2, h3, h32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hok hvc
   refine exit_runs (fun m0 hm0 => ?_)
   xgoto hk hm0
-  have hcx1 : s.regs.rcx.toBitVec.toNat + 1 < img.us.length := by omega
+  have hcx1 : s.regs.rcx.toBitVec.toNat + 1 < img.us.length := by lia
   xrun hk stops ["whnf_core__pcs_walk", "whnf_core__pcs_head"]
   ·
     rename_i hb
@@ -221,10 +221,10 @@ theorem eps_walk_l {T : MachineState → Prop} {k : Nat} (hk : XInfixAt ConLeche
   have hfn' : Red.appFnS st f = some hh := by
     rw [← hfn, ConLecheX86.F2.Prove.F5.Spine.appFnS_app hvc hf]
   have hcf1 : (BitVec.setWidth 64 (img.us.getD (s.regs.rcx.toBitVec.toNat + 1) 0#32)).toNat + 1 < img.us.length := by
-    rw [hcxf]; omega
+    rw [hcxf]; lia
   refine exit_runs (fun m0 hm0 => ?_)
   xgoto hk hm0
-  have hcx1 : s.regs.rcx.toBitVec.toNat + 1 < img.us.length := by omega
+  have hcx1 : s.regs.rcx.toBitVec.toNat + 1 < img.us.length := by lia
   xrun hk stops ["whnf_core__eps_walk_l", "whnf_core__eps_head"]
   ·
     rename_i hb
@@ -261,7 +261,7 @@ theorem eps_walk {T : MachineState → Prop} {k : Nat} (hk : XInfixAt ConLecheX8
   obtain ⟨htag, hflc, h2, h3, h32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hok hvc
   refine exit_runs (fun m0 hm0 => ?_)
   xgoto hk hm0
-  have hcx1 : s.regs.rcx.toBitVec.toNat + 1 < img.us.length := by omega
+  have hcx1 : s.regs.rcx.toBitVec.toNat + 1 < img.us.length := by lia
   xrun hk stops ["whnf_core__eps_walk_l", "whnf_core__eps_head"]
   ·
     rename_i hb

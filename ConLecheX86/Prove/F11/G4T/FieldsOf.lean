@@ -163,7 +163,7 @@ theorem piBinders_len : ∀ (fuel : Nat) {h : Handle} {σ σ' : RState} {bs : Li
       change Except.ok ((ty :: bs', r'), σc) = _ at hr
       simp only [Except.ok.injEq, Prod.mk.injEq] at hr
       rw [← hr.1.1]
-      simp only [List.length_cons]; omega
+      simp only [List.length_cons]; lia
     · simp only [Pure.pure, StateT.pure, Except.pure, Except.ok.injEq, Prod.mk.injEq] at hr
       rw [← hr.1.1]; simp
 
@@ -208,11 +208,11 @@ theorem roomOK_alloc {b t l : BitVec 64} {n : Nat} (h : IbRoomOK b t l) (hn : n 
   have ht : (t + BitVec.ofNat 64 n).toNat = t.toNat + n := by
     rw [BitVec.toNat_add, BitVec.toNat_ofNat]
     have := h.le2
-    rw [Nat.mod_eq_of_lt (a := n) (by omega), Nat.mod_eq_of_lt (by omega)]
+    rw [Nat.mod_eq_of_lt (a := n) (by lia), Nat.mod_eq_of_lt (by lia)]
   refine ⟨⟨?_, ?_, ?_, h.al_lim⟩, ht⟩ <;> rw [ht]
-  · have := h.le1; omega
-  · have := h.le2; omega
-  · have := h.al_top; omega
+  · have := h.le1; lia
+  · have := h.le2; lia
+  · have := h.al_top; lia
 
 /-- The room's access facts at a higher top. -/
 theorem roomAcc_up [XHost] {S t l : BitVec 64} {n : Nat} (h : IbRoomAcc S t l) (hn : t.toNat + n ≤ l.toNat) :
@@ -221,23 +221,23 @@ theorem roomAcc_up [XHost] {S t l : BitVec 64} {n : Nat} (h : IbRoomAcc S t l) (
   refine ⟨h1, h2, h3, ?_⟩
   have hl := l.isLt
   have e : (t + BitVec.ofNat 64 n).toNat = t.toNat + n := by
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := n) (by omega), Nat.mod_eq_of_lt (by omega)]
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := n) (by lia), Nat.mod_eq_of_lt (by lia)]
   rw [e]
-  have := h4.sub n (l.toNat - t.toNat - n) (by omega)
-  rwa [show l.toNat - t.toNat - n = l.toNat - (t.toNat + n) by omega] at this
+  have := h4.sub n (l.toNat - t.toNat - n) (by lia)
+  rwa [show l.toNat - t.toNat - n = l.toNat - (t.toNat + n) by lia] at this
 
 /-- The low half of a word, zero-extended, as a number. -/
 theorem lo_toNat (w : BitVec 64) : (BitVec.setWidth 64 (BitVec.setWidth 32 (w >>> 0))).toNat = w.toNat % 2 ^ 32 := by
   rw [BitVec.ushiftRight_zero, BitVec.toNat_setWidth, BitVec.toNat_setWidth]
   have := Nat.mod_lt w.toNat (show 0 < 2 ^ 32 by decide)
-  omega
+  lia
 
-theorem round8_ge' (n : Nat) : n ≤ round8 n := by unfold round8; omega
+theorem round8_ge' (n : Nat) : n ≤ round8 n := by unfold round8; lia
 
 theorem split4' {a : BitVec 64} {n : Nat} (h4 : 4 ≤ n) (hn : n ≤ 2 ^ 64) :
     memRegion a n = memRegion a 4 ∗ memRegion (a + 4#64) (n - 4) := by
-  have := memRegion_split a 4 (n - 4) (by omega)
-  rwa [show 4 + (n - 4) = n by omega] at this
+  have := memRegion_split a 4 (n - 4) (by lia)
+  rwa [show 4 + (n - 4) = n by lia] at this
 
 theorem nat_le3' {a b : Nat} (h : a + 3 ≤ b) : a + 3 ≤ b := h
 
@@ -255,10 +255,10 @@ theorem words32_memRegion' : ∀ (vs : List (BitVec 32)) (a : BitVec 64), 4 * vs
     rw [X86WP.Heap.pointsToWords32_nil, List.length_nil, Nat.mul_zero, memRegion_zero]
     exact SepProp.entails_refl _
   | v :: vs, a, h => by
-    rw [X86WP.Heap.pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by omega,
-      memRegion_split a 4 (4 * vs.length) (by simp only [List.length_cons] at h; omega)]
+    rw [X86WP.Heap.pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by lia,
+      memRegion_split a 4 (4 * vs.length) (by simp only [List.length_cons] at h; lia)]
     exact SepProp.sepConj_mono (pts32_memRegion' a v)
-      (words32_memRegion' vs (a + 4#64) (by simp only [List.length_cons] at h; omega))
+      (words32_memRegion' vs (a + 4#64) (by simp only [List.length_cons] at h; lia))
 
 /-- A part `A` of the assertion weakened to `B`. -/
 theorem sat_swap {m : Mem 64} {P A B Q : SepProp} (hm : m ⊨ P) (he : P ⊢ A ∗ Q) (hab : A ⊢ B) : m ⊨ B ∗ Q :=
@@ -301,7 +301,7 @@ theorem ihWords_append (xs ys : List (Nat × Nat)) :
 theorem ihWords_length (xs : List (Nat × Nat)) : (MinorSlot.ihWords xs).length = 2 * xs.length := by
   induction xs with
   | nil => rfl
-  | cons q xs ih => rw [ihWords_cons, List.length_cons, List.length_cons, ih, List.length_cons]; omega
+  | cons q xs ih => rw [ihWords_cons, List.length_cons, List.length_cons, ih, List.length_cons]; lia
 
 /-- The ih pairs around pair `j` (its two cells at `A + 8j` and `A + 8j + 4`). -/
 theorem ih_split (A : BitVec 64) (ihs : List (Nat × Nat)) (j : Nat) (hj : j < ihs.length) :
@@ -313,7 +313,7 @@ theorem ih_split (A : BitVec 64) (ihs : List (Nat × Nat)) (j : Nat) (hj : j < i
   conv => lhs; rw [← List.take_append_drop j ihs]
   rw [ihWords_append, ConLecheX86.Prove.F9.words32RO_append, List.drop_eq_getElem_cons hj, ihWords_cons,
     ConLecheX86.Prove.F9.pointsToWords32RO_cons, ConLecheX86.Prove.F9.pointsToWords32RO_cons, ihWords_length,
-    List.length_take, Nat.min_eq_left (Nat.le_of_lt hj), show 4 * (2 * j) = 8 * j by omega]
+    List.length_take, Nat.min_eq_left (Nat.le_of_lt hj), show 4 * (2 * j) = 8 * j by lia]
 
 /-- One more KIND word, as its two halves. -/
 theorem kinds_snoc (rt : BitVec 64) (ks : List ClassField) (c : ClassField) :
@@ -322,7 +322,7 @@ theorem kinds_snoc (rt : BitVec 64) (ks : List ClassField) (c : ClassField) :
         ((rt + BitVec.ofNat 64 (8 * ks.length)) ↦₃₂ (kindWord c).extractLsb' 0 32) ∗
         ((rt + BitVec.ofNat 64 (8 * ks.length) + 4#64) ↦₃₂ (kindWord c).extractLsb' 32 32) := by
   rw [List.map_append, Env.Halves.halves_append, X86WP.Heap.WordList.words32_append, Env.Halves.length_halves,
-    List.length_map, show 4 * (2 * ks.length) = 8 * ks.length by omega]
+    List.length_map, show 4 * (2 * ks.length) = 8 * ks.length by lia]
   simp only [List.map_cons, List.map_nil, Env.Halves.halves, X86WP.Heap.pointsToWords32_cons,
     X86WP.Heap.pointsToWords32_nil, SepProp.sepConj_emp]
 
@@ -336,7 +336,7 @@ theorem kind_ord_hi : (kindWord .ordinary).extractLsb' 32 32 = 0#32 := by
 theorem kindWord_rec {c n : Nat} (hc : c + 1 < 2 ^ 32) (hn : n < 2 ^ 32) :
     kindWord (.recursive c n) = BitVec.ofNat 32 n ++ BitVec.ofNat 32 (c + 1) := by
   have hx : c + 1 + n * 2 ^ 32 < 2 ^ 64 := by
-    have h1 : c + 1 + n * 2 ^ 32 < (n + 1) * 2 ^ 32 := by rw [Nat.succ_mul]; omega
+    have h1 : c + 1 + n * 2 ^ 32 < (n + 1) * 2 ^ 32 := by rw [Nat.succ_mul]; lia
     have h2 : (n + 1) * 2 ^ 32 ≤ 2 ^ 32 * 2 ^ 32 := Nat.mul_le_mul_right _ hn
     exact Nat.lt_of_lt_of_le h1 h2
   apply BitVec.eq_of_toNat_eq
@@ -372,12 +372,12 @@ theorem roomAcc_mono [XHost] {S t t' l : BitVec 64} (h : IbRoomAcc S t l) (h1 : 
     (h2 : t'.toNat ≤ l.toNat) : IbRoomAcc S t' l := by
   obtain ⟨a1, a2, a3, a4⟩ := h
   refine ⟨a1, a2, a3, ?_⟩
-  have := a4.sub (t'.toNat - t.toNat) (l.toNat - t'.toNat) (by omega)
+  have := a4.sub (t'.toNat - t.toNat) (l.toNat - t'.toNat) (by lia)
   have e : t + BitVec.ofNat 64 (t'.toNat - t.toNat) = t' := by
     apply BitVec.eq_of_toNat_eq
     have := t'.isLt
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := t'.toNat - t.toNat) (by omega)]
-    omega
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := t'.toNat - t.toNat) (by lia)]
+    lia
   rwa [e] at this
 
 /-- The room's tail grows over a list `ib_pi_binders` made and its pad. -/
@@ -389,20 +389,20 @@ theorem tail_grow {X top : BitVec 64} {bs : List Handle} (hX : X.toNat ≤ top.t
   have h4 := round8_ge' (4 * bs.length)
   have e1 : (top + BitVec.ofNat 64 (round8 (4 * bs.length))).toNat - X.toNat =
       (top.toNat - X.toNat) + (4 * bs.length + (round8 (4 * bs.length) - 4 * bs.length)) := by
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := round8 (4 * bs.length)) (by omega),
-      Nat.mod_eq_of_lt (by omega)]
-    omega
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := round8 (4 * bs.length)) (by lia),
+      Nat.mod_eq_of_lt (by lia)]
+    lia
   have hXl := X.isLt
   rw [e1, memRegion_split X (top.toNat - X.toNat) (4 * bs.length + (round8 (4 * bs.length) - 4 * bs.length))
-    (by omega)]
+    (by lia)]
   have e2 : X + BitVec.ofNat 64 (top.toNat - X.toNat) = top := by
     apply BitVec.eq_of_toNat_eq
     have := top.isLt
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := top.toNat - X.toNat) (by omega)]
-    omega
-  rw [e2, memRegion_split top (4 * bs.length) (round8 (4 * bs.length) - 4 * bs.length) (by omega)]
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := top.toNat - X.toNat) (by lia)]
+    lia
+  rw [e2, memRegion_split top (4 * bs.length) (round8 (4 * bs.length) - 4 * bs.length) (by lia)]
   refine SepProp.sepConj_mono_right (SepProp.sepConj_mono_left ?_)
-  have := words32_memRegion' (G0.cells32 bs) top (by simp only [G0.cells32, List.length_map]; omega)
+  have := words32_memRegion' (G0.cells32 bs) top (by simp only [G0.cells32, List.length_map]; lia)
   simp only [G0.cells32, List.length_map] at this
   exact this
 

@@ -137,7 +137,7 @@ theorem appArgs_facts {st : Store} (hwf : st.WF) : ∀ (h : Handle) (acc args : 
         · rw [r3_appArgsAccS_app hv hf] at ha
           rw [r3_numArgsS_app hv hf] at hn
           obtain ⟨h1, h2⟩ := ih f hf (a :: acc) args (n + 1) k ha hn
-          refine ⟨by simp only [List.length_cons] at h1; omega, fun hacc => h2 ?_⟩
+          refine ⟨by simp only [List.length_cons] at h1; lia, fun hacc => h2 ?_⟩
           intro b hb
           rcases List.mem_cons.1 hb with rfl | hb
           · exact r3_app_arg_live hwf hv
@@ -185,7 +185,7 @@ theorem r3_end_any {m : DataMem} {P R X : SepProp} (hm : m ⊨ P) (he : P ⊢ R 
 theorem r3_ofNat_inj {a b : Nat} (ha : a < 2 ^ 64) (hb : b < 2 ^ 64)
     (h : BitVec.ofNat 64 a = BitVec.ofNat 64 b) : a = b := by
   have := congrArg BitVec.toNat h
-  simp only [BitVec.toNat_ofNat] at this; omega
+  simp only [BitVec.toNat_ofNat] at this; lia
 
 theorem r3_ofNat_ne {a b : Nat} (_ha : a < 2 ^ 64) (_hb : b < 2 ^ 64)
     (h : (BitVec.ofNat 64 a == BitVec.ofNat 64 b) = false) : a ≠ b := by
@@ -193,11 +193,11 @@ theorem r3_ofNat_ne {a b : Nat} (_ha : a < 2 ^ 64) (_hb : b < 2 ^ 64)
 
 theorem r3_ult_false {a b : Nat} (ha : a < 2 ^ 64) (hb : b < 2 ^ 64)
     (h : (BitVec.ofNat 64 a).ult (BitVec.ofNat 64 b) = false) : b ≤ a := by
-  simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not, Nat.not_lt] at h; omega
+  simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not, Nat.not_lt] at h; lia
 
 theorem r3_ult_true {a b : Nat} (ha : a < 2 ^ 64) (hb : b < 2 ^ 64)
     (h : (BitVec.ofNat 64 a).ult (BitVec.ofNat 64 b) = true) : a < b := by
-  simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at h; omega
+  simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at h; lia
 
 /-- The kind byte 6 is a recursor's. -/
 theorem kind_rec {ws : List (BitVec 64)} {lim o : Nat} {c : CInfoH} (hc : CRecOK ws lim o c)
@@ -205,16 +205,16 @@ theorem kind_rec {ws : List (BitVec 64)} {lim o : Nat} {c : CInfoH} (hc : CRecOK
   obtain ⟨-, -, -, -, hK⟩ := hc
   cases c with
   | recInfo cv mI rP isK rules => exact ⟨cv, mI, rP, isK, rules, rfl⟩
-  | axiomInfo _ => simp only [KindAt] at hK; omega
-  | defnInfo _ _ _ => simp only [KindAt] at hK; omega
-  | thmInfo _ => simp only [KindAt] at hK; omega
-  | indInfo _ _ => simp only [KindAt] at hK; omega
-  | ctorInfo _ _ _ _ => simp only [KindAt] at hK; omega
+  | axiomInfo _ => simp only [KindAt] at hK; lia
+  | defnInfo _ _ _ => simp only [KindAt] at hK; lia
+  | thmInfo _ => simp only [KindAt] at hK; lia
+  | indInfo _ _ => simp only [KindAt] at hK; lia
+  | ctorInfo _ _ _ _ => simp only [KindAt] at hK; lia
 
 theorem r3_kind_eq {w : BitVec 64} (h : BitVec.setWidth 8 w = 6#8) : fld w 0 8 = 6 := by
   have h' := congrArg BitVec.toNat h
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h'
-  simp only [fld, Nat.pow_zero, Nat.div_one]; omega
+  simp only [fld, Nat.pow_zero, Nat.div_one]; lia
 
 theorem r3_kind_ne {ws : List (BitVec 64)} {lim o : Nat} {ci : CInfoH} (hc : CRecOK ws lim o ci)
     (hk : (BitVec.setWidth 8 (ws.getD o 0) == 6#8) = false) :
@@ -225,7 +225,7 @@ theorem r3_kind_ne {ws : List (BitVec 64)} {lim o : Nat} {ci : CInfoH} (hc : CRe
   have : BitVec.setWidth 8 (ws.getD o 0) = 6#8 := by
     apply BitVec.eq_of_toNat_eq
     simp only [fld, Nat.pow_zero, Nat.div_one] at hK
-    simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
   rw [this] at hk; exact absurd hk (by decide)
 
 theorem r3_hi32 (w : BitVec 64) : BitVec.setWidth 64 (BitVec.setWidth 32 (w >>> 32)) = BitVec.ofNat 64 (fld w 32 32) := by
@@ -280,12 +280,12 @@ theorem numArgs_le {st : Store} : ∀ (h n k : Nat), Red.numArgsS st h n = some 
           have := ih f hf (n + 1) k hn
           have hf' : (f : Nat) < (h : Nat) := hf
           simp only [Handle] at this hf' ⊢
-          omega
+          lia
         · rw [Red.numArgsS, hv] at hn; simp [hf] at hn
       · have hna : ∀ f a, v ≠ .app f a := fun f a he => hav ⟨f, a, he⟩
         rw [r3_numArgsS_other hv hna] at hn
         cases hn
-        omega
+        lia
 
 theorem wpS_set_rax_rdx [XHost] {rest : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop}
     {s : MachineData} {M : DataMem → Prop} {a d : BitVec 64}
@@ -331,11 +331,11 @@ theorem r3_alloc_split [XHost] {lo r : BitVec 64} {B k : Nat} (hn : lo.toNat + B
   have hr := r.isLt
   rw [memRegion_split_below (n := B) hn]
   have e : (r - BitVec.ofNat 64 B).toNat = r.toNat - B := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e, ← sepConj_assoc]
   congr 1
-  have := memRegion_split (r - BitVec.ofNat 64 B) (4 * k) (B - 4 * k) (by omega)
-  rw [show 4 * k + (B - 4 * k) = B by omega] at this
+  have := memRegion_split (r - BitVec.ofNat 64 B) (4 * k) (B - 4 * k) (by lia)
+  rw [show 4 * k + (B - 4 * k) = B by lia] at this
   exact this
 
 /-- Opening `4k` bytes of a region as `k` u32 cells of unknown contents. -/
@@ -363,7 +363,7 @@ theorem r3_free [XHost] {lo r : BitVec 64} {B : Nat} {cs : List (BitVec 32)} (hn
       memRegion lo (r.toNat - lo.toNat) := by
   have hr := r.isLt
   rw [r3_alloc_split hn hB]
-  exact sepConj_mono_left (words32_region _ _ (by omega))
+  exact sepConj_mono_left (words32_region _ _ (by lia))
 
 /-- The spine's handles in buffer A, read back. -/
 theorem r3_cs_args {args : List Nat} (h : ∀ a ∈ args, a < 2 ^ 32) :

@@ -70,12 +70,12 @@ theorem r_entry : (cuts x R ra t).Region ((strCertPinA A).Outcome 0 x R ra t) .e
   change s.regs.r14.toBitVec = x.S at h14t
   change s.regs.r15.toBitVec = x.B at h15t
   change x.lo.toNat + 1792 ≤ s.regs.rsp.toBitVec.toNat at hneed
-  have hst : GStk x.lo s 104 (s.regs.rsp.toBitVec - 104#64) := g_stk rfl hal (by decide) hsa (by omega)
+  have hst : GStk x.lo s 104 (s.regs.rsp.toBitVec - 104#64) := g_stk rfl hal (by decide) hsa (by lia)
   have hrd := hst.rd
   have hwr := hst.wr
   rw [show (strCertPinA A).pre x s.noMem = ACellsR A x.S x.B x.d x.σ x.g ∗
       memRegion x.lo (s.regs.rsp.toBitVec.toNat - x.lo.toNat) from rfl,
-    frame_split x.lo s.regs.rsp.toBitVec (by omega)]
+    frame_split x.lo s.regs.rsp.toBitVec (by lia)]
   refine ConLecheX86.Prove.F9.PinsC.wpS_held (V := A.V x.S x.B x.σ x.g) (Rest := ?rest) ?ent (fun hH => ?_)
   case ent => unfold ACellsR; xent
   obtain ⟨env, hw, hV0, hs, hpins⟩ : ∃ env, (stOR A x.σ).WF ∧ EnvOKV (stOR A x.σ) (A.fv x.σ x.g) env ∧
@@ -89,7 +89,7 @@ theorem r_entry : (cuts x R ra t).Region ((strCertPinA A).Outcome 0 x R ra t) .e
       memRegion (s.regs.rsp.toBitVec - 92#64) 4 ∗ memRegion (s.regs.rsp.toBitVec - 88#64) 8 ∗
       memRegion (s.regs.rsp.toBitVec - 80#64) 8 ∗ memRegion (s.regs.rsp.toBitVec - 72#64) 64 ∗
       memRegion (s.regs.rsp.toBitVec - 8#64) 8) (by xent) hst rfl hdf rfl rfl h14t h15t trivial hlo
-    (by show x.lo.toNat + (104 + (320 + 8)) ≤ _; omega) hA ?_
+    (by show x.lo.toNat + (104 + (320 + 8)) ≤ _; lia) hA ?_
   intro s1 v σ1 g1 hm1 hr1 hg1 hlo1
   xrun hk
   ·
@@ -113,7 +113,7 @@ theorem r_entry : (cuts x R ra t).Region ((strCertPinA A).Outcome 0 x R ra t) .e
   refine g_loop (hLp x.S) X86WP.tgt_label ⟨s.regs.rsp.toBitVec - 104#64, task u, strFld, litFlOf env⟩
     ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (s.regs.rsp.toBitVec - 8#64) 8)
     (by rw [hX]; unfold TaskW; xent) hst rfl rfl rfl rfl h14t h15t rfl (hTk _ _ hu0 hul) (hF8 _ rfl)
-    ⟨env, by rw [hf1]; exact hV0.decode, rfl⟩ hlo1 (hwr.within (by rw [BitVec.sub_self]; decide)) (by omega) hA ?_
+    ⟨env, by rw [hf1]; exact hV0.decode, rfl⟩ hlo1 (hwr.within (by rw [BitVec.sub_self]; decide)) (by lia) hA ?_
   intro s2 σ2 g2 hm2 hg2
   rw [hX]
   unfold TaskW
@@ -126,7 +126,7 @@ theorem r_entry : (cuts x R ra t).Region ((strCertPinA A).Outcome 0 x R ra t) .e
     show _ = gateLoopHF2 A.C (A.fv x.σ g1) (litFlOf env) none strStmts (some u) strFld x.σ.inl 0 x.σ.pst x.σ.pins x.σ.core
     rw [hf1]
     exact strCertPin_run hLF hw hV0 hguard hu
-  · rw [frame_split x.lo s.regs.rsp.toBitVec (by omega)]
+  · rw [frame_split x.lo s.regs.rsp.toBitVec (by lia)]
     xsep hm
 
 end Regions
@@ -140,7 +140,7 @@ theorem str_cert_pin_meets {T : Tables2} {k : Nat} (hk : XInfixAt code k) (hP : 
     (hLp : ∀ S, (loopA A S).Meets 0 (Kraken.Labels.label! "sg_loop")) :
     (strCertPinA A).Meets 0 (Kraken.Labels.label! "str_cert_pin") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label
     (fun | .entry => r_entry hk hP hL hFL hG hLF (fun _ _ => task_ok h11 hG) hF8 hSE hLp x R ra t hargs hacc hal)

@@ -156,7 +156,7 @@ theorem span_ls2 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : 
   have h6 := two_le_words ent.node
   have h7 : ent.node.units = 2 * ent.node.words := by rw [hn']; rfl
   simp only [Handle] at h1 ⊢
-  omega
+  lia
 
 /-- **The return** from the loop's frame at `r` (the entry's `rsp - 24`). -/
 theorem ae_ret [I : IndCtx RState] {nd n : Nat} {x : KArgs V AE} {R : SepProp} {ra : Int64} {t st : MachineData}
@@ -171,11 +171,11 @@ theorem ae_ret [I : IndCtx RState] {nd n : Nat} {x : KArgs V AE} {R : SepProp} {
         ((ConLecheX86.F2.Prove.F7.KCells V x.S x.B x' ∗ (((x.S + 56#64) ↦₆₄ x.lim) ∗ ((x.S + 64#64) ↦₆₄ BitVec.ofNat 64 φ') ∗
           ((x.S + 1240#64) ↦₆₄ BitVec.ofNat 64 x.e.toNat)) ∗ memRegion x.lo (r.toNat - x.lo.toNat)) ∗ R)) :
     (annEqC V nd n).Outcome 0 x R ra t ⟨st, ra⟩ := by
-  refine ConLecheX86.F2.Prove.F7.rmC.out_ret V v σ' x' φ' (by rw [hrsp, hr]; bv_omega) hdf hsaved hkept ⟨hM, hrax, hrep, hgeo, hext, hφ, hext_pk⟩ ?_
+  refine ConLecheX86.F2.Prove.F7.rmC.out_ret V v σ' x' φ' (by rw [hrsp, hr]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) hdf hsaved hkept ⟨hM, hrax, hrep, hgeo, hext, hφ, hext_pk⟩ ?_
   rw [ConLecheX86.Prove.F11.Iota.LvlEq.split24 hlo, hr]
-  have e1 : r + 24#64 - 8#64 = r + 16#64 := by bv_omega
-  have e2 : r + 24#64 - 16#64 = r + 8#64 := by bv_omega
-  have e3 : r + 24#64 - 24#64 = r := by bv_omega
+  have e1 : r + 24#64 - 8#64 = r + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : r + 24#64 - 16#64 = r + 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : r + 24#64 - 24#64 = r := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1, e2, e3]
   have hm' := Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pointsTo64_memRegion _ _)
     (sepConj_mono_left (pointsTo64_memRegion _ _)))) hm

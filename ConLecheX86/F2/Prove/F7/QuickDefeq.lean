@@ -132,7 +132,7 @@ theorem tag32 {st : Store} {ws : List (BitVec 32)} (har : ArenaOK2 st ws) {h : N
     (hv : st.viewE? h = some v) :
     BitVec.setWidth 32 (BitVec.setWidth 8 (ws.getD h 0#32)) = BitVec.ofNat 32 (tagOf (.e v)) :=
   ConLecheX86.Prove.Store.tagXu (ConLecheX86.F2.Prove.F7.Arm.tag_of_viewE har hv)
-    (by have := ConLecheX86.Prove.F7.QuickDefeq.tagOf_lt (.e v); omega)
+    (by have := ConLecheX86.Prove.F7.QuickDefeq.tagOf_lt (.e v); lia)
 
 theorem tagOf_lt (v : Node) : tagOf v < 32 := by
   rcases v with (_ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _) | (_ | _ | _ | _ | _) | _ | (_ | _ | _) | _ <;>
@@ -142,14 +142,14 @@ theorem tag_eq_iff (v : Node) (c : Nat) (hc : c < 32) :
     BitVec.ofNat 32 (tagOf v) = BitVec.ofNat 32 c ↔ tagOf v = c := by
   have := tagOf_lt v
   constructor
-  · intro h; have := congrArg BitVec.toNat h; simp only [BitVec.toNat_ofNat] at this; omega
+  · intro h; have := congrArg BitVec.toNat h; simp only [BitVec.toNat_ofNat] at this; lia
   · intro h; rw [h]
 
 theorem tag_eq_tag (v w : Node) :
     BitVec.ofNat 32 (tagOf v) = BitVec.ofNat 32 (tagOf w) ↔ tagOf v = tagOf w := by
   have := tagOf_lt v; have := tagOf_lt w
   constructor
-  · intro h; have := congrArg BitVec.toNat h; simp only [BitVec.toNat_ofNat] at this; omega
+  · intro h; have := congrArg BitVec.toNat h; simp only [BitVec.toNat_ofNat] at this; lia
   · intro h; rw [h]
 
 end Model

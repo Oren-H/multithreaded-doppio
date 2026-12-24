@@ -61,14 +61,14 @@ theorem lp_hi32 {a b : Nat} (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) :
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, pack_toNat' ha hb, BitVec.toNat_ofNat,
     Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 omit [XHost] in
 theorem lp_sw_eq {r : BitVec 64} {m : Nat} (hr : r.toNat < 2 ^ 32) (hm : m < 2 ^ 32)
     (h : BitVec.setWidth 32 r = BitVec.ofNat 32 m) : r.toNat = m := by
   have := congrArg BitVec.toNat h
   rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 omit [XHost] in
 theorem lp_sw_ne {r : BitVec 64} {m : Nat} (hr : r.toNat < 2 ^ 32)

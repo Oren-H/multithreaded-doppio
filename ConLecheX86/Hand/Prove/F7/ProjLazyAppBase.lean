@@ -131,17 +131,17 @@ theorem ap_opName_iff {fe : EnvV} {st : Store} {us hs : List (BitVec 32)}
     · obtain ⟨op, hop⟩ := Option.isSome_iff_exists.mp h
       have h1 := (hF.2.2.1 c v hc op).mp hop
       have h2 := ConLecheX86.Prove.F7.ReduceNat.ctorIdx_le op
-      omega
-    · have := h23.mpr h; omega
-    · have := h24.mpr h; omega
+      lia
+    · have := h23.mpr h; lia
+    · have := h24.mpr h; lia
   · rintro ⟨h9, hle⟩
     by_cases h22 : (u64At us (c + 4) >>> 32).toNat % 32 ≤ 22
     · obtain ⟨op, hop, -⟩ := ConLecheX86.F2.Prove.F7.ReduceNat.op_of_flag hF hc
-        (j := (u64At us (c + 4) >>> 32).toNat % 32 - 9) (by omega) (by omega)
+        (j := (u64At us (c + 4) >>> 32).toNat % 32 - 9) (by lia) (by lia)
       exact Or.inl (Or.inl (by rw [hop]; rfl))
     · by_cases h : (u64At us (c + 4) >>> 32).toNat % 32 = 23
       · exact Or.inl (Or.inr (h23.mp h))
-      · exact Or.inr (h24.mp (by omega))
+      · exact Or.inr (h24.mp (by lia))
 
 /-- A name node names no operation at every other flag number. -/
 theorem ap_opName_false {fe : EnvV} {st : Store} {us hs : List (BitVec 32)}
@@ -158,17 +158,17 @@ theorem ap_fl_le24 {F : Nat} (hF : F < 32) (h9 : 9 ≤ F)
     (h : (16#32).ult (BitVec.ofNat 32 F - 8#32) = false) : F ≤ 24 := by
   simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_sub,
     BitVec.toNat_ofNat] at h
-  omega
+  lia
 
 /-- `cmpl $16, %eax; jbe` not taken: the flag is over 24. -/
 theorem ap_fl_gt24 {F : Nat} (hF : F < 32) (h9 : 9 ≤ F)
     (h : (16#32).ult (BitVec.ofNat 32 F - 8#32) = true) : 24 < F := by
   simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_sub, BitVec.toNat_ofNat] at h
-  omega
+  lia
 
 /-- H slot 101 lies 404 bytes into the H area. -/
 theorem ap_hs_off101 (a : BitVec 64) : (a + 8596#64 - (a + 8192#64)).toNat = 404 := by
-  rw [show a + 8596#64 - (a + 8192#64) = 404#64 by bv_omega]; rfl
+  rw [show a + 8596#64 - (a + 8192#64) = 404#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]; rfl
 
 /-! ## Store and word facts -/
 
@@ -178,7 +178,7 @@ theorem ap_slot_eq {us hs : List (BitVec 32)} {i j w : Nat} (hu : us.getD i 0 = 
   have h2 : us.getD i 0 = hs.getD j 0 := h
   rw [hu] at h2
   rw [← h2, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- `cmpl 8212(%r14), %edx` not taken: the name is not the H slot's. -/
 theorem ap_slot_ne {us hs : List (BitVec 32)} {i j w : Nat} (hu : us.getD i 0 = BitVec.ofNat 32 w)
@@ -189,7 +189,7 @@ theorem ap_slot_ne {us hs : List (BitVec 32)} {i j w : Nat} (hu : us.getD i 0 = 
       rw [hu]
       apply BitVec.eq_of_toNat_eq
       rw [BitVec.toNat_ofNat, ← he]
-      omega
+      lia
     exact h3
   rw [h2] at h
   simp at h

@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Walk.LiftCode
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 
 open Kraken.X64
 
@@ -9,6 +9,6 @@ namespace ConLecheX86.F2.Prove.Walk.LiftCode
 
 set_option maxRecDepth 8192
 
-theorem code_eq_text : code = ConLecheX86.Text.Version26.fn.lift_loose := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version29.fn.lift_loose := by rfl
 
 end ConLecheX86.F2.Prove.Walk.LiftCode

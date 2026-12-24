@@ -101,14 +101,14 @@ theorem dig_byte {x y : BitVec 64} {q : Nat} (hx : x.toNat = q) (hq : q < 2 ^ 32
     simp only [BitVec.toNat_umod, BitVec.toNat_setWidth, hx, hy, Nat.mod_eq_of_lt hq, Nat.reducePow,
       Nat.reduceMod]
   simp only [digB, BitVec.toNat_setWidth, BitVec.toNat_add, e1, BitVec.toNat_ofNat, Nat.reducePow, Nat.reduceMod]
-  omega
+  lia
 
 /-- The quotient the text keeps: `eax` after `divl %ecx`. -/
 theorem dig_quot {x y : BitVec 64} {q : Nat} (hx : x.toNat = q) (hq : q < 2 ^ 32) (hy : y.toNat = 10) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 x / BitVec.setWidth 32 y)).toNat = q / 10 := by
   simp only [BitVec.toNat_setWidth, BitVec.toNat_udiv, hx, hy, Nat.mod_eq_of_lt hq]
-  have : q / 10 < 2 ^ 32 := by omega
-  rw [Nat.mod_eq_of_lt (by decide : 10 < 2 ^ 32), Nat.mod_eq_of_lt (by omega : q / 10 < 2 ^ 64)]
+  have : q / 10 < 2 ^ 32 := by lia
+  rw [Nat.mod_eq_of_lt (by decide : 10 < 2 ^ 32), Nat.mod_eq_of_lt (by lia : q / 10 < 2 ^ 64)]
 
 /-- Replace a piece `X` of the precondition by a weaker `Y`, the rest inferred. -/
 theorem wpS_swap {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}
@@ -141,19 +141,19 @@ theorem toEnd2 {X R Q : SepProp} {m : DataMem} (h : X ⊢ R ∗ Q) (hm : m ⊨ a
 theorem list_wr {rt L top lim : BitVec 64} {lv : List (BitVec 32)} (hw : WrOK rt (lim.toNat - rt.toNat))
     (hok : ListsOK rt L lv top) (htl : top.toNat ≤ lim.toNat) : WrOK L (4 * lv.length) := by
   obtain ⟨h1, h2, h3⟩ := hok
-  have := hw.sub (L.toNat - rt.toNat) (4 * lv.length) (by omega)
+  have := hw.sub (L.toNat - rt.toNat) (4 * lv.length) (by lia)
   have e : rt + BitVec.ofNat 64 (L.toNat - rt.toNat) = L := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
     have := L.isLt; have := rt.isLt
-    rw [Nat.mod_eq_of_lt (by omega : L.toNat - rt.toNat < 2 ^ 64), Nat.mod_eq_of_lt (by omega)]; omega
+    rw [Nat.mod_eq_of_lt (by lia : L.toNat - rt.toNat < 2 ^ 64), Nat.mod_eq_of_lt (by lia)]; lia
   rwa [e] at this
 
 /-- The buffer's two pieces back into the 16 junk bytes. -/
 theorem buf_join {r A : BitVec 64} {xs ys : List (BitVec 8)} (hA : r + BitVec.ofNat 64 xs.length = A)
     (hl : xs.length + ys.length = 16) : ((r ↦ₛ xs) ∗ (A ↦ₛ ys)) ⊢ memRegion r 16 := by
   refine SepProp.entails_trans (SepProp.sepConj_mono (pointsToBytes_memRegion r xs) (pointsToBytes_memRegion A ys)) ?_
-  rw [← hl, memRegion_split r xs.length ys.length (by omega), hA]
+  rw [← hl, memRegion_split r xs.length ys.length (by lia), hA]
   exact SepProp.entails_refl _
 
 /-- The live list after the store at `i`, read back. -/
@@ -165,14 +165,14 @@ theorem holds_set {lv : List (BitVec 32)} {acc : List Handle} {i : Nat} {v : Bit
   · have e1 : (lv.set i v).getD j 0#32 = lv.getD j 0#32 := by
       simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Nat.ne_of_gt hlt)]
     have e2 : (acc ++ [h]).getD j 0 = acc.getD j 0 := by
-      simp only [List.getD_eq_getElem?_getD, List.getElem?_append_left (show j < acc.length by omega)]
+      simp only [List.getD_eq_getElem?_getD, List.getElem?_append_left (show j < acc.length by lia)]
     rw [e1, e2]; exact hh j hlt
-  · have hji : j = i := by omega
+  · have hji : j = i := by lia
     subst hji
     have e1 : (lv.set j v).getD j 0#32 = v := by
       simp only [List.getD_eq_getElem?_getD, List.getElem?_set_self hi, Option.getD_some]
     have e2 : (acc ++ [h]).getD j 0 = h := by
-      simp only [List.getD_eq_getElem?_getD, List.getElem?_append_right (show acc.length ≤ j by omega), hal,
+      simp only [List.getD_eq_getElem?_getD, List.getElem?_append_right (show acc.length ≤ j by lia), hal,
         Nat.sub_self, List.getElem?_cons_zero, Option.getD_some]
     rw [e1, e2]; exact hv
 

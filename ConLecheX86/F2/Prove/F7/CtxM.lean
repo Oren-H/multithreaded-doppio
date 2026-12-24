@@ -194,19 +194,19 @@ theorem NestAt.take {σ : RState} {d : Nat} {vs : List Handle} (h : NestAt σ d 
     split at hi
     · exact hi
     · exact nomatch hi
-  refine ⟨fun h0 => by have := h.bnd (by rw [List.length_take] at h0; omega); rw [List.length_take]; omega, fun i v hi => h.pos i v (key i v hi), fun i v hi => h.near i v (key i v hi), fun i v hi => h.far i v (key i v hi), fun i hi hd => ?_⟩
-  obtain ⟨l, h1, h2⟩ := h.low i (by rw [List.length_take] at hi; omega) hd
+  refine ⟨fun h0 => by have := h.bnd (by rw [List.length_take] at h0; lia); rw [List.length_take]; lia, fun i v hi => h.pos i v (key i v hi), fun i v hi => h.near i v (key i v hi), fun i v hi => h.far i v (key i v hi), fun i hi hd => ?_⟩
+  obtain ⟨l, h1, h2⟩ := h.low i (by rw [List.length_take] at hi; lia) hd
   exact ⟨l, h1, fun j v hj => h2 j v (key j v hj)⟩
 
 /-- **A run at a depth above the nest leaves it a nest.** -/
 theorem NestAt.keep {σ σ' : RState} {d e : Nat} {vs : List Handle} (h : NestAt σ d vs) (hk : Strict.Kept e σ σ') (he : d + vs.length ≤ e)
     (hx : ∀ g v, σ.store.viewE? g = some v → σ'.store.viewE? g = some v) : NestAt σ' d vs := by
   have hl : ∀ i v, vs[i]? = some v → i < vs.length := fun i v hi => (List.getElem?_eq_some_iff.mp hi).1
-  refine ⟨h.bnd, h.pos, fun i v hi hd => hk.opened.get (by have := hl i v hi; omega) (h.near i v hi hd), fun i v hi hd => ?_, fun i hi hd => ?_⟩
+  refine ⟨h.bnd, h.pos, fun i v hi hd => hk.opened.get (by have := hl i v hi; lia) (h.near i v hi hd), fun i v hi hd => ?_, fun i hi hd => ?_⟩
   · obtain ⟨T, h1⟩ := h.far i v hi hd
     exact ⟨T, hx _ _ h1⟩
   · obtain ⟨l, h1, h2⟩ := h.low i hi hd
-    exact ⟨l, hk.lows.get (by omega) h1, h2⟩
+    exact ⟨l, hk.lows.get (by lia) h1, h2⟩
 
 theorem NestAt.putCtx {σ : RState} {d : Nat} {vs : List Handle} (h : NestAt σ d vs) (G : List Handle) : NestAt (putCtx σ G) d vs := ⟨h.bnd, h.pos, h.near, h.far, h.low⟩
 
@@ -218,12 +218,12 @@ theorem AfterOne.first (σ : RState) (d : Nat) : AfterOne σ d true := fun h => 
 
 theorem NestAt.afterOne {σ : RState} {d : Nat} {vs : List Handle} (h : NestAt σ d vs) {f : Bool} (hf : f = false → vs ≠ []) : AfterOne σ (d + vs.length) f := fun he => by
   have h1 : 0 < vs.length := List.length_pos_iff.mpr (hf he)
-  refine ⟨by omega, fun h2 => ⟨vs[vs.length - 1], ?_, h.pos _ _ (List.getElem?_eq_getElem (by omega))⟩⟩
-  rw [show d + vs.length - 1 = d + (vs.length - 1) by omega]
-  exact h.near _ _ (List.getElem?_eq_getElem (by omega)) (by omega)
+  refine ⟨by lia, fun h2 => ⟨vs[vs.length - 1], ?_, h.pos _ _ (List.getElem?_eq_getElem (by lia))⟩⟩
+  rw [show d + vs.length - 1 = d + (vs.length - 1) by lia]
+  exact h.near _ _ (List.getElem?_eq_getElem (by lia)) (by lia)
 
 theorem padTo_len (l : List Handle) (d : Nat) : (padTo l d).length = d := by
-  simp only [padTo, List.length_append, List.length_take, List.length_replicate]; omega
+  simp only [padTo, List.length_append, List.length_take, List.length_replicate]; lia
 
 /-- **The next variable of the nest** (or its first one). -/
 theorem NestAt.next {W : Store → Prop} {op : Nat → Handle → Bool → RM Handle} (hop : OpenOK W op) {σ σ₁ : RState} {d : Nat} {vs : List Handle} {T v : Handle} {f : Bool}
@@ -240,7 +240,7 @@ theorem NestAt.next {W : Store → Prop} {op : Nat → Handle → Bool → RM Ha
       rw [List.getElem?_append_right (Nat.le_refl _), Nat.sub_self] at hi
       exact .inr ⟨rfl, (Option.some.inj hi).symm⟩
     · rw [List.getElem?_eq_none (by rw [List.length_append]; exact h1)] at hi; exact nomatch hi
-  refine ⟨fun _ => by rw [List.length_append, List.length_singleton]; omega, fun i w hi => ?_, fun i w hi hd => ?_, fun i w hi hd => ?_, fun i hi hd => ?_⟩
+  refine ⟨fun _ => by rw [List.length_append, List.length_singleton]; lia, fun i w hi => ?_, fun i w hi hd => ?_, fun i w hi hd => ?_, fun i hi hd => ?_⟩
   · rcases last i w hi with h1 | ⟨-, rfl⟩
     · exact h.pos i w h1
     · exact hv0
@@ -257,8 +257,8 @@ theorem NestAt.next {W : Store → Prop} {op : Nat → Handle → Bool → RM Ha
       refine ⟨l, h2, fun j w hj hji => ?_⟩
       rcases last j w hj with h4 | ⟨rfl, -⟩
       · exact h3 j w h4 hji
-      · omega
-    · obtain rfl : i = vs.length := by rw [List.length_append, List.length_singleton] at hi; omega
+      · lia
+    · obtain rfl : i = vs.length := by rw [List.length_append, List.length_singleton] at hi; lia
       refine ⟨if f then v else min v (σ.lows[d + vs.length - 1]?.getD 0), ?_, fun j w hj _ => ?_⟩
       · rw [e]; unfold nameS; rw [ite_eq_left hd]
         show (padTo σ.lows (d + vs.length) ++ [_])[d + vs.length]? = some _
@@ -268,9 +268,9 @@ theorem NestAt.next {W : Store → Prop} {op : Nat → Handle → Bool → RM Ha
           cases f with
           | true => rw [hf rfl] at h5; exact absurd h5 (Nat.not_lt_zero _)
           | false =>
-            obtain ⟨l, h2, h3⟩ := h.low (vs.length - 1) (by omega) (by omega)
-            rw [show d + vs.length - 1 = d + (vs.length - 1) by omega, h2]
-            exact Nat.le_trans (Nat.min_le_right _ _) (h3 j w h4 (by omega))
+            obtain ⟨l, h2, h3⟩ := h.low (vs.length - 1) (by lia) (by lia)
+            rw [show d + vs.length - 1 = d + (vs.length - 1) by lia, h2]
+            exact Nat.le_trans (Nat.min_le_right _ _) (h3 j w h4 (by lia))
         · cases f with
           | true => exact Nat.le_refl _
           | false => exact Nat.min_le_left _ _
@@ -321,7 +321,7 @@ theorem OpenOK.of_mk {W : Store → Prop} {mk : NodeE → RM Handle} (hmk : Make
           rw [x1.viewE? ht]; rfl) h3
         exact ⟨st₂, _, x1.trans x2, w2, n2, z2, rfl⟩
     obtain ⟨st, k, hx, hw', hn, hz, rfl⟩ := key
-    refine ⟨by omega, st, k, hx, hw', hn, hz, fun h => absurd hd (by omega), ?_⟩
+    refine ⟨by lia, st, k, hx, hw', hn, hz, fun h => absurd hd (by lia), ?_⟩
     show putCtx _ (padTo st.ctx d ++ [w]) = putCtx _ (ctxAt d w s.store.ctx)
     unfold ctxAt; rw [ite_eq_left hd, hx.ctx]
   · rename_i hd

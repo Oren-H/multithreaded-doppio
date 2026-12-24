@@ -1,5 +1,7 @@
 import ConLecheX86.Hand.Kept.FreeRange
 import ConLecheX86.F2.Compose.PinsF2MHsx
+import ConLecheX86.F2.Prove.Kept.SecondUse
+import ConLecheX86.Hand.Prove.F0.X2Layout
 
 open Kraken.X64
 
@@ -23,7 +25,7 @@ theorem supp_word64 {Q : BitVec 64 → HeapCell → Prop} (p v : BitVec 64)
 
 theorem words64_step (x p : BitVec 64) (n : Nat) (_hn : 8 * (n + 1) ≤ 2 ^ 64)
     (hx : (x - (p + 8#64)).toNat < 8 * n) : (x - p).toNat < 8 * (n + 1) := by
-  bv_omega
+  ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-- A list of 64-bit words' support. -/
 theorem supp_words64 {Q : BitVec 64 → HeapCell → Prop} :
@@ -34,9 +36,9 @@ theorem supp_words64 {Q : BitVec 64 → HeapCell → Prop} :
     exact supp_emp
   | v :: vs, p, hl, hq => by
     show Supp Q ((p ↦₆₄ v) ∗ ((p + 8#64) ↦₆₄* vs))
-    refine supp_sepConj ?_ (supp_words64 vs (p + 8#64) (by simp at hl; omega) fun x b hx =>
+    refine supp_sepConj ?_ (supp_words64 vs (p + 8#64) (by simp at hl; lia) fun x b hx =>
       hq x b (words64_step x p vs.length (by simpa using hl) hx))
-    exact supp_word64 p v fun x b hx => hq x b (by simp only [List.length_cons]; omega)
+    exact supp_word64 p v fun x b hx => hq x b (by simp only [List.length_cons]; lia)
 
 /-- A list of 32-bit words' support (the heap library's `↦₃₂*`). -/
 theorem supp_words32 {Q : BitVec 64 → HeapCell → Prop} :
@@ -47,7 +49,7 @@ theorem supp_words32 {Q : BitVec 64 → HeapCell → Prop} :
     exact supp_emp
   | v :: vs, p, hl, hq => by
     show Supp Q ((p ↦₃₂ v) ∗ ((p + 4#64) ↦₃₂* vs))
-    refine supp_sepConj ?_ (supp_words32 vs (p + 4#64) (by simp at hl; omega) fun x b hx =>
+    refine supp_sepConj ?_ (supp_words32 vs (p + 4#64) (by simp at hl; lia) fun x b hx =>
       hq x b (words32_step x p vs.length (by simpa using hl) hx))
     rw [pointsTo32_eq]
     exact supp_bytes p _ fun x b hx => hq x b (by simpa using words32_head x p vs.length (by simpa using hx))
@@ -57,11 +59,11 @@ theorem span_in (x S : BitVec 64) (w o n L : Nat) (hw : w < 2 ^ 64) (ho : o + n 
     (hx : (x - (S + BitVec.ofNat 64 w + BitVec.ofNat 64 o)).toNat < n) :
     (x - (S + BitVec.ofNat 64 w)).toNat < L := by
   have h1 : (BitVec.ofNat 64 o).toNat = o := by
-    rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (by omega)
+    rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (by lia)
   have : x - (S + BitVec.ofNat 64 w) = (x - (S + BitVec.ofNat 64 w + BitVec.ofNat 64 o)) + BitVec.ofNat 64 o := by
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [this, BitVec.toNat_add, h1]
-  omega
+  lia
 
 theorem cnt_at (S : BitVec 64) :
     S + BitVec.ofNat 64 FrLpu.cntOff = S + BitVec.ofNat 64 FrLpu.dictOff + BitVec.ofNat 64 256 := by
@@ -188,7 +190,7 @@ theorem hmw_cells_supp {Q : BitVec 64 → HeapCell → Prop} (S : BitVec 64) (w 
     refine supp_bytes _ _ fun x b hx => h 3744 (by decide) x b ?_
     have hx' : (x - (S + 3748#64)).toNat < 4 := by simpa using hx
     show (x - (S + 3744#64)).toNat < 8
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-- **The sixth tenant's cells lie in the counts' and the masks' tables' areas, the explicit stack's two state words, the single words and the stack's free bytes**
 (for an image of the tables' lengths). -/
@@ -222,26 +224,26 @@ theorem ctx_cells_supp {Q : BitVec 64 → HeapCell → Prop} (S : BitVec 64) (f 
     (hCP : ∀ x b, (x - (S + BitVec.ofNat 64 54525952)).toNat < 1572864 → Q x (.rw b))
     (hCW : ∀ x b, (x - (S + 277872640#64)).toNat < 1048576 → Q x (.rw b)) : Supp Q (FrCtx.cells S f) := by
   unfold FrCtx.cells FrCtx.tabCells FrCtx.placeCells FrCtx.scr ConLecheX86.F2.Prove.Ctx.PlaceCells
-  refine supp_sepConj (supp_word64 _ _ hCT) (supp_sepConj ?_ (supp_sepConj (supp_words32 _ _ (by omega) fun x b hx => hCW x b (by omega))
+  refine supp_sepConj (supp_word64 _ _ hCT) (supp_sepConj ?_ (supp_sepConj (supp_words32 _ _ (by lia) fun x b hx => hCW x b (by lia))
     (supp_sepConj (supp_sepConj ?_ (supp_sepConj ?_ (supp_sepConj (supp_word64 _ _ hCN) (supp_sepConj ?_ ?_)))) (ConLecheX86.F2.Walk.Support.supp_memRegion _ _ hCS))))
   · rw [pointsTo32_eq]
     exact supp_bytes _ _ fun x b hx => hCL x b (Nat.lt_of_lt_of_le (by simpa using hx) (by decide : 4 ≤ 8))
   · rw [pointsTo32_eq]
     refine supp_bytes _ _ fun x b hx => hCF x b ?_
     have hx' : (x - (S + 3660#64)).toNat < 4 := by simpa using hx
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · rw [pointsTo32_eq]
     refine supp_bytes _ _ fun x b hx => hCL x b ?_
     have hx' : (x - (S + 3684#64)).toNat < 4 := by simpa using hx
-    bv_omega
-  · refine supp_words64 _ _ (by omega) fun x b hx => hCP x b ?_
-    have hx' : (x - (S + 54525952#64)).toNat < 524288 := by omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  · refine supp_words64 _ _ (by lia) fun x b hx => hCP x b ?_
+    have hx' : (x - (S + 54525952#64)).toNat < 524288 := by lia
     show (x - (S + 54525952#64)).toNat < 1572864
-    omega
-  · refine supp_words64 _ _ (by omega) fun x b hx => hCP x b ?_
-    have hx' : (x - (S + 55050240#64)).toNat < 1048576 := by omega
+    lia
+  · refine supp_words64 _ _ (by lia) fun x b hx => hCP x b ?_
+    have hx' : (x - (S + 55050240#64)).toNat < 1048576 := by lia
     show (x - (S + 54525952#64)).toNat < 1572864
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-- **The cells of the states met before lie in their state word and at their table's address, those of the kept answers about recursors and of the heads that come
 back at their places.** -/
@@ -254,8 +256,8 @@ theorem ask_cells_supp {Q : BitVec 64 → HeapCell → Prop} (S : BitVec 64) (f 
   have e : 8 * f.ws.length = 33554432 := by rw [hl, FrAsk.ASK_WORDS_eq]
   have e2 : 8 * f.rk.length = 1048576 := by rw [hlk, FrRk.RK_WORDS_eq]
   have e3 : 8 * f.hot.length = ConLecheX86.Hand.Prove.F0.CellsLayout.C_HOT_BYTES := by rw [hlh, ConLecheX86.Hand.Prove.F0.CellsLayout.hot_bytes]
-  exact supp_sepConj (supp_word64 _ _ hAB) (supp_sepConj (supp_words64 _ _ (by omega) fun x b hx => hAT x b (by omega))
-    (supp_sepConj (supp_words64 _ _ (by omega) fun x b hx => hRK x b (by rw [e2] at hx; exact hx))
+  exact supp_sepConj (supp_word64 _ _ hAB) (supp_sepConj (supp_words64 _ _ (by lia) fun x b hx => hAT x b (by lia))
+    (supp_sepConj (supp_words64 _ _ (by lia) fun x b hx => hRK x b (by rw [e2] at hx; exact hx))
       (supp_words64 _ _ (by rw [e3]; decide) fun x b hx => hHT x b (by rw [e3] at hx; exact hx))))
 
 /-- **The cells of the pairs' second home lie in its two state words of eight bytes and at its area's address.** -/
@@ -265,28 +267,33 @@ theorem home_cells_supp {Q : BitVec 64 → HeapCell → Prop} (S : BitVec 64) (h
     (hHA : ∀ x b, (x - h.base).toNat < 268435456 → Q x (.rw b)) : Supp Q (FrHome.cells S h) := by
   have e : 8 * h.ws.length = 268435456 := by rw [hl, FrHome.HOME_WORDS_eq]; decide
   unfold FrHome.cells ConLecheX86.F2.Prove.Kept.PairHome.HCells
-  refine supp_sepConj ?_ (supp_sepConj ?_ (supp_sepConj (supp_word64 _ _ hHB) (supp_words64 _ _ (by omega) fun x b hx => hHA x b (by omega))))
+  refine supp_sepConj ?_ (supp_sepConj ?_ (supp_sepConj (supp_word64 _ _ hHB) (supp_words64 _ _ (by lia) fun x b hx => hHA x b (by lia))))
   · rw [pointsTo32_eq]
     exact supp_bytes _ _ fun x b hx => hHN x b (Nat.lt_of_lt_of_le (by simpa using hx) (by decide : 4 ≤ 8))
   · rw [pointsTo32_eq]
     refine supp_bytes _ _ fun x b hx => hHN x b ?_
     have hx' : (x - (S + 3860#64)).toNat < 4 := by simpa using hx
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-- **The cells of the questions asked later lie in the list's place**: its three words and, from byte 64 on, its entries. -/
 theorem later_cells_supp {Q : BitVec 64 → HeapCell → Prop} (S : BitVec 64) (f : FrLater.Img) (hl : f.ws.length = FrLater.CAP)
     (hLT : ∀ x b, (x - (S + BitVec.ofNat 64 ConLecheX86.Hand.Prove.F0.CellsLayout.W_LATER)).toNat < ConLecheX86.Hand.Prove.F0.CellsLayout.C_LATER_BYTES → Q x (.rw b)) : Supp Q (FrLater.cells S f) := by
   have e : 4 * f.ws.length = 8388544 := by rw [hl, FrLater.CAP_eq]
   have hLT' : ∀ x b, (x - (S + 58265664#64)).toNat < 8843200 → Q x (.rw b) := hLT
-  refine supp_sepConj (supp_word64 _ _ fun x b hx => hLT' x b (by omega)) (supp_sepConj (supp_word64 _ _ fun x b hx => hLT' x b ?_)
-    (supp_sepConj (supp_word64 _ _ fun x b hx => hLT' x b ?_) (supp_words32 _ _ (by omega) fun x b hx => hLT' x b ?_)))
+  refine supp_sepConj (supp_word64 _ _ fun x b hx => hLT' x b (by lia)) (supp_sepConj (supp_word64 _ _ fun x b hx => hLT' x b ?_)
+    (supp_sepConj (supp_word64 _ _ fun x b hx => hLT' x b ?_) (supp_words32 _ _ (by lia) fun x b hx => hLT' x b ?_)))
   · have h8 : (x - (S + 58265672#64)).toNat < 8 := hx
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · have h8 : (x - (S + 58265680#64)).toNat < 8 := hx
-    bv_omega
-  · have h4 : (x - (S + 58720320#64)).toNat < 8388544 := by omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  · have h4 : (x - (S + 58720320#64)).toNat < 8388544 := by lia
     clear hx
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+
+theorem len_cell_supp {Q : BitVec 64 → HeapCell → Prop} (S : BitVec 64) (w : BitVec 32) (h : ∀ x b, (x - (S + 3888#64)).toNat < 4 → Q x (.rw b)) :
+    Supp Q ((S + 3888#64) ↦₃₂ w) := by
+  rw [pointsTo32_eq]
+  exact supp_bytes _ _ fun x b hx => h x b (by simpa using hx)
 
 /-- **The free range's cells lie in the free range, LX's base word and the two tables' areas** (for an image
 whose tenants have the tenants' lengths), PWM's two state words and table, the sixth tenant's places, the open context's state words and the largest places' table, the states' word and table, and the words and the area of the
@@ -330,7 +337,8 @@ theorem frCells_supp {Q : BitVec 64 → HeapCell → Prop} (S : BitVec 64) (f : 
     (hHB : ∀ x b, (x - (S + 3864#64)).toNat < 8 → Q x (.rw b))
     (hHA : ∀ x b, (x - f.home.base).toNat < 268435456 → Q x (.rw b))
     (hl12 : f.later.ws.length = FrLater.CAP)
-    (hLT : ∀ x b, (x - (S + BitVec.ofNat 64 ConLecheX86.Hand.Prove.F0.CellsLayout.W_LATER)).toNat < ConLecheX86.Hand.Prove.F0.CellsLayout.C_LATER_BYTES → Q x (.rw b)) :
+    (hLT : ∀ x b, (x - (S + BitVec.ofNat 64 ConLecheX86.Hand.Prove.F0.CellsLayout.W_LATER)).toNat < ConLecheX86.Hand.Prove.F0.CellsLayout.C_LATER_BYTES → Q x (.rw b))
+    (hLN : ∀ x b, (x - (S + 3888#64)).toNat < 4 → Q x (.rw b)) :
     Supp Q (frCells S f) := by
   unfold frCells
   refine supp_sepConj (lpu_cells_supp S f.lpu hd hw hd2 hw2 fun x b hx => hIN x b ?_)
@@ -339,11 +347,11 @@ theorem frCells_supp {Q : BitVec 64 → HeapCell → Prop} (S : BitVec 64) (f : 
         (supp_sepConj (llq_cells_supp S f.llq hl3 hLLQ) (supp_sepConj (pwm_cells_supp S f.pwm hl4 hPB hPC hPT)
           (supp_sepConj (xs_cells_supp S f.xs hl5 hl6 hXT hXL hXS hXC hXM hXW)
             (supp_sepConj (ctx_cells_supp S f.ctx hl7 hl7s hl7t hCT hCL hCF hCN hCS hCP fun x b hx => hIN x b ?_) (supp_sepConj (ask_cells_supp S f.ask hl8 hl9 hl10 hRK hHT hAB hAT)
-              (supp_sepConj (home_cells_supp S f.home hl11 hHN hHB hHA) (later_cells_supp S f.later hl12 hLT)))))))))
+              (supp_sepConj (home_cells_supp S f.home hl11 hHN hHB hHA) (supp_sepConj (later_cells_supp S f.later hl12 hLT) (len_cell_supp S f.len hLN))))))))))
   · have e : FrLpu.dictOff = FR_BASE := rfl
     rw [e] at hx
     have : 8 * FrLpu.winWords ≤ FR_BYTES := by simp [FrLpu.winWords, FR_BYTES]
-    omega
+    lia
   · have e : S + BitVec.ofNat 64 FrLx.WIN_BASE = S + BitVec.ofNat 64 FR_BASE + BitVec.ofNat 64 25165824 := by
       rw [BitVec.add_assoc]; congr 1
     rw [e] at hx
@@ -388,7 +396,8 @@ theorem frCells_supp_entry {Q : BitVec 64 → HeapCell → Prop} (S pb xb xl ab 
     (hHN : ∀ x b, (x - (S + 3856#64)).toNat < 8 → Q x (.rw b))
     (hHB : ∀ x b, (x - (S + 3864#64)).toNat < 8 → Q x (.rw b))
     (hHA : ∀ x b, (x - hb).toNat < 268435456 → Q x (.rw b))
-    (hLT : ∀ x b, (x - (S + BitVec.ofNat 64 ConLecheX86.Hand.Prove.F0.CellsLayout.W_LATER)).toNat < ConLecheX86.Hand.Prove.F0.CellsLayout.C_LATER_BYTES → Q x (.rw b)) :
+    (hLT : ∀ x b, (x - (S + BitVec.ofNat 64 ConLecheX86.Hand.Prove.F0.CellsLayout.W_LATER)).toNat < ConLecheX86.Hand.Prove.F0.CellsLayout.C_LATER_BYTES → Q x (.rw b))
+    (hLN : ∀ x b, (x - (S + 3888#64)).toNat < 4 → Q x (.rw b)) :
     Supp Q (frCells S (frEntry pb xb xl ab hb)) :=
   frCells_supp S (frEntry pb xb xl ab hb) (by simp only [frEntry, FrLpu.entry, List.length_replicate])
     (by simp only [frEntry, FrLpu.entry, List.length_replicate])
@@ -403,6 +412,31 @@ theorem frCells_supp_entry {Q : BitVec 64 → HeapCell → Prop} (S pb xb xl ab 
     (by simp only [frEntry, FrCtx.entry, List.length_replicate]) (by simp only [frEntry, FrCtx.entry, List.length_replicate]) hCT hCL hCF hCN hCS hCP
     (by simp only [frEntry, FrAsk.entry, List.length_replicate]) hAB hAT (by simp only [frEntry, FrAsk.entry, List.length_replicate]) hRK
     (by simp only [frEntry, FrAsk.entry, List.length_replicate]) hHT
-    (by simp only [frEntry, FrHome.entry, List.length_replicate]) hHN hHB hHA (by simp only [frEntry, FrLater.entry, List.length_replicate]) hLT
+    (by simp only [frEntry, FrHome.entry, List.length_replicate]) hHN hHB hHA (by simp only [frEntry, FrLater.entry, List.length_replicate]) hLT hLN
+
+theorem x2Held_supp {Q : BitVec 64 → HeapCell → Prop} (S b : BitVec 64) (off : Bool) (m : ConLecheX86.Model.FormSets.Sets)
+    (hT : ∀ x c, (x - (S + 3872#64)).toNat < 24 → Q x (.rw c)) (hA : ∀ x c, (x - b).toNat < ConLecheX86.Hand.Prove.F0.X2Layout.C_X2_BYTES → Q x (.rw c)) :
+    Supp Q (ConLecheX86.F2.Prove.Kept.SecondX.X2HeldIs S b off m) := by
+  intro h hh
+  obtain ⟨i, hi⟩ := hh
+  change (⌜ConLecheX86.F2.Prove.Kept.SecondX.X2Is off i m ∧ i.base = b⌝ ∗ ConLecheX86.F2.Prove.Kept.SecondX.X2Cells S i).holds h at hi
+  rw [pure_sepConj] at hi
+  obtain ⟨⟨hr, rfl⟩, hc⟩ := hi
+  obtain ⟨m', hr, -⟩ := hr.core
+  have l1 : 8 * i.ws.length = ConLecheX86.Hand.Prove.F0.X2Layout.C_X2_BYTES := by rw [hr.len]; decide
+  revert h
+  show Supp Q (ConLecheX86.F2.Prove.Kept.SecondX.X2Cells S i)
+  unfold ConLecheX86.F2.Prove.Kept.SecondX.X2Cells
+  refine supp_sepConj ?_ (supp_sepConj ?_ (supp_sepConj (supp_word64 _ _ fun x c hx => hT x c ?_)
+    (supp_words64 _ _ (by rw [l1]; decide) fun x c hx => hA x c (by rw [l1] at hx; exact hx))))
+  · rw [pointsTo32_eq]
+    refine supp_bytes _ _ fun x c hx => hT x c ?_
+    have hx' : (x - (S + 3892#64)).toNat < 4 := by simpa using hx
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  · rw [pointsTo32_eq]
+    refine supp_bytes _ _ fun x c hx => hT x c ?_
+    have hx' : (x - (S + 3876#64)).toNat < 4 := by simpa using hx
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  · ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 end ConLecheX86.Hand.Kept.FrSupp

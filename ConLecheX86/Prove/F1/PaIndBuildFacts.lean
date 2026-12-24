@@ -411,14 +411,14 @@ theorem or3_lt {a b c : BitVec 64} (h : (a ||| b ||| c) >>> 16 = 0#64) :
   have h1 : a.toNat ≤ a.toNat ||| b.toNat ||| c.toNat := Nat.le_trans (Nat.left_le_or) Nat.left_le_or
   have h2 : b.toNat ≤ a.toNat ||| b.toNat ||| c.toNat := Nat.le_trans (Nat.right_le_or) Nat.left_le_or
   have h3 : c.toNat ≤ a.toNat ||| b.toNat ||| c.toNat := Nat.right_le_or
-  omega
+  lia
 
 omit [XHost] in
 /-- The three groups' counts fit 64 bits (their blocks lie in INDBUF). -/
 theorem counts64 {x : Args} (h : InOK x) :
     x.tys.length < 2 ^ 64 ∧ x.cts.length < 2 ^ 64 ∧ x.rcs.length < 2 ^ 64 := by
   have := h.tys.1; have := h.cts.1; have := h.rcs.1; have := h.ib64
-  omega
+  lia
 
 /-! ## Numbers of the block -/
 
@@ -507,10 +507,10 @@ theorem rulesBefore_le (x : Args) :
       j ≤ x.rcs.length → rulesBefore x j ≤ 2 ^ 32 * j
   | 0, _, _ => by simp [rulesBefore]
   | j + 1, h, hj => by
-    rw [rulesBefore_succ x (by omega)]
-    have := rulesBefore_le x j (fun j' a b => h j' (by omega) b) (by omega)
-    have := h j (by omega) (by omega)
-    omega
+    rw [rulesBefore_succ x (by lia)]
+    have := rulesBefore_le x j (fun j' a b => h j' (by lia) b) (by lia)
+    have := h j (by lia) (by lia)
+    lia
 
 /-! ## The words of BLOCK: what later stores keep -/
 
@@ -530,12 +530,12 @@ theorem Agree.refl (ws : List (BitVec 64)) (tp q lo : Nat) : Agree ws ws tp q lo
 omit [XHost] in
 theorem Agree.trans {ws ws' ws'' : List (BitVec 64)} {tp tp' q q' lo : Nat} (h1 : Agree ws ws' tp q lo)
     (h2 : Agree ws' ws'' tp' q' lo) (htp : tp ≤ tp') (hq : q ≤ q') : Agree ws ws'' tp q lo :=
-  fun j hj hc => (h2 j (by omega) (by omega)).trans (h1 j hj hc)
+  fun j hj hc => (h2 j (by lia) (by lia)).trans (h1 j hj hc)
 
 omit [XHost] in
 theorem Agree.set {ws : List (BitVec 64)} {tp q lo j : Nat} (hqj : q ≤ j) (hjl : j < lo) (v : BitVec 64) :
     Agree ws (ws.set j v) tp q lo := fun i _ hc => by
-  simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (show j ≠ i by omega)]
+  simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (show j ≠ i by lia)]
 
 omit [XHost] in
 theorem Agree.of_keep {ws ws' : List (BitVec 64)} {tp q lo : Nat} (h : BlkKeep ws ws' tp) :
@@ -548,10 +548,10 @@ theorem LpsAt.agree {ws ws' : List (BitVec 64)} {tp tp' q lo L : Nat} {l : List 
   have key : ∀ j, j ≤ l.length → u32At ws' L j = u32At ws L j := by
     intro j hj
     simp only [u32At]
-    rw [hA (L + j / 2) (by simp only [lpsWords] at h1; omega) (Or.inr (by omega))]
-  refine ⟨by omega, ?_, fun i hi => ?_⟩
+    rw [hA (L + j / 2) (by simp only [lpsWords] at h1; lia) (Or.inr (by lia))]
+  refine ⟨by lia, ?_, fun i hi => ?_⟩
   · rw [key 0 (Nat.zero_le _)]; exact h2
-  · rw [key (i + 1) (by omega)]; exact h3 i hi
+  · rw [key (i + 1) (by lia)]; exact h3 i hi
 
 omit [XHost] in
 theorem CVAt.agree {ws ws' : List (BitVec 64)} {tp tp' q lo : Nat} {w1 : BitVec 64} {ty : Nat} {cv : CValH}
@@ -568,8 +568,8 @@ theorem RulesAt.agree {ws ws' : List (BitVec 64)} {p : Nat} {rus : List RecRuleH
   | cons ru rs ih =>
     obtain ⟨h1, h2, h3, h4, h5⟩ := h
     simp only [List.length_cons] at hA
-    exact ⟨by rw [hA p (by omega) (by omega)]; exact h1, h2, by rw [hA (p + 1) (by omega) (by omega)]; exact h3,
-      h4, ih h5 (fun j hj hj' => hA j (by omega) (by omega))⟩
+    exact ⟨by rw [hA p (by lia) (by lia)]; exact h1, h2, by rw [hA (p + 1) (by lia) (by lia)]; exact h3,
+      h4, ih h5 (fun j hj hj' => hA j (by lia) (by lia))⟩
 
 omit [XHost] in
 theorem MemberAt.agree {ws ws' : List (BitVec 64)} {tp tp' q lo p : Nat} {m : CInfoH}
@@ -578,8 +578,8 @@ theorem MemberAt.agree {ws ws' : List (BitVec 64)} {tp tp' q lo p : Nat} {m : CI
     MemberAt ws' tp' p m ∧ lo ≤ (ws'.getD (p + 1) 0#64).toNat / 2 ^ 32 := by
   have hw4 : 4 ≤ ciWords m := by cases m <;> simp [ciWords]
   have e : ∀ i, i < ciWords m → ws'.getD (p + i) 0#64 = ws.getD (p + i) 0#64 :=
-    fun i hi => hA (p + i) (by omega) (Or.inl (by omega))
-  have e0 := e 0 (by omega); have e1 := e 1 (by omega); have e2 := e 2 (by omega); have e3 := e 3 (by omega)
+    fun i hi => hA (p + i) (by lia) (Or.inl (by lia))
+  have e0 := e 0 (by lia); have e1 := e 1 (by lia); have e2 := e 2 (by lia); have e3 := e 3 (by lia)
   simp only [Nat.add_zero] at e0
   refine ⟨?_, by rw [e1]; exact hlo⟩
   cases m with
@@ -594,7 +594,7 @@ theorem MemberAt.agree {ws ws' : List (BitVec 64)} {tp tp' q lo p : Nat} {m : CI
     obtain ⟨a, c, b, d, f, g⟩ := h
     simp only [ciWords] at hq
     exact ⟨by rw [e0]; exact a, by rw [e1, e2]; exact CVAt.agree c hlo hA htp, by rw [e2]; exact b,
-      by rw [e3]; exact d, f, RulesAt.agree g (fun j hj hj' => hA j (by omega) (Or.inl (by omega)))⟩
+      by rw [e3]; exact d, f, RulesAt.agree g (fun j hj hj' => hA j (by lia) (Or.inl (by lia)))⟩
   | axiomInfo _ => exact h.elim
   | defnInfo _ _ _ => exact h.elim
   | thmInfo _ => exact h.elim
@@ -603,7 +603,7 @@ omit [XHost] in
 theorem membersWords_append (a b : List CInfoH) : membersWords (a ++ b) = membersWords a + membersWords b := by
   induction a with
   | nil => simp [membersWords]
-  | cons m ms ih => simp only [List.cons_append, membersWords, ih]; omega
+  | cons m ms ih => simp only [List.cons_append, membersWords, ih]; lia
 
 omit [XHost] in
 theorem MembersAt.agree {ws ws' : List (BitVec 64)} {tp tp' q lo : Nat} :
@@ -614,8 +614,8 @@ theorem MembersAt.agree {ws ws' : List (BitVec 64)} {tp tp' q lo : Nat} :
     obtain ⟨h1, h2⟩ := h
     obtain ⟨l1, l2⟩ := hl
     simp only [membersWords] at hq
-    obtain ⟨a, b⟩ := MemberAt.agree (m := m) h1 l1 (by omega) hqt hA htp
-    obtain ⟨c, d⟩ := MembersAt.agree h2 l2 (by omega) hqt hA htp
+    obtain ⟨a, b⟩ := MemberAt.agree (m := m) h1 l1 (by lia) hqt hA htp
+    obtain ⟨c, d⟩ := MembersAt.agree h2 l2 (by lia) hqt hA htp
     exact ⟨⟨a, c⟩, ⟨b, d⟩⟩
 
 omit [XHost] in
@@ -638,7 +638,7 @@ theorem LoAt.snoc {ws : List (BitVec 64)} {lo : Nat} :
     obtain ⟨h1, h2⟩ := h
     refine ⟨h1, LoAt.snoc h2 ?_⟩
     simp only [membersWords] at hm
-    rw [show p + (ciWords a + membersWords ms) + 1 = p + ciWords a + membersWords ms + 1 by omega] at hm
+    rw [show p + (ciWords a + membersWords ms) + 1 = p + ciWords a + membersWords ms + 1 by lia] at hm
     exact hm
 
 /-! ## The words of a member -/
@@ -647,9 +647,9 @@ omit [XHost] in
 /-- `name | L << 32`. -/
 theorem w1_toNat {a w : BitVec 64} {tp : Nat} (ha : a.toNat = tp) (htp : tp < 2 ^ 32) (hw : w.toNat < 2 ^ 32) :
     (a <<< 32 ||| w).toNat = w.toNat + 2 ^ 32 * tp := by
-  rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, ha, Nat.mod_eq_of_lt (by rw [Nat.shiftLeft_eq]; omega),
+  rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, ha, Nat.mod_eq_of_lt (by rw [Nat.shiftLeft_eq]; lia),
     ← Nat.shiftLeft_add_eq_or_of_lt hw, Nat.shiftLeft_eq]
-  omega
+  lia
 
 /-! ## The cuts -/
 

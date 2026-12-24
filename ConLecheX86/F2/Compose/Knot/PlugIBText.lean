@@ -15,7 +15,7 @@ open ConLecheX86.Model
 
 namespace ConLecheX86.F2.Compose.Knot.PlugIB
 
-theorem inferBodyAt_of [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
+theorem inferBodyAt_of [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (hcal : InferBodyCalleesAt M V) :
   ∀ f, 1 ≤ f → ConLecheX86.F2.Prove.F7.KnotBelow
@@ -24,15 +24,15 @@ theorem inferBodyAt_of [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Vers
     (ConLecheX86.F2.Prove.F7.Infer.bodyC V.L2 (ConLecheX86.F2.Prove.F7.KnotWcM.WcM M V.WL)
       (ConLecheX86.F2.Prove.F7.theKnot V.L2 (ConLecheX86.Model.knotBodiesF2 V.L2)) f).Meets 0
       (Kraken.Labels.label! "infer_body") := by
-  obtain ⟨_ki, hi⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version26.rodata)
+  obtain ⟨_ki, hi⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_infer
-  obtain ⟨_ke, he⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version26.rodata)
+  obtain ⟨_ke, he⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_env_find
-  obtain ⟨_kq, hq⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version26.rodata)
+  obtain ⟨_kq, hq⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_env_find_proj
-  obtain ⟨_kt, ht⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version26.rodata)
+  obtain ⟨_kt, ht⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_env_find_table
-  obtain ⟨_ks, hs⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version26.rodata)
+  obtain ⟨_ks, hs⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_spine
   obtain ⟨⟨hL, hmax, hcf, hSt, ns, nf, np, nls, nli, nlo, nl, nar, nrr, nin, nm, nrc, hns, hnf, hnp, hnls, hnli, hnlo, hnl,
     hnar, hnrr, hnin, hnm, hnrc, hms, hfv, hpi, hls, hli, hlo, hct, hilp, har, hrr, hin, hdarg, hguard, hdm, hLR, hdmLv, hCW, hrc⟩,
@@ -92,7 +92,7 @@ theorem inferBodyAt_of [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Vers
     hK hT1 hfar (fun fe h v σ => by rw [ConLecheX86.F2.Prove.F7.Infer.Entry.putKept_of_kept rfl]) hnpt htp hngx hwg hnpx hwp hngt htg hCW
     probe_kept (fun _ _ _ _ => rfl) (fun n => ConLecheX86.F2.Prove.F7.Infer.Body.App.selfOK_theKnot V.L2 (ConLecheX86.Model.knotBodiesF2 V.L2) n) f hf1 hb hniom
 
-theorem inferBodyAt [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
+theorem inferBodyAt [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
     (hcal : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
       ∀ V : ConLecheX86.F2.Compose.Views, InferBodyCalleesAt M V) :
     ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
@@ -107,7 +107,7 @@ theorem inferBodyAt [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version
 
 /-- **`infer_body` at a lambda with a wanted type, at one map and views**, from the placement and `hcal`: `lamWC` at every rank whose
 family meets its contracts, for every wanted type. -/
-theorem inferLamAt_of [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
+theorem inferLamAt_of [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (hcal : InferBodyCalleesAt M V) :
   ∀ f, ConLecheX86.F2.Prove.F7.KnotBelow
@@ -116,7 +116,7 @@ theorem inferLamAt_of [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Versi
     (ConLecheX86.F2.Prove.F7.Infer.Body.lamWC (ConLecheX86.F2.Prove.F7.KnotWcM.WcM M V.WL)
       (ConLecheX86.F2.Prove.F7.theKnot V.L2 (ConLecheX86.Model.knotBodiesF2 V.L2)) P f).Meets 0
       (Kraken.Labels.label! "infer_body") := by
-  obtain ⟨_ki, hi⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version26.rodata)
+  obtain ⟨_ki, hi⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_infer
   obtain ⟨⟨-, -, hcf, hSt, ns, nf, np, nls, nli, nlo, nl, nar, nrr, nin, nm, nrc, hns, hnf, hnp, -, hnli, -, -,
     hnar, hnrr, -, hnm, hnrc, hms, hfv, hpi, -, hli, -, -, -, har, hrr, -, -, -, hdm, -, -, -, hrc⟩, -, ngt, -, -, -, hngt, -, -, -, htg, -⟩ := hcal
@@ -126,7 +126,7 @@ theorem inferLamAt_of [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Versi
     (ConLecheX86.F2.Prove.F7.Infer.Text.hk_body hi) hnf hfv hnrr hrr hnrc hrc hnar har hnp hpi hnli hli hns hms hnm hdm
     (probeT := fun fe e => ConLecheX86.Model.probeU fe e .infer) (fun _ _ _ _ => rfl) hngt htg f (hb f (Nat.lt_succ_self f)) hcf (hSt f) P
 
-theorem inferLamAt [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
+theorem inferLamAt [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
     (hcal : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
       ∀ V : ConLecheX86.F2.Compose.Views, InferBodyCalleesAt M V) :
     ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →

@@ -17,7 +17,7 @@ theorem unpack64_append32 (hi lo : BitVec 32) :
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
   · ext k hk
     simp only [BitVec.getElem_extractLsb', BitVec.getLsbD_append]
-    split <;> first | (exfalso; omega) | rfl | (congr 1; omega)
+    split <;> first | (exfalso; lia) | rfl | (congr 1; lia)
 
 /-- **Two adjacent 32-bit cells are one 64-bit cell** (little-endian: the low half first). -/
 theorem pts32_pair_eq (a : BitVec 64) (lo hi : BitVec 32) :
@@ -31,7 +31,7 @@ theorem MemRd.of_words32_u64 {P F : SepProp} {a ea : BitVec 64} {vs : List (BitV
     (h : P ⊢ (X86WP.Heap.pointsToWords32 a vs) ∗ F) (hea : ea = a + BitVec.ofNat 64 (4 * j)) (hb : j + 1 < vs.length) :
     X86WP.MemRd (Satisfies P) ea .W64 (u64At vs j) := by
   subst hea
-  have hj : j < vs.length := by omega
+  have hj : j < vs.length := by lia
   rw [WordList.words32_cell a vs j hj, List.drop_eq_getElem_cons hb, X86WP.Heap.pointsToWords32_cons,
     sepConj_left_comm (X86WP.Heap.pointsToWords32 a (vs.take j)), ← sepConj_assoc, pts32_pair_eq, sepConj_assoc] at h
   have hv : u64At vs j = vs[j + 1] ++ vs.getD j 0#32 := by
@@ -68,39 +68,39 @@ theorem llist_facts2 {us : List (BitVec 32)} {h : Nat} {v : Node} (h21 : tagOf v
     (hf : FieldsOK2 us h v) :
     ∃ n, u64At us (h + 2) = BitVec.ofNat 64 n ∧ v.units = 4 + 2 * ((n + 1) / 2) ∧ genVar v = true := by
   cases v with
-  | e e => cases e <;> simp only [tagOf] at h21 <;> omega
-  | l l => cases l <;> simp only [tagOf] at h21 <;> omega
+  | e e => cases e <;> simp only [tagOf] at h21 <;> lia
+  | l l => cases l <;> simp only [tagOf] at h21 <;> lia
   | ls hs =>
     simp only [FieldsOK2] at hf
     refine ⟨hs.length, hf.1, ?_, rfl⟩
     rw [units_not_small rfl]
     simp only [Node.words]
-    omega
-  | n n => cases n <;> simp only [tagOf] at h21 <;> omega
-  | s y => simp only [tagOf] at h21; omega
-  | bs y => simp only [tagOf] at h21; omega
+    lia
+  | n n => cases n <;> simp only [tagOf] at h21 <;> lia
+  | s y => simp only [tagOf] at h21; lia
+  | bs y => simp only [tagOf] at h21; lia
 
 /-- A string's length word and size in units. -/
 theorem tstr_facts2 {us : List (BitVec 32)} {h : Nat} {v : Node} (h28 : tagOf v = 28)
     (hf : FieldsOK2 us h v) :
     ∃ n, u64At us (h + 2) = BitVec.ofNat 64 n ∧ v.units = 4 + 2 * ((n + 7) / 8) ∧ genVar v = true := by
   cases v with
-  | e e => cases e <;> simp only [tagOf] at h28 <;> omega
-  | l l => cases l <;> simp only [tagOf] at h28 <;> omega
-  | ls hs => simp only [tagOf] at h28; omega
-  | n n => cases n <;> simp only [tagOf] at h28 <;> omega
+  | e e => cases e <;> simp only [tagOf] at h28 <;> lia
+  | l l => cases l <;> simp only [tagOf] at h28 <;> lia
+  | ls hs => simp only [tagOf] at h28; lia
+  | n n => cases n <;> simp only [tagOf] at h28 <;> lia
   | s y =>
     simp only [FieldsOK2] at hf
     refine ⟨y.utf8ByteSize, hf.1, ?_, rfl⟩
     rw [units_not_small rfl]
     simp only [Node.words]
-    omega
+    lia
   | bs y =>
     simp only [FieldsOK2] at hf
     refine ⟨y.size, hf.1, ?_, rfl⟩
     rw [units_not_small rfl]
     simp only [Node.words]
-    omega
+    lia
 
 /-- `leaq 4(%rsi,%rsi)` after `(n + 1) >>> 1`, when nothing wraps. -/
 theorem shr1_lea4 {n : Nat} (hn : n + 1 < 2 ^ 64) (_hs : 4 + 2 * ((n + 1) / 2) < 2 ^ 64) :
@@ -108,12 +108,12 @@ theorem shr1_lea4 {n : Nat} (hn : n + 1 < 2 ^ 64) (_hs : 4 + 2 * ((n + 1) / 2) <
       4 + 2 * ((n + 1) / 2) := by
   have h1 : (BitVec.ofNat 64 n + 1#64).toNat = n + 1 := by
     rw [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat,
-      Nat.mod_eq_of_lt (show n < 2 ^ 64 by omega)]
-    omega
+      Nat.mod_eq_of_lt (show n < 2 ^ 64 by lia)]
+    lia
   have h2 : ((BitVec.ofNat 64 n + 1#64) >>> 1).toNat = (n + 1) / 2 := by
     rw [BitVec.toNat_ushiftRight, h1, Nat.shiftRight_eq_div_pow]
   rw [BitVec.toNat_add, BitVec.toNat_add, h2, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- `leaq 4(%rsi,%rsi)` after `(n + 7) >>> 3`, when nothing wraps. -/
 theorem shr3_lea4 {n : Nat} (hn : n + 7 < 2 ^ 64) (_hs : 4 + 2 * ((n + 7) / 8) < 2 ^ 64) :
@@ -121,12 +121,12 @@ theorem shr3_lea4 {n : Nat} (hn : n + 7 < 2 ^ 64) (_hs : 4 + 2 * ((n + 7) / 8) <
       4 + 2 * ((n + 7) / 8) := by
   have h1 : (BitVec.ofNat 64 n + 7#64).toNat = n + 7 := by
     rw [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat,
-      Nat.mod_eq_of_lt (show n < 2 ^ 64 by omega)]
-    omega
+      Nat.mod_eq_of_lt (show n < 2 ^ 64 by lia)]
+    lia
   have h2 : ((BitVec.ofNat 64 n + 7#64) >>> 3).toNat = (n + 7) / 8 := by
     rw [BitVec.toNat_ushiftRight, h1, Nat.shiftRight_eq_div_pow]
   rw [BitVec.toNat_add, BitVec.toNat_add, h2, BitVec.toNat_ofNat]
-  omega
+  lia
 
 variable [XHost]
 
@@ -135,11 +135,11 @@ omit [XHost] in
 theorem keyLong_tag21 {v : Node} (h21 : tagOf v = 21) : keyLong v = false := by
   cases v with
   | ls hs => rfl
-  | e e => cases e <;> simp only [tagOf] at h21 <;> omega
-  | l l => cases l <;> simp only [tagOf] at h21 <;> omega
-  | n n => cases n <;> simp only [tagOf] at h21 <;> omega
-  | s y => simp only [tagOf] at h21; omega
-  | bs y => simp only [tagOf] at h21; omega
+  | e e => cases e <;> simp only [tagOf] at h21 <;> lia
+  | l l => cases l <;> simp only [tagOf] at h21 <;> lia
+  | n n => cases n <;> simp only [tagOf] at h21 <;> lia
+  | s y => simp only [tagOf] at h21; lia
+  | bs y => simp only [tagOf] at h21; lia
 
 set_option maxHeartbeats 4000000 in
 theorem r_llist2 {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : Int64) (t : MachineData)
@@ -169,25 +169,25 @@ theorem r_llist2 {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
     rw [hnodev] at ht
     exact ht
   have hw1' : u64At img.us (h + 2) = u64At x.img.us (h + 2) :=
-    u64At_congr (hinv.arena.high (h + 2) (by omega)) (hinv.arena.high (h + 3) (by omega))
-  have hn : n + 1 < 2 ^ 64 := by omega
+    u64At_congr (hinv.arena.high (h + 2) (by lia)) (hinv.arena.high (h + 3) (by lia))
+  have hn : n + 1 < 2 ^ 64 := by lia
   have hrd : X86WP.MemRd (SepProp.Satisfies (cutCells2 x ra R img g s))
       (s.regs.r15.toBitVec + s.regs.rdi.toBitVec * 4#64 + 8#64) .W64 (u64At img.us (h + 2)) :=
-    MemRd.of_words32_u64_ix (c := 8) (cutCells2_arena x ra R img g s) (by rw [hrdi]) rfl (by omega)
+    MemRd.of_words32_u64_ix (c := 8) (cutCells2_arena x ra R img g s) (by rw [hrdi]) rfl (by lia)
   xrun hk
   xcut (Cut2.var img g h v.units h (h + v.units) v)
   · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
-      hinv, ⟨hv, letBehindB_tag (by omega)⟩, rfl, hlt,
-      { rdx := ?_, rsi := ?_, isVar := hvar, ends := rfl, off := by omega, hiq := by omega,
-        small := by omega }, ?_⟩
+      hinv, ⟨hv, letBehindB_tag (by lia)⟩, rfl, hlt,
+      { rdx := ?_, rsi := ?_, isVar := hvar, ends := rfl, off := by lia, hiq := by lia,
+        small := by lia }, ?_⟩
     · rw [hrdi]
     · rw [hw1', hw1, hunits]
-      exact shr1_lea4 hn (by omega)
+      exact shr1_lea4 hn (by lia)
     · exact keyLong_tag21 h21
   · first
       | exact hm
       | (simp only [cutCells2, StoreCells2] at hm ⊢; xsep hm)
-  · exact room_lt (by omega)
+  · exact room_lt (by lia)
 
 set_option maxHeartbeats 4000000 in
 theorem r_tstr2 {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : Int64) (t : MachineData)
@@ -217,23 +217,23 @@ theorem r_tstr2 {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra 
     rw [hnodev] at ht
     exact ht
   have hw1' : u64At img.us (h + 2) = u64At x.img.us (h + 2) :=
-    u64At_congr (hinv.arena.high (h + 2) (by omega)) (hinv.arena.high (h + 3) (by omega))
-  have hn : n + 7 < 2 ^ 64 := by omega
+    u64At_congr (hinv.arena.high (h + 2) (by lia)) (hinv.arena.high (h + 3) (by lia))
+  have hn : n + 7 < 2 ^ 64 := by lia
   have hrd : X86WP.MemRd (SepProp.Satisfies (cutCells2 x ra R img g s))
       (s.regs.r15.toBitVec + s.regs.rdi.toBitVec * 4#64 + 8#64) .W64 (u64At img.us (h + 2)) :=
-    MemRd.of_words32_u64_ix (c := 8) (cutCells2_arena x ra R img g s) (by rw [hrdi]) rfl (by omega)
+    MemRd.of_words32_u64_ix (c := 8) (cutCells2_arena x ra R img g s) (by rw [hrdi]) rfl (by lia)
   xrun hk
   xcut (Cut2.vlen img g h v.units h (h + v.units) v)
   · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
-      hinv, ⟨hv, letBehindB_tag (by omega)⟩, rfl, hlt,
-      { rdx := ?_, rsi := ?_, isVar := hvar, ends := rfl, off := by omega, hiq := by omega,
-        small := by omega }, fun us hu => by rw [hu] at h28; exact absurd (show (21 : Nat) = 28 from h28) (by decide)⟩
+      hinv, ⟨hv, letBehindB_tag (by lia)⟩, rfl, hlt,
+      { rdx := ?_, rsi := ?_, isVar := hvar, ends := rfl, off := by lia, hiq := by lia,
+        small := by lia }, fun us hu => by rw [hu] at h28; exact absurd (show (21 : Nat) = 28 from h28) (by decide)⟩
     · rw [hrdi]
     · rw [hw1', hw1, hunits]
-      exact shr3_lea4 hn (by omega)
+      exact shr3_lea4 hn (by lia)
   · first
       | exact hm
       | (simp only [cutCells2, StoreCells2] at hm ⊢; xsep hm)
-  · exact room_lt (by omega)
+  · exact room_lt (by lia)
 
 end ConLecheX86.F2.Flush.Rehash

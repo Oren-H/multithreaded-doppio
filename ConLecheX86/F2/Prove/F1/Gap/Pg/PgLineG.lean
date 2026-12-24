@@ -87,7 +87,7 @@ theorem pgLine_meets_code_of' {k : Nat} (hk : XInfixAt code k) (room : Room) {dc
       ((pgLineRT V cap pre room).Outcome (dc + 80) x R ra t) (.ohobj g o j cv')) :
     (pgLineRT V cap pre room).Meets (dc + 80) (Kraken.Labels.label! "pg_line") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cutsT V cap pre room dc x R ra t).runs_label
     (fun
@@ -116,8 +116,8 @@ theorem pgLine_meets_code_of' {k : Nat} (hk : XInfixAt code k) (room : Room) {dc
         | 4 => r_oval4' (tail_of_code hk) room dc hstr x R ra t g o j cv'
         | 5 => r_obinfo' (tail_of_code hk) room dc hstr hkey x R ra t g o j cv'
         | 6 => r_ohints' (tail_of_code hk) room dc hstr hkey x R ra t g o j cv'
-        | 0 => r_oval_other' (by omega)
-        | _ + 7 => r_oval_other' (by omega)
+        | 0 => r_oval_other' (by lia)
+        | _ + 7 => r_oval_other' (by lia)
       | .onum g o j cv' => r_onum' (tail_of_code hk) room dc hnat x R ra t g o j cv'
       | .ohobj g o j cv' => rOhobj x R ra t g o j cv'
       | .ostore g o j cv' e v rv => r_ostore' (tail_of_code hk) room dc x R ra t g o j cv' e v rv

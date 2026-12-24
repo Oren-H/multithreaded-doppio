@@ -26,7 +26,7 @@ theorem sg_loop_meets {k : Nat} (hk : XInfixAt Loop.code k) (T : Tables2) (W S :
     (hT : (tryA A W S).Meets 0 (Kraken.Labels.label! "sg_try")) :
     (loopA A S).Meets 0 (Kraken.Labels.label! "sg_loop") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, -⟩ := hcall
   obtain rfl : x.S = S := hargs.2.2.1.1
   refine (Loop.cuts A T W x R ra t).runs_label (fun c => ?_) .entry rfl ⟨rfl, hdf, hal⟩ hmem

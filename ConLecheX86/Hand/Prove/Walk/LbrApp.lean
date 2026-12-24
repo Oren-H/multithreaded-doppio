@@ -18,6 +18,6 @@ theorem lbrCut_app_snd {st : Store} (hwf : st.WF) {h f a : Handle} {d : Nat}
   have e := lbr_app hwf hv
   simp only [lbrCut, e, Bool.and_eq_true, Bool.and_eq_false_iff, decide_eq_true_eq, decide_eq_false_iff_not,
     Nat.not_lt, Nat.not_le] at hh hf ⊢
-  omega
+  lia
 
 end ConLecheX86.Hand.Prove.Walk.LbrApp

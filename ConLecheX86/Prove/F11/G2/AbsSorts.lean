@@ -51,7 +51,7 @@ theorem roAcc_rd {R : RO} {a : BitVec 64} {rec : List (BitVec 64)} (hacc : ROAcc
   | cons c R ih =>
     obtain ⟨c', hc', o, rfl, hl, hr⟩ := h
     rcases List.mem_cons.mp hc' with rfl | hc'
-    · exact hacc.1.sub (8 * o) (8 * rec.length) (by omega)
+    · exact hacc.1.sub (8 * o) (8 * rec.length) (by lia)
     · exact ih hacc.2 ⟨c', hc', o, rfl, hl, hr⟩
 
 /-- **The stack area at the frame of four pushed words and 24 bytes of locals** (`[r - 56, r)`). -/
@@ -67,14 +67,14 @@ theorem frame7 {lo r : BitVec 64} (h : lo.toNat + 56 ≤ r.toNat) :
     show (24 : Nat) = 8 + 16 from rfl, memRegion_split _ 8 16 (by decide),
     show (16 : Nat) = 8 + 8 from rfl, memRegion_split _ 8 8 (by decide)]
   have e1 : r - BitVec.ofNat 64 (8 + (8 + (8 + (8 + (8 + (8 + 8)))))) = r - 56#64 := rfl
-  have e2 : r - 56#64 + BitVec.ofNat 64 8 = r - 48#64 := by bv_omega
-  have e3 : r - 48#64 + BitVec.ofNat 64 8 = r - 40#64 := by bv_omega
-  have e4 : r - 40#64 + BitVec.ofNat 64 8 = r - 32#64 := by bv_omega
-  have e5 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by bv_omega
-  have e6 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by bv_omega
-  have e7 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by bv_omega
+  have e2 : r - 56#64 + BitVec.ofNat 64 8 = r - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : r - 48#64 + BitVec.ofNat 64 8 = r - 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : r - 40#64 + BitVec.ofNat 64 8 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e6 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e7 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e8 : r.toNat - (8 + (8 + (8 + (8 + (8 + (8 + 8)))))) - lo.toNat = (r - 56#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e1, e2, e3, e4, e5, e6, e7, e8]
   simp only [sepConj_assoc]
 
@@ -91,8 +91,8 @@ theorem ibList_memRegion (L : BitVec 64) (vs : List (BitVec 32)) (h : 4 * vs.len
   | nil => simp only [IbList, X86WP.Heap.pointsToWords32_nil, List.length_nil, Nat.mul_zero, memRegion_zero]; exact fun _ h => h
   | cons v vs ih =>
     simp only [IbList, X86WP.Heap.pointsToWords32_cons, List.length_cons] at h ⊢
-    rw [show 4 * (vs.length + 1) = 4 + 4 * vs.length by omega, memRegion_split _ 4 _ (by omega)]
-    exact sepConj_mono (pointsTo32_memRegion _ _) (ih (L + 4#64) (by omega))
+    rw [show 4 * (vs.length + 1) = 4 + 4 * vs.length by lia, memRegion_split _ 4 _ (by lia)]
+    exact sepConj_mono (pointsTo32_memRegion _ _) (ih (L + 4#64) (by lia))
 
 /-- Two adjacent owned regions are one. -/
 theorem memRegion_join (a : BitVec 64) (i j : Nat) (b : BitVec 64) (hb : b = a + BitVec.ofNat 64 i)
@@ -109,16 +109,16 @@ theorem room_back {rt rt' rl r : BitVec 64} (vs : List (BitVec 32)) (h2 : rt.toN
       memRegion rt (rl.toNat - rt.toNat) := by
   have hl := rl.isLt
   refine SepProp.entails_trans (sepConj_mono_left (sepConj_mono_right
-    (sepConj_mono_left (ibList_memRegion r vs (by omega))))) ?_
+    (sepConj_mono_left (ibList_memRegion r vs (by lia))))) ?_
   have j1 := memRegion_join r (4 * vs.length) (rt'.toNat - (r.toNat + 4 * vs.length))
-    (r + BitVec.ofNat 64 (4 * vs.length)) rfl (by omega)
+    (r + BitVec.ofNat 64 (4 * vs.length)) rfl (by lia)
   have j2 := memRegion_join rt (r.toNat - rt.toNat) (4 * vs.length + (rt'.toNat - (r.toNat + 4 * vs.length))) r
-    (by apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega) (by omega)
+    (by apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia) (by lia)
   have j3 := memRegion_join rt (r.toNat - rt.toNat + (4 * vs.length + (rt'.toNat - (r.toNat + 4 * vs.length))))
     (rl.toNat - rt'.toNat) rt'
-    (by apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega) (by omega)
+    (by apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia) (by lia)
   rw [j1, j2, j3, show r.toNat - rt.toNat + (4 * vs.length + (rt'.toNat - (r.toNat + 4 * vs.length))) +
-    (rl.toNat - rt'.toNat) = rl.toNat - rt.toNat by omega]
+    (rl.toNat - rt'.toNat) = rl.toNat - rt.toNat by lia]
   exact fun _ h => h
 
 /-- A pure fact out of the memory. -/
@@ -146,7 +146,7 @@ theorem words_split (a : BitVec 64) (ws : List (BitVec 64)) (n : Nat) :
 /-- The OUTS words before entry `j` and from entry `j` on (16 bytes an entry) are the whole list. -/
 theorem ow_join (b : BitVec 64) (ws : List (BitVec 64)) (j : Nat) (h : 2 * j ≤ ws.length) :
     ((b ↦₆₄* ws.take (2 * j)) ∗ ((b + BitVec.ofNat 64 (16 * j)) ↦₆₄* ws.drop (2 * j))) = (b ↦₆₄* ws) := by
-  rw [words_split b ws (2 * j), List.length_take, Nat.min_eq_left h, show 8 * (2 * j) = 16 * j by omega]
+  rw [words_split b ws (2 * j), List.length_take, Nat.min_eq_left h, show 8 * (2 * j) = 16 * j by lia]
 
 /-- One OUTS entry moves from the rest to the done part. -/
 theorem ow_step (b : BitVec 64) (ws : List (BitVec 64)) (j : Nat) (h : 2 * j + 2 ≤ ws.length) :
@@ -154,8 +154,8 @@ theorem ow_step (b : BitVec 64) (ws : List (BitVec 64)) (j : Nat) (h : 2 * j + 2
       ((b ↦₆₄* ws.take (2 * (j + 1))) ∗ ((b + BitVec.ofNat 64 (16 * j) + 16#64) ↦₆₄* ws.drop (2 * (j + 1)))) := by
   have e : b + BitVec.ofNat 64 (16 * j) + 16#64 = b + BitVec.ofNat 64 (16 * (j + 1)) := by
     rw [BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
-  rw [e, ow_join b ws j (by omega), ow_join b ws (j + 1) (by omega)]
+    lia
+  rw [e, ow_join b ws j (by lia), ow_join b ws (j + 1) (by lia)]
 
 /-- `ow_step` with the rest of the assertion. -/
 theorem ow_step' (b : BitVec 64) (ws : List (BitVec 64)) (j : Nat) (h : 2 * j + 2 ≤ ws.length) (Q : SepProp) :
@@ -259,7 +259,7 @@ theorem flat_len {α β : Type} : ∀ (css : List (List α)) (oss : List (List �
   | cs :: css, os :: oss, hl, hg => by
       have h0 : cs.length = os.length := hg 0 (by simp) (by simp)
       rw [List.flatten_cons, List.flatten_cons, List.length_append, List.length_append, h0,
-        flat_len css oss (by simpa using hl) (fun i h1 h2 => hg (i + 1) (by simp; omega) (by simp; omega))]
+        flat_len css oss (by simpa using hl) (fun i h1 h2 => hg (i + 1) (by simp; lia) (by simp; lia))]
   | [], _ :: _, hl, _ => by simp at hl
   | _ :: _, [], hl, _ => by simp at hl
 

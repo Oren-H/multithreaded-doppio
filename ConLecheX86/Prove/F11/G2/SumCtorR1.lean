@@ -75,7 +75,7 @@ omit [XHost] in
 theorem cell_top {lo r : BitVec 64} (h : lo.toNat + 8 ≤ r.toNat) :
     memRegion lo (r.toNat - lo.toNat) = memRegion (r - 8#64) 8 ∗ memRegion lo ((r - 8#64).toNat - lo.toNat) := by
   have hsub : (r - 8#64).toNat = r.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := r.isLt; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := r.isLt; lia
   rw [memRegion_split_below (n := 8) h, hsub]
 
 omit [XHost] in
@@ -84,11 +84,11 @@ theorem cell_next {lo r : BitVec 64} (K : Nat) (h : lo.toNat + K + 8 ≤ r.toNat
       memRegion (r - BitVec.ofNat 64 (K + 8)) 8 ∗ memRegion lo ((r - BitVec.ofNat 64 (K + 8)).toNat - lo.toNat) := by
   have hr := r.isLt
   have e1 : (r - BitVec.ofNat 64 K).toNat = r.toNat - K := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  rw [cell_top (r := r - BitVec.ofNat 64 K) (by rw [e1]; omega)]
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  rw [cell_top (r := r - BitVec.ofNat 64 K) (by rw [e1]; lia)]
   have e2 : r - BitVec.ofNat 64 K - 8#64 = r - BitVec.ofNat 64 (K + 8) := by
     apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e2]
 
 omit [XHost] in
@@ -97,7 +97,7 @@ theorem frame88 {lo r : BitVec 64} (h : lo.toNat + 88 ≤ r.toNat) :
     memRegion lo (r.toNat - lo.toNat) = memRegion (r - BitVec.ofNat 64 8) 8 ∗ (memRegion (r - BitVec.ofNat 64 16) 8 ∗ (memRegion (r - BitVec.ofNat 64 24) 8 ∗ (memRegion (r - BitVec.ofNat 64 32) 8 ∗ (memRegion (r - BitVec.ofNat 64 40) 8 ∗ (memRegion (r - BitVec.ofNat 64 48) 8 ∗ (memRegion (r - BitVec.ofNat 64 56) 8 ∗ (memRegion (r - BitVec.ofNat 64 64) 8 ∗ (memRegion (r - BitVec.ofNat 64 72) 8 ∗ (memRegion (r - BitVec.ofNat 64 80) 8 ∗ (memRegion (r - BitVec.ofNat 64 88) 8 ∗ memRegion lo ((r - BitVec.ofNat 64 88).toNat - lo.toNat))))))))))) := by
   have e0 : memRegion lo (r.toNat - lo.toNat) = memRegion lo ((r - BitVec.ofNat 64 0).toNat - lo.toNat) := by
     rw [show r - BitVec.ofNat 64 0 = r from BitVec.sub_zero r]
-  rw [e0, cell_next 0 (by omega) (by omega), cell_next 8 (by omega) (by omega), cell_next 16 (by omega) (by omega), cell_next 24 (by omega) (by omega), cell_next 32 (by omega) (by omega), cell_next 40 (by omega) (by omega), cell_next 48 (by omega) (by omega), cell_next 56 (by omega) (by omega), cell_next 64 (by omega) (by omega), cell_next 72 (by omega) (by omega), cell_next 80 (by omega) (by omega)]
+  rw [e0, cell_next 0 (by lia) (by lia), cell_next 8 (by lia) (by lia), cell_next 16 (by lia) (by lia), cell_next 24 (by lia) (by lia), cell_next 32 (by lia) (by lia), cell_next 40 (by lia) (by lia), cell_next 48 (by lia) (by lia), cell_next 56 (by lia) (by lia), cell_next 64 (by lia) (by lia), cell_next 72 (by lia) (by lia), cell_next 80 (by lia) (by lia)]
 
 omit [XHost] in
 /-- Facts kept out of the step tactics' sight (their `omega` reads every hypothesis of the context). -/
@@ -120,17 +120,17 @@ theorem cells5 (a v0 v1 v2 v3 v4 : BitVec 64) :
       ((a + 32#64) ↦₆₄ᵣ v4))))) = (a ↦₆₄ᵣ* [v0, v1, v2, v3, v4]) := by
   simp only [pointsToWords64RO_cons, pointsToWords64RO_nil, sepConj_emp, BitVec.add_assoc, BitVec.reduceAdd]
 
-omit [XHost] in theorem fr88 (r : BitVec 64) : r - 88#64 + 88#64 = r := by bv_omega
-omit [XHost] in theorem fr80 (r : BitVec 64) : r - 88#64 + 80#64 = r - 8#64 := by bv_omega
-omit [XHost] in theorem fr72 (r : BitVec 64) : r - 88#64 + 72#64 = r - 16#64 := by bv_omega
-omit [XHost] in theorem fr64 (r : BitVec 64) : r - 88#64 + 64#64 = r - 24#64 := by bv_omega
-omit [XHost] in theorem fr56 (r : BitVec 64) : r - 88#64 + 56#64 = r - 32#64 := by bv_omega
-omit [XHost] in theorem fr48 (r : BitVec 64) : r - 88#64 + 48#64 = r - 40#64 := by bv_omega
-omit [XHost] in theorem fr40 (r : BitVec 64) : r - 88#64 + 40#64 = r - 48#64 := by bv_omega
-omit [XHost] in theorem fr32 (r : BitVec 64) : r - 88#64 + 32#64 = r - 56#64 := by bv_omega
-omit [XHost] in theorem fr24 (r : BitVec 64) : r - 88#64 + 24#64 = r - 64#64 := by bv_omega
-omit [XHost] in theorem fr16 (r : BitVec 64) : r - 88#64 + 16#64 = r - 72#64 := by bv_omega
-omit [XHost] in theorem fr8 (r : BitVec 64) : r - 88#64 + 8#64 = r - 80#64 := by bv_omega
+omit [XHost] in theorem fr88 (r : BitVec 64) : r - 88#64 + 88#64 = r := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+omit [XHost] in theorem fr80 (r : BitVec 64) : r - 88#64 + 80#64 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+omit [XHost] in theorem fr72 (r : BitVec 64) : r - 88#64 + 72#64 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+omit [XHost] in theorem fr64 (r : BitVec 64) : r - 88#64 + 64#64 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+omit [XHost] in theorem fr56 (r : BitVec 64) : r - 88#64 + 56#64 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+omit [XHost] in theorem fr48 (r : BitVec 64) : r - 88#64 + 48#64 = r - 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+omit [XHost] in theorem fr40 (r : BitVec 64) : r - 88#64 + 40#64 = r - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+omit [XHost] in theorem fr32 (r : BitVec 64) : r - 88#64 + 32#64 = r - 56#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+omit [XHost] in theorem fr24 (r : BitVec 64) : r - 88#64 + 24#64 = r - 64#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+omit [XHost] in theorem fr16 (r : BitVec 64) : r - 88#64 + 16#64 = r - 72#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+omit [XHost] in theorem fr8 (r : BitVec 64) : r - 88#64 + 8#64 = r - 80#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 end R1
 

@@ -50,13 +50,13 @@ theorem holds_mono {L : KLoc} {img : StoreImg2} {e : EnvImg} {m n : Nat} {l : Li
   cases L with
   | arena q =>
     obtain ⟨h1, h2⟩ := h
-    exact ⟨by omega, fun i hi => h2 i (by omega)⟩
+    exact ⟨by lia, fun i hi => h2 i (by lia)⟩
   | env b q =>
     obtain ⟨h0, h1, h2⟩ := h
-    exact ⟨h0, by omega, fun i hi => h2 i (by omega)⟩
+    exact ⟨h0, by lia, fun i hi => h2 i (by lia)⟩
   | buf a cs =>
     obtain ⟨h1, h2, h3⟩ := h
-    exact ⟨by omega, h2, fun i hi => h3 i (by omega)⟩
+    exact ⟨by lia, h2, fun i hi => h3 i (by lia)⟩
 
 theorem crec_where' {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} {c : CInfoH} {rax rdx : BitVec 64}
     [XHost] (hr : EnvRep st V img e) (hacc : EnvAcc e) (h : CRecAt e c rax rdx)
@@ -68,15 +68,15 @@ theorem crec_where' {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} {c : 
       base.toNat + 8 * ws.length ≤ 2 ^ 64 ∧ (base = e.eb ∨ base = e.rb) ∧ areaWs e base = ws := by
   obtain ⟨o, ⟨hax, hdx, hc⟩ | ⟨hax, hdx, hc⟩⟩ := h
   · refine ⟨e.eb, e.ews, e.et, o, FnzBase.EnvState S e ∗ (e.ob ↦₆₄* e.ows) ∗ (e.mb ↦₆₄* e.mws) ∗
-      (e.rb ↦₆₄* e.rws), hax, hdx, hc, hr.et_le, ?_, hacc.1, (by have := hr.eb_geom.2; omega), Or.inl rfl, ?_⟩
+      (e.rb ↦₆₄* e.rws), hax, hdx, hc, hr.et_le, ?_, hacc.1, (by have := hr.eb_geom.2; lia), Or.inl rfl, ?_⟩
     · unfold EnvCells FnzBase.EnvState; ac_rfl
     · unfold areaWs; simp
   · refine ⟨e.rb, e.rws, e.rt, o, FnzBase.EnvState S e ∗ (e.eb ↦₆₄* e.ews) ∗ (e.ob ↦₆₄* e.ows) ∗
-      (e.mb ↦₆₄* e.mws), hax, hdx, hc, hr.rt_le, ?_, hacc.2.2.2, (by have := hr.rb_geom.2; omega), Or.inr rfl, ?_⟩
+      (e.mb ↦₆₄* e.mws), hax, hdx, hc, hr.rt_le, ?_, hacc.2.2.2, (by have := hr.rb_geom.2; lia), Or.inr rfl, ?_⟩
     · unfold EnvCells FnzBase.EnvState; ac_rfl
     · have ho6 := hc.1
       have hrt := hr.rt_le
-      unfold areaWs; simp [hne (by omega)]
+      unfold areaWs; simp [hne (by lia)]
 
 section Proof
 
@@ -107,7 +107,7 @@ theorem r_resend {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZer
   obtain ⟨hsp, hdf, hkept, h14, h15, hbx, hbp, h12, h13, hax, hcx, hS14, hB15, hal, hlo1, harea, hlo, hφn, hφt,
     hpi, hvw, hnf, hrep, hacc, hxi, hxacc, hlty, hdecs⟩ := hpre
   have hb := FnzFrame.t_of_s40 hsp
-  have ht40 : 40 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo1; omega
+  have ht40 : 40 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo1; lia
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 40 := by
     rw [hsp]; exact FnzFrame.sub40_toNat ht40
   have hS : x.S = s.regs.r14.toBitVec := by rw [h14, hS14]
@@ -115,53 +115,53 @@ theorem r_resend {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZer
   obtain ⟨base, ws, lim, o, Rest, haxC, hbpC, hcrec, hlimw, hEC, hwrB, hgeoB, hbOr, hwsEq⟩ :=
     crec_where' hrep.2.2.1.1 hacc.2.2.1 hxi.1 heb x.S
   have ho6 := hcrec.1
-  have hwl : o + 6 ≤ ws.length := by omega
+  have hwl : o + 6 ≤ ws.length := by lia
   have hbx' : s.regs.rbx.toBitVec = base + BitVec.ofNat 64 (8 * o) := by rw [hbx, haxC]
   have hbp' : s.regs.rbp.toBitVec = base := by rw [hbp, hbpC]
   have hEnv : (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells x.S x.B x.x.env = (s.regs.rbp.toBitVec ↦₆₄* ws) ∗ Rest := by
     rw [show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells x.S x.B x.x.env = EnvCells x.S x.x.env from rfl, hEC, hbp']
   have hlps : ListAt ws lim (FnzFrame.lpsOff ws o) x.a.cvT.lps := FnzFrame.crec_lps_list hcrec
   have hq0 : FnzFrame.lpsOff ws o + listWords x.a.cvT.lps.length ≤ lim := hlps.1
-  have hlw1 : 1 ≤ listWords x.a.cvT.lps.length := by unfold listWords; omega
-  have hq0lt : FnzFrame.lpsOff ws o < ws.length := by omega
+  have hlw1 : 1 ≤ listWords x.a.cvT.lps.length := by unfold listWords; lia
+  have hq0lt : FnzFrame.lpsOff ws o < ws.length := by lia
   have hlr : LiveE x.σ.store r := by unfold LiveE; rw [hvw]; rfl
   obtain ⟨htagr, hflr, hr1, hr2, hr32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hrep.1 hvw
-  have hax2 : s.regs.rax.toBitVec.toNat + 2 < x.x.img.us.length := by omega
+  have hax2 : s.regs.rax.toBitVec.toNat + 2 < x.x.img.us.length := by lia
   have hrC : RdOK s.regs.rbx.toBitVec 32 := by
-    rw [hbx']; exact (RdOK.of_wr hwrB).sub (8 * o) 32 (by omega)
+    rw [hbx']; exact (RdOK.of_wr hwrB).sub (8 * o) 32 (by lia)
   have hrbp : RdOK s.regs.rbp.toBitVec (8 * ws.length) := by rw [hbp']; exact RdOK.of_wr hwrB
   have hB1 : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
     rw [← hB]; exact hacc.1.2.1
   have hSw : WrOK s.regs.r14.toBitVec 4096 := by rw [← hS]; exact hacc.1.1
   have hd12 : (s.regs.rbx.toBitVec + 12#64 - s.regs.rbp.toBitVec).toNat = 8 * o + 12 := by
-    rw [hbx', hbp']; exact FnzFrame.crec_off (by omega)
+    rw [hbx', hbp']; exact FnzFrame.crec_off (by lia)
   have hd16 : (s.regs.rbx.toBitVec + 16#64 - s.regs.rbp.toBitVec).toNat = 8 * o + 16 := by
-    rw [hbx', hbp']; exact FnzFrame.crec_off (by omega)
-  have hi12 : (s.regs.rbx.toBitVec + 12#64 - s.regs.rbp.toBitVec).toNat / 8 = o + 1 := by rw [hd12]; omega
-  have hb12 : 8 * ((s.regs.rbx.toBitVec + 12#64 - s.regs.rbp.toBitVec).toNat % 8) = 32 := by rw [hd12]; omega
-  have hi16 : (s.regs.rbx.toBitVec + 16#64 - s.regs.rbp.toBitVec).toNat / 8 = o + 2 := by rw [hd16]; omega
-  have hb16 : 8 * ((s.regs.rbx.toBitVec + 16#64 - s.regs.rbp.toBitVec).toNat % 8) = 0 := by rw [hd16]; omega
+    rw [hbx', hbp']; exact FnzFrame.crec_off (by lia)
+  have hi12 : (s.regs.rbx.toBitVec + 12#64 - s.regs.rbp.toBitVec).toNat / 8 = o + 1 := by rw [hd12]; lia
+  have hb12 : 8 * ((s.regs.rbx.toBitVec + 12#64 - s.regs.rbp.toBitVec).toNat % 8) = 32 := by rw [hd12]; lia
+  have hi16 : (s.regs.rbx.toBitVec + 16#64 - s.regs.rbp.toBitVec).toNat / 8 = o + 2 := by rw [hd16]; lia
+  have hb16 : 8 * ((s.regs.rbx.toBitVec + 16#64 - s.regs.rbp.toBitVec).toNat % 8) = 0 := by rw [hd16]; lia
   have hq0e : (BitVec.setWidth 64 (BitVec.setWidth 32
       (ws.getD ((s.regs.rbx.toBitVec + 12#64 - s.regs.rbp.toBitVec).toNat / 8) 0#64 >>>
         (8 * ((s.regs.rbx.toBitVec + 12#64 - s.regs.rbp.toBitVec).toNat % 8))))).toNat
       = FnzFrame.lpsOff ws o := by
     rw [hi12, hb12]; exact FnzFrame.crec_lps_off hcrec rfl
-  have hwslt : ws.length < 2 ^ 64 := by omega
+  have hwslt : ws.length < 2 ^ 64 := by lia
   have hq0v : (BitVec.setWidth 64 (BitVec.setWidth 32
       (ws.getD ((s.regs.rbx.toBitVec + 12#64 - s.regs.rbp.toBitVec).toNat / 8) 0#64 >>>
         (8 * ((s.regs.rbx.toBitVec + 12#64 - s.regs.rbp.toBitVec).toNat % 8)))))
       = BitVec.ofNat 64 (FnzFrame.lpsOff ws o) := by
     apply BitVec.eq_of_toNat_eq
-    rw [hq0e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+    rw [hq0e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
   have hty := FnzFrame.crec_type hcrec (i := o + 2) rfl
   have hcnt := FnzFrame.lps_count hlps (i := FnzFrame.lpsOff ws o) rfl
   have hq0t : (BitVec.ofNat 64 (FnzFrame.lpsOff ws o)).toNat = FnzFrame.lpsOff ws o := by
-    rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+    rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
   have h8q : (BitVec.ofNat 64 (FnzFrame.lpsOff ws o) * 8#64).toNat = 8 * FnzFrame.lpsOff ws o := by
     simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]
-    omega
+    lia
   have hq8 : (BitVec.ofNat 64 (FnzFrame.lpsOff ws o) * 8#64).toNat / 8 = FnzFrame.lpsOff ws o := by
-    rw [h8q]; omega
+    rw [h8q]; lia
   have hr8v : (BitVec.setWidth 64 (BitVec.setWidth 32
       (ws.getD ((BitVec.ofNat 64 (FnzFrame.lpsOff ws o) * 8#64).toNat / 8) 0#64))).toNat
       = x.a.cvT.lps.length := by rw [hq8]; exact hcnt
@@ -180,16 +180,16 @@ theorem r_resend {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZer
       ConLecheX86.F2.Prove.F7.KLoc.Holds x.x.img x.x.env m x.a.cvT.lps (KLoc.env base (2 * FnzFrame.lpsOff ws o + 1)) :=
     fun m hm => FnzFrame.lps_holds hbOr hwsEq hlimw hlps hm
   have harea8 : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have h := harea.below (n := 48) (by unfold cStackSlack at hlo1; omega)
+    have h := harea.below (n := 48) (by unfold cStackSlack at hlo1; lia)
     rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 8#64 from by
-      rw [hsp]; bv_omega] at h
-  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by omega
+      rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h
+  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by lia
   have hrok48 : RdOK s.regs.rsp.toBitVec 48 := by
-    have h := (StackArea.guard (slack := 40) harea (by unfold cStackSlack at hlo1; omega)).1
+    have h := (StackArea.guard (slack := 40) harea (by unfold cStackSlack at hlo1; lia)).1
     rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 40 = s.regs.rsp.toBitVec from by rw [hsp]] at h
   have hneed0 : x.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat := by
-    unfold cStackSlack at hlo1; omega
-  have hlo8 : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo1; omega
+    unfold cStackSlack at hlo1; lia
+  have hlo8 : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo1; lia
   refine wpS_ent (P' := FnzFrame.FrameSD ra t x.a.D s.regs.rsp.toBitVec ∗
       ((KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.S x.B x.x ∗ KnotWords x.S x.lim x.φ x.e ∗ x.a.vs.cells ∗
         memRegion x.lo (s.regs.rsp.toBitVec.toNat - x.lo.toNat)) ∗ R)) ?_ ?_
@@ -228,7 +228,7 @@ theorem r_resend {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZer
                s.regs.r13.toBitVec.toNat) := by
             simp only [BitVec.ult, decide_eq_false_iff_not] at hu; exact hu
           show s.regs.r13.toBitVec.toNat = min x.a.cvT.lps.length x.a.usL.length
-          omega)
+          lia)
        | (have hu : (BitVec.setWidth 64 (BitVec.setWidth 32
              (ws.getD ((BitVec.ofNat 64 (FnzFrame.lpsOff ws o) * 8#64).toNat / 8) 0#64))).ult
                s.regs.r13.toBitVec = true := by assumption
@@ -239,7 +239,7 @@ theorem r_resend {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZer
           show (BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD
               ((BitVec.ofNat 64 (FnzFrame.lpsOff ws o) * 8#64).toNat / 8) 0#64))).toNat
               = min x.a.cvT.lps.length x.a.usL.length
-          omega)
+          lia)
      · rw [FnzFrame.frame_rel40D hb, ← hsp]
        simp only [FnzFrame.FrameSD, KCells, StoreCells2, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
        rw [hEnv]
@@ -253,7 +253,7 @@ theorem r_resend {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZer
        simp only [BitVec.toNat_setWidth, hcx] at h1
        have h2 : tagOf (.e v) < 256 := by cases v <;> simp [tagOf]
        have h3 : (3#32 : BitVec 32).toNat = 3 := by decide
-       omega
+       lia
      obtain ⟨u, rfl⟩ : ∃ u, v = .sort u := by cases v <;> simp [tagOf] at hte <;> exact ⟨_, rfl⟩
      obtain ⟨hdl, hu32, hlo32⟩ := viewE_sort hrep.1 hvw
      have hrcxu : (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rax.toBitVec.toNat + 2) 0#32)).toNat = u := by
@@ -262,7 +262,7 @@ theorem r_resend {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZer
        rw [BitVec.toNat_setWidth] at hlo32
        have h2 := (x.x.img.us.getD (r + 2) 0#32).isLt
        rw [hax, BitVec.toNat_setWidth]
-       omega
+       lia
      xcallKX hls with (ConLecheX86.F2.Prove.F7.KArgs.next (ConLecheX86.F2.Prove.F7.KView.withEnv W) x x.x x.σ x.φ
        (⟨KLoc.env base (2 * FnzFrame.lpsOff ws o + 1), x.a.vs, x.a.cvT.lps, x.a.usL, u⟩ : ILA))
        (frame := F1)
@@ -286,7 +286,7 @@ theorem r_resend {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZer
                s.regs.r13.toBitVec.toNat) := by
             simp only [BitVec.ult, decide_eq_false_iff_not] at hu; exact hu
           show s.regs.r13.toBitVec.toNat = min x.a.cvT.lps.length x.a.usL.length
-          omega)
+          lia)
        | (have hu : (BitVec.setWidth 64 (BitVec.setWidth 32
              (ws.getD ((BitVec.ofNat 64 (FnzFrame.lpsOff ws o) * 8#64).toNat / 8) 0#64))).ult
                s.regs.r13.toBitVec = true := by assumption
@@ -297,7 +297,7 @@ theorem r_resend {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZer
           show (BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD
               ((BitVec.ofNat 64 (FnzFrame.lpsOff ws o) * 8#64).toNat / 8) 0#64))).toNat
               = min x.a.cvT.lps.length x.a.usL.length
-          omega)
+          lia)
      case hxi =>
        exact ⟨hksHolds' _ (Nat.min_le_left _ _), holds_mono hxi.2 (Nat.min_le_right _ _)⟩
      case hrep => exact hrep
@@ -362,11 +362,11 @@ theorem r_resend {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZer
          simp only [hS, hB]
          xrun hk
          all_goals try (first
-           | exact hrok48.sub 8 8 (by omega)
-           | exact hrok48.sub 16 8 (by omega)
-           | exact hrok48.sub 24 8 (by omega)
-           | exact hrok48.sub 32 8 (by omega)
-           | exact hrok48.sub 40 8 (by omega))
+           | exact hrok48.sub 8 8 (by lia)
+           | exact hrok48.sub 16 8 (by lia)
+           | exact hrok48.sub 24 8 (by lia)
+           | exact hrok48.sub 32 8 (by lia)
+           | exact hrok48.sub 40 8 (by lia))
          ·
            have hflag : (BitVec.setWidth 32 s2.regs.rax.toBitVec == 0#32) = false := by assumption
            have hnev : (ConLeche.Level.zeronessOf l).isNever = false := by
@@ -422,7 +422,7 @@ theorem r_resend {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZer
                s.regs.r13.toBitVec.toNat) := by
             simp only [BitVec.ult, decide_eq_false_iff_not] at hu; exact hu
           show s.regs.r13.toBitVec.toNat = min x.a.cvT.lps.length x.a.usL.length
-          omega)
+          lia)
        | (have hu : (BitVec.setWidth 64 (BitVec.setWidth 32
              (ws.getD ((BitVec.ofNat 64 (FnzFrame.lpsOff ws o) * 8#64).toNat / 8) 0#64))).ult
                s.regs.r13.toBitVec = true := by assumption
@@ -433,7 +433,7 @@ theorem r_resend {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZer
           show (BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD
               ((BitVec.ofNat 64 (FnzFrame.lpsOff ws o) * 8#64).toNat / 8) 0#64))).toNat
               = min x.a.cvT.lps.length x.a.usL.length
-          omega)
+          lia)
      · rw [FnzFrame.frame_rel40D hb, ← hsp]
        simp only [FnzFrame.FrameSD, KCells, StoreCells2, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
        rw [hEnv]
@@ -447,7 +447,7 @@ theorem r_resend {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZer
        simp only [BitVec.toNat_setWidth, hcx] at h1
        have h2 : tagOf (.e v) < 256 := by cases v <;> simp [tagOf]
        have h3 : (3#32 : BitVec 32).toNat = 3 := by decide
-       omega
+       lia
      obtain ⟨u, rfl⟩ : ∃ u, v = .sort u := by cases v <;> simp [tagOf] at hte <;> exact ⟨_, rfl⟩
      obtain ⟨hdl, hu32, hlo32⟩ := viewE_sort hrep.1 hvw
      have hrcxu : (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rax.toBitVec.toNat + 2) 0#32)).toNat = u := by
@@ -456,7 +456,7 @@ theorem r_resend {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZer
        rw [BitVec.toNat_setWidth] at hlo32
        have h2 := (x.x.img.us.getD (r + 2) 0#32).isLt
        rw [hax, BitVec.toNat_setWidth]
-       omega
+       lia
      xcallKX hls with (ConLecheX86.F2.Prove.F7.KArgs.next (ConLecheX86.F2.Prove.F7.KView.withEnv W) x x.x x.σ x.φ
        (⟨KLoc.env base (2 * FnzFrame.lpsOff ws o + 1), x.a.vs, x.a.cvT.lps, x.a.usL, u⟩ : ILA))
        (frame := F3)
@@ -480,7 +480,7 @@ theorem r_resend {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZer
                s.regs.r13.toBitVec.toNat) := by
             simp only [BitVec.ult, decide_eq_false_iff_not] at hu; exact hu
           show s.regs.r13.toBitVec.toNat = min x.a.cvT.lps.length x.a.usL.length
-          omega)
+          lia)
        | (have hu : (BitVec.setWidth 64 (BitVec.setWidth 32
              (ws.getD ((BitVec.ofNat 64 (FnzFrame.lpsOff ws o) * 8#64).toNat / 8) 0#64))).ult
                s.regs.r13.toBitVec = true := by assumption
@@ -491,7 +491,7 @@ theorem r_resend {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZer
           show (BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD
               ((BitVec.ofNat 64 (FnzFrame.lpsOff ws o) * 8#64).toNat / 8) 0#64))).toNat
               = min x.a.cvT.lps.length x.a.usL.length
-          omega)
+          lia)
      case hxi =>
        exact ⟨hksHolds' _ (Nat.min_le_left _ _), holds_mono hxi.2 (Nat.min_le_right _ _)⟩
      case hrep => exact hrep
@@ -556,11 +556,11 @@ theorem r_resend {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZer
          simp only [hS, hB]
          xrun hk
          all_goals try (first
-           | exact hrok48.sub 8 8 (by omega)
-           | exact hrok48.sub 16 8 (by omega)
-           | exact hrok48.sub 24 8 (by omega)
-           | exact hrok48.sub 32 8 (by omega)
-           | exact hrok48.sub 40 8 (by omega))
+           | exact hrok48.sub 8 8 (by lia)
+           | exact hrok48.sub 16 8 (by lia)
+           | exact hrok48.sub 24 8 (by lia)
+           | exact hrok48.sub 32 8 (by lia)
+           | exact hrok48.sub 40 8 (by lia))
          ·
            have hflag : (BitVec.setWidth 32 s2.regs.rax.toBitVec == 0#32) = false := by assumption
            have hnev : (ConLeche.Level.zeronessOf l).isNever = false := by

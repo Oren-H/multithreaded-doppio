@@ -79,7 +79,7 @@ theorem pack_hi (a b : Nat) (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) :
     (BitVec.setWidth 32 (ConLecheX86.Prove.Store.pack a b >>> 32)).toNat = b := by
   rw [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight,
     ConLecheX86.Prove.Store.pack_toNat ha hb, Nat.shiftRight_eq_div_pow,
-    Nat.add_mul_div_right _ _ (by omega : 0 < 2 ^ 32), Nat.div_eq_of_lt ha, Nat.zero_add,
+    Nat.add_mul_div_right _ _ (by lia : 0 < 2 ^ 32), Nat.div_eq_of_lt ha, Nat.zero_add,
     Nat.mod_eq_of_lt hb]
 
 theorem keyPart_keyOwn (K : BitVec 64) (n us nPc : Nat) (ds : List Handle)

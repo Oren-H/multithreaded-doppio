@@ -36,7 +36,7 @@ theorem re_halves_getD : ∀ (ws : List (BitVec 64)) (i : Nat),
     rfl
   | w :: ws, i + 2 => by
     simp only [halves, List.getD_cons_succ]
-    rw [re_halves_getD ws i, show (i + 2) / 2 = i / 2 + 1 by omega, show (i + 2) % 2 = i % 2 by omega,
+    rw [re_halves_getD ws i, show (i + 2) / 2 = i / 2 + 1 by lia, show (i + 2) % 2 = i % 2 by lia,
       List.getD_cons_succ]
 
 theorem re_getD_drop (l : List (BitVec 64)) (n j : Nat) : (l.drop n).getD j 0#64 = l.getD (n + j) 0#64 := by
@@ -71,7 +71,7 @@ theorem re_split32 (a b : BitVec 64) (ws : List (BitVec 64)) (n : Nat) (hn : n �
 theorem re_getD_mid {A B C : List (BitVec 64)} {j : Nat} {d : BitVec 64} (hj : j < B.length) :
     (A ++ (B ++ C)).getD (A.length + j) d = B.getD j d := by
   simp only [List.getD_eq_getElem?_getD]
-  rw [List.getElem?_append_right (by omega), Nat.add_sub_cancel_left, List.getElem?_append_left hj]
+  rw [List.getElem?_append_right (by lia), Nat.add_sub_cancel_left, List.getElem?_append_left hj]
 
 theorem re_getD_mid' {A B C : List (BitVec 64)} {n j : Nat} {d : BitVec 64} (hA : A.length = n)
     (hj : j < B.length) : (A ++ (B ++ C)).getD (n + j) d = B.getD j d := by
@@ -160,20 +160,20 @@ theorem re_cnt_le {V : Tables2} {x : Args V} (hlps : F1.Decl.LpsAt x.d.bw x.d.to
   rw [re_cnt hlps, re_ls_len]
   have h1 := hlps.1
   unfold F1.Decl.lpsWords at h1
-  omega
+  lia
 
 theorem re_crec_len {y : InstallCv.Args} (u : MachineData) (h : InstallCv.cnt y + 1 ≤ y.ls.length) :
     (InstallCv.crec u y).length = InstallCv.size y := by
   unfold InstallCv.crec
   rw [List.length_append, Halves.length_join32 _ (InstallCv.cells_even y h), InstallCv.cells_len y h]
-  have : 6 ≤ InstallCv.size y := by unfold InstallCv.size; omega
+  have : 6 ≤ InstallCv.size y := by unfold InstallCv.size; lia
   simp only [InstallCv.hdr, List.length_cons, List.length_nil]
-  omega
+  lia
 
 theorem re_crec_hdr {y : InstallCv.Args} (u : MachineData) {j : Nat} {d : BitVec 64} (hj : j < 6) :
     (InstallCv.crec u y).getD j d = (InstallCv.hdr u y).getD j d := by
   unfold InstallCv.crec
-  exact re_getD_low (by simp only [InstallCv.hdr, List.length_cons, List.length_nil]; omega)
+  exact re_getD_low (by simp only [InstallCv.hdr, List.length_cons, List.length_nil]; lia)
 
 theorem re_u32_crec {y : InstallCv.Args} (u : MachineData) (A C : List (BitVec 64)) {n : Nat} (hA : A.length = n)
     (h : InstallCv.cnt y + 1 ≤ y.ls.length) {i : Nat} (hi : i < InstallCv.cnt y + 1) :
@@ -182,21 +182,21 @@ theorem re_u32_crec {y : InstallCv.Args} (u : MachineData) (A C : List (BitVec 6
   have hev := InstallCv.cells_even y h
   have hcl := InstallCv.cells_len y h
   have hlen := re_crec_len u h
-  have hiC : i < (InstallCv.cells y).length := by unfold InstallCv.size at hcl; omega
+  have hiC : i < (InstallCv.cells y).length := by unfold InstallCv.size at hcl; lia
   show Store.fld ((A ++ (InstallCv.crec u y ++ C)).getD (A.length + 6 + i / 2) 0) (32 * (i % 2)) 32 = _
-  rw [show A.length + 6 + i / 2 = A.length + (6 + i / 2) by omega,
-    re_getD_mid (by rw [hlen]; unfold InstallCv.size at hcl ⊢; omega)]
+  rw [show A.length + 6 + i / 2 = A.length + (6 + i / 2) by lia,
+    re_getD_mid (by rw [hlen]; unfold InstallCv.size at hcl ⊢; lia)]
   unfold InstallCv.crec
-  rw [re_getD_high (by simp only [InstallCv.hdr, List.length_cons, List.length_nil]; omega)]
+  rw [re_getD_high (by simp only [InstallCv.hdr, List.length_cons, List.length_nil]; lia)]
   simp only [InstallCv.hdr, List.length_cons, List.length_nil, show 6 + i / 2 - (0 + 1 + 1 + 1 + 1 + 1 + 1) = i / 2
-    by omega]
+    by lia]
   have e := Halves.u32At_join32 (InstallCv.cells y) hev i hiC
   have e2 := congrArg BitVec.toNat e
   rw [BitVec.extractLsb'_toNat, Nat.shiftRight_eq_div_pow] at e2
   show _ / 2 ^ (32 * (i % 2)) % 2 ^ 32 = _
   rw [e2]
   unfold InstallCv.cells
-  rw [re_getD32_low (by simp only [List.length_take]; omega), re_getD32_take hi]
+  rw [re_getD32_low (by simp only [List.length_take]; lia), re_getD32_take hi]
   rfl
 
 theorem re_getD64_take {l : List (BitVec 64)} {n j : Nat} {d : BitVec 64} (hj : j < n) :
@@ -231,14 +231,14 @@ theorem re_pushOK {V : Tables2} {x : Args V} {u : MachineData} {c : CInfoH} {kd 
   have hsz := re_size hlps
   have hfr : (re_cvArgs V x).fr.length = x.e.ews.length - x.e.et := List.length_drop ..
   have hlen := re_crec_len u hcl
-  have hA : (x.e.ews.take x.e.et).length = x.e.et := by rw [List.length_take]; omega
+  have hA : (x.e.ews.take x.e.et).length = x.e.et := by rw [List.length_take]; lia
   have hkd : kd < 2 ^ 32 := by rw [← hdx]; exact Nat.mod_lt _ (by decide)
   have hhi : hi < 2 ^ 32 := by rw [← h8]; exact Nat.mod_lt _ (by decide)
   have hszl : InstallCv.size (re_cvArgs V x) < 2 ^ 32 := InstallCv.size_lt _
   have hE : ∀ j, j < 6 → (re_e2 V x u).ews.getD (x.e.et + j) 0 = (InstallCv.hdr u (re_cvArgs V x)).getD j 0 := by
     intro j hj
     show (x.e.ews.take x.e.et ++ (InstallCv.crec u (re_cvArgs V x) ++ _)).getD (x.e.et + j) 0 = _
-    rw [re_getD_mid' hA (by rw [hlen]; unfold InstallCv.size; omega), re_crec_hdr u hj]
+    rw [re_getD_mid' hA (by rw [hlen]; unfold InstallCv.size; lia), re_crec_hdr u hj]
   have h0 : (re_e2 V x u).ews.getD x.e.et 0 = pack kd (InstallCv.size (re_cvArgs V x)) := by
     have := hE 0 (by decide); rw [Nat.add_zero] at this; rw [this, ← hdx]; rfl
   have h1 : (re_e2 V x u).ews.getD (x.e.et + 1) 0 = pack c.cv.name (x.e.et + 6) := by
@@ -258,12 +258,12 @@ theorem re_pushOK {V : Tables2} {x : Args V} {u : MachineData} {c : CInfoH} {kd 
   have hcvs : x.e.et + cvSize c.cv.lps.length = x.e.et + InstallCv.size (re_cvArgs V x) := by
     rw [hccv, hsz]; rfl
   have hcrec : CRecOK (re_e2 V x u).ews (x.e.et + cvSize c.cv.lps.length) x.e.et c := by
-    refine crecOK_cv (by rw [hccv]; exact hname) (by omega) h1 ?_ ?_ ?_ ?_
+    refine crecOK_cv (by rw [hccv]; exact hname) (by lia) h1 ?_ ?_ ?_ ?_
     · rw [h2, hccv]; exact fld_pack_lo hty hhi
-    · rw [hu 0 (by omega), hccv]; exact hlps.2.1
+    · rw [hu 0 (by lia), hccv]; exact hlps.2.1
     · intro i hi
       have hi' : i < x.cv.lps.length := by rw [← hccv]; exact hi
-      rw [hu (i + 1) (by omega)]
+      rw [hu (i + 1) (by lia)]
       have := hlps.2.2 i hi'
       rw [this]
       simp only [hccv]
@@ -273,28 +273,28 @@ theorem re_pushOK {V : Tables2} {x : Args V} {u : MachineData} {c : CInfoH} {kd 
     rw [List.length_append, List.length_append, hA, hlen, List.length_drop]
     rw [hfr] at hroom
     rw [List.length_drop]
-    omega
+    lia
   · intro j hj
     show (x.e.ews.take x.e.et ++ _).getD j 0 = _
-    rw [re_getD_low (by omega), re_getD64_take hj]
+    rw [re_getD_low (by lia), re_getD64_take hj]
   · rw [crecSize_pack h0 hkd hszl]; rfl
   · show x.e.et + InstallCv.size (re_cvArgs V x) ≤ _
-    omega
+    lia
   · show CRecOK _ (x.e.et + InstallCv.size (re_cvArgs V x)) _ _
     rw [← hcvs]; exact hcrec
   · exact c5Of_zero h5
   ·
     have hkOf : kindOf (re_e2 V x u).ews x.e.et = ckOf c := hcrec.kind
     have h6 : 6 ≤ crecSize (re_e2 V x u).ews x.e.et := by
-      rw [crecSize_pack h0 hkd hszl, hsz]; omega
+      rw [crecSize_pack h0 hkd hszl, hsz]; lia
     have hl : fld ((re_e2 V x u).ews.getD (x.e.et + 1) 0) 32 32 = x.e.et + 6 := by
-      rw [h1]; exact fld_pack_hi (by rw [hccv]; exact hname) (by rw [hfr] at hroom; omega)
+      rw [h1]; exact fld_pack_hi (by rw [hccv]; exact hname) (by rw [hfr] at hroom; lia)
     have hin : x.e.et + 6 + listWords c.cv.lps.length ≤ x.e.et + crecSize (re_e2 V x u).ews x.e.et := by
       rw [crecSize_pack h0 hkd hszl, hsz, hccv]
       show x.e.et + 6 + (x.cv.lps.length + 2) / 2 ≤ _
-      omega
+      lia
     have hk6 : kindOf (re_e2 V x u).ews x.e.et ≠ 6 := by rw [hkOf]; exact hkc.2.1
-    exact ⟨⟨⟨h6, Or.inr (Or.inr ⟨by omega, by rw [hl]; exact hin⟩), (re_ktails ⟨hkc.1, hkc.2.1⟩).1,
+    exact ⟨⟨⟨h6, Or.inr (Or.inr ⟨by lia, by rw [hl]; exact hin⟩), (re_ktails ⟨hkc.1, hkc.2.1⟩).1,
       (re_ktails ⟨hkc.1, hkc.2.1⟩).2⟩, Laid.fireAtW_of_kind hk6, Laid.fireNamed_of_kind hk6⟩,
       thm0_of_crec hcrec hkc.2.2, rz_of_crec hcrec hkc.2.1⟩
 
@@ -330,13 +330,13 @@ theorem re_y_lim {V : Tables2} {x : Args V} (het : x.e.et ≤ x.e.ews.length) :
     InstallCv.lim (re_cvArgs V x) = x.e.eb + BitVec.ofNat 64 (8 * x.e.ews.length) := by
   unfold InstallCv.lim
   rw [re_y_top, re_y_fr, List.length_drop, BitVec.add_assoc, BitVec.ofNat_add_ofNat]
-  congr 2; omega
+  congr 2; lia
 
 theorem re_top_size {V : Tables2} {x : Args V} :
     InstallCv.top (re_cvArgs V x) + BitVec.ofNat 64 (8 * InstallCv.size (re_cvArgs V x)) =
       x.e.eb + BitVec.ofNat 64 (8 * (x.e.et + InstallCv.size (re_cvArgs V x))) := by
   rw [re_y_top, BitVec.add_assoc, BitVec.ofNat_add_ofNat]
-  congr 2; omega
+  congr 2; lia
 
 /-- **The cells at the jump**: `envCvC`'s pre (ENV split at its top, BLOCK at the list) beside `re_rest` and `R`. -/
 theorem re_pre_ent {V : Tables2} {x : Args V} {R : SepProp} {ra : Int64} {u : MachineData} {B S : BitVec 64}
@@ -466,7 +466,7 @@ theorem re_out {V : Tables2} {x : Args V} {R : SepProp} {ra : Int64} {t u : Mach
       st) :
     (installQuotC V).Outcome D x R ra t st := by
   have hlo : lpsOff V x ≤ x.d.bw.length := by
-    have := hlps.1; unfold F1.Decl.lpsWords at this; omega
+    have := hlps.1; unfold F1.Decl.lpsWords at this; lia
   rcases ho with ⟨hpc, ⟨hrsp, hdf', hsv, hmm⟩, hk, hres⟩ | ⟨he, hany⟩
   · have hroom : InstallCv.size (re_cvArgs V x) ≤ (re_cvArgs V x).fr.length := hres.2.2.2.2
     have hpush := re_pushOK (u := u) het hcap hroom hlps htop hccv hname hty hdx hcx h8 hkind hkc
@@ -520,7 +520,7 @@ theorem re_tail (hcv : InstallCv.envCvC.Meets 0 (Kraken.Labels.label! "env_insta
   have htop := hst.top_le
   have hbcap := hst.bw_cap
   have hlo : lpsOff V x ≤ x.d.bw.length := by
-    have := hlps.1; unfold F1.Decl.lpsWords at this; omega
+    have := hlps.1; unfold F1.Decl.lpsWords at this; lia
   have hWN : WrOK (t.regs.r15.toBitVec + BitVec.ofNat 64 (4 * x.cv.name + 16)) 4 := hacc.1.nodes hst.img x.cv.name (.n vn) hvn
   obtain ⟨⟨hSw, hBw, -, -, -⟩, hVa, ⟨hEw, -, -, -⟩, ⟨-, -, hBlw⟩, hHr⟩ := hacc
   have h100 : 100 < x.hs.length := (hst.hok .stringOfByteArrayName).1
@@ -532,21 +532,21 @@ theorem re_tail (hcv : InstallCv.envCvC.Meets 0 (Kraken.Labels.label! "env_insta
     (ra := ra) (by decide) ?_ hal hdf ?_ ?_ (hstk.mono (by decide) (by decide)) ?_
   · intro m hm
     exact SepProp.Satisfies.mono (re_pre_ent (by rw [h15]) (by rw [h14]) hsi het hlo) (hmem m hm)
-  · refine ⟨hdi, hname, Nat.le_of_lt hnw, by rw [re_y_hs]; omega, ?_, re_cnt_le hlps htop, ?_, ?_, ?_⟩
+  · refine ⟨hdi, hname, Nat.le_of_lt hnw, by rw [re_y_hs]; lia, ?_, re_cnt_le hlps htop, ?_, ?_, ?_⟩
     · rw [re_y_hs, re_y_us]; exact re_lit_slots hst.img hst.wk hst.hok
-    · rw [re_y_et, re_y_fr, List.length_drop]; have := henv.eb_geom; omega
-    · rw [re_y_et, re_y_fr, List.length_drop]; omega
-    · rw [re_ls_len]; omega
+    · rw [re_y_et, re_y_fr, List.length_drop]; have := henv.eb_geom; lia
+    · rw [re_y_et, re_y_fr, List.length_drop]; lia
+    · rw [re_ls_len]; lia
   · show RdOK u.regs.r15.toBitVec _ ∧ RdOK (u.regs.r14.toBitVec + 8192#64) _ ∧ WrOK (u.regs.r14.toBitVec + 704#64) 8 ∧
       RdOK (u.regs.r14.toBitVec + 1248#64) 8 ∧ WrOK (u.regs.r14.toBitVec + 1256#64) 8 ∧
       RdOK (u.regs.r14.toBitVec + 1264#64) 8 ∧ WrOK (InstallCv.top (re_cvArgs V x)) _ ∧ RdOK u.regs.rsi.toBitVec _ ∧
       WrOK (u.regs.r15.toBitVec + BitVec.ofNat 64 (4 * x.cv.name + 16)) 4
     rw [h14, h15, hsi, re_y_us, re_y_hs, re_y_top, re_y_fr, re_ls_len, List.length_drop]
-    refine ⟨hBw, hHr, hSw.sub 704 8 (by omega), RdOK.of_wr (hSw.sub 1248 8 (by omega)), hSw.sub 1256 8 (by omega),
-      RdOK.of_wr (hSw.sub 1264 8 (by omega)), hEw.sub _ _ (by omega), ?_, hWN⟩
+    refine ⟨hBw, hHr, hSw.sub 704 8 (by lia), RdOK.of_wr (hSw.sub 1248 8 (by lia)), hSw.sub 1256 8 (by lia),
+      RdOK.of_wr (hSw.sub 1264 8 (by lia)), hEw.sub _ _ (by lia), ?_, hWN⟩
     have hw : RdOK (lpsAddr V x) (8 * (x.d.bw.length - lpsOff V x)) :=
-      hBlw.sub (8 * lpsOff V x) (8 * (x.d.bw.length - lpsOff V x)) (by omega)
-    rw [show 4 * (2 * (x.d.bw.length - lpsOff V x)) = 8 * (x.d.bw.length - lpsOff V x) by omega]
+      hBlw.sub (8 * lpsOff V x) (8 * (x.d.bw.length - lpsOff V x)) (by lia)
+    rw [show 4 * (2 * (x.d.bw.length - lpsOff V x)) = 8 * (x.d.bw.length - lpsOff V x) by lia]
     exact hw
   · intro m st _ ho
     exact hT st (re_out (u := { u with dmem := m }) hsp hsaved h14 h15 hkept hsi het hcap hlps htop hccv hname hty
@@ -579,20 +579,20 @@ theorem r_ctor {k : Nat} (hk : XInfixAt code k) (hQ : QuotCtorFact)
   have hjl := hst.jlt
   have hdg := hst.dgeom
   have hdiN : s.regs.rdi.toBitVec.toNat = x.d.db.toNat + 32 * x.j := by
-    rw [hdi, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [hdi, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   delta Cells CellsAt StoreCells2 EnvCells F1.Decl.DeclCells at hmem ⊢
   rw [← h14] at hSw hVa hHr ⊢
   rw [← h15] at hBw ⊢
   obtain ⟨nm, hnm⟩ : ∃ n : Nat, x.cv.name = n := ⟨_, rfl⟩
   have hnw2 : nm + 5 < x.img.us.length := hnm ▸ hnw
   have hi1 : (s.regs.rdi.toBitVec + 8#64 - x.d.db).toNat = 8 * (4 * x.j + 1) := by
-    rw [hdi]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have ha1 : RdOK (s.regs.rdi.toBitVec + 8#64) 4 := RdOK.within hDw (by rw [hi1]; omega)
+    rw [hdi]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  have ha1 : RdOK (s.regs.rdi.toBitVec + 8#64) 4 := RdOK.within hDw (by rw [hi1]; lia)
   have hA : (BitVec.setWidth 64 (BitVec.setWidth 32 (x.d.dw.getD (4 * x.j + 1) 0#64))).toNat = nm := by
-    simp only [BitVec.toNat_setWidth]; rw [← hnm, ← hname]; omega
+    simp only [BitVec.toNat_setWidth]; rw [← hnm, ← hname]; lia
   xstep 1
   refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
-    (re_rd_lo (a := x.d.db) (ws := x.d.dw) 8 (4 * x.j + 1) (by xent) hi1 (by omega)) ha1)) WrM.reg32 ?_
+    (re_rd_lo (a := x.d.db) (ws := x.d.dw) 8 (4 * x.j + 1) (by xent) hi1 (by lia)) ha1)) WrM.reg32 ?_
   xnorm
   xstep 2
   ·
@@ -600,25 +600,25 @@ theorem r_ctor {k : Nat} (hk : XInfixAt code k) (hQ : QuotCtorFact)
     exact Or.inr ⟨⟨GiveUp.reject, h14, h15, hdf, hkept⟩, re_any_of (by xent) hm⟩
   have h11 : 11 < x.hs.length := (hst.hok .quotName).1
   have hi2 : (s.regs.rdi.toBitVec + 16#64 - x.d.db).toNat = 8 * (4 * x.j + 2) := by
-    rw [hdi]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have ha2 : RdOK (s.regs.rdi.toBitVec + 16#64) 4 := RdOK.within hDw (by rw [hi2]; omega)
+    rw [hdi]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  have ha2 : RdOK (s.regs.rdi.toBitVec + 16#64) 4 := RdOK.within hDw (by rw [hi2]; lia)
   have hi12 : (s.regs.rdi.toBitVec + 12#64 - x.d.db).toNat = 8 * (4 * x.j + 1) + 4 := by
-    rw [hdi]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have ha12 : RdOK (s.regs.rdi.toBitVec + 12#64) 4 := RdOK.within hDw (by rw [hi12]; omega)
+    rw [hdi]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  have ha12 : RdOK (s.regs.rdi.toBitVec + 12#64) 4 := RdOK.within hDw (by rw [hi12]; lia)
   xstep 1
   refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
-    (re_rd_lo (a := x.d.db) (ws := x.d.dw) 16 (4 * x.j + 2) (by xent) hi2 (by omega)) ha2)) WrM.reg32 ?_
+    (re_rd_lo (a := x.d.db) (ws := x.d.dw) 16 (4 * x.j + 2) (by xent) hi2 (by lia)) ha2)) WrM.reg32 ?_
   xnorm
   refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
     (LitRes.rd_slot (hs := x.hs) (S := s.regs.r14.toBitVec) 8236 11 (by xent) h11 rfl (by decide))
     (LitRes.acc_slot 8236 11 hHr h11 rfl (by decide)))) WrM.reg32 ?_
   xstep 4
   refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
-    (re_rd_hi (a := x.d.db) (ws := x.d.dw) 12 (4 * x.j + 1) (by xent) hi12 (by omega)) ha12)) WrM.reg32 ?_
+    (re_rd_hi (a := x.d.db) (ws := x.d.dw) 12 (4 * x.j + 1) (by xent) hi12 (by lia)) ha12)) WrM.reg32 ?_
   xnorm
   xstep 1
   refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
-    (re_rd_lo (a := x.d.db) (ws := x.d.dw) 8 (4 * x.j + 1) (by xent) hi1 (by omega)) ha1)) WrM.reg32 ?_
+    (re_rd_lo (a := x.d.db) (ws := x.d.dw) 8 (4 * x.j + 1) (by xent) hi1 (by lia)) ha1)) WrM.reg32 ?_
   xnorm
   xrun hk
   have hc0 : x.img.us.getD ((BitVec.setWidth 64 (BitVec.setWidth 32
@@ -645,13 +645,13 @@ theorem r_ctor {k : Nat} (hk : XInfixAt code k) (hQ : QuotCtorFact)
     simp only [BitVec.toNat_mul, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat,
       Nat.shiftRight_eq_div_pow]
     have := (x.d.dw.getD (4 * x.j + 1) 0#64).isLt
-    omega
+    lia
   · rfl
   · show (BitVec.setWidth 64 (BitVec.setWidth 32 (x.d.dw.getD (4 * x.j + 2) 0#64))).toNat % 2 ^ 32 = _
     simp only [BitVec.toNat_setWidth]
     rw [hty, Nat.mod_eq_of_lt hty32, Nat.mod_eq_of_lt (Nat.lt_trans hty32 (by decide)), Nat.mod_eq_of_lt hty32]
   · show (BitVec.setWidth 64 (x.hs.getD 11 0#32)).toNat % 2 ^ 32 = _
-    rw [BitVec.toNat_setWidth, hH11]; omega
+    rw [BitVec.toNat_setWidth, hH11]; lia
   · intro ws lim o sz h0 hsz h2 h3
     exact kindAt_ctor x.cv 2 1 (x.wk.get .quotName) h0 h2 (h3.trans rfl) (by decide) hsz hty32 hqn32 (by decide)
       (by decide) (by decide) rfl
@@ -688,20 +688,20 @@ theorem r_sound {k : Nat} (hk : XInfixAt code k) (hQ : QuotSoundFact)
   have hjl := hst.jlt
   have hdg := hst.dgeom
   have hdiN : s.regs.rdi.toBitVec.toNat = x.d.db.toNat + 32 * x.j := by
-    rw [hdi, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [hdi, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   delta Cells CellsAt StoreCells2 EnvCells F1.Decl.DeclCells at hmem ⊢
   rw [← h14] at hSw hVa hHr ⊢
   rw [← h15] at hBw ⊢
   obtain ⟨nm, hnm⟩ : ∃ n : Nat, x.cv.name = n := ⟨_, rfl⟩
   have hnw2 : nm + 5 < x.img.us.length := hnm ▸ hnw
   have hi1 : (s.regs.rdi.toBitVec + 8#64 - x.d.db).toNat = 8 * (4 * x.j + 1) := by
-    rw [hdi]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have ha1 : RdOK (s.regs.rdi.toBitVec + 8#64) 4 := RdOK.within hDw (by rw [hi1]; omega)
+    rw [hdi]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  have ha1 : RdOK (s.regs.rdi.toBitVec + 8#64) 4 := RdOK.within hDw (by rw [hi1]; lia)
   have hA : (BitVec.setWidth 64 (BitVec.setWidth 32 (x.d.dw.getD (4 * x.j + 1) 0#64))).toNat = nm := by
-    simp only [BitVec.toNat_setWidth]; rw [← hnm, ← hname]; omega
+    simp only [BitVec.toNat_setWidth]; rw [← hnm, ← hname]; lia
   xstep 1
   refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
-    (re_rd_lo (a := x.d.db) (ws := x.d.dw) 8 (4 * x.j + 1) (by xent) hi1 (by omega)) ha1)) WrM.reg32 ?_
+    (re_rd_lo (a := x.d.db) (ws := x.d.dw) 8 (4 * x.j + 1) (by xent) hi1 (by lia)) ha1)) WrM.reg32 ?_
   xnorm
   xstep 2
   ·
@@ -709,22 +709,22 @@ theorem r_sound {k : Nat} (hk : XInfixAt code k) (hQ : QuotSoundFact)
     exact Or.inr ⟨⟨GiveUp.reject, h14, h15, hdf, hkept⟩, re_any_of (by xent) hm⟩
   have h11 : 11 < x.hs.length := (hst.hok .quotName).1
   have hi2 : (s.regs.rdi.toBitVec + 16#64 - x.d.db).toNat = 8 * (4 * x.j + 2) := by
-    rw [hdi]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have ha2 : RdOK (s.regs.rdi.toBitVec + 16#64) 4 := RdOK.within hDw (by rw [hi2]; omega)
+    rw [hdi]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  have ha2 : RdOK (s.regs.rdi.toBitVec + 16#64) 4 := RdOK.within hDw (by rw [hi2]; lia)
   have hi12 : (s.regs.rdi.toBitVec + 12#64 - x.d.db).toNat = 8 * (4 * x.j + 1) + 4 := by
-    rw [hdi]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have ha12 : RdOK (s.regs.rdi.toBitVec + 12#64) 4 := RdOK.within hDw (by rw [hi12]; omega)
+    rw [hdi]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  have ha12 : RdOK (s.regs.rdi.toBitVec + 12#64) 4 := RdOK.within hDw (by rw [hi12]; lia)
   xstep 1
   refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
-    (re_rd_lo (a := x.d.db) (ws := x.d.dw) 16 (4 * x.j + 2) (by xent) hi2 (by omega)) ha2)) WrM.reg32 ?_
+    (re_rd_lo (a := x.d.db) (ws := x.d.dw) 16 (4 * x.j + 2) (by xent) hi2 (by lia)) ha2)) WrM.reg32 ?_
   xnorm
   xstep 3
   refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
-    (re_rd_hi (a := x.d.db) (ws := x.d.dw) 12 (4 * x.j + 1) (by xent) hi12 (by omega)) ha12)) WrM.reg32 ?_
+    (re_rd_hi (a := x.d.db) (ws := x.d.dw) 12 (4 * x.j + 1) (by xent) hi12 (by lia)) ha12)) WrM.reg32 ?_
   xnorm
   xstep 1
   refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp
-    (re_rd_lo (a := x.d.db) (ws := x.d.dw) 8 (4 * x.j + 1) (by xent) hi1 (by omega)) ha1)) WrM.reg32 ?_
+    (re_rd_lo (a := x.d.db) (ws := x.d.dw) 8 (4 * x.j + 1) (by xent) hi1 (by lia)) ha1)) WrM.reg32 ?_
   xnorm
   xrun hk
   have hc0 : x.img.us.getD ((BitVec.setWidth 64 (BitVec.setWidth 32
@@ -748,7 +748,7 @@ theorem r_sound {k : Nat} (hk : XInfixAt code k) (hQ : QuotSoundFact)
     simp only [BitVec.toNat_mul, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat,
       Nat.shiftRight_eq_div_pow]
     have := (x.d.dw.getD (4 * x.j + 1) 0#64).isLt
-    omega
+    lia
   · rfl
   · show (BitVec.setWidth 64 (BitVec.setWidth 32 (x.d.dw.getD (4 * x.j + 2) 0#64))).toNat % 2 ^ 32 = _
     simp only [BitVec.toNat_setWidth]

@@ -22,15 +22,15 @@ namespace ConLecheX86.Prove.F9.ClCheck.ELM
 
 theorem addr_hole_slotM (W : BitVec 64) (h : Nat) (h1 : 2097160 ≤ h) (h2 : h < 2 ^ 64) :
     W + 2097152#64 + BitVec.ofNat 64 (h - 8 - 2097152) = W + BitVec.ofNat 64 h - 8#64 := by
-  bv_omega
+  ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 theorem addr_hole_topM (W : BitVec 64) (h : Nat) :
     W + BitVec.ofNat 64 h - 8#64 + BitVec.ofNat 64 8 = W + BitVec.ofNat 64 h := by
-  bv_omega
+  ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 theorem addr_slotM (W : BitVec 64) (h : Nat) (h1 : 8 ≤ h) (h2 : h < 2 ^ 64) :
     W + BitVec.ofNat 64 h - 8#64 = W + BitVec.ofNat 64 (h - 8) := by
-  bv_omega
+  ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-! ## The fields over the map -/
 

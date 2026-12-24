@@ -74,7 +74,7 @@ theorem r_lam0 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
   obtain ⟨hS, hB, hal, hlim, harea, hslack, hφn, hφt, hd64, hi32⟩ := hent'
   rw [hf] at h13
   have hsw : WrOK s.regs.rsp.toBitVec 56 := harea.2.2.within (by
-    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; unfold cStackSlack at hslack; omega)
+    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; unfold cStackSlack at hslack; lia)
   simp only [ArmMem, BFrame]
   rw [← hsp]
   xrun hk stops ["infer_body__ret", "infer_body__binders", "infer_body__lam_io"]

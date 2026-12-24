@@ -32,9 +32,9 @@ theorem farMemAcc_of [XHost] {M : LMap} {L : Nat} (hM : M.Is L) {W : BitVec 64} 
   have hin := hM.far_lt_endB
   have hs := hM.small_le_endB
   have c : ConLecheX86.F2.Model.Layout.W_SMALL_MIN = 14159970304 := rfl
-  refine ⟨ConLecheX86.Prove.F9.ClCheck.wr_at h 0 4096 (by omega) (BitVec.add_zero W).symm, ?_, ConLecheX86.Prove.F9.ClCheck.wr_at h 3133440 2048 (by omega) rfl,
-    ConLecheX86.Prove.F9.ClCheck.wr_at h 57741376 (4 * 2 ^ 17) (by omega) rfl⟩
+  refine ⟨ConLecheX86.Prove.F9.ClCheck.wr_at h 0 4096 (by lia) (BitVec.add_zero W).symm, ?_, ConLecheX86.Prove.F9.ClCheck.wr_at h 3133440 2048 (by lia) rfl,
+    ConLecheX86.Prove.F9.ClCheck.wr_at h 57741376 (4 * 2 ^ 17) (by lia) rfl⟩
   rw [e1, e2]
-  exact ConLecheX86.Prove.F9.ClCheck.wr_at h M.far _ (by omega) rfl
+  exact ConLecheX86.Prove.F9.ClCheck.wr_at h M.far _ (by lia) rfl
 
 end ConLecheX86.F2.Compose.Bridge.FarPlace

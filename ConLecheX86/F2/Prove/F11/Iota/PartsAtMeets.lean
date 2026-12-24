@@ -102,6 +102,6 @@ theorem ib_iota_parts_at_meets_r2 {k : Nat}
   ib_iota_parts_at_meets_of T L hk n0 n3 n1 n2 n4 n5 n6 n7 n8 hal hll hbv hilp hsp hil hsl hsf
     (fun a R ra t g us A =>
       PA243.at_plp T L (F2.Prove.F11.Iota.IotaPartsAtB.code_eq_text ▸ hk) _ n1 n2
-        (by omega) (by omega) hll hlp a R ra t g us A)
+        (by lia) (by lia) hll hlp a R ra t g us A)
 
 end ConLecheX86.F2.Prove.F11.Iota.PA

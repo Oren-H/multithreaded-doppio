@@ -41,7 +41,7 @@ theorem g_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (x : LArgs V) (R 
   subst hs
   rw [epre]
   have hrS : RdOK (s.regs.r14.toBitVec + 56#64) 8 := RdOK.within_wr hsa.1 (by
-    rw [show s.regs.r14.toBitVec + 56#64 - s.regs.r14.toBitVec = 56#64 by bv_omega]; decide)
+    rw [show s.regs.r14.toBitVec + 56#64 - s.regs.r14.toBitVec = 56#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]; decide)
   simp only [LCells, StoreCells2]
   xstep 2
   xstep 1

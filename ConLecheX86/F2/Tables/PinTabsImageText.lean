@@ -13,7 +13,7 @@ open ConLecheX86.Compose.FrPost (pinTabRuns RunsInImage)
 
 namespace ConLecheX86.F2.Tables.PinTabsImage
 
-open ConLecheX86.Text.Version26 (rodata)
+open ConLecheX86.Text.Version29 (rodata)
 
 theorem lab_pn_dump_lits : rodata[3985]? = some (.label "pn_dump__lits") := by decide +kernel
 
@@ -58,33 +58,33 @@ include hro
 
 theorem dump_lits_img : ∀ j, j < 205 → ConLecheX86.Check.V2.ImageSet code rodata k0 k1
     (((Kraken.Labels.label! "pn_dump__lits").toBitVec.toNat + j) % 2 ^ 64) :=
-  imageSet_at_label (n := 205) hro rodata_data lab_pn_dump_lits (by have := rodata_length; omega)
+  imageSet_at_label (n := 205) hro rodata_data lab_pn_dump_lits (by have := rodata_length; lia)
     pn_dump_lits_len
 
 theorem op_hoff_img : ∀ j, j < 22 → ConLecheX86.Check.V2.ImageSet code rodata k0 k1
     (((Kraken.Labels.label! "pn_op__hoff").toBitVec.toNat + j) % 2 ^ 64) :=
-  imageSet_at_label (n := 11) hro rodata_data lab_pn_op_hoff (by have := rodata_length; omega) pn_op_hoff_len
+  imageSet_at_label (n := 11) hro rodata_data lab_pn_op_hoff (by have := rodata_length; lia) pn_op_hoff_len
 
 theorem op_hlen_img : ∀ j, j < 11 → ConLecheX86.Check.V2.ImageSet code rodata k0 k1
     (((Kraken.Labels.label! "pn_op__hlen").toBitVec.toNat + j) % 2 ^ 64) :=
-  imageSet_at_label (n := 11) hro rodata_data lab_pn_op_hlen (by have := rodata_length; omega) pn_op_hlen_len
+  imageSet_at_label (n := 11) hro rodata_data lab_pn_op_hlen (by have := rodata_length; lia) pn_op_hlen_len
 
 theorem op_field_img : ∀ j, j < 11 → ConLecheX86.Check.V2.ImageSet code rodata k0 k1
     (((Kraken.Labels.label! "pn_op__field").toBitVec.toNat + j) % 2 ^ 64) :=
-  imageSet_at_label (n := 11) hro rodata_data lab_pn_op_field (by have := rodata_length; omega) pn_op_field_len
+  imageSet_at_label (n := 11) hro rodata_data lab_pn_op_field (by have := rodata_length; lia) pn_op_field_len
 
 theorem op_lits_img : ∀ j, j < 407 → ConLecheX86.Check.V2.ImageSet code rodata k0 k1
     (((Kraken.Labels.label! "pn_op__lits").toBitVec.toNat + j) % 2 ^ 64) :=
-  imageSet_at_label (n := 407) hro rodata_data lab_pn_op_lits (by have := rodata_length; omega) pn_op_lits_len
+  imageSet_at_label (n := 407) hro rodata_data lab_pn_op_lits (by have := rodata_length; lia) pn_op_lits_len
 
 theorem blob_lits_img : ∀ j, j < 27 → ConLecheX86.Check.V2.ImageSet code rodata k0 k1
     (((Kraken.Labels.label! "pn_blob__lits").toBitVec.toNat + j) % 2 ^ 64) :=
-  imageSet_at_label (n := 27) hro rodata_data lab_pn_blob_lits (by have := rodata_length; omega)
+  imageSet_at_label (n := 27) hro rodata_data lab_pn_blob_lits (by have := rodata_length; lia)
     pn_blob_lits_len
 
 theorem idname_cls_img : ∀ j, j < 256 → ConLecheX86.Check.V2.ImageSet code rodata k0 k1
     (((Kraken.Labels.label! "pn_idname__cls").toBitVec.toNat + j) % 2 ^ 64) :=
-  imageSet_at_label (n := 256) hro rodata_data lab_pn_idname_cls (by have := rodata_length; omega)
+  imageSet_at_label (n := 256) hro rodata_data lab_pn_idname_cls (by have := rodata_length; lia)
     pn_idname_cls_len
 
 theorem pinTabs_img : RunsInImage code rodata k0 k1 pinTabRuns := by

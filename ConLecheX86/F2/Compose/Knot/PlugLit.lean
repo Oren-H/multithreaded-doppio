@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Compose.Knot.PlugLitAt
 import ConLecheX86.F2.Compose.Placed3.Part1
 import ConLecheX86.F2.Compose.Placed3.Part2
@@ -19,23 +19,23 @@ open ConLecheX86.Compose (HostOf)
 
 namespace ConLecheX86.F2.Compose.Knot.PlugLit
 
-variable [XHost] [HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
+variable [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
 
 /-- **The places of the files and the contracts of the makers**, in the host of the whole text. -/
 theorem parts : Parts := by
-  obtain ⟨_, p_ef⟩ := HostOf.placed (ro := ConLecheX86.Text.Version26.rodata) ConLecheX86.F2.Compose.Placed3.inf3_env_find
-  obtain ⟨_, p_gf⟩ := HostOf.placed (ro := ConLecheX86.Text.Version26.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_gen_fix
-  obtain ⟨_, p_nl⟩ := HostOf.placed (ro := ConLecheX86.Text.Version26.rodata)
+  obtain ⟨_, p_ef⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_env_find
+  obtain ⟨_, p_gf⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_gen_fix
+  obtain ⟨_, p_nl⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_st_mk_natlit
-  obtain ⟨_, p_app⟩ := HostOf.placed (ro := ConLecheX86.Text.Version26.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_app
-  obtain ⟨_, p_fp⟩ := HostOf.placed (ro := ConLecheX86.Text.Version26.rodata)
+  obtain ⟨_, p_app⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_app
+  obtain ⟨_, p_fp⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_env_find_proj
   exact
-    { byteLit := HostOf.placed (ro := ConLecheX86.Text.Version26.rodata) ConLecheX86.F2.Compose.Placed3.inf3_byte_lit
-      byteEnv := HostOf.placed (ro := ConLecheX86.Text.Version26.rodata) ConLecheX86.F2.Compose.Placed3.inf3_byte_env
-      reduceByte := HostOf.placed (ro := ConLecheX86.Text.Version26.rodata) ConLecheX86.F2.Compose.Placed3.inf3_reduce_byte
-      mkByteLit := HostOf.placed (ro := ConLecheX86.Text.Version26.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_bytelit
-      litOk := HostOf.placed (ro := ConLecheX86.Text.Version26.rodata) ConLecheX86.F2.Compose.Placed3.inf3_lit_ok
+    { byteLit := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_byte_lit
+      byteEnv := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_byte_env
+      reduceByte := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_reduce_byte
+      mkByteLit := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_bytelit
+      litOk := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata) ConLecheX86.F2.Compose.Placed3.inf3_lit_ok
       findProj := ⟨_, (ConLecheX86.Carry.Tie.env_find_proj).symm ▸ p_fp⟩
       find := ConLecheX86.F2.Prove.Env.EnvFindX.env_find_meetsX p_ef
       genFix := ConLecheX86.F2.Prove.Store.GenFix.st_gen_fix_meets_f2 p_gf

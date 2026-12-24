@@ -21,18 +21,18 @@ namespace ConLecheX86.F2.Prove.F1.Gap
 /-- `cmpq cap, r; jae`: below the capacity, so inside the map. -/
 theorem idx_lt {r : BitVec 64} {cap n : Nat} (hc : cap ≤ 2 ^ 32) (hn : cap ≤ n) (h : r.ult (BitVec.ofNat 64 cap) = true) : r.toNat < n := by
   simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at h
-  omega
+  lia
 
 /-- The word that is read at `r * 4` is the map's word at the id. -/
 theorem idx_word {r : BitVec 64} (h : r.toNat < 2 ^ 32) : (r * 4#64).toNat / 4 = r.toNat := by
-  rw [BitVec.toNat_mul]; simp only [BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_mul]; simp only [BitVec.toNat_ofNat]; lia
 
 /-- `testl r, r; je`: the word is not 0. -/
 theorem word_ne {w : BitVec 32} (h : (w == 0#32) = false) : w ≠ 0#32 := by
   intro e; rw [e] at h; exact absurd h (by decide)
 
 theorem word_reg (w : BitVec 32) : (BitVec.setWidth 64 w).toNat = w.toNat := by
-  rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := w.isLt; omega)]
+  rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := w.isLt; lia)]
 
 /-! ## The model's step -/
 
@@ -66,7 +66,7 @@ def entryCuts (l : String) {α : Type} (c : Contract α) (d : Nat) (x : α) (R :
 theorem meets_entry {l : String} {α : Type} {c : Contract α} {d : Nat} (hd : d < 2 ^ 64)
     (h : ∀ x R ra t, (entryCuts l c d x R ra t).Region (c.Outcome d x R ra t) ()) : c.Meets d (Kraken.Labels.label! l) := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (entryCuts l c d x R ra t).runs_label (fun _ => h x R ra t) () rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
 

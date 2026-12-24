@@ -80,8 +80,8 @@ theorem slot_cells (a A : BitVec 64) (ws : List (BitVec 64)) (j : Nat) (hA : A =
     (hj : 2 * j + 1 < ws.length) :
     (a ↦₆₄* ws) = ((A ↦₆₄ wKey ws j) ∗ (((A + 8#64) ↦₃₂ wGen ws j) ∗ (((A + 12#64) ↦₃₂ wRes ws j) ∗
       ConLecheX86.Prove.F11.SlotRest a ws (16 * j)))) := by
-  have := ConLecheX86.Prove.F11.slot_split a ws (J := 16 * j) (by omega) (by omega)
-  rw [show 16 * j / 16 = j by omega] at this
+  have := ConLecheX86.Prove.F11.slot_split a ws (J := 16 * j) (by lia) (by lia)
+  rw [show 16 * j / 16 = j by lia] at this
   rw [this, hA]
 
 /-- The three stores folded back: the area after `wPut`. -/
@@ -89,8 +89,8 @@ theorem slot_join' (a A : BitVec 64) (ws : List (BitVec 64)) (j : Nat) (hA : A =
     (hj : 2 * j + 1 < ws.length) (key : BitVec 64) (g r : BitVec 32) :
     ((A ↦₆₄ key) ∗ (((A + 8#64) ↦₃₂ g) ∗ (((A + 12#64) ↦₃₂ r) ∗
       ConLecheX86.Prove.F11.SlotRest a ws (16 * j)))) = (a ↦₆₄* wPut ws j key g r) := by
-  have := ConLecheX86.Prove.F11.slot_join a ws (J := 16 * j) (by omega) (by omega) key g r
-  rw [show 16 * j / 16 = j by omega] at this
+  have := ConLecheX86.Prove.F11.slot_join a ws (J := 16 * j) (by lia) (by lia) key g r
+  rw [show 16 * j / 16 = j by lia] at this
   rw [← this, hA]
 
 /-! ## The facts and the memory at the cuts -/

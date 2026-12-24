@@ -121,7 +121,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt TopCode.codeTop k) (hfirst : firstC.Mee
   obtain ⟨ve, hvE⟩ := Option.isSome_iff_exists.mp hve
   have hnode := ConLecheX86.Prove.F9.Lp.node_of_viewE hvE
   have hlive := ConLecheX86.F2.Prove.F9.Lp.rd_live2 hwf har hnode
-  have he32 : t.regs.rsi.toBitVec.toNat < 2 ^ 32 := by simp only [Handle] at *; omega
+  have he32 : t.regs.rsi.toBitVec.toNat < 2 ^ 32 := by simp only [Handle] at *; lia
   rw [show allLPU2.pre x t.noMem = TCells2 x.n t.regs.r14.toBitVec t.regs.r15.toBitVec t.regs.rdi.toBitVec x.n.gen
     x.n.aws x.D x.dw x.ws x.D2 x.dw2 x.ws2 x.q t.regs.rsp.toBitVec from rfl]
   simp only [TCells2, TCells, NCells, FrLater.cells]
@@ -130,23 +130,23 @@ theorem r_entry {k : Nat} (hk : XInfixAt TopCode.codeTop k) (hfirst : firstC.Mee
   rw [← h15] at hrB
   rw [← hdi] at hrP
   rw [← hspb] at hsa hlo hlo96 hal16
-  rw [split3 (lo := x.n.lo) (r := s.regs.rsp.toBitVec) (by omega)]
-  have hW : WrOK (s.regs.rsp.toBitVec - 24#64) 32 := (StackArea.guard (slack := 24) hsa (by omega)).2
+  rw [split3 (lo := x.n.lo) (r := s.regs.rsp.toBitVec) (by lia)]
+  have hW : WrOK (s.regs.rsp.toBitVec - 24#64) 32 := (StackArea.guard (slack := 24) hsa (by lia)).2
   have hrN : RdOK (s.regs.r14.toBitVec + 58265664#64) 8 := RdOK.of_wr (hwQ.1.within (by simp))
   have hsiN : s.regs.rsi.toBitVec.toNat = t.regs.rsi.toBitVec.toNat := by rw [hsi]
   have hz : BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rsi.toBitVec) = s.regs.rsi.toBitVec := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_setWidth]
-    omega
+    lia
   have hlp : (x.n.us.getD s.regs.rsi.toBitVec.toNat 0#32 &&& 512#32 = 0#32) ↔
       x.n.st.hasLP t.regs.rsi.toBitVec.toNat = false := by
     rw [hsiN]; exact ConLecheX86.F2.Prove.F9.Lp.rd_lp2 har hnode
   have hh : s.regs.rsi.toBitVec.toNat < x.n.us.length := by
-    rw [hsiN]; simp only [Handle] at hlive; omega
+    rw [hsiN]; simp only [Handle] at hlive; lia
   obtain ⟨hbx, hbp, h12, h13, -, -⟩ := id hsaved
   have hal16t : t.regs.rsp.toBitVec.toNat % 16 = 8 := by rw [← hspb]; exact hal16
   have hs24 : (s.regs.rsp.toBitVec - 24#64).toNat = s.regs.rsp.toBitVec.toNat - 24 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   xstep 2
   rw [hz]
   xrun hk
@@ -177,11 +177,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt TopCode.codeTop k) (hfirst : firstC.Mee
     · xnormt <;> rfl
     · xnormt <;> rfl
     · xnormt
-      omega
+      lia
     · xnormt
-      exact hsa.below (n := 32) (by omega)
+      exact hsa.below (n := 32) (by lia)
     · xnormt
-      omega
+      lia
     · xnormt <;> exact hdf
     ·
       intro s2 r i hr hrax hi
@@ -219,7 +219,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt TopCode.codeTop k) (hfirst : firstC.Mee
           cases b <;> rfl
         · simp only [HCells, TCells2, TCells, NCells] at hm
           simp only [HImg.args, NCells]
-          rw [← h14, ← h15, ← hdi, ← hspb, split3 (lo := x.n.lo) (r := s.regs.rsp.toBitVec) (by omega)]
+          rw [← h14, ← h15, ← hdi, ← hspb, split3 (lo := x.n.lo) (r := s.regs.rsp.toBitVec) (by lia)]
           xsep hm
     ·
       intro ra' a' s' hg hcl hm'
@@ -240,7 +240,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt TopCode.codeTop k) (hfirst : firstC.Mee
           exact ConLecheX86.Prove.F9.Lp.lpAns_cut_e hnode (hlp.1 hc)) rfl ?_)
     · rw [← hspb]
     · simp only [HImg.args, TArgs2.img, NCells, FrLater.cells]
-      rw [← h14, ← h15, ← hdi, ← hspb, split3 (lo := x.n.lo) (r := s.regs.rsp.toBitVec) (by omega)]
+      rw [← h14, ← h15, ← hdi, ← hspb, split3 (lo := x.n.lo) (r := s.regs.rsp.toBitVec) (by lia)]
       xsep hm
 
 /-- **`all_lparams_defined` meets `allLPU2`** at every placement `k` of its code, given the contracts of
@@ -255,7 +255,7 @@ theorem allLPU2_meets_code {k : Nat} (hk : XInfixAt TopCode.codeTop k)
     (hsub2 : Sub.lpu2SubsetC.Meets 0 (Kraken.Labels.label! "lpu2_subset")) :
     allLPU2.Meets 0 (Kraken.Labels.label! "all_lparams_defined") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (headCuts x R ra t).runs_label (fun
     | .entry => r_entry hk hfirst x R ra t

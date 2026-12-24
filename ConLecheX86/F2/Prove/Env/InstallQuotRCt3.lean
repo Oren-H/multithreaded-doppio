@@ -68,9 +68,9 @@ theorem rc_t3 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (x : Args V) (R : S
   have hcap := (Nat.le_of_lt hen2.ews_cap)
   have hebg := hen2.eb_geom
   have h12N : u.regs.r12.toBitVec.toNat = x.d.db.toNat + 32 * x.j := by
-    rw [h12, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [h12, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hi1 : (u.regs.r12.toBitVec + 8#64 - x.d.db).toNat / 8 = 4 * x.j + 1 := by
-    rw [h12]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [h12]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hsR : RdOK (u.regs.rsp.toBitVec - 8#64) 104 := by
     have := hstk.1
     rw [hsp, rc_stk_addr] at this
@@ -86,7 +86,7 @@ theorem rc_t3 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (x : Args V) (R : S
   have hWN : WrOK (u.regs.r15.toBitVec + BitVec.ofNat 64 x.cv.name * 4#64 + 16#64) 4 :=
     (hsa.nodes hok').nm (node_ext hx2 hvn) (by
       have hnw := name_word_lt hok' (node_ext hx2 hvn)
-      rw [BitVec.toNat_ofNat]; have := hok'.wf2.cap_le; have := hok'.arena.len; simp only [Handle] at hnw; omega)
+      rw [BitVec.toNat_ofNat]; have := hok'.wf2.cap_le; have := hok'.arena.len; simp only [Handle] at hnw; lia)
   have hH12 : 12 < x.hs.length := (hst.hok .quotMkName).1
   have hHv : (x.hs.getD 12 0#32).toNat = x.wk.get .quotMkName := (hst.hok .quotMkName).2
   have hwsl := rc_ews6_len x.e.ews x.e.et ((x.cv.lps.length + 2) / 2) x.cv.name x.cv.type (recN x.q)

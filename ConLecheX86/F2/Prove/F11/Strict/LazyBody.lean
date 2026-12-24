@@ -249,7 +249,7 @@ theorem st_lazyLoopH (hUW : ∀ d lim e, St d (UW d lim e)) (depth : Nat) : ∀ 
         · refine st_bind (st_lazyStepH hK eager fe coded hUW depth _ _) (fun st => ?_)
           split
           · by_cases hj : ‹Nat› ≤ n
-            · rw [ite_eq_left hj]; exact ih _ (by omega) _ _
+            · rw [ite_eq_left hj]; exact ih _ (by lia) _ _
             · rw [ite_eq_right hj]; exact st_throw _
           · exact st_ite (st_pure _) (st_throw _)
           · exact st_pure _
@@ -264,6 +264,26 @@ variable {PI : Nat → H → H → RM Bool} {LDS : Nat → H → H → RM DeltaS
 
 include hK
 
+omit hK in
+theorem rd_indAppH (e : H) : St dd (indAppH fe e) := by
+  unfold indAppH
+  refine st_bind (rd_viewE e) (fun v => ?_)
+  split
+  · refine st_bind (rd_headViewH e) (fun w => ?_)
+    split
+    · refine st_get_bind (fun _ => rfl) (fun s => ?_)
+      split <;> exact st_pure _
+    · exact st_pure _
+  · exact st_pure _
+
+omit hK in
+theorem rd_pairIndH (a b : H) : St dd (pairIndH fe a b) := by
+  unfold pairIndH
+  refine st_bind (rd_indAppH fe a) (fun t => ?_)
+  split
+  · exact rd_indAppH fe b
+  · exact st_pure _
+
 theorem st_defeqLazyLH (hPI : ∀ d a b, St d (PI d a b)) (hLDS : ∀ d a b, St d (LDS d a b)) (hLR : ∀ d a b, St d (LR d a b)) (depth : Nat) (a b : H) :
     St depth (defeqLazyLHF2 eager K fe PI LDS LR depth a b) := by
   unfold defeqLazyLHF2
@@ -272,12 +292,13 @@ theorem st_defeqLazyLH (hPI : ∀ d a b, St d (PI d a b)) (hLDS : ∀ d a b, St 
   · exact st_pure _
   · refine st_bind (hPI depth a b) (fun _ => ?_)
     refine st_ite (st_pure _) ?_
+    refine st_bind (rd_pairIndH fe a b) (fun t => ?_)
     refine st_bind (hK.whnfCore _ _ _) (fun a' => ?_)
     refine st_bind (hK.whnfCore _ _ _) (fun b' => ?_)
     refine st_bind (st_quickDefEqH hK depth a' b') (fun o' => ?_)
     split
     · exact st_pure _
-    · refine st_bind (hLR depth a' b') (fun r => ?_)
+    · refine st_bind (st_ite (st_pure _) (hLR depth a' b')) (fun r => ?_)
       split
       · exact st_pure _
       · refine st_bind (st_defeqProjPairGH hK fe LDS hLDS depth _ _) (fun _ => ?_)

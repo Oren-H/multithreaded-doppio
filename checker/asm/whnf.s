@@ -30,10 +30,11 @@ whnf__full:
     pushq %rbp
     pushq %r12
     pushq %r13
-    subq $8, %rsp
+    movq 3768(%r14), %rax
+    pushq %rax
     movl %edi, %ebx
     movq %rsi, %r12
-    movl $0, %esi
+    xorl %esi, %esi
     callq kr_x_get
     testl %eax, %eax
     jne whnf__ret
@@ -96,9 +97,9 @@ whnf__e1:
 whnf__put:
     movl %eax, %r13d
     movl %ebx, %edi
-    movl $0, %esi
     movl %eax, %edx
-    callq kr_x_put
+    movq 0(%rsp), %r11
+    callq kr_x_put_w
     movl %r13d, %eax
 whnf__ret:
     addq $8, %rsp

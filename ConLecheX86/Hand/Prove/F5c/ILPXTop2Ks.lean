@@ -31,7 +31,7 @@ theorem ea_q (B w : BitVec 64) (q i : Nat) (hw : w.toNat = i) (h : 4 * (q + i) <
     (B + BitVec.ofNat 64 (4 * q) + w * 4#64 - B).toNat = 4 * (q + i) := by
   have hB := B.isLt
   simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- `ks[i]` in the arena. -/
 theorem rd_arena {P F : SepProp} {B w : BitVec 64} {us : List (BitVec 32)} {L : List Handle} {q n i : Nat}
@@ -40,8 +40,8 @@ theorem rd_arena {P F : SepProp} {B w : BitVec 64} {us : List (BitVec 32)} {L : 
     (hkv : ∀ i, i < n → (us.getD (q + i) 0).toNat = L.getD i 0) :
     RdOK (B + BitVec.ofNat 64 (4 * q) + w * 4#64) 4 ∧
       MemRd (Satisfies P) (B + BitVec.ofNat 64 (4 * q) + w * 4#64) .W32 (BitVec.ofNat 32 (L.getD i 0)) := by
-  have hea := ea_q B w q i hw (by omega)
-  exact ⟨hrb.within (by rw [hea]; omega), rdU32 h hea (by omega) (hkv i hi)⟩
+  have hea := ea_q B w q i hw (by lia)
+  exact ⟨hrb.within (by rw [hea]; lia), rdU32 h hea (by lia) (hkv i hi)⟩
 
 /-- `ks[i]` in a read-only word list (the caller's extra words, or a list of its own). -/
 theorem rd_w64 {P F : SepProp} {B w : BitVec 64} {W : List (BitVec 64)} {L : List Handle} {q n i : Nat}
@@ -50,8 +50,8 @@ theorem rd_w64 {P F : SepProp} {B w : BitVec 64} {W : List (BitVec 64)} {L : Lis
     (hkv : ∀ i, i < n → u32Of W (q + i) = L.getD i 0) :
     RdOK (B + BitVec.ofNat 64 (4 * q) + w * 4#64) 4 ∧
       MemRd (Satisfies P) (B + BitVec.ofNat 64 (4 * q) + w * 4#64) .W32 (BitVec.ofNat 32 (L.getD i 0)) := by
-  have hea := ea_q B w q i hw (by omega)
-  exact ⟨hrx.within (by rw [hea]; omega), rdW64RO h hea (by omega) (hkv i hi)⟩
+  have hea := ea_q B w q i hw (by lia)
+  exact ⟨hrx.within (by rw [hea]; lia), rdW64RO h hea (by lia) (hkv i hi)⟩
 
 /-- `ks[i]` in a caller's buffer. -/
 theorem rd_buf {P F : SepProp} {a w : BitVec 64} {cs : List (BitVec 32)} {L : List Handle} {n i : Nat}
@@ -62,9 +62,9 @@ theorem rd_buf {P F : SepProp} {a w : BitVec 64} {cs : List (BitVec 32)} {L : Li
   have hea : (a + w * 4#64 - a).toNat = 4 * i := by
     have := a.isLt
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-    omega
-  refine ⟨hra.within (by rw [hea]; omega), ?_⟩
-  rw [ConLecheX86.Prove.F9.words32RO_splitB a w cs (by omega)] at h
+    lia
+  refine ⟨hra.within (by rw [hea]; lia), ?_⟩
+  rw [ConLecheX86.Prove.F9.words32RO_splitB a w cs (by lia)] at h
   exact rdBuf (v := cs.getD w.toNat 0#32) (Entails.trans h (by xent)) (by rw [hw]; exact rd32buf (hkv i hi))
 
 /-- The names' reads, in the four placements of the caller's list. -/
@@ -89,7 +89,7 @@ theorem ks_rd {V : Tables2} (x : LXArgs V) (R : SepProp) (ra : Int64) (t u : Mac
   ·
     rw [hksl] at hks ⊢
     simp only [ULoc.addr, ULoc.cells, ConLecheX86.F2.Prove.F5c.ULoc.Holds] at hks ⊢
-    exact rd_arena (F := ?_) (by xent) hrb (by omega) (by omega) hi hw hks.2
+    exact rd_arena (F := ?_) (by xent) hrb (by lia) (by lia) hi hw hks.2
   ·
     rw [hksl] at hks ⊢
     simp only [ULoc.addr, ULoc.cells, ConLecheX86.F2.Prove.F5c.ULoc.Holds] at hks ⊢
@@ -130,12 +130,12 @@ theorem facts_nh {V : Tables2} (x : LXArgs V) (R : SepProp) (ra : Int64) (t u : 
   have hrd := ks_rd x R ra t u hdi hT
   obtain ⟨-, ⟨⟨-, -, hLok, -⟩, -, -, -, -, hlx, hlxb, hov, -⟩, ⟨-, hlxacc, -⟩, -⟩ := hT
   obtain ⟨hnm, hks, -, -, -⟩ := hLok
-  have hp : LxPairs x := And.left ((hov hov0).resolve_right (fun h0 => by obtain ⟨j, hj, -⟩ := hne; omega))
+  have hp : LxPairs x := And.left ((hov hov0).resolve_right (fun h0 => by obtain ⟨j, hj, -⟩ := hne; lia))
   obtain ⟨-, -, -, -, h1n, hn32⟩ := hp
   have hparts := ConLecheX86.Hand.Lx.LxOK.parts hlx
   refine ⟨h1n, hn32, ?_, ks_lt hks, hparts.2.2.1, ?_, pool_wr hlxacc, hrd⟩
   · show (x.L.ksL.take x.n).length = x.n
-    simp only [List.length_take]; omega
+    simp only [List.length_take]; lia
   · show RdOK (u.regs.r14.toBitVec + 3632#64) 8
     rw [h14]; exact hlxacc.2.1
 

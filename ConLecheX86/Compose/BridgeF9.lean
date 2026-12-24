@@ -54,8 +54,8 @@ theorem tableAt_congr {ws ws' : List (BitVec 64)} {p : Nat} {c : CInfoH}
     (h : ∀ j, j < p + ConLecheX86.Prove.Env.tableWords (ConLecheX86.Prove.Store.fld (ws.getD p 0) 32 32) →
       ws'.getD j 0 = ws.getD j 0) :
     ConLecheX86.Prove.Env.tableAt ws' p c = ConLecheX86.Prove.Env.tableAt ws p c := by
-  have hp : ws'.getD p 0 = ws.getD p 0 := h p (by unfold ConLecheX86.Prove.Env.tableWords; omega)
-  have hp1 : ws'.getD (p + 1) 0 = ws.getD (p + 1) 0 := h (p + 1) (by unfold ConLecheX86.Prove.Env.tableWords; omega)
+  have hp : ws'.getD p 0 = ws.getD p 0 := h p (by unfold ConLecheX86.Prove.Env.tableWords; lia)
+  have hp1 : ws'.getD (p + 1) 0 = ws.getD (p + 1) 0 := h (p + 1) (by unfold ConLecheX86.Prove.Env.tableWords; lia)
   unfold ConLecheX86.Prove.Env.tableAt
   rw [hp, hp1]
   congr 1
@@ -64,7 +64,7 @@ theorem tableAt_congr {ws ws' : List (BitVec 64)} {p : Nat} {c : CInfoH}
   simp only [Array.getElem_ofFn]
   unfold ConLecheX86.Prove.Env.u32At
   have h1' : i < ConLecheX86.Prove.Store.fld (ws.getD p 0) 32 32 := by rwa [Array.size_ofFn] at h1
-  rw [h _ (by unfold ConLecheX86.Prove.Env.tableWords; omega)]
+  rw [h _ (by unfold ConLecheX86.Prove.Env.tableWords; lia)]
 
 section
 variable [XHost] (O : Outer)

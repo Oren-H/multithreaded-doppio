@@ -117,7 +117,7 @@ theorem getU_xPut_seen (s : RState) (pe : Handle) (e : Bool) (sl : Slot) (key : 
         · rfl
       · rfl
   cases e <;> cases sl <;> simp only [RState.getU, RState.xPut_t1, RState.xPut_t2] <;>
-    exact hb _ (fun _ => rfl) rfl
+    first | exact hb _ (fun _ => rfl) rfl | exact ConLecheX86.Link.RState.xGet_eq s pe key (fun _ => rfl) rfl
 
 /-- `getU_xPut_seen` as an equation of the slot's read functions (the form `RState.memos` holds them in). -/
 theorem getU_xPut_seen_fun (s : RState) (pe : Handle) (e : Bool) (sl : Slot) :
@@ -141,7 +141,7 @@ theorem memos_xPut_seen (s : RState) (pe : Handle) (e : Bool) :
 /-- **The mark keeps `KOK`**: it changes only `xrec`, and both memo sets are the old ones. -/
 theorem KOK.xPut_seen {s : RState} (h : KOK P env fe s) (pe : Handle) :
     KOK P env fe (s.xPut pe fun x => { x with seen := 1 }) :=
-  KOK.tables h (by rw [RState.xPut_t1, RState.xPut_t2, RState.xPut_pair]; exact RState.xPut_eq s pe _)
+  KOK.tables h (ConLecheX86.Link.RState.xPut_tables ..)
     (by rw [RState.plain, memos_xPut_seen, ← RState.plain]; exact h.plain)
     (by rw [RState.eagerM, memos_xPut_seen, ← RState.eagerM]; exact h.eagerM)
 
@@ -353,6 +353,26 @@ theorem xSeenH_constVal {pe : Handle} {s s' : RState} {a : Nat} (h : xSeenH pe s
 
 theorem probeConstVal_run (k : Handle) (s : RState) : probeConstVal k s = .ok (s.constVal.get? k, s) := rfl
 
+theorem askSeenH_ok {pe : Handle} {s s' : RState} {a : Nat} (h : askSeenH pe s = .ok (a, s')) :
+    ∃ s₁ n, xSeenH pe s = .ok (a, s₁) ∧ s' = s₁.cnt n := by
+  unfold askSeenH at h
+  obtain ⟨s0, s2, h0, h'⟩ := RM.bindA_ok.mp h
+  cases h0
+  obtain ⟨b, s₁, h1, h2⟩ := RM.bindA_ok.mp h'
+  split at h2
+  · cases h2; exact ⟨_, _, h1, rfl⟩
+  · cases h2; exact ⟨_, _, h1, (cnt_self _).symm⟩
+
+theorem askSeenH_runs {s₀ : RState} (hs : KOKL P env fe s₀) (pe : Handle) : RunsA P env fe s₀ (askSeenH pe) (fun _ _ => True) := by
+  intro a s' h
+  obtain ⟨s₁, n, h1, rfl⟩ := askSeenH_ok h
+  obtain ⟨g1, g2, -⟩ := xSeenH_runs hs pe a s₁ h1
+  exact ⟨g1.hm _ rfl rfl, g2, trivial⟩
+
+theorem askSeenH_constVal {pe : Handle} {s s' : RState} {a : Nat} (h : askSeenH pe s = .ok (a, s')) : s'.constVal = s.constVal := by
+  obtain ⟨s₁, n, h1, rfl⟩ := askSeenH_ok h
+  exact (show (s₁.cnt n).constVal = s₁.constVal from rfl).trans (xSeenH_constVal h1)
+
 /-- **The part at the constant's levels** (`atLevelsH`). -/
 theorem atLevelsH_runs {s₀ : RState} (hs : KOKL P env fe s₀) {h f : Handle} {C : Name} {US : List Level} {cv : ConstantVal}
     {val F : Expr} {hint : ReducibilityHint} (hh : s₀.store.decodeE h = some (.const C US))
@@ -366,7 +386,7 @@ theorem atLevelsH_runs {s₀ : RState} (hs : KOKL P env fe s₀) {h f : Handle} 
   obtain ⟨rfl, -⟩ := Prod.mk.inj (Except.ok.inj ho)
   cases hk : s₀.constVal.get? h with
   | some v => exact RunsA.pure' hs hF
-  | none => exact constInstH_runs hs hh hf hF
+  | none => exact RunsA.asks (constInstH_runs hs.asked hh hf hF)
 
 /-- **The body and the field at the constant's levels** (`partsAtH`): the field where the mark's answer is 0, the body otherwise. -/
 theorem partsAtH_runs {s₀ : RState} (hs : KOKL P env fe s₀) {h b f : Handle} {C : Name} {US : List Level} {cv : ConstantVal}
@@ -394,17 +414,17 @@ theorem partsAtH_runs {s₀ : RState} (hs : KOKL P env fe s₀) {h b f : Handle}
     dsimp only
     split
     · rename_i ha
-      refine RunsA.bind (constInstH_runs hs hh hf hF) ?_
+      refine RunsA.bind (RunsA.asks (constInstH_runs hs.asked hh hf hF)) ?_
       intro f₁ s₁ _ hs₁ hx₁ hf₁
       refine RunsA.pure' hs₁ ?_
       intro b' f' he
       obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj he)
       exact ⟨fun _ => hf₁, fun h => absurd ha h⟩
     · rename_i ha
-      have hcvr : RunsA P env fe s₀ (M3c.constValH fe h) (fun st r => ∃ cv val hint,
+      have hcvr : RunsA P env fe s₀ (asks (M3c.constValH fe h)) (fun st r => ∃ cv val hint,
           env.find? C = some (.defnInfo cv val hint) ∧
             st.decodeE r = some (val.instantiateLevelParams cv.levelParams US)) :=
-        triple_iff_run.mp (constValAtFH_step Link.M3c.rd_constValMiss s₀ h C US hs hh fun _ _ _ hf' => by
+        RunsA.asks <| triple_iff_run.mp (constValAtFH_step Link.M3c.rd_constValMiss s₀.asked h C US hs.asked hh fun _ _ _ hf' => by
           rw [hf] at hf'; cases hf'; exact hlv)
       refine RunsA.bind hcvr ?_
       intro v s₁ _ hs₁ hx₁ ⟨cv', val', hint', hf', hvd⟩
@@ -483,7 +503,7 @@ theorem projLazyAtH_runs (henv : EnvWF env) (hk : KnotSpec P env fe eager k) {s�
     rename_i hT1
     have hn1 : PE.getAppArgs.length = 1 → US = [] → ¬ UnOpName C := by
       intro h1 hU hCs
-      refine hT1 ⟨by omega, by rw [hl2', hU]; rfl, ?_⟩
+      refine hT1 ⟨by lia, by rw [hl2', hU]; rfl, ?_⟩
       have hI : ∀ k : WkN, M3c.wkIs fe c k = (C == k.name) := fun k => nameIs_iff hs.wf hs.view.wk hC k
       rw [hI, hI]
       rcases hCs with h | h
@@ -491,7 +511,7 @@ theorem projLazyAtH_runs (henv : EnvWF env) (hk : KnotSpec P env fe eager k) {s�
       · exact .inr (by rw [h]; exact beq_self_eq_true _)
     have hn2 : PE.getAppArgs.length = 2 → US = [] → ¬ BinOpName C := by
       intro h1 hU hb
-      exact hT2 ⟨by omega, by rw [hl1', hU]; rfl, opNameH_of hs hC (.inl hb)⟩
+      exact hT2 ⟨by lia, by rw [hl1', hU]; rfl, opNameH_of hs hC (.inl hb)⟩
     refine RunsA.bind_read (fun a s₁ h => (Red.findC_ok.mp h).2) ?_
     intro o ho
     have hfv := Link.M3c.rd_findV hs.view hC
@@ -512,7 +532,7 @@ theorem projLazyAtH_runs (henv : EnvWF env) (hk : KnotSpec P env fe eager k) {s�
           Link.M3c.rd_mapM_length (Link.M3c.rd_decCV hcv).2.1
         split
         · rename_i hlen
-          have hlv : US.length = cv.levelParams.length := by omega
+          have hlv : US.length = cv.levelParams.length := by lia
           · have hh' : s₀.store.decodeE h = some (.const C US) := by rw [hh, hCeq]
             refine RunsA.bind_read (fun a s₁ h => (Prod.mk.inj (Except.ok.inj h)).2.symm) ?_
             intro kv hkv
@@ -625,13 +645,13 @@ theorem projLazyAtH_runs (henv : EnvWF env) (hk : KnotSpec P env fe eager k) {s�
                       refine RunsA.pure' hs₃ ?_
                       intro f hf
                       cases hf
-                      have hnil : PE.getAppArgs = [] := List.eq_nil_of_length_eq_zero (by omega)
+                      have hnil : PE.getAppArgs = [] := List.eq_nil_of_length_eq_zero (by lia)
                       refine ⟨_, hf₁, hwmL, ?_⟩
                       rw [hstep, hnil, List.reverse_nil, Expr.instantiateList_nil]
                     ·
-                      refine RunsA.bind (xSeenH_runs hs₂ pe) ?_
+                      refine RunsA.bind (askSeenH_runs hs₂ pe) ?_
                       intro a s₃ hr₃ hs₃ hx₃ _
-                      have hcv₃ : s₃.constVal.get? h = kv := by rw [xSeenH_constVal hr₃, hcv₂]
+                      have hcv₃ : s₃.constVal.get? h = kv := by rw [askSeenH_constVal hr₃, hcv₂]
                       split
                       · exact PLAns.none' hs₃
                       have hx₀₃ := hx₂.trans hx₃
@@ -654,7 +674,7 @@ theorem projLazyAtH_runs (henv : EnvWF env) (hk : KnotSpec P env fe eager k) {s�
                       split
                       ·
                         rename_i ha0
-                        refine RunsA.bind (Red.instRevRange_runs hs₅ (decodeE_ext hx₅ (hpf ha0)) hAs) ?_
+                        refine RunsA.bind (askRangeH_runs hs₅ (decodeE_ext hx₅ (hpf ha0)) hAs) ?_
                         intro r s₆ _ hs₆ hx₆ hr
                         refine RunsA.pure' hs₆ ?_
                         intro f hf
@@ -670,7 +690,7 @@ theorem projLazyAtH_runs (henv : EnvWF env) (hk : KnotSpec P env fe eager k) {s�
                             hBL hctor hn1 hn2 hk1 hk2
                           rw [← hPE] at h1
                           exact h1
-                        refine RunsA.bind (Red.instRevRange_runs hs₅ (decodeE_ext hx₅ (hpb ha0)) hAs) ?_
+                        refine RunsA.bind (askRangeH_runs hs₅ (decodeE_ext hx₅ (hpb ha0)) hAs) ?_
                         intro e' s₆ _ hs₆ hx₆ he'
                         rw [hext] at he'
                         have hx₀₆ := hx₀₄.trans (hx₅.trans hx₆)
@@ -726,7 +746,7 @@ theorem projLazyH_runs (henv : EnvWF env) (hk : KnotSpec P env fe eager k) {s₀
       refine RunsA.bind_read (fun a s₁ h => (Red.appFn_ok.mp h).2) ?_
       intro hd hhd
       have hH := appFnS_decode hpe (Red.appFn_ok.mp hhd).1
-      exact projLazyAtH_runs henv hk hs hsn hpe hw hH (by omega)
+      exact projLazyAtH_runs henv hk hs hsn hpe hw hH (by lia)
   case const c us =>
     dsimp only
     refine RunsA.bind_read (fun a s₁ h => probeU_state h) ?_
@@ -843,7 +863,7 @@ theorem whnfCoreStepP_runs (henv : EnvWF env) (hk : KnotSpec P env fe eager k)
     obtain ⟨T, V, B, rfl, hT, hV, hB⟩ := decodeE_letE_of_view hv he
     have hw' : Expr.WScoped d T ∧ Expr.WScoped d V ∧ Expr.WScoped d B := by
       simpa [Expr.WScoped] using hw
-    refine RunsA.bind (Red.inst1_runs hs hB hV) ?_
+    refine RunsA.bind (RunsA.asks (Red.inst1_runs hs.asked hB hV)) ?_
     intro e' s₁ _ hs₁ _ hd'
     exact RunsA.pure' hs₁ ⟨.cont (B.instantiate1 V), rfl, hd',
       Expr.WScoped.instantiate1_gen hw'.2.1 0 hw'.2.2⟩

@@ -91,33 +91,33 @@ theorem write_in (hwf : st.WF2) (h : BehindOK st us) (hlen : us'.length = us.len
     rcases Nat.lt_trichotomy y g with hyg | hyg | hyg
     · have := hwf.apart y ent g e hent he hyg
       simp only [Handle] at *
-      omega
+      lia
     · subst hyg
       rw [hent] at he
       cases he
       simp only [Handle] at *
-      omega
+      lia
     · have := hwf.apart g e y ent he hent hyg
       have := Node.units_pos ent.node
       simp only [Handle] at *
-      omega
+      lia
   have hend1 : ∀ {y : Handle} {v : Node}, st.node? y = some v → (¬ ∃ w, st.node? (y + v.units) = some w) →
       y + v.units + 1 ≠ j := by
     intro y v hv hno hj
     obtain ⟨ent, hent, rfl⟩ := node?_eq_some hv
     rcases Nat.lt_trichotomy y g with hyg | hyg | hyg
     · have := hwf.apart y ent g e hent he hyg
-      have hge : g = y + ent.node.units := by simp only [Handle] at *; omega
+      have hge : g = y + ent.node.units := by simp only [Handle] at *; lia
       exact hno ⟨e.node, by rw [← hge]; simp only [Store.node?, he, Option.map_some]⟩
     · subst hyg
       rw [hent] at he
       cases he
       simp only [Handle] at *
-      omega
+      lia
     · have := hwf.apart g e y ent he hent hyg
       have := Node.units_pos ent.node
       simp only [Handle] at *
-      omega
+      lia
   refine ⟨fun y v hv hs hlt => ?_, fun y v hv hs hlt => ?_⟩
   · obtain ⟨h1, h2⟩ := h.three y v hv hs hlt
     have hu : v.units = 3 := by unfold Node.units; rw [hs]; rfl
@@ -146,8 +146,8 @@ theorem raise (hwf : st.WF2) (h : BehindOK st us) (hn : ∀ g : Handle, st'.node
       refine ⟨Nat.le_trans h1 hlen, ?_⟩
       rw [hn, hag _ hlt']
       exact h2
-    · obtain ⟨h1, h2, -⟩ := hpad (by simp only [Handle] at *; omega)
-      refine ⟨by simp only [Handle] at *; omega, Or.inr ?_⟩
+    · obtain ⟨h1, h2, -⟩ := hpad (by simp only [Handle] at *; lia)
+      refine ⟨by simp only [Handle] at *; lia, Or.inr ?_⟩
       rw [heq, h1]
       rfl
   · rw [hn] at hv
@@ -158,7 +158,7 @@ theorem raise (hwf : st.WF2) (h : BehindOK st us) (hn : ∀ g : Handle, st'.node
       rcases Nat.lt_or_ge (y + v.units + 1) st.top with h3 | h3
       · rw [hn, hag _ h3]
         exact h2.2 ho h3
-      · have h4 : y + v.units + 1 = st.top := by simp only [Handle] at *; omega
+      · have h4 : y + v.units + 1 = st.top := by simp only [Handle] at *; lia
         obtain ⟨h5, -⟩ := hpad (by rw [← h4]; exact hl)
         exact Or.inr (by rw [h4, h5]; rfl)
     · obtain ⟨h1, -, h2⟩ := hpad (by rw [← heq]; exact hlt)
@@ -178,13 +178,13 @@ theorem add (hwf : st.WF2) (h : BehindOK st us) {v0 : Node}
   have hu := Store.two_le_units v0
   have hodd : st.top < placeU st.top v0 → st.top % 2 = 1 ∧ placeU st.top v0 = st.top + 1 := by
     intro hl
-    refine ⟨?_, by omega⟩
+    refine ⟨?_, by lia⟩
     unfold placeU at hl
-    split at hl <;> omega
+    split at hl <;> lia
   have hself : st'.node? (placeU st.top v0) = some v0 := by rw [hn, ite_eq_left rfl]
   have hold : ∀ {g : Handle} {w : Node}, g < st.top → st.node? g = some w → st'.node? g = some w := by
     intro g w hg hw
-    rw [hn, ite_eq_right (by simp only [Handle] at *; omega)]
+    rw [hn, ite_eq_right (by simp only [Handle] at *; lia)]
     exact hw
   refine ⟨fun y v hv hs hlt => ?_, fun y v hv hs hlt => ?_⟩
   · rw [hn] at hv
@@ -194,7 +194,7 @@ theorem add (hwf : st.WF2) (h : BehindOK st us) {v0 : Node}
       have hu3 : v0.units = 3 := by unfold Node.units; rw [hs]; rfl
       rw [htop, hu3] at hlt
       simp only [Handle] at *
-      omega
+      lia
     · rw [ite_eq_right hy] at hv
       obtain ⟨-, he⟩ := end_le hwf hv hs
       rcases Nat.lt_or_eq_of_le he with hlt' | heq
@@ -213,8 +213,8 @@ theorem add (hwf : st.WF2) (h : BehindOK st us) {v0 : Node}
             have h2 : v0.units % 2 = 0 := Node.units_even hb
             have h3 : v0.units = 2 * v0.words := by unfold Node.units; rw [hb]; rfl
             have h4 := gen_two_le_words v0
-            omega
-          refine ⟨by rw [hlen]; simp only [Handle] at *; omega, Or.inr ?_⟩
+            lia
+          refine ⟨by rw [hlen]; simp only [Handle] at *; lia, Or.inr ?_⟩
           rw [heq, hpad hl]
           rfl
         · refine ⟨?_, Or.inl ⟨v0, ?_⟩⟩
@@ -224,10 +224,10 @@ theorem add (hwf : st.WF2) (h : BehindOK st us) {v0 : Node}
               | false =>
                 have h3 : v0.units = 2 * v0.words := by unfold Node.units; rw [hb]; rfl
                 have h4 := gen_two_le_words v0
-                omega
+                lia
               | true => unfold Node.units; rw [hb]; exact Nat.le_refl _
             simp only [Handle] at *
-            omega
+            lia
           · rw [heq, hl]; exact hself
   · rw [hn] at hv
     by_cases hy : y = placeU st.top v0
@@ -246,12 +246,12 @@ theorem add (hwf : st.WF2) (h : BehindOK st us) {v0 : Node}
             · exact Or.inl ⟨w, hold h3 hw⟩
             · exact Or.inr (by rw [hag _ h3]; exact h4)
           ·
-            have h4 : y + v.units + 1 = st.top := by simp only [Handle] at *; omega
+            have h4 : y + v.units + 1 = st.top := by simp only [Handle] at *; lia
             have h5 : st.top = placeU st.top v0 := by
               rcases Nat.lt_or_eq_of_le hle with hl' | hl'
               · have := (hodd hl').1
                 simp only [Handle] at *
-                omega
+                lia
               · exact hl'
             exact Or.inl ⟨v0, by rw [h4, h5]; exact hself⟩
       · rcases Nat.lt_or_eq_of_le hle with hl | hl
@@ -299,11 +299,11 @@ variable {st st' : Store}
 /-- Kept by a step that keeps the nodes below the bound. -/
 theorem of_below {P L : Nat} (h : RoomAt st P L) (hn : ∀ g : Handle, g < P → st'.node? g = st.node? g) :
     RoomAt st' P L := fun y v hv hs hlt =>
-  h y v (by rw [← hn y (by simp only [Handle] at *; omega)]; exact hv) hs hlt
+  h y v (by rw [← hn y (by simp only [Handle] at *; lia)]; exact hv) hs hlt
 
 /-- With two units between the two bounds it says nothing. -/
 theorem of_room {P L : Nat} (h : P + 2 ≤ L) : RoomAt st P L := fun y v _ _ hlt => by
-  simp only [Handle] at *; omega
+  simp only [Handle] at *; lia
 
 /-- The upper bound may grow. -/
 theorem mono {P L L' : Nat} (h : RoomAt st P L) (hl : L ≤ L') : RoomAt st P L' :=

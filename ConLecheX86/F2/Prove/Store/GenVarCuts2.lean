@@ -42,7 +42,7 @@ theorem Cnt.of {us : List (BitVec 32)} {c : Nat} (h : c + 1 < us.length) (w : Bi
 theorem Cnt.u64 {us us' : List (BitVec 32)} {c : Nat} {w : BitVec 32} (h : Cnt us c w us') {k : Nat} (h0 : k ≠ c)
     (h1 : k ≠ c + 1) : u64At us' k = u64At us k := by
   unfold u64At
-  rw [show us'.getD (k + 1) 0 = us.getD (k + 1) 0 from h.ne _ (by omega), show us'.getD k 0 = us.getD k 0 from h.ne _ h1]
+  rw [show us'.getD (k + 1) 0 = us.getD (k + 1) 0 from h.ne _ (by lia), show us'.getD k 0 = us.getD k 0 from h.ne _ h1]
 
 /-- The call's image with the count of step `d` above its top. -/
 def cimg (x : GenFix.Args) (d : Nat) : StoreImg2 := { x.img with us := x.img.us.set (x.img.top + 1) (left d) }
@@ -56,16 +56,16 @@ theorem cimg_ok {x : GenFix.Args} (hok : StoreImgOK2 x.st x.img) (hv : genVar x.
   have hpi : placeU x.img.top x.v = x.img.top := var_place hv he
   have hst : x.st.padTop2 x.v = x.st := by unfold Store.padTop2; rw [hp]
   have h := GenChunkMk.StoreImgOK2.pad x.v hok (x.img.us.set (x.img.top + 1) (left d)) (List.length_set ..)
-    (fun j hj => getD_set_ne2 (by omega)) (by rw [hp]; exact hok.wf2.top_le) (fun h => absurd h (by rw [hpi]; exact Nat.lt_irrefl _))
+    (fun j hj => getD_set_ne2 (by lia)) (by rw [hp]; exact hok.wf2.top_le) (fun h => absurd h (by rw [hpi]; exact Nat.lt_irrefl _))
   rw [hst, hpi] at h
   exact h
 
 theorem cimg_pay {x : GenFix.Args} (hok : StoreImgOK2 x.st x.img) (hp : PayloadOK2 x.st x.img.us) (d : Nat) :
     PayloadOK2 x.st (cimg x d).us :=
-  GenChunkMk.PayloadOK2.of_agree hok.wf2 hp (fun j hj => getD_set_ne2 (by have := hok.top; omega))
+  GenChunkMk.PayloadOK2.of_agree hok.wf2 hp (fun j hj => getD_set_ne2 (by have := hok.top; lia))
 
 theorem cimg_grow (x : GenFix.Args) (d : Nat) : Grow2 x.img (cimg x d) :=
-  ⟨List.length_set .., fun j hj => getD_set_ne2 (by omega), Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩
+  ⟨List.length_set .., fun j hj => getD_set_ne2 (by lia), Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩
 
 /-- The fold's step as the registers hold it. -/
 theorem var_fold_reg (x w : BitVec 64) :
@@ -237,7 +237,7 @@ theorem walk_next_lt {x : GenFix.Args} {d : Nat} (hg : GenOKx x.st x.g)
   refine hg.next_lt (v := x.v) fun e he => ?_
   rcases Nat.lt_or_ge e d with h | h
   · exact (hprev e h).1
-  · rw [show e = d by omega]; exact hs
+  · rw [show e = d by lia]; exact hs
 
 theorem walk_prev {x : GenFix.Args} {d : Nat}
     (hprev : ∀ e, e < d → x.g.slot (slotAt x e) ≠ 0#64 ∧ x.st.node? (x.g.hdl (slotAt x e)) ≠ some x.v)
@@ -246,7 +246,7 @@ theorem walk_prev {x : GenFix.Args} {d : Nat}
   intro e he
   rcases Nat.lt_or_ge e d with h | h
   · exact hprev e h
-  · rw [show e = d by omega]; exact ⟨hs, hnot⟩
+  · rw [show e = d by lia]; exact ⟨hs, hnot⟩
 
 /-! ## Unit indices in the forms the stepper leaves -/
 
@@ -256,7 +256,7 @@ theorem idx_c {r : BitVec 64} {c k : Nat} (hr : r.toNat = k) (h : c + 2 * k < 2 
     (BitVec.ofNat 64 c * 4#64 + r * 8#64).toNat / 4 = c + 2 * k := by
   rw [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_mul, BitVec.toNat_ofNat, hr]
   simp only [BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- A word of the chunk at `r9 + 8 r`, `r9 = B + 4 c`: unit `c + 2 r`. -/
 theorem idx_r9 {B r9 r : BitVec 64} {c k : Nat} (h9 : r9 = B + BitVec.ofNat 64 c * 4#64) (hr : r.toNat = k)
@@ -269,14 +269,14 @@ omit [XHost] in
 theorem r9_toNat {B r9 : BitVec 64} {c : Nat} (h9 : r9 = B + BitVec.ofNat 64 c * 4#64) (_hc : c < 2 ^ 60) :
     r9.toNat = (B.toNat + 4 * c) % 2 ^ 64 := by
   rw [h9, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The unit after the candidate's header unit: `(r9 + 4 - B) / 4 = c + 1`. -/
 theorem idx_r9_4 {B r9 : BitVec 64} {c : Nat} (h9 : r9 = B + BitVec.ofNat 64 c * 4#64) (hc : c < 2 ^ 60) :
     (r9 + 4#64 - B).toNat / 4 = c + 1 := by
   rw [h9, idx_off]
   simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- The new top: `top + 2 nw` units (`leaq (%rdx,%rdi,2), %rcx`). -/
@@ -285,7 +285,7 @@ theorem top_units {v : Node} {c : Nat} (hu : v.units = 2 * v.words) :
   apply BitVec.eq_of_toNat_eq
   rw [hu]
   simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- The key tag byte loaded and zero-extended (`movzbl`), as a number. -/
@@ -295,7 +295,7 @@ theorem tag8u {us : List (BitVec 32)} {j n : Nat} (h : fld (hdrAt us j) 0 8 = n)
   have e := toNat_unit_lowU us j 8
   rw [h] at e
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at e ⊢
-  omega
+  lia
 
 omit [XHost] in
 theorem hpart_zero2 {v : Node} {us : List (BitVec 32)} {j : Nat} (h : fld (hdrAt us j) 0 8 = genKeyTag v) :
@@ -327,7 +327,7 @@ theorem slot_ne_of_lowV {g : GenImg} {i : Nat} {v : Node} (hv : genVar v = true)
   intro h0
   have hc : hash32 v / 2 ^ 31 = 1 := by rw [hash32_class]; exact hv
   rw [h0, BitVec.toNat_zero, Nat.zero_mod] at h
-  omega
+  lia
 
 omit [XHost] in
 /-- The slot's high half, loaded as 32 bits at byte 4 of the slot word and zero-extended (`movl 4(%r8,%rax), %eax`):
@@ -336,7 +336,7 @@ theorem slot_hi32_toNat (S : BitVec 64) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (S >>> 32))).toNat = S.toNat / 2 ^ 32 := by
   have := S.isLt
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 omit [XHost] in
 /-- The handle of a slot word, shifted down (`shrq $32, %r11`), as a 64-bit value. -/
@@ -344,7 +344,7 @@ theorem slot_shr32_eq {S : BitVec 64} {h : Nat} (hS : S.toNat / 2 ^ 32 = h) : S 
   apply BitVec.eq_of_toNat_eq
   have := S.isLt
   rw [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- A word of the chunk at `r9 + 8 r + 8`, `r9 = B + 4 c`: unit `c + 2 r + 2`. -/
@@ -353,7 +353,7 @@ theorem idx_r9_8 {B r9 r : BitVec 64} {c k m : Nat} (h9 : r9 = B + BitVec.ofNat 
   subst h9
   have hB := B.isLt
   simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hr]
-  omega
+  lia
 
 omit [XHost] in
 /-- The same word as a byte offset: `4 (c + 2 r + 2)`. -/
@@ -362,7 +362,7 @@ theorem off_r9_8 {B r9 r : BitVec 64} {c k m : Nat} (h9 : r9 = B + BitVec.ofNat 
   subst h9
   have hB := B.isLt
   simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hr]
-  omega
+  lia
 
 /-- A fact kept away from the side-condition solvers of the stepper. Their `assumption` test unfolds every
 equation of the context at default transparency: with the compare's outcome `u64At us a = u64At us b` in the
@@ -376,14 +376,14 @@ theorem off_r9 {B r9 r : BitVec 64} {c k : Nat} (h9 : r9 = B + BitVec.ofNat 64 c
     (h : c + 2 * k < 2 ^ 60) : (r9 + r * 8#64 - B).toNat = 4 * (c + 2 * k) := by
   rw [h9, idx_off, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_mul, BitVec.toNat_ofNat, hr]
   simp only [BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The candidate's second unit as a byte offset (`4(%r9)`). -/
 theorem off_r9_4 {B r9 : BitVec 64} {c : Nat} (h9 : r9 = B + BitVec.ofNat 64 c * 4#64) (hc : c < 2 ^ 60) :
     (r9 + 4#64 - B).toNat = 4 * (c + 1) := by
   rw [h9, idx_off]
   simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- A word at `r + 8 q + b` (`b = 8 m`), `r = B + 4 c`, as a byte offset: `4 (c + 2 (k + m))`. -/
 theorem off_disp {B r q : BitVec 64} {c k m : Nat} (h9 : r = B + BitVec.ofNat 64 c * 4#64) (hq : q.toNat = k)
@@ -391,7 +391,7 @@ theorem off_disp {B r q : BitVec 64} {c k m : Nat} (h9 : r = B + BitVec.ofNat 64
   subst h9
   have hB := B.isLt
   simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hq]
-  omega
+  lia
 
 /-! ## The ends -/
 
@@ -417,7 +417,7 @@ theorem var_ret {x : GenFix.Args} {R : SepProp} {ra : Int64} {t st : MachineData
       ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ GenCells t.regs.r14.toBitVec g') ∗ R)) :
     genVarRC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [genVarRC, withPost, genVarC, GenMadeRPost2, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   refine SepProp.Satisfies.mono
     (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.sepConj_mono_left ?_)) hm

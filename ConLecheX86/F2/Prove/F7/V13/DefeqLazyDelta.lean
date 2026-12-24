@@ -40,7 +40,7 @@ theorem r_q2c {k : Nat} (hk : XInfixAt code k) (n : Nat)
     hacc, hG, hX, hX_pk⟩, hM, hbx, hbw, hla, hlb, hzc, hz8⟩ := hpre
   have ha32 : a < 2 ^ 32 := hla.lt32 hrep.1.wf
   have hb32 : b < 2 ^ 32 := hlb.lt32 hrep.1.wf
-  have hneed : x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have hneed : x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat := by lia
   simp only [InMemB, FrameB]
   xrun hk
   xcallK hld with (ConLecheX86.F2.Prove.F7.KArgs.next V x xi σ φ (⟨a, b, x.a.d⟩ : HHD)) (frame := F1)
@@ -75,7 +75,7 @@ theorem r_q2c {k : Nat} (hk : XInfixAt code k) (n : Nat)
   any_goals (
     obtain ⟨v1, rfl, hrax1⟩ := lazy_verdict2 hres1 (by assumption)
     xend
-    exact dl_retB V K PI LDS LR v1 σ1 x1 φ1 hsp (by omega) rfl (by first | rfl | exact hdf)
+    exact dl_retB V K PI LDS LR v1 σ1 x1 φ1 hsp (by lia) rfl (by first | rfl | exact hdf)
       ⟨rfl, hsv.1, hsv.2.1, hsv.2.2, h14t, h15t⟩ hkept (hM.trans (tailL_verdict hm1)) hrax1 hrep1 hG1 hX1 hΦ1 hX1_pk
         (bw := bw) (dw := dw) (by simp only [InMemB, FrameB, KnotWords, LimitCell, FuelCell, TowerCell]; xsep hm))
   obtain ⟨a₁, b₁, rfl, hrdi1, hrdx1, ha1, hb1, hla1, hlb1, hha1, hhb1⟩ := lazy_unknown2 hres1 (by assumption)
@@ -142,7 +142,7 @@ theorem r_q2c {k : Nat} (hk : XInfixAt code k) (n : Nat)
     have hv := resB_true hres2 hb
     subst hv
     xend
-    exact dl_retB V K PI LDS LR true σ2 x2 φ2 hsp (by omega) rfl (by first | rfl | exact hdf)
+    exact dl_retB V K PI LDS LR true σ2 x2 φ2 hsp (by lia) rfl (by first | rfl | exact hdf)
       ⟨rfl, hsv.1, hsv.2.1, hsv.2.2, h14t, h15t⟩ hkept (hM1.trans (RM.ite_true hm2)) rfl hrep2 hG2 hX2 hΦ2 hX2_pk
         (bw := BitVec.setWidth 32 s1.regs.rdx.toBitVec) (dw := dw) (by simp only [InMemB, FrameB, KnotWords, LimitCell, FuelCell, TowerCell]; xsep hm))
   rename_i hb

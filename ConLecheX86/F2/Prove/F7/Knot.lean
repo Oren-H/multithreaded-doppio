@@ -220,6 +220,10 @@ def inferC (n : Nat) : Contract (KArgs V ConLecheX86.Prove.F7.HFD) :=
   rmC V { regs := ConLecheX86.Prove.F7.HFD.regs, res := ConLecheX86.Prove.F7.resH }
     (fun x fe e => if x.f then (K fe n e).inferIO x.d x.i else (K fe n e).infer x.d x.i) n
 
+def asksInferC (n : Nat) : Contract (KArgs V ConLecheX86.Prove.F7.HFD) :=
+  rmC V { regs := ConLecheX86.Prove.F7.HFD.regs, res := ConLecheX86.Prove.F7.resH }
+    (fun x fe e => asks (if x.f then (K fe n e).inferIO x.d x.i else (K fe n e).infer x.d x.i)) n
+
 /-- The registers of `infer_nio`: `rdi` the handle, `rdx` the depth, `rsi` not read; the ghost's `f` is `false`. -/
 def nioRegs (σ : RState) (x : ConLecheX86.Prove.F7.HFD) (t : MachineData) : Prop :=
   t.regs.rdi.toBitVec.toNat = x.i ∧ x.f = false ∧ t.regs.rdx.toBitVec.toNat = x.d ∧ LiveE σ.store x.i
@@ -248,6 +252,7 @@ structure KnotMeets (n : Nat) : Prop where
   defeq : (defeqC V K n).Meets 0 (Kraken.Labels.label! "defeq")
   defeqE : (defeqEC V K n).Meets 0 (Kraken.Labels.label! "defeq_e")
   inferNio : (inferNioC V K n).Meets 0 (Kraken.Labels.label! "infer_nio")
+  asksInfer : (asksInferC V K n).Meets 0 (Kraken.Labels.label! "asks_infer")
 
 /-- **The family below `n`**: every entry at every rank below `n`. -/
 def KnotBelow (n : Nat) : Prop := ∀ m, m < n → KnotMeets V K m
@@ -261,14 +266,16 @@ theorem knot_all
     (hD : ∀ n, KnotBelow V K n → (defeqC V K n).Meets 0 (Kraken.Labels.label! "defeq"))
     (hDE : ∀ n, (defeqC V K n).Meets 0 (Kraken.Labels.label! "defeq") →
       (defeqEC V K n).Meets 0 (Kraken.Labels.label! "defeq_e"))
-    (hIN : ∀ n, KnotBelow V K n → (inferNioC V K n).Meets 0 (Kraken.Labels.label! "infer_nio")) :
+    (hIN : ∀ n, KnotBelow V K n → (inferNioC V K n).Meets 0 (Kraken.Labels.label! "infer_nio"))
+    (hAI : ∀ n, (inferC V K n).Meets 0 (Kraken.Labels.label! "infer") → (asksInferC V K n).Meets 0 (Kraken.Labels.label! "asks_infer")) :
     ∀ n, KnotMeets V K n := by
   intro n
   induction n using Nat.strongRecOn with
   | ind n ih =>
     have hb : KnotBelow V K n := fun m hm => ih m hm
     have hd := hD n hb
-    exact ⟨hWC n hb, hW n hb, hI n hb, hd, hDE n hd, hIN n hb⟩
+    have hi := hI n hb
+    exact ⟨hWC n hb, hW n hb, hi, hd, hDE n hd, hIN n hb, hAI n hi⟩
 
 end Entries
 

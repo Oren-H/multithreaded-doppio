@@ -35,7 +35,7 @@ theorem obj_meets_code {kk : Nat} (hk : XInfixAt code kk) {r : Nat} (hr : r ≤ 
     (objC r).Meets (dObj r) (Kraken.Labels.label! "pi_obj") := by
   intro y R ra t hcall hargs hacc hstk
   obtain ⟨x, Q⟩ := y
-  have hmem := sysv_call_heap (by simp only [dObj]; omega) hcall
+  have hmem := sysv_call_heap (by simp only [dObj]; lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts r x Q R ra t).runs_label (fun
       | .entry => r_entry hk r hr hdesc hws x Q R ra t

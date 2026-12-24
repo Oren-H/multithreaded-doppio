@@ -61,16 +61,16 @@ theorem roInside_seedsGaps (base : BitVec 64) (len : Nat) :
       ROInside base len (G4.P3.ClassSeeds.SeedsGaps e seeds dAs rt')
   | e, [], [], rt', h1, h2, _ => by
     simp only [G4.P3.ClassSeeds.SeedsGaps]
-    exact ROInside.pure_sepConj fun he => PassRoom.roInside_roomBytes h1 (by omega)
+    exact ROInside.pure_sepConj fun he => PassRoom.roInside_roomBytes h1 (by lia)
   | e, sd :: v, dA :: ds, rt', h1, h2, h3 => by
     simp only [G4.P3.ClassSeeds.SeedsGaps]
     have hd : dA.toNat + 4 * sd.1.ds.length ≤ rt'.toNat := h3 (sd, dA) (List.mem_cons_self ..)
     have hlt := rt'.isLt
     have e' : (dA + BitVec.ofNat 64 (4 * sd.1.ds.length)).toNat = dA.toNat + 4 * sd.1.ds.length := by
-      rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
     refine ROInside.pure_sepConj fun he => ?_
-    exact (PassRoom.roInside_roomBytes h1 (by omega)).sepConj
-      (roInside_seedsGaps base len _ v ds rt' (by rw [e']; omega) h2 fun p hp => h3 p (List.mem_cons_of_mem _ hp))
+    exact (PassRoom.roInside_roomBytes h1 (by lia)).sepConj
+      (roInside_seedsGaps base len _ v ds rt' (by rw [e']; lia) h2 fun p hp => h3 p (List.mem_cons_of_mem _ hp))
   | _, [], _ :: _, _, _, _, _ => by
     simp only [G4.P3.ClassSeeds.SeedsGaps]; exact ROInside.of_noRO (SepProp.NoRO.pure _)
   | _, _ :: _, [], _, _, _, _ => by
@@ -82,8 +82,8 @@ theorem room_rd {lo a : BitVec 64} {N n : Nat} (h : WrOK lo N) (h1 : lo.toNat �
   RdOK.within_wr h (by
     have e : (a - lo).toNat = a.toNat - lo.toNat := by
       have := a.isLt; have := lo.isLt
-      simp only [BitVec.toNat_sub]; omega
-    rw [e]; omega)
+      simp only [BitVec.toNat_sub]; lia
+    rw [e]; lia)
 
 theorem ent_pick2 {P A A' B B' R : SepProp} (hA : A ⊢ A') (hB : B ⊢ B') (h : P ⊢ A ∗ (B ∗ R)) :
     P ⊢ A' ∗ (B' ∗ R) :=

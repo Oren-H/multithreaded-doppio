@@ -113,26 +113,26 @@ theorem mem_ms {k : Nat} (hk : XInfixAt code k) (nd ns nq : Nat) (hle : ns ≤ n
     have h1 := congrArg BitVec.toNat hs0t
     rw [BitVec.toNat_add] at h1
     simp only [BitVec.toNat_ofNat] at h1
-    omega
+    lia
   have harea' : StackArea a.lo (u.regs.rsp.toBitVec - 8#64) := by
-    have := harea.below (n := 64) (by omega)
-    rwa [show s0.regs.rsp.toBitVec - BitVec.ofNat 64 64 = u.regs.rsp.toBitVec - 8#64 by rw [hs0t]; bv_omega]
+    have := harea.below (n := 64) (by lia)
+    rwa [show s0.regs.rsp.toBitVec - BitVec.ofNat 64 64 = u.regs.rsp.toBitVec - 8#64 by rw [hs0t]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       at this
-  have hal' : u.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [← hs0] at hal16; omega
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 56) (show a.lo.toNat + 56 ≤ s0.regs.rsp.toBitVec.toNat by omega)
-  rw [show s0.regs.rsp.toBitVec - BitVec.ofNat 64 56 = u.regs.rsp.toBitVec by rw [hs0t]; bv_omega] at hsr hsw
+  have hal' : u.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [← hs0] at hal16; lia
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 56) (show a.lo.toNat + 56 ≤ s0.regs.rsp.toBitVec.toNat by lia)
+  rw [show s0.regs.rsp.toBitVec - BitVec.ofNat 64 56 = u.regs.rsp.toBitVec by rw [hs0t]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at hsr hsw
   have hik' : g.i < a.a.p.k := hlt
   have hrl := a.rl.isLt
   have hgl := hroom.le2
   have hrt72 : (a.rt + 72#64).toNat = a.rt.toNat + 72 := by
-    rw [BitVec.toNat_add]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_add]; simp only [BitVec.toNat_ofNat]; lia
   have hrbpN : u.regs.rbp.toBitVec.toNat = a.rt.toNat + 72 + 40 * g.i := by
-    rw [hrbp, BitVec.toNat_add (a.rt + 72#64), hrt72, BitVec.toNat_ofNat]; omega
+    rw [hrbp, BitVec.toNat_add (a.rt + 72#64), hrt72, BitVec.toNat_ofNat]; lia
   have hwm : WrOK u.regs.rbp.toBitVec (40 * (a.a.p.k - g.i)) := by
     refine hra.2.2.2.within ?_
-    rw [BitVec.toNat_sub, hrbpN]; omega
+    rw [BitVec.toNat_sub, hrbpN]; lia
   have hLl : (a.a.mw.drop (5 * g.i)).length = 5 * (a.a.p.k - g.i) := by
-    rw [List.length_drop, hml]; omega
+    rw [List.length_drop, hml]; lia
   xcallK hms with (⟨a.S, a.B, a.fe, x3, σ3, φ3, false, a.lo, a.lim, ⟨s⟩⟩ : KArgs T.V N1) (frame := F5)
   case hmem =>
     simp only [ConLecheX86.F2.Prove.F7.KAt]
@@ -144,7 +144,7 @@ theorem mem_ms {k : Nat} (hk : XInfixAt code k) (nd ns nq : Nat) (hle : ns ≤ n
   case hn => exact Nat.le_trans hφ3 hφt
   case htop => exact Nat.le_trans hφ3 hφt
   case hlo => exact hlim
-  case hneed => show a.lo.toNat + ns + 8 ≤ u.regs.rsp.toBitVec.toNat; omega
+  case hneed => show a.lo.toNat + ns + 8 ≤ u.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hka3
   case hxacc => trivial
   case harea => exact harea'
@@ -182,8 +182,8 @@ theorem mem_ms {k : Nat} (hk : XInfixAt code k) (nd ns nq : Nat) (hle : ns ≤ n
           = (hi32 a.a.mw (5 * g.i + 1)).toNat := by
         rw [zx_toNat32, getD_drop64] <;> rfl
       first
-      | (simp only [BitVec.toNat_add, hr12, hvv]; omega)
-      | (simp only [BitVec.toNat_add, hvv, hr12]; omega)
+      | (simp only [BitVec.toNat_add, hr12, hvv]; lia)
+      | (simp only [BitVec.toNat_add, hvv, hr12]; lia)
       | trace_state
     ·
       first | rfl | simp | trace_state
@@ -191,10 +191,10 @@ theorem mem_ms {k : Nat} (hk : XInfixAt code k) (nd ns nq : Nat) (hle : ns ≤ n
       show (BitVec.setWidth 32 (BitVec.setWidth 64 (BitVec.setWidth 32 s4.regs.rax.toBitVec))).toNat = v4
       have h32' : s4.regs.rax.toBitVec.toNat < 2 ^ 32 := by rw [hrax4']; exact hv432
       first
-      | bv_omega
-      | (rw [← hrax4']; bv_omega)
-      | (simp only [BitVec.toNat_setWidth]; omega)
-      | (simp only [BitVec.toNat_setWidth, Nat.mod_mod_of_dvd, hrax4']; omega)
+      | ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+      | (rw [← hrax4']; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+      | (simp only [BitVec.toNat_setWidth]; lia)
+      | (simp only [BitVec.toNat_setWidth, Nat.mod_mod_of_dvd, hrax4']; lia)
       | trace_state
 
 end Machine

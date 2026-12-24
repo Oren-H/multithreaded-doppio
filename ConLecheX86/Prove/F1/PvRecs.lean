@@ -73,7 +73,7 @@ theorem entry_of_node {st : Store} {h : Nat} {v : Node} (hn : st.node? h = some 
 
 omit [XHost] in
 theorem meas_next {q W : Nat} (hW : 5 ≤ W) : q * W + 1 < (q + 1) * W - 1 := by
-  rw [Nat.add_mul, Nat.one_mul]; omega
+  rw [Nat.add_mul, Nat.one_mul]; lia
 
 inductive Cut
   | entry
@@ -88,11 +88,11 @@ omit [XHost] in
 theorem region_peel (r : BitVec 64) (n k : Nat) (hn : n = k + 8) (hlt : n < 2 ^ 64) :
     memRegion (r - BitVec.ofNat 64 n) n = memRegion (r - BitVec.ofNat 64 n) 8 ∗ memRegion (r - BitVec.ofNat 64 k) k := by
   subst hn
-  rw [Nat.add_comm k 8, memRegion_split _ 8 k (by omega)]
+  rw [Nat.add_comm k 8, memRegion_split _ 8 k (by lia)]
   congr 2
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- The grant of `D = 64` bytes as eight words. -/
@@ -100,9 +100,9 @@ theorem grant64 (r : BitVec 64) :
     memRegion (r - BitVec.ofNat 64 64) 64 =
       memRegion (r - 64#64) 8 ∗ memRegion (r - 56#64) 8 ∗ memRegion (r - 48#64) 8 ∗ memRegion (r - 40#64) 8 ∗
         memRegion (r - 32#64) 8 ∗ memRegion (r - 24#64) 8 ∗ memRegion (r - 16#64) 8 ∗ memRegion (r - 8#64) 8 := by
-  rw [region_peel r 64 56 rfl (by omega), region_peel r 56 48 rfl (by omega), region_peel r 48 40 rfl (by omega),
-    region_peel r 40 32 rfl (by omega), region_peel r 32 24 rfl (by omega), region_peel r 24 16 rfl (by omega),
-    region_peel r 16 8 rfl (by omega)]
+  rw [region_peel r 64 56 rfl (by lia), region_peel r 56 48 rfl (by lia), region_peel r 48 40 rfl (by lia),
+    region_peel r 40 32 rfl (by lia), region_peel r 32 24 rfl (by lia), region_peel r 24 16 rfl (by lia),
+    region_peel r 16 8 rfl (by lia)]
 
 omit [XHost] in
 /-- At a give-up: any heap, the caller's frame `R` kept. -/

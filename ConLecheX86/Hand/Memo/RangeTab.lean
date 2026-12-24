@@ -17,6 +17,11 @@ def markOf (us : List (BitVec 32)) (h : Nat) : BitVec 8 := (us.getD h 0#32 >>> 8
 theorem markOf_lt {us : List (BitVec 32)} {h : Nat} (hh : (BitVec.setWidth 8 (us.getD h 0#32 >>> 8)).ult 240#8 = true) : (markOf us h).toNat < 240 := by
   simpa [markOf, BitVec.ult] using hh
 
+theorem markOf_low {us : List (BitVec 32)} {h : Nat} {c : BitVec 8} (hh : (BitVec.setWidth 8 (us.getD h 0#32 >>> 8)).ult c = true) (hc : c.toNat ≤ 240) :
+    (markOf us h).toNat < 240 := by
+  have h1 : (markOf us h).toNat < c.toNat := by simpa [markOf, BitVec.ult] using hh
+  exact Nat.lt_of_lt_of_le h1 hc
+
 /-- The code's test of the mark, not taken. -/
 theorem markOf_ge {us : List (BitVec 32)} {h : Nat} (hh : (BitVec.setWidth 8 (us.getD h 0#32 >>> 8)).ult 240#8 = false) : 240 ≤ (markOf us h).toNat := by
   simpa [markOf, BitVec.ult] using hh
@@ -41,7 +46,7 @@ theorem lowCells_join (top : BitVec 64) (lows vs : List (BitVec 32)) :
   simp only [List.length_append]
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 variable [XHost]
 

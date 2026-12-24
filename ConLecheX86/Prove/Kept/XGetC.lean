@@ -8,10 +8,7 @@ open X86WP X86WP.Heap X86WP.Mech SepProp
 
 namespace ConLecheX86.Prove.Kept.XGet
 
-/-- S_OVL_N (R0 536): the overlay entries in use, `0` outside a phase. The joined `kr_x_get` reads it on
-its miss path and probes `lm_get` only when it is nonzero. Spelled as the env cells spell it, so a caller can split it
-out of `KCells` without a rewrite. -/
-def OvlNCell (S : BitVec 64) (n : Nat) : SepProp := (S + 536#64) ↦₆₄ BitVec.ofNat 64 n
+def OvlNCell (S : BitVec 64) (n : Nat) : SepProp := ((S + 536#64) ↦₆₄ BitVec.ofNat 64 n) ∗ ((S + 3888#64) ↦₃₂ BitVec.ofNat 32 n)
 
 structure Args where
   t : XImg
@@ -27,24 +24,16 @@ def slotN (e : Bool) (f n : Nat) : Option Nat := if e = false ∧ f = 4 then (if
 
 def Args.sl (x : Args) : Option Nat := slotN x.e x.f x.n
 
-/-- Slot `k` of the key's record, `0` when the key has none. -/
-def getS (t : XImg) (k h : Nat) : Nat :=
-  match t.find h with
-  | none => 0
-  | some i => t.recAt (hi32 (t.slot i)) k
-
 /-- **`kr_x_get`'s answer at every memo number**: by the call's slot. -/
 def ansN (x : Args) : Nat :=
   match x.sl with
   | none => 0
-  | some k => if getS x.t k x.h ≠ 0 then getS x.t k x.h else if x.n ≠ 0 then x.l.get k x.h else 0
+  | some k => if x.t.both x.e k x.h ≠ 0 then x.t.both x.e k x.h else if x.n ≠ 0 then x.l.get k x.h else 0
 
 def ans (x : Args) : Nat :=
   match XImg.xslot x.e x.f with
   | none => 0
-  | some k =>
-    if x.t.get x.e x.f x.h ≠ 0 then x.t.get x.e x.f x.h
-    else if x.n ≠ 0 then x.l.get k x.h else 0
+  | some k => if x.t.get x.e x.f x.h ≠ 0 then x.t.get x.e x.f x.h else if x.n ≠ 0 then x.l.get k x.h else 0
 
 /-- The memory a call hands over: `lm_get`'s own cells FIRST - `LCells` beside the generation's own `u32`
 cell, exactly as `lmGetC.pre` has them - then the X-map and the X-records, the tower flag and the overlay
@@ -60,23 +49,20 @@ variable [XHost]
 def xGetNC : Contract Args where
   pre x t := cells t.regs.r14.toBitVec x
   args x t := XOK x.t ∧ LOK x.l ∧ t.regs.rdi.toBitVec.toNat = x.h ∧ x.h < 2 ^ 32 ∧
-    t.regs.rsi.toBitVec.toNat % 2 ^ 32 = x.f ∧ x.n < 2 ^ 64
+    t.regs.rsi.toBitVec.toNat % 2 ^ 32 = x.f ∧ x.n < 2 ^ 32
   post x t s := ⌜s.regs.rax.toBitVec.toNat = ansN x⌝ ∗ cells t.regs.r14.toBitVec x
   acc x t := RdOK t.regs.r14.toBitVec 4096 ∧ RdOK x.t.mbase (8 * x.t.slots.length) ∧
-    RdOK x.t.rbase (8 * x.t.recs.length) ∧ RdOK x.l.base (8 * x.l.ws.length)
+    RdOK x.t.rbase (8 * x.t.recs.length) ∧ RdOK x.l.base (8 * x.l.ws.length) ∧ RdOK x.t.base2 ConLecheX86.F2.Prove.Kept.SecondX.x2Bytes
 
 theorem xGetNC_pre (x : Args) (t : MachineData) : xGetNC.pre x t = cells t.regs.r14.toBitVec x := rfl
 
-/-- The contract of `kr_x_get` at the memos of the towers (not memo 4 of the plain one). `x.n < 2 ^ 64` is needed, not decoration: the overlay count is in the
-machine only as the `u64` at `S + 536`, so without it a ghost `n = 2 ^ 64` would read as nonzero in `ans`
-and as zero in the text. Every caller holds the same cell and so can supply it. -/
 def xGetC : Contract Args where
   pre x t := cells t.regs.r14.toBitVec x
   args x t := XOK x.t ∧ LOK x.l ∧ t.regs.rdi.toBitVec.toNat = x.h ∧ x.h < 2 ^ 32 ∧
-    t.regs.rsi.toBitVec.toNat % 2 ^ 32 = x.f ∧ x.n < 2 ^ 64 ∧ ¬ (x.e = false ∧ x.f = 4)
+    t.regs.rsi.toBitVec.toNat % 2 ^ 32 = x.f ∧ x.n < 2 ^ 32 ∧ ¬ (x.e = false ∧ x.f = 4)
   post x t s := ⌜s.regs.rax.toBitVec.toNat = ans x⌝ ∗ cells t.regs.r14.toBitVec x
   acc x t := RdOK t.regs.r14.toBitVec 4096 ∧ RdOK x.t.mbase (8 * x.t.slots.length) ∧
-    RdOK x.t.rbase (8 * x.t.recs.length) ∧ RdOK x.l.base (8 * x.l.ws.length)
+    RdOK x.t.rbase (8 * x.t.recs.length) ∧ RdOK x.l.base (8 * x.l.ws.length) ∧ RdOK x.t.base2 ConLecheX86.F2.Prove.Kept.SecondX.x2Bytes
 
 theorem xGetC_pre (x : Args) (t : MachineData) :
     xGetC.pre x t = cells t.regs.r14.toBitVec x := rfl
@@ -89,10 +75,10 @@ theorem ansN_eq {x : Args} (h : ¬ (x.e = false ∧ x.f = 4)) : ansN x = ans x :
   cases hx : XImg.xslot x.e x.f with
   | none => rfl
   | some k =>
-    have hg : x.t.get x.e x.f x.h = getS x.t k x.h := by simp only [XImg.get, getS, hx]; rfl
+    have hg : x.t.get x.e x.f x.h = x.t.both x.e k x.h := by unfold XImg.get; rw [hx]
     simp only [hg]
 
-theorem ansN_want {x : Args} (he : x.e = false) (hf : x.f = 4) : ansN x = if x.n = 0 then getS x.t 6 x.h else 0 := by
+theorem ansN_want {x : Args} (he : x.e = false) (hf : x.f = 4) : ansN x = if x.n = 0 then x.t.both x.e 6 x.h else 0 := by
   have hs : x.sl = if x.n = 0 then some 6 else none := by unfold Args.sl slotN; rw [if_pos ⟨he, hf⟩]
   unfold ansN
   rw [hs]

@@ -23,7 +23,7 @@ theorem liftGoE_meets_at {k : Nat} (hk : XInfixAt code k) {dd : Nat} (ih : Below
     (liftGoEC dd).Meets dd (Kraken.Labels.label! "lift_go_e") := by
   rcases Nat.lt_or_ge dd (2 ^ 64) with hdd | hdd
   · intro x R ra t hcall hargs hacc hstk
-    have hmem := sysv_call_heap (by omega) hcall
+    have hmem := sysv_call_heap (by lia) hcall
     obtain ⟨hal, hdf, _⟩ := hcall
     obtain ⟨hok, h32, hdec, hlen, hnw, hmemo, hst, hlim, hroom⟩ := id hargs
     have hx : Ctx dd x t := ⟨hok, h32, hdec, hnw, hlim, hroom, hal, hacc.1, hacc.2, hstk, hdd⟩

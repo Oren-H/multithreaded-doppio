@@ -171,7 +171,7 @@ theorem cacheWordsQ2_lt (v : Node) : ∀ w ∈ cacheWordsQ2 v, 2 * w + 1 < v.uni
   · rename_i hs
     have h1 := cacheWordsQ_lt v w hw
     rw [Node.units, if_neg hs]
-    omega
+    lia
 
 omit [XHost] in
 /-- **Two store steps compose** (the middle image stands for the middle store). -/
@@ -194,8 +194,8 @@ theorem MakeStep.trans {T : Tables2} {x x1 x2 : QX T} (h1 : MakeStep x x1) (h2 :
     have hlt := cacheWordsQ2_lt ent1.node w hw
     have htop := hq1.img.top
     have hsp2 := hsp.2
-    have hlo : h + 2 * w < x1.img.top := by rw [htop]; simp only [Handle] at hsp2 ⊢; omega
-    have hhi : h + 2 * w + 1 < x1.img.top := by rw [htop]; simp only [Handle] at hsp2 ⊢; omega
+    have hlo : h + 2 * w < x1.img.top := by rw [htop]; simp only [Handle] at hsp2 ⊢; lia
+    have hhi : h + 2 * w + 1 < x1.img.top := by rw [htop]; simp only [Handle] at hsp2 ⊢; lia
     have hold : u64At x2.img.us (h + 2 * w) = u64At x1.img.us (h + 2 * w) := by
       unfold u64At; rw [g2.old _ hhi, g2.old _ hlo]
     exact hold.trans (z1 h ent1 hn1 hn0 w hw)

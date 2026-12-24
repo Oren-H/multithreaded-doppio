@@ -32,12 +32,12 @@ theorem fire_live_new (ws : List (BitVec 64)) (o sb : Nat) (src : Store) (rs' : 
   have hF2 := two_le_length_fireU32 (fireOf ws (pOf ws o) (nOf ws o)).1 (fireOf ws (pOf ws o) (nOf ws o)).2.1
   obtain ⟨-, -, hpad⟩ := run_eq ws _ _ h2 hlen
   have hH := length_halves ws
-  have hA : 2 * (pOf ws o + 2 * nOf ws o) + 2 ≤ (halves ws).length := by rw [hH]; omega
+  have hA : 2 * (pOf ws o + 2 * nOf ws o) + 2 ≤ (halves ws).length := by rw [hH]; lia
   have hF := length_fire_old ws _ _ h2 hlen
   have hrl0 : recLen ws (pOf ws o) (nOf ws o) =
       4 * nOf ws o + (fireAt ws (pOf ws o + 2 * nOf ws o)).2.2 := rfl
   have hX : 2 * (pOf ws o + 2 * nOf ws o) + (fireAt ws (pOf ws o + 2 * nOf ws o)).2.2 ≤ (halves ws).length := by
-    rw [hH]; omega
+    rw [hH]; lia
   have hpa := pad_add (fireOf ws (pOf ws o) (nOf ws o)).1.lev.length
   have ePw : firePinW ws (pOf ws o + 2 * nOf ws o) =
       pOf ws o + 2 * nOf ws o + 1 + (u32At ws (pOf ws o + 2 * nOf ws o) 1 + 1) / 2 := rfl
@@ -46,7 +46,7 @@ theorem fire_live_new (ws : List (BitVec 64)) (o sb : Nat) (src : Store) (rs' : 
       fireBase ws o := hr.fb_eq
   have hcn : u32At (setHalves ws (2 * pOf ws o) (recRun ws (pOf ws o) (nOf ws o) rs' fi'))
       (pOf ws o + 2 * nOf ws o) 1 = u32At ws (pOf ws o + 2 * nOf ws o) 1 :=
-    fire_same ws _ _ rs' fi' h2 hlen hn hlv hpn hkd (pOf ws o + 2 * nOf ws o) 1 1 (by omega) (by omega)
+    fire_same ws _ _ rs' fi' h2 hlen hn hlv hpn hkd (pOf ws o + 2 * nOf ws o) 1 1 (by lia) (by lia)
       (by rw [fireU32_count, fireU32_count, hlv])
   have hlv' : fireLv (setHalves ws (2 * pOf ws o) (recRun ws (pOf ws o) (nOf ws o) rs' fi')) o = fireLv ws o := by
     unfold fireLv
@@ -58,7 +58,7 @@ theorem fire_live_new (ws : List (BitVec 64)) (o sb : Nat) (src : Store) (rs' : 
   have hbyte : fld ((setHalves ws (2 * pOf ws o) (recRun ws (pOf ws o) (nOf ws o) rs' fi')).getD
       (pOf ws o + 2 * nOf ws o) 0) 0 8 = fi'.kind.toNat % 256 := by
     rw [← kind_byte, RecMem.fld_lo,
-      fire_new' ws _ _ rs' fi' h2 hlen hn hlv hpn hkd (pOf ws o + 2 * nOf ws o) 0 0 (by omega) (by omega),
+      fire_new' ws _ _ rs' fi' h2 hlen hn hlv hpn hkd (pOf ws o + 2 * nOf ws o) 0 0 (by lia) (by lia),
       fireU32_kind]
   have hkb : (fireOf ws (pOf ws o) (nOf ws o)).1.kind.toNat % 256 = fld (ws.getD (pOf ws o + 2 * nOf ws o) 0) 0 8 :=
     fireAt_kb ws _ hA
@@ -72,7 +72,7 @@ theorem fire_live_new (ws : List (BitVec 64)) (o sb : Nat) (src : Store) (rs' : 
     by_cases hk1 : fi'.kind.toNat % 256 = 1
     · rw [if_pos hk1, List.map_append, List.mem_append]
       exact Or.inl (List.mem_map_of_mem hm)
-    · have hk2 : fi'.kind.toNat % 256 = 2 := by omega
+    · have hk2 : fi'.kind.toNat % 256 = 2 := by lia
       rw [if_neg hk1, if_pos hk2]
       exact List.mem_map_of_mem hm
   have hmemP : ∀ j, j < fi'.pins.length → fi'.kind.toNat % 256 = 1 → (fi'.pins.getD j 0).toNat ∈ fi'.hs := by
@@ -94,21 +94,21 @@ theorem fire_live_new (ws : List (BitVec 64)) (o sb : Nat) (src : Store) (rs' : 
         fld (ws.getD (pOf ws o + 2 * nOf ws o) 0) 0 8 = 2 := by rw [← hkb]; exact hk12
     have hR := fireAt_lev_room ws _ hA hk'
     have hl1 : (fireOf ws (pOf ws o) (nOf ws o)).1.lev.length = u32At ws (pOf ws o + 2 * nOf ws o) 1 :=
-      (fireAt_lev ws _ hA (by omega) hk').1
+      (fireAt_lev ws _ hA (by lia) hk').1
     have hFl := length_fireU32_lev12 (fireOf ws (pOf ws o) (nOf ws o)).2.1 hk12
-    have hi' : i < fi'.lev.length := by omega
+    have hi' : i < fi'.lev.length := by lia
     have hv : u32At (setHalves ws (2 * pOf ws o) (recRun ws (pOf ws o) (nOf ws o) rs' fi'))
         (pOf ws o + 2 * nOf ws o + 1) i = (fi'.lev.getD i 0).toNat := by
-      rw [fire_new' ws _ _ rs' fi' h2 hlen hn hlv hpn hkd (pOf ws o + 2 * nOf ws o + 1) i (2 + i) (by omega)
-        (by omega), fireU32_lev _ _ i hi' hk]
+      rw [fire_new' ws _ _ rs' fi' h2 hlen hn hlv hpn hkd (pOf ws o + 2 * nOf ws o + 1) i (2 + i) (by lia)
+        (by lia), fireU32_lev _ _ i hi' hk]
     have hlt : (fi'.lev.getD i 0).toNat < sb := hfi _ (hmemL i hi' hk)
-    omega
+    lia
   · exfalso
     have hk1 : (fireOf ws (pOf ws o) (nOf ws o)).1.kind.toNat % 256 = 1 := by rw [← hkd]; exact hk
     have hk' : fld (ws.getD (pOf ws o + 2 * nOf ws o) 0) 0 8 = 1 := by rw [← hkb]; exact hk1
     have hFL := fireAt_len ws _ hA hk'
     have hB : 2 * (pOf ws o + 2 * nOf ws o) + 2 + fireLev ws (pOf ws o + 2 * nOf ws o) ≤ (halves ws).length := by
-      omega
+      lia
     have hl1 : (fireOf ws (pOf ws o) (nOf ws o)).1.lev.length = u32At ws (pOf ws o + 2 * nOf ws o) 1 :=
       (fireAt_lev ws _ hA hB (Or.inl hk')).1
     have hp1 : (fireOf ws (pOf ws o) (nOf ws o)).1.pins.length =
@@ -127,15 +127,15 @@ theorem fire_live_new (ws : List (BitVec 64)) (o sb : Nat) (src : Store) (rs' : 
         (firePinW ws (pOf ws o + 2 * nOf ws o)) 0 = u32At ws (firePinW ws (pOf ws o + 2 * nOf ws o)) 0 :=
       fire_same ws _ _ rs' fi' h2 hlen hn hlv hpn hkd (firePinW ws (pOf ws o + 2 * nOf ws o)) 0
         (2 + (fireOf ws (pOf ws o) (nOf ws o)).1.lev.length + (fireOf ws (pOf ws o) (nOf ws o)).2.1.length)
-        (by omega) (by omega) (by rw [e1, e2])
+        (by lia) (by lia) (by rw [e1, e2])
     rw [hpc] at hi
-    have hi' : i < fi'.pins.length := by omega
+    have hi' : i < fi'.pins.length := by lia
     have hv : u32At (setHalves ws (2 * pOf ws o) (recRun ws (pOf ws o) (nOf ws o) rs' fi'))
         (firePinW ws (pOf ws o + 2 * nOf ws o)) (i + 1) = (fi'.pins.getD i 0).toNat := by
       rw [fire_new' ws _ _ rs' fi' h2 hlen hn hlv hpn hkd (firePinW ws (pOf ws o + 2 * nOf ws o)) (i + 1)
-        (3 + fi'.lev.length + (fireOf ws (pOf ws o) (nOf ws o)).2.1.length + i) (by omega) (by omega),
+        (3 + fi'.lev.length + (fireOf ws (pOf ws o) (nOf ws o)).2.1.length + i) (by lia) (by lia),
         fireU32_pin _ _ i hi' hk]
     have hlt : (fi'.pins.getD i 0).toNat < sb := hfi _ (hmemP i hi' hk)
-    omega
+    lia
 
 end ConLecheX86.Prove.Cap16.RecInv

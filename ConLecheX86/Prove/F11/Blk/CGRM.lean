@@ -23,11 +23,11 @@ theorem cg_room2 {base top lim : BitVec 64} {n : Nat} (h : IbRoomOK base top lim
   have h3 := h.al_top
   have h4 := h.al_lim
   have hl := lim.isLt
-  have hr : round8 (4 * n) ≤ lim.toNat - top.toNat := by simp only [round8]; omega
-  have hr8 : round8 (4 * n) % 8 = 0 := by simp only [round8]; omega
+  have hr : round8 (4 * n) ≤ lim.toNat - top.toNat := by simp only [round8]; lia
+  have hr8 : round8 (4 * n) % 8 = 0 := by simp only [round8]; lia
   have ht : (top + BitVec.ofNat 64 (round8 (4 * n))).toNat = top.toNat + round8 (4 * n) := by
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := round8 (4 * n)) (by omega)]
-    exact Nat.mod_eq_of_lt (by omega)
-  exact ⟨by rw [ht]; omega, by rw [ht]; omega, by rw [ht]; omega, h4⟩
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := round8 (4 * n)) (by lia)]
+    exact Nat.mod_eq_of_lt (by lia)
+  exact ⟨by rw [ht]; lia, by rw [ht]; lia, by rw [ht]; lia, h4⟩
 
 end ConLecheX86.Prove.F11.Blk

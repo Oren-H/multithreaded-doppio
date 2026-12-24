@@ -135,7 +135,7 @@ theorem zRoSub32 (a : BitVec 64) (pre sub post : List (BitVec 32)) :
 /-- The same by index: `n` cells from index `i`. -/
 theorem zRoRun32 {a : BitVec 64} {vs : List (BitVec 32)} {i : Nat} (hi : i ≤ vs.length) (n : Nat) :
     (a ↦₃₂ᵣ* vs) ⊢ ((a + BitVec.ofNat 64 (4 * i)) ↦₃₂ᵣ* ((vs.drop i).take n)) ∗ anyHeap := by
-  have hlen : (vs.take i).length = i := by rw [List.length_take]; omega
+  have hlen : (vs.take i).length = i := by rw [List.length_take]; lia
   have h := zRoSub32 a (vs.take i) ((vs.drop i).take n) ((vs.drop i).drop n)
   rw [hlen] at h
   have hsplit : vs.take i ++ (vs.drop i).take n ++ (vs.drop i).drop n = vs := by
@@ -152,7 +152,7 @@ theorem zOfNatAdd (m n : Nat) :
   rw [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
   first
   | exact Nat.add_mod m n _
-  | omega
+  | lia
 
 /-- The address of the cell run, as the frame's registers compute it. -/
 theorem zAddrRun (a : BitVec 64) (m n : Nat) :

@@ -17,7 +17,7 @@ variable [XHost]
 theorem constInstAtK_of_placed {V : Views} (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
     (hcc : ∀ i0, ConLecheX86.Hand.Lx.CtAtX.CtCalleesX
       (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg i0))) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version26.fn.const_val_at k) :
+    (hk : XInfixAt ConLecheX86.Text.Version29.fn.const_val_at k) :
     (ConLecheX86.Hand.Prove.F7.ConstInst.constInstAtK
         (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL))).Meets 0
       (Kraken.Labels.label! "const_inst_at") :=

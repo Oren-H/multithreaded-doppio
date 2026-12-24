@@ -42,7 +42,7 @@ variable [XHost] {a : CallArgs} {E : (MMi a).I.G → Prop} {q : FrontGhost (MMi 
 theorem saved_words {S : BitVec 64} {vs : List (BitVec 64)} {F G : SepProp} (hl : vs.length = 512) (h : mg ⊨ (S ↦₆₄* vs) ∗ F) (hs : mg ⊨ ExitCells S w ∗ G) :
     vs.getD 0 0#64 = w.ersp ∧ vs.getD 1 0#64 = w.rbx ∧ vs.getD 2 0#64 = w.rbp ∧ vs.getD 3 0#64 = w.r12 ∧ vs.getD 4 0#64 = w.r13 ∧ vs.getD 5 0#64 = w.r14 ∧ vs.getD 6 0#64 = w.r15 := by
   unfold ExitCells at hs
-  have get : ∀ (i : Nat) (x : BitVec 64) (R : SepProp), i < 512 → mg ⊨ ((S + BitVec.ofNat 64 (8 * i)) ↦₆₄ x) ∗ R → vs.getD i 0#64 = x := fun i x R hi hx => words_getD h (by omega) hx
+  have get : ∀ (i : Nat) (x : BitVec 64) (R : SepProp), i < 512 → mg ⊨ ((S + BitVec.ofNat 64 (8 * i)) ↦₆₄ x) ∗ R → vs.getD i 0#64 = x := fun i x R hi hx => words_getD h (by lia) hx
   refine ⟨get 0 _ (((S + 8#64) ↦₆₄ w.rbx) ∗ ((S + 16#64) ↦₆₄ w.rbp) ∗ ((S + 24#64) ↦₆₄ w.r12) ∗ ((S + 32#64) ↦₆₄ w.r13) ∗ ((S + 40#64) ↦₆₄ w.r14) ∗ ((S + 48#64) ↦₆₄ w.r15) ∗ G) (by decide) ?_,
     get 1 _ ((S ↦₆₄ w.ersp) ∗ ((S + 16#64) ↦₆₄ w.rbp) ∗ ((S + 24#64) ↦₆₄ w.r12) ∗ ((S + 32#64) ↦₆₄ w.r13) ∗ ((S + 40#64) ↦₆₄ w.r14) ∗ ((S + 48#64) ↦₆₄ w.r15) ∗ G) (by decide) ?_,
     get 2 _ ((S ↦₆₄ w.ersp) ∗ ((S + 8#64) ↦₆₄ w.rbx) ∗ ((S + 24#64) ↦₆₄ w.r12) ∗ ((S + 32#64) ↦₆₄ w.r13) ∗ ((S + 40#64) ↦₆₄ w.r14) ∗ ((S + 48#64) ↦₆₄ w.r15) ∗ G) (by decide) ?_,
@@ -71,11 +71,11 @@ theorem giveUp_head (a : CallArgs) : GiveUpHead a := by
   have hn := hp.memoLe
   obtain ⟨hX, hx1, hx2, hx3⟩ := sat_head hm
   have wr : ∀ o n, o + n ≤ Lof a → WrOK (Wof a + BitVec.ofNat 64 o) n := fun o n ho => hwr.sub o n ho
-  have hu : 4 * (imgAt a q).us.length ≤ 2 ^ 64 := by omega
+  have hu : 4 * (imgAt a q).us.length ≤ 2 ^ 64 := by lia
   have hib : ws.getD 115 0#64 = Wof a + BitVec.ofNat 64 570425344 := hp.memo
-  have eib : (ws.getD 115 0#64).toNat = (Wof a).toNat + 570425344 := by rw [hib, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  have eib : (ws.getD 115 0#64).toNat = (Wof a).toNat + 570425344 := by rw [hib, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have etop : ConLecheX86.F2.Prove.F9.ClCheck.ELM.top a = Wof a + 2751463424#64 := hp.top
-  have etopn : (ConLecheX86.F2.Prove.F9.ClCheck.ELM.top a).toNat = (Wof a).toNat + 2751463424 := by rw [etop, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  have etopn : (ConLecheX86.F2.Prove.F9.ClCheck.ELM.top a).toNat = (Wof a).toNat + 2751463424 := by rw [etop, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hwf := hp.imgs.1.wf2
   have hcap := hp.imgs.1.arena.len
   have hsame : SameBut (storeAt a q) (storeAt a q).top (imgAt a q).us f.us := by
@@ -95,38 +95,38 @@ theorem giveUp_head (a : CallArgs) : GiveUpHead a := by
   ·
     refine ⟨h14, h15, h.len, rfl, rfl, hr, ?_, ?_, rfl, rfl, hp.memo64, hp.memoPos, ?_, ?_, hp.imgs, hp.zero, hp.tiled, ?_, ?_, hp.marks, hp.halves, hsame, rfl, rfl,
       ⟨rfl, rfl, rfl, rfl, lsa⟩, ⟨rfl, rfl, rfl, rfl, lsl⟩, ⟨rfl, rfl, rfl, rfl, lsp⟩, ⟨rfl, rfl, rfl, rfl, lsg⟩⟩
-    · show (Wof a).toNat % 8 = 0; omega
-    · show (Wof a).toNat + 10267656192 ≤ 2 ^ 64; omega
-    · show (ws.getD 115 0#64).toNat % 8 = 0; omega
-    · show (ws.getD 115 0#64).toNat + memoBytes (ws.getD 80 0#64) ≤ 2 ^ 64; omega
+    · show (Wof a).toNat % 8 = 0; lia
+    · show (Wof a).toNat + 10267656192 ≤ 2 ^ 64; lia
+    · show (ws.getD 115 0#64).toNat % 8 = 0; lia
+    · show (ws.getD 115 0#64).toNat + memoBytes (ws.getD 80 0#64) ≤ 2 ^ 64; lia
     · show (storeAt a q).top ≤ (imgAt a q).us.length; rw [hcap]; exact hwf.top_le
     · show (imgAt a q).us.length ≤ 2 ^ 32; rw [hcap]; exact hwf.cap_le
   ·
-    have w0 : WrOK (Wof a) 4096 := by have := wr 0 4096 (by omega); rwa [show Wof a + BitVec.ofNat 64 0 = Wof a by simp] at this
-    refine ⟨w0, RdOK.of_wr (wr 57737216 4096 (by omega)), fun p hp' => wr p.1 p.2 ?_, ?_, ⟨w0, ?_, ?_, ?_, ?_⟩, ?_⟩
+    have w0 : WrOK (Wof a) 4096 := by have := wr 0 4096 (by lia); rwa [show Wof a + BitVec.ofNat 64 0 = Wof a by simp] at this
+    refine ⟨w0, RdOK.of_wr (wr 57737216 4096 (by lia)), fun p hp' => wr p.1 p.2 ?_, ?_, ⟨w0, ?_, ?_, ?_, ?_⟩, ?_⟩
     · have := headMax_in p (List.mem_append_right _ (List.mem_append_left _ hp'))
-      omega
+      lia
     · show WrOK (ws.getD 115 0#64) (memoBytes (ws.getD 80 0#64))
-      rw [hib]; exact wr 570425344 _ (by omega)
+      rw [hib]; exact wr 570425344 _ (by lia)
     · show WrOK (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) (4 * (imgAt a q).us.length)
       rw [hp.base]; exact wr 10267656192 _ hA
     · show WrOK (imgAt a q).tapp.base (4 * 2 ^ (imgAt a q).tapp.lg)
-      rw [hp.tapp.1]; exact wr 4294967296 _ (by omega)
+      rw [hp.tapp.1]; exact wr 4294967296 _ (by lia)
     · show WrOK (imgAt a q).tlam.base (4 * 2 ^ (imgAt a q).tlam.lg)
-      rw [hp.tlam.1]; exact wr 3221225472 _ (by omega)
+      rw [hp.tlam.1]; exact wr 3221225472 _ (by lia)
     · show WrOK (imgAt a q).tpi.base (4 * 2 ^ (imgAt a q).tpi.lg)
-      rw [hp.tpi.1]; exact wr 3489660928 _ (by omega)
+      rw [hp.tpi.1]; exact wr 3489660928 _ (by lia)
     · show WrOK (genAt a q).base (8 * 2 ^ (genAt a q).lg)
-      rw [hp.tgen.1]; exact wr 3758096384 _ (by omega)
-  · show (ConLecheX86.F2.Prove.F9.ClCheck.ELM.top a).toNat % 16 = 0; omega
-  · show 40 ≤ (ConLecheX86.F2.Prove.F9.ClCheck.ELM.top a).toNat; omega
+      rw [hp.tgen.1]; exact wr 3758096384 _ (by lia)
+  · show (ConLecheX86.F2.Prove.F9.ClCheck.ELM.top a).toNat % 16 = 0; lia
+  · show 40 ≤ (ConLecheX86.F2.Prove.F9.ClCheck.ELM.top a).toNat; lia
   · show WrOK (ConLecheX86.F2.Prove.F9.ClCheck.ELM.top a - 40#64) 40
-    rw [show ConLecheX86.F2.Prove.F9.ClCheck.ELM.top a - 40#64 = Wof a + BitVec.ofNat 64 2751463384 by rw [etop]; bv_omega]
-    exact wr 2751463384 40 (by omega)
-  · exact wr 57741312 8 (by omega)
+    rw [show ConLecheX86.F2.Prove.F9.ClCheck.ELM.top a - 40#64 = Wof a + BitVec.ofNat 64 2751463384 by rw [etop]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+    exact wr 2751463384 40 (by lia)
+  · exact wr 57741312 8 (by lia)
   ·
     obtain ⟨-, hins⟩ := heads_beside hp.shrunk hA
-    have ho := owns_heads (Wof a) (v := v) (n := memoBytes (ws.getD 80 0#64)) (us := f.us) (sa := f.sa) (sl := f.sl) (sp := f.sp) (sg := f.sg) (by rw [lus]; exact hu) (by omega) (by omega) (by omega)
+    have ho := owns_heads (Wof a) (v := v) (n := memoBytes (ws.getD 80 0#64)) (us := f.us) (sa := f.sa) (sl := f.sl) (sp := f.sp) (sg := f.sg) (by rw [lus]; exact hu) (by lia) (by lia) (by lia)
       lvs h.len
     rw [lus, lsa, lsl, lsp, lsg] at ho
     exact in_off hS hins (((ho hX hx1).1 x).mpr hx)

@@ -146,15 +146,15 @@ theorem p_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.StreamRecTyCod
   obtain ⟨h14, h15, ⟨hdi, hsi, hdx, hls, hlg, hlps, hdn⟩, hrep, hφ, hlim, hneed, hroom⟩ := id hargs
   obtain ⟨hka, hra, hxa, harea⟩ := id hacc
   have hneed' : a.lo.toNat + nd ≤ s.regs.rsp.toBitVec.toNat := hneed
-  have h24 : a.lo.toNat + 24 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have h24 : a.lo.toNat + 24 ≤ s.regs.rsp.toBitVec.toNat := by lia
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 24) h24
   rw [frame3 h24]
   have hr24 : (s.regs.rsp.toBitVec - 24#64).toNat = s.regs.rsp.toBitVec.toNat - 24 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have harea' : StackArea a.lo (s.regs.rsp.toBitVec - 24#64 - 8#64) := by
-    have := harea.below (n := 32) (by omega)
-    rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 32 = s.regs.rsp.toBitVec - 24#64 - 8#64 by bv_omega] at this
-  have hal' : (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0 := by omega
+    have := harea.below (n := 32) (by lia)
+    rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 32 = s.regs.rsp.toBitVec - 24#64 - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
+  have hal' : (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0 := by lia
   obtain ⟨hbx, hbp, h12, h13, h14', h15'⟩ := hsaved
   have hS : s.regs.r14.toBitVec = a.S := h14
   xrun hk
@@ -169,7 +169,7 @@ theorem p_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.StreamRecTyCod
   case hn => exact hφ
   case htop => exact hφ
   case hlo => exact hlim
-  case hneed => show a.lo.toNat + nc + 8 ≤ (s.regs.rsp.toBitVec - 24#64).toNat; omega
+  case hneed => show a.lo.toNat + nc + 8 ≤ (s.regs.rsp.toBitVec - 24#64).toNat; lia
   case hacc => exact hka
   case hxacc => trivial
   case harea => exact harea'
@@ -208,7 +208,7 @@ theorem p_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.StreamRecTyCod
     case hn => exact Nat.le_trans hΦ1 hφ
     case htop => exact Nat.le_trans hΦ1 hφ
     case hlo => exact hlim
-    case hneed => show a.lo.toNat + na + 8 ≤ (s.regs.rsp.toBitVec - 24#64).toNat; omega
+    case hneed => show a.lo.toNat + na + 8 ≤ (s.regs.rsp.toBitVec - 24#64).toNat; lia
     case hacc => exact hka.of_geom hG1
     case hxacc => exact hxa
     case harea => exact harea'
@@ -246,7 +246,7 @@ theorem p_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.StreamRecTyCod
       case hn => exact Nat.le_trans hΦ2 hφ
       case htop => exact Nat.le_trans hΦ2 hφ
       case hlo => exact hlim
-      case hneed => show a.lo.toNat + nr + 8 ≤ (s.regs.rsp.toBitVec - 24#64).toNat; omega
+      case hneed => show a.lo.toNat + nr + 8 ≤ (s.regs.rsp.toBitVec - 24#64).toNat; lia
       case hacc => exact hka.of_geom hG2
       case hxacc => trivial
       case harea => exact harea'
@@ -285,13 +285,13 @@ theorem p_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.StreamRecTyCod
               KArgs T.V ConLecheX86.Prove.F9.Resolve.EArg))
             (R := IbRoom a.S a.rb a.rt a.rl ∗ ROCells a.a.R ∗ R) (ra := ra) ?_ ?_ ?_ ?_ ?_
           · exact ⟨hal, by first | rfl | exact hdf, Std.ExtHashMap.sep_mono (fun _ h => h)
-              (fun _ h => X86WP.Heap.sat_split_region (by omega) h) (X86WP.Heap.sat_split_retCell hm')⟩
+              (fun _ h => X86WP.Heap.sat_split_region (by lia) h) (X86WP.Heap.sat_split_retCell hm')⟩
           · refine ⟨⟨h14, h15, ⟨?_, hls.ext hX3⟩, hrep3, Nat.le_trans hΦ3 hφ, Nat.le_trans hΦ3 hφ, hlim, ?_⟩, hS3⟩
             · exact hsi
             · show a.lo.toNat + nu ≤ s.regs.rsp.toBitVec.toNat
-              omega
+              lia
           · exact ⟨hka.of_geom hG3, trivial, harea⟩
-          · exact harea.guard (slack := 0) (by omega)
+          · exact harea.guard (slack := 0) (by lia)
           · intro st hst
             obtain ⟨hg, hman⟩ := unres_ends T hst
             refine Runs.done (Or.inl (ConLecheX86.F2.Prove.F11.ibC.out_end_of T hg h14' h15' hkept ?_))
@@ -324,7 +324,7 @@ theorem stream_pre_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.
     (hSorry : ∀ fe x σ, KRep T.V fe x σ → ConLecheX86.Prove.F9.Uc.SorryLive σ.store fe.wk) :
     (streamPreIC T nd).Meets 0 (Kraken.Labels.label! "ib_stream_pre") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   simp only [BitVec.sub_zero, memRegion_zero, emp_sepConj] at hmem
   exact (cutsP T nd x R ra t).runs_label
@@ -367,15 +367,15 @@ theorem a_entry {k : Nat} (hk : XInfixAt StreamRulesCheckCode.code k) (nd np : N
   obtain ⟨h14, h15, ⟨hdi, hsi, hdx, hls, hlg, hlps, hdn⟩, hrep, hφ, hlim, hneed, hroom⟩ := id hargs
   obtain ⟨hka, hra, hxa, harea⟩ := id hacc
   have hneed' : a.lo.toNat + nd ≤ s.regs.rsp.toBitVec.toNat := hneed
-  have h24 : a.lo.toNat + 24 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have h24 : a.lo.toNat + 24 ≤ s.regs.rsp.toBitVec.toNat := by lia
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 24) h24
   rw [frame3 h24]
   have hr24 : (s.regs.rsp.toBitVec - 24#64).toNat = s.regs.rsp.toBitVec.toNat - 24 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have harea' : StackArea a.lo (s.regs.rsp.toBitVec - 24#64 - 8#64) := by
-    have := harea.below (n := 32) (by omega)
-    rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 32 = s.regs.rsp.toBitVec - 24#64 - 8#64 by bv_omega] at this
-  have hal' : (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0 := by omega
+    have := harea.below (n := 32) (by lia)
+    rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 32 = s.regs.rsp.toBitVec - 24#64 - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
+  have hal' : (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0 := by lia
   have hφK : a.φ ≤ knotFuel := hφ
   obtain ⟨hbx, hbp, h12, h13, h14', h15'⟩ := hsaved
   xrun hk
@@ -390,7 +390,7 @@ theorem a_entry {k : Nat} (hk : XInfixAt StreamRulesCheckCode.code k) (nd np : N
   case hrep => exact hrep
   case htop => exact hφ
   case hlo => exact hlim
-  case hneed => show a.lo.toNat + np + 8 ≤ (s.regs.rsp.toBitVec - 24#64).toNat; omega
+  case hneed => show a.lo.toNat + np + 8 ≤ (s.regs.rsp.toBitVec - 24#64).toNat; lia
   case hroom => exact hroom
   case hacc => exact hka
   case hracc => exact hra
@@ -423,7 +423,7 @@ theorem a_entry {k : Nat} (hk : XInfixAt StreamRulesCheckCode.code k) (nd np : N
     case hn => exact Nat.le_trans hΦ1 hφK
     case htop => exact Nat.le_trans hΦ1 hφ
     case hlo => exact hlim
-    case hneed => show a.lo.toNat + 0 + 8 ≤ (s.regs.rsp.toBitVec - 24#64).toNat; omega
+    case hneed => show a.lo.toNat + 0 + 8 ≤ (s.regs.rsp.toBitVec - 24#64).toNat; lia
     case hacc => exact hka1
     case hxacc => trivial
     case harea => exact harea'
@@ -458,7 +458,7 @@ theorem a_entry {k : Nat} (hk : XInfixAt StreamRulesCheckCode.code k) (nd np : N
       case hn => exact Nat.le_trans hΦ2 hφK
       case htop => exact Nat.le_trans hΦ2 hφ
       case hlo => exact hlim
-      case hneed => show a.lo.toNat + 0 + 8 ≤ (s.regs.rsp.toBitVec - 24#64).toNat; omega
+      case hneed => show a.lo.toNat + 0 + 8 ≤ (s.regs.rsp.toBitVec - 24#64).toNat; lia
       case hacc => exact hka1.of_geom hG2
       case hxacc => trivial
       case harea => exact harea'
@@ -493,7 +493,7 @@ theorem a_entry {k : Nat} (hk : XInfixAt StreamRulesCheckCode.code k) (nd np : N
         case hn => exact Nat.le_trans hΦ3 hφK
         case htop => exact Nat.le_trans hΦ3 hφ
         case hlo => exact hlim
-        case hneed => show a.lo.toNat + 0 + 8 ≤ (s.regs.rsp.toBitVec - 24#64).toNat; omega
+        case hneed => show a.lo.toNat + 0 + 8 ≤ (s.regs.rsp.toBitVec - 24#64).toNat; lia
         case hacc => exact hka1.of_geom hG3
         case hxacc => trivial
         case harea => exact harea'
@@ -532,7 +532,7 @@ theorem a_entry {k : Nat} (hk : XInfixAt StreamRulesCheckCode.code k) (nd np : N
           case hn => exact Nat.le_trans hΦ4 hφK
           case htop => exact Nat.le_trans hΦ4 hφ
           case hlo => exact hlim
-          case hneed => show a.lo.toNat + 0 + 8 ≤ (s.regs.rsp.toBitVec - 24#64).toNat; omega
+          case hneed => show a.lo.toNat + 0 + 8 ≤ (s.regs.rsp.toBitVec - 24#64).toNat; lia
           case hacc => exact hka1.of_geom hG4
           case hxacc => trivial
           case harea => exact harea'
@@ -582,7 +582,7 @@ theorem rule_agree_meets_code {k : Nat} (hk : XInfixAt StreamRulesCheckCode.code
     (hnd : 32 + np ≤ nd) :
     (ruleAgreeIC T nd).Meets 0 (Kraken.Labels.label! "ib_rule_agree") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   simp only [BitVec.sub_zero, memRegion_zero, emp_sepConj] at hmem
   exact (cutsA T nd x R ra t).runs_label

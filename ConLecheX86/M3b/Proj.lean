@@ -96,7 +96,7 @@ theorem projGuardH_runs (henv : EnvWF env) (hr : RenLaw r) (hk : RecSpec P env f
   have hws := projGuardRowsAt_ws hcl h2
   have hd : ∀ p ∈ rows, D + p.1 ≤ D + nP + idx := fun p hp => by
     have h4 : guardRowsFrom 0 nP idx CTY = some rows := by rw [guardRowsFrom_zero]; exact h2
-    have := guardRowsFrom_depth h4 p hp; omega
+    have := guardRowsFrom_depth h4 p hp; lia
   refine (checkGuardRowsH_runs hk g l _ s h1 h3 (fun x hx => ?_)).mono fun _ _ _ hq => ⟨rows, h2, checkGuardRows_up hr g hws hd ?_⟩
   · obtain ⟨p, hp, rfl⟩ := List.mem_map.1 hx
     exact (wscoped_up (hws p hp)).mono (hd p hp)

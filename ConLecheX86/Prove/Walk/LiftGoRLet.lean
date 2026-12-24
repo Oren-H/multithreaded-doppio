@@ -24,8 +24,8 @@ theorem letB_room (r : BitVec 64) {dd : Nat} (h : 48 ≤ dd) (hd : dd < 2 ^ 64) 
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
     have := r.isLt
-    omega
-  rw [e1, top8 (q := r) (by omega) (by omega), show dd - 40 - 8 = dd - 48 by omega]
+    lia
+  rw [e1, top8 (q := r) (by lia) (by lia), show dd - 40 - 8 = dd - 48 by lia]
 
 omit [XHost] in
 /-- The memory after a maker's return: its post opens three ghost values under a pure fact. -/
@@ -91,8 +91,8 @@ theorem letB_stk {dd j d : Nat} {r : BitVec 64} (h : StackAt dd r) (hj : j + d �
   have e : (r - BitVec.ofNat 64 j - BitVec.ofNat 64 d - (r - BitVec.ofNat 64 dd)).toNat = dd - j - d := by
     have := r.isLt
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
-  exact ⟨h.1.within (by rw [e]; omega), h.2.within (by rw [e]; omega)⟩
+    lia
+  exact ⟨h.1.within (by rw [e]; lia), h.2.within (by rw [e]; lia)⟩
 
 omit [XHost] in
 /-- The text's `shlq $32, %rdi; orq %rdi, %r12` with both halves below `2^32`. -/
@@ -100,7 +100,7 @@ theorem letB_or (a b : BitVec 64) (ha : a.toNat < 2 ^ 32) (hb : b.toNat < 2 ^ 32
     (a ||| b <<< 32).toNat = a.toNat + b.toNat * 2 ^ 32 := by
   rw [BitVec.or_comm, key_or ha hb]
   simp only [liftKey, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- The rest of the grant at `lift_go__let` (`r` = the cut's `rsp`, the entry's `rsp - 16`): the three cells the
@@ -113,16 +113,16 @@ theorem rLett_split (r : BitVec 64) {dd : Nat} (h48 : 48 ≤ dd) (hd : dd < 2 ^ 
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
     have := r.isLt
-    omega
+    lia
   have eb : r - 24#64 - BitVec.ofNat 64 (dd - 16 - 8 - 8 - 8) = r - BitVec.ofNat 64 (dd - 16) := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
     have := r.isLt
-    omega
-  rw [ea, region_top_split (n := 8) (by omega) (by omega), show r - BitVec.ofNat 64 8 = r - 8#64 from rfl,
-    region_top_split (r := r - 8#64) (n := 8) (by omega) (by omega), show r - 8#64 - 8#64 = r - 16#64 by bv_omega,
-    region_top_split (r := r - 16#64) (n := 8) (by omega) (by omega), show r - 16#64 - 8#64 = r - 24#64 by bv_omega,
-    eb, show dd - 16 - 8 - 8 - 8 = dd - 40 by omega]
+    lia
+  rw [ea, region_top_split (n := 8) (by lia) (by lia), show r - BitVec.ofNat 64 8 = r - 8#64 from rfl,
+    region_top_split (r := r - 8#64) (n := 8) (by lia) (by lia), show r - 8#64 - 8#64 = r - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    region_top_split (r := r - 16#64) (n := 8) (by lia) (by lia), show r - 16#64 - 8#64 = r - 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    eb, show dd - 16 - 8 - 8 - 8 = dd - 40 by lia]
 
 omit [XHost] in
 /-- The rest of the reservation below the five words, as a call made at `r - 24` holds it (`r` = the entry's
@@ -134,8 +134,8 @@ theorem rLett_join (r : BitVec 64) {dd : Nat} (h48 : 48 ≤ dd) (hd : dd < 2 ^ 6
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
     have := r.isLt
-    omega
-  rw [ea, region_top_split (n := 8) (by omega) (by omega), show r - 24#64 - BitVec.ofNat 64 8 = r - 32#64 by bv_omega,
-    show dd - 40 - 8 = dd - 48 by omega]
+    lia
+  rw [ea, region_top_split (n := 8) (by lia) (by lia), show r - 24#64 - BitVec.ofNat 64 8 = r - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show dd - 40 - 8 = dd - 48 by lia]
 
 end ConLecheX86.Prove.Walk.LiftGo

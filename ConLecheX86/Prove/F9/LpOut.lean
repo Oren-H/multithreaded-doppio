@@ -18,12 +18,12 @@ theorem frame3_merge {lo r : BitVec 64} (hlo : lo.toNat + 24 ≤ r.toNat) (a b :
       memRegion lo ((r - 24#64).toNat - lo.toNat) ⊢ memRegion lo (r.toNat - lo.toNat) := by
   have hr := r.isLt
   have e24 : (r - 24#64).toNat = r.toNat - 24 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [memRegion_split_below (n := 24) hlo, e24]
-  have s1 := memRegion_split (r - 24#64) 8 16 (by omega)
-  have s2 := memRegion_split (r - 24#64 + BitVec.ofNat 64 8) 8 8 (by omega)
-  have e1 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by bv_omega
-  have e2 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by bv_omega
+  have s1 := memRegion_split (r - 24#64) 8 16 (by lia)
+  have s2 := memRegion_split (r - 24#64 + BitVec.ofNat 64 8) 8 8 (by lia)
+  have e1 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e0 : r - BitVec.ofNat 64 24 = r - 24#64 := rfl
   rw [e1, e2] at s2
   rw [e1, s2] at s1

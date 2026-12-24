@@ -48,15 +48,15 @@ theorem pin_boundV {st : Store} {hs : List (BitVec 32)} {b : Nat} {pin : Constan
     · exact hlt
     · rw [if_neg hlt] at h3; cases h3
   rcases hz : p with _ | n
-  · omega
+  · lia
   · have hg := ConLecheX86.Prove.F9.PinsB.mapM_getElem? hlps n
-    have hn : n < lps.length := by omega
+    have hn : n < lps.length := by lia
     have hg' : gN gH (b + 4 + n) = some lps[n] := by
-      rw [← List.getElem?_eq_getElem hn, ← hg, List.getElem?_range (by omega)]; rfl
+      rw [← List.getElem?_eq_getElem hn, ← hg, List.getElem?_range (by lia)]; rfl
     rw [gN_eq, rdS_eq] at hg'
     by_cases hlt : b + 4 + n < ConLecheX86.Model.Builtin.cBIH
     · have : ConLecheX86.Model.Builtin.cBIH = 4096 := rfl
-      omega
+      lia
     · rw [if_neg hlt] at hg'; cases hg'
 
 section Region

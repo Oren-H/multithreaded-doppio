@@ -27,7 +27,7 @@ theorem ArenaCut2.widen_e6 {st : Store} {sb h : Nat} {us0 us : List (BitVec 32)}
       have := hwf.apart h ent q e hent hq h1
       hom
   have he : ∀ q : Nat, (cutTo st (h + ent.node.units)).node? q = (cutTo st (h + 6)).node? q :=
-    cutTo_widen_node? (by omega) (fun q h1 h2 => hnone q (by omega) h2)
+    cutTo_widen_node? (by lia) (fun q h1 h2 => hnone q (by lia) h2)
   have hsplit : ∀ (q : Handle) (v : Node), (cutTo st (h + ent.node.units)).node? q = some v →
       ((q : Nat) < h ∧ ∃ e, st.nodes[q]? = some e ∧ e.node = v ∧ q + e.node.units ≤ h) ∨
         ((q : Nat) = h ∧ v = ent.node) := by
@@ -45,7 +45,7 @@ theorem ArenaCut2.widen_e6 {st : Store} {sb h : Nat} {us0 us : List (BitVec 32)}
         exact hen.symm
   refine
     { len := hA.len
-      high := fun j hj => hA.high j (by omega)
+      high := fun j hj => hA.high j (by lia)
       low := ?_
       hdr := fun q v hv => hA.hdr q v ((he q).symm.trans hv)
       w1 := fun q v hv hs => hA.w1 q v ((he q).symm.trans hv) hs
@@ -119,16 +119,16 @@ theorem r_vhash {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra 
   have hsz : sz = 2 * v.words := by rw [← hunits]; exact units_not_small hns
   have hvs := var_span hvar
   have hklpos : 0 < (genKeyWords v).length := var_klen_pos hvar
-  have hkl : e = q + 2 + 2 * (genKeyWords v).length := by omega
-  have hj1 : s.regs.rdx.toBitVec.toNat + 1 < img.us.length := by rw [hrdx]; omega
-  have hjk : (j - (q + 2)) / 2 < (genKeyWords v).length := by omega
+  have hkl : e = q + 2 + 2 * (genKeyWords v).length := by lia
+  have hj1 : s.regs.rdx.toBitVec.toNat + 1 < img.us.length := by rw [hrdx]; lia
+  have hjk : (j - (q + 2)) / 2 < (genKeyWords v).length := by lia
   have hkey : ChunkKeyAt2 x.img.us h v := hok.2.2.key2 h v hv hvar
   have hword : img.us.getD (j + 1) 0#32 ++ img.us.getD j 0#32 =
       (genKeyWords v).getD ((j - (q + 2)) / 2) 0#64 := by
     have hk' := hkey ((j - (q + 2)) / 2) hjk
-    rw [show h + 2 * (genOff v + 1 + (j - (q + 2)) / 2) = j from by omega] at hk'
+    rw [show h + 2 * (genOff v + 1 + (j - (q + 2)) / 2) = j from by lia] at hk'
     rw [← hk']
-    exact u64At_congr (hinv.arena.high j (by omega)) (hinv.arena.high (j + 1) (by omega))
+    exact u64At_congr (hinv.arena.high j (by lia)) (hinv.arena.high (j + 1) (by lia))
   have hr10' : s.regs.r10.toBitVec = 11400714819323198485#64 := hr10
   simp only [cutCells2, StoreCells2]
   xrun hk
@@ -142,7 +142,7 @@ theorem r_vhash {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra 
       have h1 : (s.regs.rdx.toBitVec + 2#64).toNat ≠ s.regs.r11.toBitVec.toNat := fun hc =>
         hne (BitVec.eq_of_toNat_eq hc)
       simp only [BitVec.toNat_add, BitVec.toNat_ofNat, hrdx, hr11] at h1
-      omega
+      lia
     have hr1 := hrax.step hjk
     rw [hrdx, hword, hr10']
     obtain ⟨c, hc⟩ : ∃ c, (s.regs.rax.toBitVec ^^^ (genKeyWords v).getD ((j - (q + 2)) / 2) 0#64) * 11400714819323198485#64 = c := ⟨_, rfl⟩
@@ -151,11 +151,11 @@ theorem r_vhash {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra 
     · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
         hinv, ⟨hv, hnl⟩, hunits, hlt,
         { rax := ?_, rdx := ?_, r11 := hr11, r10 := hr10, rsi := hrsi, ends := hends, isVar := hvar,
-          off := hoff, lo := by omega, even := by omega, hi := hj2, small := hsmall }⟩
-      · rw [show (j + 2 - (q + 2)) / 2 = (j - (q + 2)) / 2 + 1 from by omega]; exact hr1
+          off := hoff, lo := by lia, even := by lia, hi := hj2, small := hsmall }⟩
+      · rw [show (j + 2 - (q + 2)) / 2 = (j - (q + 2)) / 2 + 1 from by lia]; exact hr1
       · have hq1 : (s.regs.rdx.toBitVec + 2#64).toNat = j + 2 := by
           simp only [BitVec.toNat_add, BitVec.toNat_ofNat, hrdx]
-          omega
+          lia
         exact hq1
     · first
         | exact hm
@@ -166,7 +166,7 @@ theorem r_vhash {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra 
         | (simp only [cutCells2, StoreCells2]
            xsep hm)
     · unfold MH MW
-      omega
+      lia
   ·
     have heq : s.regs.rdx.toBitVec + 2#64 = s.regs.r11.toBitVec := by
       first
@@ -176,12 +176,12 @@ theorem r_vhash {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra 
     have hj2 : j + 2 = e := by
       have h1 : (s.regs.rdx.toBitVec + 2#64).toNat = s.regs.r11.toBitVec.toNat := by rw [heq]
       simp only [BitVec.toNat_add, BitVec.toNat_ofNat, hrdx, hr11] at h1
-      omega
-    have hr1 := (hrax.step hjk).done (by omega)
+      lia
+    have hr1 := (hrax.step hjk).done (by lia)
     rw [hrdx, hword, hr10', hr1]
     xcut (Cut2.vhashed img g h sz q e v)
     · exact ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
-        hinv, ⟨hv, hnl⟩, hunits, hlt, { rax := rfl, rsi := hrsi, ends := hends, isVar := hvar, off := hoff, hiq := by omega, small := hsmall }⟩
+        hinv, ⟨hv, hnl⟩, hunits, hlt, { rax := rfl, rsi := hrsi, ends := hends, isVar := hvar, off := hoff, hiq := by lia, small := hsmall }⟩
     · first
         | exact hm
         | (simp only [cutCells2, StoreCells2] at hm ⊢
@@ -190,7 +190,7 @@ theorem r_vhash {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra 
              | xsep hm)
         | (simp only [cutCells2, StoreCells2]
            xsep hm)
-    · omega
+    · lia
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 4000000 in
@@ -216,7 +216,7 @@ theorem r_vhashed {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (r
     rcases var_cases hvar with ⟨n, hvn, hn⟩ | ⟨ls, hvn⟩ | ⟨y, hvn⟩ | ⟨b, hvn⟩
     · have hq6 : q = h + 6 := by rw [hvn] at hoff; exact hoff
       rw [hq6] at hinv
-      have h6 : 6 ≤ entv.node.units := by omega
+      have h6 : 6 ≤ entv.node.units := by lia
       have hw := ScanInv2.widen_e6 hinv hok.1.wf2 hentv h6
         (fun l hl => by rw [hnodev, hvn] at hl; cases hl)
         (fun nm us1 hc => by rw [hnodev, hvn] at hc; cases hc)
@@ -224,21 +224,21 @@ theorem r_vhashed {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (r
       exact hw
     · have hq0 : q = h := by rw [hvn] at hoff; exact hoff
       rw [hq0] at hinv
-      exact ScanInv2.widen_nw hinv hok.1.wf2 hentv (by omega)
+      exact ScanInv2.widen_nw hinv hok.1.wf2 hentv (by lia)
         ⟨fun n hc => (by rw [hnodev, hvn] at hc; cases hc), fun l hc => (by rw [hnodev, hvn] at hc; cases hc)⟩
     · have hq0 : q = h := by rw [hvn] at hoff; exact hoff
       rw [hq0] at hinv
-      exact ScanInv2.widen_nw hinv hok.1.wf2 hentv (by omega)
+      exact ScanInv2.widen_nw hinv hok.1.wf2 hentv (by lia)
         ⟨fun n hc => (by rw [hnodev, hvn] at hc; cases hc), fun l hc => (by rw [hnodev, hvn] at hc; cases hc)⟩
     · have hq0 : q = h := by rw [hvn] at hoff; exact hoff
       rw [hq0] at hinv
-      exact ScanInv2.widen_nw hinv hok.1.wf2 hentv (by omega)
+      exact ScanInv2.widen_nw hinv hok.1.wf2 hentv (by lia)
         ⟨fun n hc => (by rw [hnodev, hvn] at hc; cases hc), fun l hc => (by rw [hnodev, hvn] at hc; cases hc)⟩
   xcut (Cut2.gen img g h sz v)
   · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
       hinvg, ⟨hv, hnl⟩, hunits, hlt, { rax := hrax, rdx := ?_, rsi := hrsi, inGen := inGen_of_var hvar }⟩
     have hlt32 := hash32_lt v
-    rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+    rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
   · first
       | exact hm
       | (simp only [cutCells2, StoreCells2] at hm ⊢
@@ -248,6 +248,6 @@ theorem r_vhashed {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (r
       | (simp only [cutCells2, StoreCells2]
          xsep hm)
   · unfold MH MW
-    omega
+    lia
 
 end ConLecheX86.F2.Flush.Rehash

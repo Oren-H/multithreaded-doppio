@@ -108,7 +108,7 @@ theorem cv_bridge (Mf : Store → EnvV → CValH → Bool) {n : Nat} (hn : n ≤
       ⟨hP.1.1, ConLecheX86.F2.Prove.F7.EnvOKW.rep hW, hokv, hpins,
         ConLecheX86.F2.Prove.F9.IfaceWholeM.phi_lt_of_pureW O hP, hlo⟩, ?_⟩
     show y.lo.toNat + n ≤ t.noMem.regs.rsp.toBitVec.toNat
-    omega
+    lia
   ·
     obtain ⟨hsa, -, hea, -⟩ := hP.2.1 hAcc
     exact ⟨⟨hsa, hea, hAcc.1.1.sub 8192 _ hP.2.2.2.1⟩, hDAcc.2.2, hstk⟩

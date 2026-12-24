@@ -12,10 +12,9 @@ def SX (m : SideImg) : XImg :=
   { mbase := m.base, lg := m.lg, count := m.count, limit := m.limit, slots := m.slots, rbase := 0, top := 1,
     recs := [], rlim := 1, ord := m.ord }
 
-/-- The first place's byte offset on a node's path, as the texts compute it: `leaq (,%r,4)`, the mask. -/
-theorem side_rax0 (t : SideImg) {r : BitVec 64} {h : Nat} (hord : t.ord = true) (hr : r.toNat = h) (h32 : h < 2 ^ 32) (h4 : 4 ≤ t.lg) (h2 : t.lg ≤ 31) :
-    ((r * 4#64) &&& BitVec.ofNat 64 ((t.n - 1) * 8)).toNat = 8 * (SX t).place h 0 :=
-  XGet.XB.raxN (SX t) hord hr h32 h4 h2
+theorem side_rax0 (t : SideImg) {r D : BitVec 64} {c h : Nat} (hord : t.ord = some c) (hD : D.toNat = 8 * c) (hc : c < 2 ^ 31) (hr : r.toNat = h) (h32 : h < 2 ^ 32) (h4 : 4 ≤ t.lg) (h2 : t.lg ≤ 31) :
+    ((r * 4#64 + D) &&& BitVec.ofNat 64 ((t.n - 1) * 8)).toNat = 8 * (SX t).place h 0 :=
+  XGet.XB.raxN (SX t) hord hD hc hr h32 h4 h2
 
 /-- The word a put stores: the key in the low half, the value's low 32 bits in the high half. -/
 def sideWord (h v : Nat) : BitVec 64 := BitVec.ofNat 64 (h + 2 ^ 32 * (v % 2 ^ 32))
@@ -45,7 +44,7 @@ theorem free {m : SideImg} (hok : SideOK m) : ∃ i, i < (SX m).n ∧ (SX m).slo
   have h3 := hok.limit_lt
   have e1 : (SX m).occ = m.occ := rfl
   have e2 : (SX m).n = m.n := rfl
-  omega
+  lia
 
 /-- Every path meets an empty slot. -/
 theorem exists_empty {m : SideImg} (hok : SideOK m) (h : Nat) : ∃ de, de < (SX m).len ∧ (SX m).slot ((SX m).place h de) = 0#64 :=
@@ -77,10 +76,10 @@ theorem word_val {r d : BitVec 64} {h v : Nat} (hd : d.toNat = h) (hh : h < 2 ^ 
   unfold sideWord
   rw [BitVec.toNat_ofNat, hr]
   have hv : v < 2 ^ 32 := by rw [← hr]; exact Nat.mod_lt _ (by decide)
-  have e0 : v % 2 ^ 64 = v := Nat.mod_eq_of_lt (by omega)
-  have e1 : v % 2 ^ 64 * 2 ^ 32 % 2 ^ 64 = 2 ^ 32 * v := by rw [e0]; omega
+  have e0 : v % 2 ^ 64 = v := Nat.mod_eq_of_lt (by lia)
+  have e1 : v % 2 ^ 64 * 2 ^ 32 % 2 ^ 64 = 2 ^ 32 * v := by rw [e0]; lia
   have e2 : (h + 2 ^ 32 * (v % 2 ^ 32)) % 2 ^ 64 = 2 ^ 32 * v + h := by
-    rw [Nat.mod_eq_of_lt hv]; omega
+    rw [Nat.mod_eq_of_lt hv]; lia
   rw [e1, e2, Nat.two_pow_add_eq_or_of_lt hh, Nat.or_comm]
 
 end SP

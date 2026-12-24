@@ -1,3 +1,4 @@
+import ConLecheX86.Hand.Flush.ZeroSideX2
 import ConLecheX86.F2.FlushCone.Cap16.PromoteInst
 import ConLecheX86.F2.Flush.ZeroSideDefs
 import ConLecheX86.Hand.Flush.ZeroSideE7Defs
@@ -21,6 +22,7 @@ open ConLecheX86.Hand.Flush.ZeroSideE7 (ZsArgsE7 ZsCellsE7 ZsArgsOKE7 ZsArgsAccE
 open ConLecheX86.Hand.Flush.ZeroSideLX (ZsArgsLX ZsCellsLX ZsArgsOKLX ZsArgsAccLX)
 open ConLecheX86.Hand.Flush.ZeroSideLX8 (ZsArgsLX8 ZsCellsLX8 ZsArgsOKLX8 ZsArgsAccLX8)
 open ConLecheX86.Hand.Flush.ZeroSidePW (ZsArgsPW ZsCellsPW ZsArgsOKPW ZsArgsAccPW)
+open ConLecheX86.Hand.Flush.ZeroSideX2 (ZsArgsX2 ZsCellsX2 ZsArgsAccX2 ZsArgsOKX2 X2Clear)
 open ConLecheX86.F2.Flush.Rehash (RehashView2)
 
 namespace ConLecheX86.F2.Prove.Cap16.PartZero
@@ -67,26 +69,19 @@ pure part holds there. -/
 structure ZeroLaws (F : FlushI I) (W : BvarView I) (RV : RehashView2 I F W) (D : PromoData I)
     (promote zero : I.P.St → I.G → I.P.St → I.G → Prop) where
   /-- The ghost of `cap_zero_side`. -/
-  zx : BitVec 64 → BitVec 64 → DeclImg → I.P.St → I.G → M3W I → ZsArgsPW
+  zx : BitVec 64 → BitVec 64 → DeclImg → I.P.St → I.G → M3W I → ZsArgsX2
   /-- What `M3`'s cells hold that `zsCJ`'s do not name. -/
   fr : BitVec 64 → BitVec 64 → DeclImg → I.P.St → I.G → M3W I → SepProp
   /-- `M3`'s cells are `zsCJ`'s cells and the frame. -/
   split : ∀ S B d s' g' w, M3Pure F W RV D promote S B s' g' w →
-    M3Cells W RV D S B d w ⊢ ZsCellsPW (zx S B d s' g' w) S ∗ fr S B d s' g' w
+    M3Cells W RV D S B d w ⊢ ZsCellsX2 (zx S B d s' g' w) S ∗ fr S B d s' g' w
   args : ∀ S B d s' g' w (m : Mem 64) (Rf : SepProp), M3Pure F W RV D promote S B s' g' w →
-    m ⊨ M3Cells W RV D S B d w ∗ Rf → AccD I S B d → ZsArgsOKPW (zx S B d s' g' w) S
+    m ⊨ M3Cells W RV D S B d w ∗ Rf → AccD I S B d → ZsArgsOKX2 (zx S B d s' g' w) S
   /-- `zsCJ`'s access facts, from the part's (`AccD`), at an entry whose `r14` is `S`. -/
   acc : ∀ S B d s' g' w (t : MachineData), M3Pure F W RV D promote S B s' g' w → AccD I S B d →
-    t.regs.r14.toBitVec = S → ZsArgsAccPW (zx S B d s' g' w) t.regs.r14.toBitVec
-  /-- **The post**: `zsCPW`'s post (PWM's base word, its count word 0 and its table zeroed, LONGV and FMASK zeroed, the open context's count 0, the kept answers about recursors zeroed, the count and the account of the questions asked later 0, then `zsCLX8`'s post:
-  the side table zeroed and the second count word 0, then the two run-long
-  tables WSC and LLQ zeroed and `S_ARENA_LIMIT_APP` at the arena's end less three, then `zsCLX`'s post: the level
-  memo's base word and its area zeroed, then `zsCE7`'s post: the
-  level-parameter table zeroed and its count word 0, then `zsCF2`'s post:
-  T2M and T1M zeroed with their words, then `zsCJ`'s post: T15 and LBV zeroed, their three words, then `zsC`'s
-  post) with the frame gives the view `Cells I` at a state after the zero step, in the step relation `zero` from
-  `(s', g')`, with the stack floor `lo` kept. -/
+    t.regs.r14.toBitVec = S → ZsArgsAccX2 (zx S B d s' g' w) t.regs.r14.toBitVec
   post : ∀ S B d s' g' w (lo : BitVec 64), M3Pure F W RV D promote S B s' g' w → I.LoOK g' lo →
+    X2Clear (zx S B d s' g' w) S ∗
     (((S + ConLecheX86.Hand.Flush.ZeroSidePW.oPwmBase) ↦₆₄ (zx S B d s' g' w).pwmP) ∗
         ((S + ConLecheX86.Hand.Flush.ZeroSidePW.oPwmCount) ↦₆₄ 0#64) ∗ (zx S B d s' g' w).pwm.zeroed ∗
         ((zx S B d s' g' w).tbl3 S).zeroed ∗ ((zx S B d s' g' w).mask S).zeroed ∗

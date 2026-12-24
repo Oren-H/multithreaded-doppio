@@ -64,7 +64,7 @@ theorem mx_bb (y : IVArgs) : y.mx.bb = y.d.bb := rfl
 theorem mx_bw (y : IVArgs) : y.mx.bw = y.d.bw := rfl
 
 theorem rw_length (y : IVArgs) (h : 4 * y.k + 4 ≤ y.d.dw.length) : y.rw.length = 4 := by
-  unfold rw; rw [List.length_take, List.length_drop]; omega
+  unfold rw; rw [List.length_take, List.length_drop]; lia
 
 theorem rw_getD (y : IVArgs) (j : Nat) (hj : j < 4) :
     y.rw.getD j 0#64 = y.d.dw.getD (4 * y.k + j) 0#64 := by
@@ -188,7 +188,7 @@ theorem installVC_of_wC (K : Kind) (tag : Nat)
     have := hlps.1
     unfold ConLecheX86.Prove.F1.Decl.lpsWords at this
     show (y.rw.getD 1 0#64).toNat / 2 ^ 32 ≤ y.d.bw.length
-    omega
+    lia
   refine ⟨y.mx, restCv t.noMem.regs.r14.toBitVec y.img y.e ∗ declRest t.noMem.regs.r14.toBitVec y.d y.k, ?_, ?_, ?_,
     ?_, ?_, ?_⟩
   ·
@@ -199,21 +199,21 @@ theorem installVC_of_wC (K : Kind) (tag : Nat)
   ·
     have hnw := ConLecheX86.F2.Prove.Env.name_word_lt hok hnode
     simp only [Handle] at hnw
-    have hnw5 : y.cvy.c.cv.name + 5 ≤ y.cvy.img.us.length := by simp only [Handle]; omega
+    have hnw5 : y.cvy.c.cv.name + 5 ≤ y.cvy.img.us.length := by simp only [Handle]; lia
     refine ⟨IVArgs.rw_length y hdw, hn.symm, rfl, hoff, hbb, hnw5, hhs, litSlot_lt hok hW hWn, hcl, ?_, ?_⟩
     · show 8 * (y.e.et + (y.e.ews.drop y.e.et).length) < 2 ^ 64
-      rw [hdrop]; omega
+      rw [hdrop]; lia
     · show y.e.et + (y.e.ews.drop y.e.et).length ≤ 2 ^ 32
-      rw [hdrop]; omega
+      rw [hdrop]; lia
   ·
     have hrw := IVArgs.rw_length y hdw
-    refine ⟨hsa.2.1, hrH, hsa.1.sub 704 8 (by omega), RdOK.of_wr (hsa.1.sub 1248 8 (by omega)),
-      hsa.1.sub 1256 8 (by omega), RdOK.of_wr (hsa.1.sub 1264 8 (by omega)), ?_,
-      RdOK.of_wr (hsa.1.sub 1112 8 (by omega)), hda.2.2, ?_, hsa.nodes hok y.c.cv.name (.n v) hnode⟩
-    · exact hea.1.sub (8 * y.e.et) (8 * (y.e.ews.drop y.e.et).length) (by rw [hdrop]; omega)
+    refine ⟨hsa.2.1, hrH, hsa.1.sub 704 8 (by lia), RdOK.of_wr (hsa.1.sub 1248 8 (by lia)),
+      hsa.1.sub 1256 8 (by lia), RdOK.of_wr (hsa.1.sub 1264 8 (by lia)), ?_,
+      RdOK.of_wr (hsa.1.sub 1112 8 (by lia)), hda.2.2, ?_, hsa.nodes hok y.c.cv.name (.n v) hnode⟩
+    · exact hea.1.sub (8 * y.e.et) (8 * (y.e.ews.drop y.e.et).length) (by rw [hdrop]; lia)
     · show RdOK t.noMem.regs.rdi.toBitVec (8 * y.rw.length)
       rw [hdi, hrw]
-      exact (hda.2.1.sub (32 * y.k) (8 * 4) (by omega))
+      exact (hda.2.1.sub (32 * y.k) (8 * 4) (by lia))
   ·
     intro s hres
     obtain ⟨-, hsz⟩ := hres

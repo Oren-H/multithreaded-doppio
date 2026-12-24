@@ -73,14 +73,14 @@ theorem r_app {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLe
     rw [BitVec.toNat_add] at h1
     have h2 := s.regs.rsp.toBitVec.isLt
     simp only [BitVec.toNat_ofNat] at h1
-    omega
-  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by omega
-  have hlo8 : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by omega
+    lia
+  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by lia
+  have hlo8 : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by lia
   have hareaC : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have h1 := harea.below (n := 80) (by show x.lo.toNat + 80 ≤ t.regs.rsp.toBitVec.toNat; omega)
+    have h1 := harea.below (n := 80) (by show x.lo.toNat + 80 ≤ t.regs.rsp.toBitVec.toNat; lia)
     have e : t.noMem.regs.rsp.toBitVec - BitVec.ofNat 64 80 = s.regs.rsp.toBitVec - 8#64 := by
       show t.regs.rsp.toBitVec - BitVec.ofNat 64 80 = _
-      rw [← hsp]; bv_omega
+      rw [← hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     rw [e] at h1; exact h1
   have hpe32 : x.a.pe < 2 ^ 32 := ConLecheX86.F2.Prove.F7.LiveE.lt32 hok.wf2 hlive
   xrun hk stops ["proj_lazy__app_sl"]
@@ -101,7 +101,7 @@ theorem r_app {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLe
     have hB' : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by rw [hB]; exact hsA.2.1
     have hrax' : vk.toNat = kk := hrax
     have hrdx' : vh.toNat = hd := hrdx
-    have hdi' : vh.toNat < x1.img.us.length := by omega
+    have hdi' : vh.toNat < x1.img.us.length := by lia
     xgoto hk hm
     simp only [ConLecheX86.F2.Prove.F7.KAt, Fr, Slot, ConLecheX86.F2.Prove.F7.KCells, KnotWords,
       ConLecheX86.Prove.F7.LimitCell, ConLecheX86.Prove.F7.FuelCell, ConLecheX86.Prove.F7.TowerCell,
@@ -110,7 +110,7 @@ theorem r_app {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLe
     have hbpv : (BitVec.setWidth 64 (BitVec.setWidth 32 vh)).toNat = hd :=
       ConLecheX86.Prove.F7.UnfoldDef.zext32 hrdx' hw32
     have hkkpe : kk ≤ x.a.pe := by
-      have := ConLecheX86.Hand.Prove.F7.ProjLazy.UW.numArgsS_le2 (x.a.pe + 1) (Nat.lt_succ_self _) hnum; omega
+      have := ConLecheX86.Hand.Prove.F7.ProjLazy.UW.numArgsS_le2 (x.a.pe + 1) (Nat.lt_succ_self _) hnum; lia
     have hbaseN : ∀ s2 : MachineData, s2.regs.rsp = s.regs.rsp → s2.df = false → s2.regs.r14 = s.regs.r14 →
         s2.regs.r15 = s.regs.r15 → s2.regs.rbx = s.regs.rbx → Base W K L npl f x t ⟨x1, x.σ, φ1⟩ s2 := by
       intro s2 e1 e2 e3 e4 e5
@@ -147,7 +147,7 @@ theorem r_app {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLe
       xcut (.k1 x1 φ1 hd c us)
       · refine ⟨hbaseN _ rfl hdf rfl rfl rfl, ⟨hbpv, hrax', hvhd, hfn, hnum⟩, Tie.of_eq W K L htie ?_⟩
         rw [ap_app_run hnum hfn, ap_at_const hvhd, ConLecheX86.Prove.F7.RM.bind_ok (ap_lnil x.σ us),
-          ite_eq_right (by omega)]
+          ite_eq_right (by lia)]
         by_cases hb : (x.σ.store.viewLs? us == some []) = true ∧
             (M3c.wkIs x.fe c .natSuccName = true ∨ M3c.wkIs x.fe c .byteArraySizeName = true)
         · rw [ite_eq_left ⟨rfl, hb⟩, ite_eq_left hb]; rfl
@@ -173,14 +173,14 @@ theorem r_app {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLe
         rw [this] at hr2; exact absurd hr2 (by decide)
       xcut (.dfn x1 φ1 hd c us kk)
       · refine ⟨hbaseN _ rfl hdf rfl rfl rfl, ⟨hbpv, hrax', hvhd, hfn, hnum⟩, Tie.of_eq W K L htie ?_⟩
-        rw [ap_app_run hnum hfn, ap_at_const hvhd, ite_eq_right (by omega), ite_eq_right (by omega)]
+        rw [ap_app_run hnum hfn, ap_at_const hvhd, ite_eq_right (by lia), ite_eq_right (by lia)]
       · simp only [Mem, Fr, Slot, ConLecheX86.F2.Prove.F7.KCells, KnotWords,
           ConLecheX86.Prove.F7.LimitCell, ConLecheX86.Prove.F7.FuelCell, ConLecheX86.Prove.F7.TowerCell,
           ConLecheX86.Prove.Store.StoreCells2]
         rw [← hS, ← hB]
         refine SepProp.Satisfies.mono ?_ hm
         xent
-      · omega
+      · lia
     ·
       rename_i ht4 hr1 hr2
       rw [hbpv] at ht4
@@ -193,7 +193,7 @@ theorem r_app {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLe
       have hu8 : (Node.e (NodeE.const c us)).units = 8 := by simp [Node.units, Node.small, Node.words]
       rw [hu8] at hend
       have hbp8 : (BitVec.setWidth 64 (BitVec.setWidth 32 vh)).toNat + 8 ≤
-          x1.img.us.length := by omega
+          x1.img.us.length := by lia
       have hu23 := ConLecheX86.Prove.Store.u64At_pack hpk2 hc32 hus32
       xstep 1
       have hrdx2 : (BitVec.setWidth 64 (x1.img.us.getD ((BitVec.setWidth 64 (BitVec.setWidth 32
@@ -202,7 +202,7 @@ theorem r_app {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLe
       generalize BitVec.setWidth 64 (x1.img.us.getD ((BitVec.setWidth 64 (BitVec.setWidth 32
           vh)).toNat + 3) 0#32) = rU at hrdx2 ⊢
       obtain ⟨-, hus4, -, -, -⟩ := ConLecheX86.F2.Prove.F7.ReduceNat.ls_facts hok hlus
-      have hrU4 : rU.toNat + 4 ≤ x1.img.us.length := by omega
+      have hrU4 : rU.toNat + 4 ≤ x1.img.us.length := by lia
       xstep
       ·
         rename_i hz0
@@ -212,7 +212,7 @@ theorem r_app {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLe
         xrun hk
         xcut (.dfn x1 φ1 hd c us 2)
         · refine ⟨hbaseN _ rfl hdf rfl rfl rfl, ⟨hbpv, hrax', hvhd, hfn, hnum⟩, Tie.of_eq W K L htie ?_⟩
-          rw [ap_app_run hnum hfn, ap_at_const hvhd, ite_eq_right (by simp [hb]), ite_eq_right (by omega)]
+          rw [ap_app_run hnum hfn, ap_at_const hvhd, ite_eq_right (by simp [hb]), ite_eq_right (by lia)]
         · simp only [Mem, Fr, Slot, ConLecheX86.F2.Prove.F7.KCells, KnotWords,
             ConLecheX86.Prove.F7.LimitCell, ConLecheX86.Prove.F7.FuelCell, ConLecheX86.Prove.F7.TowerCell,
             ConLecheX86.Prove.Store.StoreCells2]
@@ -238,10 +238,10 @@ theorem r_app {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLe
           rw [hrN] at hjbe
           have h8 := ConLecheX86.Prove.F7.ReduceNat.fl_le8 hF32 hjbe
           have hno : opNameH x.fe c = false :=
-            ap_opName_false hF hnd (by omega)
+            ap_opName_false hF hnd (by lia)
           xcut (.dfn x1 φ1 hd c us 2)
           · refine ⟨hbaseN _ rfl hdf rfl rfl rfl, ⟨hbpv, hrax', hvhd, hfn, hnum⟩, Tie.of_eq W K L htie ?_⟩
-            rw [ap_app_run hnum hfn, ap_at_const hvhd, ite_eq_right (by simp [hno]), ite_eq_right (by omega)]
+            rw [ap_app_run hnum hfn, ap_at_const hvhd, ite_eq_right (by simp [hno]), ite_eq_right (by lia)]
           · simp only [Mem, Fr, Slot, ConLecheX86.F2.Prove.F7.KCells, KnotWords,
               ConLecheX86.Prove.F7.LimitCell, ConLecheX86.Prove.F7.FuelCell, ConLecheX86.Prove.F7.TowerCell,
               ConLecheX86.Prove.Store.StoreCells2]
@@ -271,10 +271,10 @@ theorem r_app {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLe
           have h9 := ConLecheX86.Prove.F7.ReduceNat.fl_ge9 hF32 hjbe
           have h24 := ap_fl_gt24 hF32 h9 hja
           have hno : opNameH x.fe c = false :=
-            ap_opName_false hF hnd (by omega)
+            ap_opName_false hF hnd (by lia)
           xcut (.dfn x1 φ1 hd c us 2)
           · refine ⟨hbaseN _ rfl hdf rfl rfl rfl, ⟨hbpv, hrax', hvhd, hfn, hnum⟩, Tie.of_eq W K L htie ?_⟩
-            rw [ap_app_run hnum hfn, ap_at_const hvhd, ite_eq_right (by simp [hno]), ite_eq_right (by omega)]
+            rw [ap_app_run hnum hfn, ap_at_const hvhd, ite_eq_right (by simp [hno]), ite_eq_right (by lia)]
           · simp only [Mem, Fr, Slot, ConLecheX86.F2.Prove.F7.KCells, KnotWords,
               ConLecheX86.Prove.F7.LimitCell, ConLecheX86.Prove.F7.FuelCell, ConLecheX86.Prove.F7.TowerCell,
               ConLecheX86.Prove.Store.StoreCells2]

@@ -576,7 +576,7 @@ theorem prop_pw_meets_code {k : Nat} (_hk : XInfixAt PropPw.code k) (nd : Nat) (
     (hreg : Regions W nd) :
     (propPwC W nd).Meets 0 (Kraken.Labels.label! "prop_pw") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   simp only [propPwC, rmC, KnotWords, LimitCell, FuelCell, TowerCell] at hmem
   exact (cuts W nd x t R ra).runs_label (fun i => hreg hnd heft hz hef hlsub x R ra t i) .entry rfl

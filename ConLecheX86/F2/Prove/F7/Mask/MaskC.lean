@@ -24,7 +24,7 @@ theorem YBelow.row {y m : Nat} (h : YBelow y m) {r : List Nat} (hr : rowR y = so
   have e := Option.some.inj hr
   subst e
   have hl : ((List.range (y / 2 ^ 24 % 8)).map fun i => y / 16 ^ i % 16).length = y / 2 ^ 24 % 8 := by simp
-  refine ⟨hl, by rw [hl]; omega, fun j hj => ?_, fun i hi => ?_⟩
+  refine ⟨hl, by rw [hl]; lia, fun j hj => ?_, fun i hi => ?_⟩
   · obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hj
     exact (h h7).1 i (List.mem_range.mp hi)
   · rw [hl] at hi

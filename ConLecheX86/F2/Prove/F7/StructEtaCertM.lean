@@ -56,8 +56,8 @@ theorem m_gt {d a b h c us na np nf T : Nat} {cv : CValH} {σ : RState} (hfn : R
     (hn : Red.numArgsS σ.store a 0 = some na) (hgt : np + nf < na) :
     structEtaCertHF2 e k fe d a b σ = .ok (false, σ) := by
   unfold structEtaCertHF2 etaCtorShapeH etaCtorPartialH headViewH Red.appFn Red.numArgs Red.readS
-  have h1 : na ≠ np + nf := by omega
-  have h2 : ¬ na < np + nf := by omega
+  have h1 : na ≠ np + nf := by lia
+  have h2 : ¬ na < np + nf := by lia
   rm_simp [hfn, viewE, hv, findC, hf, hn, h1, h2]
 
 /-- Fewer arguments, and the inductive has no table: the partial reader answers none. -/
@@ -67,7 +67,7 @@ theorem m_lt_notable {d a b h c us na np nf T : Nat} {cv : CValH} {σ : RState}
     (hn : Red.numArgsS σ.store a 0 = some na) (hlt : na < np + nf) (ht : fe.findTableV σ.store T = none) :
     structEtaCertHF2 e k fe d a b σ = .ok (false, σ) := by
   unfold structEtaCertHF2 etaCtorShapeH etaCtorPartialH headViewH Red.appFn Red.numArgs Red.readS
-  have h1 : na ≠ np + nf := by omega
+  have h1 : na ≠ np + nf := by lia
   cases hT : fe.findV σ.store T with
   | none => rm_simp [hfn, viewE, hv, findC, hf, hn, h1, hlt, hT]
   | some ciF2 =>
@@ -81,7 +81,7 @@ theorem m_lt_gate {d a b h c us na np nf T : Nat} {cv cvT : CValH} {caps : IndCa
     (hg : ¬ (caps.eta = true ∧ tbl.ctor = c)) :
     structEtaCertHF2 e k fe d a b σ = .ok (false, σ) := by
   unfold structEtaCertHF2 etaCtorShapeH etaCtorPartialH headViewH Red.appFn Red.numArgs Red.readS
-  have h1 : na ≠ np + nf := by omega
+  have h1 : na ≠ np + nf := by lia
   rm_simp [hfn, viewE, hv, findC, hf, hn, h1, hlt, hT, findTableC, ht, hg]
 
 /-- The tail of `structEtaCertH` after the partial reader answered `some m`. -/
@@ -100,7 +100,7 @@ theorem m_lt_go {d a b h c us na np nf T : Nat} {cv cvT : CValH} {caps : IndCaps
     (hg : caps.eta = true ∧ tbl.ctor = c) :
     structEtaCertHF2 e k fe d a b σ = tail e k fe d a b (np + nf - na) σ := by
   unfold structEtaCertHF2 etaCtorShapeH etaCtorPartialH headViewH Red.appFn Red.numArgs Red.readS tail
-  have h1 : na ≠ np + nf := by omega
+  have h1 : na ≠ np + nf := by lia
   rm_simp [hfn, viewE, hv, findC, hf, hn, h1, hlt, hT, findTableC, ht, hg]
 
 /-! ## The tail's runs -/

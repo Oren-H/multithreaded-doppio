@@ -45,7 +45,7 @@ theorem r_kww {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Nat
   rw [← hty'e] at hty' hcont
   rw [← hv'e] at hv' hcont
   have hdd48 : 48 + (dm - 672) ≤ dd := G.dd48
-  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by have := G.r48; omega
+  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by have := G.r48; lia
   obtain ⟨et, het⟩ := Option.isSome_iff_exists.mp hty'
   obtain ⟨ev, hev⟩ := Option.isSome_iff_exists.mp hv'
   obtain ⟨eb, heb⟩ := Option.isSome_iff_exists.mp hb'
@@ -55,23 +55,23 @@ theorem r_kww {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Nat
   have hS := hsa2.state
   have hB := hsa2.arena
   have hwP : WrOK s.regs.rsp.toBitVec 8 := by
-    have := StackOK.wr hstk hdd (j := 40) (n := 8) (by omega) (by omega)
+    have := StackOK.wr hstk hdd (j := 40) (n := 8) (by lia) (by lia)
     rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 40 = s.regs.rsp.toBitVec from hsp.symm] at this
   have hstkM : StackAt (dm - 672) (s.regs.rsp.toBitVec - 8) :=
-    (stack_kid hstk (j := 48) (by omega) hdd (by rw [hsp]; bv_omega)).mono (by omega) (by omega)
-  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [hsp]; bv_omega
-  have hd16 : dOf t + 1 < 2 ^ 16 := by have : satLbr = 65535 := rfl; omega
+    (stack_kid hstk (j := 48) (by lia) hdd (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))).mono (by lia) (by lia)
+  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have hd16 : dOf t + 1 < 2 ^ 16 := by have : satLbr = 65535 := rfl; lia
   have hbp1 : (s.regs.rbp.toBitVec - 1#64).toNat = dOf t := by
-    rw [hκd] at hbp; bv_omega
+    rw [hκd] at hbp; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   simp only [frameL, Site.depth, show ¬ (40 = 24) by decide, ite_false, frame5, lrCells, StoreCells2, HotCellsApp2, HotCells, GoN.WalkCellsM, GoN.WalkCells, GoN.StateCells, GoN.OldPart, Wn.NumCells]
   rw [← h14, ← h15, ← hsp]
   xstep 5
   have hrdi : (BitVec.setWidth 64 (BitVec.setWidth 32 κ.w0)).toNat = ty' := by
-    rw [hty'e]; simp only [BitVec.toNat_setWidth]; omega
+    rw [hty'e]; simp only [BitVec.toNat_setWidth]; lia
   have hrdx : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec)).toNat = b' := by
-    simp only [BitVec.toNat_setWidth]; omega
+    simp only [BitVec.toNat_setWidth]; lia
   have hrsi : (BitVec.setWidth 64 (BitVec.setWidth 32 (κ.w0 >>> 32))).toNat = v' := by
-    rw [hv'e]; simp only [BitVec.toNat_setWidth]; omega
+    rw [hv'e]; simp only [BitVec.toNat_setWidth]; lia
   have h13' : s.regs.r13.toBitVec - 4294967296#64 = keyN 0 (dOf t) x.gen.toNat := by rw [h13, hκd]; exact Wn.keyN_back _ _
   generalize s.regs.rbp.toBitVec - 1#64 = B at hbp1 ⊢
   xstep 1
@@ -83,8 +83,8 @@ theorem r_kww {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Nat
       GoN.WalkCellsM s.regs.r14.toBitVec x.toGoMArgs x.gen c.ws ∗
       Λ.cells s.regs.r15.toBitVec s.regs.r14.toBitVec c.li ∗ R
   case room => exact dd - 40
-  case hroom => omega
-  case hD => omega
+  case hroom => lia
+  case hD => lia
   case hmem =>
     simp only [ConLecheX86.F2.Prove.Store.mkLetVC, mkVC2, StoreCells2, HotCellsApp2, HotCells, GoN.WalkCellsM, GoN.WalkCells, GoN.StateCells, GoN.OldPart, Wn.NumCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, sepConj_emp]
     xent
@@ -115,10 +115,10 @@ theorem r_kww {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Nat
     have hdn := hcont hrun hok'.wf2 hxt
     xrun hk
     xcut (.out ⟨st', img', vi', c.ws, c.li⟩ s2.regs.rax.toBitVec.toNat)
-    · exact ⟨⟨by rw [hsp]; bv_omega, rfl, hbp1, h12, h13', h14, h15, rfl, hg⟩, rfl, hdn.1, hdn.2, by rw [hdr]; rfl, hc1⟩
+    · exact ⟨⟨by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), rfl, hbp1, h12, h13', h14, h15, rfl, hg⟩, rfl, hdn.1, hdn.2, by rw [hdr]; rfl, hc1⟩
     · rw [hsp, h14, h15] at hm
       simp only [frameL, ite_true]
-      refine Satisfies.mono (sepConj_mono_left (frame_back _ _ _ _ _ κ.w1 κ.w0 (by omega) hdd)) ?_
+      refine Satisfies.mono (sepConj_mono_left (frame_back _ _ _ _ _ κ.w1 κ.w0 (by lia) hdd)) ?_
       simp only [frame5, lrCells, StoreCells2, HotCellsApp2, HotCells, GoN.WalkCellsM, GoN.WalkCells, GoN.StateCells, GoN.OldPart, Wn.NumCells] at hm ⊢
       xsep hm
 

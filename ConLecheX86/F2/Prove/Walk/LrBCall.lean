@@ -46,7 +46,7 @@ theorem rev_call {dm dd j : Nat} (hrev : (GoN.B.goBC V dm (dd - j - 8)).Meets (d
   have hE : κ.E.hasLevelParam = false := by rw [← hasLP_spec hc.ok.wf hdec]; exact hlp
   have hkn : x.k ≤ x.vs.length := Nat.le_of_eq hpre.kn
   refine wpS_callR' (x := revArgs x c κ) (D := dd - j) (F := Λ.cells s.regs.r15.toBitVec s.regs.r14.toBitVec c.li ∗ F)
-    htgt hrev (by omega) (by omega) ?_ hal hdf ?_ ?_ ?_ ?_ hstk
+    htgt hrev (by lia) (by lia) ?_ hal hdf ?_ ?_ ?_ ?_ hstk
   · refine entails_trans hmem (sepConj_mono_right ?_)
     show (StoreCells2 _ _ c.img ∗ V.cells _ c.vi ∗ GoN.WalkCellsM _ x.toGoMArgs x.gen c.ws ∗ _) ∗ F ⊢
       (StoreCells2 _ _ c.img ∗ V.cells _ c.vi ∗ GoN.WalkCellsM _ x.toGoMArgs x.gen c.ws) ∗ _

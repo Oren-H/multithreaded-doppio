@@ -91,7 +91,7 @@ def Node.words : Node → Nat
   | .bs b => 2 + (b.size + 7) / 8
 
 theorem Node.words_pos (v : Node) : 0 < v.words := by
-  unfold Node.words; split <;> (try split) <;> omega
+  unfold Node.words; split <;> (try split) <;> lia
 
 /-- The machine's field limits: bvar index < BVAR_LIMIT = 2^16 (the direct bvar table),
 fvar index < 2^32, proj index and name number < 2^64, level-list length < 2^32, big-literal limb
@@ -276,35 +276,35 @@ theorem numIn_inj {ctx : List Handle} {h h' i i' : Nat} (h0 : 0 < h) (h0' : 0 < 
     simpa using hx
   by_cases hi : i < 2 ^ 29 <;> by_cases hi' : i' < 2 ^ 29 <;> simp only [numIn, hi, hi', if_true, if_false] at e
   · left; refine ⟨hi, ?_⟩
-    split at e <;> split at e <;> omega
+    split at e <;> split at e <;> lia
   · exfalso
     cases hp : ctx.idxOf? h' with
-    | none => simp only [hp] at e; split at e <;> omega
+    | none => simp only [hp] at e; split at e <;> lia
     | some p =>
       obtain ⟨h1, h2⟩ := key hp
       simp only [hp] at e
       split at e
       · rename_i h3; subst e; exact Nat.ne_of_gt h0' (h2.symm.trans h3)
-      · omega
+      · lia
   · exfalso
     cases hp : ctx.idxOf? h with
-    | none => simp only [hp] at e; split at e <;> omega
+    | none => simp only [hp] at e; split at e <;> lia
     | some p =>
       obtain ⟨h1, h2⟩ := key hp
       simp only [hp] at e
       split at e
       · rename_i h3; subst e; exact Nat.ne_of_gt h0 (h2.symm.trans h3)
-      · omega
-  · right; refine ⟨by omega, by omega, ?_⟩
+      · lia
+  · right; refine ⟨by lia, by lia, ?_⟩
     cases hp : ctx.idxOf? h with
     | none =>
       cases hq : ctx.idxOf? h' with
-      | none => simp only [hp, hq] at e; omega
-      | some q => have := (key hq).1; simp only [hp, hq] at e; omega
+      | none => simp only [hp, hq] at e; lia
+      | some q => have := (key hq).1; simp only [hp, hq] at e; lia
     | some p =>
       have h1 := key hp
       cases hq : ctx.idxOf? h' with
-      | none => simp only [hp, hq] at e; omega
+      | none => simp only [hp, hq] at e; lia
       | some q =>
         simp only [hp, hq] at e
         subst e

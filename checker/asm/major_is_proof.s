@@ -39,7 +39,7 @@ major_is_proof__fast:
     movl %ebx, %edi
     movl $1, %esi
     movq %rbp, %rdx
-    callq infer
+    callq asks_infer
     movl %eax, %edi
     movq %rbp, %rsi
     callq is_prop_type

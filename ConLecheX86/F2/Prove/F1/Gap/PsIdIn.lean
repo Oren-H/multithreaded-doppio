@@ -27,7 +27,7 @@ theorem home_short {κ i : Nat} (hi : i < 10 ^ 19) (hκ : κ ≤ 3) :
   rw [ite_eq_left hi]
   unfold homeV farMul
   rw [BitVec.toNat_ushiftRight, BitVec.toNat_mul, BitVec.toNat_xor, BitVec.toNat_ushiftRight, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow, Nat.shiftRight_eq_div_pow]
-  rw [Nat.mod_eq_of_lt (show i < 2 ^ 64 by omega), Nat.mod_eq_of_lt (show κ < 2 ^ 64 by omega)]
+  rw [Nat.mod_eq_of_lt (show i < 2 ^ 64 by lia), Nat.mod_eq_of_lt (show κ < 2 ^ 64 by lia)]
 
 /-- A give-up with the four registers on the stack. -/
 theorem gone2 {y : IdA} {R : SepProp} {ra a : Int64} {t st : MachineData} {g : Bool} {F : FarImg} (ha : ConLecheX86.Prove.Exit.GiveUp a) (h14 : st.regs.r14 = t.regs.r14)
@@ -47,7 +47,7 @@ theorem r_inn {k : Nat} (hk : XInfixAt code k) (y : IdA) (R : SepProp) (ra : Int
   have hcap := hok.cap
   obtain ⟨e, -, he28, hlen, -⟩ := hok.size
   have he : 2 ^ e ≤ 2 ^ 28 := Nat.pow_le_pow_right (by decide) he28
-  have hon := hok.on rfl y.κ (by omega) (by omega)
+  have hon := hok.on rfl y.κ (by lia) (by lia)
   have hrS := RdOK.of_wr hS
   rw [← h14] at hrS
   simp only [M2, Core, GCells, IdCells, FarCells, ConLecheX86.Hand.Prove.F1.Far.FarImg.words]
@@ -69,31 +69,31 @@ theorem r_inn {k : Nat} (hk : XInfixAt code k) (y : IdA) (R : SepProp) (ra : Int
       rw [h1] at hon ⊢
       obtain ⟨hb1, hb2⟩ := hon
       rw [← h1] at hb1 hb2
-      have hbn : (farAt fs y.κ).bound < 2 ^ 64 := by omega
+      have hbn : (farAt fs y.κ).bound < 2 ^ 64 := by lia
       xrun hk
       ·
         have hlt : s.regs.rax.toBitVec.ult (F.bound y.κ) = true := by rw [h1]; assumption
-        rw [hax, hb1, ult_num (by omega) hbn, decide_eq_true_eq] at hlt
+        rw [hax, hb1, ult_num (by lia) hbn, decide_eq_true_eq] at hlt
         xcut (.out n F fs (numOf y.a.L))
-        · refine ⟨⟨B.args, B.acc, B.stk, B.saved, by first | rfl | exact B.df, B.kept, B.rsi, B.rdi, B.rdx, B.le, B.nolf, B.parse⟩, hsp, hC.good (ans_near hok (by omega) (by omega) hlt), ?_⟩
-          show s.regs.rax.toBitVec.toNat = _; rw [hax, BitVec.toNat_ofNat]; omega
+        · refine ⟨⟨B.args, B.acc, B.stk, B.saved, by first | rfl | exact B.df, B.kept, B.rsi, B.rdi, B.rdx, B.le, B.nolf, B.parse⟩, hsp, hC.good (ans_near hok (by lia) (by lia) hlt), ?_⟩
+          show s.regs.rax.toBitVec.toNat = _; rw [hax, BitVec.toNat_ofNat]; lia
         · simp only [M2, Core, GCells, IdCells, FarCells, ConLecheX86.Hand.Prove.F1.Far.FarImg.words]
           rw [← h14]
           xsep hm
       ·
         have hlt : s.regs.rax.toBitVec.ult (F.bound y.κ) = false := by rw [h1]; assumption
-        rw [hax, hb1, ult_num (by omega) hbn, decide_eq_false_iff_not] at hlt
+        rw [hax, hb1, ult_num (by lia) hbn, decide_eq_false_iff_not] at hlt
         xcut (.look n F fs 0)
-        · refine ⟨⟨⟨B.args, B.acc, B.stk, B.saved, by first | rfl | exact B.df, B.kept, B.rsi, B.rdi, B.rdx, B.le, B.nolf, B.parse⟩, hsp, hC⟩, ⟨hv, hax⟩, ⟨e8, ?_, by show y.κ < _; omega⟩, Nat.le_of_not_lt hlt, .zero, ?_⟩
+        · refine ⟨⟨⟨B.args, B.acc, B.stk, B.saved, by first | rfl | exact B.df, B.kept, B.rsi, B.rdi, B.rdx, B.le, B.nolf, B.parse⟩, hsp, hC⟩, ⟨hv, hax⟩, ⟨e8, ?_, by show y.κ < _; lia⟩, Nat.le_of_not_lt hlt, .zero, ?_⟩
           · show _ = BitVec.ofNat 64 y.κ; rw [h1]
-          · have hh := home_short (i := numOf y.a.L) (κ := y.κ) hv (by omega)
+          · have hh := home_short (i := numOf y.a.L) (κ := y.κ) hv (by lia)
             unfold slotOf slotAt
             rw [Nat.add_zero, ← hh, hax, h1]
         · simp only [M2, Core, GCells, IdCells, FarCells, ConLecheX86.Hand.Prove.F1.Far.FarImg.words]
           rw [← h14]
           xsep hm
         · show 2 ^ 40 + (F.ws.length - 0) < 2 ^ 60
-          omega
+          lia
   | true =>
     obtain ⟨hn19, hdig, hval⟩ := hkey
     have hdi : s.regs.rdi.toBitVec = y.a.p := by rw [B.rdi]; exact B.args.1
@@ -105,7 +105,7 @@ theorem r_inn {k : Nat} (hk : XInfixAt code k) (y : IdA) (R : SepProp) (ra : Int
       rw [hkind]; unfold kindWord; rcases hκ with h | h | h <;> cases y.own <;> rw [h] <;> decide
     have hL := B.args.2.1.2
     have hnl : n < 2 ^ 64 := Nat.lt_of_le_of_lt B.le hL
-    have hsub : s.regs.rdx.toBitVec - s.regs.rdi.toBitVec = BitVec.ofNat 64 n := by rw [B.rdx, hdi]; bv_omega
+    have hsub : s.regs.rdx.toBitVec - s.regs.rdi.toBitVec = BitVec.ofNat 64 n := by rw [B.rdx, hdi]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     have hbig := long_big hdig hn19
     rw [← hval] at hbig
     xrun hk
@@ -121,18 +121,18 @@ theorem r_inn {k : Nat} (hk : XInfixAt code k) (y : IdA) (R : SepProp) (ra : Int
       have e9 : BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rcx.toBitVec &&& 3#32) + (s.regs.rdx.toBitVec - s.regs.rdi.toBitVec) * 8#64 + 4#64 =
           BitVec.ofNat 64 (y.κ + 4 + 8 * n) := by
         rw [e3, hsub]; apply BitVec.eq_of_toNat_eq
-        simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+        simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
       rw [e9]
       xcut (.hash n F fs 0)
-      · refine ⟨⟨⟨B.args, B.acc, B.stk, B.saved, by first | rfl | exact B.df, B.kept, B.rsi, B.rdi, B.rdx, B.le, B.nolf, B.parse⟩, hsp, hC⟩, ⟨hn19, hdig, hval⟩, ⟨e8, rfl, by show y.κ + 4 + 8 * n < _; omega⟩, ?_, by omega, ?_, ?_⟩
-        · show (farAt fs y.κ).bound ≤ numOf y.a.L; omega
+      · refine ⟨⟨⟨B.args, B.acc, B.stk, B.saved, by first | rfl | exact B.df, B.kept, B.rsi, B.rdi, B.rdx, B.le, B.nolf, B.parse⟩, hsp, hC⟩, ⟨hn19, hdig, hval⟩, ⟨e8, rfl, by show y.κ + 4 + 8 * n < _; lia⟩, ?_, by lia, ?_, ?_⟩
+        · show (farAt fs y.κ).bound ≤ numOf y.a.L; lia
         · show s.regs.rdi.toBitVec = _; rw [hdi]
         · show (BitVec.ofNat 64 (y.κ + 4 + 8 * n)).toNat = _
-          rw [BitVec.toNat_ofNat, List.take_zero]; exact Nat.mod_eq_of_lt (by omega)
+          rw [BitVec.toNat_ofNat, List.take_zero]; exact Nat.mod_eq_of_lt (by lia)
       · simp only [M2, Core, GCells, IdCells, FarCells, ConLecheX86.Hand.Prove.F1.Far.FarImg.words]
         rw [← h14]
         xsep hm
       · show 2 ^ 59 + (n - 0) < 2 ^ 60
-        omega
+        lia
 
 end ConLecheX86.F2.Prove.F1.Gap.PsId

@@ -4,7 +4,7 @@ import ConLecheX86.F2.Prove.Head.WmCode
 import ConLecheX86.F2.Prove.Head.WmIotaC
 import ConLecheX86.F2.Models.Head.Num
 import ConLecheX86.F2.Prove.F7.LoopC
-import ConLecheX86.F2.Prove.Head.AskGet
+import ConLecheX86.F2.Prove.Head.AsksK
 
 open Kraken.X64
 
@@ -56,7 +56,7 @@ structure Callees (W : KView) (K : EnvV → Nat → Bool → KnotH) (C : EnvV �
   iotaRec : (iotaRecC W K n).Meets 0 (Kraken.Labels.label! "iota_rec")
   iotaRecF : ∀ (d : Nat) (c us : Handle) (cv : CValH) (mI rP : Nat) (isK : Bool) (rules : List RecRuleH) (args : List Handle),
     (runP K C n y).C.iotaRec d c us (.recInfo cv mI rP isK rules) args = iotaRecHF2 y.fe y.e (K y.fe n y.e) d c us cv mI rP isK rules args.toArray
-  get : (getQC (KView.withEnv W) (fun fe e => probeU fe e .whnf) 72).Meets 0 (Kraken.Labels.label! "kr_x_get")
+  get : (asksGetK (KView.withEnv W) wm 88).Meets 0 (Kraken.Labels.label! "asks_get")
   num : NumOK W y.fe (runP K C n y).C.num
   kept : KeptValOK W
   recs : RecLiveOK W

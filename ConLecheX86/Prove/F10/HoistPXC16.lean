@@ -33,10 +33,10 @@ private theorem genOf_insert_gen (M k i : Nat) (tg : Std.HashMap Nat Nat) (hn : 
     · have hb : (k == M) = false := by simpa using hkM
       simp only [hb, Bool.false_eq_true, ite_false]
       by_cases h1 : k < M
-      · have h2 : k < M + 1 := by omega
-        simp only [h1, h2, ite_true]; omega
-      · have h2 : ¬ k < M + 1 := by omega
-        simp only [h1, h2, ite_false]; omega
+      · have h2 : k < M + 1 := by lia
+        simp only [h1, h2, ite_true]; lia
+      · have h2 : ¬ k < M + 1 := by lia
+        simp only [h1, h2, ite_false]; lia
 
 theorem genOf_insert {M k i : Nat} {tg : Std.HashMap Nat Nat} (hk : k < M) (hn : tg[k]? = none) :
     genOf M (tg.insert k i) = genOf M tg + 1 := by
@@ -90,8 +90,8 @@ theorem filtL_start (tg : Std.HashMap Nat Nat) (p : Nat) : filtL tg p (p + 1) = 
 theorem filtL_succ (tg : Std.HashMap Nat Nat) {p q : Nat} (hq : p < q) :
     filtL tg p (q + 1) = filtL tg p q ++ (if tg[q]? = some p then [q] else []) := by
   unfold filtL
-  rw [show q + 1 - (p + 1) = (q - (p + 1)) + 1 by omega, List.range'_concat, List.filter_append]
-  rw [show p + 1 + 1 * (q - (p + 1)) = q by omega]
+  rw [show q + 1 - (p + 1) = (q - (p + 1)) + 1 by lia, List.range'_concat, List.filter_append]
+  rw [show p + 1 + 1 * (q - (p + 1)) = q by lia]
   congr 1
   by_cases hq' : tg[q]? = some p
   · simp [hq']
@@ -105,9 +105,9 @@ theorem preL_le {M : Nat} {tg : Std.HashMap Nat Nat} (h : ∀ q t, tg[q]? = some
     | zero => exact Nat.le_refl _
     | succ d ih =>
       rw [← Nat.add_assoc, preL_succ, List.length_append]
-      omega
+      lia
   have hfull := hmono (M - p)
-  rw [show p + (M - p) = M by omega, preL_full, (mergeList_perm M tg h).length_eq, List.length_range] at hfull
+  rw [show p + (M - p) = M by lia, preL_full, (mergeList_perm M tg h).length_eq, List.length_range] at hfull
   exact hfull
 
 /-! ## The frame's words -/

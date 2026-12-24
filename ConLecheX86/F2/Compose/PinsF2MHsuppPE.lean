@@ -49,7 +49,7 @@ theorem supp_word32 {Q : BitVec 64 → HeapCell → Prop} (p : BitVec 64) (v : B
 /-- The step of `supp_words64`'s induction, over atoms. -/
 theorem words64_step (x p : BitVec 64) (n : Nat) (_hn : 8 * (n + 1) ≤ 2 ^ 64)
     (hx : (x - (p + 8#64)).toNat < 8 * n) : (x - p).toNat < 8 * (n + 1) := by
-  bv_omega
+  ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-- **A list of 64-bit words' support**. -/
 theorem supp_words64 {Q : BitVec 64 → HeapCell → Prop} :
@@ -60,9 +60,9 @@ theorem supp_words64 {Q : BitVec 64 → HeapCell → Prop} :
     exact supp_emp
   | v :: vs, p, hl, hq => by
     show Supp Q ((p ↦₆₄ v) ∗ ((p + 8#64) ↦₆₄* vs))
-    refine supp_sepConj ?_ (supp_words64 vs (p + 8#64) (by simp at hl; omega) fun x b hx =>
+    refine supp_sepConj ?_ (supp_words64 vs (p + 8#64) (by simp at hl; lia) fun x b hx =>
       hq x b (words64_step x p vs.length (by simpa using hl) hx))
-    exact supp_word64 p v fun x b hx => hq x b (by simp only [List.length_cons]; omega)
+    exact supp_word64 p v fun x b hx => hq x b (by simp only [List.length_cons]; lia)
 
 /-! ## 2. Words of the state block -/
 
@@ -75,26 +75,26 @@ theorem sw_in (w P x : BitVec 64) (wlen o n : Nat)
     InBlock w wlen x.toNat ∧ 8 ≤ (x - (w + P + 1408#64)).toNat ∧ 8 ≤ (x - (w + P + 520#64)).toNat := by
   have hw := w.isLt
   have hwP : (w + P).toNat = w.toNat + P.toNat := by
-    rw [BitVec.toNat_add]; omega
+    rw [BitVec.toNat_add]; lia
   have hlo : (w + P + BitVec.ofNat 64 o).toNat = w.toNat + P.toNat + o := by
     rw [BitVec.toNat_add, hwP, BitVec.toNat_ofNat]
-    have ho64 : o < 2 ^ 64 := by omega
-    rw [Nat.mod_eq_of_lt ho64]; omega
+    have ho64 : o < 2 ^ 64 := by lia
+    rw [Nat.mod_eq_of_lt ho64]; lia
   have h1408' : (w + P + 1408#64).toNat = w.toNat + P.toNat + 1408 := by
     rw [BitVec.toNat_add, hwP]
     have : (1408#64 : BitVec 64).toNat = 1408 := rfl
-    rw [this]; omega
+    rw [this]; lia
   have h520' : (w + P + 520#64).toNat = w.toNat + P.toNat + 520 := by
     rw [BitVec.toNat_add, hwP]
     have : (520#64 : BitVec 64).toNat = 520 := rfl
-    rw [this]; omega
+    rw [this]; lia
   have hx2 := toNat_eq_add_sub x (w + P + BitVec.ofNat 64 o)
   rw [hlo] at hx2
   have hxv : x.toNat = w.toNat + P.toNat + o + (x - (w + P + BitVec.ofNat 64 o)).toNat := by
-    rw [hx2]; exact Nat.mod_eq_of_lt (by omega)
-  refine ⟨⟨P.toNat + o + (x - (w + P + BitVec.ofNat 64 o)).toNat, by omega, by omega⟩, ?_, ?_⟩
-  · rw [BitVec.toNat_sub, h1408', hxv]; omega
-  · rw [BitVec.toNat_sub, h520', hxv]; omega
+    rw [hx2]; exact Nat.mod_eq_of_lt (by lia)
+  refine ⟨⟨P.toNat + o + (x - (w + P + BitVec.ofNat 64 o)).toNat, by lia, by lia⟩, ?_, ?_⟩
+  · rw [BitVec.toNat_sub, h1408', hxv]; lia
+  · rw [BitVec.toNat_sub, h520', hxv]; lia
 
 /-- A span of the state block gives `RgKw` for its bytes. -/
 theorem sw_rgKw [Host] {code ro : Program} {k0 k1 : Nat} {a : CallArgs} (hB : BootOK a)
@@ -142,8 +142,17 @@ theorem area_words64 [Host] {code ro : Program} {k0 k1 : Nat} {a : CallArgs} (ho
   have hLof : ConLecheX86.Prove.F9.ClCheck.Lof a =
       a.wlen - (ConLecheX86.Prove.F9.ClCheck.padOf a.work).toNat := rfl
   simp only at hin
-  refine supp_words64 ws _ (by omega) fun x b hx =>
-    ConLecheX86.F2.Compose.PinsM.Areas.area_rgKw hok hB hS o n ho hmemA x b (by omega)
+  refine supp_words64 ws _ (by lia) fun x b hx =>
+    ConLecheX86.F2.Compose.PinsM.Areas.area_rgKw hok hB hS o n ho hmemA x b (by lia)
+
+theorem spare_words64 [Host] {code ro : Program} {k0 k1 : Nat} {a : CallArgs} (hok : ElOK a) (hB : BootOK a) (hS : SliceOk a.work a.wlen) (ws : List (BitVec 64))
+    (hl : 8 * ws.length ≤ 524288) : Supp (RgKw code ro k0 k1 a) ((Wof a + 56098816#64) ↦₆₄* ws) := by
+  refine supp_words64 ws _ (by lia) fun x b hx =>
+    ConLecheX86.F2.Compose.PinsM.Areas.range_rgKw hok hB hS 56098816 524288 (by decide)
+      (Nat.le_trans (by decide) ((mapOf_is hok).ok.inside (276824064, 58720256)
+        (by simp only [areas, fixedAreas, List.mem_append, List.mem_cons, true_or, or_true]))) x b ?_
+  show (x - (Wof a + 56098816#64)).toNat < 524288
+  lia
 
 /-- A list of 32-bit words in the first `4 * length` bytes of a fixed area of the call's map. -/
 theorem supp_words32T {Q : BitVec 64 → HeapCell → Prop} :
@@ -154,7 +163,7 @@ theorem supp_words32T {Q : BitVec 64 → HeapCell → Prop} :
     exact ConLecheX86.F2.Compose.PinsM.Hsx.supp_bytes p [] (fun _ _ hx => absurd hx (Nat.not_lt_zero _))
   | v :: vs, p, hl, hq => by
     show Supp Q ((p ↦₃₂ v) ∗ X86WP.Heap.pointsToWords32 (p + 4#64) vs)
-    refine supp_sepConj ?_ (supp_words32T vs (p + 4#64) (by simp at hl; omega) fun x b hx =>
+    refine supp_sepConj ?_ (supp_words32T vs (p + 4#64) (by simp at hl; lia) fun x b hx =>
       hq x b (ConLecheX86.F2.Compose.PinsM.Hsx.words32_step x p vs.length (by simpa using hl) hx))
     rw [pointsTo32_eq]
     exact ConLecheX86.F2.Compose.PinsM.Hsx.supp_bytes p _ fun x b hx =>
@@ -174,8 +183,8 @@ theorem area_words32 [Host] {code ro : Program} {k0 k1 : Nat} {a : CallArgs} (ho
   have hLof : ConLecheX86.Prove.F9.ClCheck.Lof a =
       a.wlen - (ConLecheX86.Prove.F9.ClCheck.padOf a.work).toNat := rfl
   simp only at hin
-  refine supp_words32T ws _ (by omega) fun x b hx =>
-    ConLecheX86.F2.Compose.PinsM.Areas.area_rgKw hok hB hS o n ho hmemA x b (by omega)
+  refine supp_words32T ws _ (by lia) fun x b hx =>
+    ConLecheX86.F2.Compose.PinsM.Areas.area_rgKw hok hB hS o n ho hmemA x b (by lia)
 
 theorem mem_env (M : LMap) : (M.env, M.cEnv) ∈ fixedAreas M := by simp [fixedAreas]
 theorem mem_ovl (M : LMap) : (W_OVL, 16 * C_OVL) ∈ fixedAreas M := by simp [fixedAreas]
@@ -205,18 +214,18 @@ theorem env_supp [Host] {code ro : Program} {k0 k1 : Nat} {a : CallArgs} (hok : 
       (ConLecheX86.Prove.F9.IfaceWhole.EnvCellsR (Wof a) (envEntryM (mapOf a) (Wof a))) := by
   unfold ConLecheX86.Prove.F9.IfaceWhole.EnvCellsR
   dsimp only [envEntryM]
-  refine supp_sepConj (sw64 hB hS 1248 (by omega) (by omega) (by omega) _) <|
-    supp_sepConj (sw64 hB hS 1264 (by omega) (by omega) (by omega) _) <|
-    supp_sepConj (sw64 hB hS 536 (by omega) (by omega) (by omega) _) <|
-    supp_sepConj (sw64 hB hS 544 (by omega) (by omega) (by omega) _) <|
-    supp_sepConj (sw64 hB hS 1392 (by omega) (by omega) (by omega) _) <|
-    supp_sepConj (sw64 hB hS 1400 (by omega) (by omega) (by omega) _) <|
-    supp_sepConj (sw64 hB hS 1448 (by omega) (by omega) (by omega) _) <|
+  refine supp_sepConj (sw64 hB hS 1248 (by lia) (by lia) (by lia) _) <|
+    supp_sepConj (sw64 hB hS 1264 (by lia) (by lia) (by lia) _) <|
+    supp_sepConj (sw64 hB hS 536 (by lia) (by lia) (by lia) _) <|
+    supp_sepConj (sw64 hB hS 544 (by lia) (by lia) (by lia) _) <|
+    supp_sepConj (sw64 hB hS 1392 (by lia) (by lia) (by lia) _) <|
+    supp_sepConj (sw64 hB hS 1400 (by lia) (by lia) (by lia) _) <|
+    supp_sepConj (sw64 hB hS 1448 (by lia) (by lia) (by lia) _) <|
     supp_sepConj (area_words64 hok hB hS _ _ (mem_env _) _ ?_) <|
     supp_sepConj (area_words64 hok hB hS _ _ (mem_ovl _) _ ?_) <|
     supp_sepConj (area_words64 hok hB hS _ _ (mem_ovlmap _) _ ?_) (area_words64 hok hB hS _ _ (mem_ovlrec _) _ ?_)
   all_goals simp only [List.length_replicate]
-  all_goals omega
+  all_goals lia
 
 /-- ENV's cells at the entry image, at the map the call is read at. -/
 theorem env_supp_at [Host] {code ro : Program} {k0 k1 : Nat} {a : CallArgs} (hok : ElOK a) (hB : BootOK a)
@@ -346,50 +355,51 @@ theorem tbl_supp [Host] {code ro : Program} {k0 k1 : Nat} {a : CallArgs} (hok : 
     pow_mono hlg
   have hsplit : ∀ x b d : BitVec 64, x - b = (x - (b + d)) + d := by
     intro x b d
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   unfold ConLecheX86.F2.Prove.Kept.MemoTable.tblAll ConLecheX86.F2.Prove.Kept.MemoTable.tblCells
     ConLecheX86.F2.Prove.Kept.MemoTable.tbl1Cells ConLecheX86.F2.Prove.Kept.MemoTable.tbl2Cells ConLecheX86.F2.Prove.Kept.MemoTable.tbl3Cells ConLecheX86.F2.Prove.Kept.MemoTable.tagCells ConLecheX86.F2.Prove.Kept.MemoTable.tblRest
     ConLecheX86.F2.Prove.Walk.Wn.NumCells
   dsimp only [ConLecheX86.Hand.KeptTblEntry.tblEntry]
   refine supp_sepConj (supp_sepConj
-      (supp_sepConj (sw64 hB hS 920 (by omega) (by omega) (by omega) _) <|
-        supp_sepConj (sw64 hB hS 3584 (by omega) (by omega) (by omega) _) <|
-        supp_sepConj (sw64 hB hS 3592 (by omega) (by omega) (by omega) _) ?_)
-      (supp_sepConj (supp_sepConj (sw64 hB hS 3600 (by omega) (by omega) (by omega) _) <|
-        supp_sepConj (sw64 hB hS 3608 (by omega) (by omega) (by omega) _) ?_) <|
+      (supp_sepConj (sw64 hB hS 920 (by lia) (by lia) (by lia) _) <|
+        supp_sepConj (sw64 hB hS 3584 (by lia) (by lia) (by lia) _) <|
+        supp_sepConj (sw64 hB hS 3592 (by lia) (by lia) (by lia) _) ?_)
+      (supp_sepConj (supp_sepConj (sw64 hB hS 3600 (by lia) (by lia) (by lia) _) <|
+        supp_sepConj (sw64 hB hS 3608 (by lia) (by lia) (by lia) _) ?_) <|
         supp_sepConj ?_ <|
-        supp_sepConj (supp_sepConj (sw64 hB hS 3616 (by omega) (by omega) (by omega) _) <|
-          supp_sepConj (sw64 hB hS 3624 (by omega) (by omega) (by omega) _) <|
+        supp_sepConj (supp_sepConj (sw64 hB hS 3616 (by lia) (by lia) (by lia) _) <|
+          supp_sepConj (sw64 hB hS 3624 (by lia) (by lia) (by lia) _) <|
           supp_sepConj (supp_memRegion _ _ fun x b hx => hFR x b ?_) (supp_memRegion _ _ fun x b hx => hFR x b ?_)) <|
-        supp_sepConj (sw32 hB hS 3640 (by omega) (by omega) (by omega) _) <|
-        supp_sepConj (sw32 hB hS 3644 (by omega) (by omega) (by omega) _) <|
-        supp_sepConj (sw64 hB hS 3648 (by omega) (by omega) (by omega) _) ?_))
-    (supp_sepConj (sw64 hB hS 640 (by omega) (by omega) (by omega) _)
+        supp_sepConj (sw32 hB hS 3640 (by lia) (by lia) (by lia) _) <|
+        supp_sepConj (sw32 hB hS 3644 (by lia) (by lia) (by lia) _) <|
+        supp_sepConj (sw64 hB hS 3648 (by lia) (by lia) (by lia) _) ?_))
+    (supp_sepConj (sw64 hB hS 640 (by lia) (by lia) (by lia) _)
       (ConLecheX86.Hand.Kept.FrSupp.frCells_supp_entry (Wof a) _ _ _ _ _ hFR
-        (sw_rgKw hB hS 3632 8 (by omega) (by omega) (by omega)) hWSC hLLQ
-        (sw_rgKw hB hS 1576 8 (by omega) (by omega) (by omega))
-        (sw_rgKw hB hS 1584 8 (by omega) (by omega) (by omega)) hPWM
-        (sw_rgKw hB hS 680 8 (by omega) (by omega) (by omega))
-        (sw_rgKw hB hS 688 8 (by omega) (by omega) (by omega))
+        (sw_rgKw hB hS 3632 8 (by lia) (by lia) (by lia)) hWSC hLLQ
+        (sw_rgKw hB hS 1576 8 (by lia) (by lia) (by lia))
+        (sw_rgKw hB hS 1584 8 (by lia) (by lia) (by lia)) hPWM
+        (sw_rgKw hB hS 680 8 (by lia) (by lia) (by lia))
+        (sw_rgKw hB hS 688 8 (by lia) (by lia) (by lia))
         (fun x b hx => hXSA x b (by rw [hxsz] at hx; exact hx)) hXC hXM
         (fun o ho => by
-          have ho' : 3744 ≤ o ∧ o ≤ 3848 := by simp only [ConLecheX86.Hand.Kept.HmW.offs, List.mem_cons, List.not_mem_nil, or_false] at ho; omega
-          exact sw_rgKw hB hS o 8 (by omega) (by omega) (by omega))
-        (sw_rgKw hB hS 3672 8 (by omega) (by omega) (by omega))
-        (sw_rgKw hB hS 3680 8 (by omega) (by omega) (by omega))
-        (sw_rgKw hB hS 3656 8 (by omega) (by omega) (by omega))
-        (sw_rgKw hB hS 3664 8 (by omega) (by omega) (by omega))
-        (sw_rgKw hB hS 3712 8 (by omega) (by omega) (by omega)) hPLC
-        (sw_rgKw hB hS 3688 8 (by omega) (by omega) (by omega)) hASK hRKT hHOT
-        (sw_rgKw hB hS 3856 8 (by omega) (by omega) (by omega)) (sw_rgKw hB hS 3864 8 (by omega) (by omega) (by omega)) hHOM hLAT))
+          have ho' : 3744 ≤ o ∧ o ≤ 3848 := by simp only [ConLecheX86.Hand.Kept.HmW.offs, List.mem_cons, List.not_mem_nil, or_false] at ho; lia
+          exact sw_rgKw hB hS o 8 (by lia) (by lia) (by lia))
+        (sw_rgKw hB hS 3672 8 (by lia) (by lia) (by lia))
+        (sw_rgKw hB hS 3680 8 (by lia) (by lia) (by lia))
+        (sw_rgKw hB hS 3656 8 (by lia) (by lia) (by lia))
+        (sw_rgKw hB hS 3664 8 (by lia) (by lia) (by lia))
+        (sw_rgKw hB hS 3712 8 (by lia) (by lia) (by lia)) hPLC
+        (sw_rgKw hB hS 3688 8 (by lia) (by lia) (by lia)) hASK hRKT hHOT
+        (sw_rgKw hB hS 3856 8 (by lia) (by lia) (by lia)) (sw_rgKw hB hS 3864 8 (by lia) (by lia) (by lia)) hHOM hLAT
+        (sw_rgKw hB hS 3888 4 (by lia) (by lia) (by lia))))
   ·
-    refine supp_words64 _ _ (by rw [List.length_replicate]; omega) fun x b hx => hIN x b ?_
+    refine supp_words64 _ _ (by rw [List.length_replicate]; lia) fun x b hx => hIN x b ?_
     rw [List.length_replicate] at hx
     change (x - (Wof a + BitVec.ofNat 64 (mapOf a).inst)).toNat <
       8 * 2 ^ ConLecheX86.Hand.Prove.F0.MemoLayout.lgInstM (mapOf a) inl at hx
-    omega
+    lia
   ·
-    refine supp_words64 _ _ (by rw [List.length_replicate]; omega) fun x b hx => hIN x b ?_
+    refine supp_words64 _ _ (by rw [List.length_replicate]; lia) fun x b hx => hIN x b ?_
     rw [List.length_replicate] at hx
     change (x - (Wof a + BitVec.ofNat 64 (mapOf a).inst +
         BitVec.ofNat 64 (2 ^ ConLecheX86.Hand.Prove.F0.MemoLayout.lgInstM (mapOf a) inl * 8))).toNat <
@@ -397,35 +407,35 @@ theorem tbl_supp [Host] {code ro : Program} {k0 k1 : Nat} {a : CallArgs} (hok : 
     have hd : (BitVec.ofNat 64 (2 ^ ConLecheX86.Hand.Prove.F0.MemoLayout.lgInstM (mapOf a) inl * 8)).toNat =
         2 ^ ConLecheX86.Hand.Prove.F0.MemoLayout.lgInstM (mapOf a) inl * 8 := by
       rw [BitVec.toNat_ofNat]
-      exact Nat.mod_eq_of_lt (by omega)
+      exact Nat.mod_eq_of_lt (by lia)
     rw [hsplit x (Wof a + BitVec.ofNat 64 (mapOf a).inst)
       (BitVec.ofNat 64 (2 ^ ConLecheX86.Hand.Prove.F0.MemoLayout.lgInstM (mapOf a) inl * 8)),
-      BitVec.toNat_add, hd, Nat.mod_eq_of_lt (by omega)]
-    omega
+      BitVec.toNat_add, hd, Nat.mod_eq_of_lt (by lia)]
+    lia
   ·
-    refine supp_words64 _ _ (by rw [List.length_replicate, ConLecheX86.F2.Prove.Kept.MemoTable.LONG_WORDS_eq]; omega)
+    refine supp_words64 _ _ (by rw [List.length_replicate, ConLecheX86.F2.Prove.Kept.MemoTable.LONG_WORDS_eq]; lia)
       fun x b hx => hLOW x b ?_
     rw [List.length_replicate, ConLecheX86.F2.Prove.Kept.MemoTable.LONG_WORDS_eq] at hx
     change (x - (Wof a + BitVec.ofNat 64 2490368)).toNat < 8 * 18432 at hx
-    omega
+    lia
   ·
     rw [hsplit x (Wof a + BitVec.ofNat 64 276824064) 4096#64, BitVec.toNat_add,
       show Wof a + BitVec.ofNat 64 276824064 + 4096#64 = Wof a + 276828160#64 by rw [BitVec.add_assoc]; rfl]
     simp only [BitVec.toNat_ofNat, Nat.reducePow, Nat.reduceMod]
-    omega
+    lia
   ·
     rw [hsplit x (Wof a + BitVec.ofNat 64 276824064) 528384#64, BitVec.toNat_add,
       show Wof a + BitVec.ofNat 64 276824064 + 528384#64 = Wof a + 277352448#64 by rw [BitVec.add_assoc]; rfl]
     simp only [BitVec.toNat_ofNat, Nat.reducePow, Nat.reduceMod]
-    omega
+    lia
   ·
     have hl : (ConLecheX86.F2.Prove.Walk.Wn.numEntry).1.wn.length = 262144 := List.length_replicate
-    refine supp_words64 _ _ (by rw [hl]; omega) fun x b hx => hFR x b ?_
+    refine supp_words64 _ _ (by rw [hl]; lia) fun x b hx => hFR x b ?_
     rw [hl] at hx
     rw [hsplit x (Wof a + BitVec.ofNat 64 276824064) 2097152#64, BitVec.toNat_add,
       show Wof a + BitVec.ofNat 64 276824064 + 2097152#64 = Wof a + ConLecheX86.F2.Prove.Walk.Wn.oWn by rw [BitVec.add_assoc]; rfl]
     simp only [BitVec.toNat_ofNat, Nat.reducePow, Nat.reduceMod]
-    omega
+    lia
 
 /-- **The kept tables' cells at the entry image, at the call's map**, for logs within the map's largest ones
 and limb words of the map's count. -/
@@ -434,11 +444,11 @@ theorem kept_supp [XHost] {code ro : Program} {k0 k1 : Nat} {a : CallArgs} (hok 
     (lsp : List (BitVec 64))
     (hx : lgx ≤ (mapOf a).xmapMaxLog) (hp : lgp ≤ (mapOf a).pairMaxLog) (hs : lgs ≤ (mapOf a).sideMaxLog)
     (h1 : lg1 ≤ (mapOf a).t1mMaxLog) (h2 : lg2 ≤ (mapOf a).t2mMaxLog)
-    (hlsp : lsp.length = (mapOf a).cLimb / 8) :
+    (hlsp : lsp.length = (mapOf a).cLimb / 8) (mk : BitVec 64) :
     Supp (RgKw code ro k0 k1 a)
       (ConLecheX86.F2.Prove.View.WholeM.keptCellsW (mapOf a) (Wof a) B
         (keptEntry (mapOf a) (Wof a) lgx lgp lgs lg1 lg2 bt bf lsp (lZ (mapOf a) a) (liZ (mapOf a) a)
-          (ConLecheX86.Hand.KeptTblEntry.tblEntry (mapOf a) (Wof a) inl))) := by
+          (ConLecheX86.Hand.KeptTblEntry.tblEntry (mapOf a) (Wof a) inl) mk)) := by
   unfold ConLecheX86.F2.Prove.View.WholeM.keptCellsW
   dsimp only [keptEntry, lZ, liZ, ConLecheX86.F2.Prove.View.t1Entry, ConLecheX86.F2.Prove.View.sideEntry, ConLecheX86.F2.Prove.View.KeptW.lbvI,
     ConLecheX86.F2.Prove.View.irTailW]
@@ -448,74 +458,84 @@ theorem kept_supp [XHost] {code ro : Program} {k0 k1 : Nat} {a : CallArgs} (hok 
     (supp_sepConj ?_ (supp_sepConj ?_ ?_))))))))))))))))))
   ·
     unfold ConLecheX86.Prove.Kept.XCells
-    refine supp_sepConj (sw64 hB hS 552 (by omega) (by omega) (by omega) _) <|
-      supp_sepConj (sw64 hB hS 560 (by omega) (by omega) (by omega) _) <|
-      supp_sepConj (sw64 hB hS 568 (by omega) (by omega) (by omega) _) <|
-      supp_sepConj (sw64 hB hS 576 (by omega) (by omega) (by omega) _) <|
-      supp_sepConj (sw64 hB hS 584 (by omega) (by omega) (by omega) _) <|
-      supp_sepConj (sw64 hB hS 880 (by omega) (by omega) (by omega) _) <|
-      supp_sepConj (sw64 hB hS 888 (by omega) (by omega) (by omega) _) <|
-      supp_sepConj (sw64 hB hS 2152 (by omega) (by omega) (by omega) _) <|
-      supp_sepConj (area_words64 hok hB hS _ _ (mem_xmap _) _ ?_) (area_words64 hok hB hS _ _ (mem_xrec _) _ ?_)
+    refine supp_sepConj (sw64 hB hS 552 (by lia) (by lia) (by lia) _) <|
+      supp_sepConj (sw64 hB hS 560 (by lia) (by lia) (by lia) _) <|
+      supp_sepConj (sw64 hB hS 568 (by lia) (by lia) (by lia) _) <|
+      supp_sepConj (sw64 hB hS 576 (by lia) (by lia) (by lia) _) <|
+      supp_sepConj (sw64 hB hS 584 (by lia) (by lia) (by lia) _) <|
+      supp_sepConj (sw64 hB hS 880 (by lia) (by lia) (by lia) _) <|
+      supp_sepConj (sw64 hB hS 888 (by lia) (by lia) (by lia) _) <|
+      supp_sepConj (sw64 hB hS 2152 (by lia) (by lia) (by lia) _) <|
+      supp_sepConj (area_words64 hok hB hS _ _ (mem_xmap _) _ ?_) (supp_sepConj (area_words64 hok hB hS _ _ (mem_xrec _) _ ?_)
+        (ConLecheX86.Hand.Kept.FrSupp.x2Held_supp _ _ _ _ (sw_rgKw hB hS 3872 24 (by lia) (by lia) (by lia))
+          (ConLecheX86.F2.Compose.PinsM.Areas.area_rgKw (code := code) (ro := ro) (k0 := k0) (k1 := k1) hok hB hS (mapOf a).x2
+            ConLecheX86.Hand.Prove.F0.X2Layout.C_X2_BYTES (by
+              rcases mapOf_is hok with ⟨hf, -⟩ | ⟨hs, -, -⟩
+              · rw [hf]; show 4096 ≤ ConLecheX86.Hand.Prove.F0.X2Layout.W_X2_FULL; decide
+              · rw [hs]; show 4096 ≤ ConLecheX86.Hand.Prove.F0.X2Layout.W_X2_SM; decide)
+            (by simp only [areas, fixedAreas, List.mem_append, List.mem_cons, true_or, or_true]))))
     · simp only [List.length_replicate]
       have := pow_mono hx
-      omega
+      lia
     · simp only [List.length_replicate, XR_SHIFT]
-      omega
+      lia
   ·
     unfold ConLecheX86.Prove.Kept.PairCells
-    refine supp_sepConj (sw64 hB hS 600 (by omega) (by omega) (by omega) _) <|
-      supp_sepConj (sw64 hB hS 896 (by omega) (by omega) (by omega) _) <|
-      supp_sepConj (area_words64 hok hB hS _ _ (mem_pair _) _ ?_) (sw64 hB hS 592 (by omega) (by omega) (by omega) _)
+    refine supp_sepConj (sw64 hB hS 600 (by lia) (by lia) (by lia) _) <|
+      supp_sepConj (sw64 hB hS 896 (by lia) (by lia) (by lia) _) <|
+      supp_sepConj (area_words64 hok hB hS _ _ (mem_pair _) _ ?_) (sw64 hB hS 592 (by lia) (by lia) (by lia) _)
     simp only [List.length_replicate]
     have := pow_mono hp
-    omega
+    lia
   ·
     unfold ConLecheX86.Prove.Kept.LGCells ConLecheX86.Prove.Kept.LCells
-    refine supp_sepConj (supp_sepConj (sw64 hB hS 664 (by omega) (by omega) (by omega) _) <|
-      supp_sepConj (sw64 hB hS 1480 (by omega) (by omega) (by omega) _) <|
-      supp_sepConj (area_words64 hok hB hS _ _ (mem_lmemo _) _ ?_) (sw64 hB hS 656 (by omega) (by omega) (by omega) _))
-      (sw32 hB hS 528 (by omega) (by omega) (by omega) _)
+    refine supp_sepConj (supp_sepConj (sw64 hB hS 664 (by lia) (by lia) (by lia) _) <|
+      supp_sepConj (sw64 hB hS 1480 (by lia) (by lia) (by lia) _) <|
+      supp_sepConj (area_words64 hok hB hS _ _ (mem_lmemo _) _ ?_) (sw64 hB hS 656 (by lia) (by lia) (by lia) _))
+      (sw32 hB hS 528 (by lia) (by lia) (by lia) _)
     simp only [List.length_replicate]
     have := pow_mono (lgLocal_le a.b.size)
-    omega
+    lia
   ·
-    exact sw64 hB hS 704 (by omega) (by omega) (by omega) _
-  ·
-    unfold ConLecheX86.Prove.Kept.DCells
-    refine supp_sepConj (sw64 hB hS 904 (by omega) (by omega) (by omega) _) <|
-      supp_sepConj (sw64 hB hS 608 (by omega) (by omega) (by omega) _) <|
-      supp_sepConj (sw64 hB hS 616 (by omega) (by omega) (by omega) _) (area_words64 hok hB hS _ _ (mem_rulet _) _ ?_)
-    simp only [List.length_replicate]
-    have := pow_mono hs
-    omega
+    exact sw64 hB hS 704 (by lia) (by lia) (by lia) _
   ·
     unfold ConLecheX86.Prove.Kept.DCells
-    refine supp_sepConj (sw64 hB hS 912 (by omega) (by omega) (by omega) _) <|
-      supp_sepConj (sw64 hB hS 624 (by omega) (by omega) (by omega) _) <|
-      supp_sepConj (sw64 hB hS 632 (by omega) (by omega) (by omega) _) (area_words64 hok hB hS _ _ (mem_leqv _) _ ?_)
+    refine supp_sepConj (sw64 hB hS 904 (by lia) (by lia) (by lia) _) <|
+      supp_sepConj (sw64 hB hS 608 (by lia) (by lia) (by lia) _) <|
+      supp_sepConj (sw64 hB hS 616 (by lia) (by lia) (by lia) _) <|
+      supp_sepConj (area_words64 hok hB hS _ _ (mem_rulet _) _ ?_)
+        (spare_words64 hok hB hS _ (by rw [List.length_replicate, ConLecheX86.Prove.Kept.SPARE_WORDS_eq]; decide))
     simp only [List.length_replicate]
     have := pow_mono hs
-    omega
-  · exact sw64 hB hS 928 (by omega) (by omega) (by omega) _
-  · exact sw32 hB hS 532 (by omega) (by omega) (by omega) _
+    lia
+  ·
+    unfold ConLecheX86.Prove.Kept.DCells
+    refine supp_sepConj (sw64 hB hS 912 (by lia) (by lia) (by lia) _) <|
+      supp_sepConj (sw64 hB hS 624 (by lia) (by lia) (by lia) _) <|
+      supp_sepConj (sw64 hB hS 632 (by lia) (by lia) (by lia) _) <|
+      supp_sepConj (area_words64 hok hB hS _ _ (mem_leqv _) _ ?_) (spare_words64 hok hB hS [] (by decide))
+    simp only [List.length_replicate]
+    have := pow_mono hs
+    lia
+  · exact sw64 hB hS 928 (by lia) (by lia) (by lia) _
+  · exact sw32 hB hS 532 (by lia) (by lia) (by lia) _
   ·
     refine area_words64 hok hB hS _ _ (mem_walk _) _ ?_
     simp only [List.length_replicate] <;> decide
-  · exact sw64 hB hS 448 (by omega) (by omega) (by omega) _
-  · exact sw64 hB hS 456 (by omega) (by omega) (by omega) _
-  · exact sw32 hB hS 464 (by omega) (by omega) (by omega) _
-  · exact sw64 hB hS 472 (by omega) (by omega) (by omega) _
-  · exact sw64 hB hS 480 (by omega) (by omega) (by omega) _
+  · exact sw64 hB hS 448 (by lia) (by lia) (by lia) _
+  · exact sw64 hB hS 456 (by lia) (by lia) (by lia) _
+  · exact sw32 hB hS 464 (by lia) (by lia) (by lia) _
+  · exact sw64 hB hS 472 (by lia) (by lia) (by lia) _
+  · exact sw64 hB hS 480 (by lia) (by lia) (by lia) _
   ·
     unfold ConLecheX86.Prove.Nat.Node.LimbCells
-    refine supp_sepConj (sw64 hB hS 712 (by omega) (by omega) (by omega) _) <|
-      supp_sepConj (sw64 hB hS 720 (by omega) (by omega) (by omega) _) (area_words64 hok hB hS _ _ (mem_limb _) _ ?_)
-    omega
+    refine supp_sepConj (sw64 hB hS 712 (by lia) (by lia) (by lia) _) <|
+      supp_sepConj (sw64 hB hS 720 (by lia) (by lia) (by lia) _) (area_words64 hok hB hS _ _ (mem_limb _) _ ?_)
+    lia
   ·
     unfold ConLecheX86.Prove.Nat.Node.BoolCells
-    exact supp_sepConj (sw64 hB hS 728 (by omega) (by omega) (by omega) _)
-      (sw64 hB hS 736 (by omega) (by omega) (by omega) _)
+    exact supp_sepConj (sw64 hB hS 728 (by lia) (by lia) (by lia) _)
+      (sw64 hB hS 736 (by lia) (by lia) (by lia) _)
   ·
     unfold ConLecheX86.Prove.F5.Read.LbvImg.cells
     refine supp_sepConj (sw64 hB hS ConLecheX86.Prove.F5.Read.sLbvBase (by decide) (by decide) (by decide) _)
@@ -523,27 +543,27 @@ theorem kept_supp [XHost] {code ro : Program} {k0 k1 : Nat} {a : CallArgs} (hok 
     simp only [List.length_replicate] <;> decide
   ·
     unfold ConLecheX86.Prove.Store.T1MCells ConLecheX86.Prove.Store.SideCells
-    refine supp_sepConj (supp_sepConj (sw64 hB hS 1536 (by omega) (by omega) (by omega) _) <|
-      supp_sepConj (sw64 hB hS 1544 (by omega) (by omega) (by omega) _) <|
-      supp_sepConj (sw64 hB hS 1552 (by omega) (by omega) (by omega) _) <|
-      supp_sepConj (sw64 hB hS 1560 (by omega) (by omega) (by omega) _) <|
-      supp_sepConj (sw64 hB hS 1568 (by omega) (by omega) (by omega) _) (area_words64 hok hB hS _ _ (mem_t1m _) _ ?_))
+    refine supp_sepConj (supp_sepConj (sw64 hB hS 1536 (by lia) (by lia) (by lia) _) <|
+      supp_sepConj (sw64 hB hS 1544 (by lia) (by lia) (by lia) _) <|
+      supp_sepConj (sw64 hB hS 1552 (by lia) (by lia) (by lia) _) <|
+      supp_sepConj (sw64 hB hS 1560 (by lia) (by lia) (by lia) _) <|
+      supp_sepConj (sw64 hB hS 1568 (by lia) (by lia) (by lia) _) (area_words64 hok hB hS _ _ (mem_t1m _) _ ?_))
       (area_words32 hok hB hS _ _ (mem_t1b _) _ (by rw [List.length_replicate]; decide))
     simp only [List.length_replicate, XM_SLOT_BYTES]
     have := pow_mono h1
-    omega
+    lia
   ·
     unfold ConLecheX86.Prove.Store.T2MCells ConLecheX86.Prove.Store.SideCells
-    refine supp_sepConj (sw64 hB hS 1496 (by omega) (by omega) (by omega) _) <|
-      supp_sepConj (sw64 hB hS 1504 (by omega) (by omega) (by omega) _) <|
-      supp_sepConj (sw64 hB hS 1512 (by omega) (by omega) (by omega) _) <|
-      supp_sepConj (sw64 hB hS 1520 (by omega) (by omega) (by omega) _) <|
-      supp_sepConj (sw64 hB hS 1528 (by omega) (by omega) (by omega) _) (area_words64 hok hB hS _ _ (mem_t2m _) _ ?_)
+    refine supp_sepConj (sw64 hB hS 1496 (by lia) (by lia) (by lia) _) <|
+      supp_sepConj (sw64 hB hS 1504 (by lia) (by lia) (by lia) _) <|
+      supp_sepConj (sw64 hB hS 1512 (by lia) (by lia) (by lia) _) <|
+      supp_sepConj (sw64 hB hS 1520 (by lia) (by lia) (by lia) _) <|
+      supp_sepConj (sw64 hB hS 1528 (by lia) (by lia) (by lia) _) (area_words64 hok hB hS _ _ (mem_t2m _) _ ?_)
     simp only [List.length_replicate, XM_SLOT_BYTES]
     have := pow_mono h2
-    omega
+    lia
   ·
-    exact supp_sepConj (sw64 hB hS 3840 (by omega) (by omega) (by omega) _) (tbl_supp hok hB hS inl)
+    exact supp_sepConj (sw64 hB hS 3840 (by lia) (by lia) (by lia) _) (tbl_supp hok hB hS inl)
 
 /-- The kept tables' cells at the entry image, at the map the call is read at and its entry logs. -/
 theorem kept_supp_at [XHost] {code ro : Program} {k0 k1 : Nat} {a : CallArgs} (hok : ElOK a) (hB : BootOK a)
@@ -558,13 +578,14 @@ theorem kept_supp_at [XHost] {code ro : Program} {k0 k1 : Nat} {a : CallArgs} (h
           (ConLecheX86.F2.Prove.F0.LayoutM.lgT1M (ConLecheX86.F2.Compose.ValueM.mapAtOf a).M inl)
           (ConLecheX86.F2.Prove.F0.LayoutM.lgT2M (ConLecheX86.F2.Compose.ValueM.mapAtOf a).M inl) bt bf lsp
           (lZ (ConLecheX86.F2.Compose.ValueM.mapAtOf a).M a) (liZ (ConLecheX86.F2.Compose.ValueM.mapAtOf a).M a)
-          (ConLecheX86.Hand.KeptTblEntry.tblEntry (ConLecheX86.F2.Compose.ValueM.mapAtOf a).M (Wof a) inl))) := by
+          (ConLecheX86.Hand.KeptTblEntry.tblEntry (ConLecheX86.F2.Compose.ValueM.mapAtOf a).M (Wof a) inl)
+          (ConLecheX86.Hand.Prove.F0.X2Words.xmapWordM (ConLecheX86.F2.Compose.ValueM.mapAtOf a).M inl))) := by
   rw [ConLecheX86.F2.Compose.ValueM.mapAtOf_M hok]
   have hL := logsOK_mapOf hok
   exact kept_supp hok hB hS B inl _ _ _ _ _ bt bf lsp
     (ConLecheX86.F2.Prove.F0.LayoutMap.initAt_xLog_le hL st inl)
     (ConLecheX86.F2.Prove.F0.LayoutMap.initAt_pairLog_le hL st inl)
-    (ConLecheX86.F2.Prove.F0.LayoutMap.initAt_sideLog_le hL st inl) (lgT1M_le _ _) (lgT2M_le _ _) hlsp
+    (ConLecheX86.F2.Prove.F0.LayoutMap.initAt_sideLog_le hL st inl) (lgT1M_le _ _) (lgT2M_le _ _) hlsp _
 
 /-! ## 6. The two parts in `hsupp`'s binder form, and the fit into `supp_VW` -/
 

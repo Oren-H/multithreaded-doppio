@@ -26,7 +26,7 @@ theorem nodes_empty (cap : Nat) (h : Handle) : (Store.empty2 cap).nodes[h]? = no
 /-- An empty hot table stands for the empty store (second form). -/
 theorem hot0_ok (keyOf : Node → Option (BitVec 64)) (cap : Nat) (base : BitVec 64) (lg : Nat)
     (h2 : 2 ≤ lg) (h56 : lg ≤ 56) {near : Nat} : HotOK keyOf (Store.empty2 cap) (hot0 base lg near) where
-  lg_pos := show 1 ≤ lg by omega
+  lg_pos := show 1 ≤ lg by lia
   lg_le := h56
   len := by simp only [hot0, HotImg.n, List.length_replicate]
   count := (hot0_occ base lg).symm
@@ -50,7 +50,7 @@ theorem genE_occ (base : BitVec 64) (lg f : Nat) :
 theorem genE_ok (cap : Nat) (base : BitVec 64) (lg : Nat) (h2 : 2 ≤ lg) (h31 : lg ≤ 31) (h3 : 3 ≤ lg)
     (hal : base.toNat % 8 = 0) (hw : base.toNat + 8 * 2 ^ lg ≤ 2 ^ 64) (f : Nat) (hf3 : 3 ≤ f) (hf : f ≤ lg) :
     GenOKx (Store.empty2 cap) ⟨base, lg, 0, hotLimit lg, List.replicate (2 ^ lg) 0, f⟩ where
-  lg_pos := show 1 ≤ lg by omega
+  lg_pos := show 1 ≤ lg by lia
   lg_le31 := h31
   len := by simp only [GenImg.n, List.length_replicate]
   count := (genE_occ base lg f).symm

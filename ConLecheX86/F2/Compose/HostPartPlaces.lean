@@ -44,14 +44,14 @@ theorem two_not {a : CallArgs} (hS : ConLecheX86.Check.SliceOk a.work a.wlen) {o
   have hw : Lof a ≤ 2 ^ 64 := by
     have hS' : a.work.toNat + a.wlen ≤ 2 ^ 64 := hS
     show a.wlen - (padOf a.work).toNat ≤ 2 ^ 64
-    omega
+    lia
   generalize Wof a = w at e
   rw [BitVec.add_assoc] at e
   have e2 := congrArg BitVec.toNat (BitVec.add_right_inj w |>.mp e)
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at e2
   unfold Two at hd
   dsimp only at hd
-  omega
+  lia
 
 /-- **A part that holds every byte beside the five blocks holds the blocks that no cell holds.** -/
 theorem freeQ_placed {a : CallArgs} {Q : Nat → Prop} (hok : ElOK a) (hS : ConLecheX86.Check.SliceOk a.work a.wlen) {db bb ob : BitVec 64} {ndw nbw nos nus nhs : Nat} (hp : Placed a db ndw bb nbw ob nos nus nhs)
@@ -67,7 +67,7 @@ theorem freeQ_placed {a : CallArgs} {Q : Nat → Prop} (hok : ElOK a) (hS : ConL
   have i4 := ins ((mapOf a).arena, 2 ^ EL_UNIT_SHIFT * (mapOf a).arenaLimit) (by simp only [ConLecheX86.F2.Prove.F0.LayoutMap.areas, ConLecheX86.F2.Prove.F0.LayoutMap.topAreas, List.mem_append, List.mem_cons, true_or, or_true])
   have i5 : 8192 + 2482176 ≤ Lof a := Nat.le_trans (by decide) (show W_SMALL_MIN ≤ Lof a from hok)
   have hx := hQ (Wof a + BitVec.ofNat 64 (r.1 + j)) (hp.db ▸ two_not hS h1 h0 i1 hp.dlen hj) (hp.bb ▸ two_not hS h2 h0 i2 hp.blen hj) (two_not hS h4 h0 i4 hp.ulen hj)
-    (two_not hS h5 h0 i5 (by have := hp.hlen; omega) hj) (hp.ob ▸ two_not hS h3 h0 i3 hp.olen hj)
+    (two_not hS h5 h0 i5 (by have := hp.hlen; lia) hj) (hp.ob ▸ two_not hS h3 h0 i3 hp.olen hj)
   rwa [toNat_add_ofNat] at hx
 
 end ConLecheX86.F2.Compose.HostT2

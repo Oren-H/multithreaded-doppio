@@ -22,13 +22,13 @@ theorem fuel_sub1 {φ : Nat} (h1 : 1 ≤ φ) (h2 : φ < 2 ^ 64) :
     BitVec.ofNat 64 φ - 1#64 = BitVec.ofNat 64 (φ - 1) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem low32_eq0 {v : BitVec 64} {r : Nat} (h : v.toNat = r) (hr : r < 2 ^ 32)
     (h0 : BitVec.setWidth 32 v = 0#32) : r = 0 := by
   have := congrArg BitVec.toNat h0
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 theorem low32_ne0 {v : BitVec 64} (h : v.toNat = 0) (h0 : (BitVec.setWidth 32 v == 0#32) = false) : False := by
   have hv : v = 0#64 := BitVec.eq_of_toNat_eq (by simpa using h)
@@ -130,9 +130,9 @@ def FrameS3 (ra : Int64) (t : MachineData) (b : BitVec 64) : SepProp :=
 omit [XHost] in
 theorem frame_rel3 {ra : Int64} {t : MachineData} {b : BitVec 64} (hb : t.regs.rsp.toBitVec = b + 24#64) :
     FrameCells3 ra t = FrameS3 ra t b := by
-  have e1 : b + 24#64 - 8#64 = b + 16#64 := by bv_omega
-  have e2 : b + 24#64 - 16#64 = b + 8#64 := by bv_omega
-  have e3 : b + 24#64 - 24#64 = b := by bv_omega
+  have e1 : b + 24#64 - 8#64 = b + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : b + 24#64 - 16#64 = b + 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : b + 24#64 - 24#64 = b := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   simp only [FrameCells3, FrameS3, hb, e1, e2, e3]
 
 omit [XHost] in
@@ -144,9 +144,9 @@ theorem ret_mem3 {m : DataMem} {b lo ra v1 v2 v3 : BitVec 64} {A B C R : SepProp
       memRegion lo (b.toNat - lo.toNat) ∗ A ∗ B ∗ C ∗ R) :
     m ⊨ memRegion (b + 24#64) 8 ∗ ((A ∗ B ∗ C ∗ memRegion lo ((b + 24#64).toNat - lo.toNat)) ∗ R) := by
   rw [frame3 h24]
-  have e1 : b + 24#64 - 24#64 = b := by bv_omega
-  have e2 : b + 24#64 - 16#64 = b + 8#64 := by bv_omega
-  have e3 : b + 24#64 - 8#64 = b + 16#64 := by bv_omega
+  have e1 : b + 24#64 - 24#64 = b := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : b + 24#64 - 16#64 = b + 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : b + 24#64 - 8#64 = b + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1, e2, e3]
   refine SepProp.Satisfies.mono ?_ hm
   refine SepProp.entails_trans (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pointsTo64_memRegion _ _)

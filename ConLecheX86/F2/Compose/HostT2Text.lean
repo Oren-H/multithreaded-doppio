@@ -37,7 +37,7 @@ theorem acc_part {Q : Nat → Prop} (X1 X2 : XHost) (hX2 : FoldHostQ X2 Q code r
     rw [ConLecheX86.F2.Compose.ValueM.mapAtOf_M hok]; exact (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf_is hok).ok.endB_le
   have z : Wof a + BitVec.ofNat 64 0 = Wof a := by rw [show BitVec.ofNat 64 0 = 0#64 from rfl, BitVec.add_zero]
   refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_⟩, h1'.2⟩
-  · have := rdOK_wof_offQ hX2 (off := 0) (n := (mapAtOf a).M.endB) (by omega)
+  · have := rdOK_wof_offQ hX2 (off := 0) (n := (mapAtOf a).M.endB) (by lia)
     rwa [z] at this
   · have := wrOK_wof_offQ hX2 (off := 0) (n := 4096) (Nat.le_trans (by decide) hL) (hfr (0, 4096) (by simp [freeRanges]))
     rwa [z] at this

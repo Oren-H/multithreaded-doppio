@@ -247,11 +247,15 @@ theorem TblAcc.same {S : BitVec 64} {a b : TblImg} (hs : TblSame a b) (h : TblAc
 /-- The field with another second home of the pairs' table. -/
 def TblImg.setHome (m : TblImg) (h : ConLecheX86.Hand.Kept.FrHome.Img) : TblImg := { m with fr := { m.fr with home := h } }
 
-/-- All the field's cells but the second home's. -/
-def tblNoHome (S : BitVec 64) (m : TblImg) : SepProp :=
+def tblNoLen (S : BitVec 64) (m : TblImg) : SepProp :=
   tblCells S m ∗ ((S + 640#64) ↦₆₄ m.zmask) ∗ ConLecheX86.Hand.Kept.FrLpu.cells S m.fr.lpu ∗ ConLecheX86.Hand.Kept.FrLx.cells S m.fr.lx ∗
     ConLecheX86.Hand.Kept.FrWsc.cells S m.fr.wsc ∗ ConLecheX86.Hand.Kept.FrLlq.cells S m.fr.llq ∗ ConLecheX86.Hand.Kept.FrPwm.cells S m.fr.pwm ∗
     ConLecheX86.Hand.Kept.FrXs.cells S m.fr.xs ∗ ConLecheX86.Hand.Kept.FrCtx.cells S m.fr.ctx ∗ ConLecheX86.Hand.Kept.FrAsk.cells S m.fr.ask ∗ ConLecheX86.Hand.Kept.FrLater.cells S m.fr.later
+
+/-- All the field's cells but the second home's. -/
+def tblNoHome (S : BitVec 64) (m : TblImg) : SepProp := ((S + 3888#64) ↦₃₂ m.fr.len) ∗ tblNoLen S m
+
+def TblImg.setLen (m : TblImg) (w : BitVec 32) : TblImg := { m with fr := { m.fr with len := w } }
 
 omit [XHost] in
 /-- **The second home's cells apart.** -/
@@ -259,8 +263,8 @@ theorem tblAll_home (S : BitVec 64) (m : TblImg) : tblAll S m = ConLecheX86.F2.P
   show tblCells S m ∗ ((S + 640#64) ↦₆₄ m.zmask) ∗ ConLecheX86.Hand.Kept.FrLpu.cells S m.fr.lpu ∗ ConLecheX86.Hand.Kept.FrLx.cells S m.fr.lx ∗
     ConLecheX86.Hand.Kept.FrWsc.cells S m.fr.wsc ∗ ConLecheX86.Hand.Kept.FrLlq.cells S m.fr.llq ∗ ConLecheX86.Hand.Kept.FrPwm.cells S m.fr.pwm ∗
     ConLecheX86.Hand.Kept.FrXs.cells S m.fr.xs ∗ ConLecheX86.Hand.Kept.FrCtx.cells S m.fr.ctx ∗ ConLecheX86.Hand.Kept.FrAsk.cells S m.fr.ask ∗
-    ConLecheX86.F2.Prove.Kept.PairHome.HCells S m.fr.home ∗ ConLecheX86.Hand.Kept.FrLater.cells S m.fr.later = _
-  unfold tblNoHome
+    ConLecheX86.F2.Prove.Kept.PairHome.HCells S m.fr.home ∗ ConLecheX86.Hand.Kept.FrLater.cells S m.fr.later ∗ ((S + 3888#64) ↦₃₂ m.fr.len) = _
+  unfold tblNoHome tblNoLen
   ac_rfl
 
 omit [XHost] in
@@ -278,6 +282,9 @@ theorem MemSame.setLater (m : TblImg) {l : ConLecheX86.Hand.Kept.FrLater.Img} (h
   ⟨TblSame.refl m, (FrSame.refl m.fr).1, (FrSame.refl m.fr).2.1, (FrSame.refl m.fr).2.2.1, (FrSame.refl m.fr).2.2.2.1, (FrSame.refl m.fr).2.2.2.2.1,
     (FrSame.refl m.fr).2.2.2.2.2.1, (FrSame.refl m.fr).2.2.2.2.2.2.1, (FrSame.refl m.fr).2.2.2.2.2.2.2.1, (FrSame.refl m.fr).2.2.2.2.2.2.2.2.1, hl⟩
 
+omit [XHost] in
+theorem MemSame.setLen (m : TblImg) (w : BitVec 32) : MemSame m (m.setLen w) := ⟨TblSame.refl m, FrSame.refl m.fr⟩
+
 /-- A knot call keeps the access facts. -/
 theorem MemAcc.same {S : BitVec 64} {a b : TblImg} (hs : MemSame a b) (h : MemAcc S a) : MemAcc S b :=
   ⟨h.1.same hs.1, FrAcc.same hs.2 h.2⟩
@@ -290,6 +297,9 @@ def KeptTblOK (fe : EnvV) (σ : RState) (m : TblImg) : Prop :=
 omit [XHost] in
 /-- The clause says nothing of the second home. -/
 theorem KeptTblOK.setHome {fe : EnvV} {σ : RState} {m : TblImg} (h : KeptTblOK fe σ m) (x : ConLecheX86.Hand.Kept.FrHome.Img) : KeptTblOK fe σ (m.setHome x) := h
+
+omit [XHost] in
+theorem KeptTblOK.setLen {fe : EnvV} {σ : RState} {m : TblImg} (h : KeptTblOK fe σ m) (w : BitVec 32) : KeptTblOK fe σ (m.setLen w) := h
 
 omit [XHost] in
 theorem KeptTblOK.tbl {fe : EnvV} {σ : RState} {m : TblImg} (h : KeptTblOK fe σ m) : TblOK σ.store m := h.1.1

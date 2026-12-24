@@ -9,6 +9,7 @@ import ConLecheX86.F2.Prove.Head.ProjC
 import ConLecheX86.F2.Prove.Head.CoreC
 import ConLecheX86.Hand.Prove.F7.WcT2
 import ConLecheX86.F2.Prove.Kept.KrFarX
+import ConLecheX86.F2.Prove.F7.AsksK
 
 open Kraken.X64
 
@@ -34,9 +35,9 @@ structure Hyp [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : WcL
     (rpC W K N.nr f).Meets 0 (Kraken.Labels.label! "reduce_proj")
   ir : ∀ f, KnotBelow (KView.withEnv W) K (f + 1) →
     (irC W K N.ni f).Meets 0 (Kraken.Labels.label! "iota_rec")
-  irr : (instRevRangeK (KView.withEnv W) N.nrr).Meets 0 (Kraken.Labels.label! "inst_rev_range_m")
-  irc : (instRevRangeCK (KView.withEnv W) N.nrr).Meets 0 (Kraken.Labels.label! "inst_rev_range_c")
-  i1 : (inst1K (KView.withEnv W) N.n1).Meets 0 (Kraken.Labels.label! "inst1_m")
+  irr : (asksRangeK (KView.withEnv W) N.nrr).Meets 0 (Kraken.Labels.label! "asks_range_m")
+  irc : (asksRangeCK (KView.withEnv W) N.nrr).Meets 0 (Kraken.Labels.label! "asks_range_c")
+  i1 : (asksInst1K (KView.withEnv W) N.n1).Meets 0 (Kraken.Labels.label! "asks_inst1_m")
   sl : ConLecheX86.F2.Prove.F5.Spine.spineLenC2.Meets 0 (Kraken.Labels.label! "spine_len")
   sf : ConLecheX86.F2.Prove.F5.Spine.spineFillC2.Meets 0 (Kraken.Labels.label! "spine_fill")
   ef : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find")

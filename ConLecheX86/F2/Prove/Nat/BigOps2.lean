@@ -41,8 +41,8 @@ theorem r_mul {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^ 6
   have hS : X86WP.WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hsa.1
   xrun hk
   · xcallH (mulA_meets hmul) with (⟨t.regs.r15.toBitVec, (lowUs x pl), i1, s.regs.rsi.toBitVec.toNat, i2,
-      s.regs.rcx.toBitVec.toNat, (outPtr t.regs.r15.toBitVec x pl, outWs x pl), ⟨by omega, by omega⟩⟩ : A2 OutZ)
-    case hd => omega
+      s.regs.rcx.toBitVec.toNat, (outPtr t.regs.r15.toBitVec x pl, outWs x pl), ⟨by lia, by lia⟩⟩ : A2 OutZ)
+    case hd => lia
     case hmem =>
       simp only [mulAC, arenaC, lendC, outQ, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64,
         OpCells]
@@ -54,8 +54,8 @@ theorem r_mul {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^ 6
       simp only [mulAC, arenaC, lendC, pullC, mulMk, natMulC, callEntry, MachineData.noMem, Reg64s.get64,
         Reg64s.set64]
       refine ⟨hp1, ofNat_slice_len hik1, hp2, ofNat_slice_len hik2, hr8, hr9, ?_, ?_, hO53⟩
-      · rw [slice_len hik1]; omega
-      · rw [slice_len hik2]; omega
+      · rw [slice_len hik1]; lia
+      · rw [slice_len hik2]; lia
     case hend => intro _ _ _ h; exact h.elim
     case hacc =>
       simp only [mulAC, arenaC, lendC, pullC, mulMk, natMulC, callEntry, MachineData.noMem, Reg64s.get64,
@@ -77,14 +77,14 @@ theorem r_mul {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^ 6
         obtain ⟨hr, hv, -, hcan⟩ := hres
         rw [hv1, hv2] at hv
         have hcan' := hcan hc1 hc2
-        have hsz := size_le hv (by simp only [List.length_take]; omega)
+        have hsz := size_le hv (by simp only [List.length_take]; lia)
         xcut (.makeL pl (x.n1 * x.n2) o')
         · refine ⟨⟨hsp, hal, h14, h15, rfl, hkept⟩, hargs, hacc, ⟨hW, hG⟩, ⟨?_, ?_, ?_⟩, ?_, hroom, h12, hlo.trans hO, ?_, ?_, ?_⟩
           · rw [hop]; rfl
           · rw [hop]; rfl
           · exact refused_of_size hsz
           · rw [hop]; rfl
-          · omega
+          · lia
           · simpa using hv
           · simpa using hcan'
         · simp only [CutMem, OpCells, frameTop] at hm ⊢
@@ -103,8 +103,8 @@ theorem r_mul {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^ 6
     exact b_exit ConLecheX86.Prove.Exit.GiveUp.decline h14 h15 hdf hkept hm
       (by repeat (first | exact Make.any_base | refine Make.any_step ?_))
   · xcallH (mulA_meets hmul) with (⟨t.regs.r15.toBitVec, (lowUs x pl), i1, s.regs.rsi.toBitVec.toNat, i2,
-      s.regs.rcx.toBitVec.toNat, (outPtr t.regs.r15.toBitVec x pl, outWs x pl), ⟨by omega, by omega⟩⟩ : A2 OutZ)
-    case hd => omega
+      s.regs.rcx.toBitVec.toNat, (outPtr t.regs.r15.toBitVec x pl, outWs x pl), ⟨by lia, by lia⟩⟩ : A2 OutZ)
+    case hd => lia
     case hmem =>
       simp only [mulAC, arenaC, lendC, outQ, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64,
         OpCells]
@@ -116,8 +116,8 @@ theorem r_mul {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^ 6
       simp only [mulAC, arenaC, lendC, pullC, mulMk, natMulC, callEntry, MachineData.noMem, Reg64s.get64,
         Reg64s.set64]
       refine ⟨hp1, ofNat_slice_len hik1, hp2, ofNat_slice_len hik2, hr8, hr9, ?_, ?_, hO53⟩
-      · rw [slice_len hik1]; omega
-      · rw [slice_len hik2]; omega
+      · rw [slice_len hik1]; lia
+      · rw [slice_len hik2]; lia
     case hend => intro _ _ _ h; exact h.elim
     case hacc =>
       simp only [mulAC, arenaC, lendC, pullC, mulMk, natMulC, callEntry, MachineData.noMem, Reg64s.get64,
@@ -139,14 +139,14 @@ theorem r_mul {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^ 6
         obtain ⟨hr, hv, -, hcan⟩ := hres
         rw [hv1, hv2] at hv
         have hcan' := hcan hc1 hc2
-        have hsz := size_le hv (by simp only [List.length_take]; omega)
+        have hsz := size_le hv (by simp only [List.length_take]; lia)
         xcut (.makeL pl (x.n1 * x.n2) o')
         · refine ⟨⟨hsp, hal, h14, h15, rfl, hkept⟩, hargs, hacc, ⟨hW, hG⟩, ⟨?_, ?_, ?_⟩, ?_, hroom, h12, hlo.trans hO, ?_, ?_, ?_⟩
           · rw [hop]; rfl
           · rw [hop]; rfl
           · exact refused_of_size hsz
           · rw [hop]; rfl
-          · omega
+          · lia
           · simpa using hv
           · simpa using hcan'
         · simp only [CutMem, OpCells, frameTop] at hm ⊢
@@ -175,8 +175,8 @@ theorem r_gcd {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^ 6
   simp only [NodeCells, LimbCells]
   xrun hk
   · xcallH (gcdA_meets hgcd) with (⟨t.regs.r15.toBitVec, x.img.us, i1, s.regs.rsi.toBitVec.toNat, i2,
-      s.regs.rcx.toBitVec.toNat, (x.L, x.lsp), ⟨by omega, by omega⟩⟩ : A2 OutZ)
-    case hd => omega
+      s.regs.rcx.toBitVec.toNat, (x.L, x.lsp), ⟨by lia, by lia⟩⟩ : A2 OutZ)
+    case hd => lia
     case hmem =>
       simp only [gcdAC, arenaC, lendC, outQ, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64,
         StoreCells2]
@@ -189,8 +189,8 @@ theorem r_gcd {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^ 6
       simp only [gcdAC, arenaC, lendC, pullC, gcdMk, GcdLimbs.gcdC, callEntry, MachineData.noMem, Reg64s.get64,
         Reg64s.set64]
       refine ⟨hp1, ofNat_slice_len hik1, hp2, ofNat_slice_len hik2, trivial, hr9, ?_, ?_, hl53, hc1, hc2⟩
-      · rw [slice_len hik1]; omega
-      · rw [slice_len hik2]; omega
+      · rw [slice_len hik1]; lia
+      · rw [slice_len hik2]; lia
     case hend =>
       intro ra' a' s' hends hm'
       exact Runs.done (Or.inl (Or.inr ⟨ConLecheX86.Prove.Exit.GiveUpAt.trans hends h14 h15 hkept,
@@ -248,7 +248,7 @@ theorem r_shr {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^ 6
     · refine ⟨⟨hsp, hal, h14, h15, hdf, hkept⟩, hargs, hacc, ⟨hW, hG⟩, by rw [hop]; rfl, ?_, by rw [hop]; rfl⟩
       rw [hop, ← hv1, ← hv2]
       show Sum.inl (Nat.shiftRight _ _) = Sum.inl 0
-      rw [shr_big hc2 (by rw [slice_len hik2]; omega) (by rw [slice_len hik1]; omega)]
+      rw [shr_big hc2 (by rw [slice_len hik2]; lia) (by rw [slice_len hik1]; lia)]
     · simp only [CutMem, frameTop] at hm ⊢
       rw [node_out _ _ hroom]
       simp only [OpCells] at hm ⊢
@@ -258,8 +258,8 @@ theorem r_shr {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^ 6
     have h1 : s.regs.rcx.toBitVec.toNat = 1 := by
       have := beq0_false (by assumption : (s.regs.rcx.toBitVec == 0#64) = false)
       have := ult2_true (by assumption : s.regs.rcx.toBitVec.ult 2#64 = true)
-      omega
-    have hi2 : i2 + 1 < (lowUs x pl).length := by omega
+      lia
+    have hi2 : i2 + 1 < (lowUs x pl).length := by lia
     have hA : t.regs.r15.toBitVec + BitVec.ofNat 64 (4 * i2) = s.regs.rdx.toBitVec := hp2.symm
     have hn2' : x.n2 = (u64At (lowUs x pl) i2).toNat := by
       rw [← hv2, h1, View.limbsAt_one]; simp
@@ -271,8 +271,8 @@ theorem r_shr {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^ 6
     rw [WordsU.words32_pair t.regs.r15.toBitVec (lowUs x pl) i2 hi2, hA]
     xrun hk
     xcallH (shrA_meets hshr) with (⟨t.regs.r15.toBitVec, (lowUs x pl), i1, s.regs.rsi.toBitVec.toNat, 0, 0,
-      (outPtr t.regs.r15.toBitVec x pl, outWs x pl, u64At (lowUs x pl) i2), ⟨by omega, by omega⟩⟩ : A2 ShZ)
-    case hd => omega
+      (outPtr t.regs.r15.toBitVec x pl, outWs x pl, u64At (lowUs x pl) i2), ⟨by lia, by lia⟩⟩ : A2 ShZ)
+    case hd => lia
     case hmem =>
       simp only [shrAC, arenaC, lendC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64,
         OpCells]
@@ -285,7 +285,7 @@ theorem r_shr {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^ 6
       simp only [shrAC, arenaC, lendC, pullC, shlMk, natShrC, callEntry, MachineData.noMem, Reg64s.get64,
         Reg64s.set64]
       refine ⟨hp1, ofNat_slice_len hik1, trivial, hr8, hr9, ?_, hO53⟩
-      rw [slice_len hik1]; omega
+      rw [slice_len hik1]; lia
     case hend => intro _ _ _ h; exact h.elim
     case hacc =>
       simp only [shrAC, arenaC, lendC, pullC, shlMk, natShrC, callEntry, MachineData.noMem, Reg64s.get64,
@@ -312,7 +312,7 @@ theorem r_shr {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^ 6
           · rw [hop]; rfl
           · rw [hop]; rfl
           · rw [hop]; rfl
-          · omega
+          · lia
           · simpa using hv
           · simpa using hcan
         · simp only [CutMem, OpCells, frameTop] at hm ⊢
@@ -326,8 +326,8 @@ theorem r_shr {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^ 6
     have h0 := eq0_toNat (by assumption : s.regs.rcx.toBitVec = 0#64)
     have hn2' : x.n2 = 0 := by rw [← hv2, h0, View.limbsAt_zero]; simp
     xcallH (shrA_meets hshr) with (⟨t.regs.r15.toBitVec, (lowUs x pl), i1, s.regs.rsi.toBitVec.toNat, 0, 0,
-      (outPtr t.regs.r15.toBitVec x pl, outWs x pl, 0#64), ⟨by omega, by omega⟩⟩ : A2 ShZ)
-    case hd => omega
+      (outPtr t.regs.r15.toBitVec x pl, outWs x pl, 0#64), ⟨by lia, by lia⟩⟩ : A2 ShZ)
+    case hd => lia
     case hmem =>
       simp only [shrAC, arenaC, lendC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64,
         OpCells]
@@ -339,7 +339,7 @@ theorem r_shr {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^ 6
       simp only [shrAC, arenaC, lendC, pullC, shlMk, natShrC, callEntry, MachineData.noMem, Reg64s.get64,
         Reg64s.set64]
       refine ⟨hp1, ofNat_slice_len hik1, trivial, hr8, hr9, ?_, hO53⟩
-      rw [slice_len hik1]; omega
+      rw [slice_len hik1]; lia
     case hend => intro _ _ _ h; exact h.elim
     case hacc =>
       simp only [shrAC, arenaC, lendC, pullC, shlMk, natShrC, callEntry, MachineData.noMem, Reg64s.get64,
@@ -366,7 +366,7 @@ theorem r_shr {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^ 6
           · rw [hop]; rfl
           · rw [hop]; rfl
           · rw [hop]; rfl
-          · omega
+          · lia
           · simpa using hv
           · simpa using hcan
         · simp only [CutMem, OpCells, frameTop] at hm ⊢
@@ -419,8 +419,8 @@ theorem r_shl {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^ 6
     have h1 : s.regs.rcx.toBitVec.toNat = 1 := by
       have := beq0_false (by assumption : (s.regs.rcx.toBitVec == 0#64) = false)
       have := ult2_true (by assumption : s.regs.rcx.toBitVec.ult 2#64 = true)
-      omega
-    have hi2 : i2 + 1 < (lowUs x pl).length := by omega
+      lia
+    have hi2 : i2 + 1 < (lowUs x pl).length := by lia
     have hA : t.regs.r15.toBitVec + BitVec.ofNat 64 (4 * i2) = s.regs.rdx.toBitVec := hp2.symm
     have hn2' : x.n2 = (u64At (lowUs x pl) i2).toNat := by
       rw [← hv2, h1, View.limbsAt_one]; simp
@@ -436,13 +436,13 @@ theorem r_shl {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^ 6
         (u64At (lowUs x pl) i2 >>> 3 + s.regs.rsi.toBitVec * 8#64 + 1#64) = false)
       simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_ushiftRight,
         Nat.shiftRight_eq_div_pow] at hle hy
-      have hb : x.n2 ≤ 4294967295 := by omega
+      have hb : x.n2 ≤ 4294967295 := by lia
       have hs : ConLeche.Cached.natSizeBytes x.n1 + x.n2 / 8 + 1 ≤ 134217728 := by
-        have := hsz1 (by omega)
-        rw [hn2']; omega
+        have := hsz1 (by lia)
+        rw [hn2']; lia
       xcallH (shlA_meets hshl) with (⟨t.regs.r15.toBitVec, (lowUs x pl), i1, s.regs.rsi.toBitVec.toNat, 0, 0,
-        (outPtr t.regs.r15.toBitVec x pl, outWs x pl, u64At (lowUs x pl) i2), ⟨by omega, by omega⟩⟩ : A2 ShZ)
-      case hd => omega
+        (outPtr t.regs.r15.toBitVec x pl, outWs x pl, u64At (lowUs x pl) i2), ⟨by lia, by lia⟩⟩ : A2 ShZ)
+      case hd => lia
       case hmem =>
         simp only [shlAC, arenaC, lendC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64,
           OpCells]
@@ -454,8 +454,8 @@ theorem r_shl {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^ 6
       case hargs =>
         simp only [shlAC, arenaC, lendC, pullC, shlMk, natShlC, callEntry, MachineData.noMem, Reg64s.get64,
           Reg64s.set64]
-        refine ⟨hp1, ofNat_slice_len hik1, by first | trivial | rfl, hr8, hr9, ?_, hO53, by omega⟩
-        rw [slice_len hik1]; omega
+        refine ⟨hp1, ofNat_slice_len hik1, by first | trivial | rfl, hr8, hr9, ?_, hO53, by lia⟩
+        rw [slice_len hik1]; lia
       case hend => intro _ _ _ h; exact h.elim
       case hacc =>
         simp only [shlAC, arenaC, lendC, pullC, shlMk, natShlC, callEntry, MachineData.noMem, Reg64s.get64,
@@ -482,7 +482,7 @@ theorem r_shl {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^ 6
             · rw [hop]; rfl
             · rw [hop]; rfl
             · rw [hop]; rfl
-            · omega
+            · lia
             · simpa using hv
             · simpa using hcan'
           · simp only [CutMem, OpCells, frameTop] at hm ⊢
@@ -510,13 +510,13 @@ theorem r_shl {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^ 6
     have hle := ult_false_le (by assumption :
       (134217728#64).ult (s.regs.rsi.toBitVec * 8#64 + 1#64) = false)
     simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat] at hle
-    have hb : x.n2 ≤ 4294967295 := by omega
+    have hb : x.n2 ≤ 4294967295 := by lia
     have hs : ConLeche.Cached.natSizeBytes x.n1 + x.n2 / 8 + 1 ≤ 134217728 := by
-      have := hsz1 (by omega)
-      rw [hn2']; omega
+      have := hsz1 (by lia)
+      rw [hn2']; lia
     xcallH (shlA_meets hshl) with (⟨t.regs.r15.toBitVec, (lowUs x pl), i1, s.regs.rsi.toBitVec.toNat, 0, 0,
-      (outPtr t.regs.r15.toBitVec x pl, outWs x pl, 0#64), ⟨by omega, by omega⟩⟩ : A2 ShZ)
-    case hd => omega
+      (outPtr t.regs.r15.toBitVec x pl, outWs x pl, 0#64), ⟨by lia, by lia⟩⟩ : A2 ShZ)
+    case hd => lia
     case hmem =>
       simp only [shlAC, arenaC, lendC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64,
         OpCells]
@@ -528,7 +528,7 @@ theorem r_shl {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^ 6
       simp only [shlAC, arenaC, lendC, pullC, shlMk, natShlC, callEntry, MachineData.noMem, Reg64s.get64,
         Reg64s.set64]
       refine ⟨hp1, ofNat_slice_len hik1, trivial, hr8, hr9, ?_, hO53, by decide⟩
-      rw [slice_len hik1]; omega
+      rw [slice_len hik1]; lia
     case hend => intro _ _ _ h; exact h.elim
     case hacc =>
       simp only [shlAC, arenaC, lendC, pullC, shlMk, natShlC, callEntry, MachineData.noMem, Reg64s.get64,
@@ -555,7 +555,7 @@ theorem r_shl {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 48 < 2 ^ 6
           · rw [hop]; rfl
           · rw [hop]; rfl
           · rw [hop]; rfl
-          · omega
+          · lia
           · simpa using hv
           · simpa using hcan'
         · simp only [CutMem, OpCells, frameTop] at hm ⊢

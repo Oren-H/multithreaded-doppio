@@ -29,7 +29,7 @@ theorem GenImg.put_slot_ne (t : GenImg) {i j : Nat} {w : BitVec 64} (hij : j ≠
 theorem hash32_lt (v : Node) : hash32 v < 2 ^ 32 := by
   unfold hash32
   have := Nat.mod_lt ((genH64 v).toNat / 2 ^ 32) (show 0 < 2 ^ 31 by decide)
-  split <;> omega
+  split <;> lia
 
 /-- The class bit of a slot word: bit 31 of `hash32` is set iff the node is a chunk. -/
 theorem hash32_class (v : Node) : (hash32 v / 2 ^ 31 = 1) = (genVar v = true) := by
@@ -37,32 +37,32 @@ theorem hash32_class (v : Node) : (hash32 v / 2 ^ 31 = 1) = (genVar v = true) :=
   have := Nat.mod_lt ((genH64 v).toNat / 2 ^ 32) (show 0 < 2 ^ 31 by decide)
   cases hv : genVar v
   · simp only [Bool.false_eq_true, ite_false, eq_iff_iff, iff_false]
-    omega
+    lia
   · simp only [ite_true, eq_iff_iff, iff_true]
-    omega
+    lia
 
 theorem slotWord_toNat {v : Node} {h : Nat} (hh : h < 2 ^ 32) :
     (slotWord v h).toNat = hash32 v + h * 2 ^ 32 := by
   have := hash32_lt v
   unfold slotWord
-  rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+  rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
 
 theorem slotWord_low {v : Node} {h : Nat} (hh : h < 2 ^ 32) : (slotWord v h).toNat % 2 ^ 32 = hash32 v := by
   have := hash32_lt v
   rw [slotWord_toNat hh]
-  omega
+  lia
 
 theorem slotWord_hdl {v : Node} {h : Nat} (hh : h < 2 ^ 32) : (slotWord v h).toNat / 2 ^ 32 = h := by
   have := hash32_lt v
   rw [slotWord_toNat hh]
-  omega
+  lia
 
 theorem slotWord_ne_zero {v : Node} {h : Nat} (h1 : 1 ≤ h) (hh : h < 2 ^ 32) : slotWord v h ≠ 0#64 := by
   intro h0
   have e := congrArg BitVec.toNat h0
   rw [slotWord_toNat hh] at e
   simp only [BitVec.toNat_ofNat] at e
-  omega
+  lia
 
 /-! ## Fixed nodes: the key words decide the node -/
 
@@ -110,7 +110,7 @@ theorem fixDec_eq {v : Node} (hf : genFixed v = true) (hb : FixBounds v) (w3 : B
     simp only [genFixed, Bool.false_eq_true, decide_eq_true_eq] at hf <;>
     simp only [FixBounds] at hb <;>
     simp only [genKey3, genW3, Bool.false_eq_true, false_implies, true_implies] at h3 <;>
-    simp [tagOf, genW1, fixDec, pack, h3] <;> (try simp only [Handle] at *) <;> omega
+    simp [tagOf, genW1, fixDec, pack, h3] <;> (try simp only [Handle] at *) <;> lia
 
 /-- (helper, before `fix_inj`) The tag says whether word 3 is key. -/
 theorem gen_key3_of_tag {v v' : Node} (hf : genFixed v' = true) (htag : tagOf v' = tagOf v)
@@ -136,7 +136,7 @@ theorem fixBounds_of {v : Node} (hf : genFixed v = true) (hfit : v.fits = true)
     simp_all [FixBounds, genFixed, Node.fits, Node.kids]
   rename_i w
   unfold litKid at hk
-  split at hk <;> simp only [byteMark, Handle] at * <;> omega
+  split at hk <;> simp only [byteMark, Handle] at * <;> lia
 
 theorem fixBounds_of_live (hwf : st.WF) {h : Handle} {v : Node} (hv : st.node? h = some v)
     (hf : genFixed v = true) : FixBounds v := by
@@ -147,7 +147,7 @@ theorem fixBounds_of_live (hwf : st.WF) {h : Handle} {v : Node} (hv : st.node? h
   intro c hc
   have := hk c hc
   simp only [Handle] at *
-  omega
+  lia
 
 /-- A FIXED node whose children decode and that fits is in range. (Hypothesis `hf` added, as for
 `fixBounds_of_live`.) -/
@@ -162,7 +162,7 @@ theorem fixBounds_of_kids (hwf : st.WF) {v : Node} (hk : st.KidsOK v) (hfit : v.
   have h3 := hwf.top_le
   have h4 := hwf.cap_le
   simp only [Handle] at *
-  omega
+  lia
 
 theorem genKey3_words {v : Node} (hk : genKey3 v = true) : v.words = 4 :=
   gen_key3_words hk
@@ -188,11 +188,11 @@ def fixImg (img : StoreImg) (v : Node) (w : BitVec 64) : StoreImg :=
 /-- (helper) `(w ||| x·2^32).toNat` when `w` fits in 32 bits. -/
 theorem toNat_or_high {w : BitVec 64} (hlt : w.toNat < 2 ^ 32) {x : Nat} (hx : x < 2 ^ 32) :
     (w ||| BitVec.ofNat 64 (x * 2 ^ 32)).toNat = w.toNat + x * 2 ^ 32 := by
-  rw [BitVec.toNat_or, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+  rw [BitVec.toNat_or, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
   have e := Nat.shiftLeft_add_eq_or_of_lt hlt x
   rw [Nat.shiftLeft_eq] at e
   rw [Nat.or_comm, ← e]
-  omega
+  lia
 
 /-- (helper) A field in the low 32 bits is not changed by setting the high half. -/
 theorem fld_or_high {w : BitVec 64} (hlt : w.toNat < 2 ^ 32) {x : Nat} (hx : x < 2 ^ 32) (lo n : Nat)
@@ -200,9 +200,9 @@ theorem fld_or_high {w : BitVec 64} (hlt : w.toNat < 2 ^ 32) {x : Nat} (hx : x <
   unfold fld
   rw [toNat_or_high hlt hx]
   have e1 : x * 2 ^ 32 = 2 ^ lo * (x * 2 ^ (32 - lo)) := by
-    rw [Nat.mul_comm (2 ^ lo), Nat.mul_assoc, ← Nat.pow_add, show 32 - lo + lo = 32 by omega]
+    rw [Nat.mul_comm (2 ^ lo), Nat.mul_assoc, ← Nat.pow_add, show 32 - lo + lo = 32 by lia]
   have e2 : x * 2 ^ (32 - lo) = 2 ^ n * (x * 2 ^ (32 - lo - n)) := by
-    rw [Nat.mul_comm (2 ^ n), Nat.mul_assoc, ← Nat.pow_add, show 32 - lo - n + n = 32 - lo by omega]
+    rw [Nat.mul_comm (2 ^ n), Nat.mul_assoc, ← Nat.pow_add, show 32 - lo - n + n = 32 - lo by lia]
   rw [e1, Nat.add_mul_div_left _ _ (Nat.two_pow_pos lo), e2, Nat.add_mul_mod_self_left]
 
 theorem HdrOK.or_high {w : BitVec 64} {v : Node} {hd : Hdr} {res : Bool} (hlt : w.toNat < 2 ^ 32)
@@ -210,16 +210,16 @@ theorem HdrOK.or_high {w : BitVec 64} {v : Node} {hd : Hdr} {res : Bool} (hlt : 
     HdrOK (w ||| BitVec.ofNat 64 (x * 2 ^ 32)) v hd res := by
   obtain ⟨h1, h2, h3, h4, h5⟩ := h
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · rw [fld_or_high hlt hx 0 8 (by omega)]; exact h1
-  · rw [fld_or_high hlt hx 8 1 (by omega)]; exact h2
-  · rw [fld_or_high hlt hx 9 1 (by omega)]; exact h3
-  · rw [fld_or_high hlt hx 10 1 (by omega)]; exact h4
-  · rw [fld_or_high hlt hx 16 16 (by omega)]; exact h5
+  · rw [fld_or_high hlt hx 0 8 (by lia)]; exact h1
+  · rw [fld_or_high hlt hx 8 1 (by lia)]; exact h2
+  · rw [fld_or_high hlt hx 9 1 (by lia)]; exact h3
+  · rw [fld_or_high hlt hx 10 1 (by lia)]; exact h4
+  · rw [fld_or_high hlt hx 16 16 (by lia)]; exact h5
 
 theorem NatBitOK.or_high {w : BitVec 64} {v : Node} (hlt : w.toNat < 2 ^ 32) (h : NatBitOK w v) (x : Nat)
     (hx : x < 2 ^ 32) : NatBitOK (w ||| BitVec.ofNat 64 (x * 2 ^ 32)) v := by
   rcases v with ((_|_|_|_|_|_|_|_|n|_|_)|_|_|_|_) <;> simp only [NatBitOK] at h ⊢
-  rw [fld_or_high hlt hx 11 1 (by omega)]
+  rw [fld_or_high hlt hx 11 1 (by lia)]
   exact h
 
 /-- (helper) A fixed node is no key of the hot tables. -/

@@ -41,7 +41,7 @@ theorem reserve_of_area {lo r : BitVec 64} {d : Nat} (hlo : lo.toNat + d ≤ r.t
   have hr := r.isLt
   simp only [Reserve, BitVec.sub_zero, Owned.zero, emp_sep] at h
   rw [area_split hlo, shuffle] at h
-  exact sat_split_region (by omega) h
+  exact sat_split_region (by lia) h
 
 /-- **The reservation given back to the area** (return): the reservation `d` at `r` and `c`'s memory beside the
 rest of the area and `R` are the memory of `withArea c d` beside `R` with reservation `0`. -/
@@ -52,7 +52,7 @@ theorem area_of_reserve {lo r : BitVec 64} {d : Nat} (hlo : lo.toNat + d ≤ r.t
   have hr := r.isLt
   simp only [Reserve, BitVec.sub_zero, Owned.zero, emp_sep]
   rw [area_split hlo, shuffle]
-  exact sat_join_owned (by omega) h
+  exact sat_join_owned (by lia) h
 
 theorem meets_area [XHost] {c : Contract α} {d : Nat} {e : Int64} (h : c.Meets d e) :
     (withArea c d).Meets 0 e := by

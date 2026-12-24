@@ -20,7 +20,7 @@ theorem bytes_disj_swap {A : BitVec 64} {bs bs' : List (BitVec 8)} (hl : bs'.len
     · exact Or.inr (Or.inl h1)
     · cases h1
   · left
-    simp only [Heap.bytesK, dif_neg (show ¬ (x - A).toNat < bs'.length by omega)]
+    simp only [Heap.bytesK, dif_neg (show ¬ (x - A).toNat < bs'.length by lia)]
 
 theorem region_swap {A rt : BitVec 64} {n : Nat} {bs bs' : List (BitVec 8)} (hl : bs'.length = bs.length)
     {K : Heap} (hr : (memRegion rt n).holds ((Heap.bytesK .rw A bs).union K)) :
@@ -35,13 +35,13 @@ theorem region_swap {A rt : BitVec 64} {n : Nat} {bs bs' : List (BitVec 8)} (hl 
     have hpx := congrFun hp x
     simp only [Heap.union_phys, regionHeap] at hpx ⊢
     by_cases hx : (x - A).toNat < bs'.length
-    · have hx' : (x - A).toNat < bs.length := by omega
+    · have hx' : (x - A).toNat < bs.length := by lia
       simp only [Heap.bytesK, dif_pos hx', Option.some_or] at hpx
       simp only [Heap.bytesK, dif_pos hx, Option.some_or]
       by_cases hin : InRegion rt n x
       · simp [hin, hx]
       · simp [hin] at hpx
-    · have hx' : ¬ (x - A).toNat < bs.length := by omega
+    · have hx' : ¬ (x - A).toNat < bs.length := by lia
       simp only [Heap.bytesK, dif_neg hx', Option.none_or] at hpx
       simp only [Heap.bytesK, dif_neg hx, Option.none_or]
       try simp only [hx, dite_false]
@@ -58,7 +58,7 @@ theorem bytes_frame_swap {A rt : BitVec 64} {n : Nat} {bs bs' : List (BitVec 8)}
   obtain ⟨h1, h2, hd, rfl, h1x, h2k⟩ := hx
   obtain ⟨hlen, rfl⟩ := pointsToBytes_holds.1 h1x
   have hd0 : (Heap.bytesK .rw A bs).Disjoint h2 := bytes_disj_swap hl.symm hd
-  have hr := h _ ⟨_, h2, hd0, rfl, pointsToBytes_holds.2 ⟨by omega, rfl⟩, h2k⟩
+  have hr := h _ ⟨_, h2, hd0, rfl, pointsToBytes_holds.2 ⟨by lia, rfl⟩, h2k⟩
   exact region_swap hl hr
 
 /-! ## u32 lists as bytes -/
@@ -73,7 +73,7 @@ theorem w32bytes_length (vs : List (BitVec 32)) : (w32bytes vs).length = 4 * vs.
   | nil => rfl
   | cons v vs ih =>
     simp only [w32bytes, List.length_append, bytesW_length, ih, List.length_cons]
-    show 4 + 4 * vs.length = 4 * (vs.length + 1); omega
+    show 4 + 4 * vs.length = 4 * (vs.length + 1); lia
 
 theorem ptw32_eq_bytes (A : BitVec 64) (vs : List (BitVec 32)) :
     ConLecheX86.Prove.Store.pointsToWords32 A vs = (A ↦ₛ w32bytes vs) := by
@@ -193,13 +193,13 @@ theorem frameG {lo r : BitVec 64} (h : lo.toNat + 152 ≤ r.toNat) :
   have s4 := memRegion_split (r - 24#64) 8 16 (by decide)
   have s5 := memRegion_split (r - 16#64) 8 8 (by decide)
   simp only [Nat.reduceAdd] at s1 s2 s3 s4 s5
-  rw [show r - 152#64 + BitVec.ofNat 64 8 = r - 144#64 by bv_omega] at s1
-  rw [show r - 144#64 + BitVec.ofNat 64 112 = r - 32#64 by bv_omega] at s2
-  rw [show r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 by bv_omega] at s3
-  rw [show r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 by bv_omega] at s4
-  rw [show r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 by bv_omega] at s5
+  rw [show r - 152#64 + BitVec.ofNat 64 8 = r - 144#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at s1
+  rw [show r - 144#64 + BitVec.ofNat 64 112 = r - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at s2
+  rw [show r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at s3
+  rw [show r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at s4
+  rw [show r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at s5
   have e4 : r.toNat - 152 - lo.toNat = (r - 152#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [memRegion_split_below (n := 152) h, e4]
   show memRegion (r - 152#64) 152 ∗ _ = _
   rw [s1, s2, s3, s4, s5]

@@ -176,7 +176,7 @@ import ConLecheX86.F2.Prove.Kept.LeqvGet
 import ConLecheX86.F2.Prove.Kept.LeqvPut
 import ConLecheX86.F2.Prove.Kept.ModelRel
 import ConLecheX86.Prove.Kept.PmGet
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.Kept.PmPut
 import ConLecheX86.F2.Prove.Kept.PmPutWrite
 import ConLecheX86.F2.Prove.Kept.PutLemmas

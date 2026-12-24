@@ -26,7 +26,7 @@ theorem obj_knot {k1 k2 k3 : Nat} (h1 : XInfixAt PlacedObj.code k1) (h2 : XInfix
   induction r using Nat.strongRecOn with
   | _ r ih =>
     intro hr
-    have hobj := PlacedObj.obj_meets_code h1 hr hdesc hws hkey hop hnat hbool hnl (fun r' hr' => (ih r' hr' (by omega)).2)
+    have hobj := PlacedObj.obj_meets_code h1 hr hdesc hws hkey hop hnat hbool hnl (fun r' hr' => (ih r' hr' (by lia)).2)
     exact ⟨hobj, PlacedList.piObjlist_meets_code h2 hr hobj hdesc hws⟩
 
 /-- **`pg_ind`** over the knot. -/

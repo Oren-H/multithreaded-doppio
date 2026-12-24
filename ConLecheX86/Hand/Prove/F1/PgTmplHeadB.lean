@@ -50,7 +50,7 @@ theorem wob8_hd (b : BitVec 8) : wordOfBytes .W8 [b] = b :=
 
 theorem rd_drop_hd {p : BitVec 64} {L : List (BitVec 8)} {i : Nat} (h : RdOK p L.length) (hi : i ≤ L.length) :
     RdOK (p + BitVec.ofNat 64 i) (L.drop i).length := by
-  rw [List.length_drop]; exact h.sub i (L.length - i) (by omega)
+  rw [List.length_drop]; exact h.sub i (L.length - i) (by lia)
 
 omit [XHost] in
 theorem lineInv_drop_hd {L : List (BitVec 8)} {i : Nat} (h : LineAt L) (hno : 0x0A#8 ∉ L.take i) :
@@ -63,16 +63,16 @@ theorem lineInv_drop_hd {L : List (BitVec 8)} {i : Nat} (h : LineAt L) (hno : 0x
       exact ⟨eL, by rw [List.getElem?_take, ite_eq_left_iff.mpr (fun h' => absurd h h'), heL]⟩
     · exact h
   refine ⟨⟨eL - i, ?_, ?_⟩, ?_⟩
-  · rw [List.getElem?_drop, show i + (eL - i) = eL by omega, heL]
-  · rw [List.length_drop]; omega
-  · rw [List.length_drop]; omega
+  · rw [List.getElem?_drop, show i + (eL - i) = eL by lia, heL]
+  · rw [List.length_drop]; lia
+  · rw [List.length_drop]; lia
 
 theorem stk_call_hd {dc : Nat} {r tr : BitVec 64} (hsp : tr = r + 72#64) (hstk : StackAt (dc + 80) tr)
     (_hdc : dc + 88 < 2 ^ 64) : StackAt dc (r - 8) := by
   subst hsp
   have e : r - 8 - BitVec.ofNat 64 dc = r + 72#64 - BitVec.ofNat 64 (dc + 80) := by
-    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; bv_omega
-  refine ⟨hstk.1.within ?_, hstk.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> omega
+    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  refine ⟨hstk.1.within ?_, hstk.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> lia
 
 omit [XHost] in
 theorem give_mem_hd {m : DataMem} {A B : SepProp} (hm : m ⊨ A ∗ B) : m ⊨ anyHeap ∗ B :=
@@ -97,7 +97,7 @@ omit [XHost] in
 theorem plat_hd (base : BitVec 64) (L : List (BitVec 8)) (wi : LImg) :
     PlAt base L wi [0#64, 0#64, 0#64, 0#64, 0#64, 0#64, 0#64, 0#64, 0#64, 0#64, 0#64, 0#64] .absent := by
   refine ⟨rfl, fun j h1 h2 => ?_⟩
-  have : j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 ∨ j = 6 ∨ j = 7 ∨ j = 8 ∨ j = 9 ∨ j = 10 ∨ j = 11 := by omega
+  have : j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 ∨ j = 6 ∨ j = 7 ∨ j = 8 ∨ j = 9 ∨ j = 10 ∨ j = 11 := by lia
   rcases this with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
 
 /-! ## The region `rz` -/

@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Compose.Bridge.MakerKMLz
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Bridge.KnotArmsPcM.Native
@@ -28,7 +28,7 @@ theorem mkLZero_armsAt [XHost] (P : MapAt) (n : Nat) {d : Nat} {l : Int64}
     (viewsAt P.M P.Lw P.is n).O (viewsAt P.M P.Lw P.is n).LR (viewsAt P.M P.Lw P.is n).WL
     (ConLecheX86.F2.Compose.Values.F9PinsGeoMClosed.keep_viewsAt P.M P.is n) hd hc
 
-theorem mkLZero_bridge [XHost] [HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata] (P : MapAt) (n : Nat)
+theorem mkLZero_bridge [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata] (P : MapAt) (n : Nat)
     (hc : ConLecheX86.F2.Prove.F10.Mk0.mkLZeroC.Meets 0 (Kraken.Labels.label! "st_mk_lzero")) :
     (ConLecheX86.F2.Prove.F9.Arms.mkLZeroCR (armsAt P n)).Meets 0 (Kraken.Labels.label! "st_mk_lzero") :=
   mkLZero_armsAt P n (Nat.zero_le _) hc

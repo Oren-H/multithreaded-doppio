@@ -77,7 +77,7 @@ theorem rc_meets_code {k : Nat} (hk : XInfixAt code k) (mode : ConLeche.CheckMod
     (hMH : (mentionsAnyHIC T nd).Meets 0 (Kraken.Labels.label! "ib_mentions_any")) :
     (rcC T mode nd).Meets 0 (Kraken.Labels.label! "ib_class_rule_check") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts T mode nd x R ra t).runs_label
     (fun

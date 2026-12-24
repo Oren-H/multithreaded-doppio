@@ -90,7 +90,7 @@ theorem const_node {st : Store} {img : StoreImg2} (hi : StoreImgOK2 st img) {f :
   have hlu : 4 ≤ Node.units (.ls l) := by
     have hwl : 2 ≤ Node.words (.ls l) := by simp [Node.words]
     have hwl' : Node.units (.ls l) = 2 * Node.words (.ls l) := rfl
-    omega
+    lia
   have hul : u + 4 ≤ img.us.length := by
     rw [hlen]; exact Nat.le_trans (Nat.add_le_add_left hlu u) (Nat.le_trans hspu.2 hi.wf2.top_le)
   refine ⟨c, u, l, rfl, ConLecheX86.F2.Prove.F9.PinsC.SC0.viewLs_of_node hl, ?_, ?_, hc32, hu32, hul, ?_, hcnt, hl32⟩
@@ -101,16 +101,16 @@ theorem const_node {st : Store} {img : StoreImg2} (hi : StoreImgOK2 st img) {f :
 theorem body_reg {w r : BitVec 64} {e b : Nat} (hw : (BitVec.setWidth 64 (BitVec.setWidth 32 w)).toNat = e)
     (hr : r.toNat % 2 ^ 32 = b) (h : e = b) : BitVec.setWidth 32 w = BitVec.setWidth 32 r := by
   apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_setWidth] at hw ⊢; omega
+  simp only [BitVec.toNat_setWidth] at hw ⊢; lia
 
 theorem body_reg' {w r : BitVec 64} {e b : Nat} (hw : (BitVec.setWidth 64 (BitVec.setWidth 32 w)).toNat = e)
     (hr : r.toNat % 2 ^ 32 = b) (h : BitVec.setWidth 32 w = BitVec.setWidth 32 r) : e = b := by
   have h := congrArg BitVec.toNat h
-  simp only [BitVec.toNat_setWidth] at hw h; omega
+  simp only [BitVec.toNat_setWidth] at hw h; lia
 
 theorem reg_eq {r : BitVec 64} {b c : Nat} (hr : r.toNat % 2 ^ 32 = b) (hc : c < 2 ^ 32) :
     (BitVec.setWidth 32 r = BitVec.ofNat 32 c) ↔ c = b := by
-  rw [← BitVec.toNat_inj, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  rw [← BitVec.toNat_inj, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
 
 variable [XHost]
 
@@ -261,11 +261,11 @@ theorem f0_const {k : Nat} (hk : XInfixAt codeF0 k) (htv : typeValuedC.Meets 0 (
       Nat.mod_eq_of_lt (Nat.lt_trans hu32 (by decide))]
   have hrf3 : st.regs.rax.toBitVec.toNat + 3 < x.x.img.us.length := by
     rw [hrf]; exact Nat.lt_of_lt_of_le (Nat.add_lt_add_left (by decide) _) hf8
-  have hru3 : (BitVec.setWidth 64 (x.x.img.us.getD (st.regs.rax.toBitVec.toNat + 3) 0#32)).toNat + 2 + 1 < x.x.img.us.length := by rw [hru]; omega
+  have hru3 : (BitVec.setWidth 64 (x.x.img.us.getD (st.regs.rax.toBitVec.toNat + 3) 0#32)).toNat + 2 + 1 < x.x.img.us.length := by rw [hru]; lia
   have hF2 : fieldM x.x.st x.x.V x.a.T x.a.p x.a.b x.a.k = (l.isEmpty && typeValuedM x.x.st x.x.V x.a.T) := by
     rw [hF1, appOf_const hvb hvf hvl, hcb, beq_self_eq_true, Bool.true_and]
   have hzl : (u64At x.x.img.us ((BitVec.setWidth 64 (x.x.img.us.getD (st.regs.rax.toBitVec.toNat + 3) 0#32)).toNat + 2) = 0#64) ↔ l.length = 0 := by
-    rw [hru, hcnt, ← BitVec.toNat_inj, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
+    rw [hru, hcnt, ← BitVec.toNat_inj, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia
   xstep
   ·
     xcut .no
@@ -277,9 +277,9 @@ theorem f0_const {k : Nat} (hk : XInfixAt codeF0 k) (htv : typeValuedC.Meets 0 (
     refine tail_eC (sig := sigTV) (sig' := sigF0) (m' := fun x a => fieldM x.st x.V a.T a.p a.b a.k) (t := s)
       (f := x.x.f) x.a.T x.a htv
       (by rw [body_st hS]; exact Entails.refl _)
-      (by show st.regs.rsp.toBitVec + 8#64 = _; rw [hS.rsp]; bv_omega)
+      (by show st.regs.rsp.toBitVec + 8#64 = _; rw [hS.rsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
       ⟨hS.rbx, hS.rbp, hS.r12, hS.r13, hS.r14, hS.r15⟩ hS.df
-      ⟨rfl, rfl, rfl, rfl⟩ hal hrep (Nat.le_refl _) (by omega) hroom hacc harea ⟨hS.rdi, hT, hty⟩
+      ⟨rfl, rfl, rfl, rfl⟩ hal hrep (Nat.le_refl _) (by lia) hroom hacc harea ⟨hS.rdi, hT, hty⟩
       (by show typeValuedM _ _ _ = _; rw [hF2, hl0]; rfl) ?_
     exact fun st ho => Or.inl ho
 

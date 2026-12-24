@@ -23,14 +23,14 @@ theorem rk_ind {ws : List (BitVec 64)} {top : Nat} {w0 w1 w2 w3 : BitVec 64} {r 
     (h : DeclAt ws top w0 w1 w2 w3 r) (h6 : w0.toNat % 256 = 6) :
     ∃ block nP, r = .indDecl block nP ∧ BlockAt ws top w3.toNat block := by
   have ht := h.tag
-  cases r <;> simp only [declTag] at ht <;> first | omega | exact ⟨_, _, rfl, h.2.2.1⟩
+  cases r <;> simp only [declTag] at ht <;> first | lia | exact ⟨_, _, rfl, h.2.2.1⟩
 
 omit [XHost] in
 /-- A record whose kind byte is not 6 is `KeyOK`. -/
 theorem rk_keyOK_ne {ws : List (BitVec 64)} {top : Nat} {w0 w1 w2 w3 : BitVec 64} {r : DeclH}
     (h : DeclAt ws top w0 w1 w2 w3 r) (hne : w0.toNat % 256 ≠ 6) : KeyOK r := by
   have ht := h.tag
-  cases r <;> first | trivial | (simp only [declTag] at ht; omega)
+  cases r <;> first | trivial | (simp only [declTag] at ht; lia)
 
 omit [XHost] in
 /-- An IND record whose block header has `nT ≠ 0` is `KeyOK`. -/
@@ -39,8 +39,8 @@ theorem rk_keyOK_ind {ws : List (BitVec 64)} {top o : Nat} {block : List CInfoH}
     KeyOK (.indDecl block nP) := by
   obtain ⟨nT, nC, nR, hT, hC, hR, hlen, hw, hkind, -, -⟩ := hb
   have hnT : nT ≠ 0 := by
-    intro h0; apply hnt; rw [hw, h0]; omega
-  have h0 : 0 < block.length := by omega
+    intro h0; apply hnt; rw [hw, h0]; lia
+  have h0 : 0 < block.length := by lia
   have hk : ciKind block[0] = 1 := by
     rw [hkind 0 h0]; split
     · rfl

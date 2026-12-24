@@ -53,17 +53,17 @@ theorem r_wrap1 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
   have h15s : s.regs.r15.toBitVec = x.B := by rw [h15]; exact h15t
   have hrt := t.regs.rsp.toBitVec.isLt
   have hspn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 40 := by
-    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hs8 : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have harea8 : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have h := harea.below (n := 48) (by omega)
+    have h := harea.below (n := 48) (by lia)
     rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 8#64 by
-      rw [hsp]; bv_omega] at h
+      rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h
     exact h
   rw [← h14s] at hw532 hr928
   simp only [UMem, TopCells, F2.Prove.F9.Cr.TopCells]
-  rw [← h14s, ← h15s, ← hsp, split1 (lo := x.lo) (r := s.regs.rsp.toBitVec) (by omega)]
+  rw [← h14s, ← h15s, ← hsp, split1 (lo := x.lo) (r := s.regs.rsp.toBitVec) (by lia)]
   xrun hk
   xcallHe hW with (⟨aws, x.A, gen⟩ : Walk.Wrap.WrapArgs) (frame := Fw)
   case Fw =>
@@ -72,12 +72,12 @@ theorem r_wrap1 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
       (ConLecheX86.Prove.Store.pointsToWords32 (s.regs.r14.toBitVec + 8192#64) x.hs) ∗
       ((s.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim) ∗
       memRegion x.lo ((s.regs.rsp.toBitVec - 8#64).toNat - x.lo.toNat) ∗ UFrame R ra t
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [Walk.Wrap.wrapC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     rw [memRegion_zero, emp_sepConj]
     xent
-  case hal => xnormt; omega
+  case hal => xnormt; lia
   case hdf => exact hdf
   case hargs =>
     simp only [Walk.Wrap.wrapC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
@@ -87,7 +87,7 @@ theorem r_wrap1 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
     exact ⟨hwA, hw532, hr928⟩
   case hstk =>
     simp only [Reg64s.get64]
-    have hg : x.lo.toNat + 0 ≤ (s.regs.rsp.toBitVec - 8#64).toNat := by omega
+    have hg : x.lo.toNat + 0 ≤ (s.regs.rsp.toBitVec - 8#64).toNat := by lia
     exact StackArea.guard (slack := 0) harea8 hg
   case hend =>
     intro ra' a' s' hends hm'
@@ -103,7 +103,7 @@ theorem r_wrap1 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
         hent, hns, (length_clearStamps _).trans hlen,
         (memo_wrap hlen).1 _ _ (by decide), (memo_wrap hlen).2.1, hfl⟩
     · simp only [UMem, TopCells, F2.Prove.F9.Cr.TopCells]
-      rw [← h14s, ← h15s, ← hsp, split1 (lo := x.lo) (r := s.regs.rsp.toBitVec) (by omega)]
+      rw [← h14s, ← h15s, ← hsp, split1 (lo := x.lo) (r := s.regs.rsp.toBitVec) (by lia)]
       xsep hm
 
 end UcTopWrap

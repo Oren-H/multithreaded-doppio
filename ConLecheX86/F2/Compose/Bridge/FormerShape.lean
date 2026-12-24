@@ -72,11 +72,11 @@ theorem formerShapeG_of_formerShapeC (T : ConLecheX86.F2.Prove.F11.TierI) {nd d 
       rw [T.store_eq, hty]; exact hlive
     · show y.lo.toNat + 16 ≤ t.noMem.regs.rsp.toBitVec.toNat
       have : y.lo.toNat + nd ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
-      omega
+      lia
     · show y.lo.toNat + 32 ≤ y.lim.toNat
       have : y.lo.toNat + cStackSlack ≤ y.lim.toNat := hslack
       unfold cStackSlack at this
-      omega
+      lia
   ·
     refine ⟨?_, ?_, hsa⟩
     · show RdOK t.noMem.regs.r15.toBitVec (4 * y.x.img.us.length)
@@ -99,7 +99,7 @@ theorem formerShapeG_of_formerShapeC (T : ConLecheX86.F2.Prove.F11.TierI) {nd d 
         have h1 := congrArg BitVec.toNat h0
         rw [BitVec.toNat_setWidth, hrdx] at h1
         simp only [BitVec.toNat_ofNat, Nat.zero_mod] at h1
-        omega
+        lia
       · intro h0
         apply BitVec.eq_of_toNat_eq
         rw [BitVec.toNat_setWidth, hrdx, h0]

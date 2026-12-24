@@ -63,19 +63,19 @@ theorem rd_neg {P F : SepProp} {T r : BitVec 64} {vs : List (BitVec 32)} {j : Na
     X86WP.MemRd (Satisfies P) (T + r * 4#64 + 0#64) .W32 (vs.getD (vs.length - j) 0#32) := by
   have hr' : (r + 1#64).toNat = (2 ^ 64 - (j - 1)) % 2 ^ 64 := by
     have := T.isLt
-    rw [BitVec.toNat_add, hr]; simp only [BitVec.toNat_ofNat]; omega
-  have := kn_rd_arg (r := r + 1#64) (q := j - 1) h hT hr' (by omega)
-  rwa [show T + (r + 1#64) * 4#64 + 18446744073709551612#64 = T + r * 4#64 + 0#64 by bv_omega,
-    show vs.length - 1 - (j - 1) = vs.length - j by omega] at this
+    rw [BitVec.toNat_add, hr]; simp only [BitVec.toNat_ofNat]; lia
+  have := kn_rd_arg (r := r + 1#64) (q := j - 1) h hT hr' (by lia)
+  rwa [show T + (r + 1#64) * 4#64 + 18446744073709551612#64 = T + r * 4#64 + 0#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show vs.length - 1 - (j - 1) = vs.length - j by lia] at this
 
 /-- Its access check. -/
 theorem acc_neg {T r : BitVec 64} {l j : Nat} (h : RdOK (T - BitVec.ofNat 64 (4 * l)) (4 * l)) (hT : 4 * l ≤ T.toNat)
     (hr : r.toNat = 2 ^ 64 - j) (h1 : 1 ≤ j) (hj : j ≤ l) : RdOK (T + r * 4#64 + 0#64) 4 := by
   have hr' : (r + 1#64).toNat = (2 ^ 64 - (j - 1)) % 2 ^ 64 := by
     have := T.isLt
-    rw [BitVec.toNat_add, hr]; simp only [BitVec.toNat_ofNat]; omega
-  have := kn_acc_arg (r := r + 1#64) (q := j - 1) h hT hr' (by omega)
-  rwa [show T + (r + 1#64) * 4#64 + 18446744073709551612#64 = T + r * 4#64 + 0#64 by bv_omega] at this
+    rw [BitVec.toNat_add, hr]; simp only [BitVec.toNat_ofNat]; lia
+  have := kn_acc_arg (r := r + 1#64) (q := j - 1) h hT hr' (by lia)
+  rwa [show T + (r + 1#64) * 4#64 + 18446744073709551612#64 = T + r * 4#64 + 0#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
 
 omit [XHost] in
 /-- A header word at most 65,535 has the stored range 0. -/
@@ -83,7 +83,7 @@ theorem shut_of_low {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {c
     (h : (img.us.getD c 0#32).toNat ≤ 65535) : lbrCut st c 0 = true := by
   have h1 := range_lbr hok hd
   rw [range_load] at h1
-  have h2 : st.lbr c = 0 := by rw [← h1]; omega
+  have h2 : st.lbr c = 0 := by rw [← h1]; lia
   simp only [lbrCut, h2]
   decide
 
@@ -94,14 +94,14 @@ theorem shutAt_of_look {V : Tables2} {x : Args V} {e d : Nat} (hok : StoreImgOK2
     (h : ∀ i, 1 ≤ i → i ≤ x.st.lbr e - d → (x.img.us.getD (x.vs.getD (x.vs.length - i) 0#32).toNat 0#32).toNat ≤ 65535) : ShutAt x e d := by
   refine ⟨fun i hi w hw => ?_, fun _ _ => .inr hs⟩
   have hi1 : i < x.st.lbr e - d := Nat.lt_of_lt_of_le hi (Nat.min_le_left _ _)
-  have hj : x.vs.length - 1 - i < x.args.size := by rw [x.size_args]; omega
+  have hj : x.vs.length - 1 - i < x.args.size := by rw [x.size_args]; lia
   rw [Array.getElem?_eq_getElem hj] at hw
   have hw' : (x.vs.getD (x.vs.length - (i + 1)) 0#32).toNat = w := by
     have h2 := Option.some.inj hw
-    rw [← h2, show x.vs.length - (i + 1) = x.vs.length - 1 - i by omega]
-    have h3 : x.vs.length - 1 - i < x.vs.length := by omega
+    rw [← h2, show x.vs.length - (i + 1) = x.vs.length - 1 - i by lia]
+    have h3 : x.vs.length - 1 - i < x.vs.length := by lia
     simp only [Args.args, List.getElem_toArray, List.getElem_map, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h3, Option.getD_some]
-  have hl := h (i + 1) (by omega) (by omega)
+  have hl := h (i + 1) (by lia) (by lia)
   rw [hw'] at hl
   have hdw : x.st.decodeE w = some (x.As[x.vs.length - 1 - i]'(ha.1 ▸ hj)) := by
     rw [← Option.some.inj hw]; exact ha.2 _ hj _
@@ -158,7 +158,7 @@ theorem door_jump {V1 : Tables2} {dm dd : Nat} (hc : (rangeShC V1 dm dd).Meets d
   obtain ⟨-, -, -, -, h14, h15⟩ := id hsaved
   obtain ⟨-, hargs, hacc, hstk, -, hal, hdd⟩ := hF
   refine jmp_tail hc (y := x) (x := x) (C := rangeC V1 dm dd) (F := SepProp.emp) (R := R) (ra := ra) (t := t) hsp hsaved hkept hdf (by rw [hsp]; exact hal)
-    (by omega) ?_ ?_ ?_ (by show StackAt dd s.regs.rsp.toBitVec; rw [hsp]; exact hstk) (fun u => ?_) (fun _ _ => trivial) (fun a u h => ?_) (fun _ h => h)
+    (by lia) ?_ ?_ ?_ (by show StackAt dd s.regs.rsp.toBitVec; rw [hsp]; exact hstk) (fun u => ?_) (fun _ _ => trivial) (fun a u h => ?_) (fun _ h => h)
   · rw [emp_sepConj, hsp]
     show s.dmem ⊨ _ ∗ _ ∗ ((StoreCells2 s.regs.r15.toBitVec s.regs.r14.toBitVec x.img ∗ V1.cells s.regs.r14.toBitVec x.vi ∗
       Cells s.regs.r14.toBitVec s.regs.rsi.toBitVec x x.top0 x.k0 x.gen x.ws x.c0) ∗ R)
@@ -202,7 +202,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt DoorCode.code_inst_rev_range_m k) {V1 :
   obtain ⟨hwS, hwB, hwA, hwL, hwP⟩ := id hacc
   have hws : x.img.us.length ≤ 2 ^ 32 := hok.arena.len ▸ hok.wf.cap_le
   obtain ⟨-, hdiw, -⟩ := MkApp.kid_facts2 hok (by rw [hdec]; rfl)
-  have hrdi' : s.regs.rdi.toBitVec.toNat < x.img.us.length := by omega
+  have hrdi' : s.regs.rdi.toBitVec.toNat < x.img.us.length := by lia
   have hlb := range_lbr hok hdec
   have hsame : Same s s := ⟨rfl, rfl, rfl, rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩⟩
   simp only [DoorMem, Cells, StoreCells2, HotCellsApp2, HotCells]
@@ -212,7 +212,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt DoorCode.code_inst_rev_range_m k) {V1 :
     rw [h0] at hlb
     have h1 : x.st.lbr s.regs.rdi.toBitVec.toNat = 65535 := by rw [← hlb]; rfl
     xcut .opn
-    · exact ⟨hsame, hF, not_cut (.inl (by omega))⟩
+    · exact ⟨hsame, hF, not_cut (.inl (by lia))⟩
     · simp only [DoorMem, Cells, StoreCells2, HotCellsApp2, HotCells]
       xsep hm
   ·
@@ -222,7 +222,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt DoorCode.code_inst_rev_range_m k) {V1 :
     rw [hlb] at h1
     simp only [decide_eq_false_iff_not] at h1
     refine exit_door hc hsame hF (shutAt_none ?_ fun _ _ => h0) fun m hm => ?_
-    · rw [show x.st.lbr s.regs.rdi.toBitVec.toNat - s.regs.rcx.toBitVec.toNat = 0 by omega]; exact Nat.zero_min _
+    · rw [show x.st.lbr s.regs.rdi.toBitVec.toNat - s.regs.rcx.toBitVec.toNat = 0 by lia]; exact Nat.zero_min _
     · simp only [DoorMem, Cells, StoreCells2, HotCellsApp2, HotCells]
       exact hm
   ·
@@ -255,22 +255,22 @@ theorem r_entry {k : Nat} (hk : XInfixAt DoorCode.code_inst_rev_range_m k) {V1 :
     rw [← hw] at hlb h1 h2 h6 ⊢
     simp only [decide_eq_true_eq, decide_eq_false_iff_not] at h1 h2 h6
     have h3 : (w - s.regs.rcx.toBitVec).toNat = named x s := by
-      rw [named, ← hlb, BitVec.toNat_sub]; omega
+      rw [named, ← hlb, BitVec.toNat_sub]; lia
     rw [h3, hrdx] at h2
     rw [h3] at h6
     have h7 : named x s ≤ 32 := Nat.le_of_not_lt h6
     xcut (.vt (named x s))
-    · refine ⟨hsame, hF, ⟨?_, Nat.le_refl _, by omega, h0⟩, ?_, fun i h4 h5 => absurd h5 (by omega)⟩
+    · refine ⟨hsame, hF, ⟨?_, Nat.le_refl _, by lia, h0⟩, ?_, fun i h4 h5 => absurd h5 (by lia)⟩
       · show 1 ≤ x.st.lbr _ - _
-        omega
+        lia
       · show (-(w - s.regs.rcx.toBitVec)).toNat = _
         rw [BitVec.toNat_neg, h3]
-        have : 1 ≤ named x s := by show 1 ≤ x.st.lbr _ - _; omega
+        have : 1 ≤ named x s := by show 1 ≤ x.st.lbr _ - _; lia
         have : named x s < 2 ^ 64 := by rw [← h3]; exact (w - s.regs.rcx.toBitVec).isLt
-        omega
+        lia
     · simp only [DoorMem, Cells, StoreCells2, HotCellsApp2, HotCells]
       xsep hm
     · show 1 + named x s < 100
-      omega
+      lia
 
 end ConLecheX86.F2.Prove.Kept.DoorMeets

@@ -64,9 +64,9 @@ set_option maxHeartbeats 1000000
 section ConLecheX86.Prove.F7.IotaRec.Buf
 variable [XHost]
 
-omit [XHost] in theorem rnd16_ge (m : Nat) : 4 * m ≤ ConLecheX86.Prove.F7.IotaRec.rnd16 m := by unfold ConLecheX86.Prove.F7.IotaRec.rnd16; omega
-omit [XHost] in theorem rnd16_lt (m : Nat) : ConLecheX86.Prove.F7.IotaRec.rnd16 m < 4 * m + 16 := by unfold ConLecheX86.Prove.F7.IotaRec.rnd16; omega
-omit [XHost] in theorem rnd16_mod (m : Nat) : ConLecheX86.Prove.F7.IotaRec.rnd16 m % 16 = 0 := by unfold ConLecheX86.Prove.F7.IotaRec.rnd16; omega
+omit [XHost] in theorem rnd16_ge (m : Nat) : 4 * m ≤ ConLecheX86.Prove.F7.IotaRec.rnd16 m := by unfold ConLecheX86.Prove.F7.IotaRec.rnd16; lia
+omit [XHost] in theorem rnd16_lt (m : Nat) : ConLecheX86.Prove.F7.IotaRec.rnd16 m < 4 * m + 16 := by unfold ConLecheX86.Prove.F7.IotaRec.rnd16; lia
+omit [XHost] in theorem rnd16_mod (m : Nat) : ConLecheX86.Prove.F7.IotaRec.rnd16 m % 16 = 0 := by unfold ConLecheX86.Prove.F7.IotaRec.rnd16; lia
 
 /-- The byte count the text computes (`leaq 15(,%rcx,4), %rcx; andq $-16, %rcx`) is `rnd16 k`. -/
 theorem rnd16_bv {k : Nat} (hk : 4 * k + 15 < 2 ^ 64) {r : BitVec 64} (hr : r.toNat = k) :
@@ -85,11 +85,11 @@ theorem region_buf_eq {lo r : BitVec 64} {km : Nat} (h : lo.toNat + ConLecheX86.
   rw [memRegion_split_below (n := ConLecheX86.Prove.F7.IotaRec.rnd16 km) h]
   have e1 : r.toNat - ConLecheX86.Prove.F7.IotaRec.rnd16 km - lo.toNat = (r - BitVec.ofNat 64 (ConLecheX86.Prove.F7.IotaRec.rnd16 km)).toNat - lo.toNat := by
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    have := lo.isLt; omega
+    have := lo.isLt; lia
   rw [e1]
-  have e2 := memRegion_split (r - BitVec.ofNat 64 (ConLecheX86.Prove.F7.IotaRec.rnd16 km)) (4 * km) (ConLecheX86.Prove.F7.IotaRec.rnd16 km - 4 * km) (by omega)
-  rw [show 4 * km + (ConLecheX86.Prove.F7.IotaRec.rnd16 km - 4 * km) = ConLecheX86.Prove.F7.IotaRec.rnd16 km by omega] at e2
-  rw [e2, sepConj_assoc, ConLecheX86.Prove.F7.WhnfCore.memRegion_words32 _ km (by omega)]
+  have e2 := memRegion_split (r - BitVec.ofNat 64 (ConLecheX86.Prove.F7.IotaRec.rnd16 km)) (4 * km) (ConLecheX86.Prove.F7.IotaRec.rnd16 km - 4 * km) (by lia)
+  rw [show 4 * km + (ConLecheX86.Prove.F7.IotaRec.rnd16 km - 4 * km) = ConLecheX86.Prove.F7.IotaRec.rnd16 km by lia] at e2
+  rw [e2, sepConj_assoc, ConLecheX86.Prove.F7.WhnfCore.memRegion_words32 _ km (by lia)]
   rfl
 
 /-- **Carving the buffer in a WP goal** (`subq %rcx, %rsp`: `c` is `rcx`, `r` the old `rsp`). -/
@@ -125,10 +125,10 @@ theorem buf_wr {lo r c : BitVec 64} {km : Nat} (harea : StackArea lo r)
   have hl := lo.isLt
   have h1 := harea.1
   have hsub : (r - c).toNat = r.toNat - ConLecheX86.Prove.F7.IotaRec.rnd16 km := by
-    rw [hc, BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    rw [hc, BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   refine harea.2.2.within ?_
   rw [BitVec.toNat_sub, hsub]
-  omega
+  lia
 
 end ConLecheX86.Prove.F7.IotaRec.Buf
 
@@ -140,11 +140,11 @@ variable [XHost] (W : KView)
 /-- The `harea` of a call at a stack pointer below the entry's (the `ParamLevels` idiom). -/
 theorem call_harea {lo r0 r : BitVec 64} (harea : StackArea lo r0) (hlo : lo.toNat + 8 ≤ r.toNat)
     (hr : r.toNat ≤ r0.toNat) : StackArea lo (r - 8#64) := by
-  have h1 := harea.below (n := r0.toNat - r.toNat + 8) (by have := harea.1; omega)
+  have h1 := harea.below (n := r0.toNat - r.toNat + 8) (by have := harea.1; lia)
   have e : r0 - BitVec.ofNat 64 (r0.toNat - r.toNat + 8) = r - 8#64 := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    have := r0.isLt; have := r.isLt; omega
+    have := r0.isLt; have := r.isLt; lia
   rwa [e] at h1
 
 end Call

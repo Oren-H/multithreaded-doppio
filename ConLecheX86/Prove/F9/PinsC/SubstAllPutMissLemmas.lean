@@ -19,18 +19,18 @@ theorem fr_addr {r t : BitVec 64} (h : r = t - 56#64) :
     t = r + 56#64 ∧ t - 8#64 = r + 48#64 ∧ t - 16#64 = r + 40#64 ∧ t - 24#64 = r + 32#64 ∧
       t - 32#64 = r + 24#64 ∧ t - 36#64 = r + 20#64 ∧ t - 40#64 = r + 16#64 ∧ t - 48#64 = r + 8#64 ∧
       t - 56#64 = r := by
-  subst h; refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> bv_omega
+  subst h; refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 theorem subk_add' {T : BitVec 64} {a k b : Nat} (h : b + k = a) (_ha : a < 2 ^ 64) :
     T - BitVec.ofNat 64 a + BitVec.ofNat 64 k = T - BitVec.ofNat 64 b := by
   apply BitVec.eq_of_toNat_eq
   have hT := T.isLt
   simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem toNat_subk' {T : BitVec 64} {a : Nat} (h : a ≤ T.toNat) : (T - BitVec.ofNat 64 a).toNat = T.toNat - a := by
   have hT := T.isLt
-  rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; lia
 
 /-- **The 56 bytes below the entry's `rsp` `T`**, from the region's stack pointer `r = T - 56`: the 24-byte frame
 (8, 8, 4, 4), the four pushed words, the area below `r`. -/
@@ -40,22 +40,22 @@ theorem stack_r56 {lo T : BitVec 64} (h : lo.toNat + 56 ≤ T.toNat) :
       memRegion (T - 32#64) 8 ∗ memRegion (T - 24#64) 8 ∗ memRegion (T - 16#64) 8 ∗ memRegion (T - 8#64) 8 ∗
       memRegion lo ((T - 56#64).toNat - lo.toNat) := by
   have hT := T.isLt
-  have e56 : (T - 56#64).toNat = T.toNat - 56 := toNat_subk' (a := 56) (by omega)
+  have e56 : (T - 56#64).toNat = T.toNat - 56 := toNat_subk' (a := 56) (by lia)
   rw [memRegion_split_below (n := 56) h, e56]
   have s1 : memRegion (T - 56#64) 56 = memRegion (T - 56#64) 8 ∗ memRegion (T - 56#64 + BitVec.ofNat 64 8) 48 :=
-    memRegion_split _ 8 48 (by omega)
+    memRegion_split _ 8 48 (by lia)
   have s2 : memRegion (T - 48#64) 48 = memRegion (T - 48#64) 8 ∗ memRegion (T - 48#64 + BitVec.ofNat 64 8) 40 :=
-    memRegion_split _ 8 40 (by omega)
+    memRegion_split _ 8 40 (by lia)
   have s3 : memRegion (T - 40#64) 40 = memRegion (T - 40#64) 4 ∗ memRegion (T - 40#64 + BitVec.ofNat 64 4) 36 :=
-    memRegion_split _ 4 36 (by omega)
+    memRegion_split _ 4 36 (by lia)
   have s4 : memRegion (T - 36#64) 36 = memRegion (T - 36#64) 4 ∗ memRegion (T - 36#64 + BitVec.ofNat 64 4) 32 :=
-    memRegion_split _ 4 32 (by omega)
+    memRegion_split _ 4 32 (by lia)
   have s5 : memRegion (T - 32#64) 32 = memRegion (T - 32#64) 8 ∗ memRegion (T - 32#64 + BitVec.ofNat 64 8) 24 :=
-    memRegion_split _ 8 24 (by omega)
+    memRegion_split _ 8 24 (by lia)
   have s6 : memRegion (T - 24#64) 24 = memRegion (T - 24#64) 8 ∗ memRegion (T - 24#64 + BitVec.ofNat 64 8) 16 :=
-    memRegion_split _ 8 16 (by omega)
+    memRegion_split _ 8 16 (by lia)
   have s7 : memRegion (T - 16#64) 16 = memRegion (T - 16#64) 8 ∗ memRegion (T - 16#64 + BitVec.ofNat 64 8) 8 :=
-    memRegion_split _ 8 8 (by omega)
+    memRegion_split _ 8 8 (by lia)
   rw [subk_add' (a := 56) (k := 8) (b := 48) rfl (by decide)] at s1
   rw [subk_add' (a := 48) (k := 8) (b := 40) rfl (by decide)] at s2
   rw [subk_add' (a := 40) (k := 4) (b := 36) rfl (by decide)] at s3
@@ -74,14 +74,14 @@ theorem take_set_ge {α : Type} (l : List α) {i n : Nat} (h : n ≤ i) (v : α)
   intro m h1 h2
   simp only [List.length_take, List.length_set] at h1
   simp only [List.getElem_take, List.getElem_set]
-  split <;> first | omega | rfl
+  split <;> first | lia | rfl
 
 theorem drop_set_lt {α : Type} (l : List α) {i n : Nat} (h : i < n) (v : α) :
     (l.set i v).drop n = l.drop n := by
   apply List.ext_getElem (by simp only [List.length_drop, List.length_set])
   intro m h1 h2
   simp only [List.getElem_drop, List.getElem_set]
-  split <;> first | omega | rfl
+  split <;> first | lia | rfl
 
 /-- The area with the two words of slot `j` set (the put's two 8-byte stores). -/
 def wSet2 (ws : List (BitVec 64)) (j : Nat) (key w : BitVec 64) : List (BitVec 64) :=
@@ -97,28 +97,28 @@ theorem slot64 (a A : BitVec 64) (ws : List (BitVec 64)) (j : Nat) (hA : A = a +
     (a ↦₆₄* ws) = ((A ↦₆₄ ws.getD (2 * j) 0#64) ∗ (((A + 8#64) ↦₆₄ ws.getD (2 * j + 1) 0#64) ∗
       SlotRest a ws j)) := by
   subst hA
-  rw [words_cell a ws (2 * j) (by omega), show 8 * (2 * j) = 16 * j by omega, drop_getD (by omega),
+  rw [words_cell a ws (2 * j) (by lia), show 8 * (2 * j) = 16 * j by lia, drop_getD (by lia),
     pointsToWords64_cons]
   have e16 : a + BitVec.ofNat 64 (16 * j) + 8#64 + 8#64 = a + BitVec.ofNat 64 (16 * j) + 16#64 := by
     rw [BitVec.add_assoc]; rfl
-  rw [e16, show 2 * j + 1 + 1 = 2 * j + 2 by omega]
+  rw [e16, show 2 * j + 1 + 1 = 2 * j + 2 by lia]
   show _ = _ ∗ (_ ∗ ((a ↦₆₄* ws.take (2 * j)) ∗ ((a + BitVec.ofNat 64 (16 * j) + 16#64) ↦₆₄* ws.drop (2 * j + 2))))
   rw [sepConj_left_comm (a ↦₆₄* ws.take (2 * j))]
 
 theorem slotRest_wSet2 (a : BitVec 64) (ws : List (BitVec 64)) (j : Nat) (key w : BitVec 64) :
     SlotRest a (wSet2 ws j key w) j = SlotRest a ws j := by
   unfold SlotRest wSet2
-  rw [take_set_ge _ (by omega), take_set_ge _ (by omega), drop_set_lt _ (by omega), drop_set_lt _ (by omega)]
+  rw [take_set_ge _ (by lia), take_set_ge _ (by lia), drop_set_lt _ (by lia), drop_set_lt _ (by lia)]
 
 theorem getD_wSet2_key (ws : List (BitVec 64)) (j : Nat) (key w : BitVec 64) (hj : 2 * j + 1 < ws.length) :
     (wSet2 ws j key w).getD (2 * j) 0#64 = key := by
   unfold wSet2
-  rw [Walk.getD_set_ne _ _ _ (by omega), Walk.getD_set_same _ _ _ (by omega)]
+  rw [Walk.getD_set_ne _ _ _ (by lia), Walk.getD_set_same _ _ _ (by lia)]
 
 theorem getD_wSet2_w (ws : List (BitVec 64)) (j : Nat) (key w : BitVec 64) (hj : 2 * j + 1 < ws.length) :
     (wSet2 ws j key w).getD (2 * j + 1) 0#64 = w := by
   unfold wSet2
-  rw [Walk.getD_set_same _ _ _ (by simp; omega)]
+  rw [Walk.getD_set_same _ _ _ (by simp; lia)]
 
 theorem getD_wSet2_ne (ws : List (BitVec 64)) (j : Nat) (key w : BitVec 64) {n : Nat} (h1 : n ≠ 2 * j)
     (h2 : n ≠ 2 * j + 1) : (wSet2 ws j key w).getD n 0#64 = ws.getD n 0#64 := by
@@ -134,15 +134,15 @@ theorem slot64_set (a A : BitVec 64) (ws : List (BitVec 64)) (j : Nat) (hA : A =
 
 theorem wKey_wSet2_ne (ws : List (BitVec 64)) {j j' : Nat} (key w : BitVec 64) (h : j' ≠ j) :
     wKey (wSet2 ws j key w) j' = wKey ws j' := by
-  rw [wKey_def, wKey_def, getD_wSet2_ne _ _ _ _ (by omega) (by omega)]
+  rw [wKey_def, wKey_def, getD_wSet2_ne _ _ _ _ (by lia) (by lia)]
 
 theorem wGen_wSet2_ne (ws : List (BitVec 64)) {j j' : Nat} (key w : BitVec 64) (h : j' ≠ j) :
     wGen (wSet2 ws j key w) j' = wGen ws j' := by
-  rw [wGen_def, wGen_def, getD_wSet2_ne _ _ _ _ (by omega) (by omega)]
+  rw [wGen_def, wGen_def, getD_wSet2_ne _ _ _ _ (by lia) (by lia)]
 
 theorem wRes_wSet2_ne (ws : List (BitVec 64)) {j j' : Nat} (key w : BitVec 64) (h : j' ≠ j) :
     wRes (wSet2 ws j key w) j' = wRes ws j' := by
-  rw [wRes_def, wRes_def, getD_wSet2_ne _ _ _ _ (by omega) (by omega)]
+  rw [wRes_def, wRes_def, getD_wSet2_ne _ _ _ _ (by lia) (by lia)]
 
 /-- **The put keeps the walk's memo** when the put entry satisfies `P` (the stamp half of the word is the
 generation). -/
@@ -152,11 +152,11 @@ theorem memo_put64 {P : BitVec 64 → BitVec 32 → Prop} {k : Nat} {gen : BitVe
     MemoOK P k gen (wSet2 ws (kslot k i) key w) := by
   intro i' hi' hg'
   have hj : 2 * kslot k i + 1 < ws.length := by
-    rw [hlen]; simp only [kslot, kSlots, aWords, Walk.kWords] at *; omega
+    rw [hlen]; simp only [kslot, kSlots, aWords, Walk.kWords] at *; lia
   by_cases e : i' = i
   · subst e
     rw [wKey_def, getD_wSet2_key _ _ _ _ hj, wRes_def, getD_wSet2_w _ _ _ _ hj]; exact hp
-  · have ne : kslot k i' ≠ kslot k i := by simp only [kslot]; omega
+  · have ne : kslot k i' ≠ kslot k i := by simp only [kslot]; lia
     rw [wGen_wSet2_ne _ _ _ ne] at hg'
     rw [wKey_wSet2_ne _ _ _ ne, wRes_wSet2_ne _ _ _ ne]
     exact hm i' hi' hg'
@@ -175,7 +175,7 @@ theorem stamps_put64 {gen : BitVec 32} {ws : List (BitVec 64)} (hs : StampsLe ge
 theorem lo_or_shl (a : BitVec 64) (g : BitVec 32) : ((a <<< 32) ||| g.setWidth 64).setWidth 32 = g := by
   ext i hi
   simp only [BitVec.getElem_setWidth, BitVec.getLsbD_or, BitVec.getLsbD_shiftLeft, BitVec.getLsbD_setWidth]
-  have h64 : i < 64 := by omega
+  have h64 : i < 64 := by lia
   simp [show (i : Nat) < 32 from hi, h64]
 
 theorem hi_or_shl (a : BitVec 64) (g : BitVec 32) :
@@ -183,8 +183,8 @@ theorem hi_or_shl (a : BitVec 64) (g : BitVec 32) :
   ext i hi
   simp only [BitVec.getElem_setWidth, BitVec.getLsbD_ushiftRight, BitVec.getLsbD_or, BitVec.getLsbD_shiftLeft,
     BitVec.getLsbD_setWidth]
-  have h1 : 32 + i < 64 := by omega
-  simp [h1, show ¬ (32 + (i : Nat) < 32) by omega]
+  have h1 : 32 + i < 64 := by lia
+  simp [h1, show ¬ (32 + (i : Nat) < 32) by lia]
 
 /-! ## The binary arms (app, lam, forallE): the node, the model, the ghost state along the calls -/
 
@@ -214,13 +214,13 @@ theorem bin_facts {st : Store} (hwf : st.WF) {e f a : Nat} {ctor : Handle → Ha
 theorem sw32_eq_of' {r : BitVec 64} {v : Nat} (hr : r.toNat < 2 ^ 32) (h : r.toNat = v) :
     BitVec.setWidth 32 r = BitVec.ofNat 32 v := by
   apply BitVec.eq_of_toNat_eq
-  rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
 
 theorem toNat_of_sw32' {r : BitVec 64} {v : Nat} (hr : r.toNat < 2 ^ 32) (hv : v < 2 ^ 32)
     (h : BitVec.setWidth 32 r = BitVec.ofNat 32 v) : r.toNat = v := by
   have := congrArg BitVec.toNat h
   rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 theorem and_false1' {x f y a : Nat} (h : x ≠ f) : (x == f && y == a) = false := by simp [h]
 

@@ -109,10 +109,10 @@ theorem indNext_midRt {T : TierI} {dl : BitVec 64} {g : Mid T} {σ1 : RState} {x
   show (dl + BitVec.ofNat 64 (8 * (g.dws.take (1 + 8 * g.cs.length) ++ NW ++
       g.dws.drop (9 + 8 * g.cs.length)).length + 8 * (g.rws ++ aw ++ cw).length)).toNat = _
   rw [hdl, List.length_append, List.length_append, BitVec.toNat_add, BitVec.toNat_ofNat,
-    Nat.mod_eq_of_lt (show 8 * g.dws.length + 8 * (g.rws.length + aw.length + cw.length) < 2 ^ 64 by omega),
+    Nat.mod_eq_of_lt (show 8 * g.dws.length + 8 * (g.rws.length + aw.length + cw.length) < 2 ^ 64 by lia),
     Nat.mod_eq_of_lt (show dl.toNat + (8 * g.dws.length + 8 * (g.rws.length + aw.length + cw.length)) < 2 ^ 64 by
-      omega)]
-  omega
+      lia)]
+  lia
 
 variable [XHost] {W : ConLecheX86.F2.Prove.F7.KView} {K : EnvV → Nat → Bool → KnotH} {I : IndCtx RState}
   {hI : I = indCtxK K I.checkConstantVal false}
@@ -141,7 +141,7 @@ theorem indBE_ok {a : IArgs (envTier W K I hI hN) InA} {dl : BitVec 64} {g : Mid
   obtain ⟨hd0, hd1, htl, hts, hTQ, hcsle, hrep0, hgeo0, hka0, hext, hφ0, hext_pk, hdlrt, hmrt, hrtle, hroom0, hrecs,
     hwr, hdesc, hfire⟩ := hok
   have hkm : a.a.p.k = a.a.p.members.length := rfl
-  have hlen9 : 9 + 8 * g.cs.length ≤ g.dws.length := by rw [hd0]; omega
+  have hlen9 : 9 + 8 * g.cs.length ≤ g.dws.length := by rw [hd0]; lia
   have hmid := indNext_midRt (σ1 := σ1) (x' := x') (φ' := φ') (CC := CC) hn8 hlen9 hmrt hrt
   have hdl := ConLecheX86.Prove.F11.Blk.IIns.splice_length g.dws NW g.cs.length hn8 hlen9
   generalize hG : indNext (envTier W K I hI hN) dl g σ1 x' φ' CC NW aw cw = G at hmid hnew ⊢
@@ -166,10 +166,10 @@ theorem indBE_ok {a : IArgs (envTier W K I hI hN) InA} {dl : BitVec 64} {g : Mid
     rcases he with he | he
     · exact Or.inl (Or.inl (Or.inl he))
     · exact Or.inr he
-  have hti : g.cs.length < g.tbs.length := by rw [htl]; omega
+  have hti : g.cs.length < g.tbs.length := by rw [htl]; lia
   have hnew' : DescAtE a.a.b a.a.R (midWR (envTier W K I hI hN) a dl G) NW
       ((ConLecheX86.Prove.F11.Blk.IIns.dlTbs g.tbs (g.cs.length + 1))[g.cs.length]'(by simp)) CC := by
-    rw [ConLecheX86.Prove.F11.Blk.IIns.dlTbs_getElem g.tbs (g.cs.length + 1) g.cs.length (by omega) hti, ← ConLecheX86.Prove.F11.Blk.IIns.getD_eq _ _ hti none, hcsl]
+    rw [ConLecheX86.Prove.F11.Blk.IIns.dlTbs_getElem g.tbs (g.cs.length + 1) g.cs.length (by lia) hti, ← ConLecheX86.Prove.F11.Blk.IIns.getD_eq _ _ hti none, hcsl]
     exact hnew
   have hwr' : WRLay (dl + BitVec.ofNat 64 (8 * g.dws.length)) G.wrs G.rws := by
     rw [hGwrs, hGrws]
@@ -184,19 +184,19 @@ theorem indBE_ok {a : IArgs (envTier W K I hI hN) InA} {dl : BitVec 64} {g : Mid
       unfold midRt
       rw [ibe_ofs, ibe_ofs, List.length_append]
       congr 2
-      omega
+      lia
     rw [e2] at h2
     exact h2
   refine ⟨by rw [hGdl]; exact hd0, by rw [hGdws, ConLecheX86.Prove.F11.Blk.IIns.cgb_splice_getD0 _ _ _ hn8 hlen9]; exact hd1,
     by rw [hGtbs]; exact htl, by rw [hGtbs]; exact hts, by rw [hGtbs]; exact hTQ,
-    by rw [hGcs, List.length_append, List.length_singleton]; omega,
+    by rw [hGcs, List.length_append, List.length_singleton]; lia,
     by rw [hGcs, hGx, hGσ, ConLecheX86.Prove.F11.Blk.IIns.pushAll_snoc]; exact hrep,
     by rw [hGx]; exact ConLecheX86.F2.Prove.F11.IGeom.trans _ hgeo0 hgeo,
     by rw [hGx]; exact hka, by rw [hGσ]; exact ConLecheX86.Model.Store.Ext.trans hext hext1,
     by rw [hGφ]; exact Nat.le_trans hφ hφ0,
     by rw [hGσ, hGx]; exact ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext1 hext_pk hext1_pk, hdlrt,
-    by rw [hmid, hrt, hmrt, hGdl, hGrl]; omega,
-    by rw [hmid, hrt]; omega,
+    by rw [hmid, hrt, hmrt, hGdl, hGrl]; lia,
+    by rw [hmid, hrt]; lia,
     by rw [hmid]; exact hroom,
     ?_, by rw [hGdl]; exact hwr', ?_, ?_⟩
   · rw [hGcs, hGx]
@@ -248,13 +248,13 @@ theorem indBE_pre {FA : RO → BitVec 64 → BlockShape → Prop} {nd : Nat}
     simpa [BlockShape.k] using ConLecheX86.Prove.F11.Blk.IIns.length_le_remSteps a.a.p.members
   have hb : ConLecheX86.Prove.F11.Blk.IIns.remSteps a.a.p.members + a.a.p.recs.length < 2 ^ 40 := hbnd
   refine ⟨hregs, indBE_ok hok hik hcsl hn8 hrep hgeo hka hext1 hφ hext1_pk hrt hroom hnew (fun _ _ => trivial), hbnd,
-    hrbp, ?_, ?_, by omega, ?_, ⟨σ0, σf, hIR, ?_, ?_⟩⟩
+    hrbp, ?_, ?_, by lia, ?_, ⟨σ0, σf, hIR, ?_, ?_⟩⟩
   · rw [hr13', BitVec.toNat_add, hr13]
     simp only [BitVec.toNat_ofNat]
-    omega
+    lia
   · rw [hr12', hr12, show (64#64 : BitVec 64) = BitVec.ofNat 64 64 from rfl, ibe_ofs]
     congr 2
-    all_goals omega
+    all_goals lia
   · show (g.cs ++ _).length = i + 1
     rw [List.length_append, List.length_singleton, hcsl]
   · show @ConLecheX86.Prove.F11.Blk.IIns.formersTake RState (envTier W K I hI hN).I a.a.p isRec (i + 1) σ0 = .ok (g.cs ++ _, σf)
@@ -278,7 +278,7 @@ theorem indBE_mem {T : TierI} {a : IArgs T InA} {F : SepProp} {ra : Int64} {t : 
   have hmid := indNext_midRt (σ1 := σ1) (x' := x') (φ' := φ') (CC := CC) hn8 hlen9 hmrt hrt
   have hdl := ConLecheX86.Prove.F11.Blk.IIns.splice_length g.dws NW g.cs.length hn8 hlen9
   have htk : (g.dws.take (1 + 8 * g.cs.length)).length = 1 + 8 * g.cs.length := by
-    rw [List.length_take]; omega
+    rw [List.length_take]; lia
   unfold MidMem
   rw [hmid]
   show _ ⊢ _ ∗ _ ∗ _ ∗ (_ ∗ _ ∗ _ ∗ _ ∗
@@ -287,9 +287,9 @@ theorem indBE_mem {T : TierI} {a : IArgs T InA} {F : SepProp} {ra : Int64} {t : 
         g.dws.drop (9 + 8 * g.cs.length)).length)) ↦₆₄* (g.rws ++ aw ++ cw))) ∗ _ ∗ _)
   rw [hdl, ConLecheX86.Prove.F11.Blk.IIns.words64_append, ConLecheX86.Prove.F11.Blk.IIns.words64_append, ConLecheX86.Prove.F11.Blk.IIns.words64_append, ConLecheX86.Prove.F11.Blk.IIns.words64_append, htk, List.length_append, htk, hn8]
   have e1 : dl + BitVec.ofNat 64 (8 * (1 + 8 * g.cs.length)) = dl + BitVec.ofNat 64 (8 + 64 * i) := by
-    rw [hcsl]; congr 2; omega
+    rw [hcsl]; congr 2; lia
   have e2 : dl + BitVec.ofNat 64 (8 * (1 + 8 * g.cs.length + 8)) = dl + BitVec.ofNat 64 (72 + 64 * i) := by
-    rw [hcsl]; congr 2; omega
+    rw [hcsl]; congr 2; lia
   have e3 : dl + BitVec.ofNat 64 (8 * g.dws.length) + BitVec.ofNat 64 (8 * g.rws.length) = midRt T dl g := by
     unfold midRt; rw [ibe_ofs]
   have e4 : dl + BitVec.ofNat 64 (8 * g.dws.length) + BitVec.ofNat 64 (8 * (g.rws ++ aw).length)
@@ -297,7 +297,7 @@ theorem indBE_mem {T : TierI} {a : IArgs T InA} {F : SepProp} {ra : Int64} {t : 
     unfold midRt
     rw [ibe_ofs, ibe_ofs, List.length_append]
     congr 2
-    omega
+    lia
   rw [e1, e2, e3, e4, hcsl]
   unfold indAfterMem
   simp only [sepConj_assoc]
@@ -346,7 +346,7 @@ theorem indBE_exit {FA : RO → BitVec 64 → BlockShape → Prop} {nd : Nat}
       (Kraken.Labels.label! "ib_install__ind") s M := by
   have hlen9 : 9 + 8 * g.cs.length ≤ g.dws.length := by
     obtain ⟨hd0, -⟩ := hok
-    rw [hd0]; omega
+    rw [hd0]; lia
   refine exit_cut (C := cuts2 (envTier W K I hI hN) CR0 FA nd a F ra t)
     (.ind dl isRec (i + 1)
       (indNext (envTier W K I hI hN) dl g σ1 x' φ' (.indInfo ((ConLecheX86.Prove.F11.Blk.IIns.fmList a.a.p).getD i default).1 caps) NW aw cw))

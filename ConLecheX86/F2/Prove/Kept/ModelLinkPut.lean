@@ -33,7 +33,7 @@ theorem KRel.putT1 {L2 : Lim2} {s : RState} {us : List (BitVec 32)} {t1m t2m : S
     simp only [↓reduceIte]
     have h2 := two_le_of_isE hwf hE
     obtain ⟨hside, hcnt, hlim⟩ := SideViewPut.sideView_put (st := s.store) (tm := s.t1) (lim := L2.t1)
-      hr.t12.side1 hr.t12.cnt1 hr.t12.lim1 hs (by omega) hh hv0 hv
+      hr.t12.side1 hr.t12.cnt1 hr.t12.lim1 hs (by lia) hh hv0 hv
     exact ⟨ConLecheX86.F2.Roots.Prove.Kept.T12Rel.putT1M hr.t12 hE hs hside hcnt hlim (hr.t12.t1ok.put hh hside.ok), hx, hp⟩
 
 /-- **T2 after `kr_wcore_put`'s plain write**: unit `h + 5`, or T2M's put of a 12-byte node; the model's
@@ -54,7 +54,7 @@ theorem KRel.putT2 {L2 : Lim2} {s : RState} {us : List (BitVec 32)} {t1m t2m : S
     simp only [↓reduceIte]
     have h2 := two_le_of_isE hwf hE
     obtain ⟨hside, hcnt, hlim⟩ := SideViewPut.sideView_put (st := s.store) (tm := s.t2) (lim := L2.t2)
-      hr.t12.side2 hr.t12.cnt2 hr.t12.lim2 hs (by omega) hh hv0 hv
+      hr.t12.side2 hr.t12.cnt2 hr.t12.lim2 hs (by lia) hh hv0 hv
     exact ⟨ConLecheX86.F2.Roots.Prove.Kept.T12Rel.putT2M hr.t12 hE hs hside hcnt hlim ((SP.sidePut_short _ _ _).trans hr.t12.sh2), hx, hp⟩
 
 theorem TypePut.wImg_us (x : TypePut.ArgsJ) (img : StoreImg2) :
@@ -135,7 +135,7 @@ theorem link_type_put {L2 : Lim2} {x : TypePut.ArgsJ} {s : RState} {t2m : SideIm
         simp only [Bool.false_eq_true, ↓reduceIte]
         rw [hm, himg, TypePut.wImg_us]
         exact hr.putT1 hwf hE (by rw [hst]; exact smallU_eq hsi hE')
-          (fun hs => by have := len5_of_isE hsi hE' (by rw [← hst]; exact hs); omega) hh32 hv0 hv
+          (fun hs => by have := len5_of_isE hsi hE' (by rw [← hst]; exact hs); lia) hh32 hv0 hv
       · rw [hU, hn']
     ·
       rw [hn] at hpost
@@ -169,7 +169,7 @@ theorem link_type_put {L2 : Lim2} {x : TypePut.ArgsJ} {s : RState} {t2m : SideIm
               Bool.false_eq_true, ↓reduceIte]
           rw [hm, hi1, TypePut.wImg_us]
           exact hr1.putT1 hok1.wf2 hE1 (smallU_eq hok1 hE1)
-            (fun hs => by have := len5_of_isE hok1 hE1 hs; omega) hh32 hv0 hv
+            (fun hs => by have := len5_of_isE hok1 hE1 hs; lia) hh32 hv0 hv
         · simp only [↓reduceIte]
           have hb1' : nres img1.us x.h = true := by rw [← hni]; exact hb1
           have hi1 : img' = img1 := by simp only [himg, hb1', ↓reduceIte]

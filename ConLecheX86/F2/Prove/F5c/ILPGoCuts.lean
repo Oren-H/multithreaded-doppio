@@ -309,7 +309,7 @@ theorem go_ret {V : Tables2} {N : Nat} {x : LPArgs V} {R : SepProp} {ra : Int64}
       (LPMem x t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rsp.toBitVec img' vi' x.gen ws' ∗ R)) :
     (goCb V N).Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [BitVec.sub_zero, memRegion_zero, emp_sepConj]
   refine Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono_left ?_)) hm
   exact Entails.sepExists_right st' (Entails.sepExists_right img' (Entails.sepExists_right vi'
@@ -367,14 +367,14 @@ the memory of the three-word frame at the same ghost state (the room's contents 
 theorem mem7_mem3 {V : Tables2} {x : LPArgs V} {R : SepProp} {ra : Int64} {t : MachineData} {ls : LS V}
     {w0 w1 w2 w3 : BitVec 64} (h56 : x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat) :
     Mem7 x R ra t ls w0 w1 w2 w3 ⊢ Mem3 x R ra t ls := by
-  have e1 : t.regs.rsp.toBitVec - 24#64 - 8#64 = t.regs.rsp.toBitVec - 32#64 := by bv_omega
-  have e2 : t.regs.rsp.toBitVec - 32#64 - 8#64 = t.regs.rsp.toBitVec - 40#64 := by bv_omega
-  have e3 : t.regs.rsp.toBitVec - 40#64 - 8#64 = t.regs.rsp.toBitVec - 48#64 := by bv_omega
-  have e4 : t.regs.rsp.toBitVec - 48#64 - 8#64 = t.regs.rsp.toBitVec - 56#64 := by bv_omega
-  have n1 : x.lo.toNat + 8 ≤ (t.regs.rsp.toBitVec - 24#64).toNat := by bv_omega
-  have n2 : x.lo.toNat + 8 ≤ (t.regs.rsp.toBitVec - 32#64).toNat := by bv_omega
-  have n3 : x.lo.toNat + 8 ≤ (t.regs.rsp.toBitVec - 40#64).toNat := by bv_omega
-  have n4 : x.lo.toNat + 8 ≤ (t.regs.rsp.toBitVec - 48#64).toNat := by bv_omega
+  have e1 : t.regs.rsp.toBitVec - 24#64 - 8#64 = t.regs.rsp.toBitVec - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : t.regs.rsp.toBitVec - 32#64 - 8#64 = t.regs.rsp.toBitVec - 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : t.regs.rsp.toBitVec - 40#64 - 8#64 = t.regs.rsp.toBitVec - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : t.regs.rsp.toBitVec - 48#64 - 8#64 = t.regs.rsp.toBitVec - 56#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have n1 : x.lo.toNat + 8 ≤ (t.regs.rsp.toBitVec - 24#64).toNat := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have n2 : x.lo.toNat + 8 ≤ (t.regs.rsp.toBitVec - 32#64).toNat := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have n3 : x.lo.toNat + 8 ≤ (t.regs.rsp.toBitVec - 40#64).toNat := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have n4 : x.lo.toNat + 8 ≤ (t.regs.rsp.toBitVec - 48#64).toNat := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   unfold Mem7 Mem3 Pushed Pushed3 Frame7 Frame3
   rw [ConLecheX86.Prove.F5c.ILPGo.stackCells_split n1, e1, ConLecheX86.Prove.F5c.ILPGo.stackCells_split n2, e2,
     ConLecheX86.Prove.F5c.ILPGo.stackCells_split n3, e3, ConLecheX86.Prove.F5c.ILPGo.stackCells_split n4, e4]

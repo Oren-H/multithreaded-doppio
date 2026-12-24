@@ -82,29 +82,29 @@ theorem hex_at {b : Nat} (hb : b < 256) :
 
 theorem clsOfN_lt (b : Nat) : clsOfN b < 5 := by
   unfold clsOfN; repeat' split
-  all_goals omega
+  all_goals lia
 
 theorem cls0 {b : Nat} (h : clsOfN b = 0) : 0x20 ≤ b ∧ b < 0x80 ∧ b ≠ 0x22 ∧ b ≠ 0x5C := by
   unfold clsOfN at h; repeat' split at h
-  all_goals omega
+  all_goals lia
 
 theorem cls1 {b : Nat} (h : clsOfN b = 1) : b = 0x22 := by
   unfold clsOfN at h; repeat' split at h
-  all_goals omega
+  all_goals lia
 
 theorem cls2 {b : Nat} (h : clsOfN b = 2) : b = 0x5C := by
   unfold clsOfN at h; repeat' split at h
-  all_goals omega
+  all_goals lia
 
 theorem cls4 {b : Nat} (h : clsOfN b = 4) : 0x80 ≤ b := by
   unfold clsOfN at h; repeat' split at h
-  all_goals omega
+  all_goals lia
 
 theorem hexOfN_le (b : Nat) : hexOfN b ≤ 255 := by
   unfold hexOfN
   cases hv : hexValue? (UInt8.ofNat b) with
   | none => simp
-  | some v => have := hexValue?_lt hv; simp; omega
+  | some v => have := hexValue?_lt hv; simp; lia
 
 /-- A table value at most 15 is the byte's hexadecimal digit value; such a byte is no LF. -/
 theorem hex_ok {b : Nat} (h : hexOfN b ≤ 15) :
@@ -112,17 +112,17 @@ theorem hex_ok {b : Nat} (h : hexOfN b ≤ 15) :
   unfold hexOfN at *
   cases hv : hexValue? (UInt8.ofNat b) with
   | none => rw [hv] at h; simp at h
-  | some v => rw [hv] at h; simp only [Option.getD_some] at h ⊢; exact ⟨trivial, by omega⟩
+  | some v => rw [hv] at h; simp only [Option.getD_some] at h ⊢; exact ⟨trivial, by lia⟩
 
 theorem hex_ne_lf {b : Nat} (h : hexOfN b ≤ 15) (hb : b < 256) : b ≠ 10 := by
   intro e; subst e
   have : hexOfN 10 = 255 := by decide
-  omega
+  lia
 
 /-! ## Characters and their UTF-8 encodings -/
 
 theorem valid_of {u : Nat} (h : u < 0xD800 ∨ (0xE000 ≤ u ∧ u < 0x110000)) : u.isValidChar := by
-  simp only [Nat.isValidChar]; omega
+  simp only [Nat.isValidChar]; lia
 
 theorem val_ofNat {u : Nat} (h : u.isValidChar) : (Char.ofNat u).val.toNat = u := charOfNat_toNat h
 
@@ -159,42 +159,42 @@ theorem l4 {a b c d a' b' c' d' : Nat} (h1 : a = a') (h2 : b = b') (h3 : c = c')
   subst h1 h2 h3 h4; rfl
 
 theorem enc1 {u : Nat} (h : u < 0x80) : String.utf8EncodeChar (Char.ofNat u) = [UInt8.ofNat u] := by
-  have hv := val_ofNat (valid_of (u := u) (by omega))
+  have hv := val_ofNat (valid_of (u := u) (by lia))
   simp only [String.utf8EncodeChar, hv]
-  rw [itT (by omega)]
+  rw [itT (by lia)]
 
 theorem enc2 {u : Nat} (h1 : 0x80 ≤ u) (h2 : u < 0x800) :
     String.utf8EncodeChar (Char.ofNat u) = [UInt8.ofNat (u / 64 + 0xC0), UInt8.ofNat (u % 64 + 0x80)] := by
-  have hv := val_ofNat (valid_of (u := u) (by omega))
+  have hv := val_ofNat (valid_of (u := u) (by lia))
   simp only [String.utf8EncodeChar, hv]
-  rw [itF (by omega), itT (by omega)]
-  exact l2 (by omega) (by omega)
+  rw [itF (by lia), itT (by lia)]
+  exact l2 (by lia) (by lia)
 
 theorem enc3 {u : Nat} (h1 : 0x800 ≤ u) (h2 : u < 0x10000) (hs : u < 0xD800 ∨ 0xE000 ≤ u) :
     String.utf8EncodeChar (Char.ofNat u) =
       [UInt8.ofNat (u / 4096 + 0xE0), UInt8.ofNat (u / 64 % 64 + 0x80), UInt8.ofNat (u % 64 + 0x80)] := by
-  have hv := val_ofNat (valid_of (u := u) (by omega))
+  have hv := val_ofNat (valid_of (u := u) (by lia))
   simp only [String.utf8EncodeChar, hv]
-  rw [itF (by omega), itF (by omega), itT (by omega)]
-  exact l3 (by omega) (by omega) (by omega)
+  rw [itF (by lia), itF (by lia), itT (by lia)]
+  exact l3 (by lia) (by lia) (by lia)
 
 theorem enc4 {u : Nat} (h1 : 0x10000 ≤ u) (h2 : u < 0x110000) :
     String.utf8EncodeChar (Char.ofNat u) =
       [UInt8.ofNat (u / 262144 + 0xF0), UInt8.ofNat (u / 4096 % 64 + 0x80), UInt8.ofNat (u / 64 % 64 + 0x80),
         UInt8.ofNat (u % 64 + 0x80)] := by
-  have hv := val_ofNat (valid_of (u := u) (by omega))
+  have hv := val_ofNat (valid_of (u := u) (by lia))
   simp only [String.utf8EncodeChar, hv]
-  rw [itF (by omega), itF (by omega), itF (by omega)]
-  exact l4 (by omega) (by omega) (by omega) (by omega)
+  rw [itF (by lia), itF (by lia), itF (by lia)]
+  exact l4 (by lia) (by lia) (by lia) (by lia)
 
 /-! ## The UTF-8 sequences the code accepts are the encodings of characters from `0x80` on -/
 
 theorem utf8_2 {b0 b1 : Nat} (h0 : 0xC2 ≤ b0) (h0' : b0 ≤ 0xDF) (h1 : 0x80 ≤ b1) (h1' : b1 ≤ 0xBF) :
     ∃ c, PlainChar c ∧ String.utf8EncodeChar c = [UInt8.ofNat b0, UInt8.ofNat b1] := by
-  refine ⟨Char.ofNat ((b0 - 0xC0) * 64 + (b1 - 0x80)), plain_of (valid_of (by omega)) (by omega) (by omega)
-    (by omega), ?_⟩
-  rw [enc2 (by omega) (by omega)]
-  exact l2 (by omega) (by omega)
+  refine ⟨Char.ofNat ((b0 - 0xC0) * 64 + (b1 - 0x80)), plain_of (valid_of (by lia)) (by lia) (by lia)
+    (by lia), ?_⟩
+  rw [enc2 (by lia) (by lia)]
+  exact l2 (by lia) (by lia)
 
 theorem utf8_3 {b0 b1 b2 : Nat} (h0 : 0xE0 ≤ b0) (h0' : b0 ≤ 0xEF) (h1 : 0x80 ≤ b1) (h1' : b1 ≤ 0xBF)
     (he0 : b0 = 0xE0 → 0xA0 ≤ b1) (hed : b0 = 0xED → b1 ≤ 0x9F) (h2 : 0x80 ≤ b2) (h2' : b2 ≤ 0xBF) :
@@ -202,16 +202,16 @@ theorem utf8_3 {b0 b1 b2 : Nat} (h0 : 0xE0 ≤ b0) (h0' : b0 ≤ 0xEF) (h1 : 0x8
   have hs : (b0 - 0xE0) * 4096 + (b1 - 0x80) * 64 + (b2 - 0x80) < 0xD800 ∨
       0xE000 ≤ (b0 - 0xE0) * 4096 + (b1 - 0x80) * 64 + (b2 - 0x80) := by
     by_cases h : b0 = 0xED
-    · have := hed h; omega
-    · omega
+    · have := hed h; lia
+    · lia
   have hlo : 0x800 ≤ (b0 - 0xE0) * 4096 + (b1 - 0x80) * 64 + (b2 - 0x80) := by
     by_cases h : b0 = 0xE0
-    · have := he0 h; omega
-    · omega
+    · have := he0 h; lia
+    · lia
   refine ⟨Char.ofNat ((b0 - 0xE0) * 4096 + (b1 - 0x80) * 64 + (b2 - 0x80)),
-    plain_of (valid_of (by omega)) (by omega) (by omega) (by omega), ?_⟩
-  rw [enc3 hlo (by omega) hs]
-  exact l3 (by omega) (by omega) (by omega)
+    plain_of (valid_of (by lia)) (by lia) (by lia) (by lia), ?_⟩
+  rw [enc3 hlo (by lia) hs]
+  exact l3 (by lia) (by lia) (by lia)
 
 theorem utf8_4 {b0 b1 b2 b3 : Nat} (h0 : 0xF0 ≤ b0) (h0' : b0 ≤ 0xF4) (h1 : 0x80 ≤ b1) (h1' : b1 ≤ 0xBF)
     (hf0 : b0 = 0xF0 → 0x90 ≤ b1) (hf4 : b0 = 0xF4 → b1 ≤ 0x8F) (h2 : 0x80 ≤ b2) (h2' : b2 ≤ 0xBF)
@@ -220,21 +220,21 @@ theorem utf8_4 {b0 b1 b2 b3 : Nat} (h0 : 0xF0 ≤ b0) (h0' : b0 ≤ 0xF4) (h1 : 
       String.utf8EncodeChar c = [UInt8.ofNat b0, UInt8.ofNat b1, UInt8.ofNat b2, UInt8.ofNat b3] := by
   have hlo : 0x10000 ≤ (b0 - 0xF0) * 262144 + (b1 - 0x80) * 4096 + (b2 - 0x80) * 64 + (b3 - 0x80) := by
     by_cases h : b0 = 0xF0
-    · have := hf0 h; omega
-    · omega
+    · have := hf0 h; lia
+    · lia
   have hhi : (b0 - 0xF0) * 262144 + (b1 - 0x80) * 4096 + (b2 - 0x80) * 64 + (b3 - 0x80) < 0x110000 := by
     by_cases h : b0 = 0xF4
-    · have := hf4 h; omega
-    · omega
+    · have := hf4 h; lia
+    · lia
   refine ⟨Char.ofNat ((b0 - 0xF0) * 262144 + (b1 - 0x80) * 4096 + (b2 - 0x80) * 64 + (b3 - 0x80)),
-    plain_of (valid_of (by omega)) (by omega) (by omega) (by omega), ?_⟩
+    plain_of (valid_of (by lia)) (by lia) (by lia) (by lia), ?_⟩
   rw [enc4 hlo hhi]
-  exact l4 (by omega) (by omega) (by omega) (by omega)
+  exact l4 (by lia) (by lia) (by lia) (by lia)
 
 /-- A plain ASCII byte is the encoding of a plain character. -/
 theorem ascii_plain {b : Nat} (h20 : 0x20 ≤ b) (h80 : b < 0x80) (hq : b ≠ 0x22) (hbs : b ≠ 0x5C) :
     ∃ c, PlainChar c ∧ String.utf8EncodeChar c = [UInt8.ofNat b] :=
-  ⟨Char.ofNat b, plain_of (valid_of (by omega)) h20 hq hbs, enc1 h80⟩
+  ⟨Char.ofNat b, plain_of (valid_of (by lia)) h20 hq hbs, enc1 h80⟩
 
 /-! ## Escapes -/
 
@@ -268,7 +268,7 @@ theorem uni_bmp {a b c d : UInt8} {va vb vc vd : Nat} (ha : hexValue? a = some v
     StrChar [0x5C, 0x75, a, b, c, d] (Char.ofNat (hex4N va vb vc vd)) := by
   have la := hexValue?_lt ha; have lb := hexValue?_lt hb; have lc := hexValue?_lt hc; have ld := hexValue?_lt hd
   have hv : (Char.ofNat (hex4N va vb vc vd)).val.toNat = hex4N va vb vc vd :=
-    val_ofNat (valid_of (by unfold hex4N at *; omega))
+    val_ofNat (valid_of (by unfold hex4N at *; lia))
   have hx : Hex4 [a, b, c, d] (Char.ofNat (hex4N va vb vc vd)).val.toNat := by
     rw [hv]; exact Hex4.mk ha hb hc hd
   exact .unicode hx
@@ -286,7 +286,7 @@ theorem uni_pair {a b c d e f g h : UInt8} {va vb vc vd ve vf vg vh : Nat} (ha :
       (Char.ofNat (pairN (hex4N va vb vc vd) (hex4N ve vf vg vh))) := by
   have hv : (Char.ofNat (pairN (hex4N va vb vc vd) (hex4N ve vf vg vh))).val.toNat =
       0x10000 + (hex4N va vb vc vd - 0xD800) * 0x400 + (hex4N ve vf vg vh - 0xDC00) :=
-    val_ofNat (valid_of (by unfold pairN; omega))
+    val_ofNat (valid_of (by unfold pairN; lia))
   exact .surrogatePair (Hex4.mk ha hb hc hd) (Hex4.mk he hf hg hh) a1 a2 a3 a4 hv
 
 /-! ## The loop invariants -/
@@ -335,16 +335,16 @@ theorem CopyOk.plain {L : List (BitVec 8)} {k n : Nat} {A W : List (BitVec 8)} {
 /-! ## The end: the closing quote -/
 
 theorem nolf_get {L : List (BitVec 8)} {q : Nat} (h : 0x0A#8 ∉ L.take q) (hq : q ≤ L.length) :
-    ∀ j (hj : j < q), L[j]'(by omega) ≠ 0x0A#8 := by
+    ∀ j (hj : j < q), L[j]'(by lia) ≠ 0x0A#8 := by
   intro j hj he
   apply h
   rw [List.mem_iff_getElem]
-  exact ⟨j, by rw [List.length_take]; omega, by rw [List.getElem_take]; exact he⟩
+  exact ⟨j, by rw [List.length_take]; lia, by rw [List.getElem_take]; exact he⟩
 
 theorem line_quote {L : List (BitVec 8)} {q : Nat} (hq : q < L.length) (hnolf : 0x0A#8 ∉ L.take q)
     (hquote : L[q] = 0x22#8) :
     line L = bytesU (L.take q) ++ 0x22 :: line (L.drop (q + 1)) := by
-  rw [line_drop (k := q) (by omega) (nolf_get hnolf (by omega)), line_of_ne hq (by rw [hquote]; decide), hquote]
+  rw [line_drop (k := q) (by lia) (nolf_get hnolf (by lia)), line_of_ne hq (by rw [hquote]; decide), hquote]
   rfl
 
 theorem str_end {L : List (BitVec 8)} {q : Nat} {cs : List Char} (hq : q < L.length)
@@ -352,20 +352,20 @@ theorem str_end {L : List (BitVec 8)} {q : Nat} {cs : List Char} (hq : q < L.len
     parseStringRest (line L) = some (String.ofList cs, (line L).drop (q + 1)) := by
   have e := line_quote hq hnolf hquote
   have hlen : (bytesU (L.take q) ++ [0x22]).length = q + 1 := by
-    simp only [List.length_append, bytesU_length, List.length_take, List.length_singleton]; omega
+    simp only [List.length_append, bytesU_length, List.length_take, List.length_singleton]; lia
   rw [e, parseStringRest_complete hsc, ← List.singleton_append, ← List.append_assoc, List.drop_left' hlen]
 
 theorem toList_loop (b : ByteArray) : ∀ (n i : Nat) (r : List UInt8), b.size - i = n →
     ByteArray.toList.loop b i r = r.reverse ++ b.data.toList.drop i
   | 0, i, r, h => by
-    rw [ByteArray.toList.loop, itF (by omega)]
+    rw [ByteArray.toList.loop, itF (by lia)]
     rw [List.drop_eq_nil_of_le (by simp only [Array.length_toList]; exact Nat.le_of_lt_succ (by
-      have : b.size = b.data.size := rfl; omega))]
+      have : b.size = b.data.size := rfl; lia))]
     simp
   | n + 1, i, r, h => by
-    rw [ByteArray.toList.loop, itT (by omega), toList_loop b n (i + 1) _ (by omega)]
+    rw [ByteArray.toList.loop, itT (by lia), toList_loop b n (i + 1) _ (by lia)]
     have hi : i < b.data.toList.length := by
-      simp only [Array.length_toList]; have : b.size = b.data.size := rfl; omega
+      simp only [Array.length_toList]; have : b.size = b.data.size := rfl; lia
     rw [List.drop_eq_getElem_cons hi]
     simp only [List.reverse_cons, List.append_assoc, List.singleton_append]
     congr 2

@@ -52,7 +52,7 @@ theorem r_step {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
   obtain ⟨⟨hC, hbx, ⟨hpos, h11⟩, hmid⟩, hcn⟩ := hpre
   have hC0 := hC
   obtain ⟨hsp, hal, h14, h15, hdf, hkept, hbp, hjl, hlm, hok, hacc, hgr, hkp, hid, hLA, hrL, hrN, hstk, hdc, hst⟩ := hC
-  obtain ⟨N, hN⟩ : ∃ N, p.exprs.size = N + 1 := ⟨p.exprs.size - 1, by omega⟩
+  obtain ⟨N, hN⟩ : ∃ N, p.exprs.size = N + 1 := ⟨p.exprs.size - 1, by lia⟩
   have hmid0 := hmid
   rw [hN, Nat.add_sub_cancel] at hmid
   obtain ⟨hsr, hsw⟩ := hstk
@@ -67,7 +67,7 @@ theorem r_step {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
     · exact ⟨⟨core_same hC0 rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hbx, ⟨hpos, h11⟩, hmid0⟩, hcn, rfl, c1⟩
     · exact hm
     · show 10 * (x.ls.length - j) + 1010 < 10 * (x.ls.length - j) + 1011
-      omega
+      lia
   ·
     rename_i c1
     xcut (.next j p q g)
@@ -75,7 +75,7 @@ theorem r_step {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
       rw [hN]; exact hmid.step (nextImg_one c1)
     · exact hm
     · show 10 * (x.ls.length - j) + 1009 < 10 * (x.ls.length - j) + 1011
-      omega
+      lia
 
 set_option maxHeartbeats 4000000 in
 /-- **`ps_lines__carry`.** -/
@@ -87,7 +87,7 @@ theorem r_carry {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
   obtain ⟨⟨hC, hbx, ⟨hpos, h11⟩, hmid⟩, hcn, h1213, c1⟩ := hpre
   have hC0 := hC
   obtain ⟨hsp, hal, h14, h15, hdf, hkept, hbp, hjl, hlm, hok, hacc, hgr, hkp, hid, hLA, hrL, hrN, hstk, hdc, hst⟩ := hC
-  obtain ⟨N, hN⟩ : ∃ N, p.exprs.size = N + 1 := ⟨p.exprs.size - 1, by omega⟩
+  obtain ⟨N, hN⟩ : ∃ N, p.exprs.size = N + 1 := ⟨p.exprs.size - 1, by lia⟩
   have hmid0 := hmid
   rw [hN, Nat.add_sub_cancel] at hmid
   obtain ⟨hsr, hsw⟩ := hstk
@@ -100,26 +100,26 @@ theorem r_carry {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
     rename_i c2
     xcut (.next j p q g)
     · refine ⟨⟨core_same hC0 rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hbx, fun _ => ⟨hpos, h11⟩, ?_⟩, hcn⟩
-      rw [hN, h1213]; exact hmid.step (by rw [nextImg_nine c1, ite_eq_left (byte_ne57 (k := 6) rfl c2)]; exact congrArg some (by unfold cSum1; bv_omega))
+      rw [hN, h1213]; exact hmid.step (by rw [nextImg_nine c1, ite_eq_left (byte_ne57 (k := 6) rfl c2)]; exact congrArg some (by unfold cSum1; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)))
     · exact hm
     · show 10 * (x.ls.length - j) + 1009 < 10 * (x.ls.length - j) + 1010
-      omega
+      lia
   ·
     rename_i c2 _ _ c3
     xcut (.next j p q g)
     · refine ⟨⟨core_same hC0 rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hbx, fun _ => ⟨hpos, h11⟩, ?_⟩, hcn⟩
-      rw [hN, h1213]; exact hmid.step (by rw [nextImg_nine c1, ite_eq_right (not_not_intro (byte_eq57 (k := 6) rfl c2)), ite_eq_left (byte_ne57 (k := 5) rfl c3)]; exact congrArg some (by unfold cSum2; bv_omega))
+      rw [hN, h1213]; exact hmid.step (by rw [nextImg_nine c1, ite_eq_right (not_not_intro (byte_eq57 (k := 6) rfl c2)), ite_eq_left (byte_ne57 (k := 5) rfl c3)]; exact congrArg some (by unfold cSum2; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)))
     · exact hm
     · show 10 * (x.ls.length - j) + 1009 < 10 * (x.ls.length - j) + 1010
-      omega
+      lia
   ·
     rename_i c2 _ _ c3 _ _ c4
     xcut (.next j p q g)
     · refine ⟨⟨core_same hC0 rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hbx, fun _ => ⟨hpos, h11⟩, ?_⟩, hcn⟩
-      rw [hN, h1213]; exact hmid.step (by rw [nextImg_nine c1, ite_eq_right (not_not_intro (byte_eq57 (k := 6) rfl c2)), ite_eq_right (not_not_intro (byte_eq57 (k := 5) rfl c3)), ite_eq_left (byte_ne57 (k := 4) rfl c4)]; exact congrArg some (by unfold cSum3; bv_omega))
+      rw [hN, h1213]; exact hmid.step (by rw [nextImg_nine c1, ite_eq_right (not_not_intro (byte_eq57 (k := 6) rfl c2)), ite_eq_right (not_not_intro (byte_eq57 (k := 5) rfl c3)), ite_eq_left (byte_ne57 (k := 4) rfl c4)]; exact congrArg some (by unfold cSum3; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)))
     · exact hm
     · show 10 * (x.ls.length - j) + 1009 < 10 * (x.ls.length - j) + 1010
-      omega
+      lia
   ·
     rw [hie, putW_ie, hfn, putW_fn]
     xcut (.next j p q { g with fn := fnW 255#8 255#8, ie := ieW 255#8, off := 0#32, cnt := g.cnt })
@@ -128,6 +128,6 @@ theorem r_carry {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
       rw [rdCells_pred]
       xsep hm
     · show 10 * (x.ls.length - j) + 1009 < 10 * (x.ls.length - j) + 1010
-      omega
+      lia
 
 end ConLecheX86.F2.Prove.F1.PsLines2

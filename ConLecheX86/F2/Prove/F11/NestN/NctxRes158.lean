@@ -105,7 +105,7 @@ theorem nestHoles_go_len (ctx : NestCtx) :
         have e : (out ++ [v]).length = out.length + 1 := by
           first | simp | (rw [List.length_append]; rfl)
         rw [hlen, e, List.length_cons]
-        omega
+        lia
 
 /-- **`nestHoles` answers one hole per member name**: the pure fact `NctxFix` carries. -/
 theorem nestHoles_len {ctx : NestCtx} {s s' : RState} {hs : List Handle}

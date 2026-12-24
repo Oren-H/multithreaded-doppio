@@ -36,10 +36,10 @@ theorem r_pend {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (_hL : Laws W E) (
     obtain ⟨htb, hfld, -, hendb, hb32⟩ := live_facts2 hok hbv
     have hup := Node.units_pos (Node.e bv)
     have hu3 := ConLecheX86.F2.Prove.F5.Spine.three_le_units (Node.e bv)
-    have hd0 : s.regs.rdi.toBitVec.toNat < g.x.img.us.length := by omega
-    have hd1 : s.regs.rdi.toBitVec.toNat + 1 < g.x.img.us.length := by omega
+    have hd0 : s.regs.rdi.toBitVec.toNat < g.x.img.us.length := by lia
+    have hd1 : s.regs.rdi.toBitVec.toNat + 1 < g.x.img.us.length := by lia
     have htb' : fld (hdrAt g.x.img.us s.regs.rdi.toBitVec.toNat) 0 8 = tagOf (Node.e bv) := by rw [hdi]; exact htb
-    have hsi' : (s.regs.r12.toBitVec + s.regs.rsi.toBitVec).toNat = i := by rw [hsi]; bv_omega
+    have hsi' : (s.regs.r12.toBitVec + s.regs.rsi.toBitVec).toNat = i := by rw [hsi]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     rw [memL_eq, ← h15, ← h14]
     clear hendb hup hu3
     xrun hk stops ["unfold_whnf_c__inst", "unfold_whnf_c__r_inst", "unfold_whnf_c__look", "unfold_whnf_c__r_look"]
@@ -49,7 +49,7 @@ theorem r_pend {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (_hL : Laws W E) (
       xcut (.inst g args none b i)
       · exact ⟨v, hB.nextC (look_no (look_other hbv hn)) ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hAt, hdi, hsi'⟩
       · rw [memL_eq, ← h15, ← h14]; exact hm
-      all_goals omega
+      all_goals lia
     ·
       rename_i h5
       obtain ⟨f, a, rfl⟩ := app_of_tag ((tag8_iff htb' (by decide)).mp h5)
@@ -60,7 +60,7 @@ theorem r_pend {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (_hL : Laws W E) (
       · exact ⟨hB.nextC rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, h10, hAt, hdi, hsi', hr, hlf, ⟨f, a, hbv⟩,
           ConLecheX86.F2.Prove.F5.Spine.appFnS_app hbv hf⟩
       · rw [memL_eq, ← h15, ← h14]; exact hm
-      all_goals (have := Nat.lt_trans hf hb32; omega)
+      all_goals (have := Nat.lt_trans hf hb32; lia)
   | some c =>
     xenter hk
     obtain ⟨hB, h10, hAt, hdi, hsi⟩ := hpre
@@ -75,10 +75,10 @@ theorem r_pend {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (_hL : Laws W E) (
     obtain ⟨htb, hfld, -, hendb, hb32⟩ := live_facts2 hok hbv
     have hup := Node.units_pos (Node.e bv)
     have hu3 := ConLecheX86.F2.Prove.F5.Spine.three_le_units (Node.e bv)
-    have hd0 : s.regs.rdi.toBitVec.toNat < g.x.img.us.length := by omega
-    have hd1 : s.regs.rdi.toBitVec.toNat + 1 < g.x.img.us.length := by omega
+    have hd0 : s.regs.rdi.toBitVec.toNat < g.x.img.us.length := by lia
+    have hd1 : s.regs.rdi.toBitVec.toNat + 1 < g.x.img.us.length := by lia
     have htb' : fld (hdrAt g.x.img.us s.regs.rdi.toBitVec.toNat) 0 8 = tagOf (Node.e bv) := by rw [hdi]; exact htb
-    have hsi' : (s.regs.r12.toBitVec + s.regs.rsi.toBitVec).toNat = i := by rw [hsi]; bv_omega
+    have hsi' : (s.regs.r12.toBitVec + s.regs.rsi.toBitVec).toNat = i := by rw [hsi]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     rw [memL_eq, ← h15, ← h14]
     clear hendb hup hu3
     xrun hk stops ["unfold_whnf_c__inst", "unfold_whnf_c__r_inst", "unfold_whnf_c__look", "unfold_whnf_c__r_look"]
@@ -88,7 +88,7 @@ theorem r_pend {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (_hL : Laws W E) (
       xcut (.inst g args (some c) b i)
       · exact ⟨v, hB.nextC (look_no (look_other hbv hn)) ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hAt, hdi, hsi'⟩
       · rw [memL_eq, ← h15, ← h14]; exact hm
-      all_goals omega
+      all_goals lia
     ·
       rename_i h5
       obtain ⟨f, a, rfl⟩ := app_of_tag ((tag8_iff htb' (by decide)).mp h5)
@@ -99,7 +99,7 @@ theorem r_pend {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (_hL : Laws W E) (
       · exact ⟨hB.nextC rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, h10, hAt, hdi, hsi', hr, hlf, ⟨f, a, hbv⟩,
           ConLecheX86.F2.Prove.F5.Spine.appFnS_app hbv hf⟩
       · rw [memL_eq, ← h15, ← h14]; exact hm
-      all_goals (have := Nat.lt_trans hf hb32; omega)
+      all_goals (have := Nat.lt_trans hf hb32; lia)
 
 set_option maxHeartbeats 4000000 in
 theorem r_look {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (_hL : Laws W E) (_hC : Callees W E nc nd nm) (g : St (KView.withEnv W)) (lim : Option Nat)
@@ -117,8 +117,8 @@ theorem r_look {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (_hL : Laws W E) (
     obtain ⟨htb, hfld, -, hendb, hb32⟩ := live_facts2 hok hhv
     have hup := Node.units_pos (Node.e hv)
     have hu3 := ConLecheX86.F2.Prove.F5.Spine.three_le_units (Node.e hv)
-    have hd0 : s.regs.rax.toBitVec.toNat < g.x.img.us.length := by omega
-    have hd1 : s.regs.rax.toBitVec.toNat + 1 < g.x.img.us.length := by omega
+    have hd0 : s.regs.rax.toBitVec.toNat < g.x.img.us.length := by lia
+    have hd1 : s.regs.rax.toBitVec.toNat + 1 < g.x.img.us.length := by lia
     have htb' : fld (hdrAt g.x.img.us s.regs.rax.toBitVec.toNat) 0 8 = tagOf (Node.e hv) := by rw [hax]; exact htb
     rw [memL_eq, ← h15, ← h14]
     clear hendb hup hu3
@@ -130,7 +130,7 @@ theorem r_look {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (_hL : Laws W E) (
       · exact ⟨hB.nextC rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, h10, hAt, hdi, hsi, hax, hlh, hbv,
           hfn.trans (ConLecheX86.F2.Prove.F5.Spine.appFnS_other hhv hn)⟩
       · rw [memL_eq, ← h15, ← h14]; exact hm
-      all_goals omega
+      all_goals lia
     ·
       rename_i h5
       obtain ⟨f, a, rfl⟩ := app_of_tag ((tag8_iff htb' (by decide)).mp h5)
@@ -153,8 +153,8 @@ theorem r_look {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (_hL : Laws W E) (
     obtain ⟨htb, hfld, -, hendb, hb32⟩ := live_facts2 hok hhv
     have hup := Node.units_pos (Node.e hv)
     have hu3 := ConLecheX86.F2.Prove.F5.Spine.three_le_units (Node.e hv)
-    have hd0 : s.regs.rax.toBitVec.toNat < g.x.img.us.length := by omega
-    have hd1 : s.regs.rax.toBitVec.toNat + 1 < g.x.img.us.length := by omega
+    have hd0 : s.regs.rax.toBitVec.toNat < g.x.img.us.length := by lia
+    have hd1 : s.regs.rax.toBitVec.toNat + 1 < g.x.img.us.length := by lia
     have htb' : fld (hdrAt g.x.img.us s.regs.rax.toBitVec.toNat) 0 8 = tagOf (Node.e hv) := by rw [hax]; exact htb
     rw [memL_eq, ← h15, ← h14]
     clear hendb hup hu3
@@ -166,7 +166,7 @@ theorem r_look {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (_hL : Laws W E) (
       · exact ⟨hB.nextC rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, h10, hAt, hdi, hsi, hax, hlh, hbv,
           hfn.trans (ConLecheX86.F2.Prove.F5.Spine.appFnS_other hhv hn)⟩
       · rw [memL_eq, ← h15, ← h14]; exact hm
-      all_goals omega
+      all_goals lia
     ·
       rename_i h5
       obtain ⟨f, a, rfl⟩ := app_of_tag ((tag8_iff htb' (by decide)).mp h5)

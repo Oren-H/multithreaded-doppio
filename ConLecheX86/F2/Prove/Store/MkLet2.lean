@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.Store.MkLetBehind2
 import ConLecheX86.F2.Prove.Store.MkLetTable2
 import ConLecheX86.F2.Prove.Store.MkLetNode2
@@ -20,7 +20,7 @@ takes a slot) with the caller's frame unchanged. -/
 theorem mkLet_meets_code {k : Nat} (hk : XInfixAt code k) :
     mkLetC.Meets 0 (Kraken.Labels.label! "st_mk_let") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   obtain ⟨⟨hok, hg, hp⟩, hdt, hdv, hdb, -, -, -⟩ := id hargs
   obtain ⟨-, ht32⟩ := kid_bound hok (ConLecheX86.Link.isSome_nodes_of_decodeE hdt)
@@ -38,10 +38,10 @@ theorem mkLet_meets_code {k : Nat} (hk : XInfixAt code k) :
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk.ret (by decide)⟩ hmem
 
 omit [XHost] in
-theorem code_eq_text : code = ConLecheX86.Text.Version26.fn.st_mk_let := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version29.fn.st_mk_let := by rfl
 
 /-- **`st_mk_let` meets its contract at the text**: the code the reader reads from the text's `st_mk_let`, placed anywhere in any host program. -/
-theorem st_mk_let_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_let k) :
+theorem st_mk_let_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_let k) :
     mkLetC.Meets 0 (Kraken.Labels.label! "st_mk_let") :=
   mkLet_meets_code (code_eq_text ▸ hk)
 

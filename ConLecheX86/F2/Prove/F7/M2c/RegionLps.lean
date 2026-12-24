@@ -59,7 +59,7 @@ theorem lps_eq_of_all {l1 l2 : List Handle} (hlen : l1.length = l2.length) {j : 
   intro i
   by_cases hi : i < j
   · exact h i hi
-  · rw [List.getElem?_eq_none (by omega), List.getElem?_eq_none (by omega)]
+  · rw [List.getElem?_eq_none (by lia), List.getElem?_eq_none (by lia)]
 
 /-- `etaRescueTableH` answers the table found for `T` when the eta capability holds, the table's constructor is
 the rule's and every level matches. -/
@@ -103,7 +103,7 @@ theorem area_split {b r : BitVec 64} {ws : List (BitVec 64)} {ol : Nat} (hol : o
     (hr : r = b + BitVec.ofNat 64 (8 * ol)) :
     (b ↦₆₄* ws) = (b ↦₆₄* ws.take ol) ∗ (r ↦₆₄* ws.drop ol) := by
   rw [show (b ↦₆₄* ws) = (b ↦₆₄* (ws.take ol ++ ws.drop ol)) from by rw [List.take_append_drop],
-    WordList.words_append, List.length_take, show min ol ws.length = ol from by omega, hr]
+    WordList.words_append, List.length_take, show min ol ws.length = ol from by lia, hr]
 
 /-- **An area's words with one counted list's elements as a block based at `r + 4`**, `r` the register that
 points at the list's header word: the area cut at word `ol` (`area_split`), read as halves
@@ -128,7 +128,7 @@ theorem idx4_at (S i : BitVec 64) (h : i.toNat < 2 ^ 62) :
   have e : S + i * 4#64 + 4#64 - (S + 4#64) = i * 4#64 := by
     rw [BitVec.add_assoc, BitVec.add_comm (i * 4#64), ← BitVec.add_assoc, X86WP.bv_add_sub_cancel_left]
   rw [e, BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- An area holding a counted list at word `ol` is not empty from `ol` on. -/
 theorem drop_cons {ws : List (BitVec 64)} {lim ol : Nat} {lps : List Handle} (h : ListAt ws lim ol lps)
@@ -137,7 +137,7 @@ theorem drop_cons {ws : List (BitVec 64)} {lim ol : Nat} {lps : List Handle} (h 
   · exfalso
     have hl := congrArg List.length hd
     rw [List.length_drop] at hl
-    have := h.1; unfold listWords at this; simp at hl; omega
+    have := h.1; unfold listWords at this; simp at hl; lia
   · exact ⟨w, rest, rfl⟩
 
 open Lean Meta Elab Tactic in
@@ -191,10 +191,10 @@ theorem r_lps {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_maj
   have hacc : KAcc VW y.S y.B x := hacc0.of_geom hgeo
   have hS : y.S = s.regs.r14.toBitVec := by rw [h14, h14t]
   have hB : y.B = s.regs.r15.toBitVec := by rw [h15, h15t]
-  have hl168 : y.lo.toNat + 168 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlolim; omega
+  have hl168 : y.lo.toNat + 168 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlolim; lia
   have hfb : (fb t).toNat = t.regs.rsp.toBitVec.toNat - 168 := by
-    simp only [fb, BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  obtain ⟨hfr, hfw⟩ : StackAt 168 t.regs.rsp.toBitVec := hareat.guard (by omega)
+    simp only [fb, BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  obtain ⟨hfr, hfw⟩ : StackAt 168 t.regs.rsp.toBitVec := hareat.guard (by lia)
   have e168 : t.regs.rsp.toBitVec - BitVec.ofNat 64 168 = s.regs.rbp.toBitVec := by rw [hbp]; rfl
   rw [e168] at hfr hfw
   simp only [MemF, Fr, Saved, LocCells, KnotWords, ConLecheX86.Prove.F7.LimitCell, ConLecheX86.Prove.F7.FuelCell, ConLecheX86.Prove.F7.TowerCell, KCells,
@@ -208,14 +208,14 @@ theorem r_lps {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_maj
     have hjlt : j < g.cvj.lps.length := by
       rcases Nat.lt_or_ge j g.cvj.lps.length with h | h
       · exact h
-      · exact absurd (BitVec.eq_of_toNat_eq (by rw [hrdx, hrcx]; omega)) hnee
+      · exact absurd (BitVec.eq_of_toNat_eq (by rw [hrdx, hrcx]; lia)) hnee
     have henvx : x.env = y.x.env := hgeo.2.2.1
     have hEA : EnvAcc x.env := hacc.2.2.1
     have hRe : RdOK x.env.eb (4 * (Halves.halves x.env.ews).length) := by
-      rw [Halves.length_halves, show 4 * (2 * x.env.ews.length) = 8 * x.env.ews.length from by omega]
+      rw [Halves.length_halves, show 4 * (2 * x.env.ews.length) = 8 * x.env.ews.length from by lia]
       exact RdOK.of_wr hEA.1
     have hRr : RdOK x.env.rb (4 * (Halves.halves x.env.rws).length) := by
-      rw [Halves.length_halves, show 4 * (2 * x.env.rws.length) = 8 * x.env.rws.length from by omega]
+      rw [Halves.length_halves, show 4 * (2 * x.env.rws.length) = 8 * x.env.rws.length from by lia]
       exact RdOK.of_wr hEA.2.2.2
     have hEnv : (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells s.regs.r14.toBitVec s.regs.r15.toBitVec x.env
         = FnzBase.EnvState s.regs.r14.toBitVec x.env ∗ (x.env.eb ↦₆₄* x.env.ews) ∗
@@ -227,16 +227,16 @@ theorem r_lps {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_maj
     have hlpsj' : LpsAt x.env g.Cj g.bj oj g.cvj.lps := by rw [henvx]; exact hlpsj
     have hlpsT' : LpsAt x.env g.CT g.bT oT g.cvT.lps := by rw [henvx]; exact hlpsT
     rcases lps_where hlpsj' with ⟨hbj, hlj⟩ | ⟨hbj, hlj⟩
-    · have hojle : oj ≤ x.env.ews.length := by have := hlj.1; unfold listWords at this; omega
+    · have hojle : oj ≤ x.env.ews.length := by have := hlj.1; unfold listWords at this; lia
       have hrsi' : s.regs.rsi.toBitVec = x.env.eb + BitVec.ofNat 64 (8 * oj) := by rw [hrsi, hbj]
       obtain ⟨w0, rest0, hw0⟩ := drop_cons hlj hetle
       have hlen0 : x.env.ews.length - oj = rest0.length + 1 := by
         have hl := congrArg List.length hw0
-        rw [List.length_drop, List.length_cons] at hl; omega
+        rw [List.length_drop, List.length_cons] at hl; lia
       have hbndj : s.regs.rdx.toBitVec.toNat
           < (w0.extractLsb' 32 32 :: Halves.halves rest0).length := by
         rw [List.length_cons, Halves.length_halves, hrdx]
-        have := hlj.1; unfold listWords at this; omega
+        have := hlj.1; unfold listWords at this; lia
       have hRj : RdOK (s.regs.rsi.toBitVec + 4#64)
           (4 * (w0.extractLsb' 32 32 :: Halves.halves rest0).length) := by
         rw [List.length_cons, Halves.length_halves, hrsi',
@@ -244,21 +244,21 @@ theorem r_lps {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_maj
             = x.env.eb + BitVec.ofNat 64 (8 * oj + 4) from by
               rw [BitVec.add_assoc]; congr 1
               rw [show (4#64 : BitVec 64) = BitVec.ofNat 64 4 from rfl, BitVec.ofNat_add_ofNat]]
-        exact (RdOK.of_wr hEA.1).sub (8 * oj + 4) (4 * (2 * rest0.length + 1)) (by omega)
+        exact (RdOK.of_wr hEA.1).sub (8 * oj + 4) (4 * (2 * rest0.length + 1)) (by lia)
       rw [hEnv, list_block hojle hrsi' hw0, Halves.words_halves x.env.rb]
       bv_hiddenK (xstep 1)
       all_goals bv_pruneK
       rcases lps_where hlpsT' with ⟨hbT, hlT⟩ | ⟨hbT, hlT⟩
-      · have hoTle : oT ≤ x.env.ews.length := by have := hlT.1; unfold listWords at this; omega
+      · have hoTle : oT ≤ x.env.ews.length := by have := hlT.1; unfold listWords at this; lia
         have hrdi' : s.regs.rdi.toBitVec = x.env.eb + BitVec.ofNat 64 (8 * oT) := by rw [hrdi, hbT]
         obtain ⟨w1, rest1, hw1⟩ := drop_cons hlT hetle
         have hlen1 : x.env.ews.length - oT = rest1.length + 1 := by
           have hl := congrArg List.length hw1
-          rw [List.length_drop, List.length_cons] at hl; omega
+          rw [List.length_drop, List.length_cons] at hl; lia
         have hbndT : s.regs.rdx.toBitVec.toNat
             < (w1.extractLsb' 32 32 :: Halves.halves rest1).length := by
           rw [List.length_cons, Halves.length_halves, hrdx]
-          have := hlT.1; unfold listWords at this; omega
+          have := hlT.1; unfold listWords at this; lia
         have hRT : RdOK (s.regs.rdi.toBitVec + 4#64)
             (4 * (w1.extractLsb' 32 32 :: Halves.halves rest1).length) := by
           rw [List.length_cons, Halves.length_halves, hrdi',
@@ -266,13 +266,13 @@ theorem r_lps {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_maj
               = x.env.eb + BitVec.ofNat 64 (8 * oT + 4) from by
                 rw [BitVec.add_assoc]; congr 1
                 rw [show (4#64 : BitVec 64) = BitVec.ofNat 64 4 from rfl, BitVec.ofNat_add_ofNat]]
-          exact (RdOK.of_wr hEA.1).sub (8 * oT + 4) (4 * (2 * rest1.length + 1)) (by omega)
+          exact (RdOK.of_wr hEA.1).sub (8 * oT + 4) (4 * (2 * rest1.length + 1)) (by lia)
         rw [← list_block hojle hrsi' hw0, list_block hoTle hrdi' hw1]
         have hj62 : s.regs.rdx.toBitVec.toNat < 2 ^ 62 := by
           have hgeb := hER.eb_geom.2
           have hw := hlj.1
           unfold listWords at hw
-          omega
+          lia
         have ecell0 : (Halves.halves (x.env.ews.drop oj)).getD (j + 1) 0
             = (w0.extractLsb' 32 32 :: Halves.halves rest0).getD j 0 := by
           rw [hw0, Halves.halves, List.getD_cons_succ]
@@ -318,16 +318,16 @@ theorem r_lps {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_maj
             xent
           case meas => exact ConLecheX86.F2.Prove.F7.M2c.LpsNext.meas_next hjlt
       ·
-        have hoTle : oT ≤ x.env.rws.length := by have := hlT.1; unfold listWords at this; omega
+        have hoTle : oT ≤ x.env.rws.length := by have := hlT.1; unfold listWords at this; lia
         have hrdi' : s.regs.rdi.toBitVec = x.env.rb + BitVec.ofNat 64 (8 * oT) := by rw [hrdi, hbT]
         obtain ⟨w1, rest1, hw1⟩ := drop_cons hlT hrtle
         have hlen1 : x.env.rws.length - oT = rest1.length + 1 := by
           have hl := congrArg List.length hw1
-          rw [List.length_drop, List.length_cons] at hl; omega
+          rw [List.length_drop, List.length_cons] at hl; lia
         have hbndT : s.regs.rdx.toBitVec.toNat
             < (w1.extractLsb' 32 32 :: Halves.halves rest1).length := by
           rw [List.length_cons, Halves.length_halves, hrdx]
-          have := hlT.1; unfold listWords at this; omega
+          have := hlT.1; unfold listWords at this; lia
         have hRT : RdOK (s.regs.rdi.toBitVec + 4#64)
             (4 * (w1.extractLsb' 32 32 :: Halves.halves rest1).length) := by
           rw [List.length_cons, Halves.length_halves, hrdi',
@@ -335,13 +335,13 @@ theorem r_lps {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_maj
               = x.env.rb + BitVec.ofNat 64 (8 * oT + 4) from by
                 rw [BitVec.add_assoc]; congr 1
                 rw [show (4#64 : BitVec 64) = BitVec.ofNat 64 4 from rfl, BitVec.ofNat_add_ofNat]]
-          exact (RdOK.of_wr hEA.2.2.2).sub (8 * oT + 4) (4 * (2 * rest1.length + 1)) (by omega)
+          exact (RdOK.of_wr hEA.2.2.2).sub (8 * oT + 4) (4 * (2 * rest1.length + 1)) (by lia)
         rw [← Halves.words_halves x.env.rb, list_block hoTle hrdi' hw1]
         have hj62 : s.regs.rdx.toBitVec.toNat < 2 ^ 62 := by
           have hgeb := hER.eb_geom.2
           have hw := hlj.1
           unfold listWords at hw
-          omega
+          lia
         have ecell0 : (Halves.halves (x.env.ews.drop oj)).getD (j + 1) 0
             = (w0.extractLsb' 32 32 :: Halves.halves rest0).getD j 0 := by
           rw [hw0, Halves.halves, List.getD_cons_succ]
@@ -387,16 +387,16 @@ theorem r_lps {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_maj
             xent
           case meas => exact ConLecheX86.F2.Prove.F7.M2c.LpsNext.meas_next hjlt
     ·
-      have hojle : oj ≤ x.env.rws.length := by have := hlj.1; unfold listWords at this; omega
+      have hojle : oj ≤ x.env.rws.length := by have := hlj.1; unfold listWords at this; lia
       have hrsi' : s.regs.rsi.toBitVec = x.env.rb + BitVec.ofNat 64 (8 * oj) := by rw [hrsi, hbj]
       obtain ⟨w0, rest0, hw0⟩ := drop_cons hlj hrtle
       have hlen0 : x.env.rws.length - oj = rest0.length + 1 := by
         have hl := congrArg List.length hw0
-        rw [List.length_drop, List.length_cons] at hl; omega
+        rw [List.length_drop, List.length_cons] at hl; lia
       have hbndj : s.regs.rdx.toBitVec.toNat
           < (w0.extractLsb' 32 32 :: Halves.halves rest0).length := by
         rw [List.length_cons, Halves.length_halves, hrdx]
-        have := hlj.1; unfold listWords at this; omega
+        have := hlj.1; unfold listWords at this; lia
       have hRj : RdOK (s.regs.rsi.toBitVec + 4#64)
           (4 * (w0.extractLsb' 32 32 :: Halves.halves rest0).length) := by
         rw [List.length_cons, Halves.length_halves, hrsi',
@@ -404,7 +404,7 @@ theorem r_lps {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_maj
             = x.env.rb + BitVec.ofNat 64 (8 * oj + 4) from by
               rw [BitVec.add_assoc]; congr 1
               rw [show (4#64 : BitVec 64) = BitVec.ofNat 64 4 from rfl, BitVec.ofNat_add_ofNat]]
-        exact (RdOK.of_wr hEA.2.2.2).sub (8 * oj + 4) (4 * (2 * rest0.length + 1)) (by omega)
+        exact (RdOK.of_wr hEA.2.2.2).sub (8 * oj + 4) (4 * (2 * rest0.length + 1)) (by lia)
       rw [hEnv, list_block hojle hrsi' hw0]
       bv_hiddenK (xstep 1)
       all_goals bv_pruneK
@@ -412,22 +412,22 @@ theorem r_lps {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_maj
         have hgrb := hER.rb_geom.2
         have hw := hlj.1
         unfold listWords at hw
-        omega
+        lia
       have ecell0 : (Halves.halves (x.env.rws.drop oj)).getD (j + 1) 0
           = (w0.extractLsb' 32 32 :: Halves.halves rest0).getD j 0 := by
         rw [hw0, Halves.halves, List.getD_cons_succ]
       rcases lps_where hlpsT' with ⟨hbT, hlT⟩ | ⟨hbT, hlT⟩
       ·
-        have hoTle : oT ≤ x.env.ews.length := by have := hlT.1; unfold listWords at this; omega
+        have hoTle : oT ≤ x.env.ews.length := by have := hlT.1; unfold listWords at this; lia
         have hrdi' : s.regs.rdi.toBitVec = x.env.eb + BitVec.ofNat 64 (8 * oT) := by rw [hrdi, hbT]
         obtain ⟨w1, rest1, hw1⟩ := drop_cons hlT hetle
         have hlen1 : x.env.ews.length - oT = rest1.length + 1 := by
           have hl := congrArg List.length hw1
-          rw [List.length_drop, List.length_cons] at hl; omega
+          rw [List.length_drop, List.length_cons] at hl; lia
         have hbndT : s.regs.rdx.toBitVec.toNat
             < (w1.extractLsb' 32 32 :: Halves.halves rest1).length := by
           rw [List.length_cons, Halves.length_halves, hrdx]
-          have := hlT.1; unfold listWords at this; omega
+          have := hlT.1; unfold listWords at this; lia
         have hRT : RdOK (s.regs.rdi.toBitVec + 4#64)
             (4 * (w1.extractLsb' 32 32 :: Halves.halves rest1).length) := by
           rw [List.length_cons, Halves.length_halves, hrdi',
@@ -435,7 +435,7 @@ theorem r_lps {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_maj
               = x.env.eb + BitVec.ofNat 64 (8 * oT + 4) from by
                 rw [BitVec.add_assoc]; congr 1
                 rw [show (4#64 : BitVec 64) = BitVec.ofNat 64 4 from rfl, BitVec.ofNat_add_ofNat]]
-          exact (RdOK.of_wr hEA.1).sub (8 * oT + 4) (4 * (2 * rest1.length + 1)) (by omega)
+          exact (RdOK.of_wr hEA.1).sub (8 * oT + 4) (4 * (2 * rest1.length + 1)) (by lia)
         rw [list_block hoTle hrdi' hw1]
         have ecell1 : (Halves.halves (x.env.ews.drop oT)).getD (j + 1) 0
             = (w1.extractLsb' 32 32 :: Halves.halves rest1).getD j 0 := by
@@ -477,16 +477,16 @@ theorem r_lps {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_maj
             xent
           case meas => exact ConLecheX86.F2.Prove.F7.M2c.LpsNext.meas_next hjlt
       ·
-        have hoTle : oT ≤ x.env.rws.length := by have := hlT.1; unfold listWords at this; omega
+        have hoTle : oT ≤ x.env.rws.length := by have := hlT.1; unfold listWords at this; lia
         have hrdi' : s.regs.rdi.toBitVec = x.env.rb + BitVec.ofNat 64 (8 * oT) := by rw [hrdi, hbT]
         obtain ⟨w1, rest1, hw1⟩ := drop_cons hlT hrtle
         have hlen1 : x.env.rws.length - oT = rest1.length + 1 := by
           have hl := congrArg List.length hw1
-          rw [List.length_drop, List.length_cons] at hl; omega
+          rw [List.length_drop, List.length_cons] at hl; lia
         have hbndT : s.regs.rdx.toBitVec.toNat
             < (w1.extractLsb' 32 32 :: Halves.halves rest1).length := by
           rw [List.length_cons, Halves.length_halves, hrdx]
-          have := hlT.1; unfold listWords at this; omega
+          have := hlT.1; unfold listWords at this; lia
         have hRT : RdOK (s.regs.rdi.toBitVec + 4#64)
             (4 * (w1.extractLsb' 32 32 :: Halves.halves rest1).length) := by
           rw [List.length_cons, Halves.length_halves, hrdi',
@@ -494,7 +494,7 @@ theorem r_lps {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_maj
               = x.env.rb + BitVec.ofNat 64 (8 * oT + 4) from by
                 rw [BitVec.add_assoc]; congr 1
                 rw [show (4#64 : BitVec 64) = BitVec.ofNat 64 4 from rfl, BitVec.ofNat_add_ofNat]]
-          exact (RdOK.of_wr hEA.2.2.2).sub (8 * oT + 4) (4 * (2 * rest1.length + 1)) (by omega)
+          exact (RdOK.of_wr hEA.2.2.2).sub (8 * oT + 4) (4 * (2 * rest1.length + 1)) (by lia)
         rw [← list_block hojle hrsi' hw0, list_block hoTle hrdi' hw1]
         have ecell1 : (Halves.halves (x.env.rws.drop oT)).getD (j + 1) 0
             = (w1.extractLsb' 32 32 :: Halves.halves rest1).getD j 0 := by
@@ -539,7 +539,7 @@ theorem r_lps {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_maj
     rename_i heqr
     have hjeqlen : j = g.cvj.lps.length := by
       have e : s.regs.rdx.toBitVec.toNat = s.regs.rcx.toBitVec.toNat := by rw [heqr]
-      omega
+      lia
     have hlpseq : g.cvj.lps = g.cvT.lps := lps_eq_of_all hlenEq hjeqlen hjeq
     have hmode1 : ModeOK W y g 1 (some tbl) := Or.inr ⟨rfl, hisK, tbl, rfl, htab, htc⟩
     xcut (.tmaj σ x φ g 1 (some tbl))
@@ -555,7 +555,7 @@ theorem r_lps {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.M2c.Code.code_maj
       xent
     case meas =>
       show 2 ^ 33 + 1 < 2 ^ 33 + 2 + (g.cvj.lps.length - j)
-      omega
+      lia
 
 end Regions
 

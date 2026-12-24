@@ -17,7 +17,7 @@ theorem keptMore_entry {fe : EnvV} {k : KeptW} {σ : RState} {env : Env}
     (hls : ∀ u, σ.lsimp.get? u = none)
     (hct : ∀ h, σ.constTy.get? h = none)
     (hcv : ∀ h, σ.constVal.get? h = none)
-    (hrb : ∀ key, σ.ruleBody.get? key = none)
+    (hrb : ∀ key v, ¬ σ.RuleHas key v)
     (hwb : k.wb.toNat + 8 * ConLecheX86.Prove.Walk.aWords ≤ 2 ^ 64)
     (hlsp : k.lsp.length = ConLecheX86.F2.Model.Layout.C_LIMB / 8)
     (hmax : σ.maxNatSize = ConLeche.Cached.maxNatSizeDefault)
@@ -48,14 +48,13 @@ theorem keptMore_entry {fe : EnvV} {k : KeptW} {σ : RState} {env : Env}
     · rw [hcv h] at hv; exact absurd hv (by simp)
   liveRB := by
     intro key v h
-    rw [hrb key] at h
-    exact absurd h (by simp)
+    exact absurd h (hrb key v)
   maxNat := hmax
   limbLen := hlsp
   bools := hbools
   lit := lit_entry hdecl hnat hstr hlr
   res := RBase.of_envOK hctx hok hwk hres
-  lrHi := by omega
+  lrHi := by lia
   llive := LocLive.of_empty hloc
   mem := hmem
 

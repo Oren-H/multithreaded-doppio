@@ -16,10 +16,10 @@ theorem EnvRep.declOf_le {st : Store} {V : EnvV} {img : StoreImg2} {e : ConLeche
   cases hk : st.declOf h with
   | zero => exact Nat.zero_le _
   | succ k =>
-    obtain ⟨v, hv⟩ := hR.decl_name h (by omega)
+    obtain ⟨v, hv⟩ := hR.decl_name h (by lia)
     have hlt := (List.getElem?_eq_some_iff.mp ((hR.word h v hv).2 k hk)).1
     rw [hR.off_len] at hlt
-    omega
+    lia
 
 end ConLecheX86.F2.Prove.Env
 
@@ -32,7 +32,7 @@ theorem ne_consts_succ_of_rep {st : Store} {fe : EnvV} {E : EnvT}
     st.declOf h ≠ E.consts.size + 1 := by
   have hle := hR.declOf_le h
   rw [hb] at hle
-  omega
+  lia
 
 /-- **The second arm with no named side condition**, read off the layer's `EnvRep` of the store before the
 install. -/

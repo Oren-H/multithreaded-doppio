@@ -39,16 +39,16 @@ theorem hor_div_pow : ∀ (l : List Nat) (k : Nat), (∀ a ∈ l, a < 256) →
   | a :: l, k + 1, h => by
     have ha := h a List.mem_cons_self
     have h1 : ConLecheX86.Prove.F1.Swar.hor (a :: l) / 2 ^ 8 = ConLecheX86.Prove.F1.Swar.hor l := by
-      simp only [ConLecheX86.Prove.F1.Swar.hor, Nat.reducePow]; omega
+      simp only [ConLecheX86.Prove.F1.Swar.hor, Nat.reducePow]; lia
     rw [List.drop_succ_cons, ← hor_div_pow l k (fun b hb => h b (List.mem_cons_of_mem _ hb)),
-      show 8 * (k + 1) = 8 + 8 * k by omega, Nat.pow_add, ← Nat.div_div_eq_div_mul, h1]
+      show 8 * (k + 1) = 8 + 8 * k by lia, Nat.pow_add, ← Nat.div_div_eq_div_mul, h1]
 
 /-- The low byte of `hor` of a list that starts with the byte `a` is `a`. -/
 theorem hor_cons_mod (a : BitVec 8) (l : List Nat) :
     ConLecheX86.Prove.F1.Swar.hor (a.toNat :: l) % 256 = a.toNat := by
   have := a.isLt
   simp only [ConLecheX86.Prove.F1.Swar.hor]
-  omega
+  lia
 
 theorem bswap_wob_toNat (l : List (BitVec 8)) (hl : l.length = 8) :
     (X86WP.bswap64 (wordOfBytes .W64 l)).toNat = ConLecheX86.Prove.F1.Swar.hor (l.map BitVec.toNat).reverse := by
@@ -82,7 +82,7 @@ theorem bswap_wob_toNat (l : List (BitVec 8)) (hl : l.length = 8) :
     simp only [hor_cons_mod]
     simp only [List.reverse_cons, List.reverse_nil, List.nil_append, List.cons_append,
       ConLecheX86.Prove.F1.Swar.hor, Nat.reducePow]
-    omega
+    lia
 
 /-- `hor` is injective on lists of numbers below 256 of the same length. -/
 theorem hor_inj : ∀ (l1 l2 : List Nat), l1.length = l2.length → (∀ a ∈ l1, a < 256) → (∀ a ∈ l2, a < 256) →
@@ -94,8 +94,8 @@ theorem hor_inj : ∀ (l1 l2 : List Nat), l1.length = l2.length → (∀ a ∈ l
     simp only [ConLecheX86.Prove.F1.Swar.hor] at h
     have ha := h1 a List.mem_cons_self
     have hb := h2 b List.mem_cons_self
-    have hab : a = b := by omega
-    have hr : ConLecheX86.Prove.F1.Swar.hor l1 = ConLecheX86.Prove.F1.Swar.hor l2 := by omega
+    have hab : a = b := by lia
+    have hr : ConLecheX86.Prove.F1.Swar.hor l1 = ConLecheX86.Prove.F1.Swar.hor l2 := by lia
     rw [hab, hor_inj l1 l2 (by simpa using hl) (fun c hc => h1 c (List.mem_cons_of_mem _ hc))
       (fun c hc => h2 c (List.mem_cons_of_mem _ hc)) hr]
 
@@ -128,17 +128,17 @@ theorem enc8_toNat (w : Nat) : (enc8 w).toNat =
   rw [bswap_wob_toNat _ (by simp [digits8_length])]
   simp only [digits8, List.map_cons, List.map_nil, List.reverse_cons, List.reverse_nil, List.nil_append,
     List.cons_append, ConLecheX86.Prove.F1.Swar.hor, UInt8.toNat_toBitVec, UInt8.toNat_ofNat']
-  omega
+  lia
 
 /-- The low byte of `enc8 w` is the last digit. -/
 theorem enc8_low (w : Nat) : BitVec.setWidth 8 (enc8 w) = BitVec.ofNat 8 (0x30 + w % 10) := by
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_setWidth, enc8_toNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The next number, when the last digit is not `9`: the last byte one up. -/
 theorem enc8_succ {w : Nat} (h9 : w % 10 ≠ 9) : enc8 w + 1#64 = enc8 (w + 1) := by
-  have hq : (w + 1) / 10 = w / 10 := by omega
+  have hq : (w + 1) / 10 = w / 10 := by lia
   have hk : ∀ k, (w + 1) / 10 ^ (k + 1) = w / 10 ^ (k + 1) := by
     intro k
     rw [Nat.pow_succ', ← Nat.div_div_eq_div_mul, ← Nat.div_div_eq_div_mul, hq]
@@ -150,7 +150,7 @@ theorem enc8_succ {w : Nat} (h9 : w % 10 ≠ 9) : enc8 w + 1#64 = enc8 (w + 1) :
   have e7 : (w + 1) / 10 ^ 7 = w / 10 ^ 7 := hk 6
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_add, enc8_toNat, enc8_toNat (w + 1), hq, e2, e3, e4, e5, e6, e7, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! ## The invariant, step by step -/
 
@@ -168,7 +168,7 @@ theorem foldl_digitsValue (ds : List UInt8) (a : Nat) :
       rw [Nat.mul_comm 10 a, Nat.mul_assoc, Nat.mul_comm 10]
     simp only [Nat.mul_zero, Nat.zero_add]
     rw [Nat.add_mul, hm]
-    omega
+    lia
 
 /-- A run of decimal digits of length `k` has a value below `10^k`. -/
 theorem digitsValue_lt : ∀ ds : List UInt8, (∀ c ∈ ds, ConLeche.Json.IsDigit c) →
@@ -179,14 +179,14 @@ theorem digitsValue_lt : ∀ ds : List UInt8, (∀ c ∈ ds, ConLeche.Json.IsDig
     have ih := digitsValue_lt ds (fun c hc => h c (List.mem_cons_of_mem _ hc))
     unfold ConLeche.Json.IsDigit at hd
     have hd9 : d.toNat - 0x30 ≤ 9 := by
-      have := hd.2; rw [UInt8.le_iff_toNat_le] at this; simp at this; omega
+      have := hd.2; rw [UInt8.le_iff_toNat_le] at this; simp at this; lia
     have e := foldl_digitsValue ds (10 * 0 + (d.toNat - 0x30))
     have hm : (d.toNat - 0x30) * 10 ^ ds.length ≤ 9 * 10 ^ ds.length := Nat.mul_le_mul_right _ hd9
     simp only [ConLeche.Json.digitsValue, List.foldl_cons, List.length_cons, Nat.pow_succ] at e ⊢
     rw [e]
     simp only [Nat.mul_zero, Nat.zero_add]
     unfold ConLeche.Json.digitsValue at ih
-    omega
+    lia
 
 /-- A list that starts with a digit byte other than `0` has a value of at least `10^k`, `k` the length of the
 rest. -/
@@ -194,12 +194,12 @@ theorem digitsValue_ge {d : UInt8} {ds : List UInt8} (hd : 0x31 ≤ d) :
     10 ^ ds.length ≤ ConLeche.Json.digitsValue (d :: ds) := by
   have e := foldl_digitsValue ds (10 * 0 + (d.toNat - 0x30))
   have hd1 : 1 ≤ d.toNat - 0x30 := by
-    rw [UInt8.le_iff_toNat_le] at hd; simp at hd; omega
+    rw [UInt8.le_iff_toNat_le] at hd; simp at hd; lia
   have hm : 1 * 10 ^ ds.length ≤ (d.toNat - 0x30) * 10 ^ ds.length := Nat.mul_le_mul_right _ hd1
   simp only [ConLeche.Json.digitsValue, List.foldl_cons] at e ⊢
   rw [e]
   simp only [Nat.mul_zero, Nat.zero_add]
-  omega
+  lia
 
 /-- The `n` decimal digits of `v`, the most significant first, as ASCII bytes. -/
 def digitsN (n v : Nat) : List UInt8 :=
@@ -255,8 +255,8 @@ theorem digitsValue_digitsN : ∀ (n v : Nat), ConLeche.Json.digitsValue (digits
   | n + 1, v => by
     rw [digitsN_snoc, digitsValue_snoc, digitsValue_digitsN n, UInt8.toNat_ofNat']
     have hd : v % 10 < 10 := Nat.mod_lt _ (by decide)
-    rw [Nat.mod_eq_of_lt (by omega : 0x30 + v % 10 < 2 ^ 8), Nat.pow_succ', Nat.mod_mul]
-    omega
+    rw [Nat.mod_eq_of_lt (by lia : 0x30 + v % 10 < 2 ^ 8), Nat.pow_succ', Nat.mod_mul]
+    lia
 
 /-- A run of `n` decimal digits is the `digitsN n` of its value. -/
 theorem digitsN_digitsValue : ∀ (n : Nat) (s : List UInt8), s.length = n → (∀ c ∈ s, ConLeche.Json.IsDigit c) →
@@ -266,7 +266,7 @@ theorem digitsN_digitsValue : ∀ (n : Nat) (s : List UInt8), s.length = n → (
     have hne : s ≠ [] := by intro h; simp [h] at hl
     obtain ⟨t, c, rfl⟩ : ∃ t c, s = t ++ [c] :=
       ⟨s.dropLast, s.getLast hne, (List.dropLast_concat_getLast hne).symm⟩
-    have ht : t.length = n := by simp at hl; omega
+    have ht : t.length = n := by simp at hl; lia
     have hc := hs c (by simp)
     have hts : ∀ c ∈ t, ConLeche.Json.IsDigit c := fun c' hc' => hs c' (by simp [hc'])
     unfold ConLeche.Json.IsDigit at hc
@@ -274,24 +274,24 @@ theorem digitsN_digitsValue : ∀ (n : Nat) (s : List UInt8), s.length = n → (
     have hc2 : c.toNat ≤ 0x39 := by have := hc.2; rw [UInt8.le_iff_toNat_le] at this; simpa using this
     rw [digitsN_snoc, digitsValue_snoc]
     have e1 : (10 * ConLeche.Json.digitsValue t + (c.toNat - 0x30)) / 10 = ConLeche.Json.digitsValue t := by
-      omega
-    have e2 : (10 * ConLeche.Json.digitsValue t + (c.toNat - 0x30)) % 10 = c.toNat - 0x30 := by omega
+      lia
+    have e2 : (10 * ConLeche.Json.digitsValue t + (c.toNat - 0x30)) % 10 = c.toNat - 0x30 := by lia
     rw [e1, e2, digitsN_digitsValue n t ht hts]
     congr 2
     apply UInt8.toNat_inj.1
     rw [UInt8.toNat_ofNat']
-    omega
+    lia
 
 /-- The first of the `n` digits of `v`, `10^(n-1) ≤ v < 10^n`, is a digit byte other than `0`. -/
 theorem digitsN_head {n v : Nat} (hn : 1 ≤ n) (h1 : 10 ^ (n - 1) ≤ v) (h2 : v < 10 ^ n) :
     digitsN n v = UInt8.ofNat (0x30 + v / 10 ^ (n - 1)) :: digitsN (n - 1) v ∧ 1 ≤ v / 10 ^ (n - 1) ∧
       v / 10 ^ (n - 1) < 10 := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
   simp only [Nat.add_sub_cancel] at h1 ⊢
   have hp : 10 ^ (m + 1) = 10 ^ m * 10 := Nat.pow_succ 10 m
   have hpos : 0 < 10 ^ m := Nat.pow_pos (by decide)
-  have hq1 : 1 ≤ v / 10 ^ m := (Nat.le_div_iff_mul_le hpos).2 (by omega)
-  have hq2 : v / 10 ^ m < 10 := (Nat.div_lt_iff_lt_mul hpos).2 (by omega)
+  have hq1 : 1 ≤ v / 10 ^ m := (Nat.le_div_iff_mul_le hpos).2 (by lia)
+  have hq2 : v / 10 ^ m < 10 := (Nat.div_lt_iff_lt_mul hpos).2 (by lia)
   refine ⟨?_, hq1, hq2⟩
   rw [digitsN_succ, Nat.mod_eq_of_lt hq2]
 
@@ -303,8 +303,8 @@ theorem intText_digitsN {n v : Nat} (hn : 1 ≤ n) (h1 : 10 ^ (n - 1) ≤ v) (h2
   have hv : ConLeche.Json.digitsValue (digitsN n v) = v := by
     rw [digitsValue_digitsN, Nat.mod_eq_of_lt h2]
   have key := ConLeche.Json.IntText.digits (d := UInt8.ofNat (0x30 + v / 10 ^ (n - 1)))
-    (ds := digitsN (n - 1) v) (by rw [UInt8.le_iff_toNat_le, UInt8.toNat_ofNat']; simp; omega)
-    (by rw [UInt8.le_iff_toNat_le, UInt8.toNat_ofNat']; simp; omega)
+    (ds := digitsN (n - 1) v) (by rw [UInt8.le_iff_toNat_le, UInt8.toNat_ofNat']; simp; lia)
+    (by rw [UInt8.le_iff_toNat_le, UInt8.toNat_ofNat']; simp; lia)
     (fun c hc => isDigit_of_mem_digitsN hc)
   rw [← e, hv] at key
   exact key
@@ -344,34 +344,34 @@ theorem HitN.resolve {L : List (BitVec 8)} {n v : Nat} (h : HitN L n v) (hlen : 
     apply lf_not_mem_digitsN n v
     rw [← hb]
     exact List.mem_map_of_mem hm
-  have hne : ∀ j (hj : j < n + 1), L[j]'(by omega) ≠ 0x0A#8 := by
+  have hne : ∀ j (hj : j < n + 1), L[j]'(by lia) ≠ 0x0A#8 := by
     intro j hj he
     by_cases hjn : j = n
     · subst hjn; exact hnl he
     · apply hno
       rw [List.mem_iff_getElem]
-      exact ⟨j, by simp; omega, by simp [List.getElem_take, he]⟩
-  have hsplit := ConLecheX86.Prove.F1.line_drop (k := n + 1) (by omega) hne
+      exact ⟨j, by simp; lia, by simp [List.getElem_take, he]⟩
+  have hsplit := ConLecheX86.Prove.F1.line_drop (k := n + 1) (by lia) hne
   have hlen' : n < (line L).length := by
-    rw [hsplit, List.length_append, ConLecheX86.Prove.F1.bytesU_length, List.length_take]; omega
+    rw [hsplit, List.length_append, ConLecheX86.Prove.F1.bytesU_length, List.length_take]; lia
   have hget : (line L)[n]? = some (UInt8.ofBitVec L[n]) := by
-    rw [hsplit, List.getElem?_append_left (by rw [ConLecheX86.Prove.F1.bytesU_length, List.length_take]; omega)]
+    rw [hsplit, List.getElem?_append_left (by rw [ConLecheX86.Prove.F1.bytesU_length, List.length_take]; lia)]
     simp [bytesU]
   have hget' : (line L)[n]'hlen' = UInt8.ofBitVec L[n] := by
     rw [List.getElem?_eq_getElem hlen'] at hget; exact Option.some.inj hget
   have htake : (line L).take n = digitsN n v := by
-    rw [hsplit, List.take_append_of_le_length (by rw [ConLecheX86.Prove.F1.bytesU_length, List.length_take]; omega),
+    rw [hsplit, List.take_append_of_le_length (by rw [ConLecheX86.Prove.F1.bytesU_length, List.length_take]; lia),
       ← hb]
     simp [bytesU, List.take_take]
-  exact parse_hitN (by omega) h1 h2 htake hlen' (by rw [hget']; exact hc)
+  exact parse_hitN (by lia) h1 h2 htake hlen' (by rw [hget']; exact hc)
 
 /-- No LF among the first `n` bytes: each of them is not LF. -/
 theorem ne_lf_of_not_mem_take {L : List (BitVec 8)} {n : Nat} (hn : n ≤ L.length) (h : 0x0A#8 ∉ L.take n) :
-    ∀ j (hj : j < n), L[j]'(by omega) ≠ 0x0A#8 := by
+    ∀ j (hj : j < n), L[j]'(by lia) ≠ 0x0A#8 := by
   intro j hj he
   apply h
   rw [List.mem_iff_getElem]
-  exact ⟨j, by simp; omega, by simp [List.getElem_take, he]⟩
+  exact ⟨j, by simp; lia, by simp [List.getElem_take, he]⟩
 
 /-- A number or a hit, followed by a byte that is neither a digit nor LF, is a number con-leche reads. -/
 theorem NumOrHit.resolve {L : List (BitVec 8)} {n v : Nat} (h : NumOrHit L n v) (hlen : n < L.length)

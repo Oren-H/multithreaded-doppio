@@ -37,7 +37,7 @@ kr_x_get__eager:
     xorl %eax, %eax
     retq
 kr_x_get__find:
-    leaq (,%rdi,4), %rax
+    leaq 15360(,%rdi,4), %rax
     andq 560(%r14), %rax
     movq 880(%r14), %r8
 kr_x_get__probe:
@@ -62,8 +62,8 @@ kr_x_get__hit:
     je kr_x_get__miss
     retq
 kr_x_get__miss:
-    cmpq $0, 536(%r14)
-    jne lm_get
+    cmpq $0, 3888(%r14)
+    jne kr_x_get_more
     xorl %eax, %eax
     retq
 .size kr_x_get, .-kr_x_get

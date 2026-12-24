@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Compose.Supply.DeclStepOf
 import ConLecheX86.F2.Compose.Supply.PayHstepB
 import ConLecheX86.F2.Compose.Supply.PinListX
@@ -17,7 +17,7 @@ namespace ConLecheX86.F2.Compose.Supply.DeclStepClosed
 
 /-- **`decl_step` at every call**, closed. -/
 theorem hstep_closed (h64 : System.Platform.numBits = 64) :
-    ∀ (a : CallArgs), ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata],
+    ∀ (a : CallArgs), ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata],
       (ConLecheX86.Prove.F9.ArmX.stepXC (ConLecheX86.F2.Compose.ValueM.IM a)).Meets 0
         (Kraken.Labels.label! "decl_step") :=
   PayHstepB.hstep_d PinListX.hP_closed

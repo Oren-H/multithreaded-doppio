@@ -34,10 +34,10 @@ theorem take_rw_fc {T C : List (BitVec 8)} {i : Nat} (hi : i < C.length) (hT : i
     (replaceWindow T i 1 [b]).take (i + 1) = C.take (i + 1) := by
   have e1 : C.take (i + 1) = C.take i ++ [b] := by
     rw [List.take_add_one, List.getElem?_eq_getElem hi, hb]; rfl
-  have hl : (T.take i).length = i := by simp only [List.length_take]; omega
+  have hl : (T.take i).length = i := by simp only [List.length_take]; lia
   rw [e1, ← h]
   simp only [replaceWindow, List.append_assoc]
-  rw [List.take_append, hl, List.take_take, show min (i + 1) i = i by omega, show i + 1 - i = 1 by omega]
+  rw [List.take_append, hl, List.take_take, show min (i + 1) i = i by lia, show i + 1 - i = 1 by lia]
   simp
 
 end ConLecheX86.F2.Prove.F1.FrParseC16

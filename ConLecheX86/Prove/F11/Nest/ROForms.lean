@@ -90,16 +90,16 @@ theorem frame4 {lo r : BitVec 64} {m : Nat} (h : lo.toNat + (m + 32) ≤ r.toNat
           memRegion lo ((r - BitVec.ofNat 64 (m + 32)).toNat - lo.toNat))))) := by
   have hr := r.isLt
   have em : (r - BitVec.ofNat 64 (m + 32)).toNat = r.toNat - (m + 32) := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have a1 : r - BitVec.ofNat 64 (m + 32) + BitVec.ofNat 64 m = r - 32#64 := by bv_omega
-  have a2 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by bv_omega
-  have a3 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by bv_omega
-  have a4 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by bv_omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have a1 : r - BitVec.ofNat 64 (m + 32) + BitVec.ofNat 64 m = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a2 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a3 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a4 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [memRegion_split_below (n := m + 32) h, em,
-    msplit (r - BitVec.ofNat 64 (m + 32)) (i := m) (j := 32) (n := m + 32) rfl (by omega), a1,
-    msplit (r - 32#64) (i := 8) (j := 24) (n := 32) rfl (by omega), a2,
-    msplit (r - 24#64) (i := 8) (j := 16) (n := 24) rfl (by omega), a3,
-    msplit (r - 16#64) (i := 8) (j := 8) (n := 16) rfl (by omega), a4]
+    msplit (r - BitVec.ofNat 64 (m + 32)) (i := m) (j := 32) (n := m + 32) rfl (by lia), a1,
+    msplit (r - 32#64) (i := 8) (j := 24) (n := 32) rfl (by lia), a2,
+    msplit (r - 24#64) (i := 8) (j := 16) (n := 24) rfl (by lia), a3,
+    msplit (r - 16#64) (i := 8) (j := 8) (n := 16) rfl (by lia), a4]
   simp only [sepConj_assoc]
 
 end ConLecheX86.Prove.F11.Nest

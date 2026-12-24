@@ -69,10 +69,10 @@ theorem pn_entry_meets_code {k d : Nat} (hk : XInfixAt code k) (hd : d + 72 < 2 
     (hstrlit : ConLecheX86.F2.Prove.Store.MkStrLit.mkStrLitC.Meets d (Kraken.Labels.label! "st_mk_strlit")) :
     pnEntryC.Meets (8 + d + 56) (Kraken.Labels.label! "pn_entry") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
-  have hG : 8 + d + 56 < 2 ^ 64 := by omega
-  have hG8 : 8 + d + 64 < 2 ^ 64 := by omega
+  have hG : 8 + d + 56 < 2 ^ 64 := by lia
+  have hG8 : 8 + d + 64 < 2 ^ 64 := by lia
   have hle : 8 + d ≤ 8 + d := Nat.le_refl _
   have hm := fun (l l' : List UInt8) (v : Nat) (h : ConLeche.Json.parseNumber l = some ((v : Int), l')) =>
     rdNat_of_parse h

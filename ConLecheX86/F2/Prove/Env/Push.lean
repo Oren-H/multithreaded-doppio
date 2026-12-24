@@ -48,46 +48,46 @@ theorem nw_setNW_self {us : List (BitVec 32)} {n o : Nat} (hn : n + 4 < us.lengt
 
 theorem nw_setNW_ne {us : List (BitVec 32)} {n o h : Nat} (hne : h ≠ n) : nw (setNW us n o) h = nw us h := by
   show (u64At (setNW us n o) (h + 4)).toNat / 2 ^ 0 % 2 ^ 32 = (u64At us (h + 4)).toNat / 2 ^ 0 % 2 ^ 32
-  rw [Nat.pow_zero, Nat.div_one, Nat.div_one, u64At_low, u64At_low, setNW_getD_ne (by omega)]
+  rw [Nat.pow_zero, Nat.div_one, Nat.div_one, u64At_low, u64At_low, setNW_getD_ne (by lia)]
 
 /-- `FieldsOK2` reads only units strictly inside the node (the store's `fieldsOK2_of_eq`, with the lower bound). -/
 theorem fieldsOK_inside {us us' : List (BitVec 32)} {h : Nat} {v : Node}
     (H : ∀ m, h < m → m < h + v.units → us'.getD m 0 = us.getD m 0) (hf : FieldsOK2 us h v) :
     FieldsOK2 us' h v := by
   have U : ∀ j, h < j → j + 2 ≤ h + v.units → u64At us' j = u64At us j := fun j hj1 hj2 => by
-    unfold u64At; rw [H j (by omega) (by omega), H (j + 1) (by omega) (by omega)]
+    unfold u64At; rw [H j (by lia) (by lia), H (j + 1) (by lia) (by lia)]
   rcases v with ((i|⟨i, ty⟩|u|⟨n, ls⟩|⟨f, a⟩|⟨t, b⟩|⟨t, b⟩|⟨t, x, b⟩|x|x|⟨sn, i, e⟩)|
     (_|u|⟨u, w⟩|⟨u, w⟩|n)|hs|(_|⟨p, x⟩|⟨p, k⟩)|x)
   all_goals simp only [FieldsOK2] at hf ⊢
   all_goals simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ite_false, ite_true] at H U
-  · rw [U _ (by omega) (by omega)]; exact hf
-  · rw [U _ (by omega) (by omega)]; exact hf
-  · rw [U _ (by omega) (by omega)]; exact hf
-  · rw [U _ (by omega) (by omega)]; exact hf
-  · rw [H _ (by omega) (by omega), H _ (by omega) (by omega)]; exact hf
-  · rw [H _ (by omega) (by omega), H _ (by omega) (by omega)]; exact hf
-  · rw [H _ (by omega) (by omega), H _ (by omega) (by omega)]; exact hf
-  · rw [U (h + 2) (by omega) (by omega), U (h + 6) (by omega) (by omega)]; exact hf
+  · rw [U _ (by lia) (by lia)]; exact hf
+  · rw [U _ (by lia) (by lia)]; exact hf
+  · rw [U _ (by lia) (by lia)]; exact hf
+  · rw [U _ (by lia) (by lia)]; exact hf
+  · rw [H _ (by lia) (by lia), H _ (by lia) (by lia)]; exact hf
+  · rw [H _ (by lia) (by lia), H _ (by lia) (by lia)]; exact hf
+  · rw [H _ (by lia) (by lia), H _ (by lia) (by lia)]; exact hf
+  · rw [U (h + 2) (by lia) (by lia), U (h + 6) (by lia) (by lia)]; exact hf
   · intro hx
     have hx' : x < 2 ^ 64 := hx
     simp only [hx', ite_true] at U
-    rw [U _ (by omega) (by omega)]; exact hf hx
-  · rw [U _ (by omega) (by omega)]; exact hf
-  · rw [U (h + 2) (by omega) (by omega), U (h + 6) (by omega) (by omega)]; exact hf
-  · rw [U _ (by omega) (by omega)]; exact hf
-  · rw [U _ (by omega) (by omega)]; exact hf
-  · rw [U _ (by omega) (by omega)]; exact hf
-  · rw [U _ (by omega) (by omega)]; exact hf
-  · refine ⟨by rw [U _ (by omega) (by omega)]; exact hf.1, fun i hi => ?_⟩
-    rw [H (h + 4 + i) (by omega) (by omega)]
+    rw [U _ (by lia) (by lia)]; exact hf hx
+  · rw [U _ (by lia) (by lia)]; exact hf
+  · rw [U (h + 2) (by lia) (by lia), U (h + 6) (by lia) (by lia)]; exact hf
+  · rw [U _ (by lia) (by lia)]; exact hf
+  · rw [U _ (by lia) (by lia)]; exact hf
+  · rw [U _ (by lia) (by lia)]; exact hf
+  · rw [U _ (by lia) (by lia)]; exact hf
+  · refine ⟨by rw [U _ (by lia) (by lia)]; exact hf.1, fun i hi => ?_⟩
+    rw [H (h + 4 + i) (by lia) (by lia)]
     exact hf.2 i hi
-  · rw [U _ (by omega) (by omega)]; exact hf
-  · rw [U (h + 2) (by omega) (by omega), U (h + 6) (by omega) (by omega)]; exact hf
-  · refine ⟨by rw [U _ (by omega) (by omega)]; exact hf.1, fun j hj => ?_⟩
-    rw [U (h + 4 + 2 * j) (by omega) (by omega)]
+  · rw [U _ (by lia) (by lia)]; exact hf
+  · rw [U (h + 2) (by lia) (by lia), U (h + 6) (by lia) (by lia)]; exact hf
+  · refine ⟨by rw [U _ (by lia) (by lia)]; exact hf.1, fun j hj => ?_⟩
+    rw [U (h + 4 + 2 * j) (by lia) (by lia)]
     exact hf.2 j hj
-  · refine ⟨by rw [U _ (by omega) (by omega)]; exact hf.1, fun j hj => ?_⟩
-    rw [U (h + 4 + 2 * j) (by omega) (by omega)]
+  · refine ⟨by rw [U _ (by lia) (by lia)]; exact hf.1, fun j hj => ?_⟩
+    rw [U (h + 4 + 2 * j) (by lia) (by lia)]
     exact hf.2 j hj
 
 /-- The fields of a name node do not read its unit 4 (the name word). -/
@@ -96,8 +96,8 @@ theorem fieldsOK_setNW_name {us : List (BitVec 32)} {n o : Nat} {v : NodeN} (hf 
   have U : ∀ j, j ≠ n + 4 → j + 1 ≠ n + 4 → u64At (setNW us n o) j = u64At us j := fun j h1 h2 => by
     unfold u64At; rw [setNW_getD_ne (Ne.symm h1), setNW_getD_ne (Ne.symm h2)]
   cases v <;> simp only [FieldsOK2] at hf ⊢
-  · rw [U _ (by omega) (by omega)]; exact hf
-  · rw [U (n + 2) (by omega) (by omega), U (n + 6) (by omega) (by omega)]; exact hf
+  · rw [U _ (by lia) (by lia)]; exact hf
+  · rw [U (n + 2) (by lia) (by lia), U (n + 6) (by lia) (by lia)]; exact hf
 
 /-- A live node's start is not inside another live node. -/
 theorem start_not_inside {st : Store} (hwf : st.WF2) {h j : Handle} {eh ej : Entry} (hh : st.nodes[h]? = some eh)
@@ -106,7 +106,7 @@ theorem start_not_inside {st : Store} (hwf : st.WF2) {h j : Handle} {eh ej : Ent
   subst e
   have := hwf.apart j ej m eh hj hh hjm
   simp only [Handle] at this
-  omega
+  lia
 
 /-- **The arena view after the name-word store of a name node** (and any `setDecl`: the nodes, the F_RES bits and
 the capacity are `st`'s). -/
@@ -121,16 +121,16 @@ theorem ArenaOK2.setNW {st : Store} {us : List (BitVec 32)} (hwf : st.WF2) (har 
     intro j ej hj
     refine fvr_frame hwf.toWF (fun g eg hg => ?_) hj (har.fvr j ej hj)
     exact setNW_getD_ne (start_not_inside hwf hg hen (m := n + 4) (Nat.lt_add_of_pos_right (by decide))
-      (Nat.add_lt_add_left (by omega : 4 < en.node.units) n))
-  refine ⟨by rw [setNW_length]; exact har.len, by rw [setNW_getD_ne (by omega)]; exact har.unit0,
-    by rw [setNW_getD_ne (by omega)]; exact har.unit1, ?_, hfvr'⟩
+      (Nat.add_lt_add_left (by lia : 4 < en.node.units) n))
+  refine ⟨by rw [setNW_length]; exact har.len, by rw [setNW_getD_ne (by lia)]; exact har.unit0,
+    by rw [setNW_getD_ne (by lia)]; exact har.unit1, ?_, hfvr'⟩
   intro j ej hj
   have hj' : st.nodes[j]? = some ej := hj
   obtain ⟨hH, hF⟩ := har.node j ej hj'
   have hres : (st.setDecl n' d).resBit j = st.resBit j := rfl
   rw [hres]
   have hj4 : n + 4 ≠ j := start_not_inside hwf hj' hen (m := n + 4) (Nat.lt_add_of_pos_right (by decide))
-    (Nat.add_lt_add_left (by omega : 4 < en.node.units) n)
+    (Nat.add_lt_add_left (by lia : 4 < en.node.units) n)
   refine ⟨by unfold hdrAt; rw [setNW_getD_ne hj4]; exact hH, ?_⟩
   by_cases hjn : j = n
   · subst hjn
@@ -145,10 +145,10 @@ theorem ArenaOK2.setNW {st : Store} {us : List (BitVec 32)} (hwf : st.WF2) (har 
     rcases Nat.lt_or_gt_of_ne hjn with hlt | hgt
     · have := hwf.apart j ej n en hj' hen hlt
       simp only [Handle] at this
-      omega
+      lia
     · have := hwf.apart n en j ej hen hj' hgt
       simp only [Handle] at this
-      omega
+      lia
 
 /-- **The store image of `st.setDecl n' d` after the name-word store of a name node `n`.** -/
 theorem StoreImgOK2.setNW {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {n : Handle} {v : NodeN}
@@ -168,7 +168,7 @@ theorem StoreImgOK2.setNW {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st i
         (fun m hm => setNW_getD_ne (Ne.symm hm))
       have h6 : 6 ≤ en.node.units := by rw [hv]; cases v <;> simp [Node.units, Node.small, Node.words]
       simp only [Handle] at *
-      omega
+      lia
     floor := hok.floor
     tie := hok.tie_same (fun _ => rfl) }
 
@@ -205,15 +205,15 @@ theorem EnvRep.install {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : 
     | succ k =>
       exfalso
       have ho := (hR.word c.cv.name v hnode).2 k hd
-      have hk : k < E.consts.size := by have := (List.getElem?_eq_some_iff.mp ho).1; omega
+      have hk : k < E.consts.size := by have := (List.getElem?_eq_some_iff.mp ho).1; lia
       have hf : E.findH st c.cv.name = E.consts[k]? := ConLecheX86.Prove.Env.findH_succ hd
       have : E.declared st c.cv.name = true := by
         show (E.findH st c.cv.name).isSome = true
         rw [hf, Array.getElem?_eq_getElem hk]; rfl
       rw [this] at hfresh; cases hfresh
   have hn2 : c.cv.name + 5 < img.us.length := name_word_lt hok hnode
-  have hsz6 : 6 ≤ size := by have := hcrec.1; omega
-  have het32 : e.et < 2 ^ 32 := by have := hR.ews_cap; omega
+  have hsz6 : 6 ≤ size := by have := hcrec.1; lia
+  have het32 : e.et < 2 ^ 32 := by have := hR.ews_cap; lia
   have hnwS : nw (setNW img.us c.cv.name e.et) c.cv.name = e.et := nw_setNW_self (Nat.lt_of_succ_lt hn2) het32
   have hnwO : ∀ h, h ≠ c.cv.name → nw (setNW img.us c.cv.name e.et) h = nw img.us h :=
     fun h hh => nw_setNW_ne hh
@@ -223,23 +223,23 @@ theorem EnvRep.install {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : 
   have hcN : (E.consts.push c)[E.consts.size]? = some c := by
     rw [Array.getElem?_push, ite_eq_left rfl]
   have hcG : ∀ k, E.consts.size < k → (E.consts.push c)[k]? = none := fun k hk => by
-    rw [Array.getElem?_eq_none]; rw [Array.size_push]; omega
+    rw [Array.getElem?_eq_none]; rw [Array.size_push]; lia
   have hoP : ∀ k, k < E.consts.size → (e.off ++ [e.et])[k]? = e.off[k]? := fun k hk =>
-    List.getElem?_append_left (by omega)
+    List.getElem?_append_left (by lia)
   have hoN : (e.off ++ [e.et])[E.consts.size]? = some e.et := by
-    rw [List.getElem?_append_right (by omega), hoff_len, Nat.sub_self]; rfl
+    rw [List.getElem?_append_right (by lia), hoff_len, Nat.sub_self]; rfl
   have hoG : ∀ k, E.consts.size < k → (e.off ++ [e.et])[k]? = none := fun k hk => by
-    rw [List.getElem?_eq_none_iff, List.length_append, hoff_len]; simp only [List.length_singleton]; omega
+    rw [List.getElem?_eq_none_iff, List.length_append, hoff_len]; simp only [List.length_singleton]; lia
   have hoff_lt : ∀ (k o : Nat), e.off[k]? = some o → o + 6 ≤ e.et := by
     intro k o hk
-    have hkN : k < E.consts.size := by have := (List.getElem?_eq_some_iff.mp hk).1; omega
+    have hkN : k < E.consts.size := by have := (List.getElem?_eq_some_iff.mp hk).1; lia
     have hc : E.consts[k]? = some E.consts[k] := Array.getElem?_eq_getElem hkN
     exact (hR.crec k _ o hc hk).1
   have hname_ne : ∀ (k : Nat) (c' : CInfoH), E.consts[k]? = some c' → c'.cv.name ≠ c.cv.name := by
     intro k c' hk heq
     have := hR.own_decl k c' hk
     rw [heq, hd0] at this
-    omega
+    lia
   have hkind : ∀ o, o < e.et → kindOf ews1 o = kindOf e.ews o := fun o ho => by
     show fld (ews1.getD o 0) 0 8 = fld (e.ews.getD o 0) 0 8
     rw [hbelow o ho]
@@ -271,7 +271,7 @@ theorem EnvRep.install {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : 
       | some o =>
         have h6 := hoff_lt k o ho'
         dsimp only
-        rw [hkind o (by omega), hc5E o (by omega)]
+        rw [hkind o (by lia), hc5E o (by lia)]
         by_cases hif : kindOf e.ews o = 4 ∧ c5Of e.ews o ≠ 0
         · rw [ite_eq_left hif, ite_eq_left hif]
           have hb := hR.tables_in k c' o hc' ho' hif.1 hif.2
@@ -289,8 +289,8 @@ theorem EnvRep.install {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : 
     rw [ite_eq_right (fun h => h.2 hc5)]
   refine ⟨StoreImgOK2.setNW hok hnode e.et c.cv.name (E.consts.size + 1), ?_⟩
   refine
-    { et_pos := by show 1 ≤ e.et + size; have := hR.et_pos; omega
-      et_le := by show e.et + size ≤ ews1.length; omega
+    { et_pos := by show 1 ≤ e.et + size; have := hR.et_pos; lia
+      et_le := by show e.et + size ≤ ews1.length; lia
       ews_cap := by show ews1.length < 2 ^ 32; rw [hlen]; exact hR.ews_cap
       rt_le := hR.rt_le
       eb_geom := by
@@ -317,15 +317,15 @@ theorem EnvRep.install {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : 
       map := by
         show e.mws = mapAt (ConLecheX86.Prove.Env.installImg e ews1 size) e.n
         rw [hn0, hR.map, hn0]; rfl
-      probe := by intro j hj; exact absurd hj (by show ¬ j < e.n; omega)
-      fresh := by intro j hj; exact absurd hj (by show ¬ j < e.n; omega)
+      probe := by intro j hj; exact absurd hj (by show ¬ j < e.n; lia)
+      fresh := by intro j hj; exact absurd hj (by show ¬ j < e.n; lia)
       laid := ?_, w0 := ?_, thm0 := ?_ }
   ·
     intro k o hk
     change (e.off ++ [e.et])[k]? = some o at hk
     rcases Nat.lt_trichotomy k E.consts.size with hlt | heq | hgt
     · rw [hoP k hlt] at hk; exact hR.off_pos k o hk
-    · subst heq; rw [hoN] at hk; cases hk; have := hR.et_pos; omega
+    · subst heq; rw [hoN] at hk; cases hk; have := hR.et_pos; lia
     · rw [hoG k hgt] at hk; cases hk
   ·
     show (e.off ++ [e.et]).Pairwise (· < ·)
@@ -336,7 +336,7 @@ theorem EnvRep.install {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : 
     subst hb
     obtain ⟨k, hk⟩ := List.mem_iff_getElem?.mp ha
     have := hoff_lt k a hk
-    omega
+    lia
   ·
     intro k c' o hk ho
     change (E.consts.push c)[k]? = some c' at hk
@@ -344,7 +344,7 @@ theorem EnvRep.install {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : 
     show CRecOK ews1 (e.et + size) o c'
     rcases Nat.lt_trichotomy k E.consts.size with hlt | heq | hgt
     · rw [hcP k hlt] at hk; rw [hoP k hlt] at ho
-      exact ((hR.crec k c' o hk ho).frame hbelow).mono (by omega)
+      exact ((hR.crec k c' o hk ho).frame hbelow).mono (by lia)
     · subst heq; rw [hcN] at hk; rw [hoN] at ho; cases hk; cases ho; exact hcrec
     · rw [hcG k hgt] at hk; cases hk
   ·
@@ -358,15 +358,15 @@ theorem EnvRep.install {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : 
     · subst hh
       rw [ite_eq_left rfl, hnwS]
       have := hR.et_pos
-      refine ⟨⟨fun h' => by omega, fun h' => by omega⟩, fun k hk => ?_⟩
-      have hkN : k = E.consts.size := by omega
+      refine ⟨⟨fun h' => by lia, fun h' => by lia⟩, fun k hk => ?_⟩
+      have hkN : k = E.consts.size := by lia
       subst hkN
       exact hoN
     · rw [ite_eq_right hh, hnwO h hh]
       obtain ⟨h1, h2⟩ := hR.word h v' hv'
       refine ⟨h1, fun k hk => ?_⟩
       have ho := h2 k hk
-      have hkN : k < E.consts.size := by have := (List.getElem?_eq_some_iff.mp ho).1; omega
+      have hkN : k < E.consts.size := by have := (List.getElem?_eq_some_iff.mp ho).1; lia
       rw [hoP k hkN]
       exact ho
   ·
@@ -397,14 +397,14 @@ theorem EnvRep.install {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : 
     by_cases hh : h = c.cv.name
     · subst hh
       rw [ite_eq_left rfl] at hk
-      have hkN : k = E.consts.size := by omega
+      have hkN : k = E.consts.size := by lia
       subst hkN
       rw [hcN] at hc'
       cases hc'
       rfl
     · rw [ite_eq_right hh] at hk
       have ho := (hR.word h v' hv').2 k hk
-      have hkN : k < E.consts.size := by have := (List.getElem?_eq_some_iff.mp ho).1; omega
+      have hkN : k < E.consts.size := by have := (List.getElem?_eq_some_iff.mp ho).1; lia
       rw [hcP k hkN] at hc'
       exact hR.name h v' k c' hv' hk hc'
   ·
@@ -415,18 +415,18 @@ theorem EnvRep.install {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : 
     · rw [hoP k hlt] at ho
       have hold := hR.tile k o ho
       have h6 := hoff_lt k o ho
-      rw [hszE o (by omega)]
+      rw [hszE o (by lia)]
       rcases Nat.lt_or_ge (k + 1) E.consts.size with h1 | h1
       · rw [hoP (k + 1) h1]
         cases hx : e.off[k + 1]? with
-        | none => rw [List.getElem?_eq_none_iff] at hx; omega
+        | none => rw [List.getElem?_eq_none_iff] at hx; lia
         | some o' => rw [hx] at hold; exact hold
-      · have hk1 : k + 1 = E.consts.size := by omega
+      · have hk1 : k + 1 = E.consts.size := by lia
         rw [hk1, hoN]
-        rw [hk1, List.getElem?_eq_none (by omega)] at hold
+        rw [hk1, List.getElem?_eq_none (by lia)] at hold
         exact hold
     · subst heq; rw [hoN] at ho; cases ho
-      rw [hoG _ (by omega), hsize]; rfl
+      rw [hoG _ (by lia), hsize]; rfl
     · rw [hoG k hgt] at ho; cases ho
   ·
     intro k c' o hk ho
@@ -460,15 +460,15 @@ theorem EnvRep.install {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : 
     rcases Nat.lt_trichotomy k E.consts.size with hlt | heq | hgt
     · rw [hcP k hlt] at hk; rw [hoP k hlt] at ho
       have h6 := hoff_lt k o ho
-      rw [hkind o (by omega)] at hkd
-      rw [hc5E o (by omega)] at hc5' ⊢
+      rw [hkind o (by lia)] at hkd
+      rw [hc5E o (by lia)] at hc5' ⊢
       have hb := hR.tables_in k c' o hk ho hkd hc5'
       have hlt' : c5Of e.ews o < e.et := by
         have : 2 ≤ tableWords (fld (e.ews.getD (c5Of e.ews o) 0) 32 32) := by
-          show 2 ≤ 2 + _; omega
-        omega
+          show 2 ≤ 2 + _; lia
+        lia
       rw [hbelow _ hlt']
-      omega
+      lia
     · subst heq; rw [hoN] at ho; cases ho; exact absurd hc5 hc5'
     · rw [hcG k hgt] at hk; cases hk
   ·
@@ -484,7 +484,7 @@ theorem EnvRep.install {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : 
   ·
     show u32At ews1 0 0 = 0
     have h1 := hR.et_pos
-    have h0 : ews1.getD 0 0 = e.ews.getD 0 0 := hbelow 0 (by omega)
+    have h0 : ews1.getD 0 0 = e.ews.getD 0 0 := hbelow 0 (by lia)
     have hw := hR.w0
     unfold u32At at hw ⊢
     simp only [Nat.zero_div, Nat.add_zero, Nat.zero_mod, Nat.mul_zero] at hw ⊢
@@ -497,9 +497,9 @@ theorem EnvRep.install {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : 
     rcases Nat.lt_trichotomy k E.consts.size with hlt | heq | hgt
     · rw [hoP k hlt] at ho
       have h6 := hoff_lt k o ho
-      have hk3' : kindOf e.ews o = 3 := by rw [← hkind o (by omega)]; exact hk3
+      have hk3' : kindOf e.ews o = 3 := by rw [← hkind o (by lia)]; exact hk3
       have hw := hR.thm0 k o ho hk3'
-      have hw2 : ews1.getD (o + 2 + 1 / 2) 0 = e.ews.getD (o + 2 + 1 / 2) 0 := hbelow _ (by omega)
+      have hw2 : ews1.getD (o + 2 + 1 / 2) 0 = e.ews.getD (o + 2 + 1 / 2) 0 := hbelow _ (by lia)
       unfold u32At at hw ⊢
       rw [hw2]; exact hw
     · subst heq; rw [hoN] at ho; cases ho; exact hthm hk3

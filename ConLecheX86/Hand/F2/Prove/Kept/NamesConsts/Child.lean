@@ -73,9 +73,9 @@ theorem lpm_runs (hlpm : lpuMC.Meets 0 (Kraken.Labels.label! "lpu_go_m")) {x : N
     exact hmem
   have hkn := kid_kind hdec
   refine Runs.mono (hlpm (x.lp t.regs.r14.toBitVec t.regs.r15.toBitVec x.st0 x.r.h) _ ra t hcall ⟨⟨rfl, rfl, hbx, hdi, wf2_marks hfix.wf x.r.vis, hG.ar, hkn, hfix.used, hG.inv, hG.dict, hG.len,
-    (by have := hfix.lim; show x.r.lo.toNat + 32 ≤ x.r.lim.toNat; omega), hfix.rtop⟩, hl, hc, trivial⟩
+    (by have := hfix.lim; show x.r.lo.toNat + 32 ≤ x.r.lim.toNat; lia), hfix.rtop⟩, hl, hc, trivial⟩
     ⟨hfix.wrB, hfix.rdS.sub 56 8 (by decide), hfix.wrR, hfix.wrT, harea⟩ ?_) ?_
-  · have := harea.guard (slack := 0) (by have := harea.1; omega)
+  · have := harea.guard (slack := 0) (by have := harea.1; lia)
     exact this
   · rintro st (⟨hpc, ⟨hrsp, hdf', hsv, hm⟩, -, -⟩ | ⟨⟨hg, ha⟩, hany⟩)
     · have hm2 := sat_join_owned (by decide) (Std.ExtHashMap.sep_mono (fun _ h => h) (fun _ h => sat_join_owned (by decide) h) hm)
@@ -142,7 +142,7 @@ theorem c_kept {k : Nat} (hk : XInfixAt childCode k) (x : NArgs) (R : SepProp) (
   obtain ⟨hKr, hMr⟩ := slot_rd (b := s.regs.rbx.toBitVec) t.regs.rdi.toBitVec hwT
   have hroom := hp.room
   have hR0 : RdOK s.regs.rsp.toBitVec 8 := by
-    have := hp.area.guard (slack := 0) (by omega)
+    have := hp.area.guard (slack := 0) (by lia)
     rw [hrs]; simpa using this.1
   show wpS _ _ _ _ (Satisfies ((memRegion (t.regs.rsp.toBitVec - 8#64) 8 ∗ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec)) ∗ (NCells t.regs.r15.toBitVec t.regs.r14.toBitVec x v (t.regs.rsp.toBitVec - 8#64) ∗ R)))
   rw [ncells_eq (G := s.regs.rbx.toBitVec) (by rw [hbx, hp.rbx]), nopen_slot t.regs.rdi.toBitVec hG.len]
@@ -151,7 +151,7 @@ theorem c_kept {k : Nat} (hk : XInfixAt childCode k) (x : NArgs) (R : SepProp) (
   xrun hk
   xend
   refine .inl ⟨rfl, by show s.regs.rsp.toBitVec + 8#64 = _; rw [hrs], hsv, hdf, v, hcl, h1, hG, ?_⟩
-  rw [ncells_eq (G := s.regs.rbx.toBitVec) (by rw [hbx, hp.rbx]), nopen_slot t.regs.rdi.toBitVec hG.len, ← hcx, ← hrs, ← h14, ← h15, area8 (by rw [hrs]; omega)]
+  rw [ncells_eq (G := s.regs.rbx.toBitVec) (by rw [hbx, hp.rbx]), nopen_slot t.regs.rdi.toBitVec hG.len, ← hcx, ← hrs, ← h14, ← h15, area8 (by rw [hrs]; lia)]
   refine Satisfies.mono (sepConj_mono_left (pointsTo64_memRegion _ ra.toBitVec)) ?_
   xsep hm
 
@@ -173,10 +173,10 @@ theorem c_entry {k : Nat} (hk : XInfixAt childCode k) (hset : ∀ n, SetRuns n) 
   have hgR : s.regs.rbx.toBitVec = x.R := by rw [hr, hp.rbx]
   have hroom := hp.room
   have hR0 : RdOK s.regs.rsp.toBitVec 8 := by
-    have := hp.area.guard (slack := 0) (by omega)
+    have := hp.area.guard (slack := 0) (by lia)
     rw [hrs]; simpa using this.1
   have hW8 : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := by
-    have := (hp.area.guard (slack := 8) (by omega)).2
+    have := (hp.area.guard (slack := 8) (by lia)).2
     rw [hrs]; exact this.within (by simp)
   have hR8 : RdOK (s.regs.rsp.toBitVec - 8#64) 8 := RdOK.of_wr hW8
   obtain ⟨w, hw⟩ := viewE_of_decodeE hp.dec
@@ -185,7 +185,7 @@ theorem c_entry {k : Nat} (hk : XInfixAt childCode k) (hset : ∀ n, SetRuns n) 
   have hlp : (x.r.us.getD s.regs.rdi.toBitVec.toNat 0#32 &&& 512#32 = 0#32) ↔ x.r.st.hasLP x.r.h = false := by rw [hdi]; exact kid_lp hG hp.dec
   have hrb : (x.r.us.getD s.regs.rdi.toBitVec.toNat 0#32 &&& 1024#32 = 0#32) ↔ x.r.vis.contains x.r.h = true := by rw [hdi]; exact kid_res hG hp.dec
   try simp only [Handle] at hr1 hr2 hdi
-  have hix : s.regs.rdi.toBitVec.toNat < x.r.us.length := by omega
+  have hix : s.regs.rdi.toBitVec.toNat < x.r.us.length := by lia
   obtain ⟨hKr, hMr⟩ := slot_rd (b := s.regs.rbx.toBitVec) s.regs.rdi.toBitVec hwT
   show wpS _ _ _ _ (Satisfies (OMem x R ra t x.st0))
   have hmem : ∀ v : NSt, OMem x R ra t v = (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (NOpen s.regs.r15.toBitVec s.regs.r14.toBitVec s.regs.rbx.toBitVec x v s.regs.rsp.toBitVec ∗ R) :=
@@ -198,12 +198,12 @@ theorem c_entry {k : Nat} (hk : XInfixAt childCode k) (hset : ∀ n, SetRuns n) 
   have hat : ∀ s2 : MachineData, s2.regs.rsp.toBitVec = s.regs.rsp.toBitVec - 8#64 → s2.regs.rdi = s.regs.rdi → Kraken.X64.SysV.SavedRegs s s2 → s2.df = false → AtCall x x.st0 x.r.h s2 := by
     intro s2 h1 h2 h3 h4
     obtain ⟨a1, a2, a3, a4, a5, a6⟩ := h3
-    have hN := sub8_toNat (p := s.regs.rsp.toBitVec) (lo := x.r.lo.toNat) (by rw [hrs]; omega)
+    have hN := sub8_toNat (p := s.regs.rsp.toBitVec) (lo := x.r.lo.toNat) (by rw [hrs]; lia)
     have hal := hp.al
     rw [← hrs] at hal hroom
-    refine ⟨by rw [a5, a6, hr]; exact hp.fix, hG, by rw [a1, hgR], by rw [h2]; exact hdi, ?_, by rw [h1, hN]; omega, by rw [h1, hN]; omega, h4⟩
-    have := hp.area.below (n := 16) (by rw [← hrs]; omega)
-    rw [h1, hrs, show t.regs.rsp.toBitVec - 8#64 - 8#64 = t.regs.rsp.toBitVec - BitVec.ofNat 64 16 by bv_omega]
+    refine ⟨by rw [a5, a6, hr]; exact hp.fix, hG, by rw [a1, hgR], by rw [h2]; exact hdi, ?_, by rw [h1, hN]; lia, by rw [h1, hN]; lia, h4⟩
+    have := hp.area.below (n := 16) (by rw [← hrs]; lia)
+    rw [h1, hrs, show t.regs.rsp.toBitVec - 8#64 - 8#64 = t.regs.rsp.toBitVec - BitVec.ofNat 64 16 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     exact this
   have hmiss : ∀ (s' : MachineData) (v' : NSt) (a : Int64), AtMissing s.regs.r13.toBitVec ⟨s', a⟩ → Kraken.X64.SysV.SavedRegs s s' → s'.df = false → Kid x.r x.r.h x.r.vis = some (false, v'.vis) →
       Good x v' → s'.dmem ⊨ NCells s.regs.r15.toBitVec s.regs.r14.toBitVec x v' (s.regs.rsp.toBitVec - 8#64) ∗ (memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ R)) →
@@ -213,9 +213,9 @@ theorem c_entry {k : Nat} (hk : XInfixAt childCode k) (hset : ∀ n, SetRuns n) 
     rw [hr] at hat' a1 a2 a3 a4 a5 a6 hm
     refine .inr (.inl ⟨hat', ⟨a1, a2, a3, a4, a5, a6⟩, hdf', v', h1, hg', ?_⟩)
     show s'.dmem ⊨ _
-    rw [ncells_push (x := x) (v := v') (p := t.regs.rsp.toBitVec) (by omega)]
+    rw [ncells_push (x := x) (v := v') (p := t.regs.rsp.toBitVec) (by lia)]
     exact Satisfies.mono (Entails.of_eq (by ac_rfl)) hm
-  rw [hmem, nopen_slot s.regs.rdi.toBitVec hG.len, area8 (by rw [hrs]; omega)]
+  rw [hmem, nopen_slot s.regs.rdi.toBitVec hG.len, area8 (by rw [hrs]; lia)]
   obtain ⟨H, hH⟩ : ∃ H, uidx s.regs.rdi.toBitVec = H := ⟨_, rfl⟩
   rw [hH] at hKr hMr ⊢
   simp only [NArgs.st0]
@@ -256,13 +256,13 @@ theorem c_entry {k : Nat} (hk : XInfixAt childCode k) (hset : ∀ n, SetRuns n) 
     ·
       xcut (.go)
       · exact ⟨hsame _ rfl rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ hdf, hp, hl1, bit_false hrb (by assumption)⟩
-      · rw [hmem, nopen_slot s.regs.rdi.toBitVec hG.len, hH, area8 (by rw [hrs]; omega)]
+      · rw [hmem, nopen_slot s.regs.rdi.toBitVec hG.len, hH, area8 (by rw [hrs]; lia)]
         simp only [NArgs.st0]
         xsep hm
     ·
       xcut (.lpm)
       · exact ⟨hsame _ rfl rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ hdf, hp, hl1, hrb.1 (by assumption), by rw [← hr]; exact hH.symm⟩
-      · rw [hmem, nopen_slot s.regs.rdi.toBitVec hG.len, hH, area8 (by rw [hrs]; omega)]
+      · rw [hmem, nopen_slot s.regs.rdi.toBitVec hG.len, hH, area8 (by rw [hrs]; lia)]
         simp only [NArgs.st0]
         xsep hm
   ·
@@ -281,7 +281,7 @@ theorem c_entry {k : Nat} (hk : XInfixAt childCode k) (hset : ∀ n, SetRuns n) 
       refine .inl ⟨rfl, by show s.regs.rsp.toBitVec + 8#64 = _; rw [hrs], hsvt, rfl, v', by rw [used_none hp.fix.used hp.dec hl0]; exact Claim.nil _, h1, hg', ?_⟩
       rw [← hr, ncells_eq (G := s.regs.rbx.toBitVec) hgR]
       unfold NOpen
-      rw [area8 (by rw [hrs]; omega)]
+      rw [area8 (by rw [hrs]; lia)]
       refine Satisfies.mono (sepConj_mono_left (pointsTo64_memRegion _ ra.toBitVec)) ?_
       xsep hm
     · intro s' v' h1 hg' hsv' hdf' hdx hm
@@ -292,7 +292,7 @@ theorem c_entry {k : Nat} (hk : XInfixAt childCode k) (hset : ∀ n, SetRuns n) 
     have hl0 := hlp.1 (by assumption)
     xend
     refine .inl ⟨rfl, by show s.regs.rsp.toBitVec + 8#64 = _; rw [hrs], hsvt, hdf, x.st0, by rw [used_none hp.fix.used hp.dec hl0]; exact Claim.nil _, crGo_vis (hrb.1 (by assumption)), hG, ?_⟩
-    rw [← hr, ncells_eq (G := s.regs.rbx.toBitVec) hgR, nopen_slot s.regs.rdi.toBitVec hG.len, hH, area8 (by rw [hrs]; omega)]
+    rw [← hr, ncells_eq (G := s.regs.rbx.toBitVec) hgR, nopen_slot s.regs.rdi.toBitVec hG.len, hH, area8 (by rw [hrs]; lia)]
     simp only [NArgs.st0]
     refine Satisfies.mono (sepConj_mono_left (pointsTo64_memRegion _ ra.toBitVec)) ?_
     xsep hm

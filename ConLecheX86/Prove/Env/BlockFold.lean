@@ -49,16 +49,16 @@ theorem chainOffs_get_succ (ews : List (BitVec 64)) (o n i : Nat) (hi : i + 1 < 
     (chainOffs ews o n)[i + 1]? =
       ((chainOffs ews o n)[i]?).map (fun p => p + crecSize ews p) := by
   induction n generalizing o i with
-  | zero => omega
+  | zero => lia
   | succ n ih =>
     cases i with
     | zero =>
       cases n with
-      | zero => omega
+      | zero => lia
       | succ n => simp [chainOffs]
     | succ i =>
       rw [chainOffs_succ, List.getElem?_cons_succ, List.getElem?_cons_succ]
-      exact ih _ _ (by omega)
+      exact ih _ _ (by lia)
 
 theorem getD_eq' {l : List Nat} {i : Nat} (h : i < l.length) : l.getD i 0 = l[i] :=
   (List.getElem_eq_getD 0).symm
@@ -67,18 +67,18 @@ theorem getD_eq' {l : List Nat} {i : Nat} (h : i < l.length) : l.getD i 0 = l[i]
 theorem lo32_toNat (w : BitVec 64) : (BitVec.setWidth 64 (BitVec.setWidth 32 (w >>> 0))).toNat = fld w 0 32 := by
   unfold ConLecheX86.Prove.Store.fld
   simp only [BitVec.ushiftRight_zero, BitVec.toNat_setWidth, Nat.pow_zero, Nat.div_one]
-  exact Nat.mod_eq_of_lt (by have := Nat.mod_lt w.toNat (show 0 < 2 ^ 32 by decide); omega)
+  exact Nat.mod_eq_of_lt (by have := Nat.mod_lt w.toNat (show 0 < 2 ^ 32 by decide); lia)
 
 /-- The machine's 32-bit load of a word's high half, as a number. -/
 theorem hi32_toNat (w : BitVec 64) : (BitVec.setWidth 64 (BitVec.setWidth 32 (w >>> 32))).toNat = fld w 32 32 := by
   unfold ConLecheX86.Prove.Store.fld
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]
-  exact Nat.mod_eq_of_lt (by have := Nat.mod_lt (w.toNat / 2 ^ 32) (show 0 < 2 ^ 32 by decide); omega)
+  exact Nat.mod_eq_of_lt (by have := Nat.mod_lt (w.toNat / 2 ^ 32) (show 0 < 2 ^ 32 by decide); lia)
 
 theorem chainOffs_getD_zero (ews : List (BitVec 64)) (o n : Nat) (hn : 0 < n) :
     (chainOffs ews o n).getD 0 0 = o := by
   cases n with
-  | zero => omega
+  | zero => lia
   | succ n => rfl
 
 /-- The step of the walk: element `i + 1` of the chain is element `i` plus its size word. -/
@@ -86,8 +86,8 @@ theorem chainOffs_getD_succ (ews : List (BitVec 64)) (o n i : Nat) (hi : i + 1 <
     (chainOffs ews o n).getD (i + 1) 0 =
       (chainOffs ews o n).getD i 0 + crecSize ews ((chainOffs ews o n).getD i 0) := by
   have h := chainOffs_get_succ ews o n i hi
-  have hl : i < (chainOffs ews o n).length := by rw [chainOffs_length]; omega
-  have hl' : i + 1 < (chainOffs ews o n).length := by rw [chainOffs_length]; omega
+  have hl : i < (chainOffs ews o n).length := by rw [chainOffs_length]; lia
+  have hl' : i + 1 < (chainOffs ews o n).length := by rw [chainOffs_length]; lia
   rw [List.getElem?_eq_getElem hl, List.getElem?_eq_getElem hl'] at h
   simp only [Option.map_some, Option.some.injEq] at h
   rw [getD_eq' hl, getD_eq' hl', h]

@@ -86,7 +86,7 @@ theorem rounds_of_ok {d : Nat} {E : Expr} : ∀ {m : Nat} {w : Expr}, loopAt mod
     by_cases hex : ∃ k, k < m ∧ ∃ w, loopAt mode eager env k d E = .ok w
     · obtain ⟨k, hk, w', hw'⟩ := hex
       obtain ⟨n, h1, h2⟩ := ih k hk hw'
-      exact ⟨n, by omega, h2⟩
+      exact ⟨n, by lia, h2⟩
     · exact ⟨m, Nat.le_refl m, ⟨w, h⟩, fun k hk h' => hex ⟨k, hk, h'⟩⟩
 
 /-- **con-leche's own answer**, where the least number is inside its budget. -/
@@ -116,7 +116,7 @@ theorem ok_depth_succ (henv : EnvWF env) {n d : Nat} {E : Expr} (hw : WScoped d 
 
 theorem ok_depth_le (henv : EnvWF env) {n d₁ d₂ : Nat} (hle : d₁ ≤ d₂) {E : Expr} (hw : WScoped d₁ E) :
     (∃ w, loopAt mode eager env n d₂ E = .ok w) ↔ ∃ w, loopAt mode eager env n d₁ E = .ok w := by
-  obtain ⟨k, rfl⟩ : ∃ k, d₂ = d₁ + k := ⟨d₂ - d₁, by omega⟩
+  obtain ⟨k, rfl⟩ : ∃ k, d₂ = d₁ + k := ⟨d₂ - d₁, by lia⟩
   clear hle
   induction k with
   | zero => exact Iff.rfl
@@ -136,7 +136,7 @@ theorem rounds_depth (henv : EnvWF env) {d₁ d₂ : Nat} {E : Expr} {n : Nat} (
 def NoGap (mode : CheckMode) (eager : Bool) (env : Env) (W : Nat → Expr → Prop) (n : Nat) : Prop :=
   ∀ y, ownRounds ≤ y → y < n → ∃ h E d m, W h E ∧ WScoped d E ∧ Rounds mode eager env d E m ∧ y < m ∧ m ≤ y + hitRounds
 
-theorem NoGap.own {W : Nat → Expr → Prop} {n : Nat} (h : n ≤ ownRounds) : NoGap mode eager env W n := fun y h1 h2 => by omega
+theorem NoGap.own {W : Nat → Expr → Prop} {n : Nat} (h : n ≤ ownRounds) : NoGap mode eager env W n := fun y h1 h2 => by lia
 
 theorem NoGap.mono {W W' : Nat → Expr → Prop} (hW : ∀ h E, W h E → W' h E) {n : Nat} (h : NoGap mode eager env W n) : NoGap mode eager env W' n :=
   fun y h1 h2 => let ⟨a, E, d, m, hw, hr⟩ := h y h1 h2; ⟨a, E, d, m, hW a E hw, hr⟩
@@ -146,7 +146,7 @@ theorem NoGap.hit {W : Nat → Expr → Prop} {n m : Nat} (h : NoGap mode eager 
     (hr : Rounds mode eager env d E m) (hm : m ≤ n + hitRounds) : NoGap mode eager env W m := fun y h1 h2 => by
   rcases Nat.lt_or_ge y n with h3 | h3
   · exact h y h1 h3
-  · exact ⟨a, E, d, m, hw, hs, hr, h2, by omega⟩
+  · exact ⟨a, E, d, m, hw, hs, hr, h2, by lia⟩
 
 /-- **Without a gap the number is bounded by the nodes**, where one node has one least number. -/
 theorem NoGap.le {W : Nat → Expr → Prop} {n N : Nat} (h : NoGap mode eager env W n)
@@ -157,8 +157,8 @@ theorem NoGap.le {W : Nat → Expr → Prop} {n N : Nat} (h : NoGap mode eager e
     have hc : ∀ i : Nat, ∃ a : Nat, i < N + 1 → ∃ E d m, W a E ∧ WScoped d E ∧ Rounds mode eager env d E m ∧ ownRounds + hitRounds * i < m ∧
         m ≤ ownRounds + hitRounds * i + hitRounds := fun i => by
       by_cases hi : i < N + 1
-      · have h1 : hitRounds * i ≤ hitRounds * N := Nat.mul_le_mul_left _ (by omega)
-        obtain ⟨a, E, d, m, hw⟩ := h (ownRounds + hitRounds * i) (Nat.le_add_right _ _) (by omega)
+      · have h1 : hitRounds * i ≤ hitRounds * N := Nat.mul_le_mul_left _ (by lia)
+        obtain ⟨a, E, d, m, hw⟩ := h (ownRounds + hitRounds * i) (Nat.le_add_right _ _) (by lia)
         exact ⟨a, fun _ => ⟨E, d, m, hw⟩⟩
       · exact ⟨0, fun h' => absurd h' hi⟩
     obtain ⟨f, hfs⟩ := Classical.axiomOfChoice hc
@@ -169,11 +169,11 @@ theorem NoGap.le {W : Nat → Expr → Prop} {n N : Nat} (h : NoGap mode eager e
       have hmm := hf _ _ _ _ _ _ _ hw hw' hs hs' hr hr'
       rcases Nat.lt_trichotomy i j with h3 | h3 | h3
       · have h4 : hitRounds * i + hitRounds ≤ hitRounds * j := by rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left _ h3
-        omega
+        lia
       · exact h3
       · have h4 : hitRounds * j + hitRounds ≤ hitRounds * i := by rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left _ h3
-        omega)
-    omega
+        lia)
+    lia
   · exact hge
 
 end ConLecheX86.Link.RoundBudget

@@ -39,9 +39,9 @@ theorem roInside_roomQV {V : BitVec 64 → BitVec 64 → SepProp}
   obtain ⟨h1, h2, h3⟩ := hp
   have hlt := rl.isLt
   refine ROInside.sepConj ?_ (ROInside.sepConj (ROInside.of_noRO (hV r1 r2)) ?_)
-  · exact ROInside.mono_region (inRegion_of_sub (by omega) (by omega) (by omega))
+  · exact ROInside.mono_region (inRegion_of_sub (by lia) (by lia) (by lia))
       (ROInside.roomBytes rt (r1.toNat - rt.toNat))
-  · exact ROInside.mono_region (inRegion_of_sub (by omega) (by omega) (by omega))
+  · exact ROInside.mono_region (inRegion_of_sub (by lia) (by lia) (by lia))
       (ROInside.roomBytes r2 (rt'.toNat - r2.toNat))
 
 end ConLecheX86.Prove.Heap

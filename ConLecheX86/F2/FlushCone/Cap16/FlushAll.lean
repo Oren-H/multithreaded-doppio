@@ -1,6 +1,7 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86Text.F2
 import ConLecheX86.F2.FlushCone.Cap16.FlushCompose
+import ConLecheX86.F2.Flush.ZeroRulesPin
 import ConLecheX86.F2.FlushCone.Prove.Cap16.RehashClaimCM
 import ConLecheX86.F2.Compose.ValueFamilyFlushM
 import ConLecheX86.F2.FlushCone.Cap16.PromoteWalkCM
@@ -168,14 +169,14 @@ end
 theorem flushC_meets_capFlush_all
     (DF : ∀ a : CallArgs, DeclFacts2 (L2a a))
     (hpads : ∀ [XHost] a, PadsAt DF a)
-    (hcp : ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata],
+    (hcp : ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata],
       ConLecheX86.F2.Flush.Promote.CapPromoteMeetsW ConLecheX86.F2.Prove.Cap16.Part119.PV) :
-    ∀ (a : CallArgs) [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata],
+    ∀ (a : CallArgs) [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata],
       (flushCR (ConLecheX86.F2.Compose.ValueM.IMc a) (ConLecheX86.F2.Compose.ValueM.LMc DF a)).Meets 0
         (Kraken.Labels.label! "cap_flush") := by
   intro a _ _
-  exact capFlush_meets_cm (Ma a) (F11a a) (Fronta a) (Lwa a) (La a) (DF a)
-    (ro := ConLecheX86.Text.Version26.rodata) (RVa DF hpads a) (scanT (Ma a) (F11a a) (Fronta a) (Lwa a))
+  exact capFlush_meets_cm (hclr := ConLecheX86.F2.Flush.ZeroRulesPin.rules_meets_f2 (ro := ConLecheX86.Text.Version29.rodata)) (Ma a) (F11a a) (Fronta a) (Lwa a) (La a) (DF a)
+    (ro := ConLecheX86.Text.Version29.rodata) (RVa DF hpads a) (scanT (Ma a) (F11a a) (Fronta a) (Lwa a))
     (ConLecheX86.F2.Prove.Cap16.LawsT.promoLaws_cmT (Ma a) (F11a a) (Fronta a) (Lwa a) (La a) (DF a) (hpads a)
       (ConLecheX86.F2.Prove.Cap16.GateFlush.hgate_cm_closed (Ma a) (F11a a) (Fronta a) (Lwa a) (La a) (DF a)
         (RVa DF hpads a)))

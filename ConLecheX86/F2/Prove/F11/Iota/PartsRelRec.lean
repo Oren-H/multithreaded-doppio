@@ -44,11 +44,11 @@ theorem rec_off {base : BitVec 64} {ws : List (BitVec 64)} {P off k : Nat} {r : 
   obtain ⟨hba, hal, hin⟩ := hR
   have hb := base.isLt
   have hrl := r.isLt
-  have hmod : off % 2 ^ 64 = off := Nat.mod_eq_of_lt (by omega)
+  have hmod : off % 2 ^ 64 = off := Nat.mod_eq_of_lt (by lia)
   simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat, hr, hmod]
   by_cases hc : P + off < 2 ^ 64
-  · rw [Nat.mod_eq_of_lt hc]; omega
-  · rw [show (P + off) % 2 ^ 64 = P + off - 2 ^ 64 by omega]; omega
+  · rw [Nat.mod_eq_of_lt hc]; lia
+  · rw [show (P + off) % 2 ^ 64 = P + off - 2 ^ 64 by lia]; lia
 
 /-- The byte offset of `r` itself from the segment's base (a load with no displacement). -/
 theorem rec_off0 {base : BitVec 64} {ws : List (BitVec 64)} {P k : Nat} {r : BitVec 64}
@@ -57,23 +57,23 @@ theorem rec_off0 {base : BitVec 64} {ws : List (BitVec 64)} {P k : Nat} {r : Bit
   obtain ⟨hba, hal, hin⟩ := hR
   have hb := base.isLt
   simp only [BitVec.toNat_sub, hr]
-  omega
+  lia
 
 theorem rec_al {base : BitVec 64} {ws : List (BitVec 64)} {P off k : Nat} (hb8 : base.toNat % 8 = 0)
     (hR : SegRec base ws P k) (h8 : off % 8 = 0) : (P - base.toNat + off) % 8 = 0 := by
   obtain ⟨hba, hal, -⟩ := hR
-  omega
+  lia
 
 theorem rec_in {base : BitVec 64} {ws : List (BitVec 64)} {P off k : Nat} (hR : SegRec base ws P k)
     (hoff : off < 8 * k) : (P - base.toNat + off) / 8 < ws.length := by
   obtain ⟨hba, -, hin⟩ := hR
-  omega
+  lia
 
 theorem rec_val {base : BitVec 64} {ws : List (BitVec 64)} {P off k : Nat} (hb8 : base.toNat % 8 = 0)
     (hR : SegRec base ws P k) (h8 : off % 8 = 0) :
     (ws.getD ((P - base.toNat + off) / 8) 0#64).toNat = segW base ws (P + off) := by
   obtain ⟨hba, hal, -⟩ := hR
-  have e : (P - base.toNat + off) / 8 = (P + off - base.toNat) / 8 := by omega
+  have e : (P - base.toNat + off) / 8 = (P + off - base.toNat) / 8 := by lia
   rw [e]
   rfl
 
@@ -106,9 +106,9 @@ theorem seg_len_lt {base : BitVec 64} {ws : List (BitVec 64)} {a : Nat} {hs : Li
     first
       | exact Nat.two_pow_pos 60
       | exact Nat.lt_of_lt_of_le Nat.zero_lt_one Nat.one_le_two_pow
-      | omega
+      | lia
   · obtain ⟨hba, -, hin⟩ := hseg.1 hne
-    omega
+    lia
 
 /-! ## The cell index of a list in the segment -/
 
@@ -155,8 +155,8 @@ theorem segIx_rd [XHost] {base : BitVec 64} {ws : List (BitVec 64)} {a : Nat} {h
     have h1 := base.isLt
     have h2 := r.isLt
     have hd : (r - base).toNat = a - base.toNat := by
-      simp only [BitVec.toNat_sub, hr]; omega
-    rw [hd]; omega
+      simp only [BitVec.toNat_sub, hr]; lia
+    rw [hd]; lia
 
 theorem segIx_eq_iff2 {ba bb : BitVec 64} {wa wb : List (BitVec 64)} {a b : Nat} {as bs : List Handle}
     (hA : SegList ba wa a as) (hB : SegList bb wb b bs) (ha8 : ba.toNat % 8 = 0)

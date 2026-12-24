@@ -39,7 +39,7 @@ theorem wm_iota_meets_code (hs : W.Stk) {k : Nat} (hk : XInfixAt code k) (n nd :
     (hrba : (ruleBodyAtK W nd).Meets 0 (Kraken.Labels.label! "rule_body_at")) :
     (wmIotaC W K n).Meets 0 (Kraken.Labels.label! "wm_iota") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   obtain ⟨⟨h14, h15, hregs, hrep, hφn, hφt, hlo, -⟩, hxi⟩ := id hargs
   obtain ⟨hK, -, harea⟩ := id hacc

@@ -22,12 +22,12 @@ theorem row_base (r : List Nat) (b : Nat) : r.foldr (fun j n => j + 16 * n) b = 
 theorem row_digit : ∀ (r : List Nat) (b : Nat), (∀ j ∈ r, j < 16) → ∀ i (h : i < r.length), r.foldr (fun j n => j + 16 * n) b / 16 ^ i % 16 = r[i]
   | j :: r, b, hr, 0, _ => by
     have := hr j (by simp)
-    simp only [List.foldr_cons, Nat.pow_zero, Nat.div_one, List.getElem_cons_zero]; omega
+    simp only [List.foldr_cons, Nat.pow_zero, Nat.div_one, List.getElem_cons_zero]; lia
   | j :: r, b, hr, i + 1, h => by
     have h1 := hr j (by simp)
     have ih := row_digit r b (fun x hx => hr x (by simp [hx])) i (by simpa using h)
     simp only [List.foldr_cons, List.getElem_cons_succ]
-    rw [Nat.pow_succ, Nat.mul_comm (16 ^ i) 16, ← Nat.div_div_eq_div_mul, show (j + 16 * r.foldr (fun j n => j + 16 * n) b) / 16 = r.foldr (fun j n => j + 16 * n) b by omega]
+    rw [Nat.pow_succ, Nat.mul_comm (16 ^ i) 16, ← Nat.div_div_eq_div_mul, show (j + 16 * r.foldr (fun j n => j + 16 * n) b) / 16 = r.foldr (fun j n => j + 16 * n) b by lia]
     exact ih
 
 theorem row_lt : ∀ (r : List Nat), (∀ j ∈ r, j < 16) → r.foldr (fun j n => j + 16 * n) 0 < 16 ^ r.length
@@ -35,22 +35,22 @@ theorem row_lt : ∀ (r : List Nat), (∀ j ∈ r, j < 16) → r.foldr (fun j n 
   | j :: r, hr => by
     have h1 := hr j (by simp)
     have ih := row_lt r (fun x hx => hr x (by simp [hx]))
-    simp only [List.foldr_cons, List.length_cons, Nat.pow_succ]; omega
+    simp only [List.foldr_cons, List.length_cons, Nat.pow_succ]; lia
 
 /-- **A row comes back from its number**, whatever number `m` of arguments stands above it. -/
 theorem rowR_word {r : List Nat} {m : Nat} (hr : ∀ j ∈ r, j < 16) (hl : r.length ≤ 6) : rowR (rowW r + m * 2 ^ 27) = some r := by
   have hlt := row_lt r hr
   have h6 : 16 ^ r.length ≤ 16 ^ 6 := Nat.pow_le_pow_right (by decide) hl
   have e6 : (16 : Nat) ^ 6 = 2 ^ 24 := by decide
-  have hc : (rowW r + m * 2 ^ 27) / 2 ^ 24 % 8 = r.length := by unfold rowW; omega
+  have hc : (rowW r + m * 2 ^ 27) / 2 ^ 24 % 8 = r.length := by unfold rowW; lia
   unfold rowR
-  rw [hc, ite_eq_right (by omega)]
+  rw [hc, ite_eq_right (by lia)]
   congr 1
   refine List.ext_getElem (by simp) fun i h1 h2 => ?_
   simp only [List.getElem_map, List.getElem_range]
-  have hs : 16 ^ r.length * 16 ^ (6 - r.length) = 2 ^ 24 := by rw [← Nat.pow_add, show r.length + (6 - r.length) = 6 by omega, e6]
+  have hs : 16 ^ r.length * 16 ^ (6 - r.length) = 2 ^ 24 := by rw [← Nat.pow_add, show r.length + (6 - r.length) = 6 by lia, e6]
   have hb : rowW r + m * 2 ^ 27 = r.foldr (fun j n => j + 16 * n) (16 ^ (6 - r.length) * (r.length + 8 * m)) := by
-    rw [row_base, ← Nat.mul_assoc, hs]; unfold rowW; omega
+    rw [row_base, ← Nat.mul_assoc, hs]; unfold rowW; lia
   rw [hb]
   exact row_digit r _ hr i h2
 
@@ -58,11 +58,11 @@ theorem rowW_lt {r : List Nat} (hr : ∀ j ∈ r, j < 16) (hl : r.length ≤ 6) 
   have hlt := row_lt r hr
   have h6 : 16 ^ r.length ≤ 16 ^ 6 := Nat.pow_le_pow_right (by decide) hl
   have e6 : (16 : Nat) ^ 6 = 2 ^ 24 := by decide
-  unfold rowW; omega
+  unfold rowW; lia
 
 theorem rowR_none (m : Nat) : rowR (maskNone + m * 2 ^ 27) = none := by
   unfold rowR maskNone
-  rw [ite_eq_left (by omega)]
+  rw [ite_eq_left (by lia)]
 
 /-! ## The word -/
 
@@ -85,10 +85,10 @@ theorem projMaskH_runs {w m d : Nat} {W : Expr} (henv : EnvWF P) (hwW : Expr.WSc
     have hmem : s₀.hm.mask.getD (maskIx w m) 0#64 ∈ s₀.hm.mask := by
       rw [List.getD_eq_getElem?_getD] at h2 ⊢
       cases hg : s₀.hm.mask[maskIx w m]? with
-      | none => rw [hg] at h2; simp at h2; omega
+      | none => rw [hg] at h2; simp at h2; lia
       | some x => exact List.mem_of_getElem? hg
     rcases hs.maskOK _ hmem s₀.store.ctx with h0 | ⟨W', hW', -, hrow⟩
-    · rw [h0] at h2; simp at h2; omega
+    · rw [h0] at h2; simp at h2; lia
     · rw [show (s₀.store.withCtx s₀.store.ctx) = s₀.store from rfl, h1, hW] at hW'; cases hW'
       have := hrow r hr ⟨d, hwW⟩
       rwa [h2] at this
@@ -105,7 +105,7 @@ theorem projMaskH_runs {w m d : Nat} {W : Expr} (henv : EnvWF P) (hwW : Expr.WSc
   rw [ite_eq_right hroom]
   refine Runs.bind (Q := fun _ _ => True) (s₀ := s₀) (fun _ s' h => by cases h; exact ⟨hs.hm _ rfl, Store.Ext.refl _, trivial⟩) fun _ s₀' h₀ hs₀' _ _ => ?_
   cases h₀
-  refine Runs.bind (hwalk _ hs₀' rfl (by omega)) fun bw s₁' _ hs₁' x₁' hbw => ?_
+  refine Runs.bind (hwalk _ hs₀' rfl (by lia)) fun bw s₁' _ hs₁' x₁' hbw => ?_
   refine Runs.bind (Q := fun _ _ => True) (s₀ := s₁') (fun _ s' h => by cases h; exact ⟨hs₁'.hm _ rfl, Store.Ext.refl _, trivial⟩) fun _ s₁ h₁ hs₁ _ _ => ?_
   have x₁ : s₀.store.Ext s₁.store := by cases h₁; exact x₁'
   clear h₁
@@ -125,10 +125,10 @@ theorem projMaskH_runs {w m d : Nat} {W : Expr} (henv : EnvWF P) (hwW : Expr.WSc
       cases hr; exact h
   have hlt : (if b then rowW v.row else maskNone) < 2 ^ 27 := by
     cases b with
-    | false => simp only [Bool.false_eq_true, ↓reduceIte, maskNone]; omega
+    | false => simp only [Bool.false_eq_true, ↓reduceIte, maskNone]; lia
     | true => simp only [↓reduceIte]; exact rowW_lt (fun j hj => Nat.lt_of_lt_of_le ((hbw rfl).lt j hj) hm) (hbw rfl).len
-  have hy32 : (if b then rowW v.row else maskNone) + m * 2 ^ 27 < 2 ^ 32 := by omega
-  have hy27 : ((if b then rowW v.row else maskNone) + m * 2 ^ 27) / 2 ^ 27 = m := by omega
+  have hy32 : (if b then rowW v.row else maskNone) + m * 2 ^ 27 < 2 ^ 32 := by lia
+  have hy27 : ((if b then rowW v.row else maskNone) + m * 2 ^ 27) / 2 ^ 27 = m := by lia
   generalize (if b then rowW v.row else maskNone) + m * 2 ^ 27 = y at hy hy32 hy27
   intro r s' hr
   rw [show ∀ (f : RState → RState), ((modify f : RM PUnit) >>= fun _ => (pure y : RM Nat)) s₁ = .ok (y, f s₁) from fun _ => rfl] at hr
@@ -141,12 +141,12 @@ theorem projMaskH_runs {w m d : Nat} {W : Expr} (henv : EnvWF P) (hwW : Expr.WSc
     refine ⟨hs₁.words _ fun x hx G => ?_, Store.Ext.refl _, hy⟩
     rcases List.mem_or_eq_of_mem_set hx with hx | rfl
     · exact hs₁.maskOK x hx G
-    · have hn : (BitVec.ofNat 64 (y * 2 ^ 32 + w)).toNat = y * 2 ^ 32 + w := by rw [BitVec.toNat_ofNat]; omega
+    · have hn : (BitVec.ofNat 64 (y * 2 ^ 32 + w)).toNat = y * 2 ^ 32 + w := by rw [BitVec.toNat_ofNat]; lia
       have hd : (s₁.store.withCtx s₁.store.ctx).decodeE ((BitVec.ofNat 64 (y * 2 ^ 32 + w)).toNat % 2 ^ 32) = some W := by
-        rw [hn, show (y * 2 ^ 32 + w) % 2 ^ 32 = w by omega]; exact hW₁
+        rw [hn, show (y * 2 ^ 32 + w) % 2 ^ 32 = w by lia]; exact hW₁
       refine MaskWordOK.ctx henv hs₁.wf hd hwW (.inr ⟨W, hd, hs₁.res_of_bit hb hW₁, fun r hr _ => ?_⟩) G
-      · rw [hn, show (y * 2 ^ 32 + w) / 2 ^ 32 = y by omega] at hr
-        rw [hn, show (y * 2 ^ 32 + w) / 2 ^ 59 = m by omega]
+      · rw [hn, show (y * 2 ^ 32 + w) / 2 ^ 32 = y by lia] at hr
+        rw [hn, show (y * 2 ^ 32 + w) / 2 ^ 59 = m by lia]
         exact hy r hr
   · rw [ite_eq_right hb]
     exact ⟨hs₁, Store.Ext.refl _, hy⟩

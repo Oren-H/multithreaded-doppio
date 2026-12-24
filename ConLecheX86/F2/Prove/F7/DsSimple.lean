@@ -202,10 +202,10 @@ theorem r_lam_a {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code
   obtain ⟨hacc0, -, harea⟩ := hst.2.1
   have hroom : x.lo.toNat + cStackSlack ≤ t.regs.rsp.toBitVec.toNat := hst.2.2.2.2.2.2.2
   have h48 : x.lo.toNat + 48 ≤ t.regs.rsp.toBitVec.toNat := by
-    unfold cStackSlack at hroom; omega
+    unfold cStackSlack at hroom; lia
   have hspn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 40 := by
-    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  obtain ⟨hsr0, hsw0⟩ := harea.guard (slack := 40) (by omega)
+    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  obtain ⟨hsr0, hsw0⟩ := harea.guard (slack := 40) (by lia)
   have hsr : RdOK s.regs.rsp.toBitVec 48 := by rw [hsp]; exact hsr0
   have hsw : WrOK s.regs.rsp.toBitVec 48 := by rw [hsp]; exact hsw0
   have h15' : s.regs.r15.toBitVec = x.B := by rw [h15]; exact hB
@@ -218,9 +218,9 @@ theorem r_lam_a {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code
   have hBacc : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15']; exact hacc0.1.2.1
   have hBrd : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := hBacc
   have hbxl1 : s.regs.rbx.toBitVec.toNat + 1 < x.x.img.us.length := by
-    rw [hbx]; exact Nat.lt_of_lt_of_le (by omega) hspana
+    rw [hbx]; exact Nat.lt_of_lt_of_le (by lia) hspana
   have hbxl2 : s.regs.rbx.toBitVec.toNat + 2 < x.x.img.us.length := by
-    rw [hbx]; exact Nat.lt_of_lt_of_le (by omega) hspana
+    rw [hbx]; exact Nat.lt_of_lt_of_le (by lia) hspana
   refine X86WP.Loop.region_enter_at (b := ConLecheX86.F2.Prove.F7.DefeqStuck.b8) (l := "defeq_stuck__lam_a")
     (M := SepProp.Satisfies (DsMem V x R ra t s.regs.rsp.toBitVec x.x x.φ w0))
     hb8 (X86WP.Loop.label_head hb8 rfl) (X86WP.Loop.fall_key _ _) hm0 ?_
@@ -244,13 +244,13 @@ theorem r_lam_a {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code
   case hlo => exact hlim
   case hneed =>
     show x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat
-    omega
+    lia
   case hacc => exact hacc0
   case hxacc => trivial
   case harea =>
-    have hbel := harea.below (n := 48) (by omega)
+    have hbel := harea.below (n := 48) (by lia)
     rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 8#64 by
-      rw [hsp]; bv_omega] at hbel
+      rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at hbel
   case hal => exact hal
   case hdf => first | rfl | exact hdf
   case hend =>
@@ -324,10 +324,10 @@ theorem r_lam_b {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code
   obtain ⟨hacc0, -, harea⟩ := hst.2.1
   have hroom : x.lo.toNat + cStackSlack ≤ t.regs.rsp.toBitVec.toNat := hst.2.2.2.2.2.2.2
   have h48 : x.lo.toNat + 48 ≤ t.regs.rsp.toBitVec.toNat := by
-    unfold cStackSlack at hroom; omega
+    unfold cStackSlack at hroom; lia
   have hspn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 40 := by
-    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  obtain ⟨hsr0, hsw0⟩ := harea.guard (slack := 40) (by omega)
+    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  obtain ⟨hsr0, hsw0⟩ := harea.guard (slack := 40) (by lia)
   have hsr : RdOK s.regs.rsp.toBitVec 48 := by rw [hsp]; exact hsr0
   have hsw : WrOK s.regs.rsp.toBitVec 48 := by rw [hsp]; exact hsw0
   have h15' : s.regs.r15.toBitVec = x.B := by rw [h15]; exact hB
@@ -340,9 +340,9 @@ theorem r_lam_b {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code
   have hBacc : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15']; exact hacc0.1.2.1
   have hBrd : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := hBacc
   have hbpl1 : s.regs.rbp.toBitVec.toNat + 1 < x.x.img.us.length := by
-    rw [hbp]; exact Nat.lt_of_lt_of_le (by omega) hspanb
+    rw [hbp]; exact Nat.lt_of_lt_of_le (by lia) hspanb
   have hbpl2 : s.regs.rbp.toBitVec.toNat + 2 < x.x.img.us.length := by
-    rw [hbp]; exact Nat.lt_of_lt_of_le (by omega) hspanb
+    rw [hbp]; exact Nat.lt_of_lt_of_le (by lia) hspanb
   refine X86WP.Loop.region_enter_at (b := ConLecheX86.F2.Prove.F7.DefeqStuck.b9) (l := "defeq_stuck__lam_b")
     (M := SepProp.Satisfies (DsMem V x R ra t s.regs.rsp.toBitVec x.x x.φ w0))
     hb9 (X86WP.Loop.label_head hb9 rfl) (X86WP.Loop.fall_key _ _) hm0 ?_
@@ -366,13 +366,13 @@ theorem r_lam_b {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code
   case hlo => exact hlim
   case hneed =>
     show x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat
-    omega
+    lia
   case hacc => exact hacc0
   case hxacc => trivial
   case harea =>
-    have hbel := harea.below (n := 48) (by omega)
+    have hbel := harea.below (n := 48) (by lia)
     rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 8#64 by
-      rw [hsp]; bv_omega] at hbel
+      rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at hbel
   case hal => exact hal
   case hdf => first | rfl | exact hdf
   case hend =>
@@ -441,10 +441,10 @@ theorem r_fvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code 
   obtain ⟨hacc0, -, harea⟩ := hst.2.1
   have hroom : x.lo.toNat + cStackSlack ≤ t.regs.rsp.toBitVec.toNat := hst.2.2.2.2.2.2.2
   have h48 : x.lo.toNat + 48 ≤ t.regs.rsp.toBitVec.toNat := by
-    unfold cStackSlack at hroom; omega
+    unfold cStackSlack at hroom; lia
   have hspn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 40 := by
-    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  obtain ⟨hsr0, hsw0⟩ := harea.guard (slack := 40) (by omega)
+    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  obtain ⟨hsr0, hsw0⟩ := harea.guard (slack := 40) (by lia)
   have hsr : RdOK s.regs.rsp.toBitVec 48 := by rw [hsp]; exact hsr0
   have hsw : WrOK s.regs.rsp.toBitVec 48 := by rw [hsp]; exact hsw0
   have h15' : s.regs.r15.toBitVec = x.B := by rw [h15]; exact hB
@@ -458,9 +458,9 @@ theorem r_fvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code 
   have hBacc : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15']; exact hacc0.1.2.1
   have hBrd : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := hBacc
   have hbxl2 : s.regs.rbx.toBitVec.toNat + 2 < x.x.img.us.length := by
-    rw [hbx]; exact Nat.lt_of_lt_of_le (by omega) hspana
+    rw [hbx]; exact Nat.lt_of_lt_of_le (by lia) hspana
   have hbpl2 : s.regs.rbp.toBitVec.toNat + 2 < x.x.img.us.length := by
-    rw [hbp]; exact Nat.lt_of_lt_of_le (by omega) hspanb
+    rw [hbp]; exact Nat.lt_of_lt_of_le (by lia) hspanb
   have hin : (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat = i := by
     rw [hbx]; exact unit_val hw1a.1 hi32
   refine X86WP.Loop.region_enter_at (b := ConLecheX86.F2.Prove.F7.DefeqStuck.b4) (l := "defeq_stuck__fvar")
@@ -471,7 +471,7 @@ theorem r_fvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code 
   xrun hk
   ·
     have hbb : (BitVec.setWidth 32 s.regs.rcx.toBitVec == 2#32) = false := by assumption
-    have hne2 : tagOf (Node.e vb) ≠ 2 := tag_ne hrcx (by omega) hbb
+    have hne2 : tagOf (Node.e vb) ≠ 2 := tag_ne hrcx (by lia) hbb
     xcut (Cut.irrel x.σ x.x x.φ)
     case pre =>
       refine ⟨hregs, hst, ?_⟩
@@ -486,12 +486,12 @@ theorem r_fvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code 
   ·
     have hc2 : BitVec.setWidth 32 s.regs.rcx.toBitVec = 2#32 := by assumption
     have ht2 : tagOf (Node.e vb) = 2 :=
-      tag_eq hrcx (by have := tagOf_lt vb; omega) (by omega) hc2
+      tag_eq hrcx (by have := tagOf_lt vb; lia) (by lia) hc2
     obtain ⟨j, tj, rfl⟩ : ∃ j tj, vb = .fvar j tj := by cases vb <;> simp [tagOf] at ht2 ⊢
     have hlow : i < 2 ^ 29 := by
       have h0 : (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).ult 536870912#64 = true := by assumption
       simp only [BitVec.ult, decide_eq_true_eq, hin, BitVec.toNat_ofNat] at h0
-      omega
+      lia
     obtain ⟨hj32, htj32, hw1b⟩ := viewE_fvar hrep0.1 hvb
     have heq : x.x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32 =
         x.x.img.us.getD (s.regs.rbp.toBitVec.toNat + 2) 0#32 := by
@@ -509,12 +509,12 @@ theorem r_fvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code 
   ·
     have hc2 : BitVec.setWidth 32 s.regs.rcx.toBitVec = 2#32 := by assumption
     have ht2 : tagOf (Node.e vb) = 2 :=
-      tag_eq hrcx (by have := tagOf_lt vb; omega) (by omega) hc2
+      tag_eq hrcx (by have := tagOf_lt vb; lia) (by lia) hc2
     obtain ⟨j, tj, rfl⟩ : ∃ j tj, vb = .fvar j tj := by cases vb <;> simp [tagOf] at ht2 ⊢
     have hlow : i < 2 ^ 29 := by
       have h0 : (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).ult 536870912#64 = true := by assumption
       simp only [BitVec.ult, decide_eq_true_eq, hin, BitVec.toNat_ofNat] at h0
-      omega
+      lia
     obtain ⟨hj32, htj32, hw1b⟩ := viewE_fvar hrep0.1 hvb
     have hne : (x.x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32 ==
         x.x.img.us.getD (s.regs.rbp.toBitVec.toNat + 2) 0#32) = false := by assumption
@@ -533,12 +533,12 @@ theorem r_fvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code 
   ·
     have hc2 : BitVec.setWidth 32 s.regs.rcx.toBitVec = 2#32 := by assumption
     have ht2 : tagOf (Node.e vb) = 2 :=
-      tag_eq hrcx (by have := tagOf_lt vb; omega) (by omega) hc2
+      tag_eq hrcx (by have := tagOf_lt vb; lia) (by lia) hc2
     obtain ⟨j, tj, rfl⟩ : ∃ j tj, vb = .fvar j tj := by cases vb <;> simp [tagOf] at ht2 ⊢
     have hnam : ¬ i < 2 ^ 29 := by
       have h0 : (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).ult 536870912#64 = false := by assumption
       simp only [BitVec.ult, decide_eq_false_iff_not, hin, BitVec.toNat_ofNat] at h0
-      omega
+      lia
     have heq : BitVec.setWidth 32 s.regs.rbx.toBitVec = BitVec.setWidth 32 s.regs.rbp.toBitVec := by assumption
     have hab : x.a.a = x.a.b := by
       have h0 := congrArg BitVec.toNat heq
@@ -555,12 +555,12 @@ theorem r_fvar {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code 
   ·
     have hc2 : BitVec.setWidth 32 s.regs.rcx.toBitVec = 2#32 := by assumption
     have ht2 : tagOf (Node.e vb) = 2 :=
-      tag_eq hrcx (by have := tagOf_lt vb; omega) (by omega) hc2
+      tag_eq hrcx (by have := tagOf_lt vb; lia) (by lia) hc2
     obtain ⟨j, tj, rfl⟩ : ∃ j tj, vb = .fvar j tj := by cases vb <;> simp [tagOf] at ht2 ⊢
     have hnam : ¬ i < 2 ^ 29 := by
       have h0 : (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).ult 536870912#64 = false := by assumption
       simp only [BitVec.ult, decide_eq_false_iff_not, hin, BitVec.toNat_ofNat] at h0
-      omega
+      lia
     have hne : (BitVec.setWidth 32 s.regs.rbx.toBitVec == BitVec.setWidth 32 s.regs.rbp.toBitVec) = false := by assumption
     have hab : ¬ x.a.a = x.a.b := fun h0 => by
       have h1 : BitVec.setWidth 32 s.regs.rbx.toBitVec = BitVec.setWidth 32 s.regs.rbp.toBitVec := by

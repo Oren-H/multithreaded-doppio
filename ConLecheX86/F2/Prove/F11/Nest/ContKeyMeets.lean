@@ -66,7 +66,7 @@ theorem cont_key_meets_code_res {k : Nat} (hk : XInfixAt keyCode k) {nd ndN : Na
       P { x with σ := σ', x := x', φ := φ', rt := rt' }) :
     (restrictC (nckC T nd) P).Meets 0 (Kraken.Labels.label! "ib_nest_cont_key") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts2 T nd x R ra t).runs_label
     (fun

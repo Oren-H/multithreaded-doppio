@@ -36,8 +36,8 @@ theorem r_one {k : Nat} (hk : XInfixAt goCode k) (x : NArgs) (hch : ChildRuns x.
   have hlt' := hlt
   simp only [NArgs.st0] at hrB hl32
   try simp only [Handle] at hroom6 hdi hlt'
-  have hix : s.regs.rdi.toBitVec.toNat + 3 < x.r.us.length := by omega
-  have hCn := kid_unit (x := x) (v := x.st0) (j := 3) hdi (by omega) hu
+  have hix : s.regs.rdi.toBitVec.toNat + 3 < x.r.us.length := by lia
+  have hCn := kid_unit (x := x) (v := x.st0) (j := 3) hdi (by lia) hu
   show wpS _ _ _ _ (Satisfies (PMem x R ra t x.st0))
   rw [pmem_eq hs hst.rbx]
   unfold Fr1 NOpen
@@ -99,17 +99,17 @@ theorem r_sort {k : Nat} (hk : XInfixAt goCode k) (hlpu : lpuC.Meets 0 (Kraken.L
   have hlt := hl.lt
   have hdi : s.regs.rdi.toBitVec.toNat = x.r.h := by rw [hrdi]; exact hst.rdi
   have hroom := hst.room
-  have hW8 : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := by rw [hrs]; exact hst.wrS 8 (by omega)
+  have hW8 : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := by rw [hrs]; exact hst.wrS 8 (by lia)
   simp only [NArgs.st0] at hrB hl32
   try simp only [Handle] at hr1 hr2 hdi hlt
-  have hix : s.regs.rdi.toBitVec.toNat + 2 < x.r.us.length := by omega
-  have hCn := kid_unit (x := x) (v := x.st0) (j := 2) hdi (by omega) hl.unit
+  have hix : s.regs.rdi.toBitVec.toNat + 2 < x.r.us.length := by lia
+  have hCn := kid_unit (x := x) (v := x.st0) (j := 2) hdi (by lia) hl.unit
   have hres : RwRes x.r true (x.r.vis.insert x.r.h) := crGo_sort (st := { x.r.st with res := {} }) hst.new hv
   have hsp8 : s.regs.rsp.toBitVec - 8#64 = t.regs.rsp.toBitVec - 8#64 := by rw [hrs]
   show wpS _ _ _ _ (Satisfies (OMem x R ra t x.st0))
   rw [omem_eq hs hst.rbx]
   unfold NOpen
-  rw [area8 (by rw [hrs]; omega)]
+  rw [area8 (by rw [hrs]; lia)]
   simp only [NArgs.st0] at hCn ⊢
   xrun hk
   refine wpS_nlp hlpu (x := x) (v := x.st0) (c := u) (F := (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (((s.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rdi.toBitVec) ∗ R)) ?_ hl.kind trivial (by xtgt) ?_ ?_ ?_
@@ -161,7 +161,7 @@ theorem r_const {k : Nat} (hk : XInfixAt goCode k) (hlpu : lpuC.Meets 0 (Kraken.
   have hfld := (hG.ar.node x.r.h ent hent).2
   rw [hentv] at hfld
   obtain ⟨hc, hdn⟩ := dec_const hv hst.dec
-  have hc32 : @LT.lt Nat _ c (2 ^ 32) := by simp only [NArgs.st0] at hl32; simp only [Handle] at hc hr1 ⊢; omega
+  have hc32 : @LT.lt Nat _ c (2 ^ 32) := by simp only [NArgs.st0] at hl32; simp only [Handle] at hc hr1 ⊢; lia
   have huc := u64At_lo_pack hfld hc32
   obtain ⟨ec, hec, hwc⟩ := name_units hdn
   obtain ⟨hc1, hc2⟩ := hst.fix.wf.span c ec hec
@@ -170,24 +170,24 @@ theorem r_const {k : Nat} (hk : XInfixAt goCode k) (hlpu : lpuC.Meets 0 (Kraken.
   have hN := hst.fix.name c hdn
   have hdi : s.regs.rdi.toBitVec.toNat = x.r.h := by rw [hrdi]; exact hst.rdi
   have hroom := hst.room
-  have hW8 : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := by rw [hrs]; exact hst.wrS 8 (by omega)
+  have hW8 : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := by rw [hrs]; exact hst.wrS 8 (by lia)
   simp only [NArgs.st0] at hrB hl32 huc
   try simp only [Handle] at hr1 hr2 hdi hlt hc hc1 hc2
-  have hix2 : s.regs.rdi.toBitVec.toNat + 2 < x.r.us.length := by omega
-  have hix3 : s.regs.rdi.toBitVec.toNat + 3 < x.r.us.length := by omega
-  have hCn := kid_unit (x := x) (v := x.st0) (j := 3) hdi (by omega) hl.unit
+  have hix2 : s.regs.rdi.toBitVec.toNat + 2 < x.r.us.length := by lia
+  have hix3 : s.regs.rdi.toBitVec.toNat + 3 < x.r.us.length := by lia
+  have hCn := kid_unit (x := x) (v := x.st0) (j := 3) hdi (by lia) hl.unit
   have hNn := kid_unit (x := x) (v := x.st0) (j := 2) hdi hc32 huc
   have hrw := crGo_const (st := { x.r.st with res := {} }) (V := x.r.V) (lN := x.r.lN) (lS := x.r.lS) hst.new hv
   have hsp8 : s.regs.rsp.toBitVec - 8#64 = t.regs.rsp.toBitVec - 8#64 := by rw [hrs]
   show wpS _ _ _ _ (Satisfies (OMem x R ra t x.st0))
   rw [omem_eq hs hst.rbx]
   unfold NOpen
-  rw [area8 (by rw [hrs]; omega)]
+  rw [area8 (by rw [hrs]; lia)]
   simp only [NArgs.st0] at hCn hNn ⊢
   obtain ⟨N, hNN⟩ : ∃ N, BitVec.setWidth 64 (x.r.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32) = N := ⟨_, rfl⟩
   rw [hNN] at hNn
   try simp only [Handle] at hNn
-  have hixN : N.toNat + 4 < x.r.us.length := by omega
+  have hixN : N.toNat + 4 < x.r.us.length := by lia
   xstep 2
   rw [hNN]
   xrun hk
@@ -199,7 +199,7 @@ theorem r_const {k : Nat} (hk : XInfixAt goCode k) (hlpu : lpuC.Meets 0 (Kraken.
     · exact ⟨hsv, hdf, by unfold RwRes; rw [hrw]; exact ite_eq_right (by rw [hF]; exact Bool.false_ne_true), hG⟩
     · rw [omem_eq hs hst.rbx]
       unfold NOpen
-      rw [area8 (by rw [hrs]; omega)]
+      rw [area8 (by rw [hrs]; lia)]
       simp only [NArgs.st0]
       xsep hm
   ·
@@ -241,8 +241,8 @@ theorem r_proj {k : Nat} (hk : XInfixAt goCode k) (x : NArgs) (R : SepProp) (ra 
   have hfld := (hG.ar.node x.r.h ent hent).2
   rw [hentv] at hfld
   obtain ⟨hlt, hsn, hdn, hdc⟩ := dec_proj hv hst.dec
-  have hsn32 : @LT.lt Nat _ sn (2 ^ 32) := by simp only [NArgs.st0] at hl32; simp only [Handle] at hsn hr1 ⊢; omega
-  have hc32 : @LT.lt Nat _ c (2 ^ 32) := by simp only [NArgs.st0] at hl32; simp only [Handle] at hlt hr1 ⊢; omega
+  have hsn32 : @LT.lt Nat _ sn (2 ^ 32) := by simp only [NArgs.st0] at hl32; simp only [Handle] at hsn hr1 ⊢; lia
+  have hc32 : @LT.lt Nat _ c (2 ^ 32) := by simp only [NArgs.st0] at hl32; simp only [Handle] at hlt hr1 ⊢; lia
   obtain ⟨huc, hue⟩ := u64At_pack hfld.1 hsn32 hc32
   obtain ⟨ec, hec, hwc⟩ := name_units hdn
   obtain ⟨hc1, hc2⟩ := hst.fix.wf.span sn ec hec
@@ -250,11 +250,11 @@ theorem r_proj {k : Nat} (hk : XInfixAt goCode k) (x : NArgs) (R : SepProp) (ra 
   have htop := hst.fix.wf.top_le
   have hdi : s.regs.rdi.toBitVec.toNat = x.r.h := by rw [hrdi]; exact hst.rdi
   have hroom := hst.room
-  have hW8 : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := by rw [hrs]; exact hst.wrS 8 (by omega)
+  have hW8 : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := by rw [hrs]; exact hst.wrS 8 (by lia)
   simp only [NArgs.st0] at hrB hl32 huc hue
-  have hroom6 : x.r.h + 6 ≤ x.r.us.length := by simp only [Handle] at hr1 ⊢; omega
+  have hroom6 : x.r.h + 6 ≤ x.r.us.length := by simp only [Handle] at hr1 ⊢; lia
   try simp only [Handle] at hr1 hr2 hdi hsn hc1 hc2
-  have hix2 : s.regs.rdi.toBitVec.toNat + 2 < x.r.us.length := by omega
+  have hix2 : s.regs.rdi.toBitVec.toNat + 2 < x.r.us.length := by lia
   have hNn := kid_unit (x := x) (v := x.st0) (j := 2) hdi hsn32 huc
   have hrw : crGo { x.r.st with res := {} } x.r.V x.r.lN x.r.lS {} x.r.h x.r.vis =
       if (x.r.V.findV { x.r.st with res := {} } sn).isSome then seqW (Kid x.r c x.r.vis) fun vis => some (true, vis.insert x.r.h) else some (false, x.r.vis) :=
@@ -262,12 +262,12 @@ theorem r_proj {k : Nat} (hk : XInfixAt goCode k) (x : NArgs) (R : SepProp) (ra 
   show wpS _ _ _ _ (Satisfies (OMem x R ra t x.st0))
   rw [omem_eq hs hst.rbx]
   unfold NOpen
-  rw [area8 (by rw [hrs]; omega)]
+  rw [area8 (by rw [hrs]; lia)]
   simp only [NArgs.st0] at hNn ⊢
   obtain ⟨N, hNN⟩ : ∃ N, BitVec.setWidth 64 (x.r.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32) = N := ⟨_, rfl⟩
   rw [hNN] at hNn
   try simp only [Handle] at hNn
-  have hixN : N.toNat + 4 < x.r.us.length := by omega
+  have hixN : N.toNat + 4 < x.r.us.length := by lia
   xstep 2
   rw [hNN]
   xrun hk
@@ -279,7 +279,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt goCode k) (x : NArgs) (R : SepProp) (ra 
     · exact ⟨hsv, hdf, by unfold RwRes; rw [hrw]; exact ite_eq_right (by rw [hF]; exact Bool.false_ne_true), hG⟩
     · rw [omem_eq hs hst.rbx]
       unfold NOpen
-      rw [area8 (by rw [hrs]; omega)]
+      rw [area8 (by rw [hrs]; lia)]
       simp only [NArgs.st0]
       xsep hm
   ·

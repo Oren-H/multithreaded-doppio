@@ -129,7 +129,7 @@ theorem cut_app (hwf : st.WF) {h f a : Handle} {d : Nat} (hv : st.viewE? h = som
     lbrCut st f d = true ∧ lbrCut st a d = true := by
   have h1 : st.lbr h = max (st.lbr f) (st.lbr a) := congrArg Hdr.lbr (hdrD_of_viewE hwf hv)
   simp only [lbrCut, h1, Bool.and_eq_true, decide_eq_true_eq] at hc ⊢
-  omega
+  lia
 
 theorem cut_bind (hwf : st.WF) {h ty b : Handle} {d : Nat} (hv : st.viewE? h = some (.lam ty b) ∨ st.viewE? h = some (.forallE ty b))
     (hc : lbrCut st h d = true) : lbrCut st ty d = true ∧ lbrCut st b (d + 1) = true := by
@@ -137,7 +137,7 @@ theorem cut_bind (hwf : st.WF) {h ty b : Handle} {d : Nat} (hv : st.viewE? h = s
     rcases hv with hv | hv <;> exact congrArg Hdr.lbr (hdrD_of_viewE hwf hv)
   simp only [lbrCut, h1, Bool.and_eq_true, decide_eq_true_eq] at hc ⊢
   unfold lbrPred at hc
-  split at hc <;> omega
+  split at hc <;> lia
 
 /-! ## A closed term at its levels -/
 
@@ -369,7 +369,7 @@ theorem topF_hit (hwf : st.WF2) (hl : LvOK ks us st = true) {h t : Handle} (hsz 
   have h1 : lbrCut st h 0 = false → ¬ (false = true ∨ 65534 < args.size ∨ lbrCut st h args.size = false ∨ ks = []) := by
     rintro hc (h | h | h | h)
     · cases h
-    · omega
+    · lia
     · rw [hrg hc] at h; cases h
     · exact hks h
   unfold topF at hrun
@@ -385,7 +385,7 @@ theorem topF_hit (hwf : st.WF2) (hl : LvOK ks us st = true) {h t : Handle} (hsz 
       rw [domMatchGo, ite_eq_left hc] at hm
       simp only [hm, ↓reduceIte, ite_self]
     | false =>
-      rw [ite_eq_right (by have := h0 hc; omega)]
+      rw [ite_eq_right (by have := h0 hc; lia)]
       simpa using hm
   | true =>
     rw [ite_eq_right (by simp [hp])] at hrun

@@ -17,13 +17,13 @@ open ConLecheX86.F2.Prove.F9.Arms.Link (CcvOut VcOut PcOut QaOut)
 namespace ConLecheX86.F2.Compose.Supply.ArmsAtMap
 
 /-- `decl_arms` (the blocks of the arms' proofs) is placed in the text's code. -/
-theorem p_decl_arms : ConLecheX86.F2.Prove.F9.Arms.Code.declArms <:+: ConLecheX86.Text.Version26.code := by
-  have h : ConLecheX86.F2.Prove.F9.Arms.Code.declArms ++ ConLecheX86.F2.Prove.F9.Arms.Code.armsGap <:+: ConLecheX86.Text.Version26.code := by
+theorem p_decl_arms : ConLecheX86.F2.Prove.F9.Arms.Code.declArms <:+: ConLecheX86.Text.Version29.code := by
+  have h : ConLecheX86.F2.Prove.F9.Arms.Code.declArms ++ ConLecheX86.F2.Prove.F9.Arms.Code.armsGap <:+: ConLecheX86.Text.Version29.code := by
     rw [ConLecheX86.F2.Prove.F9.Arms.Code.declArms_eq_text]
     exact ConLecheX86.F2.Compose.Placed3C16.inf3_decl_arms
   exact (List.prefix_append _ _).isInfix.trans h
 
-theorem p_ccv : ConLecheX86.Text.Version26.fn.check_constant_val <:+: ConLecheX86.Text.Version26.code :=
+theorem p_ccv : ConLecheX86.Text.Version29.fn.check_constant_val <:+: ConLecheX86.Text.Version29.code :=
   ConLecheX86.F2.Compose.Placed3C16.inf3_check_constant_val
 
 variable [XHost]
@@ -51,7 +51,7 @@ theorem keepsDecl_at
 theorem armsX_at_map
     (keepsDecl_AW_closed : ∀ V : ConLecheX86.F2.Compose.Views,
       KeepsDeclR (ConLecheX86.F2.Prove.F9.Arms.Whole.armsWhole V.O V.LR))
-    (P : MapAt) (n : Nat) {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro]
+    (P : MapAt) (n : Nat) {ro : Program} [HostOf ConLecheX86.Text.Version29.code ro]
     (h : Callees (armsAt P n)) : ConLecheX86.Prove.F9.Decl.Kind.ArmsX (armsAt P n).toIface 0 :=
   ConLecheX86.F2.Compose.Supply.PartArms.arms_at_call (armsAt P n) (ro := ro)
     p_decl_arms p_ccv
@@ -61,7 +61,7 @@ theorem armsX_at_map
 theorem armsX_IM
     (keepsDecl_AW_closed : ∀ V : ConLecheX86.F2.Compose.Views,
       KeepsDeclR (ConLecheX86.F2.Prove.F9.Arms.Whole.armsWhole V.O V.LR))
-    {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro]
+    {ro : Program} [HostOf ConLecheX86.Text.Version29.code ro]
     (h : ∀ a : CallArgs, Callees (armsAt (mapAtOf a) a.b.size)) :
     ∀ a : CallArgs, ConLecheX86.Prove.F9.Decl.Kind.ArmsX (IM a) 0 :=
   fun a => armsX_at_map keepsDecl_AW_closed (mapAtOf a) a.b.size (ro := ro) (h a)

@@ -91,7 +91,7 @@ theorem cut_test {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : 
   rw [lbr_fld hok hv] at e
   have hlt : st.lbr h < 2 ^ 16 := by rw [← lbr_fld hok hv]; unfold ConLecheX86.Prove.Store.fld; exact Nat.mod_lt _ (by decide)
   simp only [BitVec.ult, e, lbrCut, satLbr] at hd ⊢
-  by_cases h1 : st.lbr h < 65535 <;> by_cases h2 : st.lbr h ≤ D.toNat <;> simp [h1, h2] <;> omega
+  by_cases h1 : st.lbr h < 65535 <;> by_cases h2 : st.lbr h ≤ D.toNat <;> simp [h1, h2] <;> lia
 
 omit [XHost] in
 /-- A tag byte read alone (`cmpb %al, 0(%r15,%rsi,4)` compares the two low bytes): its value is the tag field. -/
@@ -100,7 +100,7 @@ theorem tag8_toNat (us : List (BitVec 32)) (j : Nat) :
   simp only [ConLecheX86.Prove.Store.fld, hdrAt, BitVec.toNat_setWidth, Nat.pow_zero, Nat.div_one]
   show (us.getD j 0#32).toNat % 2 ^ 8 = (us.getD j 0#32).toNat % 2 ^ 64 % 2 ^ 8
   have := (us.getD j 0#32).isLt
-  omega
+  lia
 
 omit [XHost] in
 /-- Two tag bytes are equal iff the two tag fields are. -/
@@ -121,7 +121,7 @@ theorem sete_eq {a b : BitVec 64} (ha : a.toNat < 2 ^ 32) (hb : b.toNat < 2 ^ 32
       simp [this, h]
     · have : BitVec.setWidth 32 a ≠ BitVec.setWidth 32 b := by
         intro he; have := congrArg BitVec.toNat he
-        simp only [BitVec.toNat_setWidth] at this; apply h; omega
+        simp only [BitVec.toNat_setWidth] at this; apply h; lia
       rw [beq_eq_false_iff_ne.mpr this, beq_eq_false_iff_ne.mpr h]
   rw [e]
   cases (a.toNat == b.toNat) <;> decide
@@ -140,8 +140,8 @@ omit [XHost] in
 theorem dm_bvar (hc : lbrCut st h d = false) {i : Nat} (hv : st.viewE? h = some (.bvar i)) :
     domMatchGo st args n k h d t =
       if hj : i - d < k ∧ i - d < n ∧ n ≤ args.size then
-        if i - d = 0 || lbrCut st (args[n - 1 - (i - d)]'(by omega)) d then
-          args[n - 1 - (i - d)]'(by omega) == t
+        if i - d = 0 || lbrCut st (args[n - 1 - (i - d)]'(by lia)) d then
+          args[n - 1 - (i - d)]'(by lia) == t
         else false
       else false := by
   rw [domMatchGo]; simp only [hc, Bool.false_eq_true, ite_false, hv]

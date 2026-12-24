@@ -20,14 +20,14 @@ theorem block_stays {p : Places} {y : BitVec 64} {q : Nat × Nat} (hq : q ∈ bl
 /-- The named words lie there. -/
 theorem blockAt_stays {p : Places} {y : BitVec 64} (h : BlockAt p.S y) : ¬ Outside1 p y.toNat := by
   rcases h with (h | h | h | h | h | h | h) | h | h | h | h | h | h | h
-  · exact block_stays (q := (0, 152)) (by decide) (by unfold InRegion at *; bv_omega)
-  · exact block_stays (q := (0, 152)) (by decide) (by unfold InRegion at *; bv_omega)
-  · exact block_stays (q := (0, 152)) (by decide) (by unfold InRegion at *; bv_omega)
-  · exact block_stays (q := (0, 152)) (by decide) (by unfold InRegion at *; bv_omega)
-  · exact block_stays (q := (0, 152)) (by decide) (by unfold InRegion at *; bv_omega)
-  · exact block_stays (q := (0, 152)) (by decide) (by unfold InRegion at *; bv_omega)
-  · exact block_stays (q := (0, 152)) (by decide) (by unfold InRegion at *; bv_omega)
-  all_goals exact block_stays (q := (352, 3744)) (by decide) (by unfold InRegion at *; bv_omega)
+  · exact block_stays (q := (0, 152)) (by decide) (by unfold InRegion at *; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  · exact block_stays (q := (0, 152)) (by decide) (by unfold InRegion at *; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  · exact block_stays (q := (0, 152)) (by decide) (by unfold InRegion at *; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  · exact block_stays (q := (0, 152)) (by decide) (by unfold InRegion at *; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  · exact block_stays (q := (0, 152)) (by decide) (by unfold InRegion at *; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  · exact block_stays (q := (0, 152)) (by decide) (by unfold InRegion at *; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  · exact block_stays (q := (0, 152)) (by decide) (by unfold InRegion at *; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  all_goals exact block_stays (q := (352, 3744)) (by decide) (by unfold InRegion at *; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
 
 /-- **The first fold's frame is left by what may differ.** -/
 theorem frame_stays {x : CallArgs} {w : Saved} {top B v : BitVec 64} {ws : List (BitVec 64)} {hE hB : Heap} {p : Places} (hS : p.S = Wof x) (hW : p.W = x.work) (hL : p.L = x.wlen)

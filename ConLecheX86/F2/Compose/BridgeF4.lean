@@ -206,7 +206,7 @@ theorem lkid_lt {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : N
   have h2 := hok.wf.top_le
   have h3 := hok.wf.cap_le
   have h4 := hok.arena.len
-  omega
+  lia
 
 omit [XHost] in
 /-- The two answer codes are the same three numbers: `LvlC.ocode` and `F11.ob3K`. -/
@@ -234,7 +234,7 @@ theorem lvlEquivK_of_equivK (T : F2.Prove.F11.TierI) {nd d : Nat} {e : Int64} (h
     refine ⟨hr14, hr15, ⟨hdi, hsi, ⟨hdi ▸ lkid_lt hrep.1 hdu, hdi ▸ hdu⟩,
       ⟨hsi ▸ lkid_lt hrep.1 hdv, hsi ▸ hdv⟩⟩, hrep, hφ', hφ', hlim, ?_⟩
     show y.lo.toNat + 48 ≤ t.noMem.regs.rsp.toBitVec.toNat
-    omega
+    lia
   · exact hacc
   ·
     intro s
@@ -257,8 +257,8 @@ theorem lvlEquivK_of_equivK (T : F2.Prove.F11.TierI) {nd d : Nat} {e : Int64} (h
       show (BitVec.setWidth 32 s.regs.rax.toBitVec).toNat = _
       rw [BitVec.toNat_setWidth, hres, ← ocode_eq_ob3K]
       have : ConLecheX86.Prove.Lvl.LvlC.ocode v < 2 ^ 32 := by
-        unfold ConLecheX86.Prove.Lvl.LvlC.ocode; split <;> omega
-      omega
+        unfold ConLecheX86.Prove.Lvl.LvlC.ocode; split <;> lia
+      lia
 
 /-- The knot image after a level call at a tier's view with the LLQ table: the store's image and the other tables'
 image are the call's, the kept tables `k'` hold the call's table, the environment and the H area are unchanged. -/
@@ -321,7 +321,7 @@ theorem lvlLeqK_of_leqC (T : F2.Prove.F11.TierI) (L : LvlLaws T) {nd d : Nat}
   ·
     refine ⟨hrep.1, ⟨⟨hrep.2.1, T.V.tGeom_refl y.x.tv⟩, hlen, hI, ⟨y.σ, rfl, hls⟩⟩, hls, hlim, ?_, ?_, ?_⟩
     · show y.lo.toNat + 32 ≤ t.noMem.regs.rsp.toBitVec.toNat
-      omega
+      lia
     · exact ⟨hdi ▸ lkid_lt hrep.1 hdu, hdi ▸ hdu⟩
     · exact ⟨hsi ▸ lkid_lt hrep.1 hdv, hsi ▸ hdv⟩
   ·
@@ -363,7 +363,7 @@ theorem lvlLeqK_of_leqC (T : F2.Prove.F11.TierI) (L : LvlLaws T) {nd d : Nat}
       show (BitVec.setWidth 32 s.regs.rax.toBitVec).toNat = _
       rw [BitVec.toNat_setWidth, hres, ← ocode_eq_ob3K]
       have : ConLecheX86.Prove.Lvl.LvlC.ocode v < 2 ^ 32 := by
-        unfold ConLecheX86.Prove.Lvl.LvlC.ocode; split <;> omega
-      omega
+        unfold ConLecheX86.Prove.Lvl.LvlC.ocode; split <;> lia
+      lia
 
 end ConLecheX86.F2.Compose.Bridge

@@ -301,7 +301,7 @@ theorem unpack64_inj {v w : BitVec 64} (h : unpack64 v = unpack64 w) : v = w := 
   have e7 := congrArg BitVec.toNat h7
   simp only [BitVec.extractLsb'_toNat, Nat.shiftRight_eq_div_pow] at e0 e1 e2 e3 e4 e5 e6 e7
   have := v.isLt; have := w.isLt
-  omega
+  lia
 
 theorem unpackL_inj : ∀ {xs ys : List (BitVec 64)}, xs.length = ys.length → unpackL xs = unpackL ys → xs = ys
   | [], [], _, _ => rfl
@@ -319,7 +319,7 @@ theorem sat_words_agree {a : BitVec 64} {xs ys : List (BitVec 64)} {F : SepProp}
   rw [pointsToWords64RO_eq_pointsToBytesRO, pointsToWords64RO_eq_pointsToBytesRO] at h
   have L1 := loadBytes_of_sat_ro (by rw [unpackL_length]; exact hsz) h
   rw [sepConj_left_comm] at h
-  have L2 := loadBytes_of_sat_ro (by rw [unpackL_length]; omega) h
+  have L2 := loadBytes_of_sat_ro (by rw [unpackL_length]; lia) h
   rw [unpackL_length] at L1 L2
   rw [hl, L2] at L1
   have e := Option.some.inj L1
@@ -341,7 +341,7 @@ theorem ro_agree {R : RO} {a : BitVec 64} {ws e : List (BitVec 64)} {o : Nat} {m
           (ws.drop o).drop e.length)) ∗ ROCells R) ∗ F)) := by
     refine Satisfies.mono ?_ h1
     xent
-  exact sat_words_agree (by simp; omega) hsz h2
+  exact sat_words_agree (by simp; lia) hsz h2
 
 /-- The stack area at the frame of seven words below `r` (four pushes, three locals). -/
 theorem frame7 {lo r : BitVec 64} (h : lo.toNat + 56 ≤ r.toNat) :
@@ -353,17 +353,17 @@ theorem frame7 {lo r : BitVec 64} (h : lo.toNat + 56 ≤ r.toNat) :
   have e56 : r - BitVec.ofNat 64 56 = r - 56#64 := rfl
   have hs : ∀ (b : BitVec 64) (n : Nat), n + 8 ≤ 2 ^ 64 →
       memRegion b (8 + n) = memRegion b 8 ∗ memRegion (b + 8#64) n := fun b n hn => by
-    rw [memRegion_split b 8 n (by omega)]
-  rw [e56, show (56 : Nat) = 8 + (8 + (8 + (8 + (8 + (8 + 8))))) from rfl, hs _ _ (by omega), hs _ _ (by omega),
-    hs _ _ (by omega), hs _ _ (by omega), hs _ _ (by omega), hs _ _ (by omega)]
-  have e1 : r - 56#64 + 8#64 = r - 48#64 := by bv_omega
-  have e2 : r - 48#64 + 8#64 = r - 40#64 := by bv_omega
-  have e3 : r - 40#64 + 8#64 = r - 32#64 := by bv_omega
-  have e4 : r - 32#64 + 8#64 = r - 24#64 := by bv_omega
-  have e5 : r - 24#64 + 8#64 = r - 16#64 := by bv_omega
-  have e6 : r - 16#64 + 8#64 = r - 8#64 := by bv_omega
+    rw [memRegion_split b 8 n (by lia)]
+  rw [e56, show (56 : Nat) = 8 + (8 + (8 + (8 + (8 + (8 + 8))))) from rfl, hs _ _ (by lia), hs _ _ (by lia),
+    hs _ _ (by lia), hs _ _ (by lia), hs _ _ (by lia), hs _ _ (by lia)]
+  have e1 : r - 56#64 + 8#64 = r - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : r - 48#64 + 8#64 = r - 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : r - 40#64 + 8#64 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : r - 32#64 + 8#64 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : r - 24#64 + 8#64 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e6 : r - 16#64 + 8#64 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e7 : r.toNat - (8 + (8 + (8 + (8 + (8 + (8 + 8)))))) - lo.toNat = (r - 56#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e1, e2, e3, e4, e5, e6, e7]
   simp only [sepConj_assoc]
 
@@ -399,7 +399,7 @@ theorem roAcc_rd [XHost] {R : RO} {a : BitVec 64} {rec : List (BitVec 64)} (hacc
   | cons c R ih =>
     obtain ⟨c', hc', o, rfl, hl, hr⟩ := h
     rcases List.mem_cons.mp hc' with rfl | hc'
-    · exact hacc.1.sub (8 * o) (8 * rec.length) (by omega)
+    · exact hacc.1.sub (8 * o) (8 * rec.length) (by lia)
     · exact ih hacc.2 ⟨c', hc', o, rfl, hl, hr⟩
 
 theorem addr8_succ (b : BitVec 64) (j : Nat) :
@@ -434,7 +434,7 @@ theorem w_take_succ (b : BitVec 64) (l : List (BitVec 64)) (j : Nat) (hj : j < l
 theorem region_next (b : BitVec 64) (j n : Nat) (h : 8 * j + 8 ≤ n) (hn : n ≤ 2 ^ 64) :
     memRegion (b + BitVec.ofNat 64 (8 * j)) (n - 8 * j) =
       memRegion (b + BitVec.ofNat 64 (8 * j)) 8 ∗ memRegion (b + BitVec.ofNat 64 (8 * (j + 1))) (n - 8 * (j + 1)) := by
-  rw [show n - 8 * j = 8 + (n - 8 * (j + 1)) by omega, memRegion_split _ 8 _ (by omega)]
+  rw [show n - 8 * j = 8 + (n - 8 * (j + 1)) by lia, memRegion_split _ 8 _ (by lia)]
   rw [show (BitVec.ofNat 64 8 : BitVec 64) = 8#64 from rfl, addr8_succ]
 
 /-- A read-only list as its prefix, its next word and the rest. -/
@@ -442,7 +442,7 @@ theorem ro_whole (b : BitVec 64) (l : List (BitVec 64)) (j : Nat) (hj : j < l.le
     ((b ↦₆₄ᵣ* l.take j) ∗ ((b + BitVec.ofNat 64 (8 * j)) ↦₆₄ᵣ l.getD j 0#64) ∗
       ((b + BitVec.ofNat 64 (8 * (j + 1))) ↦₆₄ᵣ* l.drop (j + 1))) = (b ↦₆₄ᵣ* l) := by
   rw [← sepConj_assoc, ro_take_succ _ _ _ hj, wordsRO_split b l (j + 1), List.length_take,
-    Nat.min_eq_left (by omega)]
+    Nat.min_eq_left (by lia)]
 
 /-- Two parts of the memory assertion of a `wpS` goal made one (`hXY`); `hP` (by `xent`) finds them. -/
 theorem wpS_merge [XHost] {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop}

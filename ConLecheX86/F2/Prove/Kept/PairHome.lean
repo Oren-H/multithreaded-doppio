@@ -34,21 +34,21 @@ def StampLe (g : Nat) (ws : List (BitVec 64)) : Prop := ∀ i, 2 * i + 1 < ws.le
 theorem valW_toNat (r : Bool) {tag g : Nat} (ht : tag < 256) (hg : g < 2 ^ 32) : (valW r tag g).toNat = r.toNat + 2 ^ 8 * tag + 2 ^ 32 * g := by
   have := r.toNat_le
   unfold valW
-  rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+  rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
 
 theorem stamp_valW (r : Bool) {tag g : Nat} (ht : tag < 256) (hg : g < 2 ^ 32) : stamp (valW r tag g) = g := by
   have := r.toNat_le
   unfold stamp
-  rw [valW_toNat r ht hg]; omega
+  rw [valW_toNat r ht hg]; lia
 
 /-- **An entry reads back.** -/
 theorem placeAt_put {a b tag g : Nat} (r : Bool) (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) (ht : tag < 256) (hg : g < 2 ^ 32) :
     placeAt g (keyW a b) (valW r tag g) = some (((a, b), tag), r) := by
   have hr := r.toNat_le
-  have hk : (keyW a b).toNat = a + 2 ^ 32 * b := by unfold keyW; rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+  have hk : (keyW a b).toNat = a + 2 ^ 32 * b := by unfold keyW; rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
   unfold placeAt
-  rw [ite_eq_left (stamp_valW r ht hg), hk, valW_toNat r ht hg, show (a + 2 ^ 32 * b) % 2 ^ 32 = a by omega, show (a + 2 ^ 32 * b) / 2 ^ 32 = b by omega,
-    show (r.toNat + 2 ^ 8 * tag + 2 ^ 32 * g) / 2 ^ 8 % 2 ^ 8 = tag by omega, show (r.toNat + 2 ^ 8 * tag + 2 ^ 32 * g) % 2 ^ 8 = r.toNat by omega]
+  rw [ite_eq_left (stamp_valW r ht hg), hk, valW_toNat r ht hg, show (a + 2 ^ 32 * b) % 2 ^ 32 = a by lia, show (a + 2 ^ 32 * b) / 2 ^ 32 = b by lia,
+    show (r.toNat + 2 ^ 8 * tag + 2 ^ 32 * g) / 2 ^ 8 % 2 ^ 8 = tag by lia, show (r.toNat + 2 ^ 8 * tag + 2 ^ 32 * g) % 2 ^ 8 = r.toNat by lia]
   cases r <;> rfl
 
 theorem places_length (g : Nat) (ws : List (BitVec 64)) : (places g ws).length = ws.length / 2 := by unfold places; rw [List.length_map, List.length_range]
@@ -56,7 +56,7 @@ theorem places_length (g : Nat) (ws : List (BitVec 64)) : (places g ws).length =
 theorem places_getD {g i : Nat} {ws : List (BitVec 64)} (hi : 2 * i + 1 < ws.length) :
     (places g ws).getD i none = placeAt g (ws.getD (2 * i) 0#64) (ws.getD (2 * i + 1) 0#64) := by
   unfold places
-  rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range (by omega)]
+  rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range (by lia)]
   rfl
 
 theorem getD_set2 {ws : List (BitVec 64)} {i j : Nat} (k v : BitVec 64) (hi : 2 * i + 1 < ws.length) :
@@ -66,7 +66,7 @@ theorem getD_set2 {ws : List (BitVec 64)} {i j : Nat} (k v : BitVec 64) (hi : 2 
   · subst h1; rw [ite_eq_left rfl, ite_eq_left hi, ite_eq_left rfl]; rfl
   · rw [ite_eq_right (Ne.symm h1), ite_eq_right h1]
     by_cases h2 : j = 2 * i
-    · subst h2; rw [ite_eq_left rfl, ite_eq_left (by omega), ite_eq_left rfl]; rfl
+    · subst h2; rw [ite_eq_left rfl, ite_eq_left (by lia), ite_eq_left rfl]; rfl
     · rw [ite_eq_right (Ne.symm h2), ite_eq_right h2]
 
 /-- **Two words written are one place written.** -/
@@ -84,22 +84,22 @@ theorem places_set {g i : Nat} {ws : List (BitVec 64)} (k v : BitVec 64) (hi : 2
     simp only [Option.map_some, getD_set2 k v hi, List.length_map, List.length_range]
     by_cases hij : i = j
     · subst hij
-      rw [ite_eq_right (show ¬ 2 * i = 2 * i + 1 by omega), ite_eq_left rfl, ite_eq_left rfl, ite_eq_left rfl, ite_eq_left hj]
-    · rw [ite_eq_right (show ¬ 2 * j = 2 * i + 1 by omega), ite_eq_right (show ¬ 2 * j = 2 * i by omega), ite_eq_right (show ¬ 2 * j + 1 = 2 * i + 1 by omega),
-        ite_eq_right (show ¬ 2 * j + 1 = 2 * i by omega), ite_eq_right hij]
-  · have hn : (List.range (ws.length / 2))[j]? = none := by rw [List.getElem?_eq_none_iff, List.length_range]; omega
+      rw [ite_eq_right (show ¬ 2 * i = 2 * i + 1 by lia), ite_eq_left rfl, ite_eq_left rfl, ite_eq_left rfl, ite_eq_left hj]
+    · rw [ite_eq_right (show ¬ 2 * j = 2 * i + 1 by lia), ite_eq_right (show ¬ 2 * j = 2 * i by lia), ite_eq_right (show ¬ 2 * j + 1 = 2 * i + 1 by lia),
+        ite_eq_right (show ¬ 2 * j + 1 = 2 * i by lia), ite_eq_right hij]
+  · have hn : (List.range (ws.length / 2))[j]? = none := by rw [List.getElem?_eq_none_iff, List.length_range]; lia
     rw [hn]
     simp only [Option.map_none, List.length_map, List.length_range]
-    rw [ite_eq_right (show ¬ i = j by omega)]
+    rw [ite_eq_right (show ¬ i = j by lia)]
 
 /-- **A step of the number empties the table.** -/
 theorem places_rise {g : Nat} {ws : List (BitVec 64)} (h : StampLe g ws) {g' : Nat} (hg : g < g') : places g' ws = List.replicate (ws.length / 2) none := by
   apply List.ext_getElem (by rw [places_length, List.length_replicate])
   intro i h1 h2
   rw [places_length] at h1
-  have h3 := places_getD (g := g') (i := i) (ws := ws) (by omega)
-  have h4 := h i (by omega)
-  rw [show placeAt g' (ws.getD (2 * i) 0#64) (ws.getD (2 * i + 1) 0#64) = none from ite_eq_right (by omega), List.getD_eq_getElem?_getD,
+  have h3 := places_getD (g := g') (i := i) (ws := ws) (by lia)
+  have h4 := h i (by lia)
+  rw [show placeAt g' (ws.getD (2 * i) 0#64) (ws.getD (2 * i + 1) 0#64) = none from ite_eq_right (by lia), List.getD_eq_getElem?_getD,
     List.getElem?_eq_getElem (by rw [places_length]; exact h1), Option.getD_some] at h3
   rw [h3, List.getElem_replicate]
 
@@ -112,7 +112,7 @@ theorem StampLe.set {g i : Nat} {ws : List (BitVec 64)} (h : StampLe g ws) (k : 
   rw [getD_set2 k v hi]
   split
   · exact hv
-  · rw [ite_eq_right (by omega)]; exact h j hj
+  · rw [ite_eq_right (by lia)]; exact h j hj
 
 /-- The memory of a fresh region. -/
 theorem StampLe.zero (g n : Nat) : StampLe g (List.replicate n 0#64) := by
@@ -140,7 +140,7 @@ theorem way_ok (lg : Nat) : WayOK (2 ^ lg) (520 + 2 ^ lg) (way lg) :=
 
 theorem hash_lt {lg : Nat} (hl : lg ≤ 64) (k : Key) (i : Nat) : hash lg k i < 2 ^ lg := by
   unfold hash
-  rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos _), ← Nat.pow_add, show lg + (64 - lg) = 64 by omega]
+  rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos _), ← Nat.pow_add, show lg + (64 - lg) = 64 by lia]
   exact BitVec.isLt _
 
 /-- **The first place.** -/
@@ -154,17 +154,17 @@ theorem way_on {lg : Nat} {k : Key} {n : Nat} (hn : (n + 1) % 8 ≠ 0 ∨ 528 �
 
 /-- **The next home**, 65 times. -/
 theorem way_far {lg : Nat} (hl : lg ≤ 64) {k : Key} {n : Nat} (h8 : (n + 1) % 8 = 0) (hn : n + 1 < 528) : way lg k (n + 1) = hash lg k ((n + 1) / 8) := by
-  have h1 : ConLecheX86.Hand.Prove.Store.HotSeq.placeOf (n + 1) = (n + 1) / 8 := Nat.min_eq_left (by omega)
+  have h1 : ConLecheX86.Hand.Prove.Store.HotSeq.placeOf (n + 1) = (n + 1) / 8 := Nat.min_eq_left (by lia)
   rw [show way lg k (n + 1) = home lg k (ConLecheX86.Hand.Prove.Store.HotSeq.placeOf (n + 1)) % 2 ^ lg from ConLecheX86.Prove.Store.path_far (home := home lg k) h8 hn, h1]
   unfold home
-  rw [ite_eq_right (by omega), Nat.mod_eq_of_lt (hash_lt hl k _)]
+  rw [ite_eq_right (by lia), Nat.mod_eq_of_lt (hash_lt hl k _)]
 
 /-- Every answer's byte is 0 or 1. -/
 def ByteLe (ws : List (BitVec 64)) : Prop := ∀ i, 2 * i + 1 < ws.length → (ws.getD (2 * i + 1) 0#64).toNat % 2 ^ 8 ≤ 1
 
 theorem byte_valW (r : Bool) {tag g : Nat} (ht : tag < 256) (hg : g < 2 ^ 32) : (valW r tag g).toNat % 2 ^ 8 = r.toNat := by
   have := r.toNat_le
-  rw [valW_toNat r ht hg]; omega
+  rw [valW_toNat r ht hg]; lia
 
 theorem ByteLe.set {i : Nat} {ws : List (BitVec 64)} (h : ByteLe ws) (k : BitVec 64) {v : BitVec 64} (hv : v.toNat % 2 ^ 8 ≤ 1) (hi : 2 * i + 1 < ws.length) :
     ByteLe ((ws.set (2 * i) k).set (2 * i + 1) v) := by
@@ -173,7 +173,7 @@ theorem ByteLe.set {i : Nat} {ws : List (BitVec 64)} (h : ByteLe ws) (k : BitVec
   rw [getD_set2 k v hi]
   split
   · exact hv
-  · rw [ite_eq_right (by omega)]; exact h j hj
+  · rw [ite_eq_right (by lia)]; exact h j hj
 
 theorem ByteLe.zero (n : Nat) : ByteLe (List.replicate n 0#64) := by
   intro i _
@@ -183,7 +183,7 @@ theorem ByteLe.zero (n : Nat) : ByteLe (List.replicate n 0#64) := by
 /-- **Behind a step of the number** the table is the empty map's. -/
 theorem rel_rise {lg g g' : Nat} {ws : List (BitVec 64)} (hl : ws.length = 2 * 2 ^ lg) (h : StampLe g ws) (hg : g < g') :
     KeepRel (2 ^ lg) (way lg) (places g' ws) (∅ : Std.HashMap Key Bool) := by
-  rw [places_rise h hg, show ws.length / 2 = 2 ^ lg by omega]
+  rw [places_rise h hg, show ws.length / 2 = 2 ^ lg by lia]
   exact KeepRel.empty _ _
 
 end ConLecheX86.F2.Prove.Kept.PairHome

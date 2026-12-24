@@ -132,7 +132,7 @@ theorem stripBodyIC_of_stripBodyC {T : ConLecheX86.F2.Prove.F11.TierI} {d nd : N
     · show ((T.I.store y.σ).viewE? t.noMem.regs.rsi.toBitVec.toNat).isSome
       rw [hst, hrsi]; exact hlive
     · show y.lo.toNat + d ≤ t.noMem.regs.rsp.toBitVec.toNat
-      omega
+      lia
   ·
     refine ⟨⟨?_, ?_⟩, harea⟩
     · show RdOK t.noMem.regs.r15.toBitVec (4 * y.x.img.us.length)

@@ -38,8 +38,8 @@ theorem unit_acc {a i : BitVec 64} {l c n : Nat} (h : RdOK a (4 * l)) (hi : i.to
     (hb : i.toNat + c / 4 < l) (hc : c % 4 = 0) (hc' : c < 2 ^ 32) (hn : n ≤ 4) :
     RdOK (a + i * 4#64 + BitVec.ofNat 64 c) n := by
   refine h.within ?_
-  rw [show a + i * 4#64 + BitVec.ofNat 64 c - a = i * 4#64 + BitVec.ofNat 64 c by bv_omega]
-  simp only [BitVec.toNat_ofNat, BitVec.toNat_add, BitVec.toNat_mul]; omega
+  rw [show a + i * 4#64 + BitVec.ofNat 64 c - a = i * 4#64 + BitVec.ofNat 64 c by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+  simp only [BitVec.toNat_ofNat, BitVec.toNat_add, BitVec.toNat_mul]; lia
 
 omit [XHost] in
 /-- The fuel word counted down twice. -/
@@ -47,12 +47,12 @@ theorem fuel_sub2 {φ : Nat} (h2 : 2 ≤ φ) (h : φ < 2 ^ 64) :
     BitVec.ofNat 64 (φ - 2) = BitVec.ofNat 64 φ - 2#64 := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- The fuel word is at least 2 when counting it down by two borrows nothing. -/
 theorem fuel_ge2 {φ : Nat} (h : (BitVec.ofNat 64 φ).ult 2#64 = false) (h2 : φ < 2 ^ 64) : 2 ≤ φ := by
   simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at h
-  omega
+  lia
 
 end ConLecheX86.Hand.Prove.F7.WcFast

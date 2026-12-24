@@ -93,7 +93,7 @@ theorem strip_exit_fvE (nd : Nat) : StripExitFVE T nd := by
   have hrsi' : s.regs.rsi.toBitVec.toNat = ty := by
     have hu := hi_unitU hfl' hj hty32
     have hlt := (g.x.img.us.getD (fv + 2 + 1) 0#32).isLt
-    rw [hrsi, BitVec.toNat_setWidth, show fv + 3 = fv + 2 + 1 from rfl, Nat.mod_eq_of_lt (by omega)]
+    rw [hrsi, BitVec.toNat_setWidth, show fv + 3 = fv + 2 + 1 from rfl, Nat.mod_eq_of_lt (by lia)]
     exact hu
   have hty : @fvarTypeD RState T.I fv g.σ = .ok (ty, g.σ) := fvarTypeD_fvar T hv
   have hpre : ∀ m, M m → (fcutsE T nd a R ra t).pre (FCut.strip vs g fv ty ct cn) { s with dmem := m } :=
@@ -105,7 +105,7 @@ theorem strip_exit_fvE (nd : Nat) : StripExitFVE T nd := by
     intro _ _
     show (a.a.fvs.length - g.i - 1) * 2 ^ 34 + 2 ^ 33 < (a.a.fvs.length - g.i) * 2 ^ 34
     simp only [Nat.reducePow]
-    omega
+    lia
   exact exit_cut' (C := fcutsE T nd a R ra t) (FCut.strip vs g fv ty ct cn) rfl hpre hmem hμ
 
 end ConLecheX86.F2.Prove.F11.G4T.FieldsAgree

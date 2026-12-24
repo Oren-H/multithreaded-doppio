@@ -53,29 +53,29 @@ theorem r_sio {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k)
   have h15' : s.regs.r15.toBitVec = y.B := by rw [h15]; exact hB
   have hok := hrep.1
   obtain ⟨-, hty3, -, hty, hty32⟩ := live_facts hok hlty
-  have hty1 : s.regs.rbx.toBitVec.toNat + 2 < g.x.img.us.length := by omega
+  have hty1 : s.regs.rbx.toBitVec.toNat + 2 < g.x.img.us.length := by lia
   have hwB : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := h15' ▸ hacc.1.2.1
   have hrsp := s.regs.rsp.toBitVec.isLt
   have htr := t.regs.rsp.toBitVec.isLt
   have hbpN : s.regs.rbp.toBitVec.toNat = s.regs.rsp.toBitVec.toNat + (g.nd - 4 * g.args.length) := by
-    rw [hbp, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [hbp, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hw1 : WrOK s.regs.rsp.toBitVec 48 := harea.2.2.within (by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; unfold cStackSlack at hslack; omega)
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; unfold cStackSlack at hslack; lia)
   rw [← h15', ← h14']
-  have hk64 : g.args.length < 2 ^ 64 := by omega
+  have hk64 : g.args.length < 2 ^ 64 := by lia
   xrun hk
   case ht =>
     rename_i hge
     have hik' : s.regs.r13.toBitVec.toNat = g.args.length := by
       simp only [BitVec.ult, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hk64, decide_eq_false_iff_not, Nat.not_lt] at hge
-      omega
+      lia
     xcut (.es g)
     case pre => exact ⟨hR, hik', by rw [hM, hik', List.drop_length, spineIO_nil]⟩
     case mem =>
       simp only [LoopMem, KCells_eq, free24]
       rw [← h15', ← h14']
       xsep hm
-    case meas => omega
+    case meas => lia
   next =>
     rename_i hlt h7
     have hi' : s.regs.r13.toBitVec.toNat < g.args.length := by
@@ -89,7 +89,7 @@ theorem r_sio {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k)
       simp only [LoopMem, KCells_eq, free24]
       rw [← h15', ← h14']
       xsep hm
-    case meas => omega
+    case meas => lia
   rename_i hlt h7
   have hi' : s.regs.r13.toBitVec.toNat < g.args.length := by
     simp only [BitVec.ult, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hk64, decide_eq_true_eq] at hlt
@@ -100,7 +100,7 @@ theorem r_sio {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k)
   obtain ⟨hld, hlb⟩ := pi_live hok.wf hv0
   have hd32 := (live_facts hok hld).2.2.2.2
   have hb32 := (live_facts hok hlb).2.2.2.2
-  have hr13 : (s.regs.r13.toBitVec + 1#64).toNat = s.regs.r13.toBitVec.toNat + 1 := add1_toNat (by omega)
+  have hr13 : (s.regs.r13.toBitVec + 1#64).toNat = s.regs.r13.toBitVec.toNat + 1 := add1_toNat (by lia)
   have hbody : (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat = body :=
     zx_unit hpw.2 hb32
   xcut (.sio g)
@@ -108,7 +108,7 @@ theorem r_sio {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k)
     refine ⟨⟨hbp, hsp, hdf, hkept, h14, h15, h12, ⟨hS, hB, hal, hlimt, harea, hslack, hφn, hφt, hd64, hi32⟩,
       hnd16, hnd, hlim, ?_, ?_, hlargs, hrep, hgeo, hext, hφ, hext_pk, hacc⟩, hf, ?_⟩
     · show (s.regs.r13.toBitVec + 1#64).toNat ≤ g.args.length
-      rw [hr13]; omega
+      rw [hr13]; lia
     · show LiveE g.σ.store (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat
       rw [hbody]; exact hlb
     · show _ = inferSpineIOHF2 (K y.fe n y.e) y.a.d (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat
@@ -123,7 +123,7 @@ theorem r_sio {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k)
   case meas =>
     show 4294967296 * (4 * (g.args.length - (s.regs.r13.toBitVec + 1#64).toNat) + 3) <
       4294967296 * (4 * (g.args.length - s.regs.r13.toBitVec.toNat) + 3)
-    rw [hr13]; omega
+    rw [hr13]; lia
 
 set_option maxHeartbeats 4000000 in
 theorem r_siow {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) (n : Nat)
@@ -143,22 +143,22 @@ theorem r_siow {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
   have hrsp := s.regs.rsp.toBitVec.isLt
   have htr := t.regs.rsp.toBitVec.isLt
   have hbpN : s.regs.rbp.toBitVec.toNat = s.regs.rsp.toBitVec.toNat + (g.nd - 4 * g.args.length) := by
-    rw [hbp, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [hbp, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hw1 : WrOK s.regs.rsp.toBitVec 48 := harea.2.2.within (by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; unfold cStackSlack at hslack; omega)
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; unfold cStackSlack at hslack; lia)
   have hw2 : WrOK s.regs.rbp.toBitVec (4 * g.args.length) := harea.2.2.within (by
-    simp only [BitVec.toNat_sub]; unfold cStackSlack at hslack; omega)
+    simp only [BitVec.toNat_sub]; unfold cStackSlack at hslack; lia)
   rw [← h15', ← h14']
   have h32 : ∀ a ∈ g.args, a < 2 ^ 32 := hlargs.lt32
   rw [arrRR s.regs.rbp.toBitVec s.regs.r13.toBitVec g.args s.regs.rbx.toBitVec.toNat (Nat.zero_le _) (Nat.le_of_lt hi') rfl,
     ← xcells_rr s.regs.rbx.toBitVec.toNat _ _ 0]
   have h32p : ∀ a ∈ accOf g.args 0 s.regs.r13.toBitVec.toNat, a < 2 ^ 32 := fun a ha => h32 a (accOf_mem ha)
-  have hlo0 : y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslack; omega
-  have hlo8 : y.lo.toNat + nr + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslack hnr; omega
+  have hlo0 : y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslack; lia
+  have hlo8 : y.lo.toNat + nr + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslack hnr; lia
   have harea8 : StackArea y.lo (s.regs.rsp.toBitVec - 8#64) := area_in harea
-    (by rw [sub_toNat (by unfold cStackSlack at hslack; omega)]; unfold cStackSlack at hslack; omega)
-    (by rw [sub_toNat (by unfold cStackSlack at hslack; omega)]; omega)
-  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by omega
+    (by rw [sub_toNat (by unfold cStackSlack at hslack; lia)]; unfold cStackSlack at hslack; lia)
+    (by rw [sub_toNat (by unfold cStackSlack at hslack; lia)]; lia)
+  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by lia
   xrun hk
   xcallK hrr with (kargs W y g.x g.σ g.φ
       (⟨s.regs.rbx.toBitVec.toNat, s.regs.rbp.toBitVec + s.regs.r13.toBitVec * 4#64,
@@ -179,7 +179,7 @@ theorem r_siow {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
         (s.regs.rbp.toBitVec + s.regs.r13.toBitVec * 4#64).toNat
       rw [List.length_map, accOf_length (Nat.zero_le _) (Nat.le_of_lt hi')]
       simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-      omega
+      lia
   case hrep => exact hrep
   case hn => exact Nat.le_trans hφ hφt
   case htop => exact Nat.le_trans hφ hφt
@@ -191,7 +191,7 @@ theorem r_siow {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
     refine RdOK.within_wr hw2 ?_
     rw [List.length_map, accOf_length (Nat.zero_le _) (Nat.le_of_lt hi')]
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_mul, BitVec.toNat_ofNat]
-    omega
+    lia
   case harea => exact harea8
   case hal => exact hal0
   case hdf => first | rfl | exact hdf
@@ -247,8 +247,8 @@ theorem r_siow {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
       have hwB2 : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := h15' ▸ (hacc.of_geom hG02).1.2.1
       have hax2' : s2.regs.rax.toBitVec.toNat = wv := hax2
       have hrax32 : s2.regs.rax.toBitVec.toNat < 2 ^ 32 := by rw [hax2']; exact hwv32
-      have hraxl : s2.regs.rax.toBitVec.toNat < x2.img.us.length := by rw [hax2']; omega
-      have hraxl1 : s2.regs.rax.toBitVec.toNat + 2 < x2.img.us.length := by rw [hax2']; omega
+      have hraxl : s2.regs.rax.toBitVec.toNat < x2.img.us.length := by rw [hax2']; lia
+      have hraxl1 : s2.regs.rax.toBitVec.toNat + 2 < x2.img.us.length := by rw [hax2']; lia
       have hX02 : g.σ.store.Ext σ2.store := hX1.trans hX2
       have hX02_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX1 hX2 hX1_pk hX2_pk)
       obtain ⟨vw, hvw⟩ := Option.isSome_iff_exists.1 hlv2
@@ -263,13 +263,13 @@ theorem r_siow {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
       have hd32 := (live_facts hrep2.1 hld).2.2.2.2
       have hb32 := (live_facts hrep2.1 hlb).2.2.2.2
       have hpw2 := pi_word hrep2.1.arena hvw
-      have hr13 : (s.regs.r13.toBitVec + 1#64).toNat = s.regs.r13.toBitVec.toNat + 1 := add1_toNat (by omega)
+      have hr13 : (s.regs.r13.toBitVec + 1#64).toNat = s.regs.r13.toBitVec.toNat + 1 := add1_toNat (by lia)
       have hbody : (BitVec.setWidth 64 (x2.img.us.getD (s2.regs.rax.toBitVec.toNat + 2) 0#32)).toNat = body := by
         rw [hax2']; exact zx_unit hpw2.2 hb32
       have hdl : (g.args.drop s.regs.r13.toBitVec.toNat).length = g.args.length - s.regs.r13.toBitVec.toNat := List.length_drop ..
-      have hbp2 := stretch_bp (r := s.regs.r13.toBitVec) hbp hnd (by omega) hik rfl
-      have hnd2 : 4 * (g.args.drop s.regs.r13.toBitVec.toNat).length + 48 ≤ g.nd := by rw [hdl]; omega
-      have hik2 : 1 ≤ (g.args.drop s.regs.r13.toBitVec.toNat).length := by rw [hdl]; omega
+      have hbp2 := stretch_bp (r := s.regs.r13.toBitVec) hbp hnd (by lia) hik rfl
+      have hnd2 : 4 * (g.args.drop s.regs.r13.toBitVec.toNat).length + 48 ≤ g.nd := by rw [hdl]; lia
+      have hik2 : 1 ≤ (g.args.drop s.regs.r13.toBitVec.toNat).length := by rw [hdl]; lia
       xcut (.sio ⟨g.args.drop s.regs.r13.toBitVec.toNat, g.nd, σ2, x2, φ2⟩)
       case pre =>
         refine ⟨⟨hbp2, hsp, rfl, hkept, h14, h15, h12, ⟨hS, hB, hal, hlimt, harea, hslack, hφn, hφt, hd64, hi32⟩,
@@ -285,16 +285,16 @@ theorem r_siow {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
       case mem =>
         simp only [LoopMem, KCells_eq, free24]
         have ff := stretch (sp := s.regs.rsp.toBitVec) (bp := s.regs.rbp.toBitVec) (r := s.regs.r13.toBitVec) (nd := g.nd) (g.args.map (BitVec.ofNat 32)) (List.length_map ..)
-          (by omega) hnd (by omega) hik rfl
+          (by lia) hnd (by lia) hik rfl
         rw [arrRR s.regs.rbp.toBitVec s.regs.r13.toBitVec g.args s.regs.rbx.toBitVec.toNat (Nat.zero_le _) (Nat.le_of_lt hi') rfl,
           ← xcells_rr s.regs.rbx.toBitVec.toNat _ _ 0] at ff
-        rw [stretch_len (by omega) hik rfl] at hm
+        rw [stretch_len (by lia) hik rfl] at hm
         rw [← h15', ← h14', List.map_drop, hdl]
         exact SepProp.Satisfies.mono (entails_trans (by xent) (entails_trans (sepConj_mono_left ff) (by xent))) hm
       case meas =>
         show 4294967296 * (4 * ((g.args.drop s.regs.r13.toBitVec.toNat).length - 1) + 3) <
           4294967296 * (4 * (g.args.length - s.regs.r13.toBitVec.toNat) + 2)
-        rw [hdl]; omega
+        rw [hdl]; lia
 
 end
 

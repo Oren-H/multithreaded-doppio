@@ -32,7 +32,7 @@ theorem low_eqV {S : BitVec 64} {v : Node}
   have e := congrArg BitVec.toNat h
   have := hash32_lt v
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at e
-  omega
+  lia
 
 omit [XHost] in
 theorem low_neV {S : BitVec 64} {v : Node}
@@ -43,7 +43,7 @@ theorem low_neV {S : BitVec 64} {v : Node}
     apply BitVec.eq_of_toNat_eq
     have := hash32_lt v
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [e] at h
   simp at h
 
@@ -51,7 +51,7 @@ omit [XHost] in
 theorem ofNat_shl32V (x : Nat) : BitVec.ofNat 64 x <<< 32 = BitVec.ofNat 64 (x * 2 ^ 32) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_shiftLeft, BitVec.toNat_ofNat, Nat.shiftLeft_eq]
-  omega
+  lia
 
 omit [XHost] in
 /-- The slot word the miss path writes: `top << 32 | hash32`. -/
@@ -60,20 +60,20 @@ theorem slot_orV {v : Node} {h : Nat} (hh : h < 2 ^ 32) :
   have h1 := hash32_lt v
   rw [ofNat_shl32V, BitVec.or_comm]
   apply BitVec.eq_of_toNat_eq
-  rw [toNat_or_high (by rw [BitVec.toNat_ofNat]; omega) hh, slotWord_toNat hh, BitVec.toNat_ofNat,
-    Nat.mod_eq_of_lt (by omega)]
+  rw [toNat_or_high (by rw [BitVec.toNat_ofNat]; lia) hh, slotWord_toNat hh, BitVec.toNat_ofNat,
+    Nat.mod_eq_of_lt (by lia)]
 
 omit [XHost] in
 theorem rax32V {w : BitVec 64} (h : w.toNat < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 w)).toNat = w.toNat := by
   simp only [BitVec.toNat_setWidth]
-  omega
+  lia
 
 omit [XHost] in
 theorem setWidth32_ofNatV {n : Nat} (h : n < 2 ^ 32) :
     BitVec.setWidth 32 (BitVec.ofNat 64 n) = BitVec.ofNat 32 n := by
   apply BitVec.eq_of_toNat_eq
-  rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem gput_baseV (t : GenImg) (i : Nat) (w : BitVec 64) : (t.put i w).base = t.base := rfl

@@ -199,7 +199,7 @@ theorem room_join6 {Ro : RO} {r0 r1 r2 r3 r4 r5 r6 : BitVec 64} (h1 : r0.toNat �
     ← sepConj_assoc (memRegion r0 _) (memRegion r3 _), junk_join (Nat.le_trans (Nat.le_trans h1 h2) h3) h4,
     sepConj_left_comm (Dgen.ownCells Ro), ← sepConj_assoc (Dgen.ownCells Ro)]
   refine entails_trans (sepConj_mono_right (sepConj_mono_left hRR)) ?_
-  rw [← sepConj_assoc, junk_join (a := r0) (by omega) h5, junk_join (a := r0) (b := r5) (by omega) h6]
+  rw [← sepConj_assoc, junk_join (a := r0) (by lia) h5, junk_join (a := r0) (b := r5) (by lia) h6]
   exact entails_refl _
 
 /-! ### `ib_rule_out_all` with the OUT's owned chunks lent read-only -/
@@ -239,7 +239,7 @@ theorem ro_tmajs {R : RO} : ∀ (tas : List (BitVec 64)) (tms : List (List (BitV
   | a :: as, w :: ws, h => by
     have h0 : InRO R a w := by simpa using h 0 (by simp)
     have hs : ∀ i, i < as.length → InRO R (as.getD i 0#64) (ws.getD i []) := fun i hi => by
-      simpa using h (i + 1) (by simp; omega)
+      simpa using h (i + 1) (by simp; lia)
     show (ROCells R ∗ ((a ↦₆₄ᵣ* w) ∗ OutAll.tmajsRO as ws)) = ROCells R
     rw [← sepConj_assoc, ConLecheX86.F2.Prove.F11.Drv.ConsRecsBare.ro_eq h0, ro_tmajs as ws hs]
 

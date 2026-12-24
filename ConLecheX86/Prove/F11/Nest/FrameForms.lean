@@ -24,7 +24,7 @@ theorem offs (b : BitVec 64) (m : Nat) :
   refine ⟨?_, ?_, ?_, ?_, BitVec.add_sub_cancel _ _⟩ <;>
   · apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
+    lia
 
 /-- The stack area split into the frame's five parts (the slot bytes, the four saved words) and the area below
 (`ROForms.frame4`). -/
@@ -45,7 +45,7 @@ theorem area_splitM {lo r : BitVec 64} {m : Nat} (h : lo.toNat + (m + 32) ≤ r.
   have hr := r.isLt
   congr 2
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- **The memory at the return**: the frame given back to the stack area, the return cell apart. -/
 theorem ret_memM {m : Nat} {μ : DataMem} {r lo ra v1 v2 v3 v4 : BitVec 64} {A B C D E R : SepProp}

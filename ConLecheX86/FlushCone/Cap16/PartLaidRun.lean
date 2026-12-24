@@ -35,7 +35,7 @@ theorem fireNamed_kframe {ws ws' : List (BitVec 64)} {lim o : Nat} {c : CInfoH}
   have hp := fireExtent_pos ws o
   have hw : ws'.getD (fireBase ws o) 0 = ws.getD (fireBase ws o) 0 := by
     obtain ⟨v, mI, rP, isK, rules, rfl⟩ := rec_of_kind hc.2.2.2.2 h6'
-    exact ka.runs _ (Or.inr (Or.inr ⟨hne.1, by omega, by omega⟩))
+    exact ka.runs _ (Or.inr (Or.inr ⟨hne.1, by lia, by lia⟩))
   rw [hre, hfb]
   rcases h' h6' hne with hn | ⟨i, hi, hfi⟩ | hz
   · left; rw [hw]; exact hn

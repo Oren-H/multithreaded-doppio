@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Again.Exits
 import ConLecheX86.F2.Again.Mark
@@ -28,14 +28,16 @@ def exhaustedGap : Program := ⸨prog|
 
 set_option maxRecDepth 8192 in
 /-- `cl_exhausted.s`. -/
-theorem exhausted_eq_text : ConLecheX86.Text.Version26.fn.cl_exhausted = exhaustedCode ++ exhaustedGap := by rfl
+theorem exhausted_eq_text : ConLecheX86.Text.Version29.fn.cl_exhausted = exhaustedCode ++ exhaustedGap := by rfl
 
 set_option maxRecDepth 100000 in
 /-- `cap_again.s`: `cl_leave`, `cl_mark`, `cl_again`, `cap_restart`, `cap_unresolve`, `cap_zero_seen`, `cap_tiers_2`. -/
-theorem again_eq_text : ConLecheX86.Text.Version26.fn.cap_again =
+theorem again_eq_text : ConLecheX86.Text.Version29.fn.cap_again =
     leaveCode ++ codeMark ++ codeAgain ++ Restart.codeRestart ++ Unresolve.codeUnresolve ++ ConLecheX86.Prove.Cap16.ZeroSide.Seen.code ++ ConLecheX86.F2.Flush.Tiers.Z.code2 := by rfl
 
-variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
+theorem more_eq_text : ConLecheX86.Text.Version29.fn.cl_again_more = codeMore := by rfl
+
+variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version29.code ro]
 
 include ro
 
@@ -50,6 +52,11 @@ theorem again_placed : ∃ k1 k2 k3 k4 k5 k6 k7, XInfixAt leaveCode k1 ∧ XInfi
   have h3 := h4.append_left
   have h2 := h3.append_left
   exact ⟨_, _, _, _, _, _, _, h2.append_left, h2.append_right, h3.append_right, h4.append_right, h5.append_right, h6.append_right, h.append_right⟩
+
+theorem more_placed : ∃ k, XInfixAt codeMore k := by
+  obtain ⟨_, h⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_cl_again_more
+  rw [more_eq_text] at h
+  exact ⟨_, h⟩
 
 /-- `cl_exhausted`, placed. -/
 theorem exhausted_placed : ∃ k, XInfixAt exhaustedCode k := by

@@ -28,7 +28,7 @@ theorem regions {k : Nat} (hk : XInfixAt code k) (hsw : mskOffC.Meets 32 (Kraken
 theorem run_code {k : Nat} (hk : XInfixAt code k) (hsw : mskOffC.Meets 32 (Kraken.Labels.label! "msk_off")) {y : IdA} {R : SepProp} {ra : Int64} {t : MachineData} (hlow : Low y R t)
     (hcall : Kraken.X64.SysV.Call 40 (Satisfies (psIdC.pre y t.noMem ∗ R)) ra t) (hargs : psIdC.args y t.noMem) (hacc : psIdC.acc y t.noMem) (hstk : StackOK 40 t) :
     Runs (Kraken.Labels.label! "ps_id") t (psIdC.Outcome 40 y R ra t) := by
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   have hbase : ∀ {n v : Nat} {s : MachineData} (m : DataMem), Num y.a t s n v → Base y t { s with dmem := m } n ∧ s.regs.rsp.toBitVec = t.regs.rsp.toBitVec ∧ Regs4 t s ∧ numOf y.a.L = v := by
     intro n v s m h
@@ -66,7 +66,7 @@ theorem ps_id_meets_code {k : Nat} (hk : XInfixAt code k) (hsw : mskOffC.Meets 3
     refine sep_mono (fun _ h => h) (fun m2 h2 => ?_) hm
     rw [sep_assoc, sep_comm_l] at h2
     refine sep_mono (fun _ h => h) (fun m3 h3 => ?_) h2
-    have := sat_join_owned (by omega) h3
+    have := sat_join_owned (by lia) h3
     rw [sepConj_left_comm] at this
     exact this
   refine runs_trans (run_code hk hsw (R := memRegion (t.regs.rsp.toBitVec - 80#64) 40 ∗ R) (fun _ => ⟨hal, hstk, R, rfl⟩) ⟨hal, hdf, hm'⟩ hargs hacc (StackAt.mono hstk (by decide) (by decide)))
@@ -78,7 +78,7 @@ theorem ps_id_meets_code {k : Nat} (hk : XInfixAt code k) (hsw : mskOffC.Meets 3
     have h2' : (Reserve 40 t.regs.rsp.toBitVec ⋆ (Owned (80 - 40) (t.regs.rsp.toBitVec - BitVec.ofNat 64 80) ⋆ Satisfies (psIdC.post y t.noMem st.data.noMem ∗ R))) m2 := by
       refine sep_mono (fun _ h => h) (fun m3 h3 => ?_) h2
       rw [sepConj_left_comm] at h3
-      exact sat_split_region (by omega) h3
+      exact sat_split_region (by lia) h3
     rw [sep_comm_l] at h2'
     exact h2'
   · refine Or.inr ⟨he, Satisfies.mono ?_ hany⟩

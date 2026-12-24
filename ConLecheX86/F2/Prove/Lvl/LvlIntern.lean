@@ -31,7 +31,7 @@ theorem LsRel.intern {σ : RState} {img img' : StoreImg2} {v : NodeL} {h : Handl
   have hold : ∀ g, IsL σ.store g → img'.us.getD (g + 4) 0#32 = img.us.getD (g + 4) 0#32 := by
     intro g hlg
     have := IsL.span2 hwf hlg
-    exact hg.old (g + 4) (by rw [hok.top]; omega)
+    exact hg.old (g + 4) (by rw [hok.top]; lia)
   refine ⟨fun g hgl => ?_, fun g w hgw => (hl.dom g w hgw).ext hx, fun a b hab => ?_⟩
   · show σ.lsimp.get? g = dec32 (img'.us.getD (g + 4) 0#32).toNat
     rcases intern2_cases hi with ⟨-, rfl⟩ | ⟨-, -, -, rfl, rfl⟩
@@ -44,11 +44,11 @@ theorem LsRel.intern {σ : RState} {img img' : StoreImg2} {v : NodeL} {h : Handl
           | none => rfl
           | some w =>
             have := IsL.span2 hwf (hl.dom _ w hv)
-            omega
+            lia
         have h0 : u64At img'.us (placeU σ.store.top (.l v) + 2 * 2) = 0 := hf (by rw [hok.top]; exact hpl)
         have hlo := WordsU.u64At_lo img'.us (placeU σ.store.top (.l v) + 2 * 2)
         rw [h0] at hlo
-        have e4 : placeU σ.store.top (.l v) + 2 * 2 = placeU σ.store.top (.l v) + 4 := by omega
+        have e4 : placeU σ.store.top (.l v) + 2 * 2 = placeU σ.store.top (.l v) + 4 := by lia
         rw [e4] at hlo
         rw [hnone, ← hlo]; rfl
       · have hgl' : IsL σ.store g := by

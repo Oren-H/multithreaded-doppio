@@ -30,7 +30,7 @@ theorem ent_nb_r12 {x : CArgs} {r : BitVec 64} (h12 : r = baseW x.e) (hz : r = 0
   have hn : x.e.n ≠ 0 := by
     intro h0; rw [hz] at h12; simp [baseW, h0] at h12
   cases hV : x.V.ovl with
-  | nil => rw [hV] at hl; simp at hl; omega
+  | nil => rw [hV] at hl; simp at hl; lia
   | cons _ _ => simp
 
 theorem ent_nb_bit {x : CArgs} (har : ArenaOK2 x.st x.img.us) {v : NodeE} (hv : x.st.node? x.h = some (.e v))
@@ -56,7 +56,7 @@ theorem ent_base {x : CArgs} {r : BitVec 64} (h12 : r = baseW x.e) (hnz : (r == 
   have he : x.V.ovl.isEmpty = true := by
     cases hV : x.V.ovl with
     | nil => rfl
-    | cons _ _ => rw [hV] at hl; simp at hl; omega
+    | cons _ _ => rw [hV] at hl; simp at hl; lia
   rw [he, (rd_res har hv).1 hb]; rfl
 
 theorem ent_ans_nb {st : Store} {V : EnvV} {ln : Bool} {ls : Bool × Bool} {ans : Handle → Option Bool}
@@ -232,7 +232,7 @@ theorem jump_find {T : MachineState → Prop} {ans : Handle → Option Bool} {x 
   · show StackArea x.lo s1.regs.rsp.toBitVec
     rw [hrsp]; exact hsta
   · show StackAt 0 s1.regs.rsp.toBitVec
-    rw [hrsp]; exact StackArea.guard (slack := 0) hsta (by omega)
+    rw [hrsp]; exact StackArea.guard (slack := 0) hsta (by lia)
   · intro m st _ hout
     refine hT st (ent_tail_out (s1 := { s1 with dmem := m }) hsp hsv hk ?_ ?_ (fun h => h) ent_anyAbsE hout)
     · exact ent_find_post haok
@@ -259,7 +259,7 @@ theorem jump_names {T : MachineState → Prop} {ans : Handle → Option Bool} {x
   have hrsp : s1.regs.rsp.toBitVec = t.regs.rsp.toBitVec := by rw [hsp]
   obtain ⟨hl23, hnms, -⟩ := hhs
   refine ent_exitS_tail hn (x := { x with h := 3, c := 3 }) (R := NamesRest x ∗ R) (by decide) hmem ?_ hdf
-    ⟨h14, h15, h12, hdi, hsi, (show 1 ≤ 3 by decide), by show 3 + 3 ≤ x.hs.length; omega, hok, hrep, ?_, hf64, ?_⟩
+    ⟨h14, h15, h12, hdi, hsi, (show 1 ≤ 3 by decide), by show 3 + 3 ≤ x.hs.length; lia, hok, hrep, ?_, hf64, ?_⟩
     ⟨hsa, hea, hrH, ?_⟩ ?_ ?_
   · rw [hrsp]; exact hal
   · intro j hj
@@ -270,7 +270,7 @@ theorem jump_names {T : MachineState → Prop} {ans : Handle → Option Bool} {x
   · show StackArea x.lo s1.regs.rsp.toBitVec
     rw [hrsp]; exact hsta
   · show StackAt 0 s1.regs.rsp.toBitVec
-    rw [hrsp]; exact StackArea.guard (slack := 0) hsta (by omega)
+    rw [hrsp]; exact StackArea.guard (slack := 0) hsta (by lia)
   · intro m st _ hout
     refine hT st (ent_tail_out (s1 := { s1 with dmem := m }) hsp hsv hk ?_ ?_ (fun h => h) ent_anyAbsE hout)
     · exact ent_names_post haok
@@ -327,7 +327,7 @@ theorem split16 {lo r : BitVec 64} (hlo : lo.toNat + 16 ≤ r.toNat) :
       memRegion (r - BitVec.ofNat 64 16) 16 ∗ memRegion lo ((r - BitVec.ofNat 64 16).toNat - lo.toNat) := by
   have hr := r.isLt
   have e : (r - BitVec.ofNat 64 16).toNat = r.toNat - 16 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [memRegion_split_below (n := 16) hlo, e]
 
 omit [XHost] in
@@ -450,8 +450,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) 
   rw [← h14s, ← h15s, ← hsp]
   rw [← h14s] at hrL hwG hwS
   rw [← h15s] at hwB
-  have hh : s.regs.rdi.toBitVec.toNat + 2 < x.img.us.length := by simp only [Handle] at *; omega
-  have hh32 : (x.h : Nat) < 2 ^ 32 := by simp only [Handle] at *; omega
+  have hh : s.regs.rdi.toBitVec.toNat + 2 < x.img.us.length := by simp only [Handle] at *; lia
+  have hh32 : (x.h : Nat) < 2 ^ 32 := by simp only [Handle] at *; lia
   have hmemC : ∀ m, m ⊨ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (((X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec x.img.us) ∗
       ((s.regs.r14.toBitVec + 72#64) ↦₆₄ BitVec.ofNat 64 x.img.top) ∗
       ((s.regs.r14.toBitVec + 80#64) ↦₆₄ BitVec.ofNat 64 x.img.limit) ∗ ((s.regs.r14.toBitVec + 88#64) ↦₆₄ BitVec.ofNat 64 (x.img.limit - 3)) ∗
@@ -501,7 +501,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) 
     have hlim := hgf ‹_›
     refine jump_lit (hl x.h w) (fun st h => Or.inl h) hsp hsaved hdf hkept h14s h15s
       (show s.regs.rdi.toBitVec.toNat = x.h by rw [hregs]; exact hdi) hv hok hrep hhs hf64
-      (by omega) hal16 hsa hea hrH hsta haok (by rw [ent_ans_nb hspec hv hnb]; rfl) ?_
+      (by lia) hal16 hsa hea hrH hsta haok (by rw [ent_ans_nb hspec hv hnb]; rfl) ?_
     simp only [CrCells, StoreCells2]
     rw [← h14s, ← h15s]
     xent)
@@ -509,7 +509,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) 
     have h9 := ent_tagE har hv (k := 9) ‹_› (by decide)
     have hlim := hgf ‹_›
     refine jump_names hn (fun st h => Or.inl h) hsp hsaved hdf hkept h14s h15s h12s (by rfl) (by rfl) hok hrep
-      hhs hf64 (by omega) hal16 hsa hea hrH hsta haok
+      hhs hf64 (by lia) hal16 hsa hea hrH hsta haok
       (by rw [ent_ans_nb hspec hv hnb]; exact ent_natlit h9) ?_
     simp only [NamesCells, NamesRest, StoreCells2]
     rw [← h14s, ← h15s, memRegion_zero]
@@ -521,13 +521,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) 
     have hlim := hgf ‹_›
     have hf1 : u64At x.img.us (x.h + 2) = pack n ul := rd_fields2 har hv
     have hlo32 : x.img.us.getD (x.h + 2) 0#32 = BitVec.ofNat 32 n :=
-      (u64At_pack hf1 (by simp only [Handle] at *; omega) (by simp only [Handle] at *; omega)).1
+      (u64At_pack hf1 (by simp only [Handle] at *; lia) (by simp only [Handle] at *; lia)).1
     rw [hlo32]
     refine jump_find hf (fun st h => Or.inl h) hsp hsaved hdf hkept h14s h15s h12s ?_ hok hrep hnm.2 hf64
-      (by omega) hal16 hsa hea hsta haok (by rw [ent_ans_nb hspec hv hnb]; rfl) ?_
+      (by lia) hal16 hsa hea hsta haok (by rw [ent_ans_nb hspec hv hnb]; rfl) ?_
     · show (BitVec.setWidth 64 (BitVec.ofNat 32 n)).toNat = n
       simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-      simp only [Handle] at *; omega
+      simp only [Handle] at *; lia
     · simp only [FindCells, FindRest, StoreCells2]
       rw [← h14s, ← h15s, memRegion_zero]
       xent)
@@ -578,8 +578,8 @@ theorem r_set {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) (x
   rw [← h14s, ← h15s, ← hsp]
   rw [← h14s] at hrL hwG hwS
   rw [← h15s] at hwB
-  have hh : s.regs.rdi.toBitVec.toNat + 2 < x.img.us.length := by simp only [Handle] at *; omega
-  have hh32 : (x.h : Nat) < 2 ^ 32 := by simp only [Handle] at *; omega
+  have hh : s.regs.rdi.toBitVec.toNat + 2 < x.img.us.length := by simp only [Handle] at *; lia
+  have hh32 : (x.h : Nat) < 2 ^ 32 := by simp only [Handle] at *; lia
   have hmemC : ∀ m, m ⊨ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (((X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec x.img.us) ∗
       ((s.regs.r14.toBitVec + 72#64) ↦₆₄ BitVec.ofNat 64 x.img.top) ∗
       ((s.regs.r14.toBitVec + 80#64) ↦₆₄ BitVec.ofNat 64 x.img.limit) ∗ ((s.regs.r14.toBitVec + 88#64) ↦₆₄ BitVec.ofNat 64 (x.img.limit - 3)) ∗
@@ -620,7 +620,7 @@ theorem r_set {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) (x
     have hlim := hgf ‹_›
     refine jump_lit (hl x.h w) (fun st h => Or.inl h) hsp hsaved hdf hkept h14s h15s
       (show s.regs.rdi.toBitVec.toNat = x.h by rw [hregs]; exact hdi) hv hok hrep hhs hf64
-      (by omega) hal16 hsa hea hrH hsta haok (by rw [ent_ans_nb hspec hv hnb]; rfl) ?_
+      (by lia) hal16 hsa hea hrH hsta haok (by rw [ent_ans_nb hspec hv hnb]; rfl) ?_
     simp only [CrCells, StoreCells2]
     rw [← h14s, ← h15s]
     xent)
@@ -628,7 +628,7 @@ theorem r_set {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) (x
     have h9 := ent_tagE har hv (k := 9) ‹_› (by decide)
     have hlim := hgf ‹_›
     refine jump_names hn (fun st h => Or.inl h) hsp hsaved hdf hkept h14s h15s h12s (by rfl) (by rfl) hok hrep
-      hhs hf64 (by omega) hal16 hsa hea hrH hsta haok
+      hhs hf64 (by lia) hal16 hsa hea hrH hsta haok
       (by rw [ent_ans_nb hspec hv hnb]; exact ent_natlit h9) ?_
     simp only [NamesCells, NamesRest, StoreCells2]
     rw [← h14s, ← h15s, memRegion_zero]
@@ -640,13 +640,13 @@ theorem r_set {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) (x
     have hlim := hgf ‹_›
     have hf1 : u64At x.img.us (x.h + 2) = pack n ul := rd_fields2 har hv
     have hlo32 : x.img.us.getD (x.h + 2) 0#32 = BitVec.ofNat 32 n :=
-      (u64At_pack hf1 (by simp only [Handle] at *; omega) (by simp only [Handle] at *; omega)).1
+      (u64At_pack hf1 (by simp only [Handle] at *; lia) (by simp only [Handle] at *; lia)).1
     rw [hlo32]
     refine jump_find hf (fun st h => Or.inl h) hsp hsaved hdf hkept h14s h15s h12s ?_ hok hrep hnm.2 hf64
-      (by omega) hal16 hsa hea hsta haok (by rw [ent_ans_nb hspec hv hnb]; rfl) ?_
+      (by lia) hal16 hsa hea hsta haok (by rw [ent_ans_nb hspec hv hnb]; rfl) ?_
     · show (BitVec.setWidth 64 (BitVec.ofNat 32 n)).toNat = n
       simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-      simp only [Handle] at *; omega
+      simp only [Handle] at *; lia
     · simp only [FindCells, FindRest, StoreCells2]
       rw [← h14s, ← h15s, memRegion_zero]
       xent)

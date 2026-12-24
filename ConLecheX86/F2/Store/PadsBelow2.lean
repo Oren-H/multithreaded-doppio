@@ -24,20 +24,20 @@ theorem PadsBelow.of_tiled {st : Store} {us : List (BitVec 32)} {PT T : Nat} (hw
   have hsp := hwf.span g e hg
   have hpos := Node.units_pos e.node
   exact ConLecheX86.F2.Store.PackedEdge.tiles2_pad_zero hwf ht
-    (fun q e' hq hlt => by have := (hwf.span q e' hq).1; ((try simp only [Handle] at *); omega))
-    u (by ((try simp only [Handle] at *); omega)) (by omega) hpad.2
+    (fun q e' hq hlt => by have := (hwf.span q e' hq).1; ((try simp only [Handle] at *); lia))
+    u (by ((try simp only [Handle] at *); lia)) (by lia) hpad.2
 
 /-- **The flush's walk from the pads below `PT` and the edge at `PT`**: `TiledS2 st PT`, `PadsBelow st us PT`,
 `EdgeZAt st us PT` and `st.WF2` give `TiledTo2 st us PT`. -/
 theorem TiledTo2.of_padsBelow {st : Store} {us : List (BitVec 32)} {PT : Nat} (hwf : st.WF2) (ht : TiledS2 st PT)
     (hz : PadsBelow st us PT) (hedge : EdgeZAt st us PT) : TiledTo2 st us PT := by
   refine TilesS2.toTiles2W hwf ht (fun u h2 hu hpad => ?_)
-    (fun g e hg hlt => by have := (hwf.span g e hg).1; ((try simp only [Handle] at *); omega))
+    (fun g e hg hlt => by have := (hwf.span g e hg).1; ((try simp only [Handle] at *); lia))
   obtain ⟨⟨g, e, hg, hge⟩, hnext⟩ := TiledS2.pad_class ht u h2 hu hpad
   rcases hnext with hr | hb
   · exact hz u hu hpad ⟨g, e, hg, hge⟩ hr
-  · have h0 := hedge g e hg (by ((try simp only [Handle] at *); omega))
-    rw [show PT - 1 = u by omega] at h0
+  · have h0 := hedge g e hg (by ((try simp only [Handle] at *); lia))
+    rw [show PT - 1 = u by lia] at h0
     exact h0
 
 theorem PadsBelow.of_grow {st st' : Store} {us us' : List (BitVec 32)} {PT : Nat} (hz : PadsBelow st us PT)
@@ -53,13 +53,13 @@ theorem PadsBelow.of_grow {st st' : Store} {us us' : List (BitVec 32)} {PT : Nat
   have hg0 : st.nodes[g]? = some e := by
     rcases hnew g e hg with h0 | hge'
     · exact h0
-    · exfalso; have := Node.units_pos e.node; ((try simp only [Handle] at *); omega)
+    · exfalso; have := Node.units_pos e.node; ((try simp only [Handle] at *); lia)
   obtain ⟨e1, he1⟩ := hr
   rcases hnew (u + 1) e1 he1 with h1 | hge1
   · exact hz u hu hpad ⟨g, e, hg0, hge⟩ ⟨e1, h1⟩
   ·
-    have h0 := hedge g e hg0 (by ((try simp only [Handle] at *); omega))
-    rw [show PT - 1 = u by omega] at h0
+    have h0 := hedge g e hg0 (by ((try simp only [Handle] at *); lia))
+    rw [show PT - 1 = u by lia] at h0
     exact h0
 
 /-- A node of `st'` below `PT` is a node of `st` with the same `Node`, when the two agree on `node?` below `PT`. -/
@@ -81,7 +81,7 @@ theorem PadsBelow.of_below {st st' : Store} {us us' : List (BitVec 32)} {PT : Na
   rw [hus u hu]
   have hpad : st.PadAt u := by
     refine ⟨hpad'.1, fun h e0 he0 hcov => ?_⟩
-    have hh : h < PT := by ((try simp only [Handle] at *); omega)
+    have hh : h < PT := by ((try simp only [Handle] at *); lia)
     have h1 := hk h hh
     simp only [Store.node?, he0, Option.map_some] at h1
     cases hc : st'.nodes[h]? with
@@ -92,14 +92,14 @@ theorem PadsBelow.of_below {st st' : Store} {us us' : List (BitVec 32)} {PT : Na
       exact hpad'.2 h e' hc (by rw [hee]; exact hcov)
   obtain ⟨g, e, hg, hge⟩ := hl
   have hpos := Node.units_pos e.node
-  obtain ⟨e0, hg0, hee⟩ := nodes_of_node?_below hk (by ((try simp only [Handle] at *); omega)) hg
+  obtain ⟨e0, hg0, hee⟩ := nodes_of_node?_below hk (by ((try simp only [Handle] at *); lia)) hg
   have hge0 : g + e0.node.units = u := by rw [hee]; exact hge
   obtain ⟨e1, he1⟩ := hr
   rcases Nat.lt_or_ge (u + 1) PT with hlt | hge1
   · obtain ⟨e2, he2, -⟩ := nodes_of_node?_below hk hlt he1
     exact hz u hu hpad ⟨g, e0, hg0, hge0⟩ ⟨e2, he2⟩
-  · have h0 := hedge g e0 hg0 (by ((try simp only [Handle] at *); omega))
-    rw [show PT - 1 = u by omega] at h0
+  · have h0 := hedge g e0 hg0 (by ((try simp only [Handle] at *); lia))
+    rw [show PT - 1 = u by lia] at h0
     exact h0
 
 end ConLecheX86.Model.Store

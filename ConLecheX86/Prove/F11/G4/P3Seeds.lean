@@ -199,20 +199,20 @@ theorem frame13 {lo r : BitVec 64} (h : lo.toNat + 104 ≤ r.toNat) :
     ClassesNfsProof.mr8 _ 5 (by decide), ClassesNfsProof.mr8 _ 4 (by decide), ClassesNfsProof.mr8 _ 3 (by decide),
     ClassesNfsProof.mr8 _ 2 (by decide), ClassesNfsProof.mr8 _ 1 (by decide), show 8 * 1 = 8 from rfl]
   have e0 : r - BitVec.ofNat 64 (8 * (12 + 1)) = r - 104#64 := rfl
-  have e1 : r - 104#64 + 8#64 = r - 96#64 := by bv_omega
-  have e2 : r - 96#64 + 8#64 = r - 88#64 := by bv_omega
-  have e3 : r - 88#64 + 8#64 = r - 80#64 := by bv_omega
-  have e4 : r - 80#64 + 8#64 = r - 72#64 := by bv_omega
-  have e5 : r - 72#64 + 8#64 = r - 64#64 := by bv_omega
-  have e6 : r - 64#64 + 8#64 = r - 56#64 := by bv_omega
-  have e7 : r - 56#64 + 8#64 = r - 48#64 := by bv_omega
-  have e8 : r - 48#64 + 8#64 = r - 40#64 := by bv_omega
-  have e9 : r - 40#64 + 8#64 = r - 32#64 := by bv_omega
-  have e10 : r - 32#64 + 8#64 = r - 24#64 := by bv_omega
-  have e11 : r - 24#64 + 8#64 = r - 16#64 := by bv_omega
-  have e12 : r - 16#64 + 8#64 = r - 8#64 := by bv_omega
+  have e1 : r - 104#64 + 8#64 = r - 96#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : r - 96#64 + 8#64 = r - 88#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : r - 88#64 + 8#64 = r - 80#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : r - 80#64 + 8#64 = r - 72#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : r - 72#64 + 8#64 = r - 64#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e6 : r - 64#64 + 8#64 = r - 56#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e7 : r - 56#64 + 8#64 = r - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e8 : r - 48#64 + 8#64 = r - 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e9 : r - 40#64 + 8#64 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e10 : r - 32#64 + 8#64 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e11 : r - 24#64 + 8#64 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e12 : r - 16#64 + 8#64 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e13 : r.toNat - 8 * (12 + 1) - lo.toNat = (r - 104#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13]
   simp only [sepConj_assoc]
 
@@ -386,11 +386,11 @@ theorem rdi24 (n : Nat) (r8 : BitVec 64) (h8 : r8.toNat = n) (hn : n < 2 ^ 32) :
     (r8 * 24#64 + 8#64).toNat = 24 * n + 8 := by
   rw [BitVec.toNat_add, BitVec.toNat_mul, h8]
   simp only [BitVec.toNat_ofNat]
-  rw [Nat.mod_eq_of_lt (show n * (24 % 2 ^ 64) < 2 ^ 64 by omega)]
-  omega
+  rw [Nat.mod_eq_of_lt (show n * (24 % 2 ^ 64) < 2 ^ 64 by lia)]
+  lia
 
 omit [XHost] in
 theorem round8_24 (n : Nat) : round8 (24 * n + 8) = 24 * n + 8 := by
-  unfold round8; omega
+  unfold round8; lia
 
 end ConLecheX86.Prove.F11.G4.P3.ClassSeedsProof

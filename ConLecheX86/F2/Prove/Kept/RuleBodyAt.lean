@@ -30,7 +30,7 @@ theorem _root_.ConLecheX86.F2.Prove.Kept.RBA.rule_body_at_meets_code_of {V : Tab
     (hk : XInfixAt ConLecheX86.F2.Prove.Kept.RBACode.code k) (cal : RbaCallees V) (hbnd : ILPBnd) :
     (rbaC V).Meets 0 (Kraken.Labels.label! "rule_body_at") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts V x R ra t).runs_label (fun
     | .entry => r_entry hk cal x R ra t

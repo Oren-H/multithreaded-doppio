@@ -94,7 +94,7 @@ theorem strip_exit_nfE (nd : Nat) : StripExitNFE T nd := by
     intro _ _
     show (a.a.fvs.length - g.i - 1) * 2 ^ 34 + 2 ^ 33 < (a.a.fvs.length - g.i) * 2 ^ 34
     simp only [Nat.reducePow]
-    omega
+    lia
   exact exit_cut' (C := fcutsE T nd a R ra t) (FCut.strip vs g fv fv ct cn) rfl hpre hmem hμ
 
 end ConLecheX86.F2.Prove.F11.G4T.FieldsAgree

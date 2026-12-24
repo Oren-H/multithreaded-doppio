@@ -24,25 +24,25 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1
 theorem NumAt.win_ne {L : List (BitVec 8)} {o n v : Nat} (h : NumAt (L.drop o) n v) (h8 : 8 ≤ o + n) (hL : o + n ≤ L.length) :
     win L (o + n - 8) ≠ 0#64 := by
   intro h0
-  have hb := byteAt_win (L := L) (i := o + n - 8) (k := 7) (by decide) (by omega)
+  have hb := byteAt_win (L := L) (i := o + n - 8) (k := 7) (by decide) (by lia)
   rw [h0] at hb
   have hp := h.pos
-  have hz : L[o + n - 8 + 7]'(by omega) = 0#8 := by
+  have hz : L[o + n - 8 + 7]'(by lia) = 0#8 := by
     apply BitVec.eq_of_toNat_eq; rw [← hb]; decide
-  have hmem : UInt8.ofBitVec (L[o + n - 8 + 7]'(by omega)) ∈ digitsN n v := by
+  have hmem : UInt8.ofBitVec (L[o + n - 8 + 7]'(by lia)) ∈ digitsN n v := by
     rw [← h.bytes, bytesU]
     refine List.mem_map_of_mem ?_
     rw [List.mem_iff_getElem]
-    refine ⟨n - 1, by simp; omega, ?_⟩
+    refine ⟨n - 1, by simp; lia, ?_⟩
     simp only [List.getElem_take, List.getElem_drop]
-    congr 1; omega
+    congr 1; lia
   have hd := isDigit_of_mem_digitsN hmem
   rw [hz] at hd
   exact absurd hd.1 (by decide)
 
 theorem NumAt.le {L : List (BitVec 8)} {n v : Nat} (h : NumAt L n v) : n ≤ L.length := by
   have h := congrArg List.length h.bytes
-  rw [digitsN_length, bytesU_length, List.length_take] at h; omega
+  rw [digitsN_length, bytesU_length, List.length_take] at h; lia
 
 /-- A number's text put into its table. -/
 theorem RdSt.putNum {LG : LGT} {p : PState} {m : IdImg} {g : Rd} (h : RdSt LG p m g)
@@ -94,11 +94,11 @@ theorem Ln.rd (h : Ln LG room dc x t j p q g P s tk) {R : SepProp} {ra : Int64} 
     (hi : i + w.bytes ≤ 64) {addr : BitVec 64} (ha : addr = x.base + BitVec.ofNat 64 (off x.ls j + P.length + i)) :
     X86WP.MemRd (Satisfies (LoopMem dc x R ra t q g' r)) addr w
       (wordOfBytes w ((x.L.drop (off x.ls j + P.length + i)).take w.bytes)) :=
-  rd_at (off x.ls j + P.length + i) w (by simp only [LoopMem]; xent) (by have := h.inb hi; omega) ha
+  rd_at (off x.ls j + P.length + i) w (by simp only [LoopMem]; xent) (by have := h.inb hi; lia) ha
 
 theorem Ln.rdok (h : Ln LG room dc x t j p q g P s tk) (i n : Nat) (hi : i + n ≤ 64) {addr : BitVec 64}
     (ha : addr = x.base + BitVec.ofNat 64 (off x.ls j + P.length + i)) : X86WP.RdOK addr n :=
-  rd_at_off h.rdL (o := off x.ls j + P.length + i) (by have := h.inb hi; omega) h.lines.2.2.2 ha
+  rd_at_off h.rdL (o := off x.ls j + P.length + i) (by have := h.inb hi; lia) h.lines.2.2.2 ha
 
 /-- A number read behind `P`: the longer prefix, the number's text. -/
 theorem Ln.num (h : Ln LG room dc x t j p q g P s tk) {n v : Nat} (hN : NumAt (x.L.drop (off x.ls j + P.length)) n v) (h19 : n ≤ 19) :
@@ -119,7 +119,7 @@ theorem Ln.setAcc (h : Ln LG room dc x t j p q g P s tk) (a : BitVec 32) : Ln LG
 /-- The field at `P`'s end, as the number reader takes it. -/
 theorem Ln.fld (h : Ln LG room dc x t j p q g P s tk) :
     LineInv (fldA x j P.length).L ∧ X86WP.RdOK (fldA x j P.length).p (fldA x j P.length).L.length :=
-  ⟨lineInv_in h.lines h.lt h.le, ConLecheX86.Prove.F1.PsLines.rd_sub h.rdL (by have := h.inb (c := 0) (by omega); omega) h.lines.2.2.2⟩
+  ⟨lineInv_in h.lines h.lt h.le, ConLecheX86.Prove.F1.PsLines.rd_sub h.rdL (by have := h.inb (c := 0) (by lia); lia) h.lines.2.2.2⟩
 
 end
 

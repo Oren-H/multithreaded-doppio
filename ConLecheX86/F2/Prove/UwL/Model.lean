@@ -171,8 +171,8 @@ theorem peel_lam {σ : RState} {t ty b : Handle} {i : Nat} (hv : σ.store.viewE?
     someR (peelR (L := L) (C := C) (fe := fe) (eg := eg) (k := k) (lr := lr) (d := d) (lim := lim) (e := e) (v := v) (args := args) (raw := raw) t i) σ =
       someR (peelR (L := L) (C := C) (fe := fe) (eg := eg) (k := k) (lr := lr) (d := d) (lim := lim) (e := e) (v := v) (args := args) (raw := raw) b (i + 1)) σ := by
   unfold someR peelR
-  obtain ⟨m, hm⟩ : ∃ m, args.length - i = m + 1 := ⟨args.length - i - 1, by omega⟩
-  rw [hm, show args.length - (i + 1) = m by omega]
+  obtain ⟨m, hm⟩ : ∃ m, args.length - i = m + 1 := ⟨args.length - i - 1, by lia⟩
+  rw [hm, show args.length - (i + 1) = m by lia]
   rw [bind_assoc, bind_assoc]
   conv => lhs; rw [peelTo]
   rw [bind_assoc, runB (ConLecheX86.Link.Red.view_ok.mpr ⟨hv, rfl⟩)]

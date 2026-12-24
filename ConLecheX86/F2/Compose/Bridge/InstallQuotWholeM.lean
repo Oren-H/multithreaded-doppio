@@ -108,12 +108,12 @@ def InstallQuotWholeGapM (L2 : Lim2) (M : LMap) : Prop :=
 omit [XHost] in
 theorem name_five_lt_units (v : NodeN) : 5 < (Node.n v).units := by
   have h : 2 < (Node.n v).words := by
-    cases v <;> first | exact (by omega : (2 : Nat) < 3) | exact (by omega : (2 : Nat) < 4)
+    cases v <;> first | exact (by lia : (2 : Nat) < 3) | exact (by lia : (2 : Nat) < 4)
   have hs : (Node.n v).small = false := by simp [Node.small]
   unfold Node.units
   rw [hs]
   simp only [Bool.false_eq_true, ite_false]
-  omega
+  lia
 
 theorem installQuotWholeGapM_holds (L2 : Lim2) (M : LMap) : InstallQuotWholeGapM L2 M := by
   intro O S B σ σ' g o' q cv c st1 img1 vi1 img2 e2 hP hA _hlN _hlE _hpin _hpreds _hform hq hok1 hT1 hTa hgeo hfr
@@ -204,7 +204,7 @@ theorem installQuotWholeGapM_holds (L2 : Lim2) (M : LMap) : InstallQuotWholeGapM
       rw [Array.toList_push]
       exact List.prefix_append _ _
     · show g.w.env.et ≤ e2.et
-      omega
+      lia
     · intro j hj
       exact hbelow j hj
     · show ((g.w.env.off ++ [g.w.env.et])[g.w.env.off.length]?).getD e2.et = g.w.env.et
@@ -221,7 +221,7 @@ theorem installQuotWholeGapM_holds (L2 : Lim2) (M : LMap) : InstallQuotWholeGapM
       have hne : c.cv.name + 4 ≠ u := by
         intro hu4
         subst hu4
-        exact hpad.2 c.cv.name en hen2 ⟨Nat.le_add_right _ _, Nat.add_lt_add_left (by omega) _⟩
+        exact hpad.2 c.cv.name en hen2 ⟨Nat.le_add_right _ _, Nat.add_lt_add_left (by lia) _⟩
       show img2.us.getD u 0 = g.w.img.us.getD u 0
       rw [himg2]
       show (F2.Prove.Env.setNW img1.us c.cv.name g.w.env.et).getD u 0 = _

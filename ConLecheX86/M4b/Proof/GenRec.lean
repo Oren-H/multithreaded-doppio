@@ -1665,10 +1665,10 @@ theorem motive_count {st : Store} {slots : List Ind.ClassSlot}
   | succ s ih =>
     intro hs
     rw [List.take_add_one, List.range_succ, List.filter_append, List.filter_append,
-      List.length_append, List.length_append, ih (by omega)]
+      List.length_append, List.length_append, ih (by lia)]
     congr 1
     have hj := mapM_option_getElem? (st := st) h s
-    have hlt : s < slots.length := by omega
+    have hlt : s < slots.length := by lia
     rw [List.getElem?_eq_getElem hlt] at hj ⊢
     obtain ⟨aP, haP, hd⟩ := hj
     simp only [Option.toList_some, List.filter_cons, List.filter_nil, hA _ _ hd,
@@ -1710,7 +1710,7 @@ theorem ClassGen.prefixBinders_slotsGo_spec (g : Ind.ClassGen) (gP : ConLeche.Cl
     have hsl := (dClassGen_inv hg).2.2.2.2.1
     have hlen := ConLeche.option_mapM_length hsl
     have : gP.slots.drop s = [] := by
-      rw [List.drop_eq_nil_iff] at hdrop ⊢; omega
+      rw [List.drop_eq_nil_iff] at hdrop ⊢; lia
     rw [this]
     exact ⟨PStep.refl hok, [], rfl, rfl⟩
   | cons sl sls ih =>
@@ -1719,7 +1719,7 @@ theorem ClassGen.prefixBinders_slotsGo_spec (g : Ind.ClassGen) (gP : ConLeche.Cl
     have hlen := ConLeche.option_mapM_length hsl
     have hslen : s < g.slots.length := by
       have : (g.slots.drop s).length = sls.length + 1 := by rw [hdrop]; rfl
-      rw [List.length_drop] at this; omega
+      rw [List.length_drop] at this; lia
     have hj := mapM_option_getElem? (st := (IndCtx.store s₀)) hsl s
     have hsl0 : g.slots[s]? = some sl := by
       have h0 : (g.slots.drop s)[0]? = some sl := by rw [hdrop]; rfl
@@ -1727,7 +1727,7 @@ theorem ClassGen.prefixBinders_slotsGo_spec (g : Ind.ClassGen) (gP : ConLeche.Cl
     rw [hsl0] at hj
     obtain ⟨slP, hslP, hdsl⟩ := hj
     have hdropP : gP.slots.drop s = slP :: gP.slots.drop (s + 1) := by
-      have hlt : s < gP.slots.length := by omega
+      have hlt : s < gP.slots.length := by lia
       rw [List.drop_eq_getElem_cons hlt]
       rw [List.getElem?_eq_getElem hlt] at hslP
       rw [Option.some.inj hslP]
@@ -1751,7 +1751,7 @@ theorem ClassGen.prefixBinders_slotsGo_spec (g : Ind.ClassGen) (gP : ConLeche.Cl
           obtain ⟨_, _, rfl⟩ := had; rfl
         | minor _ _ _ =>
           simp only [dSlot, Option.map_eq_some_iff] at had
-          obtain ⟨_, _, rfl⟩ := had; rfl) s (by omega), hnP] at ho
+          obtain ⟨_, _, rfl⟩ := had; rfl) s (by lia), hnP] at ho
       obtain ⟨X, hXo, hslot⟩ : ∃ X : Option Expr, ROp RE X (IndCtx.store s1) tyo ∧
           GR.slotP gP (.motive kP) s = X := ⟨_, ho, rfl⟩
       clear k1 ho
@@ -1930,7 +1930,7 @@ theorem classRecOf_rel {st : Store} (recCls : List Nat) {cvGs : List CValH}
   | some j =>
     have hj : j < cvGsP.length := List.mem_range.mp (List.mem_of_find?_eq_some hf)
     refine ⟨(cvGsP.getD j default).name, rfl, ?_⟩
-    have hj' : j < cvGs.length := by omega
+    have hj' : j < cvGs.length := by lia
     have hjj := mapM_option_getElem? (st := st) h j
     rw [List.getElem?_eq_getElem hj'] at hjj
     obtain ⟨cP, hcP, hd⟩ := hjj
@@ -5013,7 +5013,7 @@ theorem bvarB_run_siB' {fuel : Nat} {s s' : σ} {e : Handle} {eP : Expr} {r : Na
       obtain ⟨hr, hs⟩ := AM.pure_ok hrun
       have hne : (IndCtx.store s).lbr e ≠ satLbr := by simpa using hsat
       have hle := (ConLecheX86.Link.lbr_spec hok.wf hd).1
-      exact ⟨hs, by rw [hr]; exact hlt (by omega)⟩
+      exact ⟨hs, by rw [hr]; exact hlt (by lia)⟩
 
 /-- con-ron `ExprOps.looseBVarsBoundedFast_spec`, in run form. -/
 theorem looseBVarsBoundedFast_run_siB' {fuel k : Nat} {s s' : σ} {e : Handle} {eP : Expr} {b : Bool}
@@ -7813,7 +7813,7 @@ theorem classFeR_go_len_grB' (p : Ind.BlockShape) :
   | (_, _) :: rest, m, _, prevs => by
     simp only [Ind.classFeR.go, classFeR_go_len_grB' p rest, List.length_append, List.length_cons,
       List.length_nil]
-    omega
+    lia
 
 theorem classFeR_nil_grB' (p : Ind.BlockShape) (cvs : List CValH) (rc : List Nat) (fe : EnvV)
     (h : (Ind.classFeR p cvs rc fe).2 = []) : cvs.zip rc = [] ∧ (Ind.classFeR p cvs rc fe).1 = fe := by
@@ -7878,7 +7878,7 @@ theorem genRecCheck_spec {env₂ : Env} (fe₂ : EnvV)
   have c12 := c1.trans c2
   obtain ⟨hk0, z3⟩ := AM.dguard_ok AM.Never.fail_any z2
   have hkP : 0 < pP.k := by
-    rw [← hk']; simp only [beq_iff_eq] at hk0; omega
+    rw [← hk']; simp only [beq_iff_eq] at hk0; lia
   have hany := GR.any_member_isNone (dMajor_ext.list c12.ext _ _ hms)
   by_cases hL : p.large = true
   case' pos =>

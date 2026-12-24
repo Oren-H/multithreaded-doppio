@@ -40,22 +40,22 @@ theorem r_rwhnf {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code 
   have hrsp := s.regs.rsp.toBitVec.isLt
   have htr := t.regs.rsp.toBitVec.isLt
   have hbpN : s.regs.rbp.toBitVec.toNat = s.regs.rsp.toBitVec.toNat + (g.nd - 4 * g.args.length) := by
-    rw [hbp, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [hbp, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hw1 : WrOK s.regs.rsp.toBitVec 48 := harea.2.2.within (by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; unfold cStackSlack at hslack; omega)
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; unfold cStackSlack at hslack; lia)
   have hw2 : WrOK s.regs.rbp.toBitVec (4 * g.args.length) := harea.2.2.within (by
-    simp only [BitVec.toNat_sub]; unfold cStackSlack at hslack; omega)
+    simp only [BitVec.toNat_sub]; unfold cStackSlack at hslack; lia)
   rw [← h15', ← h14']
   have h32 : ∀ a ∈ g.args, a < 2 ^ 32 := hlargs.lt32
   rw [arrRR s.regs.rbp.toBitVec s.regs.r13.toBitVec g.args s.regs.rbx.toBitVec.toNat (Nat.zero_le _) hik rfl,
     ← lr_cells g.args s.regs.r13.toBitVec.toNat hd s.regs.rbx.toBitVec.toNat (s.regs.rbp.toBitVec + s.regs.r13.toBitVec * 4#64)]
-  have hlo8 : y.lo.toNat + lrSig.need + 8 ≤ s.regs.rsp.toBitVec.toNat := by simp only [lrSig]; unfold cStackSlack at hslack; omega
+  have hlo8 : y.lo.toNat + lrSig.need + 8 ≤ s.regs.rsp.toBitVec.toNat := by simp only [lrSig]; unfold cStackSlack at hslack; lia
   have harea8 : StackArea y.lo (s.regs.rsp.toBitVec - 8#64) := area_in harea
-    (by rw [sub_toNat (by unfold cStackSlack at hslack; omega)]; unfold cStackSlack at hslack; omega)
-    (by rw [sub_toNat (by unfold cStackSlack at hslack; omega)]; omega)
-  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by omega
+    (by rw [sub_toNat (by unfold cStackSlack at hslack; lia)]; unfold cStackSlack at hslack; lia)
+    (by rw [sub_toNat (by unfold cStackSlack at hslack; lia)]; lia)
+  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by lia
   have htop : (s.regs.rbp.toBitVec + s.regs.r13.toBitVec * 4#64).toNat = s.regs.rbp.toBitVec.toNat + 4 * s.regs.r13.toBitVec.toNat := by
-    simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
   xrun hk
   refine ConLecheX86.Hand.Prove.F10.UnfoldWhnfHC.wpS_callKF (ConLecheX86.F2.Prove.F7.KView.withEnv W) (sig := lrSig) (xf := fun fe σ x => x.fits fe σ)
     (m := fun x fe _ => lrH fe x.L x.t x.args) (n := fuelTop) (F := ?F1) (by xtgt) hlr
@@ -68,14 +68,14 @@ theorem r_rwhnf {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code 
   case hregs =>
     refine lr_regs hik hlargs ha0 (zx32 rfl hty32) rfl ?_ hhd64 ?_ hlty
     · rfl
-    · rw [htop]; omega
+    · rw [htop]; lia
   case hfits => exact lr_fits hik hH hrg
   case hxacc =>
     show RdOK _ (4 * (lrA g.args _ hd _ _).cs.length)
     refine RdOK.within_wr hw2 ?_
     rw [lrA_len hik]
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_mul, BitVec.toNat_ofNat]
-    omega
+    lia
   case hend =>
     intro ra' a' s' hg' hm'
     exact Runs.done (Or.inl (ConLecheX86.F2.Prove.F7.rmC.out_end_of _ hg' h14 h15 hkept (end_any hm' (by xent))))

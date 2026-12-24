@@ -28,18 +28,18 @@ def Frame (x : LineArgs) (t s : MachineData) : Prop :=
 /-- At `ps_nat__long`: the first 8 bytes are digits, `rax` is their word xor `0x30..30`. -/
 def LongRegs (x : LineArgs) (t s : MachineData) : Prop :=
   Frame x t s ∧ ∃ h8 : 8 ≤ x.L.length, s.regs.rax.toBitVec = xw x.L ∧
-    ∀ i (hi : i < 8), IsD (x.L[i]'(by omega))
+    ∀ i (hi : i < 8), IsD (x.L[i]'(by lia))
 
 /-- At `ps_nat__nodigit`: the byte at `p` is not a digit. -/
 def NoDigitRegs (x : LineArgs) (t s : MachineData) : Prop :=
-  Frame x t s ∧ ∃ h8 : 8 ≤ x.L.length, s.regs.rax.toBitVec = xw x.L ∧ ¬ IsD (x.L[0]'(by omega))
+  Frame x t s ∧ ∃ h8 : 8 ≤ x.L.length, s.regs.rax.toBitVec = xw x.L ∧ ¬ IsD (x.L[0]'(by lia))
 
 /-- At `ps_nat__test`: `rdx = p + j` with `j ≥ 8`, the first `j` bytes digits, the first not `0`, `rax` their
 value (modulo `2^64`). -/
 def TestRegs (x : LineArgs) (t s : MachineData) : Prop :=
   Frame x t s ∧
     ∃ j, ∃ _ : j < x.L.length, 8 ≤ j ∧ s.regs.rdx.toBitVec = x.p + BitVec.ofNat 64 j ∧
-      (∀ i (hi : i < j), IsD (x.L[i]'(by omega))) ∧ x.L[0]'(by omega) ≠ 0x30#8 ∧
+      (∀ i (hi : i < j), IsD (x.L[i]'(by lia))) ∧ x.L[0]'(by lia) ≠ 0x30#8 ∧
       s.regs.rax.toBitVec = BitVec.ofNat 64 (val x.L j)
 
 /-- The loop's measure: the bytes of `L` from `rdx` on. -/
@@ -64,7 +64,7 @@ theorem pn_ret {x : LineArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((x.p ↦ᵣ x.L) ∗ R)) :
     psNatC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [psNatC, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   exact SepProp.Satisfies.mono
     (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.entails_refl _)) hm
@@ -73,9 +73,9 @@ theorem pn_ret {x : LineArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
 
 omit [XHost] in
 theorem entry_n {L : List (BitVec 8)} (h8 : 8 ≤ L.length) (hm0 : (mk L == 0#64) = false) :
-    ∃ n, ∃ hn : n < 8, (∀ i (hi : i < n), IsD (L[i]'(by omega))) ∧ ¬ IsD (L[n]'(by omega)) ∧
+    ∃ n, ∃ hn : n < 8, (∀ i (hi : i < n), IsD (L[i]'(by lia))) ∧ ¬ IsD (L[n]'(by lia)) ∧
       (mk L).ctz.toNat = 8 * n + 7 := by
-  have hnall : ¬ ∀ i (hi : i < 8), IsD (L[i]'(by omega)) := by
+  have hnall : ¬ ∀ i (hi : i < 8), IsD (L[i]'(by lia)) := by
     intro h
     rw [(mk_eq_zero_iff h8).2 h] at hm0
     exact absurd hm0 (by decide)

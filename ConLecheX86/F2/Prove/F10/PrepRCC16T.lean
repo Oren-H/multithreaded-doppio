@@ -33,30 +33,30 @@ theorem r_cKT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : XIn
   have hcl : x.d.n ≤ cs.length := by rw [hlen]; exact Nat.le_trans hds.nle hcap.1
   simp only [fr, body, StoreCells2, DeclCells, OrderCells]
   rw [← h11]
-  have hK : s.regs.rcx.toBitVec.toNat < 2 ^ 31 := by omega
-  have hi4 := rc_idx4 s.regs.rcx.toBitVec (by omega)
+  have hK : s.regs.rcx.toBitVec.toNat < 2 ^ 31 := by lia
+  have hi4 := rc_idx4 s.regs.rcx.toBitVec (by lia)
   xrun hk
   ·
     rename_i hr5 _ hz
-    have hr5' := rc_ne_lit (c := 4) (by omega) (by decide) hr5
+    have hr5' := rc_ne_lit (c := 4) (by lia) (by decide) hr5
     rw [hi4] at hz
     have hz' : cs.getD s.regs.rcx.toBitVec.toNat 0#32 ≠ 0#32 := by simpa using hz
     xcut (.cJ cs)
     · refine ⟨⟨hsp, hal, h14, h15, hdf, hkept, hsr, hsw, ⟨hok, hds, hpre5, hkeys, hkf, hcap, hneeds⟩,
-        ⟨hsa, hda, hoa, hha⟩, hn6, hn28, ht30, hdh⟩, h10, h11, ⟨hlen, hdrop⟩, hpk, by omega, hnc, ?_, hz', ?_,
+        ⟨hsa, hda, hoa, hha⟩, hn6, hn28, ht30, hdh⟩, h10, h11, ⟨hlen, hdrop⟩, hpk, by lia, hnc, ?_, hz', ?_,
         ?_, ?_⟩
       · rw [rc_sw64, hi4]
-      · rw [rc_succ32 _ hK]; omega
-      · rw [rc_succ32 _ hK]; omega
-      · intro j h1 h2; rw [rc_succ32 _ hK] at h2; omega
+      · rw [rc_succ32 _ hK]; lia
+      · rw [rc_succ32 _ hK]; lia
+      · intro j h1 h2; rw [rc_succ32 _ hK] at h2; lia
     · simp only [fr, body, StoreCells2, DeclCells, OrderCells]
       rw [← h11]
       xnormt
       xsep hm
-    · rw [rc_succ32 _ hK]; omega
+    · rw [rc_succ32 _ hK]; lia
   ·
     rename_i h5
-    have h5' : s.regs.rcx.toBitVec.toNat = 4 := rc_eq_lit (by omega) (by decide) h5
+    have h5' : s.regs.rcx.toBitVec.toNat = 4 := rc_eq_lit (by lia) (by decide) h5
     have hlen5 := rc_picks_len x hpre5 hkeys
     xcut (.bRec cs)
     · refine ⟨⟨hsp, hal, h14, h15, hdf, hkept, hsr, hsw, ⟨hok, hds, hpre5, hkeys, hkf, hcap, hneeds⟩,
@@ -68,15 +68,15 @@ theorem r_cKT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : XIn
       rw [← h11]
       xnormt
       xsep hm
-    · omega
+    · lia
   ·
     rename_i hr5 _ hz
-    have hr5' := rc_ne_lit (c := 4) (by omega) (by decide) hr5
+    have hr5' := rc_ne_lit (c := 4) (by lia) (by decide) hr5
     rw [hi4] at hz
     xcut (.cK cs)
     · refine ⟨⟨hsp, hal, h14, h15, hdf, hkept, hsr, hsw, ⟨hok, hds, hpre5, hkeys, hkf, hcap, hneeds⟩,
         ⟨hsa, hda, hoa, hha⟩, hn6, hn28, ht30, hdh⟩, h10, h11, ⟨hlen, hdrop⟩, hpk, ?_, ?_⟩
-      · rw [rc_succ32b _ hK]; omega
+      · rw [rc_succ32b _ hK]; lia
       · rw [rc_succ32b _ hK]
         intro k1 j h1 h2 h3 h4
         rcases Nat.lt_succ_iff_lt_or_eq.mp h1 with h1 | h1
@@ -86,7 +86,7 @@ theorem r_cKT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : XIn
       rw [← h11]
       xnormt
       xsep hm
-    · rw [rc_succ32b _ hK]; omega
+    · rw [rc_succ32b _ hK]; lia
 
 theorem r_cJT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : XInfixAt code k) (dh : Nat) (x : Args H) (R : SepProp)
     (ra : Int64) (t : MachineData) (cs : List (BitVec 32)) :
@@ -100,15 +100,15 @@ theorem r_cJT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : XIn
   have hcl : x.d.n ≤ cs.length := by rw [hlen]; exact Nat.le_trans hds.nle hcap.1
   simp only [fr, body, StoreCells2, DeclCells, OrderCells]
   rw [← h11]
-  have hK : s.regs.rcx.toBitVec.toNat < 2 ^ 31 := by omega
-  have hJ : s.regs.rdx.toBitVec.toNat < 2 ^ 31 := by omega
-  have hi4 := rc_idx4 s.regs.rdx.toBitVec (by omega)
+  have hK : s.regs.rcx.toBitVec.toNat < 2 ^ 31 := by lia
+  have hJ : s.regs.rdx.toBitVec.toNat < 2 ^ 31 := by lia
+  have hi4 := rc_idx4 s.regs.rdx.toBitVec (by lia)
   have hax' := rc_sw_eq hax
   xrun hk
   ·
     rename_i hj6'
-    have hj6'' := rc_ne_lit (c := 5) (by omega) (by decide) hj6'
-    have hrd : s.regs.rdx.toBitVec.toNat < cs.length := by omega
+    have hj6'' := rc_ne_lit (c := 5) (by lia) (by decide) hj6'
+    have hrd : s.regs.rdx.toBitVec.toNat < cs.length := by lia
     xrun hk
     ·
       xend
@@ -122,8 +122,8 @@ theorem r_cJT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : XIn
       · refine ⟨⟨hsp, hal, h14, h15, hdf, hkept, hsr, hsw, ⟨hok, hds, hpre5, hkeys, hkf, hcap, hneeds⟩,
           ⟨hsa, hda, hoa, hha⟩, hn6, hn28, ht30, hdh⟩, h10, h11, ⟨hlen, hdrop⟩, hpk, hc5, hnc, hax, hnz, ?_, ?_,
           ?_⟩
-        · rw [rc_succ32b _ hJ]; omega
-        · rw [rc_succ32b _ hJ]; omega
+        · rw [rc_succ32b _ hJ]; lia
+        · rw [rc_succ32b _ hJ]; lia
         · rw [rc_succ32b _ hJ]
           intro j h1 h2
           rcases Nat.lt_succ_iff_lt_or_eq.mp h2 with h2 | h2
@@ -133,23 +133,23 @@ theorem r_cJT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : XIn
         rw [← h11]
         xnormt
         xsep hm
-      · rw [rc_succ32b _ hJ]; omega
+      · rw [rc_succ32b _ hJ]; lia
   ·
     rename_i h6
-    have h6' : s.regs.rdx.toBitVec.toNat = 5 := rc_eq_lit (by omega) (by decide) h6
+    have h6' : s.regs.rdx.toBitVec.toNat = 5 := rc_eq_lit (by lia) (by decide) h6
     xcut (.cK cs)
     · refine ⟨⟨hsp, hal, h14, h15, hdf, hkept, hsr, hsw, ⟨hok, hds, hpre5, hkeys, hkf, hcap, hneeds⟩,
         ⟨hsa, hda, hoa, hha⟩, hn6, hn28, ht30, hdh⟩, h10, h11, ⟨hlen, hdrop⟩, hpk, ?_, ?_⟩
-      · rw [rc_succ32b _ hK]; omega
+      · rw [rc_succ32b _ hK]; lia
       · rw [rc_succ32b _ hK]
         intro k1 j h1 h2 h3 h4
         rcases Nat.lt_succ_iff_lt_or_eq.mp h1 with h1 | h1
         · exact hnc k1 j h1 h2 h3 h4
-        · subst h1; exact hdis j h2 (by omega)
+        · subst h1; exact hdis j h2 (by lia)
     · simp only [fr, body, StoreCells2, DeclCells, OrderCells]
       rw [← h11]
       xnormt
       xsep hm
-    · rw [rc_succ32b _ hK]; omega
+    · rw [rc_succ32b _ hK]; lia
 
 end ConLecheX86.F2.Prove.F10.PrepareC16

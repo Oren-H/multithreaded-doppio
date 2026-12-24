@@ -198,7 +198,7 @@ whnf_core_ua__fr_k:
   movl 28(%r15,%rdi,4), %eax
   testl %eax, %eax
   jne whnf_core_ua__cv_k
-  callq const_val_at⸩
+  callq asks_const_val⸩
 
 /-- `whnf_core_ua__cv_k:` (11 instructions). -/
 def u_cv_k : Program := ⸨prog|
@@ -265,7 +265,7 @@ whnf_core_ua__peel_end:
   cmpw $0, 2(%r15,%rbx,4)
   movq %rdx, %rbx
   jne whnf_core_ua__beta_open
-  callq inst_rev_range_c⸩
+  callq asks_range_c⸩
 
 /-- `whnf_core_ua__beta_put:` (7 instructions): the arguments left. -/
 def u_beta_put : Program := ⸨prog|
@@ -289,7 +289,7 @@ whnf_core_ua__peel_done:
 /-- `whnf_core_ua__beta_open:` (2 instructions): the values not known to be closed. -/
 def u_beta_open : Program := ⸨prog|
 whnf_core_ua__beta_open:
-  callq inst_rev_range_m
+  callq asks_range_m
   jmp whnf_core_ua__beta_put⸩
 
 /-- `whnf_core_ua__k0:` (2 instructions). -/

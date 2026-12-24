@@ -69,7 +69,7 @@ theorem proj_units {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h 
   obtain ⟨hs, he, -, -, -, -⟩ := proj_facts hok hv
   rw [units_proj] at hsp
   obtain ⟨hf1, hf3⟩ := hF
-  obtain ⟨h2, h3⟩ := u64At_pack hf1 (by omega) (by omega)
+  obtain ⟨h2, h3⟩ := u64At_pack hf1 (by lia) (by lia)
   exact ⟨h2, h3, hf3, hsp⟩
 
 /-- The same comparison with the two words named by their units, as the stepper leaves it. -/
@@ -103,11 +103,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {n : Nat}
   have hspa := ConLecheX86.F2.Prove.F7.Arm.span_of_viewE hrep.1 hva
   have hspb := ConLecheX86.F2.Prove.F7.Arm.span_of_viewE hrep.1 hvb
   have hr56 : X86WP.RdOK (s.regs.r14.toBitVec + 56#64) 8 := by
-    rw [h14]; exact X86WP.RdOK.of_wr (hwS.sub 56 8 (by omega))
+    rw [h14]; exact X86WP.RdOK.of_wr (hwS.sub 56 8 (by lia))
   have hwB' : X86WP.RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := h15 ▸ hwB
   have hrB : X86WP.RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := hwB'
   have hrr : X86WP.RdOK s.regs.rsp.toBitVec 8 := by
-    have := (StackArea.guard (slack := 0) harea (by have := harea.1; omega)).1
+    have := (StackArea.guard (slack := 0) harea (by have := harea.1; lia)).1
     simpa using this
   have htA := tag32 hrep.1.arena hva
   have htB := tag32 hrep.1.arena hvb
@@ -115,8 +115,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {n : Nat}
       BitVec.ofNat 32 (tagOf (.e va)) := hdi ▸ htA
   have htB' : BitVec.setWidth 32 (BitVec.setWidth 8 (x.x.img.us.getD s.regs.rsi.toBitVec.toNat 0#32)) =
       BitVec.ofNat 32 (tagOf (.e vb)) := hsi ▸ htB
-  have hja : s.regs.rdi.toBitVec.toNat < x.x.img.us.length := by omega
-  have hjb : s.regs.rsi.toBitVec.toNat < x.x.img.us.length := by omega
+  have hja : s.regs.rdi.toBitVec.toNat < x.x.img.us.length := by lia
+  have hjb : s.regs.rsi.toBitVec.toNat < x.x.img.us.length := by lia
   have h14' := hsaved.2.2.2.2.1
   have h15' := hsaved.2.2.2.2.2
   have hrsp' : s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64 := by rw [hsp]
@@ -142,7 +142,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {n : Nat}
     rw [← h14, ← h15]; rw [hsp] at h; exact h
   have hsub8' : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
     have := harea.1; have := hlo; rw [hsl] at this
-    rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; lia
   have hsub8 : (s.regs.rsp.toBitVec - BitVec.ofNat 64 8).toNat - x.lo.toNat =
       s.regs.rsp.toBitVec.toNat - 8 - x.lo.toNat := by rw [show BitVec.ofNat 64 8 = 8#64 from rfl, hsub8']
   simp only [ConLecheX86.Prove.F7.KnotWords, ConLecheX86.Prove.F7.LimitCell, StoreCells2, memRegion_zero,
@@ -159,14 +159,14 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {n : Nat}
     obtain ⟨hs₂, he₂, hle₂, hi₂, -, -⟩ := proj_facts hrep.1 hvb
     obtain ⟨hua2, hua3, hua6, hsa8⟩ := proj_units hrep.1 hva
     obtain ⟨hub2, hub3, hub6, hsb8⟩ := proj_units hrep.1 hvb
-    rw [hdi, hsi, hua2, hub2, ofNat32_eq_iff (by omega) (by omega)] at hs
+    rw [hdi, hsi, hua2, hub2, ofNat32_eq_iff (by lia) (by lia)] at hs
     subst hs
-    have hja3 : s.regs.rdi.toBitVec.toNat + 3 < x.x.img.us.length := by omega
-    have hjb3 : s.regs.rsi.toBitVec.toNat + 3 < x.x.img.us.length := by omega
-    have hja7 : s.regs.rdi.toBitVec.toNat + 7 < x.x.img.us.length := by omega
-    have hjb7 : s.regs.rsi.toBitVec.toNat + 7 < x.x.img.us.length := by omega
-    have hja6 : s.regs.rdi.toBitVec.toNat + 6 < x.x.img.us.length := by omega
-    have hjb6 : s.regs.rsi.toBitVec.toNat + 6 < x.x.img.us.length := by omega
+    have hja3 : s.regs.rdi.toBitVec.toNat + 3 < x.x.img.us.length := by lia
+    have hjb3 : s.regs.rsi.toBitVec.toNat + 3 < x.x.img.us.length := by lia
+    have hja7 : s.regs.rdi.toBitVec.toNat + 7 < x.x.img.us.length := by lia
+    have hjb7 : s.regs.rsi.toBitVec.toNat + 7 < x.x.img.us.length := by lia
+    have hja6 : s.regs.rdi.toBitVec.toNat + 6 < x.x.img.us.length := by lia
+    have hjb6 : s.regs.rsi.toBitVec.toNat + 6 < x.x.img.us.length := by lia
     xstep 1
     xstep 1
     xstep 1
@@ -195,26 +195,26 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {n : Nat}
         ?_ h14 h15 ?_ hrep hφn hφt hlo ?_ hka trivial ?_ ?_ hdf ?_ ?_
       ·
         simp only [KAt, KCells, ConLecheX86.Prove.F7.KnotWords, ConLecheX86.Prove.F7.LimitCell, StoreCells2]
-        rw [← h14, ← h15, ← hsp, memRegion_split_below (n := 8) (by omega), hsub8]
+        rw [← h14, ← h15, ← hsp, memRegion_split_below (n := 8) (by lia), hsub8]
         xent
       · simp only [callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
         refine ⟨?_, ?_, ?_, ?_, hdx, hle₁, hle₂, hdn₁⟩
-        · dsimp only; rw [hdi, hua2, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
-        · dsimp only; rw [hdi, hua6, BitVec.toNat_ofNat]; omega
-        · dsimp only; rw [hdi, hua3, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
-        · dsimp only; rw [hsi, hub3, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
-      · rw [hsub8']; show x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat - 8; omega
-      · rw [show s.regs.rsp.toBitVec - 8#64 - 8#64 = s.regs.rsp.toBitVec - BitVec.ofNat 64 16 by bv_omega]
-        exact harea.below (by omega)
+        · dsimp only; rw [hdi, hua2, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
+        · dsimp only; rw [hdi, hua6, BitVec.toNat_ofNat]; lia
+        · dsimp only; rw [hdi, hua3, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
+        · dsimp only; rw [hsi, hub3, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
+      · rw [hsub8']; show x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat - 8; lia
+      · rw [show s.regs.rsp.toBitVec - 8#64 - 8#64 = s.regs.rsp.toBitVec - BitVec.ofNat 64 16 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+        exact harea.below (by lia)
       · show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0
-        rw [hsub8']; have : s.regs.rsp.toBitVec.toNat % 16 = 8 := hal; omega
+        rw [hsub8']; have : s.regs.rsp.toBitVec.toNat % 16 = 8 := hal; lia
       · intro s' v σ' x' φ' hq hres hrep' hgeom hext hφ' hext_pk
         simp only [KAt]
         xrun hk
         xend
         refine rmC_ret (w := ra.toBitVec) v σ' x' φ' hrsp' rfl hsaved hkept
           ⟨(dpp_eq hva hvb).trans hq, hres, hrep', hgeom, hext, hφ', hext_pk⟩ (Satisfies.mono ?_ hm)
-        rw [← hsp, memRegion_split_below (lo := x.lo) (r := s.regs.rsp.toBitVec) (n := 8) (by omega), hsub8']
+        rw [← hsp, memRegion_split_below (lo := x.lo) (r := s.regs.rsp.toBitVec) (n := 8) (by lia), hsub8']
         xent
       · intro ra' a' s' hgu hm'
         exact Runs.done (Or.inl (rmC.out_end_of V hgu h14' h15' hkept (any_absorb (any_absorb hm'))))
@@ -237,7 +237,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {n : Nat}
     obtain ⟨hs₂, -, -, -, -, -⟩ := proj_facts hrep.1 hvb
     obtain ⟨hua2, -, -, -⟩ := proj_units hrep.1 hva
     obtain ⟨hub2, -, -, -⟩ := proj_units hrep.1 hvb
-    rw [hdi, hsi, hua2, hub2, beq_eq_false_iff_ne, ne_eq, ofNat32_eq_iff (by omega) (by omega)] at hs
+    rw [hdi, hsi, hua2, hub2, beq_eq_false_iff_ne, ne_eq, ofNat32_eq_iff (by lia) (by lia)] at hs
     xend
     exact rmC_ret_same false hrsp' hdf hsaved hkept (dpp_ne hva hvb (fun h => hs h.1)) rfl hrep (hmem' m hm)
 
@@ -245,7 +245,7 @@ theorem defeq_proj_pair_meets_code {k : Nat} (hk : XInfixAt code k) {n : Nat}
     (hc : (Loop.projUC V K UW n).Meets 0 (Kraken.Labels.label! "lazy_delta_proj")) :
     (Loop.pairUC V K UW n).Meets 0 (Kraken.Labels.label! "defeq_proj_pair") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts V K UW n x R ra t).runs_label (fun | .entry => r_entry V K UW hk hc x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hal⟩ hmem

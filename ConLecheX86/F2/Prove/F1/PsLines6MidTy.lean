@@ -25,31 +25,31 @@ theorem pre_ty {Hd : List UInt8 → BinderInfoRec → Prop} {P : List UInt8} {bi
     8 ≤ P.length ∧ (L.drop (o + P.length + n - 8)).take (8 - n) = preB n := by
   obtain ⟨P1, sN, v2, -, rfl, -⟩ := h
   have hl : (P1 ++ kName ++ sN ++ kType).length = (P1 ++ kName ++ sN).length + 8 := by rw [List.length_append]; rfl
-  refine ⟨by omega, ?_⟩
+  refine ⟨by lia, ?_⟩
   have key : ∀ i (hi : i < 8), ∃ hlt : o + ((P1 ++ kName ++ sN).length + i) < L.length, L[o + ((P1 ++ kName ++ sN).length + i)]'hlt = (kType[i]'hi).toBitVec := by
     intro i hi
-    refine ⟨by omega, ?_⟩
-    rw [win_byte hw (by omega) (by omega)]
+    refine ⟨by lia, ?_⟩
+    rw [win_byte hw (by lia) (by lia)]
     congr 1
-    rw [List.getElem_append_right (by omega)]
-    congr 1; omega
-  have hp := preB_length (n := n) (by omega) h8
+    rw [List.getElem_append_right (by lia)]
+    congr 1; lia
+  have hp := preB_length (n := n) (by lia) h8
   apply List.ext_getElem
-  · rw [List.length_take, List.length_drop, hp]; omega
+  · rw [List.length_take, List.length_drop, hp]; lia
   · intro i h1 h2
     rw [hp] at h2
     rw [List.getElem_take, List.getElem_drop]
-    obtain ⟨hlt, hk⟩ := key (n + i) (by omega)
-    have e : o + (P1 ++ kName ++ sN ++ kType).length + n - 8 + i = o + ((P1 ++ kName ++ sN).length + (n + i)) := by omega
+    obtain ⟨hlt, hk⟩ := key (n + i) (by lia)
+    have e : o + (P1 ++ kName ++ sN ++ kType).length + n - 8 + i = o + ((P1 ++ kName ++ sN).length + (n + i)) := by lia
     simp only [e]
     rw [hk]
-    have hn : n = 6 ∨ n = 7 ∨ n = 8 := by omega
+    have hn : n = 6 ∨ n = 7 ∨ n = 8 := by lia
     rcases hn with rfl | rfl | rfl
-    · have hi : i = 0 ∨ i = 1 := by omega
+    · have hi : i = 0 ∨ i = 1 := by lia
       rcases hi with rfl | rfl <;> rfl
-    · obtain rfl : i = 0 := by omega
+    · obtain rfl : i = 0 := by lia
       rfl
-    · omega
+    · lia
 
 /-- **A text put into the table of number texts**: the loop's state holds with it. -/
 theorem LpStW.setNum {kw : List UInt8} {LG : LGT} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}
@@ -65,7 +65,7 @@ theorem lpAt_ty {x : LsArgs V (withTab W)} {j a n : Nat} {r r10 : BitVec 64} (h 
   have e : r + r10 + 24#64 = (r + 24#64) + r10 := by ac_rfl
   have e2 : BitVec.ofNat 64 (off x.ls j + a) + (BitVec.ofNat 64 n - 8#64) = BitVec.ofNat 64 (off x.ls j + (a + n - 8)) := by
     apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e, h, h10]; simp only [lpAt]; rw [BitVec.add_assoc, e2]
 
 section
@@ -93,15 +93,15 @@ theorem wpS_num3 {rest : Program} {Q : MachineData → Prop} {E : Int64 → Mach
       movl %edi, 2129920(%r14,%rcx,8)
       movl %esi, 2129924(%r14,%rcx,8)⸩ ++ rest) Q E s (Satisfies (LoopMem dc x R ra t q g r)) := by
   subst hi hw hv hl
-  have w1 : X86WP.WrOK (s.regs.r14.toBitVec + s.regs.rcx.toBitVec * 8#64 + 2097152#64) 8 := tab_wrok hTA 2097152 8 (by omega) (by omega)
-  have w2 : X86WP.WrOK (s.regs.r14.toBitVec + s.regs.rcx.toBitVec * 8#64 + 2129920#64) 4 := tab_wrok hTA 2129920 4 (by omega) (by omega)
-  have w3 : X86WP.WrOK (s.regs.r14.toBitVec + s.regs.rcx.toBitVec * 8#64 + 2129924#64) 4 := tab_wrok hTA 2129924 4 (by omega) (by omega)
-  have m1 := num_put_key (dc := dc) (x := x) (R := R) (ra := ra) (t := t) (q := q) (g := g) (r := r) (idx := s.regs.rcx.toBitVec) (S := s.regs.r14.toBitVec) hS s.regs.rax.toBitVec (by omega)
+  have w1 : X86WP.WrOK (s.regs.r14.toBitVec + s.regs.rcx.toBitVec * 8#64 + 2097152#64) 8 := tab_wrok hTA 2097152 8 (by lia) (by lia)
+  have w2 : X86WP.WrOK (s.regs.r14.toBitVec + s.regs.rcx.toBitVec * 8#64 + 2129920#64) 4 := tab_wrok hTA 2129920 4 (by lia) (by lia)
+  have w3 : X86WP.WrOK (s.regs.r14.toBitVec + s.regs.rcx.toBitVec * 8#64 + 2129924#64) 4 := tab_wrok hTA 2129924 4 (by lia) (by lia)
+  have m1 := num_put_key (dc := dc) (x := x) (R := R) (ra := ra) (t := t) (q := q) (g := g) (r := r) (idx := s.regs.rcx.toBitVec) (S := s.regs.r14.toBitVec) hS s.regs.rax.toBitVec (by lia)
   have m2 := num_put_val (dc := dc) (x := x) (R := R) (ra := ra) (t := t) (q := q) (g := { g with kn := g.kn.set s.regs.rcx.toBitVec.toNat s.regs.rax.toBitVec }) (r := r)
-    (idx := s.regs.rcx.toBitVec) (S := s.regs.r14.toBitVec) hS (BitVec.setWidth 32 s.regs.rdi.toBitVec) (by show 2 * _ < g.vn.length; omega)
+    (idx := s.regs.rcx.toBitVec) (S := s.regs.r14.toBitVec) hS (BitVec.setWidth 32 s.regs.rdi.toBitVec) (by show 2 * _ < g.vn.length; lia)
   have m3 := num_put_len (dc := dc) (x := x) (R := R) (ra := ra) (t := t) (q := q)
     (g := { g with kn := g.kn.set s.regs.rcx.toBitVec.toNat s.regs.rax.toBitVec, vn := g.vn.set (2 * s.regs.rcx.toBitVec.toNat) (BitVec.setWidth 32 s.regs.rdi.toBitVec) }) (r := r)
-    (idx := s.regs.rcx.toBitVec) (S := s.regs.r14.toBitVec) hS (BitVec.setWidth 32 s.regs.rsi.toBitVec) (by show _ < (g.vn.set _ _).length; rw [List.length_set]; omega)
+    (idx := s.regs.rcx.toBitVec) (S := s.regs.r14.toBitVec) hS (BitVec.setWidth 32 s.regs.rsi.toBitVec) (by show _ < (g.vn.set _ _).length; rw [List.length_set]; lia)
   show wpS (_ :: _ :: _ :: rest) Q E s _
   xstep 3
   exact h

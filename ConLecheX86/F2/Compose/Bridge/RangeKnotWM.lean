@@ -45,7 +45,7 @@ theorem shutAt_of_closed {V : Tables2} {x : ConLecheX86.F2.Prove.Walk.Range.Args
   · rw [hst, hdi, hcx]
     rcases hrg with h | h
     · exact .inl h
-    · exact .inr (by omega)
+    · exact .inr (by lia)
 
 /-- `rangeC` under one more clause `P` of its arguments. -/
 def rangeP (V : Tables2) (dm dd : Nat) (P : ConLecheX86.F2.Prove.Walk.Range.Args V → MachineData → Prop) : Contract (ConLecheX86.F2.Prove.Walk.Range.Args V) :=
@@ -108,14 +108,14 @@ theorem fixKW_ofMP (M : LMap) {L2 : Lim2} (L : WholeLaws L2) {dm nd dd : Nat} {e
     · rw [hdi]; exact (ConLecheX86.F2.Prove.Store.MkApp.kid_facts2 hso hde).2.2
     · rw [hdi]; exact hE
     · show 4816 + dm ≤ y.lim.toNat
-      omega
-    · omega
-    · omega
+      lia
+    · lia
+    · lia
     · intro _
       show t.noMem.regs.rsp.toBitVec.toNat + 4816 + dm ≤ dd + y.lim.toNat
-      omega
+      lia
     · show y.lo.toNat + dd ≤ t.noMem.regs.rsp.toBitVec.toNat
-      omega
+      lia
   ·
     refine ⟨⟨?_, ⟨hta, by
       show ConLecheX86.F2.Prove.Kept.MemoTable.TblAcc t.noMem.regs.r14.toBitVec _
@@ -187,7 +187,7 @@ theorem instRevRangeK_of_rangeCM (M : LMap) {L2 : Lim2} (L : WholeLaws L2) {dm :
   exact fixKW_ofMP M L a.σ.store a.x.tv a.x.kept.mem hdm hnd (P := fun _ _ => True) (Q := fun _ _ => True)
     (ConLecheX86.Compose.Bridge.meets_area (fun x R ra t hcall hargs => h a.σ.store a.x.tv a.x.kept.mem (t0.regs.rsp.toBitVec.toNat - a.lo.toNat) x R ra t hcall hargs.1))
     (fun _ _ _ _ _ _ _ => trivial) a R ra t0 hcall
-    ⟨⟨hargs, show t0.regs.rsp.toBitVec.toNat = a.lo.toNat + (t0.regs.rsp.toBitVec.toNat - a.lo.toNat) by omega,
+    ⟨⟨hargs, show t0.regs.rsp.toBitVec.toNat = a.lo.toNat + (t0.regs.rsp.toBitVec.toNat - a.lo.toNat) by lia,
       rfl, rfl, rfl⟩, trivial⟩
     hacc hstk
 
@@ -209,7 +209,7 @@ theorem instRevRangeCK_of_rangeShCM (M : LMap) {L2 : Lim2} (L : WholeLaws L2) {d
     (Q := fun y _ => (∀ v ∈ y.a.cs, y.σ.store.lbr v.toNat = 0) ∧ (y.a.d = 0 ∨ y.σ.store.lbr y.a.e ≠ satLbr) ∧ y.σ.store.lbr y.a.e ≤ satLbr)
     (ConLecheX86.Compose.Bridge.meets_area (h a.σ.store a.x.tv a.x.kept.mem (t0.regs.rsp.toBitVec.toNat - a.lo.toNat)))
     (fun y t x hst hvs hr hq => shutAt_of_closed hst hvs hr hq.1 hq.2.1 hq.2.2) a R ra t0 hcall
-    ⟨⟨⟨h14, h15, hregs, hrest⟩, show t0.regs.rsp.toBitVec.toNat = a.lo.toNat + (t0.regs.rsp.toBitVec.toNat - a.lo.toNat) by omega,
+    ⟨⟨⟨h14, h15, hregs, hrest⟩, show t0.regs.rsp.toBitVec.toNat = a.lo.toNat + (t0.regs.rsp.toBitVec.toNat - a.lo.toNat) by lia,
       rfl, rfl, rfl⟩, hcl, hrg, hle⟩
     hacc hstk
 

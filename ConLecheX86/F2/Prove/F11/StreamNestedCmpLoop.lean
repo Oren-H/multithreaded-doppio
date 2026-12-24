@@ -55,7 +55,7 @@ private theorem cmp_list_eq {l1 l2 : List Handle} (hl : l1.length = l2.length)
   intro j
   rcases Nat.lt_or_ge j l1.length with hj | hj
   · exact h j hj
-  · rw [List.getElem?_eq_none hj, List.getElem?_eq_none (by omega)]
+  · rw [List.getElem?_eq_none hj, List.getElem?_eq_none (by lia)]
 
 /-- The `j`-th 32-bit cell of the buffer holds the `j`-th interned value. -/
 private theorem cmp_mapD {vs : List Handle} {j : Nat} (hj : j < vs.length) :
@@ -76,7 +76,7 @@ theorem r_cmp {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T NestedArg
   have hlim := hEF.hlim
   have htsp := t.regs.rsp.toBitVec.isLt
   have hroomB : a.lim.toNat + 40 + bsz T g a.a ≤ t.regs.rsp.toBitVec.toNat := hrb
-  have hge : 4 * (g.pins.length + nB a.a) + 32 ≤ bsz T g a.a := by unfold bsz; omega
+  have hge : 4 * (g.pins.length + nB a.a) + 32 ≤ bsz T g a.a := by unfold bsz; lia
   have hal : 4 * g.args.length + 32 ≤ bsz T g a.a := by rw [hlenA]; exact hge
   have hws32 : g.x.img.us.length ≤ 2 ^ 32 := hok.arena.len ▸ hok.wf2.cap_le
   have hBs' : ∀ s' : MachineData, s'.df = false → Kept t s' → s'.regs.r14 = t.regs.r14 →
@@ -86,16 +86,16 @@ theorem r_cmp {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T NestedArg
   · exfalso
     have hh := congrArg List.length h0
     simp only [List.length_take, List.length_nil] at hh
-    omega
-  have hKlt : g.args.length - g.i - 1 < g.args.length := by omega
+    lia
+  have hKlt : g.args.length - g.i - 1 < g.args.length := by lia
   have hlas : as.length = g.args.length - g.i - 1 := by
     have hh := congrArg List.length hl
     simp only [List.length_take, List.length_append, List.length_cons, List.length_nil] at hh
-    omega
+    lia
   have hsplit : g.args.take (g.args.length - g.i) =
       g.args.take (g.args.length - g.i - 1) ++ [g.args[g.args.length - g.i - 1]'hKlt] := by
     have hts := cmp_take_succ hKlt
-    rw [show g.args.length - g.i - 1 + 1 = g.args.length - g.i from by omega] at hts
+    rw [show g.args.length - g.i - 1 + 1 = g.args.length - g.i from by lia] at hts
     exact hts
   obtain ⟨hasEq, hxEq⟩ := List.append_inj' (hsplit.symm.trans hl) rfl
   have hxv : x = g.args[g.args.length - g.i - 1]'hKlt := ((List.cons.inj hxEq).1).symm
@@ -108,22 +108,22 @@ theorem r_cmp {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T NestedArg
     viewE_fields hok.arena hv
   dsimp only [Handle] at hcur1 hcur3 hf32 hx32 hxv
   have hcur32 : (g.cur : Nat) < 2 ^ 32 :=
-    Nat.lt_of_lt_of_le (Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right (by omega)) hcur3) hws32
-  have hidx2 : s.regs.rsi.toBitVec.toNat + 2 < g.x.img.us.length := by rw [hrsi]; omega
-  have hidx1 : s.regs.rsi.toBitVec.toNat + 1 < g.x.img.us.length := by omega
-  have hidx0 : s.regs.rsi.toBitVec.toNat < g.x.img.us.length := by omega
+    Nat.lt_of_lt_of_le (Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right (by lia)) hcur3) hws32
+  have hidx2 : s.regs.rsi.toBitVec.toNat + 2 < g.x.img.us.length := by rw [hrsi]; lia
+  have hidx1 : s.regs.rsi.toBitVec.toNat + 1 < g.x.img.us.length := by lia
+  have hidx0 : s.regs.rsi.toBitVec.toNat < g.x.img.us.length := by lia
   have hBacc : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by
     rw [h15]; exact hka.1.2.1
   have hargv : (g.x.img.us.getD (s.regs.rsi.toBitVec.toNat + 2) 0#32).toNat = x := by
-    rw [hrsi, show (0#32 : BitVec 32) = 0 from rfl, hpk.2, BitVec.toNat_ofNat]; omega
+    rw [hrsi, show (0#32 : BitVec 32) = 0 from rfl, hpk.2, BitVec.toNat_ofNat]; lia
   have hfunv1 : (g.x.img.us.getD (s.regs.rsi.toBitVec.toNat + 1) 0#32).toNat = f := by
-    rw [hrsi, show (0#32 : BitVec 32) = 0 from rfl, hpk.1, BitVec.toNat_ofNat]; omega
+    rw [hrsi, show (0#32 : BitVec 32) = 0 from rfl, hpk.1, BitVec.toNat_ofNat]; lia
   have hfunv2 : (g.x.img.us.getD ((s.regs.rsi.toBitVec * 4#64 + 4#64).toNat / 4) 0#32).toNat = f := by
     have e : (s.regs.rsi.toBitVec * 4#64 + 4#64).toNat / 4 = s.regs.rsi.toBitVec.toNat + 1 := by
-      rw [BitVec.toNat_add, BitVec.toNat_mul, hrsi]; simp only [BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_add, BitVec.toNat_mul, hrsi]; simp only [BitVec.toNat_ofNat]; lia
     rw [e]; exact hfunv1
   have hKb : g.args.length - g.i - 1 < (g.ps ++ g.bs).length := by
-    rw [List.length_append, hpsl, hbsl]; omega
+    rw [List.length_append, hpsl, hbsl]; lia
   have hKm : g.args.length - g.i - 1 < (List.map (BitVec.ofNat 32) (g.ps ++ g.bs)).length := by
     rw [List.length_map]; exact hKb
   have hv32K : (g.ps ++ g.bs)[g.args.length - g.i - 1]'hKb < 2 ^ 32 := hv32 _ (List.getElem_mem hKb)
@@ -134,23 +134,23 @@ theorem r_cmp {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T NestedArg
     apply BitVec.eq_of_toNat_eq
     have hb := (bp T g a t).isLt
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   have hcell : bp T g a t + 32#64 + BitVec.ofNat 64 (4 * (g.args.length - g.i - 1)) =
       s.regs.r13.toBitVec - 4#64 := by
     rw [hcell0]
     apply BitVec.eq_of_toNat_eq
     have hb := (bp T g a t).isLt
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
+    lia
   have hback : s.regs.r13.toBitVec - 4#64 + 4#64 = s.regs.r13.toBitVec :=
     BitVec.sub_add_cancel _ _
   have hoff13 : (s.regs.r13.toBitVec - 4#64 - bp T g a t).toNat = 32 + 4 * (g.args.length - g.i - 1) :=
-    lev_off hcell0 (by omega)
-  obtain ⟨hsr0, hsw0⟩ := hEF.harea.guard (slack := 40 + bsz T g a.a) (by unfold cStackSlack at hlim; omega)
-  have hrd13 : RdOK (s.regs.r13.toBitVec - 4#64) 4 := RdOK.of_wr (hsw0.within (by rw [hoff13]; omega))
+    lev_off hcell0 (by lia)
+  obtain ⟨hsr0, hsw0⟩ := hEF.harea.guard (slack := 40 + bsz T g a.a) (by unfold cStackSlack at hlim; lia)
+  have hrd13 : RdOK (s.regs.r13.toBitVec - 4#64) 4 := RdOK.of_wr (hsw0.within (by rw [hoff13]; lia))
   have hrcxN : (s.regs.rcx.toBitVec - 1#64).toNat = g.args.length - (g.i + 1) := by
     rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]
-    have := s.regs.rcx.toBitVec.isLt; omega
+    have := s.regs.rcx.toBitVec.isLt; lia
   delta MB FrM BufM
   rw [kcells_at h15, WordList.words32_cell (bp T g a t + 32#64)
       (List.map (BitVec.ofNat 32) (g.ps ++ g.bs)) (g.args.length - g.i - 1) hKm,
@@ -187,7 +187,7 @@ theorem r_cmp {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T NestedArg
           (List.map (BitVec.ofNat 32) (g.ps ++ g.bs)) (g.args.length - g.i - 1) hKm,
         cmp_mapD hKb, hcell, hback]
       first | xsep hm | (xnormt; xsep hm)
-    · first | omega | (show 3 * 2 ^ 64 < 4 * 2 ^ 64 + (g.args.length - g.i); omega)
+    · first | lia | (show 3 * 2 ^ 64 < 4 * 2 ^ 64 + (g.args.length - g.i); lia)
   ·
     have hnz : (s.regs.rcx.toBitVec - 1#64 == 0#64) = false := by assumption
     have hval : (g.ps ++ g.bs)[g.args.length - g.i - 1]'hKb = x := by
@@ -206,7 +206,7 @@ theorem r_cmp {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T NestedArg
       apply BitVec.eq_of_toNat_eq
       rw [hrcxN, h0]; rfl
     xcut (.cmp {g with i := g.i + 1, cur := f})
-    · refine ⟨hBs' _ (by first | rfl | exact hdf) hkept h14s h15s, hsp, hrb, hrcxN, by dsimp only; omega,
+    · refine ⟨hBs' _ (by first | rfl | exact hdf) hkept h14s h15s, hsp, hrb, hrcxN, by dsimp only; lia,
         hlenA, hcell0, ?_, hrax, hpsl, hbsl, ?_, ?_, hmd, hv32⟩
       · first | exact zx64 hfunv1 | exact zx64 hfunv2
       · show SpineAt g.σ.store f (g.args.take (g.args.length - g.i - 1))
@@ -214,17 +214,17 @@ theorem r_cmp {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T NestedArg
       · intro j h1 h2
         dsimp only at h1 h2
         rcases Nat.lt_or_ge j (g.args.length - g.i - 1 + 1) with hj | hj
-        · have hje : j = g.args.length - g.i - 1 := by omega
+        · have hje : j = g.args.length - g.i - 1 := by lia
           subst hje
           rw [List.getElem?_eq_getElem hKlt, List.getElem?_eq_getElem hKb, ← hxv, hval]
-        · exact hagree j (by omega) h2
+        · exact hagree j (by lia) h2
     · show m ⊨ MB T a t R ra g 0 (g.ps ++ g.bs)
       delta MB FrM BufM
       rw [kcells_at h15, WordList.words32_cell (bp T g a t + 32#64)
           (List.map (BitVec.ofNat 32) (g.ps ++ g.bs)) (g.args.length - g.i - 1) hKm,
         cmp_mapD hKb, hcell, hback]
       first | xsep hm | (xnormt; xsep hm)
-    · first | omega | (show 4 * 2 ^ 64 + (g.args.length - (g.i + 1)) < 4 * 2 ^ 64 + (g.args.length - g.i); omega)
+    · first | lia | (show 4 * 2 ^ 64 + (g.args.length - (g.i + 1)) < 4 * 2 ^ 64 + (g.args.length - g.i); lia)
   ·
     have hz : s.regs.rcx.toBitVec - 1#64 = 0#64 := by assumption
     have hval : (g.ps ++ g.bs)[g.args.length - g.i - 1]'hKb = x := by
@@ -241,11 +241,11 @@ theorem r_cmp {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T NestedArg
       have h := congrArg BitVec.toNat hz
       rw [hrcxN] at h
       simp only [BitVec.toNat_ofNat] at h
-      omega
+      lia
     have hargsEq : g.args = g.ps ++ g.bs := by
-      refine cmp_list_eq (by rw [List.length_append, hpsl, hbsl]; omega) (fun j hj => ?_)
+      refine cmp_list_eq (by rw [List.length_append, hpsl, hbsl]; lia) (fun j hj => ?_)
       rcases Nat.lt_or_ge j (g.args.length - g.i) with h1 | h1
-      · have hje : j = g.args.length - g.i - 1 := by omega
+      · have hje : j = g.args.length - g.i - 1 := by lia
         subst hje
         rw [List.getElem?_eq_getElem hKlt, List.getElem?_eq_getElem hKb, ← hxv, hval]
       · exact hagree j h1 hj
@@ -261,6 +261,6 @@ theorem r_cmp {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T NestedArg
           (List.map (BitVec.ofNat 32) (g.ps ++ g.bs)) (g.args.length - g.i - 1) hKm,
         cmp_mapD hKb, hcell, hback]
       first | xsep hm | (xnormt; xsep hm)
-    · first | omega | (show 3 * 2 ^ 64 < 4 * 2 ^ 64 + (g.args.length - g.i); omega)
+    · first | lia | (show 3 * 2 ^ 64 < 4 * 2 ^ 64 + (g.args.length - g.i); lia)
 
 end ConLecheX86.F2.Prove.F11.StreamNested

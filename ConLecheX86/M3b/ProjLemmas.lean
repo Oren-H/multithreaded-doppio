@@ -311,8 +311,8 @@ theorem findProjV_spec {st : Store} (hwf : st.WF) {V : EnvV} {env : Env} (hV : E
       subst h
       refine ⟨TT.entry i, ?_, ?_⟩
       · unfold Env.findProj?
-        simp only [hTT, show i < TT.numFields by omega, ↓reduceIte]
-      · have hiT : i < TT.bodies.size := by omega
+        simp only [hTT, show i < TT.numFields by lia, ↓reduceIte]
+      · have hiT : i < TT.bodies.size := by lia
         have hb := mapM_getElem? hbs i
         rw [Array.getElem?_toList, Array.getElem?_toList, Array.getElem?_eq_getElem hiT] at hb
         have hit : i < t.bodies.size := by

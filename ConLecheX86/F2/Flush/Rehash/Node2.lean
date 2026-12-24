@@ -12,7 +12,7 @@ namespace ConLecheX86.F2.Flush.Rehash
 local macro "hom" : tactic => `(tactic| ((try simp only [Handle] at *); omega))
 
 theorem tag8 (u : BitVec 32) : (BitVec.setWidth 32 (BitVec.setWidth 8 u)).toNat = u.toNat % 256 := by
-  simp [BitVec.toNat_setWidth]; omega
+  simp [BitVec.toNat_setWidth]; lia
 
 theorem expr_of_tag {v : Node} (h : tagOf v ≤ 11) : ∃ n, v = .e n := by
   cases v with
@@ -54,10 +54,10 @@ theorem nodeCut_expr {st : Store} {sb h : Nat} {us0 us' : List (BitVec 32)} {ent
   cache3 := fun _ _ _ hlt => absurd hlt (Nat.lt_irrefl _)
 
 /-- A unit decided by `cmpq %r9`: kept below the scratch base. -/
-theorem halfF_keep {sb a : Nat} (h : a < sb) : HalfCutF sb a a := ⟨fun h' => absurd h' (by omega), fun _ => rfl⟩
+theorem halfF_keep {sb a : Nat} (h : a < sb) : HalfCutF sb a a := ⟨fun h' => absurd h' (by lia), fun _ => rfl⟩
 
 /-- A unit decided by `cmpq %r9`: zeroed at or above the scratch base. -/
-theorem halfF_zero {sb a : Nat} (h : sb ≤ a) : HalfCutF sb a 0 := ⟨fun _ => rfl, fun h' => absurd h' (by omega)⟩
+theorem halfF_zero {sb a : Nat} (h : sb ≤ a) : HalfCutF sb a 0 := ⟨fun _ => rfl, fun h' => absurd h' (by lia)⟩
 
 theorem getD_set_ne32 {l : List (BitVec 32)} {i j : Nat} {x : BitVec 32} (h : i ≠ j) :
     (l.set i x).getD j 0#32 = l.getD j 0#32 := by
@@ -85,7 +85,7 @@ theorem r_node {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra :
   have htop : x.st.top ≤ x.st.cap := hok.1.wf2.top_le
   have hcap : x.st.cap ≤ 2 ^ 32 := hok.1.wf2.cap_le
   have htopi : x.img.top = x.st.top := hok.1.top
-  have hj0 : s.regs.rdi.toBitVec.toNat < img.us.length := by rw [hrdi]; omega
+  have hj0 : s.regs.rdi.toBitVec.toNat < img.us.length := by rw [hrdi]; lia
   have hhigh : img.us.getD h 0#32 = x.img.us.getD h 0#32 := hinv.arena.high h (Nat.le_refl h)
   have htagN : (BitVec.setWidth 32 (BitVec.setWidth 8 (img.us.getD s.regs.rdi.toBitVec.toNat 0#32))).toNat
       = (x.img.us.getD h 0#32).toNat % 256 := by rw [hrdi, hhigh, tag8]
@@ -106,7 +106,7 @@ theorem r_node {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra :
     · first
         | exact hm
         | (simp only [cutCells2, StoreCells2]; xsep hm)
-    · exact room_lt (by omega)
+    · exact room_lt (by lia)
   ·
     exfalso
     rename_i hne h1
@@ -118,7 +118,7 @@ theorem r_node {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra :
     apply hne'
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_ofNat]
-    omega
+    lia
   ·
     rename_i hne h1 h2
     have hne' : BitVec.setWidth 32 (BitVec.setWidth 8 (img.us.getD s.regs.rdi.toBitVec.toNat 0#32)) ≠ 0#32 := by
@@ -128,7 +128,7 @@ theorem r_node {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra :
     obtain ⟨ent, hent, htg⟩ : ∃ ent, x.st.nodes[h]? = some ent ∧
         (x.img.us.getD h 0#32).toNat % 256 = tagOf ent.node := by
       rcases hcase with ⟨-, hz0⟩ | hx
-      · omega
+      · lia
       · exact hx
     have hv : x.st.node? h = some ent.node := by
       unfold ConLecheX86.Model.Store.node?; rw [hent]; rfl
@@ -139,11 +139,11 @@ theorem r_node {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra :
         rw [hrdi, hhigh]; rfl
       · rw [← htg, ← htagN]
         simp [BitVec.toNat_setWidth]
-        omega
+        lia
     · first
         | exact hm
         | (simp only [cutCells2, StoreCells2]; xsep hm)
-    · exact room_lt (by omega)
+    · exact room_lt (by lia)
   ·
     rename_i hne h1 h2 h3
     have hne' : BitVec.setWidth 32 (BitVec.setWidth 8 (img.us.getD s.regs.rdi.toBitVec.toNat 0#32)) ≠ 0#32 := by
@@ -158,20 +158,20 @@ theorem r_node {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra :
       rw [← htagN]
       have h2' := h2
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_ofNat] at h2'
-      omega
+      lia
     have hbin : 5 ≤ (x.img.us.getD h 0#32).toNat % 256 ∧ (x.img.us.getD h 0#32).toNat % 256 ≤ 7 := by
       have h3' := h3
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_sub, BitVec.toNat_ofNat] at h3'
       rw [htagN] at h3'
-      omega
+      lia
     obtain ⟨ent, hent, htg⟩ : ∃ ent, x.st.nodes[h]? = some ent ∧
         (x.img.us.getD h 0#32).toNat % 256 = tagOf ent.node := by
       rcases hcase with ⟨-, hz0⟩ | hx
-      · omega
+      · lia
       · exact hx
     have hv : x.st.node? h = some ent.node := by
       unfold ConLecheX86.Model.Store.node?; rw [hent]; rfl
-    have hsm : ent.node.small = true := small_of_tag (by omega)
+    have hsm : ent.node.small = true := small_of_tag (by lia)
     xcut (Cut2.bin img g h ent.node)
     · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
         hinv, hv, hlt, ⟨?_, ?_⟩, hsm⟩
@@ -179,11 +179,11 @@ theorem r_node {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra :
         rw [hrdi, hhigh]; rfl
       · rw [← htg, ← htagN]
         simp [BitVec.toNat_setWidth]
-        omega
+        lia
     · first
         | exact hm
         | (simp only [cutCells2, StoreCells2]; xsep hm)
-    · exact room_lt (by omega)
+    · exact room_lt (by lia)
   ·
     rename_i hne h1 h2 h3
     have hne' : BitVec.setWidth 32 (BitVec.setWidth 8 (img.us.getD s.regs.rdi.toBitVec.toNat 0#32)) ≠ 0#32 := by
@@ -198,33 +198,33 @@ theorem r_node {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra :
       rw [← htagN]
       have h2' := h2
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_ofNat] at h2'
-      omega
+      lia
     have hnbin : ¬ (5 ≤ (x.img.us.getD h 0#32).toNat % 256 ∧ (x.img.us.getD h 0#32).toNat % 256 ≤ 7) := by
       have h3' := h3
       simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_sub, BitVec.toNat_ofNat] at h3'
       rw [htagN] at h3'
-      omega
+      lia
     obtain ⟨ent, hent, htg⟩ : ∃ ent, x.st.nodes[h]? = some ent ∧
         (x.img.us.getD h 0#32).toNat % 256 = tagOf ent.node := by
       rcases hcase with ⟨-, hz0⟩ | hx
-      · omega
+      · lia
       · exact hx
     have hv : x.st.node? h = some ent.node := by
       unfold ConLecheX86.Model.Store.node?; rw [hent]; rfl
-    have htle : tagOf ent.node ≤ 11 := by omega
+    have htle : tagOf ent.node ≤ 11 := by lia
     obtain ⟨n, hn⟩ := expr_of_tag htle
-    have hns : ent.node.small = false := not_small_of_tag (by omega)
+    have hns : ent.node.small = false := not_small_of_tag (by lia)
     have hu6 : 6 ≤ ent.node.units := by
       rw [hn] at hns ⊢; exact units_ge_six_e hns
     have hspan : h + ent.node.units ≤ x.P := Tiles2.le (Tiles2.at_node htiles hlt hent)
-    have hPc : x.P ≤ x.st.cap := by omega
-    have hj4 : s.regs.rdi.toBitVec.toNat + 4 < img.us.length := by rw [hrdi]; omega
-    have hj5 : s.regs.rdi.toBitVec.toNat + 5 < img.us.length := by rw [hrdi]; omega
+    have hPc : x.P ≤ x.st.cap := by lia
+    have hj4 : s.regs.rdi.toBitVec.toNat + 4 < img.us.length := by rw [hrdi]; lia
+    have hj5 : s.regs.rdi.toBitVec.toNat + 5 < img.us.length := by rw [hrdi]; lia
     have hh2 : 2 ≤ h := (hok.1.wf2.span h ent hent).1
-    have hhigh4 : img.us.getD (h + 4) 0#32 = x.img.us.getD (h + 4) 0#32 := hinv.arena.high _ (by omega)
-    have hhigh5 : img.us.getD (h + 5) 0#32 = x.img.us.getD (h + 5) 0#32 := hinv.arena.high _ (by omega)
+    have hhigh4 : img.us.getD (h + 4) 0#32 = x.img.us.getD (h + 4) 0#32 := hinv.arena.high _ (by lia)
+    have hhigh5 : img.us.getD (h + 5) 0#32 = x.img.us.getD (h + 5) 0#32 := hinv.arena.high _ (by lia)
     have hvar : genVar ent.node = true → 2 ≤ genOff ent.node := fun hg => by
-      rw [genOff_of_tag_expr htle hg]; omega
+      rw [genOff_of_tag_expr htle hg]; lia
     have hkind : (∃ n, ent.node = .e n) ∨ (∃ l, ent.node = .l l) := Or.inl ⟨n, hn⟩
     have hw4 := hK.t1 (hn ▸ hv) (hn ▸ hns) hrdi
     have hw5 := hK.t2 (hn ▸ hv) (hn ▸ hns) hrdi
@@ -235,13 +235,13 @@ theorem r_node {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra :
         have hc := c4
         simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_setWidth, hr9, hrdi, hhigh4] at hc
         have hb := (x.img.us.getD (h + 4) 0#32).isLt
-        omega
+        lia
       have hc5 : (x.img.us.getD (h + 5) 0#32).toNat < x.sb := by
         have hc := c5
         simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_setWidth, hr9, hrdi] at hc
         rw [hhigh5] at hc
         have hb := (x.img.us.getD (h + 5) 0#32).isLt
-        omega
+        lia
       have hlen' : (img.us).length = img.us.length := rfl
       have hf4 : HalfCutF x.sb (x.img.us.getD (h + 4) 0#32).toNat ((img.us).getD (h + 4) 0#32).toNat :=
         by rw [show (img.us).getD (h + 4) 0#32 = x.img.us.getD (h + 4) 0#32 from hhigh4]; exact halfF_keep hc4
@@ -256,31 +256,31 @@ theorem r_node {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra :
           rw [hrdi, hhigh]; rfl
         · rw [← htg, ← htagN]
           simp [BitVec.toNat_setWidth]
-          omega
+          lia
       · simp only [cutCells2, StoreCells2]
         (try rw [hrdi] at hm)
         first
           | exact hm
           | xsep hm
-      · exact room_lt (by omega)
+      · exact room_lt (by lia)
     ·
       rename_i c4 c5
       have hc4 : (x.img.us.getD (h + 4) 0#32).toNat < x.sb := by
         have hc := c4
         simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_setWidth, hr9, hrdi, hhigh4] at hc
         have hb := (x.img.us.getD (h + 4) 0#32).isLt
-        omega
+        lia
       have hc5 : x.sb ≤ (x.img.us.getD (h + 5) 0#32).toNat := by
         have hc := c5
         simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_setWidth, hr9, hrdi] at hc
         rw [hhigh5] at hc
         have hb := (x.img.us.getD (h + 5) 0#32).isLt
-        omega
+        lia
       have hlen' : (img.us.set (h + 5) 0#32).length = img.us.length := List.length_set
       have hf4 : HalfCutF x.sb (x.img.us.getD (h + 4) 0#32).toNat ((img.us.set (h + 5) 0#32).getD (h + 4) 0#32).toNat :=
-        by rw [show (img.us.set (h + 5) 0#32).getD (h + 4) 0#32 = x.img.us.getD (h + 4) 0#32 from (getD_set_ne32 (by omega)).trans hhigh4]; exact halfF_keep hc4
+        by rw [show (img.us.set (h + 5) 0#32).getD (h + 4) 0#32 = x.img.us.getD (h + 4) 0#32 from (getD_set_ne32 (by lia)).trans hhigh4]; exact halfF_keep hc4
       have hf5 : HalfCutF x.sb (x.img.us.getD (h + 5) 0#32).toNat ((img.us.set (h + 5) 0#32).getD (h + 5) 0#32).toNat :=
-        by rw [show (img.us.set (h + 5) 0#32).getD (h + 5) 0#32 = 0#32 from getD_set_self32 (by omega)]; exact halfF_zero hc5
+        by rw [show (img.us.set (h + 5) 0#32).getD (h + 5) 0#32 = 0#32 from getD_set_self32 (by lia)]; exact halfF_zero hc5
       have hinv' := ScanInv2.write_big (us' := img.us.set (h + 5) 0#32) hinv hok.1.wf2 hh2 hent hu6 hns hlen' (fun j _ h5 => getD_set_ne32 (Ne.symm h5))
         hf4 hf5 hkind hvar (nodeCut_expr hent hn hf4 hf5)
       xcut (Cut2.edisp { img with us := img.us.set (h + 5) 0#32 } g h ent.node)
@@ -290,32 +290,32 @@ theorem r_node {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra :
           rw [hrdi, hhigh]; rfl
         · rw [← htg, ← htagN]
           simp [BitVec.toNat_setWidth]
-          omega
+          lia
       · simp only [cutCells2, StoreCells2]
         (try rw [hrdi] at hm)
         first
           | exact hm
           | xsep hm
-      · exact room_lt (by omega)
+      · exact room_lt (by lia)
     ·
       rename_i c4 c5
       have hc4 : x.sb ≤ (x.img.us.getD (h + 4) 0#32).toNat := by
         have hc := c4
         simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_setWidth, hr9, hrdi, hhigh4] at hc
         have hb := (x.img.us.getD (h + 4) 0#32).isLt
-        omega
+        lia
       have hc5 : (x.img.us.getD (h + 5) 0#32).toNat < x.sb := by
         have hc := c5
         simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_setWidth, hr9, hrdi] at hc
-        rw [getD_set_ne32 (by omega)] at hc
+        rw [getD_set_ne32 (by lia)] at hc
         rw [hhigh5] at hc
         have hb := (x.img.us.getD (h + 5) 0#32).isLt
-        omega
+        lia
       have hlen' : (img.us.set (h + 4) 0#32).length = img.us.length := List.length_set
       have hf4 : HalfCutF x.sb (x.img.us.getD (h + 4) 0#32).toNat ((img.us.set (h + 4) 0#32).getD (h + 4) 0#32).toNat :=
-        by rw [show (img.us.set (h + 4) 0#32).getD (h + 4) 0#32 = 0#32 from getD_set_self32 (by omega)]; exact halfF_zero hc4
+        by rw [show (img.us.set (h + 4) 0#32).getD (h + 4) 0#32 = 0#32 from getD_set_self32 (by lia)]; exact halfF_zero hc4
       have hf5 : HalfCutF x.sb (x.img.us.getD (h + 5) 0#32).toNat ((img.us.set (h + 4) 0#32).getD (h + 5) 0#32).toNat :=
-        by rw [show (img.us.set (h + 4) 0#32).getD (h + 5) 0#32 = x.img.us.getD (h + 5) 0#32 from (getD_set_ne32 (by omega)).trans hhigh5]; exact halfF_keep hc5
+        by rw [show (img.us.set (h + 4) 0#32).getD (h + 5) 0#32 = x.img.us.getD (h + 5) 0#32 from (getD_set_ne32 (by lia)).trans hhigh5]; exact halfF_keep hc5
       have hinv' := ScanInv2.write_big (us' := img.us.set (h + 4) 0#32) hinv hok.1.wf2 hh2 hent hu6 hns hlen' (fun j h4 _ => getD_set_ne32 (Ne.symm h4))
         hf4 hf5 hkind hvar (nodeCut_expr hent hn hf4 hf5)
       xcut (Cut2.edisp { img with us := img.us.set (h + 4) 0#32 } g h ent.node)
@@ -325,32 +325,32 @@ theorem r_node {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra :
           rw [hrdi, hhigh]; rfl
         · rw [← htg, ← htagN]
           simp [BitVec.toNat_setWidth]
-          omega
+          lia
       · simp only [cutCells2, StoreCells2]
         (try rw [hrdi] at hm)
         first
           | exact hm
           | xsep hm
-      · exact room_lt (by omega)
+      · exact room_lt (by lia)
     ·
       rename_i c4 c5
       have hc4 : x.sb ≤ (x.img.us.getD (h + 4) 0#32).toNat := by
         have hc := c4
         simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_setWidth, hr9, hrdi, hhigh4] at hc
         have hb := (x.img.us.getD (h + 4) 0#32).isLt
-        omega
+        lia
       have hc5 : x.sb ≤ (x.img.us.getD (h + 5) 0#32).toNat := by
         have hc := c5
         simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_setWidth, hr9, hrdi] at hc
-        rw [getD_set_ne32 (by omega)] at hc
+        rw [getD_set_ne32 (by lia)] at hc
         rw [hhigh5] at hc
         have hb := (x.img.us.getD (h + 5) 0#32).isLt
-        omega
+        lia
       have hlen' : ((img.us.set (h + 4) 0#32).set (h + 5) 0#32).length = img.us.length := by simp only [List.length_set]
       have hf4 : HalfCutF x.sb (x.img.us.getD (h + 4) 0#32).toNat (((img.us.set (h + 4) 0#32).set (h + 5) 0#32).getD (h + 4) 0#32).toNat :=
-        by rw [show ((img.us.set (h + 4) 0#32).set (h + 5) 0#32).getD (h + 4) 0#32 = 0#32 from (getD_set_ne32 (by omega)).trans (getD_set_self32 (by omega))]; exact halfF_zero hc4
+        by rw [show ((img.us.set (h + 4) 0#32).set (h + 5) 0#32).getD (h + 4) 0#32 = 0#32 from (getD_set_ne32 (by lia)).trans (getD_set_self32 (by lia))]; exact halfF_zero hc4
       have hf5 : HalfCutF x.sb (x.img.us.getD (h + 5) 0#32).toNat (((img.us.set (h + 4) 0#32).set (h + 5) 0#32).getD (h + 5) 0#32).toNat :=
-        by rw [show ((img.us.set (h + 4) 0#32).set (h + 5) 0#32).getD (h + 5) 0#32 = 0#32 from getD_set_self32 (by simp only [List.length_set]; omega)]; exact halfF_zero hc5
+        by rw [show ((img.us.set (h + 4) 0#32).set (h + 5) 0#32).getD (h + 5) 0#32 = 0#32 from getD_set_self32 (by simp only [List.length_set]; lia)]; exact halfF_zero hc5
       have hinv' := ScanInv2.write_big (us' := (img.us.set (h + 4) 0#32).set (h + 5) 0#32) hinv hok.1.wf2 hh2 hent hu6 hns hlen' (fun j h4 h5 => (getD_set_ne32 (Ne.symm h5)).trans (getD_set_ne32 (Ne.symm h4)))
         hf4 hf5 hkind hvar (nodeCut_expr hent hn hf4 hf5)
       xcut (Cut2.edisp { img with us := (img.us.set (h + 4) 0#32).set (h + 5) 0#32 } g h ent.node)
@@ -360,12 +360,12 @@ theorem r_node {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra :
           rw [hrdi, hhigh]; rfl
         · rw [← htg, ← htagN]
           simp [BitVec.toNat_setWidth]
-          omega
+          lia
       · simp only [cutCells2, StoreCells2]
         (try rw [hrdi] at hm)
         first
           | exact hm
           | xsep hm
-      · exact room_lt (by omega)
+      · exact room_lt (by lia)
 
 end ConLecheX86.F2.Flush.Rehash

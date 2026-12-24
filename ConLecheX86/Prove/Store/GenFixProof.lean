@@ -20,7 +20,7 @@ theorem tag8 {w : BitVec 64} {n : Nat} (h : fld w 0 8 = n) :
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
   simp only [fld, Nat.pow_zero, Nat.div_one] at h
-  omega
+  lia
 
 /-- The hash word the entry block computes, for the registers of `FixRegs`. -/
 theorem h64_ok {v : Node} {rdi rsi rdx : BitVec 64} (hvar : genVar v = false) (htag : fld rdi 0 8 = tagOf v)
@@ -38,7 +38,7 @@ theorem low_eq {S : BitVec 64} {v : Node} (h : BitVec.setWidth 32 S = BitVec.set
   have e := congrArg BitVec.toNat h
   have := hash32_lt v
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at e
-  omega
+  lia
 
 omit [XHost] in
 theorem low_ne {S : BitVec 64} {v : Node}
@@ -49,7 +49,7 @@ theorem low_ne {S : BitVec 64} {v : Node}
     apply BitVec.eq_of_toNat_eq
     have := hash32_lt v
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [e] at h
   simp at h
 
@@ -79,7 +79,7 @@ omit [XHost] in
 theorem ofNat_shl32 (x : Nat) : BitVec.ofNat 64 x <<< 32 = BitVec.ofNat 64 (x * 2 ^ 32) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_shiftLeft, BitVec.toNat_ofNat, Nat.shiftLeft_eq]
-  omega
+  lia
 
 omit [XHost] in
 /-- The slot word the miss path writes: `top << 32 | hash32`. -/
@@ -88,8 +88,8 @@ theorem slot_or {v : Node} {h : Nat} (hh : h < 2 ^ 32) :
   have h1 := hash32_lt v
   rw [ofNat_shl32, BitVec.or_comm]
   apply BitVec.eq_of_toNat_eq
-  rw [toNat_or_high (by rw [BitVec.toNat_ofNat]; omega) hh, slotWord_toNat hh, BitVec.toNat_ofNat,
-    Nat.mod_eq_of_lt (by omega)]
+  rw [toNat_or_high (by rw [BitVec.toNat_ofNat]; lia) hh, slotWord_toNat hh, BitVec.toNat_ofNat,
+    Nat.mod_eq_of_lt (by lia)]
 
 omit [XHost] in
 theorem freshW_cases {v : Node} (hf : genFixed v = true) {w : Nat} (hw : w ∈ freshW v) :

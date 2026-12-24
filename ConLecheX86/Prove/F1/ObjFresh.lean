@@ -83,30 +83,30 @@ theorem listFresh_rule (W : List (BitVec 64)) (lb rb : BitVec 64) (o0 n : Nat) (
 /-! ## Windows -/
 
 theorem WinIn.mono {a n t0 t1 u0 u1 : Nat} (h : WinIn a n t0 t1) (h0 : u0 ≤ t0) (h1 : t1 ≤ u1) :
-    WinIn a n u0 u1 := fun j hj => by have := h j hj; omega
+    WinIn a n u0 u1 := fun j hj => by have := h j hj; lia
 
 /-- Windows in two ranges that share no index are apart. -/
 theorem WinApart.of_sep {a n a' n' t0 t1 u0 u1 : Nat} (h : WinIn a n t0 t1) (h' : WinIn a' n' u0 u1)
     (hs : t1 ≤ u0 ∨ u1 ≤ t0) : WinApart a n a' n' := fun j hj hj' => by
-  have := h j hj; have := h' j hj'; omega
+  have := h j hj; have := h' j hj'; lia
 
 /-- The window `[o, o + n)` lies in `[t0, t1)` when `t0 ≤ o` and `o + n ≤ t1`. -/
 theorem winIn_of {o n t0 t1 : Nat} (h0 : t0 ≤ o) (h1 : o + n ≤ t1) : WinIn o n t0 t1 := fun j hj => by
-  unfold IndWin at hj; omega
+  unfold IndWin at hj; lia
 
 /-- The pointer `b + 8 o` names the word `o`. -/
 theorem wOff_eq {W : List (BitVec 64)} {b : BitVec 64} {q o : Nat}
     (hq : W.getD q 0#64 = b + BitVec.ofNat 64 (8 * o)) (ho : 8 * o < 2 ^ 64) : wOff W b q = o := by
   unfold wOff
   rw [hq, BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat, Nat.mod_eq_of_lt ho]
-  omega
+  lia
 
 /-- A `ListIn` pointer of an area that does not wrap names its offset. -/
 theorem wOff_of_listIn {W : List (BitVec 64)} {q : Nat} {A : Area} {w o : Nat} {cnt : BitVec 64}
     (hA : A.OK) (hl : ListIn A.b A.n w (W.getD q 0#64) cnt o) : wOff W A.b q = o := by
   obtain ⟨hp, hb⟩ := hl
   obtain ⟨hn, hw⟩ := hA
-  exact wOff_eq hp (by omega)
+  exact wOff_eq hp (by lia)
 
 /-! ## Moving the tops and keeping the words -/
 
@@ -132,7 +132,7 @@ theorem FreshBlk.congr {k : Nat} {W W' : List (BitVec 64)} {lb rb : BitVec 64} {
     (hw : ∀ j, j < blockWords k → W'.getD (o + j) 0#64 = W.getD (o + j) 0#64)
     (h : FreshBlk k W lb rb o t0 t1) : FreshBlk k W' lb rb o t0 t1 := by
   have ho : ∀ f ∈ natFields k, wOff W' lb (o + f) = wOff W lb (o + f) := fun f hf => by
-    unfold wOff; rw [hw f (by have := natFields_lt hf; omega)]
+    unfold wOff; rw [hw f (by have := natFields_lt hf; lia)]
   have hn : ∀ f ∈ natFields k, wn W' (o + f + 1) = wn W (o + f + 1) := fun f hf => by
     unfold wn; rw [Nat.add_assoc, hw (f + 1) (natFields_lt hf)]
   refine ⟨fun f hf => ?_, fun f hf f' hf' hne => ?_, fun hk => ?_⟩
@@ -181,11 +181,11 @@ theorem ListFresh.snoc {k : Nat} {W W' : List (BitVec 64)} {lb rb : BitVec 64} {
     ListFresh k W' lb rb o0 (n + 1) t0 t2 := by
   have hold : ∀ i, i < n → FreshBlk k W' lb rb (o0 + blockWords k * i) t0 t1 := fun i hi =>
     FreshBlk.congr (fun j hj => by
-      have e : o0 + blockWords k * i + j = o0 + (blockWords k * i + j) := by omega
+      have e : o0 + blockWords k * i + j = o0 + (blockWords k * i + j) := by lia
       rw [e, hw _ (by
         have : blockWords k * i + blockWords k ≤ blockWords k * n := by
           rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left _ hi
-        omega)]) (h.1 i hi)
+        lia)]) (h.1 i hi)
   have hold2 : ∀ i i', i < n → i' < n → i ≠ i' → ∀ f ∈ natFields k, ∀ f' ∈ natFields k,
       WinApart (wOff W' lb (o0 + blockWords k * i + f)) (wn W' (o0 + blockWords k * i + f + 1))
         (wOff W' lb (o0 + blockWords k * i' + f')) (wn W' (o0 + blockWords k * i' + f' + 1)) := by
@@ -193,32 +193,32 @@ theorem ListFresh.snoc {k : Nat} {W W' : List (BitVec 64)} {lb rb : BitVec 64} {
     have := ListFresh.apart (W := W) h hi hi' hf hf' (Or.inl hne)
     have e1 : wOff W' lb (o0 + blockWords k * i + f) = wOff W lb (o0 + blockWords k * i + f) := by
       unfold wOff
-      rw [show o0 + blockWords k * i + f = o0 + (blockWords k * i + f) by omega, hw _ (by
+      rw [show o0 + blockWords k * i + f = o0 + (blockWords k * i + f) by lia, hw _ (by
         have := natFields_lt hf
         have : blockWords k * i + blockWords k ≤ blockWords k * n := by
           rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left _ hi
-        omega)]
+        lia)]
     have e2 : wn W' (o0 + blockWords k * i + f + 1) = wn W (o0 + blockWords k * i + f + 1) := by
       unfold wn
-      rw [show o0 + blockWords k * i + f + 1 = o0 + (blockWords k * i + f + 1) by omega, hw _ (by
+      rw [show o0 + blockWords k * i + f + 1 = o0 + (blockWords k * i + f + 1) by lia, hw _ (by
         have := natFields_lt hf
         have : blockWords k * i + blockWords k ≤ blockWords k * n := by
           rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left _ hi
-        omega)]
+        lia)]
     have e3 : wOff W' lb (o0 + blockWords k * i' + f') = wOff W lb (o0 + blockWords k * i' + f') := by
       unfold wOff
-      rw [show o0 + blockWords k * i' + f' = o0 + (blockWords k * i' + f') by omega, hw _ (by
+      rw [show o0 + blockWords k * i' + f' = o0 + (blockWords k * i' + f') by lia, hw _ (by
         have := natFields_lt hf'
         have : blockWords k * i' + blockWords k ≤ blockWords k * n := by
           rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left _ hi'
-        omega)]
+        lia)]
     have e4 : wn W' (o0 + blockWords k * i' + f' + 1) = wn W (o0 + blockWords k * i' + f' + 1) := by
       unfold wn
-      rw [show o0 + blockWords k * i' + f' + 1 = o0 + (blockWords k * i' + f' + 1) by omega, hw _ (by
+      rw [show o0 + blockWords k * i' + f' + 1 = o0 + (blockWords k * i' + f' + 1) by lia, hw _ (by
         have := natFields_lt hf'
         have : blockWords k * i' + blockWords k ≤ blockWords k * n := by
           rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left _ hi'
-        omega)]
+        lia)]
     rw [e1, e2, e3, e4]; exact this
   have hold3 : k = 3 → ∀ i i', i < n → i' < n → i ≠ i' →
       WinApart (wOff W' rb (o0 + blockWords k * i + 12)) (4 * wn W' (o0 + blockWords k * i + 13))
@@ -227,40 +227,40 @@ theorem ListFresh.snoc {k : Nat} {W W' : List (BitVec 64)} {lb rb : BitVec 64} {
     have hlt : ∀ i, i < n → ∀ j, j < blockWords k → blockWords k * i + j < blockWords k * n := fun i hi j hj => by
       have : blockWords k * i + blockWords k ≤ blockWords k * n := by
         rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left _ hi
-      omega
+      lia
     have h13 : 13 < blockWords k := hk ▸ rec_lt
     have g : ∀ i, i < n → ∀ j, j < blockWords k →
         W'.getD (o0 + blockWords k * i + j) 0#64 = W.getD (o0 + blockWords k * i + j) 0#64 := fun i hi j hj => by
-      rw [show o0 + blockWords k * i + j = o0 + (blockWords k * i + j) by omega, hw _ (hlt i hi j hj)]
+      rw [show o0 + blockWords k * i + j = o0 + (blockWords k * i + j) by lia, hw _ (hlt i hi j hj)]
     have := h.2.2 hk i i' hi hi' hne
     unfold wOff wn
-    rw [g i hi 12 (by omega), g i hi 13 h13, g i' hi' 12 (by omega), g i' hi' 13 h13]
+    rw [g i hi 12 (by lia), g i hi 13 h13, g i' hi' 12 (by lia), g i' hi' 13 h13]
     exact this
   refine ⟨fun i hi => ?_, fun i i' hi hi' hne f hf f' hf' => ?_, fun hk i i' hi hi' hne => ?_⟩
   · by_cases hin : i < n
     · exact (hold i hin).mono (Nat.le_refl _) hl' (Nat.le_refl _) hr'
-    · have : i = n := by omega
+    · have : i = n := by lia
       subst this
       exact hb.mono hl (Nat.le_refl _) hr (Nat.le_refl _)
   · by_cases hin : i < n
     · by_cases hin' : i' < n
       · exact hold2 i i' hin hin' hne f hf f' hf'
-      · have : i' = n := by omega
+      · have : i' = n := by lia
         subst this
         exact WinApart.of_sep ((hold i hin).1 f hf) (hb.1 f' hf') (Or.inl (Nat.le_refl _))
-    · have : i = n := by omega
+    · have : i = n := by lia
       subst this
-      have hin' : i' < i := by omega
+      have hin' : i' < i := by lia
       exact WinApart.of_sep (hb.1 f hf) ((hold i' hin').1 f' hf') (Or.inr (Nat.le_refl _))
   · by_cases hin : i < n
     · by_cases hin' : i' < n
       · exact hold3 hk i i' hin hin' hne
-      · have : i' = n := by omega
+      · have : i' = n := by lia
         subst this
         exact WinApart.of_sep ((hold i hin).2.2 hk) (hb.2.2 hk) (Or.inl (Nat.le_refl _))
-    · have : i = n := by omega
+    · have : i = n := by lia
       subst this
-      have hin' : i' < i := by omega
+      have hin' : i' < i := by lia
       exact WinApart.of_sep (hb.2.2 hk) ((hold i' hin').2.2 hk) (Or.inr (Nat.le_refl _))
 
 /-- A list's freshness reads only its blocks' words. -/
@@ -270,26 +270,26 @@ theorem ListFresh.congr {k : Nat} {W W' : List (BitVec 64)} {lb rb : BitVec 64} 
   have hlt : ∀ i, i < n → ∀ j, j < blockWords k → blockWords k * i + j < blockWords k * n := fun i hi j hj => by
     have : blockWords k * i + blockWords k ≤ blockWords k * n := by
       rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left _ hi
-    omega
+    lia
   have g : ∀ i, i < n → ∀ j, j < blockWords k →
       W'.getD (o0 + blockWords k * i + j) 0#64 = W.getD (o0 + blockWords k * i + j) 0#64 := fun i hi j hj => by
-    rw [show o0 + blockWords k * i + j = o0 + (blockWords k * i + j) by omega, hw _ (hlt i hi j hj)]
+    rw [show o0 + blockWords k * i + j = o0 + (blockWords k * i + j) by lia, hw _ (hlt i hi j hj)]
   refine ⟨fun i hi => FreshBlk.congr (g i hi) (h.1 i hi), fun i i' hi hi' hne f hf f' hf' => ?_,
     fun hk i i' hi hi' hne => ?_⟩
   · have := h.2.1 i i' hi hi' hne f hf f' hf'
     have l1 := natFields_lt hf
     have l2 := natFields_lt hf'
     unfold wOff wn at this ⊢
-    rw [g i hi f (by omega), show o0 + blockWords k * i + f + 1 = o0 + blockWords k * i + (f + 1) by omega,
-      g i hi (f + 1) l1, g i' hi' f' (by omega),
-      show o0 + blockWords k * i' + f' + 1 = o0 + blockWords k * i' + (f' + 1) by omega, g i' hi' (f' + 1) l2]
-    rw [show o0 + blockWords k * i + f + 1 = o0 + blockWords k * i + (f + 1) by omega,
-      show o0 + blockWords k * i' + f' + 1 = o0 + blockWords k * i' + (f' + 1) by omega] at this
+    rw [g i hi f (by lia), show o0 + blockWords k * i + f + 1 = o0 + blockWords k * i + (f + 1) by lia,
+      g i hi (f + 1) l1, g i' hi' f' (by lia),
+      show o0 + blockWords k * i' + f' + 1 = o0 + blockWords k * i' + (f' + 1) by lia, g i' hi' (f' + 1) l2]
+    rw [show o0 + blockWords k * i + f + 1 = o0 + blockWords k * i + (f + 1) by lia,
+      show o0 + blockWords k * i' + f' + 1 = o0 + blockWords k * i' + (f' + 1) by lia] at this
     exact this
   · have h13 : 13 < blockWords k := hk ▸ rec_lt
     have := h.2.2 hk i i' hi hi' hne
     unfold wOff wn at this ⊢
-    rw [g i hi 12 (by omega), g i hi 13 h13, g i' hi' 12 (by omega), g i' hi' 13 h13]
+    rw [g i hi 12 (by lia), g i hi 13 h13, g i' hi' 12 (by lia), g i' hi' 13 h13]
     exact this
 
 /-! ## The IND block: three lists -/
@@ -353,11 +353,11 @@ theorem indApart_of {W : List (BitVec 64)} {lb rb : BitVec 64} {ot oc or nt nc n
     · simpa [selK] using hR
   have SEPk : ∀ k k', (k = 1 ∨ k = 2 ∨ k = 3) → (k' = 1 ∨ k' = 2 ∨ k' = 3) → k ≠ k' →
       (selK k T1 C1 R1).l ≤ (selK k' T0 C0 R0).l ∨ (selK k' T1 C1 R1).l ≤ (selK k T0 C0 R0).l := by
-    rintro k k' (rfl | rfl | rfl) (rfl | rfl | rfl) hne <;> simp [selK] at hne ⊢ <;> omega
+    rintro k k' (rfl | rfl | rfl) (rfl | rfl | rfl) hne <;> simp [selK] at hne ⊢ <;> lia
   refine ⟨fun j h1 h2 => ?_, fun j h1 h2 => ?_, fun j h1 h2 => ?_, ?_, ?_⟩
-  · unfold IndWin at h1 h2; omega
-  · unfold IndWin at h1 h2; omega
-  · unfold IndWin at h1 h2; omega
+  · unfold IndWin at h1 h2; lia
+  · unfold IndWin at h1 h2; lia
+  · unfold IndWin at h1 h2; lia
   · intro s s' hs hs' hne
     have eo : ∀ s : IndField, s.off W lb ot oc or = wOff W lb (s.q ot oc or) := fun _ => rfl
     have el : ∀ s : IndField, s.len W ot oc or = wn W (s.q ot oc or + 1) := fun _ => rfl

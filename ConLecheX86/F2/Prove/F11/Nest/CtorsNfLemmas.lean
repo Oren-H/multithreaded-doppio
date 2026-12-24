@@ -68,7 +68,7 @@ theorem OutsCells_snoc (e : List NestFieldKind × Handle) :
         congr 1
         apply BitVec.eq_of_toNat_eq
         simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-        omega
+        lia
       rw [List.cons_append]
       show (∃∗ w0 : BitVec 64, ∃∗ kp : BitVec 64,
           ⌜(lo32 [w0, kp] 0).toNat = c ∧ (hi32 [w0, kp] 0).toNat = ks.length ∧ WrOK kp (4 * ks.length)⌝ ∗
@@ -103,11 +103,11 @@ theorem outs_entry (A kp : BitVec 64) (c n : BitVec 32) (ks : List NestFieldKind
   have e0 : w0.extractLsb' 0 32 = c := by
     apply BitVec.eq_of_toNat_eq
     simp only [w0, BitVec.extractLsb'_toNat, BitVec.toNat_ofNat, Nat.shiftRight_zero]
-    omega
+    lia
   have e1 : w0.extractLsb' 32 32 = n := by
     apply BitVec.eq_of_toNat_eq
     simp only [w0, BitVec.extractLsb'_toNat, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]
-    omega
+    lia
   rw [e0, e1] at hw
   show _ ⊢ ∃∗ w0 : BitVec 64, ∃∗ kp' : BitVec 64,
       ⌜(lo32 [w0, kp'] 0).toNat = closed ∧ (hi32 [w0, kp'] 0).toNat = ks.length ∧ WrOK kp' (4 * ks.length)⌝ ∗
@@ -119,12 +119,12 @@ theorem outs_entry (A kp : BitVec 64) (c n : BitVec 32) (ks : List NestFieldKind
     show (BitVec.setWidth 32 w0).toNat = closed
     rw [BitVec.toNat_setWidth, ← hc]
     simp only [w0, BitVec.toNat_ofNat]
-    omega
+    lia
   have hhi : (hi32 [w0, kp] 0).toNat = ks.length := by
     show (BitVec.setWidth 32 (w0 >>> 32)).toNat = ks.length
     rw [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, ← hn]
     simp only [w0, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]
-    omega
+    lia
   rw [CtorsCuts.pure_sep_of ⟨hlo, hhi, hwk⟩]
   show _ ⊢ ((A ↦₆₄ w0) ∗ ((A + 8#64) ↦₆₄ kp) ∗ emp) ∗ _ ∗ emp
   rw [hw]
@@ -206,10 +206,10 @@ theorem words32_memRegion' : ∀ (vs : List (BitVec 32)) (a : BitVec 64), 4 * vs
     rw [X86WP.Heap.pointsToWords32_nil, List.length_nil, Nat.mul_zero, memRegion_zero]
     exact SepProp.entails_refl _
   | v :: vs, a, h => by
-    rw [X86WP.Heap.pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by omega,
-      memRegion_split a 4 (4 * vs.length) (by simp only [List.length_cons] at h; omega)]
+    rw [X86WP.Heap.pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by lia,
+      memRegion_split a 4 (4 * vs.length) (by simp only [List.length_cons] at h; lia)]
     exact SepProp.sepConj_mono (pts32_memRegion' a v)
-      (words32_memRegion' vs (a + 4#64) (by simp only [List.length_cons] at h; omega))
+      (words32_memRegion' vs (a + 4#64) (by simp only [List.length_cons] at h; lia))
 
 omit [XHost] in
 theorem lends_words32' (A : BitVec 64) (vs : List (BitVec 32)) :
@@ -261,8 +261,8 @@ theorem roomBytes_of_words32RO (a : BitVec 64) (vs : List (BitVec 32)) (hw : 4 *
   | cons v vs ih =>
     simp only [List.length_cons] at hw
     rw [ConLecheX86.Prove.F9.pointsToWords32RO_cons, List.length_cons,
-      show 4 * (vs.length + 1) = 4 + 4 * vs.length by omega, roomBytes_split a 4 (4 * vs.length) (by omega)]
-    refine SepProp.sepConj_mono ?_ (ih (a + 4#64) (by omega))
+      show 4 * (vs.length + 1) = 4 + 4 * vs.length by lia, roomBytes_split a 4 (4 * vs.length) (by lia)]
+    refine SepProp.sepConj_mono ?_ (ih (a + 4#64) (by lia))
     have h := roomBytes_of_bytesRO a (unpack32 v) (by rw [unpack32_length]; decide)
     rw [unpack32_length, ← pointsTo32RO_eq_pointsToBytesRO] at h
     exact h
@@ -278,23 +278,23 @@ theorem span_close {rt0 a b r rt1 : BitVec 64} {kw nl : List (BitVec 32)} {nF : 
       RoomBytes r (rt1.toNat - r.toNat) ⊢
       RoomBytes rt0 (rt1.toNat - rt0.toNat) := by
   have hr8 : 4 * nF ≤ round8 (4 * nF) ∧ round8 (4 * nF) < 4 * nF + 8 := by
-    unfold round8; omega
+    unfold round8; lia
   have hrlt := r.isLt
   have ha' : (a + BitVec.ofNat 64 (4 * nF)).toNat = a.toNat + 4 * nF := by
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega : 4 * nF < 2 ^ 64),
-      Nat.mod_eq_of_lt (by omega)]
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia : 4 * nF < 2 ^ 64),
+      Nat.mod_eq_of_lt (by lia)]
   have hb' : (b + BitVec.ofNat 64 (4 * nF)).toNat = b.toNat + 4 * nF := by
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega : 4 * nF < 2 ^ 64),
-      Nat.mod_eq_of_lt (by omega)]
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia : 4 * nF < 2 ^ 64),
+      Nat.mod_eq_of_lt (by lia)]
   have hK : ConLecheX86.Prove.F9.pointsToWords32RO a kw ⊢
       RoomBytes a ((a + BitVec.ofNat 64 (4 * nF)).toNat - a.toNat) := by
-    rw [ha', show a.toNat + 4 * nF - a.toNat = 4 * kw.length by omega]
-    exact roomBytes_of_words32RO a kw (by omega)
+    rw [ha', show a.toNat + 4 * nF - a.toNat = 4 * kw.length by lia]
+    exact roomBytes_of_words32RO a kw (by lia)
   have hN : X86WP.Heap.pointsToWords32 b nl ⊢ RoomBytes b ((b + BitVec.ofNat 64 (4 * nF)).toNat - b.toNat) := by
-    rw [hb', show b.toNat + 4 * nF - b.toNat = 4 * nl.length by omega]
-    exact entails_trans (words32_memRegion' nl b (by omega)) (memRegion_entails_roomBytes _ _)
-  rw [show round8 (4 * nF) - 4 * nF = b.toNat - (a + BitVec.ofNat 64 (4 * nF)).toNat by omega,
-    show r.toNat - (b.toNat + 4 * nF) = r.toNat - (b + BitVec.ofNat 64 (4 * nF)).toNat by omega]
+    rw [hb', show b.toNat + 4 * nF - b.toNat = 4 * nl.length by lia]
+    exact entails_trans (words32_memRegion' nl b (by lia)) (memRegion_entails_roomBytes _ _)
+  rw [show round8 (4 * nF) - 4 * nF = b.toNat - (a + BitVec.ofNat 64 (4 * nF)).toNat by lia,
+    show r.toNat - (b.toNat + 4 * nF) = r.toNat - (b + BitVec.ofNat 64 (4 * nF)).toNat by lia]
   refine entails_trans (Q := RoomBytes rt0 (a.toNat - rt0.toNat) ∗
       RoomBytes a ((a + BitVec.ofNat 64 (4 * nF)).toNat - a.toNat) ∗
       RoomBytes (a + BitVec.ofNat 64 (4 * nF)) (b.toNat - (a + BitVec.ofNat 64 (4 * nF)).toNat) ∗
@@ -304,12 +304,12 @@ theorem span_close {rt0 a b r rt1 : BitVec 64} {kw nl : List (BitVec 32)} {nF : 
   · refine entails_trans (sepConj_mono_right (sepConj_mono hK (sepConj_mono_left hN))) ?_
     xent
   · refine entails_trans (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right
-      (roomSpan_join (by omega) hrt))))) ?_
+      (roomSpan_join (by lia) hrt))))) ?_
     refine entails_trans (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right
-      (roomSpan_join (by omega) (by omega))))) ?_
-    refine entails_trans (sepConj_mono_right (sepConj_mono_right (roomSpan_join (by omega) (by omega)))) ?_
-    refine entails_trans (sepConj_mono_right (roomSpan_join (by omega) (by omega))) ?_
-    exact roomSpan_join h1 (by omega)
+      (roomSpan_join (by lia) (by lia))))) ?_
+    refine entails_trans (sepConj_mono_right (sepConj_mono_right (roomSpan_join (by lia) (by lia)))) ?_
+    refine entails_trans (sepConj_mono_right (roomSpan_join (by lia) (by lia))) ?_
+    exact roomSpan_join h1 (by lia)
 
 omit [XHost] in
 /-- `SpanU` closed at the back edge (`span_close` on its three pieces). -/

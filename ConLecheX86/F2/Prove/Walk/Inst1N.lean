@@ -29,7 +29,7 @@ def inst1NC (V : Tables2) (dm dd : Nat) : Contract (Inst1M.Args V) :=
 theorem inst1NC_args_inst1C {V : Tables2} {dm dd : Nat} {x : Inst1M.Args V} {t : MachineData}
     (h : (inst1NC V dm dd).args x t) : (Inst1M.inst1C V dm dd).args x t := by
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14⟩ := h
-  exact ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, by omega, by omega, a13, a14⟩
+  exact ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, by lia, by lia, a13, a14⟩
 
 /-! ## The cut table -/
 

@@ -86,7 +86,7 @@ theorem pd_ret {k : Nat} {R : SepProp} {ra : Int64} {t st : MachineData}
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion t.regs.rsp.toBitVec 0 ∗ (emp ∗ R)) :
     descC.Outcome 0 k R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [descC, BitVec.sub_zero]
   exact SepProp.Satisfies.mono
     (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.entails_refl _)) hm
@@ -149,7 +149,7 @@ theorem r_entry {kc : Nat} (hk : XInfixAt code kc) (k : Nat) (R : SepProp) (ra :
 theorem piDesc_meets_code {kc : Nat} (hk : XInfixAt code kc) :
     descC.Meets 0 (Kraken.Labels.label! "pi_desc") := by
   intro x R ra t hcall hargs _hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hstk.ret (by decide)⟩ hmem

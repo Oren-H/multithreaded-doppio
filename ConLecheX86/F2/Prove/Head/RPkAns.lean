@@ -39,11 +39,11 @@ theorem cnt_sub {k : Nat} {w : BitVec 64} (h : w = BitVec.ofNat 64 k) (hk : k �
     (BitVec.ult w 1#64 = true ↔ k = 0) ∧ (k = 0 → w - 1#64 = -1#64) ∧ (k ≠ 0 → w - 1#64 = BitVec.ofNat 64 (k - 1)) := by
   subst h
   refine ⟨?_, ?_, ?_⟩
-  · simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq]; omega
+  · simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq]; lia
   · rintro rfl; rfl
   · intro h0
     apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 set_option maxHeartbeats 3200000 in
 /-- **`wm_run__enter`**: a closed term is the next head; any other is handed over with its arguments. -/
@@ -59,7 +59,7 @@ theorem enter_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Mach
   obtain ⟨hbx, h13, h12⟩ := hhd
   obtain ⟨-, h3, -, -, h32⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.App.live_facts hw.rep.1 hv
   obtain ⟨vv, hvv⟩ := Option.isSome_iff_exists.mp hv
-  have hbn : q.regs.rbx.toBitVec.toNat = g'.s.t := by rw [hbx, BitVec.toNat_ofNat]; omega
+  have hbn : q.regs.rbx.toBitVec.toNat = g'.s.t := by rw [hbx, BitVec.toNat_ofNat]; lia
   obtain rfl := hw.rbp
   simp only [Mem, ConLecheX86.F2.Prove.F7.Infer.Body.App.KCells_eq, HwC] at hm0
   rw [← h15] at hm0
@@ -103,9 +103,9 @@ theorem pk_ans_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Mac
   have hwc : g'.w.c = BitVec.ofNat 64 g'.s.c := (hhw.c (by simp)).elim id (fun e => absurd e.1 (by simp [Lab.looseC]))
   obtain ⟨hc1, hc2, hc3⟩ := cnt_sub hwc hc
   have hbx32 : BitVec.setWidth 32 q.regs.rbx.toBitVec = BitVec.ofNat 32 g'.s.t := by
-    rw [hbx]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+    rw [hbx]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
   have hax32 : BitVec.setWidth 32 q.regs.rax.toBitVec = BitVec.ofNat 32 v := by
-    apply BitVec.eq_of_toNat_eq; rw [hax, BitVec.toNat_ofNat]; omega
+    apply BitVec.eq_of_toNat_eq; rw [hax, BitVec.toNat_ofNat]; lia
   obtain rfl := hw.rbp
   simp only [Mem, HwC] at hm0
   xgoto hk hm0
@@ -132,7 +132,7 @@ theorem pk_ans_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Mac
           c := fun _ => .inr ⟨trivial, hc0, hc2 hc0⟩ } (noteAt_zero hnt)
       · unfold rPkAns; rw [ite_eq_right hne, ite_eq_left hc0]; rfl
       · show BitVec.setWidth 64 (BitVec.setWidth 32 q.regs.rax.toBitVec) = _
-        rw [hax32]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+        rw [hax32]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
     · simp only [Mem, HwC]; xsep hm'
   case h.hf.h.h.hf =>
     rename_i hz hb
@@ -146,7 +146,7 @@ theorem pk_ans_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Mac
     · simp only [Mem, HwC]; xsep hm'
     · unfold rPkAns; rw [ite_eq_right hne, ite_eq_right hc0]
     · show BitVec.setWidth 64 (BitVec.setWidth 32 q.regs.rax.toBitVec) = _
-      rw [hax32]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+      rw [hax32]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
 
 end
 

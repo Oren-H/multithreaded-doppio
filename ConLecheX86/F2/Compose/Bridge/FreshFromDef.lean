@@ -32,7 +32,7 @@ theorem cacheWords2_lt (v : Node) {w : Nat} (hw : w ∈ cacheWords2 v) : 2 * w +
   cases hs : v.small
   · rw [hs] at hw
     have h1 := ConLecheX86.Compose.Bridge.cacheWords_lt v hw
-    unfold Node.units; rw [hs]; simp only [Bool.false_eq_true, ite_false]; omega
+    unfold Node.units; rw [hs]; simp only [Bool.false_eq_true, ite_false]; lia
   · rw [hs] at hw; simp at hw
 
 /-- **One `internC2` keeps `FreshFrom`**, with the made node's cache words 0 (`Fresh02`) and the image grown. -/
@@ -44,8 +44,8 @@ theorem FreshFrom.intern {st0 st st' : Store} {img img' : StoreImg2} {v : Node} 
     intro g ent hg hn w hw
     have hsp := (hok.wf2.span g ent hg).2
     have hlt := cacheWords2_lt ent.node hw
-    have e0 := hgr.old (g + 2 * w) (by rw [hok.top]; simp only [Handle] at hsp ⊢; omega)
-    have e1 := hgr.old (g + 2 * w + 1) (by rw [hok.top]; simp only [Handle] at hsp ⊢; omega)
+    have e0 := hgr.old (g + 2 * w) (by rw [hok.top]; simp only [Handle] at hsp ⊢; lia)
+    have e1 := hgr.old (g + 2 * w + 1) (by rw [hok.top]; simp only [Handle] at hsp ⊢; lia)
     have hz := hf g ent hg hn w hw
     unfold u64At at hz ⊢
     rw [e0, e1]; exact hz

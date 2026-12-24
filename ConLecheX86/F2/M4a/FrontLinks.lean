@@ -28,7 +28,7 @@ theorem frontH_okF2_links (K : ColdI C) (indArm : List CInfoH → Nat → AM C U
   next o st1 hb =>
   have hcap2' : 2 ≤ cap := by
     rcases Nat.lt_or_ge cap 2 with hc | hc
-    · have h1 : cap = 1 := by omega
+    · have h1 : cap = 1 := by lia
       subst h1
       rw [ConLecheX86.Hand.Own.FrontF2.biInitTF2_empty2_one] at hb
       exact nomatch hb

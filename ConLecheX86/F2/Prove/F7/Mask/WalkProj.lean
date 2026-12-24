@@ -91,7 +91,7 @@ theorem live_ix {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : N
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hl
   obtain ⟨-, -, h2, h3, h4⟩ := ConLecheX86.F2.Prove.F5.HLB.live_facts2 hok hv
   have := Node.units_pos (.e v)
-  omega
+  lia
 
 omit [XHost] in
 theorem run_closed0 (h0 : g.σ.store.lbr r = 0) : maskClosed r L p w g.σ = .ok (.disp r [] L p w, g.σ) := by
@@ -129,7 +129,7 @@ theorem r_closed {k : Nat} (hk : XInfixAt code k) (x : KArgs (KView.withEnv W) W
         step_disp hS (run_closed0 hz)⟩
     · show m ⊨ MemF (KView.withEnv W) x R ra t g s.regs.rsp.toBitVec
       simp only [MemF]; rw [Spine.KCells_eq, ← hF.r15]; exact hm
-    · simp only [Cut.meas]; omega
+    · simp only [Cut.meas]; lia
   · rename_i hz
     rw [hbx] at hz
     have h0 : g.σ.store.lbr r ≠ 0 := fun h => by rw [(rng_iff hok hl).mpr h] at hz; exact absurd hz (by decide)
@@ -137,7 +137,7 @@ theorem r_closed {k : Nat} (hk : XInfixAt code k) (x : KArgs (KView.withEnv W) W
     · exact no_pre (frSame hF rfl rfl rfl rfl hF.df hF.kept) hA.toWalkS (step_ret hS (run_closed1 h0))
     · show m ⊨ MemF (KView.withEnv W) x R ra t g s.regs.rsp.toBitVec
       simp only [MemF]; rw [Spine.KCells_eq, ← hF.r15]; exact hm
-    · simp only [Cut.meas]; omega
+    · simp only [Cut.meas]; lia
 
 /-- **The law of the kept values of constants**, as `wm_run` has it. -/
 abbrev KvLaw (W : KView) : Prop := Head.Pj.KvLaw W
@@ -181,10 +181,10 @@ theorem r_value {k : Nat} (hk : XInfixAt code k) (hKv : KvLaw W) (x : KArgs (KVi
     · refine ⟨frSame hF rfl rfl rfl rfl hF.df hF.kept, argSame hA.toArgS rfl, ?_, hcl _ hcv, step_congr hS (run_value_some hcv)⟩
       rw [hA.rbx, BitVec.toNat_setWidth]
       have := (g.xi.img.us.getD (h + 7) 0#32).isLt
-      omega
+      lia
     · show m ⊨ MemF (KView.withEnv W) x R ra t g s.regs.rsp.toBitVec
       simp only [MemF]; rw [Spine.KCells_eq, ← hF.r15]; exact hm
-    · simp only [Cut.meas]; omega
+    · simp only [Cut.meas]; lia
   · rename_i hz
     rw [hA.rbx] at hz
     rw [hz, ite_eq_left (by rfl)] at hcv
@@ -192,7 +192,7 @@ theorem r_value {k : Nat} (hk : XInfixAt code k) (hKv : KvLaw W) (x : KArgs (KVi
     · exact ⟨frSame hF rfl rfl rfl rfl hF.df hF.kept, step_ret hS (run_value_none hcv)⟩
     · show m ⊨ MemF (KView.withEnv W) x R ra t g s.regs.rsp.toBitVec
       simp only [MemF]; rw [Spine.KCells_eq, ← hF.r15]; exact hm
-    · simp only [Cut.meas]; omega
+    · simp only [Cut.meas]; lia
 
 /-- **The law of the kept weak head normal forms at a projection**: the memo is the node's unit 5 (0: none), its answers are live. -/
 def T2Law (W : KView) : Prop :=
@@ -214,25 +214,25 @@ variable {A : BitVec 64} {ws : List (BitVec 64)} {P F : SepProp}
 
 theorem place_off (hlv : lv ≤ maskLevels) : (A + BitVec.ofNat 64 (8 * frameAt lv) + 248#64 - A).toNat = 8 * (frameAt lv + 31) := by
   have e : A + BitVec.ofNat 64 (8 * frameAt lv) + 248#64 - A = BitVec.ofNat 64 (8 * (frameAt lv + 31)) := by
-    rw [show 8 * (frameAt lv + 31) = 8 * frameAt lv + 248 by omega, ← BitVec.ofNat_add_ofNat]
+    rw [show 8 * (frameAt lv + 31) = 8 * frameAt lv + 248 by lia, ← BitVec.ofNat_add_ofNat]
     generalize BitVec.ofNat 64 (8 * frameAt lv) = a
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have : lv ≤ 7 := hlv
-  rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by unfold frameAt; omega)]
+  rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by unfold frameAt; lia)]
 
 /-- The place's word of the frame, read and written. -/
 theorem rd_place (h : P ⊢ (A ↦₆₄* ws) ∗ F) (hl : ws.length = 2048) (hlv : lv ≤ maskLevels) :
     X86WP.MemRd (SepProp.Satisfies P) (A + BitVec.ofNat 64 (8 * frameAt lv) + 248#64) .W64 (ws.getD (frameAt lv + 31) 0#64) := by
   have : lv ≤ 7 := hlv
-  have hr := X86WP.Heap.MemRd.of_words64_in_at (w := .W64) h (place_off hlv) (by simp only [Width.bytes]; omega) (by unfold frameAt; omega)
-  rw [show 8 * (frameAt lv + 31) / 8 = frameAt lv + 31 by omega, show 8 * (8 * (frameAt lv + 31) % 8) = 0 by omega, BitVec.ushiftRight_zero] at hr
+  have hr := X86WP.Heap.MemRd.of_words64_in_at (w := .W64) h (place_off hlv) (by simp only [Width.bytes]; lia) (by unfold frameAt; lia)
+  rw [show 8 * (frameAt lv + 31) / 8 = frameAt lv + 31 by lia, show 8 * (8 * (frameAt lv + 31) % 8) = 0 by lia, BitVec.ushiftRight_zero] at hr
   exact hr
 
 theorem wr_place {v : BitVec 64} (h : P ⊢ (A ↦₆₄* ws) ∗ F) (hl : ws.length = 2048) (hlv : lv ≤ maskLevels) :
     X86WP.MemWr (SepProp.Satisfies P) (A + BitVec.ofNat 64 (8 * frameAt lv) + 248#64) .W64 v (SepProp.Satisfies ((A ↦₆₄* ws.set (frameAt lv + 31) v) ∗ F)) := by
   have : lv ≤ 7 := hlv
-  have hr := X86WP.Heap.MemWr.of_words64_in_at (w := .W64) (v := v) h (place_off hlv) (by simp only [Width.bytes]; omega) (by unfold frameAt; omega)
-  rw [show 8 * (frameAt lv + 31) / 8 = frameAt lv + 31 by omega, show 8 * (frameAt lv + 31) % 8 = 0 by omega, putW_W64] at hr
+  have hr := X86WP.Heap.MemWr.of_words64_in_at (w := .W64) (v := v) h (place_off hlv) (by simp only [Width.bytes]; lia) (by unfold frameAt; lia)
+  rw [show 8 * (frameAt lv + 31) / 8 = frameAt lv + 31 by lia, show 8 * (frameAt lv + 31) % 8 = 0 by lia, putW_W64] at hr
   exact hr
 
 theorem getD_set_ne {k i : Nat} {v : BitVec 64} (h : i ≠ k) : (ws.set k v).getD i 0#64 = ws.getD i 0#64 := by
@@ -257,19 +257,19 @@ theorem argSet {v : BitVec 64} {p' : MF} (ha : ArgS x lv g w L p s) (hp : placeR
   have hw : ∀ i, i ≠ frameAt lv + 31 → (setP g lv v).ws.getD i 0#64 = g.ws.getD i 0#64 := fun i h => getD_set_ne h
   obtain ⟨hk1, hk2, hk3, hk4⟩ := ha.kept
   refine { area := ?_, nx := ha.nx, kept := ⟨by rw [List.length_set]; exact hl, ?_, ?_, ?_⟩, r13 := ha.r13, args := ⟨ha.args.1, fun i hi => ?_⟩, place := ?_ }
-  · exact { len := by rw [List.length_set]; exact hl, nx := by rw [hw 0 (by omega)]; exact ha.area.nx, row := by rw [hw 1 (by omega)]; exact ha.area.row,
-            steps := by rw [hw 2 (by omega)]; exact ha.area.steps, wait := by rw [hw 3 (by omega)]; exact ha.area.wait,
-            frame := by rw [hw 4 (by omega)]; exact ha.area.frame, lv := ha.area.lv }
-  · rw [hw 4 (by omega)]; exact hk2
+  · exact { len := by rw [List.length_set]; exact hl, nx := by rw [hw 0 (by lia)]; exact ha.area.nx, row := by rw [hw 1 (by lia)]; exact ha.area.row,
+            steps := by rw [hw 2 (by lia)]; exact ha.area.steps, wait := by rw [hw 3 (by lia)]; exact ha.area.wait,
+            frame := by rw [hw 4 (by lia)]; exact ha.area.frame, lv := ha.area.lv }
+  · rw [hw 4 (by lia)]; exact hk2
   · intro i h1 h2
     have := ha.nx
-    rw [hw i (by omega)]; exact hk3 i h1 h2
+    rw [hw i (by lia)]; exact hk3 i h1 h2
   · intro i h1
-    rw [hw i (by omega)]; exact hk4 i h1
+    rw [hw i (by lia)]; exact hk4 i h1
   · have h31 := ha.args.1
-    rw [hw _ (by omega)]
-    exact (ha.args.2 i hi).keep (LKeep.refl _) fun k h1 h2 => hw k (by omega)
-  · rw [show (setP g lv v).ws = g.ws.set (frameAt lv + 31) v from rfl, getD_set_eq (by omega)]; exact hp
+    rw [hw _ (by lia)]
+    exact (ha.args.2 i hi).keep (LKeep.refl _) fun k h1 h2 => hw k (by lia)
+  · rw [show (setP g lv v).ws = g.ws.set (frameAt lv + 31) v from rfl, getD_set_eq (by lia)]; exact hp
 
 omit [XHost] in
 theorem run_field_none {fe : EnvV} {u : Handle} (h0 : g.σ.t2.get? u = none) : maskFieldF2 fe u L p w g.σ = .ok (.ret false { w with wait := true }, g.σ) := by
@@ -295,7 +295,7 @@ theorem r_ask {k : Nat} (hk : XInfixAt code k) (hKt : T2Law W) (x : KArgs (KView
   rw [show (Node.e (NodeE.proj sn i e)).units = 8 from rfl] at hend
   obtain ⟨ht2, hcl⟩ := hKt hF.rep.2.2.2.2 hv
   have hB : RdOK s.regs.r15.toBitVec (4 * g.xi.img.us.length) := by rw [hF.r15]; exact (hF.acc.of_geom hF.geom).1.2.1
-  have hix : s.regs.rax.toBitVec.toNat + 5 < g.xi.img.us.length := by rw [hax]; omega
+  have hix : s.regs.rax.toBitVec.toNat + 5 < g.xi.img.us.length := by rw [hax]; lia
   have hbx := Spine.zext32 hax h32
   have hrd := hF.rd
   have hwr := hF.wr
@@ -313,7 +313,7 @@ theorem r_ask {k : Nat} (hk : XInfixAt code k) (hKt : T2Law W) (x : KArgs (KView
     · exact ⟨frSame hF rfl rfl rfl rfl hF.df hF.kept, step_ret hS (run_field_none ht2)⟩
     · show m ⊨ MemF (KView.withEnv W) x R ra t g s.regs.rsp.toBitVec
       simp only [MemF]; rw [Spine.KCells_eq, ← hF.r15, ← hF.rbp]; exact hm
-    · simp only [Cut.meas]; omega
+    · simp only [Cut.meas]; lia
   ·
     rename_i hz he
     rw [hax] at hz he
@@ -326,7 +326,7 @@ theorem r_ask {k : Nat} (hk : XInfixAt code k) (hKt : T2Law W) (x : KArgs (KView
         step_congr hS ((run_field_some ht2).trans (by simp only [↓reduceIte]))⟩
     · show m ⊨ MemF (KView.withEnv W) x R ra t g s.regs.rsp.toBitVec
       simp only [MemF]; rw [Spine.KCells_eq, ← hF.r15, ← hF.rbp]; exact hm
-    · simp only [Cut.meas]; omega
+    · simp only [Cut.meas]; lia
   rename_i hz he
   rw [hax] at hz he ⊢
   have hz' : (g.xi.img.us.getD (u + 5) 0#32).toNat ≠ 0 := by
@@ -339,14 +339,14 @@ theorem r_ask {k : Nat} (hk : XInfixAt code k) (hKt : T2Law W) (x : KArgs (KView
   rw [ite_eq_right hz'] at ht2
   have hS2 : StepIs x lv g w (maskClosed (g.xi.img.us.getD (u + 5) 0#32).toNat L p.next w) := step_congr hS ((run_field_some ht2).trans (by simp only [he', ↓reduceIte]))
   have hax' : (BitVec.setWidth 64 (g.xi.img.us.getD (u + 5) 0#32)).toNat = (g.xi.img.us.getD (u + 5) 0#32).toNat := by
-    rw [BitVec.toNat_setWidth]; have := (g.xi.img.us.getD (u + 5) 0#32).isLt; omega
+    rw [BitVec.toNat_setWidth]; have := (g.xi.img.us.getD (u + 5) 0#32).isLt; lia
   have hlive := hcl _ ht2
   have h7 : lv ≤ 7 := hA.area.lv
   have hr11 := hA.area.frame
   rw [← hF.rbp] at hr11
   rw [hr11]
-  have hok1 : RdOK (s.regs.rbp.toBitVec + BitVec.ofNat 64 (8 * frameAt lv) + 248#64) 8 := RdOK.within hrd (by rw [place_off h7]; unfold frameAt; omega)
-  have hok2 : WrOK (s.regs.rbp.toBitVec + BitVec.ofNat 64 (8 * frameAt lv) + 248#64) 8 := WrOK.within hwr (by rw [place_off h7]; unfold frameAt; omega)
+  have hok1 : RdOK (s.regs.rbp.toBitVec + BitVec.ofNat 64 (8 * frameAt lv) + 248#64) 8 := RdOK.within hrd (by rw [place_off h7]; unfold frameAt; lia)
+  have hok2 : WrOK (s.regs.rbp.toBitVec + BitVec.ofNat 64 (8 * frameAt lv) + 248#64) 8 := WrOK.within hwr (by rw [place_off h7]; unfold frameAt; lia)
   refine rd_intro (rd_place (F := ?_) (by xent) hlen h7) (fun hrdP => ?_)
   xstep 2
   ·
@@ -360,7 +360,7 @@ theorem r_ask {k : Nat} (hk : XInfixAt code k) (hKt : T2Law W) (x : KArgs (KView
     · exact ⟨frSame hF rfl rfl rfl rfl hF.df hF.kept, argSame hA rfl, hax', hlive, hS2⟩
     · show m ⊨ MemF (KView.withEnv W) x R ra t g s.regs.rsp.toBitVec
       simp only [MemF]; rw [Spine.KCells_eq, ← hF.r15, ← hF.rbp]; exact hm
-    · simp only [Cut.meas]; omega
+    · simp only [Cut.meas]; lia
   rename_i hz0
   have hp : p = .loop := by
     have h2 := hA.place
@@ -376,7 +376,7 @@ theorem r_ask {k : Nat} (hk : XInfixAt code k) (hKt : T2Law W) (x : KArgs (KView
   · exact ⟨frSet (frSame hF rfl rfl rfl rfl hF.df hF.kept), argSet (argSame hA rfl) rfl, hax', hlive, hS2⟩
   · show m ⊨ MemF (KView.withEnv W) x R ra t (setP g lv 32#64) s.regs.rsp.toBitVec
     simp only [MemF]; rw [Spine.KCells_eq, ← hF.r15, ← hF.rbp]; xsep hm
-  · simp only [Cut.meas]; omega
+  · simp only [Cut.meas]; lia
 
 section Steps
 omit [XHost]
@@ -453,8 +453,8 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (x : KArgs (KView.withEnv W) WA)
   have hB := hF.units
   have hbx := hA.rbx
   have hbx' := Spine.zext32 hbx h32
-  have hix : s.regs.rbx.toBitVec.toNat + 3 < g.xi.img.us.length := by rw [hbx]; omega
-  have hix0 : s.regs.rbx.toBitVec.toNat < g.xi.img.us.length := by omega
+  have hix : s.regs.rbx.toBitVec.toNat + 3 < g.xi.img.us.length := by rw [hbx]; lia
+  have hix0 : s.regs.rbx.toBitVec.toNat < g.xi.img.us.length := by lia
   have hza : (BitVec.setWidth 64 (g.xi.img.us.getD (s.regs.rbx.toBitVec.toNat + 3) 0#32)).toNat = e := by
     rw [hbx, hp3]; exact ConLecheX86.F2.Prove.F5.Spine.unit_zext h32E
   clear hp3
@@ -472,7 +472,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (x : KArgs (KView.withEnv W) WA)
     xcut (.ask g w h L p)
     · exact ⟨hF.same, hA.toArgS.regs, hbx', ⟨sn, i, e, hv⟩, hz, step_congr hS (run_proj0 hv hz)⟩
     · exact hback _ hm
-    · simp only [Cut.meas]; omega
+    · simp only [Cut.meas]; lia
   rename_i hz
   rw [hbx] at hz
   have h0 : g.σ.store.lbr h ≠ 0 := fun h' => by rw [(rng_iff hok hA.live).mpr h'] at hz; exact absurd hz (by decide)
@@ -490,7 +490,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (x : KArgs (KView.withEnv W) WA)
     xcut (.projn g w h L p sn i e e)
     · exact ⟨hF.same, hA.bare.regs, hv, hza, hle, hz, step_congr hS (run_proj1 hv h0 (struct_closed hz))⟩
     · exact hback _ hm
-    · simp only [Cut.meas]; omega
+    · simp only [Cut.meas]; lia
   rename_i hz
   rw [hza] at hz
   have he0 : g.σ.store.lbr e ≠ 0 := fun h' => by rw [(rng_iff hok hle).mpr h'] at hz; exact absurd hz (by decide)
@@ -502,7 +502,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (x : KArgs (KView.withEnv W) WA)
     · exact no_pre (hF.same) hA.toWalkS (step_ret hS (run_proj_no hv h0 (struct_other he0 hve
         (Infer.Body.App.tag1_not_bvar hok hve (by rw [← hza]; exact hz)))))
     · exact hback _ hm
-    · simp only [Cut.meas]; omega
+    · simp only [Cut.meas]; lia
   rename_i hz
   obtain ⟨n, rfl⟩ := Infer.Body.App.tag1_bvar hok hve (by rw [← hza]; exact hz)
   clear hz
@@ -515,12 +515,12 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (x : KArgs (KView.withEnv W) WA)
   have b1 : j < g.ws.length := by rw [hF.len]; exact h2.lt
   have hi3 : X.toNat + 3 < g.xi.img.us.length := by rw [hza]; exact hsa
   clear hw
-  have hlo := hV.lo hA.area.row.2.2 (by have hc : maskEnvCap = 1787 := rfl; omega) hF.lt32
+  have hlo := hV.lo hA.area.row.2.2 (by have hc : maskEnvCap = 1787 := rfl; lia) hF.lt32
   xstep 3
   obtain ⟨Y, hY⟩ : ∃ Y, Y = BitVec.setWidth 32 (g.ws.getD j 0#64) := ⟨_, rfl⟩
   rw [← hY] at hlo ⊢
   clear hY a1 b1 h2 hi3
-  have hY32 : (BitVec.setWidth 64 Y).toNat = Y.toNat := by rw [BitVec.toNat_setWidth]; have := Y.isLt; omega
+  have hY32 : (BitVec.setWidth 64 Y).toNat = Y.toNat := by rw [BitVec.toNat_setWidth]; have := Y.isLt; lia
   xstep 2
   ·
     rename_i hz
@@ -535,7 +535,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (x : KArgs (KView.withEnv W) WA)
     xcut (.no g w)
     · exact no_pre hF.same hA.toWalkS (step_ret hS (run_proj_no hv h0 (struct_hole he0 hve (by rw [hE, hh]))))
     · exact hback _ hm
-    · simp only [Cut.meas]; omega
+    · simp only [Cut.meas]; lia
   rename_i hz
   have hc : ∃ t' V' o', E[n] = .clo t' V' o' := by
     cases hEn : E[n] with
@@ -561,13 +561,13 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (x : KArgs (KView.withEnv W) WA)
     xcut (.no g w)
     · exact no_pre hF.same hA.toWalkS (step_ret hS (run_proj_no hv h0 hst))
     · exact hback _ hm
-    · simp only [Cut.meas]; omega
+    · simp only [Cut.meas]; lia
   · rename_i hz
     rw [hYt, rng_iff hok ht'] at hz
     rw [ite_eq_left hz] at hst
     xcut (.projn g w h L p sn i e t')
     · exact ⟨hF.same, hA.bare.regs, hv, hYt, ht', hz, step_congr hS (run_proj1 hv h0 hst)⟩
     · exact hback _ hm
-    · simp only [Cut.meas]; omega
+    · simp only [Cut.meas]; lia
 
 end ConLecheX86.F2.Prove.F7.Mask.Pj

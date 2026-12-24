@@ -101,12 +101,12 @@ theorem via_k {P K X F : SepProp} (h1 : P ⊢ K ∗ F) (h2 : K ⊢ X ∗ anyHeap
 /-- A zero-extended u32 read of a word's low half is the word's field `0, 32`. -/
 theorem zx_lo32' (w : BitVec 64) : (BitVec.setWidth 64 (BitVec.setWidth 32 w)).toNat =
     ConLecheX86.Prove.Store.fld w 0 32 := by
-  simp only [ConLecheX86.Prove.Store.fld, BitVec.toNat_setWidth, Nat.pow_zero, Nat.div_one]; omega
+  simp only [ConLecheX86.Prove.Store.fld, BitVec.toNat_setWidth, Nat.pow_zero, Nat.div_one]; lia
 
 /-- A zero-extended u32 read of a word's high half is the word's field `32, 32`. -/
 theorem zx_hi32' (w : BitVec 64) : (BitVec.setWidth 64 (BitVec.setWidth 32 (w >>> 32))).toNat =
     ConLecheX86.Prove.Store.fld w 32 32 := by
-  simp only [ConLecheX86.Prove.Store.fld, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]; omega
+  simp only [ConLecheX86.Prove.Store.fld, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]; lia
 
 theorem fld32_lt (w : BitVec 64) (o : Nat) : ConLecheX86.Prove.Store.fld w o 32 < 2 ^ 32 := by
   unfold ConLecheX86.Prove.Store.fld; exact Nat.mod_lt _ (by decide)
@@ -158,12 +158,12 @@ theorem area_u32 {e : EnvImg} {cb : BitVec 64} {ws : List (BitVec 64)} {lim f : 
     intro i hi
     rw [← hv i hi]
     unfold ConLecheX86.Prove.Env.u32At
-    rw [show 0 + (2 * (f + 1) + i) / 2 = f + 1 + i / 2 by omega, show (2 * (f + 1) + i) % 2 = i % 2 by omega]
+    rw [show 0 + (2 * (f + 1) + i) / 2 = f + 1 + i / 2 by lia, show (2 * (f + 1) + i) % 2 = i % 2 by lia]
   have hA : cb + BitVec.ofNat 64 (8 * (f + 1)) = cb + BitVec.ofNat 64 (4 * (2 * (f + 1))) := by
-    rw [show 4 * (2 * (f + 1)) = 8 * (f + 1) by omega]
+    rw [show 4 * (2 * (f + 1)) = 8 * (f + 1) by lia]
   rcases h with ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩
-  · subst h1 h2 h3; exact ⟨2 * (f + 1), Or.inl ⟨hA, by omega, hq⟩⟩
-  · subst h1 h2 h3; exact ⟨2 * (f + 1), Or.inr ⟨hA, by omega, hq⟩⟩
+  · subst h1 h2 h3; exact ⟨2 * (f + 1), Or.inl ⟨hA, by lia, hq⟩⟩
+  · subst h1 h2 h3; exact ⟨2 * (f + 1), Or.inr ⟨hA, by lia, hq⟩⟩
 
 theorem rec_facts {e : EnvImg} {r rb rla : BitVec 64} {ci : CInfoH} {i : Nat} {rl : RecRuleH}
     (h : RuleSlot e r rb ci i rl rla) :

@@ -25,7 +25,7 @@ theorem crbt_shape (p : BlockShape) :
       simp [EnvV.push, EnvV.pushOvl]
     · simp only [consBlockRecsBareTemp]
       rw [h2]
-      simp; omega
+      simp; lia
 
 /-- **L1: the view the tail returns is the view of `checkBlockRec`'s answer.** -/
 theorem tail_fe3 (p : BlockShape) (gs : List (CValH × TargetMajor × List Handle)) (fe : EnvV) (a b : Bool) :

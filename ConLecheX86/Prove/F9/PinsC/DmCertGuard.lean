@@ -64,12 +64,12 @@ def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4
 /-! ## The model -/
 
 theorem dcHyps_length (a : DCArgs) (hl : a.hy.length = 2) (hn : a.nh ≤ 2) : (dcHyps a).length = a.nh := by
-  simp only [dcHyps, List.length_map, List.length_take, hl] <;> omega
+  simp only [dcHyps, List.length_map, List.length_take, hl] <;> lia
 
 theorem dcHyps_getD (a : DCArgs) {i : Nat} (hi : i < (dcHyps a).length) :
     (dcHyps a).getD i 0 = (a.hy.getD i 0#32).toNat := by
-  have hi' : i < a.hy.length := by simp only [dcHyps, List.length_map, List.length_take] at hi; omega
-  have hi'' : i < a.nh := by simp only [dcHyps, List.length_map, List.length_take] at hi; omega
+  have hi' : i < a.hy.length := by simp only [dcHyps, List.length_map, List.length_take] at hi; lia
+  have hi'' : i < a.nh := by simp only [dcHyps, List.length_map, List.length_take] at hi; lia
   simp only [dcHyps, List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_take, hi'', ite_true,
     List.getElem?_eq_getElem hi', Option.map_some, Option.getD_some]
 

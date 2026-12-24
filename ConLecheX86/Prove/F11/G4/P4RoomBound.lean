@@ -70,9 +70,9 @@ theorem words64_region : ∀ (a : BitVec 64) (ws : List (BitVec 64)), 8 * ws.len
     (a ↦₆₄* ws) ⊢ memRegion a (8 * ws.length)
   | a, [], _ => by rw [pointsToWords64_nil, List.length_nil, Nat.mul_zero, memRegion_zero]; exact entails_refl _
   | a, w :: ws, hl => by
-    rw [pointsToWords64_cons, List.length_cons, show 8 * (ws.length + 1) = 8 + 8 * ws.length by omega,
-      memRegion_split a 8 _ (by simp only [List.length_cons] at hl; omega)]
-    exact sepConj_mono (pointsTo64_memRegion _ _) (words64_region _ ws (by simp only [List.length_cons] at hl; omega))
+    rw [pointsToWords64_cons, List.length_cons, show 8 * (ws.length + 1) = 8 + 8 * ws.length by lia,
+      memRegion_split a 8 _ (by simp only [List.length_cons] at hl; lia)]
+    exact sepConj_mono (pointsTo64_memRegion _ _) (words64_region _ ws (by simp only [List.length_cons] at hl; lia))
 
 /-- An owned list of 32-bit cells is owned bytes. -/
 theorem words32_region (a : BitVec 64) (vs : List (BitVec 32)) (h : 4 * vs.length ≤ 2 ^ 64) :
@@ -80,24 +80,24 @@ theorem words32_region (a : BitVec 64) (vs : List (BitVec 32)) (h : 4 * vs.lengt
   induction vs generalizing a with
   | nil => rw [Heap.pointsToWords32_nil, List.length_nil, Nat.mul_zero, memRegion_zero]; exact entails_refl _
   | cons v vs ih =>
-    rw [Heap.pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by omega,
-      memRegion_split a 4 _ (by simp at h; omega)]
-    refine sepConj_mono ?_ (ih _ (by simp at h; omega))
+    rw [Heap.pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by lia,
+      memRegion_split a 4 _ (by simp at h; lia)]
+    refine sepConj_mono ?_ (ih _ (by simp at h; lia))
     have := pointsToBytes_memRegion a (unpack32 v)
     rw [← pointsTo32_eq_pointsToBytes, unpack32_length] at this
     exact this
 
 theorem sub_toNat_of_le {x b : BitVec 64} (h : b.toNat ≤ x.toNat) : (x - b).toNat = x.toNat - b.toNat := by
   have := x.isLt; have := b.isLt
-  rw [BitVec.toNat_sub]; omega
+  rw [BitVec.toNat_sub]; lia
 
 theorem sub_toNat_of_lt {x b : BitVec 64} (h : x.toNat < b.toNat) : (x - b).toNat = x.toNat + 2 ^ 64 - b.toNat := by
   have := x.isLt; have := b.isLt
-  rw [BitVec.toNat_sub]; omega
+  rw [BitVec.toNat_sub]; lia
 
 theorem add_toNat_of_lt {a : BitVec 64} {n : Nat} (h : a.toNat + n < 2 ^ 64) :
     (a + BitVec.ofNat 64 n).toNat = a.toNat + n := by
-  rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega : n < 2 ^ 64), Nat.mod_eq_of_lt h]
+  rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia : n < 2 ^ 64), Nat.mod_eq_of_lt h]
 
 /-- **Without the bound, `ib_target_major_of`'s `out` owns every byte.** -/
 theorem out_owns {a : G4T.IbTargetMajorOf.Args} {v : TargetMajor} {s : MachineData} {rt rt' : BitVec 64}
@@ -108,7 +108,7 @@ theorem out_owns {a : G4T.IbTargetMajorOf.Args} {v : TargetMajor} {s : MachineDa
   have hl : tm.length = 8 := hTm.len
   by_cases hx : InRegion rt 64 x
   · refine Owns.left (Owns.ent ?_ (Owns.region hx))
-    have := words64_region rt tm (by omega)
+    have := words64_region rt tm (by lia)
     rwa [hl] at this
   · refine Owns.right ?_
     unfold G4T.IbTargetMajorOf.MajRest
@@ -117,10 +117,10 @@ theorem out_owns {a : G4T.IbTargetMajorOf.Args} {v : TargetMajor} {s : MachineDa
       subst he
       have := rt.isLt
       simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at hn hle
-      omega
+      lia
     · refine Owns.ex fun avs => Owns.ex fun c => Owns.pure fun ⟨_, _, _, hrc⟩ => ?_
       by_cases hx2 : InRegion (rt + 64#64) (4 * avs.length) x
-      · exact Owns.left (Owns.ent (words32_region _ _ (by have := c.isLt; omega)) (Owns.region hx2))
+      · exact Owns.left (Owns.ent (words32_region _ _ (by have := c.isLt; lia)) (Owns.region hx2))
       · refine Owns.right ?_
         unfold Nest.CtsOut
         refine Owns.ex fun cw => Owns.pure fun ⟨_, _, hsc, hcr⟩ => ?_
@@ -129,7 +129,7 @@ theorem out_owns {a : G4T.IbTargetMajorOf.Args} {v : TargetMajor} {s : MachineDa
         · exact Owns.left (Owns.region hx3)
         · refine Owns.right ?_
           by_cases hx4 : InRegion c (8 * (BitVec.ofNat 64 v.ctors.length :: cw).length) x
-          · exact Owns.left (Owns.ent (words64_region _ _ (by simp; have := rt'.isLt; omega)) (Owns.region hx4))
+          · exact Owns.left (Owns.ent (words64_region _ _ (by simp; have := rt'.isLt; lia)) (Owns.region hx4))
           · refine Owns.right (Owns.region ?_)
             have h1 := rt.isLt
             have h2 := rt'.isLt
@@ -139,24 +139,24 @@ theorem out_owns {a : G4T.IbTargetMajorOf.Args} {v : TargetMajor} {s : MachineDa
               rw [BitVec.toNat_add]; rfl
             simp only [List.length_cons] at hx4 hcr
             by_cases hw : rt.toNat + 64 < 2 ^ 64
-            · exfalso; omega
-            have hR' : (rt + 64#64).toNat = rt.toNat + 64 - 2 ^ 64 := by omega
+            · exfalso; lia
+            have hR' : (rt + 64#64).toNat = rt.toNat + 64 - 2 ^ 64 := by lia
             have hst : (rt + 64#64 + BitVec.ofNat 64 (4 * avs.length)).toNat = (rt + 64#64).toNat + 4 * avs.length :=
-              add_toNat_of_lt (by omega)
+              add_toNat_of_lt (by lia)
             have he : (c + BitVec.ofNat 64 (8 + 8 * cw.length)).toNat = c.toNat + (8 + 8 * cw.length) :=
-              add_toNat_of_lt (by omega)
+              add_toNat_of_lt (by lia)
             simp only [InRegion] at hx hx2 hx3 hx4 ⊢
             have hXN : x.toNat < rt.toNat := by
               by_cases hc : rt.toNat ≤ x.toNat
               · rw [sub_toNat_of_le hc] at hx
-                omega
-              · omega
+                lia
+              · lia
             rw [sub_toNat_of_lt hXN] at hx
-            rw [sub_toNat_of_le (by omega)] at hx2
+            rw [sub_toNat_of_le (by lia)] at hx2
             rw [hst] at hx3 hsc
-            rw [sub_toNat_of_le (by rw [hst]; omega), hst] at hx3
-            rw [sub_toNat_of_le (by omega)] at hx4
-            rw [sub_toNat_of_le (by rw [he]; omega), he]
-            omega
+            rw [sub_toNat_of_le (by rw [hst]; lia), hst] at hx3
+            rw [sub_toNat_of_le (by lia)] at hx4
+            rw [sub_toNat_of_le (by rw [he]; lia), he]
+            lia
 
 end ConLecheX86.Prove.F11.G4.P4

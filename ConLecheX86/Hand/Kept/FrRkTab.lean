@@ -34,17 +34,17 @@ theorem RkAt.rule_iff {k v : BitVec 64} {o : Option RkSlot} (h : RkAt k v o) {r 
   constructor
   · intro hk
     cases o with
-    | none => rw [show k = 0#64 from h] at hk; simp at hk; omega
+    | none => rw [show k = 0#64 from h] at hk; simp at hk; lia
     | some s =>
       cases s with
       | rule r' c' b nf na =>
         obtain ⟨-, h1, -, -, -, -, -, h2, -⟩ := h
         rw [h2] at hk
-        obtain ⟨rfl, rfl⟩ : r' = r ∧ c' = c := by omega
+        obtain ⟨rfl, rfl⟩ : r' = r ∧ c' = c := by lia
         exact ⟨b, nf, na, rfl⟩
       | short r' =>
         obtain ⟨-, h1, h2⟩ := h
-        rw [h2] at hk; omega
+        rw [h2] at hk; lia
   · rintro ⟨b, nf, na, rfl⟩
     exact h.2.2.2.2.2.2.2.1
 
@@ -54,12 +54,12 @@ theorem RkAt.short_iff {k v : BitVec 64} {o : Option RkSlot} (h : RkAt k v o) {r
   constructor
   · intro hk
     cases o with
-    | none => rw [show k = 0#64 from h] at hk; simp at hk; omega
+    | none => rw [show k = 0#64 from h] at hk; simp at hk; lia
     | some s =>
       cases s with
       | rule r' c' b nf na =>
         obtain ⟨-, h1, h3, -, -, -, -, h2, -⟩ := h
-        rw [h2] at hk; omega
+        rw [h2] at hk; lia
       | short r' =>
         rw [h.2.2] at hk; rw [hk]
   · rintro rfl
@@ -72,7 +72,7 @@ theorem RkAt.le {k v : BitVec 64} {r c b nf na : Nat} (h : RkAt k v (some (.rule
 theorem RkAt.value {k v : BitVec 64} {r c b nf na : Nat} (h : RkAt k v (some (.rule r c b nf na))) :
     v.toNat % 2 ^ 32 = b ∧ v.toNat / 2 ^ 32 % 2 ^ 16 = nf ∧ v.toNat / 2 ^ 48 = na := by
   obtain ⟨-, -, -, -, h1, h2, h3, -, h4⟩ := h
-  omega
+  lia
 
 /-- The map at the same places. -/
 theorem RkTab.congr {g g' : Nat → Option RkSlot} {ws : List (BitVec 64)} (h : RkTab g ws) (hg : ∀ p, p < PLACES → g' p = g p) : RkTab g' ws :=
@@ -88,18 +88,18 @@ theorem RkTab.put {g : Nat → Option RkSlot} {ws : List (BitVec 64)} (h : RkTab
     rw [PLACES_eq] at hp hq
     have hne : ∀ j, j ≠ 2 * p → j ≠ 2 * p + 1 → ((ws.set (2 * p) k).set (2 * p + 1) v).getD j 0#64 = ws.getD j 0#64 := fun j h1 h2 => by
       simp only [List.getD_eq_getElem?_getD]
-      rw [List.getElem?_set_ne (by omega), List.getElem?_set_ne (by omega)]
+      rw [List.getElem?_set_ne (by lia), List.getElem?_set_ne (by lia)]
     by_cases he : q = p
     · subst he
       have e1 : ((ws.set (2 * q) k).set (2 * q + 1) v).getD (2 * q) 0#64 = k := by
         simp only [List.getD_eq_getElem?_getD]
-        rw [List.getElem?_set_ne (by omega), List.getElem?_set_self (by omega)]; rfl
+        rw [List.getElem?_set_ne (by lia), List.getElem?_set_self (by lia)]; rfl
       have e2 : ((ws.set (2 * q) k).set (2 * q + 1) v).getD (2 * q + 1) 0#64 = v := by
         simp only [List.getD_eq_getElem?_getD]
-        rw [List.getElem?_set_self (by rw [List.length_set]; omega)]; rfl
+        rw [List.getElem?_set_self (by rw [List.length_set]; lia)]; rfl
       simp only [ite_true, e1, e2]; exact hs
     · simp only [he, ite_false]
-      rw [hne _ (by omega) (by omega), hne _ (by omega) (by omega)]
+      rw [hne _ (by lia) (by lia), hne _ (by lia) (by lia)]
       exact h.slot q (by rw [PLACES_eq]; exact hq)
 
 /-- **The empty table**: every word 0. -/

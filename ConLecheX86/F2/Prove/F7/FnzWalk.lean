@@ -66,30 +66,30 @@ theorem r_walk {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZero.
     ⟨q0, hdi, hr8, hks⟩, hsi, hdx, hvsh, hS14, hB15, hal, hlo1, harea, hlo, hφn, hφt,
     hpi, hvw, hnfa, hnso, hrep, hacc, hxi, hxacc, hvacc, hdecs⟩ := hpre
   have hb := t_of_s40 hsp
-  have ht40 : 40 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo1; omega
+  have ht40 : 40 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo1; lia
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 40 := by
     rw [hsp]; exact sub40_toNat ht40
   have hS : x.S = s.regs.r14.toBitVec := by rw [h14, hS14]
   have hB : x.B = s.regs.r15.toBitVec := by rw [h15, hB15]
   have h15' : s.regs.r15.toBitVec = t.regs.r15.toBitVec := by rw [h15]
-  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by omega
+  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by lia
   have harea8 : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have h := harea.below (n := 48) (by unfold cStackSlack at hlo1; omega)
+    have h := harea.below (n := 48) (by unfold cStackSlack at hlo1; lia)
     rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 8#64 by
-      rw [hb]; bv_omega] at h
+      rw [hb]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h
   have hneed0 : x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat := by
-    unfold cStackSlack at hlo1; omega
+    unfold cStackSlack at hlo1; lia
   have hneedM : x.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat := by
-    unfold cStackSlack at hlo1; omega
-  have hlo8 : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo1; omega
+    unfold cStackSlack at hlo1; lia
+  have hlo8 : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo1; lia
   obtain ⟨hsr, hsw⟩ : StackAt 40 t.regs.rsp.toBitVec :=
-    harea.guard (by unfold cStackSlack at hlo1; omega)
+    harea.guard (by unfold cStackSlack at hlo1; lia)
   rw [hb] at hsr hsw
   obtain ⟨base, ws, lim, o, Rest, hC, hbase, hcrec, hlimw, hEC, hwrB, hgeoB⟩ :=
     crec_where hrep.2.2.1.1 hacc.2.2.1 hxi.1 x.S
   have ho6 := hcrec.1
   have hrC : RdOK s.regs.rbx.toBitVec 32 := by
-    rw [hbx, hC]; exact (RdOK.of_wr hwrB).sub (8 * o) 32 (by omega)
+    rw [hbx, hC]; exact (RdOK.of_wr hwrB).sub (8 * o) 32 (by lia)
   have hCe : base + BitVec.ofNat 64 (8 * o) = s.regs.rbx.toBitVec := by rw [← hC, ← hbx]
   have hEnv : (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells x.S x.B x.x.env =
       (((s.regs.rbx.toBitVec ↦₆₄ ws.getD o 0#64) ∗
@@ -97,7 +97,7 @@ theorem r_walk {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZero.
         ((s.regs.rbx.toBitVec + 16#64) ↦₆₄ ws.getD (o + 2) 0#64) ∗
         ((s.regs.rbx.toBitVec + 24#64) ↦₆₄ ws.getD (o + 3) 0#64) ∗ CRest base ws o) ∗ Rest) := by
     rw [show (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells x.S x.B x.x.env = EnvCells x.S x.x.env from rfl, hEC,
-      crec_cells base ws o (by omega), hCe]
+      crec_cells base ws o (by lia), hCe]
   have hty : (BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD (o + 2) 0#64))).toNat = x.a.cvT.type :=
     FnzFrame.crec_type hcrec rfl
   have hnp : (BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD (o + 3) 0#64))).toNat = x.a.caps.nparams :=
@@ -105,13 +105,13 @@ theorem r_walk {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.FormerNeverZero.
   have hni : (BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD (o + 3) 0#64 >>> 32))).toNat =
       x.a.caps.nIdx := FnzFrame.crec_nidx hcrec rfl
   have hnp32 : x.a.caps.nparams < 2 ^ 32 := by
-    rw [← hnp, BitVec.toNat_setWidth, BitVec.toNat_setWidth]; omega
+    rw [← hnp, BitVec.toNat_setWidth, BitVec.toNat_setWidth]; lia
   have hni32 : x.a.caps.nIdx < 2 ^ 32 := by
-    rw [← hni, BitVec.toNat_setWidth, BitVec.toNat_setWidth]; omega
+    rw [← hni, BitVec.toNat_setWidth, BitVec.toNat_setWidth]; lia
   have hsum : (BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD (o + 3) 0#64 >>> 32)) +
       BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD (o + 3) 0#64))).toNat
       = x.a.caps.nparams + x.a.caps.nIdx := by
-    rw [BitVec.toNat_add, hnp, hni]; omega
+    rw [BitVec.toNat_add, hnp, hni]; lia
   obtain ⟨vt, hvt⟩ := Option.isSome_iff_exists.mp hvacc
   have hdecT : (x.σ.store.decodeE x.a.cvT.type).isSome :=
     ConLecheX86.Link.decodeE_isSome_of_view hrep.1.wf hvt

@@ -54,7 +54,7 @@ theorem ipo_ind_no {nP : Nat} {cv : CValH} {caps : IndCapsH} {rest : List CInfoH
     (@indParamsOk RState T.I nP (.indInfo cv caps :: rest)) σ = .ok (false, σ) := by
   rw [@indParamsOk.eq_2 RState T.I]
   rw [ConLecheX86.Prove.F7.RM.bind_ok hr]
-  have : decide (nP ≤ n) = false := decide_eq_false (by omega)
+  have : decide (nP ≤ n) = false := decide_eq_false (by lia)
   show (if decide (nP ≤ n) = true then @indParamsOk RState T.I nP rest else pure false : RM _) σ = _
   rw [this]; rfl
 

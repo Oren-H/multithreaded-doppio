@@ -19,7 +19,7 @@ section Frames
 
 variable {fe : EnvV} {st st' : Store} {A A' : Area} {E E' : Nat → Prop} {b bt mode : Nat}
 
-theorem placeLo_le_add {m n : Nat} (h : m ≤ n) (hn : 1 < n) : placeLo m ≤ n + 16 := by unfold placeLo; split <;> omega
+theorem placeLo_le_add {m n : Nat} (h : m ≤ n) (hn : 1 < n) : placeLo m ≤ n + 16 := by unfold placeLo; split <;> lia
 
 /-- The frames' words as before, the set not smaller. -/
 theorem FrE.keep (hr : FrR fe st A b mode) (h : FrE A E mode) (hw : ∀ o k, Area.recLo ≤ o → o % 16 = 0 → o < bt → k < 4 → A'.r o k = A.r o k)
@@ -28,21 +28,21 @@ theorem FrE.keep (hr : FrR fe st A b mode) (h : FrE A E mode) (hw : ∀ o k, Are
   | none h0 => exact .none h0
   | @frame b o S i x af sbf V h1 h2 _ _ _ _ _ _ _ _ h3 _ _ ih =>
     cases h with
-    | none h => omega
+    | none h => lia
     | frame _ g1 g2 =>
-      have hb' : o + 16 ≤ bt := by unfold placeLo at hb; rw [ite_eq_right (by omega)] at hb; exact hb
-      have e : ∀ k, k < 4 → A'.r o k = A.r o k := fun k hk => hw o k h2.lo h2.al (by omega) hk
-      have e0 : A'.fMode o = A.fMode o := e 0 (by omega)
+      have hb' : o + 16 ≤ bt := by unfold placeLo at hb; rw [ite_eq_right (by lia)] at hb; exact hb
+      have e : ∀ k, k < 4 → A'.r o k = A.r o k := fun k hk => hw o k h2.lo h2.al (by lia) hk
+      have e0 : A'.fMode o = A.fMode o := e 0 (by lia)
       refine .frame h1 (fun i hi hi' => hE i (g1 i ?_ ?_)) ?_
-      · unfold Area.fA at hi ⊢; rw [← e 2 (by omega)]; exact hi
-      · unfold Area.fSB at hi' ⊢; rw [← e 3 (by omega)]; exact hi'
+      · unfold Area.fA at hi ⊢; rw [← e 2 (by lia)]; exact hi
+      · unfold Area.fSB at hi' ⊢; rw [← e 3 (by lia)]; exact hi'
       · rw [e0]; exact ih g2 (Nat.le_trans (placeLo_le_add (Nat.le_of_lt h3) h1) hb')
 
 /-- The frame's words by name. -/
 theorem FrR.words (h : FrR fe st A b mode) (hm : 1 < mode) : ∃ V : List Expr, A.fA mode ≤ A.fSB mode ∧ A.fSB mode ≤ Area.nSlots ∧ b ≤ A.fA mode ∧
     ArgsR GdS (LvS fe) st A (A.fSB mode) (placeLo (A.fMode mode)) mode (A.fSB mode) (A.fA mode) V ∧ FrR fe st A (A.fSB mode) (A.fMode mode) := by
   cases h with
-  | none h => omega
+  | none h => lia
   | @frame _ _ S i x af sbf V _ _ _ _ h5 h6 h7 h8 h9 h10 _ _ h13 =>
     have e1 : A.fA mode = af := by unfold Area.fA; rw [h5, Area.ix_off]
     have e2 : A.fSB mode = sbf := by unfold Area.fSB; rw [h6, Area.ix_off]
@@ -66,17 +66,17 @@ theorem Sim.pop {O : Nat → Prop} {A₁ A₂ : Area} (h : Sim st E O A₁ A₂)
     | @frame b o S i x af sbf V h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 ih =>
       intro hle hf'
       cases hf' with
-      | none h => omega
+      | none h => lia
       | frame _ g1 g2 =>
-        refine .frame h1 (fun i hi hi' => ⟨g1 i hi hi', ?_⟩) (ih (by omega) g2)
+        refine .frame h1 (fun i hi hi' => ⟨g1 i hi hi', ?_⟩) (ih (by lia) g2)
         have e1 : A₁.fA o = af := by unfold Area.fA; rw [h5, Area.ix_off]
         have e2 : A₁.fSB o = sbf := by unfold Area.fSB; rw [h6, Area.ix_off]
         have hi : af ≤ i := by rw [← e1]; exact hi
         have hi' : i < sbf := by rw [← e2]; exact hi'
         obtain ⟨Y, hY⟩ := h10.at hi hi'
         exact ⟨_, _, Y, hY.monoHi hle⟩
-  refine ⟨E', O', ⟨⟨hwf1.hp, hwf1.rc, hml, by show mode ≤ _; have := hwf1.hi; omega, hma⟩, ⟨hwf2.hp, hwf2.rc, hml, by show mode ≤ _; have := hwf1.hi; omega, hma⟩, rfl,
-    fun ho hk => h.made ⟨ho.lo, by have : _ + 16 ≤ mode := ho.hi; omega, ho.al⟩ hk, fun {i} hi => ?_, fun {q} hq => ?_⟩, ?_, ?_⟩
+  refine ⟨E', O', ⟨⟨hwf1.hp, hwf1.rc, hml, by show mode ≤ _; have := hwf1.hi; lia, hma⟩, ⟨hwf2.hp, hwf2.rc, hml, by show mode ≤ _; have := hwf1.hi; lia, hma⟩, rfl,
+    fun ho hk => h.made ⟨ho.lo, by have : _ + 16 ≤ mode := ho.hi; lia, ho.al⟩ hk, fun {i} hi => ?_, fun {q} hq => ?_⟩, ?_, ?_⟩
   · obtain ⟨hi, lo, bt, X, hS⟩ := hi
     obtain ⟨g1, g2, g3⟩ := h.slot hi
     refine ⟨g1, g2, fun h0 => ⟨(g3 h0).1, (g3 h0).2, ?_⟩⟩
@@ -85,7 +85,7 @@ theorem Sim.pop {O : Nat → Prop} {A₁ A₂ : Area} (h : Sim st E O A₁ A₂)
     | rcd _ _ _ g4 g5 => exact ⟨g4, _, _, _, g5⟩
   · obtain ⟨hq, hqm, lo, bt, X, hR⟩ := hq
     obtain ⟨g1, g2, g3⟩ := h.place hq
-    refine ⟨⟨g1.lo, by show q + 16 ≤ mode; have := g1.al; omega, g1.al⟩, g2, fun j hj => ⟨g3 j hj, ?_⟩⟩
+    refine ⟨⟨g1.lo, by show q + 16 ≤ mode; have := g1.al; lia, g1.al⟩, g2, fun j hj => ⟨g3 j hj, ?_⟩⟩
     obtain @⟨_, e, T, T', V, _, k1, k2, k3, k4, k5, k6, _⟩ := hR
     obtain ⟨T₀, hT₀⟩ := Option.isSome_iff_exists.mp g2
     have hj' : j < st.lbr (A₁.rt q) := hj
@@ -97,14 +97,14 @@ theorem Sim.pop {O : Nat → Prop} {A₁ A₂ : Area} (h : Sim st E O A₁ A₂)
     exact ⟨_, _, _, k7.monoHi (Nat.le_of_lt hqm)⟩
   · intro i hi hi'
     cases hf with
-    | none h => omega
+    | none h => lia
     | frame _ g1 _ =>
       obtain ⟨V, _, _, _, k1, _⟩ := hr.words hm
       obtain ⟨Y, hY⟩ := k1.at hi hi'
       exact ⟨g1 i hi hi', _, _, Y, hY⟩
   · obtain ⟨_, _, _, _, _, k2⟩ := hr.words hm
     cases hf with
-    | none h => omega
+    | none h => lia
     | frame _ _ g2 => exact low k2 (Nat.le_of_lt hlt) g2
 
 end Frames

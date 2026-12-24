@@ -86,23 +86,23 @@ theorem unsafe_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData}
     (hres : x.tys.any (·.isUnsafe) = false)
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((x.ib ↦₆₄* x.IW) ∗ R)) :
     pvUnsafeC.Outcome 0 x R ra t ⟨st, ra⟩ :=
-  Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, sysv_ret_mem (by omega) (ret_mem0 hm)⟩, hkept, hres⟩
+  Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, sysv_ret_mem (by lia) (ret_mem0 hm)⟩, hkept, hres⟩
 
 theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int64)
     (t : MachineData) :
     (cuts x R ra t).Region (pvUnsafeC.Outcome 0 x R ra t) .loop := by
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, hlen, h64, hun, hrs, i, hi, hdi, hsi, hrd, hdone⟩ := hpre
-  have hn64 : x.tys.length < 2 ^ 64 := by omega
+  have hn64 : x.tys.length < 2 ^ 64 := by lia
   xrun hk
   ·
     have hnz : (s.regs.rsi.toBitVec == 0#64) = false := by assumption
     rw [hsi] at hnz
-    have hlt : i < x.tys.length := by have := bne_zero_of (by omega) hnz; omega
+    have hlt : i < x.tys.length := by have := bne_zero_of (by lia) hnz; lia
     have r0 := rd_word (Q := s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec ∗ x.ib ↦₆₄* x.IW ∗ R) (by xent)
-      (x.o + 20 * i + 7) (by omega) (addr := s.regs.rdi.toBitVec + 56#64)
+      (x.o + 20 * i + 7) (by lia) (addr := s.regs.rdi.toBitVec + 56#64)
       (by rw [hdi, show (56#64 : BitVec 64) = BitVec.ofNat 64 56 from rfl, addr_add,
-        show 8 * (x.o + 20 * i) + 56 = 8 * (x.o + 20 * i + 7) by omega])
+        show 8 * (x.o + 20 * i) + 56 = 8 * (x.o + 20 * i + 7) by lia])
     xrun hk
     ·
       xend
@@ -121,31 +121,31 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
       · refine ⟨hsp, hsaved, hdf, hkept, hlen, h64, hun, hrs, i + 1, hlt, ?_, ?_, ?_, ?_⟩
         · show s.regs.rdi.toBitVec + 160#64 = _
           rw [hdi, show (160#64 : BitVec 64) = BitVec.ofNat 64 160 from rfl, addr_add,
-            show 8 * (x.o + 20 * i) + 160 = 8 * (x.o + 20 * (i + 1)) by omega]
+            show 8 * (x.o + 20 * i) + 160 = 8 * (x.o + 20 * (i + 1)) by lia]
         · show s.regs.rsi.toBitVec - 1#64 = _
-          rw [hsi, sub_one_ofNat (by omega) (by omega), show x.tys.length - i - 1 = x.tys.length - (i + 1) by omega]
+          rw [hsi, sub_one_ofNat (by lia) (by lia), show x.tys.length - i - 1 = x.tys.length - (i + 1) by lia]
         · exact hrd.within (by
-            rw [X86WP.bv_add_sub_cancel_left, show (160#64 : BitVec 64).toNat = 160 from rfl]; omega)
+            rw [X86WP.bv_add_sub_cancel_left, show (160#64 : BitVec 64).toNat = 160 from rfl]; lia)
         · intro j hj hj'
           rcases Nat.lt_or_ge j i with h | h
           · exact hdone j h hj'
-          · have e : j = i := by omega
+          · have e : j = i := by lia
             subst e; exact hu
       · exact hm
       · show (s.regs.rsi.toBitVec - 1#64).toNat < s.regs.rsi.toBitVec.toNat
-        rw [hsi, sub_one_ofNat (by omega) (by omega), ofNat_toNat_lt (by omega), ofNat_toNat_lt (by omega)]
-        omega
+        rw [hsi, sub_one_ofNat (by lia) (by lia), ofNat_toNat_lt (by lia), ofNat_toNat_lt (by lia)]
+        lia
   ·
     have hz : s.regs.rsi.toBitVec = 0#64 := by assumption
     rw [hsi] at hz
-    have hin : i = x.tys.length := by have := eq_zero_of (by omega) hz; omega
+    have hin : i = x.tys.length := by have := eq_zero_of (by lia) hz; lia
     xend
     refine unsafe_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept ?_
       (by rw [← hsp]; exact hm)
     rw [List.any_eq_false]
     intro tt ht
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem ht
-    simp [hdone j (by omega) hj]
+    simp [hdone j (by lia) hj]
 
 theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int64)
     (t : MachineData) :
@@ -154,7 +154,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
   obtain ⟨hsp, hsaved, hdf, hkept, ⟨hdi, hsi, hlen, h64, hun⟩, hacc, hrs⟩ := hpre
   have hrd : X86WP.RdOK s.regs.rdi.toBitVec (8 * (x.IW.length - (x.o + 20 * 0))) := by
     rw [hdi]
-    exact hacc.within (by rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]; omega)
+    exact hacc.within (by rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]; lia)
   xrun hk
   xcut .loop
   · exact ⟨hsp, hsaved, hdf, hkept, hlen, h64, hun, hrs, 0, Nat.zero_le _, by simpa using hdi, by simpa using hsi,
@@ -162,13 +162,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
   · simpa [pvUnsafeC] using hm
   · show s.regs.rsi.toBitVec.toNat < 2 ^ 64 + 1
     have := s.regs.rsi.toBitVec.isLt
-    omega
+    lia
 
 /-- **`pv_unsafe` meets its contract** on every host that holds its code, at every placement `k`. -/
 theorem pvUnsafe_meets_code {k : Nat} (hk : XInfixAt code k) :
     pvUnsafeC.Meets 0 (Kraken.Labels.label! "pv_unsafe") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label
     (fun | .entry => r_entry hk x R ra t | .loop => r_loop hk x R ra t)

@@ -20,7 +20,7 @@ theorem bin_slot_facts (bk : Bin) {st : Store} {img : StoreImg2} (hok : StoreImg
     ∀ i, i < (bk.tbl2 img).n → (bk.tbl2 img).slot i + 3 ≤ img.us.length := by
   intro i hi
   by_cases hs : (bk.tbl2 img).slot i = 0
-  · rw [hs]; omega
+  · rw [hs]; lia
   obtain ⟨v, hv, hk⟩ := bk.tblSound2 hok i hi hs
   obtain ⟨x, y, rfl⟩ := bk.key_isSome ((Bin.keyHome_isSome bk _ _).symm.trans hk)
   obtain ⟨ent, hent, hnode⟩ := node?_eq_some hv
@@ -29,6 +29,6 @@ theorem bin_slot_facts (bk : Bin) {st : Store} {img : StoreImg2} (hok : StoreImg
   have h4 := hok.arena.len
   have hu : ent.node.units = 3 := by rw [hnode]; exact bk.units x y
   simp only [Handle] at h1
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.Store

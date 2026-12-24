@@ -48,7 +48,7 @@ theorem infix_code {k : Nat} (hk : XInfixAt code_wm_run k) : ∃ k', XInfixAt co
 /-- All the regions of the arms' own table. -/
 theorem regions (hk : XInfixAt code i) (hkp : StepKeeps L (runP K C n y)) (hfl : StepFalls L (runP K C n y)) {q₀ : MachineData}
     {kW : Nat} (hkW : XInfixAt WmCode.code_wm_run kW)
-    (hend : EndsAt t R post) (hlv : (lvC (KView.withEnv W) (fun fe => (C fe y.e (K fe n y.e)).lv) n).Meets 0 (Kraken.Labels.label! "wm_lv"))
+    (hend : EndsAt t R post) (hlv : (lvC (KView.withEnv W) (fun fe => (C fe y.e (K fe n y.e)).lv) n).Meets 0 (Kraken.Labels.label! "asks_wm_lv"))
     (h : Facts L hs K C wm n y t b M .ldisp g q₀) (hms : wmMeas g.σ.store g.φ .ldisp g.s ≤ n₀ + 1) (c : ACut) :
     (cuts L K C n y R ra t b g).Region ((ConLecheX86.F2.Prove.Head.cuts L hs K C wm n y R ra t b M).Tgt post n₀) c :=
   match c with
@@ -64,22 +64,22 @@ theorem regions (hk : XInfixAt code i) (hkp : StepKeeps L (runP K C n y)) (hfl :
 
 /-- **The arm of a lambda whose levels are still to come.** -/
 theorem arm_llam {k : Nat} (hk : XInfixAt code_wm_run k) (hkp : StepKeeps L (runP K C n y)) (hfl : StepFalls L (runP K C n y))
-    (hend : EndsAt t R post) (hlv : (lvC (KView.withEnv W) (fun fe => (C fe y.e (K fe n y.e)).lv) n).Meets 0 (Kraken.Labels.label! "wm_lv")) (ty bd : Handle) :
+    (hend : EndsAt t R post) (hlv : (lvC (KView.withEnv W) (fun fe => (C fe y.e (K fe n y.e)).lv) n).Meets 0 (Kraken.Labels.label! "asks_wm_lv")) (ty bd : Handle) :
     (ConLecheX86.F2.Prove.Head.cuts L hs K C wm n y R ra t b M).Region post (.arm true (.lam ty bd) g) := by
   intro s hpre m hmem
   obtain ⟨h, hv, -⟩ := hpre
   obtain ⟨k', hk'⟩ := infix_code hk
-  exact (cuts L K C n y R ra t b g).runs_label (regions hk' hkp hfl hk hend hlv h (by show wmMeas g.σ.store g.φ .ldisp g.s ≤ wmMeas g.σ.store g.φ .ldisp g.s - 1 + 1; omega)) .lam rfl
+  exact (cuts L K C n y R ra t b g).runs_label (regions hk' hkp hfl hk hend hlv h (by show wmMeas g.σ.store g.φ .ldisp g.s ≤ wmMeas g.σ.store g.φ .ldisp g.s - 1 + 1; lia)) .lam rfl
     ⟨⟨h.rbp, h.rsp, h.df, h.r14, h.r15⟩, h.head.1, h.head.2.1, h.head.2.2.1, ty, bd, hv⟩ hmem
 
 /-- **The arm of a let whose levels are still to come.** -/
 theorem arm_llet {k : Nat} (hk : XInfixAt code_wm_run k) (hkp : StepKeeps L (runP K C n y)) (hfl : StepFalls L (runP K C n y))
-    (hend : EndsAt t R post) (hlv : (lvC (KView.withEnv W) (fun fe => (C fe y.e (K fe n y.e)).lv) n).Meets 0 (Kraken.Labels.label! "wm_lv")) (ty v bd : Handle) :
+    (hend : EndsAt t R post) (hlv : (lvC (KView.withEnv W) (fun fe => (C fe y.e (K fe n y.e)).lv) n).Meets 0 (Kraken.Labels.label! "asks_wm_lv")) (ty v bd : Handle) :
     (ConLecheX86.F2.Prove.Head.cuts L hs K C wm n y R ra t b M).Region post (.arm true (.letE ty v bd) g) := by
   intro s hpre m hmem
   obtain ⟨h, hv, -⟩ := hpre
   obtain ⟨k', hk'⟩ := infix_code hk
-  exact (cuts L K C n y R ra t b g).runs_label (regions hk' hkp hfl hk hend hlv h (by show wmMeas g.σ.store g.φ .ldisp g.s ≤ wmMeas g.σ.store g.φ .ldisp g.s - 1 + 1; omega)) (.lett v bd) rfl
+  exact (cuts L K C n y R ra t b g).runs_label (regions hk' hkp hfl hk hend hlv h (by show wmMeas g.σ.store g.φ .ldisp g.s ≤ wmMeas g.σ.store g.φ .ldisp g.s - 1 + 1; lia)) (.lett v bd) rfl
     ⟨⟨h.rbp, h.rsp, h.df, h.r14, h.r15⟩, h.head.1, h.head.2.1, h.head.2.2.1, ty, hv⟩ hmem
 
 end

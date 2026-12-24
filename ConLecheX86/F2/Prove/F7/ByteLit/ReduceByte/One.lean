@@ -42,7 +42,7 @@ theorem one_end {kk : Nat} (hk : XInfixAt code kk) {nc : Nat} (hnc : nc ≤ 6553
   obtain ⟨hlenw, hspan, hn32, -⟩ := ByteLit.bytes_at hrep.1 (V.payload hrep.2.1) hb
   have hsz : bs.data.toList.length = bs.size := Array.length_toList
   rw [hsz] at hlenw hn32
-  have hbx4 : s.regs.rbx.toBitVec.toNat + 4 ≤ xc.img.us.length := by rw [hbx]; simp only [Handle] at *; omega
+  have hbx4 : s.regs.rbx.toBitVec.toNat + 4 ≤ xc.img.us.length := by rw [hbx]; simp only [Handle] at *; lia
   clear hspan
   simp only [CMem, FrameC, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
   rw [← S_eq hpre, ← B_eq hpre]
@@ -165,7 +165,7 @@ theorem r_one {kk : Nat} (hk : XInfixAt code kk) {nc : Nat} (hnc : nc ≤ 65536)
   have hok := hrep.1
   have hL := hview _ _ _ hrep
   have hlen := hL.len
-  have hslot : RdOK (s.regs.r14.toBitVec + 8596#64) 4 := rdSlot hpre 101 (by omega) (by decide)
+  have hslot : RdOK (s.regs.r14.toBitVec + 8596#64) 4 := rdSlot hpre 101 (by lia) (by decide)
   obtain ⟨-, hub, -, hlb, -, hb32⟩ := app_units hok he
   obtain ⟨-, hfl, -, hspan, hf32⟩ := live_facts2 hok h1
   have hu8 : (Node.e (.const c us)).units = 8 := by first | rfl | simp [Node.units, Node.small, Node.words]

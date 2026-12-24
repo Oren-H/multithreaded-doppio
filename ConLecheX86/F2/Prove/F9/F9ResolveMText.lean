@@ -28,7 +28,7 @@ theorem consts_resolve_meets_viewM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) 
     (hR : ∀ fe (x : ConLecheX86.F2.Prove.F7.KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M LW)) σ,
       ConLecheX86.F2.Prove.F7.KRep (ConLecheX86.F2.Prove.View.WholeM.wholeKView M LW) fe x σ →
         RBitsOK fe σ.store)
-    (hk : X86WP.XInfixAt ConLecheX86.Text.Version26.fn.consts_resolve k)
+    (hk : X86WP.XInfixAt ConLecheX86.Text.Version29.fn.consts_resolve k)
     (hke : X86WP.XInfixAt ConLecheX86.Text.F2.fn.env_find k')
     (hl : ∀ h w, (ConLecheX86.F2.Prove.F7.LitC.litStoredX h w).Meets 16 (Kraken.Labels.label! "lit_stored"))
     (hw : ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :
@@ -40,7 +40,7 @@ theorem consts_resolve_meets_resKM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) 
     (L : ConLecheX86.F2.Prove.F9.Uc.UcLink T.V) (hnd : 32 ≤ nd)
     {L2 : ConLecheX86.Model.Lim2} (LW : ConLecheX86.F2.Prove.View.WholeLaws L2)
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M LW)
-    (hk : X86WP.XInfixAt ConLecheX86.Text.Version26.fn.consts_resolve k)
+    (hk : X86WP.XInfixAt ConLecheX86.Text.Version29.fn.consts_resolve k)
     (hke : X86WP.XInfixAt ConLecheX86.Text.F2.fn.env_find k')
     (hl : ∀ h w, (ConLecheX86.F2.Prove.F7.LitC.litStoredX h w).Meets 16 (Kraken.Labels.label! "lit_stored"))
     (hw : ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :

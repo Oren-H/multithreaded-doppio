@@ -127,7 +127,7 @@ theorem lbr_zero_of {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h
   have := congrArg BitVec.toNat hz
   rw [lbr_mask] at this
   simp only [BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 /-- **The closedness test at range `0`**: the model's `looseBVarsBoundedFast coreWalkFuel 0 e` answers `true`, the
 state unchanged. -/
@@ -142,7 +142,7 @@ theorem lbf_cut0 (T : TierI) {σ : RState} {e : Handle} (hwf : σ.store.WF) (hl 
   have hd' : (IndCtx.store σ).decodeE e = some E := by rw [T.store_eq]; exact hd
   have hb := ConLecheX86.Link.lbr_spec hwf hd
   have hs : (0 : Nat) < satLbr := by decide
-  have hE : E.bvarBound = 0 := by have := hb.2 (by omega); omega
+  have hE : E.bvarBound = 0 := by have := hb.2 (by lia); lia
   have := Tbl.CtModelAux.lbf_run (k := 0) hwf' hl' hd'
   rw [hE] at this
   exact this
@@ -183,7 +183,7 @@ def halves : List (BitVec 64) → List (BitVec 32)
 
 theorem halves_length : ∀ ws : List (BitVec 64), (halves ws).length = 2 * ws.length
   | [] => rfl
-  | _ :: ws => by simp only [halves, List.length_cons, halves_length ws]; omega
+  | _ :: ws => by simp only [halves, List.length_cons, halves_length ws]; lia
 
 /-- **A read-only 64-bit cell is its two read-only 32-bit halves**. -/
 theorem pointsTo64RO_halves (a v : BitVec 64) :
@@ -202,14 +202,14 @@ theorem pointsTo64RO_halves (a v : BitVec 64) :
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
   · apply BitVec.eq_of_toNat_eq
     simp only [BitVec.extractLsb'_toNat, Nat.shiftRight_eq_div_pow]
-    omega
+    lia
 
 /-- A read-only word list is the read-only list of its halves. -/
 theorem words64RO_halves : ∀ (a : BitVec 64) (ws : List (BitVec 64)), (a ↦₆₄ᵣ* ws) = (a ↦₃₂ᵣ* halves ws)
   | _, [] => rfl
   | a, w :: ws => by
     rw [pointsToWords64RO_cons, halves, pointsToWords32RO_cons, pointsToWords32RO_cons, pointsTo64RO_halves,
-      words64RO_halves (a + 8#64) ws, sepConj_assoc, show a + 4#64 + 4#64 = a + 8#64 by bv_omega]
+      words64RO_halves (a + 8#64) ws, sepConj_assoc, show a + 4#64 + 4#64 = a + 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
 
 /-- The halves as numbers: half `j` is `u32At ws 0 j`. -/
 theorem halves_getElem : ∀ (ws : List (BitVec 64)) (j : Nat) (hj : j < (halves ws).length),
@@ -220,17 +220,17 @@ theorem halves_getElem : ∀ (ws : List (BitVec 64)) (j : Nat) (hj : j < (halves
   | w :: ws, 1, _ => by
     simp [halves, ConLecheX86.Prove.F1.Decl.u32At, Nat.shiftRight_eq_div_pow]
   | w :: ws, j + 2, h => by
-    have hj : j < (halves ws).length := by simp only [halves, List.length_cons] at h; omega
+    have hj : j < (halves ws).length := by simp only [halves, List.length_cons] at h; lia
     have e : (halves (w :: ws))[j + 2] = (halves ws)[j] := by simp only [halves, List.getElem_cons_succ]
     rw [e, halves_getElem ws j hj]
     simp only [ConLecheX86.Prove.F1.Decl.u32At, Nat.zero_add]
-    rw [show (j + 2) / 2 = j / 2 + 1 by omega, show (j + 2) % 2 = j % 2 by omega, List.getD_cons_succ]
+    rw [show (j + 2) / 2 = j / 2 + 1 by lia, show (j + 2) % 2 = j % 2 by lia, List.getD_cons_succ]
 
 /-- `u32At` of a window of the words. -/
 theorem u32At_window (ws : List (BitVec 64)) (o n j : Nat) (hj : j < 2 * n) :
     ConLecheX86.Prove.F1.Decl.u32At ((ws.drop o).take n) 0 j = ConLecheX86.Prove.F1.Decl.u32At ws o j := by
   simp only [ConLecheX86.Prove.F1.Decl.u32At, Nat.zero_add]
-  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_take_of_lt (by omega),
+  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_take_of_lt (by lia),
     List.getElem?_drop]
 
 theorem u32At_lt (ws : List (BitVec 64)) (o j : Nat) : ConLecheX86.Prove.F1.Decl.u32At ws o j < 2 ^ 32 := by
@@ -247,11 +247,11 @@ theorem blk_lps [XHost] {b : Blk} {L : BitVec 64} {lps : List Handle} (hL : b.Lp
   obtain ⟨l, hLeq, hw, h0, hi⟩ := hL
   subst hLeq
   have hnk : lps.length + 1 ≤ 2 * ConLecheX86.Prove.F1.Decl.lpsWords lps.length := by
-    unfold ConLecheX86.Prove.F1.Decl.lpsWords; omega
+    unfold ConLecheX86.Prove.F1.Decl.lpsWords; lia
   generalize hn : ConLecheX86.Prove.F1.Decl.lpsWords lps.length = n at hw hnk
-  have hln : l + n ≤ b.bw.length := by omega
+  have hln : l + n ≤ b.bw.length := by lia
   generalize hrec : (b.bw.drop l).take n = rec
-  have hrl : rec.length = n := by rw [← hrec, List.length_take, List.length_drop]; omega
+  have hrl : rec.length = n := by rw [← hrec, List.length_take, List.length_drop]; lia
   have hhl : (halves rec).length = 2 * n := by rw [halves_length, hrl]
   have hk32 : lps.length < 2 ^ 32 := by rw [← h0]; exact u32At_lt _ _ _
   have hx32 : ∀ x ∈ lps, x < 2 ^ 32 := by
@@ -261,19 +261,19 @@ theorem blk_lps [XHost] {b : Blk} {L : BitVec 64} {lps : List Handle} (hL : b.Lp
   have hhv : ∀ j (hj : j < (halves rec).length),
       ((halves rec)[j]).toNat = ConLecheX86.Prove.F1.Decl.u32At b.bw l j := by
     intro j hj
-    rw [halves_getElem rec j hj, ← hrec, u32At_window b.bw l n j (by omega)]
+    rw [halves_getElem rec j hj, ← hrec, u32At_window b.bw l n j (by lia)]
   have htake : (halves rec).take (lps.length + 1) = BitVec.ofNat 32 lps.length :: lps.map (BitVec.ofNat 32) := by
     apply List.ext_getElem
-    · simp only [List.length_take, hhl, List.length_cons, List.length_map]; omega
+    · simp only [List.length_take, hhl, List.length_cons, List.length_map]; lia
     · intro j h1 h2
-      have hj : j < (halves rec).length := by simp only [List.length_take] at h1; omega
+      have hj : j < (halves rec).length := by simp only [List.length_take] at h1; lia
       rw [List.getElem_take]
       apply BitVec.eq_of_toNat_eq
       rw [hhv j hj]
       cases j with
       | zero => simp only [List.getElem_cons_zero, BitVec.toNat_ofNat]; rw [h0, Nat.mod_eq_of_lt hk32]
       | succ i =>
-        have hi' : i < lps.length := by simp only [List.length_cons, List.length_map] at h2; omega
+        have hi' : i < lps.length := by simp only [List.length_cons, List.length_map] at h2; lia
         simp only [List.getElem_cons_succ, List.getElem_map, BitVec.toNat_ofNat]
         rw [hi i hi', Nat.mod_eq_of_lt (hx32 _ (List.getElem_mem hi'))]
   generalize hD : (halves rec).drop (lps.length + 1) = D
@@ -287,13 +287,13 @@ theorem blk_lps [XHost] {b : Blk} {L : BitVec 64} {lps : List Handle} (hL : b.Lp
     simp only [List.length_cons, List.length_map]
   have hRd : RdOK (b.bb + BitVec.ofNat 64 (8 * l)) (4 * (lps.length + 1)) := by
     refine RdOK.within hacc ?_
-    rw [show (b.bb + BitVec.ofNat 64 (8 * l) - b.bb).toNat = (8 * l) % 2 ^ 64 by bv_omega]
+    rw [show (b.bb + BitVec.ofNat 64 (8 * l) - b.bb).toNat = (8 * l) % 2 ^ 64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     have := Nat.mod_le (8 * l) (2 ^ 64)
-    omega
+    lia
   have hRd4 : RdOK (b.bb + BitVec.ofNat 64 (8 * l) + 4#64) (4 * lps.length) := by
     refine RdOK.within hRd ?_
-    rw [show (b.bb + BitVec.ofNat 64 (8 * l) + 4#64 - (b.bb + BitVec.ofNat 64 (8 * l))).toNat = 4 by bv_omega]
-    omega
+    rw [show (b.bb + BitVec.ofNat 64 (8 * l) + 4#64 - (b.bb + BitVec.ofNat 64 (8 * l))).toNat = 4 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+    lia
   have hhs : HsRO (b.bb + BitVec.ofNat 64 (8 * l) + 4#64) lps =
       ((b.bb + BitVec.ofNat 64 (8 * l) + 4#64) ↦₃₂ᵣ* lps.map (BitVec.ofNat 32)) := by
     rw [ConLecheX86.Prove.F11.G4.P1.hsRO_eq, pure_sepConj_of_true ⟨hx32, hRd4⟩]
@@ -301,9 +301,9 @@ theorem blk_lps [XHost] {b : Blk} {L : BitVec 64} {lps : List Handle} (hL : b.Lp
   refine ⟨(b.bb + BitVec.ofNat 64 (8 * l) + BitVec.ofNat 64 (4 * (lps.length + 1))) ↦₃₂ᵣ* D,
     hk32, hx32, hRd, ?_, ?_⟩
   · rw [hhs, ← hcells]
-    exact chunk_take b.bb b.bw l rec (by omega) hr
+    exact chunk_take b.bb b.bw l rec (by lia) hr
   · rw [hhs, ← hcells]
-    exact chunk_give b.bb b.bw l rec (by omega) hr
+    exact chunk_give b.bb b.bw l rec (by lia) hr
 
 /-- The count cell and `HsRO` of the handles are `LpsRO` (given its pure facts). -/
 theorem lpsRO_of [XHost] {L : BitVec 64} {lps : List Handle} (hk : lps.length < 2 ^ 32)
@@ -311,8 +311,8 @@ theorem lpsRO_of [XHost] {L : BitVec 64} {lps : List Handle} (hk : lps.length < 
     ((L ↦₃₂ᵣ BitVec.ofNat 32 lps.length) ∗ HsRO (L + 4#64) lps) = LpsRO L lps := by
   have hRd4 : RdOK (L + 4#64) (4 * lps.length) := by
     refine RdOK.within hRd ?_
-    rw [show (L + 4#64 - L).toNat = 4 by bv_omega]
-    omega
+    rw [show (L + 4#64 - L).toNat = 4 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+    lia
   rw [ConLecheX86.Prove.F11.G4.P1.hsRO_eq, pure_sepConj_of_true ⟨hx, hRd4⟩]
   ext h
   unfold LpsRO
@@ -362,7 +362,7 @@ end Model
 theorem addr64_step (b : BitVec 64) (j : Nat) :
     b + 64#64 + BitVec.ofNat 64 (64 * j) = b + BitVec.ofNat 64 (64 * (j + 1)) := by
   rw [BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
 
 section RO
 

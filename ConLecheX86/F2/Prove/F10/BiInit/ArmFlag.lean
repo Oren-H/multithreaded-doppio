@@ -39,7 +39,7 @@ private theorem flag_name_len {st : Store} {img : StoreImg2} {h : Nat} (hok : St
   have h2 := hok.wf2.top_le
   have h3 := hok.arena.len
   simp only [Handle] at *
-  omega
+  lia
 
 /-- **FLAG keeps the front's pads**: the write is at unit `h + 5` of the name node `h`, which has
 at least six units, so it is no pad (`PadAt`: no node covers it) and not the unit below the top that follows a node's
@@ -53,20 +53,20 @@ private theorem flag_pads {st : Store} {img : StoreImg2} {h : Nat} (hok : StoreI
   have hsp := (hok.wf2.span h ent hent).2
   refine ⟨fun u hu hpad hl hr => ?_, fun g e he hend => ?_⟩
   · have hne : h + 5 ≠ u := fun e0 => hpad.2 h ent hent
-      ⟨by ((try simp only [Handle] at *); omega), by ((try simp only [Handle] at *); omega)⟩
+      ⟨by ((try simp only [Handle] at *); lia), by ((try simp only [Handle] at *); lia)⟩
     rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne hne, ← List.getD_eq_getElem?_getD]
     exact hf.1 u hu hpad hl hr
   · have hne : h + 5 ≠ st.top - 1 := by
       intro e0
       rcases Nat.lt_trichotomy h g with hlt | heq | hgt
       · have := hok.wf2.apart h ent g e hent he hlt
-        ((try simp only [Handle] at *); omega)
+        ((try simp only [Handle] at *); lia)
       · subst heq
         rw [hent] at he
         cases he
-        ((try simp only [Handle] at *); omega)
+        ((try simp only [Handle] at *); lia)
       · have := hok.wf2.apart g e h ent he hent hgt
-        ((try simp only [Handle] at *); omega)
+        ((try simp only [Handle] at *); lia)
     rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne hne, ← List.getD_eq_getElem?_getD]
     exact hf.2 g e he hend
 
@@ -113,29 +113,29 @@ theorem r_flag {k0 : Nat} (hk : XInfixAt code k0) {T : BiTabs} (x : Args T) (R :
   xstep 5
   rotate_right 1
   · rename_i hlt hlt2
-    have ha20 : (decStep (x.mws.getD k 0)).a < 2 ^ 20 := by simp only [decStep]; omega
+    have ha20 : (decStep (x.mws.getD k 0)).a < 2 ^ 20 := by simp only [decStep]; lia
     have hb : s.regs.rdi.toBitVec.toNat < c.hs.length := by
       rw [hhl]
       simp only [BitVec.ult, BitVec.toNat_setWidth, decide_eq_true_eq] at hlt
-      rw [Nat.mod_eq_of_lt (by omega)] at hlt
+      rw [Nat.mod_eq_of_lt (by lia)] at hlt
       simpa using hlt
     xstep 1
-    have hi1 : s.regs.rdi.toBitVec.toNat < 2 ^ 62 := by omega
+    have hi1 : s.regs.rdi.toBitVec.toNat < 2 ^ 62 := by lia
     rw [idx4_eq _ _ hi1, hdi]
     obtain ⟨h, ehs, hn, hb255, hstep⟩ := flag_model hinv hkN hop
     have ehv : (BitVec.setWidth 64 (c.hs.getD (decStep (x.mws.getD k 0)).a 0#32)).toNat = h := by
       rw [fl_setW64_toNat, fl_z32, ehs]
     have hlen := flag_name_len hinv.img hn
     have hax : (BitVec.setWidth 64 (c.hs.getD (decStep (x.mws.getD k 0)).a 0#32)).toNat < c.img.us.length := by
-      rw [ehv]; omega
+      rw [ehv]; lia
     have hax5 : (BitVec.setWidth 64 (c.hs.getD (decStep (x.mws.getD k 0)).a 0#32)).toNat + 5 < c.img.us.length := by
-      rw [ehv]; omega
+      rw [ehv]; lia
     have hAr : RdOK s.regs.r15.toBitVec (4 * c.img.us.length) := hA1.2.1
     have hWn : WrOK (s.regs.r15.toBitVec + BitVec.setWidth 64 (c.hs.getD (decStep (x.mws.getD k 0)).a 0#32) * 4#64 + 20#64) 4 := by
       have hcap := hinv.img.wf2.cap_le
       have hal := hinv.img.arena.len
       rw [show (20#64) = BitVec.ofNat 64 20 from rfl, unit_adr ehv]
-      exact hA1.wr.at (by rw [hinv.flo]; omega) (by omega) (by omega)
+      exact hA1.wr.at (by rw [hinv.flo]; lia) (by lia) (by lia)
     xrun hk
     rotate_left 2
     · have hv8 : BitVec.setWidth 8 s.regs.rsi.toBitVec = BitVec.ofNat 8 (decStep (x.mws.getD k 0)).b := by
@@ -147,9 +147,9 @@ theorem r_flag {k0 : Nat} (hk : XInfixAt code k0) {T : BiTabs} (x : Args T) (R :
         (vi' := c.vi) (hs' := c.hs)
         (stoimg_set2 _ (Or.inr rfl) hinv.img hn) (T.flag hn hinv.img hinv.vok)
         (ConLecheX86.F2.Prove.F10.BiInit.Geom.set _ _ _) hinv.hrel
-        (w2_flag hinv.img.wf2 hinv.w2 hn hlen (by omega) hinv.fl) (e2_set2 _ hinv.img.wf2 (Or.inr rfl) hn hinv.e2)
+        (w2_flag hinv.img.wf2 hinv.w2 hn hlen (by lia) hinv.fl) (e2_set2 _ hinv.img.wf2 (Or.inr rfl) hn hinv.e2)
         (c3_set2 _ hinv.img.wf2 (Or.inr rfl) hn hinv.c3)
-        (fl_cons (by omega) hinv.fl) (flag_pads hinv.img hn _ hinv.pads)
+        (fl_cons (by lia) hinv.fl) (flag_pads hinv.img hn _ hinv.pads)
       xcut (.loop (k + 1) ⟨{ c.img with us := (c.img.us.set (h + 5)
           (putU (c.img.us.getD (h + 5) 0#32) 0 .W8 (BitVec.ofNat 8 (decStep (x.mws.getD k 0)).b))) }, c.vi, c.hs,
         { c.r with flags := (h, (decStep (x.mws.getD k 0)).b) :: c.r.flags }, g'⟩)
@@ -161,7 +161,7 @@ theorem r_flag {k0 : Nat} (hk : XInfixAt code k0) {T : BiTabs} (x : Args T) (R :
       · rw [ehv, hv8] at hm
         simp only [LoopMem, StackCells, BiCells, HCells, RoCells, StoreCells2, stepsA, nstepsA, strlenA, strsA]
         xsep hm
-      · omega
+      · lia
     all_goals (xend; exact bi_exh h14 h15 hdf hkept hm)
   all_goals (xrun hk; xend; exact bi_exh h14 h15 hdf hkept hm)
 

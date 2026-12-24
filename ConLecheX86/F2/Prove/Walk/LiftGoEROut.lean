@@ -18,14 +18,14 @@ theorem WOK.put {x : LiftEArgs} {t : MachineData} {ws : List (BitVec 64)} (h32 :
     WOK x (wPut ws (slotE t) (keyE t) x.gen (BitVec.ofNat 32 (ConLecheX86.Prove.Walk.LiftGo.hOf t))) := by
   have hs := slotOf_lt (keyE t)
   have hj : 2 * slotE t + 1 < ws.length := by
-    rw [hw.len]; unfold slotE kslot liftKind; simp only [kSlots, aWords, kWords] at *; omega
+    rw [hw.len]; unfold slotE kslot liftKind; simp only [kSlots, aWords, kWords] at *; lia
   have hh32 : ConLecheX86.Prove.Walk.LiftGo.hOf t < 2 ^ 32 := h32
   refine ⟨by rw [length_wPut, hw.len], memo_put hw.memo hw.len (by decide) hs ?_, stamps_put hw.stamps _ hj _ _,
     fun k hk hne => (hw.live k hk hne).put_ne hne hs _ _ _⟩
   intro e c he hc' hk
   obtain ⟨rfl, rfl⟩ := liftKey_inj hh32 (by decide : satLbr < 2 ^ 16) he hc' hk
   have hres : (BitVec.ofNat 32 (ConLecheX86.Prove.Walk.LiftGo.hOf t)).toNat = ConLecheX86.Prove.Walk.LiftGo.hOf t := by
-    simp only [BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_ofNat]; lia
   rw [hres]
   exact hself
 
@@ -52,13 +52,13 @@ theorem r_out {k : Nat} (hk : XInfixAt code k) {dd : Nat} (x : LiftEArgs) (R : S
   rw [← h14, ← h15]
   have hslot : 2 * slotE t + 1 < ws.length := by
     have := slotOf_lt (keyE t)
-    rw [hlen2]; unfold slotE kslot liftKind; simp only [kSlots] at *; omega
+    rw [hlen2]; unfold slotE kslot liftKind; simp only [kSlots] at *; lia
   have hrcx : (addrE x t).toNat + 3145728 = x.wbase.toNat + 16 * slotE t := by
     have := slotOf_lt (keyE t)
     unfold addrE slotE kslot liftKind at *
     simp only [kSlots, aWords, kWords] at *
     rw [BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
+    lia
   obtain ⟨A0, hA0e⟩ : ∃ A0, addrE x t + 3145728#64 = A0 := ⟨_, rfl⟩
   have hAc : addrE x t = A0 - 3145728#64 := by rw [← hA0e, BitVec.add_sub_cancel]
   have hb : x.wbase.toNat + 16 * slotE t < 2 ^ 64 := by
@@ -66,7 +66,7 @@ theorem r_out {k : Nat} (hk : XInfixAt code k) {dd : Nat} (x : LiftEArgs) (R : S
     have h3 := hnw
     rw [hw.len] at h2
     simp only [ConLecheX86.Prove.Walk.aWords, ConLecheX86.Prove.Walk.kWords] at h2 h3
-    omega
+    lia
   have hrA0 : A0.toNat = x.wbase.toNat + 16 * slotE t := by
     rw [← hA0e, BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by decide : 3145728 < 2 ^ 64), hrcx,
       Nat.mod_eq_of_lt hb]
@@ -74,15 +74,15 @@ theorem r_out {k : Nat} (hk : XInfixAt code k) {dd : Nat} (x : LiftEArgs) (R : S
   have hj2 : 16 * slotE t + 16 ≤ 16777216 := by
     have h2 := hslot
     rw [hw.len] at h2
-    omega
-  have hwr0 : WrOK A0 8 := WrOK.within hwA2 (by rw [ho0]; omega)
-  have hwr8 : WrOK (A0 + 8#64) 4 := WrOK.within hwA2 (by rw [ho8]; omega)
-  have hwr12 : WrOK (A0 + 12#64) 4 := WrOK.within hwA2 (by rw [ho12]; omega)
+    lia
+  have hwr0 : WrOK A0 8 := WrOK.within hwA2 (by rw [ho0]; lia)
+  have hwr8 : WrOK (A0 + 8#64) 4 := WrOK.within hwA2 (by rw [ho8]; lia)
+  have hwr12 : WrOK (A0 + 12#64) 4 := WrOK.within hwA2 (by rw [ho12]; lia)
   clear hj2
   rw [hAc]
   clear hAc hA0e hrcx hrA0 hb
   have ht : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 24#64 := by rw [hsp]; exact (BitVec.sub_add_cancel _ _).symm
-  obtain ⟨hrs, hws⟩ := stack_top hx.stk (n := 24) (by omega)
+  obtain ⟨hrs, hws⟩ := stack_top hx.stk (n := 24) (by lia)
   have e24 : t.regs.rsp.toBitVec - BitVec.ofNat 64 24 = s.regs.rsp.toBitVec := by rw [hsp]
   rw [e24] at hrs hws
   have hput := WOK.put hx.h32 hself hw
@@ -96,14 +96,14 @@ theorem r_out {k : Nat} (hk : XInfixAt code k) {dd : Nat} (x : LiftEArgs) (R : S
     have hres : BitVec.setWidth 32 s.regs.rbx.toBitVec = BitVec.ofNat 32 (ConLecheX86.Prove.Walk.LiftGo.hOf t) := by
       apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat, hbx']
     rw [hres, area_put_at _ _ _ _ _ _ _ _ _ ho0 ho8 ho12] at hm
-    refine e_ret (by show s.regs.rsp.toBitVec + 32#64 = t.regs.rsp.toBitVec + 8#64; rw [ht]; bv_omega)
-      hdf ⟨rfl, hbp, h12, h13, h14, h15⟩ hkept (by omega) ?_ hself hput ?_
+    refine e_ret (by show s.regs.rsp.toBitVec + 32#64 = t.regs.rsp.toBitVec + 8#64; rw [ht]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+      hdf ⟨rfl, hbp, h12, h13, h14, h15⟩ hkept (by lia) ?_ hself hput ?_
     · apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_setWidth]
       rw [hbx']
       show _ = ConLecheX86.Prove.Walk.LiftGo.hOf t
-      omega
-    · rw [ht, room3 _ (by omega) hd64]
+      lia
+    · rw [ht, room3 _ (by lia) hd64]
       rw [h14, h15] at hm
       simp only [Cells, StoreCells2, HotCellsApp2, HotCells, LiftCells]
       xnormt

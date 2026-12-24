@@ -1,4 +1,5 @@
 import ConLecheX86.F2.Prove.Store.MkApp2Code
+import ConLecheX86.Hand.Memo.LowCode
 import ConLecheX86.F2.Prove.Store.MkApp2Cuts
 import ConLecheX86.F2.Prove.Store.MkApp2Kids
 import ConLecheX86.F2.Store.Acc2
@@ -25,35 +26,44 @@ def nearLeft (d : Nat) : BitVec 32 := BitVec.ofNat 32 (3 - d % 4)
 section
 variable {keyOf : Node → Option (BitVec 64)} {Ex : HotImg → Nat → Node → Prop} {st : Store} {g : HotImg}
 
+theorem far_slots (ht : HotOKs keyOf Ex st g) (k : BitVec 64) :
+    (∀ c, 1 ≤ c → c ≤ 65 → slotSeq g k (4 * (66 - c)) = placeAt g k (66 - c) ∧
+      ∀ j, j < 3 → slotSeq g k (4 * (66 - c) + j + 1) = (slotSeq g k (4 * (66 - c) + j) + 1) % g.n) ∧
+    ∀ d, 263 ≤ d → slotSeq g k (d + 1) = (slotSeq g k d + 1) % g.n := by
+  refine ⟨fun c h1 h2 => ⟨?_, fun j hj => slotSeq_on g k (Or.inl (by lia))⟩, fun d hd => slotSeq_on g k (Or.inr (by lia))⟩
+  have h := slotSeq_far ht.limit_lt k (n := 4 * (66 - c) - 1) (by lia) (by lia)
+  have e : placeOf4 (4 * (66 - c) - 1) + 1 = 66 - c := by unfold placeOf4; lia
+  rwa [e, show 4 * (66 - c) - 1 + 1 = 4 * (66 - c) by lia] at h
+
 /-- `imulq HC, %r11` at the head of a place. -/
 theorem far_key {k r : BitVec 64} {d : Nat} (hr : r = runKey4 k d) (h4 : d % 4 = 3) (hd : d < 263) :
     r * 11400714819323198485#64 = runKey4 k (d + 1) := by
   rw [hr, BitVec.mul_comm]
-  exact runKey4_far k (by omega) (by omega)
+  exact runKey4_far k (by lia) (by lia)
 
 /-- `cmpl $63, %ecx; jb`, not taken: one of the places 1 to 3, `mulq S_TAPP_NEAR`. -/
 theorem far_near (ht : HotOKs keyOf Ex st g) {k r : BitVec 64} {d : Nat} (hr : r = runKey4 k (d + 1)) (h4 : d % 4 = 3) (hd : d < 263)
     (h : (placesLeft (d + 1)).ult 63#32 = false) :
     (BitVec.ofInt 64 ((BitVec.unsigned r * (BitVec.ofNat 64 g.near).unsigned) >>> 64)).toNat = slotSeq g k (d + 1) := by
   simp only [placesLeft, BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at h
-  exact ht.near_step hr (by omega) (by omega)
+  exact ht.near_step hr (by lia) (by lia)
 
 /-- The same jump, taken: one of the places 4 to 65, `mulq S_TAPP_CAP`. -/
 theorem far_whole (ht : HotOKs keyOf Ex st g) {k r : BitVec 64} {d : Nat} (hr : r = runKey4 k (d + 1)) (h4 : d % 4 = 3) (hd : d < 263)
     (h : (placesLeft (d + 1)).ult 63#32 = true) :
     (BitVec.ofInt 64 ((BitVec.unsigned r * (BitVec.ofNat 64 g.limit).unsigned) >>> 64)).toNat = slotSeq g k (d + 1) := by
   simp only [placesLeft, BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at h
-  exact ht.far_step hr (by omega) (by omega) (by omega)
+  exact ht.far_step hr (by lia) (by lia) (by lia)
 
 /-- The next slot of a place, `addq $1, %rdx; andq S_TAPP_MASKI, %rdx`; the running key is the place's. -/
 theorem far_on (ht : HotOKs keyOf Ex st g) {k r : BitVec 64} {d : Nat} (hr : r.toNat = slotSeq g k d) (h4 : d % 4 ≠ 3) :
     ((r + 1#64) &&& BitVec.ofNat 64 (g.n - 1)).toNat = slotSeq g k (d + 1) ∧ runKey4 k d = runKey4 k (d + 1) :=
-  ⟨ht.on_step hr (Or.inl (by omega)), (runKey4_on k (Or.inl (by omega))).symm⟩
+  ⟨ht.on_step hr (Or.inl (by lia)), (runKey4_on k (Or.inl (by lia))).symm⟩
 
 /-- The next slot of the ring, by the same two instructions. -/
 theorem far_ring (ht : HotOKs keyOf Ex st g) {k r : BitVec 64} {d : Nat} (hr : r.toNat = slotSeq g k d) (hd : 263 ≤ d) :
     ((r + 1#64) &&& BitVec.ofNat 64 (g.n - 1)).toNat = slotSeq g k (d + 1) :=
-  ht.on_step hr (Or.inr (by omega))
+  ht.on_step hr (Or.inr (by lia))
 
 end
 
@@ -64,35 +74,35 @@ theorem nearLeft_succ {d : Nat} (h4 : d % 4 ≠ 3) : nearLeft d - 1#32 = nearLef
   unfold nearLeft
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- `subl $1, %r10d; jne`, not taken: the slot looked at is the place's last one. -/
 theorem nearLeft_last (d : Nat) : nearLeft d = 1#32 ↔ d % 4 = 2 := by
   unfold nearLeft
   rw [← BitVec.toNat_inj]
   simp only [BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- `movl $65, %ecx`. -/
 theorem placesLeft_first : 65#32 = placesLeft 4 := by decide
 
 /-- The count does not change inside a place. -/
 theorem placesLeft_on {d : Nat} (h4 : d % 4 ≠ 3) : placesLeft d = placesLeft (d + 1) := by
-  unfold placesLeft; rw [show (d + 1) / 4 = d / 4 by omega]
+  unfold placesLeft; rw [show (d + 1) / 4 = d / 4 by lia]
 
 /-- `subl $1, %ecx` behind a place's last slot. -/
 theorem placesLeft_succ {d : Nat} (h4 : d % 4 = 3) (hd : d < 264) : placesLeft d - 1#32 = placesLeft (d + 1) := by
   unfold placesLeft
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- `subl $1, %ecx; jne`, not taken: the place was the 65th, the next index is the ring's first. -/
 theorem placesLeft_last {d : Nat} (hd : d < 264) : placesLeft d = 1#32 ↔ 260 ≤ d := by
   unfold placesLeft
   rw [← BitVec.toNat_inj]
   simp only [BitVec.toNat_ofNat]
-  omega
+  lia
 
 variable [XHost]
 
@@ -113,15 +123,15 @@ theorem look_open {x : Args} (hok : StoreImgOK2 x.st x.img) (hfd : (x.st.decodeE
   have hlen : x.img.tapp.slots.length = x.img.tapp.n := hok.tapp.len
   have hws : x.img.us.length ≤ 2 ^ 32 := hok.arena.len ▸ hok.wf2.cap_le
   have hv3 : (x.img.tapp.slots.getD X.toNat 0#32).toNat + 3 ≤ x.img.us.length := by
-    rw [hX]; exact slot_facts2 hok (by omega) _ hwl
+    rw [hX]; exact slot_facts2 hok (by lia) _ hwl
   generalize hv : x.img.tapp.slots.getD X.toNat 0#32 = v at hv3
   have hslot : x.img.tapp.slot (x.slotAt d) = (BitVec.setWidth 64 v).toNat := by
     rw [zext_toNat, ← hv, hX]; rfl
   have hv3z : (BitVec.setWidth 64 v).toNat + 3 ≤ x.img.us.length := by rw [zext_toNat]; exact hv3
-  have rdS := HotRun.rd_slotU (idx := X) h (by omega)
+  have rdS := HotRun.rd_slotU (idx := X) h (by lia)
   rw [hv] at rdS
-  exact go v hslot (RdOK.of_wr (FixRun.acc_unit0 (n := 4) hT (by omega))) (ConLecheX86.F2.Store.Given.acc_unit 4 8 hB (by omega) (by omega)) rdS
-    (HotRun.rd_keyU h2 (by omega))
+  exact go v hslot (RdOK.of_wr (FixRun.acc_unit0 (n := 4) hT (by lia))) (ConLecheX86.F2.Store.Given.acc_unit 4 8 hB (by lia) (by lia)) rdS
+    (HotRun.rd_keyU h2 (by lia))
 
 omit [XHost] in
 /-- The look met another node: one slot more is behind. -/
@@ -152,10 +162,9 @@ theorem hit_ret {x : Args} {R : SepProp} {ra : Int64} {t u : MachineData} (hok :
 
 /-! ## The routine's place -/
 
-/-- The host holds `st_app_far`. A class: the routine is reached by a jump of `st_mk_app` and of `st_mk_app_swk` alone, and what a theorem about one of these asks of
-the host beside the place of their own file it takes as an instance. -/
 class FarOK : Prop where
   out : ∃ k, XInfixAt code_far k
+  low : ∃ k, XInfixAt ConLecheX86.F2.Prove.Kept.LowCode.code_inst_low k
 
 /-! ## The cut table -/
 
@@ -211,7 +220,7 @@ theorem rf_entry {k : Nat} (hk : XInfixAt code_far k) (x : Args) (R : SepProp) (
   · exact hm
   · show 2 * (seqLen4 x.img.tapp - 3) < 2 ^ 64
     have := hok.tapp.seqLen_lt
-    omega
+    lia
 
 set_option maxHeartbeats 1000000 in
 /-- The key's next place. -/
@@ -234,19 +243,19 @@ theorem rf_place {k : Nat} (hk : XInfixAt code_far k) (x : Args) (R : SepProp) (
     have hX := far_near hok.tapp hr h4 hd hu
     generalize BitVec.ofInt 64 ((BitVec.unsigned Y * (BitVec.ofNat 64 x.img.tapp.near).unsigned) >>> 64) = X at hX ⊢
     xcut (.first (d + 1))
-    · exact ⟨hp, hX, hb, hd1, hac, by omega, by omega, hr, hcx⟩
+    · exact ⟨hp, hX, hb, hd1, hac, by lia, by lia, hr, hcx⟩
     · exact hm
     · show 2 * (seqLen4 x.img.tapp - (d + 1)) + 1 < 2 * (seqLen4 x.img.tapp - d)
-      omega
+      lia
   ·
     have hu : (placesLeft (d + 1)).ult 63#32 = true := by with_reducible assumption
     have hX := far_whole hok.tapp hr h4 hd hu
     generalize BitVec.ofInt 64 ((BitVec.unsigned Y * (BitVec.ofNat 64 x.img.tapp.limit).unsigned) >>> 64) = X at hX ⊢
     xcut (.first (d + 1))
-    · exact ⟨hp, hX, hb, hd1, hac, by omega, by omega, hr, hcx⟩
+    · exact ⟨hp, hX, hb, hd1, hac, by lia, by lia, hr, hcx⟩
     · exact hm
     · show 2 * (seqLen4 x.img.tapp - (d + 1)) + 1 < 2 * (seqLen4 x.img.tapp - d)
-      omega
+      lia
 
 set_option maxHeartbeats 2000000 in
 /-- The look at a place's first slot. -/
@@ -266,14 +275,14 @@ theorem rf_first {k : Nat} (hk : XInfixAt code_far k) (x : Args) (R : SepProp) (
     have hnz : (v == 0#32) = false := by assumption
     have hne : (u64At x.img.us ((BitVec.setWidth 64 v).toNat + 1) == s.regs.r9.toBitVec) = false := by assumption
     xcut (.near d)
-    · refine ⟨⟨hsp, hsaved, hdf, hkept, hr9, hr8⟩, hdx, before_next hb hslot hr9 hf32 hnz hne, ⟨hac, hrS, hnb⟩, by omega, hd, h11, hcx, ?_⟩
+    · refine ⟨⟨hsp, hsaved, hdf, hkept, hr9, hr8⟩, hdx, before_next hb hslot hr9 hf32 hnz hne, ⟨hac, hrS, hnb⟩, by lia, hd, h11, hcx, ?_⟩
       show 3#32 = nearLeft d
       unfold nearLeft; rw [h4]
     · simp only [lookMem, StoreCells2, HotCellsApp2]
       rw [hr8] at hm
       xsep hm
     · show 2 * (seqLen4 x.img.tapp - d) < 2 * (seqLen4 x.img.tapp - d) + 1
-      omega
+      lia
   ·
     have hz : v = 0#32 := by assumption
     refine exit_end fun m hm => Or.inr ⟨d, rfl, ⟨⟨hsp, hsaved, hdf, hkept, hr9, hr8⟩, hdx, ?_, hb, ⟨hac, hrS, hnb⟩, ?_⟩, ?_⟩
@@ -339,38 +348,38 @@ theorem rf_near {k : Nat} (hk : XInfixAt code_far k) (x : Args) (R : SepProp) (r
   xstep 2
   ·
     have hr : (BitVec.setWidth 32 s.regs.r10.toBitVec == 1#32) = false := by assumption
-    have h4' : (d + 1) % 4 ≠ 3 := fun h => beq_eq_false_iff_ne.mp hr (hr10.trans ((nearLeft_last d).mpr (by omega)))
+    have h4' : (d + 1) % 4 ≠ 3 := fun h => beq_eq_false_iff_ne.mp hr (hr10.trans ((nearLeft_last d).mpr (by lia)))
     xcut (.near (d + 1))
-    · exact ⟨⟨hsp, hsaved, hdf, hkept, hr9, hr8⟩, hdx, hb1, ⟨hac, hrS, hnb⟩, h4', by omega, h11.trans hkey, hcx.trans (placesLeft_on h4), h10⟩
+    · exact ⟨⟨hsp, hsaved, hdf, hkept, hr9, hr8⟩, hdx, hb1, ⟨hac, hrS, hnb⟩, h4', by lia, h11.trans hkey, hcx.trans (placesLeft_on h4), h10⟩
     · simp only [lookMem, StoreCells2, HotCellsApp2]
       rw [hr8] at hm
       xsep hm
     · show 2 * (seqLen4 x.img.tapp - (d + 1)) < 2 * (seqLen4 x.img.tapp - d)
-      omega
+      lia
   have hr : BitVec.setWidth 32 s.regs.r10.toBitVec = 1#32 := by assumption
   have h42 : d % 4 = 2 := (nearLeft_last d).mp (hr10.symm.trans hr)
-  have hc : BitVec.setWidth 32 s.regs.rcx.toBitVec - 1#32 = placesLeft (d + 1 + 1) := by rw [hcx, placesLeft_on h4]; exact placesLeft_succ (by omega) (by omega)
+  have hc : BitVec.setWidth 32 s.regs.rcx.toBitVec - 1#32 = placesLeft (d + 1 + 1) := by rw [hcx, placesLeft_on h4]; exact placesLeft_succ (by lia) (by lia)
   xrun hk stops ["st_app_far__place", "st_app_far__ring"]
   ·
     have hq : (BitVec.setWidth 32 s.regs.rcx.toBitVec == 1#32) = false := by assumption
-    have hl : ¬ 260 ≤ d := fun h => beq_eq_false_iff_ne.mp hq (hcx.trans ((placesLeft_last (by omega)).mpr h))
+    have hl : ¬ 260 ≤ d := fun h => beq_eq_false_iff_ne.mp hq (hcx.trans ((placesLeft_last (by lia)).mpr h))
     xcut (.place (d + 1))
-    · exact ⟨⟨hsp, hsaved, hdf, hkept, hr9, hr8⟩, hb1, ⟨hac, hrS, hnb⟩, by omega, by omega, h11.trans hkey, hc⟩
+    · exact ⟨⟨hsp, hsaved, hdf, hkept, hr9, hr8⟩, hb1, ⟨hac, hrS, hnb⟩, by lia, by lia, h11.trans hkey, hc⟩
     · simp only [lookMem, StoreCells2, HotCellsApp2]
       rw [hr8] at hm
       xsep hm
     · show 2 * (seqLen4 x.img.tapp - (d + 1)) < 2 * (seqLen4 x.img.tapp - d)
-      omega
+      lia
   ·
     have hq : BitVec.setWidth 32 s.regs.rcx.toBitVec = 1#32 := by assumption
-    have hl : 260 ≤ d := (placesLeft_last (by omega)).mp (hcx.symm.trans hq)
+    have hl : 260 ≤ d := (placesLeft_last (by lia)).mp (hcx.symm.trans hq)
     xcut (.ring (d + 1))
-    · exact ⟨⟨hsp, hsaved, hdf, hkept, hr9, hr8⟩, hdx, hb1, ⟨hac, hrS, hnb⟩, by omega⟩
+    · exact ⟨⟨hsp, hsaved, hdf, hkept, hr9, hr8⟩, hdx, hb1, ⟨hac, hrS, hnb⟩, by lia⟩
     · simp only [lookMem, StoreCells2, HotCellsApp2]
       rw [hr8] at hm
       xsep hm
     · show 2 * (seqLen4 x.img.tapp - (d + 1)) < 2 * (seqLen4 x.img.tapp - d)
-      omega
+      lia
 
 set_option maxHeartbeats 4000000 in
 /-- One slot further behind the last place, and the look there. -/
@@ -406,12 +415,12 @@ theorem rf_ring {k : Nat} (hk : XInfixAt code_far k) (x : Args) (R : SepProp) (r
   ·
     have hne : (u64At x.img.us ((BitVec.setWidth 64 v).toNat + 1) == s.regs.r9.toBitVec) = false := by assumption
     xcut (.ring (d + 1))
-    · exact ⟨⟨hsp, hsaved, hdf, hkept, hr9, hr8⟩, hdx, before_next hb hslot hr9 hf32 hnz hne, ⟨hac, hrS, hnb⟩, by omega⟩
+    · exact ⟨⟨hsp, hsaved, hdf, hkept, hr9, hr8⟩, hdx, before_next hb hslot hr9 hf32 hnz hne, ⟨hac, hrS, hnb⟩, by lia⟩
     · simp only [lookMem, StoreCells2, HotCellsApp2]
       rw [hr8] at hm
       xsep hm
     · show 2 * (seqLen4 x.img.tapp - (d + 1)) < 2 * (seqLen4 x.img.tapp - d)
-      omega
+      lia
   ·
     have hu : u64At x.img.us ((BitVec.setWidth 64 v).toNat + 1) = s.regs.r9.toBitVec := by assumption
     xend

@@ -74,19 +74,19 @@ theorem zavHot (hroom : SbRoom M F11 Front Lw) :
   have hplsb : w.g.o.2.promoLimit.toNat = w.g.o.2.scrBase.toNat := hT'.pl_sb
   have hlen : (w.img2.us ++ w.img'.us.drop w.g.o.2.promoLimit.toNat).length = w.g.o.2.arenaEnd.toNat := by
     rw [List.length_append, List.length_drop, hl2, hl']
-    omega
+    lia
   have hag : ∀ j, j < w.img2.us.length →
       (w.img2.us ++ w.img'.us.drop w.g.o.2.promoLimit.toNat).getD j 0 = w.img2.us.getD j 0 := fun j hj => by
     simp only [List.getD_eq_getElem?_getD, List.getElem?_append_left hj]
   have htop2 : w.st2.top ≤ w.img2.us.length := by rw [harena.len]; exact hso.wf2.top_le
   show BehindOK _ (w.img2.us ++ w.img'.us.drop w.g.o.2.promoLimit.toNat)
-  refine BehindOK.raise hso.wf2 hso.behind hn (by rw [hlen, hl2]; omega)
+  refine BehindOK.raise hso.wf2 hso.behind hn (by rw [hlen, hl2]; lia)
     (fun j hj => hag j (Nat.lt_of_lt_of_le hj htop2)) (fun hlt => ?_)
   have hlt' : w.st2.top < w.g.o.2.scrBase.toNat := hlt
-  have hz : w.img2.us.getD w.st2.top 0 = 0 := h5.1 (by show w.st2.top < w.g.o.2.promoLimit.toNat; omega)
-  refine ⟨by rw [hag _ (by omega)]; exact hz, by rw [hlen]; omega, fun _ hl1 => ?_⟩
+  have hz : w.img2.us.getD w.st2.top 0 = 0 := h5.1 (by show w.st2.top < w.g.o.2.promoLimit.toNat; lia)
+  refine ⟨by rw [hag _ (by lia)]; exact hz, by rw [hlen]; lia, fun _ hl1 => ?_⟩
   have hl1' : w.st2.top + 1 < w.g.o.2.scrBase.toNat := hl1
-  rw [hag _ (by omega), h5.2 (by show w.st2.top + 1 < w.g.o.2.promoLimit.toNat; omega)]
+  rw [hag _ (by lia), h5.2 (by show w.st2.top + 1 < w.g.o.2.promoLimit.toNat; lia)]
   rfl
 
 end

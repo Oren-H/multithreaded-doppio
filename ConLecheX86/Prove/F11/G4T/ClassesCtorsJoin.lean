@@ -52,9 +52,9 @@ variable (T : TierI) [XHost]
 omit [XHost] in
 theorem ja_w2_lt (lo hi : BitVec 32) : lo.toNat + hi.toNat * 2 ^ 32 < 2 ^ 64 := by
   have h1 := lo.isLt
-  have h2 : hi.toNat * 2 ^ 32 ≤ (2 ^ 32 - 1) * 2 ^ 32 := Nat.mul_le_mul_right _ (by have := hi.isLt; omega)
+  have h2 : hi.toNat * 2 ^ 32 ≤ (2 ^ 32 - 1) * 2 ^ 32 := Nat.mul_le_mul_right _ (by have := hi.isLt; lia)
   have e : (2 ^ 32 - 1) * 2 ^ 32 + 2 ^ 32 = 2 ^ 64 := by decide
-  omega
+  lia
 omit [XHost] in
 theorem ja_w2_ex0 (lo hi : BitVec 32) : (BitVec.ofNat 64 (lo.toNat + hi.toNat * 2 ^ 32)).extractLsb' 0 32 = lo := by
   apply BitVec.eq_of_toNat_eq

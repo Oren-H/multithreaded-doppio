@@ -45,7 +45,7 @@ theorem Com.live (h : Com ans x t s g V) {V' : List Handle} (hI : WInv x V' W) {
   have h2 := hl.2.2.1
   have h3 := hl.2.2.2
   simp only [Handle] at *
-  exact ⟨by omega, by omega, rd_lp2 har hv⟩
+  exact ⟨by lia, by lia, rd_lp2 har hv⟩
 
 /-- Registers that a push leaves. -/
 def SameP (s s' : MachineData) : Prop :=
@@ -59,12 +59,12 @@ theorem Com.put (h : Com ans x t s g V) {c : Handle} (hc : c < x.h) (hlo : x.lo.
   obtain ⟨a2, a3, a4, a5, a6, a7, a8, a9, a10, a11⟩ := hs
   obtain ⟨b1, ⟨c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13⟩, b3, b4⟩ := h
   have hp := g.p.isLt
-  have e8 : (g.p - 8#64).toNat = g.p.toNat - 8 := by rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  have e8 : (g.p - 8#64).toNat = g.p.toNat - 8 := by rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   refine ⟨b1, ⟨hsp, ?_, ?_, a2.trans c4, a3.trans c5, by rw [a4]; exact c6, a5.trans c7, a6.trans c8, a7.trans c9, a8.trans c10, a9.trans c11, a10.trans c12, a11.trans c13⟩, b3, fun k hk => ?_⟩
   · show (g.p - 8#64).toNat + 8 * (c :: g.W).length + 8 = _
-    rw [e8, List.length_cons]; omega
+    rw [e8, List.length_cons]; lia
   · show x.lo.toNat ≤ (g.p - 8#64).toNat
-    omega
+    lia
   · rcases List.mem_cons.mp hk with rfl | hk
     · exact hc
     · exact b4 k hk
@@ -78,8 +78,8 @@ theorem Com.room (h : Com ans x t s g V) (hl : s.regs.rsp.toBitVec.ult x.lim = f
   have h4 : x.lim.toNat ≤ g.p.toNat := by
     rw [h3] at hl
     simpa [BitVec.ult] using hl
-  have e8 : (g.p - 8#64).toNat = g.p.toNat - 8 := by rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  exact ⟨by omega, by rw [h3]; exact h.st.wr (by rw [e8]; omega) (by rw [e8]; omega)⟩
+  have e8 : (g.p - 8#64).toNat = g.p.toNat - 8 := by rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  exact ⟨by lia, by rw [h3]; exact h.st.wr (by rw [e8]; lia) (by rw [e8]; lia)⟩
 
 /-- The memory with one node more. -/
 theorem wmem_put {R : SepProp} {ra : Int64} {t : MachineData} {c : Handle} : WMem x R ra t (g.put c) = (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((X86WP.Heap.pointsToWords32 x.B x.us) ∗ (ConLecheX86.Prove.F9.pointsToWords32RO x.ps x.pv ∗
@@ -92,16 +92,16 @@ theorem wmem_put {R : SepProp} {ra : Int64} {t : MachineData} {c : Handle} : WMe
 
 /-- The register behind the load of a handle. -/
 theorem fld_val {y : BitVec 32} {k : Nat} (h : y = BitVec.ofNat 32 k) (h32 : k < 2 ^ 32) : (BitVec.setWidth 64 y).toNat = k := by
-  rw [h, BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.mod_eq_of_lt h32, Nat.mod_eq_of_lt (by omega)]
+  rw [h, BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.mod_eq_of_lt h32, Nat.mod_eq_of_lt (by lia)]
 
 theorem slot_eq (c : Nat) : slot c = 393216 + c % 65536 := by
   have h : slot c = 6 * 2 ^ 16 + c % 2 ^ 16 := rfl
-  omega
+  lia
 
 theorem slot_lt (c : Nat) : 2 * slot c + 1 < aWords := by
   have h := slot_eq c
   have h2 : aWords = 2097152 := by decide
-  omega
+  lia
 
 /-- The address of a slot's second word, as the text computes it. -/
 theorem slot_ea {A b r : BitVec 64} {c : Nat} (hb : b = A + 6291456#64) (hr : r.toNat = 2 * (c % kSlots)) (o : Nat) (ho : o < 8) :
@@ -114,7 +114,7 @@ theorem slot_ea {A b r : BitVec 64} {c : Nat} (hb : b = A + 6291456#64) (hr : r.
   have e1 : r * 8#64 = BitVec.ofNat 64 (2 * i * 8) := by rw [er, ← BitVec.ofNat_mul]
   rw [hb, e1, show (6291456#64 : BitVec 64) = BitVec.ofNat 64 6291456 from rfl, BitVec.add_assoc, BitVec.add_assoc, ← BitVec.ofNat_add, ← BitVec.ofNat_add, BitVec.add_assoc, ← BitVec.ofNat_add]
   congr 2
-  omega
+  lia
 
 /-- **The number and the handle of a slot**, read. -/
 theorem Com.rd (h : Com ans x t s g V) {P F : SepProp} (hP : P ⊢ (x.A ↦₆₄* g.aws) ∗ F) {r : BitVec 64} {c : Nat} (hr : r.toNat = 2 * (c % kSlots)) :
@@ -129,7 +129,7 @@ theorem Com.rd (h : Com ans x t s g V) {P F : SepProp} (hP : P ⊢ (x.A ↦₆�
   have wa : ∀ o : Nat, o + 4 ≤ 8 → WrOK (x.A + BitVec.ofNat 64 (8 * (2 * slot c + 1)) + BitVec.ofNat 64 o) 4 := fun o ho => hw.within (by
     rw [BitVec.add_assoc, X86WP.bv_add_sub_cancel_left, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
     simp only [aWords, kWords] at *
-    omega)
+    lia)
   have m0 := MemRd.of_words64_word (o := 0) (w := .W32) (j := 2 * slot c + 1) hP (by decide) hl
   have m4 := MemRd.of_words64_word (o := 4) (w := .W32) (j := 2 * slot c + 1) hP (by decide) hl
   refine ⟨⟨?_, by rw [e0]; exact wa 0 (by decide)⟩, ?_, by rw [e4]; exact wa 4 (by decide)⟩
@@ -162,7 +162,7 @@ theorem TabOK.put {aws : List (BitVec 64)} (h : TabOK x V aws) {c : Nat} {key : 
   · subst e
     rw [show kslot lpKind (c % kSlots) = slot c from rfl, wRes_wPut_same _ _ _ _ _ hj, hr]
     exact List.mem_cons_self
-  · have ne : kslot lpKind i ≠ slot c := by unfold slot kslot; omega
+  · have ne : kslot lpKind i ≠ slot c := by unfold slot kslot; lia
     rw [wGen_wPut_ne _ _ _ _ ne] at hg
     rw [wRes_wPut_ne _ _ _ _ ne]
     exact List.mem_cons_of_mem _ (h4 i hi' hg)
@@ -179,13 +179,13 @@ theorem idx_val (y : BitVec 32) (n : Nat) (h : y.toNat = 2 * n % 2 ^ 32) : (BitV
     by_cases h1 : 1 ≤ i
     · have e2 : (y.toNat / 2).testBit (i - 1) = y.toNat.testBit i := by
         have := Nat.testBit_div_two_pow (n := 1) y.toNat (i - 1)
-        rw [show (2 : Nat) ^ 1 = 2 by rfl, show i - 1 + 1 = i by omega] at this
+        rw [show (2 : Nat) ^ 1 = 2 by rfl, show i - 1 + 1 = i by lia] at this
         exact this
       rw [e2, decide_eq_true h1, Bool.true_and, Bool.true_and, Bool.and_comm]
     · rw [decide_eq_false h1, Bool.false_and, Bool.false_and, Bool.and_false]
   rw [BitVec.toNat_setWidth, e, h]
   simp only [kSlots]
-  omega
+  lia
 
 theorem Com.wa (h : Com ans x t s g V) {r : BitVec 64} {c : Nat} (hr : r.toNat = 2 * (c % kSlots)) :
     WrOK (s.regs.rbx.toBitVec + r * 8#64 + 8#64) 4 ∧ WrOK (s.regs.rbx.toBitVec + r * 8#64 + 12#64) 4 := by
@@ -197,7 +197,7 @@ theorem Com.wa (h : Com ans x t s g V) {r : BitVec 64} {c : Nat} (hr : r.toNat =
   have wa : ∀ o : Nat, o + 4 ≤ 8 → WrOK (x.A + BitVec.ofNat 64 (8 * (2 * slot c + 1)) + BitVec.ofNat 64 o) 4 := fun o ho => hw.within (by
     rw [BitVec.add_assoc, X86WP.bv_add_sub_cancel_left, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
     simp only [aWords, kWords] at *
-    omega)
+    lia)
   exact ⟨by rw [e0]; exact wa 0 (by decide), by rw [e4]; exact wa 4 (by decide)⟩
 
 /-- A store of the slot's number. -/
@@ -269,7 +269,7 @@ theorem tag32_of {w : BitVec 8} {k : Nat} (hk : k < 256) (h : BitVec.setWidth 32
   apply BitVec.eq_of_toNat_eq
   have hw := w.isLt
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this ⊢
-  omega
+  lia
 
 /-- The two children of a node of three units. -/
 theorem two_flds {c a b : Handle} {v : Node} (hC : Com ans x t s g V) (hle : c ≤ x.h) (hv : x.st.node? c = some v) (hc : ConLecheX86.F2.Prove.F9.Lp.Compound3 v)
@@ -283,7 +283,7 @@ theorem two_flds {c a b : Handle} {v : Node} (hC : Com ans x t s g V) (hle : c �
   have h2 := hl.2.2.1
   have h3 := hl.2.2.2
   simp only [Handle] at *
-  exact ⟨⟨⟨by omega, f1, by omega⟩, by omega, u1, by omega⟩, by omega⟩
+  exact ⟨⟨⟨by lia, f1, by lia⟩, by lia, u1, by lia⟩, by lia⟩
 
 open ConLecheX86.F2.Prove.F9.Lp (Compound Compound3 kid1_read kid2_read kid3_read compound_units)
 open ConLecheX86.Prove.F9.Lp (K1 K2 kid1 kid2 kid3 isLet)
@@ -299,6 +299,6 @@ theorem fld_units {c : Handle} {v : Node} (hC : Com ans x t s g V) (hv : x.st.no
   have h1 := hl.2.1
   have h3 := hl.2.2.2
   simp only [Handle] at *
-  exact ⟨by omega, h, by omega⟩
+  exact ⟨by lia, h, by lia⟩
 
 end ConLecheX86.Hand.F2.Prove.Kept.LpMark

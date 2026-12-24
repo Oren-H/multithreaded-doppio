@@ -75,7 +75,7 @@ theorem kid_lt2 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : N
   have h3 := hok.wf2.cap_le
   have h4 := hok.arena.len
   simp only [Handle] at h1
-  omega
+  lia
 
 omit [XHost] in
 /-- Bit 9 of a live node's header unit is the `lp` of its derived header. -/

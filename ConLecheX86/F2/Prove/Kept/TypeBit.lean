@@ -44,7 +44,7 @@ theorem _root_.ConLecheX86.Prove.Store.T1OK.miss {t : SideImg} (ht : T1OK t) {h 
 /-- **A put that sets the bit keeps the clause.** -/
 theorem _root_.ConLecheX86.Prove.Store.T1OK.put {m : SideImg} (hb : T1OK m) {h v : Nat} (hh : h < 2 ^ 32) (hs : SideOK (sidePut m h v)) :
     T1OK (sidePut m h v) := by
-  have hlt : h / 64 < m.bits.length := by rw [hb.bitLen]; unfold bitWords; omega
+  have hlt : h / 64 < m.bits.length := by rw [hb.bitLen]; unfold bitWords; lia
   have key : ∀ (c : Nat), ∀ i, i < ({ m with slots := m.slots.set ((SX m).stop h) (sideWord h v), count := c, bits := setBit m.bits h } : SideImg).slots.length →
       ({ m with slots := m.slots.set ((SX m).stop h) (sideWord h v), count := c, bits := setBit m.bits h } : SideImg).slot i ≠ 0#64 →
       bitAt (setBit m.bits h) (({ m with slots := m.slots.set ((SX m).stop h) (sideWord h v), count := c, bits := setBit m.bits h } : SideImg).key i) = true := by
@@ -58,7 +58,7 @@ theorem _root_.ConLecheX86.Prove.Store.T1OK.put {m : SideImg} (hb : T1OK m) {h v
         unfold sideWord
         rw [BitVec.toNat_ofNat]
         have := Nat.mod_lt v (by decide : 0 < 2 ^ 32)
-        omega
+        lia
       rw [hk]; exact setBit_self hlt
     · have hsl : SideImg.slot { m with slots := m.slots.set ((SX m).stop h) (sideWord h v), count := c, bits := setBit m.bits h } i = m.slot i := by
         unfold SideImg.slot
@@ -82,7 +82,7 @@ theorem _root_.ConLecheX86.Prove.Store.T1OK.put {m : SideImg} (hb : T1OK m) {h v
       rw [if_neg hc]; exact hb
 
 /-- An empty table: any bits. -/
-theorem _root_.ConLecheX86.Prove.Store.T1OK.empty {t : SideImg} (hs : SideOK t) (hsh : t.ord = true) (hl : t.bits.length = bitWords)
+theorem _root_.ConLecheX86.Prove.Store.T1OK.empty {t : SideImg} (hs : SideOK t) (hsh : t.ord = some ConLecheX86.Prove.Kept.Path.turn1) (hl : t.bits.length = bitWords)
     (hz : ∀ i, i < t.slots.length → t.slot i = 0#64) : T1OK t :=
   ⟨hs, hsh, hl, fun i hi h => absurd (hz i hi) h⟩
 
@@ -96,7 +96,7 @@ theorem bitAt_test (bs : List (BitVec 32)) (h : Nat) :
 theorem bit_ix {r : BitVec 64} {h : Nat} (hr : r.toNat = h) (hh : h < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 r >>> 6)).toNat = h / 64 := by
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, hr]
-  omega
+  lia
 
 /-- The address of the handle's dword as the text names it: `-268435456(%r15,%rax,4)`. -/
 abbrev bitEa (B r : BitVec 64) : BitVec 64 := B + BitVec.setWidth 64 (BitVec.setWidth 32 r >>> 6) * 4#64 - 268435456#64
@@ -113,7 +113,7 @@ theorem bitEa_eq {B r : BitVec 64} {h : Nat} (hr : r.toNat = h) (hh : h < 2 ^ 32
 theorem bit_cell {B r : BitVec 64} {h : Nat} {bs : List (BitVec 32)} (hr : r.toNat = h) (hh : h < 2 ^ 32) (hl : bs.length = bitWords) :
     ∃ H : SepProp, X86WP.Heap.pointsToWords32 (B - 268435456#64) bs = (bitEa B r ↦₃₂ bs.getD (h / 64) 0#32) ∗ H ∧
       ∀ v, (bitEa B r ↦₃₂ v) ∗ H = X86WP.Heap.pointsToWords32 (B - 268435456#64) (bs.set (h / 64) v) := by
-  have hj : h / 64 < bs.length := by rw [hl]; unfold bitWords; omega
+  have hj : h / 64 < bs.length := by rw [hl]; unfold bitWords; lia
   exact ⟨_, by rw [WordList.words32_cell (B - 268435456#64) bs (h / 64) hj, ← bitEa_eq hr hh],
     fun v => by rw [bitEa_eq hr hh]; exact WordList.words32_cell_set (B - 268435456#64) bs (h / 64) hj v⟩
 
@@ -121,20 +121,20 @@ theorem bit_cell {B r : BitVec 64} {h : Nat} {bs : List (BitVec 32)} (hr : r.toN
 theorem bit_wr [XHost] {B r : BitVec 64} {h : Nat} (hr : r.toNat = h) (hh : h < 2 ^ 32) (hw : WrOK (B - 268435456#64) (4 * bitWords)) :
     WrOK (bitEa B r) 4 := by
   rw [bitEa_eq hr hh]
-  exact hw.sub _ 4 (by unfold bitWords; omega)
+  exact hw.sub _ 4 (by unfold bitWords; lia)
 
 /-- The dword may be read. -/
 theorem bit_rd [XHost] {B r : BitVec 64} {h : Nat} (hr : r.toNat = h) (hh : h < 2 ^ 32) (hw : RdOK (B - 268435456#64) (4 * bitWords)) :
     RdOK (bitEa B r) 4 := by
   rw [bitEa_eq hr hh]
-  exact hw.sub _ 4 (by unfold bitWords; omega)
+  exact hw.sub _ 4 (by unfold bitWords; lia)
 
 /-- The bit's number in its dword as the text computes it: `movl %edi, %ecx; shrl %ecx`, then the low five bits of `cl`. -/
 theorem bit_no {r : BitVec 64} {h : Nat} (hr : r.toNat = h) (hh : h < 2 ^ 32) :
     (BitVec.extractLsb' 0 8 (BitVec.setWidth 64 (BitVec.setWidth 32 r >>> 1))).toNat &&& 31 = h / 2 % 32 := by
   rw [show (31 : Nat) = 2 ^ 5 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod]
   simp only [BitVec.extractLsb'_toNat, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, hr]
-  omega
+  lia
 
 /-- **The text's test found the bit clear** (`shrl %cl, %eax; testb $1, %al`). -/
 theorem bit_clear {r : BitVec 64} {h : Nat} {bs : List (BitVec 32)} (hr : r.toNat = h) (hh : h < 2 ^ 32)

@@ -33,18 +33,18 @@ theorem r_type {k : Nat} (hk : XInfixAt code k) (N : Nat)
   try simp only [Handle] at hbx hdit heN he32 hix
   have hrt := t.regs.rsp.toBitVec.isLt
   have hst24 : (t.regs.rsp.toBitVec - 8#64).toNat = t.regs.rsp.toBitVec.toNat - 8 := by
-    rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
-  have hal' : s.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [hsp, hst24]; omega
-  have hlo' : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by rw [hsp, hst24]; omega
-  have hSA' : StackArea x.lo s.regs.rsp.toBitVec := by rw [hsp]; exact hSA.below (n := 8) (by omega)
-  have hpi0 := parInv0 hmemo hml (Nat.lt_trans he32 (by omega))
+    rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; lia
+  have hal' : s.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [hsp, hst24]; lia
+  have hlo' : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by rw [hsp, hst24]; lia
+  have hSA' : StackArea x.lo s.regs.rsp.toBitVec := by rw [hsp]; exact hSA.below (n := 8) (by lia)
+  have hpi0 := parInv0 hmemo hml (Nat.lt_trans he32 (by lia))
   obtain ⟨hl0, hs0, hd0⟩ := wsP_ok hml hst hdead
   have h10x : s.regs.r10.toBitVec = x.wbase := by rw [h10]; exact hr10
   have hG11 : BitVec.setWidth 32 s.regs.r11.toBitVec = x.gen := by rw [h11]; exact hr11
-  have hlo16 : x.lo.toNat + 16 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have hlo16 : x.lo.toNat + 16 ≤ t.regs.rsp.toBitVec.toNat := by lia
   have hRst : RdOK (s.regs.rsp.toBitVec - 8#64) (16 + 8) := by
-    have h := (hSA.guard (slack := 16) (by omega)).1
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; bv_omega] at h
+    have h := (hSA.guard (slack := 16) (by lia)).1
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h
   rw [← h15] at hB
   rw [← h14] at h56 h532 h928
   rw [← hbp] at hWs
@@ -61,7 +61,7 @@ theorem r_type {k : Nat} (hk : XInfixAt code k) (N : Nat)
     · rw [hLf]
       exact ConLecheX86.Prove.F7.IotaB.Leaf.Grows.trans (hg1.monoL fun l h => List.mem_append_left _ h) (hg2.monoL fun l h => List.mem_append_right _ h)
     · rw [hLf]; exact Done.append (Done.mono hg2 hd1) hd2
-  refine tail_go ih (c := c) ?_ ?_ ?_ ?_ ?_ (by exact ⟨by xn hkept.1, by xn hkept.2.1, by xn hkept.2.2.1, by xn hkept.2.2.2⟩) hal hSA hlo16 (by omega) himg hdt hb1 hl0 hwb hs0
+  refine tail_go ih (c := c) ?_ ?_ ?_ ?_ ?_ (by exact ⟨by xn hkept.1, by xn hkept.2.1, by xn hkept.2.2.1, by xn hkept.2.2.2⟩) hal hSA hlo16 (by lia) himg hdt hb1 hl0 hwb hs0
     hd0 (hpiG.pre hty) hlim (by xn h10) (by xn h11) hr10 hr11 hmT (by xn h8) hb10 (by rw [← h15]; exact hB)
     (by rw [← h14]; exact h56) (by rw [← h14]; exact h532) (by rw [← h14]; exact h928) hW
     (by rw [← hbp]; exact hWs) hpost
@@ -70,19 +70,19 @@ theorem r_type {k : Nat} (hk : XInfixAt code k) (N : Nat)
     xent
   · xnormt; rw [hsp]
     first
-      | bv_omega
-      | (simp only [Kraken.X64.Width.bits]; bv_omega)
-      | (simp only [Width.bits]; bv_omega)
+      | ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+      | (simp only [Kraken.X64.Width.bits]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+      | (simp only [Width.bits]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
       | (apply BitVec.eq_of_toNat_eq
          simp only [Width.bits, BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-         omega)
+         lia)
   · exact ⟨by xnormt; rfl, by xn hbp, by xn h12, by xn h13, by xn h14, by xn h15⟩
   · xnormt
     first
-      | exact ConLecheX86.Prove.Store.unit_val hfld (by omega)
-      | (rw [hbx]; exact ConLecheX86.Prove.Store.unit_val hfld (by omega))
-      | (rw [idx_add4 hbx he32 (d := 12) (q := 3) (by omega) rfl]; exact ConLecheX86.Prove.Store.unit_val hfld (by omega))
-      | (simp only [hbx]; exact ConLecheX86.Prove.Store.unit_val hfld (by omega))
+      | exact ConLecheX86.Prove.Store.unit_val hfld (by lia)
+      | (rw [hbx]; exact ConLecheX86.Prove.Store.unit_val hfld (by lia))
+      | (rw [idx_add4 hbx he32 (d := 12) (q := 3) (by lia) rfl]; exact ConLecheX86.Prove.Store.unit_val hfld (by lia))
+      | (simp only [hbx]; exact ConLecheX86.Prove.Store.unit_val hfld (by lia))
   · first | (xnormt; rfl) | xn hdf
 
 end ConLecheX86.F2.Prove.F7.IotaB.LeafMarkProof

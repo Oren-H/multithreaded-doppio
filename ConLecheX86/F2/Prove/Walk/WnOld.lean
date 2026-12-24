@@ -43,7 +43,7 @@ theorem one_ne_numW {N : Nat} (h : N < 2 ^ 16) : (1#32 : BitVec 32) ≠ numW N :
   intro e
   have := congrArg BitVec.toNat e
   rw [numW_toNat h, BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 inductive OCut where
   | entry
@@ -131,7 +131,7 @@ theorem o_key {k : Nat} (hk : XInfixAt WnCode.code_inst_rev_n_old k) (x : OArgs)
     xrun hk stops ["inst_rev_n_old__have", "inst_rev_n_old__wrap"]
     ·
       rename_i hc
-      have hg : x.gen.toNat + 1 = 2 ^ 32 := by have := x.gen.isLt; have := of_decide_eq_true hc; omega
+      have hg : x.gen.toNat + 1 = 2 ^ 32 := by have := x.gen.isLt; have := of_decide_eq_true hc; lia
       xcut .wrap
       · exact hin _ _ _
       · simp only [OldMem, NumCells]
@@ -139,7 +139,7 @@ theorem o_key {k : Nat} (hk : XInfixAt WnCode.code_inst_rev_n_old k) (x : OArgs)
         xsep hm
     ·
       rename_i hc
-      have hg : x.gen.toNat + 1 < 2 ^ 32 := by have := of_decide_eq_false hc; omega
+      have hg : x.gen.toNat + 1 < 2 ^ 32 := by have := of_decide_eq_false hc; lia
       obtain ⟨hmo, hsl', -⟩ := memo_bump hsl hg
       xcut (.have' (x.gen + 1#32) x.ws)
       · exact ⟨hin _ _ _, hlen, hsl', hmo _ 0 (by decide)⟩
@@ -163,7 +163,7 @@ theorem o_wrap {k : Nat} (hk : XInfixAt WnCode.code_inst_rev_n_old k) (hw : Wrap
   rw [← hsp] at hal hsr hsw
   have h16 : memRegion (s.regs.rsp.toBitVec - 16#64) 16 = memRegion (s.regs.rsp.toBitVec - 16#64) 8 ∗ memRegion (s.regs.rsp.toBitVec - 8#64) 8 := by
     have h := memRegion_split (s.regs.rsp.toBitVec - 16#64) 8 8 (by decide)
-    rw [show s.regs.rsp.toBitVec - 16#64 + BitVec.ofNat 64 8 = s.regs.rsp.toBitVec - 8#64 by bv_omega] at h
+    rw [show s.regs.rsp.toBitVec - 16#64 + BitVec.ofNat 64 8 = s.regs.rsp.toBitVec - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h
     exact h
   xrun hk
   rw [h16]
@@ -175,15 +175,15 @@ theorem o_wrap {k : Nat} (hk : XInfixAt WnCode.code_inst_rev_n_old k) (hw : Wrap
   case hd => decide
   case hmem =>
     simp only [Wrap.wrapC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, memRegion_zero, emp_sepConj]
-    rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by bv_omega]
+    rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     exact Entails.of_eq (by ac_rfl)
-  case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; bv_omega
+  case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   case hdf => exact hdf
   case hargs => exact ⟨hlen, hwb⟩
-  case hacc => exact ⟨hwT, hwS.sub 532 4 (by omega), RdOK.of_wr (hwS.sub 928 8 (by omega))⟩
+  case hacc => exact ⟨hwT, hwS.sub 532 4 (by lia), RdOK.of_wr (hwS.sub 928 8 (by lia))⟩
   case hstk =>
     show StackAt 0 (s.regs.rsp.toBitVec - 8#64 - 8)
-    exact ⟨hsr.within (by bv_omega), hsw.within (by bv_omega)⟩
+    exact ⟨hsr.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)), hsw.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))⟩
   case hend => intro _ _ _ h; exact h.elim
   case hret =>
     intro s' hres
@@ -242,6 +242,6 @@ theorem old_meets {k : Nat} (hk : XInfixAt WnCode.code_inst_rev_n_old k) (hw : W
   obtain ⟨hlen, hwb, hsl, hN, -, hold, hbpL⟩ := id hargs
   have hnum := hN.num
   have hole := hN.old
-  exact oldW_meets hk hw (x, numW x.nst.old) R ra t hcall ⟨hlen, hwb, hsl, fun h => hold (numW_inj (by omega) hnum h), hbpL⟩ hacc hstk
+  exact oldW_meets hk hw (x, numW x.nst.old) R ra t hcall ⟨hlen, hwb, hsl, fun h => hold (numW_inj (by lia) hnum h), hbpL⟩ hacc hstk
 
 end ConLecheX86.F2.Prove.Walk.Wn

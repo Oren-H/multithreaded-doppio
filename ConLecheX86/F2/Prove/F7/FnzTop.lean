@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.F7.FnzWalk
 import ConLecheX86.F2.Prove.F7.FnzArms
 import ConLecheX86.F2.Prove.Env.Base
@@ -49,11 +49,11 @@ theorem former_never_zero_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Pro
     :
     (formerNeverZeroC W K n).Meets 0 (Kraken.Labels.label! "former_never_zero") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   have hew : 0 < x.x.env.ews.length := by
     have h1 := hargs.1.2.2.2.1.2.2.1.1.et_pos
     have h2 := hargs.1.2.2.2.1.2.2.1.1.et_le
-    omega
+    lia
   have heb : 0 < x.x.env.rws.length → x.x.env.rb ≠ x.x.env.eb := fun hrw =>
     rb_ne_eb (S := x.S) hmem (by
       simp only [formerNeverZeroC, rmCX, rmC, KCells]
@@ -72,7 +72,7 @@ theorem former_never_zero_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Pro
 any host program, meets `formerNeverZeroC W K n` (the knot form `rmCX` at `KView.withEnv W`, rank `n`, over any view `W`
 and any knot `K`). -/
 theorem former_never_zero_meets {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version26.fn.former_never_zero k) (n nd : Nat)
+    (hk : XInfixAt ConLecheX86.Text.Version29.fn.former_never_zero k) (n nd : Nat)
     (hnd : nd ≤ 65536) (hK : KnotMeets (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n)
     (hfsl : (formerSortLoopC (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n).Meets 0 (Kraken.Labels.label! "former_sort_loop"))
     (hilp : (instLPK W nd).Meets 0 (Kraken.Labels.label! "inst_lparams"))

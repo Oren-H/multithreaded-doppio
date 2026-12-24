@@ -70,14 +70,14 @@ theorem top_wpS' {rest : Program} {Q : MachineData → Prop} {E : Int64 → Mach
   have hlimw : img.limit = img.us.length := hok.limit.trans hok.arena.len.symm
   have hpow : img.tapp.n ≤ 2 ^ 56 := Nat.pow_le_pow_right (by decide) hok.tapp.lg_le
   have hl := hok.tapp.limit_lt
-  have htop3 : img.top + 3 ≤ img.us.length := by omega
-  have hTW : WrOK (s.regs.r15.toBitVec + s.regs.rax.toBitVec * 4#64) (4 * (img.us.length - img.top)) := hwP.2.unit hax hok.floor (by omega) hws
-  have hTW4 : WrOK (s.regs.r15.toBitVec + s.regs.rax.toBitVec * 4#64 + 4#64) 4 := WrOK.sub hTW 4 4 (by omega)
-  have hTW8 : WrOK (s.regs.r15.toBitVec + s.regs.rax.toBitVec * 4#64 + 8#64) 4 := WrOK.sub hTW 8 4 (by omega)
-  have hTW0 : WrOK (s.regs.r15.toBitVec + s.regs.rax.toBitVec * 4#64) 4 := wr_less hTW (by omega)
+  have htop3 : img.top + 3 ≤ img.us.length := by lia
+  have hTW : WrOK (s.regs.r15.toBitVec + s.regs.rax.toBitVec * 4#64) (4 * (img.us.length - img.top)) := hwP.2.unit hax hok.floor (by lia) hws
+  have hTW4 : WrOK (s.regs.r15.toBitVec + s.regs.rax.toBitVec * 4#64 + 4#64) 4 := WrOK.sub hTW 4 4 (by lia)
+  have hTW8 : WrOK (s.regs.r15.toBitVec + s.regs.rax.toBitVec * 4#64 + 8#64) 4 := WrOK.sub hTW 8 4 (by lia)
+  have hTW0 : WrOK (s.regs.r15.toBitVec + s.regs.rax.toBitVec * 4#64) 4 := wr_less hTW (by lia)
   have hroom' : st.top + 3 ≤ st.cap := by rw [← hok.top, ← hok.arena.len]; exact htop3
   have hrax : s.regs.rax.toBitVec = BitVec.ofNat 64 img.top := by
-    apply BitVec.eq_of_toNat_eq; rw [hax, BitVec.toNat_ofNat]; omega
+    apply BitVec.eq_of_toNat_eq; rw [hax, BitVec.toNat_ofNat]; lia
   obtain ⟨st', hmk, hok'⟩ := hok.new_app hfd had htop hroom' (hdrApp5_ok hok.arena hfd had) (hdrApp5_fvr _ _ _)
   unfold c_top
   simp only [List.cons_append, List.nil_append]
@@ -85,9 +85,9 @@ theorem top_wpS' {rest : Program} {Q : MachineData → Prop} {E : Int64 → Mach
   have hg : ∀ (y : Nat) (u v : BitVec 32), y < img.top → ((img.us.set (s.regs.rax.toBitVec.toNat + 1) u).set (s.regs.rax.toBitVec.toNat + 2) v).getD y 0#32 =
       img.us.getD y 0#32 := by
     intro y u v hy
-    rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), List.getElem?_set_ne (by omega), ← List.getD_eq_getElem?_getD]
+    rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia), List.getElem?_set_ne (by lia), ← List.getD_eq_getElem?_getD]
   xstep 4
-  rw [hg _ _ _ (by omega), hg _ _ _ (by omega), hdi, hsi]
+  rw [hg _ _ _ (by lia), hg _ _ _ (by lia), hdi, hsi]
   have hfw32 : BitVec.setWidth 32 s.regs.rdi.toBitVec = BitVec.ofNat 32 f := by
     apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_setWidth, hdi, BitVec.toNat_ofNat]
   have haw32 : BitVec.setWidth 32 s.regs.rsi.toBitVec = BitVec.ofNat 32 a := by
@@ -104,7 +104,7 @@ theorem top_wpS' {rest : Program} {Q : MachineData → Prop} {E : Int64 → Mach
   rw [BitVec.ofNat_add_ofNat] at hm
   have hus : (((img.us.set (img.top + 1) (BitVec.ofNat 32 f)).set (img.top + 2) (BitVec.ofNat 32 a)).set img.top (hdrApp5 (img.us.getD f 0#32) (img.us.getD a 0#32))) =
       ((img.us.set img.top (hdrApp5 (img.us.getD f 0#32) (img.us.getD a 0#32))).set (img.top + 1) (BitVec.ofNat 32 f)).set (img.top + 2) (BitVec.ofNat 32 a) := by
-    rw [List.set_comm _ _ (by omega : img.top + 2 ≠ img.top), List.set_comm _ _ (by omega : img.top + 1 ≠ img.top)]
+    rw [List.set_comm _ _ (by lia : img.top + 2 ≠ img.top), List.set_comm _ _ (by lia : img.top + 1 ≠ img.top)]
   rw [hus] at hm
   simp only [StoreCells2, HotCellsApp2, newImg2]
   xsep hm

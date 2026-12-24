@@ -17,15 +17,15 @@ theorem w2_lgrow {st st' : Store} {img img' : StoreImg2} {h : Handle} {v : NodeN
   have hn' := ConLecheX86.Prove.Env.node_ext hx hn
   have hu : ∀ m, (m = h + 4 ∨ m = h + 5) → img'.us.getD m 0 = img.us.getD m 0 := by
     intro m hm
-    rcases hg.old m (by rw [htop]; simp only [Handle] at *; omega) with he | ⟨h', hj, u, hu⟩
+    rcases hg.old m (by rw [htop]; simp only [Handle] at *; lia) with he | ⟨h', hj, u, hu⟩
     · exact he
     · exfalso
       rcases hm with hm | hm
-      · have hh : h' = h := by simp only [Handle] at *; omega
+      · have hh : h' = h := by simp only [Handle] at *; lia
         subst hh
         simp only [Store.viewL?, hn'] at hu
         exact absurd hu (by simp)
-      · have hh : h' = h + 1 := by simp only [Handle] at *; omega
+      · have hh : h' = h + 1 := by simp only [Handle] at *; lia
         subst hh
         have hl : ∃ e₂ : Entry, st'.nodes[h + 1]? = some e₂ := by
           unfold Store.viewL? Store.node? at hu
@@ -36,10 +36,10 @@ theorem w2_lgrow {st st' : Store} {img img' : StoreImg2} {h : Handle} {v : NodeN
         have hn1 : (st'.nodes[h]?).map Entry.node = some (.n v) := hn'
         rw [Option.map_eq_some_iff] at hn1
         obtain ⟨e₁, he₁, hnode⟩ := hn1
-        have hap := hwf'.apart h e₁ (h + 1) e₂ he₁ he₂ (by simp only [Handle] at *; omega)
+        have hap := hwf'.apart h e₁ (h + 1) e₂ he₁ he₂ (by simp only [Handle] at *; lia)
         have hw : 6 ≤ e₁.node.units := by
           rw [hnode]; cases v <;> simp [Node.units, Node.small, Node.words]
-        simp only [Handle] at *; omega
+        simp only [Handle] at *; lia
   unfold u64At
   rw [hu (h + 4) (Or.inl rfl), hu (h + 4 + 1) (Or.inr (by simp only [Handle] at *))]
 
@@ -104,10 +104,10 @@ theorem envRep_of_lstep {st st' : Store} {V : EnvV} {img img' : StoreImg2} {e : 
         cases hz : st.declOf h with
         | zero => rfl
         | succ m =>
-          obtain ⟨w, hw⟩ := hold h (by omega)
+          obtain ⟨w, hw⟩ := hold h (by lia)
           rw [hs] at hw; cases hw
       rw [hdecl, hd0, h0]
-      exact ⟨Iff.rfl, fun k hk => absurd hk (by omega)⟩
+      exact ⟨Iff.rfl, fun k hk => absurd hk (by lia)⟩
     | some w =>
       have hw' := ConLecheX86.Prove.Env.node_ext hx hs
       rw [hn] at hw'
@@ -123,11 +123,11 @@ theorem envRep_of_lstep {st st' : Store} {V : EnvV} {img img' : StoreImg2} {e : 
     rw [hdecl]; exact hr.own_decl k c hc
   · intro h v k c hn hk hc
     rw [hdecl] at hk
-    obtain ⟨w, hw⟩ := hold h (by omega)
+    obtain ⟨w, hw⟩ := hold h (by lia)
     exact hr.name h w k c hw hk hc
   · intro k c o hc ho
     have hk := hr.own_decl k c hc
-    obtain ⟨w, hw⟩ := hold c.cv.name (by omega)
+    obtain ⟨w, hw⟩ := hold c.cv.name (by lia)
     rw [nw_lgrow hok hwf' hx hg hw]
     exact hr.own k c o hc ho
   · intro j hj

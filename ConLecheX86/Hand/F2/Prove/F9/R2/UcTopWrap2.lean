@@ -54,11 +54,11 @@ theorem r_wrap2 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
   have h15s : s.regs.r15.toBitVec = x.B := by rw [h15]; exact h15t
   have hrt := t.regs.rsp.toBitVec.isLt
   have hsp40 : (t.regs.rsp.toBitVec - 40#64).toNat = t.regs.rsp.toBitVec.toNat - 40 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hsplit : memRegion x.lo ((t.regs.rsp.toBitVec - 40#64).toNat - x.lo.toNat) =
       memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗
         memRegion x.lo ((s.regs.rsp.toBitVec - 8#64).toNat - x.lo.toNat) := by
-    rw [← hsp]; exact split1 (by rw [hsp, hsp40]; omega)
+    rw [← hsp]; exact split1 (by rw [hsp, hsp40]; lia)
   have hwr := memo_wrap hlen
   rw [← h14s] at hw532 hr928
   simp only [UMem, TopCells, F2.Prove.F9.Cr.TopCells]
@@ -71,14 +71,14 @@ theorem r_wrap2 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
       ConLecheX86.Prove.Store.pointsToWords32 (s.regs.r14.toBitVec + 8192#64) x.hs ∗
       ((s.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim) ∗
       memRegion x.lo ((s.regs.rsp.toBitVec - 8#64).toNat - x.lo.toNat) ∗ UFrame R ra t
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [Walk.Wrap.wrapC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     rw [memRegion_zero, SepProp.emp_sepConj]
     xent
   case hal =>
     show s.regs.rsp.toBitVec.toNat % 16 = 0
-    rw [hsp, hsp40]; omega
+    rw [hsp, hsp40]; lia
   case hdf => exact hdf
   case hargs => exact ⟨hlen, hA⟩
   case hacc =>
@@ -86,10 +86,10 @@ theorem r_wrap2 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
     exact ⟨hwA, hw532, hr928⟩
   case hstk =>
     simp only [Reg64s.get64]
-    have := harea.below (n := 48) (by omega)
-    rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; bv_omega]
+    have := harea.below (n := 48) (by lia)
+    rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       at this
-    exact StackArea.guard (slack := 0) this (by have := this.1; omega)
+    exact StackArea.guard (slack := 0) this (by have := this.1; lia)
   case hend => intro _ _ _ h; exact h.elim
   case hret =>
     intro s' _

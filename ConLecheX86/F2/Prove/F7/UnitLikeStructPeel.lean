@@ -31,17 +31,17 @@ theorem r_peel {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f nd : Nat) (
   obtain ⟨⟨hsp, hdf, hkept, h14, h15, hS14, hB15, hal, hlim, harea, hlo, hφn, hφt⟩, hbx, hbp, h12, hax, hcx,
     hpk, hpeel, hnum, hargs, hlargs, hcur, hlw, hk32, hrep, hgeo, hext, hφ1, hext_pk, hacc⟩ := hpre
   have hb := t_of_s hsp
-  have ht48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; omega
-  have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 40 := by rw [hsp]; exact sub40_toNat (by omega)
+  have ht48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; lia
+  have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 40 := by rw [hsp]; exact sub40_toNat (by lia)
   have hS : x.S = s.regs.r14.toBitVec := by rw [h14, hS14]
   have hB : x.B = s.regs.r15.toBitVec := by rw [h15, hB15]
   have hc32 : cur < 2 ^ 32 := hcur.lt32 hrep.1.wf
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hcur
   obtain ⟨htag1, hfl1, hw1, hw2, hw32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hrep.1 hv
-  have haxr : s.regs.rax.toBitVec.toNat + 2 < x1.img.us.length := by rw [hax]; omega
+  have haxr : s.regs.rax.toBitVec.toNat + 2 < x1.img.us.length := by rw [hax]; lia
   have hB1 : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by
     rw [← hB]; exact hacc.1.2.1
-  obtain ⟨hsr, hsw⟩ : StackAt 40 t.regs.rsp.toBitVec := harea.guard (by unfold cStackSlack at hlo; omega)
+  obtain ⟨hsr, hsw⟩ : StackAt 40 t.regs.rsp.toBitVec := harea.guard (by unfold cStackSlack at hlo; lia)
   rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 40 = s.regs.rsp.toBitVec by rw [hsp]] at hsr hsw
   have hSw : WrOK s.regs.r14.toBitVec 4096 := by rw [← hS]; exact hacc.1.1
   rw [← hsp]
@@ -66,13 +66,13 @@ theorem r_peel {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f nd : Nat) (
         (by first | exact hbd | exact FormerSortLoop.zext32 hbd hb32), ?_, hpk, hpeel.trans (peel_step hv), hnum, hargs, hlargs, hlb, hlw,
         hk32, hrep, hgeo, hext, hφ1, hext_pk, hacc⟩
       have := s.regs.rcx.toBitVec.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
     · rw [← hsp]
       simp only [FrameSP, KCells, StoreCells2, KnotWords, LimitCell, FuelCell, TowerCell]
       simp only [hS, hB]
       xsep hm
     · show 2 ^ 66 + c' < 2 ^ 66 + (c' + 1)
-      omega
+      lia
   ·
     xend
     exact ConLecheX86.F2.Prove.F7.rmC.out_end _ ConLecheX86.Prove.Exit.GiveUp.exhausted h14 h15 hdf hkept
@@ -91,33 +91,33 @@ theorem r_peel {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f nd : Nat) (
     have hN4 := bufOf_ge args.length
     have hN35 := bufOf_lt args.length hk32
     have hNv : (BitVec.ofNat 64 (bufOf args.length)).toNat = bufOf args.length := by
-      rw [BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_ofNat]; lia
     have hg1' : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hg1; exact hg1
     have hg2' : bufOf args.length ≤ s.regs.rsp.toBitVec.toNat - x.lim.toNat := by
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hg2
       rw [hNv, BitVec.toNat_sub] at hg2
       have := x.lim.isLt
-      omega
+      lia
     have hrsN : (s.regs.rsp.toBitVec - BitVec.ofNat 64 (bufOf args.length)).toNat =
         s.regs.rsp.toBitVec.toNat - bufOf args.length := by
-      rw [BitVec.toNat_sub, hNv]; omega
+      rw [BitVec.toNat_sub, hNv]; lia
     have hloN : x.lo.toNat + bufOf args.length ≤ s.regs.rsp.toBitVec.toNat := by
-      unfold cStackSlack at hlo; omega
+      unfold cStackSlack at hlo; lia
     rw [area_buf (k := args.length) hN4 hloN]
-    refine wpS_region32' (k := args.length) (by omega) (by xent) ?_
+    refine wpS_region32' (k := args.length) (by lia) (by xent) ?_
     intro old hold
     have hi32 : x.a.i < 2 ^ 32 := hlw.lt32 hrep.1.wf
-    have hsn16 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by omega
+    have hsn16 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by lia
     have hwr : WrOK (s.regs.rsp.toBitVec - BitVec.ofNat 64 (bufOf args.length)) (4 * args.length) :=
-      WrOK.within harea.2.2 (by rw [BitVec.toNat_sub, hrsN]; have := x.lo.isLt; omega)
+      WrOK.within harea.2.2 (by rw [BitVec.toNat_sub, hrsN]; have := x.lo.isLt; lia)
     have harea' : StackArea x.lo (s.regs.rsp.toBitVec - BitVec.ofNat 64 (bufOf args.length) - 8#64) := by
-      have := harea.below (n := 48 + bufOf args.length) (by unfold cStackSlack at hlo; omega)
+      have := harea.below (n := 48 + bufOf args.length) (by unfold cStackSlack at hlo; lia)
       rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 (48 + bufOf args.length) =
         s.regs.rsp.toBitVec - BitVec.ofNat 64 (bufOf args.length) - 8#64 by
           apply BitVec.eq_of_toNat_eq
           rw [BitVec.toNat_sub, BitVec.toNat_sub, hrsN, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-          omega] at this
+          lia] at this
     refine wpS_callSpineFill (ConLecheX86.F2.Prove.F7.KView.withEnv W) (F := ?F2) (by xtgt) hsf x x1 σ1 φ1 emp x.a.i
       (s.regs.rsp.toBitVec - BitVec.ofNat 64 (bufOf args.length)) args.length old ?hmem ?h14 ?h15 ?hrdi ?hrsi
       ?hrdx ?he ?hk ?hold ?hbuf ?hwr ?hrep ?hacc ?harea ?hlo8 ?hal ?hdf ?hret
@@ -133,17 +133,17 @@ theorem r_peel {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f nd : Nat) (
     case he => exact hlw
     case hk => exact hnum
     case hold => exact hold
-    case hbuf => omega
+    case hbuf => lia
     case hwr => exact hwr
     case hrep => exact hrep
     case hacc => exact hacc
     case harea => exact harea'
     case hlo8 =>
       show x.lo.toNat + 8 ≤ (s.regs.rsp.toBitVec - BitVec.ofNat 64 (bufOf args.length)).toNat
-      rw [hrsN]; unfold cStackSlack at hlo; omega
+      rw [hrsN]; unfold cStackSlack at hlo; lia
     case hal =>
       show (s.regs.rsp.toBitVec - BitVec.ofNat 64 (bufOf args.length)).toNat % 16 = 0
-      rw [hrsN]; omega
+      rw [hrsN]; lia
     case hdf => exact hdf
     case hret =>
       intro s2 args' happ
@@ -154,7 +154,7 @@ theorem r_peel {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f nd : Nat) (
       xrun hk
       have hr4 : s.regs.r12.toBitVec * 4#64 = BitVec.ofNat 64 (4 * args.length) := by
         apply BitVec.eq_of_toNat_eq
-        simp only [BitVec.toNat_mul, BitVec.toNat_ofNat, h12]; omega
+        simp only [BitVec.toNat_mul, BitVec.toNat_ofNat, h12]; lia
       have h32 : ∀ a ∈ args, a < 2 ^ 32 := fun a ha => (hlargs a ha).lt32 hrep.1.wf
       xcallK2 hirr with (ConLecheX86.F2.Prove.F7.KArgs.next (ConLecheX86.F2.Prove.F7.KView.withEnv W) x x1 σ1 φ1
         (⟨cur, s.regs.rsp.toBitVec - BitVec.ofNat 64 (bufOf args.length) + BitVec.ofNat 64 (4 * args.length),
@@ -175,7 +175,7 @@ theorem r_peel {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f nd : Nat) (
           rw [List.length_map]; exact h12
         · show 4 * (List.map (BitVec.ofNat 32) args).length ≤
             (s.regs.rsp.toBitVec - BitVec.ofNat 64 (bufOf args.length) + BitVec.ofNat 64 (4 * args.length)).toNat
-          rw [List.length_map, BitVec.toNat_add, hrsN, BitVec.toNat_ofNat]; omega
+          rw [List.length_map, BitVec.toNat_add, hrsN, BitVec.toNat_ofNat]; lia
         · intro v' hv'
           obtain ⟨a, ha, rfl⟩ := List.mem_map.1 hv'
           rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (h32 a ha)]
@@ -187,7 +187,7 @@ theorem r_peel {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f nd : Nat) (
       case hlo => exact hlo
       case hneed =>
         show x.lo.toNat + nd + 8 ≤ (s.regs.rsp.toBitVec - BitVec.ofNat 64 (bufOf args.length)).toNat
-        rw [hrsN]; unfold cStackSlack at hlo; omega
+        rw [hrsN]; unfold cStackSlack at hlo; lia
       case hacc => exact hacc
       case hxacc =>
         show RdOK _ _
@@ -196,7 +196,7 @@ theorem r_peel {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f nd : Nat) (
       case harea => exact harea'
       case hal =>
         show (s.regs.rsp.toBitVec - BitVec.ofNat 64 (bufOf args.length)).toNat % 16 = 0
-        rw [hrsN]; omega
+        rw [hrsN]; lia
       case hdf => rfl
       case hend =>
         intro ra' a' s' hg' hm'
@@ -225,7 +225,7 @@ theorem r_peel {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f nd : Nat) (
               BitVec.ofNat 64 (4 * args.length), args.map (BitVec.ofNat 32), 0⟩ ⊢
               memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (bufOf args.length)) (4 * args.length) := by
             have hw := ConLecheX86.Prove.F1.ListBuf.words32_region (s.regs.rsp.toBitVec - BitVec.ofNat 64 (bufOf args.length))
-              (args.map (BitVec.ofNat 32)) (by rw [List.length_map]; omega)
+              (args.map (BitVec.ofNat 32)) (by rw [List.length_map]; lia)
             rw [List.length_map] at hw
             simpa only [RangeA.xcells, List.length_map, BitVec.add_sub_cancel] using hw
           have hm1 := SepProp.Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left hZ))) hm
@@ -239,7 +239,7 @@ theorem r_peel {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f nd : Nat) (
           xsep hm2
         · show 2 * sl.toNat < 2 ^ 66 + 0
           have := sl.isLt
-          omega
+          lia
   ·
     rename_i hc0 h7 _
     simp only [hax] at h7

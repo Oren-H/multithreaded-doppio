@@ -106,14 +106,14 @@ theorem kDeclKeep_Red_mkAppRangeF (args : Array Handle) :
     intro i j f hn
     unfold Red.mkAppRange
     split
-    · rename_i h; exact absurd h.1 (by omega)
+    · rename_i h; exact absurd h.1 (by lia)
     · exact kDeclKeep_pure _
   | succ n ih =>
     intro i j f hn
     unfold Red.mkAppRange
     split
     · rename_i h
-      exact kDeclKeep_bind (kDeclKeep_Red_mkApp _ _) (fun _ => ih (i + 1) j _ (by omega))
+      exact kDeclKeep_bind (kDeclKeep_Red_mkApp _ _) (fun _ => ih (i + 1) j _ (by lia))
     · exact kDeclKeep_pure _
 
 theorem kDeclKeep_Red_mkAppRange (f : Handle) (args : Array Handle) (i j : Nat) :
@@ -335,17 +335,20 @@ theorem kDeclKeep_projCertH (fe : EnvV) (c : Handle) (args : List Handle) :
   · exact kDeclKeep_bind (kDeclKeep_of_stateSame kStateSame_get) (fun _ => kDeclKeep_pure _)
   · exact kDeclKeep_pure _
 
+theorem kDeclKeep_askBetaH (e t : Handle) (args : Array Handle) (s i : Nat) : KDeclKeep (askBetaH e t args s i) :=
+  kDeclKeep_bind (kDeclKeep_of_stateSame kStateSame_get) fun _ => kDeclKeep_asksIf (kDeclKeep_Red_instRevRange _ _ _ _ _)
+
 /-- `betaPeelH`: the λ binders peeled, then one bulk substitution from the spine. -/
-theorem kDeclKeep_betaPeelF (args : Array Handle) :
-    ∀ (n i s : Nat) (t : Handle), args.size - i ≤ n → KDeclKeep (betaPeelH t s args i) := by
+theorem kDeclKeep_betaPeelF {e : Handle} (args : Array Handle) :
+    ∀ (n i s : Nat) (t : Handle), args.size - i ≤ n → KDeclKeep (betaPeelH e t s args i) := by
   intro n
   induction n with
   | zero =>
     intro i s t hn
     unfold betaPeelH
     split
-    · rename_i hi; exact absurd hi (by omega)
-    · exact kDeclKeep_bind (kDeclKeep_Red_instRevRange _ _ _ _ _) (fun _ => kDeclKeep_pure _)
+    · rename_i hi; exact absurd hi (by lia)
+    · exact kDeclKeep_bind (kDeclKeep_askBetaH _ _ _ _ _) (fun _ => kDeclKeep_pure _)
   | succ n ih =>
     intro i s t hn
     unfold betaPeelH
@@ -353,13 +356,13 @@ theorem kDeclKeep_betaPeelF (args : Array Handle) :
     · rename_i hi
       refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_Red_view t)) (fun v => ?_)
       split
-      · exact ih (i + 1) s _ (by omega)
-      · refine kDeclKeep_bind (kDeclKeep_Red_instRevRange _ _ _ _ _) (fun _ => ?_)
+      · exact ih (i + 1) s _ (by lia)
+      · refine kDeclKeep_bind (kDeclKeep_askBetaH _ _ _ _ _) (fun _ => ?_)
         exact kDeclKeep_bind (kDeclKeep_Red_mkAppRange _ _ _ _) (fun _ => kDeclKeep_pure _)
-    · exact kDeclKeep_bind (kDeclKeep_Red_instRevRange _ _ _ _ _) (fun _ => kDeclKeep_pure _)
+    · exact kDeclKeep_bind (kDeclKeep_askBetaH _ _ _ _ _) (fun _ => kDeclKeep_pure _)
 
-theorem kDeclKeep_betaPeelH (t : Handle) (s : Nat) (args : Array Handle) (i : Nat) :
-    KDeclKeep (betaPeelH t s args i) :=
+theorem kDeclKeep_betaPeelH {e : Handle} (t : Handle) (s : Nat) (args : Array Handle) (i : Nat) :
+    KDeclKeep (betaPeelH e t s args i) :=
   kDeclKeep_betaPeelF args (args.size - i) i s t (Nat.le_refl _)
 
 /-- `reduceProjCoreH`: the field of a constructor application, with the projection certificate. -/

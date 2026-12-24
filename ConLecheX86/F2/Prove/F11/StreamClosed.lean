@@ -59,7 +59,7 @@ theorem live_bounds {st : Store} {img : ConLecheX86.Prove.Store.StoreImg2}
   have h4 := hok.wf.cap_le
   have h5 := hok.arena.len
   simp only [Handle] at h1 ⊢
-  omega
+  lia
 
 /-! ## The memo-free loose-bvar bound of a handle -/
 
@@ -288,7 +288,7 @@ theorem cut_false {st : Store} (hwf : st.WF) {h : Handle} {E : Expr} {d : Nat} (
   have hl := ConLecheX86.Link.lbr_spec hwf hd
   simp only [lbrCut, Bool.and_eq_true, decide_eq_true_eq] at hc
   have e := hl.2 hc.1
-  have : ¬ d < E.bvarBound := by omega
+  have : ¬ d < E.bvarBound := by lia
   simp [this]
 
 /-- **(1c)** `looseBVarInS` on a window `w ≥ 2^16` asks whether the
@@ -308,8 +308,8 @@ theorem lbi_spec {st : Store} (hwf : st.WF) {w : Nat} (hw : 2 ^ 16 ≤ w) :
       rw [hv]
       simp only [Expr.bvarBound, Option.some.injEq]
       by_cases h1 : d ≤ j
-      · simp [h1, show j < d + w by omega, show d < j + 1 by omega]
-      · simp [h1, show ¬ d < j + 1 by omega]
+      · simp [h1, show j < d + w by lia, show d < j + 1 by lia]
+      · simp [h1, show ¬ d < j + 1 by lia]
   | fvar idx T _ =>
     intro h d hd
     rw [looseBVarInS]
@@ -352,7 +352,7 @@ theorem lbi_spec {st : Store} (hwf : st.WF) {w : Nat} (hw : 2 ^ 16 ≤ w) :
     · obtain ⟨f, a, hv, hf, ha, hdf, hda⟩ := ConLecheX86.Link.decodeE_app_inv hd
       simp only [hv, hf, ha, ↓reduceIte, ihf hdf, iha hda]
       have key : decide (d < (Expr.app F A).bvarBound) = (decide (d < F.bvarBound) || decide (d < A.bvarBound)) := by
-        rw [← Bool.decide_or]; exact dec_eq_iff (by simp only [Expr.bvarBound]; omega)
+        rw [← Bool.decide_or]; exact dec_eq_iff (by simp only [Expr.bvarBound]; lia)
       rw [key]; cases decide (d < F.bvarBound) <;> rfl
   | lam T B iht ihb =>
     intro h d hd
@@ -363,7 +363,7 @@ theorem lbi_spec {st : Store} (hwf : st.WF) {w : Nat} (hw : 2 ^ 16 ≤ w) :
       simp only [hv, hty, hb, ↓reduceIte, iht hdt, ihb hdb]
       have key : decide (d < (Expr.lam T B).bvarBound) =
           (decide (d < T.bvarBound) || decide (d + 1 < B.bvarBound)) := by
-        rw [← Bool.decide_or]; exact dec_eq_iff (by simp only [Expr.bvarBound]; omega)
+        rw [← Bool.decide_or]; exact dec_eq_iff (by simp only [Expr.bvarBound]; lia)
       rw [key]; cases decide (d < T.bvarBound) <;> rfl
   | forallE T B iht ihb =>
     intro h d hd
@@ -374,7 +374,7 @@ theorem lbi_spec {st : Store} (hwf : st.WF) {w : Nat} (hw : 2 ^ 16 ≤ w) :
       simp only [hv, hty, hb, ↓reduceIte, iht hdt, ihb hdb]
       have key : decide (d < (Expr.forallE T B).bvarBound) =
           (decide (d < T.bvarBound) || decide (d + 1 < B.bvarBound)) := by
-        rw [← Bool.decide_or]; exact dec_eq_iff (by simp only [Expr.bvarBound]; omega)
+        rw [← Bool.decide_or]; exact dec_eq_iff (by simp only [Expr.bvarBound]; lia)
       rw [key]; cases decide (d < T.bvarBound) <;> rfl
   | letE T V B iht ihv ihb =>
     intro h d hd
@@ -385,7 +385,7 @@ theorem lbi_spec {st : Store} (hwf : st.WF) {w : Nat} (hw : 2 ^ 16 ≤ w) :
       simp only [hv, hty, hvl, hb, ↓reduceIte, iht hdt, ihv hdv, ihb hdb]
       have key : decide (d < (Expr.letE T V B).bvarBound) =
           (decide (d < T.bvarBound) || (decide (d < V.bvarBound) || decide (d + 1 < B.bvarBound))) := by
-        rw [← Bool.decide_or, ← Bool.decide_or]; exact dec_eq_iff (by simp only [Expr.bvarBound]; omega)
+        rw [← Bool.decide_or, ← Bool.decide_or]; exact dec_eq_iff (by simp only [Expr.bvarBound]; lia)
       rw [key]; cases decide (d < T.bvarBound) <;> cases decide (d < V.bvarBound) <;> rfl
   | proj n ix S ih =>
     intro h d hd
@@ -565,7 +565,7 @@ theorem ret_out {x : LbvArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
           (LbvAny x t.regs.r14.toBitVec ∗ R))) :
     closedC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [closedC, RdCells, MachineData.noMem, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   rw [post_eq]
   exact SepProp.Satisfies.mono (join_area (x := x.toRdArgs) hlo) hm
@@ -592,7 +592,7 @@ theorem hdr_unit (us : List (BitVec 32)) (h : Nat) :
   apply BitVec.eq_of_toNat_eq
   have := (us.getD h 0#32).isLt
   simp only [BitVec.toNat_setWidth]
-  omega
+  lia
 
 omit [XHost] in
 /-- `testl $256` of a header word: bit 8 (F_FVAR), in place. -/
@@ -621,9 +621,9 @@ theorem fv_of_bit {st : Store} {img : ConLecheX86.Prove.Store.StoreImg2}
   have h1 : ConLecheX86.Prove.Store.fld W 8 1 = 1 := by
     rcases Nat.lt_or_ge (ConLecheX86.Prove.Store.fld W 8 1) 1 with h0 | h0
     · exfalso; apply hne; apply BitVec.eq_of_toNat_eq
-      have h00 : ConLecheX86.Prove.Store.fld W 8 1 = 0 := by omega
+      have h00 : ConLecheX86.Prove.Store.fld W 8 1 = 0 := by lia
       rw [bit8_toNat, h00]; rfl
-    · omega
+    · lia
   rw [← e]; exact h1
 
 omit [XHost] in
@@ -637,11 +637,11 @@ theorem nofv_of_bit {st : Store} {img : ConLecheX86.Prove.Store.StoreImg2}
   generalize ConLecheX86.Prove.Store.hdrAt img.us h = W at hb e
   have h0 : ConLecheX86.Prove.Store.fld W 8 1 = 0 := by
     have := congrArg BitVec.toNat hb
-    rw [bit8_toNat] at this; simp only [BitVec.toNat_ofNat] at this; omega
+    rw [bit8_toNat] at this; simp only [BitVec.toNat_ofNat] at this; lia
   cases hf : st.hasFV h
   · rfl
   · have : ConLecheX86.Prove.Store.fld W 8 1 = 1 := by rw [e]; exact hf
-    omega
+    lia
 
 omit [XHost] in
 theorem closedB_fv1 {st : Store} {e g : Handle} (h : st.hasFV e = true) : closedB st e g = false := by
@@ -704,7 +704,7 @@ omit [XHost] in
 theorem sub_toNat {r : BitVec 64} {n : Nat} (h : n ≤ r.toNat) (hn : n < 2 ^ 64) :
     (r - BitVec.ofNat 64 n).toNat = r.toNat - n := by
   have := r.isLt
-  rw [BitVec.toNat_sub, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hn]; omega
+  rw [BitVec.toNat_sub, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hn]; lia
 
 omit [XHost] in
 theorem call_rsp {r : BitVec 64} : r - 24#64 - 8 = r - BitVec.ofNat 64 32 := by
@@ -712,7 +712,7 @@ theorem call_rsp {r : BitVec 64} : r - 24#64 - 8 = r - BitVec.ofNat 64 32 := by
   apply BitVec.eq_of_toNat_eq
   have := r.isLt
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- The memory at the call: the callee's return slot (the grant's lowest word), its cells and the area below
@@ -725,14 +725,14 @@ theorem call_mem {x : RdArgs} {L R : SepProp} {r A B C W S : BitVec 64} (hlo : x
           ((r - 16#64) ↦₆₄ A ∗ memRegion (r - 24#64) 8 ∗ (r - 8#64) ↦₆₄ B ∗ r ↦₆₄ C ∗ R)) := by
   have e1 : r - 24#64 - 8#64 = r - 32#64 := call_rsp
   have e1' : r - 24#64 - 8 = r - 32#64 := call_rsp
-  have e2 : (r - 32#64).toNat = r.toNat - 32 := sub_toNat (by omega) (by decide)
+  have e2 : (r - 32#64).toNat = r.toNat - 32 := sub_toNat (by lia) (by decide)
   have hs : memRegion (r - 32#64) 16 = memRegion (r - 32#64) 8 ∗ memRegion (r - 24#64) 8 := by
     rw [show (16 : Nat) = 8 + 8 from rfl, memRegion_split _ 8 8 (by decide)]
     congr 2
     apply BitVec.eq_of_toNat_eq
     have := r.isLt
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [e1, e1', e2, hs]
   xent
 
@@ -742,7 +742,7 @@ theorem addr_step {r : BitVec 64} {a b : Nat} (hab : b + 8 = a) (ha : a < 2 ^ 64
   apply BitVec.eq_of_toNat_eq
   have := r.isLt
   simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- The 32 bytes below `r` as four words. -/
@@ -769,7 +769,7 @@ theorem ret_mem {x : RdArgs} {L R : SepProp} {r A B C W S : BitVec 64} (hlo : x.
       ((r - 16#64) ↦₆₄ A ∗ memRegion (r - 24#64) 8 ∗ (r - 8#64) ↦₆₄ B ∗ r ↦₆₄ C ∗ R))) ⊢
     (r ↦₆₄ C) ∗ memRegion (r - 32#64) 32 ∗
       (memRegion x.lo (r.toNat - 32 - x.lo.toNat) ∗ ((X86WP.Heap.pointsToWords32 W x.img.us) ∗ (S + 56#64) ↦₆₄ x.lim) ∗ (L ∗ R)) := by
-  have e2 : (r - 32#64).toNat = r.toNat - 32 := sub_toNat (by omega) (by decide)
+  have e2 : (r - 32#64).toNat = r.toNat - 32 := sub_toNat (by lia) (by decide)
   refine SepProp.entails_trans (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left
     (pointsTo64_memRegion _ _)))) ?_
   refine SepProp.entails_trans (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right
@@ -808,7 +808,7 @@ theorem lbr_load {st : Store} {img : ConLecheX86.Prove.Store.StoreImg2}
     BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]
   show (img.us.getD h 0#32).toNat / 2 ^ 16 % 2 ^ 16 % 2 ^ 32 = (img.us.getD h 0#32).toNat % 2 ^ 64 / 2 ^ 16 % 2 ^ 16
   have := (img.us.getD h 0#32).isLt
-  omega
+  lia
 
 omit [XHost] in
 theorem toNat_ne_of_beq {w n : Nat} {v : BitVec w} (hn : n < 2 ^ w) (h : (v == BitVec.ofNat w n) = false) :
@@ -830,12 +830,12 @@ omit [XHost] in
 theorem closedB_lbr {st : Store} {e g : Handle} (h0 : st.lbr e ≠ 0) (hs : st.lbr e ≠ satLbr) :
     closedB st e g = false := by
   have : bvAns st e = st.lbr e := by simp [bvAns, hs]
-  have h1 : decide (bvAns st e ≤ 0) = false := by rw [this]; exact decide_eq_false (by omega)
+  have h1 : decide (bvAns st e ≤ 0) = false := by rw [this]; exact decide_eq_false (by lia)
   unfold closedB; rw [h1, Bool.false_and, Bool.false_and]
 
 omit [XHost] in
 theorem closedB_pos {st : Store} {e g : Handle} (h : 0 < bvAns st e) : closedB st e g = false := by
-  have h1 : decide (bvAns st e ≤ 0) = false := decide_eq_false (by omega)
+  have h1 : decide (bvAns st e ≤ 0) = false := decide_eq_false (by lia)
   unfold closedB; rw [h1, Bool.false_and, Bool.false_and]
 
 omit [XHost] in
@@ -890,17 +890,17 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
     have hls : x.st.lbr (eS t) = satLbr := by
       show x.st.lbr t.regs.rdi.toBitVec.toNat = satLbr
       rw [← hdi, ← hL, hsat]; rfl
-    have hr32 : 32 ≤ s.regs.rsp.toBitVec.toNat := by omega
-    have e24 := sub_toNat (r := s.regs.rsp.toBitVec) (n := 24) (by omega) (by decide)
+    have hr32 : 32 ≤ s.regs.rsp.toBitVec.toNat := by lia
+    have e24 := sub_toNat (r := s.regs.rsp.toBitVec) (n := 24) (by lia) (by decide)
     refine X86WP.Mech.wpS_callR' (x := x) (D := 8)
       (F := (s.regs.rsp.toBitVec - 16#64) ↦₆₄ s.regs.rsi.toBitVec ∗ memRegion (s.regs.rsp.toBitVec - 24#64) 8 ∗
         (s.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rdi.toBitVec ∗ s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec ∗ R)
-      (by xtgt) hhlb (by omega) (by decide) ?hmem ?hal ?hdf ?hargs ?hret ?hend ?hacc ?hstk
+      (by xtgt) hhlb (by lia) (by decide) ?hmem ?hal ?hdf ?hargs ?hret ?hend ?hacc ?hstk
     case hmem =>
       simp only [hasLooseBVarInC, lbvReadC, LbvCells, RdCells, callEntry, MachineData.noMem, Reg64s.get64,
         Reg64s.set64]
       exact call_mem hlo
-    case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; rw [e24]; omega
+    case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; rw [e24]; lia
     case hdf => exact hdf
     case hargs =>
       refine ⟨hok, hlim, hlen, hbase, hliok, ?_⟩
@@ -912,12 +912,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
       refine ⟨hr15, hr14, ?_, hlacc⟩
       show StackArea x.lo (s.regs.rsp.toBitVec - 24#64 - 8)
       rw [call_rsp]
-      exact StackArea.below harea (by omega)
+      exact StackArea.below harea (by lia)
     case hstk =>
       show StackAt 0 (s.regs.rsp.toBitVec - 24#64 - 8)
       rw [call_rsp]
-      exact StackArea.guard (slack := 0) (StackArea.below harea (by omega))
-        (by rw [sub_toNat (by omega) (by decide)]; omega)
+      exact StackArea.guard (slack := 0) (StackArea.below harea (by lia))
+        (by rw [sub_toNat (by lia) (by decide)]; lia)
     case hend =>
       intro ra' a' s3 hends hm'
       exact Runs.done (Or.inl (Or.inr ⟨GiveUpAt.trans hends hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hkept,
@@ -936,7 +936,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
         have hz : BitVec.setWidth 32 s3.regs.rax.toBitVec = 0#32 := by assumption
         have hbf := b_false hax' hz
         have hbp : bvP x.st (eS t) = 0 := by
-          rw [hbf] at hbb; have := of_decide_eq_false hbb; omega
+          rw [hbf] at hbb; have := of_decide_eq_false hbb; lia
         xcut .fv
         · exact ⟨⟨hsp, hsaved, rfl, hkept, hok, hlim, hlo, hve, hvg, hr15, hr14, harea, hrd, hwr, hrR⟩, hdi, hsi,
             by rw [bvAns_sat hls]; exact hbp⟩
@@ -967,7 +967,7 @@ theorem closed_meets_code {k : Nat} (hk : XInfixAt code k)
     (hhlb : hasLooseBVarInC.Meets 0 (Kraken.Labels.label! "has_loose_bvar_in")) :
     closedC.Meets 0 (Kraken.Labels.label! "ib_stream_closed") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   obtain ⟨hok, hlim, hlo, hde, hdg, hlen, hbase, hliok⟩ := hargs
   obtain ⟨hr15, hr14, harea, hlacc⟩ := hacc

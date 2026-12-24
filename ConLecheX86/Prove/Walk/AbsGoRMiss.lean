@@ -70,14 +70,14 @@ omit [XHost] in
 theorem rMiss_split (r : BitVec 64) {dd : Nat} (h16 : 16 ≤ dd) (hd : dd < 2 ^ 64) :
     memRegion (r - BitVec.ofNat 64 dd) dd =
       memRegion (r - 8#64) 8 ∗ (memRegion (r - 16#64) 8 ∗ memRegion (r - BitVec.ofNat 64 dd) (dd - 16)) := by
-  rw [region_top_split (n := 8) (by omega) hd, show r - BitVec.ofNat 64 8 = r - 8#64 from rfl,
-    region_top_split (r := r - 8#64) (n := 8) (by omega) (by omega), show r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 by bv_omega]
+  rw [region_top_split (n := 8) (by lia) hd, show r - BitVec.ofNat 64 8 = r - 8#64 from rfl,
+    region_top_split (r := r - 8#64) (n := 8) (by lia) (by lia), show r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   have e : r - 16#64 - BitVec.ofNat 64 (dd - 8 - 8) = r - BitVec.ofNat 64 dd := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
     have := r.isLt
-    omega
-  rw [e, show dd - 8 - 8 = dd - 16 by omega]
+    lia
+  rw [e, show dd - 8 - 8 = dd - 16 by lia]
 
 omit [XHost] in
 /-- The text's F_FVAR test (`testl $256` on the low half of a header word, as the normaliser writes the read) is
@@ -97,6 +97,6 @@ theorem rMiss_fvt (w : BitVec 64) :
   · simp only [h, decide_true, ite_true]
     exact ⟨fun h' => absurd h' (by decide), fun h' => absurd h' (by decide)⟩
   · simp only [h, decide_false, Bool.false_eq_true, ite_false]
-    exact ⟨fun _ => by omega, fun _ => trivial⟩
+    exact ⟨fun _ => by lia, fun _ => trivial⟩
 
 end ConLecheX86.Prove.Walk.AbsGo

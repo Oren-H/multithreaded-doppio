@@ -36,7 +36,7 @@ theorem zPutWHalves (x : BitVec 64) (n : Nat) (_hn : n < 2 ^ 32) :
     show Width.bits Width.W32 = 32 from rfl, Nat.mul_zero, Nat.pow_zero, Nat.mod_one, Nat.mul_one,
     Nat.zero_add, Nat.reduceMul]
   have hx := x.isLt
-  omega
+  lia
 
 theorem zSatMono {P Q : SepProp} {m : Mem 64} (hE : P ⊢ Q) : m ⊨ P → m ⊨ Q
   | ⟨hp, hP, hk⟩ => ⟨hp, hE _ hP, hk⟩

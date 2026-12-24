@@ -81,7 +81,7 @@ theorem kid_fits {x : LrArgs V Λ} {t : MachineData} {n : Nat} (hE : x.st.decode
     obtain ⟨Ec, hEc⟩ := Option.isSome_iff_exists.mp hs
     have h1 := decodeE_ext hx hEc
     rw [hdec] at h1; cases h1
-    rw [hd, show dOf t + 1 + n = dOf t + n + 1 by omega]; exact GoN.kid_bound hE hv hk hEc hb
+    rw [hd, show dOf t + 1 + n = dOf t + n + 1 by lia]; exact GoN.kid_bound hE hv hk hEc hb
   have hs : (x.st.decodeE (hOf t)).isSome := by rw [hE]; rfl
   cases σ with
   | f => obtain ⟨a, hv, -, hd, -⟩ := hD; exact same hv (Or.inl rfl) (kids_of_decodeE hs hv).2.2.1 hd

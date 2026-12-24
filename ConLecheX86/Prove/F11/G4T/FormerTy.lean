@@ -135,14 +135,14 @@ theorem list_count {ws : List (BitVec 64)} {lim p : Nat} {ks : List Handle} (h :
 
 omit [XHost] in
 theorem sub_div8 {A b : BitVec 64} {p : Nat} (h : A.toNat = b.toNat + 8 * p) : (A - b).toNat = 8 * p := by
-  rw [BitVec.toNat_sub]; have := A.isLt; have := b.isLt; omega
+  rw [BitVec.toNat_sub]; have := A.isLt; have := b.isLt; lia
 
 end Env
 
 theorem ms_type_val {mw : List (BitVec 64)} {i : Nat} {x : BitVec 64} (hx : x.toNat = 40 * i) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (mw.getD ((x.toNat + 4) / 8) 0#64 >>> (8 * ((x.toNat + 4) % 8))))).toNat =
       (msType mw i).toNat := by
-  rw [hx, zx32_toNat, show (40 * i + 4) / 8 = 5 * i by omega, show (40 * i + 4) % 8 = 4 by omega]
+  rw [hx, zx32_toNat, show (40 * i + 4) / 8 = 5 * i by lia, show (40 * i + 4) % 8 = 4 by lia]
 
 theorem formers_get {p : BlockShape} {i : Nat} (h : i < p.members.length) :
     p.formers[i]? = some (p.members[i]).cvT := by

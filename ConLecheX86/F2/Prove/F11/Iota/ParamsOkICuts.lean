@@ -21,7 +21,7 @@ open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Blk
 /-! ## Block facts -/
 
 theorem ciWords_ge (c : CInfoH) : 4 ≤ ciWords c := by
-  cases c <;> simp only [ciWords] <;> omega
+  cases c <;> simp only [ciWords] <;> lia
 
 theorem ciWords_of_ne3 {c : CInfoH} (h : ciKind c ≠ 3) : ciWords c = 4 := by
   cases c <;> first | rfl | exact absurd rfl h
@@ -31,7 +31,7 @@ theorem membersWords_ge : ∀ l : List CInfoH, 4 * l.length ≤ membersWords l
   | c :: l => by
     have := ciWords_ge c
     have := membersWords_ge l
-    simp only [membersWords, List.length_cons]; omega
+    simp only [membersWords, List.length_cons]; lia
 
 theorem member_at {ws : List (BitVec 64)} {top : Nat} :
     ∀ (l : List CInfoH) (p k : Nat), MembersAt ws top p l →
@@ -43,11 +43,11 @@ theorem member_at {ws : List (BitVec 64)} {top : Nat} :
     cases i with
     | zero => simpa using hc
     | succ i =>
-      have h0 : ciKind c ≠ 3 := hk 0 (by simp) (by omega)
+      have h0 : ciKind c ≠ 3 := hk 0 (by simp) (by lia)
       rw [ciWords_of_ne3 h0] at hl
       have := member_at l (p + 4) (k - 1) hl
-        (fun j hj hjk => hk (j + 1) (by simp; omega) (by omega)) i (by simpa using hi) (by omega)
-      rw [show p + 4 * (i + 1) = p + 4 + 4 * i by omega]
+        (fun j hj hjk => hk (j + 1) (by simp; lia) (by lia)) i (by simpa using hi) (by lia)
+      rw [show p + 4 * (i + 1) = p + 4 + 4 * i by lia]
       exact this
 
 theorem kind1 {c : CInfoH} (h : ciKind c = 1) : ∃ cv caps, c = .indInfo cv caps := by
@@ -74,27 +74,27 @@ theorem BF.of {σ : RState} {x : RbA} {t : MachineData} (h : RbA.regs σ x t) (h
   obtain ⟨-, -, -, -, ⟨nT, nC, nR, hT, hC, hR, hlen, hhw, hk, htop, hms⟩, htl, hbnd, -⟩ := h
   have e1 : x.nT = nT := by
     show (x.b.bw.getD x.o 0#64).toNat % 2 ^ 16 = nT
-    rw [hhw]; omega
+    rw [hhw]; lia
   have e2 : x.nC = nC := by
     show (x.b.bw.getD x.o 0#64).toNat / 2 ^ 16 % 2 ^ 16 = nC
-    rw [hhw]; omega
+    rw [hhw]; lia
   have hmw := membersWords_ge x.block
-  refine ⟨by omega, by omega, by omega, ?_, by omega, ?_, ho, hbnd⟩
+  refine ⟨by lia, by lia, by lia, ?_, by lia, ?_, ho, hbnd⟩
   · intro i hi; rw [e1, e2]; exact hk i hi
   · intro i hi hik
     refine member_at x.block (x.o + 1) (x.nT + x.nC) hms (fun j hj hjk => ?_) i hi hik
     rw [hk j hj]
-    have : j < nT + nC := by omega
-    split <;> (try split) <;> omega
+    have : j < nT + nC := by lia
+    split <;> (try split) <;> lia
 
 theorem BF.ty {x : RbA} (hb : BF x) {i : Nat} (hi : i < x.nT) :
     ∃ cv caps, x.block[i]? = some (.indInfo cv caps) ∧
       (x.b.bw.getD (x.o + 1 + 4 * i + 2) 0#64).toNat = cv.type := by
-  have hil : i < x.block.length := by have := hb.ln; omega
+  have hil : i < x.block.length := by have := hb.ln; lia
   have hk := hb.kind i hil
   rw [if_pos hi] at hk
   obtain ⟨cv, caps, he⟩ := kind1 hk
-  have hm := hb.mem i hil (by omega)
+  have hm := hb.mem i hil (by lia)
   rw [he] at hm
   obtain ⟨-, -, ⟨-, -, hty⟩, -⟩ := hm
   exact ⟨cv, caps, by rw [List.getElem?_eq_getElem hil, he], hty⟩
@@ -102,11 +102,11 @@ theorem BF.ty {x : RbA} (hb : BF x) {i : Nat} (hi : i < x.nT) :
 theorem BF.ctor {x : RbA} (hb : BF x) {j : Nat} (hj : j < x.nC) :
     ∃ cv nP nF Ty, x.block[x.nT + j]? = some (.ctorInfo cv nP nF Ty) ∧
       (x.b.bw.getD (x.o + 1 + 4 * (x.nT + j) + 3) 0#64).toNat = nP + 2 ^ 32 * nF ∧ nP < 2 ^ 32 := by
-  have hil : x.nT + j < x.block.length := by have := hb.ln; omega
+  have hil : x.nT + j < x.block.length := by have := hb.ln; lia
   have hk := hb.kind (x.nT + j) hil
-  rw [if_neg (by omega), if_pos (by omega)] at hk
+  rw [if_neg (by lia), if_pos (by lia)] at hk
   obtain ⟨cv, nP, nF, Ty, he⟩ := kind2 hk
-  have hm := hb.mem (x.nT + j) hil (by omega)
+  have hm := hb.mem (x.nT + j) hil (by lia)
   rw [he] at hm
   obtain ⟨-, -, -, h3, h32⟩ := hm
   exact ⟨cv, nP, nF, Ty, by rw [List.getElem?_eq_getElem hil, he], h3, h32⟩
@@ -115,8 +115,8 @@ theorem BF.recs {x : RbA} (hb : BF x) : ∀ c ∈ x.block.drop (x.nT + x.nC), ci
   intro c hc
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hc
   rw [List.getElem_drop]
-  have hil : x.nT + x.nC + i < x.block.length := by simp at hi; omega
-  rw [hb.kind _ hil, if_neg (by omega), if_neg (by omega)]
+  have hil : x.nT + x.nC + i < x.block.length := by simp at hi; lia
+  rw [hb.kind _ hil, if_neg (by lia), if_neg (by lia)]
 
 /-! ## The cut table -/
 

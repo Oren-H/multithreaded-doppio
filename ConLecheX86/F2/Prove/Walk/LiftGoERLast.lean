@@ -24,7 +24,7 @@ theorem r_last {k : Nat} (hk : XInfixAt code k) {dd : Nat} (x : LiftEArgs) (R : 
   rw [← h3.r14] at hwS
   rw [← h3.r15] at hwB
   have hkf := (ConLecheX86.F2.Prove.Store.MkApp.kid_facts2 hx.img hdec).2.1
-  have hj : s.regs.rdi.toBitVec.toNat < x.img.us.length := by rw [hdi]; omega
+  have hj : s.regs.rdi.toBitVec.toNat < x.img.us.length := by rw [hdi]; lia
   simp only [Mem3, Cells, LiftCells, StoreCells2, HotCellsApp2, HotCells]
   rw [← h3.r14, ← h3.r15]
   as_aux_lemma =>

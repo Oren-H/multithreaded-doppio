@@ -34,7 +34,7 @@ theorem ib_field_sorts_meets [XHost] (T : TierI) {k : Nat}
     (fieldSortsG T nd).Meets 0 (Kraken.Labels.label! "ib_field_sorts") := by
   rw [← ConLecheX86.F2.Prove.F11.Leaf.FieldSortsCode.code_eq_text] at hk
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   simp only [BitVec.ofNat_eq_ofNat, BitVec.sub_zero, memRegion_zero, emp_sepConj] at hmem
   exact (cuts2 T c nd x R ra t).runs_label (fun

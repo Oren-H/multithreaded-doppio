@@ -72,7 +72,7 @@ theorem r_abyte' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
   xrunH hk
   xcallHe (hbv_bv g.wi.lit (hbyteval g.wi.lit)) with
     (⟨x.p, x.q.img, x.q.vi, g.wi.ids, idxVal g.idx, .byteArrayVal b, M⟩ : Args V ExprRec) (frame := Fy)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [lendC, aQ_r9, bvO_bv, bvE_bv, callEntry, MachineData.noMem, Reg64s.get64,
       Reg64s.set64]
@@ -93,7 +93,7 @@ theorem r_abyte' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
       rw [h14]; exact hpacc.2.1
     · show RdOK s.regs.rsi.toBitVec (b.data.toList.map UInt8.toBitVec).length
       rw [ho', hlen']
-      exact RdOK.within_wr hlacc.2.2.1 (by rw [BitVec.sub_self, BitVec.toNat_zero]; omega)
+      exact RdOK.within_wr hlacc.2.2.1 (by rw [BitVec.sub_self, BitVec.toNat_zero]; lia)
   case hstk => exact stk_call_r9 hsp hstk hdc
   case hend =>
     intro ra' a' s' hends hm'

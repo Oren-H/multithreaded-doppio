@@ -55,7 +55,7 @@ theorem tail_exit_at {α α' β β' : Type} {sig : KSig α β} {sig' : KSig α' 
     rw [hx0, emp_sepConj]
     exact h
   · have harea := hacc.2.2
-    exact StackArea.guard (slack := 0) harea (by have := harea.1; omega)
+    exact StackArea.guard (slack := 0) harea (by have := harea.1; lia)
   · intro st ho
     refine Eventually.done _ (hT st ?_)
     have hpost : (rmC V sig' m' n').post (atArg V a x' σ' φ' b) ({ s with dmem := mm } : MachineData).noMem

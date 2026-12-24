@@ -34,8 +34,8 @@ theorem low48 {a b : BitVec 64} : (a ^^^ b) <<< 16 = 0#64 ↔ a.toNat % 2 ^ 48 =
     have h' := congrArg (fun y => y.getLsbD (i + 16)) h
     simp only [BitVec.getLsbD_shiftLeft, BitVec.getLsbD_xor, BitVec.getLsbD_zero] at h'
     simp only [BitVec.getLsbD_setWidth]
-    have h1 : i + 16 < 64 := by omega
-    have h2 : ¬ i + 16 < 16 := by omega
+    have h1 : i + 16 < 64 := by lia
+    have h2 : ¬ i + 16 < 16 := by lia
     simp only [h1, h2, decide_true, decide_false, Bool.not_false, Bool.true_and, Nat.add_sub_cancel] at h'
     have h3 : decide (i < 48) = true := by simpa using hi
     rw [h3, Bool.true_and, Bool.true_and]
@@ -49,7 +49,7 @@ theorem low48 {a b : BitVec 64} : (a ^^^ b) <<< 16 = 0#64 ↔ a.toNat % 2 ^ 48 =
     simp only [BitVec.getLsbD_shiftLeft, BitVec.getLsbD_xor, BitVec.getLsbD_zero]
     by_cases h16 : i < 16
     · simp [h16]
-    · have h3 : decide (i - 16 < 48) = true := by simp; omega
+    · have h3 : decide (i - 16 < 48) = true := by simp; lia
       rw [h3, Bool.true_and, Bool.true_and] at h'
       rw [h']; simp
 
@@ -60,7 +60,7 @@ theorem u8_eq (b : BitVec 8) (c : UInt8) : UInt8.ofBitVec b = c ↔ b.toNat = c.
 omit [XHost] in
 theorem sum48 (a : BitVec 64) : a.toNat % 2 ^ 48 = byteAt a 0 + 2 ^ 8 * byteAt a 1 + 2 ^ 16 * byteAt a 2 + 2 ^ 24 * byteAt a 3 +
     2 ^ 32 * byteAt a 4 + 2 ^ 40 * byteAt a 5 := by
-  unfold byteAt; generalize a.toNat = N; omega
+  unfold byteAt; generalize a.toNat = N; lia
 
 omit [XHost] in
 /-- The six bytes `,"fn":` stand at `o` exactly when the code's test is 0. -/
@@ -77,12 +77,12 @@ theorem kApp1_of {L : List (BitVec 8)} {o : Nat} (hL : o + 8 ≤ L.length) {d1 d
   have f0 := hf 0 (by decide); have f1 := hf 1 (by decide); have f2 := hf 2 (by decide)
   have f3 := hf 3 (by decide); have f4 := hf 4 (by decide); have f5 := hf 5 (by decide)
   simp only [List.getElem_cons_zero, List.getElem_cons_succ, BitVec.toNat_ofNat] at f0 f1 f2 f3 f4 f5
-  have hw : Win (bytesU L) o kApp1 ↔ (L[o + 0]'(by omega)).toNat = 44 ∧ (L[o + 1]'(by omega)).toNat = 34 ∧ (L[o + 2]'(by omega)).toNat = 102 ∧
-      (L[o + 3]'(by omega)).toNat = 110 ∧ (L[o + 4]'(by omega)).toNat = 34 ∧ (L[o + 5]'(by omega)).toNat = 58 := by
+  have hw : Win (bytesU L) o kApp1 ↔ (L[o + 0]'(by lia)).toNat = 44 ∧ (L[o + 1]'(by lia)).toNat = 34 ∧ (L[o + 2]'(by lia)).toNat = 102 ∧
+      (L[o + 3]'(by lia)).toNat = 110 ∧ (L[o + 4]'(by lia)).toNat = 34 ∧ (L[o + 5]'(by lia)).toNat = 58 := by
     have e : (bytesU L).drop o = bytesU (L.drop o) := by rw [bytesU, bytesU, List.map_drop]
-    have e6 : (L.drop o).take 6 = [L[o + 0]'(by omega), L[o + 1]'(by omega), L[o + 2]'(by omega), L[o + 3]'(by omega), L[o + 4]'(by omega), L[o + 5]'(by omega)] := by
+    have e6 : (L.drop o).take 6 = [L[o + 0]'(by lia), L[o + 1]'(by lia), L[o + 2]'(by lia), L[o + 3]'(by lia), L[o + 4]'(by lia), L[o + 5]'(by lia)] := by
       apply List.ext_getElem
-      · simp; omega
+      · simp; lia
       · intro i h1 h2
         have hi : i < 6 := by simpa using h2
         simp only [List.getElem_take, List.getElem_drop]
@@ -99,12 +99,12 @@ theorem kApp1_of {L : List (BitVec 8)} {o : Nat} (hL : o + 8 ≤ L.length) {d1 d
   clear hf h0 h1 h2 h3 h4 h5 f0 f1 f2 f3 f4 f5 hw
   generalize byteAt (win L o) 0 = x0 at *; generalize byteAt (win L o) 1 = x1 at *; generalize byteAt (win L o) 2 = x2 at *
   generalize byteAt (win L o) 3 = x3 at *; generalize byteAt (win L o) 4 = x4 at *; generalize byteAt (win L o) 5 = x5 at *
-  constructor <;> intro h <;> omega
+  constructor <;> intro h <;> lia
 
 omit [XHost] in
 /-- The first digit behind `,"fn":`. -/
 theorem fn_d1 {L : List (BitVec 8)} {o : Nat} (hL : o + 8 ≤ L.length) {d1 d2 : BitVec 8} (h : win L o = fnW d1 d2) :
-    L[o + 6]'(by omega) = d1 := by
+    L[o + 6]'(by lia) = d1 := by
   have h1 := byteAt_win (L := L) (i := o) (k := 6) (by decide) hL
   have h2 : byteAt (fnW d1 d2) 6 = d1.toNat := byteAt_wob rfl (by decide)
   apply BitVec.eq_of_toNat_eq
@@ -140,10 +140,10 @@ omit [XHost] in
 theorem Due.top {n N : Nat} {r : BitVec 64} (h : Due n N r) (h3 : 3 ≤ n) : 48 ≤ byteAt r 7 ∧ byteAt r 7 ≤ 57 := by
   cases h with
   | img pre hpre h1 h2 h =>
-    obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
+    obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by lia⟩
     obtain ⟨q, a, b, c, hN, ha, hb, hc⟩ := dig3_ex N
     have hu := imgW_upper hpre hN ha hb hc
-    rw [h, hu.2.2.1]; omega
+    rw [h, hu.2.2.1]; lia
   | dead h3 h4 h5 h6 h7 => exact h7
 
 omit [XHost] in
@@ -154,7 +154,7 @@ omit [XHost] in
 /-- One more in the last byte, without a carry. -/
 theorem add_one7 {r : BitVec 64} (h : r.toNat < 2 ^ 64 - 2 ^ 56) :
     (r + 72057594037927936#64).toNat = r.toNat + 72057594037927936 := by
-  rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by decide : 72057594037927936 < 2 ^ 64), Nat.mod_eq_of_lt (by omega)]
+  rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by decide : 72057594037927936 < 2 ^ 64), Nat.mod_eq_of_lt (by lia)]
 
 omit [XHost] in
 theorem ult_of_add {r : BitVec 64} (h7 : byteAt r 7 ≤ 57) (h : (r + 72057594037927936#64).ult 4179340454199820288#64 = true) :
@@ -164,9 +164,9 @@ theorem ult_of_add {r : BitVec 64} (h7 : byteAt r 7 ≤ 57) (h : (r + 7205759403
     unfold byteAt at h7
     rw [show 2 ^ (8 * 7) = 72057594037927936 from rfl] at h7
     generalize r.toNat = N at *
-    omega
-  rw [ult_nat (by decide), add_one7 (by omega)] at h
-  rw [ult_nat (by decide)]; omega
+    lia
+  rw [ult_nat (by decide), add_one7 (by lia)] at h
+  rw [ult_nat (by decide)]; lia
 
 omit [XHost] in
 theorem ult_not_add {r : BitVec 64} (h : (r + 72057594037927936#64).ult 4179340454199820288#64 = false) :
@@ -177,7 +177,7 @@ theorem ult_not_add {r : BitVec 64} (h : (r + 72057594037927936#64).ult 41793404
     exfalso
     rw [ult_nat (by decide)] at hc
     have h' : (r + 72057594037927936#64).ult 4179340454199820288#64 = true := by
-      rw [ult_nat (by decide), add_one7 (by omega)]; omega
+      rw [ult_nat (by decide), add_one7 (by lia)]; lia
     rw [h'] at h; exact Bool.noConfusion h
 
 omit [XHost] in
@@ -200,6 +200,6 @@ theorem LiveN.one {n N : Nat} {r : BitVec 64} {g : Rd} (h : LiveN n N r g) (h3 :
     LiveN n (N + 1) (r + 72057594037927936#64) g := by
   obtain ⟨d1, d2, a1, a2, a3, a4, a5, a6, a7⟩ := h
   have hr := nextImg_one (ult_of_add (a6.top h3).2 hu)
-  exact ⟨d1, d2, a1, a2, a3, a4, fun h => by have := a5 h; omega, a6.next h3 hr, fun hn => by subst hn; rw [a7 rfl]; exact (first9_congr (a6.first_nine hr)).symm⟩
+  exact ⟨d1, d2, a1, a2, a3, a4, fun h => by have := a5 h; lia, a6.next h3 hr, fun hn => by subst hn; rw [a7 rfl]; exact (first9_congr (a6.first_nine hr)).symm⟩
 
 end ConLecheX86.F2.Prove.F1.PsLines2

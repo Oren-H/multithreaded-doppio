@@ -38,20 +38,20 @@ theorem qp_head {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 →
   have hrL := h0.core.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   have hK := hA.2.1
   rw [← h14] at hK
-  have hrm := in_bytes hLA h0.lt (win_prefix hLA h0.lt (by decide) h0.win) (show 64 ≤ 64 by omega)
+  have hrm := in_bytes hLA h0.lt (win_prefix hLA h0.lt (by decide) h0.win) (show 64 ≤ 64 by lia)
   have h6l : kPiW.length = 6 := rfl
   have rd := fun (a : Nat) (addr : BitVec 64) (ha : addr = lpAt x j a) (hb : a + 8 ≤ 64) =>
     rd_at (Q := LoopMem dc x (LpWords t.regs.r14.toBitVec w v ∗ (KtCells t.regs.r14.toBitVec ∗ R)) ra t (qSt q c0 t0) g
-      s.regs.rsp.toBitVec) (off x.ls j + a) .W64 (by simp only [LoopMem]; xent) (by simp only [Width.bytes]; omega) ha
+      s.regs.rsp.toBitVec) (off x.ls j + a) .W64 (by simp only [LoopMem]; xent) (by simp only [Width.bytes]; lia) ha
   have rk := fun (a : Nat) (addr : BitVec 64) (ha : addr = lpAt x j a) (hb : a + 8 ≤ 64) =>
-    rd_at_off (n := 8) hrL (o := off x.ls j + a) (by omega) hLA.2.2.2 ha
-  have a1 : s.regs.rbx.toBitVec + 6#64 = lpAt x j 6 := (lpAt_add h0.rbx).trans (lpAt_eq (by omega))
-  have a2 : s.regs.rbx.toBitVec + 14#64 = lpAt x j 14 := (lpAt_add h0.rbx).trans (lpAt_eq (by omega))
-  have a3 : s.regs.rbx.toBitVec + 22#64 = lpAt x j 22 := (lpAt_add h0.rbx).trans (lpAt_eq (by omega))
-  have a4 : s.regs.rbx.toBitVec + 30#64 = lpAt x j 30 := (lpAt_add h0.rbx).trans (lpAt_eq (by omega))
-  have a5 : s.regs.rbx.toBitVec + 42#64 = lpAt x j 42 := (lpAt_add h0.rbx).trans (lpAt_eq (by omega))
-  have r1 := rd 6 _ a1 (by omega)
-  have k1 := rk 6 _ a1 (by omega)
+    rd_at_off (n := 8) hrL (o := off x.ls j + a) (by lia) hLA.2.2.2 ha
+  have a1 : s.regs.rbx.toBitVec + 6#64 = lpAt x j 6 := (lpAt_add h0.rbx).trans (lpAt_eq (by lia))
+  have a2 : s.regs.rbx.toBitVec + 14#64 = lpAt x j 14 := (lpAt_add h0.rbx).trans (lpAt_eq (by lia))
+  have a3 : s.regs.rbx.toBitVec + 22#64 = lpAt x j 22 := (lpAt_add h0.rbx).trans (lpAt_eq (by lia))
+  have a4 : s.regs.rbx.toBitVec + 30#64 = lpAt x j 30 := (lpAt_add h0.rbx).trans (lpAt_eq (by lia))
+  have a5 : s.regs.rbx.toBitVec + 42#64 = lpAt x j 42 := (lpAt_add h0.rbx).trans (lpAt_eq (by lia))
+  have r1 := rd 6 _ a1 (by lia)
+  have k1 := rk 6 _ a1 (by lia)
   xstep 2
   clear r1 k1
   have w1 := kt_rd (R := R) (dc := dc) (x := x) (ra := ra) (q := qSt q c0 t0) (g := g) (r := s.regs.rsp.toBitVec) (w := w) (v := v)
@@ -63,8 +63,8 @@ theorem qp_head {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 →
     · exact hm
   rename_i e1
   clear w1 o1
-  have r2 := rd 14 _ a2 (by omega)
-  have k2 := rk 14 _ a2 (by omega)
+  have r2 := rd 14 _ a2 (by lia)
+  have k2 := rk 14 _ a2 (by lia)
   xstep 1
   clear r2 k2
   have w2 := kt_rd (R := R) (dc := dc) (x := x) (ra := ra) (q := qSt q c0 t0) (g := g) (r := s.regs.rsp.toBitVec) (w := w) (v := v)
@@ -76,8 +76,8 @@ theorem qp_head {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 →
     · exact hm
   rename_i e2
   clear w2 o2
-  have r3 := rd 22 _ a3 (by omega)
-  have k3 := rk 22 _ a3 (by omega)
+  have r3 := rd 22 _ a3 (by lia)
+  have k3 := rk 22 _ a3 (by lia)
   xstep 1
   clear r3 k3
   have w3 := kt_rd (R := R) (dc := dc) (x := x) (ra := ra) (q := qSt q c0 t0) (g := g) (r := s.regs.rsp.toBitVec) (w := w) (v := v)
@@ -89,8 +89,8 @@ theorem qp_head {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 →
     · exact hm
   rename_i e3
   clear w3 o3
-  have r4 := rd 30 _ a4 (by omega)
-  have k4 := rk 30 _ a4 (by omega)
+  have r4 := rd 30 _ a4 (by lia)
+  have k4 := rk 30 _ a4 (by lia)
   xstep 1
   clear r4 k4
   have w4 := kt_rd (R := R) (dc := dc) (x := x) (ra := ra) (q := qSt q c0 t0) (g := g) (r := s.regs.rsp.toBitVec) (w := w) (v := v)
@@ -128,15 +128,15 @@ theorem qp_k2 {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → B
   have hrL := h0.core.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   have hK := hA.2.1
   rw [← h14] at hK
-  have hrm := in_bytes hLA h0.lt (win_prefix hLA h0.lt (by decide) h0.win) (show 64 ≤ 64 by omega)
+  have hrm := in_bytes hLA h0.lt (win_prefix hLA h0.lt (by decide) h0.win) (show 64 ≤ 64 by lia)
   have h6l : kPiW.length = 6 := rfl
   have rd := fun (a : Nat) (addr : BitVec 64) (ha : addr = lpAt x j a) (hb : a + 8 ≤ 64) =>
     rd_at (Q := LoopMem dc x (LpWords t.regs.r14.toBitVec w v ∗ (KtCells t.regs.r14.toBitVec ∗ R)) ra t (qSt q c0 t0) g
-      s.regs.rsp.toBitVec) (off x.ls j + a) .W64 (by simp only [LoopMem]; xent) (by simp only [Width.bytes]; omega) ha
+      s.regs.rsp.toBitVec) (off x.ls j + a) .W64 (by simp only [LoopMem]; xent) (by simp only [Width.bytes]; lia) ha
   have rk := fun (a : Nat) (addr : BitVec 64) (ha : addr = lpAt x j a) (hb : a + 8 ≤ 64) =>
-    rd_at_off (n := 8) hrL (o := off x.ls j + a) (by omega) hLA.2.2.2 ha
-  have a4 : s.regs.rbx.toBitVec + 30#64 = lpAt x j 30 := (lpAt_add h0.rbx).trans (lpAt_eq (by omega))
-  have a5 : s.regs.rbx.toBitVec + 43#64 = lpAt x j 43 := (lpAt_add h0.rbx).trans (lpAt_eq (by omega))
+    rd_at_off (n := 8) hrL (o := off x.ls j + a) (by lia) hLA.2.2.2 ha
+  have a4 : s.regs.rbx.toBitVec + 30#64 = lpAt x j 30 := (lpAt_add h0.rbx).trans (lpAt_eq (by lia))
+  have a5 : s.regs.rbx.toBitVec + 43#64 = lpAt x j 43 := (lpAt_add h0.rbx).trans (lpAt_eq (by lia))
   have w3 := kt_rd (R := R) (dc := dc) (x := x) (ra := ra) (q := qSt q c0 t0) (g := g) (r := s.regs.rsp.toBitVec) (w := w) (v := v)
     (congrArg _ h14) 2425400 7813865651801039471#64
   have o3 := kt_ok hK 2425400
@@ -147,8 +147,8 @@ theorem qp_k2 {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → B
     · exact hm
   rename_i e3
   clear w3 o3
-  have r4 := rd 30 _ a4 (by omega)
-  have k4 := rk 30 _ a4 (by omega)
+  have r4 := rd 30 _ a4 (by lia)
+  have k4 := rk 30 _ a4 (by lia)
   xstep 1
   clear r4 k4
   have w4 := kt_rd (R := R) (dc := dc) (x := x) (ra := ra) (q := qSt q c0 t0) (g := g) (r := s.regs.rsp.toBitVec) (w := w) (v := v)
@@ -186,16 +186,16 @@ theorem qp_k3 {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → B
   have hrL := h0.core.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   have hK := hA.2.1
   rw [← h14] at hK
-  have hrm := in_bytes hLA h0.lt (win_prefix hLA h0.lt (by decide) h0.win) (show 64 ≤ 64 by omega)
+  have hrm := in_bytes hLA h0.lt (win_prefix hLA h0.lt (by decide) h0.win) (show 64 ≤ 64 by lia)
   have h6l : kPiW.length = 6 := rfl
   have rd := fun (a : Nat) (addr : BitVec 64) (ha : addr = lpAt x j a) (hb : a + 8 ≤ 64) =>
     rd_at (Q := LoopMem dc x (LpWords t.regs.r14.toBitVec w v ∗ (KtCells t.regs.r14.toBitVec ∗ R)) ra t (qSt q c0 t0) g
-      s.regs.rsp.toBitVec) (off x.ls j + a) .W64 (by simp only [LoopMem]; xent) (by simp only [Width.bytes]; omega) ha
+      s.regs.rsp.toBitVec) (off x.ls j + a) .W64 (by simp only [LoopMem]; xent) (by simp only [Width.bytes]; lia) ha
   have rk := fun (a : Nat) (addr : BitVec 64) (ha : addr = lpAt x j a) (hb : a + 8 ≤ 64) =>
-    rd_at_off (n := 8) hrL (o := off x.ls j + a) (by omega) hLA.2.2.2 ha
-  have a4 : s.regs.rbx.toBitVec + 30#64 = lpAt x j 30 := (lpAt_add h0.rbx).trans (lpAt_eq (by omega))
-  have a5 : s.regs.rbx.toBitVec + 47#64 = lpAt x j 47 := (lpAt_add h0.rbx).trans (lpAt_eq (by omega))
-  have a6 : s.regs.rbx.toBitVec + 31#64 = lpAt x j 31 := (lpAt_add h0.rbx).trans (lpAt_eq (by omega))
+    rd_at_off (n := 8) hrL (o := off x.ls j + a) (by lia) hLA.2.2.2 ha
+  have a4 : s.regs.rbx.toBitVec + 30#64 = lpAt x j 30 := (lpAt_add h0.rbx).trans (lpAt_eq (by lia))
+  have a5 : s.regs.rbx.toBitVec + 47#64 = lpAt x j 47 := (lpAt_add h0.rbx).trans (lpAt_eq (by lia))
+  have a6 : s.regs.rbx.toBitVec + 31#64 = lpAt x j 31 := (lpAt_add h0.rbx).trans (lpAt_eq (by lia))
   have w3 := kt_rd (R := R) (dc := dc) (x := x) (ra := ra) (q := qSt q c0 t0) (g := g) (r := s.regs.rsp.toBitVec) (w := w) (v := v)
     (congrArg _ h14) 2425416 8391171928546222703#64
   have o3 := kt_ok hK 2425416
@@ -206,8 +206,8 @@ theorem qp_k3 {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → B
     · exact hm
   rename_i e3
   clear w3 o3
-  have r4 := rd 30 _ a4 (by omega)
-  have k4 := rk 30 _ a4 (by omega)
+  have r4 := rd 30 _ a4 (by lia)
+  have k4 := rk 30 _ a4 (by lia)
   xstep 1
   clear r4 k4
   have w4 := kt_rd (R := R) (dc := dc) (x := x) (ra := ra) (q := qSt q c0 t0) (g := g) (r := s.regs.rsp.toBitVec) (w := w) (v := v)
@@ -219,8 +219,8 @@ theorem qp_k3 {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → B
     · exact hm
   rename_i e4
   clear w4 o4
-  have r6 := rd 31 _ a6 (by omega)
-  have k6 := rk 31 _ a6 (by omega)
+  have r6 := rd 31 _ a6 (by lia)
+  have k6 := rk 31 _ a6 (by lia)
   xstep 1
   clear r6 k6
   have w5 := kt_rd (R := R) (dc := dc) (x := x) (ra := ra) (q := qSt q c0 t0) (g := g) (r := s.regs.rsp.toBitVec) (w := w) (v := v)
@@ -259,16 +259,16 @@ theorem qp_k4 {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → B
   have hrL := h0.core.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   have hK := hA.2.1
   rw [← h14] at hK
-  have hrm := in_bytes hLA h0.lt (win_prefix hLA h0.lt (by decide) h0.win) (show 64 ≤ 64 by omega)
+  have hrm := in_bytes hLA h0.lt (win_prefix hLA h0.lt (by decide) h0.win) (show 64 ≤ 64 by lia)
   have h6l : kPiW.length = 6 := rfl
   have rd := fun (a : Nat) (addr : BitVec 64) (ha : addr = lpAt x j a) (hb : a + 8 ≤ 64) =>
     rd_at (Q := LoopMem dc x (LpWords t.regs.r14.toBitVec w v ∗ (KtCells t.regs.r14.toBitVec ∗ R)) ra t (qSt q c0 t0) g
-      s.regs.rsp.toBitVec) (off x.ls j + a) .W64 (by simp only [LoopMem]; xent) (by simp only [Width.bytes]; omega) ha
+      s.regs.rsp.toBitVec) (off x.ls j + a) .W64 (by simp only [LoopMem]; xent) (by simp only [Width.bytes]; lia) ha
   have rk := fun (a : Nat) (addr : BitVec 64) (ha : addr = lpAt x j a) (hb : a + 8 ≤ 64) =>
-    rd_at_off (n := 8) hrL (o := off x.ls j + a) (by omega) hLA.2.2.2 ha
-  have a4 : s.regs.rbx.toBitVec + 30#64 = lpAt x j 30 := (lpAt_add h0.rbx).trans (lpAt_eq (by omega))
-  have a5 : s.regs.rbx.toBitVec + 49#64 = lpAt x j 49 := (lpAt_add h0.rbx).trans (lpAt_eq (by omega))
-  have a6 : s.regs.rbx.toBitVec + 33#64 = lpAt x j 33 := (lpAt_add h0.rbx).trans (lpAt_eq (by omega))
+    rd_at_off (n := 8) hrL (o := off x.ls j + a) (by lia) hLA.2.2.2 ha
+  have a4 : s.regs.rbx.toBitVec + 30#64 = lpAt x j 30 := (lpAt_add h0.rbx).trans (lpAt_eq (by lia))
+  have a5 : s.regs.rbx.toBitVec + 49#64 = lpAt x j 49 := (lpAt_add h0.rbx).trans (lpAt_eq (by lia))
+  have a6 : s.regs.rbx.toBitVec + 33#64 = lpAt x j 33 := (lpAt_add h0.rbx).trans (lpAt_eq (by lia))
   have w3 := kt_rd (R := R) (dc := dc) (x := x) (ra := ra) (q := qSt q c0 t0) (g := g) (r := s.regs.rsp.toBitVec) (w := w) (v := v)
     (congrArg _ h14) 2425432 7598263559171744367#64
   have o3 := kt_ok hK 2425432
@@ -279,8 +279,8 @@ theorem qp_k4 {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → B
     · exact hm
   rename_i e3
   clear w3 o3
-  have r4 := rd 30 _ a4 (by omega)
-  have k4 := rk 30 _ a4 (by omega)
+  have r4 := rd 30 _ a4 (by lia)
+  have k4 := rk 30 _ a4 (by lia)
   xstep 1
   clear r4 k4
   have w4 := kt_rd (R := R) (dc := dc) (x := x) (ra := ra) (q := qSt q c0 t0) (g := g) (r := s.regs.rsp.toBitVec) (w := w) (v := v)
@@ -292,8 +292,8 @@ theorem qp_k4 {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → B
     · exact hm
   rename_i e4
   clear w4 o4
-  have r6 := rd 33 _ a6 (by omega)
-  have k6 := rk 33 _ a6 (by omega)
+  have r6 := rd 33 _ a6 (by lia)
+  have k6 := rk 33 _ a6 (by lia)
   xstep 1
   clear r6 k6
   have w5 := kt_rd (R := R) (dc := dc) (x := x) (ra := ra) (q := qSt q c0 t0) (g := g) (r := s.regs.rsp.toBitVec) (w := w) (v := v)

@@ -21,6 +21,6 @@ theorem defeqListK_of_listC [XHost] {V : ConLecheX86.F2.Prove.F7.KView} {K : Env
     (fun _ _ _ hh => hh) h
   intro σ x t hr
   obtain ⟨hdi, hsi, hdx, hbl, hcx, ⟨_, _, hla, hpa⟩, ⟨_, _, _, hpb⟩⟩ := hr
-  exact ⟨hdi, hsi, hdx, hcx, hbl, Nat.lt_of_lt_of_le hla (Nat.pow_le_pow_right (by omega) (by omega)), fun c hc => hpa c hc, fun c hc => hpb c hc⟩
+  exact ⟨hdi, hsi, hdx, hcx, hbl, Nat.lt_of_lt_of_le hla (Nat.pow_le_pow_right (by lia) (by lia)), fun c hc => hpa c hc, fun c hc => hpb c hc⟩
 
 end ConLecheX86.F2.Prove.F7.IotaB.DefeqListBridge

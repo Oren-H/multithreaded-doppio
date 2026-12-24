@@ -57,7 +57,7 @@ theorem cut0_iff {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : 
   have e := rng64u img.us h
   rw [lbr_fld hok hv] at e
   have e16 : (BitVec.setWidth 16 (img.us.getD h 0#32 >>> 16)).toNat = st.lbr h := by
-    rw [← e]; simp only [BitVec.toNat_setWidth]; omega
+    rw [← e]; simp only [BitVec.toNat_setWidth]; lia
   constructor
   · intro h0
     rw [h0] at e16
@@ -67,7 +67,7 @@ theorem cut0_iff {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : 
     apply BitVec.eq_of_toNat_eq
     simp only [lbrCut, satLbr, Bool.and_eq_true, decide_eq_true_eq] at hc
     rw [e16, BitVec.toNat_ofNat]
-    omega
+    lia
 
 omit [XHost] in
 /-- The range field compared with `0`, as a Boolean test. -/
@@ -89,13 +89,13 @@ theorem bvar_not_cut0 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) 
   have hl : st.lbr h = lbrSucc i := by
     simp only [Store.lbr, ConLecheX86.Link.hdrD_of_viewE hok.wf hv, hdrOf]
   simp only [lbrCut, hl, lbrSucc, satLbr, Bool.and_eq_false_iff, decide_eq_false_iff_not]
-  omega
+  lia
 
 omit [XHost] in
 /-- A tag byte compared equal with a constant: the tag field is that constant. -/
 theorem tag8_is {us : List (BitVec 32)} {j c : Nat} (h : BitVec.setWidth 8 (us.getD j 0#32) = BitVec.ofNat 8 c)
     (hc : c < 256 := by decide) : ConLecheX86.Prove.Store.fld (hdrAt us j) 0 8 = c := by
-  rw [← tag8_toNat, h, BitVec.toNat_ofNat]; omega
+  rw [← tag8_toNat, h, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 /-- A tag byte compared unequal with a constant: the tag field is not that constant. -/
@@ -104,7 +104,7 @@ theorem tag8_ne {us : List (BitVec 32)} {j c : Nat}
     ConLecheX86.Prove.Store.fld (hdrAt us j) 0 8 ≠ c := by
   intro he
   have : BitVec.setWidth 8 (us.getD j 0#32) = BitVec.ofNat 8 c :=
-    BitVec.eq_of_toNat_eq (by rw [tag8_toNat, he, BitVec.toNat_ofNat]; omega)
+    BitVec.eq_of_toNat_eq (by rw [tag8_toNat, he, BitVec.toNat_ofNat]; lia)
   rw [this] at h; simp at h
 
 /-! ## A tail jump to `dom_match_go` -/

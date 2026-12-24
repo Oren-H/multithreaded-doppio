@@ -22,7 +22,7 @@ theorem span_ls {st : Store} (hwf : st.WF) {h : Handle} {l : List Handle} (hv : 
   have h3 := hwf.top_le
   rw [hn'] at h1
   simp only [Handle] at h1 ⊢
-  omega
+  lia
 
 omit [XHost] in
 /-- The name of a constant node decodes. -/
@@ -39,7 +39,7 @@ omit [XHost] in
 theorem sw64_toNat (w : BitVec 64) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 w)).toNat = (BitVec.setWidth 32 w).toNat := by
   have := (BitVec.setWidth 32 w).isLt
-  rw [BitVec.toNat_setWidth]; exact Nat.mod_eq_of_lt (by omega)
+  rw [BitVec.toNat_setWidth]; exact Nat.mod_eq_of_lt (by lia)
 
 omit [XHost] in
 /-- A name word the code read equals the H slot it matched. -/

@@ -32,7 +32,7 @@ theorem pad_ret_of_place {st st' : Store} {img img' : StoreImg2} {v h : Nat} (ho
     have h1 : h + ent.node.units ≤ st.top := Nat.le_trans (hok.wf2.span h ent hent).2 (Nat.le_refl _)
     have h2 := Node.units_pos ent.node
     rw [hok.top] at hlt
-    omega
+    lia
   · rw [he, ← hok.top] at hlt
     exact hlt
 
@@ -100,13 +100,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.Prove.Nat.Make.code k) (dg 
   xrun hk
   ·
     xcallH hbn with (⟨x.st, x.img, x.g, x.ls, x.lr⟩ : ConLecheX86.F2.Prove.Store.MkBigNat.Args)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [ConLecheX86.F2.Prove.Store.MkBigNat.mkBigNatC, callEntry, MachineData.noMem, Reg64s.get64,
         Reg64s.set64]
       xnormt
       xent
-    case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; bv_omega
+    case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => exact hdf
     case hargs => exact ⟨hok, hlr, hsi⟩
     case hacc => exact ⟨hsa, hga, hrd⟩
@@ -122,7 +122,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.Prove.Nat.Make.code k) (dg 
       xend
       refine Or.inl ⟨rfl, ⟨?_, rfl, ⟨hbx, hbp, h12, h13, h14, h15⟩, ?_⟩, hkept, trivial⟩
       · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64; rw [hsp]
-      · apply sysv_ret_mem (by omega)
+      · apply sysv_ret_mem (by lia)
         rw [← hsp, ConLecheX86.Prove.Nat.Make.grant_pad_call _ _ hdg]
         refine Satisfies.mono (sepConj_mono_left (pointsTo64_memRegion _ ra.toBitVec)) ?_
         refine Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left (sepConj_mono_left
@@ -135,13 +135,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.Prove.Nat.Make.code k) (dg 
     have h0 : s.regs.rsi.toBitVec = 0#64 := by assumption
     have hl0 : x.ls = [] := List.eq_nil_of_length_eq_zero (by rw [← hsi, h0]; rfl)
     xcallH hnl with (⟨x.st, x.img, x.g, 0, x.lr⟩ : ConLecheX86.F2.Prove.Store.MkNatLit.Args)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [ConLecheX86.F2.Prove.Store.MkNatLit.mkNatLitC, callEntry, MachineData.noMem, Reg64s.get64,
         Reg64s.set64]
       xnormt
       xent
-    case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; bv_omega
+    case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => exact hdf
     case hargs => exact ⟨hok, hlr, rfl⟩
     case hacc => exact ⟨hsa, hga⟩
@@ -157,7 +157,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.Prove.Nat.Make.code k) (dg 
       xend
       refine Or.inl ⟨rfl, ⟨?_, rfl, ⟨hbx, hbp, h12, h13, h14, h15⟩, ?_⟩, hkept, trivial⟩
       · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64; rw [hsp]
-      · apply sysv_ret_mem (by omega)
+      · apply sysv_ret_mem (by lia)
         rw [← hsp, ConLecheX86.Prove.Nat.Make.grant_pad_call _ _ hdg]
         refine Satisfies.mono (sepConj_mono_left (pointsTo64_memRegion _ ra.toBitVec)) ?_
         simp only [ConLecheX86.F2.Prove.Store.MkNatLit.mkNatLitC, GenMadePost2, callEntry, MachineData.noMem,
@@ -179,13 +179,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.Prove.Nat.Make.code k) (dg 
     rw [hw, pointsToWords64RO_cons, pointsToWords64RO_nil]
     xrun hk
     xcallH hnl with (⟨x.st, x.img, x.g, w.toNat, x.lr⟩ : ConLecheX86.F2.Prove.Store.MkNatLit.Args)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [ConLecheX86.F2.Prove.Store.MkNatLit.mkNatLitC, callEntry, MachineData.noMem, Reg64s.get64,
         Reg64s.set64]
       xnormt
       xent
-    case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; bv_omega
+    case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => exact hdf
     case hargs => exact ⟨hok, hlr, rfl⟩
     case hacc => exact ⟨hsa, hga⟩
@@ -201,7 +201,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.Prove.Nat.Make.code k) (dg 
       xend
       refine Or.inl ⟨rfl, ⟨?_, rfl, ⟨hbx, hbp, h12, h13, h14, h15⟩, ?_⟩, hkept, trivial⟩
       · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64; rw [hsp]
-      · apply sysv_ret_mem (by omega)
+      · apply sysv_ret_mem (by lia)
         rw [← hsp, ConLecheX86.Prove.Nat.Make.grant_pad_call _ _ hdg]
         refine Satisfies.mono (sepConj_mono_left (pointsTo64_memRegion _ ra.toBitVec)) ?_
         simp only [ConLecheX86.F2.Prove.Store.MkNatLit.mkNatLitC, GenMadePost2, callEntry, MachineData.noMem,
@@ -216,7 +216,7 @@ theorem make_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.Prove.Nat.Make.code
     (hbn : ConLecheX86.F2.Prove.Store.MkBigNat.mkBigNatC.Meets dg (Kraken.Labels.label! "st_mk_bignat")) :
     makeC.Meets (dg + 16) (Kraken.Labels.label! "nat_make") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts dg x R ra t).runs_label (fun | .entry => r_entry hk dg hdg hnl hbn x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk.2, rfl⟩ hmem

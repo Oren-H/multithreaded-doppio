@@ -32,14 +32,14 @@ theorem three_field_lt {nP nF : Nat} {ty : Handle} {q : List Handle × Handle} {
     3 * nF < 2 ^ 32 := by
   have hle := Dgen.three_stripPis_le hwf (nP + nF) ty hr
   by_cases h0 : nP + nF = 0
-  · have : nF = 0 := by omega
+  · have : nF = 0 := by lia
     subst this
-    omega
-  · obtain ⟨m, hm⟩ : ∃ m, nP + nF = m + 1 := ⟨nP + nF - 1, by omega⟩
+    lia
+  · obtain ⟨m, hm⟩ : ∃ m, nP + nF = m + 1 := ⟨nP + nF - 1, by lia⟩
     have hr' : (stripPis (σ := σ) (m + 1) ty) s = .ok (some q, s') := by rw [← hm]; exact hr
     have h32 := LiveE.lt32 hwf (stripPis_arg_live hr')
     (try simp only [Handle] at *)
-    omega
+    lia
 
 /-! ## 2. The whole block, in the form the supplier consumes -/
 

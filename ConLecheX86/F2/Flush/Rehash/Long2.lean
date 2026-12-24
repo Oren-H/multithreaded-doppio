@@ -30,12 +30,12 @@ theorem r_vlen {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra :
   obtain ⟨entv, hentv, hnodev⟩ := node?_eq_some hv
   have hspan : h + entv.node.units ≤ x.P := Tiles2.le (Tiles2.at_node htiles hlt hentv)
   have hue : entv.node.units = sz := by rw [hnodev]; exact hunits
-  have hjq : s.regs.rdx.toBitVec.toNat + 3 < img.us.length := by rw [hrdx]; have := var_span hvar; have := var_klen_pos hvar; have := units_not_small (small_false_of_var hvar); omega
+  have hjq : s.regs.rdx.toBitVec.toNat + 3 < img.us.length := by rw [hrdx]; have := var_span hvar; have := var_klen_pos hvar; have := units_not_small (small_false_of_var hvar); lia
   have hns : v.small = false := small_false_of_var hvar
   have hsz : sz = 2 * v.words := by rw [← hunits]; exact units_not_small hns
   have hvs := var_span hvar
   have hklpos : 0 < (genKeyWords v).length := var_klen_pos hvar
-  have hkl : e = q + 2 + 2 * (genKeyWords v).length := by omega
+  have hkl : e = q + 2 + 2 * (genKeyWords v).length := by lia
   have htag0 : fld (hdrAt img.us h) 0 8 = tagOf v := by
     have hhd := (hinv.arena_at entv hentv).1.tag
     rw [hnodev] at hhd
@@ -48,7 +48,7 @@ theorem r_vlen {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra :
       simpa [genVar] using hvv
     have hv' : x.st.node? h = some (.e (.natLit n)) := by rw [← hvn]; exact hv
     have hoff6 : q = h + 6 := by rw [hvn] at hoff; exact hoff
-    rw [u64At_congr (hinv.arena.high (h + 6) (by omega)) (hinv.arena.high (h + 6 + 1) (by omega))]
+    rw [u64At_congr (hinv.arena.high (h + 6) (by lia)) (hinv.arena.high (h + 6 + 1) (by lia))]
     exact (hok.2.2.bigLink2 h n hv' hn).2
   have hktag : (img.us.getD q 0).toNat % 256 = genKeyTag v := by
     rw [hoff]
@@ -59,39 +59,39 @@ theorem r_vlen {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra :
       have hk' : (img.us.getD q 0#32).toNat % 256 = genKeyTag v := hktag
       simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
       have := (img.us.getD q 0#32).isLt
-      omega
+      lia
     rw [hw, BitVec.mul_comm]
     rfl
   have hkey : ChunkKeyAt2 x.img.us h v := hok.2.2.key2 h v hv hvar
   have hword : img.us.getD (q + 3) 0#32 ++ img.us.getD (q + 2) 0#32 = (genKeyWords v).getD 0 0#64 := by
     have hk' := hkey 0 hklpos
-    rw [show h + 2 * (genOff v + 1 + 0) = q + 2 from by omega] at hk'
+    rw [show h + 2 * (genOff v + 1 + 0) = q + 2 from by lia] at hk'
     rw [← hk']
-    exact u64At_congr (hinv.arena.high (q + 2) (by omega)) (hinv.arena.high (q + 2 + 1) (by omega))
+    exact u64At_congr (hinv.arena.high (q + 2) (by lia)) (hinv.arena.high (q + 2 + 1) (by lia))
   simp only [cutCells2, StoreCells2]
   xrun hk
   ·
     rename_i hlt32
     have hw16 : v.words < 16 := by
       simp only [BitVec.ult, decide_eq_true_eq] at hlt32
-      rw [hrsi, BitVec.toNat_ofNat] at hlt32; omega
+      rw [hrsi, BitVec.toNat_ofNat] at hlt32; lia
     have hshort : keyLong v = false := by
       cases hkl2 : keyLong v with
       | false => rfl
-      | true => exact absurd ((keyLong_iff hnls).mp hkl2) (by omega)
+      | true => exact absurd ((keyLong_iff hnls).mp hkl2) (by lia)
     xcut (Cut2.var img g h sz q e v)
     · exact ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩, hinv, ⟨hv, hnl⟩, hunits, hlt,
         { rdx := hrdx, rsi := hrsi, isVar := hvar, ends := hends, off := hoff, hiq := hiq, small := hsmall }, hshort⟩
     · first
         | exact hm
         | (simp only [cutCells2, StoreCells2] at hm ⊢; xsep hm)
-    · omega
+    · lia
   ·
     rename_i hge32 _
     have hw16 : 16 ≤ v.words := by
       have h1 : (s.regs.rsi.toBitVec).ult 32#64 = false := by assumption
       simp only [BitVec.ult, decide_eq_false_iff_not] at h1
-      rw [hrsi, BitVec.toNat_ofNat] at h1; omega
+      rw [hrsi, BitVec.toNat_ofNat] at h1; lia
     have hlong : keyLong v = true := (keyLong_iff hnls).mpr hw16
     have hoff3 : genOff v ≤ 3 := by
       rcases var_cases hvar with ⟨n, hvn, -⟩ | ⟨ls, hvn⟩ | ⟨y, hvn⟩ | ⟨b, hvn⟩ <;> rw [hvn] <;> first | exact Nat.le_refl 3 | exact Nat.zero_le 3
@@ -104,19 +104,19 @@ theorem r_vlen {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra :
     rw [show q + 2 + 1 = q + 3 from rfl, ha0]
     xcut (Cut2.vhash4 img g h sz q e (q + 4) v)
     · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hle, htiles⟩, hinv, ⟨hv, hnl⟩, hunits, hlt,
-        { chains := ?_, rdx := ?_, r11 := ?_, r10 := rfl, rsi := hrsi, ends := hends, isVar := hvar, off := hoff, lo := by omega, even := by omega, hi := by omega, small := hsmall }⟩
-      · rw [show (q + 4 - (q + 2)) / 2 = 1 by omega]; exact hstart
+        { chains := ?_, rdx := ?_, r11 := ?_, r10 := rfl, rsi := hrsi, ends := hends, isVar := hvar, off := hoff, lo := by lia, even := by lia, hi := by lia, small := hsmall }⟩
+      · rw [show (q + 4 - (q + 2)) / 2 = 1 by lia]; exact hstart
       · have h1 : (s.regs.rdx.toBitVec + 4#64).toNat = q + 4 := by
-          simp only [BitVec.toNat_add, BitVec.toNat_ofNat, hrdx]; omega
+          simp only [BitVec.toNat_add, BitVec.toNat_ofNat, hrdx]; lia
         exact h1
       · have h1 : (s.regs.rdi.toBitVec + s.regs.rsi.toBitVec - 8#64).toNat = e - 8 := by
-          simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat, hrdi, hrsi]; omega
+          simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat, hrdi, hrsi]; lia
         exact h1
     · first
         | exact hm
         | (simp only [cutCells2, StoreCells2] at hm ⊢; xsep hm)
     · have h1 := hash_start_room (P := x.P) (h := h) (e := e) (j := q + 4) hsmall
-      omega
+      lia
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 8000000 in
@@ -141,25 +141,25 @@ theorem r_vhash4 {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
   have hns : v.small = false := small_false_of_var hvar
   have hsz : sz = 2 * v.words := by rw [← hunits]; exact units_not_small hns
   have hvs := var_span hvar
-  have hkl : e = q + 2 + 2 * (genKeyWords v).length := by omega
-  have hj1 : s.regs.rdx.toBitVec.toNat + 7 < img.us.length := by rw [hrdx]; omega
+  have hkl : e = q + 2 + 2 * (genKeyWords v).length := by lia
+  have hj1 : s.regs.rdx.toBitVec.toNat + 7 < img.us.length := by rw [hrdx]; lia
   have hkey : ChunkKeyAt2 x.img.us h v := hok.2.2.key2 h v hv hvar
   obtain ⟨i, hi⟩ : ∃ i, (j - (q + 2)) / 2 = i := ⟨_, rfl⟩
-  have hji : j = q + 2 + 2 * i := by omega
-  have hiw : i + 4 ≤ (genKeyWords v).length := by omega
+  have hji : j = q + 2 + 2 * i := by lia
+  have hiw : i + 4 ≤ (genKeyWords v).length := by lia
   have hw : ∀ n, n < 4 → img.us.getD (j + 2 * n + 1) 0#32 ++ img.us.getD (j + 2 * n) 0#32 = (genKeyWords v).getD (i + n) 0#64 := by
     intro n hn
-    have hk' := hkey (i + n) (by omega)
-    rw [show h + 2 * (genOff v + 1 + (i + n)) = j + 2 * n from by omega] at hk'
+    have hk' := hkey (i + n) (by lia)
+    rw [show h + 2 * (genOff v + 1 + (i + n)) = j + 2 * n from by lia] at hk'
     rw [← hk']
-    exact u64At_congr (hinv.arena.high (j + 2 * n) (by omega)) (hinv.arena.high (j + 2 * n + 1) (by omega))
+    exact u64At_congr (hinv.arena.high (j + 2 * n) (by lia)) (hinv.arena.high (j + 2 * n + 1) (by lia))
   have hr10' : s.regs.r10.toBitVec = 11400714819323198485#64 := hr10
   rw [hi] at hch
   have hstep := hch.step hiw
-  have w0 : img.us.getD (j + 1) 0#32 ++ img.us.getD j 0#32 = (genKeyWords v).getD i 0#64 := hw 0 (by omega)
-  have w1 : img.us.getD (j + 2 + 1) 0#32 ++ img.us.getD (j + 2) 0#32 = (genKeyWords v).getD (i + 1) 0#64 := hw 1 (by omega)
-  have w2 : img.us.getD (j + 4 + 1) 0#32 ++ img.us.getD (j + 4) 0#32 = (genKeyWords v).getD (i + 2) 0#64 := hw 2 (by omega)
-  have w3 : img.us.getD (j + 6 + 1) 0#32 ++ img.us.getD (j + 6) 0#32 = (genKeyWords v).getD (i + 3) 0#64 := hw 3 (by omega)
+  have w0 : img.us.getD (j + 1) 0#32 ++ img.us.getD j 0#32 = (genKeyWords v).getD i 0#64 := hw 0 (by lia)
+  have w1 : img.us.getD (j + 2 + 1) 0#32 ++ img.us.getD (j + 2) 0#32 = (genKeyWords v).getD (i + 1) 0#64 := hw 1 (by lia)
+  have w2 : img.us.getD (j + 4 + 1) 0#32 ++ img.us.getD (j + 4) 0#32 = (genKeyWords v).getD (i + 2) 0#64 := hw 2 (by lia)
+  have w3 : img.us.getD (j + 6 + 1) 0#32 ++ img.us.getD (j + 6) 0#32 = (genKeyWords v).getD (i + 3) 0#64 := hw 3 (by lia)
   rw [← w0, ← w1, ← w2, ← w3] at hstep
   simp only [cutCells2, StoreCells2, TierCells, O_PROMO_TOP, O_SCR_BASE]
   xrun hk
@@ -170,22 +170,22 @@ theorem r_vhash4 {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
     obtain ⟨C, hC⟩ : ∃ C, (s.regs.r8.toBitVec ^^^ img.us.getD (j + 4 + 1) 0#32 ++ img.us.getD (j + 4) 0#32) * 11400714819323198485#64 = C := ⟨_, rfl⟩
     obtain ⟨D, hD⟩ : ∃ D, (s.regs.r9.toBitVec ^^^ img.us.getD (j + 6 + 1) 0#32 ++ img.us.getD (j + 6) 0#32) * 11400714819323198485#64 = D := ⟨_, rfl⟩
     rw [hA, hB, hC, hD] at hstep
-    have hj8 : (s.regs.rdx.toBitVec + 8#64).toNat = j + 8 := by simp only [BitVec.toNat_add, BitVec.toNat_ofNat, hrdx]; omega
+    have hj8 : (s.regs.rdx.toBitVec + 8#64).toNat = j + 8 := by simp only [BitVec.toNat_add, BitVec.toNat_ofNat, hrdx]; lia
   ·
     rename_i hbe
     have hle8 : j + 8 ≤ e - 8 := by
       have h1 : ¬ (s.regs.r11.toBitVec).ult (s.regs.rdx.toBitVec + 8#64) = true := by simpa using hbe
       simp only [BitVec.ult, decide_eq_true_eq] at h1
-      rw [hj8, hr11] at h1; omega
+      rw [hj8, hr11] at h1; lia
     rw [hA, hB, hC, hD]
     xcut (Cut2.vhash4 img g h sz q e (j + 8) v)
     · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hle, htiles⟩, hinv, ⟨hv, hnl⟩, hunits, hlt,
-        { chains := ?_, rdx := hj8, r11 := hr11, r10 := hr10, rsi := hrsi, ends := hends, isVar := hvar, off := hoff, lo := by omega, even := by omega, hi := by omega, small := hsmall }⟩
-      rw [show (j + 8 - (q + 2)) / 2 = i + 4 by omega]; exact hstep
+        { chains := ?_, rdx := hj8, r11 := hr11, r10 := hr10, rsi := hrsi, ends := hends, isVar := hvar, off := hoff, lo := by lia, even := by lia, hi := by lia, small := hsmall }⟩
+      rw [show (j + 8 - (q + 2)) / 2 = i + 4 by lia]; exact hstep
     · first
         | exact hm
         | (simp only [cutCells2, StoreCells2, TierCells, O_PROMO_TOP, O_SCR_BASE] at hm ⊢; xsep hm)
-    · omega
+    · lia
   all_goals
     have hgt8 : e < j + 16 := by
       have h1 : (s.regs.r11.toBitVec).ult (s.regs.rdx.toBitVec + 8#64) = true := by
@@ -194,14 +194,14 @@ theorem r_vhash4 {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
           | (have h2 : ¬ (s.regs.r11.toBitVec).ult (s.regs.rdx.toBitVec + 8#64) = false := by assumption
              simpa using h2)
       simp only [BitVec.ult, decide_eq_true_eq] at h1
-      rw [hj8, hr11] at h1; omega
-    have hr8 := hstep.fold (by omega)
+      rw [hj8, hr11] at h1; lia
+    have hr8 := hstep.fold (by lia)
     obtain ⟨a, ha⟩ : ∃ a, (((A ^^^ B) * 11400714819323198485#64 ^^^ C) * 11400714819323198485#64 ^^^ D) * 11400714819323198485#64 = a := ⟨_, rfl⟩
     rw [ha] at hr8
     rw [hA, hB, hC, hD, ha]
-    have hr118 : (s.regs.r11.toBitVec + 8#64).toNat = e := by simp only [BitVec.toNat_add, BitVec.toNat_ofNat, hr11]; omega
-    have hPn : (BitVec.ofNat 64 x.P).toNat = x.P := by rw [BitVec.toNat_ofNat]; omega
-    have hsbn : (BitVec.ofNat 64 x.sb).toNat = x.sb := by rw [BitVec.toNat_ofNat]; omega
+    have hr118 : (s.regs.r11.toBitVec + 8#64).toNat = e := by simp only [BitVec.toNat_add, BitVec.toNat_ofNat, hr11]; lia
+    have hPn : (BitVec.ofNat 64 x.P).toNat = x.P := by rw [BitVec.toNat_ofNat]; lia
+    have hsbn : (BitVec.ofNat 64 x.sb).toNat = x.sb := by rw [BitVec.toNat_ofNat]; lia
   ·
     rename_i hltj
     have hlte : j + 8 < e := by
@@ -209,26 +209,26 @@ theorem r_vhash4 {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
       rw [hj8, hr118] at hltj; exact hltj
     xcut (Cut2.vhash img g h sz q e (j + 8) v)
     · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hPn, hsbn, hle, htiles⟩, hinv, ⟨hv, hnl⟩, hunits, hlt,
-        { rax := ?_, rdx := hj8, r11 := hr118, r10 := hr10, rsi := hrsi, ends := hends, isVar := hvar, off := hoff, lo := by omega, even := by omega, hi := hlte, small := hsmall }⟩
-      rw [show (j + 8 - (q + 2)) / 2 = i + 4 by omega]; exact hr8
+        { rax := ?_, rdx := hj8, r11 := hr118, r10 := hr10, rsi := hrsi, ends := hends, isVar := hvar, off := hoff, lo := by lia, even := by lia, hi := hlte, small := hsmall }⟩
+      rw [show (j + 8 - (q + 2)) / 2 = i + 4 by lia]; exact hr8
     · first
         | exact hm
         | (simp only [cutCells2, StoreCells2, TierCells, O_PROMO_TOP, O_SCR_BASE] at hm ⊢; xsep hm)
-    · omega
+    · lia
   ·
     rename_i hltj
     have hlte : e ≤ j + 8 := by
       have h1 : (s.regs.rdx.toBitVec + 8#64).ult (s.regs.r11.toBitVec + 8#64) = false := by assumption
       simp only [BitVec.ult, decide_eq_false_iff_not] at h1
-      rw [hj8, hr118] at h1; omega
-    have hdone := hr8.done (by omega)
+      rw [hj8, hr118] at h1; lia
+    have hdone := hr8.done (by lia)
     subst hdone
     xcut (Cut2.vhashed img g h sz q e v)
     · exact ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hPn, hsbn, hle, htiles⟩, hinv, ⟨hv, hnl⟩, hunits, hlt,
-        { rax := rfl, rsi := hrsi, ends := hends, isVar := hvar, off := hoff, hiq := by omega, small := hsmall }⟩
+        { rax := rfl, rsi := hrsi, ends := hends, isVar := hvar, off := hoff, hiq := by lia, small := hsmall }⟩
     · first
         | exact hm
         | (simp only [cutCells2, StoreCells2, TierCells, O_PROMO_TOP, O_SCR_BASE] at hm ⊢; xsep hm)
-    · omega
+    · lia
 
 end ConLecheX86.F2.Flush.Rehash

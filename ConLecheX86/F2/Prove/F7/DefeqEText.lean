@@ -14,7 +14,7 @@ namespace ConLecheX86.F2.Prove.F7.DefeqE
 open_if_ns ConLecheX86.Prove
 variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
 
-theorem defeq_e_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.defeq k)
+theorem defeq_e_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.defeq k)
     (hKE : ∀ fe n e d a b, (K fe n e).defeqE d a b = (K fe n true).defeq d a b)
     (n : Nat) (hd : (defeqC V K n).Meets 0 (Kraken.Labels.label! "defeq")) :
     (defeqEC V K n).Meets 0 (Kraken.Labels.label! "defeq_e") := by

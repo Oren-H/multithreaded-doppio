@@ -57,7 +57,7 @@ theorem topRoom_emp_full {M : LMap} {Lw : Nat} (hM : M.Is Lw)
   have hw : M.arenaWords - M.arenaLimit = 0 := by
     rcases hM with ⟨rfl, -⟩ | ⟨rfl, -, hlt⟩
     · rfl
-    · omega
+    · lia
   simp only [ConLecheX86.F2.Prove.F9.ClCheckCap.topRoom, hw]
   refine Entails.sepExists_elim (fun wt => Entails.pure_left (fun hlen => ?_))
   obtain rfl : wt = [] := by

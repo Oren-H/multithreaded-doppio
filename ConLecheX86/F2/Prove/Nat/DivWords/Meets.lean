@@ -16,7 +16,7 @@ open ConLecheX86.Prove.Nat
 /-- **`nat_divmod` by words meets its contract** on every host that holds its code, at every placement. -/
 theorem nat_divmod_meets_code [XHost] {k : Nat} (hk : XInfixAt code k) : natDivC.Meets 8 (Kraken.Labels.label! "nat_divmod") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label
     (fun | .entry => r_entry hk x R ra t | .sLoop => r_sLoop hk x R ra t | .wLoop => r_wLoop hk x R ra t | .cLoop => r_cLoop hk x R ra t

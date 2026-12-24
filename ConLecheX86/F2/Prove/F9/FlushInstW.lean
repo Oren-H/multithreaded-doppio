@@ -169,18 +169,18 @@ theorem ScanBelow.step {σ σ' : St L2} {e e' : ConLecheX86.Prove.Env.EnvImg} {s
     obtain ⟨a1, a2, a3⟩ := hn4 k hk c o hc0 ho0
     have hw : ConLecheX86.Prove.Env.AgreeBelow e.ews e'.ews e.et := fun j hj => hews j hj
     have hkind : ConLecheX86.Prove.Env.kindOf e'.ews o = ConLecheX86.Prove.Env.kindOf e.ews o := by
-      unfold ConLecheX86.Prove.Env.kindOf; rw [hw o (by omega)]
+      unfold ConLecheX86.Prove.Env.kindOf; rw [hw o (by lia)]
     have hc5 : ConLecheX86.Prove.Env.c5Of e'.ews o = ConLecheX86.Prove.Env.c5Of e.ews o := by
-      unfold ConLecheX86.Prove.Env.c5Of; rw [hw (o + 5) (by omega)]
-    refine ⟨a1, by omega, fun h4 h5 => ?_⟩
+      unfold ConLecheX86.Prove.Env.c5Of; rw [hw (o + 5) (by lia)]
+    refine ⟨a1, by lia, fun h4 h5 => ?_⟩
     rw [hkind] at h4
     rw [hc5] at h5 ⊢
     obtain ⟨b1, b2⟩ := a3 h4 h5
     have hhead : e'.ews.getD (ConLecheX86.Prove.Env.c5Of e.ews o) 0 =
         e.ews.getD (ConLecheX86.Prove.Env.c5Of e.ews o) 0 :=
-      hw _ (by unfold ConLecheX86.Prove.Env.tableWords at b1; omega)
+      hw _ (by unfold ConLecheX86.Prove.Env.tableWords at b1; lia)
     rw [hhead, ConLecheX86.Prove.Env.tableAt_frame c b1 hw]
-    exact ⟨by omega, b2⟩
+    exact ⟨by lia, b2⟩
 
 /-- **The records below the scan mark, by offset**: with the offsets increasing, a record whose offset is below the
 mark is one of the first `n`. -/
@@ -207,9 +207,9 @@ theorem ScanBelow.of_lt {σ : St L2} {e : ConLecheX86.Prove.Env.EnvImg} {ss sb :
       rw [List.getElem?_eq_getElem hko] at ho
       have ho' : e.off[k] = o := Option.some.inj ho
       rcases Nat.eq_or_lt_of_le h' with he | hlt'
-      · subst he; omega
+      · subst he; lia
       · have := List.pairwise_iff_getElem.mp hmono n k hnl hko hlt'
-        omega
+        lia
   exact hn4 k hkn c o hc ho
 
 /-- **The scan mark sits at a record** when it is below ENV's top. -/
@@ -223,7 +223,7 @@ theorem ScanBelow.scan_at {σ : St L2} {e : ConLecheX86.Prove.Env.EnvImg} {ss sb
     rw [hn3]
   · rw [List.getElem?_eq_none h'] at hn3
     simp only [Option.getD_none] at hn3
-    omega
+    lia
 
 /-- **The scan facts at ENV's top** (`ss = et`, every record): at the entry (`entry_layout` writes
 `S_ENV_SCAN := S_ENV_TOP`) and after the promotion (`afterG` writes `S_ENV_SCAN := eb + 8 * et`). The record
@@ -433,15 +433,15 @@ theorem tiledW_step {σ σ' : St L2} {g g' : DG O} (hT : TiledW C σ g) (hg : Gr
     intro h e he hend
     have hPT : C.pt g.o ≤ σ.rs.store.top := Nat.le_trans h3 h13
     have hu := ConLecheX86.Model.Node.units_pos e.node
-    have hlt : h < σ.rs.store.top := by ((try simp only [Handle] at *); omega)
+    have hlt : h < σ.rs.store.top := by ((try simp only [Handle] at *); lia)
     have hold : σ.rs.store.nodes[h]? = some e := by rw [← k2 h hlt]; exact he
     have hpad := ConLecheX86.F2.Store.PackedEdge.TiledS2.padAt_edge hwf h1 hold hend
     have hpad' : σ'.rs.store.PadAt (C.pt g.o - 1) := by
       refine ⟨hpad.1, fun q e' hq hcov => ?_⟩
-      have hq' : q < σ.rs.store.top := by ((try simp only [Handle] at *); omega)
+      have hq' : q < σ.rs.store.top := by ((try simp only [Handle] at *); lia)
       rw [k2 q hq'] at hq
       exact hpad.2 q e' hq hcov
-    rw [hg.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2 (C.pt g.o - 1) (by ((try simp only [Handle] at *); omega)) hpad']
+    rw [hg.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2 (C.pt g.o - 1) (by ((try simp only [Handle] at *); lia)) hpad']
     exact h21 h e hold hend
   ·
     rw [hp]

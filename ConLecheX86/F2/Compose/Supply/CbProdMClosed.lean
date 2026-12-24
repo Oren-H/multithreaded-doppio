@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Supply.CbProdM
 import ConLecheX86.F2.Compose.Supply.CbProdMPs
@@ -24,13 +24,13 @@ theorem cb_spbM {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {code ro : Program}
     (P_ib_alloc : ConLecheX86.Text.F2.fn.ib_alloc <:+: code)
     (P_ib_strip_pis : ConLecheX86.Text.F2.fn.ib_strip_pis <:+: code)
     (P_st_mk_bvar : ConLecheX86.Text.F2.fn.st_mk_bvar <:+: code)
-    (P_st_mk_proj : ConLecheX86.Text.Version26.fn.st_mk_proj <:+: code)
-    (P_inst_lift : ConLecheX86.Text.Version26.fn.inst_lift <:+: code)
-    (P_lift_loose : ConLecheX86.Text.Version26.fn.lift_loose <:+: code)
-    (P_st_mk_app : ConLecheX86.Text.Version26.fn.st_mk_app <:+: code)
-    (P_st_mk_lam : ConLecheX86.Text.Version26.fn.st_mk_lam <:+: code)
-    (P_st_mk_pi : ConLecheX86.Text.Version26.fn.st_mk_pi <:+: code)
-    (P_st_mk_let : ConLecheX86.Text.Version26.fn.st_mk_let <:+: code)
+    (P_st_mk_proj : ConLecheX86.Text.Version29.fn.st_mk_proj <:+: code)
+    (P_inst_lift : ConLecheX86.Text.Version29.fn.inst_lift <:+: code)
+    (P_lift_loose : ConLecheX86.Text.Version29.fn.lift_loose <:+: code)
+    (P_st_mk_app : ConLecheX86.Text.Version29.fn.st_mk_app <:+: code)
+    (P_st_mk_lam : ConLecheX86.Text.Version29.fn.st_mk_lam <:+: code)
+    (P_st_mk_pi : ConLecheX86.Text.Version29.fn.st_mk_pi <:+: code)
+    (P_st_mk_let : ConLecheX86.Text.Version29.fn.st_mk_let <:+: code)
     (P_walk_wrap : ConLecheX86.Text.F2.fn.walk_wrap <:+: code)
     (t_spb : ConLecheX86.Text.F2.fn.ib_struct_proj_bodies <:+: code) :
     ∀ [XHost] [HostOf code ro] [ConLecheX86.F2.Prove.Store.MkApp.FarOK] (W : ConLecheX86.F2.Prove.F7.KView) (K : EnvV → Nat → Bool → KnotH)

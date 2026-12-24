@@ -1,5 +1,6 @@
 -- Holds text of con-ron (https://github.com/leanprover/con-ron, commit 27711c4d1d27; Apache License 2.0: LICENSES/con-ron-LICENSE), changed.
 import ConLecheX86.M4b.ClassRead
+import ConLecheX86.M3a.Asks
 import ConLecheX86.Prove.F11.OpenRun
 import ConLecheX86.M4b.Proof.Rerun
 import ConLecheX86.Prove.Env.InstallQuotLem
@@ -627,6 +628,20 @@ theorem kDeclKeep_modify {f : RState → RState} (hf : ∀ s, DeclFlags s.store 
   rw [← hs]
   exact hf s
 
+theorem kDeclKeep_asks {α : Type} {m : RM α} (h : KDeclKeep m) : KDeclKeep (asks m) := fun s s' a hr => h s.asked s' a hr
+
+theorem kDeclKeep_asksIf {α : Type} {b : Bool} {m : RM α} (h : KDeclKeep m) : KDeclKeep (asksIf b m) := by
+  cases b
+  · exact h
+  · exact kDeclKeep_asks h
+
+theorem kDeclKeep_askGot {α : Type} {m : RM (Option α)} (h : KDeclKeep m) : KDeclKeep (askGot m) := by
+  unfold askGot
+  refine kDeclKeep_bind h (fun o => ?_)
+  split
+  · exact kDeclKeep_asks (kDeclKeep_pure _)
+  · exact kDeclKeep_pure _
+
 /-! ### The state writes of `RState`, field by field -/
 
 theorem store_xPut (s : RState) (k : Handle) (g : XRec → XRec) : (s.xPut k g).store = s.store := by
@@ -661,7 +676,17 @@ theorem store_putB (s : RState) (fe : EnvV) (e : Bool) (a b : Handle) (r : Bool)
     · rfl
 
 theorem store_putRule (s : RState) (k : Handle × Handle × Handle) (v : Handle) :
-    (s.putRule k v).store = s.store := rfl
+    (s.putRule k v).store = s.store := by
+  show (s.dropRule _ k).store = _
+  unfold RState.dropRule RState.sleep
+  split
+  · split
+    · rfl
+    · split <;> rfl
+  · rfl
+
+theorem declFlags_putRule (s : RState) (k : Handle × Handle × Handle) (v : Handle) : DeclFlags s.store (s.putRule k v).store := by
+  rw [store_putRule]
 
 /-- **The R-bit walk keeps the declaration numbers.** `resMarkH` answers
 either the store with a new `res` field and nothing else changed, or the store itself. -/
@@ -729,7 +754,7 @@ theorem kDeclKeep_putConstVal (k v : Handle) : KDeclKeep (putConstVal k v) := by
 theorem kDeclKeep_putRuleBody (fe : EnvV) (k : Handle × Handle × Handle) (v : Handle) :
     KDeclKeep (putRuleBody fe k v) := by
   unfold putRuleBody
-  exact kDeclKeep_modify (fun s => by split <;> first | exact store_putRule _ _ _ | rfl)
+  exact kDeclKeep_modify (fun s => by split <;> first | exact declFlags_putRule _ _ _ | rfl)
 
 /-! ### The probes: `get`, then `pure` -/
 

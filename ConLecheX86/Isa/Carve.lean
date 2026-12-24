@@ -58,8 +58,8 @@ theorem inRegion_off {S : BitVec 64} {o n : Nat} (h : S.toNat + (o + n) ≤ 2 ^ 
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · constructor
     · intro h; exact absurd h (Nat.not_lt_zero _)
-    · intro h; omega
-  · rw [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := o) (by omega), Nat.mod_eq_of_lt (a := S.toNat + o) (by omega)]
-    omega
+    · intro h; lia
+  · rw [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := o) (by lia), Nat.mod_eq_of_lt (a := S.toNat + o) (by lia)]
+    lia
 
 end ConLecheX86.Isa.Loose

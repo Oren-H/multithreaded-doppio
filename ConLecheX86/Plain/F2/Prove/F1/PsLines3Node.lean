@@ -64,16 +64,16 @@ theorem LpLine.lnF {kw : List UInt8} {LG : PState → BitVec 64 → BitVec 32 �
     (h : LpLine kw LG room dc x t nd j p q g a f s) : LnF LG room dc x t nd j p q kw g a f s := by
   obtain ⟨hj, h12, h64⟩ := h.len
   have hLA : LinesAt x.ls x.L := h.core.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  have hL : (ConLecheX86.Prove.F1.Lines.enc x.ls).length < 2 ^ 64 := by have := hLA.2.2.1; have := hLA.2.2.2; omega
+  have hL : (ConLecheX86.Prove.F1.Lines.enc x.ls).length < 2 ^ 64 := by have := hLA.2.2.1; have := hLA.2.2.2; lia
   have hsz := h.core.2.2.2.2.2.2.2.2.2.1.1.ex.size
   have e := lpCnt_toInt (N := p.exprs.size) h.low.1 h.low.2
-  have hc : 2 ≤ (lpCnt g p.exprs.size).toInt := by rw [e]; have := h.low.1; omega
-  have c2 := h.cnt.arena (by omega)
-  have c3 := h.cnt.slots (by omega)
-  have c4 := h.cnt.ids (by omega)
+  have hc : 2 ≤ (lpCnt g p.exprs.size).toInt := by rw [e]; have := h.low.1; lia
+  have c2 := h.cnt.arena (by lia)
+  have c3 := h.cnt.slots (by lia)
+  have c4 := h.cnt.ids (by lia)
   exact { core := h.core, due := h.due, r10 := h.r10, lt := hj, step := h.step, next := h.next.1, win := h.next.2, a_lt := h.a_lt, f_lt := h.f_lt
-          rsi := h.rsi, rdi := h.rdi, rbx := h.rbx, arena := by omega, slot := by omega, id := by omega, low := h.low
-          cnt := CntOK.sub 2 h.cnt hL hj (by omega) (fun _ => ⟨by omega, rfl, by omega, by omega, by omega⟩) }
+          rsi := h.rsi, rdi := h.rdi, rbx := h.rbx, arena := by lia, slot := by lia, id := by lia, low := h.low
+          cnt := CntOK.sub 2 h.cnt hL hj (by lia) (fun _ => ⟨by lia, rfl, by lia, by lia, by lia⟩) }
 
 section
 variable {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)} {R : SepProp}
@@ -103,10 +103,10 @@ theorem LnF.ad (h : LnF LG room dc x t nd j p q kw g a f s) : (p.st.decodeE (exA
   exact h.img.exDec _ (Array.getElem_mem h.a_lt)
 
 theorem LnF.di (h : LnF LG room dc x t nd j p q kw g a f s) : s.regs.rdi.toBitVec.toNat = (exAt q.ids f).toNat := by
-  rw [h.rdi, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (exAt q.ids f).isLt; omega)]
+  rw [h.rdi, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (exAt q.ids f).isLt; lia)]
 
 theorem LnF.si (h : LnF LG room dc x t nd j p q kw g a f s) : s.regs.rsi.toBitVec.toNat = (exAt q.ids a).toNat := by
-  rw [h.rsi, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (exAt q.ids a).isLt; omega)]
+  rw [h.rsi, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (exAt q.ids a).isLt; lia)]
 
 /-- **The node stands as the arena's last**: from the place where it was made to `ps_plain__x_nmade` (or `z_`). -/
 theorem LnF.made {T : MachineState → Prop} (hV : TablesKeep2 V) (hLG : LGKeep LG) {lb : String} (hrun : NMadeH LG room dc x R ra t nd j p q T lb)
@@ -131,7 +131,7 @@ theorem LnF.made {T : MachineState → Prop} (hV : TablesKeep2 V) (hLG : LGKeep 
   obtain ⟨ea, hea⟩ := Option.isSome_iff_exists.1 (hio.exDec _ (Array.getElem_mem ha))
   obtain ⟨-, hX, hdec⟩ := ConLecheX86.Link.mkApp2_spec hio.st.wf hef hea hmk
   have hentry : p.exprs.size < q.ids.cap → exprEntryF2 p p.exprs.size (.app f a) = .ok { p with st := st', exprs := p.exprs.push n } := fun hc =>
-    ConLecheX86.F2.Prove.F1.Apply.exprEntryF2_app rfl (by omega) hf ha hmk
+    ConLecheX86.F2.Prove.F1.Apply.exprEntryF2_app rfl (by lia) hf ha hmk
   have hM : MadeOK room x t.regs.r14.toBitVec j p q (.app f a) n { p with st := st', exprs := p.exprs.push n } ⟨img', q.vi, q.ids, q.wi⟩ :=
     { lt := h.lt, step := h.step, entry := hentry, exprs := rfl, names := rfl, levels := rfl, img := hok'
       vok := hV.app hmk hio.st hok' hgr hok.2.1, vacc := hacc.2.1, dec := by rw [hdec]; rfl, ids := rfl, wi := rfl, grow := hgr }
@@ -167,7 +167,7 @@ theorem LnF.stands {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Pr
   obtain ⟨ea, hea⟩ := Option.isSome_iff_exists.1 (hio.exDec _ (Array.getElem_mem ha))
   obtain ⟨-, hX, hdec⟩ := ConLecheX86.Link.mkApp2_spec hio.st.wf hef hea hmk
   have hentry : p.exprs.size < q.ids.cap → exprEntryF2 p p.exprs.size (.app f a) = .ok { p with st := st', exprs := p.exprs.push n } := fun hc =>
-    ConLecheX86.F2.Prove.F1.Apply.exprEntryF2_app rfl (by omega) hf ha hmk
+    ConLecheX86.F2.Prove.F1.Apply.exprEntryF2_app rfl (by lia) hf ha hmk
   have hM : MadeOK room x t.regs.r14.toBitVec j p q (.app f a) n { p with st := st', exprs := p.exprs.push n } ⟨img', q.vi, q.ids, q.wi⟩ :=
     { lt := h.lt, step := h.step, entry := hentry, exprs := rfl, names := rfl, levels := rfl, img := hok'
       vok := hV.app hmk hio.st hok' hgr hok.2.1, vacc := hacc.2.1, dec := by rw [hdec]; rfl, ids := rfl, wi := rfl, grow := hgr }

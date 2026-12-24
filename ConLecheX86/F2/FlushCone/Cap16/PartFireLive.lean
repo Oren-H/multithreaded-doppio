@@ -22,7 +22,7 @@ theorem const_at_off {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} (hre
     {k o : Nat} (ho : e.off[k]? = some o) : ∃ c, V.base.consts[k]? = some c := by
   have hk : k < e.off.length := (List.getElem?_eq_some_iff.mp ho).1
   have hl : e.off.length = V.base.consts.size := hrep.off_len
-  exact ⟨V.base.consts[k]'(by omega), Array.getElem?_eq_getElem (by omega)⟩
+  exact ⟨V.base.consts[k]'(by lia), Array.getElem?_eq_getElem (by lia)⟩
 
 /-- **`EnvAtBoundary.fire`, for every `sb`**: the by-position fire record of a prefix REC names only nodes of
 the store, from the table's decode, `EnvRep` and `FireNamed`. -/
@@ -43,31 +43,31 @@ theorem fire_of_decode {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg}
   | axiomInfo v =>
     exfalso; rw [hk6] at h6
     have h1 : fld (e.ews.getD o 0) 0 8 = 1 := hkind
-    omega
+    lia
   | defnInfo v x h =>
     exfalso; rw [hk6] at h6
     have h1 : fld (e.ews.getD o 0) 0 8 = 2 := hkind.1
-    omega
+    lia
   | thmInfo v =>
     exfalso; rw [hk6] at h6
     have h1 : fld (e.ews.getD o 0) 0 8 = 3 := hkind
-    omega
+    lia
   | indInfo v caps =>
     exfalso; rw [hk6] at h6
     have h1 : fld (e.ews.getD o 0) 0 8 = 4 := hkind.1
-    omega
+    lia
   | ctorInfo v nP nF T =>
     exfalso; rw [hk6] at h6
     have h1 : fld (e.ews.getD o 0) 0 8 = 5 := hkind.1
-    omega
+    lia
   | recInfo v mI rP isK rules =>
     obtain ⟨-, -, -, -, hcount, hrules⟩ := hkind
     have hext : (rulesExtent e.ews o).2 / 2 = rules.length := by
       simp only [rulesExtent, hcount]
-      omega
+      lia
     have hfb : 0 < fireBase e.ews o := by
       have hfe : fireBase e.ews o = (rulesExtent e.ews o).1 + (rulesExtent e.ews o).2 := rfl
-      omega
+      lia
     rcases hfn k o ho h6 hwalk with hno | ⟨i, hi, heq⟩ | hz
     ·
       exact ⟨fun hkb => absurd hkb hno, fun hk1 => absurd (Or.inl hk1) hno⟩
@@ -87,12 +87,12 @@ theorem fire_of_decode {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg}
         exfalso
         rw [hf] at hfire
         have h0 : fireBase e.ews o = 0 := hfire
-        omega
+        lia
       | levels lvls =>
         rw [hf] at hfire hfl
         obtain ⟨-, -, hkb, hlen, hlv⟩ := hfire
         have hLv : fireLv e.ews o = lvls.length := hlen
-        refine ⟨fun _ j hj _ => ?_, fun hk1 => absurd hk1 (by omega)⟩
+        refine ⟨fun _ j hj _ => ?_, fun hk1 => absurd hk1 (by lia)⟩
         rw [hLv] at hj
         rw [hlv j hj]
         exact hfl lvls[j] (by simp only [RecRuleFireH.hs]; exact List.getElem_mem hj)

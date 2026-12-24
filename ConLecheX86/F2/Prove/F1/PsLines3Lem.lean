@@ -41,9 +41,9 @@ theorem lp_rd {S : BitVec 64} (h : WrOK (S + 2425088#64) 152) (o n : Nat) (h1 : 
     RdOK (S + BitVec.ofNat 64 o) n := by
   refine RdOK.of_wr (h.within ?_)
   have e : (S + BitVec.ofNat 64 o - (S + 2425088#64)).toNat = o - 2425088 := by
-    rw [show S + BitVec.ofNat 64 o - (S + 2425088#64) = BitVec.ofNat 64 o - 2425088#64 by generalize BitVec.ofNat 64 o = y; bv_omega,
-      BitVec.toNat_sub, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
-  rw [e]; omega
+    rw [show S + BitVec.ofNat 64 o - (S + 2425088#64) = BitVec.ofNat 64 o - 2425088#64 by generalize BitVec.ofNat 64 o = y; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+      BitVec.toNat_sub, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia
+  rw [e]; lia
 
 theorem lpAt_eq {x : LsArgs V (withTab W)} {j a b : Nat} (h : a = b) : lpAt x j a = lpAt x j b := by rw [h]
 
@@ -55,7 +55,7 @@ theorem lpAt_r10 {x : LsArgs V (withTab W)} {j a c n : Nat} {r r10 : BitVec 64} 
     (hc : 8 ≤ n + c) : r + r10 + BitVec.ofNat 64 c = lpAt x j (a + (n + c - 8)) := by
   have e : BitVec.ofNat 64 n - 8#64 + BitVec.ofNat 64 c = BitVec.ofNat 64 (n + c - 8) := by
     apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [BitVec.add_assoc, h10, e, h]; simp only [lpAt, BitVec.add_assoc, BitVec.ofNat_add_ofNat]; rw [Nat.add_assoc]
 
 theorem LpStW.r10n {kw : List UInt8} {LG : LGT} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}
@@ -77,9 +77,9 @@ theorem LpStW.same {kw : List UInt8} {LG : LGT} {room : Room} {dc : Nat} {x : Ls
 /-- **The last id by its image**: the window that ends where a number of `n` digits at byte `a` of the line would is `r12`. -/
 theorem LpStW.last_hit {kw : List UInt8} {LG : LGT} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)}
     {t : MachineData} {n j : Nat} {p : PState} {q : PImg V (withTab W)} {g : Rd} {s : MachineData} (h : LpStW kw LG room dc x t n j p q g s)
-    (h3 : 3 ≤ n) (h8 : n ≤ 8) {o : Nat} (ho : 5 ≤ o) (hL : o + 9 ≤ x.L.length) (hc : x.L[o - 1]'(by omega) = 0x3A#8)
+    (h3 : 3 ≤ n) (h8 : n ≤ 8) {o : Nat} (ho : 5 ≤ o) (hL : o + 9 ≤ x.L.length) (hc : x.L[o - 1]'(by lia) = 0x3A#8)
     (hw : ConLecheX86.F2.Prove.F1.PsLines2.win x.L (o + n - 8) = s.regs.r12.toBitVec) : NumAt (x.L.drop o) n (p.exprs.size - 1) :=
-  (h.last.1.hit h3 (by omega) ho hL hc hw (fun h9 => by omega)).numAt
+  (h.last.1.hit h3 (by lia) ho hL hc hw (fun h9 => by lia)).numAt
 
 omit [XHost] in
 /-- The bytes before the function's number are the end of `,"fn":`. -/
@@ -92,7 +92,7 @@ theorem pre_fn {L : List (BitVec 8)} {o n : Nat} (h2 : 2 ≤ n) (h8 : n ≤ 8) (
     have h2 := congrArg (List.map UInt8.toBitVec) h'
     rw [ConLecheX86.Hand.Prove.F1.PsLinesPred2.map_toBitVec_bytesU] at h2
     exact h2
-  rw [preB, ← e6, List.drop_take, List.drop_drop, show o + 6 + n - 8 = o + (n - 2) by omega, show 8 - n = 6 - (n - 2) by omega]
+  rw [preB, ← e6, List.drop_take, List.drop_drop, show o + 6 + n - 8 = o + (n - 2) by lia, show 8 - n = 6 - (n - 2) by lia]
 
 /-- The loop's words and the kept text `,"fn":` as they are read: one closed fact, so that the search for an assumption does not meet nine reads at once. -/
 @[irreducible] def LpW (Q : DataMem → Prop) (S r fw : BitVec 64) (n : Nat) : Prop :=
@@ -124,9 +124,9 @@ end
 
 omit [XHost] in
 theorem map_off (b : BitVec 64) {v : Nat} (hv : v < 2 ^ 32) : (b + BitVec.ofNat 64 v * 4#64 - b).toNat = 4 * v := by
-  rw [show b + BitVec.ofNat 64 v * 4#64 - b = BitVec.ofNat 64 v * 4#64 by generalize BitVec.ofNat 64 v * 4#64 = z; bv_omega,
+  rw [show b + BitVec.ofNat 64 v * 4#64 - b = BitVec.ofNat 64 v * 4#64 by generalize BitVec.ofNat 64 v * 4#64 = z; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
     BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The map read at a number below its length. -/
 theorem lp_map {dc : Nat} {x : LsArgs V (withTab W)} {R : SepProp} {ra : Int64} {t : MachineData} {q : PImg V (withTab W)} {g : Rd}
@@ -134,19 +134,19 @@ theorem lp_map {dc : Nat} {x : LsArgs V (withTab W)} {R : SepProp} {ra : Int64} 
     X86WP.MemRd (Satisfies (LoopMem dc x R ra t q g r)) (r8 + BitVec.ofNat 64 v * 4#64) .W32 (exAt q.ids v) := by
   subst h8
   have h := MemRd.of_words32_in (P := LoopMem dc x R ra t q g r) (a := q.ids.ex.base) (vs := q.ids.ex.cells)
-    (by dsimp only [LoopMem, PCells, IdCells, toW]; xent) (map_off q.ids.ex.base hv') (by omega) (by omega)
-  rwa [show 4 * v / 4 = v by omega] at h
+    (by dsimp only [LoopMem, PCells, IdCells, toW]; xent) (map_off q.ids.ex.base hv') (by lia) (by lia)
+  rwa [show 4 * v / 4 = v by lia] at h
 
 /-- And its access. -/
 theorem lp_mapok {b r8 : BitVec 64} {c v : Nat} (h : WrOK b (4 * c)) (h8 : r8 = b) (hv : v < c) (hv' : v < 2 ^ 32) :
     RdOK (r8 + BitVec.ofNat 64 v * 4#64) 4 := by
   subst h8
-  exact RdOK.of_wr (h.within (by rw [map_off r8 hv']; omega))
+  exact RdOK.of_wr (h.within (by rw [map_off r8 hv']; lia))
 
 omit [XHost] in
 /-- A byte that is not `b` as the compare says it. -/
 theorem byte_ne {L : List (BitVec 8)} {o a i : Nat} {b : BitVec 8} (e : a = o + i) (h : o + i < L.length)
-    (hb : (wordOfBytes .W8 ((L.drop a).take 1) == b) = false) : (L.drop o)[i]'(by rw [List.length_drop]; omega) ≠ b := by
+    (hb : (wordOfBytes .W8 ((L.drop a).take 1) == b) = false) : (L.drop o)[i]'(by rw [List.length_drop]; lia) ≠ b := by
   subst e
   have h1 := ConLecheX86.Prove.F1.wob8_at h
   rw [List.getElem_drop]
@@ -162,7 +162,7 @@ theorem lp_fnok {L : List (BitVec 8)} {o m a f : Nat} {P : List UInt8} (hA : Arg
     ∃ P', FnOK P' a f ∧ Win (bytesU L) o P' ∧ P'.length = P.length + 6 + m := by
   obtain ⟨sA, rfl, hsA⟩ := hA
   refine ⟨kApp0 ++ sA ++ kApp1 ++ bytesU ((L.drop (o + (kApp0 ++ sA).length + 6)).take m), ⟨sA, _, rfl, hsA, hN.text hm h19⟩,
-    win_app' (win_app' hW hK rfl) (win_lend hm) (by rw [List.length_append (as := kApp0 ++ sA) (bs := kApp1), show kApp1.length = 6 from rfl]; omega), ?_⟩
+    win_app' (win_app' hW hK rfl) (win_lend hm) (by rw [List.length_append (as := kApp0 ++ sA) (bs := kApp1), show kApp1.length = 6 from rfl]; lia), ?_⟩
   rw [List.length_append (as := kApp0 ++ sA ++ kApp1), List.length_append (as := kApp0 ++ sA) (bs := kApp1), bytesU_take_length hm, show kApp1.length = 6 from rfl]
 
 end ConLecheX86.F2.Prove.F1.PsLines2

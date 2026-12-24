@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Compose.Supply.PostFactsT
 import ConLecheX86.F2.Prove.F10.FrMainC16T
 import ConLecheX86.F2.Prove.F10.TabsGeo
@@ -166,7 +166,7 @@ theorem keepV_parts {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap}
 theorem fr_main_meetsK {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {F : RestFam}
     {room : ConLecheX86.Model.Parse.Room} {H : HoistSpec} {HK : H.Img → H.Img → Prop} {preB : List (BitVec 8)}
     (K : F.Img → F.Img → Prop) (hr : ∀ w, K w w) (ht : ∀ {a b c : F.Img}, K a b → K b c → K a c)
-    {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.fr_main k) {D dr dp dq : Nat} (hD : D + 16 < 2 ^ 64)
+    {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.fr_main k) {D dr dp dq : Nat} (hD : D + 16 < 2 ^ 64)
     (h48 : 48 ≤ D) (hdr : dr ≤ D) (hdp : dp ≤ D) (hdq : dq ≤ D)
     (hbi : ∀ i0 lr, (ConLecheX86.F2.Prove.F10.BiInit.biInitLitC
       (tabsWithOk (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT M) (geoP M i0)) lr).Meets 48
@@ -213,7 +213,7 @@ theorem keepsVW_parts {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {cap : Nat}
 
 theorem fr_main_meetsVW {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {cap : Nat}
     {room : ConLecheX86.Model.Parse.Room} {H : HoistSpec} {HK : H.Img → H.Img → Prop} {preB : List (BitVec 8)}
-    {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.fr_main k) {D dr dp dq : Nat} (hD : D + 16 < 2 ^ 64)
+    {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.fr_main k) {D dr dp dq : Nat} (hD : D + 16 < 2 ^ 64)
     (h48 : 48 ≤ D) (hdr : dr ≤ D) (hdp : dp ≤ D) (hdq : dq ≤ D)
     (hbi : ∀ i0 lr, (ConLecheX86.F2.Prove.F10.BiInit.biInitLitC
       (tabsWithOk (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT M) (geoP M i0)) lr).Meets 48

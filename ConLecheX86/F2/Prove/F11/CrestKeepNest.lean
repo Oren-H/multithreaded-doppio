@@ -66,7 +66,7 @@ theorem n_entryK {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.CrestCode.code k
   have hneed' : a.lo.toNat + nd ≤ s.regs.rsp.toBitVec.toNat := hneed
   obtain ⟨hbx, hbp, h12, h13, h14', h15'⟩ := id hsaved
   have hsl : cStackSlack = 331776 := rfl
-  have h8 : a.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have h8 : a.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by lia
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 8) h8
   refine wpS_conseq (fun m hm => by
     simp only [ConLecheX86.F2.Prove.F11.Nest.ncrC, crSig, crSig0] at hm
@@ -82,10 +82,10 @@ theorem n_entryK {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.CrestCode.code k
   xrun hk
   have hrl := s.regs.rsp.toBitVec.isLt
   have hsp8 : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have harea' : StackArea a.lo (s.regs.rsp.toBitVec - 8#64 - 8#64) := by
-    have := harea.below (n := 16) (by omega)
-    rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 8#64 - 8#64 by bv_omega] at this
+    have := harea.below (n := 16) (by lia)
+    rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 8#64 - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
   have hfk' : ConLecheX86.Prove.F11.Crest.NestCr.FvK a.a.fm a.a.ds a.a.holes mw := hcx ▸ hfk
   refine ConLecheX86.F2.Prove.F11.wpS_callIE T (F := ?F) (by xtgt) hcc
     (⟨a.S, a.B, a.fe, a.x, a.σ, a.φ, a.lo, a.lim, a.rb, a.rt, a.rl,
@@ -105,13 +105,13 @@ theorem n_entryK {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.CrestCode.code k
   case hrep => exact hrep
   case htop => exact hφ
   case hlo => exact hlim
-  case hneed => show a.lo.toNat + ndc + 8 ≤ (s.regs.rsp.toBitVec - 8#64).toNat; omega
+  case hneed => show a.lo.toNat + ndc + 8 ≤ (s.regs.rsp.toBitVec - 8#64).toNat; lia
   case hroom => exact hroom
   case hacc => exact hka
   case hracc => exact hra
   case hxacc => trivial
   case harea => exact harea'
-  case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; omega
+  case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; lia
   case hdf => exact hdf
   case hend =>
     intro ra' a' s' hg' hm'
@@ -181,11 +181,11 @@ theorem n_entryK {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.CrestCode.code k
         case hn2 => exact Nat.le_trans hφ1 hφ
         case htop2 => exact Nat.le_trans hφ1 hφ
         case hlo2 => exact hlim
-        case hneed2 => show a.lo.toNat + ndf + 8 ≤ (s.regs.rsp.toBitVec - 8#64).toNat; omega
+        case hneed2 => show a.lo.toNat + ndf + 8 ≤ (s.regs.rsp.toBitVec - 8#64).toNat; lia
         case hacc2 => exact hka1
         case hxacc2 => trivial
         case harea2 => exact harea'
-        case hal2 => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; omega
+        case hal2 => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; lia
         case hdf2 => rfl
         case hend2 =>
           intro ra' a' s' hg' hm'
@@ -217,7 +217,7 @@ theorem n_outK {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.CrestCode.code k) 
   obtain ⟨-, -, -, harea⟩ := id hacc
   rw [hs0] at hneed harea
   have hneed' : a.lo.toNat + nd ≤ t.regs.rsp.toBitVec.toNat := hneed
-  have h8 : a.lo.toNat + 8 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have h8 : a.lo.toNat + 8 ≤ t.regs.rsp.toBitVec.toNat := by lia
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 8) h8
   have htr' : t.regs.rsp.toBitVec - 8#64 = s.regs.rsp.toBitVec := hrsp.symm
   have htr : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 8#64 := by rw [hrsp]; exact (BitVec.sub_add_cancel _ _).symm
@@ -228,7 +228,7 @@ theorem n_outK {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.CrestCode.code k) 
   refine ConLecheX86.F2.Prove.F11.ibEC.out_ret T g.o g.σ g.x g.φ g.rt ?_ hdf ⟨rfl, hbp, h12, h13, h14, h15⟩ hkept
     ⟨hncr, hres, hrep, hgeo, hka, hext, hφ, hext_pk, hrt, hroom⟩ henv ?_
   · show s.regs.rsp.toBitVec + 16#64 = t.regs.rsp.toBitVec + 8#64
-    rw [htr]; bv_omega
+    rw [htr]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · simp only [crSig, crSig0]
     rw [Canon.split8 h8, htr', htr]
     xsep hm
@@ -241,12 +241,12 @@ theorem ncr_meets_codeK {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.CrestCode
     (hnd : ndc + 16 ≤ nd ∧ ndf + 16 ≤ nd) :
     (ConLecheX86.F2.Prove.F11.Nest.ncrKC T nd).Meets 0 (Kraken.Labels.label! "ib_nest_crest") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (ncutsK T nd x R ra t).runs_label
     (fun
       | .entry => n_entryK T hk nd hnd hcc hrf x R ra t
-      | .out g => n_outK T hk nd (by omega) x R ra t g)
+      | .out g => n_outK T hk nd (by lia) x R ra t g)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs.1, hacc⟩ hmem
 
 end ConLecheX86.F2.Prove.F11.Crest.NestCr

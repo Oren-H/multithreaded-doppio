@@ -91,7 +91,7 @@ theorem idx_facts {st : Store} {hs : List (BitVec 32)} (hp : PinsOK st hs) {c j 
     rw [← h1, f_nm j hj15]
     unfold hof
     congr 1
-    omega
+    lia
   exact ⟨hj15, hc, by rw [hc]; exact dec_ops hp (f_op j hj15)⟩
 
 theorem ne_of_dec {st : Store} {a b : Handle} {A B : Name} (ha : st.decodeN a = some A)

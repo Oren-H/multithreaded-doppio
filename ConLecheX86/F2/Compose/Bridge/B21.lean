@@ -115,7 +115,7 @@ theorem storeStep_of_mkBVar {st st' : Store} {img img' : StoreImg2} {i h : Nat} 
       subst hw2
       have h1 := hok.top
       have h2 := ConLecheX86.Model.top_le_place st.top (.e (.bvar i))
-      exact hf (by omega)
+      exact hf (by lia)
     · rw [hg] at hn; cases hn
 
 omit [XHost] in

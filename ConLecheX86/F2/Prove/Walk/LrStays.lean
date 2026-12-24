@@ -66,16 +66,16 @@ theorem rev_wf2 {As : Array Expr} {args : Array Handle} {n : Nat} (hn : n ≤ ar
       cases hrun; exact hw
     rw [ite_eq_right hid] at hrun
     by_cases hj : i - d < k
-    · have hlt : i - d < n ∧ n ≤ args.size := ⟨by omega, hn⟩
+    · have hlt : i - d < n ∧ n ≤ args.size := ⟨by lia, hn⟩
       rw [dite_eq_left hj, dite_eq_left hlt] at hrun
-      have hwd := hi.args.2 (n - 1 - (i - d)) (by omega) (by omega)
+      have hwd := hi.args.2 (n - 1 - (i - d)) (by lia) (by lia)
       split at hrun
       · cases hrun; exact hw
       · split at hrun
         · cases hrun
         · rename_i r₁ s₁ hr₁
           cases hrun
-          exact (ihk (i - d) hj (by omega) _ d { s with memo := {} } _ _ s₁ ⟨hi.wf, hi.args, MemoOK.empty _ _⟩ hw hwd hr₁ :)
+          exact (ihk (i - d) hj (by lia) _ d { s with memo := {} } _ _ s₁ ⟨hi.wf, hi.args, MemoOK.empty _ _⟩ hw hwd hr₁ :)
     · rw [dite_eq_right hj] at hrun
       exact intern_wf2 (v := .bvar (i - k)) hw trivial hrun rfl
   | fvar idx T =>
@@ -447,8 +447,8 @@ theorem idle_extN {st t : Store} (hl : LvOK ks us st = true) (hx : ExtN st t) : 
     rw [List.length_zip] at hi
     rw [List.getElem_zip]
     simp only
-    have hu : us[i]'(by omega) ∈ us.take (min ks.length us.length) := List.mem_take_iff_getElem.mpr ⟨i, by omega, rfl⟩
-    generalize us[i]'(by omega) = u at hu ⊢
+    have hu : us[i]'(by lia) ∈ us.take (min ks.length us.length) := List.mem_take_iff_getElem.mpr ⟨i, by lia, rfl⟩
+    generalize us[i]'(by lia) = u at hu ⊢
     have hd : (st.decodeL u).isSome := by
       unfold LvOK at hl
       rw [List.all_eq_true] at hl
@@ -480,7 +480,7 @@ theorem topF_stays {h r : Handle} {st st' : Store} (hwf : st.WF2) (ha : ArgsDec 
   have e4 : ¬ (false = true ∨ 65534 < args.size ∨ lbrCut t h args.size = false ∨ ks = []) := by
     rintro (h | h | h | h)
     · cases h
-    · omega
+    · lia
     · rw [e5] at h; cases h
     · exact hks h
   unfold topF

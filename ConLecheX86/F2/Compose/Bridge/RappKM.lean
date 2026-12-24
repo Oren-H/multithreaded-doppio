@@ -107,18 +107,18 @@ theorem replaceAppsK_of_rappTopCM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {
     · show (y.σ.store.decodeE t.noMem.regs.r8.toBitVec.toNat).isSome
       rw [h8]; exact decode_of_live hwf hlive
     · show 48 + dm ≤ y.lim.toNat
-      omega
+      lia
     · intro hle
       change y.lim.toNat ≤ t.noMem.regs.rsp.toBitVec.toNat at hle
       show t.noMem.regs.rsp.toBitVec.toNat + 48 + dm ≤ ddOf dm y.lim t.noMem.regs.rsp.toBitVec + y.lim.toNat
       unfold ddOf
       simp only [hle, ↓reduceIte]
-      omega
+      lia
     · show 48 ≤ t.noMem.regs.rsp.toBitVec.toNat
-      omega
+      lia
     · show y.lo.toNat + (ddOf dm y.lim t.noMem.regs.rsp.toBitVec + 48) ≤ t.noMem.regs.rsp.toBitVec.toNat
       unfold ddOf
-      split <;> omega
+      split <;> lia
   ·
     refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_⟩, harea⟩
     · show StoreAcc2 t.noMem.regs.r15.toBitVec t.noMem.regs.r14.toBitVec y.x.img
@@ -126,11 +126,11 @@ theorem replaceAppsK_of_rappTopCM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {
     · show storeT2.acc t.noMem.regs.r14.toBitVec y.x.tv
       rw [h14]; exact hka.2.1
     · show RdOK (t.noMem.regs.r14.toBitVec + 56#64) 8
-      rw [h14]; exact RdOK.of_wr (hka.1.1.sub 56 8 (by omega))
+      rw [h14]; exact RdOK.of_wr (hka.1.1.sub 56 8 (by lia))
     · show WrOK (t.noMem.regs.r14.toBitVec + 532#64) 4
-      rw [h14]; exact hka.1.1.sub 532 4 (by omega)
+      rw [h14]; exact hka.1.1.sub 532 4 (by lia)
     · show RdOK (t.noMem.regs.r14.toBitVec + 928#64) 8
-      rw [h14]; exact RdOK.of_wr (hka.1.1.sub 928 8 (by omega))
+      rw [h14]; exact RdOK.of_wr (hka.1.1.sub 928 8 (by lia))
     · show WrOK y.x.kept.wb (8 * aWords)
       rw [← hwl]; first | exact hka.2.2.2.2.2.2.2.2.2 | exact hka.2.2.2.2.2.2.2.2.2.1
   ·

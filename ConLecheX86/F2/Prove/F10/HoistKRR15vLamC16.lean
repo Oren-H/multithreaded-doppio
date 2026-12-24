@@ -35,7 +35,7 @@ theorem x15v_ext32ULam (c : Nat) (hc : c < 2 ^ 32) :
     BitVec.setWidth 64 (BitVec.ofNat 32 c) = BitVec.ofNat 64 c := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 set_option maxHeartbeats 20000000 in
 /-- `vprobe`, insert, a lambda (tag 6). -/

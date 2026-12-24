@@ -43,7 +43,7 @@ theorem small_e_of_tag {n : NodeE} (h : tagOf (.e n) < 5) : (∃ i, n = .bvar i)
 
 /-- The tag byte as the text holds it: a byte widened. -/
 theorem tag8 (w : BitVec 32) : (BitVec.setWidth 32 (BitVec.setWidth 8 w)).toNat = w.toNat % 256 := by
-  rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth]; omega
+  rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth]; lia
 
 /-! The comparisons of the dispatch, as numbers. -/
 
@@ -57,13 +57,13 @@ theorem t_bin {T : BitVec 32} (hT : T.toNat < 256) : (2#32).ult (T - 5#32) = fal
   have e5 : (5#32).toNat = 5 := rfl
   have e2 : (2#32).toNat = 2 := rfl
   rw [BitVec.ult_eq_decide, decide_eq_false_iff_not, BitVec.toNat_sub, e5, e2]
-  omega
+  lia
 
 /-- The units after the first store, in the form of the stepper. -/
 theorem z45_of {us : List (BitVec 32)} {j a : Nat} (h : j = a) : (us.set (j + 4) 0#32).set (j + 4 + 1) 0#32 = z45 us a := by rw [h]; rfl
 
 theorem t8_lt (w : BitVec 32) : (BitVec.setWidth 32 (BitVec.setWidth 8 w)).toNat < 256 := by rw [tag8]; exact Nat.mod_lt _ (by decide)
-theorem w64 (T : BitVec 32) : (BitVec.setWidth 64 T).toNat = T.toNat := by rw [BitVec.toNat_setWidth]; exact Nat.mod_eq_of_lt (by have := T.isLt; omega)
+theorem w64 (T : BitVec 32) : (BitVec.setWidth 64 T).toNat = T.toNat := by rw [BitVec.toNat_setWidth]; exact Nat.mod_eq_of_lt (by have := T.isLt; lia)
 
 variable [XHost]
 
@@ -73,7 +73,7 @@ theorem r_node {k : Nat} (hk : XInfixAt codeUnresolve k) (x : UrArgs) (R : SepPr
     (cuts x R ra t).Region (capUnresolveC.Outcome 0 x R ra t) (.node us bv a) := by
   xenter hk
   obtain ⟨hx, ⟨hsp, hsaved, hdf, hkept, hacc, hrS, hdi, h8, hlt⟩, hi⟩ := hpre
-  have ha : a < us.length := by rw [hi.len]; have := hx.top; have := hx.fits; omega
+  have ha : a < us.length := by rw [hi.len]; have := hx.top; have := hx.fits; lia
   have hdl : s.regs.rdi.toBitVec.toNat < us.length := by rw [hdi]; exact ha
   have hw : WrOK s.regs.r15.toBitVec (4 * us.length) := by rw [hi.len]; exact hacc.1
   simp only [cells]
@@ -86,28 +86,28 @@ theorem r_node {k : Nat} (hk : XInfixAt codeUnresolve k) (x : UrArgs) (R : SepPr
     have h := t_lt h11
     have e11 : (11#32).toNat = 11 := rfl
     rcases htg with ⟨-, h0⟩ | ⟨v, hv, hvt⟩
-    · rw [show (0 : BitVec 32) = 0#32 from rfl] at h0; omega
+    · rw [show (0 : BitVec 32) = 0#32 from rfl] at h0; lia
     rw [hdi] at hv
     rw [show (0 : BitVec 32) = 0#32 from rfl] at hvt
     xcut (.other us bv a v)
-    · exact ⟨hx, ⟨hsp, hsaved, hdf, hkept, hacc, hrS, hdi, h8, hlt⟩, hi, hv, not_e_of_tag (by omega), (w64 _).trans hvt⟩
+    · exact ⟨hx, ⟨hsp, hsaved, hdf, hkept, hacc, hrS, hdi, h8, hlt⟩, hi, hv, not_e_of_tag (by lia), (w64 _).trans hvt⟩
     · simp only [cells]
       xsep hm
-    · omega
+    · lia
   ·
     rename_i h0 h11 h2
     obtain ⟨h5, h7⟩ := (t_bin (t8_lt _)).mp h2
     rcases htg with ⟨-, h0⟩ | ⟨v, hv, hvt⟩
-    · rw [show (0 : BitVec 32) = 0#32 from rfl] at h0; omega
+    · rw [show (0 : BitVec 32) = 0#32 from rfl] at h0; lia
     rw [hdi] at hv
     rw [show (0 : BitVec 32) = 0#32 from rfl] at hvt
-    obtain ⟨n, rfl⟩ := e_of_tag (v := v) (by omega)
-    obtain ⟨f, b, hfb⟩ := bin_of_tag (n := n) (by omega) (by omega)
+    obtain ⟨n, rfl⟩ := e_of_tag (v := v) (by lia)
+    obtain ⟨f, b, hfb⟩ := bin_of_tag (n := n) (by lia) (by lia)
     xcut (.bin us bv a f b)
     · exact ⟨hx, ⟨hsp, hsaved, hdf, hkept, hacc, hrS, hdi, h8, hlt⟩, hi, _, hv, hfb⟩
     · simp only [cells]
       xsep hm
-    · omega
+    · lia
   ·
     rename_i h0 h11 h2
     have hn2 : ¬ (5 ≤ (BitVec.setWidth 32 (BitVec.setWidth 8 (us.getD s.regs.rdi.toBitVec.toNat 0#32))).toNat ∧ (BitVec.setWidth 32 (BitVec.setWidth 8 (us.getD s.regs.rdi.toBitVec.toNat 0#32))).toNat ≤ 7) :=
@@ -117,16 +117,16 @@ theorem r_node {k : Nat} (hk : XInfixAt codeUnresolve k) (x : UrArgs) (R : SepPr
     have e11 : (11#32).toNat = 11 := rfl
     have e0 : (0#32).toNat = 0 := rfl
     rcases htg with ⟨-, h0⟩ | ⟨v, hv, hvt⟩
-    · rw [show (0 : BitVec 32) = 0#32 from rfl] at h0; omega
+    · rw [show (0 : BitVec 32) = 0#32 from rfl] at h0; lia
     rw [hdi] at hv
     rw [show (0 : BitVec 32) = 0#32 from rfl] at hvt
-    obtain ⟨n, rfl⟩ := e_of_tag (v := v) (by omega)
-    have hbig := big_of_tag (n := n) (by omega)
-    have hr : 1 ≤ tagOf (.e n) ∧ tagOf (.e n) ≤ 11 ∧ ¬ (5 ≤ tagOf (.e n) ∧ tagOf (.e n) ≤ 7) := ⟨tag_pos _, by omega, by omega⟩
+    obtain ⟨n, rfl⟩ := e_of_tag (v := v) (by lia)
+    have hbig := big_of_tag (n := n) (by lia)
+    have hr : 1 ≤ tagOf (.e n) ∧ tagOf (.e n) ≤ 11 ∧ ¬ (5 ≤ tagOf (.e n) ∧ tagOf (.e n) ≤ 7) := ⟨tag_pos _, by lia, by lia⟩
     clear hn2 hne0 hge e11 e0 hT
     have hsp6 := (hi.span hx hlt hv).1
     have h6 := units_ge_six_e hbig
-    have hl5 : a + 5 < us.length := by rw [hi.len]; have := hx.top; have := hx.fits; omega
+    have hl5 : a + 5 < us.length := by rw [hi.len]; have := hx.top; have := hx.fits; lia
     have hf5 : s.regs.rdi.toBitVec.toNat + 5 < us.length := by rw [hdi]; exact hl5
     have hz := z45_of (us := us) hdi
     xrun hk
@@ -134,7 +134,7 @@ theorem r_node {k : Nat} (hk : XInfixAt codeUnresolve k) (x : UrArgs) (R : SepPr
       rename_i h4
       have h4' : tagOf (.e n) = 4 := hvt.symm.trans (congrArg BitVec.toNat h4)
       obtain ⟨c, ls, rfl⟩ : ∃ c ls, n = .const c ls := by
-        rcases small_e_of_tag (n := n) (by omega) with ⟨i, rfl⟩ | ⟨i, ty, rfl⟩ | ⟨u, rfl⟩ | ⟨c, ls, rfl⟩
+        rcases small_e_of_tag (n := n) (by lia) with ⟨i, rfl⟩ | ⟨i, ty, rfl⟩ | ⟨u, rfl⟩ | ⟨c, ls, rfl⟩
         · exact absurd h4' (by simp [tagOf])
         · exact absurd h4' (by simp [tagOf])
         · exact absurd h4' (by simp [tagOf])
@@ -144,24 +144,24 @@ theorem r_node {k : Nat} (hk : XInfixAt codeUnresolve k) (x : UrArgs) (R : SepPr
       · rw [hz] at hm
         simp only [cells]
         xsep hm
-      · omega
+      · lia
     ·
       rename_i h4 h4'
       have h5 := t_lt h4'
       have e4 : (4#32).toNat = 4 := rfl
       xcut (.lit us bv a n)
-      · exact ⟨hx, ⟨hsp, hsaved, hdf, hkept, hacc, hrS, hdi, h8, hlt⟩, hi, hv, ⟨rfl, rfl⟩, (w64 _).trans hvt, by omega⟩
+      · exact ⟨hx, ⟨hsp, hsaved, hdf, hkept, hacc, hrS, hdi, h8, hlt⟩, hi, hv, ⟨rfl, rfl⟩, (w64 _).trans hvt, by lia⟩
       · rw [hz] at hm
         simp only [cells]
         xsep hm
-      · omega
+      · lia
     ·
       rename_i h4 h4' hb
       have hb' := t_lt hb
       have e2 : (2#32).toNat = 2 := rfl
-      have hb2 : tagOf (.e n) < 2 := by omega
+      have hb2 : tagOf (.e n) < 2 := by lia
       obtain ⟨i, rfl⟩ : ∃ i, n = .bvar i := by
-        rcases small_e_of_tag (n := n) (by omega) with ⟨i, rfl⟩ | ⟨i, ty, rfl⟩ | ⟨u, rfl⟩ | ⟨c, ls, rfl⟩
+        rcases small_e_of_tag (n := n) (by lia) with ⟨i, rfl⟩ | ⟨i, ty, rfl⟩ | ⟨u, rfl⟩ | ⟨c, ls, rfl⟩
         · exact ⟨i, rfl⟩
         · exact absurd hb2 (by simp [tagOf])
         · exact absurd hb2 (by simp [tagOf])
@@ -171,12 +171,12 @@ theorem r_node {k : Nat} (hk : XInfixAt codeUnresolve k) (x : UrArgs) (R : SepPr
       · rw [hz] at hm
         simp only [cells]
         xsep hm
-      · omega
+      · lia
     ·
       rename_i h4 h4' hb hf
       have hf' : tagOf (.e n) = 2 := hvt.symm.trans (congrArg BitVec.toNat hf)
       obtain ⟨i, ty, rfl⟩ : ∃ i ty, n = .fvar i ty := by
-        rcases small_e_of_tag (n := n) (by omega) with ⟨i, rfl⟩ | ⟨i, ty, rfl⟩ | ⟨u, rfl⟩ | ⟨c, ls, rfl⟩
+        rcases small_e_of_tag (n := n) (by lia) with ⟨i, rfl⟩ | ⟨i, ty, rfl⟩ | ⟨u, rfl⟩ | ⟨c, ls, rfl⟩
         · exact absurd hf' (by simp [tagOf])
         · exact ⟨i, ty, rfl⟩
         · exact absurd hf' (by simp [tagOf])
@@ -186,7 +186,7 @@ theorem r_node {k : Nat} (hk : XInfixAt codeUnresolve k) (x : UrArgs) (R : SepPr
       · rw [hz] at hm
         simp only [cells]
         xsep hm
-      · omega
+      · lia
     ·
       rename_i h4 h4' hb hf
       have e2 : (2#32).toNat = 2 := rfl
@@ -196,8 +196,8 @@ theorem r_node {k : Nat} (hk : XInfixAt codeUnresolve k) (x : UrArgs) (R : SepPr
       have t3 := t_ne hf
       have t4 := t_ne h4
       obtain ⟨u, rfl⟩ : ∃ u, n = .sort u := by
-        have h3 : tagOf (.e n) = 3 := by omega
-        rcases small_e_of_tag (n := n) (by omega) with ⟨i, rfl⟩ | ⟨i, ty, rfl⟩ | ⟨u, rfl⟩ | ⟨c, ls, rfl⟩
+        have h3 : tagOf (.e n) = 3 := by lia
+        rcases small_e_of_tag (n := n) (by lia) with ⟨i, rfl⟩ | ⟨i, ty, rfl⟩ | ⟨u, rfl⟩ | ⟨c, ls, rfl⟩
         · exact absurd h3 (by simp [tagOf])
         · exact absurd h3 (by simp [tagOf])
         · exact ⟨u, rfl⟩
@@ -207,7 +207,7 @@ theorem r_node {k : Nat} (hk : XInfixAt codeUnresolve k) (x : UrArgs) (R : SepPr
       have hix : (BitVec.setWidth 64 (((us.set (s.regs.rdi.toBitVec.toNat + 4) 0#32).set (s.regs.rdi.toBitVec.toNat + 4 + 1) 0#32).getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat = u := by
         rw [hz, hdi]; exact ix_of r1 r3
       have hb1 : (BitVec.setWidth 64 (((us.set (s.regs.rdi.toBitVec.toNat + 4) 0#32).set (s.regs.rdi.toBitVec.toNat + 4 + 1) 0#32).getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat < us.length := by
-        rw [hix]; omega
+        rw [hix]; lia
       xrun hk
       xcut (.put (z45 us a) bv a 6)
       · refine ⟨hx, ⟨hsp, hsaved, hdf, hkept, hacc, hrS, hdi, h8, hlt⟩, z45_mid hx hi hlt hv rfl (fun _ _ h => by cases h) (hi.tab_to hx hlt hv fun i h => by cases h), (by first | trivial | rfl), ?_⟩
@@ -216,7 +216,7 @@ theorem r_node {k : Nat} (hk : XInfixAt codeUnresolve k) (x : UrArgs) (R : SepPr
       · rw [hz] at hm
         simp only [cells]
         xsep hm
-      · omega
+      · lia
   ·
     rename_i h0
     have h0' : (BitVec.setWidth 32 (BitVec.setWidth 8 (us.getD s.regs.rdi.toBitVec.toNat 0#32))).toNat = 0 := congrArg BitVec.toNat h0
@@ -226,8 +226,8 @@ theorem r_node {k : Nat} (hk : XInfixAt codeUnresolve k) (x : UrArgs) (R : SepPr
       · exact ⟨hx, ⟨hsp, hsaved, hdf, hkept, hacc, hrS, hdi, h8, hlt⟩, hi.pad hx hlt hn, by first | trivial | rfl, by first | trivial | exact Nat.le_refl 1⟩
       · simp only [cells]
         xsep hm
-      · omega
+      · lia
     · have := tag_pos v
-      rw [show (0 : BitVec 32) = 0#32 from rfl] at hvt; omega
+      rw [show (0 : BitVec 32) = 0#32 from rfl] at hvt; lia
 
 end ConLecheX86.F2.Again.Unresolve

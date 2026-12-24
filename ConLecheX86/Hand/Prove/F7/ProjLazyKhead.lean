@@ -46,7 +46,7 @@ theorem r_khead {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (Con
   rw [hu8] at hend
   have hB' : RdOK s.regs.r15.toBitVec (4 * g.x1.img.us.length) := by rw [hB]; exact hsA.2.1
   have hH : RdOK (s.regs.r14.toBitVec + 8192#64) (4 * g.x1.hs.length) := by rw [hS]; exact hhA
-  have hdi8 : s.regs.rdi.toBitVec.toNat + 8 ≤ g.x1.img.us.length := by omega
+  have hdi8 : s.regs.rdi.toBitVec.toNat + 8 ≤ g.x1.img.us.length := by lia
   have hu23 := ConLecheX86.Prove.Store.u64At_pack hpk2 hk32 hus32
   have hrN : (BitVec.setWidth 64 (g.x1.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat = kk := by
     rw [hdi]; exact ConLecheX86.Prove.Store.unit_val hu23.1 hk32
@@ -56,7 +56,7 @@ theorem r_khead {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (Con
   obtain ⟨us0, hz70, hl0⟩ := hF.2.1
   have h70 : 70 < g.x1.hs.length := ConLecheX86.Prove.F7.ReduceNat.slot70 hok.wf hz70
   have hR5 : RdOK (s.regs.r14.toBitVec + 8212#64) 4 :=
-    RdOK.within hH (by rw [ConLecheX86.Prove.F7.ReduceNat.hs_off5]; omega)
+    RdOK.within hH (by rw [ConLecheX86.Prove.F7.ReduceNat.hs_off5]; lia)
   simp only [Mem, Fr, Slot, ConLecheX86.F2.Prove.F7.KCells, KnotWords, ConLecheX86.Prove.F7.LimitCell,
     ConLecheX86.Prove.F7.FuelCell, ConLecheX86.Prove.F7.TowerCell, ConLecheX86.Prove.Store.StoreCells2]
   rw [← hS, ← hB]
@@ -86,7 +86,7 @@ theorem r_khead {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (Con
     rw [hrN] at hjbe
     have h8 := ConLecheX86.Prove.F7.ReduceNat.fl_le8 hF32 hjbe
     have hno : opNameH x.fe kk = false :=
-      ap_opName_false hF hnd (by omega)
+      ap_opName_false hF hnd (by lia)
     xcut (.kok g hh na b f')
     · exact ⟨hbase, hHd, h12, h13, hlf, hlb, hna, Tie.of_eq W K L htie (by
         rw [ap_tail hfnb hvk, ite_eq_right (by simp [hwk, hno])])⟩
@@ -122,7 +122,7 @@ theorem r_khead {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (Con
     have h9 := ConLecheX86.Prove.F7.ReduceNat.fl_ge9 hF32 hjbe
     have h24 := ap_fl_gt24 hF32 h9 hja
     have hno : opNameH x.fe kk = false :=
-      ap_opName_false hF hnd (by omega)
+      ap_opName_false hF hnd (by lia)
     xcut (.kok g hh na b f')
     · exact ⟨hbase, hHd, h12, h13, hlf, hlb, hna, Tie.of_eq W K L htie (by
         rw [ap_tail hfnb hvk, ite_eq_right (by simp [hwk, hno])])⟩

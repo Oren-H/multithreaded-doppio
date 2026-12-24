@@ -253,10 +253,10 @@ theorem sat_ex {α : Sort _} {P : α → SepProp} {m : Mem 64} (hm : m ⊨ ∃�
 /-- The 72 slot bytes below the four saved words: slot 0, slot 1, the other seven. -/
 theorem slots3 (r : BitVec 64) : memRegion (r - 104#64) 72 =
     memRegion (r - 104#64) 8 ∗ memRegion (r - 96#64) 8 ∗ memRegion (r - 88#64) 56 := by
-  have e1 : r - 104#64 + BitVec.ofNat 64 8 = r - 96#64 := by bv_omega
-  have e2 : r - 96#64 + BitVec.ofNat 64 8 = r - 88#64 := by bv_omega
-  rw [ConLecheX86.Prove.F11.Nest.msplit (r - 104#64) (i := 8) (j := 64) (n := 72) rfl (by omega), e1,
-    ConLecheX86.Prove.F11.Nest.msplit (r - 96#64) (i := 8) (j := 56) (n := 64) rfl (by omega), e2]
+  have e1 : r - 104#64 + BitVec.ofNat 64 8 = r - 96#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : r - 96#64 + BitVec.ofNat 64 8 = r - 88#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [ConLecheX86.Prove.F11.Nest.msplit (r - 104#64) (i := 8) (j := 64) (n := 72) rfl (by lia), e1,
+    ConLecheX86.Prove.F11.Nest.msplit (r - 96#64) (i := 8) (j := 56) (n := 64) rfl (by lia), e2]
 
 def FrameC (ra : Int64) (t : MachineData) (sl : List (BitVec 64)) : SepProp :=
   (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((t.regs.rsp.toBitVec - 8#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
@@ -290,20 +290,20 @@ def FrameLb (ra : Int64) (t : MachineData) (n O b : BitVec 64) : SepProp :=
 omit [XHost] in
 theorem FrameL_rel {ra : Int64} {t : MachineData} {n O b : BitVec 64} (hb : t.regs.rsp.toBitVec = b + 104#64) :
     FrameL ra t n O = FrameLb ra t n O b := by
-  have e1 : b + 104#64 - 8#64 = b + 96#64 := by bv_omega
-  have e2 : b + 104#64 - 16#64 = b + 88#64 := by bv_omega
-  have e3 : b + 104#64 - 24#64 = b + 80#64 := by bv_omega
-  have e4 : b + 104#64 - 32#64 = b + 72#64 := by bv_omega
-  have e5 : b + 104#64 - 104#64 = b := by bv_omega
-  have e6 : b + 104#64 - 96#64 = b + 8#64 := by bv_omega
-  have e7 : b + 104#64 - 88#64 = b + 16#64 := by bv_omega
+  have e1 : b + 104#64 - 8#64 = b + 96#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : b + 104#64 - 16#64 = b + 88#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : b + 104#64 - 24#64 = b + 80#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : b + 104#64 - 32#64 = b + 72#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : b + 104#64 - 104#64 = b := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e6 : b + 104#64 - 96#64 = b + 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e7 : b + 104#64 - 88#64 = b + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   simp only [FrameL, FrameLb, hb, e1, e2, e3, e4, e5, e6, e7]
 
 /-- The 72 slot bytes from the base. -/
 theorem slots3b (b : BitVec 64) : memRegion b 72 = memRegion b 8 ∗ memRegion (b + 8#64) 8 ∗ memRegion (b + 16#64) 56 := by
-  have e1 : b + 8#64 + BitVec.ofNat 64 8 = b + 16#64 := by bv_omega
-  rw [ConLecheX86.Prove.F11.Nest.msplit b (i := 8) (j := 64) (n := 72) rfl (by omega),
-    ConLecheX86.Prove.F11.Nest.msplit (b + BitVec.ofNat 64 8) (i := 8) (j := 56) (n := 64) rfl (by omega)]
+  have e1 : b + 8#64 + BitVec.ofNat 64 8 = b + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [ConLecheX86.Prove.F11.Nest.msplit b (i := 8) (j := 64) (n := 72) rfl (by lia),
+    ConLecheX86.Prove.F11.Nest.msplit (b + BitVec.ofNat 64 8) (i := 8) (j := 56) (n := 64) rfl (by lia)]
   rw [show b + BitVec.ofNat 64 8 = b + 8#64 from rfl, e1]
 
 theorem sep_pure_of {φ : Prop} (hφ : φ) (P : SepProp) : (P ∗ ⌜φ⌝) = P := by
@@ -447,9 +447,9 @@ def Arrays (sl : List (BitVec 64)) (ks nl : List (BitVec 32)) : SepProp :=
 
 def cOfA (n : Nat) : Nat := 16 * ((4 * n + 15) / 16)
 
-theorem cOfA_ge (n : Nat) : 4 * n ≤ cOfA n := by unfold cOfA; omega
-theorem cOfA_le (n : Nat) : cOfA n ≤ 4 * n + 15 := by unfold cOfA; omega
-theorem cOfA_mod (n : Nat) : cOfA n % 16 = 0 := by unfold cOfA; omega
+theorem cOfA_ge (n : Nat) : 4 * n ≤ cOfA n := by unfold cOfA; lia
+theorem cOfA_le (n : Nat) : cOfA n ≤ 4 * n + 15 := by unfold cOfA; lia
+theorem cOfA_mod (n : Nat) : cOfA n % 16 = 0 := by unfold cOfA; lia
 
 /-! ## The cuts -/
 

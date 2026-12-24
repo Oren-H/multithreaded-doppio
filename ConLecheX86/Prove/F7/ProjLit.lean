@@ -26,7 +26,7 @@ theorem ix_addr0 (a idx : BitVec 64) (n : Nat) (hi : idx.toNat = n) :
   congr 1
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_mul, BitVec.toNat_ofNat, hi]
-  omega
+  lia
 
 /-! ## The region -/
 

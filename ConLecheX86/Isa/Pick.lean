@@ -112,12 +112,12 @@ theorem owns_words32 : ∀ (vs : List (BitVec 32)) (a : BitVec 64), 4 * vs.lengt
   | [], a, _ => Owns.congr owns_emp fun x => by unfold InRegion; simp
   | v :: vs, a, h => by
     rw [List.length_cons] at h ⊢
-    refine Owns.congr (owns_sepConj (owns_word32 a v) (owns_words32 vs (a + 4#64) (by omega))) fun x => ?_
+    refine Owns.congr (owns_sepConj (owns_word32 a v) (owns_words32 vs (a + 4#64) (by lia))) fun x => ?_
     have hx := (x - a).isLt
-    have e : (x - (a + 4#64)).toNat = ((x - a).toNat + (2 ^ 64 - 4)) % 2 ^ 64 := by bv_omega
+    have e : (x - (a + 4#64)).toNat = ((x - a).toNat + (2 ^ 64 - 4)) % 2 ^ 64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     unfold InRegion
     rw [e]
-    omega
+    lia
 
 /-- The stretches `(offset, bytes)` from one base. -/
 def offs (S : BitVec 64) (l : List (Nat × Nat)) : List (BitVec 64 × Nat) := l.map fun p => (S + BitVec.ofNat 64 p.1, p.2)
@@ -133,9 +133,9 @@ theorem apart_off {S : BitVec 64} {N : Nat} (hS : S.toNat + N ≤ 2 ^ 64) {l l' 
   rintro ⟨_, hp0, hx⟩ ⟨_, hq0, hy⟩
   obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hp0
   obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hq0
-  have h1 := (inRegion_off (by have := hl p hp; omega) x).mp hx
-  have h2 := (inRegion_off (by have := hl' q hq; omega) x).mp hy
-  rcases h p hp q hq with e | e <;> omega
+  have h1 := (inRegion_off (by have := hl p hp; lia) x).mp hx
+  have h2 := (inRegion_off (by have := hl' q hq; lia) x).mp hy
+  rcases h p hp q hq with e | e <;> lia
 
 /-- A list of stretches lies inside the region. -/
 theorem in_off {S : BitVec 64} {N : Nat} (hS : S.toNat + N ≤ 2 ^ 64) {l : List (Nat × Nat)} (hl : ∀ p ∈ l, p.1 + p.2 ≤ N) {x : BitVec 64} :
@@ -143,8 +143,8 @@ theorem in_off {S : BitVec 64} {N : Nat} (hS : S.toNat + N ≤ 2 ^ 64) {l : List
   rintro ⟨_, hp0, hx⟩
   obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hp0
   have h0 := hl p hp
-  have h1 := (inRegion_off (by omega) x).mp hx
-  have h2 := (inRegion_off (S := S) (o := 0) (n := N) (by omega) x).mpr (by omega)
+  have h1 := (inRegion_off (by lia) x).mp hx
+  have h2 := (inRegion_off (S := S) (o := 0) (n := N) (by lia) x).mpr (by lia)
   rwa [show S + BitVec.ofNat 64 0 = S by simp] at h2
 
 /-- **The stretches of one region, for `region_carve`.** -/
@@ -180,7 +180,7 @@ theorem Shrunk.beside : ∀ {l b : List (Nat × Nat)}, Shrunk l b → b.Pairwise
     have h3 := h1 s hs
     have h4 := h.1
     unfold Beside at h3 ⊢
-    omega
+    lia
 
 /-! ## Stretches opened -/
 

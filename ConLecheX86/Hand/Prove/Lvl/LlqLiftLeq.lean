@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.Hand.Prove.Lvl.LlqLift
 import ConLecheX86.F2.Prove.Lvl.SplitAll
 import ConLecheX86.F2.Prove.Lvl.EquivTop
@@ -39,7 +39,7 @@ theorem leq_llq {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Lvl.Leq.leqText k)
     (mkLZeroVC_llq hzero) (mkLSuccVC_llq hsucc) (mkLMaxVC_llq hmax) (mkLIMaxVC_llq himax)
 
 /-- **`lvl_equiv` at `llqT V`** from `lvl_simplify` at `V` and `lvl_leq_split` at `llqT V`. -/
-theorem equiv_llq {V : Tables2} {kl k : Nat} (hkl : XInfixAt ConLecheX86.F2.Prove.Lvl.Leq.leqText kl) (hk : XInfixAt ConLecheX86.Text.Version26.fn.lvl_equiv k)
+theorem equiv_llq {V : Tables2} {kl k : Nat} (hkl : XInfixAt ConLecheX86.F2.Prove.Lvl.Leq.leqText kl) (hk : XInfixAt ConLecheX86.Text.Version29.fn.lvl_equiv k)
     (hget : ConLecheX86.Prove.Kept.leqvGetC.Meets 0 (Kraken.Labels.label! "leqv_get"))
     (hput : ConLecheX86.Prove.Kept.leqvPutC.Meets 0 (Kraken.Labels.label! "leqv_put"))
     (hsimp : (ConLecheX86.F2.Prove.Lvl.LvlC.simpC V).Meets 0 (Kraken.Labels.label! "lvl_simplify"))

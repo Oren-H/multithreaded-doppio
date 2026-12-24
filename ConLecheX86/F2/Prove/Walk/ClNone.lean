@@ -21,8 +21,8 @@ theorem kid3 {st : Store} (hwf : st.WF2) {h : Nat} {v : NodeE} (hv : st.viewE? h
     split
     · exact Nat.le_refl 3
     · have : 3 ≤ (Node.e w).words := by
-        cases w <;> simp only [Node.words] <;> (try split) <;> omega
-      omega
+        cases w <;> simp only [Node.words] <;> (try split) <;> lia
+      lia
   rw [h2] at h4
   exact Nat.le_trans (Nat.add_le_add_left h5 e) h4
 
@@ -44,13 +44,13 @@ theorem cl_none (d : Nat) (vs : List Handle) {st : Store} (hwf : st.WF2) : ∀ (
     rw [clEnterF2]
     split
     · rfl
-    · exact ih x (show x < h by omega) c' hdx hfx (by omega)
+    · exact ih x (show x < h by lia) c' hdx hfx (by lia)
   have lt : ∀ x : Nat, x ∈ (Node.e v).kids → x < h := fun x hx => hwf.toWF.kids_lt (node?_of_viewE hv) x hx
   have hc1 : ∀ x : Nat, x ∈ (Node.e v).kids → (st.decodeE x).isSome → c + 1 < absLim := by
     intro x hx hdx
     have h3 := kid3 hwf hv hx hdx
     unfold absLim
-    omega
+    lia
   cases v with
   | fvar i T => exact CtxGo.cl_fvar_out hv (hf h (.here hv) i T hv)
   | bvar _ => exact CtxGo.cl_leaf hv (by simp [tagOf]) (by simp [tagOf]) (by simp [tagOf]) (by simp [tagOf]) (by simp [tagOf]) (by simp [tagOf])
@@ -116,32 +116,32 @@ theorem free_of_stands [X86WP.XHost] {V : Tables2} {x : CtxArgs V} {S : BitVec 6
   have hfar : farNum i' = false := by
     rcases hs.at_ w hw with ⟨p, -, hp⟩ | ⟨j, T2, h1, h2⟩
     · have := hname p hp
-      unfold farNum; unfold nameBase at this; exact decide_eq_false (by omega)
+      unfold farNum; unfold nameBase at this; exact decide_eq_false (by lia)
     · have e := hv.symm.trans h1
       simp only [Option.some.injEq, NodeE.fvar.injEq] at e
-      unfold farNum; rw [e.1]; exact decide_eq_false (by omega)
+      unfold farNum; rw [e.1]; exact decide_eq_false (by lia)
   refine .inr ⟨hfar, ?_⟩
   rcases hn.places w i' T' hv' with ⟨⟨h1, h2, h3, h4⟩, -, -⟩ | ⟨-, h1⟩
   · exfalso
     obtain ⟨p, hp⟩ : ∃ p, (x.bi.us.getD (w + 5) 0#32).toNat = p := ⟨_, rfl⟩
     rw [hp] at h1 h2 h3 h4
     have h1' : p < 65536 := h1
-    have ho := hn.opn (by omega) hd
+    have ho := hn.opn (by lia) hd
     have hpl : p < x.opened.length := by
       have : min (x.d + x.vs.length) 65536 ≤ x.opened.length := ho
-      omega
+      lia
     have hg := List.getElem?_eq_getElem hpl
     have hwp : x.opened[p]? = some w := by
       rw [hg]
       exact congrArg some ((hn.ctab.node p _ hg).symm.trans h2)
     rcases hs.at_ w hw with ⟨r, hr, hr2⟩ | ⟨j, T2, h5, h6⟩
     · have := hn.cpl r w hr2 hwz
-      omega
+      lia
     · have e := hv.symm.trans h5
       simp only [Option.some.injEq, NodeE.fvar.injEq] at e
       have := hname p hwp
       unfold nameBase at this
-      omega
+      lia
   · exact h1.resolve_left (by rw [hfar]; decide)
 
 /-- **`ctx_go__none`**: the walk gives the term back. An empty nest closes nothing; else the nest is open, and so is every place below it. -/
@@ -153,9 +153,9 @@ theorem go_none [X86WP.XHost] {V : Tables2} {x : CtxArgs V} {S : BitVec 64} {h c
   rcases Nat.eq_zero_or_pos x.vs.length with h0 | h0
   · intro w _ i T _
     cases hf : farNum i with
-    | true => exact .inl ⟨rfl, by omega⟩
+    | true => exact .inl ⟨rfl, by lia⟩
     | false => exact .inr ⟨rfl, by rw [List.length_eq_zero_iff.mp h0]; rfl⟩
   · have ho : min (x.d + x.vs.length) 65536 ≤ x.opened.length := hn.opn h0 hd
-    exact free_of_stands hn hd hq (hs (by omega))
+    exact free_of_stands hn hd hq (hs (by lia))
 
 end ConLecheX86.F2.Prove.Walk

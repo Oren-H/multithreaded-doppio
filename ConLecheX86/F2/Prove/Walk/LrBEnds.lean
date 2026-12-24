@@ -33,12 +33,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : N
   have hc0 : LOK x t.regs.r15.toBitVec t.regs.r14.toBitVec (LSt.init x) := LOK.init hP hva hla
   have hsp' : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec := by rw [hsp]
   obtain ⟨hno, hnum, hg1, hni, hold⟩ := hc0.memo
-  have hd16 : dOf t < 2 ^ 16 := by have : satLbr = 65535 := rfl; show t.regs.rbp.toBitVec.toNat < _; omega
+  have hd16 : dOf t < 2 ^ 16 := by have : satLbr = 65535 := rfl; show t.regs.rbp.toBitVec.toNat < _; lia
   have hkey : s.regs.r13.toBitVec + s.regs.rdi.toBitVec = keyL x t := by
     rw [h13, hdi]; exact Wn.keyN_add hr13 rfl
   have hj := Wn.slotN_lt (keyL x t)
   have hrR : RdOK s.regs.rsp.toBitVec 8 := by
-    have := hstk.1.sub dd 8 (by omega)
+    have := hstk.1.sub dd 8 (by lia)
     rwa [BitVec.sub_add_cancel, ← hsp'] at this
   have hwT' : WrOK (s.regs.r14.toBitVec + oWn) (8 * wnWords) := by rw [h14]; exact hwT
   simp only [lrCells, LSt.init, GoN.WalkCellsM, GoN.WalkCells]
@@ -83,11 +83,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : N
       xsep hm
 
 set_option maxHeartbeats 16000000 in
-/-- **The way out**, wherever its six instructions stand. -/
 theorem out_tail {Q : MachineData → Prop} {n : Nat} {dm dd : Nat} {x : LrArgs V Λ}
     {R : SepProp} {ra : Int64} {t : MachineData} (G : Given V Λ dm dd x t) (c : LSt V Λ) (r : Nat) {s : MachineData}
-    (hpre : ((cuts V Λ dd x R ra t).pre (.out c r)) s) :
-    wpS outT Q (fun a s' => Runs a s' ((cuts V Λ dd x R ra t).Tgt (PostL V Λ dm dd x R ra t) n)) s
+    (hpre : ((cuts V Λ dd x R ra t).pre (.out c r)) s) {z : Program} :
+    wpS (outT ++ z) Q (fun a s' => Runs a s' ((cuts V Λ dd x R ra t).Tgt (PostL V Λ dm dd x R ra t) n)) s
       (Satisfies (frameL x t ra dd ⟨0, 0, .bvar 0, 0, 0, 0⟩ 24 ∗ (lrCells x t.regs.r15.toBitVec t.regs.r14.toBitVec c ∗ R))) := by
   obtain ⟨⟨hsp, -, hbp, h12, h13, h14, h15, hdf, hg⟩, hax, hrun, hfix, hdr, hc⟩ := hpre
   obtain ⟨hP, hdi32, hdecT, hlpT, hdl, hcutT, hr13, hlim, hrsp⟩ := id G.args
@@ -97,17 +96,17 @@ theorem out_tail {Q : MachineData → Prop} {n : Nat} {dm dd : Nat} {x : LrArgs 
   simp only [MachineData.noMem] at hdi32 hdecT hlpT hdl hcutT hr13 hrsp hsa hva hwT hla
   have hroom := G.room.2.2
   have hdd48 : 48 + (dm - 672) ≤ dd := G.dd48
-  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by have := G.r48; omega
-  have hd16 : dOf t < 2 ^ 16 := by have : satLbr = 65535 := rfl; show t.regs.rbp.toBitVec.toNat < _; omega
+  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by have := G.r48; lia
+  have hd16 : dOf t < 2 ^ 16 := by have : satLbr = 65535 := rfl; show t.regs.rbp.toBitVec.toNat < _; lia
   have hr32 : r < 2 ^ 32 := handle_lt32' hc.ok hdr
   replace hwT : WrOK (s.regs.r14.toBitVec + oWn) (8 * wnWords) := by rw [h14]; exact hwT
   have hrd : RdOK s.regs.rsp.toBitVec 32 := by
-    have := StackOK.rd hstk hdd (j := 24) (n := 32) (by omega) (by omega)
+    have := StackOK.rd hstk hdd (j := 24) (n := 32) (by lia) (by lia)
     rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 24 = s.regs.rsp.toBitVec by rw [hsp]] at this
   have e24 : t.regs.rsp.toBitVec - 24#64 = s.regs.rsp.toBitVec := hsp.symm
-  have e16 : t.regs.rsp.toBitVec - 16#64 = s.regs.rsp.toBitVec + 8#64 := by rw [hsp]; bv_omega
-  have e8 : t.regs.rsp.toBitVec - 8#64 = s.regs.rsp.toBitVec + 16#64 := by rw [hsp]; bv_omega
-  have e0 : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 24#64 := by rw [hsp]; bv_omega
+  have e16 : t.regs.rsp.toBitVec - 16#64 = s.regs.rsp.toBitVec + 8#64 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e8 : t.regs.rsp.toBitVec - 8#64 = s.regs.rsp.toBitVec + 16#64 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e0 : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 24#64 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hsl := Wn.slotN_lt (keyL x t)
   have hwn : c.ws.nst.wn.length = wnWords := hc.memo.1.len
   have hres : (BitVec.setWidth 32 s.regs.rax.toBitVec).toNat = r := by
@@ -115,7 +114,7 @@ theorem out_tail {Q : MachineData → Prop} {n : Nat} {dm dd : Nat} {x : LrArgs 
   have hpw := put_num (t := t) hc (BitVec.setWidth 32 s.regs.rax.toBitVec)
   simp only [frameL, ite_true, frame3, lrCells, GoN.WalkCellsM, GoN.WalkCells]
   rw [e24, e16, e8, e0, ← h14, ← h15]
-  unfold outT
+  simp only [outT, List.cons_append, List.nil_append]
   xstep 3
   refine Wn.wpS_nput (c := c.ws.nst) (j := slotN (keyL x t)) (F := ?F) (S := s.regs.r14.toBitVec) rfl hwn hsl ?hcx hwT ?hF ?_
   case hcx => rfl
@@ -125,7 +124,7 @@ theorem out_tail {Q : MachineData → Prop} {n : Nat} {dm dd : Nat} {x : LrArgs 
   refine lr_ret (v := ra.toBitVec) hdd { c with ws := c.ws.put (hOf t) (dOf t) (BitVec.setWidth 32 s.regs.rax.toBitVec) } ?_ hdf
     ⟨rfl, ?_, h12, ?_, h14, h15⟩ ?_ ?_ ?_ ?_
   · show s.regs.rsp.toBitVec + 32#64 = _
-    rw [e0]; bv_omega
+    rw [e0]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · exact UInt64.toBitVec_inj.mp (BitVec.eq_of_toNat_eq hbp)
   · exact UInt64.toBitVec_inj.mp (h13.trans hr13.symm)
   · show GoDone x t s.regs.rax.toBitVec.toNat c.st
@@ -135,7 +134,7 @@ theorem out_tail {Q : MachineData → Prop} {n : Nat} {dm dd : Nat} {x : LrArgs 
   · exact hc.put hdi32 hd16 hP.kn hdecT (lp_of hP.ok.wf hdecT hlpT) hres hfix hdr
   · rw [← e0, ← e16, ← e8, ← e24, h14, h15] at hm
     refine Satisfies.mono (sepConj_mono_right (sepConj_mono_left
-      (fold3 (r0 := t.regs.rsp.toBitVec) (a := keyL x t) (b := slotL x t) (c := t.regs.rbx.toBitVec) (by omega) hdd))) ?_
+      (fold3 (r0 := t.regs.rsp.toBitVec) (a := keyL x t) (b := slotL x t) (c := t.regs.rbx.toBitVec) (by lia) hdd))) ?_
     simp only [lrCells, GoN.WalkCellsM, GoN.WalkCells, GoN.OldPart, hpw]
     simp only [GoN.MemN.put]
     xsep hm
@@ -146,6 +145,6 @@ theorem r_out {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Nat
     (cuts V Λ dd x R ra t).Region (PostL V Λ dm dd x R ra t) (.out c r) := by
   xenter hk
   xstep 1
-  exact out_tail G (R := R) (ra := ra) c r hpre
+  exact out_tail G (R := R) (ra := ra) c r hpre (z := [])
 
 end ConLecheX86.F2.Prove.Walk.Lr.B

@@ -155,7 +155,7 @@ theorem nw_eq_zero_iff (us : List (BitVec 32)) (h : Nat) :
 /-! ## Lemmas on the name-word tests and the byte -/
 theorem jfact {us : List (BitVec 32)} {hs : List (BitVec 32)} (hS : ∀ i ∈ ConLecheX86.Prove.Env.LitRes.litSlots, ConLecheX86.Prove.Env.LitRes.hsl hs i + 5 ≤ us.length)
     {i : Nat} (hi : i ∈ ConLecheX86.Prove.Env.LitRes.litSlots) : (BitVec.setWidth 64 (hs.getD i 0#32)).toNat + 4 < us.length := by
-  have := hS i hi; unfold ConLecheX86.Prove.Env.LitRes.hsl at this; rw [ConLecheX86.Prove.Env.LitRes.sw64_toNat]; omega
+  have := hS i hi; unfold ConLecheX86.Prove.Env.LitRes.hsl at this; rw [ConLecheX86.Prove.Env.LitRes.sw64_toNat]; lia
 
 theorem dcl_false_of {us : List (BitVec 32)} {hs : List (BitVec 32)} {i : Nat}
     (h : us.getD ((BitVec.setWidth 64 (hs.getD i 0#32)).toNat + 4) 0#32 = 0#32) :
@@ -256,13 +256,13 @@ theorem rd_slot {P F : SepProp} {S : BitVec 64} {hs : List (BitVec 32)} (c i : N
     (h : P ⊢ ((S + 8192#64) ↦₃₂* hs) ∗ F) (hi : i < hs.length) (hc : c = 8192 + 4 * i) (hc2 : c < 2 ^ 32) :
     X86WP.MemRd (SepProp.Satisfies P) (S + BitVec.ofNat 64 c) .W32 (hs.getD i 0#32) := by
   have := MemRd.of_words32_in (ea := S + BitVec.ofNat 64 c) (off := 4 * i) h
-    (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega) (by omega) (by omega)
-  rwa [show 4 * i / 4 = i by omega] at this
+    (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia) (by lia) (by lia)
+  rwa [show 4 * i / 4 = i by lia] at this
 
 /-- The access check of `rd_slot`. -/
 theorem acc_slot {S : BitVec 64} {n : Nat} (c i : Nat) (h : RdOK (S + 8192#64) (4 * n)) (hi : i < n)
     (hc : c = 8192 + 4 * i) (hc2 : c < 2 ^ 32) : RdOK (S + BitVec.ofNat 64 c) 4 :=
-  RdOK.within h (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega)
+  RdOK.within h (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia)
 
 /-- `16(%r15,%rcx,4)` read as the name word of the handle in `rcx`. -/
 theorem rd_word {P F : SepProp} {B r : BitVec 64} {us : List (BitVec 32)} (h : P ⊢ (B ↦₃₂* us) ∗ F)
@@ -276,7 +276,7 @@ theorem acc_word {B : BitVec 64} {v : BitVec 32} {n : Nat} (h : RdOK B (4 * n)) 
   have hv := v.isLt
   rw [ConLecheX86.Prove.Env.LitRes.sw64_toNat] at hr
   exact RdOK.within h (by
-    simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega)
+    simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia)
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 4000000 in
@@ -733,7 +733,7 @@ theorem r_store {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
 theorem env_lit_res_meets_code {k : Nat} (hk : XInfixAt code k) :
     litResC.Meets 0 (Kraken.Labels.label! "env_lit_res") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label
     (fun | .entry => r_entry hk x R ra t | .set => r_set hk x R ra t | .store => r_store hk x R ra t)

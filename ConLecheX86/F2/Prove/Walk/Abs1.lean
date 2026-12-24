@@ -42,8 +42,8 @@ theorem aw1_eq_awr (d : Nat) : ∀ (h : Handle) (c : Nat) (st : Store), aw1 d h 
       by_cases hi : idx = d
       · subst hi
         rw [ite_eq_left rfl, ite_eq_left ⟨Nat.le_refl _, Nat.lt_succ_self _⟩,
-          show c + (idx + 1 - 1 - idx) = c by omega]
-      · rw [ite_eq_right hi, ite_eq_right (by omega)]
+          show c + (idx + 1 - 1 - idx) = c by lia]
+      · rw [ite_eq_right hi, ite_eq_right (by lia)]
     | bvar _ => rfl
     | sort _ => rfl
     | const _ _ => rfl
@@ -189,7 +189,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (m dd : Nat)
   obtain ⟨⟨hsp, hsaved, hdf, hkept, hdi, hsi, hdx⟩, hE⟩ := hpre
   obtain ⟨⟨hiok, hvok, hrdi, hdec, hlen, hnw, hsl, hlim, hr32, hstkb⟩, ⟨hacc, hvacc, hwA⟩, hstk, hd64, hal⟩ := id hE
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := id hsaved
-  have hrS : RdOK s.regs.rsp.toBitVec 8 := by rw [hsp]; exact StackOK.ret hstk (by omega)
+  have hrS : RdOK s.regs.rsp.toBitVec 8 := by rw [hsp]; exact StackOK.ret hstk (by lia)
   simp only [abs1Mem, StoreCells2, HotCellsApp2, HotCells, LiftCells]
   rw [← h14, ← h15, ← hsp, abs1_split _ hd64]
   as_aux_lemma =>
@@ -197,33 +197,33 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (m dd : Nat)
     xcallHe hr with x (frame := F)
     case F =>
       exact (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ R
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [walkAbsRangeC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, LiftCells, StoreCells2,
         HotCellsApp2, HotCells]
-      rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by bv_omega]
+      rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       xent
     case hal =>
       show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0
-      rw [hsp]; bv_omega
+      rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => exact hdf
     case hargs =>
       simp only [walkAbsRangeC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-      have e : (s.regs.rsp.toBitVec - 8#64 - 8).toNat = t.regs.rsp.toBitVec.toNat - 16 := by rw [hsp]; bv_omega
+      have e : (s.regs.rsp.toBitVec - 8#64 - 8).toNat = t.regs.rsp.toBitVec.toNat - 16 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       refine ⟨hiok, hvok, by rw [hdi]; exact hrdi, by rw [hdi]; exact hdec, hlen, hnw, hsl, hlim, ?_, ?_⟩
-      · rw [e]; omega
+      · rw [e]; lia
       · intro hl
         rw [e] at hl ⊢
-        have := hstkb (by omega)
-        omega
+        have := hstkb (by lia)
+        lia
     case hacc =>
       simp only [walkAbsRangeC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       rw [h14, h15]
       exact ⟨hacc, hvacc, hwA⟩
     case hstk =>
       show StackAt (dd + 16) (s.regs.rsp.toBitVec - 8#64 - 8)
-      rw [hsp, show t.regs.rsp.toBitVec - 8#64 - 8 = t.regs.rsp.toBitVec - BitVec.ofNat 64 16 by bv_omega]
-      exact abs1_stk hstk (by omega)
+      rw [hsp, show t.regs.rsp.toBitVec - 8#64 - 8 = t.regs.rsp.toBitVec - BitVec.ofNat 64 16 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+      exact abs1_stk hstk (by lia)
     case hend =>
       intro ra' a' s' hends hm'
       exact Runs.done (Or.inl (abs1_end (GiveUpAt.trans hends h14 h15 hkept) hm' (by xaf)))
@@ -238,7 +238,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (m dd : Nat)
       simp only [LiftCells, StoreCells2, HotCellsApp2, HotCells, callEntry, Reg64s.get64, Reg64s.set64]
       xrun hk
       xend
-      refine abs1_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) rfl hsaved hkept (by omega) ?_
+      refine abs1_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) rfl hsaved hkept (by lia) ?_
       refine SepProp.Satisfies.mono (SepProp.sepConj_mono_right (SepProp.sepConj_mono_right
         (SepProp.sepConj_mono_left (abs1_post_of st' img' vi' gen' ws'
           ⟨?_, hok', hvok', hvacc', hgr', hlen', hsg', hlive'⟩)))) ?_
@@ -254,7 +254,7 @@ theorem abs1_meets_code {k : Nat} (hk : XInfixAt AbsCode.code k) {V : Tables2} {
     (walkAbs1C V m dd).Meets (dd + 32) (Kraken.Labels.label! "abs1") := by
   rcases Nat.lt_or_ge (dd + 32) (2 ^ 64) with hdd | hdd
   · intro x R ra t hcall hargs hacc hstk
-    have hmem := sysv_call_heap (by omega) hcall
+    have hmem := sysv_call_heap (by lia) hcall
     obtain ⟨hal, hdf, _⟩ := hcall
     exact (abs1Cuts V m dd x R ra t).runs_label (fun
       | .entry => r_entry hk V m dd hr x R ra t) .entry rfl

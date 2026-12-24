@@ -113,8 +113,8 @@ theorem decode_of_live {st : Store} (hwf : st.WF) {h : Handle} (hl : LiveE st h)
 theorem stack_sub [XHost] {lo r r' : BitVec 64} (h : StackArea lo r) (h1 : lo.toNat ≤ r'.toNat)
     (h2 : r'.toNat ≤ r.toNat) : StackArea lo r' := by
   obtain ⟨h0, hr, hw⟩ := h
-  refine ⟨h1, by omega, hw.within ?_⟩
-  rw [BitVec.sub_self, BitVec.toNat_zero]; omega
+  refine ⟨h1, by lia, hw.within ?_⟩
+  rw [BitVec.sub_self, BitVec.toNat_zero]; lia
 
 /-- A span inside the stack area is readable. -/
 theorem stack_rd [XHost] {lo r a : BitVec 64} {n : Nat} (h : StackArea lo r) (h1 : lo.toNat ≤ a.toNat)
@@ -122,27 +122,27 @@ theorem stack_rd [XHost] {lo r a : BitVec 64} {n : Nat} (h : StackArea lo r) (h1
   obtain ⟨h0, hr, hw⟩ := h
   refine RdOK.within_wr hw ?_
   have := a.isLt; have := lo.isLt
-  simp only [BitVec.toNat_sub]; omega
+  simp only [BitVec.toNat_sub]; lia
 
 theorem toNat_sub_of_le {a : BitVec 64} {n : Nat} (h : n ≤ a.toNat) : (a - BitVec.ofNat 64 n).toNat = a.toNat - n := by
   have := a.isLt
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  rw [Nat.mod_eq_of_lt (show n < 2 ^ 64 by omega)]; omega
+  rw [Nat.mod_eq_of_lt (show n < 2 ^ 64 by lia)]; lia
 
 theorem toNat_add_of_lt {a : BitVec 64} {n : Nat} (h : a.toNat + n < 2 ^ 64) :
     (a + BitVec.ofNat 64 n).toNat = a.toNat + n := by
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  rw [Nat.mod_eq_of_lt (show n < 2 ^ 64 by omega)]; omega
+  rw [Nat.mod_eq_of_lt (show n < 2 ^ 64 by lia)]; lia
 
 theorem mul4_eq {r : BitVec 64} {i : Nat} (h : r.toNat = i) : r * 4#64 = BitVec.ofNat 64 (4 * i) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_mul, BitVec.toNat_ofNat, h]
-  omega
+  lia
 
 theorem pk_toNat (t : MachineData) (P : List Handle) (h : 16 * P.length + 120 ≤ t.regs.rsp.toBitVec.toNat) :
     (pk t P).toNat = t.regs.rsp.toBitVec.toNat - 120 - 16 * P.length := by
   unfold pk fb
-  rw [toNat_sub_of_le, toNat_sub_of_le] <;> (try rw [toNat_sub_of_le]) <;> omega
+  rw [toNat_sub_of_le, toNat_sub_of_le] <;> (try rw [toNat_sub_of_le]) <;> lia
 
 /-! ## The model -/
 
@@ -191,10 +191,10 @@ theorem buf_nowrap {p : BitVec 64} {b : Nat} (hb : b < 2 ^ 64) (h : (p - BitVec.
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat] at h ⊢
   rw [Nat.mod_eq_of_lt hb] at h ⊢
   by_cases hpb : b ≤ p.toNat
-  · omega
+  · lia
   · exfalso
-    have : (2 ^ 64 - b + p.toNat) % 2 ^ 64 = 2 ^ 64 - b + p.toNat := Nat.mod_eq_of_lt (by omega)
-    omega
+    have : (2 ^ 64 - b + p.toNat) % 2 ^ 64 = 2 ^ 64 - b + p.toNat := Nat.mod_eq_of_lt (by lia)
+    lia
 
 theorem wpS_pure_and [XHost] {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop}
     {s : MachineData} {A : Prop} {M : DataMem → Prop} (h : A → wpS p Q E s M) :
@@ -246,9 +246,9 @@ theorem numArgsS_le {st : Store} : ∀ (h n k : Nat), Red.numArgsS st h n = some
         · rw [if_pos hlt] at hk
           have := ih f hlt (n + 1) k hk
           have hlt' : @LT.lt Nat _ f h := hlt
-          omega
+          lia
         · rw [if_neg hlt] at hk; cases hk
-      | _ => simp only at hk; cases hk; omega
+      | _ => simp only at hk; cases hk; lia
 
 theorem appArgs_len {st : Store} : ∀ (h : Nat) (acc args : List Handle) (n k : Nat),
     Red.appArgsAccS st h acc = some args → Red.numArgsS st h n = some k → args.length + n = k + acc.length := by
@@ -268,9 +268,9 @@ theorem appArgs_len {st : Store} : ∀ (h : Nat) (acc args : List Handle) (n k :
         by_cases hlt : f < h
         · rw [if_pos hlt] at ha hk
           have := ih f hlt (a :: acc) args (n + 1) k ha hk
-          simp only [List.length_cons] at this; omega
+          simp only [List.length_cons] at this; lia
         · rw [if_neg hlt] at ha; cases ha
-      | _ => simp only at ha hk; cases ha; cases hk; omega
+      | _ => simp only at ha hk; cases ha; cases hk; lia
 
 theorem appArgs_live {st : Store} (hwf : st.WF) : ∀ (h : Nat) (acc args : List Handle),
     Red.appArgsAccS st h acc = some args → (∀ a ∈ acc, LiveE st a) → ∀ a ∈ args, LiveE st a := by
@@ -357,9 +357,9 @@ theorem numArgsS_ge {st : Store} : ∀ (h n k : Nat), Red.numArgsS st h n = some
         by_cases hlt : f < h
         · rw [if_pos hlt] at hk
           have := ih f hlt (n + 1) k hk
-          omega
+          lia
         · rw [if_neg hlt] at hk; cases hk
-      | _ => simp only at hk; cases hk; omega
+      | _ => simp only at hk; cases hk; lia
 
 /-- An application has at least one argument. -/
 theorem numArgs_pos {st : Store} {h f a k : Nat} (hv : st.viewE? h = some (.app f a))
@@ -377,7 +377,7 @@ theorem stack_wr [XHost] {lo r a : BitVec 64} {n : Nat} (h : StackArea lo r) (h1
   obtain ⟨h0, hr, hw⟩ := h
   refine hw.within ?_
   have := a.isLt; have := lo.isLt
-  simp only [BitVec.toNat_sub]; omega
+  simp only [BitVec.toNat_sub]; lia
 
 /-- **Buffer A taken from the stack area**: the top `B` bytes below `pp`, the first `4k` as `k` u32 cells of some
 old contents. -/
@@ -391,17 +391,17 @@ theorem wpS_buf [XHost] {p : Program} {Q : MachineData → Prop} {E : Int64 → 
     wpS p Q E s (SepProp.Satisfies A) := by
   intro m hm
   have hpl := pp.isLt
-  have hsub : (pp - BitVec.ofNat 64 B).toNat = pp.toNat - B := toNat_sub_of_le (by omega)
+  have hsub : (pp - BitVec.ofNat 64 B).toNat = pp.toNat - B := toNat_sub_of_le (by lia)
   rw [memRegion_split_below (n := B) hlo] at hent
   have hsplit : memRegion (pp - BitVec.ofNat 64 B) B =
       memRegion (pp - BitVec.ofNat 64 B) (4 * k) ∗
         memRegion (pp - BitVec.ofNat 64 B + BitVec.ofNat 64 (4 * k)) (B - 4 * k) := by
-    rw [← memRegion_split _ _ _ (by omega), show 4 * k + (B - 4 * k) = B by omega]
+    rw [← memRegion_split _ _ _ (by lia), show 4 * k + (B - 4 * k) = B by lia]
   rw [hsplit] at hent
   have hm1 := SepProp.Satisfies.mono hent hm
   simp only [sepConj_assoc] at hm1
   have hm2 := SepProp.Satisfies.mono (sepConj_mono_left
-    (region_words32 (a := pp - BitVec.ofNat 64 B) (k := k) (by omega))) hm1
+    (region_words32 (a := pp - BitVec.ofNat 64 B) (k := k) (by lia))) hm1
   rw [sepExists_sepConj] at hm2
   obtain ⟨hh, ⟨old, hx⟩, hkm⟩ := hm2
   simp only [sepConj_assoc] at hx

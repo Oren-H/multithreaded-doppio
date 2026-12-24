@@ -56,7 +56,7 @@ theorem wpS_callSet {m0 : Nat} (hih : SetRuns m0) {aw : Width} {tgt : RelRegOrMe
     · refine .inl ⟨hpc, ?_⟩
       have hsp' : st.data.regs.rsp = s.regs.rsp := by
         apply UInt64.toBitVec_inj.mp
-        rw [hsp, e]; bv_omega
+        rw [hsp, e]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       have hst' : { afterCall s st.data with dmem := st.data.dmem } = st.data := by
         obtain ⟨⟨regs, zmms, status, df, dmem⟩, pc⟩ := st
         cases regs

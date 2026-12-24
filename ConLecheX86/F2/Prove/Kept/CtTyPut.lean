@@ -60,7 +60,7 @@ theorem ty_entry {k : Nat} (hk : XInfixAt tyCode k) (hf : freshC.Meets 16 (Krake
   rw [← h14, ← h15, ← hsp]
   have hrs : RdOK s.regs.rsp.toBitVec 8 := hstk.ret (by decide)
   obtain ⟨hsr, hsw⟩ := hstk
-  have hh32 : s.regs.rdi.toBitVec.toNat < 2 ^ 32 := by omega
+  have hh32 : s.regs.rdi.toBitVec.toNat < 2 ^ 32 := by lia
   xrun hk
   ·
     have hg : x.fx.img.us.getD s.regs.rdi.toBitVec.toNat 0#32 &&& 1024#32
@@ -74,7 +74,7 @@ theorem ty_entry {k : Nat} (hk : XInfixAt tyCode k) (hf : freshC.Meets 16 (Krake
       (post_clear hn ⟨rfl, rfl⟩) ?_
     rw [hsp, h14, h15, hdi, low32 hsi] at hm
     simp only [fCells, StoreCells2, put3_def]
-    rw [show t.regs.rsp.toBitVec - 32#64 - 16#64 = t.regs.rsp.toBitVec - 48#64 by bv_omega]
+    rw [show t.regs.rsp.toBitVec - 32#64 - 16#64 = t.regs.rsp.toBitVec - 48#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     xsep hm
   ·
     have hg : ((x.fx.img.us.getD s.regs.rdi.toBitVec.toNat 0#32 &&& 1024#32)
@@ -84,21 +84,21 @@ theorem ty_entry {k : Nat} (hk : XInfixAt tyCode k) (hf : freshC.Meets 16 (Krake
     have e32 : memRegion (s.regs.rsp.toBitVec - 48#64) 32 = memRegion (s.regs.rsp.toBitVec - 48#64) 16 ∗
         (memRegion (s.regs.rsp.toBitVec - 32#64) 8 ∗ memRegion (s.regs.rsp.toBitVec - 24#64) 8) := by
       rw [show (32 : Nat) = 16 + 16 from rfl, memRegion_split _ 16 16 (by decide),
-        show s.regs.rsp.toBitVec - 48#64 + BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 32#64 by bv_omega,
+        show s.regs.rsp.toBitVec - 48#64 + BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
         show (16 : Nat) = 8 + 8 from rfl, memRegion_split (s.regs.rsp.toBitVec - 32#64) 8 8 (by decide),
-        show s.regs.rsp.toBitVec - 32#64 + BitVec.ofNat 64 8 = s.regs.rsp.toBitVec - 24#64 by bv_omega]
+        show s.regs.rsp.toBitVec - 32#64 + BitVec.ofNat 64 8 = s.regs.rsp.toBitVec - 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     rw [e32]
     xcallHe hf with x.fx (frame := F)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [freshC, fCells, StoreCells2, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-      have e1 : s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 := by bv_omega
-      have e2 : s.regs.rsp.toBitVec - 32#64 - 16#64 = s.regs.rsp.toBitVec - 48#64 := by bv_omega
+      have e1 : s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+      have e2 : s.regs.rsp.toBitVec - 32#64 - 16#64 = s.regs.rsp.toBitVec - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       rw [e1, e2]
       xent
     case hal =>
       show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0
-      have := hal; simp only [Kraken.X64.Stack.EntryAligned] at this; bv_omega
+      have := hal; simp only [Kraken.X64.Stack.EntryAligned] at this; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => exact hdf
     case hargs =>
       obtain ⟨f1, f2, f3, f4, f5, f6, f7⟩ := hfok
@@ -112,11 +112,11 @@ theorem ty_entry {k : Nat} (hk : XInfixAt tyCode k) (hf : freshC.Meets 16 (Krake
     case hacc =>
       refine ⟨⟨hSw, hBw, hAw, hLw, hPw⟩, ?_⟩
       simp only [callEntry, Reg64s.get64, Reg64s.set64]
-      rw [show s.regs.rsp.toBitVec - 24#64 - 8 - 16#64 = s.regs.rsp.toBitVec - 48#64 by bv_omega]
+      rw [show s.regs.rsp.toBitVec - 24#64 - 8 - 16#64 = s.regs.rsp.toBitVec - 48#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       exact harea
     case hstk =>
       simp only [Reg64s.get64]
-      refine ⟨hsr.within ?_, hsw.within ?_⟩ <;> bv_omega
+      refine ⟨hsr.within ?_, hsw.within ?_⟩ <;> ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hret =>
       intro s' _
       simp only [freshC]
@@ -137,7 +137,7 @@ theorem ty_entry {k : Nat} (hk : XInfixAt tyCode k) (hf : freshC.Meets 16 (Krake
           (post_set hn ⟨img1, hfs, hok1, hfw, by rw [if_pos hn1]⟩) ?_
         rw [hsp, h14, h15] at hm
         simp only [fCells, StoreCells2]
-        rw [show t.regs.rsp.toBitVec - 32#64 - 16#64 = t.regs.rsp.toBitVec - 48#64 by bv_omega]
+        rw [show t.regs.rsp.toBitVec - 32#64 - 16#64 = t.regs.rsp.toBitVec - 48#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
         xsep hm
       ·
         have hg1 : img1.us.getD s.regs.rdi.toBitVec.toNat 0#32 &&& 1024#32
@@ -152,14 +152,14 @@ theorem ty_entry {k : Nat} (hk : XInfixAt tyCode k) (hf : freshC.Meets 16 (Krake
           (post_set hn ⟨img1, hfs, hok1, hfw, by rw [if_neg (by rw [hn1]; decide)]⟩) ?_
         rw [hsp, h14, h15, hdi, low32 hsi] at hm
         simp only [fCells, StoreCells2, put3_def]
-        rw [show t.regs.rsp.toBitVec - 32#64 - 16#64 = t.regs.rsp.toBitVec - 48#64 by bv_omega]
+        rw [show t.regs.rsp.toBitVec - 32#64 - 16#64 = t.regs.rsp.toBitVec - 48#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
         xsep hm
 
 theorem tyPut_meets_code {k : Nat} (hk : XInfixAt tyCode k)
     (hf : freshC.Meets 16 (Kraken.Labels.label! "kr_fresh")) :
     (ctPutC 0).Meets 48 (Kraken.Labels.label! "kr_ctty_put") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts 0 "kr_ctty_put" x R ra t).runs_label (fun | .entry => ty_entry hk hf x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk, hal⟩ hmem

@@ -107,7 +107,7 @@ def gl_gN (g : G T) (A : BitVec 64) (v : List TargetMajor) : G T := { g with w :
 omit [XHost] in
 theorem gl_gN_slot5 (g : G T) (A : BitVec 64) (v : List TargetMajor) (h : g.w.length = 11) :
     slotW T (gl_gN T g A v) 5 = A :=
-  gl_getD_set_self _ _ _ _ (by omega)
+  gl_getD_set_self _ _ _ _ (by lia)
 
 def gl_msPartW {a : IArgs T GA} (W : GlW T a) (g : G T) : SepProp :=
   ⌜msEnd T a g < 2 ^ 64 ∧ WrOK (slotW T g 5) (msEnd T a g - (slotW T g 5).toNat) ∧
@@ -143,7 +143,7 @@ theorem gl_W_csAtc {a : IArgs T GA} (W : GlW T a) {v : List TargetMajor} {σ σ1
     gl_CsAt a.a.R (G4T.LocOf a.a.E) v W.msw := by
   intro c hc hc'
   have hl : v.length = a.a.ms.length := gm_nfs_length hN
-  have hcm : c < a.a.ms.length := by omega
+  have hcm : c < a.a.ms.length := by lia
   have hvc : v[c] = { a.a.ms[c] with nfs := (v[c]).nfs } := gm_nfs_get hN c hcm hc
   obtain ⟨cw, nw, hin, hok, -, -, hcin, hcs, -, hout, -⟩ := W.mswF.2 c hcm hc'
   refine ⟨cw, hcin, ?_, ?_⟩
@@ -209,7 +209,7 @@ theorem gl_inC_P0C (nd : Nat) {a : IArgs T GA} (W : GlW T a) :
   have h5 := gl_gN_slot5 T g s1.regs.rax.toBitVec v hw11
   have hmsE : msEnd T a (gl_gN T g s1.regs.rax.toBitVec v) - (slotW T (gl_gN T g s1.regs.rax.toBitVec v) 5).toNat =
       64 * nCls T a + 8 * a.a.tbl.length * nCls T a := by
-    unfold msEnd; omega
+    unfold msEnd; lia
   unfold ftPart gl_msPartW
   rw [hmsE, h5]
   rw [sepExists_sepConj, sepConj_sepExists]
@@ -219,7 +219,7 @@ theorem gl_inC_P0C (nd : Nat) {a : IArgs T GA} (W : GlW T a) :
   simp only [slotW] at hrt4 hhi hwr ⊢
   have hk : (ftsM T a).length = kM T a := gl_fts_length a.a.toGenA
   have hm' : vs.map BitVec.toNat = RFt.fts T a := by
-    rw [hm, List.take_of_length_le (by omega)]; rfl
+    rw [hm, List.take_of_length_le (by lia)]; rfl
   have hr : RdOK (g.w.getD 4 0#64) (4 * vs.length) := by rw [hl]; exact RdOK.of_wr hwr
   refine entails_trans (gl_xc_conv (x := a.a.toGenA) nd
     (gl_ms_loc (R32 := a.a.R32) (G4T.LocOf a.a.E) _ _ _ _ _ hcs)) ?_
@@ -277,15 +277,15 @@ theorem gl_ent_room {nd : Nat} {made : K → IArgs T GA → G T → SepProp} {a 
 theorem gl_wrOK_in {lo hi c : BitVec 64} {n : Nat} (hw : WrOK lo (hi.toNat - lo.toNat)) (h1 : lo.toNat ≤ c.toNat)
     (h2 : c.toNat + n ≤ hi.toNat) : WrOK c n := by
   intro j hj
-  have := hw (c.toNat - lo.toNat + j) (by omega)
-  rw [show lo.toNat + (c.toNat - lo.toNat + j) = c.toNat + j by omega] at this
+  have := hw (c.toNat - lo.toNat + j) (by lia)
+  rw [show lo.toNat + (c.toNat - lo.toNat + j) = c.toNat + j by lia] at this
   exact this
 
 theorem gl_rdOK_in {lo hi c : BitVec 64} {n : Nat} (hw : WrOK lo (hi.toNat - lo.toNat)) (h1 : lo.toNat ≤ c.toNat)
     (h2 : c.toNat + n ≤ hi.toNat) : RdOK c n := by
   refine RdOK.of_wr fun j hj => ?_
-  have := hw (c.toNat - lo.toNat + j) (by omega)
-  rw [show lo.toNat + (c.toNat - lo.toNat + j) = c.toNat + j by omega] at this
+  have := hw (c.toNat - lo.toNat + j) (by lia)
+  rw [show lo.toNat + (c.toNat - lo.toNat + j) = c.toNat + j by lia] at this
   exact this
 
 /-- **`outC` at `P0C`**: formerTys and MS' back owned, the chunk back into `xcells`, and `ctorsOut`'s records split
@@ -320,13 +320,13 @@ theorem gl_outC_P0C (nd n : Nat) {a : IArgs T GA} (W : GlW T a) :
   rw [← hCe] at hca
   have hmE : msEnd T a (gl_gN T g A v) = A.toNat + 64 * nCls T a + 8 * a.a.tbl.length * nCls T a := by
     unfold msEnd; rw [gl_gN_slot5 T g A v hw11]
-  have hlo : 64 * u.length ≤ rt1.toNat := by rw [hul, hvl, hme, hmE]; omega
+  have hlo : 64 * u.length ≤ rt1.toNat := by rw [hul, hvl, hme, hmE]; lia
   have hg6 : slotW T (RFt.gMc T g v u σ2 x2 φ2 rt2 A C) 6 = C := by
-    simp only [slotW, RFt.gMc_w]; exact gl_getD_set_self _ _ _ _ (by rw [List.length_set]; omega)
+    simp only [slotW, RFt.gMc_w]; exact gl_getD_set_self _ _ _ _ (by rw [List.length_set]; lia)
   have hg5 : slotW T (RFt.gMc T g v u σ2 x2 φ2 rt2 A C) 5 = A := by
     simp only [slotW, RFt.gMc_w]
     rw [gl_getD_set_ne _ _ _ (by decide : (6 : Nat) ≠ 5)]
-    exact gl_getD_set_self _ _ _ _ (by omega)
+    exact gl_getD_set_self _ _ _ _ (by lia)
   have hg4 : slotW T (RFt.gMc T g v u σ2 x2 φ2 rt2 A C) 4 = g.w.getD 4 0#64 := by
     simp only [slotW, RFt.gMc_w]
     rw [gl_getD_set_ne _ _ _ (by decide : (6 : Nat) ≠ 4), gl_getD_set_ne _ _ _ (by decide : (5 : Nat) ≠ 4)]
@@ -347,8 +347,8 @@ theorem gl_outC_P0C (nd n : Nat) {a : IArgs T GA} (W : GlW T a) :
   refine entails_trans ?_ (sepExists_intro cw)
   have hrl : rt2.toNat ≤ a.rl.toNat := hroom2.le2
   refine entails_trans ?_ (pure_intro ⟨by rw [hcwl]; rfl,
-    gl_rdOK_in hwr (by omega) (by omega),
-    fun c hc => gl_rdOK_in hwr (by have := (hcb c hc).1; omega) (by have := (hcb c hc).2; omega)⟩)
+    gl_rdOK_in hwr (by lia) (by lia),
+    fun c hc => gl_rdOK_in hwr (by have := (hcb c hc).1; lia) (by have := (hcb c hc).2; lia)⟩)
   refine sepConj_mono_right (sepConj_mono_right ?_)
   unfold callsPart
   refine sepConj_mono ?_ (sepConj_mono ?_ ?_)
@@ -358,7 +358,7 @@ theorem gl_outC_P0C (nd n : Nat) {a : IArgs T GA} (W : GlW T a) :
     rw [hg4]
     refine entails_trans ?_ (sepExists_intro z)
     have hk : (ftsM T a).length = kM T a := gl_fts_length a.a.toGenA
-    refine entails_trans ?_ (pure_intro ⟨hl, by rw [List.take_of_length_le (by omega)]; exact hm', Nat.le_refl _,
+    refine entails_trans ?_ (pure_intro ⟨hl, by rw [List.take_of_length_le (by lia)]; exact hm', Nat.le_refl _,
       hrt4, by rw [hA]; exact hhi, hwr4⟩)
     rw [hA]
     exact Entails.of_eq (by ac_rfl)
@@ -366,9 +366,9 @@ theorem gl_outC_P0C (nd n : Nat) {a : IArgs T GA} (W : GlW T a) :
     unfold msPart
     rw [hg5, hmE']
     have hlt : A.toNat + 64 * nCls T a + 8 * a.a.tbl.length * nCls T a < 2 ^ 64 := by
-      have := rt1.isLt; omega
+      have := rt1.isLt; lia
     refine entails_trans ?_ (pure_intro ⟨hlt, by rw [show A.toNat + 64 * nCls T a + 8 * a.a.tbl.length * nCls T a -
-      A.toNat = 64 * nCls T a + 8 * a.a.tbl.length * nCls T a by omega]; exact hwA, hnf⟩)
+      A.toNat = 64 * nCls T a + 8 * a.a.tbl.length * nCls T a by lia]; exact hwA, hnf⟩)
     refine entails_trans (gl_msL_weaken _ _ _ _ _ _) ?_
     refine entails_trans (pure_intro (gl_W_msLink T W hN)) ?_
     show _ ⊢ ∃∗ msw, ⌜MsLink T a v msw⌝ ∗
@@ -382,10 +382,10 @@ theorem gl_outC_P0C (nd n : Nat) {a : IArgs T GA} (W : GlW T a) :
     refine entails_trans ?_ (sepExists_intro J)
     have he : BitVec.ofNat 64 (A.toNat + 64 * nCls T a + 8 * a.a.tbl.length * nCls T a) = rt1 := by
       apply BitVec.eq_of_toNat_eq
-      rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by have := rt1.isLt; omega)]
-      omega
+      rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by have := rt1.isLt; lia)]
+      lia
     rw [he]
-    exact pure_intro ⟨by omega, gl_wrOK_in hwr (by omega) (by omega), hca, hCcw, hJ⟩
+    exact pure_intro ⟨by lia, gl_wrOK_in hwr (by lia) (by lia), hca, hCcw, hJ⟩
 
 /-- `ib_classes_nfs`' signature with the out `O`. -/
 def gl_sN (n : Nat) (O : G4.P3.ClassesNfs.Args → List TargetMajor → MachineData → BitVec 64 → BitVec 64 → SepProp) :

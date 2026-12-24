@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Placed3C16.Part1
@@ -13,7 +13,7 @@ open ConLecheX86.Compose (HostOf)
 
 namespace ConLecheX86.F2.Compose.Supply.RestPlacedC16
 
-variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
+variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version29.code ro]
 
 include ro
 
@@ -22,7 +22,7 @@ theorem rest_IMc_placed {Q : Prop}
       XInfixAt ConLecheX86.Text.F2.fn.div_mod_pin k →
       XInfixAt ConLecheX86.Text.F2.fn.nat_op_guard kG →
       XInfixAt ConLecheX86.Text.F2.fn.nat_shape kS →
-      XInfixAt ConLecheX86.Text.Version26.fn.subst_const0 kS0 →
+      XInfixAt ConLecheX86.Text.Version29.fn.subst_const0 kS0 →
       XInfixAt ConLecheX86.Text.F2.fn.subst_const_all kSA →
       XInfixAt ConLecheX86.Text.F2.fn.pin_term_guard kTG →
       XInfixAt ConLecheX86.Text.F2.fn.dm_tp_guard kDTG →
@@ -43,11 +43,11 @@ theorem rest_IMc_placed {Q : Prop}
 
 theorem rest_IMc_placed0 {Q : Prop}
     (rest : ∀ {k_zero k kG kS kS0 kSA kTG kDTG kDCG kDTC kDCC : Nat},
-      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lzero k_zero →
+      XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lzero k_zero →
       XInfixAt ConLecheX86.Text.F2.fn.div_mod_pin k →
       XInfixAt ConLecheX86.Text.F2.fn.nat_op_guard kG →
       XInfixAt ConLecheX86.Text.F2.fn.nat_shape kS →
-      XInfixAt ConLecheX86.Text.Version26.fn.subst_const0 kS0 →
+      XInfixAt ConLecheX86.Text.Version29.fn.subst_const0 kS0 →
       XInfixAt ConLecheX86.Text.F2.fn.subst_const_all kSA →
       XInfixAt ConLecheX86.Text.F2.fn.pin_term_guard kTG →
       XInfixAt ConLecheX86.Text.F2.fn.dm_tp_guard kDTG →

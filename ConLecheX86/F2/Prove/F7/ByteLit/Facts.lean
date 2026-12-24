@@ -73,9 +73,9 @@ theorem unit_byte (us : List (BitVec 32)) (J : Nat) {b : Nat} (hb : b < 8) :
   have h1 := (us.getD (J + 1) 0).isLt
   have e0 : (us.getD J 0#32).toNat = (us.getD J 0).toNat := rfl
   have e1 : (us.getD (J + 1) 0#32).toNat = (us.getD (J + 1) 0).toNat := rfl
-  rcases (by omega : b = 0 ∨ b = 1 ∨ b = 2 ∨ b = 3 ∨ b = 4 ∨ b = 5 ∨ b = 6 ∨ b = 7) with
+  rcases (by lia : b = 0 ∨ b = 1 ∨ b = 2 ∨ b = 3 ∨ b = 4 ∨ b = 5 ∨ b = 6 ∨ b = 7) with
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-    simp only [Nat.reduceDiv, Nat.reduceMod, Nat.reduceMul, Nat.reducePow, Nat.add_zero] at h0 h1 ⊢ <;> omega
+    simp only [Nat.reduceDiv, Nat.reduceMod, Nat.reduceMul, Nat.reducePow, Nat.add_zero] at h0 h1 ⊢ <;> lia
 
 /-- The node that a STRING node of bytes is, with its size, key words and limit. -/
 theorem bytes_node {st : Store} {t : Handle} {b : ByteArray} (hb : st.viewB? t = some b) :
@@ -124,19 +124,19 @@ theorem bytes_at {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) (hp :
   have htop := hok.wf2.top_le
   have hal := hok.arena.len
   have hkl : (genKeyWords v).length = 1 + (bs.length + 7) / 8 := by
-    rw [hkw, List.length_cons, chunk8_length]; omega
+    rw [hkw, List.length_cons, chunk8_length]; lia
   refine ⟨?_, ?_, hft hfit, ?_⟩
-  · have := hk 0 (by rw [hkl]; omega)
+  · have := hk 0 (by rw [hkl]; lia)
     rw [ho, hkw] at this
     simpa using this
-  · simp only [Handle] at *; omega
+  · simp only [Handle] at *; lia
   · intro i hi
-    have hw := hk (i / 8 + 1) (by rw [hkl]; omega)
+    have hw := hk (i / 8 + 1) (by rw [hkl]; lia)
     rw [ho, hkw, List.getD_cons_succ] at hw
-    have e1 : t + 4 + i / 4 = (t + 4 + 2 * (i / 8)) + (i % 8) / 4 := by omega
-    have e2 : i % 4 = (i % 8) % 4 := by omega
-    rw [e1, e2, unit_byte _ _ (Nat.mod_lt _ (by omega)),
-      show t + 4 + 2 * (i / 8) = t + 2 * (0 + 1 + (i / 8 + 1)) by omega, hw]
+    have e1 : t + 4 + i / 4 = (t + 4 + 2 * (i / 8)) + (i % 8) / 4 := by lia
+    have e2 : i % 4 = (i % 8) % 4 := by lia
+    rw [e1, e2, unit_byte _ _ (Nat.mod_lt _ (by lia)),
+      show t + 4 + 2 * (i / 8) = t + 2 * (0 + 1 + (i / 8 + 1)) by lia, hw]
     exact chunk8_byte _ _ hi
 
 /-- A STRING node of bytes stays one in a larger store. -/

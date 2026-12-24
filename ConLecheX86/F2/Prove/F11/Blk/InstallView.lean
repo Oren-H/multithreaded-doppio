@@ -46,7 +46,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Blk
 theorem declLt {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : EnvImg}
     (hR : EnvRep st (EnvV.ofT E wk) img e) : ∀ h k, st.declOf h = k + 1 → k < E.consts.size := by
   intro h k hd
-  obtain ⟨v, hv⟩ := hR.decl_name h (by omega)
+  obtain ⟨v, hv⟩ := hR.decl_name h (by lia)
   exact (litInv_entry hR).lt h v k hv hd
 
 /-- A name node decodes (under `WF`). -/

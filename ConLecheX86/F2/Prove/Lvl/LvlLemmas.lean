@@ -82,7 +82,7 @@ theorem cacheWords2_lt (v : Node) (w : Nat) (hw : w ∈ ConLecheX86.F2.Prove.F7.
   cases hs : v.small
   · simp only [hs, Bool.false_eq_true, ↓reduceIte] at hw ⊢
     have := ConLecheX86.Prove.Lvl.LvlC.cacheWords_lt' v w hw
-    omega
+    lia
   · simp only [hs, ↓reduceIte] at hw; simp at hw
 
 /-- Nodes do not overlap: a unit inside node `g`'s footprint that is the lsimp cell (unit `h' + 4`) of a level node
@@ -95,10 +95,10 @@ theorem apart_cell2 {st : Store} (hwf : st.WF2) {g : Handle} {ent : Entry} (hg :
   have he2 : @Eq Nat (g + j) (h' + 4) := he
   rcases Nat.lt_trichotomy g h' with hlt | heq | hgt
   · have h1 : @LE.le Nat instLENat (g + ent.node.units) h' := hwf.apart g ent h' e' hg he' hlt
-    omega
+    lia
   · exact heq.symm
   · have h1 : @LE.le Nat instLENat (h' + e'.node.units) g := hwf.apart h' e' g ent he' hg hgt
-    omega
+    lia
 
 /-! ## `LPost` -/
 
@@ -129,14 +129,14 @@ theorem LPost.trans {V : Tables2} {S : BitVec 64} {σ σ₁ σ₂ : RState} {img
       have hok := h₁.imgOK
       have hspan : @LE.le Nat instLENat (g + ent'.node.units) σ₁.store.top := (hok.wf2.span g ent' hb).2
       have hwl : 2 * w + 2 ≤ ent'.node.units := cacheWords2_lt ent'.node w hw
-      have hlt0 : g + 2 * w < img₁.top := by rw [hok.top]; omega
-      have hlt1 : g + 2 * w + 1 < img₁.top := by rw [hok.top]; omega
+      have hlt0 : g + 2 * w < img₁.top := by rw [hok.top]; lia
+      have hlt1 : g + 2 * w + 1 < img₁.top := by rw [hok.top]; lia
       have hi : img₂.us.getD (g + 2 * w + 1) 0 = img₁.us.getD (g + 2 * w + 1) 0 := by
         rcases h₂.grow.old _ hlt1 with e2 | ⟨h', hh', hl'⟩
         · exact e2
         · have hh2 : @Eq Nat (g + 2 * w + 1) (h' + 4) := hh'
-          have := apart_cell2 h₂.imgOK.wf2 hc (j := 2 * w + 1) (by omega) hl' (by omega)
-          omega
+          have := apart_cell2 h₂.imgOK.wf2 hc (j := 2 * w + 1) (by lia) hl' (by lia)
+          lia
       rcases h₂.grow.old _ hlt0 with e2 | ⟨h', hh', hl'⟩
       · have hu : u64At img₂.us (g + 2 * w) = u64At img₁.us (g + 2 * w) := by
           unfold u64At; rw [e2, hi]
@@ -144,16 +144,16 @@ theorem LPost.trans {V : Tables2} {S : BitVec 64} {σ σ₁ σ₂ : RState} {img
         · exact Or.inl (hu.trans z)
         · subst hw2
           refine Or.inr ⟨rfl, hl1.ext h₂.ext, ?_⟩
-          have e5 : g + 2 * 2 + 1 = g + 5 := by omega
+          have e5 : g + 2 * 2 + 1 = g + 5 := by lia
           rw [e5] at hi
           exact hi.trans hi1
       · have hh2 : @Eq Nat (g + 2 * w) (h' + 4) := hh'
-        have hg' : h' = g := apart_cell2 h₂.imgOK.wf2 hc (j := 2 * w) (by omega) hl' hh'
-        have hw2 : w = 2 := by omega
+        have hg' : h' = g := apart_cell2 h₂.imgOK.wf2 hc (j := 2 * w) (by lia) hl' hh'
+        have hw2 : w = 2 := by lia
         subst hw2
         rw [hg'] at hl'
         refine Or.inr ⟨rfl, hl', ?_⟩
-        have e5 : g + 2 * 2 + 1 = g + 5 := by omega
+        have e5 : g + 2 * 2 + 1 = g + 5 := by lia
         rw [e5] at hi
         refine hi.trans ?_
         rcases h₁.fresh g ent' hb ha 2 hw with z | ⟨_, _, hi1⟩
@@ -173,39 +173,39 @@ theorem fieldsOK2_above {us us' : List (BitVec 32)} {h : Nat} {v : Node}
     (H : ∀ m, h ≤ m → m < h + v.units → us'.getD m 0 = us.getD m 0) (hf : FieldsOK2 us h v) :
     FieldsOK2 us' h v := by
   have U : ∀ j, h ≤ j → j + 2 ≤ h + v.units → u64At us' j = u64At us j := fun j hj1 hj => by
-    unfold u64At; rw [H j (by omega) (by omega), H (j + 1) (by omega) (by omega)]
+    unfold u64At; rw [H j (by lia) (by lia), H (j + 1) (by lia) (by lia)]
   rcases v with ((i|⟨i, ty⟩|u|⟨n, ls⟩|⟨f, a⟩|⟨t, b⟩|⟨t, b⟩|⟨t, x, b⟩|x|x|⟨sn, i, e⟩)|
     (_|u|⟨u, w⟩|⟨u, w⟩|n)|hs|(_|⟨p, x⟩|⟨p, k⟩)|x|x)
   all_goals simp only [FieldsOK2] at hf ⊢
   all_goals simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ite_false, ite_true] at H U
-  · rw [U _ (by omega) (by omega)]; exact hf
-  · rw [U _ (by omega) (by omega)]; exact hf
-  · rw [U _ (by omega) (by omega)]; exact hf
-  · rw [U _ (by omega) (by omega)]; exact hf
-  · rw [H _ (by omega) (by omega), H _ (by omega) (by omega)]; exact hf
-  · rw [H _ (by omega) (by omega), H _ (by omega) (by omega)]; exact hf
-  · rw [H _ (by omega) (by omega), H _ (by omega) (by omega)]; exact hf
-  · rw [U (h + 2) (by omega) (by omega), U (h + 6) (by omega) (by omega)]; exact hf
+  · rw [U _ (by lia) (by lia)]; exact hf
+  · rw [U _ (by lia) (by lia)]; exact hf
+  · rw [U _ (by lia) (by lia)]; exact hf
+  · rw [U _ (by lia) (by lia)]; exact hf
+  · rw [H _ (by lia) (by lia), H _ (by lia) (by lia)]; exact hf
+  · rw [H _ (by lia) (by lia), H _ (by lia) (by lia)]; exact hf
+  · rw [H _ (by lia) (by lia), H _ (by lia) (by lia)]; exact hf
+  · rw [U (h + 2) (by lia) (by lia), U (h + 6) (by lia) (by lia)]; exact hf
   · intro hx
     have hx' : x < 2 ^ 64 := hx
     simp only [hx', ite_true] at U
-    rw [U _ (by omega) (by omega)]; exact hf hx
-  · rw [U _ (by omega) (by omega)]; exact hf
-  · rw [U (h + 2) (by omega) (by omega), U (h + 6) (by omega) (by omega)]; exact hf
-  · rw [U _ (by omega) (by omega)]; exact hf
-  · rw [U _ (by omega) (by omega)]; exact hf
-  · rw [U _ (by omega) (by omega)]; exact hf
-  · rw [U _ (by omega) (by omega)]; exact hf
-  · refine ⟨by rw [U _ (by omega) (by omega)]; exact hf.1, fun i hi => ?_⟩
-    rw [H (h + 4 + i) (by omega) (by omega)]
+    rw [U _ (by lia) (by lia)]; exact hf hx
+  · rw [U _ (by lia) (by lia)]; exact hf
+  · rw [U (h + 2) (by lia) (by lia), U (h + 6) (by lia) (by lia)]; exact hf
+  · rw [U _ (by lia) (by lia)]; exact hf
+  · rw [U _ (by lia) (by lia)]; exact hf
+  · rw [U _ (by lia) (by lia)]; exact hf
+  · rw [U _ (by lia) (by lia)]; exact hf
+  · refine ⟨by rw [U _ (by lia) (by lia)]; exact hf.1, fun i hi => ?_⟩
+    rw [H (h + 4 + i) (by lia) (by lia)]
     exact hf.2 i hi
-  · rw [U _ (by omega) (by omega)]; exact hf
-  · rw [U (h + 2) (by omega) (by omega), U (h + 6) (by omega) (by omega)]; exact hf
-  · refine ⟨by rw [U _ (by omega) (by omega)]; exact hf.1, fun j hj => ?_⟩
-    rw [U (h + 4 + 2 * j) (by omega) (by omega)]
+  · rw [U _ (by lia) (by lia)]; exact hf
+  · rw [U (h + 2) (by lia) (by lia), U (h + 6) (by lia) (by lia)]; exact hf
+  · refine ⟨by rw [U _ (by lia) (by lia)]; exact hf.1, fun j hj => ?_⟩
+    rw [U (h + 4 + 2 * j) (by lia) (by lia)]
     exact hf.2 j hj
-  · refine ⟨by rw [U _ (by omega) (by omega)]; exact hf.1, fun j hj => ?_⟩
-    rw [U (h + 4 + 2 * j) (by omega) (by omega)]
+  · refine ⟨by rw [U _ (by lia) (by lia)]; exact hf.1, fun j hj => ?_⟩
+    rw [U (h + 4 + 2 * j) (by lia) (by lia)]
     exact hf.2 j hj
 
 /-- A level node's fields are its units `h + 2`, `h + 3` only. -/
@@ -224,21 +224,21 @@ theorem StoreImgOK2.lput {st : Store} {img : StoreImg2} {u v : Nat} (hok : Store
   have hsu := IsL.span2 hwf hu
   have hoff : ∀ (c : Nat) (ec : Entry), st.nodes[c]? = some ec → c ≠ u + 4 := by
     intro c ec hc hcu
-    have : @LE.le Nat instLENat (u + eu.node.units) c := hwf.apart u eu c ec heu hc (show @LT.lt Nat instLTNat u c by omega)
+    have : @LE.le Nat instLENat (u + eu.node.units) c := hwf.apart u eu c ec heu hc (show @LT.lt Nat instLTNat u c by lia)
     have h6 : eu.node.units = 6 := by rw [hlv]; cases lv <;> rfl
-    omega
+    lia
   refine ⟨hwf, ⟨by rw [lput_length]; exact hok.arena.len, ?_, ?_, fun (h : Nat) ent he => ?_,
     fun (g : Nat) eg hg => fvr_frame hwf.toWF (fun (c : Nat) ec hc => lput_ne (hoff c ec hc)) hg
       (hok.arena.fvr g eg hg)⟩, hok.top, hok.limit,
     hok.tapp, hok.tlam, hok.tpi, hok.behind.write_in hwf (lput_length ..)
-      ⟨u, eu, heu, by show (u : Nat) < u + 4; omega, by
+      ⟨u, eu, heu, by show (u : Nat) < u + 4; lia, by
         have h6 : eu.node.units = 6 := by rw [hlv]; cases lv <;> rfl
         show u + 4 < u + eu.node.units
-        omega⟩ (fun m hm => lput_ne hm), hok.floor, hok.tie⟩
+        lia⟩ (fun m hm => lput_ne hm), hok.floor, hok.tie⟩
   · show (LvlC.lput img.us u v).getD 0 0 = 0
-    rw [lput_ne (by omega)]; exact hok.arena.unit0
+    rw [lput_ne (by lia)]; exact hok.arena.unit0
   · show (LvlC.lput img.us u v).getD 1 0 = 0
-    rw [lput_ne (by omega)]; exact hok.arena.unit1
+    rw [lput_ne (by lia)]; exact hok.arena.unit1
   · show HdrOK (hdrAt (LvlC.lput img.us u v) h) ent.node ent.hdr (st.resBit h) ∧
       FieldsOK2 (LvlC.lput img.us u v) h ent.node
     obtain ⟨hH, hF⟩ := hok.arena.node h ent he
@@ -247,13 +247,13 @@ theorem StoreImgOK2.lput {st : Store} {img : StoreImg2} {u v : Nat} (hok : Store
     have hhd : hdrAt (LvlC.lput img.us u v) h = hdrAt img.us h := by
       unfold hdrAt
       by_cases hh : h = u
-      · rw [lput_ne (by omega)]
+      · rw [lput_ne (by lia)]
       · rcases Nat.lt_or_gt_of_ne hh with hlt | hgt
         · have : @LE.le Nat instLENat (h + ent.node.units) u := hwf.apart h ent u eu he heu hlt
-          rw [lput_ne (by omega)]
+          rw [lput_ne (by lia)]
         · have : @LE.le Nat instLENat (u + eu.node.units) h := hwf.apart u eu h ent heu he hgt
           have h6 : eu.node.units = 6 := by rw [hlv]; cases lv <;> rfl
-          rw [lput_ne (by omega)]
+          rw [lput_ne (by lia)]
     rw [hhd]
     by_cases hh : h = u
     · subst hh
@@ -261,15 +261,15 @@ theorem StoreImgOK2.lput {st : Store} {img : StoreImg2} {u v : Nat} (hok : Store
       subst e
       refine ⟨hH, ?_⟩
       rw [hlv] at hF ⊢
-      exact fieldsOK2_l (lput_ne (by omega)) (lput_ne (by omega)) hF
+      exact fieldsOK2_l (lput_ne (by lia)) (lput_ne (by lia)) hF
     · have hap : h + ent.node.units ≤ u ∨ u + 6 ≤ h := by
         rcases Nat.lt_or_gt_of_ne hh with hlt | hgt
         · have : @LE.le Nat instLENat (h + ent.node.units) u := hwf.apart h ent u eu he heu hlt
-          omega
+          lia
         · have : @LE.le Nat instLENat (u + eu.node.units) h := hwf.apart u eu h ent heu he hgt
           have h6 : eu.node.units = 6 := by rw [hlv]; cases lv <;> rfl
-          omega
-      exact ⟨hH, fieldsOK2_above (fun m hm1 hm2 => lput_ne (by omega)) hF⟩
+          lia
+      exact ⟨hH, fieldsOK2_above (fun m hm1 hm2 => lput_ne (by lia)) hF⟩
 
 /-- **The lsimp write is the model's put**: `u` a level node of `l`, `r` a handle of `Level.simplify l`. -/
 theorem LsRel.put {σ : RState} {us : List (BitVec 32)} {u r : Nat} {l : Level} (hl : LsRel σ us)
@@ -282,9 +282,9 @@ theorem LsRel.put {σ : RState} {us : List (BitVec 32)} {u r : Nat} {l : Level} 
     by_cases e : h = u
     · subst e
       rw [lput_self32 hlen, memo_put_self]
-      have : (BitVec.ofNat 32 r).toNat = r := by simp only [BitVec.toNat_ofNat]; omega
+      have : (BitVec.ofNat 32 r).toNat = r := by simp only [BitVec.toNat_ofNat]; lia
       rw [this]; unfold dec32; simp only [hr0, ↓reduceIte]
-    · rw [lput_ne32 (by omega), memo_put_ne (Ne.symm e)]
+    · rw [lput_ne32 (by lia), memo_put_ne (Ne.symm e)]
       exact hl.cell h hh
   · rcases Memo.get?_put hw with ⟨rfl, -⟩ | hw'
     · exact hul
@@ -302,7 +302,7 @@ theorem LPost.put {V : Tables2} {S : BitVec 64} {σ : RState} {img : StoreImg2} 
   have hlen : u + 4 < img.us.length := by
     have := IsL.span2 hok.wf2 hul
     have := hok.wf2.top_le
-    rw [hok.arena.len]; omega
+    rw [hok.arena.len]; lia
   exact ⟨StoreImgOK2.lput hok hul, hK hok.wf2 hul hv, ha, hl.put hu hr hr0 hr32 hlen, LGrow.lput hul,
     Store.Ext.refl _, rfl, fun _ _ h1 h2 => by rw [h1] at h2; exact absurd h2 (Option.some_ne_none _), rfl, rfl,
     rfl, ConLecheX86.Prove.View.StoreStepR.refl _⟩

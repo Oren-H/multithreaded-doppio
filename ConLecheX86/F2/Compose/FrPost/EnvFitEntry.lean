@@ -16,7 +16,7 @@ namespace ConLecheX86.F2.Compose.FrPost.PartEnvFit
 /-- **Below `W_END` the layout's map is the small map**. -/
 theorem ofL_small {L : Nat} (h : L < W_END) : ofL L = small L := by
   unfold ofL
-  rw [if_neg (by omega)]
+  rw [if_neg (by lia)]
 
 /-- **The map of a call whose L is below `W_END` is the small map at that L**. -/
 theorem mapOf_small {a : ConLecheX86.Check.CallArgs}

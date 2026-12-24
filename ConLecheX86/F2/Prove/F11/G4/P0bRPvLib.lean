@@ -67,7 +67,7 @@ theorem bytes_disj_swap {A : BitVec 64} {bs bs' : List (BitVec 8)} (hl : bs'.len
     · exact Or.inr (Or.inl h1)
     · cases h1
   · left
-    simp only [Heap.bytesK, dif_neg (show ¬ (x - A).toNat < bs'.length by omega)]
+    simp only [Heap.bytesK, dif_neg (show ¬ (x - A).toNat < bs'.length by lia)]
 
 theorem region_swap {A rt : BitVec 64} {n : Nat} {bs bs' : List (BitVec 8)} (hl : bs'.length = bs.length)
     {K : Heap} (hr : (memRegion rt n).holds ((Heap.bytesK .rw A bs).union K)) :
@@ -82,13 +82,13 @@ theorem region_swap {A rt : BitVec 64} {n : Nat} {bs bs' : List (BitVec 8)} (hl 
     have hpx := congrFun hp x
     simp only [Heap.union_phys, regionHeap] at hpx ⊢
     by_cases hx : (x - A).toNat < bs'.length
-    · have hx' : (x - A).toNat < bs.length := by omega
+    · have hx' : (x - A).toNat < bs.length := by lia
       simp only [Heap.bytesK, dif_pos hx', Option.some_or] at hpx
       simp only [Heap.bytesK, dif_pos hx, Option.some_or]
       by_cases hin : InRegion rt n x
       · simp [hin, hx]
       · simp [hin] at hpx
-    · have hx' : ¬ (x - A).toNat < bs.length := by omega
+    · have hx' : ¬ (x - A).toNat < bs.length := by lia
       simp only [Heap.bytesK, dif_neg hx', Option.none_or] at hpx
       simp only [Heap.bytesK, dif_neg hx, Option.none_or]
       try simp only [hx, dite_false]
@@ -105,7 +105,7 @@ theorem bytes_frame_swap {A rt : BitVec 64} {n : Nat} {bs bs' : List (BitVec 8)}
   obtain ⟨h1, h2, hd, rfl, h1x, h2k⟩ := hx
   obtain ⟨hlen, rfl⟩ := pointsToBytes_holds.1 h1x
   have hd0 : (Heap.bytesK .rw A bs).Disjoint h2 := bytes_disj_swap hl.symm hd
-  have hr := h _ ⟨_, h2, hd0, rfl, pointsToBytes_holds.2 ⟨by omega, rfl⟩, h2k⟩
+  have hr := h _ ⟨_, h2, hd0, rfl, pointsToBytes_holds.2 ⟨by lia, rfl⟩, h2k⟩
   exact region_swap hl hr
 
 /-! ## u32 lists as bytes -/
@@ -120,7 +120,7 @@ theorem w32bytes_length (vs : List (BitVec 32)) : (w32bytes vs).length = 4 * vs.
   | nil => rfl
   | cons v vs ih =>
     simp only [w32bytes, List.length_append, bytesW_length, ih, List.length_cons]
-    show 4 + 4 * vs.length = 4 * (vs.length + 1); omega
+    show 4 + 4 * vs.length = 4 * (vs.length + 1); lia
 
 theorem ptw32_eq_bytes (A : BitVec 64) (vs : List (BitVec 32)) :
     ConLecheX86.Prove.Store.pointsToWords32 A vs = (A ↦ₛ w32bytes vs) := by
@@ -179,7 +179,7 @@ theorem pvF_lt (g : ClassGen) {i : Nat} (hi : i < g.nP) (hp : g.params.length = 
   unfold pvF
   rw [if_pos hi]
   unfold exprGetDF2
-  rw [List.getElem?_eq_getElem (by omega), List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]
+  rw [List.getElem?_eq_getElem (by lia), List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia)]
   rfl
 
 theorem pvF_ge (g : ClassGen) {i : Nat} (hi : ¬ i < g.nP) :
@@ -252,7 +252,7 @@ theorem st_w32 (a : BitVec 64) (vs : List (BitVec 32)) :
 
 omit [XHost] in
 theorem tn64_32 (x : BitVec 32) : (BitVec.setWidth 64 x).toNat = x.toNat := by
-  rw [BitVec.toNat_setWidth]; exact Nat.mod_eq_of_lt (by have := x.isLt; omega)
+  rw [BitVec.toNat_setWidth]; exact Nat.mod_eq_of_lt (by have := x.isLt; lia)
 
 end Small
 
@@ -289,15 +289,15 @@ theorem pvRegs_next {nd : Nat} {a : IArgs T GrA} {t s s' : MachineData} {g : GG 
     hlw7, hile, hpvl, hpvlive, hw32l, hinP, hpre32, hdone⟩ := hpre
   have hi64 : (g.lw.getD 7 0#64 + 1#64).toNat = g.i + 1 := by
     rw [BitVec.toNat_add, hlw7]; simp only [BitVec.toNat_ofNat]
-    omega
+    lia
   have h7 : (g.lw.set 7 (g.lw.getD 7 0#64 + 1#64)).getD 7 0#64 = g.lw.getD 7 0#64 + 1#64 := by
-    simp only [List.getD_eq_getElem?_getD, List.getElem?_set_self (by omega : 7 < g.lw.length), Option.getD_some]
+    simp only [List.getD_eq_getElem?_getD, List.getElem?_set_self (by lia : 7 < g.lw.length), Option.getD_some]
   refine ⟨⟨by rw [hsp]; exact htsp, by rw [hbx]; exact hbx0, by rw [hbp]; exact hbp0, by rw [h12]; exact h120,
       by rw [h13]; exact h130, by rw [h14]; exact h140, by rw [h15]; exact h150, hdf, hkept, hS, hB, hs0, hal16,
       by simp only [pvNext, List.length_set]; exact hlwl, by simp only [pvNext]; rw [lw_set_ne _ _ (by decide)]; exact hlw0⟩,
     ⟨hrep, ConLecheX86.F2.Prove.F11.IGeom.trans T hgeo0 hgeo, hka, hext0.trans hext, Nat.le_trans hφ hφ0, (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext0 hext hext0_pk hext_pk), Nat.le_trans hrt0 hrt, hroom⟩,
     ⟨hs, hhit, hnohit, hfvl, hwsl, fun h hh => (hfvlive h hh).ext hext, fun h hh => (hwslive h hh).ext hext,
-      by simp only [pvNext]; rw [lw_set_ne _ _ (by decide)]; exact hlw1⟩, ?_, by simp only [pvNext]; omega,
+      by simp only [pvNext]; rw [lw_set_ne _ _ (by decide)]; exact hlw1⟩, ?_, by simp only [pvNext]; lia,
     by simp only [pvNext, List.length_append, List.length_singleton, hpvl], ?_,
     by simp only [pvNext, List.length_set]; exact hw32l, ?_, ?_, ?_⟩
   · simp only [pvNext]; rw [h7, hi64]
@@ -311,12 +311,12 @@ theorem pvRegs_next {nd : Nat} {a : IArgs T GrA} {t s s' : MachineData} {g : GG 
   · intro j hj
     simp only [pvNext] at hj ⊢
     rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hj) with hj | hj
-    · rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), ← List.getD_eq_getElem?_getD,
+    · rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia), ← List.getD_eq_getElem?_getD,
         hpre32 j hj, List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
-        List.getElem?_append_left (by omega)]
+        List.getElem?_append_left (by lia)]
     · subst hj
-      rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by omega), Option.getD_some, hw,
-        List.getD_eq_getElem?_getD, List.getElem?_append_right (by omega), hpvl, Nat.sub_self]
+      rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by lia), Option.getD_some, hw,
+        List.getD_eq_getElem?_getD, List.getElem?_append_right (by lia), hpvl, Nat.sub_self]
       rfl
   · exact GDone.pv_step T hi hdone hM
 
@@ -331,15 +331,15 @@ theorem add_ofNat_sub {a b : BitVec 64} (h : a.toNat ≤ b.toNat) : a + BitVec.o
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_add, BitVec.toNat_ofNat]
   have := b.isLt
-  rw [Nat.mod_eq_of_lt (by omega : b.toNat - a.toNat < 2 ^ 64)]
-  rw [show a.toNat + (b.toNat - a.toNat) = b.toNat by omega, Nat.mod_eq_of_lt this]
+  rw [Nat.mod_eq_of_lt (by lia : b.toNat - a.toNat < 2 ^ 64)]
+  rw [show a.toNat + (b.toNat - a.toNat) = b.toNat by lia, Nat.mod_eq_of_lt this]
 
 /-- Two adjacent regions `[a, b)`, `[b, c)` are `[a, c)`. -/
 theorem region_join {a b c : BitVec 64} (hab : a.toNat ≤ b.toNat) (hbc : b.toNat ≤ c.toNat) :
     memRegion a (b.toNat - a.toNat) ∗ memRegion b (c.toNat - b.toNat) = memRegion a (c.toNat - a.toNat) := by
   have := c.isLt
-  rw [show c.toNat - a.toNat = (b.toNat - a.toNat) + (c.toNat - b.toNat) by omega,
-    memRegion_split _ _ _ (by omega), add_ofNat_sub hab]
+  rw [show c.toNat - a.toNat = (b.toNat - a.toNat) + (c.toNat - b.toNat) by lia,
+    memRegion_split _ _ _ (by lia), add_ofNat_sub hab]
 
 /-- The room's records with the rest `J`, grown by the fresh bytes `[b, c)`. -/
 theorem room_grow {Rm J : SepProp} {a b c : BitVec 64} (hab : a.toNat ≤ b.toNat) (hbc : b.toNat ≤ c.toNat)
@@ -359,7 +359,7 @@ theorem map_toNat_eq {w : List (BitVec 32)} {p : List Handle} (hl : w.length = p
   apply List.ext_getElem (by rw [List.length_map, hl])
   intro j h1 h2
   have := h j h2
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some,
+  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia), Option.getD_some,
     List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h2, Option.getD_some] at this
   rw [List.getElem_map]; exact this
 
@@ -387,8 +387,8 @@ theorem pvd_room {H2 H3 J : SepProp} {L rtA rt : BitVec 64} {w32 w32' : List (Bi
       memRegion rtA (rt.toNat - rtA.toNat) := by rw [sepConj_assoc H2 H3]; exact hJ
   have hA := w32_room_swap (vs' := vs) hvl hJ0
   rw [sepConj_assoc H2 H3] at hA
-  rw [← st_w32, ← region_join h1 (by omega : rt.toNat ≤ (rt + BitVec.ofNat 64 (round8 (4 * n))).toNat),
-    show (rt + BitVec.ofNat 64 (round8 (4 * n))).toNat - rt.toNat = round8 (4 * n) by omega]
+  rw [← st_w32, ← region_join h1 (by lia : rt.toNat ≤ (rt + BitVec.ofNat 64 (round8 (4 * n))).toNat),
+    show (rt + BitVec.ofNat 64 (round8 (4 * n))).toNat - rt.toNat = round8 (4 * n) by lia]
   rw [show ∀ A B C D E F : SepProp, (A ∗ B ∗ C ∗ D) ∗ (E ∗ F) = ((A ∗ B ∗ C) ∗ E) ∗ (D ∗ F) from
     fun A B C D E F => by ac_rfl]
   exact entails_trans (sepConj_mono_left hA) (sepConj_mono_right hB)
@@ -410,20 +410,20 @@ omit [XHost] in
 theorem lw3_5 (lw : List (BitVec 64)) (x y z : BitVec 64) (hl : lw.length = 15) :
     (((lw.set 5 x).set 6 y).set 7 z).getD 5 0#64 = x := by
   simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by decide : (7 : Nat) ≠ 5),
-    List.getElem?_set_ne (by decide : (6 : Nat) ≠ 5), List.getElem?_set_self (by omega : 5 < lw.length),
+    List.getElem?_set_ne (by decide : (6 : Nat) ≠ 5), List.getElem?_set_self (by lia : 5 < lw.length),
     Option.getD_some]
 
 omit [XHost] in
 theorem lw3_6 (lw : List (BitVec 64)) (x y z : BitVec 64) (hl : lw.length = 15) :
     (((lw.set 5 x).set 6 y).set 7 z).getD 6 0#64 = y := by
   simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by decide : (7 : Nat) ≠ 6),
-    List.getElem?_set_self (by simp only [List.length_set]; omega : 6 < (lw.set 5 x).length), Option.getD_some]
+    List.getElem?_set_self (by simp only [List.length_set]; lia : 6 < (lw.set 5 x).length), Option.getD_some]
 
 omit [XHost] in
 theorem lw3_7 (lw : List (BitVec 64)) (x y z : BitVec 64) (hl : lw.length = 15) :
     (((lw.set 5 x).set 6 y).set 7 z).getD 7 0#64 = z := by
   simp only [List.getD_eq_getElem?_getD,
-    List.getElem?_set_self (by simp only [List.length_set]; omega : 7 < ((lw.set 5 x).set 6 y).length),
+    List.getElem?_set_self (by simp only [List.length_set]; lia : 7 < ((lw.set 5 x).set 6 y).length),
     Option.getD_some]
 
 omit [XHost] in

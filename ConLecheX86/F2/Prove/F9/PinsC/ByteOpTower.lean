@@ -102,7 +102,7 @@ theorem r_tower (g : A.G) (fw : List (BitVec 64)) :
   slot_at 1701 (14996#64) g hmid.lo hs1 hd1 hn1 by hB.bitVec
   xrunH hk
   test_call Fr1 hef with (⟨x.S, x.B, x.d, x.σ, g, x.lo, ⟨(hs1.getD 1701 0#32).toNat, bitVecName⟩⟩ :
-    AArgsR A (Handle × Name)), hmid.lo, ⟨by simp [BitVec.toNat_setWidth]; omega, hn1, hd1⟩
+    AArgsR A (Handle × Name)), hmid.lo, ⟨by simp [BitVec.toNat_setWidth]; lia, hn1, hd1⟩
   test_ret b1 g2 hg2 hlo2 env1 hdec1 hb1 hr1 from hmid.lo
   xrunH hk
   · xend
@@ -111,7 +111,7 @@ theorem r_tower (g : A.G) (fw : List (BitVec 64)) :
   slot_at 1702 (15000#64) g2 hlo2 hs2 hd2 hn2 by hB.fin
   xrunH hk
   test_call Fr2 hef with (⟨x.S, x.B, x.d, x.σ, g2, x.lo, ⟨(hs2.getD 1702 0#32).toNat, finName⟩⟩ :
-    AArgsR A (Handle × Name)), hlo2, ⟨by simp [BitVec.toNat_setWidth]; omega, hn2, hd2⟩
+    AArgsR A (Handle × Name)), hlo2, ⟨by simp [BitVec.toNat_setWidth]; lia, hn2, hd2⟩
   test_ret b2 g3 hg3 hlo3 env2 hdec2 hb2 hr2 from hlo2
   xrunH hk
   · xend
@@ -174,7 +174,7 @@ theorem r_ofnat (g : A.G) (fw : List (BitVec 64)) :
   slot_at 35 (8332#64) g3 hlo3 hs2 hd2 hn2 by hB.mod
   xrunH hk
   test_call Fr3 hef with (⟨x.S, x.B, x.d, x.σ, g3, x.lo, ⟨(hs2.getD 35 0#32).toNat, natModName⟩⟩ :
-    AArgsR A (Handle × Name)), hlo3, ⟨by simp [BitVec.toNat_setWidth]; omega, hn2, hd2⟩
+    AArgsR A (Handle × Name)), hlo3, ⟨by simp [BitVec.toNat_setWidth]; lia, hn2, hd2⟩
   test_ret b3 g4 hg4 hlo4 env3 hdec3 hb3 hr3 from hlo3
   xrunH hk
   · xend
@@ -189,7 +189,7 @@ theorem r_ofnat (g : A.G) (fw : List (BitVec 64)) :
   have e3 := hm3.test (φ := fun env => (env.find? natModName).isSome) hdec3 hb3
     (hr3.mp (by simp only [afterCall]; exact beq_eq_false_iff_ne.mp hz3))
   xcut (.tower g4 fw)
-  · refine ⟨⟨hsp, h14, h15, rfl, hkept⟩, hbx, h12, hm3.step hFL hg4, hfw, by omega, ?_⟩
+  · refine ⟨⟨hsp, h14, h15, rfl, hkept⟩, hbx, h12, hm3.step hFL hg4, hfw, by lia, ?_⟩
     refine ((e1.and e2).and e3).mono (fun env h => ?_)
     simp only [Bool.and_eq_true] at h
     simp only [preTower, ho2, show ¬ (2 : Nat) = 1 by decide, ite_false, ← hLNe, h.1.1, h.1.2, h.2, Bool.and_self]

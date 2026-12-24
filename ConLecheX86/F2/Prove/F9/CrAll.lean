@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.F9.CrMeets
 
 open Kraken.X64
@@ -11,7 +11,7 @@ open X86WP (XHost XInfixAt)
 namespace ConLecheX86.F2.Prove.F9.CrCode
 
 /-- The blocks are the text of `consts_resolve.s`. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version26.fn.consts_resolve := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version29.fn.consts_resolve := by rfl
 
 end ConLecheX86.F2.Prove.F9.CrCode
 
@@ -21,7 +21,7 @@ variable [XHost]
 
 /-- **`consts_resolve` meets `crTopX`** (X form: a give-up ends at `cl_exhausted`), given `env_find`, `lit_stored` and
 `walk_wrap`. -/
-theorem consts_resolve_meetsX {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.consts_resolve k)
+theorem consts_resolve_meetsX {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.consts_resolve k)
     (hef : envFindXL.Meets 0 (Kraken.Labels.label! "env_find"))
     (hl : ∀ h w, (ConLecheX86.F2.Prove.F7.LitC.litStoredX h w).Meets 16 (Kraken.Labels.label! "lit_stored"))
     (hwrap : wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :
@@ -29,7 +29,7 @@ theorem consts_resolve_meetsX {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version2
   consts_resolve_meetsX_code (CrCode.code_eq_text ▸ hk) hef hl hwrap
 
 /-- `consts_resolve` meets `crTopC` (the C form), on the same callees. -/
-theorem consts_resolve_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.consts_resolve k)
+theorem consts_resolve_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.consts_resolve k)
     (hef : envFindXL.Meets 0 (Kraken.Labels.label! "env_find"))
     (hl : ∀ h w, (ConLecheX86.F2.Prove.F7.LitC.litStoredX h w).Meets 16 (Kraken.Labels.label! "lit_stored"))
     (hwrap : wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :

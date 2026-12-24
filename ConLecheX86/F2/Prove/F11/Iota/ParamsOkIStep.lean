@@ -66,7 +66,7 @@ theorem TDone.pi {a : IArgs T RbA} {n cur F : Nat} {ty t1 b : Handle} (hd : TDon
   rcases r with _ | x
   · rfl
   · show Except.ok (some (x + 1 + n), a.σ) = Except.ok (some (x + (n + 1)), a.σ)
-    rw [show x + 1 + n = x + (n + 1) by omega]
+    rw [show x + 1 + n = x + (n + 1) by lia]
 
 /-- The telescope at its sort: `some n`. -/
 theorem TDone.sort {a : IArgs T RbA} {n cur F : Nat} {ty u : Handle} (hd : TDone T a n cur (F + 1) ty)

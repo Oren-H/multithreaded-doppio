@@ -53,8 +53,8 @@ theorem pv_find?_some_rev {α : Type} : ∀ (l : List α) (p : α → Bool) (i :
         simpa using hc.symm
       subst hca
       simp [hp]
-    · have hit' : i < t.length := by omega
-      have hpa : p a = false := hgt t.length a (by omega)
+    · have hit' : i < t.length := by lia
+      have hpa : p a = false := hgt t.length a (by lia)
         (by rw [hrev, List.getElem?_append_right (by simp)]; simp)
       rw [List.find?_cons, hpa]
       refine pv_find?_some_rev t p i c ?_ hp ?_
@@ -85,7 +85,7 @@ theorem pv_mapM_pos' {α β : Type} {f : α → Option β} {l : List α} {r : Li
     have hl := ConLecheX86.Prove.F9.Pin.mapM_some_length h
     have h1 : i < l.length := (List.getElem?_eq_some_iff.mp ha).1
     have h2 : r.length ≤ i := List.getElem?_eq_none_iff.mp hb
-    omega
+    lia
   | some b => rw [hb] at hg; exact ⟨b, hg, rfl⟩
 
 /-- Every element of a list `mapM` maps to `some`. -/
@@ -165,7 +165,7 @@ theorem pv_base_find {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} {env
       exfalso
       have h3 := pv_decl_of_name hwf hr hN hc0 hdc hb
       rw [hk] at h3
-      omega
+      lia
   · obtain ⟨c, hc, hcn⟩ := pv_lt_of_decl hr hk
     rw [pv_findH_succ hk, hc]
     obtain ⟨ci, hdc, hci⟩ := pv_mapM_pos' hcs (by rw [Array.getElem?_toList]; exact hc)
@@ -189,7 +189,7 @@ theorem pv_base_find {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} {env
         exfalso
         have h3 := pv_decl_of_name hwf hr hN hc0 hdc0 hb
         rw [hk] at h3
-        omega
+        lia
 
 /-- **The overlay's lookup by handle is its decode's lookup by name**. -/
 theorem pv_ovl_find {st : Store} (hwf : st.WF) {n : Handle} {N : ConLeche.Name} (hN : st.decodeN n = some N) :

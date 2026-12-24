@@ -39,7 +39,7 @@ def ilFrameX (S : BitVec 64) (x : F7.KImg (VW M L)) (φ : Nat) (e : Bool) : SepP
     T1MCells S x.kept.t1m ∗ T2MCells S x.kept.t2m ∗ ((S + 3840#64) ↦₆₄ x.kept.irK48) ∗
     ConLecheX86.F2.Prove.Kept.MemoTable.tblCells S x.kept.mem ∗ ((S + 640#64) ↦₆₄ x.kept.mem.zmask) ∗
     FrLpu.cells S x.kept.mem.fr.lpu ∗ FrWsc.cells S x.kept.mem.fr.wsc ∗ FrLlq.cells S x.kept.mem.fr.llq ∗
-    FrPwm.cells S x.kept.mem.fr.pwm ∗ FrXs.cells S x.kept.mem.fr.xs ∗ FrCtx.cells S x.kept.mem.fr.ctx ∗ FrAsk.cells S x.kept.mem.fr.ask ∗ FrHome.cells S x.kept.mem.fr.home ∗ FrLater.cells S x.kept.mem.fr.later
+    FrPwm.cells S x.kept.mem.fr.pwm ∗ FrXs.cells S x.kept.mem.fr.xs ∗ FrCtx.cells S x.kept.mem.fr.ctx ∗ FrAsk.cells S x.kept.mem.fr.ask ∗ FrHome.cells S x.kept.mem.fr.home ∗ FrLater.cells S x.kept.mem.fr.later ∗ ((S + 3888#64) ↦₃₂ x.kept.mem.fr.len)
 
 /-- **The memory**: `S + 536` read-only, the lent cells and the knot's rest are the native memory of
 `inst_lparams_x` (at the view `NV.tv P`) and the frame. -/
@@ -88,7 +88,7 @@ theorem pairs_ofX (P : StoreTImg → Store → StoreImg2 → StoreTImg → Prop)
       rw [show BitVec.ofNat 64 a.x.env.n = 0#64 from h0]; rfl
     have h2 : a.x.env.n < 2 ^ 64 := by
       have : COVL < 2 ^ 64 := by decide
-      omega
+      lia
     rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt h2] at h1
     exact h1
   rcases hpr he0 with hn | ⟨q, us', -, hv, -, hus1, -, -, hn32⟩
@@ -98,7 +98,7 @@ theorem pairs_ofX (P : StoreTImg → Store → StoreImg2 → StoreTImg → Prop)
     · have hu : us = us' := by
         rw [hvs0] at hv
         injection hv with hv
-        omega
+        lia
       subst hu
       left
       refine ⟨⟨?_, hls0, hus1, hus0, Nat.pos_of_ne_zero hn0, hn32⟩, (hnm he0).resolve_left hn0⟩
@@ -205,7 +205,7 @@ theorem lift_nativeGX {nd : Nat} (hnd : 48 ≤ nd)
     · show ∃ E, a.σ.store.decodeE t.noMem.regs.rcx.toBitVec.toNat = some E
       rw [hrcx]; exact Option.isSome_iff_exists.mp hdecE
     · show a.lo.toNat + 48 ≤ t.noMem.regs.rsp.toBitVec.toNat
-      omega
+      lia
   ·
     refine ⟨⟨?_, ?_, ⟨fun j hj => absurd hj (by simp [ghostX, lists]), acc_uloc heA hok1 hxa1,
       acc_uloc heA hok2 hxa2⟩, ?_, hsa⟩, ?_, ?_⟩

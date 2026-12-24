@@ -58,9 +58,9 @@ theorem r_judgeE {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd)
   obtain ⟨hka, hra, -, harea⟩ := id hacc
   have hnf' : nF T a < 2 ^ 32 := hnf
   have hrl64 := a.rl.isLt
-  have hrt8 : a.rt.toNat + 8 * nF T a < 2 ^ 64 := by omega
+  have hrt8 : a.rt.toNat + 8 * nF T a < 2 ^ 64 := by lia
   have hwr : WrOK s.regs.r12.toBitVec 8 := by
-    rw [h12]; exact hra.2.2.2.sub (8 * g.i) 8 (by omega)
+    rw [h12]; exact hra.2.2.2.sub (8 * g.i) 8 (by lia)
   simp only [loopMem, frameM, ro] at hmem ⊢
   rw [ConLecheX86.Prove.F11.G4T.FieldsOf.Judge.kind_cell_split a.rt g.i (nF T a) hiF hrt8, ← h12]
   xrun hk
@@ -72,7 +72,7 @@ theorem r_judgeE {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd)
       rw [ConLecheX86.Prove.F11.G4T.FieldsOf.Judge.kind_cell_split a.rt g.i (nF T a) hiF hrt8, ← h12]
       xsep hm
     · show (nF T a - g.i) * (nI T a + 5) < (nF T a - g.i) * (nI T a + 5) + 1
-      omega
+      lia
   ·
     xend
     refine outE_end T (sig := sig nd) (m := model T) ConLecheX86.Prove.Exit.GiveUp.reject h14 h15 hdf hkept ?_
@@ -86,16 +86,16 @@ theorem r_judgeE {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd)
     xcut (.loop (gOrd T g h))
     · refine loopRegs_ord T hlr0 hbase0 hiF ?_ ?_ hfw hocc hh hrepH hgeoH hextH hφH hextH_pk
       · show (s.regs.rbx.toBitVec + 1#64).toNat = g.i + 1
-        rw [BitVec.toNat_add, hbx]; simp only [BitVec.toNat_ofNat]; omega
+        rw [BitVec.toNat_add, hbx]; simp only [BitVec.toNat_ofNat]; lia
       · show s.regs.r12.toBitVec + 8#64 = a.rt + BitVec.ofNat 64 (8 * (g.i + 1))
-        rw [h12]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+        rw [h12]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
     · simp only [loopMem, frameM, ro, gOrd]
       rw [ConLecheX86.Prove.F11.G4T.FieldsOf.Judge.kinds_ord, hksl, ← h12]
       xsep hm
     · show (nF T a - (g.i + 1)) * (nI T a + 5) + nI T a + 4 < (nF T a - g.i) * (nI T a + 5) + 1
       have e : (nF T a - g.i) * (nI T a + 5) = (nF T a - (g.i + 1)) * (nI T a + 5) + (nI T a + 5) := by
-        rw [show nF T a - g.i = (nF T a - (g.i + 1)) + 1 by omega, Nat.succ_mul]
-      omega
+        rw [show nF T a - g.i = (nF T a - (g.i + 1)) + 1 by lia, Nat.succ_mul]
+      lia
 
 end RegionsE
 

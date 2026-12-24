@@ -37,7 +37,7 @@ theorem plain_of_not_walked {ws : List (BitVec 64)} {o lim : Nat} {v : CValH} {m
   have hR := k5 i hi
   obtain ⟨-, -, -, -, hF⟩ := hR
   have hT := tF i hi
-  have hA := hfa k0 i (by simp only [rulesExtent]; omega)
+  have hA := hfa k0 i (by simp only [rulesExtent]; lia)
   simp only [rulesExtent, fireExtent] at hA
   unfold InTile at tR hT
   unfold FireWalked at hnwk
@@ -47,12 +47,12 @@ theorem plain_of_not_walked {ws : List (BitVec 64)} {o lim : Nat} {v : CValH} {m
     rw [hf] at hF hT
     obtain ⟨h0', -⟩ := hF
     simp only [fireWords] at hT
-    exact (hnwk ⟨by omega, by omega⟩).elim
+    exact (hnwk ⟨by lia, by lia⟩).elim
   | nested lv ps =>
     rw [hf] at hF hT
     obtain ⟨h0', -⟩ := hF
     simp only [fireWords] at hT
-    exact (hnwk ⟨by omega, by omega⟩).elim
+    exact (hnwk ⟨by lia, by lia⟩).elim
 
 /-- **Rule `i`'s handle words, as the arm's row names them.** -/
 theorem rule_hs_old {ws : List (BitVec 64)} {o lim : Nat} {v : CValH} {mI rP : Nat} {isK : Bool}
@@ -65,9 +65,9 @@ theorem rule_hs_old {ws : List (BitVec 64)} {o lim : Nat} {v : CValH} {mI rP : N
   obtain ⟨k0, k1, k2, k3, k4, k5⟩ := hk
   obtain ⟨-, h0, -, h2', -⟩ := k5 i hi
   have o0 : u32At ws (pOf ws o + 2 * i) 0 = r.ctor.toNat :=
-    rule_old0 ws (pOf ws o) (nOf ws o) h i r hr0 0 (by omega) (pOf ws o + 2 * i) 0 (by omega)
+    rule_old0 ws (pOf ws o) (nOf ws o) h i r hr0 0 (by lia) (pOf ws o + 2 * i) 0 (by lia)
   have o2 : u32At ws (pOf ws o + 2 * i + 1) 0 = r.rhs.toNat :=
-    rule_old0 ws (pOf ws o) (nOf ws o) h i r hr0 2 (by omega) (pOf ws o + 2 * i + 1) 0 (by omega)
+    rule_old0 ws (pOf ws o) (nOf ws o) h i r hr0 2 (by lia) (pOf ws o + 2 * i + 1) 0 (by lia)
   rw [RecMem.fld_lo, o0] at h0
   rw [RecMem.fld_lo, o2] at h2'
   exact ⟨h0, h2'⟩
@@ -78,11 +78,11 @@ theorem fire_word_new0 (ws : List (BitVec 64)) (p n : Nat) (rs' : List Rule)
     (hfo : rs'.map Rule.fire = (rulesAt ws p n).map Rule.fire) (i : Nat) (hi : i < n) :
     u32At (setHalves ws (2 * p) (rulesRun rs')) (p + 2 * i + 1) 1 = u32At ws (p + 2 * i + 1) 1 := by
   obtain ⟨-, hn0⟩ := rules_eq ws p n h
-  obtain ⟨r, hr0⟩ : ∃ r, (rulesAt ws p n)[i]? = some r := ⟨_, List.getElem?_eq_getElem (by omega)⟩
-  obtain ⟨r', hr1⟩ : ∃ r', rs'[i]? = some r' := ⟨_, List.getElem?_eq_getElem (by omega)⟩
+  obtain ⟨r, hr0⟩ : ∃ r, (rulesAt ws p n)[i]? = some r := ⟨_, List.getElem?_eq_getElem (by lia)⟩
+  obtain ⟨r', hr1⟩ : ∃ r', rs'[i]? = some r' := ⟨_, List.getElem?_eq_getElem (by lia)⟩
   obtain ⟨-, -, -, n3⟩ := rule_new0 ws p n rs' h hn i r' hr1
   have o3 : u32At ws (p + 2 * i + 1) 1 = r.fire.toNat :=
-    rule_old0 ws p n h i r hr0 3 (by omega) (p + 2 * i + 1) 1 (by omega)
+    rule_old0 ws p n h i r hr0 3 (by lia) (p + 2 * i + 1) 1 (by lia)
   have hfo' : r'.fire = r.fire := by
     have := congrArg (·[i]?) hfo
     simp only [List.getElem?_map, hr0, hr1, Option.map_some, Option.some.injEq] at this

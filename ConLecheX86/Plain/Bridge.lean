@@ -9,13 +9,12 @@ open ConLecheX86.Model ConLecheX86.Model.Parse ConLecheX86.Model.Renum ConLecheX
 open ConLecheX86.Prove.F1 (line bytesU)
 open ConLecheX86.Prove.F1.PsView (nilBytes)
 open ConLecheX86.Prove.F1.RenumLines (linesR)
-open ConLecheX86.Prove.Twin (IdKeep)
 open_if_ns ConLecheX86.F2.Prove.Store
 open ConLecheX86.F2.Prove.F1.PsView
 open ConLecheX86.Hand.Prove.F1.Far (FarImg FarCells)
 open ConLecheX86.Prove.F1.Apply (MaskScr NamAcc)
 open ConLecheX86.F2.Prove.F1.PsLines2 (MkRest MkRest_noRO RdMem RdKeys RdLoop withMem unMem onMem PCells_withMem)
-open ConLecheX86.F2.Prove.F1.Gap (FarS POKG PgArgsG PCellsG PAccG pgLineG psLinesG stepG gapWord atXl)
+open ConLecheX86.F2.Prove.F1.Gap (FarS POKG PgArgsG PCellsG PAccG pgLineG psLinesG stepG gapWord atNone)
 
 namespace ConLecheX86.F2.Prove.F1.PlainBridge
 
@@ -116,14 +115,21 @@ theorem cells_in (B S : BitVec 64) (q : PImg V (withMem W)) (k : FarS) : PCellsG
   rw [e, e', RdMem, MkRest]
   ac_rfl
 
-/-- **`ps_plain` meets the contract that the parse calls**, where no expression has a mask. -/
-theorem psPlain_of {room : Room} {d : Nat} {e : Int64} (h : (psP V (tabV (loopV (mkView W))) room).Meets d e) : (atXl (· = 0) V (withMem W) room).Meets d e := by
+theorem psPlain_of {room : Room} {d : Nat} {e : Int64} (h : (psP V (tabV (loopV (mkView W))) room).Meets d e) : (atNone V (withMem W) room).Meets d e := by
   refine Contract.Meets.refine h fun y t m R hargs hacc _ => ?_
   obtain ⟨p0, k0, q0, base, ls, L⟩ := y
   obtain ⟨⟨a1, a2, a3, a4, a5⟩, hx⟩ := hargs
   obtain ⟨g1, g2, ⟨m1, m2, m3, m4, m5, m6⟩, g4, g5, g6⟩ := hacc
   obtain ⟨m7, m8⟩ := m5
-  refine ⟨⟨p0, k0, inP q0, base, ls, L, hx⟩, emp, ?_, ⟨a1, a2, a3, a4, a5⟩, ⟨g1, g2, ⟨m1, m2, m3, ⟨⟨m4, m8, g6⟩, m6⟩, m7⟩, g4, g5⟩, fun s => ?_, fun _ _ => trivial,
+  have hx0 : k0.g = false → (inP q0).ids.xl ≤ p0.exprs.size := by
+    intro hg
+    have h0 := a4.1.ex
+    dsimp only at h0
+    rw [hg] at h0
+    have h1 := (h0.dense rfl).2
+    show q0.ids.xl ≤ _
+    rw [← h1]; exact hx
+  refine ⟨⟨p0, k0, inP q0, base, ls, L, hx0⟩, emp, ?_, ⟨a1, a2, a3, a4, a5⟩, ⟨g1, g2, ⟨m1, m2, m3, ⟨⟨m4, m8, g6⟩, m6⟩, m7⟩, g4, g5⟩, fun s => ?_, fun _ _ => trivial,
     fun a s h => (show ConLecheX86.Prove.Exit.GiveUpAt t.noMem a s from h)⟩
   · rw [sepConj_emp]
     show (base ↦ᵣ L) ∗ (ConLecheX86.Prove.F1.PfNat.nilAddr ↦ᵣ nilBytes) ∗ W.ro ∗ PCellsG V (withMem W) _ _ q0 k0 ⊢
@@ -131,14 +137,14 @@ theorem psPlain_of {room : Room} {d : Nat} {e : Int64} (h : (psP V (tabV (loopV 
     rw [cells_in]
     exact entails_refl _
   · rw [sepConj_emp]
-    unfold psP ConLecheX86.Plain.ConLecheX86.F2.Prove.F1.Gap.psLinesG atXl psLinesG
+    unfold psP ConLecheX86.Plain.ConLecheX86.F2.Prove.F1.Gap.psLinesG atNone psLinesG
     dsimp only
     refine sepExists_elim fun p' => sepExists_elim fun k' => sepExists_elim fun q' => pure_elim fun hp => ?_
     obtain ⟨p1, p2, ⟨⟨n1, n2, n3, ⟨⟨n4, n8, n9⟩, n6⟩, n7⟩, c1, c2⟩, p4, p5, p6, p7⟩ := hp
     refine entails_trans ?_ (sepExists_intro p')
     refine entails_trans ?_ (sepExists_intro k')
     refine entails_trans ?_ (sepExists_intro (outP q'))
-    refine entails_trans ?_ (pure_intro ⟨p1, p2, ⟨⟨n1, n2, n3, n4, ⟨n7, n8⟩, n6⟩, c1, c2, n9⟩, p4, p5, p6.wide, p7⟩)
+    refine entails_trans ?_ (pure_intro ⟨p1, p2, ⟨⟨n1, n2, n3, n4, ⟨n7, n8⟩, n6⟩, c1, c2, n9⟩, p4, p5, p6, p7⟩)
     rw [cells_in, inP_out]
     exact entails_refl _
 

@@ -68,19 +68,19 @@ theorem area_frame {lo b : BitVec 64} (hlo : lo.toNat ≤ b.toNat) (hb : b.toNat
       memRegion (b + 80#64) 8 ∗ memRegion (b + 88#64) 8 ∗ memRegion (b + 96#64) 8 ∗
       memRegion (b + 104#64) 8 ∗ memRegion (b + 112#64) 8 ∗ memRegion lo (b.toNat - lo.toNat) := by
   have h120 : (b + 120#64).toNat = b.toNat + 120 := by
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  rw [memRegion_split_below (n := 120) (by omega), h120,
-    show b + 120#64 - BitVec.ofNat 64 120 = b by bv_omega, show b.toNat + 120 - 120 - lo.toNat = b.toNat - lo.toNat
-      by omega, frame15]
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  rw [memRegion_split_below (n := 120) (by lia), h120,
+    show b + 120#64 - BitVec.ofNat 64 120 = b by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show b.toNat + 120 - 120 - lo.toNat = b.toNat - lo.toNat
+      by lia, frame15]
   simp only [sepConj_assoc]
 
 /-- `t.rsp` from the frame's base. -/
 theorem rsp_of_fb (t : MachineData) : t.regs.rsp.toBitVec = fb t + 120#64 := by
-  unfold fb; bv_omega
+  unfold fb; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 theorem fb_toNat {t : MachineData} (h : 120 ≤ t.regs.rsp.toBitVec.toNat) :
     (fb t).toNat = t.regs.rsp.toBitVec.toNat - 120 := by
-  unfold fb; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  unfold fb; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 /-- The saved words relative to the frame's base `b = fb t`. -/
 theorem saved_rel (ra : Int64) (t : MachineData) :
@@ -89,16 +89,16 @@ theorem saved_rel (ra : Int64) (t : MachineData) :
       (((fb t) + 88#64) ↦₆₄ t.regs.r13.toBitVec) := by
   unfold Saved
   rw [show t.regs.rsp.toBitVec = fb t + 120#64 from rsp_of_fb t]
-  rw [show fb t + 120#64 - 8#64 = fb t + 112#64 by bv_omega, show fb t + 120#64 - 16#64 = fb t + 104#64 by bv_omega,
-    show fb t + 120#64 - 24#64 = fb t + 96#64 by bv_omega, show fb t + 120#64 - 32#64 = fb t + 88#64 by bv_omega]
+  rw [show fb t + 120#64 - 8#64 = fb t + 112#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show fb t + 120#64 - 16#64 = fb t + 104#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show fb t + 120#64 - 24#64 = fb t + 96#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show fb t + 120#64 - 32#64 = fb t + 88#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
 
 theorem pk_toNat {t : MachineData} {P : List Handle} (h : 16 * P.length + 120 ≤ t.regs.rsp.toBitVec.toNat) :
     (pk t P).toNat = t.regs.rsp.toBitVec.toNat - 120 - 16 * P.length := by
-  have hP : 16 * P.length < 2 ^ 64 := by have := t.regs.rsp.toBitVec.isLt; omega
+  have hP : 16 * P.length < 2 ^ 64 := by have := t.regs.rsp.toBitVec.isLt; lia
   unfold pk fb
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
   rw [Nat.mod_eq_of_lt hP]
-  omega
+  lia
 
 /-- The stack area below a freed key slot `[a, a + 16)`: the slot (its u32 cell's 4 bytes and 12 more) and the area
 below `a`. -/
@@ -106,9 +106,9 @@ theorem area16 {lo a : BitVec 64} (hlo : lo.toNat ≤ a.toNat) (ha : a.toNat + 1
     memRegion lo ((a + 16#64).toNat - lo.toNat) =
       memRegion a 4 ∗ memRegion (a + 4#64) 12 ∗ memRegion lo (a.toNat - lo.toNat) := by
   have h16 : (a + 16#64).toNat = a.toNat + 16 := by
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  rw [memRegion_split_below (n := 16) (by omega), h16, show a + 16#64 - BitVec.ofNat 64 16 = a by bv_omega,
-    show a.toNat + 16 - 16 - lo.toNat = a.toNat - lo.toNat by omega,
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  rw [memRegion_split_below (n := 16) (by lia), h16, show a + 16#64 - BitVec.ofNat 64 16 = a by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show a.toNat + 16 - 16 - lo.toNat = a.toNat - lo.toNat by lia,
     split4 a 12 16 rfl (by decide), sepConj_assoc]
 
 theorem pk_eq_sub (t : MachineData) (P : List Handle) :
@@ -118,7 +118,7 @@ theorem pk_eq_sub (t : MachineData) (P : List Handle) :
   congr 1
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 section Cuts
 

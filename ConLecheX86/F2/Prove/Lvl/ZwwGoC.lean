@@ -41,12 +41,12 @@ theorem w_ret {P : Args → Prop} {r : Args → Nat} {n : Nat} {x : Args} {R : S
         ((r0 + 8#64) ↦₆₄ t.regs.rbp.toBitVec) ∗ memRegion r0 8 ∗
         (((X86WP.Heap.pointsToWords32 x.B x.us) ∗ ((x.S + 56#64) ↦₆₄ x.lim) ∗ memRegion x.lo (r0.toNat - x.lo.toNat)) ∗ R)) :
     (walkBelow P r n).Outcome 0 x R ra t ⟨st, ra⟩ := by
-  refine Or.inl ⟨rfl, ⟨by rw [hrsp, hr]; bv_omega, hdf, hsaved, sysv_ret_mem (by decide) ?_⟩, hkept, hres⟩
+  refine Or.inl ⟨rfl, ⟨by rw [hrsp, hr]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), hdf, hsaved, sysv_ret_mem (by decide) ?_⟩, hkept, hres⟩
   simp only [walkBelow, walkC, Cells, MachineData.noMem]
-  rw [memRegion_zero, split24 (by omega), hr]
-  have e1 : r0 + 24#64 - 8#64 = r0 + 16#64 := by bv_omega
-  have e2 : r0 + 24#64 - 16#64 = r0 + 8#64 := by bv_omega
-  have e3 : r0 + 24#64 - 24#64 = r0 := by bv_omega
+  rw [memRegion_zero, split24 (by lia), hr]
+  have e1 : r0 + 24#64 - 8#64 = r0 + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : r0 + 24#64 - 16#64 = r0 + 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : r0 + 24#64 - 24#64 = r0 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1, e2, e3]
   xsep hm
 
@@ -131,12 +131,12 @@ theorem go_ret {n : Nat} {x : Args} {R : SepProp} {ra : Int64}
         (((X86WP.Heap.pointsToWords32 x.B x.us) ∗ ((x.S + 56#64) ↦₆₄ x.lim) ∗
           memRegion x.lo (r0.toNat - x.lo.toNat)) ∗ R)) :
     (goBelow n).Outcome 0 x R ra t ⟨st, ra⟩ := by
-  refine Or.inl ⟨rfl, ⟨by rw [hrsp, hr]; bv_omega, hdf, hsaved, sysv_ret_mem (by decide) ?_⟩, hkept, hres⟩
+  refine Or.inl ⟨rfl, ⟨by rw [hrsp, hr]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), hdf, hsaved, sysv_ret_mem (by decide) ?_⟩, hkept, hres⟩
   simp only [goBelow, goC, Cells, MachineData.noMem]
-  rw [memRegion_zero, split24 (by omega), hr]
-  have e1 : r0 + 24#64 - 8#64 = r0 + 16#64 := by bv_omega
-  have e2 : r0 + 24#64 - 16#64 = r0 + 8#64 := by bv_omega
-  have e3 : r0 + 24#64 - 24#64 = r0 := by bv_omega
+  rw [memRegion_zero, split24 (by lia), hr]
+  have e1 : r0 + 24#64 - 8#64 = r0 + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : r0 + 24#64 - 16#64 = r0 + 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : r0 + 24#64 - 24#64 = r0 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1, e2, e3]
   xsep hm
 

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.Prove.F11.View
@@ -134,7 +134,7 @@ structure Callees (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.
 
 section C3
 
-variable {ro : Program} [hro : HostOf ConLecheX86.Text.Version26.code ro]
+variable {ro : Program} [hro : HostOf ConLecheX86.Text.Version29.code ro]
 include hro
 
 theorem paramLevelsIC_c3M (D : Drivers) (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
@@ -166,7 +166,7 @@ theorem gen_rule_coreM (D : Drivers) (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap
     (C.openPis T hV nd h96) (C.piDoms T hV nd h96) hsv (C.ihParts T hV nd h96) (C.mkAppN T hV nd h96)
     (ConLecheX86.F2.Compose.Bridge.MakerKnot.MLM.mkConstK_wholeM M V.WL T hV C.mkConst nd)
     (C.mkApp T hV nd h96) (C.bind T)
-    (ConLecheX86.F2.Compose.Bridge.LeafAbsMapM.g4AbsRangeK_checker2M M V.WL T hV p_ar nd (by omega)
+    (ConLecheX86.F2.Compose.Bridge.LeafAbsMapM.g4AbsRangeK_checker2M M V.WL T hV p_ar nd (by lia)
       p_app p_lam p_pi p_bvar p_let p_proj p_wrap)
     (C.mkLam T hV nd h96)
 
@@ -202,12 +202,12 @@ theorem rule_check_c3M (D : Drivers) (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap
         ConLecheX86.F2.Compose.Placed3.inf3t_InstRev3_walk_wrap ConLecheX86.Hand.Compose.PlacedLpu.inf3_lpu ConLecheX86.Hand.Compose.PlacedLpu2.inf3_lpu2 T M nd hnd V.WL hV
         hkal (ConLecheX86.Hand.Compose.NamesFirstClosed.names_first_at (ro := ro))))
     (ConLecheX86.F2.Compose.Bridge.B15.constsResolveK_of_constsResolveDC
-      (ConLecheX86.F2.Prove.F9.CrHrunM.consts_resolve_meets_resKM M T hUc (by omega) V.WL hV hkcr hkef
+      (ConLecheX86.F2.Prove.F9.CrHrunM.consts_resolve_meets_resKM M T hUc (by lia) V.WL hV hkcr hkef
         (ConLecheX86.F2.Compose.Supply.LitFlagsAt.lit_stored_at (ro := ro)) hw)
       (Nat.le_refl nd))
     hI (ConLecheX86.F2.Compose.Supply.EdgesAt33.stripLamsIC_meets (T := T) nd hksp) 
-    (ConLecheX86.F2.Compose.Bridge.MentAnyIM.mentionsAnyIC_of_mentAnyCM' M V.WL T hV (by omega)
-      (ConLecheX86.F2.Compose.Bridge.WalkFitM.hwfit_wholeM M V.WL) hma) (C.mentionsAnyH T hV nd (by omega))
+    (ConLecheX86.F2.Compose.Bridge.MentAnyIM.mentionsAnyIC_of_mentAnyCM' M V.WL T hV (by lia)
+      (ConLecheX86.F2.Compose.Bridge.WalkFitM.hwfit_wholeM M V.WL) hma) (C.mentionsAnyH T hV nd (by lia))
 
 theorem ib_class_rules_of_c3vM (D : Drivers) (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
     (V : ConLecheX86.F2.Compose.Views) (C : Callees M V) (T : ConLecheX86.F2.Prove.F11.TierI)
@@ -221,9 +221,9 @@ theorem ib_class_rules_of_c3vM (D : Drivers) (M : ConLecheX86.F2.Prove.F0.Layout
   obtain ⟨_, h_al⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3t_F11G0_1_ib_alloc
   obtain ⟨_, hkg⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3t_F11Gen1_ib_class_gen_rule
   exact D.ib_class_rules_of_closed_of (fun h => ConLecheX86.F2.Prove.F11.G0.Alloc.ib_alloc_meets_f2 h) T mode nd hk h_al
-    (paramLevelsIC_c3M (ro := ro) D M V C T hV nd (by omega))
+    (paramLevelsIC_c3M (ro := ro) D M V C T hV nd (by lia))
     (gen_rule_coreM (ro := ro) D M V C T hV hkg nd h96 hsv)
-    (rule_check_c3M (ro := ro) D M V C T hV mode nd (by omega) hI)
+    (rule_check_c3M (ro := ro) D M V C T hV mode nd (by lia) hI)
 
 theorem ib_class_rules_of_c3M (D : Drivers) (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
     (V : ConLecheX86.F2.Compose.Views) (C : Callees M V)

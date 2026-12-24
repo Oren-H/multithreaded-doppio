@@ -30,7 +30,7 @@ theorem hi_toNat (w : BitVec 64) : (BitVec.setWidth 32 w &&& 4294901760#32).toNa
   rw [e, and_mask]
   unfold fld
   simp only [Nat.reducePow]
-  omega
+  lia
 
 /-- `testl $256` on the low half of a header word reads bit 8 (F_FVAR). -/
 theorem b8_toNat (w : BitVec 64) : (BitVec.setWidth 32 w &&& 256#32).toNat = fld w 8 1 * 256 := by
@@ -39,7 +39,7 @@ theorem b8_toNat (w : BitVec 64) : (BitVec.setWidth 32 w &&& 256#32).toNat = fld
   rw [e, and_mask]
   unfold fld
   simp only [Nat.reducePow]
-  omega
+  lia
 
 /-- `testl $512` on the low half of a header word reads bit 9 (F_LPARAM). -/
 theorem b9_toNat (w : BitVec 64) : (BitVec.setWidth 32 w &&& 512#32).toNat = fld w 9 1 * 512 := by
@@ -48,7 +48,7 @@ theorem b9_toNat (w : BitVec 64) : (BitVec.setWidth 32 w &&& 512#32).toNat = fld
   rw [e, and_mask]
   unfold fld
   simp only [Nat.reducePow]
-  omega
+  lia
 
 theorem hi_ne_sat {w : BitVec 64} (h : (BitVec.setWidth 32 w &&& 4294901760#32 == 4294901760#32) = false) :
     fld w 16 16 ≠ satLbr := by
@@ -61,7 +61,7 @@ theorem hi_ne_sat {w : BitVec 64} (h : (BitVec.setWidth 32 w &&& 4294901760#32 =
 theorem hi_zero {w : BitVec 64} (h : BitVec.setWidth 32 w &&& 4294901760#32 = 0#32) : fld w 16 16 = 0 := by
   have := congrArg BitVec.toNat h
   rw [hi_toNat, BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 theorem hi_ne_zero {w : BitVec 64} (h : (BitVec.setWidth 32 w &&& 4294901760#32 == 0#32) = false) :
     fld w 16 16 ≠ 0 := by
@@ -74,32 +74,32 @@ theorem hi_ne_zero {w : BitVec 64} (h : (BitVec.setWidth 32 w &&& 4294901760#32 
 theorem b8_zero {w : BitVec 64} (h : BitVec.setWidth 32 w &&& 256#32 = 0#32) : ¬ fld w 8 1 = 1 := by
   have := congrArg BitVec.toNat h
   rw [b8_toNat, BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 theorem b8_one {w : BitVec 64} (h : (BitVec.setWidth 32 w &&& 256#32 == 0#32) = false) : fld w 8 1 = 1 := by
-  have hlt : fld w 8 1 < 2 := by unfold fld; omega
+  have hlt : fld w 8 1 < 2 := by unfold fld; lia
   have hne : fld w 8 1 ≠ 0 := by
     intro he
     apply beq_eq_false_iff_ne.mp h
     apply BitVec.eq_of_toNat_eq
     rw [b8_toNat, he]
     rfl
-  omega
+  lia
 
 theorem b9_zero {w : BitVec 64} (h : BitVec.setWidth 32 w &&& 512#32 = 0#32) : ¬ fld w 9 1 = 1 := by
   have := congrArg BitVec.toNat h
   rw [b9_toNat, BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 theorem b9_one {w : BitVec 64} (h : (BitVec.setWidth 32 w &&& 512#32 == 0#32) = false) : fld w 9 1 = 1 := by
-  have hlt : fld w 9 1 < 2 := by unfold fld; omega
+  have hlt : fld w 9 1 < 2 := by unfold fld; lia
   have hne : fld w 9 1 ≠ 0 := by
     intro he
     apply beq_eq_false_iff_ne.mp h
     apply BitVec.eq_of_toNat_eq
     rw [b9_toNat, he]
     rfl
-  omega
+  lia
 
 /-! ## The model's guard -/
 

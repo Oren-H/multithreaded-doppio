@@ -109,7 +109,7 @@ theorem limbList_val : ∀ (k v : Nat), limbVal (limbList k v) = v % 2 ^ (64 * k
   | 0, v => by simp [limbList, limbVal, Nat.mod_one]
   | k + 1, v => by
     simp only [limbList, limbVal, limbList_val k, BitVec.toNat_ofNat]
-    rw [show 64 * (k + 1) = 64 + 64 * k by omega, Nat.pow_add, Nat.mod_mul]
+    rw [show 64 * (k + 1) = 64 + 64 * k by lia, Nat.pow_add, Nat.mod_mul]
 
 theorem limbList_length : ∀ (k v : Nat), (limbList k v).length = k
   | 0, _ => rfl
@@ -120,7 +120,7 @@ theorem limbVal_append : ∀ (xs ys : List (BitVec 64)),
   | [], ys => by simp [limbVal]
   | x :: xs, ys => by
     simp only [List.cons_append, limbVal, limbVal_append xs ys, List.length_cons]
-    rw [show 64 * (xs.length + 1) = 64 + 64 * xs.length by omega, Nat.pow_add, Nat.mul_add, Nat.add_assoc,
+    rw [show 64 * (xs.length + 1) = 64 + 64 * xs.length by lia, Nat.pow_add, Nat.mul_add, Nat.add_assoc,
       Nat.mul_assoc]
 
 theorem limbVal_lt : ∀ (xs : List (BitVec 64)), limbVal xs < 2 ^ (64 * xs.length)
@@ -129,19 +129,19 @@ theorem limbVal_lt : ∀ (xs : List (BitVec 64)), limbVal xs < 2 ^ (64 * xs.leng
     have h1 := limbVal_lt xs
     have h2 := x.isLt
     simp only [limbVal, List.length_cons]
-    rw [show 64 * (xs.length + 1) = 64 + 64 * xs.length by omega, Nat.pow_add]
+    rw [show 64 * (xs.length + 1) = 64 + 64 * xs.length by lia, Nat.pow_add]
     have : 2 ^ 64 * limbVal xs + 2 ^ 64 ≤ 2 ^ 64 * 2 ^ (64 * xs.length) := by
       rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left _ h1
-    omega
+    lia
 
 /-- A big literal has at least two limbs, and its limbs hold it. -/
 theorem limbs_big {v : Nat} (h : 2 ^ 64 ≤ v) : 2 ≤ limbs v ∧ v < 2 ^ (64 * limbs v) := by
-  have hv : v ≠ 0 := by omega
+  have hv : v ≠ 0 := by lia
   have hl : 64 ≤ v.log2 := (Nat.le_log2 hv).2 h
   unfold limbs
   simp only [hv, ↓reduceIte]
-  refine ⟨by omega, ?_⟩
-  have := (Nat.log2_lt hv).1 (show v.log2 < 64 * (v.log2 / 64 + 1) by omega)
+  refine ⟨by lia, ?_⟩
+  have := (Nat.log2_lt hv).1 (show v.log2 < 64 * (v.log2 / 64 + 1) by lia)
   exact this
 
 /-- The limb list of a big literal is its value. -/
@@ -155,7 +155,7 @@ theorem borrow_step (x : BitVec 64) (b : Nat) (hb : b ≤ 1) :
     b + (x - BitVec.ofNat 64 b).toNat = x.toNat + (if x.toNat < b then 1 else 0) * 2 ^ 64 := by
   have hx := x.isLt
   rw [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  split <;> omega
+  split <;> lia
 
 theorem take_succ_getD {L : List (BitVec 64)} {i : Nat} (hi : i < L.length) :
     L.take (i + 1) = L.take i ++ [L.getD i 0#64] := by
@@ -170,9 +170,9 @@ theorem inv_step {L done : List (BitVec 64)} {i b : Nat} (hi : i < L.length) (hd
   rw [take_succ_getD hi, limbVal_append, limbVal_append, hd, List.length_take, Nat.min_eq_left (Nat.le_of_lt hi)]
   have hs := borrow_step (L.getD i 0#64) b hb
   simp only [limbVal, Nat.mul_zero, Nat.add_zero]
-  rw [show 64 * (i + 1) = 64 * i + 64 by omega, Nat.pow_add]
+  rw [show 64 * (i + 1) = 64 * i + 64 by lia, Nat.pow_add]
   have e1 : limbVal done + 2 ^ (64 * i) * (L.getD i 0#64 - BitVec.ofNat 64 b).toNat + 1 =
-      (limbVal done + 1) + 2 ^ (64 * i) * (L.getD i 0#64 - BitVec.ofNat 64 b).toNat := by omega
+      (limbVal done + 1) + 2 ^ (64 * i) * (L.getD i 0#64 - BitVec.ofNat 64 b).toNat := by lia
   rw [e1, hinv]
   have e2 : 2 ^ (64 * i) * (b + (L.getD i 0#64 - BitVec.ofNat 64 b).toNat) =
       2 ^ (64 * i) * ((L.getD i 0#64).toNat + (if (L.getD i 0#64).toNat < b then 1 else 0) * 2 ^ 64) := by
@@ -183,17 +183,17 @@ theorem inv_step {L done : List (BitVec 64)} {i b : Nat} (hi : i < L.length) (hd
     rw [Nat.mul_left_comm]
   rw [e3] at e2
   have e4 : b * 2 ^ (64 * i) = 2 ^ (64 * i) * b := Nat.mul_comm _ _
-  omega
+  lia
 
 /-- A zero top word adds nothing. -/
 theorem limbVal_dropTop {ws : List (BitVec 64)} {k : Nat} (hk : ws.length = k + 1) (h0 : ws.getD k 0#64 = 0#64) :
     limbVal (ws.take k) = limbVal ws := by
-  have hlt : k < ws.length := by omega
+  have hlt : k < ws.length := by lia
   conv => rhs; rw [← List.take_append_drop k ws]
   rw [limbVal_append, List.drop_eq_getElem_cons hlt]
   have : ws[k] = 0#64 := by
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlt] at h0; exact h0
-  rw [this, List.drop_eq_nil_of_le (by omega)]
+  rw [this, List.drop_eq_nil_of_le (by lia)]
   simp [limbVal]
 
 /-- One word: its value. -/
@@ -219,15 +219,15 @@ theorem big_facts {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) (hp 
     h + 10 + 2 * limbs v ≤ img.us.length := by
   have hn := ConLecheX86.Link.node?_of_viewE hv
   obtain ⟨h1, -⟩ := hp.bigLink2 h v hn hbig
-  have hgv : genVar (.e (.natLit v)) = true := by simp only [genVar, decide_eq_true_eq]; omega
+  have hgv : genVar (.e (.natLit v)) = true := by simp only [genVar, decide_eq_true_eq]; lia
   have hk := hp.key2 h _ hn hgv
   refine ⟨h1, ?_, ?_, ?_⟩
   · have := hk 0 (by simp [genKeyWords])
     simpa [genOff, genKeyWords] using this
   · intro j hj
-    have := hk (j + 1) (by simp only [genKeyWords, List.length_cons, gen_limbList_length]; omega)
+    have := hk (j + 1) (by simp only [genKeyWords, List.length_cons, gen_limbList_length]; lia)
     simp only [genOff, genKeyWords] at this
-    rw [show h + 2 * (3 + 1 + (j + 1)) = h + 10 + 2 * j by omega] at this
+    rw [show h + 2 * (3 + 1 + (j + 1)) = h + 10 + 2 * j by lia] at this
     rw [this]
     simp [List.getD_eq_getElem?_getD]
   · have hn' := hn
@@ -243,13 +243,13 @@ theorem big_facts {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) (hp 
     have := hok.wf2.top_le
     have := hok.wf2.cap_le
     rw [hok.arena.len]
-    omega
+    lia
 
 /-- A big literal's node lies below the top. -/
 theorem big_span {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h v : Nat} (hv : st.viewE? h = some (.natLit v)) (hbig : 2 ^ 64 ≤ v) :
     h + 10 + 2 * limbs v ≤ st.top := by
   have hn := ConLecheX86.Link.node?_of_viewE hv
-  have hgv : genVar (.e (.natLit v)) = true := by simp only [genVar, decide_eq_true_eq]; omega
+  have hgv : genVar (.e (.natLit v)) = true := by simp only [genVar, decide_eq_true_eq]; lia
   have hn' := hn
   simp only [Store.node?, Option.map_eq_some_iff] at hn'
   obtain ⟨ent, he, hnode⟩ := hn'
@@ -260,7 +260,7 @@ theorem big_span {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h v 
   rw [hnode, ConLecheX86.Prove.Store.units_big rfl] at hs2
   rw [hnode] at hsp
   simp only [genOff, genKeyWords, List.length_cons, gen_limbList_length] at hsp
-  omega
+  lia
 
 theorem small_word1 {st : Store} {us : List (BitVec 32)} (hp : PayloadOK2 st us) {h v : Nat}
     (hv : st.viewE? h = some (.natLit v)) (hs : v < 2 ^ 64) : u64At us (h + 2) = BitVec.ofNat 64 v :=
@@ -281,7 +281,7 @@ theorem bit11 (w : BitVec 64) : (BitVec.setWidth 32 w &&& 2048#32 = 0#32) ↔ fl
     simp only [Nat.testBit_and, Nat.testBit_two_pow_self, Bool.and_true, BitVec.toNat_ofNat] at h3
     rw [hb] at h3
     simp at h3
-    omega
+    lia
   · intro h
     apply BitVec.eq_of_toNat_eq
     rw [key]
@@ -289,14 +289,14 @@ theorem bit11 (w : BitVec 64) : (BitVec.setWidth 32 w &&& 2048#32 = 0#32) ↔ fl
     intro i
     simp only [Nat.testBit_and, Nat.testBit_two_pow, BitVec.toNat_ofNat, Nat.zero_mod, Nat.zero_testBit]
     by_cases hi : 11 = i
-    · subst hi; rw [hb]; simp; omega
+    · subst hi; rw [hb]; simp; lia
     · simp [hi]
 
 theorem bit11_ne (w : BitVec 64) (h : (BitVec.setWidth 32 w &&& 2048#32 == 0#32) = false) : fld w 11 1 = 1 := by
   have : ¬ (BitVec.setWidth 32 w &&& 2048#32 = 0#32) := by simpa using h
   rw [bit11] at this
   unfold ConLecheX86.Prove.Store.fld at this ⊢
-  omega
+  lia
 
 /-- `andq $-16`: the multiple of 16 at or below. -/
 theorem mask16 (a : BitVec 64) : (a &&& 18446744073709551600#64).toNat = 16 * (a.toNat / 16) := by
@@ -308,8 +308,8 @@ theorem mask16 (a : BitVec 64) : (a &&& 18446744073709551600#64).toNat = 16 * (a
   have h2 : (a.toNat &&& 18446744073709551600) / 2 ^ 4 = a.toNat / 16 := by
     rw [Nat.and_div_two_pow, show (18446744073709551600 : Nat) / 2 ^ 4 = 2 ^ 60 - 1 from rfl,
       Nat.and_two_pow_sub_one_eq_mod]
-    have := a.isLt; omega
-  omega
+    have := a.isLt; lia
+  lia
 
 /-- An exit to a cut whose ghost is found in the memory. -/
 theorem exit_cut_ex [XHost] {ι β : Type} {C : Cuts ι} {post : MachineState → Prop} {n : Nat} (j : β → ι) {l : String}
@@ -357,11 +357,11 @@ theorem split_buf {lo r : BitVec 64} {k c : Nat} (hc : 8 * k ≤ c) (hlo : lo.to
         memRegion (r - BitVec.ofNat 64 c + BitVec.ofNat 64 (8 * k)) (c - 8 * k) := by
   have hr := r.isLt
   have e : (r - BitVec.ofNat 64 c).toNat = r.toNat - c := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [memRegion_split_below (n := c) hlo, e]
-  have hsp := memRegion_split (r - BitVec.ofNat 64 c) (8 * k) (c - 8 * k) (by omega)
-  rw [show 8 * k + (c - 8 * k) = c by omega] at hsp
-  rw [hsp, memRegion_cells _ k (by omega)]
+  have hsp := memRegion_split (r - BitVec.ofNat 64 c) (8 * k) (c - 8 * k) (by lia)
+  rw [show 8 * k + (c - 8 * k) = c by lia] at hsp
+  rw [hsp, memRegion_cells _ k (by lia)]
   refine Entails.trans (sepConj_mono_left (sepConj_mono_left (cells_words k _))) ?_
   rw [sepExists_sepConj_left, sepExists_sepConj_left]
   refine Entails.sepExists_elim (fun b => Entails.sepExists_right b ?_)
@@ -373,13 +373,13 @@ theorem merge_buf {lo r : BitVec 64} {k c : Nat} (buf : List (BitVec 64)) (hk : 
     memRegion lo (r.toNat - lo.toNat) ∗ (r ↦₆₄* buf) ∗ memRegion (r + BitVec.ofNat 64 (8 * k)) (c - 8 * k) ⊢
       memRegion lo ((r + BitVec.ofNat 64 c).toNat - lo.toNat) := by
   have e : (r + BitVec.ofNat 64 c).toNat = r.toNat + c := by
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  rw [memRegion_split_below (r := r + BitVec.ofNat 64 c) (n := c) (by omega), e, BitVec.add_sub_cancel,
-    show r.toNat + c - c = r.toNat by omega]
-  have hsp := memRegion_split r (8 * k) (c - 8 * k) (by omega)
-  rw [show 8 * k + (c - 8 * k) = c by omega] at hsp
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  rw [memRegion_split_below (r := r + BitVec.ofNat 64 c) (n := c) (by lia), e, BitVec.add_sub_cancel,
+    show r.toNat + c - c = r.toNat by lia]
+  have hsp := memRegion_split r (8 * k) (c - 8 * k) (by lia)
+  rw [show 8 * k + (c - 8 * k) = c by lia] at hsp
   rw [hsp]
-  have hw := words_region buf r (by omega)
+  have hw := words_region buf r (by lia)
   rw [hk] at hw
   refine Entails.trans (sepConj_mono_right (sepConj_mono_left hw)) ?_
   exact Entails.of_eq (by ac_rfl)
@@ -415,20 +415,20 @@ theorem addr_top (a j : BitVec 64) (hj : 1 ≤ j.toNat) :
   apply BitVec.eq_of_toNat_eq
   have := j.isLt
   simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem addr_top_succ (a j : BitVec 64) (hj : 1 ≤ j.toNat) :
     a + BitVec.ofNat 64 (j.toNat - 1) * 8#64 + 8#64 = a + j * 8#64 := by
   apply BitVec.eq_of_toNat_eq
   have := j.isLt
   simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem words_split_top (a j : BitVec 64) (ws : List (BitVec 64)) (hj : 1 ≤ j.toNat) (hjl : j.toNat ≤ ws.length) :
     (a ↦₆₄* ws) =
       (a ↦₆₄* ws.take (j.toNat - 1)) ∗ ((a + j * 8#64 - 8#64) ↦₆₄ ws.getD (j.toNat - 1) 0#64) ∗
         ((a + j * 8#64) ↦₆₄* ws.drop j.toNat) := by
-  have h := ConLecheX86.WordArrays.words_split a ws (j.toNat - 1) (by omega)
+  have h := ConLecheX86.WordArrays.words_split a ws (j.toNat - 1) (by lia)
   rw [addr_top_succ a j hj, addr_top a j hj, Nat.sub_add_cancel hj] at h
   exact h
 

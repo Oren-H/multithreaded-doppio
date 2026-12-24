@@ -277,7 +277,7 @@ theorem rw_miss {k : Nat} (hk : XInfixAt code_swk k) (x : Args) (d0 : Nat) (R : 
     have hcnt : (BitVec.ofNat 64 (x.img.tapp.limit - x.img.tapp.count)).ult 1#64 = false := by
       assumption
     have hl := hok.tapp.limit_lt
-    have hlim : x.img.tapp.count < x.img.tapp.limit := room_pos hcnt (by omega)
+    have hlim : x.img.tapp.count < x.img.tapp.limit := room_pos hcnt (by lia)
     have hroom : (BitVec.ofNat 64 (x.img.limit - 3)).ult (BitVec.ofNat 64 x.img.top) = false := by
       assumption
     have hlimw : x.img.limit = x.img.us.length := hok.limit.trans hok.arena.len.symm
@@ -288,21 +288,21 @@ theorem rw_miss {k : Nat} (hk : XInfixAt code_swk k) (x : Args) (d0 : Nat) (R : 
       have ht := hok.top
       have hli := hok.limit
       simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at hroom
-      omega
+      lia
     have htopN : (BitVec.ofNat 64 x.img.top).toNat = x.img.top := by
-      rw [BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_ofNat]; lia
     have hTW : WrOK (s.regs.r15.toBitVec + BitVec.ofNat 64 x.img.top * 4#64) (4 * (x.img.us.length - x.img.top)) := by
       first
-        | exact hwP.2.unit (by rw [BitVec.toNat_ofNat]; omega) hok.floor (by omega) hws
-        | (rw [hsaved.2.2.2.2.2]; exact hwP.2.unit (by rw [BitVec.toNat_ofNat]; omega) hok.floor (by omega) hws)
+        | exact hwP.2.unit (by rw [BitVec.toNat_ofNat]; lia) hok.floor (by lia) hws
+        | (rw [hsaved.2.2.2.2.2]; exact hwP.2.unit (by rw [BitVec.toNat_ofNat]; lia) hok.floor (by lia) hws)
     refine HotRun.wpS_hotPut (us := x.img.us) (vs := x.img.tapp.slots) (F := ?FF) (by xent) (by show WrOK (s.regs.r15.toBitVec + BitVec.ofNat 64 x.img.top * 4#64) (4 * (x.img.us.length - (BitVec.ofNat 64 x.img.top).toNat)); rw [htopN]; exact hTW) (by rw [hlen]; exact hwT)
       hwS hws (by show (BitVec.ofNat 64 x.img.top).toNat + 3 ≤ _; rw [htopN]; exact htop3)
       (by show s.regs.rdx.toBitVec.toNat < _; rw [hlen, hidx]; exact hwl) ?_
     intro st
     xrun hk
     xend
-    rw [hr9, pack_loU, pack_hiU hf32, hF', hA', htopN, hdr3_fold, hidx, sw32_ofNat (by omega),
-      ofNat_add_ofNat, hr8, hsp, hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, room_sub1 hlim (by omega)] at hm
+    rw [hr9, pack_loU, pack_hiU hf32, hF', hA', htopN, hdr3_fold, hidx, sw32_ofNat (by lia),
+      ofNat_add_ofNat, hr8, hsp, hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, room_sub1 hlim (by lia)] at hm
     have hmiss := ConLecheX86.Prove.Store.HotOKs.miss_app2 hok.wf hok.arena hok.tapp hf32 ha32 hnb hz (fun e he => (hprev e he).2)
     have hroom' : x.st.top + 3 ≤ x.st.cap := by
       rw [← hok.top, ← hok.arena.len]; exact htop3
@@ -336,7 +336,7 @@ theorem r_probe {k ks kf : Nat} (hk : XInfixAt code k) (hks : XInfixAt code_swk 
     (cuts x R ra t).Region (mkAppRC.Outcome 0 x R ra t) .probe := by
   xenter hk
   obtain ⟨hp, hdi, hsi, hdx, hac⟩ := hpre
-  have hM : 0 < 2 ^ 64 + 1 := by omega
+  have hM : 0 < 2 ^ 64 + 1 := by lia
   xstep 1
   refine wpS_conseq (M' := lookMem x R ra _) (fun m hm => by simpa only [lookMem, memRegion_zero, SepProp.emp_sepConj] using hm) ?_
   refine look_wpS hk x R ra t hok hfd had 0 hM ⟨hp, hdi, hsi, hdx, hac⟩ (fun e he => absurd he (Nat.not_lt_zero e)) fun s1 h1 b1 => ?_
@@ -379,7 +379,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
     have hcnt : (BitVec.ofNat 64 (x.img.tapp.limit - x.img.tapp.count)).ult 1#64 = false := by
       assumption
     have hl := hok.tapp.limit_lt
-    have hlim : x.img.tapp.count < x.img.tapp.limit := room_pos hcnt (by omega)
+    have hlim : x.img.tapp.count < x.img.tapp.limit := room_pos hcnt (by lia)
     have hroom : (BitVec.ofNat 64 (x.img.limit - 3)).ult (BitVec.ofNat 64 x.img.top) = false := by
       assumption
     have hlimw : x.img.limit = x.img.us.length := hok.limit.trans hok.arena.len.symm
@@ -390,21 +390,21 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
       have ht := hok.top
       have hli := hok.limit
       simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at hroom
-      omega
+      lia
     have htopN : (BitVec.ofNat 64 x.img.top).toNat = x.img.top := by
-      rw [BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_ofNat]; lia
     have hTW : WrOK (s.regs.r15.toBitVec + BitVec.ofNat 64 x.img.top * 4#64) (4 * (x.img.us.length - x.img.top)) := by
       first
-        | exact hwP.2.unit (by rw [BitVec.toNat_ofNat]; omega) hok.floor (by omega) hws
-        | (rw [hsaved.2.2.2.2.2]; exact hwP.2.unit (by rw [BitVec.toNat_ofNat]; omega) hok.floor (by omega) hws)
+        | exact hwP.2.unit (by rw [BitVec.toNat_ofNat]; lia) hok.floor (by lia) hws
+        | (rw [hsaved.2.2.2.2.2]; exact hwP.2.unit (by rw [BitVec.toNat_ofNat]; lia) hok.floor (by lia) hws)
     refine HotRun.wpS_hotPut (us := x.img.us) (vs := x.img.tapp.slots) (F := ?FF) (by xent) (by show WrOK (s.regs.r15.toBitVec + BitVec.ofNat 64 x.img.top * 4#64) (4 * (x.img.us.length - (BitVec.ofNat 64 x.img.top).toNat)); rw [htopN]; exact hTW) (by rw [hlen]; exact hwT)
       hwS hws (by show (BitVec.ofNat 64 x.img.top).toNat + 3 ≤ _; rw [htopN]; exact htop3)
       (by show s.regs.rdx.toBitVec.toNat < _; rw [hlen, hidx]; exact hwl) ?_
     intro st
     xrun hk
     xend
-    rw [hr9, pack_loU, pack_hiU hf32, hdi, hA', htopN, hdr3_fold, hidx, sw32_ofNat (by omega),
-      ofNat_add_ofNat, hr8, hsp, hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, room_sub1 hlim (by omega)] at hm
+    rw [hr9, pack_loU, pack_hiU hf32, hdi, hA', htopN, hdr3_fold, hidx, sw32_ofNat (by lia),
+      ofNat_add_ofNat, hr8, hsp, hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, room_sub1 hlim (by lia)] at hm
     have hmiss := ConLecheX86.Prove.Store.HotOKs.miss_app2 hok.wf hok.arena hok.tapp hf32 ha32 hnb hz (fun e he => (hprev e he).2)
     have hroom' : x.st.top + 3 ≤ x.st.cap := by
       rw [← hok.top, ← hok.arena.len]; exact htop3
@@ -427,7 +427,7 @@ theorem mkApp_meets_room {k ks kn kf : Nat} (hk : XInfixAt code k) (hks : XInfix
     (hkf : XInfixAt code_far kf) :
     mkAppRC.Meets 0 (Kraken.Labels.label! "st_mk_app") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   obtain ⟨hok, hfd, had, hdi, hsi⟩ := hargs
   exact (cuts x R ra t).runs_label
@@ -451,7 +451,7 @@ theorem new_meets_code {k ks kn kf : Nat} (hk : XInfixAt code k) (hks : XInfixAt
     (hkf : XInfixAt code_far kf) :
     mkAppNewC2.Meets 0 (Kraken.Labels.label! "st_mk_app_new") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   obtain ⟨hok, hfd, had, hr9, htop⟩ := hargs
   refine Runs.mono ((cuts x R ra t).runs_label
@@ -468,7 +468,7 @@ composition of its regions. -/
 theorem swk_meets_code {k kf : Nat} (hk : XInfixAt code_swk k) (hkf : XInfixAt code_far kf) :
     mkAppSwkC2.Meets 0 (Kraken.Labels.label! "st_mk_app_swk") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   have hok : StoreImgOK2 x.st x.img := hargs.1
   have hfd : (x.st.decodeE x.f).isSome := hargs.2.1

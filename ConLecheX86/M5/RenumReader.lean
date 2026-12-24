@@ -266,7 +266,7 @@ theorem Reached.at_self {b : ByteArray} {k : Nat} {j : USize} {m : RenMap} (h : 
     renTo b j (b.size + 1) 0 .start = some m := by
   have h1 : k ≤ b.size := Nat.le_of_lt (Nat.lt_of_le_of_lt h.1 (usizeInBounds b j hj))
   have h2 := h.2 j (USize.le_refl j) (b.size - k + 1)
-  rw [show b.size - k + 1 + k = b.size + 1 by omega] at h2
+  rw [show b.size - k + 1 + k = b.size + 1 by lia] at h2
   rw [h2]
   unfold renTo
   rw [ite_eq_left rfl]
@@ -282,11 +282,11 @@ theorem rdRen_at {b : ByteArray} {k : Nat} {j : USize} {m : RenMap} (h : Reached
 theorem Reached.next {b : ByteArray} {k : Nat} {j j' : USize} {m m' : RenMap} {r r' : LineRec} (h : Reached b k j m)
     (hr : rdLine b j = some (r, j')) (hm : renLine m r = some (r', m')) (hjj : j < j') : Reached b (k + 1) j' m' := by
   have hlt := USize.lt_iff_toNat_lt.mp hjj
-  refine ⟨by have := h.1; omega, fun i hi F => ?_⟩
+  refine ⟨by have := h.1; lia, fun i hi F => ?_⟩
   have hle := USize.le_iff_toNat_le.mp hi
-  have hne : j ≠ i := fun e => by subst e; omega
-  have h1 := h.2 i (USize.le_iff_toNat_le.mpr (by omega)) (F + 1)
-  rw [show F + (k + 1) = F + 1 + k by omega, h1]
+  have hne : j ≠ i := fun e => by subst e; lia
+  have h1 := h.2 i (USize.le_iff_toNat_le.mpr (by lia)) (F + 1)
+  rw [show F + (k + 1) = F + 1 + k by lia, h1]
   conv => lhs; unfold renTo
   rw [ite_eq_right hne, hr]
   dsimp only

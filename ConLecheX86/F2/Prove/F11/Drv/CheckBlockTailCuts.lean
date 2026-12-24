@@ -167,7 +167,7 @@ def GenFacts (w : PW) (a : IArgs T TailA) : Prop := Dgen.GenIn (genY T w a false
 /-- A span inside the readable span `[r1, r2)` is readable. -/
 theorem InSpan.rdOK {r1 r2 a : BitVec 64} {n : Nat} (hs : InSpan r1 r2 a n) (h : RdOK r1 (r2.toNat - r1.toNat)) :
     RdOK a n :=
-  h.within (by obtain ⟨h1, h2⟩ := hs; have := a.isLt; have := r1.isLt; rw [BitVec.toNat_sub]; omega)
+  h.within (by obtain ⟨h1, h2⟩ := hs; have := a.isLt; have := r1.isLt; rw [BitVec.toNat_sub]; lia)
 
 /-- BLOCK's fill within its words and BLOCK inside the address space. -/
 def BlkOK (b : Blk) : Prop := b.top ≤ b.bw.length ∧ b.bb.toNat + 8 * b.bw.length < 2 ^ 64
@@ -218,7 +218,7 @@ theorem tail_inRO_rd {R : RO} {a : BitVec 64} {rec : List (BitVec 64)} (hR : ROA
   | cons c R ih =>
     obtain ⟨c', hc', o, rfl, hl, hr⟩ := h
     rcases List.mem_cons.mp hc' with rfl | hc'
-    · exact hR.1.sub _ _ (by omega)
+    · exact hR.1.sub _ _ (by lia)
     · exact ih hR.2 ⟨c', hc', o, rfl, hl, hr⟩
 
 def Unpacks (PR : ConLecheX86.Prove.Env.EnvImg → Store → PassViewB) : Prop :=

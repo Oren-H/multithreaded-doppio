@@ -25,9 +25,9 @@ theorem setHalves_cons_self (ws : List (BitVec 64)) (j : Nat) (vs : List (BitVec
   unfold setHalves
   have hl := length_halves ws
   have ht : (halves ws).take (j + 1) = (halves ws).take j ++ [(halves ws).getD j 0] := by
-    rw [List.take_succ, List.getElem?_eq_getElem (by omega), List.getD_eq_getElem?_getD,
-      List.getElem?_eq_getElem (by omega), Option.getD_some, Option.toList_some]
-  rw [ht, List.length_cons, show j + (vs.length + 1) = j + 1 + vs.length by omega]
+    rw [List.take_succ, List.getElem?_eq_getElem (by lia), List.getD_eq_getElem?_getD,
+      List.getElem?_eq_getElem (by lia), Option.getD_some, Option.toList_some]
+  rw [ht, List.length_cons, show j + (vs.length + 1) = j + 1 + vs.length by lia]
   simp only [List.append_assoc, List.cons_append, List.nil_append]
 
 theorem envImg_setHalves_cons_self (e : EnvImg) (j : Nat) (vs : List (BitVec 32)) (hj : j < 2 * e.ews.length) :
@@ -52,7 +52,7 @@ theorem listHs_length (ws : List (BitVec 64)) (off : Nat) (hj : 2 * off + 1 + u3
     (TopInd.listHs ws off).length = u32At ws off 0 := by
   have hl := length_halves ws
   simp only [TopInd.listHs, List.extract_eq_take_drop, List.length_take, List.length_drop]
-  omega
+  lia
 
 theorem count_half (ws : List (BitVec 64)) (off : Nat) :
     BitVec.ofNat 32 (u32At ws off 0) = (halves ws).getD (2 * off) 0 := by
@@ -62,7 +62,7 @@ theorem count_half (ws : List (BitVec 64)) (off : Nat) :
 
 theorem fld_lo8 (a b : BitVec 32) : ConLecheX86.Prove.Store.fld (b ++ a) 0 8 = a.toNat % 2 ^ 8 := by
   unfold ConLecheX86.Prove.Store.fld; rw [append_toNat]; have := a.isLt
-  simp only [Nat.pow_zero, Nat.div_one]; omega
+  simp only [Nat.pow_zero, Nat.div_one]; lia
 
 /-- The kind byte, as `movzbl 0(%rbx)` reads it: the low byte of half `2 o`. -/
 theorem kind_half (ws : List (BitVec 64)) (o : Nat) :
@@ -78,20 +78,20 @@ theorem listHs_map {ws : List (BitVec 64)} {lim p : Nat} {hs : List Nat} (hl : L
     (hlim : lim ≤ ws.length) : (TopInd.listHs ws p).map (·.toNat) = hs := by
   obtain ⟨h1, h2, h3⟩ := hl
   have hL := length_halves ws
-  have hj : 2 * p + 1 + hs.length ≤ 2 * ws.length := by unfold listWords at h1; omega
+  have hj : 2 * p + 1 + hs.length ≤ 2 * ws.length := by unfold listWords at h1; lia
   have hn := listHs_length ws p (by rw [h2]; exact hj)
   apply List.ext_getElem
   · rw [List.length_map, hn, h2]
   · intro i h1' h2'
     rw [List.getElem_map, ← h3 i h2', u32At_halves]
     simp only [TopInd.listHs, List.extract_eq_take_drop, List.getElem_take, List.getElem_drop]
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some]
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia), Option.getD_some]
     congr 2
-    omega
+    lia
 
 theorem type_hdr (ws : List (BitVec 64)) (o : Nat) (h' : BitVec 32) (hj : loJ o 2 + 1 ≤ 2 * ws.length)
     (q : Nat) (hq : q < o + 2) : (setHalves ws (loJ o 2) [h']).getD q 0 = ws.getD q 0 := by
   refine getD_setHalves_out _ _ _ (by simpa using hj) q ?_
-  unfold loJ; simp only [List.length_cons, List.length_nil]; omega
+  unfold loJ; simp only [List.length_cons, List.length_nil]; lia
 
 end ConLecheX86.Prove.Cap16.TopCrec

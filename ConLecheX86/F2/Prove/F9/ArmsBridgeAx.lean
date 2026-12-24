@@ -149,13 +149,13 @@ theorem find_of_rep {st : Store} {E : EnvT} {wk : Wk} {img e} (hwf : st.WF)
     rw [List.find?_eq_none]
     intro x hx hp
     obtain ⟨k, c, -, -, hk⟩ := key x (List.mem_reverse.mp hx) (by simpa using hp)
-    omega
+    lia
   ·
-    obtain ⟨v, hv⟩ := hR.decl_name n (by omega)
+    obtain ⟨v, hv⟩ := hR.decl_name n (by lia)
     have hoff := (hR.word n v hv).2 i hdn
     obtain ⟨hlt, -⟩ := List.getElem?_eq_some_iff.mp hoff
     have hol : e.off.length = E.consts.size := hR.off_len
-    have hi : i < E.consts.size := by omega
+    have hi : i < E.consts.size := by lia
     obtain ⟨c, hc⟩ : ∃ c, E.consts[i]? = some c := ⟨E.consts[i], by simp [hi]⟩
     have hfH : E.findH st n = some c := by simp [EnvT.findH, hdn, hc]
     obtain ⟨ci, hcim, hci⟩ := (mapM_mem hcs).2 c (List.mem_iff_getElem?.mpr ⟨i, by simpa using hc⟩)
@@ -174,7 +174,7 @@ theorem find_of_rep {st : Store} {E : EnvT} {wk : Wk} {img e} (hwf : st.WF)
       have hy := List.mem_of_find?_eq_some hf
       have hpy : y.name = N := by simpa using List.find?_some hf
       obtain ⟨k, c', hk, hcy, hkn⟩ := key y (List.mem_reverse.mp hy) hpy
-      have hki : k = i := by omega
+      have hki : k = i := by lia
       subst hki
       rw [hc] at hk
       cases hk

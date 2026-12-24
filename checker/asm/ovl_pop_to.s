@@ -21,8 +21,10 @@ ovl_pop_to__loop:
     jne ovl_pop_to__loop
     movq %r9, 536(%r14)
     addl $1, 528(%r14)
-    addl $1, 3860(%r14)
-    movl $0, 3856(%r14)
+    movl %r9d, 3888(%r14)
+    jmp ovl_pop_end
+    movl $0, %eax
+    xorl %eax, %eax
 ovl_pop_to__end:
     testq %r9, %r9
     jne ovl_pop_to__ret

@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Kept.TypePutJProbe
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 
 open Kraken.X64
 
@@ -10,6 +10,6 @@ open ConLecheX86.F2.Prove.Kept.TypeBit
 
 namespace ConLecheX86.F2.Prove.Kept.TypePutJ
 
-theorem code_eq_text : code = ConLecheX86.Text.Version26.fn.kr_type_put := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version29.fn.kr_type_put := by rfl
 
 end ConLecheX86.F2.Prove.Kept.TypePutJ

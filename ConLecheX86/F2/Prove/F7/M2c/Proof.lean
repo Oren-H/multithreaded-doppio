@@ -85,7 +85,7 @@ theorem mkAppNK_of_stated {dm : Nat} (h32 : 32 ≤ dm)
     (hman : (ConLecheX86.F2.Prove.F5.MkAppN.mkAppNC (ConLecheX86.F2.Prove.F7.KView.withEnv W).T).Meets dm (Kraken.Labels.label! "mk_app_n")) :
     (ConLecheX86.F2.Prove.F7.WhnfCore.mkAppNK W dm).Meets 0 (Kraken.Labels.label! "mk_app_n") := by
   show (ConLecheX86.F2.Prove.F5.MkAppNK.mkAppNKV VW dm).Meets 0 _
-  exact ConLecheX86.F2.Prove.F5.MkAppNK.mkAppNKV_of_meets (dg := dm - 32) (by omega)
+  exact ConLecheX86.F2.Prove.F5.MkAppNK.mkAppNKV_of_meets (dg := dm - 32) (by lia)
     (by rw [Nat.sub_add_cancel h32]; exact hman)
 
 /-- **The regions joined**: every cut's region holds, so `major_to_ctor` meets `majorToCtorC` (the entry's
@@ -94,7 +94,7 @@ theorem meets_of_regions (n : Nat)
     (hR : ∀ y R ra t (i : Cut VW), (cuts W K n y R ra t).Region ((majorToCtorC W K n).Outcome 0 y R ra t) i) :
     (majorToCtorC W K n).Meets 0 (Kraken.Labels.label! "major_to_ctor") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts W K n x R ra t).runs_label (hR x R ra t)
     .entry rfl ⟨rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
@@ -110,6 +110,7 @@ theorem major_to_ctor_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F
     (hlg : (ConLecheX86.F2.Prove.F7.IotaB.leafGuardK VW nl).Meets 0 (Kraken.Labels.label! "leaf_guard"))
     (hpi : (armC VW K ConLecheX86.F2.Prove.F7.StuckIrrel.proofIrrelA n).Meets 0 (Kraken.Labels.label! "proof_irrel"))
     (hinf : (inferC VW K n).Meets 0 (Kraken.Labels.label! "infer"))
+    (hinfA : (asksInferC VW K n).Meets 0 (Kraken.Labels.label! "asks_infer"))
     (hwhnf : (whnfC VW K n).Meets 0 (Kraken.Labels.label! "whnf"))
     (hdeq : (defeqC VW K n).Meets 0 (Kraken.Labels.label! "defeq"))
     (hsl : ConLecheX86.F2.Prove.F5.Spine.spineLenC2.Meets 0 (Kraken.Labels.label! "spine_len"))
@@ -126,8 +127,8 @@ theorem major_to_ctor_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F
     | .entry => RegionA.r_entry W K hk n nc hnc hcv hf hft y R ra t
     | .lps σ x φ g tbl oj oT j => RegionLps.r_lps W K hk n y R ra t σ x φ g tbl oj oT j
     | .tmaj σ x φ g mode tb? =>
-      if hm : mode = 1 then RegionB.r_tmaj_m1 W K hk n hinf hwhnf hsl y R ra t σ x φ g mode tb? hm
-      else RegionB.r_tmaj_m0 W K hk n hinf hwhnf hsl y R ra t σ x φ g mode tb? hm
+      if hm : mode = 1 then RegionB.r_tmaj_m1 W K hk n hinfA hwhnf hsl y R ra t σ x φ g mode tb? hm
+      else RegionB.r_tmaj_m0 W K hk n hinfA hwhnf hsl y R ra t σ x φ g mode tb? hm
     | .buf σ x φ g mode tb? g2 => RegionC.r_buf W K hk n hsf y R ra t σ x φ g mode tb? g2
     | .proj σ x φ g mode tb? g2 i ps =>
       RegionC.r_proj W K hk n np nk hnp hnk hmp hmc y R ra t σ x φ g mode tb? g2 i ps

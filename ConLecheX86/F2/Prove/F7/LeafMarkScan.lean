@@ -115,7 +115,7 @@ theorem r_scan {k : Nat} (hk : XInfixAt code k) (N : Nat) (x : GoArgs) (R : SepP
     · simp only [ArmMem, GoMem, hmT, BlkCells]
       rw [← hbp]
       xsep hm
-    · omega
+    · lia
   ·
     rename_i heq h1
     rw [hj', hbx32] at heq
@@ -128,7 +128,7 @@ theorem r_scan {k : Nat} (hk : XInfixAt code k) (N : Nat) (x : GoArgs) (R : SepP
     · simp only [ArmMem, GoMem, hmT, BlkCells]
       rw [← hbp]
       xsep hm
-    · omega
+    · lia
   ·
     rename_i heq h1
     rw [hj', hbx32] at heq
@@ -137,12 +137,12 @@ theorem r_scan {k : Nat} (hk : XInfixAt code k) (N : Nat) (x : GoArgs) (R : SepP
       rw [show s.regs.r8.toBitVec = 1#64 from BitVec.eq_of_toNat_eq (by rw [h8, h]; rfl)] at h1; simp at h1
     obtain ⟨g1, g2, g3⟩ := step1_hit (A := x.A) hbok1 hjc hF
     xcut (Cut3.type ty [x.e] (x.b.drop j))
-    · exact ⟨hregs _ rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩, hstatic, hr1, by show 0 < x.b.c - 1; omega, hty, hdt, hw3, hix6, hLf,
+    · exact ⟨hregs _ rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩, hstatic, hr1, by show 0 < x.b.c - 1; lia, hty, hdt, hw3, hix6, hLf,
         by rw [hmT]; exact g1, by rw [hmT]; exact g2, by rw [hmT]; exact g3⟩
     · simp only [ArmMem, GoMem, hmT, BlkCells, Blk.drop]
       rw [← hbp]
       simp only [hj', hl'] at hm
       xsep hm
-    · omega
+    · lia
 
 end ConLecheX86.F2.Prove.F7.IotaB.LeafMarkProof

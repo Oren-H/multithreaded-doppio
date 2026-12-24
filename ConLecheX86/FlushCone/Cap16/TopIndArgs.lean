@@ -28,7 +28,7 @@ theorem list_ok {ws : List (BitVec 64)} {lim p : Nat} {L : List Nat} (hL : ListA
       (∀ h ∈ listHs ws p, h.toNat ∈ L) ∧ (listHs ws p).length < 2 ^ 32 := by
   obtain ⟨h1, h2, h3⟩ := hL
   have hb : 2 * p + 1 + u32At ws p 0 ≤ 2 * ws.length := by
-    rw [h2]; unfold listWords at h1; omega
+    rw [h2]; unfold listWords at h1; lia
   have hlen := listHs_length ws p hb
   have hl := length_halves ws
   refine ⟨hb, fun hp => ?_, fun h hh => ?_, by rw [hlen]; exact u32At_lt _ _ _⟩
@@ -38,9 +38,9 @@ theorem list_ok {ws : List (BitVec 64)} {lim p : Nat} {L : List Nat} (hL : ListA
   · obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hh
     have hiL : i < L.length := by rw [← h2, ← hlen]; exact hi
     have e := h3 i hiL
-    rw [TopCrec.u32At_halves, show 2 * p + (i + 1) = 2 * p + 1 + i by omega, List.getD_eq_getElem?_getD,
-      List.getElem?_eq_getElem (by omega), Option.getD_some] at e
-    have e2 : (listHs ws p)[i] = (halves ws)[2 * p + 1 + i]'(by omega) := by
+    rw [TopCrec.u32At_halves, show 2 * p + (i + 1) = 2 * p + 1 + i by lia, List.getD_eq_getElem?_getD,
+      List.getElem?_eq_getElem (by lia), Option.getD_some] at e
+    have e2 : (listHs ws p)[i] = (halves ws)[2 * p + 1 + i]'(by lia) := by
       simp only [listHs, List.extract_eq_take_drop, List.getElem_take, List.getElem_drop]
     rw [e2, e]
     exact List.getElem_mem _
@@ -55,19 +55,19 @@ theorem word_keep_list {ws : List (BitVec 64)} {o p n : Nat} {vs : List (BitVec 
     (ht : InTile ws o p (listWords n)) (h0 : p = 0 → vs = []) (hj : 2 * p + 1 + vs.length ≤ 2 * ws.length) :
     (setHalves ws (2 * p + 1) vs).getD o 0 = ws.getD o 0 := by
   rcases ht with h | ⟨hp, _⟩ | ⟨hp, _⟩
-  · unfold listWords at h; omega
+  · unfold listWords at h; lia
   · have hv := h0 hp
     subst hv
     exact TopCrec.setHalves_nil_getD ws _ (by simpa using hj) o
-  · exact getD_setHalves_out ws _ vs hj o (by omega)
+  · exact getD_setHalves_out ws _ vs hj o (by lia)
 
 theorem word_keep_tab {ws : List (BitVec 64)} {o c nf : Nat} {vs : List (BitVec 32)}
     (ht : InTile ws o c (tableWords nf)) (hc : c ≠ 0) (hj : 2 * c + vs.length ≤ 2 * ws.length) :
     (setHalves ws (2 * c) vs).getD o 0 = ws.getD o 0 := by
   rcases ht with h | ⟨hp, _⟩ | ⟨hp, _⟩
-  · unfold tableWords at h; omega
+  · unfold tableWords at h; lia
   · exact absurd hp hc
-  · exact getD_setHalves_out ws _ vs hj o (by omega)
+  · exact getD_setHalves_out ws _ vs hj o (by lia)
 
 /-! ## The table's call -/
 

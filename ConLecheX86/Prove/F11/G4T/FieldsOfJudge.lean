@@ -62,14 +62,14 @@ theorem kind_cell_split (rt : BitVec 64) (i m : Nat) (hi : i < m) (hm : rt.toNat
     memRegion (rt + BitVec.ofNat 64 (8 * i)) (8 * (m - i)) =
       memRegion (rt + BitVec.ofNat 64 (8 * i)) 4 ∗ memRegion (rt + BitVec.ofNat 64 (8 * i) + 4#64) 4 ∗
         memRegion (rt + BitVec.ofNat 64 (8 * (i + 1))) (8 * (m - (i + 1))) := by
-  rw [split4' (a := rt + BitVec.ofNat 64 (8 * i)) (n := 8 * (m - i)) (by omega) (by omega),
-    split4' (a := rt + BitVec.ofNat 64 (8 * i) + 4#64) (n := 8 * (m - i) - 4) (by omega) (by omega)]
+  rw [split4' (a := rt + BitVec.ofNat 64 (8 * i)) (n := 8 * (m - i)) (by lia) (by lia),
+    split4' (a := rt + BitVec.ofNat 64 (8 * i) + 4#64) (n := 8 * (m - i) - 4) (by lia) (by lia)]
   have e : rt + BitVec.ofNat 64 (8 * i) + 4#64 + 4#64 = rt + BitVec.ofNat 64 (8 * (i + 1)) := by
     apply BitVec.eq_of_toNat_eq
     have := rt.isLt
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
-  rw [e, show 8 * (m - i) - 4 - 4 = 8 * (m - (i + 1)) by omega]
+    lia
+  rw [e, show 8 * (m - i) - 4 - 4 = 8 * (m - (i + 1)) by lia]
 
 /-- The KIND words after an ordinary field: the two zero halves at `rt + 8 |ks|`. -/
 theorem kinds_ord (rt : BitVec 64) (ks : List ClassField) :

@@ -31,17 +31,17 @@ theorem wpS_rdx {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineD
 omit [XHost] in
 theorem hi32_eq (w : BitVec 64) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (w >>> 32))).toNat = Store.fld w 32 32 := by
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, Store.fld]; omega
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, Store.fld]; lia
 
 omit [XHost] in
 theorem lo32_eq (w : BitVec 64) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (w >>> 0))).toNat = Store.fld w 0 32 := by
-  simp only [BitVec.ushiftRight_zero, BitVec.toNat_setWidth, Store.fld, Nat.pow_zero, Nat.div_one]; omega
+  simp only [BitVec.ushiftRight_zero, BitVec.toNat_setWidth, Store.fld, Nat.pow_zero, Nat.div_one]; lia
 
 omit [XHost] in
 theorem lo32w (w : BitVec 64) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 w)).toNat = Store.fld w 0 32 := by
-  simp only [BitVec.toNat_setWidth, Store.fld, Nat.pow_zero, Nat.div_one]; omega
+  simp only [BitVec.toNat_setWidth, Store.fld, Nat.pow_zero, Nat.div_one]; lia
 
 structure NG where
   c : CInfoH

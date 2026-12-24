@@ -60,12 +60,12 @@ theorem lnode_wpS {rest : Program} {Q : MachineData → Prop} {E : Int64 → Mac
     have h1 := hio.st.limit
     have h2 := hio.st.wf2.cap_le
     have h3 := hF.arena
-    omega
+    lia
   unfold c_lnext
   simp only [List.cons_append]
   xstep 1
   have hn : (s1.regs.r11.toBitVec + 3#64).toNat = q.img.top := by
-    rw [e1, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [e1, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   refine X86WP.wpS_conseq (M' := Satisfies (LoopMem dc x (LpWords t.regs.r14.toBitVec w v ∗ R) ra t
     (qSt (⟨newImg2 q.img (exAt q.ids f).toNat (exAt q.ids a).toNat w', q.vi, q.ids, q.wi⟩ : PImg V (withTab W)) c0 t0) g s1.regs.rsp.toBitVec)) ?_
     (ltail_wpS (nd := nd) (N := p.exprs.size) (q := q) (q' := ⟨newImg2 q.img (exAt q.ids f).toNat (exAt q.ids a).toNat w', q.vi, q.ids, q.wi⟩) (c0 := c0) (t0 := t0)

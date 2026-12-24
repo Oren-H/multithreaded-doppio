@@ -17,8 +17,8 @@ namespace ConLecheX86.F2.Prove.Head
 theorem NoteOK.slots {V : KView} {m : WMem V} {lo : Nat} {nt : BitVec 64} {A A' : Area} {st : Store} {k : V.Kept} (h : NoteOK m lo nt A st k)
     (hs : ∀ i, lo ≤ i → i < Area.nSlots → A'.h i = A.h i) : NoteOK m lo nt A' st k := fun e he hn => by
   obtain ⟨h0, n, As, h1, h2, h3, h4⟩ := h e he hn
-  have hh : ∀ j, j < n → A'.h (e - 1 - j) = A.h (e - 1 - j) := fun j hj => hs _ (by omega) (by omega)
-  have hb := hsBelow_congr (by omega) hh
+  have hh : ∀ j, j < n → A'.h (e - 1 - j) = A.h (e - 1 - j) := fun j hj => hs _ (by lia) (by lia)
+  have hb := hsBelow_congr (by lia) hh
   refine ⟨h0, n, As, h1, fun j hj => ?_, ?_, ?_⟩
   · rw [hh j hj]; exact h2 j hj
   · rw [hb]; exact h3
@@ -33,7 +33,7 @@ theorem Area.h_copyDown_wf {A : Area} (hw : A.Wf) {i j n : Nat} (hn : n ≤ i) (
   induction n with
   | zero => rfl
   | succ n ih =>
-    rw [Area.copyDown_snoc, Area.h_copy (Area.wf_copyDown hw _ _ _) (by omega) hk2 (by omega), ih (by omega)]
+    rw [Area.copyDown_snoc, Area.h_copy (Area.wf_copyDown hw _ _ _) (by lia) hk2 (by lia), ih (by lia)]
 
 section
 
@@ -81,7 +81,7 @@ theorem fr_go_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Mach
     u := fun _ => (hhw.u (by simp)).elim .inl (fun e => absurd e.1 (by simp))
     l := fun _ => by
       show BitVec.setWidth 32 (BitVec.setWidth 64 (BitVec.ofNat 32 (g'.s.A.r p 3))) = BitVec.ofNat 32 (g'.s.A.r p 3)
-      apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega }
+      apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia }
   simp only [Mem, HwC, frGW] at hm0
   xgoto hk hm0
   xrun hk stops ["wm_run__disp", "wm_run__ldisp"]
@@ -146,7 +146,7 @@ theorem fr_room {b : BitVec 64} (hb : b.toNat + 24880 < 2 ^ 64) {sb af sbf : Nat
     (slotAt b sb).ult (b + (BitVec.ofNat 64 (Area.off sbf) + 128#64 - BitVec.ofNat 64 (Area.off af))) = decide (sb < sbf - af) := by
   have h4 := slotAt_toNat hb h1
   simp only [BitVec.ult, BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat, h4, decide_eq_decide, Area.off]
-  omega
+  lia
 
 set_option maxHeartbeats 6400000 in
 /-- **`wm_run__fr_big`.** -/
@@ -199,7 +199,7 @@ theorem fr_big_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Mac
       rw [sw32 (Area.r_lt _ _ _), sw32 (Area.r_lt _ _ _), hr2, hr3] at heq
       have := congrArg BitVec.toNat heq
       simp only [BitVec.toNat_ofNat, Area.off] at this
-      omega
+      lia
     have hA0 : (frS g'.s (g'.s.A.p j)).A = g'.s.A := by simp only [frS, hfA, hfSB, h00, Nat.sub_self, Area.copyDown]
     refine ExitS_mono (fun m hm' => ?_) (fr_go_runs hk hkp hf h hm g' (g'.s.A.p j) _ (hw.next (s' := g'.s) (w' := g'.w)
       (field_go h0 h1 hbig (by rw [hfA, hfSB]; exact hr)) ⟨rfl, rfl, hw.df, rfl, rfl⟩) hlv hmd hfm1 (by rw [hA0]; exact hnt) (sw32 (Area.r_lt _ _ _)) ?_ ?_ hhw)
@@ -214,18 +214,18 @@ theorem fr_big_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Mac
       rw [hr2, hr3] at hne; simp at hne
     refine ExitS_mono (fun m hm' => ?_) (fr_l_runs hk (F := KCells (KView.withEnv W) y.S y.B g'.x ∗ KnotWords y.S y.lim g'.φ y.e ∗
         memRegion y.lo ((t.regs.rsp.toBitVec - 40#64).toNat - y.lo.toNat) ∗ HwC q.regs.rbp.toBitVec (frGW g'.s (g'.s.A.p j) g'.w) ∗ (WFrame ra t ∗ R))
-      hac hAw hsb hb3 (n := sbf - af) (by omega) (by omega) (q₀ := _) ?_ ?_ ?_ (sbf - af - 1) 0 _ (by omega) (SameC.refl _) ?_ ?_)
+      hac hAw hsb hb3 (n := sbf - af) (by lia) (by lia) (q₀ := _) ?_ ?_ ?_ (sbf - af - 1) 0 _ (by lia) (SameC.refl _) ?_ ?_)
     · simp only [HwC, frGW, Area.copyDown]; xsep hm'
     · rfl
     · show BitVec.setWidth 64 (BitVec.ofNat 32 (g'.s.A.r g'.s.mode 2)) = _
-      rw [sw32 (Area.r_lt _ _ _), hr2, show sbf - (sbf - af) = af by omega]
+      rw [sw32 (Area.r_lt _ _ _), hr2, show sbf - (sbf - af) = af by lia]
     · intro q' hs' h13'
       have hA1 : (frS g'.s (g'.s.A.p j)).A = g'.s.A.copyDown g'.s.sb sbf (sbf - af) := by simp only [frS, hfA, hfSB]
       refine ExitS_mono (fun m hm' => ?_) (fr_go_runs hk hkp hf h hm g' (g'.s.A.p j) _ (hw.next (s' := g'.s) (w' := g'.w)
         (field_go h0 h1 hbig (by rw [hfA, hfSB]; exact hr)) ⟨hs'.rbp, hs'.rsp, hs'.df.trans hw.df, hs'.r14, hs'.r15⟩) hlv hmd hfm1 ?_ ?_ ?_ ?_ hhw)
       · simp only [Mem, hA1]; xsep hm'
       · rw [hA1]
-        exact hnt.slots (fun i h2 h3 => Area.h_copyDown_wf hAw (by omega) (by simp only [Area.nSlots]; omega) h2 h3)
+        exact hnt.slots (fun i h2 h3 => Area.h_copyDown_wf hAw (by lia) (by simp only [Area.nSlots]; lia) h2 h3)
       · rw [hs'.rbx]; exact sw32 (Area.r_lt _ _ _)
       · rw [h13']; simp only [frS, hfA, hfSB]
       · rw [hs'.r12]; exact h12e

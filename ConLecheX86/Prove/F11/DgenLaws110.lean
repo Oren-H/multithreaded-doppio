@@ -57,7 +57,7 @@ theorem gl_inRO32_rd {R32 : RO32} {a : BitVec 64} {ws : List (BitVec 32)} (h : I
       · exact hR.1
       · exact ih hR.2 hc'
   intro j hj
-  have := hcR (4 * o + j) (by omega)
+  have := hcR (4 * o + j) (by lia)
   rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.add_mod_mod, Nat.mod_add_mod, Nat.add_assoc]
   exact this
 

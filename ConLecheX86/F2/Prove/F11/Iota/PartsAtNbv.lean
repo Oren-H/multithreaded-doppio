@@ -84,22 +84,22 @@ theorem r_nbv {k : Nat} (hk : XInfixAt code k) (nd n0 : Nat) (h0 : 112 + n0 ≤ 
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 104) % 2 ^ 64 := by
       rw [htsp, BitVec.toNat_add]; rfl
     have := s.regs.rsp.toBitVec.isLt
-    omega
+    lia
   have harea' : StackArea a.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := harea.below (n := 112) (by omega)
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 112 = s.regs.rsp.toBitVec - 8#64 by rw [htsp]; bv_omega] at this
-  have hal' : s.regs.rsp.toBitVec.toNat % 16 = 0 := by omega
+    have := harea.below (n := 112) (by lia)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 112 = s.regs.rsp.toBitVec - 8#64 by rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
+  have hal' : s.regs.rsp.toBitVec.toNat % 16 = 0 := by lia
   have hts : t.regs.rsp.toBitVec - 104#64 = s.regs.rsp.toBitVec := by
     rw [htsp]; exact BitVec.add_sub_cancel _ _
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 104) (by omega)
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 104) (by lia)
   rw [hts] at hsr hsw
-  have hrl : a.rt.toNat + 72 ≤ a.rl.toNat := by have := hroom.le2; omega
-  have hw48 := rec_wr hra hrbx hrl 48 (by omega)
-  have hw40 := rec_wr hra hrbx hrl 40 (by omega)
-  have hr48 := rec_rd hra hrbx hrl 48 (by omega)
-  have hn32 : min (aCnP T a) (aRP T a) < 2 ^ 32 := by omega
+  have hrl : a.rt.toNat + 72 ≤ a.rl.toNat := by have := hroom.le2; lia
+  have hw48 := rec_wr hra hrbx hrl 48 (by lia)
+  have hw40 := rec_wr hra hrbx hrl 40 (by lia)
+  have hr48 := rec_rd hra hrbx hrl 48 (by lia)
+  have hn32 : min (aCnP T a) (aRP T a) < 2 ^ 32 := by lia
   have hraxv : s.regs.rax.toBitVec = BitVec.ofNat 64 (min (aCnP T a) (aRP T a)) := by
-    apply BitVec.eq_of_toNat_eq; rw [hrax, BitVec.toNat_ofNat]; omega
+    apply BitVec.eq_of_toNat_eq; rw [hrax, BitVec.toNat_ofNat]; lia
   have hgrt := g.rt.isLt
   have hnn : ∀ lv pins, a.a.rl.fire ≠ .nested lv pins := by
     intro lv pins h; rw [h] at hnest; simp [isNested] at hnest
@@ -117,15 +117,15 @@ theorem r_nbv {k : Nat} (hk : XInfixAt code k) (nd n0 : Nat) (h0 : 112 + n0 ≤ 
   case hregs =>
     show (s.regs.rax.toBitVec * 4#64).toNat = 4 * min (aCnP T a) (aRP T a)
     rw [hraxv, BitVec.toNat_mul, BitVec.toNat_ofNat, show (4#64 : BitVec 64).toNat = 4 from rfl]
-    omega
+    lia
   case hrep => exact hrep
   case htop => exact Nat.le_trans hφ hφt
   case hlo => exact hlim
-  case hneed => show a.lo.toNat + n0 + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show a.lo.toNat + n0 + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hroom => exact hroom
   case hw => trivial
   case hacc => exact hka
-  case hracc => exact roomAcc_mono hra (show a.rt.toNat ≤ g.rt.toNat by omega) hroom.le2
+  case hracc => exact roomAcc_mono hra (show a.rt.toNat ≤ g.rt.toNat by lia) hroom.le2
   case hxacc => trivial
   case harea => exact harea'
   case hal => exact hal'
@@ -177,6 +177,6 @@ theorem r_nbv {k : Nat} (hk : XInfixAt code k) (nd n0 : Nat) (h0 : 112 + n0 ≤ 
       xsep hm
     · show 4 + (min (aCnP T a) (aRP T a) - ([] : List Handle).length) < 2 ^ 34 + 4
       simp only [List.length_nil]
-      omega
+      lia
 
 end ConLecheX86.F2.Prove.F11.Iota.PA

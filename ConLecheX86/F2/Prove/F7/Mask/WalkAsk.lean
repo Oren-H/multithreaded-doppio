@@ -21,15 +21,15 @@ variable [XHost] {V : KView} {np lv : Nat} {x : KArgs V WA} {t s : MachineData} 
 theorem frame_back {b : BitVec 64} {mm : DataMem} (hlo : x.lo.toNat ≤ b.toNat) (hb : b.toNat + 24 < 2 ^ 64) (hm : mm ⊨ MemF V x R ra t g b) :
     mm ⊨ memRegion (b + 24#64) 8 ∗ ((KCells V x.S x.B g.xi ∗ KnotWords x.S x.lim g.φ x.e ∗ (x.a.A ↦₆₄* g.ws) ∗
       memRegion x.lo ((b + 24#64).toNat - x.lo.toNat)) ∗ R) := by
-  have e : (b + 24#64).toNat = b.toNat + 24 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have e16 : (b + 16#64).toNat = b.toNat + 16 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have e8 : (b + 8#64).toNat = b.toNat + 8 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  rw [memRegion_split_below (n := 8) (by omega), show b + 24#64 - BitVec.ofNat 64 8 = b + 16#64 by bv_omega,
-    show (b + 24#64).toNat - 8 = (b + 16#64).toNat by omega,
-    memRegion_split_below (n := 8) (by omega), show b + 16#64 - BitVec.ofNat 64 8 = b + 8#64 by bv_omega,
-    show (b + 16#64).toNat - 8 = (b + 8#64).toNat by omega,
-    memRegion_split_below (n := 8) (by omega), show b + 8#64 - BitVec.ofNat 64 8 = b by bv_omega,
-    show (b + 8#64).toNat - 8 = b.toNat by omega]
+  have e : (b + 24#64).toNat = b.toNat + 24 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  have e16 : (b + 16#64).toNat = b.toNat + 16 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  have e8 : (b + 8#64).toNat = b.toNat + 8 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  rw [memRegion_split_below (n := 8) (by lia), show b + 24#64 - BitVec.ofNat 64 8 = b + 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show (b + 24#64).toNat - 8 = (b + 16#64).toNat by lia,
+    memRegion_split_below (n := 8) (by lia), show b + 16#64 - BitVec.ofNat 64 8 = b + 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show (b + 16#64).toNat - 8 = (b + 8#64).toNat by lia,
+    memRegion_split_below (n := 8) (by lia), show b + 8#64 - BitVec.ofNat 64 8 = b by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show (b + 8#64).toNat - 8 = b.toNat by lia]
   refine Satisfies.mono ?_ hm
   refine SepProp.entails_trans (sepConj_mono_left (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pointsTo64_memRegion _ _)
     (sepConj_mono (pointsTo64_memRegion _ _) (pointsTo64_memRegion _ _))))) ?_
@@ -74,7 +74,7 @@ theorem r_wait (g : St (KView.withEnv W)) (w : MW) : (cuts W np lv x R ra t).Reg
   xcut (.no { g with ws := g.ws.set 3 1#64 } { w with wait := true })
   · refine ⟨(hP.store (List.length_set ..)).same, ?_, hE⟩
     show (g.ws.set 3 1#64).getD 3 0#64 ≠ 0#64 ↔ true = true
-    rw [getD_set_self _ (by omega)]
+    rw [getD_set_self _ (by lia)]
     exact ⟨fun _ => rfl, fun _ => by decide⟩
   · simp only [Cut.mem, MemF]; xsep hm
   · show 2 < 3; decide
@@ -88,16 +88,16 @@ theorem r_ret (g : St (KView.withEnv W)) (b : Bool) (w : MW) :
   have hneed := hP.area.1
   have htl := t.regs.rsp.toBitVec.isLt
   have hfr := hP.frd
-  have ht : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 24#64 := BitVec.eq_of_toNat_eq (by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega)
-  have hlo : x.lo.toNat ≤ s.regs.rsp.toBitVec.toNat := by have := hP.need; unfold walkNeed at this; omega
+  have ht : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 24#64 := BitVec.eq_of_toNat_eq (by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia)
+  have hlo : x.lo.toNat ≤ s.regs.rsp.toBitVec.toNat := by have := hP.need; unfold walkNeed at this; lia
   have hmem' : ∀ m, m ⊨ MemF _ x R ra t g s.regs.rsp.toBitVec → m ⊨ memRegion t.regs.rsp.toBitVec 8 ∗ ((KCells (KView.withEnv W) x.S x.B g.xi ∗
       KnotWords x.S x.lim g.φ x.e ∗ (x.a.A ↦₆₄* g.ws) ∗ memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat)) ∗ R) := by
     intro m h
-    rw [ht]; exact frame_back hlo (by omega) h
+    rw [ht]; exact frame_back hlo (by lia) h
   simp only [Cut.mem, MemF]
   xrun hk
   xend
-  exact walkC.out_ret b w g.ws g.σ g.xi g.φ (by rw [ht]; show s.regs.rsp.toBitVec + 32#64 = _; bv_omega) hP.df ⟨rfl, hP.bp, rfl, rfl, hP.e14, hP.e15⟩ hP.kept
+  exact walkC.out_ret b w g.ws g.σ g.xi g.φ (by rw [ht]; show s.regs.rsp.toBitVec + 32#64 = _; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) hP.df ⟨rfl, hP.bp, rfl, rfl, hP.e14, hP.e15⟩ hP.kept
     ⟨hE, hax, hend, hP.rep, hP.geom, hP.ext, hP.fuelx, hP.pads⟩ (hmem' _ hm)
 
 /-- A proof behind a new comparison's start: walked; behind a field: refused. -/
@@ -146,7 +146,7 @@ theorem r_q (g : St (KView.withEnv W)) (w : MW) (L : List MV) (p : MF) :
     rw [← hS.r13, BitVec.ofNat_toNat, BitVec.setWidth_eq]
   · exact hm
   · show 8 + 2 * L.length < 100
-    have := hS.args.1; omega
+    have := hS.args.1; lia
 
 /-- The arguments as questions from the last one on. -/
 theorem r_qlast (g : St (KView.withEnv W)) (w : MW) (L : List MV) (p : MF) :
@@ -157,15 +157,15 @@ theorem r_qlast (g : St (KView.withEnv W)) (w : MW) (L : List MV) (p : MF) :
   xrun hk
   xcut (.ql g w L.reverse true 0)
   · refine ⟨hP.same, hS.toWalkS, by rw [List.length_reverse]; exact hS.r13, ?_, rfl, rfl, hE⟩
-    refine ⟨by rw [List.length_reverse]; omega, fun i hi => ?_⟩
+    refine ⟨by rw [List.length_reverse]; lia, fun i hi => ?_⟩
     rw [List.length_reverse] at hi
-    have h := hS.args.2 (L.length - 1 - i) (by omega)
-    rw [show L.length - 1 - (L.length - 1 - i) = 0 + i by omega] at h
+    have h := hS.args.2 (L.length - 1 - i) (by lia)
+    rw [show L.length - 1 - (L.length - 1 - i) = 0 + i by lia] at h
     rw [List.getElem_reverse]
     exact h
   · exact hm
   · show 8 + 2 * L.reverse.length < 100
-    rw [List.length_reverse]; omega
+    rw [List.length_reverse]; lia
 
 end Regions
 

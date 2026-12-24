@@ -22,14 +22,14 @@ theorem toList_loop_length (bs : ByteArray) :
     intro i r hn
     rw [ByteArray.toList.loop]
     split
-    · omega
-    · simp only [List.length_reverse]; omega
+    · lia
+    · simp only [List.length_reverse]; lia
   | succ n ih =>
     intro i r hn
     rw [ByteArray.toList.loop]
     split
-    · rw [ih (i + 1) _ (by omega)]; simp only [List.length_cons]; omega
-    · omega
+    · rw [ih (i + 1) _ (by lia)]; simp only [List.length_cons]; lia
+    · lia
 
 theorem toList_length (bs : ByteArray) : bs.toList.length = bs.size := by
   simp only [ByteArray.toList]

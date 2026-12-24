@@ -82,14 +82,14 @@ theorem r_miss {k : Nat} (hk : XInfixAt codeL k) (x : UArgs) (R : SepProp) (ra :
   have hret : RdOK s.regs.rsp.toBitVec 8 := by rw [hsp]; exact hretT
   have hrsp := s.regs.rsp.toBitVec.isLt
   have hspN : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat := by rw [hsp]
-  have hlo32 : x.lo.toNat + 32 ≤ s.regs.rsp.toBitVec.toNat := by omega
-  have hsplit := split3 (lo := x.lo) (r := s.regs.rsp.toBitVec) (by omega)
+  have hlo32 : x.lo.toNat + 32 ≤ s.regs.rsp.toBitVec.toNat := by lia
+  have hsplit := split3 (lo := x.lo) (r := s.regs.rsp.toBitVec) (by lia)
   have hW : WrOK (s.regs.rsp.toBitVec - 24#64) 32 := by
-    have := (StackArea.guard (slack := 24) hsa (by omega)).2
+    have := (StackArea.guard (slack := 24) hsa (by lia)).2
     rw [← hsp] at this; exact this
   have hlive := rd_live2 hwf har hv
-  have hh32 : (x.h : Nat) < 2 ^ 32 := by simp only [Handle] at *; omega
-  have hh2 : s.regs.rdi.toBitVec.toNat + 2 < x.us.length := by rw [hdis]; simp only [Handle] at *; omega
+  have hh32 : (x.h : Nat) < 2 ^ 32 := by simp only [Handle] at *; lia
+  have hh2 : s.regs.rdi.toBitVec.toNat + 2 < x.us.length := by rw [hdis]; simp only [Handle] at *; lia
   have hD63 : x.D.length ≤ 63 := hinv.length_le
   have htag8 : BitVec.setWidth 8 s.regs.rax.toBitVec = BitVec.ofNat 8 (tagOf v) := by
     rw [hrax, BitVec.setWidth_setWidth_of_le _ (by decide)]; exact rd_tag2 har hv
@@ -166,10 +166,10 @@ theorem r_miss {k : Nat} (hk : XInfixAt codeL k) (x : UArgs) (R : SepProp) (ra :
     exfalso
     have h : (63#32).ult (BitVec.ofNat 32 x.D.length) = true := by assumption
     simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at h
-    omega)
+    lia)
   · obtain ⟨nm, rfl⟩ := tag20 (htk 20 ‹_› (by decide))
     have hnm : (nm : Nat) < x.h := param_lt hwf.toWF hv
-    have hnm32 : (nm : Nat) < 2 ^ 32 := by simp only [Handle] at hnm hh32 ⊢; omega
+    have hnm32 : (nm : Nat) < 2 ^ 32 := by simp only [Handle] at hnm hh32 ⊢; lia
     have hf : u64At x.us (x.h + 2) = pack nm 0 := rd_fields2 har hv
     have hn32 : x.us.getD (x.h + 2) 0#32 = BitVec.ofNat 32 nm := (u64At_pack hf hnm32 (by decide)).1
     xcut (.scan nm 0)
@@ -181,7 +181,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt codeL k) (x : UArgs) (R : SepProp) (ra :
         rw [Nat.mod_eq_of_lt hnm32, Nat.mod_eq_of_lt (Nat.lt_trans hnm32 (by decide))]
       · apply BitVec.eq_of_toNat_eq
         simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-        omega
+        lia
     · simp only [Mem0, UCells, RCells]
       rw [← h14s, ← h15s, ← hbxs, ← hsp, memRegion_zero, hsplit]
       xsep hm
@@ -194,6 +194,6 @@ theorem r_miss {k : Nat} (hk : XInfixAt codeL k) (x : UArgs) (R : SepProp) (ra :
     · simp only [Mem3, UCells, RCells]
       rw [← hsp, ← hsaved.2.1, ← hsaved.2.2.1, ← hsaved.2.2.2.1, ← h14s, ← h15s, ← hbxs]
       xsep hm
-    · omega
+    · lia
 
 end ConLecheX86.Hand.Prove.Lpu

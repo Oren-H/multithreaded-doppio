@@ -118,10 +118,10 @@ theorem lk_of {s : MachineData} (hc : W.CtxR hs) (hnm : 32840 ≤ nm) (he : Ent 
   obtain ⟨⟨h14, h15, -, hrep, -, -, -, hneed⟩, ⟨hacc, -, harea⟩, -⟩ := he
   have hneed' : y.lo.toNat + nm ≤ t.regs.rsp.toBitVec.toNat := hneed
   have hrl := t.regs.rsp.toBitVec.isLt
-  have hspn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 24 := by rw [hr.rsp]; bv_omega
-  have h1 := (StackArea.guard (slack := 32800) harea (show y.lo.toNat + 32800 ≤ t.regs.rsp.toBitVec.toNat by omega)).2
+  have hspn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 24 := by rw [hr.rsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have h1 := (StackArea.guard (slack := 32800) harea (show y.lo.toNat + 32800 ≤ t.regs.rsp.toBitVec.toNat by lia)).2
   have hBs : s.regs.r15.toBitVec = y.B := by rw [hr.r15]; exact h15
-  exact ⟨by rw [hr.r14]; exact h14, hBs, by omega, by rw [hr.rsp]; exact h1.within (by bv_omega), hacc.1.1, by rw [hBs]; exact hacc.1.2.1, by rw [← (hc.tab hrep.2.2.2.2).len]; exact hc.acc hacc.2.2.2.2⟩
+  exact ⟨by rw [hr.r14]; exact h14, hBs, by lia, by rw [hr.rsp]; exact h1.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)), hacc.1.1, by rw [hBs]; exact hacc.1.2.1, by rw [← (hc.tab hrep.2.2.2.2).len]; exact hc.acc hacc.2.2.2.2⟩
 
 /-- The memory of a try beside the stack's area and the arena. -/
 def lookF (S : BitVec 64) (p : BitVec 32) (g c : BitVec 64) : SepProp :=
@@ -303,9 +303,9 @@ theorem look_table {nc ni : Nat} (N : Need W nm nc ni) (he : Ent y t nm) {n : Na
     case mem => simp only [TryM, cellsM]; rw [← hS, ← hBs]; xsep hm
   rename_i h1 _ _
   rw [hPv, BitVec.ult_eq_decide, decide_eq_true_eq, htop] at h1
-  have a0 : AtC s.regs.r14.toBitVec _ _ := AtC.word (k := 0) (c := 277872640) (rfl : P.toNat = P.toNat) (by omega) (by decide) (by omega)
+  have a0 : AtC s.regs.r14.toBitVec _ _ := AtC.word (k := 0) (c := 277872640) (rfl : P.toNat = P.toNat) (by lia) (by decide) (by lia)
   have r0 : RdOK _ 4 := hW.within a0.within
-  have b0 : 4 * P.toNat + 0 < (hc.ws y.x.kept).length := by rw [hT.len]; omega
+  have b0 : 4 * P.toNat + 0 < (hc.ws y.x.kept).length := by rw [hT.len]; lia
   rw [hPv]
   refine rd_in (rdC rfl a0 (by xent) b0) fun hr0 => ?_
   rw [show s.regs.r14.toBitVec + P <<< 4 + BitVec.ofNat 64 277872640 = s.regs.r14.toBitVec + P <<< 4 + 277872640#64 from rfl] at hr0 r0
@@ -333,9 +333,9 @@ theorem look_table {nc ni : Nat} (N : Need W nm nc ni) (he : Ent y t nm) {n : Na
   have hQn : Q.toNat = cwd (hc.ws y.x.kept) P.toNat 1 := by
     rw [← hQv, BitVec.toNat_setWidth]; exact Nat.mod_eq_of_lt (Nat.lt_trans (BitVec.isLt _) (by decide))
   rw [← hQn] at hqle hcx' hqat hfirst
-  have a1 : AtC s.regs.r14.toBitVec _ _ := AtC.word (k := 1) (c := 277872644) (rfl : P.toNat = P.toNat) (by omega) (by decide) (by omega)
+  have a1 : AtC s.regs.r14.toBitVec _ _ := AtC.word (k := 1) (c := 277872644) (rfl : P.toNat = P.toNat) (by lia) (by decide) (by lia)
   have r1 : RdOK _ 4 := hW.within a1.within
-  have b1 : 4 * P.toNat + 1 < (hc.ws y.x.kept).length := by rw [hT.len]; omega
+  have b1 : 4 * P.toNat + 1 < (hc.ws y.x.kept).length := by rw [hT.len]; lia
   refine rd_in (rdC rfl a1 (by xent) b1) fun hr1 => ?_
   rw [show s.regs.r14.toBitVec + P <<< 4 + BitVec.ofNat 64 277872644 = s.regs.r14.toBitVec + P <<< 4 + 277872644#64 from rfl] at hr1 r1
   xrun hk
@@ -343,10 +343,10 @@ theorem look_table {nc ni : Nat} (N : Need W nm nc ni) (he : Ent y t nm) {n : Na
     rename_i h3
     exfalso
     rw [hQv, BitVec.ult_eq_decide, decide_eq_false_iff_not, htop] at h3
-    omega
-  have a2 : AtC s.regs.r14.toBitVec _ _ := AtC.word (k := 0) (c := 277872640) (rfl : Q.toNat = Q.toNat) (by omega) (by decide) (by omega)
+    lia
+  have a2 : AtC s.regs.r14.toBitVec _ _ := AtC.word (k := 0) (c := 277872640) (rfl : Q.toNat = Q.toNat) (by lia) (by decide) (by lia)
   have r2 : RdOK _ 4 := hW.within a2.within
-  have b2 : 4 * Q.toNat + 0 < (hc.ws y.x.kept).length := by rw [hT.len]; omega
+  have b2 : 4 * Q.toNat + 0 < (hc.ws y.x.kept).length := by rw [hT.len]; lia
   rw [hQv]
   refine rd_in (rdC rfl a2 (by xent) b2) fun hr2 => ?_
   rw [show s.regs.r14.toBitVec + Q <<< 4 + BitVec.ofNat 64 277872640 = s.regs.r14.toBitVec + Q <<< 4 + 277872640#64 from rfl] at hr2 r2
@@ -430,7 +430,7 @@ theorem r_look {nc ni : Nat} (N : Need W nm nc ni) (n : Nat) : (moveCuts hc y R 
     have h3 := Nat.le_trans hle2.1 hle1.1
     apply BitVec.eq_of_toNat_eq
     rw [BitVec.toNat_sub_of_le (BitVec.le_def.2 (by rw [h9, h92]; exact h3)), BitVec.toNat_ofNat, h9, h92]
-    omega
+    lia
   have hw : WrOK s.regs.r14.toBitVec 4096 := by rw [hS]; exact L.wS
   rw [hBs, hr.rsp, ← tryM_look hc y R ra t]
   simp only [TryM, cellsM]

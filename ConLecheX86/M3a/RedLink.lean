@@ -342,7 +342,7 @@ theorem numArgsS_decode {st : Store} :
           obtain ⟨F, A, rfl, hF, hA⟩ := decodeE_app_of_view hv hd
           have := ih f hf hF hr
           simp only [Expr.getAppArgs, List.length_append, List.length_singleton]
-          omega
+          lia
         · cases hr
       · have hna : ∀ f a, v ≠ .app f a := fun f a h => happ ⟨f, a, h⟩
         have hargs := getAppArgs_of_view_ne_app hv hna hd
@@ -373,7 +373,7 @@ theorem decEs_getElem {st : Store} :
         refine ⟨by simp [hsz], fun i h1 h2 => ?_⟩
         cases i with
         | zero => exact ha
-        | succ j => exact hel j (by simp at h1; omega) (by simp at h2; omega)
+        | succ j => exact hel j (by simp at h1; lia) (by simp at h2; lia)
 
 /-- The decodes of a list of handles as `ArgsDec` of the arrays. -/
 theorem argsDec_of_decEs {st : Store} {hs : List Handle} {Es : List Expr}
@@ -447,7 +447,7 @@ theorem Red.mkAppRange_runs {args : Array Handle} {As : Array Expr} :
   induction n with
   | zero =>
     intro i j s₀ f F hn hs hf ha
-    rw [Red.mkAppRange, dif_neg (by omega), Cached.mkAppRange, dif_neg (by omega)]
+    rw [Red.mkAppRange, dif_neg (by lia), Cached.mkAppRange, dif_neg (by lia)]
     exact RunsA.pure' hs hf
   | succ n ih =>
     intro i j s₀ f F hn hs hf ha
@@ -456,7 +456,7 @@ theorem Red.mkAppRange_runs {args : Array Handle} {As : Array Expr} :
       rw [Red.mkAppRange, dif_pos hc, Cached.mkAppRange, dif_pos hc']
       refine RunsA.bind (Red.mkApp_runs hs hf (ha.2 i hc.2 hc'.2)) ?_
       intro f' s₁ _ hs₁ hx₁ hf'
-      exact ih (by omega) hs₁ hf' (ha.ext hx₁)
+      exact ih (by lia) hs₁ hf' (ha.ext hx₁)
     · have hc' : ¬ (i < j ∧ i < As.size) := by rw [← ha.1]; exact hc
       rw [Red.mkAppRange, dif_neg hc, Cached.mkAppRange, dif_neg hc']
       exact RunsA.pure' hs hf
@@ -513,6 +513,16 @@ theorem Red.instRevRange_runs {s₀ : RState} {e : Handle} {E : Expr} {args : Ar
   obtain ⟨st', hi, rfl⟩ := Red.runW_ok.mp hr
   obtain ⟨hwf', hg, hd⟩ := instRevRangeW_spec hs.wf he ha hi
   exact ⟨hs.grow hwf' hg, hg.ext, hd⟩
+
+theorem askRangeH_runs {s₀ : RState} {e : Handle} {E : Expr} {args : Array Handle} {As : Array Expr} {s n : Nat} (hs : KOKL P env fe s₀)
+    (he : s₀.store.decodeE e = some E) (ha : ArgsDec s₀.store args As) :
+    RunsA P env fe s₀ (askRangeH e args s n) (fun st h => st.decodeE h = some (E.instantiateList ((As.extract s n).toList.reverse))) :=
+  RunsA.asksIf (b := deepT s₀.store e) (Red.instRevRange_runs hs.asked he ha) (Red.instRevRange_runs hs he ha)
+
+theorem askBetaH_runs {s₀ : RState} {e t : Handle} {E : Expr} {args : Array Handle} {As : Array Expr} {s n : Nat} (hs : KOKL P env fe s₀)
+    (he : s₀.store.decodeE t = some E) (ha : ArgsDec s₀.store args As) :
+    RunsA P env fe s₀ (askBetaH e t args s n) (fun st h => st.decodeE h = some (E.instantiateList ((As.extract s n).toList.reverse))) :=
+  RunsA.asksIf (b := s₀.store.lbr e != 0 || deepT s₀.store t) (Red.instRevRange_runs hs.asked he ha) (Red.instRevRange_runs hs he ha)
 
 /-- `Red.internName` (the `do` form) is M4a's `internName` (the `match` form). -/
 theorem Red.internName_eq (st : Store) (N : Name) : Red.internName st N = internName st N := by

@@ -83,8 +83,8 @@ theorem cl_const_name {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) 
   refine ⟨?_, ?_⟩
   · rw [← hlo]
     simp only [fld, pack, BitVec.toNat_ofNat, Nat.pow_zero, Nat.div_one]
-    omega
+    lia
   · show @LE.le Nat instLENat (@HAdd.hAdd Nat Nat Nat instHAdd h 8) img.us.length
-    omega
+    lia
 
 end ConLecheX86.F2.Prove.F11.Nest.Ctn

@@ -40,7 +40,7 @@ theorem pr_hoist_meets_codeK_of
     {k : Nat} (hk : XInfixAt code k) :
     hoistTC.Meets 664 (Kraken.Labels.label! "pr_hoist") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun
       | .entry => r_entryK hk x R ra t

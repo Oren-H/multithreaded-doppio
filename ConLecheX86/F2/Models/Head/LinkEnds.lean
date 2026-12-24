@@ -52,7 +52,7 @@ theorem give_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.
   unfold rGive
   by_cases ha : s.a = s.sb
   · rw [ite_eq_left ha]
-    obtain rfl : Xs = [] := List.eq_nil_of_length_eq_zero (by have := h3.slots.1; omega)
+    obtain rfl : Xs = [] := List.eq_nil_of_length_eq_zero (by have := h3.slots.1; lia)
     intro l' s' σ' hr
     rw [runBind (show (pure none : RM (Option MS)) σ = .ok (none, σ) from rfl)] at hr
     exact hnone (by rw [h4]; exact h1) (by rw [h4]; exact h2) l' s' σ' hr
@@ -61,7 +61,7 @@ theorem give_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.
       match Xs, h3.slots.1 with
       | [], h => simp at h; exact absurd h ha
       | Y :: Ys, _ => exact ⟨Y, Ys, rfl⟩
-    have hlt : s.a < s.sb := by have := h3.slots.1; simp only [List.length_cons] at this; omega
+    have hlt : s.a < s.sb := by have := h3.slots.1; simp only [List.length_cons] at this; lia
     have hsl := h3.slots.2 0 (by simp)
     have hrest := args_split (ys := [Y]) (zs := Ys) h3
     simp only [List.getElem_cons_zero, Nat.add_zero, List.length_cons, List.length_nil, Nat.zero_add] at hsl hrest
@@ -91,7 +91,7 @@ theorem stopT_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q
       · rw [hcc]; exact ⟨g1, g2⟩
       · obtain ⟨j, g1, g2, g3⟩ := hP.core1
         rw [g1]
-        exact ⟨0 + j, by obtain ⟨c1, c2⟩ := h.core h01; unfold MS.paid at g3; omega, g2 0 X (.done hc)⟩
+        exact ⟨0 + j, by obtain ⟨c1, c2⟩ := h.core h01; unfold MS.paid at g3; lia, g2 0 X (.done hc)⟩
       · exact absurd h2 h1
   · exact h.next hk hx hwf (by rw [e2]; exact h.sb) ha (by rw [he]; exact h.e) ⟨X, hr, hE.keep k e1 e2 e3 e5⟩
       (fun h1 => by rw [e4, e5]; exact h.core (by rw [← e1]; exact h1)) fun _ => (h.first rfl).of_eq e6 e5
@@ -114,11 +114,11 @@ theorem handT_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q
       obtain ⟨j, g4, g5, g6⟩ := hP.core1
       unfold Res
       rw [g4]
-      exact ⟨0 + j, by obtain ⟨c1, c2⟩ := h.core h1; unfold MS.paid at g6; omega, g5 0 V (.done g3)⟩
+      exact ⟨0 + j, by obtain ⟨c1, c2⟩ := h.core h1; unfold MS.paid at g6; lia, g5 0 V (.done g3)⟩
     · have hP := hP.last h1
       rw [h0] at hP
       exact h.next h.kok (Store.Ext.refl _) h.wf h.sb h.a h.e ⟨h0, X, hd, hw, hP⟩
-    · exact h.next h.kok (Store.Ext.refl _) h.wf h.sb h.a h.e ⟨by omega, X, hd, hw, hP⟩
+    · exact h.next h.kok (Store.Ext.refl _) h.wf h.sb h.a h.e ⟨by lia, X, hd, hw, hP⟩
   · exact h.next hk hx hwf (by rw [e2]; exact h.sb) ha (by rw [he]; exact h.e) ⟨X, hr, hP.keep k e1 e2 e3 e5⟩
       (fun h1 => by rw [e4, e5]; exact h.core (by rw [← e1]; exact h1)) fun _ => (h.first rfl).of_eq e6 e5
 
@@ -138,13 +138,13 @@ theorem old_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.e
   refine Goes.bind (runs_of_step (reduceNatH_spec hF.knot hk₁ a1 a2)) fun o σ₂ hk₂ hx₂ ⟨o', b1, b2⟩ => ?_
   have hx₁₂ := hx₁.trans hx₂
   have hb1 : reduceNat (pureFns .verified w.eager q.env) q.env w.d E₁ = .ok o' := b1
-  have hm1 : s.mode = 1 → s.u = 0 ∧ s.n - 1 = ownRounds := fun h1 => absurd h1 (by omega)
+  have hm1 : s.mode = 1 → s.u = 0 ∧ s.n - 1 = ownRounds := fun h1 => absurd h1 (by lia)
   have ret : ∀ {σ₃ : RState} {v : Handle} {V : Expr}, KOKL q.P q.env w.fe σ₃ → σ.store.Ext σ₃.store → σ₃.store.decodeE v = some V → V.WScoped w.d →
       Ends .verified w.eager q.env w.d X V → Lk w q (.ret false) { s with n := s.n - 1, t := v } σ₃ := fun hk hx hv hwV hE =>
-    h.next hk hx h.wf h.sb h.a h.e ⟨_, hv, hwV, by unfold Res; rw [hcc]; exact whnf_of_ends hF.envwf (h.x0 hcc) g1 (by omega) hE⟩ hm1
+    h.next hk hx h.wf h.sb h.a h.e ⟨_, hv, hwV, by unfold Res; rw [hcc]; exact whnf_of_ends hF.envwf (h.x0 hcc) g1 (by lia) hE⟩ hm1
   have again : ∀ {σ₃ : RState} {v : Handle} {V : Expr}, KOKL q.P q.env w.fe σ₃ → σ.store.Ext σ₃.store → σ₃.store.decodeE v = some V → V.WScoped w.d →
       LUp .verified w.eager q.env w.d 1 V X → Lk w q .again { s with n := s.n - 1, t := v } σ₃ := fun hk hx hv hwV hu =>
-    h.next hk hx h.wf h.sb h.a h.e ⟨h0, _, hv, hwV, .whnf hcc (hu.trans g1) (by dsimp only; omega) (Nat.zero_le _)⟩ hm1
+    h.next hk hx h.wf h.sb h.a h.e ⟨h0, _, hv, hwV, .whnf hcc (hu.trans g1) (by dsimp only; lia) (Nat.zero_le _)⟩ hm1
   cases o with
   | some v =>
     obtain ⟨V, c1, rfl, c2⟩ := b2
@@ -157,7 +157,7 @@ theorem old_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.e
   | none =>
     obtain rfl := b2
     dsimp only
-    refine Goes.bind (runs_of_step (unfoldDefinitionH_spec hF.envwf hk₂ (decodeE_ext hx₂ a1) a2)) fun o₂ σ₃ hk₃ hx₃ hu => ?_
+    refine Goes.bind (Runs.asks <| runs_of_step (unfoldDefinitionH_spec hF.envwf (s₀ := σ₂.asked) hk₂.asked (decodeE_ext hx₂ a1) a2)) fun o₂ σ₃ hk₃ hx₃ hu => ?_
     cases o₂ with
     | some v =>
       obtain ⟨V, c1, c2, c3⟩ := hu
@@ -179,9 +179,9 @@ theorem round_goes {s : MS} (h : Lk w q .round s σ) : Goes w q σ (wmStep w .ro
   have hw : (rRound s).A.Wf := ⟨h.wf.hp, h.wf.rc, Nat.le_refl _, by show Area.recLo ≤ Area.recHi + 16; decide, by show Area.recLo % 16 = 0; decide⟩
   refine h.next h.kok (Store.Ext.refl _) hw (Nat.le_refl _) (Nat.le_refl _) (slotOff_lt (Nat.le_refl _)) ⟨X, ⟨X, ⟨X, [], []⟩, hd, (noSat_iff h.kok.wf hd).mpr hg.2, LvR.refl _, hg,
     .nil, .nil, by simp only [TState.term, hg.closed, Expr.mkAppN]⟩, ?_⟩ (fun h1 => by rw [show (rRound s).mode = s.mode from rfl, h0] at h1; cases h1)
-    fun _ h' => ⟨(h.first rfl h').1, by have := hn0 h'; show ownRounds ≤ s.n - 65537 + hitRounds; unfold hitRounds; omega⟩
+    fun _ h' => ⟨(h.first rfl h').1, by have := hn0 h'; show ownRounds ≤ s.n - 65537 + hitRounds; unfold hitRounds; lia⟩
   rw [show (rRound s).mode = 0 from h0]
-  exact .whnf hcc g1 (by unfold MS.paid rRound; dsimp only; omega) (by unfold MS.paid rRound hitRounds; dsimp only; omega)
+  exact .whnf hcc g1 (by unfold MS.paid rRound; dsimp only; lia) (by unfold MS.paid rRound hitRounds; dsimp only; lia)
 
 /-! ## Every step -/
 

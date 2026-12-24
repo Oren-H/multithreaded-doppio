@@ -3,6 +3,7 @@ import ConLecheX86.Prove.Kept.ModelRel
 open Kraken.X64
 
 open ConLecheX86.Model X86WP.Heap ConLecheX86.Prove.Store
+open ConLecheX86.Model.FormSets (look put look_put)
 
 namespace ConLecheX86.Prove.Kept
 
@@ -46,25 +47,73 @@ private theorem mx_empty : ({} : XRec) = mx_mk (fun _ => 0) := rfl
 
 private theorem mx_mk_congr {a b : Nat → Nat} (h : ∀ k, k < 8 → a k = b k) : mx_mk a = mx_mk b := by
   unfold mx_mk
-  rw [h 0 (by omega), h 1 (by omega), h 2 (by omega), h 3 (by omega), h 4 (by omega), h 5 (by omega),
-    h 6 (by omega), h 7 (by omega)]
+  rw [h 0 (by lia), h 1 (by lia), h 2 (by lia), h 3 (by lia), h 4 (by lia), h 5 (by lia),
+    h 6 (by lia), h 7 (by lia)]
 
 private theorem mx_cX : cXrec = 2 ^ 29 := rfl
 
 private theorem mx_decv {v : Nat} (hv0 : v ≠ 0) : dec32 v = some v := by
   rw [dec32_def, ite_eq_right hv0]
 
-/-- `kr_x_get` at a kept pair, given the model's probe as a selector of the key's record. -/
-private theorem mx_get {s : RState} {t : XImg} (hr : XRel s t) {e : Bool} {f h k : Nat} (hh : h < 2 ^ 32)
-    (hk : XImg.xslot e f = some k) (sel : XRec → Option Nat) (hsel : ∀ a, sel (mx_mk a) = dec32 (a k))
-    (hgu : s.getU e (slotOfF f) h = s.xrec[h]?.bind sel) : dec32 (t.get e f h) = s.getU e (slotOfF f) h := by
-  rw [hgu, hr.map h hh]
-  cases hf : t.find h with
-  | none => rw [XGet.XL.get_miss t hk hf]; rfl
+private theorem mx_one {s : RState} {t : XImg} (hr : XRel s t) {h k : Nat} (hh : h < 2 ^ 32) (sel : XRec → Option Nat) (hsel : ∀ a, sel (mx_mk a) = dec32 (a k)) :
+    dec32 (t.one k h) = s.xrec[h]?.bind sel := by
+  rw [hr.map h hh]
+  unfold XImg.one
+  cases t.find h with
+  | none => rfl
   | some i =>
-    rw [XGet.XL.get_hit t hk hf]
     show _ = sel (t.recOf (hi32 (t.slot i)))
     rw [mx_recOf, hsel]
+
+private theorem mx_form {v : Nat} (hv0 : v ≠ 0) : ({ whnfP := some v } : XRec) = mx_mk (fun k => if k = 0 then v else 0) := by
+  show _ = (⟨dec32 v, _, _, _, _, _, _, _⟩ : XRec)
+  rw [mx_decv hv0]; rfl
+
+private theorem mx_two {s : RState} {t : XImg} (hr : XRel s t) {h k : Nat} (sel : XRec → Option Nat) (hsel : ∀ a, sel (mx_mk a) = dec32 (a k)) :
+    dec32 (t.two false k h) = (look s.xrec2 h).bind fun v => sel { whnfP := some v } := by
+  rw [← hr.two]
+  show dec32 (if k = 0 then (look t.m2 h).getD 0 else 0) = _
+  cases hl : look t.m2 h with
+  | none => show dec32 (if k = 0 then 0 else 0) = none; rw [ite_self]; rfl
+  | some v => show dec32 (if k = 0 then v else 0) = sel _; rw [mx_form (hr.twoNe h v hl), hsel]
+
+private theorem mx_or (a b : Nat) : dec32 (if a ≠ 0 then a else b) = (dec32 a).or (dec32 b) := by
+  by_cases h : a = 0
+  · rw [ite_eq_right (fun h' => h' h), h]; rfl
+  · rw [ite_eq_left h, mx_decv h]; rfl
+
+private theorem mx_get {s : RState} {t : XImg} (hr : XRel s t) {f h k : Nat} (hh : h < 2 ^ 32)
+    (hk : XImg.xslot true f = some k) (sel : XRec → Option Nat) (hsel : ∀ a, sel (mx_mk a) = dec32 (a k))
+    (hgu : s.getU true (slotOfF f) h = s.xrec[h]?.bind sel) : dec32 (t.get true f h) = s.getU true (slotOfF f) h := by
+  rw [hgu, ← mx_one hr hh sel hsel]
+  unfold XImg.get; rw [hk]
+  show dec32 (if t.one k h ≠ 0 then t.one k h else 0) = _
+  rw [mx_or]; exact Option.or_none
+
+private theorem mx_getP {s : RState} {t : XImg} (hr : XRel s t) {f h k : Nat} (hh : h < 2 ^ 32)
+    (hk : XImg.xslot false f = some k) (sel : XRec → Option Nat) (hsel : ∀ a, sel (mx_mk a) = dec32 (a k))
+    (hgu : s.getU false (slotOfF f) h = s.xGet h sel) : dec32 (t.get false f h) = s.getU false (slotOfF f) h := by
+  rw [hgu]
+  unfold XImg.get RState.xGet; rw [hk, ← mx_one hr hh sel hsel, ← mx_two hr sel hsel]
+  exact mx_or _ _
+
+private theorem mx_put2 {s : RState} {t : XImg} (hr : XRel s t) {h v : Nat} (hv0 : v ≠ 0) (hv : v < 2 ^ 32) {g : XRec → XRec}
+    (hg : ∀ a, g (mx_mk a) = mx_mk (fun k' => if k' = 0 then v else a k')) :
+    XRel (s.xPut2 h g) { t with m2 := ConLecheX86.F2.Prove.Kept.SecondX.takeIs t.off2 t.m2 h (BitVec.ofNat 32 v) } := by
+  have hw : (g {}).whnfP = some v := by rw [mx_empty, hg]; exact mx_decv hv0
+  have e : s.xPut2 h g = if s.x2Off = true then s else { s with xrec2 := put s.xrec2 h v } := by unfold RState.xPut2; rw [hw]
+  rw [e]
+  by_cases hoff : t.off2 = true
+  · rw [ite_eq_left (hr.off.symm.trans hoff), ConLecheX86.F2.Prove.Kept.SecondX.takeIs_off hoff]; exact hr
+  rw [ite_eq_right (by rw [← hr.off]; exact hoff), ConLecheX86.F2.Prove.Kept.SecondX.takeIs_on (Bool.eq_false_iff.mpr hoff), BitVec.toNat_ofNat, Nat.mod_eq_of_lt hv]
+  refine ⟨⟨hr.ok.1, hr.ok.2, hr.ok.3, hr.ok.4, hr.ok.5, hr.ok.6, hr.ok.7, hr.ok.8, hr.ok.9, hr.ok.10, hr.ok.11, hr.ok.12, hr.ok.13, hr.ok.14, hr.ok.15⟩, ⟨hr.inv.nodup, hr.inv.path, hr.inv.rdist⟩,
+    hr.lg, hr.limit, hr.top, hr.rlim, hr.size, fun h' hh => (hr.map h' hh).trans ?_, fun h' hh => hr.big h' hh, ?_, fun h' w hl => ?_, hr.off⟩
+  · have hf : XImg.find { t with m2 := put t.m2 h v } h' = t.find h' := XImg.find_congr (show XImg.slots { t with m2 := put t.m2 h v } = t.slots from rfl) rfl rfl h'
+    rw [hf]; rfl
+  · show put t.m2 h v = put s.xrec2 h v; rw [hr.two]
+  · rcases look_put hl with ⟨-, rfl⟩ | h1
+    · exact hv0
+    · exact hr.twoNe h' w h1
 
 /-- **`kr_x_put` is the model's `xPut`** for an update `g` that sets record slot `k` to `v`. -/
 private theorem mx_putK {s : RState} {t : XImg} (hr : XRel s t) {k h v : Nat} (hh : h < 2 ^ 32) (h0 : h ≠ 0) (hk : k < 8)
@@ -86,9 +135,9 @@ private theorem mx_putK {s : RState} {t : XImg} (hr : XRel s t) {k h v : Nat} (h
     have htop0 := hr.top
     by_cases hc : t.count < t.limit ∧ t.top < t.rlim
     · have hc' : s.xrec.size < 2 ^ s.xLog / 2 ∧ s.xrec.size + 1 < s.xRecLim := by
-        rw [hr.size, ← hr.limit, ← hr.rlim]; omega
+        rw [hr.size, ← hr.limit, ← hr.rlim]; lia
       rw [ite_eq_left hc']
-      have htop : t.top < 2 ^ 30 := by have := hc.2; omega
+      have htop : t.top < 2 ^ 30 := by have := hc.2; lia
       have hjl : t.stop h < t.slots.length := by rw [hok.len]; exact XImg.stop_lt t h
       have hP := XImg.putK_eq_new (k := k) (v := v) t hz hc
       have hlT : (t.putK k h v).lg = t.lg := by rw [hP]
@@ -99,19 +148,21 @@ private theorem mx_putK {s : RState} {t : XImg} (hr : XRel s t) {k h v : Nat} (h
       have hslT : ∀ i, (t.putK k h v).slot i =
           if i = t.stop h then BitVec.ofNat 64 (h + 2 ^ 32 * t.top) else t.slot i := by
         intro i; rw [hP]; exact XImg.slot_set t _ _ i hjl
+      have h2T : (t.putK k h v).m2 = t.m2 := by rw [hP]
+      have hoT : (t.putK k h v).off2 = t.off2 := by rw [hP]
       have hrT : (t.putK k h v).recs =
           XImg.setRec ((((t.recs.set (4 * t.top) 0#64).set (4 * t.top + 1) 0#64).set (4 * t.top + 2) 0#64).set
             (4 * t.top + 3) 0#64) t.top k v := by rw [hP]
-      have hwl := XImg.lo32_new h t.top hh (by omega)
-      have hwh := XImg.hi32_new h t.top hh (by omega)
+      have hwl := XImg.lo32_new h t.top hh (by lia)
+      have hwh := XImg.hi32_new h t.top hh (by lia)
       have hw0 := XImg.new_ne h t.top hh hok.top_pos htop
-      generalize t.putK k h v = T at hokT hinvT hlT hcT htT hmT hqT hslT hrT ⊢
+      generalize t.putK k h v = T at hokT hinvT hlT hcT htT hmT hqT hslT h2T hoT hrT ⊢
       have hnT : T.n = t.n := XImg.n_congr hlT
-      have hrecT := XImg.recAt_new hrT (by omega) (by omega)
+      have hrecT := XImg.recAt_new hrT (by lia) (by lia)
       have hsize : (s.xrec.insert h (g {})).size = s.xrec.size + 1 := by
         rw [Std.HashMap.size_insert, ite_eq_right]
         rw [Std.HashMap.mem_iff_isSome_getElem?, hsh]; simp
-      refine ⟨hokT, hinvT, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+      refine ⟨hokT, hinvT, ?_, ?_, ?_, ?_, ?_, ?_, ?_, by rw [h2T]; exact hr.two, by rw [h2T]; exact hr.twoNe, hoT.trans hr.off⟩
       · rw [hlT]; exact hr.lg
       · rw [hmT]; exact hr.limit
       · rw [htT, hcT, hr.top]
@@ -132,7 +183,7 @@ private theorem mx_putK {s : RState} {t : XImg} (hr : XRel s t) {k h v : Nat} (h
           congr 1
           apply mx_mk_congr
           intro k' hk'
-          rw [hrecT t.top k' (by omega) (Nat.le_refl _)]
+          rw [hrecT t.top k' (by lia) (Nat.le_refl _)]
           by_cases h2 : k' = k <;> simp [h2, hvm]
         · rw [ite_eq_right (by rw [beq_iff_eq]; exact fun he => hhh he.symm), hr.map h' hh']
           cases hf' : t.find h' with
@@ -156,20 +207,20 @@ private theorem mx_putK {s : RState} {t : XImg} (hr : XRel s t) {k h v : Nat} (h
             have hfT : T.find h' = some i := by
               rw [hinvT.find_iff, hsT, hnT]; exact ⟨hi, hs, hl⟩
             have hx' := hok.idx i hi hs
-            have hne : hi32 (t.slot i) ≠ t.top := by omega
+            have hne : hi32 (t.slot i) ≠ t.top := by lia
             rw [hfT]
             show some (t.recOf (hi32 (t.slot i))) = some (T.recOf (hi32 (T.slot i)))
             rw [hsT, mx_recOf, mx_recOf]
             congr 1
             apply mx_mk_congr
             intro k' hk'
-            rw [hrecT (hi32 (t.slot i)) k' (by omega) (by omega), ite_eq_right (fun hc => hne hc.1), ite_eq_right hne]
+            rw [hrecT (hi32 (t.slot i)) k' (by lia) (by lia), ite_eq_right (fun hc => hne hc.1), ite_eq_right hne]
       · intro h' hh'
         show (s.xrec.insert h (g {}))[h']? = none
-        rw [Std.HashMap.getElem?_insert, ite_eq_right (by rw [beq_iff_eq]; omega)]
+        rw [Std.HashMap.getElem?_insert, ite_eq_right (by rw [beq_iff_eq]; lia)]
         exact hr.big h' hh'
     · have hc' : ¬ (s.xrec.size < 2 ^ s.xLog / 2 ∧ s.xrec.size + 1 < s.xRecLim) := by
-        rw [hr.size, ← hr.limit, ← hr.rlim]; omega
+        rw [hr.size, ← hr.limit, ← hr.rlim]; lia
       rw [ite_eq_right hc', XImg.putK_eq_full t hz hc]
       exact hr
   · have hf0 : t.find h = some (t.stop h) := hinv.find_of_stop hok hz
@@ -184,15 +235,17 @@ private theorem mx_putK {s : RState} {t : XImg} (hr : XRel s t) {k h v : Nat} (h
     have htT : (t.putK k h v).top = t.top := by rw [hP]
     have hmT : (t.putK k h v).limit = t.limit := by rw [hP]
     have hqT : (t.putK k h v).rlim = t.rlim := by rw [hP]
+    have h2T : (t.putK k h v).m2 = t.m2 := by rw [hP]
+    have hoT : (t.putK k h v).off2 = t.off2 := by rw [hP]
     have hrT : (t.putK k h v).recs = XImg.setRec t.recs (hi32 (t.slot (t.stop h))) k v := by rw [hP]
     have hhT : XImg.ord (t.putK k h v) = t.ord := by rw [hP]
-    generalize t.putK k h v = T at hokT hinvT hsT hlT hcT htT hmT hqT hrT hhT ⊢
+    generalize t.putK k h v = T at hokT hinvT hsT hlT hcT htT hmT hqT h2T hoT hrT hhT ⊢
     have hfT : ∀ x, T.find x = t.find x := XImg.find_congr hsT hlT hhT
-    have hrecT := XImg.recAt_setRec hrT (by omega) (by omega)
+    have hrecT := XImg.recAt_setRec hrT (by lia) (by lia)
     have hsize : (s.xrec.insert h (g (t.recOf (hi32 (t.slot (t.stop h)))))).size = s.xrec.size := by
       rw [Std.HashMap.size_insert, ite_eq_left]
       rw [Std.HashMap.mem_iff_isSome_getElem?, hsh]; rfl
-    refine ⟨hokT, hinvT, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    refine ⟨hokT, hinvT, ?_, ?_, ?_, ?_, ?_, ?_, ?_, by rw [h2T]; exact hr.two, by rw [h2T]; exact hr.twoNe, hoT.trans hr.off⟩
     · rw [hlT]; exact hr.lg
     · rw [hmT]; exact hr.limit
     · rw [htT, hcT, hr.top]
@@ -209,7 +262,7 @@ private theorem mx_putK {s : RState} {t : XImg} (hr : XRel s t) {k h v : Nat} (h
         congr 1
         apply mx_mk_congr
         intro k' hk'
-        rw [hrecT _ k' (by omega)]
+        rw [hrecT _ k' (by lia)]
         by_cases h2 : k' = k <;> simp [h2, hvm]
       · rw [ite_eq_right (by rw [beq_iff_eq]; exact fun he => hhh he.symm), hr.map h' hh']
         cases hf' : t.find h' with
@@ -224,16 +277,41 @@ private theorem mx_putK {s : RState} {t : XImg} (hr : XRel s t) {k h v : Nat} (h
           congr 1
           apply mx_mk_congr
           intro k' hk'
-          rw [hrecT _ k' (by omega), ite_eq_right (fun hc => hr0 hc.1)]
+          rw [hrecT _ k' (by lia), ite_eq_right (fun hc => hr0 hc.1)]
     · intro h' hh'
       show (s.xrec.insert h (g (t.recOf (hi32 (t.slot (t.stop h))))))[h']? = none
-      rw [Std.HashMap.getElem?_insert, ite_eq_right (by rw [beq_iff_eq]; omega)]
+      rw [Std.HashMap.getElem?_insert, ite_eq_right (by rw [beq_iff_eq]; lia)]
       exact hr.big h' hh'
 
-/-- Every field of `XRel` reads only `xrec`, `xLog` and `xRecLim`: a state that agrees on them keeps it. -/
+private theorem mx_putKW {s : RState} {t : XImg} (hr : XRel s t) (q : Bool) {h v : Nat} (hh : h < 2 ^ 32) (h0 : h ≠ 0) (hv0 : v ≠ 0) (hv : v < 2 ^ 32) {g : XRec → XRec}
+    (hg : ∀ a, g (mx_mk a) = mx_mk (fun k' => if k' = 0 then v else a k')) : XRel (s.xPutW q h g) (t.putKW q h v) := by
+  have h1 := mx_putK hr hh h0 (by lia) hv hg
+  have hroom : s.xRoom ↔ t.count < t.limit ∧ t.top < t.rlim := by unfold RState.xRoom; rw [hr.size, ← hr.limit, ← hr.rlim, hr.top]
+  unfold XImg.putKW
+  by_cases hz : t.slot (t.stop h) = 0#64
+  · have hsh : s.xrec[h]? = none := by rw [hr.map h hh, XImg.find_none_of_stop hz]; rfl
+    by_cases hc : t.count < t.limit ∧ t.top < t.rlim
+    · rw [ite_eq_right (fun h2 => h2.2 hc)]
+      have e : s.xPutW q h g = s.xPut h g := by
+        unfold RState.xPutW RState.xPut; rw [hsh]
+        exact (ite_eq_left (hroom.mpr hc)).trans (ite_eq_left (show s.xrec.size < 2 ^ s.xLog / 2 ∧ s.xrec.size + 1 < s.xRecLim from hroom.mpr hc)).symm
+      rw [e]; exact h1
+    · rw [ite_eq_left (And.intro hz hc)]
+      have e : s.xPutW q h g = if q then s.xPut2 h g else s := by
+        unfold RState.xPutW; rw [hsh]; exact ite_eq_right (fun h2 => hc (hroom.mp h2))
+      rw [e]
+      cases q
+      · exact hr
+      · exact mx_put2 hr hv0 hv hg
+  · rw [ite_eq_right (fun h2 => hz h2.1)]
+    have hf0 : t.find h = some (t.stop h) := hr.inv.find_of_stop hr.ok hz
+    have hsh : s.xrec[h]? = some (t.recOf (hi32 (t.slot (t.stop h)))) := by rw [hr.map h hh, hf0]; rfl
+    have e : s.xPutW q h g = s.xPut h g := by unfold RState.xPutW RState.xPut; rw [hsh]
+    rw [e]; exact h1
+
 private theorem mx_same {s s' : RState} {t : XImg} (hr : XRel s t) (hx : s'.xrec = s.xrec)
-    (hl : s'.xLog = s.xLog) (hq : s'.xRecLim = s.xRecLim) : XRel s' t := by
-  refine ⟨hr.ok, hr.inv, ?_, ?_, hr.top, ?_, ?_, ?_, ?_⟩
+    (hl : s'.xLog = s.xLog) (hq : s'.xRecLim = s.xRecLim) (h2 : s'.xrec2 = s.xrec2) (ho : s'.x2Off = s.x2Off) : XRel s' t := by
+  refine ⟨hr.ok, hr.inv, ?_, ?_, hr.top, ?_, ?_, ?_, ?_, by rw [h2]; exact hr.two, hr.twoNe, hr.off.trans ho.symm⟩
   · rw [hl]; exact hr.lg
   · rw [hl]; exact hr.limit
   · rw [hq]; exact hr.rlim
@@ -246,8 +324,8 @@ theorem XRel.get {s : RState} {t : XImg} (hr : XRel s t) {e : Bool} {f h k : Nat
     (hk : XImg.xslot e f = some k) : dec32 (t.get e f h) = s.getU e (slotOfF f) h := by
   rcases mx_xslot_cases hk with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
     ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-  · exact mx_get hr hh hk (·.whnfP) (fun _ => rfl) (by rw [slotOfF_0, M.getU_ff_whnf])
-  · exact mx_get hr hh hk (·.inferIOP) (fun _ => rfl) (by rw [slotOfF_1, M.getU_ff_inferIO])
+  · exact mx_getP hr hh hk (·.whnfP) (fun _ => rfl) (by rw [slotOfF_0, M.getU_ff_whnf])
+  · exact mx_getP hr hh hk (·.inferIOP) (fun _ => rfl) (by rw [slotOfF_1, M.getU_ff_inferIO])
   · exact mx_get hr hh hk (·.whnfE) (fun _ => rfl) (by rw [slotOfF_0, M.getU_tt_whnf])
   · exact mx_get hr hh hk (·.whnfCoreE) (fun _ => rfl) (by rw [slotOfF_2, M.getU_tt_whnfCore])
   · exact mx_get hr hh hk (·.inferE) (fun _ => rfl) (by rw [slotOfF_3, M.getU_tt_infer])
@@ -297,32 +375,32 @@ theorem XRel.putK {s : RState} {t : XImg} (hr : XRel s t) {e : Bool} {f h k v : 
   rcases mx_xslot_cases hk with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
     ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
   · rw [slotOfF_0, M.putURaw_ff_whnf]
-    exact mx_putK hr hh h0 (by omega) hv (fun a => by
+    exact mx_putK hr hh h0 (by lia) hv (fun a => by
       show (⟨some v, dec32 (a 1), dec32 (a 2), dec32 (a 3), dec32 (a 4), dec32 (a 5), dec32 (a 6), a 7⟩ : XRec) =
         ⟨dec32 v, dec32 (a 1), dec32 (a 2), dec32 (a 3), dec32 (a 4), dec32 (a 5), dec32 (a 6), a 7⟩
       rw [hd])
   · rw [slotOfF_1, M.putURaw_ff_inferIO]
-    exact mx_putK hr hh h0 (by omega) hv (fun a => by
+    exact mx_putK hr hh h0 (by lia) hv (fun a => by
       show (⟨dec32 (a 0), some v, dec32 (a 2), dec32 (a 3), dec32 (a 4), dec32 (a 5), dec32 (a 6), a 7⟩ : XRec) =
         ⟨dec32 (a 0), dec32 v, dec32 (a 2), dec32 (a 3), dec32 (a 4), dec32 (a 5), dec32 (a 6), a 7⟩
       rw [hd])
   · rw [slotOfF_0, M.putURaw_tt_whnf]
-    exact mx_putK hr hh h0 (by omega) hv (fun a => by
+    exact mx_putK hr hh h0 (by lia) hv (fun a => by
       show (⟨dec32 (a 0), dec32 (a 1), dec32 (a 2), some v, dec32 (a 4), dec32 (a 5), dec32 (a 6), a 7⟩ : XRec) =
         ⟨dec32 (a 0), dec32 (a 1), dec32 (a 2), dec32 v, dec32 (a 4), dec32 (a 5), dec32 (a 6), a 7⟩
       rw [hd])
   · rw [slotOfF_2, M.putURaw_tt_whnfCore]
-    exact mx_putK hr hh h0 (by omega) hv (fun a => by
+    exact mx_putK hr hh h0 (by lia) hv (fun a => by
       show (⟨dec32 (a 0), dec32 (a 1), some v, dec32 (a 3), dec32 (a 4), dec32 (a 5), dec32 (a 6), a 7⟩ : XRec) =
         ⟨dec32 (a 0), dec32 (a 1), dec32 v, dec32 (a 3), dec32 (a 4), dec32 (a 5), dec32 (a 6), a 7⟩
       rw [hd])
   · rw [slotOfF_3, M.putURaw_tt_infer]
-    exact mx_putK hr hh h0 (by omega) hv (fun a => by
+    exact mx_putK hr hh h0 (by lia) hv (fun a => by
       show (⟨dec32 (a 0), dec32 (a 1), dec32 (a 2), dec32 (a 3), some v, dec32 (a 5), dec32 (a 6), a 7⟩ : XRec) =
         ⟨dec32 (a 0), dec32 (a 1), dec32 (a 2), dec32 (a 3), dec32 v, dec32 (a 5), dec32 (a 6), a 7⟩
       rw [hd])
   · rw [slotOfF_1, M.putURaw_tt_inferIO]
-    exact mx_putK hr hh h0 (by omega) hv (fun a => by
+    exact mx_putK hr hh h0 (by lia) hv (fun a => by
       show (⟨dec32 (a 0), dec32 (a 1), dec32 (a 2), dec32 (a 3), dec32 (a 4), some v, dec32 (a 6), a 7⟩ : XRec) =
         ⟨dec32 (a 0), dec32 (a 1), dec32 (a 2), dec32 (a 3), dec32 (a 4), dec32 v, dec32 (a 6), a 7⟩
       rw [hd])
@@ -331,46 +409,48 @@ theorem XRel.putK {s : RState} {t : XImg} (hr : XRel s t) {e : Bool} {f h k v : 
 theorem XRel.putWRaw {s : RState} {t : XImg} (hr : XRel s t) {h v : Nat} (hh : h < 2 ^ 32) (h0 : h ≠ 0) (hv0 : v ≠ 0) (hv : v < 2 ^ 32) :
     XRel (s.putWRaw h v) (t.putK 6 h v) := by
   have hd := mx_decv hv0
-  exact mx_putK hr hh h0 (by omega) hv (fun a => by
+  exact mx_putK hr hh h0 (by lia) hv (fun a => by
     show (⟨dec32 (a 0), dec32 (a 1), dec32 (a 2), dec32 (a 3), dec32 (a 4), dec32 (a 5), some v, a 7⟩ : XRec) =
       ⟨dec32 (a 0), dec32 (a 1), dec32 (a 2), dec32 (a 3), dec32 (a 4), dec32 (a 5), dec32 v, a 7⟩
     rw [hd])
 
-/-- **A read of the accepted type is the machine's word**: record slot 6 of the key's record, 0 without one. -/
-theorem XRel.getW {s : RState} {t : XImg} (hr : XRel s t) {h : Nat} (hh : h < 2 ^ 32) :
-    s.getW h = dec32 (match t.find h with | none => 0 | some i => t.recAt (hi32 (t.slot i)) 6) := by
-  unfold RState.getW
-  rw [hr.map h hh]
-  cases t.find h with
-  | none => rfl
-  | some i => rfl
+theorem XRel.getW {s : RState} {t : XImg} (hr : XRel s t) {h : Nat} (hh : h < 2 ^ 32) : s.getW h = dec32 (t.both false 6 h) := by
+  unfold RState.getW RState.xGet XImg.both
+  rw [mx_or, mx_one hr hh (·.want) (fun _ => rfl), mx_two hr (·.want) (fun _ => rfl)]
 
 /-- **A mark's write is the model's mark put**: record slot 7 (XR_SLOT_SEEN) of the key set to the `u32` `v`. -/
 theorem XRel.putMark {s : RState} {t : XImg} (hr : XRel s t) {h v : Nat} (hh : h < 2 ^ 32) (h0 : h ≠ 0) (hv : v < 2 ^ 32) :
     XRel (s.xPut h fun x => { x with seen := v }) (t.putK 7 h v) :=
-  mx_putK hr hh h0 (by omega) hv (fun _ => rfl)
+  mx_putK hr hh h0 (by lia) hv (fun _ => rfl)
 
 /-- **`kr_x_seen`'s write is the model's mark put**: record slot 7 (XR_SLOT_SEEN) of the key set to `1`. -/
 theorem XRel.putSeen {s : RState} {t : XImg} (hr : XRel s t) {h : Nat} (hh : h < 2 ^ 32) (h0 : h ≠ 0) :
     XRel (s.xPut h fun x => { x with seen := 1 }) (t.putK 7 h 1) :=
-  mx_putK hr hh h0 (by omega) (by omega) (fun _ => rfl)
+  mx_putK hr hh h0 (by lia) (by lia) (fun _ => rfl)
+
+theorem XRel.putKW {s : RState} {t : XImg} (hr : XRel s t) (q : Bool) {h v : Nat} (hh : h < 2 ^ 32) (h0 : h ≠ 0) (hv0 : v ≠ 0) (hv : v < 2 ^ 32) :
+    XRel (s.xPutW q h fun x => { x with whnfP := some v }) (t.putKW q h v) :=
+  mx_putKW hr q hh h0 hv0 hv fun a => by
+    show (⟨some v, dec32 (a 1), dec32 (a 2), dec32 (a 3), dec32 (a 4), dec32 (a 5), dec32 (a 6), a 7⟩ : XRec) =
+      ⟨dec32 v, dec32 (a 1), dec32 (a 2), dec32 (a 3), dec32 (a 4), dec32 (a 5), dec32 (a 6), a 7⟩
+    rw [mx_decv hv0]
 
 /-- A PAIR write leaves the X-records. -/
 theorem XRel.putBRaw {s : RState} {t : XImg} (hr : XRel s t) (e : Bool) (k : Handle × Handle) (r : Bool) :
     XRel (s.putBRaw e k r) t := by
-  rw [M.putBRaw_eq]; exact mx_same hr rfl rfl rfl
+  rw [M.putBRaw_eq]; exact mx_same hr rfl rfl rfl rfl rfl
 
 /-- A phase put of the PAIR leaves the X-map. -/
 theorem XRel.putPRaw {s : RState} {t : XImg} (hr : XRel s t) (e : Bool) (k : Handle × Handle) (r : Bool) :
     XRel (s.putPRaw e k r) t := by
-  rw [M.putPRaw_eq]; exact mx_same hr rfl rfl rfl
+  rw [M.putPRaw_eq]; exact mx_same hr rfl rfl rfl rfl rfl
 
 theorem XRel.store {s : RState} {t : XImg} (hr : XRel s t) (st : Store) : XRel { s with store := st } t :=
-  mx_same hr rfl rfl rfl
+  mx_same hr rfl rfl rfl rfl rfl
 
 /-- A T15 write (`putLRaw`, the phase memo) leaves the X-records. -/
 theorem XRel.putLRaw {s : RState} {t : XImg} (hr : XRel s t) (sid : Nat) (k v : Handle) :
     XRel (s.putLRaw sid k v) t :=
-  mx_same hr rfl rfl rfl
+  mx_same hr rfl rfl rfl rfl rfl
 
 end ConLecheX86.Prove.Kept

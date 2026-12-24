@@ -81,7 +81,7 @@ theorem r_char (g : A.G) :
   change x.lo.toNat + 2048 ≤ t.regs.rsp.toBitVec.toNat at hneed
   rw [hrec] at hrecat hlive
   obtain ⟨⟨hlnm, hlty⟩, hlv⟩ := hlive
-  have hst : GStk x.lo t 104 (t.regs.rsp.toBitVec - 104#64) := g_stk rfl hal (by decide) hsa (by omega)
+  have hst : GStk x.lo t 104 (t.regs.rsp.toBitVec - 104#64) := g_stk rfl hal (by decide) hsa (by lia)
   have hrd := hst.rd
   have hwr := hst.wr
   have h14S : s.regs.r14.toBitVec = x.S := by rw [h14]; exact h14t
@@ -105,7 +105,7 @@ theorem r_char (g : A.G) :
       ((t.regs.rsp.toBitVec - 100#64) ↦₃₂ BitVec.ofNat 32 v) ∗ memRegion (t.regs.rsp.toBitVec - 96#64) 4 ∗
       memRegion (t.regs.rsp.toBitVec - 92#64) 4 ∗ memRegion (t.regs.rsp.toBitVec - 88#64) 8) := ⟨_, rfl⟩
   rw [← hFm]
-  refine g_env hFL Fm (by xent) hst hsp (by first | rfl | exact hdf) h14 h15 h14t h15t hlo0 (by omega) hA hV1 hNL
+  refine g_env hFL Fm (by xent) hst hsp (by first | rfl | exact hdf) h14 h15 h14t h15t hlo0 (by lia) hA hV1 hNL
     X86WP.tgt_label ?_
   clear hd ha hw1 hl1
   intro s2 g2 hr2 hg2 hlo2 hf2 hV2
@@ -115,7 +115,7 @@ theorem r_char (g : A.G) :
   · xend
     exact Or.inr ⟨giveUpAt_of GiveUp.decline h14 h15 (by first | rfl | exact hdf) ⟨rfl, rfl, rfl, rfl⟩, by xdrop hm⟩
   have hb2 := resZ_true hr2 (by assumption)
-  refine g_find hFL Fm (by xent) hst hsp rfl h14 h15 h14t h15t hlo2 (by omega) hA hV2 hF X86WP.tgt_label hw1 hl1 rfl ?_
+  refine g_find hFL Fm (by xent) hst hsp rfl h14 h15 h14t h15t hlo2 (by lia) hA hV2 hF X86WP.tgt_label hw1 hl1 rfl ?_
   clear hd ha hw1 hl1
   intro s3 g3 hr3 hg3 hlo3 hf3 hV3
   refine rd_slotN hP hlo3 hA.1 (S := x.S) (B := x.B) (d := x.d) (σ := x.σ) (g := g3) (by xent) h14S 0 8192 (by decide)
@@ -124,7 +124,7 @@ theorem r_char (g : A.G) :
   · xend
     exact Or.inr ⟨giveUpAt_of GiveUp.decline h14 h15 (by first | rfl | exact hdf) ⟨rfl, rfl, rfl, rfl⟩, by xdrop hm⟩
   have hb3 := resNZ_true hr3 (by assumption)
-  refine g_find hFL Fm (by xent) hst hsp rfl h14 h15 h14t h15t hlo3 (by omega) hA hV3 hF X86WP.tgt_label hw1 hl1 rfl ?_
+  refine g_find hFL Fm (by xent) hst hsp rfl h14 h15 h14t h15t hlo3 (by lia) hA hV3 hF X86WP.tgt_label hw1 hl1 rfl ?_
   clear hd ha hw1 hl1
   intro s4 g4 hr4 hg4 hlo4 hf4 hV4
   refine rd_slotN hP hlo4 hA.1 (S := x.S) (B := x.B) (d := x.d) (σ := x.σ) (g := g4) (by xent) h14S 42 8360 (by decide)
@@ -133,7 +133,7 @@ theorem r_char (g : A.G) :
   · xend
     exact Or.inr ⟨giveUpAt_of GiveUp.decline h14 h15 (by first | rfl | exact hdf) ⟨rfl, rfl, rfl, rfl⟩, by xdrop hm⟩
   have hb4 := resNZ_true hr4 (by assumption)
-  refine g_find hFL Fm (by xent) hst hsp rfl h14 h15 h14t h15t hlo4 (by omega) hA hV4 hF X86WP.tgt_label hw1 hl1 rfl ?_
+  refine g_find hFL Fm (by xent) hst hsp rfl h14 h15 h14t h15t hlo4 (by lia) hA hV4 hF X86WP.tgt_label hw1 hl1 rfl ?_
   clear hd ha hw1 hl1
   intro s5 g5 hr5 hg5 hlo5 hf5 hV5
   refine rd_slotN hP hlo5 hA.1 (S := x.S) (B := x.B) (d := x.d) (σ := x.σ) (g := g5) (by xent) h14S 43 8364 (by decide)
@@ -142,7 +142,7 @@ theorem r_char (g : A.G) :
   · xend
     exact Or.inr ⟨giveUpAt_of GiveUp.decline h14 h15 (by first | rfl | exact hdf) ⟨rfl, rfl, rfl, rfl⟩, by xdrop hm⟩
   have hb5 := resNZ_true hr5 (by assumption)
-  refine g_find hFL Fm (by xent) hst hsp rfl h14 h15 h14t h15t hlo5 (by omega) hA hV5 hF X86WP.tgt_label hw1 hl1 rfl ?_
+  refine g_find hFL Fm (by xent) hst hsp rfl h14 h15 h14t h15t hlo5 (by lia) hA hV5 hF X86WP.tgt_label hw1 hl1 rfl ?_
   clear hd ha hw1 hl1
   intro s6 g6 hr6 hg6 hlo6 hf6 hV6
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9⟩ := fr_addr hsp

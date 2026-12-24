@@ -59,14 +59,14 @@ def limbPreM (M : LMap) (W : BitVec 64) : SepProp :=
 omit [XHost] in
 theorem limbLay_eq (M : LMap) (W : BitVec 64) (h8 : M.cLimb % 8 = 0) : LimbLay M W = limbPreM M W := by
   have h23 : (2 : Nat) ^ EL_WORD_SHIFT = 8 := by decide
-  have h0 : M.cLimb - 8 * (M.cLimb / 8) = 0 := by omega
+  have h0 : M.cLimb - 8 * (M.cLimb / 8) = 0 := by lia
   have htail : ConLecheX86.Prove.View.areaTail W M.limb M.cLimb (M.cLimb / 8) = emp := by
     unfold ConLecheX86.Prove.View.areaTail
     rw [h0]
     rfl
   unfold LimbLay limbWordsM limbPreM
   simp only [cellsAt, zeroAreas, sepConj_emp, ConLecheX86.Prove.Nat.Node.LimbCells, List.length_replicate, h23]
-  rw [ConLecheX86.Prove.View.area_split W M.limb M.cLimb (M.cLimb / 8) (by omega), htail, sepConj_emp]
+  rw [ConLecheX86.Prove.View.area_split W M.limb M.cLimb (M.cLimb / 8) (by lia), htail, sepConj_emp]
   simp only [at', nb, ConLecheX86.Prove.View.WholeM.limbW, S_LIMB_BASE, S_LIMB_CAP]
   ac_rfl
 

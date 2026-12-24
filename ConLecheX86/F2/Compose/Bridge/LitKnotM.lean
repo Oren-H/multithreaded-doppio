@@ -85,7 +85,7 @@ theorem litOkK_of_litOkCM (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.
   · exact Entails.of_eq (cells_splitM M L y.S y.B t.regs.r14.toBitVec t.regs.r15.toBitVec
       y.x y.lim y.φ y.e _ R _ hR h14 h15 rfl rfl rfl rfl)
   · have hf64 : y.φ < 2 ^ 64 :=
-      Nat.lt_of_le_of_lt hφt (by simp only [ConLecheX86.Prove.F7.fuelTop]; omega)
+      Nat.lt_of_le_of_lt hφt (by simp only [ConLecheX86.Prove.F7.fuelTop]; lia)
     have hlo16 : y.lo.toNat + 16 ≤ t.regs.rsp.toBitVec.toNat :=
       Nat.le_trans (Nat.add_le_add_left hnd _) hroom
     exact ⟨⟨⟨hso, henv.rep, hf64, hlen, hbas⟩, hmask, hdi, hnames⟩, hlo16⟩

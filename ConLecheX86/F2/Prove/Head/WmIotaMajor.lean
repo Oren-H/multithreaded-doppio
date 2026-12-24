@@ -16,7 +16,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7
 open_if_ns ConLecheX86.F2.Prove.F7
 open ConLecheX86.Prove.F7.IotaRec (rulesOff)
 
-theorem meas_v {h : Nat} (hh : h < 2 ^ 32) : 2 ^ 66 + h < 2 ^ 67 + 1 := by omega
+theorem meas_v {h : Nat} (hh : h < 2 ^ 32) : 2 ^ 66 + h < 2 ^ 67 + 1 := by lia
 
 section Regions
 
@@ -35,7 +35,7 @@ theorem r_slow {k : Nat} (hk : XInfixAt code k) (n : Nat) (hpm : (prepareMajorC 
   xenter hk
   obtain ⟨h0, hf, h13, hps⟩ := hpre
   have hb := t_of_s hf.hsp
-  obtain ⟨hsr, hsw⟩ : StackAt 72 t.regs.rsp.toBitVec := h0.harea.guard (by have := h0.hlo1; unfold cStackSlack at this; omega)
+  obtain ⟨hsr, hsw⟩ : StackAt 72 t.regs.rsp.toBitVec := h0.harea.guard (by have := h0.hlo1; unfold cStackSlack at this; lia)
   rw [hb] at hsr hsw
   obtain ⟨hal0, harea8, hneed0⟩ := call_area W h0 hf
   have hreg := h0.hregs
@@ -88,7 +88,7 @@ theorem r_sm {k : Nat} (hk : XInfixAt code k) (n : Nat) (hmtc : (majorToCtorC W 
   xenter hk
   obtain ⟨h0, hf, hsp, hlive, hrun, h10⟩ := hpre
   have hb := t_of_s hf.hsp
-  obtain ⟨hsr, hsw⟩ : StackAt 72 t.regs.rsp.toBitVec := h0.harea.guard (by have := h0.hlo1; unfold cStackSlack at this; omega)
+  obtain ⟨hsr, hsw⟩ : StackAt 72 t.regs.rsp.toBitVec := h0.harea.guard (by have := h0.hlo1; unfold cStackSlack at this; lia)
   rw [hb] at hsr hsw
   obtain ⟨hal0, harea8, hneed0⟩ := call_area W h0 hf
   have hreg := h0.hregs

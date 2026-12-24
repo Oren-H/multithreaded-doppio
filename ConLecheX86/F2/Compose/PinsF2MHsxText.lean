@@ -13,27 +13,27 @@ open ConLecheX86.F2.Compose.PinsM.Keep (RgKw RwApart)
 
 namespace ConLecheX86.F2.Compose.PinsM.Hsx
 
-theorem hsx_of [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
+theorem hsx_of [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
     (k0 k1 : Nat) (a : CallArgs) (hB : BootOK a)
     (hnm : ∀ x b, (x - (ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5.xgJ5 a).ids.nm.base).toNat <
       4 * (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).cIdmap →
-      RgKw ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata k0 k1 a x (.rw b))
+      RgKw ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata k0 k1 a x (.rw b))
     (hlv : ∀ x b, (x - (ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5.xgJ5 a).ids.lv.base).toNat <
       4 * (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).cIdmap →
-      RgKw ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata k0 k1 a x (.rw b))
+      RgKw ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata k0 k1 a x (.rw b))
     (hex : ∀ x b, (x - (ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5.xgJ5 a).ids.ex.base).toNat <
       4 * (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).cIdmap →
-      RgKw ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata k0 k1 a x (.rw b))
+      RgKw ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata k0 k1 a x (.rw b))
     (hhb : ∀ x b, (x - (ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5.xgJ5 a).hi.hb).toNat <
       (ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5.xgJ5 a).hi.area.length →
-      RgKw ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata k0 k1 a x (.rw b))
+      RgKw ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata k0 k1 a x (.rw b))
     (hdeps : ∀ x b, (x - ConLecheX86.Prove.F10.HoistC16.depsA).toNat < 120 →
-      RgKw ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata k0 k1 a x (.ro b)) :
+      RgKw ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata k0 k1 a x (.ro b)) :
     ∀ g, ConLecheX86.F2.Compose.Supply.PostFactsT.postFactsJT (fun _ _ => true)
         ConLecheX86.F2.Compose.Value.prelude3 ConLecheX86.F2.Prove.F10.PrepTwinC16.hiKeep16
         (ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5.xgJ5 a) g (Wof a)
         (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) →
-      Supp (RgKw ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata k0 k1 a)
+      Supp (RgKw ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata k0 k1 a)
         (ConLecheX86.F2.Compose.FrPostM.HalfMT.XT ConLecheX86.F2.Prove.F10.HoistRoom.hoistV (Wof a)
           g.ids g.hi) := by
   intro g hf
@@ -51,18 +51,18 @@ theorem hsx_of [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.co
       ConLecheX86.F2.Compose.FrPostM.HalfMT.XTo ConLecheX86.F2.Prove.F10.HoistRoom.hoistV (Wof a) (ConLecheX86.F2.Compose.FrPostM.HalfMT.whole g.ids) g.hi from
     ConLecheX86.F2.Compose.FrPostM.HalfMT.xt_whole hlvL hxmL fun h => (hia.off h).1]
   unfold ConLecheX86.F2.Compose.FrPostM.HalfMT.XTo
-  refine supp_sepConj (supp_words32 _ _ (by omega) fun x b hx => hnm x b ?_)
-    (supp_sepConj (supp_words32 _ _ (by omega) fun x b hx => hlv x b ?_)
-      (supp_sepConj (supp_words32 _ _ (by omega) fun x b hx => hex x b ?_) ?_))
+  refine supp_sepConj (supp_words32 _ _ (by lia) fun x b hx => hnm x b ?_)
+    (supp_sepConj (supp_words32 _ _ (by lia) fun x b hx => hlv x b ?_)
+      (supp_sepConj (supp_words32 _ _ (by lia) fun x b hx => hex x b ?_) ?_))
   · rw [hnmW, hc] at hx; rw [← hik.nm]; exact hx
   · rw [hlvW, hc] at hx; rw [← hik.lv]; exact hx
   · rw [hexW, hc] at hx; rw [← hik.ex]; exact hx
   show Supp _ (ConLecheX86.Prove.F10.HoistC16.HCells (Wof a) g.hi)
   unfold ConLecheX86.Prove.F10.HoistC16.HCells
-  refine supp_sepConj (supp_pt64 _ _ (word_rgKw hB 1608 (by omega) (by omega)))
-    (supp_sepConj (supp_pt64 _ _ (word_rgKw hB 2160 (by omega) (by omega)))
+  refine supp_sepConj (supp_pt64 _ _ (word_rgKw hB 1608 (by lia) (by lia)))
+    (supp_sepConj (supp_pt64 _ _ (word_rgKw hB 2160 (by lia) (by lia)))
       (supp_sepConj (supp_bytes _ _ fun x b hx => hhb x b ?_)
-        (supp_bytesRO _ _ (by rw [depsBytes_length16]; omega) fun x b hx => hdeps x b ?_)))
+        (supp_bytesRO _ _ (by rw [depsBytes_length16]; lia) fun x b hx => hdeps x b ?_)))
   · rw [hk.1, hk.2.1] at hx; exact hx
   · rw [depsBytes_length16] at hx; exact hx
 

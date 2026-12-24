@@ -23,7 +23,7 @@ theorem goE_meets_at {V : Tables2} {dm dd : Nat} (cal : CalleesM V dm) (ih : GoE
     (goEC V dm dd).Meets dd (Kraken.Labels.label! "inst_rev_go_e") := by
   rcases Nat.lt_or_ge dd (2 ^ 64) with hdd | hdd
   · intro x R ra t hcall hargs hacc hstk
-    have hmem := sysv_call_heap (by omega) hcall
+    have hmem := sysv_call_heap (by lia) hcall
     obtain ⟨hal, hdf, _⟩ := hcall
     exact (GoE.cuts V dd x R ra t).runs_label (fun c => match c with
       | .entry => GoE.r_entry hk x R ra t hargs hacc hstk hdd hal

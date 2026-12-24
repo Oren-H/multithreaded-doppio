@@ -70,7 +70,7 @@ theorem kid_meets_of_go (V : Tables2) (n : Nat) {k : Nat} (hk : XInfixAt Kid.cod
     (hgo : (goBelow V n).Meets 0 (Kraken.Labels.label! "cap_promote_go")) :
     (kidBelow V n).Meets 0 (Kraken.Labels.label! "cap_promote_kid") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, -⟩ := hcall
   have hal8 : t.regs.rsp.toBitVec.toNat % 16 = 8 := hal
   obtain ⟨hargsK, hlt⟩ := hargs
@@ -99,7 +99,7 @@ theorem kid_meets_of_go (V : Tables2) (n : Nat) {k : Nat} (hk : XInfixAt Kid.cod
     refine RdOK.within_wr hsacc.1 ?_
     rw [BitVec.add_comm, BitVec.add_sub_cancel]
     simp only [BitVec.toNat_ofNat]
-    omega
+    lia
   rw [label_addr hk (j := 0) (by rfl)]
   refine runs_of_wpS_cont (s := t) (infix_b0 hk) hmem2 ?_
   xstep 3
@@ -107,7 +107,7 @@ theorem kid_meets_of_go (V : Tables2) (n : Nat) {k : Nat} (hk : XInfixAt Kid.cod
     rename_i hlow
     have hlow' : t.regs.rdi.toBitVec.toNat < x.sb := by
       rw [BitVec.ult_eq_decide, decide_eq_true_eq, BitVec.toNat_ofNat,
-        Nat.mod_eq_of_lt (show x.sb < 2 ^ 64 by omega)] at hlow
+        Nat.mod_eq_of_lt (show x.sb < 2 ^ 64 by lia)] at hlow
       exact hlow
     intro m hm
     rw [label_addr hk (j := Code.b_cap_promote_kid.length) (by rfl)]
@@ -129,8 +129,8 @@ theorem kid_meets_of_go (V : Tables2) (n : Nat) {k : Nat} (hk : XInfixAt Kid.cod
         ConLecheX86.Model.Store.PadsOK2 x.st x.img.us :=
       ⟨PromotedW.of_low hlow', himg, hvok, hvacc, Grow2.refl _, hlr, hscr, hsag, rfl,
         fun _ _ h1 h2 => (by rw [h1] at h2; cases h2),
-        fun _ h1 h2 => absurd h2 (by omega), hpads⟩
-    refine sysv_ret_mem (d := 0) (by omega) (SepProp.Satisfies.mono ?_ hm')
+        fun _ h1 h2 => absurd h2 (by lia), hpads⟩
+    refine sysv_ret_mem (d := 0) (by lia) (SepProp.Satisfies.mono ?_ hm')
     refine SepProp.entails_trans (ret_ent (V := V) x (r := t.regs.rsp.toBitVec)) ?_
     refine SepProp.sepConj_mono_right (SepProp.sepConj_mono_right
       (SepProp.sepConj_mono_left ?_))
@@ -141,7 +141,7 @@ theorem kid_meets_of_go (V : Tables2) (n : Nat) {k : Nat} (hk : XInfixAt Kid.cod
     rename_i hge0
     have hge : x.sb ≤ t.regs.rdi.toBitVec.toNat := by
       rw [BitVec.ult_eq_decide, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_ofNat,
-        Nat.mod_eq_of_lt (show x.sb < 2 ^ 64 by omega)] at hge0
+        Nat.mod_eq_of_lt (show x.sb < 2 ^ 64 by lia)] at hge0
       exact hge0
     xjmpRe hgo with x
     case hdD => exact Nat.le_refl 0

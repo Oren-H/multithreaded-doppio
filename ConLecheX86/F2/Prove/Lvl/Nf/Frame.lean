@@ -26,23 +26,23 @@ structure PoolOK [XHost] (P : BitVec 64) (W : List (BitVec 64)) : Prop where
 def SameBelow (n : Nat) (W W' : List (BitVec 64)) : Prop := W'.length = W.length ∧ ∀ j, j < n → W'.getD j 0#64 = W.getD j 0#64
 
 theorem At_toNat {P : BitVec 64} {i : Nat} (hP : P.toNat + 208000 < 2 ^ 64) (hi : i ≤ 5200) : (At P i).toNat = P.toNat + 40 * i := by
-  unfold At; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  unfold At; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
 
 theorem At_inj {P : BitVec 64} {i j : Nat} (hP : P.toNat + 208000 < 2 ^ 64) (hi : i ≤ 5200) (hj : j ≤ 5200) : At P i = At P j ↔ i = j := by
   constructor
   · intro h
     have := congrArg BitVec.toNat h
-    rw [At_toNat hP hi, At_toNat hP hj] at this; omega
+    rw [At_toNat hP hi, At_toNat hP hj] at this; lia
   · rintro rfl; rfl
 
 theorem At_succ (P : BitVec 64) (i : Nat) : At P i + 40#64 = At P (i + 1) := by
   unfold At; rw [BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
 
 theorem At_ne_zero {P : BitVec 64} {i : Nat} (h0 : 0 < P.toNat) (hP : P.toNat + 208000 < 2 ^ 64) (hi : i ≤ 5200) : At P i ≠ 0#64 := by
   intro h
   have := congrArg BitVec.toNat h
-  rw [At_toNat hP hi, BitVec.toNat_ofNat] at this; omega
+  rw [At_toNat hP hi, BitVec.toNat_ofNat] at this; lia
 
 /-! ## The lists' routines -/
 

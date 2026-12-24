@@ -230,10 +230,10 @@ theorem r5 {k : Nat} (hk : XInfixAt code k) (FA : FlagsView) (nd np : Nat) (hnp 
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 56) % 2 ^ 64 := by
       rw [htsp, BitVec.toNat_add]; rfl
     have := t.regs.rsp.toBitVec.isLt
-    omega
+    lia
   have harea' : StackArea a.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := harea.below (n := 64) (by omega)
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 8#64 by rw [htsp]; bv_omega]
+    have := harea.below (n := 64) (by lia)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 8#64 by rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       at this
   have e7 : shCtors hdr1 = shCtors hdrE := copy_getD hcp (by decide) (by decide)
   have hcwIn : InRO a.a.R (shCtors hdr1) cwG := by rw [e7]; exact hG.cwIn
@@ -304,14 +304,14 @@ theorem r5 {k : Nat} (hk : XInfixAt code k) (FA : FlagsView) (nd np : Nat) (hnp 
     case hrep => exact hrep
     case htop => exact Nat.le_trans hφ hφt
     case hlo => exact hlim
-    case hneed => show a.lo.toNat + (48 + np) + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+    case hneed => show a.lo.toNat + (48 + np) + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
     case hroom => exact hroom
     case hw => exact ⟨hrbP.1, Nest.NsRoomOK.of_empty rfl _⟩
     case hacc => exact hka
     case hracc => exact hra.mono hrt hroom.le2
     case hxacc => exact ⟨ROAcc_append hroa hRacc, hbacc, htopb, hbw, hnsa, hwr⟩
     case harea => exact harea'
-    case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; omega
+    case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; lia
     case hdf => first | rfl | exact hdf
     case hend =>
       intro ra' a' s' hg' hm'

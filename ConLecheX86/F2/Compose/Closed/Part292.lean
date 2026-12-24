@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.Walk.GoNBase
 import ConLecheX86.F2.Prove.Walk.GoMeets
 import ConLecheX86.F2.Prove.Walk.Inst1Text

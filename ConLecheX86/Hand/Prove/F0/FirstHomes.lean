@@ -59,8 +59,8 @@ theorem flgGen_le (M : LMap) (inl : Nat) : flgGen M inl ≤ lgGenM M.toLMap inl 
 
 /-- The first range has at least eight places. -/
 theorem flgGen_ge {M : LMap} {inl : Nat} (h : 3 ≤ lgGenM M.toLMap inl) : 3 ≤ flgGen M inl := by
-  have h21 : 21 ≤ Nat.log2 (max (xOf inl / 2 ^ 5) (2 ^ 21)) := (Nat.le_log2 (by have := Nat.two_pow_pos 21; omega)).mpr (Nat.le_max_right _ _)
-  unfold flgGen; split <;> omega
+  have h21 : 21 ≤ Nat.log2 (max (xOf inl / 2 ^ 5) (2 ^ 21)) := (Nat.le_log2 (by have := Nat.two_pow_pos 21; lia)).mpr (Nat.le_max_right _ _)
+  unfold flgGen; split <;> lia
 
 /-- The text's clamp of the range: `cmpq M, Y; cmovbq M; cmpq C; cmovaq C`. -/
 theorem clamp_eq {Y M C : BitVec 64} {y n c : Nat} (hY : Y.toNat = y) (hM : M.toNat = 2 ^ n) (hC : C.toNat = c) :
@@ -69,21 +69,21 @@ theorem clamp_eq {Y M C : BitVec 64} {y n c : Nat} (hY : Y.toNat = y) (hM : M.to
     by_cases h : Y.ult M = true
     · have h' := h
       rw [BitVec.ult_eq_decide, decide_eq_true_eq, hY, hM] at h'
-      rw [ite_eq_left h, hM]; omega
+      rw [ite_eq_left h, hM]; lia
     · have h' := h
       rw [BitVec.ult_eq_decide, decide_eq_true_eq, hY, hM] at h'
-      rw [ite_eq_right h, hY]; omega
+      rw [ite_eq_right h, hY]; lia
   apply BitVec.eq_of_toNat_eq
   have hlt := (if Y.ult M = true then M else Y).isLt
   rw [show (nb (min (max y (2 ^ n)) c)).toNat = min (max y (2 ^ n)) c from by
-    show (BitVec.ofNat 64 _).toNat = _; rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (by omega)]
+    show (BitVec.ofNat 64 _).toNat = _; rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (by lia)]
   by_cases h : C.ult (if Y.ult M = true then M else Y) = true
   · have h' := h
     rw [BitVec.ult_eq_decide, decide_eq_true_eq, hC, hV] at h'
-    rw [ite_eq_left h, hC]; omega
+    rw [ite_eq_left h, hC]; lia
   · have h' := h
     rw [BitVec.ult_eq_decide, decide_eq_true_eq, hC, hV] at h'
-    rw [ite_eq_right h, hV]; omega
+    rw [ite_eq_right h, hV]; lia
 
 theorem nb_toNat {n : Nat} (h : n < 2 ^ 64) : (nb n).toNat = n := by
   show (BitVec.ofNat 64 n).toNat = n
@@ -105,23 +105,23 @@ theorem nearR_eq {Y D : BitVec 64} {x k d c : Nat} (hY : Y.toNat = x / 2 ^ k) (h
   by_cases h : (nb c).ult (Y + D) = true
   · have h' := h
     rw [BitVec.ult_eq_decide, decide_eq_true_eq, hC, hV] at h'
-    rw [ite_eq_left h, hC]; omega
+    rw [ite_eq_left h, hC]; lia
   · have h' := h
     rw [BitVec.ult_eq_decide, decide_eq_true_eq, hC, hV] at h'
-    rw [ite_eq_right h, hV]; omega
+    rw [ite_eq_right h, hV]; lia
 
 /-- The clamped length leaves room for the places beside. -/
 theorem near_lt (inl : Nat) : xOf inl / 2 ^ 5 + 4194304 < 2 ^ 64 := by
   have h : xOf inl ≤ ConLecheX86.Model.Layout.C_INLEN_CLAMP := Nat.min_le_right _ _
   have h2 : ConLecheX86.Model.Layout.C_INLEN_CLAMP < 2 ^ 63 := by decide
-  omega
+  lia
 
 /-- A power of two below the word's. -/
-theorem pow_lt {L : Nat} (h : L < 32) : 2 ^ L < 2 ^ 64 := Nat.pow_lt_pow_right (by decide) (by omega)
+theorem pow_lt {L : Nat} (h : L < 32) : 2 ^ L < 2 ^ 64 := Nat.pow_lt_pow_right (by decide) (by lia)
 
 theorem tapp_lt {L : Nat} (h : L < 32) : tappLimit L < 2 ^ 64 := by
   have := pow_lt h
-  unfold ConLecheX86.F2.Prove.F0.TappLimit.tappLimit; omega
+  unfold ConLecheX86.F2.Prove.F0.TappLimit.tappLimit; lia
 
 /-- The source of the second `bsrq` is not zero. -/
 theorem max_ne {Y M : BitVec 64} (hM : 1 ≤ M.toNat) : (if Y.ult M = true then M else Y) ≠ 0 := by
@@ -130,7 +130,7 @@ theorem max_ne {Y M : BitVec 64} (hM : 1 ≤ M.toNat) : (if Y.ult M = true then 
     · exact hM
     · rename_i hc
       simp only [BitVec.ult_eq_decide, decide_eq_true_eq] at hc
-      omega
+      lia
   intro h0
   rw [h0] at hv
   exact absurd hv (by decide)
@@ -141,27 +141,27 @@ theorem fsh_eq {Y M : BitVec 64} {y n L : Nat} (hY : Y.toNat = y) (hM : M.toNat 
   have hP : 2 ^ n < 2 ^ 62 := Nat.pow_lt_pow_right (by decide) hn
   have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
   have hV : (if Y.ult M = true then M else Y).toNat = max y (2 ^ n) := by
-    split <;> rename_i hc <;> simp only [BitVec.ult_eq_decide, decide_eq_true_eq] at hc <;> omega
-  have hne := max_ne (Y := Y) (M := M) (by omega)
+    split <;> rename_i hc <;> simp only [BitVec.ult_eq_decide, decide_eq_true_eq] at hc <;> lia
+  have hne := max_ne (Y := Y) (M := M) (by lia)
   generalize (if Y.ult M = true then M else Y) = V at hV hne ⊢
   have hb := ConLecheX86.Prove.F0.Layout.bsr_toNat hne
   rw [hV] at hb
-  have hlt : Nat.log2 (max y (2 ^ n)) < 62 := (Nat.log2_lt (by omega)).2 (by omega)
+  have hlt : Nat.log2 (max y (2 ^ n)) < 62 := (Nat.log2_lt (by lia)).2 (by lia)
   generalize Nat.log2 (max y (2 ^ n)) = k at hb hlt ⊢
   generalize 63#64 - BitVec.clz V = B at hb ⊢
   have hA : (BitVec.setWidth 64 (61#32 - BitVec.setWidth 32 B)).toNat = 61 - k := by
     rw [BitVec.toNat_setWidth, BitVec.toNat_sub, BitVec.toNat_setWidth, hb, BitVec.toNat_ofNat]
-    omega
+    lia
   generalize BitVec.setWidth 64 (61#32 - BitVec.setWidth 32 B) = A at hA ⊢
-  have hS : (nb (61 - L)).toNat = 61 - L := nb_toNat (by omega)
+  have hS : (nb (61 - L)).toNat = 61 - L := nb_toNat (by lia)
   apply BitVec.eq_of_toNat_eq
-  rw [nb_toNat (by omega)]
-  split <;> rename_i hc <;> rw [BitVec.ult_eq_decide, decide_eq_true_eq, hA, hS] at hc <;> omega
+  rw [nb_toNat (by lia)]
+  split <;> rename_i hc <;> rw [BitVec.ult_eq_decide, decide_eq_true_eq, hA, hS] at hc <;> lia
 
 theorem div_lt (inl : Nat) : xOf inl / 2 ^ 5 < 2 ^ 62 := by
   have h := ConLecheX86.Prove.F0.Layout.div_toNat inl 5
   rw [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow] at h
   have := (nb (xOf inl)).isLt
-  omega
+  lia
 
 end ConLecheX86.Hand.Prove.F0.FirstHomes

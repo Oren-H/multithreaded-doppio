@@ -28,7 +28,7 @@ theorem frontIdx_map {α : Type} [Inhabited α] (pre ds : List α) (ps : List (O
   | nil =>
     cases h : pre.drop k <;> simp [frontIdx, frontList]
   | cons o ps ih =>
-    have hk' : k < pre.length := by simp at hlen; omega
+    have hk' : k < pre.length := by simp at hlen; lia
     have hd : pre.drop k = pre[k] :: pre.drop (k + 1) := by
       rw [List.drop_eq_getElem_cons hk']
     rw [hd]
@@ -37,14 +37,14 @@ theorem frontIdx_map {α : Type} [Inhabited α] (pre ds : List α) (ps : List (O
     · cases o with
       | none =>
         simp only [Option.bind_none, Option.getD_none]
-        rw [getElem!_pos (pre ++ ds) k (by simp; omega), List.getElem_append_left hk']
+        rw [getElem!_pos (pre ++ ds) k (by simp; lia), List.getElem_append_left hk']
       | some i =>
         have hi : i < ds.length := hps i (by simp)
         simp only [Option.bind_some, List.getElem?_eq_getElem hi, Option.getD_some]
-        rw [getElem!_pos (pre ++ ds) (5 + i) (by simp; omega),
-          List.getElem_append_right (by omega)]
-        congr 1; omega
-    · exact ih (k + 1) (by simp at hlen ⊢; omega) (fun i hi => hps i (by simp at hi ⊢; exact Or.inr hi))
+        rw [getElem!_pos (pre ++ ds) (5 + i) (by simp; lia),
+          List.getElem_append_right (by lia)]
+        congr 1; lia
+    · exact ih (k + 1) (by simp at hlen ⊢; lia) (fun i hi => hps i (by simp at hi ⊢; exact Or.inr hi))
 
 /-- M5's `dropIdx` from an index `n`, as a filter of the positions. -/
 theorem dropIdx_eq {α : Type} [Inhabited α] (S : List Nat) (ds : List α) (n : Nat) :
@@ -79,9 +79,9 @@ theorem restIdx_map {α : Type} [Inhabited α] (pre ds : List α) (S : List Nat)
   intro i hi
   simp only [List.mem_filter, List.mem_range] at hi
   simp only [Function.comp]
-  rw [getElem!_pos (pre ++ ds) (5 + i) (by simp; omega), getElem!_pos ds i hi.1,
-    List.getElem_append_right (by omega)]
-  congr 1; omega
+  rw [getElem!_pos (pre ++ ds) (5 + i) (by simp; lia), getElem!_pos ds i hi.1,
+    List.getElem_append_right (by lia)]
+  congr 1; lia
 
 /-- The rest grows by one input index at a time (pass B's step). -/
 theorem restIdx_succ (S : List Nat) (n : Nat) :
@@ -123,7 +123,7 @@ theorem pickAt_succ (keys : List Handle) (ds : List DeclH) (r k : Nat) (hr : r <
         (if declaresH (keys.getD k 0) ds[r] then some r else none) := by
     rw [List.take_add_one, List.getElem?_eq_getElem hr, Option.toList_some, List.findIdx?_append]
     congr 1
-    have hl : (ds.take r).length = r := by simp; omega
+    have hl : (ds.take r).length = r := by simp; lia
     by_cases hd : declaresH (keys.getD k 0) ds[r] = true <;> simp [List.findIdx?_cons, hd, hl]
   rw [e]
   exact enc_or _ _ _
@@ -148,10 +148,10 @@ theorem nodup_filterMap_iff (ps : List (Option Nat)) :
         | zero => left; rfl
         | succ k =>
           cases j with
-          | zero => omega
-          | succ j => exact h k j (by omega) (by simpa using hj) (by simpa using he)
+          | zero => lia
+          | succ j => exact h k j (by lia) (by simpa using hj) (by simpa using he)
       · intro h k j hkj hj he
-        exact h (k + 1) (j + 1) (by omega) (by simpa using hj) (by simpa using he)
+        exact h (k + 1) (j + 1) (by lia) (by simpa using hj) (by simpa using he)
     | some i =>
       simp only [List.filterMap_cons, id, List.nodup_cons]
       rw [ih]
@@ -160,22 +160,22 @@ theorem nodup_filterMap_iff (ps : List (Option Nat)) :
         cases k with
         | zero =>
           cases j with
-          | zero => omega
+          | zero => lia
           | succ j =>
             exfalso; apply hn
             simp only [List.getElem?_cons_zero, List.getElem?_cons_succ] at he
             exact List.mem_filterMap.2 ⟨some i, List.mem_of_getElem? he.symm, rfl⟩
         | succ k =>
           cases j with
-          | zero => omega
-          | succ j => exact h k j (by omega) (by simpa using hj) (by simpa using he)
+          | zero => lia
+          | succ j => exact h k j (by lia) (by simpa using hj) (by simpa using he)
       · intro h
-        refine ⟨fun hm => ?_, fun k j hkj hj he => h (k + 1) (j + 1) (by omega) (by simpa using hj) (by simpa using he)⟩
+        refine ⟨fun hm => ?_, fun k j hkj hj he => h (k + 1) (j + 1) (by lia) (by simpa using hj) (by simpa using he)⟩
         obtain ⟨o, ho, hoi⟩ := List.mem_filterMap.1 hm
         obtain ⟨j, hj, hje⟩ := List.getElem_of_mem ho
         have hoi' : o = some i := hoi
         subst hoi'
-        have := h 0 (j + 1) (by omega) (by simpa using hj) (by simp [List.getElem?_eq_getElem hj, hje])
+        have := h 0 (j + 1) (by lia) (by simpa using hj) (by simp [List.getElem?_eq_getElem hj, hje])
         simp at this
 
 /-! ## Pass A inside a record -/
@@ -203,7 +203,7 @@ theorem stepT_length (cs : List (BitVec 32)) (f r : Nat) : (stepT cs f r).length
 
 theorem stepT_drop5 (cs : List (BitVec 32)) (f r : Nat) : (stepT cs f r).drop 5 = cs.drop 5 := by
   unfold stepT; split
-  · rename_i h; rw [List.drop_set_of_lt (by omega)]
+  · rename_i h; rw [List.drop_set_of_lt (by lia)]
   · rfl
 
 theorem stepT_ok (keys : List Handle) (ds : List DeclH) (i : Nat) (nm : List Handle) (n : Handle)
@@ -223,31 +223,31 @@ theorem stepT_ok (keys : List Handle) (ds : List DeclH) (i : Nat) (nm : List Han
     obtain ⟨h1, h6, h0⟩ := hcond
     by_cases hkk : k = f - 1
     · subst hkk
-      rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by omega), Option.getD_some,
-        BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+      rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by lia), Option.getD_some,
+        BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
       have hz := hcs (f - 1) hk
       rw [h0] at hz
-      have hkey : keys.getD (f - 1) 0 = n := (hf (f - 1) hk).mp (by omega)
+      have hkey : keys.getD (f - 1) 0 = n := (hf (f - 1) hk).mp (by lia)
       simp only [BitVec.toNat_zero] at hz
       unfold pickIn at hz ⊢
       rw [hc, hkey]
       split at hz
-      · omega
+      · lia
       · rename_i hp
         split at hz
-        · omega
+        · lia
         · rename_i hnm
           rw [if_neg hp]
           simp only [beq_self_eq_true, Bool.or_true, if_true]
-          omega
-    · rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), ← List.getD_eq_getElem?_getD,
-        hcs k hk, hsame (hne k hk (by omega))]
+          lia
+    · rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia), ← List.getD_eq_getElem?_getD,
+        hcs k hk, hsame (hne k hk (by lia))]
   · rename_i hcond
     by_cases hf6 : 1 ≤ f ∧ f ≤ 5
     · by_cases hkk : k = f - 1
       · subst hkk
         have hnz : cs.getD (f - 1) 0#32 ≠ 0#32 := fun h => hcond ⟨hf6.1, hf6.2, h⟩
-        have hkey : keys.getD (f - 1) 0 = n := (hf (f - 1) hk).mp (by omega)
+        have hkey : keys.getD (f - 1) 0 = n := (hf (f - 1) hk).mp (by lia)
         rw [hcs (f - 1) hk]
         have hpos : pickIn keys ds i nm (f - 1) ≠ 0 := by
           rw [← hcs (f - 1) hk]; intro h; exact hnz (BitVec.eq_of_toNat_eq (by simpa using h))
@@ -262,7 +262,7 @@ theorem stepT_ok (keys : List Handle) (ds : List DeclH) (i : Nat) (nm : List Han
             · rename_i hnm; rw [hkey] at hnm; have hnm2 : n ∈ nm := by simpa using hnm
               simp [hnm2]
             · contradiction
-      · rw [hcs k hk, hsame (hne k hk (by omega))]
-    · rw [hcs k hk, hsame (hne k hk (by omega))]
+      · rw [hcs k hk, hsame (hne k hk (by lia))]
+    · rw [hcs k hk, hsame (hne k hk (by lia))]
 
 end ConLecheX86.F2.Prove.F10.PrepPure

@@ -36,7 +36,7 @@ theorem r_stop (hG : Give x lo t) (h0 : x.d = 0) : (scuts x lo R ra t).Region ((
   have hFw := hF.wr
   have hb : x.F = s.regs.rbp.toBitVec := by rw [hM.rbp]; exact hbp.symm
   have hrr : RdOK s.regs.rsp.toBitVec 8 := by
-    rw [hM.rsp]; have := (hG.area.guard (slack := 0) (by have := hG.area.1; omega)).1; simpa using this
+    rw [hM.rsp]; have := (hG.area.guard (slack := 0) (by have := hG.area.1; lia)).1; simpa using this
   have hrsp : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec := by rw [hM.rsp]
   unfold EM FrM
   rw [hrsp]
@@ -51,7 +51,7 @@ theorem r_stop (hG : Give x lo t) (h0 : x.d = 0) : (scuts x lo R ra t).Region ((
       rw [hrsp, hb]
       xsep hm
   · rename_i h1
-    simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat] at h1; omega
+    simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat] at h1; lia
 
 end
 
@@ -75,8 +75,8 @@ theorem go_at {k : Nat} (hk : XInfixAt Go.code k) (hget : getC.Meets (Kraken.Lab
     have hE := hG.env hargs.2
     have hgo := go_at hk hget hhave hside hins hadd d
     have hme : cutMeas x .make < cutMeas x .entry := by
-      have h0 : 0 < sizeOf x.l := by cases x.l <;> simp only [Level.zero.sizeOf_spec, Level.succ.sizeOf_spec, Level.max.sizeOf_spec, Level.imax.sizeOf_spec, Level.param.sizeOf_spec] <;> omega
-      simp only [cutMeas]; omega
+      have h0 : 0 < sizeOf x.l := by cases x.l <;> simp only [Level.zero.sizeOf_spec, Level.succ.sizeOf_spec, Level.max.sizeOf_spec, Level.imax.sizeOf_spec, Level.param.sizeOf_spec] <;> lia
+      simp only [cutMeas]; lia
     refine (cuts x d lo R ra t).runs_label (fun c => ?_) .entry rfl ⟨hE, rfl, hdf⟩ hmem
     cases c with
     | entry =>

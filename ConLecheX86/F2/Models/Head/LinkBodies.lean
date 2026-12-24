@@ -123,7 +123,7 @@ theorem whnfCoreStepW_runs (henv : EnvWF env) (hk : KnotSpec P env fe eager k)
     obtain ⟨T, V, B, rfl, hT, hV, hB⟩ := decodeE_letE_of_view hv he
     have hw' : Expr.WScoped d T ∧ Expr.WScoped d V ∧ Expr.WScoped d B := by
       simpa [Expr.WScoped] using hw
-    refine RunsA.bind (Red.inst1_runs hs hB hV) ?_
+    refine RunsA.bind (RunsA.asks (Red.inst1_runs hs.asked hB hV)) ?_
     intro e' s₁ _ hs₁ _ hd'
     exact RunsA.pure' hs₁ ⟨.cont (B.instantiate1 V), rfl, hd',
       Expr.WScoped.instantiate1_gen hw'.2.1 0 hw'.2.2⟩

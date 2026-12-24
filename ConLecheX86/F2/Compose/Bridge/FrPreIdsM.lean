@@ -28,7 +28,7 @@ theorem idcap {M : LMap} {L : Nat} (hM : M.Is L) : 1 ≤ M.cIdmap ∧ M.cIdmap �
 theorem places0 {M : LMap} {xl : Nat} (hx : XlOK M xl) (W : BitVec 64) : (idsImg0 M W xl).cap + (idsImg0 M W xl).xl = M.cIdmap := by
   have h := hx.le.2
   show M.cIdmap - xl + xl = M.cIdmap
-  omega
+  lia
 
 theorem idsRoom0 {M : LMap} {L : Nat} (hM : M.Is L) (W : BitVec 64) {xl : Nat} (hx : XlOK M xl) : IdsRoom (idsImg0 M W xl) where
   maps := ⟨List.length_replicate.trans (places0 hx W).symm, List.length_replicate, List.length_replicate.trans (places0 hx W).symm,
@@ -39,7 +39,7 @@ theorem idsRoom0 {M : LMap} {L : Nat} (hM : M.Is L) (W : BitVec 64) {xl : Nat} (
   pos := by
     have h := (idcap hM).1
     show 1 ≤ M.cIdmap - xl
-    rcases hx with rfl | ⟨rfl, hc⟩ <;> omega
+    rcases hx with rfl | ⟨rfl, hc⟩ <;> lia
 
 /-- The id maps at the entry are what `fr_reset_ids` asks for: zeros, the counters 0. -/
 theorem idsReset0 {M : LMap} {L : Nat} (hM : M.Is L) (W : BitVec 64) {xl : Nat} (hx : XlOK M xl) : ConLecheX86.F2.Prove.F1.Gap.ResetOK (idsImg0 M W xl) false :=
@@ -56,9 +56,9 @@ theorem idAcc0 {M : LMap} {W : BitVec 64} {L xl : Nat} (hw : WrOK W L) (hM : M.I
     (by simp only [areas, topAreas, List.mem_append, List.mem_cons, true_or, or_true])
   have hE : M.emap + 4 * M.cIdmap ≤ M.endB := hok.inside (M.emap, 4 * M.cIdmap)
     (by simp only [areas, topAreas, List.mem_append, List.mem_cons, true_or, or_true])
-  have n := wr_at hw M.nmap (4 * M.cIdmap) (by omega) rfl
-  have l := wr_at hw M.lmap (4 * M.cIdmap) (by omega) rfl
-  have e := wr_at hw M.emap (4 * M.cIdmap) (by omega) rfl
+  have n := wr_at hw M.nmap (4 * M.cIdmap) (by lia) rfl
+  have l := wr_at hw M.lmap (4 * M.cIdmap) (by lia) rfl
+  have e := wr_at hw M.emap (4 * M.cIdmap) (by lia) rfl
   have hc : 4 * (M.cIdmap - xl) ≤ 4 * M.cIdmap := Nat.mul_le_mul_left 4 (Nat.sub_le _ _)
   have hp : (idsImg0 M W xl).cap + (idsImg0 M W xl).xl = M.cIdmap := places0 hx W
   refine ⟨fun j hj => n j (Nat.lt_of_lt_of_le hj hc), fun j hj => l j (Nat.lt_of_lt_of_le hj hc), fun j hj => e j (Nat.lt_of_lt_of_le hj hc),
@@ -69,7 +69,7 @@ theorem idAcc0 {M : LMap} {W : BitVec 64} {L xl : Nat} (hw : WrOK W L) (hM : M.I
 theorem idAcc_of_call (a : CallArgs) (hb : BootOK a) (hok : ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElOK a)
     (hw : WrOK a.work a.wlen) {xl : Nat} (hx : XlOK (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a) xl) :
     IdAcc (idsImg0 (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a) (Wof a) xl) :=
-  idAcc0 (wr_from a.work hw (by simp only [BootOK] at hb; omega))
+  idAcc0 (wr_from a.work hw (by simp only [BootOK] at hb; lia))
     (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf_is hok) hx
 
 end ConLecheX86.F2.Compose.Bridge.FrPreIdsM

@@ -16,14 +16,14 @@ theorem logOf_range (y mn mx : Nat) (h1 : 1 ≤ mn) (h2 : mn ≤ mx) :
   refine ⟨?_, Nat.min_le_right _ _⟩
   unfold logOf
   refine Nat.le_min.mpr ⟨?_, h2⟩
-  obtain ⟨k, rfl⟩ : ∃ k, mn = k + 1 := ⟨mn - 1, by omega⟩
+  obtain ⟨k, rfl⟩ : ∃ k, mn = k + 1 := ⟨mn - 1, by lia⟩
   have hk : 1 ≤ 2 ^ k := Nat.one_le_two_pow
   have hm : 2 ^ (k + 1) ≤ max y (2 ^ (k + 1)) := Nat.le_max_right _ _
   have e : 2 ^ (k + 1) = 2 ^ k * 2 := Nat.pow_succ 2 k
-  have hp : 2 ^ k ≤ max y (2 ^ (k + 1)) - 1 := by omega
-  have hne : max y (2 ^ (k + 1)) - 1 ≠ 0 := by omega
+  have hp : 2 ^ k ≤ max y (2 ^ (k + 1)) - 1 := by lia
+  have hne : max y (2 ^ (k + 1)) - 1 ≠ 0 := by lia
   have := (Nat.le_log2 hne).mpr hp
-  omega
+  lia
 
 /-- `getD` of a constant list. -/
 theorem getD_replicate' {α : Type} (n i : Nat) (a d : α) :
@@ -36,7 +36,7 @@ theorem hotLimit_lt (lg : Nat) (h : 2 ≤ lg) : hotLimit lg < 2 ^ lg := by
   have h4 : 4 ≤ 2 ^ lg := Nat.pow_le_pow_right (n := 2) (by decide) h
   show 2 ^ lg - 2 ^ lg / 4 < 2 ^ lg
   generalize 2 ^ lg = n at *
-  omega
+  lia
 
 theorem hot0_slot (base : BitVec 64) (lg i : Nat) {near : Nat} : (hot0 base lg near).slot i = 0 := by
   simp only [HotImg.slot, hot0, getD_replicate']
@@ -59,6 +59,6 @@ omit [XHost] in
 /-- `W' + c` as a number, when it does not wrap. -/
 theorem at'_toNat (W : BitVec 64) (c : Nat) (h : W.toNat + c < 2 ^ 64) : (at' W c).toNat = W.toNat + c := by
   show (W + BitVec.ofNat 64 c).toNat = W.toNat + c
-  rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (show c < 2 ^ 64 by omega), Nat.mod_eq_of_lt h]
+  rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (show c < 2 ^ 64 by lia), Nat.mod_eq_of_lt h]
 
 end ConLecheX86.Prove.F0.Layout

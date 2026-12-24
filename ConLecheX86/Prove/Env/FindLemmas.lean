@@ -11,16 +11,16 @@ namespace ConLecheX86.Prove.Env
 theorem fld32_lt (w : BitVec 64) (lo : Nat) : fld w lo 32 < 2 ^ 32 := Nat.mod_lt _ (by decide)
 
 theorem pack_toNat {x y : Nat} (hx : x < 2 ^ 32) (hy : y < 2 ^ 32) : (pack x y).toNat = x + y * 2 ^ 32 := by
-  unfold pack; rw [BitVec.toNat_ofNat]; apply Nat.mod_eq_of_lt; omega
+  unfold pack; rw [BitVec.toNat_ofNat]; apply Nat.mod_eq_of_lt; lia
 
 theorem pack_low {x y : Nat} (hx : x < 2 ^ 32) (hy : y < 2 ^ 32) : fld (pack x y) 0 32 = x := by
-  unfold fld; rw [pack_toNat hx hy]; omega
+  unfold fld; rw [pack_toNat hx hy]; lia
 
 theorem pack_ne_zero {x y : Nat} (hx : x < 2 ^ 32) (hy : y < 2 ^ 32) (h0 : x ≠ 0) : pack x y ≠ 0#64 := by
   intro h
   have := congrArg BitVec.toNat h
   rw [pack_toNat hx hy, BitVec.toNat_zero] at this
-  omega
+  lia
 
 theorem fld_zero (lo n : Nat) : fld 0#64 lo n = 0 := by simp [fld]
 
@@ -38,10 +38,10 @@ def Stop (m : List (BitVec 64)) (nm d : Nat) : Prop :=
   m.getD (chain nm d) 0 = 0#64 ∨ fld (m.getD (chain nm d) 0) 0 32 = nm
 
 theorem chain_mod (nm d : Nat) : chain nm (d % SLOTS) = chain nm d := by
-  simp only [chain, SLOTS]; omega
+  simp only [chain, SLOTS]; lia
 
 theorem chain_inj {nm i i' : Nat} (hi : i < SLOTS) (hi' : i' < SLOTS) (h : chain nm i = chain nm i') : i = i' := by
-  simp only [chain, SLOTS] at h hi hi'; omega
+  simp only [chain, SLOTS] at h hi hi'; lia
 
 /-- A probe that stops does so within one round of the table. -/
 theorem stop_lt {m : List (BitVec 64)} {nm d : Nat} (hv : Visited m nm d) (hs : Stop m nm d) : d < SLOTS := by
@@ -58,7 +58,7 @@ theorem Visited.succ {m : List (BitVec 64)} {nm d : Nat} (hv : Visited m nm d)
   intro i hi
   rcases Nat.lt_or_ge i d with h | h
   · exact hv i h
-  · have : i = d := by omega
+  · have : i = d := by lia
     subst this; exact ⟨h1, h2⟩
 
 theorem visited_zero (m : List (BitVec 64)) (nm : Nat) : Visited m nm 0 := fun _ h => absurd h (Nat.not_lt_zero _)
@@ -86,11 +86,11 @@ theorem mapAt_vals (e : EnvImg) : ∀ j s, (mapAt e j).getD s 0 = 0#64 ∨
       · exact Or.inr ⟨j, Nat.lt_succ_self j, rfl⟩
       · rcases mapAt_vals e j s with h | ⟨i, hi, h⟩
         · exact Or.inl h
-        · exact Or.inr ⟨i, by omega, h⟩
-    · rw [List.set_eq_of_length_le (by omega)]
+        · exact Or.inr ⟨i, by lia, h⟩
+    · rw [List.set_eq_of_length_le (by lia)]
       rcases mapAt_vals e j s with h | ⟨i, hi, h⟩
       · exact Or.inl h
-      · exact Or.inr ⟨i, by omega, h⟩
+      · exact Or.inr ⟨i, by lia, h⟩
 
 def Answer (e : EnvImg) (j nm : Nat) (v : BitVec 64) : Prop :=
   (v = 0#64 ∧ ∀ i, i < j → entName e i ≠ nm) ∨
@@ -102,12 +102,12 @@ theorem Answer.succ {e : EnvImg} {j nm : Nat} {v : BitVec 64} (h : Answer e j nm
   · refine Or.inl ⟨hv, fun i hi => ?_⟩
     rcases Nat.lt_or_ge i j with h | h
     · exact hall i h
-    · have : i = j := by omega
+    · have : i = j := by lia
       subst this; exact hne
-  · refine Or.inr ⟨i, by omega, hn, fun i' h1 h2 => ?_, hv⟩
+  · refine Or.inr ⟨i, by lia, hn, fun i' h1 h2 => ?_, hv⟩
     rcases Nat.lt_or_ge i' j with h | h
     · exact hgt i' h1 h
-    · have : i' = j := by omega
+    · have : i' = j := by lia
       subst this; exact hne
 
 theorem lp {e : EnvImg} {N : Nat}
@@ -126,7 +126,7 @@ theorem lp {e : EnvImg} {N : Nat}
   | succ j ih =>
     intro hjN nm d hnm hv hs
     unfold Stop at hs
-    have hj : j < N := by omega
+    have hj : j < N := by lia
     have hd : d < SLOTS := stop_lt hv hs
     obtain ⟨dj, hdj, hsj, hvj, hsj'⟩ := hpr j hj
     have hnj0 := hfr j hj
@@ -147,7 +147,7 @@ theorem lp {e : EnvImg} {N : Nat}
         rcases Nat.lt_trichotomy d dj with h | h | h
         · exfalso
           have hne : chain (entName e j) d ≠ entSlot e j := by
-            rw [hsj]; intro he; exact absurd (chain_inj hd hdj he) (by omega)
+            rw [hsj]; intro he; exact absurd (chain_inj hd hdj he) (by lia)
           obtain ⟨h1, h2⟩ := hvj d h
           rw [hold _ hne] at hs
           rcases hs with h' | h'
@@ -160,7 +160,7 @@ theorem lp {e : EnvImg} {N : Nat}
           exact h2 hlow
       subst hdd
       rw [← hsj, hvjv]
-      exact Or.inr ⟨j, Nat.lt_succ_self j, rfl, fun i' h1 h2 => absurd h2 (by omega), rfl⟩
+      exact Or.inr ⟨j, Nat.lt_succ_self j, rfl, fun i' h1 h2 => absurd h2 (by lia), rfl⟩
     ·
       have hne : entName e j ≠ nm := Ne.symm hnm'
       by_cases hk : ∃ k, k ≤ d ∧ chain nm k = entSlot e j
@@ -169,29 +169,29 @@ theorem lp {e : EnvImg} {N : Nat}
           rcases Nat.lt_or_ge k d with h | h
           · exact h
           · exfalso
-            have : k = d := by omega
+            have : k = d := by lia
             subst this
             rw [hck, hvjv] at hs
             rcases hs with h' | h'
             · exact hvne h'
             · rw [hlow] at h'; exact hne h'
         have hcd : chain nm d ≠ entSlot e j := by
-          rw [← hck]; intro he; exact absurd (chain_inj hd (by omega) he) (by omega)
+          rw [← hck]; intro he; exact absurd (chain_inj hd (by lia) he) (by lia)
         have hagree : ∀ i, i ≤ d → i ≠ k → (mapAt e (j + 1)).getD (chain nm i) 0 = (mapAt e j).getD (chain nm i) 0 := by
           intro i hi hik
           apply hold
-          rw [← hck]; intro he; exact hik (chain_inj (by omega) (by omega) he)
+          rw [← hck]; intro he; exact hik (chain_inj (by lia) (by lia) he)
         have hsj0 : (mapAt e j).getD (entSlot e j) 0 = 0#64 ∨ fld ((mapAt e j).getD (entSlot e j) 0) 0 32 = entName e j := by
           exact hsj'
         rcases hsj0 with h0 | hl
         ·
           have hvk : Visited (mapAt e j) nm k := by
             intro i hi
-            have := hv i (by omega)
-            rw [hagree i (by omega) (by omega)] at this
+            have := hv i (by lia)
+            rw [hagree i (by lia) (by lia)] at this
             exact this
           have hsk : Stop (mapAt e j) nm k := Or.inl (by rw [hck]; exact h0)
-          have ha := ih (by omega) nm k hnm hvk hsk
+          have ha := ih (by lia) nm k hnm hvk hsk
           rw [hck, h0] at ha
           have hall : ∀ i, i < j → entName e i ≠ nm := by
             rcases ha with ⟨-, hall⟩ | ⟨i, -, hn, -, hv0⟩
@@ -199,7 +199,7 @@ theorem lp {e : EnvImg} {N : Nat}
             · exfalso
               have hnm32 : nm < 2 ^ 32 := hn ▸ entName_lt e i
               exact pack_ne_zero hnm32 (entOff_lt e i) hnm hv0.symm
-          rw [hagree d (Nat.le_refl d) (by omega)] at hs ⊢
+          rw [hagree d (Nat.le_refl d) (by lia)] at hs ⊢
           have hz : (mapAt e j).getD (chain nm d) 0 = 0#64 := by
             rcases hs with h' | h'
             · exact h'
@@ -211,7 +211,7 @@ theorem lp {e : EnvImg} {N : Nat}
           refine Or.inl ⟨rfl, fun i hi => ?_⟩
           rcases Nat.lt_or_ge i j with h | h
           · exact hall i h
-          · have : i = j := by omega
+          · have : i = j := by lia
             subst this; exact hne
         ·
           have hvd : Visited (mapAt e j) nm d := by
@@ -222,10 +222,10 @@ theorem lp {e : EnvImg} {N : Nat}
               refine ⟨fun h0 => ?_, by rw [hl]; exact hne⟩
               rw [h0, fld_zero] at hl; exact hnj0 hl.symm
             · have := hv i hi
-              rw [hagree i (by omega) hik] at this
+              rw [hagree i (by lia) hik] at this
               exact this
-          rw [hagree d (Nat.le_refl d) (by omega)] at hs ⊢
-          exact (ih (by omega) nm d hnm hvd hs).succ hne
+          rw [hagree d (Nat.le_refl d) (by lia)] at hs ⊢
+          exact (ih (by lia) nm d hnm hvd hs).succ hne
       ·
         have hagree : ∀ i, i ≤ d → (mapAt e (j + 1)).getD (chain nm i) 0 = (mapAt e j).getD (chain nm i) 0 := by
           intro i hi
@@ -234,10 +234,10 @@ theorem lp {e : EnvImg} {N : Nat}
         have hvd : Visited (mapAt e j) nm d := by
           intro i hi
           have := hv i hi
-          rw [hagree i (by omega)] at this
+          rw [hagree i (by lia)] at this
           exact this
         rw [hagree d (Nat.le_refl d)] at hs ⊢
-        exact (ih (by omega) nm d hnm hvd hs).succ hne
+        exact (ih (by lia) nm d hnm hvd hs).succ hne
 
 /-! ## `List.find?` on a list read oldest first -/
 
@@ -266,8 +266,8 @@ theorem find?_some_of_rev {α : Type} : ∀ (l : List α) (p : α → Bool) (i :
         simpa using hc.symm
       subst hca
       simp [hp]
-    · have hit' : i < t.length := by omega
-      have hpa : p a = false := hgt t.length a (by omega)
+    · have hit' : i < t.length := by lia
+      have hpa : p a = false := hgt t.length a (by lia)
         (by rw [hrev, List.getElem?_append_right (by simp)]; simp)
       rw [List.find?_cons, hpa]
       refine find?_some_of_rev t p i c ?_ hp ?_
@@ -281,7 +281,7 @@ theorem find?_some_of_rev {α : Type} : ∀ (l : List α) (p : α → Bool) (i :
 /-! ## Machine words in the forms the stepper leaves (BitVec arithmetic only) -/
 
 theorem idx0 {r : BitVec 64} {n : Nat} (hr : r.toNat = n) (hn : n < 2 ^ 32) : (r * 8#64).toNat / 8 = n := by
-  rw [BitVec.toNat_mul, hr]; simp only [BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_mul, hr]; simp only [BitVec.toNat_ofNat]; lia
 
 theorem sw32_toNat (w : BitVec 64) : (BitVec.setWidth 32 w).toNat = fld w 0 32 := by
   rw [BitVec.toNat_setWidth]; simp [fld]
@@ -294,7 +294,7 @@ theorem slot0_toNat (r : BitVec 64) :
   rw [h, Nat.and_two_pow_sub_one_eq_mod]
   simp only [SLOTS]
   have := r.isLt
-  omega
+  lia
 
 /-- The probe's next slot: `addl $1, %ecx; andl $MASK, %ecx`. -/
 theorem slot_succ_toNat {r : BitVec 64} {nm d : Nat} (hr : r.toNat = chain nm d) :
@@ -305,7 +305,7 @@ theorem slot_succ_toNat {r : BitVec 64} {nm d : Nat} (hr : r.toNat = chain nm d)
   have hl : r.toNat < SLOTS := hr ▸ chain_lt nm d
   simp only [SLOTS] at hl ⊢
   simp only [BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The compare of the low halves (`cmpl %edi, %r8d`) at a name below `2^32`. -/
 theorem low_eq_iff {w r : BitVec 64} {n : Nat} (hr : r.toNat = n) (hn : n < 2 ^ 32) :
@@ -325,7 +325,7 @@ theorem pack_shr_mul8 {x y : Nat} (hx : x < 2 ^ 32) (hy : y < 2 ^ 32) :
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_mul, BitVec.toNat_ushiftRight, pack_toNat hx hy]
   simp only [BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 theorem ofNat_eq_zero {N : Nat} (h : BitVec.ofNat 64 N = 0#64) (hN : N < 2 ^ 64) : N = 0 := by
   have := congrArg BitVec.toNat h
@@ -336,7 +336,7 @@ theorem fuel_dec {f : Nat} (h1 : 1 ≤ f) (hf : f < 2 ^ 64) : BitVec.ofNat 64 f 
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_sub]
   simp only [BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! ## The three paths -/
 

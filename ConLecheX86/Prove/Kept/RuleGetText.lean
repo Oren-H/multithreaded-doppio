@@ -1,28 +1,28 @@
-import ConLecheX86.Prove.Kept.RuleGet
-import ConLecheX86Text.F8BMemo1
+import ConLecheX86.F2.Prove.Kept.RuleGetRun
+import ConLecheX86.F2.Prove.Kept.RulePut
+import ConLecheX86.Check.Final
+import ConLecheX86Text.Version29
 
 open Kraken.X64
 
 open Kraken.X64.Parser
-open X86WP.Heap X86WP.Mech X86WP.Loop
-open X86WP (XHost XInfixAt RdOK WrOK)
+open X86WP (XHost XInfixAt)
 
 namespace ConLecheX86.Prove.Kept
 
+def getGap : Program := ⸨prog|
+  xorl %eax, %eax⸩
+
+theorem ruleGetCode_eq_text : ConLecheX86.F2.Prove.Kept.Spare.getCode ++ getGap = ConLecheX86.Text.Version29.fn.rule_get := by rfl
+
+theorem spareCode_eq_text : ConLecheX86.F2.Prove.Kept.Spare.getSpareCode ++ ConLecheX86.F2.Prove.Kept.SparePut.moreCode = ConLecheX86.Text.Version29.fn.rule_spare := by rfl
+
 variable [XHost]
 
-omit [XHost] in
-/-- The blocks above are the reader's reading of the pinned text. -/
-theorem ruleGetCode_eq_text : ruleGetCode = ConLecheX86.Text.F8BMemo1.fn.rule_get := by rfl
-
-/-- **`rule_get` meets its contract.** The code the reader reads from the pinned text of `rule_get`, placed
-anywhere in any host program, meets `ruleGetC`: for every direct-mapped table image `tab` (shape `DOK`, cells
-`DCells` at `r14` + 904 / 608 / 616) and every rule key `c` (`rdi`), `cj` (`rsi`), `us` (`rdx`) below `2^32`,
-the call returns with the System V registers kept, `rax` = `ruleRead tab c cj us` (the high half of the value
-word of the key's slot when the slot's key word is `c + 2^32 us` and the value word's low half is `cj`, else 0),
-the table and the caller's frame unchanged. -/
-theorem rule_get_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F8BMemo1.fn.rule_get k) :
-    ruleGetC.Meets 0 (Kraken.Labels.label! "rule_get") :=
-  ruleGet_meets_code (ruleGetCode_eq_text ▸ hk)
+theorem rule_get_meets {k k2 : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.rule_get k) (hk2 : XInfixAt ConLecheX86.Text.Version29.fn.rule_spare k2) :
+    ruleGetC.Meets 0 (Kraken.Labels.label! "rule_get") := by
+  rw [← ruleGetCode_eq_text] at hk
+  rw [← spareCode_eq_text] at hk2
+  exact ConLecheX86.F2.Prove.Kept.Spare.rule_get_meets_code hk.append_left hk2.append_left
 
 end ConLecheX86.Prove.Kept

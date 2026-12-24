@@ -95,7 +95,7 @@ theorem ccvEC_of_W (K : ColdI T.core) (hlb : Store → Handle → Bool) (hf : Cc
         ⟨⟨liveN_of_liveE hcvl.2, hrepat⟩, hdec⟩⟩, ccv_decNs_isSome _ hlpsd⟩, hslack, ?_⟩
       have hneed' : a.lo.toNat + nc ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
       show a.lo.toNat + ccvNeed ≤ t.noMem.regs.rsp.toBitVec.toNat
-      omega
+      lia
     ·
       refine ⟨⟨?_, ?_, hxa⟩, hsa⟩
       · have := hka.1.2.1

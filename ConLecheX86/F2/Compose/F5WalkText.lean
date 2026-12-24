@@ -27,19 +27,19 @@ open ConLecheX86.Prove.Store
 open_if_ns ConLecheX86.F2.Prove.Store
 
 theorem tie_lift_loose :
-    ConLecheX86.Text.Version26.fn.lift_loose = ConLecheX86.Text.Version26.fn.lift_loose := rfl
+    ConLecheX86.Text.Version29.fn.lift_loose = ConLecheX86.Text.Version29.fn.lift_loose := rfl
 
-theorem tie_abs_range : ConLecheX86.F2.Prove.Walk.AbsCode.code = ConLecheX86.Text.Version26.fn.abs_range := rfl
+theorem tie_abs_range : ConLecheX86.F2.Prove.Walk.AbsCode.code = ConLecheX86.Text.Version29.fn.abs_range := rfl
 
 theorem tie_inst_lift :
-    ConLecheX86.Text.Version26.fn.inst_lift = ConLecheX86.Text.Version26.fn.inst_lift := rfl
+    ConLecheX86.Text.Version29.fn.inst_lift = ConLecheX86.Text.Version29.fn.inst_lift := rfl
 
 variable [XHost]
 
 /-- **`lift_loose`** in the form that keeps the other kinds' places at every stamp (`liftLooseKC`): what the walk of
 `inst_lift`, whose own stamp is older than the generation, asks of it. -/
 theorem liftLoose_of_calleesK {T : Tables2} {dm : Nat} (cal : ConLecheX86.F2.Prove.Walk.Callees T dm) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version26.fn.lift_loose k) (dd : Nat) :
+    (hk : XInfixAt ConLecheX86.Text.Version29.fn.lift_loose k) (dd : Nat) :
     (ConLecheX86.F2.Prove.Walk.LiftLoose.liftLooseKC T dm dd).Meets (dd + 16)
       (Kraken.Labels.label! "lift_loose") :=
   ConLecheX86.F2.Prove.Walk.LiftGo.liftLooseK_meets
@@ -47,14 +47,14 @@ theorem liftLoose_of_calleesK {T : Tables2} {dm : Nat} (cal : ConLecheX86.F2.Pro
     T dm dd cal.keep cal.decl cal.app cal.lam cal.pi cal.bvar cal.letE cal.proj cal.wrap
 
 theorem abs1_of_callees {T : Tables2} {dm : Nat} (cal : ConLecheX86.F2.Prove.Walk.Callees T dm) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version26.fn.abs_range k) (dd : Nat) :
+    (hk : XInfixAt ConLecheX86.Text.Version29.fn.abs_range k) (dd : Nat) :
     (ConLecheX86.F2.Prove.Walk.walkAbs1C T dm dd).Meets (dd + 32) (Kraken.Labels.label! "abs1") :=
   ConLecheX86.F2.Prove.Walk.AbsGo.abs1_meets (tie_abs_range ▸ hk)
     T dm dd cal.keep cal.decl cal.app cal.lam cal.pi cal.bvar cal.letE cal.proj cal.wrap
 
 theorem instLift_of_callees {T : Tables2} {dm : Nat} (cal : ConLecheX86.F2.Prove.Walk.Callees T dm) {k kl : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version26.fn.inst_lift k)
-    (hkl : XInfixAt ConLecheX86.Text.Version26.fn.lift_loose kl) (dd : Nat) :
+    (hk : XInfixAt ConLecheX86.Text.Version29.fn.inst_lift k)
+    (hkl : XInfixAt ConLecheX86.Text.Version29.fn.lift_loose kl) (dd : Nat) :
     (ConLecheX86.F2.Prove.F5.InstLift.instLiftC T dm dd).Meets (dd + 16) (Kraken.Labels.label! "inst_lift") :=
   have hdm : dm < 2 ^ 64 := cal.dm_lt
   ConLecheX86.F2.Prove.F5.InstLift.Go.inst_lift_meets (by rw [← tie_inst_lift]; exact hk) cal.keep cal.decl
@@ -68,15 +68,15 @@ example {code ro : Program} {V : ConLecheX86.F2.Compose.Views} [ConLecheX86.Comp
     (B : ConLecheX86.F2.Compose.AllF8 code ro V)
     (i0 : StoreTImg) (st0 : ConLecheX86.Model.Store) {dm : Nat} (hdm : dm < 2 ^ 32)
     {k_app k_lam k_pi k_bvar k_let k_proj k_wrap k_il k_ll : Nat}
-    (h_app : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_app k_app)
-    (h_lam : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lam k_lam)
-    (h_pi : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_pi k_pi)
+    (h_app : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_app k_app)
+    (h_lam : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lam k_lam)
+    (h_pi : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_pi k_pi)
     (h_bvar : XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar k_bvar)
-    (h_let : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_let k_let)
-    (h_proj : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_proj k_proj)
+    (h_let : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_let k_let)
+    (h_proj : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_proj k_proj)
     (h_wrap : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap k_wrap)
-    (h_il : XInfixAt ConLecheX86.Text.Version26.fn.inst_lift k_il)
-    (h_ll : XInfixAt ConLecheX86.Text.Version26.fn.lift_loose k_ll) :
+    (h_il : XInfixAt ConLecheX86.Text.Version29.fn.inst_lift k_il)
+    (h_ll : XInfixAt ConLecheX86.Text.Version29.fn.lift_loose k_ll) :
     let W := ConLecheX86.F2.Compose.Bridge.freshT
       (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg i0)) st0
     ∀ dd, (ConLecheX86.F2.Prove.F5.InstLift.instLiftC W dm dd).Meets (dd + 16) (Kraken.Labels.label! "inst_lift") :=

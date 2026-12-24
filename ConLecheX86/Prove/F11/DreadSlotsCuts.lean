@@ -47,11 +47,11 @@ theorem memRegion_eight (a : BitVec 64) : memRegion a 8 ⊢ ∃∗ v : BitVec 64
 theorem region_step8 (b : BitVec 64) (c m : Nat) (h : m + 8 ≤ 2 ^ 64) :
     memRegion (b + BitVec.ofNat 64 c) (8 + m) =
       memRegion (b + BitVec.ofNat 64 c) 8 ∗ memRegion (b + BitVec.ofNat 64 (c + 8)) m := by
-  rw [memRegion_split _ 8 m (by omega), BitVec.add_assoc]
+  rw [memRegion_split _ 8 m (by lia), BitVec.add_assoc]
   congr 3
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- **The stack area at the entry**: the frame's seventeen words (the body's `rsp` `b = r - 136`) and the area
 below it. -/
@@ -65,26 +65,26 @@ theorem frame136 {lo r : BitVec 64} (h : lo.toNat + 136 ≤ r.toNat) :
       memRegion (r - 136#64 + 120#64) 8 ∗ memRegion (r - 136#64 + 128#64) 8 ∗
       memRegion lo ((r - 136#64).toNat - lo.toNat) := by
   have hr := r.isLt
-  have e136 : (r - 136#64).toNat = r.toNat - 136 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  have e136 : (r - 136#64).toNat = r.toNat - 136 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [memRegion_split_below (n := 136) h, e136]
   show memRegion (r - 136#64) 136 ∗ _ = _
   have z : r - 136#64 = r - 136#64 + BitVec.ofNat 64 0 := by rw [BitVec.add_zero]
-  have r0 := region_step8 (r - 136#64) 0 128 (by omega)
-  have r1 := region_step8 (r - 136#64) 8 120 (by omega)
-  have r2 := region_step8 (r - 136#64) 16 112 (by omega)
-  have r3 := region_step8 (r - 136#64) 24 104 (by omega)
-  have r4 := region_step8 (r - 136#64) 32 96 (by omega)
-  have r5 := region_step8 (r - 136#64) 40 88 (by omega)
-  have r6 := region_step8 (r - 136#64) 48 80 (by omega)
-  have r7 := region_step8 (r - 136#64) 56 72 (by omega)
-  have r8 := region_step8 (r - 136#64) 64 64 (by omega)
-  have r9 := region_step8 (r - 136#64) 72 56 (by omega)
-  have r10 := region_step8 (r - 136#64) 80 48 (by omega)
-  have r11 := region_step8 (r - 136#64) 88 40 (by omega)
-  have r12 := region_step8 (r - 136#64) 96 32 (by omega)
-  have r13 := region_step8 (r - 136#64) 104 24 (by omega)
-  have r14 := region_step8 (r - 136#64) 112 16 (by omega)
-  have r15 := region_step8 (r - 136#64) 120 8 (by omega)
+  have r0 := region_step8 (r - 136#64) 0 128 (by lia)
+  have r1 := region_step8 (r - 136#64) 8 120 (by lia)
+  have r2 := region_step8 (r - 136#64) 16 112 (by lia)
+  have r3 := region_step8 (r - 136#64) 24 104 (by lia)
+  have r4 := region_step8 (r - 136#64) 32 96 (by lia)
+  have r5 := region_step8 (r - 136#64) 40 88 (by lia)
+  have r6 := region_step8 (r - 136#64) 48 80 (by lia)
+  have r7 := region_step8 (r - 136#64) 56 72 (by lia)
+  have r8 := region_step8 (r - 136#64) 64 64 (by lia)
+  have r9 := region_step8 (r - 136#64) 72 56 (by lia)
+  have r10 := region_step8 (r - 136#64) 80 48 (by lia)
+  have r11 := region_step8 (r - 136#64) 88 40 (by lia)
+  have r12 := region_step8 (r - 136#64) 96 32 (by lia)
+  have r13 := region_step8 (r - 136#64) 104 24 (by lia)
+  have r14 := region_step8 (r - 136#64) 112 16 (by lia)
+  have r15 := region_step8 (r - 136#64) 120 8 (by lia)
   simp only [Nat.reduceAdd] at r0 r1 r2 r3 r4 r5 r6 r7 r8 r9 r10 r11 r12 r13 r14 r15
   rw [z, r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14, r15, ← z]
   simp only [sepConj_assoc]
@@ -107,14 +107,14 @@ theorem wpS_ent [XHost] {p : Program} {Q : MachineData → Prop} {E : Int64 → 
 theorem sl_zext32 {v : BitVec 64} {n : Nat} (h : v.toNat = n) (hn : n < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 v)).toNat = n := by
   simp only [BitVec.toNat_setWidth]
-  omega
+  lia
 
 theorem racc_mono [XHost] {S rt top rl : BitVec 64} (h : IbRoomAcc S rt rl) (h1 : rt.toNat ≤ top.toNat)
     (h2 : top.toNat ≤ rl.toNat) : IbRoomAcc S top rl := by
   refine ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.within ?_⟩
   have : (top - rt).toNat = top.toNat - rt.toNat := by
-    simp only [BitVec.toNat_sub]; have := rt.isLt; omega
-  omega
+    simp only [BitVec.toNat_sub]; have := rt.isLt; lia
+  lia
 
 theorem sl_end {m : DataMem} {P R X : SepProp} (hm : m ⊨ P) (he : P ⊢ R ∗ X) : m ⊨ anyHeap ∗ R :=
   SepProp.Satisfies.mono (SepProp.entails_trans he (by

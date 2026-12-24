@@ -233,12 +233,12 @@ theorem slots_facts (p : BlockShape) (fe : EnvV) (np : Nat) :
               · exact ClassSlot.noConfusion h0
               · have := hb' c C ihs hm q hq
                 simp only [ClassRead.classes, List.filterMap_cons, List.length_cons] at this ⊢
-                omega
+                lia
             | minor c0 C0 ihs0 =>
               rcases List.mem_cons.mp hm with h0 | hm
               · cases h0
                 have := slot_minor hso q hq
-                omega
+                lia
               · have := hb c C ihs hm q hq
                 simp only [ClassRead.classes, List.filterMap_cons] at this ⊢
                 exact this

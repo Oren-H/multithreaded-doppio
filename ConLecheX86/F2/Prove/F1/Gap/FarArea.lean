@@ -20,8 +20,8 @@ theorem slots_free {cs : Chunks} {ws : List (BitVec 64)} {N : Nat} (hl : ws.leng
   apply List.ext_getElem (by rw [slots_length hl, List.length_replicate])
   intro s h1 h2
   rw [slots_length hl] at h1
-  have h3 := slots_getD (dec := dec cs) (s := s) (ws := ws) (by omega)
-  rw [dec_none.mpr (h s (by omega)), List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by rw [slots_length hl]; exact h1), Option.getD_some] at h3
+  have h3 := slots_getD (dec := dec cs) (s := s) (ws := ws) (by lia)
+  rw [dec_none.mpr (h s (by lia)), List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by rw [slots_length hl]; exact h1), Option.getD_some] at h3
   rw [h3, List.getElem_replicate]
 
 theorem turn_seen (ids : IdImg) (κ : Nat) : (farAt (turnFars ids) κ).seen = [] := by
@@ -37,8 +37,8 @@ theorem farOK_begin {p : PState} {m : RenMap} {img : StoreImg2} {ids : IdImg} (h
   have hk : ∀ {a : Array Handle} {r : IdRen} {cells : List (BitVec 32)} {n cap : Nat}, KindOK a r cells n cap false → ∀ i, n ≤ i → r.get i = none := by
     intro a r cells n cap h i hi
     obtain ⟨hr, hn⟩ := h.dense rfl
-    rw [hr]; exact ite_eq_right (by omega)
-  have h123 : ∀ {κ : Nat}, 1 ≤ κ → κ ≤ 3 → κ = 1 ∨ κ = 2 ∨ κ = 3 := fun a b => by omega
+    rw [hr]; exact ite_eq_right (by lia)
+  have h123 : ∀ {κ : Nat}, 1 ≤ κ → κ ≤ 3 → κ = 1 ∨ κ = 2 ∨ κ = 3 := fun a b => by lia
   have hslots := slots_free (cs := cs) hl hf
   have hnone : ∀ (s : Nat) (x : (Nat × Nat) × Nat), (slots (dec cs) F.ws).getD s none ≠ some x := by
     intro s x hs
@@ -72,7 +72,7 @@ theorem farOK_end {m r : RenMap} {ids : IdImg} {cs : Chunks} {F : FarImg} {fs : 
     m = r ∧ F.cN = 0#64 ∧ F.cL = 0#64 ∧ F.cE = 0#64 ∧ AreaFree F.ws := by
   obtain ⟨hmr, -, hfs⟩ := h.off rfl
   have hc : ∀ κ, 1 ≤ κ → κ ≤ 3 → F.count κ = 0#64 := fun κ h1 h3 => by rw [h.count κ h1 h3, hfs, turn_seen]; rfl
-  refine ⟨hmr, hc 1 (by omega) (by omega), hc 2 (by omega) (by omega), hc 3 (by omega) (by omega), fun s hs => ?_⟩
+  refine ⟨hmr, hc 1 (by lia) (by lia), hc 2 (by lia) (by lia), hc 3 (by lia) (by lia), fun s hs => ?_⟩
   obtain ⟨e, n, -, hl, -, hk, -⟩ := h.size
   apply dec_none.mp
   rw [← slots_getD (dec := dec cs) hs]
@@ -90,19 +90,19 @@ theorem AreaFree.append {a b : List (BitVec 64)} {N : Nat} (hl : a.length = 2 * 
   rw [List.getD_eq_getElem?_getD]
   rcases Nat.lt_or_ge (2 * s + 1) a.length with h | h
   · rw [List.getElem?_append_left h, ← List.getD_eq_getElem?_getD]; exact ha s h
-  · rw [List.getElem?_append_right h, ← List.getD_eq_getElem?_getD, show 2 * s + 1 - a.length = 2 * (s - N) + 1 by omega]
-    exact hb _ (by omega)
+  · rw [List.getElem?_append_right h, ← List.getD_eq_getElem?_getD, show 2 * s + 1 - a.length = 2 * (s - N) + 1 by lia]
+    exact hb _ (by lia)
 
 theorem AreaFree.take {ws : List (BitVec 64)} (N : Nat) (h : AreaFree ws) : AreaFree (ws.take (2 * N)) := by
   intro s hs
   rw [List.length_take] at hs
-  rw [getD_take (by omega)]; exact h s (by omega)
+  rw [getD_take (by lia)]; exact h s (by lia)
 
 theorem AreaFree.drop {ws : List (BitVec 64)} (N : Nat) (h : AreaFree ws) : AreaFree (ws.drop (2 * N)) := by
   intro s hs
   rw [List.length_drop] at hs
-  rw [List.getD_eq_getElem?_getD, List.getElem?_drop, ← List.getD_eq_getElem?_getD, show 2 * N + (2 * s + 1) = 2 * (N + s) + 1 by omega]
-  exact h _ (by omega)
+  rw [List.getD_eq_getElem?_getD, List.getElem?_drop, ← List.getD_eq_getElem?_getD, show 2 * N + (2 * s + 1) = 2 * (N + s) + 1 by lia]
+  exact h _ (by lia)
 
 /-- The room that `fr_parse` writes. -/
 theorem room_ok {e : Nat} (he : e ≤ 28) (h : 10 ≤ e ∨ e = 0) :
@@ -113,11 +113,11 @@ theorem room_ok {e : Nat} (he : e ≤ 28) (h : 10 ≤ e ∨ e = 0) :
     have h2 : 2 ^ e ≤ 2 ^ 28 := Nat.pow_le_pow_right (by decide) he
     rw [BitVec.toNat_sub, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]
     generalize 2 ^ e = N at h1 h2 ⊢
-    rw [Nat.mod_eq_of_lt (show N - 1 < 2 ^ 64 by omega), Nat.mod_eq_of_lt (show N < 2 ^ 64 by omega)]
-    have hq : 1 ≤ (N - 1) / 2 ^ 3 ∧ (N - 1) / 2 ^ 3 ≤ N := by omega
+    rw [Nat.mod_eq_of_lt (show N - 1 < 2 ^ 64 by lia), Nat.mod_eq_of_lt (show N < 2 ^ 64 by lia)]
+    have hq : 1 ≤ (N - 1) / 2 ^ 3 ∧ (N - 1) / 2 ^ 3 ≤ N := by lia
     generalize (N - 1) / 2 ^ 3 = q at hq ⊢
-    rw [show 2 ^ 64 - q + N = N - q + 2 ^ 64 by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-    omega
+    rw [show 2 ^ 64 - q + N = N - q + 2 ^ 64 by lia, Nat.add_mod_right, Nat.mod_eq_of_lt (by lia)]
+    lia
   · exact .inr h
 
 /-! ## The cells -/
@@ -134,9 +134,9 @@ theorem first_word {m : DataMem} {a a' : BitVec 64} {n : Nat} {F : SepProp} (h :
 /-- Three words of a region of 24 bytes. -/
 theorem three_words {m : DataMem} {a : BitVec 64} {F : SepProp} (h : m ⊨ memRegion a 24 ∗ F) :
     ∃ u v w : BitVec 64, m ⊨ (a ↦₆₄ u) ∗ ((a + 8#64) ↦₆₄ v) ∗ ((a + 16#64) ↦₆₄ w) ∗ F := by
-  obtain ⟨u, h⟩ := first_word (n := 16) h (by omega) (a' := a + 8#64) rfl
-  obtain ⟨v, h⟩ := first_word (n := 8) h (by omega) (a' := a + 16#64) (by rw [BitVec.add_assoc]; rfl)
-  obtain ⟨w, h⟩ := first_word (n := 0) h (by omega) (a' := a + 24#64) (by rw [BitVec.add_assoc]; rfl)
+  obtain ⟨u, h⟩ := first_word (n := 16) h (by lia) (a' := a + 8#64) rfl
+  obtain ⟨v, h⟩ := first_word (n := 8) h (by lia) (a' := a + 16#64) (by rw [BitVec.add_assoc]; rfl)
+  obtain ⟨w, h⟩ := first_word (n := 0) h (by lia) (a' := a + 24#64) (by rw [BitVec.add_assoc]; rfl)
   refine ⟨u, v, w, Satisfies.mono (Entails.of_eq ?_) h⟩
   rw [memRegion_zero, emp_sepConj]; ac_rfl
 
@@ -144,7 +144,7 @@ theorem three_words {m : DataMem} {a : BitVec 64} {F : SepProp} (h : m ⊨ memRe
 theorem area_cut (far : BitVec 64) {ws : List (BitVec 64)} {N : Nat} (h : 2 * N ≤ ws.length) :
     (far ↦₆₄* ws) = (far ↦₆₄* ws.take (2 * N)) ∗ ((far + BitVec.ofNat 64 (16 * N)) ↦₆₄* ws.drop (2 * N)) := by
   conv => lhs; rw [← List.take_append_drop (2 * N) ws]
-  rw [ConLecheX86.WordArrays.pointsToWords64_append, List.length_take, Nat.min_eq_left h, show 8 * (2 * N) = 16 * N by omega]
+  rw [ConLecheX86.WordArrays.pointsToWords64_append, List.length_take, Nat.min_eq_left h, show 8 * (2 * N) = 16 * N by lia]
 
 /-- **The area opened** at a stream's start: the list's words with some values, the counters 0, the area cut behind `N` slots. -/
 theorem area_open {m : DataMem} {S far : BitVec 64} {ws : List (BitVec 64)} {F : SepProp} {N : Nat} (hN : 2 * N ≤ ws.length)
@@ -163,15 +163,15 @@ theorem area_open {m : DataMem} {S far : BitVec 64} {ws : List (BitVec 64)} {F :
     ac_rfl)) h)
   refine ⟨⟨u, v, w, b1, b2, b3, 0#64, 0#64, 0#64, []⟩, rfl, rfl, rfl, ?_⟩
   unfold FarImg.words
-  rw [show S + 3728#64 = S + 3720#64 + 8#64 by bv_omega, show S + 3736#64 = S + 3720#64 + 16#64 by bv_omega, show S + 3784#64 = S + 3776#64 + 8#64 by bv_omega,
-    show S + 3792#64 = S + 3776#64 + 16#64 by bv_omega]
+  rw [show S + 3728#64 = S + 3720#64 + 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show S + 3736#64 = S + 3720#64 + 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show S + 3784#64 = S + 3776#64 + 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show S + 3792#64 = S + 3776#64 + 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   exact Satisfies.mono (Entails.of_eq (by ac_rfl)) h
 
 /-- Three cells are a region of 24 bytes. -/
 theorem three_region (a u v w : BitVec 64) : (a ↦₆₄ u) ∗ ((a + 8#64) ↦₆₄ v) ∗ ((a + 16#64) ↦₆₄ w) ⊢ memRegion a 24 := by
-  have h1 := memRegion_split a 8 16 (by omega)
-  have h2 := memRegion_split (a + BitVec.ofNat 64 8) 8 8 (by omega)
-  rw [show a + BitVec.ofNat 64 8 + BitVec.ofNat 64 8 = a + 16#64 by bv_omega] at h2
+  have h1 := memRegion_split a 8 16 (by lia)
+  have h2 := memRegion_split (a + BitVec.ofNat 64 8) 8 8 (by lia)
+  rw [show a + BitVec.ofNat 64 8 + BitVec.ofNat 64 8 = a + 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h2
   rw [show (24 : Nat) = 8 + 16 from rfl, h1, show (16 : Nat) = 8 + 8 from rfl, h2]
   exact sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pointsTo64_memRegion _ _) (pointsTo64_memRegion _ _))
 
@@ -179,12 +179,12 @@ theorem three_region (a u v w : BitVec 64) : (a ↦₆₄ u) ∗ ((a + 8#64) ↦
 theorem area_close {S far : BitVec 64} {G : FarImg} {rest : List (BitVec 64)} {N : Nat} (hb : G.base = far) (hl : G.ws.length = 2 * N) :
     FarCells S G ∗ ((far + BitVec.ofNat 64 (16 * N)) ↦₆₄* rest) ⊢ AreaCells S far (G.cN, G.cL, G.cE) (G.ws ++ rest) := by
   unfold FarCells FarImg.words AreaCells
-  rw [area_cut (N := N) far (by rw [List.length_append]; omega), List.take_append_of_le_length (by omega), List.take_of_length_le (by omega), List.drop_append_of_le_length (by omega),
-    List.drop_of_length_le (by omega), List.nil_append, hb]
+  rw [area_cut (N := N) far (by rw [List.length_append]; lia), List.take_append_of_le_length (by lia), List.take_of_length_le (by lia), List.drop_append_of_le_length (by lia),
+    List.drop_of_length_le (by lia), List.nil_append, hb]
   have h1 := three_region (S + 3720#64) G.mask G.room far
   have h2 := three_region (S + 3776#64) G.bN G.bL G.bE
-  rw [show S + 3720#64 + 8#64 = S + 3728#64 by bv_omega, show S + 3720#64 + 16#64 = S + 3736#64 by bv_omega] at h1
-  rw [show S + 3776#64 + 8#64 = S + 3784#64 by bv_omega, show S + 3776#64 + 16#64 = S + 3792#64 by bv_omega] at h2
+  rw [show S + 3720#64 + 8#64 = S + 3728#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show S + 3720#64 + 16#64 = S + 3736#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h1
+  rw [show S + 3776#64 + 8#64 = S + 3784#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show S + 3776#64 + 16#64 = S + 3792#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h2
   refine entails_trans (Entails.of_eq ?_) (sepConj_mono h1 (sepConj_mono_left h2))
   ac_rfl
 

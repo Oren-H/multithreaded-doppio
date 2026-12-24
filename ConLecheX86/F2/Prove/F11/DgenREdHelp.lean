@@ -101,7 +101,7 @@ theorem feR_go (p : BlockShape) : ∀ (xs : List (CValH × Nat)) (m : Nat) (fe :
     · rw [classFeR.go, h1]
       simp only [EnvV.push, EnvV.pushOvl, List.append_assoc, List.singleton_append]
     · simp [h2]
-    · rw [classFeR.go, h3]; simp; omega
+    · rw [classFeR.go, h3]; simp; lia
 
 theorem feR_shape (p : BlockShape) (cvGs : List CValH) (recCls : List Nat) (fe : EnvV) :
     ∃ news : List CInfoH, (classFeR p cvGs recCls fe).1 = { fe with ovl := news ++ fe.ovl } ∧
@@ -115,7 +115,7 @@ theorem feR_shape (p : BlockShape) (cvGs : List CValH) (recCls : List Nat) (fe :
 theorem feR_ovl_length (p : BlockShape) (cvGs : List CValH) (recCls : List Nat) (fe : EnvV) :
     (classFeR p cvGs recCls fe).1.ovl.length = fe.ovl.length + (cvGs.zip recCls).length := by
   obtain ⟨news, h1, h2, -⟩ := feR_shape p cvGs recCls fe
-  rw [h1]; simp [h2]; omega
+  rw [h1]; simp [h2]; lia
 
 theorem feR_fe2 (p : BlockShape) (cvGs : List CValH) (recCls : List Nat) (fe : EnvV) :
     (((classFeR p cvGs recCls fe).2.foldr (fun (n, prev) acc => acc.popTemp n prev)
@@ -164,7 +164,7 @@ theorem rto_len (I : IndCtx RState) (mode : ConLeche.CheckMode) (fe : EnvV) (g :
         obtain ⟨l1, l2⟩ := rto_len I mode fe g k rcs cvs cs σ1 σ2 xs h2
         have h' : (Except.ok (x :: xs, σ2) : Except Stop (List CValH × RState)) = .ok (v, σ') := h
         cases h'
-        simp [l1]; omega
+        simp [l1]; lia
 
 /-! ## The model at `ed` -/
 
@@ -278,7 +278,7 @@ theorem pointsTo64RO_halves (a v : BitVec 64) :
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
   · apply BitVec.eq_of_toNat_eq
     simp only [BitVec.extractLsb'_toNat, Nat.shiftRight_eq_div_pow]
-    omega
+    lia
 
 omit [XHost] in
 theorem lo32_extract (w : BitVec 64) : w.extractLsb' 0 32 = BitVec.setWidth 32 w := by
@@ -300,8 +300,8 @@ theorem hdr_open (a : BitVec 64) (hdr : List (BitVec 64)) (h : 2 ≤ hdr.length)
     simp only [pointsToWords64RO, List.getD_cons_zero, List.getD_cons_succ, List.drop_succ_cons, List.drop_zero,
       lo32, hi32]
     rw [pointsTo64RO_halves (a + 8#64) h1, lo32_extract, hi32_extract]
-    have e1 : a + 8#64 + 4#64 = a + 12#64 := by bv_omega
-    have e2 : a + 8#64 + 8#64 = a + 16#64 := by bv_omega
+    have e1 : a + 8#64 + 4#64 = a + 12#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    have e2 : a + 8#64 + 8#64 = a + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     rw [e1, e2, sepConj_assoc]
 
 omit [XHost] in
@@ -414,8 +414,8 @@ theorem pbSz_of_cls {x : GenA} {g : ClassGen} {tbl : List NestCtorNf} {ms2 : Lis
   intro c j
   rw [hnP, hsl]
   rcases hL.nF_cases c j with h0 | ⟨M, hM, cc, hcc, he⟩
-  · rw [h0]; omega
-  · have := hPbSzCls M hM cc hcc; omega
+  · rw [h0]; lia
+  · have := hPbSzCls M hM cc hcc; lia
 
 structure LawsEd (P : Ph T) (a : IArgs T GA) (nd : Nds) where
   hdr : List (BitVec 64)
@@ -532,7 +532,7 @@ theorem sw3264 (x : BitVec 32) : BitVec.setWidth 32 (BitVec.setWidth 64 x) = x :
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth]
   have := x.isLt
-  omega
+  lia
 
 omit [XHost] in
 theorem end_any' {m : DataMem} {P R X : SepProp} (hm : m ⊨ P) (he : P ⊢ R ∗ X) : m ⊨ anyHeap ∗ R :=
@@ -554,11 +554,11 @@ theorem roomOK_alloc {b t l : BitVec 64} {n : Nat} (h : IbRoomOK b t l) (hn : n 
   have ht : (t + BitVec.ofNat 64 n).toNat = t.toNat + n := by
     rw [BitVec.toNat_add, BitVec.toNat_ofNat]
     have := h.le2
-    rw [Nat.mod_eq_of_lt (a := n) (by omega), Nat.mod_eq_of_lt (by omega)]
+    rw [Nat.mod_eq_of_lt (a := n) (by lia), Nat.mod_eq_of_lt (by lia)]
   refine ⟨⟨?_, ?_, ?_, h.al_lim⟩, ht⟩ <;> rw [ht]
-  · have := h.le1; omega
-  · have := h.le2; omega
-  · have := h.al_top; omega
+  · have := h.le1; lia
+  · have := h.le2; lia
+  · have := h.al_top; lia
 
 omit [XHost] in
 /-- Words as owned bytes. -/
@@ -567,9 +567,9 @@ theorem words64_region (A : BitVec 64) (ws : List (BitVec 64)) (hb : 8 * ws.leng
   induction ws generalizing A with
   | nil => rw [pointsToWords64_nil, List.length_nil, Nat.mul_zero, memRegion_zero]; exact entails_refl _
   | cons v vs ih =>
-    rw [pointsToWords64_cons, List.length_cons, show 8 * (vs.length + 1) = 8 + 8 * vs.length by omega,
-      memRegion_split _ _ _ (by simp only [List.length_cons] at hb; omega)]
-    exact sepConj_mono (pointsTo64_memRegion A v) (ih _ (by simp only [List.length_cons] at hb; omega))
+    rw [pointsToWords64_cons, List.length_cons, show 8 * (vs.length + 1) = 8 + 8 * vs.length by lia,
+      memRegion_split _ _ _ (by simp only [List.length_cons] at hb; lia)]
+    exact sepConj_mono (pointsTo64_memRegion A v) (ih _ (by simp only [List.length_cons] at hb; lia))
 
 omit [XHost] in
 /-- A G's cells as owned bytes. -/

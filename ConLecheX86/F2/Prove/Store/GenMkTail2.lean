@@ -123,7 +123,7 @@ theorem live_facts {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h 
   have h2 := hok.wf.top_le
   have h3 := hok.wf.cap_le
   have h4 := hok.arena.len
-  omega
+  lia
 
 /-- The header unit of a live node stands for its derived header and its F_RES bit. -/
 theorem live_hdr {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat} {v : Node}
@@ -143,11 +143,11 @@ theorem name_units {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h 
   have h4 := hok.arena.len
   have h5 : 6 ≤ ent.node.units := by rw [he]; cases v <;> simp [Node.units, Node.small, Node.words]
   simp only [Handle] at h1
-  omega
+  lia
 
 omit [XHost] in
 /-- A 32-bit unit zero-extended and cut back is itself. -/
 theorem sw32 (u : BitVec 32) : BitVec.setWidth 32 (BitVec.setWidth 64 u) = u := by
-  apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth]; have := u.isLt; omega
+  apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth]; have := u.isLt; lia
 
 end ConLecheX86.F2.Prove.Store.GenMk

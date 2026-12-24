@@ -49,15 +49,15 @@ def rulesFrom : List (BitVec 32) → Nat → List Rule
 theorem rulesFrom_spec : ∀ (l : List (BitVec 32)) (n : Nat), 4 * n ≤ l.length →
     (rulesFrom l n).flatMap ruleU32 = l.take (4 * n) ∧ (rulesFrom l n).length = n
   | _, 0, _ => by simp [rulesFrom]
-  | [], n + 1, h => by simp only [List.length_nil] at h; omega
-  | [_], n + 1, h => by simp only [List.length_cons, List.length_nil] at h; omega
-  | [_, _], n + 1, h => by simp only [List.length_cons, List.length_nil] at h; omega
-  | [_, _, _], n + 1, h => by simp only [List.length_cons, List.length_nil] at h; omega
+  | [], n + 1, h => by simp only [List.length_nil] at h; lia
+  | [_], n + 1, h => by simp only [List.length_cons, List.length_nil] at h; lia
+  | [_, _], n + 1, h => by simp only [List.length_cons, List.length_nil] at h; lia
+  | [_, _, _], n + 1, h => by simp only [List.length_cons, List.length_nil] at h; lia
   | a :: b :: c :: d :: l, n + 1, h => by
     simp only [List.length_cons] at h
-    obtain ⟨h1, h2⟩ := rulesFrom_spec l n (by omega)
+    obtain ⟨h1, h2⟩ := rulesFrom_spec l n (by lia)
     refine ⟨?_, ?_⟩
-    · rw [show 4 * (n + 1) = 4 * n + 4 by omega]
+    · rw [show 4 * (n + 1) = 4 * n + 4 by lia]
       simp only [rulesFrom, List.flatMap_cons, ruleU32, h1, List.cons_append, List.nil_append]
       rfl
     · simp only [rulesFrom, List.length_cons, h2]
@@ -97,7 +97,7 @@ theorem fireU32_one {f : Fire} (pad : List (BitVec 32)) (h : f.kind.toNat % 256 
 
 theorem fireU32_two {f : Fire} (pad : List (BitVec 32)) (h : f.kind.toNat % 256 = 2) :
     fireU32 f pad = fireU32Two f pad := by
-  unfold fireU32; rw [if_neg (show f.kind.toNat % 256 ≠ 1 by omega), if_pos h]
+  unfold fireU32; rw [if_neg (show f.kind.toNat % 256 ≠ 1 by lia), if_pos h]
 
 theorem fireU32_other {f : Fire} (pad : List (BitVec 32)) (h1 : f.kind.toNat % 256 ≠ 1)
     (h2 : f.kind.toNat % 256 ≠ 2) : fireU32 f pad = [f.kind, BitVec.ofNat 32 f.lev.length] := by
@@ -109,10 +109,10 @@ theorem length_fireU32 (f : Fire) (pad : List (BitVec 32)) :
       else if f.kind.toNat % 256 = 2 then 2 + f.lev.length + pad.length else 2 := by
   by_cases h1 : f.kind.toNat % 256 = 1
   · rw [fireU32_one pad h1, if_pos h1]
-    simp only [fireU32One, List.length_cons, List.length_append]; omega
+    simp only [fireU32One, List.length_cons, List.length_append]; lia
   · by_cases h2 : f.kind.toNat % 256 = 2
     · rw [fireU32_two pad h2, if_neg h1, if_pos h2]
-      simp only [fireU32Two, List.length_cons, List.length_append]; omega
+      simp only [fireU32Two, List.length_cons, List.length_append]; lia
     · rw [fireU32_other pad h1 h2, if_neg h1, if_neg h2]; rfl
 
 /-- Two records of one kind with the same counts have runs of one length. -/
@@ -126,8 +126,8 @@ theorem length_fireU32_lev12 {f : Fire} (pad : List (BitVec 32))
     2 + f.lev.length + pad.length ≤ (fireU32 f pad).length := by
   rw [length_fireU32]
   rcases h with h | h
-  · rw [if_pos h]; omega
-  · rw [if_neg (show f.kind.toNat % 256 ≠ 1 by omega), if_pos h]; omega
+  · rw [if_pos h]; lia
+  · rw [if_neg (show f.kind.toNat % 256 ≠ 1 by lia), if_pos h]; lia
 
 theorem ac_pad (A B L Pd Pc Pn : SepProp) :
     (A ∗ (B ∗ (L ∗ (Pd ∗ (Pc ∗ Pn))))) = ((A ∗ (B ∗ (L ∗ (Pc ∗ Pn)))) ∗ Pd) := by
@@ -143,7 +143,7 @@ theorem fireCells_eq (a : BitVec 64) (f : Fire) (pad : List (BitVec 32)) (hp : p
   · rw [padK_lev12 (Or.inl h1)] at hp
     have e3 : a + BitVec.ofNat 64 (8 + 4 * f.lev.length) + BitVec.ofNat 64 (4 * pad.length) =
         a + BitVec.ofNat 64 f.pinOff := by
-      rw [addN]; congr 2; simp only [Fire.pinOff, hp, padLen]; omega
+      rw [addN]; congr 2; simp only [Fire.pinOff, hp, padLen]; lia
     have e4 : a + BitVec.ofNat 64 f.pinOff + 4#64 = a + BitVec.ofNat 64 (f.pinOff + 4) := by rw [addN]
     rw [fireU32_one pad h1, FireCells_one h1]
     simp only [fireU32One, ConLecheX86.Prove.Store.pointsToWords32_cons,
@@ -186,7 +186,7 @@ theorem fireFrom_one {a b : BitVec 32} (r : List (BitVec 32)) (h : a.toNat % 256
 
 theorem fireFrom_two {a b : BitVec 32} (r : List (BitVec 32)) (h : a.toNat % 256 = 2) :
     fireFrom (a :: b :: r) = fireFromTwo a b r := by
-  simp only [fireFrom]; rw [if_neg (show a.toNat % 256 ≠ 1 by omega), if_pos h]
+  simp only [fireFrom]; rw [if_neg (show a.toNat % 256 ≠ 1 by lia), if_pos h]
 
 theorem fireFrom_other {a b : BitVec 32} (r : List (BitVec 32)) (h1 : a.toNat % 256 ≠ 1)
     (h2 : a.toNat % 256 ≠ 2) : fireFrom (a :: b :: r) = (⟨a, List.replicate b.toNat 0, []⟩, [], 2) := by
@@ -211,8 +211,8 @@ theorem take_cons_getD (l : List (BitVec 32)) (i m : Nat) (h : i < l.length) :
 theorem take_four (r : List (BitVec 32)) (L pl P : Nat) (h : L + pl + 1 + P ≤ r.length) :
     r.take (L + pl + 1 + P) =
       r.take L ++ ((r.drop L).take pl ++ (r.getD (L + pl) 0 :: (r.drop (L + pl + 1)).take P)) := by
-  rw [show L + pl + 1 + P = L + (pl + (P + 1)) by omega, List.take_add, List.take_add, drop_drop',
-    take_cons_getD r (L + pl) P (by omega)]
+  rw [show L + pl + 1 + P = L + (pl + (P + 1)) by lia, List.take_add, List.take_add, drop_drop',
+    take_cons_getD r (L + pl) P (by lia)]
 
 theorem take_cons2 (a b : BitVec 32) (r : List (BitVec 32)) (n : Nat) :
     (a :: b :: r).take (2 + n) = a :: b :: r.take n := by
@@ -231,23 +231,23 @@ theorem fireFrom_spec (l : List (BitVec 32)) (h2 : 2 ≤ l.length) (h : (fireFro
       rw [fireU32_one _ hk, padK_lev12 (Or.inl hk)]
       rw [fireFrom_one r h1] at h ⊢
       simp only [fireFromOne] at h ⊢
-      have hL : (r.take b.toNat).length = b.toNat := by rw [List.length_take]; omega
+      have hL : (r.take b.toNat).length = b.toNat := by rw [List.length_take]; lia
       have hP : ((r.drop (b.toNat + padLen b.toNat + 1)).take
           (r.getD (b.toNat + padLen b.toNat) 0).toNat).length = (r.getD (b.toNat + padLen b.toNat) 0).toNat := by
-        rw [List.length_take, List.length_drop]; omega
+        rw [List.length_take, List.length_drop]; lia
       have hpd : ((r.drop b.toNat).take (padLen b.toNat)).length = padLen b.toNat := by
-        rw [List.length_take, List.length_drop]; omega
+        rw [List.length_take, List.length_drop]; lia
       refine ⟨?_, by rw [hpd, hL]⟩
-      rw [fireU32One, hL, hP, BitVec.ofNat_toNat, BitVec.ofNat_toNat, take_cons2, take_four r _ _ _ (by omega)]
+      rw [fireU32One, hL, hP, BitVec.ofNat_toNat, BitVec.ofNat_toNat, take_cons2, take_four r _ _ _ (by lia)]
       simp only [BitVec.setWidth_eq]
     · by_cases h2' : a.toNat % 256 = 2
       · have hk : (fireFrom (a :: b :: r)).1.kind.toNat % 256 = 2 := by rw [fireFrom_kind]; exact h2'
         rw [fireU32_two _ hk, padK_lev12 (Or.inr hk)]
         rw [fireFrom_two r h2'] at h ⊢
         simp only [fireFromTwo] at h ⊢
-        have hL : (r.take b.toNat).length = b.toNat := by rw [List.length_take]; omega
+        have hL : (r.take b.toNat).length = b.toNat := by rw [List.length_take]; lia
         have hpd : ((r.drop b.toNat).take (padLen b.toNat)).length = padLen b.toNat := by
-          rw [List.length_take, List.length_drop]; omega
+          rw [List.length_take, List.length_drop]; lia
         refine ⟨?_, by rw [hpd, hL]⟩
         rw [fireU32Two, hL, BitVec.ofNat_toNat, take_cons2, List.take_add]
         simp only [BitVec.setWidth_eq]
@@ -264,7 +264,7 @@ theorem length_rules (rs : List Rule) : (rs.flatMap ruleU32).length = 4 * rs.len
   induction rs with
   | nil => rfl
   | cons r rs ih => simp only [List.flatMap_cons, List.length_append, ih, ruleU32, List.length_cons,
-      List.length_nil]; omega
+      List.length_nil]; lia
 
 open ConLecheX86.Prove.Store (fld)
 open ConLecheX86.Prove.Env (u32At)
@@ -276,8 +276,8 @@ theorem halves_getD' : ∀ (ws : List (BitVec 64)) (m : Nat),
   | w :: ws, 0 => rfl
   | w :: ws, 1 => rfl
   | w :: ws, m + 2 => by
-    have e : (m + 2) / 2 = m / 2 + 1 := by omega
-    rw [e, show (m + 2) % 2 = m % 2 by omega]
+    have e : (m + 2) / 2 = m / 2 + 1 := by lia
+    rw [e, show (m + 2) % 2 = m % 2 by lia]
     show (halves ws).getD m 0 = (ws.getD (m / 2) 0).extractLsb' (32 * (m % 2)) 32
     exact halves_getD' ws m
 
@@ -289,16 +289,16 @@ theorem toNat_half (ws : List (BitVec 64)) (m : Nat) :
 /-- **Half `2 p + m` is `u32At ws p m`.** -/
 theorem toNat_half_u32At (ws : List (BitVec 64)) (p m : Nat) :
     ((halves ws).getD (2 * p + m) 0).toNat = u32At ws p m := by
-  rw [toNat_half, show (2 * p + m) / 2 = p + m / 2 by omega, show (2 * p + m) % 2 = m % 2 by omega]; rfl
+  rw [toNat_half, show (2 * p + m) / 2 = p + m / 2 by lia, show (2 * p + m) % 2 = m % 2 by lia]; rfl
 
 /-- The low and the high half of word `j`. -/
 theorem toNat_half_lo (ws : List (BitVec 64)) (j : Nat) :
     ((halves ws).getD (2 * j) 0).toNat = fld (ws.getD j 0) 0 32 := by
-  rw [toNat_half, show 2 * j / 2 = j by omega, show 2 * j % 2 = 0 by omega]
+  rw [toNat_half, show 2 * j / 2 = j by lia, show 2 * j % 2 = 0 by lia]
 
 theorem toNat_half_hi (ws : List (BitVec 64)) (j : Nat) :
     ((halves ws).getD (2 * j + 1) 0).toNat = fld (ws.getD j 0) 32 32 := by
-  rw [toNat_half, show (2 * j + 1) / 2 = j by omega, show (2 * j + 1) % 2 = 1 by omega]
+  rw [toNat_half, show (2 * j + 1) / 2 = j by lia, show (2 * j + 1) % 2 = 1 by lia]
 
 theorem getD_drop' (l : List (BitVec 32)) (i j : Nat) : (l.drop i).getD j 0 = l.getD (i + j) 0 := by
   simp only [List.getD_eq_getElem?_getD, List.getElem?_drop]
@@ -325,12 +325,12 @@ theorem half_at (ws : List (BitVec 64)) (f k : Nat) :
     (((halves ws).drop (2 * f)).getD k 0).toNat = u32At ws f k := by
   rw [getD_drop', toNat_half_u32At]
 
-theorem pad_add (L : Nat) : L + padLen L = 2 * ((L + 1) / 2) := by unfold padLen; omega
+theorem pad_add (L : Nat) : L + padLen L = 2 * ((L + 1) / 2) := by unfold padLen; lia
 
 /-- **The kind cell** is `u32At ws f 0` (its low byte is `FireAt`'s kind byte). -/
 theorem fireAt_kind (ws : List (BitVec 64)) (f : Nat) (h : 2 * f + 2 ≤ (halves ws).length) :
     (fireAt ws f).1.kind.toNat = u32At ws f 0 := by
-  rw [fireAt, fireFrom_cons _ (by rw [List.length_drop]; omega), fireFrom_kind]
+  rw [fireAt, fireFrom_cons _ (by rw [List.length_drop]; lia), fireFrom_kind]
   exact half_at ws f 0
 
 /-- The low byte of the kind cell is the view's kind byte. -/
@@ -339,7 +339,7 @@ theorem kb_u32At (ws : List (BitVec 64)) (f : Nat) : u32At ws f 0 % 256 = fld (w
   have e8 : (2 : Nat) ^ 8 = 256 := rfl
   simp only [u32At, ConLecheX86.Prove.Store.fld, Nat.zero_div, Nat.add_zero, Nat.zero_mod, Nat.mul_zero,
     Nat.pow_zero, Nat.div_one, e32, e8]
-  omega
+  lia
 
 theorem fireAt_kb (ws : List (BitVec 64)) (f : Nat) (h : 2 * f + 2 ≤ (halves ws).length) :
     (fireAt ws f).1.kind.toNat % 256 = fld (ws.getD f 0) 0 8 := by
@@ -365,10 +365,10 @@ theorem fireAt_lev (ws : List (BitVec 64)) (f : Nat) (h : 2 * f + 2 ≤ (halves 
       ∀ i, i < fireLev ws f → ((fireAt ws f).1.lev.getD i 0).toNat = u32At ws (f + 1) i := by
   have hL : (((halves ws).drop (2 * f)).getD 1 0).toNat = fireLev ws f := half_at ws f 1
   rw [← kb_half ws f] at hk
-  rw [fireAt, fireFrom_cons _ (by rw [List.length_drop]; omega), fireFrom_lev _ hk, hL]
+  rw [fireAt, fireFrom_cons _ (by rw [List.length_drop]; lia), fireFrom_lev _ hk, hL]
   refine ⟨?_, fun i hi => ?_⟩
-  · rw [List.length_take, List.length_drop, List.length_drop]; omega
-  · rw [getD_take_lt _ _ _ hi, drop_drop', getD_drop', show 2 * f + 2 + i = 2 * (f + 1) + i by omega,
+  · rw [List.length_take, List.length_drop, List.length_drop]; lia
+  · rw [getD_take_lt _ _ _ hi, drop_drop', getD_drop', show 2 * f + 2 + i = 2 * (f + 1) + i by lia,
       toNat_half_u32At]
 
 /-- **The pins**: as many as `u32At ws (firePinW ws f) 0` says, pin `i` at `u32At ws (firePinW ws f) (i + 1)`. -/
@@ -381,18 +381,18 @@ theorem fireAt_pins (ws : List (BitVec 64)) (f : Nat) (h : 2 * f + 2 ≤ (halves
   have hP : ((((halves ws).drop (2 * f)).drop 2).getD (fireLev ws f + padLen (fireLev ws f)) 0).toNat =
       u32At ws (firePinW ws f) 0 := by
     rw [drop_drop', getD_drop', show 2 * f + 2 + (fireLev ws f + padLen (fireLev ws f)) =
-      2 * firePinW ws f + 0 by rw [pad_add]; unfold firePinW; omega, toNat_half_u32At]
+      2 * firePinW ws f + 0 by rw [pad_add]; unfold firePinW; lia, toNat_half_u32At]
   rw [← kb_half ws f] at hk
-  rw [fireAt, fireFrom_cons _ (by rw [List.length_drop]; omega), fireFrom_one _ hk] at hx ⊢
+  rw [fireAt, fireFrom_cons _ (by rw [List.length_drop]; lia), fireFrom_one _ hk] at hx ⊢
   simp only [fireFromOne, hL] at hx ⊢
   rw [hP] at hx ⊢
   refine ⟨?_, fun i hi => ?_⟩
-  · rw [List.length_take, List.length_drop, List.length_drop, List.length_drop]; omega
+  · rw [List.length_take, List.length_drop, List.length_drop, List.length_drop]; lia
   · rw [getD_take_lt _ _ _ hi, drop_drop', drop_drop', getD_drop',
       show 2 * f + (2 + (fireLev ws f + padLen (fireLev ws f) + 1)) + i = 2 * firePinW ws f + (i + 1) by
         rw [show 2 * f + (2 + (fireLev ws f + padLen (fireLev ws f) + 1)) + i =
-          2 * f + 2 + (fireLev ws f + padLen (fireLev ws f)) + (i + 1) by omega, pad_add]
-        unfold firePinW; omega,
+          2 * f + 2 + (fireLev ws f + padLen (fireLev ws f)) + (i + 1) by lia, pad_add]
+        unfold firePinW; lia,
       toNat_half_u32At]
 
 end ConLecheX86.Prove.Cap16.RecMem

@@ -49,7 +49,7 @@ theorem pc_ret {α : Type} {sig : PSig α} {mdl : PArgs → α → Option Bool} 
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((pC sig mdl).pre x t.noMem ∗ R)) :
     (pC sig mdl).Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, ⟨b, hb, hres⟩⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 0 = t.regs.rsp.toBitVec by simp, memRegion_zero, emp_sepConj]
   refine Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono_left ?_)) hm
   refine entails_trans ?_ (sepExists_intro x.x.f)
@@ -102,14 +102,14 @@ theorem rl_entry {k : Nat} (hk : XInfixAt codeL k)
   obtain ⟨hsp, hsaved, hdf, hkept, hal, ⟨h14, h15, ⟨hdi, hsi, hdx, hcx, hok⟩, hrep, hneed⟩, hacc⟩ := hpre
   simp only [liftedC, pC, qkSig, MachineData.noMem] at hneed hdi hsi hdx hcx hok
   have hk4 : x.a.k.slot ≤ 4 := by cases x.a.k <;> decide
-  have hst0 : StackAt 0 s.regs.rsp.toBitVec := hacc.2.2.guard (slack := 0) (by omega)
+  have hst0 : StackAt 0 s.regs.rsp.toBitVec := hacc.2.2.guard (slack := 0) (by lia)
   obtain ⟨hrd0, hwr0⟩ := hst0
   have hrd0' : RdOK s.regs.rsp.toBitVec 8 := by simpa using hrd0
   xrun hk
   · rename_i hja
     exfalso
     simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at hja
-    omega
+    lia
   ·
     have hn0 : x.a.k.slot ≠ 0 := by
       intro h; apply (beq_eq_false_iff_ne.mp ‹(s.regs.rdi.toBitVec == 0#64) = false›)
@@ -157,7 +157,7 @@ theorem lifted_meets_code {k : Nat} (hk : XInfixAt codeL k)
     (hH : hitC.Meets 0 (Kraken.Labels.label! "quot_hit_at")) :
     liftedC.Meets 0 (Kraken.Labels.label! "quot_lifted") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cutsL x R ra t).runs_label (fun | .entry => rl_entry hk hH x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem

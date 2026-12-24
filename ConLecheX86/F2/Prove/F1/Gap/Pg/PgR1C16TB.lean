@@ -31,7 +31,7 @@ variable {V : Tables2} {cap : Nat} {pre : Array DeclH} [XHost]
 theorem pm_lt_r1 {x : RArgs V cap pre} {a b ra rb : Nat} (hab : a < b) (hb : b ≤ x.L.length + 1)
     (hra : ra < K V cap pre x) : pm V cap pre x b ra < pm V cap pre x a rb := by
   unfold pm
-  have h1 : x.L.length + 1 - b < x.L.length + 1 - a := by omega
+  have h1 : x.L.length + 1 - b < x.L.length + 1 - a := by lia
   have := lex_lt_of_lt (W := K V cap pre x) (r := rb) hra h1
   simpa [lex] using this
 
@@ -40,23 +40,23 @@ theorem pm_le_r1 {x : RArgs V cap pre} {a b ra rb : Nat} (hab : a ≤ b) (hr : r
     pm V cap pre x b ra < pm V cap pre x a rb := by
   unfold pm
   have h1 : (x.L.length + 1 - b) * K V cap pre x ≤ (x.L.length + 1 - a) * K V cap pre x :=
-    Nat.mul_le_mul_right _ (by omega)
-  omega
+    Nat.mul_le_mul_right _ (by lia)
+  lia
 
 omit [XHost] in
 /-- `testl $3, %r12d` with r12 = the index code and the call's flags: zero only for no index key. -/
 theorem r12_and3_r1 {c : Nat} (hc : c ≤ 3) {f : Nat} (hf : f < 4)
     (h : BitVec.setWidth 32 (BitVec.ofNat 64 (c + 256 * f)) &&& 3#32 = 0#32) : c = 0 := by
-  rcases (by omega : c = 0 ∨ c = 1 ∨ c = 2 ∨ c = 3) with rfl | rfl | rfl | rfl <;>
-    rcases (by omega : f = 0 ∨ f = 1 ∨ f = 2 ∨ f = 3) with rfl | rfl | rfl | rfl <;> revert h <;> decide
+  rcases (by lia : c = 0 ∨ c = 1 ∨ c = 2 ∨ c = 3) with rfl | rfl | rfl | rfl <;>
+    rcases (by lia : f = 0 ∨ f = 1 ∨ f = 2 ∨ f = 3) with rfl | rfl | rfl | rfl <;> revert h <;> decide
 
 omit [XHost] in
 /-- `orl %ecx, %r12d` with no index key yet and ecx = the index key's code. -/
 theorem r12_or_r1 {kc : Nat} (hk1 : 1 ≤ kc) (hk3 : kc ≤ 3) {f : Nat} (hf : f < 4) :
     BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.ofNat 64 (0 + 256 * f)) ||| BitVec.ofNat 32 kc) =
       BitVec.ofNat 64 (kc + 256 * f) := by
-  rcases (by omega : kc = 1 ∨ kc = 2 ∨ kc = 3) with rfl | rfl | rfl <;>
-    rcases (by omega : f = 0 ∨ f = 1 ∨ f = 2 ∨ f = 3) with rfl | rfl | rfl | rfl <;> decide
+  rcases (by lia : kc = 1 ∨ kc = 2 ∨ kc = 3) with rfl | rfl | rfl <;>
+    rcases (by lia : f = 0 ∨ f = 1 ∨ f = 2 ∨ f = 3) with rfl | rfl | rfl | rfl <;> decide
 
 /-- The parse state's cells with LREC apart. -/
 theorem pcells_r1 (x : RArgs V cap pre) (B S : BitVec 64) (wi : GImg) :
@@ -111,11 +111,11 @@ theorem r_member' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
   have hrK : RdOK PgTables.keysAddr (8 * PgTables.keysW.length) := by
     rw [PgTables.keysW_length]; exact hacc.2.2.2.1.2.2.2.2.2.2.1.1
   simp only [FMem] at hmem ⊢
-  rw [lend_split_r1 x.base x.L (j := g.c) (by omega), ro_split_r1]
+  rw [lend_split_r1 x.base x.L (j := g.c) (by lia), ro_split_r1]
   xrunH hk
   xcallHe hkey with (⟨x.base + BitVec.ofNat 64 g.c, x.L.drop g.c, PgTables.keysAddr, PgTables.keysW, 27⟩ : Key.Args)
     (frame := F)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [Key.keyC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     xent
@@ -127,10 +127,10 @@ theorem r_member' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
     · show (27#64 : BitVec 64).toNat % 2 ^ 32 = 27
       rfl
     · show (27 : Nat) < 2 ^ 31
-      omega
+      lia
     · show 4 * 27 ≤ PgTables.keysW.length
-      omega
-  case hacc => exact ⟨rd_drop_r1 hrL (by omega), hrK⟩
+      lia
+  case hacc => exact ⟨rd_drop_r1 hrL (by lia), hrK⟩
   case hstk => exact stk_call_r1 hsp hstk hdc
   case hend =>
     intro ra' a' s' hends hm'
@@ -138,16 +138,16 @@ theorem r_member' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
   case hret =>
     intro s1 hres1
     obtain ⟨n, cs, r, hdx1, hax1, hr, hn2, hnl, hnoN, hq, hps, hpv, hlet, hlen, hpk⟩ :=
-      key_step_pj (L := x.L) (a := g.c) rfl (by omega) hno hres1
+      key_step_pj (L := x.L) (a := g.c) rfl (by lia) hno hres1
     have hdx1' : s1.regs.rdx.toBitVec = x.base + BitVec.ofNat 64 g.c + BitVec.ofNat 64 n := hdx1
     have hax1' : s1.regs.rax.toBitVec = BitVec.ofNat 64 r := hax1
     have hr' : r < 27 := hr
     have hnL : g.c + n < x.L.length := lt_of_nolf_r1 hLA hnoN
     simp only [Key.keyC]
-    rw [lend_resplit_r1 x.base x.L (c := g.c) (n := n) (by omega)]
+    rw [lend_resplit_r1 x.base x.L (c := g.c) (n := n) (by lia)]
     xrunH hk
     xcallHe hws with (⟨x.base + BitVec.ofNat 64 (g.c + n), x.L.drop (g.c + n)⟩ : LineArgs) (frame := F2)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [SkipWs.skipWsC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       xent
@@ -157,20 +157,20 @@ theorem r_member' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
       refine ⟨?_, lineInv_drop_r1 hLA hnoN⟩
       show s1.regs.rdx.toBitVec = _
       rw [hdx1', addr_add_r1]
-    case hacc => exact rd_drop_r1 hrL (by omega)
+    case hacc => exact rd_drop_r1 hrL (by lia)
     case hstk => exact stk_call_r1 hsp hstk hdc
     case hend => intro _ _ _ h; exact h.elim
     case hret =>
       intro s2 hres2
-      obtain ⟨k1, hdx2, hkl2, hnoK2, hsk2, -⟩ := ws_step_pj (by omega) hnoN hres2
+      obtain ⟨k1, hdx2, hkl2, hnoK2, hsk2, -⟩ := ws_step_pj (by lia) hnoN hres2
       have hdx2' : s2.regs.rdx.toBitVec = x.base + BitVec.ofNat 64 (g.c + n) + BitVec.ofNat 64 k1 := hdx2
       simp only [SkipWs.skipWsC]
       xrunH hk
       refine wpS_rd_r1 (a := x.base + BitVec.ofNat 64 (g.c + n)) (L := x.L.drop (g.c + n)) k1 .W8
-        (addr := s2.regs.rdx.toBitVec) (by xent) (by simp only [Width.bytes, List.length_drop]; omega) hdx2'
+        (addr := s2.regs.rdx.toBitVec) (by xent) (by simp only [Width.bytes, List.length_drop]; lia) hdx2'
         (fun r2 => ?_)
       have hrd2 : RdOK s2.regs.rdx.toBitVec 1 := by
-        rw [hdx2', addr_add_r1]; exact hrL.sub (g.c + n + k1) 1 (by omega)
+        rw [hdx2', addr_add_r1]; exact hrL.sub (g.c + n + k1) 1 (by lia)
       xrunH hk
       ·
         xend
@@ -179,10 +179,10 @@ theorem r_member' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
         rw [byte_drop_r1 hkl2] at hc
         have hb2 : x.L[g.c + n + k1]? = some 0x3A#8 := by rw [List.getElem?_eq_getElem hkl2, hc]
         have hno2 : 0x0A#8 ∉ x.L.take (g.c + n + k1 + 1) := nolf_succ_pj hnoK2 hb2 (by decide)
-        rw [lend_resplit_r1 x.base x.L (c := g.c + n) (n := k1 + 1) (by omega), ← Nat.add_assoc]
+        rw [lend_resplit_r1 x.base x.L (c := g.c + n) (n := k1 + 1) (by lia), ← Nat.add_assoc]
         xcallHe hws with (⟨x.base + BitVec.ofNat 64 (g.c + n + k1 + 1), x.L.drop (g.c + n + k1 + 1)⟩ : LineArgs)
           (frame := F3)
-        case hd => omega
+        case hd => lia
         case hmem =>
           simp only [SkipWs.skipWsC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
           xent
@@ -192,32 +192,32 @@ theorem r_member' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
           refine ⟨?_, lineInv_drop_r1 hLA hno2⟩
           show s2.regs.rdx.toBitVec + 1#64 = _
           rw [hdx2', addr_add_r1, addr_add_r1, ← Nat.add_assoc]
-        case hacc => exact rd_drop_r1 hrL (by omega)
+        case hacc => exact rd_drop_r1 hrL (by lia)
         case hstk => exact stk_call_r1 hsp hstk hdc
         case hend => intro _ _ _ h; exact h.elim
         case hret =>
           intro s3 hres3
-          obtain ⟨k2, hdx3, hkl3, hnoK3, hsk3, -⟩ := ws_step_pj (by omega) hno2 hres3
+          obtain ⟨k2, hdx3, hkl3, hnoK3, hsk3, -⟩ := ws_step_pj (by lia) hno2 hres3
           have hdx3' : s3.regs.rdx.toBitVec =
               x.base + BitVec.ofNat 64 (g.c + n + k1 + 1) + BitVec.ofNat 64 k2 := hdx3
           simp only [SkipWs.skipWsC]
           have ha5 : s1.regs.rax.toBitVec <<< 5 + PgTables.keysAddr =
               BitVec.ofNat 64 (32 * r) + PgTables.keysAddr := by rw [hax1', shl5_r1 hr']
-          have hrd16 := keyrow_rdok_r1 (r := r) (o := 16) hr' (by omega) hrK
+          have hrd16 := keyrow_rdok_r1 (r := r) (o := 16) hr' (by lia) hrK
           rw [← ha5] at hrd16
-          have hrd20 := keyrow_rdok_r1 (r := r) (o := 20) hr' (by omega) hrK
+          have hrd20 := keyrow_rdok_r1 (r := r) (o := 20) hr' (by lia) hrK
           rw [← ha5] at hrd20
           refine wpS_keyrow_r1 hr' (by xent) ha5 (fun ra1 ra2 => ?_)
           have hks : String.ofList cs = keySpell r := keySpell_pk hr' hlet hlen hpk
           rw [hks] at hps
-          obtain ⟨hlm, hwsv⟩ := lmem_key_pj hco hps hq hsk2 hb2 hsk3 hkl3 hnoK3 ⟨by omega, by omega, by omega⟩
+          obtain ⟨hlm, hwsv⟩ := lmem_key_pj hco hps hq hsk2 hb2 hsk3 hkl3 hnoK3 ⟨by lia, by lia, by lia⟩
           xrunH hk
           ·
             rename_i hne
             have hne1 := act_ne1_r1 hne
             xcut (.payload g r (g.c + n + k1 + 1 + k2))
             · refine ⟨⟨⟨hsp, hal, h14, h15, rfl, hkept, hLA, hrL, hstk, hdc⟩, hinv, hpl, h12⟩, hr', hne1, hlm,
-                by omega, ⟨hkl3, hnoK3, hwsv⟩, ?_, ?_, ?_, ?_⟩
+                by lia, ⟨hkl3, hnoK3, hwsv⟩, ?_, ?_, ?_, ?_⟩
               · show BitVec.setWidth 64 (BitVec.ofNat 32 (keyAct r)) = _
                 exact sw_r1 (keyAct_lt_r1 r)
               · show BitVec.setWidth 64 (BitVec.ofNat 32 (keyCode r)) = _
@@ -227,10 +227,10 @@ theorem r_member' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
               · show s1.regs.rax.toBitVec <<< 5 + PgTables.keysAddr = _
                 rw [ha5, BitVec.add_comm]
             · simp only [FMem]
-              rw [lend_split_r1 x.base x.L (j := g.c) (by omega), lend_resplit_r1 x.base x.L (c := g.c) (n := n) (by omega),
-                lend_resplit_r1 x.base x.L (c := g.c + n) (n := k1 + 1) (by omega), ← Nat.add_assoc, ro_split_r1]
+              rw [lend_split_r1 x.base x.L (j := g.c) (by lia), lend_resplit_r1 x.base x.L (c := g.c) (n := n) (by lia),
+                lend_resplit_r1 x.base x.L (c := g.c + n) (n := k1 + 1) (by lia), ← Nat.add_assoc, ro_split_r1]
               xsep hm
-            · exact pm_lt_r1 (by omega) (by omega) (by unfold K; omega)
+            · exact pm_lt_r1 (by lia) (by lia) (by unfold K; lia)
           ·
             xend
             exact pg_give_r1' h14 h15 rfl hkept (by have h1 := give_mem_r1 hm; xdrop_r1 h1)
@@ -243,11 +243,11 @@ theorem r_member' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
             obtain ⟨hκ1, hκ3, hfar⟩ := idx_kind_r1 hr' hact
             rw [pcells_r1 x t.regs.r15.toBitVec t.regs.r14.toBitVec g.wi, ← h14]
             xcallHe hid with (⟨x.p, x.q.img, g.wi.ids, x.base, x.L, g.c + n + k1 + 1 + k2, keyCode r⟩ : IdPA) (frame := F4)
-            case hd => omega
+            case hd => lia
             case hmem =>
               simp only [psIdOwnC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-              rw [lend_split_r1 x.base x.L (j := g.c) (by omega), lend_resplit_r1 x.base x.L (c := g.c) (n := n) (by omega),
-                lend_resplit_r1 x.base x.L (c := g.c + n) (n := k1 + 1) (by omega), ← Nat.add_assoc]
+              rw [lend_split_r1 x.base x.L (j := g.c) (by lia), lend_resplit_r1 x.base x.L (c := g.c) (n := n) (by lia),
+                lend_resplit_r1 x.base x.L (c := g.c + n) (n := k1 + 1) (by lia), ← Nat.add_assoc]
               xent
             case hal => exact hal
             case hdf => rfl
@@ -258,7 +258,7 @@ theorem r_member' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
               · show BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 64 (BitVec.ofNat 32 (keyCode r)) + 256#64)) = BitVec.ofNat 64 (keyCode r + 256)
                 rw [sw_r1 (keyCode_lt_r1 r)]
                 apply BitVec.eq_of_toNat_eq
-                simp only [BitVec.toNat_setWidth, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+                simp only [BitVec.toNat_setWidth, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
             case hacc => exact ⟨hrL, by rw [show _ = s.regs.r14 from rfl, h14]; exact hacc.1.state, hacc.2.2.1⟩
             case hstk => exact stk_call_r1 hsp hstk hdc
             case hend =>
@@ -280,7 +280,7 @@ theorem r_member' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
               have hpv5 := hnum.value
               have hlr : g.wi.lr.length = 12 := hok.2.2.2.lr
               have hwS : WrOK (s.regs.r14.toBitVec + 1280#64) 96 := by
-                rw [h14]; exact hacc.2.2.2.1.2.1.sub 1280 96 (by omega)
+                rw [h14]; exact hacc.2.2.2.1.2.1.sub 1280 96 (by lia)
               obtain ⟨hdecv, hlc, hk1, hk3⟩ := line_idx_pk hr' hact (nat_num_r1 v) g.pl
               obtain ⟨l0, l1, l2, l3, l4, l5, l6, l7, l8, l9, l10, l11, hlrE⟩ := len12_r1 hlr
               have hset : [l0, s5.regs.rax.toBitVec, l2, l3, l4, l5, l6, l7, l8, l9, l10, l11] =
@@ -299,7 +299,7 @@ theorem r_member' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
                   wi := { g.wi with ids := ids', lr := [l0, s5.regs.rax.toBitVec, l2, l3, l4, l5, l6, l7, l8, l9, l10, l11] } })
               · refine ⟨⟨⟨hsp, hal, h14, h15, rfl, hkept, hLA, hrL, hstk, hdc⟩,
                   ⟨⟨hok5, hok.2.1, hok.2.2.1, { hok.2.2.2 with lr := rfl }⟩, ⟨hacc.1, hacc.2.1, hsame.acc hacc.2.2.1, hacc.2.2.2⟩, ?_, ⟨?_, fun h => by simp at h⟩, lt_of_nolf_r1 hLA hnoN5,
-                    hnoN5, ⟨hkp.1, hkp.2.1.trans hsame, hkp.2.2⟩⟩, ?_, ?_⟩, hlm (.num (v : Int)) (g.c + n + k1 + 1 + k2 + nn) (by omega) hcvn hnoN5 hpv5, ?_⟩
+                    hnoN5, ⟨hkp.1, hkp.2.1.trans hsame, hkp.2.2⟩⟩, ?_, ?_⟩, hlm (.num (v : Int)) (g.c + n + k1 + 1 + k2 + nn) (by lia) hcvn hnoN5 hpv5, ?_⟩
                 · obtain ⟨idxN, plN, hdN, hiN, hpN⟩ := hdec
                   rw [hnone] at hiN
                   have hinN : idxN = none := by cases idxN with | none => rfl | some _ => exact hiN.elim
@@ -323,7 +323,7 @@ theorem r_member' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
                 rw [← h14, lrec_cells_r1, hlq, ro_split_r1]
                 xsep hm
               · have h1 := lt_of_nolf_r1 hLA hnoN5
-                exact pm_lt_r1 (show g.c < g.c + n + k1 + 1 + k2 + nn by omega) (Nat.le_succ_of_le (Nat.le_of_lt h1)) (by unfold K; omega)
+                exact pm_lt_r1 (show g.c < g.c + n + k1 + 1 + k2 + nn by lia) (Nat.le_succ_of_le (Nat.le_of_lt h1)) (by unfold K; lia)
 
 theorem r_rdx' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
     (x : RArgs V cap pre) (R : SepProp) (ra : Int64) (t : MachineData) (g : LS) :
@@ -335,7 +335,7 @@ theorem r_rdx' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
   xcut (.after g)
   · exact ⟨hall, hca, hdx⟩
   · exact hm
-  · simp only [pm]; omega
+  · simp only [pm]; lia
 
 theorem r_after' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
     (hws : SkipWs.skipWsC.Meets dc (Kraken.Labels.label! "ps_skip_ws"))
@@ -348,43 +348,43 @@ theorem r_after' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
   obtain ⟨hok, hacc, hdec, hw1, hcl, hno, hkp⟩ := hinv'
   simp only [FMem] at hmem ⊢
   xrunH hk
-  rw [lend_split_r1 x.base x.L (j := g.c) (by omega)]
+  rw [lend_split_r1 x.base x.L (j := g.c) (by lia)]
   xcallHe hws with (⟨x.base + BitVec.ofNat 64 g.c, x.L.drop g.c⟩ : LineArgs) (frame := F)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [SkipWs.skipWsC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     xent
   case hal => exact hal
   case hdf => exact hdf
   case hargs => exact ⟨hbx, lineInv_drop_r1 hLA hno⟩
-  case hacc => exact rd_drop_r1 hrL (by omega)
+  case hacc => exact rd_drop_r1 hrL (by lia)
   case hstk => exact stk_call_r1 hsp hstk hdc
   case hend => intro _ _ _ h; exact h.elim
   case hret =>
     intro s' hres
-    obtain ⟨kk, hdx, hkl, hnoK, hsk, -⟩ := ws_step_pj (by omega) hno hres
+    obtain ⟨kk, hdx, hkl, hnoK, hsk, -⟩ := ws_step_pj (by lia) hno hres
     have hdx' : s'.regs.rdx.toBitVec = x.base + BitVec.ofNat 64 g.c + BitVec.ofNat 64 kk := hdx
     simp only [SkipWs.skipWsC]
     xrunH hk
     refine wpS_rd_r1 (a := x.base + BitVec.ofNat 64 g.c) (L := x.L.drop g.c) kk .W8
-      (addr := s'.regs.rdx.toBitVec) (by xent) (by simp only [Width.bytes, List.length_drop]; omega) hdx'
+      (addr := s'.regs.rdx.toBitVec) (by xent) (by simp only [Width.bytes, List.length_drop]; lia) hdx'
       (fun r1 => ?_)
     have hrd1 : RdOK s'.regs.rdx.toBitVec 1 := by
-      rw [hdx', addr_add_r1]; exact hrL.sub (g.c + kk) 1 (by omega)
+      rw [hdx', addr_add_r1]; exact hrL.sub (g.c + kk) 1 (by lia)
     have hdc1 : g.c + kk < x.L.length := hkl
     xrunH hk
     ·
       rename_i hc
       rw [byte_drop_r1 hkl] at hc
       xcut (.lend g (g.c + kk))
-      · refine ⟨⟨⟨hsp, hal, h14, h15, rfl, hkept, hLA, hrL, hstk, hdc⟩, hinv, hpl, h12⟩, hca, hsk, by omega, hkl,
+      · refine ⟨⟨⟨hsp, hal, h14, h15, rfl, hkept, hLA, hrL, hstk, hdc⟩, hinv, hpl, h12⟩, hca, hsk, by lia, hkl,
           hnoK, ?_⟩
         show s'.regs.rdx.toBitVec = _
         rw [hdx', addr_add_r1]
       · simp only [FMem]
-        rw [lend_split_r1 x.base x.L (j := g.c) (by omega)]
+        rw [lend_split_r1 x.base x.L (j := g.c) (by lia)]
         xsep hm
-      · exact pm_le_r1 (by omega) (by omega)
+      · exact pm_le_r1 (by lia) (by lia)
     ·
       rename_i hc
       rw [byte_drop_r1 hkl] at hc
@@ -393,12 +393,12 @@ theorem r_after' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
       have e1 : ((x.base + BitVec.ofNat 64 g.c) ↦ᵣ x.L.drop g.c) =
           (((x.base + BitVec.ofNat 64 g.c) ↦ᵣ (x.L.drop g.c).take (kk + 1)) ∗
             ((x.base + BitVec.ofNat 64 (g.c + kk + 1)) ↦ᵣ x.L.drop (g.c + kk + 1))) := by
-        rw [lend_split_r1 _ _ (j := kk + 1) (by simp only [List.length_drop]; omega), addr_add_r1, List.drop_drop,
+        rw [lend_split_r1 _ _ (j := kk + 1) (by simp only [List.length_drop]; lia), addr_add_r1, List.drop_drop,
           ← Nat.add_assoc]
       rw [e1]
       xcallHe hws with (⟨x.base + BitVec.ofNat 64 (g.c + kk + 1), x.L.drop (g.c + kk + 1)⟩ : LineArgs)
         (frame := F2)
-      case hd => omega
+      case hd => lia
       case hmem =>
         simp only [SkipWs.skipWsC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
         xent
@@ -408,12 +408,12 @@ theorem r_after' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
         refine ⟨?_, lineInv_drop_r1 hLA hno1⟩
         show s'.regs.rdx.toBitVec + 1#64 = _
         rw [hdx', addr_add_r1, addr_add_r1, ← Nat.add_assoc]
-      case hacc => exact rd_drop_r1 hrL (by omega)
+      case hacc => exact rd_drop_r1 hrL (by lia)
       case hstk => exact stk_call_r1 hsp hstk hdc
       case hend => intro _ _ _ h; exact h.elim
       case hret =>
         intro s2 hres2
-        obtain ⟨kk2, hdx2, hkl2, hnoK2, hsk2, -⟩ := ws_step_pj (by omega) hno1 hres2
+        obtain ⟨kk2, hdx2, hkl2, hnoK2, hsk2, -⟩ := ws_step_pj (by lia) hno1 hres2
         have hdx2' : s2.regs.rdx.toBitVec = x.base + BitVec.ofNat 64 (g.c + kk + 1) + BitVec.ofNat 64 kk2 := hdx2
         simp only [SkipWs.skipWsC]
         xrunH hk
@@ -424,8 +424,8 @@ theorem r_after' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
           show s2.regs.rdx.toBitVec = _
           rw [hdx2', addr_add_r1]
         · simp only [FMem]
-          rw [lend_split_r1 x.base x.L (j := g.c) (by omega), e1]
+          rw [lend_split_r1 x.base x.L (j := g.c) (by lia), e1]
           xsep hm
-        · exact pm_lt_r1 (by omega) (by omega) (by unfold K; omega)
+        · exact pm_lt_r1 (by lia) (by lia) (by unfold K; lia)
 
 end ConLecheX86.F2.Prove.F1.Gap.PgL

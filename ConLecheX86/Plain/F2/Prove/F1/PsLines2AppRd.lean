@@ -33,7 +33,7 @@ theorem ai_ieread {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 �
   obtain ⟨k', hk'⟩ := app_ierd_at hk
   xenter hk
   obtain ⟨hF, hT, hv1, hv3, hsi, hdi, hdx⟩ := hpre
-  have hrm := hF.inb (c := 64) (by omega)
+  have hrm := hF.inb (c := 64) (by lia)
   have r0 := hF.rd (R := R) (ra := ra) (g' := g') s.regs.rsp.toBitVec 0 .W32 (by decide) hdx
   have k0 := hF.rdok 0 4 (by decide) hdx
   have hA3 : s.regs.rdx.toBitVec + 3#64 = x.base + BitVec.ofNat 64 (off x.ls j + P.length + 3) := by
@@ -46,7 +46,7 @@ theorem ai_ieread {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 �
   · exact exit_end fun m hm => hgen g' _ (hF.same).regs hm
   · exact exit_end fun m hm => hgen g' _ (hF.same).regs hm
   rename_i hc1 hc2
-  have hF1 := hF.app (kIe_of (L := x.L) (o := off x.ls j + P.length) (by omega) hc1 hc2) (by decide)
+  have hF1 := hF.app (kIe_of (L := x.L) (o := off x.ls j + P.length) (by lia) hc1 hc2) (by decide)
   have H : ReadH (.of "app_ierd") (fldA x j (P ++ kIe).length) (fun s' => Ln LG room dc x t j p q g' (P ++ kIe) s' ∧
       s'.regs.rsi.toBitVec = (exAt q.ids a).setWidth 64 ∧ s'.regs.r8.toBitVec = (exAt q.ids f).setWidth 64 ∧
       s'.regs.rdi.toBitVec = (fldA x j (P ++ kIe).length).p) (LoopMem dc x R ra t q g')
@@ -67,7 +67,7 @@ theorem ai_ieread {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 �
   xstep 2
   refine read_head (rest := []) (.of "app_ierd") _ H hC ⟨hF1.same, hsi, ?_, hdi'⟩ hdi' hF1.fld.1 hF1.fld.2 ?_
   · show BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) = _
-    rw [hdi]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; omega
+    rw [hdi]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; lia
   intro s' hf hB hN
   xrun hk stops ["ps_plain__gen"]
   xcut (.ierdv g' P a f)

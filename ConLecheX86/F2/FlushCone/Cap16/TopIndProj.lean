@@ -144,14 +144,14 @@ theorem call_mem_proj {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64
         (PCells x gh p t.regs.r15.toBitVec t.regs.r14.toBitVec
             (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame - 8#64) gh.img gh.vi (ConLecheX86.Prove.Cap16.TopInd.tabOf gh.e.ews p) ∗
           FrP x R ra t gh p) := by
-  have h40 := rsp40 t.regs.rsp.toBitVec (by omega)
-  have h48 := rsp48 t.regs.rsp.toBitVec (by omega)
+  have h40 := rsp40 t.regs.rsp.toBitVec (by lia)
+  have h48 := rsp48 t.regs.rsp.toBitVec (by lia)
   simp only [Spat, FrP, PCells, projArgs, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, ConLecheX86.F2.Prove.Cap16.Top.Mem, ZoneCells,
     ConLecheX86.Prove.F5c.StackCells, hlim, O_ENV_BASE]
-  rw [env_carve _ gh.e (2 * p) (4 + ConLecheX86.Prove.Cap16.TopInd.tabNF gh.e.ews p) (by omega), ConLecheX86.Prove.Cap16.TopInd.halves_proj gh.e.ews p hb,
+  rw [env_carve _ gh.e (2 * p) (4 + ConLecheX86.Prove.Cap16.TopInd.tabNF gh.e.ews p) (by lia), ConLecheX86.Prove.Cap16.TopInd.halves_proj gh.e.ews p hb,
     ConLecheX86.Prove.Cap16.TopInd.projCells_halves, addr_list, ConLecheX86.Prove.Cap16.TopInd.hole_proj,
     memRegion_split_below (n := 8) (lo := x.lo) (r := t.regs.rsp.toBitVec - BitVec.ofNat 64 frame)
-      (by rw [h40]; omega), h48]
+      (by rw [h40]; lia), h48]
   xent
 
 /-- **The cells after the table call**: the callee's post cells, its return cell and `FrP` are `Top.Mem` at
@@ -167,15 +167,15 @@ theorem ret_mem_proj {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64)
             (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame - 8#64) img' vi' tab' ∗
           FrP x R ra t gh p) ⊢
       Spat x R ra t (afterProj x gh k0 c p st' img' vi' tab') := by
-  have h40 := rsp40 t.regs.rsp.toBitVec (by omega)
-  have h48 := rsp48 t.regs.rsp.toBitVec (by omega)
+  have h40 := rsp40 t.regs.rsp.toBitVec (by lia)
+  have h48 := rsp48 t.regs.rsp.toBitVec (by lia)
   have hpl : (ConLecheX86.Prove.Cap16.TopInd.projHalves tab').length = 4 + ConLecheX86.Prove.Cap16.TopInd.tabNF gh.e.ews p := by rw [ConLecheX86.Prove.Cap16.TopInd.projHalves_length, hlen]
-  have hb' : 2 * p + (ConLecheX86.Prove.Cap16.TopInd.projHalves tab').length ≤ 2 * gh.e.ews.length := by rw [hpl]; omega
+  have hb' : 2 * p + (ConLecheX86.Prove.Cap16.TopInd.projHalves tab').length ≤ 2 * gh.e.ews.length := by rw [hpl]; lia
   simp only [Spat, FrP, PCells, afterProj, projArgs, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, ConLecheX86.F2.Prove.Cap16.Top.Mem, ZoneCells,
     ConLecheX86.Prove.F5c.StackCells, hlim, O_ENV_BASE]
   rw [← env_fill _ gh.e (2 * p) (ConLecheX86.Prove.Cap16.TopInd.projHalves tab') hb', hpl, ConLecheX86.Prove.Cap16.TopInd.projCells_halves, addr_list, ConLecheX86.Prove.Cap16.TopInd.hole_proj,
     memRegion_split_below (n := 8) (lo := x.lo) (r := t.regs.rsp.toBitVec - BitVec.ofNat 64 frame)
-      (by rw [h40]; omega), h48]
+      (by rw [h40]; lia), h48]
   xent
 
 end ConLecheX86.F2.Prove.Cap16.TopInd

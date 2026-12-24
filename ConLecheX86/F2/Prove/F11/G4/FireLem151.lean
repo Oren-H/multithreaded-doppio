@@ -159,17 +159,17 @@ variable (T : TierI)
 /-- The pin part starts at an even cell. -/
 theorem qOf_even (y : IArgs T FireArgs) : qOf T y % 2 = 0 := by
   show (2 + 2 * ((nL T y + 1) / 2)) % 2 = 0
-  omega
+  lia
 
 /-- The record holds at least the two header cells. -/
 theorem qOf_ge2 (y : IArgs T FireArgs) : 2 ≤ qOf T y := by
   show 2 ≤ 2 + 2 * ((nL T y + 1) / 2)
-  omega
+  lia
 
 /-- A level's cell lies before the pin part (the pad cell, when there is one, is the last of the level part). -/
 theorem lev_lt_qOf (y : IArgs T FireArgs) (j : Nat) (hj : j < nL T y) : 2 + j < qOf T y := by
   show 2 + j < 2 + 2 * ((nL T y + 1) / 2)
-  omega
+  lia
 
 theorem hd2_length (y : IArgs T FireArgs) : (hd2 T y).length = 2 := rfl
 
@@ -184,24 +184,24 @@ theorem csEnd_length_even (y : IArgs T FireArgs) (xs : List Handle) :
     (csEnd T y xs).length % 2 = 0 := by
   have hq := qOf_even T y
   rw [csEnd_length]
-  split <;> omega
+  split <;> lia
 
 /-- Cell 0: `CREC_FIRE_NESTED`. -/
 theorem csEnd_getD_0 (y : IArgs T FireArgs) (xs : List Handle) :
     (csEnd T y xs).getD 0 0#32 = 1#32 := by
   have hq := qOf_ge2 T y
-  rw [csEnd, getD_app_l _ _ _ 0 (by rw [csPin_length]; omega), csPin,
-    getD_app_l _ _ _ 0 (by rw [csPad_length]; omega), csPad,
-    getD_app_l _ _ _ 0 (by rw [hd2_length]; omega)]
+  rw [csEnd, getD_app_l _ _ _ 0 (by rw [csPin_length]; lia), csPin,
+    getD_app_l _ _ _ 0 (by rw [csPad_length]; lia), csPad,
+    getD_app_l _ _ _ 0 (by rw [hd2_length]; lia)]
   rfl
 
 /-- Cell 1: the number of levels. -/
 theorem csEnd_getD_1 (y : IArgs T FireArgs) (xs : List Handle) :
     (csEnd T y xs).getD 1 0#32 = BitVec.ofNat 32 (nL T y) := by
   have hq := qOf_ge2 T y
-  rw [csEnd, getD_app_l _ _ _ 1 (by rw [csPin_length]; omega), csPin,
-    getD_app_l _ _ _ 1 (by rw [csPad_length]; omega), csPad,
-    getD_app_l _ _ _ 1 (by rw [hd2_length]; omega)]
+  rw [csEnd, getD_app_l _ _ _ 1 (by rw [csPin_length]; lia), csPin,
+    getD_app_l _ _ _ 1 (by rw [csPad_length]; lia), csPad,
+    getD_app_l _ _ _ 1 (by rw [hd2_length]; lia)]
   rfl
 
 /-- Cell `2 + j`: the `j`-th level handle. -/
@@ -209,25 +209,25 @@ theorem csEnd_getD_lev (y : IArgs T FireArgs) (xs : List Handle) (j : Nat) (hj :
     (csEnd T y xs).getD (2 + j) 0#32 = BitVec.ofNat 32 ((lvs T y)[j]'hj) := by
   have hq := lev_lt_qOf T y j hj
   have hm : ((lvs T y).map (BitVec.ofNat 32)).length = nL T y := by rw [List.length_map]
-  rw [csEnd, getD_app_l _ _ _ (2 + j) (by rw [csPin_length]; omega), csPin,
-    getD_app_l _ _ _ (2 + j) (by rw [csPad_length]; omega), csPad,
-    getD_app_r _ _ _ (2 + j) (by rw [hd2_length]; omega), hd2_length,
-    show 2 + j - 2 = j from by omega, levCells,
+  rw [csEnd, getD_app_l _ _ _ (2 + j) (by rw [csPin_length]; lia), csPin,
+    getD_app_l _ _ _ (2 + j) (by rw [csPad_length]; lia), csPad,
+    getD_app_r _ _ _ (2 + j) (by rw [hd2_length]; lia), hd2_length,
+    show 2 + j - 2 = j from by lia, levCells,
     getD_app_l _ _ _ j (by rw [hm]; exact hj), getD_map _ _ _ j hj]
 
 /-- Cell `qOf T y`: the number of pins. -/
 theorem csEnd_getD_cnt (y : IArgs T FireArgs) (xs : List Handle) :
     (csEnd T y xs).getD (qOf T y) 0#32 = BitVec.ofNat 32 (nP T y) := by
-  rw [csEnd, getD_app_l _ _ _ (qOf T y) (by rw [csPin_length]; omega), csPin,
-    getD_app_r _ _ _ (qOf T y) (by rw [csPad_length]; omega), csPad_length, Nat.sub_self]
+  rw [csEnd, getD_app_l _ _ _ (qOf T y) (by rw [csPin_length]; lia), csPin,
+    getD_app_r _ _ _ (qOf T y) (by rw [csPad_length]; lia), csPad_length, Nat.sub_self]
   rfl
 
 /-- Cell `qOf T y + 1 + j`: the `j`-th pin. -/
 theorem csEnd_getD_pin (y : IArgs T FireArgs) (xs : List Handle) (j : Nat) (hj : j < xs.length) :
     (csEnd T y xs).getD (qOf T y + 1 + j) 0#32 = BitVec.ofNat 32 (xs[j]'hj) := by
-  rw [csEnd, getD_app_l _ _ _ (qOf T y + 1 + j) (by rw [csPin_length]; omega), csPin,
-    getD_app_r _ _ _ (qOf T y + 1 + j) (by rw [csPad_length]; omega), csPad_length,
-    show qOf T y + 1 + j - qOf T y = j + 1 from by omega, List.getD_cons_succ,
+  rw [csEnd, getD_app_l _ _ _ (qOf T y + 1 + j) (by rw [csPin_length]; lia), csPin,
+    getD_app_r _ _ _ (qOf T y + 1 + j) (by rw [csPad_length]; lia), csPad_length,
+    show qOf T y + 1 + j - qOf T y = j + 1 from by lia, List.getD_cons_succ,
     getD_map _ _ _ j hj]
 
 /-! ### The cells as the contract's words -/
@@ -256,7 +256,7 @@ theorem join32_csEnd_length (y : IArgs T FireArgs) (xs : List Handle) :
     (join32 (csEnd T y xs)).length = (qOf T y + 1 + xs.length + 1) / 2 := by
   have hq := qOf_even T y
   rw [length_join32 _ (csEnd_length_even T y xs), csEnd_length]
-  split <;> omega
+  split <;> lia
 
 theorem fire_at (y : IArgs T FireArgs) (xs : List Handle)
     (hxs : xs.length = nP T y) (hL : nL T y < 2 ^ 32)
@@ -267,29 +267,29 @@ theorem fire_at (y : IArgs T FireArgs) (xs : List Handle)
   have hq2 := qOf_ge2 T y
   have hlen := csEnd_length T y xs
   have hb : ∀ i : Nat, i < qOf T y + 1 + xs.length → i < (csEnd T y xs).length := by
-    intro i hi; rw [hlen]; split <;> omega
+    intro i hi; rw [hlen]; split <;> lia
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · show lo32 (join32 (csEnd T y xs)) 0 = 1#32
     rw [show lo32 (join32 (csEnd T y xs)) 0 = u32At (join32 (csEnd T y xs)) 0 from rfl,
-      u32At_csEnd T y xs 0 (hb 0 (by omega)), csEnd_getD_0]
+      u32At_csEnd T y xs 0 (hb 0 (by lia)), csEnd_getD_0]
   · show (hi32 (join32 (csEnd T y xs)) 0).toNat = (lvs T y).length
     rw [show hi32 (join32 (csEnd T y xs)) 0 = u32At (join32 (csEnd T y xs)) 1 from rfl,
-      u32At_csEnd T y xs 1 (hb 1 (by omega)), csEnd_getD_1, BitVec.toNat_ofNat,
+      u32At_csEnd T y xs 1 (hb 1 (by lia)), csEnd_getD_1, BitVec.toNat_ofNat,
       Nat.mod_eq_of_lt hL]
   · intro j hj
-    rw [u32At_csEnd T y xs (2 + j) (hb _ (by have := lev_lt_qOf T y j hj; omega)),
+    rw [u32At_csEnd T y xs (2 + j) (hb _ (by have := lev_lt_qOf T y j hj; lia)),
       csEnd_getD_lev T y xs j hj, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (hlv j hj)]
-  · rw [u32At_csEnd T y xs (qOf T y) (hb _ (by omega)), csEnd_getD_cnt, BitVec.toNat_ofNat,
+  · rw [u32At_csEnd T y xs (qOf T y) (hb _ (by lia)), csEnd_getD_cnt, BitVec.toNat_ofNat,
       Nat.mod_eq_of_lt hP, hxs]
   · intro j hj
-    rw [u32At_csEnd T y xs (qOf T y + 1 + j) (hb _ (by omega)), csEnd_getD_pin T y xs j hj,
+    rw [u32At_csEnd T y xs (qOf T y + 1 + j) (hb _ (by lia)), csEnd_getD_pin T y xs j hj,
       BitVec.toNat_ofNat, Nat.mod_eq_of_lt (hps j hj)]
   · exact join32_csEnd_length T y xs
 
 theorem fire_bytes_nat (L P : Nat) :
     8 * ((2 + 2 * ((L + 1) / 2) + 1 + P + 1) / 2) =
       8 + 4 * (2 * ((L + 1) / 2) + 2 * ((P + 2) / 2)) := by
-  omega
+  lia
 
 /-- **The contract's record size is the number of bytes the text allocates**. -/
 theorem fire_bytes_eq (y : IArgs T FireArgs) (xs : List Handle) (h : xs.length = nP T y) :

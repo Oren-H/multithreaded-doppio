@@ -90,7 +90,7 @@ theorem rulesOf_meets_of_loop {k : Nat} (hk : XInfixAt code k) (mode : ConLeche.
       (cuts T mode nd a R ra t).Region ((rulesOfC T mode nd).Outcome 0 a R ra t) (.loop g)) :
     (rulesOfC T mode nd).Meets 0 (Kraken.Labels.label! "ib_class_rules_of") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts T mode nd x R ra t).runs_label (fun
       | .entry => r_entry T hk mode nd hal0 x R ra t

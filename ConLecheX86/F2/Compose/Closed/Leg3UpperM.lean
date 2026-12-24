@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Bridge.NestOccKM
@@ -19,9 +19,9 @@ open ConLecheX86.Compose (HostOf)
 namespace ConLecheX86.F2.Compose.Closed.Leg3UpperM
 
 theorem g4t_hno_c3M {ro : Program}
-    (nativeNestOcc_c3 : ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro],
+    (nativeNestOcc_c3 : ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ro],
       ConLecheX86.F2.Prove.F11.nestOccK.Meets 0 (Kraken.Labels.label! "ib_nest_occ")) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ro] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
       {L2 : ConLecheX86.Model.Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
       (T : ConLecheX86.F2.Prove.F11.TierI),
       T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L → ∀ n : Nat, 48 ≤ n →
@@ -30,7 +30,7 @@ theorem g4t_hno_c3M {ro : Program}
   exact ConLecheX86.F2.Compose.Bridge.NestOccKM.nestOccROK_of_nestOccKM_fit M L T hV hn nativeNestOcc_c3
 
 theorem hhlC_c3M {ro : Program} [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ro]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : ConLecheX86.Model.Lim2}
     (Lw : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI)
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M Lw) (nd : Nat) :

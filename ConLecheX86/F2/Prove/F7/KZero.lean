@@ -57,11 +57,11 @@ theorem wpS_callZeroness {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : 
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (SepProp.Satisfies P) := by
   have hrl := s.regs.rsp.toBitVec.isLt
   have hsub : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hsplit : memRegion y.lo (s.regs.rsp.toBitVec.toNat - y.lo.toNat) =
       memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗
         memRegion y.lo ((s.regs.rsp.toBitVec - 8#64).toNat - y.lo.toNat) := by
-    rw [memRegion_split_below (n := 8) (by omega), hsub]
+    rw [memRegion_split_below (n := 8) (by lia), hsub]
   let zx : F2.Prove.Lvl.Zeroness.Args :=
     ⟨y.S, y.B, σ.store, x.img.us, y.lo, y.lim, u, l⟩
   have e14 : (callEntry s 0).noMem.regs.r14.toBitVec = y.S := by rw [ConLecheX86.Prove.F7.callEntry_r14]; exact h14
@@ -69,7 +69,7 @@ theorem wpS_callZeroness {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : 
   have esp : (callEntry s 0).noMem.regs.rsp.toBitVec = s.regs.rsp.toBitVec - 8#64 := ConLecheX86.Prove.F7.callEntry_rsp s 0
   have esp' : (callEntry s 0).regs.rsp.toBitVec = s.regs.rsp.toBitVec - 8#64 := esp
   refine wpS_callR' htgt hz (x := zx) (F := ZFrame V y x φ xc ∗ F)
-    (D := 8) (by omega) (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
+    (D := 8) (by lia) (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
   ·
     refine SepProp.entails_trans hmem ?_
     show _ ⊢ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 8) 8 ∗
@@ -84,7 +84,7 @@ theorem wpS_callZeroness {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : 
       simp only [callEntry, Reg64s.get64, Reg64s.set64]
       exact hrdi
     · show y.lo.toNat + 32 ≤ y.lim.toNat
-      unfold cStackSlack at hlo; omega
+      unfold cStackSlack at hlo; lia
   ·
     intro s' hres mm hmm
     obtain ⟨hh, hh1, hh2⟩ := hmm
@@ -98,12 +98,12 @@ theorem wpS_callZeroness {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : 
     intro ra a' s' hg hm'
     exact hend ra a' s' hg (any_absorb hm')
   ·
-    refine ⟨hacc.1.2.1, RdOK.of_wr (hacc.1.1.sub 56 8 (by omega)), ?_⟩
+    refine ⟨hacc.1.2.1, RdOK.of_wr (hacc.1.1.sub 56 8 (by lia)), ?_⟩
     show StackArea y.lo (callEntry s 0).noMem.regs.rsp.toBitVec
     rw [esp]; exact harea
   ·
     show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
-    exact StackArea.guard (slack := 0) harea (by have := harea.1; omega)
+    exact StackArea.guard (slack := 0) harea (by have := harea.1; lia)
 
 end Call
 

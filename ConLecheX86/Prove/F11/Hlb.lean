@@ -26,7 +26,7 @@ theorem hasLooseBVarInP_zero_window {w : Nat} {E : Expr} (hw : E.bvarBound ≤ w
     Expr.hasLooseBVarInP w E 0 = decide (E.bvarBound ≠ 0) := by
   cases hb : E.bvarBound with
   | zero =>
-    have hcut : E.bvarB ≤ 0 := by rw [Expr.bvarB_eq]; omega
+    have hcut : E.bvarB ≤ 0 := by rw [Expr.bvarB_eq]; lia
     simp [Expr.hasLooseBVarInP_cut hcut]
   | succ n =>
     have hq : Expr.hasLooseBVarInP w E 0 = true := by
@@ -35,13 +35,13 @@ theorem hasLooseBVarInP_zero_window {w : Nat} {E : Expr} (hw : E.bvarBound ≤ w
       | false =>
       exfalso
       have hnl : E.hasLooseBVar n = false :=
-        Cached.Expr.hasLooseBVarInP_false E hf (Nat.zero_le n) (by omega)
+        Cached.Expr.hasLooseBVarInP_false E hf (Nat.zero_le n) (by lia)
       have hb1 : E.looseBVarsBounded (n + 1) = true :=
-        Expr.looseBVarsBounded_iff.mpr (by omega)
+        Expr.looseBVarsBounded_iff.mpr (by lia)
       have hb0 : E.looseBVarsBounded n = true :=
         Expr.looseBVarsBounded_of_not_hasLooseBVar E hb1 hnl
       have := Expr.looseBVarsBounded_iff.mp hb0
-      omega
+      lia
     rw [hq]; simp
 
 /-- The same for the cached query `Expr.hasLooseBVarInC`, which

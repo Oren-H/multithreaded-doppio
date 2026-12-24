@@ -59,7 +59,7 @@ theorem pop_own (h : Links ty F G) (hn : ∀ q, p < q → ty q = none) (hp : F p
   first := fun q T hq => by
     obtain ⟨hqp, hq⟩ := below_some.mp hq
     obtain ⟨h1, h2, h3⟩ := h.first q T hq
-    exact ⟨h1, below_some.mpr ⟨by omega, h2⟩, fun r hr hc => h3 r hr (below_some.mp hc).2⟩
+    exact ⟨h1, below_some.mpr ⟨by lia, h2⟩, fun r hr hc => h3 r hr (below_some.mp hc).2⟩
   last := fun q T hq hf => by
     obtain ⟨hqp, hq⟩ := below_some.mp hq
     obtain ⟨h1, h2, h3⟩ := h.last q T hq hf
@@ -68,12 +68,12 @@ theorem pop_own (h : Links ty F G) (hn : ∀ q, p < q → ty q = none) (hp : F p
     · exact hl
     · rw [he] at h2
       have := h.least h2 hq
-      omega
+      lia
     · rw [hn _ hl] at h2; exact absurd h2 (by simp)
   prev := fun q T hq hf => by
     obtain ⟨hqp, hq⟩ := below_some.mp hq
     obtain ⟨h1, h2, h3⟩ := h.prev q T hq hf
-    exact ⟨h1, below_some.mpr ⟨by omega, h2⟩, fun r hr hr' hc => h3 r hr hr' (below_some.mp hc).2⟩
+    exact ⟨h1, below_some.mpr ⟨by lia, h2⟩, fun r hr hr' hc => h3 r hr hr' (below_some.mp hc).2⟩
 
 /-- **The last place taken off**, where its type stands below too: the type's least place says now the one before it. -/
 theorem pop_link (h : Links ty F G) (hn : ∀ q, p < q → ty q = none) (ht : ty p = some T) (hp : F p ≠ p) : Links (below p ty) F (upd G (F p) (G p)) := by
@@ -82,7 +82,7 @@ theorem pop_link (h : Links ty F G) (hn : ∀ q, p < q → ty q = none) (ht : ty
   refine ⟨fun q T' hq => ?_, fun q T' hq hf => ?_, fun q T' hq hf => ?_⟩
   · obtain ⟨hqp, hq⟩ := below_some.mp hq
     obtain ⟨h1, h2, h3⟩ := h.first q T' hq
-    exact ⟨h1, below_some.mpr ⟨by omega, h2⟩, fun r hr hc => h3 r hr (below_some.mp hc).2⟩
+    exact ⟨h1, below_some.mpr ⟨by lia, h2⟩, fun r hr hc => h3 r hr (below_some.mp hc).2⟩
   · obtain ⟨hqp, hq⟩ := below_some.mp hq
     by_cases e : q = F p
     · subst e
@@ -102,13 +102,13 @@ theorem pop_link (h : Links ty F G) (hn : ∀ q, p < q → ty q = none) (ht : ty
       · exact hl
       · rw [he] at h2
         have := h.least h2 hq
-        omega
+        lia
       · rw [hn _ hl] at h2; exact absurd h2 (by simp)
   · obtain ⟨hqp, hq⟩ := below_some.mp hq
     have e : q ≠ F p := by rintro rfl; exact hf (h.idem ht)
     rw [upd_ne _ _ e]
     obtain ⟨h1, h2, h3⟩ := h.prev q T' hq hf
-    exact ⟨h1, below_some.mpr ⟨by omega, h2⟩, fun r hr hr' hc => h3 r hr hr' (below_some.mp hc).2⟩
+    exact ⟨h1, below_some.mpr ⟨by lia, h2⟩, fun r hr hr' hc => h3 r hr hr' (below_some.mp hc).2⟩
 
 /-- **A new place of a new type.** -/
 theorem push_own (h : Links ty F G) (hn : ∀ q, p ≤ q → ty q = none) (hT : ∀ q, ty q ≠ some T) : Links (upd ty p (some T)) (upd F p p) (upd G p p) := by
@@ -121,22 +121,22 @@ theorem push_own (h : Links ty F G) (hn : ∀ q, p ≤ q → ty q = none) (hT : 
     · subst e
       rw [upd_self] at hq; cases hq
       rw [upd_self]
-      exact ⟨Nat.le_refl _, upd_self _ _ _, fun r hr => by rw [upd_ne _ _ (by omega)]; exact hT r⟩
+      exact ⟨Nat.le_refl _, upd_self _ _ _, fun r hr => by rw [upd_ne _ _ (by lia)]; exact hT r⟩
     · rw [upd_ne _ _ e] at hq
       rw [upd_ne F _ e]
       have hqp := hold hq
       obtain ⟨h1, h2, h3⟩ := h.first q T' hq
-      exact ⟨h1, by rw [upd_ne _ _ (by omega)]; exact h2, fun r hr => by rw [upd_ne _ _ (by omega)]; exact h3 r hr⟩
+      exact ⟨h1, by rw [upd_ne _ _ (by lia)]; exact h2, fun r hr => by rw [upd_ne _ _ (by lia)]; exact h3 r hr⟩
   · by_cases e : q = p
     · subst e
       rw [upd_self] at hq; cases hq
       rw [upd_self]
-      exact ⟨Nat.le_refl _, upd_self _ _ _, fun r hr => by rw [upd_ne _ _ (by omega)]; exact hT r⟩
+      exact ⟨Nat.le_refl _, upd_self _ _ _, fun r hr => by rw [upd_ne _ _ (by lia)]; exact hT r⟩
     · rw [upd_ne _ _ e] at hq hf
       rw [upd_ne G _ e]
       obtain ⟨h1, h2, h3⟩ := h.last q T' hq hf
       have hgp := hold h2
-      refine ⟨h1, by rw [upd_ne _ _ (by omega)]; exact h2, fun r hr hc => ?_⟩
+      refine ⟨h1, by rw [upd_ne _ _ (by lia)]; exact h2, fun r hr hc => ?_⟩
       by_cases er : r = p
       · subst er
         rw [upd_self] at hc; cases hc
@@ -148,7 +148,7 @@ theorem push_own (h : Links ty F G) (hn : ∀ q, p ≤ q → ty q = none) (hT : 
       rw [upd_ne G _ e]
       have hqp := hold hq
       obtain ⟨h1, h2, h3⟩ := h.prev q T' hq hf
-      exact ⟨h1, by rw [upd_ne _ _ (by omega)]; exact h2, fun r hr hr' => by rw [upd_ne _ _ (by omega)]; exact h3 r hr hr'⟩
+      exact ⟨h1, by rw [upd_ne _ _ (by lia)]; exact h2, fun r hr hr' => by rw [upd_ne _ _ (by lia)]; exact h3 r hr hr'⟩
 
 /-- **A new place of a type that stands**: `f` its least place. -/
 theorem push_link (h : Links ty F G) (hn : ∀ q, p ≤ q → ty q = none) (hf : ty f = some T) (hff : F f = f) :
@@ -167,14 +167,14 @@ theorem push_link (h : Links ty F G) (hn : ∀ q, p ≤ q → ty q = none) (hf :
     · subst e
       rw [upd_self] at hq; cases hq
       rw [upd_self]
-      exact ⟨Nat.le_of_lt hfp, by rw [upd_ne _ _ (by omega)]; exact hf, fun r hr => by rw [upd_ne _ _ (by omega)]; exact f3 r hr⟩
+      exact ⟨Nat.le_of_lt hfp, by rw [upd_ne _ _ (by lia)]; exact hf, fun r hr => by rw [upd_ne _ _ (by lia)]; exact f3 r hr⟩
     · rw [upd_ne _ _ e] at hq
       rw [upd_ne F _ e]
       have hqp := hold hq
       obtain ⟨h1, h2, h3⟩ := h.first q T' hq
-      exact ⟨h1, by rw [upd_ne _ _ (by omega)]; exact h2, fun r hr => by rw [upd_ne _ _ (by omega)]; exact h3 r hr⟩
+      exact ⟨h1, by rw [upd_ne _ _ (by lia)]; exact h2, fun r hr => by rw [upd_ne _ _ (by lia)]; exact h3 r hr⟩
   · by_cases e : q = p
-    · subst e; rw [upd_self] at hfq; omega
+    · subst e; rw [upd_self] at hfq; lia
     · rw [upd_ne _ _ e] at hq hfq
       rw [upd_ne _ _ e]
       have hqp := hold hq
@@ -182,29 +182,29 @@ theorem push_link (h : Links ty F G) (hn : ∀ q, p ≤ q → ty q = none) (hf :
       · subst eq
         rw [hf] at hq; cases hq
         rw [upd_self]
-        exact ⟨Nat.le_of_lt hqp, upd_self _ _ _, fun r hr => by rw [upd_ne _ _ (by omega), hn r (by omega)]; simp⟩
+        exact ⟨Nat.le_of_lt hqp, upd_self _ _ _, fun r hr => by rw [upd_ne _ _ (by lia), hn r (by lia)]; simp⟩
       · rw [upd_ne _ _ eq]
         obtain ⟨h1, h2, h3⟩ := h.last q T' hq hfq
         have := hold h2
-        refine ⟨h1, by rw [upd_ne _ _ (by omega)]; exact h2, fun r hr hc => ?_⟩
+        refine ⟨h1, by rw [upd_ne _ _ (by lia)]; exact h2, fun r hr hc => ?_⟩
         by_cases er : r = p
         · subst er
           rw [upd_self] at hc; cases hc
           have := h.least hq hf
-          omega
+          lia
         · rw [upd_ne _ _ er] at hc; exact h3 r hr hc
   · by_cases e : q = p
     · subst e
       rw [upd_self] at hq; cases hq
       rw [upd_self]
-      refine ⟨hgp, by rw [upd_ne _ _ (by omega)]; exact g2, fun r hr hr' => by rw [upd_ne _ _ (by omega)]; exact g3 r hr⟩
+      refine ⟨hgp, by rw [upd_ne _ _ (by lia)]; exact g2, fun r hr hr' => by rw [upd_ne _ _ (by lia)]; exact g3 r hr⟩
     · rw [upd_ne _ _ e] at hq hfq
       rw [upd_ne _ _ e]
       have eq : q ≠ f := by rintro rfl; exact hfq hff
       rw [upd_ne _ _ eq]
       have hqp := hold hq
       obtain ⟨h1, h2, h3⟩ := h.prev q T' hq hfq
-      exact ⟨h1, by rw [upd_ne _ _ (by omega)]; exact h2, fun r hr hr' => by rw [upd_ne _ _ (by omega)]; exact h3 r hr hr'⟩
+      exact ⟨h1, by rw [upd_ne _ _ (by lia)]; exact h2, fun r hr hr' => by rw [upd_ne _ _ (by lia)]; exact h3 r hr hr'⟩
 
 end Links
 
@@ -220,7 +220,7 @@ theorem cwd_set (hp : 4 * p + k < ws.length) (hk : k < 4) (hj : j < 4) : cwd (ws
   by_cases h : q = p ∧ j = k
   · obtain ⟨rfl, rfl⟩ := h
     rw [ite_eq_left rfl, ite_eq_left hp, ite_eq_left ⟨rfl, rfl⟩]; rfl
-  · rw [ite_eq_right (by omega), ite_eq_right h, List.getD_eq_getElem?_getD]
+  · rw [ite_eq_right (by lia), ite_eq_right h, List.getD_eq_getElem?_getD]
 
 theorem cwd_same (hp : 4 * p + k < ws.length) (hk : k < 4) : cwd (ws.set (4 * p + k) x) p k = x.toNat := by rw [cwd_set hp hk hk, ite_eq_left ⟨rfl, rfl⟩]
 
@@ -260,7 +260,7 @@ theorem tyAt_take : tyAt st (l.take n) p = below n (tyAt st l) p := by
   unfold tyAt below
   by_cases h : p < n
   · rw [List.getElem?_take_of_lt h]; simp [h]
-  · rw [List.getElem?_eq_none (by rw [List.length_take]; omega)]; simp [h]
+  · rw [List.getElem?_eq_none (by rw [List.length_take]; lia)]; simp [h]
 
 theorem tyAt_snoc : tyAt st (l ++ [v]) p = upd (tyAt st l) l.length (if v = 0 then none else st.varTy v) p := by
   by_cases h : p = l.length
@@ -270,7 +270,7 @@ theorem tyAt_snoc : tyAt st (l ++ [v]) p = upd (tyAt st l) l.length (if v = 0 th
   · rw [upd_ne _ _ h]
     rcases Nat.lt_or_ge p l.length with hl | hl
     · unfold tyAt; rw [List.getElem?_append_left hl]
-    · rw [tyAt_ge hl, tyAt_ge (by rw [List.length_append]; simp; omega)]
+    · rw [tyAt_ge hl, tyAt_ge (by rw [List.length_append]; simp; lia)]
 
 theorem tyCount_take (h : q ≤ n) : tyCount st (l.take n) q T = tyCount st l q T := by
   unfold tyCount; rw [List.take_take, Nat.min_eq_left h]
@@ -295,18 +295,18 @@ theorem tyCount_none (hqn : q ≤ n) (hn : n ≤ l.length) (h : ∀ r, q ≤ r �
   | zero => rw [Nat.le_zero.mp hqn]
   | succ n ih =>
     rcases Nat.lt_or_ge q (n + 1) with hl | hl
-    · rw [tyCount_succ (by omega), ih (by omega) (by omega) fun r h1 h2 => h r h1 (by omega)]
-      simp [h n (by omega) (by omega)]
+    · rw [tyCount_succ (by lia), ih (by lia) (by lia) fun r h1 h2 => h r h1 (by lia)]
+      simp [h n (by lia) (by lia)]
     · rw [Nat.le_antisymm hqn hl]
 
 theorem tyCount_pos (hq : q < n) (hn : n ≤ l.length) (h : tyAt st l q = some T) : tyCount st l q T < tyCount st l n T := by
   induction n with
   | zero => exact absurd hq (Nat.not_lt_zero _)
   | succ n ih =>
-    rw [tyCount_succ (by omega)]
+    rw [tyCount_succ (by lia)]
     by_cases e : q = n
     · subst e; simp [h]
-    · exact Nat.lt_of_lt_of_le (ih (by omega) (by omega)) (Nat.le_add_right _ _)
+    · exact Nat.lt_of_lt_of_le (ih (by lia) (by lia)) (Nat.le_add_right _ _)
 
 /-- **Behind the last place of the type** the count is one more than at it. -/
 theorem tyCount_last (h : tyAt st l q = some T) (hl : ∀ r, q < r → tyAt st l r ≠ some T) : tyCount st l l.length T = tyCount st l q T + 1 := by
@@ -338,10 +338,10 @@ theorem CtxTab.pop_own (h : CtxTab st l lows top ws) (hl : l.length = p + 1) (hf
   have hget : ∀ {q w}, (l.take p)[q]? = some w → q < p ∧ l[q]? = some w := fun {q w} hq => by
     rcases Nat.lt_or_ge q p with hqp | hqp
     · rw [List.getElem?_take_of_lt hqp] at hq; exact ⟨hqp, hq⟩
-    · rw [List.getElem?_eq_none (by rw [List.length_take]; omega)] at hq; exact absurd hq (by simp)
-  have hL := ((h.links).pop_own (fun q hq => tyAt_ge (by omega)) hf).congr (ty' := tyAt st (l.take p)) (fun q => tyAt_take) (fun _ _ _ => rfl) (fun _ _ _ => rfl)
+    · rw [List.getElem?_eq_none (by rw [List.length_take]; lia)] at hq; exact absurd hq (by simp)
+  have hL := ((h.links).pop_own (fun q hq => tyAt_ge (by lia)) hf).congr (ty' := tyAt st (l.take p)) (fun q => tyAt_take) (fun _ _ _ => rfl) (fun _ _ _ => rfl)
   exact
-    { len := h.len, top := by rw [ht, List.length_take]; omega, le := by rw [List.length_take]; have := h.le; omega
+    { len := h.len, top := by rw [ht, List.length_take]; lia, le := by rw [List.length_take]; have := h.le; lia
       lowsLen := by rw [List.length_take, List.length_take, h.lowsLen]
       node := fun q w hq => h.node q w (hget hq).2
       name := fun q w hq h0 => by
@@ -358,19 +358,19 @@ theorem CtxTab.pop_own (h : CtxTab st l lows top ws) (hl : l.length = p + 1) (hf
 /-- **The last place taken off, its type standing below too**: the least place of the type gets the link. -/
 theorem CtxTab.pop_link (h : CtxTab st l lows top ws) (hl : l.length = p + 1) (hf : cwd ws p 1 ≠ p) (ht : top'.toNat = p) :
     CtxTab st (l.take p) (lows.take p) top' (ws.set (4 * cwd ws p 1 + 2) (ws.getD (4 * p + 2) 0#32)) := by
-  obtain ⟨v, hv⟩ : ∃ v, l[p]? = some v := ⟨l[p], List.getElem?_eq_getElem (by omega)⟩
+  obtain ⟨v, hv⟩ : ∃ v, l[p]? = some v := ⟨l[p], List.getElem?_eq_getElem (by lia)⟩
   have h0 : v ≠ 0 := by rintro rfl; exact hf (h.hole p hv)
   obtain ⟨T, hT, -⟩ := h.ty hv h0
   obtain ⟨f1, f2, -⟩ := h.first p T hT
   have hle := h.le
-  have hin : 4 * cwd ws p 1 + 2 < ws.length := by rw [h.len]; omega
+  have hin : 4 * cwd ws p 1 + 2 < ws.length := by rw [h.len]; lia
   have ho : ∀ q j, j < 4 → j ≠ 2 → cwd (ws.set (4 * cwd ws p 1 + 2) (ws.getD (4 * p + 2) 0#32)) q j = cwd ws q j :=
     fun q j hj h2 => cwd_other hin (by decide) hj fun hc => h2 hc.2
   have hget : ∀ {q w}, (l.take p)[q]? = some w → q < p ∧ l[q]? = some w := fun {q w} hq => by
     rcases Nat.lt_or_ge q p with hqp | hqp
     · rw [List.getElem?_take_of_lt hqp] at hq; exact ⟨hqp, hq⟩
-    · rw [List.getElem?_eq_none (by rw [List.length_take]; omega)] at hq; exact absurd hq (by simp)
-  have hL := ((h.links).pop_link (fun q hq => tyAt_ge (by omega)) hT hf).congr (ty' := tyAt st (l.take p))
+    · rw [List.getElem?_eq_none (by rw [List.length_take]; lia)] at hq; exact absurd hq (by simp)
+  have hL := ((h.links).pop_link (fun q hq => tyAt_ge (by lia)) hT hf).congr (ty' := tyAt st (l.take p))
     (F' := fun q => cwd (ws.set (4 * cwd ws p 1 + 2) (ws.getD (4 * p + 2) 0#32)) q 1) (G' := fun q => cwd (ws.set (4 * cwd ws p 1 + 2) (ws.getD (4 * p + 2) 0#32)) q 2)
     (fun q => tyAt_take) (fun q _ _ => ho q 1 (by decide) (by decide)) (fun q _ _ => by
       by_cases e : q = cwd ws p 1
@@ -378,7 +378,7 @@ theorem CtxTab.pop_link (h : CtxTab st l lows top ws) (hl : l.length = p + 1) (h
       · rw [upd_ne _ _ e]; exact cwd_other hin (by decide) (by decide) fun hc => e hc.1)
   exact
     { len := by rw [List.length_set]; exact h.len
-      top := by rw [ht, List.length_take]; omega, le := by rw [List.length_take]; omega
+      top := by rw [ht, List.length_take]; lia, le := by rw [List.length_take]; lia
       lowsLen := by rw [List.length_take, List.length_take, h.lowsLen]
       node := fun q w hq => by rw [ho q 0 (by decide) (by decide)]; exact h.node q w (hget hq).2
       name := fun q w hq h0 => by
@@ -395,7 +395,7 @@ theorem CtxTab.pop_link (h : CtxTab st l lows top ws) (hl : l.length = p + 1) (h
 /-- A place with a type, behind one place more, is that place or one below. -/
 theorem upd_le {o : Option Handle} {q : Nat} (h : upd (tyAt st l) l.length o q ≠ none) : q ≤ l.length := by
   rcases Nat.lt_or_ge l.length q with hl | hl
-  · rw [upd_ne _ _ (by omega), tyAt_ge (Nat.le_of_lt hl)] at h; exact absurd rfl h
+  · rw [upd_ne _ _ (by lia), tyAt_ge (Nat.le_of_lt hl)] at h; exact absurd rfl h
   · exact hl
 
 /-- What stands behind one place more. -/
@@ -403,7 +403,7 @@ theorem get_snoc {q : Nat} {w : Handle} (h : (l ++ [v])[q]? = some w) : (q < l.l
   rcases Nat.lt_trichotomy q l.length with hl | he | hl
   · rw [List.getElem?_append_left hl] at h; exact .inl ⟨hl, h⟩
   · subst he; simp at h; exact .inr ⟨rfl, h.symm⟩
-  · rw [List.getElem?_eq_none (by rw [List.length_append]; simp; omega)] at h; exact absurd h (by simp)
+  · rw [List.getElem?_eq_none (by rw [List.length_append]; simp; lia)] at h; exact absurd h (by simp)
 
 /-- **An empty place** behind the last one: its first two words are written. -/
 theorem CtxTab.fill (h : CtxTab st l lows top ws) (hd : l.length < 65536) {a : Nat} (hlen : ws'.length = 262144) (ht : top'.toNat = l.length + 1)
@@ -416,7 +416,7 @@ theorem CtxTab.fill (h : CtxTab st l lows top ws) (hd : l.length < 65536) {a : N
       · subst e; rw [upd_self, tyAt_ge (Nat.le_refl _)]; simp
       · rw [upd_ne _ _ e]) (fun q _ hq => hsame q 1 (tyAt_lt hq) (by decide)) (fun q _ hq => hsame q 2 (tyAt_lt hq) (by decide))
   exact
-    { len := hlen, top := by rw [ht, List.length_append]; rfl, le := by rw [List.length_append]; simp; omega
+    { len := hlen, top := by rw [ht, List.length_append]; rfl, le := by rw [List.length_append]; simp; lia
       lowsLen := by rw [List.length_append, List.length_append, h.lowsLen]; rfl
       node := fun q w hq => by
         rcases get_snoc hq with ⟨hl, hq⟩ | ⟨rfl, rfl⟩
@@ -446,7 +446,7 @@ theorem CtxTab.push (h : CtxTab st l lows top ws) (hd : l.length < 65536) {m : N
     (hview : st.viewE? v = some (.fvar (nameBase + tyCount st l l.length T) T)) (hlen : ws'.length = 262144) (ht : top'.toNat = l.length + 1)
     (h0 : cwd ws' l.length 0 = v) (h3 : cwd ws' l.length 3 = m) (hm : m ≤ v) (hsame : ∀ q j, q < l.length → j < 4 → j ≠ 2 → cwd ws' q j = cwd ws q j)
     (hL : Links (tyAt st (l ++ [v])) (fun q => cwd ws' q 1) (fun q => cwd ws' q 2)) : CtxTab st (l ++ [v]) (lows ++ [m]) top' ws' :=
-  { len := hlen, top := by rw [ht, List.length_append]; rfl, le := by rw [List.length_append]; simp; omega
+  { len := hlen, top := by rw [ht, List.length_append]; rfl, le := by rw [List.length_append]; simp; lia
     lowsLen := by rw [List.length_append, List.length_append, h.lowsLen]; rfl
     node := fun q w hq => by
       rcases get_snoc hq with ⟨hl, hq⟩ | ⟨rfl, rfl⟩
@@ -481,11 +481,11 @@ theorem CtxTab.push_first (h : CtxTab st l lows top ws) (hd : l.length < 65536) 
   · rw [tyAt_snoc]; simp [hv, hty]
   · have hq := upd_le hq'
     rcases Nat.lt_or_ge q l.length with hl | hl
-    · rw [upd_ne _ _ (by omega)]; exact hsame q 1 hl (by decide)
+    · rw [upd_ne _ _ (by lia)]; exact hsame q 1 hl (by decide)
     · rw [Nat.le_antisymm hq hl, upd_self]; exact h1
   · have hq := upd_le hq'
     rcases Nat.lt_or_ge q l.length with hl | hl
-    · rw [upd_ne _ _ (by omega)]; exact hsame q 2 hl (by decide)
+    · rw [upd_ne _ _ (by lia)]; exact hsame q 2 hl (by decide)
     · rw [Nat.le_antisymm hq hl, upd_self]; exact h2
 
 theorem CtxTab.push_again (h : CtxTab st l lows top ws) (hd : l.length < 65536) {m f : Nat} (hv : v ≠ 0)
@@ -500,11 +500,11 @@ theorem CtxTab.push_again (h : CtxTab st l lows top ws) (hd : l.length < 65536) 
   · rw [tyAt_snoc]; simp [hv, hty]
   · have hq := upd_le hq'
     rcases Nat.lt_or_ge q l.length with hl | hl
-    · rw [upd_ne _ _ (by omega)]; exact hsame q 1 hl (by decide) (by simp)
+    · rw [upd_ne _ _ (by lia)]; exact hsame q 1 hl (by decide) (by simp)
     · rw [Nat.le_antisymm hq hl, upd_self]; exact h1
   · have hq := upd_le hq'
     rcases Nat.lt_or_ge q l.length with hl | hl
-    · rw [upd_ne _ _ (by omega)]
+    · rw [upd_ne _ _ (by lia)]
       by_cases e : q = f
       · subst e; rw [upd_self]; exact hlink
       · rw [upd_ne _ _ e]; exact hsame q 2 hl (by decide) fun hc => e hc.1
@@ -525,7 +525,7 @@ theorem CtxTab.found (h : CtxTab st l lows top ws) {v₀ c : Nat} (hv₀ : st.vi
   refine ⟨hT', ?_⟩
   obtain ⟨f1, f2, -⟩ := h.first c T hT'
   rcases Nat.lt_or_ge (cwd ws c 1) c with hl | hl
-  · have := tyCount_pos hl (Nat.le_of_lt hc) f2; omega
+  · have := tyCount_pos hl (Nat.le_of_lt hc) f2; lia
   · exact Nat.le_antisymm f1 hl
 
 /-- **It does not**: the type stands nowhere. -/
@@ -565,7 +565,7 @@ theorem CtxTab.fresh (h : CtxTab st l lows top ws) (hv : v ≠ 0) (hview : st.vi
   simp only [Option.some.injEq, NodeE.fvar.injEq] at hview'
   obtain ⟨hn, rfl⟩ := hview'
   have := tyCount_pos (tyAt_lt hT') (Nat.le_refl _) hT'
-  omega
+  lia
 
 /-- **The place word of the new variable.** -/
 theorem CtxPlaces.push {us : List (BitVec 32)} (h : CtxPlaces l us) {x : BitVec 32} (hin : v + 5 < us.length) (hx : x.toNat = l.length) (hne : ∀ w ∈ l, w ≠ v) :
@@ -586,13 +586,13 @@ theorem padTo_le {l : List Handle} {d : Nat} (h : d ≤ l.length) : padTo l d = 
   unfold padTo; rw [Nat.sub_eq_zero_of_le h, List.replicate_zero, List.append_nil]
 
 theorem padTo_length (l : List Handle) (d : Nat) : (padTo l d).length = d := by
-  unfold padTo; rw [List.length_append, List.length_take, List.length_replicate]; omega
+  unfold padTo; rw [List.length_append, List.length_take, List.length_replicate]; lia
 
 theorem padTo_succ {l : List Handle} {d : Nat} (h : l.length ≤ d) : padTo l (d + 1) = padTo l d ++ [0] := by
   unfold padTo
-  rw [List.take_of_length_le h, List.take_of_length_le (by omega), show d + 1 - l.length = d - l.length + 1 by omega, List.replicate_succ', List.append_assoc]
+  rw [List.take_of_length_le h, List.take_of_length_le (by lia), show d + 1 - l.length = d - l.length + 1 by lia, List.replicate_succ', List.append_assoc]
 
 theorem padTo_pop {l : List Handle} {d : Nat} (h : d + 1 ≤ l.length) : (padTo l (d + 1)).take d = padTo l d := by
-  rw [padTo_le h, padTo_le (by omega), List.take_take, Nat.min_eq_left (by omega)]
+  rw [padTo_le h, padTo_le (by lia), List.take_take, Nat.min_eq_left (by lia)]
 
 end ConLecheX86.F2.Prove.Ctx

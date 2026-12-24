@@ -72,13 +72,13 @@ theorem wpS_callUcT {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Machi
   have hsp := callEntry_rsp s 0
   have hrl := s.regs.rsp.toBitVec.isLt
   have hsub : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hsplit : memRegion y.lo (s.regs.rsp.toBitVec.toNat - y.lo.toNat) =
       memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗
         memRegion y.lo ((s.regs.rsp.toBitVec - 8#64).toNat - y.lo.toNat) := by
-    rw [memRegion_split_below (n := 8) (by omega), hsub]
+    rw [memRegion_split_below (n := 8) (by lia), hsub]
   let y' : UArgs := { y with aws := aws }
-  refine wpS_callR' htgt hc (x := y') (F := F) (D := 8) (by omega) (by decide) ?_ hal16 hdf ?_ ?_ ?_ ?_ ?_
+  refine wpS_callR' htgt hc (x := y') (F := F) (D := 8) (by lia) (by decide) ?_ hal16 hdf ?_ ?_ ?_ ?_ ?_
   ·
     refine SepProp.entails_trans hmem ?_
     show _ ⊢ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 8) 8 ∗
@@ -122,7 +122,7 @@ theorem wpS_callUcT {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Machi
     rw [hsp]; exact harea
   ·
     show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
-    exact StackArea.guard (slack := 0) harea (by omega)
+    exact StackArea.guard (slack := 0) harea (by lia)
 
 end UcTopGo
 
@@ -202,7 +202,7 @@ theorem r_go1 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
   obtain ⟨hsa, hea, hrH, hrL, hwG, hrW, hwA, harea⟩ := hacc
   have hrt := t.regs.rsp.toBitVec.isLt
   have hsp40 : (t.regs.rsp.toBitVec - 40#64).toNat = t.regs.rsp.toBitVec.toNat - 40 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hv : ∃ e, x.st.viewE? x.h = some e := by
     obtain ⟨v, hv⟩ := hnode; exact ⟨v, ConLecheX86.Prove.F9.Lp.viewE_of_node hv⟩
   have hlink := hasStrLitH_eq hok.wf hv
@@ -210,7 +210,7 @@ theorem r_go1 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
   xrun hk
   refine wpS_callUcT (ans := ucAns x.st 0) (by xtgt) (hG _) (yOf x 0 gen aws) aws
     (F := GoF x f ∗ UFrame R ra t) ?_ ?_ ?_ ?_ ?_ ?_ (by show (0 : Nat) < 2 ^ 32; decide) hok.wf2 hok.arena
-    hnode (ucAns_spec hok.wf) hlen hmo hst (by show x.lo.toNat + 16 ≤ x.lim.toNat; omega) hA
+    hnode (ucAns_spec hok.wf) hlen hmo hst (by show x.lo.toNat + 16 ≤ x.lim.toNat; lia) hA
     hsa.2.1 hrL (RdOK.of_wr hwG) hwA ?_ ?_ ?_ hdf ?_ ?_
   ·
     show UMem x R ra t gen aws f ⊢ _
@@ -224,12 +224,12 @@ theorem r_go1 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
   · rfl
   · exact hbp
   · show x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat
-    rw [hsp, hsp40]; omega
-  · have := harea.below (n := 48) (by omega)
-    rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; bv_omega] at this
+    rw [hsp, hsp40]; lia
+  · have := harea.below (n := 48) (by lia)
+    rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
     exact this
   · show s.regs.rsp.toBitVec.toNat % 16 = 0
-    rw [hsp, hsp40]; omega
+    rw [hsp, hsp40]; lia
   ·
     intro s2 b aws' hb hrax2 hl' hm' hs'
     cases b
@@ -277,25 +277,25 @@ theorem r_go2 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
   obtain ⟨hsa, hea, hrH, hrL, hwG, hrW, hwA, harea⟩ := hacc
   have hrt := t.regs.rsp.toBitVec.isLt
   have hsp40 : (t.regs.rsp.toBitVec - 40#64).toNat = t.regs.rsp.toBitVec.toNat - 40 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hv : ∃ e, x.st.viewE? x.h = some e := by
     obtain ⟨v, hv⟩ := hnode; exact ⟨v, ConLecheX86.Prove.F9.Lp.viewE_of_node hv⟩
   have hlink := mentionsSorryH_eq (md := sorryHOf x) hok.wf hSL.1 hv
-  have hhs : 24 < x.hs.length := by have := hHS.1; omega
+  have hhs : 24 < x.hs.length := by have := hHS.1; lia
   have hS' : s.regs.r14.toBitVec = x.S := by rw [h14]; exact hS
   have hrd24 : RdOK (s.regs.r14.toBitVec + 8288#64) 4 := by
-    have := hrH.sub 96 4 (by omega)
-    rw [hS']; rwa [show x.S + 8192#64 + BitVec.ofNat 64 96 = x.S + 8288#64 by bv_omega] at this
+    have := hrH.sub 96 4 (by lia)
+    rw [hS']; rwa [show x.S + 8192#64 + BitVec.ofNat 64 96 = x.S + 8288#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
   have hcell := ConLecheX86.Prove.Store.words32_cell (s.regs.r14.toBitVec + 8192#64) x.hs 24 hhs
   rw [show s.regs.r14.toBitVec + 8192#64 + BitVec.ofNat 64 (4 * 24) = s.regs.r14.toBitVec + 8288#64 by
-    bv_omega] at hcell
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at hcell
   simp only [UMem, TopCells, F2.Prove.F9.Cr.TopCells]
   rw [← hS', hcell]
   xrun hk
   xatoms
   refine wpS_callUcT (ans := ucAns x.st (sorryHOf x)) (by xtgt) (hG _) (yOf x (sorryHOf x) gen aws) aws
     (F := GoF2 x f ∗ UFrame R ra t) ?_ ?_ ?_ ?_ ?_ ?_ ?_ hok.wf2 hok.arena
-    hnode (ucAns_spec hok.wf) hlen hmo hst (by show x.lo.toNat + 16 ≤ x.lim.toNat; omega) hA
+    hnode (ucAns_spec hok.wf) hlen hmo hst (by show x.lo.toNat + 16 ≤ x.lim.toNat; lia) hA
     hsa.2.1 hrL (RdOK.of_wr hwG) hwA ?_ ?_ ?_ hdf ?_ ?_
   ·
     show _ ⊢ UcCells (yOf x (sorryHOf x) gen aws) aws s.regs.rsp.toBitVec ∗ _
@@ -308,18 +308,18 @@ theorem r_go2 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
   · exact hbx
   · show xv1.toNat = x.V.wk.get .sorryAxName
     have hlt := (x.hs.getD 24 0#32).isLt
-    rw [← hxv1, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by omega)]
+    rw [← hxv1, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by lia)]
     exact hHS.2
   · exact hbp
   · show x.V.wk.get .sorryAxName < 2 ^ 32
     rw [← hHS.2]; exact (x.hs.getD 24 0#32).isLt
   · show x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat
-    rw [hsp, hsp40]; omega
-  · have := harea.below (n := 48) (by omega)
-    rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; bv_omega] at this
+    rw [hsp, hsp40]; lia
+  · have := harea.below (n := 48) (by lia)
+    rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
     exact this
   · show s.regs.rsp.toBitVec.toNat % 16 = 0
-    rw [hsp, hsp40]; omega
+    rw [hsp, hsp40]; lia
   ·
     intro s2 b aws' hb hrax2 hl' hm' hs'
     cases b

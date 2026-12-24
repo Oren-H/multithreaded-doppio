@@ -42,7 +42,7 @@ private theorem fst_transfer {x : OArgs} {sn sn' : Nat} {cc cc' : Cells} (h : FS
       hT2 j' j'' hj' hj'' hv' hv'' hne (hbits j' hj' (Or.inr hv') hb') (hbits j'' hj'' (Or.inr hv'') hb'')⟩
     obtain ⟨hlf, h1, h2, h3, h4, h6⟩ := hT1 j' hj' hv' (hbits j' hj' (Or.inr hv') hb')
     rw [eo _ j' hj' (Or.inr hv'), en j' hj' (Or.inr hv'), hIb, hLA, hRb, hIn]
-    refine ⟨ListFresh.congr (fun q _ => hw2 h5 _ (by omega)) hlf, h1, h2, h3, h4, h6⟩
+    refine ⟨ListFresh.congr (fun q _ => hw2 h5 _ (by lia)) hlf, h1, h2, h3, h4, h6⟩
 
 /-- A word of INDBUF other than the one `setW` writes is kept. -/
 private theorem setW_IA_get {k : Nat} {c : Cells} {i q : Nat} {v : BitVec 64} (hq : i ≠ q) :
@@ -69,18 +69,18 @@ theorem fst_val {x : OArgs} {sn : Nat} {cc : Cells} {j : Nat} (hk1 : 1 ≤ x.k) 
   have hwj1 : width (rowOf x.k j) = 1 := by simp [width, hvk]
   obtain ⟨hLA, hIb, hIn, hRb, hRn⟩ := setW_bases (k := x.k) (c := cc) (i := x.ob + (rowOf x.k j).off) (v := v)
   have hne : ∀ j', ((rowOf x.k j').vk = 3 ∨ (rowOf x.k j').vk = 4) → j ≠ j' := by
-    intro j' hv' e; subst e; omega
+    intro j' hv' e; subst e; lia
   refine fst_transfer h (fun j' _ hv' hb' => ?_) hLA hIb hIn hRb hRn (fun j' hj' hv' => ?_) (fun h5 q hq => ?_)
   · have e := hne j' hv'
     simp only [Nat.testBit_or, Nat.testBit_two_pow, e, decide_false, Bool.or_false] at hb'
     exact hb'
   · have e := hne j' hv'
-    have hw2 : width (rowOf x.k j') = 2 := by simp [width]; omega
+    have hw2 : width (rowOf x.k j') = 2 := by simp [width]; lia
     have hd := rows_disj x.k hk1 hk5 hj hj' e
     rw [hwj1, hw2] at hd
-    exact ⟨setW_IA_get (by omega), setW_IA_get (by omega)⟩
-  · have hA : areaOf x.k x.c = x.c.IA := by unfold areaOf; split <;> first | omega | rfl
+    exact ⟨setW_IA_get (by lia), setW_IA_get (by lia)⟩
+  · have hA : areaOf x.k x.c = x.c.IA := by unfold areaOf; split <;> first | lia | rfl
     rw [hA] at hob
-    exact setW_IA_get (by omega)
+    exact setW_IA_get (by lia)
 
 end ConLecheX86.Prove.F1.PiObj

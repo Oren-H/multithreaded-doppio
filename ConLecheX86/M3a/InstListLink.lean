@@ -12,10 +12,10 @@ open ConLeche ConLecheX86.Model ConLecheX86.Model.Store
 /-! ## The live prefix of the list -/
 
 theorem pre_length {As : Array Expr} {k : Nat} (hk : k ≤ As.size) : (As.toList.take k).length = k := by
-  simp; omega
+  simp; lia
 
 theorem pre_getElem {As : Array Expr} {k j : Nat} (hj : j < (As.toList.take k).length) :
-    (As.toList.take k)[j] = As[j]'(by simp at hj; omega) := by
+    (As.toList.take k)[j] = As[j]'(by simp at hj; lia) := by
   simp
 
 theorem pre_take {As : Array Expr} {k j : Nat} (hj : j ≤ k) :
@@ -77,12 +77,12 @@ theorem instListGo_spec {useMemo : MemoPolicy} {As : Array Expr} {args : Array H
     rename_i hdi
     replace hdi : d ≤ i := Nat.le_of_not_lt hdi
     by_cases hj : i - d < k
-    · have hlt : i - d < args.size := by omega
+    · have hlt : i - d < args.size := by lia
       rw [dif_pos hj, dif_pos hlt] at hrun
-      have hw := hi.args.2 (i - d) hlt (by omega)
+      have hw := hi.args.2 (i - d) hlt (by lia)
       have hjl : i - d < (As.toList.take k).length := by rw [pre_length hkA]; exact hj
       have hval : (Expr.bvar i).instantiateList (As.toList.take k) d =
-          (As[i - d]'(by omega)).instantiateList (As.toList.take (i - d)) d := by
+          (As[i - d]'(by lia)).instantiateList (As.toList.take (i - d)) d := by
         rw [iL_bvar_lo hdi hjl, pre_getElem, pre_take (Nat.le_of_lt hj)]
       split at hrun
       · rename_i hc
@@ -100,7 +100,7 @@ theorem instListGo_spec {useMemo : MemoPolicy} {As : Array Expr} {args : Array H
         · cases hrun
         · rename_i r₁ s₁ hr₁
           cases hrun
-          obtain ⟨hi₁, hx₁, hr⟩ := ihk (i - d) hj (by omega) _ d { s with memo := {} } _ _ _
+          obtain ⟨hi₁, hx₁, hr⟩ := ihk (i - d) hj (by lia) _ d { s with memo := {} } _ _ _
             ⟨hi.wf, hi.args, MemoOK.empty _ _⟩ hw hr₁
           exact ⟨⟨hi₁.wf, hi₁.args, hi.memo.ext hx₁.ext⟩, hx₁, by rw [hval]; exact hr⟩
     · rw [dif_neg hj] at hrun
@@ -243,7 +243,7 @@ theorem instListW_spec {useMemo : MemoPolicy} {st st' : Store} {e r : Handle} {E
     cases hrun
     refine ⟨hwf, Kept.Grows.refl _, ?_⟩
     have hnil : As.toList = [] := by
-      apply List.eq_nil_of_length_eq_zero; simp only [Array.length_toList]; omega
+      apply List.eq_nil_of_length_eq_zero; simp only [Array.length_toList]; lia
     rw [hnil, Expr.instantiateList_nil]; exact he
   · rename_i h0
     split at hrun

@@ -20,11 +20,11 @@ theorem hits_lt {x : BitVec 64} {n j : Nat} (hx : x.toNat = n - j) (hj : j ≤ n
     j < n := by
   have h1 : x ≠ 0#64 := by simpa using hne
   have h2 : x.toNat ≠ 0 := fun h => h1 (BitVec.eq_of_toNat_eq (by rw [h]; rfl))
-  omega
+  lia
 
 /-- `rcx = 0`: every pair scanned. -/
 theorem hits_eq {x : BitVec 64} {n j : Nat} (hx : x.toNat = n - j) (hj : j ≤ n) (he : x = 0#64) : j = n := by
-  rw [he] at hx; simp only [BitVec.toNat_ofNat, Nat.zero_mod] at hx; omega
+  rw [he] at hx; simp only [BitVec.toNat_ofNat, Nat.zero_mod] at hx; lia
 
 /-- The u32 comparison of `ebx = i` with a pair's field. -/
 theorem ih_eq_iff {x : BitVec 64} {i q : Nat} (hx : x.toNat = i) (hi : i < 2 ^ 32) (hq : q < 2 ^ 32) :
@@ -44,13 +44,13 @@ theorem ih_next (A : BitVec 64) (j : Nat) :
   rw [BitVec.add_assoc]; congr 1
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The count one down. -/
 theorem cnt_down {x : BitVec 64} {n j : Nat} (hx : x.toNat = n - j) (hj : j < n) :
     (x - 1#64).toNat = n - (j + 1) := by
-  rw [BitVec.toNat_sub_of_le (by rw [BitVec.le_def]; simp only [BitVec.toNat_ofNat]; omega), hx]
-  simp only [BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_sub_of_le (by rw [BitVec.le_def]; simp only [BitVec.toNat_ofNat]; lia), hx]
+  simp only [BitVec.toNat_ofNat]; lia
 
 /-- A miss: the count and the first class unchanged. -/
 theorem hits_miss {ihs : List (Nat × Nat)} {i j : Nat} (hj : j < ihs.length) (he : (ihs[j]).1 ≠ i) :

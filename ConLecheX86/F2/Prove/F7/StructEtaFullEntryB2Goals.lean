@@ -57,7 +57,7 @@ theorem const_units {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h
   rw [hev] at h1
   simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ite_false] at h1
   simp only [Handle] at h1 h3 h5 ⊢
-  omega
+  lia
 
 set_option linter.unusedVariables false in
 /-- The goal of `r_entry_pf` after whnf's return (`case hret`, the second knot call), with every hypothesis of that point bound in order. -/

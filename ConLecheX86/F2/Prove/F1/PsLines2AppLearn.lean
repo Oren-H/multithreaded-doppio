@@ -44,31 +44,31 @@ theorem ai_ierdv {k : Nat} (hk : XInfixAt code k) (LG : LGT)
   have h7 : (P ++ kIe).length = P.length + 7 := by rw [List.length_append]; rfl
   have h8P : 8 ≤ P.length := by
     obtain ⟨sA, sF, rfl, -⟩ := hT
-    simp only [List.length_append, show kApp0.length = 14 from rfl]; omega
+    simp only [List.length_append, show kApp0.length = 14 from rfl]; lia
   obtain ⟨sI, hl, hI, hF2⟩ := hF.num hN (hN.le19 hv)
-  have hrm := hF.inb (c := 64) (by omega)
-  have hrm2 := hF2.inb (c := 64) (by omega)
-  have hL5 : off x.ls j + (P ++ kIe ++ sI).length = off x.ls j + (P ++ kIe).length + n := by rw [List.length_append (bs := sI), hl]; omega
+  have hrm := hF.inb (c := 64) (by lia)
+  have hrm2 := hF2.inb (c := 64) (by lia)
+  have hL5 : off x.ls j + (P ++ kIe ++ sI).length = off x.ls j + (P ++ kIe).length + n := by rw [List.length_append (bs := sI), hl]; lia
   have hA : s.regs.rdx.toBitVec = x.base + BitVec.ofNat 64 (off x.ls j + (P ++ kIe ++ sI).length) := by
     rw [hdx]; simp only [fldA, BitVec.add_assoc, BitVec.ofNat_add_ofNat]; rw [hL5]
   have hrc : s.regs.rdx.toBitVec - s.regs.rdi.toBitVec = BitVec.ofNat 64 n := by
     rw [hdx, hdi]; exact X86WP.bv_add_sub_cancel_left _ _
   have hn64 : n < 2 ^ 64 := by
-    have := hF.lines.2.2.2; simp only [fldA, List.length_drop] at hnl; omega
+    have := hF.lines.2.2.2; simp only [fldA, List.length_drop] at hnl; lia
   have hW : s.regs.rdi.toBitVec + (s.regs.rdx.toBitVec - s.regs.rdi.toBitVec - 8#64) =
       x.base + BitVec.ofNat 64 (off x.ls j + (P ++ kIe).length + n - 8) := by
     rw [hrc, hdi]
     have e1 : ∀ y : BitVec 64, y + (BitVec.ofNat 64 n - 8#64) = y + BitVec.ofNat 64 n - 8#64 := by
-      intro y; generalize BitVec.ofNat 64 n = N; bv_omega
+      intro y; generalize BitVec.ofNat 64 n = N; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     simp only [fldA]
-    rw [e1, BitVec.add_assoc, BitVec.ofNat_add_ofNat, ofNat_sub8 (by omega)]
+    rw [e1, BitVec.add_assoc, BitVec.ofNat_add_ofNat, ofNat_sub8 (by lia)]
   have q0 := hF2.rd (R := R) (ra := ra) (g' := g') s.regs.rsp.toBitVec 0 .W16 (by decide) hA
   have qk0 := hF2.rdok 0 2 (by decide) hA
   have q1 : X86WP.MemRd (Satisfies (LoopMem dc x R ra t q g' s.regs.rsp.toBitVec)) (s.regs.rdi.toBitVec + (s.regs.rdx.toBitVec - s.regs.rdi.toBitVec - 8#64)) .W64
       (win x.L (off x.ls j + (P ++ kIe).length + n - 8)) :=
-    rd_at (off x.ls j + (P ++ kIe).length + n - 8) .W64 (by simp only [LoopMem]; xent) (by simp only [Width.bytes]; omega) hW
+    rd_at (off x.ls j + (P ++ kIe).length + n - 8) .W64 (by simp only [LoopMem]; xent) (by simp only [Width.bytes]; lia) hW
   have qk1 : X86WP.RdOK (s.regs.rdi.toBitVec + (s.regs.rdx.toBitVec - s.regs.rdi.toBitVec - 8#64)) 8 :=
-    rd_at_off hF.rdL (o := off x.ls j + (P ++ kIe).length + n - 8) (by omega) hF.lines.2.2.2 hW
+    rd_at_off hF.rdL (o := off x.ls j + (P ++ kIe).length + n - 8) (by lia) hF.lines.2.2.2 hW
   have q2 := hF.rd (R := R) (ra := ra) (g' := g') s.regs.rsp.toBitVec 0 .W16 (by decide) hdi
   have qk2 := hF.rdok 0 2 (by decide) hdi
   simp only [LoopMem, hie, ie_cells8, hfn, fn_cells16, PCells, IdCells, hids, hsz] at q0 q1 q2 ⊢
@@ -85,14 +85,14 @@ theorem ai_ierdv {k : Nat} (hk : XInfixAt code k) (LG : LGT)
       have h := congrArg BitVec.toNat (hax.symm.trans hsize)
       simp only [BitVec.toNat_ofNat] at h
       have h1 : v < 10000000000000000000 := hv
-      omega
+      lia
     subst hvv
     have h2' : kEnd1.length = 1 := rfl
     have hwE : Win (bytesU x.L) (off x.ls j + (P ++ kIe ++ sI).length) (kEnd1 ++ [10]) :=
-      win_cmp (w := .W16) (n := 2) (by omega) rfl rfl hcE (by decide)
+      win_cmp (w := .W16) (n := 2) (by lia) rfl rfl hcE (by decide)
     have hnlP : (10 : UInt8) ∉ P := by
       have := hF.nlf; simp only [List.mem_append, not_or] at this; exact this.1
-    obtain ⟨hst, hoffn, hlen1, hlen2, -⟩ := appStep (room := room) hF.lines hF.lt hT hnlP (by omega) (by omega) hI (by
+    obtain ⟨hst, hoffn, hlen1, hlen2, -⟩ := appStep (room := room) hF.lines hF.lt hT hnlP (by lia) (by lia) hI (by
       rw [List.append_assoc (P ++ kIe ++ sI)]; exact win_app' hF2.win hwE rfl)
     have hbx : s.regs.rdx.toBitVec + 2#64 = x.base + BitVec.ofNat 64 (off x.ls (j + 1)) := by
       rw [hA, hoffn, hL5, h7, hl, BitVec.add_assoc, show (2#64) = BitVec.ofNat 64 2 from rfl, BitVec.ofNat_add_ofNat]
@@ -104,12 +104,12 @@ theorem ai_ierdv {k : Nat} (hk : XInfixAt code k) (LG : LGT)
   ·
     have h39 : 3 ≤ n ∧ n ≤ 9 := by
       simp only [BitVec.ult, BitVec.toNat_sub, BitVec.toNat_ofNat, decide_eq_false_iff_not, Nat.not_lt] at hrange
-      omega
+      lia
     have ho5 : off x.ls j + (P ++ kIe).length + n - 8 = off x.ls j + (P ++ kIe).length + n - 8 := rfl
-    obtain ⟨hdue, hfirst⟩ := hN.due (L := x.L) (o := off x.ls j + (P ++ kIe).length) h39.1 h39.2 (by omega) (by omega)
-    have hw16 := word16_two (L := x.L) (o := off x.ls j + (P ++ kIe).length) (by omega)
-    generalize hc1 : x.L[off x.ls j + (P ++ kIe).length]'(by omega) = c1 at hw16 hfirst
-    generalize hc2 : x.L[off x.ls j + (P ++ kIe).length + 1]'(by omega) = c2 at hw16
+    obtain ⟨hdue, hfirst⟩ := hN.due (L := x.L) (o := off x.ls j + (P ++ kIe).length) h39.1 h39.2 (by lia) (by lia)
+    have hw16 := word16_two (L := x.L) (o := off x.ls j + (P ++ kIe).length) (by lia)
+    generalize hc1 : x.L[off x.ls j + (P ++ kIe).length]'(by lia) = c1 at hw16 hfirst
+    generalize hc2 : x.L[off x.ls j + (P ++ kIe).length + 1]'(by lia) = c2 at hw16
     rw [hrc]
     refine X86WP.wpS_conseq (M' := Satisfies (LoopMem dc x R ra t q { g' with off := BitVec.ofInt 32 ((n : Int) - 8) } s.regs.rsp.toBitVec))
       (fun m hm => by
@@ -122,7 +122,7 @@ theorem ai_ierdv {k : Nat} (hk : XInfixAt code k) (LG : LGT)
       apply BitVec.eq_of_toNat_eq
       have h1 := c1.isLt
       have h2 := c2.isLt
-      simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+      simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
     rw [hw16, hb8]
     refine X86WP.wpS_conseq (M' := Satisfies (LoopMem dc x R ra t q { g' with ie := ieW c1, off := BitVec.ofInt 32 ((n : Int) - 8) } s.regs.rsp.toBitVec))
       (fun m hm => by simp only [LoopMem, rdCells_loc, ie_cells8, hfn, fn_cells16]; xsep hm) ?_
@@ -167,6 +167,6 @@ theorem ai_learnt {k : Nat} (hk : XInfixAt code k) (LG : LGT)
   obtain ⟨hj0, hst, hl1, hl2⟩ := hj
   refine exit_end fun m hm => hend g' a f _ (hL.same rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl) hj0 hst ⟨hl1, hl2⟩ hv1 hv3 hsi ?_ hcv hbx hmid hcnt hm
   show BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.r8.toBitVec) = _
-  rw [h8]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; omega
+  rw [h8]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; lia
 
 end ConLecheX86.F2.Prove.F1.PsLines2

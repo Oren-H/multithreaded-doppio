@@ -70,7 +70,7 @@ theorem r_list0 {k : Nat} (hk : XInfixAt Code.code_cap_promote_list k) (R : SepP
   all_goals try (exfalso; first | exact zero_ne hdi (by assumption) | exact zero_ne' hdi (by assumption))
   xend
   refine z_ret ?_ ?_ ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ ⟨?_, ?_, ?_, ?_⟩ ?_
-  all_goals first | rfl | exact hdf | exact hrok | (simpa using hrok) | (xnormt; bv_omega) | xsep hm
+  all_goals first | rfl | exact hdf | exact hrok | (simpa using hrok) | (xnormt; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) | xsep hm
 
 set_option maxHeartbeats 4000000 in
 theorem r_proj0 {k : Nat} (hk : XInfixAt Code.code_cap_promote_proj k) (R : SepProp) (ra : Int64)
@@ -82,7 +82,7 @@ theorem r_proj0 {k : Nat} (hk : XInfixAt Code.code_cap_promote_proj k) (R : SepP
   all_goals try (exfalso; first | exact zero_ne hdi (by assumption) | exact zero_ne' hdi (by assumption))
   xend
   refine z_ret ?_ ?_ ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ ⟨?_, ?_, ?_, ?_⟩ ?_
-  all_goals first | rfl | exact hdf | exact hrok | (simpa using hrok) | (xnormt; bv_omega) | xsep hm
+  all_goals first | rfl | exact hdf | exact hrok | (simpa using hrok) | (xnormt; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) | xsep hm
 
 set_option maxHeartbeats 4000000 in
 theorem r_rules0 {k : Nat} (hk : XInfixAt Code.code_cap_promote_rules k) (R : SepProp) (ra : Int64)
@@ -94,14 +94,14 @@ theorem r_rules0 {k : Nat} (hk : XInfixAt Code.code_cap_promote_rules k) (R : Se
   all_goals try (exfalso; first | exact zero_ne hdi (by assumption) | exact zero_ne' hdi (by assumption))
   xend
   refine z_ret ?_ ?_ ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ ⟨?_, ?_, ?_, ?_⟩ ?_
-  all_goals first | rfl | exact hdf | exact hrok | (simpa using hrok) | (xnormt; bv_omega) | xsep hm
+  all_goals first | rfl | exact hdf | exact hrok | (simpa using hrok) | (xnormt; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) | xsep hm
 
 /-! ## The three contracts -/
 
 theorem list0_meets {k : Nat} (hk : XInfixAt Code.code_cap_promote_list k) :
     zeroC.Meets 0 (Kraken.Labels.label! "cap_promote_list") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts "cap_promote_list" R ra t).runs_label (fun _ => r_list0 hk R ra t) () rfl
     ⟨rfl, hdf, hargs, hstk.ret (by decide)⟩ hmem
@@ -109,7 +109,7 @@ theorem list0_meets {k : Nat} (hk : XInfixAt Code.code_cap_promote_list k) :
 theorem proj0_meets {k : Nat} (hk : XInfixAt Code.code_cap_promote_proj k) :
     zeroC.Meets 0 (Kraken.Labels.label! "cap_promote_proj") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts "cap_promote_proj" R ra t).runs_label (fun _ => r_proj0 hk R ra t) () rfl
     ⟨rfl, hdf, hargs, hstk.ret (by decide)⟩ hmem
@@ -117,7 +117,7 @@ theorem proj0_meets {k : Nat} (hk : XInfixAt Code.code_cap_promote_proj k) :
 theorem rules0_meets {k : Nat} (hk : XInfixAt Code.code_cap_promote_rules k) :
     zeroC.Meets 0 (Kraken.Labels.label! "cap_promote_rules") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts "cap_promote_rules" R ra t).runs_label (fun _ => r_rules0 hk R ra t) () rfl
     ⟨rfl, hdf, hargs, hstk.ret (by decide)⟩ hmem

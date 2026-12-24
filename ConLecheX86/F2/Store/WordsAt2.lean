@@ -14,19 +14,19 @@ namespace ConLecheX86.Prove.Store
 /-- Unit `j` of a list with units `j`, `j + 1` set. -/
 theorem getD_pair_loU (us : List (BitVec 32)) (j : Nat) (lo hi : BitVec 32) (hj : j + 1 < us.length) :
     ((us.set j lo).set (j + 1) hi).getD j 0#32 = lo := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), List.getElem?_set_self (by omega),
+  rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia), List.getElem?_set_self (by lia),
     Option.getD_some]
 
 /-- Unit `j + 1` of a list with units `j`, `j + 1` set. -/
 theorem getD_pair_hiU (us : List (BitVec 32)) (j : Nat) (lo hi : BitVec 32) (hj : j + 1 < us.length) :
     ((us.set j lo).set (j + 1) hi).getD (j + 1) 0#32 = hi := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by simp only [List.length_set]; omega),
+  rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by simp only [List.length_set]; lia),
     Option.getD_some]
 
 /-- Any other unit of a list with units `j`, `j + 1` set. -/
 theorem getD_pair_neU (us : List (BitVec 32)) (j k : Nat) (lo hi : BitVec 32) (h0 : k ≠ j) (h1 : k ≠ j + 1) :
     ((us.set j lo).set (j + 1) hi).getD k 0#32 = us.getD k 0#32 := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), List.getElem?_set_ne (by omega),
+  rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia), List.getElem?_set_ne (by lia),
     ← List.getD_eq_getElem?_getD]
 
 /-- The 64-bit word at unit `j` of a list with units `j`, `j + 1` set. -/
@@ -45,7 +45,7 @@ theorem u64At_set_halvesU (us : List (BitVec 32)) (j : Nat) (y : BitVec 64) (hj 
 theorem pair_set_pairU (us : List (BitVec 32)) (j : Nat) (lo hi lo' hi' : BitVec 32) :
     ((((us.set j lo).set (j + 1) hi).set j lo').set (j + 1) hi') = (us.set j lo').set (j + 1) hi' := by
   have hc : ((us.set j lo).set (j + 1) hi).set j lo' = ((us.set j lo).set j lo').set (j + 1) hi :=
-    (List.set_comm lo' hi (l := us.set j lo) (by omega : j ≠ j + 1)).symm
+    (List.set_comm lo' hi (l := us.set j lo) (by lia : j ≠ j + 1)).symm
   rw [hc, List.set_set, List.set_set]
 
 /-! ## The unit list around one unit and around two units -/
@@ -68,7 +68,7 @@ theorem words32_pair (a : BitVec 64) (us : List (BitVec 32)) (j : Nat) (hj : j +
     X86WP.Heap.pointsToWords32 a us = ((a + BitVec.ofNat 64 (4 * j)) ↦₆₄ u64At us j) ∗
       (X86WP.Heap.pointsToWords32 a (us.take j) ∗
         X86WP.Heap.pointsToWords32 (a + BitVec.ofNat 64 (4 * j) + 8#64) (us.drop (j + 2))) := by
-  have hj0 : j < us.length := by omega
+  have hj0 : j < us.length := by lia
   have hd : us.drop (j + 1) = us[j + 1] :: us.drop (j + 2) := List.drop_eq_getElem_cons hj
   have e2 : us.getD (j + 1) 0#32 = us[j + 1] := by
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj, Option.getD_some]
@@ -86,8 +86,8 @@ theorem words32_pair_set (a : BitVec 64) (us : List (BitVec 32)) (j : Nat) (hj :
       X86WP.Heap.pointsToWords32 a ((us.set j (v.extractLsb' 0 32)).set (j + 1) (v.extractLsb' 32 32)) := by
   have hj' : j + 1 < ((us.set j (v.extractLsb' 0 32)).set (j + 1) (v.extractLsb' 32 32)).length := by
     simp only [List.length_set]; exact hj
-  rw [words32_pair a _ j hj', List.take_set_of_le (by omega), List.take_set_of_le (Nat.le_refl j),
-    List.drop_set_of_lt (by omega), List.drop_set_of_lt (by omega), u64At_set_halvesU us j v hj]
+  rw [words32_pair a _ j hj', List.take_set_of_le (by lia), List.take_set_of_le (Nat.le_refl j),
+    List.drop_set_of_lt (by lia), List.drop_set_of_lt (by lia), u64At_set_halvesU us j v hj]
 
 theorem pts32_of_bytes (a : BitVec 64) (y : BitVec 32) : (a ↦ₛ bytesW .W32 y) = (a ↦₃₂ y) :=
   (ptsW_eq .W32 a y).symm
@@ -95,7 +95,7 @@ theorem pts32_of_bytes (a : BitVec 64) (y : BitVec 32) : (a ↦ₛ bytesW .W32 y
 /-- The address of byte `off % 4` of unit `off / 4`. -/
 theorem addr_idx4_at {a ea : BitVec 64} {off : Nat} (hk : (ea - a).toNat = off) :
     ea = a + BitVec.ofNat 64 (4 * (off / 4)) + BitVec.ofNat 64 (off % 4) := by
-  rw [X86WP.eq_add_of_toNat hk, BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; omega
+  rw [X86WP.eq_add_of_toNat hk, BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; lia
 
 /-- The address of byte `c % 4` of unit `idx + c / 4`. -/
 theorem ix4_addr_at (a idx : BitVec 64) (c : Nat) :
@@ -106,7 +106,7 @@ theorem ix4_addr_at (a idx : BitVec 64) (c : Nat) :
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
   have := idx.isLt
-  omega
+  lia
 
 end WordsU
 
@@ -124,7 +124,7 @@ theorem toNat_putU (x : BitVec 32) (o : Nat) (w : Width) (v : w.type) (h : o + w
   rw [BitVec.toNat_ofNat]
   apply Nat.mod_eq_of_lt
   have hv : v.toNat < 2 ^ (8 * w.bytes) := by rw [← Width.bits_eq]; exact v.isLt
-  have e : 32 = 8 * (o + w.bytes + (4 - (o + w.bytes))) := by omega
+  have e : 32 = 8 * (o + w.bytes + (4 - (o + w.bytes))) := by lia
   have hx : x.toNat < 2 ^ (8 * (o + w.bytes + (4 - (o + w.bytes)))) := by rw [← e]; exact x.isLt
   exact Nat.lt_of_lt_of_eq (NatBytes.put_lt _ _ _ _ _ hx hv) (by rw [← e])
 
@@ -133,11 +133,11 @@ theorem bytesW_putU (x : BitVec 32) (o : Nat) (w : Width) (v : w.type) (h : o + 
   have hv : v.toNat < 2 ^ (8 * w.bytes) := by rw [← Width.bits_eq]; exact v.isLt
   rw [NatBytes.bytesW_eq_toBytes, NatBytes.bytesW_eq_toBytes, NatBytes.bytesW_eq_toBytes, toNat_putU x o w v h]
   have e : Width.bytes .W32 = o + w.bytes + (4 - (o + w.bytes)) := by
-    show 4 = _; omega
+    show 4 = _; lia
   rw [e, NatBytes.toBytes_put _ _ _ _ _ hv]
   unfold replaceWindow
-  rw [← List.map_take, ← List.map_drop, ← e, NatBytes.take_toBytes _ _ _ (by show o ≤ 4; omega),
-    NatBytes.drop_toBytes _ _ _ (by show o + w.bytes ≤ 4; omega), List.map_append, List.map_append]
+  rw [← List.map_take, ← List.map_drop, ← e, NatBytes.take_toBytes _ _ _ (by show o ≤ 4; lia),
+    NatBytes.drop_toBytes _ _ _ (by show o + w.bytes ≤ 4; lia), List.map_append, List.map_append]
 
 /-! ## The general forms: a load inside unit `j`, a 64-bit load over units `j`, `j + 1` -/
 
@@ -159,7 +159,7 @@ theorem MemRd.of_words32_unitU {P F : SepProp} {a : BitVec 64} {us : List (BitVe
 theorem MemRd.of_words32_unit_lowU {P F : SepProp} {a : BitVec 64} {us : List (BitVec 32)} {j : Nat} {w : Width}
     (h : P ⊢ X86WP.Heap.pointsToWords32 a us ∗ F) (hw : w.bytes ≤ 4) (hj : j < us.length) :
     X86WP.MemRd (Satisfies P) (a + BitVec.ofNat 64 (4 * j)) w ((us.getD j 0#32).setWidth w.bits) := by
-  have := MemRd.of_words32_unitU (o := 0) (w := w) h (by omega) hj
+  have := MemRd.of_words32_unitU (o := 0) (w := w) h (by lia) hj
   rwa [Nat.mul_zero, BitVec.ushiftRight_zero, show BitVec.ofNat 64 0 = 0#64 from rfl, BitVec.add_zero] at this
 
 /-- **A 64-bit load at unit `j`** (units `j`, `j + 1`; `j + 1 < us.length`): `u64At us j`. -/
@@ -234,14 +234,14 @@ theorem MemRd.of_words32_unit_pairU {P F : SepProp} {a : BitVec 64} {us : List (
     {y z : BitVec 32} (h : P ⊢ X86WP.Heap.pointsToWords32 a ((us.set j y).set (j + 1) z) ∗ F) (hin : o + w.bytes ≤ 4)
     (hj : j + 1 < us.length) :
     X86WP.MemRd (Satisfies P) (a + BitVec.ofNat 64 (4 * j) + BitVec.ofNat 64 o) w ((y >>> (8 * o)).setWidth w.bits) := by
-  have := MemRd.of_words32_unitU (j := j) h hin (by simp only [List.length_set]; omega)
+  have := MemRd.of_words32_unitU (j := j) h hin (by simp only [List.length_set]; lia)
   rwa [getD_pair_loU us j y z hj] at this
 
 theorem MemRd.of_words32_unit_low_pairU {P F : SepProp} {a : BitVec 64} {us : List (BitVec 32)} {j : Nat} {w : Width}
     {y z : BitVec 32} (h : P ⊢ X86WP.Heap.pointsToWords32 a ((us.set j y).set (j + 1) z) ∗ F) (hw : w.bytes ≤ 4)
     (hj : j + 1 < us.length) :
     X86WP.MemRd (Satisfies P) (a + BitVec.ofNat 64 (4 * j)) w (y.setWidth w.bits) := by
-  have := MemRd.of_words32_unit_lowU (j := j) h hw (by simp only [List.length_set]; omega)
+  have := MemRd.of_words32_unit_lowU (j := j) h hw (by simp only [List.length_set]; lia)
   rwa [getD_pair_loU us j y z hj] at this
 
 /-- A narrow store into unit `j` where a store into that unit was made before: one `set`, `putU` of the stored
@@ -435,7 +435,7 @@ of unit `j = idx + c / 4`, the unit's low bits. -/
     X86WP.MemWr (Satisfies P) ea w v
       (Satisfies (X86WP.Heap.pointsToWords32 a (us.set idx.toNat (putU y 0 w v)) ∗ F)) := by
   subst hk; simp only [Ix0Form] at hf; subst hf
-  have := MemWr.of_words32_unit_setU (o := 0) (v := v) h (by omega) hb
+  have := MemWr.of_words32_unit_setU (o := 0) (v := v) h (by lia) hb
   rwa [show BitVec.ofNat 64 0 = 0#64 from rfl, BitVec.add_zero, ← X86WP.Heap.WordList.ix4_addr0] at this
 
 /-- `movb r, c(%a,%idx,4)`, `movw r, c(..)`: a store of width `w` at byte `o = c % 4` of unit `j = idx + c / 4`
@@ -456,7 +456,7 @@ of unit `j = idx + c / 4`, the unit's low bits. -/
     X86WP.MemWr (Satisfies P) ea w v
       (Satisfies (X86WP.Heap.pointsToWords32 a (us.set idx.toNat (putU (us.getD idx.toNat 0#32) 0 w v)) ∗ F)) := by
   subst hk; simp only [Ix0Form] at hf; subst hf
-  have := MemWr.of_words32_unitU (o := 0) (v := v) h (by omega) hb
+  have := MemWr.of_words32_unitU (o := 0) (v := v) h (by lia) hb
   rwa [show BitVec.ofNat 64 0 = 0#64 from rfl, BitVec.add_zero, ← X86WP.Heap.WordList.ix4_addr0] at this
 
 /-- A 64-bit load inside a unit list (`off % 4 = 0`): units `off / 4`, `off / 4 + 1`. -/
@@ -512,14 +512,14 @@ stored bytes replaced (`putU`). -/
 theorem toNat_u64AtU (us : List (BitVec 32)) (j : Nat) :
     (u64At us j).toNat = (us.getD j 0).toNat + (us.getD (j + 1) 0).toNat * 2 ^ 32 := by
   unfold u64At
-  rw [BitVec.toNat_append_eq_mul_add]; omega
+  rw [BitVec.toNat_append_eq_mul_add]; lia
 
 /-- The low 32 bits of `u64At us j` are unit `j`. -/
 theorem fld_u64At_loU (us : List (BitVec 32)) (j : Nat) : fld (u64At us j) 0 32 = (us.getD j 0).toNat := by
   unfold fld
   rw [toNat_u64AtU]
   have := (us.getD j 0).isLt
-  omega
+  lia
 
 /-- The high 32 bits of `u64At us j` are unit `j + 1`. -/
 theorem fld_u64At_hiU (us : List (BitVec 32)) (j : Nat) : fld (u64At us j) 32 32 = (us.getD (j + 1) 0).toNat := by
@@ -527,7 +527,7 @@ theorem fld_u64At_hiU (us : List (BitVec 32)) (j : Nat) : fld (u64At us j) 32 32
   rw [toNat_u64AtU]
   have := (us.getD j 0).isLt
   have := (us.getD (j + 1) 0).isLt
-  omega
+  lia
 
 /-- **`u64At us j = pack x y` from the two units** (`x < 2 ^ 32`; `y` is taken modulo `2 ^ 32`, as the unit holds
 it). -/
@@ -535,28 +535,28 @@ theorem u64At_eq_packU {us : List (BitVec 32)} {j x y : Nat} (hx : us.getD j 0 =
     (hy : us.getD (j + 1) 0 = BitVec.ofNat 32 y) (hx' : x < 2 ^ 32) : u64At us j = pack x y := by
   apply BitVec.eq_of_toNat_eq
   rw [toNat_u64AtU, hx, hy, pack, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The low half of `pack x y` (`x` modulo `2 ^ 32`). -/
 theorem pack_loU (x y : Nat) : (pack x y).extractLsb' 0 32 = BitVec.ofNat 32 x := by
   apply BitVec.eq_of_toNat_eq
   rw [pack, BitVec.extractLsb'_toNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
   simp only [Nat.shiftRight_eq_div_pow, Nat.pow_zero, Nat.div_one]
-  omega
+  lia
 
 /-- The high half of `pack x y` (`x < 2 ^ 32`). -/
 theorem pack_hiU {x y : Nat} (hx : x < 2 ^ 32) : (pack x y).extractLsb' 32 32 = BitVec.ofNat 32 y := by
   apply BitVec.eq_of_toNat_eq
   rw [pack, BitVec.extractLsb'_toNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
   simp only [Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 /-- `u64At` after a 32-bit store into another unit. -/
 theorem u64At_set_neU (us : List (BitVec 32)) {j k : Nat} (x : BitVec 32) (h0 : k ≠ j) (h1 : k ≠ j + 1) :
     u64At (us.set k x) j = u64At us j := by
   unfold u64At
-  rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), ← List.getD_eq_getElem?_getD,
-    List.getD_eq_getElem?_getD (l := us.set k x), List.getElem?_set_ne (by omega), ← List.getD_eq_getElem?_getD]
+  rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia), ← List.getD_eq_getElem?_getD,
+    List.getD_eq_getElem?_getD (l := us.set k x), List.getElem?_set_ne (by lia), ← List.getD_eq_getElem?_getD]
 
 /-- `hdrAt` as a number: unit `j`. -/
 theorem toNat_hdrAtU (us : List (BitVec 32)) (j : Nat) : (hdrAt us j).toNat = (us.getD j 0).toNat := by
@@ -568,7 +568,7 @@ theorem toNat_hdrAtU (us : List (BitVec 32)) (j : Nat) : (hdrAt us j).toNat = (u
 theorem hdrAt_set_neU (us : List (BitVec 32)) {j k : Nat} (x : BitVec 32) (h : k ≠ j) :
     hdrAt (us.set k x) j = hdrAt us j := by
   unfold hdrAt
-  rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), ← List.getD_eq_getElem?_getD]
+  rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia), ← List.getD_eq_getElem?_getD]
 
 theorem toNat_unit_lowU (us : List (BitVec 32)) (j n : Nat) :
     ((us.getD j 0#32).setWidth n).toNat = fld (hdrAt us j) 0 n := by

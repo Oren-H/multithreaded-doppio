@@ -32,7 +32,7 @@ theorem r_full {k : Nat} (hk : XInfixAt code k) (n : Nat) (hK : KnotMeets V K n)
     hacc, hG, hX, hX_pk⟩, hM, hbx, hbw, hla, hlb⟩ := hpre
   have ha32 : a < 2 ^ 32 := hla.lt32 hrep.1.wf
   have hb32 : b < 2 ^ 32 := hlb.lt32 hrep.1.wf
-  have hneed : x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have hneed : x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat := by lia
   simp only [InMemB, FrameB]
   xrun hk
   xcallK hK.whnfCore with (ConLecheX86.F2.Prove.F7.KArgs.next V x xi σ φ (⟨a, false, x.a.d⟩ : HFD)) (frame := F1)
@@ -159,7 +159,7 @@ theorem r_restart {k : Nat} (hk : XInfixAt code k) (n : Nat) (hK : KnotMeets V K
     ?tacc hM hG hX hφx hX_pk rfl rfl rfl
   case tmem =>
     intro mm hmm
-    refine frame_back V (bw := bw) (dw := dw) (t := t) (by omega) (by omega) ?_
+    refine frame_back V (bw := bw) (dw := dw) (t := t) (by lia) (by lia) ?_
     simp only [InMemB, FrameB, KnotWords, LimitCell, FuelCell, TowerCell] at hmm ⊢
     xsep hmm
   case trsp =>
@@ -168,7 +168,7 @@ theorem r_restart {k : Nat} (hk : XInfixAt code k) (n : Nat) (hK : KnotMeets V K
   case targs =>
     refine ⟨h14, h15, ⟨zx_cell hsw', zx32 hax hb32, h12, hla, hlb⟩, hrep, hφn, hφt, hlim, ?_⟩
     show x.lo.toNat + 0 ≤ (s.regs.rsp.toBitVec + 40#64).toNat
-    omega
+    lia
   case tacc =>
     exact ⟨hacc.of_geom hG, trivial, ConLecheX86.F2.Prove.F7.DefeqLazy.area_up hlo8 h48 harea hsw⟩
 
@@ -193,7 +193,7 @@ theorem r_stuck {k : Nat} (hk : XInfixAt code k) (n : Nat)
     ?tacc hM hG hX hφx hX_pk rfl rfl rfl
   case tmem =>
     intro mm hmm
-    refine frame_back V (bw := bw) (dw := dw) (t := t) (by omega) (by omega) ?_
+    refine frame_back V (bw := bw) (dw := dw) (t := t) (by lia) (by lia) ?_
     simp only [InMemB, FrameB, KnotWords, LimitCell, FuelCell, TowerCell] at hmm ⊢
     xsep hmm
   case trsp =>
@@ -202,7 +202,7 @@ theorem r_stuck {k : Nat} (hk : XInfixAt code k) (n : Nat)
   case targs =>
     refine ⟨h14, h15, ⟨zx32 hbx ha32, zx_cell hbw, h12, hla, hlb⟩, hrep, hφn, hφt, hlim, ?_⟩
     show x.lo.toNat + 0 ≤ (s.regs.rsp.toBitVec + 40#64).toNat
-    omega
+    lia
   case tacc =>
     exact ⟨hacc.of_geom hG, trivial, ConLecheX86.F2.Prove.F7.DefeqLazy.area_up hlo8 h48 harea hsw⟩
 

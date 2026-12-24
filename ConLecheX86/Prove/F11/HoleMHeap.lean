@@ -38,7 +38,7 @@ theorem cov32 (v : BitVec 32) (A : BitVec 64) (h : Heap) (hh : (A ↦₃₂ᵣ v
   obtain ⟨h0, h', hd0, rfl, p0, hh'⟩ := hh
   obtain ⟨h1, h'', hd1, rfl, p1, hh''⟩ := hh'
   obtain ⟨h2, h3, hd2, rfl, p2, p3⟩ := hh''
-  rcases (by omega : o = 0 ∨ o = 1 ∨ o = 2 ∨ o = 3) with rfl | rfl | rfl | rfl
+  rcases (by lia : o = 0 ∨ o = 1 ∨ o = 2 ∨ o = 3) with rfl | rfl | rfl | rfl
   · exact union_ro hd0 (Or.inl (cov8 p0))
   · exact union_ro hd0 (Or.inr (union_ro hd1 (Or.inl (cov8 p1))))
   · exact union_ro hd0 (Or.inr (union_ro hd1 (Or.inr (union_ro hd2 (Or.inl (cov8 p2))))))
@@ -51,11 +51,11 @@ theorem words32RO_cov : ∀ (vs : List (BitVec 32)) (A : BitVec 64) (h : Heap), 
     obtain ⟨h1, h2, hd, rfl, hp, hq⟩ := hh
     rcases Nat.lt_or_ge o 4 with h4 | h4
     · exact union_ro hd (Or.inl (cov32 v A h1 hp o h4))
-    · obtain ⟨b, hb⟩ := words32RO_cov vs (A + 4#64) h2 hq (o - 4) (by simp at ho; omega)
+    · obtain ⟨b, hb⟩ := words32RO_cov vs (A + 4#64) h2 hq (o - 4) (by simp at ho; lia)
       rw [show A + 4#64 + BitVec.ofNat 64 (o - 4) = A + BitVec.ofNat 64 o by
         rw [BitVec.add_assoc]; congr 1
         change BitVec.ofNat 64 4 + BitVec.ofNat 64 (o - 4) = BitVec.ofNat 64 o
-        rw [BitVec.ofNat_add_ofNat]; congr 1; omega] at hb
+        rw [BitVec.ofNat_add_ofNat]; congr 1; lia] at hb
       exact union_ro hd (Or.inr ⟨b, hb⟩)
 
 theorem region_rw {B : BitVec 64} {n : Nat} {h : Heap} (hh : (memRegion B n).holds h) (j : Nat) (hj : j < n)
@@ -79,7 +79,7 @@ theorem ro32_small {A B : BitVec 64} {vs : List (BitVec 32)} {n : Nat} (hn : 16 
   have key : ∀ o j, o < 4 * vs.length → j < 16 → A + BitVec.ofNat 64 o = B + BitVec.ofNat 64 j → False := by
     intro o j ho hj he
     obtain ⟨b, hb⟩ := words32RO_cov vs A h1 hp o ho
-    obtain ⟨c, hc'⟩ := region_rw hq j (by omega) (by omega)
+    obtain ⟨c, hc'⟩ := region_rw hq j (by lia) (by lia)
     have := hd.1 (A + BitVec.ofNat 64 o)
     rw [hb, he, hc'] at this
     rcases this with h0 | h0 | ⟨b', -, h4⟩
@@ -89,15 +89,15 @@ theorem ro32_small {A B : BitVec 64} {vs : List (BitVec 32)} {n : Nat} (hn : 16 
   have hA := A.isLt
   have hB := B.isLt
   rcases Nat.lt_or_ge (B - A).toNat (4 * vs.length) with hlt | hge
-  · exact key (B - A).toNat 0 hlt (by omega) (by
+  · exact key (B - A).toNat 0 hlt (by lia) (by
       rw [BitVec.ofNat_toNat, BitVec.setWidth_eq, BitVec.add_comm, BitVec.sub_add_cancel, BitVec.add_zero])
   · have hd' : (B - A).toNat = (2 ^ 64 - A.toNat + B.toNat) % 2 ^ 64 := by
       rw [BitVec.toNat_sub]
-    refine key 0 (2 ^ 64 - (B - A).toNat) (by omega) (by omega) ?_
+    refine key 0 (2 ^ 64 - (B - A).toNat) (by lia) (by lia) ?_
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
     rw [hd']
-    omega
+    lia
 
 theorem ro32_small_sat {A B : BitVec 64} {vs : List (BitVec 32)} {n : Nat} (hn : 16 ≤ n) {m : Mem 64}
     (hm : m ⊨ (A ↦₃₂ᵣ* vs) ∗ memRegion B n) : 4 * vs.length + 15 < 2 ^ 64 := by
@@ -116,11 +116,11 @@ theorem holesRO_split : ∀ (i : Nat) (H : BitVec 64) (prog : List NestHole), i 
     rw [show H + BitVec.ofNat 64 0 = H from BitVec.add_zero H]
   | i + 1, H, hl :: hs, hi => by
     rw [List.take_succ_cons, List.getD_cons_succ, List.drop_succ_cons, HolesRO, HolesRO,
-      holesRO_split i (H + 32#64) hs (by simp at hi; omega), sepConj_assoc]
+      holesRO_split i (H + 32#64) hs (by simp at hi; lia), sepConj_assoc]
     have e : H + 32#64 + BitVec.ofNat 64 (32 * i) = H + BitVec.ofNat 64 (32 * (i + 1)) := by
       rw [BitVec.add_assoc]; congr 1
       change BitVec.ofNat 64 32 + BitVec.ofNat 64 (32 * i) = BitVec.ofNat 64 (32 * (i + 1))
-      rw [BitVec.ofNat_add_ofNat]; congr 1; omega
+      rw [BitVec.ofNat_add_ofNat]; congr 1; lia
     rw [e]
 
 /-! ## An owned u32 list is an owned region -/
@@ -139,8 +139,8 @@ theorem words32_region : ∀ (a : BitVec 64) (l : List (BitVec 32)), 4 * l.lengt
     have e : h = Heap.empty := hh
     rw [e]; simp only [Heap.empty, regionHeap, InRegion, Nat.not_lt_zero, ite_false]
   | a, v :: l, hl => by
-    rw [X86WP.Heap.pointsToWords32_cons, List.length_cons, show 4 * (l.length + 1) = 4 + 4 * l.length by omega,
-      memRegion_split a 4 (4 * l.length) (by simp at hl; omega)]
-    exact sepConj_mono (pointsTo32_region a v) (words32_region (a + 4#64) l (by simp at hl; omega))
+    rw [X86WP.Heap.pointsToWords32_cons, List.length_cons, show 4 * (l.length + 1) = 4 + 4 * l.length by lia,
+      memRegion_split a 4 (4 * l.length) (by simp at hl; lia)]
+    exact sepConj_mono (pointsTo32_region a v) (words32_region (a + 4#64) l (by simp at hl; lia))
 
 end ConLecheX86.Prove.F11.Rfv.HoleM

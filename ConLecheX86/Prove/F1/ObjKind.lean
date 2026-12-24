@@ -47,7 +47,7 @@ theorem spell_pack_l : ∀ k ∈ [1, 2, 3, 4, 5], ∀ j ∈ List.range (Desc.tab
   decide +kernel
 
 theorem mem15 {k : Nat} (h1 : 1 ≤ k) (h5 : k ≤ 5) : k ∈ [1, 2, 3, 4, 5] := by
-  simp only [List.mem_cons, List.not_mem_nil, or_false]; omega
+  simp only [List.mem_cons, List.not_mem_nil, or_false]; lia
 
 theorem spell_pack (k : Nat) (h1 : 1 ≤ k) (h5 : k ≤ 5) (j : Nat) (hj : j < (Desc.tabOf k).m) :
     PACK (spell k j).toList = rowPack (rowsW k) j ∧ (∀ c ∈ (spell k j).toList, IsLetter c) ∧
@@ -94,7 +94,7 @@ theorem tab_req (k : Nat) (h1 : 1 ≤ k) (h5 : k ≤ 5) : (Desc.tabOf k).req < 2
 /-! ### PACK is one to one on short letter strings -/
 
 theorem char_lt {c : Char} (h : IsLetter c) : c.toNat < 256 := by
-  unfold IsLetter at h; omega
+  unfold IsLetter at h; lia
 
 theorem packNat_inj : ∀ (n : Nat) (cs ds : List Char), cs.length = n → ds.length = n →
     (∀ c ∈ cs, c.toNat < 256) → (∀ d ∈ ds, d.toNat < 256) → packNat cs = packNat ds → cs = ds := by
@@ -115,8 +115,8 @@ theorem packNat_inj : ∀ (n : Nat) (cs ds : List Char), cs.length = n → ds.le
     have hc' : c.toNat < 256 := hc c (by simp)
     have hd' : d.toNat < 256 := hd d (by simp)
     rw [packNat_snoc, packNat_snoc] at hp
-    have e1 : c.toNat = d.toNat := by omega
-    have e2 : packNat cs' = packNat ds' := by omega
+    have e1 : c.toNat = d.toNat := by lia
+    have e2 : packNat cs' = packNat ds' := by lia
     have := ih cs' ds' h1 h2 (fun x hx => hc x (by simp [hx])) (fun x hx => hd x (by simp [hx])) e2
     rw [this, show c = d from Char.ext (UInt32.toNat_inj.mp e1)]
 
@@ -125,19 +125,19 @@ theorem pack_inj {cs ds : List Char} (hc : ∀ c ∈ cs, c.toNat < 256) (hd : �
   have pc := packNat_lt cs hc
   have pd := packNat_lt ds hd
   have e1 : (256 : Nat) ^ cs.length ≤ 2 ^ 120 := by
-    calc (256 : Nat) ^ cs.length ≤ 256 ^ 15 := Nat.pow_le_pow_right (by omega) hlc
+    calc (256 : Nat) ^ cs.length ≤ 256 ^ 15 := Nat.pow_le_pow_right (by lia) hlc
       _ = 2 ^ 120 := by decide
   have e2 : (256 : Nat) ^ ds.length ≤ 2 ^ 120 := by
-    calc (256 : Nat) ^ ds.length ≤ 256 ^ 15 := Nat.pow_le_pow_right (by omega) hld
+    calc (256 : Nat) ^ ds.length ≤ 256 ^ 15 := Nat.pow_le_pow_right (by lia) hld
       _ = 2 ^ 120 := by decide
   unfold PACK at h
   have hl : cs.length = ds.length := by
     have h1 : (cs.length * 2 ^ 120 + packNat cs) / 2 ^ 120 = cs.length := by
-      rw [Nat.mul_comm, Nat.mul_add_div (by decide), Nat.div_eq_of_lt (by omega)]; rfl
+      rw [Nat.mul_comm, Nat.mul_add_div (by decide), Nat.div_eq_of_lt (by lia)]; rfl
     have h2 : (ds.length * 2 ^ 120 + packNat ds) / 2 ^ 120 = ds.length := by
-      rw [Nat.mul_comm, Nat.mul_add_div (by decide), Nat.div_eq_of_lt (by omega)]; rfl
+      rw [Nat.mul_comm, Nat.mul_add_div (by decide), Nat.div_eq_of_lt (by lia)]; rfl
     rw [← h1, ← h2, h]
-  exact packNat_inj _ cs ds rfl hl.symm hc hd (by rw [hl] at h; omega)
+  exact packNat_inj _ cs ds rfl hl.symm hc hd (by rw [hl] at h; lia)
 
 theorem key_of_pack {k j : Nat} {cs : List Char} (hk1 : 1 ≤ k) (hk5 : k ≤ 5) (hj : j < (Desc.tabOf k).m)
     (hlet : ∀ c ∈ cs, IsLetter c) (hlen : cs.length ≤ 15) (hp : PACK cs = rowPack (rowsW k) j) :
@@ -276,10 +276,10 @@ theorem decodeList_of {β : Type} {d : Json → Except DecodeErr β} {g : β →
 theorem field_row {k : Nat} (h1 : 1 ≤ k) (h5 : k ≤ 5) {j : Nat} (hj : j < (Desc.tabOf k).m) :
     ∃ f, (kindOf k).fields (keyOf k j) = some f ∧ f.mask.toNat = 2 ^ j ∧
       ∀ v st, Shape (rowOf k j) v → (f.read v st).isSome := by
-  rcases (show k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 by omega) with rfl | rfl | rfl | rfl | rfl
+  rcases (show k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 by lia) with rfl | rfl | rfl | rfl | rfl
   ·
     have hj' : j < 16 := hj
-    obtain rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 ∨ j = 6 ∨ j = 7 ∨ j = 8 ∨ j = 9 ∨ j = 10 ∨ j = 11 ∨ j = 12 ∨ j = 13 ∨ j = 14 ∨ j = 15 := by omega
+    obtain rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 ∨ j = 6 ∨ j = 7 ∨ j = 8 ∨ j = 9 ∨ j = 10 ∨ j = 11 ∨ j = 12 ∨ j = 13 ∨ j = 14 ∨ j = 15 := by lia
     · rw [show keyOf 1 0 = .kAll by decide]
       refine ⟨_, rfl, by decide, fun v st hv => ?_⟩
       obtain ⟨xs, rfl⟩ := shape3 rfl hv
@@ -346,7 +346,7 @@ theorem field_row {k : Nat} (h1 : 1 ≤ k) (h5 : k ≤ 5) {j : Nat} (hj : j < (D
       simp only [Field.of, Json.bool?] <;> rfl
   ·
     have hj' : j < 8 := hj
-    obtain rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 ∨ j = 6 ∨ j = 7 := by omega
+    obtain rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 ∨ j = 6 ∨ j = 7 := by lia
     · rw [show keyOf 2 0 = .kCidx by decide]
       refine ⟨_, rfl, by decide, fun v st hv => ?_⟩
       obtain ⟨n, rfl⟩ := shape1 rfl hv
@@ -381,7 +381,7 @@ theorem field_row {k : Nat} (h1 : 1 ≤ k) (h5 : k ≤ 5) {j : Nat} (hj : j < (D
       simp only [Field.of, nat?_num] <;> rfl
   ·
     have hj' : j < 11 := hj
-    obtain rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 ∨ j = 6 ∨ j = 7 ∨ j = 8 ∨ j = 9 ∨ j = 10 := by omega
+    obtain rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 ∨ j = 6 ∨ j = 7 ∨ j = 8 ∨ j = 9 ∨ j = 10 := by lia
     · rw [show keyOf 3 0 = .kAll by decide]
       refine ⟨_, rfl, by decide, fun v st hv => ?_⟩
       obtain ⟨xs, rfl⟩ := shape3 rfl hv
@@ -429,7 +429,7 @@ theorem field_row {k : Nat} (h1 : 1 ≤ k) (h5 : k ≤ 5) {j : Nat} (hj : j < (D
       simp only [Field.of, nat?_num] <;> rfl
   ·
     have hj' : j < 3 := hj
-    obtain rfl | rfl | rfl : j = 0 ∨ j = 1 ∨ j = 2 := by omega
+    obtain rfl | rfl | rfl : j = 0 ∨ j = 1 ∨ j = 2 := by lia
     · rw [show keyOf 4 0 = .kCtor by decide]
       refine ⟨_, rfl, by decide, fun v st hv => ?_⟩
       obtain ⟨n, rfl⟩ := shape1 rfl hv
@@ -444,7 +444,7 @@ theorem field_row {k : Nat} (h1 : 1 ≤ k) (h5 : k ≤ 5) {j : Nat} (hj : j < (D
       simp only [Field.of, nat?_num] <;> rfl
   ·
     have hj' : j < 5 := hj
-    obtain rfl | rfl | rfl | rfl | rfl : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 := by omega
+    obtain rfl | rfl | rfl | rfl | rfl : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 := by lia
     · rw [show keyOf 5 0 = .kAll by decide]
       refine ⟨_, rfl, by decide, fun v st hv => ?_⟩
       obtain ⟨xs, rfl⟩ := shape3 rfl hv
@@ -644,8 +644,8 @@ theorem Tr.trans {k o : Nat} {c c' c'' : Cells} (h1 : Tr k o c c') (h2 : Tr k o 
 theorem getD_keep {A A' : Area} {X : Nat → Prop} (hok : A.n ≤ A.W.length) (h : A.Keep A' X) {j : Nat}
     (hj : j < A.n) (hx : ¬ X j) (d : BitVec 64) : A'.W.getD j d = A.W.getD j d := by
   have e := h.2.2.2 j hj hx
-  have h1 : j < A'.W.length := by rw [h.2.1]; omega
-  have h2 : j < A.W.length := by omega
+  have h1 : j < A'.W.length := by rw [h.2.1]; lia
+  have h2 : j < A.W.length := by lia
   simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h1, List.getElem?_eq_getElem h2,
     Option.getD_some] at e ⊢
   exact e
@@ -663,7 +663,7 @@ theorem blockAt4_grows {LA LA' IA IA' RA RA' : Area} {o : Nat} {r : ObjRec} (h :
 theorem mul_add_lt {b i j n : Nat} (hj : j < b) (hi : i < n) : b * i + j < b * n := by
   have : b * (i + 1) ≤ b * n := Nat.mul_le_mul_left b hi
   rw [Nat.mul_succ] at this
-  omega
+  lia
 
 /-- **A value stands after a later write of the reader** that keeps the row's own words: LISTBUF and the other
 areas grown, the block's area changed only at the block's words. -/
@@ -688,9 +688,9 @@ theorem valAt_frame {k : Nat} {c c' : Cells} {ρ : Desc.Row} {o : Nat} {v : Json
     have e := hw 0 (by simp [width, h2]) 0#64
     simp only [Nat.add_zero] at e
     exact ⟨b, hb, by simp only [wn, e]; exact hw0⟩
-  have hwd : width ρ = 2 := by simp only [width]; split <;> omega
-  have w0 := hw 0 (by omega)
-  have w1 := hw 1 (by omega)
+  have hwd : width ρ = 2 := by simp only [width]; split <;> lia
+  have w0 := hw 0 (by lia)
+  have w1 := hw 1 (by lia)
   simp only [Nat.add_zero] at w0
   by_cases h3 : ρ.vk = 3
   · simp only [h1, h2, h3, ↓reduceIte] at hv ⊢
@@ -698,7 +698,7 @@ theorem valAt_frame {k : Nat} {c c' : Cells} {ρ : Desc.Row} {o : Nat} {v : Json
     refine ⟨xs, hx, ?_, natListBelow_own hgL w0 w1 hb⟩
     rw [w0, w1]
     exact listAt_grows hok.1 hgL hl (by obtain ⟨lo, h⟩ := hb; exact ⟨lo, h⟩)
-  have h4 : ρ.vk = 4 := by omega
+  have h4 : ρ.vk = 4 := by lia
   simp only [h1, h2, h3, ↓reduceIte] at hv ⊢
   obtain ⟨vs, os, ot, hx, hm, hin, hcnt, habove, hblk⟩ := hv
   have hcnt' : (((areaOf k c).W.getD (o + ρ.off + 1) 0#64)).toNat = os.length := hcnt
@@ -716,11 +716,11 @@ theorem valAt_frame {k : Nat} {c c' : Cells} {ρ : Desc.Row} {o : Nat} {v : Json
       rw [hs4] at hb ⊢
       have := hin.2
       rw [hcnt'] at this
-      exact blockAt4_grows hb hok.2.2.1 hgR (by have := mul_add_lt (b := 4) (j := 3) (by omega) hi; omega)
+      exact blockAt4_grows hb hok.2.2.1 hgR (by have := mul_add_lt (b := 4) (j := 3) (by lia) hi; lia)
   · have hk4 : ¬ (5 = 4) := by decide
     simp only [hk4, ↓reduceIte] at hI hR
     have hgR : c.RA.Grows c'.RA := hR
-    have hsA : ∀ c : Cells, areaOf ρ.sub c = c.IA := fun c => by simp [areaOf]; omega
+    have hsA : ∀ c : Cells, areaOf ρ.sub c = c.IA := fun c => by simp [areaOf]; lia
     have h5A : ∀ c : Cells, areaOf 5 c = c.IA := fun c => by simp [areaOf]
     rw [hsA] at hin ⊢
     rw [h5A] at hin hcnt hcnt' w0 w1 ⊢
@@ -732,13 +732,13 @@ theorem valAt_frame {k : Nat} {c c' : Cells} {ρ : Desc.Row} {o : Nat} {v : Json
       have hb := hblk i hi
       have hin2 := hin.2
       rw [hcnt'] at hin2
-      refine blockAt_own (by omega) hb hok.1 hgL hok.2.2.1 hgR (fun h => absurd h (by omega)) ?_
+      refine blockAt_own (by lia) hb hok.1 hgL hok.2.2.1 hgR (fun h => absurd h (by lia)) ?_
       intro j hj d
       have hlt : blockWords ρ.sub * i + j < blockWords ρ.sub * os.length := mul_add_lt hj hi
-      refine getD_keep hok.2.1.1 hI (by omega) ?_ d
-      have := habove (by omega)
+      refine getD_keep hok.2.1.1 hI (by lia) ?_ d
+      have := habove (by lia)
       simp only [Span]
-      omega
+      lia
 
 /-- **The members stand after a later write of the reader** that keeps every seen row's words. -/
 theorem members_frame {k : Nat} (h1 : 1 ≤ k) (h5 : k ≤ 5) {c c' : Cells} {o seen : Nat}

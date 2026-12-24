@@ -14,7 +14,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7
 open_if_ns ConLecheX86.F2.Prove.F7
 
 /-- The node alone is its key. -/
-theorem key_node (r : Nat) : rkKey r 0 = r := by unfold ConLecheX86.Link.Head.rkKey; omega
+theorem key_node (r : Nat) : rkKey r 0 = r := by unfold ConLecheX86.Link.Head.rkKey; lia
 
 /-! ## The questions -/
 
@@ -93,11 +93,11 @@ end Questions
 
 /-- `movl %eax, %eax`. -/
 theorem val_b (v : BitVec 64) : (BitVec.setWidth 64 (BitVec.setWidth 32 v)).toNat = v.toNat % 2 ^ 32 := by
-  rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth]; omega
+  rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth]; lia
 
 /-- `shrq $32`, `movzwl %cx, %ecx`. -/
 theorem val_nf (v : BitVec 64) : (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 16 (v >>> 32)))).toNat = v.toNat / 2 ^ 32 % 2 ^ 16 := by
-  rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]; omega
+  rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]; lia
 
 /-- `shrq $48`. -/
 theorem val_na (v : BitVec 64) : (v >>> 48).toNat = v.toNat / 2 ^ 48 := by

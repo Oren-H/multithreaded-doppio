@@ -93,7 +93,7 @@ theorem countP_bind (r : IdRen) {i : Nat} (hn : r.get i = none) : ∀ cap, i < c
     by_cases hc : c = i
     · subst hc
       rw [hlow c (Nat.le_refl _), hi, hn]; simp
-    · rw [ih (by omega), hk c hc]; omega
+    · rw [ih (by lia), hk c hc]; lia
 
 /-- **THE BINDING**: an unbound id below the capacity is bound to the handle `v`, not 0. The model binds it to the next place; the counter goes up when the id was the counter,
 else the mark is set. -/
@@ -104,11 +104,11 @@ theorem KindOK.bind (h : KindOK a r cells n cap g) (hcap : cap ≤ 2 ^ 32) (hi :
   have hlt := h.size_lt hi h0
   have hget : ∀ k, (r.bind i).get k = if k = i then some r.next else r.get k := fun _ => rfl
   refine ⟨ConLecheX86.Link.Renum.free_iff.mpr ⟨hn, ?_⟩, ?_, ?_⟩
-  · rw [h.next]; unfold unbound; omega
-  · unfold nextId; rw [h.next, ite_eq_left ⟨rfl, by omega⟩]
+  · rw [h.next]; unfold unbound; lia
+  · unfold nextId; rw [h.next, ite_eq_left ⟨rfl, by lia⟩]
   refine ⟨by rw [List.length_set]; exact h.len, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · split
-    · omega
+    · lia
     · exact h.le
   · show r.next + 1 = _
     rw [Array.size_push, h.next]
@@ -138,7 +138,7 @@ theorem KindOK.bind (h : KindOK a r cells n cap g) (hcap : cap ≤ 2 ^ 32) (hi :
     rw [Array.size_push] at hj
     by_cases hja : j < a.size
     · rw [Array.getElem_push_lt hja]; exact h.live j hja
-    · have : j = a.size := by omega
+    · have : j = a.size := by lia
       subst this
       rw [Array.getElem_push_eq]
       exact fun e => hv (BitVec.eq_of_toNat_eq e)
@@ -148,7 +148,7 @@ theorem KindOK.bind (h : KindOK a r cells n cap g) (hcap : cap ≤ 2 ^ 32) (hi :
     · rw [ite_eq_left hki]; rfl
     · rw [ite_eq_right hki]
       split at hk
-      · exact h.below k (by omega)
+      · exact h.below k (by lia)
       · exact h.below k hk
   · intro hg
     rw [Bool.or_eq_false_iff] at hg
@@ -201,7 +201,7 @@ structure GapOK (p : PState) (m : RenMap) (img : StoreImg2) (ids : IdImg) (g : B
 /-- With the mark 0 a map is an array without gaps. -/
 theorem KindOK.mapOK {M : MapImg} (h : KindOK a r M.cells n cap false) : MapOK a M n cap := by
   obtain ⟨hr, hn⟩ := h.dense rfl
-  refine ⟨hn, h.len, h.le, fun k hk => ?_, fun k hk => h.free k (by rw [hr]; exact ite_eq_right (by omega))⟩
+  refine ⟨hn, h.len, h.le, fun k hk => ?_, fun k hk => h.free k (by rw [hr]; exact ite_eq_right (by lia))⟩
   obtain ⟨-, hj, hc⟩ := h.bound k k (by rw [hr]; exact ite_eq_left hk)
   exact hc
 
@@ -221,7 +221,7 @@ theorem KindOK.of_mapOK {M : MapImg} (h : MapOK a M n cap) (hl : ∀ j (h : j < 
       rw [List.countP_eq_zero]
       intro i hi
       obtain ⟨k, -, rfl⟩ := List.mem_map.mp hi
-      rw [hget, ite_eq_right (by omega)]; exact Bool.false_ne_true
+      rw [hget, ite_eq_right (by lia)]; exact Bool.false_ne_true
     rw [h1, h2]; exact (Nat.add_zero _).symm
   · intro i j hij
     rw [hget] at hij
@@ -234,9 +234,9 @@ theorem KindOK.of_mapOK {M : MapImg} (h : MapOK a M n cap) (hl : ∀ j (h : j < 
     refine h.zero i ?_
     rcases Nat.lt_or_ge i a.size with h1 | h1
     · rw [ite_eq_left h1] at hi; cases hi
-    · omega
+    · lia
   · intro i hi
-    rw [hget, ite_eq_left (by omega)]; rfl
+    rw [hget, ite_eq_left (by lia)]; rfl
 
 /-- The renumbering of a parse state whose ids came without a gap. -/
 abbrev denseOf (p : PState) : RenMap := .dense p.names.size p.levels.size p.exprs.size
@@ -316,7 +316,7 @@ theorem GapOK.cap {p : PState} {m : RenMap} {img : StoreImg2} {ids : IdImg} {g :
 theorem GapOK.off {p : PState} {m : RenMap} {img : StoreImg2} {ids : IdImg} {g : Bool} (h : GapOK p m img ids g) : GapOK p m img (offIds ids) g := by
   have hR := h.room
   have e : ∀ {A : Array Handle} {r : IdRen} {c : List (BitVec 32)} {n : Nat}, KindOK A r c n ids.cap g → c.length = ids.cap + ids.xl → KindOK A r c n (ids.cap + ids.xl) g := fun hK hl => by
-    have := hK.widen ids.xl 0 (by omega); rwa [List.replicate_zero, List.append_nil] at this
+    have := hK.widen ids.xl 0 (by lia); rwa [List.replicate_zero, List.append_nil] at this
   have hc : ∀ i, (ids.lv.cells ++ List.replicate ids.xl 0#32).getD i 0#32 = ids.lv.cells.getD i 0#32 := getD_zeros _ _
   refine ⟨h.st, e h.nm hR.nm, h.lv.widen ids.xl ids.xl (by rw [hR.lv]; exact Nat.le_refl _), e h.ex hR.ex, hR.off, h.nmDec, h.lvDec, h.exDec, ⟨h.masks.tab, Nat.zero_le _, rfl, h.masks.llen, fun i hi => absurd hi (Nat.not_lt_zero _), fun i hi hne => ?_⟩⟩
   show Covers _ _ (NamesOf p.st ((ids.lv.cells ++ List.replicate ids.xl 0#32).getD i 0#32).toNat)

@@ -160,19 +160,19 @@ private theorem three_le_wordsE (n : ConLecheX86.Model.NodeE) : 3 ≤ (ConLecheX
   cases n <;> first
     | exact Nat.le_refl 3
     | exact Nat.le_succ 3
-    | (show 3 ≤ ite _ _ _; split <;> omega)
+    | (show 3 ≤ ite _ _ _; split <;> lia)
 
 private theorem three_le_units (v : ConLecheX86.Model.Node) : 3 ≤ v.units := by
   unfold ConLecheX86.Model.Node.units; split
   · exact Nat.le_refl 3
-  · have := ConLecheX86.Prove.Store.two_le_words v; omega
+  · have := ConLecheX86.Prove.Store.two_le_words v; lia
 
 private theorem six_le_unitsE {n : ConLecheX86.Model.NodeE} (hs : (ConLecheX86.Model.Node.e n).small = false) :
     6 ≤ (ConLecheX86.Model.Node.e n).units := by
   unfold ConLecheX86.Model.Node.units; rw [hs]
   have := three_le_wordsE n
   show 6 ≤ 2 * _
-  omega
+  lia
 
 /-- A live node of a `WF2` store spans units `[h, h + units)` below the top. -/
 private theorem span2 {st : ConLecheX86.Model.Store} (hwf : st.WF2) {g : Nat}
@@ -225,7 +225,7 @@ private theorem keptOKW_nodes {L2 : Lim2} {fe fe' : ConLecheX86.Model.EnvV}
     have hsmall : (ConLecheX86.Model.Node.e n).small = false := by
       unfold ConLecheX86.Model.Store.smallAt at hsg; rw [hv] at hsg; exact hsg
     have h2 := six_le_unitsE hsmall
-    exact ⟨hag _ (by omega), hag _ (by omega)⟩
+    exact ⟨hag _ (by lia), hag _ (by lia)⟩
   have hw67C : ∀ g, ConLecheX86.Prove.View.IsConstN s.store g →
       img'.us.getD (g + 6) 0#32 = img.us.getD (g + 6) 0#32 ∧
         img'.us.getD (g + 7) 0#32 = img.us.getD (g + 7) 0#32 := by
@@ -233,21 +233,21 @@ private theorem keptOKW_nodes {L2 : Lim2} {fe fe' : ConLecheX86.Model.EnvV}
     obtain ⟨n, us, hv⟩ := hg
     have h1 := span2 hwf2 hv
     have h2 : (ConLecheX86.Model.Node.e (.const n us)).units = 8 := rfl
-    exact ⟨hag _ (by omega), hag _ (by omega)⟩
+    exact ⟨hag _ (by lia), hag _ (by lia)⟩
   have hw4L : ∀ g, ConLecheX86.Prove.View.IsLevelN s.store g →
       img'.us.getD (g + 4) 0#32 = img.us.getD (g + 4) 0#32 := by
     intro g hg
     obtain ⟨l, hv⟩ := hg
     have h1 := span2 hwf2 hv
     have h2 : (ConLecheX86.Model.Node.l l).units = 6 := by cases l <;> rfl
-    exact hag _ (by omega)
+    exact hag _ (by lia)
   have hsm' : ∀ g, st'.smallAt g = false → s.store.smallAt g = false := fun g hg => by rw [← hsm g]; exact hg
   refine ⟨⟨⟨?_, ?_, ConLecheX86.F2.Prove.Kept.pl_congr h.krel.t12.pl rfl fun v hv => ⟨(ConLecheX86.F2.Prove.Kept.isFv_congr (hn v)).trans hv,
         (hw45E v (ConLecheX86.F2.Prove.Kept.isE_of_isFv hv).1 (ConLecheX86.F2.Prove.Kept.isE_of_isFv hv).2).2⟩, sideView_nodes h.krel.t12.side1 hn, sideView_nodes h.krel.t12.side2 hn,
       ?_, ?_, h.krel.t12.lim1, h.krel.t12.lim2, ?_, ?_, h.krel.t12.t1ok, h.krel.t12.sh2⟩,
       h.krel.x.congr rfl rfl, h.krel.pair.congr rfl rfl rfl⟩, ⟨?_, ?_, ?_, ?_⟩,
     ⟨?_, ?_, h.t11.lnz⟩,
-    ⟨h.side.rlg, h.side.qlg, h.side.rshape, h.side.qshape, h.side.rule, h.side.leqv⟩,
+    ⟨h.side.rlg, h.side.qlg, h.side.rshape, h.side.qshape, h.side.rule, h.side.leqv, h.side.spare⟩,
     h.leqvVals, h.inst, h.walkLen, h.stamps,
     ⟨h.lrel.ok, h.lrel.lg, h.lrel.gen, h.lrel.gen_lt, h.lrel.gen_pos, h.lrel.sets, h.lrel.big⟩,
     (by rw [hov]; exact h.lbound), (by rw [hov]; exact h.hbound), h.lbvLen, h.lbvFit, lbvOK_entries h.lbvOK hwf hx, h.geom⟩
@@ -309,12 +309,12 @@ theorem wrOK_append {a : BitVec 64} {n m : Nat} (h1 : WrOK a n) (h2 : WrOK (a + 
   intro j hj
   by_cases hjn : j < n
   · exact h1 j hjn
-  · have h := h2 (j - n) (by omega)
+  · have h := h2 (j - n) (by lia)
     rw [BitVec.toNat_add, BitVec.toNat_ofNat] at h
     have e : ((a.toNat + n % 2 ^ 64) % 2 ^ 64 + (j - n)) % 2 ^ 64 = (a.toNat + j) % 2 ^ 64 := by
       rw [Nat.add_mod_mod, Nat.mod_add_mod]
       congr 1
-      omega
+      lia
     rw [e] at h
     exact h
 
@@ -341,11 +341,11 @@ theorem retopAAt (M : LMap) (L2 : Lim2) (rd : ConLecheX86.Model.Parse.LineReader
   have hlenA : (x.img.us ++ wt).length = M.arenaWords := by
     rw [List.length_append, hlen, hR.room]
     have := hR.limit
-    omega
+    lia
   have htwo := hwf2.top_two
   have hrt : σ.rs.store.top = σ.core.store.top := rfl
   refine ⟨⟨?_, ⟨?_, ?_, ?_, ?_, ?_⟩, ?_, rfl, hso.tapp.congr hn, hso.tlam.congr hn, hso.tpi.congr hn,
-    ConLecheX86.Prove.Store.BehindOK.raise hwf2 hso.behind hn (by rw [List.length_append]; omega) hag (fun _ => ?_),
+    ConLecheX86.Prove.Store.BehindOK.raise hwf2 hso.behind hn (by rw [List.length_append]; lia) hag (fun _ => ?_),
     Nat.le_trans hso.floor (Nat.le_add_right _ _), hso.tie_same hn⟩,
     ?_, ?_⟩
   ·
@@ -355,11 +355,11 @@ theorem retopAAt (M : LMap) (L2 : Lim2) (rd : ConLecheX86.Model.Parse.LineReader
     exact hlenA
   ·
     show (x.img.us ++ wt).getD 0 0 = 0
-    rw [hag 0 (by omega)]
+    rw [hag 0 (by lia)]
     exact hso.arena.unit0
   ·
     show (x.img.us ++ wt).getD 1 0 = 0
-    rw [hag 1 (by omega)]
+    rw [hag 1 (by lia)]
     exact hso.arena.unit1
   ·
     intro h ent hent
@@ -370,11 +370,11 @@ theorem retopAAt (M : LMap) (L2 : Lim2) (rd : ConLecheX86.Model.Parse.LineReader
       have hs := (hwf2.span h ent hent).2
       have h3 := three_le_units ent.node
       refine ⟨?_, ConLecheX86.Prove.Store.fieldsOK2_of_eq
-        (fun m hm => hag m (by delta ConLecheX86.Model.Handle at *; omega)) hf⟩
+        (fun m hm => hag m (by delta ConLecheX86.Model.Handle at *; lia)) hf⟩
       rw [retopSt_store, ConLecheX86.Link.restrict_resBit, hK, Bool.true_and]
       have e : ConLecheX86.Prove.Store.hdrAt (x.img.us ++ wt) h = ConLecheX86.Prove.Store.hdrAt x.img.us h := by
         unfold ConLecheX86.Prove.Store.hdrAt
-        rw [hag h (by delta ConLecheX86.Model.Handle at *; omega)]
+        rw [hag h (by delta ConLecheX86.Model.Handle at *; lia)]
       show ConLecheX86.Prove.Store.HdrOK (ConLecheX86.Prove.Store.hdrAt (x.img.us ++ wt) h) ent.node ent.hdr _
       rw [e]
       exact hh
@@ -399,7 +399,7 @@ theorem retopAAt (M : LMap) (L2 : Lim2) (rd : ConLecheX86.Model.Parse.LineReader
     refine ⟨hz, ?_, fun _ _ => ?_⟩
     · rw [hlenA]
       show σ.core.store.top + 3 ≤ M.arenaWords
-      omega
+      lia
     · have hz1 := hR.zunit1
       rw [hso.top] at hz1
       show ((x.img.us ++ wt).getD (σ.core.store.top + 1) 0).toNat % 256 = 0
@@ -421,10 +421,10 @@ theorem retopAAt (M : LMap) (L2 : Lim2) (rd : ConLecheX86.Model.Parse.LineReader
     · show WrOK (B + BitVec.ofNat 64 (4 * x.img.fl)) (4 * ((x.img.us ++ wt).length - x.img.fl))
       have hwt := hW.1.2.2.2.2.2
       rw [hlen] at hfw
-      rw [hlenA, show 4 * (M.arenaWords - x.img.fl) = 4 * (M.arenaLimit - x.img.fl) + 4 * (M.arenaWords - M.arenaLimit) by have := hR.limit; omega]
+      rw [hlenA, show 4 * (M.arenaWords - x.img.fl) = 4 * (M.arenaLimit - x.img.fl) + 4 * (M.arenaWords - M.arenaLimit) by have := hR.limit; lia]
       refine wrOK_append hfw ?_
       rw [hW.2, BitVec.add_assoc, BitVec.add_assoc, ← BitVec.ofNat_add, ← BitVec.ofNat_add,
-        show M.arena + (4 * x.img.fl + 4 * (M.arenaLimit - x.img.fl)) = M.arena + 4 * M.arenaLimit by omega]
+        show M.arena + (4 * x.img.fl + 4 * (M.arenaLimit - x.img.fl)) = M.arena + 4 * M.arenaLimit by lia]
       exact hwt
 
 theorem retopBAt (M : LMap) (L2 : Lim2) (rd : ConLecheX86.Model.Parse.LineReader)

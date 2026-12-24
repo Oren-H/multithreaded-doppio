@@ -54,17 +54,17 @@ structure Go (m : MqAsk) (w : HmWords) : Prop where
 theorem two_in {u v : BitVec 64} {p x : Nat} (hu : u.toNat = p) (hp : p < 2 ^ 32) (hv : v.toNat = x) (hx : x < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (u <<< 32 ||| v))).toNat = x ∧ ((u <<< 32 ||| v) >>> 32).toNat = p := by
   have h1 : (u <<< 32 ||| v).toNat = p * 2 ^ 32 + x := by
-    rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, hu, hv, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (by omega), Nat.mul_comm, ← Nat.two_pow_add_eq_or_of_lt hx]
+    rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, hu, hv, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (by lia), Nat.mul_comm, ← Nat.two_pow_add_eq_or_of_lt hx]
   constructor
-  · rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, h1]; omega
-  · rw [BitVec.toNat_ushiftRight, h1, Nat.shiftRight_eq_div_pow]; omega
+  · rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, h1]; lia
+  · rw [BitVec.toNat_ushiftRight, h1, Nat.shiftRight_eq_div_pow]; lia
 
 /-- The two new sides in one word. -/
 theorem two_pack {u v : BitVec 64} {p x : Nat} (hu : u.toNat = p) (hp : p < 2 ^ 32) (hv : v.toNat = x) (hx : x < 2 ^ 32) : u <<< 32 ||| v = pack x p := by
   apply BitVec.eq_of_toNat_eq
-  rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, hu, hv, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (by omega), Nat.mul_comm, ← Nat.two_pow_add_eq_or_of_lt hx]
+  rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, hu, hv, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (by lia), Nat.mul_comm, ← Nat.two_pow_add_eq_or_of_lt hx]
   unfold pack
-  rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; omega
+  rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]; lia
 
 /-- The place `x` out of a side, and `x'` in. -/
 theorem put_run {p : Nat} {x x' e r v : Handle} {σ σ1 σ2 : RState} (h1 : clF2 p [x] e σ = .ok (r, σ1)) (h2 : Red.inst1F2 r x' 0 σ1 = .ok (v, σ2)) : mqPutHF2 p x x' e σ = .ok (v, σ2) := by
@@ -89,17 +89,17 @@ theorem sides {nc ni : Nat} (hcl : (ctxCloseC (KView.withEnv W) nc).Meets 0 (Kra
   have hwf := hrep.1.wf
   have hrl := t.regs.rsp.toBitVec.isLt
   have hneed' : y.lo.toNat + nm ≤ t.regs.rsp.toBitVec.toNat := hneed
-  have hspn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 24 := by rw [hsp]; bv_omega
-  have hal' : (t.regs.rsp.toBitVec - 24#64).toNat % 16 = 0 := by rw [← hsp, hspn]; omega
+  have hspn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 24 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have hal' : (t.regs.rsp.toBitVec - 24#64).toNat % 16 = 0 := by rw [← hsp, hspn]; lia
   have harea' : StackArea y.lo (t.regs.rsp.toBitVec - 24#64 - 8#64) := by
-    have h1 := StackArea.below (r := t.regs.rsp.toBitVec) (n := 32) harea (by omega)
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 32 = t.regs.rsp.toBitVec - 24#64 - 8#64 by bv_omega] at h1
+    have h1 := StackArea.below (r := t.regs.rsp.toBitVec) (n := 32) harea (by lia)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 32 = t.regs.rsp.toBitVec - 24#64 - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h1
   have hB : RdOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := by rw [hBs]; exact hacc.1.2.1
   have hT := hc.tab hrep.2.2.2.2
   have hplace := hc.places hrep.2.2.2.2 m.p m.x hG.at_x hG.x0
   have hple : m.p < 2 ^ 32 := by
     have h1 := (List.getElem?_eq_some_iff.mp hG.at_x).1
-    have := hT.le; omega
+    have := hT.le; lia
   obtain ⟨TX, hvX⟩ := hT.name m.p m.x hG.at_x hG.x0
   have hsX := (ConLecheX86.F2.Prove.F11.viewE_span hrep.1.wf2 hrep.1.arena hvX).2
   have hsX6 : s.regs.r8.toBitVec.toNat + 6 ≤ y.x.img.us.length := by rw [h8]; exact hsX
@@ -109,7 +109,7 @@ theorem sides {nc ni : Nat} (hcl : (ctxCloseC (KView.withEnv W) nc).Meets 0 (Kra
   have hx32 : m.x' < 2 ^ 32 := hG.live.lt32 hwf
   obtain ⟨r12, hr12⟩ : ∃ r12, BitVec.setWidth 64 (y.x.img.us.getD (s.regs.r8.toBitVec.toNat + 5) 0#32) <<< 32 ||| s.regs.rsi.toBitVec = r12 := ⟨_, rfl⟩
   have h12 := two_in (p := m.p) (x := m.x') (u := BitVec.setWidth 64 (y.x.img.us.getD (s.regs.r8.toBitVec.toNat + 5) 0#32)) (v := s.regs.rsi.toBitVec)
-    (by rw [BitVec.toNat_setWidth, h8, hplace]; omega) hple hsi hx32
+    (by rw [BitVec.toNat_setWidth, h8, hplace]; lia) hple hsi hx32
   rw [hr12] at h12
   obtain ⟨h12x, h12p⟩ := h12
   obtain ⟨w, hw⟩ : ∃ w, mqw y.σ.hm.w p g c = w := ⟨_, rfl⟩
@@ -133,7 +133,7 @@ theorem sides {nc ni : Nat} (hcl : (ctxCloseC (KView.withEnv W) nc).Meets 0 (Kra
       have h1 := (List.getElem?_eq_some_iff.mp h).1
       have h2 : i = 0 := Nat.lt_one_iff.1 h1
       have h3 := (List.getElem?_eq_some_iff.mp hG.at_x).1
-      have := hT.le; omega, hnest0.low⟩
+      have := hT.le; lia, hnest0.low⟩
   simp only [TryM]
   unfold cellsM
   rw [← hBs]
@@ -158,7 +158,7 @@ theorem sides {nc ni : Nat} (hcl : (ctxCloseC (KView.withEnv W) nc).Meets 0 (Kra
   case hn => exact Nat.le_trans (Nat.le_refl _) hφt
   case htop => exact Nat.le_trans (Nat.le_refl _) hφt
   case hlo => exact hslack
-  case hneed => show y.lo.toNat + nc + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show y.lo.toNat + nc + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hacc.of_geom hgeo0
   case hxacc => trivial
   case harea => rw [hsp]; exact harea'
@@ -188,7 +188,7 @@ theorem sides {nc ni : Nat} (hcl : (ctxCloseC (KView.withEnv W) nc).Meets 0 (Kra
   case hn => exact Nat.le_trans hφ1 hφt
   case htop => exact Nat.le_trans hφ1 hφt
   case hlo => exact hslack
-  case hneed => show y.lo.toNat + ni + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show y.lo.toNat + ni + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hacc.of_geom (hgeo0.trans hgeo1)
   case hxacc => trivial
   case harea => rw [hsp]; exact harea'
@@ -223,7 +223,7 @@ theorem sides {nc ni : Nat} (hcl : (ctxCloseC (KView.withEnv W) nc).Meets 0 (Kra
   case hn => exact Nat.le_trans (Nat.le_trans hφ2 hφ1) hφt
   case htop => exact Nat.le_trans (Nat.le_trans hφ2 hφ1) hφt
   case hlo => exact hslack
-  case hneed => show y.lo.toNat + nc + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show y.lo.toNat + nc + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hacc.of_geom ((hgeo0.trans hgeo1).trans hgeo2)
   case hxacc => trivial
   case harea => rw [hsp]; exact harea'
@@ -253,7 +253,7 @@ theorem sides {nc ni : Nat} (hcl : (ctxCloseC (KView.withEnv W) nc).Meets 0 (Kra
   case hn => exact Nat.le_trans (Nat.le_trans hφ3 (Nat.le_trans hφ2 hφ1)) hφt
   case htop => exact Nat.le_trans (Nat.le_trans hφ3 (Nat.le_trans hφ2 hφ1)) hφt
   case hlo => exact hslack
-  case hneed => show y.lo.toNat + ni + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show y.lo.toNat + ni + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hacc.of_geom (((hgeo0.trans hgeo1).trans hgeo2).trans hgeo3)
   case hxacc => trivial
   case harea => rw [hsp]; exact harea'

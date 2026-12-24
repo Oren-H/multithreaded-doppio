@@ -18,14 +18,14 @@ open_if_ns ConLecheX86.Prove
 variable [XHost] (W : KView)
 
 /-- The block `unfold_def`'s blocks inside the text of `unfold_def.s` (`code_eq_text`; `codeUD` is the leftmost part). -/
-theorem codeUD_infix {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.unfold_def k) :
+theorem codeUD_infix {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.unfold_def k) :
     XInfixAt ConLecheX86.F2.Prove.F7.UnfoldCode.codeUD k := by
   rw [ConLecheX86.F2.Prove.F7.UnfoldCode.code_eq_text] at hk
   exact X86WP.infix_append_left (X86WP.infix_append_left hk)
 
 /-- The regions of the four cuts are the whole run of the function: every entry the System V convention
 admits reaches an outcome of `udC`. -/
-theorem meets_code {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.unfold_def k) (nd nu : Nat) (hnd : nd ≤ 65536)
+theorem meets_code {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.unfold_def k) (nd nu : Nat) (hnd : nd ≤ 65536)
     (hnu : 128 ≤ nu)
     (hEF : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
     (hCV : (ConLecheX86.F2.Prove.F5c.constValAtK (ConLecheX86.F2.Prove.F7.KView.withEnv W)).Meets 0
@@ -35,7 +35,7 @@ theorem meets_code {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.unfold
     (hW : ConLecheX86.Hand.Prove.F7.CvHit.CvT9 W) :
     (ConLecheX86.F2.Prove.F7.Whnf.udC (ConLecheX86.F2.Prove.F7.KView.withEnv W) nu).Meets 0 (Kraken.Labels.label! "unfold_def") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   have hk' := codeUD_eq79 ▸ codeUD_infix hk
   exact (cuts5 W nu x R ra t).runs_label

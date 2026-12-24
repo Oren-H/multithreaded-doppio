@@ -45,10 +45,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt goCode k) (x : NArgs) (R : SepProp) (ra
   have hcap := hwf.cap_le
   have hB : RdOK s.regs.r15.toBitVec (4 * x.r.us.length) := by rw [hr]; exact hwB
   have hS : RdOK s.regs.r14.toBitVec 4096 := by rw [hr]; exact hrS
-  have hcap32 : x.r.us.length ≤ 2 ^ 32 := by omega
+  have hcap32 : x.r.us.length ≤ 2 ^ 32 := by lia
   have hdi' : s.regs.rdi.toBitVec.toNat = x.r.h := by rw [hr]; exact hdi
   try simp only [Handle] at hdi hdi' hr1 hr2
-  have hix : s.regs.rdi.toBitVec.toNat < x.r.us.length := by omega
+  have hix : s.regs.rdi.toBitVec.toNat < x.r.us.length := by lia
   have hst : s.regs.rsp.toBitVec.ult x.r.lim = false → Stat x t := fun hg => hstat (by rw [hr] at hg; simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hg; exact hg)
   show wpS _ _ _ _ (Satisfies (OMem x R ra t x.st0))
   unfold OMem NCells rwCells RCells
@@ -133,11 +133,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt goCode k) (x : NArgs) (R : SepProp) (ra
     have hroom := hst.room
     have hrw : crGo { x.r.st with res := {} } x.r.V x.r.lN x.r.lS {} x.r.h x.r.vis = seqW (Kid x.r ty x.r.vis) fun vis => some (true, vis.insert x.r.h) := crGo_fvar (st := { x.r.st with res := {} }) hst.new hv hty
     have hu6 : 6 ≤ (Node.e (.fvar i ty)).units := by simp [Node.units, Node.small, Node.words]
-    have hW8 : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := by rw [hr]; exact hst.wrS 8 (by omega)
-    rw [area8 (by rw [hr]; omega)]
+    have hW8 : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := by rw [hr]; exact hst.wrS 8 (by lia)
+    rw [area8 (by rw [hr]; lia)]
     xrun hk
     xcut (.one ty)
-    · refine ⟨hs.push rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ hdf, hst, by rw [hr], hty, hdt, by simp only [Handle]; omega, (u64At_pack hfld hi (by simp only [Handle] at hty; omega)).2, ?_, ?_, ?_⟩
+    · refine ⟨hs.push rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ hdf, hst, by rw [hr], hty, hdt, by simp only [Handle]; lia, (u64At_pack hfld hi (by simp only [Handle] at hty; lia)).2, ?_, ?_, ?_⟩
       · rw [names_step hst.fix.used hv hst.lp]
         exact uAll_single _ _
       · intro vis' h; unfold RwRes; rw [hrw, h, seqW_true]

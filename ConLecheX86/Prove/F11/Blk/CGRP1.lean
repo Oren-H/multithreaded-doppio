@@ -15,17 +15,17 @@ variable {σ : Type} [IndCtx σ] [XHost]
 omit [IndCtx σ] [XHost] in
 theorem ult64_nat {a : BitVec 64} {n : Nat} (hn : n < 2 ^ 64) (h : a.ult (BitVec.ofNat 64 n) = true) :
     a.toNat < n := by
-  simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at h; omega
+  simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at h; lia
 
 omit [IndCtx σ] [XHost] in
 theorem ult64_nat_false {a : BitVec 64} {n : Nat} (hn : n < 2 ^ 64) (h : a.ult (BitVec.ofNat 64 n) = false) :
     n ≤ a.toNat := by
-  simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat] at h; omega
+  simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat] at h; lia
 
 omit [IndCtx σ] [XHost] in
 theorem hi32_nat (w : BitVec 64) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (w >>> 32))).toNat = w.toNat / 2 ^ 32 % 2 ^ 32 := by
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]; omega
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]; lia
 
 omit [IndCtx σ] [XHost] in
 theorem getD_drop' (l : List (BitVec 64)) (n i : Nat) : (l.drop n).getD i 0#64 = l.getD (n + i) 0#64 := by

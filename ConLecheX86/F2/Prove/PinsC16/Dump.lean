@@ -101,35 +101,35 @@ theorem step_lit {rest : Program} {Q : MachineData → Prop} {E : Int64 → Mach
   obtain ⟨htr, hal, hG, hrG, hwG, hargs, hacc, -⟩ := hO
   obtain ⟨hrsp, h14, h15, hdf, hkept, hbp, h12⟩ := hF
   have hlen : (Bx x).length = x.D.length + 16 := by rw [bx_length, hargs.2.2.2.2.1]
-  have hwinB := pointsToBytesRO_window x.buf (Bx x) c (x.D.length - c) (by rw [hlen]; omega)
+  have hwinB := pointsToBytesRO_window x.buf (Bx x) c (x.D.length - c) (by rw [hlen]; lia)
   rw [bx_window x hc] at hwinB
-  have hwinT := pointsToBytesRO_window ConLecheX86.Prove.PinsC16.Dump.litsA Tabs.dumpLits o n (by rw [Tabs.dumpLits_length]; omega)
-  have hn32 : n < 2 ^ 32 := by omega
+  have hwinT := pointsToBytesRO_window ConLecheX86.Prove.PinsC16.Dump.litsA Tabs.dumpLits o n (by rw [Tabs.dumpLits_length]; lia)
+  have hn32 : n < 2 ^ 32 := by lia
   have hTn : ((Tabs.dumpLits.drop o).take n).length = n := by
-    rw [List.length_take, List.length_drop, Tabs.dumpLits_length]; omega
+    rw [List.length_take, List.length_drop, Tabs.dumpLits_length]; lia
   show wpS (_ :: rest) Q E s _
   xcallHe hlit with (⟨x.buf + BitVec.ofNat 64 c, x.D.drop c, ConLecheX86.Prove.PinsC16.Dump.litsA + BitVec.ofNat 64 o,
     (Tabs.dumpLits.drop o).take n⟩ : Lit.Args) (frame := F)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [DMem, DumpCells, PinTabs, Lit.litC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    rw [hrsp, ConLecheX86.Prove.PinsC16.Dump.room_call r hd (by omega), hwinB, hwinT]
+    rw [hrsp, ConLecheX86.Prove.PinsC16.Dump.room_call r hd (by lia), hwinB, hwinT]
     xent
   case hal => rw [hrsp]; exact hal
   case hdf => exact hdf
   case hargs =>
     simp only [Lit.litC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     refine ⟨hdi, ?_, ?_, hdx, ?_, ?_⟩
-    · rw [hsi, List.length_drop, BitVec.add_assoc, ← BitVec.ofNat_add]; congr 2; omega
-    · rw [List.length_drop]; have := hargs.2.2.2.1; omega
+    · rw [hsi, List.length_drop, BitVec.add_assoc, ← BitVec.ofNat_add]; congr 2; lia
+    · rw [List.length_drop]; have := hargs.2.2.2.1; lia
     · rw [hcx, hTn]
     · rw [hTn]; exact hn32
   case hacc =>
     simp only [Lit.litC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     refine ⟨?_, ?_⟩
-    · rw [List.length_drop]; exact hacc.1.sub c _ (by omega)
-    · rw [hTn]; exact hacc.2.2.2.2.1.sub o n (by omega)
-  case hstk => simp only [Reg64s.get64]; rw [hrsp]; exact ConLecheX86.Prove.PinsC16.Dump.stack_call hd (by omega) hrG hwG
+    · rw [List.length_drop]; exact hacc.1.sub c _ (by lia)
+    · rw [hTn]; exact hacc.2.2.2.2.1.sub o n (by lia)
+  case hstk => simp only [Reg64s.get64]; rw [hrsp]; exact ConLecheX86.Prove.PinsC16.Dump.stack_call hd (by lia) hrG hwG
   case hend =>
     intro ra' a' s' hends hm'
     exact hE a' s' (giveUp_lift ⟨hrsp, h14, h15, hdf, hkept, hbp, h12⟩ hends) (ConLecheX86.Prove.PinsC16.Dump.any_of (by xent) hm')
@@ -139,7 +139,7 @@ theorem step_lit {rest : Program} {Q : MachineData → Prop} {E : Int64 → Mach
     refine ConLecheX86.Prove.PinsC16.Dump.wpS_ent ?_ (k (afterCall s s') ⟨?_, ?_, ?_, rfl, ?_, ?_, ?_⟩ rfl rfl hpre ?_)
     · simp only [DMem, DumpCells, PinTabs, Lit.litC, callEntry, afterCall, MachineData.noMem, Reg64s.get64,
         Reg64s.set64]
-      rw [hrsp, ConLecheX86.Prove.PinsC16.Dump.room_call r hd (by omega), hwinB, hwinT]
+      rw [hrsp, ConLecheX86.Prove.PinsC16.Dump.room_call r hd (by lia), hwinB, hwinT]
       xent
     · simp only [afterCall]; exact hrsp
     · simp only [afterCall]; exact h14
@@ -158,9 +158,9 @@ theorem str_acc {x : DumpArgs} {t : MachineData} {g : DumpG} {c : Nat} (hc : c �
       X86WP.RdOK (t.regs.r14.toBitVec + 1616#64) 8 ∧ X86WP.WrOK (t.regs.r14.toBitVec + 864#64) 16 ∧
       X86WP.WrOK g.sbase g.cap ∧ X86WP.RdOK (t.regs.r14.toBitVec + 2176#64) 8 := by
   refine ⟨?_, hga.1.2.2.2.2.2.2.1, hga.1.2.2.2.2.1, hga.1.2.2.2.1, hga.1.2.2.2.2.2.1,
-    X86WP.RdOK.of_wr (hacc.2.2.1.1.1.sub 2176 8 (by omega))⟩
+    X86WP.RdOK.of_wr (hacc.2.2.1.1.1.sub 2176 8 (by lia))⟩
   rw [List.length_drop, hlen]
-  exact hacc.1.sub c _ (by omega)
+  exact hacc.1.sub c _ (by lia)
 
 set_option maxHeartbeats 4000000 in
 /-- **A call of `pn_str`** at the cursor `c`: the string's facts (`StrAt`), the slot holds `p + 1` and the
@@ -183,14 +183,14 @@ theorem step_str {rest : Program} {Q : MachineData → Prop} {E : Int64 → Mach
   obtain ⟨hrsp, h14, h15, hdf, hkept, hbp, h12⟩ := hF
   have hlen : (Bx x).length = x.D.length + 16 := by rw [bx_length, hargs.2.2.2.2.1]
   have hsl := ConLecheX86.Prove.PinsC16.Dump.slot_eq hg
-  have hsplit := ConLecheX86.Prove.PinsC16.SArr.ro_split x.buf (Bx x) (c := c) (by rw [hlen]; omega)
+  have hsplit := ConLecheX86.Prove.PinsC16.SArr.ro_split x.buf (Bx x) (c := c) (by rw [hlen]; lia)
   show wpS (_ :: rest) Q E s _
   xcallHe hstr with (⟨⟨x.buf + BitVec.ofNat 64 c, (Bx x).drop c, t.regs.r14.toBitVec, g.slot.getD 0 0,
     g.slot.getD 1 0, g.sbase, g.sbuf⟩, g.cap⟩ : ConLecheX86.Prove.PinsC16.Str.Args) (frame := F)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [DMem, DumpCells, ConLecheX86.Prove.PinsC16.Str.pnStrC, ConLecheX86.Prove.PinsC16.Str.cells, callEntry, Reg64s.get64, Reg64s.set64]
-    rw [hrsp, ConLecheX86.Prove.PinsC16.Dump.room_call r hd (by omega), hsplit]
+    rw [hrsp, ConLecheX86.Prove.PinsC16.Dump.room_call r hd (by lia), hsplit]
     rw [hsl]
     simp only [List.getD_cons_zero, List.getD_cons_succ]
     xent
@@ -198,12 +198,12 @@ theorem step_str {rest : Program} {Q : MachineData → Prop} {E : Int64 → Mach
   case hdf => exact hdf
   case hargs =>
     simp only [ConLecheX86.Prove.PinsC16.Str.pnStrC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    exact ⟨hdi, by rw [h14], lineInv_bx x hc hargs.2.2.2.2.1 (by have := hargs.2.2.2.1; omega),
+    exact ⟨hdi, by rw [h14], lineInv_bx x hc hargs.2.2.2.2.1 (by have := hargs.2.2.2.1; lia),
       hg.2.2.1, hg.2.2.2.2, hg.2.2.2.1⟩
   case hacc =>
     simp only [ConLecheX86.Prove.PinsC16.Str.pnStrC]
     exact str_acc hc hacc hlen hga
-  case hstk => simp only [Reg64s.get64]; rw [hrsp]; exact ConLecheX86.Prove.PinsC16.Dump.stack_call hd (by omega) hrG hwG
+  case hstk => simp only [Reg64s.get64]; rw [hrsp]; exact ConLecheX86.Prove.PinsC16.Dump.stack_call hd (by lia) hrG hwG
   case hend =>
     intro ra' a' s' hends hm'
     exact hE a' s' (giveUp_lift ⟨hrsp, h14, h15, hdf, hkept, hbp, h12⟩ hends) (ConLecheX86.Prove.PinsC16.Dump.any_of (by xent) hm')
@@ -212,7 +212,7 @@ theorem step_str {rest : Program} {Q : MachineData → Prop} {E : Int64 → Mach
     refine ConLecheX86.Prove.PinsC16.Dump.wpS_ent ?_ (k (afterCall s s') ⟨?_, ?_, ?_, rfl, ?_, ?_, ?_⟩ rfl rfl hres)
     · simp only [DMem, DumpCells, ConLecheX86.Prove.PinsC16.Str.pnStrC, ConLecheX86.Prove.PinsC16.Str.cells, callEntry, afterCall, MachineData.noMem,
         Reg64s.get64, Reg64s.set64]
-      rw [hrsp, ConLecheX86.Prove.PinsC16.Dump.room_call r hd (by omega), hsplit]
+      rw [hrsp, ConLecheX86.Prove.PinsC16.Dump.room_call r hd (by lia), hsplit]
       xent
     · simp only [afterCall]; exact hrsp
     · simp only [afterCall]; exact h14
@@ -239,14 +239,14 @@ theorem step_sarr {rest : Program} {Q : MachineData → Prop} {E : Int64 → Mac
   obtain ⟨hrsp, h14, h15, hdf, hkept, hbp, h12⟩ := hF
   have hlen : (Bx x).length = x.D.length + 16 := by rw [bx_length, hargs.2.2.2.2.1]
   have hsl := ConLecheX86.Prove.PinsC16.Dump.slot_eq hg
-  have hsplit := ConLecheX86.Prove.PinsC16.SArr.ro_split x.buf (Bx x) (c := c) (by rw [hlen]; omega)
+  have hsplit := ConLecheX86.Prove.PinsC16.SArr.ro_split x.buf (Bx x) (c := c) (by rw [hlen]; lia)
   show wpS (_ :: rest) Q E s _
   xcallHe hsarr with (⟨⟨x.buf + BitVec.ofNat 64 c, (Bx x).drop c, t.regs.r14.toBitVec, g.slot.getD 0 0,
     g.slot.getD 1 0, g.sbase, g.sbuf⟩, g.cap⟩ : ConLecheX86.Prove.PinsC16.Str.Args) (frame := F)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [DMem, DumpCells, ConLecheX86.Prove.PinsC16.SArr.pnSArrC, ConLecheX86.Prove.PinsC16.Str.cells, callEntry, Reg64s.get64, Reg64s.set64]
-    rw [hrsp, ConLecheX86.Prove.PinsC16.Dump.room_call r hd (by omega), hsplit]
+    rw [hrsp, ConLecheX86.Prove.PinsC16.Dump.room_call r hd (by lia), hsplit]
     rw [hsl]
     simp only [List.getD_cons_zero, List.getD_cons_succ]
     xent
@@ -254,12 +254,12 @@ theorem step_sarr {rest : Program} {Q : MachineData → Prop} {E : Int64 → Mac
   case hdf => exact hdf
   case hargs =>
     simp only [ConLecheX86.Prove.PinsC16.SArr.pnSArrC, ConLecheX86.Prove.PinsC16.Str.pnStrC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    exact ⟨hdi, by rw [h14], lineInv_bx x hc hargs.2.2.2.2.1 (by have := hargs.2.2.2.1; omega),
+    exact ⟨hdi, by rw [h14], lineInv_bx x hc hargs.2.2.2.2.1 (by have := hargs.2.2.2.1; lia),
       hg.2.2.1, hg.2.2.2.2, hg.2.2.2.1⟩
   case hacc =>
     simp only [ConLecheX86.Prove.PinsC16.SArr.pnSArrC, ConLecheX86.Prove.PinsC16.Str.pnStrC]
     exact str_acc hc hacc hlen hga
-  case hstk => simp only [Reg64s.get64]; rw [hrsp]; exact ConLecheX86.Prove.PinsC16.Dump.stack_call hd (by omega) hrG hwG
+  case hstk => simp only [Reg64s.get64]; rw [hrsp]; exact ConLecheX86.Prove.PinsC16.Dump.stack_call hd (by lia) hrG hwG
   case hend =>
     intro ra' a' s' hends hm'
     exact hE a' s' (giveUp_lift ⟨hrsp, h14, h15, hdf, hkept, hbp, h12⟩ hends) (ConLecheX86.Prove.PinsC16.Dump.any_of (by xent) hm')
@@ -271,7 +271,7 @@ theorem step_sarr {rest : Program} {Q : MachineData → Prop} {E : Int64 → Mac
     refine ConLecheX86.Prove.PinsC16.Dump.wpS_ent ?_ (k (afterCall s s') w0 w1 ⟨?_, ?_, ?_, rfl, ?_, ?_, ?_⟩ rfl rfl ⟨n, hn, ?_⟩)
     · simp only [DMem, DumpCells, ConLecheX86.Prove.PinsC16.Str.cells, callEntry, afterCall, MachineData.noMem,
         Reg64s.get64, Reg64s.set64]
-      rw [hrsp, ConLecheX86.Prove.PinsC16.Dump.room_call r hd (by omega), hsplit]
+      rw [hrsp, ConLecheX86.Prove.PinsC16.Dump.room_call r hd (by lia), hsplit]
       xent
     · simp only [afterCall]; exact hrsp
     · simp only [afterCall]; exact h14
@@ -310,7 +310,7 @@ theorem step_intern {rest : Program} {Q : MachineData → Prop} {E : Int64 → M
   rw [hdrop] at hby
   have hbl := congrArg List.length hby
   rw [F1.bytesU_length, List.length_take, List.length_drop, ConLecheX86.Prove.PinsC16.Dump.toUTF8_length] at hbl
-  have hsz : c + 1 + str.utf8ByteSize ≤ (Bx x).length := by omega
+  have hsz : c + 1 + str.utf8ByteSize ≤ (Bx x).length := by lia
   have hbs : ((Bx x).drop (c + 1)).take str.utf8ByteSize = (utf8Bytes str).map UInt8.toBitVec := by
     rw [← ConLecheX86.Prove.PinsC16.Dump.bytesU_map (((Bx x).drop (c + 1)).take str.utf8ByteSize), hby, ConLecheX86.Prove.PinsC16.Dump.utf8Bytes_eq]
   have hwin := pointsToBytesRO_window x.buf (Bx x) (c + 1) str.utf8ByteSize hsz
@@ -334,10 +334,10 @@ theorem step_intern {rest : Program} {Q : MachineData → Prop} {E : Int64 → M
   xstep 2
   xcallHe hint with (⟨st, w.img, w.g, str, ((Bx x).drop (c + 1)).take str.utf8ByteSize⟩ : ConLecheX86.F2.Prove.Store.InternStr.Args)
     (frame := Fint)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [DMem, DumpCells, WholeCells2, ConLecheX86.F2.Prove.Store.InternStr.internStrC, callEntry, Reg64s.get64, Reg64s.set64]
-    rw [hrsp, ConLecheX86.Prove.PinsC16.Dump.room_call r hd (by omega), hwin, h14, h15]
+    rw [hrsp, ConLecheX86.Prove.PinsC16.Dump.room_call r hd (by lia), hwin, h14, h15]
     xent
   case hal => rw [hrsp]; exact hal
   case hdf => exact hdf
@@ -346,14 +346,14 @@ theorem step_intern {rest : Program} {Q : MachineData → Prop} {E : Int64 → M
     refine ⟨⟨hS.1.1.img, hS.1.1.gen, hS.1.1.pay⟩, hbs, ?_⟩
     rw [List.length_take, List.length_drop, BitVec.toNat_ofNat]
     have := hargs.2.2.2.1
-    omega
+    lia
   case hacc =>
     simp only [ConLecheX86.F2.Prove.Store.InternStr.internStrC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     refine ⟨?_, hS.2.2.2.1.2.1, ?_⟩
     · rw [h14, h15]; exact hS.2.2.2.1.1
     · rw [List.length_take, List.length_drop, ← ea]
-      exact hacc.1.sub (c + 1) _ (by omega)
-  case hstk => simp only [Reg64s.get64]; rw [hrsp]; exact ConLecheX86.Prove.PinsC16.Dump.stack_call hd (by omega) hrG hwG
+      exact hacc.1.sub (c + 1) _ (by lia)
+  case hstk => simp only [Reg64s.get64]; rw [hrsp]; exact ConLecheX86.Prove.PinsC16.Dump.stack_call hd (by lia) hrG hwG
   case hend =>
     intro ra' a' s' hends hm'
     exact hE a' s' (giveUp_lift ⟨hrsp, h14, h15, hdf, hkept, hbp, h12⟩ hends.1) (ConLecheX86.Prove.PinsC16.Dump.any_of (by xent) hm')
@@ -366,7 +366,7 @@ theorem step_intern {rest : Program} {Q : MachineData → Prop} {E : Int64 → M
       (fun _ e => by cases e) hi hok' hg' hp' hgr hb hlg
     refine ConLecheX86.Prove.PinsC16.Dump.wpS_ent (P' := DMem G x R ra t r rws ⟨img', g', w.bv⟩ g) ?_ ?_
     · simp only [DMem, DumpCells, WholeCells2, callEntry, Reg64s.get64, Reg64s.set64]
-      rw [hrsp, ConLecheX86.Prove.PinsC16.Dump.room_call r hd (by omega), hwin, h14, h15]
+      rw [hrsp, ConLecheX86.Prove.PinsC16.Dump.room_call r hd (by lia), hwin, h14, h15]
       xent
     · have hwr : X86WP.WrOK s.regs.r12.toBitVec (8 * 256) := by rw [h12]; exact hacc.2.1
       have e : BitVec.ofNat 64 s'.regs.rax.toBitVec.toNat = s'.regs.rax.toBitVec := by simp
@@ -410,30 +410,30 @@ theorem step_op {rest : Program} {Q : MachineData → Prop} {E : Int64 → Machi
   obtain ⟨htr, hal, hG, hrG, hwG, hargs, hacc, hrp⟩ := hO
   obtain ⟨hrsp, h14, h15, hdf, hkept, hbp, h12⟩ := hF
   have hlen : (Bx x).length = x.D.length + 16 := by rw [bx_length, hargs.2.2.2.2.1]
-  have hsplit := ConLecheX86.Prove.PinsC16.SArr.ro_split x.buf (Bx x) (c := c) (by rw [hlen]; omega)
+  have hsplit := ConLecheX86.Prove.PinsC16.SArr.ro_split x.buf (Bx x) (c := c) (by rw [hlen]; lia)
   have hga : DumpAcc t.regs.r14.toBitVec x.W g := ConLecheX86.Prove.PinsC16.Dump.dumpAcc_keep (g := x.g) hS.2.2.2.2.2.1 hacc.2.2.2
   show wpS (_ :: rest) Q E s _
   xcallHe hop with (⟨⟨x.buf + BitVec.ofNat 64 c, (Bx x).drop c, x.D.length - c, st, w, x.anonH, x.lzH,
     envOf x.W g⟩, x.rp, rws, j⟩ : OpArgs) (frame := Fop)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [DMem, DumpCells, pnOpC, EnvCells, envOf, callEntry, Reg64s.get64, Reg64s.set64]
-    rw [hrsp, ConLecheX86.Prove.PinsC16.Dump.room_call r hd (by omega), hsplit, h14, h15]
+    rw [hrsp, ConLecheX86.Prove.PinsC16.Dump.room_call r hd (by lia), hsplit, h14, h15]
     xent
   case hal => rw [hrsp]; exact hal
   case hdf => exact hdf
   case hargs =>
     simp only [pnOpC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    refine ⟨hdi, ?_, hdx, hcx, hj, endInv_bx x hc hargs.2.2.2.2.1 (by have := hargs.2.2.2.1; omega),
+    refine ⟨hdi, ?_, hdx, hcx, hj, endInv_bx x hc hargs.2.2.2.2.1 (by have := hargs.2.2.2.1; lia),
       hS.1, hS.2.1, envOK_of_dump hS.2.2.2.2.1 hargs.2.2.2.2.2.2.2.2.1, hrl, hrp.1,
-      by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; have := hargs.2.2.2.1; omega⟩
+      by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; have := hargs.2.2.2.1; lia⟩
     rw [hsi, ConLecheX86.Prove.PinsC16.Dump.off_add2, Nat.add_sub_cancel' hc]
   case hacc =>
     simp only [pnOpC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    refine ⟨hacc.1.sub c _ (by omega), hacc.2.1, ?_, ?_, hga.2⟩
+    refine ⟨hacc.1.sub c _ (by lia), hacc.2.1, ?_, ?_, hga.2⟩
     · rw [h14, h15]; exact hS.2.2.2.1
     · rw [h14]; exact hga.1
-  case hstk => simp only [Reg64s.get64]; rw [hrsp]; exact ConLecheX86.Prove.PinsC16.Dump.stack_call hd (by omega) hrG hwG
+  case hstk => simp only [Reg64s.get64]; rw [hrsp]; exact ConLecheX86.Prove.PinsC16.Dump.stack_call hd (by lia) hrG hwG
   case hend =>
     intro ra' a' s' hends hm'
     exact hE a' s' (giveUp_lift ⟨hrsp, h14, h15, hdf, hkept, hbp, h12⟩ hends) (ConLecheX86.Prove.PinsC16.Dump.any_of (by xent) hm')
@@ -453,7 +453,7 @@ theorem step_op {rest : Program} {Q : MachineData → Prop} {E : Int64 → Machi
         hS.2.2.2.2.2.2.1.trans hX, fresh_transW hS.2.2.2.2.2.2.2.1 hS.1 hX hgr' hfr',
         hS.2.2.2.2.2.2.2.2.1.trans hgeo', fun hz => hpads' (hS.2.2.2.2.2.2.2.2.2 hz)⟩)
     · simp only [DMem, DumpCells, EnvCells, ConLecheX86.Prove.PinsC16.Dump.gOf, callEntry, Reg64s.get64, Reg64s.set64]
-      rw [hrsp, ConLecheX86.Prove.PinsC16.Dump.room_call r hd (by omega), hsplit, h14, h15, hW]
+      rw [hrsp, ConLecheX86.Prove.PinsC16.Dump.room_call r hd (by lia), hsplit, h14, h15, hW]
       xent
     · simp only [afterCall]; exact hrsp
     · simp only [afterCall]; exact h14
@@ -533,7 +533,7 @@ theorem lit_at (x : DumpArgs) {o n c : Nat} (h : (Tabs.dumpLits.drop o).take n <
     ((Bx x).drop c).take ((Tabs.dumpLits.drop o).take n).length = (Tabs.dumpLits.drop o).take n ∧
       c + n ≤ x.D.length := by
   have hl : ((Tabs.dumpLits.drop o).take n).length = n := by
-    rw [List.length_take, List.length_drop, Tabs.dumpLits_length]; omega
+    rw [List.length_take, List.length_drop, Tabs.dumpLits_length]; lia
   have := pre_bx x h hc
   exact ⟨this.1, hl ▸ this.2⟩
 
@@ -545,17 +545,17 @@ theorem nolf_le (x : DumpArgs) {c n : Nat} (hc : c ≤ x.D.length) (h : 0x0A#8 �
     rw [List.mem_iff_getElem?]
     refine ⟨x.D.length - c, ?_⟩
     have e := bx_lf x
-    rw [List.getElem?_take, ite_eq_left hlt, List.getElem?_drop, show c + (x.D.length - c) = x.D.length by omega]
+    rw [List.getElem?_take, ite_eq_left hlt, List.getElem?_drop, show c + (x.D.length - c) = x.D.length by lia]
     exact e
-  · omega
+  · lia
 
 omit [XHost] in
 theorem sarr_le (x : DumpArgs) {c n : Nat} (hc : c ≤ x.D.length) (h : n ≤ (F1.line ((Bx x).drop c)).length) :
     0x0A#8 ∉ ((Bx x).drop c).take n ∧ c + n ≤ x.D.length := by
   refine ⟨ConLecheX86.Prove.PinsC16.SArr.nolf_of_le_line h, ?_⟩
   have := ConLecheX86.Prove.PinsC16.SArr.line_le_lf (X := (Bx x).drop c) (e := x.D.length - c) (by
-    rw [List.getElem?_drop, show c + (x.D.length - c) = x.D.length by omega]; exact bx_lf x)
-  omega
+    rw [List.getElem?_drop, show c + (x.D.length - c) = x.D.length by lia]; exact bx_lf x)
+  lia
 
 theorem sok_slot {x : DumpArgs} {t : MachineData} {st : Store} {w : WholeImg2} {g : DumpG} (h : SOK x t st w g)
     (ws : List (BitVec 64)) (hl : ws.length = 2) : SOK x t st w { g with slot := ws } :=
@@ -591,22 +591,22 @@ theorem r_res {k G dL dS dA : Nat} (hk : XInfixAt ConLecheX86.Prove.PinsC16.Dump
   have hsi := hF.2.2.2.2.2.1
   have hacc1 := hO.2.2.2.2.2.2.1.1
   xrun hk
-  refine step_lit hlit hdL hO hF hc (o := 165) (n := 6) (by omega) hbx hsi rfl rfl end_E
+  refine step_lit hlit hdL hO hF hc (o := 165) (n := 6) (by lia) hbx hsi rfl rfl end_E
     (fun s1 hF1 _ _ hp1 hax1 => ?_)
-  obtain ⟨hm1, hc1⟩ := lit_at x hp1 hc (by omega)
+  obtain ⟨hm1, hc1⟩ := lit_at x hp1 hc (by lia)
   have hH1 : ConLecheX86.Prove.PinsC16.Dump.HCur (Bx x) (c + 6) c hdr ((Tabs.dumpLits.drop 165).take 6) :=
     ConLecheX86.Prove.PinsC16.Dump.hcur_open hLS hm1 (by decide) (by unfold ConLecheX86.Prove.PinsC16.Dump.NQ; decide +kernel)
   xrun hk
-  refine step_str hstr hdS hO hF1 hS.2.2.2.2.1 (ga_of hO hS) (c := c + 6) (by omega) hax1 end_E
+  refine step_str hstr hdS hO hF1 hS.2.2.2.2.1 (ga_of hO hS) (c := c + 6) (by lia) hax1 end_E
     (fun s2 hF2 _ _ hsa => ?_)
   obtain ⟨n1, str1, -, hn1, hlf1, hdx1, -, -⟩ := hsa
-  have hc2 := nolf_le x (by omega) hlf1
-  have hH2 := ConLecheX86.Prove.PinsC16.Dump.hcur_adv hH1 hlf1 (by rw [hlen_bx hO]; omega)
+  have hc2 := nolf_le x (by lia) hlf1
+  have hH2 := ConLecheX86.Prove.PinsC16.Dump.hcur_adv hH1 hlf1 (by rw [hlen_bx hO]; lia)
   xrun hk
-  refine step_lit hlit hdL hO hF2 hc2 (o := 171) (n := 12) (by omega)
+  refine step_lit hlit hdL hO hF2 hc2 (o := 171) (n := 12) (by lia)
     (by show s2.regs.rdx.toBitVec = _; rw [hdx1, ConLecheX86.Prove.PinsC16.Dump.off_add2]) hF2.2.2.2.2.2.1 rfl rfl end_E
     (fun s3 hF3 _ _ hp3 hax3 => ?_)
-  obtain ⟨hm3, hc3⟩ := lit_at x hp3 hc2 (by omega)
+  obtain ⟨hm3, hc3⟩ := lit_at x hp3 hc2 (by lia)
   have hH3 : ConLecheX86.Prove.PinsC16.Dump.HCur (Bx x) (c + 6 + n1 + 12) c hdr ((Tabs.dumpLits.drop 165).take 6) :=
     ConLecheX86.Prove.PinsC16.Dump.hcur_lit hH2 hm3 (by decide)
   xrun hk
@@ -615,17 +615,17 @@ theorem r_res {k G dL dS dA : Nat} (hk : XInfixAt ConLecheX86.Prove.PinsC16.Dump
   show wpS _ _ _ _ (SepProp.Satisfies (DMem G x R ra t _ rws w { g with slot := [w0, w1] }))
   obtain ⟨n2, hn2, hax4⟩ := hn
   obtain ⟨hlf4, hc4⟩ := sarr_le x hc3 hn2
-  have hH4 := ConLecheX86.Prove.PinsC16.Dump.hcur_adv hH3 hlf4 (by rw [hlen_bx hO]; omega)
+  have hH4 := ConLecheX86.Prove.PinsC16.Dump.hcur_adv hH3 hlf4 (by rw [hlen_bx hO]; lia)
   have hrd : X86WP.RdOK (s4.regs.rax.toBitVec + 1#64) 1 := by
-    rw [hax4, ConLecheX86.Prove.PinsC16.Dump.off_succ]; exact hacc1.sub _ 1 (by omega)
+    rw [hax4, ConLecheX86.Prove.PinsC16.Dump.off_succ]; exact hacc1.sub _ 1 (by lia)
   refine ConLecheX86.Prove.PinsC16.SArr.wpS_rd8 (a := x.buf) (L := Bx x) (c + 6 + n1 + 12 + n2 + 1)
-    (addr := s4.regs.rax.toBitVec + 1#64) (by simp only [DMem]; xent) (by rw [hlen_bx hO]; omega)
+    (addr := s4.regs.rax.toBitVec + 1#64) (by simp only [DMem]; xent) (by rw [hlen_bx hO]; lia)
     (by rw [hax4, ConLecheX86.Prove.PinsC16.Dump.off_succ]) (fun r1 => ?_)
   xrun hk
   ·
-    refine step_lit hlit hdL hO hF4 hc4 (o := 183) (n := 3) (by omega) hax4 hF4.2.2.2.2.2.1 rfl rfl end_E
+    refine step_lit hlit hdL hO hF4 hc4 (o := 183) (n := 3) (by lia) hax4 hF4.2.2.2.2.2.1 rfl rfl end_E
       (fun s5 hF5 _ _ hp5 hax5 => ?_)
-    obtain ⟨hm5, hc5⟩ := lit_at x hp5 hc4 (by omega)
+    obtain ⟨hm5, hc5⟩ := lit_at x hp5 hc4 (by lia)
     have hLS5 : ConLecheX86.Prove.PinsC16.Dump.LS (Bx x) (c + 6 + n1 + 12 + n2 + 3)
         (hdr ++ [F1.bytesU (((Bx x).drop c).take (c + 6 + n1 + 12 + n2 + 2 - c))]) :=
       ConLecheX86.Prove.PinsC16.Dump.hcur_close (P := [125#8, 44#8]) hH4 (by
@@ -636,11 +636,11 @@ theorem r_res {k G dL dS dA : Nat} (hk : XInfixAt ConLecheX86.Prove.PinsC16.Dump
       tc hT st w { g with slot := [w0, w1] } rws)
     · exact ⟨at_of hF5 hO hax5 hc5, hLS5, ConLecheX86.Prove.PinsC16.Dump.hdrTc_keep htc _, hint, hrl, hr0, sok_slot hS _ rfl⟩
     · rw [hF5.1]; exact hm
-    · omega
+    · lia
   ·
-    refine step_lit hlit hdL hO hF4 hc4 (o := 186) (n := 2) (by omega) hax4 hF4.2.2.2.2.2.1 rfl rfl end_E
+    refine step_lit hlit hdL hO hF4 hc4 (o := 186) (n := 2) (by lia) hax4 hF4.2.2.2.2.2.1 rfl rfl end_E
       (fun s5 hF5 _ _ hp5 hax5 => ?_)
-    obtain ⟨hm5, hc5⟩ := lit_at x hp5 hc4 (by omega)
+    obtain ⟨hm5, hc5⟩ := lit_at x hp5 hc4 (by lia)
     have hLS5 : ConLecheX86.Prove.PinsC16.Dump.LS (Bx x) (c + 6 + n1 + 12 + n2 + 2)
         (hdr ++ [F1.bytesU (((Bx x).drop c).take (c + 6 + n1 + 12 + n2 + 1 - c))]) :=
       ConLecheX86.Prove.PinsC16.Dump.hcur_close (P := [125#8]) hH4 (by
@@ -652,7 +652,7 @@ theorem r_res {k G dL dS dA : Nat} (hk : XInfixAt ConLecheX86.Prove.PinsC16.Dump
       tc hT st w { g with slot := [w0, w1] } rws)
     · exact ⟨at_of hF5 hO hax5 hc5, hLS5, ConLecheX86.Prove.PinsC16.Dump.hdrTc_keep htc _, hint, hrl, hr0, sok_slot hS _ rfl⟩
     · rw [hF5.1]; exact hm
-    · omega
+    · lia
 
 set_option maxHeartbeats 8000000 in
 theorem r_resend {k G dL : Nat} (hk : XInfixAt ConLecheX86.Prove.PinsC16.Dump.code k)
@@ -663,9 +663,9 @@ theorem r_resend {k G dL : Nat} (hk : XInfixAt ConLecheX86.Prove.PinsC16.Dump.co
   xenter hk
   obtain ⟨⟨hF, hO, hbx, hc⟩, hLS, htc, hint, hrl, hr0, hS⟩ := hpre
   xrun hk
-  refine step_lit hlit hdL hO hF hc (o := 188) (n := 11) (by omega) hbx hF.2.2.2.2.2.1 rfl rfl end_E
+  refine step_lit hlit hdL hO hF hc (o := 188) (n := 11) (by lia) hbx hF.2.2.2.2.2.1 rfl rfl end_E
     (fun s1 hF1 _ _ hp1 hax1 => ?_)
-  obtain ⟨hm1, hc1⟩ := lit_at x hp1 hc (by omega)
+  obtain ⟨hm1, hc1⟩ := lit_at x hp1 hc (by lia)
   have e1 : (Tabs.dumpLits.drop 188).take 11 = ([93#8, 44#8] ++ [0x0A#8]) ++
       ((Tabs.dumpLits.drop 191).take 7 ++ [0x0A#8]) := rfl
   rw [e1] at hm1
@@ -686,10 +686,10 @@ theorem r_resend {k G dL : Nat} (hk : XInfixAt ConLecheX86.Prove.PinsC16.Dump.co
     · rw [List.mem_singleton] at h; subst h; unfold ConLecheX86.Prove.PinsC16.Dump.NotOps; decide +kernel
   xrun hk
   xcut (.op (c + 11) 0 (hdr ++ [F1.bytesU [93#8, 44#8]]) [] tc hT st [] [] st w g rws)
-  · exact ⟨at_of hF1 hO hax1 hc1, trivial, hL3, hno, ConLecheX86.Prove.PinsC16.Dump.hdrTc_keep htc _, hint, opsPre_nil, rfl, rfl, by omega,
+  · exact ⟨at_of hF1 hO hax1 hc1, trivial, hL3, hno, ConLecheX86.Prove.PinsC16.Dump.hdrTc_keep htc _, hint, opsPre_nil, rfl, rfl, by lia,
       fun _ h => absurd h (Nat.not_lt_zero _), hrl, hr0, fun _ h => absurd h (Nat.not_lt_zero _), hS⟩
   · rw [hF1.1]; exact hm
-  all_goals omega
+  all_goals lia
 
 /-! ## The op loop's helpers -/
 
@@ -703,7 +703,7 @@ theorem op_end {x : DumpArgs} {c n n' : Nat} {ls0 : Lines} {rax : BitVec 64}
   simp only [X86WP.bv_add_sub_cancel_left] at e
   have h1 := hL0.1
   rw [List.length_drop, hlen] at h1
-  exact ConLecheX86.Prove.PinsC16.Dump.ofNat_inj e (by omega) (by omega)
+  exact ConLecheX86.Prove.PinsC16.Dump.ofNat_inj e (by lia) (by lia)
 
 theorem dump_ret {G : Nat} {x : DumpArgs} {R : SepProp} {ra : Int64} {t sf : MachineData} {r : BitVec 64}
     {st' : Store} {w' : WholeImg2} {rws' : List (BitVec 64)} {g' : DumpG}
@@ -716,7 +716,7 @@ theorem dump_ret {G : Nat} {x : DumpArgs} {R : SepProp} {ra : Int64} {t sf : Mac
     pnDumpC.Outcome (G + 40) x R ra t ⟨sf, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨?_, hdf, hsaved, ?_⟩, hkept, trivial⟩
   · rw [hrsp, htr, BitVec.add_assoc]; rfl
-  · apply sysv_ret_mem (by omega)
+  · apply sysv_ret_mem (by lia)
     rw [htr, ConLecheX86.Prove.PinsC16.Dump.frame_regions r hG]
     have hp : ((x.buf ↦ᵣ Bx x) ∗ (x.rp ↦₆₄* rws') ∗ WholeCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec w' ∗
         DumpCells t.regs.r14.toBitVec x.W g') ⊢ pnDumpC.post x t.noMem sf.noMem :=
@@ -751,7 +751,7 @@ theorem r_op {k G dL dO : Nat} (hk : XInfixAt ConLecheX86.Prove.PinsC16.Dump.cod
   obtain ⟨n', hn', hrax'⟩ := hfit
   have hnn := op_end hL0 hfitD (hlen_bx hO) hrax hn' hrax'
   subst hnn
-  have hcn : c + n ≤ x.D.length := by omega
+  have hcn : c + n ≤ x.D.length := by lia
   have hax1 : s1.regs.rax.toBitVec = x.buf + BitVec.ofNat 64 (c + n) := by rw [hrax, ConLecheX86.Prove.PinsC16.Dump.off_add2]
   have hLn := linesAt_append hL hL0
   have hmap' := ConLecheX86.Prove.PinsC16.Dump.mapM_snoc hmap hoh
@@ -761,9 +761,9 @@ theorem r_op {k G dL dO : Nat} (hk : XInfixAt ConLecheX86.Prove.PinsC16.Dump.cod
   ·
     rename_i hne8
     have hj1 := ConLecheX86.Prove.PinsC16.Dump.r13_lt hne8 h13 hj
-    refine step_lit hlit hdL hO hF1 hcn (o := 183) (n := 3) (by omega) hax1 hF1.2.2.2.2.2.1 rfl rfl end_E
+    refine step_lit hlit hdL hO hF1 hcn (o := 183) (n := 3) (by lia) hax1 hF1.2.2.2.2.2.1 rfl rfl end_E
       (fun s2 hF2 _ h132 hp2 hax2 => ?_)
-    obtain ⟨hm2, hc2⟩ := lit_at x hp2 hcn (by omega)
+    obtain ⟨hm2, hc2⟩ := lit_at x hp2 hcn (by lia)
     have hL2 := ConLecheX86.Prove.PinsC16.Dump.ls_close (P := [125#8, 44#8]) hLn (by
         have e : (Tabs.dumpLits.drop 183).take 3 = [125#8, 44#8] ++ [0x0A#8] := rfl
         rw [← e]; exact hm2) (by decide)
@@ -778,17 +778,17 @@ theorem r_op {k G dL dO : Nat} (hk : XInfixAt ConLecheX86.Prove.PinsC16.Dump.cod
     xcut (.op (c + n + 3) (j + 1) hdr (pre ++ ls0 ++ [lit "},"]) tc hT st1 (os ++ [o]) (hs ++ [oh]) st' w'
       (ConLecheX86.Prove.PinsC16.Dump.gOf e') rws')
     · refine ⟨at_of hF2 hO hax2 hc2, by rw [h132]; exact ConLecheX86.Prove.PinsC16.Dump.r13_succ h13 hj1, hL3, hno, htc, hint,
-        opsPre_snoc hR0 hpre, hmap', by rw [List.length_append, hhl]; rfl, by omega,
+        opsPre_snoc hR0 hpre, hmap', by rw [List.length_append, hhl]; rfl, by lia,
         ConLecheX86.Prove.PinsC16.Dump.names_snoc hhl hnames hoh' hon, hl', ?_, ConLecheX86.Prove.PinsC16.Dump.blocks_snoc hj hhl hblk hblk' hother, hS'⟩
-      rw [hother 0 (Or.inl (by unfold opBlock; omega)), hr0]
+      rw [hother 0 (Or.inl (by unfold opBlock; lia)), hr0]
     · rw [hF2.1]; exact hm
-    all_goals omega
+    all_goals lia
   ·
     rename_i heq8
     have hj1 := ConLecheX86.Prove.PinsC16.Dump.r13_eq heq8 h13 hj
-    refine step_lit hlit hdL hO hF1 hcn (o := 199) (n := 6) (by omega) hax1 hF1.2.2.2.2.2.1 rfl rfl end_E
+    refine step_lit hlit hdL hO hF1 hcn (o := 199) (n := 6) (by lia) hax1 hF1.2.2.2.2.2.1 rfl rfl end_E
       (fun s2 hF2 _ _ hp2 hax2 => ?_)
-    obtain ⟨hm2, hc2⟩ := lit_at x hp2 hcn (by omega)
+    obtain ⟨hm2, hc2⟩ := lit_at x hp2 hcn (by lia)
     have e6 : (Tabs.dumpLits.drop 199).take 6 =
         ([125#8] ++ [0x0A#8]) ++ (([93#8] ++ [0x0A#8]) ++ ([125#8] ++ [0x0A#8])) := rfl
     rw [e6] at hm2
@@ -806,10 +806,10 @@ theorem r_op {k G dL dO : Nat} (hk : XInfixAt ConLecheX86.Prove.PinsC16.Dump.cod
       have e : s.regs.rsp.toBitVec - (s.regs.rsp.toBitVec + 40#64 - BitVec.ofNat 64 (G + 40)) =
           BitVec.ofNat 64 G := by
         have := hO.2.2.1
-        bv_omega
+        ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       rw [e, BitVec.toNat_ofNat]
       have := hO.2.2.1
-      omega
+      lia
     have hbp2 := hF2.2.2.2.2.2.1
     simp only [DMem]
     rw [← hF2.1]
@@ -823,7 +823,7 @@ theorem r_op {k G dL dO : Nat} (hk : XInfixAt ConLecheX86.Prove.PinsC16.Dump.cod
         rw [hax2, hbp2] at hend
         have e := congrArg (fun v => v - x.buf) hend
         simp only [X86WP.bv_add_sub_cancel_left] at e
-        exact ConLecheX86.Prove.PinsC16.Dump.ofNat_inj e (by omega) (by omega)
+        exact ConLecheX86.Prove.PinsC16.Dump.ofNat_inj e (by lia) (by lia)
       have hLfin : LinesAt (x.D ++ 0x0A#8 :: x.pad) x.D.length
           (lit "\x7b" :: lit "\"format\":\"con-leche-natop-pins/4\"," ::
             (hdr ++ lit "\"ops\":[" :: (pre ++ ls0 ++ [lit "}", lit "]", lit "}"]))) := by
@@ -840,7 +840,7 @@ theorem r_op {k G dL dO : Nat} (hk : XInfixAt ConLecheX86.Prove.PinsC16.Dump.cod
       have hbk := ConLecheX86.Prove.PinsC16.Dump.blocks_snoc hj hhl hblk hblk' hother
       rw [hj1] at hbk
       have hset := setH_eq hint hmap' hl8 hnm
-      have hrec := ConLecheX86.Prove.PinsC16.Dump.recOK_of hl8 (by rw [hother 0 (Or.inl (by unfold opBlock; omega)), hr0]) hbk
+      have hrec := ConLecheX86.Prove.PinsC16.Dump.recOK_of hl8 (by rw [hother 0 (Or.inl (by unfold opBlock; lia)), hr0]) hbk
       xend
       exact dump_ret (r := s2.regs.rsp.toBitVec) (by rw [hO.1, hF2.1]) hO.2.2.1 rfl hF2.2.2.2.1
         ⟨rfl, rfl, rfl, rfl, hF2.2.1, hF2.2.2.1⟩ hF2.2.2.2.2.1 ⟨⟨_, _, hscan, hset, hrec⟩, hl'⟩ hS' hm

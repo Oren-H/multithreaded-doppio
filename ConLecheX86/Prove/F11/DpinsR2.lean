@@ -83,12 +83,12 @@ theorem rec_cell (r : BitVec 64) :
 theorem list_wr {rt L top lim : BitVec 64} {lv : List (BitVec 32)} (hw : WrOK rt (lim.toNat - rt.toNat))
     (hok : ListsOK rt L lv top) (htl : top.toNat ≤ lim.toNat) : WrOK L (4 * lv.length) := by
   obtain ⟨h1, h2, h3⟩ := hok
-  have := hw.sub (L.toNat - rt.toNat) (4 * lv.length) (by omega)
+  have := hw.sub (L.toNat - rt.toNat) (4 * lv.length) (by lia)
   have e : rt + BitVec.ofNat 64 (L.toNat - rt.toNat) = L := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
     have := L.isLt; have := rt.isLt
-    rw [Nat.mod_eq_of_lt (by omega : L.toNat - rt.toNat < 2 ^ 64), Nat.mod_eq_of_lt (by omega)]; omega
+    rw [Nat.mod_eq_of_lt (by lia : L.toNat - rt.toNat < 2 ^ 64), Nat.mod_eq_of_lt (by lia)]; lia
   rwa [e] at this
 
 /-- The string buffer's first word given back as 4 bytes. -/

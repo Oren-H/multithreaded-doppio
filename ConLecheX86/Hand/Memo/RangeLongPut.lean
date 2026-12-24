@@ -21,19 +21,19 @@ theorem miss3_set {V : Tables2} {x : Args V} {t : MachineData} {m : TblImg} {Y :
     (hl : Y.toNat / 8 + 18 ≤ ws.length) :
     Miss3 x t m Y (i - 1) (ws.set (Y.toNat / 8 + 18 - i) (u64At x.vs (x.vs.length - 2 * i))) := by
   obtain ⟨hlen, hout, k0, k2, kp⟩ := h
-  have hn15 : longN x.vs.length ≤ 15 := by unfold longN; omega
+  have hn15 : longN x.vs.length ≤ 15 := by unfold longN; lia
   refine ⟨by rw [List.length_set]; exact hlen, ?_, ?_, ?_, ?_⟩
   · intro n hn'
-    rw [InstMemo.getD_set_eq, if_neg (by omega)]
+    rw [InstMemo.getD_set_eq, if_neg (by lia)]
     exact hout n hn'
-  · rw [InstMemo.getD_set_eq, if_neg (by omega)]; exact k0
-  · rw [InstMemo.getD_set_eq, if_neg (by omega)]; exact k2
+  · rw [InstMemo.getD_set_eq, if_neg (by lia)]; exact k0
+  · rw [InstMemo.getD_set_eq, if_neg (by lia)]; exact k2
   · intro j hj1 hj2
     by_cases hji : j = i
     · subst hji
-      rw [InstMemo.getD_set_eq, if_pos ⟨rfl, by omega⟩]
-    · rw [InstMemo.getD_set_eq, if_neg (by omega)]
-      exact kp j (by omega) hj2
+      rw [InstMemo.getD_set_eq, if_pos ⟨rfl, by lia⟩]
+    · rw [InstMemo.getD_set_eq, if_neg (by lia)]
+      exact kp j (by lia) hj2
 
 omit [XHost] in
 /-- **Words 0 and 2 written**: every pair is still to come. -/
@@ -42,9 +42,9 @@ theorem miss3_start {V : Tables2} {x : Args V} {t : MachineData} {m : TblImg} {Y
     Miss3 x t m Y (longN x.vs.length) ((m.ws3.set (Y.toNat / 8) (key30 x t)).set (Y.toNat / 8 + 2) (u64At x.vs 0)) := by
   refine ⟨by rw [List.length_set, List.length_set], ?_, ?_, ?_, fun j h1 h2 => absurd h1 (Nat.not_lt.mpr h2)⟩
   · intro n hn'
-    rw [InstMemo.getD_set_eq, if_neg (by omega), InstMemo.getD_set_eq, if_neg (by omega)]
-  · rw [InstMemo.getD_set_eq, if_neg (by omega), InstMemo.getD_set_eq, if_pos ⟨rfl, by omega⟩]
-  · rw [InstMemo.getD_set_eq, if_pos ⟨rfl, by rw [List.length_set]; omega⟩]
+    rw [InstMemo.getD_set_eq, if_neg (by lia), InstMemo.getD_set_eq, if_neg (by lia)]
+  · rw [InstMemo.getD_set_eq, if_neg (by lia), InstMemo.getD_set_eq, if_pos ⟨rfl, by lia⟩]
+  · rw [InstMemo.getD_set_eq, if_pos ⟨rfl, by rw [List.length_set]; lia⟩]
 
 set_option maxHeartbeats 4000000 in
 /-- The region `klobs`: words 0 and 2 of the slot written. -/
@@ -67,15 +67,15 @@ theorem r_klobs : r_klobs_stmt := by
   rw [hB] at hr9 hwB ⊢
   refine wpS_r9 hr9 ?_
   have hBt : B + Y = t.regs.r14.toBitVec + 2490368#64 + Y := by rw [← h14, hB]
-  have hw0 : WrOK (B + Y) 8 := slot_wr0 hwB (by omega)
-  have hw16 : WrOK (B + Y + 16#64) 8 := slot_wr hwB 16 (by omega)
-  have hY16 : (Y + 16#64).toNat = Y.toNat + 16 := toNat_add_c (by omega)
-  have e16 : (Y.toNat + 16) % 8 = 0 := by omega
-  have i16 : (Y.toNat + 16) / 8 = Y.toNat / 8 + 2 := by omega
+  have hw0 : WrOK (B + Y) 8 := slot_wr0 hwB (by lia)
+  have hw16 : WrOK (B + Y + 16#64) 8 := slot_wr hwB 16 (by lia)
+  have hY16 : (Y + 16#64).toNat = Y.toNat + 16 := toNat_add_c (by lia)
+  have e16 : (Y.toNat + 16) % 8 = 0 := by lia
+  have i16 : (Y.toNat + 16) / 8 = Y.toNat / 8 + 2 := by lia
   obtain ⟨n, hn⟩ : ∃ n, n = longN x.vs.length := ⟨_, rfl⟩
-  have hn1 : 1 ≤ n ∧ n < 30 := by rw [hn]; unfold longN; omega
+  have hn1 : 1 ≤ n ∧ n < 30 := by rw [hn]; unfold longN; lia
   rw [← hn] at hr11
-  have hst := miss3_start (x := x) (t := t) (m := x.vi.2) (Y := Y) (by omega)
+  have hst := miss3_start (x := x) (t := t) (m := x.vi.2) (Y := Y) (by lia)
   rw [← hn] at hst
   obtain ⟨k0, hk0⟩ : ∃ k0, k0 = key30 x t := ⟨_, rfl⟩
   obtain ⟨k2, hk2⟩ : ∃ k2, k2 = u64At x.vs 0 := ⟨_, rfl⟩
@@ -97,7 +97,7 @@ theorem r_klobs : r_klobs_stmt := by
     simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
     rw [hB, hW]
     xsep hm
-  case meas => show 40 + n < 70; omega
+  case meas => show 40 + n < 70; lia
 
 set_option maxHeartbeats 4000000 in
 /-- The region `klput`: the pair `i` written; behind the last one, on to the walk. -/
@@ -116,32 +116,32 @@ theorem r_klput : r_klput_stmt := by
   have hlen3 : ws.length = 18432 := hmiss.1.trans htok.long.len
   have hla : LongAcc s.regs.r14.toBitVec := by rw [h14]; exact htacc.2.2.1
   obtain ⟨hY144, hYl⟩ := id hY
-  have hin' : 2 * i + 1 ≤ x.vs.length := by unfold longN at hin; omega
-  have hiv := negN_toNat hi1 (by omega : i ≤ 32)
+  have hin' : 2 * i + 1 ≤ x.vs.length := by unfold longN at hin; lia
+  have hiv := negN_toNat hi1 (by lia : i ≤ 32)
   rw [← h14] at hr9
   have hwB : WrOK (s.regs.r14.toBitVec + 2490368#64) 147456 := hla.1
-  have hm' := miss3_set hmiss hi1 hin h32 (by omega)
+  have hm' := miss3_set hmiss hi1 hin h32 (by lia)
   simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
   rw [← hsiv]
   refine wpS_r9r11 hr9 hr11 ?_
   generalize hB : s.regs.r14.toBitVec + 2490368#64 = B at hwB ⊢
   generalize hr : negN i = r at hiv ⊢
   have ho1 : (r * 8#64 + BitVec.ofNat 64 (4 * x.vs.length)).toNat = 4 * x.vs.length - 8 * i := by
-    simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hiv]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hiv]; lia
   have hrE : RdOK (s.regs.rsi.toBitVec + r * 8#64) 8 := by
     refine RdOK.within hracc' ?_
     rw [idx_off, ho1]
-    omega
-  have hea := long_ea (B := B) hY144 (by omega : i ≤ 18) hr.symm
-  have hj : Y.toNat / 8 + 18 - i < ws.length := by omega
+    lia
+  have hea := long_ea (B := B) hY144 (by lia : i ≤ 18) hr.symm
+  have hj : Y.toNat / 8 + 18 - i < ws.length := by lia
   have hwT : WrOK (B + Y + r * 8#64 + 144#64) 8 := by
     rw [hea]
-    exact hwB.sub _ 8 (by omega)
+    exact hwB.sub _ 8 (by lia)
   obtain ⟨H, hH, hHs⟩ := long_cell hj hea
   clear hiv
   rw [hH]
   have hval : u64At x.vs ((r * 8#64 + BitVec.ofNat 64 (4 * x.vs.length)).toNat / 4) = u64At x.vs (x.vs.length - 2 * i) := by
-    rw [ho1, show (4 * x.vs.length - 8 * i) / 4 = x.vs.length - 2 * i by omega]
+    rw [ho1, show (4 * x.vs.length - 8 * i) / 4 = x.vs.length - 2 * i by lia]
   xstep 3
   rw [hval]
   refine wpS_swap (F := ?fr) (hHs (u64At x.vs (x.vs.length - 2 * i))) ?he ?_
@@ -151,25 +151,25 @@ theorem r_klput : r_klput_stmt := by
     rename_i hne
     have hi2 : i ≠ 1 := by
       intro h
-      rw [← hr, (negN_zero hi1 (by omega)).2 h] at hne
+      rw [← hr, (negN_zero hi1 (by lia)).2 h] at hne
       exact absurd hne (by decide)
     xcut (.klput Y (i - 1) (ws.set (Y.toNat / 8 + 18 - i) (u64At x.vs (x.vs.length - 2 * i))))
-    · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hcxs⟩, ⟨h13, h32, hrc0⟩, hY, by rw [← hB, h14], ?_, by omega,
-        by omega, hm'⟩
-      rw [← hr]; exact negN_succ hi1 (by omega)
+    · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hcxs⟩, ⟨h13, h32, hrc0⟩, hY, by rw [← hB, h14], ?_, by lia,
+        by lia, hm'⟩
+      rw [← hr]; exact negN_succ hi1 (by lia)
     · simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
       rw [← hsiv, hB]
       xsep hm
-    · omega
+    · lia
   ·
     rename_i heq0
-    have hi0 : i = 1 := by rw [← hr] at heq0; exact (negN_zero hi1 (by omega)).1 heq0
+    have hi0 : i = 1 := by rw [← hr] at heq0; exact (negN_zero hi1 (by lia)).1 heq0
     subst hi0
     xcut (.imrun (.t3 (t.regs.r14.toBitVec + 2490368#64) Y (ws.set (Y.toNat / 8 + 17) (u64At x.vs (x.vs.length - 2)))))
     · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hcxs⟩, h32, by rw [← h14, hB]; rfl, rfl, hY, by simpa using hm', h13, h32, hrc0⟩
     · simp only [MemF, Pend.img, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
       rw [← hsiv, hB]
-      simp only [Nat.mul_one, show Y.toNat / 8 + 18 - 1 = Y.toNat / 8 + 17 by omega] at hm
+      simp only [Nat.mul_one, show Y.toNat / 8 + 18 - 1 = Y.toNat / 8 + 17 by lia] at hm
       xsep hm
 
 end ConLecheX86.F2.Prove.Kept.RangeMF3.T3

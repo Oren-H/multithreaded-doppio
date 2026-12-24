@@ -47,20 +47,20 @@ theorem askHash_spec (hwf : st.WF) (a bt' : Nat) {Xs : List Expr} : ∀ (k : Nat
     · rw [ite_eq_left h0]
       exact ⟨Kp.refl hA 0 bt', fun _ _ => rfl, fun _ h => nomatch h⟩
     rw [ite_eq_right h0]
-    obtain ⟨k1, g1, g2, g3⟩ := fillNode_spec hwf hA (hs k (by omega) (Nat.lt_succ_self k)) h0 bt'
+    obtain ⟨k1, g1, g2, g3⟩ := fillNode_spec hwf hA (hs k (by lia) (Nat.lt_succ_self k)) h0 bt'
     by_cases hb : st.resBit (A.nodeOf (a + k)) = true
     · rw [ite_eq_left hb]
-      obtain ⟨r1, r2, r3⟩ := askHash_spec hwf a bt' k ((x + BitVec.ofNat 64 (A.nodeOf (a + k))) * askMul) k1.wf (by omega) fun j hj hjk =>
-        k1.slot (Nat.zero_le _) (Nat.zero_le _) (hs j hj (by omega))
+      obtain ⟨r1, r2, r3⟩ := askHash_spec hwf a bt' k ((x + BitVec.ofNat 64 (A.nodeOf (a + k))) * askMul) k1.wf (by lia) fun j hj hjk =>
+        k1.slot (Nat.zero_le _) (Nat.zero_le _) (hs j hj (by lia))
       refine ⟨k1.trans r1, fun i hi => ?_, fun y hy j hj hjk => ?_⟩
-      · rw [r2 i (by omega), g3 i (by omega)]
+      · rw [r2 i (by lia), g3 i (by lia)]
       · by_cases h : j < k
         · exact r3 y hy j hj h
-        · obtain rfl : j = k := by omega
+        · obtain rfl : j = k := by lia
           rw [r2 (a + j) (Nat.le_refl _), g2]
           exact ⟨g1, hb⟩
     · rw [ite_eq_right hb]
-      exact ⟨k1, fun i hi => g3 i (by omega), fun _ h => nomatch h⟩
+      exact ⟨k1, fun i hi => g3 i (by lia), fun _ h => nomatch h⟩
 
 theorem decodeList_cons {st : Store} {x : Handle} {xs : List Handle} {X : Expr} {Xs : List Expr} (h : st.decodeE x = some X) (hs : st.decodeList xs = some Xs) :
     st.decodeList (x :: xs) = some (X :: Xs) := by
@@ -75,11 +75,11 @@ theorem decode_nodesUp : ∀ {Xs : List Expr} {a : Nat}, (∀ j (hj : j < Xs.len
     have e : A.nodesUp a (X :: Xs).length = A.h a :: A.nodesUp (a + 1) Xs.length := by
       unfold Area.nodesUp
       rw [List.length_cons, List.range_succ_eq_map, List.map_cons, List.map_map]
-      exact congrArg _ (List.map_congr_left fun j _ => congrArg A.h (by show a + (j + 1) = a + 1 + j; omega))
+      exact congrArg _ (List.map_congr_left fun j _ => congrArg A.h (by show a + (j + 1) = a + 1 + j; lia))
     rw [e]
     refine decodeList_cons (h 0 (Nat.succ_pos _)) (decode_nodesUp fun j hj => ?_)
     have := h (j + 1) (Nat.succ_lt_succ hj)
-    rwa [show a + (j + 1) = a + 1 + j by omega] at this
+    rwa [show a + (j + 1) = a + 1 + j by lia] at this
 
 end Slots
 
@@ -122,9 +122,9 @@ theorem askTerm_spec {w : WmP} {q : LkP} {σ : RState} {s : MS} {X : Expr} (h : 
     obtain ⟨g1, g2⟩ := h.first rfl he
     rw [h0] at hP
     obtain ⟨hcc, k, g3, g4, -⟩ := hP.mode0
-    exact ⟨q.X0, k, g1, h.x0 hcc, by omega, g3, fun _ _ V hV hc => .inl ⟨h0, hcc, hV, hc⟩⟩
-  · obtain ⟨S, x, i, SN, Sx, Xs, k, hp⟩ := hP.pop (by omega)
-    refine ⟨x, ?_, fun _ => ⟨Sx, k, hp.x, hp.good.1.scope, by have := hp.cnt; omega, hp.run, fun _ _ V hV hc => .inr (.inr ⟨by show 1 < s.mode; omega, S, x, i, SN, Sx, Xs, ?_, hV, hc⟩)⟩⟩
+    exact ⟨q.X0, k, g1, h.x0 hcc, by lia, g3, fun _ _ V hV hc => .inl ⟨h0, hcc, hV, hc⟩⟩
+  · obtain ⟨S, x, i, SN, Sx, Xs, k, hp⟩ := hP.pop (by lia)
+    refine ⟨x, ?_, fun _ => ⟨Sx, k, hp.x, hp.good.1.scope, by have := hp.cnt; lia, hp.run, fun _ _ V hV hc => .inr (.inr ⟨by show 1 < s.mode; lia, S, x, i, SN, Sx, Xs, ?_, hV, hc⟩)⟩⟩
     · rw [ite_eq_right h0, runBind (frameK_run hp.view)]; rfl
     · obtain ⟨hw⟩ := hp
       exact { hw with }
@@ -163,7 +163,7 @@ theorem rKept_goes {w : WmP} {q : LkP} {σ : RState} {P env : Env} (hF : FnsLink
       rw [paid_u hu, hX] at hPr
       exact delta_prog g2 hl h1 (natOp_none hF h.kok hN (.inl hq) (natk_defn hF.natk hfP)) hPr
     have hb : Lk w q .hand { s with u := s.u - 1 } σ :=
-      h.next h.kok (Store.Ext.refl _) h.wf h.sb h.a h.e ⟨X, hH.low, hPr.less (by unfold MS.paid; dsimp only; omega)⟩ (fun h1' => absurd h1' h1)
+      h.next h.kok (Store.Ext.refl _) h.wf h.sb h.a h.e ⟨X, hH.low, hPr.less (by unfold MS.paid; dsimp only; lia)⟩ (fun h1' => absurd h1' h1)
     exact headNode hb hP' hA rfl g3 (gd0_of_lbr h.kok.wf g3 (value_ws hF.envwf g2 US w.d) h0)
 
 /-! ## The states met before -/
@@ -184,7 +184,7 @@ theorem askAt_goes {w : WmP} {q : LkP} {σ : RState} {P env : Env} (hF : FnsLink
   obtain ⟨E, k, g1, g2, g3, g4, g5⟩ := hknown he0
   rw [heag] at g4
   have hwf := h.kok.wf
-  have hlen : s.sb - s.a = Xs.length := by have := hA.slots.1; omega
+  have hlen : s.sb - s.a = Xs.length := by have := hA.slots.1; lia
   have hdA : σ.store.decodeList (s.A.nodesUp s.a (s.sb - s.a)) = some Xs := by rw [hlen]; exact decode_nodesUp fun j hj => (hargs hA j hj).1
   have hrE : ResT q.P E := h.kok.toKOK.res_of_bit hre g1
   have hwX : X.WScoped w.d := by
@@ -217,10 +217,12 @@ theorem askAt_goes {w : WmP} {q : LkP} {σ : RState} {P env : Env} (hF : FnsLink
   | some q' =>
     dsimp only
     refine Goes.ite (fun hsame => Goes.ite (fun _ => kept) fun _ => ?_) fun _ => new
-    refine Goes.run (probeU_run w.fe w.eager .whnf q'.e σ) ?_
+    have hpr := probeU_run w.fe w.eager .whnf q'.e σ
     cases hp : probeVal w.fe w.eager .whnf q'.e σ with
-    | none => exact new
+    | none => rw [hp] at hpr; exact Goes.run (askGot_none hpr) new
     | some r =>
+      rw [hp] at hpr
+      refine Goes.runAsked (askGot_some hpr) ?_
       have hr : (σ.plain.get .whnf).get? q'.e = some r := by
         unfold probeVal at hp
         rw [heag, hovl] at hp
@@ -231,7 +233,7 @@ theorem askAt_goes {w : WmP} {q : LkP} {σ : RState} {P env : Env} (hF : FnsLink
       rw [← hX] at c1 c4
       obtain ⟨e1, e2⟩ := met_hit hF.envwf hwf g2 hwX g3 g4 c1 c4 g1 hrE
       rw [← heag] at e1 e2
-      exact Goes.pure (h.next h.kok (Store.Ext.refl _) h.wf h.sb (Nat.le_refl _) h.e ⟨V, ⟨V, [], c2, c3, .nil, rfl⟩, g5 r s.sb V e1 e2⟩)
+      exact Goes.pure (h.next (σ₁ := σ.asked) h.kok.asked (Store.Ext.refl _) h.wf h.sb (Nat.le_refl _) h.e ⟨V, ⟨V, [], c2, c3, .nil, rfl⟩, g5 r s.sb V e1 e2⟩)
 
 /-- **Has this state been met before?** -/
 theorem ask_goes {w : WmP} {q : LkP} {σ : RState} {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.env = env) {s : MS} {n us v : Handle}
@@ -239,7 +241,7 @@ theorem ask_goes {w : WmP} {q : LkP} {σ : RState} {P env : Env} (hF : FnsLink P
   subst hqP; subst hqE
   obtain ⟨-, X, hH, hPr⟩ := h.disp
   obtain ⟨N, US, Xs, ht, -, -, hA, hX⟩ := hH.const hv
-  have hlen : s.sb - s.a = Xs.length := by have := hA.slots.1; omega
+  have hlen : s.sb - s.a = Xs.length := by have := hA.slots.1; lia
   unfold rAsk
   refine Goes.run (show (get : RM RState) σ = .ok (σ, σ) from rfl) ?_
   dsimp only
@@ -264,7 +266,7 @@ theorem ask_goes {w : WmP} {q : LkP} {σ : RState} {P env : Env} (hF : FnsLink P
     refine Goes.run he (Goes.ite (fun _ => kept) fun he0 => Goes.ite (fun _ => kept) fun hre => ?_)
     refine askAt_goes hF rfl rfl h' hv hK hon he he0 (by simpa using hre) (fun {As} hA' j hj => ?_) _
     obtain rfl : As = Xs := hA'.det (relOK_link q.env w.d) (k1.args (Nat.zero_le _) (Nat.zero_le _) hA)
-    exact k3 x rfl j hj (by omega)
+    exact k3 x rfl j hj (by lia)
 
 /-! ## The constant -/
 
@@ -302,14 +304,14 @@ theorem const_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q
     refine Goes.ite (fun h3 => Goes.pure (clink fun N' US' ht' h0 => ?_)) fun _ => Goes.ite (fun _ => Goes.pure hh) fun _ =>
       Goes.ite (fun _ => Goes.pure hh) fun hq2 => Goes.ite (fun _ => Goes.pure hh) fun hm => ?_
     · rw [ht] at ht'; cases ht'
-      rw [hX]; exact reduceNat_args (fun hh => by omega) (fun hh => by omega)
+      rw [hX]; exact reduceNat_args (fun hh => by lia) (fun hh => by lia)
     have hm0 : s.mode = 0 := by simpa using hm
     obtain ⟨A₀, B₀, rfl⟩ : ∃ A₀ B₀, Xs = [A₀, B₀] := by
       match Xs, hAl with
       | [A₀, B₀], _ => exact ⟨A₀, B₀, rfl⟩
-      | [], h => simp at h; omega
-      | [a₁], h => simp at h; omega
-      | a₁ :: a₂ :: a₃ :: rs, h => simp at h; omega
+      | [], h => simp at h; lia
+      | [a₁], h => simp at h; lia
+      | a₁ :: a₂ :: a₃ :: rs, h => simp at h; lia
     have hs0 := hA.slots.2 0 (by simp)
     have hs1 := hA.slots.2 1 (by simp)
     simp only [Nat.add_zero, List.getElem_cons_zero, List.getElem_cons_succ] at hs0 hs1
@@ -320,7 +322,7 @@ theorem const_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q
     refine Goes.bind (hF.force hk₁ k₁.wf hs1') fun y σ₂ hk₂ hx₂ ⟨y1, _, _, k₂⟩ => ?_
     have k₁₂ := k₁.trans k₂
     have hx₁₂ := hx₁.trans hx₂
-    have hop : (natBinOpOfH? w.fe n).isSome = true := hF.numOp (by omega) (by omega)
+    have hop : (natBinOpOfH? w.fe n).isSome = true := hF.numOp (by lia) (by lia)
     refine Goes.give ?_
     refine Goes.bind (natTwoH_runs (s₀ := gvS σ₂) (C := N) (US := US) (A := A₀) (B := B₀) hF.knot hk₂.gv (by rw [gvS_store]; exact viewE_grow hx₁₂ hv) (by rw [gvS_store]; exact decodeE_ext hx₁₂ ht)
         (by rw [gvS_store]; exact decodeE_ext hx₂ x1) (by rw [gvS_store]; exact y1) hgA.scope hgB.scope hop)
@@ -339,17 +341,17 @@ theorem const_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q
       have dy := decodeE_ext hx₃ y1
       have hsb := h.sb
       have hab : s.sb = s.a + 2 := by have : s.a + 2 = s.sb := by simpa using hAl
-                                      omega
-      obtain ⟨t1, t2, t3, t4⟩ := s.twoArgs_facts k₂.wf (by omega) (dec_bounds hk₃.wf dx).2 (dec_bounds hk₃.wf dy).2
+                                      lia
+      obtain ⟨t1, t2, t3, t4⟩ := s.twoArgs_facts k₂.wf (by lia) (dec_bounds hk₃.wf dx).2 (dec_bounds hk₃.wf dy).2
       have ht3 := decodeE_ext hx₁₃ ht
       have hH' : HeadAt q.env w.d σ₃.store s.sb 0 { s with A := s.twoArgs y.2 x.1 y.1 } X := by
-        refine ⟨.const N US, ⟨.const N US, [], [A₀, B₀]⟩, ht3, ?_, .refl _, ⟨.const, trivial⟩, .nil, .cons (show s.a < s.sb by omega) ?_ (.cons (show s.a + 1 < s.sb by omega) ?_ ?_), ?_⟩
+        refine ⟨.const N US, ⟨.const N US, [], [A₀, B₀]⟩, ht3, ?_, .refl _, ⟨.const, trivial⟩, .nil, .cons (show s.a < s.sb by lia) ?_ (.cons (show s.a + 1 < s.sb by lia) ?_ ?_), ?_⟩
         · show σ₃.store.lbr s.t < satLbr
           exact (noSat_iff hk₃.wf ht3).mpr trivial
-        · exact .node (by show s.a < Area.nSlots; omega) (by rw [t3]; exact (dec_bounds hk₃.wf dx).1) (by rw [t3]; exact dx) (hs0.good (gdInst_link w.d))
-        · exact .node (by show s.a + 1 < Area.nSlots; omega) (by rw [t4]; exact (dec_bounds hk₃.wf dy).1) (by rw [t4]; exact dy) (hs1.good (gdInst_link w.d))
+        · exact .node (by show s.a < Area.nSlots; lia) (by rw [t3]; exact (dec_bounds hk₃.wf dx).1) (by rw [t3]; exact dx) (hs0.good (gdInst_link w.d))
+        · exact .node (by show s.a + 1 < Area.nSlots; lia) (by rw [t4]; exact (dec_bounds hk₃.wf dy).1) (by rw [t4]; exact dy) (hs1.good (gdInst_link w.d))
         · show ArgsR _ _ _ _ _ _ _ s.sb (s.a + 1 + 1) []
-          rw [show s.a + 1 + 1 = s.sb by omega]; exact .nil
+          rw [show s.a + 1 + 1 = s.sb by lia]; exact .nil
         · rw [hX]; simp [TState.term, Expr.instantiateList]
       have hP3' : Prog q.env w.eager w.d w.rank q.cc q.X0 σ₃.store (s.twoArgs y.2 x.1 y.1) s.mode s.sb s.n s.paid X := by
         rw [hm0] at hP3 ⊢
@@ -381,7 +383,7 @@ theorem const_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q
         obtain ⟨hcc, k, g1, g2, -⟩ := hP4.mode0
         unfold Res
         rw [hcc]
-        exact whnf_of_ends hF.envwf (h.x0 hcc) g1 (by have := paid_pos s; omega) (Ends.lit hwc hrn hb)
+        exact whnf_of_ends hF.envwf (h.x0 hcc) g1 (by have := paid_pos s; lia) (Ends.lit hwc hrn hb)
       · refine h.next hk₄ hx₁₄ k₁₄.wf h.sb h.a h.e ⟨hm0, V₂, decodeE_ext hx₄ hV₂, hwV₂, ?_⟩
         exact (hP4.less (m' := 0 + 1) (paid_pos s)).round (by decide) (LUp.nat hwc hrn (by simpa using hb))
 

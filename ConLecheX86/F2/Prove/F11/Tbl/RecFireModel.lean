@@ -136,8 +136,8 @@ theorem node_of_viewE' {st : Store} {h : Handle} {v : NodeE} (hv : st.viewE? h =
 theorem units_e_ge' (v : NodeE) : 3 ≤ (Node.e v).units := by
   cases hs : (Node.e v).small
   · rw [ConLecheX86.Prove.Store.units_big hs]
-    have : 3 ≤ (Node.e v).words := by cases v <;> simp [Node.words] <;> (try split) <;> omega
-    omega
+    have : 3 ≤ (Node.e v).words := by cases v <;> simp [Node.words] <;> (try split) <;> lia
+    lia
   · simp [ConLecheX86.Prove.Store.units_small hs]
 
 theorem viewE_span' {st : Store} {us : List (BitVec 32)} (hwf : st.WF2) (har : ArenaOK2 st us) {h : Handle}

@@ -59,7 +59,7 @@ theorem lbr_spec {st : Store} (hwf : st.WF) {h : Handle} {e : Expr} (hd : st.dec
   | bvar i =>
     have hv := decodeE_bvar_inv hd
     simp only [Store.lbr, hdrD_of_viewE hwf hv, hdrOf, lbrSucc, Expr.bvarBound]
-    omega
+    lia
   | fvar idx ety _ =>
     obtain ⟨_, ty, -, hv, -, -⟩ := decodeE_fvar_inv hd
     simp only [Store.lbr, hdrD_of_viewE hwf hv, hdrOf, Expr.bvarBound, Nat.zero_le,
@@ -78,21 +78,21 @@ theorem lbr_spec {st : Store} (hwf : st.WF) {h : Handle} {e : Expr} (hd : st.dec
     have h2 := iha ha
     simp only [Store.lbr] at h1 h2
     simp only [Store.lbr, hdrD_of_viewE hwf hv, hdrOf, Expr.bvarBound]
-    omega
+    lia
   | lam et eb iht ihb =>
     obtain ⟨t, b, hv, -, -, ht, hb⟩ := decodeE_lam_inv hd
     have h1 := iht ht
     have h2 := ihb hb
     simp only [Store.lbr] at h1 h2
     simp only [Store.lbr, hdrD_of_viewE hwf hv, hdrOf, Expr.bvarBound, lbrPred]
-    split <;> omega
+    split <;> lia
   | forallE et eb iht ihb =>
     obtain ⟨t, b, hv, -, -, ht, hb⟩ := decodeE_forallE_inv hd
     have h1 := iht ht
     have h2 := ihb hb
     simp only [Store.lbr] at h1 h2
     simp only [Store.lbr, hdrD_of_viewE hwf hv, hdrOf, Expr.bvarBound, lbrPred]
-    split <;> omega
+    split <;> lia
   | letE et ev eb iht ihv ihb =>
     obtain ⟨t, v, b, hv, -, -, -, ht, hv', hb⟩ := decodeE_letE_inv hd
     have h1 := iht ht
@@ -100,7 +100,7 @@ theorem lbr_spec {st : Store} (hwf : st.WF) {h : Handle} {e : Expr} (hd : st.dec
     have h3 := ihb hb
     simp only [Store.lbr] at h1 h2 h3
     simp only [Store.lbr, hdrD_of_viewE hwf hv, hdrOf, Expr.bvarBound, lbrPred]
-    split <;> omega
+    split <;> lia
   | lit l =>
     cases l with
     | natVal v =>
@@ -136,7 +136,7 @@ theorem decodeE_bvarBound_le {st : Store} (hwf : st.WF) {h : Handle} {e : Expr} 
     rw [hq] at hf
     simp only [Node.fits, decide_eq_true_eq] at hf
     simp only [Expr.bvarBound, satLbr]
-    omega
+    lia
   | fvar idx ety _ => simp only [Expr.bvarBound, Nat.zero_le]
   | sort u => simp only [Expr.bvarBound, Nat.zero_le]
   | const n us => simp only [Expr.bvarBound, Nat.zero_le]
@@ -145,26 +145,26 @@ theorem decodeE_bvarBound_le {st : Store} (hwf : st.WF) {h : Handle} {e : Expr} 
     have h1 := ihf hf
     have h2 := iha ha
     simp only [Expr.bvarBound]
-    omega
+    lia
   | lam et eb iht ihb =>
     obtain ⟨t, b, -, -, -, ht, hb⟩ := decodeE_lam_inv hd
     have h1 := iht ht
     have h2 := ihb hb
     simp only [Expr.bvarBound]
-    omega
+    lia
   | forallE et eb iht ihb =>
     obtain ⟨t, b, -, -, -, ht, hb⟩ := decodeE_forallE_inv hd
     have h1 := iht ht
     have h2 := ihb hb
     simp only [Expr.bvarBound]
-    omega
+    lia
   | letE et ev eb iht ihv ihb =>
     obtain ⟨t, v, b, -, -, -, -, ht, hv', hb⟩ := decodeE_letE_inv hd
     have h1 := iht ht
     have h2 := ihv hv'
     have h3 := ihb hb
     simp only [Expr.bvarBound]
-    omega
+    lia
   | lit l => simp only [Expr.bvarBound, Nat.zero_le]
   | proj n i ee ih =>
     obtain ⟨nh, eh, -, -, -, -, he⟩ := decodeE_proj_inv hd

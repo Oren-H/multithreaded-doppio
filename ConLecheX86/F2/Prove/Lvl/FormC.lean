@@ -39,7 +39,7 @@ theorem flat_le (l r : Level) : Level.Flat.flatCode l r < 8 := by
     · rename_i L _ _ _ R _ _
       have h1 := Bool.toNat_le (Level.Flat.constLe L R && Level.Flat.paramLe L R)
       have h2 := Bool.toNat_le (Level.Flat.constLe R L && Level.Flat.paramLe R L)
-      omega
+      lia
 
 theorem nf_le (l r : Level) : Level.Nf.nfCode l r < 8 := by
   unfold Level.Nf.nfCode
@@ -49,7 +49,7 @@ theorem nf_le (l r : Level) : Level.Nf.nfCode l r < 8 := by
     | (rename_i x _ _ _ y _ _
        have h1 := Bool.toNat_le x
        have h2 := Bool.toNat_le y
-       omega)
+       lia)
 
 /-- The answer of the first where it has one, else the second's. -/
 theorem form_flat {l r : Level} (h : Level.Flat.flatCode l r ≠ 0) : Level.form l r = Level.Flat.flatCode l r := by
@@ -64,7 +64,7 @@ theorem t_zero {r : BitVec 64} {c : Nat} (hc : c < 8) (h : r = BitVec.ofNat 64 c
   subst h
   have h1 := congrArg BitVec.toNat hz
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h1
-  omega
+  lia
 
 theorem t_pos {r : BitVec 64} {c : Nat} (h : r = BitVec.ofNat 64 c) (hz : (BitVec.setWidth 32 r == 0#32) = false) : c ≠ 0 := by
   rintro rfl
@@ -81,7 +81,7 @@ theorem t_seven {r : BitVec 64} {c : Nat} (hc : c < 8) (h : r = BitVec.ofNat 64 
   · intro h1
     have h2 := congrArg BitVec.toNat h1
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h2
-    omega
+    lia
   · rintro rfl; rfl
 
 /-- `andl $1, %eax`. -/

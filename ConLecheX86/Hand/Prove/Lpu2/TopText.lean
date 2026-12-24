@@ -19,7 +19,7 @@ variable [XHost]
 
 /-- **`all_lparams_defined` meets `allLPU2`** at every placement `k` of the reader's text of its file, given the
 same callee contracts. -/
-theorem allLPU2_meets_of {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.all_lparams_defined k)
+theorem allLPU2_meets_of {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.all_lparams_defined k)
     (hfirst : firstC.Meets 0 (Kraken.Labels.label! "names_first"))
     (hw : wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap"))
     (hlp : ∀ ans, (lpGoC ans).Meets 0 (Kraken.Labels.label! "lp_go"))

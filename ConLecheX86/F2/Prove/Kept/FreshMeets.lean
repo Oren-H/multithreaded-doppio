@@ -60,10 +60,10 @@ theorem nres_valU {u : BitVec 32} {v : Node} {hd : Hdr} {r : Bool} (h : HdrOK (u
   cases r
   · have : u.toNat % 18446744073709551616 / 1024 % 2 = 1 := by simpa using hn
     simp only [ite_false, Bool.false_eq_true]
-    omega
+    lia
   · have : ¬ (u.toNat % 18446744073709551616 / 1024 % 2 = 1) := by simpa using hn
     simp only [ite_true]
-    omega
+    lia
 
 omit [XHost] in
 /-- Only the R set changes: the unit invariant holds of the store with another R set. -/
@@ -127,9 +127,9 @@ theorem kf_entry {k : Nat} (hk : XInfixAt kfCode k) (hc : resWalkC.Meets 0 (Krak
   have hcap := hok.wf2.cap_le
   have hu := Node.units_pos ent.node
   simp only [Handle] at hs1 hs2
-  have hh : x.h < x.img.us.length := by simp only [Handle]; omega
+  have hh : x.h < x.img.us.length := by simp only [Handle]; lia
   simp only [Handle] at hh
-  have hh32 : x.h < 2 ^ 32 := by simp only [Handle]; omega
+  have hh32 : x.h < 2 ^ 32 := by simp only [Handle]; lia
   simp only [Handle] at hh32
   have hrs : RdOK s.regs.rsp.toBitVec 8 := hstk.ret (by decide)
   xrun hk
@@ -137,16 +137,16 @@ theorem kf_entry {k : Nat} (hk : XInfixAt kfCode k) (hc : resWalkC.Meets 0 (Krak
     rename_i hz
     have hv0 : x.V.ovl = [] := hovl.mp hz
     rw [split16]
-    have hsub16 : s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 := by bv_omega
+    have hsub16 : s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     xcallHe hc with (rwArgs x) (frame := F)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [resWalkCB, rwCells, rwArgs, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       rw [hsub16, memRegion_zero, SepProp.emp_sepConj]
       xent
     case hal =>
       show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0
-      have := hal; simp only [Kraken.X64.Stack.EntryAligned] at this; bv_omega
+      have := hal; simp only [Kraken.X64.Stack.EntryAligned] at this; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => exact hdf
     case hargs =>
       simp only [resWalkCB, rwArgs, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
@@ -157,7 +157,7 @@ theorem kf_entry {k : Nat} (hk : XInfixAt kfCode k) (hc : resWalkC.Meets 0 (Krak
     case hstk =>
       simp only [Reg64s.get64]
       rw [hsub16]
-      exact harea.guard (by have := harea.1; omega)
+      exact harea.guard (by have := harea.1; lia)
     case hend =>
       intro ra' a' s' hends hm'
       have hg := GiveUpAt.trans (t := t) hends h14 h15 hkept
@@ -205,7 +205,7 @@ theorem fresh_meets_code {k : Nat} (hk : XInfixAt kfCode k)
     (hc : resWalkC.Meets 0 (Kraken.Labels.label! "res_walk")) :
     freshC.Meets 16 (Kraken.Labels.label! "kr_fresh") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (kcuts x R ra t).runs_label (fun | .entry => kf_entry hk hc x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk, hal⟩ hmem

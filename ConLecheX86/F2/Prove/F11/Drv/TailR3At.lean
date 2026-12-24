@@ -161,16 +161,16 @@ theorem r_recs_at {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Prove.F11
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 40) % 2 ^ 64 := by
       rw [htsp, BitVec.toNat_add]; rfl
     have := s.regs.rsp.toBitVec.isLt
-    omega
+    lia
   have hts : t.regs.rsp.toBitVec - 40#64 = s.regs.rsp.toBitVec := by
     rw [htsp]; exact BitVec.add_sub_cancel _ _
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by omega)
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by lia)
   rw [hts] at hsr hsw
   have harea' : StackArea a.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := harea.below (n := 48) (by omega)
+    have := harea.below (n := 48) (by lia)
     rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 8#64 by
-      rw [htsp]; bv_omega] at this
-  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by omega
+      rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
+  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by lia
   have hRall : ROAcc (g.Rx ++ w.Rn ++ a.a.R) :=
     tail_roAcc_append (tail_roAcc_append hrxacc hRnacc) hxa.1
   have hR0acc : ROAcc a.a.R0 := roAcc_suffix R1 a.a.R0 (hR1 ▸ hxa.1)
@@ -199,7 +199,7 @@ theorem r_recs_at {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Prove.F11
   case hrep => exact hrep
   case htop => exact Nat.le_trans hφ hφt
   case hlo => exact hlim
-  case hneed => show a.lo.toNat + nS + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show a.lo.toNat + nS + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hroom => exact hroom
   case hacc => exact hka
   case hracc => exact hra.mono hrt hroom.le2
@@ -243,7 +243,7 @@ theorem r_recs_at {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Prove.F11
     case hrep => exact hrep1
     case htop => exact Nat.le_trans hφ1 (Nat.le_trans hφ hφt)
     case hlo => exact hlim
-    case hneed => show a.lo.toNat + nO + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+    case hneed => show a.lo.toNat + nO + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
     case hroom => exact hroom1
     case hacc => exact hka1
     case hracc => exact hra.mono (Nat.le_trans hrt hrt1) hroom1.le2
@@ -292,7 +292,7 @@ theorem r_recs_at {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Prove.F11
       case hrep => exact hrep2
       case htop => exact Nat.le_trans hφ2 (Nat.le_trans hφ1 (Nat.le_trans hφ hφt))
       case hlo => exact hlim
-      case hneed => show a.lo.toNat + (64 + nT) + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+      case hneed => show a.lo.toNat + (64 + nT) + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
       case hroom => exact hroom2
       case hacc => exact hka2
       case hracc => exact hra.mono (Nat.le_trans hrt (Nat.le_trans hrt1 hrt2)) hroom2.le2
@@ -331,7 +331,7 @@ theorem r_recs_at {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Prove.F11
             simp only [List.isEmpty_iff_length_eq_zero, hlen2]
             by_cases hy : ys.length = 0
             · rw [hy]; simp
-            · rw [if_pos (by omega), if_neg hy]
+            · rw [if_pos (by lia), if_neg hy]
           have h7 : (@checkBlockTablesF2 RState T.I g.fe2b a.a.Q : RM Unit)
               (Nat.repeat (@IndCtx.bumpGen RState T.I)
                 (if (consBlockRecsBareTemp (qv T a).p 0 g.gs g.fe2b []).2.isEmpty = true then 0 else 1) σ1)
@@ -357,7 +357,7 @@ theorem r_recs_at {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Prove.F11
                 (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext2 hext3 hext2_pk hext3_pk)),
             Nat.le_trans hrt (Nat.le_trans hrt1 (Nat.le_trans hrt2 hrt3)), hroom3⟩ trivial ?_
         · show s.regs.rsp.toBitVec + 48#64 = t.regs.rsp.toBitVec + 8#64
-          rw [htsp]; bv_omega
+          rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
         ·
           have hRoom : ((Dgen.ownCells g.Rx ∗ g.J) ∗ (memRegion g.rt (rt2.toNat - g.rt.toNat) ∗
               memRegion rt2 (rt3.toNat - rt2.toNat))) ⊢ memRegion a.rt (rt3.toNat - a.rt.toNat) := by
@@ -386,7 +386,7 @@ theorem r_recs_at {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Prove.F11
                               memRegion a.lo (s.regs.rsp.toBitVec.toNat - a.lo.toNat))))))))))) ∗ R) := by
             delta ConLecheX86.F2.Prove.F11.Drv.CheckBlockTail.PW.rest
             xsep hm
-          rw [htsp, frame5s (lo := a.lo) (p := s.regs.rsp.toBitVec) (by rw [h40']; omega)]
+          rw [htsp, frame5s (lo := a.lo) (p := s.regs.rsp.toBitVec) (by rw [h40']; lia)]
           refine Satisfies.mono ?_ hm1
           exact sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono_left (sepConj_mono_right
             (sepConj_mono_right (sepConj_mono_right (sepConj_mono

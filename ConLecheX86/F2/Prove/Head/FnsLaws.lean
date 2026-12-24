@@ -42,7 +42,7 @@ theorem kExtKeep_force : (∀ (A : Area) (i : Nat), KExtKeep (wmForceHF2 lr A i)
   · intro fS ihS A t e L
     dsimp only
     refine kExtKeep_bind (kExtKeep_of_stateSame kStateSame_get) (fun _ => ?_)
-    exact kExtKeep_bind (ihS _ _ _) (fun _ => kExtKeep_bind (hlr _ _ _) (fun _ => kExtKeep_pure _))
+    exact kExtKeep_bind (ihS _ _ _) (fun _ => kExtKeep_bind (kExtKeep_asks (hlr _ _ _)) (fun _ => kExtKeep_pure _))
   · intro fF fS ihF ihS A e n
     cases n with
     | zero => exact kExtKeep_pure _
@@ -52,7 +52,7 @@ theorem kExtKeep_force : (∀ (A : Area) (i : Nat), KExtKeep (wmForceHF2 lr A i)
   · intro fS ihS A t e
     dsimp only
     refine kExtKeep_bind (kExtKeep_of_stateSame kStateSame_get) (fun _ => kExtKeep_ite (kExtKeep_pure _) ?_)
-    exact kExtKeep_bind (ihS _ _ _) (fun _ => kExtKeep_bind (ConLecheX86.F2.Prove.F11.ExtKeep.M3c.kExtKeep_Red_instRevRange _ _ _ _ _) (fun _ => kExtKeep_pure _))
+    exact kExtKeep_bind (ihS _ _ _) (fun _ => kExtKeep_bind (ConLecheX86.F2.Prove.F11.ExtKeep.M3a.kExtKeep_askRangeH _ _ _ _) (fun _ => kExtKeep_pure _))
 
 end Walks
 
@@ -131,13 +131,17 @@ theorem kExtKeep_xSeenBy (pe : Handle) (i : Nat) : KExtKeep (ConLecheX86.Hand.Mo
   · exact store_xPut _ _ _
   · rfl
 
+theorem kExtKeep_askSeenBy (pe : Handle) (i : Nat) : KExtKeep (ConLecheX86.Hand.Model.SeenBy.askSeenByH pe i) := by
+  unfold ConLecheX86.Hand.Model.SeenBy.askSeenByH
+  exact kExtKeep_bind (kExtKeep_xSeenBy pe i) (fun _ => kExtKeep_ite (kExtKeep_asks (kExtKeep_pure _)) (kExtKeep_pure _))
+
 variable {lr : EnvV → Handle → Handle → Array Handle → RM Handle} {ask : Handle → RM Bool}
 
 theorem fnsKeepX_wmC {fe : EnvV} {e : Bool} {k : KnotH} (hlr : ∀ L t args, KExtKeep (lr fe L t args)) (hask : ∀ c, KExtKeep (ask c)) (hK : KnotKeepsX k) :
     FnsKeepX (wmC lr ask fe e k) where
   force := (kExtKeep_force hlr).1
   inst := (kExtKeep_force hlr).2.2.2
-  lv := kExtKeep_wmLv fe
+  lv := fun t L => kExtKeep_asks (kExtKeep_wmLv fe t L)
   lr := hlr
   iota := fun d c us ci x => by
     cases ci with
@@ -147,7 +151,7 @@ theorem fnsKeepX_wmC {fe : EnvV} {e : Bool} {k : KnotH} (hlr : ∀ L t args, KEx
     cases ci with
     | recInfo cv mI rP isK rules => exact ConLecheX86.F2.Prove.F11.ExtKeep.Iota.kExtKeep_iotaRecH hK _ _ _ _ _ _ _ _ _ _ _
     | _ => exact kExtKeep_throw _
-  seenBy := kExtKeep_xSeenBy
+  seenBy := kExtKeep_askSeenBy
   askRaw := hask
   enter := by
     intro s s' a h

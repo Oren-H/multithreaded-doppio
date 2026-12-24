@@ -76,7 +76,7 @@ theorem way_call [XHost] {V : Tables2} {dm dd dd' : Nat} {goC : Contract (ConLec
   refine Pin.wpS_callPin (x := (⟨x.args, x.vs.length, c.st, c.ws.gen, x.wbase, c.ws.ws, c.ws.c48, c.ws.nst⟩ : OArgs)) (D := D)
     (F := StoreCells2 s.regs.r15.toBitVec s.regs.r14.toBitVec c.img ∗ V.cells s.regs.r14.toBitVec c.vi ∗ StateCells s.regs.r14.toBitVec x.lim x.top j ∗
       ConLecheX86.Prove.Store.pointsToWords32 (x.top - BitVec.ofNat 64 (4 * x.vs.length)) x.vs ∗ F)
-    htgt1 hold (by omega) hD ?_ hal hdf ⟨hc.wlen, hwb, hc.stamps, hm1, by rw [hm2]; exact hm3, hm5, hbp⟩ ?_ ?_ ?_ ?_
+    htgt1 hold (by lia) hD ?_ hal hdf ⟨hc.wlen, hwb, hc.stamps, hm1, by rw [hm2]; exact hm3, hm5, hbp⟩ ?_ ?_ ?_ ?_
   · refine Entails.trans hmem (sepConj_mono_right (Entails.of_eq ?_))
     show _ = OldMem s.regs.r14.toBitVec _ c.ws.gen c.ws.ws c.ws.c48 c.ws.nst ∗ _
     simp only [cellsAt, WalkCellsM, WalkCells, OldPart, OldMem]
@@ -128,11 +128,11 @@ theorem way_call [XHost] {V : Tables2} {dm dd dd' : Nat} {goC : Contract (ConLec
         rw [h14, h15]; exact hsa.of_grow hc.grow
       · show V.acc s.regs.r14.toBitVec c.vi
         rw [h14]; exact hc.vacc
-    · exact hstk.mono (by omega) (by omega)
+    · exact hstk.mono (by lia) (by lia)
   · intro ra a' s' he _
     exact he.elim
   · exact ⟨by show WrOK s.regs.r14.toBitVec 4096; rw [h14]; exact hsa.state, hwW⟩
-  · exact hstk.mono (by omega) (by omega)
+  · exact hstk.mono (by lia) (by lia)
 
 /-- **What the two ways call.** -/
 structure Older [XHost] (V : Tables2) (dm : Nat) : Prop where

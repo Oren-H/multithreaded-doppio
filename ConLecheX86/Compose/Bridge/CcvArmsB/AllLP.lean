@@ -38,7 +38,7 @@ def tailOf (sl : List (BitVec 64)) (n : Nat) : List (BitVec 32) := (halves sl).d
 theorem pvOf_length {sl : List (BitVec 64)} {n : Nat} (h : n + 1 ≤ 2 * sl.length) : (pvOf sl n).length = n + 1 := by
   unfold pvOf
   rw [List.length_take, halves_length]
-  omega
+  lia
 
 theorem pvOf_getD {sl : List (BitVec 64)} {n i : Nat} (hi : i < n + 1) :
     ((pvOf sl n).getD i 0#32).toNat = u32At sl 0 i := by
@@ -66,11 +66,11 @@ theorem names_pv {sl : List (BitVec 64)} {lps : List Handle} (hlen : lps.length 
   have hpl := pvOf_length (n := lps.length) hlen
   unfold ConLecheX86.Prove.F9.Lp.names
   apply List.ext_getElem
-  · rw [List.length_map, List.length_drop, hpl]; omega
+  · rw [List.length_map, List.length_drop, hpl]; lia
   · intro i h1 h2
     rw [List.getElem_map, List.getElem_drop]
-    have hi1 : 1 + i < (pvOf sl lps.length).length := by rw [hpl]; omega
-    have e := pvOf_getD (sl := sl) (n := lps.length) (i := 1 + i) (by omega)
+    have hi1 : 1 + i < (pvOf sl lps.length).length := by rw [hpl]; lia
+    have e := pvOf_getD (sl := sl) (n := lps.length) (i := 1 + i) (by lia)
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi1, Option.getD_some] at e
     rw [e, Nat.add_comm 1 i]
     exact h i h2
@@ -79,8 +79,8 @@ theorem names_pv {sl : List (BitVec 64)} {lps : List Handle} (hlen : lps.length 
 theorem psOK_pv {sl : List (BitVec 64)} {n : Nat} (hlen : n + 1 ≤ 2 * sl.length) (h0 : u32At sl 0 0 = n) :
     ConLecheX86.Prove.F9.Lp.PsOK (pvOf sl n) := by
   have hpl := pvOf_length (n := n) hlen
-  refine ⟨by rw [hpl]; omega, ?_⟩
-  rw [pvOf_getD (sl := sl) (n := n) (i := 0) (by omega), h0, hpl]
+  refine ⟨by rw [hpl]; lia, ?_⟩
+  rw [pvOf_getD (sl := sl) (n := n) (i := 0) (by lia), h0, hpl]
 
 /-- **The slice is the lent halves and the trailing ones.** -/
 theorem slice_split (a : BitVec 64) (sl : List (BitVec 64)) (n : Nat) (h : n + 1 ≤ 2 * sl.length) :
@@ -95,7 +95,7 @@ theorem slice_split (a : BitVec 64) (sl : List (BitVec 64)) (n : Nat) (h : n + 1
 theorem words3 (a : BitVec 64) (ws : List (BitVec 64)) (l k : Nat) (hl : l ≤ ws.length) :
     (a ↦₆₄* ws) = (a ↦₆₄* ws.take l) ∗ ((a + BitVec.ofNat 64 (8 * l)) ↦₆₄* (ws.drop l).take k) ∗
       ((a + BitVec.ofNat 64 (8 * l) + BitVec.ofNat 64 (8 * ((ws.drop l).take k).length)) ↦₆₄* (ws.drop l).drop k) := by
-  have e1 : (ws.take l).length = l := by rw [List.length_take]; omega
+  have e1 : (ws.take l).length = l := by rw [List.length_take]; lia
   conv => lhs; rw [← List.take_append_drop l ws, ← List.take_append_drop k (ws.drop l)]
   rw [WordList.words_append, WordList.words_append, e1]
 

@@ -32,7 +32,7 @@ theorem split_ret {lo r : BitVec 64} (hlo : lo.toNat + 8 ≤ r.toNat) :
       memRegion (r - 8#64) 8 ∗ memRegion lo ((r - 8#64).toNat - lo.toNat) := by
   have hrl := r.isLt
   have hsub : (r - 8#64).toNat = r.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [memRegion_split_below (n := 8) hlo, hsub]
 
 variable [XHost]
@@ -68,7 +68,7 @@ theorem wpS_callCr {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Machin
   have hsp := callEntry_rsp' s 0
   have hsplit := split_ret (lo := y.lo) (r := s.regs.rsp.toBitVec) hneed
   let y' : CArgs := { y with aws := aws, f := fu }
-  refine wpS_callR' htgt hc (x := y') (F := F) (D := 8) (by omega) (by decide) ?_ hal16 hdf ?_ ?_ ?_ ?_ ?_
+  refine wpS_callR' htgt hc (x := y') (F := F) (D := 8) (by lia) (by decide) ?_ hal16 hdf ?_ ?_ ?_ ?_ ?_
   · refine SepProp.entails_trans hmem ?_
     show _ ⊢ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 8) 8 ∗
       (CrCells y' aws fu (callEntry s 0).noMem.regs.rsp.toBitVec ∗ F)
@@ -110,8 +110,8 @@ theorem wpS_callCr {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Machin
   · show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
     have hsub8 : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
       have := s.regs.rsp.toBitVec.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-    exact StackArea.guard (slack := 0) harea (by omega)
+      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+    exact StackArea.guard (slack := 0) harea (by lia)
 
 /-- **The call rule of `cr_go_set`** (from `cr_go__m3` and `cr_go__k1`): `cr_go`'s, with the callee's node not
 answered by the base test (`hnb`). -/
@@ -145,7 +145,7 @@ theorem wpS_callCrSet {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Mac
   have hsp := callEntry_rsp' s 0
   have hsplit := split_ret (lo := y.lo) (r := s.regs.rsp.toBitVec) hneed
   let y' : CArgs := { y with aws := aws, f := fu }
-  refine wpS_callR' htgt hc (x := y') (F := F) (D := 8) (by omega) (by decide) ?_ hal16 hdf ?_ ?_ ?_ ?_ ?_
+  refine wpS_callR' htgt hc (x := y') (F := F) (D := 8) (by lia) (by decide) ?_ hal16 hdf ?_ ?_ ?_ ?_ ?_
   · refine SepProp.entails_trans hmem ?_
     show _ ⊢ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 8) 8 ∗
       (CrCells y' aws fu (callEntry s 0).noMem.regs.rsp.toBitVec ∗ F)
@@ -187,8 +187,8 @@ theorem wpS_callCrSet {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Mac
   · show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
     have hsub8 : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
       have := s.regs.rsp.toBitVec.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-    exact StackArea.guard (slack := 0) harea (by omega)
+      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+    exact StackArea.guard (slack := 0) harea (by lia)
 
 /-- **The call rule of `cr_find`** (from `cr_go`'s `proj` arm): the caller's memory holds `cr_find`'s cells
 (`FindCells y fu rsp`, the ghost `y` with the name handle) and a frame `F`. -/
@@ -211,10 +211,10 @@ theorem wpS_callFind {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Mach
       (s'.dmem ⊨ SepProp.anyHeap ∗ F) → E a' s') :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (SepProp.Satisfies P) := by
   have hsp := callEntry_rsp' s 0
-  have hsplit := split_ret (lo := y.lo) (r := s.regs.rsp.toBitVec) (by omega)
+  have hsplit := split_ret (lo := y.lo) (r := s.regs.rsp.toBitVec) (by lia)
   have hrl := s.regs.rsp.toBitVec.isLt
   let y' : CArgs := { y with f := fu }
-  refine wpS_callR' htgt hc (x := y') (F := F) (D := 8) (by omega) (by decide) ?_ hal16 hdf ?_ ?_ ?_ ?_ ?_
+  refine wpS_callR' htgt hc (x := y') (F := F) (D := 8) (by lia) (by decide) ?_ hal16 hdf ?_ ?_ ?_ ?_ ?_
   · refine SepProp.entails_trans hmem ?_
     show _ ⊢ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 8) 8 ∗
       (FindCells y' fu (callEntry s 0).noMem.regs.rsp.toBitVec ∗ F)
@@ -232,7 +232,7 @@ theorem wpS_callFind {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Mach
     · show (callEntry s 0).regs.rdi.toBitVec.toNat = y.h
       simpa [callEntry, Reg64s.get64, Reg64s.set64] using hdi
     · show y.lo.toNat + 16 ≤ (callEntry s 0).noMem.regs.rsp.toBitVec.toNat
-      rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+      rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   · intro s' hres mm hmm
     obtain ⟨hh, hh1, hh2⟩ := hmm
     simp only [crFindX, crFindC, sepExists_sepConj_left, sepExists_sepConj_right] at hh1
@@ -253,7 +253,7 @@ theorem wpS_callFind {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Mach
   · show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
     have hsub8 : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
       have := s.regs.rsp.toBitVec.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-    exact StackArea.guard (slack := 0) harea (by omega)
+      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+    exact StackArea.guard (slack := 0) harea (by lia)
 
 end ConLecheX86.F2.Prove.F9.Cr

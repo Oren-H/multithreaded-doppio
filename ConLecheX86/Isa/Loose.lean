@@ -142,7 +142,7 @@ theorem loose_bytes {a : BitVec 64} {bs : List (BitVec 8)} :
   have hlen : ((List.range bs.length).map f).length = bs.length := by simp
   refine ⟨⟨hlen, fun j hj hW => ?_⟩, pointsToBytes_holds.mpr ⟨by rw [hlen]; exact hl, ?_⟩⟩
   · have hx : ((a + BitVec.ofNat 64 j) - a).toNat = j := by
-      have : j < 2 ^ 64 := by omega
+      have : j < 2 ^ 64 := by lia
       rw [BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt this
     have k := hc (a + BitVec.ofNat 64 j)
     have k' := cellLoose_eq hW k

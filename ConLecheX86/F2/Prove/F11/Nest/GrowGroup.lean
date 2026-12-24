@@ -57,10 +57,10 @@ theorem grp_entry0 {A A4 : BitVec 64} (h : A + 4#64 = A4) (x y : BitVec 32) :
   rw [pointsToWords64_cons, pointsToWords64_nil, sepConj_emp, pts32_pair]
   exact SepProp.entails_refl _
 
-theorem a56_4 (r : BitVec 64) : r - 56#64 + 4#64 = r - 52#64 := by bv_omega
-theorem a56_8 (r : BitVec 64) : r - 56#64 + 8#64 = r - 48#64 := by bv_omega
-theorem a56_16 (r : BitVec 64) : r - 56#64 + 16#64 = r - 40#64 := by bv_omega
-theorem a56_20 (r : BitVec 64) : r - 56#64 + 20#64 = r - 36#64 := by bv_omega
+theorem a56_4 (r : BitVec 64) : r - 56#64 + 4#64 = r - 52#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+theorem a56_8 (r : BitVec 64) : r - 56#64 + 8#64 = r - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+theorem a56_16 (r : BitVec 64) : r - 56#64 + 16#64 = r - 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+theorem a56_20 (r : BitVec 64) : r - 56#64 + 20#64 = r - 36#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 theorem a8_4 (r : BitVec 64) : r + 8#64 + 4#64 = r + 12#64 := by rw [BitVec.add_assoc]; rfl
 
 /-- Literal offsets added in two steps. -/
@@ -78,12 +78,12 @@ theorem frame13s {lo b : BitVec 64} (h1 : lo.toNat ≤ b.toNat) (h2 : b.toNat + 
       memRegion (b + 96#64) 8)))))))))))))) := by
   have e : (b + 104#64).toNat = b.toNat + 104 := by
     rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := 104) (by decide), Nat.mod_eq_of_lt h2]
-  rw [e, show b.toNat + 104 - lo.toNat = (b.toNat - lo.toNat) + 104 by omega,
-    memRegion_split lo _ 104 (by omega)]
+  rw [e, show b.toNat + 104 - lo.toNat = (b.toNat - lo.toNat) + 104 by lia,
+    memRegion_split lo _ 104 (by lia)]
   have hb : lo + BitVec.ofNat 64 (b.toNat - lo.toNat) = b := by
     apply BitVec.eq_of_toNat_eq
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := b.toNat - lo.toNat) (by omega),
-      show lo.toNat + (b.toNat - lo.toNat) = b.toNat by omega, Nat.mod_eq_of_lt b.isLt]
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := b.toNat - lo.toNat) (by lia),
+      show lo.toNat + (b.toNat - lo.toNat) = b.toNat by lia, Nat.mod_eq_of_lt b.isLt]
   rw [hb]
   rw [region_peel b (b + 8#64) 8 96 104 rfl rfl (by decide),
     region_peel (b + 8#64) (b + 16#64) 8 88 96 rfl (addc b 8 8 16 rfl) (by decide),
@@ -100,7 +100,7 @@ theorem frame13s {lo b : BitVec 64} (h1 : lo.toNat ≤ b.toNat) (h2 : b.toNat + 
     region_peel (b + 80#64) (b + 88#64) 8 16 24 rfl (addc b 80 8 88 rfl) (by decide),
     region_peel (b + 88#64) (b + 96#64) 8 8 16 rfl (addc b 88 8 96 rfl) (by decide)]
 
-theorem sub112 (b : BitVec 64) : b + 104#64 - BitVec.ofNat 64 112 = b - 8#64 := by bv_omega
+theorem sub112 (b : BitVec 64) : b + 104#64 - BitVec.ofNat 64 112 = b - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 theorem ofNat_mul8 (i : Nat) : BitVec.ofNat 64 i * 8#64 = BitVec.ofNat 64 (8 * i) := by
   apply BitVec.eq_of_toNat_eq
@@ -115,14 +115,14 @@ theorem slot_split (rt : BitVec 64) (i n : Nat) (hi : i < n) (hn : n < 2 ^ 32) :
           memRegion (rt + BitVec.ofNat 64 (16 + 8 * (i + 1))) (8 * (n - (i + 1)))) := by
   have e0 : rt + BitVec.ofNat 64 (16 + 8 * i) = rt + 16#64 + BitVec.ofNat 64 i * 8#64 := by
     rw [BitVec.add_assoc, BitVec.ofNat_add, ofNat_mul8]
-  have e1 : 8 * (n - i) = 4 + (4 + 8 * (n - (i + 1))) := by omega
+  have e1 : 8 * (n - i) = 4 + (4 + 8 * (n - (i + 1))) := by lia
   have e2 : rt + 16#64 + BitVec.ofNat 64 i * 8#64 + BitVec.ofNat 64 4 + BitVec.ofNat 64 4 =
       rt + BitVec.ofNat 64 (16 + 8 * (i + 1)) := by
     rw [addc _ 4 4 8 rfl, ← e0, addc _ _ 8 _ rfl]
     congr 2
-  rw [e0, e1, memRegion_split (rt + 16#64 + BitVec.ofNat 64 i * 8#64) 4 (4 + 8 * (n - (i + 1))) (by omega),
+  rw [e0, e1, memRegion_split (rt + 16#64 + BitVec.ofNat 64 i * 8#64) 4 (4 + 8 * (n - (i + 1))) (by lia),
     memRegion_split (rt + 16#64 + BitVec.ofNat 64 i * 8#64 + BitVec.ofNat 64 4) 4 (8 * (n - (i + 1)))
-      (by omega), e2]
+      (by lia), e2]
 
 /-- `junk_join` as an entailment. -/
 theorem junk_join_ent (a b c : BitVec 64) (h1 : a.toNat ≤ b.toNat) (h2 : b.toNat ≤ c.toNat) :
@@ -133,7 +133,7 @@ theorem slot_addr (rt : BitVec 64) (i : Nat) :
     rt + 8#64 + BitVec.ofNat 64 (8 * (i + 1)) = rt + 16#64 + BitVec.ofNat 64 i * 8#64 := by
   rw [ofNat_mul8, BitVec.add_assoc, BitVec.add_assoc, ← BitVec.ofNat_add, ← BitVec.ofNat_add]
   congr 2
-  omega
+  lia
 
 /-- A memory that holds `X ∗ anyHeap` beside `Y` holds `X ∗ Y`. -/
 theorem sat_drop_mid {X Y : SepProp} {m : Mem 64} (h : m ⊨ (X ∗ anyHeap) ∗ Y) : m ⊨ X ∗ Y := by
@@ -204,7 +204,7 @@ theorem grpOut_done {rt rt' gT : BitVec 64} {ws : List (BitVec 64)} {grp : List 
       GrpOut rt rt' rt grp := by
   unfold GrpOut
   refine SepProp.entails_trans ?_ (sepExists_intro ws)
-  refine SepProp.entails_trans ?_ (pure_intro ⟨hws.1, hws.2, Nat.le_refl _, by rw [hlen]; omega⟩)
+  refine SepProp.entails_trans ?_ (pure_intro ⟨hws.1, hws.2, Nat.le_refl _, by rw [hlen]; lia⟩)
   have e1 : rt + BitVec.ofNat 64 (8 * (grp.length + 1)) = gT := by
     rw [hgT, hlen, show n + 1 + 1 = n + 2 from rfl]
   have e2 : rt'.toNat - (rt.toNat + 8 * (grp.length + 1)) = rt'.toNat - gT.toNat := by

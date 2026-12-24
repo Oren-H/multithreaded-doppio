@@ -43,7 +43,7 @@ theorem isRec_meets_code {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : nd +
     (hma : (mentionsAnyG T nd).Meets 0 (Kraken.Labels.label! "ib_mentions_any")) :
     (isRecC T).Meets 0 (Kraken.Labels.label! "ib_is_rec") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts T x R ra t).runs_label
     (fun

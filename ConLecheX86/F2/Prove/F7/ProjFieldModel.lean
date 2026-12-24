@@ -360,7 +360,7 @@ theorem args_other {h : Handle} {v : NodeE} {L : List Handle} (hv : st.viewE? h 
 theorem step_take {h : Handle} {as : List Handle} {m : Nat} (hL : Red.appArgsAccS st h [] = some (as.take (m + 1))) (hm : m < as.length) :
     ∃ f a, st.viewE? h = some (.app f a) ∧ f < h ∧ Red.appArgsAccS st f [] = some (as.take m) ∧ as[m]? = some a := by
   have hne : as.take (m + 1) ≠ [] := by
-    intro e; have := congrArg List.length e; rw [List.length_take, List.length_nil] at this; omega
+    intro e; have := congrArg List.length e; rw [List.length_take, List.length_nil] at this; lia
   obtain ⟨f, a, L', hv, hf, hL', e⟩ := ReduceProj.step_split hL hne
   rw [List.take_succ_eq_append_getElem hm] at e
   obtain ⟨e1, e2⟩ := List.append_inj' e rfl

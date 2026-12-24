@@ -540,7 +540,7 @@ theorem holeS_re (ctx : NestCtx) (prog : List NestHole) :
     by_cases c : ctx.nP ≤ i ∧ i < ctx.hiAt 0
     · refine Re.congr ?_ (fun s _ => holeS_zero_pos c)
       have hmem : ctx.names.getD (i - ctx.nP) default ∈ ctx.names := by
-        apply ConLecheX86.Prove.F11.Replace.RfvAux.getD_mem; unfold NestCtx.hiAt at c; omega
+        apply ConLecheX86.Prove.F11.Replace.RfvAux.getD_mem; unfold NestCtx.hiAt at c; lia
       refine Re.bind (Re.internE hwf ⟨hnames _ hmem, hlvls⟩) fun hd sh _ wh xh qh => ?_
       refine Re.map (g := some) (mkAppNW_re ctx.params hd sh wh qh
         (fun x hx => isSome_decodeE_ext xh (hparams x hx))) ?_
@@ -710,7 +710,7 @@ theorem lt_2_32 {st : Store} (hwf : st.WF2) {e : Handle} (hd : (st.decodeE e).is
   have h3 := hwf.toWF.cap_le
   have h4 := Node.words_pos ent.node
   simp only [Handle] at *
-  omega
+  lia
 
 theorem mkAppN_run'F2 (I : IndCtx RState) (hs : ∀ s, I.store s = s.store)
     (hss : ∀ s st, I.setStore s st = { s with store := st }) :

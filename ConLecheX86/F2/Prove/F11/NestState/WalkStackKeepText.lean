@@ -21,7 +21,7 @@ theorem ib_nest_walk_stack_meets_keep {k : Nat} (hk : XInfixAt ConLecheX86.Text.
     (walkStackKC T).Meets 0 (Kraken.Labels.label! "ib_nest_walk_stack") := by
   replace hk : XInfixAt ConLecheX86.Prove.F11.NestState.Code.code k := ConLecheX86.F2.Prove.F11.NestSt.code_eq_f2 ▸ hk
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts T x R ra t).runs_label (fun | .entry => r_entryK T hk hdc x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs.1, hacc⟩ hmem

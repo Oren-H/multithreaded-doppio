@@ -16,7 +16,7 @@ open ConLecheX86.F2.Prove.F9.PinEq.Eqe (p_retX p_exhX p_tailX meets_belowX)
 open ConLecheX86.Prove.F9.Exh (exh meets_of_exh)
 variable [XHost]
 
-theorem pin_eql_meets_exh {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.pin_eq k) :
+theorem pin_eql_meets_exh {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.pin_eq k) :
     (exh eqlC).Meets 0 (Kraken.Labels.label! "pin_eql") :=
   pin_eql_meets_exh_code (code_eq_text ▸ hk)
 

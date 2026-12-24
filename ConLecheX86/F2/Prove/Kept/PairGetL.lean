@@ -90,7 +90,7 @@ theorem LowOK.vals {v : BitVec 64} (h : LowOK v) : (X86WP.Heap.fld v.toNat 0 8 =
   obtain ⟨r, tag, ht, hv⟩ := h
   have := r.toNat_le
   simp only [X86WP.Heap.fld, Nat.pow_zero, Nat.div_one]
-  omega
+  lia
 
 variable [XHost]
 
@@ -135,7 +135,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (g : GetLArgs) (R : SepProp) (r
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, ⟨hok, hdi, ha0, ha1, hsi, hb⟩, hacc, hstk, hal⟩ := hpre
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := id hsaved
-  have ha : g.a < 2 ^ 32 := by omega
+  have ha : g.a < 2 ^ 32 := by lia
   have hsi' : s.regs.rsi.toBitVec.toNat % 2 ^ 32 = g.b := by rw [hsi]; exact Nat.mod_eq_of_lt hb
   have hS : RdOK s.regs.r14.toBitVec 4096 := RdOK.of_wr hacc.1.1
   have hB : RdOK g.x.p.base (8 * g.x.p.ws.length) := RdOK.of_wr hacc.2
@@ -146,7 +146,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (g : GetLArgs) (R : SepProp) (r
   have hwrap := hpk.wrap
   have hg := hok.rel.num_lt
   have hset := set_lt g.x.p g.a g.b hlg
-  have hj : 4 * g.x.p.set g.a g.b + 3 < g.x.p.ws.length := by rw [hlen]; unfold PairImg.n; omega
+  have hj : 4 * g.x.p.set g.a g.b + 3 < g.x.p.ws.length := by rw [hlen]; unfold PairImg.n; lia
   rw [cells_eq, ← h14]
   xrun hk
   ·
@@ -155,18 +155,18 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (g : GetLArgs) (R : SepProp) (r
       exact ne_of_beq h
     have hans : g.ans = g.x.getP g.e g.a g.b := by unfold GetLArgs.ans; rw [ite_eq_right hn0]
     rw [key_eq hdi ha hsi', towerQ, base9_eq hg]
-    obtain ⟨o, hO, hr⟩ := adr_ex g.x.p g.a g.b hlg (by omega)
+    obtain ⟨o, hO, hr⟩ := adr_ex g.x.p g.a g.b hlg (by lia)
     rw [hO]; clear hO
     generalize g.x.p.base + o = r at hr ⊢
-    have hw32 : g.x.p.base.toNat + 32 * g.x.p.set g.a g.b + 32 < 2 ^ 64 := by omega
-    have i0 : (r - g.x.p.base).toNat / 8 = 4 * g.x.p.set g.a g.b := by rw [idx0 hr hw32]; omega
-    have i8 : (r + 8#64 - g.x.p.base).toNat / 8 = 4 * g.x.p.set g.a g.b + 1 := by rw [idxc 8 (by decide) hr hw32]; omega
-    have i16 : (r + 16#64 - g.x.p.base).toNat / 8 = 4 * g.x.p.set g.a g.b + 2 := by rw [idxc 16 (by decide) hr hw32]; omega
-    have i24 : (r + 24#64 - g.x.p.base).toNat / 8 = 4 * g.x.p.set g.a g.b + 2 + 1 := by rw [idxc 24 (by decide) hr hw32]; omega
-    have v0 := LowOK.vals (hok.ways (2 * g.x.p.set g.a g.b) (by have := hset; unfold PairImg.n; omega))
-    have v1 := LowOK.vals (hok.ways (2 * g.x.p.set g.a g.b + 1) (by have := hset; unfold PairImg.n; omega))
-    rw [show 2 * (2 * g.x.p.set g.a g.b) + 1 = 4 * g.x.p.set g.a g.b + 1 by omega] at v0
-    rw [show 2 * (2 * g.x.p.set g.a g.b + 1) + 1 = 4 * g.x.p.set g.a g.b + 2 + 1 by omega] at v1
+    have hw32 : g.x.p.base.toNat + 32 * g.x.p.set g.a g.b + 32 < 2 ^ 64 := by lia
+    have i0 : (r - g.x.p.base).toNat / 8 = 4 * g.x.p.set g.a g.b := by rw [idx0 hr hw32]; lia
+    have i8 : (r + 8#64 - g.x.p.base).toNat / 8 = 4 * g.x.p.set g.a g.b + 1 := by rw [idxc 8 (by decide) hr hw32]; lia
+    have i16 : (r + 16#64 - g.x.p.base).toNat / 8 = 4 * g.x.p.set g.a g.b + 2 := by rw [idxc 16 (by decide) hr hw32]; lia
+    have i24 : (r + 24#64 - g.x.p.base).toNat / 8 = 4 * g.x.p.set g.a g.b + 2 + 1 := by rw [idxc 24 (by decide) hr hw32]; lia
+    have v0 := LowOK.vals (hok.ways (2 * g.x.p.set g.a g.b) (by have := hset; unfold PairImg.n; lia))
+    have v1 := LowOK.vals (hok.ways (2 * g.x.p.set g.a g.b + 1) (by have := hset; unfold PairImg.n; lia))
+    rw [show 2 * (2 * g.x.p.set g.a g.b) + 1 = 4 * g.x.p.set g.a g.b + 1 by lia] at v0
+    rw [show 2 * (2 * g.x.p.set g.a g.b + 1) + 1 = 4 * g.x.p.set g.a g.b + 2 + 1 by lia] at v1
     have K0 : (g.x.p.ws.getD ((r - g.x.p.base).toNat / 8) 0#64 == PairImg.key g.a g.b) = false → g.x.p.wayReadP (4 * g.x.p.set g.a g.b) g.e g.x.h.num g.a g.b = none :=
       fun h => wayP_missK (by rw [i0] at h; exact ne_of_beq h)
     have T0 : (1#64).ult (g.x.p.ws.getD ((r + 8#64 - g.x.p.base).toNat / 8) 0#64 - base9 g.e g.x.h.num) = true → g.x.p.wayReadP (4 * g.x.p.set g.a g.b) g.e g.x.h.num g.a g.b = none :=
@@ -238,7 +238,7 @@ theorem r_mark {k : Nat} (hk : XInfixAt code k) (hf : farC.Meets 32 (Kraken.Labe
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, ⟨hok, ha1, hb, hn0, hget, h8, hcx, hr⟩, hacc, hstk, hal⟩ := hpre
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := id hsaved
-  have ha : g.a < 2 ^ 32 := by omega
+  have ha : g.a < 2 ^ 32 := by lia
   have hans : g.ans = g.x.getP g.e g.a g.b := by unfold GetLArgs.ans; rw [ite_eq_right hn0]
   have hS : RdOK s.regs.r14.toBitVec 4096 := RdOK.of_wr hacc.1.1
   have hB : RdOK g.x.p.base (8 * g.x.p.ws.length) := RdOK.of_wr hacc.2
@@ -248,9 +248,9 @@ theorem r_mark {k : Nat} (hk : XInfixAt code k) (hf : farC.Meets 32 (Kraken.Labe
   have hlen := hpk.len
   have hwrap := hpk.wrap
   have hset := set_lt g.x.p g.a g.b hpk.lg_le
-  have hj : 4 * g.x.p.set g.a g.b + 3 < g.x.p.ws.length := by rw [hlen]; unfold PairImg.n; omega
-  have hw32 : g.x.p.base.toNat + 32 * g.x.p.set g.a g.b + 32 < 2 ^ 64 := by omega
-  have i16 : (s.regs.rax.toBitVec + 16#64 - g.x.p.base).toNat / 8 = 4 * g.x.p.set g.a g.b + 2 := by rw [idxc 16 (by decide) hr hw32]; omega
+  have hj : 4 * g.x.p.set g.a g.b + 3 < g.x.p.ws.length := by rw [hlen]; unfold PairImg.n; lia
+  have hw32 : g.x.p.base.toNat + 32 * g.x.p.set g.a g.b + 32 < 2 ^ 64 := by lia
+  have i16 : (s.regs.rax.toBitVec + 16#64 - g.x.p.base).toNat / 8 = 4 * g.x.p.set g.a g.b + 2 := by rw [idxc 16 (by decide) hr hw32]; lia
   rw [cells_eq, ← h14, show s.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 48#64 from rfl, stk48]
   xrun hk
   ·
@@ -261,23 +261,23 @@ theorem r_mark {k : Nat} (hk : XInfixAt code k) (hf : farC.Meets 32 (Kraken.Labe
     case hd => decide
     case hmem =>
       simp only [farC, HCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-      have e1 : s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 := by bv_omega
-      have e2 : s.regs.rsp.toBitVec - 16#64 - 32#64 = s.regs.rsp.toBitVec - 48#64 := by bv_omega
+      have e1 : s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+      have e2 : s.regs.rsp.toBitVec - 16#64 - 32#64 = s.regs.rsp.toBitVec - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       rw [e1, e2]
       xent
-    case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; have h := hal; unfold Kraken.X64.Stack.EntryAligned at h; bv_omega
+    case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; have h := hal; unfold Kraken.X64.Stack.EntryAligned at h; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => exact hdf
     case hargs =>
       refine ⟨hok.rel, ⟨ha, hb, ?_⟩, h8, ?_⟩
       · show 2 + g.e.toNat < 256
-        have := g.e.toNat_le; omega
+        have := g.e.toNat_le; lia
       · show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rcx.toBitVec + 2#32)).toNat % 2 ^ 8 = 2 + g.e.toNat
         rw [hcx]; exact tag2 g.e
     case hend => intro _ _ _ h; exact h.elim
     case hacc => exact hacc.1
     case hstk =>
       simp only [Reg64s.get64]
-      refine ⟨hstr.within ?_, hstw.within ?_⟩ <;> bv_omega
+      refine ⟨hstr.within ?_, hstw.within ?_⟩ <;> ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hret =>
       intro s' hs'
       obtain ⟨hrcx, -⟩ := hs'
@@ -289,7 +289,7 @@ theorem r_mark {k : Nat} (hk : XInfixAt code k) (hf : farC.Meets 32 (Kraken.Labe
       · show (BitVec.setWidth 64 (BitVec.setWidth 32 s'.regs.rcx.toBitVec)).toNat = _
         rw [hans, getP_far hget hM, hrcx]
         have := farW_le g.x.m[(((g.a, g.b), 2 + g.e.toNat) : Key)]?
-        simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+        simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
       · rw [cells_eq, ← hsp, ← h14, stk48]
         simp only [HCells] at hm
         xsep hm

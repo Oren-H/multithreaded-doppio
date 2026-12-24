@@ -36,7 +36,7 @@ theorem splitRecs_of : ∀ (l : List CInfoH), (∀ i (hi : i < l.length), ciKind
   | c :: l, h => by
     obtain ⟨cv, mI, rP, isK, rules, rfl⟩ := ciKind_rec (h 0 (by simp))
     obtain ⟨rs, h1, h2⟩ := splitRecs_of l (fun i hi => by
-      have := h (i + 1) (by simp; omega); rwa [List.getElem_cons_succ] at this)
+      have := h (i + 1) (by simp; lia); rwa [List.getElem_cons_succ] at this)
     exact ⟨(cv, mI, rP, isK, rules) :: rs, by simp only [blockSplitRecs, h1], by simp [h2]⟩
 
 theorem splitCtors_of (ws : List (BitVec 64)) (top : Nat) : ∀ (nC : Nat) (l : List CInfoH) (p : Nat),
@@ -58,11 +58,11 @@ theorem splitCtors_of (ws : List (BitVec 64)) (top : Nat) : ∀ (nC : Nat) (l : 
     obtain ⟨cv, nP, nF, T', rfl⟩ := ciKind_ctor (by simpa using hk 0 (by simp))
     obtain ⟨hm0, hm1⟩ := hm
     simp only [ciWords] at hm1
-    obtain ⟨cs, rs, h1, h2, h3, h4⟩ := splitCtors_of ws top nC l (p + 4) (by simp at hn; omega)
+    obtain ⟨cs, rs, h1, h2, h3, h4⟩ := splitCtors_of ws top nC l (p + 4) (by simp at hn; lia)
       (fun i hi => by
-        have := hk (i + 1) (by simp; omega)
+        have := hk (i + 1) (by simp; lia)
         simp only [List.getElem_cons_succ] at this
-        rw [this]; by_cases hi' : i < nC <;> simp [hi'] <;> omega) hm1
+        rw [this]; by_cases hi' : i < nC <;> simp [hi'] <;> lia) hm1
     refine ⟨(cv, nP, nF) :: cs, rs, by simp only [blockSplitCtors, h1], by simp [h2], by simp [h3], ?_⟩
     intro j hj
     cases j with
@@ -70,9 +70,9 @@ theorem splitCtors_of (ws : List (BitVec 64)) (top : Nat) : ∀ (nC : Nat) (l : 
       simp only [MemberAt, CVAt] at hm0
       simpa using hm0.2.1.1
     | succ j =>
-      have := h4 j (by simp at hj; omega)
+      have := h4 j (by simp at hj; lia)
       simp only [List.getElem_cons_succ]
-      rw [← this]; congr 3; omega
+      rw [← this]; congr 3; lia
 
 theorem split_of (ws : List (BitVec 64)) (top : Nat) (nC : Nat) : ∀ (nT : Nat) (l : List CInfoH) (p : Nat),
     nT + nC ≤ l.length →
@@ -82,9 +82,9 @@ theorem split_of (ws : List (BitVec 64)) (top : Nat) (nC : Nat) : ∀ (nT : Nat)
       rs.length = l.length - nT - nC ∧
       ∀ j (hj : j < cs.length), (ws.getD (p + 4 * (nT + j) + 1) 0#64).toNat % 2 ^ 32 = (cs[j]).1.name
   | 0, l, p, hn, hk, hm => by
-    obtain ⟨cs, rs, h1, h2, h3, h4⟩ := splitCtors_of ws top nC l p (by omega)
+    obtain ⟨cs, rs, h1, h2, h3, h4⟩ := splitCtors_of ws top nC l p (by lia)
       (fun i hi => by have := hk i hi; simpa using this) hm
-    refine ⟨[], cs, rs, ?_, rfl, h2, by omega, fun j hj => by simpa using h4 j hj⟩
+    refine ⟨[], cs, rs, ?_, rfl, h2, by lia, fun j hj => by simpa using h4 j hj⟩
     cases l with
     | nil => simp only [blockSplitCtors] at h1; simp only [blockSplit, blockSplitCtors, h1]
     | cons c l =>
@@ -99,19 +99,19 @@ theorem split_of (ws : List (BitVec 64)) (top : Nat) (nC : Nat) : ∀ (nT : Nat)
     obtain ⟨cv, caps, rfl⟩ := ciKind_ind (by simpa using hk 0 (by simp))
     obtain ⟨-, hm1⟩ := hm
     simp only [ciWords] at hm1
-    obtain ⟨cvTs, cs, rs, h1, h2, h3, h4, h5⟩ := split_of ws top nC nT l (p + 4) (by simp at hn; omega)
+    obtain ⟨cvTs, cs, rs, h1, h2, h3, h4, h5⟩ := split_of ws top nC nT l (p + 4) (by simp at hn; lia)
       (fun i hi => by
-        have := hk (i + 1) (by simp; omega)
+        have := hk (i + 1) (by simp; lia)
         simp only [List.getElem_cons_succ] at this
         rw [this]
         by_cases a1 : i < nT
-        · simp [a1, show i + 1 < nT + 1 by omega]
+        · simp [a1, show i + 1 < nT + 1 by lia]
         · by_cases a2 : i < nT + nC
-          · simp [a1, a2, show ¬ i + 1 < nT + 1 by omega, show i + 1 < nT + 1 + nC by omega]
-          · simp [a1, a2, show ¬ i + 1 < nT + 1 by omega, show ¬ i + 1 < nT + 1 + nC by omega]) hm1
-    refine ⟨cv :: cvTs, cs, rs, by simp only [blockSplit, h1], by simp [h2], h3, by simp; omega, ?_⟩
+          · simp [a1, a2, show ¬ i + 1 < nT + 1 by lia, show i + 1 < nT + 1 + nC by lia]
+          · simp [a1, a2, show ¬ i + 1 < nT + 1 by lia, show ¬ i + 1 < nT + 1 + nC by lia]) hm1
+    refine ⟨cv :: cvTs, cs, rs, by simp only [blockSplit, h1], by simp [h2], h3, by simp; lia, ?_⟩
     intro j hj
-    rw [← h5 j hj]; congr 3; omega
+    rw [← h5 j hj]; congr 3; lia
 
 /-- **The positional decode always splits** (text-vs-model step 2): the counts are the header's, and the name of
 the `j`-th constructor of the split is the low half of word 1 of BLOCK record `nT + j` (CI_WORDS = 4). -/
@@ -122,8 +122,8 @@ theorem blockSplit_of_blockAt {ws : List (BitVec 64)} {top o : Nat} {block : Lis
       rs.length = nR ∧
       ∀ j (hj : j < cs.length), (ws.getD (o + 1 + 4 * (nT + j) + 1) 0#64).toNat % 2 ^ 32 = (cs[j]).1.name := by
   obtain ⟨nT, nC, nR, h1, h2, h3, hlen, hw, hk, -, hm⟩ := h
-  obtain ⟨cvTs, cs, rs, s1, s2, s3, s4, s5⟩ := split_of ws top nC nT block (o + 1) (by omega)
+  obtain ⟨cvTs, cs, rs, s1, s2, s3, s4, s5⟩ := split_of ws top nC nT block (o + 1) (by lia)
     (fun i hi => hk i hi) hm
-  exact ⟨nT, nC, nR, cvTs, cs, rs, s1, h1, h2, h3, hw, s2, s3, by omega, s5⟩
+  exact ⟨nT, nC, nR, cvTs, cs, rs, s1, h1, h2, h3, hw, s2, s3, by lia, s5⟩
 
 end ConLecheX86.Prove.F11.Pins

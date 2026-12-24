@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Compose.Closed.CD
 import ConLecheX86.F2.Prove.F11.Blk.Install
 import ConLecheX86.F2.Prove.F11.G4.P2Major

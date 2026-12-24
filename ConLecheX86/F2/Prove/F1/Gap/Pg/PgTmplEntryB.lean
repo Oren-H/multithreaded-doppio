@@ -82,8 +82,8 @@ theorem pm_le_en {x : RArgs V cap pre} {a b ra rb : Nat} (hab : a ≤ b) (hr : r
     pm V cap pre x b ra < pm V cap pre x a rb := by
   unfold pm
   have h1 : (x.L.length + 1 - b) * K V cap pre x ≤ (x.L.length + 1 - a) * K V cap pre x :=
-    Nat.mul_le_mul_right _ (by omega)
-  omega
+    Nat.mul_le_mul_right _ (by lia)
+  lia
 open ConLecheX86.F2.Prove.F10.FrMainC16.TwinB (BaseKeep LKeepCB LKeepCB.refl LKeepCB.trans LKeepCB.transC lineFcB lineFcB_ro)
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1 ConLecheX86.Prove.F1.PgLineC16
 open ConLecheX86.Prove.F1.PgView (LCellsC LImg LKeepC LKeepC.refl LOKc)
@@ -124,16 +124,16 @@ theorem r_entry' {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
   have hmemb : MemH V cap pre dc x R ra t ((cutsT V cap pre room dc x R ra t).Tgt
       ((pgLineRT V cap pre room).Outcome (dc + 80) x R ra t) (pm V cap pre x 0 (2 * K V cap pre x))) :=
     fun g s1 hp hm1 => Runs.done (Or.inr ⟨.member g, rfl, ⟨hp, hm1⟩,
-      pm_le_en (Nat.zero_le _) (by unfold K; omega)⟩)
+      pm_le_en (Nat.zero_le _) (by unfold K; lia)⟩)
   have hlend : LendH V cap pre dc x R ra t ((cutsT V cap pre room dc x R ra t).Tgt
       ((pgLineRT V cap pre room).Outcome (dc + 80) x R ra t) (pm V cap pre x 0 (2 * K V cap pre x))) :=
     fun g c1 s1 hp hm1 => Runs.done (Or.inr ⟨.lend g c1, rfl, ⟨hp, hm1⟩,
-      pm_le_en (Nat.zero_le _) (by unfold K; omega)⟩)
+      pm_le_en (Nat.zero_le _) (by unfold K; lia)⟩)
   have hend : EndH R t ((cutsT V cap pre room dc x R ra t).Tgt
       ((pgLineRT V cap pre room).Outcome (dc + 80) x R ra t) (pm V cap pre x 0 (2 * K V cap pre x))) :=
     fun a1 s1 hg hm1 => Runs.done (Or.inl (Or.inr ⟨hg, hm1⟩))
-  have hpre0 : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec - 72#64 + 72#64 := by rw [← hsp]; bv_omega
-  have hal0 : (s.regs.rsp.toBitVec - 72#64).toNat % 16 = 0 := by bv_omega
+  have hpre0 : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec - 72#64 + 72#64 := by rw [← hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have hal0 : (s.regs.rsp.toBitVec - 72#64).toNat % 16 = 0 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hr12 : BitVec.setWidth 64 ((BitVec.setWidth 32 s.regs.rsi.toBitVec &&& 1#32) <<< 8) =
       BitVec.ofNat 64 (256 * x.fl) := by
     rw [hsi]; unfold RArgs.fl; cases x.first <;> rfl
@@ -142,7 +142,7 @@ theorem r_entry' {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
     rw [← h14, ← h15]; exact hpacc
   have h5 : 5 < pm V cap pre x 0 (2 * K V cap pre x) := by
     unfold pm
-    have : 5 < 2 * K V cap pre x := by unfold K; omega
+    have : 5 < 2 * K V cap pre x := by unfold K; lia
     exact Nat.lt_of_lt_of_le this (Nat.le_add_left _ _)
   refine zero_runs hk room dc hws x R ra t htm hmemb hlend hend (hcs _ h5) (hcn _ h5) (hcc _ h5) a b
     ⟨⟨hpre0, hal0, h14, h15, hdf, hkept, hLA, hrL, hst, hdc⟩, ⟨hpok, hpacc', LKeepCB.refl _, IdSame.refl _, hin⟩, hdi, hr12, rfl,

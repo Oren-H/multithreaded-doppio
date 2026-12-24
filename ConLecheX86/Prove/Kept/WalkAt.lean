@@ -19,10 +19,10 @@ theorem at_far (X : XImg) (h : Nat) : At X h (X.stop h) := Or.inr rfl
 
 theorem At.front (hfree : Free X) (ha : At X h p) (ho : Other X h p) : Front X h p := ha.resolve_right fun e => stop_dec hfree h (e ▸ ho)
 
-theorem at_next (hfree : Free X) (hord : X.ord = true) (h4 : 4 ≤ X.lg) (ha : At X h p) (ho : Other X h p) (hp : (p + 1) % 16 ≠ 0) : At X h (p + 1) :=
+theorem at_next (hfree : Free X) {c : Nat} (hord : X.ord = some c) (h4 : 4 ≤ X.lg) (ha : At X h p) (ho : Other X h p) (hp : (p + 1) % 16 ≠ 0) : At X h (p + 1) :=
   Or.inl (front_next hord h4 (ha.front hfree ho) ho hp)
 
-theorem at_end (hfree : Free X) (hord : X.ord = true) (h4 : 4 ≤ X.lg) (ha : At X h p) (ho : Other X h p) (hp : (p + 1) % 16 = 0) : Behind X h :=
+theorem at_end (hfree : Free X) {c : Nat} (hord : X.ord = some c) (h4 : 4 ≤ X.lg) (ha : At X h p) (ho : Other X h p) (hp : (p + 1) % 16 = 0) : Behind X h :=
   front_end hord h4 (ha.front hfree ho) ho hp
 
 theorem at_stop (ha : At X h p) (hs : ¬ Other X h p) : X.stop h = p := ha.elim (fun hf => front_stop hf hs) Eq.symm
@@ -33,7 +33,7 @@ theorem left_pos (hfree : Free X) (ho : Other X h p) : 2 ≤ left X h p := by
   unfold left
   split
   · rename_i e; exact absurd (e ▸ ho) (stop_dec hfree h)
-  · omega
+  · lia
 
 theorem left_next (hfree : Free X) (ho : Other X h p) (hp : (p + 1) % 16 ≠ 0) : left X h (p + 1) < left X h p := by
   have h1 := left_pos hfree ho
@@ -44,18 +44,18 @@ theorem left_next (hfree : Free X) (ho : Other X h p) (hp : (p + 1) % 16 ≠ 0) 
     · rfl
   rw [h2]
   unfold left
-  split <;> omega
+  split <;> lia
 
 theorem left_far (hfree : Free X) (ho : Other X h p) : left X h (X.stop h) < left X h p := by
   have h1 := left_pos hfree ho
   have h2 : left X h (X.stop h) = 0 := by unfold left; exact dif_pos rfl
-  omega
+  lia
 
-theorem left_le (X : XImg) (h p : Nat) : left X h p ≤ 17 := by unfold left; split <;> omega
+theorem left_le (X : XImg) (h p : Nat) : left X h p ≤ 17 := by unfold left; split <;> lia
 
 /-- The byte offset of the next place. -/
 theorem next_bytes {r : BitVec 64} (hr : r.toNat = 8 * p) (hp : p < 2 ^ 31) : (r + 8#64).toNat = 8 * (p + 1) := by
-  rw [BitVec.toNat_add, hr, BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_add, hr, BitVec.toNat_ofNat]; lia
 
 /-- **A step's look**: the walk has found nothing: the place is empty. -/
 theorem find_empty (hfree : Free X) (ha : At X h p) (hz : X.slot p = 0#64) : X.find h = none := by

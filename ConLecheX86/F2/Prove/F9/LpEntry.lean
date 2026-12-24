@@ -55,7 +55,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt codeGo k) (ans : Handle → Option Bool
   rw [← h14] at hrL hwG
   rw [← h15] at hrB
   rw [← h12] at hrP
-  have hh : s.regs.rdi.toBitVec.toNat < x.us.length := by rw [hdi]; simp only [Handle] at *; omega
+  have hh : s.regs.rdi.toBitVec.toNat < x.us.length := by rw [hdi]; simp only [Handle] at *; lia
   have hmem0 : ∀ m, m ⊨ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec x.us) ∗
       ConLecheX86.Prove.F9.pointsToWords32RO s.regs.r12.toBitVec x.pv ∗
       ((s.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim) ∗
@@ -104,8 +104,8 @@ theorem r_t1 {k : Nat} (hk : XInfixAt codeGo k) (ans : Handle → Option Bool) (
     rw [hrax, BitVec.setWidth_setWidth_of_le _ (by decide)]; exact rd_tag2 har hv
   have htk : ∀ k, BitVec.setWidth 8 s.regs.rax.toBitVec = BitVec.ofNat 8 k → k < 256 → tagOf v = k :=
     fun k h hk => tag_eq (htag8.symm.trans h) hk
-  have hh2 : s.regs.rdi.toBitVec.toNat + 2 < x.us.length := by rw [hdis]; simp only [Handle] at *; omega
-  have hh32 : (x.h : Nat) < 2 ^ 32 := by simp only [Handle] at *; omega
+  have hh2 : s.regs.rdi.toBitVec.toNat + 2 < x.us.length := by rw [hdis]; simp only [Handle] at *; lia
+  have hh32 : (x.h : Nat) < 2 ^ 32 := by simp only [Handle] at *; lia
   simp only [Mem0, LpCells]
   rw [← h14s, ← h15s, ← h12s, ← hsp, memRegion_zero, words32RO_split0 _ _ hps1]
   rw [← h12s] at hrP
@@ -145,15 +145,15 @@ theorem r_t1 {k : Nat} (hk : XInfixAt codeGo k) (ans : Handle → Option Bool) (
     have hnm : (nm : Nat) < x.h := param_lt hwf.toWF hv
     have hf : u64At x.us (x.h + 2) = pack nm 0 := rd_fields2 har hv
     have hlo32 : x.us.getD (x.h + 2) 0#32 = BitVec.ofNat 32 nm :=
-      (u64At_pack hf (by simp only [Handle] at hnm hh32 ⊢; omega) (by decide)).1
+      (u64At_pack hf (by simp only [Handle] at hnm hh32 ⊢; lia) (by decide)).1
     xcut (.scan nm 0)
     · refine ⟨⟨hsp, hsaved, hdf, hkept, hdiT⟩, hent, hv, hlpT, ?_⟩
       rw [hdis, hlo32]
-      refine ⟨by simp only [Handle] at hnm hh32 ⊢; omega, ?_, rfl, trivial, Nat.zero_le _,
+      refine ⟨by simp only [Handle] at hnm hh32 ⊢; lia, ?_, rfl, trivial, Nat.zero_le _,
         fun _ h => absurd h (Nat.not_lt_zero _)⟩
       apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-      simp only [Handle] at hnm hh32 ⊢; omega
+      simp only [Handle] at hnm hh32 ⊢; lia
     · exact hmem0 m hm
 
 end ConLecheX86.F2.Prove.F9.Lp

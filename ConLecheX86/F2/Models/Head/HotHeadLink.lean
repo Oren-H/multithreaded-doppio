@@ -80,12 +80,12 @@ theorem headSpine_spec {st : Store} (hwf : st.WF) : ∀ (n : Nat) {e : Handle} {
       have e2 : (cs ++ [a]).map st.decodeE = (CS ++ [A]).map some := by simp [g3, hA]
       by_cases hh : st.hasFV e = true
       · rw [hh, ite_eq_left rfl] at g5
-        refine ⟨H, cs ++ [a], CS ++ [A], j + 1, g1, by simp [g2], e2, e1, by omega, by omega, fun x hx => g7 x ?_⟩
-        rwa [hl, Nat.add_sub_add_right, List.take_append_of_le_length (by omega)] at hx
+        refine ⟨H, cs ++ [a], CS ++ [A], j + 1, g1, by simp [g2], e2, e1, by lia, by lia, fun x hx => g7 x ?_⟩
+        rwa [hl, Nat.add_sub_add_right, List.take_append_of_le_length (by lia)] at hx
       · rw [ite_eq_right hh] at g5
         have hn : (Expr.app F A).hasFvar = false := by rw [← hfv]; exact Bool.eq_false_iff.mpr hh
         rw [e1, hasFvar_mkAppN] at hn
-        exact ⟨H, cs ++ [a], CS ++ [A], j, g1, by simp [g2], e2, e1, g5, by omega, fun x hx => hn.2 x (List.mem_of_mem_take hx)⟩
+        exact ⟨H, cs ++ [a], CS ++ [A], j, g1, by simp [g2], e2, e1, g5, by lia, fun x hx => hn.2 x (List.mem_of_mem_take hx)⟩
     · exact atHead hr hd
 
 /-- What `headDefn` needs of the names. -/
@@ -113,10 +113,10 @@ theorem headDefn_spec {num : Handle → Nat} (hD : DefnOK P env fe num) {σ : RS
         have hfP : P.find? K = some ci := by rw [← hs.base.find n K hN, hl]; exact g1
         obtain ⟨CV, val, hcv, -, rfl⟩ := rd_decCI g1
         have h0 := natk_defn hD.natk hfP
-        obtain ⟨n1, n2⟩ := hD.num hs hN (.inl (by omega))
+        obtain ⟨n1, n2⟩ := hD.num hs hN (.inl (by lia))
         have hlen := rd_mapM_length (rd_decCV hcv).2.1
         have hu := lsLen_of_decodeLs hUS (of_decide_eq_true hh)
-        exact ⟨K, US, CV, val, hint, rfl, g2, by omega, h0, n1, n2⟩
+        exact ⟨K, US, CV, val, hint, rfl, g2, by lia, h0, n1, n2⟩
       · exact nomatch hh
   · exact nomatch hh
 
@@ -141,7 +141,7 @@ theorem headPiece_spec {num : Handle → Nat} (hD : DefnOK P env fe num) {σ : R
         obtain ⟨K, us, cv, value, hint, rfl, k1, k2, k3⟩ := headDefn_spec hD hs g1 hdf
         rw [List.append_nil] at g2
         subst g2
-        obtain rfl : m = j := by omega
+        obtain rfl : m = j := by lia
         have hl : all.length = CS.length := by have := congrArg List.length g3; simpa using this
         rw [g4, bounded_mkAppN] at hb
         refine ⟨K, us, cv, value, hint, CS.take (CS.length - m), CS.drop (CS.length - m), g1, ?_, ?_, ?_, fun a ha => ⟨g7 a ha, hb.2 a (List.mem_of_mem_take ha)⟩,
@@ -174,7 +174,7 @@ theorem lamsOf_parts : ∀ {ts : List Expr} {b : Expr} {k : Nat}, (lamsOf ts b).
     simp only [Expr.hasFvar, Bool.or_eq_false_iff] at h1'
     simp only [Expr.looseBVarsBounded, Bool.and_eq_true] at h2'
     obtain ⟨g1, g2, g3⟩ := lamsOf_parts h1'.2 h2'.2
-    refine ⟨fun x hx => ?_, g2, by rw [List.length_cons, show k + (ts.length + 1) = k + 1 + ts.length by omega]; exact g3⟩
+    refine ⟨fun x hx => ?_, g2, by rw [List.length_cons, show k + (ts.length + 1) = k + 1 + ts.length by lia]; exact g3⟩
     rcases List.mem_cons.mp hx with rfl | hx
     · exact h1'.1
     · exact g1 x hx
@@ -210,7 +210,7 @@ theorem headTakeH_runs {σ : RState} (hs : KOKL P env fe σ) {w : Handle} {W : E
   refine Runs.bind (ifaceOK_holds.instListRevH hs g4 (Vs := BS.take ts.length) (by rw [List.map_take, hb, ← List.map_take, g2])) ?_
   intro e σ₁ _ hs₁ hx₁ he
   refine (mkApps_runs hs₁ he (L := BS.drop ts.length) (map_decodeE_ext hx₁ (by rw [List.map_drop, hb, ← List.map_drop, g2]))).mono ?_
-  exact fun st r _ hr => ⟨ts, b, g1, by omega, hr⟩
+  exact fun st r _ hr => ⟨ts, b, g1, by lia, hr⟩
 
 /-- `whnfCore`'s answer for a term without a variable has none. -/
 theorem whnfCore_noFvar {env : Env} (henv : EnvWF env) {d : Nat} {e v : Expr} (he : e.hasFvar = false) (h : whnfCore .verified eager env d e false = .ok v) :
@@ -277,7 +277,7 @@ theorem headLoopH_runs {num : Handle → Nat} (henv : EnvWF env) (hD : DefnOK P 
       refine (ih hs₄ hE' (.cons hr ⟨K, us, AS, BS, cv, value, hint, ts, b, g4, g5, g6, g7, g8, g9, hop, hts, b1, b2, rfl⟩)).mono ?_
       intro st o _ h E'' he
       obtain ⟨EE', j', k1, k2, k3⟩ := h E'' he
-      exact ⟨EE', j', k1, k2, by omega⟩
+      exact ⟨EE', j', k1, k2, by lia⟩
 
 /-! ## The binders -/
 
@@ -306,7 +306,7 @@ theorem headLamsH_runs : ∀ {ts : List Handle} {TS : List Expr} {σ : RState} {
 theorem lbr_closed {st : Store} (hwf : st.WF) {h : Handle} {E : Expr} (hd : st.decodeE h = some E) (hb : E.looseBVarsBounded 0 = true) (hs : NoSat E) : st.lbr h = 0 := by
   have h1 := (lbr_spec hwf hd).2 ((noSat_iff hwf hd).mpr hs)
   have := Expr.looseBVarsBounded_iff.mp hb
-  omega
+  lia
 
 /-- **The binders**: `m` more may be opened; `FV` are open, their types `TS` as they stand in `RE`. -/
 theorem headOpenH_runs {num : Handle → Nat} (henv : EnvWF env) (hD : DefnOK P env fe num) (hk : KnotSpec P env fe eager k) {d : Nat} {R : Handle} {PE RE : Expr}
@@ -346,7 +346,7 @@ theorem headOpenH_runs {num : Handle → Nat} (henv : EnvWF env) (hD : DefnOK P 
       refine Runs.ite (fun hq => ?_) (fun _ => ans hs₄ (hx'.trans hx₄))
       refine Runs.pure' hs₄ ⟨_, hQ, hq.1, by rw [← hasFV_spec hs₄.wf hQ]; exact hq.2, bounded_of_lbr hs₄.wf hQ hq.1, fun hr => ?_⟩
       rw [hvl] at k2 ⊢
-      refine headKept_of hs.ext hr hP (hRE ▸ hR) hl hl hB.2.1 (hl ▸ hB.2.2) rfl (fun m hm => ?_) (hres hr) ?_ (by unfold hotRounds; omega) k2
+      refine headKept_of hs.ext hr hP (hRE ▸ hR) hl hl hB.2.1 (hl ▸ hB.2.2) rfl (fun m hm => ?_) (hres hr) ?_ (by unfold hotRounds; lia) k2
       · obtain ⟨ty, h, -⟩ := hFV m hm
         exact ⟨ty, h⟩
       · exact List.length_pos_iff.mpr h1
@@ -355,7 +355,7 @@ theorem headOpenH_runs {num : Handle → Nat} (henv : EnvWF env) (hD : DefnOK P 
   | zero =>
     intro σ b ts vs B TS FV hs hN hRd hb hts hvs hFV hl hRE hres h0
     rw [headOpenH]
-    exact body hs hN hRd hb hts hvs hFV hl hRE hres fun h => absurd (h0 h).1 (by omega)
+    exact body hs hN hRd hb hts hvs hFV hl hRE hres fun h => absurd (h0 h).1 (by lia)
   | succ m ih =>
     intro σ b ts vs B TS FV hs hN hRd hb hts hvs hFV hl hRE hres h0
     rw [headOpenH]
@@ -369,7 +369,7 @@ theorem headOpenH_runs {num : Handle → Nat} (henv : EnvWF env) (hD : DefnOK P 
       simp only [Expr.hasFvar, Bool.or_eq_false_iff] at p2
       refine Runs.bind (ifaceOK_holds.instListRevH hs hTY (by simpa using hvs)) ?_
       intro tyo σ₁ _ hs₁ hx₁ htyo
-      have hFw : ∀ x ∈ FV.reverse, Expr.WScoped (d + vs.length) x := fun x hx => hFV.scoped (by omega) x (List.mem_reverse.mp hx)
+      have hFw : ∀ x ∈ FV.reverse, Expr.WScoped (d + vs.length) x := fun x hx => hFV.scoped (by lia) x (List.mem_reverse.mp hx)
       have hwt : Expr.WScoped (d + vs.length) (TY.instantiateList FV.reverse) := wscoped_instantiateList (Expr.WScoped.of_not_hasFvar p2.1) _ 0 hFw
       refine Runs.withOpen henv hs₁ htyo hwt (Q' := HeadGives P eager PE) (fun v σ₂ hO => ?_) (fun st r _ hq hkeep => ?_)
       · have hs₂ := hO.ok
@@ -379,7 +379,7 @@ theorem headOpenH_runs {num : Handle → Nat} (henv : EnvWF env) (hD : DefnOK P 
           rcases Nat.lt_or_ge q FV.length with h | h
           · obtain ⟨ty', hty', hwt'⟩ := hFV q h
             exact ⟨ty', by rw [List.getElem_append_left h]; exact hty', hwt'⟩
-          · obtain rfl : q = FV.length := by omega
+          · obtain rfl : q = FV.length := by lia
             exact ⟨TY.instantiateList FV.reverse, by simp [hvl], by rw [← hvl]; exact hwt⟩
         refine ih (B := BD) (TS := TS ++ [TY]) (FV := FV ++ [Expr.fvar (d + vs.length) (TY.instantiateList FV.reverse)]) hs₂ ((hN.ext hx₁).snoc rfl hO)
           (hO.keep hs₁.wf (decodeE_ext hx₁ hRd) (Expr.WScoped.of_not_hasFvar hRf)) (hO.keep hs₁.wf (decodeE_ext hx₁ hBD) (Expr.WScoped.of_not_hasFvar p2.2))
@@ -387,7 +387,7 @@ theorem headOpenH_runs {num : Handle → Nat} (henv : EnvWF env) (hD : DefnOK P 
         · have h1 := hO.keepMap hs₁.wf (map_decodeE_ext hx₁ hts) (fun x hx => Expr.WScoped.of_not_hasFvar (p1 x hx))
           have h2 := hO.keep hs₁.wf (decodeE_ext hx₁ hTY) (Expr.WScoped.of_not_hasFvar p2.1)
           simp [h1, h2]
-        · have h1 := hO.keepMap hs₁.wf (map_decodeE_ext hx₁ hvs) (hFV.scoped (by omega))
+        · have h1 := hO.keepMap hs₁.wf (map_decodeE_ext hx₁ hvs) (hFV.scoped (by lia))
           simp [h1, hO.var]
         · rw [hRE]
           unfold lamsOf
@@ -435,7 +435,7 @@ theorem wmHeadH_runs {num : Handle → Nat} (henv : EnvWF env) (hD : DefnOK P en
       obtain ⟨TY, B, rfl, -, -⟩ := decodeE_view_lam hs₁.wf hR hv
       refine (headOpenH_runs henv hD hk hP hop (by rw [← hasFV_spec hs₁.wf hR]; exact h0.2) (bounded_of_lbr hs₁.wf hR h0.1) ⟨_, _, rfl⟩ ((noSat_iff hs₁.wf hR).mp (by rw [h0.1]; decide)) (min nk 4) (TS := []) (FV := [])
         hs₁ .nil hR hR rfl rfl (fun m hm => absurd hm (Nat.not_lt_zero _)) rfl rfl (fun _ _ h => absurd h List.not_mem_nil)
-        fun _ => ⟨by omega, _, _, rfl⟩).mono fun _ _ _ h _ => h
+        fun _ => ⟨by lia, _, _, rfl⟩).mono fun _ _ _ h _ => h
     · exact Runs.pure' hs₁ fun h => absurd rfl h
   · split at hq
     · exact nomatch hq

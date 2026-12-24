@@ -29,6 +29,6 @@ theorem lamPre_length_ie (sI : List UInt8) (bi : BinderInfoRec) :
     (lamPre sI bi).length = sI.length + (biText bi).length + 29 := by
   simp only [lamPre, List.length_append, List.length_singleton]
   rw [show kLam0.length = 6 from rfl, show kLam1.length = 22 from rfl]
-  omega
+  lia
 
 end ConLecheX86.Prove.F1.PsLines

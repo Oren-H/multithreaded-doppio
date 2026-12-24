@@ -67,19 +67,19 @@ theorem x_nmade {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 →
     exact MemRd.of_pts64 (by simp only [LoopMem, LpWords]; xent)
   xrun hk stops ["ps_plain__x_on", "ps_plain__x_wrap"]
   · rename_i hu
-    have hon := lp_on (nd := n) hC hM hnc hj1 hw hbx h11 htop h10 hd (by omega) hl0 hl1 hcn hT0 hu
+    have hon := lp_on (nd := n) hC hM hnc hj1 hw hbx h11 htop h10 hd (by lia) hl0 hl1 hcn hT0 hu
     xcut (.on (j + 1) p' (exPush q' (BitVec.setWidth 32 s.regs.r11.toBitVec)) g q.ids.ne t0)
     · exact hon.same
     · exact hmem' _ _ (by show s'.regs.rsp.toBitVec = _; rw [hT.rsp]) hm
     · show (2 ^ 33 + 40) * (x.ls.length - (j + 1)) + 20 < (2 ^ 33 + 40) * (x.ls.length - j) - 2 ^ 33 - 2
-      omega
+      lia
   · rename_i hu
-    obtain ⟨⟨a1, a2⟩, b1⟩ := lp_wrap (nd := n) hC hM hnc hj1 hw hbx h11 htop h10 hd (by omega) hl0 hl1 hcn hT0 hu
+    obtain ⟨⟨a1, a2⟩, b1⟩ := lp_wrap (nd := n) hC hM hnc hj1 hw hbx h11 htop h10 hd (by lia) hl0 hl1 hcn hT0 hu
     xcut (.wrap (j + 1) p' (exPush q' (BitVec.setWidth 32 s.regs.r11.toBitVec)) g q.ids.ne t0)
     · exact ⟨⟨a1.same rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, a2⟩, b1⟩
     · exact hmem' _ _ (by show s'.regs.rsp.toBitVec = _; rw [hT.rsp]) hm
     · show (2 ^ 33 + 40) * (x.ls.length - (j + 1)) + 22 < (2 ^ 33 + 40) * (x.ls.length - j) - 2 ^ 33 - 2
-      omega
+      lia
 
 set_option maxHeartbeats 4000000 in
 theorem z_nmade {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop)
@@ -126,19 +126,19 @@ theorem z_nmade {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 →
     exact MemRd.of_pts64 (by simp only [LoopMem, LpWords]; xent)
   xrun hk stops ["ps_plain__z_on", "ps_plain__z_wrap"]
   · rename_i hu
-    have hon := lp_on (nd := 9) hC hM hnc hj1 hw hbx h11 htop h10 hd (by omega) hl0 hl1 hcn hT0 hu
+    have hon := lp_on (nd := 9) hC hM hnc hj1 hw hbx h11 htop h10 hd (by lia) hl0 hl1 hcn hT0 hu
     xcut (.on (j + 1) p' (exPush q' (BitVec.setWidth 32 s.regs.r11.toBitVec)) g q.ids.ne t0)
     · exact hon.same
     · exact hmem' _ _ (by show s'.regs.rsp.toBitVec = _; rw [hT.rsp]) hm
     · show (2 ^ 33 + 40) * (x.ls.length - (j + 1)) + 20 < (2 ^ 33 + 40) * (x.ls.length - j) - 2 ^ 33 - 2
-      omega
+      lia
   · rename_i hu
-    obtain ⟨⟨a1, a2⟩, b1⟩ := lp_wrap (nd := 9) hC hM hnc hj1 hw hbx h11 htop h10 hd (by omega) hl0 hl1 hcn hT0 hu
+    obtain ⟨⟨a1, a2⟩, b1⟩ := lp_wrap (nd := 9) hC hM hnc hj1 hw hbx h11 htop h10 hd (by lia) hl0 hl1 hcn hT0 hu
     xcut (.wrap (j + 1) p' (exPush q' (BitVec.setWidth 32 s.regs.r11.toBitVec)) g q.ids.ne t0)
     · exact ⟨⟨a1.same rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, a2⟩, b1⟩
     · exact hmem' _ _ (by show s'.regs.rsp.toBitVec = _; rw [hT.rsp]) hm
     · show (2 ^ 33 + 40) * (x.ls.length - (j + 1)) + 22 < (2 ^ 33 + 40) * (x.ls.length - j) - 2 ^ 33 - 2
-      omega
+      lia
 
 end ConLecheX86.F2.Prove.F1.PsLines2
 

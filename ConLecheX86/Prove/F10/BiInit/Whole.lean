@@ -37,21 +37,21 @@ theorem payloadOK_set_name2 {st : Store} {ws : List (BitVec 64)} {h : Handle} (w
       rcases Nat.lt_or_gt_of_ne hgh with hlt | hlt
       · have h1 := hwf.apart g ent h enth hent henth hlt
         simp only [Handle] at *
-        omega
+        lia
       · have h1 := hwf.apart h enth g ent henth hent hlt
         simp only [Handle] at *
-        omega
+        lia
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro g v hv hf
     obtain ⟨h1, h3⟩ := hp.fixW g v hv hf
     have h2 := gen_two_le_words v
     refine ⟨?_, fun hk => ?_⟩
-    · rw [key g v hv (g + 1) (by simp only [Handle] at *; omega) (by simp only [Handle] at *; omega)
-        (fun e => by subst e; simp only [Handle] at *; omega)]
+    · rw [key g v hv (g + 1) (by simp only [Handle] at *; lia) (by simp only [Handle] at *; lia)
+        (fun e => by subst e; simp only [Handle] at *; lia)]
       exact h1
     · have h4 := gen_key3_words hk
-      rw [key g v hv (g + 3) (by simp only [Handle] at *; omega) (by simp only [Handle] at *; omega)
-        (fun e => by subst e; simp only [Handle] at *; omega)]
+      rw [key g v hv (g + 3) (by simp only [Handle] at *; lia) (by simp only [Handle] at *; lia)
+        (fun e => by subst e; simp only [Handle] at *; lia)]
       exact h3 hk
   · intro g v hv hvr j hj
     have hc := gen_chunk_span hvr
@@ -61,8 +61,8 @@ theorem payloadOK_set_name2 {st : Store} {ws : List (BitVec 64)} {h : Handle} (w
       have e := Option.some.inj hv
       subst e
       simp [genVar] at hvr
-    rw [key g v hv (g + genOff v + 1 + j) (by simp only [Handle] at *; omega)
-      (by simp only [Handle] at *; omega) (fun e => absurd e hgh)]
+    rw [key g v hv (g + genOff v + 1 + j) (by simp only [Handle] at *; lia)
+      (by simp only [Handle] at *; lia) (fun e => absurd e hgh)]
     exact hp.key g v hv hvr j hj
   · intro g n hv hbig
     have hgh : g ≠ h := by
@@ -71,17 +71,17 @@ theorem payloadOK_set_name2 {st : Store} {ws : List (BitVec 64)} {h : Handle} (w
       simp at hv
     have hw5 : (Node.e (.natLit n)).words = 5 + limbs n := by
       simp only [Node.words]
-      have : ¬ n < 2 ^ 64 := by omega
+      have : ¬ n < 2 ^ 64 := by lia
       simp [this]
-    rw [key g _ hv (g + 1) (by simp only [Handle] at *; omega) (by simp only [Handle] at *; omega)
+    rw [key g _ hv (g + 1) (by simp only [Handle] at *; lia) (by simp only [Handle] at *; lia)
         (fun e => absurd e hgh),
-      key g _ hv (g + 3) (by simp only [Handle] at *; omega) (by simp only [Handle] at *; omega)
+      key g _ hv (g + 3) (by simp only [Handle] at *; lia) (by simp only [Handle] at *; lia)
         (fun e => absurd e hgh)]
     exact hp.bigLink g n hv hbig
   · intro g v hv
     have h2 := gen_two_le_words v
-    rw [key g v hv g (Nat.le_refl _) (by simp only [Handle] at *; omega)
-      (fun e => by subst e; simp only [Handle] at *; omega)]
+    rw [key g v hv g (Nat.le_refl _) (by simp only [Handle] at *; lia)
+      (fun e => by subst e; simp only [Handle] at *; lia)]
     exact hp.natBit g v hv
 
 variable [XHost]

@@ -43,7 +43,7 @@ theorem AnsAt.unique {d : Nat} {E : Expr} {m m' : Nat} (h : AnsAt mode eager env
   simp only [ansB, Nat.le_refl, decide_true, Except.ok.injEq] at h1 h2
   have h3 : m' ≤ m := of_decide_eq_true h1.symm
   have h4 : m ≤ m' := of_decide_eq_true h2
-  omega
+  lia
 
 /-- **The answer at a budget that is enough.** -/
 theorem AnsAt.full {d : Nat} {E : Expr} {o : Option Nat} (h : AnsAt mode eager env d E o) {G : Nat} (hG : ∀ m, o = some m → m ≤ G) :
@@ -62,11 +62,11 @@ theorem loop_depth_succ (henv : EnvWF env) {g d : Nat} {E : Expr} (hw : WScoped 
 
 theorem loop_depth_le (henv : EnvWF env) {g d₁ d₂ : Nat} (hle : d₁ ≤ d₂) {E : Expr} (hw : WScoped d₁ E) :
     unitLikeLoop (pureFns mode eager env) env g d₂ E = unitLikeLoop (pureFns mode eager env) env g d₁ E := by
-  obtain ⟨k, rfl⟩ : ∃ k, d₂ = d₁ + k := ⟨d₂ - d₁, by omega⟩
+  obtain ⟨k, rfl⟩ : ∃ k, d₂ = d₁ + k := ⟨d₂ - d₁, by lia⟩
   clear hle
   induction k with
   | zero => rfl
-  | succ k ih => rw [show d₁ + (k + 1) = (d₁ + k) + 1 from rfl, loop_depth_succ henv (hw.mono (by omega)), ih]
+  | succ k ih => rw [show d₁ + (k + 1) = (d₁ + k) + 1 from rfl, loop_depth_succ henv (hw.mono (by lia)), ih]
 
 /-- **The answers do not depend on the depth.** -/
 theorem ansAt_depth (henv : EnvWF env) {d₁ d₂ : Nat} {E : Expr} {o : Option Nat} (h₁ : WScoped d₁ E) (h₂ : WScoped d₂ E)
@@ -143,7 +143,7 @@ theorem fans_yes {n d m : Nat} {dom body : Expr} {o : Option Nat} (hp : isPropTy
     cases o with
     | none => rfl
     | some k =>
-      have : ¬ max m k ≤ g := by omega
+      have : ¬ max m k ≤ g := by lia
       simp only [ansB, maxO, this, decide_false, Bool.false_eq_true, ite_false]; rfl
 
 /-! ## The count -/
@@ -155,33 +155,33 @@ theorem inj_le : ∀ (N m : Nat) (f : Nat → Nat), (∀ i, i < m → f i < N) �
   | zero =>
     intro m f h _
     rcases Nat.eq_zero_or_pos m with h0 | h0
-    · omega
+    · lia
     · exact absurd (h 0 h0) (Nat.not_lt_zero _)
   | succ N ih =>
     intro m f h hinj
     rcases Nat.eq_zero_or_pos m with h0 | h0
-    · omega
-    · obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
+    · lia
+    · obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by lia⟩
       have hle : m' ≤ N := by
         refine ih m' (fun i => if f i = N then f m' else f i) (fun i hi => ?_) (fun i j hi hj hij => ?_)
-        · have h1 := h i (by omega)
-          have h2 := h m' (by omega)
+        · have h1 := h i (by lia)
+          have h2 := h m' (by lia)
           by_cases hN : f i = N
-          · have h3 : f m' ≠ N := fun h' => absurd (hinj i m' (by omega) (by omega) (hN.trans h'.symm)) (by omega)
-            simp only [hN, ite_true]; omega
-          · simp only [hN, ite_false]; omega
+          · have h3 : f m' ≠ N := fun h' => absurd (hinj i m' (by lia) (by lia) (hN.trans h'.symm)) (by lia)
+            simp only [hN, ite_true]; lia
+          · simp only [hN, ite_false]; lia
         · by_cases hN : f i = N <;> by_cases hN' : f j = N <;> simp only [hN, hN', ite_true, ite_false] at hij
-          · exact hinj i j (by omega) (by omega) (hN.trans hN'.symm)
-          · exact absurd (hinj m' j (by omega) (by omega) hij) (by omega)
-          · exact absurd (hinj i m' (by omega) (by omega) hij) (by omega)
-          · exact hinj i j (by omega) (by omega) hij
-      omega
+          · exact hinj i j (by lia) (by lia) (hN.trans hN'.symm)
+          · exact absurd (hinj m' j (by lia) (by lia) hij) (by lia)
+          · exact absurd (hinj i m' (by lia) (by lia) hij) (by lia)
+          · exact hinj i j (by lia) (by lia) hij
+      lia
 
 /-- **Every number from 1 to `m` is the least budget of a term that stands** (`W h E`: the term `E` stands at the node `h`). -/
 def Dense (mode : CheckMode) (eager : Bool) (env : Env) (W : Nat → Expr → Prop) (m : Nat) : Prop :=
   ∀ k, 1 ≤ k → k ≤ m → ∃ h E d, W h E ∧ WScoped d E ∧ AnsAt mode eager env d E (some k)
 
-theorem Dense.zero {W : Nat → Expr → Prop} : Dense mode eager env W 0 := fun k h1 h2 => by omega
+theorem Dense.zero {W : Nat → Expr → Prop} : Dense mode eager env W 0 := fun k h1 h2 => by lia
 
 theorem Dense.mono {W W' : Nat → Expr → Prop} (hW : ∀ h E, W h E → W' h E) {m : Nat} (h : Dense mode eager env W m) : Dense mode eager env W' m :=
   fun k h1 h2 => let ⟨a, E, d, hw, hs, ha⟩ := h k h1 h2; ⟨a, E, d, hW a E hw, hs, ha⟩
@@ -190,14 +190,14 @@ theorem Dense.max {W : Nat → Expr → Prop} {m k : Nat} (h : Dense mode eager 
   fun i h1 h2 => by
     by_cases hi : i ≤ m
     · exact h i h1 hi
-    · exact h' i h1 (by omega)
+    · exact h' i h1 (by lia)
 
 /-- The term that needs one step more than what stands. -/
 theorem Dense.succ {W : Nat → Expr → Prop} {m : Nat} (h : Dense mode eager env W m) {a d : Nat} {E : Expr} (hw : W a E) (hs : WScoped d E)
     (ha : AnsAt mode eager env d E (some (m + 1))) : Dense mode eager env W (m + 1) := fun k h1 h2 => by
   by_cases hk : k ≤ m
   · exact h k h1 hk
-  · obtain rfl : k = m + 1 := by omega
+  · obtain rfl : k = m + 1 := by lia
     exact ⟨a, E, d, hw, hs, ha⟩
 
 /-- **A least budget is at most the number of nodes**, where one node has one least budget. -/
@@ -206,7 +206,7 @@ theorem Dense.le {W : Nat → Expr → Prop} {m N : Nat} (h : Dense mode eager e
     (hN : ∀ a E, W a E → a < N) : m ≤ N := by
   have hc : ∀ i : Nat, ∃ a : Nat, i < m → ∃ E d, W a E ∧ WScoped d E ∧ AnsAt mode eager env d E (some (i + 1)) := fun i => by
     by_cases hi : i < m
-    · obtain ⟨a, E, d, hw, hs, ha⟩ := h (i + 1) (by omega) (by omega)
+    · obtain ⟨a, E, d, hw, hs, ha⟩ := h (i + 1) (by lia) (by lia)
       exact ⟨a, fun _ => ⟨E, d, hw, hs, ha⟩⟩
     · exact ⟨0, fun h' => absurd h' hi⟩
   obtain ⟨f, hfs⟩ := Classical.axiomOfChoice hc
@@ -216,6 +216,6 @@ theorem Dense.le {W : Nat → Expr → Prop} {m N : Nat} (h : Dense mode eager e
     obtain ⟨E', d', hw', hs', ha'⟩ := hfs j hj
     rw [← hij] at hw'
     have := hf _ _ _ _ _ _ _ hw hw' hs hs' ha ha'
-    omega
+    lia
 
 end ConLecheX86.Link.UnitBudget

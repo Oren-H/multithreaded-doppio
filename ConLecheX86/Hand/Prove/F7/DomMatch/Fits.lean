@@ -27,7 +27,7 @@ theorem fits_bin {x : GoA} {h ty b d : Nat} (hwf : x.st.WF) (hd : (x.st.decodeE 
     (hv : x.st.viewE? h = some (.lam ty b) ∨ x.st.viewE? h = some (.forallE ty b)) (hF : Fits x h d) : Fits x ty d ∧ Fits x b (d + 1) := by
   obtain ⟨E, hE⟩ := Option.isSome_iff_exists.mp hd
   have hb := hF.2 E hE
-  have e : d + 1 + x.cs.length = d + x.cs.length + 1 := by omega
+  have e : d + 1 + x.cs.length = d + x.cs.length + 1 := by lia
   rcases hv with hv | hv
   · rw [ConLecheX86.Link.decodeE_of_view hwf hv] at hE
     have hE' : opt2 Expr.lam (x.st.decodeE ty) (x.st.decodeE b) = some E := hE
@@ -46,6 +46,6 @@ theorem fits_bin {x : GoA} {h ty b d : Nat} (hwf : x.st.WF) (hd : (x.st.decodeE 
 theorem fits_bvar {x : GoA} {h i d : Nat} (hwf : x.st.WF) (hv : x.st.viewE? h = some (.bvar i)) (hF : Fits x h d) (hdi : d ≤ i) : i - d < x.cs.length := by
   have hb := hF.2 (.bvar i) (by rw [ConLecheX86.Link.decodeE_of_view hwf hv])
   simp only [Expr.looseBVarsBounded, decide_eq_true_eq] at hb
-  omega
+  lia
 
 end ConLecheX86.Hand.Prove.F7.DomMatch.Go

@@ -25,7 +25,7 @@ cell `off / 4` in the low half and the cell `off / 4 + 1` in the high half. -/
 
 /-- Two cells read as one word: the high cell times `2^32` plus the low cell. -/
 theorem pair_toNat (hi lo : BitVec 32) : (hi ++ lo).toNat = hi.toNat * 2 ^ 32 + lo.toNat := by
-  rw [ConLecheX86.Prove.Env.Halves.append_toNat]; omega
+  rw [ConLecheX86.Prove.Env.Halves.append_toNat]; lia
 
 /-! ## The second table's key word by word -/
 
@@ -41,28 +41,28 @@ theorem packW_getD : ∀ (l : List Nat) (m : Nat), (packW l).getD m 0 =
     else if 2 * m + 1 = l.length then l.getD (2 * m) 0 else 0
   | [], m => by
     rw [packW.eq_1, List.getD_nil, List.length_nil]
-    (repeat' split) <;> omega
+    (repeat' split) <;> lia
   | [a], 0 => by
     simp only [packW.eq_2, List.length_singleton, Nat.mul_zero, Nat.zero_add, List.getD_cons_zero]
     simp
   | [a], m + 1 => by
     simp only [packW.eq_2, List.getD_cons_succ, List.getD_nil, List.length_singleton]
-    (repeat' split) <;> omega
+    (repeat' split) <;> lia
   | a :: b :: r, 0 => by
     simp only [packW.eq_3, List.length_cons, Nat.mul_zero, Nat.zero_add, List.getD_cons_zero]
-    rw [if_pos (by omega)]
+    rw [if_pos (by lia)]
     simp
   | a :: b :: r, m + 1 => by
     simp only [packW.eq_3, List.getD_cons_succ, List.length_cons]
     rw [packW_getD r m]
-    rw [show 2 * (m + 1) + 1 = 2 * m + 1 + 1 + 1 by omega, show 2 * (m + 1) = 2 * m + 1 + 1 by omega]
+    rw [show 2 * (m + 1) + 1 = 2 * m + 1 + 1 + 1 by lia, show 2 * (m + 1) = 2 * m + 1 + 1 by lia]
     simp only [List.getD_cons_succ]
     by_cases h1 : 2 * m + 2 ≤ r.length
-    · rw [if_pos h1, if_pos (show 2 * m + 1 + 1 + 2 ≤ r.length + 1 + 1 by omega)]
-    · rw [if_neg h1, if_neg (show ¬ 2 * m + 1 + 1 + 2 ≤ r.length + 1 + 1 by omega)]
+    · rw [if_pos h1, if_pos (show 2 * m + 1 + 1 + 2 ≤ r.length + 1 + 1 by lia)]
+    · rw [if_neg h1, if_neg (show ¬ 2 * m + 1 + 1 + 2 ≤ r.length + 1 + 1 by lia)]
       by_cases h2 : 2 * m + 1 = r.length
-      · rw [if_pos h2, if_pos (show 2 * m + 1 + 1 + 1 = r.length + 1 + 1 by omega)]
-      · rw [if_neg h2, if_neg (show ¬ 2 * m + 1 + 1 + 1 = r.length + 1 + 1 by omega)]
+      · rw [if_pos h2, if_pos (show 2 * m + 1 + 1 + 1 = r.length + 1 + 1 by lia)]
+      · rw [if_neg h2, if_neg (show ¬ 2 * m + 1 + 1 + 1 = r.length + 1 + 1 by lia)]
 
 theorem getD_reverse (vs : List Nat) {j : Nat} (hj : j < vs.length) :
     vs.reverse.getD j 0 = vs.getD (vs.length - 1 - j) 0 := by
@@ -83,20 +83,20 @@ theorem imKey2_getD {e d : Nat} {vs : List Nat} (m : Nat) (hm : m < 6) (hk : vs.
   · rw [List.getD_eq_getElem?_getD, List.getElem?_append_left hlt, ← List.getD_eq_getElem?_getD,
       packW_getD, List.length_reverse]
     by_cases h1 : 2 * m + 2 ≤ vs.length
-    · have h1' : 2 * (m + 1) ≤ vs.length := by omega
-      rw [if_pos h1, if_pos h1', getD_reverse _ (by omega), getD_reverse _ (by omega),
-        show vs.length - 1 - 2 * m = vs.length + 1 - 2 * (m + 1) by omega,
-        show vs.length - 1 - (2 * m + 1) = vs.length - 2 * (m + 1) by omega]
-    · have h1' : ¬ 2 * (m + 1) ≤ vs.length := by omega
+    · have h1' : 2 * (m + 1) ≤ vs.length := by lia
+      rw [if_pos h1, if_pos h1', getD_reverse _ (by lia), getD_reverse _ (by lia),
+        show vs.length - 1 - 2 * m = vs.length + 1 - 2 * (m + 1) by lia,
+        show vs.length - 1 - (2 * m + 1) = vs.length - 2 * (m + 1) by lia]
+    · have h1' : ¬ 2 * (m + 1) ≤ vs.length := by lia
       rw [if_neg h1, if_neg h1']
       by_cases h2 : 2 * m + 1 = vs.length
-      · have h2' : 2 * (m + 1) = vs.length + 1 := by omega
-        rw [if_pos h2, if_pos h2', getD_reverse _ (by omega), show vs.length - 1 - 2 * m = 0 by omega]
-      · have h2' : ¬ 2 * (m + 1) = vs.length + 1 := by omega
+      · have h2' : 2 * (m + 1) = vs.length + 1 := by lia
+        rw [if_pos h2, if_pos h2', getD_reverse _ (by lia), show vs.length - 1 - 2 * m = 0 by lia]
+      · have h2' : ¬ 2 * (m + 1) = vs.length + 1 := by lia
         rw [if_neg h2, if_neg h2']
-  · have h1' : ¬ 2 * (m + 1) ≤ vs.length := by omega
-    have h2' : ¬ 2 * (m + 1) = vs.length + 1 := by omega
-    rw [if_neg h1', if_neg h2', List.getD_eq_getElem?_getD, List.getElem?_append_right (by omega),
+  · have h1' : ¬ 2 * (m + 1) ≤ vs.length := by lia
+    have h2' : ¬ 2 * (m + 1) = vs.length + 1 := by lia
+    rw [if_neg h1', if_neg h2', List.getD_eq_getElem?_getD, List.getElem?_append_right (by lia),
       List.getElem?_replicate]
     split <;> rfl
 
@@ -104,7 +104,7 @@ theorem imKey2_length (e d : Nat) {vs : List Nat} (hk : vs.length ≤ 12) : (imK
   have hl := packW_length vs.reverse
   rw [List.length_reverse] at hl
   simp only [imKey2, List.length_cons, List.length_append, List.length_replicate]
-  omega
+  lia
 
 theorem list_eq_of_getD {L L' : List Nat} (hl : L.length = L'.length)
     (h : ∀ n, n < L.length → L.getD n 0 = L'.getD n 0) : L = L' := by
@@ -123,8 +123,8 @@ theorem imKey2_eq (e d : Nat) {vs : List Nat} (hk : vs.length ≤ 12) :
   rw [imKey2_length e d hk] at hn
   rcases n with _ | m
   · rw [imKey2_getD0, List.getD_cons_zero]
-  · rw [imKey2_getD m (by omega) hk]
-    have : m = 0 ∨ m = 1 ∨ m = 2 ∨ m = 3 ∨ m = 4 ∨ m = 5 := by omega
+  · rw [imKey2_getD m (by lia) hk]
+    have : m = 0 ∨ m = 1 ∨ m = 2 ∨ m = 3 ∨ m = 4 ∨ m = 5 := by lia
     rcases this with rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
 
 /-- A list of seven words is its seven words. -/
@@ -133,7 +133,7 @@ theorem list7_eq {L : List Nat} (h : L.length = 7) :
   apply list_eq_of_getD (by rw [h]; rfl)
   intro n hn
   rw [h] at hn
-  have : n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 ∨ n = 5 ∨ n = 6 := by omega
+  have : n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 ∨ n = 5 ∨ n = 6 := by lia
   rcases this with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
 
 theorem kword_lt {vs : List Nat} (hv : ∀ i, vs.getD i 0 < 2 ^ 32) (n : Nat) : kword vs n < 2 ^ 64 := by
@@ -141,7 +141,7 @@ theorem kword_lt {vs : List Nat} (hv : ∀ i, vs.getD i 0 < 2 ^ 32) (n : Nat) : 
   have h1 := hv (vs.length + 1 - 2 * n)
   have h2 := hv (vs.length - 2 * n)
   have h3 := hv 0
-  (repeat' split) <;> omega
+  (repeat' split) <;> lia
 
 theorem getD_lt_of_mem {vs : List Nat} (hv : ∀ v ∈ vs, v < 2 ^ 32) (i : Nat) : vs.getD i 0 < 2 ^ 32 := by
   rw [List.getD_eq_getElem?_getD]
@@ -156,8 +156,8 @@ theorem imKey2_lt {e d : Nat} {vs : List Nat} (he : e < 2 ^ 32) (hd : d < satLbr
   rw [imKey2_eq e d hk]
   have hw := kword_lt (getD_lt_of_mem hv)
   have h0 : (vs.length + 8 * d) * 2 ^ 32 + e < 2 ^ 64 := by
-    have : vs.length + 8 * d < 2 ^ 32 := by omega
-    omega
+    have : vs.length + 8 * d < 2 ^ 32 := by lia
+    lia
   rcases q with _ | _ | _ | _ | _ | _ | _ | q <;>
     simp only [List.getD_cons_zero, List.getD_cons_succ, List.getD_nil] <;>
     first | exact h0 | exact hw _ | exact Nat.two_pow_pos 64
@@ -198,9 +198,9 @@ theorem w0_eq {rk rd re : BitVec 64} (hk : rk.toNat + 8 * rd.toNat < 2 ^ 32) (he
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat,
     BitVec.toNat_ofNat, Nat.shiftLeft_eq]
-  have h1 : (rk.toNat + rd.toNat * (8 % 2 ^ 64) % 2 ^ 64) % 2 ^ 64 = rk.toNat + 8 * rd.toNat := by omega
-  rw [h1, Nat.mod_eq_of_lt (by omega : (rk.toNat + 8 * rd.toNat) * 2 ^ 32 < 2 ^ 64),
-    Nat.mod_eq_of_lt (by omega : (rk.toNat + 8 * rd.toNat) * 2 ^ 32 + re.toNat < 2 ^ 64),
+  have h1 : (rk.toNat + rd.toNat * (8 % 2 ^ 64) % 2 ^ 64) % 2 ^ 64 = rk.toNat + 8 * rd.toNat := by lia
+  rw [h1, Nat.mod_eq_of_lt (by lia : (rk.toNat + 8 * rd.toNat) * 2 ^ 32 < 2 ^ 64),
+    Nat.mod_eq_of_lt (by lia : (rk.toNat + 8 * rd.toNat) * 2 ^ 32 + re.toNat < 2 ^ 64),
     Nat.mul_comm (rk.toNat + 8 * rd.toNat) (2 ^ 32), ← Nat.two_pow_add_eq_or_of_lt he]
 
 /-- **Word `n` of the call's key, two entry cells** (`2 n ≤ k`): the cells `k + 1 - 2 n` (high) and `k - 2 n`
@@ -208,9 +208,9 @@ theorem w0_eq {rk rd re : BitVec 64} (hk : rk.toNat + 8 * rd.toNat < 2 ^ 32) (he
 theorem kv_pair (x : Args V) (t : MachineData) {n : Nat} (hn1 : 1 ≤ n) (hn6 : n ≤ 6) (hk : x.vs.length ≤ 12)
     (h : 2 * n ≤ x.vs.length) :
     kv (kw2 x t) n = x.vs.getD (x.vs.length + 1 - 2 * n) 0#32 ++ x.vs.getD (x.vs.length - 2 * n) 0#32 := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
   unfold kv kw2
-  rw [imKey2_getD m (by omega) (by rw [vsN_length]; exact hk)]
+  rw [imKey2_getD m (by lia) (by rw [vsN_length]; exact hk)]
   unfold kword
   rw [vsN_length, if_pos h, vsN_getD, vsN_getD]
   apply BitVec.eq_of_toNat_eq
@@ -218,42 +218,42 @@ theorem kv_pair (x : Args V) (t : MachineData) {n : Nat} (hn1 : 1 ≤ n) (hn6 : 
   have := (x.vs.getD (x.vs.length + 1 - 2 * (m + 1)) 0#32).isLt
   have := (x.vs.getD (x.vs.length - 2 * (m + 1)) 0#32).isLt
   apply Nat.mod_eq_of_lt
-  omega
+  lia
 
 /-- **Word `n` of the call's key, the first entry alone** (`2 n = k + 1`), as a 4-byte load at `top - 4 k` leaves
 it in a register. -/
 theorem kv_one (x : Args V) (t : MachineData) {n : Nat} (hn1 : 1 ≤ n) (hn6 : n ≤ 6) (hk : x.vs.length ≤ 12)
     (h : 2 * n = x.vs.length + 1) : kv (kw2 x t) n = BitVec.setWidth 64 (x.vs.getD 0 0#32) := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
   unfold kv kw2
-  rw [imKey2_getD m (by omega) (by rw [vsN_length]; exact hk)]
+  rw [imKey2_getD m (by lia) (by rw [vsN_length]; exact hk)]
   unfold kword
-  rw [vsN_length, if_neg (by omega), if_pos h, vsN_getD]
+  rw [vsN_length, if_neg (by lia), if_pos h, vsN_getD]
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_ofNat, BitVec.toNat_setWidth]
 
 /-- **Word `n` of the call's key past the entries** (`k + 1 < 2 n`): 0. -/
 theorem kv_zero (x : Args V) (t : MachineData) {n : Nat} (hn1 : 1 ≤ n) (hn6 : n ≤ 6) (hk : x.vs.length ≤ 12)
     (h : x.vs.length + 1 < 2 * n) : kv (kw2 x t) n = 0#64 := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
   unfold kv kw2
-  rw [imKey2_getD m (by omega) (by rw [vsN_length]; exact hk)]
+  rw [imKey2_getD m (by lia) (by rw [vsN_length]; exact hk)]
   unfold kword
-  rw [vsN_length, if_neg (by omega), if_neg (by omega)]
+  rw [vsN_length, if_neg (by lia), if_neg (by lia)]
 
 /-- The byte offset of the load at `top - c` from the entries' start `top - 4 k`, as the stepper writes it. -/
 theorem off_eq {k c : Nat} (hc : c ≤ 4 * k) (hk : 4 * k < 2 ^ 64) :
     (BitVec.ofNat 64 (4 * k) - BitVec.ofNat 64 c).toNat = 4 * k - c := by
-  rw [BitVec.toNat_sub, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_sub, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia
 
 /-- **The 8-byte load at `top - 8 n`** (`2 n ≤ k`) is word `n` of the call's key. -/
 theorem u64_kv (x : Args V) (t : MachineData) {n c : Nat} (hc : c = 8 * n) (hn1 : 1 ≤ n) (hn6 : n ≤ 6)
     (hk : x.vs.length ≤ 12) (h : 2 * n ≤ x.vs.length) :
     u64At x.vs ((BitVec.ofNat 64 (4 * x.vs.length) - BitVec.ofNat 64 c).toNat / 4) = kv (kw2 x t) n := by
-  rw [off_eq (by omega) (by omega), kv_pair x t hn1 hn6 hk h]
+  rw [off_eq (by lia) (by lia), kv_pair x t hn1 hn6 hk h]
   unfold u64At
-  rw [show (4 * x.vs.length - c) / 4 + 1 = x.vs.length + 1 - 2 * n by omega,
-    show (4 * x.vs.length - c) / 4 = x.vs.length - 2 * n by omega]
+  rw [show (4 * x.vs.length - c) / 4 + 1 = x.vs.length + 1 - 2 * n by lia,
+    show (4 * x.vs.length - c) / 4 = x.vs.length - 2 * n by lia]
   rfl
 
 /-- **The 4-byte load at `top - 4 k`** (the first entry; `2 n = k + 1`) is word `n` of the call's key. -/
@@ -261,7 +261,7 @@ theorem one_kv (x : Args V) (t : MachineData) {n c : Nat} (hc : c = 4 * x.vs.len
     (hk : x.vs.length ≤ 12) (h : 2 * n = x.vs.length + 1) :
     BitVec.setWidth 64 (x.vs.getD ((BitVec.ofNat 64 (4 * x.vs.length) - BitVec.ofNat 64 c).toNat / 4) 0#32) =
       kv (kw2 x t) n := by
-  rw [off_eq (by omega) (by omega), kv_one x t hn1 hn6 hk h, show (4 * x.vs.length - c) / 4 = 0 by omega]
+  rw [off_eq (by lia) (by lia), kv_one x t hn1 hn6 hk h, show (4 * x.vs.length - c) / 4 = 0 by lia]
 
 end
 
@@ -270,11 +270,11 @@ end
 /-- The second table does not wrap. -/
 theorem geom_end2 {m : TblImg} (hg : TblGeom m) : m.base2.toNat + 8 * m.ws2.length ≤ 2 ^ 64 := by
   obtain ⟨-, -, -, -, -, hb2, hl2, h, -, -⟩ := hg
-  omega
+  lia
 
 theorem toNat_add_c {Y : BitVec 64} {c : Nat} (h : Y.toNat + c < 2 ^ 64) :
     (Y + BitVec.ofNat 64 c).toNat = Y.toNat + c := by
-  rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
 
 /-- **The slot's key words** at the byte offset `o` (a multiple of 64): its words 0-3 and 5-7. -/
 theorem slotKey2_eq (ws : List (BitVec 64)) {o : Nat} (ho : o % 64 = 0) :
@@ -282,7 +282,7 @@ theorem slotKey2_eq (ws : List (BitVec 64)) {o : Nat} (ho : o % 64 = 0) :
       [(ws.getD (o / 8) 0).toNat, (ws.getD (o / 8 + 1) 0).toNat, (ws.getD (o / 8 + 2) 0).toNat,
         (ws.getD (o / 8 + 3) 0).toNat, (ws.getD (o / 8 + 5) 0).toNat, (ws.getD (o / 8 + 6) 0).toNat,
         (ws.getD (o / 8 + 7) 0).toNat] := by
-  have hw : 8 * (o / 64) = o / 8 := by omega
+  have hw : 8 * (o / 64) = o / 8 := by lia
   simp only [slotKey, List.map_cons, List.map_nil, hw, Nat.add_zero]
 
 /-- **A slot whose seven key words are the words `kv K q` of a key `K` of seven words** has the key words `K`. -/
@@ -301,14 +301,14 @@ theorem slotKey2_of {ws : List (BitVec 64)} {o : Nat} (ho : o % 64 = 0) {K : Lis
 theorem slot_wr [XHost] {b Y : BitVec 64} {n : Nat} (h : WrOK b n) (c : Nat) (hc : Y.toNat + c + 8 ≤ n) :
     WrOK (b + Y + BitVec.ofNat 64 c) 8 := by
   have e : b + Y + BitVec.ofNat 64 c = b + BitVec.ofNat 64 (Y.toNat + c) := by
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  rw [e]; exact h.sub _ _ (by omega)
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  rw [e]; exact h.sub _ _ (by lia)
 
 /-- The first word of a slot inside a writable table. -/
 theorem slot_wr0 [XHost] {b Y : BitVec 64} {n : Nat} (h : WrOK b n) (hc : Y.toNat + 8 ≤ n) :
     WrOK (b + Y) 8 := by
   have e : b + Y = b + BitVec.ofNat 64 Y.toNat := by rw [BitVec.ofNat_toNat, BitVec.setWidth_eq]
-  rw [e]; exact h.sub _ _ (by omega)
+  rw [e]; exact h.sub _ _ (by lia)
 
 /-! ## Branch facts -/
 
@@ -332,7 +332,7 @@ theorem ult_true {a b : BitVec 64} (h : a.ult b = true) : a.toNat < b.toNat :=
 /-- **A slot word as the stepper reads it** at the byte offset `o + 8 p` of a word list (`o` a multiple of 8). -/
 theorem rd_word (ws : List (BitVec 64)) {o c p : Nat} (ho : o % 8 = 0) (hc : c = 8 * p) :
     ws.getD ((o + c) / 8) 0#64 >>> (8 * ((o + c) % 8)) = ws.getD (o / 8 + p) 0 := by
-  rw [show (o + c) % 8 = 0 by omega, show (o + c) / 8 = o / 8 + p by omega, Nat.mul_zero,
+  rw [show (o + c) % 8 = 0 by lia, show (o + c) / 8 = o / 8 + p by lia, Nat.mul_zero,
     BitVec.ushiftRight_zero]
   rfl
 
@@ -358,7 +358,7 @@ theorem hit2 : hit2_stmt := by
     (hm.inv2 hwf).hit hkey
   have hr : slotRes m.ws2 keptMemoW2 keptMemo2.rpos (Y.toNat / 64) = (m.ws2.getD (Y.toNat / 8 + 4) 0).toNat := by
     show (m.ws2.getD (8 * (Y.toNat / 64) + 4) 0).toNat = _
-    rw [show 8 * (Y.toNat / 64) = Y.toNat / 8 by omega]
+    rw [show 8 * (Y.toNat / 64) = Y.toNat / 8 by lia]
   rw [hr] at hh
   exact hh.2
 
@@ -373,15 +373,15 @@ theorem write2 {st st' : Store} {m : TblImg} (hm : TblOK st m) (hwf : st.WF) (hw
       TblSame m { m with slot := s, ws2 := ws.set (Y.toNat / 8 + 4) w } := by
   obtain ⟨hY64, hYl⟩ := hY
   obtain ⟨hlen, hoth, hk4, hk5, hk6, hk7⟩ := hmiss
-  obtain ⟨g0, g1, g2, g3⟩ := hk4 (by omega)
-  have g5 := hk5 (by omega)
-  have g6 := hk6 (by omega)
-  have g7 := hk7 (by omega)
+  obtain ⟨g0, g1, g2, g3⟩ := hk4 (by lia)
+  have g5 := hk5 (by lia)
+  have g6 := hk6 (by lia)
+  have g7 := hk7 (by lia)
   have hx : Ext st st' := range_ext hwf hdec ha hrun
   have hlen' : (ws.set (Y.toNat / 8 + 4) w).length = m.ws2.length := by rw [List.length_set, hlen]
   have hsame : TblSame m { m with slot := s, ws2 := ws.set (Y.toNat / 8 + 4) w } := TblSame.put m s rfl hlen'
   refine ⟨⟨hm.inv1.ext hwf hx, fun _ => ?_, hm.geom.of_same hsame, hm.long.ext hwf hx⟩, hsame⟩
-  have hw0 : 8 * (Y.toNat / 64) = Y.toNat / 8 := by omega
+  have hw0 : 8 * (Y.toNat / 64) = Y.toNat / 8 := by lia
   have hkey : keptMemo2.key ⟨e, d, vs⟩ = some (imKey2 e d vs) := by
     show inst2Key _ = _; unfold inst2Key; exact if_pos ⟨he, hd, hv, h5, h12⟩
   have hc : keptMemo2.Holds st' ⟨e, d, vs⟩ w.toNat :=
@@ -391,27 +391,27 @@ theorem write2 {st st' : Store} {m : TblImg} (hm : TblOK st m) (hwf : st.WF) (hw
     intro p hp
     rw [InstMemo.getD_set_eq]
     split
-    · omega
+    · lia
     · rfl
   have hk : slotKey (ws.set (Y.toNat / 8 + 4) w) keptMemoW2 keptMemo2.kpos (Y.toNat / 64) = imKey2 e d vs :=
     slotKey2_of hY64 (imKey2_length e d h12) (imKey2_lt he hd hv h12)
-      (by rw [show Y.toNat / 8 = Y.toNat / 8 + 0 by omega, hne 0 (by omega)]; exact g0)
-      (by rw [hne 1 (by omega)]; exact g1) (by rw [hne 2 (by omega)]; exact g2)
-      (by rw [hne 3 (by omega)]; exact g3) (by rw [hne 5 (by omega)]; exact g5)
-      (by rw [hne 6 (by omega)]; exact g6) (by rw [hne 7 (by omega)]; exact g7)
+      (by rw [show Y.toNat / 8 = Y.toNat / 8 + 0 by lia, hne 0 (by lia)]; exact g0)
+      (by rw [hne 1 (by lia)]; exact g1) (by rw [hne 2 (by lia)]; exact g2)
+      (by rw [hne 3 (by lia)]; exact g3) (by rw [hne 5 (by lia)]; exact g5)
+      (by rw [hne 6 (by lia)]; exact g6) (by rw [hne 7 (by lia)]; exact g7)
   have hr : slotRes (ws.set (Y.toNat / 8 + 4) w) keptMemoW2 keptMemo2.rpos (Y.toNat / 64) = w.toNat := by
     show ((ws.set (Y.toNat / 8 + 4) w).getD (8 * (Y.toNat / 64) + 4) 0).toNat = _
-    rw [hw0, InstMemo.getD_set_eq, if_pos ⟨rfl, by omega⟩]
+    rw [hw0, InstMemo.getD_set_eq, if_pos ⟨rfl, by lia⟩]
   refine TblInv.write (hm.inv2 hwf) hwf hwf' hx ?_ ?_ hkey hc hk hr ?_
   · intro p hp
     simp only [keptMemo2, inst2Kind, List.mem_cons, List.not_mem_nil, or_false] at hp
     show p < 8
-    omega
-  · show 4 < 8; omega
+    lia
+  · show 4 < 8; lia
   · intro n hn
     simp only [keptMemoW2, inst2W] at hn
-    rw [InstMemo.getD_set_eq, if_neg (by omega)]
-    exact hoth n (by omega)
+    rw [InstMemo.getD_set_eq, if_neg (by lia)]
+    exact hoth n (by lia)
 
 /-- **A miss's table keeps `inst_lr`'s entries**: the slot written has a key of `inst_rev_range_c`, every other slot is as it was. -/
 theorem keep2 {m : TblImg} {e d : Nat} {vs : List Nat} {w : BitVec 64}
@@ -420,18 +420,18 @@ theorem keep2 {m : TblImg} {e d : Nat} {vs : List Nat} {w : BitVec 64}
     LrKeep m.ws2 (ws.set (Y.toNat / 8 + 4) w) := by
   obtain ⟨hY64, hYl⟩ := hY
   obtain ⟨hlen, hoth, hk4, -, -, -⟩ := hmiss
-  have g0 := (hk4 (by omega)).1
-  have hw0 : 8 * (Y.toNat / 64) = Y.toNat / 8 := by omega
+  have g0 := (hk4 (by lia)).1
+  have hw0 : 8 * (Y.toNat / 64) = Y.toNat / 8 := by lia
   have hkey : inst2Key ⟨e, d, vs⟩ = some (imKey2 e d vs) := by unfold inst2Key; exact if_pos ⟨he, hd, hv, h5, h12⟩
   refine LrKeep.key2 (q := Y.toNat / 64) ?_ ?_
-  · rw [hw0, InstMemo.getD_set_eq, if_neg (by omega), g0]
+  · rw [hw0, InstMemo.getD_set_eq, if_neg (by lia), g0]
     refine lrBit_key2 hkey ?_
     unfold kv
     rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (imKey2_lt he hd hv h12 0)]
     rfl
   · intro n hn
-    rw [InstMemo.getD_set_eq, if_neg (by omega)]
-    exact hoth n (by omega)
+    rw [InstMemo.getD_set_eq, if_neg (by lia)]
+    exact hoth n (by lia)
 
 /-- The access facts of an image at the same place. -/
 theorem acc_same [XHost] {m m' : TblImg} (hs : TblSame m m') {S : BitVec 64} (h : TblAcc S m) : TblAcc S m' := by
@@ -453,7 +453,7 @@ theorem hit_res [XHost] {V : Tables2} {G : TblImg} (x : Args (imT0 V G)) (t : Ma
       some ((x.vi.2.ws2.getD (Y.toNat / 8 + 4) 0).toNat, x.st) := by
   obtain ⟨g0, g1, g2, g3, g5, g6⟩ := hh
   have hkey := slotKey2_of hY.1 (imKey2_length _ _ (by rw [vsN_length]; exact hk.2)) (kw2_lt x t hrdi hcx hk.2)
-    g0 g1 g2 g3 (g5 (by omega)) (g6 (by omega)) h7
+    g0 g1 g2 g3 (g5 (by lia)) (g6 (by lia)) h7
   have := hit2 (e := t.regs.rdi.toBitVec.toNat) (d := t.regs.rcx.toBitVec.toNat) (vs := vsN x) htok hwf hrdi hcx
     (vsN_lt x) (by rw [vsN_length]; exact hk.1) (by rw [vsN_length]; exact hk.2) hY.1 hkey
   rw [vsN_length] at this

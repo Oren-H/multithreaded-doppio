@@ -46,7 +46,7 @@ theorem arena_split {V : Tables2} (B : BitVec 64) (x : PromoArgs2 V)
   show _ = X86WP.Heap.pointsToWords32 B (x.img.us.take x.pl) ∗
     X86WP.Heap.pointsToWords32 (B + BitVec.ofNat 64 (4 * x.pl)) (x.img.us.drop x.pl)
   have hlen : (x.img.us.take x.pl).length = x.pl := by
-    rw [List.length_take]; omega
+    rw [List.length_take]; lia
   have key := X86WP.Heap.WordList.words32_append B (x.img.us.take x.pl) (x.img.us.drop x.pl)
   rw [List.take_append_drop, hlen] at key
   exact key
@@ -107,12 +107,12 @@ theorem entry_region (V : Tables2)
   have hSw : WrOK s.regs.r14.toBitVec 4096 := hsacc'.1
   have hSr : RdOK s.regs.r14.toBitVec 4096 := RdOK.of_wr hsacc'.1
   have hpl32 : x.pl ≤ 2 ^ 32 := by
-    have := harena0.len; have := hbefore.imgs.1.wf2.cap_le; omega
+    have := harena0.len; have := hbefore.imgs.1.wf2.cap_le; lia
   have h88 : BitVec.ofNat 64 x.pl - 3#64 = BitVec.ofNat 64 (x.pl - 3) := by
     have h3 := hzone.app
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   xrun hk
   xcut Cut.crec
   · exact ⟨by xnormt; exact h14, by xnormt; exact h15, by xnormt; exact hrsp, hdf, hal, hkept, hargs, hacc⟩
@@ -132,8 +132,8 @@ theorem entry_region (V : Tables2)
     have hss := hzone.scan
     have e : (x.e.eb + BitVec.ofNat 64 (8 * x.ss)).toNat = x.e.eb.toNat + 8 * x.ss := by
       simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-      omega
+      lia
     rw [e]
-    omega
+    lia
 
 end ConLecheX86.F2.Prove.Cap16.Top.Entry

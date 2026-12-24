@@ -133,7 +133,7 @@ theorem scratch_carry {src st : Store} {img img' : StoreImg2} {sus : List (BitVe
     intro j hj
     rw [getD_append_lt (by rw [hg.len]; hom), getD_append_lt (by hom)]
     exact hg.old j (by hom)
-  exact ⟨hw, ArenaOK.of_foot hw ha hlen (hu 0 (by omega)) (hu 1 (by omega)) hf, PayloadOK.of_foot hp hf⟩
+  exact ⟨hw, ArenaOK.of_foot hw ha hlen (hu 0 (by lia)) (hu 1 (by lia)) hf, PayloadOK.of_foot hp hf⟩
 
 /-- The same across a chain of calls: `Grow2` composes (store's `Grow2.trans`). -/
 theorem grow_trans {a b c : StoreImg2} (h1 : Grow2 a b) (h2 : Grow2 b c) : Grow2 a c :=

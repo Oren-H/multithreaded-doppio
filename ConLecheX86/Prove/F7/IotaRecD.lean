@@ -27,15 +27,15 @@ theorem pushRangeH_toList (args : Array Handle) :
     rw [pushRangeH]
     by_cases h : i < j ∧ i < args.size
     · rw [dif_pos h]
-      rw [ih (j - (i + 1)) (by omega) (acc.push args[i]) (i + 1) j rfl]
+      rw [ih (j - (i + 1)) (by lia) (acc.push args[i]) (i + 1) j rfl]
       have hd : args.toList.drop i = args[i] :: args.toList.drop (i + 1) := by
         rw [List.drop_eq_getElem_cons (by simpa using h.2)]; simp
-      rw [hd, show j - i = (j - (i + 1)) + 1 by omega, List.take_succ_cons]
+      rw [hd, show j - i = (j - (i + 1)) + 1 by lia, List.take_succ_cons]
       simp
     · rw [dif_neg h]
       have : (args.toList.drop i).take (j - i) = [] := by
         rcases Classical.not_and_iff_not_or_not.mp h with h1 | h1
-        · rw [show j - i = 0 by omega]; rfl
+        · rw [show j - i = 0 by lia]; rfl
         · rw [List.drop_eq_nil_of_le (by simpa using Nat.le_of_not_lt h1)]; simp
       rw [this, List.append_nil]
 
@@ -69,9 +69,9 @@ theorem words64_region (a : BitVec 64) (ws : List (BitVec 64)) (h : 8 * ws.lengt
   induction ws generalizing a with
   | nil => rw [pointsToWords64_nil, List.length_nil, Nat.mul_zero, memRegion_zero]; exact SepProp.entails_refl _
   | cons w ws ih =>
-    rw [pointsToWords64_cons, List.length_cons, show 8 * (ws.length + 1) = 8 + 8 * ws.length by omega,
-      memRegion_split a 8 (8 * ws.length) (by simp only [List.length_cons] at h; omega)]
-    exact sepConj_mono (pointsTo64_memRegion a w) (ih (a + 8#64) (by simp only [List.length_cons] at h; omega))
+    rw [pointsToWords64_cons, List.length_cons, show 8 * (ws.length + 1) = 8 + 8 * ws.length by lia,
+      memRegion_split a 8 (8 * ws.length) (by simp only [List.length_cons] at h; lia)]
+    exact sepConj_mono (pointsTo64_memRegion a w) (ih (a + 8#64) (by simp only [List.length_cons] at h; lia))
 
 theorem pts32_region (a : BitVec 64) (v : BitVec 32) : (a ↦₃₂ v) ⊢ memRegion a 4 := by
   have h := hpick_region_of_pts32 (Q := (a ↦₃₂ v) ∗ emp) (F := emp) (SepProp.entails_refl _)
@@ -83,9 +83,9 @@ theorem words32_region (a : BitVec 64) (cs : List (BitVec 32)) (h : 4 * cs.lengt
   induction cs generalizing a with
   | nil => rw [ConLecheX86.Prove.Store.pointsToWords32_nil, List.length_nil, Nat.mul_zero, memRegion_zero]; exact SepProp.entails_refl _
   | cons w cs ih =>
-    rw [ConLecheX86.Prove.Store.pointsToWords32_cons, List.length_cons, show 4 * (cs.length + 1) = 4 + 4 * cs.length by omega,
-      memRegion_split a 4 (4 * cs.length) (by simp only [List.length_cons] at h; omega)]
-    exact sepConj_mono (pts32_region a w) (ih (a + 4#64) (by simp only [List.length_cons] at h; omega))
+    rw [ConLecheX86.Prove.Store.pointsToWords32_cons, List.length_cons, show 4 * (cs.length + 1) = 4 + 4 * cs.length by lia,
+      memRegion_split a 4 (4 * cs.length) (by simp only [List.length_cons] at h; lia)]
+    exact sepConj_mono (pts32_region a w) (ih (a + 4#64) (by simp only [List.length_cons] at h; lia))
 
 theorem region_cat {a c : BitVec 64} {i j : Nat} (hc : a + BitVec.ofNat 64 i = c) (hij : i + j ≤ 2 ^ 64) :
     memRegion a (i + j) = memRegion a i ∗ memRegion c j := by
@@ -134,12 +134,12 @@ section Facts
 theorem p_jbe {a b : BitVec 64} {mI rP : Nat} (ha : a.toNat = mI) (hb : b.toNat = rP) (h1 : mI + 1 < 2 ^ 64)
     (h : (a + 1#64).ult b = false) : b.toNat = min rP (mI + 1) := by
   simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_add, BitVec.toNat_ofNat] at h
-  omega
+  lia
 
 theorem p_lt {a b : BitVec 64} {mI rP : Nat} (ha : a.toNat = mI) (hb : b.toNat = rP) (h1 : mI + 1 < 2 ^ 64)
     (h : (a + 1#64).ult b = true) : (a + 1#64).toNat = min rP (mI + 1) := by
   simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_add, BitVec.toNat_ofNat] at h ⊢
-  omega
+  lia
 
 /-- `andq $-16`: the multiple of 16 at or below. -/
 theorem mask16 (a : BitVec 64) : (a &&& 18446744073709551600#64).toNat = 16 * (a.toNat / 16) := by
@@ -151,8 +151,8 @@ theorem mask16 (a : BitVec 64) : (a &&& 18446744073709551600#64).toNat = 16 * (a
   have h2 : (a.toNat &&& 18446744073709551600) / 2 ^ 4 = a.toNat / 16 := by
     rw [Nat.and_div_two_pow, show (18446744073709551600 : Nat) / 2 ^ 4 = 2 ^ 60 - 1 from rfl,
       Nat.and_two_pow_sub_one_eq_mod]
-    have := a.isLt; omega
-  omega
+    have := a.isLt; lia
+  lia
 
 end Facts
 
@@ -169,7 +169,7 @@ theorem frame_wr {lo r b : BitVec 64} (ha : StackArea lo r) (hb : b.toNat + 248 
   refine hw.within ?_
   have := b.isLt; have := lo.isLt
   simp only [BitVec.toNat_sub]
-  omega
+  lia
 
 end Frame
 

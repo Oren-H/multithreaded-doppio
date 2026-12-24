@@ -155,25 +155,25 @@ def firstType : List CInfoH → Option CValH
 
 def ownBit (w0 : BitVec 64) : Nat := w0.toNat / 2 ^ 62 % 2
 
-theorem ownBit_le (w0 : BitVec 64) : ownBit w0 ≤ 1 := by unfold ownBit; omega
+theorem ownBit_le (w0 : BitVec 64) : ownBit w0 ≤ 1 := by unfold ownBit; lia
 
 def FirstW (w0 : BitVec 64) (n : Nat) : Prop := w0.toNat = n + 2 ^ 62 * ownBit w0
 
 /-- A word without the bit. -/
 theorem FirstW.plain {w0 : BitVec 64} {n : Nat} (h : w0.toNat = n) (hn : n < 2 ^ 62) : FirstW w0 n := by
-  unfold FirstW ownBit; omega
+  unfold FirstW ownBit; lia
 
 /-- A word with the bit. -/
 theorem FirstW.own {w0 : BitVec 64} {n : Nat} (h : w0.toNat = n + 2 ^ 62) (hn : n < 2 ^ 62) : FirstW w0 n ∧ ownBit w0 = 1 := by
-  unfold FirstW ownBit; omega
+  unfold FirstW ownBit; lia
 
 /-- The kind byte. -/
-theorem FirstW.kind {w0 : BitVec 64} {n : Nat} (h : FirstW w0 n) : w0.toNat % 256 = n % 256 := by unfold FirstW at h; omega
+theorem FirstW.kind {w0 : BitVec 64} {n : Nat} (h : FirstW w0 n) : w0.toNat % 256 = n % 256 := by unfold FirstW at h; lia
 
 /-- The byte of the sub-kind. -/
-theorem FirstW.sub {w0 : BitVec 64} {n : Nat} (h : FirstW w0 n) : w0.toNat / 256 % 256 = n / 256 % 256 := by unfold FirstW at h; omega
+theorem FirstW.sub {w0 : BitVec 64} {n : Nat} (h : FirstW w0 n) : w0.toNat / 256 % 256 = n / 256 % 256 := by unfold FirstW at h; lia
 
-theorem FirstW.shr {w0 : BitVec 64} {n : Nat} (h : FirstW w0 n) (hn : n < 2 ^ 62) : w0.toNat / 2 ^ 62 = ownBit w0 := by unfold FirstW at h; omega
+theorem FirstW.shr {w0 : BitVec 64} {n : Nat} (h : FirstW w0 n) (hn : n < 2 ^ 62) : w0.toNat / 2 ^ 62 = ownBit w0 := by unfold FirstW at h; lia
 
 /-- **A DECL record decodes to `r`**: its four words `w0 .. w3`, with BLOCK `ws` below `top`. -/
 def DeclAt (ws : List (BitVec 64)) (top : Nat) (w0 w1 w2 w3 : BitVec 64) : DeclH → Prop
@@ -211,11 +211,11 @@ theorem DeclAt.tag {ws : List (BitVec 64)} {top : Nat} {w0 w1 w2 w3 : BitVec 64}
     (h : DeclAt ws top w0 w1 w2 w3 r) : w0.toNat % 256 = declTag r := by
   cases r with
   | axiomDecl cv => obtain ⟨h0, -⟩ := h; simp [declTag, h0]
-  | defnDecl cv v hh => obtain ⟨h0, -⟩ := h; rw [h0.kind]; simp only [declTag]; omega
+  | defnDecl cv v hh => obtain ⟨h0, -⟩ := h; rw [h0.kind]; simp only [declTag]; lia
   | thmDecl cv v => obtain ⟨h0, -⟩ := h; exact h0.kind
   | opaqueDecl cv v => obtain ⟨h0, -⟩ := h; exact h0.kind
-  | quotDecl k cv => obtain ⟨h0, -⟩ := h; simp only [declTag, h0]; omega
-  | indDecl b nP => obtain ⟨h0, -⟩ := h; simp only [declTag, h0]; omega
+  | quotDecl k cv => obtain ⟨h0, -⟩ := h; simp only [declTag, h0]; lia
+  | indDecl b nP => obtain ⟨h0, -⟩ := h; simp only [declTag, h0]; lia
 
 /-! ## Appends keep the earlier records: BLOCK changed only at or above `top` -/
 
@@ -227,13 +227,13 @@ theorem BlkKeep.refl (ws : List (BitVec 64)) (top : Nat) : BlkKeep ws ws top := 
 
 theorem BlkKeep.trans {ws ws' ws'' : List (BitVec 64)} {top top' : Nat} (h : BlkKeep ws ws' top)
     (h' : BlkKeep ws' ws'' top') (hle : top ≤ top') : BlkKeep ws ws'' top :=
-  ⟨h'.1.trans h.1, fun j hj => (h'.2 j (by omega)).trans (h.2 j hj)⟩
+  ⟨h'.1.trans h.1, fun j hj => (h'.2 j (by lia)).trans (h.2 j hj)⟩
 
 /-- A store at word `j ≥ top` keeps the words below `top`. -/
 theorem BlkKeep.set {ws : List (BitVec 64)} {top j : Nat} (hj : top ≤ j) (v : BitVec 64) :
     BlkKeep ws (ws.set j v) top := by
   refine ⟨List.length_set .., fun i hi => ?_⟩
-  simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (show j ≠ i by omega)]
+  simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (show j ≠ i by lia)]
 
 theorem u32At_keep {ws ws' : List (BitVec 64)} {top o j : Nat} (h : BlkKeep ws ws' top) (hj : o + j / 2 < top) :
     u32At ws' o j = u32At ws o j := by
@@ -243,9 +243,9 @@ theorem LpsAt.keep {ws ws' : List (BitVec 64)} {top top' o : Nat} {l : List Hand
     (h : BlkKeep ws ws' top) (hle : top ≤ top') : LpsAt ws' top' o l := by
   obtain ⟨hb, h0, hi⟩ := hl
   unfold lpsWords at hb
-  refine ⟨by unfold lpsWords; omega, ?_, fun i hil => ?_⟩
-  · rw [u32At_keep h (by omega)]; exact h0
-  · rw [u32At_keep h (by omega)]; exact hi i hil
+  refine ⟨by unfold lpsWords; lia, ?_, fun i hil => ?_⟩
+  · rw [u32At_keep h (by lia)]; exact h0
+  · rw [u32At_keep h (by lia)]; exact hi i hil
 
 theorem CVAt.keep {ws ws' : List (BitVec 64)} {top top' : Nat} {w1 : BitVec 64} {ty : Nat} {cv : CValH}
     (hc : CVAt ws top w1 ty cv) (h : BlkKeep ws ws' top) (hle : top ≤ top') : CVAt ws' top' w1 ty cv :=
@@ -256,8 +256,8 @@ theorem RulesAt.keep {ws ws' : List (BitVec 64)} {top : Nat} (h : BlkKeep ws ws'
   | _, [], _, _ => trivial
   | p, ru :: rs, hb, ⟨h1, h2, h3, h4, h5⟩ => by
     simp only [List.length_cons] at hb
-    refine ⟨by rw [h.2 _ (by omega)]; exact h1, h2, by rw [h.2 _ (by omega)]; exact h3, h4,
-      RulesAt.keep h (by omega) h5⟩
+    refine ⟨by rw [h.2 _ (by lia)]; exact h1, h2, by rw [h.2 _ (by lia)]; exact h3, h4,
+      RulesAt.keep h (by lia) h5⟩
 
 theorem MemberAt.keep {ws ws' : List (BitVec 64)} {top top' p : Nat} {m : CInfoH} (hm : MemberAt ws top p m)
     (h : BlkKeep ws ws' top) (hle : top ≤ top') (hb : p + ciWords m ≤ top) : MemberAt ws' top' p m := by
@@ -265,20 +265,20 @@ theorem MemberAt.keep {ws ws' : List (BitVec 64)} {top top' p : Nat} {m : CInfoH
   | indInfo cv caps =>
     simp only [ciWords] at hb
     obtain ⟨h0, hc, hcv, h3⟩ := hm
-    refine ⟨by rw [h.2 _ (by omega)]; exact h0, hc, ?_, by rw [h.2 _ (by omega)]; exact h3⟩
-    rw [h.2 _ (by omega), h.2 _ (by omega)]; exact hcv.keep h hle
+    refine ⟨by rw [h.2 _ (by lia)]; exact h0, hc, ?_, by rw [h.2 _ (by lia)]; exact h3⟩
+    rw [h.2 _ (by lia), h.2 _ (by lia)]; exact hcv.keep h hle
   | ctorInfo cv nP nF T =>
     simp only [ciWords] at hb
     obtain ⟨h0, hcv, h2, h3, h4⟩ := hm
-    refine ⟨by rw [h.2 _ (by omega)]; exact h0, ?_, by rw [h.2 _ (by omega)]; exact h2,
-      by rw [h.2 _ (by omega)]; exact h3, h4⟩
-    rw [h.2 _ (by omega), h.2 _ (by omega)]; exact hcv.keep h hle
+    refine ⟨by rw [h.2 _ (by lia)]; exact h0, ?_, by rw [h.2 _ (by lia)]; exact h2,
+      by rw [h.2 _ (by lia)]; exact h3, h4⟩
+    rw [h.2 _ (by lia), h.2 _ (by lia)]; exact hcv.keep h hle
   | recInfo cv major pre isK rules =>
     simp only [ciWords] at hb
     obtain ⟨h0, hcv, h2, h3, h4, hr⟩ := hm
-    refine ⟨by rw [h.2 _ (by omega)]; exact h0, ?_, by rw [h.2 _ (by omega)]; exact h2,
-      by rw [h.2 _ (by omega)]; exact h3, h4, hr.keep h (by omega)⟩
-    rw [h.2 _ (by omega), h.2 _ (by omega)]; exact hcv.keep h hle
+    refine ⟨by rw [h.2 _ (by lia)]; exact h0, ?_, by rw [h.2 _ (by lia)]; exact h2,
+      by rw [h.2 _ (by lia)]; exact h3, h4, hr.keep h (by lia)⟩
+    rw [h.2 _ (by lia), h.2 _ (by lia)]; exact hcv.keep h hle
   | axiomInfo _ => exact hm.elim
   | defnInfo _ _ _ => exact hm.elim
   | thmInfo _ => exact hm.elim
@@ -288,13 +288,13 @@ theorem MembersAt.keep {ws ws' : List (BitVec 64)} {top top' : Nat} (h : BlkKeep
   | _, [], _, _ => trivial
   | p, m :: ms, hb, ⟨h1, h2⟩ => by
     simp only [membersWords] at hb
-    exact ⟨h1.keep h hle (by omega), MembersAt.keep h hle (by omega) h2⟩
+    exact ⟨h1.keep h hle (by lia), MembersAt.keep h hle (by lia) h2⟩
 
 theorem BlockAt.keep {ws ws' : List (BitVec 64)} {top top' o : Nat} {b : List CInfoH} (hb : BlockAt ws top o b)
     (h : BlkKeep ws ws' top) (hle : top ≤ top') : BlockAt ws' top' o b := by
   obtain ⟨nT, nC, nR, h1, h2, h3, h4, h5, h6, h7, h8⟩ := hb
-  exact ⟨nT, nC, nR, h1, h2, h3, h4, by rw [h.2 _ (by omega)]; exact h5, h6, by omega,
-    h8.keep h hle (by omega)⟩
+  exact ⟨nT, nC, nR, h1, h2, h3, h4, by rw [h.2 _ (by lia)]; exact h5, h6, by lia,
+    h8.keep h hle (by lia)⟩
 
 /-- **An earlier record keeps its decode** when BLOCK changes only at or above `top` and `top` grows. -/
 theorem DeclAt.keep {ws ws' : List (BitVec 64)} {top top' : Nat} {w0 w1 w2 w3 : BitVec 64} {r : DeclH}
@@ -327,8 +327,8 @@ theorem setRec_length (dw : List (BitVec 64)) (n : Nat) (w0 w1 w2 w3 : BitVec 64
 theorem setRec_getD_old {dw : List (BitVec 64)} {n j : Nat} (w0 w1 w2 w3 : BitVec 64) (hj : j < 4 * n) :
     (setRec dw n w0 w1 w2 w3).getD j 0#64 = dw.getD j 0#64 := by
   simp only [setRec, List.getD_eq_getElem?_getD]
-  rw [List.getElem?_set_ne (by omega), List.getElem?_set_ne (by omega), List.getElem?_set_ne (by omega),
-    List.getElem?_set_ne (by omega)]
+  rw [List.getElem?_set_ne (by lia), List.getElem?_set_ne (by lia), List.getElem?_set_ne (by lia),
+    List.getElem?_set_ne (by lia)]
 
 theorem setRec_getD_new {dw : List (BitVec 64)} {n : Nat} (w0 w1 w2 w3 : BitVec 64) (hn : 4 * n + 3 < dw.length) :
     (setRec dw n w0 w1 w2 w3).getD (4 * n) 0#64 = w0 ∧ (setRec dw n w0 w1 w2 w3).getD (4 * n + 1) 0#64 = w1 ∧
@@ -336,12 +336,12 @@ theorem setRec_getD_new {dw : List (BitVec 64)} {n : Nat} (w0 w1 w2 w3 : BitVec 
       (setRec dw n w0 w1 w2 w3).getD (4 * n + 3) 0#64 = w3 := by
   simp only [setRec, List.getD_eq_getElem?_getD]
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [List.getElem?_set_ne (by omega), List.getElem?_set_ne (by omega), List.getElem?_set_ne (by omega),
-      List.getElem?_set_self (by omega)]; rfl
-  · rw [List.getElem?_set_ne (by omega), List.getElem?_set_ne (by omega),
-      List.getElem?_set_self (by simp; omega)]; rfl
-  · rw [List.getElem?_set_ne (by omega), List.getElem?_set_self (by simp; omega)]; rfl
-  · rw [List.getElem?_set_self (by simp; omega)]; rfl
+  · rw [List.getElem?_set_ne (by lia), List.getElem?_set_ne (by lia), List.getElem?_set_ne (by lia),
+      List.getElem?_set_self (by lia)]; rfl
+  · rw [List.getElem?_set_ne (by lia), List.getElem?_set_ne (by lia),
+      List.getElem?_set_self (by simp; lia)]; rfl
+  · rw [List.getElem?_set_ne (by lia), List.getElem?_set_self (by simp; lia)]; rfl
+  · rw [List.getElem?_set_self (by simp; lia)]; rfl
 
 /-- **The push**: a record that decodes to `r` (BLOCK `ws'` with `top'`, which keep the earlier lists and
 blocks), written at index `n`, gives the image of `ds.push r`. -/
@@ -363,13 +363,13 @@ theorem DeclsOK.push {ds : Array DeclH} {d : DeclImg} (h : DeclsOK ds d) (hn : d
     have hlen := h.dlen
     rcases Nat.lt_or_ge k ds.size with hlt | hge
     · simp only [RecAt, Array.getElem_push_lt hlt]
-      rw [setRec_getD_old _ _ _ _ (by omega), setRec_getD_old _ _ _ _ (by omega),
-        setRec_getD_old _ _ _ _ (by omega), setRec_getD_old _ _ _ _ (by omega)]
+      rw [setRec_getD_old _ _ _ _ (by lia), setRec_getD_old _ _ _ _ (by lia),
+        setRec_getD_old _ _ _ _ (by lia), setRec_getD_old _ _ _ _ (by lia)]
       exact (h.recs k hlt).keep hk htop
-    · have hk2 : k = ds.size := by omega
+    · have hk2 : k = ds.size := by lia
       subst hk2
       simp only [RecAt, Array.getElem_push_eq]
-      obtain ⟨e0, e1, e2, e3⟩ := setRec_getD_new (dw := d.dw) (n := d.n) w0 w1 w2 w3 (by omega)
+      obtain ⟨e0, e1, e2, e3⟩ := setRec_getD_new (dw := d.dw) (n := d.n) w0 w1 w2 w3 (by lia)
       rw [← hsz, e0, e1, e2, e3]
       exact hr
 

@@ -37,7 +37,7 @@ private theorem mp_hi32 (w : BitVec 64) : hi32 w = w.toNat / 2 ^ 32 := by
   show X86WP.Heap.fld w.toNat 32 32 = _
   rw [X86WP.Heap.fld_def]
   have := w.isLt
-  exact Nat.mod_eq_of_lt (by omega)
+  exact Nat.mod_eq_of_lt (by lia)
 private theorem mp_wayRead_def (p : PairImg) (o : Nat) (e : Bool) (a b : Nat) : p.wayRead o e a b =
     if p.word o = PairImg.key a b ∧ X86WP.Heap.fld (p.word (o + 1)).toNat 8 8 = e.toNat then
       some (X86WP.Heap.fld (p.word (o + 1)).toNat 0 8 + 1)
@@ -52,7 +52,7 @@ private theorem mp_vals {x : Two} (hok : x.OK) {o : Nat} (ho : o < 2 * x.p.n) :
   obtain ⟨r, tag, ht, h⟩ := hok.ways o ho
   have hr := Bool.toNat_le r
   simp only [X86WP.Heap.fld_def]
-  omega
+  lia
 private theorem mp_get_or (p : PairImg) (e : Bool) (a b : Nat) : p.get e a b =
     ((p.wayRead (4 * p.set a b) e a b).or (p.wayRead (4 * p.set a b + 2) e a b)).getD 0 := by
   delta PairImg.get
@@ -66,20 +66,20 @@ private theorem mp_key_toNat {a b : Nat} (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) :
     (PairImg.key a b).toNat = a + 2 ^ 32 * b := by
   show (BitVec.ofNat 64 (a + 2 ^ 32 * b)).toNat = _
   rw [BitVec.toNat_ofNat]
-  exact Nat.mod_eq_of_lt (by omega)
+  exact Nat.mod_eq_of_lt (by lia)
 
 private theorem mp_key_ne {a b : Nat} (ha1 : 1 ≤ a) (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) :
     PairImg.key a b ≠ 0#64 := by
   intro h
   have := congrArg BitVec.toNat h
   rw [mp_key_toNat ha hb, BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 private theorem mp_key_iff {a b : Nat} (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) (w : BitVec 64) :
     w = PairImg.key a b ↔ (lo32 w = a ∧ hi32 w = b) := by
   rw [mp_lo32, mp_hi32, ← BitVec.toNat_inj, mp_key_toNat ha hb]
   have := w.isLt
-  omega
+  lia
 
 set_option linter.unusedVariables false in
 /-- **The machine's set is the model's.** -/
@@ -94,13 +94,13 @@ private theorem mp_mark_toNat : markW.toNat = 2 ^ 64 - 1 := rfl
 private theorem mp_key_ne_mark {a b : Nat} (ha : a < 2 ^ 32 - 1) (hb : b < 2 ^ 32) : PairImg.key a b ≠ markW := by
   intro h
   have := congrArg BitVec.toNat h
-  rw [mp_key_toNat (by omega) hb, mp_mark_toNat] at this
-  omega
+  rw [mp_key_toNat (by lia) hb, mp_mark_toNat] at this
+  lia
 
 private theorem mp_ne_markKey {a b : Nat} (ha : a < 2 ^ 32 - 1) : ((a, b) : Handle × Handle) ≠ markKey := by
   intro h
   have h1 : a = 4294967295 := congrArg Prod.fst h
-  omega
+  lia
 
 /-- The model's way of a word that is not 0. -/
 private theorem mp_wayOf_num {kw vw : BitVec 64} (hz : kw ≠ 0#64) : ∃ w, PairImg.wayOf kw vw = some w ∧ w.num = hi32 vw ∧ (w.key = markKey ↔ kw = markW) := by
@@ -114,7 +114,7 @@ private theorem mp_wayOf_num {kw vw : BitVec 64} (hz : kw ≠ 0#64) : ∃ w, Pai
     rw [mp_lo32] at h1
     rw [mp_hi32] at h2
     refine BitVec.eq_of_toNat_eq ?_
-    rw [mp_mark_toNat]; omega
+    rw [mp_mark_toNat]; lia
 
 private theorem mp_wayOf_zero (vw : BitVec 64) : PairImg.wayOf 0#64 vw = none := by rw [PairImg.wayOf_def, ite_eq_left rfl]
 
@@ -138,19 +138,19 @@ private theorem mp_atG (kw vw : BitVec 64) (e : Bool) (g' : Nat) {a b : Nat} (ha
       simp only [Bool.and_eq_true, beq_iff_eq] at h
       exact mp_ne_markKey ha h.1.1.symm
     · rw [ite_eq_right hm]
-      have f8 : X86WP.Heap.fld vw.toNat 8 1 = X86WP.Heap.fld vw.toNat 8 8 % 2 := by simp only [X86WP.Heap.fld_def]; omega
-      have f9 : X86WP.Heap.fld vw.toNat 9 1 = X86WP.Heap.fld vw.toNat 8 8 / 2 % 2 := by simp only [X86WP.Heap.fld_def]; omega
+      have f8 : X86WP.Heap.fld vw.toNat 8 1 = X86WP.Heap.fld vw.toNat 8 8 % 2 := by simp only [X86WP.Heap.fld_def]; lia
+      have f9 : X86WP.Heap.fld vw.toNat 9 1 = X86WP.Heap.fld vw.toNat 8 8 / 2 % 2 := by simp only [X86WP.Heap.fld_def]; lia
       rw [f8, f9]
       generalize X86WP.Heap.fld vw.toNat 8 8 = tb at hle ⊢
       generalize hi32 vw = n
-      have h9 : tb / 2 % 2 = tb / 2 := by omega
+      have h9 : tb / 2 % 2 = tb / 2 := by lia
       rw [h9]
       show (if ((lo32 kw, hi32 kw) == (a, b) && decide (tb % 2 = 1) == e && (if tb / 2 = 0 then 0 else n + 1) == g') = true
         then some (decide (X86WP.Heap.fld vw.toNat 0 8 = 1)) else none) = _
       have hk := mp_key_iff (Nat.lt_of_lt_of_le ha (by decide)) hb kw
       have he : (decide (tb % 2 = 1) = e) ↔ tb % 2 = e.toNat := by
         cases e
-        · simp only [decide_eq_false_iff_not, Bool.toNat_false]; omega
+        · simp only [decide_eq_false_iff_not, Bool.toNat_false]; lia
         · simp only [decide_eq_true_eq, Bool.toNat_true]
       by_cases hc : kw = PairImg.key a b ∧ tb % 2 = e.toNat ∧ (if tb / 2 = 0 then 0 else n + 1) = g'
       · rw [ite_eq_left hc, ite_eq_left]
@@ -175,15 +175,15 @@ private theorem mp_way (kw vw : BitVec 64) (e : Bool) {a b : Nat} (ha1 : 1 ≤ a
   rw [ite_eq_right (mp_ne_markKey ha), mp_atG kw vw e 0 ha1 ha hb hle]
   have he := Bool.toNat_le e
   by_cases hc : kw = PairImg.key a b ∧ X86WP.Heap.fld vw.toNat 8 8 = e.toNat
-  · rw [ite_eq_left hc, ite_eq_left ⟨hc.1, by omega, ite_eq_left (by omega)⟩]
+  · rw [ite_eq_left hc, ite_eq_left ⟨hc.1, by lia, ite_eq_left (by lia)⟩]
     show _ = some (decide (_ + 1 = 2)); rw [mp_dec_succ]
   · rw [ite_eq_right hc, ite_eq_right]
     · rfl
     · rintro ⟨h1, h2, h3⟩
       refine hc ⟨h1, ?_⟩
       by_cases h4 : X86WP.Heap.fld vw.toNat 8 8 / 2 = 0
-      · omega
-      · rw [ite_eq_right h4] at h3; omega
+      · lia
+      · rw [ite_eq_right h4] at h3; lia
 
 private theorem mp_wayP (kw vw : BitVec 64) (e : Bool) (g : Nat) {a b : Nat} (ha1 : 1 ≤ a) (ha : a < 2 ^ 32 - 1) (hb : b < 2 ^ 32)
     (hle : X86WP.Heap.fld vw.toNat 8 8 ≤ 3) :
@@ -192,15 +192,15 @@ private theorem mp_wayP (kw vw : BitVec 64) (e : Bool) (g : Nat) {a b : Nat} (ha
   rw [mp_atG kw vw e (g + 1) ha1 ha hb hle]
   have he := Bool.toNat_le e
   by_cases hc : kw = PairImg.key a b ∧ X86WP.Heap.fld vw.toNat 8 8 = 2 + e.toNat ∧ hi32 vw = g
-  · rw [ite_eq_left hc, ite_eq_left ⟨hc.1, by omega, by rw [ite_eq_right (by omega), hc.2.2]⟩]
+  · rw [ite_eq_left hc, ite_eq_left ⟨hc.1, by lia, by rw [ite_eq_right (by lia), hc.2.2]⟩]
     show _ = some (decide (_ + 1 = 2)); rw [mp_dec_succ]
   · rw [ite_eq_right hc, ite_eq_right]
     · rfl
     · rintro ⟨h1, h2, h3⟩
       by_cases h4 : X86WP.Heap.fld vw.toNat 8 8 / 2 = 0
-      · rw [ite_eq_left h4] at h3; omega
+      · rw [ite_eq_left h4] at h3; lia
       · rw [ite_eq_right h4] at h3
-        exact hc ⟨h1, by omega, Nat.succ.inj h3⟩
+        exact hc ⟨h1, by lia, Nat.succ.inj h3⟩
 
 /-! ## A set -/
 
@@ -209,12 +209,12 @@ private theorem mp_cod_or {x y : Option Nat} (hx : ∀ v, x = some v → 1 ≤ v
   cases x with
   | some v =>
     have h := hx v rfl
-    exact ⟨by show bdec v = _; rw [bdec_def, ite_eq_right (by omega)]; rfl, h.2⟩
+    exact ⟨by show bdec v = _; rw [bdec_def, ite_eq_right (by lia)]; rfl, h.2⟩
   | none =>
     cases y with
     | some v =>
       have h := hy v rfl
-      exact ⟨by show bdec v = _; rw [bdec_def, ite_eq_right (by omega)]; rfl, h.2⟩
+      exact ⟨by show bdec v = _; rw [bdec_def, ite_eq_right (by lia)]; rfl, h.2⟩
     | none => exact ⟨rfl, Nat.zero_le _⟩
 
 /-- The model's set of a key: its two ways are the machine's. -/
@@ -223,7 +223,7 @@ private theorem mp_set {β : Type} {s : RState} {x : Two} (hr : PRel s x) {a b :
     (match s.pair[pairSet s.pairLog (a, b)]? with | some (w₀, w₁) => F w₀ w₁ | none => d) =
       F (PairImg.wayOf (x.p.word (4 * x.p.set a b)) (x.p.word (4 * x.p.set a b + 1)))
         (PairImg.wayOf (x.p.word (4 * x.p.set a b + 2)) (x.p.word (4 * x.p.set a b + 3))) := by
-  have hlg : x.p.lg ≤ 64 := by have := hr.ok.pair.lg_le; omega
+  have hlg : x.p.lg ≤ 64 := by have := hr.ok.pair.lg_le; lia
   rw [← hr.lg, ← PairImg.set_eq x.p hlg ha hb, hr.sets _ (PairImg.set_lt x.p a b), PairImg.decSet_def]
   by_cases hz : x.p.word (4 * x.p.set a b) = 0#64 ∧ x.p.word (4 * x.p.set a b + 2) = 0#64
   · rw [ite_eq_left hz, hz.1, hz.2, mp_wayOf_zero, mp_wayOf_zero, h0]
@@ -233,16 +233,16 @@ private theorem mp_vals2 {x : Two} (hok : x.OK) (a b : Nat) :
     ((X86WP.Heap.fld (x.p.word (4 * x.p.set a b + 1)).toNat 0 8 ≤ 1 ∧ X86WP.Heap.fld (x.p.word (4 * x.p.set a b + 1)).toNat 8 8 ≤ 3)) ∧
       (X86WP.Heap.fld (x.p.word (4 * x.p.set a b + 3)).toNat 0 8 ≤ 1 ∧ X86WP.Heap.fld (x.p.word (4 * x.p.set a b + 3)).toNat 8 8 ≤ 3) := by
   have hj := PairImg.set_lt x.p a b
-  have h0 := mp_vals hok (o := 2 * x.p.set a b) (by omega)
-  have h1 := mp_vals hok (o := 2 * x.p.set a b + 1) (by omega)
-  rw [show 2 * (2 * x.p.set a b) + 1 = 4 * x.p.set a b + 1 by omega] at h0
-  rw [show 2 * (2 * x.p.set a b + 1) + 1 = 4 * x.p.set a b + 3 by omega] at h1
-  omega
+  have h0 := mp_vals hok (o := 2 * x.p.set a b) (by lia)
+  have h1 := mp_vals hok (o := 2 * x.p.set a b + 1) (by lia)
+  rw [show 2 * (2 * x.p.set a b) + 1 = 4 * x.p.set a b + 1 by lia] at h0
+  rw [show 2 * (2 * x.p.set a b + 1) + 1 = 4 * x.p.set a b + 3 by lia] at h1
+  lia
 
 private theorem mp_some_le {c : Prop} [Decidable c] {n : Nat} (hn : n ≤ 1) : ∀ v, (if c then some (n + 1) else none) = some v → 1 ≤ v ∧ v ≤ 2 := by
   intro v h
   split at h
-  · cases h; omega
+  · cases h; lia
   · cases h
 
 /-- The sets' answer for a lasting entry. -/
@@ -342,18 +342,18 @@ private theorem PRel.get_le {s : RState} {x : Two} (hr : PRel s x) {a b : Nat} (
 /-- **The look for a phase entry answers the model's.** -/
 private theorem PRel.getP {s : RState} {x : Two} (hr : PRel s x) {a b : Nat} (ha1 : 1 ≤ a) (ha : a < 2 ^ 32 - 1)
     (hb : b < 2 ^ 32) (e : Bool) : bdec (x.getP e a b) = s.getP e (a, b) :=
-  (mp_two hr (Nat.lt_of_lt_of_le ha (by decide)) hb e true (by unfold pairTag; simp only [ite_true]; omega) (hr.getP1 ha1 ha hb e).1 (hr.getP1 ha1 ha hb e).2).1
+  (mp_two hr (Nat.lt_of_lt_of_le ha (by decide)) hb e true (by unfold pairTag; simp only [ite_true]; lia) (hr.getP1 ha1 ha hb e).1 (hr.getP1 ha1 ha hb e).2).1
 
 private theorem PRel.getP_le {s : RState} {x : Two} (hr : PRel s x) {a b : Nat} (ha1 : 1 ≤ a) (ha : a < 2 ^ 32 - 1)
     (hb : b < 2 ^ 32) (e : Bool) : x.getP e a b ≤ 2 :=
-  (mp_two hr (Nat.lt_of_lt_of_le ha (by decide)) hb e true (by unfold pairTag; simp only [ite_true]; omega) (hr.getP1 ha1 ha hb e).1 (hr.getP1 ha1 ha hb e).2).2
+  (mp_two hr (Nat.lt_of_lt_of_le ha (by decide)) hb e true (by unfold pairTag; simp only [ite_true]; lia) (hr.getP1 ha1 ha hb e).1 (hr.getP1 ha1 ha hb e).2).2
 
 /-! ## The machine's words behind a put -/
 
 private theorem mp_hl {p : PairImg} (hok : PairOK p) (a b : Nat) : 4 * p.set a b + 3 < p.ws.length := by
   have hj := PairImg.set_lt p a b
   rw [hok.len]
-  omega
+  lia
 
 private theorem mp_set2 (ws : List (BitVec 64)) {j i : Nat} (u v : BitVec 64) (hl : j + 1 < ws.length) :
     ((ws.set j u).set (j + 1) v).getD i 0#64 = if i = j + 1 then v else if i = j then u else ws.getD i 0#64 := by
@@ -361,7 +361,7 @@ private theorem mp_set2 (ws : List (BitVec 64)) {j i : Nat} (u v : BitVec 64) (h
   by_cases h1 : i = j + 1
   · subst h1; simp [hl]
   by_cases h2 : i = j
-  · subst h2; simp [show i < ws.length by omega]
+  · subst h2; simp [show i < ws.length by lia]
   simp [h1, h2, Ne.symm h1, Ne.symm h2]
 
 /-- The words behind a shift. -/
@@ -370,7 +370,7 @@ theorem PairImg.word_putV (p : PairImg) (a b : Nat) (v : BitVec 64) (i : Nat) (h
       if i = 4 * p.set a b + 1 then v else if i = 4 * p.set a b then PairImg.key a b
       else if i = 4 * p.set a b + 2 + 1 then p.word (4 * p.set a b + 1) else if i = 4 * p.set a b + 2 then p.word (4 * p.set a b) else p.word i := by
   show ((((p.ws.set (4 * p.set a b + 2) _).set (4 * p.set a b + 2 + 1) _).set (4 * p.set a b) _).set (4 * p.set a b + 1) v).getD i 0#64 = _
-  rw [mp_set2 _ _ _ (by rw [List.length_set, List.length_set]; omega), mp_set2 _ _ _ (by omega)]
+  rw [mp_set2 _ _ _ (by rw [List.length_set, List.length_set]; lia), mp_set2 _ _ _ (by lia)]
   rfl
 
 /-- The words behind a put that keeps the mark. -/
@@ -378,7 +378,7 @@ theorem PairImg.word_keepMark (p : PairImg) (a b : Nat) (v : BitVec 64) (i : Nat
     (keepMark p a b v).word i =
       if i = 4 * p.set a b + 1 then v else if i = 4 * p.set a b then PairImg.key a b else if i = 4 * p.set a b + 3 then numW (p.word (4 * p.set a b + 3)) 0 else p.word i := by
   show (((p.ws.set (4 * p.set a b + 3) _).set (4 * p.set a b) _).set (4 * p.set a b + 1) v).getD i 0#64 = _
-  rw [mp_set2 _ _ _ (by rw [List.length_set]; omega)]
+  rw [mp_set2 _ _ _ (by rw [List.length_set]; lia)]
   by_cases h1 : i = 4 * p.set a b + 1
   · rw [ite_eq_left h1, ite_eq_left h1]
   · rw [ite_eq_right h1, ite_eq_right h1]
@@ -386,14 +386,14 @@ theorem PairImg.word_keepMark (p : PairImg) (a b : Nat) (v : BitVec 64) (i : Nat
     · rw [ite_eq_left h2, ite_eq_left h2]
     · rw [ite_eq_right h2, ite_eq_right h2, List.getD_eq_getElem?_getD, List.getElem?_set]
       by_cases h3 : i = 4 * p.set a b + 3
-      · rw [ite_eq_left h3, ite_eq_left h3.symm, ite_eq_left (by omega)]; rfl
+      · rw [ite_eq_left h3, ite_eq_left h3.symm, ite_eq_left (by lia)]; rfl
       · rw [ite_eq_right h3, ite_eq_right (Ne.symm h3), ← List.getD_eq_getElem?_getD]; rfl
 
 theorem numW_toNat (v : BitVec 64) {n : Nat} (hn : n < 2 ^ 32) : (numW v n).toNat = v.toNat % 2 ^ 32 + 2 ^ 32 * n := by
   unfold numW
   rw [X86WP.Heap.putW_hi32, BitVec.toNat_append, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hn, BitVec.extractLsb'_toNat, Nat.shiftRight_zero,
     ← Nat.shiftLeft_add_eq_or_of_lt (Nat.mod_lt _ (by decide)), Nat.shiftLeft_eq]
-  omega
+  lia
 
 /-! ## The put -/
 
@@ -402,7 +402,7 @@ private theorem mp_shift {s : RState} {x : Two} (hr : PRel s x) {a b : Nat} (ha 
     s.putWay e ph (a, b) r = { s with pair := s.pair.insert (x.p.set a b) (some ⟨(a, b), e, r, if ph then s.pnum + 1 else 0, s.pnum⟩,
       PairImg.wayOf (x.p.word (4 * x.p.set a b)) (x.p.word (4 * x.p.set a b + 1))) } := by
   have ha' : a < 2 ^ 32 := Nat.lt_of_lt_of_le ha (by decide)
-  have hlg : x.p.lg ≤ 64 := by have := hr.ok.pair.lg_le; omega
+  have hlg : x.p.lg ≤ 64 := by have := hr.ok.pair.lg_le; lia
   have hset : pairSet s.pairLog (a, b) = x.p.set a b := by rw [← hr.lg, ← PairImg.set_eq x.p hlg ha' hb]
   have hs := hr.sets _ (PairImg.set_lt x.p a b)
   rw [PairImg.decSet_def] at hs
@@ -428,18 +428,18 @@ private theorem mp_tight {s : RState} {x : Two} (hr : PRel s x) {a b : Nat} (ha 
       s.putWay e ph (a, b) r = s.putTight (x.p.set a b) (PairImg.wayOf (x.p.word (4 * x.p.set a b)) (x.p.word (4 * x.p.set a b + 1))) w
         ⟨(a, b), e, r, if ph then s.pnum + 1 else 0, s.pnum⟩ := by
   have ha' : a < 2 ^ 32 := Nat.lt_of_lt_of_le ha (by decide)
-  have hlg : x.p.lg ≤ 64 := by have := hr.ok.pair.lg_le; omega
+  have hlg : x.p.lg ≤ 64 := by have := hr.ok.pair.lg_le; lia
   have hj := PairImg.set_lt x.p a b
   have hset : pairSet s.pairLog (a, b) = x.p.set a b := by rw [← hr.lg, ← PairImg.set_eq x.p hlg ha' hb]
   have hs := hr.sets _ hj
   have hz2 : x.p.word (4 * x.p.set a b + 2) ≠ 0#64 := by
     intro h0
-    have h1 := hr.zero (2 * x.p.set a b + 1) (by omega) (by rw [show 2 * (2 * x.p.set a b + 1) = 4 * x.p.set a b + 2 by omega]; exact h0)
-    rw [show 2 * (2 * x.p.set a b + 1) + 1 = 4 * x.p.set a b + 3 by omega] at h1
+    have h1 := hr.zero (2 * x.p.set a b + 1) (by lia) (by rw [show 2 * (2 * x.p.set a b + 1) = 4 * x.p.set a b + 2 by lia]; exact h0)
+    rw [show 2 * (2 * x.p.set a b + 1) + 1 = 4 * x.p.set a b + 3 by lia] at h1
     rw [h1] at hn
     have h2 := hr.ok.rel.num_pos
     have h3 : stamp 0#64 = 0 := rfl
-    omega
+    lia
   obtain ⟨w, hw, hnum, hk⟩ := mp_wayOf_num (vw := x.p.word (4 * x.p.set a b + 3)) hz2
   refine ⟨hz2, w, hw, hk, ?_⟩
   rw [PairImg.decSet_def, ite_eq_right (fun h => hz2 h.2), hw] at hs
@@ -459,15 +459,15 @@ private theorem PRel.shifted {s : RState} {x : Two} (hr : PRel s x) {a b : Nat} 
   have hl := mp_hl hr.ok.pair a b
   have hk0 := mp_key_ne ha1 ha' hb
   have hkm := mp_key_ne_mark ha hb
-  have ht4 : t < 4 := by rw [ht]; unfold pairTag; have := Bool.toNat_le e; split <;> omega
+  have ht4 : t < 4 := by rw [ht]; unfold pairTag; have := Bool.toNat_le e; split <;> lia
   have hrb := Bool.toNat_le r
   have hword := fun i => PairImg.word_putV x.p a b (valW r t x.h.num) i hl
   have hlt := hr.ok.rel.num_lt
-  have hv : (valW r t x.h.num).toNat = r.toNat + 2 ^ 8 * t + 2 ^ 32 * x.h.num := ConLecheX86.F2.Prove.Kept.PairHome.valW_toNat r (by omega) hlt
-  have hlow0 := hr.ok.ways (2 * x.p.set a b) (by omega)
-  have hzero0 := hr.zero (2 * x.p.set a b) (by omega)
-  rw [show 2 * (2 * x.p.set a b) + 1 = 4 * x.p.set a b + 1 by omega] at hlow0 hzero0
-  rw [show 2 * (2 * x.p.set a b) = 4 * x.p.set a b by omega] at hzero0
+  have hv : (valW r t x.h.num).toNat = r.toNat + 2 ^ 8 * t + 2 ^ 32 * x.h.num := ConLecheX86.F2.Prove.Kept.PairHome.valW_toNat r (by lia) hlt
+  have hlow0 := hr.ok.ways (2 * x.p.set a b) (by lia)
+  have hzero0 := hr.zero (2 * x.p.set a b) (by lia)
+  rw [show 2 * (2 * x.p.set a b) + 1 = 4 * x.p.set a b + 1 by lia] at hlow0 hzero0
+  rw [show 2 * (2 * x.p.set a b) = 4 * x.p.set a b by lia] at hzero0
   refine ⟨⟨?_, hr.ok.rel, ?_⟩, hr.lg, ?_, ?_, ?_, hr.num, hr.map, hr.at2⟩
   · exact ⟨hr.ok.pair.lg_le, by show (List.set _ _ _).length = _; simp only [List.length_set]; exact hr.ok.pair.len,
       by show _ + 8 * (List.set _ _ _).length < _; simp only [List.length_set]; exact hr.ok.pair.wrap⟩
@@ -476,45 +476,45 @@ private theorem PRel.shifted {s : RState} {x : Two} (hr : PRel s x) {a b : Nat} 
     show LowOK ((ConLecheX86.F2.Prove.Kept.PmPut.putV x.p a b (valW r t x.h.num)).word (2 * o + 1))
     rw [hword]
     by_cases h1 : 2 * o + 1 = 4 * x.p.set a b + 1
-    · rw [ite_eq_left h1]; exact ⟨r, t, ht4, by rw [hv]; omega⟩
-    · rw [ite_eq_right h1, ite_eq_right (by omega)]
+    · rw [ite_eq_left h1]; exact ⟨r, t, ht4, by rw [hv]; lia⟩
+    · rw [ite_eq_right h1, ite_eq_right (by lia)]
       by_cases h3 : 2 * o + 1 = 4 * x.p.set a b + 2 + 1
       · rw [ite_eq_left h3]; exact hlow0
-      · rw [ite_eq_right h3, ite_eq_right (by omega)]; exact hr.ok.ways o ho
+      · rw [ite_eq_right h3, ite_eq_right (by lia)]; exact hr.ok.ways o ho
   · intro j' hj'
     replace hj' : j' < x.p.n := hj'
     show (s.pair.insert _ _)[j']? = (ConLecheX86.F2.Prove.Kept.PmPut.putV x.p a b (valW r t x.h.num)).decSet j'
     rw [Std.HashMap.getElem?_insert]
     by_cases hjj : j' = x.p.set a b
     · have w0 := hword (4 * x.p.set a b)
-      rw [ite_eq_right (by omega), ite_eq_left rfl] at w0
+      rw [ite_eq_right (by lia), ite_eq_left rfl] at w0
       have w1 := hword (4 * x.p.set a b + 1)
       rw [ite_eq_left rfl] at w1
       have w2 := hword (4 * x.p.set a b + 2)
-      rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left rfl] at w2
+      rw [ite_eq_right (by lia), ite_eq_right (by lia), ite_eq_right (by lia), ite_eq_left rfl] at w2
       have w3 := hword (4 * x.p.set a b + 3)
-      rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left rfl] at w3
+      rw [ite_eq_right (by lia), ite_eq_right (by lia), ite_eq_left rfl] at w3
       rw [hjj, ite_eq_left (beq_self_eq_true _), PairImg.decSet_def, w0, w1, w2, w3,
         ite_eq_right (show ¬ (PairImg.key a b = 0#64 ∧ x.p.word (4 * x.p.set a b) = 0#64) from fun h => hk0 h.1), PairImg.wayOf_def (PairImg.key a b),
         ite_eq_right hk0, ite_eq_right hkm]
       have hk := (mp_key_iff ha' hb (PairImg.key a b)).1 rfl
       have he := Bool.toNat_le e
       have f8 : X86WP.Heap.fld (valW r t x.h.num).toNat 8 1 = e.toNat := by
-        rw [hv, ht, X86WP.Heap.fld_def]; unfold pairTag; split <;> omega
+        rw [hv, ht, X86WP.Heap.fld_def]; unfold pairTag; split <;> lia
       have f9 : X86WP.Heap.fld (valW r t x.h.num).toNat 9 1 = if ph then 1 else 0 := by
-        rw [hv, ht, X86WP.Heap.fld_def]; unfold pairTag; cases ph <;> simp only [Bool.false_eq_true, ite_true, ite_false] <;> omega
-      have f0 : X86WP.Heap.fld (valW r t x.h.num).toNat 0 8 = r.toNat := by rw [hv, X86WP.Heap.fld_def]; omega
-      have fh : hi32 (valW r t x.h.num) = s.pnum := by rw [mp_hi32, hv, ← hr.num]; omega
+        rw [hv, ht, X86WP.Heap.fld_def]; unfold pairTag; cases ph <;> simp only [Bool.false_eq_true, ite_true, ite_false] <;> lia
+      have f0 : X86WP.Heap.fld (valW r t x.h.num).toNat 0 8 = r.toNat := by rw [hv, X86WP.Heap.fld_def]; lia
+      have fh : hi32 (valW r t x.h.num) = s.pnum := by rw [mp_hi32, hv, ← hr.num]; lia
       rw [f8, f9, f0, fh, hk.1, hk.2]
       cases ph <;> cases e <;> cases r <;> rfl
     · rw [ite_eq_right (by simp only [beq_iff_eq]; exact Ne.symm hjj), hr.sets _ hj', PairImg.decSet_def, PairImg.decSet_def]
       have hne : ∀ i, 4 * j' ≤ i → i < 4 * j' + 4 → (ConLecheX86.F2.Prove.Kept.PmPut.putV x.p a b (valW r t x.h.num)).word i = x.p.word i :=
-        fun i h1 h2 => by rw [hword, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
-      rw [hne _ (by omega) (by omega), hne _ (by omega) (by omega), hne _ (by omega) (by omega), hne _ (by omega) (by omega)]
+        fun i h1 h2 => by rw [hword, ite_eq_right (by lia), ite_eq_right (by lia), ite_eq_right (by lia), ite_eq_right (by lia)]
+      rw [hne _ (by lia) (by lia), hne _ (by lia) (by lia), hne _ (by lia) (by lia), hne _ (by lia) (by lia)]
   · intro j' hj'
     replace hj' : x.p.n ≤ j' := hj'
     show (s.pair.insert _ _)[j']? = none
-    rw [Std.HashMap.getElem?_insert, ite_eq_right (by simp only [beq_iff_eq]; omega)]
+    rw [Std.HashMap.getElem?_insert, ite_eq_right (by simp only [beq_iff_eq]; lia)]
     exact hr.big j' hj'
   · intro o ho
     replace ho : o < 2 * x.p.n := ho
@@ -522,12 +522,12 @@ private theorem PRel.shifted {s : RState} {x : Two} (hr : PRel s x) {a b : Nat} 
       (ConLecheX86.F2.Prove.Kept.PmPut.putV x.p a b (valW r t x.h.num)).word (2 * o + 1) = 0#64
     rw [hword, hword]
     by_cases h0 : 2 * o = 4 * x.p.set a b
-    · rw [ite_eq_right (by omega), ite_eq_left h0]; intro h; exact absurd h hk0
+    · rw [ite_eq_right (by lia), ite_eq_left h0]; intro h; exact absurd h hk0
     · by_cases h2 : 2 * o = 4 * x.p.set a b + 2
-      · rw [ite_eq_right (by omega), ite_eq_right h0, ite_eq_right (by omega), ite_eq_left h2, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
+      · rw [ite_eq_right (by lia), ite_eq_right h0, ite_eq_right (by lia), ite_eq_left h2, ite_eq_right (by lia), ite_eq_right (by lia), ite_eq_left (by lia)]
         exact hzero0
-      · rw [ite_eq_right (by omega), ite_eq_right h0, ite_eq_right (by omega), ite_eq_right h2, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
-          ite_eq_right (by omega)]
+      · rw [ite_eq_right (by lia), ite_eq_right h0, ite_eq_right (by lia), ite_eq_right h2, ite_eq_right (by lia), ite_eq_right (by lia), ite_eq_right (by lia),
+          ite_eq_right (by lia)]
         exact hr.zero o ho
 
 /-- The sets where the mark stays: the new way first, the mark at the number 0. -/
@@ -541,13 +541,13 @@ private theorem PRel.kept {s : RState} {x : Two} (hr : PRel s x) {a b : Nat} (ha
   have hl := mp_hl hr.ok.pair a b
   have hk0 := mp_key_ne ha1 ha' hb
   have hkm := mp_key_ne_mark ha hb
-  have ht4 : t < 4 := by rw [ht]; unfold pairTag; have := Bool.toNat_le e; split <;> omega
+  have ht4 : t < 4 := by rw [ht]; unfold pairTag; have := Bool.toNat_le e; split <;> lia
   have hrb := Bool.toNat_le r
   have hword := fun i => PairImg.word_keepMark x.p a b (valW r t x.h.num) i hl
   have hlt := hr.ok.rel.num_lt
-  have hv : (valW r t x.h.num).toNat = r.toNat + 2 ^ 8 * t + 2 ^ 32 * x.h.num := ConLecheX86.F2.Prove.Kept.PairHome.valW_toNat r (by omega) hlt
-  have hlow1 := hr.ok.ways (2 * x.p.set a b + 1) (by omega)
-  rw [show 2 * (2 * x.p.set a b + 1) + 1 = 4 * x.p.set a b + 3 by omega] at hlow1
+  have hv : (valW r t x.h.num).toNat = r.toNat + 2 ^ 8 * t + 2 ^ 32 * x.h.num := ConLecheX86.F2.Prove.Kept.PairHome.valW_toNat r (by lia) hlt
+  have hlow1 := hr.ok.ways (2 * x.p.set a b + 1) (by lia)
+  rw [show 2 * (2 * x.p.set a b + 1) + 1 = 4 * x.p.set a b + 3 by lia] at hlow1
   have h0n := numW_toNat (x.p.word (4 * x.p.set a b + 3)) (n := 0) (by decide)
   refine ⟨⟨?_, hr.ok.rel, ?_⟩, hr.lg, ?_, ?_, ?_, hr.num, hr.map, hr.at2⟩
   · exact ⟨hr.ok.pair.lg_le, by show (List.set _ _ _).length = _; simp only [List.length_set]; exact hr.ok.pair.len,
@@ -557,12 +557,12 @@ private theorem PRel.kept {s : RState} {x : Two} (hr : PRel s x) {a b : Nat} (ha
     show LowOK ((keepMark x.p a b (valW r t x.h.num)).word (2 * o + 1))
     rw [hword]
     by_cases h1 : 2 * o + 1 = 4 * x.p.set a b + 1
-    · rw [ite_eq_left h1]; exact ⟨r, t, ht4, by rw [hv]; omega⟩
-    · rw [ite_eq_right h1, ite_eq_right (by omega)]
+    · rw [ite_eq_left h1]; exact ⟨r, t, ht4, by rw [hv]; lia⟩
+    · rw [ite_eq_right h1, ite_eq_right (by lia)]
       by_cases h3 : 2 * o + 1 = 4 * x.p.set a b + 3
       · rw [ite_eq_left h3]
         obtain ⟨r0, t0, h4, h5⟩ := hlow1
-        exact ⟨r0, t0, h4, by rw [h0n]; omega⟩
+        exact ⟨r0, t0, h4, by rw [h0n]; lia⟩
       · rw [ite_eq_right h3]; exact hr.ok.ways o ho
   · intro j' hj'
     replace hj' : j' < x.p.n := hj'
@@ -570,35 +570,35 @@ private theorem PRel.kept {s : RState} {x : Two} (hr : PRel s x) {a b : Nat} (ha
     rw [Std.HashMap.getElem?_insert]
     by_cases hjj : j' = x.p.set a b
     · have w0 := hword (4 * x.p.set a b)
-      rw [ite_eq_right (by omega), ite_eq_left rfl] at w0
+      rw [ite_eq_right (by lia), ite_eq_left rfl] at w0
       have w1 := hword (4 * x.p.set a b + 1)
       rw [ite_eq_left rfl] at w1
       have w2 := hword (4 * x.p.set a b + 2)
-      rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), hm] at w2
+      rw [ite_eq_right (by lia), ite_eq_right (by lia), ite_eq_right (by lia), hm] at w2
       have w3 := hword (4 * x.p.set a b + 3)
-      rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left rfl] at w3
+      rw [ite_eq_right (by lia), ite_eq_right (by lia), ite_eq_left rfl] at w3
       rw [hjj, ite_eq_left (beq_self_eq_true _), PairImg.decSet_def, w0, w1, w2, w3,
         ite_eq_right (show ¬ (PairImg.key a b = 0#64 ∧ markW = 0#64) from fun h => hk0 h.1), PairImg.wayOf_def (PairImg.key a b),
         ite_eq_right hk0, ite_eq_right hkm, PairImg.wayOf_def markW, ite_eq_right (show ¬ markW = 0#64 by decide), ite_eq_left (show markW = markW from rfl),
-        show hi32 (numW (x.p.word (4 * x.p.set a b + 3)) 0) = 0 by rw [mp_hi32, h0n]; omega]
+        show hi32 (numW (x.p.word (4 * x.p.set a b + 3)) 0) = 0 by rw [mp_hi32, h0n]; lia]
       have hk := (mp_key_iff ha' hb (PairImg.key a b)).1 rfl
       have he := Bool.toNat_le e
       have f8 : X86WP.Heap.fld (valW r t x.h.num).toNat 8 1 = e.toNat := by
-        rw [hv, ht, X86WP.Heap.fld_def]; unfold pairTag; split <;> omega
+        rw [hv, ht, X86WP.Heap.fld_def]; unfold pairTag; split <;> lia
       have f9 : X86WP.Heap.fld (valW r t x.h.num).toNat 9 1 = if ph then 1 else 0 := by
-        rw [hv, ht, X86WP.Heap.fld_def]; unfold pairTag; cases ph <;> simp only [Bool.false_eq_true, ite_true, ite_false] <;> omega
-      have f0 : X86WP.Heap.fld (valW r t x.h.num).toNat 0 8 = r.toNat := by rw [hv, X86WP.Heap.fld_def]; omega
-      have fh : hi32 (valW r t x.h.num) = s.pnum := by rw [mp_hi32, hv, ← hr.num]; omega
+        rw [hv, ht, X86WP.Heap.fld_def]; unfold pairTag; cases ph <;> simp only [Bool.false_eq_true, ite_true, ite_false] <;> lia
+      have f0 : X86WP.Heap.fld (valW r t x.h.num).toNat 0 8 = r.toNat := by rw [hv, X86WP.Heap.fld_def]; lia
+      have fh : hi32 (valW r t x.h.num) = s.pnum := by rw [mp_hi32, hv, ← hr.num]; lia
       rw [f8, f9, f0, fh, hk.1, hk.2]
       cases ph <;> cases e <;> cases r <;> rfl
     · rw [ite_eq_right (by simp only [beq_iff_eq]; exact Ne.symm hjj), hr.sets _ hj', PairImg.decSet_def, PairImg.decSet_def]
       have hne : ∀ i, 4 * j' ≤ i → i < 4 * j' + 4 → (keepMark x.p a b (valW r t x.h.num)).word i = x.p.word i :=
-        fun i h1 h2 => by rw [hword, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
-      rw [hne _ (by omega) (by omega), hne _ (by omega) (by omega), hne _ (by omega) (by omega), hne _ (by omega) (by omega)]
+        fun i h1 h2 => by rw [hword, ite_eq_right (by lia), ite_eq_right (by lia), ite_eq_right (by lia)]
+      rw [hne _ (by lia) (by lia), hne _ (by lia) (by lia), hne _ (by lia) (by lia), hne _ (by lia) (by lia)]
   · intro j' hj'
     replace hj' : x.p.n ≤ j' := hj'
     show (s.pair.insert _ _)[j']? = none
-    rw [Std.HashMap.getElem?_insert, ite_eq_right (by simp only [beq_iff_eq]; omega)]
+    rw [Std.HashMap.getElem?_insert, ite_eq_right (by simp only [beq_iff_eq]; lia)]
     exact hr.big j' hj'
   · intro o ho
     replace ho : o < 2 * x.p.n := ho
@@ -606,11 +606,11 @@ private theorem PRel.kept {s : RState} {x : Two} (hr : PRel s x) {a b : Nat} (ha
       (keepMark x.p a b (valW r t x.h.num)).word (2 * o + 1) = 0#64
     rw [hword, hword]
     by_cases h0 : 2 * o = 4 * x.p.set a b
-    · rw [ite_eq_right (by omega), ite_eq_left h0]; intro h; exact absurd h hk0
-    · rw [ite_eq_right (by omega), ite_eq_right h0, ite_eq_right (by omega)]
+    · rw [ite_eq_right (by lia), ite_eq_left h0]; intro h; exact absurd h hk0
+    · rw [ite_eq_right (by lia), ite_eq_right h0, ite_eq_right (by lia)]
       by_cases h2 : 2 * o = 4 * x.p.set a b + 2
       · rw [h2, hm]; intro h; exact absurd h (by decide)
-      · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+      · rw [ite_eq_right (by lia), ite_eq_right (by lia), ite_eq_right (by lia)]
         exact hr.zero o ho
 
 /-- **Behind a put the table stands for the model's**: `t` is the tag, the tower and 2 more for an entry of the present phase. -/
@@ -620,7 +620,7 @@ private theorem PRel.put {s : RState} {x x' : Two} (hr : PRel s x) {a b : Nat} (
   dsimp only [Two.at] at hp
   by_cases hn : stamp (x.p.word (4 * x.p.set a b + 3)) = x.h.num
   ·
-    rw [ite_eq_left hn, ite_eq_left (show x.h.room < 2 by have h1 := hr.ok.rel.room; have h2 : hBound = 0 := rfl; omega)] at hp
+    rw [ite_eq_left hn, ite_eq_left (show x.h.room < 2 by have h1 := hr.ok.rel.room; have h2 : hBound = 0 := rfl; lia)] at hp
     subst hp
     obtain ⟨hz2, w, hw, hk, hput⟩ := mp_tight hr ha hb e ph r hn
     rw [hput]

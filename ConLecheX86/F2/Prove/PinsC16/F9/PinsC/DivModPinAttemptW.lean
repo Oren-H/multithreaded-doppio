@@ -91,7 +91,7 @@ theorem aw_rd_val {Q F : SepProp} {d : DeclImg} (h : Q ⊢ (d.db ↦₆₄* d.dw
     X86WP.MemRd (Satisfies Q) addr .W32 (BitVec.ofNat 32 v) := by
   have hr := MemRd.of_words64_word (w := .W32) (j := 4 * kk + 2) (o := 4) h (by decide) hj
   have ea : d.db + BitVec.ofNat 64 (8 * (4 * kk + 2)) + BitVec.ofNat 64 4 = addr := by
-    rw [haddr]; bv_omega
+    rw [haddr]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have ev : ((d.dw.getD (4 * kk + 2) 0#64 >>> (8 * 4)).setWidth (Width.W32).bits) = BitVec.ofNat 32 v := by
     apply BitVec.eq_of_toNat_eq
     have := (d.dw.getD (4 * kk + 2) 0#64).isLt
@@ -118,7 +118,7 @@ omit [XHost] in
 /-- A handle below `2^32` survives `movl` (zero-extended). -/
 theorem aw_zext32 {n : Nat} (h : n < 2 ^ 32) : (BitVec.setWidth 64 (BitVec.ofNat 32 n)).toNat = n := by
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  rw [Nat.mod_eq_of_lt h]; exact Nat.mod_eq_of_lt (by omega)
+  rw [Nat.mod_eq_of_lt h]; exact Nat.mod_eq_of_lt (by lia)
 
 /-! ## The pin and the value are live -/
 
@@ -136,7 +136,7 @@ theorem aw_pin_live {T : Tables2} (hP : PinsCIR A T) {σ : DS A.C} (hds : PinsDS
   have hd := hdec kr hk
   rw [he] at hd
   obtain ⟨ps, hps⟩ : ∃ ps, (Pins.pinsOfBuf σ.pst.buf)[kr]? = some ps :=
-    ⟨_, List.getElem?_eq_getElem (by omega)⟩
+    ⟨_, List.getElem?_eq_getElem (by lia)⟩
   rw [hps] at hd
   obtain ⟨hpin, -, -⟩ := DivModPinModel.decSet_op hd hf
   obtain ⟨w, hw⟩ := ConLecheX86.Link.dE_view hpin
@@ -160,7 +160,7 @@ theorem aw_pin_dec {σ : DS A.C} (hds : PinsDSOKR A σ) {kr f : Nat} {q : Pins.P
   have hd := hdec kr hk
   rw [he] at hd
   obtain ⟨ps, hps⟩ : ∃ ps, (Pins.pinsOfBuf σ.pst.buf)[kr]? = some ps :=
-    ⟨_, List.getElem?_eq_getElem (by omega)⟩
+    ⟨_, List.getElem?_eq_getElem (by lia)⟩
   rw [hps] at hd
   obtain ⟨hpin, -, -⟩ := DivModPinModel.decSet_op hd hf
   obtain ⟨w, hw⟩ := ConLecheX86.Link.dE_view hpin
@@ -190,9 +190,9 @@ theorem aw_pin_cell {T : Tables2} {W : BitVec 64} (hV : PinsVIR A T W) (S B : Bi
   obtain ⟨xq, recs, F, hsplit, hR, hWfit, hWacc, -⟩ := hV.splitR S B σ g lo hlo hH
   have hb := aw_opblk hR hq hf
   have hlen : recs.length = 2048 := hR.1
-  have hj : 256 * kr + 16 + 16 * f < recs.length := by omega
+  have hj : 256 * kr + 16 + 16 * f < recs.length := by lia
   have ea : ConLecheX86.Prove.F9.PinsC.C16.blkAddr W kr f = W + BitVec.ofNat 64 (8 * (256 * kr + 16 + 16 * f)) := by
-    unfold ConLecheX86.Prove.F9.PinsC.C16.blkAddr; congr 2; omega
+    unfold ConLecheX86.Prove.F9.PinsC.C16.blkAddr; congr 2; lia
   refine ⟨QCells xq ∗ ((W ↦₆₄* recs.take (256 * kr + 16 + 16 * f)) ∗
     ((W + BitVec.ofNat 64 (8 * (256 * kr + 16 + 16 * f)) + 8#64) ↦₆₄* recs.drop (256 * kr + 16 + 16 * f + 1))) ∗ F,
     entails_trans hsplit ?_, ?_⟩
@@ -201,9 +201,9 @@ theorem aw_pin_cell {T : Tables2} {W : BitVec 64} (hV : PinsVIR A T W) (S B : Bi
   · refine RdOK.within_wr (hWacc hA) ?_
     have e : (ConLecheX86.Prove.F9.PinsC.C16.blkAddr W kr f - W).toNat = 2048 * kr + 128 + 128 * f := by
       unfold ConLecheX86.Prove.F9.PinsC.C16.blkAddr
-      have : 2048 * kr + 128 + 128 * f < 2 ^ 64 := by omega
-      bv_omega
-    omega
+      have : 2048 * kr + 128 + 128 * f < 2 ^ 64 := by lia
+      ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    lia
 
 theorem aw_keep (hFL : FvLift A) {x : AArgsR A RecK} {cv : CValH} {v : Handle} {hh : ReducibilityHint} {N : Name}
     {f : Nat} {σ : DS A.C} {g : A.G} (hK : Keep A x cv v hh N f σ g) {σ' : DS A.C} {g' : A.G}
@@ -253,13 +253,13 @@ theorem r_attempt (hP : PinsCIR A T) (hV : PinsVIR A T W) (hFL : FvLift A) (hGE 
     xent
   case hal =>
     show s.regs.rsp.toBitVec.toNat % 16 = 0
-    have := hal; rw [fp_eq hsp] at this; bv_omega
+    have := hal; rw [fp_eq hsp] at this; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   case hdf => exact hdf
   case hargs =>
     simp only [aw_tpC, amCR, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     refine ⟨h14S, h15B, ⟨hbp, hk8, Nat.lt_of_lt_of_le hkp.f8 (by decide), hq⟩, hkp.lo, ?_⟩
     show x.lo.toNat + nT ≤ (s.regs.rsp.toBitVec - 8#64).toNat
-    omega
+    lia
   case hacc =>
     simp only [aw_tpC, amCR, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     exact ⟨⟨hA, hdacc⟩, hsa8⟩
@@ -293,7 +293,7 @@ theorem r_attempt (hP : PinsCIR A T) (hV : PinsVIR A T W) (hFL : FvLift A) (hGE 
     · simp only [MemC, StackCells, FrameCells]
       rw [ht]
       xsep hm
-    · simp only [rb]; omega
+    · simp only [rb]; lia
   ·
     rename_i _ hnz
     have hbv : bv = true := by
@@ -313,7 +313,7 @@ theorem r_attempt (hP : PinsCIR A T) (hV : PinsVIR A T W) (hFL : FvLift A) (hGE 
     obtain ⟨hkn, hshape, hrecat, hrlive⟩ := hrecOK
     rw [hkp.hrec] at hrecat hrlive
     have hvw : (x.d.dw.getD (4 * x.a.k + 2) 0#64).toNat / 2 ^ 32 = v := hrecat.2.2.1
-    have hj : 4 * x.a.k + 2 < x.d.dw.length := by have := hshape.1; have := hshape.2.1; omega
+    have hj : 4 * x.a.k + 2 < x.d.dw.length := by have := hshape.1; have := hshape.2.1; lia
     have hlv : A.LiveH p.1 v := A.live_grows (A.grows_trans hkp.grows hg1) hrlive.2.1
     have hv32 : v < 2 ^ 32 := A.live_lt hlv
     have hlo1 : A.LoOK p.2 x.lo := hk1.lo
@@ -326,12 +326,12 @@ theorem r_attempt (hP : PinsCIR A T) (hV : PinsVIR A T W) (hFL : FvLift A) (hGE 
     have hp32 : q.pins.getD f 0 < 2 ^ 32 := A.live_lt hlp
     obtain ⟨Fp, hpc, hrdb⟩ := aw_pin_cell hV x.S x.B p.1 p.2 x.lo hlo1 hq1 hk8 (Nat.lt_of_lt_of_le hkp.f8 (by decide)) hA hH1
     have hrdp : RdOK s.regs.rbp.toBitVec 4 := by rw [hbp]; exact hrdb
-    have hk64 : 32 * x.a.k + 20 < 2 ^ 64 := by have := hshape.2.1; have := hshape.2.2; omega
+    have hk64 : 32 * x.a.k + 20 < 2 ^ 64 := by have := hshape.2.1; have := hshape.2.2; lia
     have hrdv : RdOK (s.regs.rbx.toBitVec + 20#64) 4 := by
       refine RdOK.within hdacc.2.1 ?_
       have e : (s.regs.rbx.toBitVec + 20#64 - x.d.db).toNat = 32 * x.a.k + 20 := by
-        rw [hbx]; bv_omega
-      omega
+        rw [hbx]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+      lia
     refine aw_wrd (a := s.regs.rbx.toBitVec + 20#64)
       (aw_rd_val (aw_pick (by xent) (aw_acells_dw A x.S x.B x.d p.1 p.2)) hj hvw (by rw [hbx])) (fun hr1 => ?_)
     refine aw_wrd (a := s.regs.rbp.toBitVec)
@@ -346,14 +346,14 @@ theorem r_attempt (hP : PinsCIR A T) (hV : PinsVIR A T W) (hFL : FvLift A) (hGE 
       xent
     case hal =>
       show s.regs.rsp.toBitVec.toNat % 16 = 0
-      have := hal; rw [fp_eq hsp] at this; bv_omega
+      have := hal; rw [fp_eq hsp] at this; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => rfl
     case hargs =>
       simp only [defeqDCR, amCR, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       refine ⟨h14S, h15B, ⟨aw_zext32 hv32, aw_zext32 hp32, rfl,
         ⟨hlv, A.dec_grows (A.grows_trans hkp.grows hg1) hrlive.2.2⟩, ⟨hlp, aw_pin_dec hds1 hq1 hkp.fN⟩⟩, hlo1, ?_⟩
       show x.lo.toNat + 0 ≤ (s.regs.rsp.toBitVec - 8#64).toNat
-      omega
+      lia
     case hacc =>
       simp only [defeqDCR, amCR, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       exact ⟨⟨hA, hdacc⟩, hsa8⟩
@@ -389,7 +389,7 @@ theorem r_attempt (hP : PinsCIR A T) (hV : PinsVIR A T W) (hFL : FvLift A) (hGE 
       · simp only [MemC, StackCells, FrameCells]
         rw [ht]
         xsep hm
-      · simp only [rb]; omega
+      · simp only [rb]; lia
     ·
       have hnz : (BitVec.setWidth 32 s3.regs.rax.toBitVec == 0#32) = false := by assumption
       have hbd : bd = true := by
@@ -409,7 +409,7 @@ theorem r_attempt (hP : PinsCIR A T) (hV : PinsVIR A T W) (hFL : FvLift A) (hGE 
       · simp only [MemC, StackCells, FrameCells]
         rw [ht]
         xsep hm
-      · simp only [rb]; omega
+      · simp only [rb]; lia
 
 end Regions
 

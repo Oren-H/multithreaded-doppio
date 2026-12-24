@@ -23,7 +23,7 @@ open ConLecheX86.Prove.F9.Flush
 /-- The top 16 bytes below `r` as two words (the pad, the parts' return slot). -/
 theorem frame16 (r : BitVec 64) :
     memRegion (r - 16#64) 16 = memRegion (r - 8#64) 8 ∗ memRegion (r - 16#64) 8 := by
-  have := grant_pad_call r 0 (by omega)
+  have := grant_pad_call r 0 (by lia)
   rw [memRegion_zero, sepConj_emp] at this
   exact this
 
@@ -31,7 +31,7 @@ theorem frame16 (r : BitVec 64) :
 theorem le_of_ult_false {a b : BitVec 64} (h : b.ult a = false) : a.toNat ≤ b.toNat := by
   first
     | (simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at h; exact h)
-    | (simp [BitVec.ult] at h; omega)
+    | (simp [BitVec.ult] at h; lia)
 
 variable [XHost] (I : Iface) (F : FlushI I)
 

@@ -13,13 +13,11 @@ to learn where each part starts and ends, and writes into Doppio/Bytes/Binary/Pa
 
 Nothing here is trusted: a wrong offset or a wrong name gives a file that Lean refuses.
 
-usage, from the top of the repository, after checker/maker/bytes_layer.py and the build of the modules imported below:
+usage, from the top of the repository, after bytes_layer.py (beside this file) and the build of the modules imported below:
 
-    lake env lean checker/maker/bytes_parts.lean
+    lake env lean .../bytes_parts.lean
 
-The environment variable DOPPIO_PARTS_OUT names another folder to write into.
-
-checker/bytes-layer.sh runs all the steps.
+The environment variable DOPPIO_PARTS_OUT names another folder to write into. No path is taken from where this file lies.
 -/
 import Doppio.Bytes.Fast
 import Doppio.Bytes.Binary.Data
@@ -138,7 +136,7 @@ them imports those modules whole. -/
 def header (title what : String) (imports whole : Array Name) : String :=
   "module\n\n" ++ String.join (imports.toList.map fun m => s!"public import {m}\n") ++
   String.join (whole.toList.map fun m => s!"import all {m}\n") ++
-  "\n/-!\n# " ++ title ++ "\n\n" ++ wrap "" what ++ "\n\nWritten by `checker/maker/bytes_parts.lean`; not to be edited.\n-/\n\n" ++
+  "\n/-!\n# " ++ title ++ "\n\n" ++ wrap "" what ++ "\n\nWritten by `bytes_parts.lean`; not to be edited.\n-/\n\n" ++
   "public section\n\nnamespace Doppio.Bytes.Binary\n\n"
 
 /-- Cuts the parts into `n` files of about the same number of directives: the numbers of the first part of each and of

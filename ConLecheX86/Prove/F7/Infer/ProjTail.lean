@@ -48,10 +48,10 @@ theorem pt_region_words32 : ∀ (k : Nat) (a : BitVec 64), 4 * k ≤ 2 ^ 64 →
     rw [Nat.mul_zero, memRegion_zero]
     exact Entails.sepExists_right [] (Entails.pure_right rfl (Entails.refl _))
   | k + 1, a, hk => by
-    rw [show 4 * (k + 1) = 4 + 4 * k by omega, memRegion_split a 4 (4 * k) (by omega), pt_memRegion_four,
+    rw [show 4 * (k + 1) = 4 + 4 * k by lia, memRegion_split a 4 (4 * k) (by lia), pt_memRegion_four,
       sepExists_sepConj_left]
     refine Entails.sepExists_elim fun v => ?_
-    refine entails_trans (sepConj_mono_right (pt_region_words32 k _ (by omega))) ?_
+    refine entails_trans (sepConj_mono_right (pt_region_words32 k _ (by lia))) ?_
     rw [sepExists_sepConj_right]
     refine Entails.sepExists_elim fun vs => ?_
     refine Entails.sepExists_right (v :: vs) ?_
@@ -64,10 +64,10 @@ theorem pt_words32_region : ∀ (vs : List (BitVec 32)) (a : BitVec 64), 4 * vs.
     X86WP.Heap.pointsToWords32 a vs ⊢ memRegion a (4 * vs.length)
   | [], a, _ => by rw [List.length_nil, Nat.mul_zero, memRegion_zero]; exact Entails.refl _
   | v :: vs, a, hk => by
-    rw [List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by omega,
-      memRegion_split a 4 (4 * vs.length) (by simp at hk; omega), pt_memRegion_four]
+    rw [List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by lia,
+      memRegion_split a 4 (4 * vs.length) (by simp at hk; lia), pt_memRegion_four]
     exact sepConj_mono (Entails.sepExists_intro (P := fun v => a ↦₃₂ v) v)
-      (pt_words32_region vs _ (by simp at hk; omega))
+      (pt_words32_region vs _ (by simp at hk; lia))
 
 theorem pt_words32_heap (a : BitVec 64) (vs : List (BitVec 32)) :
     X86WP.Heap.pointsToWords32 a vs = ConLecheX86.Prove.Store.pointsToWords32 a vs := by
@@ -87,12 +87,12 @@ theorem pt_land_mask16 {m : Nat} (hm : m < 2 ^ 64) : m &&& 18446744073709551600 
   rw [Nat.testBit_and, Nat.testBit_shiftLeft, Nat.testBit_shiftLeft, Nat.testBit_shiftRight,
     Nat.testBit_two_pow_sub_one]
   by_cases h4 : 4 ≤ j
-  · have e : 4 + (j - 4) = j := by omega
+  · have e : 4 + (j - 4) = j := by lia
     rw [e]
     by_cases h64 : j < 64
-    · simp [h4, show j - 4 < 60 by omega]
+    · simp [h4, show j - 4 < 60 by lia]
     · have : m.testBit j = false :=
-        Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hm (Nat.pow_le_pow_right (by decide) (by omega)))
+        Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hm (Nat.pow_le_pow_right (by decide) (by lia)))
       simp [this]
   · simp [h4]
 
@@ -102,10 +102,10 @@ theorem pt_mask_eq (x : BitVec 64) {k : Nat} (hx : x.toNat = k) (hk : k < 2 ^ 32
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_and]
   have : (x * 4#64 + 19#64).toNat = 4 * k + 19 := by
-    simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hx]; omega
-  rw [this, show (18446744073709551600#64).toNat = 18446744073709551600 from rfl, pt_land_mask16 (by omega),
+    simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hx]; lia
+  rw [this, show (18446744073709551600#64).toNat = 18446744073709551600 from rfl, pt_land_mask16 (by lia),
     BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The knot's words with the limit cell in the open (the room check reads it). -/
 theorem pt_knotWords_eq (S lim : BitVec 64) (φ : Nat) (e : Bool) :
@@ -114,25 +114,25 @@ theorem pt_knotWords_eq (S lim : BitVec 64) (φ : Nat) (e : Bool) :
 /-- An owned region is its first `i` bytes beside the rest, at the address `b` the rest starts at. -/
 theorem pt_mr_cons (a b : BitVec 64) (i n : Nat) (hab : b.toNat = a.toNat + i) (hn : i ≤ n)
     (htop : a.toNat + n ≤ 2 ^ 64) : memRegion a n = memRegion a i ∗ memRegion b (n - i) := by
-  have := memRegion_split a i (n - i) (by omega)
-  rw [show i + (n - i) = n by omega] at this
+  have := memRegion_split a i (n - i) (by lia)
+  rw [show i + (n - i) = n by lia] at this
   rw [this]
   congr 2
   apply BitVec.eq_of_toNat_eq
   have hb := b.isLt
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem pt_sub_toNat {a : BitVec 64} {w : Nat} (h : w ≤ a.toNat) : (a - BitVec.ofNat 64 w).toNat = a.toNat - w := by
   have := a.isLt
-  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 theorem pt_area_in [XHost] {lo r q : BitVec 64} (h : StackArea lo r) (h1 : lo.toNat ≤ q.toNat)
     (h2 : q.toNat ≤ r.toNat) : StackArea lo q := by
   obtain ⟨_, hr, hw⟩ := h
-  refine ⟨h1, by omega, hw.within ?_⟩
+  refine ⟨h1, by lia, hw.within ?_⟩
   have := q.isLt; have := lo.isLt
-  simp only [BitVec.toNat_sub]; omega
+  simp only [BitVec.toNat_sub]; lia
 
 /-! ## The arm's buffer: `nk` cells for `spine_fill`, the cell `buf[nk]`, the rest -/
 
@@ -143,11 +143,11 @@ theorem pt_buf_split (sp r : BitVec 64) {nd k : Nat} (hr : r.toNat = k) (hk : 4 
     memRegion sp nd = memRegion sp (4 * k) ∗ (memRegion (sp + r * 4#64) 4 ∗
       memRegion (sp + r * 4#64 + 4#64) (nd - 4 * k - 4)) := by
   have t1 : (sp + r * 4#64).toNat = sp.toNat + 4 * k := by
-    simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hr]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hr]; lia
   have t2 : (sp + r * 4#64 + 4#64).toNat = (sp + r * 4#64).toNat + 4 := by
-    rw [BitVec.toNat_add, t1, BitVec.toNat_ofNat]; omega
-  rw [pt_mr_cons sp (sp + r * 4#64) (4 * k) nd t1 (by omega) (by omega),
-    pt_mr_cons (sp + r * 4#64) (sp + r * 4#64 + 4#64) 4 (nd - 4 * k) t2 (by omega) (by omega)]
+    rw [BitVec.toNat_add, t1, BitVec.toNat_ofNat]; lia
+  rw [pt_mr_cons sp (sp + r * 4#64) (4 * k) nd t1 (by lia) (by lia),
+    pt_mr_cons (sp + r * 4#64) (sp + r * 4#64 + 4#64) 4 (nd - 4 * k) t2 (by lia) (by lia)]
 
 /-- The `nk` cells `spine_fill` wrote and the cell `buf[nk]`, as `inst_rev_range_m`'s range `cs` below
 `top = sp + 4 r + 4`. -/
@@ -159,11 +159,11 @@ theorem pt_range_cells (sp r : BitVec 64) (L : List (BitVec 32)) (w : BitVec 32)
     apply BitVec.eq_of_toNat_eq
     simp only [List.length_append, List.length_singleton, BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul,
       BitVec.toNat_ofNat, hr]
-    omega
+    lia
   have e2 : sp + BitVec.ofNat 64 (4 * L.length) = sp + r * 4#64 := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hr]
-    omega
+    lia
   rw [e1, ← pt_words32_heap, WordList.words32_append, X86WP.Heap.pointsToWords32_cons,
     X86WP.Heap.pointsToWords32_nil, sepConj_emp, e2]
 
@@ -175,7 +175,7 @@ theorem pt_range_back (sp r : BitVec 64) (L : List (BitVec 32)) (w : BitVec 32) 
     apply BitVec.eq_of_toNat_eq
     simp only [List.length_append, List.length_singleton, BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul,
       BitVec.toNat_ofNat, hr]
-    omega
+    lia
   rw [e1, ← pt_words32_heap]
 
 /-- The range cells of the shared form are the `nk` cells `spine_fill` wrote and the cell `buf[nk] = pe`. -/
@@ -197,15 +197,15 @@ theorem pt_buf_free {lo sp r : BitVec 64} {nd k : Nat} (L : List (BitVec 32)) (w
   have hr' : r.toNat = L.length := hr.trans hL.symm
   rw [(pt_range_cells sp r L w hr').trans (pt_range_back sp r L w hr')]
   have t1 : (sp + r * 4#64 + 4#64).toNat = sp.toNat + 4 * (k + 1) := by
-    simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hr]; omega
-  rw [pt_mr_cons lo sp (sp.toNat - lo.toNat) (sp.toNat + nd - lo.toNat) (by omega) (by omega) (by omega),
-    show sp.toNat + nd - lo.toNat - (sp.toNat - lo.toNat) = nd by omega,
-    pt_mr_cons sp (sp + r * 4#64 + 4#64) (4 * (k + 1)) nd t1 (by omega) (by omega),
-    show nd - 4 * (k + 1) = nd - 4 * k - 4 by omega]
+    simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hr]; lia
+  rw [pt_mr_cons lo sp (sp.toNat - lo.toNat) (sp.toNat + nd - lo.toNat) (by lia) (by lia) (by lia),
+    show sp.toNat + nd - lo.toNat - (sp.toNat - lo.toNat) = nd by lia,
+    pt_mr_cons sp (sp + r * 4#64 + 4#64) (4 * (k + 1)) nd t1 (by lia) (by lia),
+    show nd - 4 * (k + 1) = nd - 4 * k - 4 by lia]
   refine sepConj_mono_right (sepConj_mono_left ?_)
   have hl : (L ++ [w]).length = k + 1 := by simp [hL]
   rw [← hl]
-  exact pt_words32_region (L ++ [w]) sp (by rw [hl]; omega)
+  exact pt_words32_region (L ++ [w]) sp (by rw [hl]; lia)
 
 /-! ## Opening the buffer's bytes as cells -/
 

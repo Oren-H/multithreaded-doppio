@@ -114,7 +114,7 @@ theorem pwCode_lt (o : Option PropWhen) : pwCode o < 3 := by
 theorem lo32 {r : BitVec 64} {o : Option PropWhen} (h : r.toNat = pwCode o) :
     (BitVec.setWidth 32 r).toNat = pwCode o := by
   have := pwCode_lt o
-  rw [BitVec.toNat_setWidth, h]; exact Nat.mod_eq_of_lt (by omega)
+  rw [BitVec.toNat_setWidth, h]; exact Nat.mod_eq_of_lt (by lia)
 
 /-- `cmpl $c, %eax; je`: the code is `c`. -/
 theorem code_eq {r : BitVec 64} {o : Option PropWhen} (h : r.toNat = pwCode o) (c : Nat)

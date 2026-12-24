@@ -204,7 +204,7 @@ theorem cb_psM_w [XHost] {code ro : Program} [HostOf code ro] {M : ConLecheX86.F
   have hle : 48 + ConLecheX86.F2.Prove.F9.Arms.ccvNeed ≤ np ∧ 64 + (96 + ConLecheX86.F2.Prove.F9.Arms.ccvNeed) ≤ np ∧
       48 + 128 ≤ np ∧ (432 + 96) + 144 ≤ np ∧ 48 + 192 ≤ np ∧ 48 + 112 ≤ np ∧ 0 ≤ np := by
     have hcv : ConLecheX86.F2.Prove.F9.Arms.ccvNeed = 2096 := rfl
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> omega
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> lia
   exact ib_check_block_pass_meets_TailPL (ConLecheX86.F2.Prove.F11.Drv.tierE (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
       (ConLecheX86.F2.Compose.TierM.tierOfMR M V).K (ConLecheX86.F2.Compose.TierM.tierOfMR M V).I hI hN) hk np ConLecheX86.F2.Prove.F9.Arms.ccvNeed
     ConLecheX86.F2.Prove.F9.Arms.ccvNeed 128 (432 + 96) 192 48 0 hle

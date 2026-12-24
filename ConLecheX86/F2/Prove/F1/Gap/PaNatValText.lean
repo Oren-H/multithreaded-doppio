@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.F1.Gap.PaNatVal
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 
 open Kraken.X64
 
@@ -21,16 +21,16 @@ def unreached : Program := ⸨prog|
   retq⸩
 
 /-- The code, and behind it the line that nothing reaches, are the text's. -/
-theorem code_eq_text : code ++ unreached = ConLecheX86.Text.Version26.fn.pa_natval := by rfl
+theorem code_eq_text : code ++ unreached = ConLecheX86.Text.Version29.fn.pa_natval := by rfl
 
 variable [XHost]
 
 /-- **`pa_natval` meets the appliers' contract** over the id maps of any order. -/
-theorem pa_natval_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.pa_natval k) (V : Tables2) (lr : BitVec 64) {dg : Nat} (hdg : dg + 16 < 2 ^ 64)
+theorem pa_natval_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.pa_natval k) (V : Tables2) (lr : BitVec 64) {dg : Nat} (hdg : dg + 16 < 2 ^ 64)
     (hgap : gapC.Meets 0 (Kraken.Labels.label! "pa_gap")) (hmk : (ConLecheX86.F2.Prove.Store.mkNatLitVC V lr).Meets dg (Kraken.Labels.label! "st_mk_natlit"))
     (hfd : ∀ ds, (fromDecVC V lr ds).Meets dg (Kraken.Labels.label! "nat_from_dec")) : (natGB V lr).Meets (dg + 16) (Kraken.Labels.label! "pa_natval") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   have hk' : XInfixAt code k := X86WP.XInfixAt.append_left (b := unreached) (code_eq_text ▸ hk)
   exact (cuts V lr dg x R ra t).runs_label (fun

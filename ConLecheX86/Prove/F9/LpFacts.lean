@@ -12,7 +12,7 @@ theorem lp_and_m16_toNat (y : BitVec 64) : (y &&& 18446744073709551600#64).toNat
   have hm : (18446744073709551600#64).toNat = (2 ^ 60 - 1) <<< 4 := by decide
   rw [hm, ConLecheX86.Prove.Store.and_mask]
   have := y.isLt
-  omega
+  lia
 
 /-! ## 1. The memo put -/
 
@@ -33,7 +33,7 @@ theorem putW_lo_hi (x W : BitVec 64) :
     Nat.zero_mul, Nat.add_zero]
   simp only [Width.bits]
   have hW := W.isLt
-  omega
+  lia
 
 theorem put2_eq (ws : List (BitVec 64)) (j : Nat) (key W : BitVec 64) (hj : 2 * j + 1 < ws.length) :
     (ws.set (2 * j) key).set (2 * j + 1) W = wPut ws j key (W.setWidth 32) ((W >>> 32).setWidth 32) := by
@@ -53,14 +53,14 @@ theorem lit32_bit (i : Nat) : (4294967296#64).getLsbD i = decide (i = 32) := by
   rw [BitVec.getLsbD_ofNat, show (4294967296 : Nat) = 2 ^ 32 from rfl, Nat.testBit_two_pow]
   by_cases h : i = 32
   · subst h; decide
-  · simp [h]; omega
+  · simp [h]; lia
 
 theorem stamp_lo' (g : BitVec 32) : ((4294967296#64 ||| g.setWidth 64).setWidth 32) = g := by
   apply BitVec.eq_of_getLsbD_eq
   intro i hi
   simp only [BitVec.getLsbD_setWidth, BitVec.getLsbD_or, lit32_bit, hi]
-  have e1 : i ≠ 32 := by omega
-  have e2 : i < 64 := by omega
+  have e1 : i ≠ 32 := by lia
+  have e2 : i < 64 := by lia
   simp [e1, e2]
 
 theorem stamp_hi' (g : BitVec 32) : (((4294967296#64 ||| g.setWidth 64) >>> 32).setWidth 32) = 1#32 := by
@@ -68,7 +68,7 @@ theorem stamp_hi' (g : BitVec 32) : (((4294967296#64 ||| g.setWidth 64) >>> 32).
   intro i hi
   simp only [BitVec.getLsbD_setWidth, BitVec.getLsbD_ushiftRight, BitVec.getLsbD_or, lit32_bit, hi,
     BitVec.getLsbD_one]
-  rw [BitVec.getLsbD_of_ge g (32 + i) (by omega)]
+  rw [BitVec.getLsbD_of_ge g (32 + i) (by lia)]
   simp
 
 /-! ## 3. The slot address of kind 6 -/
@@ -88,13 +88,13 @@ theorem slot_addr6 (A key : BitVec 64) (_hw : A.toNat + 8 * aWords ≤ 2 ^ 64) :
   unfold kslot lpKind at *
   simp only [kSlots, aWords, kWords] at *
   rw [BitVec.toNat_add, BitVec.toNat_add, BitVec.toNat_add, e1, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem slot_lt6 (key : BitVec 64) : 2 * kslot lpKind (slotOf key) + 1 < aWords := by
   have hs := slotOf_lt key
   unfold kslot lpKind at *
   simp only [kSlots, aWords, kWords] at *
-  omega
+  lia
 
 /-! ## 4. The tag byte names the node's shape -/
 

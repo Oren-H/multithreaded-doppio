@@ -15,12 +15,12 @@ open ConLecheX86.Prove.Nat ConLecheX86.Pilot
 theorem mark_pos (i m : Nat) : 0 < 2 ^ i + m := Nat.add_pos_left (Nat.two_pow_pos i) m
 
 theorem mark_lt {i m : Nat} (hi : i < 64) (hm : m < 2 ^ i) : 2 ^ i + m < 2 ^ 64 := by
-  have h1 : 2 ^ i + m < 2 ^ (i + 1) := by rw [Nat.pow_succ]; omega
+  have h1 : 2 ^ i + m < 2 ^ (i + 1) := by rw [Nat.pow_succ]; lia
   exact Nat.lt_of_lt_of_le h1 (Nat.pow_le_pow_right (by decide) hi)
 
 theorem mark_log2 {i m : Nat} (hm : m < 2 ^ i) : (2 ^ i + m).log2 = i := by
   have h0 := mark_pos i m
-  exact (Nat.log2_eq_iff (by omega)).mpr ⟨by omega, by rw [Nat.pow_succ]; omega⟩
+  exact (Nat.log2_eq_iff (by lia)).mpr ⟨by lia, by rw [Nat.pow_succ]; lia⟩
 
 /-- `bsrq`: the place of the mark. -/
 theorem mark_bsr {i m : Nat} (hi : i < 64) (hm : m < 2 ^ i) :
@@ -34,7 +34,7 @@ theorem mark_bsr {i m : Nat} (hi : i < 64) (hm : m < 2 ^ i) :
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_sub, BitVec.toNat_clz, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (mark_lt hi hm),
     ite_eq_right hz, mark_log2 hm]
-  omega
+  lia
 
 /-- The count of `shlq %cl`: `cl` modulo 64. -/
 theorem count_mask : ∀ {i : Nat}, i < 64 → ((BitVec.ofNat 64 i).take 8).toNat &&& X86WP.shiftMask .W64 = i := by
@@ -47,11 +47,11 @@ theorem one_shl {i : Nat} : 1#64 <<< i = BitVec.ofNat 64 (2 ^ i) := by
 
 theorem mark_shr {j : Nat} (hj : j + 1 < 64) : BitVec.ofNat 64 (2 ^ (j + 1)) >>> 1 = BitVec.ofNat 64 (2 ^ j) := by
   have h1 : 2 ^ (j + 1) < 2 ^ 64 := Nat.pow_lt_pow_right (by decide) hj
-  have h2 : 2 ^ j < 2 ^ 64 := Nat.pow_lt_pow_right (by decide) (by omega)
+  have h2 : 2 ^ j < 2 ^ 64 := Nat.pow_lt_pow_right (by decide) (by lia)
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.mod_eq_of_lt h1, Nat.mod_eq_of_lt h2,
     Nat.shiftRight_eq_div_pow, Nat.pow_succ]
-  omega
+  lia
 
 theorem mark_sub {i m : Nat} : BitVec.ofNat 64 (2 ^ i + m) - BitVec.ofNat 64 (2 ^ i) = BitVec.ofNat 64 m := by
   rw [BitVec.ofNat_add, BitVec.add_comm, BitVec.add_sub_cancel]
@@ -65,7 +65,7 @@ theorem mark_next {j m : Nat} (hm : m < 2 ^ (j + 1)) : m ||| 2 ^ j = 2 ^ j + m %
   · rw [Nat.mod_eq_of_lt h] at h1 ⊢
     rw [h1, Nat.or_comm]
   · have hd : m = 2 ^ j + m % 2 ^ j := by
-      rw [Nat.mod_eq_sub_mod h, Nat.mod_eq_of_lt (by rw [Nat.pow_succ] at hm; omega)]; omega
+      rw [Nat.mod_eq_sub_mod h, Nat.mod_eq_of_lt (by rw [Nat.pow_succ] at hm; lia)]; lia
     conv => lhs; rw [hd, h1]
     rw [Nat.or_comm, ← Nat.or_assoc, Nat.or_self, h1]
 
@@ -77,7 +77,7 @@ theorem mark_bit {j m : Nat} (hm : m < 2 ^ (j + 1)) : m &&& 2 ^ j = 2 ^ j * (m /
   apply Nat.eq_of_testBit_eq
   intro k
   rw [Nat.testBit_and, Nat.testBit_two_pow]
-  rcases (show m / 2 ^ j = 0 ∨ m / 2 ^ j = 1 by revert h2; generalize m / 2 ^ j = q; omega) with h | h
+  rcases (show m / 2 ^ j = 0 ∨ m / 2 ^ j = 1 by revert h2; generalize m / 2 ^ j = q; lia) with h | h
   · rw [h, Nat.mul_zero, Nat.zero_testBit]
     by_cases hk : j = k
     · subst hk; rw [hb, h]; rfl
@@ -92,7 +92,7 @@ theorem rem_div (e j : Nat) : e % 2 ^ (j + 1) / 2 ^ j = e / 2 ^ j % 2 := by
   rw [Nat.pow_succ]; exact Nat.mod_mul_right_div_self ..
 
 theorem rem_rem (e j : Nat) : e % 2 ^ (j + 1) % 2 ^ j = e % 2 ^ j :=
-  Nat.mod_mod_of_dvd _ (Nat.pow_dvd_pow 2 (by omega))
+  Nat.mod_mod_of_dvd _ (Nat.pow_dvd_pow 2 (by lia))
 
 /-- The machine's `orq`: what is left with the next mark. -/
 theorem word_next (e j : Nat) :
@@ -120,17 +120,17 @@ theorem word_bit_zero {e j : Nat} (hj : j < 64) : BitVec.ofNat 64 (2 ^ j * (e / 
 
 theorem half (e j : Nat) : e / 2 ^ j = 2 * (e / 2 ^ (j + 1)) + e / 2 ^ j % 2 := by
   have : e / 2 ^ (j + 1) = e / 2 ^ j / 2 := by rw [Nat.pow_succ, Nat.div_div_eq_div_mul]
-  omega
+  lia
 
 /-! ## The power -/
 
 theorem pow_square (A e j : Nat) (h : e / 2 ^ j % 2 = 0) :
     A ^ (e / 2 ^ (j + 1)) * A ^ (e / 2 ^ (j + 1)) = A ^ (e / 2 ^ j) := by
-  rw [← Nat.pow_add, half e j, h]; congr 1; omega
+  rw [← Nat.pow_add, half e j, h]; congr 1; lia
 
 theorem pow_times (A e j : Nat) (h : e / 2 ^ j % 2 = 1) :
     A * (A ^ (e / 2 ^ (j + 1)) * A ^ (e / 2 ^ (j + 1))) = A ^ (e / 2 ^ j) := by
-  rw [← Nat.pow_add, ← Nat.pow_succ', half e j, h]; congr 1; omega
+  rw [← Nat.pow_add, ← Nat.pow_succ', half e j, h]; congr 1; lia
 
 /-- A power on the way is at most the whole. -/
 theorem pow_le (A e j : Nat) (hA : 0 < A) (n : Nat) (hn : n ≤ e / 2 ^ j) : A ^ n ≤ A ^ e :=
@@ -138,7 +138,7 @@ theorem pow_le (A e j : Nat) (hA : 0 < A) (n : Nat) (hn : n ≤ e / 2 ^ j) : A ^
 
 theorem square_le (A e j : Nat) (hA : 0 < A) : A ^ (e / 2 ^ (j + 1)) * A ^ (e / 2 ^ (j + 1)) ≤ A ^ e := by
   rw [← Nat.pow_add]
-  exact pow_le A e j hA _ (by have := half e j; omega)
+  exact pow_le A e j hA _ (by have := half e j; lia)
 
 /-! ## `nat_mul` with one factor owned -/
 

@@ -52,11 +52,11 @@ theorem LB_open {A : BitVec 64} {ws : List (BitVec 64)} {hs : List (BitVec 32)}
       memRegion (A + BitVec.ofNat 64 (4 * hs.length)) 4 ∗
         memRegion (A + BitVec.ofNat 64 (4 * (hs.length + 1))) (4 * (hs.length + 1)) := by
     have e2 : A + BitVec.ofNat 64 (4 * hs.length) + BitVec.ofNat 64 (4 * hs.length) =
-        A + BitVec.ofNat 64 (8 * hs.length) := by rw [addr_add']; congr 2; omega
+        A + BitVec.ofNat 64 (8 * hs.length) := by rw [addr_add']; congr 2; lia
     have e3 : A + BitVec.ofNat 64 (4 * hs.length) + BitVec.ofNat 64 4 =
         A + BitVec.ofNat 64 (4 * (hs.length + 1)) := by rw [addr_add']; congr 2
-    rw [← e2, ← memRegion_split _ _ _ (by omega), show 4 * hs.length + 8 = 4 + 4 * (hs.length + 1) by omega,
-      memRegion_split _ _ _ (by omega), e3]
+    rw [← e2, ← memRegion_split _ _ _ (by lia), show 4 * hs.length + 8 = 4 + 4 * (hs.length + 1) by lia,
+      memRegion_split _ _ _ (by lia), e3]
   refine entails_trans (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left
     (pointsTo64_memRegion _ _)))) ?_
   rw [← sepConj_assoc (memRegion _ _) (memRegion _ _), hsplit, sepConj_assoc, sepConj_left_comm]
@@ -97,9 +97,9 @@ theorem words32_region (A : BitVec 64) (hs : List (BitVec 32)) (hb : 4 * hs.leng
   induction hs generalizing A with
   | nil => rw [pointsToWords32_nil, List.length_nil, Nat.mul_zero, memRegion_zero]; exact entails_refl _
   | cons v vs ih =>
-    rw [pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by omega,
-      memRegion_split _ _ _ (by simp only [List.length_cons] at hb; omega)]
-    refine sepConj_mono ?_ (ih _ (by simp only [List.length_cons] at hb; omega))
+    rw [pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by lia,
+      memRegion_split _ _ _ (by simp only [List.length_cons] at hb; lia)]
+    refine sepConj_mono ?_ (ih _ (by simp only [List.length_cons] at hb; lia))
     have := pointsToBytes_memRegion A [v.extractLsb' 0 8, v.extractLsb' 8 8, v.extractLsb' 16 8, v.extractLsb' 24 8]
     rw [← pointsTo32_eq] at this
     exact this
@@ -107,8 +107,8 @@ theorem words32_region (A : BitVec 64) (hs : List (BitVec 32)) (hb : 4 * hs.leng
 /-- The rewritten buffer as owned bytes again. -/
 theorem LB_region {A : BitVec 64} {ws : List (BitVec 64)} {hs : List (BitVec 32)} (hl : hs.length = ws.length)
     (hb : 8 * ws.length < 2 ^ 64) : LB A ws hs ⊢ memRegion A (8 * ws.length) := by
-  rw [LB_full hl, show 8 * ws.length = 4 * ws.length + 4 * ws.length by omega,
-    memRegion_split _ _ _ (by omega)]
-  exact sepConj_mono_left (hl ▸ words32_region A hs (by omega))
+  rw [LB_full hl, show 8 * ws.length = 4 * ws.length + 4 * ws.length by lia,
+    memRegion_split _ _ _ (by lia)]
+  exact sepConj_mono_left (hl ▸ words32_region A hs (by lia))
 
 end ConLecheX86.Prove.F1.ListBuf

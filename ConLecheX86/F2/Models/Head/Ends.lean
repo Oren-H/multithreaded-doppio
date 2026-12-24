@@ -118,7 +118,7 @@ theorem Ends.whnf {X W : Expr} (h : Ends mode eager env d X W) : whnf mode eager
   show whnfLoop (pureFns mode eager env) env d whnfLoopFuel X = _
   have hp : 0 < whnfLoopFuel := by unfold whnfLoopFuel; decide
   have := h (whnfLoopFuel - 1)
-  rwa [show whnfLoopFuel - 1 + 1 = whnfLoopFuel by omega] at this
+  rwa [show whnfLoopFuel - 1 + 1 = whnfLoopFuel by lia] at this
 
 /-! ## The projection of a constructor's application -/
 

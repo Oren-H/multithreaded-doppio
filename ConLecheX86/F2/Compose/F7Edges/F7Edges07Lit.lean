@@ -67,7 +67,7 @@ theorem rmC_refine_rep [XHost] {V : KView} {α₁ α₂ β : Type}
     exact entails_refl _
   · refine ⟨h14, h15, hregs _ _ _ hr, hrep, hφ, hφ2, hlim, ?_⟩
     dsimp only at hlo ⊢
-    omega
+    lia
   · obtain ⟨hk, hx, ha⟩ := hacc
     exact ⟨hk, hxacc _ hx, ha⟩
   · intro s

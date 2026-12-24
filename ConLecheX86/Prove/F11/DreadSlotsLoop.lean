@@ -16,7 +16,7 @@ open ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Dread ConLecheX86.Prove.F11.Dre
 set_option linter.unusedVariables false
 
 /-- A bound in `Nat` for a child handle below its parent. -/
-theorem sl_lt32 {a b : Nat} (h : a + 3 ≤ b) (hb : b < 2 ^ 32) : a < 2 ^ 32 := by omega
+theorem sl_lt32 {a b : Nat} (h : a + 3 ≤ b) (hb : b < 2 ^ 32) : a < 2 ^ 32 := by lia
 
 variable (T : TierI) [XHost]
 

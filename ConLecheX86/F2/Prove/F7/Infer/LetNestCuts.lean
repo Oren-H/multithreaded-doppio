@@ -37,15 +37,15 @@ theorem nbuf_sat {m : DataMem} {r : BitVec 64} {nm c : Nat} {F : SepProp} (hn : 
     (hr : c ≤ 2 ^ 64) (h : m ⊨ memRegion r c ∗ F) :
     ∃ (v0 v1 v2 v3 : BitVec 64) (f0 : BitVec 32) (gf : List (BitVec 32)),
       gf.length = nm - 1 ∧ m ⊨ NBuf r nm c v0 v1 v2 v3 f0 gf ∗ F := by
-  obtain ⟨v0, h⟩ := peel64 h (by omega) hr (a' := r + 8#64) rfl
-  obtain ⟨v1, h⟩ := peel64 h (by omega) (by omega) (a' := r + 16#64) (by rw [BitVec.add_assoc]; rfl)
-  obtain ⟨v2, h⟩ := peel64 h (by omega) (by omega) (a' := r + 24#64) (by rw [BitVec.add_assoc]; rfl)
-  obtain ⟨v3, h⟩ := peel64 h (by omega) (by omega) (a' := r + 32#64) (by rw [BitVec.add_assoc]; rfl)
-  obtain ⟨f0, h⟩ := peel32 h (by omega) (by omega) (a' := r + 32#64 + BitVec.ofNat 64 (4 * 1)) rfl
-  obtain ⟨gf, hgf, h⟩ := peelW (nm - 1) h (by omega) (by omega) (a' := r + 32#64 + BitVec.ofNat 64 (4 * nm)) (by
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega)
+  obtain ⟨v0, h⟩ := peel64 h (by lia) hr (a' := r + 8#64) rfl
+  obtain ⟨v1, h⟩ := peel64 h (by lia) (by lia) (a' := r + 16#64) (by rw [BitVec.add_assoc]; rfl)
+  obtain ⟨v2, h⟩ := peel64 h (by lia) (by lia) (a' := r + 24#64) (by rw [BitVec.add_assoc]; rfl)
+  obtain ⟨v3, h⟩ := peel64 h (by lia) (by lia) (a' := r + 32#64) (by rw [BitVec.add_assoc]; rfl)
+  obtain ⟨f0, h⟩ := peel32 h (by lia) (by lia) (a' := r + 32#64 + BitVec.ofNat 64 (4 * 1)) rfl
+  obtain ⟨gf, hgf, h⟩ := peelW (nm - 1) h (by lia) (by lia) (a' := r + 32#64 + BitVec.ofNat 64 (4 * nm)) (by
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia)
   refine ⟨v0, v1, v2, v3, f0, gf, hgf, ?_⟩
-  rw [show c - 8 - 8 - 8 - 8 - 4 - 4 * (nm - 1) = c - 32 - 4 * nm by omega] at h
+  rw [show c - 8 - 8 - 8 - 8 - 4 - 4 * (nm - 1) = c - 32 - 4 * nm by lia] at h
   simp only [NBuf]
   xsep h
 
@@ -65,7 +65,7 @@ theorem tag8 {st : Store} {ws : List (BitVec 32)} (har : ArenaOK2 st ws) {h : Na
   have htw : (ws.getD h 0#32).toNat % 256 = tagOf (.e e) := Bind.tag_word har hv
   have := congrArg BitVec.toNat ht
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this
-  cases e <;> simp only [tagOf] at htw <;> first | exact ⟨_, _, _, rfl⟩ | omega
+  cases e <;> simp only [tagOf] at htw <;> first | exact ⟨_, _, _, rfl⟩ | lia
 
 theorem ntag8 {st : Store} {ws : List (BitVec 32)} (har : ArenaOK2 st ws) {h : Nat} {e : NodeE}
     (hv : st.viewE? h = some e) (ht : (BitVec.setWidth 8 (ws.getD h 0#32) == 8#8) = false) : tagOf (.e e) ≠ 8 := by
@@ -73,7 +73,7 @@ theorem ntag8 {st : Store} {ws : List (BitVec 32)} (har : ArenaOK2 st ws) {h : N
   have htw : (ws.getD h 0#32).toNat % 256 = tagOf (.e e) := Bind.tag_word har hv
   refine ne_of_beq_false ht (BitVec.eq_of_toNat_eq ?_)
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! ## The word at `-8(%rbp)`: the outermost let's stored range -/
 

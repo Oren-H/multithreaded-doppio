@@ -43,14 +43,14 @@ theorem wrOK_of_in {X : XHost} (hX : FoldHostOK X code ro k0 k1 a) {p : BitVec 6
 omit [Host] in
 theorem inBlock_wof (a : CallArgs) {j : Nat} (hj : j < Lof a) :
     InBlock a.work a.wlen (((Wof a).toNat + j) % 2 ^ 64) := by
-  refine ⟨(padOf a.work).toNat + j, by simp only [Lof] at hj; omega, ?_⟩
+  refine ⟨(padOf a.work).toNat + j, by simp only [Lof] at hj; lia, ?_⟩
   simp only [Wof]
   rw [BitVec.toNat_add, Nat.mod_add_mod, Nat.add_assoc]
 
 /-- **`WrOK (Wof a) n` at every host of the fold's shape, for `n ≤ Lof a`**: the state block and the map's `WrOK S M.endB` are of this form; each needs its length `≤ Lof a` (a fact of the layout). -/
 theorem wrOK_wof {X : XHost} (hX : FoldHostOK X code ro k0 k1 a) {n : Nat} (hn : n ≤ Lof a) :
     @WrOK X (Wof a) n :=
-  wrOK_of_in hX fun _ hj => inBlock_wof a (by omega)
+  wrOK_of_in hX fun _ hj => inBlock_wof a (by lia)
 
 /-- The two hosts of the fold's shape have the same program and layout: a fact that reads the host only
 through `XHost.toHost` (the labels of the image: `PinTabs`, `clsAddr`) reads the same at both. -/
@@ -216,7 +216,7 @@ theorem coversAt_pointsTo32 (p : BitVec 64) (k : Nat) (v : BitVec 32) :
         (coversAt_pointsTo8 (add_ofNat_assoc p k 3) (v.extractLsb' 24 8))))
   refine coversAt_mono ?_ h
   intro j ⟨h1, h2⟩
-  omega
+  lia
 
 /-- The 32-bit cells `vs` at `p + k`: the bytes `k .. k + 4 |vs| - 1`. -/
 theorem coversAt_words32 (p : BitVec 64) : ∀ (vs : List (BitVec 32)) (k : Nat),
@@ -224,7 +224,7 @@ theorem coversAt_words32 (p : BitVec 64) : ∀ (vs : List (BitVec 32)) (k : Nat)
   | [], _ => by
     intro _ _ j ⟨h1, h2⟩
     simp at h2
-    omega
+    lia
   | v :: vs, k => by
     rw [pointsToWords32_cons]
     have e : p + BitVec.ofNat 64 k + 4#64 = p + BitVec.ofNat 64 (k + 4) := add_ofNat_assoc p k 4
@@ -232,7 +232,7 @@ theorem coversAt_words32 (p : BitVec 64) : ∀ (vs : List (BitVec 32)) (k : Nat)
     refine coversAt_mono ?_ (coversAt_sep (coversAt_pointsTo32 p k v) (coversAt_words32 p vs (k + 4)))
     intro j ⟨h1, h2⟩
     simp only [List.length_cons] at h2
-    omega
+    lia
 
 /-- A 64-bit cell at `p + k`: the eight bytes `k .. k + 7`. -/
 theorem coversAt_pointsTo64 (p : BitVec 64) (k : Nat) (v : BitVec 64) :
@@ -247,7 +247,7 @@ theorem coversAt_pointsTo64 (p : BitVec 64) (k : Nat) (v : BitVec 64) :
                 (coversAt_pointsTo8 (add_ofNat_assoc p k 7) (v.extractLsb' 56 8))))))))
   refine coversAt_mono ?_ h
   intro j ⟨h1, h2⟩
-  omega
+  lia
 
 /-- The 64-bit cells `ws` at `p + k`: the bytes `k .. k + 8 |ws| - 1`. The DECL / BLOCK words, ENV's four
 areas, the arena, INST, T_GEN and the kept areas are of this form. -/
@@ -256,7 +256,7 @@ theorem coversAt_words64 (p : BitVec 64) : ∀ (ws : List (BitVec 64)) (k : Nat)
   | [], _ => by
     intro _ _ j ⟨h1, h2⟩
     simp at h2
-    omega
+    lia
   | w :: ws, k => by
     have e0 : ((p + BitVec.ofNat 64 k) ↦₆₄* (w :: ws)) =
         (((p + BitVec.ofNat 64 k) ↦₆₄ w) ∗ ((p + BitVec.ofNat 64 k + 8#64) ↦₆₄* ws)) := rfl
@@ -266,7 +266,7 @@ theorem coversAt_words64 (p : BitVec 64) : ∀ (ws : List (BitVec 64)) (k : Nat)
     refine coversAt_mono ?_ (coversAt_sep (coversAt_pointsTo64 p k w) (coversAt_words64 p ws (k + 8)))
     intro j ⟨h1, h2⟩
     simp only [List.length_cons] at h2
-    omega
+    lia
 
 /-- A block of 64-bit words at `q` covers `[q, q + 8 |ws|)`. -/
 theorem coversAt_words64_base (q : BitVec 64) (ws : List (BitVec 64)) :
@@ -274,7 +274,7 @@ theorem coversAt_words64_base (q : BitVec 64) (ws : List (BitVec 64)) :
   have h := coversAt_words64 q ws 0
   have e : q + BitVec.ofNat 64 0 = q := by simp
   rw [e] at h
-  exact coversAt_mono (fun j hj => ⟨Nat.zero_le _, by omega⟩) h
+  exact coversAt_mono (fun j hj => ⟨Nat.zero_le _, by lia⟩) h
 
 /-! ### Which bytes an assertion holds as cells of either kind (read-only blocks) -/
 
@@ -305,7 +305,7 @@ theorem coversAnyAt_bytesRO (p : BitVec 64) : ∀ (bs : List (BitVec 8)) (k : Na
   | [], _ => by
     intro _ _ j ⟨h1, h2⟩
     simp at h2
-    omega
+    lia
   | b :: bs, k => by
     have e0 : ((p + BitVec.ofNat 64 k) ↦ᵣ (b :: bs)) =
         (((p + BitVec.ofNat 64 k) ↦₈ᵣ b) ∗ ((p + BitVec.ofNat 64 k + 1#64) ↦ᵣ bs)) := rfl
@@ -317,7 +317,7 @@ theorem coversAnyAt_bytesRO (p : BitVec 64) : ∀ (bs : List (BitVec 8)) (k : Na
     by_cases hjk : j = k
     · subst hjk
       exact ⟨.ro b, union_phys_left (by simp [Heap.singletonRO])⟩
-    · obtain ⟨c, hc⟩ := coversAnyAt_bytesRO p bs (k + 1) h2 h2R j ⟨by omega, by omega⟩
+    · obtain ⟨c, hc⟩ := coversAnyAt_bytesRO p bs (k + 1) h2 h2R j ⟨by lia, by lia⟩
       exact ⟨c, union_phys_right_of hd hc⟩
 
 /-- A read-only block at `q` covers `[q, q + |bs|)`. -/
@@ -326,7 +326,7 @@ theorem coversAnyAt_bytesRO_base (q : BitVec 64) (bs : List (BitVec 8)) :
   have h := coversAnyAt_bytesRO q bs 0
   have e : q + BitVec.ofNat 64 0 = q := by simp
   rw [e] at h
-  exact coversAnyAt_mono (fun j hj => ⟨Nat.zero_le _, by omega⟩) h
+  exact coversAnyAt_mono (fun j hj => ⟨Nat.zero_le _, by lia⟩) h
 
 /-- **The ORDER cells hold read-write cells at every byte of ORDER's block**. -/
 theorem coversAt_orderCells (_S ob : BitVec 64) (os : List (BitVec 32)) :
@@ -335,7 +335,7 @@ theorem coversAt_orderCells (_S ob : BitVec 64) (os : List (BitVec 32)) :
   have e : ob + BitVec.ofNat 64 0 = ob := by simp
   rw [e] at h
   unfold ConLecheX86.Prove.F9.Decl.OrderCells
-  exact coversAt_sep_right (coversAt_sep_right (coversAt_mono (fun j hj => ⟨Nat.zero_le _, by omega⟩) h))
+  exact coversAt_sep_right (coversAt_sep_right (coversAt_mono (fun j hj => ⟨Nat.zero_le _, by lia⟩) h))
 
 section Order
 variable [Host] {code ro : Program} {k0 k1 : Nat} {a : CallArgs}

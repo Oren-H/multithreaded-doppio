@@ -166,7 +166,7 @@ theorem frame_mk80 (b C P hiw usw dsp ndsw nmp nnw hp fuelw : BitVec 64) (fr : N
       ((b + 80#64) ↦₆₄ P) ∗ ((b + 72#64) ↦₆₄ C) ∗
       HsRO dsp fr.ds ∗ HsRO nmp fr.names ∗ HsRO hp fr.holes ∗ HsRO dsp fr.ds ∗ HsRO hp fr.holes ⊢
     FrameCells (b + 72#64) C P fr := by
-  have hfm : RdOK (b + 72#64 + 88#64) 40 := hrd.sub 88 40 (by omega)
+  have hfm : RdOK (b + 72#64 + 88#64) 40 := hrd.sub 88 40 (by lia)
   unfold FrameCells Rfv.FvOwn
   refine Entails.sepExists_right [C, P, hiw, usw, dsp, ndsw, nmp, nnw, hp, fuelw, 0#64] ?_
   refine entails_trans ?_ (pure_intro ⟨rfl, rfl, rfl, hhi, hus, hnds, hnn, hhl, hfu, by rw [hroot]; rfl, hrd⟩)
@@ -282,10 +282,10 @@ theorem words64_memRegion47 : ∀ (a : BitVec 64) (ws : List (BitVec 64)), ws.le
     (a ↦₆₄* ws) ⊢ memRegion a (8 * ws.length)
   | a, [], _ => by rw [pointsToWords64_nil, List.length_nil, Nat.mul_zero, memRegion_zero]; exact entails_refl _
   | a, w :: ws, hl => by
-    rw [pointsToWords64_cons, List.length_cons, show 8 * (ws.length + 1) = 8 + 8 * ws.length by omega,
-      memRegion_split a 8 _ (by simp only [List.length_cons] at hl; omega)]
+    rw [pointsToWords64_cons, List.length_cons, show 8 * (ws.length + 1) = 8 + 8 * ws.length by lia,
+      memRegion_split a 8 _ (by simp only [List.length_cons] at hl; lia)]
     exact sepConj_mono (pointsTo64_memRegion _ _)
-      (words64_memRegion47 _ ws (by simp only [List.length_cons] at hl; omega))
+      (words64_memRegion47 _ ws (by simp only [List.length_cons] at hl; lia))
 
 /-- The key map's five words are 40 owned bytes (its lists read-only, dropped). -/
 theorem fvOwnKey_region47 (M : BitVec 64) (ds holes : List Handle) :
@@ -305,7 +305,7 @@ theorem frameCells_region47 (F C P : BitVec 64) (fr : NFrame) :
     have h := words64_memRegion47 F fw (by rw [hf.1]; decide)
     rw [hf.1] at h
     exact h
-  rw [show (128 : Nat) = 88 + 40 from rfl, memRegion_split F 88 40 (by omega), sepConj_assoc]
+  rw [show (128 : Nat) = 88 + 40 from rfl, memRegion_split F 88 40 (by lia), sepConj_assoc]
   refine sepConj_mono h1 ?_
   refine entails_trans (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right
     (fvOwnKey_region47 _ _ _)))) ?_
@@ -328,7 +328,7 @@ theorem frame_back47 (b w0 w1 w2 w3 w4 w5 w6 w7 w8 C P : BitVec 64) (fr : NFrame
     simp only [pointsToWords64_cons, pointsToWords64_nil, sepConj_emp]
     xnormt
     xent
-  rw [show (200 : Nat) = 72 + 128 from rfl, memRegion_split b 72 128 (by omega)]
+  rw [show (200 : Nat) = 72 + 128 from rfl, memRegion_split b 72 128 (by lia)]
   refine entails_trans (sepConj_mono hs (frameCells_region47 _ _ _ _)) ?_
   rw [sepConj_assoc]
   exact entails_refl _
@@ -433,21 +433,21 @@ theorem fv_holeImg80 {st : Store} {ctx : NestCtx} {prog nhs : List NestHole} {gr
 
 /-! ## Small facts -/
 
-theorem round8_ge80 (n : Nat) : n ≤ round8 n := by unfold round8; omega
+theorem round8_ge80 (n : Nat) : n ≤ round8 n := by unfold round8; lia
 
 theorem region_take4' (b : BitVec 64) (j n : Nat) (hj : 4 * j + 4 ≤ n) (hn : n ≤ 2 ^ 64) :
     memRegion (b + BitVec.ofNat 64 (4 * j)) (n - 4 * j) =
       (memRegion (b + BitVec.ofNat 64 (4 * j)) 4 ∗
         memRegion (b + BitVec.ofNat 64 (4 * (j + 1))) (n - 4 * (j + 1))) := by
-  have e : n - 4 * j = 4 + (n - 4 * (j + 1)) := by omega
+  have e : n - 4 * j = 4 + (n - 4 * (j + 1)) := by lia
   have ea : b + BitVec.ofNat 64 (4 * j) + BitVec.ofNat 64 4 = b + BitVec.ofNat 64 (4 * (j + 1)) := by
     rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]
     congr 2
-  rw [e, memRegion_split _ 4 _ (by omega), ea]
+  rw [e, memRegion_split _ 4 _ (by lia), ea]
 
 theorem getD_set_eq80 (l : List (BitVec 64)) (i : Nat) (v : BitVec 64) (h : i < l.length) :
     (l.set i v).getD i 0#64 = v := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by omega), Option.getD_some]
+  rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by lia), Option.getD_some]
 
 theorem getD_set_ne80 (l : List (BitVec 64)) (i j : Nat) (v : BitVec 64) (h : j ≠ i) :
     (l.set i v).getD j 0#64 = l.getD j 0#64 := by
@@ -538,9 +538,9 @@ theorem holesN_room47 : ∀ (H : BitVec 64) (hs : List NestHole), 32 * hs.length
       have h := roomBytes_of_words64RO H hw (by rw [hp.1.1]; decide)
       rw [hp.1.1] at h
       exact sepConj_mono h (entails_anyHeap _)
-    have h2 := holesN_room47 (H + 32#64) hs (by omega)
-    rw [show 32 * (hl :: hs).length = 32 + 32 * hs.length by simp only [List.length_cons]; omega,
-      roomBytes_split H 32 (32 * hs.length) (by omega)]
+    have h2 := holesN_room47 (H + 32#64) hs (by lia)
+    rw [show 32 * (hl :: hs).length = 32 + 32 * hs.length by simp only [List.length_cons]; lia,
+      roomBytes_split H 32 (32 * hs.length) (by lia)]
     simp only [HolesNRO]
     refine entails_trans (sepConj_mono h1 h2) ?_
     rw [sepConj_assoc (RoomBytes H 32) anyHeap, sepConj_assoc (RoomBytes H 32)]
@@ -554,7 +554,7 @@ theorem prog_room47 (P : BitVec 64) (prog : List NestHole) (h : 8 + 32 * prog.le
   unfold ProgRO
   refine sepExists_elim fun w => pure_elim fun _ => ?_
   rw [roomBytes_split P 8 (32 * prog.length) h]
-  refine entails_trans (sepConj_mono (roomBytes_of_word64RO P w) (holesN_room47 (P + 8#64) prog (by omega))) ?_
+  refine entails_trans (sepConj_mono (roomBytes_of_word64RO P w) (holesN_room47 (P + 8#64) prog (by lia))) ?_
   rw [sepConj_assoc (RoomBytes P 8)]
   try exact entails_refl _
 
@@ -566,9 +566,9 @@ theorem outs_room47 : ∀ (O : BitVec 64) (L : List (List NestFieldKind × Handl
     exact entails_anyHeap _
   | O, (ks, closed) :: rest, hlen => by
     simp only [List.length_cons] at hlen
-    have h2 := outs_room47 (O + 16#64) rest (by omega)
-    rw [show 16 * ((ks, closed) :: rest).length = 16 + 16 * rest.length by simp only [List.length_cons]; omega,
-      roomBytes_split O 16 (16 * rest.length) (by omega)]
+    have h2 := outs_room47 (O + 16#64) rest (by lia)
+    rw [show 16 * ((ks, closed) :: rest).length = 16 + 16 * rest.length by simp only [List.length_cons]; lia,
+      roomBytes_split O 16 (16 * rest.length) (by lia)]
     simp only [OutsCells]
     refine sepExists_elim fun w0 => sepExists_elim fun kp => pure_elim fun _ => ?_
     have h1 : (O ↦₆₄* [w0, kp]) ⊢ RoomBytes O 16 :=
@@ -594,26 +594,26 @@ theorem span_lo47 {rt w5 w7 rtj : BitVec 64} {prog : List NestHole} {seg : Nat} 
   have hrtj := rtj.isLt
   have hr8 := round8_ge80 (4 * fvs.length)
   have e5 : (w5 + BitVec.ofNat 64 (8 + 32 * prog.length)).toNat = w5.toNat + (8 + 32 * prog.length) := by
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have e7 : (w7 + BitVec.ofNat 64 (round8 (4 * fvs.length))).toNat = w7.toNat + round8 (4 * fvs.length) := by
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hP : ProgRO w5 prog ⊢
       RoomBytes w5 ((w5 + BitVec.ofNat 64 (8 + 32 * prog.length)).toNat - w5.toNat) ∗ anyHeap := by
     rw [e5, Nat.add_sub_cancel_left]
-    exact prog_room47 w5 prog (by omega)
+    exact prog_room47 w5 prog (by lia)
   have hH : HsRO w7 fvs ∗ memRegion (w7 + BitVec.ofNat 64 (4 * fvs.length)) (round8 (4 * fvs.length) - 4 * fvs.length)
       ⊢ RoomBytes w7 ((w7 + BitVec.ofNat 64 (round8 (4 * fvs.length))).toNat - w7.toNat) := by
-    refine entails_trans (sepConj_mono (NestN.NctxRet.roomBytes_of_hsRO w7 fvs (by omega))
+    refine entails_trans (sepConj_mono (NestN.NctxRet.roomBytes_of_hsRO w7 fvs (by lia))
       (memRegion_entails_roomBytes _ _)) ?_
-    rw [← roomBytes_split w7 (4 * fvs.length) (round8 (4 * fvs.length) - 4 * fvs.length) (by omega), e7,
+    rw [← roomBytes_split w7 (4 * fvs.length) (round8 (4 * fvs.length) - 4 * fvs.length) (by lia), e7,
       Nat.add_sub_cancel_left, show 4 * fvs.length + (round8 (4 * fvs.length) - 4 * fvs.length) =
-        round8 (4 * fvs.length) by omega]
+        round8 (4 * fvs.length) by lia]
     try exact entails_refl _
   refine entails_trans (sepConj_mono_right (sepConj_mono hP (sepConj_mono_right (sepConj_mono_left hH)))) ?_
   refine entails_trans mid_ah47 (sepConj_mono_left ?_)
   exact roomChain_span (bs := [w5, w5 + BitVec.ofNat 64 (8 + 32 * prog.length), w7,
     w7 + BitVec.ofNat 64 (round8 (4 * fvs.length))])
-    ⟨h1, by rw [e5]; omega, by rw [e5]; omega, by rw [e7]; omega, by simp only [AddrChain]; omega⟩
+    ⟨h1, by rw [e5]; lia, by rw [e5]; lia, by rw [e7]; lia, by simp only [AddrChain]; lia⟩
 
 /-- **The room up to a callee's out**: the span below OUTS, OUTS, and the callee's span `[rtj + 16 n, rt')`. -/
 theorem span_hi47 {rt rtj rt' : BitVec 64} {outs : List (List NestFieldKind × Handle)} {n : Nat}
@@ -624,15 +624,15 @@ theorem span_hi47 {rt rtj rt' : BitVec 64} {outs : List (List NestFieldKind × H
   subst hn
   have hr := rt'.isLt
   have e : (rtj + BitVec.ofNat 64 (16 * outs.length)).toNat = rtj.toNat + 16 * outs.length := by
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hO : OutsCells rtj outs ⊢
       RoomBytes rtj ((rtj + BitVec.ofNat 64 (16 * outs.length)).toNat - rtj.toNat) ∗ anyHeap := by
     rw [e, Nat.add_sub_cancel_left]
-    exact outs_room47 rtj outs (by omega)
+    exact outs_room47 rtj outs (by lia)
   refine entails_trans (sepConj_mono_right (sepConj_mono_left hO)) ?_
   refine entails_trans mid_ah47 (sepConj_mono_left ?_)
   exact roomChain_span (bs := [rtj, rtj + BitVec.ofNat 64 (16 * outs.length)])
-    ⟨h1, by rw [e]; omega, by simp only [AddrChain]; omega⟩
+    ⟨h1, by rw [e]; lia, by simp only [AddrChain]; lia⟩
 
 /-- **A callee's owned out after the span**: `ib_nest_frame_sorts`' `[rt', rt5)`. -/
 theorem span_fs47 {rt r1 r2 : BitVec 64} (h1 : rt.toNat ≤ r1.toNat) (h2 : r1.toNat ≤ r2.toNat) :

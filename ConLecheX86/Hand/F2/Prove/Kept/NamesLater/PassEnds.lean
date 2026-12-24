@@ -23,7 +23,7 @@ theorem pn_put {k : Nat} (hk : XInfixAt passCode k) (x : PLArgs) (R : SepProp) (
   obtain ⟨hI, hax, hb, hq⟩ := hpre
   have hF := hI.fix
   have h14 : s.regs.r14.toBitVec = x.S := by rw [hI.r14]; exact hF.r14
-  have hw : WrOK (s.regs.r14.toBitVec + 58265664#64) 8 := by rw [h14]; exact hF.acc.2.2.2.2.2.2.1.1.within (by bv_omega)
+  have hw : WrOK (s.regs.r14.toBitVec + 58265664#64) 8 := by rw [h14]; exact hF.acc.2.2.2.2.2.2.1.1.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
   have hrs : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec := by rw [hI.rsp]
   have hR0 : RdOK s.regs.rsp.toBitVec 8 := by rw [hrs]; exact hI.fix.ret
   show wpS _ _ _ _ (Satisfies (PMem x R ra t x.v q))
@@ -76,12 +76,12 @@ theorem pn_full {k : Nat} (hk : XInfixAt passCode k) (hrep : replayC.Meets 0 (Kr
   have h15 : s.regs.r15.toBitVec = x.B := by rw [hI.r15]; exact hF.r15
   have hrs : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec := by rw [hI.rsp]
   obtain ⟨hrB, hrL, hwR, hwT, hwD, hwS, hQ, harea⟩ := hF.acc
-  have hN8 : (t.regs.rsp.toBitVec - 8#64).toNat = t.regs.rsp.toBitVec.toNat - 8 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have hN16 : (t.regs.rsp.toBitVec - 16#64).toNat = t.regs.rsp.toBitVec.toNat - 16 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have harea16 : StackArea x.lo (t.regs.rsp.toBitVec - 16#64) := harea.below (n := 16) (by omega)
+  have hN8 : (t.regs.rsp.toBitVec - 8#64).toNat = t.regs.rsp.toBitVec.toNat - 8 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have hN16 : (t.regs.rsp.toBitVec - 16#64).toNat = t.regs.rsp.toBitVec.toNat - 16 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have harea16 : StackArea x.lo (t.regs.rsp.toBitVec - 16#64) := harea.below (n := 16) (by lia)
   have hcut : memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat) = memRegion (t.regs.rsp.toBitVec - 8#64) 8 ∗ (memRegion (t.regs.rsp.toBitVec - 16#64) 8 ∗
       memRegion x.lo ((t.regs.rsp.toBitVec - 16#64).toNat - x.lo.toNat)) := by
-    rw [area_cut (lo := x.lo) (r := t.regs.rsp.toBitVec) (by omega), area_cut (lo := x.lo) (r := t.regs.rsp.toBitVec - 8#64) (by omega), show t.regs.rsp.toBitVec - 8#64 - 8#64 = t.regs.rsp.toBitVec - 16#64 by bv_omega]
+    rw [area_cut (lo := x.lo) (r := t.regs.rsp.toBitVec) (by lia), area_cut (lo := x.lo) (r := t.regs.rsp.toBitVec - 8#64) (by lia), show t.regs.rsp.toBitVec - 8#64 - 8#64 = t.regs.rsp.toBitVec - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   have hsame : q.ws.length = x.q.ws.length := hq.2
   have hacc : LAcc (x.replay q) (t.regs.rsp.toBitVec - 16#64) :=
     ⟨hrB, hrL, hwR, hwT, hwD, hwS, ⟨hQ.1, by show WrOK _ (4 * q.ws.length); rw [hsame]; exact hQ.2.1, hQ.2.2⟩, harea16⟩
@@ -92,25 +92,25 @@ theorem pn_full {k : Nat} (hk : XInfixAt passCode k) (hrep : replayC.Meets 0 (Kr
   rw [← hrs] at hacc hN8 hN16 hal hroom harea16
   xstep 2
   have hl' := s.regs.rsp.toBitVec.isLt
-  have hW8 : StackAt 0 (s.regs.rsp.toBitVec - 16#64) := harea16.guard (slack := 0) (by omega)
+  have hW8 : StackAt 0 (s.regs.rsp.toBitVec - 16#64) := harea16.guard (slack := 0) (by lia)
   refine wpS_callR' (by xtgt) hrep (x := x.replay q) (D := 8) (F := (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ R))
-    (by omega) (by decide) ?_ ?_ hI.df ⟨h14, h15, replay_ok hF.ok hq, ?_⟩ ?_ ?_ ?_ ?_
-  · have e16 : s.regs.rsp.toBitVec - 8#64 - 8#64 = s.regs.rsp.toBitVec - 16#64 := by bv_omega
+    (by lia) (by decide) ?_ ?_ hI.df ⟨h14, h15, replay_ok hF.ok hq, ?_⟩ ?_ ?_ ?_ ?_
+  · have e16 : s.regs.rsp.toBitVec - 8#64 - 8#64 = s.regs.rsp.toBitVec - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     show _ ⊢ memRegion (s.regs.rsp.toBitVec - 8#64 - 8#64) 8 ∗ (LCells (x.replay q) x.v q (s.regs.rsp.toBitVec - 8#64 - 8#64) ∗ _)
     rw [e16]
     simp only [LCells, PLArgs.replay, FrLater.cells]
     xent
   · show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0
-    omega
+    lia
   · show x.lo.toNat + 32 ≤ (s.regs.rsp.toBitVec - 8#64 - 8#64).toNat
-    rw [show s.regs.rsp.toBitVec - 8#64 - 8#64 = s.regs.rsp.toBitVec - 16#64 by bv_omega]
-    omega
+    rw [show s.regs.rsp.toBitVec - 8#64 - 8#64 = s.regs.rsp.toBitVec - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+    lia
   rotate_left 2
   · show LAcc (x.replay q) (s.regs.rsp.toBitVec - 8#64 - 8#64)
-    rw [show s.regs.rsp.toBitVec - 8#64 - 8#64 = s.regs.rsp.toBitVec - 16#64 by bv_omega]
+    rw [show s.regs.rsp.toBitVec - 8#64 - 8#64 = s.regs.rsp.toBitVec - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     exact hacc
   · show StackAt 0 (s.regs.rsp.toBitVec - 8#64 - 8#64)
-    rw [show s.regs.rsp.toBitVec - 8#64 - 8#64 = s.regs.rsp.toBitVec - 16#64 by bv_omega]
+    rw [show s.regs.rsp.toBitVec - 8#64 - 8#64 = s.regs.rsp.toBitVec - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     exact hW8
   ·
     intro s2 _ mm hmm

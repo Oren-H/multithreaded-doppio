@@ -24,7 +24,7 @@ theorem bit8_toNat (w : BitVec 64) :
     (BitVec.setWidth 32 w &&& 256#32).toNat = fld w 8 1 * 256 := by
   rw [BitVec.toNat_and, BitVec.toNat_setWidth, show (256#32).toNat = (2 ^ 1 - 1) <<< 8 by decide, and_mask]
   unfold fld
-  omega
+  lia
 
 omit [XHost] in
 /-- `testl $256` not zero: the bit F_FVAR is set. -/
@@ -32,8 +32,8 @@ theorem bit8_set {w : BitVec 64} (h : (BitVec.setWidth 32 w &&& 256#32 == 0#32) 
   have e := bit8_toNat w
   have h' : BitVec.setWidth 32 w &&& 256#32 ≠ 0#32 := by simpa using h
   have : (BitVec.setWidth 32 w &&& 256#32).toNat ≠ 0 := fun h0 => h' (BitVec.eq_of_toNat_eq h0)
-  have hlt : fld w 8 1 < 2 := by unfold fld; omega
-  omega
+  have hlt : fld w 8 1 < 2 := by unfold fld; lia
+  lia
 
 omit [XHost] in
 /-- `testl $256` zero: the bit F_FVAR is clear. -/
@@ -41,7 +41,7 @@ theorem bit8_clr {w : BitVec 64} (h : BitVec.setWidth 32 w &&& 256#32 = 0#32) : 
   have e := bit8_toNat w
   rw [h] at e
   simp at e
-  omega
+  lia
 
 omit [XHost] in
 /-- The tag tests all failed (not 2, 5, 6, 7, 8, 11): a leaf other than `fvar`, range 0. -/

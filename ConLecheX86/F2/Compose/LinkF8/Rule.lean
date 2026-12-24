@@ -23,8 +23,7 @@ theorem rule_read_side {σ : RState} {r q : DImg} (hr : SideRel σ r q) {c cj us
 /-- **`rule_put`'s write is the model's `putRule`** (the whole view's `SideRel` after). -/
 theorem rule_put_side {σ : RState} {r q : DImg} (hr : SideRel σ r q) {c cj us v : Nat} (hc1 : 1 ≤ c)
     (hc : c < 2 ^ 32) (hcj : cj < 2 ^ 32) (hus : us < 2 ^ 32) (hv : v < 2 ^ 32) :
-    SideRel (σ.putRule (c, cj, us) v)
-      (r.put (r.slotOf (ruleHash c cj us)) (keyW c us) (BitVec.ofNat 64 (cj + v * 2 ^ 32))) q :=
+    SideRel (σ.putRule (c, cj, us) v) (ConLecheX86.F2.Prove.Kept.putSlot r (r.slotOf (ruleHash c cj us)) (keyW c us) (BitVec.ofNat 64 (cj + v * 2 ^ 32)) cj) q :=
   ConLecheX86.Compose.LinkF8.rule_put_side hr hc1 hc hcj hus hv
 
 /-- `putRuleBody`'s step. -/

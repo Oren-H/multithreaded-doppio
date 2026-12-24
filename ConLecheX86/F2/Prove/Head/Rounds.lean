@@ -43,8 +43,8 @@ theorem lbr16 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat
   have h1 := rng_lbr hok hv
   rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth] at h1
   have h2 := (img.us.getD h 0#32 >>> 16).isLt
-  refine ⟨BitVec.eq_of_toNat_eq ?_, by omega⟩
-  rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  refine ⟨BitVec.eq_of_toNat_eq ?_, by lia⟩
+  rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem lbr16_zero {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat} (hl : LiveE st h)
@@ -52,7 +52,7 @@ theorem lbr16_zero {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h 
   obtain ⟨h1, h2⟩ := lbr16 hok hl
   rw [h1] at hz
   have := congrArg BitVec.toNat hz
-  simp only [BitVec.toNat_ofNat] at this; omega
+  simp only [BitVec.toNat_ofNat] at this; lia
 
 omit [XHost] in
 theorem lbr16_ne {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat} (hl : LiveE st h)
@@ -94,7 +94,7 @@ theorem mem_open {y : KArgs (KView.withEnv W) RunA} {R : SepProp} {ra : Int64} {
 theorem Did.out (keeps : StepKeeps L (runP K C n y)) (falls : StepFalls L (runP K C n y)) {l l' : Lab} {g g' : G W} {q₀ q : MachineData}
     (h : Facts L hs K C wm n y t b M l g q₀) (hd : Did L K C wm n y t b l g l' g' q) :
     Facts L hs K C wm n y t b M l' g' q ∧ wmMeas g'.σ.store g'.φ l' g'.s + 1 < wmMeas g.σ.store g.φ l g.s :=
-  ⟨hd.facts keeps h, falls h.safe h.rep.1.wf (tabOK_of_rep h.rep) hd.step hd.ext hd.rep.1.wf hd.live hd.fuel (fun e => by have := hd.paid e; omega)⟩
+  ⟨hd.facts keeps h, falls h.safe h.rep.1.wf (tabOK_of_rep h.rep) hd.step hd.ext hd.rep.1.wf hd.live hd.fuel (fun e => by have := hd.paid e; lia)⟩
 
 omit [XHost] in
 theorem live_of_clo {st : Store} {h : Handle} (hc : Clo st h) : LiveE st h := by
@@ -110,7 +110,7 @@ theorem view_ok {σ : RState} {h : Handle} {v : NodeE} (hv : σ.store.viewE? h =
 omit [XHost] in
 theorem ofNat_sub_u {a c : Nat} (h : c ≤ a) (ha : a < 2 ^ 64) : BitVec.ofNat 64 (a - c) = BitVec.ofNat 64 a - BitVec.ofNat 64 c := by
   apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 /-! ## The memory at a label whose area is dead -/
 
@@ -183,7 +183,7 @@ theorem r_again {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (ru
   have hbx : s.regs.rbx.toBitVec = BitVec.ofNat 64 g.s.t := h.head
   have hl : LiveE g.σ.store g.s.t := live_of_dec h.safe.at'.1
   obtain ⟨-, h3, -, -, h32⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.App.live_facts h.rep.1 hl
-  have hbn : s.regs.rbx.toBitVec.toNat = g.s.t := by rw [hbx, BitVec.toNat_ofNat]; omega
+  have hbn : s.regs.rbx.toBitVec.toNat = g.s.t := by rw [hbx, BitVec.toNat_ofNat]; lia
   have hB : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := h15' ▸ h.acc.1.2.1
   obtain rfl := h.rbp
   have hWA : WrOK s.regs.rbp.toBitVec 24880 := h.run.acc.1
@@ -220,7 +220,7 @@ theorem r_again {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (ru
       simp only [KView.Stk.kRest, StoreCells2, HwC]
       rw [← h14', ← h15']
       xsep hm
-    case meas => have := (Did.out keeps falls h (hd s ⟨rfl, rfl, rfl, rfl, rfl⟩ rfl)).2; omega
+    case meas => have := (Did.out keeps falls h (hd s ⟨rfl, rfl, rfl, rfl, rfl⟩ rfl)).2; lia
   · rename_i hz
     rw [hbn] at hz
     have h0 := lbr16_zero h.rep.1 hl hz
@@ -235,7 +235,7 @@ theorem r_again {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (ru
       simp only [KView.Stk.kRest, StoreCells2, HwC]
       rw [← h14', ← h15']
       xsep hm
-    case meas => have := (Did.out keeps falls h (hd { s with regs := { s.regs with rax := ⟨s.regs.rbp.toBitVec + 24880#64⟩ } } ⟨rfl, rfl, rfl, rfl, rfl⟩ rfl)).2; omega
+    case meas => have := (Did.out keeps falls h (hd { s with regs := { s.regs with rax := ⟨s.regs.rbp.toBitVec + 24880#64⟩ } } ⟨rfl, rfl, rfl, rfl, rfl⟩ rfl)).2; lia
 
 set_option maxHeartbeats 4000000 in
 theorem r_round {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (runP K C n y)) (falls : StepFalls L (runP K C n y)) (hend : EndsAt t R post)
@@ -257,7 +257,7 @@ theorem r_round {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (ru
   have hW : WrOK s.regs.rbp.toBitVec 24880 := h.run.acc.1
   rw [mem_open g h14' h15']
   simp only [HwC, KnotWords, ConLecheX86.Prove.F7.LimitCell, ConLecheX86.Prove.F7.FuelCell, ConLecheX86.Prove.F7.TowerCell]
-  have hφ64 : g.φ < 2 ^ 64 := by have := h.fuel; have := h.run.top; unfold fuelTop at *; omega
+  have hφ64 : g.φ < 2 ^ 64 := by have := h.fuel; have := h.run.top; unfold fuelTop at *; lia
   xrun hk
   ·
     xend
@@ -269,8 +269,8 @@ theorem r_round {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (ru
         intro h2
         have h3 : (BitVec.ofNat 64 g.φ).ult 262144#64 = true := by rw [BitVec.ult]; simpa using h2
         rw [h3] at hlt; cases hlt
-      rw [BitVec.toNat_ofNat] at h1; omega
-    have hn : ¬ g.s.n < 65537 := by have := h.units; omega
+      rw [BitVec.toNat_ofNat] at h1; lia
+    have hn : ¬ g.s.n < 65537 := by have := h.units; lia
     have hr := h.rank
     rw [ite_eq_left rfl] at hr
     let g' : G W := { s := rRound g.s, σ := g.σ, x := g.x, φ := g.φ - 262144, w := { g.w with nt := 0#64, sb := s.regs.rbp.toBitVec + 4224#64, nx := 8320#64, c := 4096#64, u := 4096#64 } }
@@ -278,8 +278,8 @@ theorem r_round {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (ru
         q.regs.rbx = s.regs.rbx → q.regs.r13.toBitVec = s.regs.rbp.toBitVec + 4224#64 → q.regs.r12.toBitVec = s.regs.rbp.toBitVec + 4224#64 →
         Did L K C wm n y t s.regs.rbp.toBitVec .round g .disp g' q := by
       intro q e1 e2 e3 e4 e5 e6 e7 e8
-      refine { step := ?_, live := live_of_clo h.safe.at'.1, paid := (fun _ => by show g.φ - 262144 + 2 ≤ g.φ; omega),
-               round := fun _ => ⟨(by show g.φ - 262144 ≤ _; omega), (by show g.φ - 262144 + 262144 ≤ _; omega)⟩, rbp := (by rw [e1]), rsp := (by rw [e2]; exact h.rsp),
+      refine { step := ?_, live := live_of_clo h.safe.at'.1, paid := (fun _ => by show g.φ - 262144 + 2 ≤ g.φ; lia),
+               round := fun _ => ⟨(by show g.φ - 262144 ≤ _; lia), (by show g.φ - 262144 + 262144 ≤ _; lia)⟩, rbp := (by rw [e1]), rsp := (by rw [e2]; exact h.rsp),
                df := (by rw [e5]; exact h.df), r14 := (by rw [e3]; exact h.r14), r15 := (by rw [e4]; exact h.r15),
                head := ⟨by rw [e6]; exact h.head, e7, e8, trivial⟩, hw := ?_, note := NoteOK.zero, rep := h.rep, geom := KGeom.refl _, ext := Store.Ext.refl _,
                fuel := Nat.sub_le _ _, pads := KPadsKept.refl _ _ }
@@ -321,8 +321,8 @@ theorem disp_arm {g : G W} {s q : MachineData} (h : Facts L hs K C wm n y t b M 
   intro m hm
   refine Runs.done (Or.inr ⟨.arm false v g, by simp only [Cuts.addr, cuts_arm, hlb], ⟨⟨h.regs (.inl rfl) hr hdf, hv, ha⟩, hm⟩, ?_⟩)
   show wmMeas _ _ .disp _ - 1 < wmMeas _ _ .disp _
-  have : 1 ≤ wmMeas g.σ.store g.φ .disp g.s := by unfold wmMeas; simp only [Lab.sub]; omega
-  omega
+  have : 1 ≤ wmMeas g.σ.store g.φ .disp g.s := by unfold wmMeas; simp only [Lab.sub]; lia
+  lia
 
 set_option maxHeartbeats 4000000 in
 /-- **The dispatch.** -/
@@ -337,7 +337,7 @@ theorem r_disp {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (run
     obtain ⟨T, _, _, _, hd, _⟩ := h.safe.at'
     exact live_of_dec (by rw [hd]; rfl)
   obtain ⟨-, h3, -, -, h32⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.App.live_facts h.rep.1 hl
-  have hbn : s.regs.rbx.toBitVec.toNat = g.s.t := by rw [hbx, BitVec.toNat_ofNat]; omega
+  have hbn : s.regs.rbx.toBitVec.toNat = g.s.t := by rw [hbx, BitVec.toNat_ofNat]; lia
   have hB : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := h15' ▸ h.acc.1.2.1
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.1 hl
   have ht : BitVec.setWidth 32 (BitVec.setWidth 8 (g.x.img.us.getD s.regs.rbx.toBitVec.toNat 0#32)) = BitVec.ofNat 32 (tagOf (.e v)) := by

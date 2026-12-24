@@ -40,8 +40,8 @@ theorem armMem_eq {x : GoArgs} {R : SepProp} {ra : Int64} {t : MachineData} {b :
     {S : BitVec 64} (hS : S = t.regs.rsp.toBitVec - 8#64) :
     ArmMem x R ra t b ws = AMem x R ra S t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rbp.toBitVec
       t.regs.rbx.toBitVec b ws := by
-  have e3 : S + 8#64 = t.regs.rsp.toBitVec := by subst hS; bv_omega
-  have e4 : S - 8#64 = t.regs.rsp.toBitVec - 16#64 := by subst hS; bv_omega
+  have e3 : S + 8#64 = t.regs.rsp.toBitVec := by subst hS; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : S - 8#64 = t.regs.rsp.toBitVec - 16#64 := by subst hS; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   unfold AMem
   rw [e3, e4, hS]; rfl
 
@@ -118,11 +118,11 @@ theorem call_go {N : Nat} (ih : (leafGoC N).Meets 0 (Kraken.Labels.label! "leaf_
   ·
     simp only [leafGoC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     rw [hB, hT, hsb, hS]
-    exact ⟨hBr, h56, h532, h928, hW, hWs, hSA.below (n := 8) (by omega)⟩
+    exact ⟨hBr, h56, h532, h928, hW, hWs, hSA.below (n := 8) (by lia)⟩
   ·
     rw [hS8]
-    have hg := hSA.guard (slack := 8) (by omega)
-    exact ⟨hg.1.within (by bv_omega), hg.2.within (by bv_omega)⟩
+    have hg := hSA.guard (slack := 8) (by lia)
+    exact ⟨hg.1.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)), hg.2.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))⟩
 
 /-! ## The tail call of the last child of an arm: `jmp leaf_go` with the stack back at the entry -/
 
@@ -216,7 +216,7 @@ theorem tail_go {N : Nat} (ih : (leafGoC N).Meets 0 (Kraken.Labels.label! "leaf_
     rw [h14, h15, hsb, hS]
     exact ⟨hBr, h56, h532, h928, hW, hWs, hSA⟩
   · show StackAt 0 σ.regs.rsp.toBitVec
-    rw [hS]; exact hSA.guard (by omega)
+    rw [hS]; exact hSA.guard (by lia)
   · intro m st hm hout
     exact Or.inl (tail_out hS hsv hkept h10 h11 hpost hout)
 
@@ -232,7 +232,7 @@ omit [XHost] in
 /-- The unit index of a field read `d(%r15,%rbx,4)`. -/
 theorem idx_add4 {r : BitVec 64} {e : Nat} (hr : r.toNat = e) (he : e < 2 ^ 32) {d q : Nat} (hd : d < 2 ^ 32)
     (hq : d / 4 = q) : (r * 4#64 + BitVec.ofNat 64 d).toNat / 4 = e + q := by
-  rw [BitVec.toNat_add, BitVec.toNat_mul, hr]; simp only [BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_add, BitVec.toNat_mul, hr]; simp only [BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 /-- The post of the parent from the invariant after its last child. -/

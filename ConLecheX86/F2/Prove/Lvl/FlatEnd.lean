@@ -13,15 +13,15 @@ namespace ConLecheX86.F2.Prove.Lvl.Flat
 theorem arr_at {sp c : BitVec 64} {i q : Nat} (h : c.toNat = i) (hi : i < 8) (hq : q ≤ 328) :
     sp + c * 8#64 + BitVec.ofNat 64 q = sp + BitVec.ofNat 64 q + BitVec.ofNat 64 (8 * i) ∧ (sp + c * 8#64 + BitVec.ofNat 64 q - sp).toNat = q + 8 * i := by
   constructor
-  · apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, h]; omega
-  · simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, h]; omega
+  · apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, h]; lia
+  · simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, h]; lia
 
 theorem wor_step (E : List (BitVec 64)) {m k : Nat} (h : k < m) : wor E m (m - k) = wor E m (m - (k + 1)) ||| E.getD k 0#64 := by
-  have e : m - k = (m - (k + 1)) + 1 := by omega
-  rw [e, wor, show m - (m - (k + 1) + 1) = k by omega]
+  have e : m - k = (m - (k + 1)) + 1 := by lia
+  rw [e, wor, show m - (m - (k + 1) + 1) = k by lia]
 
 theorem dif_step (A B : List (BitVec 64)) {m k : Nat} (h : k < m) : dif A B m (m - k) = dif A B m (m - (k + 1)) ||| (wor A m (m - k) &&& ~~~ wor B m (m - k)) := by
-  have e : m - k = (m - (k + 1)) + 1 := by omega
+  have e : m - k = (m - (k + 1)) + 1 := by lia
   rw [e, dif]
 
 theorem andnot (a b : BitVec 64) : (a ||| b) ^^^ b = a &&& ~~~b := by
@@ -59,10 +59,10 @@ theorem end_code [XHost] {x : Args} {t : MachineData} {o : G} {m k : Nat} {s : M
 
 /-- A test of two numbers, taken. -/
 theorem ult_yes {a b : BitVec 64} {u v : Nat} (ha : a.toNat = u) (hb : b.toNat = v) (hu : u < 2 ^ 32) (hv : v < 2 ^ 32) (h : (BitVec.setWidth 32 a).ult (BitVec.setWidth 32 b) = true) : ¬ v ≤ u := by
-  simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_setWidth, ha, hb, Nat.mod_eq_of_lt hu, Nat.mod_eq_of_lt hv] at h; omega
+  simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_setWidth, ha, hb, Nat.mod_eq_of_lt hu, Nat.mod_eq_of_lt hv] at h; lia
 
 theorem ult_no {a b : BitVec 64} {u v : Nat} (ha : a.toNat = u) (hb : b.toNat = v) (hu : u < 2 ^ 32) (hv : v < 2 ^ 32) (h : (BitVec.setWidth 32 a).ult (BitVec.setWidth 32 b) = false) : v ≤ u := by
-  simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_setWidth, ha, hb, Nat.mod_eq_of_lt hu, Nat.mod_eq_of_lt hv] at h; omega
+  simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_setWidth, ha, hb, Nat.mod_eq_of_lt hu, Nat.mod_eq_of_lt hv] at h; lia
 
 theorem bit_diff {w : BitVec 64} {p : Prop} (h : (w == 0#64) = false) : (w = 0#64 ∧ p) ↔ false = true :=
   ⟨fun ⟨e, _⟩ => by rw [e] at h; exact absurd h (by decide), fun h => absurd h (by decide)⟩
@@ -90,10 +90,10 @@ theorem r_k (o : G) (q i : Nat) : (cuts x R ra t).Region (flatC.Outcome 0 x R ra
   rw [← hsp] at hW
   obtain ⟨a1, a2⟩ := arr_at (sp := s.regs.rsp.toBitVec) (q := 264) hpre.rsi hi8 (by decide)
   obtain ⟨b1, b2⟩ := arr_at (sp := s.regs.rsp.toBitVec) (q := 328) hpre.rsi hi8 (by decide)
-  have r1 : RdOK (s.regs.rsp.toBitVec + s.regs.rsi.toBitVec * 8#64 + 264#64) 8 := RdOK.of_wr (hW.within (by rw [a2]; omega))
-  have r2 : RdOK (s.regs.rsp.toBitVec + s.regs.rsi.toBitVec * 8#64 + 328#64) 8 := RdOK.of_wr (hW.within (by rw [b2]; omega))
-  have hA8 : i < o.A.length := by omega
-  have hB8 : i < o.B.length := by omega
+  have r1 : RdOK (s.regs.rsp.toBitVec + s.regs.rsi.toBitVec * 8#64 + 264#64) 8 := RdOK.of_wr (hW.within (by rw [a2]; lia))
+  have r2 : RdOK (s.regs.rsp.toBitVec + s.regs.rsi.toBitVec * 8#64 + 328#64) 8 := RdOK.of_wr (hW.within (by rw [b2]; lia))
+  have hA8 : i < o.A.length := by lia
+  have hB8 : i < o.B.length := by lia
   simp only [Mem]
   rw [← hsp]
   rw [cell64 (a := s.regs.rsp.toBitVec + 264#64) hA8 a1, cell64 (a := s.regs.rsp.toBitVec + 328#64) hB8 b1]
@@ -122,7 +122,7 @@ theorem r_k (o : G) (q i : Nat) : (cuts x R ra t).Region (flatC.Outcome 0 x R ra
     · simp only [Mem]
       rw [← hsp, cell64 (a := s.regs.rsp.toBitVec + 264#64) hA8 a1, cell64 (a := s.regs.rsp.toBitVec + 328#64) hB8 b1]
       xsep hm
-    · show 100 + i' < 100 + (i' + 1); omega
+    · show 100 + i' < 100 + (i' + 1); lia
   · rename_i h0 _ h1 _ h2
     obtain ⟨a1, b1⟩ := KK ()
     obtain rfl := step_none hpre.rsi (Nat.le_trans (Nat.le_of_lt hi8) (by decide)) h0

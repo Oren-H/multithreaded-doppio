@@ -49,8 +49,8 @@ theorem stk_call_r4 {dc : Nat} {r tr : BitVec 64} (hsp : tr = r + 72#64) (hstk :
     (hdc : dc + 88 < 2 ^ 64) : StackAt dc (r - 8) := by
   subst hsp
   have e : r - 8 - BitVec.ofNat 64 dc = r + 72#64 - BitVec.ofNat 64 (dc + 80) := by
-    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; bv_omega
-  refine ⟨hstk.1.within ?_, hstk.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> omega
+    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  refine ⟨hstk.1.within ?_, hstk.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> lia
 
 omit [XHost] in
 theorem any_absorb_r4 {A R : SepProp} {m : Mem 64} (hm : m ⊨ anyHeap ∗ (A ∗ R)) : m ⊨ anyHeap ∗ R := by
@@ -68,9 +68,9 @@ theorem lineInv_drop_r4 {L : List (BitVec 8)} {i : Nat} (h : LineAt L) (hno : 0x
       exact ⟨eL, by rw [List.getElem?_take, if_pos h, heL]⟩
     · exact h
   refine ⟨⟨eL - i, ?_, ?_⟩, ?_⟩
-  · rw [List.getElem?_drop, show i + (eL - i) = eL by omega, heL]
-  · rw [List.length_drop]; omega
-  · rw [List.length_drop]; omega
+  · rw [List.getElem?_drop, show i + (eL - i) = eL by lia, heL]
+  · rw [List.length_drop]; lia
+  · rw [List.length_drop]; lia
 
 omit [XHost] in
 /-- No LF before `i`: `i` is at most the LF's index, so below the length. -/
@@ -81,7 +81,7 @@ theorem lt_of_nolf_r4 {L : List (BitVec 8)} {i : Nat} (h : LineAt L) (hno : 0x0A
   · exfalso; apply hno
     rw [List.mem_iff_getElem?]
     exact ⟨eL, by rw [List.getElem?_take, if_pos h, heL]⟩
-  · omega
+  · lia
 
 /-! ## The object's start -/
 
@@ -136,7 +136,7 @@ theorem and_two_pow_r4 (n i : Nat) : n &&& 2 ^ i = if n.testBit i then 2 ^ i els
 omit [XHost] in
 theorem seen_and_r4 {seen j : Nat} (hs : seen < 2 ^ 32) (hj : j < 32) :
     (BitVec.ofNat 32 seen &&& BitVec.ofNat 32 (2 ^ j) = 0#32) ↔ seen.testBit j = false := by
-  have h2 : 2 ^ j < 2 ^ 32 := Nat.pow_lt_pow_right (by omega) hj
+  have h2 : 2 ^ j < 2 ^ 32 := Nat.pow_lt_pow_right (by lia) hj
   constructor
   · intro h
     have := congrArg BitVec.toNat h
@@ -144,7 +144,7 @@ theorem seen_and_r4 {seen j : Nat} (hs : seen < 2 ^ 32) (hj : j < 32) :
       and_two_pow_r4] at this
     simp only [BitVec.toNat_ofNat, Nat.zero_mod] at this
     by_cases hb : seen.testBit j = true
-    · rw [if_pos hb] at this; have := Nat.two_pow_pos j; omega
+    · rw [if_pos hb] at this; have := Nat.two_pow_pos j; lia
     · simpa using hb
   · intro h
     apply BitVec.eq_of_toNat_eq
@@ -155,7 +155,7 @@ theorem seen_and_r4 {seen j : Nat} (hs : seen < 2 ^ 32) (hj : j < 32) :
 omit [XHost] in
 theorem seen_or_r4 {seen j : Nat} (hs : seen < 2 ^ 32) (hj : j < 32) :
     BitVec.setWidth 64 (BitVec.ofNat 32 seen ||| BitVec.ofNat 32 (2 ^ j)) = BitVec.ofNat 64 (seen ||| 2 ^ j) := by
-  have h2 : 2 ^ j < 2 ^ 32 := Nat.pow_lt_pow_right (by omega) hj
+  have h2 : 2 ^ j < 2 ^ 32 := Nat.pow_lt_pow_right (by lia) hj
   have h3 : seen ||| 2 ^ j < 2 ^ 32 := Nat.or_lt_two_pow hs h2
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_setWidth, BitVec.toNat_or, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat,
@@ -165,7 +165,7 @@ theorem seen_or_r4 {seen j : Nat} (hs : seen < 2 ^ 32) (hj : j < 32) :
 omit [XHost] in
 theorem kdesc_le_r4 (k : Nat) : kdesc k ≤ 1520 := by
   unfold kdesc
-  repeat (first | omega | split)
+  repeat (first | lia | split)
 
 /-- The frame's 72 bytes at the cut's `rsp` are writable. -/
 theorem frame_wr_r4 {dc : Nat} {r tr : BitVec 64} (hsp : tr = r + 72#64) (hstk : StackAt (dc + 80) tr)
@@ -173,8 +173,8 @@ theorem frame_wr_r4 {dc : Nat} {r tr : BitVec 64} (hsp : tr = r + 72#64) (hstk :
   subst hsp
   refine hstk.2.within ?_
   have e : r - (r + 72#64 - BitVec.ofNat 64 (dc + 80)) = BitVec.ofNat 64 (dc + 8) := by
-    rw [BitVec.ofNat_add, BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; bv_omega
-  rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; omega
+    rw [BitVec.ofNat_add, BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]; lia
 
 theorem wpS_drow_r4 {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}
     {P F : SepProp} {k j : Nat} (h : P ⊢ PgTables.TabImg ∗ F) (ha : PgTables.TabAcc) (hk : IsObjKind k)
@@ -195,10 +195,10 @@ theorem wpS_drow_r4 {p : Program} {Q : MachineData → Prop} {E : Int64 → Mach
   obtain ⟨-, h1, -, h8, h208⟩ := desc_hdr_pk hk
   have ht := (tab_rdok_pk ha).2
   simp only [BitVec.add_assoc, BitVec.ofNat_add_ofNat] at c
-  rw [show kdesc k + 16 + 32 * j + 16 = kdesc k + 32 * j + 32 by omega,
-    show kdesc k + 16 + 32 * j + 20 = kdesc k + 32 * j + 36 by omega,
-    show kdesc k + 16 + 32 * j + 24 = kdesc k + 32 * j + 40 by omega] at c
-  exact c r1 r2 r3 (ht _ (by omega)) (ht _ (by omega)) (ht _ (by omega))
+  rw [show kdesc k + 16 + 32 * j + 16 = kdesc k + 32 * j + 32 by lia,
+    show kdesc k + 16 + 32 * j + 20 = kdesc k + 32 * j + 36 by lia,
+    show kdesc k + 16 + 32 * j + 24 = kdesc k + 32 * j + 40 by lia] at c
+  exact c r1 r2 r3 (ht _ (by lia)) (ht _ (by lia)) (ht _ (by lia))
 
 omit [XHost] in
 theorem give_mem_r4 {m : DataMem} {A B : SepProp} (hm : m ⊨ A ∗ B) : m ⊨ anyHeap ∗ B :=
@@ -213,7 +213,7 @@ omit [XHost] in
 theorem lend_drop_split_r4 (a : BitVec 64) (L : List (BitVec 8)) {i n : Nat} (h : i + n ≤ L.length) :
     ((a + BitVec.ofNat 64 i) ↦ᵣ L.drop i) =
       ((a + BitVec.ofNat 64 i) ↦ᵣ (L.drop i).take n) ∗ ((a + BitVec.ofNat 64 (i + n)) ↦ᵣ L.drop (i + n)) := by
-  rw [lend_split_r4 (a + BitVec.ofNat 64 i) (L.drop i) (j := n) (by rw [List.length_drop]; omega),
+  rw [lend_split_r4 (a + BitVec.ofNat 64 i) (L.drop i) (j := n) (by rw [List.length_drop]; lia),
     BitVec.add_assoc, BitVec.ofNat_add_ofNat, List.drop_drop]
 
 /-- A load from a read-only lend. -/
@@ -235,7 +235,7 @@ theorem sw_off_r4 (k j : Nat) : BitVec.setWidth 64 (BitVec.ofNat 32 (drowOff k j
   have h : drowOff k j < 2 ^ 32 := by unfold drowOff; exact Nat.mod_lt _ (by decide)
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! ## The list of value kind 7 -/
 
@@ -263,7 +263,7 @@ theorem put_length_r4 (LW : List (BitVec 64)) (top : Nat) (xs : List Nat) (h : t
     (NatList.put LW top xs).length = LW.length := by
   show (LW.take top ++ xs.map (BitVec.ofNat 64) ++ LW.drop (top + xs.length)).length = _
   simp only [List.length_append, List.length_take, List.length_map, List.length_drop]
-  omega
+  lia
 
 omit [XHost] in
 theorem arr_step_r4 {L : List (BitVec 8)} {a n : Nat} {v : Json} (ha : a ≤ L.length)
@@ -277,19 +277,19 @@ theorem arr_step_r4 {L : List (BitVec 8)} {a n : Nat} {v : Json} (ha : a ≤ L.l
     · subst h0; simp at hlt
     · exact h0
   simp only [List.length_drop] at hn
-  refine ⟨hpos, by omega, nolf_add_pj hnl hlf, ?_⟩
-  rw [hpv, line_drop_eq_pj (by simp; omega) hlf, List.drop_drop]
+  refine ⟨hpos, by lia, nolf_add_pj hnl hlf, ?_⟩
+  rw [hpv, line_drop_eq_pj (by simp; lia) hlf, List.drop_drop]
 
 theorem stk_slot_r4 {dc : Nat} {r tr : BitVec 64} (hsp : tr = r + 72#64) (hstk : StackAt (dc + 80) tr)
     (hdc : dc + 88 < 2 ^ 64) : WrOK r 16 := by
   subst hsp
   have e : r = r + 72#64 - BitVec.ofNat 64 (dc + 80) + BitVec.ofNat 64 (dc + 8) := by
-    rw [BitVec.ofNat_add, BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; bv_omega
-  rw [e]; exact hstk.2.sub (dc + 8) 16 (by omega)
+    rw [BitVec.ofNat_add, BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [e]; exact hstk.2.sub (dc + 8) 16 (by lia)
 
 theorem rd_drop_r4 {p : BitVec 64} {L : List (BitVec 8)} {i : Nat} (h : RdOK p L.length) (hi : i ≤ L.length) :
     RdOK (p + BitVec.ofNat 64 i) (L.drop i).length := by
-  rw [List.length_drop]; exact h.sub i (L.length - i) (by omega)
+  rw [List.length_drop]; exact h.sub i (L.length - i) (by lia)
 
 def vimg_r4 (wi : LImg) (f : BitVec 64) (W' : List (BitVec 64)) : LImg :=
   { wi with c := { wi.c with fuel := f, LA := { wi.c.LA with W := W' } } }

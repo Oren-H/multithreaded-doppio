@@ -25,14 +25,14 @@ open_if_ns ConLecheX86.Prove
 /-- A header byte equal to `c` is the tag `c`. -/
 theorem tag_of_eq {m : Nat} {v : NodeE} {w : BitVec m} {c : Nat} (ht : (BitVec.setWidth 8 w).toNat = tagOf (.e v))
     (hc : BitVec.setWidth 8 w = BitVec.ofNat 8 c) (hc8 : c < 256) : tagOf (.e v) = c := by
-  rw [← ht, hc, BitVec.toNat_ofNat]; omega
+  rw [← ht, hc, BitVec.toNat_ofNat]; lia
 
 /-- A header byte other than `c` is not the tag `c`. -/
 theorem tag_of_ne {m : Nat} {v : NodeE} {w : BitVec m} {c : Nat} (ht : (BitVec.setWidth 8 w).toNat = tagOf (.e v))
     (hc : (BitVec.setWidth 8 w == BitVec.ofNat 8 c) = false) (hc8 : c < 256) : tagOf (.e v) ≠ c := by
   intro he
   have e : BitVec.setWidth 8 w = BitVec.ofNat 8 c :=
-    BitVec.eq_of_toNat_eq (by rw [ht, he, BitVec.toNat_ofNat]; omega)
+    BitVec.eq_of_toNat_eq (by rw [ht, he, BitVec.toNat_ofNat]; lia)
   rw [e] at hc
   exact absurd hc (by simp)
 
@@ -55,12 +55,12 @@ theorem fuel_sub2 {φ : Nat} (h2 : 2 ≤ φ) (h : φ < 2 ^ 64) :
     BitVec.ofNat 64 (φ - 2) = BitVec.ofNat 64 φ - 2#64 := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The fuel word is at least 2 when counting it down by two borrows nothing. -/
 theorem fuel_ge2 {φ : Nat} (h : (BitVec.ofNat 64 φ).ult 2#64 = false) (h2 : φ < 2 ^ 64) : 2 ≤ φ := by
   simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at h
-  omega
+  lia
 
 /-- A level-list node's count word (units `us + 2`, `us + 3`) and place. -/
 theorem ls_word {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {us : Handle} {L : List Handle}
@@ -76,8 +76,8 @@ theorem ls_word {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {us : 
   rw [hev] at hF h1
   have hu : 4 ≤ (Node.ls L).units := by
     simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ite_false]
-    omega
-  refine ⟨hF.1, ?_, ?_⟩ <;> simp only [Handle] at h1 ⊢ <;> omega
+    lia
+  refine ⟨hF.1, ?_, ?_⟩ <;> simp only [Handle] at h1 ⊢ <;> lia
 
 theorem node_lt {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {c : Handle} {nd : Node}
     (hn : st.node? c = some nd) : c + 2 ≤ img.us.length ∧ c < 2 ^ 32 := by
@@ -86,12 +86,12 @@ theorem node_lt {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {c : H
   have h2 : 3 ≤ ent.node.units := by
     unfold Node.units
     split
-    · omega
-    · have := two_le_words ent.node; omega
+    · lia
+    · have := two_le_words ent.node; lia
   have h3 := hok.wf2.top_le
   have h4 := hok.wf2.cap_le
   have h5 := hok.arena.len
-  constructor <;> simp only [Handle] at h1 ⊢ <;> omega
+  constructor <;> simp only [Handle] at h1 ⊢ <;> lia
 
 /-- A kind byte other than 6 (a `cmpb $6` not followed by its `je`), as a fact of its own. -/
 theorem kind6_ne {w : BitVec 64} (h : (BitVec.setWidth 8 w == 6#8) = false) : (BitVec.setWidth 8 w == 6#8) = false :=
@@ -146,7 +146,7 @@ theorem walk_tail_to [XHost] {L X : String} {bH : Program} {kL e : Nat}
   refine wpS_conseq (fun m hm => SepProp.Satisfies.mono hmem hm) ?_
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hlive
   obtain ⟨htag, -, -, h2, h32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hok hv
-  have hdx' : s.regs.rdx.toBitVec.toNat < x.img.us.length := by omega
+  have hdx' : s.regs.rdx.toBitVec.toNat < x.img.us.length := by lia
   unfold ConLecheX86.Hand.Prove.F5.HeadWalk.testBlk
   xstep
   ·

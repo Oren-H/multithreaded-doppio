@@ -30,7 +30,7 @@ structure FrAt (st : Store) (A : Area) (o : Nat) (S : Handle) (i : Nat) (x : Han
 theorem frAt_of {fe : EnvV} {st : Store} {A : Area} {b o : Nat} (h : FrR fe st A b o) (ho : 1 < o) (hA : A.Wf) :
     ∃ S i x af sbf, FrAt st A o S i x af sbf := by
   cases h with
-  | none h => omega
+  | none h => lia
   | frame h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 => exact ⟨_, _, _, _, _, h1, h2, hA, h4, h5, h6, h8, h9, h11, h12⟩
 
 theorem FrAt.ext {st st' : Store} {A : Area} {o : Nat} {S x : Handle} {i af sbf : Nat} (h : FrAt st A o S i x af sbf) (hx : st.Ext st') :
@@ -91,7 +91,7 @@ theorem fr_none_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Ma
   case h15 => exact h15
   case hregs =>
     have hr : (BitVec.setWidth 64 (BitVec.setWidth 32 q.regs.rbx.toBitVec)).toNat = g'.s.t := by
-      rw [hbx]; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+      rw [hbx]; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
     exact ⟨⟨hr, hr, hv, hv⟩, hkv.nv⟩
   case hrep => exact hw.rep
   case hn => exact hφt
@@ -139,21 +139,21 @@ theorem fr_res_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Mac
     apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, rec_word_fr]; rfl
   have hw2 : b + BitVec.setWidth 64 ((g'.s.A.rc.drop ((g'.s.mode - Area.recLo) / 4)).getD 2 0#32) = slotAt b (g'.s.A.fA g'.s.mode) := by
     rw [slotAt]; congr 1
-    apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, rec_word_fr, Area.fA, hfr.a]; simp only [Area.off, Area.ix]; congr 1; omega
+    apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, rec_word_fr, Area.fA, hfr.a]; simp only [Area.off, Area.ix]; congr 1; lia
   have hw3 : b + BitVec.setWidth 64 ((g'.s.A.rc.drop ((g'.s.mode - Area.recLo) / 4)).getD 3 0#32) = slotAt b (g'.s.A.fSB g'.s.mode) := by
     rw [slotAt]; congr 1
-    apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, rec_word_fr, Area.fSB, hfr.sb]; simp only [Area.off, Area.ix]; congr 1; omega
+    apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, rec_word_fr, Area.fSB, hfr.sb]; simp only [Area.off, Area.ix]; congr 1; lia
   have hhw' : ∀ (l' : Lab) (v : Handle), l' ≠ .ldisp → HwOK (runP K C n y) b l' (unframe g'.s v) (unHW b g'.w g'.s.A g'.s.mode) := fun l' v hl =>
-    { d := hhw.d, want := hhw.want, sn := hhw.sn, i := hhw.i, mode := rfl, rk := ⟨fun e => absurd e hfr.ne, fun _ => hhw.rk.2 (by omega)⟩, sb := fun _ => rfl, nx := fun _ => hmo
+    { d := hhw.d, want := hhw.want, sn := hhw.sn, i := hhw.i, mode := rfl, rk := ⟨fun e => absurd e hfr.ne, fun _ => hhw.rk.2 (by lia)⟩, sb := fun _ => rfl, nx := fun _ => hmo
       c := fun _ => (hhw.c (by simp)).elim .inl (fun e => absurd e.1 (by simp [Lab.looseC])), u := fun _ => (hhw.u (by simp)).elim .inl (fun e => absurd e.1 (by simp))
       l := fun e => absurd e hl }
   obtain rfl := hw.rbp
   have hWR : WrOK (q.regs.rbp.toBitVec + g'.w.mode) (4 * (g'.s.A.rc.drop ((g'.s.mode - Area.recLo) / 4)).length) := by
-    rw [hmo]; exact hAc.sub g'.s.mode _ (by rw [hdl]; omega)
-  have hd0 : 0 < (g'.s.A.rc.drop ((g'.s.mode - Area.recLo) / 4)).length := by rw [hdl]; omega
-  have hd1 : 1 < (g'.s.A.rc.drop ((g'.s.mode - Area.recLo) / 4)).length := by rw [hdl]; omega
-  have hd2 : 2 < (g'.s.A.rc.drop ((g'.s.mode - Area.recLo) / 4)).length := by rw [hdl]; omega
-  have hd3 : 3 < (g'.s.A.rc.drop ((g'.s.mode - Area.recLo) / 4)).length := by rw [hdl]; omega
+    rw [hmo]; exact hAc.sub g'.s.mode _ (by rw [hdl]; lia)
+  have hd0 : 0 < (g'.s.A.rc.drop ((g'.s.mode - Area.recLo) / 4)).length := by rw [hdl]; lia
+  have hd1 : 1 < (g'.s.A.rc.drop ((g'.s.mode - Area.recLo) / 4)).length := by rw [hdl]; lia
+  have hd2 : 2 < (g'.s.A.rc.drop ((g'.s.mode - Area.recLo) / 4)).length := by rw [hdl]; lia
+  have hd3 : 3 < (g'.s.A.rc.drop ((g'.s.mode - Area.recLo) / 4)).length := by rw [hdl]; lia
   simp only [Mem, HwC, AreaC] at hm0
   rw [rc_split _ hfr.wf hfr.made, ← hmo] at hm0
   generalize hD : g'.s.A.rc.drop ((g'.s.mode - Area.recLo) / 4) = D at hm0 hWR hd0 hd1 hd2 hd3 hw0 hw1 hw2 hw3

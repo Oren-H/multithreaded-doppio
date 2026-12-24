@@ -12,7 +12,7 @@ theorem col_lo' (bj ai k w : BitVec 64) :
     k + (bj * ai + w) = BitVec.ofNat 64 (bj.toNat * ai.toNat + k.toNat + w.toNat) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The carry word of a column: the high word of the product and the two carries. -/
 theorem col_hi' (bj ai k w : BitVec 64) :
@@ -22,7 +22,7 @@ theorem col_hi' (bj ai k w : BitVec 64) :
     BitVec.ofNat 64 ((bj.toNat * ai.toNat + k.toNat + w.toNat) / 2 ^ 64) := by
   rw [X86WP.mul_hi_eq]
   have hx := bj.isLt; have hy := ai.isLt; have hk := k.isLt; have hw := w.isLt
-  have hP : bj.toNat * ai.toNat ≤ (2 ^ 64 - 1) * (2 ^ 64 - 1) := Nat.mul_le_mul (by omega) (by omega)
+  have hP : bj.toNat * ai.toNat ≤ (2 ^ 64 - 1) * (2 ^ 64 - 1) := Nat.mul_le_mul (by lia) (by lia)
   have h2 : (2 ^ 64 - 1) * (2 ^ 64 - 1) = 2 ^ 128 - 2 ^ 65 + 1 := by decide
   rw [h2] at hP
   have hm : (bj * ai).toNat = bj.toNat * ai.toNat % 2 ^ 64 := BitVec.toNat_mul bj ai
@@ -36,6 +36,6 @@ theorem col_hi' (bj ai k w : BitVec 64) :
   by_cases c2 : 18446744073709551616 ≤ k.toNat + (P % 2 ^ 64 + w.toNat) % 2 ^ 64 <;>
   simp only [c1, c2, decide_true, decide_false, Bool.toNat_true, Bool.toNat_false, BitVec.toNat_add,
     BitVec.toNat_ofNat] <;>
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.Nat.Col

@@ -77,7 +77,7 @@ theorem r_cc (hC : (certCheckA A).Meets 0 (Kraken.Labels.label! "sg_cert_check")
       · simp only [MemF, TryX, TaskCells]
         rw [← hr.rbx]
         xsep hm
-      · omega
+      · lia
     ·
       rename BitVec.setWidth 32 s1.regs.rax.toBitVec = 0#32 => h0
       rw [ans_false hrax h0] at hc2

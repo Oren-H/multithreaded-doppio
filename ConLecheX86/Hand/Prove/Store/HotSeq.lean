@@ -66,16 +66,16 @@ theorem slotSeq_zero {t : HotImg} (hlim : t.limit < t.n) (k : BitVec 64) : slotS
 /-- **One slot further**: but where a new place begins. -/
 theorem slotSeq_on (t : HotImg) (k : BitVec 64) {n : Nat} (hn : (n + 1) % 4 ≠ 0 ∨ 264 ≤ n + 1) :
     slotSeq t k (n + 1) = (slotSeq t k n + 1) % t.n := by
-  have e : placeOf4 (n + 1) = placeOf4 n := by unfold placeOf4; omega
-  have e2 : n + 1 - 4 * placeOf4 n = (n - 4 * placeOf4 n) + 1 := by unfold placeOf4; omega
+  have e : placeOf4 (n + 1) = placeOf4 n := by unfold placeOf4; lia
+  have e2 : n + 1 - 4 * placeOf4 n = (n - 4 * placeOf4 n) + 1 := by unfold placeOf4; lia
   unfold slotSeq
   rw [e, e2, HotImg.walk_succ]
 
 /-- **The next place**: after 4 slots, 65 times. -/
 theorem slotSeq_far {t : HotImg} (hlim : t.limit < t.n) (k : BitVec 64) {n : Nat} (h4 : (n + 1) % 4 = 0) (hn : n + 1 < 264) :
     slotSeq t k (n + 1) = placeAt t k (placeOf4 n + 1) := by
-  have e : placeOf4 (n + 1) = placeOf4 n + 1 := by unfold placeOf4; omega
-  have e2 : n + 1 - 4 * (placeOf4 n + 1) = 0 := by unfold placeOf4; omega
+  have e : placeOf4 (n + 1) = placeOf4 n + 1 := by unfold placeOf4; lia
+  have e2 : n + 1 - 4 * (placeOf4 n + 1) = 0 := by unfold placeOf4; lia
   unfold slotSeq
   rw [e, e2]
   show (placeAt t k (placeOf4 n + 1) + 0) % t.n = _
@@ -83,8 +83,8 @@ theorem slotSeq_far {t : HotImg} (hlim : t.limit < t.n) (k : BitVec 64) {n : Nat
 
 /-- Behind the last place the path goes round the table. -/
 theorem slotSeq_ring (t : HotImg) (k : BitVec 64) (d : Nat) : slotSeq t k (260 + d) = t.walk (placeAt t k 65) d := by
-  have e : placeOf4 (260 + d) = 65 := by unfold placeOf4; omega
-  have e2 : 260 + d - 4 * 65 = d := by omega
+  have e : placeOf4 (260 + d) = 65 := by unfold placeOf4; lia
+  have e2 : 260 + d - 4 * 65 = d := by lia
   unfold slotSeq
   rw [e, e2]
 
@@ -103,58 +103,58 @@ theorem left_succ (n : Nat) : left n - 1#32 = left (n + 1) := by
   unfold left
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem left_lo {n : Nat} (hn : n ≤ 520) : (left n).toNat = 520 - n := by
   unfold left
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem left_hi {n : Nat} (hn : 520 < n) (h32 : n < 2 ^ 32) : (left n).toNat = 2 ^ 32 + 520 - n := by
   unfold left
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem left_mod (n : Nat) : (left n).toNat % 8 = (8 - n % 8) % 8 := by
   unfold left
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- `testb $7, %cl`: zero where a place ends. -/
 theorem left_low4 (n : Nat) : BitVec.setWidth 8 (left n) &&& 7#8 = 0#8 ↔ n % 8 = 0 := by
   have h := left_mod n
   have e : (BitVec.setWidth 8 (left n) &&& 7#8).toNat = (left n).toNat % 8 := by
     rw [BitVec.toNat_and, BitVec.toNat_setWidth, show (7#8).toNat = 2 ^ 3 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod]
-    omega
+    lia
   constructor
   · intro h0
     rw [h0] at e
     have : (0#8).toNat = 0 := rfl
-    omega
+    lia
   · intro h0
     apply BitVec.eq_of_toNat_eq
     rw [e]
     show _ = 0
-    omega
+    lia
 
 /-- `cmpl $512, %ecx; ja` where a place ends: above, the places are used up. -/
 theorem left_above {n : Nat} (h16 : n % 8 = 0) (h0 : 0 < n) (h32 : n < 2 ^ 32) : 512 < (left n).toNat ↔ 528 ≤ n := by
   rcases Nat.lt_or_ge 520 n with h | h
   · rw [left_hi h h32]
-    omega
+    lia
   · rw [left_lo h]
-    omega
+    lia
 
 /-- `imulq HC, %r11` where a new place begins. -/
 theorem runKey_far (k : BitVec 64) {n : Nat} (h16 : (n + 1) % 8 = 0) (hn : n + 1 < 528) :
     HC * runKey k n = runKey k (n + 1) := by
-  have e : placeOf (n + 1) = placeOf n + 1 := by unfold placeOf; omega
+  have e : placeOf (n + 1) = placeOf n + 1 := by unfold placeOf; lia
   unfold runKey
   rw [e]
   rfl
 
 theorem runKey_on (k : BitVec 64) {n : Nat} (hn : (n + 1) % 8 ≠ 0 ∨ 528 ≤ n + 1) : runKey k (n + 1) = runKey k n := by
-  have e : placeOf (n + 1) = placeOf n := by unfold placeOf; omega
+  have e : placeOf (n + 1) = placeOf n := by unfold placeOf; lia
   unfold runKey
   rw [e]
 
@@ -173,63 +173,63 @@ theorem left4_succ (n : Nat) : left4 n - 1#32 = left4 (n + 1) := by
   unfold left4
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem left4_lo {n : Nat} (hn : n ≤ 260) : (left4 n).toNat = 260 - n := by
   unfold left4
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem left4_hi {n : Nat} (hn : 260 < n) (h32 : n < 2 ^ 32) : (left4 n).toNat = 2 ^ 32 + 260 - n := by
   unfold left4
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem left4_mod (n : Nat) : (left4 n).toNat % 4 = (4 - n % 4) % 4 := by
   unfold left4
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- `testb $3, %cl`: zero where a place ends. -/
 theorem left4_low2 (n : Nat) : BitVec.setWidth 8 (left4 n) &&& 3#8 = 0#8 ↔ n % 4 = 0 := by
   have h := left4_mod n
   have e : (BitVec.setWidth 8 (left4 n) &&& 3#8).toNat = (left4 n).toNat % 4 := by
     rw [BitVec.toNat_and, BitVec.toNat_setWidth, show (3#8).toNat = 2 ^ 2 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod]
-    omega
+    lia
   constructor
   · intro h0
     rw [h0] at e
     have : (0#8).toNat = 0 := rfl
-    omega
+    lia
   · intro h0
     apply BitVec.eq_of_toNat_eq
     rw [e]
     show _ = 0
-    omega
+    lia
 
 /-- `cmpl $256, %ecx; ja` where a place ends: above, the places are used up. -/
 theorem left4_above {n : Nat} (h4 : n % 4 = 0) (h0 : 0 < n) (h32 : n < 2 ^ 32) : 256 < (left4 n).toNat ↔ 264 ≤ n := by
   rcases Nat.lt_or_ge 260 n with h | h
   · rw [left4_hi h h32]
-    omega
+    lia
   · rw [left4_lo h]
-    omega
+    lia
 
 /-- `cmpl $248, %ecx; jb` where a new place begins: below, the place is none of the near ones. -/
 theorem left4_near {n : Nat} (hn : n < 264) (h4 : n % 4 = 0) : (left4 n).toNat < 248 ↔ 12 < n := by
-  rw [left4_lo (by omega)]
-  omega
+  rw [left4_lo (by lia)]
+  lia
 
 /-- `imulq HC, %r11` where a new place begins. -/
 theorem runKey4_far (k : BitVec 64) {n : Nat} (h4 : (n + 1) % 4 = 0) (hn : n + 1 < 264) :
     HC * runKey4 k n = runKey4 k (n + 1) := by
-  have e : placeOf4 (n + 1) = placeOf4 n + 1 := by unfold placeOf4; omega
+  have e : placeOf4 (n + 1) = placeOf4 n + 1 := by unfold placeOf4; lia
   unfold runKey4
   rw [e]
   rfl
 
 theorem runKey4_on (k : BitVec 64) {n : Nat} (hn : (n + 1) % 4 ≠ 0 ∨ 264 ≤ n + 1) : runKey4 k (n + 1) = runKey4 k n := by
-  have e : placeOf4 (n + 1) = placeOf4 n := by unfold placeOf4; omega
+  have e : placeOf4 (n + 1) = placeOf4 n := by unfold placeOf4; lia
   unfold runKey4
   rw [e]
 
@@ -243,7 +243,7 @@ theorem mul_hi_toNat (w : BitVec 64) {l : Nat} (hl : l < 2 ^ 64) :
     exact Nat.mul_lt_mul_of_lt_of_le hw (Nat.le_of_lt hl) (Nat.two_pow_pos _)
   simp only [BitVec.toNat_ofNat]
   rw [Nat.mod_eq_of_lt hl]
-  omega
+  lia
 
 /-! ## The table's law -/
 
@@ -277,7 +277,7 @@ theorem HotOKs.n_le (ht : HotOKs keyOf Ex st t) : t.n ≤ 2 ^ 31 := Nat.pow_le_p
 theorem HotOKs.seqLen_lt (ht : HotOKs keyOf Ex st t) : seqLen4 t < 2 ^ 32 := by
   have := ht.n_le
   unfold seqLen4
-  omega
+  lia
 
 /-- The law of the slots from one home on, without its last field, and the bound: what an empty table of the layout and a
 table that the flush has cleared are given by. -/
@@ -299,7 +299,7 @@ theorem HotOKs.exists_zero (ht : HotOKs keyOf Ex st t) : ∃ i, i < t.n ∧ t.sl
   have h1 := ht.occ
   have h2 := ht.limit
   have h3 := ht.limit_lt
-  omega
+  lia
 
 /-- **The end of the loop**: every path meets an empty slot within `seqLen4 t` steps. -/
 theorem HotOKs.exists_empty (ht : HotOKs keyOf Ex st t) (k : BitVec 64) : ∃ de, de < seqLen4 t ∧ t.slot (slotSeq t k de) = 0 := by
@@ -309,7 +309,7 @@ theorem HotOKs.exists_empty (ht : HotOKs keyOf Ex st t) (k : BitVec 64) : ∃ de
   refine ⟨260 + (i + t.n - x % t.n) % t.n, ?_, ?_⟩
   · have := Nat.mod_lt (i + t.n - x % t.n) hn
     unfold seqLen4
-    omega
+    lia
   rw [slotSeq_ring]
   show t.slot ((x + (i + t.n - x % t.n) % t.n) % t.n) = 0
   rw [Nat.add_mod_mod]
@@ -317,7 +317,7 @@ theorem HotOKs.exists_empty (ht : HotOKs keyOf Ex st t) (k : BitVec 64) : ∃ de
     rw [Nat.mul_add, Nat.mul_one]
     have := Nat.div_add_mod x t.n
     have := Nat.mod_lt x hn
-    omega
+    lia
   rw [e, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hi]
   exact hk
 
@@ -326,7 +326,7 @@ theorem HotOKs.next_lt (ht : HotOKs keyOf Ex st t) {k : BitVec 64} {d : Nat} (hb
     d + 1 < seqLen4 t := by
   refine Nat.lt_of_not_le fun hc => ?_
   obtain ⟨de, hde, hz⟩ := ht.exists_empty k
-  exact hb de (by omega) hz
+  exact hb de (by lia) hz
 
 /-- **Room for all others**: the live nodes of the kind that are not in their second place are no more than the limit. -/
 theorem HotOKs.others_le (hwf : st.WF) (ht : HotOKs keyOf Ex st t) {hs : List Handle} (hnd : hs.Nodup)
@@ -339,7 +339,7 @@ theorem HotOKs.others_le (hwf : st.WF) (ht : HotOKs keyOf Ex st t) {hs : List Ha
     have h1 : h ≠ 0 := by
       have hb := handle_bounds hwf hv
       simp only [Handle] at hb ⊢
-      omega
+      lia
     refine List.mem_map.mpr ⟨slotSeq t k d,
       List.mem_filter.mpr ⟨List.mem_range.mpr (Nat.mod_lt _ hn), ?_⟩, hsl⟩
     show (t.slot (slotSeq t k d) != 0) = true
@@ -365,7 +365,7 @@ theorem HotOKs.put (hwf : st.WF) (ht : HotOKs keyOf Ex st t) {v : Node} {k : Bit
   have hkeep : ∀ m, t.slot m ≠ 0 → (t.put j st.top).slot m ≠ 0 := by
     intro m hm
     by_cases hmj : m = j
-    · subst hmj; rw [hself]; omega
+    · subst hmj; rw [hself]; lia
     · rw [t.put_slot_ne hmj]; exact hm
   refine ⟨ht.lg_pos, ht.lg_le31, ?_, ?_, ?_, ht.limit_lt, ?_, ?_, ht.near_le⟩
   · show (t.slots.set j _).length = t.n
@@ -374,12 +374,12 @@ theorem HotOKs.put (hwf : st.WF) (ht : HotOKs keyOf Ex st t) {v : Node} {k : Bit
     refine Nat.le_trans (Nat.le_of_eq ?_) (Nat.add_le_add_right ht.occ 1)
     apply filter_range_update (j := j)
     · simp [hz]
-    · simp only [hself, bne_iff_ne, ne_eq]; omega
+    · simp only [hself, bne_iff_ne, ne_eq]; lia
     · intro i hij
       rw [t.put_slot_ne hij]
     · exact hj
   · show t.count + 1 ≤ t.limit
-    omega
+    lia
   · intro i hi hs
     by_cases hij : i = j
     · subst hij
@@ -419,7 +419,7 @@ theorem HotOKs.put (hwf : st.WF) (ht : HotOKs keyOf Ex st t) {v : Node} {k : Bit
         have hne : slotSeq t k' d ≠ j := by
           intro e
           rw [e, hz] at hsl
-          omega
+          lia
         refine ⟨d, ?_, ?_⟩
         · rw [slotSeq_put, t.put_slot_ne hne]; exact hsl
         · intro e he
@@ -500,7 +500,7 @@ theorem HotOKs.first_step (ht : HotOKs keyOf Ex st t) (k : BitVec 64) :
     (BitVec.ofInt 64 ((BitVec.unsigned (21474836484#64 * k) * (BitVec.ofNat 64 t.limit).unsigned) >>> 64)).toNat = slotSeq t k 0 := by
   have h1 := ht.limit_lt
   have h2 := ht.n_le
-  rw [mul_hi_toNat _ (by omega), slotSeq_zero ht.limit_lt]
+  rw [mul_hi_toNat _ (by lia), slotSeq_zero ht.limit_lt]
   rfl
 
 /-- **One slot further**, by number: `addq $1; andq S_TAPP_MASKI`. -/
@@ -512,8 +512,8 @@ theorem HotOKs.on_step (ht : HotOKs keyOf Ex st t) {k : BitVec 64} {n : Nat} {r 
   generalize slotSeq t k n = i at hr hi ⊢
   have hn2 : t.n = 2 ^ t.lg := rfl
   rw [BitVec.toNat_and, BitVec.toNat_add, hr, BitVec.toNat_ofNat, BitVec.toNat_ofNat,
-    Nat.mod_eq_of_lt (by omega : t.n - 1 < 2 ^ 64), Nat.mod_eq_of_lt (by decide : 1 < 2 ^ 64),
-    Nat.mod_eq_of_lt (by omega : i + 1 < 2 ^ 64), hn2, Nat.and_two_pow_sub_one_eq_mod]
+    Nat.mod_eq_of_lt (by lia : t.n - 1 < 2 ^ 64), Nat.mod_eq_of_lt (by decide : 1 < 2 ^ 64),
+    Nat.mod_eq_of_lt (by lia : i + 1 < 2 ^ 64), hn2, Nat.and_two_pow_sub_one_eq_mod]
 
 /-- **One slot further**, by bytes: `addq $4; andq S_TAPP_MASK`. -/
 theorem HotOKs.on_step4 (ht : HotOKs keyOf Ex st t) {k : BitVec 64} {n : Nat} {r : BitVec 64} (hr : r.toNat = 4 * slotSeq t k n)
@@ -527,9 +527,9 @@ theorem HotOKs.far_step (ht : HotOKs keyOf Ex st t) {k : BitVec 64} {n : Nat} {r
     (BitVec.ofInt 64 ((BitVec.unsigned r * (BitVec.ofNat 64 t.limit).unsigned) >>> 64)).toNat = slotSeq t k (n + 1) := by
   have h1 := ht.limit_lt
   have h2 := ht.n_le
-  have e : placeOf4 (n + 1) = placeOf4 n + 1 := by unfold placeOf4; omega
-  have e3 : ¬ placeOf4 n + 1 ≤ 3 := by unfold placeOf4; omega
-  rw [mul_hi_toNat _ (by omega), slotSeq_far ht.limit_lt k h4 hn, hr]
+  have e : placeOf4 (n + 1) = placeOf4 n + 1 := by unfold placeOf4; lia
+  have e3 : ¬ placeOf4 n + 1 ≤ 3 := by unfold placeOf4; lia
+  rw [mul_hi_toNat _ (by lia), slotSeq_far ht.limit_lt k h4 hn, hr]
   unfold placeAt range placeKey runKey4
   rw [e, if_neg (Nat.succ_ne_zero _), if_neg (Nat.succ_ne_zero _), if_neg e3]
 
@@ -540,9 +540,9 @@ theorem HotOKs.near_step (ht : HotOKs keyOf Ex st t) {k : BitVec 64} {n : Nat} {
   have h1 := ht.limit_lt
   have h2 := ht.n_le
   have h3 := ht.near_le
-  have e : placeOf4 (n + 1) = placeOf4 n + 1 := by unfold placeOf4; omega
-  have e3 : placeOf4 n + 1 ≤ 3 := by unfold placeOf4; omega
-  rw [mul_hi_toNat _ (by omega), slotSeq_far ht.limit_lt k h4 (by omega), hr]
+  have e : placeOf4 (n + 1) = placeOf4 n + 1 := by unfold placeOf4; lia
+  have e3 : placeOf4 n + 1 ≤ 3 := by unfold placeOf4; lia
+  rw [mul_hi_toNat _ (by lia), slotSeq_far ht.limit_lt k h4 (by lia), hr]
   unfold placeAt range placeKey runKey4
   rw [e, if_neg (Nat.succ_ne_zero _), if_neg (Nat.succ_ne_zero _), if_pos e3, Nat.min_eq_left h3]
 
@@ -553,6 +553,6 @@ theorem HotOKs.bytes_step (ht : HotOKs keyOf Ex st t) {k : BitVec 64} {n : Nat} 
   have hp := ht.n_le
   rw [BitVec.toNat_mul, hr]
   simp only [BitVec.toNat_ofNat]
-  omega
+  lia
 
 end ConLecheX86.Hand.Prove.Store.HotSeq

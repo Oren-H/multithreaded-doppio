@@ -75,7 +75,7 @@ theorem lAfter_lm {x : Args} {img' : StoreImg2} (he : x.e = false) (hn : nres im
     (hz : x.fx.ovl ≠ 0#64) : lAfter x img' = x.l.put 7 x.h (BitVec.ofNat 64 x.v) := by
   simp only [lAfter, he, Bool.false_eq_true, ↓reduceIte, hn, ne_eq, hz, not_false_eq_true, and_self]
 
-theorem sub56_16 (r : BitVec 64) : r - 56#64 - 16#64 = r - 72#64 := by bv_omega
+theorem sub56_16 (r : BitVec 64) : r - 56#64 - 16#64 = r - 72#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 variable [XHost]
 
@@ -223,8 +223,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hf : freshC.Meets 16 (Kraken.L
   have hal8 : s.regs.rsp.toBitVec.toNat % 16 = 8 := hal
   have harea48 : StackArea x.fx.lo (s.regs.rsp.toBitVec - 48#64) := PutRoom.area_join harea hstk hlo
   obtain ⟨hsr, hsw⟩ := hstk
-  have hh : x.h < 2 ^ 32 := by omega
-  have hj : s.regs.rdi.toBitVec.toNat < x.fx.img.us.length := by omega
+  have hh : x.h < 2 ^ 32 := by lia
+  have hj : s.regs.rdi.toBitVec.toNat < x.fx.img.us.length := by lia
   have hb5 : smallU x.fx.img.us x.h = false → s.regs.rdi.toBitVec.toNat + 5 < x.fx.img.us.length := fun hs => by
     rw [hdi]; exact bound5 hfok.1 (by rw [← hhh]; exact hfok.2.1) hs
   xrun hk stops ["kr_wcore_put__t2m"]
@@ -241,13 +241,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hf : freshC.Meets 16 (Kraken.L
       simp only [XPut.xPutC_pre, Args.xp, fCells, StoreCells2, TowerCell, sub56_16]
       rw [he] at hm
       xsep hm
-    · refine ⟨hdi, hhh, by show x.h < x.fx.img.us.length; omega, hcap, rfl, ?_, hfok, hxok, hlok, ?_, hlo, fun h => absurd h.2 (by show ¬ (2 = 4); decide)⟩
+    · refine ⟨hdi, hhh, by show x.h < x.fx.img.us.length; lia, hcap, rfl, ?_, hfok, hxok, hlok, ?_, hlo, fun h => absurd h.2 (by show ¬ (2 = 4); decide)⟩
       · show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rsi.toBitVec)).toNat % 2 ^ 32 = x.v
-        simp only [BitVec.toNat_setWidth]; omega
+        simp only [BitVec.toNat_setWidth]; lia
       · show BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rsi.toBitVec) = BitVec.ofNat 64 x.v
         refine BitVec.eq_of_toNat_eq ?_
         simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-        omega
+        lia
     · exact ⟨⟨hSw, hBw, hAw, hLw, hPw⟩, harea, hM, hR, hLb⟩
     · exact hstk0
     · refine Tail.outcome_tail hst hsp ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept ?_ (fun _ _ => trivial)
@@ -272,21 +272,21 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hf : freshC.Meets 16 (Kraken.L
       have e32 := memRegion_split (s.regs.rsp.toBitVec - 48#64) 16 16 (by decide)
       have e16 := memRegion_split (s.regs.rsp.toBitVec - 32#64) 8 8 (by decide)
       have e24 := memRegion_split (s.regs.rsp.toBitVec - 72#64) 24 32 (by decide)
-      rw [show s.regs.rsp.toBitVec - 48#64 + BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 32#64 by bv_omega] at e32
-      rw [show s.regs.rsp.toBitVec - 32#64 + BitVec.ofNat 64 8 = s.regs.rsp.toBitVec - 24#64 by bv_omega] at e16
-      rw [show s.regs.rsp.toBitVec - 72#64 + BitVec.ofNat 64 24 = s.regs.rsp.toBitVec - 48#64 by bv_omega] at e24
+      rw [show s.regs.rsp.toBitVec - 48#64 + BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at e32
+      rw [show s.regs.rsp.toBitVec - 32#64 + BitVec.ofNat 64 8 = s.regs.rsp.toBitVec - 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at e16
+      rw [show s.regs.rsp.toBitVec - 72#64 + BitVec.ofNat 64 24 = s.regs.rsp.toBitVec - 48#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at e24
       rw [← e16, ← e32, ← e24]
-    have e1 : s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 := by bv_omega
-    have e2 : s.regs.rsp.toBitVec - 32#64 - 16#64 = s.regs.rsp.toBitVec - 48#64 := by bv_omega
+    have e1 : s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    have e2 : s.regs.rsp.toBitVec - 32#64 - 16#64 = s.regs.rsp.toBitVec - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     rw [e56]
     xcallHe hf with x.fx (frame := F)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [freshC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       rw [e1, e2, PutRoom.fCells_room hlo]
       simp only [fCells, StoreCells2, sub56_16]
       xent
-    case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; bv_omega
+    case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => exact hdf
     case hargs =>
       obtain ⟨f1, f2, f3, f4, f5, f6, f7⟩ := hfok
@@ -302,11 +302,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hf : freshC.Meets 16 (Kraken.L
     case hacc =>
       refine ⟨⟨hSw, hBw, hAw, hLw, hPw⟩, ?_⟩
       simp only [callEntry, Reg64s.get64, Reg64s.set64]
-      rw [show s.regs.rsp.toBitVec - 24#64 - 8 - 16#64 = s.regs.rsp.toBitVec - 48#64 by bv_omega]
+      rw [show s.regs.rsp.toBitVec - 24#64 - 8 - 16#64 = s.regs.rsp.toBitVec - 48#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       exact harea48
     case hstk =>
       simp only [Reg64s.get64]
-      refine ⟨hsr.within ?_, hsw.within ?_⟩ <;> bv_omega
+      refine ⟨hsr.within ?_, hsw.within ?_⟩ <;> ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hret =>
       intro s' _
       simp only [freshC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, e1, PutRoom.fCells_room hlo]
@@ -314,7 +314,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hf : freshC.Meets 16 (Kraken.L
       obtain ⟨hfs, hok1, hfw, hrax⟩ := hφ
       have hlen1 : img1.us.length = x.fx.img.us.length := hfw.2.1
       have hB1 : RdOK s.regs.r15.toBitVec (4 * img1.us.length) := by rw [hlen1]; exact hB
-      have hj1 : s.regs.rdi.toBitVec.toNat < img1.us.length := by omega
+      have hj1 : s.regs.rdi.toBitVec.toNat < img1.us.length := by lia
       have hsm1 : smallU img1.us x.h = smallU x.fx.img.us x.h := freshW_small hfw.2 x.h
       have hb51 : smallU img1.us x.h = false → s.regs.rdi.toBitVec.toNat + 5 < img1.us.length := fun hs => by
         rw [hlen1]; exact hb5 (by rw [← hsm1]; exact hs)
@@ -384,7 +384,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hf : freshC.Meets 16 (Kraken.L
         have hq : BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rsi.toBitVec) = BitVec.ofNat 64 x.v := by
           refine BitVec.eq_of_toNat_eq ?_
           simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-          omega
+          lia
         refine exit_runs (fun m hm => ?_)
         refine hl72.use (x := ⟨x.l, x.h, 7⟩)
           (R := ((fCells s.regs.r15.toBitVec s.regs.r14.toBitVec x.fx img1 (s.regs.rsp.toBitVec - 56#64) ∗
@@ -396,9 +396,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hf : freshC.Meets 16 (Kraken.L
             (PutRoom.frame72 _ s.regs.rsi.toBitVec s.regs.rdi.toBitVec))) ?_
           simp only [LmPut.lmPutC_pre, MachineData.noMem, fCells, StoreCells2, TowerCell, sub56_16]
           xsep hm
-        · refine ⟨hlok, ?_, ?_, show (7 : Nat) < 8 by omega⟩
+        · refine ⟨hlok, ?_, ?_, show (7 : Nat) < 8 by lia⟩
           · exact (show s.regs.rdi.toBitVec.toNat % 2 ^ 32 = x.h by
-              rw [hdi]; exact Nat.mod_eq_of_lt (by omega))
+              rw [hdi]; exact Nat.mod_eq_of_lt (by lia))
           · exact (show (7#64 : BitVec 64).toNat % 2 ^ 32 = 7 by decide)
         · exact ⟨hS, hLb⟩
         · exact hstk0
@@ -470,7 +470,7 @@ theorem wcorePut_meets_code {k : Nat} (hk : XInfixAt code k)
     (hfar : FarT2.farT2C.Meets 56 (Kraken.Labels.label! "kr_far_t2m")) :
     wcorePutC.Meets 72 (Kraken.Labels.label! "kr_wcore_put") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk hf hx hl hfar x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk, hal⟩

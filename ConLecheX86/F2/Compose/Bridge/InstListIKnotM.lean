@@ -97,14 +97,14 @@ theorem fixLW_ofM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (L : 
     · rw [hdi]; exact (ConLecheX86.F2.Prove.Store.MkApp.kid_facts2 hso hde).2.2
     · rw [hdi]; exact hE
     · show 4816 + dm ≤ y.lim.toNat
-      omega
-    · omega
-    · omega
+      lia
+    · lia
+    · lia
     · intro _
       show t.noMem.regs.rsp.toBitVec.toNat + 4816 + dm ≤ dd + y.lim.toNat
-      omega
+      lia
     · show y.lo.toNat + dd ≤ t.noMem.regs.rsp.toBitVec.toNat
-      omega
+      lia
   ·
     refine ⟨⟨?_, ⟨hta, by
       show ConLecheX86.F2.Prove.Kept.MemoTable.TblAcc t.noMem.regs.r14.toBitVec _
@@ -184,7 +184,7 @@ theorem instListI_of_rangeCM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : 
   exact fixLW_ofM M L a.σ.store a.x.tv a.x.kept.mem hdm hnd
     (ConLecheX86.Compose.Bridge.meets_area (h a.σ.store a.x.tv a.x.kept.mem (t.regs.rsp.toBitVec.toNat - a.lo.toNat)))
     a R ra t hcall
-    ⟨hargs, show t.regs.rsp.toBitVec.toNat = a.lo.toNat + (t.regs.rsp.toBitVec.toNat - a.lo.toNat) by omega,
+    ⟨hargs, show t.regs.rsp.toBitVec.toNat = a.lo.toNat + (t.regs.rsp.toBitVec.toNat - a.lo.toNat) by lia,
       rfl, rfl, rfl⟩
     hacc hstk
 

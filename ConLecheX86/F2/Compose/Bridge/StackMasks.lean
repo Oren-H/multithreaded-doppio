@@ -45,21 +45,21 @@ theorem loR_nums (hb : BootOK a) (hok : ElOK a) (hs : SliceOk a.work a.wlen) (hs
   have hle := hM.small_le_endB
   have hr := stackHi_room hM
   obtain ⟨hsl, h8, -, -⟩ := stack_facts hok
-  obtain ⟨-, er, -, el⟩ := stk_numsM (Wof a) (mapOf a).endB (mapOf a).stackHi hW (by omega) (by omega) (by omega)
+  obtain ⟨-, er, -, el⟩ := stk_numsM (Wof a) (mapOf a).endB (mapOf a).stackHi hW (by lia) (by lia) (by lia)
   have e1 : (lo a).toNat = (Wof a).toNat + W_STACK_LO := el
   have c1 : W_STACK_LO = 1073741824 := rfl
   have c2 : RD_LOW = 0 := rfl
   refine ⟨e1, ?_, by rw [hsp]; exact er, hr⟩
   show (lo a + BitVec.ofNat 64 RD_LOW).toNat = _
   rw [BitVec.toNat_add, BitVec.toNat_ofNat, e1]
-  omega
+  lia
 
 /-- The access to the reader's stack, from the access to the stack's region. -/
 theorem stackArea_loR [XHost] (hb : BootOK a) (hok : ElOK a) (hs : SliceOk a.work a.wlen) (hsp : sp = top a - 8#64) (h : X86WP.Mech.StackArea (lo a) sp) :
     X86WP.Mech.StackArea (loR a) sp := by
   obtain ⟨h1, h2, h3⟩ := h
   obtain ⟨n1, n2, n3, n4⟩ := loR_nums hb hok hs hsp
-  exact ⟨by omega, h2, h3.sub RD_LOW (sp.toNat + 8 - (loR a).toNat) (by omega)⟩
+  exact ⟨by lia, h2, h3.sub RD_LOW (sp.toNat + 8 - (loR a).toNat) (by lia)⟩
 
 /-- **The stack's zero bytes as the reader takes them.** -/
 theorem stack_split (hb : BootOK a) (hok : ElOK a) (hs : SliceOk a.work a.wlen) (hsp : sp = top a - 8#64) :
@@ -67,7 +67,7 @@ theorem stack_split (hb : BootOK a) (hok : ElOK a) (hs : SliceOk a.work a.wlen) 
   obtain ⟨h1, h2, h3, h4⟩ := loR_nums hb hok hs hsp
   have hlen : (mapOf a).stackHi - 8 - W_STACK_LO = sp.toNat - (loR a).toNat := by
     have c : RD_LOW = 0 := rfl
-    omega
+    lia
   rw [hlen, loR_lo]
   exact zb_region _ _
 

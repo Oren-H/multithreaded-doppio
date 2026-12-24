@@ -106,12 +106,12 @@ theorem area_split16 {lo r : BitVec 64} (h : lo.toNat + 16 ≤ r.toNat) :
   have hr := r.isLt
   rw [memRegion_split_below (n := 16) h]
   have e16 : (r - 16#64).toNat = r.toNat - 16 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have hs := memRegion_split (r - BitVec.ofNat 64 16) 8 8 (by omega)
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have hs := memRegion_split (r - BitVec.ofNat 64 16) 8 8 (by lia)
   rw [show (8 : Nat) + 8 = 16 by rfl] at hs
   have e8 : r - BitVec.ofNat 64 16 + BitVec.ofNat 64 8 = r - 8#64 := by
     apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [hs, e8, e16, show (BitVec.ofNat 64 16 : BitVec 64) = 16#64 from rfl, sepConj_comm (memRegion (r - 16#64) 8),
     sepConj_assoc]
 
@@ -136,9 +136,9 @@ theorem tag_eq {w : BitVec 64} {v : Node} {hd : Hdr} {r : Bool} (h : HdrOK w v h
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
   simp only [Nat.pow_zero, Nat.div_one] at ht
-  have : w.toNat % 2 ^ 8 < 2 ^ 32 := by omega
+  have : w.toNat % 2 ^ 8 < 2 ^ 32 := by lia
   rw [Nat.mod_eq_of_lt this, ht]
-  exact (Nat.mod_eq_of_lt (by have := tagOf_lt v; omega)).symm
+  exact (Nat.mod_eq_of_lt (by have := tagOf_lt v; lia)).symm
 
 theorem bit10_set {w : BitVec 64} :
     (BitVec.setWidth 32 w &&& 1024#32 = 0#32) ↔ w.toNat.testBit 10 = false := by
@@ -178,15 +178,15 @@ theorem fld_mark {w : BitVec 64} {lo n : Nat} (h : lo + n ≤ 10 ∨ 11 ≤ lo) 
   rw [Nat.testBit_mod_two_pow, Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow, Nat.testBit_div_two_pow]
   by_cases hi : i < n
   · simp only [hi, decide_true, Bool.true_and]
-    have hne : i + lo ≠ 10 := by omega
+    have hne : i + lo ≠ 10 := by lia
     rw [BitVec.toNat_and, Nat.testBit_and]
     have : (~~~1024#64).toNat.testBit (i + lo) = true ∨ 64 ≤ i + lo := by
       by_cases h64 : i + lo < 64
       · left
         rw [← BitVec.getLsbD, BitVec.getLsbD_not]
         simp only [h64, decide_true, Bool.true_and, BitVec.getLsbD_ofNat]
-        rw [show (1024 : Nat) = 2 ^ 10 by rfl, Nat.testBit_two_pow]; simp; omega
-      · right; omega
+        rw [show (1024 : Nat) = 2 ^ 10 by rfl, Nat.testBit_two_pow]; simp; lia
+      · right; lia
     rcases this with h1 | h1
     · rw [h1, Bool.and_true]
     · have := w.isLt
@@ -198,18 +198,18 @@ theorem fld_mark_nres (w : BitVec 64) : fld (w &&& ~~~1024#64) 10 1 = 0 := by
     rw [fld1_iff]
   have hb : (w &&& ~~~1024#64).toNat.testBit 10 = false := by
     rw [← BitVec.getLsbD, BitVec.getLsbD_and, BitVec.getLsbD_not]; simp
-  have hlt : fld (w &&& ~~~1024#64) 10 1 < 2 := by unfold fld; omega
+  have hlt : fld (w &&& ~~~1024#64) 10 1 < 2 := by unfold fld; lia
   have h1 : ¬ fld (w &&& ~~~1024#64) 10 1 = 1 := by rw [fld1_iff, hb]; simp
-  omega
+  lia
 
 theorem hdr_mark {w : BitVec 64} {v : Node} {hd : Hdr} {r : Bool} (h : HdrOK w v hd r) :
     HdrOK (w &&& ~~~1024#64) v hd true := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · rw [fld_mark (by omega)]; exact h.tag
-  · rw [fld_mark (by omega)]; exact h.fv
-  · rw [fld_mark (by omega)]; exact h.lp
+  · rw [fld_mark (by lia)]; exact h.tag
+  · rw [fld_mark (by lia)]; exact h.fv
+  · rw [fld_mark (by lia)]; exact h.lp
   · rw [fld_mark_nres]; simp
-  · rw [fld_mark (by omega)]; exact h.lbr
+  · rw [fld_mark (by lia)]; exact h.lbr
 
 /-! ## The words after a mark -/
 
@@ -308,7 +308,7 @@ theorem tag_of {w : BitVec 64} {v : Node} {hd : Hdr} {r : Bool} (h : HdrOK w v h
   rw [tag_eq h] at hk
   have := congrArg BitVec.toNat hk
   simp only [BitVec.toNat_ofNat] at this
-  rw [Nat.mod_eq_of_lt (by have := tagOf_lt v; omega), Nat.mod_eq_of_lt hk32] at this
+  rw [Nat.mod_eq_of_lt (by have := tagOf_lt v; lia), Nat.mod_eq_of_lt hk32] at this
   exact this
 
 /-! ## Words the walk keeps -/

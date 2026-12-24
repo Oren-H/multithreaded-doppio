@@ -21,7 +21,7 @@ theorem live_facts2 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h
   have h4 := hok.wf2.cap_le
   have h5 := hok.arena.len
   rw [hev] at hH hF h2 h1
-  refine ⟨hH.tag, hF, h1.1, ?_, ?_⟩ <;> simp only [Handle] at h1 ⊢ <;> omega
+  refine ⟨hH.tag, hF, h1.1, ?_, ?_⟩ <;> simp only [Handle] at h1 ⊢ <;> lia
 
 /-! ## A unit read, as the stepper leaves it -/
 
@@ -31,13 +31,13 @@ theorem tag32u (us : List (BitVec 32)) (j : Nat) :
   simp only [fld, hdrAt, BitVec.toNat_setWidth, Nat.pow_zero, Nat.div_one]
   show (us.getD j 0#32).toNat % 2 ^ 8 % 2 ^ 32 = (us.getD j 0#32).toNat % 2 ^ 64 % 2 ^ 8
   have := (us.getD j 0#32).isLt
-  omega
+  lia
 
 theorem tagXu {us : List (BitVec 32)} {j c : Nat} (h : fld (hdrAt us j) 0 8 = c) (hc : c < 256 := by decide) :
     BitVec.setWidth 32 (BitVec.setWidth 8 (us.getD j 0#32)) = BitVec.ofNat 32 c := by
   apply BitVec.eq_of_toNat_eq
   rw [tag32u, h, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- `movzwl 2(%r15,%rbx,4)`: the header's range field (bits 16..31 of unit `h`). -/
 theorem rng32u (us : List (BitVec 32)) (j : Nat) :
@@ -45,7 +45,7 @@ theorem rng32u (us : List (BitVec 32)) (j : Nat) :
   simp only [fld, hdrAt, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]
   show (us.getD j 0#32).toNat / 2 ^ 16 % 2 ^ 16 % 2 ^ 32 = (us.getD j 0#32).toNat % 2 ^ 64 / 2 ^ 16 % 2 ^ 16
   have := (us.getD j 0#32).isLt
-  omega
+  lia
 
 /-- The same field zero-extended to 64 bits (`cmpq %rbp, %rax` after the `movzwl`). -/
 theorem rng64u (us : List (BitVec 32)) (j : Nat) :
@@ -53,13 +53,13 @@ theorem rng64u (us : List (BitVec 32)) (j : Nat) :
       fld (hdrAt us j) 16 16 := by
   rw [BitVec.toNat_setWidth, rng32u]
   have : fld (hdrAt us j) 16 16 < 2 ^ 16 := by unfold fld; exact Nat.mod_lt _ (by decide)
-  omega
+  lia
 
 /-- A child or a field half read as a unit (`movl c(%r15,%rbx,4), %edx`), zero-extended into the 64-bit register. -/
 theorem unit_val {us : List (BitVec 32)} {j a : Nat} (hf : us.getD j 0 = BitVec.ofNat 32 a) (ha : a < 2 ^ 32) :
     (BitVec.setWidth 64 (us.getD j 0#32)).toNat = a := by
   rw [BitVec.toNat_setWidth, show (0#32 : BitVec 32) = 0 from rfl, hf, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The two units of a packed word: `u64At us j = pack a b` puts `a` in unit `j` and `b` in unit `j + 1`. -/
 theorem u64At_pack {us : List (BitVec 32)} {j a b : Nat} (h : u64At us j = pack a b) (ha : a < 2 ^ 32)
@@ -71,7 +71,7 @@ theorem u64At_pack {us : List (BitVec 32)} {j a b : Nat} (h : u64At us j = pack 
   have h0 := (us.getD j 0).isLt
   have h1 := (us.getD (j + 1) 0).isLt
   constructor
-  · apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_ofNat]; omega
-  · apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_ofNat]; omega
+  · apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_ofNat]; lia
+  · apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_ofNat]; lia
 
 end ConLecheX86.F2.Prove.F5.HLB

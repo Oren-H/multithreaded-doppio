@@ -23,9 +23,9 @@ def KeptByte (B : BitVec 64) (old : Store) (x : BitVec 64) : Prop :=
 theorem keptOf_units [XHost] (v : Node) : ∀ r ∈ keptOf v, r.1 + r.2 ≤ 4 * v.units := by
   have hu := units_long v
   cases v with
-  | e x => cases x <;> (simp only at hu; intro r hr; simp only [keptOf, List.mem_cons, List.not_mem_nil, or_false] at hr; first | (rcases hr with rfl | rfl <;> dsimp only <;> omega) | (subst hr; dsimp only; omega))
-  | l x => simp only at hu; intro r hr; simp only [keptOf, List.mem_cons, List.not_mem_nil, or_false] at hr; subst hr; dsimp only; omega
-  | n x => simp only at hu; intro r hr; simp only [keptOf, List.mem_cons, List.not_mem_nil, or_false] at hr; subst hr; dsimp only; omega
+  | e x => cases x <;> (simp only at hu; intro r hr; simp only [keptOf, List.mem_cons, List.not_mem_nil, or_false] at hr; first | (rcases hr with rfl | rfl <;> dsimp only <;> lia) | (subst hr; dsimp only; lia))
+  | l x => simp only at hu; intro r hr; simp only [keptOf, List.mem_cons, List.not_mem_nil, or_false] at hr; subst hr; dsimp only; lia
+  | n x => simp only at hu; intro r hr; simp only [keptOf, List.mem_cons, List.not_mem_nil, or_false] at hr; subst hr; dsimp only; lia
   | _ => intro r hr; cases hr
 
 /-- **Where all of them may be written, `NodeWr` holds.** -/

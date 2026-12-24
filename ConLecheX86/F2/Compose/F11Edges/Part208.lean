@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.F11.LargeElim
 import ConLecheX86.F2.Prove.F11.G0.FormerShape
 import ConLecheX86.F2.Prove.Lvl.ZeronessMeets

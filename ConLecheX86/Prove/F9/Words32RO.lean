@@ -29,7 +29,7 @@ theorem addr4_succ (a : BitVec 64) (k : Nat) :
   change BitVec.ofNat 64 4 + BitVec.ofNat 64 (4 * k) = BitVec.ofNat 64 (4 * (k + 1))
   rw [BitVec.ofNat_add_ofNat]
   congr 1
-  omega
+  lia
 
 theorem words32RO_append (a : BitVec 64) (xs ys : List (BitVec 32)) :
     (a ↦₃₂ᵣ* (xs ++ ys)) = (a ↦₃₂ᵣ* xs) ∗ ((a + BitVec.ofNat 64 (4 * xs.length)) ↦₃₂ᵣ* ys) := by

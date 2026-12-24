@@ -20,7 +20,7 @@ composition of the eight regions; T_APP's room is kept. -/
 theorem mkLam_meets_room {k : Nat} (hk : XInfixAt code k) :
     mkLamRC.Meets 0 (Kraken.Labels.label! "st_mk_lam") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   obtain ⟨hok, hfd, had, hdi, hsi⟩ := hargs
   exact (cuts x R ra t).runs_label

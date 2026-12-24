@@ -330,10 +330,10 @@ def code : Program := b0 ++ b_entry ++ b_f_val ++ b_g_val ++ b_made ++ b_next ++
 def win (x : BlobArgs) : List (BitVec 8) := x.L.take (x.m + 16)
 
 theorem win_length {x : BlobArgs} (h : EndInv x.L x.m) : (win x).length = x.m + 16 := by
-  rw [win, List.length_take]; have := h.1; omega
+  rw [win, List.length_take]; have := h.1; lia
 
 theorem win_lf {x : BlobArgs} (h : EndInv x.L x.m) : (win x)[x.m]? = some 0x0A#8 := by
-  rw [win, List.getElem?_take]; simp only [show x.m < x.m + 16 by omega, ↓reduceIte]; exact h.2.1
+  rw [win, List.getElem?_take]; simp only [show x.m < x.m + 16 by lia, ↓reduceIte]; exact h.2.1
 
 theorem lits_split (a : BitVec 64) :
     (a ↦ᵣ Tabs.blobLits) =
@@ -356,17 +356,17 @@ theorem ro_cut (p : BitVec 64) (L : List (BitVec 8)) {c : Nat} (hc : c ≤ L.len
 theorem ro_cut3 (p : BitVec 64) (L : List (BitVec 8)) {c d : Nat} (hcd : c + d ≤ L.length) :
     (p ↦ᵣ L) = (p ↦ᵣ L.take c) ∗ ((p + BitVec.ofNat 64 c) ↦ᵣ (L.drop c).take d) ∗
       ((p + BitVec.ofNat 64 c + BitVec.ofNat 64 d) ↦ᵣ (L.drop c).drop d) := by
-  rw [ro_cut p L (c := c) (by omega), ro_cut (p + BitVec.ofNat 64 c) (L.drop c) (c := d)
-    (by rw [List.length_drop]; omega)]
+  rw [ro_cut p L (c := c) (by lia), ro_cut (p + BitVec.ofNat 64 c) (L.drop c) (c := d)
+    (by rw [List.length_drop]; lia)]
 
 theorem room_split (r0 : BitVec 64) (G : Nat) (hG : G + 40 < 2 ^ 64) :
     memRegion (r0 - 32#64 - BitVec.ofNat 64 (G + 8)) (G + 8) =
       memRegion (r0 - 40#64 - BitVec.ofNat 64 G) G ∗ memRegion (r0 - 40#64) 8 := by
-  rw [memRegion_split _ G 8 (by omega)]
+  rw [memRegion_split _ G 8 (by lia)]
   have e1 : r0 - 32#64 - BitVec.ofNat 64 (G + 8) = r0 - 40#64 - BitVec.ofNat 64 G := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   have e2 : r0 - 40#64 - BitVec.ofNat 64 G + BitVec.ofNat 64 G = r0 - 40#64 := by
     rw [BitVec.sub_add_cancel]
   rw [e1, e2]
@@ -399,14 +399,14 @@ theorem frame_acc {r0 : BitVec 64} {G : Nat} (hG : G + 40 < 2 ^ 64)
   have e1 : r0 - 40#64 - BitVec.ofNat 64 G = r0 - BitVec.ofNat 64 (G + 40) := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   have e2 : ((r0 - 40#64) - (r0 - BitVec.ofNat 64 (G + 40))).toNat = G := by
     have := r0.isLt
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
-  refine ⟨?_, ?_, hr.within (by rw [e2]; omega), hw.within (by rw [e2]; omega)⟩
-  · rw [e1]; exact hr.within (by simp only [BitVec.sub_self, BitVec.toNat_zero]; omega)
-  · rw [e1]; exact hw.within (by simp only [BitVec.sub_self, BitVec.toNat_zero]; omega)
+    lia
+  refine ⟨?_, ?_, hr.within (by rw [e2]; lia), hw.within (by rw [e2]; lia)⟩
+  · rw [e1]; exact hr.within (by simp only [BitVec.sub_self, BitVec.toNat_zero]; lia)
+  · rw [e1]; exact hw.within (by simp only [BitVec.sub_self, BitVec.toNat_zero]; lia)
 
 /-- The stack of a callee of reservation `d` called from a frame whose room of `G` bytes is below `r`. -/
 theorem stk_room {r : BitVec 64} {G d : Nat} (hr : X86WP.RdOK (r - BitVec.ofNat 64 G) G)
@@ -415,8 +415,8 @@ theorem stk_room {r : BitVec 64} {G d : Nat} (hr : X86WP.RdOK (r - BitVec.ofNat 
   have e : ((r - 8#64 - BitVec.ofNat 64 d) - (r - BitVec.ofNat 64 G)).toNat = G - 8 - d := by
     have := r.isLt
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
-  exact ⟨hr.within (by rw [e]; omega), hw.within (by rw [e]; omega)⟩
+    lia
+  exact ⟨hr.within (by rw [e]; lia), hw.within (by rw [e]; lia)⟩
 
 /-! ## The ends -/
 
@@ -463,18 +463,18 @@ theorem frame_split (r : BitVec 64) (G : Nat) (hG : G + 40 < 2 ^ 64) :
   have e0 : r + 40#64 - BitVec.ofNat 64 (G + 40) = r - BitVec.ofNat 64 G := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
-  have a1 : memRegion r 40 = memRegion r 8 ∗ memRegion (r + 8#64) 32 := memRegion_split r 8 32 (by omega)
+    lia
+  have a1 : memRegion r 40 = memRegion r 8 ∗ memRegion (r + 8#64) 32 := memRegion_split r 8 32 (by lia)
   have a2 : memRegion (r + 8#64) 32 = memRegion (r + 8#64) 8 ∗ memRegion (r + 16#64) 24 := by
     rw [show r + 16#64 = r + 8#64 + 8#64 by rw [BitVec.add_assoc]; rfl]
-    exact memRegion_split _ 8 24 (by omega)
+    exact memRegion_split _ 8 24 (by lia)
   have a3 : memRegion (r + 16#64) 24 = memRegion (r + 16#64) 8 ∗ memRegion (r + 24#64) 16 := by
     rw [show r + 24#64 = r + 16#64 + 8#64 by rw [BitVec.add_assoc]; rfl]
-    exact memRegion_split _ 8 16 (by omega)
+    exact memRegion_split _ 8 16 (by lia)
   have a4 : memRegion (r + 24#64) 16 = memRegion (r + 24#64) 8 ∗ memRegion (r + 32#64) 8 := by
     rw [show r + 32#64 = r + 24#64 + 8#64 by rw [BitVec.add_assoc]; rfl]
-    exact memRegion_split _ 8 8 (by omega)
-  rw [e0, memRegion_split _ G 40 (by omega), BitVec.sub_add_cancel, a1, a2, a3, a4]
+    exact memRegion_split _ 8 8 (by lia)
+  rw [e0, memRegion_split _ G 40 (by lia), BitVec.sub_add_cancel, a1, a2, a3, a4]
 
 /-- A return of `pn_blob`: what the contract's outcome asks, from the result, the images and the cells, and the
 memory as the epilogue leaves it (the frame at `r = rsp - 40` of the entry). -/
@@ -493,7 +493,7 @@ theorem blob_ret {G : Nat} {x : BlobArgs} {R : SepProp} {ra : Int64} {t st : Mac
     pnBlobC.Outcome (G + 40) x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨?_, hdf, hsaved, ?_⟩, hkept, trivial⟩
   · rw [hrsp, ht, BitVec.add_assoc]; rfl
-  · apply sysv_ret_mem (by omega)
+  · apply sysv_ret_mem (by lia)
     rw [ht, frame_split r G hD]
     refine Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left
       (Entails.sepExists_right st' (Entails.sepExists_right w' (Entails.sepExists_right e' (pure_intro hφ))))))) ?_
@@ -512,8 +512,8 @@ structure Dig (D : List (BitVec 8)) (k : Nat) (y : BitVec 32) : Prop where
   pos : 1 ≤ k
   le : k ≤ 4
   len : k < D.length
-  dig : ∀ i (hi : i < k), ConLecheX86.Prove.F1.Swar.IsD (D[i]'(by omega))
-  lead : D[0]'(by omega) ≠ 0x30#8
+  dig : ∀ i (hi : i < k), ConLecheX86.Prove.F1.Swar.IsD (D[i]'(by lia))
+  lead : D[0]'(by lia) ≠ 0x30#8
   value : (ConLecheX86.F2.Prove.PinsC16.Num4.v4 y).toNat = ConLecheX86.Prove.F1.Swar.val D k
 
 /-- With a byte behind it that is no digit it is a number. -/

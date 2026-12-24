@@ -41,7 +41,7 @@ theorem words32RO_append (a : BitVec 64) (xs ys : List (BitVec 32)) :
   | cons x xs ih =>
     rw [List.cons_append, pointsToWords32RO_cons, pointsToWords32RO_cons, ih, sepConj_assoc]
     have e : a + 4#64 + BitVec.ofNat 64 (4 * xs.length) = a + BitVec.ofNat 64 (4 * (x :: xs).length) := by
-      simp only [List.length_cons]; rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; omega
+      simp only [List.length_cons]; rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; lia
     rw [e]
 
 theorem words64RO_append (a : BitVec 64) (xs ys : List (BitVec 64)) :
@@ -51,7 +51,7 @@ theorem words64RO_append (a : BitVec 64) (xs ys : List (BitVec 64)) :
   | cons x xs ih =>
     rw [List.cons_append, pointsToWords64RO_cons, pointsToWords64RO_cons, ih, sepConj_assoc]
     have e : a + 8#64 + BitVec.ofNat 64 (8 * xs.length) = a + BitVec.ofNat 64 (8 * (x :: xs).length) := by
-      simp only [List.length_cons]; rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; omega
+      simp only [List.length_cons]; rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; lia
     rw [e]
 
 theorem halves_getElem_even (ws : List (BitVec 64)) (o : Nat) (h : 2 * o < (halves ws).length) :
@@ -61,9 +61,9 @@ theorem halves_getElem_even (ws : List (BitVec 64)) (o : Nat) (h : 2 * o < (halv
   | cons w ws ih =>
     rcases o with _ | o
     · simp [halves_cons]
-    · have e : 2 * (o + 1) = 2 * o + 2 := by omega
+    · have e : 2 * (o + 1) = 2 * o + 2 := by lia
       simp only [halves_cons, e, List.getElem_cons_succ, List.getD_cons_succ]
-      exact ih o (by simp only [halves_length, halves_cons, List.length_cons] at h ⊢; omega)
+      exact ih o (by simp only [halves_length, halves_cons, List.length_cons] at h ⊢; lia)
 
 theorem halves_getElem_odd (ws : List (BitVec 64)) (o : Nat) (h : 2 * o + 1 < (halves ws).length) :
     (halves ws)[2 * o + 1] = (ws.getD o 0#64).extractLsb' 32 32 := by
@@ -72,9 +72,9 @@ theorem halves_getElem_odd (ws : List (BitVec 64)) (o : Nat) (h : 2 * o + 1 < (h
   | cons w ws ih =>
     rcases o with _ | o
     · simp [halves_cons]
-    · have e : 2 * (o + 1) + 1 = 2 * o + 1 + 2 := by omega
+    · have e : 2 * (o + 1) + 1 = 2 * o + 1 + 2 := by lia
       simp only [halves_cons, e, List.getElem_cons_succ, List.getD_cons_succ]
-      exact ih o (by simp only [halves_length, halves_cons, List.length_cons] at h ⊢; omega)
+      exact ih o (by simp only [halves_length, halves_cons, List.length_cons] at h ⊢; lia)
 
 /-- Cell `i` of the halves is `u32At ws i` (KCallees' reading of a counted list). -/
 theorem halves_u32At (ws : List (BitVec 64)) (i : Nat) (h : i < (halves ws).length) :
@@ -82,15 +82,15 @@ theorem halves_u32At (ws : List (BitVec 64)) (i : Nat) (h : i < (halves ws).leng
   unfold u32At
   split
   · rename_i he
-    have e : i = 2 * (i / 2) := by omega
-    have := halves_getElem_even ws (i / 2) (by omega)
+    have e : i = 2 * (i / 2) := by lia
+    have := halves_getElem_even ws (i / 2) (by lia)
     rw [show (halves ws)[i] = (halves ws)[2 * (i / 2)] from by congr 1] at *
     rw [this]
     apply BitVec.eq_of_toNat_eq
     simp [BitVec.extractLsb'_toNat, BitVec.toNat_setWidth]
   · rename_i he
-    have e : i = 2 * (i / 2) + 1 := by omega
-    have := halves_getElem_odd ws (i / 2) (by omega)
+    have e : i = 2 * (i / 2) + 1 := by lia
+    have := halves_getElem_odd ws (i / 2) (by lia)
     rw [show (halves ws)[i] = (halves ws)[2 * (i / 2) + 1] from by congr 1] at *
     rw [this]
     apply BitVec.eq_of_toNat_eq
@@ -122,21 +122,21 @@ theorem lps_cells [XHost] {L : BitVec 64} {lps : List Handle} {lw : List (BitVec
     (hrd : RdOK L (4 * (lps.length + 1))) :
     (L ↦₆₄ᵣ* lw) ⊢ LpsRO L lps ∗ ((L + BitVec.ofNat 64 (4 * (lps.length + 1))) ↦₃₂ᵣ* (halves lw).drop (lps.length + 1)) := by
   obtain ⟨hlen, h0, hj⟩ := hat
-  have hHl : lps.length + 1 ≤ (halves lw).length := by rw [halves_length]; omega
-  have h0' : (halves lw)[0]'(by omega) = BitVec.ofNat 32 lps.length := by
-    rw [halves_u32At lw 0 (by omega)]
+  have hHl : lps.length + 1 ≤ (halves lw).length := by rw [halves_length]; lia
+  have h0' : (halves lw)[0]'(by lia) = BitVec.ofNat 32 lps.length := by
+    rw [halves_u32At lw 0 (by lia)]
     apply BitVec.eq_of_toNat_eq
     rw [h0, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (h0 ▸ (u32At lw 0).isLt)]
   have hlt : lps.length < 2 ^ 32 := h0 ▸ (u32At lw 0).isLt
   have htk : (halves lw).take (lps.length + 1) =
       BitVec.ofNat 32 lps.length :: ((halves lw).drop 1).take lps.length := by
     apply List.ext_getElem
-    · simp only [List.length_take, List.length_cons, List.length_drop]; omega
+    · simp only [List.length_take, List.length_cons, List.length_drop]; lia
     · intro i h1 h2
       rcases i with _ | i
       · simp only [List.getElem_take, List.getElem_cons_zero]; exact h0'
       · simp only [List.getElem_take, List.getElem_cons_succ, List.getElem_drop]
-        congr 1; omega
+        congr 1; lia
   have hsp : (L ↦₆₄ᵣ* lw) = (L ↦₃₂ᵣ* (halves lw).take (lps.length + 1)) ∗
       ((L + BitVec.ofNat 64 (4 * (lps.length + 1))) ↦₃₂ᵣ* (halves lw).drop (lps.length + 1)) := by
     rw [words64RO_halves]
@@ -151,11 +151,11 @@ theorem lps_cells [XHost] {L : BitVec 64} {lps : List Handle} {lw : List (BitVec
   · exact entails_refl _
   refine ⟨?_, hlt, hrd⟩
   apply List.ext_getElem
-  · simp only [List.length_map, List.length_take, List.length_drop]; omega
+  · simp only [List.length_map, List.length_take, List.length_drop]; lia
   · intro i h1 h2
     simp only [List.getElem_map, List.getElem_take, List.getElem_drop]
-    rw [halves_u32At lw (1 + i) (by simp only [List.length_map, List.length_take, List.length_drop] at h1; omega)]
-    rw [show 1 + i = i + 1 by omega]
+    rw [halves_u32At lw (1 + i) (by simp only [List.length_map, List.length_take, List.length_drop] at h1; lia)]
+    rw [show 1 + i = i + 1 by lia]
     exact hj i h2
 
 /-- **Lend a counted level list out of the chunks** (a state): `LpsRO L lps` beside the chunks, whole. -/
@@ -166,11 +166,11 @@ theorem sat_lps_lend [XHost] {m : Mem 64} {R : RO} {L : BitVec 64} {lps : List H
   have hrd0 := ROAcc_mem hacc hc
   have hrd : RdOK L (4 * (lps.length + 1)) := by
     rw [hL]; refine hrd0.sub (8 * o) _ ?_
-    have := hat.1; omega
+    have := hat.1; lia
   have hsplit : c.2 = c.2.take o ++ (lw ++ (c.2.drop o).drop lw.length) := by
     conv => lhs; rw [← List.take_append_drop o c.2, ← List.take_append_drop lw.length (c.2.drop o)]
     rw [← hrec]
-  have hto : (c.2.take o).length = o := by rw [List.length_take]; omega
+  have hto : (c.2.take o).length = o := by rw [List.length_take]; lia
   have e1 : (c.1 ↦₆₄ᵣ* c.2) ⊢ (L ↦₆₄ᵣ* lw) ∗ ((c.1 ↦₆₄ᵣ* c.2.take o) ∗
       ((L + BitVec.ofNat 64 (8 * lw.length)) ↦₆₄ᵣ* (c.2.drop o).drop lw.length)) := by
     conv => lhs; rw [hsplit]

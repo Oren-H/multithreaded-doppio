@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.F7.PrepareMajor
 import ConLecheX86.F2.Prove.F7.SlcLink
 
@@ -17,13 +17,13 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7
 open_if_ns ConLecheX86.F2.Prove.F7
 
 /-- The blocks are the pinned text of `prepare_major`. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version26.fn.prepare_major := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version29.fn.prepare_major := by rfl
 
 section Text
 
 variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)
 
-theorem prepare_major_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.prepare_major k) (n : Nat)
+theorem prepare_major_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.prepare_major k) (n : Nat)
     (hns : NatSuccSlot (ConLecheX86.F2.Prove.F7.KView.withEnv W))
     (hnh : ∀ (s : RState) (nm : ConLeche.Name) (h : Handle), s.store.WF → s.store.decodeN h = some nm →
       (Red.nameHF2 nm).run s = .ok (h, s))
@@ -38,7 +38,7 @@ end Text
 
 theorem prepare_major_meets_closed [XHost] (W : ConLecheX86.F2.Prove.F7.KView)
     (K : ConLecheX86.Model.EnvV → Nat → Bool → ConLecheX86.Model.KnotH) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version26.fn.prepare_major k) (n : Nat)
+    (hk : XInfixAt ConLecheX86.Text.Version29.fn.prepare_major k) (n : Nat)
     (hns : ConLecheX86.F2.Prove.F7.NatSuccSlot W.withEnv)
     (hmtc : (ConLecheX86.F2.Prove.F7.majorToCtorC W K n).Meets 0 (Kraken.Labels.label! "major_to_ctor"))
     (hmip : (ConLecheX86.F2.Prove.F7.majorIsProofC W K n).Meets 0 (Kraken.Labels.label! "major_is_proof"))

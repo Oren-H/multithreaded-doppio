@@ -33,7 +33,7 @@ theorem res32_none {v : Option Handle} {σ : RState} {s : MachineData} {img : St
     have h32 := Spine.live32 hok.wf h2
     have h3 := congrArg BitVec.toNat hz
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat, h1] at h3
-    exact absurd (by omega) (live_ne0 hok h2)
+    exact absurd (by lia) (live_ne0 hok h2)
 
 omit [XHost] in
 theorem tag_proj {v : NodeE} (h : BitVec.ofNat 32 (tagOf (.e v)) = 11#32) : ∃ s j e, v = .proj s j e := by
@@ -61,10 +61,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt WmCode.code_wm_proj k) (np n mb ng : Na
   have hge : y.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
     rw [BitVec.ult_eq_decide, decide_eq_false_iff_not, Nat.not_lt] at hg; exact hg
   rw [slack_eq] at hlim hng
-  have h40 : y.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have h40 : y.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat := by lia
   rw [memRegion_split_below (n := 40) h40]
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by omega)
-  have hsub : (s.regs.rsp.toBitVec - 40#64).toNat = s.regs.rsp.toBitVec.toNat - 40 := Spine.sub40_toNat (by omega)
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by lia)
+  have hsub : (s.regs.rsp.toBitVec - 40#64).toNat = s.regs.rsp.toBitVec.toNat - 40 := Spine.sub40_toNat (by lia)
   xstep 11
   obtain ⟨vp, hvp⟩ := Option.isSome_iff_exists.mp hlive
   have hpe32 := Spine.live32 hrep.1.wf hlive
@@ -96,22 +96,22 @@ theorem r_entry {k : Nat} (hk : XInfixAt WmCode.code_wm_proj k) (np n mb ng : Na
       live := hlive
       sn := hsn }
   have harea8 : StackArea y.lo (s.regs.rsp.toBitVec - 40#64 - 8#64) := by
-    have := harea.below (n := 48) (by omega)
-    rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 40#64 - 8#64 by bv_omega] at this
+    have := harea.below (n := 48) (by lia)
+    rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 40#64 - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
   wcallK2 hget with (⟨y.S, y.B, y.fe, y.x, y.σ, y.φ, y.e, y.lo, y.lim, y.a.pe⟩ : KArgs (KView.withEnv W) Handle) (frame := F1)
   case hmem => simp only [KAt, Spine.knotWords_unf]; rw [← h14, hsub]; xent
   case h14 => exact h14
   case h15 => exact h15
   case hregs => exact ⟨hdi, rfl, hlive⟩
   case hrep => exact hrep
-  case hn => show y.φ ≤ fuelTop; omega
-  case htop => show y.φ ≤ fuelTop; omega
+  case hn => show y.φ ≤ fuelTop; lia
+  case htop => show y.φ ≤ fuelTop; lia
   case hlo => show y.lo.toNat + cStackSlack ≤ y.lim.toNat; rw [slack_eq]; exact hlim
-  case hneed => show y.lo.toNat + ng + 8 ≤ (s.regs.rsp.toBitVec - 40#64).toNat; omega
+  case hneed => show y.lo.toNat + ng + 8 ≤ (s.regs.rsp.toBitVec - 40#64).toNat; lia
   case hacc => exact hacc
   case hxacc => trivial
   case harea => exact harea8
-  case hal => show (s.regs.rsp.toBitVec - 40#64).toNat % 16 = 0; omega
+  case hal => show (s.regs.rsp.toBitVec - 40#64).toNat % 16 = 0; lia
   case hdf => exact hdf
   case hend =>
     intro ra' a' s' hg' hm'
@@ -149,7 +149,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt WmCode.code_wm_proj k) (np n mb ng : Na
     have hu := Spine.units3 (.e vp)
     have hrd : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := h15 ▸ (hacc.of_geom hgeo1).1.2.1
     have hbx : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat = y.a.pe := Spine.zext32 hdi hpe32
-    have hix : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat < x1.img.us.length := by rw [hbx]; omega
+    have hix : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat < x1.img.us.length := by rw [hbx]; lia
     have htag := Spine.tag32F2 hok1 hv1
     have hrng := rng16 hok1 hv1
     rw [Spine.KCells_eq, ← h15]

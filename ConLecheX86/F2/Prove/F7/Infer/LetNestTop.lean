@@ -34,7 +34,7 @@ theorem r_lets {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
   xcut (.count σc xc φc 1 b)
   case pre =>
     exact ⟨⟨hsp, ⟨hdf, hkept, h14, h15, h12, hent, hf, hview, hacc⟩, ⟨hrep, hG, hX, hφ, hX_pk⟩, hbx, rfl, hcx, hmod, Nat.le_refl 1,
-      by omega, rfl, hbl⟩, hvl⟩
+      by lia, rfl, hbl⟩, hvl⟩
   case mem => exact hm
 
 /-- **The nest of lets, whole.** -/

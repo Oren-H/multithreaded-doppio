@@ -101,7 +101,7 @@ omit [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun] in
 theorem sub_of_seven {S y : BitVec 64} (h : InRegion S 56 y) : InRegion S 8 y ∨ InRegion (S + 8#64) 8 y ∨ InRegion (S + 16#64) 8 y ∨ InRegion (S + 24#64) 8 y ∨ InRegion (S + 32#64) 8 y ∨
     InRegion (S + 40#64) 8 y ∨ InRegion (S + 48#64) 8 y := by
   unfold InRegion at *
-  bv_omega
+  ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-- The addresses of the named words. -/
 def BlockAt (S y : BitVec 64) : Prop :=
@@ -140,14 +140,14 @@ theorem top_behind {code ro : Program} {k0 k1 : Nat} (P : PartsF2 code ro k0 k1)
 theorem block_words {code ro : Program} {k0 k1 : Nat} {P : PartsF2 code ro k0 k1} {x : CallArgs} {hT hE : Heap} (hW : Whole P x hT) (hb : BootOK x) (hs : SliceOk x.work x.wlen) {w : Saved}
     (hw : (BlockWords x w (P.top x) (P.B x)).holds hE) (hd : hT.Disjoint hE) :
     ∃ ws : List (BitVec 64), ws.length = 512 ∧ exactly (hT.union hE) = (Wof x ↦₆₄* ws) ∗ exactly (without (hT.union hE) (Wof x) 4096) := by
-  refine exactly_words (k := 512) (by omega) fun y hy => ?_
+  refine exactly_words (k := 512) (by lia) fun y hy => ?_
   have hb' : (padOf x.work).toNat + 2097152 ≤ x.wlen := hb
   have hs' : x.work.toNat + x.wlen ≤ 2 ^ 64 := hs
   have hL : Lof x = x.wlen - (padOf x.work).toNat := rfl
-  have hWn : (Wof x).toNat = x.work.toNat + (padOf x.work).toNat := by show (x.work + padOf x.work).toNat = _; rw [BitVec.toNat_add]; omega
+  have hWn : (Wof x).toNat = x.work.toNat + (padOf x.work).toNat := by show (x.work + padOf x.work).toNat = _; rw [BitVec.toNat_add]; lia
   have hy' : (y - Wof x).toNat < 4096 := hy
-  have hyn : y.toNat = (Wof x).toNat + (y - Wof x).toNat := by bv_omega
-  have hreg : InRegion x.work x.wlen y := by unfold InRegion; bv_omega
+  have hyn : y.toNat = (Wof x).toNat + (y - Wof x).toNat := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have hreg : InRegion x.work x.wlen y := by unfold InRegion; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have inE : BlockAt (Wof x) y → ∃ b, (hT.union hE).phys y = some (.rw b) := fun h => by
     obtain ⟨h1, h2, -⟩ := (owns_block x w (P.top x) (P.B x)) hE hw
     obtain ⟨c, hc⟩ := Option.ne_none_iff_exists'.mp ((h1 y).mp h)
@@ -171,12 +171,12 @@ theorem block_words {code ro : Program} {k0 k1 : Nat} {P : PartsF2 code ro k0 k1
     · exact inE (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))))
     · exact inE (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h)))))))
     · exfalso
-      have := top_behind P hb hW.el (by omega) h
+      have := top_behind P hb hW.el (by lia) h
       unfold InRegion at this
-      have h3 : (y - (Wof x + 2097152#64)).toNat = 2 ^ 64 + (y - Wof x).toNat - 2097152 := by bv_omega
-      omega
-    · exfalso; unfold InRegion at h; bv_omega
-    · exfalso; unfold InRegion at h; bv_omega
+      have h3 : (y - (Wof x + 2097152#64)).toNat = 2 ^ 64 + (y - Wof x).toNat - 2097152 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+      lia
+    · exfalso; unfold InRegion at h; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    · exfalso; unfold InRegion at h; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · refine ⟨b, ?_⟩
     show (hT.phys y).or (hE.phys y) = _
     rw [hbT]; rfl
@@ -203,7 +203,7 @@ omit [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun] in
 /-- The places of the copy and of the flag, their contents named. -/
 theorem again_open (S : BitVec 64) : AgainPlace S ⊢ ∃∗ y : BitVec 64 × List (BitVec 64), ⌜y.2.length = 512⌝ ∗ AgainAt S y.1 y.2 := by
   unfold AgainPlace AgainAt
-  refine entails_trans (sepConj_mono_left (Restart.region_words 512 (S + 57737216#64) (by omega))) ?_
+  refine entails_trans (sepConj_mono_left (Restart.region_words 512 (S + 57737216#64) (by lia))) ?_
   rw [sepExists_sepConj]
   refine sepExists_elim fun ws => ?_
   rw [sepConj_sepExists]
@@ -262,7 +262,7 @@ theorem fr_entry {k : Nat} (hk : XInfixAt codeFold k) {code ro : Program} {k0 k1
       unfold savedOf
       rw [hsp, b1, b2, b3, b4, b5, b6]
     have hbootR : (padOf s.regs.r8.toBitVec).toNat + 2097152 ≤ x.wlen := by rw [hw8]; exact hboot
-    have hwF := wr_from s.regs.r8.toBitVec (hw8 ▸ hwW : WrOK s.regs.r8.toBitVec x.wlen) (by rw [hw8]; omega)
+    have hwF := wr_from s.regs.r8.toBitVec (hw8 ▸ hwW : WrOK s.regs.r8.toBitVec x.wlen) (by rw [hw8]; lia)
     have hWofP : Wof x = s.regs.r8.toBitVec + padOf s.regs.r8.toBitVec := by show x.work + padOf x.work = _; rw [← hw8]
     have hent : (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ callPreFold code ro k0 k1 Inv x ∗ R ⊢
         ∃∗ y : Heap × BitVec 64 × List (BitVec 64), ⌜Whole P x y.1 ∧ y.2.2.length = 512⌝ ∗ ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
@@ -318,7 +318,7 @@ theorem fr_entry {k : Nat} (hk : XInfixAt codeFold k) {code ro : Program} {k0 k1
       obtain ⟨ws, hl, he⟩ := block_words hW hboot hsW hw hd
       rw [← exactly_union hd, he]
       have hb' : (padOf x.work).toNat + 2097152 ≤ x.wlen := hboot
-      have hS : WrOK (Wof x) 4096 := by rw [hWofP]; exact hwF.within (by rw [BitVec.sub_self, BitVec.toNat_zero, hw8]; omega)
+      have hS : WrOK (Wof x) 4096 := by rw [hWofP]; exact hwF.within (by rw [BitVec.sub_self, BitVec.toNat_zero, hw8]; lia)
       have hstk := P.stk x hboot hW.el hsW hwW
       refine wpS_call_at (F := MarkArgs.pre ⟨Wof x, ws, old, fl⟩ ∗ (exactly (without (hT.union hE) (Wof x) 4096) ∗ (ConLecheX86.Prove.F9.PinsC.NatOpTblCells ∗ RO2 code ro k0 k1 x ∗
         (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ R))) ?_ hstk.2.2.2 hstk.2.2.1 hdf ?_
@@ -332,8 +332,8 @@ theorem fr_entry {k : Nat} (hk : XInfixAt codeFold k) {code ro : Program} {k0 k1
             (ConLecheX86.Prove.F9.PinsC.NatOpTblCells ∗ RO2 code ro k0 k1 x ∗ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ R))) from hm)
         refine Runs.mono (mark_runs (x := ⟨Wof x, ws, old, fl⟩) (R := ((P.top x - 8#64) ↦₆₄ (Host.addrOf j).toBitVec) ∗ (exactly (without (hT.union hE) (Wof x) 4096) ∗
           (ConLecheX86.Prove.F9.PinsC.NatOpTblCells ∗ RO2 code ro k0 k1 x ∗ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ R))) hmark ?_ ?_ ?_) ?_
-        · exact ⟨hl, hold, rfl, RdOK.of_wr hS, wrOK_inside hwW (fun y hy => hW.inside y (by unfold Named; simp only [hy, true_or, or_true])) (by omega),
-            wrOK_inside hwW (fun y hy => hW.inside y (by unfold Named; simp only [hy, or_true])) (by omega)⟩
+        · exact ⟨hl, hold, rfl, RdOK.of_wr hS, wrOK_inside hwW (fun y hy => hW.inside y (by unfold Named; simp only [hy, true_or, or_true])) (by lia),
+            wrOK_inside hwW (fun y hy => hW.inside y (by unfold Named; simp only [hy, or_true])) (by lia)⟩
         · exact hdf
         · exact hm'
         rintro ⟨s3, pc⟩ ⟨hpc, hsp3, ⟨-, -, -, -, g14, g15⟩, hdf3, hm3⟩
@@ -357,7 +357,7 @@ theorem fr_entry {k : Nat} (hk : XInfixAt codeFold k) {code ro : Program} {k0 k1
       xend
       refine Or.inl (Or.inl ⟨rfl, ⟨congrArg (fun r => r.toBitVec + 8#64) hsp, hdf, hsaved, ?_⟩, hkept, show (3#64 : BitVec 64).toNat < 4 by decide,
         fun h => absurd h (show (3#64 : BitVec 64) ≠ 0#64 by decide)⟩)
-      apply sysv_ret_mem (by omega)
+      apply sysv_ret_mem (by lia)
       rw [memRegion_zero, emp_sepConj, ← hsp]
       refine Satisfies.mono ?_ hm
       exact sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (entails_anyHeap _) (entails_refl _))
@@ -365,7 +365,7 @@ theorem fr_entry {k : Nat} (hk : XInfixAt codeFold k) {code ro : Program} {k0 k1
     xend
     refine Or.inl (Or.inl ⟨rfl, ⟨congrArg (fun r => r.toBitVec + 8#64) hsp, hdf, hsaved, ?_⟩, hkept, show (3#64 : BitVec 64).toNat < 4 by decide,
       fun h => absurd h (show (3#64 : BitVec 64) ≠ 0#64 by decide)⟩)
-    apply sysv_ret_mem (by omega)
+    apply sysv_ret_mem (by lia)
     rw [memRegion_zero, emp_sepConj, ← hsp]
     refine Satisfies.mono ?_ hm
     exact sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (entails_anyHeap _) (entails_refl _))

@@ -279,14 +279,14 @@ theorem fireExtent_one {ews : List (BitVec 64)} {o : Nat} (h : fireKind ews o = 
 theorem fireExtent_two {ews : List (BitVec 64)} {o : Nat} (h : fireKind ews o = 2) :
     (fireExtent ews o).2 = 1 + (fireLv ews o + 1) / 2 := by
   show (if fireKind ews o = 1 then _ else if fireKind ews o = 2 then _ else _) = _
-  rw [ite_eq_right (show ¬ (fireKind ews o = 1) by omega), if_pos h]
+  rw [ite_eq_right (show ¬ (fireKind ews o = 1) by lia), if_pos h]
 
 /-- The extent holds the kind word, for every kind. -/
 theorem fireExtent_pos (ews : List (BitVec 64)) (o : Nat) : 1 ≤ (fireExtent ews o).2 := by
   by_cases h1 : fireKind ews o = 1
-  · rw [fireExtent_one h1]; simp only [firePin]; omega
+  · rw [fireExtent_one h1]; simp only [firePin]; lia
   · by_cases h2 : fireKind ews o = 2
-    · rw [fireExtent_two h2]; omega
+    · rw [fireExtent_two h2]; lia
     · show 1 ≤ (if fireKind ews o = 1 then _ else if fireKind ews o = 2 then _ else _)
       rw [ite_eq_right h1, ite_eq_right h2]
       exact Nat.le_refl 1
@@ -295,8 +295,8 @@ theorem fireExtent_pos (ews : List (BitVec 64)) (o : Nat) : 1 ≤ (fireExtent ew
 theorem fireExtent_lv {ews : List (BitVec 64)} {o : Nat} (h : fireKind ews o = 1 ∨ fireKind ews o = 2) :
     firePin ews o ≤ fireBase ews o + (fireExtent ews o).2 := by
   rcases h with h | h
-  · rw [fireExtent_one h]; simp only [firePin]; omega
-  · rw [fireExtent_two h]; simp only [firePin]; omega
+  · rw [fireExtent_one h]; simp only [firePin]; lia
+  · rw [fireExtent_two h]; simp only [firePin]; lia
 
 /-- The text walks the fire record by position exactly here (`EnvFrame.FireWalked`, the 648 repair's fix 8). -/
 def FireWalked (ws : List (BitVec 64)) (o : Nat) : Prop :=

@@ -56,7 +56,7 @@ theorem rmC_ret {α β : Type} {sig : KSig α β} {m : α → EnvV → Bool → 
       sig.xcells x.a ∗ memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat)) ∗ R)) :
     (rmC V sig m n).Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [rmC, BitVec.sub_zero, memRegion_zero, emp_sepConj]
   refine Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono_left ?_)) hm
   exact Entails.sepExists_right v (Entails.sepExists_right σ' (Entails.sepExists_right x'
@@ -99,9 +99,9 @@ theorem span_of_viewE {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) 
   obtain ⟨ent, he, hn⟩ := ConLecheX86.Prove.F7.Arm.node_of_viewE hv
   obtain ⟨hs1, hs2⟩ := hok.wf.span h ent he
   have h3 : 3 ≤ ent.node.words := by
-    rw [hn]; cases v <;> simp only [Node.words] <;> (try split) <;> omega
+    rw [hn]; cases v <;> simp only [Node.words] <;> (try split) <;> lia
   have h1 := hok.wf.top_le; have h2 := hok.wf.cap_le; have h4 := hok.arena.len
   have hs2' : h + ent.node.words ≤ st.top := hs2
-  refine ⟨hs1, ?_, ?_, ?_⟩ <;> omega
+  refine ⟨hs1, ?_, ?_, ?_⟩ <;> lia
 
 end ConLecheX86.F2.Prove.F7.Arm

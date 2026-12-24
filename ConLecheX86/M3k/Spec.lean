@@ -116,7 +116,7 @@ structure KOK (P env : Env) (fe : EnvV) (s : RState) : Prop where
     env.find? n = some (.defnInfo cv v hint) ∧
     s.store.decodeE i = some (v.instantiateLevelParams cv.levelParams us) ∧
     us.length = cv.levelParams.length
-  ruleBody : ∀ c j ls i, s.ruleBody.get? (c, j, ls) = some i →
+  ruleBody : ∀ c j ls i, s.RuleHas (c, j, ls) i →
     ∃ nc nj us cv mI rP isK rules rl,
     s.store.decodeN c = some nc ∧ s.store.decodeN j = some nj ∧ s.store.decodeLs ls = some us ∧
     (P.find? nc).isSome ∧ env.find? nc = some (.recInfo cv mI rP isK rules) ∧

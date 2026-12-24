@@ -34,11 +34,11 @@ theorem wordsRO_cell (a : BitVec 64) (ws : List (BitVec 64)) (j : Nat) (hj : j <
 
 private theorem addr_idx {a ea : BitVec 64} {off : Nat} (hk : (ea - a).toNat = off) (hal : off % 8 = 0) :
     ea = a + BitVec.ofNat 64 (8 * (off / 8)) := by
-  rw [X86WP.eq_add_of_toNat hk]; congr 2; omega
+  rw [X86WP.eq_add_of_toNat hk]; congr 2; lia
 
 private theorem addr_at {a ea : BitVec 64} {off : Nat} (hk : (ea - a).toNat = off) :
     ea = a + BitVec.ofNat 64 (8 * (off / 8)) + BitVec.ofNat 64 (off % 8) := by
-  rw [X86WP.eq_add_of_toNat hk, BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; omega
+  rw [X86WP.eq_add_of_toNat hk, BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; lia
 
 /-- A 64-bit load inside a read-only word list. -/
 @[xside] theorem MemRd.of_words64RO_in {P F : SepProp} {a ea : BitVec 64} {ws : List (BitVec 64)} {off : Nat}
@@ -106,11 +106,11 @@ theorem nestHoleAt_prog {ctx : NestCtx} {prog : List NestHole} {i : Nat}
     (h1 : ctx.nP + ctx.names.length ≤ i) (h2 : i - ctx.nP - ctx.names.length < prog.length) :
     ∃ hl : NestHole, nestHoleAt ctx prog i = some hl ∧
       hl = prog[i - ctx.nP - ctx.names.length] := by
-  have hle : ctx.rootHoles.length ≤ i - ctx.nP := by rw [rootHoles_length]; omega
+  have hle : ctx.rootHoles.length ≤ i - ctx.nP := by rw [rootHoles_length]; lia
   have hj : i - ctx.nP - ctx.rootHoles.length < prog.length := by rw [rootHoles_length]; exact h2
   refine ⟨prog[i - ctx.nP - ctx.rootHoles.length], ?_, ?_⟩
   · unfold nestHoleAt
-    rw [if_pos (by omega), List.getElem?_append_right hle, List.getElem?_eq_getElem hj]
+    rw [if_pos (by lia), List.getElem?_append_right hle, List.getElem?_eq_getElem hj]
   · congr 1
     rw [rootHoles_length]
 
@@ -129,7 +129,7 @@ theorem u64At_lo_nat {us : List (BitVec 32)} {j a b : Nat} (h : u64At us j = pac
   have h0 := (us.getD j 0).isLt
   have h1 := (us.getD (j + 1) 0).isLt
   show (us.getD j 0).toNat = a
-  omega
+  lia
 
 theorem ix4_addr2 (a idx : BitVec 64) (n : Nat) (hi : idx.toNat = n) :
     a + BitVec.ofNat 64 (4 * (n + 2)) = a + idx * 4#64 + 8#64 := by
@@ -137,7 +137,7 @@ theorem ix4_addr2 (a idx : BitVec 64) (n : Nat) (hi : idx.toNat = n) :
   congr 1
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_mul, BitVec.toNat_add, BitVec.toNat_ofNat, hi]
-  omega
+  lia
 
 variable (T : TierI) [XHost]
 
@@ -146,7 +146,7 @@ theorem addr32_succ (H : BitVec 64) (j : Nat) :
     H + 32#64 + BitVec.ofNat 64 (32 * j) = H + BitVec.ofNat 64 (32 * (j + 1)) := by
   rw [BitVec.add_assoc]; congr 1
   change BitVec.ofNat 64 32 + BitVec.ofNat 64 (32 * j) = BitVec.ofNat 64 (32 * (j + 1))
-  rw [BitVec.ofNat_add_ofNat]; congr 1; omega
+  rw [BitVec.ofNat_add_ofNat]; congr 1; lia
 
 /-- The holes of a PROG around hole `j`. -/
 theorem holesNRO_split : ∀ (H : BitVec 64) (prog : List NestHole) (j : Nat) (hj : j < prog.length),
@@ -159,7 +159,7 @@ theorem holesNRO_split : ∀ (H : BitVec 64) (prog : List NestHole) (j : Nat) (h
       Nat.mul_zero, emp_sepConj]
     rw [show BitVec.ofNat 64 0 = 0#64 from rfl, BitVec.add_zero]
   | H, hl :: hs, j + 1, hj => by
-    have hj' : j < hs.length := by simp only [List.length_cons] at hj; omega
+    have hj' : j < hs.length := by simp only [List.length_cons] at hj; lia
     simp only [HolesNRO, List.take_succ_cons, List.getElem_cons_succ, List.drop_succ_cons,
       holesNRO_split (H + 32#64) hs j hj', addr32_succ, sepConj_assoc]
 
@@ -186,11 +186,11 @@ theorem r_hole' {k : Nat} (hk : XInfixAt fnIbNestPos k) (c nd f : Nat) (hnd : 11
   have hu2 : (u.x.img.us.getD (q.hd + 2) 0#32).toNat = i := u64At_lo_nat hfld' hi32
   have h3 : 3 ≤ (Node.e (.fvar i ty)).units := by
     unfold Node.units; split
-    · omega
-    · have := ConLecheX86.Prove.Store.two_le_words (Node.e (.fvar i ty)); omega
+    · lia
+    · have := ConLecheX86.Prove.Store.two_le_words (Node.e (.fvar i ty)); lia
   have h14 : s.regs.r14.toBitVec = x.S := by rw [hregs.r14]; exact hfix.S
   have h15 : s.regs.r15.toBitVec = x.B := by rw [hregs.r15]; exact hfix.B
-  have hi2 : @LT.lt Nat instLTNat (q.hd + 2) u.x.img.us.length := by omega
+  have hi2 : @LT.lt Nat instLTNat (q.hd + 2) u.x.img.us.length := by lia
   have ha2 : x.B + BitVec.ofNat 64 (4 * (q.hd + 2)) =
       s.regs.r15.toBitVec + s.regs.rax.toBitVec * 4#64 + 8#64 := by
     rw [← h15]; exact ix4_addr2 _ _ _ hrax
@@ -211,11 +211,11 @@ theorem r_hole' {k : Nat} (hk : XInfixAt fnIbNestPos k) (c nd f : Nat) (hnd : 11
   refine wpS_sepExists fun ns => wpS_pureL fun hns => ?_
   have hrdC : RdOK s.regs.rbx.toBitVec 88 := by rw [hregs.rbx]; exact hcw.2.2.2.2.2.2.2.2.2.2.2.2
   have hAi : (BitVec.setWidth 64 (u.x.img.us.getD (q.hd + 2) 0#32)).toNat = i := by
-    rw [BitVec.toNat_setWidth, hu2]; omega
+    rw [BitVec.toNat_setWidth, hu2]; lia
   have hBn : (BitVec.setWidth 64 (BitVec.setWidth 32 (cw.getD 0 0#64 >>> 32))).toNat = x.a.ctx.nP := by
-    rw [← hcw.2.2.1]; simp only [hi32, BitVec.toNat_setWidth]; omega
+    rw [← hcw.2.2.1]; simp only [hi32, BitVec.toNat_setWidth]; lia
   have hCn : (BitVec.setWidth 64 (BitVec.setWidth 32 (cw.getD 0 0#64 >>> 0))).toNat = x.a.ctx.names.length := by
-    rw [← hcw.2.1]; simp only [lo32, BitVec.toNat_setWidth, BitVec.ushiftRight_zero]; omega
+    rw [← hcw.2.1]; simp only [lo32, BitVec.toNat_setWidth, BitVec.ushiftRight_zero]; lia
   have hnsl : ns.length = x.a.ctx.names.length := by
     rw [← hcw.2.2.2.2.1, ← hns.1, List.length_map]
   rw [X86WP.Heap.WordList.words32_cell x.B u.x.img.us (q.hd + 2) hi2, ha2, ← hregs.rbx]
@@ -227,13 +227,13 @@ theorem r_hole' {k : Nat} (hk : XInfixAt fnIbNestPos k) (c nd f : Nat) (hnd : 11
     have hjae : BitVec.ult ((BitVec.setWidth 64 (u.x.img.us.getD (q.hd + 2) 0#32)) -
         (BitVec.setWidth 64 (BitVec.setWidth 32 (cw.getD 0 0#64 >>> 32)))) (BitVec.setWidth 64 (BitVec.setWidth 32 (cw.getD 0 0#64 >>> 0))) = false := by assumption
     have hnP : x.a.ctx.nP ≤ i := by
-      have h := hjb; simp only [BitVec.ult, decide_eq_false_iff_not] at h; omega
+      have h := hjb; simp only [BitVec.ult, decide_eq_false_iff_not] at h; lia
     have hsub : ((BitVec.setWidth 64 (u.x.img.us.getD (q.hd + 2) 0#32)) -
         (BitVec.setWidth 64 (BitVec.setWidth 32 (cw.getD 0 0#64 >>> 32)))).toNat = i - x.a.ctx.nP := by
-      rw [BitVec.toNat_sub, hAi, hBn]; omega
+      rw [BitVec.toNat_sub, hAi, hBn]; lia
     have hge : x.a.ctx.nP + x.a.ctx.names.length ≤ i := by
       have h := hjae; simp only [BitVec.ult, decide_eq_false_iff_not] at h
-      rw [hsub, hCn] at h; omega
+      rw [hsub, hCn] at h; lia
     xcut (ConLecheX86.F2.Prove.F11.Nest.Pos.Cut.phole u q i fw)
     ·
       refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, hwok, hspok, ⟨ty, hview⟩, hslot, hspslot, hfix,
@@ -268,16 +268,16 @@ theorem r_hole' {k : Nat} (hk : XInfixAt fnIbNestPos k) (c nd f : Nat) (hnd : 11
       xnormt
       xent
     · simp only [ConLecheX86.F2.Prove.F11.Nest.Pos.posMeas, X86WP.Loop.lex, mW]
-      omega
+      lia
   · have hjb : (BitVec.setWidth 64 (u.x.img.us.getD (q.hd + 2) 0#32)).ult
         (BitVec.setWidth 64 (BitVec.setWidth 32 (cw.getD 0 0#64 >>> 32))) = false := by assumption
     have hjae : BitVec.ult ((BitVec.setWidth 64 (u.x.img.us.getD (q.hd + 2) 0#32)) -
         (BitVec.setWidth 64 (BitVec.setWidth 32 (cw.getD 0 0#64 >>> 32)))) (BitVec.setWidth 64 (BitVec.setWidth 32 (cw.getD 0 0#64 >>> 0))) = true := by assumption
     have hnP : x.a.ctx.nP ≤ i := by
-      have h := hjb; simp only [BitVec.ult, decide_eq_false_iff_not] at h; omega
+      have h := hjb; simp only [BitVec.ult, decide_eq_false_iff_not] at h; lia
     have hsub : ((BitVec.setWidth 64 (u.x.img.us.getD (q.hd + 2) 0#32)) -
         (BitVec.setWidth 64 (BitVec.setWidth 32 (cw.getD 0 0#64 >>> 32)))).toNat = i - x.a.ctx.nP := by
-      rw [BitVec.toNat_sub, hAi, hBn]; omega
+      rw [BitVec.toNat_sub, hAi, hBn]; lia
     have hlt : i - x.a.ctx.nP < x.a.ctx.names.length := by
       have h := hjae; simp only [BitVec.ult, decide_eq_true_eq] at h
       rw [hsub, hCn] at h; exact h
@@ -312,7 +312,7 @@ theorem r_hole' {k : Nat} (hk : XInfixAt fnIbNestPos k) (c nd f : Nat) (hnd : 11
       · xnormt
         rw [hsub, BitVec.toNat_setWidth, hmap]
         have h32 := hnIdx32
-        omega
+        lia
     ·
       refine SepProp.Satisfies.mono ?_ hm
       simp only [ConLecheX86.F2.Prove.F11.Nest.Pos.PosMem, ConLecheX86.F2.Prove.F11.Nest.Pos.PosRecs, NctxFix, ConLecheX86.F2.Prove.F7.KCells, StoreCells2]
@@ -334,15 +334,15 @@ theorem r_hole' {k : Nat} (hk : XInfixAt fnIbNestPos k) (c nd f : Nat) (hnd : 11
       xnormt
       xent
     · simp only [ConLecheX86.F2.Prove.F11.Nest.Pos.posMeas, X86WP.Loop.lex, mW]
-      omega
+      lia
 
-private theorem addr_mid8 (a b : BitVec 64) : a + 8#64 + b = a + b + 8#64 := by bv_omega
+private theorem addr_mid8 (a b : BitVec 64) : a + 8#64 + b = a + b + 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 omit [XHost] in
 /-- `PH_NIDX` (4 bytes at 28) lies inside the hole's 32: the offset goal of `RdOK.within` at the block's two
 address forms. -/
 private theorem off_nidx (z : BitVec 64) : ((z + 36#64) - (z + 8#64)).toNat + 4 ≤ 32 := by
-  rw [X86WP.add_sub_add_cancel]; bv_omega
+  rw [X86WP.add_sub_add_cancel]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 set_option maxHeartbeats 1000000 in
 set_option maxRecDepth 8000 in
@@ -356,19 +356,19 @@ theorem r_phole' {k : Nat} (hk : XInfixAt fnIbNestPos k) (c nd f : Nat) (hnd : 1
   obtain ⟨hregs, hwok, hspok, hhdf, hslot, hspslot, hfix, hge, hrax, hrcx⟩ := hpre
   have hfwlen : fw.length = 9 := hslot.len
   have h104 : x.lo.toNat + 104 ≤ t.regs.rsp.toBitVec.toNat := by
-    have hn := hfix.need; have hc' := hfix.ndc; omega
+    have hn := hfix.need; have hc' := hfix.ndc; lia
   obtain ⟨hsr, hsw⟩ : StackAt 104 t.regs.rsp.toBitVec := hfix.area.guard h104
   rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 104 = s.regs.rbp.toBitVec by rw [hregs.rbp]] at hsr hsw
   have hraxb := s.regs.rax.toBitVec.isLt
   have hrcxb := s.regs.rcx.toBitVec.isLt
   have hjn : (s.regs.rax.toBitVec - s.regs.rcx.toBitVec).toNat =
       i - x.a.ctx.nP - x.a.ctx.names.length := by
-    rw [BitVec.toNat_sub, hrax, hrcx]; omega
+    rw [BitVec.toNat_sub, hrax, hrcx]; lia
   have hshl : (s.regs.rax.toBitVec - s.regs.rcx.toBitVec) <<< 5 =
       BitVec.ofNat 64 (32 * (i - x.a.ctx.nP - x.a.ctx.names.length)) := by
     apply BitVec.eq_of_toNat_eq
     rw [BitVec.toNat_shiftLeft, BitVec.toNat_ofNat, hjn, Nat.shiftLeft_eq]
-    omega
+    lia
   simp only [ConLecheX86.F2.Prove.F11.Nest.Pos.PosMem, ConLecheX86.F2.Prove.F11.Nest.Pos.PosRecs, SlotW, ProgRO, ← hregs.rbp, ← hslot.prog]
   simp only [sepExists_sepConj_left, sepExists_sepConj_right]
   simp only [sepConj_assoc]
@@ -399,7 +399,7 @@ theorem r_phole' {k : Nat} (hk : XInfixAt fnIbNestPos k) (c nd f : Nat) (hnd : 1
         (x.a.prog[i - x.a.ctx.nP - x.a.ctx.names.length]'hjp).nIdx := hhw.2.2
     have hrdx : (BitVec.setWidth 64 (BitVec.setWidth 32 (hw.getD 3 0#64 >>> 32))).toNat =
         (x.a.prog[i - x.a.ctx.nP - x.a.ctx.names.length]'hjp).nIdx := by
-      rw [← hnidx]; simp only [BitVec.toNat_setWidth]; omega
+      rw [← hnidx]; simp only [BitVec.toNat_setWidth]; lia
     xrun hk
     xcut (ConLecheX86.F2.Prove.F11.Nest.Pos.Cut.hargs u q i (x.a.prog[i - x.a.ctx.nP - x.a.ctx.names.length]'hjp).nIdx fw)
     ·
@@ -435,6 +435,6 @@ theorem r_phole' {k : Nat} (hk : XInfixAt fnIbNestPos k) (c nd f : Nat) (hnd : 1
       xnormt
       xent
     · simp only [ConLecheX86.F2.Prove.F11.Nest.Pos.posMeas, X86WP.Loop.lex, mW]
-      omega
+      lia
 
 end ConLecheX86.F2.Prove.F11.Nest.PosHole

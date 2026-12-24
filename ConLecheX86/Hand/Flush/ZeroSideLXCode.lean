@@ -33,7 +33,7 @@ cap_zero_side:
   shrq $4, %rsi
   addq $1, %rsi
   shlq $4, %rsi
-  callq cap_zero_seen
+  callq cap_zero_rules
   movq 912(%r14), %rdi
   movq 624(%r14), %rsi
   shrq $4, %rsi

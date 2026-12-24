@@ -56,17 +56,17 @@ theorem names_tierE (M : LMap) (L : WholeLaws L2) (T : TierI) (hV : T.V = wholeK
   have hneed' : y.lo.toNat + 2048 ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
   have hdi' : t.noMem.regs.rdi.toBitVec = y.d.b.bb + BitVec.ofNat 64 (8 * j) := by rw [hdi, hL]
   have hjK : j + lpsWords y.a.lps.length ≤ y.d.b.bw.length := Nat.le_trans hat.1 htop
-  have hj : j ≤ y.d.b.bw.length := by omega
-  have hsl : ((y.d.b.bw.drop j).take (lpsWords y.a.lps.length)).length = lpsWords y.a.lps.length := by rw [List.length_take, List.length_drop]; omega
-  have hn : y.a.lps.length + 1 ≤ 2 * ((y.d.b.bw.drop j).take (lpsWords y.a.lps.length)).length := by rw [hsl]; unfold lpsWords; omega
+  have hj : j ≤ y.d.b.bw.length := by lia
+  have hsl : ((y.d.b.bw.drop j).take (lpsWords y.a.lps.length)).length = lpsWords y.a.lps.length := by rw [List.length_take, List.length_drop]; lia
+  have hn : y.a.lps.length + 1 ≤ 2 * ((y.d.b.bw.drop j).take (lpsWords y.a.lps.length)).length := by rw [hsl]; unfold lpsWords; lia
   have hpl := pvOf_length hn
   have hnames : ConLecheX86.Prove.F9.Lp.names (pvOf ((y.d.b.bw.drop j).take (lpsWords y.a.lps.length)) y.a.lps.length) = y.a.lps := by
     refine names_pv hn fun i hi => ?_
-    rw [u32At_slice y.d.b.bw j (lpsWords y.a.lps.length) (i + 1) (by unfold lpsWords; omega)]
+    rw [u32At_slice y.d.b.bw j (lpsWords y.a.lps.length) (i + 1) (by unfold lpsWords; lia)]
     exact hat.2.2 i hi
   have hps : ConLecheX86.Prove.F9.Lp.PsOK (pvOf ((y.d.b.bw.drop j).take (lpsWords y.a.lps.length)) y.a.lps.length) := by
     refine psOK_pv hn ?_
-    rw [u32At_slice y.d.b.bw j (lpsWords y.a.lps.length) 0 (by unfold lpsWords; omega)]
+    rw [u32At_slice y.d.b.bw j (lpsWords y.a.lps.length) 0 (by unfold lpsWords; lia)]
     exact hat.2.1
   have hblk : y.d.b.cells = (ConLecheX86.Prove.F9.pointsToWords32RO (y.d.b.bb + BitVec.ofNat 64 (8 * j)) (pvOf ((y.d.b.bw.drop j).take (lpsWords y.a.lps.length)) y.a.lps.length) ∗
       ((y.d.b.bb ↦₆₄ᵣ* y.d.b.bw.take j) ∗ (((y.d.b.bb + BitVec.ofNat 64 (8 * j) + BitVec.ofNat 64 (8 * ((y.d.b.bw.drop j).take (lpsWords y.a.lps.length)).length)) ↦₆₄ᵣ*
@@ -93,11 +93,11 @@ theorem names_tierE (M : LMap) (L : WholeLaws L2) (T : TierI) (hV : T.V = wholeK
     unfold WCells lst
     simp only [ite_true, w, Fr]
     exact Entails.of_eq (by ac_rfl)
-  · exact ⟨h14, h15, hsi, hrep, hdec, hps, by show y.lo.toNat + 80 ≤ y.g.1.lim.toNat; omega, by show y.lo.toNat + 80 ≤ _; omega⟩
+  · exact ⟨h14, h15, hsi, hrep, hdec, hps, by show y.lo.toNat + 80 ≤ y.g.1.lim.toNat; lia, by show y.lo.toNat + 80 ≤ _; lia⟩
   · refine ⟨⟨hka.1, hka.2.1, hka.2.2.1, hka.2.2.2.2⟩, hSA, ?_⟩
     show RdOK t.noMem.regs.rdi.toBitVec (4 * (pvOf ((y.d.b.bw.drop j).take (lpsWords y.a.lps.length)) y.a.lps.length).length)
     rw [hdi', hpl]
-    exact hbl.sub (8 * j) _ (by unfold lpsWords at hjK; omega)
+    exact hbl.sub (8 * j) _ (by unfold lpsWords at hjK; lia)
   ·
     intro s _
     show (∃∗ b : Bool, ∃∗ p : Store × StoreImg2 × FrLpu.Img, _) ∗ _ ⊢ _

@@ -47,16 +47,16 @@ theorem r_gprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
   have hwl : g.way v d < g.n := g.way_lt v d
   have hn56 : g.n ≤ 2 ^ 56 := by
     unfold GenImg.n
-    exact Nat.pow_le_pow_right (by omega) hlgl
-  have hix : s.regs.rax.toBitVec.toNat / 8 = g.way v d := by omega
+    exact Nat.pow_le_pow_right (by lia) hlgl
+  have hix : s.regs.rax.toBitVec.toNat / 8 = g.way v d := by lia
   have hcap : x.st.top ≤ x.st.cap := hok.1.wf2.top_le
   have hcap32 : x.st.cap ≤ 2 ^ 32 := hok.1.wf2.cap_le
   have htop : x.img.top = x.st.top := hok.1.top
-  have hh32 : h < 2 ^ 32 := by omega
+  have hh32 : h < 2 ^ 32 := by lia
   have hh1 : 1 ≤ h := by
     have hs := (hok.1.wf2.span h entv hentv).1
     simp only [Handle] at hs
-    omega
+    lia
   simp only [cutCells2, StoreCells2, GenCells]
   rw [← hr11]
   have hd32 := hinv.tables.tgen.seqLen_lt
@@ -68,7 +68,7 @@ theorem r_gprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
       intro e he
       rcases Nat.lt_or_ge e d with h1 | h1
       · exact hmiss e h1
-      · obtain rfl : e = d := by omega
+      · obtain rfl : e = d := by lia
         exact hnz
     exact ⟨hinv.tables.tgen.next_lt hall, hall⟩
   xrun hk
@@ -95,18 +95,18 @@ theorem r_gprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
              | xsep hm)
         | (simp only [cutCells2, StoreCells2, GenCells]
            xsep hm)
-    · exact room_lt (by omega)
+    · exact room_lt (by lia)
   ·
     have hzz : g.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 = 0#64 := by with_reducible assumption
     have hz0 : g.slot (g.way v d) = 0#64 := by
       show g.slots.getD _ 0#64 = 0#64
       rw [← hix, hzz]
     have hwfc : (cutTo x.st h).WF :=
-      cutTo_wf2 hok.1.wf2 hinv.below (by omega) hh1
+      cutTo_wf2 hok.1.wf2 hinv.below (by lia) hh1
     have hszn : entv.node.units = sz := by rw [hnodev, hwords]
     have hsz1 : 1 ≤ sz := by
       have h2 := units_ge_three v
-      omega
+      lia
     obtain ⟨hkav, hklv, hkpv⟩ := keys_of_inGen hinGen
     have hcg : genEnterCount x.st (h + sz) = genEnterCount x.st h + 1 :=
       genEnterCount_one hok.1.wf2 hentv hszn (by rw [hnodev]; exact hinGen) (by rw [hnodev]; exact hnl)
@@ -114,7 +114,7 @@ theorem r_gprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
     have hlimg : g.count < g.limit := by
       have hc := hinv.room.count_gen
       have hl := hinv.room.limit_gen
-      omega
+      lia
     have hca : enterCount x.st (h + sz) keyApp = enterCount x.st h keyApp :=
       enterCount_other hok.1.wf2 hentv hszn (by rw [hnodev]; exact hkav)
     have hcl : enterCount x.st (h + sz) keyLam = enterCount x.st h keyLam :=
@@ -122,7 +122,7 @@ theorem r_gprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
     have hcp : enterCount x.st (h + sz) keyPi = enterCount x.st h keyPi :=
       enterCount_other hok.1.wf2 hentv hszn (by rw [hnodev]; exact hkpv)
     have hat : (cutTo x.st (h + sz)).node? h = some v := by
-      rw [cutTo_node?, if_pos (show h < h + sz by omega)]
+      rw [cutTo_node?, if_pos (show h < h + sz by lia)]
       exact hv
     have hagree : ∀ q : Handle, (q : Nat) ≠ h →
         (cutTo x.st (h + sz)).node? q = (cutTo x.st h).node? q :=
@@ -134,7 +134,7 @@ theorem r_gprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
       rw [hat] at hv'
       exact (Option.some.inj hv').symm
     have hput : GenOKx (cutTo x.st (h + sz)) (g.put (g.way v d) (slotWord v h)) := by
-      refine GenOKx.put_fix hinv.tables.tgen hwfc hinGen ?_ (by rw [cutTo_top]; omega) hz0
+      refine GenOKx.put_fix hinv.tables.tgen hwfc hinGen ?_ (by rw [cutTo_top]; lia) hz0
         (fun e he => hmiss e he) hlimg
       intro q
       rw [cutTo_top]
@@ -159,10 +159,10 @@ theorem r_gprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
     have hvc : (cutTo x.st (h + sz)).node? h = some entv.node := by rw [hnodev]; exact hat
     obtain ⟨hfix, hkey, hbig, hnat⟩ := payload_at_cut2 hok.2.2 hve hvc hinv.arena
     have hrdiv : s.regs.rdi.toBitVec = BitVec.ofNat 64 h := by
-      apply BitVec.eq_of_toNat_eq; rw [hrdi, BitVec.toNat_ofNat]; omega
+      apply BitVec.eq_of_toNat_eq; rw [hrdi, BitVec.toNat_ofNat]; lia
     have hhash := hash32_lt v
     have hrdxv : s.regs.rdx.toBitVec = BitVec.ofNat 64 (hash32 v) := by
-      apply BitVec.eq_of_toNat_eq; rw [hrdx, BitVec.toNat_ofNat]; omega
+      apply BitVec.eq_of_toNat_eq; rw [hrdx, BitVec.toNat_ofNat]; lia
     xcut (Cut2.next img (g.put (g.way v d) (slotWord v h)) h sz)
     · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
         ?_, (by rw [← hszn]; exact hrestv), hsz1, hrsi, hlt⟩
@@ -178,7 +178,7 @@ theorem r_gprobe {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
         ConLecheX86.Prove.Store.GenFix.gput_count, ConLecheX86.Prove.Store.GenFix.gput_limit, gput_flg,
         ConLecheX86.Prove.Store.GenFix.gput_slots]
       xsep hm
-    · exact next_lt_room (by have := units_ge_three v; omega) hspan
+    · exact next_lt_room (by have := units_ge_three v; lia) hspan
   ·
     have hnz : (g.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 == 0#64) = false := by with_reducible assumption
     obtain ⟨hd1, hall⟩ := hocc (by

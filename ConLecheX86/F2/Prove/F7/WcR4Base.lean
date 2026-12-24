@@ -27,7 +27,7 @@ def SameH : Prop :=
   ∀ (fe : EnvV) (e : Bool) (k : KnotH) (d : Nat) (σ : RState) (cur h : Handle) (hv : NodeE) (args : List Handle),
     σ.store.WF → Red.appFnS σ.store cur = some h → Red.appArgsAccS σ.store cur [] = some args →
     σ.store.viewE? h = some hv → Red.isStuckHeadN hv = false → (∀ ty b, hv ≠ .lam ty b) →
-    whnfAppHF2 fe e k d h args.toArray 0 σ = .ok (.done cur, σ)
+    whnfAppHF2 fe e k d cur h args.toArray 0 σ = .ok (.done cur, σ)
 
 /-- `mkApp` of an application node that is in the store: an intern hit, the node itself, the state unchanged. -/
 theorem mkAppF2_hit {σ : RState} {f a x : Handle} (hwf : σ.store.WF) (hx : σ.store.viewE? x = some (.app f a)) :
@@ -49,12 +49,12 @@ theorem appFnS_self_of {st : Store} {x : Handle} {v : NodeE} (hv : st.viewE? x =
 
 /-- **The rebuild of a spine on its own head** (`h` not stuck, not a λ): from argument 0 the model's `whnfAppHF2`
 walks to `x` itself after `x`'s own arguments, the state unchanged. -/
-theorem rebuild_gen {fe : EnvV} {e : Bool} {k : KnotH} {d : Nat} {σ : RState} (hwf : σ.store.WF) {h : Handle}
+theorem rebuild_gen {ap : Handle} {fe : EnvV} {e : Bool} {k : KnotH} {d : Nat} {σ : RState} (hwf : σ.store.WF) {h : Handle}
     {hv : NodeE} (hhv : σ.store.viewE? h = some hv) (hstuck : Red.isStuckHeadN hv = false)
     (hnl : ∀ ty b, hv ≠ .lam ty b) (L : List Handle) :
     ∀ (x : Handle) (acc : List Handle), Red.appArgsAccS σ.store x acc = some L → Red.appFnS σ.store x = some h →
       ∃ pre : List Handle, L = pre ++ acc ∧
-        whnfAppHF2 fe e k d h L.toArray 0 σ = whnfAppHF2 fe e k d x L.toArray pre.length σ := by
+        whnfAppHF2 fe e k d ap h L.toArray 0 σ = whnfAppHF2 fe e k d ap x L.toArray pre.length σ := by
   intro x
   induction x using Nat.strongRecOn with
   | ind x ih =>
@@ -119,18 +119,18 @@ theorem rebuild_gen {fe : EnvV} {e : Bool} {k : KnotH} {d : Nat} {σ : RState} (
 
 theorem same_h : SameH := by
   intro fe e k d σ cur h hv args hwf hA hargs hhv hstuck hnl
-  obtain ⟨pre, hpre, heq⟩ := rebuild_gen (fe := fe) (e := e) (k := k) (d := d) hwf hhv hstuck hnl args cur []
+  obtain ⟨pre, hpre, heq⟩ := rebuild_gen (ap := cur) (fe := fe) (e := e) (k := k) (d := d) hwf hhv hstuck hnl args cur []
     hargs hA
   rw [heq]
   have hlen : pre.length = args.toArray.size := by rw [hpre]; simp
-  rw [whnfAppHF2, dite_eq_right (by omega)]
+  rw [whnfAppHF2, dite_eq_right (by lia)]
   rfl
 
 /-- The non-λ spine's run when the model's rebuild gives `cur` back with the state unchanged: the finish with
 `cur` (the key is not pushed: the answer is `cur`). -/
 theorem nlRest_same {L : WcL} {fe : EnvV} {e : Bool} {k : KnotH} {d : Nat} {c : Bool} {m : Nat}
     {P : List Handle} {cur h : Handle} {args : Array Handle} {σ : RState}
-    (hw : whnfAppHF2 fe e k d h args 0 σ = .ok (.done cur, σ)) :
+    (hw : whnfAppHF2 fe e k d cur h args 0 σ = .ok (.done cur, σ)) :
     nlRest L fe e k d c m P cur h args σ = finH L fe e c (pushKey (!c && !(cur == cur)) cur P) cur σ := by
   unfold nlRest
   rw [RM.bind_ok hw]
@@ -141,14 +141,14 @@ theorem live_small {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h 
     h ≠ 0 ∧ h + 3 ≤ img.us.length ∧ h < 2 ^ 32 := by
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp (show (st.viewE? h).isSome = true from hl)
   obtain ⟨-, -, h2, -, h32⟩ := live_facts2 hok hv
-  exact ⟨by omega, live_units3 hok hv, h32⟩
+  exact ⟨by lia, live_units3 hok hv, h32⟩
 
 /-- `cmpl 32(%rbp), %eax` equal: the answer is the head. -/
 theorem eq_of_low32 {a b : BitVec 64} {x y : Nat} (ha : a.toNat = x) (hb : b.toNat = y) (hx : x < 2 ^ 32)
     (hy : y < 2 ^ 32) (h : BitVec.setWidth 32 a = BitVec.setWidth 32 b) : x = y := by
   have := congrArg BitVec.toNat h
   simp only [BitVec.toNat_setWidth] at this
-  omega
+  lia
 
 /-- The argument list of a spine exists wherever its count does (the model reads `cur`'s arguments at
 `whnf_core__ns_go`, the text only where it fills buffer A). -/

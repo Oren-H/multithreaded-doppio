@@ -48,7 +48,7 @@ theorem rsp_split8 {lo r : BitVec 64} (h : lo.toNat + 8 ≤ r.toNat) :
       memRegion (r - 8#64) 8 ∗ memRegion lo ((r - 8#64).toNat - lo.toNat) := by
   have hrl := r.isLt
   have hsub : (r - 8#64).toNat = r.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  rw [memRegion_split_below (n := 8) (by omega), hsub]
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  rw [memRegion_split_below (n := 8) (by lia), hsub]
 
 end ConLecheX86.Prove.Lvl.LvlC

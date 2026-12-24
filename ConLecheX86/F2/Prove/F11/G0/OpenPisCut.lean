@@ -31,23 +31,23 @@ variable [XHost]
 /-! ## Stack and room pieces -/
 
 omit [XHost] in
-theorem sub_8_8 (T : BitVec 64) : T - 8#64 - 8#64 = T - 16#64 := by bv_omega
+theorem sub_8_8 (T : BitVec 64) : T - 8#64 - 8#64 = T - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 omit [XHost] in
-theorem sub_16_8 (T : BitVec 64) : T - 16#64 - 8#64 = T - 24#64 := by bv_omega
+theorem sub_16_8 (T : BitVec 64) : T - 16#64 - 8#64 = T - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 omit [XHost] in
-theorem sub_24_8 (T : BitVec 64) : T - 24#64 - 8#64 = T - 32#64 := by bv_omega
+theorem sub_24_8 (T : BitVec 64) : T - 24#64 - 8#64 = T - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 omit [XHost] in
-theorem sub_32_8 (T : BitVec 64) : T - 32#64 - 8#64 = T - 40#64 := by bv_omega
+theorem sub_32_8 (T : BitVec 64) : T - 32#64 - 8#64 = T - 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 omit [XHost] in
 /-- The entry's `rsp` (`S + 40`) less the 48 bytes of the frame and a callee's return cell: the callee's entry. -/
-theorem sub_48 (S : BitVec 64) : S + 40#64 - BitVec.ofNat 64 48 = S - 8#64 := by bv_omega
+theorem sub_48 (S : BitVec 64) : S + 40#64 - BitVec.ofNat 64 48 = S - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 omit [XHost] in
-theorem add40_sub40 (S : BitVec 64) : S + 40#64 - 40#64 = S := by bv_omega
+theorem add40_sub40 (S : BitVec 64) : S + 40#64 - 40#64 = S := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 omit [XHost] in
 /-- The function's five frame words at the top of the stack area. -/
@@ -56,24 +56,24 @@ theorem split40 {lo T : BitVec 64} (h : lo.toNat + 40 ≤ T.toNat) :
       memRegion (T - 24#64) 8 ∗ memRegion (T - 32#64) 8 ∗ memRegion (T - 40#64) 8 ∗
       memRegion lo ((T - 40#64).toNat - lo.toNat) := by
   have hT := T.isLt
-  have e8 : (T - 8#64).toNat = T.toNat - 8 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have e16 : (T - 16#64).toNat = T.toNat - 16 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have e24 : (T - 24#64).toNat = T.toNat - 24 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have e32 : (T - 32#64).toNat = T.toNat - 32 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  rw [split8 (by omega), split8 (r := T - 8#64) (by omega), sub_8_8, split8 (r := T - 16#64) (by omega), sub_16_8,
-    split8 (r := T - 24#64) (by omega), sub_24_8, split8 (r := T - 32#64) (by omega), sub_32_8]
+  have e8 : (T - 8#64).toNat = T.toNat - 8 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have e16 : (T - 16#64).toNat = T.toNat - 16 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have e24 : (T - 24#64).toNat = T.toNat - 24 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have e32 : (T - 32#64).toNat = T.toNat - 32 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  rw [split8 (by lia), split8 (r := T - 8#64) (by lia), sub_8_8, split8 (r := T - 16#64) (by lia), sub_16_8,
+    split8 (r := T - 24#64) (by lia), sub_24_8, split8 (r := T - 32#64) (by lia), sub_32_8]
 
 omit [XHost] in
-theorem s40_8 (S : BitVec 64) : S + 40#64 - 8#64 = S + 32#64 := by bv_omega
+theorem s40_8 (S : BitVec 64) : S + 40#64 - 8#64 = S + 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 omit [XHost] in
-theorem s40_16 (S : BitVec 64) : S + 40#64 - 16#64 = S + 24#64 := by bv_omega
+theorem s40_16 (S : BitVec 64) : S + 40#64 - 16#64 = S + 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 omit [XHost] in
-theorem s40_24 (S : BitVec 64) : S + 40#64 - 24#64 = S + 16#64 := by bv_omega
+theorem s40_24 (S : BitVec 64) : S + 40#64 - 24#64 = S + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 omit [XHost] in
-theorem s40_32 (S : BitVec 64) : S + 40#64 - 32#64 = S + 8#64 := by bv_omega
+theorem s40_32 (S : BitVec 64) : S + 40#64 - 32#64 = S + 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 omit [XHost] in
 /-- The stack area of the call (`S + 40` = the entry's `rsp`, `S` the loop's) as the five frame words at `S + 32`,
@@ -82,8 +82,8 @@ theorem split40s {lo S : BitVec 64} (h : lo.toNat + 8 ≤ S.toNat) (h2 : S.toNat
     memRegion lo ((S + 40#64).toNat - lo.toNat) = memRegion (S + 32#64) 8 ∗ memRegion (S + 24#64) 8 ∗
       memRegion (S + 16#64) 8 ∗ memRegion (S + 8#64) 8 ∗ memRegion S 8 ∗ memRegion (S - 8#64) 8 ∗
       memRegion lo ((S - 8#64).toNat - lo.toNat) := by
-  have e : (S + 40#64).toNat = S.toNat + 40 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  rw [split40 (T := S + 40#64) (by omega), s40_8, s40_16, s40_24, s40_32, add40_sub40, split8 (r := S) h]
+  have e : (S + 40#64).toNat = S.toNat + 40 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  rw [split40 (T := S + 40#64) (by lia), s40_8, s40_16, s40_24, s40_32, add40_sub40, split8 (r := S) h]
 
 /-! ## The contract's pieces as they read (by `rfl`: no definition of another module is unfolded) -/
 
@@ -297,7 +297,7 @@ theorem meets_of {σ : Type} [IndCtx σ] (W : SView) {k : Nat} (hk : XInfixAt co
     (he : EntryRegion σ W) (hl : LoopRegion σ W) (hd : DoneRegion σ W) :
     (openPisC σ W).Meets 0 (Kraken.Labels.label! "ib_open_pis") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   have hreg : ∀ j, (cuts σ W x R ra t).Region ((openPisC σ W).Outcome 0 x R ra t) j := fun
     | .entry => he hk x R ra t

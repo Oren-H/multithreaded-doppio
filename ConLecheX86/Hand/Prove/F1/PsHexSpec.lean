@@ -49,7 +49,7 @@ theorem hexBytes_step {B v : List UInt8} {k h l : Nat} {c d : UInt8} (hv : Spec.
     (hd : Spec.hexDigit? d = some l) :
     Spec.hexBytes? (B.take (2 * (k + 1))) = some (v ++ [UInt8.ofNat (16 * h + l)]) := by
   have e : B.take (2 * (k + 1)) = B.take (2 * k) ++ [c, d] := by
-    rw [show 2 * (k + 1) = 2 * k + 1 + 1 by omega, List.take_add_one, List.take_add_one, h0, h1]
+    rw [show 2 * (k + 1) = 2 * k + 1 + 1 by lia, List.take_add_one, List.take_add_one, h0, h1]
     simp
   rw [e]
   exact hexBytes_snoc hc hd _ _ hv
@@ -61,12 +61,12 @@ theorem digit_num {b : BitVec 8} (h : (9#32).ult (BitVec.setWidth 32 b - 48#32) 
   have hb := b.isLt
   simp only [BitVec.ult, BitVec.toNat_sub, BitVec.toNat_setWidth, BitVec.toNat_ofNat,
     decide_eq_false_iff_not] at h
-  have h1 : 48 ≤ b.toNat ∧ b.toNat ≤ 57 := by omega
-  refine ⟨b.toNat - 48, by omega, ?_, ?_⟩
+  have h1 : 48 ≤ b.toNat ∧ b.toNat ≤ 57 := by lia
+  refine ⟨b.toNat - 48, by lia, ?_, ?_⟩
   · simp only [Spec.hexDigit?, UInt8.toNat_ofBitVec, h1, and_self, ite_true]
   · apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-    omega
+    lia
 
 /-- A byte that fails `cmpl $9` and passes `subl $49; cmpl $5` is a digit `a` .. `f`; its value is the register after
 `addl $10`. -/
@@ -77,13 +77,13 @@ theorem digit_alpha {b : BitVec 8} (h : (9#32).ult (BitVec.setWidth 32 b - 48#32
   have hb := b.isLt
   simp only [BitVec.ult, BitVec.toNat_sub, BitVec.toNat_setWidth, BitVec.toNat_ofNat,
     decide_eq_false_iff_not, decide_eq_true_eq] at h h'
-  have h1 : 97 ≤ b.toNat ∧ b.toNat ≤ 102 := by omega
-  have h2 : ¬ (48 ≤ b.toNat ∧ b.toNat ≤ 57) := by omega
-  refine ⟨b.toNat - 87, by omega, ?_, ?_⟩
+  have h1 : 97 ≤ b.toNat ∧ b.toNat ≤ 102 := by lia
+  have h2 : ¬ (48 ≤ b.toNat ∧ b.toNat ≤ 57) := by lia
+  refine ⟨b.toNat - 87, by lia, ?_, ?_⟩
   · simp only [Spec.hexDigit?, UInt8.toNat_ofBitVec, h1, h2, and_self, ite_true, ite_false]
   · apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-    omega
+    lia
 
 /-- The byte that `shll $4; addl` makes of two digits. -/
 theorem pair_byte {h l : Nat} (hh : h ≤ 15) (hl : l ≤ 15) :
@@ -92,7 +92,7 @@ theorem pair_byte {h l : Nat} (hh : h ≤ 15) (hl : l ≤ 15) :
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_add, BitVec.toNat_shiftLeft, BitVec.toNat_ofNat,
     Nat.shiftLeft_eq]
-  omega
+  lia
 
 /-- A byte list after the byte `v` is stored at `k`. -/
 theorem store_eq {buf : List (BitVec 8)} {k : Nat} (v : BitVec 8) (hk : k < buf.length) :
@@ -104,21 +104,21 @@ theorem store_eq {buf : List (BitVec 8)} {k : Nat} (v : BitVec 8) (hk : k < buf.
 
 theorem store_length {buf : List (BitVec 8)} {k : Nat} (v : BitVec 8) (hk : k < buf.length) :
     (buf.take k ++ v :: buf.drop (k + 1)).length = buf.length := by
-  simp only [List.length_append, List.length_take, List.length_cons, List.length_drop]; omega
+  simp only [List.length_append, List.length_take, List.length_cons, List.length_drop]; lia
 
 /-- The bytes after the store are the old ones. -/
 theorem store_get {buf : List (BitVec 8)} {k j : Nat} (v : BitVec 8) (hk : k < buf.length) (hj : k < j) :
     (buf.take k ++ v :: buf.drop (k + 1))[j]? = buf[j]? := by
-  rw [List.getElem?_append_right (by simp only [List.length_take]; omega), List.length_take,
-    Nat.min_eq_left (Nat.le_of_lt hk), show j - k = (j - k - 1) + 1 by omega, List.getElem?_cons_succ,
+  rw [List.getElem?_append_right (by simp only [List.length_take]; lia), List.length_take,
+    Nat.min_eq_left (Nat.le_of_lt hk), show j - k = (j - k - 1) + 1 by lia, List.getElem?_cons_succ,
     List.getElem?_drop]
-  congr 1; omega
+  congr 1; lia
 
 /-- The bytes up to the store: the old ones and the byte stored. -/
 theorem store_take {buf : List (BitVec 8)} {k : Nat} (v : BitVec 8) (hk : k < buf.length) :
     (buf.take k ++ v :: buf.drop (k + 1)).take (k + 1) = buf.take k ++ [v] := by
-  have hl : (buf.take k).length = k := by simp only [List.length_take]; omega
-  rw [List.take_append, hl, show k + 1 - k = 1 by omega, List.take_of_length_le (by omega)]
+  have hl : (buf.take k).length = k := by simp only [List.length_take]; lia
+  rw [List.take_append, hl, show k + 1 - k = 1 by lia, List.take_of_length_le (by lia)]
   simp
 
 end ConLecheX86.Hand.Prove.F1.PsHex

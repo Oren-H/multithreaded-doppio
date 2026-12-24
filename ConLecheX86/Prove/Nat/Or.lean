@@ -122,16 +122,16 @@ theorem or_canonical (A B : List (BitVec 64)) (hA : Canonical A) (hBA : B.length
   · have hl := opLoop_length orW A B A.length
     have hn : 0 < A.length := List.length_pos_iff.mpr h0
     have htop : (opLoop orW A B A.length).getD (A.length - 1) 0#64 ≠ 0#64 := by
-      rw [opLoop_getD orW A B A.length (A.length - 1) (by omega)]
+      rw [opLoop_getD orW A B A.length (A.length - 1) (by lia)]
       intro hz
       have := (BitVec.or_eq_zero_iff.mp hz).1
       rcases hA with hA | hA
       · exact h0 hA
       · apply hA
-        rw [List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by omega), ← this,
-          List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some]
-    have := canonical_take_of_top (opLoop orW A B A.length) (r := A.length) (by omega) (Or.inr htop)
-    rwa [List.take_of_length_le (by omega)] at this
+        rw [List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by lia), ← this,
+          List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia), Option.getD_some]
+    have := canonical_take_of_top (opLoop orW A B A.length) (r := A.length) (by lia) (Or.inr htop)
+    rwa [List.take_of_length_le (by lia)] at this
 
 theorem result_done (x : Args) (A B : List (BitVec 64)) (hAB : opLoop orW A B A.length = opLoop orW x.a x.b A.length)
     (hN : max x.a.length x.b.length = A.length) (hBA : B.length ≤ A.length) (hcA : Canonical A)
@@ -143,8 +143,8 @@ theorem result_done (x : Args) (A B : List (BitVec 64)) (hAB : opLoop orW A B A.
   have hna : x.a.length ≤ A.length := hN ▸ Nat.le_max_left _ _
   have hnb : x.b.length ≤ A.length := hN ▸ Nat.le_max_right _ _
   unfold OrResult
-  refine ⟨by rw [List.length_append, List.length_drop, hl]; omega, ?_⟩
-  rw [ite_eq_right_of_eq_false _ _ (eq_false (by omega)), hr, hN]
+  refine ⟨by rw [List.length_append, List.length_drop, hl]; lia, ?_⟩
+  rw [ite_eq_right_of_eq_false _ _ (eq_false (by lia)), hr, hN]
   refine ⟨rfl, ?_, ?_, ?_⟩
   · rw [List.take_left' hl, hAB, opLoop_value_full orW or rfl orW_toNat x.a x.b A.length hna hnb]
     rfl
@@ -161,7 +161,7 @@ def Args.pB (x : Args) (sw : Bool) : BitVec 64 := if sw then x.pa else x.pb
 
 theorem max_sw (x : Args) (sw : Bool) (h : (x.B sw).length ≤ (x.A sw).length) :
     max x.a.length x.b.length = (x.A sw).length := by
-  cases sw <;> simp only [Args.A, Args.B, Bool.false_eq_true, ↓reduceIte] at h ⊢ <;> omega
+  cases sw <;> simp only [Args.A, Args.B, Bool.false_eq_true, ↓reduceIte] at h ⊢ <;> lia
 
 theorem orLoop_sw (x : Args) (sw : Bool) (n : Nat) :
     opLoop orW (x.A sw) (x.B sw) n = opLoop orW x.a x.b n := by
@@ -191,7 +191,7 @@ theorem or_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData} (o' : 
       (((x.pa ↦₆₄ᵣ* x.a) ∗ (x.pb ↦₆₄ᵣ* x.b) ∗ (x.po ↦₆₄* o')) ∗ R)) :
     natOrC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [natOrC, BitVec.sub_zero]
   refine SepProp.Satisfies.mono ?_ hm
   refine SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.sepConj_mono (SepProp.entails_refl _) ?_)

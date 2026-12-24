@@ -27,11 +27,11 @@ theorem kind4 {ws : List (BitVec 64)} {lim o : Nat} {c : CInfoH} (h : KindAt ws 
     (h4 : ConLecheX86.Prove.Store.fld (ws.getD o 0) 0 8 = 4) : ∃ cv caps, c = .indInfo cv caps := by
   cases c with
   | indInfo cv caps => exact ⟨cv, caps, rfl⟩
-  | axiomInfo _ => simp only [KindAt] at h; omega
-  | thmInfo _ => simp only [KindAt] at h; omega
-  | defnInfo _ _ _ => simp only [KindAt] at h; have := h.1; omega
-  | ctorInfo _ _ _ _ => simp only [KindAt] at h; have := h.1; omega
-  | recInfo _ _ _ _ _ => simp only [KindAt] at h; have := h.1; omega
+  | axiomInfo _ => simp only [KindAt] at h; lia
+  | thmInfo _ => simp only [KindAt] at h; lia
+  | defnInfo _ _ _ => simp only [KindAt] at h; have := h.1; lia
+  | ctorInfo _ _ _ _ => simp only [KindAt] at h; have := h.1; lia
+  | recInfo _ _ _ _ _ => simp only [KindAt] at h; have := h.1; lia
 
 omit [XHost] in
 theorem fld0_8 (w : BitVec 64) : ConLecheX86.Prove.Store.fld w 0 8 = (w.setWidth 8).toNat := by
@@ -65,6 +65,6 @@ theorem addr_A (B I : BitVec 64) (n : Nat) (hI : I.toNat = n) :
     B + I * 8#64 + 4#64 = B + BitVec.ofNat 64 (8 * n) + 4#64 := by
   congr 1; congr 1; apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_mul, BitVec.toNat_ofNat, hI]
-  have := I.isLt; omega
+  have := I.isLt; lia
 
 end ConLecheX86.Prove.F11.G4T.FormerTy

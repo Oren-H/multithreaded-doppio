@@ -26,8 +26,8 @@ def domMatchGo (st : Store) (args : Array Handle) (n k : Nat) (h : Handle) (d : 
   | none => false
   | some (.bvar i) =>
     if hj : i - d < k ∧ i - d < n ∧ n ≤ args.size then
-      if i - d = 0 || lbrCut st (args[n - 1 - (i - d)]'(by omega)) d then
-        args[n - 1 - (i - d)]'(by omega) == t
+      if i - d = 0 || lbrCut st (args[n - 1 - (i - d)]'(by lia)) d then
+        args[n - 1 - (i - d)]'(by lia) == t
       else false
     else false
   | some (.fvar ..) | some (.sort _) | some (.const ..) | some (.natLit _) | some (.strLit _) => h == t
@@ -96,7 +96,7 @@ def domMatchSl (st : Store) (e : Handle) (vs : Array Handle) (t : Handle) : Bool
   else if st.lbr e = 0 then e == t
   else match st.viewE? e with
     | some (.bvar c) =>
-      if hc : c < vs.size then vs[vs.size - 1 - c]'(by omega) == t
+      if hc : c < vs.size then vs[vs.size - 1 - c]'(by lia) == t
       else false
     | _ => domMatchCall st e vs t
 
@@ -139,10 +139,10 @@ theorem domMatchGo_sound {st : Store} (hwf : st.WF) {args : Array Handle} {As : 
     simp only [hv] at hm
     by_cases hj : i - d < k ∧ i - d < n ∧ n ≤ args.size
     · rw [dite_cond_eq_true (eq_true hj)] at hm
-      have hw := ha.2 (n - 1 - (i - d)) (by omega) (by omega)
+      have hw := ha.2 (n - 1 - (i - d)) (by lia) (by lia)
       have hjl : i - d < (vsOf As n k).length := by rw [vsOf_length hkn hnA]; exact hj.1
       have hval : (Expr.bvar i).instantiateList (vsOf As n k) d =
-          (As[n - 1 - (i - d)]'(by omega)).instantiateList (vsOf As n (i - d)) d := by
+          (As[n - 1 - (i - d)]'(by lia)).instantiateList (vsOf As n (i - d)) d := by
         rw [iL_bvar_lo hdi hjl, vsOf_getElem hkn hnA, vsOf_take hkn hnA (Nat.le_of_lt hj.1)]
       split at hm
       · rename_i hc
@@ -258,14 +258,14 @@ theorem domMatchRange_sound_list {st : Store} (hwf : st.WF) {e t : Handle} {E : 
   have hsz := ha.1
   have hext : As.extract s n = As.extract s (min n args.size) := by
     apply Array.toList_inj.mp
-    simp [List.take_eq_take_iff]; omega
+    simp [List.take_eq_take_iff]; lia
   rw [hext]
   unfold domMatchRange at hm
   simp only at hm
   split at hm
   · rename_i h0
     have h := beq_iff_eq.mp hm; subst h
-    have hnil : (As.extract s (min n args.size)).toList.reverse = [] := by simp; omega
+    have hnil : (As.extract s (min n args.size)).toList.reverse = [] := by simp; lia
     rw [hnil, Expr.instantiateList_nil]; exact he
   · rename_i h0
     split at hm
@@ -279,7 +279,7 @@ theorem domMatchRange_sound_list {st : Store} (hwf : st.WF) {e t : Handle} {E : 
         e d t E hdl he hg
       have hvs : vsOf As (min n args.size) (min n args.size - s) =
           (As.extract s (min n args.size)).toList.reverse := by
-        simp only [vsOf, show min n args.size - (min n args.size - s) = s by omega]
+        simp only [vsOf, show min n args.size - (min n args.size - s) = s by lia]
       rw [← hvs]; exact hr
     · cases hm
 
@@ -309,7 +309,7 @@ theorem domMatchSl_eq_of_not_bvar (st : Store) (e : Handle) (vs : Array Handle) 
   simp only [Nat.min_self, Nat.sub_zero]
   by_cases hk : vs.size = 0
   · simp [hk]
-  simp only [hk, ↓reduceIte, show (0 : Nat) < satLbr by unfold satLbr; omega, lbrCut_zero]
+  simp only [hk, ↓reduceIte, show (0 : Nat) < satLbr by unfold satLbr; lia, lbrCut_zero]
   by_cases hl : st.lbr e = 0
   · simp [hl]
   simp only [hl, decide_false, Bool.false_eq_true, ↓reduceIte]
@@ -341,7 +341,7 @@ theorem domMatchSl_sound {st : Store} (hwf : st.WF) {e t : Handle} {E : Expr}
     · rw [if_pos hk] at hm
       have h := beq_iff_eq.mp hm
       subst h
-      have hV : Vs = [] := List.eq_nil_of_length_eq_zero (by omega)
+      have hV : Vs = [] := List.eq_nil_of_length_eq_zero (by lia)
       subst hV
       simpa [Expr.instantiateList_nil] using he
     rw [if_neg hk] at hm
@@ -363,15 +363,15 @@ theorem domMatchSl_sound {st : Store} (hwf : st.WF) {e t : Handle} {E : Expr}
         rw [he] at h
         exact Option.some.inj h
       subst hE
-      have hcV : c - 0 < Vs.reverse.length := by simp; omega
+      have hcV : c - 0 < Vs.reverse.length := by simp; lia
       rw [iL_bvar_lo (Nat.zero_le c) hcV]
       have hmem : Vs.reverse[c - 0] ∈ Vs := List.mem_reverse.mp (List.getElem_mem hcV)
       rw [Expr.instantiateList_eq_self (hcl _ hmem)]
-      have hd := RML.getElem_of_map hvs (vs.size - 1 - c) (by simp; omega) (by omega)
+      have hd := RML.getElem_of_map hvs (vs.size - 1 - c) (by simp; lia) (by lia)
       simp only [Array.getElem_toList] at hd
       rw [hd, List.getElem_reverse]
       congr 2
-      omega
+      lia
     · cases hm
   · have hnb : ∀ c, st.viewE? e ≠ some (.bvar c) := fun c hc => hb ⟨c, hc⟩
     rw [domMatchSl_eq_of_not_bvar st e vs t hnb] at hm

@@ -75,7 +75,7 @@ theorem ib_stream_recs_check_meets32 {k : Nat}
     (recsCheckIC32 T FR32 nd).Meets 0 (Kraken.Labels.label! "ib_stream_recs_check") :=
   have hk2 : XInfixAt code k := by
     rw [code_eq_text, ← ConLecheX86.F2.Prove.F11.StreamRecsCheck.code_f2]; exact hk
-  recs32_meets_of_loop T FR32 hk2 nd nr ⟨by have := hnd.1; omega, hnd.2.2⟩ hR
+  recs32_meets_of_loop T FR32 hk2 nd nr ⟨by have := hnd.1; lia, hnd.2.2⟩ hR
     (fun x shw ow hrin hro R ra t g =>
       ConLecheX86.F2.Prove.F11.StreamRecs32Loop.r_loop32 T FR32 hk2 nd nn nt ⟨hnd.1, hnd.2.1⟩ hS hN hT hFR shw ow
         (oldArgs T x) hrin x.a.R32 hro R ra t g)

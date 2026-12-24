@@ -64,7 +64,7 @@ theorem arm_app {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (ru
       | .full g f x => r_full hk' keeps falls hend hC hlr hinst hni g f x
       | .next g => r_next hk' g
       | .dispC g v => r_dispC hk' keeps falls g v) (.app g f x) (l := "wm_run__app") rfl (s := { s with dmem := m })
-    ⟨h.regs (.inl rfl) ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ rfl, by omega, hv⟩ hmem
+    ⟨h.regs (.inl rfl) ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ rfl, by lia, hv⟩ hmem
 
 end
 

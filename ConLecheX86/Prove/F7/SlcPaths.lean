@@ -75,12 +75,12 @@ theorem and248 (x : BitVec 8) : (BitVec.setWidth 32 x &&& 248#32).toNat = x.toNa
 theorem lt_of_ult_true {x : BitVec 8} (h : (BitVec.setWidth 32 x).ult 128#32 = true) : x.toNat < 128 := by
   rw [BitVec.ult_eq_decide, toNat_sw, BitVec.toNat_ofNat] at h
   have := of_decide_eq_true h
-  omega
+  lia
 
 theorem ge_of_ult_false {x : BitVec 8} (h : (BitVec.setWidth 32 x).ult 128#32 = false) : ¬ x.toNat < 128 := by
   rw [BitVec.ult_eq_decide, toNat_sw, BitVec.toNat_ofNat] at h
   have := of_decide_eq_false h
-  omega
+  lia
 
 theorem p_ne_zero {p : Nat} (hp : p < 2 ^ 64) (h : (BitVec.ofNat 64 p == 0#64) = false) : p ≠ 0 := by
   rintro rfl
@@ -92,27 +92,27 @@ theorem p_ge {p k : Nat} (hp : p < 2 ^ 64) (hk : k < 2 ^ 64)
   rw [BitVec.ult_eq_decide, BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hp,
     Nat.mod_eq_of_lt hk] at h
   have := of_decide_eq_false h
-  omega
+  lia
 
 theorem cont_of {x : BitVec 8} (h : BitVec.setWidth 32 x &&& 192#32 = 128#32) : x.toNat / 64 % 4 = 2 := by
   have := congrArg BitVec.toNat h
   rw [and192, BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 theorem lead2_of {x : BitVec 8} (h : BitVec.setWidth 32 x &&& 224#32 = 192#32) : x.toNat / 32 % 8 = 6 := by
   have := congrArg BitVec.toNat h
   rw [and224, BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 theorem lead3_of {x : BitVec 8} (h : BitVec.setWidth 32 x &&& 240#32 = 224#32) : x.toNat / 16 % 16 = 14 := by
   have := congrArg BitVec.toNat h
   rw [and240, BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 theorem lead4_of {x : BitVec 8} (h : BitVec.setWidth 32 x &&& 248#32 = 240#32) : x.toNat / 8 % 32 = 30 := by
   have := congrArg BitVec.toNat h
   rw [and248, BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 theorem not_lead2_of {x : BitVec 8} (h : (BitVec.setWidth 32 x &&& 224#32 == 192#32) = false) :
     ¬ x.toNat / 32 % 8 = 6 := by
@@ -120,7 +120,7 @@ theorem not_lead2_of {x : BitVec 8} (h : (BitVec.setWidth 32 x &&& 224#32 == 192
   have he : BitVec.setWidth 32 x &&& 224#32 = 192#32 := by
     apply BitVec.eq_of_toNat_eq
     rw [and224, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [he] at h
   revert h
   decide
@@ -131,7 +131,7 @@ theorem not_lead3_of {x : BitVec 8} (h : (BitVec.setWidth 32 x &&& 240#32 == 224
   have he : BitVec.setWidth 32 x &&& 240#32 = 224#32 := by
     apply BitVec.eq_of_toNat_eq
     rw [and240, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [he] at h
   revert h
   decide
@@ -143,8 +143,8 @@ theorem val_two (v1 v2 : BitVec 8) :
       (BitVec.setWidth 32 v1 &&& 63#32 ||| (BitVec.setWidth 32 v2 &&& 31#32) <<< 6)).toNat =
       v2.toNat % 32 * 64 + v1.toNat % 64 := by
   rw [BitVec.toNat_setWidth, BitVec.toNat_or, BitVec.toNat_shiftLeft, and63, and31,
-    or_shl_mod (v1.toNat % 64) (v2.toNat % 32) 6 32 (by omega) (by omega)]
-  rw [Nat.mod_eq_of_lt (by omega)]
+    or_shl_mod (v1.toNat % 64) (v2.toNat % 32) 6 32 (by lia) (by lia)]
+  rw [Nat.mod_eq_of_lt (by lia)]
 
 theorem val_three (v1 v2 v3 : BitVec 8) :
     (BitVec.setWidth 64
@@ -153,9 +153,9 @@ theorem val_three (v1 v2 v3 : BitVec 8) :
       v3.toNat % 16 * 4096 + (v2.toNat % 64 * 64 + v1.toNat % 64) := by
   rw [BitVec.toNat_setWidth, BitVec.toNat_or, BitVec.toNat_or, BitVec.toNat_shiftLeft,
     BitVec.toNat_shiftLeft, and63, and63, and15,
-    or_shl_mod (v1.toNat % 64) (v2.toNat % 64) 6 32 (by omega) (by omega),
-    or_shl_mod (v2.toNat % 64 * 2 ^ 6 + v1.toNat % 64) (v3.toNat % 16) 12 32 (by omega) (by omega)]
-  rw [Nat.mod_eq_of_lt (by omega)]
+    or_shl_mod (v1.toNat % 64) (v2.toNat % 64) 6 32 (by lia) (by lia),
+    or_shl_mod (v2.toNat % 64 * 2 ^ 6 + v1.toNat % 64) (v3.toNat % 16) 12 32 (by lia) (by lia)]
+  rw [Nat.mod_eq_of_lt (by lia)]
 
 theorem val_four (v1 v2 v3 v4 : BitVec 8) :
     (BitVec.setWidth 64
@@ -164,11 +164,11 @@ theorem val_four (v1 v2 v3 v4 : BitVec 8) :
       v4.toNat % 8 * 262144 + (v3.toNat % 64 * 4096 + (v2.toNat % 64 * 64 + v1.toNat % 64)) := by
   rw [BitVec.toNat_setWidth, BitVec.toNat_or, BitVec.toNat_or, BitVec.toNat_or, BitVec.toNat_shiftLeft,
     BitVec.toNat_shiftLeft, BitVec.toNat_shiftLeft, and63, and63, and63, and7,
-    or_shl_mod (v1.toNat % 64) (v2.toNat % 64) 6 32 (by omega) (by omega),
-    or_shl_mod (v2.toNat % 64 * 2 ^ 6 + v1.toNat % 64) (v3.toNat % 64) 12 32 (by omega) (by omega),
+    or_shl_mod (v1.toNat % 64) (v2.toNat % 64) 6 32 (by lia) (by lia),
+    or_shl_mod (v2.toNat % 64 * 2 ^ 6 + v1.toNat % 64) (v3.toNat % 64) 12 32 (by lia) (by lia),
     or_shl_mod (v3.toNat % 64 * 2 ^ 12 + (v2.toNat % 64 * 2 ^ 6 + v1.toNat % 64)) (v4.toNat % 8) 18 32
-      (by omega) (by omega)]
-  rw [Nat.mod_eq_of_lt (by omega)]
+      (by lia) (by lia)]
+  rw [Nat.mod_eq_of_lt (by lia)]
 
 /-! ## The four paths -/
 
@@ -178,7 +178,7 @@ theorem path_one {b : Nat → Nat} {p : Nat} {v1 : BitVec 8} (hp : p < 2 ^ 64)
     (h1 : (BitVec.setWidth 32 v1).ult 128#32 = true) :
     decBack b p = some ((BitVec.setWidth 64 (BitVec.setWidth 32 v1)).toNat, 1) := by
   have hp0 := p_ne_zero hp h0
-  have e1 := hv1 (by omega)
+  have e1 := hv1 (by lia)
   have a1 := lt_of_ult_true h1
   rw [e1] at a1
   rw [decBack_one hp0 a1, toNat_sw64, e1]
@@ -194,7 +194,7 @@ theorem path_two {b : Nat → Nat} {p : Nat} {v1 v2 : BitVec 8} (hp : p < 2 ^ 64
     decBack b p = some ((BitVec.setWidth 64
       (BitVec.setWidth 32 v1 &&& 63#32 ||| (BitVec.setWidth 32 v2 &&& 31#32) <<< 6)).toNat, 2) := by
   have hp2 : 2 ≤ p := p_ge hp (by decide) h2p
-  have e1 := hv1 (by omega)
+  have e1 := hv1 (by lia)
   have e2 := hv2 hp2
   have a1 := ge_of_ult_false h1
   have a1c := cont_of h1c
@@ -218,8 +218,8 @@ theorem path_three {b : Nat → Nat} {p : Nat} {v1 v2 v3 : BitVec 8} (hp : p < 2
       (BitVec.setWidth 32 v1 &&& 63#32 ||| (BitVec.setWidth 32 v2 &&& 63#32) <<< 6 |||
         (BitVec.setWidth 32 v3 &&& 15#32) <<< 12)).toNat, 3) := by
   have hp3 : 3 ≤ p := p_ge hp (by decide) h3p
-  have e1 := hv1 (by omega)
-  have e2 := hv2 (by omega)
+  have e1 := hv1 (by lia)
+  have e2 := hv2 (by lia)
   have e3 := hv3 hp3
   have a1 := ge_of_ult_false h1
   have a1c := cont_of h1c
@@ -250,9 +250,9 @@ theorem path_four {b : Nat → Nat} {p : Nat} {v1 v2 v3 v4 : BitVec 8} (hp : p <
       (BitVec.setWidth 32 v1 &&& 63#32 ||| (BitVec.setWidth 32 v2 &&& 63#32) <<< 6 |||
         (BitVec.setWidth 32 v3 &&& 63#32) <<< 12 ||| (BitVec.setWidth 32 v4 &&& 7#32) <<< 18)).toNat, 4) := by
   have hp4 : 4 ≤ p := p_ge hp (by decide) h4p
-  have e1 := hv1 (by omega)
-  have e2 := hv2 (by omega)
-  have e3 := hv3 (by omega)
+  have e1 := hv1 (by lia)
+  have e2 := hv2 (by lia)
+  have e3 := hv3 (by lia)
   have e4 := hv4 hp4
   have a1 := ge_of_ult_false h1
   have a1c := cont_of h1c

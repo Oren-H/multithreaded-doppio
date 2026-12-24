@@ -19,8 +19,8 @@ theorem words_splitTop (a j : BitVec 64) (ws : List (BitVec 64)) (h0 : 0 < j.toN
       (a ↦₆₄* ws.take (j.toNat - 1)) ∗ ((a + j * 8#64 - 8#64) ↦₆₄ ws.getD (j.toNat - 1) 0#64) ∗
         ((a + j * 8#64) ↦₆₄* ws.drop j.toNat) := by
   have hj1 : (j - 1#64).toNat = j.toNat - 1 := by
-    rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have h := ConLecheX86.WordArrays.words_splitB a (j - 1#64) ws (by omega)
+    rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have h := ConLecheX86.WordArrays.words_splitB a (j - 1#64) ws (by lia)
   have e2 : a + j * 8#64 - 8#64 + 8#64 = a + j * 8#64 := BitVec.sub_add_cancel _ _
   rw [hj1, addr_top, e2, Nat.sub_add_cancel h0] at h
   exact h

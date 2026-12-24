@@ -104,7 +104,7 @@ theorem ib_gen_rec_check_meets_of_regionsE (L : ConLecheX86.F2.Prove.F11.Leaf.En
   obtain ⟨mA, msA, sA, hW⟩ := gaw_of y.a hargs.2.2.1.2.2.2.2.2.2.1
   have hargs' : (C T (P0 T nd made)).args (liftI T y mA msA sA) t.noMem :=
     ⟨hargs.1, hargs.2.1, ⟨hargs.2.2.1, hW⟩, hargs.2.2.2⟩
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts T (P0 T nd made) (liftI T y mA msA sA) R ra t).runs_label
     (hR (liftI T y mA msA sA) ⟨t.noMem, hargs', hacc⟩ hE R ra t)

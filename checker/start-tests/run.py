@@ -4,7 +4,7 @@
 usage: run.py --bin BINARY --tools FOLDER --exports FOLDER --out NEW-FOLDER [--ref 'COMMAND {}'] [--jobs N]
               [--groups a,b,...] [--seed S]
 
-BINARY     the checker linked with checker/start (checker/build-start.sh)
+BINARY     the checker linked with checker/start (gate/maker/make.sh)
 --tools    the folder with the programs `trace` and `filter` (made by start-tests/build.sh)
 --exports  a folder of small export files (*.ndjson), for example con-leche's tests/e2e
 --ref      a command of another binary with the same checker text; {} stands for the input file. The group `answers`

@@ -64,7 +64,7 @@ theorem r_acall_natval' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat
     xrunH hk
     xcallHe (hnatval g.wi.lit) with
       (⟨x.p, x.q.img, x.q.vi, g.wi.ids, idxVal g.idx, str.toUTF8.toList, M⟩ : Args V (List UInt8)) (frame := F)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [paNatValCT, applyBICT, PaNatVal.buf, PaNatVal.Bs, callEntry, MachineData.noMem, Reg64s.get64,
         Reg64s.set64]
@@ -84,7 +84,7 @@ theorem r_acall_natval' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat
       · show V.acc s.regs.r14.toBitVec x.q.vi
         rw [h14]; exact hpacc.2.1
       · show RdOK s.regs.rsi.toBitVec str.toUTF8.toList.length
-        rw [hsi, ho, hlen]; exact hrL.sub o _ (by omega)
+        rw [hsi, ho, hlen]; exact hrL.sub o _ (by lia)
     case hstk => exact stk_call_r9 hsp hstk hdc
     case hend =>
       intro ra' a' s' hends hm'
@@ -111,7 +111,7 @@ theorem r_acall_natval' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat
     xrunH hk
     xcallHe (hnv_r9' g.wi.lit (hnatval g.wi.lit)) with
       (⟨x.p, x.q.img, x.q.vi, g.wi.ids, idxVal g.idx, str.toUTF8.toList, M⟩ : Args V (List UInt8)) (frame := F)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [lendC, aQ_r9, PaNatVal.Bs, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       xent
@@ -130,7 +130,7 @@ theorem r_acall_natval' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat
       · show V.acc s.regs.r14.toBitVec x.q.vi
         rw [h14]; exact hpacc.2.1
       · show RdOK s.regs.rsi.toBitVec str.toUTF8.toList.length
-        rw [hsi, ho, hlen]; exact RdOK.within_wr hlacc.2.2.1 (by rw [BitVec.sub_self, BitVec.toNat_zero]; omega)
+        rw [hsi, ho, hlen]; exact RdOK.within_wr hlacc.2.2.1 (by rw [BitVec.sub_self, BitVec.toNat_zero]; lia)
     case hstk => exact stk_call_r9 hsp hstk hdc
     case hend =>
       intro ra' a' s' hends hm'

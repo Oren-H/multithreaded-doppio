@@ -213,7 +213,7 @@ theorem es_preM (WL : ConLecheX86.F2.Prove.View.WholeLaws L2) (hV : KnotViewM O 
     have hn16 : lo.toNat + 16 ≤ t.noMem.regs.rsp.toBitVec.toNat := by
       have h1 : ConLecheX86.F2.Prove.F9.Arms.calleeNeed = 2048 := rfl
       have h2 : lo.toNat + ConLecheX86.F2.Prove.F9.Arms.calleeNeed ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
-      omega
+      lia
     exact ⟨h14, h15, ⟨hdi, hs0, hLE⟩, hV.rep hP, hV.fuel hP, hV.fuel hP, hsl, hn16⟩
   · obtain ⟨hsa, hta, hea, hka⟩ := hV.acc hP hA'
     exact ⟨⟨hsa, hta, hea, hA'.1.1.sub 8192 _ (hV.hb hP), hka⟩, trivial, hSA⟩

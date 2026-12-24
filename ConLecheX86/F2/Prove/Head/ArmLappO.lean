@@ -42,10 +42,10 @@ theorem r_opn (hk : XInfixAt code i) {T : MachineState → Prop} (g : G W) (f x 
   have hx64 := ofNat64_toNat hx32
   have hcx' : s.regs.rcx.toBitVec.toNat = x := by rw [hcx, hx64]
   have hwA := h.safe.wf
-  have h13' : s.regs.r13.toBitVec - 4#64 = slotAt s.regs.rbp.toBitVec (g.s.a - 1) := by rw [h13, slotAt_pred (by omega)]
+  have h13' : s.regs.r13.toBitVec - 4#64 = slotAt s.regs.rbp.toBitVec (g.s.a - 1) := by rw [h13, slotAt_pred (by lia)]
   have hp1 : PtrAt s.regs.r13.toBitVec s.regs.rbp.toBitVec g.s.a := ⟨h13⟩
-  have ha1 := slot_wr hac (by omega) (IsSlot.pred hp1 (by omega))
-  have ha2 := slot2_wr hac (by omega) (IsSlot2.pred hp1 (by omega))
+  have ha1 := slot_wr hac (by lia) (IsSlot.pred hp1 (by lia))
+  have ha2 := slot2_wr hac (by lia) (IsSlot2.pred hp1 (by lia))
   have hlw := h.hw.l rfl
   have hpush : ∀ q, Rg t s.regs.rbp.toBitVec q → q.regs.rbx = s.regs.rbx → q.regs.r12 = s.regs.r12 → q.regs.r8 = s.regs.r8 →
       Push L hs K C wm n y t s.regs.rbp.toBitVec M n₀ g f x q := fun q hq h1 h2 h3 =>
@@ -53,7 +53,7 @@ theorem r_opn (hk : XInfixAt code i) {T : MachineState → Prop} (g : G W) (f x 
   have hrx : g.σ.store.lbr x ≤ g.σ.store.lbr g.s.t := by
     rw [ConLecheX86.Hand.Prove.Walk.LbrApp.lbr_app hok.wf hv]; exact Nat.le_max_right _ _
   obtain ⟨hsat, hge⟩ := h.safe.range hok.wf (.inr rfl)
-  obtain ⟨hge, he⟩ := hge (by omega)
+  obtain ⟨hge, he⟩ := hge (by lia)
   simp only [Mem, KCells, StoreCells2] at hmem ⊢
   rw [← h15s] at hmem ⊢
   xstep 3
@@ -69,7 +69,7 @@ theorem r_opn (hk : XInfixAt code i) {T : MachineState → Prop} (g : G W) (f x 
     · simp only [Mem, KCells, StoreCells2]
       rw [← h15s]
       xsep hm
-    all_goals omega
+    all_goals lia
   rename_i htag
   rw [hcx', tag8 (by decide), htx] at htag
   obtain ⟨j, rfl⟩ := isBvar htag
@@ -80,12 +80,12 @@ theorem r_opn (hk : XInfixAt code i) {T : MachineState → Prop} (g : G W) (f x 
     revert h1 hsat hrx
     generalize satLbr = z
     intro h1 h2 h3
-    omega
+    lia
   obtain ⟨u, hu⟩ : ∃ u, u = -BitVec.ofNat 64 j := ⟨_, rfl⟩
-  have hp2 := ptrIdx_var h12 (show j + 1 ≤ g.s.e by omega)
+  have hp2 := ptrIdx_var h12 (show j + 1 ≤ g.s.e by lia)
   rw [← hu] at hp2
-  have ha3 := RdOK.of_wr (slot_wr hac (by omega) (IsSlot.idx hp2))
-  have ha4 := RdOK.of_wr (slot2_wr hac (by omega) (IsSlot2.idx hp2))
+  have ha3 := RdOK.of_wr (slot_wr hac (by lia) (IsSlot.idx hp2))
+  have ha4 := RdOK.of_wr (slot2_wr hac (by lia) (IsSlot2.idx hp2))
   xstep 2
   refine wpS_rdx (v := u) ?_ ?_
   · rw [hcx']; exact (congrArg (fun z => -z) hj).trans hu.symm
@@ -94,12 +94,12 @@ theorem r_opn (hk : XInfixAt code i) {T : MachineState → Prop} (g : G W) (f x 
   xcut (.next g f x (g.s.A.copy (g.s.a - 1) (g.s.e - 1 - j)) g.w)
   · exact ⟨hpush _ ⟨rfl, hr.rsp, hr.df, hr.r14, hr.r15⟩ rfl rfl rfl, h13', (step_ldisp hv).trans (rLapp_bvar ha0 hlp hx0 hvx),
       h.hw.next (.inr rfl) rfl (h.hw.sb (by decide)) (h.hw.nx (by decide)) rfl (.inl (h.hw.c_eq (.inr rfl))) (fun _ => hlw),
-      fun i h1 h2 => Area.h_copy_ne _ (by omega) h2, rfl⟩
+      fun i h1 h2 => Area.h_copy_ne _ (by lia) h2, rfl⟩
   · rw [Area.h_val, Area.p_val, Area.copy_eq] at hm
     simp only [Mem, G.put, KCells, StoreCells2]
     rw [← h15s]
     xsep hm
-  all_goals omega
+  all_goals lia
 
 end
 

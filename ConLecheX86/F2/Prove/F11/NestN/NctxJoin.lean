@@ -58,14 +58,14 @@ theorem words64RO_append :
     have h0 : a + BitVec.ofNat 64 (8 * ([] : List (BitVec 64)).length) = a := by
       apply BitVec.eq_of_toNat_eq
       simp only [List.length_nil, Nat.mul_zero, BitVec.toNat_add, BitVec.toNat_ofNat]
-      have := a.isLt; omega
+      have := a.isLt; lia
     rw [List.nil_append, h0, pointsToWords64RO_nil, emp_sepConj]
   | w :: ws, l₂, a => by
     have h8 : a + 8#64 + BitVec.ofNat 64 (8 * ws.length) =
         a + BitVec.ofNat 64 (8 * (w :: ws).length) := by
       apply BitVec.eq_of_toNat_eq
       simp only [List.length_cons, BitVec.toNat_add, BitVec.toNat_ofNat]
-      omega
+      lia
     rw [List.cons_append, pointsToWords64RO_cons, pointsToWords64RO_cons,
       words64RO_append ws l₂ (a + 8#64), sepConj_assoc, h8]
 
@@ -82,21 +82,21 @@ theorem nctxFix_of_pre (C H : BitVec 64) (ctx : NestCtx) (hs : List Handle)
   refine Entails.sepExists_right (cw ++ [H, 0#64]) ?_
   have hget : ∀ i, i < 9 → (cw ++ [H, 0#64]).getD i 0#64 = cw.getD i 0#64 := by
     intro i hi
-    rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_append_left (by omega)]
+    rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_append_left (by lia)]
   have hget9 : (cw ++ [H, 0#64]).getD 9 0#64 = H := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_append_right (by omega), h9]
+    rw [List.getD_eq_getElem?_getD, List.getElem?_append_right (by lia), h9]
     rfl
   have hget10 : (cw ++ [H, 0#64]).getD 10 0#64 = 0#64 := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_append_right (by omega), h9]
+    rw [List.getD_eq_getElem?_getD, List.getElem?_append_right (by lia), h9]
     rfl
   have hlo : ∀ i, i < 9 → lo32 (cw ++ [H, 0#64]) i = lo32 cw i := by
     intro i hi; unfold lo32; rw [hget i hi]
   have hhi : ∀ i, i < 9 → hi32 (cw ++ [H, 0#64]) i = hi32 cw i := by
     intro i hi; unfold hi32; rw [hget i hi]
   refine Entails.pure_right ⟨by simp only [List.length_append, h9]; rfl,
-    by rw [hlo 0 (by omega)]; exact hk, by rw [hhi 0 (by omega)]; exact hnp, hpar, hnid, hform,
-    hlen, by rw [hget 3 (by omega)]; exact hlps, by rw [hlo 7 (by omega)]; exact hsort,
-    by rw [hhi 7 (by omega)]; exact hlvls, by rw [hget 8 (by omega)]; exact hbd, hget10, hrd⟩ ?_
+    by rw [hlo 0 (by lia)]; exact hk, by rw [hhi 0 (by lia)]; exact hnp, hpar, hnid, hform,
+    hlen, by rw [hget 3 (by lia)]; exact hlps, by rw [hlo 7 (by lia)]; exact hsort,
+    by rw [hhi 7 (by lia)]; exact hlvls, by rw [hget 8 (by lia)]; exact hbd, hget10, hrd⟩ ?_
   rw [words64RO_append, h9]
   have h72 : C + BitVec.ofNat 64 (8 * 9) = C + 72#64 := by
     apply BitVec.eq_of_toNat_eq
@@ -104,10 +104,10 @@ theorem nctxFix_of_pre (C H : BitVec 64) (ctx : NestCtx) (hs : List Handle)
   have h80 : C + 72#64 + 8#64 = C + 80#64 := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-    have := C.isLt; omega
+    have := C.isLt; lia
   rw [h72, pointsToWords64RO_cons, pointsToWords64RO_cons, pointsToWords64RO_nil, sepConj_emp, h80]
-  simp only [hget 1 (by omega), hget 2 (by omega), hget 4 (by omega), hget 5 (by omega),
-    hget 6 (by omega), hget9]
+  simp only [hget 1 (by lia), hget 2 (by lia), hget 4 (by lia), hget 5 (by lia),
+    hget 6 (by lia), hget9]
   xent
 
 end ConLecheX86.F2.Prove.F11.NestN.Nctx

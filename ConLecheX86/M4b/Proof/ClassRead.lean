@@ -1174,7 +1174,7 @@ theorem NumRel.classOf {nP : Nat} {motPos : List Nat} (hm : ∀ m ∈ motPos, nP
         intro m hmem
         have := hm m hmem
         simp only [beq_eq_false_iff_ne, ne_eq]
-        omega
+        lia
       · rfl
     rw [none_of k hk, none_of p hp]
 
@@ -1525,7 +1525,7 @@ theorem classReadMinor_aux_cr' (nP : Nat) (motPos : List Nat) (d : Nat) (dom : H
         obtain rfl : f = k5' := by
           rcases hrel5 with ⟨-, h⟩ | ⟨h, -⟩
           · exact h
-          · omega
+          · lia
         obtain ⟨rfl, rfl⟩ := AM.pure_ok z5
         exact ⟨rfl, rfl⟩) fvs fvsP _ _ _ p3.p.ok hfvs h15
     subst hs8
@@ -1969,7 +1969,7 @@ theorem classReadSlots_aux_cr' (p : Ind.BlockShape) (pP : ConLeche.BlockShape) (
           simp only [motPosP, List.mem_append, List.mem_singleton] at hmem
           rcases hmem with h | rfl
           · exact hm m h
-          · omega
+          · lia
         | minor c n ihs => exact hm m hmem
       obtain ⟨p6, hfv⟩ := internFVarE_run_cr' p4.p.ok (decodeE_ext p4.p.ext hdd) h6
       obtain ⟨b2, s₅, h8, h9⟩ := AM.bind_ok h7
@@ -1980,7 +1980,7 @@ theorem classReadSlots_aux_cr' (p : Ind.BlockShape) (pP : ConLeche.BlockShape) (
       obtain ⟨o2, s₆, h10, h11⟩ := AM.bind_ok h9
       have hna2 : NamesAt_cr' st₀ (bodyP.instantiate1 (.fvar d domP) 0) :=
         NamesAt_cr'.instantiate1 (v := .fvar d domP) hna.1 bodyP 0 hna.2
-      obtain ⟨p10, ho2, hlow⟩ := ih (motPosP motPos d np q) (d + 1) b2 _ _ _ _ hm' (by omega) p8.p.ok (hg.trans p48.g)
+      obtain ⟨p10, ho2, hlow⟩ := ih (motPosP motPos d np q) (d + 1) b2 _ _ _ _ hm' (by lia) p8.p.ok (hg.trans p48.g)
         (dShape_ext_cr' p48.p.ext _ _ hsh) hb2 hna2 h10
       cases o2 with
       | none =>
@@ -1996,9 +1996,9 @@ theorem classReadSlots_aux_cr' (p : Ind.BlockShape) (pP : ConLeche.BlockShape) (
       · obtain rfl := Option.some.inj hl
         simp only [List.length_cons]
         rcases Nat.eq_zero_or_pos rest.length with h0 | h0
-        · omega
+        · lia
         · have := hlow rest rfl (List.ne_nil_of_length_pos h0)
-          omega
+          lia
       refine ⟨q :: qs, by rw [hqs]; rfl, ?_⟩
       simp only [List.mapM_cons, dSlot_ext (p6.p.ext.trans (p8.p.ext.trans p10.p.ext)) _ _ hsl,
         hrest, Option.bind_eq_bind, Option.bind_some, Option.pure_def]
@@ -2203,8 +2203,8 @@ theorem classRead_spec (p : Ind.BlockShape) (pP : ConLeche.BlockShape) (env : En
     intro m hmem
     rw [← hT] at hmem
     have hlt := List.mem_range.mp (List.mem_filter.mp hmem).1
-    have := hlow slots rfl (List.ne_nil_of_length_pos (by omega))
-    omega
+    have := hlow slots rfl (List.ne_nil_of_length_pos (by lia))
+    lia
   subst hmT
   rw [mapM_option_congr_cr' (g := recClsP nP mT) ?_]
   · obtain ⟨o2, s₃, h5, h6⟩ := AM.bind_ok h4

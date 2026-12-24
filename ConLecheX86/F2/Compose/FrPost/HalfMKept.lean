@@ -8,6 +8,7 @@ import ConLecheX86.F2.Prove.F0.LayoutFactsM
 import ConLecheX86.Prove.F0.LayoutFactsM
 import ConLecheX86.Prove.F0.LayoutCells
 import ConLecheX86.Compose.FrPost.HalfM
+import ConLecheX86.F2.Prove.Kept.SecondUse
 
 open Kraken.X64
 
@@ -71,6 +72,20 @@ theorem frLayout5_split (M : LMap) (W : BitVec 64) (inl : Nat) :
     List.map_cons, List.map_nil, sepConj_emp, ConLecheX86.Prove.F0.Layout.nb]
   ac_rfl
 
+def keptExtraX (M : LMap) (S : BitVec 64) (l : ConLecheX86.Prove.Kept.LImg) (li : ConLecheX86.Prove.F5.Read.LbvImg) : SepProp :=
+  ConLecheX86.Compose.FrPostM.keptEntryExtraM M.toLMap S l li ∗ ConLecheX86.F2.Prove.Kept.SecondX.X2Held S (at' S M.x2) ∅ ∗
+    ((S + 56098816#64) ↦₆₄* List.replicate ConLecheX86.Prove.Kept.SPARE_WORDS 0#64)
+
+omit [XHost] in
+theorem keptExtraX_of {M : LMap} {L : Nat} (hM : M.Is L) {S : BitVec 64} (hW : S.toNat + M.endB ≤ 2 ^ 64) (l : ConLecheX86.Prove.Kept.LImg)
+    (li : ConLecheX86.Prove.F5.Read.LbvImg) :
+    ConLecheX86.Compose.FrPostM.keptEntryExtraM M.toLMap S l li ∗ (ConLecheX86.F2.Prove.Kept.SecondX.X2Cells S (ConLecheX86.F2.Prove.Kept.SecondX.x2Entry (at' S M.x2)) ∗
+      ((S + 56098816#64) ↦₆₄* List.replicate ConLecheX86.Prove.Kept.SPARE_WORDS 0#64)) ⊢ keptExtraX M S l li := by
+  refine sepConj_mono_right (sepConj_mono_left (ConLecheX86.F2.Prove.Kept.SecondX.held_entry ?_))
+  have h : M.x2 + ConLecheX86.F2.Prove.Kept.SecondX.x2Bytes < M.endB := hM.x2_lt_endB
+  rw [ConLecheX86.Prove.F0.Layout.at'_toNat S M.x2 (by lia)]
+  lia
+
 omit [XHost] in
 theorem kept_clamps {M : LMap} {L : Nat} (hM : M.Is L) (inl : Nat) :
     lgXM M inl ≤ M.xmapMaxLog ∧ lgPairM M inl ≤ M.pairMaxLog ∧ lgSideM M.toLMap inl ≤ M.sideMaxLog :=
@@ -90,15 +105,15 @@ theorem kept_entry_cells {M : LMap} {L : Nat} (hM : M.Is L) (S B : BitVec 64) (i
     keptGroupM M S inl ∗ ConLecheX86.Prove.Store.LitCell S 0#64 ∗
       ConLecheX86.Prove.Nat.Node.BoolCells S bt bf ∗
       ConLecheX86.Prove.Nat.Node.LimbCells S (ConLecheX86.Prove.View.WholeM.limbW M.toLMap S) lsp ∗
-      ConLecheX86.Compose.FrPostM.keptEntryExtraM M.toLMap S l li ∗ ConLecheX86.F2.Prove.Kept.MemoTable.tblAll S mi ⊢
+      keptExtraX M S l li ∗ ConLecheX86.F2.Prove.Kept.MemoTable.tblAll S mi ⊢
       ConLecheX86.F2.Prove.View.WholeM.keptCellsW M S B
         (keptEntry M S (lgXM M inl) (lgPairM M inl) (lgSideM M.toLMap inl) (lgT1M M inl) (lgT2M M inl)
-          bt bf lsp l li mi) ∗ anyHeap := by
+          bt bf lsp l li mi (ConLecheX86.Hand.Prove.F0.X2Words.xmapWordM M inl)) ∗ anyHeap := by
   obtain ⟨hx, hp, hs⟩ := kept_clamps hM inl
   have h := keptCells_entry M (W := S) (S := S) rfl inl bt bf B lsp l hgen li mi hx hp hs
   rw [ConLecheX86.F2.Compose.FrPost.kept_zero_split] at h
   rw [keptGroupM, sideAreasT_words]
-  simp only [ConLecheX86.Compose.FrPostM.keptEntryExtraM]
+  simp only [keptExtraX, ConLecheX86.Compose.FrPostM.keptEntryExtraM]
   exact entails_trans (Entails.of_eq (by ac_rfl)) h
 
 end ConLecheX86.F2.Compose.FrPostM

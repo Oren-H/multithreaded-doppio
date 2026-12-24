@@ -107,7 +107,7 @@ theorem lo32_ofNat {x : BitVec 64} {n : Nat} (h : x.toNat / 2 ^ (32 * (0 % 2)) %
   simp only [Nat.zero_mod, Nat.mul_zero, Nat.pow_zero, Nat.div_one] at h
   have : n < 2 ^ 32 := h ▸ Nat.mod_lt _ (by decide)
   simp only [Nat.mul_zero, Nat.pow_zero, Nat.div_one]
-  omega
+  lia
 
 /-- A list of BLOCK: its count word is a word of BLOCK below `top`. -/
 theorem lps_word {b : Blk} {L : BitVec 64} {lps : List Handle} (hL : b.LpsL L lps) (ht : b.top ≤ b.bw.length) :
@@ -116,7 +116,7 @@ theorem lps_word {b : Blk} {L : BitVec 64} {lps : List Handle} (hL : b.LpsL L lp
   obtain ⟨l, hLe, hat⟩ := hL
   obtain ⟨h1, h2, _⟩ := hat
   refine ⟨l, hLe, ?_, ?_⟩
-  · unfold ConLecheX86.Prove.F1.Decl.lpsWords at h1; omega
+  · unfold ConLecheX86.Prove.F1.Decl.lpsWords at h1; lia
   · unfold ConLecheX86.Prove.F1.Decl.u32At at h2; simpa using h2
 
 /-- The `check_constant_val` lps lists at F11: BLOCK's, with BLOCK's words covering its `top`. -/

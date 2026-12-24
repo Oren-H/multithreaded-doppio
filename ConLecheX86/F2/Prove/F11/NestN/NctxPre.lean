@@ -187,7 +187,7 @@ theorem room_split_front (X : BitVec 64) (n : Nat) (hn : 128 + 12 * n + 7 ≤ 2 
       IbList (X + BitVec.ofNat 64 128 + BitVec.ofNat 64 (4 * n)) nx ∗
       IbList (X + BitVec.ofNat 64 128 + BitVec.ofNat 64 (4 * n) + BitVec.ofNat 64 (4 * n)) fm ∗ Pad X n
     rw [fold_addr X 128 (4 * n), fold_addr X (128 + 4 * n) (4 * n),
-      show 128 + 4 * n + 4 * n = 128 + 8 * n by omega]
+      show 128 + 4 * n + 4 * n = 128 + 8 * n by lia]
     unfold Pad
     exact Entails.refl _
   · exact h1
@@ -273,7 +273,7 @@ theorem room_acc_mono' {S rt rt' rl : BitVec 64} (h : IbRoomAcc S rt rl) (h1 : r
     (h2 : rt'.toNat ≤ rl.toNat) : IbRoomAcc S rt' rl := by
   refine ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.within ?_⟩
   have := rt.isLt; have := rt'.isLt
-  rw [BitVec.toNat_sub]; omega
+  rw [BitVec.toNat_sub]; lia
 
 omit [XHost] in
 theorem words64_append :
@@ -283,14 +283,14 @@ theorem words64_append :
     have h0 : a + BitVec.ofNat 64 (8 * ([] : List (BitVec 64)).length) = a := by
       apply BitVec.eq_of_toNat_eq
       simp only [List.length_nil, Nat.mul_zero, BitVec.toNat_add, BitVec.toNat_ofNat]
-      have := a.isLt; omega
+      have := a.isLt; lia
     rw [List.nil_append, h0, pointsToWords64_nil, emp_sepConj]
   | w :: ws, l₂, a => by
     have h8 : a + 8#64 + BitVec.ofNat 64 (8 * ws.length) =
         a + BitVec.ofNat 64 (8 * (w :: ws).length) := by
       apply BitVec.eq_of_toNat_eq
       simp only [List.length_cons, BitVec.toNat_add, BitVec.toNat_ofNat]
-      omega
+      lia
     rw [List.cons_append, pointsToWords64_cons, pointsToWords64_cons,
       words64_append ws l₂ (a + 8#64), sepConj_assoc, h8]
 
@@ -300,17 +300,17 @@ omit [XHost] in
 theorem record_cut (C : BitVec 64) (cw : List (BitVec 64)) (hl : cw.length = 16) :
     (C ↦₆₄* cw) = (C ↦₆₄* cw.take 9) ∗ ((C + 72#64) ↦₆₄ cw.getD 9 0#64) ∗
       ((C + 80#64) ↦₆₄ cw.getD 10 0#64) ∗ ((C + 88#64) ↦₆₄* cw.drop 11) := by
-  have h9 : (cw.take 9).length = 9 := by rw [List.length_take]; omega
+  have h9 : (cw.take 9).length = 9 := by rw [List.length_take]; lia
   have e72 : C + BitVec.ofNat 64 (8 * (cw.take 9).length) = C + 72#64 := by rw [h9]
   have e80 : C + 72#64 + 8#64 = C + 80#64 := by
     apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; have := C.isLt; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; have := C.isLt; lia
   have e88 : C + 80#64 + 8#64 = C + 88#64 := by
     apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; have := C.isLt; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; have := C.isLt; lia
   have hd9 : cw.drop 9 = cw.getD 9 0#64 :: cw.getD 10 0#64 :: cw.drop 11 := by
-    have h9' : 9 < cw.length := by omega
-    have h10' : 10 < cw.length := by omega
+    have h9' : 9 < cw.length := by lia
+    have h10' : 10 < cw.length := by lia
     rw [List.drop_eq_getElem_cons h9', List.drop_eq_getElem_cons h10',
       List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h9',
       List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h10']
@@ -334,7 +334,7 @@ theorem freezes_hsRO (L : BitVec 64) (vs : List (BitVec 32)) (hs : List Handle)
 /-- **`nhSig.xacc`**: the `NC_HOLES` cell may be written, from the room's `WrOK` for the whole record
 (`RoomAt`'s last conjunct, `WrOK X (128 + 12 * n)`). -/
 theorem holes_wrok {C : BitVec 64} {n : Nat} (h : WrOK C (128 + 12 * n)) : WrOK (C + 72#64) 8 :=
-  h.sub 72 8 (by omega)
+  h.sub 72 8 (by lia)
 
 /-- `Nest.NctxPre` is a read-only view (as `Nest.NctxFix` is), so it freezes to itself and can stand beside
 the cells the callee wrote. -/
@@ -351,11 +351,11 @@ omit [XHost] in
 theorem getD_take {α : Type _} [Inhabited α] :
     ∀ (l : List α) (n j : Nat) (d : α), j < n → (l.take n).getD j d = l.getD j d
   | [], _, _, _, _ => by simp
-  | _ :: _, 0, _, _, h => by omega
+  | _ :: _, 0, _, _, h => by lia
   | _ :: _, _ + 1, 0, _, _ => by simp
   | x :: xs, n + 1, j + 1, d, h => by
     simp only [List.take_succ_cons, List.getD_cons_succ]
-    exact getD_take xs n j d (by omega)
+    exact getD_take xs n j d (by lia)
 
 syntax "xpeel " term : tactic
 macro_rules
@@ -373,7 +373,7 @@ theorem putW_lh_lo (w : BitVec 64) (u v : BitVec 32) :
   simp only [Width.bytes, Nat.reduceMul, Nat.reducePow, Nat.reduceAdd, Nat.mul_zero, Nat.pow_zero,
     Nat.mod_one, Nat.zero_add, Nat.mul_one] at h1 h2
   rw [BitVec.toNat_setWidth, h2]
-  omega
+  lia
 
 omit [XHost] in
 /-- The high half of that word. -/
@@ -386,7 +386,7 @@ theorem putW_lh_hi (w : BitVec 64) (u v : BitVec 32) :
   simp only [Width.bytes, Nat.reduceMul, Nat.reducePow, Nat.reduceAdd, Nat.mul_zero, Nat.pow_zero,
     Nat.mod_one, Nat.zero_add, Nat.mul_one] at h1 h2
   rw [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, h2, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 omit [XHost] in
 theorem putW_hl_lo (w : BitVec 64) (u v : BitVec 32) :
@@ -398,7 +398,7 @@ theorem putW_hl_lo (w : BitVec 64) (u v : BitVec 32) :
   simp only [Width.bytes, Nat.reduceMul, Nat.reducePow, Nat.reduceAdd, Nat.mul_zero, Nat.pow_zero,
     Nat.mod_one, Nat.zero_add, Nat.mul_one] at h1 h2
   rw [BitVec.toNat_setWidth, h2]
-  omega
+  lia
 
 omit [XHost] in
 /-- The high half of that word. -/
@@ -411,7 +411,7 @@ theorem putW_hl_hi (w : BitVec 64) (u v : BitVec 32) :
   simp only [Width.bytes, Nat.reduceMul, Nat.reducePow, Nat.reduceAdd, Nat.mul_zero, Nat.pow_zero,
     Nat.mod_one, Nat.zero_add, Nat.mul_one] at h1 h2
   rw [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, h2, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 omit [XHost] in
 theorem shr1_and1 (w : BitVec 64) :
@@ -516,20 +516,20 @@ theorem record_cut5 (C : BitVec 64) (cw : List (BitVec 64)) (w9 w10 w11 w12 w13 
     (C ↦₆₄* cw) = (C ↦₆₄* cw.take 9) ∗ ((C + 72#64) ↦₆₄ w9) ∗ ((C + 80#64) ↦₆₄ w10) ∗
       ((C + 88#64) ↦₆₄ w11) ∗ ((C + 96#64) ↦₆₄ w12) ∗ ((C + 104#64) ↦₆₄ w13) ∗
       ((C + 112#64) ↦₆₄ w14) ∗ ((C + 120#64) ↦₆₄ w15) := by
-  have g11 : 11 < cw.length := by omega
-  have g12 : 12 < cw.length := by omega
-  have g13 : 13 < cw.length := by omega
-  have g14 : 14 < cw.length := by omega
-  have g15 : 15 < cw.length := by omega
-  have e96 : C + 88#64 + 8#64 = C + 96#64 := by bv_omega
-  have e104 : C + 96#64 + 8#64 = C + 104#64 := by bv_omega
-  have e112 : C + 104#64 + 8#64 = C + 112#64 := by bv_omega
-  have e120 : C + 112#64 + 8#64 = C + 120#64 := by bv_omega
+  have g11 : 11 < cw.length := by lia
+  have g12 : 12 < cw.length := by lia
+  have g13 : 13 < cw.length := by lia
+  have g14 : 14 < cw.length := by lia
+  have g15 : 15 < cw.length := by lia
+  have e96 : C + 88#64 + 8#64 = C + 96#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e104 : C + 96#64 + 8#64 = C + 104#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e112 : C + 104#64 + 8#64 = C + 112#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e120 : C + 112#64 + 8#64 = C + 120#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hd : cw.drop 11 = [cw.getD 11 0#64, cw.getD 12 0#64, cw.getD 13 0#64, cw.getD 14 0#64,
       cw.getD 15 0#64] := by
     rw [List.drop_eq_getElem_cons g11, List.drop_eq_getElem_cons g12,
       List.drop_eq_getElem_cons g13, List.drop_eq_getElem_cons g14,
-      List.drop_eq_getElem_cons g15, List.drop_eq_nil_of_le (by omega),
+      List.drop_eq_getElem_cons g15, List.drop_eq_nil_of_le (by lia),
       List.getD_eq_getElem?_getD, List.getElem?_eq_getElem g11,
       List.getD_eq_getElem?_getD, List.getElem?_eq_getElem g12,
       List.getD_eq_getElem?_getD, List.getElem?_eq_getElem g13,
@@ -549,8 +549,8 @@ theorem holes_rdok {S rt rt' rl H : BitVec 64} {n : Nat} (h : IbRoomAcc S rt rl)
   refine RdOK.of_wr (h.2.2.2.within ?_)
   have e : (H - rt).toNat = H.toNat - rt.toNat := by
     have := H.isLt; have := rt.isLt
-    simp only [BitVec.toNat_sub]; omega
-  rw [e]; omega
+    simp only [BitVec.toNat_sub]; lia
+  rw [e]; lia
 
 section Cuts
 

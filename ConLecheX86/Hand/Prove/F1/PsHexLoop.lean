@@ -27,7 +27,7 @@ theorem h_ret {dg : Nat} {x : StrArgs} {R : SepProp} {ra : Int64} {t st : Machin
         ((x.sl + 8#64) ↦₆₄ st.regs.rax.toBitVec) ∗ (x.base ↦ₛ buf')) ∗ R)) :
     psHexC.Outcome (dg + 16) x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   refine Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono_right (sepConj_mono_left ?_))) hm
   simp only [psHexC]
   refine SepProp.entails_trans ?_ (SepProp.sepExists_intro buf')
@@ -49,18 +49,18 @@ theorem r_pair {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 16 < 2 ^ 
   have hm28 : h.m ≤ 2 ^ 28 := Nat.le_trans hi.room hi.c28
   have hvle := hi.vle
   rcases Nat.lt_or_ge h.v.length h.m with hlt | hge
-  · obtain ⟨b, hrd, hrdok, hb⟩ := hi.byte (j := 2 * h.v.length) (Nat.le_refl _) (by omega)
+  · obtain ⟨b, hrd, hrdok, hb⟩ := hi.byte (j := 2 * h.v.length) (Nat.le_refl _) (by lia)
       (M := loopMem dg x h R ra s.regs.rsp.toBitVec) (by unfold loopMem; xent) (by unfold loopMem; xent) hrL hwB
       (addr := s.regs.rdi.toBitVec + s.regs.r9.toBitVec * 2#64) (by
         rw [hdi, h9]; congr 1; apply BitVec.eq_of_toNat_eq
-        simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; omega)
+        simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; lia)
     xrun hk
     · rename_i h1
       obtain ⟨v, hv, hd, hr⟩ := digit_num h1
       xcut (.lo h v)
       · exact ⟨⟨hsp, hsaved, hdf, hkept, hrsp, hrL, hwB, hax, hdx, hdi, h8, h9, hi⟩, hlt, hv, hr, digit_bind hb hd⟩
       · exact hm
-      · show (h.m - h.v.length) * 3 + 1 < (h.m - h.v.length) * 3 + 2; omega
+      · show (h.m - h.v.length) * 3 + 1 < (h.m - h.v.length) * 3 + 2; lia
     · xend
       exact l_end rej hsaved hdf hkept hm
     · rename_i h1 h2
@@ -68,13 +68,13 @@ theorem r_pair {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 16 < 2 ^ 
       xcut (.lo h v)
       · exact ⟨⟨hsp, hsaved, hdf, hkept, hrsp, hrL, hwB, hax, hdx, hdi, h8, h9, hi⟩, hlt, hv, hr, digit_bind hb hd⟩
       · exact hm
-      · show (h.m - h.v.length) * 3 + 1 < (h.m - h.v.length) * 3 + 2; omega
+      · show (h.m - h.v.length) * 3 + 1 < (h.m - h.v.length) * 3 + 2; lia
     · exfalso
       rename_i he
       have := congrArg BitVec.toNat he
       rw [hax, h9, BitVec.toNat_ofNat, BitVec.toNat_ofNat] at this
-      omega
-  · have heq : h.v.length = h.m := by omega
+      lia
+  · have heq : h.v.length = h.m := by lia
     unfold loopMem
     xrun hk
     · exfalso
@@ -96,11 +96,11 @@ theorem r_lo {k : Nat} (hk : XInfixAt code k) (dg : Nat) (x : StrArgs) (R : SepP
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept, hrsp, hrL, hwB, hax, hdx, hdi, h8, h9, hi⟩, hlt, ha, hcx, hda⟩ := hpre
   have hm28 : h.m ≤ 2 ^ 28 := Nat.le_trans hi.room hi.c28
-  obtain ⟨b, hrd, hrdok, hb⟩ := hi.byte (j := 2 * h.v.length + 1) (Nat.le_succ _) (by omega)
+  obtain ⟨b, hrd, hrdok, hb⟩ := hi.byte (j := 2 * h.v.length + 1) (Nat.le_succ _) (by lia)
     (M := loopMem dg x h R ra s.regs.rsp.toBitVec) (by unfold loopMem; xent) (by unfold loopMem; xent) hrL hwB
     (addr := s.regs.rdi.toBitVec + s.regs.r9.toBitVec * 2#64 + 1#64) (by
       rw [hdi, h9, BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
-      simp only [BitVec.toNat_mul, BitVec.toNat_add, BitVec.toNat_ofNat]; omega)
+      simp only [BitVec.toNat_mul, BitVec.toNat_add, BitVec.toNat_ofNat]; lia)
   xrun hk
   · rename_i h1
     obtain ⟨v, hv, hd, hr⟩ := digit_num h1
@@ -108,7 +108,7 @@ theorem r_lo {k : Nat} (hk : XInfixAt code k) (dg : Nat) (x : StrArgs) (R : SepP
     · exact ⟨⟨hsp, hsaved, hdf, hkept, hrsp, hrL, hwB, hax, hdx, hdi, h8, h9, hi⟩, hlt, ha, hv, hcx, hr, hda,
         digit_bind hb hd⟩
     · exact hm
-    · show (h.m - h.v.length) * 3 < (h.m - h.v.length) * 3 + 1; omega
+    · show (h.m - h.v.length) * 3 < (h.m - h.v.length) * 3 + 1; lia
   · xend
     exact l_end rej hsaved hdf hkept hm
   · rename_i h1 h2
@@ -117,6 +117,6 @@ theorem r_lo {k : Nat} (hk : XInfixAt code k) (dg : Nat) (x : StrArgs) (R : SepP
     · exact ⟨⟨hsp, hsaved, hdf, hkept, hrsp, hrL, hwB, hax, hdx, hdi, h8, h9, hi⟩, hlt, ha, hv, hcx, hr, hda,
         digit_bind hb hd⟩
     · exact hm
-    · show (h.m - h.v.length) * 3 < (h.m - h.v.length) * 3 + 1; omega
+    · show (h.m - h.v.length) * 3 < (h.m - h.v.length) * 3 + 1; lia
 
 end ConLecheX86.Hand.Prove.F1.PsHex

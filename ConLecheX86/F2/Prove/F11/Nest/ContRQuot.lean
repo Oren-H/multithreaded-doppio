@@ -90,7 +90,7 @@ theorem ix_addr4q (a idx : BitVec 64) (n : Nat) (hi : idx.toNat = n) :
   congr 1
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_mul, BitVec.toNat_ofNat, hi]
-  omega
+  lia
 
 /-! ## The two facts about `Quot` the region stands on -/
 
@@ -160,24 +160,24 @@ theorem r_quot {k : Nat} (hk : XInfixAt contCode k) (nd : Nat) (hnd : 112 ≤ nd
   have hBw : RdOK x.B (4 * g.xi.img.us.length) := hacc.1.2.1
   have hHr : RdOK (s.regs.r14.toBitVec + 8236#64) 4 := by
     rw [h14']
-    have h := hacc.2.2.2.1.sub 44 4 (by omega)
-    rwa [show x.S + 8192#64 + BitVec.ofNat 64 44 = x.S + 8236#64 by bv_omega] at h
-  have hroom : x.lo.toNat + 112 ≤ t.regs.rsp.toBitVec.toNat := by have := hfix.need; omega
+    have h := hacc.2.2.2.1.sub 44 4 (by lia)
+    rwa [show x.S + 8192#64 + BitVec.ofNat 64 44 = x.S + 8236#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h
+  have hroom : x.lo.toNat + 112 ≤ t.regs.rsp.toBitVec.toNat := by have := hfix.need; lia
   obtain ⟨hsr, hsw⟩ := hfix.area.guard (slack := 112) hroom
-  have hFr : RdOK s.regs.rbp.toBitVec 112 := by rw [hbp]; exact hsr.within (by bv_omega)
-  have hslot : RdOK (s.regs.rbp.toBitVec + 24#64) 8 := hFr.within (by bv_omega)
+  have hFr : RdOK s.regs.rbp.toBitVec 112 := by rw [hbp]; exact hsr.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  have hslot : RdOK (s.regs.rbp.toBitVec + 24#64) 8 := hFr.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
   have ad : s.regs.r15.toBitVec + BitVec.ofNat 64 x.a.hd * 4#64 + 8#64 =
       x.B + BitVec.ofNat 64 (4 * (x.a.hd + 2)) := by
-    rw [h15', ix_addr4q x.B _ x.a.hd (by have := hhd32; simp only [BitVec.toNat_ofNat]; omega),
+    rw [h15', ix_addr4q x.B _ x.a.hd (by have := hhd32; simp only [BitVec.toNat_ofNat]; lia),
       BitVec.add_assoc]
     congr 1
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
     have := hhd32
     have := hspan
-    omega
+    lia
   have hAr : RdOK (s.regs.r15.toBitVec + BitVec.ofNat 64 x.a.hd * 4#64 + 8#64) 4 := by
-    rw [ad]; exact hBw.sub _ _ (by have := hspan; omega)
+    rw [ad]; exact hBw.sub _ _ (by have := hspan; lia)
   have hQ : QMem T nd x t ra R g s.regs.r14.toBitVec s.regs.rbp.toBitVec (Spent T x x.rt g.rti) ⊢
       (X86WP.Heap.pointsToWords32 x.B g.xi.img.us) ∗ ?F := by
     simp only [QMem, ConLecheX86.F2.Prove.F7.KCells, StoreCells2]
@@ -185,18 +185,18 @@ theorem r_quot {k : Nat} (hk : XInfixAt contCode k) (nd : Nat) (hnd : 112 ≤ nd
   have ad2 : s.regs.r15.toBitVec + (BitVec.ofNat 64 x.a.hd * 4#64 + 8#64) =
       x.B + BitVec.ofNat 64 (4 * (x.a.hd + 2)) := by rw [← BitVec.add_assoc]; exact ad
   have hAr2 : RdOK (s.regs.r15.toBitVec + (BitVec.ofNat 64 x.a.hd * 4#64 + 8#64)) 4 := by
-    rw [ad2]; exact hBw.sub _ _ (by omega)
-  have r1 := rd_unitQ hQ (x.a.hd + 2) (by omega)
+    rw [ad2]; exact hBw.sub _ _ (by lia)
+  have r1 := rd_unitQ hQ (x.a.hd + 2) (by lia)
     (addr := s.regs.r15.toBitVec + BitVec.ofNat 64 x.a.hd * 4#64 + 8#64) ad
-  have r2 := rd_unitQ hQ (x.a.hd + 2) (by omega)
+  have r2 := rd_unitQ hQ (x.a.hd + 2) (by lia)
     (addr := s.regs.r15.toBitVec + (BitVec.ofNat 64 x.a.hd * 4#64 + 8#64)) ad2
   have adH : s.regs.r14.toBitVec + 8236#64 = (s.regs.r14.toBitVec + 8192#64) + BitVec.ofNat 64 (4 * 11) := by
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hH : QMem T nd x t ra R g s.regs.r14.toBitVec s.regs.rbp.toBitVec (Spent T x x.rt g.rti) ⊢
       (ConLecheX86.Prove.Store.pointsToWords32 (s.regs.r14.toBitVec + 8192#64) g.xi.hs) ∗ ?FH := by
     simp only [QMem, ConLecheX86.F2.Prove.F7.KCells, StoreCells2]
     xent
-  have r3 := rd_w32 hH 11 (by omega) (addr := s.regs.r14.toBitVec + 8236#64) adH
+  have r3 := rd_w32 hH 11 (by lia) (addr := s.regs.r14.toBitVec + 8236#64) adH
   rw [bodyMem_q T nd x t ra R g (Spent T x x.rt g.rti), ← h14', ← hbp]
   simp only [QMem] at r1 r2 r3 ⊢
   xnorm_at r1
@@ -224,11 +224,11 @@ theorem r_quot {k : Nat} (hk : XInfixAt contCode k) (nd : Nat) (hnd : 112 ≤ nd
     have hn32 : @LT.lt Nat _ x.a.n (2 ^ 32) := by
       have h1 : @LT.lt Nat _ x.a.n x.a.hd :=
         hwf.kids_lt (node_of_viewE hv) x.a.n (by simp [Node.kids])
-      omega
+      lia
     have hus32 : @LT.lt Nat _ x.a.us (2 ^ 32) := by
       have h1 : @LT.lt Nat _ x.a.us x.a.hd :=
         hwf.kids_lt (node_of_viewE hv) x.a.us (by simp [Node.kids])
-      omega
+      lia
     obtain ⟨hu2, -⟩ := ConLecheX86.Prove.Store.u64At_pack hfields hn32 hus32
     have hword : x.a.n = G4T.IbTargetMajorOf.hslotN g.xi.hs 11 →
         g.xi.img.us.getD (x.a.hd + 2) 0#32 = g.xi.hs.getD 11 0#32 := by
@@ -255,6 +255,6 @@ theorem r_quot {k : Nat} (hk : XInfixAt contCode k) (nd : Nat) (hnd : 112 ≤ nd
       simp only [QMem]
       xsep hm
     · have := hmid.nPc32
-      omega
+      lia
 
 end ConLecheX86.F2.Prove.F11.Nest.Cont

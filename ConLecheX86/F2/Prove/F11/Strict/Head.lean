@@ -156,7 +156,7 @@ theorem st_rAsk (s : MS) (v : H) : St dd (rAsk P s v) := by
       refine st_get_bind (fun _ => rfl) (fun σ' => ?_)
       split
       · exact new _ _ _
-      · refine st_ite (st_ite (st_rKept _ _) (st_bind (st_probeU _ _ _ _) (fun o => ?_))) (new _ _ _)
+      · refine st_ite (st_ite (st_rKept _ _) (st_bind (st_askGot (st_probeU _ _ _ _)) (fun o => ?_))) (new _ _ _)
         split
         · exact st_pure _
         · exact new _ _ _
@@ -199,8 +199,8 @@ theorem st_rDefnV (s : MS) (v : H) : St dd (rDefnV s v) := by
 
 theorem st_rDefnX (hC : StFns P.C) (s : MS) (x : H) : St P.d (rDefnXF2 P s x) := by
   unfold rDefnXF2; dsimp only
-  have hc : St P.d (constValHF2 P.fe s.t >>= fun v => rDefnV s v) :=
-    st_bind (M3c.st_constValH P.fe PropPW.st_instLevelParamsH s.t) (fun _ => st_rDefnV s _)
+  have hc : St P.d (asks (constValHF2 P.fe s.t) >>= fun v => rDefnV s v) :=
+    st_bind (st_asks (M3c.st_constValH P.fe PropPW.st_instLevelParamsH s.t)) (fun _ => st_rDefnV s _)
   refine st_bind (st_hasLPM _) (fun _ => ?_)
   refine st_bind (st_lbrM _) (fun _ => ?_)
   exact st_ite (st_bind (hC.askRaw _) (fun _ => st_ite (st_pure _) hc)) hc
@@ -542,7 +542,7 @@ theorem st_rOld (hK : StKnot P.k) (s : MS) : St P.d (rOldF2 P s) := by
   refine st_bind (M3c.st_reduceNatH hK _ _ _) (fun o => ?_)
   split
   · exact st_bind st_takeM fun _ => st_bind (rd_isLitH _) (fun _ => st_ite (st_pure _) (st_pure _))
-  · refine st_bind (M3c.st_unfoldDefinitionH _ PropPW.st_instLevelParamsH _) (fun o => ?_)
+  · refine st_bind (st_asks (M3c.st_unfoldDefinitionH _ PropPW.st_instLevelParamsH _)) (fun o => ?_)
     split
     · exact st_bind st_takeM fun _ => st_pure _
     · exact st_bind st_takeM fun _ => st_pure _
@@ -742,7 +742,7 @@ theorem st_whnfCoreStepW (d : Nat) (cheap : Bool) (h e : H) : St d (whnfCoreStep
     refine st_bind (rd_Red_isStuckHead _) (fun _ => ?_)
     refine st_ite (WhnfCore.st_whnfStuckH hK _ _ _ _ _) ?_
     refine st_bind (rd_Red_appArgsArr _) (fun _ => ?_)
-    exact st_bind (hK.whnfCore _ _ _) (fun _ => WhnfCore.st_whnfAppH hK _ _ _ _ _ _)
+    exact st_bind (hK.whnfCore _ _ _) (fun _ => WhnfCore.st_whnfAppH hK _ _ _ _ _ _ _)
   | proj sn i pe =>
     refine st_bind (st_ite (st_pure _) (st_wmProjH Lm (P := wmPm C fe eager K d) hC hK _ _ _)) (fun o => ?_)
     split
@@ -752,7 +752,7 @@ theorem st_whnfCoreStepW (d : Nat) (cheap : Bool) (h e : H) : St d (whnfCoreStep
           | none => pure (.done e)) :=
         fun c => st_bind (M3a.st_reduceProjCoreH _ _ _ _) (fun o => by split <;> exact st_pure _)
       exact st_ite (st_bind (hK.whnfCore _ _ _) hc) (st_bind (hK.whnf _ _) hc)
-  | letE _ _ _ => exact st_bind (M3c.st_Red_inst1 _ _ _) (fun _ => st_pure _)
+  | letE _ _ _ => exact st_bind (st_asks (M3c.st_Red_inst1 _ _ _)) (fun _ => st_pure _)
   | bvar _ => exact st_throw _
   | _ => exact st_pure _
 

@@ -17,7 +17,7 @@ theorem numArgsS_ge (st : Store) : ∀ (h n k : Nat), Red.numArgsS st h n = some
     rw [Red.numArgsS] at hk
     split at hk
     · split at hk
-      · have := ih _ (by assumption) (n + 1) k hk; omega
+      · have := ih _ (by assumption) (n + 1) k hk; lia
       · exact absurd hk (by simp)
     · cases hk; exact Nat.le_refl _
     · exact absurd hk (by simp)
@@ -30,7 +30,7 @@ theorem node_three {st : Store} {h : Handle} {v : NodeE} (hv : st.viewE? h = som
   have hn := ConLecheX86.Link.node?_of_viewE hv
   simp only [Store.node?, Option.map_eq_some_iff] at hn
   obtain ⟨ent, he, hnode⟩ := hn
-  exact ⟨ent, he, by rw [hnode]; cases v <;> simp only [Node.words] <;> (try split) <;> omega⟩
+  exact ⟨ent, he, by rw [hnode]; cases v <;> simp only [Node.words] <;> (try split) <;> lia⟩
 
 /-- In a well-formed store a spine of `k - n` applications above `h` needs `3 (k - n)` words below `h`. -/
 theorem numArgsS_three (st : Store) (hwf : st.WF) : ∀ (h n k : Nat), Red.numArgsS st h n = some k →
@@ -57,9 +57,9 @@ theorem numArgsS_three (st : Store) (hwf : st.WF) : ∀ (h n k : Nat), Red.numAr
           obtain ⟨eh, heh, -⟩ := node_three hv
           have hap := hwf.apart f ef h eh hef heh hfh
           have key : ∀ F W H : Nat, 3 * (k - (n + 1)) ≤ F → 3 ≤ W → F + W ≤ H → n + 1 ≤ k →
-              3 * (k - n) ≤ H := by intro F W H; omega
+              3 * (k - n) ≤ H := by intro F W H; lia
           exact key f ef.node.words h h1 h3f hap hge'
         · rw [if_neg hfh] at hk; exact absurd hk (by simp)
-      | _ => cases hk; omega
+      | _ => cases hk; lia
 
 end ConLecheX86.Prove.F11.Nest.GetAppArgsOk

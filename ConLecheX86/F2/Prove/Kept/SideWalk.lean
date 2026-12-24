@@ -17,26 +17,26 @@ theorem side_key {t : SideImg} (h : SideOK t) (i : Nat) (hi : i < (SX t).n) (hs 
   have h1 := h.key_pos i hi hs
   rwa [show t.key i = lo32 ((SX t).slot i) from key_lo32 t i] at h1
 
-theorem _root_.ConLecheX86.Prove.Store.T1OK.far {t : SideImg} (h : T1OK t) : KrFarX.FarOK (SX t) := ⟨h.ord, h.lg_pos, h.lg_le, h.len, side_key h.toSideOK, SP.free h.toSideOK⟩
+theorem _root_.ConLecheX86.Prove.Store.T1OK.far {t : SideImg} (h : T1OK t) : KrFarX.FarOK (SX t) := ⟨⟨_, h.ord⟩, h.lg_pos, h.lg_le, h.len, side_key h.toSideOK, SP.free h.toSideOK⟩
 
-theorem _root_.ConLecheX86.Prove.Store.T2OK.far {t : SideImg} (h : T2OK t) : KrFarX.FarOK (SX t) := ⟨h.ord, h.lg_pos, h.lg_le, h.len, side_key h.toSideOK, SP.free h.toSideOK⟩
+theorem _root_.ConLecheX86.Prove.Store.T2OK.far {t : SideImg} (h : T2OK t) : KrFarX.FarOK (SX t) := ⟨⟨_, h.ord⟩, h.lg_pos, h.lg_le, h.len, side_key h.toSideOK, SP.free h.toSideOK⟩
 
 theorem room64 (r : BitVec 64) : memRegion (r - 64#64) 64 = (memRegion (r - 8#64) 8 ∗ memRegion (r - 8#64 - 56#64) 56) := by
   have h := memRegion_split_top (r := r) (n := 8) (d := 64) (by decide) (by decide)
-  rw [show r - 8#64 - 56#64 = r - BitVec.ofNat 64 64 by bv_omega]
+  rw [show r - 8#64 - 56#64 = r - BitVec.ofNat 64 64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   exact h
 
 /-- The stack area below `r`, its top `n` bytes apart. -/
 theorem area_top {lo r : BitVec 64} (n : Nat) (hr : lo.toNat + n ≤ r.toNat) :
     memRegion lo (r.toNat - lo.toNat) = (memRegion lo (r.toNat - n - lo.toNat) ∗ memRegion (r - BitVec.ofNat 64 n) n) := by
   have hb := r.isLt
-  have h := memRegion_split lo (r.toNat - n - lo.toNat) n (by omega)
-  rw [show r.toNat - n - lo.toNat + n = r.toNat - lo.toNat by omega] at h
+  have h := memRegion_split lo (r.toNat - n - lo.toNat) n (by lia)
+  rw [show r.toNat - n - lo.toNat + n = r.toNat - lo.toNat by lia] at h
   rw [h]
   congr 2
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- **The room of a call beside a table's cells**: an equation of the knot's cells that holds beside nothing holds beside the frame `F`, the stack area and the rest, and there the area's top
 `n` bytes stand apart. -/

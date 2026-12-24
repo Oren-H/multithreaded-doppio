@@ -153,8 +153,8 @@ theorem wiOf_IAb (M : LMap) (W : BitVec 64) (d : DeclImg) : (wiOf M W d).c.IA.b 
 theorem xstk_size {M : LMap} {L : Nat} (hM : M.Is L) (W : BitVec 64) (hW : W.toNat + M.endB ≤ 2 ^ 64) :
     (at' W (M.xstk + M.cXstk)).toNat - (at' W M.xstk).toNat = M.cXstk := by
   have h1 := c_xstk hM
-  rw [toNat_at (by omega), toNat_at (by omega)]
-  omega
+  rw [toNat_at (by lia), toNat_at (by lia)]
+  lia
 
 theorem xcap_eq {M : LMap} {L : Nat} (hM : M.Is L) (W : BitVec 64) (d : DeclImg) (hW : W.toNat + M.endB ≤ 2 ^ 64) :
     (wiOf M W d).xcap = M.cXstk := xstk_size hM W hW
@@ -212,25 +212,25 @@ theorem lacc_wiOf {M : LMap} {L : Nat} (hM : M.Is L) (W : BitVec 64) (d : DeclIm
   have hS := c_str28 hM
   have e0 : W = W + BitVec.ofNat 64 0 := by simp
   refine ⟨?_, ⟨?_, ?_, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩, hdesc⟩, ?_, ?_, ?_, htab, hcls⟩
-  · rw [e0]; exact wr_in hwr 0 4096 (by omega)
-  · exact rd_of_wr (wr_in hwr 56 8 (by omega))
-  · exact wr_in hwr 64 8 (by omega)
+  · rw [e0]; exact wr_in hwr 0 4096 (by lia)
+  · exact rd_of_wr (wr_in hwr 56 8 (by lia))
+  · exact wr_in hwr 64 8 (by lia)
   · simp only [wiOf, areaOf, List.length_replicate]
-    exact wr_in hwr M.listbuf _ (by omega)
-  · exact wr_in hwr 760 16 (by omega)
+    exact wr_in hwr M.listbuf _ (by lia)
+  · exact wr_in hwr 760 16 (by lia)
   · simp only [wiOf, areaOf, List.length_replicate]
-    exact wr_in hwr M.indbuf _ (by omega)
-  · exact wr_in hwr 784 16 (by omega)
+    exact wr_in hwr M.indbuf _ (by lia)
+  · exact wr_in hwr 784 16 (by lia)
   · simp only [wiOf, areaOf, List.length_replicate]
-    exact wr_in hwr M.rulebuf _ (by omega)
-  · exact wr_in hwr 808 16 (by omega)
+    exact wr_in hwr M.rulebuf _ (by lia)
+  · exact wr_in hwr 808 16 (by lia)
   · simp only [wiOf]
-    exact wr_in hwr M.strbuf _ (by omega)
+    exact wr_in hwr M.strbuf _ (by lia)
   · rw [xcap_eq hM W d hW]
     simp only [wiOf]
-    exact wr_in hwr M.xstk _ (by omega)
+    exact wr_in hwr M.xstk _ (by lia)
   · simp only [wiOf, List.length_replicate]
-    exact wr_in hwr M.ord _ (by omega)
+    exact wr_in hwr M.ord _ (by lia)
 
 /-! ## The no-wrap at the call -/
 
@@ -247,7 +247,7 @@ theorem noWrap_of_call (a : CallArgs) (hs : SliceOk a.work a.wlen) (hb : BootOK 
   unfold SliceOk at hs
   have hW : (Wof a).toNat = a.work.toNat + (ConLecheX86.Prove.F9.ClCheck.padOf a.work).toNat := by
     show (a.work + ConLecheX86.Prove.F9.ClCheck.padOf a.work).toNat = _
-    rw [BitVec.toNat_add, Nat.mod_eq_of_lt (by unfold W_SMALL_MIN at hok; omega)]
-  rw [hW]; omega
+    rw [BitVec.toNat_add, Nat.mod_eq_of_lt (by unfold W_SMALL_MIN at hok; lia)]
+  rw [hW]; lia
 
 end ConLecheX86.F2.Prove.F9.FrPreLCellsM

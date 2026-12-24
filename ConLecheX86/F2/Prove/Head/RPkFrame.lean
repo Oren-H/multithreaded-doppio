@@ -57,7 +57,7 @@ theorem ovl_zero [XHost] {fe : EnvV} {x : KImg (KView.withEnv W)} {σ : RState} 
   have h3 : ConLecheX86.Prove.Env.COVL < 2 ^ 64 := by decide
   rw [List.isEmpty_iff_length_eq_zero, h1]
   constructor
-  · intro e; have := congrArg BitVec.toNat e; simp only [BitVec.toNat_ofNat] at this; omega
+  · intro e; have := congrArg BitVec.toNat e; simp only [BitVec.toNat_ofNat] at this; lia
   · intro e; rw [e]
 
 omit [XHost] in
@@ -70,10 +70,10 @@ theorem rc_split_nx (b : BitVec 64) {A : Area} (hA : A.Wf) :
   simp only [← ConLecheX86.Prove.F7.p32_eq] at h
   have h1 := hA.lo; have h2 := hA.hi; have h3 := hA.al
   simp only [Area.recLo, Area.recHi] at h1 h2 ⊢
-  have hl : (A.rc.take ((A.nx - 8320) / 4)).length = (A.nx - 8320) / 4 := by rw [List.length_take, hA.rc]; omega
+  have hl : (A.rc.take ((A.nx - 8320) / 4)).length = (A.nx - 8320) / 4 := by rw [List.length_take, hA.rc]; lia
   simp only [Area.recLo] at h
   rw [h, hl, show b + 8320#64 + BitVec.ofNat 64 (4 * ((A.nx - 8320) / 4)) = b + BitVec.ofNat 64 A.nx by
-    rw [BitVec.add_assoc, show (8320#64 : BitVec 64) = BitVec.ofNat 64 8320 from rfl, BitVec.ofNat_add_ofNat]; congr 2; omega]
+    rw [BitVec.add_assoc, show (8320#64 : BitVec 64) = BitVec.ofNat 64 8320 from rfl, BitVec.ofNat_add_ofNat]; congr 2; lia]
 
 omit [XHost] in
 /-- **The area with a new frame**: its four words behind the last record. -/
@@ -115,13 +115,13 @@ theorem proj_words {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h 
   refine ⟨by simpa [Node.units, Node.small, Node.words] using hend, hp.1, hp.2, ?_, hS32, hx32, h32⟩
   rw [show img.us.getD (h + 6) 0#32 = BitVec.setWidth 32 (u64At img.us (h + 6)) from (ConLecheX86.F2.Prove.F10.B3.u64At_lo32 img.us (h + 6)).symm, hF'.2]
   apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
 
 set_option maxHeartbeats 6400000 in
 /-- **`wm_run__pk_q`.** -/
 theorem pk_q_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : MachineState → Prop} (hkp : StepKeeps L (runP K C n y))
     (hf : StepFalls L (runP K C n y)) (hwc : (whnfCoreC (KView.withEnv W) K n).Meets 0 (Kraken.Labels.label! "whnf_core")) {ns : Nat}
-    (hseen : (seenK W K C ns n).Meets 0 (Kraken.Labels.label! "kr_x_seen_by")) (hns : ns + 48 ≤ cStackSlack) (hpost : EndsAt t R post)
+    (hseen : (seenK W K C ns n).Meets 0 (Kraken.Labels.label! "asks_seen_by")) (hns : ns + 48 ≤ cStackSlack) (hpost : EndsAt t R post)
     {l : Lab} {g : G W} {q₀ : MachineData} (h : Facts L hs K C wm n y t b M l g q₀) {n₀ : Nat}
     (hm : wmMeas g.σ.store g.φ l g.s ≤ n₀ + 1) (g' : G W) (q : MachineData) {S x : Handle} {i : Nat} (hv : g'.σ.store.viewE? g'.s.t = some (.proj S i x))
     (hx : LiveE g'.σ.store x) (hw : FWay L K C n y t b l g (pkRest (runP K C n y) g'.s i x true) g' q) (hhd : HdR b g'.s q) (hA : g'.s.A.Wf)
@@ -140,7 +140,7 @@ theorem pk_q_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Machi
   have hφt : g'.φ ≤ fuelTop := Nat.le_trans (Nat.le_trans hw.fuel h.fuel) h.run.top
   obtain ⟨hal, hlo, harea⟩ := h.stk hw.rsp hns
   have hroom : g'.s.A.room = decide (g'.s.A.nx ≤ 24848) := rfl
-  have hnx64 : g'.s.A.nx < 2 ^ 64 := by have := hA.hi; simp only [Area.recHi] at this; omega
+  have hnx64 : g'.s.A.nx < 2 ^ 64 := by have := hA.hi; simp only [Area.recHi] at this; lia
   have hult : (24848#64).ult g'.w.nx = decide (24848 < g'.s.A.nx) := by
     rw [hnx]; simp only [BitVec.ult, BitVec.toNat_ofNat]; rw [Nat.mod_eq_of_lt hnx64]
   obtain rfl := hw.rbp
@@ -162,7 +162,7 @@ theorem pk_q_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Machi
     rename_i hz
     refine ExitS_mono (fun m hm' => ?_) (hold _ rfl rfl ?_)
     · simp only [Mem, HwC, KnotWords, ConLecheX86.Prove.F7.TowerCell, hR]; rw [← h15, ← h14]; exact hm'
-    · rw [hult, decide_eq_true_eq] at hz; rw [hroom]; simp; omega
+    · rw [hult, decide_eq_true_eq] at hz; rw [hroom]; simp; lia
   case ht =>
     rename_i hz
     refine ExitS_mono (fun m hm' => ?_) (hold _ rfl rfl ?_)
@@ -179,7 +179,7 @@ theorem pk_q_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Machi
   rename_i hz1 hz2 hz3
   have hcond : (true = true) ∧ g'.s.A.room = true ∧ (!y.e) = true ∧ y.fe.ovl.isEmpty = true := by
     refine ⟨rfl, ?_, ?_, (ovl_zero hw.rep).1 hz3⟩
-    · rw [hult, decide_eq_false_iff_not] at hz1; rw [hroom, decide_eq_true_eq]; omega
+    · rw [hult, decide_eq_false_iff_not] at hz1; rw [hroom, decide_eq_true_eq]; lia
     · cases he : y.e
       · rfl
       · rw [he] at hz2; exact absurd hz2 (by decide)
@@ -201,7 +201,7 @@ theorem pk_q_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Machi
     · show (BitVec.setWidth 64 (g'.x.img.us.getD (q.regs.rbx.toBitVec.toNat + 3) 0#32)).toNat = x
       rw [hbn, hu3, BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hx32]; exact Nat.mod_eq_of_lt (Nat.lt_trans hx32 (by decide))
     · show (BitVec.setWidth 64 (g'.x.img.us.getD (q.regs.rbx.toBitVec.toNat + 6) 0#32)).toNat = i % 2 ^ 32
-      rw [hbn, hu6, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+      rw [hbn, hu6, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
   case hrep => exact hw.rep
   case hn => exact hφt
   case htop => exact hφt
@@ -224,18 +224,18 @@ theorem pk_q_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Machi
     have hlo' := hA.lo
     simp only [Area.recLo] at hlo'
     have hWR : WrOK (q.regs.rbp.toBitVec + g'.w.nx) (4 * (g'.s.A.rc.drop ((g'.s.A.nx - Area.recLo) / 4)).length) := by
-      rw [hnx]; exact hAc.sub g'.s.A.nx _ (by rw [hdl]; have := hA.al; omega)
-    have hd0 : 0 < (g'.s.A.rc.drop ((g'.s.A.nx - Area.recLo) / 4)).length := by rw [hdl]; omega
-    have hd1 : 1 < (g'.s.A.rc.drop ((g'.s.A.nx - Area.recLo) / 4)).length := by rw [hdl]; omega
-    have hd2 : 2 < (g'.s.A.rc.drop ((g'.s.A.nx - Area.recLo) / 4)).length := by rw [hdl]; omega
-    have hd3 : 3 < (g'.s.A.rc.drop ((g'.s.A.nx - Area.recLo) / 4)).length := by rw [hdl]; omega
+      rw [hnx]; exact hAc.sub g'.s.A.nx _ (by rw [hdl]; have := hA.al; lia)
+    have hd0 : 0 < (g'.s.A.rc.drop ((g'.s.A.nx - Area.recLo) / 4)).length := by rw [hdl]; lia
+    have hd1 : 1 < (g'.s.A.rc.drop ((g'.s.A.nx - Area.recLo) / 4)).length := by rw [hdl]; lia
+    have hd2 : 2 < (g'.s.A.rc.drop ((g'.s.A.nx - Area.recLo) / 4)).length := by rw [hdl]; lia
+    have hd3 : 3 < (g'.s.A.rc.drop ((g'.s.A.nx - Area.recLo) / 4)).length := by rw [hdl]; lia
     simp only [KAt, HwC, AreaC, ConLecheX86.F2.Prove.F7.Infer.Body.App.KCells_eq]
     rw [rc_split_nx _ hA, ← hnx, ← h15, ← h14]
     have hv' : σ'.store.viewE? g'.s.t = some (.proj S i x) := h5.viewE? hv
     obtain ⟨h8', -, hu3', -, -, -, -⟩ := proj_words h3.1 hv'
     have hacc' : KAcc (KView.withEnv W) y.S y.B x' := hacc.of_geom h4
     have hB' : RdOK q.regs.r15.toBitVec (4 * x'.img.us.length) := h15 ▸ hacc'.1.2.1
-    have hb3 : q.regs.rbx.toBitVec.toNat + 3 < x'.img.us.length := by rw [hbn]; have h9 : (g'.s.t : Nat) + 8 ≤ x'.img.us.length := h8'; omega
+    have hb3 : q.regs.rbx.toBitVec.toNat + 3 < x'.img.us.length := by rw [hbn]; have h9 : (g'.s.t : Nat) + 8 ≤ x'.img.us.length := h8'; lia
     have hwc' : g'.w.c = BitVec.ofNat 64 g'.s.c := (hhw.c (by simp)).elim id (fun e => absurd e.1 (by simp [Lab.looseC]))
     obtain ⟨hc1, hc2, hc3⟩ := cnt_sub hwc' hc
     have hvt' : LiveE σ'.store g'.s.t := hvt.ext h5
@@ -258,7 +258,7 @@ theorem pk_q_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Machi
       rename_i hz hb
       have hv0 : v = 0 := by
         have h9 := congrArg BitVec.toNat hz
-        rw [BitVec.toNat_setWidth, hax'] at h9; simp only [BitVec.toNat_ofNat] at h9; omega
+        rw [BitVec.toNat_setWidth, hax'] at h9; simp only [BitVec.toNat_ofNat] at h9; lia
       have hc0 : g'.s.c = 0 := hc1.1 hb
       have hw2 := hw1.after h1 h3 h4 h5 h6 h7 g'.s g'.w (q' := q) ⟨rfl, rfl, hw.df, rfl, rfl⟩
       refine exit_lab hkp hf h hm .hand rfl (fun m hm' => ⟨⟨g'.s, σ', x', φ', { g'.w with c := g'.w.c - 1#64 }⟩, ?_, ?_⟩)
@@ -273,21 +273,21 @@ theorem pk_q_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Machi
       rename_i hz hb
       have hv0 : v = 0 := by
         have h9 := congrArg BitVec.toNat hz
-        rw [BitVec.toNat_setWidth, hax'] at h9; simp only [BitVec.toNat_ofNat] at h9; omega
+        rw [BitVec.toNat_setWidth, hax'] at h9; simp only [BitVec.toNat_ofNat] at h9; lia
       have hc0 : g'.s.c ≠ 0 := fun e => by rw [hc1.2 e] at hb; exact absurd hb (by decide)
       have hw2 := hw1.after h1 h3 h4 h5 h6 h7 g'.s g'.w (q' := q) ⟨rfl, rfl, hw.df, rfl, rfl⟩
       have hmd : BitVec.setWidth 32 g'.w.mode = BitVec.ofNat 32 g'.s.mode := by
-        rw [hhw.mode]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+        rw [hhw.mode]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
       have hKh : BitVec.setWidth 32 q.regs.rbx.toBitVec = BitVec.ofNat 32 g'.s.t := by
-        rw [hbx]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+        rw [hbx]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
       have hoff : ∀ k, BitVec.setWidth 32 (slotAt q.regs.rbp.toBitVec k - q.regs.rbp.toBitVec) = BitVec.ofNat 32 (Area.off k) := by
         intro k
-        rw [slotAt, show q.regs.rbp.toBitVec + BitVec.ofNat 64 (Area.off k) - q.regs.rbp.toBitVec = BitVec.ofNat 64 (Area.off k) by bv_omega]
-        apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+        rw [slotAt, show q.regs.rbp.toBitVec + BitVec.ofNat 64 (Area.off k) - q.regs.rbp.toBitVec = BitVec.ofNat 64 (Area.off k) by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+        apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
       have hsbw : g'.w.sb = slotAt q.regs.rbp.toBitVec g'.s.sb := hhw.sb (by simp)
       have hnx16 : g'.w.nx + 16#64 = BitVec.ofNat 64 (g'.s.A.nx + 16) := by
         rw [hnx, show (16#64 : BitVec 64) = BitVec.ofNat 64 16 from rfl, BitVec.ofNat_add_ofNat]
-      have hmne : g'.s.A.nx ≠ 1 := by omega
+      have hmne : g'.s.A.nx ≠ 1 := by lia
       refine exit_lab hkp hf h hm .disp rfl (fun m hm' => ⟨⟨{ g'.s with A := g'.s.A.newFrame g'.s.mode g'.s.t g'.s.a g'.s.sb, mode := g'.s.A.nx, sb := g'.s.a, t := x, c := g'.s.c - 1 },
         σ', x', φ', { g'.w with c := g'.w.c - 1#64, mode := g'.w.nx, nx := g'.w.nx + 16#64, sb := q.regs.r13.toBitVec }⟩, ?_, ?_⟩)
       · refine hw2.did (s' := { g'.s with A := g'.s.A.newFrame g'.s.mode g'.s.t g'.s.a g'.s.sb, mode := g'.s.A.nx, sb := g'.s.a, t := x, c := g'.s.c - 1 })

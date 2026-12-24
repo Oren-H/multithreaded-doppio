@@ -16,13 +16,13 @@ variable [XHost]
 /-! ## The frame of 72 bytes -/
 
 theorem Env.stk {x : GoA} {d : Nat} {lo : BitVec 64} {t : MachineData} (h : Env x d lo t) : RdOK (bas t) 80 ∧ WrOK (bas t) 80 :=
-  h.area.guard (slack := 72) (by have := h.room; omega)
+  h.area.guard (slack := 72) (by have := h.room; lia)
 
 theorem Env.bas {x : GoA} {d : Nat} {lo : BitVec 64} {t : MachineData} (h : Env x d lo t) : (bas t).toNat + 72 = t.regs.rsp.toBitVec.toNat ∧ t.regs.rsp.toBitVec = Nf.bas t + 72#64 ∧
     lo.toNat + (80 * d + 72) ≤ (Nf.bas t).toNat := by
   have h1 := bas_toNat h.room
   have h2 := h.room
-  exact ⟨h1, by unfold Nf.bas; bv_omega, by omega⟩
+  exact ⟨h1, by unfold Nf.bas; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), by lia⟩
 
 omit [XHost] in
 /-- The body's memory with nothing said of the locals. -/
@@ -34,11 +34,11 @@ theorem BM_back {x : GoA} {d : Nat} {lo : BitVec 64} {R : SepProp} {ra : Int64} 
     BM x lo R ra t (anyL (bas t)) f ⊢ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (memRegion lo (t.regs.rsp.toBitVec.toNat - lo.toNat) ∗ ((X86WP.Heap.pointsToWords32 x.B x.us ∗ FrM x.F f) ∗ R)) := by
   obtain ⟨h1, h2, h3⟩ := hE.bas
   have e1 : memRegion lo (t.regs.rsp.toBitVec.toNat - lo.toNat) = memRegion lo ((bas t).toNat - lo.toNat) ∗ (memRegion (bas t) 64 ∗ memRegion (bas t + 64#64) 8) := by
-    rw [← h1, show (bas t).toNat + 72 - lo.toNat = ((bas t).toNat - lo.toNat) + 72 by omega, memRegion_split lo _ 72 (by have := t.regs.rsp.toBitVec.isLt; omega)]
+    rw [← h1, show (bas t).toNat + 72 - lo.toNat = ((bas t).toNat - lo.toNat) + 72 by lia, memRegion_split lo _ 72 (by have := t.regs.rsp.toBitVec.isLt; lia)]
     have e2 : lo + BitVec.ofNat 64 ((bas t).toNat - lo.toNat) = bas t := by
       apply BitVec.eq_of_toNat_eq
       have := (bas t).isLt
-      rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
     rw [e2, show (72 : Nat) = 64 + 8 from rfl, memRegion_split (bas t) 64 8 (by decide)]
   unfold BM anyL
   rw [e1, h2]
@@ -58,8 +58,8 @@ omit [XHost] in
 /-- The low 32 bits of a place's offset from the frame. -/
 theorem off_word {F : BitVec 64} {i : Nat} (hi : i ≤ 5200) : (BitVec.setWidth 32 (At (F + 33096#64) i - F)).toNat = 33096 + 40 * i := by
   unfold At
-  rw [show F + 33096#64 + BitVec.ofNat 64 (40 * i) - F = 33096#64 + BitVec.ofNat 64 (40 * i) by bv_omega, BitVec.toNat_setWidth, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  rw [show F + 33096#64 + BitVec.ofNat 64 (40 * i) - F = 33096#64 + BitVec.ofNat 64 (40 * i) by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), BitVec.toNat_setWidth, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
+  lia
 
 omit [XHost] in
 /-- The handle's home, for the product as the code has made it (`w` stands for it: the kernel must never compare two states with this product written out). -/
@@ -87,9 +87,9 @@ theorem r_fail (f : Fr) : Goal x d lo R ra t (.fail f) := by
   rw [← hsp] at hrs hws ⊢
   xrun hk
   xend
-  refine Proc.out_ret (c := goAt (d + 1)) f (by omega) hE.top ?_ hG.df ⟨rfl, hG.rbp, hG.r14, hG.r15⟩ ⟨hL, ?_⟩ ?_
+  refine Proc.out_ret (c := goAt (d + 1)) f (by lia) hE.top ?_ hG.df ⟨rfl, hG.rbp, hG.r14, hG.r15⟩ ⟨hL, ?_⟩ ?_
   · show s.regs.rsp.toBitVec + 80#64 = _
-    rw [b2, hsp]; bv_omega
+    rw [b2, hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · rw [hrun]; rfl
   · refine Satisfies.mono hback ?_
     unfold BM

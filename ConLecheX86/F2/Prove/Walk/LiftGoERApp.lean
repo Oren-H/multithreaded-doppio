@@ -14,7 +14,7 @@ open ConLecheX86.F2.Prove.Walk.LiftCode
 /-- A unit that holds a handle, read into a register. -/
 theorem unit_val {us : List (BitVec 32)} {j c : Nat} (h : us.getD j 0#32 = BitVec.ofNat 32 c) (hc : c < 2 ^ 32) :
     (BitVec.setWidth 64 (us.getD j 0#32)).toNat = c := by
-  rw [h]; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  rw [h]; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
 
 variable [XHost]
 
@@ -59,14 +59,14 @@ theorem r_bvar {k : Nat} (hk : XInfixAt code k) {dd : Nat} (x : LiftEArgs) (R : 
         rw [hfo'] at h1
         simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at h1
         simp only [satLbr]
-        omega
+        lia
       refine e_ret (ws := x.ws) (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept
         (Nat.le_of_lt hx.d64) ?_ (edge_bvar hv hlt) hw ?_
       · show BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) = _
         rw [← hdi]
         apply BitVec.eq_of_toNat_eq
         simp only [BitVec.toNat_setWidth]
-        omega
+        lia
       · simp only [Cells, LiftCells, StoreCells2, HotCellsApp2, HotCells]
         rw [← h14, ← h15, ← hsp]
         xsep hm
@@ -86,11 +86,11 @@ theorem r_app {k : Nat} (hk : XInfixAt code k) {dd : Nat} (x : LiftEArgs) (R : S
   obtain ⟨-, hff, hf32⟩ := ConLecheX86.F2.Prove.Store.MkApp.kid_facts2 hx.img hdf
   obtain ⟨-, hfo, hspan, -⟩ := node_words hx.img hv
   have hspan' : s.regs.rbx.toBitVec.toNat + 3 ≤ x.img.us.length := by rw [hrbx]; exact hspan
-  have hwj : s.regs.rbx.toBitVec.toNat + 1 < x.img.us.length := by omega
+  have hwj : s.regs.rbx.toBitVec.toNat + 1 < x.img.us.length := by lia
   have hhi : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rbx.toBitVec.toNat + 1) 0#32)).toNat = f :=
     unit_val (by rw [hrbx]; exact hfo.1) hf32
   have hfw : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rbx.toBitVec.toNat + 1) 0#32)).toNat < x.img.us.length := by
-    rw [hhi]; omega
+    rw [hhi]; lia
   simp only [Mem3, Cells, LiftCells, StoreCells2, HotCellsApp2, HotCells]
   rw [← h3.r14, ← h3.r15]
   as_aux_lemma =>
@@ -133,7 +133,7 @@ theorem r_appA {k : Nat} (hk : XInfixAt code k) {dd : Nat} (x : LiftEArgs) (R : 
   have ha32 := (ConLecheX86.F2.Prove.Store.MkApp.kid_facts2 hx.img hda).2.2
   obtain ⟨-, hfo, hspan, -⟩ := node_words hx.img hv
   have hspan' : s.regs.rbx.toBitVec.toNat + 3 ≤ x.img.us.length := by rw [hrbx]; exact hspan
-  have hwj : s.regs.rbx.toBitVec.toNat + 2 < x.img.us.length := by omega
+  have hwj : s.regs.rbx.toBitVec.toNat + 2 < x.img.us.length := by lia
   have hhi : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat = a :=
     unit_val (by rw [hrbx]; exact hfo.2) ha32
   simp only [Mem3, Cells, LiftCells, StoreCells2, HotCellsApp2, HotCells]

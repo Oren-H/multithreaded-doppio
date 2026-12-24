@@ -53,7 +53,7 @@ def comvC [XHost] : Contract Args where
 /-! ## The model's answer -/
 
 theorem findIdx_some {l : List Nat} {v c : Nat} (hc : c < l.length) (heq : l[c] = v)
-    (hne : ∀ j (hj : j < c), l[j]'(by omega) ≠ v) : l.findIdx? (· == v) = some c := by
+    (hne : ∀ j (hj : j < c), l[j]'(by lia) ≠ v) : l.findIdx? (· == v) = some c := by
   rw [List.findIdx?_eq_some_iff_getElem]
   refine ⟨hc, by simpa using heq, fun j hj => by simpa using hne j hj⟩
 
@@ -109,7 +109,7 @@ theorem comv_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData}
       ((x.m ↦₃₂ᵣ* x.ms) ∗ R)) :
     comvC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres, hun⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [comvC, BitVec.sub_zero]
   refine SepProp.Satisfies.mono ?_ hm
   exact SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.entails_refl _)

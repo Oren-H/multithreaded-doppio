@@ -148,14 +148,14 @@ theorem lps_word_lt {d : DeclImg} {l : Nat} {lps : List Handle} (hA : LpsAt d.bw
     (hT : d.top ≤ d.bw.length) : l < d.bw.length := by
   have h1 := hA.1
   unfold lpsWords at h1
-  omega
+  lia
 
 /-- **`lps_rd`** at `LpsLW`. -/
 theorem lps_rd_W (S B : BitVec 64) (d : DeclImg) (L : BitVec 64) (lps : List Handle) (h : LpsLW S B d L lps)
     (_ : AccW S B) (hD : DeclRd S d) : RdOK L 4 := by
   obtain ⟨l, rfl, hA, hT⟩ := h
   have hl := lps_word_lt hA hT
-  exact (hD.2.2).sub (8 * l) 4 (by omega)
+  exact (hD.2.2).sub (8 * l) 4 (by lia)
 
 /-- **`lps_cnt`** at `LpsLW`: the count word is BLOCK word `l`'s low half. -/
 theorem lps_cnt_W (S B : BitVec 64) (d : DeclImg) (σ : St) (g : DG O) (L : BitVec 64) (lps : List Handle)

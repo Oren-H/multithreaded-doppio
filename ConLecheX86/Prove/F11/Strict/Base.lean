@@ -1,6 +1,7 @@
 import ConLecheX86.Prove.F11.OpenRun
 import ConLecheX86.M1.LinkInternAux
 import ConLecheX86.M3a.IotaRead
+import ConLecheX86.M3a.Asks
 
 set_option autoImplicit false
 
@@ -33,13 +34,13 @@ theorem Low.get {d p v : Nat} {l l' : List Nat} (h : Low d l l') (hp : p < d) (h
 /-- The list cut at `d`, filled up to it, and one more. -/
 theorem Low.padTo (d : Nat) (l : List Nat) (v : Nat) : Low d l (ConLecheX86.Model.padTo l d ++ [v]) := fun p hp => by
   have hlen : (ConLecheX86.Model.padTo l d).length = d := by
-    simp only [ConLecheX86.Model.padTo, List.length_append, List.length_take, List.length_replicate]; omega
-  refine ⟨?_, fun _ => by rw [List.length_append, hlen]; omega⟩
+    simp only [ConLecheX86.Model.padTo, List.length_append, List.length_take, List.length_replicate]; lia
+  refine ⟨?_, fun _ => by rw [List.length_append, hlen]; lia⟩
   rw [List.getElem?_append_left (by rw [hlen]; exact hp)]
   unfold ConLecheX86.Model.padTo
   by_cases h : p < l.length
-  · rw [List.getElem?_append_left (by simp only [List.length_take]; omega), List.getElem?_take_of_lt hp]
-  · rw [List.getElem?_append_right (by simp only [List.length_take]; omega), List.getElem?_eq_none (by omega : l.length ≤ p), List.getElem?_replicate]
+  · rw [List.getElem?_append_left (by simp only [List.length_take]; lia), List.getElem?_take_of_lt hp]
+  · rw [List.getElem?_append_right (by simp only [List.length_take]; lia), List.getElem?_eq_none (by lia : l.length ≤ p), List.getElem?_replicate]
     split <;> rfl
 
 /-- What a run at the depth `d` leaves as it is, the flag down. -/
@@ -106,6 +107,21 @@ theorem st_modify {f : RState → RState} (hu : ∀ s, f (up s) = up (f s)) (h1 
   refine ⟨⟨(h1 s).trans hs, by rw [h3]; exact .refl _ _, by rw [h4]; exact .refl _ _⟩, fun _ => ⟨?_, h2 s⟩⟩
   show Except.ok ((), f (up s)) = _
   rw [hu]
+
+theorem st_asks {m : RM α} (h : St d m) : St d (asks m) :=
+  st_bind (st_modify (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) (fun _ => rfl)) (fun _ => h)
+
+theorem st_asksIf {b : Bool} {m : RM α} (h : St d m) : St d (asksIf b m) := by
+  cases b
+  · exact h
+  · exact st_asks h
+
+theorem st_askGot {m : RM (Option α)} (h : St d m) : St d (askGot m) := by
+  unfold askGot
+  refine st_bind h (fun o => ?_)
+  split
+  · exact st_asks (st_pure _)
+  · exact st_pure _
 
 /-- A step on the store alone. -/
 theorem st_runW {f : Store → Option (α × Store)} (hf : ∀ st a st', f st = some (a, st') → st'.ctx = st.ctx) : St d (Red.runW f) := fun s s' a hs h => by

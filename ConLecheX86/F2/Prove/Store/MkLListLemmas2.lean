@@ -75,18 +75,18 @@ theorem LoopWs.init {us : List (BitVec 32)} {c0 p : Nat} {hs : List (BitVec 32)}
           (r.extractLsb' 32 32))) := by
   refine ⟨by simp only [List.length_set], fun j hj => ?_, fun hlt => ?_, ?_,
     fun j hj => absurd hj (Nat.not_lt_zero j), fun hodd => ?_⟩
-  · rw [getD_set_ne32 (by omega), getD_set_ne32 (by omega), getD_set_ne32 (by omega), getD_set_ne32 (by omega),
-      getD_set_ne32 (by omega)]
-  · rw [getD_set_ne32 (by omega), getD_set_ne32 (by omega), getD_set_ne32 (by omega), getD_set_ne32 (by omega),
-      getD_set_self32 (by omega)]
-  · rw [u64At_halves (by simp only [List.length_set]; omega)]
+  · rw [getD_set_ne32 (by lia), getD_set_ne32 (by lia), getD_set_ne32 (by lia), getD_set_ne32 (by lia),
+      getD_set_ne32 (by lia)]
+  · rw [getD_set_ne32 (by lia), getD_set_ne32 (by lia), getD_set_ne32 (by lia), getD_set_ne32 (by lia),
+      getD_set_self32 (by lia)]
+  · rw [u64At_halves (by simp only [List.length_set]; lia)]
     apply BitVec.eq_of_toNat_eq
     rw [hr, BitVec.toNat_ofNat]
     have := r.isLt
-    omega
-  · rw [getD_set_ne32 (by omega), getD_set_ne32 (by omega),
-      show p + 4 + hs.length = p + 2 + 2 * ((hs.length + 1) / 2) + 1 by omega,
-      getD_set_self32 (by simp only [List.length_set]; omega)]
+    lia
+  · rw [getD_set_ne32 (by lia), getD_set_ne32 (by lia),
+      show p + 4 + hs.length = p + 2 + 2 * ((hs.length + 1) / 2) + 1 by lia,
+      getD_set_self32 (by simp only [List.length_set]; lia)]
 
 omit [XHost] in
 /-- The units after the copy of handle `i` (unit `p + 4 + i`). -/
@@ -94,13 +94,13 @@ theorem LoopWs.step {us L : List (BitVec 32)} {c0 p : Nat} {hs : List (BitVec 32
     (hL : LoopWs us c0 p hs i L) (hi : i < hs.length) (hp : c0 ≤ p) (hc : p + 4 + i < L.length) :
     LoopWs us c0 p hs (i + 1) (L.set (p + 4 + i) (hs.getD i 0#32)) := by
   refine ⟨by rw [List.length_set]; exact hL.len, fun j hj => ?_, fun hlt => ?_, ?_, fun j hj => ?_, fun hodd => ?_⟩
-  · rw [getD_set_ne32 (by omega)]; exact hL.old j hj
-  · rw [getD_set_ne32 (by omega)]; exact hL.pad hlt
-  · rw [u64At_set_ne32 (by omega) (by omega)]; exact hL.w1
+  · rw [getD_set_ne32 (by lia)]; exact hL.old j hj
+  · rw [getD_set_ne32 (by lia)]; exact hL.pad hlt
+  · rw [u64At_set_ne32 (by lia) (by lia)]; exact hL.w1
   · by_cases hji : j = i
     · subst hji; exact getD_set_self32 hc
-    · rw [getD_set_ne32 (by omega)]; exact hL.pay j (by omega)
-  · rw [getD_set_ne32 (by omega)]; exact hL.last hodd
+    · rw [getD_set_ne32 (by lia)]; exact hL.pay j (by lia)
+  · rw [getD_set_ne32 (by lia)]; exact hL.last hodd
 
 /-! ## The handles: live, below the top, their header units -/
 
@@ -143,7 +143,7 @@ theorem r9_step {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {hs : 
     (BitVec.setWidth 64 (BitVec.setWidth 32 r9 ||| L.getD J 0#32)).toNat.testBit 9 =
       lpOf st (hs.take (i + 1)) := by
   rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by
-      have := (BitVec.setWidth 32 r9 ||| L.getD J 0#32).isLt; omega),
+      have := (BitVec.setWidth 32 r9 ||| L.getD J 0#32).isLt; lia),
     bit9_or32, hr9, hJ, hold _ htop, kidHdr hok hlive, lpOf_take_succ st hi]
 
 /-! ## The candidate -/
@@ -156,25 +156,25 @@ theorem key_of_loop {us L : List (BitVec 32)} {c0 p : Nat} {hs : List (BitVec 32
   intro j hj
   simp only [genKeyWords, List.length_cons, gen_pairs_length, List.length_map] at hj
   simp only [genOff, genKeyWords]
-  rw [u64At_set_ne32 (by omega) (by omega), u64At_set_ne32 (by omega) (by omega)]
+  rw [u64At_set_ne32 (by lia) (by lia), u64At_set_ne32 (by lia) (by lia)]
   match j with
   | 0 =>
     simp only [List.getD_cons_zero, Nat.add_zero, List.length_map]
     exact hL.w1
   | m + 1 =>
     simp only [List.getD_cons_succ]
-    rw [pairs_getD_pack _ m (by simp only [List.length_map]; omega), getD_map32, getD_map32]
-    have e : p + 2 * (0 + 1 + (m + 1)) = p + 4 + 2 * m := by omega
+    rw [pairs_getD_pack _ m (by simp only [List.length_map]; lia), getD_map32, getD_map32]
+    have e : p + 2 * (0 + 1 + (m + 1)) = p + 4 + 2 * m := by lia
     rw [e]
-    have h0 := hL.pay (2 * m) (by omega)
+    have h0 := hL.pay (2 * m) (by lia)
     apply u64At_eq_packU
     · rw [getD_zero32, h0, BitVec.ofNat_toNat, BitVec.setWidth_eq]
-    · rw [getD_zero32, show p + 4 + 2 * m + 1 = p + 4 + (2 * m + 1) by omega]
+    · rw [getD_zero32, show p + 4 + 2 * m + 1 = p + 4 + (2 * m + 1) by lia]
       by_cases h2 : 2 * m + 1 < hs.length
       · rw [hL.pay (2 * m + 1) h2, BitVec.ofNat_toNat, BitVec.setWidth_eq]
-      · have hodd : hs.length % 2 = 1 := by omega
-        rw [show 2 * m + 1 = hs.length by omega, hL.last hodd, List.getD_eq_getElem?_getD,
-          List.getElem?_eq_none (by omega)]
+      · have hodd : hs.length % 2 = 1 := by lia
+        rw [show 2 * m + 1 = hs.length by lia, hL.last hodd, List.getD_eq_getElem?_getD,
+          List.getElem?_eq_none (by lia)]
         rfl
     · exact (hs.getD (2 * m) 0#32).isLt
 
@@ -191,7 +191,7 @@ theorem cand_ok {st : Store} {us L : List (BitVec 32)} {c0 p : Nat} {hs : List (
   have hlen : p + 1 < (L.set p (w.extractLsb' 0 32)).length := by rw [List.length_set]; exact hp
   have hu : u64At ((L.set p (w.extractLsb' 0 32)).set (p + 1) (w.extractLsb' 32 32)) p = w :=
     u64At_halves hp
-  have hlt : w.toNat < 2 ^ 32 := by rw [hw]; split <;> omega
+  have hlt : w.toNat < 2 ^ 32 := by rw [hw]; split <;> lia
   have hh : hdrAt ((L.set p (w.extractLsb' 0 32)).set (p + 1) (w.extractLsb' 32 32)) p = w :=
     GenChunkMk.hdrAt_of_u64At hu hlt
   refine ⟨?_, ?_, trivial, fun n h => Node.noConfusion h, fun n h => Node.noConfusion h, key_of_loop w hL hp⟩

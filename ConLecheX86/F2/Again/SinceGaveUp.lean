@@ -39,7 +39,7 @@ theorem zeroAreas_one {S : BitVec 64} : ∀ {l : List (Nat × Nat)} {q : Nat × 
 /-- A zero area as words. -/
 theorem zeroArea_words {S : BitVec 64} {q : Nat × Nat} (h : q.2 % 8 = 0) : zeroAreas S [q] = ((S + BitVec.ofNat 64 q.1) ↦₆₄* List.replicate (q.2 / 8) 0#64) := by
   obtain ⟨o, n⟩ := q
-  exact (words_area S o (n / 8) n (by have h' : n % 8 = 0 := h; omega)).symm
+  exact (words_area S o (n / 8) n (by have h' : n % 8 = 0 := h; lia)).symm
 
 set_option maxRecDepth 100000 in
 /-- The routine's areas are the small map's and the bound variables' table. -/
@@ -94,7 +94,7 @@ theorem FourAt.parts {p : Places} (h : FourAt p) : frameParts p = offs p.S (four
 
 omit [XHost] in
 theorem FourAt.shrunk {p : Places} (h : FourAt p) : Shrunk (fourOffs p) fourMax :=
-  ⟨⟨rfl, by have := h.nh; show 4 * p.nh ≤ 2482176; omega⟩, ⟨rfl, h.dl⟩, ⟨rfl, h.bl⟩, ⟨rfl, h.ol⟩, trivial⟩
+  ⟨⟨rfl, by have := h.nh; show 4 * p.nh ≤ 2482176; lia⟩, ⟨rfl, h.dl⟩, ⟨rfl, h.bl⟩, ⟨rfl, h.ol⟩, trivial⟩
 
 set_option maxRecDepth 100000 in
 theorem four_beside : ∀ p ∈ headMax, ∀ q ∈ fourMax, Beside p q := by decide
@@ -108,7 +108,7 @@ theorem in_call (h : GaveUp a E q ws w v W hF m0 mg) {x : BitVec 64} (hx : InReg
   have hb : (padOf a.work).toNat + 2097152 ≤ a.wlen := h.boot
   have hs : a.work.toNat + a.wlen ≤ 2 ^ 64 := h.slice
   have hL : Lof a = a.wlen - (padOf a.work).toNat := rfl
-  have e1 := (ConLecheX86.Prove.F9.ClCheck.wbase_aligned a.work a.wlen hs (by omega)).1
+  have e1 := (ConLecheX86.Prove.F9.ClCheck.wbase_aligned a.work a.wlen hs (by lia)).1
   have eW : Wof a = a.work + padOf a.work := rfl
   rw [eW, hL] at hx
   unfold InRegion at hx ⊢
@@ -116,7 +116,7 @@ theorem in_call (h : GaveUp a E q ws w v W hF m0 mg) {x : BitVec 64} (hx : InReg
   rw [BitVec.toNat_sub]
   have h1 := x.isLt
   have h2 := a.work.isLt
-  omega
+  lia
 
 /-- **What neither fold nor restart may touch is no part of what `cl_again` works on.** -/
 theorem untouched_apart (h : GaveUp a E q ws w v W hF m0 mg) (hp : HeadPure a q ws mg) {f : Found} {Rst : SepProp} {t : MachineData} (hok : (headOf a q ws w v f Rst).OK t) {hX : Heap}
@@ -139,7 +139,7 @@ theorem untouched_apart (h : GaveUp a E q ws w v W hF m0 mg) (hp : HeadPure a q 
     have lsl : f.sl.length = (imgAt a q).tlam.slots.length := hsl.len
     have lsp : f.sp.length = (imgAt a q).tpi.slots.length := hsp.len
     have lsg : f.sg.length = (genAt a q).slots.length := hsg.len
-    have ho := owns_heads (Wof a) (v := v) (n := memoBytes (ws.getD 80 0#64)) (us := f.us) (sa := f.sa) (sl := f.sl) (sp := f.sp) (sg := f.sg) (by omega) (by omega) (by omega) (by omega)
+    have ho := owns_heads (Wof a) (v := v) (n := memoBytes (ws.getD 80 0#64)) (us := f.us) (sa := f.sa) (sl := f.sl) (sp := f.sp) (sg := f.sg) (by lia) (by lia) (by lia) (by lia)
       hok.len h.len
     rw [headMem_eq hp] at hx
     have hl := ((ho hX hx).1 x).mpr hphys
@@ -148,16 +148,16 @@ theorem untouched_apart (h : GaveUp a E q ws w v W hF m0 mg) (hp : HeadPure a q 
     refine apart_off (N := Lof a) hS hins (fun p hp' => ?_) (fun p hp' r' hr' => ?_) x hl ⟨r, hr, hxr⟩
     · obtain ⟨s, hs, e1, e2⟩ := h4.shrunk.mem p hp'
       have := fourMax_in s hs
-      omega
+      lia
     · obtain ⟨s, hs, e1, e2⟩ := h4.shrunk.mem r' hr'
       have hs1 := fourMax_in s hs
       rcases List.mem_append.mp hp' with hp' | hp'
       · obtain ⟨u, hu, e3, e4⟩ := hp.shrunk.mem p hp'
         have hb := four_beside u hu s hs
         unfold Beside at hb ⊢
-        omega
+        lia
       · rw [List.mem_singleton.mp hp']
-        exact Or.inr (by show r'.1 + r'.2 ≤ 10267656192; omega)
+        exact Or.inr (by show r'.1 + r'.2 ≤ 10267656192; lia)
 
 /-- **By the call's map**, where it is the small one. -/
 theorem fourAt_of_placed (hs : mapOf a = small (Lof a)) {nus : Nat} (h : Placed a q.d.db q.d.dw.length q.d.bb q.d.bw.length q.ob q.os.length nus (viewImg a q.g0).hs.length) : FourAt (placesOf a q) := by
@@ -177,7 +177,7 @@ theorem fourAt_of_placed (hs : mapOf a = small (Lof a)) {nus : Nat} (h : Placed 
   rw [hs, e3] at h3
   rw [hs, e4] at h4
   rw [hs, e5] at h5
-  exact ⟨h.hlen, h1, by show 8 * q.d.dw.length ≤ 134217728; omega, h3, by show 8 * q.d.bw.length ≤ 33554432; omega, h5, by show 4 * q.os.length ≤ 16777216; omega⟩
+  exact ⟨h.hlen, h1, by show 8 * q.d.dw.length ≤ 134217728; lia, h3, by show 8 * q.d.bw.length ≤ 33554432; lia, h5, by show 4 * q.os.length ≤ 16777216; lia⟩
 
 /-! ## The theorem -/
 

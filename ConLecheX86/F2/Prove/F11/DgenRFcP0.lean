@@ -63,7 +63,7 @@ theorem inRO_rdok {R : RO} {a : BitVec 64} {rec : List (BitVec 64)} (h : InRO R 
   | cons c R ih =>
     obtain ⟨c', hc', o, rfl, hl, hr⟩ := h
     rcases List.mem_cons.mp hc' with rfl | hc'
-    · exact hacc.1.sub (8 * o) (8 * rec.length) (by omega)
+    · exact hacc.1.sub (8 * o) (8 * rec.length) (by lia)
     · exact ih ⟨c', hc', o, rfl, hl, hr⟩ hacc.2
 
 /-- **What `EntOK` gives at `P0`**: `genSig`'s records (`GenIn`), the store facts (`GenLive`) and the chunks'
@@ -91,7 +91,7 @@ theorem xcells_P0 {nd : Nat} {made : K → IArgs T GA → G T → SepProp} {a : 
     unfold MsTypes
     exact ⟨hS.mlen, fun t ht => (hS.mem t ht).type⟩
   refine ⟨hdr, mw, rw, (P0 T nd made).sig.xcells a.a, ?_, hS.hlen, hS.k, hmt, hS.large, hS.elim, hph,
-    inRO_rdok hS.mwIn hacc, by omega, hnc, inRO_rdok hrw' hacc⟩
+    inRO_rdok hS.mwIn hacc, by lia, hnc, inRO_rdok hrw' hacc⟩
   show ROCells a.a.R ∗ ROCells32 a.a.R32 ∗ a.a.b.cells =
     (a.a.pa ↦₆₄ᵣ* hdr) ∗ (shMembers hdr ↦₆₄ᵣ* mw) ∗ (a.a.rdA ↦₆₄ᵣ* rw) ∗
       (ROCells a.a.R ∗ ROCells32 a.a.R32 ∗ a.a.b.cells)

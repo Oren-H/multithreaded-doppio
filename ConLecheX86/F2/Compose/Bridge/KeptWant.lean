@@ -13,8 +13,6 @@ open ConLecheX86.F2.Prove.Kept.Fresh (FArgs fCells)
 namespace ConLecheX86.F2.Compose.Bridge.Kept
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Bridge ConLecheX86.Compose.Bridge.Kept
 
-/-! ## The write of an accepted type changes only `xrec` -/
-
 theorem putW_eq (s : RState) (h v : Handle) : s.putWRaw h v = { s with xrec := (s.putWRaw h v).xrec } := ConLecheX86.Link.RState.xPut_eq s h _
 
 theorem putW_store (s : RState) (h v : Handle) : (s.putWRaw h v).store = s.store := by rw [putW_eq]
@@ -48,12 +46,21 @@ theorem runFresh {fe : EnvV} {k : Handle} {s s1 : RState} {α : Type} {f : Unit 
   show (freshH fe k s >>= fun q => f q.1 q.2) = _
   rw [freshH_run h]; rfl
 
-theorem getS_lt (t : XImg) (k h : Nat) : ConLecheX86.Prove.Kept.XGet.getS t k h < 2 ^ 32 := by
-  unfold ConLecheX86.Prove.Kept.XGet.getS
+theorem both_lt (t : XImg) (e : Bool) {k : Nat} (hk : k ≠ 0) (h : Nat) : t.both e k h < 2 ^ 32 := by
+  have h1 : t.one k h < 2 ^ 32 := by
+    unfold XImg.one
+    split
+    · decide
+    · unfold ConLecheX86.Prove.Kept.XImg.recAt X86WP.Heap.fld
+      exact Nat.mod_lt _ (by decide)
+  have h2 : t.two e k h < 2 ^ 32 := by
+    unfold XImg.two
+    rw [ite_eq_right hk, ite_self]
+    decide
+  unfold XImg.both
   split
-  · decide
-  · unfold ConLecheX86.Prove.Kept.XImg.recAt X86WP.Heap.fld
-    exact Nat.mod_lt _ (by decide)
+  · exact h1
+  · exact h2
 
 theorem dec32_getD (n : Nat) : (dec32 n).getD 0 = n := by
   unfold dec32; split
@@ -74,7 +81,7 @@ theorem wantGetK_of_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) {ng : Nat} (
   obtain ⟨hsi, -, -, -, hkept⟩ := id hrep
   obtain ⟨-, -, -, -, hh32⟩ := ConLecheX86.F2.Prove.F7.Infer.Entry.live_facts hsi hlive
   obtain ⟨⟨⟨hS, -, -, -, -⟩, -, -, -, hka⟩, -, hstk⟩ := hacc
-  obtain ⟨hm, hrb, -, -, hwl, -, -⟩ := K.acc hka
+  obtain ⟨hm, ⟨hrb, hb2⟩, -, -, hwl, -, -⟩ := K.acc hka
   have hkr := K.krel hkept
   have hlr := K.lrel hkept
   have hans : ConLecheX86.Prove.Kept.XGet.ansN (xArgs K F y.x y.e 4 y.a) = (if y.e || !y.fe.ovl.isEmpty then none else y.σ.getW y.a).getD 0 := by
@@ -102,15 +109,15 @@ theorem wantGetK_of_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) {ng : Nat} (
     | false =>
       rw [ConLecheX86.Prove.Kept.XGet.ansN_want rfl rfl]
       split
-      · exact getS_lt _ _ _
+      · exact both_lt _ _ (by decide) _
       · decide
   refine ⟨(xArgs K F y.x y.e 4 y.a, y.lo), xFrame K F y.S y.B y.x y.lim y.φ emp, ?_,
-    ⟨⟨hkr.x.ok, hlr.ok, hdi, hh32, by rw [hsi'], (F.ovl _ _).isLt⟩, show y.lo.toNat + 72 ≤ _ by omega⟩,
-    ⟨⟨by rw [h14]; exact RdOK.of_wr hS, RdOK.of_wr hm, RdOK.of_wr hrb, RdOK.of_wr hwl⟩, hstk⟩, ?_, fun _ h => h, fun _ _ h => False.elim h⟩
+    ⟨⟨hkr.x.ok, hlr.ok, hdi, hh32, by rw [hsi'], (ovl_len K F hrep).1⟩, show y.lo.toNat + 72 ≤ _ by lia⟩,
+    ⟨⟨by rw [h14]; exact RdOK.of_wr hS, RdOK.of_wr hm, RdOK.of_wr hrb, RdOK.of_wr hwl, RdOK.of_wr hb2⟩, hstk⟩, ?_, fun _ h => h, fun _ _ h => False.elim h⟩
   · show (ConLecheX86.F2.Prove.F7.KCells V y.S y.B y.x ∗ KnotWords y.S y.lim y.φ y.e ∗ emp ∗
         memRegion y.lo (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat)) ⊢
       (ConLecheX86.Prove.Kept.XGet.cells t.noMem.regs.r14.toBitVec (xArgs K F y.x y.e 4 y.a) ∗ memRegion y.lo (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat)) ∗ _
-    rw [h14, pre_x K F y.S y.B y.x y.lim y.φ y.e 4 y.a, getQ_area, sepConj_assoc _ (memRegion _ _)]
+    rw [h14, pre_x K F y.S y.B y.x y.lim y.φ y.e 4 y.a _ (ovl_len K F hrep).2, getQ_area, sepConj_assoc _ (memRegion _ _)]
     exact SepProp.entails_refl _
   · intro s
     show ((⌜s.regs.rax.toBitVec.toNat = ConLecheX86.Prove.Kept.XGet.ansN (xArgs K F y.x y.e 4 y.a)⌝ ∗
@@ -122,7 +129,7 @@ theorem wantGetK_of_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) {ng : Nat} (
     refine Entails.sepExists_right (if y.e || !y.fe.ovl.isEmpty then none else y.σ.getW y.a) (Entails.sepExists_right y.σ
       (Entails.sepExists_right y.x (Entails.sepExists_right y.φ ?_)))
     refine Entails.pure_right ⟨rfl, ⟨hr.trans hans, hlt⟩, hrep, kgeom_refl _, ext_refl _, Nat.le_refl _, ConLecheX86.F2.Prove.F7.KPadsKept.refl _ _⟩ ?_
-    rw [pre_x K F y.S y.B y.x y.lim y.φ y.e 4 y.a]
+    rw [pre_x K F y.S y.B y.x y.lim y.φ y.e 4 y.a _ (ovl_len K F hrep).2]
     exact SepProp.entails_refl _
 
 /-! ## The put -/
@@ -131,12 +138,12 @@ omit [XHost] in
 /-- **The put at memo 4 is the model's** outside a phase in the plain tower: the refresh, then at a set bit the write of slot 6. -/
 theorem link_w_put {x : ConLecheX86.F2.Prove.Kept.XPut.Args} {s : RState} {t1m t2m : SideImg} {p : PairImg} {q : ConLecheX86.F2.Prove.Kept.PairHome.HImg} {st' : Store} {img' : StoreImg2}
     (hr : KRel L2 s x.fx.img.us t1m t2m x.t p q) (hst : s.store = x.fx.st) (hok : ConLecheX86.F2.Prove.Kept.TypePut.FreshOK x.fx) (hh : x.fx.h = x.h)
-    (hk : x.sl = some 6) (hh32 : x.h < 2 ^ 32) (hv0 : x.v ≠ 0) (hv : x.v < 2 ^ 32) (hpost : ConLecheX86.F2.Prove.Kept.XPut.PostN x st' img') :
+    (hk : x.sl = some 6) (he : x.e = false) (hh32 : x.h < 2 ^ 32) (hv0 : x.v ≠ 0) (hv : x.v < 2 ^ 32) (hpost : ConLecheX86.F2.Prove.Kept.XPut.PostN x st' img') :
     ∃ s1, s.freshFor x.fx.V x.h = some s1 ∧ (putWant s1 x.h x.v).store = st' ∧
       KRel L2 (putWant s1 x.h x.v) img'.us t1m t2m (ConLecheX86.F2.Prove.Kept.XPut.xAfterN x img') p q := by
   obtain ⟨hsi, hd, -, -⟩ := hok
   rw [hh] at hd
-  have h0 : x.h ≠ 0 := by have := two_le_of_isE hsi.wf2 (isE_of_decode hd); omega
+  have h0 : x.h ≠ 0 := by have := two_le_of_isE hsi.wf2 (isE_of_decode hd); lia
   have hres := ConLecheX86.F2.Prove.Kept.nres_eq_res hsi hd
   have hxa : ConLecheX86.F2.Prove.Kept.XPut.xAfterN x img' = if ConLecheX86.F2.Prove.Kept.nres img'.us x.h then x.t else x.t.putK 6 x.h x.v := by
     unfold ConLecheX86.F2.Prove.Kept.XPut.xAfterN; rw [hk]
@@ -191,14 +198,14 @@ theorem wantPutK_of_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws
   obtain ⟨hne0, -, hcap, hl1, ha32⟩ := ConLecheX86.F2.Prove.F7.Infer.Entry.live_facts hsok hla
   obtain ⟨hvne0, -, -, -, hv32⟩ := ConLecheX86.F2.Prove.F7.Infer.Entry.live_facts hsok hlv
   obtain ⟨⟨hSA, -, -, -, hka⟩, -, hstk⟩ := hacc
-  obtain ⟨hwm, hwr, -, -, hwl, -, -⟩ := K.acc hka
+  obtain ⟨hwm, ⟨hwr, hw2⟩, -, -, hwl, -, -⟩ := K.acc hka
   have hkr := K.krel hkept
   have hneed' : y.lo.toNat + np ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
-  have hR72 : y.lo.toNat + 72 ≤ t.noMem.regs.rsp.toBitVec.toNat := by omega
+  have hR72 : y.lo.toNat + 72 ≤ t.noMem.regs.rsp.toBitVec.toNat := by lia
   let fx : FArgs := ⟨y.σ.store, y.x.img, y.fe, F.ovl y.x.tv y.x.env, F.lit y.x.kept, y.lim, y.lo, y.a.a⟩
   have hfok : ConLecheX86.F2.Prove.Kept.TypePut.FreshOK fx :=
     ⟨hsok, ConLecheX86.Link.decodeE_isSome_of_view hsok.wf2.toWF (Option.get_mem hla), hfo, hfl0, hfl1,
-      fun h0 => (envV_ovl_nil h0) ▸ hname, by show y.lo.toNat + 16 ≤ y.lim.toNat; unfold cStackSlack at hslack; omega⟩
+      fun h0 => (envV_ovl_nil h0) ▸ hname, by show y.lo.toNat + 16 ≤ y.lim.toNat; unfold cStackSlack at hslack; lia⟩
   let xa : ConLecheX86.F2.Prove.Kept.XPut.Args := ⟨fx, K.xi y.x.kept, y.e, y.a.a, 4, y.a.b, K.li y.x.kept, t.noMem.regs.rdx.toBitVec⟩
   have hargsC : ConLecheX86.F2.Prove.Kept.XPut.xPutNC.args xa t.noMem :=
     ⟨hdi, rfl, hl1, hcap, by rw [hsi'], by rw [hdx]; exact Nat.mod_eq_of_lt hv32, hfok, hkr.x.ok, (K.lrel hkept).ok, rfl, hR72⟩
@@ -220,7 +227,7 @@ theorem wantPutK_of_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws
     generalize t.noMem.regs.rsp.toBitVec = R at hR72 ⊢
     have hr := R.isLt
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   · intro s
     show ((∃∗ st' : Store, ∃∗ img' : StoreImg2, ⌜ConLecheX86.F2.Prove.Kept.XPut.PostN xa st' img'⌝ ∗
         (fCells t.noMem.regs.r15.toBitVec t.noMem.regs.r14.toBitVec fx img' (t.noMem.regs.rsp.toBitVec - 56#64) ∗
@@ -271,7 +278,7 @@ theorem wantPutK_of_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws
         rw [pre_putX K F y.S y.B y.x y.lim y.φ y.e fx rfl _ (F.litCells y.S y.B y.x.kept) rfl _ hR72, ← sepConj_assoc]
         exact SepProp.entails_refl _
     · have h1 : y.fe.ovl.isEmpty = true := hovl.mp (by show fx.ovl.toNat = 0; rw [hz]; rfl)
-      obtain ⟨s1, hf1, hst', hkr'⟩ := link_w_put (x := xa) hkr rfl hfok rfl hk ha32 hvne0 hv32 hpost
+      obtain ⟨s1, hf1, hst', hkr'⟩ := link_w_put (x := xa) hkr rfl hfok rfl hk he ha32 hvne0 hv32 hpost
       have hs1 := freshFor_shape hf1
       have hst1 : s1.store = st' := by rw [← hst', putWant_store]
       have hpst : StorePut y.σ.store st' y.x.img img' ∧ StoreImgOK2 st' img' := by
@@ -299,17 +306,19 @@ theorem wantPutK_of_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws
           obtain ⟨e2, e3⟩ := ConLecheX86.Prove.F7.viewE_stays hext hlv
           exact ⟨⟨ty, b, e2.trans h2⟩, e3.trans h3⟩
         · exact hml1
-      have hpwx : putWant s1 y.a.a y.a.b = { s1 with xrec := (putWant s1 y.a.a y.a.b).xrec } := by
+      have hpwx : putWant s1 y.a.a y.a.b = { s1 with xrec := (putWant s1 y.a.a y.a.b).xrec, xrec2 := (putWant s1 y.a.a y.a.b).xrec2 } := by
         unfold putWant; split
-        · exact putW_eq _ _ _
+        · have h2 : (s1.putWRaw y.a.a y.a.b).xrec2 = s1.xrec2 := by rw [putW_eq]
+          rw [h2]; exact putW_eq _ _ _
         · rfl
-      have hshape : putWant s1 y.a.a y.a.b = { y.σ with store := (putWant s1 y.a.a y.a.b).store, xrec := (putWant s1 y.a.a y.a.b).xrec } := by
+      have hshape : putWant s1 y.a.a y.a.b = { y.σ with store := (putWant s1 y.a.a y.a.b).store, xrec := (putWant s1 y.a.a y.a.b).xrec, xrec2 := (putWant s1 y.a.a y.a.b).xrec2 } := by
         rw [putWant_store]
         refine hpwx.trans ?_
         generalize (putWant s1 y.a.a y.a.b).xrec = X
+        generalize (putWant s1 y.a.a y.a.b).xrec2 = X2
         conv => lhs; rw [hs1]
       have hgx : (ConLecheX86.F2.Prove.Kept.XPut.xAfterN xa img').mbase = xa.t.mbase ∧ (ConLecheX86.F2.Prove.Kept.XPut.xAfterN xa img').slots.length = xa.t.slots.length ∧
-          (ConLecheX86.F2.Prove.Kept.XPut.xAfterN xa img').rbase = xa.t.rbase ∧ (ConLecheX86.F2.Prove.Kept.XPut.xAfterN xa img').recs.length = xa.t.recs.length := by
+          ((ConLecheX86.F2.Prove.Kept.XPut.xAfterN xa img').rbase, (ConLecheX86.F2.Prove.Kept.XPut.xAfterN xa img').base2) = (xa.t.rbase, xa.t.base2) ∧ (ConLecheX86.F2.Prove.Kept.XPut.xAfterN xa img').recs.length = xa.t.recs.length := by
         unfold ConLecheX86.F2.Prove.Kept.XPut.xAfterN
         split
         · exact ⟨rfl, rfl, rfl, rfl⟩

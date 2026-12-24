@@ -63,9 +63,9 @@ structure Num (D : List (BitVec 8)) (k v : Nat) : Prop where
   pos : 1 ≤ k
   le : k ≤ 4
   len : k < D.length
-  dig : ∀ i (hi : i < k), IsD (D[i]'(by omega))
-  lead : D[0]'(by omega) ≠ 0x30#8
-  behind : ¬ IsD (D[k]'(by omega))
+  dig : ∀ i (hi : i < k), IsD (D[i]'(by lia))
+  lead : D[0]'(by lia) ≠ 0x30#8
+  behind : ¬ IsD (D[k]'(by lia))
   val : v = val D k
 
 /-- M6 reads the number as an entry's number. -/
@@ -141,6 +141,6 @@ theorem slot_low {v : HVal} (h32 : hdlOf v < 2 ^ 32) : BitVec.setWidth 32 (slotO
   apply BitVec.eq_of_toNat_eq
   have h3 := congrArg BitVec.toNat h2
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h3 ⊢
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.PinsC16.BlobShort

@@ -73,28 +73,28 @@ theorem ibList_memRegion : ∀ (vs : List (BitVec 32)) (L : BitVec 64), 4 * vs.l
     exact Entails.refl _
   | v :: vs, L, hle => by
     rw [List.length_cons] at hle
-    have hl : 4 * vs.length ≤ 2 ^ 64 := by omega
+    have hl : 4 * vs.length ≤ 2 ^ 64 := by lia
     rw [show (v :: vs).length = vs.length + 1 from rfl,
-      show 4 * (vs.length + 1) = 4 + 4 * vs.length from by omega,
-      memRegion_split L 4 (4 * vs.length) (by omega)]
+      show 4 * (vs.length + 1) = 4 + 4 * vs.length from by lia,
+      memRegion_split L 4 (4 * vs.length) (by lia)]
     exact sepConj_mono (pointsTo32_memRegion L v) (ibList_memRegion vs (L + BitVec.ofNat 64 4) hl)
 
 /-- The address `n` bytes above `lo`, as a number, when nothing wraps. -/
 theorem toNat_add_ofNat {lo : BitVec 64} {n : Nat} (h : lo.toNat + n < 2 ^ 64) :
     (lo + BitVec.ofNat 64 n).toNat = lo.toNat + n := by
-  rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)]
+  rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia), Nat.mod_eq_of_lt (by lia)]
 
 /-- **Two neighbouring regions are one**: `[lo, mid)` and `[mid, hi)` joined. -/
 theorem memRegion_join {lo mid hi : BitVec 64} (h1 : lo.toNat ≤ mid.toNat) (h2 : mid.toNat ≤ hi.toNat) :
     memRegion lo (mid.toNat - lo.toNat) ∗ memRegion mid (hi.toNat - mid.toNat) =
       memRegion lo (hi.toNat - lo.toNat) := by
   have hhi := hi.isLt
-  rw [show hi.toNat - lo.toNat = (mid.toNat - lo.toNat) + (hi.toNat - mid.toNat) from by omega,
-    memRegion_split lo (mid.toNat - lo.toNat) (hi.toNat - mid.toNat) (by omega)]
+  rw [show hi.toNat - lo.toNat = (mid.toNat - lo.toNat) + (hi.toNat - mid.toNat) from by lia,
+    memRegion_split lo (mid.toNat - lo.toNat) (hi.toNat - mid.toNat) (by lia)]
   congr 2
   apply BitVec.eq_of_toNat_eq
-  rw [toNat_add_ofNat (by omega)]
-  omega
+  rw [toNat_add_ofNat (by lia)]
+  lia
 
 /-- **A list of 64-bit words is its bytes.** -/
 theorem words64_memRegion : ∀ (vs : List (BitVec 64)) (L : BitVec 64), 8 * vs.length ≤ 2 ^ 64 →
@@ -104,10 +104,10 @@ theorem words64_memRegion : ∀ (vs : List (BitVec 64)) (L : BitVec 64), 8 * vs.
     exact Entails.refl _
   | v :: vs, L, hle => by
     rw [List.length_cons] at hle
-    have hl : 8 * vs.length ≤ 2 ^ 64 := by omega
+    have hl : 8 * vs.length ≤ 2 ^ 64 := by lia
     rw [show (v :: vs).length = vs.length + 1 from rfl,
-      show 8 * (vs.length + 1) = 8 + 8 * vs.length from by omega,
-      memRegion_split L 8 (8 * vs.length) (by omega)]
+      show 8 * (vs.length + 1) = 8 + 8 * vs.length from by lia,
+      memRegion_split L 8 (8 * vs.length) (by lia)]
     exact sepConj_mono (pointsTo64_memRegion L v) (words64_memRegion vs (L + BitVec.ofNat 64 8) hl)
 
 /-- **One step of the give-back**: the first two of a chain of neighbouring regions joined. -/

@@ -64,8 +64,8 @@ theorem ib_class_prefix_binders_meets_final (nd : Nat) {k : Nat}
     (hmt : (mtC T (nd + 64)).Meets 0 (Kraken.Labels.label! "ib_class_minor_ty")) :
     (pbC T (nd + 208)).Meets 0 (Kraken.Labels.label! "ib_class_prefix_binders") :=
   Close.ib_class_prefix_binders_meets_of_regions T nd hk hal
-    (fun a R ra t g => Loop.r_loop T (code_eq_text ▸ hk) (nd + 208) nd (by omega) hmot a R ra t g)
-    (fun a R ra t f => Find.r_find T (code_eq_text ▸ hk) (nd + 208) (nd + 64) (by omega) hmt a R ra t f)
+    (fun a R ra t g => Loop.r_loop T (code_eq_text ▸ hk) (nd + 208) nd (by lia) hmot a R ra t g)
+    (fun a R ra t f => Find.r_find T (code_eq_text ▸ hk) (nd + 208) (nd + 64) (by lia) hmt a R ra t f)
     (fun a R ra t y => Ty.r_ty T (code_eq_text ▸ hk) (nd + 208) a R ra t y)
 
 end ConLecheX86.F2.Prove.F11.G4.P6.Final

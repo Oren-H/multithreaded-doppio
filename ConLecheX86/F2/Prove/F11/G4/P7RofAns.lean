@@ -85,7 +85,7 @@ theorem ans_addr (rt : BitVec 64) (j : Nat) :
   rw [BitVec.add_assoc]; congr 1
   rw [BitVec.ofNat_add_ofNat]
   congr 1
-  all_goals omega
+  all_goals lia
 
 /-- **The answer's free bytes, opened at word `j`**: the next four bytes beside the rest. -/
 theorem ans_open {rt : BitVec 64} {n j : Nat} (hjn : j < n) (hb : round8 (4 * n) ≤ 2 ^ 64) :
@@ -93,10 +93,10 @@ theorem ans_open {rt : BitVec 64} {n j : Nat} (hjn : j < n) (hb : round8 (4 * n)
       memRegion (rt + BitVec.ofNat 64 (4 * j)) 4 ∗
         memRegion (rt + BitVec.ofNat 64 (4 * (j + 1))) (round8 (4 * n) - 4 * (j + 1)) := by
   have h4 : 4 * (j + 1) ≤ round8 (4 * n) := by
-    have : 4 * (j + 1) ≤ 4 * n := by omega
-    simp only [round8]; omega
-  have he : round8 (4 * n) - 4 * j = 4 + (round8 (4 * n) - 4 * (j + 1)) := by omega
-  rw [he, memRegion_split _ 4 _ (by omega), ans_addr]
+    have : 4 * (j + 1) ≤ 4 * n := by lia
+    simp only [round8]; lia
+  have he : round8 (4 * n) - 4 * j = 4 + (round8 (4 * n) - 4 * (j + 1)) := by lia
+  rw [he, memRegion_split _ 4 _ (by lia), ans_addr]
   exact Entails.refl _
 
 end ConLecheX86.F2.Prove.F11.G4.P7.RulesOf

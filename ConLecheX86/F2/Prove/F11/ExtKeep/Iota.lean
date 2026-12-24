@@ -189,7 +189,7 @@ theorem kExtKeep_majorIsProofH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (eage
   · refine kExtKeep_bind (PropPW.kExtKeep_proofPWLH fe m) (fun pw => ?_)
     refine kExtKeep_ite (kExtKeep_pure _) ?_
     refine kExtKeep_ite (kExtKeep_pure _) ?_
-    exact kExtKeep_bind (hK.inferIO d m) (fun t => M3aShared.kExtKeep_isPropTypeH hK fe eager d t)
+    exact kExtKeep_bind (kExtKeep_asks (hK.inferIO d m)) (fun t => M3aShared.kExtKeep_isPropTypeH hK fe eager d t)
 
 /-- `formerNeverZeroH`: the stored type's residual sort substituted, or the former walked down. -/
 theorem kExtKeep_formerNeverZeroH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (eager : Bool)
@@ -307,6 +307,7 @@ scoped macro "kcone2" : tactic => `(tactic|
    repeat' (first
      | with_reducible refine kExtKeep_bind ?_ (fun _ => ?_)
      | with_reducible refine kExtKeep_ite ?_ ?_
+     | with_reducible refine kExtKeep_asks ?_
      | kleaf2
      | with_reducible exact hK.whnf _ _
      | with_reducible exact hK.infer _ _
@@ -341,7 +342,7 @@ theorem kExtKeep_majorToCtorH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (eager
     · refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_Red_findC fe _)) (fun ci2 => ?_)
       split
       · refine kExtKeep_ite ?_ ?_
-        · refine kExtKeep_bind (hK.inferIO d major) (fun t0 => ?_)
+        · refine kExtKeep_bind (kExtKeep_asks (hK.inferIO d major)) (fun t0 => ?_)
           refine kExtKeep_bind (hK.whnf d t0) (fun tmaj => ?_)
           refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_Red_appFn tmaj)) (fun hd => ?_)
           refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_Red_view hd)) (fun hv => ?_)
@@ -369,7 +370,7 @@ theorem kExtKeep_majorToCtorH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (eager
         · refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_Red_findTable fe _))
             (fun tbl => ?_)
           split
-          · refine kExtKeep_bind (hK.inferIO d major) (fun t0 => ?_)
+          · refine kExtKeep_bind (kExtKeep_asks (hK.inferIO d major)) (fun t0 => ?_)
             refine kExtKeep_bind (hK.whnf d t0) (fun tmaj => ?_)
             refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_Red_appFn tmaj))
               (fun hd => ?_)
@@ -466,7 +467,7 @@ theorem kExtKeep_iotaRecH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (eager : B
         cases hfire : rl.fire with
         | nested lvls pins =>
           refine kExtKeep_bind (M3aShared.kExtKeep_Red_substLsH _ _ _) (fun _ => ?_)
-          refine kExtKeep_bind (kExtKeep_iotaCase3H hK _ _ _ _ _ _) (fun _ => ?_)
+          refine kExtKeep_bind (kExtKeep_asks (kExtKeep_iotaCase3H hK _ _ _ _ _ _)) (fun _ => ?_)
           refine kExtKeep_ite ?_ (kExtKeep_pure _)
           refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_Red_lsView _)) (fun _ => ?_)
           refine kExtKeep_bind (kExtKeep_isEquivListLH _ _) (fun _ => ?_)
@@ -484,7 +485,7 @@ theorem kExtKeep_iotaRecH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (eager : B
         | plain =>
           refine kExtKeep_bind (kExtKeep_paramLs _) (fun _ => ?_)
           refine kExtKeep_bind (M3aShared.kExtKeep_Red_substLsH _ _ _) (fun _ => ?_)
-          refine kExtKeep_bind (kExtKeep_iotaCase3H hK _ _ _ _ _ _) (fun _ => ?_)
+          refine kExtKeep_bind (kExtKeep_asks (kExtKeep_iotaCase3H hK _ _ _ _ _ _)) (fun _ => ?_)
           refine kExtKeep_ite ?_ (kExtKeep_pure _)
           refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_Red_lsView _)) (fun _ => ?_)
           refine kExtKeep_bind (kExtKeep_isEquivListLH _ _) (fun _ => ?_)
@@ -501,7 +502,7 @@ theorem kExtKeep_iotaRecH {K : KnotH} (hK : KnotKeepsX K) (fe : EnvV) (eager : B
           exact kExtKeep_iotaIndexOkH hK _ _ _ _ _ _ _ _ _
         | levels lvls =>
           refine kExtKeep_bind (M3aShared.kExtKeep_Red_substLsH _ _ _) (fun _ => ?_)
-          refine kExtKeep_bind (kExtKeep_iotaCase3H hK _ _ _ _ _ _) (fun _ => ?_)
+          refine kExtKeep_bind (kExtKeep_asks (kExtKeep_iotaCase3H hK _ _ _ _ _ _)) (fun _ => ?_)
           refine kExtKeep_ite ?_ (kExtKeep_pure _)
           refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_Red_lsView _)) (fun _ => ?_)
           refine kExtKeep_bind (kExtKeep_isEquivListLH _ _) (fun _ => ?_)

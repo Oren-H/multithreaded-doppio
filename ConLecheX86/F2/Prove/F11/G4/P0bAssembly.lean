@@ -30,7 +30,7 @@ theorem cl_meets_of {k : Nat} (hk : XInfixAt code k) (nd : Nat)
       (ccuts T nd a R ra t).Region ((ConLecheX86.F2.Prove.F11.G4.P0b.closeLamsC T nd).Outcome 0 a R ra t) (.lams g acc)) :
     (ConLecheX86.F2.Prove.F11.G4.P0b.closeLamsC T nd).Meets 0 (Kraken.Labels.label! "ib_close_lams") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal', hdf, _⟩ := hcall
   exact (ccuts T nd x R ra t).runs_label
     (fun | .entry => ConLecheX86.F2.Prove.F11.G4.P0bCuts.cl_entry_pf T hk nd hal x R ra t

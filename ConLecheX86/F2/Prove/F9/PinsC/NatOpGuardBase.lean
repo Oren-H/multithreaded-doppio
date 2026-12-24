@@ -75,8 +75,8 @@ theorem tbl_split [XHost] (j : Nat) (hj : j < 15) :
   rw [List.append_assoc, words32RO_append, words32RO_append, take_len ⟨j, hj⟩, entW_len ⟨j, hj⟩]
   have e : tblAddr + BitVec.ofNat 64 (4 * (12 * j)) + BitVec.ofNat 64 (4 * 12) =
       tblAddr + BitVec.ofNat 64 (48 * j) + 48#64 := by
-    rw [show 4 * (12 * j) = 48 * j by omega]
-  rw [e, show 4 * (12 * j) = 48 * j by omega]
+    rw [show 4 * (12 * j) = 48 * j by lia]
+  rw [e, show 4 * (12 * j) = 48 * j by lia]
 
 /-! ## The body's memory -/
 
@@ -150,11 +150,11 @@ theorem call_ns {T : Tables2} {aw : Width} {tgt : RelRegOrMem} {rest : Program} 
       wpS rest Q E (afterCall s s')
         (Satisfies (QCells (y.upd p) ∗ memRegion y.lo (s.regs.rsp.toBitVec.toNat - y.lo.toNat) ∗ F))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (Satisfies P) := by
-  have hr8 : y.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have hr8 : y.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by lia
   have hsub : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
     have := s.regs.rsp.toBitVec.isLt
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  refine wpS_callHe (x := (⟨y, a⟩ : QArgs T NSArgs)) (F := F) htgt hns (by omega) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  refine wpS_callHe (x := (⟨y, a⟩ : QArgs T NSArgs)) (F := F) htgt hns (by lia) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
   ·
     simp only [natShapeC, qC, sigNS, callEntry_rsp, MachineData.noMem, Reg64s.get64, BitVec.sub_zero,
       memRegion_zero]
@@ -168,7 +168,7 @@ theorem call_ns {T : Tables2} {aw : Width} {tgt : RelRegOrMem} {rest : Program} 
     · simp only [callEntry, Reg64s.set64, Reg64s.get64]; exact h15
     · simpa only [sigNS, callEntry, Reg64s.set64, Reg64s.get64] using hregs
     · show y.lo.toNat + 32 ≤ (callEntry s 0).regs.rsp.toBitVec.toNat
-      rw [callEntry_rsp, hsub]; omega
+      rw [callEntry_rsp, hsub]; lia
   ·
     intro s' hres
     simp only [natShapeC, qC, MachineData.noMem, callEntry_rsp, Reg64s.get64, BitVec.sub_zero,
@@ -195,7 +195,7 @@ theorem call_ns {T : Tables2} {aw : Width} {tgt : RelRegOrMem} {rest : Program} 
   ·
     simp only [Reg64s.get64]
     have ha := harea.below (n := 8) hr8
-    exact ha.guard (slack := 0) (by rw [show BitVec.ofNat 64 8 = 8#64 from rfl] at ha ⊢; rw [hsub]; omega)
+    exact ha.guard (slack := 0) (by rw [show BitVec.ofNat 64 8 = 8#64 from rfl] at ha ⊢; rw [hsub]; lia)
 
 theorem call_ef {T : Tables2} {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineData → Prop}
     {E : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp}
@@ -219,13 +219,13 @@ theorem call_ef {T : Tables2} {aw : Width} {tgt : RelRegOrMem} {rest : Program} 
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (Satisfies P) := by
   have hsub : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
     have := s.regs.rsp.toBitVec.isLt
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hr8 : y.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := hroom
   refine wpS_callHe (x := ({ st := y.st, V := y.V, img := y.img, e := y.e, n := n, f := y.f } : ConLecheX86.F2.Prove.Env.FindArgs))
     (F := (T.cells y.S y.tv ∗ LimitCell y.S y.lim ∗ HCells y.S y.hs ∗ WalkArea y.S y.gen y.wb y.ws ∗
         ConLecheX86.Prove.Store.LitCell y.S y.lr) ∗
       memRegion y.lo ((s.regs.rsp.toBitVec - 8#64).toNat - y.lo.toNat) ∗ F)
-    htgt hef (by omega) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
+    htgt hef (by lia) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
   ·
     simp only [ConLecheX86.F2.Prove.Env.envFindC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, BitVec.sub_zero,
       memRegion_zero, h14, h15]
@@ -263,8 +263,8 @@ theorem call_ef {T : Tables2} {aw : Width} {tgt : RelRegOrMem} {rest : Program} 
     exact ⟨hacc.1, hacc.2.2.1⟩
   ·
     simp only [Reg64s.get64]
-    have ha := harea.below (n := 8) (by omega)
-    exact ha.guard (slack := 0) (by rw [show BitVec.ofNat 64 8 = 8#64 from rfl] at ha ⊢; rw [hsub]; omega)
+    have ha := harea.below (n := 8) (by lia)
+    exact ha.guard (slack := 0) (by rw [show BitVec.ofNat 64 8 = 8#64 from rfl] at ha ⊢; rw [hsub]; lia)
 
 /-! ## Names, and the table's entries as cells -/
 

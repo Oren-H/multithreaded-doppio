@@ -38,7 +38,7 @@ theorem r_lookc {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (_hL : Laws W E) 
       xcut (.inst g args none b i)
       · exact ⟨v, hB.nextC (look_no hq) ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hAt, hdi, hsi⟩
       · rw [memL_eq, ← h15, ← h14]; exact hm
-      all_goals omega
+      all_goals lia
     ·
       rename_i hu
       have hr : limWord lim < rk := by
@@ -47,7 +47,7 @@ theorem r_lookc {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (_hL : Laws W E) 
       xcut (.go g lim v args none b i)
       · exact ⟨hB.nextC rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, h10, hAt, hdi, hsi, hq⟩
       · rw [memL_eq, ← h15, ← h14]; exact hm
-      all_goals omega
+      all_goals lia
   | some c =>
     xenter hk
     obtain ⟨hB, h10, hAt, hdi, hsi, hcx, hq⟩ := hpre
@@ -64,7 +64,7 @@ theorem r_lookc {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (_hL : Laws W E) 
       xcut (.inst g args (some c) b i)
       · exact ⟨v, hB.nextC (look_no hq) ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hAt, hdi, hsi⟩
       · rw [memL_eq, ← h15, ← h14]; exact hm
-      all_goals omega
+      all_goals lia
     ·
       rename_i hu
       have hr : limWord lim < rk := by
@@ -73,7 +73,7 @@ theorem r_lookc {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (_hL : Laws W E) 
       xcut (.go g lim v args (some c) b i)
       · exact ⟨hB.nextC rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, h10, hAt, hdi, hsi, hq⟩
       · rw [memL_eq, ← h15, ← h14]; exact hm
-      all_goals omega
+      all_goals lia
 
 end
 

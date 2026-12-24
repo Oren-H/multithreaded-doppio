@@ -73,6 +73,12 @@ theorem keptZeroed_zeroKeptOf (k : ConLecheX86.F2.Prove.View.KeptW) (gw : BitVec
   t2base := rfl
   t2lg := rfl
   home := rfl
+  len := rfl
+  base2 := rfl
+  m2 := rfl
+  off2 := rfl
+  rsLen := List.length_replicate ..
+  rs0 i := getD_replicate0 _ i
 
 /-- **The walk words after the zero step**: the length is kept and the stamps are at most the new generation,
 in both cases of `WalkCond`. -/
@@ -90,7 +96,7 @@ theorem walk_after {gen gw : BitVec 32} {walk aw : List (BitVec 64)}
       apply BitVec.eq_of_toNat_eq
       have := gen.isLt
       simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-      omega
+      lia
   · exact ⟨ConLecheX86.Prove.Walk.length_clearStamps walk, (ConLecheX86.Prove.Walk.memo_wrap hlen).2.1⟩
 
 section
@@ -152,9 +158,11 @@ theorem zavKeptAcc : ZavKeptAcc M F11 Front Lw L W DF (RV := RV) (promote := pro
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14⟩ := hacc
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, a8, a9, ?_, a11, a12, a13, ConLecheX86.F2.Prove.Kept.MemoTable.MemAcc.zero a14⟩
   · show WrOK _ (8 * (List.replicate _ _).length); rw [List.length_replicate]; exact a1
-  · show WrOK _ (8 * (List.replicate _ _).length); rw [List.length_replicate]; exact a2
+  · refine ⟨?_, a2.2⟩
+    show WrOK _ (8 * (List.replicate _ _).length); rw [List.length_replicate]; exact a2.1
   · show WrOK _ (8 * (List.replicate _ _).length); rw [List.length_replicate]; exact a3
-  · show WrOK _ (8 * (List.replicate _ _).length); rw [List.length_replicate]; exact a4
+  · refine ⟨?_, a4.2⟩
+    show WrOK _ (8 * (List.replicate _ _).length); rw [List.length_replicate]; exact a4.1
   · show WrOK _ (8 * (List.replicate _ _).length); rw [List.length_replicate]; exact a5
   · show WrOK _ (8 * aw.length); rw [hlen]; exact a6
   · show _ + 8 * aw.length ≤ _; rw [hlen]; exact a7
@@ -183,7 +191,7 @@ theorem zavKeptOK : ZavKeptOK M F11 Front Lw L W DF (RV := RV) (promote := promo
     (keptZeroed_zeroKeptOf w.g.w.kept gw aw hlen)
     hfl.1 hfl.2.1 hfl.2.2.1 hfl.2.2.2.1 hfl.2.2.2.2.1 hfl.2.2.2.2.2.1
     hfl.2.2.2.2.2.2.1 hfl.2.2.2.2.2.2.2.1 hfl.2.2.2.2.2.2.2.2.1 hfl.2.2.2.2.2.2.2.2.2.1 rfl
-    hfl.2.2.2.2.2.2.2.2.2.2 t12 t89 t11 hst hsec hpr.1 hpr.2.1 hpr.2.2
+    hfl.2.2.2.2.2.2.2.2.2.2 t12 t89 t11 hst hsec hpr.1 hpr.2.1 hpr.2.2 rfl rfl rfl
 
 end
 

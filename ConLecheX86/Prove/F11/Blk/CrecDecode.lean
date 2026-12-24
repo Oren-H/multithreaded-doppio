@@ -36,24 +36,24 @@ theorem fm2_length (f g : Nat → BitVec 64) (n : Nat) :
   | succ n ih =>
     rw [List.range_succ, List.flatMap_append, List.length_append, ih]
     simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, List.length_cons, List.length_nil]
-    omega
+    lia
 
 theorem fm2_getD (f g : Nat → BitVec 64) (n i : Nat) (hi : i < n) :
     ((List.range n).flatMap fun i => [f i, g i]).getD (2 * i) 0 = f i ∧
       ((List.range n).flatMap fun i => [f i, g i]).getD (2 * i + 1) 0 = g i := by
   induction n with
-  | zero => omega
+  | zero => lia
   | succ n ih =>
     rw [List.range_succ, List.flatMap_append]
     by_cases h : i < n
-    · rw [getD_app_left _ _ _ _ (by rw [fm2_length]; omega), getD_app_left _ _ _ _ (by rw [fm2_length]; omega)]
+    · rw [getD_app_left _ _ _ _ (by rw [fm2_length]; lia), getD_app_left _ _ _ _ (by rw [fm2_length]; lia)]
       exact ih h
-    · have e : i = n := by omega
+    · have e : i = n := by lia
       subst e
-      rw [getD_app_right _ _ _ _ (by rw [fm2_length]; omega), getD_app_right _ _ _ _ (by rw [fm2_length]; omega),
+      rw [getD_app_right _ _ _ _ (by rw [fm2_length]; lia), getD_app_right _ _ _ _ (by rw [fm2_length]; lia),
         fm2_length]
       simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, Nat.sub_self,
-        show 2 * i + 1 - 2 * i = 1 by omega]
+        show 2 * i + 1 - 2 * i = 1 by lia]
       exact ⟨rfl, rfl⟩
 
 /-! ## Words and halves -/
@@ -61,17 +61,17 @@ theorem fm2_getD (f g : Nat → BitVec 64) (n i : Nat) (hi : i < n) :
 theorem fld_def' (w : BitVec 64) (lo n : Nat) : fld w lo n = w.toNat / 2 ^ lo % 2 ^ n := rfl
 
 theorem pack_toNat {a b : Nat} (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) : (pack a b).toNat = a + b * 2 ^ 32 := by
-  unfold pack; rw [BitVec.toNat_ofNat]; apply Nat.mod_eq_of_lt; omega
+  unfold pack; rw [BitVec.toNat_ofNat]; apply Nat.mod_eq_of_lt; lia
 
 theorem fld_pack {a b : Nat} (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) (lo n : Nat) :
     fld (pack a b) lo n = (a + b * 2 ^ 32) / 2 ^ lo % 2 ^ n := by
   rw [fld_def', pack_toNat ha hb]
 
 theorem fld_pack_lo {a b : Nat} (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) : fld (pack a b) 0 32 = a := by
-  rw [fld_pack ha hb]; omega
+  rw [fld_pack ha hb]; lia
 
 theorem fld_pack_hi {a b : Nat} (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) : fld (pack a b) 32 32 = b := by
-  rw [fld_pack ha hb]; omega
+  rw [fld_pack ha hb]; lia
 
 theorem fld_ofNat {v : Nat} (hv : v < 2 ^ 64) (lo n : Nat) : fld (BitVec.ofNat 64 v) lo n = v / 2 ^ lo % 2 ^ n := by
   rw [fld_def', BitVec.toNat_ofNat, Nat.mod_eq_of_lt hv]
@@ -86,7 +86,7 @@ theorem join_halves_word (w : BitVec 64) : w.extractLsb' 32 32 ++ w.extractLsb' 
   apply BitVec.eq_of_toNat_eq
   rw [append_toNat, extract_toNat, extract_toNat, fld_def', fld_def']
   have := w.isLt
-  omega
+  lia
 
 theorem join32_halves (L : List (BitVec 64)) : join32 (halves L) = L := by
   induction L with
@@ -99,7 +99,7 @@ theorem join32_append (A B : List (BitVec 32)) (h : A.length % 2 = 0) : join32 (
   | case2 a => simp at h
   | case3 a b r ih =>
     simp only [List.length_cons] at h
-    simp only [List.cons_append, join32, List.cons_append, ih (by omega)]
+    simp only [List.cons_append, join32, List.cons_append, ih (by lia)]
 
 theorem length_join32' (vs : List (BitVec 32)) (h : vs.length % 2 = 0) : (join32 vs).length = vs.length / 2 :=
   ConLecheX86.Prove.Env.Halves.length_join32 vs h
@@ -115,7 +115,7 @@ theorem halves_getD (ws : List (BitVec 64)) (k : Nat) :
     · simp only [halves, List.getD_cons_succ, List.getD_cons_zero, extract_toNat,
         show (0 + 1) / 2 = 0 by rfl, show (0 + 1) % 2 = 1 by rfl, Nat.mul_one]
     · simp only [halves, List.getD_cons_succ]
-      rw [ih k, show (k + 1 + 1) / 2 = k / 2 + 1 by omega, show (k + 1 + 1) % 2 = k % 2 by omega,
+      rw [ih k, show (k + 1 + 1) / 2 = k / 2 + 1 by lia, show (k + 1 + 1) % 2 = k % 2 by lia,
         List.getD_cons_succ]
 
 /-- KCallees' `u32At` is a field. -/
@@ -126,7 +126,7 @@ theorem k_u32At_toNat (lw : List (BitVec 64)) (j : Nat) :
   · rename_i h
     rw [h, BitVec.toNat_setWidth, fld_def']; simp
   · rename_i h
-    rw [show j % 2 = 1 by omega, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow,
+    rw [show j % 2 = 1 by lia, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow,
       fld_def']
     simp
 
@@ -138,7 +138,7 @@ theorem halves_k_u32At (lw : List (BitVec 64)) (j : Nat) :
 theorem halves_e_u32At (ws : List (BitVec 64)) (p m : Nat) :
     ((halves ws).getD (2 * p + m) 0).toNat = ConLecheX86.Prove.Env.u32At ws p m := by
   rw [halves_getD]; unfold ConLecheX86.Prove.Env.u32At
-  rw [show (2 * p + m) / 2 = p + m / 2 by omega, show (2 * p + m) % 2 = m % 2 by omega]
+  rw [show (2 * p + m) / 2 = p + m / 2 by lia, show (2 * p + m) % 2 = m % 2 by lia]
 
 /-! ## The copies' lengths and cells -/
 
@@ -146,21 +146,21 @@ theorem listOut_length (ws : List (BitVec 64)) (h : cntW ws + 1 ≤ 2 * ws.lengt
     (listOut ws).length = 2 * lw2 (cntW ws) := by
   unfold listOut
   split <;> simp only [List.length_append, List.length_take, length_halves, List.length_cons,
-    List.length_nil, lw2] <;> omega
+    List.length_nil, lw2] <;> lia
 
 theorem listOut_getD (ws : List (BitVec 64)) (h : cntW ws + 1 ≤ 2 * ws.length) (k : Nat) (hk : k ≤ cntW ws) :
     (listOut ws).getD k 0 = (halves ws).getD k 0 := by
   unfold listOut
-  rw [getD_app_left _ _ _ _ (by rw [List.length_take, length_halves]; omega), getD_take _ _ _ _ (by omega)]
+  rw [getD_app_left _ _ _ _ (by rw [List.length_take, length_halves]; lia), getD_take _ _ _ _ (by lia)]
 
 theorem tabOut_length (g : CmG) (h : 4 + nFld g ≤ 2 * g.tw.length) : (tabOut g).length = 2 * ((nFld g + 5) / 2) := by
   unfold tabOut
   split <;> simp only [halves, List.length_append, List.length_cons, List.length_nil, List.length_take,
-    List.length_drop, length_halves] <;> omega
+    List.length_drop, length_halves] <;> lia
 
 theorem rulesOut_length (g : CmG) (n fire : Nat) : (rulesOut g n fire).length = 4 * n := by
   unfold rulesOut
-  rw [length_halves, fm2_length]; omega
+  rw [length_halves, fm2_length]; lia
 
 theorem fireOut_length (g : CmG) (h1 : 2 + nLev g ≤ 2 * g.fw.length)
     (h2 : fireKind g = 1 → 2 + rnd2 (nLev g) + nPin g + 1 ≤ 2 * g.fw.length) :
@@ -171,10 +171,10 @@ theorem fireOut_length (g : CmG) (h1 : 2 + nLev g ≤ 2 * g.fw.length)
     simp only [rnd2] at h2'
     rw [ite_eq_left hk, ite_eq_left hk]
     split <;> split <;> simp only [halves, List.length_append, List.length_cons, List.length_nil, List.length_take,
-      List.length_drop, length_halves, rnd2, lw2] <;> omega
+      List.length_drop, length_halves, rnd2, lw2] <;> lia
   · rw [ite_eq_right hk, ite_eq_right hk]
     split <;> simp only [halves, List.length_append, List.length_cons, List.length_nil, List.length_take,
-      List.length_drop, length_halves] <;> omega
+      List.length_drop, length_halves] <;> lia
 
 end CrecDecode
 
@@ -193,18 +193,18 @@ theorem tailOut_length' (x : CmE) (ar : Bool) (g : CmG) (o : Nat)
     rw [ite_eq_left k4, ite_eq_left k4]
     simp only [List.length_append, listOut_length _ h1, listOut_length _ ha, listOut_length _ hc]
     cases hT : hasTab x ar
-    · simp only [Bool.false_eq_true, ↓reduceIte, List.length_nil]; omega
-    · simp only [↓reduceIte, tabOut_length g (ht hT)]; omega
+    · simp only [Bool.false_eq_true, ↓reduceIte, List.length_nil]; lia
+    · simp only [↓reduceIte, tabOut_length g (ht hT)]; lia
   · rw [ite_eq_right k4, ite_eq_right k4]
     by_cases k6 : kindB x = 6
     · rw [ite_eq_left k6, ite_eq_left k6]
       simp only [List.length_append, listOut_length _ h1, rulesOut_length]
       cases hF : hasFire x
-      · simp only [Bool.false_eq_true, ↓reduceIte, List.length_nil]; omega
+      · simp only [Bool.false_eq_true, ↓reduceIte, List.length_nil]; lia
       · obtain ⟨hf1, hf2⟩ := h6 k6 hF
         simp only [↓reduceIte, fireOut_length g hf1 hf2]
-        split <;> omega
-    · rw [ite_eq_right k6, ite_eq_right k6, listOut_length _ h1]; omega
+        split <;> lia
+    · rw [ite_eq_right k6, ite_eq_right k6, listOut_length _ h1]; lia
 
 namespace CrecDecode
 
@@ -221,22 +221,22 @@ def Seg (ws : List (BitVec 64)) (p : Nat) (L : List (BitVec 32)) : Prop :=
 theorem u32At_shift (ws : List (BitVec 64)) (p a m : Nat) :
     ConLecheX86.Prove.Env.u32At ws (p + a) m = ConLecheX86.Prove.Env.u32At ws p (2 * a + m) := by
   unfold ConLecheX86.Prove.Env.u32At
-  rw [show p + (2 * a + m) / 2 = p + a + m / 2 by omega, show (2 * a + m) % 2 = m % 2 by omega]
+  rw [show p + (2 * a + m) / 2 = p + a + m / 2 by lia, show (2 * a + m) % 2 = m % 2 by lia]
 
 theorem Seg.left {ws : List (BitVec 64)} {p : Nat} {A B : List (BitVec 32)} (h : Seg ws p (A ++ B)) : Seg ws p A :=
-  fun m hm => by rw [h m (by rw [List.length_append]; omega), getD_app_left _ _ _ _ hm]
+  fun m hm => by rw [h m (by rw [List.length_append]; lia), getD_app_left _ _ _ _ hm]
 
 theorem Seg.right {ws : List (BitVec 64)} {p : Nat} {A B : List (BitVec 32)} (h : Seg ws p (A ++ B))
     (hA : A.length % 2 = 0) : Seg ws (p + A.length / 2) B := fun m hm => by
-  rw [u32At_shift, h _ (by rw [List.length_append]; omega), getD_app_right _ _ _ _ (by omega),
-    show 2 * (A.length / 2) + m - A.length = m by omega]
+  rw [u32At_shift, h _ (by rw [List.length_append]; lia), getD_app_right _ _ _ _ (by lia),
+    show 2 * (A.length / 2) + m - A.length = m by lia]
 
 theorem SegW.left {ws : List (BitVec 64)} {p : Nat} {A B : List (BitVec 64)} (h : SegW ws p (A ++ B)) :
-    SegW ws p A := fun k hk => by rw [h k (by rw [List.length_append]; omega), getD_app_left _ _ _ _ hk]
+    SegW ws p A := fun k hk => by rw [h k (by rw [List.length_append]; lia), getD_app_left _ _ _ _ hk]
 
 theorem SegW.right {ws : List (BitVec 64)} {p : Nat} {A B : List (BitVec 64)} (h : SegW ws p (A ++ B)) :
     SegW ws (p + A.length) B := fun k hk => by
-  rw [Nat.add_assoc, h _ (by rw [List.length_append]; omega), getD_app_right _ _ _ _ (by omega),
+  rw [Nat.add_assoc, h _ (by rw [List.length_append]; lia), getD_app_right _ _ _ _ (by lia),
     Nat.add_sub_cancel_left]
 
 theorem SegJ.right {ws : List (BitVec 64)} {p : Nat} {A B : List (BitVec 32)} (h : SegW ws p (join32 (A ++ B)))
@@ -257,16 +257,16 @@ theorem img_parts (A H R : List (BitVec 64)) (T : List (BitVec 32)) (o : Nat) (h
       Seg (A ++ H ++ join32 T ++ R) (o + 6) T := by
   have hJ := length_join32' T hT
   refine ⟨fun k hk => ?_, fun k hk => ?_, fun m hm => ?_⟩
-  · rw [getD_app_left _ _ _ _ (by simp only [List.length_append]; omega),
-      getD_app_left _ _ _ _ (by simp only [List.length_append]; omega),
-      getD_app_right _ _ _ _ (by omega), show o + k - A.length = k by omega]
-  · rw [getD_app_left _ _ _ _ (by simp only [List.length_append]; omega),
-      getD_app_right _ _ _ _ (by simp only [List.length_append]; omega),
-      show o + 6 + k - (A ++ H).length = k by simp only [List.length_append]; omega]
+  · rw [getD_app_left _ _ _ _ (by simp only [List.length_append]; lia),
+      getD_app_left _ _ _ _ (by simp only [List.length_append]; lia),
+      getD_app_right _ _ _ _ (by lia), show o + k - A.length = k by lia]
+  · rw [getD_app_left _ _ _ _ (by simp only [List.length_append]; lia),
+      getD_app_right _ _ _ _ (by simp only [List.length_append]; lia),
+      show o + 6 + k - (A ++ H).length = k by simp only [List.length_append]; lia]
   · unfold ConLecheX86.Prove.Env.u32At
-    rw [getD_app_left _ _ _ _ (by simp only [List.length_append]; omega),
-      getD_app_right _ _ _ _ (by simp only [List.length_append]; omega),
-      show o + 6 + m / 2 - (A ++ H).length = m / 2 by simp only [List.length_append]; omega,
+    rw [getD_app_left _ _ _ _ (by simp only [List.length_append]; lia),
+      getD_app_right _ _ _ _ (by simp only [List.length_append]; lia),
+      show o + 6 + m / 2 - (A ++ H).length = m / 2 by simp only [List.length_append]; lia,
       ← extract_toNat, u32At_join32 T hT m hm]
 
 /-- The image's length, its words below `o` and from `o + sz`. -/
@@ -275,15 +275,15 @@ theorem img_frame (ws H : List (BitVec 64)) (T : List (BitVec 32)) (o sz : Nat) 
     (ws.take o ++ H ++ join32 T ++ ws.drop (o + sz)).length = ws.length ∧
       AgreeBelow ws (ws.take o ++ H ++ join32 T ++ ws.drop (o + sz)) o ∧
       (∀ j, o + sz ≤ j → (ws.take o ++ H ++ join32 T ++ ws.drop (o + sz)).getD j 0#64 = ws.getD j 0#64) := by
-  have hJ := length_join32' T (by omega)
+  have hJ := length_join32' T (by lia)
   refine ⟨?_, fun j hj => ?_, fun j hj => ?_⟩
-  · simp only [List.length_append, List.length_take, List.length_drop, hH, hJ]; omega
-  · rw [getD_app_left _ _ _ _ (by simp only [List.length_append, List.length_take]; omega),
-      getD_app_left _ _ _ _ (by simp only [List.length_append, List.length_take]; omega),
-      getD_app_left _ _ _ _ (by simp only [List.length_take]; omega), getD_take _ _ _ _ hj]
-  · rw [getD_app_right _ _ _ _ (by simp only [List.length_append, List.length_take, hH, hJ]; omega), getD_drop]
+  · simp only [List.length_append, List.length_take, List.length_drop, hH, hJ]; lia
+  · rw [getD_app_left _ _ _ _ (by simp only [List.length_append, List.length_take]; lia),
+      getD_app_left _ _ _ _ (by simp only [List.length_append, List.length_take]; lia),
+      getD_app_left _ _ _ _ (by simp only [List.length_take]; lia), getD_take _ _ _ _ hj]
+  · rw [getD_app_right _ _ _ _ (by simp only [List.length_append, List.length_take, hH, hJ]; lia), getD_drop]
     congr 1
-    simp only [List.length_append, List.length_take, hH, hJ]; omega
+    simp only [List.length_append, List.length_take, hH, hJ]; lia
 
 /-! ## The descriptor's and the sources' facts -/
 
@@ -294,7 +294,7 @@ theorem lo32_toNat (dw : List (BitVec 64)) (j : Nat) : (lo32 dw j).toNat = (dw.g
 
 theorem hi32_toNat (dw : List (BitVec 64)) (j : Nat) : (hi32 dw j).toNat = (dw.getD j 0#64).toNat / 2 ^ 32 := by
   unfold hi32; rw [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]
-  have := (dw.getD j 0#64).isLt; omega
+  have := (dw.getD j 0#64).isLt; lia
 
 theorem fld_lo32 (w : BitVec 64) : fld w 0 32 = w.toNat % 2 ^ 32 := by
   rw [fld_def', Nat.pow_zero, Nat.div_one]
@@ -303,7 +303,7 @@ theorem cntW_of_lps {hs : List Handle} {lw : List (BitVec 64)} (h : LpsAt hs lw)
   unfold cntW; show ((halves lw).getD 0 0).toNat = _; rw [halves_k_u32At]; exact h.2.1
 
 theorem lps_bound {hs : List Handle} {lw : List (BitVec 64)} (h : LpsAt hs lw) : cntW lw + 1 ≤ 2 * lw.length := by
-  rw [cntW_of_lps h, h.1]; omega
+  rw [cntW_of_lps h, h.1]; lia
 
 /-- **A counted list read in the image**: the copy `listOut lw` of a counted list `lw` at word `p`. -/
 theorem listAt_of_seg {ws : List (BitVec 64)} {lim p : Nat} {hs : List Handle} {lw : List (BitVec 64)}
@@ -313,9 +313,9 @@ theorem listAt_of_seg {ws : List (BitVec 64)} {lim p : Nat} {hs : List Handle} {
   have hlen := listOut_length lw hb
   simp only [lw2] at hlen
   refine ⟨hlim, ?_, ?_⟩
-  · rw [h 0 (by omega), listOut_getD lw hb 0 (by omega), halves_k_u32At]; exact hL.2.1
+  · rw [h 0 (by lia), listOut_getD lw hb 0 (by lia), halves_k_u32At]; exact hL.2.1
   · intro i hi
-    rw [h (i + 1) (by omega), listOut_getD lw hb (i + 1) (by omega), halves_k_u32At]; exact hL.2.2 i hi
+    rw [h (i + 1) (by lia), listOut_getD lw hb (i + 1) (by lia), halves_k_u32At]; exact hL.2.2 i hi
 
 theorem descA_G {ar : Bool} {b : Blk} {R : RO} {W : WR} {dw : List (BitVec 64)} {tb : Option ProjTableH}
     {fv : RecRuleFireH} {c : CInfoH} (h : DescAtA ar b R W dw tb fv c) : DescAtG b R W dw c := by
@@ -338,7 +338,7 @@ theorem ind_word0 {V sz : Nat} (caps : IndCapsH)
     rw [hf] at hV
     simp only [indFlagBits] at hV
     simp only [FlagsAt, fld_pack hlt hsz]
-    refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> omega
+    refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> lia
   | some fl =>
     rw [hf] at hV
     simp only [indFlagBits] at hV
@@ -348,7 +348,7 @@ theorem ind_word0 {V sz : Nat} (caps : IndCapsH)
     have h4 := Bool.toNat_le fl.hasEta
     have h5 := Bool.toNat_le fl.hasLargeElim
     simp only [FlagsAt, BitIs, fld_pack hlt hsz]
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> omega
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> lia
 
 theorem kindB_ind {x : CmE} {caps : IndCapsH}
     (hV : (x.dw.getD 0 0#64).toNat = 4 + 2 ^ 16 * caps.eta.toNat + 2 ^ 17 * caps.neverZero.toNat +
@@ -356,7 +356,7 @@ theorem kindB_ind {x : CmE} {caps : IndCapsH}
   (ind_word0 caps hV (sz := 0) (Nat.two_pow_pos 32)).1
 
 theorem kindB_rec {x : CmE} {isK : Bool} (hV : (x.dw.getD 0 0#64).toNat = 6 + 2 ^ 8 * isK.toNat) : kindB x = 6 := by
-  unfold kindB dwW; rw [hV]; have := Bool.toNat_le isK; omega
+  unfold kindB dwW; rw [hV]; have := Bool.toNat_le isK; lia
 
 theorem kindB_ctor {x : CmE} (hV : x.dw.getD 0 0#64 = 5#64) : kindB x = 5 := by
   unfold kindB dwW; rw [hV]; rfl
@@ -387,12 +387,12 @@ theorem tab_none {x : CmE} {ar : Bool} (hD : DescAtA ar x.b x.R x.W x.dw none x.
       have hk := kindB_ctor hDG.2.1
       cases h : hasTab x true
       · rfl
-      · have := ((hasTab_iff x true).1 h).1; omega
+      · have := ((hasTab_iff x true).1 h).1; lia
     · rw [hc] at hDG
       have hk := kindB_rec hDG.2.1
       cases h : hasTab x true
       · rfl
-      · have := ((hasTab_iff x true).1 h).1; omega
+      · have := ((hasTab_iff x true).1 h).1; lia
 
 /-- A table: area 1, an IND, word 6 not zero. -/
 theorem tab_some {x : CmE} {ar : Bool} {t : ProjTableH}
@@ -422,7 +422,7 @@ theorem fireKind_eq (g : CmG) : fireKind g = fld (g.fw.getD 0 0#64) 0 8 := by
 theorem nPin_eq (g : CmG) (L : Nat) (hL : nLev g = L) :
     nPin g = ConLecheX86.Prove.Env.u32At g.fw (1 + (L + 1) / 2) 0 := by
   unfold nPin; rw [hL]; show ((halves g.fw).getD _ 0).toNat = _; rw [← halves_e_u32At]
-  congr 2; simp only [rnd2]; omega
+  congr 2; simp only [rnd2]; lia
 
 theorem fire_facts (g : CmG) (f : RecRuleFireH) (hFW : FireW g.fw f) :
     2 + nLev g ≤ 2 * g.fw.length ∧ (fireKind g = 1 → 2 + rnd2 (nLev g) + nPin g + 1 ≤ 2 * g.fw.length) := by
@@ -432,13 +432,13 @@ theorem fire_facts (g : CmG) (f : RecRuleFireH) (hFW : FireW g.fw f) :
     obtain ⟨hlen, hk2, hL, _⟩ := hFW
     have hnl : nLev g = lvls.length := by rw [nLev_eq]; exact hL
     have hfk : fireKind g = 2 := by rw [fireKind_eq]; exact hk2
-    refine ⟨by omega, fun h => by omega⟩
+    refine ⟨by lia, fun h => by lia⟩
   | nested lvls pins =>
     obtain ⟨hlen, hk1, hL, _, hP⟩ := hFW
     have hnl : nLev g = lvls.length := by rw [nLev_eq]; exact hL
     have hnp : nPin g = pins.length := by rw [nPin_eq g _ hnl]; exact hP.2.1
     unfold listWords at hlen
-    refine ⟨by omega, fun _ => by simp only [rnd2]; omega⟩
+    refine ⟨by lia, fun _ => by simp only [rnd2]; lia⟩
 
 theorem bounds_of (x : CmE) (ar : Bool) (g : CmG) (hD : DescAtA ar x.b x.R x.W x.dw x.tb x.fv x.c)
     (hG : GOK x g) :
@@ -462,17 +462,17 @@ theorem bounds_of (x : CmE) (ar : Bool) (g : CmG) (hD : DescAtA ar x.b x.R x.W x
       · rw [htb] at hD; rw [tab_none hD] at hT; exact absurd hT (by simp)
       · rw [htb] at htw
         obtain ⟨hl, _, hnf, _⟩ := htw
-        rw [nFld_eq, hnf, hl]; unfold tableWords; omega
-    · rw [hc] at hDG; have := kindB_ctor hDG.2.1; omega
-    · rw [hc] at hDG; have := kindB_rec hDG.2.1; omega
+        rw [nFld_eq, hnf, hl]; unfold tableWords; lia
+    · rw [hc] at hDG; have := kindB_ctor hDG.2.1; lia
+    · rw [hc] at hDG; have := kindB_rec hDG.2.1; lia
   · intro hk hF
     unfold GOK at hG
     rcases hc : x.c with cv | cv | cv | ⟨cv, caps⟩ | ⟨cv, nP, nF, T⟩ | ⟨cv, mI, rP, isK, rules⟩
     · rw [hc] at hDG; exact hDG.elim
     · rw [hc] at hDG; exact hDG.elim
     · rw [hc] at hDG; exact hDG.elim
-    · rw [hc] at hDG; have := kindB_ind hDG.2.1; omega
-    · rw [hc] at hDG; have := kindB_ctor hDG.2.1; omega
+    · rw [hc] at hDG; have := kindB_ind hDG.2.1; lia
+    · rw [hc] at hDG; have := kindB_ctor hDG.2.1; lia
     · rw [hc] at hG
       obtain ⟨_, _, hfire⟩ := hG
       obtain ⟨hFW, _⟩ := hfire ((hasFire_iff x).1 hF)
@@ -491,7 +491,7 @@ theorem hdr_words {x : CmE} {ar : Bool} {g : CmG} {o sz : Nat} {ws' : List (BitV
       else if kindB x = 6 then pack (nRul x) (offA g o) else 0#64) ∧
     ws'.getD (o + 5) 0 = (if hasTab x ar then BitVec.ofNat 64 (offT g o) else 0#64) := by
   have hl : (hdrOut x ar g o sz).length = 6 := rfl
-  exact ⟨hH 0 (by omega), hH 1 (by omega), hH 2 (by omega), hH 3 (by omega), hH 4 (by omega), hH 5 (by omega)⟩
+  exact ⟨hH 0 (by lia), hH 1 (by lia), hH 2 (by lia), hH 3 (by lia), hH 4 (by lia), hH 5 (by lia)⟩
 
 theorem tail_lw_seg {x : CmE} {ar : Bool} {g : CmG} {o : Nat} {ws' : List (BitVec 64)}
     (hS : Seg ws' (o + 6) (tailOut x ar g o)) : Seg ws' (o + 6) (listOut g.lw) := by
@@ -503,7 +503,7 @@ theorem tail_lw_seg {x : CmE} {ar : Bool} {g : CmG} {o : Nat} {ws' : List (BitVe
     · exact hS
 
 theorem szOf_ge (x : CmE) (ar : Bool) (g : CmG) : 6 + lw2 (cntW g.lw) ≤ szOf x ar g := by
-  unfold szOf; omega
+  unfold szOf; lia
 
 /-- **The CREC's common words** (name, lps list, type) and its kind's words. -/
 theorem crec_of (x : CmE) (ar : Bool) (g : CmG) (o : Nat) (ws' : List (BitVec 64)) (c : CInfoH)
@@ -517,22 +517,22 @@ theorem crec_of (x : CmE) (ar : Bool) (g : CmG) (o : Nat) (ws' : List (BitVec 64
   rw [lo32_toNat] at hname
   rw [hi32_toNat] at htype
   have htype' : (dwW x 1).toNat / 2 ^ 32 = c.cv.type := htype
-  refine ⟨by omega, ?_, ?_, ?_, hK⟩
-  · rw [h1, fld_pack_lo (Nat.mod_lt _ (by decide)) (by omega)]; exact hname
-  · rw [h1, fld_pack_hi (Nat.mod_lt _ (by decide)) (by omega)]
+  refine ⟨by lia, ?_, ?_, ?_, hK⟩
+  · rw [h1, fld_pack_lo (Nat.mod_lt _ (by decide)) (by lia)]; exact hname
+  · rw [h1, fld_pack_hi (Nat.mod_lt _ (by decide)) (by lia)]
     apply listAt_of_seg (tail_lw_seg hS) hL
-    rw [cntW_of_lps hL] at h6; simp only [lw2] at h6; unfold listWords; omega
+    rw [cntW_of_lps hL] at h6; simp only [lw2] at h6; unfold listWords; lia
   · rw [h2]
     split
-    · rw [fld_ofNat (by omega), Nat.pow_zero, Nat.div_one, Nat.mod_eq_of_lt (by omega)]; exact htype'
-    · rw [fld_pack_lo (by omega) (Nat.mod_lt _ (by decide))]; exact htype'
+    · rw [fld_ofNat (by lia), Nat.pow_zero, Nat.div_one, Nat.mod_eq_of_lt (by lia)]; exact htype'
+    · rw [fld_pack_lo (by lia) (Nat.mod_lt _ (by decide))]; exact htype'
 
 theorem rec_word0 {V sz : Nat} (isK : Bool) (hV : V = 6 + 2 ^ 8 * isK.toNat) (hsz : sz < 2 ^ 32) :
     fld (pack (V % 2 ^ 32) sz) 0 8 = 6 ∧ BitIs (pack (V % 2 ^ 32) sz) 8 isK := by
   have hlt : V % 2 ^ 32 < 2 ^ 32 := Nat.mod_lt _ (by decide)
   have := Bool.toNat_le isK
   unfold BitIs; simp only [fld_pack hlt hsz]
-  constructor <;> omega
+  constructor <;> lia
 
 /-! ## The kinds -/
 
@@ -555,30 +555,30 @@ theorem kind_ind (x : CmE) (ar : Bool) (g : CmG) (o : Nat) (ws' : List (BitVec 6
   have e1 := listOut_length _ hb1
   have ea := listOut_length _ hba
   have ec := listOut_length _ hbc
-  have hSa : Seg ws' (offA g o) (listOut g.aw) := (Seg.left (Seg.left hS)).right (by omega)
+  have hSa : Seg ws' (offA g o) (listOut g.aw) := (Seg.left (Seg.left hS)).right (by lia)
   have hSc : Seg ws' (offC g o) (listOut g.cw) := by
-    have := (Seg.left hS).right (by rw [List.length_append]; omega)
+    have := (Seg.left hS).right (by rw [List.length_append]; lia)
     rwa [show o + 6 + (listOut g.lw ++ listOut g.aw).length / 2 = offC g o by
-      simp only [offC, offA, List.length_append]; omega] at this
+      simp only [offC, offA, List.length_append]; lia] at this
   have hszv : szOf x ar g = 6 + lw2 (cntW g.lw) + (lw2 (cntW g.aw) + lw2 (cntW g.cw) +
       (if hasTab x ar then (nFld g + 5) / 2 else 0)) := by unfold szOf; rw [ite_eq_left hk]
-  have hoA : offA g o = o + 6 + lw2 (cntW g.lw) := by unfold offA; rw [e1]; omega
-  have hoC : offC g o = offA g o + lw2 (cntW g.aw) := by unfold offC; rw [ea]; omega
+  have hoA : offA g o = o + 6 + lw2 (cntW g.lw) := by unfold offA; rw [e1]; lia
+  have hoC : offC g o = offA g o + lw2 (cntW g.aw) := by unfold offC; rw [ea]; lia
   have hca := cntW_of_lps hLa
   have hcc := cntW_of_lps hLc
-  have hV' := ind_word0 caps hV (sz := szOf x ar g) (by omega)
+  have hV' := ind_word0 caps hV (sz := szOf x ar g) (by lia)
   rw [hca] at hszv hoC
   rw [hcc] at hszv
   simp only [lw2] at hszv hoA hoC
   unfold KindAt
   rw [h0, h3, h4]
   refine ⟨hV'.2.1, hV'.2.2.1, hV'.2.2.2.1, hV'.2.2.2.2, ?_, ?_, ?_, ?_⟩
-  · rw [fld_def']; omega
-  · rw [fld_def']; omega
-  · rw [fld_pack_lo (by omega) (by omega)]
-    exact listAt_of_seg hSa hLa (by unfold listWords; omega)
-  · rw [fld_pack_hi (by omega) (by omega)]
-    exact listAt_of_seg hSc hLc (by unfold listWords; omega)
+  · rw [fld_def']; lia
+  · rw [fld_def']; lia
+  · rw [fld_pack_lo (by lia) (by lia)]
+    exact listAt_of_seg hSa hLa (by unfold listWords; lia)
+  · rw [fld_pack_hi (by lia) (by lia)]
+    exact listAt_of_seg hSc hLc (by unfold listWords; lia)
 
 theorem kind_ctor (x : CmE) (ar : Bool) (g : CmG) (o : Nat) (ws' : List (BitVec 64)) (cv : CValH) (nP nF : Nat)
     (T : Handle) (hDG : DescAtG x.b x.R x.W x.dw (.ctorInfo cv nP nF T)) (hsz : o + szOf x ar g < 2 ^ 32)
@@ -589,15 +589,15 @@ theorem kind_ctor (x : CmE) (ar : Bool) (g : CmG) (o : Nat) (ws' : List (BitVec 
   have hV' : (dwW x 0).toNat = 5 := by rw [show dwW x 0 = 5#64 from hV]; rfl
   have hk := kindB_ctor hV
   obtain ⟨h0, _, h2, h3, _, _⟩ := hdr_words hH
-  rw [ite_eq_right (by omega)] at h2
+  rw [ite_eq_right (by lia)] at h2
   have hw1 : (dwW x 1).toNat < 2 ^ 64 := (dwW x 1).isLt
   unfold KindAt
   rw [h0, h2, h3]
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [fld_pack (Nat.mod_lt _ (by decide)) (by omega), hV']; omega
-  · rw [fld_pack_hi (by omega) (Nat.mod_lt _ (by decide)), ← fld_lo32]; exact hT
-  · rw [fld_def']; omega
-  · rw [fld_def']; omega
+  · rw [fld_pack (Nat.mod_lt _ (by decide)) (by lia), hV']; lia
+  · rw [fld_pack_hi (by lia) (Nat.mod_lt _ (by decide)), ← fld_lo32]; exact hT
+  · rw [fld_def']; lia
+  · rw [fld_def']; lia
 
 theorem fireOut_join0 (g : CmG) : ∃ r, join32 (fireOut g) = g.fw.getD 0 0#64 :: r := by
   unfold fireOut
@@ -608,18 +608,18 @@ theorem fireOut_len_ge (g : CmG) (h1 : 2 + nLev g ≤ 2 * g.fw.length) : 2 + nLe
   unfold fireOut
   simp only [List.length_append, halves, List.length_cons, List.length_nil, List.length_take, List.length_drop,
     length_halves]
-  omega
+  lia
 
 theorem fireOut_lv (g : CmG) (h1 : 2 + nLev g ≤ 2 * g.fw.length) (i : Nat) (hi : i < nLev g) :
     (fireOut g).getD (2 * 1 + i) 0 = (halves g.fw).getD (2 * 1 + i) 0 := by
   unfold fireOut
   have hA : (halves [g.fw.getD 0 0#64]).length = 2 := rfl
   have hB : (((halves g.fw).drop 2).take (nLev g)).length = nLev g := by
-    simp only [List.length_take, List.length_drop, length_halves]; omega
-  rw [getD_app_left _ _ _ _ (by simp only [List.length_append, hA, hB]; omega),
-    getD_app_left _ _ _ _ (by simp only [List.length_append, hA, hB]; omega),
-    getD_app_right _ _ _ _ (by rw [hA]; omega), hA, getD_take _ _ _ _ (by omega), getD_drop,
-    show 2 + (2 * 1 + i - 2) = 2 * 1 + i by omega]
+    simp only [List.length_take, List.length_drop, length_halves]; lia
+  rw [getD_app_left _ _ _ _ (by simp only [List.length_append, hA, hB]; lia),
+    getD_app_left _ _ _ _ (by simp only [List.length_append, hA, hB]; lia),
+    getD_app_right _ _ _ _ (by rw [hA]; lia), hA, getD_take _ _ _ _ (by lia), getD_drop,
+    show 2 + (2 * 1 + i - 2) = 2 * 1 + i by lia]
 
 theorem fireOut_pin (g : CmG) (hk : fireKind g = 1) (h1 : 2 + nLev g ≤ 2 * g.fw.length)
     (h2 : 2 + rnd2 (nLev g) + nPin g + 1 ≤ 2 * g.fw.length) (m : Nat) (hm : m ≤ nPin g) :
@@ -628,16 +628,16 @@ theorem fireOut_pin (g : CmG) (hk : fireKind g = 1) (h1 : 2 + nLev g ≤ 2 * g.f
   rw [ite_eq_left hk]
   have hA : (halves [g.fw.getD 0 0#64]).length = 2 := rfl
   have hB : (((halves g.fw).drop 2).take (nLev g)).length = nLev g := by
-    simp only [List.length_take, List.length_drop, length_halves]; omega
+    simp only [List.length_take, List.length_drop, length_halves]; lia
   have hC : (if nLev g % 2 = 1 then [0#32] else []).length = nLev g % 2 := by
-    split <;> simp only [List.length_cons, List.length_nil] <;> omega
+    split <;> simp only [List.length_cons, List.length_nil] <;> lia
   have hD : (((halves g.fw).drop (2 + rnd2 (nLev g))).take (nPin g + 1)).length = nPin g + 1 := by
-    simp only [List.length_take, List.length_drop, length_halves]; simp only [rnd2] at h2 ⊢; omega
-  rw [getD_app_right _ _ _ _ (by simp only [List.length_append, hA, hB, hC, rnd2]; omega)]
+    simp only [List.length_take, List.length_drop, length_halves]; simp only [rnd2] at h2 ⊢; lia
+  rw [getD_app_right _ _ _ _ (by simp only [List.length_append, hA, hB, hC, rnd2]; lia)]
   rw [show 2 + rnd2 (nLev g) + m - (halves [g.fw.getD 0 0#64] ++ ((halves g.fw).drop 2).take (nLev g) ++
       (if nLev g % 2 = 1 then [0#32] else [])).length = m by
-    simp only [List.length_append, hA, hB, hC, rnd2]; omega]
-  rw [getD_app_left _ _ _ _ (by rw [hD]; omega), getD_take _ _ _ _ (by omega), getD_drop]
+    simp only [List.length_append, hA, hB, hC, rnd2]; lia]
+  rw [getD_app_left _ _ _ _ (by rw [hD]; lia), getD_take _ _ _ _ (by lia), getD_drop]
 
 theorem fire_at (g : CmG) (ws' : List (BitVec 64)) (lim fo : Nat) (f : RecRuleFireH) (hFW : FireW g.fw f)
     (hfo : 0 < fo) (hSW : SegW ws' fo (join32 (fireOut g))) (hSF : Seg ws' fo (fireOut g))
@@ -652,7 +652,7 @@ theorem fire_at (g : CmG) (ws' : List (BitVec 64)) (lim fo : Nat) (f : RecRuleFi
   have hlv : ∀ i, i < nLev g →
       ConLecheX86.Prove.Env.u32At ws' (fo + 1) i = ConLecheX86.Prove.Env.u32At g.fw 1 i := by
     intro i hi
-    rw [u32At_shift, hSF _ (by omega), fireOut_lv g hb1 i hi, halves_e_u32At]
+    rw [u32At_shift, hSF _ (by lia), fireOut_lv g hb1 i hi, halves_e_u32At]
   cases f with
   | plain => exact hFW.elim
   | levels lvls =>
@@ -660,10 +660,10 @@ theorem fire_at (g : CmG) (ws' : List (BitVec 64)) (lim fo : Nat) (f : RecRuleFi
     have hnl : nLev g = lvls.length := by rw [nLev_eq]; exact hL
     have hfk : fireKind g = 2 := by rw [fireKind_eq]; exact hk2
     rw [hfk, ite_eq_right (by decide)] at hlim
-    refine ⟨hfo, by omega, ?_, ?_, ?_⟩
+    refine ⟨hfo, by lia, ?_, ?_, ?_⟩
     · rw [hw0]; exact hk2
     · rw [hw0]; exact hL
-    · intro i hi; rw [hlv i (by omega)]; exact hlvs i hi
+    · intro i hi; rw [hlv i (by lia)]; exact hlvs i hi
   | nested lvls pins =>
     obtain ⟨_, hk1, hL, hlvs, hP⟩ := hFW
     have hnl : nLev g = lvls.length := by rw [nLev_eq]; exact hL
@@ -673,20 +673,20 @@ theorem fire_at (g : CmG) (ws' : List (BitVec 64)) (lim fo : Nat) (f : RecRuleFi
     have hb2' := hb2 hfk
     have hfl := fireOut_length g hb1 hb2
     rw [ite_eq_left hfk] at hfl
-    refine ⟨hfo, by omega, ?_, ?_, ?_, ?_⟩
+    refine ⟨hfo, by lia, ?_, ?_, ?_, ?_⟩
     · rw [hw0]; exact hk1
     · rw [hw0]; exact hL
-    · intro i hi; rw [hlv i (by omega)]; exact hlvs i hi
+    · intro i hi; rw [hlv i (by lia)]; exact hlvs i hi
     · have hpin : ∀ m, m ≤ nPin g → ConLecheX86.Prove.Env.u32At ws' (fo + 1 + (lvls.length + 1) / 2) m =
           ConLecheX86.Prove.Env.u32At g.fw (1 + (lvls.length + 1) / 2) m := by
         intro m hm
-        rw [Nat.add_assoc, u32At_shift, hSF _ (by simp only [lw2] at hfl; omega), ← halves_e_u32At]
+        rw [Nat.add_assoc, u32At_shift, hSF _ (by simp only [lw2] at hfl; lia), ← halves_e_u32At]
         congr 1
-        rw [show 2 * (1 + (lvls.length + 1) / 2) + m = 2 + rnd2 (nLev g) + m by simp only [rnd2]; omega]
+        rw [show 2 * (1 + (lvls.length + 1) / 2) + m = 2 + rnd2 (nLev g) + m by simp only [rnd2]; lia]
         exact fireOut_pin g hfk hb1 hb2' m hm
-      refine ⟨by unfold listWords; simp only [lw2] at hlim; omega, ?_, ?_⟩
-      · rw [hpin 0 (by omega)]; exact hP.2.1
-      · intro i hi; rw [hpin (i + 1) (by omega)]; exact hP.2.2 i hi
+      refine ⟨by unfold listWords; simp only [lw2] at hlim; lia, ?_, ?_⟩
+      · rw [hpin 0 (by lia)]; exact hP.2.1
+      · intro i hi; rw [hpin (i + 1) (by lia)]; exact hP.2.2 i hi
 
 theorem kind_rec (x : CmE) (ar : Bool) (g : CmG) (o : Nat) (ws' : List (BitVec 64)) (cv : CValH) (mI rP : Nat)
     (isK : Bool) (rules : List RecRuleH)
@@ -700,7 +700,7 @@ theorem kind_rec (x : CmE) (ar : Bool) (g : CmG) (o : Nat) (ws' : List (BitVec 6
   obtain ⟨_, hV, _, _, _, hW3, hmI, hrP, hn, _, hfire⟩ := hDG
   have hW3' : (dwW x 3).toNat = mI + 2 ^ 32 * rP := hW3
   have hk := kindB_rec hV
-  have hk4 : ¬ kindB x = 4 := by omega
+  have hk4 : ¬ kindB x = 4 := by lia
   obtain ⟨h0, _, _, h3, h4, _⟩ := hdr_words hH
   rw [ite_eq_right hk4, ite_eq_left hk] at h4
   unfold tailOut at hS hW
@@ -711,48 +711,48 @@ theorem kind_rec (x : CmE) (ar : Bool) (g : CmG) (o : Nat) (ws' : List (BitVec 6
   have hszv : szOf x ar g = 6 + lw2 (cntW g.lw) + (2 * nRul x + (if hasFire x then
       (nLev g + 3) / 2 + (if fireKind g = 1 then lw2 (nPin g) else 0) else 0)) := by
     unfold szOf; rw [ite_eq_right hk4, ite_eq_left hk]
-  have hoA : offA g o = o + 6 + lw2 (cntW g.lw) := by unfold offA; rw [e1]; omega
+  have hoA : offA g o = o + 6 + lw2 (cntW g.lw) := by unfold offA; rw [e1]; lia
   have hSW1 : SegW ws' (offA g o)
       (join32 (rulesOut g (nRul x) (fireOff x g o) ++ (if hasFire x then fireOut g else []))) :=
-    SegJ.right hW (by rw [e1]; omega)
+    SegJ.right hW (by rw [e1]; lia)
   have hRL : SegW ws' (offA g o) ((List.range (nRul x)).flatMap fun i =>
       [g.rw.getD (2 * i) 0#64, pack ((g.rw.getD (2 * i + 1) 0#64).toNat % 2 ^ 32) (fireOff x g o)]) := by
-    have := SegJ.left hSW1 (by rw [rulesOut_length]; omega)
+    have := SegJ.left hSW1 (by rw [rulesOut_length]; lia)
     unfold rulesOut at this; rwa [join32_halves] at this
   have hFseg : hasFire x = true → SegW ws' (offA g o + 2 * nRul x) (join32 (fireOut g)) ∧
       Seg ws' (offA g o + 2 * nRul x) (fireOut g) := by
     intro hFi
-    have h1 := SegJ.right hSW1 (by rw [rulesOut_length]; omega)
-    have h2 := (hS.right (by rw [e1]; omega)).right (by rw [rulesOut_length]; omega)
+    have h1 := SegJ.right hSW1 (by rw [rulesOut_length]; lia)
+    have h2 := (hS.right (by rw [e1]; lia)).right (by rw [rulesOut_length]; lia)
     rw [rulesOut_length] at h1 h2
     simp only [hFi, ↓reduceIte] at h1 h2
-    rw [show 4 * nRul x / 2 = 2 * nRul x by omega] at h1 h2
+    rw [show 4 * nRul x / 2 = 2 * nRul x by lia] at h1 h2
     exact ⟨h1, h2⟩
-  have hfo_lt : fireOff x g o < 2 ^ 32 := by unfold fireOff; split <;> omega
-  have hoA_lt : offA g o < 2 ^ 32 := by omega
+  have hfo_lt : fireOff x g o < 2 ^ 32 := by unfold fireOff; split <;> lia
+  have hoA_lt : offA g o < 2 ^ 32 := by lia
   have hnr_lt : nRul x < 2 ^ 32 := by unfold nRul; exact Nat.mod_lt _ (by decide)
-  have hV' := rec_word0 isK hV (sz := szOf x ar g) (by omega)
+  have hV' := rec_word0 isK hV (sz := szOf x ar g) (by lia)
   unfold KindAt
   rw [h0, h3, h4]
   refine ⟨hV'.1, hV'.2, ?_, ?_, ?_, ?_⟩
-  · rw [fld_def']; omega
-  · rw [fld_def']; omega
+  · rw [fld_def']; lia
+  · rw [fld_def']; lia
   · rw [fld_pack_lo hnr_lt hoA_lt, hnr]
   · intro i hi
     rw [fld_pack_hi hnr_lt hoA_lt]
-    have hrw := (hR (by omega)).2 i hi
+    have hrw := (hR (by lia)).2 i hi
     obtain ⟨hw0', hw1'⟩ := fm2_getD (fun i => g.rw.getD (2 * i) 0#64)
-      (fun i => pack ((g.rw.getD (2 * i + 1) 0#64).toNat % 2 ^ 32) (fireOff x g o)) (nRul x) i (by omega)
+      (fun i => pack ((g.rw.getD (2 * i + 1) 0#64).toNat % 2 ^ 32) (fireOff x g o)) (nRul x) i (by lia)
     have hr0 : ws'.getD (offA g o + 2 * i) 0 = g.rw.getD (2 * i) 0#64 := by
-      rw [hRL (2 * i) (by rw [fm2_length]; omega)]; exact hw0'
+      rw [hRL (2 * i) (by rw [fm2_length]; lia)]; exact hw0'
     have hr1 : ws'.getD (offA g o + 2 * i + 1) 0 =
         pack ((g.rw.getD (2 * i + 1) 0#64).toNat % 2 ^ 32) (fireOff x g o) := by
-      rw [Nat.add_assoc, hRL (2 * i + 1) (by rw [fm2_length]; omega)]; exact hw1'
+      rw [Nat.add_assoc, hRL (2 * i + 1) (by rw [fm2_length]; lia)]; exact hw1'
     have hrlt := Nat.mod_lt (g.rw.getD (2 * i + 1) 0#64).toNat (show 0 < 2 ^ 32 by decide)
     unfold RuleAt
     refine ⟨?_, ?_, ?_, ?_, ?_⟩
-    · have : 2 * nRul x ≤ szOf x ar g - 6 - lw2 (cntW g.lw) := by rw [hszv]; omega
-      omega
+    · have : 2 * nRul x ≤ szOf x ar g - 6 - lw2 (cntW g.lw) := by rw [hszv]; lia
+      lia
     · rw [hr0]; exact hrw.1
     · rw [hr0]; exact hrw.2.1
     · rw [hr1, fld_pack_lo hrlt hfo_lt, ← fld_lo32]; exact hrw.2.2
@@ -772,9 +772,9 @@ theorem kind_rec (x : CmE) (ar : Bool) (g : CmG) (o : Nat) (ws' : List (BitVec 6
         have hfo : fireOff x g o = offA g o + 2 * nRul x := by unfold fireOff; rw [hFi]; rfl
         rw [hfo]
         obtain ⟨hFW1, hFS1⟩ := hFseg hFi
-        refine fire_at g ws' (o + szOf x ar g) (offA g o + 2 * nRul x) x.fv hFW (by omega) hFW1 hFS1 ?_
+        refine fire_at g ws' (o + szOf x ar g) (offA g o + 2 * nRul x) x.fv hFW (by lia) hFW1 hFS1 ?_
         simp only [hFi, ↓reduceIte] at hszv
-        omega
+        lia
 
 /-! ## The table -/
 
@@ -789,10 +789,10 @@ theorem tabOut_body (g : CmG) (h : 4 + nFld g ≤ 2 * g.tw.length) (i : Nat) (hi
   unfold tabOut
   have hA : (halves [g.tw.getD 0 0#64, ((g.tw.getD 1 0#64).setWidth 32).setWidth 64]).length = 4 := rfl
   have hB : (((halves g.tw).drop 4).take (nFld g)).length = nFld g := by
-    simp only [List.length_take, List.length_drop, length_halves]; omega
-  rw [getD_app_left _ _ _ _ (by simp only [List.length_append, hA, hB]; omega),
-    getD_app_right _ _ _ _ (by rw [hA]; omega), hA, getD_take _ _ _ _ (by omega), getD_drop,
-    show 4 + (2 * 2 + i - 4) = 2 * 2 + i by omega]
+    simp only [List.length_take, List.length_drop, length_halves]; lia
+  rw [getD_app_left _ _ _ _ (by simp only [List.length_append, hA, hB]; lia),
+    getD_app_right _ _ _ _ (by rw [hA]; lia), hA, getD_take _ _ _ _ (by lia), getD_drop,
+    show 4 + (2 * 2 + i - 4) = 2 * 2 + i by lia]
 
 theorem tab_ok (x : CmE) (ar : Bool) (g : CmG) (o : Nat) (ws' : List (BitVec 64)) (cv : CValH) (caps : IndCapsH)
     (t : ProjTableH) (hDG : DescAtG x.b x.R x.W x.dw (.indInfo cv caps)) (hT : hasTab x ar = true)
@@ -809,7 +809,7 @@ theorem tab_ok (x : CmE) (ar : Bool) (g : CmG) (o : Nat) (ws' : List (BitVec 64)
   rw [ite_eq_left hT] at h5
   obtain ⟨htl, hct, hnf, hnp, hbs, hbd, hsn, hlp⟩ := hTW
   have hnf' : nFld g = t.numFields := by rw [nFld_eq]; exact hnf
-  have htb : 4 + nFld g ≤ 2 * g.tw.length := by rw [hnf', htl]; unfold tableWords; omega
+  have htb : 4 + nFld g ≤ 2 * g.tw.length := by rw [hnf', htl]; unfold tableWords; lia
   unfold tailOut at hS hW
   rw [ite_eq_left hk, ite_eq_left hT] at hS hW
   have hb1 := lps_bound hL1
@@ -821,13 +821,13 @@ theorem tab_ok (x : CmE) (ar : Bool) (g : CmG) (o : Nat) (ws' : List (BitVec 64)
   have hszv : szOf x ar g = 6 + lw2 (cntW g.lw) + (lw2 (cntW g.aw) + lw2 (cntW g.cw) + (nFld g + 5) / 2) := by
     unfold szOf; rw [ite_eq_left hk, ite_eq_left hT]
   have hoT : offT g o = o + 6 + lw2 (cntW g.lw) + lw2 (cntW g.aw) + lw2 (cntW g.cw) := by
-    unfold offT offC offA; rw [e1, ea, ec]; omega
+    unfold offT offC offA; rw [e1, ea, ec]; lia
   have hc5 : c5Of ws' o = offT g o := by
-    unfold c5Of; rw [h5, fld_ofNat (by omega)]; omega
+    unfold c5Of; rw [h5, fld_ofNat (by lia)]; lia
   have hlen3 : (listOut g.lw ++ listOut g.aw ++ listOut g.cw).length % 2 = 0 := by
-    simp only [List.length_append]; omega
+    simp only [List.length_append]; lia
   have hoff : o + 6 + (listOut g.lw ++ listOut g.aw ++ listOut g.cw).length / 2 = offT g o := by
-    simp only [List.length_append]; omega
+    simp only [List.length_append]; lia
   have hTW' : SegW ws' (offT g o) (join32 (tabOut g)) := by
     have := SegJ.right hW hlen3; rwa [hoff] at this
   have hTS : Seg ws' (offT g o) (tabOut g) := by
@@ -839,9 +839,9 @@ theorem tab_ok (x : CmE) (ar : Bool) (g : CmG) (o : Nat) (ws' : List (BitVec 64)
     have := hTW' 1 (by rw [hr]; simp); rw [hr] at this; exact this
   have hlenT := tabOut_length g htb
   rw [hc5]
-  refine ⟨?_, by omega, ?_, ?_, ?_⟩
-  · unfold kindOf; rw [h0]; exact (ind_word0 caps hV (by omega)).2.1
-  · rw [hoT]; unfold tableWords; rw [← hnf']; omega
+  refine ⟨?_, by lia, ?_, ?_, ?_⟩
+  · unfold kindOf; rw [h0]; exact (ind_word0 caps hV (by lia)).2.1
+  · rw [hoT]; unfold tableWords; rw [← hnf']; lia
   · show fld (ws'.getD (offT g o) 0) 32 32 = _
     rw [hw0]; exact hnf
   · obtain ⟨sn, lp, np, ct, nf, bd⟩ := t
@@ -849,7 +849,7 @@ theorem tab_ok (x : CmE) (ar : Bool) (g : CmG) (o : Nat) (ws' : List (BitVec 64)
     unfold tableAt
     simp only [ProjTableH.mk.injEq]
     refine ⟨hsn.symm, hlp.symm, ?_, ?_, ?_, ?_⟩
-    · rw [hw1, fld_lo32, BitVec.toNat_setWidth, BitVec.toNat_setWidth, ← hnp, fld_lo32]; omega
+    · rw [hw1, fld_lo32, BitVec.toNat_setWidth, BitVec.toNat_setWidth, ← hnp, fld_lo32]; lia
     · rw [hw0]; exact hct
     · rw [hw0]; exact hnf
     · apply Array.ext
@@ -857,7 +857,7 @@ theorem tab_ok (x : CmE) (ar : Bool) (g : CmG) (o : Nat) (ws' : List (BitVec 64)
       · intro i h1 h2
         rw [Array.getElem_ofFn]
         show ConLecheX86.Prove.Env.u32At ws' (offT g o + 2) i = _
-        rw [u32At_shift, hTS _ (by omega), tabOut_body g htb i (by omega), halves_e_u32At]
+        rw [u32At_shift, hTS _ (by lia), tabOut_body g htb i (by lia), halves_e_u32At]
         exact hbd i h2
 
 end CrecDecode
@@ -869,18 +869,18 @@ theorem made_of_spec' (x : CmE) (ar : Bool) (g : CmG) (hD : DescAtA ar x.b x.R x
     CrecMadeW ws (crecImg x ar g ws o) o (szOf x ar g) x.c x.tb := by
   have hb := bounds_of x ar g hD hG
   have hlen := tailOut_length' x ar g o hb
-  have h6 : 6 ≤ szOf x ar g := by have := szOf_ge x ar g; omega
-  have hsz : o + szOf x ar g < 2 ^ 32 := by omega
+  have h6 : 6 ≤ szOf x ar g := by have := szOf_ge x ar g; lia
+  have hsz : o + szOf x ar g < 2 ^ 32 := by lia
   have hHl : (hdrOut x ar g o (szOf x ar g)).length = 6 := rfl
   obtain ⟨hL, hAg, hUp⟩ := img_frame ws _ _ o _ hHl hlen h6 hroom
   obtain ⟨hH, hW, hS⟩ := img_parts (ws.take o) (hdrOut x ar g o (szOf x ar g)) (ws.drop (o + szOf x ar g))
-    (tailOut x ar g o) o (by rw [List.length_take]; omega) hHl (by omega)
+    (tailOut x ar g o) o (by rw [List.length_take]; lia) hHl (by lia)
   unfold crecImg
   generalize ws.take o ++ hdrOut x ar g o (szOf x ar g) ++ join32 (tailOut x ar g o) ++
     ws.drop (o + szOf x ar g) = ws' at hL hAg hUp hH hW hS ⊢
   have hDG := descA_G hD
   refine ⟨hL, hroom, hAg, hUp, ?_, ?_, ?_⟩
-  · unfold crecSize; rw [(hdr_words hH).1, fld_pack_hi (Nat.mod_lt _ (by decide)) (by omega)]
+  · unfold crecSize; rw [(hdr_words hH).1, fld_pack_hi (Nat.mod_lt _ (by decide)) (by lia)]
   · unfold GOK at hG
     rcases hc : x.c with cv | cv | cv | ⟨cv, caps⟩ | ⟨cv, nP, nF, T⟩ | ⟨cv, mI, rP, isK, rules⟩
     · rw [hc] at hDG; exact hDG.elim

@@ -45,7 +45,7 @@ def gcode : Program := g0 ++ g1 ++ g2
 theorem hi_val (w : BitVec 64) : (BitVec.setWidth 64 (BitVec.setWidth 32 (w >>> 32))).toNat = w.toNat / 2 ^ 32 := by
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]
   have := w.isLt
-  omega
+  lia
 
 variable [XHost]
 
@@ -102,7 +102,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt gcode k) (s0 : MachineData) {T : SideIm
   · show (SX T).len - 0 < 2 ^ 64
     have : (SX T).n ≤ 2 ^ 31 := Nat.pow_le_pow_right (by decide) hok.side.lg_le
     unfold XImg.len
-    omega
+    lia
 
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 20000 in
@@ -118,9 +118,9 @@ theorem r_probe {k : Nat} (hk : XInfixAt gcode k) (s0 : MachineData) {T : SideIm
   have hwl' : (SX T).place h d < (SX T).n := XImg.place_lt _ _ _
   have hlen : T.slots.length = (SX T).n := hok.side.len
   have hwl : (SX T).place h d < T.slots.length := by rw [hlen]; exact hwl'
-  have hi : s.regs.rax.toBitVec.toNat / 8 = (SX T).place h d := by omega
+  have hi : s.regs.rax.toBitVec.toNat / 8 = (SX T).place h d := by lia
   have hmw : s.regs.rcx.toBitVec.toNat + 8 * T.slots.length < 2 ^ 64 := by rw [hrcx]; exact hok.side.wrap
-  have hnd : (SX T).len - d = ((SX T).len - (d + 1)) + 1 := by omega
+  have hnd : (SX T).len - d = ((SX T).len - (d + 1)) + 1 := by lia
   have hsl : T.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64 = (SX T).slot ((SX T).place h d) := by
     rw [hi]; rfl
   xrun hk
@@ -141,7 +141,7 @@ theorem r_probe {k : Nat} (hk : XInfixAt gcode k) (s0 : MachineData) {T : SideIm
       obtain ⟨de, hde, hz⟩ := SP.exists_empty hok.side h
       rcases Nat.lt_or_ge de d with h' | h'
       · exact hprev de h' hz
-      · have : de = d := by omega
+      · have : de = d := by lia
         subst this; exact hnz hz
     xcut (.probe (d + 1))
     · refine ⟨⟨⟨k1, k2, k3, k4, k5, k6, k7, k8, k9, k10, k11, k12, k13, k14⟩, hdi, hS, hrs⟩, hrcx, ?_, hd1, ?_, ?_⟩
@@ -151,13 +151,13 @@ theorem r_probe {k : Nat} (hk : XInfixAt gcode k) (s0 : MachineData) {T : SideIm
       · intro e he
         rcases Nat.lt_or_ge e d with h' | h'
         · exact hprev e h'
-        · have : e = d := by omega
+        · have : e = d := by lia
           subst this; exact hnz
     · simp only [PwmCells]
       rw [hrcx] at hm
       xsep hm
     · show (SX T).len - (d + 1) < (SX T).len - d
-      omega
+      lia
   ·
     have hnz := XGet.XB.ne_of_beq0 (v := T.slots.getD (s.regs.rax.toBitVec.toNat / 8) 0#64) (by assumption)
     have hl := XGet.XB.lo32_of_eq hdi hh (by assumption)

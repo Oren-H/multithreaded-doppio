@@ -35,7 +35,7 @@ theorem r_memo {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k)
   have hrs0 : RdOK s.regs.rsp.toBitVec 8 := by rw [hsp]; exact hE.stk.ret hE.dd64
   have hkey := key_of hdi h12 hh32 hr32
   obtain ⟨hJ16, hJdiv, hJlt⟩ := slotJ_facts t
-  have hJ : 16 * slotIx t / 8 + 1 < x.ws.length := by rw [hlen2]; simp only [aWords, kWords] at hJlt; omega
+  have hJ : 16 * slotIx t / 8 + 1 < x.ws.length := by rw [hlen2]; simp only [aWords, kWords] at hJlt; lia
   have hrcx : (x.wbase + BitVec.ofNat 64 (16 * slotIx t)).toNat = x.wbase.toNat + 16 * slotIx t :=
     slotAddr_toNat x t hnw
   have hj2 := slotIx_lt t
@@ -46,10 +46,10 @@ theorem r_memo {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k)
   xstep 10
   rw [slot_text10 _ _ t hkey, hkey]
   have ho0 : (x.wbase + BitVec.ofNat 64 (16 * slotIx t) - x.wbase).toNat = 16 * slotIx t := by
-    have e : x.wbase + BitVec.ofNat 64 (16 * slotIx t) - x.wbase = BitVec.ofNat 64 (16 * slotIx t) := by bv_omega
-    rw [e, BitVec.toNat_ofNat]; simp only [aWords, kWords] at hj2; omega
+    have e : x.wbase + BitVec.ofNat 64 (16 * slotIx t) - x.wbase = BitVec.ofNat 64 (16 * slotIx t) := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    rw [e, BitVec.toNat_ofNat]; simp only [aWords, kWords] at hj2; lia
   generalize hrc : x.wbase + BitVec.ofNat 64 (16 * slotIx t) = rc at hrcx ho0 ⊢
-  have hrd16 : RdOK rc 16 := RdOK.within_wr hwA2 (by simp only [aWords, kWords] at hj2; omega)
+  have hrd16 : RdOK rc 16 := RdOK.within_wr hwA2 (by simp only [aWords, kWords] at hj2; lia)
   have hrcB : True ∧ x.wbase + BitVec.ofNat 64 (16 * slotIx t) = rc := ⟨trivial, hrc⟩
   clear hrc hrcx ho0
   as_aux_lemma =>
@@ -78,9 +78,9 @@ theorem r_memo {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k)
       have hres : (BitVec.setWidth 64 (wRes x.ws (16 * slotIx t / 16))).toNat =
           (wRes x.ws (kslot rfvKind (slotOf (keyOf t)))).toNat := by
         rw [BitVec.toNat_setWidth, hJdiv]
-        exact Nat.mod_eq_of_lt (by have := (wRes x.ws (slotIx t)).isLt; omega)
+        exact Nat.mod_eq_of_lt (by have := (wRes x.ws (slotIx t)).isLt; lia)
       refine go_ret' (GS.ofA x) (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf
-        ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept (by have := hE.dd64; omega) (by dsimp only; rw [hres]; exact hrun) hE.gs ?_
+        ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept (by have := hE.dd64; lia) (by dsimp only; rw [hres]; exact hrun) hE.gs ?_
       simp only [GCells, RCells, StoreCells, HotCells, WalkCells, GS.ofA]
       rw [slot_split x.wbase x.ws hJ16 hJ, hrcB.2, ← hsp, ← h14, ← h15, ← hbx]
       xsep hm

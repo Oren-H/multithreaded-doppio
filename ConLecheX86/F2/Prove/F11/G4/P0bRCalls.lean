@@ -87,8 +87,8 @@ theorem grFromCalls_ord (a : IArgs T GrA) (s : Nat) (fvs ws pv ihs : List Handle
     (hi : i < a.a.x.nF) (hk : a.a.x.kinds.getD i .ordinary = .ordinary) :
     grFromCalls T a s fvs ws pv i ihs = grFromCalls T a s fvs ws pv (i + 1) ihs := by
   unfold grFromCalls
-  obtain ⟨n, hn⟩ : ∃ n, a.a.x.nF - i = n + 1 := ⟨a.a.x.nF - i - 1, by omega⟩
-  rw [hn, show a.a.x.nF - (i + 1) = n by omega, @classGenRule.callsGoF2.eq_2 RState T.I, hk]
+  obtain ⟨n, hn⟩ : ∃ n, a.a.x.nF - i = n + 1 := ⟨a.a.x.nF - i - 1, by lia⟩
+  rw [hn, show a.a.x.nF - (i + 1) = n by lia, @classGenRule.callsGoF2.eq_2 RState T.I, hk]
 
 /-- After the last field: the tail. -/
 theorem grFromCalls_end (a : IArgs T GrA) (s : Nat) (fvs ws pv ihs : List Handle) :
@@ -104,7 +104,7 @@ theorem grFromCalls_ih_none (a : IArgs T GrA) (s : Nat) (fvs ws pv ihs : List Ha
     (hih : @ClassGen.ihPartsF2 RState T.I a.a.g t tele ws[i] (a.a.g.pre.length + a.a.x.nF) σ = .ok (none, σ')) :
     grFromCalls T a s fvs ws pv i ihs σ = .ok (none, σ') := by
   unfold grFromCalls
-  obtain ⟨n, hn⟩ : ∃ n, a.a.x.nF - i = n + 1 := ⟨a.a.x.nF - i - 1, by omega⟩
+  obtain ⟨n, hn⟩ : ∃ n, a.a.x.nF - i = n + 1 := ⟨a.a.x.nF - i - 1, by lia⟩
   rw [hn, @classGenRule.callsGoF2.eq_2 RState T.I, hk]
   simp only [bind_assoc]
   rw [RM.bind_ok (exprGetD_in T hw σ), RM.bind_ok hih]
@@ -132,12 +132,12 @@ theorem grFromCalls_ih_some (a : IArgs T GrA) (s : Nat) (fvs ws pv ihs : List Ha
       .ok (some (xs, idx), σ')) :
     grFromCalls T a s fvs ws pv i ihs σ = rofRest T a s fvs ws pv i ihs t xs idx σ' := by
   unfold grFromCalls
-  obtain ⟨n, hn⟩ : ∃ n, a.a.x.nF - i = n + 1 := ⟨a.a.x.nF - i - 1, by omega⟩
+  obtain ⟨n, hn⟩ : ∃ n, a.a.x.nF - i = n + 1 := ⟨a.a.x.nF - i - 1, by lia⟩
   rw [hn, @classGenRule.callsGoF2.eq_2 RState T.I, hk]
   simp only [bind_assoc]
   rw [RM.bind_ok (exprGetD_in T hw σ), RM.bind_ok hih]
   unfold rofRest grFromCalls
-  rw [show a.a.x.nF - (i + 1) = n by omega]
+  rw [show a.a.x.nF - (i + 1) = n by lia]
   dsimp only
   cases classRecOf a.a.q.rd.recCls a.a.cvGs t with
   | none => rfl
@@ -188,15 +188,15 @@ theorem add_ofNat_sub {a b : BitVec 64} (h : a.toNat ≤ b.toNat) : a + BitVec.o
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_add, BitVec.toNat_ofNat]
   have := b.isLt
-  rw [Nat.mod_eq_of_lt (by omega : b.toNat - a.toNat < 2 ^ 64)]
-  rw [show a.toNat + (b.toNat - a.toNat) = b.toNat by omega, Nat.mod_eq_of_lt this]
+  rw [Nat.mod_eq_of_lt (by lia : b.toNat - a.toNat < 2 ^ 64)]
+  rw [show a.toNat + (b.toNat - a.toNat) = b.toNat by lia, Nat.mod_eq_of_lt this]
 
 /-- Two adjacent regions `[a, b)`, `[b, c)` are `[a, c)`. -/
 theorem region_join {a b c : BitVec 64} (hab : a.toNat ≤ b.toNat) (hbc : b.toNat ≤ c.toNat) :
     memRegion a (b.toNat - a.toNat) ∗ memRegion b (c.toNat - b.toNat) = memRegion a (c.toNat - a.toNat) := by
   have := c.isLt
-  rw [show c.toNat - a.toNat = (b.toNat - a.toNat) + (c.toNat - b.toNat) by omega,
-    memRegion_split _ _ _ (by omega), add_ofNat_sub hab]
+  rw [show c.toNat - a.toNat = (b.toNat - a.toNat) + (c.toNat - b.toNat) by lia,
+    memRegion_split _ _ _ (by lia), add_ofNat_sub hab]
 
 /-! ### Reads of a word list after stores (the frame's locals) -/
 
@@ -213,7 +213,7 @@ theorem roomAcc_up {S rt rt' rl : BitVec 64} (h : IbRoomAcc S rt rl) (h1 : rt.to
     (h2 : rt'.toNat ≤ rl.toNat) : IbRoomAcc S rt' rl := by
   refine ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.within ?_⟩
   have := rt.isLt; have := rt'.isLt
-  rw [BitVec.toNat_sub]; omega
+  rw [BitVec.toNat_sub]; lia
 
 /-- `m ⊨ anyHeap ∗ R` from `h : m ⊨ A₁ ∗ (A₂ ∗ (… ∗ R))` (StreamPre's `xdrop`). -/
 syntax "xdropC " term : tactic

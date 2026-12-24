@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Compose.Supply.HtlAtK
@@ -35,10 +35,10 @@ theorem openPisC_wkE_fM_K : ConLecheX86.F2.Compose.Supply.IdxM.OpenPisCWkEFM :=
 
 /-- **`∀ P n, HTlAt P n` from `hc3`**, relative only to `gen_rec_check_atM`. -/
 theorem htl_atKC
-    (hc3 : ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
+    (hc3 : ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
       ∀ V : ConLecheX86.F2.Compose.Views, ConLecheX86.F2.Compose.KnotM.KnotFnsM M V.WL)
-    (gen_rec_check_atM : ∀ [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro]
+    (gen_rec_check_atM : ∀ [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version29.code ro]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat} (_hM : M.Is Lb) (V : ConLecheX86.F2.Compose.Views)
       (_F : ConLecheX86.F2.Compose.KnotM.KnotFnsM M V.WL),
       ∀ nG : Nat, ConLecheX86.F2.Prove.F9.Arms.ccvNeed + 32 ≤ nG →

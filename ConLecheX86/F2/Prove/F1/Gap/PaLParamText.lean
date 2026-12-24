@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.F1.Gap.PaLParam
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 
 open Kraken.X64
 
@@ -27,17 +27,17 @@ def unreached : Program := ⸨prog|
   retq⸩
 
 /-- The code, and behind it the lines that nothing reaches, are the text's. -/
-theorem code_eq_text : code ++ unreached = ConLecheX86.Text.Version26.fn.pa_lparam := by rfl
+theorem code_eq_text : code ++ unreached = ConLecheX86.Text.Version29.fn.pa_lparam := by rfl
 
 variable [XHost]
 
 /-- **`pa_lparam` meets its contract**, wherever its code stands, when `st_mk_lparam` meets its contract with any reservation `dg` and `pa_gap` its own. -/
-theorem pa_lparam_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.pa_lparam k) (V : Tables2) {dg : Nat} (hdg : dg + 16 < 2 ^ 64)
+theorem pa_lparam_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.pa_lparam k) (V : Tables2) {dg : Nat} (hdg : dg + 16 < 2 ^ 64)
     (hmk : (ConLecheX86.F2.Prove.Store.mkLParamVC V).Meets dg (Kraken.Labels.label! "st_mk_lparam")) (hgap : gapC.Meets 0 (Kraken.Labels.label! "pa_gap")) :
     (paLParamG V).Meets (dg + 16) (Kraken.Labels.label! "pa_lparam") := by
   replace hk : XInfixAt code k := X86WP.XInfixAt.append_left (b := unreached) (code_eq_text ▸ hk)
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   obtain ⟨hok, hvok, hdi, hrg⟩ := hargs
   obtain ⟨u, hx⟩ := regs_param hrg

@@ -11,12 +11,12 @@ theorem psum_succ (g : Nat → Nat) (i : Nat) : psum g (i + 1) = psum g i + g i 
 
 theorem psum_mono (g : Nat → Nat) {i n : Nat} (h : i ≤ n) : psum g i ≤ psum g n := by
   induction n with
-  | zero => have : i = 0 := by omega
+  | zero => have : i = 0 := by lia
             subst this; exact Nat.le_refl _
   | succ n ih =>
     rcases Nat.lt_or_ge i (n + 1) with h' | h'
-    · have := ih (by omega); rw [psum_succ]; omega
-    · have : i = n + 1 := by omega
+    · have := ih (by lia); rw [psum_succ]; lia
+    · have : i = n + 1 := by lia
       subst this; exact Nat.le_refl _
 
 theorem psum_const (c i : Nat) : psum (fun _ => c) i = c * i := by
@@ -38,26 +38,26 @@ theorem flatMap_range_length {α : Type} (f : Nat → List α) (g : Nat → Nat)
   induction n with
   | zero => simp [psum]
   | succ n ih =>
-    rw [List.range_succ, List.flatMap_append, List.length_append, ih (fun i hi => h i (by omega)), psum_succ]
-    simp [h n (by omega)]
+    rw [List.range_succ, List.flatMap_append, List.length_append, ih (fun i hi => h i (by lia)), psum_succ]
+    simp [h n (by lia)]
 
 /-- Entry `j` of piece `i`, in a list made piece by piece. -/
 theorem flatMap_range_getD {α : Type} (f : Nat → List α) (g : Nat → Nat) (d : α) (n i j : Nat)
     (h : ∀ i, i < n → (f i).length = g i) (hi : i < n) (hj : j < g i) :
     ((List.range n).flatMap f).getD (psum g i + j) d = (f i).getD j d := by
   induction n with
-  | zero => omega
+  | zero => lia
   | succ n ih =>
     rw [List.range_succ, List.flatMap_append]
-    have hA := flatMap_range_length f g n (fun i hi => h i (by omega))
+    have hA := flatMap_range_length f g n (fun i hi => h i (by lia))
     rcases Nat.lt_or_ge i n with h' | h'
-    · have hle : psum g (i + 1) ≤ psum g n := psum_mono g (by omega)
+    · have hle : psum g (i + 1) ≤ psum g n := psum_mono g (by lia)
       rw [psum_succ] at hle
-      rw [getD_app_left _ _ _ _ (by omega)]
-      exact ih (fun i hi => h i (by omega)) h'
-    · have e : i = n := by omega
+      rw [getD_app_left _ _ _ _ (by lia)]
+      exact ih (fun i hi => h i (by lia)) h'
+    · have e : i = n := by lia
       subst e
-      rw [getD_app_right _ _ _ _ (by omega), hA, Nat.add_sub_cancel_left]
+      rw [getD_app_right _ _ _ _ (by lia), hA, Nat.add_sub_cancel_left]
       simp
 
 /-- Entry `j` of a slice `(ws.drop o).take c`. -/
@@ -67,7 +67,7 @@ theorem getD_take_drop {α : Type} (ws : List α) (d : α) (o c j : Nat) (hj : j
 
 theorem length_take_drop {α : Type} (ws : List α) (o c : Nat) (h : o + c ≤ ws.length) :
     ((ws.drop o).take c).length = c := by
-  simp; omega
+  simp; lia
 
 /-- Pairs written one by one: the list of the first `k` pairs, then the rest of `W` from `2 k`. -/
 def pairsAt {α : Type} (pr : Nat → α × α) (W : List α) (k : Nat) : List α :=
@@ -82,27 +82,27 @@ theorem pairs_length {α : Type} (pr : Nat → α × α) (k : Nat) :
 
 theorem pairsAt_length {α : Type} (pr : Nat → α × α) (W : List α) (k : Nat) (h : 2 * k ≤ W.length) :
     (pairsAt pr W k).length = W.length := by
-  simp only [pairsAt, List.length_append, pairs_length, List.length_drop]; omega
+  simp only [pairsAt, List.length_append, pairs_length, List.length_drop]; lia
 
 /-- Writing pair `k` (two stores) gives the list of `k + 1` pairs. -/
 theorem pairsAt_step {α : Type} (pr : Nat → α × α) (W : List α) (k : Nat) (h : 2 * k + 2 ≤ W.length) :
     ((pairsAt pr W k).set (2 * k) (pr k).1).set (2 * k + 1) (pr k).2 = pairsAt pr W (k + 1) := by
   have hl := pairs_length pr k
   simp only [pairsAt]
-  rw [List.set_append, ite_eq_right (by omega), List.set_append, ite_eq_right (by omega), hl, Nat.sub_self,
-    show 2 * k + 1 - 2 * k = 1 by omega, List.drop_eq_getElem_cons (by omega : 2 * k < W.length),
-    List.drop_eq_getElem_cons (by omega : 2 * k + 1 < W.length)]
+  rw [List.set_append, ite_eq_right (by lia), List.set_append, ite_eq_right (by lia), hl, Nat.sub_self,
+    show 2 * k + 1 - 2 * k = 1 by lia, List.drop_eq_getElem_cons (by lia : 2 * k < W.length),
+    List.drop_eq_getElem_cons (by lia : 2 * k + 1 < W.length)]
   simp only [List.set_cons_zero, List.set_cons_succ, List.range_succ, List.flatMap_append, List.flatMap_cons,
     List.flatMap_nil, List.append_nil, List.append_assoc, List.cons_append, List.nil_append]
-  rw [show 2 * (k + 1) = 2 * k + 1 + 1 by omega]
+  rw [show 2 * (k + 1) = 2 * k + 1 + 1 by lia]
 
 /-- Word `2 p` of the pairs is the first of pair `p`. -/
 theorem pairsAt_getD {α : Type} (pr : Nat → α × α) (W : List α) (d : α) (k p : Nat) (hp : p < k) :
     (pairsAt pr W k).getD (2 * p) d = (pr p).1 := by
   simp only [pairsAt]
-  rw [getD_app_left _ _ _ _ (by rw [pairs_length]; omega)]
+  rw [getD_app_left _ _ _ _ (by rw [pairs_length]; lia)]
   have := flatMap_range_getD (fun k => [(pr k).1, (pr k).2]) (fun _ => 2) d k p 0 (fun _ _ => rfl) hp
-    (by omega)
+    (by lia)
   rw [psum_const, Nat.add_zero] at this
   rw [this]; rfl
 

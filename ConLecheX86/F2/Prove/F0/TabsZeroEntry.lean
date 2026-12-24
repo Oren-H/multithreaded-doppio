@@ -39,9 +39,9 @@ structure EntryMapZero (M : LMap) : Prop where
 private theorem tab_geom (W : BitVec 64) (o sz szMax endB : Nat) (hs : sz ≤ szMax) (hpos : 0 < szMax)
     (hin : o + szMax ≤ endB) (hW : W.toNat + endB ≤ 2 ^ 64) (hal : W.toNat % 8 = 0) (ho : o % 8 = 0) :
     (at' W o).toNat % 8 = 0 ∧ (at' W o).toNat + sz ≤ 2 ^ 64 := by
-  have hb : (at' W o).toNat = W.toNat + o := at'_toNat W o (by omega)
+  have hb : (at' W o).toNat = W.toNat + o := at'_toNat W o (by lia)
   rw [hb]
-  omega
+  lia
 
 /-- **`TabsZeroOK` of the entry image**, over any map with `EntryMapZero`, any 8-aligned `W` whose map region
 does not wrap, and any input length. -/
@@ -71,10 +71,10 @@ theorem tabsZeroOK_entry (M : LMap) (W : BitVec 64) (inl : Nat) (hM : EntryMapZe
     (Nat.mul_le_mul_left 8 (Nat.pow_le_pow_right (by decide) rG.2)) (Nat.mul_pos (by decide) (Nat.two_pow_pos _))
     hM.in_gen hW hal hM.al_gen
   exact
-    { lg_app := show 4 ≤ lgAppM M.toLMap inl by have h : C_TAPP_MINLOG ≤ lgAppM M.toLMap inl := rA.1; omega
-      lg_lam := show 4 ≤ lgLamM M.toLMap inl by have h : C_TLAM_MINLOG ≤ lgLamM M.toLMap inl := rL.1; omega
-      lg_pi := show 4 ≤ lgPiM M.toLMap inl by have h : C_TPI_MINLOG ≤ lgPiM M.toLMap inl := rP.1; omega
-      lg_gen := show 3 ≤ lgGenM M.toLMap inl by have h : C_TGEN_MINLOG ≤ lgGenM M.toLMap inl := rG.1; omega
+    { lg_app := show 4 ≤ lgAppM M.toLMap inl by have h : C_TAPP_MINLOG ≤ lgAppM M.toLMap inl := rA.1; lia
+      lg_lam := show 4 ≤ lgLamM M.toLMap inl by have h : C_TLAM_MINLOG ≤ lgLamM M.toLMap inl := rL.1; lia
+      lg_pi := show 4 ≤ lgPiM M.toLMap inl by have h : C_TPI_MINLOG ≤ lgPiM M.toLMap inl := rP.1; lia
+      lg_gen := show 3 ≤ lgGenM M.toLMap inl by have h : C_TGEN_MINLOG ≤ lgGenM M.toLMap inl := rG.1; lia
       al_app := gA.1
       al_lam := gL.1
       al_pi := gP.1
@@ -101,13 +101,13 @@ theorem entryMapZero_small (L : Nat) : EntryMapZero (ConLecheX86.F2.Prove.F0.Lay
       al_pi := show W_TPI_SM % 8 = 0 by decide
       al_gen := show W_TGEN_SM % 8 = 0 by decide
       in_app := show W_TAPP_SM + 4 * 2 ^ C_TAPP_MAXLOG_SM ≤
-          W_ARENA_SM + 2 ^ EL_UNIT_SHIFT * ConLecheX86.F2.Prove.F0.LayoutMap.smArenaWords L by omega
+          W_ARENA_SM + 2 ^ EL_UNIT_SHIFT * ConLecheX86.F2.Prove.F0.LayoutMap.smArenaWords L by lia
       in_lam := show W_TLAM_SM + 4 * 2 ^ C_TLAM_MAXLOG_SM ≤
-          W_ARENA_SM + 2 ^ EL_UNIT_SHIFT * ConLecheX86.F2.Prove.F0.LayoutMap.smArenaWords L by omega
+          W_ARENA_SM + 2 ^ EL_UNIT_SHIFT * ConLecheX86.F2.Prove.F0.LayoutMap.smArenaWords L by lia
       in_pi := show W_TPI_SM + 4 * 2 ^ C_TPI_MAXLOG_SM ≤
-          W_ARENA_SM + 2 ^ EL_UNIT_SHIFT * ConLecheX86.F2.Prove.F0.LayoutMap.smArenaWords L by omega
+          W_ARENA_SM + 2 ^ EL_UNIT_SHIFT * ConLecheX86.F2.Prove.F0.LayoutMap.smArenaWords L by lia
       in_gen := show W_TGEN_SM + 8 * 2 ^ C_TGEN_MAXLOG_SM ≤
-          W_ARENA_SM + 2 ^ EL_UNIT_SHIFT * ConLecheX86.F2.Prove.F0.LayoutMap.smArenaWords L by omega
+          W_ARENA_SM + 2 ^ EL_UNIT_SHIFT * ConLecheX86.F2.Prove.F0.LayoutMap.smArenaWords L by lia
       lg_app := show C_TAPP_MINLOG ≤ C_TAPP_MAXLOG_SM by decide
       lg_lam := show C_TLAM_MINLOG ≤ C_TLAM_MAXLOG_SM by decide
       lg_pi := show C_TPI_MINLOG ≤ C_TPI_MAXLOG_SM by decide

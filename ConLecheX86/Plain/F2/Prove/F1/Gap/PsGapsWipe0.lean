@@ -26,12 +26,12 @@ theorem g_wipe0 {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat) (x : L
   obtain ⟨hsp, h14, h15, hdf, hkept, hres, hstk, hdc, l1, l2, l3, hax, hj, hlen, hkeys, hcx, hdx⟩ := hpre
   have hj : j < 512 := hj
   have hlen : rest.length = 8 * (512 - j) := hlen
-  obtain ⟨a0, a1, a2, a3, a4, a5, a6, a7, r', rfl⟩ := eight (r := rest) (by omega)
+  obtain ⟨a0, a1, a2, a3, a4, a5, a6, a7, r', rfl⟩ := eight (r := rest) (by lia)
   simp only [List.length_cons] at hlen
   have hcx : s.regs.rcx.toBitVec = s.regs.r14.toBitVec + BitVec.ofNat 64 (2097152 + 64 * j) := hcx
   have hdx : s.regs.rdx.toBitVec = s.regs.r14.toBitVec + BitVec.ofNat 64 2129920 := hdx
   have hwT : RdTabAcc s.regs.r14.toBitVec := by rw [h14]; exact hres.acc.1.2.2.2.2
-  have w1 : WrOK s.regs.rcx.toBitVec 64 := by rw [hcx]; exact rdTab_wr hwT _ 64 (by omega) (by omega)
+  have w1 : WrOK s.regs.rcx.toBitVec 64 := by rw [hcx]; exact rdTab_wr hwT _ 64 (by lia) (by lia)
   clear hwT
   have hstk0 := hstk
   obtain ⟨hsr, hsw⟩ := hstk
@@ -47,13 +47,13 @@ theorem g_wipe0 {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat) (x : L
         exact BitVec.add_right_inj _ |>.1 h
       have h2 := congrArg BitVec.toNat h'
       rw [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat] at h2
-      omega
+      lia
     · intro h
       rw [BitVec.add_assoc]
       congr 1
       apply BitVec.eq_of_toNat_eq
       rw [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-      omega
+      lia
   obtain ⟨hk0, hk1, hk2⟩ := hkeys
   rw [loopMem_rd, rdCells_keys, hk0, ← h14, words_block _ _ j hb]
   generalize hF1 : ((s.regs.r14.toBitVec + 2097152#64) ↦₆₄* List.replicate (8 * j) 0#64) = F1
@@ -81,12 +81,12 @@ theorem g_wipe0 {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat) (x : L
     rename_i hne
     have hj' : j + 1 < 512 := by
       have : ¬ (s.regs.rcx.toBitVec + 64#64 = s.regs.rdx.toBitVec) := by simpa using hne
-      rw [hcmp] at this; omega
+      rw [hcmp] at this; lia
     xcut (.wipe .num (j + 1) pm q { g with kn := List.replicate (8 * (j + 1)) 0#64 ++ r' } r')
-    · exact ⟨hsp, h14, h15, hdf, hkept, hres, hstk0, hdc, l1, l2, l3, hax, hj', by show _ = 8 * (512 - (j + 1)); omega,
+    · exact ⟨hsp, h14, h15, hdf, hkept, hres, hstk0, hdc, l1, l2, l3, hax, hj', by show _ = 8 * (512 - (j + 1)); lia,
         ⟨rfl, hk1, hk2⟩, by
           show s.regs.rcx.toBitVec + 64#64 = s.regs.r14.toBitVec + BitVec.ofNat 64 (2097152 + 64 * (j + 1))
-          rw [hcx, BitVec.add_assoc, show 2097152 + 64 * (j + 1) = 2097152 + 64 * j + 64 by omega, BitVec.ofNat_add (2097152 + 64 * j)], hdx⟩
+          rw [hcx, BitVec.add_assoc, show 2097152 + 64 * (j + 1) = 2097152 + 64 * j + 64 by lia, BitVec.ofNat_add (2097152 + 64 * j)], hdx⟩
     · rw [hax] at hm
       rw [loopMem_rd, rdCells_keys, ← h14]
       show m ⊨ (((s.regs.r14.toBitVec + 2097152#64) ↦₆₄* (List.replicate (8 * (j + 1)) 0#64 ++ r')) ∗ ((s.regs.r14.toBitVec + 2162688#64) ↦₆₄* g.km) ∗ ((s.regs.r14.toBitVec + 2359296#64) ↦₆₄* g.kl) ∗ RdN s.regs.r14.toBitVec g) ∗ LoopF dc (gapArgs pm.2.g x) R ra t (gapImg pm.2.F q) g s.regs.rsp.toBitVec
@@ -95,12 +95,12 @@ theorem g_wipe0 {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat) (x : L
       rw [hF4]
       xsep hm
     · show 150 * 2 + (512 - (j + 1)) < 150 * 2 + (512 - j)
-      omega
+      lia
   ·
     rename_i heq
     rw [hs]
     have hj' : j + 1 = 512 := hcmp.1 (by simpa using heq)
-    have hr' : r' = [] := List.eq_nil_of_length_eq_zero (by omega)
+    have hr' : r' = [] := List.eq_nil_of_length_eq_zero (by lia)
     subst hr'
     obtain ⟨Z, hZ⟩ : ∃ Z, Z = List.replicate 4096 0#64 := ⟨_, rfl⟩
     have hm0 : List.replicate (8 * j) 0#64 ++ 0#64 :: 0#64 :: 0#64 :: 0#64 :: 0#64 :: 0#64 :: 0#64 :: 0#64 :: [] = Z :=
@@ -116,7 +116,7 @@ theorem g_wipe0 {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat) (x : L
       rw [hF4]
       xsep hm
     · show 150 * 1 + (128 - 0) < 150 * 2 + (512 - j)
-      omega
+      lia
 
 end ConLecheX86.F2.Prove.F1.Gap
 

@@ -46,21 +46,21 @@ theorem cr_loop {k e : Nat} (hk : XInfixAt codeCopy k) (he : k + codeCopy.length
   xenter hk
   obtain ⟨hs, hcx, hi⟩ := hpre
   have h14 := hs.r14
-  have hlen : (pre i ws vs).length = 512 := by rw [pre_length (hw.trans hv.symm) (by omega), hw]
+  have hlen : (pre i ws vs).length = 512 := by rw [pre_length (hw.trans hv.symm) (by lia), hw]
   have b1 : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hwr
-  have hcn : s.regs.rcx.toBitVec.toNat = 8 * i := by rw [hcx, BitVec.toNat_ofNat]; omega
+  have hcn : s.regs.rcx.toBitVec.toNat = 8 * i := by rw [hcx, BitVec.toNat_ofNat]; lia
   have oC : (s.regs.r14.toBitVec + s.regs.rcx.toBitVec + 57737216#64 - (s.regs.r14.toBitVec + 57737216#64)).toNat = 8 * i := by
-    rw [← hcn]; bv_omega
+    rw [← hcn]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have wC : RdOK (s.regs.r14.toBitVec + s.regs.rcx.toBitVec + 57737216#64) 8 := by
-    rw [← h14] at hrd; exact hrd.within (by rw [oC]; omega)
+    rw [← h14] at hrd; exact hrd.within (by rw [oC]; lia)
   rw [← h14] at h
   generalize hC : s.regs.r14.toBitVec + 57737216#64 = C at oC h ⊢
-  have hj : s.regs.rcx.toBitVec.toNat / 8 = i := by omega
-  have hb : s.regs.rcx.toBitVec.toNat / 8 < (pre i ws vs).length := by omega
-  have hb' : 8 * i / 8 < ws.length := by omega
+  have hj : s.regs.rcx.toBitVec.toNat / 8 = i := by lia
+  have hb : s.regs.rcx.toBitVec.toNat / 8 < (pre i ws vs).length := by lia
+  have hb' : 8 * i / 8 < ws.length := by lia
   have hset : (pre i ws vs).set i (ws.getD (8 * i / 8) 0#64) = pre (i + 1) ws vs := by
-    rw [show 8 * i / 8 = i by omega]; exact pre_succ (hw.trans hv.symm) (by omega)
-  have hnx : (s.regs.rcx.toBitVec + 8#64).toNat = 8 * (i + 1) := by rw [BitVec.toNat_add, hcn, BitVec.toNat_ofNat]; omega
+    rw [show 8 * i / 8 = i by lia]; exact pre_succ (hw.trans hv.symm) (by lia)
+  have hnx : (s.regs.rcx.toBitVec + 8#64).toNat = 8 * (i + 1) := by rw [BitVec.toNat_add, hcn, BitVec.toNat_ofNat]; lia
   xrun hk
   ·
     rename_i hne
@@ -68,20 +68,20 @@ theorem cr_loop {k e : Nat} (hk : XInfixAt codeCopy k) (he : k + codeCopy.length
       have : (s.regs.rcx.toBitVec + 8#64).toNat ≠ 4096 := fun e => by
         have := BitVec.eq_of_toNat_eq (x := s.regs.rcx.toBitVec + 8#64) (y := 4096#64) (by rw [e]; rfl)
         simp [this] at hne
-      omega
+      lia
     xcut (.loop (i + 1))
-    · exact ⟨⟨hs.rsp, hs.saved, hs.df⟩, BitVec.eq_of_toNat_eq (by rw [hnx, BitVec.toNat_ofNat]; omega), hi'⟩
+    · exact ⟨⟨hs.rsp, hs.saved, hs.df⟩, BitVec.eq_of_toNat_eq (by rw [hnx, BitVec.toNat_ofNat]; lia), hi'⟩
     · rw [oC, hj, hset] at hm
       rw [hC]
       xsep hm
-    · omega
+    · lia
   ·
     rename_i heq
     have hi' : i + 1 = 512 := by
       have := congrArg BitVec.toNat heq
       rw [hnx] at this
       have e : (4096#64 : BitVec 64).toNat = 4096 := rfl
-      omega
+      lia
     subst he
     refine wpS_conseq (M' := Satisfies _) (fun m hm => ?_) (wpS_mono (fun _ hr => hr.mono fun _ => Or.inl) (fun _ _ hr => hr.mono fun _ => Or.inl) (h _ ?_))
     · rw [oC, hj, hset, hi', ← hw, pre_full (hw.trans hv.symm)] at hm

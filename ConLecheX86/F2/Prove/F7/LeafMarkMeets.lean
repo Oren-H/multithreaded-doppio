@@ -30,7 +30,7 @@ theorem leafMark_meets_code {k : Nat} (hk : XInfixAt code k) :
     exact absurd hargs.2.1 (Nat.not_lt_zero _)
   | succ N ih =>
     intro x R ra t hcall hargs hacc hstk
-    have hmem := sysv_call_heap (by omega) hcall
+    have hmem := sysv_call_heap (by lia) hcall
     obtain ⟨hal, hdf, _⟩ := hcall
     exact (cuts3 (N + 1) x R ra t).runs_label (fun
       | .entry => r_entry hk (N + 1) x R ra t

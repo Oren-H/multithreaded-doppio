@@ -52,9 +52,9 @@ theorem pin_join {a b : BitVec 64} {an c : Nat} (ha : a.toNat = an) (h1 : an ≤
     (hc : c ≤ 2 ^ 64) :
     memRegion a (b.toNat - an) ∗ memRegion b (c - b.toNat) = memRegion a (c - an) := by
   have hb := b.isLt
-  rw [show c - an = (b.toNat - an) + (c - b.toNat) by omega, memRegion_split _ _ _ (by omega)]
+  rw [show c - an = (b.toNat - an) + (c - b.toNat) by lia, memRegion_split _ _ _ (by lia)]
   congr 2
-  apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
 
 /-- Four bytes are one u32 cell. -/
 theorem pin_region4 (a : BitVec 64) : memRegion a 4 ⊢ ∃∗ v : BitVec 32, a ↦₃₂ v := by
@@ -77,9 +77,9 @@ theorem pin_w32_region (A : BitVec 64) (hs : List (BitVec 32)) (hb : 4 * hs.leng
   induction hs generalizing A with
   | nil => rw [X86WP.Heap.pointsToWords32_nil, List.length_nil, Nat.mul_zero, memRegion_zero]; exact entails_refl _
   | cons v vs ih =>
-    rw [X86WP.Heap.pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by omega,
-      memRegion_split _ _ _ (by simp only [List.length_cons] at hb; omega)]
-    refine sepConj_mono ?_ (ih _ (by simp only [List.length_cons] at hb; omega))
+    rw [X86WP.Heap.pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by lia,
+      memRegion_split _ _ _ (by simp only [List.length_cons] at hb; lia)]
+    refine sepConj_mono ?_ (ih _ (by simp only [List.length_cons] at hb; lia))
     have := pointsToBytes_memRegion A [v.extractLsb' 0 8, v.extractLsb' 8 8, v.extractLsb' 16 8, v.extractLsb' 24 8]
     rw [← pointsTo32_eq] at this
     exact this
@@ -95,11 +95,11 @@ theorem pin_region_w32 (n : Nat) : ∀ (a : BitVec 64), 4 * n ≤ 2 ^ 64 →
     exact ⟨⟨[], rfl⟩, hh⟩
   | succ n ih =>
     intro a hn
-    rw [show 4 * (n + 1) = 4 + 4 * n by omega, memRegion_split _ _ _ (by omega)]
+    rw [show 4 * (n + 1) = 4 + 4 * n by lia, memRegion_split _ _ _ (by lia)]
     intro h hh
     obtain ⟨h1, h2, hd, hu, h1v, h2v⟩ := hh
     obtain ⟨v, hv⟩ := pin_region4 a h1 h1v
-    obtain ⟨⟨ws, hwl⟩, hw⟩ := ih (a + BitVec.ofNat 64 4) (by omega) h2 h2v
+    obtain ⟨⟨ws, hwl⟩, hw⟩ := ih (a + BitVec.ofNat 64 4) (by lia) h2 h2v
     refine ⟨⟨v :: ws, by simp [hwl]⟩, ?_⟩
     show (X86WP.Heap.pointsToWords32 a (v :: ws)).holds h
     rw [X86WP.Heap.pointsToWords32_cons]
@@ -123,14 +123,14 @@ theorem pin_split4 {buf rt rl : BitVec 64} {n : Nat} (h1 : buf.toNat + round8 n 
       (memRegion (buf + BitVec.ofNat 64 (round8 n)) (rt.toNat - (buf.toNat + round8 n)) ∗
         memRegion rt (rl.toNat - rt.toNat))) := by
   have hl := rl.isLt
-  have hr : n ≤ round8 n := by unfold round8; omega
+  have hr : n ≤ round8 n := by unfold round8; lia
   have hb2 : (buf + BitVec.ofNat 64 (round8 n)).toNat = buf.toNat + round8 n := by
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  rw [← pin_join (a := buf) (b := rt) rfl (by omega) h2 (by omega)]
-  rw [← pin_join (a := buf + BitVec.ofNat 64 (round8 n)) (b := rt) hb2 h1 (Nat.le_refl _) (by omega)]
-  have e1 : rt.toNat - buf.toNat = round8 n + (rt.toNat - (buf.toNat + round8 n)) := by omega
-  rw [e1, memRegion_split _ _ _ (by omega), show round8 n = n + (round8 n - n) by omega,
-    memRegion_split _ n _ (by omega), ← show round8 n = n + (round8 n - n) by omega]
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  rw [← pin_join (a := buf) (b := rt) rfl (by lia) h2 (by lia)]
+  rw [← pin_join (a := buf + BitVec.ofNat 64 (round8 n)) (b := rt) hb2 h1 (Nat.le_refl _) (by lia)]
+  have e1 : rt.toNat - buf.toNat = round8 n + (rt.toNat - (buf.toNat + round8 n)) := by lia
+  rw [e1, memRegion_split _ _ _ (by lia), show round8 n = n + (round8 n - n) by lia,
+    memRegion_split _ n _ (by lia), ← show round8 n = n + (round8 n - n) by lia]
   simp only [sepConj_assoc, Nat.sub_self, memRegion_zero, sepConj_emp]
 
 theorem pin_racc_mono [XHost] {S rt rt' rl : BitVec 64} (h : IbRoomAcc S rt rl) (h1 : rt.toNat ≤ rt'.toNat)
@@ -138,7 +138,7 @@ theorem pin_racc_mono [XHost] {S rt rt' rl : BitVec 64} (h : IbRoomAcc S rt rl) 
   refine ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.within ?_⟩
   have := rt.isLt; have := rt'.isLt
   simp only [BitVec.toNat_sub]
-  omega
+  lia
 
 /-- Bit 2 of a word. -/
 theorem pin_and4 (p : BitVec 64) : (p &&& 4#64).toNat = p.toNat / 4 % 2 * 4 := by
@@ -147,6 +147,6 @@ theorem pin_and4 (p : BitVec 64) : (p &&& 4#64).toNat = p.toNat / 4 % 2 * 4 := b
 
 theorem pin_fb (nlev np : Nat) :
     fbOf nlev np = 8 * ((nlev + nlev % 2 + 1 + np + 3) / 2) := by
-  unfold fbOf; congr 1; omega
+  unfold fbOf; congr 1; lia
 
 end ConLecheX86.F2.Prove.F11.Tbl.RecFire

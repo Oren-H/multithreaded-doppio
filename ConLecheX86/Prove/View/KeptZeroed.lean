@@ -17,12 +17,12 @@ theorem XOK.zeroed {t0 t : XImg} (h0 : XOK t0) (hmb : t.mbase = t0.mbase) (hlg :
   lg_le := hlg ▸ h0.lg_le
   len := by rw [hsl, h0.len]; show 2 ^ t0.lg = 2 ^ t.lg; rw [hlg]
   count := by rw [hcount, occ_of_zero hz]
-  limit := by omega
+  limit := by lia
   limit_lt := by have := h0.limit_lt; rw [hlim]; show t0.limit < 2 ^ t.lg; rw [hlg]; exact this
   idx i _ hne := absurd (show t.slot i = 0#64 from hz i) hne
-  top_pos := by omega
-  top_le := by have := h0.top_pos; have := h0.top_le; omega
-  rlim_le := by have := h0.rlim_le; omega
+  top_pos := by lia
+  top_le := by have := h0.top_pos; have := h0.top_le; lia
+  rlim_le := by have := h0.rlim_le; lia
   rlen := by rw [hrl, hrlim]; exact h0.rlen
   mwrap := by rw [hmb, hsl]; exact h0.mwrap
   rwrap := by rw [hrb, hrl]; exact h0.rwrap

@@ -23,7 +23,7 @@ theorem fnsLink_wmF {σ : RState} (henv : EnvWF env) (hs : KOKL P env fe σ) (ea
     FnsLink P env (wmPm wmF fe eager k d) :=
   fnsLink_walkF2 (recForm_wmF fe eager k d) (lrAt_lrH fun hs h => link_of_kok hs h) (lrRuns_lrH fun hs h => link_of_kok hs h) hk henv
     (fun hs h => link_of_kok hs h) (fun hs hg hd hf => cvLen_link hs hg hd hf)
-    (fun g i hs => xSeenByH_ok hs g i) (fun g hs => askRawM_ok g hs) (fun hs => enterM_ok hs) (fun hs => leaveM_ok hs) (fun hs hd h => num_link rfl hs hd h) hs.tabP
+    (fun g i hs => askSeenByH_ok hs g i) (fun g hs => askRawM_ok g hs) (fun hs => enterM_ok hs) (fun hs => leaveM_ok hs) (fun hs hd h => num_link rfl hs hd h) hs.tabP
     hs.tabC.recs (fun h h' => numOp_link rfl h h')
 
 /-- **What the link of the knot asks for, for the routines and the walk that the knot has.** -/

@@ -272,7 +272,7 @@ theorem Up.iota {K : Name} {us : List Level} {cv : ConstantVal} {mI rP : Nat} {i
       rw [hf] at hf'; cases hf'
       have := congrArg List.length hz
       simp only [List.length_append, List.length_cons, List.length_nil] at this hl
-      omega
+      lia
   rw [mkAppN_snoc] at hι ⊢
   rw [whnfCore_unfold, body_app]
   show (whnfCore mode eager env d _ c >>= _) = _
@@ -345,6 +345,6 @@ theorem whnf_of_steps {k : Nat} {X W : Expr} (h : LUp mode eager env d k W X) (h
   rw [whnf_unfold]
   show whnfLoop (pureFns mode eager env) env d whnfLoopFuel X = _
   have := (h (whnfLoopFuel - k - 1 + 1) W).mp (hW _)
-  rwa [show whnfLoopFuel - k - 1 + 1 + k = whnfLoopFuel by omega] at this
+  rwa [show whnfLoopFuel - k - 1 + 1 + k = whnfLoopFuel by lia] at this
 
 end ConLecheX86.Link.Head

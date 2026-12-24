@@ -23,15 +23,15 @@ theorem words_region (a : BitVec 64) (ws : List (BitVec 64)) (h : 8 * ws.length 
     rw [pointsToWords64_nil, List.length_nil, Nat.mul_zero, memRegion_zero]
     exact SepProp.entails_refl _
   | cons w ws ih =>
-    have hl : 8 * (w :: ws).length = 8 + 8 * ws.length := by simp only [List.length_cons]; omega
-    have h' : 8 * ws.length ≤ 2 ^ 64 := by rw [hl] at h; omega
-    rw [pointsToWords64_cons, hl, memRegion_split a 8 _ (by omega)]
+    have hl : 8 * (w :: ws).length = 8 + 8 * ws.length := by simp only [List.length_cons]; lia
+    have h' : 8 * ws.length ≤ 2 ^ 64 := by rw [hl] at h; lia
+    rw [pointsToWords64_cons, hl, memRegion_split a 8 _ (by lia)]
     exact sepConj_mono (pointsTo64_memRegion _ _) (ih _ h')
 
 /-- The descriptor's eight words are its 64 bytes. -/
 theorem descW_region (d : BitVec 64) (cw hdr e : List (BitVec 64)) :
     (d ↦₆₄* descW cw hdr e) ⊢ memRegion d 64 := by
-  have h := words_region d (descW cw hdr e) (by rw [show (descW cw hdr e).length = 8 from rfl]; omega)
+  have h := words_region d (descW cw hdr e) (by rw [show (descW cw hdr e).length = 8 from rfl]; lia)
   rwa [show 8 * (descW cw hdr e).length = 64 from rfl] at h
 
 /-- The next constructor's CS entry. -/
@@ -42,14 +42,14 @@ theorem csaddr_succ (hdr e : List (BitVec 64)) (j : Nat) :
   congr 1
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The counter cell after `decq`. -/
 theorem cnt_dec (n j : Nat) (hj : j < n) (_hn : n < 2 ^ 32) :
     BitVec.ofNat 64 (n - j) - 1#64 = BitVec.ofNat 64 (n - (j + 1)) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- `xabsorb h`: a callee's give-up frame absorbed into `anyHeap`, whatever the frame's factor count. -/
 macro "xabsorb " h:term : tactic =>

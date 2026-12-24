@@ -39,7 +39,7 @@ theorem rmC_refine [XHost] {V : ConLecheX86.F2.Prove.F7.KView} {α₁ α₂ β :
   · obtain ⟨h14, h15, hr, hrep, hφ, hφ2, hlim, hlo⟩ := hargs
     refine ⟨h14, h15, hregs _ _ _ hr, hrep, hφ, hφ2, hlim, ?_⟩
     dsimp only at hlo ⊢
-    omega
+    lia
   · obtain ⟨hk, hx, ha⟩ := hacc
     exact ⟨hk, hxacc _ hx, ha⟩
   · intro s
@@ -69,7 +69,7 @@ theorem rmC_refine_at [XHost] {V : ConLecheX86.F2.Prove.F7.KView} {α₁ α₂ �
   · obtain ⟨h14, h15, hr, hrep, hφ, hφ2, hlim, hlo⟩ := hargs
     refine ⟨h14, h15, hregs _ _ _ hr, hrep, hφ, hφ2, hlim, ?_⟩
     dsimp only at hlo ⊢
-    omega
+    lia
   · obtain ⟨hk, hx, ha⟩ := hacc
     exact ⟨hk, hxacc _ hx, ha⟩
   · obtain ⟨_, _, hr, hrep, _⟩ := hargs

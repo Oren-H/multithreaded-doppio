@@ -89,19 +89,19 @@ theorem r_loopK {k : Nat} (hk : XInfixAt CrestCode.code k) (nd : Nat) (hnd : 72 
   xrun hk
   case ht =>
     have hge : s.regs.r12.toBitVec.ult s.regs.rbp.toBitVec = false := by assumption
-    have hiN : g.i = a.a.n := by simp only [BitVec.ult, decide_eq_false_iff_not] at hge; omega
+    have hiN : g.i = a.a.n := by simp only [BitVec.ult, decide_eq_false_iff_not] at hge; lia
     have htk' : g.bw = g.phs.map (BitVec.ofNat 32) := by
       rw [← htk, hiN, ← hbl, List.take_length]
     xcut (.inst g)
     · refine ⟨henv, hfr, htk', ?_, ?_, hlive, hrep, hgeo, hka, hext, hφ, hext_pk⟩
-      · have := congrArg List.length htk'; rw [List.length_map] at this; omega
+      · have := congrArg List.length htk'; rw [List.length_map] at this; lia
       · rw [nestPhs_eq, ← hiN]; exact hmap
     · exact hm
     · show 1 < a.a.n - g.i + 2
-      omega
+      lia
   case hf =>
     have hlt' : s.regs.r12.toBitVec.ult s.regs.rbp.toBitVec = true := by assumption
-    have hiL : g.i < a.a.n := by simp only [BitVec.ult, decide_eq_true_eq] at hlt'; omega
+    have hiL : g.i < a.a.n := by simp only [BitVec.ult, decide_eq_true_eq] at hlt'; lia
     refine F7.wpS_callK T.V (F := ?F) (by xtgt) hlz
       (⟨a.S, a.B, a.fe, g.x, g.σ, g.φ, false, a.lo, a.lim, ()⟩ : F7.KArgs T.V Unit)
       ?hmem ?h14 ?h15 ?hregs ?hrep ?hn ?htop ?hlo ?hneed ?hacc ?hxacc ?harea ?hal ?hdf ?hret ?hend
@@ -115,7 +115,7 @@ theorem r_loopK {k : Nat} (hk : XInfixAt CrestCode.code k) (nd : Nat) (hnd : 72 
     case hn => exact Nat.le_trans hφ fφt
     case htop => exact Nat.le_trans hφ fφt
     case hlo => exact flim
-    case hneed => show a.lo.toNat + ndm + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+    case hneed => show a.lo.toNat + ndm + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
     case hacc => exact hka
     case hxacc => trivial
     case harea => exact farea
@@ -151,7 +151,7 @@ theorem r_loopK {k : Nat} (hk : XInfixAt CrestCode.code k) (nd : Nat) (hnd : 72 
       case hn2 => exact Nat.le_trans hφ1 (Nat.le_trans hφ fφt)
       case htop2 => exact Nat.le_trans hφ1 (Nat.le_trans hφ fφt)
       case hlo2 => exact flim
-      case hneed2 => show a.lo.toNat + ndm + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+      case hneed2 => show a.lo.toNat + ndm + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
       case hacc2 => exact ConLecheX86.F2.Prove.F7.KAcc.of_geom hka hgeo1
       case hxacc2 => trivial
       case harea2 => exact farea
@@ -188,7 +188,7 @@ theorem r_loopK {k : Nat} (hk : XInfixAt CrestCode.code k) (nd : Nat) (hnd : 72 
         case hn3 => exact Nat.le_trans hφ2 (Nat.le_trans hφ1 (Nat.le_trans hφ fφt))
         case htop3 => exact Nat.le_trans hφ2 (Nat.le_trans hφ1 (Nat.le_trans hφ fφt))
         case hlo3 => exact flim
-        case hneed3 => show a.lo.toNat + ndm + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+        case hneed3 => show a.lo.toNat + ndm + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
         case hacc3 => exact ConLecheX86.F2.Prove.F7.KAcc.of_geom (ConLecheX86.F2.Prove.F7.KAcc.of_geom hka hgeo1) hgeo2
         case hxacc3 => trivial
         case harea3 => exact farea
@@ -218,7 +218,7 @@ theorem r_loopK {k : Nat} (hk : XInfixAt CrestCode.code k) (nd : Nat) (hnd : 72 
           ·
             refine ⟨hgeo3.2.2.1.trans (hgeo2.2.2.1.trans (hgeo1.2.2.1.trans henv)),
               ⟨htsp, hrbx, hrsp, hrbp, hn32, hlimB, h14, h15, rfl, hkept, hS, hB, hex, hal⟩, ?_,
-              show g.i + 1 ≤ a.a.n by omega, by rw [List.length_set]; exact hbl, ?_,
+              show g.i + 1 ≤ a.a.n by lia, by rw [List.length_set]; exact hbl, ?_,
               phs_succ T hmap (phs_step T hM1 hM2 hM3), ?_, hrep3,
               ConLecheX86.F2.Prove.F11.InstPis.igeom_trans T hgeo (ConLecheX86.F2.Prove.F11.InstPis.igeom_trans T (ConLecheX86.F2.Prove.F11.IGeom.of_kgeom T hgeo1)
                 (ConLecheX86.F2.Prove.F11.InstPis.igeom_trans T (ConLecheX86.F2.Prove.F11.IGeom.of_kgeom T hgeo2) (ConLecheX86.F2.Prove.F11.IGeom.of_kgeom T hgeo3))),
@@ -228,7 +228,7 @@ theorem r_loopK {k : Nat} (hk : XInfixAt CrestCode.code k) (nd : Nat) (hnd : 72 
             · show (s.regs.r12.toBitVec + 1#64).toNat = g.i + 1
               rw [BitVec.toNat_add, hr12]
               simp only [BitVec.toNat_ofNat]
-              omega
+              lia
             · rw [take_set_succ (by rw [hbl]; exact hiL), htk, List.map_append]
               rfl
             · intro h' hh'
@@ -238,6 +238,6 @@ theorem r_loopK {k : Nat} (hk : XInfixAt CrestCode.code k) (nd : Nat) (hnd : 72 
           · simp only [FrameM]
             xsep hm
           · show a.a.n - (g.i + 1) + 2 < a.a.n - g.i + 2
-            omega
+            lia
 
 end ConLecheX86.F2.Prove.F11.Crest.Canon

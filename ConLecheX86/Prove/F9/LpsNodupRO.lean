@@ -31,8 +31,8 @@ theorem ld_cellR {P F : SepProp} {lb rdi r : BitVec 64} {lw : List (BitVec 64)} 
   rw [hdi, ld_addr, ← ld_val hcells hr]
   have hw : lpsWords as.length = (as.length + 2) / 2 := rfl
   exact MemRd.of_words64RO_word h (by have : (r.toNat + 1) % 2 < 2 := Nat.mod_lt _ (by decide)
-                                      show 4 * ((r.toNat + 1) % 2) + 4 ≤ 8; omega)
-    (by rw [hw] at hlen; omega)
+                                      show 4 * ((r.toNat + 1) % 2) + 4 ≤ 8; lia)
+    (by rw [hw] at hlen; lia)
 
 /-! ## The cut table, read-only -/
 
@@ -69,7 +69,7 @@ theorem lnR_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData}
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((x.lb ↦₆₄ᵣ* x.lw) ∗ R)) :
     lpsNodupRC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres, hun⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [lpsNodupRC, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   refine SepProp.Satisfies.mono ?_ hm
   exact SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.entails_refl _)
@@ -80,26 +80,26 @@ theorem r_outerR {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra :
     (cutsR x R ra t).Region (lpsNodupRC.Outcome 0 x R ra t) .outer := by
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept, hun, hdi, hsi, hcells, hlen, h58, hacc, hrS⟩, hi, ho⟩ := hpre
-  have hn : x.as.length < 2 ^ 60 := by have := len_lt hlen; omega
+  have hn : x.as.length < 2 ^ 60 := by have := len_lt hlen; lia
   xrun hk
   ·
     rename_i hne
-    have hlt := idx_lt hsi (by omega) hi hne
+    have hlt := idx_lt hsi (by lia) hi hne
     have hrd := ld_cellR (mem_front (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) (x.lb ↦₆₄ᵣ* x.lw) R) hdi hcells hlen hlt
     have hra : X86WP.RdOK (s.regs.rdi.toBitVec + s.regs.rcx.toBitVec * 4#64) 4 := ld_acc hacc hdi hlen hlt
-    have hs1 := succ_toNat hlt (by omega)
+    have hs1 := succ_toNat hlt (by lia)
     xrun hk
     xcut .inner
     · refine ⟨⟨hsp, hsaved, hdf, hkept, hun, hdi, hsi, hcells, hlen, h58, hacc, hrS⟩, ?_, ?_, ?_, ho, ?_⟩
-      · rw [hs1]; omega
-      · rw [hs1]; omega
+      · rw [hs1]; lia
+      · rw [hs1]; lia
       · rfl
       · rw [hs1]; exact inner_start _ _
     · exact hm
     · rw [hs1]; exact m_out_in _ _ hlt
   ·
     rename_i heq
-    have hn' := idx_eq hsi (by omega) heq
+    have hn' := idx_eq hsi (by lia) heq
     xend
     rw [hsp] at hm
     refine lnR_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept hun ?_ hm
@@ -113,15 +113,15 @@ theorem r_innerR {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra :
     (cutsR x R ra t).Region (lpsNodupRC.Outcome 0 x R ra t) .inner := by
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept, hun, hdi, hsi, hcells, hlen, h58, hacc, hrS⟩, hij, hj, hax, ho, hin⟩ := hpre
-  have hn : x.as.length < 2 ^ 60 := by have := len_lt hlen; omega
+  have hn : x.as.length < 2 ^ 60 := by have := len_lt hlen; lia
   xrun hk
   ·
     rename_i hne
-    have hlt := idx_lt hsi (by omega) hj hne
+    have hlt := idx_lt hsi (by lia) hj hne
     have hrd := ld_cellR (mem_front (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) (x.lb ↦₆₄ᵣ* x.lw) R) hdi hcells hlen hlt
     have hra : X86WP.RdOK (s.regs.rdi.toBitVec + s.regs.rdx.toBitVec * 4#64) 4 := ld_acc hacc hdi hlen hlt
-    have hs1 := succ_toNat hlt (by omega)
-    have hlti : s.regs.rcx.toBitVec.toNat < x.as.length := by omega
+    have hs1 := succ_toNat hlt (by lia)
+    have hlti : s.regs.rcx.toBitVec.toNat < x.as.length := by lia
     have hvi := as_lt hcells hlti
     have hvj := as_lt hcells hlt
     xrun hk
@@ -133,8 +133,8 @@ theorem r_innerR {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra :
         simp at hne2
       xcut .inner
       · refine ⟨⟨hsp, hsaved, hdf, hkept, hun, hdi, hsi, hcells, hlen, h58, hacc, hrS⟩, ?_, ?_, hax, ho, ?_⟩
-        · rw [hs1]; omega
-        · rw [hs1]; omega
+        · rw [hs1]; lia
+        · rw [hs1]; lia
         · rw [hs1]; exact inner_succ hin hne3
       · exact hm
       · rw [hs1]; exact m_in _ _ _ hlt
@@ -148,13 +148,13 @@ theorem r_innerR {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra :
       simp only [not_nodupH hij hlt heq2.symm, Bool.false_eq_true, ↓reduceIte]
   ·
     rename_i heq
-    have hn' := idx_eq hsi (by omega) heq
-    have hlti : s.regs.rcx.toBitVec.toNat < x.as.length := by omega
-    have hs1 := succ_toNat hlti (by omega)
+    have hn' := idx_eq hsi (by lia) heq
+    have hlti : s.regs.rcx.toBitVec.toNat < x.as.length := by lia
+    have hs1 := succ_toNat hlti (by lia)
     xrun hk
     xcut .outer
     · refine ⟨⟨hsp, hsaved, hdf, hkept, hun, hdi, hsi, hcells, hlen, h58, hacc, hrS⟩, ?_, ?_⟩
-      · rw [hs1]; omega
+      · rw [hs1]; lia
       · rw [hs1]; rw [hn'] at hin; exact outer_succ ho hin
     · exact hm
     · rw [hs1, hn']; exact m_in_out _ _ hlti
@@ -177,7 +177,7 @@ theorem r_entryR {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra :
 theorem lpsNodupRO_meets_code {k : Nat} (hk : XInfixAt code k) :
     lpsNodupRC.Meets 0 (Kraken.Labels.label! "lps_nodup") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cutsR x R ra t).runs_label
     (fun | .entry => r_entryR hk x R ra t | .outer => r_outerR hk x R ra t | .inner => r_innerR hk x R ra t)

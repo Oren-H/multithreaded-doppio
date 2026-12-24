@@ -118,7 +118,7 @@ theorem meets1 {α : Type} {l : Kraken.Label} {sig : ESig α} {m : EX → α →
     (h : ∀ x R ra t, Ent sig x t → (cuts1 l (eC sig m) x R ra t).Region ((eC sig m).Outcome 0 x R ra t) .entry) :
     (eC sig m).Meets 0 (Kraken.Labels.label! l) := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   have hx : Ent sig x t := ⟨hal, hdf, hargs.1, hargs.2.1, hargs.2.2, hacc.1, hacc.2⟩
   exact (cuts1 l (eC sig m) x R ra t).runs_label (fun | .entry => h x R ra t hx) .entry rfl rfl hmem
@@ -133,12 +133,12 @@ theorem addr_add {a r : BitVec 64} {q k n : Nat} (h : r = a + BitVec.ofNat 64 (8
   subst h
   have := a.isLt
   simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- A register after `movl` has the low half of the source. -/
 theorem sw_mod (r : BitVec 64) : (BitVec.setWidth 64 (BitVec.setWidth 32 r)).toNat % 2 ^ 32 = r.toNat % 2 ^ 32 := by
-  simp only [BitVec.toNat_setWidth]; omega
+  simp only [BitVec.toNat_setWidth]; lia
 
 set_option maxHeartbeats 8000000 in
 theorem r_tbl {k : Nat} (hk : XInfixAt codeTbl k)
@@ -149,9 +149,9 @@ theorem r_tbl {k : Nat} (hk : XInfixAt codeTbl k)
   subst hpre
   obtain ⟨hal, hdf, ⟨hdi, hT, hsi, hdx, hcx⟩, hrep, hroom, hacc, harea⟩ := hx
   have hroom16 : x.x.lo.toNat + 16 ≤ s.regs.rsp.toBitVec.toNat := hroom
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 0) (by omega)
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 0) (by lia)
   have hr0 : RdOK s.regs.rsp.toBitVec 8 := by simpa using hsr
-  refine ConLecheX86.F2.Prove.Env.Tests.wpS_wk (body_of_entry (sig := sigTbl) (c := x) (t := s) (by omega)) ?_
+  refine ConLecheX86.F2.Prove.Env.Tests.wpS_wk (body_of_entry (sig := sigTbl) (c := x) (t := s) (by lia)) ?_
   xrun hk
   refine call_findProj hfp (by xtgt) (Entails.refl _) rfl rfl rfl hdf hal hrep hroom16 hacc harea hdi hT hsi ?_
   intro s1 hres h1di h19 h110 h111
@@ -181,7 +181,7 @@ theorem r_tbl {k : Nat} (hk : XInfixAt codeTbl k)
     rw [hfv] at hres
     unfold Body
     xrun hk
-    refine exit_end fun m hm => ret_eC (f' := x.x.f) (by omega) rfl rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+    refine exit_end fun m hm => ret_eC (f' := x.x.f) (by lia) rfl rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
       ⟨rfl, rfl, rfl, rfl⟩ (Nat.le_refl _) ?_ hm
     show resB (tableM x.x.st x.x.V x.a.T x.a.i x.a.c x.a.m) _
     unfold tableM; rw [hfv]; rfl
@@ -194,26 +194,26 @@ theorem r_tbl {k : Nat} (hk : XInfixAt codeTbl k)
     have hne0 : s1.regs.rax.toBitVec ≠ 0#64 := by
       intro h0
       have := congrArg BitVec.toNat (hax1.symm.trans h0)
-      simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at this; omega
+      simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at this; lia
     have e0 : (s1.regs.rax.toBitVec - x.x.e.eb).toNat = 8 * p := by
-      simpa using addr_add (k := 0) hax1 hg.2 (by omega)
-    have e4 : (s1.regs.rax.toBitVec + 4#64 - x.x.e.eb).toNat = 8 * p + 4 := addr_add (k := 4) hax1 hg.2 (by omega)
-    have e8 : (s1.regs.rax.toBitVec + 8#64 - x.x.e.eb).toNat = 8 * p + 8 := addr_add (k := 8) hax1 hg.2 (by omega)
-    have e12 : (s1.regs.rdx.toBitVec + 12#64 - x.x.e.eb).toNat = 8 * o + 12 := addr_add (k := 12) hdx1 hg.2 (by omega)
+      simpa using addr_add (k := 0) hax1 hg.2 (by lia)
+    have e4 : (s1.regs.rax.toBitVec + 4#64 - x.x.e.eb).toNat = 8 * p + 4 := addr_add (k := 4) hax1 hg.2 (by lia)
+    have e8 : (s1.regs.rax.toBitVec + 8#64 - x.x.e.eb).toNat = 8 * p + 8 := addr_add (k := 8) hax1 hg.2 (by lia)
+    have e12 : (s1.regs.rdx.toBitVec + 12#64 - x.x.e.eb).toNat = 8 * o + 12 := addr_add (k := 12) hdx1 hg.2 (by lia)
     have ra0 : RdOK s1.regs.rax.toBitVec 4 := by
-      rw [X86WP.eq_add_of_toNat e0]; exact X86WP.RdOK.of_wr (hwE.sub _ 4 (by omega))
+      rw [X86WP.eq_add_of_toNat e0]; exact X86WP.RdOK.of_wr (hwE.sub _ 4 (by lia))
     have ra4 : RdOK (s1.regs.rax.toBitVec + 4#64) 4 := by
-      rw [X86WP.eq_add_of_toNat e4]; exact X86WP.RdOK.of_wr (hwE.sub _ 4 (by omega))
+      rw [X86WP.eq_add_of_toNat e4]; exact X86WP.RdOK.of_wr (hwE.sub _ 4 (by lia))
     have ra8 : RdOK (s1.regs.rax.toBitVec + 8#64) 4 := by
-      rw [X86WP.eq_add_of_toNat e8]; exact X86WP.RdOK.of_wr (hwE.sub _ 4 (by omega))
+      rw [X86WP.eq_add_of_toNat e8]; exact X86WP.RdOK.of_wr (hwE.sub _ 4 (by lia))
     have ra12 : RdOK (s1.regs.rdx.toBitVec + 12#64) 4 := by
-      rw [X86WP.eq_add_of_toNat e12]; exact X86WP.RdOK.of_wr (hwE.sub _ 4 (by omega))
-    have i0 : (s1.regs.rax.toBitVec - x.x.e.eb).toNat / 8 = p := by omega
-    have i4 : (s1.regs.rax.toBitVec + 4#64 - x.x.e.eb).toNat / 8 = p := by omega
-    have m4 : (s1.regs.rax.toBitVec + 4#64 - x.x.e.eb).toNat % 8 = 4 := by omega
-    have i8 : (s1.regs.rax.toBitVec + 8#64 - x.x.e.eb).toNat / 8 = p + 1 := by omega
-    have i12 : (s1.regs.rdx.toBitVec + 12#64 - x.x.e.eb).toNat / 8 = o + 1 := by omega
-    have m12 : (s1.regs.rdx.toBitVec + 12#64 - x.x.e.eb).toNat % 8 = 4 := by omega
+      rw [X86WP.eq_add_of_toNat e12]; exact X86WP.RdOK.of_wr (hwE.sub _ 4 (by lia))
+    have i0 : (s1.regs.rax.toBitVec - x.x.e.eb).toNat / 8 = p := by lia
+    have i4 : (s1.regs.rax.toBitVec + 4#64 - x.x.e.eb).toNat / 8 = p := by lia
+    have m4 : (s1.regs.rax.toBitVec + 4#64 - x.x.e.eb).toNat % 8 = 4 := by lia
+    have i8 : (s1.regs.rax.toBitVec + 8#64 - x.x.e.eb).toNat / 8 = p + 1 := by lia
+    have i12 : (s1.regs.rdx.toBitVec + 12#64 - x.x.e.eb).toNat / 8 = o + 1 := by lia
+    have m12 : (s1.regs.rdx.toBitVec + 12#64 - x.x.e.eb).toNat % 8 = 4 := by lia
     have hC := cmp_lo (n := en.ctor) (w := x.x.e.ews.getD ((s1.regs.rax.toBitVec - x.x.e.eb).toNat / 8) 0#64) h9 (by rw [i0]; exact hct)
     have hP := lo_zero (n := en.numParams) (w := x.x.e.ews.getD ((s1.regs.rax.toBitVec + 8#64 - x.x.e.eb).toNat / 8) 0#64) (by rw [i8]; exact hnp)
     have hN := cmp_hi (n := en.numFields) (w := x.x.e.ews.getD ((s1.regs.rax.toBitVec + 4#64 - x.x.e.eb).toNat / 8) 0#64) h10
@@ -222,7 +222,7 @@ theorem r_tbl {k : Nat} (hk : XInfixAt codeTbl k)
         (x.x.e.ews.getD (ConLecheX86.Prove.Store.fld (x.x.e.ews.getD (o + 1) 0#64) 32 32) 0#64) 0 32 =
         en.levelParams.length := by simpa [u32At] using hl2
     have hL := lo_zero hL0
-    have hlw : 1 ≤ listWords en.levelParams.length := by unfold listWords; omega
+    have hlw : 1 ≤ listWords en.levelParams.length := by unfold listWords; lia
     have hk4 : (s1.regs.rcx.toBitVec + BitVec.setWidth 64 (BitVec.setWidth 32
         (x.x.e.ews.getD ((s1.regs.rdx.toBitVec + 12#64 - x.x.e.eb).toNat / 8) 0#64 >>>
           (8 * ((s1.regs.rdx.toBitVec + 12#64 - x.x.e.eb).toNat % 8)))) * 8#64 - x.x.e.eb).toNat =
@@ -232,7 +232,7 @@ theorem r_tbl {k : Nat} (hk : XInfixAt codeTbl k)
       have := (x.x.e.ews.getD (o + 1) 0#64).isLt
       simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_setWidth, BitVec.toNat_ofNat,
         BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, ConLecheX86.Prove.Store.fld]
-      omega
+      lia
     unfold Body ECells EnvCells
     refine wpS_rd (ea := s1.regs.rcx.toBitVec + BitVec.setWidth 64 (BitVec.setWidth 32
         (x.x.e.ews.getD ((s1.regs.rdx.toBitVec + 12#64 - x.x.e.eb).toNat / 8) 0#64 >>>
@@ -244,17 +244,17 @@ theorem r_tbl {k : Nat} (hk : XInfixAt codeTbl k)
       rw [← e8'] at hk4 ⊢
       rw [e8'] at hk4
       exact ConLecheX86.Prove.Store.MemRd.of_words64_in_low (w := .W32) (a := x.x.e.eb) (ws := x.x.e.ews)
-        (by xent) hk4 (by omega) (by rw [e8']; omega)
+        (by xent) hk4 (by lia) (by rw [e8']; lia)
     have hacc4 : RdOK (s1.regs.rcx.toBitVec + BitVec.setWidth 64 (BitVec.setWidth 32
         (x.x.e.ews.getD ((s1.regs.rdx.toBitVec + 12#64 - x.x.e.eb).toNat / 8) 0#64 >>>
           (8 * ((s1.regs.rdx.toBitVec + 12#64 - x.x.e.eb).toNat % 8)))) * 8#64) 4 := by
       rw [X86WP.eq_add_of_toNat hk4]
-      exact X86WP.RdOK.of_wr (hwE.sub _ 4 (by omega))
+      exact X86WP.RdOK.of_wr (hwE.sub _ 4 (by lia))
     xnorm_at hrd4
     xrun hk
     all_goals (try exact absurd ‹s1.regs.rax.toBitVec = 0#64› hne0)
     all_goals
-      refine exit_end fun m hm => ret_eC (f' := x.x.f) (by omega) rfl rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+      refine exit_end fun m hm => ret_eC (f' := x.x.f) (by lia) rfl rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
         ⟨rfl, rfl, rfl, rfl⟩ (Nat.le_refl _) ?_ (by unfold Body ECells EnvCells; exact hm)
       show resB (tableM x.x.st x.x.V x.a.T x.a.i x.a.c x.a.m) _
       simp only [m4, beq_eq_false_iff_ne, ne_eq, hC, hP, hN, hL] at *
@@ -292,13 +292,13 @@ theorem r_str {k : Nat} (hk : XInfixAt codeStrTbl k) (ht : tableC.Meets 0 (Krake
   have hlen : x.x.hs.length = 4096 := hrep.len
   have h8256 : RdOK (s.regs.r14.toBitVec + 8256#64) 4 := slot_rd hH 8256 (by decide) (by decide)
   have h8592 : RdOK (s.regs.r14.toBitVec + 8592#64) 4 := slot_rd hH 8592 (by decide) (by decide)
-  refine wpS_wk (body_of_entry (sig := sigTblAt 16 100) (c := x) (t := s) (by omega)) ?_
+  refine wpS_wk (body_of_entry (sig := sigTblAt 16 100) (c := x) (t := s) (by lia)) ?_
   unfold Body ECells HCells
   xrun hk
   refine tail_eC (sig := sigTbl) (sig' := sigTblAt 16 100)
     (m' := fun x _ => tableM x.st x.V (sl x 16) 1 (sl x 100) 2) (t := s) (f := x.x.f) ⟨sl x.x 16, 1, sl x.x 100, 2⟩ x.a ht
     (by unfold Body ECells HCells; exact Entails.refl _) rfl
-    ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ hdf ⟨rfl, rfl, rfl, rfl⟩ hal hrep (Nat.le_refl _) (by omega) hroom hacc harea
+    ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ hdf ⟨rfl, rfl, rfl, rfl⟩ hal hrep (Nat.le_refl _) (by lia) hroom hacc harea
     ⟨sw_slot x.x.hs 16, hT, rfl, slot_mod (x := x.x) 100, rfl⟩ rfl ?_
   exact fun st ho => Or.inl ho
 
@@ -315,13 +315,13 @@ theorem r_byte {k : Nat} (hk : XInfixAt codeByteTbl k) (ht : tableC.Meets 0 (Kra
   have hlen : x.x.hs.length = 4096 := hrep.len
   have h8568 : RdOK (s.regs.r14.toBitVec + 8568#64) 4 := slot_rd hH 8568 (by decide) (by decide)
   have h8572 : RdOK (s.regs.r14.toBitVec + 8572#64) 4 := slot_rd hH 8572 (by decide) (by decide)
-  refine wpS_wk (body_of_entry (sig := sigTblAt 94 95) (c := x) (t := s) (by omega)) ?_
+  refine wpS_wk (body_of_entry (sig := sigTblAt 94 95) (c := x) (t := s) (by lia)) ?_
   unfold Body ECells HCells
   xrun hk
   refine tail_eC (sig := sigTbl) (sig' := sigTblAt 94 95)
     (m' := fun x _ => tableM x.st x.V (sl x 94) 0 (sl x 95) 1) (t := s) (f := x.x.f) ⟨sl x.x 94, 0, sl x.x 95, 1⟩ x.a ht
     (by unfold Body ECells HCells; exact Entails.refl _) rfl
-    ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ hdf ⟨rfl, rfl, rfl, rfl⟩ hal hrep (Nat.le_refl _) (by omega) hroom hacc harea
+    ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ hdf ⟨rfl, rfl, rfl, rfl⟩ hal hrep (Nat.le_refl _) (by lia) hroom hacc harea
     ⟨sw_slot x.x.hs 94, hT, rfl, slot_mod (x := x.x) 95, rfl⟩ rfl ?_
   exact fun st ho => Or.inl ho
 

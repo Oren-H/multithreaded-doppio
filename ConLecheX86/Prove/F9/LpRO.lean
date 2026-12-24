@@ -20,7 +20,7 @@ theorem words32RO_splitB1 (a j : BitVec 64) (vs : List (BitVec 32)) (hj : j.toNa
     pointsToWords32RO a vs =
       (pointsToWords32RO a (vs.take (j.toNat + 1)) ∗ ((a + j * 4#64 + 4#64) ↦₃₂ᵣ vs.getD (j.toNat + 1) 0#32) ∗
         pointsToWords32RO (a + j * 4#64 + 4#64 + 4#64) (vs.drop (j.toNat + 1 + 1))) := by
-  have e : a + BitVec.ofNat 64 (j.toNat + 1) * 4#64 = a + j * 4#64 + 4#64 := by bv_omega
+  have e : a + BitVec.ofNat 64 (j.toNat + 1) * 4#64 = a + j * 4#64 + 4#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have := words32RO_split a vs (j.toNat + 1) hj
   rw [e] at this
   exact this

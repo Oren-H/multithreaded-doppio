@@ -219,7 +219,7 @@ theorem lpsL_word {b : Blk} {L : BitVec 64} {lps : List Handle} (h : b.LpsL L lp
       (b.bw.getD l 0#64).toNat % 2 ^ 32 = lps.length := by
   obtain ⟨l, hL, h1, h2, -⟩ := h
   refine ⟨l, hL, ?_, ?_⟩
-  · unfold ConLecheX86.Prove.F1.Decl.lpsWords at h1; omega
+  · unfold ConLecheX86.Prove.F1.Decl.lpsWords at h1; lia
   · unfold ConLecheX86.Prove.F1.Decl.u32At at h2; simpa using h2
 
 end Cs
@@ -269,12 +269,12 @@ theorem ls_word {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : H
   have h5 := hok.wf2.cap_le
   have h6 := hok.arena.len
   have hw : ent.node.units = 2 * (2 + (us.length + 1) / 2) := by rw [hen]; rfl
-  refine ⟨hf.1, ?_, ?_, ?_⟩ <;> simp only [Handle] at * <;> omega
+  refine ⟨hf.1, ?_, ?_, ?_⟩ <;> simp only [Handle] at * <;> lia
 
 /-- **The CS words, split at entry `i`** (24 bytes each). -/
 theorem csWords_at [XHost] (C : BitVec 64) (cw : List (BitVec 64)) (i : Nat) (h : 3 * i ≤ cw.length) :
     (C ↦₆₄ᵣ* cw) = (C ↦₆₄ᵣ* cw.take (3 * i)) ∗ ((C + BitVec.ofNat 64 (24 * i)) ↦₆₄ᵣ* cw.drop (3 * i)) := by
-  rw [wordsRO_split C cw (3 * i), List.length_take, Nat.min_eq_left h, show 8 * (3 * i) = 24 * i by omega]
+  rw [wordsRO_split C cw (3 * i), List.length_take, Nat.min_eq_left h, show 8 * (3 * i) = 24 * i by lia]
 
 /-- A zero-extended u32. -/
 theorem zx_toNat (v : BitVec 32) : (BitVec.setWidth 64 v).toNat = v.toNat := by
@@ -302,20 +302,20 @@ theorem ext_trans {a b c : ConLecheX86.Model.Store} (h1 : a.Ext b) (h2 : b.Ext c
 /-- `cmpq %r8, %rdx; cmova %r8, %rdx`: the smaller of the two. -/
 theorem min_sel {x y : BitVec 64} : (if x.ult y = true then x else y).toNat = min y.toNat x.toNat := by
   split <;> rename_i h <;> simp only [BitVec.ult, decide_eq_true_eq, Bool.not_eq_true, decide_eq_false_iff_not,
-    Nat.not_lt] at h <;> omega
+    Nat.not_lt] at h <;> lia
 
 /-- The room's spent bytes, joined at a later top. -/
 theorem room_join3 (r0 r1 r2 : BitVec 64) (h01 : r0.toNat ≤ r1.toNat) (h12 : r1.toNat ≤ r2.toNat) :
     memRegion r0 (r2.toNat - r0.toNat) = memRegion r0 (r1.toNat - r0.toNat) ∗ memRegion r1 (r2.toNat - r1.toNat) := by
-  have e : r2.toNat - r0.toNat = (r1.toNat - r0.toNat) + (r2.toNat - r1.toNat) := by omega
+  have e : r2.toNat - r0.toNat = (r1.toNat - r0.toNat) + (r2.toNat - r1.toNat) := by lia
   have e2 : r0 + BitVec.ofNat 64 (r1.toNat - r0.toNat) = r1 := by
     apply BitVec.eq_of_toNat_eq
     have := r1.isLt
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega : r1.toNat - r0.toNat < 2 ^ 64),
-      show r0.toNat + (r1.toNat - r0.toNat) = r1.toNat by omega]
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia : r1.toNat - r0.toNat < 2 ^ 64),
+      show r0.toNat + (r1.toNat - r0.toNat) = r1.toNat by lia]
     exact Nat.mod_eq_of_lt r1.isLt
   have := r2.isLt
-  rw [e, memRegion_split r0 _ _ (by omega), e2]
+  rw [e, memRegion_split r0 _ _ (by lia), e2]
 
 /-- `ret_ent` with the room's spent bytes `M` beside the room. -/
 theorem ret_entM {r lo ra w1 w2 w3 : BitVec 64} {KC KW IR M XO XC R : SepProp} (hx : XO ⊢ XC)

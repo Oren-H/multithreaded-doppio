@@ -26,23 +26,23 @@ theorem stack_in_block (w P x : BitVec 64) (wlen c hi : Nat)
     InBlock w wlen x.toNat := by
   have hw := w.isLt
   have hwP : (w + P).toNat = w.toNat + P.toNat := by
-    rw [BitVec.toNat_add]; omega
+    rw [BitVec.toNat_add]; lia
   have hlo : (w + P + BitVec.ofNat 64 c).toNat = w.toNat + P.toNat + c := by
     rw [BitVec.toNat_add, hwP, BitVec.toNat_ofNat]
-    have hc64 : c < 2 ^ 64 := by omega
-    rw [Nat.mod_eq_of_lt hc64]; omega
+    have hc64 : c < 2 ^ 64 := by lia
+    rw [Nat.mod_eq_of_lt hc64]; lia
   have hhi : (w + P + BitVec.ofNat 64 hi).toNat = w.toNat + P.toNat + hi := by
     rw [BitVec.toNat_add, hwP, BitVec.toNat_ofNat]
-    have hh64 : hi < 2 ^ 64 := by omega
-    rw [Nat.mod_eq_of_lt hh64]; omega
+    have hh64 : hi < 2 ^ 64 := by lia
+    rw [Nat.mod_eq_of_lt hh64]; lia
   have htop : ((w + P + BitVec.ofNat 64 hi) - 8#64).toNat = w.toNat + P.toNat + hi - 8 := by
     rw [BitVec.toNat_sub, hhi]
     have h8 : (8#64 : BitVec 64).toNat = 8 := rfl
-    rw [h8]; omega
+    rw [h8]; lia
   have hx2 := toNat_eq_add_sub x (w + P + BitVec.ofNat 64 c)
   rw [htop, hlo] at hx
   rw [hlo] at hx2
-  exact ⟨P.toNat + c + (x - (w + P + BitVec.ofNat 64 c)).toNat, by omega, by omega⟩
+  exact ⟨P.toNat + c + (x - (w + P + BitVec.ofNat 64 c)).toNat, by lia, by lia⟩
 
 /-- **A word below the stack area**: under the hypotheses of `stack_in_block`, a word at `w + P + off` with
 `off + 8 ≤ c` lies wholly below the area, so every address of the area is at least eight bytes past it (no wrap). -/
@@ -54,30 +54,30 @@ theorem stack_off (w P x : BitVec 64) (wlen c hi off : Nat)
     8 ≤ (x - (w + P + BitVec.ofNat 64 off)).toNat := by
   have hw := w.isLt
   have hwP : (w + P).toNat = w.toNat + P.toNat := by
-    rw [BitVec.toNat_add]; omega
+    rw [BitVec.toNat_add]; lia
   have hlo : (w + P + BitVec.ofNat 64 c).toNat = w.toNat + P.toNat + c := by
     rw [BitVec.toNat_add, hwP, BitVec.toNat_ofNat]
-    have hc64 : c < 2 ^ 64 := by omega
-    rw [Nat.mod_eq_of_lt hc64]; omega
+    have hc64 : c < 2 ^ 64 := by lia
+    rw [Nat.mod_eq_of_lt hc64]; lia
   have hof : (w + P + BitVec.ofNat 64 off).toNat = w.toNat + P.toNat + off := by
     rw [BitVec.toNat_add, hwP, BitVec.toNat_ofNat]
-    have ho64 : off < 2 ^ 64 := by omega
-    rw [Nat.mod_eq_of_lt ho64]; omega
+    have ho64 : off < 2 ^ 64 := by lia
+    rw [Nat.mod_eq_of_lt ho64]; lia
   have hhi : (w + P + BitVec.ofNat 64 hi).toNat = w.toNat + P.toNat + hi := by
     rw [BitVec.toNat_add, hwP, BitVec.toNat_ofNat]
-    have hh64 : hi < 2 ^ 64 := by omega
-    rw [Nat.mod_eq_of_lt hh64]; omega
+    have hh64 : hi < 2 ^ 64 := by lia
+    rw [Nat.mod_eq_of_lt hh64]; lia
   have htop : ((w + P + BitVec.ofNat 64 hi) - 8#64).toNat = w.toNat + P.toNat + hi - 8 := by
     rw [BitVec.toNat_sub, hhi]
     have h8 : (8#64 : BitVec 64).toNat = 8 := rfl
-    rw [h8]; omega
+    rw [h8]; lia
   have hx2 := toNat_eq_add_sub x (w + P + BitVec.ofNat 64 c)
   rw [htop, hlo] at hx
   rw [hlo] at hx2
   have hxv : x.toNat = w.toNat + P.toNat + c + (x - (w + P + BitVec.ofNat 64 c)).toNat := by
-    rw [hx2]; apply Nat.mod_eq_of_lt; omega
+    rw [hx2]; apply Nat.mod_eq_of_lt; lia
   rw [BitVec.toNat_sub, hof, hxv]
-  omega
+  lia
 
 end ConLecheX86.F2.Compose.PinsM.SuppStack
 

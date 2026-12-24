@@ -36,7 +36,7 @@ theorem revGo_count {As : Array Expr} {args : Array Handle} {n k k' : Nat} (hn :
     split at hr
     · rename_i hl
       rw [ite_eq_left hl]
-      exact (henter hc hi hC (by rw [show d + 1 + k = d + k + 1 by omega]; exact h1) (by rw [show d + 1 + k' = d + k' + 1 by omega]; exact h2) hr).1
+      exact (henter hc hi hC (by rw [show d + 1 + k = d + k + 1 by lia]; exact h1) (by rw [show d + 1 + k' = d + k' + 1 by lia]; exact h2) hr).1
     · rename_i hl; rw [ite_eq_right hl]; exact hr
   rw [instRevGoF2] at hrun ⊢
   cases E with
@@ -47,8 +47,8 @@ theorem revGo_count {As : Array Expr} {args : Array Handle} {n k k' : Nat} (hn :
     by_cases hlt : i < d
     · rw [ite_eq_left hlt] at hrun ⊢; exact hrun
     rw [ite_eq_right hlt] at hrun ⊢
-    have h1 : i - d < k := by omega
-    have h2 : i - d < k' := by omega
+    have h1 : i - d < k := by lia
+    have h2 : i - d < k' := by lia
     rw [dite_eq_left h1] at hrun
     rw [dite_eq_left h2]; exact hrun
   | app F A =>
@@ -129,7 +129,7 @@ theorem revGo_count {As : Array Expr} {args : Array Handle} {n k k' : Nat} (hn :
 theorem revGo_count_eq {As : Array Expr} {args : Array Handle} {n k k' : Nat} (hn : n ≤ args.size) (hkk : k ≤ k') (hk' : k' ≤ n) {e d : Nat} {st : Store} {E : Expr}
     (hwf : st.WF) (ha : ArgsDec st args As) (hd : st.decodeE e = some E) (hb : E.looseBVarsBounded (d + k) = true) :
     instRevGoF2 memoNever args n k e d { st := st } = instRevGoF2 memoNever args n k' e d { st := st } := by
-  have hb' : E.looseBVarsBounded (d + k') = true := bounded_iff.mpr (Nat.le_trans (bounded_iff.mp hb) (by omega))
+  have hb' : E.looseBVarsBounded (d + k') = true := bounded_iff.mpr (Nat.le_trans (bounded_iff.mp hb) (by lia))
   have hk : k ≤ n := Nat.le_trans hkk hk'
   cases h : instRevGoF2 memoNever args n k e d { st := st } with
   | some q => exact (revGo_count hn hk e d _ E q.1 q.2 ⟨hwf, ha, MemoOK.empty _ _⟩ hd hb hb' hk' h).symm

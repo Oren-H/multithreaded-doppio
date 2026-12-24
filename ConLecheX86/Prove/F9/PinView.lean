@@ -214,7 +214,7 @@ theorem PinsOK.reserved {st : Store} {hs : List (BitVec 32)} (h : PinsOK st hs) 
   have hi : i < 16 := by
     have := (List.getElem?_eq_some_iff.mp hx).1
     have hl : reservedBasisNames.length = 16 := rfl
-    omega
+    lia
   exact h.name (by rw [gN_reserved hi, hx])
 
 theorem blocksG_nil (H : Nat → Option BV) (r : Nat) : blocksG H r [] = some [] := rfl
@@ -252,7 +252,7 @@ theorem recsG_get {H : Nat → Option BV} {r n : Nat} {cs : List ConstantInfo} (
   have hjn : j < n := by
     have hl := mapM_some_length h
     have := (List.getElem?_eq_some_iff.mp hj).1
-    simp only [List.length_range] at hl; omega
+    simp only [List.length_range] at hl; lia
   obtain ⟨b, hb, hr⟩ := mapM_getElem? h (List.getElem?_range hjn)
   rw [hj] at hr; cases hr; exact hb
 

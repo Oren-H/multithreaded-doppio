@@ -36,7 +36,7 @@ theorem lsid_lt {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : N
   have h2 := hok.wf.top_le
   have h3 := hok.wf.cap_le
   have h4 := hok.arena.len
-  omega
+  lia
 
 omit [XHost] in
 /-- A level-list handle that decodes has a list view. -/
@@ -73,7 +73,7 @@ theorem lvlEqListK_of_equivListK
     refine ⟨hr14, hr15, ⟨hdi, hsi, lsid_lt hrep.1 hdu, lsid_lt hrep.1 hdv, hdu, hdv⟩,
       hrep, hφ', hφ', hlim, ?_⟩
     show y.lo.toNat + 96 ≤ t.noMem.regs.rsp.toBitVec.toNat
-    omega
+    lia
   · exact hacc
   ·
     intro s
@@ -100,7 +100,7 @@ theorem lvlEqListK_of_equivListK
       show (BitVec.setWidth 32 s.regs.rax.toBitVec).toNat = _
       rw [BitVec.toNat_setWidth, hres, ← ocode_eq_ob3]
       have : ConLecheX86.Prove.Lvl.LvlC.ocode v < 2 ^ 32 := by
-        unfold ConLecheX86.Prove.Lvl.LvlC.ocode; split <;> omega
-      omega
+        unfold ConLecheX86.Prove.Lvl.LvlC.ocode; split <;> lia
+      lia
 
 end ConLecheX86.F2.Compose.Bridge

@@ -244,7 +244,7 @@ theorem bvarBound_le_of_notIn {st : Store} (hwf : st.WF2) {w : Nat} (hw : 2 ^ 16
     rw [ConLecheX86.Link.pg_inP_bvar] at hn
     simp only [ConLeche.Expr.bvarBound]
     simp only [Bool.and_eq_false_iff, decide_eq_false_iff_not] at hn
-    omega
+    lia
   | fvar idx T _ => intro h d _ _; simp [ConLeche.Expr.bvarBound]
   | sort u => intro h d _ _; simp [ConLeche.Expr.bvarBound]
   | const n us => intro h d _ _; simp [ConLeche.Expr.bvarBound]
@@ -264,7 +264,7 @@ theorem bvarBound_le_of_notIn {st : Store} (hwf : st.WF2) {w : Nat} (hw : 2 ^ 16
     have h1 := ihT ht hn.1
     have h2 := ihB hb hn.2
     simp only [ConLeche.Expr.bvarBound, Nat.max_le]
-    exact ⟨h1, by omega⟩
+    exact ⟨h1, by lia⟩
   | forallE T B ihT ihB =>
     intro h d hd hn
     obtain ⟨t, b, -, -, -, ht, hb⟩ := ConLecheX86.Link.decodeE_forallE_inv hd
@@ -272,7 +272,7 @@ theorem bvarBound_le_of_notIn {st : Store} (hwf : st.WF2) {w : Nat} (hw : 2 ^ 16
     have h1 := ihT ht hn.1
     have h2 := ihB hb hn.2
     simp only [ConLeche.Expr.bvarBound, Nat.max_le]
-    exact ⟨h1, by omega⟩
+    exact ⟨h1, by lia⟩
   | letE T V B ihT ihV ihB =>
     intro h d hd hn
     obtain ⟨t, v, b, -, -, -, -, ht, hv, hb⟩ := ConLecheX86.Link.decodeE_letE_inv hd
@@ -281,7 +281,7 @@ theorem bvarBound_le_of_notIn {st : Store} (hwf : st.WF2) {w : Nat} (hw : 2 ^ 16
     have h2 := ihV hv hn.1.2
     have h3 := ihB hb hn.2
     simp only [ConLeche.Expr.bvarBound, Nat.max_le]
-    exact ⟨⟨h1, h2⟩, by omega⟩
+    exact ⟨⟨h1, h2⟩, by lia⟩
   | proj n i S ih =>
     intro h d hd hn
     obtain ⟨-, e, -, -, -, -, he⟩ := ConLecheX86.Link.decodeE_proj_inv hd

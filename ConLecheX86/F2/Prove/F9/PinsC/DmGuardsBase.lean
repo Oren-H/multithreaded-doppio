@@ -66,7 +66,7 @@ theorem qc_ret {α : Type} {T : Tables2} {sig : QSig T α} {m : QX T → α → 
       memRegion c.x.lo ((t.regs.rsp.toBitVec - 32#64).toNat - c.x.lo.toNat) ∗ ((QCells y ∗ sig.xcells c.a) ∗ R)) :
     (qC sig m).Outcome 0 c R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, ⟨b, hb, hrax⟩⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [qC, MachineData.noMem]
   refine Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left
     (fun m' hm' => ⟨y, pure_intro ⟨hstep, hrep⟩ m' hm'⟩)))) ?_
@@ -87,11 +87,11 @@ theorem qc_ret24 {α : Type} {T : Tables2} {sig : QSig T α} {m : QX T → α �
       memRegion (r - 8#64) 8 ∗ memRegion c.x.lo ((r - 8#64).toNat - c.x.lo.toNat) ∗
       ((QCells y ∗ sig.xcells c.a) ∗ R)) :
     (qC sig m).Outcome 0 c R ra t ⟨st, ra⟩ := by
-  have e1 : t.regs.rsp.toBitVec - 8#64 = r + 16#64 := by rw [← hr]; bv_omega
-  have e2 : t.regs.rsp.toBitVec - 16#64 = r + 8#64 := by rw [← hr]; bv_omega
-  have e3 : t.regs.rsp.toBitVec - 24#64 = r := by rw [← hr]; bv_omega
-  have e4 : t.regs.rsp.toBitVec - 32#64 = r - 8#64 := by rw [← hr]; bv_omega
-  refine qc_ret (v1 := v1) (v2 := v2) (v3 := v3) hroom (by rw [hrsp, ← hr]; bv_omega) hdf hsaved hkept hstep hrep hb
+  have e1 : t.regs.rsp.toBitVec - 8#64 = r + 16#64 := by rw [← hr]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : t.regs.rsp.toBitVec - 16#64 = r + 8#64 := by rw [← hr]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : t.regs.rsp.toBitVec - 24#64 = r := by rw [← hr]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : t.regs.rsp.toBitVec - 32#64 = r - 8#64 := by rw [← hr]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  refine qc_ret (v1 := v1) (v2 := v2) (v3 := v3) hroom (by rw [hrsp, ← hr]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) hdf hsaved hkept hstep hrep hb
     hrax ?_
   rw [e1, e2, e3, e4, ← hr]; exact hm
 

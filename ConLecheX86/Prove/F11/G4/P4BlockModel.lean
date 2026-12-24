@@ -93,7 +93,7 @@ theorem slotsOK_motive {k : Nat} {key : ClassKey} {rest : List ClassSlot} (h : S
   rw [e]
   rcases List.mem_cons.1 hm with h1 | h1
   · cases h1
-  · have := h c C ihs h1 q hq; omega
+  · have := h c C ihs h1 q hq; lia
 
 theorem slotsOK_minor {k : Nat} {c0 : Nat} {C0 : Handle} {ihs0 : List (Nat × Nat)} {rest : List ClassSlot}
     (h0 : ∀ q ∈ ihs0, q.2 < k) (h : SlotsOK k rest) : SlotsOK k (.minor c0 C0 ihs0 :: rest) := by
@@ -102,7 +102,7 @@ theorem slotsOK_minor {k : Nat} {c0 : Nat} {C0 : Handle} {ihs0 : List (Nat × Na
     simp [ClassRead.classes]
   rw [e]
   rcases List.mem_cons.1 hm with h1 | h1
-  · cases h1; have := h0 q hq; omega
+  · cases h1; have := h0 q hq; lia
   · exact h c C ihs h1 q hq
 
 /-! ## `classRead` -/

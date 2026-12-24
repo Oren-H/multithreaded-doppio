@@ -9,7 +9,7 @@ namespace ConLecheX86.Prove.F10.HoistC16
 theorem homeOf_lt (lg n : Nat) (hlg : lg ≤ 64) : homeOf lg n < 2 ^ lg := by
   unfold homeOf
   rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos _), ← Nat.pow_add]
-  have e : lg + (64 - lg) = 64 := by omega
+  have e : lg + (64 - lg) = 64 := by lia
   rw [e]
   exact BitVec.isLt _
 
@@ -44,21 +44,21 @@ theorem stepW_coprime (lg n : Nat) : Nat.Coprime (2 ^ lg) (stepW n).toNat := by
 theorem probeAt_next (lg n d : Nat) (hlg : lg ≤ 64) :
     (stepW n + BitVec.ofNat 64 (probeAt lg n d)) &&& BitVec.ofNat 64 (2 ^ lg - 1) =
       BitVec.ofNat 64 (probeAt lg n (d + 1)) := by
-  have h64 : 2 ^ lg ≤ 2 ^ 64 := Nat.pow_le_pow_right (by omega) hlg
+  have h64 : 2 ^ lg ≤ 2 ^ 64 := Nat.pow_le_pow_right (by lia) hlg
   have hpos := Nat.two_pow_pos lg
   have hP := probeAt_lt lg n d
   have hP1 := probeAt_lt lg n (d + 1)
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.add_comm, BitVec.toNat_and, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat,
-    Nat.mod_eq_of_lt (a := probeAt lg n d) (by omega), Nat.mod_eq_of_lt (a := 2 ^ lg - 1) (by omega),
-    Nat.mod_eq_of_lt (a := probeAt lg n (d + 1)) (by omega), Nat.and_two_pow_sub_one_eq_mod, probeAt_succ,
+    Nat.mod_eq_of_lt (a := probeAt lg n d) (by lia), Nat.mod_eq_of_lt (a := 2 ^ lg - 1) (by lia),
+    Nat.mod_eq_of_lt (a := probeAt lg n (d + 1)) (by lia), Nat.and_two_pow_sub_one_eq_mod, probeAt_succ,
     Nat.mod_mod_of_dvd _ (Nat.pow_dvd_pow 2 hlg)]
 
 /-- The key half of an IX slot, for any position. -/
 theorem lo32_ixEnc_mod (n p : Nat) : lo32 (ixEnc n p) = n % 2 ^ 32 := by
   unfold lo32 ixEnc
   rw [BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem lo32_ixEnc {n p : Nat} (hn : n < 2 ^ 32) (hp : p + 1 < 2 ^ 32) : lo32 (ixEnc n p) = n := by
   rw [lo32_ixEnc_mod]
@@ -67,7 +67,7 @@ theorem lo32_ixEnc {n p : Nat} (hn : n < 2 ^ 32) (hp : p + 1 < 2 ^ 32) : lo32 (i
 theorem hi32_ixEnc {n p : Nat} (hn : n < 2 ^ 32) (hp : p + 1 < 2 ^ 32) : hi32 (ixEnc n p) = p + 1 := by
   unfold hi32 ixEnc
   rw [BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem ixEnc_ne_zero {n p : Nat} (hn : n < 2 ^ 32) (hp : p + 1 < 2 ^ 32) : ixEnc n p ≠ 0 := by
   intro h
@@ -76,7 +76,7 @@ theorem ixEnc_ne_zero {n p : Nat} (hn : n < 2 ^ 32) (hp : p + 1 < 2 ^ 32) : ixEn
   rw [BitVec.toNat_ofNat] at h2
   have h3 : (0 : BitVec 64).toNat = 0 := rfl
   rw [h3] at h2
-  omega
+  lia
 
 /-! ## Helpers: list slots, probe arithmetic, counting -/
 
@@ -104,11 +104,11 @@ private theorem probeAt_inj_le {lg n e₁ e₂ : Nat} (h12 : e₁ ≤ e₂) (h2 
   unfold probeAt at h
   have h3 := Nat.sub_mod_eq_zero_of_mod_eq h.symm
   have h4 : homeOf lg n + e₂ * (stepW n).toNat - (homeOf lg n + e₁ * (stepW n).toNat) = (e₂ - e₁) * (stepW n).toNat := by
-    rw [Nat.sub_mul]; omega
+    rw [Nat.sub_mul]; lia
   rw [h4] at h3
   have h5 := (stepW_coprime lg n).dvd_of_dvd_mul_right (Nat.dvd_of_mod_eq_zero h3)
-  have h6 := Nat.eq_zero_of_dvd_of_lt h5 (by omega)
-  omega
+  have h6 := Nat.eq_zero_of_dvd_of_lt h5 (by lia)
+  lia
 
 /-- The first `2^lg` probes are pairwise distinct. -/
 theorem probeAt_inj {lg n e₁ e₂ : Nat} (h1 : e₁ < 2 ^ lg) (h2 : e₂ < 2 ^ lg)
@@ -140,17 +140,17 @@ private theorem countP_ge_of_inj {q : BitVec 64 → Bool} (hq0 : q 0 = false) (g
         have hne : g d ≠ g e := by
           intro hc
           have := hinj d e (Nat.lt_succ_self d) (Nat.lt_succ_of_lt he) hc
-          omega
+          lia
         refine ⟨by rw [List.length_set]; exact hlt', ?_⟩
         rw [getD_set_ne' hne]
         exact hq')
-    omega
+    lia
 
 private theorem probe_le_countP {q : BitVec 64 → Bool} (hq0 : q 0 = false) {lg n d : Nat}
     {l : List (BitVec 64)} (hlen : l.length = 2 ^ lg) (hd : d ≤ 2 ^ lg)
     (hb : ∀ e, e < d → q (l.getD (probeAt lg n e) 0) = true) : d ≤ l.countP q :=
   countP_ge_of_inj hq0 (probeAt lg n) d l
-    (fun _ _ h1 h2 h => probeAt_inj (by omega) (by omega) h)
+    (fun _ _ h1 h2 h => probeAt_inj (by lia) (by lia) h)
     (fun e he => ⟨by rw [hlen]; exact probeAt_lt lg n e, hb e he⟩)
 
 /-- A probe sequence that meets a slot failing `q` after slots satisfying it stops within `2^lg` steps. -/
@@ -177,7 +177,7 @@ theorem ix_found {lg : Nat} {ixs : List (BitVec 64)} {f : Handle → Option Nat}
     1 ≤ hi32 (ixs.getD i 0) ∧ f (lo32 (ixs.getD i 0)) = some (hi32 (ixs.getD i 0) - 1) := by
   obtain ⟨n, p, hn, hp, heq, hf⟩ := h.sound i hi hne
   rw [heq, lo32_ixEnc hn hp, hi32_ixEnc hn hp]
-  exact ⟨by omega, by rw [hf, Nat.add_sub_cancel]⟩
+  exact ⟨by lia, by rw [hf, Nat.add_sub_cancel]⟩
 
 /-- No entry of the map encodes as the empty slot `0` (the side condition of `ix_absent` and `ix_insert`). -/
 def IXNoZero (f : Handle → Option Nat) : Prop := ∀ m q, f m = some q → ixEnc m q ≠ 0
@@ -247,8 +247,8 @@ theorem ix_insert {lg : Nat} {ixs : List (BitVec 64)} {f : Handle → Option Nat
       intro e he
       have hne : probeAt lg m d ≠ probeAt lg m e := by
         intro hc
-        have := probeAt_inj hd (by omega) hc
-        omega
+        have := probeAt_inj hd (by lia) hc
+        lia
       rw [getD_set_ne' hne]
       exact hb e he
     · rw [ite_eq_right hm] at hmq
@@ -304,12 +304,12 @@ theorem IXOK.congr {lg : Nat} {ixs : List (BitVec 64)} {f g : Handle → Option 
 theorem lo32_vEnc {gen e : Nat} (he : e < 2 ^ 32) (hg : gen < 2 ^ 32) : lo32 (vEnc gen e) = e := by
   unfold lo32 vEnc
   rw [BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem hi32_vEnc {gen e : Nat} (he : e < 2 ^ 32) (hg : gen < 2 ^ 32) : hi32 (vEnc gen e) = gen := by
   unfold hi32 vEnc
   rw [BitVec.toNat_ofNat]
-  omega
+  lia
 
 private theorem hi32_zero : hi32 0 = 0 := rfl
 
@@ -372,8 +372,8 @@ theorem vis_insert {vlg : Nat} {vs : List (BitVec 64)} {gen : Nat} {seen : Std.H
       intro d' hd'
       have hne : probeAt vlg x d ≠ probeAt vlg x d' := by
         intro hc
-        have := probeAt_inj hd (by omega) hc
-        omega
+        have := probeAt_inj hd (by lia) hc
+        lia
       rw [getD_set_ne' hne]
       exact hb d' hd'
     · have hx' : seen.contains x = true := by
@@ -406,7 +406,7 @@ theorem vis_probe_le {vlg : Nat} {vs : List (BitVec 64)} {gen : Nat} {seen : Std
   have hq0 : (fun w => hi32 w == gen) 0 = false := by
     simp only [hi32_zero]
     have := h.gen_pos
-    simp; omega
+    simp; lia
   exact probe_le_countP hq0 h.pre.len hd (fun d' hd' => by simpa using hb d' hd')
 
 theorem vis_newgen {vlg : Nat} {vs : List (BitVec 64)} {gen : Nat} (h : VISPre vlg vs gen) (hg : gen + 1 < 2 ^ 32) :
@@ -414,7 +414,7 @@ theorem vis_newgen {vlg : Nat} {vs : List (BitVec 64)} {gen : Nat} (h : VISPre v
   refine ⟨⟨h.len, fun i hi => Nat.le_succ_of_le (h.tags i hi)⟩, Nat.le_add_left 1 gen, hg, ?_, ?_, ?_⟩
   · intro i hi ht
     have := h.tags i hi
-    omega
+    lia
   · intro x hx
     rw [Std.HashSet.contains_empty] at hx
     cases hx
@@ -425,7 +425,7 @@ theorem vis_newgen {vlg : Nat} {vs : List (BitVec 64)} {gen : Nat} (h : VISPre v
     have ht := h.tags i (by rw [← h.len]; exact hi)
     rw [getD_eq_getElem' hi, hia] at ht
     simp
-    omega
+    lia
 
 theorem VISOK.toPre {vlg : Nat} {vs : List (BitVec 64)} {gen : Nat} {seen : Std.HashSet Handle} {vcnt : Nat}
     (h : VISOK vlg vs gen seen vcnt) : VISPre vlg vs gen := h.pre

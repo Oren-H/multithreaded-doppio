@@ -89,8 +89,8 @@ theorem buf_split (base : BitVec 64) (cs : List (BitVec 32)) {i j : Nat} (hij : 
       ((base + BitVec.ofNat 64 (4 * i) + BitVec.ofNat 64 (4 * (j - i))) ↦w* (cs.drop i).drop (j - i)))) := by
   conv => lhs; rw [← List.take_append_drop i cs, ← List.take_append_drop (j - i) (cs.drop i)]
   rw [ConLecheX86.Prove.Store.pointsToWords32_append, ConLecheX86.Prove.Store.pointsToWords32_append,
-    List.length_take, List.length_take, List.length_drop, Nat.min_eq_left (by omega : i ≤ cs.length),
-    Nat.min_eq_left (by omega : j - i ≤ cs.length - i)]
+    List.length_take, List.length_take, List.length_drop, Nat.min_eq_left (by lia : i ≤ cs.length),
+    Nat.min_eq_left (by lia : j - i ≤ cs.length - i)]
 
 /-! ## Step 1: the lend -/
 
@@ -150,24 +150,24 @@ theorem mkAppRange_of_W (args : Array Handle) : ∀ (n : Nat) {i j : Nat} {f h :
     rw [hn, List.take_zero] at hw
     simp only [mkAppNWF2, Option.some.injEq, Prod.mk.injEq] at hw
     obtain ⟨rfl, rfl⟩ := hw
-    rw [Red.mkAppRangeF2, dif_neg (by omega)]
+    rw [Red.mkAppRangeF2, dif_neg (by lia)]
     rfl
   | succ n ih =>
     intro i j f h σ st' hn hj hw
-    have hi : i < args.size := by omega
+    have hi : i < args.size := by lia
     have hl : (args.toList.drop i).take (j - i) = args[i] :: (args.toList.drop (i + 1)).take (j - (i + 1)) := by
       rw [List.drop_eq_getElem_cons (by simpa using hi), hn, List.take_succ_cons, Array.getElem_toList,
-        show j - (i + 1) = n by omega]
+        show j - (i + 1) = n by lia]
     rw [hl] at hw
     simp only [mkAppNWF2] at hw
     split at hw
     · cases hw
     · rename_i fa st1 hmk
-      rw [Red.mkAppRangeF2, dif_pos ⟨by omega, hi⟩]
+      rw [Red.mkAppRangeF2, dif_pos ⟨by lia, hi⟩]
       refine ConLecheX86.Link.RM.bindA_ok.2 ⟨fa, { σ with store := st1 }, ?_, ?_⟩
       · show Red.runW (fun st => st.internEC2 (.app f args[i])) σ = _
         exact ConLecheX86.Link.Red.runW_ok.2 ⟨st1, hmk, rfl⟩
-      · exact ih (σ := { σ with store := st1 }) (by omega) hj hw
+      · exact ih (σ := { σ with store := st1 }) (by lia) hj hw
 
 /-! ## Steps 2 and 3: the knot form -/
 
@@ -259,14 +259,14 @@ theorem mkAppNKV_of_meets {V : ConLecheX86.F2.Prove.F7.KView} {nm dg : Nat} (hro
     rw [pre_eq V nm dg y t.noMem h14 h15 hsi hdx hij hj]
     exact entails_refl _
   ·
-    refine ⟨⟨hrep.1, hrep.2.1, ?_, ?_, ?_⟩, by simp only at hneed ⊢; omega⟩
+    refine ⟨⟨hrep.1, hrep.2.1, ?_, ?_, ?_⟩, by simp only at hneed ⊢; lia⟩
     · show (y.σ.store.decodeE t.regs.rdi.toBitVec.toNat).isSome
       rw [hdi]; exact decode_of_live hrep.1.wf hlf
     · intro c hc
       exact decode_of_live hrep.1.wf (hlc c (mem_mid hc))
     · show (mid y.a).length = t.regs.rcx.toBitVec.toNat - t.regs.rdx.toBitVec.toNat
       simp only [mid, List.length_take, List.length_drop]
-      rw [hcx, hdx]; omega
+      rw [hcx, hdx]; lia
   ·
     refine ⟨⟨?_, ?_, ?_⟩, harea⟩
     · show StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec y.x.img
@@ -276,9 +276,9 @@ theorem mkAppNKV_of_meets {V : ConLecheX86.F2.Prove.F7.KView} {nm dg : Nat} (hro
     · show RdOK (t.regs.rsi.toBitVec + t.regs.rdx.toBitVec * 4#64) (4 * (mid y.a).length)
       rw [cellAt_eq hsi hdx]
       have hl : (mid y.a).length = y.a.j - y.a.i := by
-        simp only [mid, List.length_take, List.length_drop]; omega
+        simp only [mid, List.length_take, List.length_drop]; lia
       rw [hl]
-      exact RdOK.sub hxa (4 * y.a.i) (4 * (y.a.j - y.a.i)) (by omega)
+      exact RdOK.sub hxa (4 * y.a.i) (4 * (y.a.j - y.a.i)) (by lia)
   ·
     intro s
     simp only [withArea, lendC, ownC, qC', argsOf]
@@ -289,7 +289,7 @@ theorem mkAppNKV_of_meets {V : ConLecheX86.F2.Prove.F7.KView} {nm dg : Nat} (hro
     subst hvi
     have hrun : Red.mkAppRangeF2 y.a.f y.a.args y.a.i y.a.j y.σ =
         .ok (s.regs.rax.toBitVec.toNat, { y.σ with store := st' }) := by
-      refine mkAppRange_of_W y.a.args _ rfl (by simp [MA.args]; omega) ?_
+      refine mkAppRange_of_W y.a.args _ rfl (by simp [MA.args]; lia) ?_
       simp only [MA.args, List.toList_toArray, ← List.map_drop, ← List.map_take]
       rw [← hdi]; exact hW
     have hkrep : ConLecheX86.F2.Prove.F7.KRep V y.fe (imgOf V y.x img') { y.σ with store := st' } :=

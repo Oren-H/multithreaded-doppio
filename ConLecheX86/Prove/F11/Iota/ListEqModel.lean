@@ -19,21 +19,21 @@ theorem drop_end {as bs : List Handle} {i : Nat} (hi : i = min as.length bs.leng
     | nil =>
       rw [h1] at l1; rw [h2] at l2
       simp only [List.length_nil] at l1 l2
-      exact Or.inl ⟨rfl, rfl, by omega⟩
+      exact Or.inl ⟨rfl, rfl, by lia⟩
     | cons b bs' =>
       rw [h1] at l1; rw [h2] at l2
       simp only [List.length_nil, List.length_cons] at l1 l2
-      exact Or.inr (Or.inl ⟨b, bs', rfl, rfl, by omega⟩)
+      exact Or.inr (Or.inl ⟨b, bs', rfl, rfl, by lia⟩)
   | cons a as' =>
     cases h2 : bs.drop i with
     | nil =>
       rw [h1] at l1; rw [h2] at l2
       simp only [List.length_nil, List.length_cons] at l1 l2
-      exact Or.inr (Or.inr ⟨a, as', rfl, rfl, by omega⟩)
+      exact Or.inr (Or.inr ⟨a, as', rfl, rfl, by lia⟩)
     | cons b bs' =>
       rw [h1] at l1; rw [h2] at l2
       simp only [List.length_cons] at l1 l2
-      omega
+      lia
 
 theorem lvl_end {I : IndCtx RState} {as bs : List Handle} {i : Nat} (hi : i = min as.length bs.length)
     (σ : RState) :

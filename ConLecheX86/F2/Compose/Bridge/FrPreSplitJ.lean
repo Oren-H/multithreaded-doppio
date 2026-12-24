@@ -18,7 +18,7 @@ open ConLecheX86.Prove.F0.LayoutM (lgAppM lgLamM lgPiM lgGenM)
 open ConLecheX86.F2.Prove.F0.LayoutM (lgT2M lgT1M)
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap full small C_T1M_MAXLOG T1B_BYTES)
 open ConLecheX86.Prove.F9.ClCheck (zbytes)
-open ConLecheX86.Compose.Bridge.FrPreSplit (bootA fitB zeroAreas_perm')
+open ConLecheX86.Compose.Bridge.FrPreSplit (bootA zeroAreas_perm')
 open ConLecheX86.Compose.Bridge.FrPreSplitM (loA loAS loAt)
 open ConLecheX86.F2.Compose.Bridge.FrPreSplitM (fitL)
 open ConLecheX86.Check (CallArgs)
@@ -43,7 +43,7 @@ def hiAJ (M : LMap) (inl : Nat) : List (Nat × Nat) :=
    (M.t2m, 8 * 2 ^ lgT2M M inl), (M.t1m, 8 * 2 ^ lgT1M M inl), (M.arena - T1B_BYTES, T1B_BYTES),
    (M.arena, 2 ^ EL_UNIT_SHIFT * M.arenaLimit), (M.tapp, 4 * 2 ^ lgAppM M.toLMap inl),
    (M.tlam, 4 * 2 ^ lgLamM M.toLMap inl), (M.tpi, 4 * 2 ^ lgPiM M.toLMap inl), (M.tgen, 8 * 2 ^ lgGenM M.toLMap inl),
-   (M.hoistix, M.cHoistix), (M.env, M.cEnv), (M.pair2, ConLecheX86.Hand.Prove.F0.Pair2Layout.C_PAIR2_BYTES)]
+   (M.hoistix, M.cHoistix), (M.env, M.cEnv), (M.pair2, ConLecheX86.Hand.Prove.F0.Pair2Layout.C_PAIR2_BYTES), (M.x2, ConLecheX86.Hand.Prove.F0.X2Layout.C_X2_BYTES)]
 
 /-- The full map's address order: `hiAJ` with the list of far numbers behind T_APP's table and the explicit stack behind T_LAM's. -/
 def hiAFJ (M : LMap) (inl : Nat) : List (Nat × Nat) :=
@@ -57,7 +57,7 @@ def hiAFJ (M : LMap) (inl : Nat) : List (Nat × Nat) :=
    (M.ord, M.cOrd), (M.ib, M.cIb), (M.nmap, 4 * M.cIdmap), (M.lmap, 4 * M.cIdmap), (M.emap, 4 * M.cIdmap),
    (M.xrec, 2 ^ XR_SHIFT * M.cXrec), (M.xmap, 8 * 2 ^ M.xmapMaxLog),
    (M.t2m, 8 * 2 ^ lgT2M M inl), (M.t1m, 8 * 2 ^ lgT1M M inl), (M.arena - T1B_BYTES, T1B_BYTES),
-   (M.arena, 2 ^ EL_UNIT_SHIFT * M.arenaLimit), (M.tapp, 4 * 2 ^ lgAppM M.toLMap inl), (M.far, 16 * 2 ^ M.farMaxLog), (M.pair2, ConLecheX86.Hand.Prove.F0.Pair2Layout.C_PAIR2_BYTES),
+   (M.arena, 2 ^ EL_UNIT_SHIFT * M.arenaLimit), (M.tapp, 4 * 2 ^ lgAppM M.toLMap inl), (M.far, 16 * 2 ^ M.farMaxLog), (M.pair2, ConLecheX86.Hand.Prove.F0.Pair2Layout.C_PAIR2_BYTES), (M.x2, ConLecheX86.Hand.Prove.F0.X2Layout.C_X2_BYTES),
    (M.tlam, 4 * 2 ^ lgLamM M.toLMap inl), (M.xstk, M.cXstk), (M.tpi, 4 * 2 ^ lgPiM M.toLMap inl), (M.tgen, 8 * 2 ^ lgGenM M.toLMap inl),
    (M.hoistix, M.cHoistix), (M.env, M.cEnv)]
 
@@ -66,7 +66,7 @@ def hiASJ (M : LMap) (inl : Nat) : List (Nat × Nat) :=
    (M.xmap, 8 * 2 ^ M.xmapMaxLog),
    (M.lmemo, 32 * 2 ^ C_LOCAL_MAXLOG),
    (M.tlam, 4 * 2 ^ lgLamM M.toLMap inl), (M.tpi, 4 * 2 ^ lgPiM M.toLMap inl), (M.tgen, 8 * 2 ^ lgGenM M.toLMap inl),
-   (M.tapp, 4 * 2 ^ lgAppM M.toLMap inl), (M.limb, M.cLimb), (M.ask, ConLecheX86.Hand.Prove.F0.AskLayout.C_ASK_BYTES),
+   (M.tapp, 4 * 2 ^ lgAppM M.toLMap inl), (M.limb, M.cLimb), (M.x2, ConLecheX86.Hand.Prove.F0.X2Layout.C_X2_BYTES), (M.ask, ConLecheX86.Hand.Prove.F0.AskLayout.C_ASK_BYTES),
    (M.pwm, ConLecheX86.Hand.Prove.F0.PwmLayout.C_PWM_BYTES), (M.pair2, ConLecheX86.Hand.Prove.F0.Pair2Layout.C_PAIR2_BYTES), (M.far, 16 * 2 ^ M.farMaxLog), (M.xrec, 2 ^ XR_SHIFT * M.cXrec), (M.lbv, C_LBV_BYTES),
    (M.t1m, 8 * 2 ^ lgT1M M inl), (M.t2m, 8 * 2 ^ lgT2M M inl), (M.arena - T1B_BYTES, T1B_BYTES),
    (M.arena, 2 ^ EL_UNIT_SHIFT * M.arenaLimit), (M.nmap, 4 * M.cIdmap), (M.lmap, 4 * M.cIdmap),
@@ -101,7 +101,8 @@ def allAreasJ (M : LMap) (inl : Nat) : List (Nat × Nat × Nat) :=
    (W_TLAM, M.tlam, 4 * 2 ^ lgLamM M.toLMap inl), (W_TPI, M.tpi, 4 * 2 ^ lgPiM M.toLMap inl),
    (W_TGEN, M.tgen, 8 * 2 ^ lgGenM M.toLMap inl),
    (W_HOISTIX, M.hoistix, M.cHoistix), (W_ENV, M.env, M.cEnv),
-   (ConLecheX86.Hand.Prove.F0.Pair2Layout.W_PAIR2_FULL, M.pair2, ConLecheX86.Hand.Prove.F0.Pair2Layout.C_PAIR2_BYTES)]
+   (ConLecheX86.Hand.Prove.F0.Pair2Layout.W_PAIR2_FULL, M.pair2, ConLecheX86.Hand.Prove.F0.Pair2Layout.C_PAIR2_BYTES),
+   (ConLecheX86.Hand.Prove.F0.X2Layout.W_X2_FULL, M.x2, ConLecheX86.Hand.Prove.F0.X2Layout.C_X2_BYTES)]
 
 theorem allAreasJ_snd (M : LMap) (inl : Nat) :
     (allAreasJ M inl).map Prod.snd = bootA ++ loA M.toLMap ++ hiAJ M inl := rfl
@@ -132,8 +133,8 @@ theorem fitHSJ (L inl : Nat) (hL : W_SMALL_MIN ≤ L) : Fits (small L).stackHi (
     C_T2M_SM_SZLOG, C_TAPP_MAXLOG_SM, C_TLAM_MAXLOG_SM, C_TPI_MAXLOG_SM, C_TGEN_MAXLOG_SM, EL_UNIT_SHIFT, W_SMALL_MIN, W_LOCAL_SM, W_LBV_SM, C_LOCAL_MAXLOG, C_LBV_BYTES,
     ConLecheX86.Hand.Prove.F0.PwmLayout.W_PWM_SM, ConLecheX86.Hand.Prove.F0.PwmLayout.C_PWM_BYTES, ConLecheX86.Hand.Prove.F0.AskLayout.W_ASK_SM, ConLecheX86.Hand.Prove.F0.AskLayout.C_ASK_BYTES,
     ConLecheX86.Hand.Prove.F0.FarLayout.W_FAR_SM, ConLecheX86.Hand.Prove.F0.FarLayout.C_FAR_LOG_SM,
-    ConLecheX86.Hand.Prove.F0.Pair2Layout.W_PAIR2_SM, ConLecheX86.Hand.Prove.F0.Pair2Layout.C_PAIR2_BYTES, T1B_BYTES] at hL hR hE hA hB hP hG ⊢
-  and_intros <;> omega
+    ConLecheX86.Hand.Prove.F0.Pair2Layout.W_PAIR2_SM, ConLecheX86.Hand.Prove.F0.Pair2Layout.C_PAIR2_BYTES, ConLecheX86.Hand.Prove.F0.X2Layout.W_X2_SM, ConLecheX86.Hand.Prove.F0.X2Layout.C_X2_BYTES, T1B_BYTES] at hL hR hE hA hB hP hG ⊢
+  and_intros <;> lia
 
 theorem fitHFJ (inl L : Nat) (hL : W_END ≤ L) : Fits full.stackHi (hiAFJ full inl) L := by
   have hA : 2 ^ lgAppM full.toLMap inl ≤ 2 ^ 31 := Nat.pow_le_pow_right (by decide) (Nat.min_le_right _ _)
@@ -157,8 +158,8 @@ theorem fitHFJ (inl L : Nat) (hL : W_END ≤ L) : Fits full.stackHi (hiAFJ full 
     C_XMAP_MAXLOG, C_ARENA_WORDS, C_HOISTIX, C_ENV, EL_UNIT_SHIFT, C_T2M_MAXLOG, C_T1M_MAXLOG, T1B_BYTES, W_LOCAL, W_LBV, C_LOCAL_MAXLOG,
     C_LBV_BYTES, ConLecheX86.Hand.Prove.F0.PwmLayout.W_PWM_FULL, ConLecheX86.Hand.Prove.F0.PwmLayout.C_PWM_BYTES, ConLecheX86.Hand.Prove.F0.AskLayout.W_ASK_FULL, ConLecheX86.Hand.Prove.F0.AskLayout.C_ASK_BYTES,
     ConLecheX86.Hand.Prove.F0.FarLayout.W_FAR_FULL, ConLecheX86.Hand.Prove.F0.FarLayout.C_FAR_LOG,
-    ConLecheX86.Hand.Prove.F0.Pair2Layout.W_PAIR2_FULL, ConLecheX86.Hand.Prove.F0.Pair2Layout.C_PAIR2_BYTES] at hL hT2 hT1 ⊢
-  and_intros <;> (first | exact trivial | omega)
+    ConLecheX86.Hand.Prove.F0.Pair2Layout.W_PAIR2_FULL, ConLecheX86.Hand.Prove.F0.Pair2Layout.C_PAIR2_BYTES, ConLecheX86.Hand.Prove.F0.X2Layout.W_X2_FULL, ConLecheX86.Hand.Prove.F0.X2Layout.C_X2_BYTES] at hL hT2 hT1 ⊢
+  and_intros <;> (first | exact trivial | lia)
 
 theorem fitHJ {M : LMap} {L : Nat} (hM : M.Is L) (inl : Nat) : Fits M.stackHi (hiAtJ L M inl) L := by
   rcases hM with ⟨rfl, hL⟩ | ⟨rfl, hL, hL'⟩
@@ -167,23 +168,23 @@ theorem fitHJ {M : LMap} {L : Nat} (hM : M.Is L) (inl : Nat) : Fits M.stackHi (h
     simp only [hiAtJ, hn, ↓reduceIte]; exact fitHSJ L inl hL
 
 def smallIdxJ : List Nat :=
-  [0, 1, 2, 3, 4, 5, 6, 7, 8, 26, 27, 28, 29, 30, 31, 9, 14, 15, 16, 17, 11, 23, 24, 25, 47, 32, 10, 22, 37, 18, 43, 44, 45, 42, 13, 21, 20, 48, 12, 36, 19, 39, 38, 40, 41, 33, 34, 35, 46]
+  [0, 1, 2, 3, 4, 5, 6, 7, 8, 26, 27, 28, 29, 30, 31, 9, 14, 15, 16, 17, 11, 23, 24, 25, 47, 32, 10, 22, 37, 18, 43, 44, 45, 42, 13, 49, 21, 20, 48, 12, 36, 19, 39, 38, 40, 41, 33, 34, 35, 46]
 
 set_option maxRecDepth 100000 in
-theorem smallIdxJ_perm : smallIdxJ.Perm (List.range 49) := by decide
+theorem smallIdxJ_perm : smallIdxJ.Perm (List.range 50) := by decide
 
 def fullIdxJ : List Nat :=
-  [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 12, 48, 43, 11, 44, 45, 46, 47]
+  [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 12, 48, 49, 43, 11, 44, 45, 46, 47]
 
 set_option maxRecDepth 100000 in
-theorem fullIdxJ_perm : fullIdxJ.Perm (List.range 49) := by decide
+theorem fullIdxJ_perm : fullIdxJ.Perm (List.range 50) := by decide
 
 def atIdxJ (M : LMap) (inl i : Nat) : Nat × Nat := (loA M.toLMap ++ hiAJ M inl).getD i (0, 0)
 
 theorem perm_smallJ (M : LMap) (inl : Nat) :
     (loAS M.toLMap ++ hiASJ M inl).Perm (loA M.toLMap ++ hiAJ M inl) := by
   have e1 : loAS M.toLMap ++ hiASJ M inl = smallIdxJ.map (atIdxJ M inl) := rfl
-  have e2 : (List.range 49).map (atIdxJ M inl) = loA M.toLMap ++ hiAJ M inl := rfl
+  have e2 : (List.range 50).map (atIdxJ M inl) = loA M.toLMap ++ hiAJ M inl := rfl
   have h := List.Perm.map (atIdxJ M inl) smallIdxJ_perm
   rw [e2] at h
   rw [e1]
@@ -191,7 +192,7 @@ theorem perm_smallJ (M : LMap) (inl : Nat) :
 
 theorem perm_fullJ (M : LMap) (inl : Nat) : (loA M.toLMap ++ hiAFJ M inl).Perm (loA M.toLMap ++ hiAJ M inl) := by
   have e1 : loA M.toLMap ++ hiAFJ M inl = fullIdxJ.map (atIdxJ M inl) := rfl
-  have e2 : (List.range 49).map (atIdxJ M inl) = loA M.toLMap ++ hiAJ M inl := rfl
+  have e2 : (List.range 50).map (atIdxJ M inl) = loA M.toLMap ++ hiAJ M inl := rfl
   have h := List.Perm.map (atIdxJ M inl) fullIdxJ_perm
   rw [e2] at h
   rw [e1]
@@ -288,7 +289,7 @@ theorem hole_rn (a : CallArgs) (hok : ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElOK a
   obtain ⟨h1, -, -, -⟩ := ConLecheX86.F2.Prove.F9.ClCheck.ELM.stack_facts hok
   have c0 := W_STACK_LO.eq_1
   have e : (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).stackHi - 8 - 2097152 =
-      65011712 + ((ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).stackHi - 8 - 67108864) := by omega
+      65011712 + ((ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).stackHi - 8 - 67108864) := by lia
   have a2 : ConLecheX86.Prove.F9.ClCheck.Wof a + 2097152#64 + BitVec.ofNat 64 65011712 =
       ConLecheX86.Prove.F9.ClCheck.Wof a + 67108864#64 := by rw [BitVec.add_assoc]; rfl
   have a3 : ConLecheX86.Prove.F9.ClCheck.Wof a + 2097152#64 + BitVec.ofNat 64 688128 =
@@ -322,12 +323,16 @@ theorem loAt_low (L : Nat) (M : ConLecheX86.Prove.F0.LayoutMap.LMap) :
   · exact ⟨_, rfl⟩
   · exact ⟨_, rfl⟩
 
+omit [XHost] in
+theorem fitB16 : ConLecheX86.Prove.F0.Layout.Fits 4096 bootA 2097128 := by
+  simp only [ConLecheX86.Prove.F0.Layout.Fits, bootA, ConLecheX86.Model.Layout.S_BIH, ConLecheX86.Model.Layout.C_BIH]; lia
+
 theorem carve_holeJ {M : LMap} {L : Nat} (hM : M.Is L) (W : BitVec 64) (inl : Nat) :
-    zbytes (W + 4096#64) 2093048 ∗
+    zbytes (W + 4096#64) 2093032 ∗
         ((RdRest W ∗ zbytes (W + 3135488#64) 63973376) ∗
           (zbytes (W + 67108864#64) (M.stackHi - 8 - 67108864) ∗ zbytes (W + BitVec.ofNat 64 M.stackHi) (L - M.stackHi))) ⊢
       (zeroAreas W bootA ∗ (zeroAreas W (loA M.toLMap) ∗ zeroAreas W (hiAJ M inl))) ∗ anyHeap := by
-  have hR : zbytes (W + 4096#64) 2093048 ⊢ zeroAreas W bootA ∗ anyHeap := carve W 4096 bootA 2097144 fitB
+  have hR : zbytes (W + 4096#64) 2093032 ⊢ zeroAreas W bootA ∗ anyHeap := carve W 4096 bootA 2097128 fitB16
   obtain ⟨r, hr⟩ := loAt_low L M.toLMap
   have hf := fitL hM
   rw [hr] at hf
@@ -413,18 +418,18 @@ theorem carve_allJ (a : CallArgs) (hok : ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElO
     ((ConLecheX86.Prove.F9.ClCheck.Wof a + 1216#64) ↦₆₄ ConLecheX86.F2.Prove.F9.ClCheck.ELM.top a) ∗
         ((ConLecheX86.Prove.F9.ClCheck.Wof a + 2144#64) ↦₆₄ ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) ∗
         ConLecheX86.F2.Prove.F9.ClCheck.ELJ.ElOut a ∗
-        zbytes (ConLecheX86.Prove.F9.ClCheck.Wof a + 4096#64) 2093048 ∗ HoleR a ∗ R ⊢
+        zbytes (ConLecheX86.Prove.F9.ClCheck.Wof a + 4096#64) 2093032 ∗ HoleR a ∗ R ⊢
       Cells3 (ConLecheX86.Prove.F9.ClCheck.Wof a) (allWJ a) ConLecheX86.F2.Prove.F9.ClCheck.ELJ.zeroOffsJ
           (allAreasJ (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a) a.b.size) ∗
         ConLecheX86.Compose.Bridge.FrPreSplitJ.GenH (ConLecheX86.Prove.F9.ClCheck.Wof a) ∗
         HsatLo (ConLecheX86.Prove.F9.ClCheck.Wof a) ∗ anyHeap ∗ R := by
-  have hZ : zbytes (ConLecheX86.Prove.F9.ClCheck.Wof a + 4096#64) 2093048 ∗ HoleR a ⊢
+  have hZ : zbytes (ConLecheX86.Prove.F9.ClCheck.Wof a + 4096#64) 2093032 ∗ HoleR a ⊢
       (zeroAreas (ConLecheX86.Prove.F9.ClCheck.Wof a) bootA ∗
         (zeroAreas (ConLecheX86.Prove.F9.ClCheck.Wof a) (loA (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).toLMap) ∗
           zeroAreas (ConLecheX86.Prove.F9.ClCheck.Wof a) (hiAJ (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a) a.b.size))) ∗
         anyHeap :=
     carve_holeJ (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf_is hok) (ConLecheX86.Prove.F9.ClCheck.Wof a) a.b.size
-  rw [← sepConj_assoc (zbytes (ConLecheX86.Prove.F9.ClCheck.Wof a + 4096#64) 2093048)
+  rw [← sepConj_assoc (zbytes (ConLecheX86.Prove.F9.ClCheck.Wof a + 4096#64) 2093032)
     (HoleR a) R]
   refine entails_trans (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left hZ)))) ?_
   unfold Cells3 ConLecheX86.Compose.Bridge.FrPreSplitJ.GenH HsatLo ConLecheX86.F2.Prove.F9.ClCheck.ELJ.ElOut
@@ -498,7 +503,7 @@ theorem frame_splitJ (a : CallArgs) (hok : ConLecheX86.F2.Prove.F9.ClCheck.ELM.E
     ((ConLecheX86.Prove.F9.ClCheck.Wof a + 1216#64) ↦₆₄ ConLecheX86.F2.Prove.F9.ClCheck.ELM.top a) ∗
         ((ConLecheX86.Prove.F9.ClCheck.Wof a + 2144#64) ↦₆₄ ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) ∗
         ConLecheX86.F2.Prove.F9.ClCheck.ELJ.ElOut a ∗
-        zbytes (ConLecheX86.Prove.F9.ClCheck.Wof a + 4096#64) 2093048 ∗ HoleR a ∗ R ⊢
+        zbytes (ConLecheX86.Prove.F9.ClCheck.Wof a + 4096#64) 2093032 ∗ HoleR a ∗ R ⊢
       ConLecheX86.F2.Compose.FrPost.FrameJ.FrLayoutJ (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a)
           (ConLecheX86.Prove.F9.ClCheck.Wof a) a.b.size (ConLecheX86.Prove.F9.ClCheck.Lof a) ∗
         (RestJ a ∗ HsatLo (ConLecheX86.Prove.F9.ClCheck.Wof a)) ∗ anyHeap ∗ R := by

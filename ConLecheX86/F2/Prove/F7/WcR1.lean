@@ -27,7 +27,7 @@ omit [XHost] in
 theorem meas_slow {φ : Nat} (hφ2 : 2 ≤ φ) (hme : (φ - 1) * 2 ^ 66 + 0 < 2 ^ 200) :
     (φ - 2) * 2 ^ 66 + 2 ^ 65 + 3 < 2 ^ 200 := by
   have e : (φ - 1) * 2 ^ 66 = (φ - 2) * 2 ^ 66 + 2 ^ 66 := by
-    rw [show φ - 1 = φ - 2 + 1 by omega, Nat.add_mul, Nat.one_mul]
+    rw [show φ - 1 = φ - 2 + 1 by lia, Nat.add_mul, Nat.one_mul]
   have h6566 : (2 : Nat) ^ 65 + 3 < 2 ^ 66 := by decide
   rw [Nat.add_zero, e] at hme
   rw [Nat.add_assoc]
@@ -47,7 +47,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K L N) (
   have hok := hrep.1
   obtain ⟨hi0, hi3, hlen, hi, hi32⟩ := Whnf.live_facts hok hlive
   obtain ⟨ev, hv⟩ := Option.isSome_iff_exists.1 hlive
-  have htop' : y.φ < 2 ^ 64 := by unfold fuelTop at htop; omega
+  have htop' : y.φ < 2 ^ 64 := by unfold fuelTop at htop; lia
   refine Whnf.wpS_ent (P' := (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((s.regs.r14.toBitVec + 56#64) ↦₆₄ y.lim) ∗
     ((s.regs.r14.toBitVec + 64#64) ↦₆₄ BitVec.ofNat 64 y.φ) ∗ (KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.S y.B y.x ∗
       TowerCell y.S y.e ∗ memRegion y.lo (t.regs.rsp.toBitVec.toNat - y.lo.toNat)) ∗ R) ?_ ?_
@@ -55,7 +55,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K L N) (
     xent
   have hS : WrOK s.regs.r14.toBitVec 4096 := h14 ▸ hacc.1.1
   have hB : RdOK s.regs.r15.toBitVec (4 * y.x.img.us.length) := h15 ▸ hacc.1.2.1
-  have hdil : s.regs.rdi.toBitVec.toNat < y.x.img.us.length := by omega
+  have hdil : s.regs.rdi.toBitVec.toNat < y.x.img.us.length := by lia
   have hrt : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec := by rw [hsp]
   have h56 : y.S + 56#64 = s.regs.r14.toBitVec + 56#64 := by rw [h14]
   have h64 : y.S + 64#64 = s.regs.r14.toBitVec + 64#64 := by rw [h14]
@@ -73,7 +73,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K L N) (
       (Whnf.end_any hm (by xent))
   all_goals have hf : (BitVec.ofNat 64 y.φ).ult 2#64 = false := by assumption
   all_goals have hφ2 : 2 ≤ y.φ := ConLecheX86.Hand.Prove.F7.WcFast.fuel_ge2 hf htop'
-  all_goals obtain ⟨f, rfl⟩ : ∃ f, n = f + 1 := ⟨n - 1, by omega⟩
+  all_goals obtain ⟨f, rfl⟩ : ∃ f, n = f + 1 := ⟨n - 1, by lia⟩
   all_goals have hme := EntryAux.meas_entry htop
   all_goals have hn0 : (y.φ - 2) * 2 ^ 66 + 2 ^ 65 + 3 < 2 ^ 200 := meas_slow hφ2 hme
   all_goals try
@@ -101,7 +101,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K L N) (
     refine ConLecheX86.Prove.F7.WhnfCore.R4.exitS_conseq ?_ (ConLecheX86.Hand.Prove.F7.WcFast.fa_loop W K L hk H hr4 f hbelow y R ra t hd
       (by rw [← hsaved.2.2.2.2.1]; exact h14) (by rw [← hsaved.2.2.2.2.2]; exact h15)
       (by rw [hrt]; exact hal) (by rw [hrt]; exact harea) hlo (by rw [hrt]; exact hrs) htop hn hφ2
-      hrep hacc ⟨a0, b0, hv⟩ y.a.i 0 _ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ rfl rfl ⟨a0, b0, hv⟩ (by omega) _ ?_)
+      hrep hacc ⟨a0, b0, hv⟩ y.a.i 0 _ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ rfl rfl ⟨a0, b0, hv⟩ (by lia) _ ?_)
     · intro m hm
       refine SepProp.Satisfies.mono ?_ hm
       simp only [ConLecheX86.Hand.Prove.F7.WcFast.FaMem]
@@ -175,7 +175,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K L N) (
   have he := EntryAux.easy_of_tags hok.arena hv h5 h11 h8 h1
   xend
   refine ConLecheX86.F2.Prove.F7.rmC.out_ret _ y.a.i y.σ y.x (y.φ - 2) ?_ hdf hsaved hkept
-    ⟨?_, ⟨Whnf.zext32 hdi hi32, hlive⟩, hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, Store.Ext.refl _, by omega,
+    ⟨?_, ⟨Whnf.zext32 hdi hi32, hlive⟩, hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, Store.Ext.refl _, by lia,
       fun _ _ _ => rfl⟩ ?_
   · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
     rw [hrt]

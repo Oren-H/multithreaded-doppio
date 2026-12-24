@@ -18,9 +18,9 @@ rule_put:
     movzbl 616(%r14), %ecx
     shrq %cl, %rax
     andq 608(%r14), %rax
-    addq 904(%r14), %rax
-    movq %rdx, (%rax)
-    movq %r8, 8(%rax)
+    movq 904(%r14), %r9
+    jmp rule_put_more
+    xorl %eax, %eax
 rule_put__skip:
     retq
 .size rule_put, .-rule_put

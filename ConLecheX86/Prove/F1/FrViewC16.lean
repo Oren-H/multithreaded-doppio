@@ -22,7 +22,7 @@ structure FrArgs (V : Tables) (W : RestView) where
 
 /-- TAIL's size fits a word. -/
 theorem FrArgs.pb_lt {V : Tables} {W : RestView} (x : FrArgs V W) : x.pb < 2 ^ 64 := by
-  have := x.hpb; omega
+  have := x.hpb; lia
 
 variable {V : Tables} {W : RestView} [XHost]
 

@@ -42,24 +42,24 @@ theorem r_second {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool)
   have hbxs : s.regs.rbx.toBitVec = x.A + 5242880#64 := by rw [hbx1]; exact hbx
   have hrsp := t.regs.rsp.toBitVec.isLt
   have hsN : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 8 := by
-    rw [hrs]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have e0 : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 8#64 := by rw [hrs]; bv_omega
+    rw [hrs]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have e0 : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 8#64 := by rw [hrs]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e1 : t.regs.rsp.toBitVec - 8#64 = s.regs.rsp.toBitVec := hrs.symm
   have hlive := rd_live2 hok hv
   have hw3 := words_ge hcp
   have hu := compound_units hcp
-  have hh : s.regs.rbp.toBitVec.toNat + 3 < x.img.us.length := by simp only [Handle] at *; omega
-  have hh32 : (x.h : Nat) < 2 ^ 32 := by simp only [Handle] at *; omega
-  have hneed : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have hh : s.regs.rbp.toBitVec.toNat + 3 < x.img.us.length := by simp only [Handle] at *; lia
+  have hh32 : (x.h : Nat) < 2 ^ 32 := by simp only [Handle] at *; lia
+  have hneed : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by lia
   have harea : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := hsa.below (n := 16) (by omega)
-    rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 8#64 by rw [hrs]; bv_omega] at this
+    have := hsa.below (n := 16) (by lia)
+    rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 8#64 by rw [hrs]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
     exact this
-  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by omega
+  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by lia
   have hW : WrOK s.regs.rsp.toBitVec 16 := by
-    have := (StackArea.guard (slack := 8) hsa (by omega)).2
+    have := (StackArea.guard (slack := 8) hsa (by lia)).2
     rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 8 = s.regs.rsp.toBitVec from e1] at this; exact this
-  have hf64' : f < 2 ^ 64 := by have := haok.2; omega
+  have hf64' : f < 2 ^ 64 := by have := haok.2; lia
   have hrdT : BitVec.setWidth 8 (x.img.us.getD s.regs.rbp.toBitVec.toNat 0#32) = BitVec.ofNat 8 (tagOf (.e v)) := by
     rw [hbp]; exact rd_tag2 har hv
   have htk' : ∀ k, k < 256 → BitVec.setWidth 8 (x.img.us.getD s.regs.rbp.toBitVec.toNat 0#32) = BitVec.ofNat 8 k →
@@ -95,7 +95,7 @@ theorem r_second {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool)
     xent
   · show (BitVec.setWidth 64 (BitVec.ofNat 32 (kid2 v))).toNat = kid2 v
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-    simp only [Handle] at hk2lt hh32 ⊢; omega
+    simp only [Handle] at hk2lt hh32 ⊢; lia
   · intro s2 b aws' f' hb hrax2 hl' hm' hs' hlive' hf'
     have haok' := AOKf.trans haok hl' hm' hs' hlive' hf'
     simp only [CrCells, StoreCells2, G1]
@@ -108,8 +108,8 @@ theorem r_second {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool)
       all_goals try (exfalso; have h : (BitVec.setWidth 32 s2.regs.rax.toBitVec == 0#32) = false := by assumption
                      rw [hr0] at h; exact absurd h (by decide))
       xend
-      exact cr_ret1 (aws := aws') (f := f') (b := false) (by omega)
-        (by show s.regs.rsp.toBitVec + 16#64 = _; rw [e0]; bv_omega) rfl ⟨hbx1, rfl, h121, h131, h141, h151⟩ hkept
+      exact cr_ret1 (aws := aws') (f := f') (b := false) (by lia)
+        (by show s.regs.rsp.toBitVec + 16#64 = _; rw [e0]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) rfl ⟨hbx1, rfl, h121, h131, h141, h151⟩ hkept
         haok' hans hr0 (hmem1 aws' f' m (by simp only [CrCells, StoreCells2, G1]; rw [← h15s]; xsep hm))
     · have hr1 : s2.regs.rax.toBitVec = 1#64 := hrax2
       xstep 4
@@ -125,18 +125,18 @@ theorem r_second {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool)
         have hlet : isLet v = true := by rw [isLet_eq, h8]; rfl
         obtain ⟨hk3r, hk3lt, hkv3⟩ := kid3_read hwf har hv hlet
         have hw4 := words_let hlet
-        have hh3 : s.regs.rbp.toBitVec.toNat + 6 < x.img.us.length := by simp only [Handle] at *; omega
+        have hh3 : s.regs.rbp.toBitVec.toNat + 6 < x.img.us.length := by simp only [Handle] at *; lia
         xrun hk
         rw [hbp, hk3r]
         refine wpS_callCr (y := { x with h := kid3 v }) (aws := aws') (fu := f') (F := G1 R ra t s) (by xtgt) hc ?_
-          h14s h15s hbxs h12s ?_ hok hrep hkv3 hhs hspec hl' hm' hs' hlo hA (by omega) hk3lt hsacc0 heacc
+          h14s h15s hbxs h12s ?_ hok hrep hkv3 hhs hspec hl' hm' hs' hlo hA (by lia) hk3lt hsacc0 heacc
           hrH hrL hwG hwA hneed harea hal0 rfl ?_ ?_
         · simp only [CrCells, StoreCells2, G1]
           rw [← h15s]
           xent
         · show (BitVec.setWidth 64 (BitVec.ofNat 32 (kid3 v))).toNat = kid3 v
           simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-          simp only [Handle] at hk3lt hh32 ⊢; omega
+          simp only [Handle] at hk3lt hh32 ⊢; lia
         · intro s3 b2 aws'' f'' hb2 hrax3 hl'' hm'' hs'' hlive'' hf''
           have haok'' := AOKf.trans haok' hl'' hm'' hs'' hlive'' hf''
           simp only [CrCells, StoreCells2, G1]
@@ -150,8 +150,8 @@ theorem r_second {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool)
             all_goals try (exfalso; have h : (BitVec.setWidth 32 s3.regs.rax.toBitVec == 0#32) = false := by assumption
                            rw [hr0] at h; exact absurd h (by decide))
             xend
-            exact cr_ret1 (aws := aws'') (f := f'') (b := false) (by omega)
-              (by show s.regs.rsp.toBitVec + 16#64 = _; rw [e0]; bv_omega) rfl ⟨hbx1, rfl, h121, h131, h141, h151⟩
+            exact cr_ret1 (aws := aws'') (f := f'') (b := false) (by lia)
+              (by show s.regs.rsp.toBitVec + 16#64 = _; rw [e0]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) rfl ⟨hbx1, rfl, h121, h131, h141, h151⟩
               hkept haok'' hans hr0
               (hmem1 aws'' f'' m (by simp only [CrCells, StoreCells2, G1]; rw [← h15s]; xsep hm))
           · have hr1 : s3.regs.rax.toBitVec = 1#64 := hrax3

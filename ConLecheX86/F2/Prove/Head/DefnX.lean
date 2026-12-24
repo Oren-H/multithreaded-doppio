@@ -33,13 +33,13 @@ theorem hasLP_run {h : Handle} : hasLPM h σ = .ok (σ.store.hasLP h, σ) := rfl
 theorem lbr_run {h : Handle} : lbrM h σ = .ok (σ.store.lbr h, σ) := rfl
 
 theorem dx_copy (h : ¬ (σ.store.hasLP x = true ∧ σ.store.lbr x = 0)) :
-    rDefnXF2 P s x σ = (do let v ← M3c.constValHF2 P.fe s.t; rDefnV s v : RM Next) σ := by
+    rDefnXF2 P s x σ = (do let v ← asks (M3c.constValHF2 P.fe s.t); rDefnV s v : RM Next) σ := by
   unfold rDefnXF2
   rw [runBind hasLP_run, runBind lbr_run, ite_eq_right h]
 
 /-- The table says: copy. -/
 theorem dx_asked (h : σ.store.hasLP x = true ∧ σ.store.lbr x = 0) (ha : P.C.askRaw s.t σ = .ok (false, σ)) :
-    rDefnXF2 P s x σ = (do let v ← M3c.constValHF2 P.fe s.t; rDefnV s v : RM Next) σ := by
+    rDefnXF2 P s x σ = (do let v ← asks (M3c.constValHF2 P.fe s.t); rDefnV s v : RM Next) σ := by
   unfold rDefnXF2
   rw [runBind hasLP_run, runBind lbr_run, ite_eq_left h, runBind ha]
   rfl
@@ -54,10 +54,10 @@ theorem dx_raw (h : σ.store.hasLP x = true ∧ σ.store.lbr x = 0) {σ' : RStat
 end Model
 
 omit [XHost] in
-theorem cell_lt {i n : Nat} (h : i < n) : 8 * i + 4 ≤ 8 * n := by omega
+theorem cell_lt {i n : Nat} (h : i < n) : 8 * i + 4 ≤ 8 * n := by lia
 
 omit [XHost] in
-theorem cell_lt' {i n : Nat} (h : i < n) : 8 * i + 4 + 4 ≤ 8 * n := by omega
+theorem cell_lt' {i n : Nat} (h : i < n) : 8 * i + 4 + 4 ≤ 8 * n := by lia
 
 /-- A state with `rcx` written as the value it holds. -/
 private theorem wpS_rcx {rest : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {A : DataMem → Prop} {a : BitVec 64}
@@ -75,12 +75,12 @@ theorem defn_val {x : KImg (KView.withEnv W)} {σ : RState} {cv : CValH} {v : Ha
   have hole := hcr.1
   have hetl := henv.et_le
   have hcap := henv.ews_cap
-  have hob : (BitVec.ofNat 64 o).toNat = o := by rw [BitVec.toNat_ofNat]; omega
-  refine ⟨BitVec.ofNat 64 o, ?_, RdOK.of_wr hacc.2.2.1.1, ?_, ?_, by rw [hob]; omega, henv.eb_geom.2⟩
+  have hob : (BitVec.ofNat 64 o).toNat = o := by rw [BitVec.toNat_ofNat]; lia
+  refine ⟨BitVec.ofNat 64 o, ?_, RdOK.of_wr hacc.2.2.1.1, ?_, ?_, by rw [hob]; lia, henv.eb_geom.2⟩
   · rw [h9]; congr 1
     apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
-  · rw [BitVec.toNat_add, BitVec.toNat_mul, hob, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
+  · rw [BitVec.toNat_add, BitVec.toNat_mul, hob, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia
   · rw [hob, ConLecheX86.Prove.F7.UnfoldDef.hi32_fld]; exact hcr.2.2.2.2.2.1
 
 omit [XHost] in
@@ -150,7 +150,7 @@ theorem r_dx {k : Nat} (hk : XInfixAt codeD k) (hK : StepKeeps L (runP K C n y))
   have hu := Node.units_pos (.e vx)
   have hB : RdOK s.regs.r15.toBitVec (4 * g'.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
   obtain ⟨ob, hob9, hrdE, hidx, hval, ho6, hgeo⟩ := defn_val hacc hmid.rep hcr h9
-  have hxl : (BitVec.setWidth 64 (BitVec.setWidth 32 (g'.x.env.ews.getD (ob.toNat + 2) 0#64 >>> 32))).toNat < g'.x.img.us.length := by rw [hval]; omega
+  have hxl : (BitVec.setWidth 64 (BitVec.setWidth 32 (g'.x.env.ews.getD (ob.toNat + 2) 0#64 >>> 32))).toNat < g'.x.img.us.length := by rw [hval]; lia
   clear hend hu
   refine wpS_r9_r8 hob9 h8 ?_
   simp only [Mem, HwC, KCells, StoreCells2] at hmem ⊢
@@ -201,8 +201,8 @@ theorem r_dx {k : Nat} (hk : XInfixAt codeD k) (hK : StepKeeps L (runP K C n y))
     obtain ⟨hcw, hlen⟩ := hs.krep_words hmid.rep
     have hi : cntIx g'.s.t < (hs.words g'.x).length := by rw [hlen]; exact Nat.mod_lt _ (by decide)
     have hacw := hs.accC hacc.2.2.2.2
-    have hla : y.S + BitVec.ofNat 64 (8 * cntIx g'.s.t) + 2785280#64 = cntAt y.S + BitVec.ofNat 64 (8 * cntIx g'.s.t) := by rw [cntAt_eq]; bv_omega
-    have hha : y.S + BitVec.ofNat 64 (8 * cntIx g'.s.t) + 2785284#64 = cntAt y.S + BitVec.ofNat 64 (8 * cntIx g'.s.t) + 4#64 := by rw [cntAt_eq]; bv_omega
+    have hla : y.S + BitVec.ofNat 64 (8 * cntIx g'.s.t) + 2785280#64 = cntAt y.S + BitVec.ofNat 64 (8 * cntIx g'.s.t) := by rw [cntAt_eq]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    have hha : y.S + BitVec.ofNat 64 (8 * cntIx g'.s.t) + 2785284#64 = cntAt y.S + BitVec.ofNat 64 (8 * cntIx g'.s.t) + 4#64 := by rw [cntAt_eq]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     have hw1 : WrOK (y.S + BitVec.ofNat 64 (8 * cntIx g'.s.t) + 2785280#64) 4 := by rw [hla]; exact hacw.sub _ _ (cell_lt hi)
     have hw2 : WrOK (y.S + BitVec.ofNat 64 (8 * cntIx g'.s.t) + 2785284#64) 4 := by
       rw [hha, BitVec.add_assoc, show (4#64 : BitVec 64) = BitVec.ofNat 64 4 from rfl, BitVec.ofNat_add_ofNat]

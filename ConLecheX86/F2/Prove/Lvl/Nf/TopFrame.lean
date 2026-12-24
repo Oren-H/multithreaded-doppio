@@ -22,8 +22,8 @@ theorem region_words64 : ∀ (n : Nat) (a : BitVec 64), 8 * n ≤ 2 ^ 64 → mem
     rw [pointsToWords64_nil, sepConj_emp]
     exact Entails.pure_right_only rfl (SepProp.entails_refl _)
   | n + 1, a, h => by
-    rw [show 8 * (n + 1) = 8 + 8 * n by omega, memRegion_split a 8 (8 * n) (by omega), memRegion_eight]
-    refine SepProp.entails_trans (sepConj_mono_right (region_words64 n (a + BitVec.ofNat 64 8) (by omega))) ?_
+    rw [show 8 * (n + 1) = 8 + 8 * n by lia, memRegion_split a 8 (8 * n) (by lia), memRegion_eight]
+    refine SepProp.entails_trans (sepConj_mono_right (region_words64 n (a + BitVec.ofNat 64 8) (by lia))) ?_
     rw [sepExists_sepConj]
     refine sepExists_elim fun v => ?_
     rw [sepConj_sepExists]
@@ -38,8 +38,8 @@ theorem words64_region : ∀ (ws : List (BitVec 64)) (a : BitVec 64), 8 * ws.len
   | [], a, _ => by rw [pointsToWords64_nil, List.length_nil, Nat.mul_zero, memRegion_zero]; exact SepProp.entails_refl _
   | v :: ws, a, h => by
     rw [List.length_cons] at h
-    rw [pointsToWords64_cons, List.length_cons, show 8 * (ws.length + 1) = 8 + 8 * ws.length by omega, memRegion_split a 8 _ (by omega)]
-    exact sepConj_mono (pointsTo64_memRegion _ _) (words64_region ws _ (by omega))
+    rw [pointsToWords64_cons, List.length_cons, show 8 * (ws.length + 1) = 8 + 8 * ws.length by lia, memRegion_split a 8 _ (by lia)]
+    exact sepConj_mono (pointsTo64_memRegion _ _) (words64_region ws _ (by lia))
 
 theorem cell32_region (a : BitVec 64) (v : BitVec 32) : (a ↦₃₂ v) ⊢ memRegion a 4 := by
   rw [pointsTo32_eq]; exact pointsToBytes_memRegion a _

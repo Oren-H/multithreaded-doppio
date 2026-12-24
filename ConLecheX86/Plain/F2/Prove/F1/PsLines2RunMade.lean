@@ -28,10 +28,10 @@ omit [XHost] in
 theorem Due.top {n N : Nat} {r : BitVec 64} (h : Due n N r) (h3 : 3 ≤ n) : 48 ≤ byteAt r 7 ∧ byteAt r 7 ≤ 57 := by
   cases h with
   | img pre hpre h1 h2 h =>
-    obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
+    obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by lia⟩
     obtain ⟨q, a, b, c, hN, ha, hb, hc⟩ := dig3_ex N
     have hu := imgW_upper hpre hN ha hb hc
-    rw [h, hu.2.2.1]; omega
+    rw [h, hu.2.2.1]; lia
   | dead h3 h4 h5 h6 h7 => exact h7
 
 omit [XHost] in
@@ -42,7 +42,7 @@ omit [XHost] in
 /-- One more in the last byte, without a carry. -/
 theorem add_one7 {r : BitVec 64} (h : r.toNat < 2 ^ 64 - 2 ^ 56) :
     (r + 72057594037927936#64).toNat = r.toNat + 72057594037927936 := by
-  rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by decide : 72057594037927936 < 2 ^ 64), Nat.mod_eq_of_lt (by omega)]
+  rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by decide : 72057594037927936 < 2 ^ 64), Nat.mod_eq_of_lt (by lia)]
 
 omit [XHost] in
 theorem ult_of_add {r : BitVec 64} (h7 : byteAt r 7 ≤ 57) (h : (r + 72057594037927936#64).ult 4179340454199820288#64 = true) :
@@ -52,9 +52,9 @@ theorem ult_of_add {r : BitVec 64} (h7 : byteAt r 7 ≤ 57) (h : (r + 7205759403
     unfold byteAt at h7
     rw [show 2 ^ (8 * 7) = 72057594037927936 from rfl] at h7
     generalize r.toNat = N at *
-    omega
-  rw [ult_nat (by decide), add_one7 (by omega)] at h
-  rw [ult_nat (by decide)]; omega
+    lia
+  rw [ult_nat (by decide), add_one7 (by lia)] at h
+  rw [ult_nat (by decide)]; lia
 
 omit [XHost] in
 theorem ult_not_add {r : BitVec 64} (h : (r + 72057594037927936#64).ult 4179340454199820288#64 = false) :
@@ -65,7 +65,7 @@ theorem ult_not_add {r : BitVec 64} (h : (r + 72057594037927936#64).ult 41793404
     exfalso
     rw [ult_nat (by decide)] at hc
     have h' : (r + 72057594037927936#64).ult 4179340454199820288#64 = true := by
-      rw [ult_nat (by decide), add_one7 (by omega)]; omega
+      rw [ult_nat (by decide), add_one7 (by lia)]; lia
     rw [h'] at h; exact Bool.noConfusion h
 
 omit [XHost] in
@@ -88,7 +88,7 @@ theorem LiveN.one {n N : Nat} {r : BitVec 64} {g : Rd} (h : LiveN n N r g) (h3 :
     LiveN n (N + 1) (r + 72057594037927936#64) g := by
   obtain ⟨d1, d2, a1, a2, a3, a4, a5, a6, a7⟩ := h
   have hr := nextImg_one (ult_of_add ((Due.top a6) h3).2 hu)
-  exact ⟨d1, d2, a1, a2, a3, a4, fun h => by have := a5 h; omega, a6.next h3 hr, fun hn => by subst hn; rw [a7 rfl]; exact (first9_congr (a6.first_nine hr)).symm⟩
+  exact ⟨d1, d2, a1, a2, a3, a4, fun h => by have := a5 h; lia, a6.next h3 hr, fun hn => by subst hn; rw [a7 rfl]; exact (first9_congr (a6.first_nine hr)).symm⟩
 
 inductive RMCut where
   | entry
@@ -129,7 +129,7 @@ theorem rm_entry {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 →
   have hlen := hok.1.ex.len
   have hcap := hok.1.cap
   have hids := hM.ids
-  have hnc' : q.ids.ne < q.ids.cap := by omega
+  have hnc' : q.ids.ne < q.ids.cap := by lia
   have hcn : CntOK x.ls (j + 1) q'.img.top q'.img.limit (q'.img.tapp.limit - q'.img.tapp.count) (q'.ids.ne + 1) q'.ids.cap g.cnt := by
     rw [hids]; exact hcn0
   have hS := hacc.1.state
@@ -139,16 +139,16 @@ theorem rm_entry {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 →
     have h32 := (ConLecheX86.Prove.Store.kid_facts2 hM.img hM.dec).2.2
     rw [BitVec.toNat_setWidth, hrax, Nat.mod_eq_of_lt h32]
   have hix : (q.ids.ex.base + BitVec.ofNat 64 q.ids.ne * 4#64 - q.ids.ex.base).toNat = 4 * q.ids.ne := by
-    rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
-  have k1 : WrOK (q.ids.ex.base + BitVec.ofNat 64 q.ids.ne * 4#64) 4 := hEx.within (by rw [hix]; omega)
+    rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia
+  have k1 : WrOK (q.ids.ex.base + BitVec.ofNat 64 q.ids.ne * 4#64) 4 := hEx.within (by rw [hix]; lia)
   have i4 : (BitVec.ofNat 64 q.ids.ne * 4#64).toNat / 4 = q.ids.ne := by
-    rw [BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia
   have i1 : BitVec.ofNat 64 q.ids.ne + 1#64 = BitVec.ofNat 64 (q.ids.ne + 1) := by rw [BitVec.ofNat_add]
   have hsz' : p'.exprs.size = p.exprs.size + 1 := by rw [hM.exprs, Array.size_push]
   have h11 : BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec) =
       (exAt (exPush q' (BitVec.setWidth 32 s.regs.rax.toBitVec)).ids (p'.exprs.size - 1)).setWidth 64 := by
     show _ = BitVec.setWidth 64 ((q'.ids.ex.cells.set q'.ids.ne _).getD _ 0#32)
-    rw [hids, hsz', Nat.add_sub_cancel, ← hsz, List.getD_eq_getElem?_getD, List.getElem?_set_self (by omega)]; rfl
+    rw [hids, hsz', Nat.add_sub_cancel, ← hsz, List.getD_eq_getElem?_getD, List.getElem?_set_self (by lia)]; rfl
   have hcore := fun (s' : MachineData) hrsp h14 h15 hdf hk hbp => MadeOK.core (s' := s') hC' hM hnc' hv g.fn g.ie g.off g.cnt hrsp h14 h15 hdf hk hbp
   have hback : ∀ m : DataMem, Satisfies (LoopMem dc x R ra t (exPush q' (BitVec.setWidth 32 s.regs.rax.toBitVec)) g s.regs.rsp.toBitVec) m →
       Satisfies (LoopMem dc x R ra t (exPush q' (BitVec.setWidth 32 s.regs.rax.toBitVec)) { g with fn := g.fn, ie := g.ie, off := g.off, cnt := g.cnt }
@@ -158,7 +158,7 @@ theorem rm_entry {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 →
   xrun hk stops ["ps_plain__app_re", "ps_plain__carry"]
   · rename_i hu
     refine exit_end fun m hm => hon p' (exPush q' (BitVec.setWidth 32 s.regs.rax.toBitVec)) { g with fn := g.fn, ie := g.ie, off := g.off, cnt := g.cnt } _
-      ⟨⟨hcore _ rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ hbp, hbx, fun _ => ⟨by omega, h11⟩, ?_⟩, hj1, hw6, by decide, h10, hcn⟩ ?_ (hback _ ?_)
+      ⟨⟨hcore _ rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ hbp, hbx, fun _ => ⟨by lia, h11⟩, ?_⟩, hj1, hw6, by decide, h10, hcn⟩ ?_ (hback _ ?_)
     · rw [hsz']; exact MidSt.one hmid hu
     · rw [hsz']; exact hlive.elim fun n h => ⟨n, h.1, h.2.1, h.2.2.one h.1 hu⟩
     · simp only [LoopMem, PCells, IdCells, toW, RdCells]
@@ -168,7 +168,7 @@ theorem rm_entry {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 →
       xsep hm
   · rename_i hu
     refine exit_end fun m hm => hcarry p' (exPush q' (BitVec.setWidth 32 s.regs.rax.toBitVec)) { g with fn := g.fn, ie := g.ie, off := g.off, cnt := g.cnt } _
-      ⟨hcore _ rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ hbp, hbx, ⟨by omega, h11⟩, ?_⟩ hcn rfl (ult_not_add hu) (hback _ ?_)
+      ⟨hcore _ rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ hbp, hbx, ⟨by lia, h11⟩, ?_⟩ hcn rfl (ult_not_add hu) (hback _ ?_)
     · rw [hsz', Nat.add_sub_cancel]; exact hmid
     · simp only [LoopMem, PCells, IdCells, toW, RdCells]
       rw [← h14, ← h15, hids]

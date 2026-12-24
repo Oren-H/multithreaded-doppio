@@ -31,8 +31,8 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.View
 variable [XHost]
 
 def keptAccW (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S B : BitVec 64) (k : KeptW) : Prop :=
-  WrOK k.x.mbase (8 * k.x.slots.length) ∧ WrOK k.x.rbase (8 * k.x.recs.length) ∧
-    WrOK k.p.base (8 * k.p.ws.length) ∧ WrOK k.rule.base (8 * k.rule.ws.length) ∧
+  WrOK k.x.mbase (8 * k.x.slots.length) ∧ (WrOK k.x.rbase (8 * k.x.recs.length) ∧ WrOK k.x.base2 ConLecheX86.Hand.Prove.F0.X2Layout.C_X2_BYTES) ∧
+    WrOK k.p.base (8 * k.p.ws.length) ∧ (WrOK k.rule.base (8 * k.rule.ws.length) ∧ WrOK (S + 56098816#64) 524288) ∧
     WrOK k.leqv.base (8 * k.leqv.ws.length) ∧ WrOK k.wb (8 * k.walk.length) ∧
     k.wb.toNat + 8 * k.walk.length ≤ 2 ^ 64 ∧
     WrOK (ConLecheX86.Prove.View.WholeM.limbW M.toLMap S) M.cLimb ∧ S.toNat + M.endB ≤ 2 ^ 64 ∧
@@ -81,7 +81,7 @@ structure KeptMore (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (fe : EnvV) (k :
   lsBack : ∀ u v, σ.lsimp.get? u = some v → ∃ lu,
     σ.store.decodeL u = some lu ∧ σ.store.decodeL v = some (Level.simplify lu)
   liveT89 : ∀ h v, ((σ.constTy.get? h = some v ∧ v ≠ 1) ∨ σ.constVal.get? h = some v) → ConLecheX86.Prove.F7.LiveE σ.store v
-  liveRB : ∀ key v, σ.ruleBody.get? key = some v → ConLecheX86.Prove.F7.LiveE σ.store v
+  liveRB : ∀ key v, σ.RuleHas key v → ConLecheX86.Prove.F7.LiveE σ.store v
   maxNat : σ.maxNatSize = ConLeche.Cached.maxNatSizeDefault
   limbLen : k.lsp.length = M.cLimb / 8
   bools : ∃ nil : Handle, σ.store.node? nil = some (.ls []) ∧
@@ -152,7 +152,8 @@ theorem keptGeom_accM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {S B : BitVec
   simp only [keptAccW, ConLecheX86.F2.Prove.View.KeptW.lbvI, ConLecheX86.Prove.F5.Read.LbvImg.acc,
     ConLecheX86.Prove.Store.SideAcc, ConLecheX86.Prove.Store.T1Acc, ConLecheX86.Prove.Store.SideImg.n] at ha ⊢
   obtain ⟨h16, h16'⟩ := Prod.mk.inj h16
-  rw [h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h16', h17, h18, h19]
+  obtain ⟨h3, h3'⟩ := Prod.mk.inj h3
+  rw [h1, h2, h3, h3', h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h16', h17, h18, h19]
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, -⟩ := ha
   exact ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, hmem⟩
 

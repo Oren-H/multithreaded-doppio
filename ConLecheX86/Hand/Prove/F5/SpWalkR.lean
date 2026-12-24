@@ -195,40 +195,40 @@ theorem cells_area : ∀ (vs : List (BitVec 32)) (a : BitVec 64), 4 * vs.length 
     X86WP.Heap.pointsToWords32 a vs ⊢ memRegion a (4 * vs.length)
   | [], a, _ => by rw [List.length_nil, Nat.mul_zero, memRegion_zero]; exact Entails.refl _
   | v :: vs, a, hk => by
-    rw [List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by omega,
-      memRegion_split a 4 (4 * vs.length) (by simp at hk; omega), four_cell]
+    rw [List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by lia,
+      memRegion_split a 4 (4 * vs.length) (by simp at hk; lia), four_cell]
     exact sepConj_mono (Entails.sepExists_intro (P := fun v => a ↦₃₂ v) v)
-      (cells_area vs _ (by simp at hk; omega))
+      (cells_area vs _ (by simp at hk; lia))
 
 /-- The area below `p` and the cells at `p` are the area below `T`. -/
 theorem fold_area {lo p : BitVec 64} {vs : List (BitVec 32)} {T : Nat} (hp : p.toNat + 4 * vs.length = T)
     (hlo : lo.toNat ≤ p.toNat) (hT : T < 2 ^ 64) :
     memRegion lo (p.toNat - lo.toNat) ∗ X86WP.Heap.pointsToWords32 p vs ⊢ memRegion lo (T - lo.toNat) := by
-  rw [show T - lo.toNat = (p.toNat - lo.toNat) + 4 * vs.length by omega, memRegion_split lo _ _ (by omega)]
+  rw [show T - lo.toNat = (p.toNat - lo.toNat) + 4 * vs.length by lia, memRegion_split lo _ _ (by lia)]
   have ep : lo + BitVec.ofNat 64 (p.toNat - lo.toNat) = p := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [ep]
-  exact sepConj_mono_right (cells_area vs p (by omega))
+  exact sepConj_mono_right (cells_area vs p (by lia))
 
 /-- The four bytes below the `n` bytes below `r` cut from the area. -/
 theorem area_cut (lo r : BitVec 64) (n m : Nat) (hm : m = n + 4) (h : lo.toNat + m ≤ r.toNat) :
     memRegion lo (r.toNat - n - lo.toNat) =
       (memRegion (r - BitVec.ofNat 64 m) 4 ∗ memRegion lo (r.toNat - m - lo.toNat)) := by
   have hr := r.isLt
-  have := memRegion_split lo (r.toNat - m - lo.toNat) 4 (by omega)
-  rw [show r.toNat - m - lo.toNat + 4 = r.toNat - n - lo.toNat by omega] at this
+  have := memRegion_split lo (r.toNat - m - lo.toNat) 4 (by lia)
+  rw [show r.toNat - m - lo.toNat + 4 = r.toNat - n - lo.toNat by lia] at this
   rw [this, sepConj_comm]
   congr 2
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem subN (r : BitVec 64) (n : Nat) (h : n ≤ r.toNat) : (r - BitVec.ofNat 64 n).toNat = r.toNat - n := by
   have := r.isLt
   rw [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem c4 (p : BitVec 64) (v : BitVec 32) (vs : List (BitVec 32)) :
     X86WP.Heap.pointsToWords32 (p - 4#64) (v :: vs) =
@@ -238,25 +238,25 @@ theorem c4 (p : BitVec 64) (v : BitVec 32) (vs : List (BitVec 32)) :
 theorem c8 (p : BitVec 64) (v : BitVec 32) (vs : List (BitVec 32)) :
     X86WP.Heap.pointsToWords32 (p - 8#64) (v :: vs) =
       (((p - 8#64) ↦₃₂ v) ∗ X86WP.Heap.pointsToWords32 (p - 4#64) vs) := by
-  rw [X86WP.Heap.pointsToWords32_cons, show p - 8#64 + 4#64 = p - 4#64 by bv_omega]
+  rw [X86WP.Heap.pointsToWords32_cons, show p - 8#64 + 4#64 = p - 4#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
 
 theorem c12 (p : BitVec 64) (v : BitVec 32) (vs : List (BitVec 32)) :
     X86WP.Heap.pointsToWords32 (p - 12#64) (v :: vs) =
       (((p - 12#64) ↦₃₂ v) ∗ X86WP.Heap.pointsToWords32 (p - 8#64) vs) := by
-  rw [X86WP.Heap.pointsToWords32_cons, show p - 12#64 + 4#64 = p - 8#64 by bv_omega]
+  rw [X86WP.Heap.pointsToWords32_cons, show p - 12#64 + 4#64 = p - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
 
 theorem c16 (p : BitVec 64) (v : BitVec 32) (vs : List (BitVec 32)) :
     X86WP.Heap.pointsToWords32 (p - 16#64) (v :: vs) =
       (((p - 16#64) ↦₃₂ v) ∗ X86WP.Heap.pointsToWords32 (p - 12#64) vs) := by
-  rw [X86WP.Heap.pointsToWords32_cons, show p - 16#64 + 4#64 = p - 12#64 by bv_omega]
+  rw [X86WP.Heap.pointsToWords32_cons, show p - 16#64 + 4#64 = p - 12#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
 
 /-- The sixteen bytes below `r` as four cells and the area below them. -/
 theorem area16 (lo r : BitVec 64) (h : lo.toNat + 16 ≤ r.toNat) :
     memRegion lo (r.toNat - lo.toNat) =
       (memRegion (r - 4#64) 4 ∗ (memRegion (r - 8#64) 4 ∗ (memRegion (r - 12#64) 4 ∗
         (memRegion (r - 16#64) 4 ∗ memRegion lo (r.toNat - 16 - lo.toNat))))) := by
-  rw [memRegion_split_below (lo := lo) (r := r) (n := 4) (by omega),
-    area_cut lo r 4 8 rfl (by omega), area_cut lo r 8 12 rfl (by omega), area_cut lo r 12 16 rfl (by omega)]
+  rw [memRegion_split_below (lo := lo) (r := r) (n := 4) (by lia),
+    area_cut lo r 4 8 rfl (by lia), area_cut lo r 8 12 rfl (by lia), area_cut lo r 12 16 rfl (by lia)]
 
 set_option maxHeartbeats 4000000 in
 /-- **The region of the walk's cut**: a turn of up to four rounds. -/
@@ -269,26 +269,26 @@ theorem sp_loop {SP SP1 SP2 SP3 SPD GU : String} {k : Nat} (hk : XInfixAt (spBlk
   obtain ⟨hf, -, hlf, -⟩ := app_kids hok.wf hv
   obtain ⟨vf, hvf⟩ := Option.isSome_iff_exists.mp hlf
   obtain ⟨htagf, hflf, h1f, h2f, h32f⟩ := live_facts hok hvf
-  have hdi' : s.regs.rdi.toBitVec.toNat + 2 < x.img.us.length := by omega
+  have hdi' : s.regs.rdi.toBitVec.toNat + 2 < x.img.us.length := by lia
   have hu1' : x.img.us.getD (cur + 1) 0#32 = BitVec.ofNat 32 f := hu1
   have hu2' : x.img.us.getD (cur + 2) 0#32 = BitVec.ofNat 32 a := hu2
   have hrspN := s.regs.rsp.toBitVec.isLt
   have hK14 : s.regs.r14 = t0.regs.r14 := hK.2.2.2.2.2.2.2.2.2.2.1
   have hK15 : s.regs.r15 = t0.regs.r15 := hK.2.2.2.2.2.2.2.2.2.2.2.1
-  have s4 := subN s.regs.rsp.toBitVec 4 (by omega)
-  have s8 := subN s.regs.rsp.toBitVec 8 (by omega)
-  have s12 := subN s.regs.rsp.toBitVec 12 (by omega)
-  have s16 := subN s.regs.rsp.toBitVec 16 (by omega)
-  have hsplit := area16 lo s.regs.rsp.toBitVec (by omega)
+  have s4 := subN s.regs.rsp.toBitVec 4 (by lia)
+  have s8 := subN s.regs.rsp.toBitVec 8 (by lia)
+  have s12 := subN s.regs.rsp.toBitVec 12 (by lia)
+  have s16 := subN s.regs.rsp.toBitVec 16 (by lia)
+  have hsplit := area16 lo s.regs.rsp.toBitVec (by lia)
   rw [hsplit]
   have hw1 : WrOK (s.regs.rsp.toBitVec - 4#64) 4 := hwr.within (by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
   have hw2 : WrOK (s.regs.rsp.toBitVec - 8#64) 4 := hwr.within (by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
   have hw3 : WrOK (s.regs.rsp.toBitVec - 12#64) 4 := hwr.within (by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
   have hw4' : WrOK (s.regs.rsp.toBitVec - 16#64) 4 := hwr.within (by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
   xstep 8
   case ht =>
     xend
@@ -297,15 +297,15 @@ theorem sp_loop {SP SP1 SP2 SP3 SPD GU : String} {k : Nat} (hk : XInfixAt (spBlk
     rw [← hK15, ← hK14]
     refine SepProp.Satisfies.mono ?_ hm
     rw [← sepConj_assoc]
-    exact sepConj_mono_left (fold_area (by rw [List.length_map]; exact hsp) (by omega) hT)
+    exact sepConj_mono_left (fold_area (by rw [List.length_map]; exact hsp) (by lia) hT)
   rename_i hroom
   have hlim16 : lim.toNat ≤ s.regs.rsp.toBitVec.toNat - 16 + 16 := by
-    simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hroom; omega
+    simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hroom; lia
   rw [hdi, hu1', hu2']
   generalize hr1 : BitVec.setWidth 64 (BitVec.ofNat 32 f) = r1
   generalize BitVec.setWidth 64 (BitVec.ofNat 32 a) = ax1
-  have hr1N : r1.toNat = f := by rw [← hr1]; exact unit_zext (by omega)
-  have hb1 : r1.toNat < x.img.us.length := by omega
+  have hr1N : r1.toNat = f := by rw [← hr1]; exact unit_zext (by lia)
+  have hb1 : r1.toNat < x.img.us.length := by lia
   xstep 5
   ·
     rename_i hb
@@ -313,21 +313,21 @@ theorem sp_loop {SP SP1 SP2 SP3 SPD GU : String} {k : Nat} (hk : XInfixAt (spBlk
     have hna := not_app_of_tag htagf hb
     xend
     refine ⟨hK, Or.inr ⟨1, a :: ws, f, s.regs.rsp.toBitVec - 4#64, ?_, ?_, ?_, hlf, hr1N, ?_, ?_, ?_, ?_,
-      by omega, by omega, ?_, ?_, ?_, fun h => absurd h (by decide), rfl, ?_⟩⟩
+      by lia, by lia, ?_, ?_, ?_, fun h => absurd h (by decide), rfl, ?_⟩⟩
     · rw [hargs, appArgsAccS_app hv hf, appArgsAccS_other hvf hna]
     · rw [hnum, numArgsS_app hv hf, numArgsS_other hvf hna, List.length_cons]
     · rw [hfn, appFnS_app hv hf, appFnS_other hvf hna]
-    · simp only [List.length_cons]; omega
-    · rw [s4]; simp only [List.length_cons]; omega
-    · rw [s4]; omega
+    · simp only [List.length_cons]; lia
+    · rw [s4]; simp only [List.length_cons]; lia
+    · rw [s4]; lia
     · show (s.regs.rsp.toBitVec - 16#64).toNat + 16 = _
-      rw [s16, s4]; omega
-    · simp only [List.length_cons]; omega
-    · simp only [List.length_cons]; omega
+      rw [s16, s4]; lia
+    · simp only [List.length_cons]; lia
+    · simp only [List.length_cons]; lia
     · show lim.toNat ≤ (s.regs.rsp.toBitVec - 16#64).toNat + 16
       rw [s16]; exact hlim16
-    · rw [s4, area_cut lo s.regs.rsp.toBitVec 4 8 rfl (by omega), area_cut lo s.regs.rsp.toBitVec 8 12 rfl (by omega),
-        area_cut lo s.regs.rsp.toBitVec 12 16 rfl (by omega), List.map_cons, c4, ← hK15, ← hK14]
+    · rw [s4, area_cut lo s.regs.rsp.toBitVec 4 8 rfl (by lia), area_cut lo s.regs.rsp.toBitVec 8 12 rfl (by lia),
+        area_cut lo s.regs.rsp.toBitVec 12 16 rfl (by lia), List.map_cons, c4, ← hK15, ← hK14]
       xsep hm
   rename_i hb
   rw [hr1N] at hb
@@ -342,8 +342,8 @@ theorem sp_loop {SP SP1 SP2 SP3 SPD GU : String} {k : Nat} (hk : XInfixAt (spBlk
   rw [hr1N, hw1f', hw2f']
   generalize hr2 : BitVec.setWidth 64 (BitVec.ofNat 32 f2) = r2
   generalize BitVec.setWidth 64 (BitVec.ofNat 32 a2) = ax2
-  have hr2N : r2.toNat = f2 := by rw [← hr2]; exact unit_zext (by omega)
-  have hb2 : r2.toNat < x.img.us.length := by omega
+  have hr2N : r2.toNat = f2 := by rw [← hr2]; exact unit_zext (by lia)
+  have hb2 : r2.toNat < x.img.us.length := by lia
   xstep 5
   ·
     rename_i hb
@@ -351,21 +351,21 @@ theorem sp_loop {SP SP1 SP2 SP3 SPD GU : String} {k : Nat} (hk : XInfixAt (spBlk
     have hna := not_app_of_tag htagf2 hb
     xend
     refine ⟨hK, Or.inr ⟨2, a2 :: a :: ws, f2, s.regs.rsp.toBitVec - 8#64, ?_, ?_, ?_, hlf2, hr2N, ?_, ?_, ?_, ?_,
-      by omega, by omega, ?_, ?_, ?_, fun h => absurd h (by decide), rfl, ?_⟩⟩
+      by lia, by lia, ?_, ?_, ?_, fun h => absurd h (by decide), rfl, ?_⟩⟩
     · rw [hargs, appArgsAccS_app hv hf, appArgsAccS_app hvf hf2, appArgsAccS_other hvf2 hna]
     · rw [hnum, numArgsS_app hv hf, numArgsS_app hvf hf2, numArgsS_other hvf2 hna, List.length_cons,
         List.length_cons]
     · rw [hfn, appFnS_app hv hf, appFnS_app hvf hf2, appFnS_other hvf2 hna]
-    · simp only [List.length_cons]; omega
-    · rw [s8]; simp only [List.length_cons]; omega
-    · rw [s8]; omega
+    · simp only [List.length_cons]; lia
+    · rw [s8]; simp only [List.length_cons]; lia
+    · rw [s8]; lia
     · show (s.regs.rsp.toBitVec - 16#64).toNat + 16 = _
-      rw [s16, s8]; omega
-    · simp only [List.length_cons]; omega
-    · simp only [List.length_cons]; omega
+      rw [s16, s8]; lia
+    · simp only [List.length_cons]; lia
+    · simp only [List.length_cons]; lia
     · show lim.toNat ≤ (s.regs.rsp.toBitVec - 16#64).toNat + 16
       rw [s16]; exact hlim16
-    · rw [s8, area_cut lo s.regs.rsp.toBitVec 8 12 rfl (by omega), area_cut lo s.regs.rsp.toBitVec 12 16 rfl (by omega),
+    · rw [s8, area_cut lo s.regs.rsp.toBitVec 8 12 rfl (by lia), area_cut lo s.regs.rsp.toBitVec 12 16 rfl (by lia),
         List.map_cons, List.map_cons, c8, c4, ← hK15, ← hK14]
       xsep hm
   rename_i hb
@@ -381,8 +381,8 @@ theorem sp_loop {SP SP1 SP2 SP3 SPD GU : String} {k : Nat} (hk : XInfixAt (spBlk
   rw [hr2N, hw1f2', hw2f2']
   generalize hr3 : BitVec.setWidth 64 (BitVec.ofNat 32 f3) = r3
   generalize BitVec.setWidth 64 (BitVec.ofNat 32 a3) = ax3
-  have hr3N : r3.toNat = f3 := by rw [← hr3]; exact unit_zext (by omega)
-  have hb3 : r3.toNat < x.img.us.length := by omega
+  have hr3N : r3.toNat = f3 := by rw [← hr3]; exact unit_zext (by lia)
+  have hb3 : r3.toNat < x.img.us.length := by lia
   xstep 5
   ·
     rename_i hb
@@ -390,22 +390,22 @@ theorem sp_loop {SP SP1 SP2 SP3 SPD GU : String} {k : Nat} (hk : XInfixAt (spBlk
     have hna := not_app_of_tag htagf3 hb
     xend
     refine ⟨hK, Or.inr ⟨3, a3 :: a2 :: a :: ws, f3, s.regs.rsp.toBitVec - 12#64, ?_, ?_, ?_, hlf3, hr3N, ?_, ?_,
-      ?_, ?_, by omega, by omega, ?_, ?_, ?_, fun h => absurd h (by decide), rfl, ?_⟩⟩
+      ?_, ?_, by lia, by lia, ?_, ?_, ?_, fun h => absurd h (by decide), rfl, ?_⟩⟩
     · rw [hargs, appArgsAccS_app hv hf, appArgsAccS_app hvf hf2, appArgsAccS_app hvf2 hf3,
         appArgsAccS_other hvf3 hna]
     · rw [hnum, numArgsS_app hv hf, numArgsS_app hvf hf2, numArgsS_app hvf2 hf3, numArgsS_other hvf3 hna,
         List.length_cons, List.length_cons, List.length_cons]
     · rw [hfn, appFnS_app hv hf, appFnS_app hvf hf2, appFnS_app hvf2 hf3, appFnS_other hvf3 hna]
-    · simp only [List.length_cons]; omega
-    · rw [s12]; simp only [List.length_cons]; omega
-    · rw [s12]; omega
+    · simp only [List.length_cons]; lia
+    · rw [s12]; simp only [List.length_cons]; lia
+    · rw [s12]; lia
     · show (s.regs.rsp.toBitVec - 16#64).toNat + 16 = _
-      rw [s16, s12]; omega
-    · simp only [List.length_cons]; omega
-    · simp only [List.length_cons]; omega
+      rw [s16, s12]; lia
+    · simp only [List.length_cons]; lia
+    · simp only [List.length_cons]; lia
     · show lim.toNat ≤ (s.regs.rsp.toBitVec - 16#64).toNat + 16
       rw [s16]; exact hlim16
-    · rw [s12, area_cut lo s.regs.rsp.toBitVec 12 16 rfl (by omega), List.map_cons, List.map_cons, List.map_cons,
+    · rw [s12, area_cut lo s.regs.rsp.toBitVec 12 16 rfl (by lia), List.map_cons, List.map_cons, List.map_cons,
         c12, c8, c4, ← hK15, ← hK14]
       xsep hm
   rename_i hb
@@ -421,8 +421,8 @@ theorem sp_loop {SP SP1 SP2 SP3 SPD GU : String} {k : Nat} (hk : XInfixAt (spBlk
   rw [hr3N, hw1f3', hw2f3']
   generalize hr4 : BitVec.setWidth 64 (BitVec.ofNat 32 f4) = r4
   generalize BitVec.setWidth 64 (BitVec.ofNat 32 a4) = ax4
-  have hr4N : r4.toNat = f4 := by rw [← hr4]; exact unit_zext (by omega)
-  have hb4 : r4.toNat < x.img.us.length := by omega
+  have hr4N : r4.toNat = f4 := by rw [← hr4]; exact unit_zext (by lia)
+  have hb4 : r4.toNat < x.img.us.length := by lia
   xrun hk
   ·
     rename_i hb
@@ -431,16 +431,16 @@ theorem sp_loop {SP SP1 SP2 SP3 SPD GU : String} {k : Nat} (hk : XInfixAt (spBlk
     xcut (.loop f4 (a4 :: a3 :: a2 :: a :: ws))
     · refine ⟨hK, hr4N, ?_, ?_, ?_, ?_, ?_, ⟨f5, a5, hvf4⟩, ?_, hok, hacc, hwS, hlo16, ?_, hwr, hT⟩
       · show (s.regs.rsp.toBitVec - 16#64).toNat + _ = T
-        rw [s16]; simp only [List.length_cons]; omega
-      · simp only [List.length_cons]; omega
+        rw [s16]; simp only [List.length_cons]; lia
+      · simp only [List.length_cons]; lia
       · rw [hnum, numArgsS_app hv hf, numArgsS_app hvf hf2, numArgsS_app hvf2 hf3, numArgsS_app hvf3 hf4]
         simp only [List.length_cons]
       · rw [hargs, appArgsAccS_app hv hf, appArgsAccS_app hvf hf2, appArgsAccS_app hvf2 hf3,
           appArgsAccS_app hvf3 hf4]
       · rw [hfn, appFnS_app hv hf, appFnS_app hvf hf2, appFnS_app hvf2 hf3, appFnS_app hvf3 hf4]
-      · simp only [List.length_cons]; omega
+      · simp only [List.length_cons]; lia
       · show lo.toNat + 16 ≤ (s.regs.rsp.toBitVec - 16#64).toNat
-        rw [s16]; omega
+        rw [s16]; lia
     · show SepProp.Satisfies _ _
       rw [s16, List.map_cons, List.map_cons, List.map_cons, List.map_cons, c16, c12, c8, c4]
       xsep hm
@@ -452,7 +452,7 @@ theorem sp_loop {SP SP1 SP2 SP3 SPD GU : String} {k : Nat} (hk : XInfixAt (spBlk
     have hna := not_app_of_tag htagf4 hb
     xend
     refine ⟨hK, Or.inr ⟨4, a4 :: a3 :: a2 :: a :: ws, f4, s.regs.rsp.toBitVec - 16#64, ?_, ?_, ?_, hlf4, hr4N, ?_,
-      ?_, ?_, ?_, by omega, by omega, ?_, ?_, ?_, fun _ => rfl, rfl, ?_⟩⟩
+      ?_, ?_, ?_, by lia, by lia, ?_, ?_, ?_, fun _ => rfl, rfl, ?_⟩⟩
     · rw [hargs, appArgsAccS_app hv hf, appArgsAccS_app hvf hf2, appArgsAccS_app hvf2 hf3,
         appArgsAccS_app hvf3 hf4, appArgsAccS_other hvf4 hna]
     · rw [hnum, numArgsS_app hv hf, numArgsS_app hvf hf2, numArgsS_app hvf2 hf3, numArgsS_app hvf3 hf4,
@@ -460,13 +460,13 @@ theorem sp_loop {SP SP1 SP2 SP3 SPD GU : String} {k : Nat} (hk : XInfixAt (spBlk
       simp only [List.length_cons]
     · rw [hfn, appFnS_app hv hf, appFnS_app hvf hf2, appFnS_app hvf2 hf3, appFnS_app hvf3 hf4,
         appFnS_other hvf4 hna]
-    · simp only [List.length_cons]; omega
-    · rw [s16]; simp only [List.length_cons]; omega
-    · rw [s16]; omega
+    · simp only [List.length_cons]; lia
+    · rw [s16]; simp only [List.length_cons]; lia
+    · rw [s16]; lia
     · show (s.regs.rsp.toBitVec - 16#64).toNat + 16 = _
-      omega
-    · simp only [List.length_cons]; omega
-    · simp only [List.length_cons]; omega
+      lia
+    · simp only [List.length_cons]; lia
+    · simp only [List.length_cons]; lia
     · show lim.toNat ≤ (s.regs.rsp.toBitVec - 16#64).toNat + 16
       rw [s16]; exact hlim16
     · rw [s16, List.map_cons, List.map_cons, List.map_cons, List.map_cons, c16, c12, c8, c4, ← hK15, ← hK14]
@@ -499,7 +499,7 @@ theorem spOut_with {s s' : MachineData} (hK : KeptSp s s') (m : DataMem) :
 
 theorem add_toNat64 {r : BitVec 64} {c n : Nat} (hc : c < 2 ^ 64) (h : r.toNat + c = n) (hn : n < 2 ^ 64) :
     (r + BitVec.ofNat 64 c).toNat = n := by
-  rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hc]; omega
+  rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hc]; lia
 
 set_option maxHeartbeats 1000000 in
 /-- **A site of the walk**: the caller's code holds the walk at `SP`, its exit blocks `sp3Blk`, `sp2Blk` anywhere,
@@ -566,13 +566,13 @@ theorem sp_exit {SP SP1 SP2 SP3 SPD GU : String} {bD : Program} {k k3 k2 k1 e : 
     have hr := runs_of_wpS_cont (post := T) hbD hm2 (by
       rw [he]
       exact hret s' args h hargs hnum hfn hlh (by rw [hdi']; exact hdih) hle (by rw [hsi']; exact hq)
-        (by rw [hsi']; exact hloq) (by rw [hsp']; omega) (by rw [hsp']; exact hlimq))
+        (by rw [hsi']; exact hloq) (by rw [hsp']; lia) (by rw [hsp']; exact hlimq))
     rw [spOut_with hK'] at hr
     exact hr
   have hsT := st.data.regs.rsp.toBitVec.isLt
   have hqT := q.isLt
   obtain _ | _ | _ | _ | _ | i := i
-  · omega
+  · lia
   ·
     rw [hpc, show exitLab SP1 SP2 SP3 SPD (0 + 1) = SP1 from rfl]
     refine region_enter (m := st.data.dmem) h1 (label_head h1 rfl) hm' ?_
@@ -582,7 +582,7 @@ theorem sp_exit {SP SP1 SP2 SP3 SPD GU : String} {bD : Program} {k k3 k2 k1 e : 
     · exact hK
     · rfl
     · show st.data.regs.rsp.toBitVec + 12#64 = q
-      exact BitVec.eq_of_toNat_eq (add_toNat64 (by decide) (by omega) hqT)
+      exact BitVec.eq_of_toNat_eq (add_toNat64 (by decide) (by lia) hqT)
     · rfl
     · exact hm2
   ·
@@ -595,7 +595,7 @@ theorem sp_exit {SP SP1 SP2 SP3 SPD GU : String} {bD : Program} {k k3 k2 k1 e : 
     · exact hK
     · rfl
     · show st.data.regs.rsp.toBitVec + 8#64 = q
-      exact BitVec.eq_of_toNat_eq (add_toNat64 (by decide) (by omega) hqT)
+      exact BitVec.eq_of_toNat_eq (add_toNat64 (by decide) (by lia) hqT)
     · rfl
     · exact hm2
   ·
@@ -608,12 +608,12 @@ theorem sp_exit {SP SP1 SP2 SP3 SPD GU : String} {bD : Program} {k k3 k2 k1 e : 
     · exact hK
     · rfl
     · show st.data.regs.rsp.toBitVec + 4#64 = q
-      exact BitVec.eq_of_toNat_eq (add_toNat64 (by decide) (by omega) hqT)
+      exact BitVec.eq_of_toNat_eq (add_toNat64 (by decide) (by lia) hqT)
     · rfl
     · exact hm2
   ·
     rw [hpc, show exitLab SP1 SP2 SP3 SPD (0 + 1 + 1 + 1 + 1) = SPD from rfl, hlD']
     exact hcont st.data hK rfl (hrsi rfl) rfl hm'
-  · omega
+  · lia
 
 end ConLecheX86.Hand.Prove.F5.SpWalkR

@@ -93,7 +93,7 @@ theorem r_acall_let' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
   xrun hk
   xcallHe hlet with (⟨x.p, x.q.img, x.q.vi, g.wi.ids, idxVal g.idx, .letE v1 v2 v3 v4 v5, M⟩ : Args V ExprRec)
     (frame := F)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [paLetCT, applyCT, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     xent
@@ -156,7 +156,7 @@ theorem r_acall_proj' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
   xrun hk
   xcallHe hproj with (⟨x.p, x.q.img, x.q.vi, g.wi.ids, idxVal g.idx, .proj v1 v2 v3, M⟩ : Args V ExprRec)
     (frame := F)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [paProjCT, applyCT, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     xent
@@ -218,14 +218,14 @@ theorem r_acall_const' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
   have hlacc : LAccC cap t.regs.r14.toBitVec g.wi := hpacc.2.2.2.1.2
   obtain ⟨hn, hb64⟩ := hlok.areas.1
   have hLW : WrOK g.wi.c.LA.b (8 * g.wi.c.LA.W.length) := hlacc.2.1.2.2.1.1
-  have hon' : o + us.length ≤ g.wi.c.LA.W.length := by omega
+  have hon' : o + us.length ≤ g.wi.c.LA.W.length := by lia
   simp only [FMem, PCells, qw, wcells_r9, LCellsC_def, LCells_def, Obj.ObjCells_def, Obj.AreaCells_def] at hmem ⊢
   rw [← h14, ← h15] at hmem ⊢
   rw [lw_split_r9 g.wi.c.LA.b g.wi.c.LA.W hon', hW, ← ho, ← hdx] at hmem ⊢
   xrun hk
   xcallHe hconst with (⟨x.p, x.q.img, x.q.vi, g.wi.ids, idxVal g.idx, .const v1 us, M⟩ : Args V ExprRec)
     (frame := F)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [paConstCT, applyBCT, PaConst.buf, PaConst.ids64, callEntry, MachineData.noMem,
       Reg64s.get64, Reg64s.set64]
@@ -240,7 +240,7 @@ theorem r_acall_const' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
       rw [hsi]; exact e2
     · show s.regs.rcx.toBitVec.toNat = us.length
       rw [hcx]; exact hcnt
-    · omega
+    · lia
   case hacc =>
     refine ⟨?_, ?_, hpacc.2.2.1, by show ConLecheX86.Prove.F1.Apply.NamAcc s.regs.r14.toBitVec; rw [h14]; exact hpacc.2.2.2.2, ?_⟩
     · show StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec x.q.img
@@ -248,7 +248,7 @@ theorem r_acall_const' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
     · show V.acc s.regs.r14.toBitVec x.q.vi
       rw [h14]; exact hpacc.2.1
     · show WrOK s.regs.rdx.toBitVec (8 * us.length)
-      rw [hdx, ho]; exact hLW.sub (8 * o) (8 * us.length) (by omega)
+      rw [hdx, ho]; exact hLW.sub (8 * o) (8 * us.length) (by lia)
   case hstk => exact stk_call_r9 hsp hstk hdc
   case hend =>
     intro ra' a' s' hends hm'
@@ -258,7 +258,7 @@ theorem r_acall_const' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
     simp only [paConstCT, applyBCT, PaConst.bufOut]
     refine wpS_open4_r9 (fun p' img' vi' ids' hφ => ?_)
     obtain ⟨hentry, hok', hvok', hgr', hsa', hva', hia', hidk⟩ := hφ
-    refine wpS_words_r9 (by omega) (fun ws hws => ?_)
+    refine wpS_words_r9 (by lia) (fun ws hws => ?_)
     have hlen := lw_len_r9 g.wi.c.LA.W ws hon' hws
     have hk' := wok_expr_g hpok.2.2 hentry
     xrun hk

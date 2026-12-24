@@ -160,7 +160,7 @@ theorem inRO_take {R : RO} {a : BitVec 64} {rec : List (BitVec 64)} {n : Nat} (h
   obtain ⟨c, hc, o, ha, hlen, hrec⟩ := h
   refine ⟨c, hc, o, ha, ?_, ?_⟩
   · rw [List.length_take]
-    omega
+    lia
   · rw [List.length_take]
     calc rec.take n = (List.take rec.length (List.drop o c.2)).take n := by rw [← hrec]
       _ = List.take (min n rec.length) (List.drop o c.2) := by rw [List.take_take]
@@ -174,7 +174,7 @@ theorem shapeV_take {R : RO} {pa : BitVec 64} {p : BlockShape} {hdr mw cw : List
     ROCells R ⊢ shapeV.cells p pa ∗ ROCells R := by
   have h3' : InRO R (shCtors hdr) (cw.take (3 * csEnd p mw)) := inRO_take h3
   have ha' : FlAcc pa hdr mw (cw.take (3 * csEnd p mw)) :=
-    ⟨ha.1, ha.2.1, fun j hj => ha.2.2 j (by rw [List.length_take] at hj; omega)⟩
+    ⟨ha.1, ha.2.1, fun j hj => ha.2.2 j (by rw [List.length_take] at hj; lia)⟩
   refine Entails.trans (fl_take h1 h2 h3') ?_
   rw [sepConj_comm (ROCells R) (flCells pa hdr mw (cw.take (3 * csEnd p mw)))]
   refine sepConj_mono_left ?_

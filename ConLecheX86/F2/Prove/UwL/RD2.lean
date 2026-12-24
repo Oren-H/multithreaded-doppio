@@ -20,8 +20,8 @@ variable [XHost] {W : KView} {E : Env} {x : KArgs (KView.withEnv W) HDL} {R : Se
 theorem top80 (r0 : BitVec 64) : memRegion (r0 - 80#64) 24 = memRegion (r0 - 80#64) 8 ∗ (memRegion (r0 - 72#64) 8 ∗ memRegion (r0 - 64#64) 8) := by
   have e1 := memRegion_split (r0 - 80#64) 8 16 (by decide)
   have e2 := memRegion_split (r0 - 72#64) 8 8 (by decide)
-  rw [show r0 - 80#64 + BitVec.ofNat 64 8 = r0 - 72#64 by bv_omega] at e1
-  rw [show r0 - 72#64 + BitVec.ofNat 64 8 = r0 - 64#64 by bv_omega] at e2
+  rw [show r0 - 80#64 + BitVec.ofNat 64 8 = r0 - 72#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at e1
+  rw [show r0 - 72#64 + BitVec.ofNat 64 8 = r0 - 64#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at e2
   rw [show (24 : Nat) = 8 + 16 from rfl, e1, show (16 : Nat) = 8 + 8 from rfl, e2]
 
 set_option maxHeartbeats 4000000 in
@@ -34,7 +34,7 @@ theorem r_go_some {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hC : Callees W
   obtain ⟨h1, h2, -, nm, us, cv, hint, hcv, -⟩ := hB.raw_ c rfl
   have hc64 : (BitVec.ofNat 64 c).toNat = c := by
     obtain ⟨-, -, -, -, -, -, -, hc32⟩ := ConLecheX86.F2.Prove.F5c.CtAt.Facts.const_facts hB.way.rep.1 hcv
-    rw [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_ofNat]; lia
   have hinb := hB.inb
   obtain ⟨hL, hbx, hbp, h9⟩ := id hinb
   obtain ⟨hal, hneed, harea⟩ := hL.stk G hC.nc
@@ -74,7 +74,7 @@ theorem r_go_some {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hC : Callees W
     refine hfr.within ?_
     rw [h9]
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat, hr13]
-    omega
+    lia
   case hend =>
     intro ra' a' s' hg hm'
     exact Runs.done (Or.inl (ct_end hg hB.way.r14 hB.way.r15 (absorb (absorb (absorb (absorb (absorb (absorb (absorb hm')))))))))
@@ -83,15 +83,15 @@ theorem r_go_some {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hC : Callees W
     have hrd80 : RdOK (s.regs.rsp.toBitVec + s.regs.r13.toBitVec - 80#64) 8 := by
       refine hfr.within ?_
       have := s.regs.rsp.toBitVec.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat, hr13]; omega
+      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat, hr13]; lia
     have hrd72 : RdOK (s.regs.rsp.toBitVec + s.regs.r13.toBitVec - 72#64) 8 := by
       refine hfr.within ?_
       have := s.regs.rsp.toBitVec.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat, hr13]; omega
+      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat, hr13]; lia
     have hrd64 : RdOK (s.regs.rsp.toBitVec + s.regs.r13.toBitVec - 64#64) 8 := by
       refine hfr.within ?_
       have := s.regs.rsp.toBitVec.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat, hr13]; omega
+      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat, hr13]; lia
     have hcl : (⟨b, levOf (some c), s.regs.r9.toBitVec, args, i, x.a.d, limWord lim⟩ : CoA).cells = Args args (s.regs.rsp.toBitVec + s.regs.r13.toBitVec) := by
       simp only [CoA.cells, Args, ConLecheX86.Prove.F7.p32_eq]; rw [← h9]
     simp only [KAt, afterCall]
@@ -128,7 +128,7 @@ theorem r_go_some {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hC : Callees W
         have h7 : φ' + 262144 ≤ g.φ := hq rfl
         have h8 := hB.way.fuel
         show φ' + 4096 ≤ x.φ
-        omega
+        lia
       · simp only [MemL, Knot, TailFr, LCell] at hm ⊢
         rw [top80]
         xsep hm
@@ -152,8 +152,8 @@ theorem r_go_none {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hC : Callees W
   obtain ⟨-, -, -, hlv, -⟩ := live_facts2 hok hvv
   have hue := Node.units_pos (Node.e ve)
   have huv := Node.units_pos (Node.e vv)
-  have hbxl : s.regs.rbx.toBitVec.toNat < g.x.img.us.length := by rw [hbx]; omega
-  have hbpl : s.regs.rbp.toBitVec.toNat < g.x.img.us.length := by rw [hbp]; omega
+  have hbxl : s.regs.rbx.toBitVec.toNat < g.x.img.us.length := by rw [hbx]; lia
+  have hbpl : s.regs.rbp.toBitVec.toNat < g.x.img.us.length := by rw [hbp]; lia
   have h15 : s.regs.r15.toBitVec = x.B := by rw [hB.way.r15]; exact G.args.1.2.1
   have hBr : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by
     rw [h15]; exact (KAcc.of_geom G.acc.1 hB.way.geo).1.2.1
@@ -217,7 +217,7 @@ theorem r_go_none {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hC : Callees W
     refine hfr.within ?_
     rw [h9]
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat, hr13]
-    omega
+    lia
   case hend =>
     intro ra' a' s' hg hm'
     exact Runs.done (Or.inl (ct_end hg hB.way.r14 hB.way.r15 (absorb (absorb (absorb (absorb (absorb (absorb (absorb hm')))))))))
@@ -226,15 +226,15 @@ theorem r_go_none {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hC : Callees W
     have hrd80 : RdOK (s.regs.rsp.toBitVec + s.regs.r13.toBitVec - 80#64) 8 := by
       refine hfr.within ?_
       have := s.regs.rsp.toBitVec.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat, hr13]; omega
+      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat, hr13]; lia
     have hrd72 : RdOK (s.regs.rsp.toBitVec + s.regs.r13.toBitVec - 72#64) 8 := by
       refine hfr.within ?_
       have := s.regs.rsp.toBitVec.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat, hr13]; omega
+      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat, hr13]; lia
     have hrd64 : RdOK (s.regs.rsp.toBitVec + s.regs.r13.toBitVec - 64#64) 8 := by
       refine hfr.within ?_
       have := s.regs.rsp.toBitVec.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat, hr13]; omega
+      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat, hr13]; lia
     have hcl : (⟨b, levOf none, s.regs.r9.toBitVec, args, i, x.a.d, limWord lim⟩ : CoA).cells = Args args (s.regs.rsp.toBitVec + s.regs.r13.toBitVec) := by
       simp only [CoA.cells, Args, ConLecheX86.Prove.F7.p32_eq]; rw [← h9]
     simp only [KAt, afterCall]
@@ -271,7 +271,7 @@ theorem r_go_none {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hC : Callees W
         have h7 : φ' + 262144 ≤ g.φ := hq rfl
         have h8 := hB.way.fuel
         show φ' + 4096 ≤ x.φ
-        omega
+        lia
       · simp only [MemL, Knot, TailFr, LCell] at hm ⊢
         rw [top80]
         xsep hm

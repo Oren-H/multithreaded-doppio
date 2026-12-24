@@ -61,11 +61,11 @@ theorem list_bytes (p : BitVec 64) (vs : List (BitVec 32)) (h : round8 (4 * vs.l
     IbList p vs ∗ memRegion (p + BitVec.ofNat 64 (4 * vs.length))
         (round8 (4 * vs.length) - 4 * vs.length) ⊢
       memRegion p (round8 (4 * vs.length)) := by
-  have hge : 4 * vs.length ≤ round8 (4 * vs.length) := by unfold round8; omega
-  refine SepProp.entails_trans (sepConj_mono_left (ibList_memRegion p vs (by omega))) ?_
+  have hge : 4 * vs.length ≤ round8 (4 * vs.length) := by unfold round8; lia
+  refine SepProp.entails_trans (sepConj_mono_left (ibList_memRegion p vs (by lia))) ?_
   rw [memRegion_join p (4 * vs.length) (round8 (4 * vs.length) - 4 * vs.length)
-      (p + BitVec.ofNat 64 (4 * vs.length)) rfl (by omega),
-    show 4 * vs.length + (round8 (4 * vs.length) - 4 * vs.length) = round8 (4 * vs.length) from by omega]
+      (p + BitVec.ofNat 64 (4 * vs.length)) rfl (by lia),
+    show 4 * vs.length + (round8 (4 * vs.length) - 4 * vs.length) = round8 (4 * vs.length) from by lia]
   exact SepProp.entails_refl _
 
 /-- **The pure of the fourth factor is the whole assertion's.** The shape of an F11 caller's assertion right
@@ -112,15 +112,15 @@ theorem drop3 {φ ψ χ : Prop} {A1 A2 A3 A4 A5 X6 A7 X8 A9 X10 Z : SepProp} :
   refine sepConj_mono_right (sepConj_mono_right ?_)
   exact sepConj_mono_left pure_drop
 
-theorem off8 (x : BitVec 64) : x - 72#64 + 8#64 = x - 64#64 := by bv_omega
-theorem off16 (x : BitVec 64) : x - 72#64 + 16#64 = x - 56#64 := by bv_omega
-theorem off24 (x : BitVec 64) : x - 72#64 + 24#64 = x - 48#64 := by bv_omega
-theorem off32 (x : BitVec 64) : x - 72#64 + 32#64 = x - 40#64 := by bv_omega
-theorem off40 (x : BitVec 64) : x - 72#64 + 40#64 = x - 32#64 := by bv_omega
-theorem off48 (x : BitVec 64) : x - 72#64 + 48#64 = x - 24#64 := by bv_omega
-theorem off56 (x : BitVec 64) : x - 72#64 + 56#64 = x - 16#64 := by bv_omega
-theorem off64 (x : BitVec 64) : x - 72#64 + 64#64 = x - 8#64 := by bv_omega
-theorem off72 (x : BitVec 64) : x - 72#64 + 72#64 = x := by bv_omega
+theorem off8 (x : BitVec 64) : x - 72#64 + 8#64 = x - 64#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+theorem off16 (x : BitVec 64) : x - 72#64 + 16#64 = x - 56#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+theorem off24 (x : BitVec 64) : x - 72#64 + 24#64 = x - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+theorem off32 (x : BitVec 64) : x - 72#64 + 32#64 = x - 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+theorem off40 (x : BitVec 64) : x - 72#64 + 40#64 = x - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+theorem off48 (x : BitVec 64) : x - 72#64 + 48#64 = x - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+theorem off56 (x : BitVec 64) : x - 72#64 + 56#64 = x - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+theorem off64 (x : BitVec 64) : x - 72#64 + 64#64 = x - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+theorem off72 (x : BitVec 64) : x - 72#64 + 72#64 = x := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-- **The borrow side**: the index is the larger, `rax` was zeroed, and the model's `Nat` subtraction
 saturates to the same `0`. `w` is the arena's payload word and `hw` ties it to the index. -/
@@ -129,14 +129,14 @@ theorem mot_rax_zero {rP nI kb : Nat} {w : BitVec 64}
     (hlt : BitVec.ult (BitVec.setWidth 64 (BitVec.ofNat 32 rP) + BitVec.ofNat 64 nI) w = true) :
     (0#64 : BitVec 64).toNat = rP + nI - kb := by
   rw [BitVec.ult_eq_decide, decide_eq_true_eq] at hlt
-  bv_omega
+  ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 theorem mot_rax_sub {rP nI kb : Nat} {w : BitVec 64}
     (hrP : rP < 2 ^ 32) (hnI : nI < 2 ^ 32) (hkb : kb < 2 ^ 16) (hw : w.toNat = kb)
     (hge : BitVec.ult (BitVec.setWidth 64 (BitVec.ofNat 32 rP) + BitVec.ofNat 64 nI) w = false) :
     (BitVec.setWidth 64 (BitVec.ofNat 32 rP) + BitVec.ofNat 64 nI - w).toNat = rP + nI - kb := by
   rw [BitVec.ult_eq_decide, decide_eq_false_iff_not, Nat.not_lt] at hge
-  bv_omega
+  ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 theorem bvar_of_byte_one {n : Nat} {w : BitVec n} {e : ConLecheX86.Model.NodeE}
     (htag : BitVec.setWidth 32 (BitVec.setWidth 8 w)

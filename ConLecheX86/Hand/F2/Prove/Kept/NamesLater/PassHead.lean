@@ -22,7 +22,7 @@ theorem pn_entry {k : Nat} (hk : XInfixAt passCode k) (x : PLArgs) (R : SepProp)
   xenter hk
   obtain ⟨hr, hdf, hF⟩ := hpre
   have h14 := hF.r14
-  have hw2 : WrOK (t.regs.r14.toBitVec + 58265672#64) 8 := by rw [h14]; exact hF.acc.2.2.2.2.2.2.1.1.within (by bv_omega)
+  have hw2 : WrOK (t.regs.r14.toBitVec + 58265672#64) 8 := by rw [h14]; exact hF.acc.2.2.2.2.2.2.1.1.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
   show wpS _ _ _ _ (Satisfies (PMem x R ra t x.v x.q))
   rw [pmem_split, ← h14]
   obtain ⟨rg, zm, fl, df, dm⟩ := s
@@ -61,12 +61,12 @@ theorem pn_bit {k : Nat} (hk : XInfixAt passCode k) (x : PLArgs) (R : SepProp) (
   obtain ⟨hl1, hl2, hl3, hlp⟩ := root_live hF.ok hF.ok.dt
   obtain ⟨hv1, -, -, -⟩ := root_live hF.ok hF.ok.dv
   rw [← hdx] at hl1 hl2 hlp
-  have hz1 : BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec) = s.regs.rdx.toBitVec := by apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; omega
-  have hz2 : BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rcx.toBitVec) = s.regs.rcx.toBitVec := by apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; omega
+  have hz1 : BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec) = s.regs.rdx.toBitVec := by apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; lia
+  have hz2 : BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rcx.toBitVec) = s.regs.rcx.toBitVec := by apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; lia
   have hrB : RdOK s.regs.r15.toBitVec (4 * x.us.length) := by rw [h15]; exact hF.acc.1
   obtain ⟨hQ1, hQ2, -⟩ := hF.acc.2.2.2.2.2.2.1
   have hw : WrOK (s.regs.r14.toBitVec + 58265664#64) 24 := by rw [h14]; exact hQ1
-  have hnR : RdOK (s.regs.r14.toBitVec + 58265664#64) 8 := RdOK.of_wr (hw.within (by bv_omega))
+  have hnR : RdOK (s.regs.r14.toBitVec + 58265664#64) 8 := RdOK.of_wr (hw.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)))
   have hC := FrLater.CAP_eq
   have hql : q.ws.length = 2097136 := by rw [← hC]; exact hq.1.1
   have hsame : q.ws.length = x.q.ws.length := hq.2
@@ -82,9 +82,9 @@ theorem pn_bit {k : Nat} (hk : XInfixAt passCode k) (x : PLArgs) (R : SepProp) (
     have h0 : (BitVec.setWidth 32 s.regs.r8.toBitVec == 0#32) = false := by assumption
     rw [e4] at h0
     rcases Nat.lt_or_ge t.regs.r8.toBitVec.toNat 1 with h | h
-    · have h1 : t.regs.r8.toBitVec = 0#64 := BitVec.eq_of_toNat_eq (by show _ = 0; omega)
+    · have h1 : t.regs.r8.toBitVec = 0#64 := BitVec.eq_of_toNat_eq (by show _ = 0; lia)
       rw [h1] at h0; exact absurd h0 (by decide)
-    · omega
+    · lia
   xstep 2
   rw [hz1, hz2]
   xrun hk
@@ -97,7 +97,7 @@ theorem pn_bit {k : Nat} (hk : XInfixAt passCode k) (x : PLArgs) (R : SepProp) (
     have hn : q.n.toNat < FrLater.CAP := by
       have h : (2097134#64).ult q.n = false := by assumption
       simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat] at h
-      omega
+      lia
     xcut (.v q q.n)
     · exact ⟨⟨hF, hI.rsp, hI.rbx, hI.rbp, hI.r12, hI.r13, hI.r14, hI.r15, hI.df⟩, by rw [← e3], rfl, hn, hb1, hq⟩
     · rw [pmem_split, ← h14, ← h15]
@@ -106,7 +106,7 @@ theorem pn_bit {k : Nat} (hk : XInfixAt passCode k) (x : PLArgs) (R : SepProp) (
     have hn : q.n.toNat + 1 < FrLater.CAP := by
       have h : (2097134#64).ult q.n = false := by assumption
       simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat] at h
-      omega
+      lia
     have hlpT : x.st.hasLP s.regs.rdx.toBitVec.toNat = true := by
       have h : (x.us.getD s.regs.rdx.toBitVec.toNat 0#32 &&& 512#32 == 0#32) = false := by assumption
       cases h1 : x.st.hasLP s.regs.rdx.toBitVec.toNat
@@ -114,13 +114,13 @@ theorem pn_bit {k : Nat} (hk : XInfixAt passCode k) (x : PLArgs) (R : SepProp) (
       · rfl
     have hwE : WrOK (s.regs.r14.toBitVec + q.n * 4#64 + 58720320#64) 4 := by
       rw [ent_addr, h14]
-      exact hQ2.within (by rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; omega)
-    refine wpS_given (ent_wr (S := s.regs.r14.toBitVec) (i := q.n) (ws := q.ws) (v := BitVec.setWidth 32 s.regs.rdx.toBitVec) (by xent) ent_addr (by omega) (by omega)) (fun hw => ?_)
+      exact hQ2.within (by rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]; lia)
+    refine wpS_given (ent_wr (S := s.regs.r14.toBitVec) (i := q.n) (ws := q.ws) (v := BitVec.setWidth 32 s.regs.rdx.toBitVec) (by xent) ent_addr (by lia) (by lia)) (fun hw => ?_)
     xrun hk
-    have he : (q.n + 1#64).toNat = q.n.toNat + 1 := by rw [BitVec.toNat_add]; show (q.n.toNat + 1) % 2 ^ 64 = _; omega
+    have he : (q.n + 1#64).toNat = q.n.toNat + 1 := by rw [BitVec.toNat_add]; show (q.n.toNat + 1) % 2 ^ 64 = _; lia
     xcut (.v { q with ws := q.ws.set q.n.toNat (BitVec.setWidth 32 s.regs.rdx.toBitVec) } (q.n + 1#64))
     · exact ⟨⟨hF, hI.rsp, hI.rbx, hI.rbp, hI.r12, hI.r13, hI.r14, hI.r15, hI.df⟩, by rw [← e3], rfl, by rw [he]; exact hn, hb1,
-        qok_put (q := q) (m := q.n) hq (by omega) hdx (by omega) hF.ok.dt (by rw [← hdx]; exact hlpT)⟩
+        qok_put (q := q) (m := q.n) hq (by lia) hdx (by lia) hF.ok.dt (by rw [← hdx]; exact hlpT)⟩
     · rw [pmem_split, ← h14, ← h15]
       xsep hm
 
@@ -159,12 +159,12 @@ theorem pn_v {k : Nat} (hk : XInfixAt passCode k) (x : PLArgs) (R : SepProp) (ra
       · rfl
     have hwE : WrOK (s.regs.r14.toBitVec + s.regs.rax.toBitVec * 4#64 + 58720320#64) 4 := by
       rw [ent_addr, h14]
-      exact hQ2.within (by rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; omega)
-    refine wpS_given (ent_wr (S := s.regs.r14.toBitVec) (i := s.regs.rax.toBitVec) (ws := q.ws) (v := BitVec.setWidth 32 s.regs.rcx.toBitVec) (by xent) ent_addr (by omega) (by omega)) (fun hw => ?_)
+      exact hQ2.within (by rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]; lia)
+    refine wpS_given (ent_wr (S := s.regs.r14.toBitVec) (i := s.regs.rax.toBitVec) (ws := q.ws) (v := BitVec.setWidth 32 s.regs.rcx.toBitVec) (by xent) ent_addr (by lia) (by lia)) (fun hw => ?_)
     xrun hk
     xcut (.put { q with ws := q.ws.set s.regs.rax.toBitVec.toNat (BitVec.setWidth 32 s.regs.rcx.toBitVec) } (s.regs.rax.toBitVec + 1#64))
     · exact ⟨⟨hF, hI.rsp, hI.rbx, hI.rbp, hI.r12, hI.r13, hI.r14, hI.r15, hI.df⟩, rfl, hb1,
-        qok_put (q := q) (m := s.regs.rax.toBitVec) hq (by omega) hcx (by omega) hF.ok.dv (by rw [← hcx]; exact hlpT)⟩
+        qok_put (q := q) (m := s.regs.rax.toBitVec) hq (by lia) hcx (by lia) hF.ok.dv (by rw [← hcx]; exact hlpT)⟩
     · rw [pmem_split, ← h14, ← h15]
       xsep hm
 

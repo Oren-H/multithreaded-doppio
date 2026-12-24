@@ -40,7 +40,7 @@ theorem lrAt_lrH (hlink : ∀ {σ : RState} {n : Handle} {c : CInfoH}, KOKL P en
       obtain ⟨cv', hcv', _, _, rfl, _, _⟩ := k1
       exact hcv hcv'
     have R := ConLecheX86.F2.Prove.Walk.Lr.topF_says hk.wf ha (namesDec_of_decNs hks) (levels_of h2 hu) ht h4
-    refine ⟨⟨st', rfl, R.grows⟩, R.wf, ?_⟩
+    refine ⟨⟨st', _, rfl, R.grows⟩, R.wf, ?_⟩
     rw [← extract_all ha]
     exact R.dec
 
@@ -59,5 +59,12 @@ theorem leaveM_ok {σ : RState} (hk : KOKL P env fe σ) : Runs P env fe σ leave
   rw [leaveM_run] at hr
   cases hr
   exact ⟨KOKL.hm hk _ rfl, Store.Ext.refl _, trivial⟩
+
+theorem askSeenByH_ok {σ : RState} (hk : KOKL P env fe σ) (h : Handle) (i : Nat) : Runs P env fe σ (ConLecheX86.Hand.Model.SeenBy.askSeenByH h i) (fun _ _ => True) := by
+  unfold ConLecheX86.Hand.Model.SeenBy.askSeenByH
+  refine Runs.bind (xSeenByH_ok hk h i) (fun a s₁ _ hs₁ _ _ => ?_)
+  split
+  · exact Runs.asks (Runs.pure' hs₁.asked trivial)
+  · exact Runs.pure' hs₁ trivial
 
 end ConLecheX86.F2.Prove.Head

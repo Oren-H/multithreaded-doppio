@@ -48,14 +48,14 @@ theorem rest_min (a : Args) (fe : EnvV) :
       have hdl := congrArg List.length hd
       have hel := congrArg List.length he
       simp only [List.length_drop, List.length_nil, ConLecheX86.Prove.F11.PartTpd.nmin] at hdl hel
-      have hq : a.M.ds.length = a.eds.length := by omega
+      have hq : a.M.ds.length = a.eds.length := by lia
       rw [decide_eq_true hq]
       first | rfl | simp only [targetParamsDefEqF2] | simp [targetParamsDefEqF2]
     | cons y ys =>
       have hdl := congrArg List.length hd
       have hel := congrArg List.length he
       simp only [List.length_drop, List.length_nil, List.length_cons, ConLecheX86.Prove.F11.PartTpd.nmin] at hdl hel
-      have hq : ¬ (a.M.ds.length = a.eds.length) := by omega
+      have hq : ¬ (a.M.ds.length = a.eds.length) := by lia
       rw [decide_eq_false hq]
       first | rfl | simp only [targetParamsDefEqF2] | simp [targetParamsDefEqF2]
   | cons x xs =>
@@ -64,7 +64,7 @@ theorem rest_min (a : Args) (fe : EnvV) :
       have hdl := congrArg List.length hd
       have hel := congrArg List.length he
       simp only [List.length_drop, List.length_nil, List.length_cons, ConLecheX86.Prove.F11.PartTpd.nmin] at hdl hel
-      have hq : ¬ (a.M.ds.length = a.eds.length) := by omega
+      have hq : ¬ (a.M.ds.length = a.eds.length) := by lia
       rw [decide_eq_false hq]
       first | rfl | simp only [targetParamsDefEqF2] | simp [targetParamsDefEqF2]
     | cons y ys =>
@@ -72,7 +72,7 @@ theorem rest_min (a : Args) (fe : EnvV) :
       have hdl := congrArg List.length hd
       have hel := congrArg List.length he
       simp only [List.length_drop, List.length_cons, ConLecheX86.Prove.F11.PartTpd.nmin] at hdl hel
-      omega
+      lia
 
 variable [XHost]
 

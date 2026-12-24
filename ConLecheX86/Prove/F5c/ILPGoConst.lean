@@ -18,7 +18,7 @@ open ConLecheX86.Prove.F5c ConLecheX86.Prove.F5c.ILPGo
 theorem fr_addr {r t : BitVec 64} (h : r = t - BitVec.ofNat 64 56) :
     t = r + 56#64 ∧ t - 8#64 = r + 48#64 ∧ t - 16#64 = r + 40#64 ∧ t - 24#64 = r + 32#64 ∧
       t - 32#64 = r + 24#64 ∧ t - 40#64 = r + 16#64 ∧ t - 48#64 = r + 8#64 ∧ t - 56#64 = r := by
-  subst h; refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> bv_omega
+  subst h; refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 variable [XHost]
 
@@ -50,7 +50,7 @@ theorem const_kids {st : Store} (hwf : st.WF) {h n vs : Handle} (hv : st.viewE? 
 
 omit [XHost] in
 theorem ofNat_toNat_of_lt {n : Nat} (h : n < 2 ^ 32) : (BitVec.ofNat 64 n).toNat = n := by
-  simp only [BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_ofNat]; lia
 
 /-! ## The level buffer: a region of `4 k` bytes as `k` cells of 32 bits -/
 
@@ -97,10 +97,10 @@ theorem region_w32 (a : BitVec 64) (k : Nat) (h : 4 * k ≤ 2 ^ 64) :
     show emp ⊢ ⌜([] : List (BitVec 32)).length = 0⌝ ∗ (ConLecheX86.Prove.Store.pointsToWords32 a [])
     rw [pure_sepConj_of_true (show ([] : List (BitVec 32)).length = 0 from rfl), ConLecheX86.Prove.Store.pointsToWords32_nil]; exact entails_refl _
   | succ k ih =>
-    rw [show 4 * (k + 1) = 4 + 4 * k by omega, memRegion_split a 4 (4 * k) (by omega), memRegion_four,
+    rw [show 4 * (k + 1) = 4 + 4 * k by lia, memRegion_split a 4 (4 * k) (by lia), memRegion_four,
       sepExists_sepConj]
     refine sepExists_elim (fun v => ?_)
-    refine entails_trans (sepConj_mono_right (ih _ (by omega))) ?_
+    refine entails_trans (sepConj_mono_right (ih _ (by lia))) ?_
     rw [sepConj_sepExists]
     refine sepExists_elim (fun cs => ?_)
     rw [sepConj_pure_left_comm]
@@ -180,10 +180,10 @@ theorem w32_region (a : BitVec 64) (cs : List (BitVec 32)) (h : 4 * cs.length �
            exact entails_refl _
   | cons v cs ih =>
     rw [ConLecheX86.Prove.Store.pointsToWords32_cons, List.length_cons,
-      show 4 * (cs.length + 1) = 4 + 4 * cs.length by omega,
-      memRegion_split a 4 (4 * cs.length) (by simp at h; omega), memRegion_four]
+      show 4 * (cs.length + 1) = 4 + 4 * cs.length by lia,
+      memRegion_split a 4 (4 * cs.length) (by simp at h; lia), memRegion_four]
     refine sepConj_mono (sepExists_intro (P := fun v : BitVec 32 => a ↦₃₂ v) v) ?_
-    exact ih _ (by simp at h; omega)
+    exact ih _ (by simp at h; lia)
 
 omit [XHost] in
 theorem buf_split (a : BitVec 64) (cs : List (BitVec 32)) (i : Nat) :

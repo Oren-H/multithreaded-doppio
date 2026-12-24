@@ -52,15 +52,15 @@ theorem strip_nowrap {m : Mem 64} {S base top lim x : BitVec 64} {tys : List Han
         memRegion (top + BitVec.ofNat 64 (4 * tys.length)) (round8 (4 * tys.length) - 4 * tys.length)) ∗
         (memRegion x 8 ∗ F)) :
     top.toNat + round8 (4 * tys.length) < 2 ^ 64 := by
-  have h4 : 4 * tys.length ≤ round8 (4 * tys.length) := by unfold round8; omega
-  have hr : round8 (4 * tys.length) < 2 ^ 64 := by unfold round8; omega
+  have h4 : 4 * tys.length ≤ round8 (4 * tys.length) := by unfold round8; lia
+  have hr : round8 (4 * tys.length) < 2 ^ 64 := by unfold round8; lia
   have hlist : IbList top (G0.cells32 tys) ∗
       memRegion (top + BitVec.ofNat 64 (4 * tys.length)) (round8 (4 * tys.length) - 4 * tys.length) ⊢
       memRegion top (round8 (4 * tys.length)) := by
-    rw [show round8 (4 * tys.length) = 4 * tys.length + (round8 (4 * tys.length) - 4 * tys.length) by omega,
-      memRegion_split _ _ _ (by omega), Nat.add_sub_cancel_left]
+    rw [show round8 (4 * tys.length) = 4 * tys.length + (round8 (4 * tys.length) - 4 * tys.length) by lia,
+      memRegion_split _ _ _ (by lia), Nat.add_sub_cancel_left]
     have hl : (G0.cells32 tys).length = tys.length := by simp [G0.cells32]
-    have := words32_region top (G0.cells32 tys) (by rw [hl]; omega)
+    have := words32_region top (G0.cells32 tys) (by rw [hl]; lia)
     rw [hl] at this
     exact sepConj_mono_left this
   have hm2 : m ⊨ memRegion top (round8 (4 * tys.length)) ∗

@@ -33,41 +33,41 @@ theorem r3q_idx4K (a r : BitVec 64) (hr : 4 * r.toNat < 2 ^ 64) :
     (a + r * 4#64 - a).toNat = 4 * r.toNat := by
   have e : a + r * 4#64 - a = r * 4#64 := by
     generalize r * 4#64 = D
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e]
   simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- The cell index of a byte offset. -/
 theorem r3q_cell4K (r : BitVec 64) (hr : 4 * r.toNat < 2 ^ 64) :
     BitVec.toNat (r * 4#64) / 4 = r.toNat := by
   simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- The byte offset of a carved part from the area's base. -/
 theorem r3q_offK (a : BitVec 64) (o : Nat) (ho : o < 2 ^ 64) : (a + BitVec.ofNat 64 o - a).toNat = o := by
   have e : a + BitVec.ofNat 64 o - a = BitVec.ofNat 64 o := by
     generalize BitVec.ofNat 64 o = D
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt ho]
 
 omit [XHost] in
 theorem r3q_r8_cellsK (M : Nat) : 4 * (r8Of M / 4) = r8Of M := by
   unfold r8Of
-  omega
+  lia
 
 omit [XHost] in
 theorem r3q_r8_geK (M : Nat) : M ≤ r8Of M / 4 := by
   unfold r8Of
-  omega
+  lia
 
 omit [XHost] in
 /-- One more than a register, as a number. -/
 theorem r3q_succK (r : BitVec 64) (h : r.toNat + 1 < 2 ^ 64) : (r + 1#64).toNat = r.toNat + 1 := by
   rw [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! ## Helpers: the 32-bit cell values -/
 
@@ -110,7 +110,7 @@ theorem r3q_enc_ltK {M : Nat} {tg : Std.HashMap Nat Nat}
   | some v =>
     have h1 := hb q v hh
     simp only [enc]
-    omega
+    lia
 
 /-! ## Helpers: the merged prefix -/
 
@@ -118,12 +118,12 @@ omit [XHost] in
 /-- The inner loop's list grows with its bound. -/
 theorem r3q_filtL_len_monoK (tg : Std.HashMap Nat Nat) (p : Nat) {a b : Nat} (ha : p + 1 ≤ a)
     (hab : a ≤ b) : (filtL tg p a).length ≤ (filtL tg p b).length := by
-  obtain ⟨d, rfl⟩ : ∃ d, b = a + d := ⟨b - a, by omega⟩
+  obtain ⟨d, rfl⟩ : ∃ d, b = a + d := ⟨b - a, by lia⟩
   induction d with
   | zero => simp
   | succ d ih =>
-    rw [show a + (d + 1) = (a + d) + 1 from rfl, filtL_succ tg (by omega), List.length_append]
-    omega
+    rw [show a + (d + 1) = (a + d) + 1 from rfl, filtL_succ tg (by lia), List.length_append]
+    lia
 
 omit [XHost] in
 /-- `q` has the target `p`: it is appended. -/
@@ -174,10 +174,10 @@ theorem r3q_bound_leK {M p q : Nat} {tg : Std.HashMap Nat Nat}
     (hb : ∀ a t : Nat, tg[a]? = some t → t < a ∧ a < M) (hpq : p < q) (hqM : q ≤ M) :
     (preL M tg p).length + (filtL tg p q).length ≤ M := by
   have h1 : (filtL tg p q).length ≤ (filtL tg p M).length :=
-    r3q_filtL_len_monoK tg p (by omega) hqM
-  have h2 : (preL M tg (p + 1)).length ≤ M := preL_le hb (by omega)
+    r3q_filtL_len_monoK tg p (by lia) hqM
+  have h2 : (preL M tg (p + 1)).length ≤ M := preL_le hb (by lia)
   rw [preL_succ, List.length_append, mergeAt_eq, List.length_append] at h2
-  omega
+  lia
 
 omit [XHost] in
 /-- One more entry fits: `q` itself is still to come in `p`'s block. -/
@@ -186,21 +186,21 @@ theorem r3q_bound_qK {M p q : Nat} {tg : Std.HashMap Nat Nat}
     (hq : tg[q]? = some p) :
     (preL M tg p).length + (filtL tg p q).length < M := by
   have h1 : (filtL tg p (q + 1)).length ≤ (filtL tg p M).length :=
-    r3q_filtL_len_monoK tg p (by omega) (by omega)
+    r3q_filtL_len_monoK tg p (by lia) (by lia)
   rw [r3q_filtL_qK hpq hq, List.length_append, List.length_singleton] at h1
-  have h2 : (preL M tg (p + 1)).length ≤ M := preL_le hb (by omega)
+  have h2 : (preL M tg (p + 1)).length ≤ M := preL_le hb (by lia)
   rw [preL_succ, List.length_append, mergeAt_eq, List.length_append] at h2
-  omega
+  lia
 
 omit [XHost] in
 /-- One more entry fits: `p` itself is still to come in its own block. -/
 theorem r3q_bound_selfK {M p : Nat} {tg : Std.HashMap Nat Nat}
     (hb : ∀ a t : Nat, tg[a]? = some t → t < a ∧ a < M) (hpM : p < M) (hp : tg[p]? = none) :
     (preL M tg p).length + (filtL tg p M).length < M := by
-  have h2 : (preL M tg (p + 1)).length ≤ M := preL_le hb (by omega)
+  have h2 : (preL M tg (p + 1)).length ≤ M := preL_le hb (by lia)
   rw [preL_succ, List.length_append, r3q_mergeAt_noneK hp, List.length_append,
     List.length_singleton] at h2
-  omega
+  lia
 
 /-! ## Helpers: ORDER's image -/
 
@@ -260,27 +260,27 @@ theorem r_mQK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
   have hoOff : (aO x g - x.hi.hb).toNat = oOff x.o.m g := by
     refine r3q_offK _ _ ?_
     show 8 * 2 ^ g.lg + r8Of x.o.m < 2 ^ 64
-    omega
+    lia
   have htOff : (aT x g - x.hi.hb).toNat = tOff g := by
     refine r3q_offK _ _ ?_
     show 8 * 2 ^ g.lg < 2 ^ 64
-    omega
+    lia
   have hOldW : WrOK (aO x g) (4 * im.os.length) := by
     refine hAw.within ?_
     rw [hoOff, hosl, r3q_r8_cellsK]
     show 8 * 2 ^ g.lg + r8Of x.o.m + r8Of x.o.m ≤ hxOf x
-    omega
+    lia
   have hTW : WrOK (aT x g) (4 * im.ts.length) := by
     refine hAw.within ?_
     rw [htOff, htsl, r3q_r8_cellsK]
     show 8 * 2 ^ g.lg + r8Of x.o.m ≤ hxOf x
-    omega
+    lia
   rw [← hrsi] at hOw
   rw [← hrdi] at hOldW
   rw [← hr8] at hTW
   simp only [fr, bodyC, OrderCells, areaC]
   rw [← hrsi, ← hrdi, ← hr8]
-  have hrdxn : s.regs.rdx.toBitVec.toNat = x.o.m := by rw [hrdx, BitVec.toNat_ofNat]; omega
+  have hrdxn : s.regs.rdx.toBitVec.toNat = x.o.m := by rw [hrdx, BitVec.toNat_ofNat]; lia
   have hcsm : x.o.m ≤ im.cs.length := by rw [hcsl]; exact hmle
   have hosm : x.o.m ≤ im.os.length := by rw [hosl]; exact r3q_r8_geK x.o.m
   have htsm : x.o.m ≤ im.ts.length := by rw [htsl]; exact r3q_r8_geK x.o.m
@@ -288,15 +288,15 @@ theorem r_mQK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
     rw [hbp, List.length_append]
     exact r3q_bound_leK htgb hbxq hqM
   have b4 : (s.regs.rsi.toBitVec + s.regs.rbp.toBitVec * 4#64 - s.regs.rsi.toBitVec).toNat
-      = 4 * s.regs.rbp.toBitVec.toNat := r3q_idx4K _ _ (by omega)
+      = 4 * s.regs.rbp.toBitVec.toNat := r3q_idx4K _ _ (by lia)
   have jcb : BitVec.toNat (s.regs.rbx.toBitVec * 4#64) / 4 = s.regs.rbx.toBitVec.toNat :=
-    r3q_cell4K _ (by omega)
+    r3q_cell4K _ (by lia)
   have jcp : BitVec.toNat (s.regs.rbp.toBitVec * 4#64) / 4 = s.regs.rbp.toBitVec.toNat :=
-    r3q_cell4K _ (by omega)
+    r3q_cell4K _ (by lia)
   have hrbx1 : (s.regs.rbx.toBitVec + 1#64).toNat = s.regs.rbx.toBitVec.toNat + 1 :=
-    r3q_succK _ (by omega)
+    r3q_succK _ (by lia)
   have hrbp1 : (s.regs.rbp.toBitVec + 1#64).toNat = s.regs.rbp.toBitVec.toNat + 1 :=
-    r3q_succK _ (by omega)
+    r3q_succK _ (by lia)
   have eP : im.ts.getD (BitVec.toNat (s.regs.rbx.toBitVec * 4#64) / 4) (0 : BitVec 32)
       = BitVec.ofNat 32 (enc tg[s.regs.rbx.toBitVec.toNat]?) := by
     rw [jcb]; exact hts _ hbxM
@@ -320,15 +320,15 @@ theorem r_mQK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
     have hqlt : s.regs.r9.toBitVec.toNat < x.o.m := by
       rcases Nat.lt_or_ge s.regs.r9.toBitVec.toNat x.o.m with h | h
       · exact h
-      · exact absurd (BitVec.eq_of_toNat_eq (by omega)) hne
+      · exact absurd (BitVec.eq_of_toNat_eq (by lia)) hne
     have t4 : (s.regs.r8.toBitVec + s.regs.r9.toBitVec * 4#64 - s.regs.r8.toBitVec).toNat
-        = 4 * s.regs.r9.toBitVec.toNat := r3q_idx4K _ _ (by omega)
+        = 4 * s.regs.r9.toBitVec.toNat := r3q_idx4K _ _ (by lia)
     have o4 : (s.regs.rdi.toBitVec + s.regs.r9.toBitVec * 4#64 - s.regs.rdi.toBitVec).toNat
-        = 4 * s.regs.r9.toBitVec.toNat := r3q_idx4K _ _ (by omega)
+        = 4 * s.regs.r9.toBitVec.toNat := r3q_idx4K _ _ (by lia)
     have jcq : BitVec.toNat (s.regs.r9.toBitVec * 4#64) / 4 = s.regs.r9.toBitVec.toNat :=
-      r3q_cell4K _ (by omega)
+      r3q_cell4K _ (by lia)
     have hr9s : (s.regs.r9.toBitVec + 1#64).toNat = s.regs.r9.toBitVec.toNat + 1 :=
-      r3q_succK _ (by omega)
+      r3q_succK _ (by lia)
     have hr10sw : BitVec.setWidth 32 s.regs.r10.toBitVec
         = BitVec.ofNat 32 (s.regs.rbx.toBitVec.toNat + 1) := by
       rw [hr10]; exact r3q_sw32K _
@@ -356,7 +356,7 @@ theorem r_mQK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
     ·
       rename_i heq
       have hq : tg[s.regs.r9.toBitVec.toNat]? = some s.regs.rbx.toBitVec.toNat := by
-        refine r3q_enc_someK.mp (r3q_ofNat32_injK (by omega) (r3q_enc_ltK htgb (by omega) _)
+        refine r3q_enc_someK.mp (r3q_ofNat32_injK (by lia) (r3q_enc_ltK htgb (by lia) _)
           (hr10sw.symm.trans (heq.trans eQ))).symm
       have hbplt : s.regs.rbp.toBitVec.toNat < x.o.m := by
         rw [hbp, List.length_append]
@@ -370,18 +370,18 @@ theorem r_mQK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
           hr8, hrdi, hrsi, hrdx, ?_⟩
         · show (im.cs.set _ _).length = x.o.cells.length
           rw [List.length_set]; exact hcsl
-        · rw [hr9s]; omega
-        · rw [hr9s]; omega
+        · rw [hr9s]; lia
+        · rw [hr9s]; lia
         · rw [hrbp1, hr9s, r3q_pre_filt_succK hbxq hq, List.length_append, List.length_singleton]
-          omega
+          lia
         · show im.cs.set _ _ = _
           rw [hr9s, r3q_pre_filt_succK hbxq hq]
-          exact r3q_cs_appendK _ _ _ _ _ _ hbp (by rw [← hbp]; omega) hcs hvQ
+          exact r3q_cs_appendK _ _ _ _ _ _ hbp (by rw [← hbp]; lia) hcs hvQ
       · simp only [fr, bodyC, OrderCells, areaC]
         rw [← hrsi, ← hrdi, ← hr8]
         xnormt
         xsep hm
-      · rw [hr9s]; omega
+      · rw [hr9s]; lia
     ·
       rename_i hne2
       have hnq : ¬ tg[s.regs.r9.toBitVec.toNat]? = some s.regs.rbx.toBitVec.toNat := by
@@ -394,21 +394,21 @@ theorem r_mQK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
           ⟨hsa, hda, hoa, hha⟩, hm6, hmn, hn28, htop⟩, hfix, ⟨hgl, hv10, hv26, hfit⟩,
           ⟨hixl, htsl, hosl, hvsl, hskl, hcsl⟩⟩, h2t, htg, htgeq, hos, hbxM, ?_, ?_, hr10, ?_,
           hr12, hr8, hrdi, hrsi, hrdx, ?_⟩
-        · rw [hr9s]; omega
-        · rw [hr9s]; omega
+        · rw [hr9s]; lia
+        · rw [hr9s]; lia
         · rw [hr9s, r3q_filtL_nqK hbxq hnq]; exact hbp
         · rw [hr9s, r3q_filtL_nqK hbxq hnq]; exact hcs
       · simp only [fr, bodyC, OrderCells, areaC]
         rw [← hrsi, ← hrdi, ← hr8]
         xnormt
         xsep hm
-      · rw [hr9s]; omega
+      · rw [hr9s]; lia
   ·
     rename_i heqq hT0
     have hq9 : s.regs.r9.toBitVec.toNat = x.o.m := by rw [heqq]; exact hrdxn
     rw [hq9] at hbp hcs
     have hpn : tg[s.regs.rbx.toBitVec.toNat]? = none :=
-      r3q_enc_noneK.mp (r3q_ofNat32_injK (r3q_enc_ltK htgb (by omega) _) (by omega)
+      r3q_enc_noneK.mp (r3q_ofNat32_injK (r3q_enc_ltK htgb (by lia) _) (by lia)
         (eP.symm.trans hT0))
     have hbplt : s.regs.rbp.toBitVec.toNat < x.o.m := by
       rw [hbp, List.length_append]
@@ -422,18 +422,18 @@ theorem r_mQK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
         hrdx, ?_⟩
       · show (im.cs.set _ _).length = x.o.cells.length
         rw [List.length_set]; exact hcsl
-      · rw [hrbx1]; omega
+      · rw [hrbx1]; lia
       · rw [hrbp1, hrbx1, r3q_preL_succ_noneK hpn, List.length_append, List.length_singleton]
-        omega
+        lia
       · rw [hrbx1]; exact hr12
       · show im.cs.set _ _ = _
         rw [hrbx1, r3q_preL_succ_noneK hpn]
-        exact r3q_cs_appendK _ _ _ _ _ _ hbp (by rw [← hbp]; omega) hcs hvP
+        exact r3q_cs_appendK _ _ _ _ _ _ hbp (by rw [← hbp]; lia) hcs hvP
     · simp only [fr, bodyC, OrderCells, areaC]
       rw [← hrsi, ← hrdi, ← hr8]
       xnormt
       xsep hm
-    · rw [hrbx1]; omega
+    · rw [hrbx1]; lia
   ·
     rename_i heqq hTn
     have hq9 : s.regs.r9.toBitVec.toNat = x.o.m := by rw [heqq]; exact hrdxn
@@ -448,7 +448,7 @@ theorem r_mQK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
         ⟨hsa, hda, hoa, hha⟩, hm6, hmn, hn28, htop⟩, hfix, ⟨hgl, hv10, hv26, hfit⟩,
         ⟨hixl, htsl, hosl, hvsl, hskl, hcsl⟩⟩, h2t, htg, htgeq, hos, ?_, ?_, ?_, hr8, hrdi, hrsi,
         hrdx, ?_⟩
-      · rw [hrbx1]; omega
+      · rw [hrbx1]; lia
       · rw [hrbx1, r3q_preL_succ_someK hpn]; exact hbp
       · rw [hrbx1]; exact hr12
       · rw [hrbx1, r3q_preL_succ_someK hpn]; exact hcs
@@ -456,6 +456,6 @@ theorem r_mQK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepProp) 
       rw [← hrsi, ← hrdi, ← hr8]
       xnormt
       xsep hm
-    · rw [hrbx1]; omega
+    · rw [hrbx1]; lia
 
 end ConLecheX86.F2.Prove.F10.HoistC16

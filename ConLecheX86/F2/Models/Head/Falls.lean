@@ -24,11 +24,11 @@ theorem maxTo_le {f : Nat → Nat} {n B : Nat} (h : ∀ j, j < n → f j ≤ B) 
   | zero => exact Nat.zero_le _
   | succ n ih =>
     rw [maxTo_succ]
-    exact Nat.max_le.mpr ⟨ih (fun j hj => h j (by omega)), h n (by omega)⟩
+    exact Nat.max_le.mpr ⟨ih (fun j hj => h j (by lia)), h n (by lia)⟩
 
 theorem le_maxTo {f : Nat → Nat} {n j : Nat} (h : j < n) : f j ≤ maxTo f n := by
   induction n with
-  | zero => omega
+  | zero => lia
   | succ n ih =>
     rw [maxTo_succ]
     rcases Nat.lt_succ_iff_lt_or_eq.mp h with h | rfl
@@ -63,24 +63,24 @@ theorem hi_lt (l : Lab) (st : Store) (s : MS) : l.hi st s < 2 ^ 40 := by
   have h : placeHi' st s ≤ 2 ^ 32 + 1 := maxTo_le fun j _ => by
     have := s.A.p_lt_falls (s.e - 1 - j)
     show slotHi _ _ ≤ _
-    unfold slotHi; split <;> omega
-  unfold Lab.hi; split <;> omega
+    unfold slotHi; split <;> lia
+  unfold Lab.hi; split <;> lia
 
-theorem sub_le (l : Lab) : l.sub ≤ 3 := by unfold Lab.sub; split <;> omega
-theorem grp_le (l : Lab) : l.grp ≤ 6 := by unfold Lab.grp; split <;> omega
+theorem sub_le (l : Lab) : l.sub ≤ 3 := by unfold Lab.sub; split <;> lia
+theorem grp_le (l : Lab) : l.grp ≤ 6 := by unfold Lab.grp; split <;> lia
 
 /-- A frame's place is below the next place. -/
 theorem FrR.mode_lt {fe : EnvV} {st : Store} {A : Area} {b mode : Nat} (hA : A.Wf) (h : FrR fe st A b mode) : mode < 2 ^ 40 := by
   cases h with
-  | none h => omega
-  | frame _ hm => have := hm.hi; have := hA.hi; simp only [Area.recHi] at this; omega
+  | none h => lia
+  | frame _ hm => have := hm.hi; have := hA.hi; simp only [Area.recHi] at this; lia
 
 /-- **The measure falls** where one of its parts does, in their order, to a state that is `Safe`. -/
 theorem meas_of_falls {P : WmP} {st st' : Store} {l l' : Lab} {s s' : MS} {φ φ' : Nat} (hs : Safe P st' l' s') (hφ : φ' ≤ φ) (h : φ' < φ ∨ Falls st l s st' l' s') :
     wmMeas' st' φ' l' s' + 1 < wmMeas' st φ l s := by
-  have h1 : l'.cu s' ≤ 8192 := by have := hs.c; have := hs.u; unfold Lab.cu; split <;> omega
-  have h2 : l'.md s' < 2 ^ 40 := by have := hs.fr.mode_lt hs.wf; unfold Lab.md; split <;> omega
-  have h3 : l'.xs s' ≤ 1024 := by have := hs.a; have := hs.sb; simp only [Area.nSlots] at this; unfold Lab.xs; split <;> omega
+  have h1 : l'.cu s' ≤ 8192 := by have := hs.c; have := hs.u; unfold Lab.cu; split <;> lia
+  have h2 : l'.md s' < 2 ^ 40 := by have := hs.fr.mode_lt hs.wf; unfold Lab.md; split <;> lia
+  have h3 : l'.xs s' ≤ 1024 := by have := hs.a; have := hs.sb; simp only [Area.nSlots] at this; unfold Lab.xs; split <;> lia
   have h4 := hi_lt l' st' s'
   have h5 := sub_le l'
   have h6 := grp_le l'
@@ -90,7 +90,7 @@ theorem meas_of_falls {P : WmP} {st st' : Store} {l l' : Lab} {s s' : MS} {φ φ
   generalize l'.sub = a5 at *; generalize l'.grp = a6 at *
   generalize l.cu s = b1 at *; generalize l.md s = b2 at *; generalize l.xs s = b3 at *; generalize l.hi st s = b4 at *
   generalize l.sub = b5 at *; generalize l.grp = b6 at *
-  omega
+  lia
 
 /-! ## The callees -/
 
@@ -127,8 +127,8 @@ theorem FnsFall.of_laws {P : WmP}
 def Drop (g : Nat) (s : MS) (l' : Lab) (s' : MS) : Prop :=
   s'.c + s'.u < s.c + s.u ∨ (s'.c + s'.u ≤ s.c + s.u ∧ (s'.mode < s.mode ∨ (s'.mode ≤ s.mode ∧ l'.grp < g)))
 
-theorem Lab.cu_le (l : Lab) (s : MS) : l.cu s ≤ s.c + s.u := by unfold Lab.cu; split <;> omega
-theorem Lab.md_le (l : Lab) (s : MS) : l.md s ≤ s.mode := by unfold Lab.md; split <;> omega
+theorem Lab.cu_le (l : Lab) (s : MS) : l.cu s ≤ s.c + s.u := by unfold Lab.cu; split <;> lia
+theorem Lab.md_le (l : Lab) (s : MS) : l.md s ≤ s.mode := by unfold Lab.md; split <;> lia
 
 theorem Drop.falls {st st' : Store} {l l' : Lab} {s s' : MS} (hc : l.cu s = s.c + s.u) (hm : l.md s = s.mode) (h : Drop l.grp s l' s') :
     Falls st l s st' l' s' := by
@@ -136,11 +136,11 @@ theorem Drop.falls {st st' : Store} {l l' : Lab} {s s' : MS} (hc : l.cu s = s.c 
   have h2 := l'.md_le s'
   unfold Falls; rw [hc, hm]
   unfold Drop at h
-  omega
+  lia
 
 /-- The state after a drop may lose more. -/
 theorem Drop.mono {g : Nat} {s s₁ s' : MS} {l' : Lab} (h : Drop g s₁ l' s') (hc : s₁.c + s₁.u ≤ s.c + s.u) (hm : s₁.mode = s.mode) : Drop g s l' s' := by
-  unfold Drop at h ⊢; rw [hm] at h; omega
+  unfold Drop at h ⊢; rw [hm] at h; lia
 
 variable {P : WmP} {σ σ' : RState} {s s' : MS} {l' : Lab}
 
@@ -148,7 +148,7 @@ theorem drop_enter {g : Nat} {s₀ : MS} (h : rEnter s σ = .ok ((l', s'), σ'))
     (h0 : s.c + s.u < s₀.c + s₀.u ∨ (s.c + s.u ≤ s₀.c + s₀.u ∧ s.mode < s₀.mode)) : Drop g s₀ l' s' := by
   unfold rEnter at h
   obtain ⟨_, _, _, h⟩ := RM.bind_ok.mp h
-  split at h <;> (obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; unfold Drop; omega)
+  split at h <;> (obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; unfold Drop; lia)
 
 theorem drop_defnV {s₀ : MS} {g : Nat} {v : Handle} (h : rDefnV s v σ = .ok ((l', s'), σ')) (h0 : s.c + s.u < s₀.c + s₀.u) : Drop g s₀ l' s' := by
   unfold rDefnV at h
@@ -178,8 +178,8 @@ theorem drop_defn {us x : Handle} {cv : CValH} (h : rDefn P s us cv x σ = .ok (
     · rename_i hu
       obtain ⟨_, _, _, h⟩ := RM.bind_ok.mp h
       split at h
-      · exact drop_defnV h (by show s.c + (s.u - 1) < _; omega)
-      · exact drop_defnX h (by show s.c + (s.u - 1) < _; omega)
+      · exact drop_defnV h (by show s.c + (s.u - 1) < _; lia)
+      · exact drop_defnX h (by show s.c + (s.u - 1) < _; lia)
 
 theorem Drop.lab {g : Nat} (hg : l'.grp < g) : Drop g s l' s := .inr ⟨Nat.le_refl _, .inr ⟨Nat.le_refl _, hg⟩⟩
 
@@ -207,8 +207,8 @@ theorem drop_lim (h : rLim P s σ = .ok ((l', s'), σ')) : Drop 4 s l' s' := by
   rename_i hc
   obtain ⟨_, _, _, h⟩ := RM.bind_ok.mp h
   split at h
-  · exact drop_defnV h (by show s.c - 1 + s.u < _; omega)
-  · exact drop_defnX h (by show s.c - 1 + s.u < _; omega)
+  · exact drop_defnV h (by show s.c - 1 + s.u < _; lia)
+  · exact drop_defnX h (by show s.c - 1 + s.u < _; lia)
 
 theorem drop_clink (h : rClink P s σ = .ok ((l', s'), σ')) : Drop 5 s l' s' := by
   unfold rClink at h
@@ -228,7 +228,7 @@ theorem drop_clink (h : rClink P s σ = .ok ((l', s'), σ')) : Drop 5 s l' s' :=
 theorem AskOut.drop {A : Area} {v : Handle} (h : AskOut s v A l' s') : Drop 6 s l' s' := by
   cases h with
   | lim _ => exact .lab (by decide)
-  | go hu => exact .inl (by show s.c + (s.u - 1) < _; omega)
+  | go hu => exact .inl (by show s.c + (s.u - 1) < _; lia)
   | hit => exact .lab (by decide)
 
 theorem drop_cval {n : Handle} (h : rCval P s n σ = .ok ((l', s'), σ')) : Drop 6 s l' s' := by
@@ -282,7 +282,7 @@ theorem drop_fire {m p nf : Nat} {body major : Handle} (h : rFire s m p body maj
   · obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .lab (by decide)
   · rename_i hc
     obtain ⟨_, _, _, h⟩ := RM.bind_ok.mp h
-    obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .inl (by show s.c - 1 + s.u < _; omega)
+    obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .inl (by show s.c - 1 + s.u < _; lia)
 
 theorem drop_recOld {c us : Handle} {ci : CInfoH} {m : Nat} (h : rRecOld P s c us ci m σ = .ok ((l', s'), σ')) : Drop 4 s l' s' := by
   unfold rRecOld at h
@@ -292,8 +292,8 @@ theorem drop_recOld {c us : Handle} {ci : CInfoH} {m : Nat} (h : rRecOld P s c u
   · obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .inr ⟨Nat.le_refl _, .inr ⟨Nat.le_refl _, by decide⟩⟩
   · simp only at h
     split at h
-    · obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .inr ⟨by show s.c - 1 + s.u ≤ _; omega, .inr ⟨Nat.le_refl _, by decide⟩⟩
-    · exact drop_enter h (.inl (by show s.c - 1 + s.u < _; omega))
+    · obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .inr ⟨by show s.c - 1 + s.u ≤ _; lia, .inr ⟨Nat.le_refl _, by decide⟩⟩
+    · exact drop_enter h (.inl (by show s.c - 1 + s.u < _; lia))
 
 /-- A hit takes a step. -/
 theorem drop_hotHit {m : Nat} {p : Handle} (h : rHotHit P s m p σ = .ok (some (l', s'), σ')) : Drop 4 s l' s' := by
@@ -302,8 +302,8 @@ theorem drop_hotHit {m : Nat} {p : Handle} (h : rHotHit P s m p σ = .ok (some (
   obtain ⟨g1, -, g3, -, g5⟩ := (rChain_to e).2.out
   dsimp only at g1 g3 g5
   rcases g5 with ⟨g5, g6, g7⟩ | ⟨g5, g6⟩
-  · exact .inr ⟨by omega, .inr ⟨Nat.le_of_eq g3, by rw [g6]; decide⟩⟩
-  · exact .inl (by omega)
+  · exact .inr ⟨by lia, .inr ⟨Nat.le_of_eq g3, by rw [g6]; decide⟩⟩
+  · exact .inl (by lia)
 
 theorem drop_recY {c us : Handle} {cv : CValH} {mI rP : Nat} {isK : Bool} {rules : List RecRuleH} (h : rRecY P s c us cv mI rP isK rules σ = .ok ((l', s'), σ')) :
     Drop 4 s l' s' := by
@@ -363,7 +363,7 @@ theorem drop_lam (h : rLam s σ = .ok ((l', s'), σ')) : Drop 6 s l' s' := by
   · obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .lab (by decide)
   split at h
   · obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .lab (by decide)
-  · have h0 : ({ s with c := s.c - 1 } : MS).c + s.u < s.c + s.u := by show s.c - 1 + _ < _; omega
+  · have h0 : ({ s with c := s.c - 1 } : MS).c + s.u < s.c + s.u := by show s.c - 1 + _ < _; lia
     refine drop_lamStep h h0 (fun σ₁ h => ?_) (fun A t e a σ₁ h => ?_) <;>
       (obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .inl h0)
 
@@ -376,7 +376,7 @@ theorem drop_let {v b : Handle} (h : rLet s v b σ = .ok ((l', s'), σ')) : Drop
     simp only at h
     obtain ⟨_, _, _, h⟩ := RM.bind_ok.mp h
     obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e
-    exact .inl (by show s.c - 1 + s.u < _; have : s.c ≠ 0 := fun h => hc (.inr h); omega)
+    exact .inl (by show s.c - 1 + s.u < _; have : s.c ≠ 0 := fun h => hc (.inr h); lia)
 
 /-- The levels put into the head at the price of a step. -/
 theorem drop_lconv {s₀ : MS} (h : rLconv P s σ = .ok ((l', s'), σ')) (h0 : s.c + s.u < s₀.c + s₀.u) : Drop 6 s₀ l' s' := by
@@ -390,7 +390,7 @@ theorem drop_pkAns {v : Handle} (h : rPkAns s v σ = .ok ((l', s'), σ')) : Drop
   · obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .lab (by decide)
   split at h
   · obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .inr ⟨Nat.le_refl _, .inr ⟨Nat.le_refl _, by decide⟩⟩
-  · exact drop_enter h (.inl (by show s.c - 1 + s.u < _; omega))
+  · exact drop_enter h (.inl (by show s.c - 1 + s.u < _; lia))
 
 theorem drop_openRest {S y : Handle} {i e : Nat} (h : rOpenRest P s S i y e σ = .ok ((l', s'), σ')) : Drop 6 s l' s' := by
   have hb : ∀ {A : Area} {σ₁ : RState}, (do
@@ -414,7 +414,7 @@ theorem drop_openRest {S y : Handle} {i e : Nat} (h : rOpenRest P s S i y e σ =
       · obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .inr ⟨Nat.le_refl _, .inr ⟨Nat.le_refl _, by decide⟩⟩
       · cases hq : args[j]? with
         | none => rw [hq] at h; exact absurd h RM.throw_ok
-        | some f => rw [hq] at h; obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .inl (by show s.c - 1 + s.u < _; omega)
+        | some f => rw [hq] at h; obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .inl (by show s.c - 1 + s.u < _; lia)
   · exact hb h
 
 theorem drop_projOpen {S x : Handle} {i : Nat} (h : rProjOpen P s S i x σ = .ok ((l', s'), σ')) : Drop 6 s l' s' := by
@@ -429,7 +429,7 @@ theorem drop_projOpen {S x : Handle} {i : Nat} (h : rProjOpen P s S i x σ = .ok
     | none => exact drop_openRest (s := { s with A := A, t := t }) h
     | some v =>
       have := drop_pkAns (s := { s with A := A, t := t }) h
-      unfold Drop at this ⊢; dsimp only at this; omega
+      unfold Drop at this ⊢; dsimp only at this; lia
 
 theorem drop_pk (h : rPk P s σ = .ok ((l', s'), σ')) : Drop 4 s l' s' := by
   unfold rPk at h
@@ -447,7 +447,7 @@ theorem drop_pk (h : rPk P s σ = .ok ((l', s'), σ')) : Drop 4 s l' s' := by
       exact drop_pkAns h
     · split at h
       · obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .lab (by decide)
-      · obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .inl (by show s.c - 1 + s.u < _; omega)
+      · obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .inl (by show s.c - 1 + s.u < _; lia)
   · obtain ⟨_, _, _, h⟩ := RM.bind_ok.mp h
     exact drop_pkAns h
 
@@ -471,16 +471,16 @@ theorem drop_frRes {g : Nat} {r : Option Handle} (h : rFrRes P s r σ = .ok ((l'
 theorem ArgsR.at {Gd : Nat → Expr → Prop} {Lv : Store → Handle → Expr → Expr → Prop} {st : Store} {A : Area} {lo bt hi sb a : Nat} {X : List Expr}
     (h : ArgsR Gd Lv st A lo bt hi sb a X) {i : Nat} (h1 : a ≤ i) (h2 : i < sb) : ∃ Y, SlotR Gd Lv st A lo bt hi i Y := by
   induction h with
-  | nil => omega
+  | nil => lia
   | @cons a' Y S hlt hs _ ih =>
     by_cases e : a' = i
     · exact ⟨Y, e ▸ hs⟩
-    · exact ih (by omega)
+    · exact ih (by lia)
 
 /-- The last frame's record. -/
 theorem FrR.last {fe : EnvV} {st : Store} {A : Area} {b mode : Nat} (h : FrR fe st A b mode) (hm : 1 < mode) : A.Made mode ∧ A.fMode mode < mode := by
   cases h with
-  | none h => omega
+  | none h => lia
   | frame _ h _ _ _ _ _ _ _ _ h2 _ => exact ⟨h, h2⟩
 
 /-- `frameK` only reads. -/
@@ -519,7 +519,7 @@ theorem ctorField_lt {fe : EnvV} {S c us : Handle} {i n j : Nat} (h : ctorField 
     split at h
     · rename_i hc
       obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e
-      have := hc.2.2.1; have := hc.2.2.2.1; omega
+      have := hc.2.2.1; have := hc.2.2.2.1; lia
     · obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e
   · obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e
 
@@ -551,7 +551,7 @@ theorem drop_ctor (hF : FnsFall P) (hs : Safe P σ.store .ctor s) (hwf : σ.stor
     · obtain ⟨⟨v, A⟩, _, _, h⟩ := RM.bind_ok.mp h
       obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .inr ⟨Nat.le_refl _, .inr ⟨Nat.le_refl _, by decide⟩⟩
     · rename_i hm0
-      have hm : 1 < s.mode := by have := hs.at'.2.1; omega
+      have hm : 1 < s.mode := by have := hs.at'.2.1; lia
       obtain ⟨hmade, hlt⟩ := hs.fr.last hm
       unfold rFrField at h
       split at h
@@ -564,8 +564,8 @@ theorem drop_ctor (hF : FnsFall P) (hs : Safe P σ.store .ctor s) (hwf : σ.stor
       split at h
       · obtain ⟨⟨v, A⟩, σ₆, h5, h⟩ := RM.bind_ok.mp h
         obtain ⟨⟨T, T', V, X, _, _, _, _, _, hargs⟩, _, _⟩ := hs.at'
-        obtain ⟨Y, hY⟩ := hargs.at (Nat.le_add_right s.a j) (by have := hs.a; omega)
-        have hw := hF.force h5 hwf hs.wf hY s.mode 0 hmade.lo hmade.al (by unfold placeLo; split <;> omega) (by omega)
+        obtain ⟨Y, hY⟩ := hargs.at (Nat.le_add_right s.a j) (by have := hs.a; lia)
+        have hw := hF.force h5 hwf hs.wf hY s.mode 0 hmade.lo hmade.al (by unfold placeLo; split <;> lia) (by lia)
         refine drop_frBuilt h (Nat.le_refl _) ?_
         show A.fMode s.mode < s.mode
         unfold Area.fMode at hlt ⊢
@@ -599,7 +599,7 @@ theorem falls_app {f x : Handle} {st st' : Store} (h : rApp P s f x σ = .ok ((l
   · obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact Drop.falls rfl rfl (.lab (by decide))
   rename_i ha
   have hp : ∀ {A : Area} {t : Handle}, Falls st .disp s st' .disp { s with A := A, a := s.a - 1, t := t } := fun {A t} =>
-    .inr ⟨Nat.le_refl _, .inr ⟨Nat.le_refl _, .inr ⟨Nat.le_refl _, .inl (by show s.a - 1 < s.a; omega)⟩⟩⟩
+    .inr ⟨Nat.le_refl _, .inr ⟨Nat.le_refl _, .inr ⟨Nat.le_refl _, .inl (by show s.a - 1 < s.a; lia)⟩⟩⟩
   simp only at h
   obtain ⟨_, _, _, h⟩ := RM.bind_ok.mp h
   split at h
@@ -629,7 +629,7 @@ theorem falls_lapp (hF : FnsFall P) {lo : Nat} {f x : Handle} (hh : HeadR P.fe �
   · exact falls_lconv hF hh hwf hT hL0 h
   rename_i ha
   have hp : ∀ {A : Area} {t : Handle}, Falls σ.store .ldisp s σ'.store .ldisp { s with A := A, a := s.a - 1, t := t } := fun {A t} =>
-    .inr ⟨Nat.le_refl _, .inr ⟨Nat.le_refl _, .inr ⟨Nat.le_refl _, .inl (by show s.a - 1 < s.a; omega)⟩⟩⟩
+    .inr ⟨Nat.le_refl _, .inr ⟨Nat.le_refl _, .inr ⟨Nat.le_refl _, .inl (by show s.a - 1 < s.a; lia)⟩⟩⟩
   have hw : ∀ L, (if s.A.room = true then
       pure (Lab.ldisp, { s with A := (s.A.newRec x s.e L).setRec (s.a - 1) s.A.nx, a := s.a - 1, t := f }) else rLconv P s : RM Next) σ = .ok ((l', s'), σ') →
       Falls σ.store .ldisp s σ'.store l' s' := by
@@ -659,7 +659,7 @@ theorem falls_llam (hF : FnsFall P) {lo : Nat} (hh : HeadR P.fe σ.store lo s.L 
   · exact falls_lconv hF hh hwf hT hL0 h
   split at h
   · exact falls_lconv hF hh hwf hT hL0 h
-  · have h0 : ({ s with c := s.c - 1 } : MS).c + s.u < s.c + s.u := by show s.c - 1 + _ < _; omega
+  · have h0 : ({ s with c := s.c - 1 } : MS).c + s.u < s.c + s.u := by show s.c - 1 + _ < _; lia
     refine Drop.falls (l := .ldisp) rfl rfl (drop_lamStep h h0 (fun σ₁ h => drop_lconv h h0) (fun A t e a σ₁ h => ?_))
     obtain ⟨_, _, _, h⟩ := RM.bind_ok.mp h
     obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e; exact .inl h0
@@ -676,7 +676,7 @@ theorem falls_llet (hF : FnsFall P) {lo : Nat} {v b : Handle} (hh : HeadR P.fe �
     obtain ⟨_, _, _, h⟩ := RM.bind_ok.mp h
     obtain ⟨_, _, _, h⟩ := RM.bind_ok.mp h
     obtain ⟨e, _⟩ := RM.pure_ok.mp h; cases e
-    exact Drop.falls (l := .ldisp) rfl rfl (.inl (by show s.c - 1 + s.u < _; have : s.c ≠ 0 := fun h => hc (.inr h); omega))
+    exact Drop.falls (l := .ldisp) rfl rfl (.inl (by show s.c - 1 + s.u < _; have : s.c ≠ 0 := fun h => hc (.inr h); lia))
 
 /-- **A variable**: the places that the next head names are below the one its slot names. -/
 theorem falls_bvar {lo : Nat} {L : Handle} {j : Nat} {l : Lab} (hl : l = .disp ∨ l = .ldisp) (hh : HeadR P.fe σ.store lo L s) (hwf : σ.store.WF)
@@ -695,7 +695,7 @@ theorem falls_bvar {lo : Nat} {L : Handle} {j : Nat} {l : Lab} (hl : l = .disp �
     have h : placeHi' σ.store { s with t := t, L := L, e := e } < placeHi' σ.store s := Nat.lt_of_lt_of_le h hold
     rcases hl with rfl | rfl <;> rcases hl' with rfl | rfl <;>
       exact .inr ⟨Nat.le_refl _, .inr ⟨Nat.le_refl _, .inr ⟨Nat.le_refl _, .inr ⟨Nat.le_refl _, .inl h⟩⟩⟩⟩
-  have pos : 1 ≤ slotHi s.A (s.e - 1 - j) := by unfold slotHi; split <;> omega
+  have pos : 1 ≤ slotHi s.A (s.e - 1 - j) := by unfold slotHi; split <;> lia
   have clo : ∀ {t : Handle} {Y : Expr}, σ.store.decodeE t = some Y → GdS 0 Y → Safe P σ.store .disp { s with t := t } →
       Falls σ.store l s σ.store .disp { s with t := t } := by
     intro t Y hY hg hs'
@@ -734,8 +734,8 @@ theorem falls_bvar {lo : Nat} {L : Handle} {j : Nat} {l : Lab} (hl : l = .disp �
       rw [g4, Area.ix_off]
       unfold slotHi
       cases hS' with
-      | node _ g _ _ => rw [ite_eq_right g]; omega
-      | rcd _ g _ g' _ => rw [ite_eq_left g]; omega
+      | node _ g _ _ => rw [ite_eq_right g]; lia
+      | rcd _ g _ g' _ => rw [ite_eq_left g]; lia
     split at h
     · obtain ⟨e, rfl⟩ := RM.pure_ok.mp h; cases e
       exact fin (L := s.L) (.inl rfl) key
@@ -761,7 +761,7 @@ theorem falls_all (hF : FnsFall P) {l : Lab} (hs : Safe P σ.store l s) (hwf : �
     intro l₁ A t hl ha
     have := hs.a
     rcases hl with rfl | rfl <;>
-      exact .inr ⟨Nat.le_refl _, .inr ⟨Nat.le_refl _, .inr ⟨Nat.le_refl _, .inl (by show s.sb - (s.a + 1) < s.sb - s.a; omega)⟩⟩⟩
+      exact .inr ⟨Nat.le_refl _, .inr ⟨Nat.le_refl _, .inr ⟨Nat.le_refl _, .inl (by show s.sb - (s.a + 1) < s.sb - s.a; lia)⟩⟩⟩
   cases l with
   | round => exact .inl (.inl rfl)
   | old => exact .inl (.inr rfl)

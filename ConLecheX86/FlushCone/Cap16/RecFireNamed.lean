@@ -34,7 +34,7 @@ theorem new_fire_named {ws : List (BitVec 64)} {o p : Nat} {run : List (BitVec 3
   replace h : ConLecheX86.Prove.Cap16.EnvFacts.FireNamedW ws o :=
     ConLecheX86.Prove.Cap16.EnvFacts.fireNamedW_of_laid h
   have hre : rulesExtent (setHalves ws (2 * p) run) o = rulesExtent ws o := by
-    simp only [rulesExtent, hr.hdr 4 (by omega)]
+    simp only [rulesExtent, hr.hdr 4 (by lia)]
   have hfb : fireBase (setHalves ws (2 * p) run) o = fireBase ws o := hr.fb_eq
   intro h6 hw
   have h6' : kindOf ws o = 6 := by rw [← hr.kind_eq]; exact h6
@@ -48,7 +48,7 @@ theorem new_fire_named {ws : List (BitVec 64)} {o p : Nat} {run : List (BitVec 3
   rcases h h6' hw' with hnk | ⟨i, hi, hiq⟩ | hz
   · exact Or.inl (by rw [hfb, hkb]; exact hnk)
   · refine Or.inr (Or.inl ⟨i, by rw [hre]; exact hi, ?_⟩)
-    have hi' : i < fld (ws.getD (o + 4) 0) 0 32 := by simp only [rulesExtent] at hi; omega
+    have hi' : i < fld (ws.getD (o + 4) 0) 0 32 := by simp only [rulesExtent] at hi; lia
     have e : (rulesExtent ws o).1 = p := hp
     rw [hre, hfb, e, hfo i hi', ← e]
     exact hiq

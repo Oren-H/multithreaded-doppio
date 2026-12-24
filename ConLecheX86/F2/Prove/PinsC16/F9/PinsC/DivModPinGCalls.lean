@@ -144,14 +144,14 @@ theorem lends_dc (a : DCArgs) : Lends (ConLecheX86.Prove.F9.PinsC.C16.DCOwn a) (
 omit [XHost] in
 theorem addr8 (W : BitVec 64) (i j : Nat) :
     W + BitVec.ofNat 64 (8 * i) + BitVec.ofNat 64 (8 * j) = W + BitVec.ofNat 64 (8 * (i + j)) := by
-  rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; omega
+  rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; lia
 
 omit [XHost] in
 theorem lends_dt (W : BitVec 64) (recs : List (BitVec 64)) (b m : Nat) (ps : List (BitVec 64))
     (hb : b + 12 + ps.length ≤ recs.length) (hm : recs.getD (b + 2) 0 = BitVec.ofNat 64 m)
     (hps : ps = (recs.drop (b + 12)).take ps.length) :
     Lends (W ↦₆₄* recs) (DTCells ⟨W + BitVec.ofNat 64 (8 * b), m, ps⟩) := by
-  have hb2 : b + 2 < recs.length := by omega
+  have hb2 : b + 2 < recs.length := by lia
   have e : recs = recs.take (b + 2) ++ (recs[b + 2] :: ((recs.drop (b + 3)).take 9 ++
       (ps ++ recs.drop (b + 12 + ps.length)))) := by
     conv => lhs; rw [← List.take_append_drop (b + 2) recs]
@@ -160,11 +160,11 @@ theorem lends_dt (W : BitVec 64) (recs : List (BitVec 64)) (b m : Nat) (ps : Lis
     congr 1
     conv => lhs; rw [← List.take_append_drop 9 (recs.drop (b + 3))]
     congr 1
-    rw [List.drop_drop, show b + 3 + 9 = b + 12 by omega]
+    rw [List.drop_drop, show b + 3 + 9 = b + 12 by lia]
     conv => lhs; rw [← List.take_append_drop ps.length (recs.drop (b + 12))]
     rw [← hps, List.drop_drop]
-  have l1 : (recs.take (b + 2)).length = b + 2 := by rw [List.length_take]; omega
-  have l2 : ((recs.drop (b + 3)).take 9).length = 9 := by rw [List.length_take, List.length_drop]; omega
+  have l1 : (recs.take (b + 2)).length = b + 2 := by rw [List.length_take]; lia
+  have l2 : ((recs.drop (b + 3)).take 9).length = 9 := by rw [List.length_take, List.length_drop]; lia
   have hv : recs[b + 2] = BitVec.ofNat 64 m := by
     rw [← hm, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hb2, Option.getD_some]
   have ew : (W ↦₆₄* recs) = (W ↦₆₄* recs.take (b + 2)) ∗

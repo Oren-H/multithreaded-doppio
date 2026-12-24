@@ -17,13 +17,13 @@ theorem five_lt_units_e (v : NodeE) (hs : (Node.e v).small = false) : 5 < (Node.
   have h : 2 < (Node.e v).words := by
     cases v <;>
       first
-        | exact (by omega : (2 : Nat) < 3)
-        | exact (by omega : (2 : Nat) < 4)
-        | (simp only [Node.words]; split <;> omega)
+        | exact (by lia : (2 : Nat) < 3)
+        | exact (by lia : (2 : Nat) < 4)
+        | (simp only [Node.words]; split <;> lia)
   unfold Node.units
   rw [hs]
   simp only [Bool.false_eq_true, ite_false]
-  omega
+  lia
 
 /-- A level node takes 6 units. -/
 theorem units_l (v : NodeL) : (Node.l v).units = 6 := by
@@ -87,7 +87,7 @@ theorem step_old_word {st st' : Store} {img img' : StoreImg2} (hok : StoreImgOK2
   have hspan : h + ent.node.units ≤ st.top := (hok.wf2.span h ent hn).2
   have hlt : h + j < img.top := by
     rw [hok.top]
-    exact Nat.lt_of_lt_of_le (by omega : h + j < h + ent.node.units) hspan
+    exact Nat.lt_of_lt_of_le (by lia : h + j < h + ent.node.units) hspan
   exact hs.grow.old (h + j) hlt
 
 /-- **(b)** A cache word of a node that the step MADE is zero, from the clause itself (as a 64-bit load at unit
@@ -131,42 +131,42 @@ theorem law_kept_step {L2 : Lim2} {fe : EnvV} {img img' : StoreImg2} {k : KeptW}
     obtain ⟨v, hv⟩ := hE
     obtain ⟨ent, hent, hnode⟩ := entry_of_node? hv
     have hu := five_lt_units_e v (small_of_smallAt hv hsm)
-    exact ⟨step_old_word hok hs hent (by rw [hnode]; omega), step_old_word hok hs hent (by rw [hnode]; omega)⟩
+    exact ⟨step_old_word hok hs hent (by rw [hnode]; lia), step_old_word hok hs hent (by rw [hnode]; lia)⟩
   have hLold : ∀ h, ConLecheX86.Prove.View.IsLevelN σ.store h →
       img'.us.getD (h + 4) 0#32 = img.us.getD (h + 4) 0#32 := by
     intro h hL
     obtain ⟨v, hv⟩ := hL
     obtain ⟨ent, hent, hnode⟩ := entry_of_node? hv
-    exact step_old_word hok hs hent (by rw [hnode, units_l]; omega)
+    exact step_old_word hok hs hent (by rw [hnode, units_l]; lia)
   have hCold : ∀ h, ConLecheX86.Prove.View.IsConstN σ.store h →
       img'.us.getD (h + 6) 0#32 = img.us.getD (h + 6) 0#32 ∧
         img'.us.getD (h + 7) 0#32 = img.us.getD (h + 7) 0#32 := by
     intro h hC
     obtain ⟨n, us, hv⟩ := hC
     obtain ⟨ent, hent, hnode⟩ := entry_of_node? hv
-    exact ⟨step_old_word hok hs hent (by rw [hnode, units_const]; omega),
-      step_old_word hok hs hent (by rw [hnode, units_const]; omega)⟩
+    exact ⟨step_old_word hok hs hent (by rw [hnode, units_const]; lia),
+      step_old_word hok hs hent (by rw [hnode, units_const]; lia)⟩
   have hEnew : ∀ h, IsE st' h → ¬ IsE σ.store h → st'.smallAt h = false →
       img'.us.getD (h + 4) 0#32 = 0#32 ∧ img'.us.getD (h + 5) 0#32 = 0#32 := by
     intro h hE' hE hsm
     obtain ⟨v, hv⟩ := hE'
     have h0 : u64At img'.us (h + 2 * 2) = 0#64 :=
       step_fresh_word (w := 2) hx hs hv (fun hc => hE ⟨v, hc⟩) (two_mem_cache2_e v (small_of_smallAt hv hsm))
-    exact units_of_u64At_zero (by omega) (by rw [show h + 4 = h + 2 * 2 by omega]; exact h0)
+    exact units_of_u64At_zero (by lia) (by rw [show h + 4 = h + 2 * 2 by lia]; exact h0)
   have hLnew : ∀ h, ConLecheX86.Prove.View.IsLevelN st' h → ¬ ConLecheX86.Prove.View.IsLevelN σ.store h →
       img'.us.getD (h + 4) 0#32 = 0#32 := by
     intro h hL' hL
     obtain ⟨v, hv⟩ := hL'
     have h0 : u64At img'.us (h + 2 * 2) = 0#64 :=
       step_fresh_word (w := 2) hx hs hv (fun hc => hL ⟨v, hc⟩) (two_mem_cache2_l v)
-    exact (units_of_u64At_zero (j1 := h + 5) (by omega) (by rw [show h + 4 = h + 2 * 2 by omega]; exact h0)).1
+    exact (units_of_u64At_zero (j1 := h + 5) (by lia) (by rw [show h + 4 = h + 2 * 2 by lia]; exact h0)).1
   have hCnew : ∀ h, ConLecheX86.Prove.View.IsConstN st' h → ¬ ConLecheX86.Prove.View.IsConstN σ.store h →
       img'.us.getD (h + 6) 0#32 = 0#32 ∧ img'.us.getD (h + 7) 0#32 = 0#32 := by
     intro h hC' hC
     obtain ⟨n, us, hv⟩ := hC'
     have h0 : u64At img'.us (h + 2 * 3) = 0#64 :=
       step_fresh_word (w := 3) hx hs hv (fun hc => hC ⟨n, us, hc⟩) (three_mem_cache2_const n us)
-    exact units_of_u64At_zero (by omega) (by rw [show h + 6 = h + 2 * 3 by omega]; exact h0)
+    exact units_of_u64At_zero (by lia) (by rw [show h + 6 = h + 2 * 3 by lia]; exact h0)
   have hsmk : ∀ g, (σ.t1.get? g ≠ none ∨ σ.t2.get? g ≠ none) → st'.smallAt g = σ.store.smallAt g := by
     intro g hg
     have hE : IsE σ.store g := by

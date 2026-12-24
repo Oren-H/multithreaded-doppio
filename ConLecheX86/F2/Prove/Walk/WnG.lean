@@ -41,7 +41,7 @@ variable [XHost]
 /-- The arguments at a smaller reservation of the makers. -/
 theorem goMC_args_low {V : Tables2} {m dm dd : Nat} (h : m ≤ dm) {x : GoMArgs V} {t : MachineData} (ha : (goMC V dm true dd).args x t) : (goMC V m true dd).args x t := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, hlim, hrsp, h17⟩ := ha
-  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, by omega, fun h => by have := hrsp h; omega, h17⟩
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, by lia, fun h => by have := hrsp h; lia, h17⟩
 
 /-- `m` is what a visit of the walk without a guard needs beside its frames, `dm` the walk with the guard: 14 levels more. -/
 theorem goN_meets_at {V : Tables2} {m dm dd : Nat} (hdm : classRoom m ≤ dm) (calm : CalleesM V m) (oldm : Older V m) (cal : CalleesM V dm) (old : Older V dm)
@@ -52,7 +52,7 @@ theorem goN_meets_at {V : Tables2} {m dm dd : Nat} (hdm : classRoom m ≤ dm) (c
     | .entry => r_entry hk x R ra t hargs hacc hstk hdd hal
     | .bvar => r_bvar hk x R ra t hargs hacc hstk hdd hal
     | .miss => r_miss hk ih x R ra t hargs hacc hstk hdd
-        (fun _ hpre hm hc => B.goB_from_miss calm oldm hkb (goMC_args_low (by unfold classRoom at hdm; omega) hargs) hacc hstk hdd hal
+        (fun _ hpre hm hc => B.goB_from_miss calm oldm hkb (goMC_args_low (by unfold classRoom at hdm; lia) hargs) hacc hstk hdd hal
           (ClassRoom.of_entry hc (Nat.le_trans hdm hrm.1) (Nat.le_trans hdm hrm.2)) hpre hm) hal
     | .appFc f a => r_appFc hk ih x R ra t hargs hacc hstk hdd hal f a
     | .appFw f a c f' => r_appFw hk ih x R ra t hargs hacc hstk hdd hal f a c f'
@@ -91,7 +91,7 @@ theorem goRC_meets {V : Tables2} {m dm : Nat} (cal : CalleesM V m) (hdm : classR
     (hkn : XInfixAt WnCode.code_inst_rev_go_n kn) (hkb : XInfixAt WnBCode.code_inst_rev_go_b kb) (hko : XInfixAt WnCode.code_inst_rev_n_old ko)
     (hkm : XInfixAt GoCode.code_inst_rev_go_m km) (hkp : XInfixAt (GoCode.code_inst_rev_go_p ++ GoCode.code_inst_rev_go_e) kp) (dd : Nat) :
     (goRC V dm dd).Meets dd (Kraken.Labels.label! "inst_rev_go_n") :=
-  have h : m ≤ dm := by unfold classRoom at hdm; omega
+  have h : m ≤ dm := by unfold classRoom at hdm; lia
   have cal' := callees_up cal h hlt
   goN_induct (fun _ ih => goN_meets_at hdm cal (older cal cal.dm_ge hko hkm hkp) cal' (older cal' cal'.dm_ge hko hkm hkp) ih hkb hkn) dd
 

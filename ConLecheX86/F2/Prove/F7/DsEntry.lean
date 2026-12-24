@@ -47,7 +47,7 @@ theorem tag_val {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h :
     rw [ConLecheX86.F2.Prove.F5.Spine.tag_byte]; exact ht
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at ht' ⊢
-  omega
+  lia
 
 /-- `tag_val` at a register-side index `r` equal to the handle (the form the stepper leaves for
 `movzbl 0(%r15,%rbx,4)`: the unit index is the zero-extended register, not the handle). -/
@@ -62,7 +62,7 @@ theorem tag_eq_of {v : NodeE} {c : Nat} (hc : c < 256)
   have h1 := tag_lt v
   have h2 := congrArg BitVec.toNat h
   simp only [BitVec.toNat_ofNat] at h2
-  omega
+  lia
 
 /-- `cmpl $c, %eax` not equal: the tag is not `c`. -/
 theorem tag_ne_of {v : NodeE} {c : Nat} (_hc : c < 256)
@@ -78,7 +78,7 @@ theorem zx_tag (v : NodeE) :
     (BitVec.setWidth 64 (BitVec.ofNat 32 (tagOf (.e v)))).toNat = tagOf (.e v) := by
   have := tag_lt v
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! ## One small fact of the heap layer the prologue needs -/
 
@@ -143,7 +143,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hg; exact hg
     have hslack : cStackSlack = 331776 := rfl
     have hrspLt := s.regs.rsp.toBitVec.isLt
-    have h40 : x.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat := by omega
+    have h40 : x.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat := by lia
     obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) h40
     have hBw : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hkacc.1.2.1
     have hBr : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := hBw
@@ -154,18 +154,18 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code
     have hbxA : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat = x.a.a := zx32 hdi ha32
     have hbpB : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rsi.toBitVec)).toNat = x.a.b := zx32 hsi hb32
     have haLt : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat
-        < x.x.img.us.length := by omega
+        < x.x.img.us.length := by lia
     have hbLt : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rsi.toBitVec)).toNat
-        < x.x.img.us.length := by omega
+        < x.x.img.us.length := by lia
     have hr40 : (s.regs.rsp.toBitVec - 40#64).toNat = s.regs.rsp.toBitVec.toNat - 40 := by
-      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-    have hal40 : (s.regs.rsp.toBitVec - 40#64).toNat % 16 = 0 := by omega
+      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+    have hal40 : (s.regs.rsp.toBitVec - 40#64).toNat % 16 = 0 := by lia
     have hsp40 : s.regs.rsp.toBitVec - 40#64 = t.regs.rsp.toBitVec - 40#64 := by rw [hsp]
     have hspN : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat := by rw [hsp]
     have haccT : (armC V K M3c.defeqStuckHF2 n).acc x t :=
       ⟨hkacc, trivial, by rw [← hsp]; exact harea⟩
     have hstate : DsState V K n x t x.σ x.x x.φ :=
-      ⟨hargT, haccT, hrep, ConLecheX86.F2.Prove.F7.KGeom.refl x.x, Store.Ext.refl _, Nat.le_refl _, fun _ _ _ => rfl, by omega⟩
+      ⟨hargT, haccT, hrep, ConLecheX86.F2.Prove.F7.KGeom.refl x.x, Store.Ext.refl _, Nat.le_refl _, fun _ _ _ => rfl, by lia⟩
     rw [memRegion_split_below (n := 40) h40]
     simp only [KCells, StoreCells2]
     rw [← h15]
@@ -176,7 +176,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code
       have ea6 : BitVec.ofNat 32 (tagOf (.e va)) = 6#32 := by assumption
       xcut (Cut.lamA va vb)
       · exact ⟨⟨⟨hsp40, hbxA, hbpB, hdx, hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, hdf, hkept, hal40⟩,
-          hstate, hva, hvb⟩,tag_eq_of (c := 6) (by omega) ea6⟩
+          hstate, hva, hvb⟩,tag_eq_of (c := 6) (by lia) ea6⟩
       · simp only [DsMem, KCells, StoreCells2, KnotWords, LimitCell, FuelCell, TowerCell]
         rw [hr40, ← h14, ← h15, ← hsp, ← hsaved.1, ← hsaved.2.1, ← hsaved.2.2.1, ← hsaved.2.2.2.1]
         xnormt
@@ -189,7 +189,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code
       have eb6 : BitVec.ofNat 32 (tagOf (.e vb)) = 6#32 := by assumption
       xcut (Cut.lamB va vb)
       · exact ⟨⟨⟨hsp40, hbxA, hbpB, hdx, hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, hdf, hkept, hal40⟩,
-          hstate, hva, hvb⟩,tag_ne_of (c := 6) (by omega) nea6, tag_eq_of (c := 6) (by omega) eb6⟩
+          hstate, hva, hvb⟩,tag_ne_of (c := 6) (by lia) nea6, tag_eq_of (c := 6) (by lia) eb6⟩
       · simp only [DsMem, KCells, StoreCells2, KnotWords, LimitCell, FuelCell, TowerCell]
         rw [hr40, ← h14, ← h15, ← hsp, ← hsaved.1, ← hsaved.2.1, ← hsaved.2.2.1, ← hsaved.2.2.2.1]
         xnormt
@@ -202,7 +202,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code
       have ea2 : BitVec.ofNat 32 (tagOf (.e va)) = 2#32 := by assumption
       xcut (Cut.fvar va vb)
       · exact ⟨⟨⟨hsp40, hbxA, hbpB, hdx, hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, hdf, hkept, hal40⟩,
-          hstate, hva, hvb⟩, tag_eq_of (c := 2) (by omega) ea2, tag_ne_of (c := 6) (by omega) neb6,
+          hstate, hva, hvb⟩, tag_eq_of (c := 2) (by lia) ea2, tag_ne_of (c := 6) (by lia) neb6,
           zx_tag vb⟩
       · simp only [DsMem, KCells, StoreCells2, KnotWords, LimitCell, FuelCell, TowerCell]
         rw [hr40, ← h14, ← h15, ← hsp, ← hsaved.1, ← hsaved.2.1, ← hsaved.2.2.1, ← hsaved.2.2.2.1]
@@ -216,7 +216,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code
       have ea4 : BitVec.ofNat 32 (tagOf (.e va)) = 4#32 := by assumption
       xcut (Cut.const va vb)
       · exact ⟨⟨⟨hsp40, hbxA, hbpB, hdx, hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, hdf, hkept, hal40⟩,
-          hstate, hva, hvb⟩, tag_eq_of (c := 4) (by omega) ea4, tag_ne_of (c := 6) (by omega) neb6,
+          hstate, hva, hvb⟩, tag_eq_of (c := 4) (by lia) ea4, tag_ne_of (c := 6) (by lia) neb6,
           zx_tag vb⟩
       · simp only [DsMem, KCells, StoreCells2, KnotWords, LimitCell, FuelCell, TowerCell]
         rw [hr40, ← h14, ← h15, ← hsp, ← hsaved.1, ← hsaved.2.1, ← hsaved.2.2.1, ← hsaved.2.2.2.1]
@@ -231,15 +231,15 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code
       have nea5 : (BitVec.ofNat 32 (tagOf (.e va)) == 5#32) = false := by assumption
       have nea2 : (BitVec.ofNat 32 (tagOf (.e va)) == 2#32) = false := by assumption
       have nea4 : (BitVec.ofNat 32 (tagOf (.e va)) == 4#32) = false := by assumption
-      have t6a := tag_ne_of (c := 6) (by omega) nea6
-      have t6b := tag_ne_of (c := 6) (by omega) neb6
-      have t5a := tag_ne_of (c := 5) (by omega) nea5
-      have t2a := tag_ne_of (c := 2) (by omega) nea2
-      have t4a := tag_ne_of (c := 4) (by omega) nea4
+      have t6a := tag_ne_of (c := 6) (by lia) nea6
+      have t6b := tag_ne_of (c := 6) (by lia) neb6
+      have t5a := tag_ne_of (c := 5) (by lia) nea5
+      have t2a := tag_ne_of (c := 2) (by lia) nea2
+      have t4a := tag_ne_of (c := 4) (by lia) nea4
       xcut (Cut.irrel x.σ x.x x.φ)
       · exact ⟨⟨hsp40, hbxA, hbpB, hdx, hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, hdf, hkept, hal40⟩,
-          hstate, fun v σ' h => (m_irrel hva hvb t6a t6b (by rintro ⟨p, q⟩; omega)
-            (by rintro ⟨p, q⟩; omega) (by rintro ⟨p, q⟩; omega)).trans h⟩
+          hstate, fun v σ' h => (m_irrel hva hvb t6a t6b (by rintro ⟨p, q⟩; lia)
+            (by rintro ⟨p, q⟩; lia) (by rintro ⟨p, q⟩; lia)).trans h⟩
       · simp only [DsMem, KCells, StoreCells2, KnotWords, LimitCell, FuelCell, TowerCell]
         rw [hr40, ← h14, ← h15, ← hsp, ← hsaved.1, ← hsaved.2.1, ← hsaved.2.2.1, ← hsaved.2.2.2.1]
         xnormt
@@ -252,7 +252,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code
       have eb5 : BitVec.ofNat 32 (tagOf (.e vb)) = 5#32 := by assumption
       xcut (Cut.appApp va vb)
       · exact ⟨⟨⟨hsp40, hbxA, hbpB, hdx, hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, hdf, hkept, hal40⟩,
-          hstate, hva, hvb⟩,tag_eq_of (c := 5) (by omega) ea5, tag_eq_of (c := 5) (by omega) eb5, hdi, hsi, hdx⟩
+          hstate, hva, hvb⟩,tag_eq_of (c := 5) (by lia) ea5, tag_eq_of (c := 5) (by lia) eb5, hdi, hsi, hdx⟩
       · simp only [DsMem, KCells, StoreCells2, KnotWords, LimitCell, FuelCell, TowerCell]
         rw [hr40, ← h14, ← h15, ← hsp, ← hsaved.1, ← hsaved.2.1, ← hsaved.2.2.1, ← hsaved.2.2.2.1]
         xnormt
@@ -262,11 +262,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code
       · exact (by decide : (20 : Nat) < 30)
     ·
       have ea5 : BitVec.ofNat 32 (tagOf (.e va)) = 5#32 := by assumption
-      have t5a := tag_eq_of (c := 5) (by omega) ea5
+      have t5a := tag_eq_of (c := 5) (by lia) ea5
       have eb6 : BitVec.ofNat 32 (tagOf (.e vb)) = 6#32 := by assumption
       xcut (Cut.lamB va vb)
       · exact ⟨⟨⟨hsp40, hbxA, hbpB, hdx, hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, hdf, hkept, hal40⟩,
-          hstate, hva, hvb⟩,by omega, tag_eq_of (c := 6) (by omega) eb6⟩
+          hstate, hva, hvb⟩,by lia, tag_eq_of (c := 6) (by lia) eb6⟩
       · simp only [DsMem, KCells, StoreCells2, KnotWords, LimitCell, FuelCell, TowerCell]
         rw [hr40, ← h14, ← h15, ← hsp, ← hsaved.1, ← hsaved.2.1, ← hsaved.2.2.1, ← hsaved.2.2.2.1]
         xnormt
@@ -278,14 +278,14 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code
       have neb6 : (BitVec.ofNat 32 (tagOf (.e vb)) == 6#32) = false := by assumption
       have ea5 : BitVec.ofNat 32 (tagOf (.e va)) = 5#32 := by assumption
       have neb5 : (BitVec.ofNat 32 (tagOf (.e vb)) == 5#32) = false := by assumption
-      have t6b := tag_ne_of (c := 6) (by omega) neb6
-      have t5a := tag_eq_of (c := 5) (by omega) ea5
-      have t6a : tagOf (.e va) ≠ 6 := by omega
-      have t5b := tag_ne_of (c := 5) (by omega) neb5
+      have t6b := tag_ne_of (c := 6) (by lia) neb6
+      have t5a := tag_eq_of (c := 5) (by lia) ea5
+      have t6a : tagOf (.e va) ≠ 6 := by lia
+      have t5b := tag_ne_of (c := 5) (by lia) neb5
       xcut (Cut.irrel x.σ x.x x.φ)
       · exact ⟨⟨hsp40, hbxA, hbpB, hdx, hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, hdf, hkept, hal40⟩,
-          hstate, fun v σ' h => (m_irrel hva hvb t6a t6b (by rintro ⟨p, q⟩; omega)
-            (by rintro ⟨p, q⟩; omega) (by rintro ⟨p, q⟩; omega)).trans h⟩
+          hstate, fun v σ' h => (m_irrel hva hvb t6a t6b (by rintro ⟨p, q⟩; lia)
+            (by rintro ⟨p, q⟩; lia) (by rintro ⟨p, q⟩; lia)).trans h⟩
       · simp only [DsMem, KCells, StoreCells2, KnotWords, LimitCell, FuelCell, TowerCell]
         rw [hr40, ← h14, ← h15, ← hsp, ← hsaved.1, ← hsaved.2.1, ← hsaved.2.2.1, ← hsaved.2.2.2.1]
         xnormt

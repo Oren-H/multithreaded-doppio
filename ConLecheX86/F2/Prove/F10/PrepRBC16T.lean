@@ -33,27 +33,27 @@ theorem r_bRecT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : X
   have hcl : x.d.n ≤ cs.length := by rw [hlen]; exact Nat.le_trans hds.nle hcap.1
   have hrl := restIdx_length_le (sel x) (s.regs.rax.toBitVec.toNat - 5)
   have hBl : (cellsB x cs (s.regs.rax.toBitVec.toNat - 5)).length = cs.length :=
-    rb_cellsB_length x cs _ (by omega)
+    rb_cellsB_length x cs _ (by lia)
   have hOwB : WrOK s.regs.r11.toBitVec (4 * (cellsB x cs (s.regs.rax.toBitVec.toNat - 5)).length) := by
     rw [hBl]; exact hOw'
-  have hi4 := rb_idx4 s.regs.rdx.toBitVec (by omega)
+  have hi4 := rb_idx4 s.regs.rdx.toBitVec (by lia)
   simp only [fr, body, StoreCells2, DeclCells, OrderCells]
   rw [← h11]
-  have hN64 : x.d.n < 2 ^ 64 := by omega
+  have hN64 : x.d.n < 2 ^ 64 := by lia
   have hsz : x.d.n = 5 + x.ds.size := by rw [hds.size, Array.size_append, hpre5]
   have hlen5 := rb_picks_len x hpre5 hkeys
-  have hq32 : s.regs.rax.toBitVec.toNat + 1 < 2 ^ 32 := by omega
+  have hq32 : s.regs.rax.toBitVec.toNat + 1 < 2 ^ 32 := by lia
   xrun hk
   ·
     rename_i hne n0 n1 n2 n3 n4
     have hne' := rb_neN h8 hN64 hne
     have hlt : s.regs.rdx.toBitVec.toNat < (cellsB x cs (s.regs.rax.toBitVec.toNat - 5)).length := by
-      omega
+      lia
     have hc : (sel x).contains (s.regs.rax.toBitVec.toNat + 1 - 1 - 5) = false := by
-      refine rb_notpicked x cs hpk hlen5 (by omega) ?_
+      refine rb_notpicked x cs hpk hlen5 (by lia) ?_
       intro k hk
       rw [Nat.add_sub_cancel]
-      rcases (by omega : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4) with
+      rcases (by lia : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4) with
         rfl | rfl | rfl | rfl | rfl
       · exact rb_ne32 hb0 n0
       · exact rb_ne32 hb1 n1
@@ -63,31 +63,31 @@ theorem r_bRecT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : X
     rw [Nat.add_sub_cancel] at hc
     xrun hk
     have hq1 : (s.regs.rax.toBitVec + 1#64).toNat - 5 = (s.regs.rax.toBitVec.toNat - 5) + 1 := by
-      rw [rb_succ64 _ (by omega)]; omega
+      rw [rb_succ64 _ (by lia)]; lia
     have hv : BitVec.setWidth 32 s.regs.rax.toBitVec = BitVec.ofNat 32 (5 + (s.regs.rax.toBitVec.toNat - 5)) := by
       apply BitVec.eq_of_toNat_eq
-      rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
     xcut (.bRec cs)
     · refine ⟨⟨hsp, hal, h14, h15, hdf, hkept, hsr, hsw, ⟨hok, hds, hpre5, hkeys, hkf, hcap, hneeds⟩,
         ⟨hsa, hda, hoa, hha⟩, hn6, hn28, ht30, hdh⟩, ⟨h10, h11, h8, hb0, hb1, hb2, hb3, hb4⟩, ⟨hlen, hdrop⟩,
         hpk, hcol, ?_, ?_, ?_⟩
-      · rw [rb_succ64 _ (by omega)]; omega
-      · rw [rb_succ64 _ (by omega)]; omega
-      · rw [hq1, rb_rest_add x _ hc, rb_succ64 _ (by omega)]; omega
+      · rw [rb_succ64 _ (by lia)]; lia
+      · rw [rb_succ64 _ (by lia)]; lia
+      · rw [hq1, rb_rest_add x _ hc, rb_succ64 _ (by lia)]; lia
     · simp only [fr, body, StoreCells2, DeclCells, OrderCells]
-      rw [hq1, rb_cellsB_add x cs _ hc (by omega), ← h11]
+      rw [hq1, rb_cellsB_add x cs _ hc (by lia), ← h11]
       rw [hi4, hrdx, hv] at hm
       xnormt
       xsep hm
-    · rw [rb_succ64 _ (by omega)]; omega
+    · rw [rb_succ64 _ (by lia)]; lia
   ·
     rename_i heq _
     have hqN : s.regs.rax.toBitVec.toNat = x.d.n := by rw [heq, h8, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hN64]
-    have hqs : s.regs.rax.toBitVec.toNat - 5 = x.ds.size := by omega
+    have hqs : s.regs.rax.toBitVec.toNat - 5 = x.ds.size := by lia
     have hrl' := restIdx_length_le (sel x) x.ds.size
     have hrdx' : s.regs.rdx.toBitVec = BitVec.ofNat 64 (mOf x) := by
       apply BitVec.eq_of_toNat_eq
-      rw [hrdx, BitVec.toNat_ofNat, hqs, mOf, Nat.mod_eq_of_lt (by omega)]
+      rw [hrdx, BitVec.toNat_ofNat, hqs, mOf, Nat.mod_eq_of_lt (by lia)]
     xcut (.fK cs)
     · exact ⟨⟨hsp, hal, h14, h15, hdf, hkept, hsr, hsw, ⟨hok, hds, hpre5, hkeys, hkf, hcap, hneeds⟩,
         ⟨hsa, hda, hoa, hha⟩, hn6, hn28, ht30, hdh⟩, h11, ⟨hlen, hdrop⟩, hpk, hcol, by decide⟩
@@ -97,7 +97,7 @@ theorem r_bRecT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : X
       rw [hrdx', hqs] at hm
       xnormt
       xsep hm
-    · simp <;> omega
+    · simp <;> lia
   · rename_i hne heq
     have hne' := rb_neN h8 hN64 hne
     have hc := rb_picked x cs hpk (k := 0) (by decide) (rb_eq32 hb0 hq32 heq) hq6

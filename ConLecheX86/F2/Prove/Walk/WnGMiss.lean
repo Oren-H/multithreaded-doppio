@@ -31,7 +31,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Walk.GoM
 
 /-- A node has at least three units. -/
 theorem three_le_unitsM (v : NodeE) : 3 ≤ (Node.e v).units :=
-  Nat.le_trans (by cases v <;> simp only [Node.words] <;> (try split) <;> omega) (Node.words_le_units _)
+  Nat.le_trans (by cases v <;> simp only [Node.words] <;> (try split) <;> lia) (Node.words_le_units _)
 
 variable [XHost]
 
@@ -60,8 +60,8 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
   rw [← hdi] at hdec hv htg hfl hspan hdi32
   rw [← hsi] at hsi1
   have hw3 : s.regs.rdi.toBitVec.toNat + 3 ≤ x.img.us.length := by
-    have := three_le_unitsM v; (try simp only [Handle] at hspan); omega
-  have hw1 : s.regs.rdi.toBitVec.toNat < x.img.us.length := by omega
+    have := three_le_unitsM v; (try simp only [Handle] at hspan); lia
+  have hw1 : s.regs.rdi.toBitVec.toNat < x.img.us.length := by lia
   simp only [cellsAt, ConLecheX86.F2.Prove.Walk.GoN.St.init, StoreCells2, HotCellsApp2, HotCells, WalkCellsM,
     WalkCells, StateCells]
   rw [← h14, ← h15, ← hsp]
@@ -78,19 +78,19 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
     rename_i h5 hlt
     have hg : x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat := by
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hlt; rw [← hsp]; exact hlt
-    have hdd48 : 48 + dm ≤ dd := by have := hrsp hg; omega
-    have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by omega
+    have hdd48 : 48 + dm ≤ dd := by have := hrsp hg; lia
+    have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by lia
     xrun hk
-    obtain ⟨f, a, rfl⟩ := view_tag5 (tag_of_eq (by omega) htg (by first | exact h5 | exact byte64_eq h5))
+    obtain ⟨f, a, rfl⟩ := view_tag5 (tag_of_eq (by lia) htg (by first | exact h5 | exact byte64_eq h5))
     obtain ⟨hfh, hah, ⟨ef, hef⟩, ⟨ea, hea⟩⟩ := ConLecheX86.F2.Prove.Walk.GoM.kids_app hdec hv
     have hf32 : f < 2 ^ 32 := handle_lt32 hok.wf hef
     have ha32 : a < 2 ^ 32 := handle_lt32 hok.wf hea
     have hfw : f < x.img.us.length := by
-      have := (MkApp.kid_facts2 hok (by rw [hef]; rfl)).2.1; omega
+      have := (MkApp.kid_facts2 hok (by rw [hef]; rfl)).2.1; lia
     have heq : BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 1) 0#32) = BitVec.ofNat 64 f :=
-      BitVec.eq_of_toNat_eq (by rw [GoP.kid_val hfl.1 hf32, BitVec.toNat_ofNat]; omega)
+      BitVec.eq_of_toNat_eq (by rw [GoP.kid_val hfl.1 hf32, BitVec.toNat_ofNat]; lia)
     rw [heq]
-    have ef32 : (BitVec.ofNat 64 f).toNat = f := by rw [BitVec.toNat_ofNat]; omega
+    have ef32 : (BitVec.ofNat 64 f).toNat = f := by rw [BitVec.toNat_ofNat]; lia
     xrun hk
     ·
       rename_i hlt
@@ -100,7 +100,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
       · refine ⟨⟨by rw [hsp], hsi, h12, h13, h14, h15, hdf, hkept⟩, hg, hdi, ef32, by rw [← hdi]; exact hv,
           by rw [← hsi]; exact hcf⟩
       · rw [hdx, hcx, hbx, hsp, h14, h15] at hm
-        rw [show dd - 8 - 8 - 8 = dd - 24 by omega] at hm
+        rw [show dd - 8 - 8 - 8 = dd - 24 by lia] at hm
         simp only [frame3, cellsAt, ConLecheX86.F2.Prove.Walk.GoN.St.init, StoreCells2, HotCellsApp2, HotCells,
           WalkCellsM, WalkCells, StateCells]
         xsep hm
@@ -112,20 +112,20 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
         (F := (s.regs.rsp.toBitVec - 24#64) ↦₆₄ s.regs.rbx.toBitVec ∗
           (s.regs.rsp.toBitVec - 16#64) ↦₆₄ s.regs.rcx.toBitVec ∗
           (s.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rdx.toBitVec ∗ s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec ∗ R)
-        ih (by xtgt) (by omega) hdd ⟨by omega, by
+        ih (by xtgt) (by lia) hdd ⟨by lia, by
           show dm ≤ (s.regs.rsp.toBitVec - 24#64 - 8).toNat
           rw [hsp]
-          bv_omega⟩
+          ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)⟩
         ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_
       · simp only [cellsAt, ConLecheX86.F2.Prove.Walk.GoN.St.init, StoreCells2, HotCellsApp2, HotCells, WalkCellsM,
           WalkCells, StateCells]
-        rw [show dd - 8 - 8 - 8 = dd - 24 by omega]
+        rw [show dd - 8 - 8 - 8 = dd - 24 by lia]
         xent
       · show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0
-        rw [hsp]; bv_omega
+        rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       · refine kid_args hargs hc0 (hc0.noLP hargs (v := .app f a) (hdi ▸ hv) (Or.inl rfl) hef hef) (by first | rfl | exact hbp | exact hbpB | (simp only [callEntry, MachineData.noMem]; exact hbp)) ?_ ?_ ?_ ?_ ?_
         · show (BitVec.ofNat 64 f).toNat < 2 ^ 32
-          omega
+          lia
         · show x.st.decodeE (BitVec.ofNat 64 f).toNat = some ef
           rw [ef32]; exact hef
         · exact hsi1
@@ -135,9 +135,9 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
             (s.regs.rsp.toBitVec - 24#64 - 8).toNat + 48 + dm ≤ dd - 32 + x.lim.toNat
           have := hrsp hg
           rw [hsp]
-          bv_omega
+          ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       · exact kid_acc hacc hc0 h14 h15
-      · exact stack_kid hstk (j := 32) (by omega) hdd (by rw [hsp]; bv_omega)
+      · exact stack_kid hstk (j := 32) (by lia) hdd (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
       · intro ra' a' s' h1 h2 h3 h4 h5 hm'
         subst h1
         exact Runs.done (Or.inl (go_exh (h2.trans h14) (h3.trans h15) h4
@@ -156,7 +156,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
           xsep hm
   ·
     rename_i h5 h6
-    obtain ⟨ty, b, rfl⟩ := view_tag6 (tag_of_eq (by omega) htg h6)
+    obtain ⟨ty, b, rfl⟩ := view_tag6 (tag_of_eq (by lia) htg h6)
     xcut (.bin true ty b)
     · exact ⟨⟨hsp, hsaved, hdf, hkept, hdi, hsi, hdx, hcx⟩, by rw [← hdi]; exact hv⟩
     · rw [hsp, h14, h15] at hm
@@ -165,7 +165,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
       xsep hm
   ·
     rename_i h5 h6 h7
-    obtain ⟨ty, b, rfl⟩ := view_tag7 (tag_of_eq (by omega) htg h7)
+    obtain ⟨ty, b, rfl⟩ := view_tag7 (tag_of_eq (by lia) htg h7)
     xcut (.bin false ty b)
     · exact ⟨⟨hsp, hsaved, hdf, hkept, hdi, hsi, hdx, hcx⟩, by rw [← hdi]; exact hv⟩
     · rw [hsp, h14, h15] at hm
@@ -182,7 +182,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
       xsep hm
   ·
     rename_i h5 h6 h7 h1 h8
-    obtain ⟨ty, y, b, rfl⟩ := view_tag8 (tag_of_eq (by omega) htg h8)
+    obtain ⟨ty, y, b, rfl⟩ := view_tag8 (tag_of_eq (by lia) htg h8)
     xcut (.letE ty y b)
     · exact ⟨⟨hsp, hsaved, hdf, hkept, hdi, hsi, hdx, hcx⟩, by rw [← hdi]; exact hv⟩
     · rw [hsp, h14, h15] at hm
@@ -191,7 +191,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
       xsep hm
   ·
     rename_i h5 h6 h7 h1 h8 h11
-    obtain ⟨sn, i, e, rfl⟩ := view_tag11 (tag_of_eq (by omega) htg h11)
+    obtain ⟨sn, i, e, rfl⟩ := view_tag11 (tag_of_eq (by lia) htg h11)
     xcut (.proj sn i e)
     · exact ⟨⟨hsp, hsaved, hdf, hkept, hdi, hsi, hdx, hcx⟩, by rw [← hdi]; exact hv⟩
     · rw [hsp, h14, h15] at hm
@@ -210,7 +210,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
       rw [hsp]
     · show Run x t (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat x.st
       simp only [BitVec.toNat_setWidth, Run]
-      rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega), ← hdi, ← hsi]
+      rw [Nat.mod_eq_of_lt (by lia), Nat.mod_eq_of_lt (by lia), ← hdi, ← hsi]
       exact hrun
     · rw [hsp, h14, h15] at hm
       simp only [cellsAt, ConLecheX86.F2.Prove.Walk.GoN.St.init, StoreCells2, HotCellsApp2, HotCells, WalkCellsM,

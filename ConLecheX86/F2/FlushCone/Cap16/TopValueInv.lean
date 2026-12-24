@@ -92,15 +92,15 @@ theorem value_kind {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V} {c : CInfoH}
   have hk := hcrec.2.2.2.2
   unfold kindOf at hkind
   cases c with
-  | axiomInfo cv => exfalso; simp only [mapCv, KindAt] at hk; omega
+  | axiomInfo cv => exfalso; simp only [mapCv, KindAt] at hk; lia
   | defnInfo cv v hi =>
     refine Or.inl ⟨cv, v, hi, rfl, ?_⟩
     simp only [mapCv, KindAt] at hk
     rw [valW_eq]; exact hk.2.1.symm
   | thmInfo cv => exact Or.inr ⟨cv, rfl⟩
-  | indInfo cv cs => exfalso; simp only [mapCv, KindAt] at hk; have := hk.1; omega
-  | ctorInfo cv nP nF T => exfalso; simp only [mapCv, KindAt] at hk; have := hk.1; omega
-  | recInfo cv mI rP isK rs => exfalso; simp only [mapCv, KindAt] at hk; have := hk.1; omega
+  | indInfo cv cs => exfalso; simp only [mapCv, KindAt] at hk; have := hk.1; lia
+  | ctorInfo cv nP nF T => exfalso; simp only [mapCv, KindAt] at hk; have := hk.1; lia
+  | recInfo cv mI rP isK rs => exfalso; simp only [mapCv, KindAt] at hk; have := hk.1; lia
 
 theorem value_hj {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V} (hinv : AtArm x gh) {k0 : Nat} {c : CInfoH}
     (hc : x.fe.base.consts[k0]? = some c) (ho : x.e.off[k0]? = some gh.i) :
@@ -109,7 +109,7 @@ theorem value_hj {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V} (hinv : AtArm x
   have hrow : gh.V.consts[k0]? = some (mapCv gh.rho c) := by
     rw [hinv.view_cur k0 gh.i ho rfl, hc]; rfl
   have hcrec := hinv.rep.crec k0 _ gh.i hrow hgo
-  have := hcrec.1; have := hinv.rep.et_le; unfold valJ; omega
+  have := hcrec.1; have := hinv.rep.et_le; unfold valJ; lia
 
 /-- **The field's handle is live in the read store** when it is at or above the scratch base: a
 definition's value from `EnvAtBoundary.live`, a theorem's byte 20 is below the base (`Inv.thm_low`). -/
@@ -133,7 +133,7 @@ theorem value_live {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V} (hb : EnvAtBo
     have := hinv.thm_low k0 gh.i ho h3
     have e : u32At gh.e.ews (gh.i + 2) 1 = (valW gh).toNat := by
       rw [valW_eq]; simp [u32At]
-    omega
+    lia
 
 /-- `Grow2` is transitive. -/
 theorem grow_trans {a b c : StoreImg2} (h1 : Grow2 a b) (h2 : Grow2 b c) : Grow2 a c := Grow2.trans h1 h2
@@ -224,7 +224,7 @@ theorem value_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V
   have hcrec := hinv.rep.crec k0 _ gh.i hrow hgo
   have htl := hinv.tails k0 _ gh.i hrow ho
   have hj : valJ gh.i + 1 ≤ 2 * gh.e.ews.length := by
-    have := hcrec.1; have := hinv.rep.et_le; unfold valJ; omega
+    have := hcrec.1; have := hinv.rep.et_le; unfold valJ; lia
   have hk0 : k0 < gh.V.consts.size := by
     rw [← hinv.rep.off_len]; exact (List.getElem?_eq_some_iff.mp hgo).1
   have hmono : x.e.off.Pairwise (· < ·) := hinv.off ▸ hinv.rep.off_mono
@@ -281,10 +281,10 @@ theorem value_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V
   have hr1 : EnvRep st' ⟨gh.V, [], x.fe.wk⟩ img' gh.e :=
     ConLecheX86.F2.Prove.Env.EnvRep.of_step hinv.imgok hinv.rep hext hdecl' hgr' hnw'
   have hw0 : WAgree gh.e.ews (setHalves gh.e.ews (valJ gh.i) [h']) 0 1 :=
-    fun q h1 h2 => w_out hj q (by omega)
+    fun q h1 h2 => w_out hj q (by lia)
   have hout : ∀ q, q < gh.i ∨ gh.i + crecSize gh.e.ews gh.i ≤ q →
       (setHalves gh.e.ews (valJ gh.i) [h']).getD q 0 = gh.e.ews.getD q 0 :=
-    fun q hq => w_out hj q (by have := htl.1; omega)
+    fun q hq => w_out hj q (by have := htl.1; lia)
   have htails : ∀ k c'' o, gh.V.consts[k]? = some c'' → gh.e.off[k]? = some o → k ≠ k0 →
       TailsIn gh.e.ews o c'' :=
     fun k c'' o hc'' ho'' _ => hinv.tails k c'' o hc'' (by rw [← hinv.off]; exact ho'')
@@ -300,10 +300,10 @@ theorem value_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V
     subst this
     rw [hrow0]
   have hsize0 : crecSize (setHalves gh.e.ews (valJ gh.i) [h']) gh.i = crecSize gh.e.ews gh.i :=
-    w_size hj gh.i (by omega)
+    w_size hj gh.i (by lia)
   have hk4 : ∀ ws : List (BitVec 64), kindOf ws gh.i = kindOf gh.e.ews gh.i →
       ¬ (kindOf ws gh.i = 4 ∧ ConLecheX86.Prove.Env.c5Of ws gh.i ≠ 0) :=
-    fun ws e h => by have := h.1; rw [e] at this; rcases hkind with e' | e' <;> omega
+    fun ws e h => by have := h.1; rw [e] at this; rcases hkind with e' | e' <;> lia
   have htk0 : tableOfK ⟨vAfter gh k0 c h', [], x.fe.wk⟩ (setHalves gh.e.ews (valJ gh.i) [h']) gh.e.off k0 =
       tableOfK ⟨gh.V, [], x.fe.wk⟩ gh.e.ews gh.e.off k0 := by
     simp only [tableOfK, hc0', hrow, hgo, if_neg (hk4 _ (w_kind hj gh.i)), if_neg (hk4 _ rfl)]
@@ -313,7 +313,7 @@ theorem value_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V
       ConLecheX86.Prove.Env.c5Of (setHalves gh.e.ews (valJ gh.i) [h']) gh.i +
         ConLecheX86.Prove.Env.tableWords (fld ((setHalves gh.e.ews (valJ gh.i) [h']).getD
           (ConLecheX86.Prove.Env.c5Of (setHalves gh.e.ews (valJ gh.i) [h']) gh.i) 0) 32 32) ≤ gh.e.et :=
-    fun h4 _ => by rw [w_kind hj] at h4; rcases hkind with e' | e' <;> omega
+    fun h4 _ => by rw [w_kind hj] at h4; rcases hkind with e' | e' <;> lia
   have hne0 : ∀ q, q ≠ gh.i + 2 → (setHalves gh.e.ews (valJ gh.i) [h']).getD q 0 = gh.e.ews.getD q 0 :=
     fun q hq => w_out hj q hq
   have hlaid0 : ConLecheX86.Prove.Env.Laid.LaidOut (setHalves gh.e.ews (valJ gh.i) [h']) gh.i
@@ -368,7 +368,7 @@ theorem value_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V
     · exact hstep k c u hc hu (hinv.renamed_cur k c gh.i hc ho rfl u hu')
   ·
     intro k o hoff hlt
-    have hne : k ≠ k0 := fun e => by subst e; rw [ho] at hoff; have := Option.some.inj hoff; simp at hlt; omega
+    have hne : k ≠ k0 := fun e => by subst e; rw [ho] at hoff; have := Option.some.inj hoff; simp at hlt; lia
     show (vAfter gh k0 c h').consts[k]? = _
     rw [hrowne k hne, hinv.view_below k o hoff hlt]
     cases hck : x.fe.base.consts[k]? with
@@ -384,7 +384,7 @@ theorem value_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V
     rw [hc0', hc]; rfl
   ·
     intro k o hoff hlt
-    have hne : k ≠ k0 := fun e => by subst e; rw [ho] at hoff; have := Option.some.inj hoff; simp at hlt; omega
+    have hne : k ≠ k0 := fun e => by subst e; rw [ho] at hoff; have := Option.some.inj hoff; simp at hlt; lia
     show (vAfter gh k0 c h').consts[k]? = _
     rw [hrowne k hne]; exact hinv.view_above k o hoff hlt
   ·
@@ -406,7 +406,7 @@ theorem value_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V
       rw [u32At_hi, ← valW_eq] at hlow
       rw [u32At_hi, w_hi hj, (hpw.1 hlow).1]
       exact hlow
-    · rw [u32At_hi, w_out hj (o + 2) (by omega), ← u32At_hi]
+    · rw [u32At_hi, w_out hj (o + 2) (by lia), ← u32At_hi]
       exact hinv.thm_low k o hoff hk3'
   ·
     show img'.limit = x.pl
@@ -418,7 +418,7 @@ theorem value_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V
     exact this
   ·
     show u32At (setHalves gh.e.ews (valJ gh.i) [h']) 0 0 = 0
-    rw [u32At_00, w_out hj 0 (by omega), ← u32At_00]
+    rw [u32At_00, w_out hj 0 (by lia), ← u32At_00]
     exact hinv.word0
   ·
     intro k c'' o hc'' hoff
@@ -441,7 +441,7 @@ theorem value_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V
     show FireAtW (setHalves gh.e.ews (valJ gh.i) [h']) o
     by_cases hoi : o = gh.i
     · subst hoi
-      intro h6; rw [w_kind hj] at h6; exfalso; rcases hkind with e | e <;> omega
+      intro h6; rw [w_kind hj] at h6; exfalso; rcases hkind with e | e <;> lia
     · have hoff' : gh.e.off[k]? = some o := by rw [hinv.off]; exact hoff
       have hkk : k ≠ k0 := fun e => hoi (by subst e; rw [ho] at hoff; exact (Option.some.inj hoff).symm)
       have hkz : k < gh.V.consts.size := by
@@ -455,7 +455,7 @@ theorem value_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V
     show FireLive (setHalves gh.e.ews (valJ gh.i) [h']) x.sb x.st o
     by_cases hoi : o = gh.i
     · subst hoi
-      intro h6; rw [w_kind hj] at h6; exfalso; rcases hkind with e | e <;> omega
+      intro h6; rw [w_kind hj] at h6; exfalso; rcases hkind with e | e <;> lia
     · have hoff' : gh.e.off[k]? = some o := by rw [hinv.off]; exact hoff
       have hkk : k ≠ k0 := fun e => hoi (by subst e; rw [ho] at hoff; exact (Option.some.inj hoff).symm)
       have hkz : k < gh.V.consts.size := by
@@ -467,7 +467,7 @@ theorem value_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V
     intro k c'' o hc'' hoff hlt h4 h5
     have hlt' : o < gh.i := hlt
     have hoff' : gh.e.off[k]? = some o := by rw [hinv.off]; exact hoff
-    have hkk : k ≠ k0 := fun e => by subst e; rw [ho] at hoff; have := Option.some.inj hoff; omega
+    have hkk : k ≠ k0 := fun e => by subst e; rw [ho] at hoff; have := Option.some.inj hoff; lia
     have hrk : gh.V.consts[k]? = some (c''.mapH gh.rho) := by rw [hinv.view_below k o hoff hlt', hc'']; rfl
     have hT := TabRow.frame (hinv.tab_below k c'' o hc'' hoff hlt' h4 h5) (hinv.rep.crec k _ o hrk hoff')
       (hinv.tails k _ o hrk hoff) (tileAgree_of_apart hinv.rep hkk hoff' hgo hw0 hout) (hinv.tails k _ o hrk hoff).1
@@ -481,12 +481,12 @@ theorem value_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V
     exfalso
     have hk4 := ((hinv.tab_cur k c'' o hc'' hoff heq' h4 h5).2 not_isMapH_mapCv).1
     rw [heq'] at hk4
-    rcases hkind with e | e <;> omega
+    rcases hkind with e | e <;> lia
   ·
     intro k c'' o hc'' hoff hlt h4 h5
     have hlt' : gh.i < o := hlt
     have hoff' : gh.e.off[k]? = some o := by rw [hinv.off]; exact hoff
-    have hkk : k ≠ k0 := fun e => by subst e; rw [ho] at hoff; have := Option.some.inj hoff; omega
+    have hkk : k ≠ k0 := fun e => by subst e; rw [ho] at hoff; have := Option.some.inj hoff; lia
     have hrk : gh.V.consts[k]? = some c'' := by rw [hinv.view_above k o hoff hlt', hc'']
     show TabRow (setHalves gh.e.ews (valJ gh.i) [h']) o c'' (entryTab x o c'')
     exact TabRow.frame (hinv.tab_above k c'' o hc'' hoff hlt' h4 h5) (hinv.rep.crec k _ o hrk hoff')
@@ -501,13 +501,13 @@ theorem value_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V
       have heq' : o = gh.i := heq
       have hk4 := ((hinv.tab_cur k c'' o hc'' hoff heq' h4 h5).2 not_isMapH_mapCv).1
       rw [heq'] at hk4
-      rcases hkind with e | e <;> omega
+      rcases hkind with e | e <;> lia
   ·
     intro k o hoff
     show ConLecheX86.Prove.Env.c5Of (setHalves gh.e.ews (valJ gh.i) [h']) o = _
     by_cases hoi : o = gh.i
     · subst hoi
-      rw [c5Of_setHalves_out hj gh.i (Or.inr (by simp only [valJ, List.length_singleton]; omega))]
+      rw [c5Of_setHalves_out hj gh.i (Or.inr (by simp only [valJ, List.length_singleton]; lia))]
       exact hinv.c5_eq k gh.i hoff
     · have hoff' : gh.e.off[k]? = some o := by rw [hinv.off]; exact hoff
       have hkk : k ≠ k0 := fun e => hoi (by subst e; rw [ho] at hoff; exact (Option.some.inj hoff).symm)

@@ -28,7 +28,7 @@ theorem mRecs_run {σ : Type} [IndCtx σ] (names : List Handle) (s : σ) :
   | [], _, _ => rfl
   | r :: rs, tg, h => by
     have h0 : recTargetOf names r.2.1 r.1.type s = .ok (tg 0, s) := h 0 (by simp)
-    have ih := mRecs_run names s rs (fun j => tg (j + 1)) (fun j hj => h (j + 1) (by simp; omega))
+    have ih := mRecs_run names s rs (fun j => tg (j + 1)) (fun j hj => h (j + 1) (by simp; lia))
     have hst : (recStep names r : AM σ RecShape) s =
         .ok ((⟨r.1, r.2.2.1, r.2.1, tg 0, r.2.2.2.2, r.2.2.2.1⟩ : RecShape), s) := by
       unfold recStep; rw [RbmAux.bind_run h0]; rfl
@@ -58,11 +58,11 @@ theorem rsFields_of_upTo_at {a : IArgs T RbA} {rw : List (BitVec 64)} {recsL : L
       (⟨(recs a)[j].1, (recs a)[j].2.2.1, (recs a)[j].2.1, (lo32 rw (6 * j + 2)).toNat, (recs a)[j].2.2.2.2,
         (recs a)[j].2.2.2.1⟩ : RecShape) := by
     intro j hj
-    refine ⟨by omega, ?_⟩
+    refine ⟨by lia, ?_⟩
     simp only [hL, List.getElem_mapIdx]
-  refine ⟨⟨by omega, fun j hj => ?_⟩, ⟨by omega, fun j hj => ?_⟩⟩
+  refine ⟨⟨by lia, fun j hj => ?_⟩, ⟨by lia, fun j hj => ?_⟩⟩
   · obtain ⟨hj', he⟩ := hget j hj
-    have w := hW j (recs a)[j] (by omega) (List.getElem?_eq_getElem hj')
+    have w := hW j (recs a)[j] (by lia) (List.getElem?_eq_getElem hj')
     rw [he]
     refine ⟨w.name, w.type, w.mI, w.rP, ?_, ?_, w.nrules, w.lps, ?_, w.isK⟩
     · rw [← w.mI]; exact BitVec.isLt _
@@ -77,7 +77,7 @@ theorem rsFields_of_upTo_at {a : IArgs T RbA} {rw : List (BitVec 64)} {recsL : L
       rw [w.rules]
       apply BitVec.eq_of_toNat_eq
       simp only [recA, RbA.a, BitVec.toNat_add, BitVec.toNat_ofNat]
-      omega
+      lia
   · obtain ⟨hj', he⟩ := hget j hj
     rw [he]
 
@@ -91,6 +91,6 @@ theorem rsFields_of_upTo_ext {a : IArgs T RbA} {rw : List (BitVec 64)} {recsL : 
     {p : BlockShape} (hp : p.recs = recsL) : RsFields a.a.b p rw ∧ RsTgt p rw :=
   rsFields_of_upTo_at hblk hbtop hrhs hrs
     (fun j hj => @recTargetOf_ext RState T.I _ _ _ _ _ _ hwf hwf' hx (hty _ (List.getElem_mem hj))
-      (hrs.2 j (recs a)[j] (by have hnR : (recs a).length = a.a.nR := (parts_len hblk).2.2; omega) (List.getElem?_eq_getElem hj)).tgt) hm hp
+      (hrs.2 j (recs a)[j] (by have hnR : (recs a).length = a.a.nR := (parts_len hblk).2.2; lia) (List.getElem?_eq_getElem hj)).tgt) hm hp
 
 end ConLecheX86.F2.Prove.F11.Blk.RbCut

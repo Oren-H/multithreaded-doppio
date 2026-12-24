@@ -30,48 +30,48 @@ theorem frame11 {lo r : BitVec 64} (h : lo.toNat + 88 ≤ r.toNat) :
       (memRegion (r - 56#64) 24 ∗ (memRegion (r - 64#64) 8 ∗ (memRegion (r - 72#64) 8 ∗ (memRegion (r - 80#64) 8 ∗
       (memRegion (r - 88#64) 8 ∗ memRegion lo ((r - 88#64).toNat - lo.toNat))))))))) := by
   have hr := r.isLt
-  have t1 : r.toNat - 8 = (r - 8#64).toNat := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have t2 : (r - 8#64).toNat - 8 = (r - 16#64).toNat := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have t3 : (r - 16#64).toNat - 8 = (r - 24#64).toNat := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have t4 : (r - 24#64).toNat - 8 = (r - 32#64).toNat := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have t5 : (r - 32#64).toNat - 24 = (r - 56#64).toNat := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have t6 : (r - 56#64).toNat - 8 = (r - 64#64).toNat := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have t7 : (r - 64#64).toNat - 8 = (r - 72#64).toNat := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have t8 : (r - 72#64).toNat - 8 = (r - 80#64).toNat := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have t9 : (r - 80#64).toNat - 8 = (r - 88#64).toNat := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  have t1 : r.toNat - 8 = (r - 8#64).toNat := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have t2 : (r - 8#64).toNat - 8 = (r - 16#64).toNat := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have t3 : (r - 16#64).toNat - 8 = (r - 24#64).toNat := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have t4 : (r - 24#64).toNat - 8 = (r - 32#64).toNat := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have t5 : (r - 32#64).toNat - 24 = (r - 56#64).toNat := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have t6 : (r - 56#64).toNat - 8 = (r - 64#64).toNat := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have t7 : (r - 64#64).toNat - 8 = (r - 72#64).toNat := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have t8 : (r - 72#64).toNat - 8 = (r - 80#64).toNat := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have t9 : (r - 80#64).toNat - 8 = (r - 88#64).toNat := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have a2 : r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 := by
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have a3 : r - 16#64 - BitVec.ofNat 64 8 = r - 24#64 := by
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have a4 : r - 24#64 - BitVec.ofNat 64 8 = r - 32#64 := by
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have a5 : r - 32#64 - BitVec.ofNat 64 24 = r - 56#64 := by
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have a6 : r - 56#64 - BitVec.ofNat 64 8 = r - 64#64 := by
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have a7 : r - 64#64 - BitVec.ofNat 64 8 = r - 72#64 := by
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have a8 : r - 72#64 - BitVec.ofNat 64 8 = r - 80#64 := by
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have a9 : r - 80#64 - BitVec.ofNat 64 8 = r - 88#64 := by
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have s1 := memRegion_split_below (lo := lo) (r := r) (n := 8) (by omega)
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have s1 := memRegion_split_below (lo := lo) (r := r) (n := 8) (by lia)
   have s2 := memRegion_split_below (lo := lo) (r := r - 8#64) (n := 8) (by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
   have s3 := memRegion_split_below (lo := lo) (r := r - 16#64) (n := 8) (by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
   have s4 := memRegion_split_below (lo := lo) (r := r - 24#64) (n := 8) (by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
   have s5 := memRegion_split_below (lo := lo) (r := r - 32#64) (n := 24) (by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
   have s6 := memRegion_split_below (lo := lo) (r := r - 56#64) (n := 8) (by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
   have s7 := memRegion_split_below (lo := lo) (r := r - 64#64) (n := 8) (by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
   have s8 := memRegion_split_below (lo := lo) (r := r - 72#64) (n := 8) (by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
   have s9 := memRegion_split_below (lo := lo) (r := r - 80#64) (n := 8) (by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
   rw [s1, t1, s2, t2, s3, t3, s4, t4, s5, t5, s6, t6, s7, t7, s8, t8, s9, t9, a2, a3, a4, a5, a6, a7, a8, a9]
 
 /-! ## The cuts -/
@@ -83,7 +83,7 @@ theorem addr88 (r : BitVec 64) : r - 88#64 + 88#64 = r ∧ r - 88#64 + 80#64 = r
     r - 88#64 + 72#64 = r - 16#64 ∧ r - 88#64 + 64#64 = r - 24#64 ∧ r - 88#64 + 56#64 = r - 32#64 ∧
     r - 88#64 + 32#64 = r - 56#64 ∧ r - 88#64 + 24#64 = r - 64#64 ∧ r - 88#64 + 16#64 = r - 72#64 ∧
     r - 88#64 + 8#64 = r - 80#64 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> bv_omega
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 omit [XHost] in
 theorem word_u32 {w : BitVec 32} {n : Nat} (h : w.toNat = n) : BitVec.setWidth 64 w = BitVec.ofNat 64 n := by

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.TierF11M
@@ -23,7 +23,7 @@ theorem tierOfM_V_whole (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLec
       ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL := rfl
 
 theorem ib_block_reads_c3M {ro : Program}
-    (ib_block_reads_c3m : ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
+    (ib_block_reads_c3m : ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ro]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
       (T : ConLecheX86.F2.Prove.F11.TierI),
       T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L →
@@ -33,7 +33,7 @@ theorem ib_block_reads_c3M {ro : Program}
       (ConLecheX86.F2.Prove.F11.Iota.ruleReadsC T Lk 304).Meets 0 (Kraken.Labels.label! "ib_rule_reads") →
       (ConLecheX86.F2.Prove.F11.Iota.blockReadsC T (ConLecheX86.F2.Prove.F11.Iota.crecV T Lk) (240 + nd)).Meets 0
         (Kraken.Labels.label! "ib_block_reads"))
-    [HostOf ConLecheX86.Text.Version26.code ro]
+    [HostOf ConLecheX86.Text.Version29.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V)
     (nd : Nat) (hnd : 144 ≤ nd)

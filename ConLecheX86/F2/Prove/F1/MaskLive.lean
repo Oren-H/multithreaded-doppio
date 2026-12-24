@@ -23,7 +23,7 @@ theorem mem_of_mapOK {M : MapImg} {n cap : Nat} (h : MapOK a M n cap) (i : Nat) 
   have hs := h.size
   rcases Nat.lt_or_ge i a.size with hi | hi
   · rw [h.cell i hi]; exact Array.getElem_mem hi
-  · exact absurd (h.zero i (by omega)) hne
+  · exact absurd (h.zero i (by lia)) hne
 
 /-- **The expressions' map without gaps.** -/
 theorem Live.mapE {M : MapImg} {n cap : Nat} (h : MapOK a M n cap) (hd : AllDec st.decodeE a) : Live st M.cells := .ofE (mem_of_mapOK h) hd

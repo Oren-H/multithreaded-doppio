@@ -33,15 +33,15 @@ theorem zHdrN_set3 {T : TierI} {a : IArgs T RbA} {hdr : List (BitVec 64)} {nc : 
   have e : ∀ j, j ≠ 3 → (hdr.set 3 (putW (hdr.getD 3 0#64) 4 .W32 v)).getD j 0#64 = hdr.getD j 0#64 :=
     fun _ hj => getD_set_ne hj.symm
   exact ⟨by rw [List.length_set]; exact h.len,
-    by simp only [lo32, e 0 (by omega)]; exact h.k,
-    by simp only [hi32, e 0 (by omega)]; exact h.nc,
-    by simp only [lo32, e 1 (by omega)]; exact h.nr,
-    by simp only [hi32, e 1 (by omega)]; exact h.np,
-    by rw [e 5 (by omega)]; exact h.blk,
-    by rw [e 6 (by omega)]; exact h.ms,
-    by rw [e 7 (by omega)]; exact h.cs,
-    by rw [e 8 (by omega)]; exact h.rs,
-    by rw [e 4 (by omega)]; exact h.lps⟩
+    by simp only [lo32, e 0 (by lia)]; exact h.k,
+    by simp only [hi32, e 0 (by lia)]; exact h.nc,
+    by simp only [lo32, e 1 (by lia)]; exact h.nr,
+    by simp only [hi32, e 1 (by lia)]; exact h.np,
+    by rw [e 5 (by lia)]; exact h.blk,
+    by rw [e 6 (by lia)]; exact h.ms,
+    by rw [e 7 (by lia)]; exact h.cs,
+    by rw [e 8 (by lia)]; exact h.rs,
+    by rw [e 4 (by lia)]; exact h.lps⟩
 
 /-! ## What `ib_ctor_groups` asks (`CGOK`), from the tail cut's facts -/
 
@@ -66,7 +66,7 @@ theorem zCGOK {T : TierI} {a : IArgs T RbA} {hdr mw : List (BitVec 64)} {nw : Li
   refine @CGOK.mk RState T.I _ ?_ hh.len ?_ ?_ ?_ hblk htopw ?_ hh.blk ?_ hroom
   · rw [T.store_eq]; exact ⟨harena.wf2, harena.arena⟩
   · show 1 ≤ (lo32 hdr 0).toNat
-    rw [hh.k]; omega
+    rw [hh.k]; lia
   · show nw.length = (lo32 hdr 0).toNat
     rw [hnm, hh.k]
   · show mw.length = 5 * (lo32 hdr 0).toNat

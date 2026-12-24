@@ -172,23 +172,23 @@ theorem allLPD_of_U_endsM (T : ConLecheX86.F2.Prove.F11.TierI) (M : LMap) {L2 : 
     · show (y.σ.store.viewE? t.noMem.regs.rsi.toBitVec.toNat).isSome = true
       rw [hsi]; exact hlive
     · show 1 ≤ (BitVec.ofNat 32 y.a.lps.length :: vs).length
-      rw [hpvl]; omega
+      rw [hpvl]; lia
     · show (BitVec.ofNat 32 y.a.lps.length).toNat + 1 = (BitVec.ofNat 32 y.a.lps.length :: vs).length
       rw [hpvl, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hlen]
     · show y.lo.toNat + 32 ≤ y.lim.toNat
       have : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl
-      omega
+      lia
     · show y.lo.toNat + 32 ≤ t.noMem.regs.rsp.toBitVec.toNat
-      omega
+      lia
     · show (t.noMem.regs.r14.toBitVec + rOff).toNat + _ + _ ≤ _
       rw [h14]; exact fit_lpu hla
     · show (t.noMem.regs.r14.toBitVec + rOff).toNat + _ + _ ≤ _
       rw [h14]; exact fit2_lpu hla
     · show y.lo.toNat + 48 ≤ y.lim.toNat
       have : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl
-      omega
+      lia
     · show y.lo.toNat + 96 ≤ t.noMem.regs.rsp.toBitVec.toNat
-      omega
+      lia
   ·
     refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, harea⟩, ?_, ?_, ?_, ?_, ?_⟩
     · show RdOK t.noMem.regs.r15.toBitVec (4 * y.x.img.us.length)
@@ -196,11 +196,11 @@ theorem allLPD_of_U_endsM (T : ConLecheX86.F2.Prove.F11.TierI) (M : LMap) {L2 : 
     · show RdOK t.noMem.regs.rdi.toBitVec (4 * (BitVec.ofNat 32 y.a.lps.length :: vs).length)
       rw [hdi, hpvl]; exact hrd
     · show RdOK (t.noMem.regs.r14.toBitVec + 56#64) 8
-      rw [h14]; exact RdOK.of_wr (hka.1.1.sub 56 8 (by omega))
+      rw [h14]; exact RdOK.of_wr (hka.1.1.sub 56 8 (by lia))
     · show WrOK (t.noMem.regs.r14.toBitVec + 532#64) 4
-      rw [h14]; exact hka.1.1.sub 532 4 (by omega)
+      rw [h14]; exact hka.1.1.sub 532 4 (by lia)
     · show RdOK (t.noMem.regs.r14.toBitVec + 928#64) 8
-      rw [h14]; exact RdOK.of_wr (hka.1.1.sub 928 8 (by omega))
+      rw [h14]; exact RdOK.of_wr (hka.1.1.sub 928 8 (by lia))
     · show WrOK y.x.kept.wb (8 * aWords)
       rw [← hwl]; exact hka.2.2.2.2.2.2.2.2.2.1
     · show WrOK (t.noMem.regs.r14.toBitVec + rOff) 260

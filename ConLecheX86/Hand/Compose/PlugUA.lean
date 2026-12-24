@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Prove.F7.KnotWc
@@ -13,6 +13,8 @@ import ConLecheX86.F2.Prove.F5c.LiftCvalM
 import ConLecheX86.Hand.Lx.LiftCvalMX
 import ConLecheX86.Hand.Prove.F7.WhnfCoreUaMeets
 import ConLecheX86.Hand.Check.Ua596Tie
+import ConLecheX86.F2.Compose.Supply.AsksSupply
+import ConLecheX86.F2.Prove.View.StkWhole
 
 open Kraken.X64
 
@@ -24,17 +26,17 @@ namespace ConLecheX86.Hand.Compose.PlugUA
 /-- **`whnf_core_ua` at one map and views**, from `whnf_core`'s callee
 bundle there and the native `const_val_at` contract `hcv`. -/
 theorem whnfCoreUaAt_of [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
     (hcv : ConLecheX86.F2.Compose.Knot.PlugUD.CvalNativeDW) (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
     (V : ConLecheX86.F2.Compose.Views) (oWC : ConLecheX86.F2.Compose.Supply.KnotC3.WhnfCoreHypAt M V) :
     ConLecheX86.F2.Compose.Supply.KnotC3.WhnfCoreUaAt M V := by
   obtain ⟨_N, H⟩ := oWC
-  obtain ⟨_ku, hu⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version26.rodata)
+  obtain ⟨_ku, hu⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_unfold_def
   obtain ⟨_kua, hua⟩ := ConLecheX86.Hand.Check.Ua596Tie.codeUA_infix hu
-  obtain ⟨_kc, hc⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version26.rodata)
+  obtain ⟨_kc, hc⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_whnf_core
-  obtain ⟨_ke, he⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version26.rodata)
+  obtain ⟨_ke, he⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_env_find
   refine ⟨128, by decide, fun f hb => ?_⟩
   exact ConLecheX86.Hand.Prove.F7.WhnfCoreUaMeets.whnf_core_ua_meets_code
@@ -42,11 +44,12 @@ theorem whnfCoreUaAt_of [XHost]
     hua hc H 128 f
     (fun m hm => hb m (Nat.lt_succ_of_lt hm))
     (ConLecheX86.F2.Prove.Env.EnvFind.env_find_meets he)
-    (ConLecheX86.F2.Prove.F5c.Lift.CvalM.LX.cvalKX_plain_dwM M V.WL hcv)
+    (ConLecheX86.F2.Compose.Supply.AsksSupply.constVal_of (ConLecheX86.F2.Prove.View.WholeM.wholeStk M V.WL)
+      (ConLecheX86.F2.Prove.F5c.Lift.CvalM.LX.cvalKX_plain_dwM M V.WL hcv))
     (ConLecheX86.Hand.Prove.F7.CvHit.cvT9_wholeM M V.WL)
 
 theorem whnfCoreUaAt [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
     (hcv : ConLecheX86.F2.Compose.Knot.PlugUD.CvalNativeDW)
     (oWC : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
       ∀ V : ConLecheX86.F2.Compose.Views, ConLecheX86.F2.Compose.Supply.KnotC3.WhnfCoreHypAt M V) :

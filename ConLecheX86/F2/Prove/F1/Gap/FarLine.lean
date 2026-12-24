@@ -41,14 +41,14 @@ theorem turn_unseen (ids : IdImg) (κ : Nat) : (farAt (turnFars ids) κ).seen = 
   split; · rfl
   split <;> rfl
 
-theorem kinds {κ : Nat} (h1 : 1 ≤ κ) (h3 : κ ≤ 3) : κ = 1 ∨ κ = 2 ∨ κ = 3 := by omega
+theorem kinds {κ : Nat} (h1 : 1 ≤ κ) (h3 : κ ≤ 3) : κ = 1 ∨ κ = 2 ∨ κ = 3 := by lia
 
 /-- With no gap the clause says of the line's own number that it is its own place. -/
 theorem own_turn {f : Far} {i p n : Nat} (h : Own f i p) (hb : f = ⟨n + 1, []⟩) : p = i ∧ i ≤ n := by
   subst hb
   obtain ⟨h1, h2⟩ := h
   have : i < n + 1 := h1.resolve_right List.not_mem_nil
-  exact ⟨by rw [h2, place_near this], by omega⟩
+  exact ⟨by rw [h2, place_near this], by lia⟩
 
 theorem farOK_of {m' : RenMap} {p' : PState} {img' : ConLecheX86.Prove.Store.StoreImg2} (h : FarOK m r ids g cs F fs) (hG : GapOK p' r' img' ids' g') (hcap : ids'.cap = ids.cap)
     (hp : PlacedMap fs m' r') (hg : g = true → g' = true) (hf : g = false → g' = false ∧ m' = r') : ∃ fs', FarOK m' r' ids' g' cs F fs' := by
@@ -70,11 +70,11 @@ theorem farOK_of {m' : RenMap} {p' : PState} {img' : ConLecheX86.Prove.Store.Sto
     obtain ⟨n3, c3⟩ := hG.ex.dense rfl
     have hn : ∀ κ, 1 ≤ κ → κ ≤ 3 → ∀ i, cntAt ids' κ ≤ i → (renAt m' κ).get i = none := fun κ h1 h3 i hi => by
       rcases kinds h1 h3 with rfl | rfl | rfl
-      · show m'.names.get i = none; rw [n1]; exact ite_eq_right (by have : ids'.nn ≤ i := hi; omega)
-      · show m'.levels.get i = none; rw [n2]; exact ite_eq_right (by have : ids'.nl ≤ i := hi; omega)
-      · show m'.exprs.get i = none; rw [n3]; exact ite_eq_right (by have : ids'.ne ≤ i := hi; omega)
-    refine ⟨turnFars ids', ⟨.start fun i hi => hn 1 (by omega) (by omega) i (Nat.le_of_succ_le hi), .start fun i hi => hn 2 (by omega) (by omega) i (Nat.le_of_succ_le hi),
-      .start fun i hi => hn 3 (by omega) (by omega) i (Nat.le_of_succ_le hi)⟩, fun _ => ⟨rfl, hn, rfl⟩, (fun e => nomatch e), fun κ h1 h3 => ?_, hle, hG.cap, ?_, h.ent⟩
+      · show m'.names.get i = none; rw [n1]; exact ite_eq_right (by have : ids'.nn ≤ i := hi; lia)
+      · show m'.levels.get i = none; rw [n2]; exact ite_eq_right (by have : ids'.nl ≤ i := hi; lia)
+      · show m'.exprs.get i = none; rw [n3]; exact ite_eq_right (by have : ids'.ne ≤ i := hi; lia)
+    refine ⟨turnFars ids', ⟨.start fun i hi => hn 1 (by lia) (by lia) i (Nat.le_of_succ_le hi), .start fun i hi => hn 2 (by lia) (by lia) i (Nat.le_of_succ_le hi),
+      .start fun i hi => hn 3 (by lia) (by lia) i (Nat.le_of_succ_le hi)⟩, fun _ => ⟨rfl, hn, rfl⟩, (fun e => nomatch e), fun κ h1 h3 => ?_, hle, hG.cap, ?_, h.ent⟩
     · rw [turn_unseen, h.count κ h1 h3, turn_unseen]
     · obtain ⟨e, n, he, hl, hmk, hk, hr⟩ := h.size
       exact ⟨e, n, he, hl, hmk, listOK_swap hk (turn_unseen ids) (turn_unseen ids'), hr.imp_right fun ⟨a, b, _⟩ => ⟨a, b, fun e => nomatch e⟩⟩

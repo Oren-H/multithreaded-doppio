@@ -53,7 +53,7 @@ theorem probe_ns {T : MachineState → Prop} {k : Nat} (hk : XInfixAt ConLecheX8
   xgoto hk hm0
   have hwl' : p < (SX x.t2).n := hat.lt
   have hwl : p < x.t2.slots.length := by rw [hsok.len]; exact hwl'
-  have hi : va.toBitVec.toNat / 8 = p := by omega
+  have hi : va.toBitVec.toNat / 8 = p := by lia
   have hsl : x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64 = (SX x.t2).slot p := by rw [hi]; rfl
   have hpow : (SX x.t2).n ≤ 2 ^ 31 := Nat.pow_le_pow_right (by decide) hsok.lg_le
   xrun hk stops ["whnf_core__ns_kw_probe", "whnf_core__ns_kw_miss", "whnf_core__ns_kw_hit"]
@@ -78,6 +78,7 @@ theorem probe_ns {T : MachineState → Prop} {k : Nat} (hk : XInfixAt ConLecheX8
     refine wpS_conseq (M' := Satisfies (((memRegion (s0.regs.rsp.toBitVec - 8#64) 8) ∗ memRegion (s0.regs.rsp.toBitVec - 8#64 - 56#64) 56) ∗ KrFarX.FarCells 1496#64 1504#64 s0.regs.r14.toBitVec (SX x.t2) ∗
       (((s0.regs.r14.toBitVec + 1512#64) ↦₆₄ BitVec.ofNat 64 (61 - x.t2.lg)) ∗ ((s0.regs.r14.toBitVec + 1520#64) ↦₆₄ BitVec.ofNat 64 x.t2.count) ∗
         ((s0.regs.r14.toBitVec + 1528#64) ↦₆₄ BitVec.ofNat 64 x.t2.limit) ∗ X86WP.Heap.pointsToWords32 s0.regs.r15.toBitVec x.us ∗ (XCells s0.regs.r14.toBitVec x.xt ∗ TowerCell s0.regs.r14.toBitVec x.e) ∗ ((s0.regs.r14.toBitVec + 536#64) ↦₆₄ BitVec.ofNat 64 x.n) ∗
+        ((s0.regs.r14.toBitVec + 3888#64) ↦₃₂ BitVec.ofNat 32 x.n) ∗
         (LCells s0.regs.r14.toBitVec x.l ∗ ((s0.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 x.l.gen)) ∗ Q))) (fun m hm => ?_) ?_
     · rw [← room64]
       show m ⊨ _ ∗ (((s0.regs.r14.toBitVec + 1504#64) ↦₆₄ BitVec.ofNat 64 ((x.t2.n - 1) * 8)) ∗ ((s0.regs.r14.toBitVec + 1496#64) ↦₆₄ x.t2.base) ∗ (x.t2.base ↦₆₄* x.t2.slots)) ∗ _
@@ -102,7 +103,7 @@ theorem probe_ns {T : MachineState → Prop} {k : Nat} (hk : XInfixAt ConLecheX8
       xrun hk stops ["whnf_core__ns_kw_probe"]
       refine exitS_mono (fun m hm => ?_) (ih _ (hj ▸ XImg.left_far hfree ho) _ rfl _ _ _ _ _ _ hrcx hax (XImg.at_far _ _))
       simp only [Cells, TowerCell, T2MCells, SideCells]
-      rw [room64, show s0.regs.rsp.toBitVec - 8#64 - 56#64 = s0.regs.rsp.toBitVec - 64#64 by bv_omega]
+      rw [room64, show s0.regs.rsp.toBitVec - 8#64 - 56#64 = s0.regs.rsp.toBitVec - 64#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       change m ⊨ _ ∗ _ ∗ (((s0.regs.r14.toBitVec + 1504#64) ↦₆₄ BitVec.ofNat 64 ((x.t2.n - 1) * 8)) ∗ ((s0.regs.r14.toBitVec + 1496#64) ↦₆₄ x.t2.base) ∗ (x.t2.base ↦₆₄* x.t2.slots)) ∗ _ at hm
       simp only [TowerCell] at hm
       xsep hm
@@ -130,7 +131,7 @@ theorem probe_ns {T : MachineState → Prop} {k : Nat} (hk : XInfixAt ConLecheX8
         rw [BitVec.toNat_setWidth] at h0
         rw [BitVec.toNat_zero]
         have := (BitVec.setWidth 32 (x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64 >>> 32)).isLt
-        omega
+        lia
       rw [this] at hnz0; exact absurd hnz0 (by decide)
     refine exitS_mono (fun m hm => ?_) (hhit _ _ _ _ _ _ ?_ hne)
     · simp only [Cells, TowerCell, T2MCells, SideCells]
@@ -175,7 +176,7 @@ theorem t2m_ns {T : MachineState → Prop} {k : Nat} (hk : XInfixAt ConLecheX86.
   refine exit_runs (fun m0 hm0 => ?_)
   simp only [Cells, TowerCell, T2MCells, SideCells] at hm0
   xgoto hk hm0
-  have hr0 := side_rax0 x.t2 hsok.ord hdi hh hsok.lg_pos hsok.lg_le
+  have hr0 := side_rax0 x.t2 (D := 10240#64) hsok.ord rfl (by decide) hdi hh hsok.lg_pos hsok.lg_le
   xrun hk stops ["whnf_core__ns_kw_probe"]
   refine exitS_mono (fun m hm => ?_) (probe_ns hk x Q s0 hdi hh hsok hS hT hs hdf hal hstk hfar hmiss hhit _ _ rfl _ _ _ _ _ _ rfl hr0 (XImg.at_home _ _))
   simp only [Cells, TowerCell, T2MCells, SideCells]
@@ -243,7 +244,7 @@ theorem probe_proj {T : MachineState → Prop} {k : Nat} (hk : XInfixAt ConLeche
   xgoto hk hm0
   have hwl' : p < (SX x.t2).n := hat.lt
   have hwl : p < x.t2.slots.length := by rw [hsok.len]; exact hwl'
-  have hi : va.toBitVec.toNat / 8 = p := by omega
+  have hi : va.toBitVec.toNat / 8 = p := by lia
   have hsl : x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64 = (SX x.t2).slot p := by rw [hi]; rfl
   have hpow : (SX x.t2).n ≤ 2 ^ 31 := Nat.pow_le_pow_right (by decide) hsok.lg_le
   xrun hk stops ["whnf_core__proj_kw_probe", "whnf_core__proj_kw_miss", "whnf_core__proj_kw_hit"]
@@ -268,6 +269,7 @@ theorem probe_proj {T : MachineState → Prop} {k : Nat} (hk : XInfixAt ConLeche
     refine wpS_conseq (M' := Satisfies (((memRegion (s0.regs.rsp.toBitVec - 8#64) 8) ∗ memRegion (s0.regs.rsp.toBitVec - 8#64 - 56#64) 56) ∗ KrFarX.FarCells 1496#64 1504#64 s0.regs.r14.toBitVec (SX x.t2) ∗
       (((s0.regs.r14.toBitVec + 1512#64) ↦₆₄ BitVec.ofNat 64 (61 - x.t2.lg)) ∗ ((s0.regs.r14.toBitVec + 1520#64) ↦₆₄ BitVec.ofNat 64 x.t2.count) ∗
         ((s0.regs.r14.toBitVec + 1528#64) ↦₆₄ BitVec.ofNat 64 x.t2.limit) ∗ X86WP.Heap.pointsToWords32 s0.regs.r15.toBitVec x.us ∗ (XCells s0.regs.r14.toBitVec x.xt ∗ TowerCell s0.regs.r14.toBitVec x.e) ∗ ((s0.regs.r14.toBitVec + 536#64) ↦₆₄ BitVec.ofNat 64 x.n) ∗
+        ((s0.regs.r14.toBitVec + 3888#64) ↦₃₂ BitVec.ofNat 32 x.n) ∗
         (LCells s0.regs.r14.toBitVec x.l ∗ ((s0.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 x.l.gen)) ∗ Q))) (fun m hm => ?_) ?_
     · rw [← room64]
       show m ⊨ _ ∗ (((s0.regs.r14.toBitVec + 1504#64) ↦₆₄ BitVec.ofNat 64 ((x.t2.n - 1) * 8)) ∗ ((s0.regs.r14.toBitVec + 1496#64) ↦₆₄ x.t2.base) ∗ (x.t2.base ↦₆₄* x.t2.slots)) ∗ _
@@ -292,7 +294,7 @@ theorem probe_proj {T : MachineState → Prop} {k : Nat} (hk : XInfixAt ConLeche
       xrun hk stops ["whnf_core__proj_kw_probe"]
       refine exitS_mono (fun m hm => ?_) (ih _ (hj ▸ XImg.left_far hfree ho) _ rfl _ _ _ _ _ _ hrcx hax (XImg.at_far _ _))
       simp only [Cells, TowerCell, T2MCells, SideCells]
-      rw [room64, show s0.regs.rsp.toBitVec - 8#64 - 56#64 = s0.regs.rsp.toBitVec - 64#64 by bv_omega]
+      rw [room64, show s0.regs.rsp.toBitVec - 8#64 - 56#64 = s0.regs.rsp.toBitVec - 64#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       change m ⊨ _ ∗ _ ∗ (((s0.regs.r14.toBitVec + 1504#64) ↦₆₄ BitVec.ofNat 64 ((x.t2.n - 1) * 8)) ∗ ((s0.regs.r14.toBitVec + 1496#64) ↦₆₄ x.t2.base) ∗ (x.t2.base ↦₆₄* x.t2.slots)) ∗ _ at hm
       simp only [TowerCell] at hm
       xsep hm
@@ -320,7 +322,7 @@ theorem probe_proj {T : MachineState → Prop} {k : Nat} (hk : XInfixAt ConLeche
         rw [BitVec.toNat_setWidth] at h0
         rw [BitVec.toNat_zero]
         have := (BitVec.setWidth 32 (x.t2.slots.getD (va.toBitVec.toNat / 8) 0#64 >>> 32)).isLt
-        omega
+        lia
       rw [this] at hnz0; exact absurd hnz0 (by decide)
     refine exitS_mono (fun m hm => ?_) (hhit _ _ _ _ _ _ ?_ hne)
     · simp only [Cells, TowerCell, T2MCells, SideCells]
@@ -365,7 +367,7 @@ theorem t2m_proj {T : MachineState → Prop} {k : Nat} (hk : XInfixAt ConLecheX8
   refine exit_runs (fun m0 hm0 => ?_)
   simp only [Cells, TowerCell, T2MCells, SideCells] at hm0
   xgoto hk hm0
-  have hr0 := side_rax0 x.t2 hsok.ord hdi hh hsok.lg_pos hsok.lg_le
+  have hr0 := side_rax0 x.t2 (D := 10240#64) hsok.ord rfl (by decide) hdi hh hsok.lg_pos hsok.lg_le
   xrun hk stops ["whnf_core__proj_kw_probe"]
   refine exitS_mono (fun m hm => ?_) (probe_proj hk x Q s0 hdi hh hsok hS hT hs hdf hal hstk hfar hmiss hhit _ _ rfl _ _ _ _ _ _ rfl hr0 (XImg.at_home _ _))
   simp only [Cells, TowerCell, T2MCells, SideCells]

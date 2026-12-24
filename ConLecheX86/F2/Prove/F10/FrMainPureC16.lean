@@ -51,7 +51,7 @@ theorem fm_nflag_of {st : Store} {us : List (BitVec 32)} (hfl : FlagsOK st us) {
   unfold nflag
   rw [show us.getD (h + 5) 0#32 = us.getD (h + 5) 0 from rfl, (hfl.1 h N hN).2]
   have hlt : (ConLecheX86.Link.flagOf N).toNat < 2 ^ 32 := by
-    have := (ConLecheX86.Link.flagOf N).toNat_lt; omega
+    have := (ConLecheX86.Link.flagOf N).toNat_lt; lia
   rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt hlt]
 
 /-! ## The facts -/
@@ -99,7 +99,7 @@ theorem keys_of {pre ds : Array DeclH} {d1 : DeclImg} {st1 st3 : Store} {img1 im
   have hnd : (st3.decodeN n).isSome := ConLecheX86.Prove.F10.FrMainC16.fm_names_dec (hdec3 r hr) n hn
   obtain ⟨N, hN⟩ := Option.isSome_iff_exists.1 hnd
   refine ⟨nw_name_eq ▸ ConLecheX86.F2.Prove.F10.FrMainFlagRead.fm_units_of_decodeN hok3 hnd, fun k hk5 => ?_⟩
-  have hk : k < pre.size := by omega
+  have hk : k < pre.size := by lia
   have hkeys : (pre.toList.map fun r => (keyH r).getD 0)[k]? = some (ConLecheX86.Prove.F10.FrMainC16.w1name d1 k) := by
     rw [List.getElem?_map, List.getElem?_eq_getElem (by rw [Array.length_toList]; exact hk)]
     simp only [Array.getElem_toList, Option.map_some, hkey k hk, Option.getD_some]
@@ -112,7 +112,7 @@ theorem keys_of {pre ds : Array DeclH} {d1 : DeclImg} {st1 st3 : Store} {img1 im
   rw [fm_nflag_of hfl3 hN, hkeys]
   constructor
   · intro hfN
-    have hNN : N = Nk := ConLecheX86.Prove.F10.FrMainC16.fm_flag_unique (hfN.trans hf1.symm) (by omega) (by omega)
+    have hNN : N = Nk := ConLecheX86.Prove.F10.FrMainC16.fm_flag_unique (hfN.trans hf1.symm) (by lia) (by lia)
     subst hNN
     rw [ConLecheX86.Link.decodeN_inj hok3.wf hN hNk3]
   · intro he

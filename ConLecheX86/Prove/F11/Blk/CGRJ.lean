@@ -16,12 +16,12 @@ variable {σ : Type} [IndCtx σ] [XHost]
 omit [IndCtx σ] [XHost] in
 theorem cgj_ult64 {a : BitVec 64} {n : Nat} (hn : n < 2 ^ 64) (h : a.ult (BitVec.ofNat 64 n) = true) :
     a.toNat < n := by
-  simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at h; omega
+  simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at h; lia
 
 omit [IndCtx σ] [XHost] in
 theorem cgj_ult64_false {a : BitVec 64} {n : Nat} (hn : n < 2 ^ 64) (h : a.ult (BitVec.ofNat 64 n) = false) :
     n ≤ a.toNat := by
-  simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat] at h; omega
+  simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat] at h; lia
 
 omit [IndCtx σ] [XHost] in
 /-- Two 32-bit stores into a word (bytes 0 and 4). -/
@@ -34,7 +34,7 @@ theorem cgj_putW_pair (w : BitVec 64) (a b : BitVec 32) :
   have h3 : b.toNat < 2 ^ 32 := b.isLt
   simp only [show Width.bytes .W32 = 4 from rfl, BitVec.toNat_ofNat, Nat.mul_zero, Nat.pow_zero, Nat.mod_one,
     Nat.mul_one, Nat.zero_add, Nat.reduceMul, Nat.reduceAdd, Nat.reducePow] at *
-  omega
+  lia
 
 omit [IndCtx σ] [XHost] in
 theorem cgj_getD_drop (l : List (BitVec 64)) (n i : Nat) : (l.drop n).getD i 0#64 = l.getD (n + i) 0#64 := by
@@ -54,7 +54,7 @@ theorem cgj_w1 (bw : List (BitVec 64)) (n m : Nat) (v r : BitVec 64) (hr : r.toN
     putW (putW v 0 .W32 (BitVec.setWidth 32 ((bw.drop n).getD 3 0#64 >>> 32))) 4 .W32 (BitVec.setWidth 32 r) =
       BitVec.ofNat 64 ((hi32 bw (n + 3)).toNat + 2 ^ 32 * m) := by
   rw [cgj_putW_pair, cgj_getD_drop]
-  have : (BitVec.setWidth 32 r).toNat = m := by rw [BitVec.toNat_setWidth, hr]; omega
+  have : (BitVec.setWidth 32 r).toNat = m := by rw [BitVec.toNat_setWidth, hr]; lia
   rw [this]
 
 omit [IndCtx σ] [XHost] in
@@ -67,7 +67,7 @@ theorem cgj_w2 (bb : BitVec 64) (bw : List (BitVec 64)) (n : Nat) :
   apply BitVec.eq_of_toNat_eq
   have h := (BitVec.setWidth 32 (bw.getD (n + 1) 0#64 >>> 32)).isLt
   simp only [hi32, BitVec.toNat_mul, BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h ⊢
-  omega
+  lia
 
 omit [IndCtx σ] [XHost] in
 /-- The low half of a word after a u32 store at byte 0. -/
@@ -75,7 +75,7 @@ theorem cgj_lo_putW0 (w : BitVec 64) (a : BitVec 32) : BitVec.setWidth 32 (putW 
   apply BitVec.eq_of_toNat_eq
   rw [putW0_32, BitVec.toNat_setWidth, BitVec.toNat_append_eq_mul_add]
   have := a.isLt
-  omega
+  lia
 
 omit [IndCtx σ] [XHost] in
 theorem cgj_mend_word (l : List (BitVec 64)) (w r : BitVec 64) (c n : Nat) (hl : 2 < l.length)
@@ -88,6 +88,6 @@ theorem cgj_mend_word (l : List (BitVec 64)) (w r : BitVec 64) (c n : Nat) (hl :
   rw [hg, cgj_lo_putW0, cgj_putW_pair]
   congr 1
   simp only [BitVec.toNat_ofNat, BitVec.toNat_sub, BitVec.toNat_setWidth, hr]
-  omega
+  lia
 
 end ConLecheX86.Prove.F11.Blk

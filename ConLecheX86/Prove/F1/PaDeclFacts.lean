@@ -82,12 +82,12 @@ def cvOf (x : Args) : CValH :=
 
 theorem or_shl_toNat {a b : BitVec 64} (ha : a.toNat < 2 ^ 32) (hb : b.toNat < 2 ^ 32) :
     ((a <<< 32) ||| b).toNat = 2 ^ 32 * a.toNat + b.toNat := by
-  rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (by omega), Nat.mul_comm,
+  rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (by lia), Nat.mul_comm,
     ← Nat.two_pow_add_eq_or_of_lt hb]
 
 theorem or_shl8_toNat {a b : BitVec 64} (ha : a.toNat < 2 ^ 56) (hb : b.toNat < 2 ^ 8) :
     ((a <<< 8) ||| b).toNat = 2 ^ 8 * a.toNat + b.toNat := by
-  rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (by omega), Nat.mul_comm,
+  rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (by lia), Nat.mul_comm,
     ← Nat.two_pow_add_eq_or_of_lt hb]
 
 /-! ## DEF's hints in `w0` and `w3` -/
@@ -117,16 +117,16 @@ theorem hint_nreg {w7 : BitVec 64} {hs : HintsRec} (hh7 : w7.toNat = hintCode (h
 theorem hint_w0 {w7 : BitVec 64} {h : ConLeche.ReducibilityHint} (hh7 : w7.toNat = hintCode h) :
     FirstW ((w7 <<< 8) ||| 2#64) (2 + 256 * hintCode h) := by
   have := hintCode_lt h
-  refine .plain ?_ (by omega)
-  rw [or_shl8_toNat (by omega) (by decide), hh7]
+  refine .plain ?_ (by lia)
+  rw [or_shl8_toNat (by lia) (by decide), hh7]
   simp only [BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem hint_lt {w7 : BitVec 64} {h : ConLeche.ReducibilityHint} (hh7 : w7.toNat = hintCode h) : ((w7 <<< 8) ||| 2#64).toNat < 2 ^ 62 := by
   have := hintCode_lt h
-  rw [or_shl8_toNat (by omega) (by decide), hh7]
+  rw [or_shl8_toNat (by lia) (by decide), hh7]
   simp only [BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! ## The names bit -/
 
@@ -150,14 +150,14 @@ def bit62 : BitVec 64 := 4611686018427387904#64
 theorem or_bit62 {w : BitVec 64} (h : w.toNat < 2 ^ 62) : (w ||| bit62).toNat = w.toNat + 2 ^ 62 := by
   have := Nat.two_pow_add_eq_or_of_lt h 1
   rw [BitVec.toNat_or, show bit62.toNat = 2 ^ 62 * 1 from rfl, Nat.or_comm, ← this]
-  omega
+  lia
 
-theorem ownBit_plain {w : BitVec 64} (h : w.toNat < 2 ^ 62) : ownBit w = 0 := by unfold ownBit; omega
+theorem ownBit_plain {w : BitVec 64} (h : w.toNat < 2 ^ 62) : ownBit w = 0 := by unfold ownBit; lia
 
 theorem firstW_bit {w : BitVec 64} {n : Nat} (h : FirstW w n) (hw : w.toNat < 2 ^ 62) : FirstW (w ||| bit62) n := by
   unfold FirstW at h
   rw [ownBit_plain hw] at h
-  exact (FirstW.own (by rw [or_bit62 hw, h]) (by omega)).1
+  exact (FirstW.own (by rw [or_bit62 hw, h]) (by lia)).1
 
 /-- **The names bit set** in the first word of a record with a value: the same record. -/
 theorem declAt_bit {ws : List (BitVec 64)} {top : Nat} {w0 w1 w2 w3 : BitVec 64} {r : DeclH} (h : DeclAt ws top w0 w1 w2 w3 r) (hv : HasVal r) (hw : w0.toNat < 2 ^ 62) :
@@ -203,7 +203,7 @@ theorem wob16_toNat (a b : BitVec 8) : (wordOfBytes .W16 [a, b]).toNat = a.toNat
   have ha := a.isLt
   have hb := b.isLt
   simp only [UInt8.toNat_ofBitVec, Int.zero_mul, Int.zero_add]
-  omega
+  lia
 
 theorem wob32_toNat (a b c d : BitVec 8) :
     (wordOfBytes .W32 [a, b, c, d]).toNat = a.toNat + 256 * b.toNat + 65536 * c.toNat + 16777216 * d.toNat := by
@@ -215,7 +215,7 @@ theorem wob32_toNat (a b c d : BitVec 8) :
   have hc := c.isLt
   have hd := d.isLt
   simp only [UInt8.toNat_ofBitVec, Int.zero_mul, Int.zero_add]
-  omega
+  lia
 
 theorem u8_eq {a : BitVec 8} {e : UInt8} (h : a.toNat = e.toNat) : UInt8.ofBitVec a = e :=
   UInt8.toNat_inj.mp (by rw [UInt8.toNat_ofBitVec]; exact h)
@@ -234,7 +234,7 @@ theorem str4 {sb : List (BitVec 8)} {s t : String} (hb : bytesU sb = s.toUTF8.to
     have := a.isLt; have := b.isLt; have := c.isLt; have := d.isLt
     have := e.toNat_lt; have := f.toNat_lt; have := g.toNat_lt; have := i.toNat_lt
     simp only [bytesU, List.map_cons, List.map_nil]
-    rw [u8_eq (e := e) (by omega), u8_eq (e := f) (by omega), u8_eq (e := g) (by omega), u8_eq (e := i) (by omega)]
+    rw [u8_eq (e := e) (by lia), u8_eq (e := f) (by lia), u8_eq (e := g) (by lia), u8_eq (e := i) (by lia)]
 
 /-- A 3-byte string, by its little-endian half-word (as `movzwl` loads it) and its third byte. -/
 theorem str3 {sb : List (BitVec 8)} {s t : String} (hb : bytesU sb = s.toUTF8.toList) (hl : sb.length = 3)
@@ -250,7 +250,7 @@ theorem str3 {sb : List (BitVec 8)} {s t : String} (hb : bytesU sb = s.toUTF8.to
     rw [← hb, ht]
     have := a.isLt; have := b.isLt; have := e.toNat_lt; have := f.toNat_lt
     simp only [bytesU, List.map_cons, List.map_nil]
-    rw [u8_eq (e := e) (by omega), u8_eq (e := f) (by omega), u8_eq h2]
+    rw [u8_eq (e := e) (by lia), u8_eq (e := f) (by lia), u8_eq h2]
 
 theorem str_safe {sb : List (BitVec 8)} {s : String} (hb : bytesU sb = s.toUTF8.toList) (hl : sb.length = 4)
     (h : wordOfBytes .W32 (sb.take 4) = 1701208435#32) : s = "safe" :=
@@ -283,7 +283,7 @@ theorem lk_ok {a : Array Handle} {i : Nat} (h : i < a.size) : lk a i = .ok (a.ge
   simp [lk, h, Array.getD]
 
 theorem cell_lt {mi : MapImg} {j : Nat} : (BitVec.setWidth 64 (mi.cells.getD j 0#32)).toNat < 2 ^ 32 := by
-  rw [BitVec.toNat_setWidth]; have := (mi.cells.getD j 0#32).isLt; omega
+  rw [BitVec.toNat_setWidth]; have := (mi.cells.getD j 0#32).isLt; lia
 
 theorem kind_thm {lw : List (BitVec 64)} {sb : List (BitVec 8)} {r : DeclRec} (h : KindOK lw sb r)
     (h0 : lw.getD 0 0#64 = 19#64) : ∃ cv v, r = .thm cv v ∧ (lw.getD 6 0#64).toNat = v ∧ sb = [] := by

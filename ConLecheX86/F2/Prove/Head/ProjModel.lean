@@ -92,7 +92,7 @@ theorem rng16 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat
   simp only [ConLecheX86.Prove.Store.fld, hdrAt, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]
   have := (img.us.getD h 0#32).isLt
   show (img.us.getD h 0#32).toNat / 2 ^ 16 % 2 ^ 16 = (img.us.getD h 0#32).toNat % 2 ^ 64 / 2 ^ 16 % 2 ^ 16
-  omega
+  lia
 
 /-! ## From `wm_proj__lv_h` -/
 

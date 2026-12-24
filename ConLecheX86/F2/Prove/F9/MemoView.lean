@@ -29,11 +29,11 @@ def memoW (k : KeptW) : MemoW where
   tlim := BitVec.ofNat 64 k.t1m.limit
   tcnt := BitVec.ofNat 64 k.t1m.count
 
-/-- The cells of the reduction results without limit and count. -/
 def XRest (S : BitVec 64) (t : XImg) : SepProp :=
   ((S + 552#64) ↦₆₄ BitVec.ofNat 64 t.top) ∗ ((S + 560#64) ↦₆₄ BitVec.ofNat 64 ((t.n - 1) * 8)) ∗
-    ((S + 568#64) ↦₆₄ BitVec.ofNat 64 (61 - t.lg)) ∗ ((S + 880#64) ↦₆₄ t.mbase) ∗ ((S + 888#64) ↦₆₄ t.rbase) ∗
-    ((S + 2152#64) ↦₆₄ BitVec.ofNat 64 t.rlim) ∗ (t.mbase ↦₆₄* t.slots) ∗ (t.rbase ↦₆₄* t.recs)
+    ((S + 568#64) ↦₆₄ t.mark) ∗ ((S + 880#64) ↦₆₄ t.mbase) ∗ ((S + 888#64) ↦₆₄ t.rbase) ∗
+    ((S + 2152#64) ↦₆₄ BitVec.ofNat 64 t.rlim) ∗ (t.mbase ↦₆₄* t.slots) ∗ (t.rbase ↦₆₄* t.recs) ∗
+    ConLecheX86.F2.Prove.Kept.SecondX.X2HeldIs S t.base2 t.off2 t.m2
 
 theorem x_split (S : BitVec 64) (t : XImg) :
     XCells S t = (((S + 584#64) ↦₆₄ BitVec.ofNat 64 t.limit) ∗ ((S + 576#64) ↦₆₄ BitVec.ofNat 64 t.count) ∗

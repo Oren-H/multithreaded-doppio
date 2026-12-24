@@ -28,22 +28,22 @@ theorem natOfWords_limbList (k v : Nat) : natOfWords (limbList k v) = v % 2 ^ (6
   | zero => simp [limbList, Nat.mod_one]
   | succ k ih =>
     simp only [limbList, natOfWords, ih, BitVec.toNat_ofNat]
-    rw [show 64 * (k + 1) = 64 + 64 * k by omega, Nat.pow_add, Nat.mod_mul]
+    rw [show 64 * (k + 1) = 64 + 64 * k by lia, Nat.pow_add, Nat.mod_mul]
 
 theorem lt_limbs (v : Nat) : v < 2 ^ (64 * limbs v) := by
   unfold limbs
   split
-  · omega
+  · lia
   · have h1 := @Nat.lt_log2_self v
-    have h2 : 2 ^ (v.log2 + 1) ≤ 2 ^ (64 * (v.log2 / 64 + 1)) := Nat.pow_le_pow_right (by decide) (by omega)
-    omega
+    have h2 : 2 ^ (v.log2 + 1) ≤ 2 ^ (64 * (v.log2 / 64 + 1)) := Nat.pow_le_pow_right (by decide) (by lia)
+    lia
 
 theorem limbs_ge (v : Nat) (hv : v ≠ 0) : 2 ^ (64 * (limbs v - 1)) ≤ v := by
   unfold limbs
   simp only [hv, ↓reduceIte, Nat.add_sub_cancel]
   have h1 := Nat.log2_self_le hv
-  have h2 : 2 ^ (64 * (v.log2 / 64)) ≤ 2 ^ v.log2 := Nat.pow_le_pow_right (by decide) (by omega)
-  omega
+  have h2 : 2 ^ (64 * (v.log2 / 64)) ≤ 2 ^ v.log2 := Nat.pow_le_pow_right (by decide) (by lia)
+  lia
 
 theorem natOfWords_limbs (v : Nat) : natOfWords (limbList (limbs v) v) = v := by
   rw [natOfWords_limbList, Nat.mod_eq_of_lt (lt_limbs v)]

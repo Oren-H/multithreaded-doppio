@@ -56,7 +56,7 @@ theorem putW4_lo (x : BitVec 64) (v : BitVec 32) : (putW x 4 .W32 v).setWidth 32
   have hx := x.isLt
   have hv := v.isLt
   simp only [Nat.reducePow, Nat.reduceMul, Nat.reduceAdd] at hx hv ⊢
-  omega
+  lia
 
 /-- The high half of a word after a 32-bit store at byte 4 is the stored value. -/
 theorem putW4_hi (x : BitVec 64) (v : BitVec 32) : ((putW x 4 .W32 v) >>> 32).setWidth 32 = v := by
@@ -68,7 +68,7 @@ theorem putW4_hi (x : BitVec 64) (v : BitVec 32) : ((putW x 4 .W32 v) >>> 32).se
   have hx := x.isLt
   have hv := v.isLt
   simp only [Nat.reducePow, Nat.reduceMul, Nat.reduceAdd] at hx hv ⊢
-  omega
+  lia
 
 /-- `tail_merge` without a rest. -/
 theorem tail_merge4 {base gr rt2 rt3 : BitVec 64} {bsl : List (BitVec 32)} {n : Nat}
@@ -139,25 +139,25 @@ theorem mem_dq {k : Nat} (hk : XInfixAt code k) (nd : Nat)
   have hs0t : s0.regs.rsp.toBitVec = u.regs.rsp.toBitVec + 56#64 := by rw [hs0, htsp]
   have hsN : s0.regs.rsp.toBitVec.toNat = u.regs.rsp.toBitVec.toNat + 56 := by
     have h1 := congrArg BitVec.toNat hs0t
-    rw [BitVec.toNat_add] at h1; simp only [BitVec.toNat_ofNat] at h1; omega
+    rw [BitVec.toNat_add] at h1; simp only [BitVec.toNat_ofNat] at h1; lia
   have harea' : StackArea a.lo (u.regs.rsp.toBitVec - 8#64) := by
-    have := harea.below (n := 64) (by omega)
-    rwa [show s0.regs.rsp.toBitVec - BitVec.ofNat 64 64 = u.regs.rsp.toBitVec - 8#64 by rw [hs0t]; bv_omega]
+    have := harea.below (n := 64) (by lia)
+    rwa [show s0.regs.rsp.toBitVec - BitVec.ofNat 64 64 = u.regs.rsp.toBitVec - 8#64 by rw [hs0t]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       at this
-  have hal' : u.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [← hs0] at hal16; omega
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 56) (show a.lo.toNat + 56 ≤ s0.regs.rsp.toBitVec.toNat by omega)
-  rw [show s0.regs.rsp.toBitVec - BitVec.ofNat 64 56 = u.regs.rsp.toBitVec by rw [hs0t]; bv_omega] at hsr hsw
+  have hal' : u.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [← hs0] at hal16; lia
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 56) (show a.lo.toNat + 56 ≤ s0.regs.rsp.toBitVec.toNat by lia)
+  rw [show s0.regs.rsp.toBitVec - BitVec.ofNat 64 56 = u.regs.rsp.toBitVec by rw [hs0t]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at hsr hsw
   have hrl := a.rl.isLt
   have hgl := hroom.le2
   have hrt72 : (a.rt + 72#64).toNat = a.rt.toNat + 72 := by
-    rw [BitVec.toNat_add]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_add]; simp only [BitVec.toNat_ofNat]; lia
   have hrbpN : u.regs.rbp.toBitVec.toNat = a.rt.toNat + 72 + 40 * g.i := by
-    rw [hrbp, BitVec.toNat_add (a.rt + 72#64), hrt72, BitVec.toNat_ofNat]; omega
+    rw [hrbp, BitVec.toNat_add (a.rt + 72#64), hrt72, BitVec.toNat_ofNat]; lia
   have hwm : WrOK u.regs.rbp.toBitVec (40 * (a.a.p.k - g.i)) := by
     refine hra.2.2.2.within ?_
-    rw [BitVec.toNat_sub, hrbpN]; omega
+    rw [BitVec.toNat_sub, hrbpN]; lia
   have hLl : (a.a.mw.drop (5 * g.i)).length = 5 * (a.a.p.k - g.i) := by
-    rw [List.length_drop, hml]; omega
+    rw [List.length_drop, hml]; lia
   have hty32 : ty < 2 ^ 32 := ConLecheX86.F2.Prove.F7.LiveE.lt32 hrep5.1.wf2 hty5
   have hlty5 : LiveE σ5.store a.a.p.members[g.i].cvT.type :=
     (((hlive.1 _ hmemb).1.1).ext (hext.trans hext5)).2
@@ -173,7 +173,7 @@ theorem mem_dq {k : Nat} (hk : XInfixAt code k) (nd : Nat)
   case hn => exact Nat.le_trans hφ5 hφt
   case htop => exact Nat.le_trans hφ5 hφt
   case hlo => exact hlim
-  case hneed => show a.lo.toNat + 0 + 8 ≤ u.regs.rsp.toBitVec.toNat; omega
+  case hneed => show a.lo.toNat + 0 + 8 ≤ u.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hka5
   case hxacc => trivial
   case harea => exact harea'
@@ -208,38 +208,38 @@ theorem mem_dq {k : Nat} (hk : XInfixAt code k) (nd : Nat)
         rcases List.mem_append.mp hms with h | h
         · exact LiveE.ext (hext5.trans hext6) (hlv ms h)
         · rw [List.mem_singleton.mp h]; exact LiveE.ext hext6 hty5
-      have hml1 : 5 * (g.i + 1) ≤ a.a.mw.length := by rw [hml]; omega
+      have hml1 : 5 * (g.i + 1) ≤ a.a.mw.length := by rw [hml]; lia
       have hdF := dn_facts (w := putW ((List.drop (5 * g.i) a.a.mw).getD 0 0#64) 4 .W32 (BitVec.setWidth 32 v16))
         (m' := { a.a.p.members[g.i] with cvT := { a.a.p.members[g.i].cvT with type := ty } })
         hml1 hdnl hdn1 hdn2 hdone.1 (by rw [putW4_lo, getD_drop64, Nat.add_zero])
         (by rw [putW4_hi, BitVec.toNat_setWidth, hv16, Nat.mod_eq_of_lt hty32])
       have hrt3N : rt3.toNat = rt2.toNat + round8 (4 * (a.a.p.nP + a.a.p.members[g.i].nIdx)) := by
-        rw [hrt3, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+        rw [hrt3, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
       have htop : (a.rt + 72#64 + BitVec.ofNat 64 (40 * a.a.p.k)).toNat = a.rt.toNat + 72 + 40 * a.a.p.k := by
-        rw [BitVec.toNat_add (a.rt + 72#64), hrt72, BitVec.toNat_ofNat]; omega
+        rw [BitVec.toNat_add (a.rt + 72#64), hrt72, BitVec.toNat_ofNat]; lia
       xcut (.mem ⟨g.i + 1, σ6, x6, φ6, rt3, g.vs ++ [{ a.a.p.members[g.i] with
         cvT := { a.a.p.members[g.i].cvT with type := ty } }], g.dn ++ ((a.a.mw.drop (5 * g.i)).set 0
           (putW ((List.drop (5 * g.i) a.a.mw).getD 0 0#64) 4 .W32 (BitVec.setWidth 32 v16))).take 5⟩)
       · refine ⟨⟨htsp, hrbx, h14, h15, by first | rfl | exact hdf, hkept, hS, hB, ⟨s0, hs0, hargs, hacc⟩, hal16,
           hMsW⟩, ?_, ?_, hr12, hik', hdone', hlv', hdF.1, hdF.2.1, hdF.2.2, hrep6,
           ConLecheX86.F2.Prove.F11.IGeom.trans T hgeo5 (ConLecheX86.F2.Prove.F11.IGeom.of_kgeom T hgeo6), hka5.of_geom hgeo6, (hext.trans hext5).trans hext6,
-          Nat.le_trans hφ6 hφ5, (ConLecheX86.F2.Prove.F7.KPadsKept.trans (hext.trans hext5) hext6 (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext5 hext_pk hext5_pk) hext6_pk), (show a.rt.toNat + 72 + 40 * a.a.p.k ≤ rt3.toNat by omega), hroom3⟩
+          Nat.le_trans hφ6 hφ5, (ConLecheX86.F2.Prove.F7.KPadsKept.trans (hext.trans hext5) hext6 (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext5 hext_pk hext5_pk) hext6_pk), (show a.rt.toNat + 72 + 40 * a.a.p.k ≤ rt3.toNat by lia), hroom3⟩
         · apply BitVec.eq_of_toNat_eq
           rw [BitVec.toNat_add, hrbpN, BitVec.toNat_add (a.rt + 72#64), hrt72]
           simp only [BitVec.toNat_ofNat]
-          omega
+          lia
         · rw [BitVec.toNat_sub, hr13]
           simp only [BitVec.toNat_ofNat]
-          omega
+          lia
       · have hr : u.regs.rbp.toBitVec = (a.rt + 72#64) + BitVec.ofNat 64 (8 * g.dn.length) := by
-          rw [hrbp, hdnl, show 8 * (5 * g.i) = 40 * g.i by omega]
+          rw [hrbp, hdnl, show 8 * (5 * g.i) = 40 * g.i by lia]
         have hl5 : 5 ≤ ((a.a.mw.drop (5 * g.i)).set 0
             (putW ((List.drop (5 * g.i) a.a.mw).getD 0 0#64) 4 .W32 (BitVec.setWidth 32 v16))).length := by
-          rw [List.length_set, hLl]; omega
+          rw [List.length_set, hLl]; lia
         have hd5 : ((a.a.mw.drop (5 * g.i)).set 0
             (putW ((List.drop (5 * g.i) a.a.mw).getD 0 0#64) 4 .W32 (BitVec.setWidth 32 v16))).drop 5 =
             a.a.mw.drop (5 * (g.i + 1)) := by
-          rw [drop_set0, List.drop_drop, show 5 * g.i + 5 = 5 * (g.i + 1) by omega]
+          rw [drop_set0, List.drop_drop, show 5 * g.i + 5 = 5 * (g.i + 1) by lia]
         have hbl' : (Leaf.u32s bs).length = a.a.p.nP + a.a.p.members[g.i].nIdx := by
           show (bs.map (BitVec.ofNat 32)).length = _
           rw [List.length_map]; exact hbl
@@ -253,13 +253,13 @@ theorem mem_dq {k : Nat} (hk : XInfixAt code k) (nd : Nat)
           ((u.regs.rbp.toBitVec + 40#64) ↦₆₄* ((a.a.mw.drop (5 * g.i)).set 0
             (putW ((List.drop (5 * g.i) a.a.mw).getD 0 0#64) 4 .W32 (BitVec.setWidth 32 v16))).drop 5))
         have hm3 := sat_ent hm2 (by xent) (tail_merge4 (base := a.rt + 72#64 + BitVec.ofNat 64 (40 * a.a.p.k))
-          (by rw [htop]; exact hrtk) hrt2 hbl' hrt3 (by omega))
+          (by rw [htop]; exact hrtk) hrt2 hbl' hrt3 (by lia))
         have hm4 := sat_ent hm3 (by xent) (sepConj_mono (pointsTo64_memRegion (u.regs.rsp.toBitVec + 16#64) v16)
           (pointsTo64_memRegion (u.regs.rsp.toBitVec + 8#64) v8))
         rw [hd5] at hm4
         delta Frame
         xsep hm4
-      · omega
+      · lia
 
 end Machine
 

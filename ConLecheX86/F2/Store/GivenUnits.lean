@@ -25,7 +25,7 @@ theorem UnitsIn.tag (hU : UnitsIn P B us) (i : BitVec 64) (hj : i.toNat < us.len
     X86WP.MemRd (Satisfies P) (B + i * 4#64) .W8 (BitVec.setWidth 8 (us.getD i.toNat 0#32)) ∧ RdOK (B + i * 4#64) 1 := by
   obtain ⟨⟨F, h⟩, hR⟩ := hU
   refine ⟨rd_tag h hj, ?_⟩
-  rw [WordList.ix4_addr0]; exact hR.sub _ 1 (by omega)
+  rw [WordList.ix4_addr0]; exact hR.sub _ 1 (by lia)
 
 /-- `cmpw $n, 2(%B,%i,4)`: the upper half of unit `i`. -/
 theorem UnitsIn.high (hU : UnitsIn P B us) (i : BitVec 64) (hj : i.toNat < us.length) :
@@ -33,14 +33,14 @@ theorem UnitsIn.high (hU : UnitsIn P B us) (i : BitVec 64) (hj : i.toNat < us.le
       RdOK (B + i * 4#64 + 2#64) 2 := by
   obtain ⟨⟨F, h⟩, hR⟩ := hU
   refine ⟨rd_high16 h hj, ?_⟩
-  rw [WordList.ix4_addr0, BitVec.add_assoc, ← BitVec.ofNat_add]; exact hR.sub _ 2 (by omega)
+  rw [WordList.ix4_addr0, BitVec.add_assoc, ← BitVec.ofNat_add]; exact hR.sub _ 2 (by lia)
 
 /-- `testl $n, (%B,%i,4)`, `movl (%B,%i,4)`: unit `i`. -/
 theorem UnitsIn.unit0 (hU : UnitsIn P B us) (i : BitVec 64) (hj : i.toNat < us.length) :
     X86WP.MemRd (Satisfies P) (B + i * 4#64) .W32 (us.getD i.toNat 0#32) ∧ RdOK (B + i * 4#64) 4 := by
   obtain ⟨⟨F, h⟩, hR⟩ := hU
   refine ⟨MemRd.of_words32_ix0 rfl rfl h hj, ?_⟩
-  rw [WordList.ix4_addr0]; exact hR.sub _ 4 (by omega)
+  rw [WordList.ix4_addr0]; exact hR.sub _ 4 (by lia)
 
 /-- `movl c(%B,%i,4)`: unit `i + k`, for `c = 4 k`. -/
 theorem UnitsIn.unit (hU : UnitsIn P B us) (i : BitVec 64) (c k : Nat) (hc : c = 4 * k) (hj : i.toNat + k < us.length) :
@@ -49,7 +49,7 @@ theorem UnitsIn.unit (hU : UnitsIn P B us) (i : BitVec 64) (c k : Nat) (hc : c =
   obtain ⟨⟨F, h⟩, hR⟩ := hU
   refine ⟨rd_unit c k h hc hj, ?_⟩
   subst hc
-  rw [WordList.ix4_addr _ _ _ (by omega)]; exact hR.sub _ 4 (by omega)
+  rw [WordList.ix4_addr _ _ _ (by lia)]; exact hR.sub _ 4 (by lia)
 
 /-- `cmpq $n, c(%B,%i,4)`, `movq c(%B,%i,4)`: the 64-bit word in units `i + k` and `i + k + 1`, for `c = 4 k`. -/
 theorem UnitsIn.pair (hU : UnitsIn P B us) (i : BitVec 64) (c k : Nat) (hc : c = 4 * k) (hj : i.toNat + k + 1 < us.length) :
@@ -58,7 +58,7 @@ theorem UnitsIn.pair (hU : UnitsIn P B us) (i : BitVec 64) (c k : Nat) (hc : c =
   obtain ⟨⟨F, h⟩, hR⟩ := hU
   refine ⟨rd_pair c k h hc hj, ?_⟩
   subst hc
-  rw [WordList.ix4_addr _ _ _ (by omega)]; exact hR.sub _ 8 (by omega)
+  rw [WordList.ix4_addr _ _ _ (by lia)]; exact hR.sub _ 8 (by lia)
 end
 
 end ConLecheX86.F2.Store.Given

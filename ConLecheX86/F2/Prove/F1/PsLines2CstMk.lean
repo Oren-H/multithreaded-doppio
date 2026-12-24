@@ -57,14 +57,14 @@ theorem cr_mk {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat) (x : LsA
   obtain ⟨nq, hnq⟩ := Option.isSome_iff_exists.1 (hok.1.nmDec _ (Array.getElem_mem hn))
   have hnq1 := ConLecheX86.Link.decodeN_ext hcl.ext hnq
   have hdi' : s.regs.rdi.toBitVec.toNat = p.names[n] := by
-    rw [hdi, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (nmAt q.ids n).isLt; omega)]; exact hnm
+    rw [hdi, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (nmAt q.ids n).isLt; lia)]; exact hnm
   have hsa' : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec img1 := by rw [h14, h15]; exact StoreAcc2.of_grow hacc.1 hcl.grow
   have hva' : V.acc s.regs.r14.toBitVec vi1 := by rw [h14]; exact hcl.vacc
   simp only [LoopMem, PCells, toW]
   rw [← h14, ← h15]
   xstep 1
   xcallHe hmc with (⟨st1, img1, vi1⟩ : MkArgs2 V) (frame := F)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [ConLecheX86.F2.Prove.Store.mkConstVRC, ConLecheX86.F2.Prove.Store.mkVRC2, mkVC2, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     xent
@@ -94,12 +94,12 @@ theorem cr_mk {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat) (x : LsA
     have hent := ConLecheX86.F2.Prove.F1.PaConst.exprEntryF2_const (i := p.exprs.size) rfl hcl.size hn hcl.lvs hcl.list hmk
     have hcnt' : CntOK x.ls (j + 1) img2.top img2.limit (img2.tapp.limit - img2.tapp.count) (q.ids.ne + 1) (min q.ids.cap q.ids.xl) (g.cnt - 3#64) :=
       CntOK.made (p := p) (p' := { p with st := st2, exprs := p.exprs.push s1.regs.rax.toBitVec.toNat }) (q' := { q with img := img2, vi := vi2 })
-        hcc.cnt hLA hj (by have := hcc.low hj; omega) hok.1.st hok2 (fun h0 => by
+        hcc.cnt hLA hj (by have := hcc.low hj; lia) hok.1.st hok2 (fun h0 => by
           obtain ⟨e1, e2, h192⟩ := hcc.pos h0
           subst e1; subst e2
           have htop := intern2_top (show p.st.intern2 (.e (.const p.names[n] l)) = some (s1.regs.rax.toBitVec.toNat, st2) from hmk)
           have hu : (Node.e (.const p.names[n] l)).units = 8 := rfl
-          exact ⟨h192 hj, by show st2.top ≤ _; omega, htop.2, hkeep.1, by
+          exact ⟨h192 hj, by show st2.top ≤ _; lia, htop.2, hkeep.1, by
             show img2.tapp.count ≤ _; rw [hkeep.2]; exact Nat.le_add_right _ _⟩)
     xstep 1
     refine exit_end fun m hm => hmade g (.const n us) _ _ { q with img := img2, vi := vi2 } _

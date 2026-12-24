@@ -50,12 +50,12 @@ theorem put_ext {st st' : Store} (h : st' = { st with res := st'.res }) : st.Ext
 theorem put_two_lt_words_e (v : NodeE) : 2 < (Node.e v).words := by
   cases v <;>
     first
-      | exact (by omega : (2 : Nat) < 3)
-      | exact (by omega : (2 : Nat) < 4)
-      | (simp only [Node.words]; split <;> omega)
+      | exact (by lia : (2 : Nat) < 3)
+      | exact (by lia : (2 : Nat) < 4)
+      | (simp only [Node.words]; split <;> lia)
 
 theorem put_two_lt_words_n (v : NodeN) : 2 < (Node.n v).words := by
-  cases v <;> first | exact (by omega : (2 : Nat) < 3) | exact (by omega : (2 : Nat) < 4)
+  cases v <;> first | exact (by lia : (2 : Nat) < 3) | exact (by lia : (2 : Nat) < 4)
 
 /-- A variable-size chunk that is an EXPRESSION node is a big natural literal: its key words start at `h + 4`. -/
 theorem put_genVar_e_off {n : NodeE} (hv : genVar (Node.e n) = true) : genOff (Node.e n) = 3 := by

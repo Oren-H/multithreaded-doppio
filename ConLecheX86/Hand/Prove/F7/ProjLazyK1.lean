@@ -48,7 +48,7 @@ theorem r_k1 {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLec
   rw [hu8] at hend
   have hB' : RdOK s.regs.r15.toBitVec (4 * x1.img.us.length) := by rw [hB]; exact hsA.2.1
   have hH : RdOK (s.regs.r14.toBitVec + 8192#64) (4 * x1.hs.length) := by rw [hS]; exact hhA
-  have hbp8 : s.regs.rbp.toBitVec.toNat + 8 ≤ x1.img.us.length := by omega
+  have hbp8 : s.regs.rbp.toBitVec.toNat + 8 ≤ x1.img.us.length := by lia
   simp only [Mem, Fr, Slot, ConLecheX86.F2.Prove.F7.KCells, KnotWords, ConLecheX86.Prove.F7.LimitCell,
     ConLecheX86.Prove.F7.FuelCell, ConLecheX86.Prove.F7.TowerCell, ConLecheX86.Prove.Store.StoreCells2]
   rw [← hS, ← hB]
@@ -58,7 +58,7 @@ theorem r_k1 {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLec
     rw [hbp]; exact ConLecheX86.Prove.Store.unit_val hu23.2 hus32
   generalize BitVec.setWidth 64 (x1.img.us.getD (s.regs.rbp.toBitVec.toNat + 3) 0#32) = rU at hrdx ⊢
   obtain ⟨-, hus4, -, -, -⟩ := ConLecheX86.F2.Prove.F7.ReduceNat.ls_facts hok hlus
-  have hrU4 : rU.toNat + 4 ≤ x1.img.us.length := by omega
+  have hrU4 : rU.toNat + 4 ≤ x1.img.us.length := by lia
   xstep
   ·
     rename_i hz0
@@ -87,7 +87,7 @@ theorem r_k1 {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLec
     obtain ⟨us0, hz70, hl0⟩ := hF.2.1
     have h70 := @id (70 < x1.hs.length) (ConLecheX86.Prove.F7.ReduceNat.slot70 hok.wf hz70)
     have hR5 : RdOK (s.regs.r14.toBitVec + 8212#64) 4 :=
-      RdOK.within hH (by rw [ConLecheX86.Prove.F7.ReduceNat.hs_off5]; omega)
+      RdOK.within hH (by rw [ConLecheX86.Prove.F7.ReduceNat.hs_off5]; lia)
     have hb : (x.σ.store.viewLs? us == some []) = true := by rw [hlus]; rfl
     xstep 1
     xstep
@@ -109,7 +109,7 @@ theorem r_k1 {k : Nat} (hk : XInfixAt codePL k) (npl f : Nat) (x : KArgs (ConLec
       rename_i hne5
       have h101 := @id (101 < x1.hs.length) hF.2.2.2.2.2
       have hR101 : RdOK (s.regs.r14.toBitVec + 8596#64) 4 :=
-        RdOK.within hH (by rw [ap_hs_off101]; omega)
+        RdOK.within hH (by rw [ap_hs_off101]; lia)
       xrun hk
       ·
         rename_i heqS

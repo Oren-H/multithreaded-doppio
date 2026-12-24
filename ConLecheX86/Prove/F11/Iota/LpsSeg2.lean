@@ -45,10 +45,10 @@ def LS2.a (y : LS2) : List (BitVec 32) := ((halves y.wa).drop y.ia).take y.na
 def LS2.b (y : LS2) : List (BitVec 32) := ((halves y.wb).drop y.ib).take y.nb
 
 theorem LS2.a_length {y : LS2} (h : y.ia + y.na ≤ 2 * y.wa.length) : y.a.length = y.na := by
-  simp only [LS2.a, List.length_take, List.length_drop, halves_length]; omega
+  simp only [LS2.a, List.length_take, List.length_drop, halves_length]; lia
 
 theorem LS2.b_length {y : LS2} (h : y.ib + y.nb ≤ 2 * y.wb.length) : y.b.length = y.nb := by
-  simp only [LS2.b, List.length_take, List.length_drop, halves_length]; omega
+  simp only [LS2.b, List.length_take, List.length_drop, halves_length]; lia
 
 variable [XHost]
 

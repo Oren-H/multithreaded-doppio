@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.F9.PinsB.LitShapeCode
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 
 open Kraken.X64
 
@@ -18,6 +18,6 @@ namespace ConLecheX86.F2.Prove.F9.PinsB.LitShape
 
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F9 ConLecheX86.Prove.F9.PinsB
 
-theorem code_eq_text : code = ConLecheX86.Text.Version26.fn.lit_shape_ok := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version29.fn.lit_shape_ok := by rfl
 
 end ConLecheX86.F2.Prove.F9.PinsB.LitShape

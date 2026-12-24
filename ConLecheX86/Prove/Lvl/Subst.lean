@@ -107,8 +107,8 @@ theorem look_found {nm : Handle} :
     have h0 := hne 0 (Nat.succ_pos _)
     simp only [List.getD_cons_zero] at h0
     simp only [lpLookupS, beq_iff_eq, h0, ite_false, List.getD_cons_succ]
-    exact look_found ks us i (by simp at h1; omega) (by simp at h2; omega)
-      (fun j hj => by have := hne (j + 1) (by omega); simpa using this) (by simpa using hk)
+    exact look_found ks us i (by simp at h1; lia) (by simp at h2; lia)
+      (fun j hj => by have := hne (j + 1) (by lia); simpa using this) (by simpa using hk)
 
 omit [XHost] in
 /-- No `ks[i] = nm` inside both lists: the lookup gives nothing. -/
@@ -121,13 +121,13 @@ theorem look_none {nm : Handle} :
     simp only [List.getD_cons_zero] at h0
     simp only [lpLookupS, beq_iff_eq, h0, ite_false]
     exact look_none ks us (fun j hj => by
-      have := hne (j + 1) (by simp only [List.length_cons]; omega); simpa using this)
+      have := hne (j + 1) (by simp only [List.length_cons]; lia); simpa using this)
 
 omit [XHost] in
 theorem getD_mem_take {us : List Handle} {i n : Nat} (hi : i < n) (hn : n ≤ us.length) :
     us.getD i 0 ∈ us.take n := by
-  have h1 : i < (us.take n).length := by simp; omega
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega : i < us.length), Option.getD_some]
+  have h1 : i < (us.take n).length := by simp; lia
+  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia : i < us.length), Option.getD_some]
   exact List.mem_iff_getElem.mpr ⟨i, h1, by simp⟩
 
 /-! ## The post: putting it together -/
@@ -181,13 +181,13 @@ theorem rd32 {W : List (BitVec 64)} {B ea : BitVec 64} {m : Nat} (h : (ea - B).t
     BitVec.setWidth 32 (W.getD ((ea - B).toNat / 8) 0#64 >>> (8 * ((ea - B).toNat % 8))) =
       BitVec.ofNat 32 (u32Of W m) := by
   rw [h]
-  have e1 : 4 * m / 8 = m / 2 := by omega
-  have e2 : 8 * (4 * m % 8) = 32 * (m % 2) := by omega
+  have e1 : 4 * m / 8 = m / 2 := by lia
+  have e2 : 8 * (4 * m % 8) = 32 * (m % 2) := by lia
   rw [e1, e2]
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, u32Of, Nat.shiftRight_eq_div_pow]
   have : (W.getD (m / 2) 0#64).toNat / 2 ^ (32 * (m % 2)) % 2 ^ 32 < 2 ^ 32 := Nat.mod_lt _ (by decide)
-  omega
+  lia
 
 omit [XHost] in
 /-- A 32-bit compare of `eax` (holding `nm`) with a u32 value `k`. -/
@@ -197,11 +197,11 @@ theorem eq32 {r : BitVec 64} {nm k : Nat} (hr : r.toNat = nm) (hnm : nm < 2 ^ 32
   · intro h
     have := congrArg BitVec.toNat h
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this
-    omega
+    lia
   · intro h
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-    omega
+    lia
 
 omit [XHost] in
 /-- The self return's post (no maker called: the store as it was). -/
@@ -221,7 +221,7 @@ macro "xret_mem" : tactic => `(tactic| (
 omit [XHost] in
 /-- A 32-bit value, zero-extended to 64 bits, as a number. -/
 theorem setW_ofNat {k : Nat} (hk : k < 2 ^ 32) : (BitVec.setWidth 64 (BitVec.ofNat 32 k)).toNat = k := by
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 /-- A 4-byte load at the cell `i` of a read-only u32 cell list (a `ULoc.buf`, after `words32RO_splitB` has put

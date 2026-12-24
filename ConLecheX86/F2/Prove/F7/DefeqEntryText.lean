@@ -14,7 +14,7 @@ namespace ConLecheX86.F2.Prove.F7.Defeq
 open_if_ns ConLecheX86.Prove
 variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
 
-theorem defeq_meets {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle → Handle → RM Bool} (hk : XInfixAt ConLecheX86.Text.Version26.fn.defeq k)
+theorem defeq_meets {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle → Handle → RM Bool} (hk : XInfixAt ConLecheX86.Text.Version29.fn.defeq k)
     (hKd : ∀ fe f e d a b, (K fe (f + 1) e).defeq d a b =
       memoB fe e (fun d a b => movedHF2 fe e d a b (bodyF e (K fe f e) fe d a b)) d a b)
     (P : PairKView V) (PW : PairPutI V P) (sv : SwView V)

@@ -37,9 +37,9 @@ theorem region56' (S : BitVec 64) :
       memRegion (S + BitVec.ofNat 64 16) 8 ∗ memRegion (S + BitVec.ofNat 64 24) 8 ∗
       memRegion (S + BitVec.ofNat 64 32) 8 ∗ memRegion (S + BitVec.ofNat 64 40) 8 ∗
       memRegion (S + BitVec.ofNat 64 48) 8 := by
-  rw [rsplit8 S 0 48 56 8 rfl (by omega) rfl, rsplit8 S 8 40 48 16 rfl (by omega) rfl,
-    rsplit8 S 16 32 40 24 rfl (by omega) rfl, rsplit8 S 24 24 32 32 rfl (by omega) rfl,
-    rsplit8 S 32 16 24 40 rfl (by omega) rfl, rsplit8 S 40 8 16 48 rfl (by omega) rfl]
+  rw [rsplit8 S 0 48 56 8 rfl (by lia) rfl, rsplit8 S 8 40 48 16 rfl (by lia) rfl,
+    rsplit8 S 16 32 40 24 rfl (by lia) rfl, rsplit8 S 24 24 32 32 rfl (by lia) rfl,
+    rsplit8 S 32 16 24 40 rfl (by lia) rfl, rsplit8 S 40 8 16 48 rfl (by lia) rfl]
 
 /-- Seven 8-byte regions are the 56 bytes of saves. -/
 theorem region56_back (S : BitVec 64) :

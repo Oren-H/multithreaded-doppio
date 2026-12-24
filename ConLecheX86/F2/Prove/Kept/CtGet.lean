@@ -41,7 +41,7 @@ structure HArgs where
 /-- A unit as the 32-bit load reads it (zero-extended). -/
 theorem unit_eq (u : BitVec 32) : (BitVec.setWidth 64 u).toNat = u.toNat := by
   simp [BitVec.toNat_setWidth]
-  omega
+  lia
 
 variable [XHost]
 
@@ -77,7 +77,7 @@ theorem get_ret {hi : Bool} {x : HArgs} {R : SepProp} {ra : Int64} {t st : Machi
       ((t.regs.r15.toBitVec ↦₃₂* x.us) ∗ R)) :
     (halfGetC hi).Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [halfGetC, BitVec.sub_zero]
   exact SepProp.Satisfies.mono
     (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.entails_refl _)) hm
@@ -90,7 +90,7 @@ theorem r_cty {k : Nat} (hk : XInfixAt ctyCode k) (x : HArgs) (R : SepProp) (ra 
   simp only [halfGetC] at hB
   rw [halfGetC_pre, ← h15]
   have hB' : RdOK s.regs.r15.toBitVec (4 * x.us.length) := hB
-  have hj : s.regs.rdi.toBitVec.toNat + 6 < x.us.length := by omega
+  have hj : s.regs.rdi.toBitVec.toNat + 6 < x.us.length := by lia
   xrun hk
   xend
   refine get_ret ?_ hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept ?_ ?_
@@ -109,7 +109,7 @@ theorem r_cval {k : Nat} (hk : XInfixAt cvalCode k) (x : HArgs) (R : SepProp) (r
   simp only [halfGetC] at hB
   rw [halfGetC_pre, ← h15]
   have hB' : RdOK s.regs.r15.toBitVec (4 * x.us.length) := hB
-  have hj : s.regs.rdi.toBitVec.toNat + 7 < x.us.length := by omega
+  have hj : s.regs.rdi.toBitVec.toNat + 7 < x.us.length := by lia
   xrun hk
   xend
   refine get_ret ?_ hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept ?_ ?_
@@ -123,7 +123,7 @@ theorem r_cval {k : Nat} (hk : XInfixAt cvalCode k) (x : HArgs) (R : SepProp) (r
 theorem ctyGet_meets_code {k : Nat} (hk : XInfixAt ctyCode k) :
     (halfGetC false).Meets 0 (Kraken.Labels.label! "kr_ctty_get") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts false "kr_ctty_get" x R ra t).runs_label (fun | .entry => r_cty hk x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk.ret (by decide)⟩
@@ -132,7 +132,7 @@ theorem ctyGet_meets_code {k : Nat} (hk : XInfixAt ctyCode k) :
 theorem cvalGet_meets_code {k : Nat} (hk : XInfixAt cvalCode k) :
     (halfGetC true).Meets 0 (Kraken.Labels.label! "kr_ctval_get") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts true "kr_ctval_get" x R ra t).runs_label (fun | .entry => r_cval hk x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk.ret (by decide)⟩

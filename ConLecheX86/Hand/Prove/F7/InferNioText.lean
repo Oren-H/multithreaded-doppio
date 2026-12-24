@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.F7.Infer.Text
 import ConLecheX86.Hand.Prove.F7.InferNio
 
@@ -18,7 +18,7 @@ open_if_ns ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F7.Infer
 
 variable [XHost]
 
-theorem _root_.ConLecheX86.Hand.Prove.F7.InferNio.nio_meets_today {k : Nat} (hi : XInfixAt ConLecheX86.Text.Version26.fn.infer k) (W : KView) (L : Lim2)
+theorem _root_.ConLecheX86.Hand.Prove.F7.InferNio.nio_meets_today {k : Nat} (hi : XInfixAt ConLecheX86.Text.Version29.fn.infer k) (W : KView) (L : Lim2)
     (mkB : EnvV → Bodies)
     (hB : ∀ fe, (mkB fe).infer = ConLecheX86.F2.Prove.Head.inferB L fe ∧ (mkB fe).inferIO = inferIOBF2 fe)
     (probeX : EnvV → Bool → Nat → Handle → RM (Option Handle))

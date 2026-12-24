@@ -45,24 +45,24 @@ theorem start_mem {m : DataMem} (hn : y.lo.toNat + hNeed ≤ t.regs.rsp.toBitVec
     ∃ w0 w8 w80 w88 L16 L32 L48, List.length L16 = 4 ∧ List.length L32 = 4 ∧ List.length L48 = 8 ∧ m ⊨ SMem y R ra t w0 w8 w80 w88 L16 L32 L48 := by
   have hn' : y.lo.toNat + 131072 ≤ t.regs.rsp.toBitVec.toNat := hn
   have htl := t.regs.rsp.toBitVec.isLt
-  have hb : (t.regs.rsp.toBitVec - BitVec.ofNat 64 136).toNat = t.regs.rsp.toBitVec.toNat - 136 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have hs := memRegion_split_below (lo := y.lo) (r := t.regs.rsp.toBitVec) (n := 136) (by omega)
+  have hb : (t.regs.rsp.toBitVec - BitVec.ofNat 64 136).toNat = t.regs.rsp.toBitVec.toNat - 136 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have hs := memRegion_split_below (lo := y.lo) (r := t.regs.rsp.toBitVec) (n := 136) (by lia)
   have h1 : m ⊨ memRegion (t.regs.rsp.toBitVec - 136#64) 136 ∗ ((KCells (KView.withEnv W) y.S y.B y.x ∗ KnotWords y.S y.lim y.φ y.e ∗
       memRegion y.lo ((t.regs.rsp.toBitVec - 136#64).toNat - y.lo.toNat)) ∗ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ R) := by
     simp only [wmHeadC, rmC, MachineData.noMem] at hm
     rw [memRegion_zero, hs, ← hb] at hm
     xsep hm
-  obtain ⟨w0, h1⟩ := peel64 h1 (by decide) (by decide) (a' := t.regs.rsp.toBitVec - 128#64) (by bv_omega)
-  obtain ⟨w8, h1⟩ := peel64 h1 (by decide) (by decide) (a' := t.regs.rsp.toBitVec - 120#64) (by bv_omega)
-  obtain ⟨L16, e16, h1⟩ := peelW 4 h1 (by decide) (by decide) (a' := t.regs.rsp.toBitVec - 104#64) (by bv_omega)
-  obtain ⟨L32, e32, h1⟩ := peelW 4 h1 (by decide) (by decide) (a' := t.regs.rsp.toBitVec - 88#64) (by bv_omega)
-  obtain ⟨L48, e48, h1⟩ := peelW 8 h1 (by decide) (by decide) (a' := t.regs.rsp.toBitVec - 56#64) (by bv_omega)
-  obtain ⟨w80, h1⟩ := peel64 h1 (by decide) (by decide) (a' := t.regs.rsp.toBitVec - 48#64) (by bv_omega)
-  obtain ⟨w88, h1⟩ := peel64 h1 (by decide) (by decide) (a' := t.regs.rsp.toBitVec - 40#64) (by bv_omega)
-  have h1 := peelR (i := 8) h1 (by decide) (by decide) (a' := t.regs.rsp.toBitVec - 32#64) (by bv_omega)
-  have h1 := peelR (i := 8) h1 (by decide) (by decide) (a' := t.regs.rsp.toBitVec - 24#64) (by bv_omega)
-  have h1 := peelR (i := 8) h1 (by decide) (by decide) (a' := t.regs.rsp.toBitVec - 16#64) (by bv_omega)
-  have h1 := peelR (i := 8) h1 (by decide) (by decide) (a' := t.regs.rsp.toBitVec - 8#64) (by bv_omega)
+  obtain ⟨w0, h1⟩ := peel64 h1 (by decide) (by decide) (a' := t.regs.rsp.toBitVec - 128#64) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  obtain ⟨w8, h1⟩ := peel64 h1 (by decide) (by decide) (a' := t.regs.rsp.toBitVec - 120#64) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  obtain ⟨L16, e16, h1⟩ := peelW 4 h1 (by decide) (by decide) (a' := t.regs.rsp.toBitVec - 104#64) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  obtain ⟨L32, e32, h1⟩ := peelW 4 h1 (by decide) (by decide) (a' := t.regs.rsp.toBitVec - 88#64) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  obtain ⟨L48, e48, h1⟩ := peelW 8 h1 (by decide) (by decide) (a' := t.regs.rsp.toBitVec - 56#64) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  obtain ⟨w80, h1⟩ := peel64 h1 (by decide) (by decide) (a' := t.regs.rsp.toBitVec - 48#64) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  obtain ⟨w88, h1⟩ := peel64 h1 (by decide) (by decide) (a' := t.regs.rsp.toBitVec - 40#64) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  have h1 := peelR (i := 8) h1 (by decide) (by decide) (a' := t.regs.rsp.toBitVec - 32#64) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  have h1 := peelR (i := 8) h1 (by decide) (by decide) (a' := t.regs.rsp.toBitVec - 24#64) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  have h1 := peelR (i := 8) h1 (by decide) (by decide) (a' := t.regs.rsp.toBitVec - 16#64) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  have h1 := peelR (i := 8) h1 (by decide) (by decide) (a' := t.regs.rsp.toBitVec - 8#64) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
   refine ⟨w0, w8, w80, w88, L16, L32, L48, e16, e32, e48, ?_⟩
   rw [show 136 - 8 - 8 - 4 * 4 - 4 * 4 - 4 * 8 - 8 - 8 - 8 - 8 - 8 - 8 = 8 from rfl] at h1
   unfold SMem
@@ -80,7 +80,7 @@ theorem wmHead_meets_of {k : Nat} (hk : XInfixAt code k) (hs : W.Stk) (hKM : Kno
       (cuts K num n y R ra t b).Region ((wmHeadC W K num n).Outcome 0 y R ra t) (.head g Q E ts vs j h as mv)) :
     (wmHeadC W K num n).Meets 0 (Kraken.Labels.label! "wm_head") := by
   intro y R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, -⟩ := hcall
   obtain ⟨w0, w8, w80, w88, L16, L32, L48, e16, e32, e48, hm⟩ := start_mem hargs.2.2.2.2.2.2.2 hmem
   refine runs_trans ((scuts K num n y R ra t).runs_label (fun | .start w0 w8 w80 w88 L16 L32 L48 => r_start hk hs hKM w0 w8 w80 w88 L16 L32 L48) (.start w0 w8 w80 w88 L16 L32 L48) rfl

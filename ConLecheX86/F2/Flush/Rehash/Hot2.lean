@@ -17,7 +17,7 @@ theorem key_eq_append (a b : BitVec 32) :
   rw [BitVec.toNat_append, BitVec.toNat_or, BitVec.toNat_shiftLeft, BitVec.toNat_setWidth, BitVec.toNat_setWidth]
   have ha := a.isLt
   have hb := b.isLt
-  rw [Nat.mod_eq_of_lt (by omega : a.toNat < 2 ^ 64), Nat.mod_eq_of_lt (by omega : b.toNat < 2 ^ 64)]
+  rw [Nat.mod_eq_of_lt (by lia : a.toNat < 2 ^ 64), Nat.mod_eq_of_lt (by lia : b.toNat < 2 ^ 64)]
   rw [Nat.mod_eq_of_lt]
   rw [Nat.shiftLeft_eq]
   have : b.toNat * 2 ^ 32 < 2 ^ 64 := by
@@ -34,8 +34,8 @@ theorem append_ofNat_pack {f a : Nat} (hf : f < 2 ^ 32) (ha : a < 2 ^ 32) :
   have h2 : a * 2 ^ 32 < 2 ^ 64 := by
     have : a * 2 ^ 32 < 2 ^ 32 * 2 ^ 32 := Nat.mul_lt_mul_of_pos_right ha (by decide)
     simpa using this
-  rw [Nat.mod_eq_of_lt hf, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt (by omega)]
-  omega
+  rw [Nat.mod_eq_of_lt hf, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt (by lia)]
+  lia
 
 theorem hotKey2_eq (img : StoreImg2) (h : Nat) :
     hotKey2 img h = img.us.getD (h + 2) 0 ++ img.us.getD (h + 1) 0 := rfl
@@ -60,12 +60,12 @@ theorem keyApp_of_fields2 {us : List (BitVec 32)} {h : Nat} {v : Node} (ht : tag
       cases e <;>
         first
           | exact ⟨_, _, rfl⟩
-          | (simp only [tagOf] at ht <;> exact absurd ht (by omega))
-    | l l => cases l <;> simp only [tagOf] at ht <;> exact absurd ht (by omega)
-    | ls us => simp only [tagOf] at ht; exact absurd ht (by omega)
-    | n nn => cases nn <;> simp only [tagOf] at ht <;> exact absurd ht (by omega)
-    | s y => simp only [tagOf] at ht; exact absurd ht (by omega)
-    | bs y => simp only [tagOf] at ht; exact absurd ht (by omega)
+          | (simp only [tagOf] at ht <;> exact absurd ht (by lia))
+    | l l => cases l <;> simp only [tagOf] at ht <;> exact absurd ht (by lia)
+    | ls us => simp only [tagOf] at ht; exact absurd ht (by lia)
+    | n nn => cases nn <;> simp only [tagOf] at ht <;> exact absurd ht (by lia)
+    | s y => simp only [tagOf] at ht; exact absurd ht (by lia)
+    | bs y => simp only [tagOf] at ht; exact absurd ht (by lia)
   simp only [FieldsOK2] at hf
   simp only [keyApp]
   rw [hf.1, hf.2, append_ofNat_pack (hb f (by simp [Node.kids])) (hb a (by simp [Node.kids]))]
@@ -80,12 +80,12 @@ theorem keyLam_of_fields2 {us : List (BitVec 32)} {h : Nat} {v : Node} (ht : tag
       cases e <;>
         first
           | exact ⟨_, _, rfl⟩
-          | (simp only [tagOf] at ht <;> exact absurd ht (by omega))
-    | l l => cases l <;> simp only [tagOf] at ht <;> exact absurd ht (by omega)
-    | ls us => simp only [tagOf] at ht; exact absurd ht (by omega)
-    | n nn => cases nn <;> simp only [tagOf] at ht <;> exact absurd ht (by omega)
-    | s y => simp only [tagOf] at ht; exact absurd ht (by omega)
-    | bs y => simp only [tagOf] at ht; exact absurd ht (by omega)
+          | (simp only [tagOf] at ht <;> exact absurd ht (by lia))
+    | l l => cases l <;> simp only [tagOf] at ht <;> exact absurd ht (by lia)
+    | ls us => simp only [tagOf] at ht; exact absurd ht (by lia)
+    | n nn => cases nn <;> simp only [tagOf] at ht <;> exact absurd ht (by lia)
+    | s y => simp only [tagOf] at ht; exact absurd ht (by lia)
+    | bs y => simp only [tagOf] at ht; exact absurd ht (by lia)
   simp only [FieldsOK2] at hf
   simp only [keyLam]
   rw [hf.1, hf.2, append_ofNat_pack (hb f (by simp [Node.kids])) (hb a (by simp [Node.kids]))]
@@ -100,12 +100,12 @@ theorem keyPi_of_fields2 {us : List (BitVec 32)} {h : Nat} {v : Node} (ht : tagO
       cases e <;>
         first
           | exact ⟨_, _, rfl⟩
-          | (simp only [tagOf] at ht <;> exact absurd ht (by omega))
-    | l l => cases l <;> simp only [tagOf] at ht <;> exact absurd ht (by omega)
-    | ls us => simp only [tagOf] at ht; exact absurd ht (by omega)
-    | n nn => cases nn <;> simp only [tagOf] at ht <;> exact absurd ht (by omega)
-    | s y => simp only [tagOf] at ht; exact absurd ht (by omega)
-    | bs y => simp only [tagOf] at ht; exact absurd ht (by omega)
+          | (simp only [tagOf] at ht <;> exact absurd ht (by lia))
+    | l l => cases l <;> simp only [tagOf] at ht <;> exact absurd ht (by lia)
+    | ls us => simp only [tagOf] at ht; exact absurd ht (by lia)
+    | n nn => cases nn <;> simp only [tagOf] at ht <;> exact absurd ht (by lia)
+    | s y => simp only [tagOf] at ht; exact absurd ht (by lia)
+    | bs y => simp only [tagOf] at ht; exact absurd ht (by lia)
   simp only [FieldsOK2] at hf
   simp only [keyPi]
   rw [hf.1, hf.2, append_ofNat_pack (hb f (by simp [Node.kids])) (hb a (by simp [Node.kids]))]
@@ -113,11 +113,11 @@ theorem keyPi_of_fields2 {us : List (BitVec 32)} {h : Nat} {v : Node} (ht : tagO
 /-- The walk along the places of T_APP fits in an arm's room. -/
 theorem seq_room4 {t : HotImg} (h : t.n ≤ 2 ^ 31) : ConLecheX86.Hand.Prove.Store.HotSeq.seqLen4 t - 0 < MF + 2 := by
   unfold ConLecheX86.Hand.Prove.Store.HotSeq.seqLen4 MF MH
-  omega
+  lia
 
 theorem seq_room {t : HotImg} (h : t.n ≤ 2 ^ 31) : ConLecheX86.Hand.Prove.Store.HotSeq.seqLen t - 0 < MF + 2 := by
   unfold ConLecheX86.Hand.Prove.Store.HotSeq.seqLen MF MH
-  omega
+  lia
 
 variable [XHost]
 
@@ -142,9 +142,9 @@ theorem r_app {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : 
   have hu3' : entv.node.units = 3 := by rw [hnodev]; exact hu3
   have htop : x.st.top ≤ x.st.cap := hok.1.wf2.top_le
   have hcap : x.st.cap ≤ 2 ^ 32 := hok.1.wf2.cap_le
-  have h2lt : h + 2 < img.us.length := by ((try simp only [Handle] at *); omega)
+  have h2lt : h + 2 < img.us.length := by ((try simp only [Handle] at *); lia)
   have hj2 : s.regs.rdi.toBitVec.toNat + 2 < img.us.length := by rw [hrdi]; exact h2lt
-  have hj1 : s.regs.rdi.toBitVec.toNat + 1 < img.us.length := by rw [hrdi]; omega
+  have hj1 : s.regs.rdi.toBitVec.toNat + 1 < img.us.length := by rw [hrdi]; lia
   have hlgp : 1 ≤ img.tapp.lg := hinv.tables.tapp.lg_pos
   have hlgl : img.tapp.lg ≤ 56 := hinv.tables.tapp.lg_le
   have hfields : FieldsOK2 img.us h v := by
@@ -153,7 +153,7 @@ theorem r_app {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : 
   have hkids : ∀ c ∈ v.kids, c < 2 ^ 32 := by
     intro c hc
     have h1 := Store.WF.kids_lt hok.1.wf hv c hc
-    ((try simp only [Handle] at *); omega)
+    ((try simp only [Handle] at *); lia)
   simp only [cutCells2, StoreCells2, HotCellsLam2, HotCellsPi2, HotCellsApp2, HotCells]
   xrun hk
   xcut (Cut2.aprobe img g h 3 0 v)
@@ -197,9 +197,9 @@ theorem r_lam {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : 
   have hu3' : entv.node.units = 3 := by rw [hnodev]; exact hu3
   have htop : x.st.top ≤ x.st.cap := hok.1.wf2.top_le
   have hcap : x.st.cap ≤ 2 ^ 32 := hok.1.wf2.cap_le
-  have h2lt : h + 2 < img.us.length := by ((try simp only [Handle] at *); omega)
+  have h2lt : h + 2 < img.us.length := by ((try simp only [Handle] at *); lia)
   have hj2 : s.regs.rdi.toBitVec.toNat + 2 < img.us.length := by rw [hrdi]; exact h2lt
-  have hj1 : s.regs.rdi.toBitVec.toNat + 1 < img.us.length := by rw [hrdi]; omega
+  have hj1 : s.regs.rdi.toBitVec.toNat + 1 < img.us.length := by rw [hrdi]; lia
   have hlgp : 1 ≤ img.tlam.lg := hinv.tables.tlam.lg_pos
   have hlgl : img.tlam.lg ≤ 56 := hinv.tables.tlam.lg_le
   have hfields : FieldsOK2 img.us h v := by
@@ -208,7 +208,7 @@ theorem r_lam {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : 
   have hkids : ∀ c ∈ v.kids, c < 2 ^ 32 := by
     intro c hc
     have h1 := Store.WF.kids_lt hok.1.wf hv c hc
-    ((try simp only [Handle] at *); omega)
+    ((try simp only [Handle] at *); lia)
   simp only [cutCells2, StoreCells2, HotCellsLam2, HotCellsPi2, HotCellsApp2, HotCells]
   xrun hk
   xcut (Cut2.lprobe img g h 3 0 v)
@@ -249,9 +249,9 @@ theorem r_pi {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : I
   have hu3' : entv.node.units = 3 := by rw [hnodev]; exact hu3
   have htop : x.st.top ≤ x.st.cap := hok.1.wf2.top_le
   have hcap : x.st.cap ≤ 2 ^ 32 := hok.1.wf2.cap_le
-  have h2lt : h + 2 < img.us.length := by ((try simp only [Handle] at *); omega)
+  have h2lt : h + 2 < img.us.length := by ((try simp only [Handle] at *); lia)
   have hj2 : s.regs.rdi.toBitVec.toNat + 2 < img.us.length := by rw [hrdi]; exact h2lt
-  have hj1 : s.regs.rdi.toBitVec.toNat + 1 < img.us.length := by rw [hrdi]; omega
+  have hj1 : s.regs.rdi.toBitVec.toNat + 1 < img.us.length := by rw [hrdi]; lia
   have hlgp : 1 ≤ img.tpi.lg := hinv.tables.tpi.lg_pos
   have hlgl : img.tpi.lg ≤ 56 := hinv.tables.tpi.lg_le
   have hfields : FieldsOK2 img.us h v := by
@@ -260,7 +260,7 @@ theorem r_pi {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : I
   have hkids : ∀ c ∈ v.kids, c < 2 ^ 32 := by
     intro c hc
     have h1 := Store.WF.kids_lt hok.1.wf hv c hc
-    ((try simp only [Handle] at *); omega)
+    ((try simp only [Handle] at *); lia)
   simp only [cutCells2, StoreCells2, HotCellsLam2, HotCellsPi2, HotCellsApp2, HotCells]
   xrun hk
   xcut (Cut2.pprobe img g h 3 0 v)

@@ -155,7 +155,7 @@ theorem edge_self (amount : Nat) : ∀ (h : Handle) (st : Store) (r : Handle) (s
       have hfit := hw'.fits _ _ he
       rw [hen] at hfit
       simp only [Node.fits, decide_eq_true_eq] at hfit
-      have h0 : amount = 0 := by simp only [satLbr] at hci; omega
+      have h0 : amount = 0 := by simp only [satLbr] at hci; lia
       subst h0
       exact hfin hrun
     · cases hrun; exact ⟨rfl, rfl⟩

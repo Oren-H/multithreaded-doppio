@@ -53,7 +53,7 @@ theorem po_acc_mono {S rt rt' rl : BitVec 64} (h : IbRoomAcc S rt rl) (h1 : rt.t
     (h2 : rt'.toNat ≤ rl.toNat) : IbRoomAcc S rt' rl := by
   refine ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.within ?_⟩
   have := rt.isLt; have := rt'.isLt
-  rw [BitVec.toNat_sub]; omega
+  rw [BitVec.toNat_sub]; lia
 
 omit [XHost] in
 /-- The room after `n` more bytes (`n ≤ lim - top`, a multiple of 8): its invariant, and the new top without a wrap. -/
@@ -61,11 +61,11 @@ theorem room_up {b t l : BitVec 64} {n : Nat} (h : IbRoomOK b t l) (hn : n ≤ l
     IbRoomOK b (t + BitVec.ofNat 64 n) l ∧ (t + BitVec.ofNat 64 n).toNat = t.toNat + n := by
   have hl := l.isLt; have h2 := h.le2
   have e : (t + BitVec.ofNat 64 n).toNat = t.toNat + n := by
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (show n < 2 ^ 64 by omega)]; omega
-  exact ⟨⟨by rw [e]; have := h.le1; omega, by rw [e]; omega, by rw [e]; have := h.al_top; omega, h.al_lim⟩, e⟩
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (show n < 2 ^ 64 by lia)]; lia
+  exact ⟨⟨by rw [e]; have := h.le1; lia, by rw [e]; lia, by rw [e]; have := h.al_top; lia, h.al_lim⟩, e⟩
 
 omit [XHost] in
-theorem round8_le {x D : Nat} (h : x ≤ D) (h8 : D % 8 = 0) : round8 x ≤ D := by unfold round8; omega
+theorem round8_le {x D : Nat} (h : x ≤ D) (h8 : D % 8 = 0) : round8 x ≤ D := by unfold round8; lia
 
 omit [XHost] in
 theorem po_cells_nil (L : BitVec 64) : IbList L (cells32 []) = emp := rfl

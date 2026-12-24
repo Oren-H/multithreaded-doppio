@@ -26,7 +26,7 @@ theorem field_tc {B Q T P : List (BitVec 8)} {c a : Nat} {hdr : Lines} (hT : T =
   refine ⟨_, hcur_field hT h hm hP hNP, ?_⟩
   rw [hdrTc_append, htc]
   simp only [hdrTc]
-  exact tc_none h.2.2.2.1 h2 (by have := h.2.2.1; omega) hne
+  exact tc_none h.2.2.2.1 h2 (by have := h.2.2.1; lia) hne
 
 omit [XHost] in
 /-- A field literal after the toolchain line. -/
@@ -50,7 +50,7 @@ theorem field_tcl {B Q T P : List (BitVec 8)} {a c n : Nat} {hdr : Lines} {str :
   simp only [hdrTc]
   subst hT
   obtain ⟨h44, -⟩ := take_split (B := B) (c := c + n) (m := 2) (n := P.length) (X := [44#8, 0x0A#8]) (Y := P)
-    (by rw [show 2 + P.length = (44#8 :: 0x0A#8 :: P).length by simp; omega]; exact hm) rfl rfl
+    (by rw [show 2 + P.length = (44#8 :: 0x0A#8 :: P).length by simp; lia]; exact hm) rfl rfl
   subst hQ
   exact tc_line h.2.2.2.1 hc hno h44 hrd
 
@@ -68,9 +68,9 @@ theorem frame_room {r0 : BitVec 64} {G : Nat} (hG : G + 40 < 2 ^ 64)
   have e1 : r0 - 40#64 - BitVec.ofNat 64 G = r0 - BitVec.ofNat 64 (G + 40) := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
-  exact ⟨by rw [e1]; exact hr.within (by simp only [BitVec.sub_self, BitVec.toNat_zero]; omega),
-    by rw [e1]; exact hw.within (by simp only [BitVec.sub_self, BitVec.toNat_zero]; omega)⟩
+    lia
+  exact ⟨by rw [e1]; exact hr.within (by simp only [BitVec.sub_self, BitVec.toNat_zero]; lia),
+    by rw [e1]; exact hw.within (by simp only [BitVec.sub_self, BitVec.toNat_zero]; lia)⟩
 
 /-! ## The entry: the prologue and the header up to `"orderResidual":[` -/
 

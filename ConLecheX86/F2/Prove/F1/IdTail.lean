@@ -171,10 +171,10 @@ theorem end_name (hgap : gapC.Meets 0 (Kraken.Labels.label! "pa_gap")) (Q : (Mac
   simp only [BitVec.sub_zero, Nat.zero_add] at hr
   obtain ⟨w1, w2, w3, -⟩ := hia
   obtain ⟨n1, n3⟩ := hna
-  have hwg : WrOK (s.regs.r14.toBitVec + 3696#64) 4 := hS.within (by rw [show s.regs.r14.toBitVec + 3696#64 - s.regs.r14.toBitVec = 3696#64 by bv_omega]; decide)
+  have hwg : WrOK (s.regs.r14.toBitVec + 3696#64) 4 := hS.within (by rw [show s.regs.r14.toBitVec + 3696#64 - s.regs.r14.toBitVec = 3696#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]; decide)
   have hi := Nat.lt_of_lt_of_le hic hle
   have hi32 : i < 2 ^ 32 := Nat.lt_of_lt_of_le hic hcap
-  have ix : (s.regs.rcx.toBitVec * 4#64).toNat / 4 = i := by rw [BitVec.toNat_mul, hcx, BitVec.toNat_ofNat]; omega
+  have ix : (s.regs.rcx.toBitVec * 4#64).toNat / 4 = i := by rw [BitVec.toNat_mul, hcx, BitVec.toNat_ofNat]; lia
   simp only [Kind.map, Kind.cnt] at hi hle hn hup hgp
   have hi' := hi
   have hic' := hic
@@ -224,7 +224,7 @@ theorem half_runs (hgap : gapC.Meets 0 (Kraken.Labels.label! "pa_gap")) (l : Str
     wpS (halfLevel l) Q (fun a s' => Runs a s' T) s (Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ IdCells s.regs.r14.toBitVec ids ∗ ((s.regs.r14.toBitVec + 3696#64) ↦₃₂ g) ∗ F)) := by
   have hr := hstk.1
   simp only [BitVec.sub_zero, Nat.zero_add] at hr
-  have hwg : WrOK (s.regs.r14.toBitVec + 3696#64) 4 := hS.within (by rw [show s.regs.r14.toBitVec + 3696#64 - s.regs.r14.toBitVec = 3696#64 by bv_omega]; decide)
+  have hwg : WrOK (s.regs.r14.toBitVec + 3696#64) 4 := hS.within (by rw [show s.regs.r14.toBitVec + 3696#64 - s.regs.r14.toBitVec = 3696#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]; decide)
   simp only [halfLevel, IdCells, MaskCells]
   xstep 3
   ·
@@ -272,10 +272,10 @@ theorem halfExpr_runs (hgap : gapC.Meets 0 (Kraken.Labels.label! "pa_gap")) (l :
   subst hdx
   have hr := hstk.1
   simp only [BitVec.sub_zero, Nat.zero_add] at hr
-  have hwg : WrOK (s.regs.r14.toBitVec + 3696#64) 4 := hS.within (by rw [show s.regs.r14.toBitVec + 3696#64 - s.regs.r14.toBitVec = 3696#64 by bv_omega]; decide)
+  have hwg : WrOK (s.regs.r14.toBitVec + 3696#64) 4 := hS.within (by rw [show s.regs.r14.toBitVec + 3696#64 - s.regs.r14.toBitVec = 3696#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]; decide)
   have hi := Nat.lt_of_lt_of_le hic hle
   have hi32 : i < 2 ^ 32 := Nat.lt_of_lt_of_le hic hcap
-  have ix : (s.regs.rcx.toBitVec * 4#64).toNat / 4 = i := by rw [BitVec.toNat_mul, hcx, BitVec.toNat_ofNat]; omega
+  have ix : (s.regs.rcx.toBitVec * 4#64).toNat / 4 = i := by rw [BitVec.toNat_mul, hcx, BitVec.toNat_ofNat]; lia
   have hi' := hi
   have hic' := hic
   rw [← hcx] at hi' hic'
@@ -320,7 +320,7 @@ theorem end_level (hgap : gapC.Meets 0 (Kraken.Labels.label! "pa_gap")) {l : Str
   obtain ⟨n1, n3⟩ := hna
   have hi := Nat.lt_of_lt_of_le hic hle
   have hi32 : i < 2 ^ 32 := Nat.lt_of_lt_of_le hic hcap
-  have ix : (s.regs.rcx.toBitVec * 4#64).toNat / 4 = i := by rw [BitVec.toNat_mul, hcx, BitVec.toNat_ofNat]; omega
+  have ix : (s.regs.rcx.toBitVec * 4#64).toNat / 4 = i := by rw [BitVec.toNat_mul, hcx, BitVec.toNat_ofNat]; lia
   simp only [Kind.map, Kind.cnt] at hi hle hn hup hgp
   have hi' := hi
   have hic' := hic
@@ -343,7 +343,7 @@ theorem end_level (hgap : gapC.Meets 0 (Kraken.Labels.label! "pa_gap")) {l : Str
     have hge : 2 ^ 17 ≤ i := by
       have h := ‹s.regs.rcx.toBitVec.ult 131072#64 = false›
       simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat] at h
-      omega
+      lia
     refine exit_goto hk2 (label_head hk2 rfl) (wpS_conseq (M' := Satisfies _) (fun m hm => ?_)
       (go _ _ (by rfl) (by rfl) (by exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩) (by rfl) (by exact ⟨rfl, rfl, rfl, rfl⟩)))
     refine Satisfies.mono ?_ hm
@@ -390,7 +390,7 @@ theorem end_expr (hgap : gapC.Meets 0 (Kraken.Labels.label! "pa_gap")) {l : Stri
     have hge : ids.xl ≤ i := by
       have h := ‹s.regs.rcx.toBitVec.ult (BitVec.ofNat 64 ids.xl) = false›
       simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat] at h
-      omega
+      lia
     refine exit_goto hk2 (label_head hk2 rfl) (wpS_conseq (M' := Satisfies _) (fun m hm => ?_)
       (go _ _ (by rfl) (by rfl) (by rfl) (by rfl) (by exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩) (by rfl) (by exact ⟨rfl, rfl, rfl, rfl⟩)))
     refine Satisfies.mono ?_ hm
@@ -401,7 +401,7 @@ theorem end_expr (hgap : gapC.Meets 0 (Kraken.Labels.label! "pa_gap")) {l : Stri
     have hlt : s.regs.rcx.toBitVec.toNat < ids.xl := by
       have h := ‹s.regs.rcx.toBitVec.ult (BitVec.ofNat 64 ids.xl) = true›
       simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at h
-      omega
+      lia
     have hlt' : s.regs.rcx.toBitVec.toNat < ids.exm.length := by rw [hpk]; exact hlt
     have hwm : WrOK (ids.ex.base + s.regs.rcx.toBitVec * 4#64 - 536868800#64) 4 := wr_under n2 (Nat.le_trans hlim (by decide)) hlt
     refine ConLecheX86.Prove.F1.Given.wpS_wr (under_wr (b := ids.ex.base) (K := 536868800#64) (v := k) (by xent) hlt') (fun gw => ?_)
@@ -439,7 +439,7 @@ theorem end_leaf (hgap : gapC.Meets 0 (Kraken.Labels.label! "pa_gap")) {l : Stri
     have hge : ids.xl ≤ i := by
       have h := ‹s.regs.rcx.toBitVec.ult (BitVec.ofNat 64 ids.xl) = false›
       simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat] at h
-      omega
+      lia
     refine exit_goto hk2 (label_head hk2 rfl) (wpS_conseq (M' := Satisfies _) (fun m hm => ?_)
       (go _ _ (by rfl) (by rfl) (by rfl) (by rfl) (by exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩) (by rfl) (by exact ⟨rfl, rfl, rfl, rfl⟩)))
     refine Satisfies.mono ?_ hm
@@ -450,7 +450,7 @@ theorem end_leaf (hgap : gapC.Meets 0 (Kraken.Labels.label! "pa_gap")) {l : Stri
     have hlt : s.regs.rcx.toBitVec.toNat < ids.xl := by
       have h := ‹s.regs.rcx.toBitVec.ult (BitVec.ofNat 64 ids.xl) = true›
       simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at h
-      omega
+      lia
     have hlt' : s.regs.rcx.toBitVec.toNat < ids.exm.length := by rw [hpk]; exact hlt
     have hwm : WrOK (ids.ex.base + s.regs.rcx.toBitVec * 4#64 - 536868800#64) 4 := wr_under n2 (Nat.le_trans hlim (by decide)) hlt
     refine ConLecheX86.Prove.F1.Given.wpS_wr (under_wr (b := ids.ex.base) (K := 536868800#64) (v := 0#32) (by xent) hlt') (fun gw => ?_)

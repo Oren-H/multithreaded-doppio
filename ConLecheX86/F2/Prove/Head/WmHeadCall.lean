@@ -45,7 +45,7 @@ theorem wpS_callH {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Machine
     xent
   · have := hF.low
     show y.lo.toNat + sig.need + 8 ≤ _
-    omega
+    lia
   · intro s' v σ' x' φ' h1 h2 h3 h4 h5 h6 h7
     refine wp_ent ?_ (hret s' v σ' x' φ' h1 h2 (hC.move h3 h4 (.of_ext h5) h6 h7 ⟨hC.l16, hC.l32, hC.l48⟩ ⟨rfl, rfl, rfl, rfl, rfl⟩) h5)
     have hX' : Loc b y.a.d (g.step σ' x' φ') = sig.xcells a ∗ X := hX
@@ -80,16 +80,16 @@ theorem wpS_mkn {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineDa
   have htop := hF.top
   have hbase : b + 48#64 + BitVec.ofNat 64 (4 * (8 - as.length + p)) = argAt b (as.length - p) := by
     unfold argAt
-    rw [show 80 - 4 * (as.length - p) = 48 + 4 * (8 - as.length + p) by omega, BitVec.ofNat_add, ← BitVec.add_assoc]
+    rw [show 80 - 4 * (as.length - p) = 48 + 4 * (8 - as.length + p) by lia, BitVec.ofNat_add, ← BitVec.add_assoc]
   have hbN : (argAt b (as.length - p)).toNat = b.toNat + (80 - 4 * (as.length - p)) := by
-    unfold argAt; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    unfold argAt; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hlen : (((as.drop p).take c).map (BitVec.ofNat 32)).length = c := by
-    rw [List.length_map, List.length_take, List.length_drop]; omega
+    rw [List.length_map, List.length_take, List.length_drop]; lia
   have hlive : ∀ a ∈ (as.drop p).take c, LiveE g.σ.store a := fun a ha => hA.live a (List.mem_of_mem_drop (List.mem_of_mem_take ha))
   have h32 : ∀ a ∈ (as.drop p).take c, a < 2 ^ 32 := fun a ha => (hlive a ha).lt32 hC.rep.1.wf
   have hargs : (((as.drop p).take c).map (BitVec.ofNat 32)).map BitVec.toNat = (as.drop p).take c := ConLecheX86.F2.Prove.F7.Infer.Body.App.map_toNat_ofNat32 h32
-  have hs1 := split32 (b + 48#64) g.L48 (8 - as.length + p) (by omega)
-  have hs2 := split32 (b + 48#64 + BitVec.ofNat 64 (4 * (8 - as.length + p))) (g.L48.drop (8 - as.length + p)) c (by rw [List.length_drop]; omega)
+  have hs1 := split32 (b + 48#64) g.L48 (8 - as.length + p) (by lia)
+  have hs2 := split32 (b + 48#64 + BitVec.ofNat 64 (4 * (8 - as.length + p))) (g.L48.drop (8 - as.length + p)) c (by rw [List.length_drop]; lia)
   rw [piece_units hA.aw, hbase] at hs2
   rw [hbase, hs2] at hs1
   refine wpS_callH hC htgt hmk (⟨e, argAt b (as.length - p), ((as.drop p).take c).map (BitVec.ofNat 32), 0, c⟩ : MA)
@@ -108,14 +108,14 @@ theorem wpS_mkn {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineDa
     ac_rfl
   · refine ⟨hdi, hsi, hdx, hcx, Nat.zero_le _, Nat.le_of_eq hlen.symm, ?_, hle, fun v hv => ?_⟩
     · show (argAt b (as.length - p)).toNat + 4 * _ < 2 ^ 64
-      rw [hbN, hlen]; omega
+      rw [hbN, hlen]; lia
     · obtain ⟨a, ha, rfl⟩ := List.mem_map.1 hv
       rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (h32 a ha)]; exact hlive a ha
   · show RdOK (argAt b (as.length - p)) (4 * _)
     rw [hlen]
     refine RdOK.within_wr hF.fr ?_
     unfold argAt
-    rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]; omega
+    rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]; lia
   · intro s' v σ' x' φ' h1 h2 h3 h4
     have h1' : Red.mkAppRangeF2 e ((((as.drop p).take c).map (BitVec.ofNat 32)).map BitVec.toNat).toArray 0 c g.σ = .ok (v, σ') := h1
     rw [hargs] at h1'

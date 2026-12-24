@@ -19,7 +19,7 @@ theorem area_split120 {lo r : BitVec 64} (h : lo.toNat + 120 ≤ r.toNat) :
   rw [memRegion_split_below (n := 120) h]
   congr 2
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The locals' 64 bytes and the pad (`[b + 16, b + 88)`) as the frame's locals, any values, and the pad. -/
 theorem locs_eq (b : BitVec 64) :
@@ -43,7 +43,7 @@ theorem locs_eq (b : BitVec 64) :
 
 /-- The measure at the loop head after the entry. -/
 theorem meas_entry {φ : Nat} (h : φ ≤ fuelTop) : (φ - 1) * 2 ^ 66 + 0 < 2 ^ 200 := by
-  have h1 : (φ - 1) * 2 ^ 66 ≤ fuelTop * 2 ^ 66 := Nat.mul_le_mul_right _ (by omega)
+  have h1 : (φ - 1) * 2 ^ 66 ≤ fuelTop * 2 ^ 66 := Nat.mul_le_mul_right _ (by lia)
   have h3 : fuelTop * 2 ^ 66 = 2 ^ 128 := by unfold fuelTop; rfl
   have h2 : fuelTop * 2 ^ 66 < 2 ^ 200 := by rw [h3]; exact Nat.pow_lt_pow_right (by decide) (by decide)
   rw [Nat.add_zero]

@@ -13,7 +13,7 @@ private theorem nat_rows_l : ∀ k ∈ [1, 2, 3], ∀ f ∈ natFields k, ∃ j �
 
 private theorem nat_rows {k : Nat} (h1 : 1 ≤ k) (h3 : k ≤ 3) {f : Nat} (hf : f ∈ natFields k) :
     ∃ j, j < (tabOf k).m ∧ (rowOf k j).vk = 3 ∧ (rowOf k j).off = f ∧ (tabOf k).req.testBit j = true ∧ 1 ≤ f := by
-  have hk : k ∈ [1, 2, 3] := by simp; omega
+  have hk : k ∈ [1, 2, 3] := by simp; lia
   obtain ⟨j, hj, h⟩ := nat_rows_l k hk f hf
   exact ⟨j, List.mem_range.mp hj, h⟩
 
@@ -94,29 +94,29 @@ theorem fst_close {x : OArgs} {sn : Nat} {cc : Cells} (hk1 : 1 ≤ x.k) (hk5 : x
       wn_set (by omega), show x.ob + 9 = x.ob + 8 + 1 by omega, show x.ob + 4 = x.ob + 3 + 1 by omega,
       show x.ob + 7 = x.ob + 6 + 1 by omega]
     rw [hbw] at hob
-    exact indApart_of (listFresh_set (by omega) t1) (listFresh_set (by omega) c1) (listFresh_set (by omega) s1)
-      (by omega) (by omega) (by omega) lTC lTR lCR
+    exact indApart_of (listFresh_set (by lia) t1) (listFresh_set (by lia) c1) (listFresh_set (by lia) s1)
+      (by lia) (by lia) (by lia) lTC lTR lCR
   ·
     rw [fresh_blk h5]
-    have h3 : x.k ≤ 3 := by omega
+    have h3 : x.k ≤ 3 := by lia
     refine ⟨fun f hf => ?_, fun f hf f' hf' hne => ?_, fun hk3 => ?_⟩
     · obtain ⟨j, hj, hv, ho, hb, hf1⟩ := nat_rows hk1 h3 hf
       have w := h.nl j hj hv (sn_bit hreq hb)
       rw [ho] at w
-      rw [wOff_set (by omega), wn_set (by omega)]
+      rw [wOff_set (by lia), wn_set (by lia)]
       exact w
     · obtain ⟨j, hj, hv, ho, hb, hf1⟩ := nat_rows hk1 h3 hf
       obtain ⟨j', hj', hv', ho', hb', hf1'⟩ := nat_rows hk1 h3 hf'
       have hjj : j ≠ j' := by intro e; subst e; exact hne (ho.symm.trans ho')
       have w := h.nl2 j j' hj hj' hv hv' hjj (sn_bit hreq hb) (sn_bit hreq hb')
       rw [ho, ho'] at w
-      rw [wOff_set (by omega), wn_set (by omega), wOff_set (by omega), wn_set (by omega)]
+      rw [wOff_set (by lia), wn_set (by lia), wOff_set (by lia), wn_set (by lia)]
       exact w
     · have hv : (rowOf x.k 9).vk = 4 := by rw [hk3]; rfl
       have ho : (rowOf x.k 9).off = 12 := by rw [hk3]; rfl
       have w := h.rl hk3 9 (by rw [hk3]; decide) hv (sn_bit hreq (by rw [hk3]; decide))
       rw [ho] at w
-      rw [wOff_set (by omega), wn_set (by omega), show x.ob + 13 = x.ob + 12 + 1 by omega]
+      rw [wOff_set (by lia), wn_set (by lia), show x.ob + 13 = x.ob + 12 + 1 by lia]
       exact w
 
 end ConLecheX86.Prove.F1.PiObj

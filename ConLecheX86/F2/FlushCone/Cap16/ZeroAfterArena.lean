@@ -72,7 +72,7 @@ theorem zavArena : ZavArena M F11 Front Lw L W DF (RV := RV) (promote := promote
   have hsbc : w.g.o.2.scrBase.toNat ≤ w.s.core.store.cap := hT'.sb_cap
   have hlen : (w.img2.us ++ w.img'.us.drop w.g.o.2.promoLimit.toNat).length = w.g.o.2.arenaEnd.toNat := by
     rw [List.length_append, List.length_drop, hl2, hl']
-    omega
+    lia
   have htop2 : w.st2.top ≤ w.img2.us.length := by rw [harena.len]; exact hw2.top_le
   have hag : ∀ j, j < w.st2.top →
       (w.img2.us ++ w.img'.us.drop w.g.o.2.promoLimit.toNat).getD j 0 = w.img2.us.getD j 0 :=
@@ -80,9 +80,9 @@ theorem zavArena : ZavArena M F11 Front Lw L W DF (RV := RV) (promote := promote
   have h2 := hw2.top_two
   refine ⟨ConLecheX86.Model.Store.retop_WF2 hwf2 htopZ hZA hA32, ⟨hlen, ?_, ?_, ?_, ?_⟩, rfl, rfl, ?_⟩
   ·
-    exact (hag 0 (by omega)).trans harena.unit0
+    exact (hag 0 (by lia)).trans harena.unit0
   ·
-    exact (hag 1 (by omega)).trans harena.unit1
+    exact (hag 1 (by lia)).trans harena.unit1
   ·
     intro h ent hent
     change (w.st2.restrict (fun h => decide (h < w.st2.top)) w.g.o.2.scrBase.toNat
@@ -94,13 +94,13 @@ theorem zavArena : ZavArena M F11 Front Lw L W DF (RV := RV) (promote := promote
       have hsp := (hw2.span h ent hent).2
       have hu := Node.units_pos ent.node
       refine ⟨?_, fieldsOK2_of_eq
-        (fun m hm => hag m (by delta ConLecheX86.Model.Handle at *; omega)) hf⟩
+        (fun m hm => hag m (by delta ConLecheX86.Model.Handle at *; lia)) hf⟩
       show HdrOK (hdrAt (w.img2.us ++ w.img'.us.drop w.g.o.2.promoLimit.toNat) h) ent.node ent.hdr
         ((w.st2.restrict (fun h => decide (h < w.st2.top)) w.g.o.2.scrBase.toNat
           w.g.o.2.arenaEnd.toNat).resBit h)
       rw [ConLecheX86.Link.restrict_resBit, hK, Bool.true_and]
       unfold hdrAt
-      rw [hag h (by delta ConLecheX86.Model.Handle at *; omega)]
+      rw [hag h (by delta ConLecheX86.Model.Handle at *; lia)]
       exact hh
     · exact absurd hent (by simp)
   ·

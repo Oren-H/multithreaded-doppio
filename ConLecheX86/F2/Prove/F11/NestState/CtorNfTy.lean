@@ -95,7 +95,7 @@ omit [XHost] in
 theorem lo_join (f : BitVec 64) (n : Nat) (hn : n < 2 ^ 32) :
     (BitVec.setWidth 32 (BitVec.setWidth 32 f ++ BitVec.ofNat 32 n)).toNat = n := by
   rw [BitVec.toNat_setWidth, Env.Halves.append_toNat, BitVec.toNat_ofNat, BitVec.toNat_setWidth]
-  omega
+  lia
 
 omit [XHost] in
 /-- The high half of the joined NFS word 1 (`NFS_LVLS`). -/
@@ -103,21 +103,21 @@ theorem hi_join (f : BitVec 64) (n u : Nat) (hu : u < 2 ^ 32) (hf : f.toNat = u)
     (BitVec.setWidth 32 ((BitVec.setWidth 32 f ++ BitVec.ofNat 32 n) >>> 32)).toNat = u := by
   rw [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Env.Halves.append_toNat, BitVec.toNat_ofNat,
     BitVec.toNat_setWidth, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 omit [XHost] in
 /-- A u32 zero-extended and read back as u32 (`movl %eax, %eax`, then `NFS_TY`). -/
 theorem lo_zext (r : BitVec 64) (v : Nat) (hv : v < 2 ^ 32) (h : r.toNat = v) :
     (BitVec.setWidth 32 (BitVec.setWidth 64 (BitVec.setWidth 32 r))).toNat = v := by
   simp only [BitVec.toNat_setWidth]
-  omega
+  lia
 
 /-- The hole map's record owned at `M` (`ib_replace_fvars`' argument) is 40 bytes, and read-only views. -/
 theorem fvOwn_hole_region (M : BitVec 64) (ctx : NestCtx) (prog : List NestHole) (n : Nat) :
     Rfv.FvOwn M (.holeImg ctx prog n) ⊢ memRegion M 40 ∗ anyHeap := by
   simp only [Rfv.FvOwn]
   refine sepExists_elim fun mw => pure_elim fun ⟨hl, _, _, _⟩ => ?_
-  have h := words64_region M mw (by omega)
+  have h := words64_region M mw (by lia)
   rw [hl] at h
   exact sepConj_mono h (entails_anyHeap _)
 
@@ -134,22 +134,22 @@ theorem frame88 {lo b : BitVec 64} (h1 : lo.toNat ≤ b.toNat) (h2 : b.toNat + 8
         (memRegion (b + 64#64) 8 ∗ (memRegion (b + 72#64) 8 ∗ (memRegion (b + 80#64) 8 ∗
           memRegion lo (b.toNat - lo.toNat))))))) := by
   have hb : (b + 88#64).toNat = b.toNat + 88 := by
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have e0 : b = lo + BitVec.ofNat 64 (b.toNat - lo.toNat) := by
-    apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; have := lo.isLt; omega
-  rw [hb, show b.toNat + 88 - lo.toNat = (b.toNat - lo.toNat) + 88 by omega,
-    mr_split (c := b) _ 88 e0 (by omega), sepConj_comm]
-  rw [show memRegion b 88 = memRegion b 40 ∗ memRegion (b + 40#64) 48 from mr_split 40 48 rfl (by omega),
+    apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; have := lo.isLt; lia
+  rw [hb, show b.toNat + 88 - lo.toNat = (b.toNat - lo.toNat) + 88 by lia,
+    mr_split (c := b) _ 88 e0 (by lia), sepConj_comm]
+  rw [show memRegion b 88 = memRegion b 40 ∗ memRegion (b + 40#64) 48 from mr_split 40 48 rfl (by lia),
     show memRegion (b + 40#64) 48 = memRegion (b + 40#64) 8 ∗ memRegion (b + 48#64) 40 from
-      mr_split 8 40 (by bv_omega) (by omega),
+      mr_split 8 40 (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by lia),
     show memRegion (b + 48#64) 40 = memRegion (b + 48#64) 8 ∗ memRegion (b + 56#64) 32 from
-      mr_split 8 32 (by bv_omega) (by omega),
+      mr_split 8 32 (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by lia),
     show memRegion (b + 56#64) 32 = memRegion (b + 56#64) 8 ∗ memRegion (b + 64#64) 24 from
-      mr_split 8 24 (by bv_omega) (by omega),
+      mr_split 8 24 (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by lia),
     show memRegion (b + 64#64) 24 = memRegion (b + 64#64) 8 ∗ memRegion (b + 72#64) 16 from
-      mr_split 8 16 (by bv_omega) (by omega),
+      mr_split 8 16 (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by lia),
     show memRegion (b + 72#64) 16 = memRegion (b + 72#64) 8 ∗ memRegion (b + 80#64) 8 from
-      mr_split 8 8 (by bv_omega) (by omega)]
+      mr_split 8 8 (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by lia)]
   simp only [sepConj_assoc]
 
 /-- The FRAME closed again from its opened cells. -/
@@ -217,7 +217,7 @@ theorem cell_room_dup (h nh w1 w3 w4 : BitVec 64) (ws : List (BitVec 32)) (n : N
   have hl := h.isLt
   refine entails_trans (sepConj_mono_left (Lend.dup hro))
     (entails_trans (Entails.of_eq (sepConj_assoc _ _ _)) (sepConj_mono_right ?_))
-  have hw : 4 * ws.length ≤ 2 ^ 64 := by omega
+  have hw : 4 * ws.length ≤ 2 ^ 64 := by lia
   have hcells := sepConj_mono (roomBytes_of_word64RO h nh) (sepConj_mono (roomBytes_of_word64RO (h + 8#64) w1)
     (sepConj_mono (roomBytes_of_word64RO (h + 16#64) (h + 40#64)) (sepConj_mono (roomBytes_of_word64RO (h + 24#64) w3)
       (sepConj_mono (roomBytes_of_word64RO (h + 32#64) w4)
@@ -225,16 +225,16 @@ theorem cell_room_dup (h nh w1 w3 w4 : BitVec 64) (ws : List (BitVec 32)) (n : N
   refine entails_trans (sepConj_mono hcells (memRegion_entails_roomBytes _ _)) ?_
   rw [hn]
   have J := F2.Prove.F11.NestN.NctxRet.roomBytes_join
-  have j5 := J (h + 32#64) (h + 40#64) 8 (4 * n) (by bv_omega) (by omega)
-  have j4 := J (h + 24#64) (h + 32#64) 8 (8 + 4 * n) (by bv_omega) (by omega)
-  have j3 := J (h + 16#64) (h + 24#64) 8 (8 + (8 + 4 * n)) (by bv_omega) (by omega)
-  have j2 := J (h + 8#64) (h + 16#64) 8 (8 + (8 + (8 + 4 * n))) (by bv_omega) (by omega)
-  have j1 := J h (h + 8#64) 8 (8 + (8 + (8 + (8 + 4 * n)))) (by bv_omega) (by omega)
-  have e40 : 8 + (8 + (8 + (8 + (8 + 4 * n)))) = 40 + 4 * n := by omega
+  have j5 := J (h + 32#64) (h + 40#64) 8 (4 * n) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by lia)
+  have j4 := J (h + 24#64) (h + 32#64) 8 (8 + 4 * n) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by lia)
+  have j3 := J (h + 16#64) (h + 24#64) 8 (8 + (8 + 4 * n)) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by lia)
+  have j2 := J (h + 8#64) (h + 16#64) 8 (8 + (8 + (8 + 4 * n))) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by lia)
+  have j1 := J h (h + 8#64) 8 (8 + (8 + (8 + (8 + 4 * n)))) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by lia)
+  have e40 : 8 + (8 + (8 + (8 + (8 + 4 * n)))) = 40 + 4 * n := by lia
   rw [e40] at j1
   have j0 := J h (h + BitVec.ofNat 64 (40 + 4 * n)) (40 + 4 * n) (round8 (40 + 4 * n) - (40 + 4 * n)) rfl
-    (by omega)
-  rw [show 40 + 4 * n + (round8 (40 + 4 * n) - (40 + 4 * n)) = round8 (40 + 4 * n) by omega] at j0
+    (by lia)
+  rw [show 40 + 4 * n + (round8 (40 + 4 * n) - (40 + 4 * n)) = round8 (40 + 4 * n) by lia] at j0
   refine entails_trans (sepConj_mono_left ?_) j0
   exact entails_trans (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right j5)))) <|
     entails_trans (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right j4))) <|

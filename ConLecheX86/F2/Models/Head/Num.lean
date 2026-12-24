@@ -25,10 +25,10 @@ def numH (fe : EnvV) (c : Handle) : Nat :=
 
 theorem op_lt (op : NatBinOp) : op.ctorIdx < 14 := by cases op <;> decide
 
-theorem numCls_le8 (b : Nat) : numCls b ≤ 8 ↔ b ≤ 8 := by unfold numCls; split <;> (try split) <;> omega
-theorem numCls_ge8 (b : Nat) : 8 ≤ numCls b ↔ 8 ≤ b := by unfold numCls; split <;> (try split) <;> omega
-theorem numCls_gt24 (b : Nat) : 24 < numCls b ↔ 24 < b := by unfold numCls; split <;> (try split) <;> omega
-theorem numCls_mid {b : Nat} (h : 8 ≤ b) (h' : b ≤ 24) : numCls b = b := by unfold numCls; split <;> (try split) <;> omega
+theorem numCls_le8 (b : Nat) : numCls b ≤ 8 ↔ b ≤ 8 := by unfold numCls; split <;> (try split) <;> lia
+theorem numCls_ge8 (b : Nat) : 8 ≤ numCls b ↔ 8 ≤ b := by unfold numCls; split <;> (try split) <;> lia
+theorem numCls_gt24 (b : Nat) : 24 < numCls b ↔ 24 < b := by unfold numCls; split <;> (try split) <;> lia
+theorem numCls_mid {b : Nat} (h : 8 ≤ b) (h' : b ≤ 24) : numCls b = b := by unfold numCls; split <;> (try split) <;> lia
 
 /-- The numbers 9 to 22 are the operations on two numbers. -/
 theorem numH_op {fe : EnvV} {c : Handle} (h : 8 < numH fe c) (h' : numH fe c ≤ 22) : (natBinOpOfH? fe c).isSome = true := by
@@ -39,20 +39,20 @@ theorem numH_op {fe : EnvV} {c : Handle} (h : 8 < numH fe c) (h' : numH fe c ≤
     rw [he] at h'
     dsimp only at h'
     split at h
-    · rename_i h1; rw [ite_eq_left h1] at h'; omega
+    · rename_i h1; rw [ite_eq_left h1] at h'; lia
     · rename_i h1
       rw [ite_eq_right h1] at h'
       split at h
-      · rename_i h2; rw [ite_eq_left h2] at h'; omega
+      · rename_i h2; rw [ite_eq_left h2] at h'; lia
       · rename_i h2
         rw [ite_eq_right h2] at h'
         split at h
-        · omega
+        · lia
         · rename_i h3
           rw [ite_eq_right h3] at h'
           split at h
-          · rename_i h4; rw [ite_eq_left h4] at h'; omega
-          · omega
+          · rename_i h4; rw [ite_eq_left h4] at h'; lia
+          · lia
 
 theorem numH_none {fe : EnvV} {c : Handle} (h : numH fe c ≤ 8 ∨ 24 < numH fe c) :
     natBinOpOfH? fe c = none ∧ nameIs fe.wk c .byteArraySizeName = false ∧ nameIs fe.wk c .byteArrayGetAsNatName = false := by
@@ -60,19 +60,19 @@ theorem numH_none {fe : EnvV} {c : Handle} (h : numH fe c ≤ 8 ∨ 24 < numH fe
   | some op =>
     have h1 : numH fe c = op.ctorIdx + 9 := by unfold numH; rw [he]
     have := op_lt op
-    omega
+    lia
   | none =>
     refine ⟨rfl, ?_⟩
     cases hs : nameIs fe.wk c .byteArraySizeName with
     | true =>
       have h1 : numH fe c = 23 := by unfold numH; rw [he]; dsimp only; rw [hs]; rfl
-      omega
+      lia
     | false =>
       refine ⟨rfl, ?_⟩
       cases hg : nameIs fe.wk c .byteArrayGetAsNatName with
       | false => rfl
       | true =>
         have h1 : numH fe c = 24 := by unfold numH; rw [he]; dsimp only; rw [hs, hg]; rfl
-        omega
+        lia
 
 end ConLecheX86.Link.Head

@@ -85,9 +85,9 @@ theorem nw_keep {st : Store} (hwf : st.WF2) {ews : List (BitVec 64)} {us : List 
     · rw [e, hb] at hv
       cases hv
       have := hbi vn rfl
-      omega
+      lia
     · have h4 : 4 < (Node.n vn).units := by
-        rw [units_of_not_small2 rfl]; have := gen_name_words vn; omega
+        rw [units_of_not_small2 rfl]; have := gen_name_words vn; lia
       exact gen_inside_ne2 hwf hv hb e (i := 4) (j := i) h4 hi)
 
 /-! ## The store's other tables -/
@@ -135,15 +135,14 @@ theorem keptOKW_of_install {L2 : ConLecheX86.Model.Lim2} {fe fe' : EnvV} {img : 
     (hwf : st'.WF2) (hx : σ.store.Ext st') (hxr : st'.Ext σ.store)
     (hn : ∀ h, st'.node? h = σ.store.node? h)
     (hnm : ∀ o ∈ offs, ∃ vn, st'.node? (nameAt ews o) = some (.n vn))
-    (hov : fe'.ovl.length ≤ fe.ovl.length) (h : ConLecheX86.F2.Prove.View.KeptOKW L2 fe img k σ) :
+    (hov : fe'.ovl.length = fe.ovl.length) (h : ConLecheX86.F2.Prove.View.KeptOKW L2 fe img k σ) :
     ConLecheX86.F2.Prove.View.KeptOKW L2 fe'
       { img with us := ConLecheX86.F2.Prove.Env.Block.nwFold ews img.us offs } { k with lr := lr }
       { σ with store := st' } := by
-  refine ⟨?_, ?_, ?_, ⟨h.side.rlg, h.side.qlg, h.side.rshape, h.side.qshape, h.side.rule, h.side.leqv⟩,
+  refine ⟨?_, ?_, ?_, ⟨h.side.rlg, h.side.qlg, h.side.rshape, h.side.qshape, h.side.rule, h.side.leqv, h.side.spare⟩,
     h.leqvVals, h.inst, h.walkLen, h.stamps,
     ⟨h.lrel.ok, h.lrel.lg, h.lrel.gen, h.lrel.gen_lt, h.lrel.gen_pos, h.lrel.sets, h.lrel.big⟩,
-    Nat.le_trans (Nat.add_le_add_left hov _) h.lbound,
-    ⟨Nat.le_trans (Nat.add_le_add_left hov _) h.hbound.1, Nat.le_trans hov h.hbound.2⟩, h.lbvLen, h.lbvFit,
+    by rw [hov]; exact h.lbound, by rw [hov]; exact h.hbound, h.lbvLen, h.lbvFit,
     lbvOK_of_rev hwf hx hxr h.lbvOK, h.geom⟩
   · have hsa : ∀ g, st'.smallAt g = σ.store.smallAt g := fun g => by unfold Store.smallAt; rw [hn]
     refine ConLecheX86.F2.Prove.Kept.KRel.grow h.krel rfl rfl
@@ -156,8 +155,8 @@ theorem keptOKW_of_install {L2 : ConLecheX86.Model.Lim2} {fe fe' : EnvV} {img : 
         unfold Store.smallAt at hs; rw [he] at hs; exact hs
       have hu := units_of_not_small2 hsm
       have h3 := ConLecheX86.Compose.Bridge.InstWords123.words_e_ge3 e
-      exact ⟨nw_keep hwf hnm (us := img.us) he' 4 (by omega) (fun _ h' => by cases h'),
-        nw_keep hwf hnm (us := img.us) he' 5 (by omega) (fun _ h' => by cases h')⟩
+      exact ⟨nw_keep hwf hnm (us := img.us) he' 4 (by lia) (fun _ h' => by cases h'),
+        nw_keep hwf hnm (us := img.us) he' 5 (by lia) (fun _ h' => by cases h')⟩
     · intro g hE' hE _
       exact (hE (by obtain ⟨e, he⟩ := hE'; exact ⟨e, (hn g).symm.trans he⟩)).elim
   · refine ConLecheX86.F2.Compose.LinkF8.T89Rel.grow h.t89 rfl rfl hx ?_ ?_
@@ -166,8 +165,8 @@ theorem keptOKW_of_install {L2 : ConLecheX86.Model.Lim2} {fe fe' : EnvV} {img : 
       have hc' : st'.node? g = some (.e (.const c ls)) := by rw [hn]; exact hc
       have hu : (Node.e (.const c ls)).units = 2 * (Node.e (.const c ls)).words := units_of_not_small2 rfl
       have hw : 3 < (Node.e (.const c ls)).words := by simp [Node.words]
-      exact ⟨nw_keep hwf hnm (us := img.us) hc' 6 (by omega) (fun _ h' => by cases h'),
-        nw_keep hwf hnm (us := img.us) hc' 7 (by omega) (fun _ h' => by cases h')⟩
+      exact ⟨nw_keep hwf hnm (us := img.us) hc' 6 (by lia) (fun _ h' => by cases h'),
+        nw_keep hwf hnm (us := img.us) hc' 7 (by lia) (fun _ h' => by cases h')⟩
     · intro g hC' hC
       exact (hC (by obtain ⟨c, ls, hc⟩ := hC'; exact ⟨c, ls, (hn g).symm.trans hc⟩)).elim
   · refine ConLecheX86.F2.Compose.LinkF8.T11Rel.grow h.t11 rfl rfl hx ?_ ?_
@@ -176,7 +175,7 @@ theorem keptOKW_of_install {L2 : ConLecheX86.Model.Lim2} {fe fe' : EnvV} {img : 
       have hl' : st'.node? g = some (.l l) := by rw [hn]; exact hl
       have hu : (Node.l l).units = 2 * (Node.l l).words := units_of_not_small2 rfl
       have hw : 2 < (Node.l l).words := by simp [Node.words]
-      exact nw_keep hwf hnm (us := img.us) hl' 4 (by omega) (fun _ h' => by cases h')
+      exact nw_keep hwf hnm (us := img.us) hl' 4 (by lia) (fun _ h' => by cases h')
     · intro g hL' hL
       exact (hL (by obtain ⟨l, hl⟩ := hL'; exact ⟨l, (hn g).symm.trans hl⟩)).elim
 
@@ -215,8 +214,8 @@ theorem instKeptOKW {L2 : ConLecheX86.Model.Lim2} : InstKeptOKW L2 := by
   exact keptOKW_of_install lr hSI.wf2 (ConLecheX86.Compose.Bridge.InstWords123.instAll_ext wk cs σ.store E)
     (ConLecheX86.Compose.Bridge.InstWords123.instAll_ext_rev wk cs σ.store E) hn
     (fun o ho => by rw [hn]; exact hnm o ho)
-    (show (EnvV.ofT (envAfter wk σ.store E cs Q) wk).ovl.length ≤ (EnvV.ofT E wk).ovl.length from
-      Nat.le_refl 0) hK
+    (show (EnvV.ofT (envAfter wk σ.store E cs Q) wk).ovl.length = (EnvV.ofT E wk).ovl.length from
+      rfl) hK
 
 open ConLecheX86.F2.Compose.Bridge.InstBridgeWhole in
 /-- **RESIDUE 3**: the literal basis after the installs. -/

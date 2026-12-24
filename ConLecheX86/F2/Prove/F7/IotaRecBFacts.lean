@@ -59,7 +59,7 @@ variable (fe : EnvV) (eager : Bool) (k : KnotH) (d : Nat) (c us : Handle) (cv : 
 /-- The run after the comparand levels `cl`: case 3, then the rest of the certificate, then the reduct or `none`. -/
 noncomputable def afterL (cl : List Handle) : RM (Option Handle) :=
   (do
-    if ← iotaCase3HF2 fe eager k d isK induct cl then okC fe eager k d cv mI rP args cj usj cnP rl margs usL cl
+    if ← asks (iotaCase3HF2 fe eager k d isK induct cl) then okC fe eager k d cv mI rP args cj usj cnP rl margs usL cl
     else pure true : RM Bool) >>= fun ok => if ok then restD fe c us mI rP args cj margs cnP else pure none
 
 noncomputable def subRest (ps : List Handle) (i : Nat) (ds : List Handle) : RM (Option Handle) :=
@@ -254,7 +254,7 @@ theorem sub_end {ps : List Handle} {i : Nat} {ds : List Handle} (hi : ps.length 
 
 /-- **Case 3 answered `false`**: the certificate holds (CD). -/
 theorem afterL_false {cl : List Handle}
-    (h : iotaCase3HF2 fe eager k d isK induct cl σ = .ok (false, σ')) :
+    (h : asks (iotaCase3HF2 fe eager k d isK induct cl) σ = .ok (false, σ')) :
     afterL fe eager k d c us cv mI rP isK args cj usj cnP induct rl margs usL cl σ =
       restD fe c us mI rP args cj margs cnP σ' := by
   unfold afterL
@@ -263,7 +263,7 @@ theorem afterL_false {cl : List Handle}
 
 /-- **Case 3 answered `true`**: the rest of the certificate (CC). -/
 theorem afterL_true {cl : List Handle}
-    (h : iotaCase3HF2 fe eager k d isK induct cl σ = .ok (true, σ')) :
+    (h : asks (iotaCase3HF2 fe eager k d isK induct cl) σ = .ok (true, σ')) :
     afterL fe eager k d c us cv mI rP isK args cj usj cnP induct rl margs usL cl σ =
       restC fe eager k d c us cv mI rP args cj usj cnP rl margs usL cl σ' := by
   unfold afterL
@@ -306,7 +306,7 @@ theorem rd_fld {P F : SepProp} {a r : BitVec 64} {ws : List (BitVec 64)} {o j b 
 theorem rd_fld0 {P F : SepProp} {a r : BitVec 64} {ws : List (BitVec 64)} {o : Nat} {w : Width}
     (h : P ⊢ (a ↦₆₄* ws) ∗ F) (hr : r = a + BitVec.ofNat 64 (8 * o)) (hj : o < ws.length) (hw : w.bytes ≤ 8) :
     MemRd (Satisfies P) r w (BitVec.ofNat w.bits (fld (ws.getD o 0#64) 0 w.bits)) := by
-  have hm := rd_fld (j := 0) (b := 0) (c := 0) (w := w) h hr rfl (by omega) (by omega)
+  have hm := rd_fld (j := 0) (b := 0) (c := 0) (w := w) h hr rfl (by lia) (by lia)
   simp only [BitVec.add_zero, Nat.add_zero, Nat.mul_zero] at hm
   exact hm
 
@@ -315,10 +315,10 @@ theorem rd_u32 {P F : SepProp} {a : BitVec 64} {ws : List (BitVec 64)} {p m : Na
     (h : P ⊢ (a ↦₆₄* ws) ∗ F) (hj : p + m / 2 < ws.length) {ea : BitVec 64}
     (he : ea = a + BitVec.ofNat 64 (8 * p) + BitVec.ofNat 64 (4 * m)) :
     MemRd (Satisfies P) ea .W32 (BitVec.ofNat 32 (u32At ws p m)) := by
-  have hm := rd_fld (o := p) (j := m / 2) (b := 4 * (m % 2)) (c := 4 * m) (w := .W32) h rfl (by omega)
-    (by simp only [Width.bytes]; omega) hj
+  have hm := rd_fld (o := p) (j := m / 2) (b := 4 * (m % 2)) (c := 4 * m) (w := .W32) h rfl (by lia)
+    (by simp only [Width.bytes]; lia) hj
   rw [he]
-  have e : 8 * (4 * (m % 2)) = 32 * (m % 2) := by omega
+  have e : 8 * (4 * (m % 2)) = 32 * (m % 2) := by lia
   rw [e] at hm
   exact hm
 
@@ -327,10 +327,10 @@ theorem rdok_fld [XHost] {a r : BitVec 64} {N o c n : Nat} (hw : WrOK a N) (hr :
     (hb : 8 * o + c + n ≤ N) (hN : N ≤ 2 ^ 64) : RdOK (r + BitVec.ofNat 64 c) n := by
   refine RdOK.within_wr hw ?_
   have e : r + BitVec.ofNat 64 c - a = BitVec.ofNat 64 (8 * o + c) := by
-    rw [hr, BitVec.ofNat_add]; bv_omega
+    rw [hr, BitVec.ofNat_add]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e, BitVec.toNat_ofNat]
   have := Nat.mod_le (8 * o + c) (2 ^ 64)
-  omega
+  lia
 
 theorem rdok_fld0 [XHost] {a r : BitVec 64} {N o n : Nat} (hw : WrOK a N) (hr : r = a + BitVec.ofNat 64 (8 * o))
     (hb : 8 * o + n ≤ N) (hN : N ≤ 2 ^ 64) : RdOK r n := by
@@ -401,7 +401,7 @@ theorem lsnode {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Na
   simp only [Node.fits, decide_eq_true_eq] at hfit
   obtain ⟨hcnt, hcells⟩ := hfo
   have hs2 : h + 2 * (2 + (us.length + 1) / 2) ≤ st.top := hsp.2
-  refine ⟨by omega, by omega, by omega, hfit, hcnt, fun _ => ⟨by omega, ?_⟩, ?_⟩
+  refine ⟨by lia, by lia, by lia, hfit, hcnt, fun _ => ⟨by lia, ?_⟩, ?_⟩
   · intro i hi
     refine (hcells i hi).trans ?_
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]
@@ -413,7 +413,7 @@ theorem lsnode {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Na
 
 theorem fb_toNat {t : MachineData} (h : 248 ≤ t.regs.rsp.toBitVec.toNat) :
     (fb t).toNat + 248 = t.regs.rsp.toBitVec.toNat := by
-  unfold fb; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := t.regs.rsp.toBitVec.isLt; omega
+  unfold fb; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := t.regs.rsp.toBitVec.isLt; lia
 
 theorem slot_set_ne {fr : List (BitVec 64)} {i j : Nat} {v : BitVec 64} (h : i ≠ j) :
     slot (fr.set j v) i = slot fr i := by
@@ -445,17 +445,17 @@ abbrev NL {V : KView} (g : IRG V) : Nat := recFireLevelCountH g.rl g.cvj.lps
 theorem FrE_set {a : IRA} {fr : List (BitVec 64)} {j : Nat} {v : BitVec 64}
     (hj : 8 ≤ j) (hj2 : j ≠ 24) (h : FrE a fr) : FrE a (fr.set j v) := by
   unfold FrE at h ⊢
-  rw [slot_set_ne (show 0 ≠ j by omega), slot_set_ne (show 1 ≠ j by omega), slot_set_ne (show 2 ≠ j by omega),
-    slot_set_ne (show 3 ≠ j by omega), slot_set_ne (show 5 ≠ j by omega), slot_set_ne (show 6 ≠ j by omega),
-    slot_set_ne (show 7 ≠ j by omega), slot_set_ne (show 24 ≠ j by omega)]
+  rw [slot_set_ne (show 0 ≠ j by lia), slot_set_ne (show 1 ≠ j by lia), slot_set_ne (show 2 ≠ j by lia),
+    slot_set_ne (show 3 ≠ j by lia), slot_set_ne (show 5 ≠ j by lia), slot_set_ne (show 6 ≠ j by lia),
+    slot_set_ne (show 7 ≠ j by lia), slot_set_ne (show 24 ≠ j by lia)]
   exact h
 
 theorem FrB_set {V : KView} {a : IRA} {g : IRG V} {fr' : List (BitVec 64)}
     (hs : ∀ i, 8 ≤ i → i < 17 → slot fr' i = slot g.fr i) (h : FrB a g) : FrB a { g with fr := fr' } := by
   unfold FrB at h ⊢
-  rw [hs 8 (by omega) (by omega), hs 9 (by omega) (by omega), hs 10 (by omega) (by omega),
-    hs 11 (by omega) (by omega), hs 12 (by omega) (by omega), hs 13 (by omega) (by omega),
-    hs 14 (by omega) (by omega), hs 15 (by omega) (by omega), hs 16 (by omega) (by omega)]
+  rw [hs 8 (by lia) (by lia), hs 9 (by lia) (by lia), hs 10 (by lia) (by lia),
+    hs 11 (by lia) (by lia), hs 12 (by lia) (by lia), hs 13 (by lia) (by lia),
+    hs 14 (by lia) (by lia), hs 15 (by lia) (by lia), hs 16 (by lia) (by lia)]
   exact h
 
 theorem MB_st [XHost] {V : KView} {a : IRA} {en : EnvImg} {t : MachineData} {g : IRG V} {x' : KImg V}

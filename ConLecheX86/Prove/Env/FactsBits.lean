@@ -10,24 +10,24 @@ namespace ConLecheX86.Prove.Env.FactsOk
 
 theorem idx_sub {a b : BitVec 64} {o : Nat} (h : a.toNat = b.toNat + o) : (a - b).toNat = o := by
   have := a.isLt; have := b.isLt
-  rw [BitVec.toNat_sub]; omega
+  rw [BitVec.toNat_sub]; lia
 
 theorem idx_add_sub {a b : BitVec 64} {o c : Nat} (h : a.toNat = b.toNat + o) (hc : a.toNat + c < 2 ^ 64) :
     (a + BitVec.ofNat 64 c - b).toNat = o + c := by
   have := a.isLt; have := b.isLt
-  rw [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
 
 theorem add_c {a : BitVec 64} {c : Nat} (hc : a.toNat + c < 2 ^ 64) :
     (a + BitVec.ofNat 64 c).toNat = a.toNat + c := by
-  rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
 
 theorem add_mul8 {a v : BitVec 64} (h : a.toNat + 8 * v.toNat < 2 ^ 64) :
     (a + v * 8#64).toNat = a.toNat + 8 * v.toNat := by
-  rw [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
 
 theorem sub_one_toNat {a : BitVec 64} (h : a.toNat ≠ 0) : (a - 1#64).toNat = a.toNat - 1 := by
   have := a.isLt
-  rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 theorem toNat_ne_of_beq {a b : BitVec 64} (h : (a == b) = false) : a.toNat ≠ b.toNat := by
   intro he; have : a = b := BitVec.eq_of_toNat_eq he; simp [this] at h
@@ -46,21 +46,21 @@ theorem lo32_shr0 (w : BitVec 64) : (BitVec.setWidth 32 (w >>> 0)).toNat = fld w
 theorem lo32_64 (w : BitVec 64) : (BitVec.setWidth 64 (BitVec.setWidth 32 w)).toNat = fld w 0 32 := by
   have h := lo32 w
   have h2 := fld_lt w 0 32
-  rw [BitVec.toNat_setWidth, h]; omega
+  rw [BitVec.toNat_setWidth, h]; lia
 
 theorem byte_32 (w : BitVec 64) : (BitVec.setWidth 32 (BitVec.setWidth 8 w)).toNat = fld w 0 8 := by
-  simp only [BitVec.toNat_setWidth, fld, Nat.pow_zero, Nat.div_one]; omega
+  simp only [BitVec.toNat_setWidth, fld, Nat.pow_zero, Nat.div_one]; lia
 
 theorem shr32 (w : BitVec 64) : (w >>> 32).toNat = fld w 32 32 := by
   have := w.isLt
-  simp only [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, fld]; omega
+  simp only [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, fld]; lia
 
 /-- The high half of word `o`, read as the high half (byte 4) of a 4-byte load at byte `8o + 4`. -/
 theorem hi32_at (ws : List (BitVec 64)) {n o : Nat} (hn : n = 8 * o + 4) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD (n / 8) 0#64 >>> (8 * (n % 8))))).toNat =
       fld (ws.getD o 0) 32 32 := by
-  have h1 : n / 8 = o := by omega
-  have h2 : 8 * (n % 8) = 32 := by omega
+  have h1 : n / 8 = o := by lia
+  have h2 : 8 * (n % 8) = 32 := by lia
   rw [h1, h2, lo32_64]
   change fld (ws.getD o 0#64 >>> 32) 0 32 = fld (ws.getD o 0#64) 32 32
   have := (ws.getD o 0#64).isLt
@@ -69,8 +69,8 @@ theorem hi32_at (ws : List (BitVec 64)) {n o : Nat} (hn : n = 8 * o + 4) :
 theorem byte_eq_iff (w : BitVec 64) (c : Nat) (hc : c < 2 ^ 32) :
     (BitVec.setWidth 32 (BitVec.setWidth 8 w) = BitVec.ofNat 32 c) ↔ fld w 0 8 = c := by
   constructor
-  · intro h; have := congrArg BitVec.toNat h; rw [byte_32, BitVec.toNat_ofNat] at this; omega
-  · intro h; apply BitVec.eq_of_toNat_eq; rw [byte_32, BitVec.toNat_ofNat]; omega
+  · intro h; have := congrArg BitVec.toNat h; rw [byte_32, BitVec.toNat_ofNat] at this; lia
+  · intro h; apply BitVec.eq_of_toNat_eq; rw [byte_32, BitVec.toNat_ofNat]; lia
 
 theorem byte_beq_false (w : BitVec 64) (c : Nat) (hc : c < 2 ^ 32)
     (h : (BitVec.setWidth 32 (BitVec.setWidth 8 w) == BitVec.ofNat 32 c) = false) : fld w 0 8 ≠ c := by
@@ -91,7 +91,7 @@ theorem ofNat8_beq (b c : Bool) : (BitVec.ofNat 8 b.toNat == BitVec.ofNat 8 c.to
   cases b <;> cases c <;> decide
 
 theorem toNat_sw64 (v : BitVec 32) : (BitVec.setWidth 64 v).toNat = v.toNat := by
-  simp [BitVec.toNat_setWidth]; omega
+  simp [BitVec.toNat_setWidth]; lia
 
 /-! ## A name's name word lies in the arena (`Base.name_word_lt`, over `Nat` so that `omega` reads it) -/
 

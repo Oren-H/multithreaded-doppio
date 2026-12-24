@@ -28,7 +28,7 @@ theorem n32_of_shr {r : BitVec 64} {n : Nat} (hr : r.toNat = n) (hz : r >>> 32 =
   have h := congrArg BitVec.toNat hz
   rw [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, hr] at h
   simp at h
-  omega
+  lia
 
 /-! ## The words above the top -/
 
@@ -47,7 +47,7 @@ theorem pairs_getD_pack : ∀ (l : List Nat) (m : Nat), m < (l.length + 1) / 2 �
   | [], m, hm => by simp at hm
   | [a], m, hm => by
     simp only [List.length_cons, List.length_nil] at hm
-    have hm0 : m = 0 := by omega
+    have hm0 : m = 0 := by lia
     subst hm0
     rfl
   | a :: b :: r, m, hm => by
@@ -55,10 +55,10 @@ theorem pairs_getD_pack : ∀ (l : List Nat) (m : Nat), m < (l.length + 1) / 2 �
     | 0 => rfl
     | m + 1 =>
       have e1 : (a :: b :: r).getD (2 * (m + 1)) 0 = r.getD (2 * m) 0 := by
-        rw [show 2 * (m + 1) = 2 * m + 1 + 1 by omega, List.getD_cons_succ, List.getD_cons_succ]
+        rw [show 2 * (m + 1) = 2 * m + 1 + 1 by lia, List.getD_cons_succ, List.getD_cons_succ]
       have e2 : (a :: b :: r).getD (2 * (m + 1) + 1) 0 = r.getD (2 * m + 1) 0 := by
-        rw [show 2 * (m + 1) + 1 = 2 * m + 1 + 1 + 1 by omega, List.getD_cons_succ, List.getD_cons_succ]
-      rw [e1, e2, ← pairs_getD_pack r m (by simp only [List.length_cons] at hm; omega)]
+        rw [show 2 * (m + 1) + 1 = 2 * m + 1 + 1 + 1 by lia, List.getD_cons_succ, List.getD_cons_succ]
+      rw [e1, e2, ← pairs_getD_pack r m (by simp only [List.length_cons] at hm; lia)]
       show (pack a b :: pairs r).getD (m + 1) 0#64 = _
       rw [List.getD_cons_succ]
 
@@ -75,11 +75,11 @@ theorem lpOf_take_succ (st : Store) {hs : List (BitVec 32)} {i : Nat} (hi : i < 
 omit [XHost] in
 theorem ult_succ {r q : BitVec 64} {i n : Nat} (hr : r.toNat = i) (hq : q.toNat = n) (hi : i < 2 ^ 32) :
     (r + 1#64).ult q = decide (i + 1 < n) := by
-  have h1 : (r + 1#64).toNat = i + 1 := by rw [BitVec.toNat_add, hr, BitVec.toNat_ofNat]; omega
+  have h1 : (r + 1#64).toNat = i + 1 := by rw [BitVec.toNat_add, hr, BitVec.toNat_ofNat]; lia
   simp only [BitVec.ult, h1, hq]
 
 omit [XHost] in
 theorem rax_succ {r : BitVec 64} {i : Nat} (hr : r.toNat = i) (hi : i < 2 ^ 32) : (r + 1#64).toNat = i + 1 := by
-  rw [BitVec.toNat_add, hr, BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_add, hr, BitVec.toNat_ofNat]; lia
 
 end ConLecheX86.Prove.Store.MkLList

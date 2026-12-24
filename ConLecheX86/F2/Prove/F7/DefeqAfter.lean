@@ -37,7 +37,7 @@ theorem r_ret {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle → 
   xrun hk
   xend
   refine fret V K hst (P := P) (M := FMid t) v σ2 x2 φ2 (SepProp.entails_refl _)
-    (by show s.regs.rsp.toBitVec + 48#64 = _; rw [hs.1]; bv_omega) hs.2.2.1 hs.2.1 hs.2.2.2 hrun hax hrep2 hG2 hX2 (by omega) hpk2 ?_
+    (by show s.regs.rsp.toBitVec + 48#64 = _; rw [hs.1]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) hs.2.2.1 hs.2.1 hs.2.2.2 hrun hax hrep2 hG2 hX2 (by lia) hpk2 ?_
   simp only [CMem, FTop, FMid]
   rw [fr_top hs, l1, l2, l3, l4, l5, l6]
   xsep hm
@@ -62,8 +62,8 @@ theorem r_put {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle → 
   xrun hk
   refine wpS_ent ?_ (fcall V K (bodyF := bodyF) (P := P) (φ1 := φ2) (F := FTop V x P R ra t (MidV t (BitVec.setWidth 32 s.regs.rax.toBitVec)))
     (X := ((t.regs.rsp.toBitVec - 40#64) ↦₆₄ PairImg.key x.a.a x.a.b) ∗ ((t.regs.rsp.toBitVec - 32#64) ↦₆₄ setAddr (P.pi x.x.kept) x.a.a x.a.b) ∗
-      MidV t (BitVec.setWidth 32 s.regs.rax.toBitVec) ∗ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec)) hst (by xtgt) hpp (⟨x.a.a, x.a.b, v⟩ : HHB) hnp (by exact hs) hrep2 hG2 (by omega)
-    (by omega) ⟨hka, hkb, zxB hax, hla.ext hX2, hlb.ext hX2⟩ (by simp only [FTop]; xent) ?_)
+      MidV t (BitVec.setWidth 32 s.regs.rax.toBitVec) ∗ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec)) hst (by xtgt) hpp (⟨x.a.a, x.a.b, v⟩ : HHB) hnp (by exact hs) hrep2 hG2 (by lia)
+    (by lia) ⟨hka, hkb, zxB hax, hla.ext hX2, hlb.ext hX2⟩ (by simp only [FTop]; xent) ?_)
   · simp only [CMem, FTop, MidV]
     rw [fr_top hs, l1, l2, l3, l4, l5, l6]
     xent
@@ -76,7 +76,7 @@ theorem r_put {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle → 
   xrun hk
   xcut (.ret v σ3 x3 φ3)
   case pre =>
-    exact ⟨zxB hax, ⟨hs3, hst, hrep3, hG3, hX2.trans hX3, KPadsKept.trans hX2 hX3 hpk2 hpk3, by omega⟩, hrun σ3 hu3⟩
+    exact ⟨zxB hax, ⟨hs3, hst, hrep3, hG3, hX2.trans hX3, KPadsKept.trans hX2 hX3 hpk2 hpk3, by lia⟩, hrun σ3 hu3⟩
   case mem =>
     refine Satisfies.mono (cmem_mid V (midV_mid t (BitVec.setWidth 32 s.regs.rax.toBitVec))) ?_
     simp only [CMem, FTop, MidV]
@@ -148,21 +148,21 @@ theorem r_after {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle �
     have heq' : stamp ((P.tab x2.kept σ2).p.word ((P.tab x2.kept σ2).at x.a.a x.a.b + 3)) = (P.tab x2.kept σ2).h.num :=
       (ConLecheX86.F2.Prove.Kept.PairPut.stamp_eq _ hnum).mp heq
     have hlen := hok2.pair.len
-    have hway := hok2.ways (2 * (P.pi x2.kept).set x.a.a x.a.b + 1) (by show _ < 2 * (P.pi x2.kept).n; change (P.pi x2.kept).ws.length = 4 * (P.pi x2.kept).n at hlen; omega)
-    rw [show 2 * (2 * (P.pi x2.kept).set x.a.a x.a.b + 1) + 1 = (P.tab x2.kept σ2).at x.a.a x.a.b + 3 by unfold Two.at; show _ = 4 * (P.pi x2.kept).set _ _ + 3; omega] at hway
+    have hway := hok2.ways (2 * (P.pi x2.kept).set x.a.a x.a.b + 1) (by show _ < 2 * (P.pi x2.kept).n; change (P.pi x2.kept).ws.length = 4 * (P.pi x2.kept).n at hlen; lia)
+    rw [show 2 * (2 * (P.pi x2.kept).set x.a.a x.a.b + 1) + 1 = (P.tab x2.kept σ2).at x.a.a x.a.b + 3 by unfold Two.at; show _ = 4 * (P.pi x2.kept).set _ _ + 3; lia] at hway
     have hold := ConLecheX86.F2.Prove.Kept.PairPut.old_ok hway
     have hrt : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 40 := by
-      rw [hs.1, BitVec.toNat_sub, BitVec.toNat_ofNat]; have := t.regs.rsp.toBitVec.isLt; have := slack_big; omega
+      rw [hs.1, BitVec.toNat_sub, BitVec.toNat_ofNat]; have := t.regs.rsp.toBitVec.isLt; have := slack_big; lia
     have hal := hst.1
     have hareaS : StackArea x.lo s.regs.rsp.toBitVec := by
-      rw [hs.1]; exact harea.below (n := 40) (by have := slack_big; omega)
+      rw [hs.1]; exact harea.below (n := 40) (by have := slack_big; lia)
     refine call_area (lo := x.lo) (d := 64) (by xtgt) hov (x := ⟨P.hi x2.kept, P.sec σ2, ((x.a.a, x.a.b), x.e.toNat), v, (P.pi x2.kept).base, (P.pi x2.kept).ws, 4 * (P.pi x2.kept).set x.a.a x.a.b,
       oldWay ((P.pi x2.kept).word (4 * (P.pi x2.kept).set x.a.a x.a.b + 2)) ((P.pi x2.kept).word (4 * (P.pi x2.kept).set x.a.a x.a.b + 3))⟩)
       (F := ((((s.regs.r14.toBitVec + 600#64) ↦₆₄ BitVec.ofNat 64 (59 - (P.pi x2.kept).lg)) ∗ ((s.regs.r14.toBitVec + 896#64) ↦₆₄ (P.pi x2.kept).base) ∗
           ((s.regs.r14.toBitVec + 592#64) ↦₆₄ BitVec.ofNat 64 ((2 ^ (P.pi x2.kept).lg - 1) * 32))) ∗ KRestP V P s.regs.r14.toBitVec x.B x2 ∗
           (((s.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim) ∗ ((s.regs.r14.toBitVec + 64#64) ↦₆₄ BitVec.ofNat 64 φ2) ∗ ((s.regs.r14.toBitVec + 1240#64) ↦₆₄ BitVec.ofNat 64 x.e.toNat)) ∗
-          FTop V x P emp ra t (FMid t)) ∗ R) (by decide) (by have := slack_big; show _ ≤ s.regs.rsp.toBitVec.toNat; omega) hareaS ?mem (by show s.regs.rsp.toBitVec.toNat % 16 = 0; omega) (by exact hs.2.2.1)
-      ⟨hok2.rel, ⟨ha32, hb32, by show x.e.toNat < 256; have := x.e.toNat_le; omega⟩, rfl, ?low, hA.word, hj, hA.wrap, hold⟩ ⟨⟨hSw, hHw⟩, hPw⟩ ?ret ?ends
+          FTop V x P emp ra t (FMid t)) ∗ R) (by decide) (by have := slack_big; show _ ≤ s.regs.rsp.toBitVec.toNat; lia) hareaS ?mem (by show s.regs.rsp.toBitVec.toNat % 16 = 0; lia) (by exact hs.2.2.1)
+      ⟨hok2.rel, ⟨ha32, hb32, by show x.e.toNat < 256; have := x.e.toNat_le; lia⟩, rfl, ?low, hA.word, hj, hA.wrap, hold⟩ ⟨⟨hSw, hHw⟩, hPw⟩ ?ret ?ends
     case mem =>
       show _ ⊢ memRegion x.lo (s.regs.rsp.toBitVec.toNat - x.lo.toNat) ∗ ((HCells s.regs.r14.toBitVec (P.hi x2.kept) ∗ ((P.pi x2.kept).base ↦₆₄* (P.pi x2.kept).ws)) ∗ _)
       simp only [FTop, FMid, HCells]
@@ -172,7 +172,7 @@ theorem r_after {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle �
       show (BitVec.setWidth 64 (BitVec.setWidth 32 (s.regs.rax.toBitVec + _))).toNat % 2 ^ 32 = _
       rw [BitVec.toNat_setWidth, hlow]; unfold lowW
       show _ = v.toNat + 2 ^ 8 * x.e.toNat
-      have := v.toNat_le; have := x.e.toNat_le; omega
+      have := v.toNat_le; have := x.e.toNat_le; lia
     case ends =>
       intro ra' a' s' he hm'
       exact he.elim

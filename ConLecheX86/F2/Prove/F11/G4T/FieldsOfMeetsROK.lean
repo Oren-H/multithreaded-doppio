@@ -49,17 +49,17 @@ theorem ib_class_fields_of_meets_code_rok_ec [XHost] (T : TierI) {k : Nat} (hk :
     (ibEC T (sig nd) (model T) (fun _ => True) (fun a _ _ x' => x'.env = a.x.env)).Meets 0
       (Kraken.Labels.label! "ib_class_fields_of") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal', hdf, _⟩ := hcall
   exact (cuts T nd x R ra t).runs_label
     (fun
-      | .entry => EC.r_entryE T hk nd (by omega) hal x R ra t
-      | .names j => EC.r_namesE T hk nd (by omega) x R ra t j
-      | .loop g => EC.r_loopE T hk nd (by omega) x R ra t g
+      | .entry => EC.r_entryE T hk nd (by lia) hal x R ra t
+      | .names j => EC.r_namesE T hk nd (by lia) x R ra t j
+      | .loop g => EC.r_loopE T hk nd (by lia) x R ra t g
       | .w g w => EC.r_wE T hk nd ndN hnd hno x R ra t g w
-      | .hits g h j => EC.r_hitsE T hk nd (by omega) x R ra t g h j
-      | .judge g h => EC.r_judgeE T hk nd (by omega) x R ra t g h
-      | .occ g h => EC.r_occE T hk nd (by omega) hpb x R ra t g h)
+      | .hits g h j => EC.r_hitsE T hk nd (by lia) x R ra t g h j
+      | .judge g h => EC.r_judgeE T hk nd (by lia) x R ra t g h
+      | .occ g h => EC.r_occE T hk nd (by lia) hpb x R ra t g h)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal', hargs.1, hacc⟩ hmem
 
 theorem ib_class_fields_of_meets_rok_ec [XHost] (T : TierI) {k : Nat}

@@ -39,15 +39,15 @@ theorem LnF.last32 (h : LnF LG room dc x t nd j p q kw g a f s) {r : BitVec 64} 
   have h1 := h.arena
   have h2 := h.img.st.limit
   have h3 := h.img.st.wf2.cap_le
-  rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by omega)]; exact hr
+  rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by lia)]; exact hr
 
 /-- The counter behind the line. -/
 theorem LnF.found_cnt (h : LnF LG room dc x t nd j p q kw g a f s) (v k : BitVec 32) : LoopCnt x (j + 1) (exPush q v k) g := by
   have e := lpCnt_toInt (N := p.exprs.size) h.low.1 h.low.2
   have e2 : (lpCnt g p.exprs.size - 2#64).toInt = (lpCnt g p.exprs.size).toInt - 2 := by
     have := h.low.1; have := h.low.2
-    rw [BitVec.toInt_sub, show (2#64 : BitVec 64).toInt = 2 from rfl, Int.bmod_eq_of_le] <;> omega
-  exact CntOK.less (h.cnt.mono (Nat.le_add_right _ _) (Nat.sub_le _ _)) h.low.1 (by rw [e2, e]; omega)
+    rw [BitVec.toInt_sub, show (2#64 : BitVec 64).toInt = 2 from rfl, Int.bmod_eq_of_le] <;> lia
+  exact CntOK.less (h.cnt.mono (Nat.le_add_right _ _) (Nat.sub_le _ _)) h.low.1 (by rw [e2, e]; lia)
 
 /-- **The node stood already**: `h` its handle, now behind the id map. What `ps_lines__step` asks at line `j + 1`. -/
 theorem LnF.found (hLG : LGKeep LG) (hV : TablesKeep2 V) (h : LnF LG room dc x t nd j p q kw g a f s) (h3 : 3 ≤ nd) (h9 : nd ≤ 9) {v : BitVec 32}
@@ -66,12 +66,12 @@ theorem LnF.found (hLG : LGKeep LG) (hV : TablesKeep2 V) (h : LnF LG room dc x t
     obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20⟩ := hC
     exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19,
       ⟨h20.name, h20.pnam, h20.num, h20.nam, h20.lst.mono fun _ _ _ _ hg _ => hg, h20.lim, h20.bare⟩⟩
-  have hcore := MadeOK.core hC' hM (by omega) (v := v) rfl hcv g.fn g.ie g.off g.cnt g.macc hrsp h14 h15 hdf hk (by rw [hbp]; exact hb)
+  have hcore := MadeOK.core hC' hM (by lia) (v := v) rfl hcv g.fn g.ie g.off g.cnt g.macc hrsp h14 h15 hdf hk (by rw [hbp]; exact hb)
   have hsz' : ({ p with exprs := p.exprs.push v.toNat } : PState).exprs.size = p.exprs.size + 1 := Array.size_push _
   have hget : exAt (exPush q v (lpM p q)).ids (p.exprs.size + 1 - 1) = v := by
     show (q.ids.ex.cells.set q.ids.ne _).getD _ 0#32 = _
-    rw [Nat.add_sub_cancel, ← hsz, List.getD_eq_getElem?_getD, List.getElem?_set_self (by omega)]; rfl
-  refine ⟨hcore, by rw [hbx]; exact h.rbx, ⟨by rw [hsz']; omega, by rw [hsz', hget]; exact h11⟩, ?_⟩
+    rw [Nat.add_sub_cancel, ← hsz, List.getD_eq_getElem?_getD, List.getElem?_set_self (by lia)]; rfl
+  refine ⟨hcore, by rw [hbx]; exact h.rbx, ⟨by rw [hsz']; lia, by rw [hsz', hget]; exact h11⟩, ?_⟩
   rw [hsz', Nat.add_sub_cancel, h13]
   obtain ⟨d1, d2, e1, e2, e3, -, -, e4, e5⟩ := h.due
   exact MidSt.live nd d1 d2 h3 h9 e1 e2 e3 e4 e5

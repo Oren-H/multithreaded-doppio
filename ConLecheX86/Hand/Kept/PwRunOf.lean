@@ -1311,7 +1311,7 @@ theorem findOK_of {env : Env} {fe fe' : EnvV} {st st' : Store} (hE : EnvOKV (st.
   | none => rw [hb] at hf; rw [← hf] at hs; simp at hs
   | some ci =>
     have hd0 : st.declOf n ≠ 0 := declOf_ne_of_findH hb
-    obtain ⟨i, hi⟩ : ∃ i, st.declOf n = i + 1 := ⟨st.declOf n - 1, by omega⟩
+    obtain ⟨i, hi⟩ : ∃ i, st.declOf n = i + 1 := ⟨st.declOf n - 1, by lia⟩
     have hci : fe.base.consts[i]? = some ci := by unfold EnvT.findH at hb; rw [hi] at hb; exact hb
     have hlt : i < fe.base.consts.size := lt_size_of_getElem? hci
     have hd' := hk.decl n (node_of_decodeN hN) hd0

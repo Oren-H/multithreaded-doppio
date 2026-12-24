@@ -23,11 +23,11 @@ theorem limWord_lt {lim : Option Nat} {hint : ReducibilityHint} (h : limWord lim
   cases lim with
   | none =>
     have h' : 2 ^ 64 - 1 < rankOf hint := h
-    omega
+    lia
   | some r =>
     refine ⟨r, rfl, ?_⟩
     have h' : min r (2 ^ 64 - 1) < rankOf hint := h
-    have hr : r < rankOf hint := by omega
+    have hr : r < rankOf hint := by lia
     refine Nat.lt_of_lt_of_le hr ?_
     cases hint with
     | regular h => exact Nat.mod_le _ _
@@ -65,7 +65,7 @@ theorem peelTo_runs : ∀ (n : Nat) {t : Handle} {e : Nat} {T : Expr}, KOKL P en
       obtain ⟨TY, B, -, hB, rfl⟩ := sX
       refine (peelTo_runs n hs hB).mono fun st r _ h => ?_
       obtain ⟨h0, ts, B', rfl, hl, hr, hd⟩ := h
-      exact ⟨h0, TY :: ts, B', rfl, by simp; omega, by simp [hr]; omega, hd⟩
+      exact ⟨h0, TY :: ts, B', rfl, by simp; lia, by simp [hr]; lia, hd⟩
     | _ => exact hstop
 
 /-- The look at the body only reads. -/
@@ -100,7 +100,7 @@ theorem lams_bound : ∀ (ts : List Expr) (B : Expr) (n : Nat), (lams ts B).loos
     have h' : (Expr.lam t (lams ts B)).looseBVarsBounded n = true := h
     simp only [Expr.looseBVarsBounded, Bool.and_eq_true] at h'
     have := lams_bound ts B (n + 1) h'.2
-    rwa [show n + 1 + ts.length = n + (t :: ts).length by simp; omega] at this
+    rwa [show n + 1 + ts.length = n + (t :: ts).length by simp; lia] at this
 
 theorem lams_scope {d : Nat} : ∀ (ts : List Expr) (B : Expr), (lams ts B).WScoped d → B.WScoped d
   | [], _, h => h
@@ -142,12 +142,12 @@ theorem args_lbr {st : Store} (hwf : st.WF) {e : Handle} {E : Expr} (he : st.dec
     have h := argsDec_of_decEs ha
     have := h.2 j (by simpa using hj) (by simpa [hl] using hj)
     simpa using this
-  have hA := List.getElem_mem (l := E.getAppArgs) (n := j) (by omega)
+  have hA := List.getElem_mem (l := E.getAppArgs) (n := j) (by lia)
   have g1 := (noSat_iff hwf hd).mpr ((noSat_args hs).2 _ hA)
   rw [(lbr_spec hwf hd).2 g1]
   have g2 : (E.getAppArgs[j]).looseBVarsBounded 0 = true := (bounded_args hb).2 _ hA
   have := bounded_iff.mp g2
-  omega
+  lia
 
 /-- What the unfolding of `E₂`'s side hands back. -/
 def UnfAns (eager : Bool) (env : Env) (d : Nat) (lim : Option Nat) (E₂ : Expr) (st : Store) (r : Handle × Nat) : Prop :=
@@ -171,21 +171,21 @@ theorem unfoldGoH_runs (hk : KnotSpec P env fe eager k) (hC : CoreOK P env fe ea
   simp only at hi ht
   obtain ⟨ts', hl', hV⟩ := hlp (TY :: ts) T
   have hV' : lp (.lam TY (lams ts T)) = lams ts' (lp T) := hV
-  have hi1 : 1 ≤ i := by omega
-  have hi2 : i ≤ As.length := by omega
-  have hil : ts'.length = i := by rw [hl', hi]; simp; omega
+  have hi1 : 1 ≤ i := by lia
+  have hi2 : i ≤ As.length := by lia
+  have hil : ts'.length = i := by rw [hl', hi]; simp; lia
   rw [hV'] at hw hc ⊢
   have hbT : (lp T).looseBVarsBounded i = true := by have := lams_bound ts' (lp T) 0 hc; rwa [hil, Nat.zero_add] at this
   have hwV : (lams ts' (lp T)).WScoped d := by
     have := Expr.WScoped.getAppFn hw
     rw [Expr.getAppFn_mkAppN] at this
     cases ts' with
-    | nil => simp at hil; omega
+    | nil => simp at hil; lia
     | cons t' ts' => exact this
   have hwT : (lp T).WScoped d := lams_scope ts' _ hwV
   have hwA : ∀ a ∈ As, a.WScoped d := by rw [hAs]; exact Expr.WScoped.getAppArgs hwE
   have hup : Up .verified eager env true d (Expr.mkAppN ((lp T).instantiateList (As.take i).reverse) (As.drop i)) (Expr.mkAppN (lams ts' (lp T)) As) := by
-    have h := (CRun.lams (mode := .verified) (eager := eager) (env := env) (c := true) (d := d) ts' (lp T) (As.take i) [] (As.drop i) (by simp [hil]; omega)).up
+    have h := (CRun.lams (mode := .verified) (eager := eager) (env := env) (c := true) (d := d) ts' (lp T) (As.take i) [] (As.drop i) (by simp [hil]; lia)).up
     simpa only [TState.term, Expr.instantiateList_nil, List.append_nil, List.take_append_drop] using h
   have hwY : (Expr.mkAppN ((lp T).instantiateList (As.take i).reverse) (As.drop i)).WScoped d :=
     Expr.WScoped.mkAppN (Expr.WScoped.instantiateList (fun x hx => hwA x (List.mem_of_mem_take (List.mem_reverse.mp hx))) 0 hwT)
@@ -426,8 +426,8 @@ theorem unfoldLimH_ok {lr : Handle → Handle → Array Handle → RM Handle} (h
                   have hsz : args.length = E.getAppArgs.length := (rd_mapM_length (show args.mapM _ = some _ from hdl)).symm
                   refine (hlr hs₃ ht hd0 (hL (decodeE_ext (x02.trans hx) hhd) _) (As := (E.getAppArgs.toArray.extract 0 i)) (by simpa [hsz, Nat.min_eq_left hi] using hbT)
                     ⟨by simp [hsz], fun j h1 h2 => ?_⟩).mono fun st r _ h => by simpa using h
-                  have h1' : j < args.length := by simp at h1; omega
-                  have h2' : j < E.getAppArgs.length := by omega
+                  have h1' : j < args.length := by simp at h1; lia
+                  have h2' : j < E.getAppArgs.length := by lia
                   have := hdec.2 j (by simpa using h1') (by simpa using h2')
                   simpa using this
           exact Runs.bind hr fun r s₁ _ hs₁ _ h => Runs.pure' hs₁ h

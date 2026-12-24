@@ -53,14 +53,14 @@ theorem st_Red_mkAppRangeF (args : Array Handle) :
     intro i j f hn
     unfold Red.mkAppRangeF2
     split
-    · rename_i h; exact absurd h.1 (by omega)
+    · rename_i h; exact absurd h.1 (by lia)
     · exact st_pure _
   | succ n ih =>
     intro i j f hn
     unfold Red.mkAppRangeF2
     split
     · rename_i h
-      exact st_bind (M3c.st_Red_mkApp _ _) (fun _ => ih (i + 1) j _ (by omega))
+      exact st_bind (M3c.st_Red_mkApp _ _) (fun _ => ih (i + 1) j _ (by lia))
     · exact st_pure _
 
 theorem st_Red_mkAppRange (f : Handle) (args : Array Handle) (i j : Nat) :
@@ -173,16 +173,24 @@ theorem st_Red_strOfListExpandH (fe : EnvV) (a b : Handle) : St dd (Red.strOfLis
     | with_reducible refine st_bind ?_ (fun _ => ?_)
     | split)
 
-theorem st_betaPeelF (args : Array Handle) :
-    ∀ (n i s : Nat) (t : Handle), args.size - i ≤ n → St dd (betaPeelHF2 t s args i) := by
+theorem st_askRangeH (t : Handle) (args : Array Handle) (s i : Nat) : St dd (askRangeHF2 t args s i) := by
+  unfold askRangeHF2
+  exact st_get_bind (fun _ => rfl) (fun _ => st_asksIf (st_Red_instRevRange _ _ _ _ _))
+
+theorem st_askBetaH (e t : Handle) (args : Array Handle) (s i : Nat) : St dd (askBetaHF2 e t args s i) := by
+  unfold askBetaHF2
+  exact st_get_bind (fun _ => rfl) (fun _ => st_asksIf (st_Red_instRevRange _ _ _ _ _))
+
+theorem st_betaPeelF (e : Handle) (args : Array Handle) :
+    ∀ (n i s : Nat) (t : Handle), args.size - i ≤ n → St dd (betaPeelHF2 e t s args i) := by
   intro n
   induction n with
   | zero =>
     intro i s t hn
     unfold betaPeelHF2
     split
-    · rename_i hi; exact absurd hi (by omega)
-    · exact st_bind (st_Red_instRevRange _ _ _ _ _) (fun _ => st_pure _)
+    · rename_i hi; exact absurd hi (by lia)
+    · exact st_bind (st_askBetaH _ _ _ _ _) (fun _ => st_pure _)
   | succ n ih =>
     intro i s t hn
     unfold betaPeelHF2
@@ -190,14 +198,14 @@ theorem st_betaPeelF (args : Array Handle) :
     · rename_i hi
       refine st_bind (rd_Red_view t) (fun v => ?_)
       split
-      · exact ih (i + 1) s _ (by omega)
-      · refine st_bind (st_Red_instRevRange _ _ _ _ _) (fun _ => ?_)
+      · exact ih (i + 1) s _ (by lia)
+      · refine st_bind (st_askBetaH _ _ _ _ _) (fun _ => ?_)
         exact st_bind (st_Red_mkAppRange _ _ _ _) (fun _ => st_pure _)
-    · exact st_bind (st_Red_instRevRange _ _ _ _ _) (fun _ => st_pure _)
+    · exact st_bind (st_askBetaH _ _ _ _ _) (fun _ => st_pure _)
 
-theorem st_betaPeelH (t : Handle) (s : Nat) (args : Array Handle) (i : Nat) :
-    St dd (betaPeelHF2 t s args i) :=
-  st_betaPeelF args (args.size - i) i s t (Nat.le_refl _)
+theorem st_betaPeelH (e t : Handle) (s : Nat) (args : Array Handle) (i : Nat) :
+    St dd (betaPeelHF2 e t s args i) :=
+  st_betaPeelF e args (args.size - i) i s t (Nat.le_refl _)
 
 theorem st_reduceProjCoreH (fe : EnvV) (sn : Handle) (i : Nat) (c : Handle) :
     St dd (reduceProjCoreHF2 fe sn i c) := by

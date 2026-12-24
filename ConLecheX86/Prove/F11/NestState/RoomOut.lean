@@ -28,7 +28,7 @@ omit [XHost] in
 theorem span_end {a b : BitVec 64} (h : a.toNat ≤ b.toNat) : a + BitVec.ofNat 64 (b.toNat - a.toNat) = b := by
   apply BitVec.eq_of_toNat_eq
   have hb := b.isLt
-  rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega : b.toNat - a.toNat < 2 ^ 64),
+  rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia : b.toNat - a.toNat < 2 ^ 64),
     Nat.add_sub_of_le h, Nat.mod_eq_of_lt hb]
 
 omit [XHost] in
@@ -36,8 +36,8 @@ omit [XHost] in
 theorem roomSpan_join {a b c : BitVec 64} (h1 : a.toNat ≤ b.toNat) (h2 : b.toNat ≤ c.toNat) :
     RoomBytes a (b.toNat - a.toNat) ∗ RoomBytes b (c.toNat - b.toNat) ⊢ RoomBytes a (c.toNat - a.toNat) := by
   have hc := c.isLt
-  have e : c.toNat - a.toNat = (b.toNat - a.toNat) + (c.toNat - b.toNat) := by omega
-  rw [e, roomBytes_split a _ _ (by omega), span_end h1]
+  have e : c.toNat - a.toNat = (b.toNat - a.toNat) + (c.toNat - b.toNat) := by lia
+  rw [e, roomBytes_split a _ _ (by lia), span_end h1]
   exact entails_refl _
 
 omit [XHost] in

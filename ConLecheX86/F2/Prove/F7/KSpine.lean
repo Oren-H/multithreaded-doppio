@@ -48,11 +48,11 @@ theorem wpS_callSpineLen {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : 
       wpS rest Q E (afterCall s s') (SepProp.Satisfies (KAt V y x φ xc s.regs.rsp.toBitVec F))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (SepProp.Satisfies P) := by
   have hrl := s.regs.rsp.toBitVec.isLt
-  have hsub := rsp_sub8_toNat s.regs.rsp.toBitVec (by omega)
+  have hsub := rsp_sub8_toNat s.regs.rsp.toBitVec (by lia)
   have hsplit : memRegion y.lo (s.regs.rsp.toBitVec.toNat - y.lo.toNat) =
       memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗
         memRegion y.lo ((s.regs.rsp.toBitVec - 8#64).toNat - y.lo.toNat) := by
-    rw [memRegion_split_below (n := 8) (by omega), hsub]
+    rw [memRegion_split_below (n := 8) (by lia), hsub]
   let sa : SpArgs := { st := σ.store, img := x.img, e := e }
   have e15 : (callEntry s 0).noMem.regs.r15.toBitVec = y.B := by rw [callEntry_r15]; exact h15
   have e15' : (callEntry s 0).regs.r15.toBitVec = y.B := e15
@@ -65,7 +65,7 @@ theorem wpS_callSpineLen {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : 
       V.T.cells y.S x.tv ∗ V.envCells y.S y.B x.env ∗
       ConLecheX86.Prove.Store.pointsToWords32 (y.S + 8192#64) x.hs ∗ V.keptCells y.S y.B x.kept ∗
       KnotWords y.S y.lim φ y.e ∗ xc ∗ memRegion y.lo ((s.regs.rsp.toBitVec - 8#64).toNat - y.lo.toNat) ∗ F)
-    (D := 8) (by omega) (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
+    (D := 8) (by lia) (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
   ·
     refine SepProp.entails_trans hmem ?_
     show _ ⊢ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 8) 8 ∗ (spineLenC2.pre sa (callEntry s 0).noMem ∗ _)
@@ -94,7 +94,7 @@ theorem wpS_callSpineLen {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : 
     exact hacc.1.2.1
   ·
     show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
-    exact StackArea.guard (slack := 0) harea (by have := harea.1; omega)
+    exact StackArea.guard (slack := 0) harea (by have := harea.1; lia)
 
 theorem wpS_callSpineFill {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineData → Prop}
     {E : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp} {f : Int64} {β : Type}
@@ -116,11 +116,11 @@ theorem wpS_callSpineFill {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q :
         (ConLecheX86.Prove.Store.pointsToWords32 buf (args.map (BitVec.ofNat 32)) ∗ F)))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (SepProp.Satisfies P) := by
   have hrl := s.regs.rsp.toBitVec.isLt
-  have hsub := rsp_sub8_toNat s.regs.rsp.toBitVec (by omega)
+  have hsub := rsp_sub8_toNat s.regs.rsp.toBitVec (by lia)
   have hsplit : memRegion y.lo (s.regs.rsp.toBitVec.toNat - y.lo.toNat) =
       memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗
         memRegion y.lo ((s.regs.rsp.toBitVec - 8#64).toNat - y.lo.toNat) := by
-    rw [memRegion_split_below (n := 8) (by omega), hsub]
+    rw [memRegion_split_below (n := 8) (by lia), hsub]
   let fa : FillArgs := { st := σ.store, img := x.img, e := e, buf := buf, k := k, old := old }
   have e15 : (callEntry s 0).noMem.regs.r15.toBitVec = y.B := by rw [callEntry_r15]; exact h15
   have e15' : (callEntry s 0).regs.r15.toBitVec = y.B := e15
@@ -133,7 +133,7 @@ theorem wpS_callSpineFill {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q :
       V.T.cells y.S x.tv ∗ V.envCells y.S y.B x.env ∗
       ConLecheX86.Prove.Store.pointsToWords32 (y.S + 8192#64) x.hs ∗ V.keptCells y.S y.B x.kept ∗
       KnotWords y.S y.lim φ y.e ∗ xc ∗ memRegion y.lo ((s.regs.rsp.toBitVec - 8#64).toNat - y.lo.toNat) ∗ F)
-    (D := 8) (by omega) (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
+    (D := 8) (by lia) (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
   ·
     refine SepProp.entails_trans hmem ?_
     show _ ⊢ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 8) 8 ∗ (spineFillC2.pre fa (callEntry s 0).noMem ∗ _)
@@ -174,6 +174,6 @@ theorem wpS_callSpineFill {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q :
     exact hacc.1.2.1
   ·
     show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
-    exact StackArea.guard (slack := 0) harea (by have := harea.1; omega)
+    exact StackArea.guard (slack := 0) harea (by have := harea.1; lia)
 
 end ConLecheX86.F2.Prove.F7

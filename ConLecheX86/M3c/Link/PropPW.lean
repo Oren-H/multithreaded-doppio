@@ -178,7 +178,7 @@ theorem numArgsS_spec {st : Store} (hwf : st.WF) {E : Expr} {h : H} {n : Nat}
     obtain ⟨f, a, hv, hf, -, hdf, -⟩ := decodeE_app_inv hd
     rw [Red.numArgsS, hv]; simp only [hf, ↓reduceIte, ihF hdf, Expr.getAppArgs,
       List.length_append, List.length_singleton]
-    congr 1; omega
+    congr 1; lia
   | _ =>
     obtain ⟨v, hv⟩ := view_some hd
     rw [Red.numArgsS, hv]

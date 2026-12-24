@@ -81,9 +81,9 @@ theorem d_toNat_cells32 {l : List Handle} (h : ∀ a ∈ l, a < 2 ^ 32) : (G0.ce
 
 theorem d_sl_full {v : List (BitVec 32)} {n : Nat} (h : v.length = n) : ConLecheX86.Prove.F9.LpsEqRW.sl v 0 n = v := by
   simp only [ConLecheX86.Prove.F9.LpsEqRW.sl, List.drop_zero]
-  exact List.take_of_length_le (by omega)
+  exact List.take_of_length_le (by lia)
 
-theorem d_le_sub {a b c d : Nat} (h1 : b ≤ a) (h2 : a + c ≤ d) : a - b + c ≤ d - b := by omega
+theorem d_le_sub {a b c d : Nat} (h1 : b ≤ a) (h2 : a + c ≤ d) : a - b + c ≤ d - b := by lia
 
 theorem d_allLive_drop {st : Store} {l : List Handle} (h : AllLiveH st l) (d : Nat) : AllLiveH st (l.drop d) :=
   fun a ha => h a (List.mem_of_mem_drop ha)

@@ -119,7 +119,7 @@ theorem node_facts {st : Store} {img : ConLecheX86.Prove.Store.StoreImg2} (har :
   have hlen := hao.len
   have hsp2 := hsp.2
   simp only [Handle] at *
-  refine ⟨viewE_tag hao hv, viewE_fields hao hv, hsp.1, by omega, by omega⟩
+  refine ⟨viewE_tag hao hv, viewE_fields hao hv, hsp.1, by lia, by lia⟩
 
 theorem tag_byte (w : BitVec 32) : (BitVec.setWidth 8 w).toNat = w.toNat % 256 := by
   simp [BitVec.toNat_setWidth]
@@ -165,7 +165,7 @@ theorem pr_ret {x : ConLecheX86.F2.Prove.F11.G0.RArgs σ} {R : SepProp} {ra : In
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((t.regs.r15.toBitVec ↦₃₂* x.img.us) ∗ R)) :
     (ConLecheX86.F2.Prove.F11.G0.piResultC σ).Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [ConLecheX86.F2.Prove.F11.G0.piResultC, ConLecheX86.F2.Prove.F11.G0.Arena, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   exact SepProp.Satisfies.mono (SepProp.sepConj_mono_left (pointsTo64_memRegion _ _)) hm
 
@@ -182,10 +182,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : ConLecheX86.F2.Prove.F11.G
   xcut (.loop (eArg t))
   · refine ⟨⟨hsp, hsaved, hdf, hkept, ?_, ?_, hlive⟩, har, hacc', hrS⟩
     · show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat = eArg t
-      rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hdi]; unfold eArg; omega
+      rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hdi]; unfold eArg; lia
     · exact piResult_core har.1.toWF hlive (Nat.mod_lt _ (by decide))
   · xsep hm
-  · show eArg t < 2 ^ 64; unfold eArg; omega
+  · show eArg t < 2 ^ 64; unfold eArg; lia
 
 set_option maxHeartbeats 1000000 in
 theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : ConLecheX86.F2.Prove.F11.G0.RArgs σ) (R : SepProp) (ra : Int64)
@@ -194,7 +194,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : ConLecheX86.F2.Prove.F11.G0
   obtain ⟨⟨hsp, hsaved, hdf, hkept, hax, hrun, hlive⟩, har, hacc, hrS⟩ := hpre
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hlive
   obtain ⟨htag, hfl, h1, h3, h32⟩ := node_facts har hv
-  have hax' : s.regs.rax.toBitVec.toNat < x.img.us.length := by omega
+  have hax' : s.regs.rax.toBitVec.toNat < x.img.us.length := by lia
   xrun hk
   ·
     have hb : BitVec.setWidth 8 (x.img.us.getD s.regs.rax.toBitVec.toNat 0#32) = 7#8 := by assumption
@@ -210,7 +210,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : ConLecheX86.F2.Prove.F11.G0
     · refine ⟨⟨hsp, hsaved, hdf, hkept, ?_, ?_, hlb⟩, har, hacc, hrS⟩
       · show (BitVec.setWidth 64 (x.img.us.getD (s.regs.rax.toBitVec.toNat + 2) 0#32)).toNat = b
         rw [hax, hw1, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-        omega
+        lia
       · rw [hrun, piResP_pi hv (lt3 hb3)]
     · xsep hm
     · exact lt3 hb3
@@ -234,7 +234,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : ConLecheX86.F2.Prove.F11.G0
 theorem ib_pi_result_meets_code {k : Nat} (hk : XInfixAt code k) :
     (ConLecheX86.F2.Prove.F11.G0.piResultC σ).Meets 0 (Kraken.Labels.label! "ib_pi_result") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label
     (fun | .entry => r_entry hk x R ra t | .loop cur => r_loop hk x R ra t cur)

@@ -22,7 +22,7 @@ theorem psHex_meets_code {k : Nat} (hk : XInfixAt code k) {dg : Nat} (hdg : dg +
     (hstr : psStrC.Meets dg (Kraken.Labels.label! "ps_str")) :
     psHexC.Meets (dg + 16) (Kraken.Labels.label! "ps_hex") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts dg x R ra t).runs_label
     (fun | .entry => r_entry hk dg hdg hstr x R ra t | .pair h => r_pair hk dg hdg x R ra t h

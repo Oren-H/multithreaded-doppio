@@ -84,6 +84,6 @@ def pairT (V : Tables2) (G : TblImg) : Pair (imT V G) (imT0 V G) where
     rw [tblCells_split, tblCells0_num, sepConj_assoc]
 
 /-- The base's contract with the shut values. -/
-theorem rangeMF3_meets_code : rangeMF3_meets_code_stmt := fun hk _ _ _ hcl hgn hgp hold hgm dd => rangeC_pair (pairT _ _) (rangeMF3_meets_num hk hcl hgn hgp hold hgm dd [])
+theorem rangeMF3_meets_code : rangeMF3_meets_code_stmt := fun hk hl _ _ _ hcl hgn hgp hold hgm dd => rangeC_pair (pairT _ _) (rangeMF3_meets_num hk hl hcl hgn hgp hold hgm dd [])
 
 end ConLecheX86.F2.Prove.Kept.RangeMF3

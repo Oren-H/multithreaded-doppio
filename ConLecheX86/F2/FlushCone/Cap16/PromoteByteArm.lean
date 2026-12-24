@@ -35,16 +35,16 @@ theorem r_bytelit {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L
   have hbx32 : s.regs.rbx.toBitVec.toNat < 2 ^ 32 := by rw [hbx]; exact hdi32
   have hrsp := t.regs.rsp.toBitVec.isLt
   have hspN : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 8 := by
-    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have h8 : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by omega
+    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have h8 : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by lia
   have hs8 : t.regs.rsp.toBitVec - 8#64 = s.regs.rsp.toBitVec := hsp.symm
-  have h16 : s.regs.rsp.toBitVec - 8 = t.regs.rsp.toBitVec - BitVec.ofNat 64 16 := by rw [hsp]; bv_omega
+  have h16 : s.regs.rsp.toBitVec - 8 = t.regs.rsp.toBitVec - BitVec.ofNat 64 16 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hs16N : (s.regs.rsp.toBitVec - 8).toNat = t.regs.rsp.toBitVec.toNat - 16 := by
-    rw [h16]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    rw [h16]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hstk0 : StackAt 0 (s.regs.rsp.toBitVec - 8) := by
     rw [h16]
-    exact (harea.below (n := 16) (by omega)).guard (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
-  have harea16 : StackArea x.lo (s.regs.rsp.toBitVec - 8) := by rw [h16]; exact harea.below (by omega)
+    exact (harea.below (n := 16) (by lia)).guard (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
+  have harea16 : StackArea x.lo (s.regs.rsp.toBitVec - 8) := by rw [h16]; exact harea.below (by lia)
   have hkw : litKid (c + byteMark) = c := (ite_eq_right (Nat.not_lt.2 (Nat.le_add_left ..))).trans (Nat.add_sub_cancel ..)
   obtain ⟨hcl, -, hw33⟩ := ConLecheX86.F2.Store.lit_bounds hwfS2 (ConLecheX86.Link.viewE_of_node hnd)
   rw [hkw] at hcl
@@ -58,8 +58,8 @@ theorem r_bytelit {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L
   have hsp3 : t.regs.rdi.toBitVec.toNat + 6 ≤ x.src.top := by
     have := (span_of_node2 hwfS2 hnd).2
     simpa [Node.units, Node.small, Node.words] using this
-  have hw1 : s.regs.rbx.toBitVec.toNat + 2 < (x.img.us ++ x.sus).length := by rw [hbx]; omega
-  have hw3 : s.regs.rbx.toBitVec.toNat + 3 < (x.img.us ++ x.sus).length := by rw [hbx]; omega
+  have hw1 : s.regs.rbx.toBitVec.toNat + 2 < (x.img.us ++ x.sus).length := by rw [hbx]; lia
+  have hw3 : s.regs.rbx.toBitVec.toNat + 3 < (x.img.us ++ x.sus).length := by rw [hbx]; lia
   have hB : RdOK s.regs.r15.toBitVec (4 * (x.img.us ++ x.sus).length) := by
     rw [h15]; exact joinAcc hok hsa hsca
   have hdc := kid_bytelit hwfS hnd
@@ -68,7 +68,7 @@ theorem r_bytelit {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L
     show (BitVec.setWidth 64 ((x.img.us ++ x.sus).getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat = c
     rw [hbx, ConLecheX86.F2.Store.lit_lo hfw, hkw]
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-    omega
+    lia
   simp only [BodyMem]
   rw [cells_join x _ _ _ _ _ hll]
   simp only [StoreRest, GoEntry.StoreRest]
@@ -86,7 +86,7 @@ theorem r_bytelit {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L
       Reg64s.set64]
     rw [memRegion_zero, SepProp.emp_sepConj]
     xent
-  case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; omega
+  case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; lia
   case hdf => exact hdf
   case hargs =>
     refine ⟨⟨hok, hvok, hwf, hsb32, hlr, hsok, hsag, hlimsb, ?_, fun _ => ?_, ?_, hpads⟩, ?_⟩
@@ -96,7 +96,7 @@ theorem r_bytelit {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L
         (x.src.node? (rdLo8 (x.img.us ++ x.sus) s.regs.rbx.toBitVec).toNat).isSome = true
       rw [hrd8]; exact ⟨hctop, hnc⟩
     · show ConLecheX86.Prove.F5c.StackFit x.lo x.lim (s.regs.rsp.toBitVec - 8) needKid
-      exact ⟨hfit1, by simp only [needKid]; omega⟩
+      exact ⟨hfit1, by simp only [needKid]; lia⟩
     · show (rdLo8 (x.img.us ++ x.sus) s.regs.rbx.toBitVec).toNat < n
       rw [hrd8]; exact hcn
   case hacc =>
@@ -133,7 +133,7 @@ theorem r_bytelit {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L
       simp only [ConLecheX86.F2.Prove.Store.mkByteLitVC, mkVC2, StoreCells2, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       rw [memRegion_zero, SepProp.emp_sepConj]
       xent
-    case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; omega
+    case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; lia
     case hdf => rfl
     case hargs => exact ⟨hok1, hvok1, hlr1, hdc1⟩
     case hacc => exact ⟨hsa1, hva1, trivial⟩
@@ -164,13 +164,13 @@ theorem r_bytelit {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L
       xcut GoCut.out
       · refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, hal, hargs, hacc, hrd, hlim⟩, ?_, ?_⟩
         all_goals first
-          | assumption | rfl | exact hkept | (xnormt; first | assumption | rfl | exact hkept) | omega
+          | assumption | rfl | exact hkept | (xnormt; first | assumption | rfl | exact hkept) | lia
       · refine Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left
           (goDone_intro ⟨hP, hok2, hvok2, hva2, grow_trans' hgr1 hgr2, hlr2, (done4 (v' := .e (.strLit _)) hmk2 hok1.wf hok1 hgr2 (fun _ => hfw2 2 (List.mem_singleton.mpr rfl)) hsok1 hsag1 hlim1 hdecl1 hnw1 hcz1 (fun ⟨_, _, hv⟩ => by cases hv) hpz1 hpk2)⟩)))) ?_
         simp only [GoArgs.cells, StoreCells2]
         rw [hs8, area_split h8, ← h14, ← h15]
         xsep hm
-      all_goals first | decide | omega | (simp only [GoCut.meas]; omega)
+      all_goals first | decide | lia | (simp only [GoCut.meas]; lia)
 
 /-- **The literal arm** (tag 10): a string literal or a byte array literal, by the mark in the node's word 1. -/
 theorem r_lit {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : LoopCuts V) (hmk : Makers V)

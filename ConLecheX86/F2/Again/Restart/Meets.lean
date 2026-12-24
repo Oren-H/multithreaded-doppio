@@ -17,10 +17,10 @@ namespace ConLecheX86.F2.Again.Restart
 
 /-- The reservation of 32 bytes: the pad, a callee's return cell, and what the callee itself may use. -/
 theorem stack32 (r : BitVec 64) : memRegion (r - BitVec.ofNat 64 32) 32 = memRegion (r - 32#64) 16 ∗ (memRegion (r - 16#64) 8 ∗ memRegion (r - 8#64) 8) := by
-  have h1 := memRegion_split (r - 32#64) 16 16 (by omega)
-  have h2 := memRegion_split (r - 16#64) 8 8 (by omega)
-  rw [show r - 32#64 + BitVec.ofNat 64 16 = r - 16#64 by bv_omega] at h1
-  rw [show r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 by bv_omega] at h2
+  have h1 := memRegion_split (r - 32#64) 16 16 (by lia)
+  have h2 := memRegion_split (r - 16#64) 8 8 (by lia)
+  rw [show r - 32#64 + BitVec.ofNat 64 16 = r - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h1
+  rw [show r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h2
   rw [← h2]
   exact h1
 
@@ -55,6 +55,14 @@ theorem open_mem {r ra S B : BitVec 64} {ws : List (BitVec 64)} {img0 : StoreImg
   unfold StateW CallMem Along
   rw [hC, show zeroWords S [] = emp from rfl, emp_sepConj]
   xent
+
+theorem stack_front {r ra S B : BitVec 64} {ws : List (BitVec 64)} {img0 : StoreImg2} {g0 : GenImg} {tb p0 s0 ib im : BitVec 64} {n : Nat} {A R : SepProp} :
+    memRegion ib n ∗ (((S + 920#64) ↦₆₄ ib) ∗ ((S + 640#64) ↦₆₄ im) ∗ (Along r ra S B ws img0 g0 tb p0 s0 A R)) =
+      memRegion (r - 32#64) 16 ∗ (memRegion ib n ∗ (((S + 920#64) ↦₆₄ ib) ∗ ((S + 640#64) ↦₆₄ im) ∗ ((r ↦₆₄ ra) ∗ memRegion (r - 8#64) 8 ∗ StoreWords S img0 ∗ GenWords S g0 ∗ ((S + 2104#64) ↦₆₄ p0) ∗
+        ((S + 2048#64) ↦₆₄ s0) ∗ ((S + 384#64) ↦₆₄ tb) ∗ ((S + 2144#64) ↦₆₄ B) ∗ ((S + 57737216#64) ↦₆₄* ws) ∗ A ∗ R))) := by
+  unfold Along
+  generalize S + 57737216#64 = C
+  ac_rfl
 
 /-- The areas that stay zero: all but the table of the bound variables. -/
 abbrev keptAreas : List (Nat × Nat) := restartAreas.filter fun p => p.1 ≠ bvarOff
@@ -111,12 +119,12 @@ theorem areasOK {S : BitVec 64} (hal : S.toNat % 8 = 0) (hS : S.toNat + 10267656
   intro p hp
   obtain ⟨h1, h2, h3, h4⟩ := areas_in p hp
   have e : (S + BitVec.ofNat 64 p.1).toNat = S.toNat + p.1 := by
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := p.1) (by omega), Nat.mod_eq_of_lt (by omega)]
-  exact ⟨by rw [e]; omega, h2, h3, by omega, by rw [e]; omega, hacc p hp⟩
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := p.1) (by lia), Nat.mod_eq_of_lt (by lia)]
+  exact ⟨by rw [e]; lia, h2, h3, by lia, by rw [e]; lia, hacc p hp⟩
 
 set_option maxHeartbeats 1000000 in
-/-- **`cap_restart` meets `capRestartC`** at every placement of its text, given its three callees' contracts. -/
 theorem restart_meets_code {k : Nat} (hk : XInfixAt codeRestart k) (hz : ConLecheX86.Prove.Cap16.ZeroSide.zwC.Meets 0 (Kraken.Labels.label! "cap_zero_seen"))
+    (hza : zaC.Meets 16 (Kraken.Labels.label! "cap_zero_again"))
     (hu : capUnresolveC.Meets 0 (Kraken.Labels.label! "cap_unresolve")) (hr : ConLecheX86.F2.Flush.Rehash.capRehashC2.Meets 16 (Kraken.Labels.label! "cap_rehash")) :
     capRestartC.Meets 32 (Kraken.Labels.label! "cap_restart") := by
   intro x R ra t hcall hargs hacc hstk
@@ -125,7 +133,7 @@ theorem restart_meets_code {k : Nat} (hk : XInfixAt codeRestart k) (hz : ConLech
   obtain ⟨h14, h15, hwl, hp0, hs0, hent, hS8, hSn, htb, hlen, hn64, hn1, hib8, hibn, hok, hzero, htiled, htop, hsmall, hmarks, hhalves, hsame, -, -, happ, hlam, hpi, hgen⟩ := hargs
   obtain ⟨hwS, hrC, hareas, hwib, haccS, haccG⟩ := hacc
   have hA := areasOK hS8 hSn hareas
-  have hib : AreaOK x.ib x.n := ⟨hib8, hn64, hn1, by have := x.ib.isLt; have := hlen; have := (((x.im >>> 4) + 1#64) <<< 4).isLt; omega, hibn, hwib⟩
+  have hib : AreaOK x.ib x.n := ⟨hib8, hn64, hn1, by have := x.ib.isLt; have := hlen; have := (((x.im >>> 4) + 1#64) <<< 4).isLt; lia, hibn, hwib⟩
   have hwT : WrOK x.tb 262144 := by rw [htb]; exact hareas (bvarOff, 262144) (by decide)
   obtain ⟨q7, pF, -⟩ := part_at (show XInfixAt (_ ++ zF) k from hk)
   obtain ⟨q6, pE, eE⟩ := part_at (show XInfixAt (_ ++ zE) k from q7)
@@ -143,7 +151,9 @@ theorem restart_meets_code {k : Nat} (hk : XInfixAt codeRestart k) (hz : ConLech
   refine wpS_conseq (M' := Satisfies _) (fun m hm => Satisfies.mono (open_mem hent) hm) ?_
   rw [areas_eq] at hA ⊢
   refine zA_walk pA eA hz hs0' hal hstk h14 hA (fun s1 hs1 hA1 => ?_)
-  refine zB_walk pB eB hz hs1 hal hstk h14 hA1 (fun s2 hs2 hA2 => ?_)
+  rw [stack_front]
+  refine zB_walk pB eB hz hza hs1 hal hstk h14 hA1 (fun s2 hs2 hA2 => ?_)
+  rw [← stack_front]
   refine zC_walk pC eC hz hs2 hal hstk h14 (RdOK.of_wr hwS) hib hlen (fun s3 hs3 => ?_)
   refine zD_walk pD eD hz hs3 hal hstk h14 hA2 (fun s4 hs4 hA4 => ?_)
   refine zE_walk pE eE hz hs4 hal hstk h14 hA4 (fun s5 hs5 _ => ?_)

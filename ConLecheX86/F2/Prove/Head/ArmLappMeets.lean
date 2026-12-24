@@ -25,7 +25,7 @@ variable {post : MachineState → Prop} {i : Nat}
 
 /-- **The application's arm with levels still to come.** -/
 theorem arm_lapp {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (runP K C n y)) (falls : StepFalls L (runP K C n y)) (hend : EndsAt t R post)
-    (hlv : (lvC (KView.withEnv W) (fun fe => (C fe y.e (K fe n y.e)).lv) n).Meets 0 (Kraken.Labels.label! "wm_lv")) (f x : Handle) (g : G W) :
+    (hlv : (lvC (KView.withEnv W) (fun fe => (C fe y.e (K fe n y.e)).lv) n).Meets 0 (Kraken.Labels.label! "asks_wm_lv")) (f x : Handle) (g : G W) :
     (ConLecheX86.F2.Prove.Head.cuts L hs K C wm n y R ra t b M).Region post (.arm true (.app f x) g) := by
   intro s hpre m hmem
   obtain ⟨h, hv, -⟩ := hpre
@@ -39,7 +39,7 @@ theorem arm_lapp {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (r
       | .rcd g f x L' => r_rcd hk hk' keeps falls hend hlv g f x L'
       | .rec0 g f x => r_rec0 hk' g f x
       | .next g f x A' w' => r_next hk' keeps falls g f x A' w') (.app g f x) (l := "wm_run__lapp") rfl (s := { s with dmem := m })
-    ⟨h.regs (.inr rfl) ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ rfl, by omega, hv⟩ hmem
+    ⟨h.regs (.inr rfl) ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ rfl, by lia, hv⟩ hmem
 
 end
 

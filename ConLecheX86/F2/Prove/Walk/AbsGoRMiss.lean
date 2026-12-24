@@ -23,7 +23,7 @@ theorem rMiss_tag8 (us : List (BitVec 32)) (j : Nat) :
   simp only [ConLecheX86.Prove.Store.fld, hdrAt, BitVec.toNat_setWidth, Nat.pow_zero, Nat.div_one]
   show (us.getD j 0#32).toNat % 2 ^ 8 = (us.getD j 0#32).toNat % 2 ^ 64 % 2 ^ 8
   have := (us.getD j 0#32).isLt
-  rw [Nat.mod_eq_of_lt (by omega : (us.getD j 0#32).toNat < 2 ^ 64)]
+  rw [Nat.mod_eq_of_lt (by lia : (us.getD j 0#32).toNat < 2 ^ 64)]
 
 omit [XHost] in
 /-- The low byte of the header unit of a viewed node is its tag. -/
@@ -39,7 +39,7 @@ omit [XHost] in
 theorem rMiss_fvt32 (u : BitVec 32) :
     (u &&& 256#32 = 0#32) ↔ ConLecheX86.Prove.Store.fld (BitVec.setWidth 64 u) 8 1 = 0 := by
   have e : BitVec.setWidth 32 (BitVec.setWidth 64 u) = u := by
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; have := u.isLt; omega
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; have := u.isLt; lia
   have := rMiss_fvt (BitVec.setWidth 64 u)
   rwa [e] at this
 
@@ -57,11 +57,11 @@ theorem rMiss_cut {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {f :
   · rw [hfv] at hb
     simp only [Bool.false_eq_true, eq_iff_iff, iff_false] at hb
     simp only [Bool.not_false, iff_true]
-    omega
+    lia
   · rw [hfv] at hb
     simp only [eq_iff_iff, iff_true] at hb
     simp only [Bool.not_true, Bool.false_eq_true, iff_false]
-    omega
+    lia
 
 omit [XHost] in
 /-- The rest below the two words of `abs_go__miss` (`r` = the entry's `rsp`): the application arm's word, the
@@ -73,10 +73,10 @@ theorem rMiss_rest3 (r : BitVec 64) {dd : Nat} (h32 : 32 ≤ dd) (hd : dd < 2 ^ 
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
     have := r.isLt
-    omega
-  rw [ea, region_top_split (n := 8) (by omega) (by omega), show r - 16#64 - BitVec.ofNat 64 8 = r - 24#64 by bv_omega,
-    region_top_split (r := r - 24#64) (n := 8) (by omega) (by omega), show r - 24#64 - BitVec.ofNat 64 8 = r - 32#64 by bv_omega,
-    show dd - 16 - 8 - 8 = dd - 32 by omega]
+    lia
+  rw [ea, region_top_split (n := 8) (by lia) (by lia), show r - 16#64 - BitVec.ofNat 64 8 = r - 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    region_top_split (r := r - 24#64) (n := 8) (by lia) (by lia), show r - 24#64 - BitVec.ofNat 64 8 = r - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show dd - 16 - 8 - 8 = dd - 32 by lia]
 
 omit [XHost] in
 /-- The application arm's frame below its three words: the callee's return cell and its reservation `dd - 32`. -/
@@ -87,9 +87,9 @@ theorem rMiss_split32 (r : BitVec 64) {dd : Nat} (h32 : 32 ≤ dd) (hd : dd < 2 
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
     have := r.isLt
-    omega
-  rw [ea, region_top_split (n := 8) (by omega) (by omega), show r - 24#64 - BitVec.ofNat 64 8 = r - 32#64 by bv_omega,
-    show dd - 24 - 8 = dd - 32 by omega]
+    lia
+  rw [ea, region_top_split (n := 8) (by lia) (by lia), show r - 24#64 - BitVec.ofNat 64 8 = r - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show dd - 24 - 8 = dd - 32 by lia]
 
 /-- The callee's stack 32 bytes below the entry's (`32 + D ≤ dd`). -/
 theorem rMiss_stk32 {dd D : Nat} {r : BitVec 64} (h : StackAt dd r) (hD : 32 + D ≤ dd) :
@@ -99,10 +99,10 @@ theorem rMiss_stk32 {dd D : Nat} {r : BitVec 64} (h : StackAt dd r) (hD : 32 + D
       ((r - 32#64 - BitVec.ofNat 64 D).toNat + j) % 2 ^ 64 := by
     intro j _
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   refine ⟨fun j hj => ?_, fun j hj => ?_⟩
-  · have := h.1 (dd - 32 - D + j) (by omega); rwa [key j hj] at this
-  · have := h.2 (dd - 32 - D + j) (by omega); rwa [key j hj] at this
+  · have := h.1 (dd - 32 - D + j) (by lia); rwa [key j hj] at this
+  · have := h.2 (dd - 32 - D + j) (by lia); rwa [key j hj] at this
 
 set_option maxHeartbeats 4000000 in
 /-- **The region of `abs_go__miss`**: the stack guard (give up); the key and the slot address pushed; a node that
@@ -133,11 +133,11 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hd6
       exact go_end ⟨GiveUp.exhausted, h14, h15, hdf, hkept⟩ hm (by ((repeat refine af_cons ?_); exact af_base _))
     have hge : x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat := by
       have h1 : s.regs.rsp.toBitVec.ult x.lim = false := by assumption
-      rw [← hsp]; simp only [BitVec.ult, decide_eq_false_iff_not] at h1; omega
+      rw [← hsp]; simp only [BitVec.ult, decide_eq_false_iff_not] at h1; lia
     have hge' : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by rw [hsp]; exact hge
     have hdd' := hdd hge'
-    have h48 : 48 ≤ dd := by omega
-    have h32 : 32 ≤ dd := by omega
+    have h48 : 48 ≤ dd := by lia
+    have h32 : 32 ≤ dd := by lia
     have hal_t : t.regs.rsp.toBitVec.toNat % 16 = 8 := by rw [← hsp]; exact hal
     have hdd_t : t.regs.rsp.toBitVec.toNat + 48 + mk ≤ dd + x.lim.toNat := by rw [← hsp]; exact hdd'
     have hr13_t : t.regs.r13.toBitVec.toNat = x.d + x.k * 2 ^ 32 := by rw [← h13']; exact h13
@@ -149,8 +149,8 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hd6
     have hstk_t : StackOK dd t := by show StackAt dd t.regs.rsp.toBitVec; rw [← hsp]; exact hstk
     obtain ⟨v, hv⟩ := view_of_isSome hhd_t
     have htag := rMiss_tag hok hv
-    obtain ⟨hrs, hws⟩ := stack_top hstk (n := 40) (by omega)
-    rw [rMiss_split _ (by omega) hd64, rMiss_rest3 _ h32 hd64]
+    obtain ⟨hrs, hws⟩ := stack_top hstk (n := 40) (by lia)
+    rw [rMiss_split _ (by lia) hd64, rMiss_rest3 _ h32 hd64]
     xnormt
     have hax : BitVec.setWidth 8 s.regs.rax.toBitVec = BitVec.ofNat 8 (tagOf (.e v)) := hal8.trans htag
     by_cases h5 : tagOf (.e v) = 5
@@ -201,7 +201,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hd6
           exact ((s.regs.rsp.toBitVec - 24#64) ↦₆₄ s.regs.r12.toBitVec) ∗
             ((s.regs.rsp.toBitVec - 16#64) ↦₆₄ s.regs.rcx.toBitVec) ∗
             ((s.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rdx.toBitVec) ∗ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ R
-        case hd => omega
+        case hd => lia
         case hmem =>
           simp only [absGoC, AbsArgs.sub, LS.ofArgs, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64,
             LiftCells, StoreCells2, HotCellsApp2, HotCells]
@@ -209,23 +209,23 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hd6
           xent
         case hal =>
           show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0
-          bv_omega
+          ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
         case hdf => exact hdf
         case hargs =>
           simp only [absGoC, AbsArgs.sub, LS.ofArgs, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
           refine ⟨hok, hvok, h13, hd32, hk32, by rw [hlo]; exact hf32, by rw [hlo]; exact hka.1, hc0,
             by rw [hlo]; exact hcF, hlen, hnw, hmemo, hst, hlim, ?_⟩
           intro _
-          have e : (s.regs.rsp.toBitVec - 24#64 - 8).toNat = s.regs.rsp.toBitVec.toNat - 32 := by bv_omega
+          have e : (s.regs.rsp.toBitVec - 24#64 - 8).toNat = s.regs.rsp.toBitVec.toNat - 32 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
           rw [e]
-          omega
+          lia
         case hacc =>
           simp only [absGoC, AbsArgs.sub, LS.ofArgs, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
           exact ⟨hacc, hvacc, hwA⟩
         case hstk =>
           show StackAt (dd - 32) (s.regs.rsp.toBitVec - 24#64 - 8)
-          rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by bv_omega]
-          exact rMiss_stk32 hstk (by omega)
+          rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+          exact rMiss_stk32 hstk (by lia)
         case hend =>
           intro ra' a' s2 hends hm'
           exact Runs.done (Or.inl (go_end (GiveUpAt.trans hends h14 h15 hkept) hm' (by xaf)))
@@ -245,8 +245,8 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hd6
           · refine ⟨⟨hFr _ rfl rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩, hbx, hbp⟩, hv, ?_, ?_, hOK⟩
             · rw [← hrsi, awrE_go_of (st := x.st) hE.img.wf hka.1 hrun]
               simp only [BitVec.toNat_setWidth]
-              rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)]
-            · simp only [BitVec.toNat_setWidth]; omega
+              rw [Nat.mod_eq_of_lt (by lia), Nat.mod_eq_of_lt (by lia)]
+            · simp only [BitVec.toNat_setWidth]; lia
           · simp only [Mem3, Pushed3, LSCells, LiftCells]
             rw [← hsp, rMiss_split32 _ h32 hd64, ← hrdx, ← hrcx, ← h12, ← h14, ← h15]
             xnormt

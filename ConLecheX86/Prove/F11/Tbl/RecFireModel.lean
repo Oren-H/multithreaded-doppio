@@ -224,6 +224,6 @@ theorem tag_const_iff (v : NodeE) : ConLecheX86.Prove.Store.tagOf (.e v) = 4 ↔
   cases v <;> simp [ConLecheX86.Prove.Store.tagOf]
 
 theorem round8_mul8 (n : Nat) : round8 (8 * n) = 8 * n := by
-  unfold round8; omega
+  unfold round8; lia
 
 end ConLecheX86.Prove.F11.Tbl.RecFire

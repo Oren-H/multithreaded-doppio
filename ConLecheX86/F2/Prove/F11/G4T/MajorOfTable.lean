@@ -61,11 +61,11 @@ theorem frame13 {lo r : BitVec 64} (h : lo.toNat + 104 ≤ r.toNat) :
       memRegion lo ((r - 104#64).toNat - lo.toNat) := by
   have hr := r.isLt
   have hsub : (r - 104#64).toNat = r.toNat - 104 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [memRegion_split_below (n := 104) h, hsub]
   have st : ∀ k : Nat, k + 8 ≤ 104 → r - BitVec.ofNat 64 (k + 8) + BitVec.ofNat 64 8 = r - BitVec.ofNat 64 k := by
     intro k hk; apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [show r - BitVec.ofNat 64 104 = r - 104#64 from rfl,
     region_cut (r - 104#64) (r - 96#64) 8 96 104 (st 96 (by decide)) rfl (by decide),
     region_cut (r - 96#64) (r - 88#64) 8 88 96 (st 88 (by decide)) rfl (by decide),
@@ -123,9 +123,9 @@ theorem wpS_ibl [XHost] {p : Program} {Q : MachineData → Prop} {E : Int64 → 
   rw [sepConj_assoc, pure_sepConj] at hv
   exact h vs hv.1 m ⟨hh, hv.2, hk⟩
 
-theorem round8_le (n : Nat) : n ≤ round8 n := by unfold round8; omega
+theorem round8_le (n : Nat) : n ≤ round8 n := by unfold round8; lia
 
-theorem round8_lt (n : Nat) : round8 n < n + 8 := by unfold round8; omega
+theorem round8_lt (n : Nat) : round8 n < n + 8 := by unfold round8; lia
 
 /-- An allocation of `n ≤ lim - top` bytes keeps the room's invariant at the new top. -/
 theorem room_ok_alloc {base top lim : BitVec 64} {n : Nat} (h : IbRoomOK base top lim)
@@ -134,20 +134,20 @@ theorem room_ok_alloc {base top lim : BitVec 64} {n : Nat} (h : IbRoomOK base to
       (top + BitVec.ofNat 64 (round8 n)).toNat = top.toNat + round8 n := by
   obtain ⟨h1, h2, h3, h4⟩ := h
   have hl := lim.isLt
-  have hr : top.toNat + round8 n ≤ lim.toNat := by unfold round8; omega
+  have hr : top.toNat + round8 n ≤ lim.toNat := by unfold round8; lia
   have e : (top + BitVec.ofNat 64 (round8 n)).toNat = top.toNat + round8 n := by
     rw [BitVec.toNat_add, BitVec.toNat_ofNat]
-    have : round8 n < 2 ^ 64 := by omega
-    rw [Nat.mod_eq_of_lt this, Nat.mod_eq_of_lt (by omega)]
-  refine ⟨⟨by rw [e]; omega, by rw [e]; omega, ?_, h4⟩, e⟩
-  rw [e]; unfold round8; omega
+    have : round8 n < 2 ^ 64 := by lia
+    rw [Nat.mod_eq_of_lt this, Nat.mod_eq_of_lt (by lia)]
+  refine ⟨⟨by rw [e]; lia, by rw [e]; lia, ?_, h4⟩, e⟩
+  rw [e]; unfold round8; lia
 
 /-- The room's access facts at a higher top. -/
 theorem room_acc_mono [XHost] {S rt rt' rl : BitVec 64} (h : IbRoomAcc S rt rl) (h1 : rt.toNat ≤ rt'.toNat)
     (h2 : rt'.toNat ≤ rl.toNat) : IbRoomAcc S rt' rl := by
   refine ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.within ?_⟩
   have := rt.isLt; have := rt'.isLt
-  rw [BitVec.toNat_sub]; omega
+  rw [BitVec.toNat_sub]; lia
 
 /-- The spine's length is at most the handle (each app node takes two words below its parent). -/
 theorem numArgsS_le {st : Store} (hwf : st.WF2) : ∀ (N : Nat) {h : Handle} {n k : Nat}, h < N →
@@ -164,11 +164,11 @@ theorem numArgsS_le {st : Store} (hwf : st.WF2) : ∀ (N : Nat) {h : Handle} {n 
           have := numArgsS_le hwf N (Nat.lt_of_lt_of_le hf (Nat.le_of_lt_succ hh)) hk
           have := app_fn_gap hwf.toWF hv
           simp only [Handle] at *
-          omega
+          lia
         · rw [Red.numArgsS, hv] at hk; simp [hf] at hk
       · have hna : ∀ f a, v ≠ .app f a := fun f a e => hap ⟨f, a, e⟩
         rw [F5.Spine.numArgsS_other hv hna] at hk
-        cases hk; omega
+        cases hk; lia
 
 /-! ## The cuts -/
 
@@ -283,6 +283,6 @@ theorem fb_addrs (r : BitVec 64) :
     r - 104#64 + 56#64 = r - 48#64 ∧ r - 104#64 + 48#64 = r - 56#64 ∧ r - 104#64 + 40#64 = r - 64#64 ∧
     r - 104#64 + 32#64 = r - 72#64 ∧ r - 104#64 + 24#64 = r - 80#64 ∧ r - 104#64 + 16#64 = r - 88#64 ∧
     r - 104#64 + 8#64 = r - 96#64 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> bv_omega
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 end ConLecheX86.F2.Prove.F11.G4T.IbTargetMajorOf

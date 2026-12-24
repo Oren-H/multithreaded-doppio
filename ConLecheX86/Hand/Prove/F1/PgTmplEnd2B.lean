@@ -42,7 +42,7 @@ theorem put_len_te (LW : List (BitVec 64)) (top : Nat) (xs : List Nat) (h : top 
     (NatList.put LW top xs).length = LW.length := by
   show (LW.take top ++ xs.map (BitVec.ofNat 64) ++ LW.drop (top + xs.length)).length = _
   simp only [List.length_append, List.length_take, List.length_map, List.length_drop]
-  omega
+  lia
 
 omit [XHost] in
 theorem put0_take_te (LW : List (BitVec 64)) (xs : List Nat) :
@@ -68,7 +68,7 @@ theorem plat_thm_te (base : BitVec 64) (L : List (BitVec 8)) (wi : LImg) (N T Vv
   · show wi.c.LA.b = wi.c.LA.b + BitVec.ofNat 64 (8 * 0)
     simp
   · show 0 + ps.length ≤ ps.length
-    omega
+    lia
 
 def wiConst (wi : LImg) (N I : Nat) (us : List Nat) (f : BitVec 64) : LImg :=
   { wi with
@@ -86,6 +86,6 @@ theorem plat_const_te (base : BitVec 64) (L : List (BitVec 8)) (wi : LImg) (N I 
   · show wi.c.LA.b = wi.c.LA.b + BitVec.ofNat 64 (8 * 0)
     simp
   · show 0 + us.length ≤ us.length
-    omega
+    lia
 
 end ConLecheX86.F2.Prove.F1.PgLineC16BTmpl

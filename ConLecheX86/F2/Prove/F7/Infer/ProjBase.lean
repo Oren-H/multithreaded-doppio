@@ -82,11 +82,11 @@ theorem live_facts' {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h
   have hs := hok.wf.span h ent he
   have hs2 : (h : Nat) + ent.node.words ≤ st.top := hs.2
   have h3 : 3 ≤ ent.node.words := by
-    rw [hnode]; cases e <;> simp only [Node.words] <;> (try split) <;> omega
+    rw [hnode]; cases e <;> simp only [Node.words] <;> (try split) <;> lia
   have := hok.wf.top_le
   have := hok.wf.cap_le
   rw [hok.arena.len]
-  refine ⟨?_, by omega, by omega, by omega⟩
+  refine ⟨?_, by lia, by lia, by lia⟩
   rintro rfl
   exact absurd hs.1 (by decide)
 
@@ -97,7 +97,7 @@ theorem view_span {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h :
   obtain ⟨-, -, h2, h3, -⟩ := ConLecheX86.Prove.Store.live_facts2 hok hv
   have := hok.wf2.cap_le
   rw [hok.arena.len] at h3 ⊢
-  exact ⟨by omega, h3, this⟩
+  exact ⟨by lia, h3, this⟩
 
 theorem view_spanW {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat} {e : NodeE}
     (hv : st.viewE? h = some e) (w : Nat)
@@ -130,7 +130,7 @@ theorem len_call {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineD
       wpS rest Q E (afterCall s s') (SepProp.Satisfies P)) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (SepProp.Satisfies P) := by
   refine wpS_callR' (x := (⟨st, img, e⟩ : ConLecheX86.F2.Prove.F5.Spine.SpArgs)) (F := F) (D := 8) htgt hlen
-    (by omega) (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ hstk
+    (by lia) (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ hstk
   · show P ⊢ memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ ((X86WP.Heap.pointsToWords32 (callEntry s 0).noMem.regs.r15.toBitVec img.us) ∗ F)
     rw [callEntry_r15]; exact hmem
   · exact ⟨hok, hlive, hdi⟩
@@ -163,7 +163,7 @@ theorem fill_call {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Machine
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (SepProp.Satisfies P) := by
   refine wpS_callR' (x := ({ st := st, img := img, e := e, buf := buf, k := k, old := old } :
       ConLecheX86.F2.Prove.F5.Spine.FillArgs))
-    (F := F) (D := 8) htgt hfill (by omega) (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ hstk
+    (F := F) (D := 8) htgt hfill (by lia) (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ hstk
   · show P ⊢ memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗
       (((X86WP.Heap.pointsToWords32 (callEntry s 0).noMem.regs.r15.toBitVec img.us) ∗ X86WP.Heap.pointsToWords32 buf old) ∗ F)
     rw [callEntry_r15]; exact hmem
@@ -202,7 +202,7 @@ theorem fp_call {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineDa
           x.V.findV x.st x.n = some c) →
       wpS rest Q E (afterCall s s') (SepProp.Satisfies P)) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (SepProp.Satisfies P) := by
-  refine wpS_callR' (x := x) (F := F) (D := 8) htgt hc (by omega) (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ hstk
+  refine wpS_callR' (x := x) (F := F) (D := 8) htgt hc (by lia) (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ hstk
   · show P ⊢ memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗
       ((StoreCells2 (callEntry s 0).noMem.regs.r15.toBitVec (callEntry s 0).noMem.regs.r14.toBitVec x.img ∗
         EnvCells (callEntry s 0).noMem.regs.r14.toBitVec x.e) ∗ F)
@@ -265,12 +265,12 @@ theorem wpS_callKc {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Machin
   have hsp := ConLecheX86.Prove.F7.callEntry_rsp s 0
   have hrl := s.regs.rsp.toBitVec.isLt
   have hsub : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hsplit : memRegion y.lo (s.regs.rsp.toBitVec.toNat - y.lo.toNat) =
       memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗
         memRegion y.lo ((s.regs.rsp.toBitVec - 8#64).toNat - y.lo.toNat) := by
-    rw [memRegion_split_below (n := 8) (by omega), hsub]
-  refine wpS_callR' htgt hc (x := y) (F := F) (D := 8) (by omega) (by decide) ?_ hal hdf hargs ?_ ?_ ?_ ?_
+    rw [memRegion_split_below (n := 8) (by lia), hsub]
+  refine wpS_callR' htgt hc (x := y) (F := F) (D := 8) (by lia) (by decide) ?_ hal hdf hargs ?_ ?_ ?_ ?_
   · rw [hpre]
     refine SepProp.entails_trans hmem ?_
     show _ ⊢ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 8) 8 ∗
@@ -302,7 +302,7 @@ theorem wpS_callKc {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Machin
     refine ⟨hacc, hxacc, ?_⟩
     rw [hsp]; exact harea
   · show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
-    exact StackArea.guard (slack := 0) harea (by have := harea.1; omega)
+    exact StackArea.guard (slack := 0) harea (by have := harea.1; lia)
 
 end CallKc
 

@@ -1,5 +1,5 @@
 import ConLecheX86.Carry.Tie
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.Prove.F9.DeclTbl30C16
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
@@ -19,8 +19,8 @@ open ConLecheX86.Prove.F9.Decl (Iface)
 open ConLecheX86.Prove.F9.Flush (FlushI)
 
 set_option maxRecDepth 100000 in
-theorem f2_drv_fold_infix : ConLecheX86.Text.Version26.fn.drv_fold <:+: ConLecheX86.Text.Version26.code := by
-  delta ConLecheX86.Text.Version26.code
+theorem f2_drv_fold_infix : ConLecheX86.Text.Version29.fn.drv_fold <:+: ConLecheX86.Text.Version29.code := by
+  delta ConLecheX86.Text.Version29.code
   infix_tree
 
 variable {ro : Program}
@@ -31,11 +31,11 @@ theorem hfold_fam (IM : CallArgs → ∀ [XHost], Iface)
     (CM : ∀ (a : CallArgs), ∀ [XHost], ∃ Cu, ConLecheX86.F2.Cap16.DrvFoldR.CurLaws (IM a) (LM a) Cu)
     (NM : ∀ (a : CallArgs), ∀ [XHost], ConLecheX86.F2.Prove.F9.FlushR.StartStep (LM a))
     (EM : ∀ (a : CallArgs), ∀ [XHost], ConLecheX86.F2.Prove.F9.FlushR.RiseStep (LM a))
-    (hstep : ∀ (a : CallArgs), ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro],
+    (hstep : ∀ (a : CallArgs), ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ro],
       (ConLecheX86.Prove.F9.ArmX.stepXC (IM a)).Meets 0 (Kraken.Labels.label! "decl_step"))
-    (hflush : ∀ (a : CallArgs), ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro],
+    (hflush : ∀ (a : CallArgs), ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ro],
       (ConLecheX86.F2.Prove.F9.FlushR.flushCR (IM a) (LM a)).Meets 0 (Kraken.Labels.label! "cap_flush")) :
-    ∀ (a : CallArgs), ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro],
+    ∀ (a : CallArgs), ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ro],
       (ConLecheX86.Prove.F9.ArmX.withTbl
         (ConLecheX86.Prove.F9.Decl.Cap16Fold.foldFC (IM a) (LM a))).Meets 0
           (Kraken.Labels.label! "drv_fold") := by

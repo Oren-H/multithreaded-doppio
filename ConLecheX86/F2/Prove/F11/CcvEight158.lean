@@ -55,7 +55,7 @@ theorem repAt_step {cap : Nat} {fe : EnvV} {x x' : KImg T.V} {s s' : RState}
   have h1 : x.img.us.length = s.store.cap := hk.1.arena.len
   have h2 : s.store.cap = cap := cap_of_repAt T hr
   have h3 : x'.img.us.length = x.img.us.length := hg.1
-  omega
+  lia
 
 /-! ## `infer` -/
 

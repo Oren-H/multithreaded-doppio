@@ -154,7 +154,7 @@ theorem add {n : Handle} (hinv : LpInvU st U D ws) (hn : n ∉ D) (hlen : D.leng
     simp only [List.mem_singleton] at hb
     subst hb; subst hab
     exact hn ha
-  refine ⟨by simp only [List.length_append, List.length_cons, List.length_nil]; omega, hnd', fun i hi hk => ?_⟩
+  refine ⟨by simp only [List.length_append, List.length_cons, List.length_nil]; lia, hnd', fun i hi hk => ?_⟩
   obtain ⟨hnode, hm⟩ := hs i hi hk
   exact ⟨hnode, hm.mono hnd'⟩
 
@@ -171,13 +171,13 @@ theorem write_slot (hinv : LpInvU st U D ws) (i : Nat) {k m : BitVec 64}
   simp only [List.length_set] at hj
   by_cases hij : i = j
   · subst hij
-    have h1 : ¬ (2 * i + 1 = 2 * i) := by omega
+    have h1 : ¬ (2 * i + 1 = 2 * i) := by lia
     simp only [List.getElem_set, h1, ite_false, ite_true]
     exact hs
-  · have h1 : ¬ (2 * i + 1 = 2 * j) := by omega
-    have h2 : ¬ (2 * i = 2 * j) := by omega
-    have h3 : ¬ (2 * i + 1 = 2 * j + 1) := by omega
-    have h4 : ¬ (2 * i = 2 * j + 1) := by omega
+  · have h1 : ¬ (2 * i + 1 = 2 * j) := by lia
+    have h2 : ¬ (2 * i = 2 * j) := by lia
+    have h3 : ¬ (2 * i + 1 = 2 * j + 1) := by lia
+    have h4 : ¬ (2 * i = 2 * j + 1) := by lia
     simp only [List.getElem_set, h1, h2, h3, h4, ite_false]
     exact hsl j hj
 
@@ -209,11 +209,11 @@ theorem DictOK.add {D : List Handle} {dw : List (BitVec 32)} (hd : DictOK D dw) 
   rw [List.getD_eq_getElem?_getD]
   by_cases hjD : j = D.length
   · subst hjD
-    rw [List.getElem?_set_self (by omega), Option.getD_some, List.getElem_append_right (by omega)]
+    rw [List.getElem?_set_self (by lia), Option.getD_some, List.getElem_append_right (by lia)]
     simp only [Nat.sub_self, List.getElem_cons_zero, BitVec.toNat_ofNat]
     exact Nat.mod_eq_of_lt hn
-  · rw [List.getElem?_set_ne (Ne.symm hjD), ← List.getD_eq_getElem?_getD, hj j (by omega),
-      List.getElem_append_left (by omega)]
+  · rw [List.getElem?_set_ne (Ne.symm hjD), ← List.getD_eq_getElem?_getD, hj j (by lia),
+      List.getElem_append_left (by lia)]
 
 /-- The name at index `j < D.length` read from the words. -/
 theorem DictOK.get {D : List Handle} {dw : List (BitVec 32)} (hd : DictOK D dw) {j : Nat} (hj : j < D.length) :

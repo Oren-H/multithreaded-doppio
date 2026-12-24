@@ -193,15 +193,15 @@ theorem bcall {bodyF : Bool → KnotH → EnvV → Nat → Handle → Handle →
   obtain ⟨hs, hst, hprobe, hrep1, hG1, hX1, hpk1, hφ1'⟩ := hf
   obtain ⟨-, -, -, hla, hlb, -, hφn, hφt, -, -, -, hφ1, -, hab⟩ := id hst
   obtain ⟨hdi, hsi, hdx⟩ := ha
-  obtain ⟨f, rfl⟩ : ∃ f, n = f + 1 := ⟨n - 1, by omega⟩
+  obtain ⟨f, rfl⟩ : ∃ f, n = f + 1 := ⟨n - 1, by lia⟩
   refine fcall V K (bodyF := bodyF) (P := P) (φ1 := φ1) (F := FTop V x P R ra t M) (X := ((t.regs.rsp.toBitVec - 40#64) ↦₆₄
       ConLecheX86.Prove.Kept.PairImg.key x.a.a x.a.b) ∗
       ((t.regs.rsp.toBitVec - 32#64) ↦₆₄ setAddr (P.pi x.x.kept) x.a.a x.a.b) ∗ M ∗
-      (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec)) hst htgt (hbody f (by omega) hbelow) (nc := 0)
-    (⟨x.a.a, x.a.b, x.a.d⟩ : HHD) (by unfold cStackSlack; omega) hs hrep1 hG1 (by omega) (by omega)
+      (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec)) hst htgt (hbody f (by lia) hbelow) (nc := 0)
+    (⟨x.a.a, x.a.b, x.a.d⟩ : HHD) (by unfold cStackSlack; lia) hs hrep1 hG1 (by lia) (by lia)
     ⟨⟨hdi, hsi, hdx, hla.ext hX1, hlb.ext hX1⟩, hab⟩ (by simp only [FTop]; xent) ?_
   intro s2 v2 σ2 x2 φ2 hm2 hres2 hs2 hrep2 hG2 hX2 hφ2 hpk2
-  exact hret s2 v2 σ2 x2 φ2 hm2 hres2 ⟨hs2, hst, hprobe, hrep2, hG2, hX1.trans hX2, ConLecheX86.F2.Prove.F7.KPadsKept.trans hX1 hX2 hpk1 hpk2, by omega⟩ hX2
+  exact hret s2 v2 σ2 x2 φ2 hm2 hres2 ⟨hs2, hst, hprobe, hrep2, hG2, hX1.trans hX2, ConLecheX86.F2.Prove.F7.KPadsKept.trans hX1 hX2 hpk1 hpk2, by lia⟩ hX2
 
 set_option maxHeartbeats 8000000 in
 theorem r_mq {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle → Handle → RM Bool} (hk : XInfixAt ConLecheX86.F2.Prove.F7.V13.Defeq.code k) (P : PairKView V)
@@ -225,7 +225,7 @@ theorem r_mq {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle → H
   xrun hk
   refine wpS_ent ?_ (fcall V K (bodyF := bodyF) (P := P) (φ1 := φ1) (X := ((t.regs.rsp.toBitVec - 40#64) ↦₆₄ ConLecheX86.Prove.Kept.PairImg.key x.a.a x.a.b) ∗
       ((t.regs.rsp.toBitVec - 32#64) ↦₆₄ setAddr (P.pi x.x.kept) x.a.a x.a.b) ∗ MidD t s.regs.rdx.toBitVec ∗ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec))
-    (F := FTop V x P R ra t (MidD t s.regs.rdx.toBitVec)) hst (by xtgt) hmv (⟨x.a.d, x.a.a, x.a.b⟩ : MA) hnm (by exact hs) hrep1 hG1 (by omega) (by omega)
+    (F := FTop V x P R ra t (MidD t s.regs.rdx.toBitVec)) hst (by xtgt) hmv (⟨x.a.d, x.a.a, x.a.b⟩ : MA) hnm (by exact hs) hrep1 hG1 (by lia) (by lia)
     ⟨hdi, hsi, hdx, hla, hlb⟩ (by simp only [FTop]; xent) ?_)
   · simp only [CMem, FTop, MidD]
     rw [fr_top hs, l1, l2, l3, l4, l5, l6]
@@ -233,7 +233,7 @@ theorem r_mq {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle → H
   intro s2 v σ2 x2 φ2 hm2 hres2 hs2 hrep2 hG2 hX2 hφ2 hpk2
   have hrun : mqRun ⟨x.a.d, x.a.a, x.a.b⟩ x.σ = .ok (v, σ2) := hm2
   have hfr2 : ∀ s3, InF t s3 → Fr V n x t σ2 x2 φ2 s3 := fun s3 h3 =>
-    ⟨h3, hst, hprobe, hrep2, hG2, hX2, ConLecheX86.F2.Prove.F7.KPadsKept.trans (Store.Ext.refl _) hX2 hpk1 hpk2, by omega⟩
+    ⟨h3, hst, hprobe, hrep2, hG2, hX2, ConLecheX86.F2.Prove.F7.KPadsKept.trans (Store.Ext.refl _) hX2 hpk1 hpk2, by lia⟩
   obtain ⟨hrd2, -⟩ := fr_acc V hst hs2
   obtain ⟨m1, m2, m3, m4, m5, m6⟩ := fr_lits s2.regs.rsp.toBitVec
   simp only [CMem, FTop, MidD]
@@ -284,7 +284,7 @@ theorem defeq_mv {bodyF : Bool → KnotH → EnvV → Nat → Handle → Handle 
     (hKd : ∀ fe f e d a b, (K fe (f + 1) e).defeq d a b = memoB fe e (fun d a b => movedHF2 fe e d a b (bodyF e (K fe f e) fe d a b)) d a b)
     (n : Nat) (x : KArgs V HHD) (hn : 1 ≤ n) : (K x.fe n x.e).defeq x.a.d x.a.a x.a.b =
       memoB x.fe x.e (fun d a b => movedHF2 x.fe x.e d a b (bodyF x.e (K x.fe (n - 1) x.e) x.fe d a b)) x.a.d x.a.a x.a.b := by
-  obtain ⟨f, rfl⟩ : ∃ f, n = f + 1 := ⟨n - 1, by omega⟩
+  obtain ⟨f, rfl⟩ : ∃ f, n = f + 1 := ⟨n - 1, by lia⟩
   exact hKd _ _ _ _ _ _
 
 set_option maxHeartbeats 8000000 in
@@ -313,7 +313,7 @@ theorem r_mqafter {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle 
   have hpr : probeB x.fe x.e x.a.a x.a.b x.σ = .ok (none, x.σ) := by rw [probe_run, hprobe]
   have hput : ∀ σ3, putBM x.fe x.e x.a.a x.a.b v2 σ2 = .ok ((), σ3) → (K x.fe n x.e).defeq x.a.d x.a.a x.a.b x.σ = .ok (v2, σ3) := by
     intro σ3 hu
-    rw [defeq_mv V K hKd n x (by omega)]
+    rw [defeq_mv V K hKd n x (by lia)]
     exact memo_miss hab hpr (door_open hpx) hrun hu
   simp only [CMem, FTop, FMid, KCells, StoreCells2]
   rw [fr_top hs2, m1, m2, m3, m4, m5, m6, ← h15s]
@@ -347,7 +347,7 @@ theorem r_mqafter {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle 
     xcut (.after v2 σ2 x2 φ2)
     case pre =>
       refine ⟨hr2, hfr, ?_⟩
-      rw [defeq_mv V K hKd n x (by omega)]
+      rw [defeq_mv V K hKd n x (by lia)]
       exact memo_after hab hpr (door_open hpx) hrun (by simpa using hna) (by simpa using hnb)
     case mem =>
       simp only [CMem, FTop, FMid, KCells, StoreCells2]
@@ -362,10 +362,10 @@ theorem and_r {b c : Bool} (h : c = false) : (b && c) = false := by rw [h, Bool.
 
 /-- The pair's own words out of its slot. -/
 theorem slot_lo {p q : Nat} (hp : p < 2 ^ 32) (hq : q < 2 ^ 32) : (BitVec.setWidth 64 (BitVec.setWidth 32 (pack p q))).toNat = p := by
-  rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, pack_toNat hp hq]; omega
+  rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, pack_toNat hp hq]; lia
 
 theorem slot_hi {p q : Nat} (hp : p < 2 ^ 32) (hq : q < 2 ^ 32) : (BitVec.setWidth 64 (BitVec.setWidth 32 (pack p q >>> 32))).toNat = q := by
-  rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, pack_toNat hp hq]; omega
+  rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, pack_toNat hp hq]; lia
 
 set_option maxHeartbeats 8000000 in
 /-- **`defeq__mqlook`**: two equal sides: yes; else `pm_get`; a miss: on to the phase's entries where a key's bit is set, else to the question itself. -/
@@ -402,7 +402,7 @@ theorem r_look {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle →
       exact Bool.false_ne_true he.symm
     refine wpS_ent ?_ (fcall V K (bodyF := bodyF) (P := P) (φ1 := φ1) (X := ((t.regs.rsp.toBitVec - 40#64) ↦₆₄ ConLecheX86.Prove.Kept.PairImg.key x.a.a x.a.b) ∗
         ((t.regs.rsp.toBitVec - 32#64) ↦₆₄ setAddr (P.pi x.x.kept) x.a.a x.a.b) ∗ MidL t dw pw ∗ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec))
-      (F := FTop V x P R ra t (MidL t dw pw)) hst (by xtgt) hpg (⟨p, q⟩ : HH) hng (by exact hs) hrep1 hG1 (by omega) (by omega)
+      (F := FTop V x P R ra t (MidL t dw pw)) hst (by xtgt) hpg (⟨p, q⟩ : HH) hng (by exact hs) hrep1 hG1 (by lia) (by lia)
       ⟨by show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec)).toNat = p; rw [hax]; exact hlo,
         by show (BitVec.setWidth 64 (BitVec.setWidth 32 (s.regs.rax.toBitVec >>> 32))).toNat = q; rw [hax]; exact hhi, hlp, hlq⟩ (by simp only [FTop]; xent) ?_)
     · simp only [CMem, FTop, MidL]
@@ -415,7 +415,7 @@ theorem r_look {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle →
         injection h with h; injection h with h1 h2; exact ⟨h1, h2⟩
       have hax2 : s2.regs.rax.toBitVec.toNat = pgCode v := hres2
       have hfr2 : ∀ s3, InF t s3 → Fr V n x t σ1 x2 φ2 s3 := fun s3 h3 =>
-        ⟨h3, hst, hprobe, hrep2, hG2, hX1, ConLecheX86.F2.Prove.F7.KPadsKept.trans hX1 hX2 hpk1 hpk2, by omega⟩
+        ⟨h3, hst, hprobe, hrep2, hG2, hX1, ConLecheX86.F2.Prove.F7.KPadsKept.trans hX1 hX2 hpk1 hpk2, by lia⟩
       have hacc2 : KAcc V x.S x.B x2 := hacc.of_geom hG2
       have h15s : s2.regs.r15.toBitVec = x.B := by rw [hs2.2.1.2.2.2.2.2]; exact h15
       have hB2 : RdOK s2.regs.r15.toBitVec (4 * x2.img.us.length) := by rw [h15s]; exact hacc2.1.2.1
@@ -504,7 +504,7 @@ theorem r_mask {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle →
   xrun hk
   refine wpS_ent (SepProp.entails_refl _) (fcall V K (bodyF := bodyF) (P := P) (φ1 := φ1) (X := ((t.regs.rsp.toBitVec - 40#64) ↦₆₄ ConLecheX86.Prove.Kept.PairImg.key x.a.a x.a.b) ∗
         ((t.regs.rsp.toBitVec - 32#64) ↦₆₄ setAddr (P.pi x.x.kept) x.a.a x.a.b) ∗ MidL t dw (pack p q) ∗ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec))
-      (F := FTop V x P R ra t (MidL t dw (pack p q))) hst (by xtgt) hpg (⟨p, q⟩ : HH) hng (by exact hs) hrep1 hG1 (by omega) (by omega)
+      (F := FTop V x P R ra t (MidL t dw (pack p q))) hst (by xtgt) hpg (⟨p, q⟩ : HH) hng (by exact hs) hrep1 hG1 (by lia) (by lia)
       ⟨hdi, hsi, hlp, hlq⟩ (by simp only [FTop]; xent) ?_)
   intro s2 v σ2 x2 φ2 hm2 hres2 hs2 hrep2 hG2 hX2 hφ2 hpk2
   obtain ⟨hv, rfl⟩ : (if x.fe.ovl.isEmpty then none else σ1.getP x.e (p, q)) = v ∧ σ1 = σ2 := by
@@ -514,7 +514,7 @@ theorem r_mask {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle →
   have hpv := (probeV_phase hnone hbits).trans hv
   have hax2 : s2.regs.rax.toBitVec.toNat = pgCode v := hres2
   have hfr2 : ∀ s3, InF t s3 → Fr V n x t σ1 x2 φ2 s3 := fun s3 h3 =>
-    ⟨h3, hst, hprobe, hrep2, hG2, hX1, ConLecheX86.F2.Prove.F7.KPadsKept.trans hX1 hX2 hpk1 hpk2, by omega⟩
+    ⟨h3, hst, hprobe, hrep2, hG2, hX1, ConLecheX86.F2.Prove.F7.KPadsKept.trans hX1 hX2 hpk1 hpk2, by lia⟩
   xrun hk
   · rename_i hz
     obtain ⟨r, hr, hr1⟩ := pg_some hax2 hz
@@ -556,7 +556,7 @@ theorem r_old {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle → 
   xenter hk
   obtain ⟨hdw, ⟨hs, hst, hprobe, hrep1, hG1, hX1, hpk1, hφ1'⟩, ⟨hlp, hlq, hpl, hpx, hto⟩, hpq, hnone⟩ := hpre
   obtain ⟨-, h14, h15, hla, hlb, hrep, hφn, hφt, -, hacc, -, hφ1, -, hab⟩ := id hst
-  obtain ⟨f, rfl⟩ : ∃ f, n = f + 1 := ⟨n - 1, by omega⟩
+  obtain ⟨f, rfl⟩ : ∃ f, n = f + 1 := ⟨n - 1, by lia⟩
   have ha32 : x.a.a < 2 ^ 32 := hla.lt32 hrep.1.wf
   have hb32 : x.a.b < 2 ^ 32 := hlb.lt32 hrep.1.wf
   have hp32 : p < 2 ^ 32 := hlp.lt32 hrep1.1.wf
@@ -603,7 +603,7 @@ theorem r_old {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle → 
       (X := ((t.regs.rsp.toBitVec - 40#64) ↦₆₄ ConLecheX86.Prove.Kept.PairImg.key x.a.a x.a.b) ∗
         ((t.regs.rsp.toBitVec - 32#64) ↦₆₄ setAddr (P.pi x.x.kept) x.a.a x.a.b) ∗ MidO t dw (BitVec.setWidth 32 s2.regs.rax.toBitVec) (pack p q) ∗
           (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec))
-      hst (by xtgt) hpp (⟨p, q, v2⟩ : HHB) hnp (by exact hs2) hrep3 hG3 (by omega) (by omega)
+      hst (by xtgt) hpp (⟨p, q, v2⟩ : HHB) hnp (by exact hs2) hrep3 hG3 (by lia) (by lia)
       ⟨hlo, hhi, zxB hr2, hlp.ext hX2', hlq.ext hX2'⟩ (by simp only [FTop]; xent) ?_)
   · simp only [CMem, FTop, MidO]
     rw [fr_top hs2, m1, m2, m3, m4, m5, m6, sv.cells_set, ← h14s2]
@@ -621,7 +621,7 @@ theorem r_old {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle → 
   xcut (.mqafter v2 σ3 x3 φ3)
   case pre =>
     exact ⟨zxB hr2, ⟨hs3, hst, hprobe, hrep3', hG3', hXσ.trans hX3',
-      ConLecheX86.F2.Prove.F7.KPadsKept.trans hXσ hX3' hpkσ hpk3', by omega⟩,
+      ConLecheX86.F2.Prove.F7.KPadsKept.trans hXσ hX3' hpkσ hpk3', by lia⟩,
       hto v2 σ3 (memo_miss hpq (by rw [probe_run, hnone]) (door_open hpl) hrun2 hu3), hpx⟩
   case mem =>
     refine Satisfies.mono (cmem_mid V (midO_mid t dw (BitVec.setWidth 32 s2.regs.rax.toBitVec) (pack p q))) ?_

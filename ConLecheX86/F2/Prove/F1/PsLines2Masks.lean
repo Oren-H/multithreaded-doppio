@@ -63,8 +63,8 @@ theorem mcov_prev (hok : ImgOK p img m) (hp : 0 < p.exprs.size) : MCov m p.st (m
   unfold maskPrev
   split
   · rename_i h
-    have h1 := mcov_at hok (i := p.exprs.size - 1) (by omega)
-    rw [maskAt_lt hok (by omega)] at h1
+    have h1 := mcov_at hok (i := p.exprs.size - 1) (by lia)
+    rw [maskAt_lt hok (by lia)] at h1
     rw [hs]; exact h1
   · exact .beyond _ _
 

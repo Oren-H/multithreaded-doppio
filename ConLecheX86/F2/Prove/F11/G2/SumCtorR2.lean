@@ -60,9 +60,9 @@ theorem r_pins_pf {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T SumA)
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 88) % 2 ^ 64 := by
       rw [htsp, BitVec.toNat_add]; rfl
     have := s.regs.rsp.toBitVec.isLt
-    omega
+    lia
   have hts : t.regs.rsp.toBitVec - 88#64 = s.regs.rsp.toBitVec := by rw [htsp]; exact BitVec.add_sub_cancel _ _
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 88) (by omega)
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 88) (by lia)
   rw [hts] at hsr hsw
   have hpm' := hpm
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hlx, hlc, -⟩ := hpm'
@@ -74,17 +74,17 @@ theorem r_pins_pf {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T SumA)
   have hrA : RdOK s.regs.rsi.toBitVec (4 * (a.a.p.nP + (sms a.a).nIdx)) := by
     rw [hrsi]
     have := RdOK.of_wr (hwr.sub (g.st.A.toNat - a.rt.toNat) (4 * (a.a.p.nP + (sms a.a).nIdx)) (by
-      have := hroom.le2; omega))
+      have := hroom.le2; lia))
     rwa [show a.rt + BitVec.ofNat 64 (g.st.A.toNat - a.rt.toNat) = g.st.A by
       apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-      have := g.st.A.isLt; omega] at this
+      have := g.st.A.isLt; lia] at this
   have hrC : RdOK s.regs.rdi.toBitVec (4 * a.a.p.nP) := by
     rw [hrdi]
     have := RdOK.of_wr (hwr.sub (g.st.cqL.toNat - a.rt.toNat) (4 * a.a.p.nP) (by
-      have := hroom.le2; omega))
+      have := hroom.le2; lia))
     rwa [show a.rt + BitVec.ofNat 64 (g.st.cqL.toNat - a.rt.toNat) = g.st.cqL by
       apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-      have := g.st.cqL.isLt; omega] at this
+      have := g.st.cqL.isLt; lia] at this
   have hlA : (u32s g.st.xargs).length = a.a.p.nP + (sms a.a).nIdx := by simp [u32s, hlx]
   have hlC : (u32s g.st.cq.1).length = a.a.p.nP := by simp [u32s, hlc]
   delta LoopMem
@@ -100,7 +100,7 @@ theorem r_pins_pf {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T SumA)
     have heq : s.regs.rcx.toBitVec = s.regs.r13.toBitVec := by assumption
     have hjn : g.j = a.a.p.nP := by
       have := congrArg BitVec.toNat heq
-      omega
+      lia
     xrun hk
     have hrs : BitVec.setWidth 64 (BitVec.setWidth 32 (g.st.hdr.getD 2 0#64 >>> 32)) =
         BitVec.ofNat 64 a.a.p.resSort := by
@@ -109,7 +109,7 @@ theorem r_pins_pf {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T SumA)
       rw [zx, BitVec.toNat_ofNat, e1, Nat.mod_eq_of_lt]
       rw [← e1]; exact Nat.lt_trans (BitVec.isLt _) (by decide)
     xcut (.doms ⟨g.st, 0, g.σ, g.x, g.φ⟩)
-    · refine ⟨hb, rfl, Nat.zero_le _, r_pins_take hlc (fun i hi => hpref i (by omega)), ?_⟩
+    · refine ⟨hb, rfl, Nat.zero_le _, r_pins_take hlc (fun i hi => hpref i (by lia)), ?_⟩
       show @DoneF RState T.I a.fe g.st.xq.1 g.st.σ9 0 g.σ
       rw [hσ]; exact @DoneF.zero RState T.I a.fe g.st.xq.1 g.st.σ9
     · rw [hrsi, hrdi, hrs] at hm
@@ -118,13 +118,13 @@ theorem r_pins_pf {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T SumA)
       refine Satisfies.mono (r_pins_at16 (ro_give hinH')) ?_
       xsep hm
     · show 2 ^ 62 + ((sc a.a).2 - 0) < 2 ^ 63 + (a.a.p.nP - g.j)
-      omega
+      lia
   case h.hf =>
     have hne : (s.regs.rcx.toBitVec == s.regs.r13.toBitVec) = false := by assumption
     have hjn : s.regs.rcx.toBitVec.toNat < a.a.p.nP := by
       have h0 : s.regs.rcx.toBitVec ≠ s.regs.r13.toBitVec := by simpa using hne
       have : s.regs.rcx.toBitVec.toNat ≠ s.regs.r13.toBitVec.toNat := fun h => h0 (BitVec.eq_of_toNat_eq h)
-      omega
+      lia
     xrun hk
     case ht =>
       xend
@@ -133,11 +133,11 @@ theorem r_pins_pf {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T SumA)
       have hv : (u32s g.st.xargs).getD s.regs.rcx.toBitVec.toNat 0#32 =
           (u32s g.st.cq.fst).getD s.regs.rcx.toBitVec.toNat 0#32 := by assumption
       rw [hrcx] at hv hjn
-      have hpj := r_pins_eq32 (xs := g.st.xargs) (ys := g.st.cq.1) (j := g.j) (by rw [hlx]; omega) (by rw [hlc]; omega) (fun h hh => (hxa h hh).lt32 hwf) (fun h hh => (hcq h hh).lt32 hwf) hv
+      have hpj := r_pins_eq32 (xs := g.st.xargs) (ys := g.st.cq.1) (j := g.j) (by rw [hlx]; lia) (by rw [hlc]; lia) (fun h hh => (hxa h hh).lt32 hwf) (fun h hh => (hcq h hh).lt32 hwf) hv
       xcut (.pins ⟨g.st, g.j + 1, g.σ, g.x, g.φ⟩)
-      · refine ⟨hb, hrbx, hrsi, hrdi, ?_, (show g.j + 1 ≤ a.a.p.nP by omega), ?_, hσ⟩
+      · refine ⟨hb, hrbx, hrsi, hrdi, ?_, (show g.j + 1 ≤ a.a.p.nP by lia), ?_, hσ⟩
         · show (s.regs.rcx.toBitVec + 1#64).toNat = g.j + 1
-          rw [BitVec.toNat_add, hrcx]; simp only [BitVec.toNat_ofNat]; omega
+          rw [BitVec.toNat_add, hrcx]; simp only [BitVec.toNat_ofNat]; lia
         · intro i hi
           rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
           · exact hpref i hi
@@ -148,7 +148,7 @@ theorem r_pins_pf {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T SumA)
         refine Satisfies.mono (r_pins_at16 (ro_give hinH')) ?_
         xsep hm
       · show 2 ^ 63 + (a.a.p.nP - (g.j + 1)) < 2 ^ 63 + (a.a.p.nP - g.j)
-        omega
+        lia
 
 end R2
 

@@ -12,7 +12,7 @@ theorem ks_sub_toNat (pb : BitVec 64) {pa : Nat} (hpa : 4 * pa < 2 ^ 32) :
     ((pb + BitVec.ofNat 64 (4 * pa)).setWidth 32 - pb.setWidth 32).toNat = 4 * pa := by
   have := pb.isLt
   simp only [BitVec.toNat_sub, BitVec.toNat_setWidth, BitVec.toNat_add, BitVec.toNat_ofNat, Nat.reducePow] at *
-  omega
+  lia
 
 /-- A slot whose KS is the low half of `pb + 4 pa` names the pool cell `pa`. -/
 theorem slotPa_of_KS {pb : BitVec 64} {tws : List (BitVec 64)} {j pa : Nat}
@@ -20,24 +20,24 @@ theorem slotPa_of_KS {pb : BitVec 64} {tws : List (BitVec 64)} {j pa : Nat}
     slotPa pb tws j = pa := by
   unfold slotPa
   rw [hks, ks_sub_toNat pb hpa]
-  omega
+  lia
 
 /-- The low half of a walk's key word XOR the handle. -/
 theorem tag_lo {us n h : Nat} (hus : us < 2 ^ 32) (hn : n < 2 ^ 32) (hh : h < 2 ^ 32) :
     ((keyW us n ^^^ BitVec.ofNat 64 h).setWidth 32).toNat = n ^^^ h := by
-  have hk : 2 ^ 32 * us + n < 2 ^ 64 := by omega
+  have hk : 2 ^ 32 * us + n < 2 ^ 64 := by lia
   simp only [keyW, BitVec.toNat_setWidth, BitVec.toNat_xor, BitVec.toNat_ofNat]
-  rw [Nat.mod_eq_of_lt hk, Nat.mod_eq_of_lt (by omega : h < 2 ^ 64), Nat.xor_mod_two_pow,
-    Nat.mod_eq_of_lt hh, show (2 ^ 32 * us + n) % 2 ^ 32 = n by omega]
+  rw [Nat.mod_eq_of_lt hk, Nat.mod_eq_of_lt (by lia : h < 2 ^ 64), Nat.xor_mod_two_pow,
+    Nat.mod_eq_of_lt hh, show (2 ^ 32 * us + n) % 2 ^ 32 = n by lia]
 
 /-- The high half of a walk's key word XOR the handle. -/
 theorem tag_hi {us n h : Nat} (hus : us < 2 ^ 32) (hn : n < 2 ^ 32) (hh : h < 2 ^ 32) :
     ((keyW us n ^^^ BitVec.ofNat 64 h) >>> 32).toNat = us := by
-  have hk : 2 ^ 32 * us + n < 2 ^ 64 := by omega
+  have hk : 2 ^ 32 * us + n < 2 ^ 64 := by lia
   simp only [keyW, BitVec.toNat_ushiftRight, BitVec.toNat_xor, BitVec.toNat_ofNat]
-  rw [Nat.mod_eq_of_lt hk, Nat.mod_eq_of_lt (by omega : h < 2 ^ 64), Nat.shiftRight_xor_distrib,
-    Nat.shiftRight_eq_div_pow, Nat.shiftRight_eq_div_pow, show (2 ^ 32 * us + n) / 2 ^ 32 = us by omega,
-    show h / 2 ^ 32 = 0 by omega, Nat.xor_zero]
+  rw [Nat.mod_eq_of_lt hk, Nat.mod_eq_of_lt (by lia : h < 2 ^ 64), Nat.shiftRight_xor_distrib,
+    Nat.shiftRight_eq_div_pow, Nat.shiftRight_eq_div_pow, show (2 ^ 32 * us + n) / 2 ^ 32 = us by lia,
+    show h / 2 ^ 32 = 0 by lia, Nat.xor_zero]
 
 /-- Two words with equal halves are equal. -/
 theorem bv64_eq_of_halves {x y : BitVec 64} (hlo : (x.setWidth 32).toNat = (y.setWidth 32).toNat)
@@ -46,7 +46,7 @@ theorem bv64_eq_of_halves {x y : BitVec 64} (hlo : (x.setWidth 32).toNat = (y.se
   have := x.isLt
   have := y.isLt
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow] at hlo hhi
-  omega
+  lia
 
 /-- **The probe's hit**: TAG and KS of the handle's slot are the walk's, the pool record at `pa` has the key's
 count and names: the model hits with the slot's R. -/
@@ -98,7 +98,7 @@ theorem lxHit_none_of_ne {st : Store} {pb : BitVec 64} {tws pws : List (BitVec 6
       have := (lxKS tws j).isLt
       simp only [BitVec.toNat_sub, BitVec.toNat_setWidth, BitVec.toNat_add, BitVec.toNat_ofNat,
         Nat.reducePow] at hal h5 this ⊢
-      omega
+      lia
   · rfl
 
 end ConLecheX86.Hand.Lx

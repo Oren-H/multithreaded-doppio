@@ -73,7 +73,7 @@ theorem apart {m : DataMem} {b : BitVec 64} {B : List (BitVec 8)} {tb : BitVec 6
   intro x hT hx
   obtain ⟨h, ⟨h1, h2, hd, -, hh1, h3, h4, -, h2e, hh3, -⟩, -⟩ := h
   rw [pointsToBytes_holds] at hh1
-  rw [pointsToBytesRO_holds (by omega)] at hh3
+  rw [pointsToBytesRO_holds (by lia)] at hh3
   have e1 : h1.phys x = some (.rw T[(x - tb).toNat]) := by rw [hh1.2]; simp only [Heap.bytesK, dite_eq_left hT]
   have e2 := Lend.disj_none_of_rw hd e1
   rw [h2e, hh3] at e2
@@ -89,17 +89,17 @@ theorem InPiece.lineIn {b : BitVec 64} {B : List (BitVec 8)} {tb : BitVec 64} {T
   rcases h with ⟨o, ho, rfl, rfl⟩ | ⟨o, ho, rfl, rfl⟩
   · rw [List.length_drop] at hj
     unfold readAt
-    rw [hoff b o j (by omega), if_pos (show o + j + n ≤ B.length by omega), List.drop_drop]
+    rw [hoff b o j (by lia), if_pos (show o + j + n ≤ B.length by lia), List.drop_drop]
   · rw [List.length_drop] at hj
     unfold readAt
     split
     · rename_i hc
       rcases Nat.eq_zero_or_pos n with rfl | hn
       · rw [List.take_zero, List.take_zero]
-      · refine absurd ?_ (ha (tb + BitVec.ofNat 64 o + BitVec.ofNat 64 j) (by rw [hoff tb o j (by omega)]; omega))
-        dsimp only at hc; omega
+      · refine absurd ?_ (ha (tb + BitVec.ofNat 64 o + BitVec.ofNat 64 j) (by rw [hoff tb o j (by lia)]; lia))
+        dsimp only at hc; lia
     · unfold readAt
-      rw [hoff tb o j (by omega), if_pos (show o + j + n ≤ T.length by omega), List.drop_drop]
+      rw [hoff tb o j (by lia), if_pos (show o + j + n ≤ T.length by lia), List.drop_drop]
 
 /-! ## The list at the first call and behind the last one -/
 
@@ -128,7 +128,7 @@ theorem ListAt.pacc {x : FrArgsG V W} {L : ListS} {e : Nat} (h : ListAt x L e) {
     have := h.fits
     rw [BitVec.sub_self, h.len]
     show 0 + _ ≤ _
-    omega
+    lia
 
 /-- Behind the last call: the area again. -/
 theorem ListAt.close {x : FrArgsG V W} {L : ListS} {e : Nat} (h : ListAt x L e) {T : List (BitVec 8)} {k : FarS} {p : PState} {q : PImg V W} (hk : (k0 x T L).keep k) (hok : POKG V W p k q) (S : BitVec 64) :
@@ -138,13 +138,13 @@ theorem ListAt.close {x : FrArgsG V W} {L : ListS} {e : Nat} (h : ListAt x L e) 
   have hl' : k.F.ws.length = 2 * 2 ^ e := hl.trans h.len
   refine ⟨?_, fun hg => ?_, ?_⟩
   · have := h.fits
-    rw [List.length_append, hl', h.rest, List.length_drop]; omega
+    rw [List.length_append, hl', h.rest, List.length_drop]; lia
   · have hf := hok.2.2.2
     rw [hg] at hf
     obtain ⟨h1, h2, h3, h4, h5⟩ := farOK_end hf
     refine ⟨h1, by rw [h2, h3, h4], h5.append hl' ?_⟩
     rw [h.rest]; exact h.free.drop _
-  · rw [h.len, show 8 * (2 * 2 ^ e) = 16 * 2 ^ e by omega]
+  · rw [h.len, show 8 * (2 * 2 ^ e) = 16 * 2 ^ e by lia]
     exact area_close (hb.trans h.base) hl'
 
 /-! ## The two contracts -/

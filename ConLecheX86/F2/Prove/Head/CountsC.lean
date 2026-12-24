@@ -57,7 +57,7 @@ theorem cnt_close (a : BitVec 64) (vs : List (BitVec 64)) (j : Nat) (hj : j < vs
 /-- The word of a constant that has been entered `n` times, in halves. -/
 theorem cntW_nat {c n : Nat} (hc : c < 4294967296) (hn : n < 4294967296) : (cntW c n).toNat = n * 4294967296 + c := by
   rw [cntW, BitVec.toNat_ofNat]
-  exact Nat.mod_eq_of_lt (by omega)
+  exact Nat.mod_eq_of_lt (by lia)
 
 theorem cntW_lo {c n : Nat} (hc : c < 4294967296) (hn : n < 4294967296) : (cntW c n).extractLsb' 0 32 = BitVec.ofNat 32 c := by
   apply BitVec.eq_of_toNat_eq
@@ -79,7 +79,7 @@ theorem half_lo (w : BitVec 64) : (w.extractLsb' 0 32).toNat = w.toNat % 2 ^ 32 
   rw [BitVec.extractLsb'_toNat, Nat.shiftRight_zero]
 
 theorem half_hi (w : BitVec 64) : (w.extractLsb' 32 32).toNat = w.toNat / 2 ^ 32 := by
-  rw [BitVec.extractLsb'_toNat, Nat.shiftRight_eq_div_pow]; have := w.isLt; omega
+  rw [BitVec.extractLsb'_toNat, Nat.shiftRight_eq_div_pow]; have := w.isLt; lia
 
 /-- The state with `c`'s word written. -/
 def cntPut (σ : RState) (c n : Nat) : RState := { σ with hm := { σ.hm with counts := σ.hm.counts.set (cntIx c) (cntW c n) } }
@@ -119,7 +119,7 @@ theorem and_65528 (z : Nat) : z &&& 65528 = 8 * (z / 8 % 8192) := by
   rw [Nat.testBit_and, show (65528 : Nat) = 2 ^ 3 * (2 ^ 13 - 1) from by decide, show 8 * (z / 8 % 8192) = 2 ^ 3 * (z / 2 ^ 3 % 2 ^ 13) from rfl,
     Nat.testBit_two_pow_mul, Nat.testBit_two_pow_mul, Nat.testBit_two_pow_sub_one, Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow]
   by_cases h3 : 3 ≤ i
-  · rw [show i - 3 + 3 = i by omega]; simp [h3, Bool.and_comm]
+  · rw [show i - 3 + 3 = i by lia]; simp [h3, Bool.and_comm]
   · simp [h3]
 
 /-- **The place that the text computes**: the product with the factor, shifted by 13, its bits 3 to 15. -/
@@ -133,6 +133,6 @@ theorem cnt_place (r : BitVec 64) : ((r * 18446744072069020081#64) >>> 13 &&& 65
   generalize r.toNat * 18446744072069020081 % 2 ^ 64 = z
   rw [Nat.div_div_eq_div_mul, show (2 ^ 13 * 8 : Nat) = 2 ^ 16 from rfl]
   have : z / 2 ^ 16 % 8192 < 8192 := Nat.mod_lt _ (by decide)
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.Head

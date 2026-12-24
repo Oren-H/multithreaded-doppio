@@ -30,7 +30,7 @@ theorem app_fn_gap {st : Store} (hwf : st.WF) {h f a : Handle} (hv : st.viewE? h
   have := hwf.apart f e1 h e2 he1 he2 hf
   have := ConLecheX86.Prove.Store.two_le_words e1.node
   simp only [Handle] at *
-  omega
+  lia
 
 end Readers
 
@@ -143,7 +143,7 @@ theorem msRO_at (Loc : BitVec 64 → List Handle → Prop) : ∀ (ms : List Targ
       simp only [msRO, List.getElem_cons_succ]
       rw [show a + 64#64 + BitVec.ofNat 64 (64 * t) = a + BitVec.ofNat 64 (64 * (t + 1)) by
         rw [BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
-        simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega] at hX
+        simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia] at hX
       refine entails_trans (sepConj_mono_right hX) ?_
       xent
 
@@ -212,7 +212,7 @@ theorem words64RO_append (a : BitVec 64) (xs ys : List (BitVec 64)) :
     simp only [List.cons_append, pointsToWords64RO_cons, List.length_cons, ih (a + 8#64), sepConj_assoc]
     rw [show a + 8#64 + BitVec.ofNat 64 (8 * xs.length) = a + BitVec.ofNat 64 (8 * (xs.length + 1)) by
       rw [BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
-      simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega]
+      simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia]
 
 theorem words64RO_drop (a : BitVec 64) (ws : List (BitVec 64)) (i : Nat) (hi : i ≤ ws.length) :
     (a ↦₆₄ᵣ* ws) = (a ↦₆₄ᵣ* ws.take i) ∗ ((a + BitVec.ofNat 64 (8 * i)) ↦₆₄ᵣ* ws.drop i) := by
@@ -247,15 +247,15 @@ theorem no_wrap {m : Mem 64} {top lim x : BitVec 64} {r : Nat} {F1 F2 F3 : SepPr
   · exact hok
   exfalso
   have ht' : (top + BitVec.ofNat 64 r).toNat = top.toNat + r - 2 ^ 64 := by
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   rcases Nat.lt_or_ge top.toNat lim.toNat with hlt | hge
   · refine region_share h12 (x := top) ?_ ?_
-    · simp only [InRegion, BitVec.sub_self, BitVec.toNat_zero]; omega
-    · simp only [InRegion, BitVec.toNat_sub, ht']; omega
+    · simp only [InRegion, BitVec.sub_self, BitVec.toNat_zero]; lia
+    · simp only [InRegion, BitVec.toNat_sub, ht']; lia
   · by_cases hd : (x - top).toNat < r
-    · exact region_share h13 hd (by simp only [InRegion, BitVec.sub_self, BitVec.toNat_zero]; omega)
-    · refine region_share h23 ?_ (x := x) (by simp only [InRegion, BitVec.sub_self, BitVec.toNat_zero]; omega)
+    · exact region_share h13 hd (by simp only [InRegion, BitVec.sub_self, BitVec.toNat_zero]; lia)
+    · refine region_share h23 ?_ (x := x) (by simp only [InRegion, BitVec.sub_self, BitVec.toNat_zero]; lia)
       simp only [InRegion, BitVec.toNat_sub, ht'] at hd ⊢
-      omega
+      lia
 
 end ConLecheX86.Prove.F11.G4T.FieldsAgree

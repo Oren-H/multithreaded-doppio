@@ -28,7 +28,7 @@ theorem lo32_64_shr0 (w : BitVec 64) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (w >>> 0))).toNat = fld w 0 32 := by
   have h := lo32_shr0 w
   have h2 := fld_lt w 0 32
-  rw [BitVec.toNat_setWidth, h]; omega
+  rw [BitVec.toNat_setWidth, h]; lia
 
 theorem byte8 (w : BitVec 64) : (BitVec.setWidth 8 w).toNat = fld w 0 8 := by
   show _ = w.toNat / 2 ^ 0 % 2 ^ 8
@@ -36,13 +36,13 @@ theorem byte8 (w : BitVec 64) : (BitVec.setWidth 8 w).toNat = fld w 0 8 := by
 
 theorem byte8_eq {w : BitVec 64} {c : Nat} (hc : c < 256) (h : BitVec.setWidth 8 w = BitVec.ofNat 8 c) :
     fld w 0 8 = c := by
-  have := congrArg BitVec.toNat h; rw [byte8, BitVec.toNat_ofNat] at this; omega
+  have := congrArg BitVec.toNat h; rw [byte8, BitVec.toNat_ofNat] at this; lia
 
 theorem byte8_ne {w : BitVec 64} {c : Nat} (hc : c < 256)
     (h : (BitVec.setWidth 8 w == BitVec.ofNat 8 c) = false) : fld w 0 8 ≠ c := by
   intro he
   have : BitVec.setWidth 8 w = BitVec.ofNat 8 c :=
-    BitVec.eq_of_toNat_eq (by rw [byte8, BitVec.toNat_ofNat]; omega)
+    BitVec.eq_of_toNat_eq (by rw [byte8, BitVec.toNat_ofNat]; lia)
   rw [this] at h; simp at h
 
 /-! ## The walk's positions -/

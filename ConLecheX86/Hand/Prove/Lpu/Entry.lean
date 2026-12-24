@@ -23,7 +23,7 @@ private theorem t_hit_claim {st : Store} {U : Handle → Option (List Handle)} {
     (hkey : ws.getD (2 * i) 0#64 = r) (hr : r.toNat = h) (h2 : 2 ≤ h) :
     Claim D (U h) (ws.getD (2 * i + 1) 0#64) := by
   have g0 : ws.getD (2 * i) 0#64 = ws[2 * i] := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show 2 * i < ws.length by omega),
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show 2 * i < ws.length by lia),
       Option.getD_some]
   have g1 : ws.getD (2 * i + 1) 0#64 = ws[2 * i + 1] := by
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]
@@ -72,7 +72,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt codeL k) (x : UArgs) (R : SepProp) (ra 
   rw [← h14s, ← h15s, ← hsp]
   rw [← h14s] at hrL
   rw [← h15s] at hrB
-  have hh : s.regs.rdi.toBitVec.toNat < x.us.length := by rw [hdis]; simp only [Handle] at *; omega
+  have hh : s.regs.rdi.toBitVec.toNat < x.us.length := by rw [hdis]; simp only [Handle] at *; lia
   have hgf : s.regs.rsp.toBitVec.ult x.lim = false → x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat := by
     intro h; rw [← hsp]; simpa [BitVec.ult] using h
   xrun hk
@@ -121,7 +121,7 @@ theorem r_eset {k : Nat} (hk : XInfixAt codeL k) (x : UArgs) (R : SepProp) (ra :
   rw [← h14s, ← h15s, ← hsp]
   rw [← h14s] at hrL
   rw [← h15s] at hrB
-  have hh : s.regs.rdi.toBitVec.toNat < x.us.length := by rw [hdis]; simp only [Handle] at *; omega
+  have hh : s.regs.rdi.toBitVec.toNat < x.us.length := by rw [hdis]; simp only [Handle] at *; lia
   have hgf : s.regs.rsp.toBitVec.ult x.lim = false → x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat := by
     intro h; rw [← hsp]; simpa [BitVec.ult] using h
   xrun hk
@@ -160,7 +160,7 @@ theorem r_em {k : Nat} (hk : XInfixAt codeL k) (x : UArgs) (R : SepProp) (ra : I
   rw [← h14s, ← h15s, ← hsp]
   rw [← h14s] at hrL
   rw [← h15s] at hrB
-  have hh : s.regs.rdi.toBitVec.toNat < x.us.length := by rw [hdis]; simp only [Handle] at *; omega
+  have hh : s.regs.rdi.toBitVec.toNat < x.us.length := by rw [hdis]; simp only [Handle] at *; lia
   have hgf : s.regs.rsp.toBitVec.ult x.lim = false → x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat := by
     intro h; rw [← hsp]; simpa [BitVec.ult] using h
   xrun hk
@@ -192,10 +192,10 @@ theorem r_t {k : Nat} (hk : XInfixAt codeL k) (x : UArgs) (R : SepProp) (ra : In
   have hret : RdOK s.regs.rsp.toBitVec 8 := by rw [hsp]; exact hretT
   obtain ⟨hl1, hl2, hl3, hl4⟩ := ConLecheX86.F2.Prove.F9.Lp.rd_live2 hwf har hv
   have hu := uslot_words s.regs.rdi.toBitVec
-  have hJ16 : (16 * uslot s.regs.rdi.toBitVec) % 16 = 0 := by omega
-  have hJl : 16 * uslot s.regs.rdi.toBitVec / 8 + 1 < x.ws.length := by rw [hwl]; omega
+  have hJ16 : (16 * uslot s.regs.rdi.toBitVec) % 16 = 0 := by lia
+  have hJl : 16 * uslot s.regs.rdi.toBitVec / 8 + 1 < x.ws.length := by rw [hwl]; lia
   have hTr : RdOK ((x.R + tOff) + BitVec.ofNat 64 (16 * uslot s.regs.rdi.toBitVec)) 16 :=
-    RdOK.within_wr hwT (by rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; omega)
+    RdOK.within_wr hwT (by rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]; lia)
   have hKr : RdOK (slotA x s.regs.rdi.toBitVec + tOff) 8 := by
     rw [slot_key]
     exact hTr.within (by rw [BitVec.sub_self]; decide)
@@ -240,7 +240,7 @@ theorem r_t {k : Nat} (hk : XInfixAt codeL k) (x : UArgs) (R : SepProp) (ra : In
     refine u_ret0 (D := x.D) (dw := x.dw) (ws := x.ws) (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf
       hsaved hkept ⟨List.prefix_refl _, hdict, hwl, hinv, ?_⟩ ?_
     · show Claim x.D (x.U x.h) (x.ws.getD (16 * uslot s.regs.rdi.toBitVec / 8 + 1) 0#64)
-      rw [show 16 * uslot s.regs.rdi.toBitVec / 8 = 2 * uslot s.regs.rdi.toBitVec by omega] at hkey ⊢
+      rw [show 16 * uslot s.regs.rdi.toBitVec / 8 = 2 * uslot s.regs.rdi.toBitVec by lia] at hkey ⊢
       exact t_hit_claim hinv (by rw [hwl]; exact uslot_words _) hkey hdis hl1
     · refine SepProp.Satisfies.mono ?_ hm
       simp only [UCells, RCells]

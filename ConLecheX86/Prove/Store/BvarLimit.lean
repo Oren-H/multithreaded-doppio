@@ -38,7 +38,7 @@ theorem BvarOK.decode_bvarBound {st : Store} {b : BvarImg} (hwf : st.WF) (hb : B
   | bvar i =>
     intro h hd
     have := hb.view_idx_lt hwf (ConLecheX86.Link.decodeE_bvar_inv hd)
-    simp only [ConLeche.Expr.bvarBound]; omega
+    simp only [ConLeche.Expr.bvarBound]; lia
   | fvar idx ty _ => intro _ _; simp [ConLeche.Expr.bvarBound]
   | sort u => intro _ _; simp [ConLeche.Expr.bvarBound]
   | const n us => intro _ _; simp [ConLeche.Expr.bvarBound]
@@ -47,22 +47,22 @@ theorem BvarOK.decode_bvarBound {st : Store} {b : BvarImg} (hwf : st.WF) (hb : B
     intro h hd
     obtain ⟨_, _, _, _, _, df, dx⟩ := ConLecheX86.Link.decodeE_app_inv hd
     have := ihf df; have := ihx dx
-    simp only [ConLeche.Expr.bvarBound]; omega
+    simp only [ConLeche.Expr.bvarBound]; lia
   | lam ty body iht ihb =>
     intro h hd
     obtain ⟨_, _, _, _, _, dt, db⟩ := ConLecheX86.Link.decodeE_lam_inv hd
     have := iht dt; have := ihb db
-    simp only [ConLeche.Expr.bvarBound]; omega
+    simp only [ConLeche.Expr.bvarBound]; lia
   | forallE ty body iht ihb =>
     intro h hd
     obtain ⟨_, _, _, _, _, dt, db⟩ := ConLecheX86.Link.decodeE_forallE_inv hd
     have := iht dt; have := ihb db
-    simp only [ConLeche.Expr.bvarBound]; omega
+    simp only [ConLeche.Expr.bvarBound]; lia
   | letE ty val body iht ihv ihb =>
     intro h hd
     obtain ⟨_, _, _, _, _, _, _, dt, dv, db⟩ := ConLecheX86.Link.decodeE_letE_inv hd
     have := iht dt; have := ihv dv; have := ihb db
-    simp only [ConLeche.Expr.bvarBound]; omega
+    simp only [ConLeche.Expr.bvarBound]; lia
   | proj sn i x ih =>
     intro h hd
     obtain ⟨_, _, _, _, _, _, dx⟩ := ConLecheX86.Link.decodeE_proj_inv hd

@@ -171,12 +171,12 @@ omit [XHost] in
 theorem ja_cs_split (C : BitVec 64) (cw : List (BitVec 64)) (j : Nat) (hj : 3 * j + 1 < cw.length) :
     (C ↦₆₄ᵣ* cw) = (C ↦₆₄ᵣ* cw.take (3 * j + 1)) ∗ (((C + BitVec.ofNat 64 (24 * j) + 8#64) ↦₆₄ᵣ
       cw.getD (3 * j + 1) 0#64) ∗ ((C + BitVec.ofNat 64 (24 * j) + 8#64 + 8#64) ↦₆₄ᵣ* cw.drop (3 * j + 2))) := by
-  rw [wordsRO_split C cw (3 * j + 1), List.length_take, Nat.min_eq_left (by omega)]
-  rw [List.drop_eq_getElem_cons (by omega), pointsToWords64RO_cons]
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some]
+  rw [wordsRO_split C cw (3 * j + 1), List.length_take, Nat.min_eq_left (by lia)]
+  rw [List.drop_eq_getElem_cons (by lia), pointsToWords64RO_cons]
+  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia), Option.getD_some]
   have e : C + BitVec.ofNat 64 (8 * (3 * j + 1)) = C + BitVec.ofNat 64 (24 * j) + 8#64 := by
     rw [BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   rw [e]
 
 /-- **The CS word `CS_NF` of constructor `j`** (its low half is the field count) out of the CS array. -/
@@ -193,13 +193,13 @@ theorem ja_cs_cell (C : BitVec 64) (cs : List (CValH × Nat)) (Loc : BitVec 64 �
     · exact h
     · rw [List.getElem?_eq_none h] at hj; cases hj
   have hct : cs[j] = ct := by rw [List.getElem?_eq_getElem hjl] at hj; exact Option.some.inj hj
-  have hcl : 3 * j + 1 < cw.length := by rw [hrep.1]; omega
+  have hcl : 3 * j + 1 < cw.length := by rw [hrep.1]; lia
   have hw : ((cw.getD (3 * j + 1) 0#64).setWidth 32).toNat = ct.2 := by
     have := (hrep.2 j hjl).2.2
     rw [hct] at this
     exact this
   have hr : RdOK (C + BitVec.ofNat 64 (24 * j) + 8#64) 8 := by
-    have := hrd.sub (24 * j + 8) 8 (by omega)
+    have := hrd.sub (24 * j + 8) 8 (by lia)
     rwa [show C + BitVec.ofNat 64 (24 * j + 8) = C + BitVec.ofNat 64 (24 * j) + 8#64 by
       rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]] at this
   rw [ja_cs_split C cw j hcl]
@@ -357,7 +357,7 @@ theorem ja_cfo_range {I : IndCtx RState} {p : BlockShape} {ihs : List (Nat × Na
             simp only [Bool.and_eq_true, beq_iff_eq] at hone
             have hl := hone.2
             have hmem : (List.filter (fun x => x.1 == i) ihs).getD 0 default ∈ ihs := by
-              rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some]
+              rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia), Option.getD_some]
               exact (List.mem_filter.1 (List.getElem_mem _)).1
             exact hr _ hmem
           · exact ja_cfo_range hr (i + 1) fs hrest t k hk
@@ -397,7 +397,7 @@ theorem ja_roomAcc_mono {S rt rt' rl : BitVec 64} (h : IbRoomAcc S rt rl) (h1 : 
     (h2 : rt'.toNat ≤ rl.toNat) : IbRoomAcc S rt' rl := by
   refine ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.within ?_⟩
   have := rt.isLt; have := rt'.isLt
-  rw [BitVec.toNat_sub]; omega
+  rw [BitVec.toNat_sub]; lia
 
 /-- The room after an allocation of `n` bytes. -/
 theorem ja_roomOK_alloc {b t l : BitVec 64} {n : Nat} (h : IbRoomOK b t l) (hn : n ≤ l.toNat - t.toNat)
@@ -406,11 +406,11 @@ theorem ja_roomOK_alloc {b t l : BitVec 64} {n : Nat} (h : IbRoomOK b t l) (hn :
   have ht : (t + BitVec.ofNat 64 n).toNat = t.toNat + n := by
     rw [BitVec.toNat_add, BitVec.toNat_ofNat]
     have := h.le2
-    rw [Nat.mod_eq_of_lt (a := n) (by omega), Nat.mod_eq_of_lt (by omega)]
+    rw [Nat.mod_eq_of_lt (a := n) (by lia), Nat.mod_eq_of_lt (by lia)]
   refine ⟨⟨?_, ?_, ?_, h.al_lim⟩, ht⟩ <;> rw [ht]
-  · have := h.le1; omega
-  · have := h.le2; omega
-  · have := h.al_top; omega
+  · have := h.le1; lia
+  · have := h.le2; lia
+  · have := h.al_top; lia
 
 end Carry
 

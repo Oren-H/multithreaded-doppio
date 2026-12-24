@@ -42,7 +42,7 @@ theorem leab {r : BitVec 64} {b : BitVec 64} (hr : r = b) (v : BitVec 64) (p : N
   have := b.isLt
   apply BitVec.eq_of_toNat_eq
   rw [hr, BitVec.toNat_add, BitVec.toNat_add, BitVec.toNat_mul, hv, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 end Entry
 

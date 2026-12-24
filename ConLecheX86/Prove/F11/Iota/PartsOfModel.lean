@@ -72,7 +72,7 @@ theorem spine_some {st : Store} (hwf : st.WF) : ∀ (N : Nat) {h : Handle}, h < 
     by_cases hap : ∃ f a, v = .app f a
     · obtain ⟨f, a, rfl⟩ := hap
       obtain ⟨hf, -, hfl, -⟩ := app_kids hwf hv
-      obtain ⟨⟨k, hk⟩, ⟨r, hr⟩, ⟨g, hg⟩⟩ := spine_some hwf N (h := f) (by simp only [Handle] at *; omega) hfl
+      obtain ⟨⟨k, hk⟩, ⟨r, hr⟩, ⟨g, hg⟩⟩ := spine_some hwf N (h := f) (by simp only [Handle] at *; lia) hfl
         (n + 1) (a :: acc)
       exact ⟨⟨k, by rw [numArgsS_app hv hf]; exact hk⟩, ⟨r, by rw [appArgsAccS_app hv hf]; exact hr⟩,
         ⟨g, by rw [appFnS_app hv hf]; exact hg⟩⟩

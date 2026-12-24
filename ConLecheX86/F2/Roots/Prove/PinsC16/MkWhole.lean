@@ -61,7 +61,7 @@ theorem DeclWordOK.of_grow {st : Store} {img img' : ConLecheX86.Prove.Store.Stor
   have hlt := name_unit_lt_top2 hok.wf2 (ConLecheX86.Prove.PinsC16.node_of_viewN hw)
   have htop := hok.top
   rw [ConLecheX86.Prove.Store.u64At_congr (fun m hm => hgr.old m (by
-    (try simp only [ConLecheX86.Model.Handle] at *); omega))]
+    (try simp only [ConLecheX86.Model.Handle] at *); lia))]
   exact hd g hg
 
 theorem StoreEnvOK.of_grow {st : Store} {w w' : ConLecheX86.Prove.Store.WholeImg2}

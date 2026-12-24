@@ -137,7 +137,7 @@ theorem qp_ret {x : CArgs QuotKind} {R : SepProp} {ra : Int64} {t st : MachineDa
       memRegion x.x.lo ((t.regs.rsp.toBitVec - 32#64).toNat - x.x.lo.toNat)) ∗ PCells x.x f' ∗ R)) :
     quotPredsC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, ⟨_, rfl, hres⟩⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 0 = t.regs.rsp.toBitVec by simp, memRegion_zero, emp_sepConj]
   simp only [quotPredsC, pC, sig, MachineData.noMem]
   have hm2 : st.dmem ⊨ memRegion t.regs.rsp.toBitVec 8 ∗
@@ -162,26 +162,26 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hF : ConLecheX86.F2.Prove.Env.
   rw [qp_pre]
   have hlen : x.x.hs.length = 4096 := hrep.pins.1
   rw [← hsp]
-  rw [stack_split x.x.lo s.regs.rsp.toBitVec 32 (by omega), region32]
-  have hst : StackAt 32 s.regs.rsp.toBitVec := hsa.guard (by omega)
+  rw [stack_split x.x.lo s.regs.rsp.toBitVec 32 (by lia), region32]
+  have hst : StackAt 32 s.regs.rsp.toBitVec := hsa.guard (by lia)
   have h14' := hsaved.2.2.2.2.1
   have h15' := hsaved.2.2.2.2.2
   have hk4 : quotCode x.a ≤ 4 := by cases x.a <;> decide
   obtain ⟨hrd32, hwr32⟩ := hst
-  have hw8 : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := hwr32.within (by bv_omega)
-  have hw16 : WrOK (s.regs.rsp.toBitVec - 16#64) 8 := hwr32.within (by bv_omega)
-  have hw24 : WrOK (s.regs.rsp.toBitVec - 24#64) 8 := hwr32.within (by bv_omega)
-  have hw32 : WrOK (s.regs.rsp.toBitVec - 32#64) 8 := hwr32.within (by bv_omega)
+  have hw8 : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := hwr32.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  have hw16 : WrOK (s.regs.rsp.toBitVec - 16#64) 8 := hwr32.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  have hw24 : WrOK (s.regs.rsp.toBitVec - 24#64) 8 := hwr32.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  have hw32 : WrOK (s.regs.rsp.toBitVec - 32#64) 8 := hwr32.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
   rw [hlen] at hhacc
   rw [← h14] at hhacc
   have hrE : RdOK (s.regs.r14.toBitVec + 8192#64) 4 := by
-    have := hhacc.sub 0 4 (by omega); simpa using this
+    have := hhacc.sub 0 4 (by lia); simpa using this
   have hrQ : RdOK (s.regs.r14.toBitVec + 8236#64) 4 := by
-    have := hhacc.sub 44 4 (by omega)
-    rwa [show s.regs.r14.toBitVec + 8192#64 + BitVec.ofNat 64 44 = s.regs.r14.toBitVec + 8236#64 by bv_omega] at this
+    have := hhacc.sub 44 4 (by lia)
+    rwa [show s.regs.r14.toBitVec + 8192#64 + BitVec.ofNat 64 44 = s.regs.r14.toBitVec + 8236#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
   have hrM : RdOK (s.regs.r14.toBitVec + 8240#64) 4 := by
-    have := hhacc.sub 48 4 (by omega)
-    rwa [show s.regs.r14.toBitVec + 8192#64 + BitVec.ofNat 64 48 = s.regs.r14.toBitVec + 8240#64 by bv_omega] at this
+    have := hhacc.sub 48 4 (by lia)
+    rwa [show s.regs.r14.toBitVec + 8192#64 + BitVec.ofNat 64 48 = s.regs.r14.toBitVec + 8240#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
   have hrep0 := hrep
   obtain ⟨himg, henv, hokv, hpins, hfuel, -⟩ := hrep0
   have hdE := pins_wk hpins .eqName
@@ -194,26 +194,26 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hF : ConLecheX86.F2.Prove.Env.
     rename_i hja
     exfalso
     simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at hja
-    omega
+    lia
   xcallHe hF with (⟨x.x.st, x.x.V, x.x.img, x.x.e, (x.x.hs.getD 0 0#32).toNat, 0, x.x.f⟩ : ConLecheX86.F2.Prove.Env.FindArgs) (frame := F1)
   case hd => decide
   case hmem =>
     simp only [ConLecheX86.F2.Prove.Env.envFindC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by bv_omega, memRegion_zero]
+    rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), memRegion_zero]
     xnormt
     xent
-  case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; bv_omega
+  case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   case hdf => exact hdf
   case hargs =>
     refine ⟨⟨himg, henv, node_of_decodeN hdE, ?_⟩, hfuel⟩
     simp only [callEntry, MachineData.noMem, Reg64s.set64, Reg64s.get64, afterCall, BitVec.toNat_setWidth]
-    exact Nat.mod_eq_of_lt (by have := (x.x.hs.getD 0 0#32).isLt; omega)
+    exact Nat.mod_eq_of_lt (by have := (x.x.hs.getD 0 0#32).isLt; lia)
   case hacc =>
     simp only [ConLecheX86.F2.Prove.Env.envFindC, callEntry, MachineData.noMem, Reg64s.set64, Reg64s.get64, afterCall]
     rw [h14, h15]; exact ⟨hsacc, heacc⟩
   case hstk =>
     show StackAt 0 (s.regs.rsp.toBitVec - 24#64 - 8)
-    rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by bv_omega]
+    rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     refine ⟨?_, ?_⟩ <;> simp only [BitVec.ofNat_eq_ofNat, BitVec.sub_zero, Nat.zero_add]
     · exact RdOK.of_wr hw32
     · exact hw32
@@ -232,21 +232,21 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hF : ConLecheX86.F2.Prove.Env.
     case hd => decide
     case hmem =>
       simp only [ConLecheX86.F2.Prove.Env.envFindC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-      rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by bv_omega, memRegion_zero]
+      rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), memRegion_zero]
       xnormt
       xent
-    case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; bv_omega
+    case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => rfl
     case hargs =>
-      refine ⟨⟨himg, henv, node_of_decodeN hdQ, ?_⟩, (by show f1 < 2 ^ 64; omega)⟩
+      refine ⟨⟨himg, henv, node_of_decodeN hdQ, ?_⟩, (by show f1 < 2 ^ 64; lia)⟩
       simp only [callEntry, MachineData.noMem, Reg64s.set64, Reg64s.get64, afterCall, BitVec.toNat_setWidth]
-      exact Nat.mod_eq_of_lt (by have := (x.x.hs.getD 11 0#32).isLt; omega)
+      exact Nat.mod_eq_of_lt (by have := (x.x.hs.getD 11 0#32).isLt; lia)
     case hacc =>
       simp only [ConLecheX86.F2.Prove.Env.envFindC, callEntry, MachineData.noMem, Reg64s.set64, Reg64s.get64, afterCall]
       rw [h14, h15]; exact ⟨hsacc, heacc⟩
     case hstk =>
       show StackAt 0 (s.regs.rsp.toBitVec - 24#64 - 8)
-      rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by bv_omega]
+      rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       refine ⟨?_, ?_⟩ <;> simp only [BitVec.ofNat_eq_ofNat, BitVec.sub_zero, Nat.zero_add]
       · exact RdOK.of_wr hw32
       · exact hw32
@@ -265,21 +265,21 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hF : ConLecheX86.F2.Prove.Env.
       case hd => decide
       case hmem =>
         simp only [ConLecheX86.F2.Prove.Env.envFindC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-        rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by bv_omega, memRegion_zero]
+        rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), memRegion_zero]
         xnormt
         xent
-      case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; bv_omega
+      case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       case hdf => rfl
       case hargs =>
-        refine ⟨⟨himg, henv, node_of_decodeN hdM, ?_⟩, (by show f2 < 2 ^ 64; omega)⟩
+        refine ⟨⟨himg, henv, node_of_decodeN hdM, ?_⟩, (by show f2 < 2 ^ 64; lia)⟩
         simp only [callEntry, MachineData.noMem, Reg64s.set64, Reg64s.get64, afterCall, BitVec.toNat_setWidth]
-        exact Nat.mod_eq_of_lt (by have := (x.x.hs.getD 12 0#32).isLt; omega)
+        exact Nat.mod_eq_of_lt (by have := (x.x.hs.getD 12 0#32).isLt; lia)
       case hacc =>
         simp only [ConLecheX86.F2.Prove.Env.envFindC, callEntry, MachineData.noMem, Reg64s.set64, Reg64s.get64, afterCall]
         rw [h14, h15]; exact ⟨hsacc, heacc⟩
       case hstk =>
         show StackAt 0 (s.regs.rsp.toBitVec - 24#64 - 8)
-        rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by bv_omega]
+        rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
         refine ⟨?_, ?_⟩ <;> simp only [BitVec.ofNat_eq_ofNat, BitVec.sub_zero, Nat.zero_add]
         · exact RdOK.of_wr hw32
         · exact hw32
@@ -298,7 +298,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hF : ConLecheX86.F2.Prove.Env.
           xend
           rw [hsp, h14, h15] at hm
           refine qp_ret (f' := f3) (v1 := s.regs.r12.toBitVec) (v2 := s.regs.rbp.toBitVec)
-            (v3 := s.regs.rbx.toBitVec) (by omega) (by rw [← hsp]; exact hneed)
+            (v3 := s.regs.rbx.toBitVec) (by lia) (by rw [← hsp]; exact hneed)
             (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) rfl hsaved hkept ?_ (by simp only [PCells, HCells]; xsep hm)
           simp only [beq_eq_false_iff_ne, ne_eq] at *
           simp only [quotPredsOkH, ← hb1, ← hb2, ← hb3]
@@ -307,7 +307,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hF : ConLecheX86.F2.Prove.Env.
           generalize (!(s3.regs.rax.toBitVec == 0#64)) = b3
           rcases hq : x.a <;> simp only [hq, quotCode] at hdi ⊢ <;>
             first
-              | (exfalso; bv_omega)
+              | (exfalso; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
               | (cases b1 <;> cases b2 <;> cases b3 <;> decide)
 
 /-- **`quot_preds_ok` meets `quotPredsC`** (`rax` = M4a's `quotPredsOkH st V k`) on every host that holds its code at
@@ -316,7 +316,7 @@ theorem quotPreds_meets_code {k : Nat} (hk : XInfixAt code k)
     (hF : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find")) :
     quotPredsC.Meets 0 (Kraken.Labels.label! "quot_preds_ok") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk hF x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem

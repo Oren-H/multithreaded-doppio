@@ -45,7 +45,7 @@ theorem cells_half_tablesT {M : LMap} {L : Nat} (hM : M.Is L) {H : ConLecheX86.F
         (g.wi : ConLecheX86.Prove.F1.PgView.LImg).sbuf M.cStrbuf))
     (hcap : ConLecheX86.F2.Compose.OuterCap.CapPureM M L σ cg) (hsm : x.sm = cg.small) :
     ConLecheX86.F2.Compose.FrPost.PostJ.postCellsN preB x g (ConLecheX86.Prove.F9.ClCheck.Wof a) B ∗
-      ConLecheX86.Compose.FrPostM.keptEntryExtraM M.toLMap (ConLecheX86.Prove.F9.ClCheck.Wof a) (lZ M a) (liZ M a) ∗
+      ConLecheX86.F2.Compose.FrPostM.keptExtraX M (ConLecheX86.Prove.F9.ClCheck.Wof a) (lZ M a) (liZ M a) ∗
       ConLecheX86.Hand.Kept.TblHead.tblNS (ConLecheX86.Prove.F9.ClCheck.Wof a) mi ∗
       ConLecheX86.F2.Compose.OuterCap.capWordsNS (ConLecheX86.Prove.F9.ClCheck.Wof a) cg ∗
       ConLecheX86.F2.Compose.FrPostM.FrF5K M a ⊢

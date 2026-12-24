@@ -80,7 +80,7 @@ theorem lamStep_go {next : Lab} {no full : MS → RM Next} {t' : Handle} {e' : N
       else if b < s.sb - e' then full { s with A := A, t := t', e := e', a := e' }
       else pure (next, { s with A := A.copyDown b s.sb (s.sb - e'), t := t', e := e', a := b - (s.sb - e'), sb := b }) : RM Next) σ := by
   unfold lamStep; rw [runBind (lbrM_run s.t)]
-  have hc : ¬ (σ.store.lbr s.t ≠ 0 ∧ s.a < σ.store.lbr s.t) := by omega
+  have hc : ¬ (σ.store.lbr s.t ≠ 0 ∧ s.a < σ.store.lbr s.t) := by lia
   simp only [ite_eq_right hc]
   rw [runBind hp]
 

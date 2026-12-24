@@ -1485,7 +1485,7 @@ theorem spineArgH_runs {s₀ : RState} {args : Array Handle} {argsE : List Expr}
     rfl
   · rename_i hi
     refine runs_mono (mkBVar_runs hs) fun _ _ _ h => ?_
-    rw [h, List.getD_eq_getElem?_getD, List.getElem?_eq_none (by omega)]
+    rw [h, List.getD_eq_getElem?_getD, List.getElem?_eq_none (by lia)]
     rfl
 
 /-- `paramLs`: the handles of `Level.param p` for each name. -/
@@ -1713,7 +1713,7 @@ theorem majorIsProofH_runs (hk : KnotSpec P env fe eager k) {s₀ : RState} {d :
       · rename_i h3
         exact runs_pure hs₂ rfl
       · rename_i h3
-        refine runs_bind (inferIO_runs hk hs₂ hm₂ hw) fun t s₄ hs₄ _ ht => ?_
+        refine runs_bind (RunsA.asks (inferIO_runs hk hs₂.asked hm₂ hw)) fun t s₄ hs₄ _ ht => ?_
         obtain ⟨tE, htd, htw, hinf⟩ := ht
         refine runs_mono (isPropTypeH_sim hk hs₄ htd htw) fun _ _ _ h => ?_
         show (inferTypeIO .verified eager env d mE >>= fun t => isPropType (pureFns .verified eager env) d t) = _
@@ -1789,7 +1789,7 @@ open Red
 /-- `majorToCtorH`'s K rescue block. -/
 @[expose] def mtcKH (fe : EnvV) (eager : Bool) (k : KnotH) (d : Nat) (major : Handle) (rl : RecRuleH)
     (cvj : CValH) (cnP : Nat) (T : Handle) : RM MajorViewH := do
-          let tmaj₀ ← k.inferIO d major
+          let tmaj₀ ← asks (k.inferIO d major)
           let tmaj ← k.whnf d tmaj₀
           match ← view (← appFn tmaj) with
           | .const T' ust => do
@@ -1825,7 +1825,7 @@ theorem mtcKH_runs (hk : KnotSpec P env fe eager k) {s₀ : RState} {d : Nat} {m
   have hstuck : ∀ st, s₀.store.Ext st → MVSim env d st (.stuck major) majorE :=
     fun st hx => ⟨decodeE_ext hx hm, hw, hst⟩
   unfold mtcKH
-  refine runs_bind (inferIO_runs hk hs hm hw) fun t0 s₁ hs₁ hx₁ ht0 => ?_
+  refine runs_bind (RunsA.asks (inferIO_runs hk hs.asked hm hw)) fun t0 s₁ hs₁ hx₁ ht0 => ?_
   obtain ⟨t0E, ht0d, ht0w, hinf⟩ := ht0
   refine runs_bind (whnf_runs hk hs₁ ht0d ht0w) fun t s₂ hs₂ hx₂ ht => ?_
   obtain ⟨tE, htd, htw, hwh⟩ := ht
@@ -1907,7 +1907,7 @@ theorem mtcKH_runs (hk : KnotSpec P env fe eager k) {s₀ : RState} {d : Nat} {m
 /-- `majorToCtorH`'s η rescue block. -/
 @[expose] def mtcEtaH (fe : EnvV) (k : KnotH) (d : Nat) (major : Handle) (T : Handle)
     (cvT : CValH) (tbl : ProjTableH) : RM MajorViewH := do
-            let tmaj₀ ← k.inferIO d major
+            let tmaj₀ ← asks (k.inferIO d major)
             let tmaj ← k.whnf d tmaj₀
             match ← view (← appFn tmaj) with
             | .const T' ust => do
@@ -1935,7 +1935,7 @@ theorem mtcEtaH_runs (hk : KnotSpec P env fe eager k) {s₀ : RState} {d : Nat} 
     fun st hx => ⟨decodeE_ext hx hm, hw, hst⟩
   obtain ⟨-, -, htP, htC, htF⟩ := decPT_inv htbl
   unfold mtcEtaH
-  refine runs_bind (inferIO_runs hk hs hm hw) fun t0 s₁ hs₁ hx₁ ht0 => ?_
+  refine runs_bind (RunsA.asks (inferIO_runs hk hs.asked hm hw)) fun t0 s₁ hs₁ hx₁ ht0 => ?_
   obtain ⟨t0E, ht0d, ht0w, hinf⟩ := ht0
   refine runs_bind (whnf_runs hk hs₁ ht0d ht0w) fun t s₂ hs₂ hx₂ ht => ?_
   obtain ⟨tE, htd, htw, hwh⟩ := ht

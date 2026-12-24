@@ -42,12 +42,12 @@ theorem r_entry : (cuts x R ra t).Region ((strEnvA A).Outcome 0 x R ra t) .entry
   change s.regs.r14.toBitVec = x.S at h14t
   change s.regs.r15.toBitVec = x.B at h15t
   change x.lo.toNat + 320 ≤ s.regs.rsp.toBitVec.toNat at hneed
-  have hst : GStk x.lo s 8 (s.regs.rsp.toBitVec - 8#64) := g_stk rfl hal (by decide) hsa (by omega)
+  have hst : GStk x.lo s 8 (s.regs.rsp.toBitVec - 8#64) := g_stk rfl hal (by decide) hsa (by lia)
   have hrd := hst.rd
   have hwr := hst.wr
   rw [show (strEnvA A).pre x s.noMem = ACellsR A x.S x.B x.d x.σ x.g ∗
       memRegion x.lo (s.regs.rsp.toBitVec.toNat - x.lo.toNat) from rfl,
-    DivModPin.area_call (lo := x.lo) (r := s.regs.rsp.toBitVec) (by omega)]
+    DivModPin.area_call (lo := x.lo) (r := s.regs.rsp.toBitVec) (by lia)]
   refine ConLecheX86.Prove.F9.PinsC.wpS_held (V := A.V x.S x.B x.σ x.g) (Rest := ?rest) ?ent (fun hH => ?_)
   case ent => unfold ACellsR; xent
   obtain ⟨env, hw, hV0⟩ : ∃ env, (stOR A x.σ).WF ∧ EnvOKV (stOR A x.σ) (A.fv x.σ x.g) env := by
@@ -55,7 +55,7 @@ theorem r_entry : (cuts x R ra t).Region ((strEnvA A).Outcome 0 x R ra t) .entry
     refine ⟨y.env, h1 ▸ h3.img.wf, ?_⟩
     rw [← h1, ← h2]; exact h3.okv
   xrun hk
-  refine g_env hFL (Fr ra s.regs.rsp.toBitVec) (by unfold Fr; xent) hst rfl hdf rfl rfl h14t h15t hlo (by omega) hA hV0
+  refine g_env hFL (Fr ra s.regs.rsp.toBitVec) (by unfold Fr; xent) hst rfl hdf rfl rfl h14t h15t hlo (by lia) hA hV0
     hBA X86WP.tgt_label ?_
   intro s1 g1 hr1 hg1 hlo1 hf1 hV1
   refine rd_slotN hP hlo1 hA.1 (S := x.S) (B := x.B) (d := x.d) (σ := x.σ) (g := g1) (by xent) h14t 99 8588 (by decide)
@@ -72,7 +72,7 @@ theorem r_entry : (cuts x R ra t).Region ((strEnvA A).Outcome 0 x R ra t) .entry
   have hb1 := resZ_true hr1 (by assumption)
   xld hd ha
   xrun hk
-  refine g_shape hFL (Fr ra s.regs.rsp.toBitVec) (by xent) hst rfl rfl rfl rfl h14t h15t hlo1 (by omega) hA hV1 hNS hw
+  refine g_shape hFL (Fr ra s.regs.rsp.toBitVec) (by xent) hst rfl rfl rfl rfl h14t h15t hlo1 (by lia) hA hV1 hNS hw
     X86WP.tgt_label hw1 hl1 hw2 rfl rfl rfl rfl ?_
   clear hd' ha' hw1 hl1 hw2 hl2
   intro s2 g2 hr2 hg2 hlo2 hf2 hV2
@@ -86,7 +86,7 @@ theorem r_entry : (cuts x R ra t).Region ((strEnvA A).Outcome 0 x R ra t) .entry
     · exact ⟨rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, (A.grows_trans hg1 hg2), liftC_of (strEnv_none hV0 hf), rfl⟩
     · exact hm
   have hb2 := (u8OfNat_tyIs _).trans (resZ_true hr2 (by assumption))
-  refine g_find hFL (Fr ra s.regs.rsp.toBitVec) (by xent) hst rfl rfl rfl rfl h14t h15t hlo2 (by omega) hA hV2 hF
+  refine g_find hFL (Fr ra s.regs.rsp.toBitVec) (by xent) hst rfl rfl rfl rfl h14t h15t hlo2 (by lia) hA hV2 hF
     X86WP.tgt_label hw1 hl1 rfl ?_
   clear hd ha hw1 hl1
   intro s3 g3 hr3 hg3 hlo3 hf3 hV3
@@ -100,7 +100,7 @@ theorem r_entry : (cuts x R ra t).Region ((strEnvA A).Outcome 0 x R ra t) .entry
     · exact ⟨rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, (A.grows_trans (A.grows_trans hg1 hg2) hg3), liftC_of (strEnv_none hV0 hf), rfl⟩
     · exact hm
   have hb3 := resNZ_true hr3 (by assumption)
-  refine g_find hFL (Fr ra s.regs.rsp.toBitVec) (by xent) hst rfl rfl rfl rfl h14t h15t hlo3 (by omega) hA hV3 hF
+  refine g_find hFL (Fr ra s.regs.rsp.toBitVec) (by xent) hst rfl rfl rfl rfl h14t h15t hlo3 (by lia) hA hV3 hF
     X86WP.tgt_label hw1 hl1 rfl ?_
   clear hd ha hw1 hl1
   intro s4 g4 hr4 hg4 hlo4 hf4 hV4
@@ -114,7 +114,7 @@ theorem r_entry : (cuts x R ra t).Region ((strEnvA A).Outcome 0 x R ra t) .entry
     · exact ⟨rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, (A.grows_trans (A.grows_trans (A.grows_trans hg1 hg2) hg3) hg4), liftC_of (strEnv_none hV0 hf), rfl⟩
     · exact hm
   have hb4 := resNZ_true hr4 (by assumption)
-  refine g_find hFL (Fr ra s.regs.rsp.toBitVec) (by xent) hst rfl rfl rfl rfl h14t h15t hlo4 (by omega) hA hV4 hF
+  refine g_find hFL (Fr ra s.regs.rsp.toBitVec) (by xent) hst rfl rfl rfl rfl h14t h15t hlo4 (by lia) hA hV4 hF
     X86WP.tgt_label hw1 hl1 rfl ?_
   clear hd ha hw1 hl1
   intro s5 g5 hr5 hg5 hlo5 hf5 hV5
@@ -128,7 +128,7 @@ theorem r_entry : (cuts x R ra t).Region ((strEnvA A).Outcome 0 x R ra t) .entry
     · exact ⟨rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, (A.grows_trans (A.grows_trans (A.grows_trans (A.grows_trans hg1 hg2) hg3) hg4) hg5), liftC_of (strEnv_none hV0 hf), rfl⟩
     · exact hm
   have hb5 := resNZ_true hr5 (by assumption)
-  refine g_find hFL (Fr ra s.regs.rsp.toBitVec) (by xent) hst rfl rfl rfl rfl h14t h15t hlo5 (by omega) hA hV5 hF
+  refine g_find hFL (Fr ra s.regs.rsp.toBitVec) (by xent) hst rfl rfl rfl rfl h14t h15t hlo5 (by lia) hA hV5 hF
     X86WP.tgt_label hw1 hl1 rfl ?_
   clear hd ha hw1 hl1
   intro s6 g6 hr6 hg6 hlo6 hf6 hV6
@@ -142,7 +142,7 @@ theorem r_entry : (cuts x R ra t).Region ((strEnvA A).Outcome 0 x R ra t) .entry
     · exact ⟨rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, (A.grows_trans (A.grows_trans (A.grows_trans (A.grows_trans (A.grows_trans hg1 hg2) hg3) hg4) hg5) hg6), liftC_of (strEnv_none hV0 hf), rfl⟩
     · exact hm
   have hb6 := resNZ_true hr6 (by assumption)
-  refine g_find hFL (Fr ra s.regs.rsp.toBitVec) (by xent) hst rfl rfl rfl rfl h14t h15t hlo6 (by omega) hA hV6 hF
+  refine g_find hFL (Fr ra s.regs.rsp.toBitVec) (by xent) hst rfl rfl rfl rfl h14t h15t hlo6 (by lia) hA hV6 hF
     X86WP.tgt_label hw1 hl1 rfl ?_
   clear hd ha hw1 hl1
   intro s7 g7 hr7 hg7 hlo7 hf7 hV7
@@ -156,7 +156,7 @@ theorem r_entry : (cuts x R ra t).Region ((strEnvA A).Outcome 0 x R ra t) .entry
     · exact ⟨rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, (A.grows_trans (A.grows_trans (A.grows_trans (A.grows_trans (A.grows_trans (A.grows_trans hg1 hg2) hg3) hg4) hg5) hg6) hg7), liftC_of (strEnv_none hV0 hf), rfl⟩
     · exact hm
   have hb7 := resNZ_true hr7 (by assumption)
-  refine g_find hFL (Fr ra s.regs.rsp.toBitVec) (by xent) hst rfl rfl rfl rfl h14t h15t hlo7 (by omega) hA hV7 hF
+  refine g_find hFL (Fr ra s.regs.rsp.toBitVec) (by xent) hst rfl rfl rfl rfl h14t h15t hlo7 (by lia) hA hV7 hF
     X86WP.tgt_label hw1 hl1 rfl ?_
   clear hd ha hw1 hl1
   intro s8 g8 hr8 hg8 hlo8 hf8 hV8
@@ -170,7 +170,7 @@ theorem r_entry : (cuts x R ra t).Region ((strEnvA A).Outcome 0 x R ra t) .entry
     · exact ⟨rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, (A.grows_trans (A.grows_trans (A.grows_trans (A.grows_trans (A.grows_trans (A.grows_trans (A.grows_trans hg1 hg2) hg3) hg4) hg5) hg6) hg7) hg8), liftC_of (strEnv_none hV0 hf), rfl⟩
     · exact hm
   have hb8 := resNZ_true hr8 (by assumption)
-  refine g_find hFL (Fr ra s.regs.rsp.toBitVec) (by xent) hst rfl rfl rfl rfl h14t h15t hlo8 (by omega) hA hV8 hF
+  refine g_find hFL (Fr ra s.regs.rsp.toBitVec) (by xent) hst rfl rfl rfl rfl h14t h15t hlo8 (by lia) hA hV8 hF
     X86WP.tgt_label hw1 hl1 rfl ?_
   clear hd ha hw1 hl1
   intro s9 g9 hr9 hg9 hlo9 hf9 hV9
@@ -188,7 +188,7 @@ theorem r_entry : (cuts x R ra t).Region ((strEnvA A).Outcome 0 x R ra t) .entry
   have hb9 := resNZ_true hr9 (by assumption)
   xld hd ha
   xrun hk
-  refine g_shape hFL (Fr ra s.regs.rsp.toBitVec) (by xent) hst rfl rfl rfl rfl h14t h15t hlo9 (by omega) hA hV9 hNS hw
+  refine g_shape hFL (Fr ra s.regs.rsp.toBitVec) (by xent) hst rfl rfl rfl rfl h14t h15t hlo9 (by lia) hA hV9 hNS hw
     X86WP.tgt_label hw1 hl1 hw2 rfl rfl rfl rfl ?_
   clear hd' ha' hw1 hl1 hw2 hl2
   intro s10 g10 hr10 hg10 hlo10 hf10 hV10
@@ -204,7 +204,7 @@ theorem r_entry : (cuts x R ra t).Region ((strEnvA A).Outcome 0 x R ra t) .entry
     · exact hm
   have hb10 := (validUTF8_tyIs _).trans (resZ_true hr10 (by assumption))
   refine call_rec hP hEF X86WP.tgt_label w.toNat (Fr ra s.regs.rsp.toBitVec) (by xent) hst rfl rfl rfl rfl h14t h15t
-    (zext_w w) hl1 hlo10 (by omega) hA ?_
+    (zext_w w) hl1 hlo10 (by lia) hA ?_
   clear hd ha
   intro s11 g11 VV hVV hg11 hlo11 hf11 hres
   have hw2 : (stOR A x.σ).WF2 := wf_of_held hP hlo hH
@@ -291,19 +291,19 @@ theorem r_out (v : Option Handle) (g : A.G) :
   obtain ⟨-, hsa⟩ := hacc
   change StackArea x.lo t.regs.rsp.toBitVec at hsa
   change x.lo.toNat + 320 ≤ t.regs.rsp.toBitVec.toNat at hneed
-  have hst : GStk x.lo t 8 (t.regs.rsp.toBitVec - 8#64) := g_stk rfl hal (by decide) hsa (by omega)
+  have hst : GStk x.lo t 8 (t.regs.rsp.toBitVec - 8#64) := g_stk rfl hal (by decide) hsa (by lia)
   have hrd := hst.rd
-  have hsp' : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 8#64 := by rw [hsp]; bv_omega
+  have hsp' : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 8#64 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [← hsp] at hrd
   unfold Fr
-  rw [hsp', show s.regs.rsp.toBitVec + 8#64 - 8#64 = s.regs.rsp.toBitVec by bv_omega]
+  rw [hsp', show s.regs.rsp.toBitVec + 8#64 - 8#64 = s.regs.rsp.toBitVec by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   xrun hk
   xend
   refine amC_retR A (v := v) (σ' := x.σ) (g' := g) ?_ hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ ⟨rfl, rfl, rfl, rfl⟩ hm0 hres
     hg ?_
-  · rw [hsp']; bv_omega
-  · rw [DivModPin.area_call (lo := x.lo) (r := t.regs.rsp.toBitVec) (by omega), hsp',
-      show s.regs.rsp.toBitVec + 8#64 - 8#64 = s.regs.rsp.toBitVec by bv_omega]
+  · rw [hsp']; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  · rw [DivModPin.area_call (lo := x.lo) (r := t.regs.rsp.toBitVec) (by lia), hsp',
+      show s.regs.rsp.toBitVec + 8#64 - 8#64 = s.regs.rsp.toBitVec by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     xsep hm
 
 end Regions
@@ -317,7 +317,7 @@ theorem sg_str_env_meets {T : Tables2} {k : Nat} (hk : XInfixAt code k) (hP : Pi
     (hEF : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find")) :
     (strEnvA A).Meets 0 (Kraken.Labels.label! "sg_str_env") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label
     (fun | .entry => r_entry hk hP hL hFL hG hBA hNS hF hEF x R ra t hargs hacc hal

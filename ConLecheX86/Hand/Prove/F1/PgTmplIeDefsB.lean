@@ -36,7 +36,7 @@ theorem win_len_tie {L : List (BitVec 8)} {o : Nat} {c : List UInt8} (h : Win (b
   have := congrArg List.length h
   simp only [List.length_take, List.length_drop] at this
   rw [ConLecheX86.Prove.F1.bytesU_length] at this
-  omega
+  lia
 
 omit [XHost] in
 /-- A window without LF is the start of the line from its offset. -/
@@ -56,11 +56,11 @@ theorem line_win_tie {L : List (BitVec 8)} {o : Nat} {c : List UInt8} (h : Win (
 /-- A window without LF, from its `i`-th byte on. -/
 theorem line_win_at_tie {L : List (BitVec 8)} {o : Nat} {c : List UInt8} (h : Win (bytesU L) o c) (h10 : 10 ∉ c)
     (i : Nat) (hi : i ≤ c.length) : line (L.drop (o + i)) = c.drop i ++ line (L.drop (o + c.length)) := by
-  have w := win_sub h i (c.drop i) (by rw [List.take_of_length_le (Nat.le_refl _)]) (by simp; omega)
+  have w := win_sub h i (c.drop i) (by rw [List.take_of_length_le (Nat.le_refl _)]) (by simp; lia)
   have h10' : 10 ∉ c.drop i := fun hm => h10 (List.mem_of_mem_drop hm)
   rw [line_win_tie w h10']
   congr 3
-  simp; omega
+  simp; lia
 
 omit [XHost] in
 /-- A byte of a window. -/
@@ -125,7 +125,7 @@ theorem nolf_at_tie {L : List (BitVec 8)} {o : Nat} {c : List UInt8} (h : Win (b
 /-- The window from its second byte on. -/
 theorem win_tail_tie {Z : List UInt8} {o : Nat} {b : UInt8} {c : List UInt8} (h : Win Z o (b :: c)) :
     Win Z (o + 1) c :=
-  win_sub h 1 c (by simp) (by simp; omega)
+  win_sub h 1 c (by simp) (by simp; lia)
 
 omit [XHost] in
 /-- The bytes of a key's window `"k":` hold no LF. -/
@@ -148,7 +148,7 @@ theorem kw_drop2_tie (kb : List UInt8) : (0x22 :: kb ++ [0x22, 0x3A]).drop (kb.l
 omit [XHost] in
 theorem kw_get2_tie (kb : List UInt8) : (0x22 :: kb ++ [0x22, 0x3A])[kb.length + 2]? = some 0x3A := by
   show (kb ++ [0x22, 0x3A])[kb.length + 1]? = _
-  rw [List.getElem?_append_right (by omega)]
+  rw [List.getElem?_append_right (by lia)]
   simp
 
 /-! ## The keys of the line form -/
@@ -210,14 +210,14 @@ omit [XHost] in
 theorem lf65_tie {L : List (BitVec 8)} {i : Nat} (h : LineAt L) (hno : 0x0A#8 ∉ L.take i) : i + 65 ≤ L.length := by
   obtain ⟨⟨eL, heL, hlen⟩, -⟩ := h
   have := cur_le_r3 heL hno
-  omega
+  lia
 
 omit [XHost] in
 /-- A byte at or above 33 is not white space. -/
 theorem isws_ge_tie {b : BitVec 8} (h : 33 ≤ b.toNat) : ConLeche.Json.isWs (UInt8.ofBitVec b) = false := by
   unfold ConLeche.Json.isWs
   simp only [Bool.or_eq_false_iff, beq_eq_false_iff_ne]
-  refine ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩ <;> intro he <;> have := congrArg UInt8.toNat he <;> simp at this <;> omega
+  refine ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩ <;> intro he <;> have := congrArg UInt8.toNat he <;> simp at this <;> lia
 
 /-- The rest of the block `hTIe` after its call 6. -/
 def rest6_tie : Program := ⸨prog|

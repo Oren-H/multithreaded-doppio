@@ -24,7 +24,7 @@ theorem apart_area (S x : BitVec 64) (o n : Nat) (ho : o + n ≤ 4096)
     (hx : (x - (S + BitVec.ofNat 64 o)).toNat < n)
     (h1 : o + n ≤ 1408 ∨ 1416 ≤ o) (h2 : o + n ≤ 520 ∨ 528 ≤ o) :
     8 ≤ (x - (S + 1408#64)).toNat ∧ 8 ≤ (x - (S + 520#64)).toNat := by
-  rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2 <;> constructor <;> bv_omega
+  rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2 <;> constructor <;> ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-- A range of the state block apart from the two `Fixed` words is in `RgKw`. -/
 theorem sarea_rgKw [Host] {code ro : Program} {k0 k1 : Nat} {a : CallArgs} (hB : BootOK a) (o n : Nat)
@@ -33,14 +33,14 @@ theorem sarea_rgKw [Host] {code ro : Program} {k0 k1 : Nat} {a : CallArgs} (hB :
   intro x b hx
   refine ⟨?_, apart_area (Wof a) x o n ho hx h1 h2⟩
   show InBlock a.work a.wlen x.toNat
-  refine inBlock_S hB x (o + (x - (Wof a + BitVec.ofNat 64 o)).toNat) (by omega) ?_
+  refine inBlock_S hB x (o + (x - (Wof a + BitVec.ofNat 64 o)).toNat) (by lia) ?_
   rw [toNat_eq_add_sub x (Wof a + BitVec.ofNat 64 o), BitVec.toNat_add, BitVec.toNat_ofNat]
-  have ho64 : o < 2 ^ 64 := by omega
+  have ho64 : o < 2 ^ 64 := by lia
   rw [Nat.mod_eq_of_lt ho64, Nat.mod_add_mod, Nat.add_assoc]
 
 /-- The step from a word's byte `p + j` to its distance from `p`. -/
 theorem off_j (p : BitVec 64) (j : Nat) (hj : j < 8) : (p + BitVec.ofNat 64 j - p).toNat < 8 := by
-  bv_omega
+  ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-- **A 64-bit word of the state block** apart from the `Fixed` words is supported. -/
 theorem supp_s64 [Host] {code ro : Program} {k0 k1 : Nat} {a : CallArgs} (hB : BootOK a) (o : Nat)
@@ -65,7 +65,7 @@ theorem supp_words32X {Q : BitVec 64 → HeapCell → Prop} :
     exact ConLecheX86.F2.Compose.PinsM.Hsx.supp_bytes p [] (fun _ _ hx => absurd hx (Nat.not_lt_zero _))
   | v :: vs, p, hl, hq => by
     show Supp Q ((p ↦₃₂ v) ∗ X86WP.Heap.pointsToWords32 (p + 4#64) vs)
-    refine supp_sepConj ?_ (supp_words32X vs (p + 4#64) (by simp at hl; omega) fun x b hx =>
+    refine supp_sepConj ?_ (supp_words32X vs (p + 4#64) (by simp at hl; lia) fun x b hx =>
       hq x b (ConLecheX86.F2.Compose.PinsM.Hsx.words32_step x p vs.length (by simpa using hl) hx))
     rw [pointsTo32_eq]
     exact ConLecheX86.F2.Compose.PinsM.Hsx.supp_bytes p _ fun x b hx =>
@@ -85,7 +85,7 @@ theorem off_ge_st {a : CallArgs} (h : ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElOK a
     have e2 : W_TAPP_SM = 4294967296 := rfl
     have e3 : W_TLAM_SM = 3221225472 := rfl
     have e4 : W_TPI_SM = 3489660928 := rfl
-    omega
+    lia
 
 /-- A top or fixed area `(o, n)` of `mapOf a` and every shorter prefix of it lies in `RgKw`. -/
 theorem area_rgKw_le [Host] {code ro : Program} {k0 k1 : Nat} {a : CallArgs}
@@ -94,7 +94,7 @@ theorem area_rgKw_le [Host] {code ro : Program} {k0 k1 : Nat} {a : CallArgs}
     (hm : m ≤ n) :
     ∀ x b, (x - (Wof a + BitVec.ofNat 64 o)).toNat < m →
       RgKw code ro k0 k1 a x (.rw b) :=
-  fun x b hx => ConLecheX86.F2.Compose.PinsM.Areas.area_rgKw hok hB hS o n ho hmem x b (by omega)
+  fun x b hx => ConLecheX86.F2.Compose.PinsM.Areas.area_rgKw hok hB hS o n ho hmem x b (by lia)
 
 /-- An area of `mapOf a` fits in the address space. -/
 theorem area_fits {a : CallArgs} (hok : ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElOK a)
@@ -105,9 +105,9 @@ theorem area_fits {a : CallArgs} (hok : ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElOK
   have hle := hM.endB_le
   have hS' : a.work.toNat + a.wlen ≤ 2 ^ 64 := hS
   have hL : ConLecheX86.Prove.F9.ClCheck.Lof a ≤ a.wlen := by
-    show a.wlen - _ ≤ a.wlen; omega
+    show a.wlen - _ ≤ a.wlen; lia
   simp only at hin
-  omega
+  lia
 
 /-- **A hot table at the entry image's base and log**, with its five words of the state block, whatever four of them hold. -/
 theorem supp_hot [Host] {code ro : Program} {k0 k1 : Nat} {a : CallArgs}
@@ -126,15 +126,15 @@ theorem supp_hot [Host] {code ro : Program} {k0 k1 : Nat} {a : CallArgs}
   have hq : ∀ x b, (x - t.base).toNat < 4 * t.slots.length → RgKw code ro k0 k1 a x (.rw b) := by
     intro x b hx
     rw [hbase] at hx
-    exact area_rgKw_le hok hB hS ot (4 * 2 ^ mx) (4 * t.slots.length) hot hmem (by omega) x b hx
-  refine supp_sepConj (supp_s64 hB o0 (by omega) (by omega) (by omega) _) <|
-    supp_sepConj (supp_s64 hB (o0 + 8) (by omega) (by omega) (by omega) _) <|
-    supp_sepConj (supp_s64 hB (o0 + 16) (by omega) (by omega) (by omega) _) <|
-    supp_sepConj (supp_s64 hB (o0 + 24) (by omega) (by omega) (by omega) _) <|
-    supp_sepConj (supp_s64 hB (o0 + 32) (by omega) (by omega) (by omega) _) ?_
+    exact area_rgKw_le hok hB hS ot (4 * 2 ^ mx) (4 * t.slots.length) hot hmem (by lia) x b hx
+  refine supp_sepConj (supp_s64 hB o0 (by lia) (by lia) (by lia) _) <|
+    supp_sepConj (supp_s64 hB (o0 + 8) (by lia) (by lia) (by lia) _) <|
+    supp_sepConj (supp_s64 hB (o0 + 16) (by lia) (by lia) (by lia) _) <|
+    supp_sepConj (supp_s64 hB (o0 + 24) (by lia) (by lia) (by lia) _) <|
+    supp_sepConj (supp_s64 hB (o0 + 32) (by lia) (by lia) (by lia) _) ?_
   first
-    | exact ConLecheX86.F2.Compose.PinsM.Hsx.supp_words32 _ _ (by omega) hq
-    | exact supp_words32X _ _ (by omega) hq
+    | exact ConLecheX86.F2.Compose.PinsM.Hsx.supp_words32 _ _ (by lia) hq
+    | exact supp_words32X _ _ (by lia) hq
 
 /-! ## The three parts, at the ghost's own fields -/
 

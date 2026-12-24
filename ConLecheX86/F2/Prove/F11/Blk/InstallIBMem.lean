@@ -99,7 +99,7 @@ theorem r_mem {k : Nat} (hk : XInfixAt code k)
   have hs72 : s.regs.rsp.toBitVec.toNat + 72 = t.regs.rsp.toBitVec.toNat := by
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 72) % 2 ^ 64 := by
       rw [htsp, BitVec.toNat_add]; rfl
-    omega
+    lia
   have hdrIn' : InRO a.a.R s.regs.rbx.toBitVec hdr := by rw [hbx]; exact hdrIn
   have hrdhdr : RdOK s.regs.rbx.toBitVec (8 * hdr.length) := ConLecheX86.Prove.F11.Blk.IIns.inRO_rdok hroa hdrIn'
   refine X86WP.wpS_conseq (M' := fun mm => ∃ c0 c1 c2 : BitVec 64,
@@ -113,11 +113,11 @@ theorem r_mem {k : Nat} (hk : XInfixAt code k)
     have hrdms : RdOK s.regs.rbp.toBitVec (8 * e.length) := ConLecheX86.Prove.F11.Blk.IIns.inRO_rdok hroa hmsIn'
     have hnz : ¬ (s.regs.r13.toBitVec = 0#64) := fun h => by
       have h0 : (0 : Nat) = a.a.p.k - mi := by rw [← hr13, h]; simp
-      omega
+      lia
     have hc : ConLecheX86.Prove.F11.Blk.IIns.ctorsOf a.a.p mi = a.a.p.members[mi].ctors.length := by
       simp [ConLecheX86.Prove.F11.Blk.IIns.ctorsOf, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hmlt]
     simp only [MidMem, ConLecheX86.Prove.F11.Blk.IIns.slotsInd, pointsToWords64_cons, pointsToWords64_nil, SepProp.sepConj_emp]
-    rw [ConLecheX86.Prove.F11.Blk.IIns.ro_cell hdrIn' (j := 7) (by omega), ConLecheX86.Prove.F11.Blk.IIns.ro_cell hmsIn' (j := 2) (by omega)]
+    rw [ConLecheX86.Prove.F11.Blk.IIns.ro_cell hdrIn' (j := 7) (by lia), ConLecheX86.Prove.F11.Blk.IIns.ro_cell hmsIn' (j := 2) (by lia)]
     xrunH hk
     xcut (.ctor dl isRec mi 0 mg)
     · obtain ⟨fs, σ0, σf, hir, hft, hcs, hσf⟩ := hfs
@@ -142,10 +142,10 @@ theorem r_mem {k : Nat} (hk : XInfixAt code k)
           + BitVec.ofNat 64 (24 * 0)
         apply BitVec.eq_of_toNat_eq
         simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-        omega
+        lia
       rw [← hslot, ← hcsa]
       simp only [MidMem, ConLecheX86.Prove.F11.Blk.IIns.slotsInd, pointsToWords64_cons, pointsToWords64_nil, SepProp.sepConj_emp]
-      rw [ConLecheX86.Prove.F11.Blk.IIns.ro_cell hdrIn' (j := 7) (by omega), ConLecheX86.Prove.F11.Blk.IIns.ro_cell hmsIn' (j := 2) (by omega)]
+      rw [ConLecheX86.Prove.F11.Blk.IIns.ro_cell hdrIn' (j := 7) (by lia), ConLecheX86.Prove.F11.Blk.IIns.ro_cell hmsIn' (j := 2) (by lia)]
       xnormt
       xsep hm
     · exact meas_mem_ctor (envTier W K I hI hN) hbnd hmlt
@@ -155,7 +155,7 @@ theorem r_mem {k : Nat} (hk : XInfixAt code k)
       apply BitVec.eq_of_toNat_eq
       rw [hr13]; simp
     simp only [MidMem, ConLecheX86.Prove.F11.Blk.IIns.slotsInd, pointsToWords64_cons, pointsToWords64_nil, SepProp.sepConj_emp]
-    rw [ConLecheX86.Prove.F11.Blk.IIns.ro_cell hdrIn' (j := 1) (by omega), ConLecheX86.Prove.F11.Blk.IIns.ro_cell hdrIn' (j := 8) (by omega)]
+    rw [ConLecheX86.Prove.F11.Blk.IIns.ro_cell hdrIn' (j := 1) (by lia), ConLecheX86.Prove.F11.Blk.IIns.ro_cell hdrIn' (j := 8) (by lia)]
     xrun hk
     xcut (.recC dl isRec 0 mg)
     · obtain ⟨fs, σ0, σf, hir, hft, hcs, hσf⟩ := hfs
@@ -174,7 +174,7 @@ theorem r_mem {k : Nat} (hk : XInfixAt code k)
       refine SepProp.Satisfies.mono (X86WP.Heap.Entails.sepExists_right c1
         (X86WP.Heap.Entails.sepExists_right c2 (SepProp.entails_refl _))) ?_
       simp only [MidMem, ConLecheX86.Prove.F11.Blk.IIns.slotsInd, pointsToWords64_cons, pointsToWords64_nil, SepProp.sepConj_emp]
-      rw [ConLecheX86.Prove.F11.Blk.IIns.ro_cell hdrIn' (j := 1) (by omega), ConLecheX86.Prove.F11.Blk.IIns.ro_cell hdrIn' (j := 8) (by omega)]
+      rw [ConLecheX86.Prove.F11.Blk.IIns.ro_cell hdrIn' (j := 1) (by lia), ConLecheX86.Prove.F11.Blk.IIns.ro_cell hdrIn' (j := 8) (by lia)]
       xnormt
       xsep hm
     · exact meas_mem_rec (envTier W K I hI hN) hbnd 0

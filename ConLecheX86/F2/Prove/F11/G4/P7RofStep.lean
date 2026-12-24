@@ -98,7 +98,7 @@ theorem ofNat64_succ_mul (k j : Nat) :
   rw [show k * (j + 1) = k * j + k by rw [Nat.mul_add, Nat.mul_one]]
   first
     | exact BitVec.ofNat_add _ _
-    | (apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega)
+    | (apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia)
 
 /-- A list of name handles each of which decodes, decodes (as `G2.AbsSorts.decNs_isSome`, in `decodeN` form). -/
 theorem rof_decNs_isSome {st : Store} : ∀ (hs : List Handle), (∀ n ∈ hs, (st.decodeN n).isSome) →
@@ -178,21 +178,21 @@ theorem loopRegs_step (mode : ConLeche.CheckMode) (nd : Nat) (a : IArgs T RoA) (
   · rw [hbx, hbx0, ofNat64_succ_mul 24 j]
     first
       | (simp only [BitVec.add_assoc]; done)
-      | bv_omega
+      | ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · rw [hbp]
-    have hb1 : 1 ≤ s.regs.rbp.toBitVec.toNat := by omega
+    have hb1 : 1 ≤ s.regs.rbp.toBitVec.toNat := by lia
     have hbl := s.regs.rbp.toBitVec.isLt
     first
-      | bv_omega
-      | (rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
+      | ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+      | (rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
   · rw [h12, h120, ofNat64_succ_mul 4 j]
     first
       | (simp only [BitVec.add_assoc]; done)
-      | bv_omega
+      | ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · rw [h13, h130]
   · rw [h14, h140]
   · rw [h15, h150]
-  · omega
+  · lia
   · first
       | (rw [List.length_append, hacl]; rfl)
       | simp [hacl]
@@ -204,6 +204,6 @@ theorem loopRegs_step (mode : ConLeche.CheckMode) (nd : Nat) (a : IArgs T RoA) (
     rcases List.mem_append.1 hh with h1 | h1
     · exact (haclive h h1).ext hext13
     · rw [List.mem_singleton.1 h1]; exact hlive2.ext hext3
-  · omega
+  · lia
 
 end ConLecheX86.F2.Prove.F11.G4.P7.RulesOf

@@ -64,7 +64,7 @@ theorem acc_two_next {a C : BitVec 64} {n : Nat} (h : RdOK a (4 * n)) (hn : n �
     RdOK (a + C * 4#64 + 4#64) 8 :=
   RdOK.within h (by
     rw [BitVec.add_assoc, X86WP.bv_add_sub_cancel_left]
-    simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; omega)
+    simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; lia)
 
 omit [XHost] in
 /-- Three units before the one that `rcx` names. -/
@@ -74,7 +74,7 @@ theorem back_addr {C : BitVec 64} {y : Nat} (hC : C.toNat = y + 3) (hy : y < 2 ^
   have e : (-12#64 : BitVec 64).toNat = 18446744073709551604 := by decide
   rw [BitVec.toNat_add, e, BitVec.toNat_mul, hC]
   simp only [BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- `-12(%r15,%rcx,4)`: the first byte of the unit three before the one that `rcx` names. -/
@@ -89,7 +89,7 @@ theorem acc_tag_back {a C d : BitVec 64} {n y : Nat} (h : RdOK a (4 * n)) (hC : 
     RdOK (a + C * 4#64 + d) 1 :=
   RdOK.within h (by
     subst hd; rw [BitVec.add_assoc, back_addr hC (Nat.lt_of_lt_of_le hb hn), X86WP.bv_add_sub_cancel_left]
-    simp only [BitVec.toNat_ofNat]; omega)
+    simp only [BitVec.toNat_ofNat]; lia)
 
 omit [XHost] in
 /-- `0(%r15,%rcx,4)`: the first byte of the unit that `rcx` names. -/
@@ -103,6 +103,19 @@ theorem acc_tag_at {a C : BitVec 64} {n : Nat} (h : RdOK a (4 * n)) (hb : C.toNa
     RdOK (a + C * 4#64 + 0#64) 1 :=
   RdOK.within h (by
     rw [BitVec.add_zero, X86WP.bv_add_sub_cancel_left]
-    simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; omega)
+    simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; lia)
+
+omit [XHost] in
+theorem rd_unit_at {P F : SepProp} {a C : BitVec 64} {us : List (BitVec 32)} (h : P ⊢ X86WP.Heap.pointsToWords32 a us ∗ F)
+    (hb : C.toNat < us.length) :
+    X86WP.MemRd (SepProp.Satisfies P) (a + C * 4#64 + 0#64) .W32 (us.getD C.toNat 0#32) := by
+  rw [BitVec.add_zero]
+  exact MemRd.of_words32_ix0 rfl (Ix0Form.intro a C 4) h hb
+
+theorem acc_unit_at {a C : BitVec 64} {n : Nat} (h : RdOK a (4 * n)) (hb : C.toNat < n) (hn : n ≤ 2 ^ 32) :
+    RdOK (a + C * 4#64 + 0#64) 4 :=
+  RdOK.within h (by
+    rw [BitVec.add_zero, X86WP.bv_add_sub_cancel_left]
+    simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; lia)
 
 end ConLecheX86.F2.Prove.Walk.GoM

@@ -70,9 +70,9 @@ theorem PayloadOK2.of_intern_nonGen {st st' : Store} {img img' : StoreImg2} {v :
   have hwf := hok.wf2
   have htop := hok.top
   have hold : ∀ j, j < st.top → img'.us.getD j 0 = img.us.getD j 0 :=
-    fun j hj => hgr.old j (by omega)
+    fun j hj => hgr.old j (by lia)
   have hold64 : ∀ j, j + 2 ≤ st.top → u64At img'.us j = u64At img.us j :=
-    fun j hj => u64At_congr (fun m hm => hold m (by omega))
+    fun j hj => u64At_congr (fun m hm => hold m (by lia))
   have hfx : genFixed v = false := by
     cases h1 : genFixed v
     · rfl
@@ -93,9 +93,9 @@ theorem PayloadOK2.of_intern_nonGen {st st' : Store} {img img' : StoreImg2} {v :
       have hs := gen_span2 hwf hw0
       have hu := gen_units_of_inGen (hin_fix hf)
       have h2 := gen_two_le_words w
-      refine ⟨by rw [hold64 _ (by simp only [Handle] at *; omega)]; exact h1, fun hk => ?_⟩
+      refine ⟨by rw [hold64 _ (by simp only [Handle] at *; lia)]; exact h1, fun hk => ?_⟩
       have h4 := gen_key3_words hk
-      rw [hold64 _ (by simp only [Handle] at *; omega)]
+      rw [hold64 _ (by simp only [Handle] at *; lia)]
       exact h3 hk
   · intro g w hw hvw
     rcases gen_intern2_live hi hw with ⟨-, rfl⟩ | hw0
@@ -105,7 +105,7 @@ theorem PayloadOK2.of_intern_nonGen {st st' : Store} {img img' : StoreImg2} {v :
       have hu := gen_units_of_inGen (hin_var hvw)
       have hc := gen_chunk_span hvw
       intro j hj
-      rw [hold64 _ (by simp only [Handle] at *; omega)]
+      rw [hold64 _ (by simp only [Handle] at *; lia)]
       exact hk j hj
   · intro g n hw hbig
     rcases gen_intern2_live hi hw with ⟨-, hvn⟩ | hw0
@@ -117,10 +117,10 @@ theorem PayloadOK2.of_intern_nonGen {st st' : Store} {img img' : StoreImg2} {v :
       have hu := gen_units_of_inGen (gen_inGen_of_natLit n)
       have hw5 : (Node.e (.natLit n)).words = 5 + limbs n := by
         simp only [Node.words]
-        have : ¬ n < 2 ^ 64 := by omega
+        have : ¬ n < 2 ^ 64 := by lia
         simp [this]
       rw [hu, hw5] at hs
-      rw [hold64 _ (by simp only [Handle] at *; omega), hold64 _ (by simp only [Handle] at *; omega)]
+      rw [hold64 _ (by simp only [Handle] at *; lia), hold64 _ (by simp only [Handle] at *; lia)]
       exact ⟨h1, h3⟩
   · intro g w hw
     rcases gen_intern2_live hi hw with ⟨-, rfl⟩ | hw0
@@ -130,7 +130,7 @@ theorem PayloadOK2.of_intern_nonGen {st st' : Store} {img img' : StoreImg2} {v :
     · have hs := gen_span2 hwf hw0
       have h2 := Node.units_pos w
       unfold hdrAt
-      rw [hold _ (by simp only [Handle] at *; omega)]
+      rw [hold _ (by simp only [Handle] at *; lia)]
       exact hp.natBit2 g w hw0
 
 end ConLecheX86.Prove.Store

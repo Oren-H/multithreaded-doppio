@@ -90,14 +90,14 @@ theorem call_mem_list {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64
         (LCells x gh off t.regs.r15.toBitVec t.regs.r14.toBitVec
             (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame - 8#64) gh.img gh.vi (listHs gh.e.ews off) ∗
           FrL x R ra t gh off) := by
-  have h40 := rsp40 t.regs.rsp.toBitVec (by omega)
-  have h48 := rsp48 t.regs.rsp.toBitVec (by omega)
+  have h40 := rsp40 t.regs.rsp.toBitVec (by lia)
+  have h48 := rsp48 t.regs.rsp.toBitVec (by lia)
   simp only [Spat, FrL, LCells, listArgs, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, ConLecheX86.F2.Prove.Cap16.Top.Mem, ZoneCells,
     ConLecheX86.Prove.F5c.StackCells, hlim, O_ENV_BASE]
-  rw [env_carve _ gh.e (2 * off + 1) (u32At gh.e.ews off 0) (by omega),
+  rw [env_carve _ gh.e (2 * off + 1) (u32At gh.e.ews off 0) (by lia),
     ConLecheX86.Prove.Cap16.TopInd.hole_list _ gh.e off _ hb, ConLecheX86.Prove.Cap16.TopInd.cnt_eq gh.e.ews off hb, ConLecheX86.Prove.Cap16.TopInd.addr_hs,
     memRegion_split_below (n := 8) (lo := x.lo) (r := t.regs.rsp.toBitVec - BitVec.ofNat 64 frame)
-      (by rw [h40]; omega), h48]
+      (by rw [h40]; lia), h48]
   unfold listHs
   xent
 
@@ -114,15 +114,15 @@ theorem ret_mem_list {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64)
             (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame - 8#64) img' vi' hs' ∗
           FrL x R ra t gh off) ⊢
       Spat x R ra t (afterList gh k0 row off st' img' vi' hs') := by
-  have h40 := rsp40 t.regs.rsp.toBitVec (by omega)
-  have h48 := rsp48 t.regs.rsp.toBitVec (by omega)
+  have h40 := rsp40 t.regs.rsp.toBitVec (by lia)
+  have h48 := rsp48 t.regs.rsp.toBitVec (by lia)
   have hb' : 2 * off + 1 + hs'.length ≤ 2 * gh.e.ews.length := by rw [hlen]; exact hb
   simp only [Spat, FrL, LCells, afterList, listArgs, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, ConLecheX86.F2.Prove.Cap16.Top.Mem, ZoneCells,
     ConLecheX86.Prove.F5c.StackCells, hlim, O_ENV_BASE]
   rw [← env_fill _ gh.e (2 * off + 1) hs' hb', hlen, ConLecheX86.Prove.Cap16.TopInd.hole_list _ gh.e off _ hb, ConLecheX86.Prove.Cap16.TopInd.cnt_eq gh.e.ews off hb,
     ConLecheX86.Prove.Cap16.TopInd.addr_hs,
     memRegion_split_below (n := 8) (lo := x.lo) (r := t.regs.rsp.toBitVec - BitVec.ofNat 64 frame)
-      (by rw [h40]; omega), h48]
+      (by rw [h40]; lia), h48]
   xent
 
 end ConLecheX86.F2.Prove.Cap16.TopInd

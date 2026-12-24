@@ -36,18 +36,18 @@ theorem r10_eq (x : CGArgs σ) (hok : CGOK x) :
   generalize BitVec.setWidth 64 (BitVec.setWidth 32 (x.hdr.getD 0 0#64)) = K at hkv
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hkv, ConLecheX86.F2.Prove.F11.Blk.CGArgs.recW]
-  omega
+  lia
 
 /-- The member array and its pad as the `round8 (4 nC)` owned bytes of the post. -/
 theorem codes_region (x : CGArgs σ) (hn : round8 (4 * x.nC) < 2 ^ 64) :
     (IbList x.top (cgCodes32 x x.nC) ∗ memRegion (x.top + BitVec.ofNat 64 (4 * x.nC)) (round8 (4 * x.nC) - 4 * x.nC)) ⊢
       memRegion x.top (round8 (4 * x.nC)) := by
   have hl : (cgCodes32 x x.nC).length = x.nC := by simp [cgCodes32]
-  have hr : 4 * x.nC ≤ round8 (4 * x.nC) := by simp only [round8]; omega
-  rw [show round8 (4 * x.nC) = 4 * x.nC + (round8 (4 * x.nC) - 4 * x.nC) by omega,
-    memRegion_split _ _ _ (by omega), Nat.add_sub_cancel_left]
+  have hr : 4 * x.nC ≤ round8 (4 * x.nC) := by simp only [round8]; lia
+  rw [show round8 (4 * x.nC) = 4 * x.nC + (round8 (4 * x.nC) - 4 * x.nC) by lia,
+    memRegion_split _ _ _ (by lia), Nat.add_sub_cancel_left]
   refine sepConj_mono ?_ (entails_refl _)
-  have h := ConLecheX86.Prove.F11.Blk.cg_words32_region x.top (cgCodes32 x x.nC) (by omega)
+  have h := ConLecheX86.Prove.F11.Blk.cg_words32_region x.top (cgCodes32 x x.nC) (by lia)
   rw [hl] at h
   exact h
 

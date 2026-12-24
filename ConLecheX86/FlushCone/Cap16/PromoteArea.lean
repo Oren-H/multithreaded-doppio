@@ -66,7 +66,7 @@ theorem FireCells_one {a : BitVec 64} {f : Fire} (h : f.kind.toNat % 256 = 1) :
 theorem FireCells_two {a : BitVec 64} {f : Fire} (h : f.kind.toNat % 256 = 2) :
     FireCells a f = ((a ↦₃₂ f.kind) ∗ ((a + 4#64) ↦₃₂ BitVec.ofNat 32 f.lev.length) ∗
       ConLecheX86.Prove.Store.pointsToWords32 (a + 8#64) f.lev) := by
-  unfold FireCells; rw [if_neg (show f.kind.toNat % 256 ≠ 1 by omega), if_pos h]
+  unfold FireCells; rw [if_neg (show f.kind.toNat % 256 ≠ 1 by lia), if_pos h]
 
 /-- `FireCells` at any other kind: the kind word alone. -/
 theorem FireCells_other {a : BitVec 64} {f : Fire} (h1 : f.kind.toNat % 256 ≠ 1)
@@ -85,7 +85,7 @@ theorem FireCells_lev12 {a : BitVec 64} {f : Fire} (h : f.kind.toNat % 256 = 1 �
       else SepProp.emp)) := by
   rcases h with h | h
   · rw [FireCells_one h, if_pos h]; simp only [sepConj_assoc]
-  · rw [FireCells_two h, if_neg (show f.kind.toNat % 256 ≠ 1 by omega), sepConj_emp]
+  · rw [FireCells_two h, if_neg (show f.kind.toNat % 256 ≠ 1 by lia), sepConj_emp]
 
 /-- **The bytes of a fire record that `FireCells` covers**, by its kind byte: kind 1 up to the end
 of its pin list, kind 2 up to the end of its levels, any other kind its kind word. The writable span the
@@ -99,7 +99,7 @@ theorem Fire.span_one {f : Fire} (h : f.kind.toNat % 256 = 1) : f.span = f.pinOf
   unfold Fire.span; rw [if_pos h]
 
 theorem Fire.span_two {f : Fire} (h : f.kind.toNat % 256 = 2) : f.span = 8 + 4 * f.lev.length := by
-  unfold Fire.span; rw [if_neg (show f.kind.toNat % 256 ≠ 1 by omega), if_pos h]
+  unfold Fire.span; rw [if_neg (show f.kind.toNat % 256 ≠ 1 by lia), if_pos h]
 
 theorem Fire.span_other {f : Fire} (h1 : f.kind.toNat % 256 ≠ 1) (h2 : f.kind.toNat % 256 ≠ 2) :
     f.span = 8 := by
@@ -110,8 +110,8 @@ theorem Fire.span_lev12 {f : Fire} (h : f.kind.toNat % 256 = 1 ∨ f.kind.toNat 
     f.span = 8 + 4 * f.lev.length +
       (if f.kind.toNat % 256 = 1 then (f.pinOff - (8 + 4 * f.lev.length)) + 4 + 4 * f.pins.length else 0) := by
   rcases h with h | h
-  · rw [Fire.span_one h, if_pos h]; simp only [Fire.pinOff]; omega
-  · rw [Fire.span_two h, if_neg (show f.kind.toNat % 256 ≠ 1 by omega)]; omega
+  · rw [Fire.span_one h, if_pos h]; simp only [Fire.pinOff]; lia
+  · rw [Fire.span_two h, if_neg (show f.kind.toNat % 256 ≠ 1 by lia)]; lia
 
 def Fire.hs (f : Fire) : List Handle :=
   if f.kind.toNat % 256 = 1 then (f.lev ++ f.pins).map (·.toNat)

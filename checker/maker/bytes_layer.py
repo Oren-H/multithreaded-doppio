@@ -1,7 +1,6 @@
 """bytes_layer.py: a linked binary as Lean data, for the theorem about its bytes.
 
-Reads the configuration checker/bin/LAYER.json (the binary, its sha256, the Lean names of the two texts it was linked
-from) and the binary, and writes the folder Doppio/Bytes/Binary/:
+Reads the binary and the Lean names of the two texts it was linked from, and writes the folder Doppio/Bytes/Binary/:
 
   Rows<k>.lean     every byte of the file: 1024 bytes to a number (the first byte the lowest), 64 numbers to a row
   Data.lean        `Doppio.binary`, the file as one value of `Doppio.File`; its four sections as views of it; the test that
@@ -15,29 +14,49 @@ from) and the binary, and writes the folder Doppio/Bytes/Binary/:
   Layer.lean       `Doppio.binaryLayer`: that the binary holds the start code, the routines and the checker's text, each
                    where its program headers say (`Doppio.Layer`, Doppio/Headline/Layer.lean)
 
-Doppio/Bytes/Binary/Parts/, on which Layer.lean stands, is written by checker/maker/bytes_parts.lean, which needs the
-other files built. checker/bytes-layer.sh runs everything in order.
+Doppio/Bytes/Binary/Parts/, on which Layer.lean stands, is written by bytes_parts.lean, which lies beside this program and
+needs the other files built.
 
 Nothing this script writes is trusted. The bytes: the theorem `Doppio.binary_sha256` has Lean's kernel compute the SHA-256
 of the bytes written here, and a reader compares that number with what `sha256sum` prints for the file. The
 sections, the symbols and the offsets: the theorems about them are false when one of them is wrong.
 
-It refuses a binary with another sha256 than the configuration's, a section that is not the whole of one loaded segment
-at its own address, a fifth loaded segment, and a symbol table that has a name twice.
+It refuses a binary with another sha256 than the one it is told, a section that is not the whole of one loaded segment
+at its own address, a fifth loaded segment, and a symbol table that has a name twice. It refuses a program header that
+is neither a loaded segment nor the stack's: with an interpreter or a dynamic section Linux starts another program first,
+and the statement about the binary begins at the file's own entry. It refuses relocations, loaded segments that lie one
+over the other, and one whose place in the file and in memory differ within a page (Linux does not start such a file).
+A name that is no Lean name, and a text module of another version than the program, are refused; so is a folder that holds
+anything that is not one of these files, or a link.
 
-usage: python3 -I -B checker/maker/bytes_layer.py            write the files
-       python3 -I -B checker/maker/bytes_layer.py --check    compare with the files as they are (exit 1: different)
+usage, from the top of the repository (or with --tree DIR; no path is taken from where this program lies):
+
+       python3 -I -B .../bytes_layer.py --binary FILE --program NAME --module MODULE [--module MODULE]... [--out FOLDER]
+       python3 -I -B .../bytes_layer.py                      the same, from the tree's checker/bin/LAYER.json
+
+--binary   the binary
+--sha256   the sha256 it must have (without it: none is asked; the number that is written is the file's own)
+--program  the checker's text in Lean: the prefix of its `code` and `rodata` (ConLecheX86.Text.Version26)
+--module   a module that declares it: first the text's own, then the one of its tables
+--start-program, --start-module   the same for the start code; ConLecheX86.Text.Start and Doppio.Start.Text without them
+--out      an empty or new folder to write the files into; without it Doppio/Bytes/Binary of the tree
+--check    write nothing, compare with the files of the tree as they are (exit 1: different)
+
+Without --binary the file checker/bin/LAYER.json names the binary, its sha256, the programs and the modules. Needs
+python3 (3.9 or later) alone. Exit 0; 1 when --check finds a difference; 2 when it refuses or cannot write.
 """
+import argparse
 import hashlib
 import json
 import os
+import re
+import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import elf64  # noqa: E402
 import sha_witness  # noqa: E402
 
-TOP = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 CONFIG = "checker/bin/LAYER.json"
 OUT = "Doppio/Bytes/Binary"
 CHUNK = 1024          # bytes to a number (Doppio.File)
@@ -58,7 +77,7 @@ class Refusal(Exception):
 def head(title, text, imports, scope, whole=()):
     lines = ["public import %s\n" % m for m in imports] + ["import all %s\n" % m for m in whole]
     return ("module\n\n" + "".join(lines) + ("\n" if lines else "") + "/-!\n# " + title + "\n\n" + text +
-            "\n\nWritten by `checker/maker/bytes_layer.py`; not to be edited.\n-/\n\n"
+            "\n\nWritten by `bytes_layer.py`; not to be edited.\n-/\n\n"
             "@[expose] public section\n\nnamespace " + scope + "\n\n")
 
 
@@ -80,17 +99,17 @@ def data_files(data, sha, secs, conf):
         name = "Rows%d" % f
         mods.append(name)
         t = [head("The bytes of the binary: file %d of %d" % (f + 1, ROW_FILES),
-                  "The bytes of `%s` from the offset %d on, %d to a number, the first byte the lowest."
-                  % (conf["binary"], k * CHUNKS * CHUNK, CHUNK), [], "Doppio.Bytes.Binary")]
+                  "The bytes of the checker's binary from the offset %d on, %d to a number, the first byte the lowest."
+                  % (k * CHUNKS * CHUNK, CHUNK), [], "Doppio.Bytes.Binary")]
         for j, row in enumerate(rows[k:k + per]):
             t.append("def row%d : List Nat := [\n  " % (k + j) + ",\n  ".join(row) + "]\n\n")
         t.append("end Doppio.Bytes.Binary\n")
         out[name + ".lean"] = "".join(t)
     names = ["Bytes.Binary.row%d" % k for k in range(len(rows))]
     t = [head("The binary as one file, and its sections",
-              "`Doppio.binary` holds the %d bytes of `%s`,\nsha256 `%s`\n"
+              "`Doppio.binary` holds the %d bytes of the checker's binary,\nsha256 `%s`\n"
               "(the theorem `Doppio.binary_sha256` says so). The four sections are the four loaded segments of its program headers."
-              % (len(data), conf["binary"], sha),
+              % (len(data), sha),
               ["Doppio.Bytes.Section"] + ["Doppio.Bytes.Binary." + m for m in mods], "Doppio"),
          "/-- **The checker's binary**: every byte of the file. -/\n",
          "def binary : File where\n  size := %d\n  rows := [\n    " % len(data),
@@ -178,7 +197,7 @@ def headers_file(elf, conf):
     rows = ",\n        ".join("⟨0x%x, %d, 0x%x, 0x%x, %d, %d⟩" % tuple(g[k] for k in ("type", "flags", "offset", "vaddr", "filesz", "memsz"))
                              for g in elf.segments)
     return head("What the file says of itself",
-                "The header of `%s` and its program headers, read from the bytes of `Doppio.binary`." % conf["binary"],
+                "The header of the checker's binary and its program headers, read from the bytes of `Doppio.binary`.",
                 ["Doppio.Bytes.Binary.Data"], "Doppio") + """/-- **The headers of the binary.** It is a 64-bit little-endian ELF file (the first four bytes, the class 2, the data
 encoding 1); an executable with fixed addresses (`e_type` 2) for x86-64 (`e_machine` 62); its first instruction is at
 `0x%x`; and it has these segments: type, flags (1 execute, 2 write, 4 read), offset in the file, address, bytes in the file,
@@ -214,19 +233,19 @@ theorem binary_sha256_part%d :
         chain = "(Sha256.hashChunks_append (q := 0) (q' := %d) (mn := %d) rfl rfl%s%s binary_sha256_part%d)" % (
             q, q + m, "\n      " if k > 1 else " ", chain, k)
     return head("The SHA-256 of the binary",
-                "The witnesses are the hash value after each 1024 bytes of `%s`, with which Lean's kernel checks all of them side\n"
-                "by side (`Doppio/Bytes/Sha256Fast.lean`), in %s. The statement of `Doppio.binary_sha256` rests on the\n"
-                "definition of SHA-256 (`Doppio/Bytes/Sha256.lean`) alone."
-                % (conf["binary"], {1: "one part", 2: "two halves"}.get(len(runs), "%d parts" % len(runs))),
+                "The witnesses are the hash value after each 1024 bytes of the checker's binary, with which Lean's kernel checks\n"
+                "all of them side by side (`Doppio/Bytes/Sha256Fast.lean`), in %s. The statement of `Doppio.binary_sha256`\n"
+                "rests on the definition of SHA-256 (`Doppio/Bytes/Sha256.lean`) alone."
+                % ({1: "one part", 2: "two halves"}.get(len(runs), "%d parts" % len(runs))),
                 ["Doppio.Bytes.FileSha", "Doppio.Bytes.Binary.Data"], "Doppio") + (
-        "namespace Bytes.Binary\n\n" + lean + "end Bytes.Binary\n\nopen Doppio.Bytes\n\n" + parts + """/-- **The SHA-256 of the bytes of `Doppio.binary`** is the number that `sha256sum %s` prints. -/
+        "namespace Bytes.Binary\n\n" + lean + "end Bytes.Binary\n\nopen Doppio.Bytes\n\n" + parts + """/-- **The SHA-256 of the bytes of `Doppio.binary`** is the number that `sha256sum` prints for the file. -/
 theorem binary_sha256 : binary.sha256 = 0x%s :=
   File.sha256_of_parts
     %s
     (by decide +kernel)
 
 end Doppio
-""" % (conf["binary"], sha, chain))
+""" % (sha, chain))
 
 
 def layer_file(conf):
@@ -269,15 +288,66 @@ end Doppio
 '''
 
 
-def make():
-    with open(os.path.join(TOP, CONFIG)) as f:
-        conf = json.load(f)
-    with open(os.path.join(TOP, conf["binary"]), "rb") as f:
+def configuration(a):
+    """The binary, the sha256 it must have, the two texts: from the arguments, or from the tree's LAYER.json."""
+    if a.binary is None:
+        if a.sha256 or a.program or a.module:
+            raise Refusal("--sha256, --program and --module go with --binary")
+        with open(os.path.join(a.tree, CONFIG)) as f:
+            conf = json.load(f)
+        conf["binary"] = os.path.join(a.tree, conf["binary"])
+        return conf
+    if not a.program or not a.module:
+        raise Refusal("--binary asks for --program and --module")
+    for n in [a.program, a.start_program, a.start_module] + a.module:
+        if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*", n):
+            raise Refusal("not a name: %r" % n)
+    if a.module[0].split(".")[-1] != a.program.split(".")[-1]:
+        raise Refusal("the program %s is not the one of the module %s" % (a.program, a.module[0]))
+    return {"binary": a.binary, "sha256": a.sha256, "checker": {"program": a.program, "modules": a.module},
+            "start": {"program": a.start_program, "modules": [a.start_module]}}
+
+
+def linked_as_a_program(elf):
+    """What a reader of the four sections alone would not see: what else Linux does with the file before its entry."""
+    if elf.e_type != 2 or elf.e_machine != 62:
+        raise Refusal("not an executable with fixed addresses for x86-64")
+    for g in elf.segments:
+        if g["type"] not in (elf64.PT_LOAD, 0x6474e551):      # PT_GNU_STACK
+            raise Refusal("a program header of the type 0x%x: only loaded segments and the stack's are allowed (3 is an interpreter, "
+                          "2 a dynamic section)" % g["type"])
+    loads = sorted((g["vaddr"], g["memsz"], g["offset"]) for g in elf.segments if g["type"] == elf64.PT_LOAD)
+    for vaddr, _, offset in loads:
+        if (vaddr - offset) % 4096:
+            raise Refusal("the loaded segment at 0x%x stands at 0x%x of the file: not the same place in a page" % (vaddr, offset))
+    for (a, n, _), (b, _, _) in zip(loads, loads[1:]):
+        if b < a + n:
+            raise Refusal("the loaded segments at 0x%x and 0x%x lie one over the other" % (a, b))
+    for s in elf.sections:
+        if s.type in (elf64.SHT_DYNAMIC, elf64.SHT_DYNSYM, elf64.SHT_RELA, elf64.SHT_REL):
+            raise Refusal("the section %s: dynamic, or relocations" % s.name)
+
+
+def folder_as_it_is(out, names):
+    """The folder of the tree may hold these files and Parts/, each a plain file or folder, and nothing else."""
+    if os.path.islink(out):
+        raise Refusal("%s is a link" % out)
+    for n in sorted(os.listdir(out)) if os.path.isdir(out) else []:
+        p = os.path.join(out, n)
+        if os.path.islink(p):
+            raise Refusal("%s is a link" % p)
+        if n not in names and not (n == "Parts" and os.path.isdir(p)):
+            raise Refusal("%s is none of the files that are made" % p)
+
+
+def make(conf):
+    with open(conf["binary"], "rb") as f:
         data = f.read()
     sha = hashlib.sha256(data).hexdigest()
-    if sha != conf["sha256"]:
-        raise Refusal("%s has the sha256 %s, %s names %s" % (conf["binary"], sha, CONFIG, conf["sha256"]))
+    if conf["sha256"] is not None and sha != conf["sha256"]:
+        raise Refusal("%s has the sha256 %s, not %s" % (conf["binary"], sha, conf["sha256"]))
     elf = elf64.Elf(data)
+    linked_as_a_program(elf)
     secs = []
     for name, _, flags in SECTIONS:
         s = elf.section(name)
@@ -298,23 +368,39 @@ def make():
     files["Sha.lean"] = sha_file(data, sha, conf)
     files["Layer.lean"] = layer_file(conf)
     print("bytes_layer: %s: %d bytes, sha256 %s, %d symbols" % (conf["binary"], len(data), sha, n))
-    return {OUT + "/" + name: files[name] for name in files}
+    return files
 
 
 def main():
-    if sys.argv[1:] not in ([], ["--check"]):
-        print(__doc__)
-        return 2
+    ap = argparse.ArgumentParser(description="a linked binary as Lean data; the head of this file says how it is called")
+    ap.add_argument("--tree", default=".")
+    ap.add_argument("--binary")
+    ap.add_argument("--sha256")
+    ap.add_argument("--program")
+    ap.add_argument("--module", action="append")
+    ap.add_argument("--start-program", default="ConLecheX86.Text.Start")
+    ap.add_argument("--start-module", default="Doppio.Start.Text")
+    ap.add_argument("--out")
+    ap.add_argument("--check", action="store_true")
+    a = ap.parse_args()
+    out = a.out if a.out is not None else os.path.join(a.tree, OUT)
     try:
-        files = make()
-    except (Refusal, ValueError, OSError, KeyError) as e:
+        if a.out is not None and (a.check or (os.path.exists(out) and os.listdir(out))):
+            raise Refusal("--out takes an empty or new folder, and does not go with --check")
+        files = make(configuration(a))
+        folder_as_it_is(out, files)
+        return write(files, out, a.check)
+    except (Refusal, ValueError, OSError, KeyError, struct.error) as e:
         print("bytes_layer: refused: %s: %s" % (type(e).__name__, e))
         return 2
+
+
+def write(files, out, check):
     bad = 0
     for name in sorted(files):
-        path = os.path.join(TOP, name)
+        path = os.path.join(out, name)
         new = files[name].encode("utf-8")
-        if sys.argv[1:]:
+        if check:
             old = open(path, "rb").read() if os.path.isfile(path) else None
             bad += old != new
             print("bytes_layer: %s: %s" % (name, "SAME" if old == new else "DIFFERENT"))

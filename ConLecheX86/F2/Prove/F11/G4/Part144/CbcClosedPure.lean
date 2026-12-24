@@ -42,28 +42,28 @@ theorem lbr_sat_or_bvP {st : Store} (hwf : st.WF) :
       have h1 : st.lbr h = min (i + 1) satLbr := by rw [hlbr]; rfl
       have h2 : bvP st h = i + 1 := hbv
       rcases Nat.lt_or_ge (i + 1) satLbr with hlt | hge
-      · exact Or.inr ⟨by omega, by omega⟩
-      · exact Or.inl (by omega)
+      · exact Or.inr ⟨by lia, by lia⟩
+      · exact Or.inl (by lia)
     | fvar nm ty =>
       have h1 : st.lbr h = 0 := by rw [hlbr]; rfl
       have h2 : bvP st h = 0 := hbv
-      exact Or.inr ⟨by omega, by omega⟩
+      exact Or.inr ⟨by lia, by lia⟩
     | sort u =>
       have h1 : st.lbr h = 0 := by rw [hlbr]; rfl
       have h2 : bvP st h = 0 := hbv
-      exact Or.inr ⟨by omega, by omega⟩
+      exact Or.inr ⟨by lia, by lia⟩
     | const nm us =>
       have h1 : st.lbr h = 0 := by rw [hlbr]; rfl
       have h2 : bvP st h = 0 := hbv
-      exact Or.inr ⟨by omega, by omega⟩
+      exact Or.inr ⟨by lia, by lia⟩
     | natLit v =>
       have h1 : st.lbr h = 0 := by rw [hlbr]; rfl
       have h2 : bvP st h = 0 := hbv
-      exact Or.inr ⟨by omega, by omega⟩
+      exact Or.inr ⟨by lia, by lia⟩
     | strLit x =>
       have h1 : st.lbr h = 0 := by rw [hlbr]; rfl
       have h2 : bvP st h = 0 := hbv
-      exact Or.inr ⟨by omega, by omega⟩
+      exact Or.inr ⟨by lia, by lia⟩
     | app f c =>
       obtain ⟨⟨hf, hf3⟩, ⟨hc, hc3⟩⟩ := hk
       have h1 : st.lbr h = max (st.lbr f) (st.lbr c) := by rw [hlbr]; rfl
@@ -72,8 +72,8 @@ theorem lbr_sat_or_bvP {st : Store} (hwf : st.WF) :
       have ihc := ih c (WalkPureAux.lt3 hc3) hc
       rcases ihf with hf' | ⟨hf', hf''⟩ <;> rcases ihc with hc' | ⟨hc', hc''⟩ <;>
         first
-          | exact Or.inl (by omega)
-          | exact Or.inr ⟨by omega, by omega⟩
+          | exact Or.inl (by lia)
+          | exact Or.inr ⟨by lia, by lia⟩
     | lam ty b =>
       obtain ⟨⟨ht, ht3⟩, ⟨hb, hb3⟩⟩ := hk
       have h1 : st.lbr h = max (st.lbr ty) (lbrPred (st.lbr b)) := by rw [hlbr]; rfl
@@ -82,13 +82,13 @@ theorem lbr_sat_or_bvP {st : Store} (hwf : st.WF) :
       have ihb := ih b (WalkPureAux.lt3 hb3) hb
       rcases ihb with hb' | ⟨hb', hb''⟩
       · rw [hb', hps] at h1
-        rcases iht with ht' | ⟨ht', ht''⟩ <;> exact Or.inl (by omega)
+        rcases iht with ht' | ⟨ht', ht''⟩ <;> exact Or.inl (by lia)
       · rw [hb'] at h1
         simp only [lbrPred] at h1
-        rw [if_neg (show bvP st b ≠ satLbr by omega)] at h1
+        rw [if_neg (show bvP st b ≠ satLbr by lia)] at h1
         rcases iht with ht' | ⟨ht', ht''⟩
-        · exact Or.inl (by omega)
-        · exact Or.inr ⟨by omega, by omega⟩
+        · exact Or.inl (by lia)
+        · exact Or.inr ⟨by lia, by lia⟩
     | forallE ty b =>
       obtain ⟨⟨ht, ht3⟩, ⟨hb, hb3⟩⟩ := hk
       have h1 : st.lbr h = max (st.lbr ty) (lbrPred (st.lbr b)) := by rw [hlbr]; rfl
@@ -97,13 +97,13 @@ theorem lbr_sat_or_bvP {st : Store} (hwf : st.WF) :
       have ihb := ih b (WalkPureAux.lt3 hb3) hb
       rcases ihb with hb' | ⟨hb', hb''⟩
       · rw [hb', hps] at h1
-        rcases iht with ht' | ⟨ht', ht''⟩ <;> exact Or.inl (by omega)
+        rcases iht with ht' | ⟨ht', ht''⟩ <;> exact Or.inl (by lia)
       · rw [hb'] at h1
         simp only [lbrPred] at h1
-        rw [if_neg (show bvP st b ≠ satLbr by omega)] at h1
+        rw [if_neg (show bvP st b ≠ satLbr by lia)] at h1
         rcases iht with ht' | ⟨ht', ht''⟩
-        · exact Or.inl (by omega)
-        · exact Or.inr ⟨by omega, by omega⟩
+        · exact Or.inl (by lia)
+        · exact Or.inr ⟨by lia, by lia⟩
     | letE ty vl b =>
       obtain ⟨⟨ht, ht3⟩, ⟨hvl, hvl3⟩, ⟨hb, hb3⟩⟩ := hk
       have h1 : st.lbr h = max (max (st.lbr ty) (st.lbr vl)) (lbrPred (st.lbr b)) := by rw [hlbr]; rfl
@@ -114,22 +114,22 @@ theorem lbr_sat_or_bvP {st : Store} (hwf : st.WF) :
       rcases ihb with hb' | ⟨hb', hb''⟩
       · rw [hb', hps] at h1
         rcases iht with ht' | ⟨ht', ht''⟩ <;> rcases ihv with hv' | ⟨hv', hv''⟩ <;>
-          exact Or.inl (by omega)
+          exact Or.inl (by lia)
       · rw [hb'] at h1
         simp only [lbrPred] at h1
-        rw [if_neg (show bvP st b ≠ satLbr by omega)] at h1
+        rw [if_neg (show bvP st b ≠ satLbr by lia)] at h1
         rcases iht with ht' | ⟨ht', ht''⟩ <;> rcases ihv with hv' | ⟨hv', hv''⟩ <;>
           first
-            | exact Or.inl (by omega)
-            | exact Or.inr ⟨by omega, by omega⟩
+            | exact Or.inl (by lia)
+            | exact Or.inr ⟨by lia, by lia⟩
     | proj sn i x =>
       obtain ⟨hx, hx3⟩ := hk
       have h1 : st.lbr h = st.lbr x := by rw [hlbr]; rfl
       have h2 : bvP st h = bvP st x := hbv
       have ihx := ih x (WalkPureAux.lt3 hx3) hx
       rcases ihx with hx' | ⟨hx', hx''⟩
-      · exact Or.inl (by omega)
-      · exact Or.inr ⟨by omega, by omega⟩
+      · exact Or.inl (by lia)
+      · exact Or.inr ⟨by lia, by lia⟩
 
 theorem bvAns_eq_zero {st : Store} (hwf : st.WF) {h : Handle} (hv : (st.viewE? h).isSome = true)
     (hz : bvP st h = 0) : bvAns st h = 0 := by
@@ -159,14 +159,14 @@ theorem keySegs_snoc [XHost] (w0 a n : BitVec 64) (k : ClassKey) :
   | [], [], q, q2, q', _ => by
       simp only [keySegs, List.nil_append]
       exact pure_elim fun h => by subst h; exact entails_refl _
-  | [], _ :: _, _, _, _, h => by simp only [List.length_cons, List.length_nil] at h; omega
-  | _ :: _, [], _, _, _, h => by simp only [List.length_cons, List.length_nil] at h; omega
-  | [_], _ :: _, _, _, _, h => by simp only [List.length_cons, List.length_nil] at h; omega
-  | [_, _], _ :: _, _, _, _, h => by simp only [List.length_cons, List.length_nil] at h; omega
+  | [], _ :: _, _, _, _, h => by simp only [List.length_cons, List.length_nil] at h; lia
+  | _ :: _, [], _, _, _, h => by simp only [List.length_cons, List.length_nil] at h; lia
+  | [_], _ :: _, _, _, _, h => by simp only [List.length_cons, List.length_nil] at h; lia
+  | [_, _], _ :: _, _, _, _, h => by simp only [List.length_cons, List.length_nil] at h; lia
   | w1 :: a1 :: n1 :: kw, k1 :: out, q, q2, q', h => by
       have ih := keySegs_snoc w0 a n k kw out
       simp only [List.length_cons, Nat.mul_add, Nat.mul_one] at h
-      have h' : kw.length = 3 * out.length := by omega
+      have h' : kw.length = 3 * out.length := by lia
       simp only [List.cons_append]
       rw [keySegs_cons, keySegs_cons, sepExists_sepConj]
       refine sepExists_elim fun q1 => ?_

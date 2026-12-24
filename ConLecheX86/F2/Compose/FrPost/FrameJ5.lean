@@ -52,6 +52,7 @@ import ConLecheX86.F2.Prove.View.Whole
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Compose.FrPost.FrameJ5
 import ConLecheX86.F2.Compose.FrPost.SideShare
+import ConLecheX86.F2.Prove.Kept.SecondUse
 
 open Kraken.X64
 
@@ -142,7 +143,9 @@ def CapLay (M : LMap) (W : BitVec 64) (inl L : Nat) : SepProp :=
       ConLecheX86.Hand.Kept.FrPwm.entryExtra W (at' W M.pwm)) ∗
     (ConLecheX86.Hand.Kept.FrCtx.entryExtra W ∗ ConLecheX86.Hand.Kept.FrXs.entryExtra W) ∗
     (((at' W M.ask ↦₆₄* List.replicate ConLecheX86.Hand.Kept.FrAsk.ASK_WORDS 0#64) ∗ ConLecheX86.Hand.Kept.FrAsk.entryExtra W (at' W M.ask)) ∗
-      ((at' W M.pair2 ↦₆₄* List.replicate ConLecheX86.Hand.Kept.FrHome.HOME_WORDS 0#64) ∗ ConLecheX86.Hand.Kept.FrHome.entryExtra W (at' W M.pair2)) ∗ ConLecheX86.Hand.Kept.FrLater.entryZ W)
+      ((at' W M.pair2 ↦₆₄* List.replicate ConLecheX86.Hand.Kept.FrHome.HOME_WORDS 0#64) ∗ ConLecheX86.Hand.Kept.FrHome.entryExtra W (at' W M.pair2)) ∗ ConLecheX86.Hand.Kept.FrLater.entryZ W ∗ ((W + 3888#64) ↦₃₂ 0#32)) ∗
+    (ConLecheX86.F2.Prove.Kept.SecondX.X2Cells W (ConLecheX86.F2.Prove.Kept.SecondX.x2Entry (at' W M.x2)) ∗
+      ((W + 56098816#64) ↦₆₄* List.replicate ConLecheX86.Prove.Kept.SPARE_WORDS 0#64))
 
 /-- **The counts' and the masks' tables' share of the frame**: their zero areas at `W' + W_LVCNT` and `W' + W_FMASK`, the kept
 field's sixth tenant's (`FrXs.cnt_entry`). `fr_main` does not touch them. -/

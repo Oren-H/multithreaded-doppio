@@ -28,7 +28,7 @@ def codeMark : Program := m0 ++ m1
 def pre (i : Nat) (src dst : List (BitVec 64)) : List (BitVec 64) := src.take i ++ dst.drop i
 
 theorem pre_length {i : Nat} {src dst : List (BitVec 64)} (h : src.length = dst.length) (hi : i ≤ src.length) : (pre i src dst).length = src.length := by
-  simp only [pre, List.length_append, List.length_take, List.length_drop]; omega
+  simp only [pre, List.length_append, List.length_take, List.length_drop]; lia
 
 theorem pre_zero (src dst : List (BitVec 64)) : pre 0 src dst = dst := by simp [pre]
 
@@ -38,19 +38,19 @@ theorem pre_full {src dst : List (BitVec 64)} (h : src.length = dst.length) : pr
 
 theorem pre_succ {i : Nat} {src dst : List (BitVec 64)} (h : src.length = dst.length) (hi : i < src.length) :
     (pre i src dst).set i (src.getD i 0#64) = pre (i + 1) src dst := by
-  apply List.ext_getElem (by rw [List.length_set, pre_length h (by omega), pre_length h (by omega)])
+  apply List.ext_getElem (by rw [List.length_set, pre_length h (by lia), pre_length h (by lia)])
   intro n h1 h2
-  rw [List.length_set, pre_length h (by omega)] at h1
+  rw [List.length_set, pre_length h (by lia)] at h1
   simp only [pre, List.getElem_set, List.getElem_append, List.length_take]
   by_cases e : i = n
   · subst e
-    rw [ite_eq_left rfl, dite_eq_left (by omega), List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi]; simp
+    rw [ite_eq_left rfl, dite_eq_left (by lia), List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi]; simp
   · rw [ite_eq_right e]
     by_cases o : n < i
-    · rw [dite_eq_left (by omega), dite_eq_left (by omega)]; simp
-    · rw [dite_eq_right (by omega), dite_eq_right (by omega)]
+    · rw [dite_eq_left (by lia), dite_eq_left (by lia)]; simp
+    · rw [dite_eq_right (by lia), dite_eq_right (by lia)]
       simp only [List.getElem_drop]
-      congr 1; omega
+      congr 1; lia
 
 structure MarkArgs where
   S : BitVec 64
@@ -111,21 +111,21 @@ theorem mr_loop {k : Nat} (hk : XInfixAt codeMark k) (x : MarkArgs) (R : SepProp
     (mcuts x R t).Region (MarkEnd x R t) (.loop i) := by
   xenter hk
   obtain ⟨hsp, hsaved, hdf, ⟨hl, hlo, h14, a1, a2, a3⟩, hcx, hi⟩ := hpre
-  have hlen : (pre i x.ws x.old).length = 512 := by rw [pre_length (hl.trans hlo.symm) (by omega), hl]
+  have hlen : (pre i x.ws x.old).length = 512 := by rw [pre_length (hl.trans hlo.symm) (by lia), hl]
   have b1 : RdOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact a1
   have b3 : WrOK (s.regs.r14.toBitVec + 57741312#64) 8 := by rw [h14]; exact a3
-  have hcn : s.regs.rcx.toBitVec.toNat = 8 * i := by rw [hcx, BitVec.toNat_ofNat]; omega
+  have hcn : s.regs.rcx.toBitVec.toNat = 8 * i := by rw [hcx, BitVec.toNat_ofNat]; lia
   have oC : (s.regs.r14.toBitVec + s.regs.rcx.toBitVec + 57737216#64 - (s.regs.r14.toBitVec + 57737216#64)).toNat = 8 * i := by
-    rw [← hcn]; bv_omega
+    rw [← hcn]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have wC : WrOK (s.regs.r14.toBitVec + s.regs.rcx.toBitVec + 57737216#64) 8 := by
-    rw [← h14] at a2; exact a2.within (by rw [oC]; omega)
+    rw [← h14] at a2; exact a2.within (by rw [oC]; lia)
   generalize hC : s.regs.r14.toBitVec + 57737216#64 = C at oC ⊢
-  have hj : s.regs.rcx.toBitVec.toNat / 8 = i := by omega
-  have hb : s.regs.rcx.toBitVec.toNat / 8 < x.ws.length := by omega
-  have hb' : 8 * i / 8 < (pre i x.ws x.old).length := by omega
+  have hj : s.regs.rcx.toBitVec.toNat / 8 = i := by lia
+  have hb : s.regs.rcx.toBitVec.toNat / 8 < x.ws.length := by lia
+  have hb' : 8 * i / 8 < (pre i x.ws x.old).length := by lia
   have hset : (pre i x.ws x.old).set (8 * i / 8) (x.ws.getD i 0#64) = pre (i + 1) x.ws x.old := by
-    rw [show 8 * i / 8 = i by omega]; exact pre_succ (hl.trans hlo.symm) (by omega)
-  have hnx : (s.regs.rcx.toBitVec + 8#64).toNat = 8 * (i + 1) := by rw [BitVec.toNat_add, hcn, BitVec.toNat_ofNat]; omega
+    rw [show 8 * i / 8 = i by lia]; exact pre_succ (hl.trans hlo.symm) (by lia)
+  have hnx : (s.regs.rcx.toBitVec + 8#64).toNat = 8 * (i + 1) := by rw [BitVec.toNat_add, hcn, BitVec.toNat_ofNat]; lia
   xrun hk
   ·
     rename_i hne
@@ -133,20 +133,20 @@ theorem mr_loop {k : Nat} (hk : XInfixAt codeMark k) (x : MarkArgs) (R : SepProp
       have : (s.regs.rcx.toBitVec + 8#64).toNat ≠ 4096 := fun e => by
         have := BitVec.eq_of_toNat_eq (x := s.regs.rcx.toBitVec + 8#64) (y := 4096#64) (by rw [e]; rfl)
         simp [this] at hne
-      omega
+      lia
     xcut (.loop (i + 1))
-    · exact ⟨hsp, hsaved, hdf, ⟨hl, hlo, h14, a1, a2, a3⟩, BitVec.eq_of_toNat_eq (by rw [hnx, BitVec.toNat_ofNat]; omega), hi'⟩
+    · exact ⟨hsp, hsaved, hdf, ⟨hl, hlo, h14, a1, a2, a3⟩, BitVec.eq_of_toNat_eq (by rw [hnx, BitVec.toNat_ofNat]; lia), hi'⟩
     · rw [oC, hj, hset] at hm
       rw [hC]
       xsep hm
-    · omega
+    · lia
   ·
     rename_i heq
     have hi' : i + 1 = 512 := by
       have := congrArg BitVec.toNat heq
       rw [hnx] at this
       have e : (4096#64 : BitVec 64).toNat = 4096 := rfl
-      omega
+      lia
     xend
     rw [oC, hj, hset, hi', ← hl, pre_full (hl.trans hlo.symm)] at hm
     refine ⟨rfl, hsp, hsaved, hdf, ?_⟩

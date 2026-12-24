@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.PinsC16.Compose.Values.F9Pins
 import ConLecheX86.F2.Prove.F9.Sg.LiftCheck
 import ConLecheX86.F2.Prove.F9.Sg.LiftMake
@@ -34,7 +34,7 @@ theorem loop_of {kL kT kG kC kS kTG kDTG kDTC kS0 : Nat} (S : BitVec 64)
     (hkTG : XInfixAt ConLecheX86.Text.F2.fn.pin_term_guard kTG)
     (hkDTG : XInfixAt ConLecheX86.Text.F2.fn.dm_tp_guard kDTG)
     (hkDTC : XInfixAt ConLecheX86.Text.F2.fn.dm_tp_check kDTC)
-    (hkS0 : XInfixAt ConLecheX86.Text.Version26.fn.subst_const0 kS0)
+    (hkS0 : XInfixAt ConLecheX86.Text.Version29.fn.subst_const0 kS0)
     (W : BitVec 64) (hP : PinsCIR A T) (hV : PinsVIR A T W) (hTK : TablesKeep2 T)
     (hdw : ∀ st img vi, T.ok st img vi → DeclWordOK2 st img.us)
     (hpj : (ConLecheX86.F2.Prove.F9.PinsC.SCA.mkProjVC2 T).Meets 0 (Kraken.Labels.label! "st_mk_proj"))

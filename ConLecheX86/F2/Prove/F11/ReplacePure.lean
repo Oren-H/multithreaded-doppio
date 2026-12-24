@@ -76,7 +76,7 @@ def rfv (f : FvMap) (h : Handle) (st : Store) : Option (Handle × Store) :=
     else none
   | some _ => some (h, st)
 termination_by (f.rank, 0, h + 1)
-decreasing_by all_goals (simp_wf; simp only [Prod.lex_def, FvMap.rank] at *; (try split at *) <;> (try simp_all) <;> omega)
+decreasing_by all_goals (simp_wf; simp only [Prod.lex_def, FvMap.rank] at *; (try split at *) <;> (try simp_all) <;> lia)
 
 /-- The memo-free `fvMapAt f i` on stores. -/
 def fvAt (f : FvMap) (i : Nat) (st : Store) : Option (Option Handle × Store) :=
@@ -95,7 +95,7 @@ def fvAt (f : FvMap) (i : Nat) (st : Store) : Option (Option Handle × Store) :=
     | some (v, st) => some (some v, st)
   | .canon pfvs => some (pfvs[i]?, st)
 termination_by (f.rank, 0, 0)
-decreasing_by all_goals (simp_wf; simp only [Prod.lex_def, FvMap.rank] at *; (try split at *) <;> (try simp_all) <;> omega)
+decreasing_by all_goals (simp_wf; simp only [Prod.lex_def, FvMap.rank] at *; (try split at *) <;> (try simp_all) <;> lia)
 
 /-- The memo-free `nestHoleImg ctx prog n i` on stores. -/
 def holeS (ctx : NestCtx) (prog : List NestHole) (n i : Nat) (st : Store) : Option (Option Handle × Store) :=
@@ -122,7 +122,7 @@ def holeS (ctx : NestCtx) (prog : List NestHole) (n i : Nat) (st : Store) : Opti
       | some (r, st) => some (some r, st)
     else holeS ctx prog n i st
 termination_by (n, 2, 0)
-decreasing_by all_goals (simp_wf; simp only [Prod.lex_def, FvMap.rank] at *; (try split at *) <;> (try simp_all) <;> omega)
+decreasing_by all_goals (simp_wf; simp only [Prod.lex_def, FvMap.rank] at *; (try split at *) <;> (try simp_all) <;> lia)
 
 /-- The memo-free `xs.mapM (replaceFVars f)` on stores, in order. -/
 def rfvList (f : FvMap) (xs : List Handle) (st : Store) : Option (List Handle × Store) :=
@@ -136,7 +136,7 @@ def rfvList (f : FvMap) (xs : List Handle) (st : Store) : Option (List Handle ×
     | none => none
     | some (ys, st) => some (y :: ys, st)
 termination_by (f.rank, 1, xs.length)
-decreasing_by all_goals (simp_wf; simp only [Prod.lex_def, FvMap.rank] at *; (try split at *) <;> (try simp_all) <;> omega)
+decreasing_by all_goals (simp_wf; simp only [Prod.lex_def, FvMap.rank] at *; (try split at *) <;> (try simp_all) <;> lia)
 
 end
 

@@ -55,7 +55,7 @@ theorem addNode2_keeps {s : Store} {v : Node} (hb : NodesBelowTop s) (hidx : s.i
       exact Nat.lt_irrefl _ h1
     rw [addNode2_nodes, ite_eq_right hne]; exact he
   · show s.top ≤ placeU s.top v + v.units
-    omega
+    lia
   · intro w g hw
     have hne : v ≠ w := by rintro rfl; rw [hidx] at hw; cases hw
     rw [addNode2_index, ite_eq_right hne]; exact hw
@@ -350,7 +350,7 @@ theorem lpLookupS_take : ∀ (ks us : List Handle) (x : Handle),
     simp only [List.length_nil, Nat.min_zero, List.take_zero]
     rfl
   | k :: ks, u :: us, x => by
-    have hm : min (ks.length + 1) (us.length + 1) = min ks.length us.length + 1 := by omega
+    have hm : min (ks.length + 1) (us.length + 1) = min ks.length us.length + 1 := by lia
     rw [List.length_cons, List.length_cons, hm, List.take_succ_cons, List.take_succ_cons]
     simp only [lpLookupS]
     rw [← lpLookupS_take ks us x]

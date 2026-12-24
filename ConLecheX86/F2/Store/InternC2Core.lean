@@ -14,7 +14,7 @@ def Node.chunk2 : Node → Bool
   | _ => false
 
 theorem placeU_idem (top : Nat) (v : Node) : placeU (placeU top v) v = placeU top v := by
-  unfold placeU; split <;> omega
+  unfold placeU; split <;> lia
 
 namespace Store
 
@@ -41,7 +41,7 @@ theorem WF2.padTop2 {st : Store} (hwf : st.WF2) (v : Node) (hc : placeU st.top v
   cap_le := hwf.cap_le
   span := fun h ent he => by
     have h1 := hwf.span h ent he; have h2 := top_le_place st.top v
-    exact ⟨h1.1, show h + ent.node.units ≤ placeU st.top v by ((try simp only [Handle] at *); omega)⟩
+    exact ⟨h1.1, show h + ent.node.units ≤ placeU st.top v by ((try simp only [Handle] at *); lia)⟩
   apart := hwf.apart
   parity := hwf.parity
   decodes := fun g ent he =>
@@ -66,7 +66,7 @@ theorem internP2_handle {st st' : Store} {v : Node} {g : Handle} (hwf : st.WF2)
     have hs := hwf.span g ent hent
     have hu := Node.units_pos ent.node
     simp only [Handle] at *
-    omega
+    lia
   · split at hi
     · cases hi; right; simp only [placeU_idem]
     · cases hi
@@ -204,12 +204,12 @@ theorem internC2_miss {st : Store} {v : Node} (hm : st.index[v]? = none) : st.in
       have hn : v.fits = false ∨ st.cap < placeU st.top v + v.units := by
         cases hf : v.fits
         · exact Or.inl rfl
-        · right; rw [hf] at hc; simp only [Bool.true_and, decide_eq_true_eq] at hc; omega
+        · right; rw [hf] at hc; simp only [Bool.true_and, decide_eq_true_eq] at hc; lia
       unfold intern2; rw [hm]
       rcases hn with h | h
       · simp [h]
       · simp only [placeU_idem]
-        have : ¬ (placeU st.top v + v.units ≤ st.cap) := by omega
+        have : ¬ (placeU st.top v + v.units ≤ st.cap) := by lia
         simp [this]
 
 /-! ## (b) the hit law -/
@@ -322,7 +322,7 @@ theorem internC2_spec_WF2 {st st' : Store} {v : Node} {h : Handle} (hwf : st.WF2
       · have hc : placeU st.top v ≤ st.cap := by
           rcases hr with h | h
           · exact absurd h hl
-          · have := Node.units_pos v; omega
+          · have := Node.units_pos v; lia
         rw [hitSt_eq, ite_eq_right hl]; exact hwf.padTop2 v hc
     exact ⟨hwf', hitSt_ext st v, by rw [hitSt_node?]; exact (hwf.index v h).mp hm,
       Or.inl (hitSt_nodes st v)⟩
@@ -391,7 +391,7 @@ theorem _root_.ConLecheX86.Model.Store.WF.padTop2 {st : Store} (hwf : st.WF) (v 
   cap_le := hwf.cap_le
   span := fun h ent he => by
     have h1 := hwf.span h ent he; have h2 := top_le_place st.top v
-    exact ⟨h1.1, show h + ent.node.words ≤ placeU st.top v by ((try simp only [Handle] at *); omega)⟩
+    exact ⟨h1.1, show h + ent.node.words ≤ placeU st.top v by ((try simp only [Handle] at *); lia)⟩
   apart := hwf.apart
   decodes := fun g ent he =>
     ConLecheX86.Link.decodes_ext (st := st) (st' := st.padTop2 v) ⟨fun _ _ he => he, top_le_place st.top v, rfl, rfl⟩
@@ -413,7 +413,7 @@ theorem internC2_spec {st st' : Store} {v : Node} {h : Handle} (hwf : st.WF) (hk
     · have hc : placeU st.top v ≤ st.cap := by
         rcases hr with h | h
         · exact absurd h hl
-        · have := Node.units_pos v; omega
+        · have := Node.units_pos v; lia
       rw [hitSt_eq, ite_eq_right hl] at hN ⊢
       exact ⟨hwf.padTop2 v hc, padTop2_ext st v, hN, Or.inr (Or.inl ⟨hgv, rfl⟩)⟩
   · rw [internC2_miss hm] at hi

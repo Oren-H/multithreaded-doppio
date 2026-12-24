@@ -63,17 +63,17 @@ theorem frame5up {lo r : BitVec 64} (h : lo.toNat + 40 ≤ (r + 40#64).toNat) :
     show (32 : Nat) = 8 + 24 from rfl, memRegion_split _ 8 24 (by decide),
     show (24 : Nat) = 8 + 16 from rfl, memRegion_split _ 8 16 (by decide),
     show (16 : Nat) = 8 + 8 from rfl, memRegion_split _ 8 8 (by decide)]
-  have e1 : r + 40#64 - BitVec.ofNat 64 (8 + 32) = r := by bv_omega
+  have e1 : r + 40#64 - BitVec.ofNat 64 (8 + 32) = r := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e2 : r + BitVec.ofNat 64 8 = r + 8#64 := rfl
-  have e3 : r + 8#64 + BitVec.ofNat 64 8 = r + 16#64 := by bv_omega
-  have e4 : r + 16#64 + BitVec.ofNat 64 8 = r + 24#64 := by bv_omega
-  have e5 : r + 24#64 + BitVec.ofNat 64 8 = r + 32#64 := by bv_omega
+  have e3 : r + 8#64 + BitVec.ofNat 64 8 = r + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : r + 16#64 + BitVec.ofNat 64 8 = r + 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : r + 24#64 + BitVec.ofNat 64 8 = r + 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e6 : (r + 40#64).toNat - (8 + 32) - lo.toNat = r.toNat - lo.toNat := by
     have h40 : (r + 40#64).toNat - 40 = r.toNat := by
       have : (r + 40#64).toNat = (r.toNat + 40) % 2 ^ 64 := by
         simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-      omega
-    omega
+      lia
+    lia
   rw [e1, e2, e3, e4, e5, e6]
   simp only [sepConj_assoc]
 

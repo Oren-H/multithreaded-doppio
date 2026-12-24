@@ -256,7 +256,7 @@ theorem kExtKeep_lazyLoopH (hUW : ∀ d lim e, KExtKeep (UW d lim e)) (depth : N
         · refine kExtKeep_bind (kExtKeep_lazyStepH hK eager fe coded hUW depth _ _) (fun st => ?_)
           split
           · by_cases hj : ‹Nat› ≤ n
-            · rw [ite_eq_left hj]; exact ih _ (by omega) _ _
+            · rw [ite_eq_left hj]; exact ih _ (by lia) _ _
             · rw [ite_eq_right hj]; exact kExtKeep_throw _
           · exact kExtKeep_ite (kExtKeep_pure _) (kExtKeep_throw _)
           · exact kExtKeep_pure _
@@ -271,6 +271,26 @@ variable {K : KnotH} (hK : KnotKeepsX K) (eager : Bool) (fe : EnvV)
 variable {PI : Nat → H → H → RM Bool} {LDS : Nat → H → H → RM DeltaStepH} {LR : Nat → H → H → RM LazyResH} {DL : Nat → H → H → RM Bool}
 include hK
 
+omit hK in
+theorem kStateSame_indAppH (e : H) : KStateSame (indAppH fe e) := by
+  unfold indAppH
+  refine kStateSame_bind (kStateSame_viewE e) (fun v => ?_)
+  split
+  · refine kStateSame_bind (kStateSame_headViewH e) (fun w => ?_)
+    split
+    · refine kStateSame_bind kStateSame_get (fun s => ?_)
+      split <;> exact kStateSame_pure _
+    · exact kStateSame_pure _
+  · exact kStateSame_pure _
+
+omit hK in
+theorem kStateSame_pairIndH (a b : H) : KStateSame (pairIndH fe a b) := by
+  unfold pairIndH
+  refine kStateSame_bind (kStateSame_indAppH fe a) (fun t => ?_)
+  split
+  · exact kStateSame_indAppH fe b
+  · exact kStateSame_pure _
+
 theorem kExtKeep_defeqLazyLH (hPI : ∀ d a b, KExtKeep (PI d a b)) (hLDS : ∀ d a b, KExtKeep (LDS d a b)) (hLR : ∀ d a b, KExtKeep (LR d a b)) (depth : Nat) (a b : H) :
     KExtKeep (defeqLazyLHF2 eager K fe PI LDS LR depth a b) := by
   unfold defeqLazyLHF2
@@ -279,12 +299,13 @@ theorem kExtKeep_defeqLazyLH (hPI : ∀ d a b, KExtKeep (PI d a b)) (hLDS : ∀ 
   · exact kExtKeep_pure _
   · refine kExtKeep_bind (hPI depth a b) (fun _ => ?_)
     refine kExtKeep_ite (kExtKeep_pure _) ?_
+    refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_pairIndH fe a b)) (fun t => ?_)
     refine kExtKeep_bind (hK.whnfCore _ _ _) (fun a' => ?_)
     refine kExtKeep_bind (hK.whnfCore _ _ _) (fun b' => ?_)
     refine kExtKeep_bind (kExtKeep_quickDefEqH hK depth a' b') (fun o' => ?_)
     split
     · exact kExtKeep_pure _
-    · refine kExtKeep_bind (hLR depth a' b') (fun r => ?_)
+    · refine kExtKeep_bind (kExtKeep_ite (kExtKeep_pure _) (hLR depth a' b')) (fun r => ?_)
       split
       · exact kExtKeep_pure _
       · refine kExtKeep_bind (kExtKeep_defeqProjPairGH hK fe LDS hLDS depth _ _) (fun _ => ?_)

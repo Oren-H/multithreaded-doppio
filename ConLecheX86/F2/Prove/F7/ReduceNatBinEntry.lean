@@ -86,16 +86,16 @@ theorem r_bin {kk : Nat} (hk : XInfixAt code kk) (hV : RnView V) (nd : Nat) (hnd
   obtain ⟨v2, hv2⟩ := Option.isSome_iff_exists.mp hf2l
   obtain ⟨htag2, hfl2, hf21, hf22, hf232⟩ := live_facts2 hok hv2
   have hu2 := Node.units_pos (Node.e v2)
-  have hrcx' : s.regs.rcx.toBitVec.toNat < x.x.img.us.length := by omega
+  have hrcx' : s.regs.rcx.toBitVec.toNat < x.x.img.us.length := by lia
   have haa32 : aa < 2 ^ 32 := (show LiveE x.σ.store aa from haal).lt32 hwf
   have hsl : cStackSlack = 331776 := rfl
-  have h32 : 32 ≤ t.regs.rsp.toBitVec.toNat := by omega
-  have h24t : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have h32 : 32 ≤ t.regs.rsp.toBitVec.toNat := by lia
+  have h24t : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat := by lia
   have hareaC : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-    rw [hsp24, sub24_8 _ h32]; exact harea.below (by omega)
-  have halC : s.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [hsp24]; exact sub24_al _ (by omega) hal
+    rw [hsp24, sub24_8 _ h32]; exact harea.below (by lia)
+  have halC : s.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [hsp24]; exact sub24_al _ (by lia) hal
   have hneedC : x.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat := by
-    rw [hsp24, sub24_nat _ (by omega)]; omega
+    rw [hsp24, sub24_nat _ (by lia)]; lia
   obtain ⟨hfrR0, hfrW0⟩ : StackAt 24 t.regs.rsp.toBitVec := harea.guard h24t
   have hfrR : RdOK s.regs.rsp.toBitVec (24 + 8) := by rw [hsp24]; exact hfrR0
   have hfrW : WrOK s.regs.rsp.toBitVec (24 + 8) := by rw [hsp24]; exact hfrW0
@@ -119,12 +119,12 @@ theorem r_bin {kk : Nat} (hk : XInfixAt code kk) (hV : RnView V) (nd : Nat) (hnd
     have h8u : (Node.e (NodeE.const cn usv)).units = 8 := by
       first | rfl | simp [Node.units, Node.small, Node.words]
     rw [h8u] at hf22
-    have hrcx8 : s.regs.rcx.toBitVec.toNat + 8 ≤ x.x.img.us.length := by omega
+    have hrcx8 : s.regs.rcx.toBitVec.toNat + 8 ≤ x.x.img.us.length := by lia
     xstep 1
     have hrdx : (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rcx.toBitVec.toNat + 3) 0#32)).toNat = usv := by
       rw [hrcx]; exact unit_val hu3c hus32
     generalize BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rcx.toBitVec.toNat + 3) 0#32) = rU at hrdx ⊢
-    have hrU4 : rU.toNat + 4 ≤ x.x.img.us.length := by omega
+    have hrU4 : rU.toNat + 4 ≤ x.x.img.us.length := by lia
     xstep
     ·
       rename_i hz0
@@ -150,7 +150,7 @@ theorem r_bin {kk : Nat} (hk : XInfixAt code kk) (hV : RnView V) (nd : Nat) (hnd
       have hrC : (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rcx.toBitVec.toNat + 2) 0#32)).toNat = cn := by
         rw [hrcx]; exact unit_val hu2c hcn32
       generalize BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rcx.toBitVec.toNat + 2) 0#32) = rC at hrC ⊢
-      have hrC6 : rC.toNat + 6 ≤ x.x.img.us.length := by omega
+      have hrC6 : rC.toNat + 6 ≤ x.x.img.us.length := by lia
       have hz64 := be_flag_eq (us := x.x.img.us) hrC
       have hF32r : (u64At x.x.img.us (rC.toNat + 4) >>> 32).toNat % 32 < 32 := Nat.mod_lt _ (by decide)
       xrun hk
@@ -162,7 +162,7 @@ theorem r_bin {kk : Nat} (hk : XInfixAt code kk) (hV : RnView V) (nd : Nat) (hnd
         have h9 : 9 ≤ (u64At x.x.img.us (cn + 4) >>> 32).toNat % 32 := by rw [← hz64]; exact h9r
         have h22 : (u64At x.x.img.us (cn + 4) >>> 32).toNat % 32 ≤ 22 := by rw [← hz64]; exact h22r
         obtain ⟨op, hop, hopi⟩ := op_of_flag hF hcn
-          (j := (u64At x.x.img.us (cn + 4) >>> 32).toNat % 32 - 9) (by omega) (by omega)
+          (j := (u64At x.x.img.us (cn + 4) >>> 32).toNat % 32 - 9) (by lia) (by lia)
         have hcode9 : (BitVec.setWidth 64 (BitVec.ofNat 32
             ((u64At x.x.img.us (rC.toNat + 4) >>> 32).toNat % 32) - 9#32)).toNat = op.ctorIdx := by
           rw [flag_code9 hF32r h9r, hopi, hz64]
@@ -183,7 +183,7 @@ theorem r_bin {kk : Nat} (hk : XInfixAt code kk) (hV : RnView V) (nd : Nat) (hnd
         case hlo => exact hlo
         case hneed =>
           show x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat
-          have := hneedC; omega
+          have := hneedC; lia
         case hacc => exact hacc
         case hxacc => trivial
         case harea => exact hareaC
@@ -209,11 +209,11 @@ theorem r_bin {kk : Nat} (hk : XInfixAt code kk) (hV : RnView V) (nd : Nat) (hnd
             rw [h15']; exact hacc2.1.2.1
           have hH2 : RdOK (s.regs.r14.toBitVec + 8192#64) (4 * x2.hs.length) := by
             rw [h14']; exact hacc2.2.2.2.1
-          have hax2' : s2.regs.rax.toBitVec.toNat < x2.img.us.length := by omega
+          have hax2' : s2.regs.rax.toBitVec.toNat < x2.img.us.length := by lia
           have hF2 := hV x.fe x2 σ2 hrep2
           obtain ⟨us0', hz70', hl0'⟩ := hF2.2.1
           have h70' : 70 < x2.hs.length := slot70 hok2.wf hz70'
-          have hR70 : RdOK (s.regs.r14.toBitVec + 8472#64) 4 := RdOK.within hH2 (by rw [hs_off70]; omega)
+          have hR70 : RdOK (s.regs.r14.toBitVec + 8472#64) 4 := RdOK.within hH2 (by rw [hs_off70]; lia)
           obtain ⟨vb, hvb⟩ := Option.isSome_iff_exists.mp hbl
           have hbl2 : (σ2.store.viewE? bb).isSome = true := by rw [hext2.viewE? hvb]; rfl
           simp only [KAt, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2, re]
@@ -304,8 +304,8 @@ theorem r_bin {kk : Nat} (hk : XInfixAt code kk) (hV : RnView V) (nd : Nat) (hnd
         simp only [flag_val] at hjbe
         have h8 : (u64At x.x.img.us (cn + 4) >>> 32).toNat % 32 ≤ 8 := by
           rw [← hz64]; exact fl_le8 hF32r hjbe
-        have hno : natBinOpOfH? x.fe cn = none := no_op_of_flag hF hcn (by omega)
-        have hng := ne_get_of_flag hF hcn (by omega)
+        have hno : natBinOpOfH? x.fe cn = none := no_op_of_flag hF hcn (by lia)
+        have hng := ne_get_of_flag hF hcn (by lia)
         xend
         refine ret_out V K none x.σ x.x x.φ (s := t) rfl h24t ?_ hdf ?_ hkept
           ⟨rn_b_noop hv hv1 hv2 hus hno hng, rfl, hrep, KGeom.refl _, Store.Ext.refl _, Nat.le_refl _, fun _ _ _ => rfl⟩ hm ?_
@@ -320,7 +320,7 @@ theorem r_bin {kk : Nat} (hk : XInfixAt code kk) (hV : RnView V) (nd : Nat) (hnd
         have h9r := fl_ge9 hF32r hjbe
         have h22r := fl_gt22 hF32r h9r hja
         have h22 : 22 < (u64At x.x.img.us (cn + 4) >>> 32).toNat % 32 := by rw [← hz64]; exact h22r
-        have hno : natBinOpOfH? x.fe cn = none := no_op_of_flag hF hcn (by omega)
+        have hno : natBinOpOfH? x.fe cn = none := no_op_of_flag hF hcn (by lia)
         refine jmp_byte V K hrb h24t (by exact ht.symm) (by exact hdf) (by exact ⟨rfl, rfl, rfl, h13, h14, h15⟩) hal hS hB
           (by exact hrdi) (by exact hr12)
           (by unfold LiveE; rw [hv]; rfl) ⟨f1, bb, cn, usv, hv, hus, Or.inr ⟨f2, aa, hv1, hv2⟩⟩ hrep hφn hφt hlo

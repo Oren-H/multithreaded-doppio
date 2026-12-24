@@ -23,9 +23,9 @@ theorem getD_take_drop' (ws : List (BitVec 64)) (o c j : Nat) (hj : j < c) :
 theorem inRO_word {R : RO} {a : BitVec 64} {ws : List (BitVec 64)} {j : Nat} (h : InRO R a ws)
     (hj : j < ws.length) : InRO R (a + BitVec.ofNat 64 (8 * j)) [ws.getD j 0#64] := by
   obtain ⟨c, hc, o, rfl, hl, hr⟩ := h
-  have hjc : o + j < c.2.length := by omega
-  refine ⟨c, hc, o + j, ?_, by simp only [List.length_cons, List.length_nil]; omega, ?_⟩
-  · have e : 8 * o + 8 * j = 8 * (o + j) := by omega
+  have hjc : o + j < c.2.length := by lia
+  refine ⟨c, hc, o + j, ?_, by simp only [List.length_cons, List.length_nil]; lia, ?_⟩
+  · have e : 8 * o + 8 * j = 8 * (o + j) := by lia
     rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat, e]
   · have e1 : ws.getD j 0#64 = c.2.getD (o + j) 0#64 := by
       have h0 := getD_take_drop' c.2 o ws.length j hj
@@ -58,7 +58,7 @@ theorem inRO_rdok [XHost] {R : RO} {a : BitVec 64} {rec : List (BitVec 64)} (hR 
   | cons c R ih =>
     obtain ⟨c', hc', o, rfl, hl, hr⟩ := h
     rcases List.mem_cons.mp hc' with rfl | hc'
-    · exact hR.1.sub _ _ (by omega)
+    · exact hR.1.sub _ _ (by lia)
     · exact ih hR.2 ⟨c', hc', o, rfl, hl, hr⟩
 
 /-- Three separating existentials of a memory assertion, opened. -/

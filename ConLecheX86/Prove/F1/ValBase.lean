@@ -25,13 +25,13 @@ theorem addr_add (b : BitVec 64) (x c : Nat) :
   rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]
 
 theorem ofNat_toNat_lt {n : Nat} (h : n < 2 ^ 64) : (BitVec.ofNat 64 n).toNat = n := by
-  rw [BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_ofNat]; lia
 
 theorem sub_one_ofNat {n : Nat} (h : n < 2 ^ 64) (hn : n ≠ 0) :
     BitVec.ofNat 64 n - 1#64 = BitVec.ofNat 64 (n - 1) := by
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_sub, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- At a give-up: the handed memory is any heap, the caller's frame `R` unchanged. -/
 theorem end_mem {m : DataMem} {A B R : SepProp} (hm : m ⊨ A ∗ B ∗ R) : m ⊨ anyHeap ∗ R := by

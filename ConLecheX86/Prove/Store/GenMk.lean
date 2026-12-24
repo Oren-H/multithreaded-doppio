@@ -104,19 +104,19 @@ theorem and1536 (z : Nat) : z &&& 1536 = z / 2 ^ 9 % 2 ^ 2 * 2 ^ 9 := and_mask z
 
 /-- A 32-bit header word zero-extended lies below `2^32`. -/
 theorem hdr32 (y : BitVec 32) : (BitVec.setWidth 64 y).toNat < 2 ^ 32 := by
-  rw [BitVec.toNat_setWidth]; have := y.isLt; omega
+  rw [BitVec.toNat_setWidth]; have := y.isLt; lia
 
 /-- A handle below `2^32` in a register is `pack h 0`. -/
 theorem pack0_of {r : BitVec 64} {h : Nat} (hr : r.toNat = h) (hh : h < 2 ^ 32) : r = pack h 0 := by
   apply BitVec.eq_of_toNat_eq
   rw [hr, pack, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The low half of a word, as a number. -/
 theorem lo32 (w : BitVec 64) : (BitVec.setWidth 32 w).toNat = w.toNat % 2 ^ 32 := by
   rw [BitVec.toNat_setWidth]
 
-theorem bit9_lo (z : Nat) : z % 2 ^ 32 / 2 ^ 9 % 2 ^ 1 = z / 2 ^ 9 % 2 ^ 1 := by omega
+theorem bit9_lo (z : Nat) : z % 2 ^ 32 / 2 ^ 9 % 2 ^ 1 = z / 2 ^ 9 % 2 ^ 1 := by lia
 
 /-- A header word whose value is a tag, the height class 1 (bit 12, machine only) and three flag bits. -/
 theorem hdrOK_of {w : BitVec 64} {v : Node} {hd : Hdr} {res : Bool} {b8 b9 b10 : Nat}
@@ -125,19 +125,19 @@ theorem hdrOK_of {w : BitVec 64} {v : Node} {hd : Hdr} {res : Bool} {b8 b9 b10 :
     (hf8 : (b8 = 1) = (hd.fv = true)) (hf9 : (b9 = 1) = (hd.lp = true)) (hf10 : (b10 = 1) = (res = false))
     (hl : hd.lbr = 0) : HdrOK w v hd res := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> unfold fld <;> rw [e]
-  · omega
-  · rw [← hf8]; apply propext; omega
-  · rw [← hf9]; apply propext; omega
-  · rw [← hf10]; apply propext; omega
-  · rw [hl]; omega
+  · lia
+  · rw [← hf8]; apply propext; lia
+  · rw [← hf9]; apply propext; lia
+  · rw [← hf10]; apply propext; lia
+  · rw [hl]; lia
 
 /-- `z &&& 512` is bit 9 in place. -/
 theorem and512' (z : Nat) : z % 2 ^ 32 &&& 512 = 512 * (z / 512 % 2) := by
-  rw [and512]; omega
+  rw [and512]; lia
 
 /-- `z &&& 1536` is bits 9 and 10 in place. -/
 theorem and1536' (z : Nat) : z % 2 ^ 32 &&& 1536 = 512 * (z / 512 % 2) + 1024 * (z / 1024 % 2) := by
-  rw [and1536]; omega
+  rw [and1536]; lia
 
 /-! ## `st_mk_sort` -/
 
@@ -151,7 +151,7 @@ theorem hdr_sort {w : BitVec 64} {st : Store} {u : Nat} (hlp : (fld w 9 1 = 1) =
     have : (w.toNat / 2 ^ 9 % 2 ^ 1 * 2 ^ 9 ||| 4099) < 2 ^ 64 := by
       rcases Nat.mod_two_eq_zero_or_one (w.toNat / 2 ^ 9) with h | h <;>
         · rw [show w.toNat / 2 ^ 9 % 2 ^ 1 = w.toNat / 2 ^ 9 % 2 by rfl, h]; decide
-    omega
+    lia
   have hb : fld w 9 1 = w.toNat / 2 ^ 9 % 2 ^ 1 := rfl
   rw [← hb] at e
   have hd : hdrOf st (.e (.sort u)) = { lp := (st.hdrD u).lp } := rfl
@@ -160,13 +160,13 @@ theorem hdr_sort {w : BitVec 64} {st : Store} {u : Nat} (hlp : (fld w 9 1 = 1) =
   have h01 : fld w 9 1 < 2 := Nat.mod_lt _ (by decide)
   generalize fld w 9 1 = b at hlp e h01
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> unfold fld <;> rw [e] <;>
-    (rcases (show b = 0 ∨ b = 1 by omega) with rfl | rfl) <;> simp_all [tagOf]
+    (rcases (show b = 0 ∨ b = 1 by lia) with rfl | rfl) <;> simp_all [tagOf]
 
 /-! ## `st_mk_const` -/
 
 /-- Bit 9 of a word, as `fld`. -/
-theorem fld9 (w : BitVec 64) : w.toNat / 512 % 2 = fld w 9 1 := by unfold fld; omega
-theorem fld10 (w : BitVec 64) : w.toNat / 1024 % 2 = fld w 10 1 := by unfold fld; omega
+theorem fld9 (w : BitVec 64) : w.toNat / 512 % 2 = fld w 9 1 := by unfold fld; lia
+theorem fld10 (w : BitVec 64) : w.toNat / 1024 % 2 = fld w 10 1 := by unfold fld; lia
 
 theorem toNat_c4100 (w : BitVec 64) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 w &&& 512#32 ||| 4100#32)).toNat = 4100 + 512 * fld w 9 1 := by
@@ -175,7 +175,7 @@ theorem toNat_c4100 (w : BitVec 64) :
   rw [show 512 % 2 ^ 32 = 512 from rfl, show 4100 % 2 ^ 32 = 4100 from rfl, and512', fld9]
   have h01 : fld w 9 1 < 2 := Nat.mod_lt _ (by decide)
   generalize fld w 9 1 = b at h01 ⊢
-  rcases (show b = 0 ∨ b = 1 by omega) with rfl | rfl <;> decide
+  rcases (show b = 0 ∨ b = 1 by lia) with rfl | rfl <;> decide
 
 theorem toNat_c5124 (w : BitVec 64) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 w &&& 512#32 ||| 1024#32 ||| 4100#32)).toNat =
@@ -186,7 +186,7 @@ theorem toNat_c5124 (w : BitVec 64) :
     and512', fld9]
   have h01 : fld w 9 1 < 2 := Nat.mod_lt _ (by decide)
   generalize fld w 9 1 = b at h01 ⊢
-  rcases (show b = 0 ∨ b = 1 by omega) with rfl | rfl <;> decide
+  rcases (show b = 0 ∨ b = 1 by lia) with rfl | rfl <;> decide
 
 theorem hdr_const {w : BitVec 64} {st : Store} {n us : Nat} {b10 : Nat} (hb10 : b10 < 2)
     (hlp : (fld w 9 1 = 1) = ((st.hdrD us).lp = true)) (hres : (b10 = 1) = ((st.declOf n != 0) = false))
@@ -194,7 +194,7 @@ theorem hdr_const {w : BitVec 64} {st : Store} {n us : Nat} {b10 : Nat} (hb10 : 
     HdrOK y (.e (.const n us)) (hdrOf st (.e (.const n us))) (st.resOf (.e (.const n us))) := by
   have h9 : fld w 9 1 < 2 := Nat.mod_lt _ (by decide)
   refine hdrOK_of (b8 := 0) (b9 := fld w 9 1) (b10 := b10) ?_ (by show 4 < 256; decide) (by decide) h9 hb10 ?_ hlp hres rfl
-  · rw [ey]; show _ = 4 + 4096 + 256 * 0 + 512 * fld w 9 1 + 1024 * b10; omega
+  · rw [ey]; show _ = 4 + 4096 + 256 * 0 + 512 * fld w 9 1 + 1024 * b10; lia
   · show (0 = 1) = (false = true); simp
 
 theorem lt32_of_shr {r : BitVec 64} (h : r >>> 32 = 0#64) : r.toNat < 2 ^ 32 := by
@@ -215,8 +215,8 @@ theorem toNat_c4354 (w : BitVec 64) :
   have h10 : fld w 10 1 < 2 := Nat.mod_lt _ (by decide)
   generalize fld w 9 1 = b at h9 ⊢
   generalize fld w 10 1 = c at h10 ⊢
-  rcases (show b = 0 ∨ b = 1 by omega) with rfl | rfl <;>
-    rcases (show c = 0 ∨ c = 1 by omega) with rfl | rfl <;> decide
+  rcases (show b = 0 ∨ b = 1 by lia) with rfl | rfl <;>
+    rcases (show c = 0 ∨ c = 1 by lia) with rfl | rfl <;> decide
 
 /-! ## `st_mk_fvar` -/
 
@@ -225,11 +225,11 @@ theorem toNat_c4354 (w : BitVec 64) :
 /-- The literal flag bits `testb $1` / `testb $2` read of `S_LIT_RES`. -/
 theorem lit_and1 (lr : BitVec 64) : (BitVec.setWidth 8 lr &&& 1#8).toNat = fld lr 0 1 := by
   rw [BitVec.toNat_and, BitVec.toNat_setWidth, show (1#8).toNat = 1 from rfl, Nat.and_one_is_mod]
-  unfold fld; omega
+  unfold fld; lia
 
 theorem lit_and2 (lr : BitVec 64) : (BitVec.setWidth 8 lr &&& 2#8).toNat = 2 * fld lr 1 1 := by
   rw [BitVec.toNat_and, BitVec.toNat_setWidth, show (2#8).toNat = (2 ^ 1 - 1) <<< 1 from rfl, and_mask]
-  unfold fld; omega
+  unfold fld; lia
 
 theorem fld1_lt (w : BitVec 64) (i : Nat) : fld w i 1 < 2 := Nat.mod_lt _ (by decide)
 
@@ -241,7 +241,7 @@ theorem flag_set {lr : BitVec 64} {i : Nat} {y : BitVec 8} {c : Nat} (hy : y.toN
   have hn : y.toNat ≠ 0 := fun h0 => hne (BitVec.eq_of_toNat_eq (by rw [h0]; rfl))
   have h1 : fld lr i 1 = 1 := by
     have := fld1_lt lr i
-    rcases (show fld lr i 1 = 0 ∨ fld lr i 1 = 1 by omega) with h0 | h0
+    rcases (show fld lr i 1 = 0 ∨ fld lr i 1 = 1 by lia) with h0 | h0
     · rw [h0, Nat.mul_zero] at hy; exact absurd hy hn
     · exact h0
   simp [hr.mp h1]
@@ -253,7 +253,7 @@ theorem flag_clear {lr : BitVec 64} {i : Nat} {y : BitVec 8} {c : Nat} (hy : y.t
     rw [h] at hy
     have : c * fld lr i 1 = 0 := by rw [← hy]; rfl
     rcases Nat.mul_eq_zero.mp this with h' | h'
-    · omega
+    · lia
     · exact h'
   have : r ≠ true := fun hr' => by rw [hr.mpr hr'] at h0; exact absurd h0 (by decide)
   cases r <;> simp_all
@@ -263,15 +263,15 @@ theorem hdr_lit {v : Node} {st : Store} {res : Bool} {w : BitVec 64} {b10 : Nat}
     (e : w.toNat = tagOf v + 4096 + 1024 * b10) (htag : tagOf v < 256) (hhd : hdrOf st v = {})
     (hres : (b10 = 1) = (res = false)) : HdrOK w v (hdrOf st v) res := by
   rw [hhd]
-  refine hdrOK_of (b8 := 0) (b9 := 0) (b10 := b10) (by omega) htag (by decide) (by decide) hb
+  refine hdrOK_of (b8 := 0) (b9 := 0) (b10 := b10) (by lia) htag (by decide) (by decide) hb
     (by simp) (by simp) hres rfl
 
 theorem limbs_le_one {v : Nat} (hv : v < 2 ^ 64) : limbs v ≤ 1 := by
   unfold limbs
   split
-  · omega
+  · lia
   · have := (Nat.log2_lt (by assumption)).mpr hv
-    omega
+    lia
 
 theorem freshW_natLit {v : Nat} (hv : v < 2 ^ 64) : freshW (.e (.natLit v)) = [2] := by
   simp [freshW, genFixed, hv, Node.words]

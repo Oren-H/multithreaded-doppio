@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Compose.F11Edges.Part208
 import ConLecheX86.Hand.Prove.Lvl.LlqLiftLeq
 
@@ -41,6 +41,6 @@ theorem ib_field_sorts_closed_of (T : ConLecheX86.F2.Prove.F11.TierI) (Lw : ConL
     (hlh : (ConLecheX86.F2.Prove.F11.Leaf.lpsHasK T c).Meets 0 (Kraken.Labels.label! "lps_has")) :
     (ConLecheX86.F2.Prove.F11.Leaf.fieldSortsG T nd).Meets 0 (Kraken.Labels.label! "ib_field_sorts") :=
   ConLecheX86.F2.Prove.F11.Leaf.FieldSorts.ib_field_sorts_meets T hk c nd hnd hin hes
-    (ConLecheX86.F2.Compose.Bridge.lvlLeqK_of_leqC T Lw (by omega) hleq) hlz (ConLecheX86.F2.Compose.Bridge.lvlEquivK_of_equivK T h48 heq) hlh
+    (ConLecheX86.F2.Compose.Bridge.lvlLeqK_of_leqC T Lw (by lia) hleq) hlz (ConLecheX86.F2.Compose.Bridge.lvlEquivK_of_equivK T h48 heq) hlh
 
 end ConLecheX86.F2.Compose.Closed.F4Levels

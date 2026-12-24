@@ -148,7 +148,7 @@ theorem args_step {fuel : Nat} {s : σ} {cur : Handle} {as : List Handle} {t : N
     (hl : ((IndCtx.store s).viewE? cur).isSome)
     (hg : (getAppArgs fuel cur : AM σ (List Handle)) s = .ok (as.take t, s)) (ht : 0 < t) (htk : t ≤ as.length) :
     ∃ f a fuel', fuel = fuel' + 1 ∧ (IndCtx.store s).viewE? cur = some (.app f a) ∧
-      as[t - 1]'(by omega) = a ∧ (getAppArgs fuel' f : AM σ (List Handle)) s = .ok (as.take (t - 1), s) := by
+      as[t - 1]'(by lia) = a ∧ (getAppArgs fuel' f : AM σ (List Handle)) s = .ok (as.take (t - 1), s) := by
   obtain ⟨w, hw⟩ := Option.isSome_iff_exists.mp hl
   cases fuel with
   | zero => exact absurd hg (fun hc => fail_ok hc)
@@ -164,17 +164,17 @@ theorem args_step {fuel : Nat} {s : σ} {cur : Handle} {as : List Handle} {t : N
       obtain ⟨as', s1, h1, h2⟩ := bind_ok hg
       obtain ⟨rfl, -⟩ := getAppArgs_back fuel hwf hf (Store.Ext.refl _) h1
       obtain ⟨he, -⟩ := pure_ok h2
-      obtain ⟨t', rfl⟩ : ∃ t', t = t' + 1 := ⟨t - 1, by omega⟩
-      rw [take_succ_eq (by omega)] at he
+      obtain ⟨t', rfl⟩ : ∃ t', t = t' + 1 := ⟨t - 1, by lia⟩
+      rw [take_succ_eq (by lia)] at he
       have hl1 : (as.take t').length = as'.length := by
         have := congrArg List.length he
         simp only [List.length_append, List.length_singleton] at this
-        omega
+        lia
       obtain ⟨e1, e2⟩ := List.append_inj he hl1
       simp only [List.cons.injEq, and_true] at e2
       refine ⟨f, a, fuel, rfl, hw, ?_, ?_⟩
       · simpa using e2
-      · rw [show t' + 1 - 1 = t' by omega, e1]; exact h1
+      · rw [show t' + 1 - 1 = t' by lia, e1]; exact h1
     · have hne : (tagV w == ETag.app) = false := by
         cases w <;> simp_all [tagV]
       rw [hne] at hg
@@ -182,7 +182,7 @@ theorem args_step {fuel : Nat} {s : σ} {cur : Handle} {as : List Handle} {t : N
       obtain ⟨he, -⟩ := pure_ok hg
       have := congrArg List.length he
       simp only [List.length_take, List.length_nil] at this
-      omega
+      lia
 
 /-! ## The parameter bvars: the rest of `structPsAt`'s run -/
 
@@ -190,21 +190,21 @@ end Gen
 
 theorem take_eq_iff {st : Store} (hwf : st.WF) {as ps : List Handle} {nP o : Nat} (hlen : ps.length = nP)
     (hk : nP ≤ as.length)
-    (hps : ∀ j (hj : j < nP), st.viewE? (ps[j]'(by omega)) = some (.bvar (o + nP - 1 - j))) :
+    (hps : ∀ j (hj : j < nP), st.viewE? (ps[j]'(by lia)) = some (.bvar (o + nP - 1 - j))) :
     (as.take ps.length == ps) = true ↔
-      ∀ j (hj : j < nP), st.viewE? (as[j]'(by omega)) = some (.bvar (o + nP - 1 - j)) := by
+      ∀ j (hj : j < nP), st.viewE? (as[j]'(by lia)) = some (.bvar (o + nP - 1 - j)) := by
   rw [beq_iff_eq, hlen]
   constructor
   · intro he j hj
-    have e : (as.take nP)[j]'(by simp; omega) = ps[j]'(by omega) := by simp only [he]
+    have e : (as.take nP)[j]'(by simp; lia) = ps[j]'(by lia) := by simp only [he]
     rw [List.getElem_take] at e
     rw [e]; exact hps j hj
   · intro hv
     apply List.ext_getElem
-    · simp only [List.length_take]; omega
+    · simp only [List.length_take]; lia
     · intro j h1 h2
       simp only [List.length_take] at h1
       rw [List.getElem_take]
-      exact ConLecheX86.Link.viewE_inj hwf (hv j (by omega)) (hps j (by omega))
+      exact ConLecheX86.Link.viewE_inj hwf (hv j (by lia)) (hps j (by lia))
 
 end ConLecheX86.Prove.F11.Leaf.CtorResid

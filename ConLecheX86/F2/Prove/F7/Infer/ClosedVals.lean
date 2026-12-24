@@ -79,6 +79,6 @@ theorem lbr_let {st : Store} (hwf : st.WF) {h ty v b : Handle} {p : Nat} (hv : s
   have hl : ∀ a, st.lbr a = (st.hdrD a).lbr := fun _ => rfl
   rw [hl h, hdrD_of_viewE hwf hv] at hr hs
   simp only [hdrOf, lbrPred, ← hl] at hr hs
-  split at hr <;> rename_i hb <;> simp only [hb, ↓reduceIte] at hs <;> omega
+  split at hr <;> rename_i hb <;> simp only [hb, ↓reduceIte] at hs <;> lia
 
 end ConLecheX86.F2.Prove.F7.Infer.Body.Bind

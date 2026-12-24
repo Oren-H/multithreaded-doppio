@@ -47,9 +47,9 @@ theorem place_empty (h : stamp v ≠ g) : placeAt g k v = none := ite_eq_right h
 
 theorem place_hit (h : stamp v = g) (hk : k = keyW a b) (ht : v.toNat / 2 ^ 8 % 2 ^ 8 = tag) (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) :
     placeAt g k v = some (((a, b), tag), decide (v.toNat % 2 ^ 8 = 1)) := by
-  have hw : k.toNat = a + 2 ^ 32 * b := by rw [hk]; unfold keyW; rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+  have hw : k.toNat = a + 2 ^ 32 * b := by rw [hk]; unfold keyW; rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
   unfold placeAt
-  rw [ite_eq_left h, hw, ht, show (a + 2 ^ 32 * b) % 2 ^ 32 = a by omega, show (a + 2 ^ 32 * b) / 2 ^ 32 = b by omega]
+  rw [ite_eq_left h, hw, ht, show (a + 2 ^ 32 * b) % 2 ^ 32 = a by lia, show (a + 2 ^ 32 * b) / 2 ^ 32 = b by lia]
 
 theorem place_other (h : stamp v = g) (hne : k ≠ keyW a b ∨ v.toNat / 2 ^ 8 % 2 ^ 8 ≠ tag) : ∃ k' r, placeAt g k v = some (k', r) ∧ k' ≠ ((a, b), tag) := by
   refine ⟨_, _, ite_eq_left h, fun hc => ?_⟩
@@ -59,7 +59,7 @@ theorem place_other (h : stamp v = g) (hne : k ≠ keyW a b ∨ v.toNat / 2 ^ 8 
   · refine hne (BitVec.eq_of_toNat_eq ?_)
     have := k.isLt
     unfold keyW
-    rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; omega
+    rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]; lia
   · exact hne h3
 end
 
@@ -73,7 +73,7 @@ def HImg.word1 (h : HImg) (k : Key) (d : Nat) : BitVec 64 := h.ws.getD (2 * way 
 
 theorem HRel.way_lt (hr : HRel h m) (k : Key) (d : Nat) : 2 * way hLg k d + 1 < h.ws.length := by
   have := (way_ok hLg).lt k d
-  rw [hr.len]; omega
+  rw [hr.len]; lia
 
 theorem HRel.tab_at (hr : HRel h m) (k : Key) (d : Nat) : h.tab.getD (way hLg k d) none = placeAt h.num (h.word0 k d) (h.word1 k d) := places_getD (hr.way_lt k d)
 
@@ -86,7 +86,7 @@ theorem HRel.next (hr : HRel h m) (ha : At h.tab (way hLg) k d) (h1 : stamp (h.w
 theorem size_lt (hr : HRel h m) : m.size < 2 ^ hLg := by
   have h1 := hr.room
   have h2 : hBound < 2 ^ hLg := by decide
-  omega
+  lia
 
 /-- No walk goes beyond that many places. -/
 theorem HRel.at_lt (hr : HRel h m) (ha : At h.tab (way hLg) k d) : d < 520 + 2 ^ hLg := KeepOK.at_lt hr.keep (way_ok hLg) (size_lt hr) ha
@@ -110,7 +110,7 @@ theorem HRel.byte_eq (hr : HRel h m) (k : Key) (d : Nat) : (h.word1 k d).toNat %
   change (h.word1 k d).toNat % 2 ^ 8 ≤ 1 at this
   by_cases h1 : (h.word1 k d).toNat % 2 ^ 8 = 1
   · rw [h1]; rfl
-  · rw [show (h.word1 k d).toNat % 2 ^ 8 = 0 by omega]; rfl
+  · rw [show (h.word1 k d).toNat % 2 ^ 8 = 0 by lia]; rfl
 
 /-! ## The write -/
 
@@ -145,7 +145,7 @@ theorem HRel.new (hr : HRel h m) (ha : At h.tab (way hLg) k d) (h1 : stamp (h.wo
     (h32 : k.1.1 < 2 ^ 32 ∧ k.1.2 < 2 ^ 32) (ht : k.2 < 256) (r : Bool) : HRel (h.write k d r (h.room - 1)) (put hBound m k r) := by
   have hp : h.tab.getD (way hLg k d) none = none := (hr.tab_at k d).trans (place_empty h1)
   have hs := hr.room
-  have hk := KeepRel.new (bound := hBound) hr.keep (way_ok hLg) ha hp (by omega) r
+  have hk := KeepRel.new (bound := hBound) hr.keep (way_ok hLg) ha hp (by lia) r
   refine hr.write_ok ht (by rw [hr.write_tab h32 ht]; exact hk) ?_
   have hn : ¬ k ∈ m := by
     intro hk
@@ -153,8 +153,8 @@ theorem HRel.new (hr : HRel h m) (ha : At h.tab (way hLg) k d) (h1 : stamp (h.wo
     rw [Std.HashMap.contains_eq_isSome_getElem?, hr.miss ha h1] at h2
     cases h2
   unfold put
-  rw [ite_eq_right (by omega), Std.HashMap.size_insert, ite_eq_right hn]
-  omega
+  rw [ite_eq_right (by lia), Std.HashMap.size_insert, ite_eq_right hn]
+  lia
 
 /-! ## The number rises -/
 

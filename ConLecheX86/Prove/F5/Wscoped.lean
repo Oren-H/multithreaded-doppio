@@ -157,13 +157,13 @@ theorem rd_and256_iff (w : BitVec 64) :
       simp only [BitVec.getLsbD_and, BitVec.getLsbD_setWidth, BitVec.getLsbD_zero]
       by_cases h8 : i = 8
       · subst h8
-        rw [BitVec.getLsbD_eq_getElem (by omega)] at h
+        rw [BitVec.getLsbD_eq_getElem (by lia)] at h
         simp [h]
       · have : (256#32).getLsbD i = false := by
           rw [BitVec.getLsbD_ofNat]
           have : Nat.testBit 256 i = false := by
             rw [show (256 : Nat) = 2 ^ 8 by rfl, Nat.testBit_two_pow]
-            simp; omega
+            simp; lia
           simp [this]
         simp [this]
   rw [key, BitVec.getLsbD, Nat.testBit_eq_decide_div_mod_eq]
@@ -179,7 +179,7 @@ theorem tag_eq_of {w : BitVec 64} {v : Node} {c : Nat} (hw : BitVec.setWidth 8 w
   have := congrArg BitVec.toNat h
   simp only [BitVec.toNat_ofNat] at this
   have h1 := rd_tagOf_lt v
-  omega
+  lia
 
 theorem tag_ne_of {w : BitVec 64} {v : Node} {c : Nat} (hw : BitVec.setWidth 8 w = BitVec.ofNat 8 (tagOf v))
     (h : (BitVec.setWidth 8 w == BitVec.ofNat 8 c) = false) : tagOf v ≠ c := by
@@ -211,7 +211,7 @@ omit [XHost] in
 /-- `movl` of a register that holds a number below `2^32` keeps it. -/
 theorem zx32 {v : BitVec 64} {a : Nat} (h : v.toNat = a) (ha : a < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 v)).toNat = a := by
-  rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, h, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt (by omega)]
+  rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, h, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt (by lia)]
 
 omit [XHost] in
 /-- Every part but the frame `R` is dropped into `anyHeap`. -/
@@ -228,7 +228,7 @@ theorem below8 {lo T : BitVec 64} (h : lo.toNat + 8 ≤ T.toNat) :
     memRegion lo (T.toNat - lo.toNat) = memRegion (T - 8#64) 8 ∗ memRegion lo ((T - 8#64).toNat - lo.toNat) := by
   have hT := T.isLt
   have e : (T - 8#64).toNat = T.toNat - 8 := by
-    rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; lia
   rw [memRegion_split_below (n := 8) h, e]
 
 omit [XHost] in
@@ -237,12 +237,12 @@ theorem sub_sub8 {T : BitVec 64} {a b : Nat} (hab : a + 8 = b) (_hb : b < 2 ^ 64
   apply BitVec.eq_of_toNat_eq
   have hT := T.isLt
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem toNat_subk {T : BitVec 64} {a : Nat} (h : a ≤ T.toNat) : (T - BitVec.ofNat 64 a).toNat = T.toNat - a := by
   have hT := T.isLt
-  rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem resB_true {v : Bool} {r : BitVec 64} (h : r.toNat = v.toNat)

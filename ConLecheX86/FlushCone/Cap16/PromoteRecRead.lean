@@ -21,8 +21,8 @@ variable [X86WP.XHost]
 theorem u32At_in (ws : List (BitVec 64)) (j : Nat) (vs : List (BitVec 32)) (hj : j + vs.length ≤ 2 * ws.length)
     (q m : Nat) (h1 : j ≤ 2 * q + m) (h2 : 2 * q + m < j + vs.length) :
     u32At (setHalves ws j vs) q m = (vs.getD (2 * q + m - j) 0).toNat := by
-  rw [← toNat_half_u32At, show 2 * q + m = j + (2 * q + m - j) by omega,
-    halves_getD_in ws j vs hj _ (by omega), Nat.add_sub_cancel_left]
+  rw [← toNat_half_u32At, show 2 * q + m = j + (2 * q + m - j) by lia,
+    halves_getD_in ws j vs hj _ (by lia), Nat.add_sub_cancel_left]
 
 /-- The low half of a word, as `u32At` reads it. -/
 theorem fld_lo (ws : List (BitVec 64)) (r : Nat) : fld (ws.getD r 0) 0 32 = u32At ws r 0 := by
@@ -42,14 +42,14 @@ theorem flatMap_ruleU32_getD : ∀ (rs : List Rule) (i k : Nat) (r : Rule), rs[i
     simp only [List.getElem?_cons_zero, Option.some.injEq] at h
     subst h
     rw [Nat.mul_zero, Nat.zero_add, List.flatMap_cons, List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
-      List.getElem?_append_left (by simp only [ruleU32, List.length_cons, List.length_nil]; omega)]
+      List.getElem?_append_left (by simp only [ruleU32, List.length_cons, List.length_nil]; lia)]
   | r0 :: rs, i + 1, k, r, h, hk => by
     simp only [List.getElem?_cons_succ] at h
     rw [List.flatMap_cons, List.getD_eq_getElem?_getD,
-      List.getElem?_append_right (by simp only [ruleU32, List.length_cons, List.length_nil]; omega),
+      List.getElem?_append_right (by simp only [ruleU32, List.length_cons, List.length_nil]; lia),
       ← List.getD_eq_getElem?_getD,
       show 4 * (i + 1) + k - (ruleU32 r0).length = 4 * i + k by
-        simp only [ruleU32, List.length_cons, List.length_nil]; omega]
+        simp only [ruleU32, List.length_cons, List.length_nil]; lia]
     exact flatMap_ruleU32_getD rs i k r h hk
 
 /-- The run's first `4 n` halves are the rules'. -/
@@ -65,7 +65,7 @@ theorem recRun_getD_fire (ws : List (BitVec 64)) (p n : Nat) (rs' : List Rule) (
     (recRun ws p n rs' fi').getD (4 * n + m) 0 = (fireU32 fi' (fireOf ws p n).2.1).getD m 0 := by
   unfold recRun
   rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
-    List.getElem?_append_right (by rw [length_rules, hn]; omega), length_rules, hn, Nat.add_sub_cancel_left]
+    List.getElem?_append_right (by rw [length_rules, hn]; lia), length_rules, hn, Nat.add_sub_cancel_left]
 
 /-- **Rule `i` in the new words**: its four `u32` are the callee's rule `i`. -/
 theorem rule_new (ws : List (BitVec 64)) (p n : Nat) (rs' : List Rule) (fi' : Fire)
@@ -81,10 +81,10 @@ theorem rule_new (ws : List (BitVec 64)) (p n : Nat) (rs' : List Rule) (fi' : Fi
   have key : ∀ k, k < 4 → ∀ q m, 2 * q + m = 2 * p + (4 * i + k) →
       u32At (setHalves ws (2 * p) (recRun ws p n rs' fi')) q m = ((ruleU32 r').getD k 0).toNat := by
     intro k hk q m he
-    rw [u32At_in ws (2 * p) _ hj q m (by omega) (by rw [hl]; omega), show 2 * q + m - 2 * p = 4 * i + k by omega,
-      recRun_getD_rules ws p n rs' fi' hn _ (by omega), flatMap_ruleU32_getD rs' i k r' hr hk]
-  exact ⟨key 0 (by omega) _ _ (by omega), key 1 (by omega) _ _ (by omega), key 2 (by omega) _ _ (by omega),
-    key 3 (by omega) _ _ (by omega)⟩
+    rw [u32At_in ws (2 * p) _ hj q m (by lia) (by rw [hl]; lia), show 2 * q + m - 2 * p = 4 * i + k by lia,
+      recRun_getD_rules ws p n rs' fi' hn _ (by lia), flatMap_ruleU32_getD rs' i k r' hr hk]
+  exact ⟨key 0 (by lia) _ _ (by lia), key 1 (by lia) _ _ (by lia), key 2 (by lia) _ _ (by lia),
+    key 3 (by lia) _ _ (by lia)⟩
 
 theorem fireU32_kind (f : Fire) (pad : List (BitVec 32)) : (fireU32 f pad).getD 0 0 = f.kind := by
   unfold fireU32; split
@@ -101,27 +101,27 @@ theorem fireU32_lev (f : Fire) (pad : List (BitVec 32)) (j : Nat) (hj : j < f.le
     (hk : f.kind.toNat % 256 = 1 ∨ f.kind.toNat % 256 = 2) :
     (fireU32 f pad).getD (2 + j) 0 = f.lev.getD j 0 := by
   rcases hk with hk | hk
-  · rw [fireU32_one pad hk, fireU32One, show 2 + j = j + 1 + 1 by omega, List.getD_cons_succ, List.getD_cons_succ,
+  · rw [fireU32_one pad hk, fireU32One, show 2 + j = j + 1 + 1 by lia, List.getD_cons_succ, List.getD_cons_succ,
       List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_append_left hj]
-  · rw [fireU32_two pad hk, fireU32Two, show 2 + j = j + 1 + 1 by omega, List.getD_cons_succ, List.getD_cons_succ,
+  · rw [fireU32_two pad hk, fireU32Two, show 2 + j = j + 1 + 1 by lia, List.getD_cons_succ, List.getD_cons_succ,
       List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_append_left hj]
 
 theorem fireU32_pinc (f : Fire) (pad : List (BitVec 32)) (hk : f.kind.toNat % 256 = 1) :
     (fireU32 f pad).getD (2 + f.lev.length + pad.length) 0 = BitVec.ofNat 32 f.pins.length := by
-  rw [fireU32_one pad hk, fireU32One, show 2 + f.lev.length + pad.length = f.lev.length + pad.length + 1 + 1 by omega,
+  rw [fireU32_one pad hk, fireU32One, show 2 + f.lev.length + pad.length = f.lev.length + pad.length + 1 + 1 by lia,
     List.getD_cons_succ, List.getD_cons_succ, List.getD_eq_getElem?_getD,
-    List.getElem?_append_right (by omega), show f.lev.length + pad.length - f.lev.length = pad.length by omega,
-    List.getElem?_append_right (by omega), Nat.sub_self]
+    List.getElem?_append_right (by lia), show f.lev.length + pad.length - f.lev.length = pad.length by lia,
+    List.getElem?_append_right (by lia), Nat.sub_self]
   rfl
 
 theorem fireU32_pin (f : Fire) (pad : List (BitVec 32)) (j : Nat) (hj : j < f.pins.length)
     (hk : f.kind.toNat % 256 = 1) :
     (fireU32 f pad).getD (3 + f.lev.length + pad.length + j) 0 = f.pins.getD j 0 := by
-  rw [fireU32_one pad hk, fireU32One, show 3 + f.lev.length + pad.length + j = f.lev.length + pad.length + (j + 1) + 1 + 1 by omega,
+  rw [fireU32_one pad hk, fireU32One, show 3 + f.lev.length + pad.length + j = f.lev.length + pad.length + (j + 1) + 1 + 1 by lia,
     List.getD_cons_succ, List.getD_cons_succ, List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
-    List.getElem?_append_right (by omega),
-    show f.lev.length + pad.length + (j + 1) - f.lev.length = pad.length + (j + 1) by omega,
-    List.getElem?_append_right (by omega), show pad.length + (j + 1) - pad.length = j + 1 by omega,
+    List.getElem?_append_right (by lia),
+    show f.lev.length + pad.length + (j + 1) - f.lev.length = pad.length + (j + 1) by lia,
+    List.getElem?_append_right (by lia), show pad.length + (j + 1) - pad.length = j + 1 by lia,
     List.getElem?_cons_succ]
 
 end ConLecheX86.Prove.Cap16.RecMem

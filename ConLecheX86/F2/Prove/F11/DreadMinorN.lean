@@ -60,7 +60,7 @@ theorem r_none {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd) (a 
   obtain ⟨⟨h14, h15, -, -, -, -, hneed, hroom⟩, -⟩ := id hA
   obtain ⟨-, hra, -, harea⟩ := id hC
   have hneed' : a.lo.toNat + nd ≤ t.regs.rsp.toBitVec.toNat := hneed
-  obtain ⟨hfr, hfw⟩ := frame_acc htsp harea (by omega)
+  obtain ⟨hfr, hfw⟩ := frame_acc htsp harea (by lia)
   have hS : s.regs.r14.toBitVec = a.S := by rw [e14]; exact h14
   have hIb : WrOK (s.regs.r14.toBitVec + 944#64) 8 := hS ▸ hra.2.1
   delta MemN Frm
@@ -75,7 +75,7 @@ theorem r_none {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd) (a 
     rw [← junk_join (c := a.rl) hle hroom'.le2, ← hS]
     xsep hm
   · show Rk T (.ret none σ' x' φ' a.rt) < Rk T (.none σ' x' φ' top)
-    simp only [Rk]; omega
+    simp only [Rk]; lia
 
 /-- The return: the frame popped, `ret`; the outcome `ibC.out_ret`. -/
 theorem r_ret {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd) (a : IArgs T MinorArgs)
@@ -88,17 +88,17 @@ theorem r_ret {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd) (a :
   obtain ⟨⟨h14, h15, -, -, -, -, hneed, -⟩, -⟩ := id hA
   obtain ⟨-, -, -, harea⟩ := id hC
   have hneed' : a.lo.toNat + nd ≤ t.regs.rsp.toBitVec.toNat := hneed
-  have hsN := sN htsp hneed' (by omega)
-  obtain ⟨hfr, hfw⟩ := frame_acc htsp harea (by omega)
-  have hlo : a.lo.toNat ≤ s.regs.rsp.toBitVec.toNat := by omega
-  have hb : s.regs.rsp.toBitVec.toNat + 88 < 2 ^ 64 := by have := t.regs.rsp.toBitVec.isLt; omega
+  have hsN := sN htsp hneed' (by lia)
+  obtain ⟨hfr, hfw⟩ := frame_acc htsp harea (by lia)
+  have hlo : a.lo.toNat ≤ s.regs.rsp.toBitVec.toNat := by lia
+  have hb : s.regs.rsp.toBitVec.toNat + 88 < 2 ^ 64 := by have := t.regs.rsp.toBitVec.isLt; lia
   delta MemR Frm
   xrun hk
   xend
   refine out_ret_m T v σ' x' φ' rt' ?_ hdf ⟨rfl, rfl, rfl, rfl, e14, e15⟩ hkept
     ⟨hcrm, hrax, hrep, hgeo, hka', hext, hφ', hext_pk, hle, hroom'⟩ ?_
   · show s.regs.rsp.toBitVec + 96#64 = _
-    rw [htsp]; bv_omega
+    rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · rw [htsp, frameUp11 hlo hb]
     xsep hm
 

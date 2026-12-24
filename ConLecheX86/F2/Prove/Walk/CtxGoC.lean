@@ -139,6 +139,6 @@ theorem Nest.word {V : Tables2} {x : CtxArgs V} {S : BitVec 64} {h c i ty : Nat}
   refine hn.grow.old (h + 5) ?_
   rw [hn.bok.top]
   simp only [Handle] at hspan ⊢
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.Walk

@@ -43,7 +43,7 @@ theorem pinsAccP_entry_c16_ht {code ro : Program} {k0 k1 : Nat} {a : CallArgs} (
     rw [hbuf]
     exact hg.2.1
   · show WrOK (Wof a + BitVec.ofNat 64 W_PN) 8388608
-    exact work_wr hb hw (by simp only [W_PN, W_SMALL_MIN] at hL ⊢; omega)
+    exact work_wr hb hw (by simp only [W_PN, W_SMALL_MIN] at hL ⊢; lia)
   · show WrOK sbase cap
     exact hswr
   · refine ⟨ht _ _ ?_, ht _ _ ?_, ht _ _ ?_, ht _ _ ?_, ht _ _ ?_, ht _ _ ?_, ht _ _ ?_⟩ <;>

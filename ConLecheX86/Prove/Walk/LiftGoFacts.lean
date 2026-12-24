@@ -31,7 +31,7 @@ theorem node_words {st : Store} {img : StoreImg} (hok : StoreImgOK st img) {h : 
   have h4 := hok.arena.len
   have hb := handle_bounds hok.wf hn
   rw [hev] at hhdr hf hspan
-  refine ⟨⟨st.resBit h, by rw [hd]; exact hhdr⟩, hf, Nat.le_trans hspan.2 (by omega), hb.2⟩
+  refine ⟨⟨st.resBit h, by rw [hd]; exact hhdr⟩, hf, Nat.le_trans hspan.2 (by lia), hb.2⟩
 
 /-- The low byte of a word is its field `[0, 8)`. -/
 theorem tag_byte (w : BitVec 64) : (BitVec.setWidth 8 w).toNat = fld w 0 8 := by
@@ -48,7 +48,7 @@ theorem cut_iff {st : Store} {x : Handle} {c : Nat} (hc : c < satLbr) :
     lbrCut st x c = decide (st.lbr x ≤ c) := by
   unfold lbrCut
   by_cases h : st.lbr x ≤ c
-  · have : st.lbr x < satLbr := by omega
+  · have : st.lbr x < satLbr := by lia
     simp [h, this]
   · simp [h]
 
@@ -62,8 +62,8 @@ theorem liftKey_inj {e c e' c' : Nat} (he : e < 2 ^ 32) (hc : c < 2 ^ 16) (he' :
     (h : liftKey e c = liftKey e' c') : e = e' ∧ c = c' := by
   have := congrArg BitVec.toNat h
   simp only [liftKey, BitVec.toNat_ofNat] at this
-  rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at this
-  omega
+  rw [Nat.mod_eq_of_lt (by lia), Nat.mod_eq_of_lt (by lia)] at this
+  lia
 
 /-- The mask `-16` clears the low four bits. -/
 theorem and_m16_toNat (y : BitVec 64) : (y &&& 18446744073709551600#64).toNat = 16 * (y.toNat / 16) := by
@@ -71,7 +71,7 @@ theorem and_m16_toNat (y : BitVec 64) : (y &&& 18446744073709551600#64).toNat = 
   have hm : (18446744073709551600#64).toNat = (2 ^ 60 - 1) <<< 4 := by decide
   rw [hm, and_mask]
   have := y.isLt
-  omega
+  lia
 
 open ConLecheX86.Link in
 /-- A bound variable past the cutoff, at a cursor below the saturation: `c ≤ i < 2^16`. -/

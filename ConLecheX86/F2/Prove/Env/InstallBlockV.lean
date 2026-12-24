@@ -128,7 +128,7 @@ theorem argsOK_of {y : VArgs} (h : VPre y) : ArgsOK y.mx := by
     rw [← hk, hsl_wk hW]
     have := ConLecheX86.F2.Prove.Env.name_word_lt hok hv
     simp only [Handle] at this
-    omega
+    lia
   ·
     simp only [VArgs.mx, Args.offs] at ho ⊢
     obtain ⟨i, hi⟩ := List.mem_iff_getElem?.mp ho
@@ -141,7 +141,7 @@ theorem argsOK_of {y : VArgs} (h : VPre y) : ArgsOK y.mx := by
     have := hcr.1
     have hw := ConLecheX86.F2.Prove.Env.name_word_lt hok hv
     simp only [Handle] at hw
-    refine ⟨by omega, by omega, by rw [hn]; omega⟩
+    refine ⟨by lia, by lia, by rw [hn]; lia⟩
 
 /-- **`env_install_block` meets its view contract** whenever it meets its machine contract. -/
 theorem blockC_of_blockMC {d : Nat} {entry : Int64} (h : blockMC.Meets d entry) : blockC.Meets d entry := by
@@ -167,8 +167,8 @@ theorem blockC_of_blockMC {d : Nat} {entry : Int64} (h : blockMC.Meets d entry) 
       have hn : nameAt y.e.ews o = y.L[i].cv.name := hcr.2.1
       rw [hn]
       exact hsa.nodes hpre.1 _ (.n v) hv
-    · exact hsa.1.sub 704 8 (by omega)
-    · exact RdOK.of_wr (hsa.1.sub 1248 8 (by omega))
+    · exact hsa.1.sub 704 8 (by lia)
+    · exact RdOK.of_wr (hsa.1.sub 1248 8 (by lia))
   ·
     intro s
     have e1 : (ConLecheX86.F2.Prove.Env.Block.foldM y.e.ews y.hs y.img.us y.lr y.offs).1 = y.img'.us := by

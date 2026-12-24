@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Compose.Bridge.PinViewWholeM
 import ConLecheX86.F2.Prove.View.WholeM
 import ConLecheX86.F2.Prove.F11.CcvBridgeE
@@ -75,7 +75,7 @@ theorem litShapeWE_of_RCM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim
     show y.lo.toNat + 32 ≤ t.noMem.regs.rsp.toBitVec.toNat
     have h2 : y.lo.toNat + ConLecheX86.F2.Prove.F9.Arms.calleeNeed ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
     unfold ConLecheX86.F2.Prove.F9.Arms.calleeNeed at h2
-    omega
+    lia
   ·
     exact ⟨ConLecheX86.F2.Compose.Bridge.PinViewWholeM.pacc_of_kaccM M L hkacc, trivial, harea⟩
   ·
@@ -117,8 +117,8 @@ theorem lit_shape_ok_meetsWEM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 :
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) (K : ColdI T.core)
     (hlb : Store → Handle → Bool) (hf : ConLecheX86.F2.Prove.F11.CcvFactsR T K hlb)
     (hK : ∀ st wk cv, K.litShapeOkH st wk cv = litShapeOkH st cv) {k k_pin_eq : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version26.fn.lit_shape_ok k)
-    (h_pin_eq : XInfixAt ConLecheX86.Text.Version26.fn.pin_eq k_pin_eq) :
+    (hk : XInfixAt ConLecheX86.Text.Version29.fn.lit_shape_ok k)
+    (h_pin_eq : XInfixAt ConLecheX86.Text.Version29.fn.pin_eq k_pin_eq) :
     ∀ cap, (ConLecheX86.F2.Prove.F9.Arms.CcvI.litShapeW (T.toCcvE K hlb hf cap)).Meets 0
       (Kraken.Labels.label! "lit_shape_ok") :=
   fun cap => litShapeWE_of_RCM M L T hV K hlb hf cap hK

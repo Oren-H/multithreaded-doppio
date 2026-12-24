@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.Carry.Tie
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
@@ -71,25 +71,25 @@ namespace ConLecheX86.F2.Compose.Supply.CcvEnvMapC16
 
 set_option maxRecDepth 100000 in
 /-- `consts_resolve` is a part of the composed code. -/
-theorem p_consts_resolve : ConLecheX86.Text.Version26.fn.consts_resolve <:+: ConLecheX86.Text.Version26.code := by
-  delta ConLecheX86.Text.Version26.code
+theorem p_consts_resolve : ConLecheX86.Text.Version29.fn.consts_resolve <:+: ConLecheX86.Text.Version29.code := by
+  delta ConLecheX86.Text.Version29.code
   infix_tree
 
 set_option maxRecDepth 100000 in
 /-- `ensure_sort` is a part of the composed code. -/
-theorem p_ensure_sort : ConLecheX86.Text.F2.fn.ensure_sort <:+: ConLecheX86.Text.Version26.code := by
+theorem p_ensure_sort : ConLecheX86.Text.F2.fn.ensure_sort <:+: ConLecheX86.Text.Version29.code := by
   rw [← ConLecheX86.Carry.Tie.ensure_sort]
-  delta ConLecheX86.Text.Version26.code
+  delta ConLecheX86.Text.Version29.code
   infix_tree
 
 set_option maxRecDepth 100000 in
 /-- `UcCodeR.code`, which is `unres_class.s` whole (`code_eq_text`), is a part of the composed code. -/
-theorem p_uc_code : ConLecheX86.F2.Prove.F9.UcCodeR.code <:+: ConLecheX86.Text.Version26.code := by
+theorem p_uc_code : ConLecheX86.F2.Prove.F9.UcCodeR.code <:+: ConLecheX86.Text.Version29.code := by
   rw [ConLecheX86.F2.Prove.F9.UcCodeR.code_eq_text]
-  delta ConLecheX86.Text.Version26.code
+  delta ConLecheX86.Text.Version29.code
   infix_tree
 
-variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
+variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version29.code ro]
 
 include ro
 

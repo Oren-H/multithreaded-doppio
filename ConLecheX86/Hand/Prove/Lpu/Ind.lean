@@ -46,17 +46,17 @@ theorem lpu_below (hreg : URegions) :
         (lpuQ_mono ih.2.2 fun _ _ h => ⟨h.1, h.2.1, Nat.lt_of_lt_of_le h.2.2 (Nat.le_of_lt_succ hx)⟩)
     refine ⟨?_, ?_, ?_⟩
     · intro x R ra t hcall hargs hacc hstk
-      have hmem := sysv_call_heap (by omega) hcall
+      have hmem := sysv_call_heap (by lia) hcall
       obtain ⟨hal, hdf, _⟩ := hcall
       exact (ucuts x R ra t).runs_label (hr x R ra t hargs.2) .entry rfl
         ⟨rfl, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs.1, hacc, hal, hstk.ret (by decide)⟩ hmem
     · intro x R ra t hcall hargs hacc hstk
-      have hmem := sysv_call_heap (by omega) hcall
+      have hmem := sysv_call_heap (by lia) hcall
       obtain ⟨hal, hdf, _⟩ := hcall
       exact (ucuts x R ra t).runs_label (hr x R ra t hargs.2.2) .eset rfl
         ⟨rfl, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs.1, hacc, hal, hstk.ret (by decide), hargs.2.1⟩ hmem
     · intro x R ra t hcall hargs hacc hstk
-      have hmem := sysv_call_heap (by omega) hcall
+      have hmem := sysv_call_heap (by lia) hcall
       obtain ⟨hal, hdf, _⟩ := hcall
       exact (ucuts x R ra t).runs_label (hr x R ra t hargs.2.2.2) .em rfl
         ⟨rfl, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs.1, hacc, hal, hstk.ret (by decide), hargs.2.1, hargs.2.2.1⟩ hmem

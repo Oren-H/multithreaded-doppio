@@ -72,13 +72,13 @@ theorem slot_text (wbase : BitVec 64) (t : MachineData) :
       wbase + BitVec.ofNat 64 (slotJ t) := by
   have hl := slotOf_lt t.regs.rdi.toBitVec
   have e : slotJ t = 16 * slotOf t.regs.rdi.toBitVec + 11534336 := by
-    unfold slotJ kslot rappKind kSlots; omega
+    unfold slotJ kslot rappKind kSlots; lia
   have e2 : BitVec.ofNat 64 (16 * slotOf t.regs.rdi.toBitVec) + 11534336#64 = BitVec.ofNat 64 (slotJ t) := by
     rw [e]
     apply BitVec.eq_of_toNat_eq
     simp only [kSlots] at hl
     rw [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [slot_off, BitVec.add_assoc, e2]
 
 set_option maxHeartbeats 4000000 in
@@ -96,19 +96,19 @@ theorem r_memo {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code 
   have hnw : x.wbase.toNat + 16777216 ≤ 2 ^ 64 := hnw
   rw [← h14] at hw532 hr928
   simp only [Mem0, GCells, PCells, WalkCells, ConLecheX86.F2.Prove.F11.Rapp.GoM.GS.ofA]
-  rw [slot_split x.wbase x.ws hJ16 (by rw [hlen2]; simp only [aWords, kWords] at hJlt; omega)]
+  rw [slot_split x.wbase x.ws hJ16 (by rw [hlen2]; simp only [aWords, kWords] at hJlt; lia)]
   have hrcx : (x.wbase + BitVec.ofNat 64 (slotJ t)).toNat = x.wbase.toNat + slotJ t := by
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; simp only [aWords, kWords] at hJlt; omega
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; simp only [aWords, kWords] at hJlt; lia
   have ho0 : (x.wbase + BitVec.ofNat 64 (slotJ t) - x.wbase).toNat = slotJ t := by
-    have e : x.wbase + BitVec.ofNat 64 (slotJ t) - x.wbase = BitVec.ofNat 64 (slotJ t) := by bv_omega
-    rw [e, BitVec.toNat_ofNat]; simp only [aWords, kWords] at hJlt; omega
+    have e : x.wbase + BitVec.ofNat 64 (slotJ t) - x.wbase = BitVec.ofNat 64 (slotJ t) := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    rw [e, BitVec.toNat_ofNat]; simp only [aWords, kWords] at hJlt; lia
   have ht : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec := by rw [hsp]; simp
   rw [ht, ← h14, ← h15, ← hbx]
   xnormt
   xstep 7
   rw [hdi, slot_text]
   have hsplit : 16 * (slotJ t / 16) + 16 ≤ 8 * x.ws.length := by
-    rw [hlen2]; simp only [aWords, kWords] at hJlt; omega
+    rw [hlen2]; simp only [aWords, kWords] at hJlt; lia
   have hrs0 : RdOK s.regs.rsp.toBitVec 8 := by
     have := (stack_top hB.stk (n := 0) (Nat.zero_le _)).1
     rw [show BitVec.ofNat 64 0 = 0#64 from rfl, BitVec.sub_zero, ht] at this
@@ -122,7 +122,7 @@ theorem r_memo {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code 
       · exact ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hB⟩, rfl, hv, hcomp, hal,
           by show rc = x.wbase + BitVec.ofNat 64 (slotJ t); exact hrc.symm⟩
       · simp only [Mem0, GCells, PCells, WalkCells, ConLecheX86.F2.Prove.F11.Rapp.GoM.GS.ofA]
-        rw [slot_split x.wbase x.ws hJ16 (by rw [hlen2]; simp only [aWords, kWords] at hJlt; omega), hrc, ht,
+        rw [slot_split x.wbase x.ws hJ16 (by rw [hlen2]; simp only [aWords, kWords] at hJlt; lia), hrc, ht,
           ← h14, ← h15, ← hbx]
         xsep hm
     ·
@@ -130,7 +130,7 @@ theorem r_memo {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code 
       · exact ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hB⟩, rfl, hv, hcomp, hal,
           by show rc = x.wbase + BitVec.ofNat 64 (slotJ t); exact hrc.symm⟩
       · simp only [Mem0, GCells, PCells, WalkCells, ConLecheX86.F2.Prove.F11.Rapp.GoM.GS.ofA]
-        rw [slot_split x.wbase x.ws hJ16 (by rw [hlen2]; simp only [aWords, kWords] at hJlt; omega), hrc, ht,
+        rw [slot_split x.wbase x.ws hJ16 (by rw [hlen2]; simp only [aWords, kWords] at hJlt; lia), hrc, ht,
           ← h14, ← h15, ← hbx]
         xsep hm
     ·
@@ -142,16 +142,16 @@ theorem r_memo {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code 
       have hrun := hlive (hOf t) hB.h32 (by simp)
       have hw32 := (wRes x.ws (kslot rappKind (slotOf t.regs.rdi.toBitVec))).isLt
       refine go_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [ht]) hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept
-        (by omega) ?_
+        (by lia) ?_
       refine SepProp.Satisfies.mono (SepProp.sepConj_mono_right (SepProp.sepConj_mono_right
         (SepProp.sepConj_mono_left (post_of x.st x.img x.vi x.ws
           ⟨by
             show rapp x.names x.us 0 x.n (hOf t) x.st =
               some ((BitVec.setWidth 64 (wRes x.ws (slotJ t / 16))).toNat, x.st)
-            rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by omega), hJdiv]; exact hrun,
+            rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by lia), hJdiv]; exact hrun,
             hiok, hvok, hvacc, Grow2.refl _, hlen, hmemo, hst, fun k _ _ => LiveFrom.refl k x.gen x.ws⟩)))) ?_
       simp only [PCells, WalkCells]
-      rw [slot_split x.wbase x.ws hJ16 (by rw [hlen2]; simp only [aWords, kWords] at hJlt; omega), hrc, ht,
+      rw [slot_split x.wbase x.ws hJ16 (by rw [hlen2]; simp only [aWords, kWords] at hJlt; lia), hrc, ht,
         ← h14, ← h15, ← hbx]
       xsep hm
 
@@ -175,11 +175,11 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code 
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
   obtain ⟨hiok, hvok, hrbp, hr12, hus, hr13, hnl, hlen, hnw, hmemo, hst, hlim48, hres⟩ := hB.entry
   have hgd := hB.guard
-  have hdd48 : 48 ≤ dd := by have := hres hgd; omega
-  have hdd32 : 32 ≤ dd := by omega
+  have hdd48 : 48 ≤ dd := by have := hres hgd; lia
+  have hdd32 : 32 ≤ dd := by lia
   have hd64 := hB.dd64
   have ht : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec := by rw [hsp]; simp
-  obtain ⟨hrs, hws⟩ := stack_top hB.stk (n := 16) (by omega)
+  obtain ⟨hrs, hws⟩ := stack_top hB.stk (n := 16) (by lia)
   rw [ht] at hrs hws
   have hOK := ConLecheX86.F2.Prove.F11.Rapp.GoM.GS.OK.ofA hB.entry hB.acc
   simp only [Mem0, GCells, PCells, WalkCells, ConLecheX86.F2.Prove.F11.Rapp.GoM.GS.ofA]

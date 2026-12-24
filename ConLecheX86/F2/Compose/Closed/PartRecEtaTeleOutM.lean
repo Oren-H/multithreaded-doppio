@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Views
@@ -83,13 +83,13 @@ def Inst1KOfNativePlainM : Prop :=
 theorem inst1K_of_textsM [ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK] [ConLecheX86.F2.Prove.Store.MkApp.FarOK] (hL18M : Inst1KOfNativePlainM) (M : LMap) {Lb : Nat} (hM : M.Is Lb) {L2 : Lim2}
     (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
     {kim kap kla kpi kbv kle kpr kwr : Nat}
-    (p_im : XInfixAt ConLecheX86.Text.Version26.fn.inst_rev_m kim)
-    (p_ap : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_app kap)
-    (p_la : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lam kla)
-    (p_pi : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_pi kpi)
+    (p_im : XInfixAt ConLecheX86.Text.Version29.fn.inst_rev_m kim)
+    (p_ap : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_app kap)
+    (p_la : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lam kla)
+    (p_pi : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_pi kpi)
     (p_bv : XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar kbv)
-    (p_le : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_let kle)
-    (p_pr : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_proj kpr)
+    (p_le : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_let kle)
+    (p_pr : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_proj kpr)
     (p_wr : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap kwr) (nd : Nat) (h32 : 32 ≤ nd) :
     (ConLecheX86.F2.Prove.F7.inst1K (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) nd).Meets 0
       (Kraken.Labels.label! "inst1_m") :=
@@ -99,31 +99,31 @@ theorem inst1K_of_textsM [ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK] [ConLe
       ConLecheX86.F2.Compose.Supply.StepWalk.inst1M_wk p_im p_ap p_la p_pi p_bv p_le p_pr p_wr vi0 st0 g dd)
 
 theorem recEtaTeleOut_c3M
-    [HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
+    [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
     (hL18M : Inst1KOfNativePlainM) (M : LMap) {Lb : Nat} (hM : M.Is Lb) (V : Views)
     (hfree : ConLecheX86.F2.Prove.F7.CtxFree (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)))
     (hco : (ConLecheX86.F2.Prove.F7.ctxOpenC (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)) 65536).Meets 0 (Kraken.Labels.label! "ctx_open"))
     (hcc : (ConLecheX86.F2.Prove.F7.ctxCloseC (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)) 65536).Meets 0 (Kraken.Labels.label! "ctx_close")) :
     RecEtaTeleOutM M V := by
-  obtain ⟨_, p_ap⟩ := HostOf.placed (ro := ConLecheX86.Text.Version26.rodata)
+  obtain ⟨_, p_ap⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
     ConLecheX86.F2.Compose.Closed.PartIotaRec.iotaRecPlaced_c3.ap
-  obtain ⟨_, p_la⟩ := HostOf.placed (ro := ConLecheX86.Text.Version26.rodata)
+  obtain ⟨_, p_la⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
     ConLecheX86.F2.Compose.Closed.PartIotaRec.iotaRecPlaced_c3.la
-  obtain ⟨_, p_pi⟩ := HostOf.placed (ro := ConLecheX86.Text.Version26.rodata)
+  obtain ⟨_, p_pi⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
     ConLecheX86.F2.Compose.Closed.PartIotaRec.iotaRecPlaced_c3.pi
-  obtain ⟨_, p_bv⟩ := HostOf.placed (ro := ConLecheX86.Text.Version26.rodata)
+  obtain ⟨_, p_bv⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
     ConLecheX86.F2.Compose.Closed.PartIotaRec.iotaRecPlaced_c3.bv
-  obtain ⟨_, p_le⟩ := HostOf.placed (ro := ConLecheX86.Text.Version26.rodata)
+  obtain ⟨_, p_le⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
     ConLecheX86.F2.Compose.Closed.PartIotaRec.iotaRecPlaced_c3.le
-  obtain ⟨_, p_pr⟩ := HostOf.placed (ro := ConLecheX86.Text.Version26.rodata)
+  obtain ⟨_, p_pr⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
     ConLecheX86.F2.Compose.Closed.PartIotaRec.iotaRecPlaced_c3.pr
-  obtain ⟨_, p_wr⟩ := HostOf.placed (ro := ConLecheX86.Text.Version26.rodata)
+  obtain ⟨_, p_wr⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
     ConLecheX86.F2.Compose.Closed.PartIotaRec.iotaRecPlaced_c3.wr
-  obtain ⟨_, p_im⟩ := HostOf.placed (ro := ConLecheX86.Text.Version26.rodata)
+  obtain ⟨_, p_im⟩ := HostOf.placed (ro := ConLecheX86.Text.Version29.rodata)
     ConLecheX86.F2.Compose.Closed.PartIotaRec.iotaRecPlaced_c3.im
-  exact ⟨65536, by omega,
+  exact ⟨65536, by lia,
     hfree, hco,
-    inst1K_of_textsM hL18M M hM V.WL p_im p_ap p_la p_pi p_bv p_le p_pr p_wr 65536 (by omega),
+    inst1K_of_textsM hL18M M hM V.WL p_im p_ap p_la p_pi p_bv p_le p_pr p_wr 65536 (by lia),
     ConLecheX86.F2.Compose.Bridge.MakerAppM.mkAppK_of_mkAppCM M V.WL
       (ConLecheX86.F2.Prove.Store.MkApp.st_mk_app_meets_f2 p_ap) 65536,
     hcc,

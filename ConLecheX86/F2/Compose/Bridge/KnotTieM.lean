@@ -132,6 +132,10 @@ structure KnotFnsM [XHost] {L2 : Lim2} (M : LMap) (L : WholeLaws L2) : Prop wher
       (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) n →
     (inferNioC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
       (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) n).Meets 0 (Kraken.Labels.label! "infer_nio")
+  asks_infer : ∀ (n : Nat), (inferC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
+      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) n).Meets 0 (Kraken.Labels.label! "infer") →
+    (asksInferC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
+      (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) n).Meets 0 (Kraken.Labels.label! "asks_infer")
   /-- `infer_body` at a lambda with a wanted type `P`, at rank `n` from the family up to `n`: called by `value_check`, no entry of
   the knot. -/
   infer_lam : ∀ (n : Nat), KnotBelow (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
@@ -145,7 +149,7 @@ theorem knot_c3M [XHost] {L2 : Lim2} (M : LMap) (L : WholeLaws L2) (F : KnotFnsM
     ∀ n, KnotMeets (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
       (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) n :=
   F2.Prove.F7.knot_all (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
-    (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) F.whnf_core F.whnf F.infer F.defeq F.defeq_e F.infer_nio
+    (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) F.whnf_core F.whnf F.infer F.defeq F.defeq_e F.infer_nio F.asks_infer
 
 theorem knotBelowM [XHost] {L2 : Lim2} (M : LMap) (L : WholeLaws L2) (F : KnotFnsM M L) (n : Nat) :
     KnotBelow (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L) (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) n :=

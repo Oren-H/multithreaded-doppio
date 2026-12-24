@@ -44,20 +44,20 @@ theorem r_new {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : In
       have ht := hok.top
       have hli := hok.limit
       simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at hroom
-      omega
+      lia
     have hTW : WrOK (s.regs.r15.toBitVec + BitVec.ofNat 64 x.img.top * 4#64) (4 * (x.img.us.length - x.img.top)) := by
       first
-        | exact hwP.2.unit (by rw [BitVec.toNat_ofNat]; omega) hok.floor (by omega) hws
-        | (rw [hsaved.2.2.2.2.2]; exact hwP.2.unit (by rw [BitVec.toNat_ofNat]; omega) hok.floor (by omega) hws)
+        | exact hwP.2.unit (by rw [BitVec.toNat_ofNat]; lia) hok.floor (by lia) hws
+        | (rw [hsaved.2.2.2.2.2]; exact hwP.2.unit (by rw [BitVec.toNat_ofNat]; lia) hok.floor (by lia) hws)
     xrun hk
     xend
     have htopN : (BitVec.ofNat 64 x.img.top).toNat = x.img.top := by
-      rw [BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_ofNat]; lia
     rw [lea_sub32, rng3_eq] at hm
     rw [hdx, pack_loU, pack_hiU hf32, hdi, hA', htopN, hdrL3_fold 7 (by decide),
       ofNat_add_ofNat, hsp,
       hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, show x.img.tpi.n = 2 ^ x.img.tpi.lg from rfl] at hm
-    have hroom' : x.st.top + 3 ≤ x.st.cap := by rw [← hok.top, ← hok.limit]; omega
+    have hroom' : x.st.top + 3 ≤ x.st.cap := by rw [← hok.top, ← hok.limit]; lia
     obtain ⟨st', hmk, hok'⟩ := StoreImgOK2.new_bin .pi (by decide) hok hfd had htop hroom' (ConLecheX86.Hand.F2.HdrBin5.hdrPi5_ok hok.arena hfd had)
       (ConLecheX86.Hand.F2.HdrBin5.hdrPi5_fvr _ _ _)
     refine bin_retR st' _ (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept

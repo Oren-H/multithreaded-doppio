@@ -99,7 +99,7 @@ theorem r_sort {k : Nat} (hk : XInfixAt sortCode k)
   have h15 := hsaved.2.2.2.2.2
   obtain ⟨vu, hvu⟩ := live_of_decodeL hu
   obtain ⟨hul, hu32⟩ := live_facts hok hvu
-  have hdi' : s.regs.rdi.toBitVec.toNat < x.img.us.length := by omega
+  have hdi' : s.regs.rdi.toBitVec.toNat < x.img.us.length := by lia
   rw [show MkSort.mkSortC.pre x t.noMem = (StoreCells2 t.noMem.regs.r15.toBitVec t.noMem.regs.r14.toBitVec x.img ∗
     GenCells t.noMem.regs.r14.toBitVec x.g) from rfl]
   delta StoreCells2 HotCellsApp2 HotCells; try dsimp only
@@ -132,7 +132,7 @@ theorem sort_meets_code {k : Nat} (hk : XInfixAt sortCode k)
     (hgf : GenFix0.genFix0C.Meets 0 (Kraken.Labels.label! "st_gen_fix0")) :
     MkSort.mkSortC.Meets 0 (Kraken.Labels.label! "st_mk_sort") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts "st_mk_sort" MkSort.mkSortC x R ra t).runs_label (fun | .entry => r_sort hk hgf x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
@@ -145,7 +145,7 @@ theorem toNat_c4100' (us : List (BitVec 32)) (h : Nat) :
       4100 + 512 * fld (hdrAt us h) 9 1 + 1024 * 0 := by
   have H := toNat_c4100 (hdrAt us h)
   rw [show BitVec.setWidth 32 (hdrAt us h) = us.getD h 0#32 from sw32 _] at H
-  omega
+  lia
 
 /-- The constant's header word, clear branch: `4100 | F_LP | F_NRES`. -/
 theorem toNat_c5124' (us : List (BitVec 32)) (h : Nat) :
@@ -153,7 +153,7 @@ theorem toNat_c5124' (us : List (BitVec 32)) (h : Nat) :
       4100 + 512 * fld (hdrAt us h) 9 1 + 1024 * 1 := by
   have H := toNat_c5124 (hdrAt us h)
   rw [show BitVec.setWidth 32 (hdrAt us h) = us.getD h 0#32 from sw32 _] at H
-  omega
+  lia
 
 omit [XHost] in
 /-- The declaration unit is not zero: `n` is installed, the node resolves. -/
@@ -194,11 +194,11 @@ theorem hdrOK_of11 {w : BitVec 64} {v : Node} {hd : Hdr} {res : Bool} {b8 b9 b10
     (hf8 : (b8 = 1) = (hd.fv = true)) (hf9 : (b9 = 1) = (hd.lp = true)) (hf10 : (b10 = 1) = (res = false))
     (hl : hd.lbr = 0) : HdrOK w v hd res := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> unfold fld <;> rw [e]
-  · omega
-  · rw [← hf8]; apply propext; omega
-  · rw [← hf9]; apply propext; omega
-  · rw [← hf10]; apply propext; omega
-  · rw [hl]; omega
+  · lia
+  · rw [← hf8]; apply propext; lia
+  · rw [← hf9]; apply propext; lia
+  · rw [← hf10]; apply propext; lia
+  · rw [hl]; lia
 
 theorem toNat_c4354_fvr (us : List (BitVec 32)) (h : Nat) {b : Nat} (hb : b < 2) {C : BitVec 32}
     (hC : C.toNat = 2048 * b) :
@@ -207,16 +207,16 @@ theorem toNat_c4354_fvr (us : List (BitVec 32)) (h : Nat) {b : Nat} (hb : b < 2)
   have HA := toNat_c4354 (hdrAt us h)
   rw [show BitVec.setWidth 32 (hdrAt us h) = us.getD h 0#32 from sw32 _] at HA
   have hlt := (us.getD h 0#32 &&& 1536#32 ||| 4354#32).isLt
-  rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by omega)] at HA
+  rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by lia)] at HA
   have hlt2 := (us.getD h 0#32 &&& 1536#32 ||| 4354#32 ||| C).isLt
-  rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by omega), BitVec.toNat_or, hC, HA]
+  rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by lia), BitVec.toNat_or, hC, HA]
   have h9 : fld (hdrAt us h) 9 1 < 2 := Nat.mod_lt _ (by decide)
   have h10 : fld (hdrAt us h) 10 1 < 2 := Nat.mod_lt _ (by decide)
   generalize fld (hdrAt us h) 9 1 = p at h9 ⊢
   generalize fld (hdrAt us h) 10 1 = q at h10 ⊢
-  rcases (show p = 0 ∨ p = 1 by omega) with rfl | rfl <;>
-    rcases (show q = 0 ∨ q = 1 by omega) with rfl | rfl <;>
-    rcases (show b = 0 ∨ b = 1 by omega) with rfl | rfl <;> decide
+  rcases (show p = 0 ∨ p = 1 by lia) with rfl | rfl <;>
+    rcases (show q = 0 ∨ q = 1 by lia) with rfl | rfl <;>
+    rcases (show b = 0 ∨ b = 1 by lia) with rfl | rfl <;> decide
 
 theorem hdr_fvar5 {us : List (BitVec 32)} {h : Nat} {st : Store} {idx ty : Nat} (hh : h = ty)
     (hlp : (fld (hdrAt us ty) 9 1 = 1) = ((st.hdrD ty).lp = true))
@@ -231,7 +231,7 @@ theorem hdr_fvar5 {us : List (BitVec 32)} {h : Nat} {st : Store} {idx ty : Nat} 
     (by show 2 < 256; decide) (by decide) h9 h10 hb ?_ hlp hres rfl
   · rw [toNat_c4354_fvr us h hb hC]
     show _ = 2 + 4096 + 256 * 1 + 512 * fld (hdrAt us h) 9 1 + 1024 * fld (hdrAt us h) 10 1 + 2048 * b
-    omega
+    lia
   · show (1 = 1) = (true = true); simp
 
 theorem fvar_fvr {us : List (BitVec 32)} {h idx : Nat} {b : Nat} (hb : b < 2) (hbi : (b = 1) = (8 ≤ idx))
@@ -243,7 +243,7 @@ theorem fvar_fvr {us : List (BitVec 32)} {h idx : Nat} {b : Nat} (hb : b < 2) (h
   have hf : fld (BitVec.setWidth 64 (us.getD h 0#32 &&& 1536#32 ||| 4354#32 ||| C)) 11 1 = b := by
     unfold fld
     rw [e]
-    omega
+    lia
   rw [hf]
   exact decide_eq_decide.mpr (Iff.of_eq hbi)
 
@@ -255,7 +255,7 @@ theorem fvar_cls {us : List (BitVec 32)} {h : Nat} {b : Nat} (hb : b < 2) {C : B
   have h10 : fld (hdrAt us h) 10 1 < 2 := Nat.mod_lt _ (by decide)
   unfold fld at e h9 h10 ⊢
   rw [e]
-  omega
+  lia
 
 omit [XHost] in
 /-- The bit `cmpq $8, %rdi; cmovael %r9d, %r11d` leaves in `r11d` (`r9d` = 2048, `r11d` = 0 before): 2048 exactly when
@@ -267,10 +267,10 @@ theorem cmov_fvr {r : BitVec 64} {idx : Nat} (hr : r.toNat = idx) :
     try rfl
   rw [e]
   by_cases h : 8 ≤ idx
-  · rw [if_pos h, if_pos (decide_eq_false (by omega))]
+  · rw [if_pos h, if_pos (decide_eq_false (by lia))]
     try rfl
     try decide
-  · rw [if_neg h, if_neg (by simp only [decide_eq_false_iff_not, Classical.not_not]; omega)]
+  · rw [if_neg h, if_neg (by simp only [decide_eq_false_iff_not, Classical.not_not]; lia)]
     try rfl
     try decide
 

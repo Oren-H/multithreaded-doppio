@@ -23,7 +23,7 @@ variable [XHost]
 
 omit [XHost] in
 theorem rc_idx4 (r : BitVec 64) (h : r.toNat < 2 ^ 62) : (r * 4#64).toNat / 4 = r.toNat := by
-  simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem rc_sw64 (v : BitVec 32) : (BitVec.setWidth 64 v).toNat = v.toNat := by
@@ -51,12 +51,12 @@ theorem rc_ne_lit {r : BitVec 64} {c : Nat} (h : r.toNat < 2 ^ 32) (hc : c < 2 ^
 omit [XHost] in
 theorem rc_succ32 (r : BitVec 64) (h : r.toNat < 2 ^ 31) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (r + 1#64))).toNat = r.toNat + 1 := by
-  rw [rc_sw64, BitVec.toNat_setWidth, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  rw [rc_sw64, BitVec.toNat_setWidth, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem rc_succ32b (r : BitVec 64) (h : r.toNat < 2 ^ 31) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 r + 1#32)).toNat = r.toNat + 1 := by
-  rw [rc_sw64, BitVec.toNat_add, rc_sw32 r (by omega), BitVec.toNat_ofNat]; omega
+  rw [rc_sw64, BitVec.toNat_add, rc_sw32 r (by lia), BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem rc_sw_eq {r : BitVec 64} {v : BitVec 32} (h : r.toNat = v.toNat) : BitVec.setWidth 32 r = v := by
@@ -100,14 +100,14 @@ theorem rc_nocol {H : HoistSpec} (x : Args H) (cs : List (BitVec 32)) (hpk : Pic
       | none => left; rfl
       | some i =>
         exfalso
-        have e1 := hpk k (by omega)
+        have e1 := hpk k (by lia)
         have e2 := hpk j hj
         rw [hk'] at e1
         rw [← he, hk'] at e2
         simp only [Option.getD_some, enc] at e1 e2
         have hne : cs.getD k 0#32 ≠ 0#32 := by
-          intro h0; rw [h0] at e1; simp at e1 <;> omega
-        exact hnc k j (by omega) hkj hj hne (BitVec.eq_of_toNat_eq (by rw [e1, e2]))
+          intro h0; rw [h0] at e1; simp at e1 <;> lia
+        exact hnc k j (by lia) hkj hj hne (BitVec.eq_of_toNat_eq (by rw [e1, e2]))
   simp [collides, hnd]
 
 omit [XHost] in

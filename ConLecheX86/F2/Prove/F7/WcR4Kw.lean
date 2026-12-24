@@ -64,7 +64,7 @@ theorem ns_kwc_of (hGo : NsGo W K L) {k0 : Nat} (hk : XInfixAt code k0) {N : Nee
   have hloop := ns_loop (L := L) (fe := y.fe) (e := y.e) (k := K y.fe f y.e) (d := y.a.d) (c := y.a.f) (m := mf)
     (P := P) happ hh hhv hstuck
   have hpk16 : (pk t P).toNat % 16 = 0 := hsp16
-  have hslack : y.lo.toNat + 120 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; omega
+  have hslack : y.lo.toNat + 120 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; lia
   obtain ⟨hsr, hsw⟩ : StackAt 120 t.regs.rsp.toBitVec := harea.guard hslack
   have hfr : fb t = t.regs.rsp.toBitVec - BitVec.ofNat 64 120 := rfl
   rw [← hfr, ← hbp] at hsr hsw
@@ -85,17 +85,17 @@ theorem ns_kwc_of (hGo : NsGo W K L) {k0 : Nat} (hk : XInfixAt code k0) {N : Nee
   case h15 => exact hB.symm
   case hregs => exact ⟨⟨hdi, hcur.live⟩, hcur.nv⟩
   case hrep => exact hrep
-  case hn => show φ ≤ fuelTop; omega
-  case htop => show φ ≤ fuelTop; omega
+  case hn => show φ ≤ fuelTop; lia
+  case htop => show φ ≤ fuelTop; lia
   case hlo => exact hlo
   case hneed =>
-    show y.lo.toNat + N.ng + 8 ≤ s0.regs.rsp.toBitVec.toNat; rw [hsp]; have := H.hng; omega
+    show y.lo.toNat + N.ng + 8 ≤ s0.regs.rsp.toBitVec.toNat; rw [hsp]; have := H.hng; lia
   case hacc => exact hacc
   case hxacc => trivial
   case harea =>
     show StackArea y.lo (s0.regs.rsp.toBitVec - 8#64)
     rw [hsp]
-    refine stack_sub harea ?_ ?_ <;> rw [toNat_sub_of_le (by omega)] <;> omega
+    refine stack_sub harea ?_ ?_ <;> rw [toNat_sub_of_le (by lia)] <;> lia
   case hal => show s0.regs.rsp.toBitVec.toNat % 16 = 0; rw [hsp]; exact hpk16
   case hdf => exact hdf
   case hend =>
@@ -153,7 +153,7 @@ theorem ns_kwc_of (hGo : NsGo W K L) {k0 : Nat} (hk : XInfixAt code k0) {N : Nee
         simp only [hsp] at hm
         xsep hm
       · show φ1 * 2 ^ 66 + 2 ^ 64 < n0
-        omega
+        lia
 
 set_option maxHeartbeats 4000000 in
 /-- **The hit head `whnf_core__ns_kw_hit`** of the inline arms: `rax` holds the memo's answer `r` of the plain
@@ -198,7 +198,7 @@ theorem ns_kwh {k0 : Nat} (hk : XInfixAt code k0) (f : Nat) (y : KArgs (KView.wi
     simp only [hS, hB]
     xsep hm
   · show φ * 2 ^ 66 + 2 ^ 64 < n0
-    omega
+    lia
 
 /-- The region's memory at the inline arms, as `kr_wcore_get`'s cells of the knot view's ghost and a frame
 (`WcT2`'s equation, with the frame's words and the stack area as the rest). -/
@@ -293,7 +293,7 @@ theorem r_ns_of (hGo : NsGo W K L) {k : Nat} (hk : XInfixAt code k) {N : Needs} 
   have hk1 : 1 ≤ k := R4.numArgs_pos happ hkk
   have hloop := ns_loop (L := L) (fe := y.fe) (e := y.e) (k := K y.fe f y.e) (d := y.a.d) (c := y.a.f) (m := mf)
     (P := P) happ hh hhv hstuck
-  have hslack : y.lo.toNat + 120 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; omega
+  have hslack : y.lo.toNat + 120 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; lia
   obtain ⟨hsr, hsw⟩ : StackAt 120 t.regs.rsp.toBitVec := harea.guard hslack
   have hfr : fb t = t.regs.rsp.toBitVec - BitVec.ofNat 64 120 := rfl
   rw [← hfr, ← hbp] at hsr hsw
@@ -324,7 +324,7 @@ theorem r_ns_of (hGo : NsGo W K L) {k : Nat} (hk : XInfixAt code k) {N : Needs} 
         rw [← hbp]
         simp only [hS, hB, he, Bool.toNat_true]
         xent
-      · simp only [fuelOf, rank]; omega
+      · simp only [fuelOf, rank]; lia
       · exact R4.com_next W K hC hsp rfl rfl rfl rfl hdf hkept hsp16 hlimsp hsppk (Nat.le_refl _)
           (hloop.trans (ns_miss hp)) hrep (KGeom.refl _) (Store.Ext.refl _) (fun _ _ _ => rfl)
       · exact hbx
@@ -338,7 +338,7 @@ theorem r_ns_of (hGo : NsGo W K L) {k : Nat} (hk : XInfixAt code k) {N : Needs} 
         rw [← hbp]
         simp only [hS, hB, he, Bool.toNat_true]
         xent
-      · simp only [fuelOf, rank]; omega
+      · simp only [fuelOf, rank]; lia
       · exact R4.com_next W K hC hsp rfl rfl rfl rfl hdf hkept hsp16 hlimsp hsppk (Nat.le_refl _) rfl hrep
           (KGeom.refl _) (Store.Ext.refl _) (fun _ _ _ => rfl)
       · exact hbx
@@ -346,19 +346,19 @@ theorem r_ns_of (hGo : NsGo W K L) {k : Nat} (hk : XInfixAt code k) {N : Needs} 
   ·
     obtain ⟨a, Fr0, heq0, hah, hae, haus, hl2, hl5, hl32, hsok, han, hRB, hRT, hhit, hmiss⟩ :=
       H.t2 y.S y.B y.lim φ y.fe x σ cur emp hrep hcur.live hcur.nv hacc
-    have hroom : y.lo.toNat + 64 ≤ (pk t P).toNat := by unfold cStackSlack at hlo; omega
+    have hroom : y.lo.toNat + 64 ≤ (pk t P).toNat := by unfold cStackSlack at hlo; lia
     have heq := ConLecheX86.F2.Prove.Kept.with_room (F := Fr L.r ra t y.a.d y.a.f l P) (R := R) 64 heq0 hroom
     rw [show pk t P - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 64#64 by rw [hsp]] at heq
     generalize (Fr0 ∗ Fr L.r ra t y.a.d y.a.f l P ∗ memRegion y.lo ((pk t P).toNat - 64 - y.lo.toNat) ∗ R) = Fr1 at heq
     have hstk : StackAt 56 (s.regs.rsp.toBitVec - 8#64) := by
-      have h8 : (s.regs.rsp.toBitVec - 8#64).toNat = (pk t P).toNat - 8 := by rw [hsp]; bv_omega
-      exact (area_at harea (r' := s.regs.rsp.toBitVec - 8#64) (by rw [h8]; omega) (by rw [h8]; omega)).guard (slack := 56) (by rw [h8]; omega)
+      have h8 : (s.regs.rsp.toBitVec - 8#64).toNat = (pk t P).toNat - 8 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+      exact (area_at harea (r' := s.regs.rsp.toBitVec - 8#64) (by rw [h8]; lia) (by rw [h8]; lia)).guard (slack := 56) (by rw [h8]; lia)
     have hback : ∀ m, SepProp.Satisfies (Fr L.r ra t y.a.d y.a.f l P ∗ (KCells (KView.withEnv W) y.S y.B x ∗
         KnotWords y.S y.lim φ y.e ∗ memRegion y.lo ((pk t P).toNat - y.lo.toNat)) ∗ R) m ↔
         SepProp.Satisfies (ConLecheX86.F2.Prove.Kept.WcoreGet.Cells s.regs.r14.toBitVec s.regs.r15.toBitVec a ∗ (memRegion (s.regs.rsp.toBitVec - 64#64) 64 ∗ Fr1)) m := by
       intro m
       rw [he, kw_mem W heq, hS, hB]
-    have hj0 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rbx.toBitVec)).toNat < x.img.us.length := by rw [hdi0, ← haus]; omega
+    have hj0 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rbx.toBitVec)).toNat < x.img.us.length := by rw [hdi0, ← haus]; lia
     rcases Bool.eq_false_or_eq_true (ConLecheX86.F2.Prove.Kept.smallU x.img.us cur) with hs0 | hs0
     ·
       have htag : (2#32).ult (BitVec.setWidth 32 (BitVec.setWidth 8 (x.img.us.getD (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rbx.toBitVec)).toNat 0#32)) - 5#32) = false := by
@@ -380,7 +380,7 @@ theorem r_ns_of (hGo : NsGo W K L) {k : Nat} (hk : XInfixAt code k) {N : Needs} 
           rw [← hbp]
           simp only [hS, hB, he, Bool.toNat_false]
           xent
-        · simp only [fuelOf, rank]; omega
+        · simp only [fuelOf, rank]; lia
         · exact R4.com_next W K hC hsp rfl rfl rfl rfl hdf hkept hsp16 hlimsp hsppk (Nat.le_refl _)
             (hloop.trans (ns_miss hp)) hrep (KGeom.refl _) (Store.Ext.refl _) (fun _ _ _ => rfl)
         · exact hbx
@@ -398,7 +398,7 @@ theorem r_ns_of (hGo : NsGo W K L) {k : Nat} (hk : XInfixAt code k) {N : Needs} 
         · intro va vc vd z fl dm _ hp0
           refine ns_kwm_of W K L hGo hk H f hbelow y R ra t σ x φ mf P cur h k _ ?_ hd _ l ?_ ?_ ?_ hφm hf he a0 b0 happ hkk hk1
             h16 h32 hh hv hhv hstuck a (memRegion (s.regs.rsp.toBitVec - 64#64) 64 ∗ Fr1) heq han (hmiss hp0)
-          · simp only [fuelOf, rank]; omega
+          · simp only [fuelOf, rank]; lia
           · exact R4.com_next W K hC hsp rfl rfl rfl rfl hdf hkept hsp16 hlimsp hsppk (Nat.le_refl _) rfl hrep
               (KGeom.refl _) (Store.Ext.refl _) (fun _ _ _ => rfl)
           · exact hbx
@@ -406,7 +406,7 @@ theorem r_ns_of (hGo : NsGo W K L) {k : Nat} (hk : XInfixAt code k) {N : Needs} 
         · intro va vc vd z fl dm hva hp0
           refine R4.exitS_conseq (fun m1 hm1 => (hback m1).mpr hm1) (ns_kwh W K L hk f y R ra t σ x φ mf P cur h _ ?_ _ l ?_
             hf a0 b0 happ hh hv hhv hstuck _ ?_ ?_ (hhit hp0).2)
-          · simp only [fuelOf, rank]; omega
+          · simp only [fuelOf, rank]; lia
           · exact R4.com_next W K hC hsp rfl rfl rfl rfl hdf hkept hsp16 hlimsp hsppk (Nat.le_refl _) rfl hrep
               (KGeom.refl _) (Store.Ext.refl _) (fun _ _ _ => rfl)
           · exact hva
@@ -415,7 +415,7 @@ theorem r_ns_of (hGo : NsGo W K L) {k : Nat} (hk : XInfixAt code k) {N : Needs} 
         simp only [htag, Bool.false_eq_true] at *
     ·
       have hj5 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rbx.toBitVec)).toNat + 5 < x.img.us.length := by
-        rw [hdi0]; have := hl5 (by rw [haus]; exact hs0); rw [haus] at this; omega
+        rw [hdi0]; have := hl5 (by rw [haus]; exact hs0); rw [haus] at this; lia
       have hp : ConLecheX86.F2.Prove.Kept.WcoreGet.plain a = (x.img.us.getD (cur + 5) 0#32).toNat := by
         rw [ConLecheX86.F2.Prove.Kept.WcoreGet.plain_big (x := a) (by rw [haus, hah]; exact hs0), haus, hah]
       simp only [Fr, LocCells, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2]
@@ -435,7 +435,7 @@ theorem r_ns_of (hGo : NsGo W K L) {k : Nat} (hk : XInfixAt code k) {N : Needs} 
           rw [← hbp]
           simp only [hS, hB, he, Bool.toNat_false]
           xent
-        · simp only [fuelOf, rank]; omega
+        · simp only [fuelOf, rank]; lia
         · exact R4.com_next W K hC hsp rfl rfl rfl rfl hdf hkept hsp16 hlimsp hsppk (Nat.le_refl _)
             (hloop.trans (ns_miss hp)) hrep (KGeom.refl _) (Store.Ext.refl _) (fun _ _ _ => rfl)
         · exact hbx
@@ -459,13 +459,13 @@ theorem r_ns_of (hGo : NsGo W K L) {k : Nat} (hk : XInfixAt code k) {N : Needs} 
           rw [← hbp]
           simp only [hS, hB, he, Bool.toNat_false]
           xent
-        · simp only [fuelOf, rank]; omega
+        · simp only [fuelOf, rank]; lia
         · exact R4.com_next W K hC hsp rfl rfl rfl rfl hdf hkept hsp16 hlimsp hsppk (Nat.le_refl _) rfl hrep
             (KGeom.refl _) (Store.Ext.refl _) (fun _ _ _ => rfl)
         · show (BitVec.setWidth 64 (x.img.us.getD ((BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rbx.toBitVec)).toNat + 5) 0#32)).toNat = _
           rw [hdi0, BitVec.toNat_setWidth, hp]
           have := (x.img.us.getD (cur + 5) 0#32).isLt
-          omega
+          lia
         · rw [he]; exact (hhit hne).1
       · show ExitS _ (Kraken.Labels.label! "whnf_core__ns_kw_miss") _ _
         have hf : y.a.f = false := R4.cheap_false (by assumption)
@@ -479,7 +479,7 @@ theorem r_ns_of (hGo : NsGo W K L) {k : Nat} (hk : XInfixAt code k) {N : Needs} 
           rw [← hbp]
           simp only [hS, hB, he, Bool.toNat_false]
           xent
-        · simp only [fuelOf, rank]; omega
+        · simp only [fuelOf, rank]; lia
         · exact R4.com_next W K hC hsp rfl rfl rfl rfl hdf hkept hsp16 hlimsp hsppk (Nat.le_refl _) rfl hrep
             (KGeom.refl _) (Store.Ext.refl _) (fun _ _ _ => rfl)
         · exact hbx

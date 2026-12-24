@@ -47,7 +47,7 @@ def T3 : List Nat := fOffs ++ hOffs ++ iOffs
 def bootA : List (Nat × Nat) := [(S_BIH, 4 * C_BIH)]
 
 theorem fitB : Fits 4096 bootA 2097144 := by
-  simp only [Fits, bootA, S_BIH, C_BIH]; omega
+  simp only [Fits, bootA, S_BIH, C_BIH]; lia
 
 /-! ## The one shape, and the one step of a taker -/
 

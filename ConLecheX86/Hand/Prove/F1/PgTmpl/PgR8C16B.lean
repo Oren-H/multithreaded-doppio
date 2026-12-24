@@ -141,8 +141,8 @@ theorem stk_call_r8 {dc : Nat} {r tr : BitVec 64} (hsp : tr = r + 72#64) (hstk :
     (_hdc : dc + 88 < 2 ^ 64) : StackAt dc (r - 8) := by
   subst hsp
   have e : r - 8 - BitVec.ofNat 64 dc = r + 72#64 - BitVec.ofNat 64 (dc + 80) := by
-    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; bv_omega
-  refine ⟨hstk.1.within ?_, hstk.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> omega
+    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  refine ⟨hstk.1.within ?_, hstk.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> lia
 
 omit [XHost] in
 theorem lineInv_drop_r8 {L : List (BitVec 8)} {i : Nat} (h : LineAt L) (hno : 0x0A#8 ∉ L.take i) :
@@ -151,16 +151,16 @@ theorem lineInv_drop_r8 {L : List (BitVec 8)} {i : Nat} (h : LineAt L) (hno : 0x
   have hi : i ≤ eL := by
     rcases Nat.lt_or_ge eL i with hlt | hge
     · exfalso; apply hno
-      have hel : eL < L.length := by omega
+      have hel : eL < L.length := by lia
       rw [List.mem_iff_getElem]
-      refine ⟨eL, by simp; omega, ?_⟩
+      refine ⟨eL, by simp; lia, ?_⟩
       rw [List.getElem_take]
       rw [List.getElem?_eq_getElem hel] at heL; exact Option.some.inj heL
     · exact hge
   refine ⟨⟨eL - i, ?_, ?_⟩, ?_⟩
-  · rw [List.getElem?_drop, show i + (eL - i) = eL by omega, heL]
-  · rw [List.length_drop]; omega
-  · rw [List.length_drop]; omega
+  · rw [List.getElem?_drop, show i + (eL - i) = eL by lia, heL]
+  · rw [List.length_drop]; lia
+  · rw [List.length_drop]; lia
 
 omit [XHost] in
 theorem addr_add_r8 (b : BitVec 64) (x c : Nat) :
@@ -170,9 +170,9 @@ theorem addr_add_r8 (b : BitVec 64) (x c : Nat) :
 omit [XHost] in
 theorem line_len_r8 {L : List (BitVec 8)} {n : Nat} (hn : n < L.length) (hno : 0x0A#8 ∉ L.take n)
     (hlf : L[n] = 0x0A#8) : (line L).length = n := by
-  rw [line_split_pj (by omega) hno, ConLecheX86.Prove.F1.line_of_lf hn hlf, List.append_nil,
+  rw [line_split_pj (by lia) hno, ConLecheX86.Prove.F1.line_of_lf hn hlf, List.append_nil,
     ConLecheX86.Prove.F1.bytesU_length, List.length_take]
-  omega
+  lia
 
 omit [XHost] in
 theorem text_r8 {L : List (BitVec 8)} {kvs : List (String × Json)} {c n : Nat}
@@ -186,41 +186,41 @@ theorem text_r8 {L : List (BitVec 8)} {kvs : List (String × Json)} {c n : Nat}
 omit [XHost] in
 theorem clsOf_lt_r8 (w : Nat) : clsOf w < 4 := by
   unfold clsOf; repeat' split
-  all_goals omega
+  all_goals lia
 
 omit [XHost] in
 theorem byte_drop_r8 {L : List (BitVec 8)} {e kk : Nat} (h : e + kk < L.length) :
     wordOfBytes Width.W8 (List.take 1 (List.drop kk (List.drop e L))) = L[e + kk] := by
-  rw [byte_at_r8 (by simp only [List.length_drop]; omega)]
+  rw [byte_at_r8 (by simp only [List.length_drop]; lia)]
   simp only [List.getElem_drop]
 
 omit [XHost] in
 theorem rd_drop_r8 [XHost] {p : BitVec 64} {L : List (BitVec 8)} {i : Nat} (h : RdOK p L.length) (hi : i ≤ L.length) :
     RdOK (p + BitVec.ofNat 64 i) (L.drop i).length := by
-  rw [List.length_drop]; exact h.sub i (L.length - i) (by omega)
+  rw [List.length_drop]; exact h.sub i (L.length - i) (by lia)
 
 omit [XHost] in
 theorem toNat_of_eq_r8 {w : BitVec 64} {n : Nat} (h : w = BitVec.ofNat 64 n) (hn : n < 2 ^ 64) : w.toNat = n := by
-  rw [h, BitVec.toNat_ofNat]; omega
+  rw [h, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem ne_of_beq_r8 {w : BitVec 64} {n : Nat} (h : (w == BitVec.ofNat 64 n) = false) (hn : n < 2 ^ 64) :
     w.toNat ≠ n := by
   intro h0
-  have e : w = BitVec.ofNat 64 n := BitVec.eq_of_toNat_eq (by rw [BitVec.toNat_ofNat]; omega)
+  have e : w = BitVec.ofNat 64 n := BitVec.eq_of_toNat_eq (by rw [BitVec.toNat_ofNat]; lia)
   rw [e] at h; simp at h
 
 omit [XHost] in
 theorem lt_of_ult_r8 {w : BitVec 64} {n : Nat} (h : w.ult (BitVec.ofNat 64 n) = true) (hn : n < 2 ^ 64) :
     w.toNat < n := by
   have : w.toNat < (BitVec.ofNat 64 n).toNat := by simpa [BitVec.ult] using h
-  rw [BitVec.toNat_ofNat] at this; omega
+  rw [BitVec.toNat_ofNat] at this; lia
 
 omit [XHost] in
 theorem ge_of_ult_r8 {w : BitVec 64} {n : Nat} (h : w.ult (BitVec.ofNat 64 n) = false) (hn : n < 2 ^ 64) :
     n ≤ w.toNat := by
   have : ¬ w.toNat < (BitVec.ofNat 64 n).toNat := by simpa [BitVec.ult] using h
-  rw [BitVec.toNat_ofNat] at this; omega
+  rw [BitVec.toNat_ofNat] at this; lia
 
 omit [XHost] in
 /-- Word 0 at least 17, not 22 (an inductive), not 23 (the header), not 24 (a byte array literal): a declaration other
@@ -256,7 +256,7 @@ theorem dup_r8 {D P X : SepProp} (hD : ROPlain D) (h1 : P ⊢ D ∗ X) (h2 : D �
   rw [sepConj_assoc]; exact sepConj_mono_right h2
 
 theorem wr_prefix_r8 {a : BitVec 64} {N n : Nat} (h : WrOK a N) (hn : n ≤ N) : RdOK a n :=
-  RdOK.of_wr (fun j hj => h j (by omega))
+  RdOK.of_wr (fun j hj => h j (by lia))
 
 omit [XHost] in
 theorem bool_of_w_r8 {lw : List (BitVec 64)} {j : Nat} {u : Bool} (h : PgLine.wn lw j = u.toNat) :
@@ -293,7 +293,7 @@ theorem str_src_r8 {base : BitVec 64} {L : List (BitVec 8)} {wi : LImg} {ptr : B
       ((base ↦ᵣ L) ⊢ X ∗ (base ↦ᵣ L)) := by
   rcases h with ⟨o, hp, hle, hb⟩ | ⟨hp, hb⟩
   · have hl : ((L.drop o).take s.utf8ByteSize).length = s.utf8ByteSize := by
-      rw [List.length_take, List.length_drop]; omega
+      rw [List.length_take, List.length_drop]; lia
     refine ⟨(L.drop o).take s.utf8ByteSize, SepProp.emp,
       (base + BitVec.ofNat 64 o) ↦ᵣ (L.drop o).take s.utf8ByteSize, hl, hb, ?_, Lends.keep _, ?_, ?_⟩
     · rw [hp, hl]; exact hrL.sub o _ hle
@@ -306,16 +306,16 @@ theorem str_src_r8 {base : BitVec 64} {L : List (BitVec 8)} {wi : LImg} {ptr : B
       rw [ConLecheX86.Prove.F1.bytesU_length, utf8_len_r8] at this
       exact this
     have hn : s.utf8ByteSize ≤ wi.sbuf.length := by
-      have := hl; rw [List.length_take] at this; omega
+      have := hl; rw [List.length_take] at this; lia
     refine ⟨wi.sbuf.take s.utf8ByteSize, wi.sbase ↦ᵣ wi.sbuf.take s.utf8ByteSize, SepProp.emp, hl, hb, ?_, ?_, ?_,
       emp_dup_r8 _⟩
-    · rw [hp, hl]; exact wr_prefix_r8 hSW (by omega)
+    · rw [hp, hl]; exact wr_prefix_r8 hSW (by lia)
     · have e : (wi.sbase ↦ₛ wi.sbuf) = (wi.sbase ↦ₛ wi.sbuf.take s.utf8ByteSize) ∗
           ((wi.sbase + BitVec.ofNat 64 s.utf8ByteSize) ↦ₛ wi.sbuf.drop s.utf8ByteSize) := by
         conv => lhs; rw [← List.take_append_drop s.utf8ByteSize wi.sbuf]
         rw [pointsToBytes_append, List.length_take, Nat.min_eq_left hn]
       rw [e]
-      have := Lends.sepConj (Lends.pointsToBytes wi.sbase (wi.sbuf.take s.utf8ByteSize) (by rw [hl]; omega))
+      have := Lends.sepConj (Lends.pointsToBytes wi.sbase (wi.sbuf.take s.utf8ByteSize) (by rw [hl]; lia))
         (Lends.keep ((wi.sbase + BitVec.ofNat 64 s.utf8ByteSize) ↦ₛ wi.sbuf.drop s.utf8ByteSize))
       rw [sepConj_emp] at this
       exact this
@@ -370,8 +370,8 @@ theorem words_window_r8 (a : BitVec 64) (W : List (BitVec 64)) (o n : Nat) (h : 
     rw [← List.drop_drop, List.take_append_drop, List.take_append_drop]
   conv => lhs; rw [e1]
   rw [ConLecheX86.WordArrays.pointsToWords64_append, ConLecheX86.WordArrays.pointsToWords64_append]
-  have l12 : (W.take o).length = o := by rw [List.length_take]; omega
-  have l2 : ((W.drop o).take n).length = n := by rw [List.length_take, List.length_drop]; omega
+  have l12 : (W.take o).length = o := by rw [List.length_take]; lia
+  have l2 : ((W.drop o).take n).length = n := by rw [List.length_take, List.length_drop]; lia
   rw [l12, l2, sepConj_left_comm]
 
 /-- A contract at one ghost value. -/
@@ -486,22 +486,22 @@ theorem grant_frame_r8 (r : BitVec 64) (dc : Nat) (hd : dc + 80 < 2 ^ 64) :
       memRegion (r + 64#64) 8 ∗ (memRegion (r + 56#64) 8 ∗ (memRegion (r + 48#64) 8 ∗ (memRegion (r + 40#64) 8 ∗
         (memRegion (r + 32#64) 8 ∗ (memRegion (r + 24#64) 8 ∗ (memRegion (r + 16#64) 8 ∗ (memRegion r 16 ∗
         (memRegion (r - 8#64) 8 ∗ memRegion (r - 8#64 - BitVec.ofNat 64 dc) dc)))))))) := by
-  rw [region_top_split (n := 8) (by omega) hd, show dc + 80 - 8 = dc + 72 by omega,
-    show r + 72#64 - BitVec.ofNat 64 8 = r + 64#64 by bv_omega,
-    region_top_split (r := r + 64#64) (n := 8) (by omega) (by omega), show dc + 72 - 8 = dc + 64 by omega,
-    show r + 64#64 - BitVec.ofNat 64 8 = r + 56#64 by bv_omega,
-    region_top_split (r := r + 56#64) (n := 8) (by omega) (by omega), show dc + 64 - 8 = dc + 56 by omega,
-    show r + 56#64 - BitVec.ofNat 64 8 = r + 48#64 by bv_omega,
-    region_top_split (r := r + 48#64) (n := 8) (by omega) (by omega), show dc + 56 - 8 = dc + 48 by omega,
-    show r + 48#64 - BitVec.ofNat 64 8 = r + 40#64 by bv_omega,
-    region_top_split (r := r + 40#64) (n := 8) (by omega) (by omega), show dc + 48 - 8 = dc + 40 by omega,
-    show r + 40#64 - BitVec.ofNat 64 8 = r + 32#64 by bv_omega,
-    region_top_split (r := r + 32#64) (n := 8) (by omega) (by omega), show dc + 40 - 8 = dc + 32 by omega,
-    show r + 32#64 - BitVec.ofNat 64 8 = r + 24#64 by bv_omega,
-    region_top_split (r := r + 24#64) (n := 8) (by omega) (by omega), show dc + 32 - 8 = dc + 24 by omega,
-    show r + 24#64 - BitVec.ofNat 64 8 = r + 16#64 by bv_omega,
-    region_top_split (r := r + 16#64) (n := 16) (by omega) (by omega), show dc + 24 - 16 = dc + 8 by omega,
-    show r + 16#64 - BitVec.ofNat 64 16 = r by bv_omega,
-    region_top_split (r := r) (n := 8) (by omega) (by omega), show dc + 8 - 8 = dc by omega]
+  rw [region_top_split (n := 8) (by lia) hd, show dc + 80 - 8 = dc + 72 by lia,
+    show r + 72#64 - BitVec.ofNat 64 8 = r + 64#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    region_top_split (r := r + 64#64) (n := 8) (by lia) (by lia), show dc + 72 - 8 = dc + 64 by lia,
+    show r + 64#64 - BitVec.ofNat 64 8 = r + 56#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    region_top_split (r := r + 56#64) (n := 8) (by lia) (by lia), show dc + 64 - 8 = dc + 56 by lia,
+    show r + 56#64 - BitVec.ofNat 64 8 = r + 48#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    region_top_split (r := r + 48#64) (n := 8) (by lia) (by lia), show dc + 56 - 8 = dc + 48 by lia,
+    show r + 48#64 - BitVec.ofNat 64 8 = r + 40#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    region_top_split (r := r + 40#64) (n := 8) (by lia) (by lia), show dc + 48 - 8 = dc + 40 by lia,
+    show r + 40#64 - BitVec.ofNat 64 8 = r + 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    region_top_split (r := r + 32#64) (n := 8) (by lia) (by lia), show dc + 40 - 8 = dc + 32 by lia,
+    show r + 32#64 - BitVec.ofNat 64 8 = r + 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    region_top_split (r := r + 24#64) (n := 8) (by lia) (by lia), show dc + 32 - 8 = dc + 24 by lia,
+    show r + 24#64 - BitVec.ofNat 64 8 = r + 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    region_top_split (r := r + 16#64) (n := 16) (by lia) (by lia), show dc + 24 - 16 = dc + 8 by lia,
+    show r + 16#64 - BitVec.ofNat 64 16 = r by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    region_top_split (r := r) (n := 8) (by lia) (by lia), show dc + 8 - 8 = dc by lia]
 
 end ConLecheX86.F2.Prove.F1.PgLineC16BTmpl

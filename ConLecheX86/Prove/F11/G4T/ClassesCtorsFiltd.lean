@@ -162,7 +162,7 @@ theorem slots_split (b : BitVec 64) :
 /-- A subtraction that does not wrap. -/
 theorem sub_toNat {x y : BitVec 64} (h : y.toNat ≤ x.toNat) : (x - y).toNat = x.toNat - y.toNat := by
   have := x.isLt; have := y.isLt
-  simp only [BitVec.toNat_sub]; omega
+  simp only [BitVec.toNat_sub]; lia
 
 /-- A weaker precondition (the heap layer's assertion is monotone in `wpS`). -/
 theorem wpS_pre {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}

@@ -35,12 +35,12 @@ theorem call_area {α : Type} {aw : Width} {tgt : RelRegOrMem} {rest : Program} 
     (hend : ∀ (ra a' : Int64) (s' : MachineData), c.ends x (callEntry s ra).noMem a' s'.noMem → (s'.dmem ⊨ SepProp.anyHeap ∗ F) → E a' s') :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (SepProp.Satisfies P) := by
   have hrl := s.regs.rsp.toBitVec.isLt
-  have hsub : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  have hsub : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hsp := memRegion_split_below (lo := lo) (r := s.regs.rsp.toBitVec) (n := 8 + d) hlo
   have hst : StackAt d (s.regs.rsp.toBitVec - 8#64) := by
-    have h := harea.below (n := 8) (by omega)
-    exact h.guard (slack := d) (by show _ ≤ (s.regs.rsp.toBitVec - BitVec.ofNat 64 8).toNat; rw [show s.regs.rsp.toBitVec - BitVec.ofNat 64 8 = s.regs.rsp.toBitVec - 8#64 from rfl, hsub]; omega)
-  refine wpS_callR' htgt hc (x := x) (F := memRegion lo (s.regs.rsp.toBitVec.toNat - (8 + d) - lo.toNat) ∗ F) (D := 8 + d) (Nat.le_refl _) (by omega) ?_ hal hdf hargs ?_ ?_ hacc hst
+    have h := harea.below (n := 8) (by lia)
+    exact h.guard (slack := d) (by show _ ≤ (s.regs.rsp.toBitVec - BitVec.ofNat 64 8).toNat; rw [show s.regs.rsp.toBitVec - BitVec.ofNat 64 8 = s.regs.rsp.toBitVec - 8#64 from rfl, hsub]; lia)
+  refine wpS_callR' htgt hc (x := x) (F := memRegion lo (s.regs.rsp.toBitVec.toNat - (8 + d) - lo.toNat) ∗ F) (D := 8 + d) (Nat.le_refl _) (by lia) ?_ hal hdf hargs ?_ ?_ hacc hst
   · refine SepProp.entails_trans hmem ?_
     rw [hsp]
     show _ ⊢ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (8 + d)) (8 + d) ∗ _
@@ -81,10 +81,10 @@ theorem of_ok (h : PairOK p) (a b : Nat) : SetAt p a b (setAddr p a b) := by
   have hlen := h.len
   have hw := h.wrap
   have hset := ConLecheX86.Prove.Kept.PmGet.set_lt p a b hlg
-  have hj : 4 * p.set a b + 3 < p.ws.length := by rw [hlen]; unfold PairImg.n; omega
+  have hj : 4 * p.set a b + 3 < p.ws.length := by rw [hlen]; unfold PairImg.n; lia
   refine ⟨?_, hj, hw⟩
   unfold setAddr; rw [BitVec.mul_comm 18446744072069020081#64]
-  exact ConLecheX86.Prove.Kept.PmGet.adr_eq p a b hlg (by omega)
+  exact ConLecheX86.Prove.Kept.PmGet.adr_eq p a b hlg (by lia)
 
 omit [XHost] in
 /-- **The address in the frame is the one of the same set in a later image** of the same geometry. -/
@@ -93,59 +93,59 @@ theorem later {p' : PairImg} (h : SetAt p a b sa) (hok : PairOK p) (hok' : PairO
     have h1 := hok.len
     have h2 := hok'.len
     unfold PairImg.n at h1 h2
-    have e : 2 ^ p'.lg = 2 ^ p.lg := by omega
+    have e : 2 ^ p'.lg = 2 ^ p.lg := by lia
     exact (Nat.pow_right_inj (by decide)).mp e
   have hs : p'.set a b = p.set a b := by unfold PairImg.set; rw [hlg]
   exact ⟨by rw [h.adr, hb, hs], by rw [hs, hl]; exact h.room, by rw [hb, hl]; exact h.wrap⟩
 
 omit [XHost] in
-theorem w32 (h : SetAt p a b sa) : p.base.toNat + 32 * p.set a b + 32 < 2 ^ 64 := by have := h.room; have := h.wrap; omega
+theorem w32 (h : SetAt p a b sa) : p.base.toNat + 32 * p.set a b + 32 < 2 ^ 64 := by have := h.room; have := h.wrap; lia
 
 omit [XHost] in
-theorem i0 (h : SetAt p a b sa) : (sa - p.base).toNat / 8 = 4 * p.set a b := by rw [ConLecheX86.Prove.Kept.PmGet.idx0 h.adr h.w32]; omega
+theorem i0 (h : SetAt p a b sa) : (sa - p.base).toNat / 8 = 4 * p.set a b := by rw [ConLecheX86.Prove.Kept.PmGet.idx0 h.adr h.w32]; lia
 
 omit [XHost] in
-theorem i8 (h : SetAt p a b sa) : (sa + 8#64 - p.base).toNat / 8 = 4 * p.set a b + 1 := by rw [ConLecheX86.Prove.Kept.PmGet.idxc 8 (by decide) h.adr h.w32]; omega
+theorem i8 (h : SetAt p a b sa) : (sa + 8#64 - p.base).toNat / 8 = 4 * p.set a b + 1 := by rw [ConLecheX86.Prove.Kept.PmGet.idxc 8 (by decide) h.adr h.w32]; lia
 
 omit [XHost] in
-theorem i8m (h : SetAt p a b sa) : (sa + 8#64 - p.base).toNat % 8 = 0 := by rw [ConLecheX86.Prove.Kept.PmGet.idxc 8 (by decide) h.adr h.w32]; omega
+theorem i8m (h : SetAt p a b sa) : (sa + 8#64 - p.base).toNat % 8 = 0 := by rw [ConLecheX86.Prove.Kept.PmGet.idxc 8 (by decide) h.adr h.w32]; lia
 
 omit [XHost] in
-theorem i9 (h : SetAt p a b sa) : (sa + 9#64 - p.base).toNat / 8 = 4 * p.set a b + 1 := by rw [ConLecheX86.Prove.Kept.PmGet.idxc 9 (by decide) h.adr h.w32]; omega
+theorem i9 (h : SetAt p a b sa) : (sa + 9#64 - p.base).toNat / 8 = 4 * p.set a b + 1 := by rw [ConLecheX86.Prove.Kept.PmGet.idxc 9 (by decide) h.adr h.w32]; lia
 
 omit [XHost] in
-theorem i9m (h : SetAt p a b sa) : (sa + 9#64 - p.base).toNat % 8 = 1 := by rw [ConLecheX86.Prove.Kept.PmGet.idxc 9 (by decide) h.adr h.w32]; omega
+theorem i9m (h : SetAt p a b sa) : (sa + 9#64 - p.base).toNat % 8 = 1 := by rw [ConLecheX86.Prove.Kept.PmGet.idxc 9 (by decide) h.adr h.w32]; lia
 
 omit [XHost] in
-theorem i12 (h : SetAt p a b sa) : (sa + 12#64 - p.base).toNat / 8 = 4 * p.set a b + 1 := by rw [ConLecheX86.Prove.Kept.PmGet.idxc 12 (by decide) h.adr h.w32]; omega
+theorem i12 (h : SetAt p a b sa) : (sa + 12#64 - p.base).toNat / 8 = 4 * p.set a b + 1 := by rw [ConLecheX86.Prove.Kept.PmGet.idxc 12 (by decide) h.adr h.w32]; lia
 
 omit [XHost] in
-theorem i12m (h : SetAt p a b sa) : (sa + 12#64 - p.base).toNat % 8 = 4 := by rw [ConLecheX86.Prove.Kept.PmGet.idxc 12 (by decide) h.adr h.w32]; omega
+theorem i12m (h : SetAt p a b sa) : (sa + 12#64 - p.base).toNat % 8 = 4 := by rw [ConLecheX86.Prove.Kept.PmGet.idxc 12 (by decide) h.adr h.w32]; lia
 
 omit [XHost] in
-theorem i16 (h : SetAt p a b sa) : (sa + 16#64 - p.base).toNat / 8 = 4 * p.set a b + 2 := by rw [ConLecheX86.Prove.Kept.PmGet.idxc 16 (by decide) h.adr h.w32]; omega
+theorem i16 (h : SetAt p a b sa) : (sa + 16#64 - p.base).toNat / 8 = 4 * p.set a b + 2 := by rw [ConLecheX86.Prove.Kept.PmGet.idxc 16 (by decide) h.adr h.w32]; lia
 
 omit [XHost] in
-theorem i24 (h : SetAt p a b sa) : (sa + 24#64 - p.base).toNat / 8 = 4 * p.set a b + 3 := by rw [ConLecheX86.Prove.Kept.PmGet.idxc 24 (by decide) h.adr h.w32]; omega
+theorem i24 (h : SetAt p a b sa) : (sa + 24#64 - p.base).toNat / 8 = 4 * p.set a b + 3 := by rw [ConLecheX86.Prove.Kept.PmGet.idxc 24 (by decide) h.adr h.w32]; lia
 
 omit [XHost] in
-theorem i25 (h : SetAt p a b sa) : (sa + 25#64 - p.base).toNat / 8 = 4 * p.set a b + 3 := by rw [ConLecheX86.Prove.Kept.PmGet.idxc 25 (by decide) h.adr h.w32]; omega
+theorem i25 (h : SetAt p a b sa) : (sa + 25#64 - p.base).toNat / 8 = 4 * p.set a b + 3 := by rw [ConLecheX86.Prove.Kept.PmGet.idxc 25 (by decide) h.adr h.w32]; lia
 
 omit [XHost] in
-theorem i25m (h : SetAt p a b sa) : (sa + 25#64 - p.base).toNat % 8 = 1 := by rw [ConLecheX86.Prove.Kept.PmGet.idxc 25 (by decide) h.adr h.w32]; omega
+theorem i25m (h : SetAt p a b sa) : (sa + 25#64 - p.base).toNat % 8 = 1 := by rw [ConLecheX86.Prove.Kept.PmGet.idxc 25 (by decide) h.adr h.w32]; lia
 
 omit [XHost] in
-theorem i28 (h : SetAt p a b sa) : (sa + 28#64 - p.base).toNat / 8 = 4 * p.set a b + 3 := by rw [ConLecheX86.Prove.Kept.PmGet.idxc 28 (by decide) h.adr h.w32]; omega
+theorem i28 (h : SetAt p a b sa) : (sa + 28#64 - p.base).toNat / 8 = 4 * p.set a b + 3 := by rw [ConLecheX86.Prove.Kept.PmGet.idxc 28 (by decide) h.adr h.w32]; lia
 
 omit [XHost] in
-theorem i28m (h : SetAt p a b sa) : (sa + 28#64 - p.base).toNat % 8 = 4 := by rw [ConLecheX86.Prove.Kept.PmGet.idxc 28 (by decide) h.adr h.w32]; omega
+theorem i28m (h : SetAt p a b sa) : (sa + 28#64 - p.base).toNat % 8 = 4 := by rw [ConLecheX86.Prove.Kept.PmGet.idxc 28 (by decide) h.adr h.w32]; lia
 
 omit [XHost] in
 /-- The address as `pm_over` takes it. -/
 theorem word (h : SetAt p a b sa) : sa = p.base + BitVec.ofNat 64 (8 * (4 * p.set a b)) := by
   have := h.w32
   apply BitVec.eq_of_toNat_eq
-  rw [h.adr, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  rw [h.adr, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
 
 end SetAt
 

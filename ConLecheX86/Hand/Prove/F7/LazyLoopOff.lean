@@ -74,15 +74,15 @@ theorem off_runs {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hc : Callees V K
   have hst : s.regs.rsp.toBitVec.toNat + 104 = t.regs.rsp.toBitVec.toNat := by
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 104) % 2 ^ 64 := by
       rw [hsp, BitVec.toNat_add]; rfl
-    omega
-  have hr1240 : X86WP.RdOK (s.regs.r14.toBitVec + 1240#64) 8 := X86WP.RdOK.of_wr (hSw.sub 1240 8 (by omega))
+    lia
+  have hr1240 : X86WP.RdOK (s.regs.r14.toBitVec + 1240#64) 8 := X86WP.RdOK.of_wr (hSw.sub 1240 8 (by lia))
   have harea' : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := harea.below (n := 112) (by omega)
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 112 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; bv_omega] at this
+    have := harea.below (n := 112) (by lia)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 112 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
   have hacc0 : KAcc V x.S x.B g.xi := hacc.of_geom hgeo
   have hsr : X86WP.RdOK s.regs.rsp.toBitVec 112 := by
-    have := (harea.guard (slack := 104) (by omega)).1
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 104 = s.regs.rsp.toBitVec by rw [hsp]; bv_omega] at this
+    have := (harea.guard (slack := 104) (by lia)).1
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 104 = s.regs.rsp.toBitVec by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
   have hbO := code_off hk
   refine X86WP.Loop.exit_goto_at hbO (X86WP.Loop.label_head hbO rfl) rfl ?_
   simp only [LoopMem, knotWords_unf, kCells_unf, storeCells_unf]
@@ -98,10 +98,10 @@ theorem off_runs {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hc : Callees V K
   case hregs =>
     exact (show _ ∧ _ ∧ _ ∧ _ ∧ _ from ⟨hbx, hbp, h12, hla, hlb⟩)
   case hrep => exact hrep
-  case hn => show g.φ ≤ n; omega
-  case htop => show g.φ ≤ fuelTop; omega
+  case hn => show g.φ ≤ n; lia
+  case htop => show g.φ ≤ fuelTop; lia
   case hlo => exact hlim
-  case hneed => show x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hacc0
   case hxacc => trivial
   case harea => exact harea'
@@ -129,20 +129,20 @@ theorem off_runs {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hc : Callees V K
     obtain ⟨vb1, hvb1⟩ := Option.isSome_iff_exists.mp hlb1
     have hspa1 := ConLecheX86.F2.Prove.F7.Arm.span_of_viewE hrep1.1 hva1
     have hspb1 := ConLecheX86.F2.Prove.F7.Arm.span_of_viewE hrep1.1 hvb1
-    have hbwa1 : s.regs.rbx.toBitVec.toNat < x1.img.us.length := by rw [hbx]; omega
-    have hbwb1 : s.regs.rbp.toBitVec.toNat < x1.img.us.length := by rw [hbp]; omega
+    have hbwa1 : s.regs.rbx.toBitVec.toNat < x1.img.us.length := by rw [hbx]; lia
+    have hbwb1 : s.regs.rbp.toBitVec.toNat < x1.img.us.length := by rw [hbp]; lia
     have hfvA1 := hasFV_bit hrep1.1.arena hva1
     have hfvB1 := hasFV_bit hrep1.1.arena hvb1
     have hres1' : s1.regs.rax.toBitVec.toNat = ConLecheX86.Prove.F7.Arm.obCode v1 := hres1
-    have hφ1m : φ1 + 1 ≤ g.m := by omega
+    have hφ1m : φ1 + 1 ≤ g.m := by lia
     xrun hk
     case ht.h.h.h.h =>
       rename_i hne2
       obtain ⟨b1, rfl, hb1⟩ := ob_some hres1' hne2
       xend
-      refine ld_ret80 V K UW (w0 := g.w0) (w8 := g.w8) (.verdict b1) σ1 x1 φ1 hsp (by omega) (by omega)
-        (by rw [hsp]; bv_omega) rfl ⟨rfl, rfl, rfl, h13, h14, h15⟩
-        hkept ?_ hb1 hrep1 hG1 hX1 (by omega) hX1_pk ?_
+      refine ld_ret80 V K UW (w0 := g.w0) (w8 := g.w8) (.verdict b1) σ1 x1 φ1 hsp (by lia) (by lia)
+        (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) rfl ⟨rfl, rfl, rfl, h13, h14, h15⟩
+        hkept ?_ hb1 hrep1 hG1 hX1 (by lia) hX1_pk ?_
       · rw [hfull]; exact ld_off hq1
       · simp only [kCells_unf, storeCells_unf, knotWords_unf]
         rw [← hS', ← hB']
@@ -158,13 +158,13 @@ theorem off_runs {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hc : Callees V K
             rw [foldB, tower_eq he, Bool.false_or, hfvA1, hfvB1, ← fv_test32, ← hbx, ← hbp]; exact hfv
           xcut (.step ⟨g.a, g.b, σ1, x1, φ1, g.m, g.w0, g.w8⟩)
           · refine ⟨loopRegs_next V (w0' := g.w0) (w8' := g.w8) hLR rfl hbx hbp rfl rfl rfl rfl rfl hkept hrep1 hgeo1 hext1
-              (by omega) hext1_pk hla1 hlb1 hφ1m, ?_, hslw.1.ext hext1, hslw.2.ext hext1⟩
+              (by lia) hext1_pk hla1 hlb1 hφ1m, ?_, hslw.1.ext hext1, hslw.2.ext hext1⟩
             rw [hfull]; exact ld_nofold hq1 hnf
           · show m ⊨ LoopMem V x R ra t _ _
             simp only [LoopMem, kCells_unf, storeCells_unf, knotWords_unf]
             rw [← hS', ← hB']
             xsep hm
-          · show 2 ^ 36 * (3 * φ1 + 1) < μ; omega
+          · show 2 ^ 36 * (3 * φ1 + 1) < μ; lia
         )
       |
         (
@@ -180,13 +180,13 @@ theorem off_runs {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hc : Callees V K
                rw [foldB, tower_eq he, Bool.false_or, hfvA1, hfvB1, ← fv_test32, ← hbx, ← hbp]; exact fv_eq_zero hfv)
           xcut (.folda ⟨g.a, g.b, σ1, x1, φ1, g.m, g.w0, g.w8⟩)
           · refine ⟨loopRegs_next V (w0' := g.w0) (w8' := g.w8) hLR rfl hbx hbp rfl rfl rfl rfl rfl hkept hrep1 hgeo1 hext1
-              (by omega) hext1_pk hla1 hlb1 hφ1m, ?_, hslw.1.ext hext1, hslw.2.ext hext1⟩
+              (by lia) hext1_pk hla1 hlb1 hφ1m, ?_, hslw.1.ext hext1, hslw.2.ext hext1⟩
             rw [hfull]; exact ld_fold hq1 hfo
           · show m ⊨ LoopMem V x R ra t _ _
             simp only [LoopMem, kCells_unf, storeCells_unf, knotWords_unf]
             rw [← hS', ← hB']
             xsep hm
-          · show 2 ^ 36 * (3 * φ1 + 2) + 3 < μ; omega
+          · show 2 ^ 36 * (3 * φ1 + 2) + 3 < μ; lia
         )
 
 end LoopRegions

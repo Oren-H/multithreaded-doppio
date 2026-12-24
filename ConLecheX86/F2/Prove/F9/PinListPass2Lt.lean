@@ -48,9 +48,9 @@ theorem lt_memW_bridge (x : LArgs) : ∀ i, BlkMember.memW x.d.bw x.o i = memb x
         memb x i + 4 + (if i < ntcv x then 0 else 2 * hi32 x.d.bw (memb x i + 2)) := rfl
     rw [e1, e2, ih, lt_nTC_bridge, hi32_eq]
     by_cases h : ntcv x ≤ i
-    · have h1 : ¬ i < ntcv x := by omega
+    · have h1 : ¬ i < ntcv x := by lia
       simp only [h, h1, ↓reduceIte]
-    · have h1 : i < ntcv x := by omega
+    · have h1 : i < ntcv x := by lia
       simp only [h, h1, ↓reduceIte]
 
 /-! ## The first record with a given name -/
@@ -65,7 +65,7 @@ theorem lt_facts_len {x : LArgs} {t s : MachineData} (h : Facts2 x t s) :
   have hC : cntC (hw x) = nC := eC
   have hR : cntR (hw x) = nR := eR
   have hntcv : ntcv x = cntT (hw x) + cntC (hw x) := rfl
-  have hbl : x.block.length = x.n := by have := h.cnt; omega
+  have hbl : x.block.length = x.n := by have := h.cnt; lia
   exact ⟨hbl, by rw [mapM_some_length h.dec, hbl], recsG_length h.recs⟩
 
 /-- **Member `i` as both callees want it**: the word index of its level-parameter list, the list itself as a
@@ -80,9 +80,9 @@ theorem lt_mem_view {x : LArgs} {t s : MachineData} (h : Facts2 x t s) {i : Nat}
   have hR : cntR (hw x) = nR := eR
   have hntcv : ntcv x = cntT (hw x) + cntC (hw x) := rfl
   obtain ⟨hbl, -, -⟩ := lt_facts_len h
-  have hib : i < x.block.length := by omega
+  have hib : i < x.block.length := by lia
   obtain ⟨hmi, -⟩ := hM i hib
-  have hntc : nT + nC = ntcv x := by omega
+  have hntc : nT + nC = ntcv x := by lia
   have hmi' : MemberAt x.d.bw x.d.top (memb x i) x.block[i] := by
     rw [hntc] at hmi; exact hmi
   obtain ⟨hib2, hci⟩ := mapM_get h.dec hib
@@ -109,7 +109,7 @@ theorem lt_pin_view {x : LArgs} {t s : MachineData} (h : Facts2 x t s) {i : Nat}
       (∃ l : List Name, x.st.decNs (pinLps x.hs (recBase (x.r0 + i))) = some l) ∧
       recBase (x.r0 + i) + 2 ≤ x.hs.length := by
   obtain ⟨-, -, hpl⟩ := lt_facts_len h
-  have hip : i < x.pins.length := by omega
+  have hip : i < x.pins.length := by lia
   have hrec : recG gH (recBase (x.r0 + i)) = some x.pins[i] :=
     recsG_get h.recs (List.getElem?_eq_getElem hip)
   have hpa := pinAt_get h.pins h.recs i hip
@@ -130,11 +130,11 @@ theorem lt_pin_view {x : LArgs} {t s : MachineData} (h : Facts2 x t s) {i : Nat}
         cases h3
     rw [h3', hlen]
     rcases hz : x.pins[i].toConstantVal.levelParams.length with _ | p
-    · omega
+    · lia
     · have hx : x.pins[i].toConstantVal.levelParams[p]? =
-          some (x.pins[i].toConstantVal.levelParams[p]'(by omega)) := List.getElem?_eq_getElem _
+          some (x.pins[i].toConstantVal.levelParams[p]'(by lia)) := List.getElem?_eq_getElem _
       have h4 := BasisHitAt.gN_lt (hl p _ hx)
-      omega
+      lia
   · rw [hcnt]; rfl
   · intro q hq
     rw [hcnt] at hq
@@ -145,7 +145,7 @@ theorem lt_pin_view {x : LArgs} {t s : MachineData} (h : Facts2 x t s) {i : Nat}
     obtain ⟨hn, -, -, -⟩ := recG_cv hrec
     have hlen : x.hs.length = cBIH := h.pins.1
     have := BasisHitAt.gN_lt hn
-    omega
+    lia
 
 theorem lt_ruleLink_eq_linkM {x : LArgs} {t s : MachineData} (h : Facts2 x t s) {i c j : Nat}
     (hi : i < x.n) (hc : c < x.n)
@@ -194,7 +194,7 @@ theorem lt_addr_name (x : LArgs) (q : Nat) :
   congr 1
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- The first slot of pin record `r0 + q`, from `rsi = P` and `rcx = 128 q`. -/
@@ -204,7 +204,7 @@ theorem lt_addr_rec (x : LArgs) (q : Nat) :
   rw [BasisHitAt.recBase_add, BitVec.add_assoc]
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem lt_addr_rec' (x : LArgs) (q : Nat) :
@@ -217,7 +217,7 @@ keeps `top` inside the list). -/
 theorem lt_o_lt {x : LArgs} {t s : MachineData} (h : Facts2 x t s) : x.o < x.d.bw.length := by
   obtain ⟨nT, nC, nR, -, -, -, -, -, -, hle, -⟩ := h.blockAt
   have := h.tle
-  omega
+  lia
 
 /-- **`Facts2` carries over a step that leaves `rsp`, `r14`, `r15` and `df` alone.** It reads the state only
 through those four and the four fields of `Kept`, but it is a structure indexed by the whole state, so a state
@@ -243,7 +243,7 @@ theorem lt_retX {x : LArgs} {R : SepProp} {ra : Int64} {t st : MachineData} {j l
       Frame x (t.regs.rsp.toBitVec - 120#64) t j lp0 tt ∗ (LCells x (t.regs.rsp.toBitVec - 120#64) ∗ R)) :
     pinListX.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [BitVec.sub_zero] at hm ⊢
   have hm' : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion t.regs.rsp.toBitVec 0 ∗
       ((Frame x (t.regs.rsp.toBitVec - 120#64) t j lp0 tt ∗ LCells x (t.regs.rsp.toBitVec - 120#64)) ∗ R) := by
@@ -262,12 +262,12 @@ theorem lt_no {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F9.PinList.code k) {x :
     (hrd : RdOK (st.regs.rsp.toBitVec + 88#64) 40) (hdf : st.df = false) (h14 : st.regs.r14 = t.regs.r14)
     (h15 : st.regs.r15 = t.regs.r15) (hkept : Kept t st) (hans : pinListOk x.blk x.pins = false) :
     X86WP.ExitS (fun a s' => X86WP.Runs a s' T) (Kraken.Labels.label! "pin_list_ok__no") st (SepProp.Satisfies P) := by
-  have e : t.regs.rsp.toBitVec = st.regs.rsp.toBitVec + 120#64 := by rw [hsp]; bv_omega
-  have r1 : RdOK (st.regs.rsp.toBitVec + 96#64) 8 := hrd.within (by bv_omega)
-  have r2 : RdOK (st.regs.rsp.toBitVec + 104#64) 8 := hrd.within (by bv_omega)
-  have r3 : RdOK (st.regs.rsp.toBitVec + 112#64) 8 := hrd.within (by bv_omega)
-  have r4 : RdOK (st.regs.rsp.toBitVec + 120#64) 8 := hrd.within (by bv_omega)
-  have r0 : RdOK (st.regs.rsp.toBitVec + 88#64) 8 := hrd.within (by bv_omega)
+  have e : t.regs.rsp.toBitVec = st.regs.rsp.toBitVec + 120#64 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have r1 : RdOK (st.regs.rsp.toBitVec + 96#64) 8 := hrd.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  have r2 : RdOK (st.regs.rsp.toBitVec + 104#64) 8 := hrd.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  have r3 : RdOK (st.regs.rsp.toBitVec + 112#64) 8 := hrd.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  have r4 : RdOK (st.regs.rsp.toBitVec + 120#64) 8 := hrd.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  have r0 : RdOK (st.regs.rsp.toBitVec + 88#64) 8 := hrd.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
   obtain ⟨L, hL⟩ : ∃ L, LCells x st.regs.rsp.toBitVec = L := ⟨_, rfl⟩
   simp only [M2, Frame] at hP
   rw [hL, e] at hP

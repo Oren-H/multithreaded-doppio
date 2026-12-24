@@ -56,6 +56,38 @@ theorem RState.memos_defeq (s : RState) (eager : Bool) :
 theorem RState.second_of_empty {s : RState} (h : s.pair2 = ∅) : s.second = ∅ := by
   unfold RState.second; rw [h]; exact ite_self _
 
+theorem RState.xPut_eqW (s : RState) (k : Handle) (f : XRec → XRec) : s.xPut k f = s.xPutW false k f := rfl
+
+theorem RState.xPutW_eq (s : RState) (q : Bool) (k : Handle) (f : XRec → XRec) :
+    s.xPutW q k f = { s with xrec := (s.xPutW q k f).xrec, xrec2 := (s.xPutW q k f).xrec2 } := by
+  unfold RState.xPutW RState.xPut2
+  split
+  · rfl
+  · split
+    · rfl
+    · split
+      · split
+        · split <;> rfl
+        · rfl
+      · rfl
+
+theorem RState.xPutW_store (s : RState) (q : Bool) (k : Handle) (f : XRec → XRec) :
+    (s.xPutW q k f).store = s.store := by
+  rw [RState.xPutW_eq]
+
+theorem RState.xPutW_t1 (s : RState) (q : Bool) (k : Handle) (f : XRec → XRec) : (s.xPutW q k f).t1 = s.t1 := by
+  rw [RState.xPutW_eq]
+
+theorem RState.xPutW_t2 (s : RState) (q : Bool) (k : Handle) (f : XRec → XRec) : (s.xPutW q k f).t2 = s.t2 := by
+  rw [RState.xPutW_eq]
+
+theorem RState.xPutW_pair (s : RState) (q : Bool) (k : Handle) (f : XRec → XRec) :
+    (s.xPutW q k f).pair = s.pair := by
+  rw [RState.xPutW_eq]
+
+theorem RState.xPutW_pairTab (s : RState) (q : Bool) (k : Handle) (f : XRec → XRec) : (s.xPutW q k f).pairTab = s.pairTab := by
+  rw [RState.xPutW_eq]; rfl
+
 /-- **The X-record put changes only `xrec`.** -/
 theorem RState.xPut_eq (s : RState) (k : Handle) (f : XRec → XRec) :
     s.xPut k f = { s with xrec := (s.xPut k f).xrec } := by
@@ -99,6 +131,7 @@ theorem RState.putURaw_eq (s : RState) (e : Bool) (sl : Slot) (k v : Handle) :
         t1 := (s.putURaw e sl k v).t1
         t2 := (s.putURaw e sl k v).t2
         xrec := (s.putURaw e sl k v).xrec
+        xrec2 := (s.putURaw e sl k v).xrec2
         pair := (s.putURaw e sl k v).pair } := by
   cases e <;> cases sl <;> simp only [RState.putURaw] <;> (try rw [RState.xPut_eq]) <;> rfl
 
@@ -145,65 +178,180 @@ theorem RState.store_putBRaw (s : RState) (e : Bool) (k : Handle × Handle) (r :
 
 /-! ## The view laws -/
 
-/-- A read of an X-record slot after an X-record put: the key's record is the put's (`f` of the old
-record, or of the empty one), or the read is an old one. -/
-theorem RState.xPut_bind {s : RState} {k k' : Handle} {f : XRec → XRec} {p : XRec → Option Handle}
-    {v' : Handle} (h : ((s.xPut k f).xrec[k']?).bind p = some v') :
-    (k = k' ∧ ∃ x, p (f x) = some v' ∧ (s.xrec[k']? = some x ∨ x = {})) ∨
-      (s.xrec[k']?).bind p = some v' := by
-  unfold RState.xPut at h
-  split at h
+theorem RState.xPutW_rec {s : RState} {q : Bool} {k k' : Handle} {f : XRec → XRec} :
+    ((s.xPutW q k f).xrec[k']? = s.xrec[k']? ∨ k = k' ∧ (s.xPutW q k f).xrec[k']? = some (f ((s.xrec[k']?).getD {}))) ∧
+      ∀ v', FormSets.look (s.xPutW q k f).xrec2 k' = some v' → FormSets.look s.xrec2 k' = some v' ∨ k = k' ∧ (f {}).whnfP = some v' := by
+  unfold RState.xPutW
+  split
   · rename_i x hx
-    simp only [Std.HashMap.getElem?_insert] at h
-    split at h
+    refine ⟨?_, fun _ h => .inl h⟩
+    show (s.xrec.insert k (f x))[k']? = _ ∨ _ ∧ (s.xrec.insert k (f x))[k']? = _
+    rw [Std.HashMap.getElem?_insert]
+    split
     · rename_i hk
       have hk' : k = k' := eq_of_beq hk
       subst hk'
-      exact Or.inl ⟨rfl, x, by simpa using h, Or.inl hx⟩
-    · exact Or.inr h
+      exact .inr ⟨rfl, by rw [hx]; rfl⟩
+    · exact .inl rfl
   · rename_i hx
-    split at h
-    · simp only [Std.HashMap.getElem?_insert] at h
-      split at h
+    split
+    · refine ⟨?_, fun _ h => .inl h⟩
+      show (s.xrec.insert k (f {}))[k']? = _ ∨ _ ∧ (s.xrec.insert k (f {}))[k']? = _
+      rw [Std.HashMap.getElem?_insert]
+      split
       · rename_i hk
         have hk' : k = k' := eq_of_beq hk
         subst hk'
-        exact Or.inl ⟨rfl, {}, by simpa using h, Or.inr rfl⟩
-      · exact Or.inr h
-    · exact Or.inr h
+        exact .inr ⟨rfl, by rw [hx]; rfl⟩
+      · exact .inl rfl
+    · split
+      · unfold RState.xPut2
+        split
+        · rename_i v hv
+          split
+          · exact ⟨.inl rfl, fun _ h => .inl h⟩
+          · refine ⟨.inl rfl, fun v' h => ?_⟩
+            rcases FormSets.look_put (show FormSets.look (FormSets.put s.xrec2 k v) k' = some v' from h) with ⟨rfl, rfl⟩ | h
+            · exact .inr ⟨rfl, hv⟩
+            · exact .inl h
+        · exact ⟨.inl rfl, fun _ h => .inl h⟩
+      · exact ⟨.inl rfl, fun _ h => .inl h⟩
 
-/-- The slot an X-record put writes: the put's value or an old entry. -/
-theorem RState.xPut_bind_same {s : RState} {k k' : Handle} {f : XRec → XRec}
-    {p : XRec → Option Handle} {v v' : Handle} (h : ((s.xPut k f).xrec[k']?).bind p = some v')
+theorem RState.xPutW_bind_same {s : RState} {q : Bool} {k k' : Handle} {f : XRec → XRec}
+    {p : XRec → Option Handle} {v v' : Handle} (h : ((s.xPutW q k f).xrec[k']?).bind p = some v')
     (hf : ∀ x, p (f x) = some v) :
     (k = k' ∧ v = v') ∨ (s.xrec[k']?).bind p = some v' := by
-  rcases RState.xPut_bind h with ⟨hk, x, hx, -⟩ | h
-  · rw [hf x] at hx
-    exact Or.inl ⟨hk, Option.some.inj hx⟩
-  · exact Or.inr h
+  rcases (RState.xPutW_rec (s := s) (q := q) (k := k) (k' := k') (f := f)).1 with h1 | ⟨hk, h1⟩
+  · rw [h1] at h; exact .inr h
+  · rw [h1] at h
+    exact .inl ⟨hk, Option.some.inj ((hf _).symm.trans h)⟩
 
 /-- A slot an X-record put does not write: an old entry. -/
-theorem RState.xPut_bind_other {s : RState} {k k' : Handle} {f : XRec → XRec}
-    {p : XRec → Option Handle} {v' : Handle} (h : ((s.xPut k f).xrec[k']?).bind p = some v')
+theorem RState.xPutW_bind_other {s : RState} {q : Bool} {k k' : Handle} {f : XRec → XRec}
+    {p : XRec → Option Handle} {v' : Handle} (h : ((s.xPutW q k f).xrec[k']?).bind p = some v')
     (hf : ∀ x, p (f x) = p x) (h0 : p {} = none) : (s.xrec[k']?).bind p = some v' := by
-  rcases RState.xPut_bind h with ⟨-, x, hx, hx' | rfl⟩ | h
-  · rw [hf x] at hx
-    rw [hx']
-    exact hx
-  · rw [hf, h0] at hx
-    cases hx
-  · exact h
+  rcases (RState.xPutW_rec (s := s) (q := q) (k := k) (k' := k') (f := f)).1 with h1 | ⟨-, h1⟩
+  · rw [h1] at h; exact h
+  · rw [h1] at h
+    have h2 : p ((s.xrec[k']?).getD {}) = some v' := (hf _).symm.trans h
+    cases hx : s.xrec[k']? with
+    | some x => rw [hx] at h2; exact h2
+    | none => rw [hx] at h2; exact absurd (h0.symm.trans h2) (by simp)
 
-theorem RState.getW_xPut (s : RState) (k : Handle) {f : XRec → XRec} (hf : ∀ x, (f x).want = x.want) : (s.xPut k f).getW = s.getW := by
-  funext k'
-  unfold RState.getW RState.xPut
+theorem RState.xGet_second {s : RState} {q : Bool} {k k' : Handle} {f : XRec → XRec} {p : XRec → Option Handle} {v' : Handle}
+    (h : ((FormSets.look (s.xPutW q k f).xrec2 k').bind fun v => p { whnfP := some v }) = some v') :
+    ((FormSets.look s.xrec2 k').bind fun v => p { whnfP := some v }) = some v' ∨ ∃ w, k = k' ∧ (f {}).whnfP = some w ∧ p { whnfP := some w } = some v' := by
+  cases hl : FormSets.look (s.xPutW q k f).xrec2 k' with
+  | none => rw [hl] at h; exact nomatch h
+  | some w =>
+    rw [hl] at h
+    rcases (RState.xPutW_rec (s := s) (q := q) (k := k) (k' := k') (f := f)).2 w hl with h2 | ⟨hk, h2⟩
+    · rw [h2]; exact .inl h
+    · exact .inr ⟨w, hk, h2, h⟩
+
+theorem RState.xGet_sameW {s : RState} {q : Bool} {k k' : Handle} {f : XRec → XRec}
+    {p : XRec → Option Handle} {v v' : Handle} (h : (s.xPutW q k f).xGet k' p = some v')
+    (hf : ∀ x, p (f x) = some v) (hs : ∀ w v', (f {}).whnfP = some w → p { whnfP := some w } = some v' → v = v' := by intro _ _ h1 h2; first | exact Option.some.inj (h1.trans h2) | exact nomatch h2) :
+    (k = k' ∧ v = v') ∨ s.xGet k' p = some v' := by
+  unfold RState.xGet at h ⊢
+  rcases (RState.xPutW_rec (s := s) (q := q) (k := k) (k' := k') (f := f)).1 with h1 | ⟨hk, h1⟩
+  · rw [h1] at h
+    cases hx : (s.xrec[k']?).bind p with
+    | some w => rw [hx, Option.some_or] at h; exact .inr (by rw [Option.some_or]; exact h)
+    | none =>
+      rw [hx, Option.none_or] at h
+      rw [Option.none_or]
+      rcases RState.xGet_second h with h2 | ⟨w, hk, h2, h3⟩
+      · exact .inr h2
+      · exact .inl ⟨hk, hs w v' h2 h3⟩
+  · rw [h1, show (some (f ((s.xrec[k']?).getD {}))).bind p = some v from hf _, Option.some_or] at h
+    exact .inl ⟨hk, Option.some.inj h⟩
+
+theorem RState.xGet_otherW {s : RState} {q : Bool} {k k' : Handle} {f : XRec → XRec}
+    {p : XRec → Option Handle} {v' : Handle} (h : (s.xPutW q k f).xGet k' p = some v')
+    (hf : ∀ x, p (f x) = p x) (h0 : p {} = none) (hs : ∀ w, (f {}).whnfP = some w → p { whnfP := some w } = none := by intro _ h1; first | rfl | exact nomatch h1) :
+    s.xGet k' p = some v' := by
+  unfold RState.xGet at h ⊢
+  have hold : ∀ o : Option XRec, (some (f (o.getD {}))).bind p = o.bind p := fun o => by
+    cases o with
+    | none => exact (hf _).trans h0
+    | some x => exact hf x
+  have e1 : ((s.xPutW q k f).xrec[k']?).bind p = (s.xrec[k']?).bind p := by
+    rcases (RState.xPutW_rec (s := s) (q := q) (k := k) (k' := k') (f := f)).1 with h1 | ⟨-, h1⟩
+    · rw [h1]
+    · rw [h1]; exact hold _
+  rw [e1] at h
+  cases hx : (s.xrec[k']?).bind p with
+  | some w => rw [hx, Option.some_or] at h; rw [Option.some_or]; exact h
+  | none =>
+    rw [hx, Option.none_or] at h
+    rw [Option.none_or]
+    rcases RState.xGet_second h with h2 | ⟨w, -, h2, h3⟩
+    · exact h2
+    · rw [hs w h2] at h3; exact nomatch h3
+
+theorem RState.getW_xPutW {s : RState} {q : Bool} {k k' W : Handle} {f : XRec → XRec} (hf : ∀ x, (f x).want = x.want) (h : (s.xPutW q k f).getW k' = some W) :
+    s.getW k' = some W := RState.xGet_otherW h hf rfl
+
+theorem RState.xPut_bind_same {s : RState} {k k' : Handle} {f : XRec → XRec} {p : XRec → Option Handle} {v v' : Handle} (h : ((s.xPut k f).xrec[k']?).bind p = some v')
+    (hf : ∀ x, p (f x) = some v) : (k = k' ∧ v = v') ∨ (s.xrec[k']?).bind p = some v' := RState.xPutW_bind_same (q := false) h hf
+
+/-- A slot an X-record put does not write: an old entry. -/
+theorem RState.xPut_bind_other {s : RState} {k k' : Handle} {f : XRec → XRec} {p : XRec → Option Handle} {v' : Handle} (h : ((s.xPut k f).xrec[k']?).bind p = some v')
+    (hf : ∀ x, p (f x) = p x) (h0 : p {} = none) : (s.xrec[k']?).bind p = some v' := RState.xPutW_bind_other (q := false) h hf h0
+
+theorem RState.xPut_xrec2 (s : RState) (k : Handle) (f : XRec → XRec) : (s.xPut k f).xrec2 = s.xrec2 := by
+  unfold RState.xPut
+  split
+  · rfl
+  · split <;> rfl
+
+theorem RState.xGet_same {s : RState} {k k' : Handle} {f : XRec → XRec} {p : XRec → Option Handle} {v v' : Handle} (h : (s.xPut k f).xGet k' p = some v')
+    (hf : ∀ x, p (f x) = some v) : (k = k' ∧ v = v') ∨ s.xGet k' p = some v' := by
+  unfold RState.xGet at h ⊢
+  rw [RState.xPut_xrec2] at h
+  cases h1 : ((s.xPut k f).xrec[k']?).bind p with
+  | some w =>
+    rw [h1, Option.some_or] at h
+    cases h
+    exact (RState.xPut_bind_same h1 hf).imp id fun h2 => by rw [h2, Option.some_or]
+  | none =>
+    rw [h1, Option.none_or] at h
+    rcases (RState.xPutW_rec (s := s) (q := false) (k := k) (k' := k') (f := f)).1 with h2 | ⟨-, h2⟩
+    · refine .inr ?_
+      have h3 : (s.xrec[k']?).bind p = none := by rw [← h1]; exact congrArg (Option.bind · p) h2.symm
+      rw [h3, Option.none_or]; exact h
+    · have h3 : ((s.xPut k f).xrec[k']?).bind p = some v := (congrArg (Option.bind · p) h2).trans (hf _)
+      rw [h1] at h3; exact nomatch h3
+
+theorem RState.xGet_other {s : RState} {k k' : Handle} {f : XRec → XRec} {p : XRec → Option Handle} {v' : Handle} (h : (s.xPut k f).xGet k' p = some v')
+    (hf : ∀ x, p (f x) = p x) (h0 : p {} = none) : s.xGet k' p = some v' := by
+  unfold RState.xGet at h ⊢
+  rw [RState.xPut_xrec2] at h
+  have hold : ∀ o : Option XRec, (some (f (o.getD {}))).bind p = o.bind p := fun o => by
+    cases o with
+    | none => exact (hf _).trans h0
+    | some x => exact hf x
+  have e1 : ((s.xPut k f).xrec[k']?).bind p = (s.xrec[k']?).bind p := by
+    rcases (RState.xPutW_rec (s := s) (q := false) (k := k) (k' := k') (f := f)).1 with h1 | ⟨-, h1⟩
+    · exact congrArg (Option.bind · p) h1
+    · exact (congrArg (Option.bind · p) h1).trans (hold _)
+  rw [e1] at h; exact h
+
+theorem RState.xPut_tables (s : RState) (k : Handle) (f : XRec → XRec) :
+    s.xPut k f = { s with t1 := (s.xPut k f).t1, t2 := (s.xPut k f).t2, xrec := (s.xPut k f).xrec, xrec2 := (s.xPut k f).xrec2, pair := (s.xPut k f).pair } := by
+  rw [RState.xPut_t1, RState.xPut_t2, RState.xPut_pair, RState.xPut_xrec2]; exact RState.xPut_eq ..
+
+theorem RState.xPut_bind_eq (s : RState) (k k' : Handle) {f : XRec → XRec} {p : XRec → Option Handle} (hf : ∀ x, p (f x) = p x) (h0 : p {} = none) :
+    ((s.xPut k f).xrec[k']?).bind p = (s.xrec[k']?).bind p := by
+  unfold RState.xPut
   split
   · rename_i x hx
     simp only [Std.HashMap.getElem?_insert]
     split
     · rename_i hk
       rw [← eq_of_beq hk, hx]
-      simpa using hf x
+      exact hf x
     · rfl
   · rename_i hx
     split
@@ -211,9 +359,34 @@ theorem RState.getW_xPut (s : RState) (k : Handle) {f : XRec → XRec} (hf : ∀
       split
       · rename_i hk
         rw [← eq_of_beq hk, hx]
-        simpa using hf {}
+        exact (hf {}).trans h0
       · rfl
     · rfl
+
+theorem RState.xGet_eq (s : RState) (k k' : Handle) {f : XRec → XRec} {p : XRec → Option Handle} (hf : ∀ x, p (f x) = p x) (h0 : p {} = none) :
+    (s.xPut k f).xGet k' p = s.xGet k' p := by
+  unfold RState.xGet; rw [RState.xPut_bind_eq s k k' hf h0, RState.xPut_xrec2]
+
+theorem RState.getW_xPut (s : RState) (k : Handle) {f : XRec → XRec} (hf : ∀ x, (f x).want = x.want) : (s.xPut k f).getW = s.getW :=
+  funext fun k' => RState.xGet_eq s k k' hf rfl
+
+theorem RState.getU_mark {s : RState} {m : Nat} {pe k v : Handle} {e' : Bool} {sl : Slot} (h : (s.xPut pe fun x => { x with seen := m }).getU e' sl k = some v) :
+    s.getU e' sl k = some v := by
+  cases e' <;> cases sl <;> simp only [RState.getU, RState.xPut_t1, RState.xPut_t2] at h ⊢ <;>
+    first
+    | exact h
+    | exact RState.xPut_bind_other h (fun _ => rfl) rfl
+    | exact RState.xGet_other h (fun _ => rfl) rfl
+
+theorem RState.getU_xPutW {s : RState} {q : Bool} {k v : Handle} {e' : Bool} {sl' : Slot} {k' v' : Handle} (h : (s.xPutW q k fun x => { x with whnfP := some v }).getU e' sl' k' = some v') :
+    (false = e' ∧ Slot.whnf = sl' ∧ k = k' ∧ v = v') ∨ s.getU e' sl' k' = some v' := by
+  cases e' <;> cases sl' <;> simp only [RState.getU, RState.xPutW_t1, RState.xPutW_t2] at h <;>
+    first
+    | exact absurd h (by simp)
+    | exact (RState.xGet_sameW h (fun _ => rfl)).imp (fun ⟨h1, h2⟩ => ⟨rfl, rfl, h1, h2⟩) id
+    | exact Or.inr (RState.xGet_otherW h (fun _ => rfl) rfl)
+    | exact Or.inr (RState.xPutW_bind_other h (fun _ => rfl) rfl)
+    | exact Or.inr h
 
 /-- **The unary view law**: a read after a unary write is the written entry (same tower, slot and
 key) or an old entry. -/
@@ -227,6 +400,8 @@ theorem RState.getU_putURaw {s : RState} {e e' : Bool} {sl sl' : Slot} {k k' v v
     | exact (Memo.get?_put h).imp (fun ⟨h1, h2⟩ => ⟨rfl, rfl, h1, h2⟩) id
     | exact (RState.xPut_bind_same h (fun _ => rfl)).imp (fun ⟨h1, h2⟩ => ⟨rfl, rfl, h1, h2⟩) id
     | exact Or.inr (RState.xPut_bind_other h (fun _ => rfl) rfl)
+    | exact (RState.xGet_same h (fun _ => rfl)).imp (fun ⟨h1, h2⟩ => ⟨rfl, rfl, h1, h2⟩) id
+    | exact Or.inr (RState.xGet_other h (fun _ => rfl) rfl)
     | exact Or.inr h
 
 /-- A unary write leaves the accepted types alone. -/
@@ -235,6 +410,7 @@ theorem RState.getW_putURaw {s : RState} {e : Bool} {sl : Slot} {k k' v W : Hand
     first
     | exact h
     | exact RState.xPut_bind_other h (fun _ => rfl) rfl
+    | exact RState.xGet_other h (fun _ => rfl) rfl
 
 /-- A unary write leaves the defeq view alone. -/
 theorem RState.getB_putURaw (s : RState) (e : Bool) (sl : Slot) (k v : Handle) (e' : Bool)
@@ -437,7 +613,7 @@ theorem RState.lasting_look {s : RState} {e : Bool} {k : Handle × Handle} {r : 
 /-- **`KOK` at a state that differs only in the four tower tables**: the other fields are unchanged,
 so only the two memo sets need backing. -/
 theorem KOK.tables {s s' : RState} (h : KOK P env fe s)
-    (hs : s' = { s with t1 := s'.t1, t2 := s'.t2, xrec := s'.xrec, pair := s'.pair })
+    (hs : s' = { s with t1 := s'.t1, t2 := s'.t2, xrec := s'.xrec, xrec2 := s'.xrec2, pair := s'.pair })
     (hp : MemoSetOK P false env s.store s'.plain) (he : MemoSetOK P true env s.store s'.eagerM) :
     KOK P env fe s' := by
   rw [hs] at hp he ⊢
@@ -535,6 +711,57 @@ theorem MemoSetOK.putURaw {s : RState} (hms : ∀ e', MemoSetOK P e' env s.store
     | true => exact nomatch (show (none : Option Handle) = some W from h')
     | false => exact RState.getW_putURaw (show (s.putURaw e sl k v).getW k' = some W from h')
 
+theorem MemoSetOK.xPutW {s : RState} (hms : ∀ e', MemoSetOK P e' env s.store (s.memos e')) (q : Bool) {k v : Handle} (hkv : ∀ G, UEntryOK P (Slot.whnf.op false env) (s.store.withCtx G) k v)
+    (hc : ∀ G E, (s.store.withCtx G).decodeE k = some E → Counted (ConLecheX86.Model.ResT P) env false s.store E) (e' : Bool) :
+    MemoSetOK P e' env s.store ((s.xPutW q k fun x => { x with whnfP := some v }).memos e') := by
+  refine ⟨fun sl' k' v' h' => ?_, fun a b r h' => ?_, fun he k' v' h' => ?_, fun k' W h' => ?_, fun i a b r h' => (hms e').ways i a b r ?_, fun a b r h' => (hms e').defeq2 a b r ?_⟩
+  rotate_left 4
+  · have h'' : (s.xPutW q k fun x => { x with whnfP := some v }).wayAt e' i.1 i.2 (a, b) = some r := h'
+    rw [RState.xPutW_eq] at h''
+    exact h''
+  · have h'' : (s.xPutW q k fun x => { x with whnfP := some v }).pair2[((((a, b) : Handle × Handle), pairTag e' false) : PairKey)]? = some r := h'
+    rw [RState.xPutW_eq] at h''
+    exact h''
+  · rw [RState.memos_get?] at h'
+    rcases RState.getU_xPutW h' with ⟨rfl, rfl, rfl, rfl⟩ | h'
+    · exact hkv
+    · exact (hms e').slot sl' k' v' (by rw [RState.memos_get?]; exact h')
+  · refine (hms e').defeq a b r ?_
+    have h'' : (s.xPutW q k fun x => { x with whnfP := some v }).getB e' (a, b) = some r := h'
+    rw [RState.xPutW_eq] at h''
+    exact h''
+  · rw [RState.memos_get?] at h'
+    rcases RState.getU_xPutW h' with ⟨-, -, rfl, rfl⟩ | h'
+    · exact hc
+    · exact (hms e').rounds he k' v' (by rw [RState.memos_get?]; exact h')
+  · refine (hms e').want k' W ?_
+    cases e' with
+    | true => exact nomatch (show (none : Option Handle) = some W from h')
+    | false => exact RState.getW_xPutW (f := fun x => { x with whnfP := some v }) (fun _ => rfl) (show (s.xPutW q k fun x => { x with whnfP := some v }).getW k' = some W from h')
+
+theorem MemoSetOK.mark {s : RState} (hms : ∀ e', MemoSetOK P e' env s.store (s.memos e')) (m : Nat) (pe : Handle) (e' : Bool) :
+    MemoSetOK P e' env s.store ((s.xPut pe fun x => { x with seen := m }).memos e') := by
+  refine ⟨fun sl' k' v' h' => ?_, fun a b r h' => ?_, fun he k' v' h' => ?_, fun k' W h' => ?_, fun i a b r h' => (hms e').ways i a b r ?_, fun a b r h' => (hms e').defeq2 a b r ?_⟩
+  rotate_left 4
+  · have h'' : (s.xPut pe fun x => { x with seen := m }).wayAt e' i.1 i.2 (a, b) = some r := h'
+    rw [RState.xPut_eq] at h''
+    exact h''
+  · have h'' : (s.xPut pe fun x => { x with seen := m }).pair2[((((a, b) : Handle × Handle), pairTag e' false) : PairKey)]? = some r := h'
+    rw [RState.xPut_eq] at h''
+    exact h''
+  · rw [RState.memos_get?] at h'
+    exact (hms e').slot sl' k' v' (by rw [RState.memos_get?]; exact RState.getU_mark h')
+  · refine (hms e').defeq a b r ?_
+    have h'' : (s.xPut pe fun x => { x with seen := m }).getB e' (a, b) = some r := h'
+    rw [RState.xPut_eq] at h''
+    exact h''
+  · rw [RState.memos_get?] at h'
+    exact (hms e').rounds he k' v' (by rw [RState.memos_get?]; exact RState.getU_mark h')
+  · refine (hms e').want k' W ?_
+    cases e' with
+    | true => exact nomatch (show (none : Option Handle) = some W from h')
+    | false => exact (congrFun (RState.getW_xPut s pe (f := fun x => { x with seen := m }) fun _ => rfl) k').symm.trans (show (s.xPut pe fun x => { x with seen := m }).getW k' = some W from h')
+
 /-- **A write of the pairs' table keeps both memo sets backed**, given that a lasting new pair is backed. -/
 theorem MemoSetOK.putWay {s : RState} (hms : ∀ e', MemoSetOK P e' env s.store (s.memos e'))
     {e ph : Bool} {a b : Handle} {r : Bool}
@@ -576,6 +803,7 @@ theorem RState.getU_putWRaw {s : RState} {e' : Bool} {sl' : Slot} {k k' W v' : H
     first
     | exact h
     | exact RState.xPut_bind_other h (fun _ => rfl) rfl
+    | exact RState.xGet_other h (fun _ => rfl) rfl
 
 /-- **The write of an accepted type or a head form keeps both memo sets backed.** -/
 theorem MemoSetOK.putWRaw {s : RState} (hms : ∀ e', MemoSetOK P e' env s.store (s.memos e')) {k W : Handle}
@@ -602,7 +830,7 @@ theorem MemoSetOK.putWRaw {s : RState} (hms : ∀ e', MemoSetOK P e' env s.store
   · cases e' with
     | true => exact nomatch (show (none : Option Handle) = some W' from h')
     | false =>
-      rcases RState.xPut_bind_same (p := fun x => x.want) (v := W) (show ((s.xPut k fun x => { x with want := some W }).xrec[k']?).bind (fun x => x.want) = some W' from h')
+      rcases RState.xGet_same (p := fun x => x.want) (v := W) (show (s.xPut k fun x => { x with want := some W }).xGet k' (fun x => x.want) = some W' from h')
         (fun _ => rfl) with ⟨rfl, rfl⟩ | h0
       · exact hkW
       · exact (hms false).want k' W' h0
@@ -706,6 +934,14 @@ theorem RState.store_putU (s : RState) (fe : EnvV) (eager : Bool) (sl : Slot) (k
   · split
     · exact RState.store_putLRaw ..
     · rfl
+
+theorem KOK.xPutW {s : RState} (h : KOK P env fe s) (henv : EnvWF env) (q : Bool) {k v : Handle} {a b : Expr} (hb : s.store.resBit k = true) (hk : s.store.decodeE k = some a)
+    (hv : s.store.decodeE v = some b) {d₀ : Nat} (hw : Expr.WScoped d₀ a) (hop : ∀ d, Expr.wscopedB d a = true → Slot.whnf.op false env d a = .ok b) (hc : SlotCount P env false s.store .whnf a) :
+    KOK P env fe (s.xPutW q k fun x => { x with whnfP := some v }) := by
+  have hkv := uEntry_every h.wf henv hk hv (h.res_of_bit hb hk) hw hop
+  have hcc := hc.every h.wf henv hk (h.res_of_bit hb hk) hw rfl rfl
+  refine KOK.tables h ?_ (MemoSetOK.xPutW h.memos q hkv hcc false) (MemoSetOK.xPutW h.memos q hkv hcc true)
+  rw [RState.xPutW_eq]
 
 /-- **The defeq put keeps the invariant** (both signs). -/
 theorem KOK.putB {s : RState} (h : KOK P env fe s) (henv : EnvWF env) {fe' : EnvV} {eager : Bool} {i j : Handle} {r : Bool}
@@ -1022,6 +1258,11 @@ theorem KOKL.putU {s : RState} (h : KOKL P env fe s) (henv : EnvWF env) {eager :
       exact { toKOK := h.toKOK.putLRaw _ _ _, lok := h.lok.putLRaw hc.2 hov (uEntryV_every h.wf henv hk hv hw hop) }
     · exact h
 
+theorem KOKL.xPutW {s : RState} (h : KOKL P env fe s) (henv : EnvWF env) (q : Bool) {k v : Handle} {a b : Expr} (hb : s.store.resBit k = true) (hk : s.store.decodeE k = some a)
+    (hv : s.store.decodeE v = some b) {d₀ : Nat} (hw : Expr.WScoped d₀ a) (hop : ∀ d, Expr.wscopedB d a = true → Slot.whnf.op false env d a = .ok b) (hc : SlotCount P env false s.store .whnf a) :
+    KOKL P env fe (s.xPutW q k fun x => { x with whnfP := some v }) :=
+  h.frame (h.toKOK.xPutW henv q hb hk hv hw hop hc) (by rw [RState.xPutW_eq]) (by rw [RState.xPutW_eq]) (by rw [RState.xPutW_store]; exact Store.Ext.refl _) (RState.xPutW_pairTab ..)
+
 theorem KOKL.putB {s : RState} (h : KOKL P env fe s) (henv : EnvWF env) {eager : Bool} {i j : Handle} {r : Bool}
     {a b : Expr} (hi : s.store.decodeE i = some a) (hj : s.store.decodeE j = some b) {d₀ : Nat} (hwa : Expr.WScoped d₀ a) (hwb : Expr.WScoped d₀ b)
     (hop : PairPut P env eager s.store i j a b r) :
@@ -1046,5 +1287,103 @@ theorem KOKL.putClear {s : RState} (h : KOKL P env fe s) (henv : EnvWF env) {eag
   have hab := bEntry_every (P := P) h.wf henv hi hj hra hrb hwa hwb hop
   exact { toKOK := KOK.pairTables h.toKOK (RState.putWay_only s eager false (i, j) r) (MemoSetOK.putBRaw h.toKOK.memos hab false) (MemoSetOK.putBRaw h.toKOK.memos hab true)
           lok := h.lok.putWay fun h0 => Bool.noConfusion h0 }
+
+theorem RState.ruleHas_of_get {s : RState} {k : Handle × Handle × Handle} {v : Handle} (h : s.ruleBody.get? k = some v) : s.RuleHas k v := by
+  have sp : s.spareGet k = some v → s.RuleHas k v := fun h => .inr (RuleSpare.find_stands h)
+  simp only [RState.ruleBody] at h
+  generalize ruleSlot s.sideLog k = i at h
+  cases hc : s.ruleC[i]? with
+  | none => rw [hc] at h; exact sp h
+  | some e =>
+    obtain ⟨k', b⟩ := e
+    rw [hc] at h
+    dsimp only at h
+    by_cases hk : (k' == k) = true
+    · rw [ite_eq_left hk] at h
+      cases h
+      exact .inl ⟨i, by rw [hc, eq_of_beq hk]⟩
+    · rw [ite_eq_right hk] at h
+      exact sp h
+
+theorem RState.dropRule_eq (s : RState) (i : Nat) (k : Handle × Handle × Handle) :
+    s.dropRule i k = { s with spareC := (s.dropRule i k).spareC, xrec2 := (s.dropRule i k).xrec2, x2Off := (s.dropRule i k).x2Off } := by
+  unfold RState.dropRule RState.sleep
+  split
+  · split
+    · rfl
+    · split <;> rfl
+  · rfl
+
+theorem RState.putRule_eq (s : RState) (k : Handle × Handle × Handle) (v : Handle) :
+    s.putRule k v = { s with ruleC := (s.putRule k v).ruleC, spareC := (s.putRule k v).spareC, xrec2 := (s.putRule k v).xrec2, x2Off := (s.putRule k v).x2Off } := by
+  unfold RState.putRule; rw [RState.dropRule_eq]
+
+theorem RState.ruleHas_putRule {s : RState} {k k' : Handle × Handle × Handle} {v v' : Handle} (h : (s.putRule k v).RuleHas k' v') :
+    (k = k' ∧ v = v') ∨ s.RuleHas k' v' := by
+  unfold RState.putRule at h
+  generalize ruleSlot s.sideLog k = i at h
+  rcases h with ⟨j, h⟩ | ⟨j, h⟩
+  · dsimp only at h
+    rw [Std.HashMap.getElem?_insert] at h
+    by_cases hc : (i == j) = true
+    · rw [ite_eq_left hc] at h
+      cases h; exact .inl ⟨rfl, rfl⟩
+    · rw [ite_eq_right hc] at h
+      exact .inr (.inl ⟨j, h⟩)
+  · refine .inr ?_
+    dsimp only at h
+    unfold RState.dropRule RState.sleep at h
+    split at h
+    · rename_i k₀ v₀ h0
+      split at h
+      · exact .inr ⟨j, h⟩
+      · split at h
+        · rename_i t ht
+          rcases RuleSpare.keep_stands ht h with e | e
+          · cases e; exact .inl ⟨i, h0⟩
+          · exact .inr ⟨j, e⟩
+        · exact .inr ⟨j, h⟩
+    · exact .inr ⟨j, h⟩
+
+theorem RState.xGet_drop {s s' : RState} (hx : s'.xrec = s.xrec) (h2 : s'.xrec2 = s.xrec2 ∨ s'.xrec2 = {}) {k v : Handle} {p : XRec → Option Handle}
+    (h : s'.xGet k p = some v) : s.xGet k p = some v := by
+  unfold RState.xGet at h ⊢
+  rw [hx] at h
+  rcases h2 with h2 | h2
+  · rw [h2] at h; exact h
+  · rw [h2, FormSets.look_empty, Option.bind_none, Option.or_none] at h
+    rw [h, Option.some_or]
+
+theorem RState.putRule_xrec2 (s : RState) (k : Handle × Handle × Handle) (v : Handle) : (s.putRule k v).xrec2 = s.xrec2 ∨ (s.putRule k v).xrec2 = {} := by
+  show (s.dropRule _ k).xrec2 = _ ∨ (s.dropRule _ k).xrec2 = _
+  unfold RState.dropRule RState.sleep
+  split
+  · split
+    · exact .inl rfl
+    · split
+      · exact .inl rfl
+      · exact .inr rfl
+  · exact .inl rfl
+
+theorem MemoSetOK.putRule {s : RState} {e : Bool} (h : MemoSetOK P e env s.store (s.memos e)) (k : Handle × Handle × Handle) (v : Handle) :
+    MemoSetOK P e env s.store ((s.putRule k v).memos e) := by
+  have hx := RState.putRule_xrec2 s k v
+  rw [RState.putRule_eq]
+  generalize (s.putRule k v).xrec2 = m2 at hx ⊢
+  generalize (s.putRule k v).ruleC = rc
+  generalize (s.putRule k v).spareC = sc
+  generalize (s.putRule k v).x2Off = o
+  have hg : ∀ {k v : Handle} {p : XRec → Option Handle}, ({ s with ruleC := rc, spareC := sc, xrec2 := m2, x2Off := o } : RState).xGet k p = some v → s.xGet k p = some v :=
+    fun h => RState.xGet_drop (s := s) (s' := { s with ruleC := rc, spareC := sc, xrec2 := m2, x2Off := o }) rfl hx h
+  have hu : ∀ {sl : Slot} {k v : Handle}, ((({ s with ruleC := rc, spareC := sc, xrec2 := m2, x2Off := o } : RState).memos e).get sl).get? k = some v → ((s.memos e).get sl).get? k = some v := by
+    intro sl k v h
+    rw [RState.memos_get?] at h ⊢
+    cases e <;> cases sl <;> first | exact h | exact hg h
+  exact { slot := fun sl k v hk => h.slot sl k v (hu hk)
+          defeq := h.defeq
+          rounds := fun he k v hk => h.rounds he k v (hu hk)
+          want := fun k W hk => h.want k W (by cases e with | true => exact hk | false => exact hg hk)
+          ways := h.ways
+          defeq2 := h.defeq2 }
 
 end ConLecheX86.Link

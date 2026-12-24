@@ -11,7 +11,7 @@ open ConLecheX86.Engine (xhostOf)
 namespace ConLecheX86.F2.Compose.Bridge.FrAccBiRo
 
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Bridge
-open ConLecheX86.Text.Version26 (rodata)
+open ConLecheX86.Text.Version29 (rodata)
 
 /-- **A label of the `.rodata` and the `n` directives after it are readable** for `m` bytes, `m` at most their
 summed lengths. -/
@@ -21,7 +21,7 @@ theorem rdOK_at_label [Host] {code : Program} {k0 k1 : Nat} {a : CallArgs} {t : 
     (hm : m ≤ (((rodata.drop (i + 1)).take n).map dirLen).sum) :
     @RdOK (xhostOf code rodata k0 k1 a t) (Kraken.Labels.label! l).toBitVec m := by
   have hs := split_label hat hlen
-  have hpre : (rodata.take i).length = i := by rw [List.length_take]; omega
+  have hpre : (rodata.take i).length = i := by rw [List.length_take]; lia
   have hlab : Kraken.Labels.label! l = Host.addrOf (k1 + (rodata.take i).length) :=
     label_ro (ro := rodata) (k1 := k1) (pre := rodata.take i)
       (rest := (rodata.drop (i + 1)).take n ++ rodata.drop (i + 1 + n)) (l := l) hro (by
@@ -35,7 +35,7 @@ theorem rdOK_at_label [Host] {code : Program} {k0 k1 : Nat} {a : CallArgs} {t : 
   exact h
 
 theorem rodata_len : 1741 ≤ rodata.length := by
-  have := ConLecheX86.F2.Roots.TieRodata.length_f2; omega
+  have := ConLecheX86.F2.Roots.TieRodata.length_f2; lia
 
 set_option maxRecDepth 1000000 in
 theorem nsteps_at : rodata[0]? = some (Kraken.Directive.label "bi_init__nsteps") := by rfl
@@ -71,23 +71,23 @@ include hro hdata
 theorem nsteps_rdOK :
     @RdOK (xhostOf code rodata k0 k1 a t) (@ConLecheX86.Prove.F10.BiInit.nstepsA (xhostOf code rodata k0 k1 a t))
       8 :=
-  rdOK_at_label (n := 1) hro hdata nsteps_at (by have := rodata_len; omega) (Nat.le_of_eq nsteps_len.symm)
+  rdOK_at_label (n := 1) hro hdata nsteps_at (by have := rodata_len; lia) (Nat.le_of_eq nsteps_len.symm)
 
 theorem strlen_rdOK :
     @RdOK (xhostOf code rodata k0 k1 a t) (@ConLecheX86.Prove.F10.BiInit.strlenA (xhostOf code rodata k0 k1 a t))
       8 :=
-  rdOK_at_label (n := 1) hro hdata strlen_at (by have := rodata_len; omega) (Nat.le_of_eq strlen_len.symm)
+  rdOK_at_label (n := 1) hro hdata strlen_at (by have := rodata_len; lia) (Nat.le_of_eq strlen_len.symm)
 
 /-- The step table, for any step count up to the 1686 words the `.rodata` holds. -/
 theorem steps_rdOK {N : Nat} (hN : N ≤ 1686) :
     @RdOK (xhostOf code rodata k0 k1 a t) (@ConLecheX86.Prove.F10.BiInit.stepsA (xhostOf code rodata k0 k1 a t))
       (8 * N) :=
-  rdOK_at_label (n := 1686) hro hdata steps_at (by have := rodata_len; omega) (by rw [steps_len]; omega)
+  rdOK_at_label (n := 1686) hro hdata steps_at (by have := rodata_len; lia) (by rw [steps_len]; lia)
 
 /-- The string block, for any byte count up to the 392 bytes of its 49 words. -/
 theorem strs_rdOK {N : Nat} (hN : N ≤ 392) :
     @RdOK (xhostOf code rodata k0 k1 a t) (@ConLecheX86.Prove.F10.BiInit.strsA (xhostOf code rodata k0 k1 a t)) N :=
-  rdOK_at_label (n := 49) hro hdata strs_at (by have := rodata_len; omega) (by rw [strs_len]; omega)
+  rdOK_at_label (n := 49) hro hdata strs_at (by have := rodata_len; lia) (by rw [strs_len]; lia)
 
 end Four
 

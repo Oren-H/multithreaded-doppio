@@ -190,7 +190,7 @@ theorem r_lam {k : Nat} (hk : XInfixAt code k) (hQ : QuotRecFact) (V : Tables2)
   have hwf0 : x.st.WF := hst.img.wf
   obtain ⟨hdsl, hdsd⟩ := rc_spine_dec hwf0 _ _ _ hds
   have hdc : (stc.decodeE (ds.getD (mm - 1) 0)).isSome := by
-    obtain ⟨e, he⟩ := Option.isSome_iff_exists.mp (hdsd (mm - 1) (by omega))
+    obtain ⟨e, he⟩ := Option.isSome_iff_exists.mp (hdsd (mm - 1) (by lia))
     rw [ConLecheX86.Link.decodeE_ext hxc he]; rfl
   have hbc : (stc.decodeE s.regs.rbx.toBitVec.toNat).isSome := by
     refine rc_lamsM_dec hlm hokc.wf (fun he _ => ?_)
@@ -199,9 +199,9 @@ theorem r_lam {k : Nat} (hk : XInfixAt code k) (hQ : QuotRecFact) (V : Tables2)
     exact rc_dec_of_node hokc.wf (rc_intern_node (v := .e (.lam b ap)) hmk hokc.wf)
   have hd32 := (MkApp.kid_facts2 hokc hdc).2.2
   have hb32 := (MkApp.kid_facts2 hokc hbc).2.2
-  have hsl' : sl.getD (mm - 1) 0#64 = BitVec.ofNat 64 (ds.getD (mm - 1) 0) := hsld (mm - 1) (by omega)
+  have hsl' : sl.getD (mm - 1) 0#64 = BitVec.ofNat 64 (ds.getD (mm - 1) 0) := hsld (mm - 1) (by lia)
   have hbm1 : (s.regs.rbp.toBitVec - 1#64).toNat = mm - 1 := by
-    rw [BitVec.toNat_sub, hbp]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_sub, hbp]; simp only [BitVec.toNat_ofNat]; lia
   xrun hk
   rw [hbm1, hsl']
   xcallHe hlam with (⟨stc, imgc, ds.getD (mm - 1) 0, s.regs.rbx.toBitVec.toNat⟩ : ConLecheX86.F2.Prove.Store.MkApp.Args) (frame := fr)
@@ -215,7 +215,7 @@ theorem r_lam {k : Nat} (hk : XInfixAt code k) (hQ : QuotRecFact) (V : Tables2)
   case hargs =>
     refine ⟨hokc, hdc, hbc, ?_, rfl⟩
     show (BitVec.ofNat 64 (ds.getD (mm - 1) 0)).toNat = ds.getD (mm - 1) 0
-    rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (by have : ds.getD (mm - 1) 0 < 2 ^ 32 := hd32; omega)
+    rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (by have : ds.getD (mm - 1) 0 < 2 ^ 32 := hd32; lia)
   case hacc => exact hsa
   case hstk =>
     show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
@@ -238,7 +238,7 @@ theorem r_lam {k : Nat} (hk : XInfixAt code k) (hQ : QuotRecFact) (V : Tables2)
     obtain ⟨eb, heb⟩ := Option.isSome_iff_exists.mp hbc
     obtain ⟨hwf', hX', hdec'⟩ := ConLecheX86.Link.mkLam2_spec hokc.wf hed heb hmk
     have hlm' : lamsM st6 (ds.drop (mm - 1)) l = some (s'.regs.rax.toBitVec.toNat, st') := by
-      rw [rc_drop_cons (by omega), show mm - 1 + 1 = mm by omega]
+      rw [rc_drop_cons (by lia), show mm - 1 + 1 = mm by lia]
       exact rc_lamsM_cons hlm hmk
     have hvok' : V.ok st' img' vic := hkeep.lam hmk hokc hok' hgr' hvokc
     have hgr2 : Grow2 x.img img' := rc_grow_trans hgrc hgr'
@@ -255,18 +255,18 @@ theorem r_lam {k : Nat} (hk : XInfixAt code k) (hQ : QuotRecFact) (V : Tables2)
         rw [this] at hnz; exact absurd hnz (by decide)
       xcut (.lam sl lp l st6 st' img' vic)
       · exact ⟨⟨hsp, ⟨h14, h15, rfl, hkept⟩, hal, hstk, hst, hacc', hq, hr, h12, h13⟩, hsl, ds, p0, mm - 1, hds,
-          hp0, hhd, hsl5, hsld, by omega, by omega, hbm1, hlm', hok', hvok', hvac, hgr2, hx2, hd2, hen2⟩
+          hp0, hhd, hsl5, hsld, by lia, by lia, hbm1, hlm', hok', hvok', hvac, hgr2, hx2, hd2, hen2⟩
       · rw [h14, h15] at hm
         rw [rc_lowMem]
         xsep hm
       · show 2 ^ 80 + (s.regs.rbp.toBitVec - 1#64).toNat < 2 ^ 80 + s.regs.rbp.toBitVec.toNat
-        rw [hbm1, hbp]; omega
+        rw [hbm1, hbp]; lia
     ·
       have hz : s.regs.rbp.toBitVec - 1#64 = 0#64 := by assumption
       have hmm : mm = 1 := by
         have h0 := hbm1
         rw [hz, BitVec.toNat_zero] at h0
-        omega
+        lia
       subst hmm
       have hdrop : List.drop (1 - 1) ds = ds := List.drop_zero
       rw [hdrop] at hlm'

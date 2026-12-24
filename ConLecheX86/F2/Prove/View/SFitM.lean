@@ -15,6 +15,6 @@ theorem sfit_of_keptAccW {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {L : Nat} 
   have hw : S.toNat + M.endB ≤ 2 ^ 64 := h.2.2.2.2.2.2.2.2.1
   have hs := hM.small_le_endB
   unfold ConLecheX86.F2.Model.Layout.W_SMALL_MIN at hs
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.ViewM

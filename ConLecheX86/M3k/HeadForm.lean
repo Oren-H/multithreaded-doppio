@@ -15,11 +15,11 @@ open ConLeche ConLecheX86.Model ConLecheX86.Link
 theorem bounded_iff : ∀ {e : Expr} {n : Nat}, e.looseBVarsBounded n = true ↔ e.bvarBound ≤ n := by
   intro e
   induction e with
-  | bvar i => intro n; simp only [Expr.looseBVarsBounded, Expr.bvarBound, decide_eq_true_eq]; omega
-  | app f a ih1 ih2 => intro n; simp only [Expr.looseBVarsBounded, Expr.bvarBound, Bool.and_eq_true, ih1, ih2]; omega
-  | lam t b ih1 ih2 => intro n; simp only [Expr.looseBVarsBounded, Expr.bvarBound, Bool.and_eq_true, ih1, ih2]; omega
-  | forallE t b ih1 ih2 => intro n; simp only [Expr.looseBVarsBounded, Expr.bvarBound, Bool.and_eq_true, ih1, ih2]; omega
-  | letE t v b ih1 ih2 ih3 => intro n; simp only [Expr.looseBVarsBounded, Expr.bvarBound, Bool.and_eq_true, ih1, ih2, ih3]; omega
+  | bvar i => intro n; simp only [Expr.looseBVarsBounded, Expr.bvarBound, decide_eq_true_eq]; lia
+  | app f a ih1 ih2 => intro n; simp only [Expr.looseBVarsBounded, Expr.bvarBound, Bool.and_eq_true, ih1, ih2]; lia
+  | lam t b ih1 ih2 => intro n; simp only [Expr.looseBVarsBounded, Expr.bvarBound, Bool.and_eq_true, ih1, ih2]; lia
+  | forallE t b ih1 ih2 => intro n; simp only [Expr.looseBVarsBounded, Expr.bvarBound, Bool.and_eq_true, ih1, ih2]; lia
+  | letE t v b ih1 ih2 ih3 => intro n; simp only [Expr.looseBVarsBounded, Expr.bvarBound, Bool.and_eq_true, ih1, ih2, ih3]; lia
   | proj sn i s ih => intro n; simp only [Expr.looseBVarsBounded, Expr.bvarBound, ih]
   | _ => intro n; simp [Expr.looseBVarsBounded, Expr.bvarBound]
 
@@ -39,7 +39,7 @@ theorem noSat_iff {st : Store} (hwf : st.WF) {X : Expr} : ∀ {h : Handle}, st.d
     intro h hd
     have hv := decodeE_bvar_inv hd
     simp only [Store.lbr, hdrD_of_viewE hwf hv, hdrOf, lbrSucc, NoSat]
-    omega
+    lia
   | fvar idx ety _ =>
     intro h hd
     obtain ⟨_, ty, -, hv, -, -⟩ := decodeE_fvar_inv hd
@@ -57,7 +57,7 @@ theorem noSat_iff {st : Store} (hwf : st.WF) {X : Expr} : ∀ {h : Handle}, st.d
     obtain ⟨f, a, hv, -, -, hf, ha⟩ := decodeE_app_inv hd
     simp only [NoSat, ← ihf hf, ← iha ha]
     simp only [Store.lbr, hdrD_of_viewE hwf hv, hdrOf]
-    omega
+    lia
   | lam et eb iht ihb =>
     intro h hd
     obtain ⟨t, b, hv, -, -, ht, hb⟩ := decodeE_lam_inv hd
@@ -65,7 +65,7 @@ theorem noSat_iff {st : Store} (hwf : st.WF) {X : Expr} : ∀ {h : Handle}, st.d
     simp only [NoSat, ← iht ht, ← ihb hb]
     simp only [Store.lbr] at h2
     simp only [Store.lbr, hdrD_of_viewE hwf hv, hdrOf, lbrPred]
-    split <;> omega
+    split <;> lia
   | forallE et eb iht ihb =>
     intro h hd
     obtain ⟨t, b, hv, -, -, ht, hb⟩ := decodeE_forallE_inv hd
@@ -73,7 +73,7 @@ theorem noSat_iff {st : Store} (hwf : st.WF) {X : Expr} : ∀ {h : Handle}, st.d
     simp only [NoSat, ← iht ht, ← ihb hb]
     simp only [Store.lbr] at h2
     simp only [Store.lbr, hdrD_of_viewE hwf hv, hdrOf, lbrPred]
-    split <;> omega
+    split <;> lia
   | letE et ev eb iht ihv ihb =>
     intro h hd
     obtain ⟨t, v, b, hv, -, -, -, ht, hv', hb⟩ := decodeE_letE_inv hd
@@ -81,7 +81,7 @@ theorem noSat_iff {st : Store} (hwf : st.WF) {X : Expr} : ∀ {h : Handle}, st.d
     simp only [NoSat, ← iht ht, ← ihv hv', ← ihb hb]
     simp only [Store.lbr] at h2
     simp only [Store.lbr, hdrD_of_viewE hwf hv, hdrOf, lbrPred]
-    split <;> omega
+    split <;> lia
   | lit l =>
     intro h hd
     cases l with

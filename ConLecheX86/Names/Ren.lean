@@ -57,7 +57,7 @@ theorem Good.succ {ρ : Nat → Nat} {d dr : Nat} (h : Good ρ d dr) : Good ρ (
     · rw [h.at]; exact Nat.lt_succ_self dr
   top k := by
     have := h.top (k + 1)
-    rw [show d + 1 + k = d + (k + 1) from by omega, this]; omega
+    rw [show d + 1 + k = d + (k + 1) from by lia, this]; lia
 
 /-! ## The renaming and the operations on terms -/
 
@@ -338,7 +338,7 @@ theorem sc_getD {l : List Expr} (h : ∀ x ∈ l, Sc ρ d dr x) (n : Nat) :
   by_cases hn : n < l.length
   · rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hn]
     exact h _ (List.getElem_mem hn)
-  · rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by omega)]
+  · rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by lia)]
     exact Sc.of_not_hasFvar rfl
 
 /-- con-leche's own question, `wscopedB`, answers yes on both sides. -/

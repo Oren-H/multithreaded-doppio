@@ -319,14 +319,14 @@ theorem stk_area {a : IArgs T RbA} {t s : MachineData} {x : KImg T.V} {φ : Nat}
   have hr := s.regs.rsp.toBitVec.isLt
   have hmod : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 72) % 2 ^ 64 := by
     rw [hsp]; simp only [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.reducePow, Nat.reduceMod]
-  have h72 : t.regs.rsp.toBitVec.toNat = s.regs.rsp.toBitVec.toNat + 72 := by omega
+  have h72 : t.regs.rsp.toBitVec.toNat = s.regs.rsp.toBitVec.toNat + 72 := by lia
   have h8 : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
-  refine ⟨?_, by rw [h8]; omega⟩
-  have hb := harea.below (n := 80) (by omega)
+    lia
+  refine ⟨?_, by rw [h8]; lia⟩
+  have hb := harea.below (n := 80) (by lia)
   rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 80 = s.regs.rsp.toBitVec - 8#64 by
-    rw [hsp]; bv_omega] at hb
+    rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at hb
 
 theorem end_any {m : DataMem} {P R X : SepProp} (hm : m ⊨ P) (he : P ⊢ R ∗ X) : m ⊨ anyHeap ∗ R :=
   SepProp.Satisfies.mono (SepProp.entails_trans he (by
@@ -339,7 +339,7 @@ theorem rsp_al {a : IArgs T RbA} {t s : MachineData} {x : KImg T.V} {φ : Nat} (
   have hal := hfx.al
   have hsp := hfx.sp
   rw [hsp] at hal
-  bv_omega
+  ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 theorem hdrN_setW {a : IArgs T RbA} {hdr : List (BitVec 64)} {nc : Nat}
     (j : Nat) (hj : j = 2 ∨ j = 3) (v : BitVec 32) (h : HdrN a hdr nc) :
@@ -348,15 +348,15 @@ theorem hdrN_setW {a : IArgs T RbA} {hdr : List (BitVec 64)} {nc : Nat}
       (hdr.set j (X86WP.Heap.putW (hdr.getD j 0#64) 4 Width.W32 v)).getD i 0#64 = hdr.getD i 0#64 :=
     fun _ hi => X86WP.Heap.getD_set_ne hdr _ _ hi.symm
   exact ⟨by rw [List.length_set]; exact h.len,
-    by simp only [lo32, e 0 (by omega)]; exact h.k,
-    by simp only [hi32, e 0 (by omega)]; exact h.nc,
-    by simp only [lo32, e 1 (by omega)]; exact h.nr,
-    by simp only [hi32, e 1 (by omega)]; exact h.np,
-    by rw [e 5 (by omega)]; exact h.blk,
-    by rw [e 6 (by omega)]; exact h.ms,
-    by rw [e 7 (by omega)]; exact h.cs,
-    by rw [e 8 (by omega)]; exact h.rs,
-    by rw [e 4 (by omega)]; exact h.lps⟩
+    by simp only [lo32, e 0 (by lia)]; exact h.k,
+    by simp only [hi32, e 0 (by lia)]; exact h.nc,
+    by simp only [lo32, e 1 (by lia)]; exact h.nr,
+    by simp only [hi32, e 1 (by lia)]; exact h.np,
+    by rw [e 5 (by lia)]; exact h.blk,
+    by rw [e 6 (by lia)]; exact h.ms,
+    by rw [e 7 (by lia)]; exact h.cs,
+    by rw [e 8 (by lia)]; exact h.rs,
+    by rw [e 4 (by lia)]; exact h.lps⟩
 
 theorem hi32_setW (hdr : List (BitVec 64)) (j : Nat) (v : BitVec 32) (hj : j < hdr.length) :
     hi32 (hdr.set j (X86WP.Heap.putW (hdr.getD j 0#64) 4 Width.W32 v)) j = v := by
@@ -397,7 +397,7 @@ theorem rs_out {a : IArgs T RbA} {t s : MachineData} {g : G T} (hfx : TFx T nd a
 the tail's own `nd`. -/
 theorem stk_at {a : IArgs T RbA} {t s : MachineData} {x : KImg T.V} {φ : Nat} (hfx : Fx T nd a t s x φ) {d : Nat} (hd : d ≤ nd) :
     StackAt d (s.regs.rsp.toBitVec - 8#64) :=
-  (stk_area hfx).1.guard (by have := (stk_area hfx).2; omega)
+  (stk_area hfx).1.guard (by have := (stk_area hfx).2; lia)
 
 end Stack
 

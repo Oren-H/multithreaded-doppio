@@ -62,7 +62,7 @@ theorem zcode_inter (p q : PropWhen) :
 def comb (acc c : Nat) : Nat := if c = 0 then 0 else max acc c
 
 theorem comb_one {c : Nat} (h : c ≤ 2) : comb 1 c = c := by
-  unfold comb; split <;> omega
+  unfold comb; split <;> lia
 
 theorem comb_zero (acc : Nat) : comb acc 0 = 0 := by simp [comb]
 
@@ -72,7 +72,7 @@ theorem comb_max {acc c d : Nat} (hc : c ≠ 0) :
   by_cases hd : d = 0
   · simp [hd]
   · simp only [hc, hd, or_self, ite_false]
-    split <;> omega
+    split <;> lia
 
 theorem zclass_zero : zclass .zero = 1 := rfl
 theorem zclass_succ (a : Level) : zclass (.succ a) = 0 := rfl
@@ -96,7 +96,7 @@ theorem split8 {lo r : BitVec 64} (h : lo.toNat + 8 ≤ r.toNat) :
     memRegion lo (r.toNat - lo.toNat) = memRegion (r - 8#64) 8 ∗ memRegion lo ((r - 8#64).toNat - lo.toNat) := by
   rw [memRegion_split_below (n := 8) h]
   have e : (r - 8#64).toNat = r.toNat - 8 := by
-    have := r.isLt; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    have := r.isLt; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e]
 
 omit [XHost] in
@@ -105,11 +105,11 @@ theorem split24 {lo T : BitVec 64} (h : lo.toNat + 24 ≤ T.toNat) :
     memRegion lo (T.toNat - lo.toNat) = memRegion (T - 8#64) 8 ∗ memRegion (T - 16#64) 8 ∗
       memRegion (T - 24#64) 8 ∗ memRegion lo ((T - 24#64).toNat - lo.toNat) := by
   have hT := T.isLt
-  have e8 : (T - 8#64).toNat = T.toNat - 8 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have e16 : (T - 16#64).toNat = T.toNat - 16 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have e1 : T - 8#64 - 8#64 = T - 16#64 := by bv_omega
-  have e2 : T - 16#64 - 8#64 = T - 24#64 := by bv_omega
-  rw [split8 (by omega), split8 (r := T - 8#64) (by omega), e1, split8 (r := T - 16#64) (by omega), e2]
+  have e8 : (T - 8#64).toNat = T.toNat - 8 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have e16 : (T - 16#64).toNat = T.toNat - 16 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have e1 : T - 8#64 - 8#64 = T - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : T - 16#64 - 8#64 = T - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [split8 (by lia), split8 (r := T - 8#64) (by lia), e1, split8 (r := T - 16#64) (by lia), e2]
 
 omit [XHost] in
 /-- At a give-up: any heap, the caller's frame `R` kept. -/
@@ -126,7 +126,7 @@ theorem tagNe {X : BitVec 32} {c : Nat} (hX : X = BitVec.ofNat 32 c) (d : Nat)
   rw [hX]; intro he
   have := congrArg BitVec.toNat he
   simp only [BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 /-! ## The cut table -/
 

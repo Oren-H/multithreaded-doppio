@@ -14,7 +14,7 @@ open ConLecheX86.F2.Prove.F9.RoChunks (rodata_length rodata_data lab_nil lab_key
 
 namespace ConLecheX86.F2.Tables.FrAccImage
 
-open ConLecheX86.Text.Version26 (rodata)
+open ConLecheX86.Text.Version29 (rodata)
 
 /-- **A label of the `.rodata` and the `n` directives after it are in the text's image** for `m` bytes, `m` at
 most their summed widths. -/
@@ -109,29 +109,29 @@ include hro
 
 theorem tabAcc_xh : @ConLecheX86.Prove.F1.PgTables.TabAcc (xhostOf code rodata k0 k1 a t) := by
   unfold ConLecheX86.Prove.F1.PgTables.TabAcc
-  exact ⟨rdOK_at_label (n := 162) hro rodata_data lab_keys (by have := rodata_length; omega) keys_len,
-    rdOK_at_label (n := 324) hro rodata_data lab_desc (by have := rodata_length; omega) desc_len,
-    rdOK_at_label (n := 16) hro rodata_data lab_binfo (by have := rodata_length; omega) binfo_len,
-    rdOK_at_label (n := 8) hro rodata_data lab_hstr (by have := rodata_length; omega) hstr_len,
-    rdOK_at_label (n := 4) hro rodata_data lab_hreg (by have := rodata_length; omega) hreg_len⟩
+  exact ⟨rdOK_at_label (n := 162) hro rodata_data lab_keys (by have := rodata_length; lia) keys_len,
+    rdOK_at_label (n := 324) hro rodata_data lab_desc (by have := rodata_length; lia) desc_len,
+    rdOK_at_label (n := 16) hro rodata_data lab_binfo (by have := rodata_length; lia) binfo_len,
+    rdOK_at_label (n := 8) hro rodata_data lab_hstr (by have := rodata_length; lia) hstr_len,
+    rdOK_at_label (n := 4) hro rodata_data lab_hreg (by have := rodata_length; lia) hreg_len⟩
 
 theorem descAcc_xh : @ConLecheX86.Prove.F1.Desc.DescAcc (xhostOf code rodata k0 k1 a t) := by
   unfold ConLecheX86.Prove.F1.Desc.DescAcc
-  exact ⟨rdOK_at_label (n := 132) hro rodata_data lab_type (by have := rodata_length; omega) type_len,
-    rdOK_at_label (n := 68) hro rodata_data lab_ctor (by have := rodata_length; omega) ctor_len,
-    rdOK_at_label (n := 92) hro rodata_data lab_rec (by have := rodata_length; omega) rec_len,
-    rdOK_at_label (n := 28) hro rodata_data lab_rule (by have := rodata_length; omega) rule_len,
-    rdOK_at_label (n := 44) hro rodata_data lab_ind (by have := rodata_length; omega) ind_len⟩
+  exact ⟨rdOK_at_label (n := 132) hro rodata_data lab_type (by have := rodata_length; lia) type_len,
+    rdOK_at_label (n := 68) hro rodata_data lab_ctor (by have := rodata_length; lia) ctor_len,
+    rdOK_at_label (n := 92) hro rodata_data lab_rec (by have := rodata_length; lia) rec_len,
+    rdOK_at_label (n := 28) hro rodata_data lab_rule (by have := rodata_length; lia) rule_len,
+    rdOK_at_label (n := 44) hro rodata_data lab_ind (by have := rodata_length; lia) ind_len⟩
 
 theorem cls_rdOK_xh :
     @RdOK (xhostOf code rodata k0 k1 a t) (@ConLecheX86.Prove.F1.PsStr.clsAddr (xhostOf code rodata k0 k1 a t))
       512 :=
-  rdOK_at_label (n := 512) hro rodata_data lab_cls (by have := rodata_length; omega) cls_len
+  rdOK_at_label (n := 512) hro rodata_data lab_cls (by have := rodata_length; lia) cls_len
 
 /-- **`h_nil`**: the 16 bytes at `pf_nat__nil` are in the text's image. -/
 theorem nil_img : ∀ j, j < 16 → ConLecheX86.Check.V2.ImageSet code rodata k0 k1
     (((Kraken.Labels.label! "pf_nat__nil").toBitVec.toNat + j) % 2 ^ 64) :=
-  imageSet_at_label (n := 16) hro rodata_data lab_nil (by have := rodata_length; omega) nil_len
+  imageSet_at_label (n := 16) hro rodata_data lab_nil (by have := rodata_length; lia) nil_len
 
 /-- **`h_pre`** at `preB := Value.prelude3`: the prelude's bytes at `fr_main__prelude_text` are in the image. -/
 theorem pre_img : ∀ j, j < ConLecheX86.F2.Compose.Value.prelude3.length → ConLecheX86.Check.V2.ImageSet code rodata

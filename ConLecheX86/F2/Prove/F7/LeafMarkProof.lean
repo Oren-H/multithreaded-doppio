@@ -122,7 +122,7 @@ omit [XHost] in
 /-- The slot address with kind 12's offset is the area's byte `16 * slotJ e`. -/
 theorem slotA_off (x : GoArgs) :
     x.wbase + BitVec.ofNat 64 (16 * ConLecheX86.Prove.Walk.slotOf (BitVec.ofNat 64 x.e)) + 12582912#64 = x.wbase + BitVec.ofNat 64 (16 * slotJ x.e) := by
-  have h0 : 16 * ConLecheX86.Prove.Walk.slotOf (BitVec.ofNat 64 x.e) + 12582912 = 16 * slotJ x.e := by simp only [slotJ, kslot, leafKind, kSlots]; omega
+  have h0 : 16 * ConLecheX86.Prove.Walk.slotOf (BitVec.ofNat 64 x.e) + 12582912 = 16 * slotJ x.e := by simp only [slotJ, kslot, leafKind, kSlots]; lia
   rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat, h0]
 
 omit [XHost] in
@@ -132,8 +132,8 @@ theorem slot_cells_at (a A : BitVec 64) (ws : List (BitVec 64)) (j : Nat)
     (hA : A + 12582912#64 = a + BitVec.ofNat 64 (16 * j)) (hj : 2 * j + 1 < ws.length) :
     (a ↦₆₄* ws) = (((A + 12582912#64) ↦₆₄ wKey ws j) ∗ (((A + 12582920#64) ↦₃₂ wGen ws j) ∗
       (((A + 12582924#64) ↦₃₂ wRes ws j) ∗ ConLecheX86.Prove.F11.SlotRest a ws (16 * j)))) := by
-  have e8 : A + 12582920#64 = A + 12582912#64 + 8#64 := by bv_omega
-  have e12 : A + 12582924#64 = A + 12582912#64 + 12#64 := by bv_omega
+  have e8 : A + 12582920#64 = A + 12582912#64 + 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e12 : A + 12582924#64 = A + 12582912#64 + 12#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e8, e12]
   exact slot_cells a (A + 12582912#64) ws j hA hj
 
@@ -144,8 +144,8 @@ theorem slot_join_at (a A : BitVec 64) (ws : List (BitVec 64)) (j : Nat)
     (g r : BitVec 32) :
     (((A + 12582912#64) ↦₆₄ key) ∗ (((A + 12582920#64) ↦₃₂ g) ∗ (((A + 12582924#64) ↦₃₂ r) ∗
       ConLecheX86.Prove.F11.SlotRest a ws (16 * j)))) = (a ↦₆₄* wPut ws j key g r) := by
-  have e8 : A + 12582920#64 = A + 12582912#64 + 8#64 := by bv_omega
-  have e12 : A + 12582924#64 = A + 12582912#64 + 12#64 := by bv_omega
+  have e8 : A + 12582920#64 = A + 12582912#64 + 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e12 : A + 12582924#64 = A + 12582912#64 + 12#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e8, e12]
   exact slot_join' a (A + 12582912#64) ws j hA hj key g r
 
@@ -156,12 +156,12 @@ theorem off_eq' (wbase : BitVec 64) {J : Nat} (hJ : J < 2 ^ 64) : (wbase + BitVe
 omit [XHost] in
 theorem slotJ_lt (e : Nat) : 2 * slotJ e + 1 < aWords := by
   have := slotOf_lt (BitVec.ofNat 64 e)
-  simp only [slotJ, kslot, leafKind, kSlots, aWords, kWords] at *; omega
+  simp only [slotJ, kslot, leafKind, kSlots, aWords, kWords] at *; lia
 
 omit [XHost] in
 theorem slotJ16 (e : Nat) : 16 * slotJ e + 16 ≤ 8 * aWords := by
   have := slotOf_lt (BitVec.ofNat 64 e)
-  simp only [slotJ, kslot, leafKind, kSlots, aWords, kWords] at *; omega
+  simp only [slotJ, kslot, leafKind, kSlots, aWords, kWords] at *; lia
 
 omit [XHost] in
 /-- The area after the put keeps its length, (WG) and the other kinds dead. -/
@@ -169,7 +169,7 @@ theorem wsP_ok {x : GoArgs} (hml : x.mws.length = aWords) (hst : StampsLe x.gen 
     (hdead : DeadExcept leafKind x.gen x.mws) :
     (wsP x).length = aWords ∧ StampsLe x.gen (wsP x) ∧ DeadExcept leafKind x.gen (wsP x) := by
   have hj := slotJ_lt x.e
-  refine ⟨by rw [wsP, length_wPut, hml], stamps_put hst _ (by omega) _ _, deadExcept_put hdead (slotOf_lt _) _ _⟩
+  refine ⟨by rw [wsP, length_wPut, hml], stamps_put hst _ (by lia) _ _, deadExcept_put hdead (slotOf_lt _) _ _⟩
 
 omit [XHost] in
 /-- The invariant at the parent `e` right after its put. -/

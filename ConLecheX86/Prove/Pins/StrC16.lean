@@ -50,7 +50,7 @@ theorem str_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData} {r v 
   have e : memRegion (r - BitVec.ofNat 64 D) D = memRegion (r - 16#64) 8 ∗ memRegion (r - 8#64) 8 := by
     rw [show D = 8 + 8 from rfl, memRegion_split (r - BitVec.ofNat 64 (8 + 8)) 8 8 (by decide)]
     rw [show r - BitVec.ofNat 64 (8 + 8) = r - 16#64 from rfl,
-      show r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 by bv_omega]
+      show r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   rw [hr, e]
   simp only [pnStrC, cells]
   rw [ro_split1 x.p x.L hL1]
@@ -64,13 +64,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, hal, ⟨hdi, hS, hLI, hbl, hcap, hpos⟩, ⟨hrL, hrc, hrb, hws, hwb, hrK⟩, hsr,
     hsw⟩ := hpre
-  have hL1 : 1 ≤ x.L.length := by obtain ⟨⟨e, he, hlen⟩, -⟩ := hLI; omega
+  have hL1 : 1 ≤ x.L.length := by obtain ⟨⟨e, he, hlen⟩, -⟩ := hLI; lia
   simp only [cells] at hmem ⊢
   have r0 := rd_at (Q := (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (s.regs.rsp.toBitVec - 16#64) 16 ∗
       (((x.p ↦ᵣ x.L) ∗ (clsAddr ↦ᵣ clsBytes) ∗ ((x.S + 1616#64) ↦₆₄ᵣ x.base) ∗
         ((x.S + 2176#64) ↦₆₄ᵣ BitVec.ofNat 64 x.cap) ∗
         ((x.S + 864#64) ↦₆₄* [x.w0, x.w1]) ∗ (x.base ↦ₛ x.buf)) ∗ R))
-    (a := x.p) (L := x.L) (addr := s.regs.rdi.toBitVec) 0 .W8 (by xent) (by simp only [Width.bytes]; omega)
+    (a := x.p) (L := x.L) (addr := s.regs.rdi.toBitVec) 0 .W8 (by xent) (by simp only [Width.bytes]; lia)
     (by rw [hdi]; simp)
   have hrL' : X86WP.RdOK s.regs.rdi.toBitVec x.L.length := hdi ▸ hrL
   have hws' : X86WP.WrOK (s.regs.r14.toBitVec + 864#64) 16 := hS ▸ hws
@@ -91,7 +91,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
     xent
   case hal =>
     show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   case hdf => exact hdf
   case hargs =>
     exact ⟨by show s.regs.rdi.toBitVec + 1#64 = x.p + 1#64; rw [hdi],
@@ -100,10 +100,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
     refine ⟨?_, hrc, hrb, hws, hwb, hrK⟩
     show X86WP.RdOK (x.p + 1#64) (x.L.drop 1).length
     rw [List.length_drop]
-    exact hrL.within (by rw [X86WP.bv_add_sub_cancel_left]; simp; omega)
+    exact hrL.within (by rw [X86WP.bv_add_sub_cancel_left]; simp; lia)
   case hstk =>
     show X86WP.Mech.StackAt 0 (s.regs.rsp.toBitVec - 8#64 - 8#64)
-    exact ⟨hsr.within (by bv_omega), hsw.within (by bv_omega)⟩
+    exact ⟨hsr.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)), hsw.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))⟩
   case hend =>
     intro ra' a' s' hends hm'
     exact X86WP.Runs.done (Or.inl (Or.inr ⟨⟨hends.1, hends.2.1.trans hsaved.2.2.2.2.1,
@@ -135,7 +135,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
           rintro rfl
           rw [List.getElem?_eq_getElem hL1, h0] at he
           exact absurd (Option.some.inj he) (by decide)
-        omega
+        lia
       rcases hwh with ⟨hp, hb, hn, hnb, hby⟩ | ⟨hp, hbl', -, -⟩
       · change ptr = x.p + 1#64 at hp
         change buf' = x.buf at hb
@@ -150,7 +150,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
         xend
         exfalso
         exact ro_rw_false (B := buf') (hpe.symm.trans hp) hL9
-          (by intro e; rw [e, List.length_nil] at hbl'; omega) (hm.mono (by xent))
+          (by intro e; rw [e, List.length_nil] at hbl'; lia) (hm.mono (by xent))
 
 /-- **`pn_str` meets `StrC16.pnStrC`** on every host that holds its code, at every placement `k`, when the code at
 `ps_str` meets the capped contract `PsStrC16.psStrC` with reservation 0. -/

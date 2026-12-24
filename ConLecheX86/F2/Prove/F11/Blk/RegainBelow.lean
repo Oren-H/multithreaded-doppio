@@ -113,7 +113,7 @@ theorem regain_below {rb rt1 rt2 rt5 rt₃ rl : BitVec 64} {x : RbA} {b : Blk}
           memRegion (shRecs hdr + BitVec.ofNat 64 (48 * x.nR)) (round8 (4 * x.nT) + round8 (4 * x.nC))) ∗
         G) ∗ restrictReg rt2 (rl.toNat - rt2.toNat) F') :
     m ⊨ memRegion rb (rt₃.toNat - rb.toNat) ∗ (b.bb ↦₆₄* b.bw) ∗ G ∗ F' := by
-  have h12 : rt1.toNat ≤ rt2.toNat := by have := L.top; omega
+  have h12 : rt1.toNat ≤ rt2.toNat := by have := L.top; lia
   have hrec := Part255.rb_records_region_wr (b := b) L hcw (Nat.le_of_lt rt2.isLt)
   have h1 : m ⊨ memRegion rt2 (rt5.toNat - rt2.toNat) ∗
       (((memRegion rt1 (rt2.toNat - rt1.toNat) ∗ (b.bb ↦₆₄* b.bw)) ∗ G) ∗ F') :=

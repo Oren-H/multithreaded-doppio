@@ -57,14 +57,14 @@ theorem frame_split {lo r : BitVec 64} (h : lo.toNat + 168 ≤ r.toNat) :
     memRegion lo (r.toNat - lo.toNat) =
       memRegion (r - 32#64) 32 ∗ memRegion (r - 168#64) 136 ∗ memRegion lo ((r - 168#64).toNat - lo.toNat) := by
   have hr := r.isLt
-  rw [memRegion_split_below (n := 32) (by omega)]
+  rw [memRegion_split_below (n := 32) (by lia)]
   have e1 : r.toNat - 32 - lo.toNat = (r - 32#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have h2 : lo.toNat + 136 ≤ (r - 32#64).toNat := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have h2 : lo.toNat + 136 ≤ (r - 32#64).toNat := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e1, memRegion_split_below (n := 136) h2]
-  have e2 : r - 32#64 - BitVec.ofNat 64 136 = r - 168#64 := by bv_omega
+  have e2 : r - 32#64 - BitVec.ofNat 64 136 = r - 168#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e3 : (r - 32#64).toNat - 136 - lo.toNat = (r - 168#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e2, e3]
 
 /-! ## The environment's records -/
@@ -138,7 +138,7 @@ theorem wpS_sepExists [XHost] {α : Sort _} {p : Program} {Q : MachineData → P
 
 theorem zext32A {v : BitVec 64} {n : Nat} (hv : v.toNat = n) (hn : n < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 v)).toNat = n := by
-  simp only [BitVec.toNat_setWidth]; omega
+  simp only [BitVec.toNat_setWidth]; lia
 
 /-- The arguments of a callee: the caller's with the image `x`, the state `σ`, the fuel `φ` and the callee's `a`. -/
 abbrev nx {α β : Type} {V : KView} (y : KArgs V α) (x : KImg V) (σ : RState) (φ : Nat) (a : β) : KArgs V β :=

@@ -36,7 +36,7 @@ theorem arm_proj {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Machin
   obtain ⟨hbx, h13, h12, -⟩ := h.head
   have hl : LiveE g.σ.store g.s.t := by rw [LiveE, hv]; rfl
   obtain ⟨-, h3, -, -, h32⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.App.live_facts h.rep.1 hl
-  have hbn : s.regs.rbx.toBitVec.toNat = g.s.t := by rw [hbx, BitVec.toNat_ofNat]; omega
+  have hbn : s.regs.rbx.toBitVec.toNat = g.s.t := by rw [hbx, BitVec.toNat_ofNat]; lia
   obtain rfl := h.rbp
   simp only [Mem, ConLecheX86.F2.Prove.F7.Infer.Body.App.KCells_eq, HwC] at hmem ⊢
   rw [← h15] at hmem ⊢
@@ -44,7 +44,7 @@ theorem arm_proj {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Machin
   case ht =>
     rename_i hm1
     have hmode : g.s.mode = 1 := h.mode_eq hm1 (by decide)
-    refine exit_lab hkp hf h (by simp only [armL]; omega) .hand rfl (fun m hm => ⟨g, ?_, ?_⟩)
+    refine exit_lab hkp hf h (by simp only [armL]; lia) .hand rfl (fun m hm => ⟨g, ?_, ?_⟩)
     · refine (h.fway ⟨by simp [armL], by simp [armL]⟩).did (s' := g.s) (w' := g.w) ?_ hl rfl rfl h.df rfl rfl ⟨hbx, h13, h12, trivial⟩
         (h.hw.to (by simp [armL]) (by simp [armL, Lab.looseC]) (by simp [armL]) (by simp) ⟨rfl, rfl, rfl, rfl, rfl⟩) (NoteOK.mono (show NoteOK wm g.s.sb _ _ _ _ from h.note) (Nat.zero_le _))
       show wmStepF2 L _ .disp _ _ = _
@@ -56,14 +56,14 @@ theorem arm_proj {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Machin
     have hmode : g.s.mode ≠ 1 := fun e => by
       have := h.hw.mode; rw [e] at this; rw [this] at hm1; exact absurd hm1 (by decide)
     have e : wmMeas g.σ.store g.φ (armL false) g.s = wmMeas g.σ.store g.φ .disp g.s := rfl
-    refine ExitS_congr rfl rfl ?_ (hopen S i x g _ _ (h.same rfl rfl) hv (lbr_ne_zero16 h.rep.1 hv (by rw [← hbn]; exact hz)) hmode (by rw [e]; omega))
+    refine ExitS_congr rfl rfl ?_ (hopen S i x g _ _ (h.same rfl rfl) hv (lbr_ne_zero16 h.rep.1 hv (by rw [← hbn]; exact hz)) hmode (by rw [e]; lia))
     simp only [Mem, ConLecheX86.F2.Prove.F7.Infer.Body.App.KCells_eq, HwC]; rw [← h15]
   case h.hf.h.hf =>
     rename_i hm1 hz
     have hmode : g.s.mode ≠ 1 := fun e => by
       have := h.hw.mode; rw [e] at this; rw [this] at hm1; exact absurd hm1 (by decide)
     have hz' : g.σ.store.lbr g.s.t = 0 := lbr_zero16 h.rep.1 hv (by rw [← hbn]; exact hz)
-    refine exit_lab hkp hf h (by simp only [armL]; omega) .pk rfl (fun m hm => ⟨g, ?_, ?_⟩)
+    refine exit_lab hkp hf h (by simp only [armL]; lia) .pk rfl (fun m hm => ⟨g, ?_, ?_⟩)
     · refine (h.fway ⟨by simp [armL], by simp [armL]⟩).did (s' := g.s) (w' := g.w) ?_ hl rfl rfl h.df rfl rfl ⟨hbx, h13, h12, trivial⟩
         (h.hw.to (by simp [armL]) (by simp [armL, Lab.looseC]) (by simp [armL]) (by simp) ⟨rfl, rfl, rfl, rfl, rfl⟩) (show NoteOK wm g.s.sb _ _ _ _ from h.note)
       show wmStepF2 L _ .disp _ _ = _

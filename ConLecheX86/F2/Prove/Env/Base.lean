@@ -35,13 +35,13 @@ theorem name_word_lt {st : Store} {img : StoreImg2} {h : Handle} {v : NodeN} (ho
 theorem CRecAt.rax_ne_zero {st : Store} {V : EnvV} {img : StoreImg2} {e : ConLecheX86.Prove.Env.EnvImg} {c : CInfoH}
     {rax rdx : BitVec 64} (hr : EnvRep st V img e) (h : ConLecheX86.Prove.Env.CRecAt e c rax rdx) : rax ≠ 0#64 := by
   obtain ⟨o, ⟨rfl, -, hc⟩ | ⟨rfl, -, hc⟩⟩ := h
-  · exact ConLecheX86.Prove.Env.addr_ne_zero_le hr.eb_geom (by have := hc.1; have := hr.et_le; omega)
-  · exact ConLecheX86.Prove.Env.addr_ne_zero hr.rb_geom (by have := hc.1; have := hr.rt_le; omega)
+  · exact ConLecheX86.Prove.Env.addr_ne_zero_le hr.eb_geom (by have := hc.1; have := hr.et_le; lia)
+  · exact ConLecheX86.Prove.Env.addr_ne_zero hr.rb_geom (by have := hc.1; have := hr.rt_le; lia)
 
 /-- A found table's address is not 0. -/
 theorem TableAt.rax_ne_zero {st : Store} {V : EnvV} {img : StoreImg2} {e : ConLecheX86.Prove.Env.EnvImg} {t : ProjTableH}
     {rax rdx rcx : BitVec 64} (hr : EnvRep st V img e) (h : ConLecheX86.Prove.Env.TableAt e t rax rdx rcx) : rax ≠ 0#64 := by
   obtain ⟨o, p, c, -, -, rfl, -, -, -, -, -, hb, -⟩ := h
-  exact ConLecheX86.Prove.Env.addr_ne_zero_le hr.eb_geom (by unfold ConLecheX86.Prove.Env.tableWords at hb; have := hr.et_le; omega)
+  exact ConLecheX86.Prove.Env.addr_ne_zero_le hr.eb_geom (by unfold ConLecheX86.Prove.Env.tableWords at hb; have := hr.et_le; lia)
 
 end ConLecheX86.F2.Prove.Env

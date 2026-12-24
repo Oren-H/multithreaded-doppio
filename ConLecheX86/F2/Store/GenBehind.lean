@@ -82,7 +82,7 @@ theorem GenOKx.n_le (hg : GenOKx st t) : t.n ≤ 2 ^ 31 := Nat.pow_le_pow_right 
 theorem GenOKx.seqLen_lt (hg : GenOKx st t) : t.seqLen < 2 ^ 32 := by
   have := hg.n_le
   unfold GenImg.seqLen
-  omega
+  lia
 
 /-- An empty slot exists (the count is below the capacity). -/
 theorem GenOKx.exists_zero (hg : GenOKx st t) : ∃ i, i < t.n ∧ t.slot i = 0#64 := by
@@ -96,7 +96,7 @@ theorem GenOKx.exists_zero (hg : GenOKx st t) : ∃ i, i < t.n ∧ t.slot i = 0#
   have h1 := hg.count
   have h2 := hg.limit
   have h3 := hg.limit_lt
-  omega
+  lia
 
 /-- **The end of the loop**: every path meets an empty slot within `520 + n` steps. -/
 theorem GenOKx.exists_empty (hg : GenOKx st t) (v : Node) : ∃ d, d < t.seqLen ∧ t.slot (t.way v d) = 0#64 := by
@@ -109,7 +109,7 @@ theorem GenOKx.next_lt (hg : GenOKx st t) {v : Node} {d : Nat} (hb : ∀ e, e < 
     d + 1 < t.seqLen := by
   refine Nat.lt_of_not_le fun hc => ?_
   obtain ⟨de, hde, hz⟩ := hg.exists_empty v
-  exact hb de (by omega) hz
+  exact hb de (by lia) hz
 
 /-- An occupied slot: a live T_GEN node at a handle in `[1, 2^32)`, its low half the node's `hash32`. -/
 theorem GenOKx.occupied (hg : GenOKx st t) (hwf : st.WF) {i : Nat} (hi : i < t.n) (hs : t.slot i ≠ 0#64) :
@@ -194,7 +194,7 @@ theorem GenOKx.put_fix (hg : GenOKx st t) (hwf : st.WF) {v : Node} (hin : inGen 
       rw [t.put_slot_ne hij]
     · exact hjn
   · show t.count + 1 ≤ t.limit
-    omega
+    lia
   · intro i hi hs
     by_cases hij : i = j
     · subst hij
@@ -211,7 +211,7 @@ theorem GenOKx.put_fix (hg : GenOKx st t) (hwf : st.WF) {v : Node} (hin : inGen 
       refine ⟨v', ?_, hin', hsw⟩
       have := gen_span hwf hv'
       have := Node.words_pos v'
-      rw [hnode', ite_eq_right (by simp only [Handle] at *; omega)]
+      rw [hnode', ite_eq_right (by simp only [Handle] at *; lia)]
       exact hv'
   · intro h v' hv' hin'
     rw [hnode'] at hv'
@@ -228,7 +228,7 @@ theorem GenOKx.put_fix (hg : GenOKx st t) (hwf : st.WF) {v : Node} (hin : inGen 
         have hlt := (handle_bounds hwf hgw)
         have hsp := gen_span hwf hgw
         have := Node.words_pos w
-        rw [hnode', ite_eq_right (by simp only [Handle] at *; omega)]
+        rw [hnode', ite_eq_right (by simp only [Handle] at *; lia)]
         exact hgw
       right
       have hb := handle_bounds hwf hv'

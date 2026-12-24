@@ -11,18 +11,18 @@ theorem Below.refl (vis : HSet) (c : Nat) : Below vis vis c := fun _ hy => Or.in
 
 theorem Below.trans {a b d : HSet} {c c' : Nat} (h1 : Below a b c) (h2 : Below b d c') :
     Below a d (max c c') := fun y hy =>
-  (h2 y hy).elim (fun hb => (h1 y hb).elim Or.inl (fun hl => Or.inr (by omega))) (fun hl => Or.inr (by omega))
+  (h2 y hy).elim (fun hb => (h1 y hb).elim Or.inl (fun hl => Or.inr (by lia))) (fun hl => Or.inr (by lia))
 
 theorem Below.mono {a b : HSet} {c c' : Nat} (h1 : Below a b c) (hle : c ≤ c') : Below a b c' := fun y hy =>
-  (h1 y hy).elim Or.inl (fun hl => Or.inr (by omega))
+  (h1 y hy).elim Or.inl (fun hl => Or.inr (by lia))
 
 theorem Below.insert {a b : HSet} {h : Nat} (h1 : Below a b h) : Below a (b.insert h) (h + 1) := by
   intro y hy
   rw [Std.HashSet.contains_insert] at hy
   rcases Bool.or_eq_true_iff.mp hy with hy | hy
   · have e : @Eq Nat h y := beq_iff_eq.mp hy
-    exact Or.inr (by omega)
-  · exact (h1 y hy).elim Or.inl (fun hl => Or.inr (by omega))
+    exact Or.inr (by lia)
+  · exact (h1 y hy).elim Or.inl (fun hl => Or.inr (by lia))
 
 theorem seqW_eq {σ : Type} {r : Option (Bool × σ)} {k : σ → Option (Bool × σ)} {p : Bool × σ}
     (h : seqW r k = some p) :
@@ -56,10 +56,10 @@ theorem seqW_step {vis vis' : HSet} {h : Nat} {b : Bool} {r : Option (Bool × HS
   · have hb := hr false s hs
     obtain ⟨hb1, hb2⟩ := Prod.mk.inj hp
     rw [hb1, hb2]
-    refine ⟨hb.mono (by omega), ?_⟩
+    refine ⟨hb.mono (by lia), ?_⟩
     cases hc : s.contains h
     · rfl
-    · exact absurd ((hb h hc).resolve_right (by omega)) (by rw [hvis]; decide)
+    · exact absurd ((hb h hc).resolve_right (by lia)) (by rw [hvis]; decide)
   · exact hk s (hr true s hs) hks
 
 /-- **Only handles at most the walked node enter the visited set** (any base). -/
@@ -73,7 +73,7 @@ theorem crGo_below {st : Store} {V : EnvV} {lN : Bool} {lS : Bool × Bool} {base
   intro vis vis' b hres
   have sub : ∀ c : Nat, c < h → ∀ s0, Below vis s0 h → ∀ b s, crGo st V lN lS base c s0 = some (b, s) →
       Below vis s h := fun c hc s0 h0 b s hs =>
-    (h0.trans (ih c hc s0 s b hs).1).mono (by omega)
+    (h0.trans (ih c hc s0 s b hs).1).mono (by lia)
   rw [crGo] at hres
   split at hres
   · rename_i hc

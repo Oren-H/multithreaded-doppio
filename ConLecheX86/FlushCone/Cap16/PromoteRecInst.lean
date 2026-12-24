@@ -40,24 +40,24 @@ omit [X86WP.XHost]
 
 theorem RunIn.far (h : RunIn ws o p run) (q : Nat) (hq : q + 1 ≤ p ∨ 2 * p + run.length ≤ 2 * q) :
     (setHalves ws (2 * p) run).getD q 0 = ws.getD q 0 :=
-  getD_setHalves_out ws (2 * p) run h.hj q (by omega)
+  getD_setHalves_out ws (2 * p) run h.hj q (by lia)
 
 theorem RunIn.out (h : RunIn ws o p run) : ∀ q, q < o ∨ o + crecSize ws o ≤ q →
     (setHalves ws (2 * p) run).getD q 0 = ws.getD q 0 := fun q hq =>
-  h.far q (by have := h.ho6; have := h.hend; omega)
+  h.far q (by have := h.ho6; have := h.hend; lia)
 
 theorem RunIn.hdr (h : RunIn ws o p run) (d : Nat) (hd : d < 6) :
     (setHalves ws (2 * p) run).getD (o + d) 0 = ws.getD (o + d) 0 :=
-  h.far (o + d) (Or.inl (by have := h.ho6; omega))
+  h.far (o + d) (Or.inl (by have := h.ho6; lia))
 
 theorem RunIn.w0 (h : RunIn ws o p run) : WAgree ws (setHalves ws (2 * p) run) 0 1 :=
-  fun q _ h2 => h.far q (Or.inl (by have := h.ho6; omega))
+  fun q _ h2 => h.far q (Or.inl (by have := h.ho6; lia))
 
 theorem RunIn.len (h : RunIn ws o p run) : (setHalves ws (2 * p) run).length = ws.length :=
   length_setHalves ws (2 * p) run h.hj
 
 theorem RunIn.w_o (h : RunIn ws o p run) : (setHalves ws (2 * p) run).getD o 0 = ws.getD o 0 :=
-  h.far o (Or.inl (by have := h.ho6; omega))
+  h.far o (Or.inl (by have := h.ho6; lia))
 
 theorem RunIn.size_eq (h : RunIn ws o p run) : crecSize (setHalves ws (2 * p) run) o = crecSize ws o := by
   unfold crecSize; rw [h.w_o]
@@ -66,13 +66,13 @@ theorem RunIn.kind_eq (h : RunIn ws o p run) : kindOf (setHalves ws (2 * p) run)
   unfold kindOf; rw [h.w_o]
 
 theorem RunIn.c5_eq (h : RunIn ws o p run) : c5Of (setHalves ws (2 * p) run) o = c5Of ws o := by
-  unfold c5Of; rw [h.hdr 5 (by omega)]
+  unfold c5Of; rw [h.hdr 5 (by lia)]
 
 theorem RunIn.fb_eq (h : RunIn ws o p run) : fireBase (setHalves ws (2 * p) run) o = fireBase ws o := by
-  simp only [fireBase, rulesExtent, h.hdr 4 (by omega)]
+  simp only [fireBase, rulesExtent, h.hdr 4 (by lia)]
 
 theorem RunIn.walked (h : RunIn ws o p run) : FireWalked (setHalves ws (2 * p) run) o ↔ FireWalked ws o := by
-  unfold FireWalked; rw [h.hdr 4 (by omega), h.fb_eq, h.size_eq]
+  unfold FireWalked; rw [h.hdr 4 (by lia), h.fb_eq, h.size_eq]
 
 theorem new_row {lim : Nat} {v : CValH} {mI rP : Nat} {isK : Bool} {rs : List RecRuleH} {ρ ρ' : Handle → Handle}
     (hc : CRecOK ws lim o (.recInfo (v.mapH ρ) mI rP isK rs))
@@ -89,9 +89,9 @@ theorem new_row {lim : Nat} {v : CValH} {mI rP : Nat} {isK : Bool} {rs : List Re
     CRecOK (setHalves ws (2 * p) run) lim o (CInfoH.mapH ρ' (.recInfo v mI rP isK rs)) ∧
       TailsIn (setHalves ws (2 * p) run) o (CInfoH.mapH ρ' (.recInfo v mI rP isK rs)) := by
   obtain ⟨h0, h1, h2, h3, h4⟩ := hc
-  have w1 := hr.hdr 1 (by omega)
-  have w2 := hr.hdr 2 (by omega)
-  have w4 := hr.hdr 4 (by omega)
+  have w1 := hr.hdr 1 (by lia)
+  have w2 := hr.hdr 2 (by lia)
+  have w4 := hr.hdr 4 (by lia)
   have hs := hr.size_eq
   have hlen : (v.mapH ρ).lps.length = v.lps.length := by simp [CValH.mapH]
   have lpsW : WAgree ws (setHalves ws (2 * p) run) (fld (ws.getD (o + 1) 0) 32 32)
@@ -99,7 +99,7 @@ theorem new_row {lim : Nat} {v : CValH} {mI rP : Nat} {isK : Bool} {rs : List Re
     intro q q1 q2
     rw [hlen] at q2
     rcases hlps q q1 q2 with e | e | e
-    · subst e; exact hr.w0 0 (by omega) (by omega)
+    · subst e; exact hr.w0 0 (by lia) (by lia)
     · exact hr.far q (Or.inl e)
     · exact hr.far q (Or.inr e)
   have e0 : CInfoH.mapH ρ' (.recInfo v mI rP isK rs) = .recInfo (v.mapH ρ') mI rP isK (rs.map (RecRuleH.mapH ρ')) :=
@@ -145,11 +145,11 @@ theorem new_fire_at (hr : RunIn ws o p run) (hp : fld (ws.getD (o + 4) 0) 32 32 
   intro h6 i hi
   rw [hr.kind_eq] at h6
   have hre : rulesExtent (setHalves ws (2 * p) run) o = rulesExtent ws o := by
-    simp only [rulesExtent, hr.hdr 4 (by omega)]
+    simp only [rulesExtent, hr.hdr 4 (by lia)]
   have hfb : (fireExtent (setHalves ws (2 * p) run) o).1 = (fireExtent ws o).1 := hr.fb_eq
   rw [hre] at hi ⊢
   rw [hfb]
-  have hi' : i < fld (ws.getD (o + 4) 0) 0 32 := by simp only [rulesExtent] at hi; omega
+  have hi' : i < fld (ws.getD (o + 4) 0) 0 32 := by simp only [rulesExtent] at hi; lia
   have e : (rulesExtent ws o).1 = p := hp
   rw [e, hfo i hi', ← e]
   exact h h6 i hi

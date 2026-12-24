@@ -15,7 +15,7 @@ open ConLecheX86.F2.Prove.Kept.MemoTable ConLecheX86.F2.Prove.Walk.InstMemo
 /-- The first table does not wrap. -/
 theorem geom_end1 {m : TblImg} (hg : TblGeom m) : m.base.toNat + 8 * m.ws.length ≤ 2 ^ 64 := by
   obtain ⟨-, -, -, -, -, -, -, h, -, -⟩ := hg
-  omega
+  lia
 
 variable [XHost]
 
@@ -40,9 +40,9 @@ theorem hit1_res {V : Tables2} {G : TblImg} (x : Args (imT0 V G)) (t : MachineDa
       some ((x.vi.2.ws.getD (Y.toNat / 8 + 3) 0).toNat, x.st) := by
   have hm0 : IMInv x.st x.vi.2.ws := (iminv_iff x.st x.vi.2.ws).mpr (htok.inv1 hwf)
   have e0 : slotW x.vi.2.ws (Y.toNat / 32) 0 = (x.vi.2.ws.getD (Y.toNat / 8) 0).toNat := by
-    unfold slotW; rw [show 4 * (Y.toNat / 32) + 0 = Y.toNat / 8 by omega]
+    unfold slotW; rw [show 4 * (Y.toNat / 32) + 0 = Y.toNat / 8 by lia]
   have e : ∀ c, slotW x.vi.2.ws (Y.toNat / 32) c = (x.vi.2.ws.getD (Y.toNat / 8 + c) 0).toNat := by
-    intro c; unfold slotW; rw [show 4 * (Y.toNat / 32) + c = Y.toNat / 8 + c by omega]
+    intro c; unfold slotW; rw [show 4 * (Y.toNat / 32) + c = Y.toNat / 8 + c by lia]
   have hk : imKeyN t.regs.rdi.toBitVec.toNat t.regs.rcx.toBitVec.toNat (vsN x) =
       some (slotW x.vi.2.ws (Y.toNat / 32) 0, slotW x.vi.2.ws (Y.toNat / 32) 1, slotW x.vi.2.ws (Y.toNat / 32) 2) := by
     rw [e0, e 1, e 2]; exact hkey
@@ -79,15 +79,15 @@ theorem r_ima : r_ima_stmt := by
     rw [heb]
     have := htacc.2.2.2.1
     rw [← h14] at this
-    exact this.sub _ 1 (by omega)
+    exact this.sub _ 1 (by lia)
   have hrT := RdOK.of_wr hwT
-  have hY8 : (J <<< 5 + 8#64).toNat = (J <<< 5).toNat + 8 := toNat_add_c (by omega)
-  have hY16 : (J <<< 5 + 16#64).toNat = (J <<< 5).toNat + 16 := toNat_add_c (by omega)
-  have hY24 : (J <<< 5 + 24#64).toNat = (J <<< 5).toNat + 24 := toNat_add_c (by omega)
-  have hr0 : RdOK (x.vi.snd.base + J <<< 5) 8 := RdOK.of_wr (slot_wr0 htacc' (by omega))
-  have hr8 : RdOK (x.vi.snd.base + J <<< 5 + 8#64) 8 := RdOK.of_wr (slot_wr htacc' 8 (by omega))
-  have hr16 : RdOK (x.vi.snd.base + J <<< 5 + 16#64) 8 := RdOK.of_wr (slot_wr htacc' 16 (by omega))
-  have hr24 : RdOK (x.vi.snd.base + J <<< 5 + 24#64) 8 := RdOK.of_wr (slot_wr htacc' 24 (by omega))
+  have hY8 : (J <<< 5 + 8#64).toNat = (J <<< 5).toNat + 8 := toNat_add_c (by lia)
+  have hY16 : (J <<< 5 + 16#64).toNat = (J <<< 5).toNat + 16 := toNat_add_c (by lia)
+  have hY24 : (J <<< 5 + 24#64).toNat = (J <<< 5).toNat + 24 := toNat_add_c (by lia)
+  have hr0 : RdOK (x.vi.snd.base + J <<< 5) 8 := RdOK.of_wr (slot_wr0 htacc' (by lia))
+  have hr8 : RdOK (x.vi.snd.base + J <<< 5 + 8#64) 8 := RdOK.of_wr (slot_wr htacc' 8 (by lia))
+  have hr16 : RdOK (x.vi.snd.base + J <<< 5 + 16#64) 8 := RdOK.of_wr (slot_wr htacc' 16 (by lia))
+  have hr24 : RdOK (x.vi.snd.base + J <<< 5 + 24#64) 8 := RdOK.of_wr (slot_wr htacc' 24 (by lia))
   refine TagByte.wpS_byte (F := ?fb) hJ (by decide) heb ?hb ?_
   case hb => xent
   intro tb
@@ -120,8 +120,8 @@ theorem r_ima : r_ima_stmt := by
   ·
     rename_i hh0 hh1 hh2
     rw [getD0] at hh0
-    rw [rd_word _ (by omega) (show 8 = 8 * 1 from rfl)] at hh1
-    rw [rd_word _ (by omega) (show 16 = 8 * 2 from rfl)] at hh2
+    rw [rd_word _ (by lia) (show 8 = 8 * 1 from rfl)] at hh1
+    rw [rd_word _ (by lia) (show 16 = 8 * 2 from rfl)] at hh2
     rw [← hh0, ← hh1, ← hh2] at hkey
     have hres := hit1_res x t htok hok.wf hrdi hcx' hY32 hkey
     refine TagByte.wpS_front (A := s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) (F := ?ff) ?hf ?_
@@ -143,7 +143,7 @@ theorem r_ima : r_ima_stmt := by
       xnormt
       exact ⟨hbx, hbp, h12, h13, h14, h15⟩
     · xnormt
-      rw [rd_word _ (by omega) (show 24 = 8 * 3 from rfl)]
+      rw [rd_word _ (by lia) (show 24 = 8 * 3 from rfl)]
       exact hres
     · xnormt
       rw [← hsp, ← h14, ← h15, cells_vi]

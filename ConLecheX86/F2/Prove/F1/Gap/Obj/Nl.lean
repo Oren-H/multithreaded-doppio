@@ -37,7 +37,7 @@ omit [XHost] in
 /-- The kind's byte, widened, as `pi_natlist` reads it. -/
 theorem id_word32 {i : Nat} (h : i < 256) : BitVec.setWidth 32 (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.ofNat 8 i))) = BitVec.ofNat 32 i := by
   apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
 
 theorem r_natlist {kk : Nat} (hk : XInfixAt code kk) (r : Nat) (hr : r ≤ 2)
     (hnl : idListC.Meets 88 (Kraken.Labels.label! "pi_natlist"))
@@ -54,7 +54,7 @@ theorem r_natlist {kk : Nat} (hk : XInfixAt code kk) (r : Nat) (hr : r ≤ 2)
   obtain ⟨hnA, hA64⟩ := ok_area x.k hfix.ok
   have hob := hfix.ob
   have hi : x.ob + (rowOf x.k j).off + 1 < (areaOf x.k cc).W.length := by
-    rw [hlA]; omega
+    rw [hlA]; lia
   obtain ⟨F, hF1, hF2⟩ := objCells_nl x.S x.k cc hi (x.p + BitVec.ofNat 64 c3) (x.L.drop c3)
   have hj := hv.j_lt
   obtain ⟨hbit, hv1, hv4, -, -, hoff256, hsub256, -, -⟩ := rows_ok x.k hk1 hk5 j hj
@@ -63,20 +63,20 @@ theorem r_natlist {kk : Nat} (hk : XInfixAt code kk) (r : Nat) (hr : r ≤ 2)
   have hm16 := tab_m x.k hk1 hk5
   have hrd := descAcc_of ⟨hk1, hk5⟩ hfix.acc.2.2.2.2.2
   rw [descWords_length] at hrd
-  have hr23 : X86WP.RdOK (s.regs.rax.toBitVec + 23#64) 1 := by rw [hax]; exact hrd.within (by simp only [rowAddr]; bv_omega)
+  have hr23 : X86WP.RdOK (s.regs.rax.toBitVec + 23#64) 1 := by rw [hax]; exact hrd.within (by simp only [rowAddr]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
   have hvi : ((rowsW x.k).getD (4 * j + 2) 0#64 >>> (8 * 7)).setWidth Width.W8.bits = BitVec.ofNat 8 (idk x.k j) := by
     rw [rowsW_get2 hk1 hk5 hj]
-    exact row_idk (by rw [hbit]; exact Nat.pow_lt_pow_right (by decide) (by omega)) (by omega) hoff256 hsub256 (by omega)
+    exact row_idk (by rw [hbit]; exact Nat.pow_lt_pow_right (by decide) (by lia)) (by lia) hoff256 hsub256 (by lia)
   unfold FMem
-  rw [hF1, NatList.ro_split x.p x.L hv.c_le, grantNl_lt r _ (by simp only [dIn]; omega)]
+  rw [hF1, NatList.ro_split x.p x.L hv.c_le, grantNl_lt r _ (by simp only [dIn]; lia)]
   xstep 1
-  refine wpS_rdRO (a := descAddr x.k + 32#64) (W := rowsW x.k) (4 * j + 2) 7 .W8 (rows_in hk1 hk5 (by xent)) (by rw [rowsW_length]; omega) (by decide)
-    (addr := s.regs.rax.toBitVec + 23#64) (by rw [hax]; simp only [rowAddr]; bv_omega) (fun r1 => ?_)
+  refine wpS_rdRO (a := descAddr x.k + 32#64) (W := rowsW x.k) (4 * j + 2) 7 .W8 (rows_in hk1 hk5 (by xent)) (by rw [rowsW_length]; lia) (by decide)
+    (addr := s.regs.rax.toBitVec + 23#64) (by rw [hax]; simp only [rowAddr]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (fun r1 => ?_)
   rw [hvi] at r1
   xrun hk
   xcallHe hnl with (⟨nlArgs (x.p + BitVec.ofNat 64 c3) (x.L.drop c3) x.S x.k cc (x.ob + (rowOf x.k j).off), idk x.k j, Q⟩ : ListA)
     (frame := f1)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [idListC, nlArgs, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     xnormt
@@ -84,7 +84,7 @@ theorem r_natlist {kk : Nat} (hk : XInfixAt code kk) (r : Nat) (hr : r ≤ 2)
   case hal =>
     have h := hfix.al
     rw [hsp] at h
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   case hdf => exact hdf
   case hargs =>
     simp only [idListC, nlArgs]
@@ -93,17 +93,17 @@ theorem r_natlist {kk : Nat} (hk : XInfixAt code kk) (r : Nat) (hr : r ≤ 2)
       rw [hsi, hbA]
     · show s.regs.r14.toBitVec = x.S
       rw [h14]; exact hfix.S
-    · have := hv.st.ok.1.2; omega
-    · exact id_word32 (by omega)
+    · have := hv.st.ok.1.2; lia
+    · exact id_word32 (by lia)
   case hacc =>
     have hacc := objAcc_tr hfix.acc hv.st.tr
     have hwA := acc_area x.k hacc
     obtain ⟨-, hw64, ⟨hwLA, hw760⟩, -, -, -⟩ := hacc
     simp only [idListC, NatList.AccX, nlArgs]
-    refine ⟨⟨?_, ?_, hwLA, hw760.within (by bv_omega), X86WP.RdOK.within_wr hw760 (by bv_omega), hw64⟩, hfix.qacc⟩
+    refine ⟨⟨?_, ?_, hwLA, hw760.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)), X86WP.RdOK.within_wr hw760 (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)), hw64⟩, hfix.qacc⟩
     · rw [List.length_drop]
-      exact NatList.rd_from hfix.rdL rfl hv.c_le (by have := hfix.li.2; have := hv.c_le; omega)
-    · exact hwA.within (by rw [off_toNat (by omega)]; omega)
+      exact NatList.rd_from hfix.rdL rfl hv.c_le (by have := hfix.li.2; have := hv.c_le; lia)
+    · exact hwA.within (by rw [off_toNat (by lia)]; lia)
   case hstk =>
     obtain ⟨hsr, hsw⟩ := hfix.stk
     have hdo : dObj r = 136 + 96 * r := rfl
@@ -112,7 +112,7 @@ theorem r_natlist {kk : Nat} (hk : XInfixAt code kk) (r : Nat) (hr : r ≤ 2)
     all_goals
       simp only [Reg64s.get64]
       rw [hsp]
-      bv_omega
+      ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   case hend =>
     intro ra' a' s' hends hm'
     exact X86WP.Runs.done (Or.inl (ob_end hends h14 h15 hkept hm'
@@ -134,15 +134,15 @@ theorem r_natlist {kk : Nat} (hk : XInfixAt code kk) (r : Nat) (hr : r ≤ 2)
     · refine ⟨⟨hsp, hbp, h12, h13, h14, h15, rfl, hkept⟩, ?_, hfix, ?_⟩
       · show s'.regs.rdx.toBitVec = x.p + BitVec.ofNat 64 (c3 + n)
         rw [hrdx, BitVec.ofNat_add, BitVec.add_assoc]
-      · exact ⟨by omega, NatList.nolf_add hv.nolf hnolf, hv.cont _ _ _ hval (vr_ids hvk hus) (by omega),
+      · exact ⟨by lia, NatList.nolf_add hv.nolf hnolf, hv.cont _ _ _ hval (vr_ids hvk hus) (by lia),
           ost_natlist hk1 hk5 hob hv.st hv.j_lt hv.key hv.free hvk xs f hxs hroom
-            (by simp only [nlArgs] at hfuel; omega)⟩
+            (by simp only [nlArgs] at hfuel; lia)⟩
     · unfold FMem
-      rw [hF2 xs f hroom, NatList.ro_split x.p x.L hv.c_le, grantNl_lt r _ (by simp only [dIn]; omega)]
+      rw [hF2 xs f hroom, NatList.ro_split x.p x.L hv.c_le, grantNl_lt r _ (by simp only [dIn]; lia)]
       simp only [nlArgs] at hm ⊢
       xnormt
       xsep hm
     · show 8 * (x.L.length + 1 - (c3 + n)) + 1 < 8 * (x.L.length + 1 - c3) + 5
-      omega
+      lia
 
 end ConLecheX86.Prove.F1.PlacedObj

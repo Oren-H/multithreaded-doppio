@@ -61,7 +61,7 @@ theorem two_word (a : BitVec 64) (d1 d2 : BitVec 8) : (a ↦ₛ [d1, d2]) = (a �
   have h2 := d2.isLt
   simp only [unpack16, List.cons.injEq, and_true]
   constructor <;> apply BitVec.eq_of_toNat_eq <;>
-    rw [BitVec.extractLsb'_toNat, Nat.shiftRight_eq_div_pow, BitVec.toNat_ofNat] <;> omega
+    rw [BitVec.extractLsb'_toNat, Nat.shiftRight_eq_div_pow, BitVec.toNat_ofNat] <;> lia
 
 /-- `,"fn":` and the two digits behind it as the word the code writes. -/
 theorem fn_cells16 (r : BitVec 64) (d1 d2 : BitVec 8) :
@@ -83,21 +83,21 @@ theorem rd_cur2 {dc : Nat} {x : LsArgs V (withTab W)} {R : SepProp} {ra : Int64}
     (w : Width) (ho : o + w.bytes ≤ 64) {addr : BitVec 64} (haddr : addr = x.base + BitVec.ofNat 64 (off x.ls j + o)) :
     X86WP.MemRd (LoopMem dc x R ra t q g r).Satisfies addr w (wordOfBytes w ((x.L.drop (off x.ls j + o)).take w.bytes)) :=
   rd_at (off x.ls j + o) w (by simp only [LoopMem]; xent)
-    (by have := in_bytes hLA hj (Nat.zero_le _) ho; omega) haddr
+    (by have := in_bytes hLA hj (Nat.zero_le _) ho; lia) haddr
 
 theorem rdok_cur2 {x : LsArgs V (withTab W)} {j : Nat} (hLA : LinesAt x.ls x.L) (hj : j < x.ls.length)
     (hrL : X86WP.RdOK x.base x.L.length) (o n : Nat) (ho : o + n ≤ 64) {addr : BitVec 64}
     (haddr : addr = x.base + BitVec.ofNat 64 (off x.ls j + o)) : X86WP.RdOK addr n :=
   X86WP.RdOK.within hrL (by
     have := in_bytes hLA hj (Nat.zero_le _) ho
-    rw [haddr, off_toNat (by have := hLA.2.2.2; omega)]; omega)
+    rw [haddr, off_toNat (by have := hLA.2.2.2; lia)]; lia)
 
 omit [XHost] in
 theorem sext_off {n : Nat} (h3 : 3 ≤ n) (h9 : n ≤ 9) :
     BitVec.signExtend 64 (BitVec.ofInt 32 ((n : Int) - 8)) = BitVec.ofNat 64 n - 8#64 := by
   have h : ∀ n : Nat, n < 10 → 3 ≤ n → BitVec.signExtend 64 (BitVec.ofInt 32 ((n : Int) - 8)) = BitVec.ofNat 64 n - 8#64 := by
     decide
-  exact h n (by omega) h3
+  exact h n (by lia) h3
 
 omit [XHost] in
 /-- The kept first digit is the cell `15(%rsp)`. -/
@@ -151,7 +151,7 @@ theorem rd_fld {dc : Nat} {x : LsArgs V (withTab W)} {R : SepProp} {ra : Int64} 
   simp only [fldA] at hi ha ⊢
   have hl : off x.ls j + o + i + w.bytes ≤ x.L.length := by
     rw [List.length_drop] at hi
-    cases w <;> simp only [Width.bytes] at hi ⊢ <;> omega
+    cases w <;> simp only [Width.bytes] at hi ⊢ <;> lia
   rw [List.drop_drop]
   exact rd_at (off x.ls j + o + i) w (by simp only [LoopMem]; xent) hl
     (by rw [ha, BitVec.add_assoc, BitVec.ofNat_add_ofNat])

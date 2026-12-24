@@ -29,7 +29,7 @@ def cntAt (ids : IdImg) (κ : Nat) : Nat := if κ = 1 then ids.nn else if κ = 2
 
 theorem placedAt {fs : Fars} {m r : RenMap} (h : PlacedMap fs m r) {κ : Nat} (h1 : 1 ≤ κ) (h3 : κ ≤ 3) :
     Placed (farAt fs κ).bound (farAt fs κ).seen (renAt m κ) (renAt r κ) := by
-  have : κ = 1 ∨ κ = 2 ∨ κ = 3 := by omega
+  have : κ = 1 ∨ κ = 2 ∨ κ = 3 := by lia
   rcases this with rfl | rfl | rfl
   · exact h.names
   · exact h.levels
@@ -55,7 +55,7 @@ theorem readAt_length : ∀ {cs : Chunks} {a : BitVec 64} {n : Nat} {ds : List (
   | c :: r, a, n, ds, h => by
     unfold readAt at h
     split at h
-    · cases h; rw [List.length_take, List.length_drop]; omega
+    · cases h; rw [List.length_take, List.length_drop]; lia
     · exact readAt_length h
 
 /-! ## What a slot says -/
@@ -106,7 +106,7 @@ theorem digs_eq {ds : List (BitVec 8)} (h : Canon (bytesU ds)) : digs (valFrom (
 /-- Twenty digits and more are a value of `10 ^ 19` and more. -/
 theorem long_ge {ds : List (BitVec 8)} (h : Canon (bytesU ds)) (hl : 20 ≤ ds.length) : 10 ^ 19 ≤ valFrom (bytesU ds) 0 := by
   have hb : (bytesU ds).length = ds.length := List.length_map _
-  refine Nat.le_trans (Nat.pow_le_pow_right (by decide) (show 19 ≤ (bytesU ds).length - 1 by omega)) (ConLecheX86.F2.Prove.F1.FarDigits.canon_ge h (by omega))
+  refine Nat.le_trans (Nat.pow_le_pow_right (by decide) (show 19 ≤ (bytesU ds).length - 1 by lia)) (ConLecheX86.F2.Prove.F1.FarDigits.canon_ge h (by lia))
 
 /-! ### A look at one slot -/
 
@@ -124,13 +124,13 @@ theorem dec_none : dec cs a b = none ↔ b = 0#64 := by
 /-- The short key is met. -/
 theorem dec_short (h0 : b ≠ 0#64) (ht : b.toNat % 2 ^ 32 = κ) (hκ : κ < 4) (ha : a.toNat = i) : dec cs a b = some ((κ, i), b.toNat / 2 ^ 32) := by
   unfold dec
-  rw [ite_eq_right h0, ite_eq_left (by omega), ht, ha]
+  rw [ite_eq_right h0, ite_eq_left (by lia), ht, ha]
 
 /-- The long key is met: the same length and kind, the same bytes. -/
 theorem dec_long (h0 : b ≠ 0#64) (hκ : κ < 4) (ht : b.toNat % 2 ^ 32 = κ + 4 + 8 * ds.length) (hr : readAt cs a ds.length = some ds) :
     dec cs a b = some ((κ, valFrom (bytesU ds) 0), b.toNat / 2 ^ 32) := by
   unfold dec farVal
-  rw [ite_eq_right h0, ite_eq_right (by omega), ht, show (κ + 4 + 8 * ds.length) / 8 = ds.length by omega, hr, show (κ + 4 + 8 * ds.length) % 4 = κ by omega]
+  rw [ite_eq_right h0, ite_eq_right (by lia), ht, show (κ + 4 + 8 * ds.length) / 8 = ds.length by lia, hr, show (κ + 4 + 8 * ds.length) % 4 = κ by lia]
 
 /-- Another entry than the short key's. -/
 theorem dec_short_ne (he : EntOK cs a b) (hi : i < 10 ^ 19) (hne : b.toNat % 2 ^ 32 = κ → a.toNat ≠ i) {x : (Nat × Nat) × Nat} (hx : dec cs a b = some x) : x.1 ≠ (κ, i) := by
@@ -140,14 +140,14 @@ theorem dec_short_ne (he : EntOK cs a b) (hi : i < 10 ^ 19) (hne : b.toNat % 2 ^
   rcases he h0 with ⟨h1, h2, h3⟩ | ⟨h1, h2, ds, hr, hc, hl⟩
   · rw [ite_eq_left h2] at hx; cases hx
     intro e; cases e; exact hne rfl rfl
-  · rw [ite_eq_right (by omega)] at hx; cases hx
+  · rw [ite_eq_right (by lia)] at hx; cases hx
     intro e
     have e2 : farVal cs a (b.toNat % 2 ^ 32 / 8) = i := congrArg Prod.snd e
     unfold farVal at e2
     rw [hr] at e2
     have := long_ge hc hl
     dsimp only at e2
-    omega
+    lia
 
 /-- Another entry than the long key's. -/
 theorem dec_long_ne (he : EntOK cs a b) (hκ : κ < 4) (hc : Canon (bytesU ds)) (hl : 20 ≤ ds.length)
@@ -159,8 +159,8 @@ theorem dec_long_ne (he : EntOK cs a b) (hκ : κ < 4) (hc : Canon (bytesU ds)) 
   have hg := long_ge hc hl
   rcases he h0 with ⟨h1, h2, h3⟩ | ⟨h1, h2, ds', hr, hc', hl'⟩
   · rw [ite_eq_left h2] at hx; cases hx
-    intro e; have e2 : a.toNat = valFrom (bytesU ds) 0 := congrArg Prod.snd e; omega
-  · rw [ite_eq_right (by omega)] at hx; cases hx
+    intro e; have e2 : a.toNat = valFrom (bytesU ds) 0 := congrArg Prod.snd e; lia
+  · rw [ite_eq_right (by lia)] at hx; cases hx
     intro e
     have e1 : b.toNat % 2 ^ 32 % 4 = κ := congrArg Prod.fst e
     have e2 : farVal cs a (b.toNat % 2 ^ 32 / 8) = valFrom (bytesU ds) 0 := congrArg Prod.snd e
@@ -169,7 +169,7 @@ theorem dec_long_ne (he : EntOK cs a b) (hκ : κ < 4) (hc : Canon (bytesU ds)) 
     have e3 : ds' = ds := bytesU_inj (canon_inj hc' hc e2)
     subst e3
     have e4 := readAt_length hr
-    exact hne (by omega) (by rw [e4]; exact hr)
+    exact hne (by lia) (by rw [e4]; exact hr)
 
 end Look
 
@@ -201,7 +201,7 @@ theorem idAcc_offIds {i : IdImg} (h : IdAcc i) : IdAcc (offIds i) := by
   rcases Nat.eq_zero_or_pos i.xl with h0 | h0
   · have e : 4 * (offIds i).cap = 4 * i.cap := by show 4 * (i.cap + i.xl) = _; rw [h0]; rfl
     exact ⟨by rw [e]; exact h.nm, by rw [e]; exact h.lv, by rw [e]; exact h.ex, WrOK.zero _, fun h => absurd rfl h⟩
-  · obtain ⟨-, h1, h2, h3⟩ := h.off (by omega)
+  · obtain ⟨-, h1, h2, h3⟩ := h.off (by lia)
     exact ⟨h1, h2, h3, WrOK.zero _, fun h => absurd rfl h⟩
 
 /-- The ghost values of a call: the cursor and the bytes from it on, the kind, the line's own number or an operand, and the reader's state. -/

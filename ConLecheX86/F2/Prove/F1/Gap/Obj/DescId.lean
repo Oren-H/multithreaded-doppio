@@ -31,7 +31,7 @@ theorem rowsFrom_length (k : Nat) : ∀ (rs : List Row) (j : Nat), (rowsFrom k j
   | [], _ => rfl
   | r :: rs, j => by
     have hl : (rowWords r (idk k j)).length = 4 := rfl
-    simp only [rowsFrom, List.length_append, hl, rowsFrom_length k rs (j + 1), List.length_cons]; omega
+    simp only [rowsFrom, List.length_append, hl, rowsFrom_length k rs (j + 1), List.length_cons]; lia
 
 theorem rowsW_length (k : Nat) : (rowsW k).length = 4 * (tabOf k).m := by rw [rowsW, rowsFrom_length, tabOf_m]
 
@@ -47,7 +47,7 @@ theorem descWords_get1 (k : Nat) : (descWords k).getD 1 0#64 = BitVec.ofNat 64 (
 theorem descWords_get2 (k : Nat) : (descWords k).getD 2 0#64 = BitVec.ofNat 64 (tabOf k).words := by simp [descWords]
 
 theorem mem5 {k : Nat} (h1 : 1 ≤ k) (h5 : k ≤ 5) : k ∈ [1, 2, 3, 4, 5] := by
-  simp only [List.mem_cons, List.not_mem_nil, or_false]; omega
+  simp only [List.mem_cons, List.not_mem_nil, or_false]; lia
 
 theorem rowsW_get2_l : ∀ k ∈ [1, 2, 3, 4, 5], ∀ j ∈ List.range (tabOf k).m, (rowsW k).getD (4 * j + 2) 0#64 =
     BitVec.ofNat 64 ((rowOf k j).bit + 2 ^ 32 * (rowOf k j).vk + 2 ^ 40 * (rowOf k j).off + 2 ^ 48 * (rowOf k j).sub + 2 ^ 56 * idk k j) := by
@@ -83,27 +83,27 @@ include hb hv ho hs hi
 theorem row_bit : (BitVec.ofNat 64 (bit + 2 ^ 32 * vk + 2 ^ 40 * off + 2 ^ 48 * sub + 2 ^ 56 * i)).setWidth 32 = BitVec.ofNat 32 bit := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem row_vk : ((BitVec.ofNat 64 (bit + 2 ^ 32 * vk + 2 ^ 40 * off + 2 ^ 48 * sub + 2 ^ 56 * i)) >>> 32).setWidth 8 = BitVec.ofNat 8 vk := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 theorem row_off : ((BitVec.ofNat 64 (bit + 2 ^ 32 * vk + 2 ^ 40 * off + 2 ^ 48 * sub + 2 ^ 56 * i)) >>> 40).setWidth 8 = BitVec.ofNat 8 off := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 theorem row_sub : ((BitVec.ofNat 64 (bit + 2 ^ 32 * vk + 2 ^ 40 * off + 2 ^ 48 * sub + 2 ^ 56 * i)) >>> 48).setWidth 8 = BitVec.ofNat 8 sub := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 theorem row_idk : ((BitVec.ofNat 64 (bit + 2 ^ 32 * vk + 2 ^ 40 * off + 2 ^ 48 * sub + 2 ^ 56 * i)) >>> 56).setWidth 8 = BitVec.ofNat 8 i := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 end Fields
 
@@ -121,7 +121,7 @@ theorem descAcc_of {k : Nat} (hk : 1 ≤ k ∧ k ≤ 5) (h : DescAcc) : X86WP.Rd
 
 /-- A descriptor: its four head words and its rows. -/
 theorem desc_split (k : Nat) : (descAddr k ↦₆₄ᵣ* descWords k) = (descAddr k ↦₆₄ᵣ* (descWords k).take 4) ∗ ((descAddr k + 32#64) ↦₆₄ᵣ* rowsW k) := by
-  have hl : ((descWords k).take 4).length = 4 := by rw [List.length_take, descWords_length]; omega
+  have hl : ((descWords k).take 4).length = 4 := by rw [List.length_take, descWords_length]; lia
   conv => lhs; rw [← List.take_append_drop 4 (descWords k)]
   rw [ConLecheX86.WordArrays.pointsToWords64RO_append, hl]
   rfl
@@ -129,7 +129,7 @@ theorem desc_split (k : Nat) : (descAddr k ↦₆₄ᵣ* descWords k) = (descAdd
 /-- The descriptor of kind `k` out of the descriptors, as an equality. -/
 theorem descImg_eq {k : Nat} (hk1 : 1 ≤ k) (hk5 : k ≤ 5) : ∃ F, DescImg = (descAddr k ↦₆₄ᵣ* descWords k) ∗ F := by
   unfold DescImg
-  rcases (show k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 by omega) with rfl | rfl | rfl | rfl | rfl
+  rcases (show k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 by lia) with rfl | rfl | rfl | rfl | rfl
   · exact ⟨_, rfl⟩
   · exact ⟨(descAddr 1 ↦₆₄ᵣ* descWords 1) ∗ (descAddr 3 ↦₆₄ᵣ* descWords 3) ∗ (descAddr 4 ↦₆₄ᵣ* descWords 4) ∗ (descAddr 5 ↦₆₄ᵣ* descWords 5), by ac_rfl⟩
   · exact ⟨(descAddr 1 ↦₆₄ᵣ* descWords 1) ∗ (descAddr 2 ↦₆₄ᵣ* descWords 2) ∗ (descAddr 4 ↦₆₄ᵣ* descWords 4) ∗ (descAddr 5 ↦₆₄ᵣ* descWords 5), by ac_rfl⟩

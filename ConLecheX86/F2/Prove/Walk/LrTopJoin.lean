@@ -148,8 +148,8 @@ theorem out_jmp {dd : Nat} (h1 : 232 ≤ dd) (hdd : dd < 2 ^ 64) (x : TopArgs V)
   unfold jmpMem savedMem
   generalize TopMem x t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rsi.toBitVec x.img x.vi x.top0 x.k0 x.gen x.ws x.c0 x.lxws ∗ R = T
   rw [show memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 dd) dd = memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 dd) (dd - 0) from rfl,
-    rgn _ (a := 0) (n := 8) (by omega) hdd, rgn _ (a := 0 + 8) (n := 8) (by omega) hdd, rgn _ (a := 0 + 8 + 8) (n := 8) (by omega) hdd,
-    rgn _ (a := 0 + 8 + 8 + 8) (n := 8) (by omega) hdd]
+    rgn _ (a := 0) (n := 8) (by lia) hdd, rgn _ (a := 0 + 8) (n := 8) (by lia) hdd, rgn _ (a := 0 + 8 + 8) (n := 8) (by lia) hdd,
+    rgn _ (a := 0 + 8 + 8 + 8) (n := 8) (by lia) hdd]
   simp only [sepConj_assoc]
   exact sepConj_mono_right (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pointsTo64_memRegion _ _)
     (sepConj_mono_left (pointsTo64_memRegion _ _)))))

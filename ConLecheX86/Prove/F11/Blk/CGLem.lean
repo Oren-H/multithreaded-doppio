@@ -22,10 +22,10 @@ theorem words_split (a : BitVec 64) (ws : List (BitVec 64)) (n : Nat) :
 /-- A word list with word `n + i` replaced, split after `n` words. -/
 theorem words_split_set (a : BitVec 64) (l : List (BitVec 64)) (n i : Nat) (v : BitVec 64) (hn : n ≤ l.length) :
     (a ↦₆₄* l.set (n + i) v) = (a ↦₆₄* l.take n) ∗ ((a + BitVec.ofNat 64 (8 * n)) ↦₆₄* (l.drop n).set i v) := by
-  have hl : (l.take n).length = n := by rw [List.length_take]; omega
+  have hl : (l.take n).length = n := by rw [List.length_take]; lia
   have e : l.set (n + i) v = l.take n ++ (l.drop n).set i v := by
     conv => lhs; rw [← List.take_append_drop n l]
-    rw [List.set_append_right _ _ (by omega), hl, Nat.add_sub_cancel_left]
+    rw [List.set_append_right _ _ (by lia), hl, Nat.add_sub_cancel_left]
   rw [e, WordList.words_append, hl]
 
 /-- A 32-bit store at byte 0 of a word, as `putW`. -/
@@ -36,7 +36,7 @@ theorem putW0_32 (w : BitVec 64) (v : BitVec 32) : putW w 0 .W32 v = w.extractLs
   have hv := v.isLt
   simp only [show Width.bytes .W32 = 4 from rfl, Nat.shiftRight_eq_div_pow, Nat.mul_zero, Nat.pow_zero,
     Nat.mod_one, Nat.mul_one, Nat.zero_add]
-  omega
+  lia
 
 /-- A 32-bit store at byte 4 of a word: `cgSetHi32`. -/
 theorem sethi_eq (w : BitVec 64) (n : Nat) (hn : n < 2 ^ 32) :
@@ -48,10 +48,10 @@ theorem sethi_eq (w : BitVec 64) (n : Nat) (hn : n < 2 ^ 32) :
   have e1 : w.toNat &&& 4294967295 % 2 ^ 64 = w.toNat % 2 ^ 32 := by
     rw [show 4294967295 % 2 ^ 64 = 2 ^ 32 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod]
   have e2 : (n % 2 ^ (32 + 32)) <<< 32 % 2 ^ (32 + 32) = 2 ^ 32 * n := by
-    rw [Nat.shiftLeft_eq, Nat.mod_eq_of_lt (a := n) (by omega)]; omega
-  rw [e1, e2, Nat.or_comm, ← Nat.two_pow_add_eq_or_of_lt (by omega)]
+    rw [Nat.shiftLeft_eq, Nat.mod_eq_of_lt (a := n) (by lia)]; lia
+  rw [e1, e2, Nat.or_comm, ← Nat.two_pow_add_eq_or_of_lt (by lia)]
   simp only [Nat.shiftRight_zero, Nat.mod_eq_of_lt hn]
-  omega
+  lia
 
 theorem split8' {lo r q : BitVec 64} (hq : r - 8#64 = q) (h : lo.toNat + 8 ≤ r.toNat) :
     memRegion lo (r.toNat - lo.toNat) = memRegion q 8 ∗ memRegion lo (q.toNat - lo.toNat) := by
@@ -65,22 +65,22 @@ theorem stk_split (lo sp : BitVec 64) (hs : sp.toNat + 56 < 2 ^ 64) (h : lo.toNa
       memRegion (sp + 16#64) 8 ∗ memRegion (sp + 8#64) 8 ∗ memRegion sp 8 ∗ memRegion (sp - 8#64) 8 ∗
       memRegion lo ((sp - 8#64).toNat - lo.toNat)) := by
   have e : ∀ c : Nat, c ≤ 56 → (sp + BitVec.ofNat 64 c).toNat = sp.toNat + c := by
-    intro c hc; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have e56 := e 56 (by omega)
-  have e48 := e 48 (by omega)
-  have e40 := e 40 (by omega)
-  have e32 := e 32 (by omega)
-  have e24 := e 24 (by omega)
-  have e16 := e 16 (by omega)
-  have e8 := e 8 (by omega)
-  rw [split8' (q := sp + 48#64) (by bv_omega) (by rw [show (56#64) = BitVec.ofNat 64 56 from rfl, e56]; omega),
-    split8' (q := sp + 40#64) (by bv_omega) (by rw [show (48#64) = BitVec.ofNat 64 48 from rfl, e48]; omega),
-    split8' (q := sp + 32#64) (by bv_omega) (by rw [show (40#64) = BitVec.ofNat 64 40 from rfl, e40]; omega),
-    split8' (q := sp + 24#64) (by bv_omega) (by rw [show (32#64) = BitVec.ofNat 64 32 from rfl, e32]; omega),
-    split8' (q := sp + 16#64) (by bv_omega) (by rw [show (24#64) = BitVec.ofNat 64 24 from rfl, e24]; omega),
-    split8' (q := sp + 8#64) (by bv_omega) (by rw [show (16#64) = BitVec.ofNat 64 16 from rfl, e16]; omega),
-    split8' (q := sp) (by bv_omega) (by rw [show (8#64) = BitVec.ofNat 64 8 from rfl, e8]; omega),
-    split8' (q := sp - 8#64) rfl (by omega)]
+    intro c hc; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  have e56 := e 56 (by lia)
+  have e48 := e 48 (by lia)
+  have e40 := e 40 (by lia)
+  have e32 := e 32 (by lia)
+  have e24 := e 24 (by lia)
+  have e16 := e 16 (by lia)
+  have e8 := e 8 (by lia)
+  rw [split8' (q := sp + 48#64) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by rw [show (56#64) = BitVec.ofNat 64 56 from rfl, e56]; lia),
+    split8' (q := sp + 40#64) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by rw [show (48#64) = BitVec.ofNat 64 48 from rfl, e48]; lia),
+    split8' (q := sp + 32#64) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by rw [show (40#64) = BitVec.ofNat 64 40 from rfl, e40]; lia),
+    split8' (q := sp + 24#64) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by rw [show (32#64) = BitVec.ofNat 64 32 from rfl, e32]; lia),
+    split8' (q := sp + 16#64) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by rw [show (24#64) = BitVec.ofNat 64 24 from rfl, e24]; lia),
+    split8' (q := sp + 8#64) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by rw [show (16#64) = BitVec.ofNat 64 16 from rfl, e16]; lia),
+    split8' (q := sp) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by rw [show (8#64) = BitVec.ofNat 64 8 from rfl, e8]; lia),
+    split8' (q := sp - 8#64) rfl (by lia)]
 
 /-- u32 cells as owned bytes. -/
 theorem cg_words32_region (A : BitVec 64) (hs : List (BitVec 32)) (hb : 4 * hs.length ≤ 2 ^ 64) :
@@ -88,9 +88,9 @@ theorem cg_words32_region (A : BitVec 64) (hs : List (BitVec 32)) (hb : 4 * hs.l
   induction hs generalizing A with
   | nil => rw [IbList, X86WP.Heap.pointsToWords32_nil, List.length_nil, Nat.mul_zero, memRegion_zero]; exact entails_refl _
   | cons v vs ih =>
-    rw [IbList, X86WP.Heap.pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by omega,
-      memRegion_split _ _ _ (by simp only [List.length_cons] at hb; omega)]
-    refine sepConj_mono ?_ (by have := ih (A + 4#64) (by simp only [List.length_cons] at hb; omega); exact this)
+    rw [IbList, X86WP.Heap.pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by lia,
+      memRegion_split _ _ _ (by simp only [List.length_cons] at hb; lia)]
+    refine sepConj_mono ?_ (by have := ih (A + 4#64) (by simp only [List.length_cons] at hb; lia); exact this)
     have := pointsToBytes_memRegion A [v.extractLsb' 0 8, v.extractLsb' 8 8, v.extractLsb' 16 8, v.extractLsb' 24 8]
     rw [← pointsTo32_eq] at this
     exact this
@@ -104,9 +104,9 @@ theorem putW4_32 (w : BitVec 64) (n : Nat) (hn : n < 2 ^ 32) :
   have := w.isLt
   simp only [show Width.bytes .W32 = 4 from rfl, show Width.bits .W32 = 32 from rfl, Nat.shiftRight_zero,
     BitVec.toNat_ofNat]
-  have e : w.toNat / 2 ^ (8 * (4 + 4)) = 0 := Nat.div_eq_of_lt (by omega)
+  have e : w.toNat / 2 ^ (8 * (4 + 4)) = 0 := Nat.div_eq_of_lt (by lia)
   rw [e]
-  omega
+  lia
 
 variable {σ : Type} [IndCtx σ]
 

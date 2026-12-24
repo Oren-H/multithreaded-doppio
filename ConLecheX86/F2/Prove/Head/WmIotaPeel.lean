@@ -58,11 +58,11 @@ theorem r_peel {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : A W) (R : SepProp
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := hB15 ▸ h0.hacc.1.2.1
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.1 hlive
   obtain ⟨htag, hfl1, hh1, hh2, hh32⟩ := F2.Prove.F5.Spine.live_facts hrep.1 hv
-  have hrb : s.regs.rax.toBitVec.toNat + 2 < x.x.img.us.length := by omega
+  have hrb : s.regs.rax.toBitVec.toNat + 2 < x.x.img.us.length := by lia
   have hfp := fun s' => FP.keep W (x := x) (t := t) (s := s) (s' := s') hf
   simp only [FMem0, FMem, KCells, StoreCells2]
   rw [← hB15]
-  obtain ⟨j', rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩
+  obtain ⟨j', rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by lia⟩
   have hlast : ∀ dom body, v = .forallE dom body → j' = 0 → Run W K n x x.σ = y.rest W K n x x.σ := by
     intro dom body hvb hj0
     subst hvb hj0
@@ -74,7 +74,7 @@ theorem r_peel {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : A W) (R : SepProp
     rw [hv]
     rfl
   have hz : s.regs.rcx.toBitVec = 1#64 → j' = 0 := fun e => by
-    rw [e] at hrcx; simp only [BitVec.toNat_ofNat] at hrcx; omega
+    rw [e] at hrcx; simp only [BitVec.toNat_ofNat] at hrcx; lia
   xrun hk
   ·
     rename_i hne
@@ -104,10 +104,10 @@ theorem r_peel {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : A W) (R : SepProp
       have : s.regs.rcx.toBitVec = 1#64 := BitVec.eq_of_toNat_eq (by rw [hrcx]; rfl)
       rw [this] at hr1; exact absurd hr1 (by decide)
     xcut (.peel y j' body)
-    · refine ⟨h0, hfp _ rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl, h13, h11, Way.regs_keep W hyr rfl rfl, hrun, ?_, ?_, by omega, by omega, hlb, ?_⟩
+    · refine ⟨h0, hfp _ rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl, h13, h11, Way.regs_keep W hyr rfl rfl, hrun, ?_, ?_, by lia, by lia, hlb, ?_⟩
       · exact IotaRecA.ld_hi hrax hpk (Nat.lt_trans hbw hh32)
       · show (s.regs.rcx.toBitVec - 1#64).toNat = j'
-        rw [BitVec.toNat_sub, hrcx]; simp only [BitVec.toNat_ofNat]; omega
+        rw [BitVec.toNat_sub, hrcx]; simp only [BitVec.toNat_ofNat]; lia
       · rw [hpeel]
         show (match x.σ.store.viewE? h with
           | some (.forallE _ b) => Red.peelPisS x.σ.store j' b
@@ -172,7 +172,7 @@ theorem r_have0 {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : A W) (R : SepPro
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := hB15 ▸ hacc.1.2.1
   have hS : WrOK s.regs.r14.toBitVec 4096 := by rw [hS14]; exact hacc.1.1
   obtain ⟨htag, hfl1, hh1, hh2, hh32⟩ := F2.Prove.F5.Spine.live_facts hok hc.vw
-  have hrb : s.regs.r9.toBitVec.toNat + 2 < x.x.img.us.length := by omega
+  have hrb : s.regs.r9.toBitVec.toNat + 2 < x.x.img.us.length := by lia
   obtain ⟨⟨vn, hvn⟩, hcj32, hcju⟩ := M2c.CtorView.viewE_const hok hc.vw
   obtain ⟨hl5, hlw⟩ := link_unit hok hvn
   have hRD : (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.r9.toBitVec.toNat + 2) 0#32)).toNat = cj := by

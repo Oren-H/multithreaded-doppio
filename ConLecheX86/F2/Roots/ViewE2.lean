@@ -50,7 +50,7 @@ theorem tag8_2 {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h : 
   have ht := tag_word2 har hv
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, ← ht]
-  omega
+  lia
 
 /-- A live expression node lies inside the arena's units, above the two zero units. -/
 theorem viewE_span2 {st : Store} {us : List (BitVec 32)} (hwf : st.WF2) (har : ArenaOK2 st us) {h : Handle}
@@ -77,6 +77,6 @@ theorem lsnode2 {st : Store} {us : List (BitVec 32)} (hwf : st.WF2) (har : Arena
   rw [← har.len] at hcap
   simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ite_false] at h2
   simp only [Node.fits, decide_eq_true_eq] at hfit
-  exact ⟨hfl.1, hfl.2, by simp only [Handle] at *; omega, hfit, h1⟩
+  exact ⟨hfl.1, hfl.2, by simp only [Handle] at *; lia, hfit, h1⟩
 
 end ConLecheX86.F2.Roots.ViewE

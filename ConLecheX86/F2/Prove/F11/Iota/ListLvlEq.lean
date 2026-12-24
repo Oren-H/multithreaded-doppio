@@ -64,14 +64,14 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.Iota.ListLvlEq.co
   obtain ⟨hsp, hsaved, hdf, hkept, hal, ⟨⟨h14, h15, ⟨⟨hdi, hsi, hdx, hcx, hsa, hsb, hla, hlb⟩, hb8, hw8⟩, hrep,
     hφt, hlim, hneed, hroom⟩, -⟩, ⟨hacc, hracc, hxacc, harea⟩⟩ := hpre
   have h48 : x.lo.toNat + 48 ≤ s.regs.rsp.toBitVec.toNat := hneed
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by omega)
-  rw [ConLecheX86.Prove.F11.Iota.ListLvlEq.split40 (show x.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat by omega)]
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by lia)
+  rw [ConLecheX86.Prove.F11.Iota.ListLvlEq.split40 (show x.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat by lia)]
   xrun hk
   all_goals
     rename_i heq hlt _
     xcut (Cut.loop 0 x.σ x.x x.φ)
     case pre =>
-      refine ⟨?_, ConLecheX86.Prove.F11.Iota.ListLvlEq.rsp40_al hal (by omega), hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, hdf, hkept, h14, h15, hlim,
+      refine ⟨?_, ConLecheX86.Prove.F11.Iota.ListLvlEq.rsp40_al hal (by lia), hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, hdf, hkept, h14, h15, hlim,
         by rw [← hsp]; exact h48, hφt, hacc, hracc, hxacc, by rw [← hsp]; exact harea, hroom, hsa, hsb, hb8, hw8,
         hla, hlb, hdi, hdx, ?_, rfl, Nat.zero_le _, hrep, ConLecheX86.F2.Prove.F7.KGeom.refl _, Store.Ext.refl _, Nat.le_refl _, fun _ _ _ => rfl, rfl⟩
       · show t.regs.rsp.toBitVec = s.regs.rsp.toBitVec - 40#64 + 40#64
@@ -103,8 +103,8 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.Iota.ListLvlEq.cod
   xenter hk
   obtain ⟨hsp, hal, h14', h15', hdf, hkept, hS, hB, hlim, hge, hφt, hacc, hracc, hxacc, harea, hroom,
     hsa, hsb, hb8, hw8, hla, hlb, hbx, hbp, hmin, hi, him, hrep, hgeo, hext, hφ, hext_pk, hM⟩ := hpre
-  have hs40 : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 40 := ConLecheX86.Prove.F11.Iota.ListLvlEq.rsp_sub40 hsp (by omega)
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by omega)
+  have hs40 : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 40 := ConLecheX86.Prove.F11.Iota.ListLvlEq.rsp_sub40 hsp (by lia)
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by lia)
   rw [hsp, ConLecheX86.Prove.F11.Iota.ListLvlEq.add40_sub40] at hsr hsw
   simp only [LoopMem]
   xstep 2
@@ -112,32 +112,32 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.Iota.ListLvlEq.cod
   ·
     rename_i hg
     have hle := ConLecheX86.Prove.F11.Iota.ListLvlEq.ult_false hi hg
-    have hie : i = min x.a.as.length x.a.bs.length := by omega
+    have hie : i = min x.a.as.length x.a.bs.length := by lia
     xrun hk
     xend
     exact ll_ret T s.regs.rsp.toBitVec (decide (x.a.as.length = x.a.bs.length)) σc xc φc hsp rfl
-      (by first | rfl | exact hdf) ⟨rfl, rfl, rfl, rfl, h14', h15'⟩ hkept (by omega)
+      (by first | rfl | exact hdf) ⟨rfl, rfl, rfl, rfl, h14', h15'⟩ hkept (by lia)
       (hM.trans (ListEq.lvl_end hie σc)) (ConLecheX86.Prove.F11.Iota.ListLvlEq.flag_toNat x.a) hrep hgeo hacc hext hφ hext_pk hroom (by xsep hm)
   ·
     rename_i hg
     have hlt := ConLecheX86.Prove.F11.Iota.ListLvlEq.ult_true hi hg
-    have ha : i < x.a.as.length := by omega
-    have hb : i < x.a.bs.length := by omega
+    have ha : i < x.a.as.length := by lia
+    have hb : i < x.a.bs.length := by lia
     have hoffA := seg_off hsa hw8 ha hbx hi
     have hoffB := seg_off hsb hw8 hb hbp hi
     have halA := seg_al hsa hb8 ha
     have halB := seg_al hsb hb8 hb
     have hinA := seg_in hsa ha
     have hinB := seg_in hsb hb
-    obtain ⟨hbaA, hal4A, hendA⟩ := hsa.1 (List.ne_nil_of_length_pos (by omega))
-    obtain ⟨hbaB, hal4B, hendB⟩ := hsb.1 (List.ne_nil_of_length_pos (by omega))
+    obtain ⟨hbaA, hal4A, hendA⟩ := hsa.1 (List.ne_nil_of_length_pos (by lia))
+    obtain ⟨hbaB, hal4B, hendB⟩ := hsb.1 (List.ne_nil_of_length_pos (by lia))
     have hrdA : RdOK (s.regs.rbx.toBitVec + s.regs.r13.toBitVec * 4#64) 4 :=
-      RdOK.within hxacc (by rw [hoffA]; omega)
+      RdOK.within hxacc (by rw [hoffA]; lia)
     have hrdB : RdOK (s.regs.rbp.toBitVec + s.regs.r13.toBitVec * 4#64) 4 :=
-      RdOK.within hxacc (by rw [hoffB]; omega)
+      RdOK.within hxacc (by rw [hoffB]; lia)
     have hacc' : KAcc T.V x.S x.B xc := hacc.of_geom hgeo
     have harea' : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-      have := harea.below (n := 48) (by omega)
+      have := harea.below (n := 48) (by lia)
       rwa [ConLecheX86.Prove.F11.Iota.ListLvlEq.rsp_48 hsp] at this
     xrun hk
     xcallK hlv with (ghost T x xc σc φc x.a.as[i] x.a.bs[i]) (frame := F1)
@@ -167,7 +167,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.Iota.ListLvlEq.cod
     case hneed =>
       show _ ≤ _
       simp only [sigLE]
-      omega
+      lia
     case hret =>
       intro s1 r σ1 x1 φ1 hm1 hres1 hrep1 hgeo1 hext1 hφ1 hext1_pk
       simp only [ConLecheX86.F2.Prove.F7.KAt, KnotWords, LimitCell, FuelCell, TowerCell, emp_sepConj]
@@ -181,24 +181,24 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.Iota.ListLvlEq.cod
         rename_i hz
         have hv : r = true := resB_true hrax hz
         subst hv
-        have h13' := ConLecheX86.Prove.F11.Iota.ListLvlEq.succ_toNat hi (by omega : i < s.regs.r12.toBitVec.toNat)
+        have h13' := ConLecheX86.Prove.F11.Iota.ListLvlEq.succ_toNat hi (by lia : i < s.regs.r12.toBitVec.toNat)
         xcut (Cut.loop (i + 1) σ1 x1 φ1)
         case pre =>
           exact ⟨hsp, hal, h14', h15', rfl, hkept, hS, hB, hlim, hge, hφt, hacc, hracc, hxacc, harea, hroom,
             hsa, hsb, hb8, hw8, fun h hh => LiveE.ext hext1 (hla h hh), fun h hh => LiveE.ext hext1 (hlb h hh),
-            hbx, hbp, hmin, h13', by omega, hrep1, hG1, hX1, hΦ1, hX1_pk,
+            hbx, hbp, hmin, h13', by lia, hrep1, hG1, hX1, hΦ1, hX1_pk,
             hM.trans (by rw [ListEq.lvl_step ha hb]; exact cont_true hm1)⟩
         case mem =>
           simp only [LoopMem, KnotWords, LimitCell, FuelCell, TowerCell]
           xsep hm
-        case meas => omega
+        case meas => lia
       ·
         rename_i hz
         have hv : r = false := resB_false hrax hz
         subst hv
         xend
         exact ll_ret T s.regs.rsp.toBitVec false σ1 x1 φ1 hsp rfl (by first | rfl | exact hdf)
-          ⟨rfl, rfl, rfl, rfl, h14', h15'⟩ hkept (by omega)
+          ⟨rfl, rfl, rfl, rfl, h14', h15'⟩ hkept (by lia)
           (hM.trans (by rw [ListEq.lvl_step ha hb]; exact cont_false hm1)) hrax hrep1 hG1 hacc hX1 hΦ1 hX1_pk hroom
           (by simp only [KnotWords, LimitCell, FuelCell, TowerCell]; xsep hm)
 
@@ -206,7 +206,7 @@ theorem ll_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.Iota.ListLv
     (hlv : (@lvlEqC _ T.V T.I fuelTop).Meets 0 (Kraken.Labels.label! "ib_lvl_eq")) :
     (listLvlEqCA T 0).Meets 0 (Kraken.Labels.label! "ib_list_lvl_eq") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   refine (cuts2 T x R ra t).runs_label
     (fun | .entry => r_entry T hk x R ra t | .loop i σc xc φc => r_loop T hk hlv x R ra t i σc xc φc)

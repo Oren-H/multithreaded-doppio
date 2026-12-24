@@ -79,7 +79,7 @@ theorem r_entryK {k : Nat} (hk : XInfixAt CrestCode.code k) (nd : Nat) (hnd : 72
   obtain ⟨h14, h15, ⟨⟨hdi, hsi, hdx, hus, hls, hcx, hr8, hcty⟩, hnl⟩, hrep, hφ, hlim, hneed, hroom⟩ := id hargs
   obtain ⟨hka, hra, -, harea⟩ := id hacc
   have hneed' : a.lo.toNat + nd ≤ s.regs.rsp.toBitVec.toNat := hneed
-  have h72 : a.lo.toNat + 72 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have h72 : a.lo.toNat + 72 ≤ s.regs.rsp.toBitVec.toNat := by lia
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 72) h72
   simp only [ConLecheX86.F2.Prove.F11.Nest.nccC, ccSig, ccSig0]
   delta ibC MachineData.noMem
@@ -89,7 +89,7 @@ theorem r_entryK {k : Nat} (hk : XInfixAt CrestCode.code k) (nd : Nat) (hnd : 72
   obtain ⟨hbx, hbp, h12, h13, h14', h15'⟩ := id hsaved
   have hr := s.regs.rsp.toBitVec.isLt
   have hf : (s.regs.rsp.toBitVec - 72#64).toNat = s.regs.rsp.toBitVec.toNat - 72 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hsl : cStackSlack = 331776 := rfl
   rw [← hsp, frame9 h72, ← h14]
   by_cases hB : a.lo.toNat + bufSz a.a.n ≤ (s.regs.rsp.toBitVec - 72#64).toNat
@@ -117,43 +117,43 @@ theorem r_entryK {k : Nat} (hk : XInfixAt CrestCode.code k) (nd : Nat) (hnd : 72
         rw [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow] at this
         simp only [BitVec.toNat_ofNat] at this
         have := s.regs.rcx.toBitVec.isLt
-        omega
-      have hbz := bufSz_bv (k := a.a.n) (by omega) hcx
+        lia
+      have hbz := bufSz_bv (k := a.a.n) (by lia) hcx
       rw [hbz] at c3 ⊢
       simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_sub, BitVec.toNat_ofNat] at c2 c3
       have hbl := bufSz_lt a.a.n
       have hlimlt := a.lim.isLt
       have hsi' : s.regs.rsi.toBitVec = BitVec.ofNat 64 a.a.names.length := by
-        apply BitVec.eq_of_toNat_eq; rw [hsi, BitVec.toNat_ofNat]; omega
+        apply BitVec.eq_of_toNat_eq; rw [hsi, BitVec.toNat_ofNat]; lia
       have hdx' : s.regs.rdx.toBitVec = BitVec.ofNat 64 a.a.us := by
-        apply BitVec.eq_of_toNat_eq; rw [hdx, BitVec.toNat_ofNat]; omega
+        apply BitVec.eq_of_toNat_eq; rw [hdx, BitVec.toNat_ofNat]; lia
       have hr8' : s.regs.r8.toBitVec = BitVec.ofNat 64 a.a.cty := by
         apply BitVec.eq_of_toNat_eq; rw [hr8, BitVec.toNat_ofNat]
-        have := s.regs.r8.toBitVec.isLt; omega
+        have := s.regs.r8.toBitVec.isLt; lia
       xcut (.loop ⟨0, [], bw.1, a.σ, a.x, a.φ⟩)
       · refine ⟨rfl, ⟨?_, rfl, rfl, hcx, hn32, ?_, h14', h15', hdf, hkept, ?_, ?_, ⟨s, hsp, hargs, hacc⟩,
           by rw [← hsp]; exact hal⟩, trivial, Nat.zero_le _, bw.2, by simp, rfl, by simp, hrep,
           ConLecheX86.F2.Prove.F11.InstPis.igeom_refl T _, hka, ⟨fun _ _ h => h, Nat.le_refl _, rfl, rfl⟩, Nat.le_refl _, fun _ _ _ => rfl⟩
         · rw [← hsp]; exact (BitVec.sub_add_cancel _ _).symm
         · show a.lim.toNat + bufSz a.a.n ≤ (s.regs.rsp.toBitVec - 72#64).toNat
-          omega
+          lia
         · rw [← h14']; exact h14
         · rw [← h15']; exact h15
       · rw [hbx, hbp, h12, h13, hdi, hsi', hdx', hr8', h14] at hm
         simp only [FrameM, KnotWords, LimitCell]
         have e72 : s.regs.rsp.toBitVec - 72#64 + 72#64 = s.regs.rsp.toBitVec := BitVec.sub_add_cancel _ _
-        have e64 : s.regs.rsp.toBitVec - 72#64 + 64#64 = s.regs.rsp.toBitVec - 8#64 := by bv_omega
-        have e56 : s.regs.rsp.toBitVec - 72#64 + 56#64 = s.regs.rsp.toBitVec - 16#64 := by bv_omega
-        have e48 : s.regs.rsp.toBitVec - 72#64 + 48#64 = s.regs.rsp.toBitVec - 24#64 := by bv_omega
-        have e40 : s.regs.rsp.toBitVec - 72#64 + 40#64 = s.regs.rsp.toBitVec - 32#64 := by bv_omega
-        have e32 : s.regs.rsp.toBitVec - 72#64 + 32#64 = s.regs.rsp.toBitVec - 40#64 := by bv_omega
-        have e24 : s.regs.rsp.toBitVec - 72#64 + 24#64 = s.regs.rsp.toBitVec - 48#64 := by bv_omega
-        have e16 : s.regs.rsp.toBitVec - 72#64 + 16#64 = s.regs.rsp.toBitVec - 56#64 := by bv_omega
-        have e8 : s.regs.rsp.toBitVec - 72#64 + 8#64 = s.regs.rsp.toBitVec - 64#64 := by bv_omega
+        have e64 : s.regs.rsp.toBitVec - 72#64 + 64#64 = s.regs.rsp.toBitVec - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+        have e56 : s.regs.rsp.toBitVec - 72#64 + 56#64 = s.regs.rsp.toBitVec - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+        have e48 : s.regs.rsp.toBitVec - 72#64 + 48#64 = s.regs.rsp.toBitVec - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+        have e40 : s.regs.rsp.toBitVec - 72#64 + 40#64 = s.regs.rsp.toBitVec - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+        have e32 : s.regs.rsp.toBitVec - 72#64 + 32#64 = s.regs.rsp.toBitVec - 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+        have e24 : s.regs.rsp.toBitVec - 72#64 + 24#64 = s.regs.rsp.toBitVec - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+        have e16 : s.regs.rsp.toBitVec - 72#64 + 16#64 = s.regs.rsp.toBitVec - 56#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+        have e8 : s.regs.rsp.toBitVec - 72#64 + 8#64 = s.regs.rsp.toBitVec - 64#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
         rw [e72, e64, e56, e48, e40, e32, e24, e16, e8]
         xsep hm
       · show a.a.n - 0 + 2 < 2 ^ 64 + 4
-        omega
+        lia
   · xrun hk
     · xend
       exact Or.inr ⟨⟨Exit.GiveUp.exhausted, h14', h15', hdf, hkept⟩, Satisfies.mono (by jxaf) hm⟩
@@ -171,11 +171,11 @@ theorem r_entryK {k : Nat} (hk : XInfixAt CrestCode.code k) (nd : Nat) (hnd : 72
         rw [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow] at this
         simp only [BitVec.toNat_ofNat] at this
         have := s.regs.rcx.toBitVec.isLt
-        omega
-      rw [bufSz_bv (k := a.a.n) (by omega) hcx] at c3
+        lia
+      rw [bufSz_bv (k := a.a.n) (by lia) hcx] at c3
       simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_sub, BitVec.toNat_ofNat] at c2 c3
       have := bufSz_lt a.a.n
       have := a.lim.isLt
-      omega
+      lia
 
 end ConLecheX86.F2.Prove.F11.Crest.Canon

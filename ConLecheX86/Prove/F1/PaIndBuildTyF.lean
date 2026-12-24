@@ -28,12 +28,12 @@ theorem ty_blk {x : Args} {ws ws1 : List (BitVec 64)} {tp w i : Nat} {done : Lis
       (tp + w) (done ++ [m]) := by
   have hbl := hblk.1
   have hlen1 := hkeep.1
-  have hpos : mpos x i 0 = x.d.top + 1 + membersWords done := by simp only [mpos, hmw]; omega
-  have hle : mpos x i 0 + 4 ≤ x.d.top + nW x := by simp only [mpos, nW]; omega
-  obtain ⟨e0, e1, e2, e3, elen, eA⟩ := sets4 ws1 (mpos x i 0) v0 v1 v2 v3 (by omega)
+  have hpos : mpos x i 0 = x.d.top + 1 + membersWords done := by simp only [mpos, hmw]; lia
+  have hle : mpos x i 0 + 4 ≤ x.d.top + nW x := by simp only [mpos, nW]; lia
+  obtain ⟨e0, e1, e2, e3, elen, eA⟩ := sets4 ws1 (mpos x i 0) v0 v1 v2 v3 (by lia)
   rw [hpos] at e0 e1 e2 e3 elen eA hm hle ⊢
-  exact Blk.step hblk (by omega) (Agree.trans (Agree.of_keep hkeep) (eA tp _ hle) (Nat.le_refl _) (Nat.le_refl _))
-    (elen.trans hlen1) (by omega) hTP hm (by rw [e1]; exact hlo)
+  exact Blk.step hblk (by lia) (Agree.trans (Agree.of_keep hkeep) (eA tp _ hle) (Nat.le_refl _) (Nat.le_refl _))
+    (elen.trans hlen1) (by lia) hTP hm (by rw [e1]; exact hlo)
 
 omit [XHost] in
 /-- The TYPE member's words, as `MemberAt` reads them. -/
@@ -173,12 +173,12 @@ theorem ty_flags_present {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepPro
     rw [optw _ _ hfI, optw _ _ hfK, optw _ _ hfP, optw _ _ hfE, optw _ _ hfL, hf]
     exact w0_flags b1 b2 b3 b4 b5
   have hbl := hblk.1
-  have hlenw : mpos x i 0 + 3 < ws1.length := by rw [hlen1, hbl]; omega
+  have hlenw : mpos x i 0 + 3 < ws1.length := by rw [hlen1, hbl]; lia
   have hlp : (s'.regs.rax.toBitVec <<< 32 ||| x.IW.getD (x.o + 20 * i + 10) 0#64).toNat / 2 ^ 32 = tp := by
-    rw [hw1]; simp only [wn] at hnm32; omega
+    rw [hw1]; simp only [wn] at hnm32; lia
   have hn1 : (s'.regs.rax.toBitVec <<< 32 ||| x.IW.getD (x.o + 20 * i + 10) 0#64).toNat % 2 ^ 32 =
       wn x.IW (x.o + 20 * i + 10) := by
-    rw [hw1]; simp only [wn] at hnm32 ⊢; omega
+    rw [hw1]; simp only [wn] at hnm32 ⊢; lia
   have hty1 : tyInfo x.p x.w x.tys[i] = .ok (CInfoH.indInfo ⟨wn x.IW (x.o + 20 * i + 10), hs,
       wn x.IW (x.o + 20 * i + 14)⟩ { flags := x.tys[i].flags }) := by
     simp only [tyInfo, hcv]; rfl
@@ -194,18 +194,18 @@ theorem ty_flags_present {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepPro
       hrl, hil, ?_, ?_, ?_,
       done ++ [CInfoH.indInfo ⟨wn x.IW (x.o + 20 * i + 10), hs, wn x.IW (x.o + 20 * i + 14)⟩
         { flags := x.tys[i].flags }], mapM_take_succ hil hdone hty1, ?_, ?_⟩
-    · simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-    · rw [hbx]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-    · rw [h12]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat, mpos]; omega
-    · rw [membersWords_append, hmw]; simp only [membersWords, ciWords]; omega
+    · simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+    · rw [hbx]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+    · rw [h12]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat, mpos]; lia
+    · rw [membersWords_append, hmw]; simp only [membersWords, ciWords]; lia
     · exact ty_blk hil hblk hmw hkeep hmp hTP
         (ty_member hmp hlenw h0 hn1 hlp (by simp only [wn]) hat) (by rw [hlp]; exact hnW)
   ·
-    rw [show s.regs.rsp.toBitVec - 8#64 = t.regs.rsp.toBitVec - 48#64 by rw [hsp]; bv_omega] at hm
+    rw [show s.regs.rsp.toBitVec - 8#64 = t.regs.rsp.toBitVec - 48#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at hm
     simp only [LMem, Fr, Slot, IdCells, DeclCells, Bufs, dImg] at hm ⊢
     rw [← h14, ← h13, ← hsp]
-    rw [PaLps.words_split3 x.lb x.LW off x.tys[i].cv.levelParams.length (by omega), WordList.ofNat_mul8]
+    rw [PaLps.words_split3 x.lb x.LW off x.tys[i].cv.levelParams.length (by lia), WordList.ofNat_mul8]
     xsep hm
-  · omega
+  · lia
 
 end ConLecheX86.Prove.F1.PaIndBuild

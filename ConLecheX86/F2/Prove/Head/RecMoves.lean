@@ -120,30 +120,30 @@ theorem at_sub {x : Mv} {i : Nat} (hi : i ≤ 1024) (h1 : 1 ≤ i) : x.at i - 4#
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
   have := x.P.isLt
-  omega
+  lia
 
 theorem at_add {x : Mv} {i : Nat} (hi : i < 1024) : x.at i + 4#64 = x.at (i + 1) := by
   unfold Mv.at
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
   have := x.P.isLt
-  omega
+  lia
 
 theorem at_off {x : Mv} {i : Nat} (hi : i ≤ 1024) : (x.at i - x.P).toNat = 4 * i := by
   unfold Mv.at
-  rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]; omega
+  rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]; lia
 
 theorem at_off2 {x : Mv} {i : Nat} (hi : i ≤ 1024) : (x.at i + 4096#64 - x.P).toNat = 4 * (1024 + i) := by
   unfold Mv.at
   rw [BitVec.add_assoc, X86WP.bv_add_sub_cancel_left, BitVec.toNat_add, BitVec.toNat_ofNat]
-  simp only [BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_ofNat]; lia
 
 theorem at_inj {x : Mv} {i j : Nat} (hi : i ≤ 1024) (hj : j ≤ 1024) (h : x.at i = x.at j) : i = j := by
   have h1 := at_off (x := x) hi
-  rw [h, at_off hj] at h1; omega
+  rw [h, at_off hj] at h1; lia
 
 theorem acc1 {x : Mv} (h : WrOK x.P 8192) {i : Nat} (hi : i < 1024) : WrOK (x.at i) 4 ∧ WrOK (x.at i + 4096#64) 4 :=
-  ⟨h.within (by rw [at_off (by omega)]; omega), h.within (by rw [at_off2 (by omega)]; omega)⟩
+  ⟨h.within (by rw [at_off (by lia)]; lia), h.within (by rw [at_off2 (by lia)]; lia)⟩
 
 /-- The memory between two steps: only the slots' words differ. -/
 theorem mem_eq {P B : BitVec 64} {hp hp' us : List (BitVec 32)} {F : SepProp} {m : DataMem} (e : hp = hp')
@@ -180,16 +180,16 @@ theorem r_r {k : Nat} (hk : XInfixAt code_wm_run k) {x : Mv} {F : SepProp} {t0 :
     (cuts x F t0).Region Post (.r C i j n) := by
   xenter hk
   obtain ⟨hK, hw, h1, hni, hnj, hi, hj, hcp, h8, h11, h10, ha', hdi, hsi, hcx, hdx, h13⟩ := hpre
-  obtain ⟨n, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  obtain ⟨n, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
   have hl := hw.hp
-  have e8 : s.regs.r8.toBitVec - 4#64 = x.at (i - 1) := by rw [h8]; exact at_sub hi (by omega)
-  have e11 : s.regs.r11.toBitVec - 4#64 = x.at (j - 1) := by rw [h11]; exact at_sub hj (by omega)
-  obtain ⟨w1, w2⟩ := acc1 ok.acc (i := i - 1) (by omega)
-  obtain ⟨r1, r2⟩ := acc1 ok.acc (i := j - 1) (by omega)
-  have o1 := at_off (x := x) (i := i - 1) (by omega)
-  have o2 := at_off2 (x := x) (i := i - 1) (by omega)
-  have o3 := at_off (x := x) (i := j - 1) (by omega)
-  have o4 := at_off2 (x := x) (i := j - 1) (by omega)
+  have e8 : s.regs.r8.toBitVec - 4#64 = x.at (i - 1) := by rw [h8]; exact at_sub hi (by lia)
+  have e11 : s.regs.r11.toBitVec - 4#64 = x.at (j - 1) := by rw [h11]; exact at_sub hj (by lia)
+  obtain ⟨w1, w2⟩ := acc1 ok.acc (i := i - 1) (by lia)
+  obtain ⟨r1, r2⟩ := acc1 ok.acc (i := j - 1) (by lia)
+  have o1 := at_off (x := x) (i := i - 1) (by lia)
+  have o2 := at_off2 (x := x) (i := i - 1) (by lia)
+  have o3 := at_off (x := x) (i := j - 1) (by lia)
+  have o4 := at_off2 (x := x) (i := j - 1) (by lia)
   have r1' := RdOK.of_wr r1
   have r2' := RdOK.of_wr r2
   xrun hk
@@ -208,16 +208,16 @@ theorem r_r {k : Nat} (hk : XInfixAt code_wm_run k) {x : Mv} {F : SepProp} {t0 :
       subst h
       rw [h10] at hne; simp at hne
     xcut (.r (C.copy (i - 1) (j - 1)) (i - 1) (j - 1) n)
-    · exact ⟨hK, hw.copy _ _, hn, by omega, by omega, by omega, by omega, hcp, rfl, rfl, by rw [h10, show j - (n + 1) = j - 1 - n by omega], by omega,
+    · exact ⟨hK, hw.copy _ _, hn, by lia, by lia, by lia, by lia, hcp, rfl, rfl, by rw [h10, show j - (n + 1) = j - 1 - n by lia], by lia,
         hdi, hsi, hcx, hdx, h13⟩
     · exact mem_eq eh hm
-    · show 8000 + n < 8000 + (n + 1); omega
+    · show 8000 + n < 8000 + (n + 1); lia
   ·
     have heq : x.at (j - 1) = s.regs.r10.toBitVec := by assumption
     have hn : n = 0 := by
       rw [h10] at heq
-      have := at_inj (by omega) (by omega) heq
-      omega
+      have := at_inj (by lia) (by lia) heq
+      lia
     subst hn
     xcut .pre
     · exact ⟨hK, by show x.at (i - 1) = _; rw [← ha'], hdi, hsi, hcx, hdx, h13⟩
@@ -246,7 +246,7 @@ theorem r_pre {k : Nat} (hk : XInfixAt code_wm_run k) {x : Mv} {F : SepProp} {t0
       rw [hsi] at hz
       have h1 := congrArg BitVec.toNat hz
       have := ok.hp
-      simp only [BitVec.toNat_ofNat] at h1; omega
+      simp only [BitVec.toNat_ofNat] at h1; lia
     rw [ite_eq_right hb, hp0] at hup
     xcut .f
     · exact ⟨hK, h8, hcx, hdx⟩
@@ -264,25 +264,25 @@ theorem r_pre {k : Nat} (hk : XInfixAt code_wm_run k) {x : Mv} {F : SepProp} {t0
       unfold Mv.at
       rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat, ← Nat.mul_add]
     · exact hm
-    · have := ok.hp; show 5000 + x.p < 7000; omega
+    · have := ok.hp; show 5000 + x.p < 7000; lia
 
 set_option maxHeartbeats 4000000 in
 theorem r_q {k : Nat} (hk : XInfixAt code_wm_run k) {x : Mv} {F : SepProp} {t0 : MachineData} (ok : Ok x t0) (Post : MachineState → Prop) (C : Area) (i j n : Nat) :
     (cuts x F t0).Region Post (.q C i j n) := by
   xenter hk
   obtain ⟨hK, hw, h1, hi, hj, hcp, h8, hdi, h10, hsi, hcx, hdx⟩ := hpre
-  obtain ⟨n, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  obtain ⟨n, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
   have hl := hw.hp
-  obtain ⟨w1, w2⟩ := acc1 ok.acc (i := i) (by omega)
-  obtain ⟨r1, r2⟩ := acc1 ok.acc (i := j) (by omega)
-  have o1 := at_off (x := x) (i := i) (by omega)
-  have o2 := at_off2 (x := x) (i := i) (by omega)
-  have o3 := at_off (x := x) (i := j) (by omega)
-  have o4 := at_off2 (x := x) (i := j) (by omega)
+  obtain ⟨w1, w2⟩ := acc1 ok.acc (i := i) (by lia)
+  obtain ⟨r1, r2⟩ := acc1 ok.acc (i := j) (by lia)
+  have o1 := at_off (x := x) (i := i) (by lia)
+  have o2 := at_off2 (x := x) (i := i) (by lia)
+  have o3 := at_off (x := x) (i := j) (by lia)
+  have o4 := at_off2 (x := x) (i := j) (by lia)
   have r1' := RdOK.of_wr r1
   have r2' := RdOK.of_wr r2
-  have eq10 : s.regs.r10.toBitVec + 4#64 = x.at (j + 1) := by rw [h10]; exact at_add (by omega)
-  have eqdi : s.regs.rdi.toBitVec + 4#64 = x.at (i + 1) := by rw [hdi]; exact at_add (by omega)
+  have eq10 : s.regs.r10.toBitVec + 4#64 = x.at (j + 1) := by rw [h10]; exact at_add (by lia)
+  have eqdi : s.regs.rdi.toBitVec + 4#64 = x.at (i + 1) := by rw [hdi]; exact at_add (by lia)
   rw [← h10] at o3 o4 r1' r2'
   rw [← hdi] at o1 o2 w1 w2
   xrun hk
@@ -298,14 +298,14 @@ theorem r_q {k : Nat} (hk : XInfixAt code_wm_run k) {x : Mv} {F : SepProp} {t0 :
       subst h
       rw [eq10, hsi] at hne; simp at hne
     xcut (.q (C.copy i j) (i + 1) (j + 1) n)
-    · exact ⟨hK, hw.copy _ _, hn, by omega, by omega, hcp, h8, eqdi, eq10, by rw [hsi, show j + (n + 1) = j + 1 + n by omega], hcx, hdx⟩
+    · exact ⟨hK, hw.copy _ _, hn, by lia, by lia, hcp, h8, eqdi, eq10, by rw [hsi, show j + (n + 1) = j + 1 + n by lia], hcx, hdx⟩
     · exact mem_eq eh hm
-    · show 5000 + n < 5000 + (n + 1); omega
+    · show 5000 + n < 5000 + (n + 1); lia
   · have heq : s.regs.r10.toBitVec + 4#64 = s.regs.rsi.toBitVec := by assumption
     have hn : n = 0 := by
       rw [eq10, hsi] at heq
-      have := at_inj (by omega) (by omega) heq
-      omega
+      have := at_inj (by lia) (by lia) heq
+      lia
     subst hn
     xcut .f
     · exact ⟨hK, h8, hcx, hdx⟩
@@ -339,14 +339,14 @@ theorem r_f {k : Nat} (hk : XInfixAt code_wm_run k) {x : Mv} {F : SepProp} {t0 :
     xcut (.g x.A2 x.e' x.major x.nf)
     · exact ⟨hK, ok.w2, Nat.pos_of_ne_zero hn, ok.hnf, ok.he, hput, h8, by show s.regs.r12.toBitVec = _; rw [hK.2.2.2.2.2.1]; exact ok.r12, hcx, hdx⟩
     · exact hm
-    · have := ok.hnf; have := ok.he; show x.nf < 4000; omega
+    · have := ok.hnf; have := ok.he; show x.nf < 4000; lia
 
 set_option maxHeartbeats 4000000 in
 theorem r_g {k : Nat} (hk : XInfixAt code_wm_run k) {x : Mv} {F : SepProp} {t0 : MachineData} (ok : Ok x t0) {Post : MachineState → Prop}
     (hd : Done x F t0 Post) (C : Area) (i : Nat) (mj : Handle) (n : Nat) : (cuts x F t0).Region Post (.g C i mj n) := by
   xenter hk
   obtain ⟨hK, hw, h1, hni, hi, hput, h13, hdi, hcx, hdx⟩ := hpre
-  obtain ⟨n, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  obtain ⟨n, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
   obtain ⟨f, a, hv, hput⟩ := putFields_inv hput
   have hl := hw.hp
   obtain ⟨-, ⟨hu1, hu2⟩, hl1, hl2, hl32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts ok.img hv
@@ -355,10 +355,10 @@ theorem r_g {k : Nat} (hk : XInfixAt code_wm_run k) {x : Mv} {F : SepProp} {t0 :
   obtain ⟨hf, ha, -, -⟩ := ConLecheX86.F2.Prove.F5.Spine.app_kids ok.img.wf hv
   have hB : s.regs.r15.toBitVec = x.B := by rw [hK.2.2.2.1]; exact ok.r15
   have har := ok.arena
-  have edi : s.regs.rdi.toBitVec - 4#64 = x.at (i - 1) := by rw [hdi]; exact at_sub hi (by omega)
-  obtain ⟨w1, w2⟩ := acc1 ok.acc (i := i - 1) (by omega)
-  have o1 := at_off (x := x) (i := i - 1) (by omega)
-  have hdx2 : s.regs.rdx.toBitVec.toNat + 2 < x.img.us.length := by rw [hdx]; omega
+  have edi : s.regs.rdi.toBitVec - 4#64 = x.at (i - 1) := by rw [hdi]; exact at_sub hi (by lia)
+  obtain ⟨w1, w2⟩ := acc1 ok.acc (i := i - 1) (by lia)
+  have o1 := at_off (x := x) (i := i - 1) (by lia)
+  have hdx2 : s.regs.rdx.toBitVec.toNat + 2 < x.img.us.length := by rw [hdx]; lia
   rw [← hB] at har ⊢
   xrun hk
   simp only [edi]
@@ -367,7 +367,7 @@ theorem r_g {k : Nat} (hk : XInfixAt code_wm_run k) {x : Mv} {F : SepProp} {t0 :
     have eh : C.hp.set ((x.at (i - 1) - x.P).toNat / 4) (x.img.us.getD (s.regs.rdx.toBitVec.toNat + 2) 0#32) = (C.setH (i - 1) a).hp := by
       rw [o1, Nat.mul_div_cancel_left _ (show 0 < 4 by decide), hdx, hu2']; rfl
     have edx : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdx.toBitVec.toNat + 1) 0#32)).toNat = f := by
-      rw [hdx, hu1', BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+      rw [hdx, hu1', BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
   · have hz : (s.regs.rcx.toBitVec == 1#64) = false := by assumption
     have hn : 1 ≤ n := by
       refine Nat.pos_of_ne_zero fun h => ?_
@@ -375,15 +375,15 @@ theorem r_g {k : Nat} (hk : XInfixAt code_wm_run k) {x : Mv} {F : SepProp} {t0 :
       have : s.regs.rcx.toBitVec = 1#64 := BitVec.eq_of_toNat_eq (by rw [hcx]; rfl)
       rw [this] at hz; simp at hz
     xcut (.g (C.setH (i - 1) a) (i - 1) f n)
-    · refine ⟨hK, hw.setH _ _, hn, by omega, by omega, hput, h13, rfl, ?_, edx⟩
+    · refine ⟨hK, hw.setH _ _, hn, by lia, by lia, hput, h13, rfl, ?_, edx⟩
       show (s.regs.rcx.toBitVec - 1#64).toNat = n
-      rw [BitVec.toNat_sub, hcx]; simp only [BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_sub, hcx]; simp only [BitVec.toNat_ofNat]; lia
     · rw [hB] at hm; exact mem_eq eh hm
-    · show n < n + 1; omega
+    · show n < n + 1; lia
   · have heq : s.regs.rcx.toBitVec = 1#64 := by assumption
     have hn : n = 0 := by
       have := congrArg BitVec.toNat heq
-      rw [hcx] at this; simp only [BitVec.toNat_ofNat] at this; omega
+      rw [hcx] at this; simp only [BitVec.toNat_ofNat] at this; lia
     subst hn
     have h3 : C.setH (i - 1) a = x.A3 := by injection hput with h; injection h
     refine exit_runs (fun m hm => Runs.mono (hd _ m hK h13 ?_) (fun st h => Or.inl h))

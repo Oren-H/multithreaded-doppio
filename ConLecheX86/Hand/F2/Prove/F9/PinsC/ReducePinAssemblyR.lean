@@ -53,7 +53,7 @@ theorem reduce_pin_meets_of_regionsR {k : Nat} (_hk : XInfixAt code k) {T : Tabl
       (kcutsR A x R ra t).Region ((reducePinCR A).Outcome 0 x R ra t) (.id q cN σ1 g1 x1 F1 x2 vx)) :
     (reducePinCR A).Meets 0 (Kraken.Labels.label! "reduce_pin") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (kcutsR A x R ra t).runs_label
     (fun

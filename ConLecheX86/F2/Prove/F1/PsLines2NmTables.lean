@@ -19,7 +19,7 @@ theorem tab_adr {S r : BitVec 64} {i : Nat} (hr : r.toNat = i) (b o : Nat) (h : 
   apply BitVec.eq_of_toNat_eq
   have h2 : i * b = b * i := Nat.mul_comm _ _
   simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hr, Nat.mod_eq_of_lt hb]
-  rw [h2, Nat.mod_eq_of_lt (by omega : b * i < 2 ^ 64), Nat.mod_eq_of_lt (by omega : o < 2 ^ 64)]
+  rw [h2, Nat.mod_eq_of_lt (by lia : b * i < 2 ^ 64), Nat.mod_eq_of_lt (by lia : o < 2 ^ 64)]
 
 /-- The same address from the start of the list. -/
 theorem tab_place {S r : BitVec 64} {i : Nat} (hr : r.toNat = i) (b o o' n : Nat) (h : b * i + o < 2 ^ 64) (hb : b < 2 ^ 64)
@@ -38,8 +38,8 @@ theorem rd32_place {P F : SepProp} {a ea : BitVec 64} {ws : List (BitVec 32)} {j
     (he : ea = a + BitVec.ofNat 64 (4 * j)) (hj : j < ws.length) (h64 : 4 * j < 2 ^ 64) :
     X86WP.MemRd (SepProp.Satisfies P) ea .W32 (ws.getD j 0#32) := by
   have hk : (ea - a).toNat = 4 * j := by rw [he, X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat, Nat.mod_eq_of_lt h64]
-  have := MemRd.of_words32_in h hk (by omega) (by omega : 4 * j / 4 < ws.length)
-  rwa [show 4 * j / 4 = j by omega] at this
+  have := MemRd.of_words32_in h hk (by lia) (by lia : 4 * j / 4 < ws.length)
+  rwa [show 4 * j / 4 = j by lia] at this
 
 /-- A store into place `j` of a list of words of 64 bits. -/
 theorem wr64_place {P F : SepProp} {a ea : BitVec 64} {ws : List (BitVec 64)} {j : Nat} {v : BitVec 64} (h : P ⊢ (a ↦₆₄* ws) ∗ F)
@@ -52,8 +52,8 @@ theorem wr32_place {P F : SepProp} {a ea : BitVec 64} {ws : List (BitVec 32)} {j
     (h : P ⊢ (X86WP.Heap.pointsToWords32 a ws) ∗ F) (he : ea = a + BitVec.ofNat 64 (4 * j)) (hj : j < ws.length) (h64 : 4 * j < 2 ^ 64) :
     X86WP.MemWr (SepProp.Satisfies P) ea .W32 v (SepProp.Satisfies ((X86WP.Heap.pointsToWords32 a (ws.set j v)) ∗ F)) := by
   have hk : (ea - a).toNat = 4 * j := by rw [he, X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat, Nat.mod_eq_of_lt h64]
-  have := MemWr.of_words32_in (v := v) h hk (by omega) (by omega : 4 * j / 4 < ws.length)
-  rwa [show 4 * j / 4 = j by omega] at this
+  have := MemWr.of_words32_in (v := v) h hk (by lia) (by lia : 4 * j / 4 < ws.length)
+  rwa [show 4 * j / 4 = j by lia] at this
 
 /-- A store the proof states itself, given to the stepper. -/
 theorem wpS_wr2 [XHost] {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}

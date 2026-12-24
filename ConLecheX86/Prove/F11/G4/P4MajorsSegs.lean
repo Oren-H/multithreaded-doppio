@@ -46,8 +46,8 @@ theorem keyDsRO_split [XHost] : ∀ (i : Nat) (keys : List ClassKey) (kw : List 
     match kw, hl with
     | w0 :: w1 :: w2 :: kw', hl =>
       simp only [List.length_cons] at hl hi
-      have ih := keyDsRO_split i ks kw' (by omega) (by omega)
-      have e1 : 3 * (i + 1) = 3 * i + 1 + 1 + 1 := by omega
+      have ih := keyDsRO_split i ks kw' (by lia) (by lia)
+      have e1 : 3 * (i + 1) = 3 * i + 1 + 1 + 1 := by lia
       rw [e1]
       simp only [List.take_succ_cons, List.drop_succ_cons]
       show HsRO w1 k.ds ∗ keyDsRO kw' ks =
@@ -58,11 +58,11 @@ theorem keyDsRO_split [XHost] : ∀ (i : Nat) (keys : List ClassKey) (kw : List 
 theorem keyDsRO_cons [XHost] (i : Nat) (keys : List ClassKey) (kw : List (BitVec 64)) (hl : kw.length = 3 * keys.length)
     (hi : i < keys.length) :
     keyDsRO (kw.drop (3 * i)) (keys.drop i) =
-      HsRO (kw[3 * i + 1]'(by omega)) (keys[i]).ds ∗ keyDsRO (kw.drop (3 * (i + 1))) (keys.drop (i + 1)) := by
-  rw [List.drop_eq_getElem_cons hi, List.drop_eq_getElem_cons (show 3 * i < kw.length by omega),
-    List.drop_eq_getElem_cons (show 3 * i + 1 < kw.length by omega),
-    List.drop_eq_getElem_cons (show 3 * i + 1 + 1 < kw.length by omega)]
-  rw [show 3 * (i + 1) = 3 * i + 1 + 1 + 1 by omega]
+      HsRO (kw[3 * i + 1]'(by lia)) (keys[i]).ds ∗ keyDsRO (kw.drop (3 * (i + 1))) (keys.drop (i + 1)) := by
+  rw [List.drop_eq_getElem_cons hi, List.drop_eq_getElem_cons (show 3 * i < kw.length by lia),
+    List.drop_eq_getElem_cons (show 3 * i + 1 < kw.length by lia),
+    List.drop_eq_getElem_cons (show 3 * i + 1 + 1 < kw.length by lia)]
+  rw [show 3 * (i + 1) = 3 * i + 1 + 1 + 1 by lia]
   rfl
 
 theorem pointsToWords64RO_append [XHost] : ∀ (a : BitVec 64) (xs ys : List (BitVec 64)),
@@ -76,7 +76,7 @@ theorem pointsToWords64RO_append [XHost] : ∀ (a : BitVec 64) (xs ys : List (Bi
     congr 3
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat, List.length_cons]
-    omega
+    lia
 
 /-- **The KEY words of the keys done, one key more.** -/
 theorem kpart_succ [XHost] (K : BitVec 64) (kw : List (BitVec 64)) (i : Nat) (h : 3 * i + 2 < kw.length) :
@@ -85,14 +85,14 @@ theorem kpart_succ [XHost] (K : BitVec 64) (kw : List (BitVec 64)) (i : Nat) (h 
         ((K + BitVec.ofNat 64 (24 * i) + 8#64) ↦₆₄ᵣ kw[3 * i + 1]) ∗
         ((K + BitVec.ofNat 64 (24 * i) + 16#64) ↦₆₄ᵣ kw[3 * i + 2])) := by
   have e : kw.take (3 * (i + 1)) = kw.take (3 * i) ++ [kw[3 * i], kw[3 * i + 1], kw[3 * i + 2]] := by
-    rw [show 3 * (i + 1) = 3 * i + 1 + 1 + 1 by omega, List.take_add_one, List.take_add_one, List.take_add_one,
-      List.getElem?_eq_getElem (by omega), List.getElem?_eq_getElem (by omega),
-      List.getElem?_eq_getElem (by omega)]
+    rw [show 3 * (i + 1) = 3 * i + 1 + 1 + 1 by lia, List.take_add_one, List.take_add_one, List.take_add_one,
+      List.getElem?_eq_getElem (by lia), List.getElem?_eq_getElem (by lia),
+      List.getElem?_eq_getElem (by lia)]
     simp only [Option.toList_some, List.append_assoc, List.singleton_append]
     rfl
-  have hl : (kw.take (3 * i)).length = 3 * i := by rw [List.length_take]; omega
+  have hl : (kw.take (3 * i)).length = 3 * i := by rw [List.length_take]; lia
   rw [e, pointsToWords64RO_append, hl, pointsToWords64RO_cons, pointsToWords64RO_cons, pointsToWords64RO_cons,
-    pointsToWords64RO_nil, sepConj_emp, show 8 * (3 * i) = 24 * i by omega]
+    pointsToWords64RO_nil, sepConj_emp, show 8 * (3 * i) = 24 * i by lia]
   simp only [BitVec.add_assoc, BitVec.reduceAdd]
 
 /-- **One key's segment** after the segments of the keys done. -/

@@ -20,8 +20,8 @@ theorem flatMap_drop_at {α β : Type _} (G : α → List β) : ∀ (l : List α
   | a :: t, m + 1, hm => by
     simp only [List.take_succ_cons, List.flatMap_cons, List.length_append, List.getElem_cons_succ,
       List.drop_succ_cons]
-    rw [List.drop_append, List.drop_eq_nil_of_le (by omega), List.nil_append, Nat.add_sub_cancel_left]
-    exact flatMap_drop_at G t m (by simp only [List.length_cons] at hm; omega)
+    rw [List.drop_append, List.drop_eq_nil_of_le (by lia), List.nil_append, Nat.add_sub_cancel_left]
+    exact flatMap_drop_at G t m (by simp only [List.length_cons] at hm; lia)
 
 /-- A `flatMap` whose images all have `n` elements: image `i` is the `n` elements from `n * i`. -/
 theorem flatMap_uniform_slice {α β : Type _} (g : α → List β) (n : Nat) (hg : ∀ a, (g a).length = n) :
@@ -32,13 +32,13 @@ theorem flatMap_uniform_slice {α β : Type _} (g : α → List β) (n : Nat) (h
   | a :: t, i + 1, hi => by
     simp only [List.flatMap_cons, List.getElem_cons_succ]
     rw [show n * (i + 1) = (g a).length + n * i by rw [hg a, Nat.mul_succ, Nat.add_comm], List.drop_append,
-      List.drop_eq_nil_of_le (by omega), List.nil_append, Nat.add_sub_cancel_left]
-    exact flatMap_uniform_slice g n hg t i (by simp only [List.length_cons] at hi; omega)
+      List.drop_eq_nil_of_le (by lia), List.nil_append, Nat.add_sub_cancel_left]
+    exact flatMap_uniform_slice g n hg t i (by simp only [List.length_cons] at hi; lia)
 
 theorem slice_append {β : Type _} (A B : List β) (d n : Nat) (h : d + n ≤ A.length) :
     ((A ++ B).drop d).take n = (A.drop d).take n := by
-  rw [List.drop_append_of_le_length (by omega),
-    List.take_append_of_le_length (by simp only [List.length_drop]; omega)]
+  rw [List.drop_append_of_le_length (by lia),
+    List.take_append_of_le_length (by simp only [List.length_drop]; lia)]
 
 theorem getD_of_slice {β : Type _} (L : List β) (d n r : Nat) (S : List β) (h : (L.drop d).take n = S)
     (hr : r < n) (dflt : β) : L.getD (d + r) dflt = S.getD r dflt := by
@@ -51,7 +51,7 @@ theorem sum_map_mul3 (f : Nat → Nat) : ∀ (l : List Nat), (l.map (fun i => 3 
 
 theorem sum_map_three : ∀ (l : List Nat), (l.map (fun _ => 3)).sum = 3 * l.length
   | [] => by simp
-  | a :: t => by rw [List.map_cons, List.sum_cons, sum_map_three t, List.length_cons]; omega
+  | a :: t => by rw [List.map_cons, List.sum_cons, sum_map_three t, List.length_cons]; lia
 
 /-- Filtering a list is filtering its indices and reading them back. -/
 theorem filter_range_getD {α : Type _} (q : α → Bool) (d : α) : ∀ (l : List α),
@@ -101,7 +101,7 @@ theorem cgCsWords_slice (x : CGArgs σ) {m j : Nat} (hm : m < x.k) (hj : j < x.c
     (by rw [List.length_range]; exact hm)
   rw [hpre, List.getElem_range] at hdrop
   rw [cgCsWords, Nat.mul_add, ← List.drop_drop, hdrop,
-    slice_append _ _ _ _ (by rw [cgGroup_length]; omega)]
+    slice_append _ _ _ _ (by rw [cgGroup_length]; lia)]
   exact flatMap_uniform_slice (fun j => cgEntry x j m) 3 (fun j => by simp [cgEntry]) (x.idx m) j hj
 
 /-- Word `r < 3` of entry `j` of group `m`. -/
@@ -147,13 +147,13 @@ omit [XHost] in
 theorem lo32_halves (lo hi : Nat) : BitVec.setWidth 32 (halves lo hi) = BitVec.ofNat 32 lo := by
   apply BitVec.eq_of_toNat_eq
   rw [lo32_toNat', halves, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem hdrFin_getD_ne {hdr : List (BitVec 64)} {bits j : Nat} (hj : j ≠ 3) :
     (hdrFin hdr bits).getD j 0#64 = hdr.getD j 0#64 := by
   unfold hdrFin
-  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega)]
+  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia)]
 
 omit [XHost] in
 theorem hdrFin_getD3 {hdr : List (BitVec 64)} {bits : Nat} (h : 3 < hdr.length) :
@@ -199,12 +199,12 @@ theorem ctor0_succ {σ : Type} [IndCtx σ] (x : CGArgs σ) (m : Nat) : x.ctor0 (
 omit [XHost] in
 theorem ctor0_mono {σ : Type} [IndCtx σ] (x : CGArgs σ) (m : Nat) : ∀ d, x.ctor0 m ≤ x.ctor0 (m + d)
   | 0 => Nat.le_refl _
-  | d + 1 => by rw [← Nat.add_assoc, ctor0_succ]; have := ctor0_mono x m d; omega
+  | d + 1 => by rw [← Nat.add_assoc, ctor0_succ]; have := ctor0_mono x m d; lia
 
 omit [XHost] in
 theorem inRO_slice {R : RO} {c : BitVec 64 × List (BitVec 64)} (hc : c ∈ R) (o n : Nat) (h : o + n ≤ c.2.length) :
     InRO R (c.1 + BitVec.ofNat 64 (8 * o)) ((c.2.drop o).take n) := by
-  have hl : ((c.2.drop o).take n).length = n := by rw [List.length_take, List.length_drop]; omega
+  have hl : ((c.2.drop o).take n).length = n := by rw [List.length_take, List.length_drop]; lia
   exact ⟨c, hc, o, rfl, by rw [hl]; exact h, by rw [hl]⟩
 
 omit [XHost] in
@@ -275,7 +275,7 @@ theorem zCsEntry {a : IArgs T RbA} (X : CGArgs RState) (hXbw : X.bw = a.a.b.bw) 
     simp only [CGArgs.idx, List.mem_filter, List.mem_range] at hm
     exact hm.1
   have hcl : (ctors a).length = X.nC := by rw [hXnC, hXctors, List.length_map]
-  have hiC : (X.idx t)[j]'hj < (ctors a).length := by omega
+  have hiC : (X.idx t)[j]'hj < (ctors a).length := by lia
   have hget : ∀ i (hi : i < (ctors a).length), X.ctors.getD i default = (((ctors a)[i]).1, ((ctors a)[i]).2.2) := by
     intro i hi
     rw [List.getD_eq_getElem?_getD, hXctors, List.getElem?_map, List.getElem?_eq_getElem hi]
@@ -295,9 +295,9 @@ theorem zCsEntry {a : IArgs T RbA} (X : CGArgs RState) (hXbw : X.bw = a.a.b.bw) 
   have hrw : X.recW ((X.idx t)[j]'hj) = a.a.o + 1 + 4 * RbCut.hT a.a.b.bw a.a.o + 4 * (X.idx t)[j]'hj := by
     show X.o + 1 + 4 * X.k + 4 * _ = _
     rw [hXo, hXk]
-  have hw0 := cgCsWords_getD X ht hj 0 (by omega)
-  have hw1 := cgCsWords_getD X ht hj 1 (by omega)
-  have hw2 := cgCsWords_getD X ht hj 2 (by omega)
+  have hw0 := cgCsWords_getD X ht hj 0 (by lia)
+  have hw1 := cgCsWords_getD X ht hj 1 (by lia)
+  have hw2 := cgCsWords_getD X ht hj 2 (by lia)
   rw [Nat.add_zero] at hw0
   have he0 : (cgEntry X ((X.idx t)[j]'hj) t).getD 0 0#64 = BitVec.ofNat 64
       ((lo32 X.bw (X.recW ((X.idx t)[j]'hj) + 1)).toNat +
@@ -314,17 +314,17 @@ theorem zCsEntry {a : IArgs T RbA} (X : CGArgs RState) (hXbw : X.bw = a.a.b.bw) 
   have hb3 := (a.a.b.bw.getD (a.a.o + 1 + 4 * RbCut.hT a.a.b.bw a.a.o + 4 * (X.idx t)[j]'hj + 3) 0#64).isLt
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [lo32, hw0, lo32_toNat', BitVec.toNat_ofNat, lo32, lo32_toNat', ← hnm]
-    omega
+    lia
   · rw [hi32, hw0, hi32_toNat', BitVec.toNat_ofNat]
     simp only [lo32, lo32_toNat']
     rw [← hty]
-    omega
+    lia
   · rw [lo32, hw1, lo32_toNat', BitVec.toNat_ofNat, hi32, hi32_toNat']
     rw [hw3] at hb3 ⊢
-    omega
+    lia
   · rw [hw2]
     refine ⟨_, rfl, ?_⟩
-    rw [hi32, hi32_toNat', Nat.mod_eq_of_lt (by omega)]
+    rw [hi32, hi32_toNat', Nat.mod_eq_of_lt (by lia)]
     exact hlps
 
 /-! ### The rules of the recursors, read in BLOCK -/
@@ -361,9 +361,9 @@ theorem rulesAt_get {ws : List (BitVec 64)} : ∀ {p : Nat} {rs : List RecRuleH}
     exact ⟨h1, h2, h3⟩
   | p, ru :: rs, h, i + 1, hi => by
     obtain ⟨-, -, -, -, h5⟩ := h
-    have ih := rulesAt_get h5 i (by simp only [List.length_cons] at hi; omega)
+    have ih := rulesAt_get h5 i (by simp only [List.length_cons] at hi; lia)
     simp only [List.getElem_cons_succ]
-    rw [show p + 2 * (i + 1) = p + 2 + 2 * i by omega]
+    rw [show p + 2 * (i + 1) = p + 2 + 2 * i by lia]
     exact ih
 
 omit [XHost] in
@@ -372,9 +372,9 @@ theorem sum_take_add_get {α : Type _} (f : α → Nat) : ∀ (l : List α) (j :
   | [], j, hj => absurd hj (Nat.not_lt_zero _)
   | x :: l, 0, _ => by simp
   | x :: l, j + 1, hj => by
-    have := sum_take_add_get f l j (by simp only [List.length_cons] at hj; omega)
+    have := sum_take_add_get f l j (by simp only [List.length_cons] at hj; lia)
     simp only [List.take_succ_cons, List.map_cons, List.sum_cons, List.getElem_cons_succ]
-    omega
+    lia
 
 omit [XHost] in
 theorem membersWords_R : ∀ (C : List (CValH × Nat × Nat × Bool × List RecRuleH)),
@@ -415,15 +415,15 @@ theorem rec_rules_in {bw : List (BitVec 64)} {top o : Nat} {block : List CInfoH}
     (parts block).2.2 j hj
   have hbd : o + RbCut.recW (parts block).2.2 (RbCut.hT bw o) (RbCut.hC bw o) j + 4 +
       2 * ((parts block).2.2[j]).2.2.2.2.length ≤ bw.length := by
-    simp only [RbCut.recW]; omega
+    simp only [RbCut.recW]; lia
   refine ⟨hbd, ?_, ?_⟩
-  · rw [List.length_take, List.length_drop]; omega
+  · rw [List.length_take, List.length_drop]; lia
   · intro i hi
     have hg := rulesAt_get hru i hi
     have e0 := getD_of_slice bw (o + RbCut.recW (parts block).2.2 (RbCut.hT bw o) (RbCut.hC bw o) j + 4)
-      (2 * ((parts block).2.2[j]).2.2.2.2.length) (2 * i) _ rfl (by omega) 0#64
+      (2 * ((parts block).2.2[j]).2.2.2.2.length) (2 * i) _ rfl (by lia) 0#64
     have e1 := getD_of_slice bw (o + RbCut.recW (parts block).2.2 (RbCut.hT bw o) (RbCut.hC bw o) j + 4)
-      (2 * ((parts block).2.2[j]).2.2.2.2.length) (2 * i + 1) _ rfl (by omega) 0#64
+      (2 * ((parts block).2.2[j]).2.2.2.2.length) (2 * i + 1) _ rfl (by lia) 0#64
     have hr := hrhs' _ (List.getElem_mem hj) _ (List.getElem_mem hi)
     rw [← Nat.add_assoc] at e1
     have hb0 := (bw.getD (o + RbCut.recW (parts block).2.2 (RbCut.hT bw o) (RbCut.hC bw o) j + 4 + 2 * i)
@@ -435,12 +435,12 @@ theorem rec_rules_in {bw : List (BitVec 64)} {top o : Nat} {block : List CInfoH}
     all_goals
       generalize ((parts block).2.2[j]).2.2.2.2[i] = ru at hg1 hg2 hg3 hr hb0 ⊢
       first
-        | omega
+        | lia
         | (rw [hg1, Nat.add_mul_mod_self_left]; exact Nat.mod_eq_of_lt hg2)
         | (rw [hg3]; exact Nat.mod_eq_of_lt hr)
         | (rw [hg1, Nat.add_mul_div_left _ _ (by decide : 0 < 2 ^ 32), Nat.div_eq_of_lt hg2, Nat.zero_add]
            rw [hg1] at hb0
-           apply Nat.mod_eq_of_lt; omega)
+           apply Nat.mod_eq_of_lt; lia)
 
 theorem zRules {a : IArgs T RbA} {t s : MachineData} {g : G T} (hfx : TFx T nd a t s g)
     {recsL : List RecShape} {σ' : RState}
@@ -455,7 +455,7 @@ theorem zRules {a : IArgs T RbA} {t s : MachineData} {g : G T} (hfx : TFx T nd a
   have hmr := @mRecs_rules RState T.I (names a) (recs a) g.σ σ' recsL hrecsL
   have hlen : recsL.length = (recs a).length := by
     have := congrArg List.length hmr; simpa using this
-  have hj' : j < (recs a).length := by omega
+  have hj' : j < (recs a).length := by lia
   have hr : (recsL[j]).rules = ((recs a)[j]).2.2.2.2 := by
     have := congrArg (fun l => l[j]?) hmr
     simp only [List.getElem?_map, List.getElem?_eq_getElem hj, List.getElem?_eq_getElem hj', Option.map_some,
@@ -470,7 +470,7 @@ theorem zRules {a : IArgs T RbA} {t s : MachineData} {g : G T} (hfx : TFx T nd a
     rw [w.rules]
     apply BitVec.eq_of_toNat_eq
     simp only [RbCut.recA, RbA.a, BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [haddr, hr]
   exact ⟨_, hin, hrat⟩
 
@@ -506,7 +506,7 @@ theorem zDrvShapeIn{a : IArgs T RbA} {t s : MachineData} {g : G T} (hfx : TFx T 
     have h1 := hrsf.1
     have h2 := hfx.rs.1
     simp only [zShapeAt] at h1
-    omega
+    lia
   have hsplit := RbCut.split_some hblk
   have hplen := RbCut.parts_len hblk
   have hXctors : X.ctors = (ctors a).map fun c => (c.1, c.2.2) := by
@@ -523,7 +523,7 @@ theorem zDrvShapeIn{a : IArgs T RbA} {t s : MachineData} {g : G T} (hfx : TFx T 
       rw [hgr, cgGroups, List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hm]
       simp only [Option.map_some, Option.getD_some]
       rw [cgGroup_eq X hXnC m, List.length_map]
-    · right; omega
+    · right; lia
   have hR : ∀ c, c = (a.rt, hdrFin hdr (bitsOf large ip (presUpTo a.a.block a.a.nT))) ∨
       c = (G2.shMembers (hdrFin hdr (bitsOf large ip (presUpTo a.a.block a.a.nT))), g.mw) ∨
       c = (G2.shCtors (hdrFin hdr (bitsOf large ip (presUpTo a.a.block a.a.nT))), cw) ∨
@@ -547,10 +547,10 @@ theorem zDrvShapeIn{a : IArgs T RbA} {t s : MachineData} {g : G T} (hfx : TFx T 
   case cwIn => exact hchunk _ _ (hR _ (Or.inr (Or.inr (Or.inl rfl)))) rfl
   case k =>
     show (lo32 (hdrFin hdr _) 0).toNat = _
-    rw [hpk, lo32, hdrFin_getD_ne (by omega)]; exact hhdr.k
+    rw [hpk, lo32, hdrFin_getD_ne (by lia)]; exact hhdr.k
   case nc =>
     show (hi32 (hdrFin hdr _) 0).toNat = numCtorsOf (membersOf T a g.ns groups)
-    rw [hi32, hdrFin_getD_ne (by omega)]
+    rw [hi32, hdrFin_getD_ne (by lia)]
     have h0 : (hi32 hdr 0).toNat = g.nc := hhdr.nc
     rw [hi32] at h0
     rw [h0, hnc, membersOf, numCtorsOf_zip (by rw [hcvl, hgl]) (by rw [hnsl, hgl])]
@@ -559,37 +559,37 @@ theorem zDrvShapeIn{a : IArgs T RbA} {t s : MachineData} {g : G T} (hfx : TFx T 
       cgCode (IndCtx.store X.s) X.names X.lvls X.nP X.k c == m).length).sum
     simp only [cgGroup_eq X hXnC, List.length_map]
     rfl
-  case np => show (hi32 (hdrFin hdr _) 1).toNat = _; rw [hi32, hdrFin_getD_ne (by omega)]; exact hhdr.np
+  case np => show (hi32 (hdrFin hdr _) 1).toNat = _; rw [hi32, hdrFin_getD_ne (by lia)]; exact hhdr.np
   case nr =>
     show (lo32 (hdrFin hdr _) 1).toNat = recsL.length
-    rw [lo32, hdrFin_getD_ne (by omega), hrl]; exact hhdr.nr
+    rw [lo32, hdrFin_getD_ne (by lia), hrl]; exact hhdr.nr
   case resSort =>
     show (hi32 (hdrFin hdr _) 2).toNat = sv
-    rw [hi32, hdrFin_getD_ne (by omega)]; exact hsort
+    rw [hi32, hdrFin_getD_ne (by lia)]; exact hsort
   case large =>
     show (lo32 (hdrFin hdr _) 3).getLsbD 0 = large
-    rw [lo32, hdrFin_getD3 (by omega), lo32_halves]; exact (bitsOf_bits _ _ _).1
+    rw [lo32, hdrFin_getD3 (by lia), lo32_halves]; exact (bitsOf_bits _ _ _).1
   case isProp =>
     show (lo32 (hdrFin hdr _) 3).getLsbD 1 = ip
-    rw [lo32, hdrFin_getD3 (by omega), lo32_halves]; exact (bitsOf_bits _ _ _).2.1
+    rw [lo32, hdrFin_getD3 (by lia), lo32_halves]; exact (bitsOf_bits _ _ _).2.1
   case flags =>
     show (lo32 (hdrFin hdr _) 3).getLsbD 2 = (blockFlagsOf a.a.block).isSome
-    rw [lo32, hdrFin_getD3 (by omega), lo32_halves, (bitsOf_bits _ _ _).2.2]
+    rw [lo32, hdrFin_getD3 (by lia), lo32_halves, (bitsOf_bits _ _ _).2.2]
     exact RbCut.presUpTo_all hblk
   case mem =>
     intro t ht
     have htn : t < a.a.nT := by
       have : t < (membersOf T a g.ns groups).length := ht
-      omega
-    have htk : t < X.k := by omega
-    have hw := hfx.ms.2 t (cvTs a)[t] htn (List.getElem?_eq_getElem (by omega))
+      lia
+    have htk : t < X.k := by lia
+    have hw := hfx.ms.2 t (cvTs a)[t] htn (List.getElem?_eq_getElem (by lia))
     have hmt : (zShapeAt T a groups recsL e sv large ip g.ns).members[t] =
-        ⟨(cvTs a)[t]'(by omega), (cvTs a)[t]'(by omega), g.ns[t]'(by omega), groups[t]'(by omega)⟩ := by
+        ⟨(cvTs a)[t]'(by lia), (cvTs a)[t]'(by lia), g.ns[t]'(by lia), groups[t]'(by lia)⟩ := by
       show (membersOf T a g.ns groups)[t] = _
       simp only [membersOf, List.getElem_map, List.getElem_zip]
     rw [hmt]
     have hXms : 5 * t + 2 < X.ms.length := by
-      have := @cgMs_length RState T.I X; rw [← hmw] at this; omega
+      have := @cgMs_length RState T.I X; rw [← hmw] at this; lia
     have hw2 : g.mw.getD (5 * t + 2) 0#64 = BitVec.ofNat 64 (X.ctor0 t + 2 ^ 32 * X.cnt t) := by
       rw [hmw]; exact cgMs_getD_two X t hXms
     have htot := total_le_nC X
@@ -599,26 +599,26 @@ theorem zDrvShapeIn{a : IArgs T RbA} {t s : MachineData} {g : G T} (hfx : TFx T 
     have hc1 : X.ctor0 t + X.cnt t ≤ X.total := by
       rw [← ctor0_succ]
       have := ctor0_mono X (t + 1) (X.k - (t + 1))
-      rw [show t + 1 + (X.k - (t + 1)) = X.k by omega] at this
+      rw [show t + 1 + (X.k - (t + 1)) = X.k by lia] at this
       exact this
     have hc0 : (msCtor0 g.mw t).toNat = X.ctor0 t := by
-      rw [msCtor0, lo32, hw2, lo32_toNat', BitVec.toNat_ofNat]; omega
-    have hgt : (groups[t]'(by omega)).length = X.cnt t := by
+      rw [msCtor0, lo32, hw2, lo32_toNat', BitVec.toNat_ofNat]; lia
+    have hgt : (groups[t]'(by lia)).length = X.cnt t := by
       rcases hcnt t with h | h
-      · rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some] at h
+      · rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia), Option.getD_some] at h
         exact h
-      · omega
+      · lia
     have hcwl : cw.length = 3 * X.total := by rw [hcw]; exact cgCsWords_length X
     refine ⟨hw.name, rfl, hw.type, hw.dtype, ?_, ?_, ?_, ?_, ?_, rfl⟩
     ·
       have := hfx.nidx t htn
-      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some] at this
+      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia), Option.getD_some] at this
       exact this
     ·
       show (hi32 g.mw (5 * t + 2)).toNat = _
-      rw [hi32, hw2, hi32_toNat', BitVec.toNat_ofNat, hgt]; omega
+      rw [hi32, hw2, hi32_toNat', BitVec.toNat_ofNat, hgt]; lia
     ·
-      rw [hc0, hgt, hcwl]; omega
+      rw [hc0, hgt, hcwl]; lia
     ·
       intro j hj
       have hj' : j < X.cnt t := by rw [hgt] at hj; exact hj
@@ -628,12 +628,12 @@ theorem zDrvShapeIn{a : IArgs T RbA} {t s : MachineData} {g : G T} (hfx : TFx T 
         simp only [CGArgs.idx, List.mem_filter, List.mem_range] at hm
         exact hm.1
       have hcl : (ctors a).length = X.nC := by rw [hXnC, hXctors, List.length_map]
-      have hiC : (X.idx t)[j]'hj' < (ctors a).length := by omega
+      have hiC : (X.idx t)[j]'hj' < (ctors a).length := by lia
       have hget : ∀ i (hi : i < (ctors a).length), X.ctors.getD i default = (((ctors a)[i]).1, ((ctors a)[i]).2.2) := by
         intro i hi
         rw [List.getD_eq_getElem?_getD, hXctors, List.getElem?_map, List.getElem?_eq_getElem hi]
         rfl
-      have hgj : (groups[t]'(by omega))[j]'hj = (((ctors a)[(X.idx t)[j]'hj']'hiC).1,
+      have hgj : (groups[t]'(by lia))[j]'hj = (((ctors a)[(X.idx t)[j]'hj']'hiC).1,
           ((ctors a)[(X.idx t)[j]'hj']'hiC).2.2) := by
         subst hgr
         simp only [cgGroups, List.getElem_map, List.getElem_range]
@@ -646,8 +646,8 @@ theorem zDrvShapeIn{a : IArgs T RbA} {t s : MachineData} {g : G T} (hfx : TFx T 
       have hrw : X.recW ((X.idx t)[j]'hj') = a.a.o + 1 + 4 * RbCut.hT a.a.b.bw a.a.o + 4 * (X.idx t)[j]'hj' := by
         show X.o + 1 + 4 * X.k + 4 * _ = _
         rw [hXo, hXk]
-      have hw0 := cgCsWords_getD X htk hj' 0 (by omega)
-      have hw1 := cgCsWords_getD X htk hj' 1 (by omega)
+      have hw0 := cgCsWords_getD X htk hj' 0 (by lia)
+      have hw1 := cgCsWords_getD X htk hj' 1 (by lia)
       rw [Nat.add_zero] at hw0
       rw [← hcw] at hw0 hw1
       have he0 : (cgEntry X ((X.idx t)[j]'hj') t).getD 0 0#64 = BitVec.ofNat 64
@@ -663,11 +663,11 @@ theorem zDrvShapeIn{a : IArgs T RbA} {t s : MachineData} {g : G T} (hfx : TFx T 
       · show (lo32 cw (3 * (X.ctor0 t + j))).toNat = _
         rw [lo32, hw0, lo32_toNat', BitVec.toNat_ofNat, lo32, lo32_toNat']
         rw [← hnm]
-        omega
+        lia
       · show (lo32 cw (3 * (X.ctor0 t + j) + 1)).toNat = _
         rw [lo32, hw1, lo32_toNat', BitVec.toNat_ofNat, hi32, hi32_toNat']
         rw [hw3] at hb3 ⊢
-        omega
+        lia
     ·
       obtain ⟨lw, hin, hat⟩ := zLpsIn_of_LpsL a.a.b _ _ hbtop hw.lps
       exact ⟨lw, inRO_mono' (fun c hc => hR c (by simp only [List.mem_singleton] at hc; exact Or.inr (Or.inr
@@ -678,7 +678,7 @@ theorem zDrvShapeIn{a : IArgs T RbA} {t s : MachineData} {g : G T} (hfx : TFx T 
     have hfr := RbCut.flagRecs_len hblk
     refine ⟨by rw [hpk, hfl1, hfr], fun t ht => ?_⟩
     have htn : t < a.a.nT := by rw [hfl1, hfr] at ht; exact ht
-    have hw := hfx.ms.2 t (cvTs a)[t] htn (List.getElem?_eq_getElem (by omega))
+    have hw := hfx.ms.2 t (cvTs a)[t] htn (List.getElem?_eq_getElem (by lia))
     have h4 := hw.flags
     rw [hfl2 t ht] at h4
     exact RbCut.flagBits_bits h4
@@ -686,7 +686,7 @@ theorem zDrvShapeIn{a : IArgs T RbA} {t s : MachineData} {g : G T} (hfx : TFx T 
     intro j hj
     have hj' : j < recsL.length := hj
     have hf := hrsf.2 j hj
-    have h6 : 6 * j + 6 ≤ g.rw.length := by have := hrsf.1; simp only [zShapeAt] at this; omega
+    have h6 : 6 * j + 6 ≤ g.rw.length := by have := hrsf.1; simp only [zShapeAt] at this; lia
     obtain ⟨rw', hin, hrat⟩ := zRules T hfx hrecsL j hj'
     have hsl : (g.rw.drop (6 * j)).take 6 = (g.rw.drop (6 * j)).take 6 := rfl
     have hg : ∀ r, r < 6 → ((g.rw.drop (6 * j)).take 6).getD r 0#64 = g.rw.getD (6 * j + r) 0#64 :=
@@ -694,23 +694,23 @@ theorem zDrvShapeIn{a : IArgs T RbA} {t s : MachineData} {g : G T} (hfx : TFx T 
     refine ⟨(g.rw.drop (6 * j)).take 6, rw', ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, hrat⟩
     · have hc := hR _ (Or.inr (Or.inr (Or.inr (Or.inl rfl))))
       have := inRO_slice hc (6 * j) 6 h6
-      rw [show 8 * (6 * j) = 48 * j by omega] at this
+      rw [show 8 * (6 * j) = 48 * j by lia] at this
       exact this
     · show ((g.rw.drop (6 * j)).take 6).length = 6
-      rw [List.length_take, List.length_drop]; omega
+      rw [List.length_take, List.length_drop]; lia
     · show (hi32 _ 0).toNat = _
-      rw [hi32, hg 0 (by omega)]; exact hf.type
+      rw [hi32, hg 0 (by lia)]; exact hf.type
     · show (lo32 _ 1).toNat = _
-      rw [lo32, hg 1 (by omega)]; exact hf.mI
+      rw [lo32, hg 1 (by lia)]; exact hf.mI
     · show (hi32 _ 1).toNat = _
-      rw [hi32, hg 1 (by omega)]; exact hf.rP
+      rw [hi32, hg 1 (by lia)]; exact hf.rP
     · show (hi32 _ 2).toNat = _
-      rw [hi32, hg 2 (by omega)]; exact hf.nrules
+      rw [hi32, hg 2 (by lia)]; exact hf.nrules
     · show (lo32 _ 5).toNat = _
-      rw [lo32, hg 5 (by omega), lo32_toNat', hf.isK]
+      rw [lo32, hg 5 (by lia), lo32_toNat', hf.isK]
       exact Nat.mod_eq_of_lt (Nat.lt_of_le_of_lt (Bool.toNat_le _) (by decide))
     · show InRO _ (((g.rw.drop (6 * j)).take 6).getD 4 0#64) rw'
-      rw [hg 4 (by omega)]
+      rw [hg 4 (by lia)]
       exact inRO_mono' (fun c hc => hR c (by simp only [List.mem_singleton] at hc; exact Or.inr (Or.inr
         (Or.inr (Or.inr hc))))) hin
 
@@ -771,7 +771,7 @@ theorem zG2ShapeIn {a : IArgs T RbA} {t s : MachineData} {g : G T} (hfx : TFx T 
   refine ⟨_, hD.hdrIn, hD.hlen, hD.k, hD.np, hD.resSort, hD.large, ?_, ?_⟩
   ·
     have hl := hhdr.lps
-    rw [← hdrFin_getD_ne (bits := bitsOf large ip (presUpTo a.a.block a.a.nT)) (by omega)] at hl
+    rw [← hdrFin_getD_ne (bits := bitsOf large ip (presUpTo a.a.block a.a.nT)) (by lia)] at hl
     obtain ⟨lw, hin, hat⟩ := zLpsIn_of_LpsL a.a.b _ _ hbtop hl
     refine ⟨lw, inRO_mono' (fun c hc => hR c (by simp only [List.mem_singleton] at hc; exact Or.inr (Or.inr hc)))
       hin, ?_⟩
@@ -783,32 +783,32 @@ theorem zG2ShapeIn {a : IArgs T RbA} {t s : MachineData} {g : G T} (hfx : TFx T 
     have hE := hD.mem t ht
     have htn : t < a.a.nT := by
       have : t < (membersOf T a g.ns groups).length := ht
-      omega
-    have htk : t < X.k := by omega
-    have hw := hfx.ms.2 t (cvTs a)[t] htn (List.getElem?_eq_getElem (by omega))
+      lia
+    have htk : t < X.k := by lia
+    have hw := hfx.ms.2 t (cvTs a)[t] htn (List.getElem?_eq_getElem (by lia))
     have hmt : (zShapeAt T a groups recsL e sv large ip g.ns).members[t] =
-        ⟨(cvTs a)[t]'(by omega), (cvTs a)[t]'(by omega), g.ns[t]'(by omega), groups[t]'(by omega)⟩ := by
+        ⟨(cvTs a)[t]'(by lia), (cvTs a)[t]'(by lia), g.ns[t]'(by lia), groups[t]'(by lia)⟩ := by
       show (membersOf T a g.ns groups)[t] = _
       simp only [membersOf, List.getElem_map, List.getElem_zip]
     rw [hmt] at hE ⊢
-    have h5 : 5 * t + 5 ≤ g.mw.length := by omega
+    have h5 : 5 * t + 5 ≤ g.mw.length := by lia
     have hsl : (g.mw.drop (5 * t)).take 5 = (g.mw.drop (5 * t)).take 5 := rfl
     have hg : ∀ r, r < 5 → ((g.mw.drop (5 * t)).take 5).getD r 0#64 = g.mw.getD (5 * t + r) 0#64 :=
       fun r hr => (getD_of_slice g.mw (5 * t) 5 r _ hsl hr 0#64).symm
     refine ⟨(g.mw.drop (5 * t)).take 5, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · have := inRO_slice (hR _ (Or.inl rfl)) (5 * t) 5 h5
-      rw [show 8 * (5 * t) = 40 * t by omega] at this
+      rw [show 8 * (5 * t) = 40 * t by lia] at this
       exact this
-    · rw [List.length_take, List.length_drop]; omega
-    · rw [lo32, hg 0 (by omega)]; exact hE.name
-    · rw [hi32, hg 0 (by omega)]; exact hE.type
-    · rw [lo32, hg 1 (by omega)]; exact hE.dtype
-    · rw [hi32, hg 1 (by omega)]; exact hE.nidx
-    · rw [hi32, hg 2 (by omega)]; exact hE.nctors
-    · rw [hg 3 (by omega)]; exact hw.lps
+    · rw [List.length_take, List.length_drop]; lia
+    · rw [lo32, hg 0 (by lia)]; exact hE.name
+    · rw [hi32, hg 0 (by lia)]; exact hE.type
+    · rw [lo32, hg 1 (by lia)]; exact hE.dtype
+    · rw [hi32, hg 1 (by lia)]; exact hE.nidx
+    · rw [hi32, hg 2 (by lia)]; exact hE.nctors
+    · rw [hg 3 (by lia)]; exact hw.lps
     · intro j hj
       have hXms : 5 * t + 2 < X.ms.length := by
-        have := @cgMs_length RState T.I X; rw [← hmw] at this; omega
+        have := @cgMs_length RState T.I X; rw [← hmw] at this; lia
       have hw2 : g.mw.getD (5 * t + 2) 0#64 = BitVec.ofNat 64 (X.ctor0 t + 2 ^ 32 * X.cnt t) := by
         rw [hmw]; exact cgMs_getD_two X t hXms
       have htot := total_le_nC X
@@ -818,26 +818,26 @@ theorem zG2ShapeIn {a : IArgs T RbA} {t s : MachineData} {g : G T} (hfx : TFx T 
       have hc1 : X.ctor0 t + X.cnt t ≤ X.total := by
         rw [← ctor0_succ]
         have := ctor0_mono X (t + 1) (X.k - (t + 1))
-        rw [show t + 1 + (X.k - (t + 1)) = X.k by omega] at this
+        rw [show t + 1 + (X.k - (t + 1)) = X.k by lia] at this
         exact this
       have hc0 : (lo32 ((g.mw.drop (5 * t)).take 5) 2).toNat = X.ctor0 t := by
-        rw [lo32, hg 2 (by omega), hw2, lo32_toNat', BitVec.toNat_ofNat]; omega
+        rw [lo32, hg 2 (by lia), hw2, lo32_toNat', BitVec.toNat_ofNat]; lia
       have hXnC : X.nC = X.ctors.length := by
         have hsplit := RbCut.split_some hblk
         have hplen := RbCut.parts_len hblk
         show (X.bw.getD X.o 0).toNat / 2 ^ 16 % 2 ^ 16 = (cgCtors X.block).length
         rw [hXblock, cgCtors, hsplit, List.length_map, hXbw, hXo]; exact hplen.2.1.symm
-      have hgt : (groups[t]'(by omega)).length = X.cnt t := by
+      have hgt : (groups[t]'(by lia)).length = X.cnt t := by
         have h1 : (groups.getD t []).length = X.cnt t := by
           rw [hgr, cgGroups, List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range htk]
           simp only [Option.map_some, Option.getD_some]
           rw [cgGroup_eq X hXnC t, List.length_map]
-        rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some] at h1
+        rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia), Option.getD_some] at h1
         exact h1
       have hj' : j < X.cnt t := by rw [hgt] at hj; exact hj
       have hcwl : cw.length = 3 * X.total := by rw [hcw]; exact cgCsWords_length X
       obtain ⟨hn, hty, hnf, hlp⟩ := zCsEntry T X hXbw hXbb hXo hXblock hXk hblk htk hj'
-      have hgj : (groups[t]'(by omega))[j]'hj = ((@cgGroups RState T.I X).getD t []).getD j default := by
+      have hgj : (groups[t]'(by lia))[j]'hj = ((@cgGroups RState T.I X).getD t []).getD j default := by
         subst hgr
         have hlt : t < (@cgGroups RState T.I X).length := by
           rw [cgGroups, List.length_map, List.length_range]; exact htk
@@ -846,7 +846,7 @@ theorem zG2ShapeIn {a : IArgs T RbA} {t s : MachineData} {g : G T} (hfx : TFx T 
         rw [e1, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj, Option.getD_some]
       rw [hgj, hc0]
       rw [← hcw] at hn hty hnf hlp
-      have h3 : 3 * (X.ctor0 t + j) + 3 ≤ cw.length := by rw [hcwl]; omega
+      have h3 : 3 * (X.ctor0 t + j) + 3 ≤ cw.length := by rw [hcwl]; lia
       have hsl3 : (cw.drop (3 * (X.ctor0 t + j))).take 3 = (cw.drop (3 * (X.ctor0 t + j))).take 3 := rfl
       have hg3 : ∀ r, r < 3 → ((cw.drop (3 * (X.ctor0 t + j))).take 3).getD r 0#64 =
           cw.getD (3 * (X.ctor0 t + j) + r) 0#64 :=
@@ -854,12 +854,12 @@ theorem zG2ShapeIn {a : IArgs T RbA} {t s : MachineData} {g : G T} (hfx : TFx T 
       refine ⟨(cw.drop (3 * (X.ctor0 t + j))).take 3, ?_, ?_, ?_, ?_, ?_, ?_⟩
       · have := inRO_slice (hR _ (Or.inr (Or.inl rfl))) (3 * (X.ctor0 t + j)) 3 h3
         rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat, show 24 * X.ctor0 t + 24 * j = 8 * (3 * (X.ctor0 t + j)) by
-          omega]
+          lia]
         exact this
-      · rw [List.length_take, List.length_drop]; omega
-      · rw [lo32, hg3 0 (by omega), Nat.add_zero]; exact hn
-      · rw [hi32, hg3 0 (by omega), Nat.add_zero]; exact hty
-      · rw [lo32, hg3 1 (by omega)]; exact hnf
-      · rw [hg3 2 (by omega)]; exact hlp
+      · rw [List.length_take, List.length_drop]; lia
+      · rw [lo32, hg3 0 (by lia), Nat.add_zero]; exact hn
+      · rw [hi32, hg3 0 (by lia), Nat.add_zero]; exact hty
+      · rw [lo32, hg3 1 (by lia)]; exact hnf
+      · rw [hg3 2 (by lia)]; exact hlp
 
 end ConLecheX86.F2.Prove.F11.Blk.RbTail

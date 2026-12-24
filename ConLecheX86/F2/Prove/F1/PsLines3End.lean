@@ -46,21 +46,21 @@ theorem x_finold {k : Nat} (hk : XInfixAt lcode k) (LG : LGT)
   have m0 := lp_exm (dc := dc) (x := x) (R := LpCells t.regs.r14.toBitVec n ∗ R) (ra := ra) (t := t) (q := qSt q c0 t0) (g := g) (r := s.regs.rsp.toBitVec) h0.r8 h0.xlen h9 h0.bigx
   have k0 := RdOK.of_wr (lp_exmok hX h0.r8 h0.xlen h9 h0.bigx)
   have htw := top_w h0.top
-  have h10 := h0.r10n (by omega) (by omega)
-  have hln := h0.ln (by omega) (by omega) hwP hFn.nlf
+  have h10 := h0.r10n (by lia) (by lia)
+  have hln := h0.ln (by lia) (by lia) hwP hFn.nlf
   obtain ⟨d1, d2, -, -, -, -, -, hdue, -⟩ := h0.due
   have hlow : 10 ^ (n - 1) ≤ p.exprs.size ∧ p.exprs.size < 10 ^ n := by
     cases hdue with
     | img _ _ h1 h2 _ => exact ⟨h1, h2⟩
-    | dead h => omega
-  have hI := digitsN_tx (n := n) (v := p.exprs.size) (by omega) (by omega) hlow.1 hlow.2
+    | dead h => lia
+  have hI := digitsN_tx (n := n) (v := p.exprs.size) (by lia) (by lia) hlow.1 hlow.2
   have hl := digitsN_length n p.exprs.size
-  have hrm := in_bytes hLA h0.lt (win_prefix hLA h0.lt hFn.nlf hwP) (show 64 ≤ 64 by omega)
-  have hA : s.regs.rdx.toBitVec + s.regs.r10.toBitVec * 2#64 + 29#64 = lpAt x j (P.length + (n + 29 - 22)) := ie_adr (c := 29) hdx h10 (by omega) (by omega)
-  have hB : s.regs.rdx.toBitVec + s.regs.r10.toBitVec * 2#64 + 31#64 = lpAt x j (P.length + (n + 31 - 22)) := ie_adr (c := 31) hdx h10 (by omega) (by omega)
+  have hrm := in_bytes hLA h0.lt (win_prefix hLA h0.lt hFn.nlf hwP) (show 64 ≤ 64 by lia)
+  have hA : s.regs.rdx.toBitVec + s.regs.r10.toBitVec * 2#64 + 29#64 = lpAt x j (P.length + (n + 29 - 22)) := ie_adr (c := 29) hdx h10 (by lia) (by lia)
+  have hB : s.regs.rdx.toBitVec + s.regs.r10.toBitVec * 2#64 + 31#64 = lpAt x j (P.length + (n + 31 - 22)) := ie_adr (c := 31) hdx h10 (by lia) (by lia)
   have rA := rd_at (Q := LoopMem dc x (LpCells t.regs.r14.toBitVec n ∗ R) ra t (qSt q c0 t0) g s.regs.rsp.toBitVec)
-    (off x.ls j + (P.length + (n + 29 - 22))) .W16 (by simp only [LoopMem]; xent) (by simp only [Width.bytes]; omega) hA
-  have kA := rd_at_off (n := 2) hrL (o := off x.ls j + (P.length + (n + 29 - 22))) (by omega) hLA.2.2.2 hA
+    (off x.ls j + (P.length + (n + 29 - 22))) .W16 (by simp only [LoopMem]; xent) (by simp only [Width.bytes]; lia) hA
+  have kA := rd_at_off (n := 2) hrL (o := off x.ls j + (P.length + (n + 29 - 22))) (by lia) hLA.2.2.2 hA
   xstep 2
   clear rA kA
   xstep 1
@@ -76,12 +76,12 @@ theorem x_finold {k : Nat} (hk : XInfixAt lcode k) (LG : LGT)
   have hwI : Win (bytesU x.L) (off x.ls j) (P ++ kIe ++ digitsN n p.exprs.size) := by
     rw [List.append_assoc]; exact win_app' hwP hwD rfl
   have hPl : (P ++ kIe ++ digitsN n p.exprs.size).length = P.length + (n + 29 - 22) := by
-    rw [List.length_append, List.length_append, hl, show kIe.length = 7 from rfl]; omega
+    rw [List.length_append, List.length_append, hl, show kIe.length = 7 from rfl]; lia
   have hw2 : Win (bytesU x.L) (off x.ls j + (P ++ kIe ++ digitsN n p.exprs.size).length) (kEnd1 ++ [10]) := by
-    rw [hPl]; exact win_cmp (w := .W16) (n := 2) (by omega) rfl rfl h3 (by decide)
+    rw [hPl]; exact win_cmp (w := .W16) (n := 2) (by lia) rfl rfl h3 (by decide)
   have hwE : Win (bytesU x.L) (off x.ls j) ((P ++ kIe ++ digitsN n p.exprs.size ++ kEnd1) ++ [10]) := by
     rw [List.append_assoc (P ++ kIe ++ digitsN n p.exprs.size)]; exact win_app' hwI hw2 rfl
-  obtain ⟨hst, hoffn, hl12, hl192, -⟩ := appStep (room := room) hLA h0.lt hFn hFn.nlf (by omega) (by omega) hI hwE
+  obtain ⟨hst, hoffn, hl12, hl192, -⟩ := appStep (room := room) hLA h0.lt hFn hFn.nlf (by lia) (by lia) hI hwE
   simp only [LoopMem, RdCells, MkCells, PCells, IdCells, toW, StoreCells2]
   rw [← h14, ← h15]
   xrun hk stops ["ps_lines__app_mk"]
@@ -89,6 +89,6 @@ theorem x_finold {k : Nat} (hk : XInfixAt lcode k) (LG : LGT)
     h0.cnt0 (lp_mem h6 h8 (by simp only [LoopMem, RdCells, MkCells, PCells, IdCells, toW, StoreCells2]; rw [← h14, ← h15]; rw [h9, htw] at hm; xsep hm))
   show s.regs.rdx.toBitVec + s.regs.r10.toBitVec * 2#64 + 31#64 = _
   rw [hB, lpAt, hoffn, hl]
-  congr 2; omega
+  congr 2; lia
 
 end ConLecheX86.F2.Prove.F1.PsLines2

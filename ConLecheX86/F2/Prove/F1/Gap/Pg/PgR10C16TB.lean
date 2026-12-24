@@ -69,7 +69,7 @@ theorem r_aind_core_r10' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Na
   simp only [FMem, PCells, IdCells, GCells, maskScr_own, hWc, LCellsC_def, LCells_def, Obj.ObjCells_def, Obj.AreaCells_def, StoreCells2, qw]
   rw [← h14, ← h15]
   xcallHe hpind with (indX_r10 x g s.regs.r15.toBitVec ts cs rs o oc oR) (frame := F)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [PaInd.indC, PaInd.Cells, indX_r10, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     rw [hrdi]
@@ -84,7 +84,7 @@ theorem r_aind_core_r10' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Na
       WrOK g.wi.c.RA.b (8 * g.wi.c.RA.W.length) ∧ WrOK g.wi.ob (8 * g.wi.ow.length) ∧
       RdOK s.regs.r15.toBitVec (4 * x.q.img.us.length) ∧ ConLecheX86.Prove.F1.Apply.NamAcc s.regs.r14.toBitVec
     rw [hrdi]
-    exact ⟨hDA', RdOK.of_wr hnmA, RdOK.of_wr hexA.1, RdOK.of_wr (hS4096.sub 1280 96 (by omega)), hIAw, hLAw, hRAw,
+    exact ⟨hDA', RdOK.of_wr hnmA, RdOK.of_wr hexA.1, RdOK.of_wr (hS4096.sub 1280 96 (by lia)), hIAw, hLAw, hRAw,
       hOw, hBws', by rw [h14]; exact hNA⟩
   case hstk => exact stk_call_r10 hsp hstk
   case hend =>

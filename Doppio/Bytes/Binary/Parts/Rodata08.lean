@@ -4,7 +4,7 @@ public import Doppio.Bytes.Fast
 public import Doppio.Bytes.Binary.Data
 public import Doppio.Bytes.Binary.Symbols
 public import Doppio.Bytes.Binary.Texts
-import all ConLecheX86Text.Version26
+import all ConLecheX86Text.Version29
 import all ConLecheX86Text.PinData_7dff9c53
 
 /-!
@@ -13,7 +13,7 @@ import all ConLecheX86Text.PinData_7dff9c53
 The parts from 546 on, before 614, of the 2178 parts of `Doppio.Bytes.Binary.checkerRodata`, laid over the section
 `rodata`. Lean's kernel checks each theorem by evaluation.
 
-Written by `checker/maker/bytes_parts.lean`; not to be edited.
+Written by `bytes_parts.lean`; not to be edited.
 -/
 
 public section

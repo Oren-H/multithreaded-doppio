@@ -117,7 +117,7 @@ theorem rec_inv_core {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi 
     rw [hrow0]
   have hk4 : ∀ us : List (BitVec 64), kindOf us gh.i = 6 →
       ¬ (kindOf us gh.i = 4 ∧ ConLecheX86.Prove.Env.c5Of us gh.i ≠ 0) :=
-    fun us e h => by have := h.1; rw [e] at this; omega
+    fun us e h => by have := h.1; rw [e] at this; lia
   have htk0 : tableOfK ⟨vAfterR gh k0 c hs hs', [], x.fe.wk⟩ ws' gh.e.off k0 =
       tableOfK ⟨gh.V, [], x.fe.wk⟩ gh.e.ews gh.e.off k0 := by
     simp only [tableOfK, hc0', hrow, hgo, if_neg (hk4 _ hkind0), if_neg (hk4 _ h6)]
@@ -126,14 +126,14 @@ theorem rec_inv_core {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi 
       ConLecheX86.Prove.Env.c5Of ws' gh.i +
         ConLecheX86.Prove.Env.tableWords (fld (ws'.getD (ConLecheX86.Prove.Env.c5Of ws' gh.i) 0) 32 32) ≤
           gh.e.et :=
-    fun h4 _ => by rw [hkind0] at h4; omega
+    fun h4 _ => by rw [hkind0] at h4; lia
   have hlaid0 : ConLecheX86.Prove.Env.Laid.LaidOut ws' gh.i (c.mapH (rhoR gh hs hs')) :=
     ⟨(ConLecheX86.Prove.Cap16.EnvGate.tailsIn_laid _ _ _).2 htl0,
       (ConLecheX86.Prove.Cap16.EnvGate.fireAtW_laid _ _).2 hfa0, hfn0⟩
   have hthm00 : kindOf ws' gh.i = 3 → ConLecheX86.Prove.Env.u32At ws' (gh.i + 2) 1 = 0 := by
     intro h3
     rw [hkind0] at h3
-    omega
+    lia
   have hrep : ConLecheX86.F2.Prove.Env.EnvRep st' ⟨vAfterR gh k0 c hs hs', [], x.fe.wk⟩ img' { gh.e with ews := ws' } :=
     ConLecheX86.F2.Prove.Cap16.EnvFrame.EnvRep.of_write hr1 hlen' hgo hw0 hout htails hsize hrowne hc0' hcrec0 hlaid0 hthm00 hname0 hsize0 htabs
       htin0
@@ -182,7 +182,7 @@ theorem rec_inv_core {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi 
     · exact hnew u hu'
   ·
     intro k o hoff hlt
-    have hne : k ≠ k0 := hne0 k o hoff (by have : o < gh.i := hlt; omega)
+    have hne : k ≠ k0 := hne0 k o hoff (by have : o < gh.i := hlt; lia)
     show (vAfterR gh k0 c hs hs').consts[k]? = _
     rw [hrowne k hne, hinv.view_below k o hoff hlt]
     cases hck : x.fe.base.consts[k]? with
@@ -197,7 +197,7 @@ theorem rec_inv_core {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi 
     rw [hc0', hc]; rfl
   ·
     intro k o hoff hlt
-    have hne : k ≠ k0 := hne0 k o hoff (by have : gh.i < o := hlt; omega)
+    have hne : k ≠ k0 := hne0 k o hoff (by have : gh.i < o := hlt; lia)
     show (vAfterR gh k0 c hs hs').consts[k]? = _
     rw [hrowne k hne]; exact hinv.view_above k o hoff hlt
   ·
@@ -209,12 +209,12 @@ theorem rec_inv_core {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi 
     intro k o hoff hk3
     show u32At ws' (o + 2) 1 < x.sb
     by_cases hoi : o = gh.i
-    · exfalso; subst hoi; have : kindOf ws' gh.i = 3 := hk3; omega
+    · exfalso; subst hoi; have : kindOf ws' gh.i = 3 := hk3; lia
     · have hkk := hne0 k o hoff hoi
       obtain ⟨c'', hc''⟩ := hrowOf k o hoff
       have hta := hTA k o hoff hkk
       have h6o := (hinv.tails k c'' o hc'' hoff).1
-      have w2 := hta.hdr h6o 2 (by omega)
+      have w2 := hta.hdr h6o 2 (by lia)
       have hk3' : kindOf gh.e.ews o = 3 := by rw [← (kind_c5_frame hta h6o).1]; exact hk3
       rw [u32At_hi, w2, ← u32At_hi]
       exact hinv.thm_low k o hoff hk3'
@@ -228,7 +228,7 @@ theorem rec_inv_core {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi 
     exact this
   ·
     show u32At ws' 0 0 = 0
-    rw [u32At_00, hw0 0 (by omega) (by omega), ← u32At_00]
+    rw [u32At_00, hw0 0 (by lia) (by lia), ← u32At_00]
     exact hinv.word0
   ·
     intro k c'' o hc'' hoff
@@ -269,7 +269,7 @@ theorem rec_inv_core {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi 
     intro k c'' o hc'' hoff hlt h4 h5
     have hlt' : o < gh.i := hlt
     have hoff' : gh.e.off[k]? = some o := by rw [hinv.off]; exact hoff
-    have hkk : k ≠ k0 := hne0 k o hoff (by omega)
+    have hkk : k ≠ k0 := hne0 k o hoff (by lia)
     have hrk : gh.V.consts[k]? = some (c''.mapH gh.rho) := by rw [hinv.view_below k o hoff hlt', hc'']; rfl
     have hT := TabRow.frame (hinv.tab_below k c'' o hc'' hoff hlt' h4 h5) (hinv.rep.crec k _ o hrk hoff')
       (hinv.tails k _ o hrk hoff) (hTA k o hoff hkk) (hinv.tails k _ o hrk hoff).1
@@ -283,12 +283,12 @@ theorem rec_inv_core {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi 
     exfalso
     have hk4 := ((hinv.tab_cur k c'' o hc'' hoff heq' h4 h5).2 not_isMapH_mapCv).1
     rw [heq'] at hk4
-    omega
+    lia
   ·
     intro k c'' o hc'' hoff hlt h4 h5
     have hlt' : gh.i < o := hlt
     have hoff' : gh.e.off[k]? = some o := by rw [hinv.off]; exact hoff
-    have hkk : k ≠ k0 := hne0 k o hoff (by omega)
+    have hkk : k ≠ k0 := hne0 k o hoff (by lia)
     have hrk : gh.V.consts[k]? = some c'' := by rw [hinv.view_above k o hoff hlt', hc'']
     show TabRow ws' o c'' (entryTab x o c'')
     exact TabRow.frame (hinv.tab_above k c'' o hc'' hoff hlt' h4 h5) (hinv.rep.crec k _ o hrk hoff')
@@ -303,7 +303,7 @@ theorem rec_inv_core {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi 
       have heq' : o = gh.i := heq
       have hk4 := ((hinv.tab_cur k c'' o hc'' hoff heq' h4 h5).2 not_isMapH_mapCv).1
       rw [heq'] at hk4
-      omega
+      lia
   ·
     intro k o hoff
     show ConLecheX86.Prove.Env.c5Of ws' o = _

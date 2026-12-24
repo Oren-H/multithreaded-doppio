@@ -19,13 +19,13 @@ theorem intern2_self_index {st : Store} {v : Node} {h : Handle} (hi : st.intern2
     have := Node.units_pos v
     have := top_le_place st.top v
     simp only [addNode2] at e
-    omega
+    lia
 
 /-- `Rfv.HoleM.intern_gr` at `intern2`. -/
 theorem intern_gr {s s1 : Store} {v : Node} {r : Handle} (h : s.intern2 v = some (r, s1)) : Gr s s1 := by
   rcases intern2_cases h with ⟨-, rfl⟩ | ⟨-, -, -, -, rfl⟩
   · exact Or.inl rfl
-  · right; have := Node.units_pos v; have := top_le_place s.top v; simp only [addNode2]; omega
+  · right; have := Node.units_pos v; have := top_le_place s.top v; simp only [addNode2]; lia
 
 /-- `Rfv.HoleM.intern_st` at `intern2`. Its image at `internC2` is FALSE: a chunk node found in
 `s` (even top) is found in a larger `s2` with an odd top too, and `internC2` then returns `s2.padTop2 v`, not `s2`. -/

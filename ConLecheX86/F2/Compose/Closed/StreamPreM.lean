@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.Prove.View.HView
@@ -28,7 +28,7 @@ open ConLecheX86.Model (Lim2)
 namespace ConLecheX86.F2.Compose.Closed.StreamPreM
 
 theorem ib_stream_pre_atM {ro : Program} [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ro]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (T : ConLecheX86.F2.Prove.F11.TierI)
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) (nd : Nat) (hnd : 128 ≤ nd)
@@ -49,14 +49,14 @@ theorem ib_stream_pre_atM {ro : Program} [XHost]
     rw [hV]
     exact fun _ _ _ h => ConLecheX86.F2.Prove.View.sorryLive_of_hOKW h.1 h.2.2.2.1
   exact ConLecheX86.F2.Prove.F11.StreamPre.ib_stream_pre_meets T hk nd 32 96 32 96
-    (ConLecheX86.F2.Compose.Closed.StreamClosedC3.ib_stream_closed_closed_c3 (ro := ro) T KL 32 (by omega))
+    (ConLecheX86.F2.Compose.Closed.StreamClosedC3.ib_stream_closed_closed_c3 (ro := ro) T KL 32 (by lia))
     (ConLecheX86.F2.Compose.Bridge.B14.allLPK_of_allLPDN hLP)
     (ConLecheX86.F2.Compose.Bridge.B15.constsResolveK_of_constsResolveDC hCR (Nat.le_refl 32))
     hUR
-    ⟨by omega, by omega, by omega, by omega⟩ hSorry
+    ⟨by lia, by lia, by lia, by lia⟩ hSorry
 
 theorem ib_stream_pre_tierOfM {ro : Program} [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ro]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views) (nd : Nat) (hnd : 128 ≤ nd)
     {LK : Lim2} {K : ConLecheX86.F2.Compose.Bridge.Kept.KeptKRel LK (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V}
     (KL : ConLecheX86.F2.Compose.Bridge.Kept.KeptLbv LK (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V K)

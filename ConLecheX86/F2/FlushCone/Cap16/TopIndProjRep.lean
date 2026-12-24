@@ -46,10 +46,10 @@ theorem projRep (V : Tables2) : ProjRep V := by
       4 + ConLecheX86.Prove.Cap16.TopInd.tabNF gh.e.ews (offTab gh) := by
     rw [ConLecheX86.Prove.Cap16.TopInd.projHalves_length, hbl]
   have hj : 2 * offTab gh + (ConLecheX86.Prove.Cap16.TopInd.projHalves tab').length ≤
-      2 * gh.e.ews.length := by rw [hvlen]; omega
+      2 * gh.e.ews.length := by rw [hvlen]; lia
   have hv2 : (ConLecheX86.Prove.Cap16.TopInd.projHalves tab').length ≤
       2 * tableWords (ConLecheX86.Prove.Cap16.TopInd.tabNF gh.e.ews (offTab gh)) := by
-    rw [hvlen]; unfold tableWords; omega
+    rw [hvlen]; unfold tableWords; lia
   have hnfeq : ConLecheX86.Prove.Cap16.TopInd.tabNF gh.e.ews (offTab gh) =
       fld (gh.e.ews.getD (offTab gh) 0) 32 32 := rfl
   have hagree : ∀ q, q < offTab gh ∨
@@ -63,12 +63,12 @@ theorem projRep (V : Tables2) : ProjRep V := by
     rw [← offTab_c5 gh, ← hnfeq] at this
     exact this
   have h2 : 0 < tableWords (ConLecheX86.Prove.Cap16.TopInd.tabNF gh.e.ews (offTab gh)) := by
-    unfold tableWords; omega
+    unfold tableWords; lia
   have h6 : gh.i + 6 ≤ offTab gh ∧
       offTab gh + tableWords (ConLecheX86.Prove.Cap16.TopInd.tabNF gh.e.ews (offTab gh)) ≤
         gh.i + crecSize gh.e.ews gh.i := by
     rcases hIT with h | ⟨hp0, _⟩ | h
-    · omega
+    · lia
     · exact absurd hp0 hz
     · exact h
   have hr1 : EnvRep st' ⟨gh.V, [], x.fe.wk⟩ img' gh.e :=
@@ -77,11 +77,11 @@ theorem projRep (V : Tables2) : ProjRep V := by
   have hlen := length_setHalves gh.e.ews (2 * offTab gh) (ConLecheX86.Prove.Cap16.TopInd.projHalves tab') hj
   have hw0 : WAgree gh.e.ews
       (setHalves gh.e.ews (2 * offTab gh) (ConLecheX86.Prove.Cap16.TopInd.projHalves tab')) 0 1 :=
-    fun q h1 h2 => hagree q (Or.inl (by omega))
+    fun q h1 h2 => hagree q (Or.inl (by lia))
   have hout : ∀ q, q < gh.i ∨ gh.i + crecSize gh.e.ews gh.i ≤ q →
       (setHalves gh.e.ews (2 * offTab gh) (ConLecheX86.Prove.Cap16.TopInd.projHalves tab')).getD q 0 =
         gh.e.ews.getD q 0 :=
-    fun q hq => hagree q (by omega)
+    fun q hq => hagree q (by lia)
   have htails : ∀ k c'' o', gh.V.consts[k]? = some c'' → gh.e.off[k]? = some o' → k ≠ k0 →
       TailsIn gh.e.ews o' c'' :=
     fun k c'' o' h1 h2 _ => hinv.tails k c'' o' h1 (by rw [← hinv.off]; exact h2)
@@ -101,14 +101,14 @@ theorem projRep (V : Tables2) : ProjRep V := by
     exact congrArg (fun c => (CInfoH.cv c).name) hmap
   have hsize0 : crecSize (setHalves gh.e.ews (2 * offTab gh) (ConLecheX86.Prove.Cap16.TopInd.projHalves tab'))
       gh.i = crecSize gh.e.ews gh.i := by
-    unfold crecSize; rw [hagree gh.i (Or.inl (by omega))]
+    unfold crecSize; rw [hagree gh.i (Or.inl (by lia))]
   have hcrec0 : CRecOK (setHalves gh.e.ews (2 * offTab gh) (ConLecheX86.Prove.Cap16.TopInd.projHalves tab'))
       gh.e.et gh.i (CInfoH.mapH (rhoP gh (offTab gh) tab') (.indInfo v caps)) := by
     rw [hmap]
     exact ConLecheX86.Prove.Cap16.TopInd.crecOK_tab hj hv2 hz (offTab_c5 gh) hnfeq hcrec htin
   have hhi : u32At (setHalves gh.e.ews (2 * offTab gh) (ConLecheX86.Prove.Cap16.TopInd.projHalves tab'))
       (offTab gh) 1 = u32At gh.e.ews (offTab gh) 1 := by
-    have hm : (1 : Nat) < (ConLecheX86.Prove.Cap16.TopInd.projHalves tab').length := by rw [hvlen]; omega
+    have hm : (1 : Nat) < (ConLecheX86.Prove.Cap16.TopInd.projHalves tab').length := by rw [hvlen]; lia
     rw [ConLecheX86.Prove.Cap16.TopCrec.u32At_halves, ConLecheX86.Prove.Cap16.TopCrec.u32At_halves,
       halves_getD_in _ _ _ hj 1 hm]
     have h1 : (ConLecheX86.Prove.Cap16.TopInd.projHalves tab').getD 1 0 =
@@ -120,10 +120,10 @@ theorem projRep (V : Tables2) : ProjRep V := by
       fld (gh.e.ews.getD (offTab gh) 0) 32 32 := hhi
   have hc5 : c5Of (setHalves gh.e.ews (2 * offTab gh) (ConLecheX86.Prove.Cap16.TopInd.projHalves tab')) gh.i =
       offTab gh := by
-    unfold c5Of; rw [hagree (gh.i + 5) (Or.inl (by omega))]; exact (offTab_c5 gh).symm
+    unfold c5Of; rw [hagree (gh.i + 5) (Or.inl (by lia))]; exact (offTab_c5 gh).symm
   have hkind : kindOf (setHalves gh.e.ews (2 * offTab gh) (ConLecheX86.Prove.Cap16.TopInd.projHalves tab'))
       gh.i = kindOf gh.e.ews gh.i := by
-    unfold kindOf; rw [hagree gh.i (Or.inl (by omega))]
+    unfold kindOf; rw [hagree gh.i (Or.inl (by lia))]
   have htabs : (afterProj x gh k0 (.indInfo v caps) (offTab gh) st' img' vi' tab').V.tables.toList =
       (List.range (pConsts gh k0 (.indInfo v caps) (offTab gh) tab').size).filterMap
         (tableOfK ⟨(afterProj x gh k0 (.indInfo v caps) (offTab gh) st' img' vi' tab').V, [], x.fe.wk⟩
@@ -158,14 +158,14 @@ theorem projRep (V : Tables2) : ProjRep V := by
   have hconc : TailsIn (setHalves gh.e.ews (2 * offTab gh) (ConLecheX86.Prove.Cap16.TopInd.projHalves tab'))
       gh.i (.indInfo (v.mapH gh.rho) (caps.mapH gh.rho)) := by
     refine ⟨by rw [hsize0]; exact htin.1, ?_, ?_, ?_⟩
-    · rw [hagree (gh.i + 1) (Or.inl (by omega))]; exact hInTileF _ _ htin.2.1
+    · rw [hagree (gh.i + 1) (Or.inl (by lia))]; exact hInTileF _ _ htin.2.1
     · have kt := htin.2.2.1
       simp only [KTails] at kt ⊢
-      rw [hagree (gh.i + 4) (Or.inl (by omega)), hc5, hhi']
+      rw [hagree (gh.i + 4) (Or.inl (by lia)), hc5, hhi']
       exact ⟨hInTileF _ _ kt.1, hInTileF _ _ kt.2.1, fun h => hInTileF _ _ (kt.2.2 h)⟩
     · have ha := htin.2.2.2
       simp only [TailsApart, tailRuns] at ha ⊢
-      rw [hagree (gh.i + 1) (Or.inl (by omega)), hagree (gh.i + 4) (Or.inl (by omega)), hc5, hhi']
+      rw [hagree (gh.i + 1) (Or.inl (by lia)), hagree (gh.i + 4) (Or.inl (by lia)), hc5, hhi']
       exact ha
   have hkd4 : kindOf (setHalves gh.e.ews (2 * offTab gh) (ConLecheX86.Prove.Cap16.TopInd.projHalves tab'))
       gh.i = 4 := by
@@ -173,8 +173,8 @@ theorem projRep (V : Tables2) : ProjRep V := by
   have hlaid0 : ConLecheX86.Prove.Env.Laid.LaidOut
       (setHalves gh.e.ews (2 * offTab gh) (ConLecheX86.Prove.Cap16.TopInd.projHalves tab')) gh.i
       (CInfoH.mapH (rhoP gh (offTab gh) tab') (.indInfo v caps)) := by
-    refine ⟨?_, ConLecheX86.Prove.Env.Laid.fireAtW_of_kind (by rw [hkd4]; omega),
-      ConLecheX86.Prove.Env.Laid.fireNamed_of_kind (by rw [hkd4]; omega)⟩
+    refine ⟨?_, ConLecheX86.Prove.Env.Laid.fireAtW_of_kind (by rw [hkd4]; lia),
+      ConLecheX86.Prove.Env.Laid.fireNamed_of_kind (by rw [hkd4]; lia)⟩
     rw [hmap]
     exact (ConLecheX86.Prove.Cap16.EnvGate.tailsIn_laid _ _ _).2 hconc
   have hthm00 : kindOf (setHalves gh.e.ews (2 * offTab gh) (ConLecheX86.Prove.Cap16.TopInd.projHalves tab'))
@@ -183,7 +183,7 @@ theorem projRep (V : Tables2) : ProjRep V := by
         (gh.i + 2) 1 = 0 := by
     intro h3
     rw [hkd4] at h3
-    omega
+    lia
   exact ⟨ConLecheX86.F2.Prove.Cap16.EnvFrame.EnvRep.of_write hr1 hlen ho0 hw0 hout htails hsize hrowne hc0'
       hcrec0 hlaid0 hthm00 hname0 hsize0 htabs htin0,
     hconc⟩

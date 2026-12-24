@@ -32,16 +32,16 @@ theorem env_out (L : Nat) : Supp (Kq p) (ConLecheX86.Prove.F9.IfaceWhole.EnvCell
     supp_sepConj (ar W_OVLMAP 16777216 _ (by decide) (by decide) ?_) (ar W_OVLREC 201326592 _ (by decide) (by decide) ?_)
   · simp only [List.length_replicate]
     have : (small L).cEnv = 134217728 := rfl
-    omega
+    lia
   · simp only [List.length_replicate]
     have : C_OVL = 1048576 := rfl
-    omega
+    lia
   · simp only [List.length_replicate]
     have : C_OVLMAP_LOG = 21 := rfl
     rw [this]; decide
   · simp only [List.length_replicate]
     have : C_OVLREC = 201326592 := rfl
-    omega
+    lia
 
 /-- **The knot's words.** -/
 theorem knot_out (lim : BitVec 64) (φ : Nat) (e : Bool) : Supp (Kq p) (ConLecheX86.Prove.F7.KnotWords p.S lim φ e) := by
@@ -67,9 +67,9 @@ theorem ib_out [XHost] {L2 : ConLecheX86.Model.Lim2} (L : Nat) (B : BitVec 64) (
   refine supp_sepConj (supp_sepConj (wd 936 _ (by decide)) (supp_sepConj (wd 944 _ (by decide)) (supp_sepConj (wd 952 _ (by decide)) (supp_memRegion _ _ fun x b hx => hIB x b ?_))))
     (supp_memRegion _ _ fun x b hx => ?_)
   · change (x - (p.S + BitVec.ofNat 64 (small L).ib)).toNat < (p.S + BitVec.ofNat 64 ((small L).ib + (small L).cIb)).toNat - (p.S + BitVec.ofNat 64 (small L).ib).toNat at hx
-    omega
+    lia
   · change (x - (p.S + BitVec.ofNat 64 (small L).ib)).toNat < (p.S + BitVec.ofNat 64 (small L).ib).toNat - (p.S + BitVec.ofNat 64 (small L).ib).toNat at hx
-    omega
+    lia
 
 /-! ## The pins' part -/
 
@@ -95,7 +95,7 @@ theorem pins_out [XHost] {L2 : ConLecheX86.Model.Lim2} (σ : St L2) (pins sb : B
     refine zero_out (p := p) (o := 268435456) (n := 8388608) (by decide) x b ?_
     show (x - (p.S + 268435456#64)).toNat < 8388608
     generalize p.S + 268435456#64 = c0 at hx ⊢
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   show Supp _ (ConLecheX86.Prove.Pins.PinWords p.S pins σ.pst ∗ (pins ↦ᵣ ConLecheX86.Prove.Pins.bitsOf σ.pst.buf) ∗ ((p.S + 268435456#64) ↦₆₄* List.replicate 2048 0) ∗
     ((p.S + 268435456#64 + 2097152#64) ↦ₛ List.replicate 4194304 0) ∗
     (((p.S + 840#64) ↦₆₄ (p.S + 268435456#64)) ∗ ConLecheX86.Prove.Pins.ScratchCells (p.S + 268435456#64) ⟨List.replicate 4096 0, List.replicate 131072 0⟩ ∗ ((p.S + 864#64) ↦₆₄* [0, 0]) ∗
@@ -107,21 +107,21 @@ theorem pins_out [XHost] {L2 : ConLecheX86.Model.Lim2} (σ : St L2) (pins sb : B
   · refine supp_bytesRO _ _ (by rw [ConLecheX86.Prove.Pins.bitsOf_length]; exact hsz) fun x b hx => ?_
     rw [ConLecheX86.Prove.Pins.bitsOf_length] at hx
     exact fun h => hpin x hx ((outside1_iff p x).mp h).1
-  · exact ar 268435456 8388608 _ (by decide) (by decide) (by simp only [List.length_replicate]; omega)
+  · exact ar 268435456 8388608 _ (by decide) (by decide) (by simp only [List.length_replicate]; lia)
   · refine supp_bytes _ _ fun x b hx => hPN 2097152 4194304 (by decide) x b ?_
     simp only [List.length_replicate] at hx
     exact hx
   · unfold ConLecheX86.Prove.Pins.ScratchCells
     refine supp_sepConj ?_ ?_
-    · refine supp_words32 _ _ (by simp only [List.length_replicate]; omega) fun x b hx => hPN 16384 16384 (by decide) x b ?_
+    · refine supp_words32 _ _ (by simp only [List.length_replicate]; lia) fun x b hx => hPN 16384 16384 (by decide) x b ?_
       simp only [List.length_replicate] at hx
-      omega
-    · refine supp_words64 _ _ (by simp only [List.length_replicate]; omega) fun x b hx => hPN 32768 1048576 (by decide) x b ?_
+      lia
+    · refine supp_words64 _ _ (by simp only [List.length_replicate]; lia) fun x b hx => hPN 32768 1048576 (by decide) x b ?_
       simp only [List.length_replicate] at hx
-      omega
-  · refine supp_words64 _ _ (by simp only [List.length_cons, List.length_nil]; omega) fun x b hx => blk_out (p := p) (o := 864) (n := 16) (by decide) x b ?_
+      lia
+  · refine supp_words64 _ _ (by simp only [List.length_cons, List.length_nil]; lia) fun x b hx => blk_out (p := p) (o := 864) (n := 16) (by decide) x b ?_
     simp only [List.length_cons, List.length_nil] at hx
-    omega
+    lia
 
 /-! ## DECL, BLOCK, ORDER, the names' handles -/
 
@@ -130,16 +130,16 @@ theorem decl_out (d : ConLecheX86.Prove.F1.Decl.DeclImg) (h1 : p.db = d.db) (h2 
   unfold ConLecheX86.Prove.F1.Decl.DeclCells
   refine supp_sepConj (wd 1080 _ (by decide)) <| supp_sepConj (wd 1088 _ (by decide)) <| supp_sepConj (wd 1096 _ (by decide)) <| supp_sepConj (wd 1112 _ (by decide)) <|
     supp_sepConj (wd 1120 _ (by decide)) <| supp_sepConj (wd 1128 _ (by decide)) <| supp_sepConj ?_ ?_
-  · rw [← h1]; exact pt64 (n := p.dl) (by simp) _ h5 (by omega)
-  · rw [← h3]; exact pt64 (n := p.bl) (by simp) _ h6 (by omega)
+  · rw [← h1]; exact pt64 (n := p.dl) (by simp) _ h5 (by lia)
+  · rw [← h3]; exact pt64 (n := p.bl) (by simp) _ h6 (by lia)
 
 theorem order_out (ob : BitVec 64) (os : List (BitVec 32)) (h1 : p.ob = ob) (h2 : p.ol = 4 * os.length) (h3 : p.ol ≤ 2 ^ 64) :
     Supp (Kq p) (ConLecheX86.Prove.F9.Decl.OrderCells p.S ob os) := by
   unfold ConLecheX86.Prove.F9.Decl.OrderCells
   refine supp_sepConj (wd 1192 _ (by decide)) (supp_sepConj (wd 1200 _ (by decide)) ?_)
-  rw [← h1]; exact pt32 (n := p.ol) (by simp) _ h3 (by omega)
+  rw [← h1]; exact pt32 (n := p.ol) (by simp) _ h3 (by lia)
 
 theorem hs_out (hs : List (BitVec 32)) (h : p.nh = hs.length) (h2 : 4 * hs.length ≤ 2 ^ 64) : Supp (Kq p) (ConLecheX86.Prove.Store.pointsToWords32 (p.S + 8192#64) hs) :=
-  supp_words32 hs _ h2 fun x c hx => part_out (b := p.S + 8192#64) (n := 4 * p.nh) (by simp) x c (by omega)
+  supp_words32 hs _ h2 fun x c hx => part_out (b := p.S + 8192#64) (n := 4 * p.nh) (by simp) x c (by lia)
 
 end ConLecheX86.F2.Again

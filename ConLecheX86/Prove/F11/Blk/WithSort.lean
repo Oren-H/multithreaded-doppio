@@ -79,7 +79,7 @@ theorem ws_roacc_mem [XHost] {R : RO} (h : ROAcc R) {c : BitVec 64 × List (BitV
 theorem ws_inro_rdok [XHost] {R : RO} {a : BitVec 64} {rec : List (BitVec 64)} (hacc : ROAcc R) (h : InRO R a rec) :
     RdOK a (8 * rec.length) := by
   obtain ⟨c, hc, o, rfl, hl, -⟩ := h
-  exact (ws_roacc_mem hacc hc).sub _ _ (by omega)
+  exact (ws_roacc_mem hacc hc).sub _ _ (by lia)
 
 /-- `SHB_ISPROP` (bit 1) cleared by the mask `~2`. -/
 theorem ws_bit1_clr (w : BitVec 32) : (4294967293#32 &&& w).getLsbD 1 = false := by
@@ -95,7 +95,7 @@ theorem ws_bit_clr (w : BitVec 32) (i : Nat) (hi : i ≠ 1) : (4294967293#32 &&&
   by_cases h : i < 32
   · have hb : ∀ j, j < 32 → j ≠ 1 → (4294967293#32 : BitVec 32).getLsbD j = true := by decide
     rw [hb i h hi, Bool.true_and]
-  · rw [BitVec.getLsbD_of_ge w i (by omega), Bool.and_false]
+  · rw [BitVec.getLsbD_of_ge w i (by lia), Bool.and_false]
 
 /-- Every other bit kept by `2 | (~2 & w)`. -/
 theorem ws_bit_set (w : BitVec 32) (i : Nat) (hi : i ≠ 1) :
@@ -104,7 +104,7 @@ theorem ws_bit_set (w : BitVec 32) (i : Nat) (hi : i ≠ 1) :
   by_cases h : i < 32
   · have hb : ∀ j, j < 32 → j ≠ 1 → (2#32 : BitVec 32).getLsbD j = false := by decide
     rw [hb i h hi, Bool.false_or]
-  · rw [BitVec.getLsbD_of_ge _ i (by omega), Bool.false_or]
+  · rw [BitVec.getLsbD_of_ge _ i (by lia), Bool.false_or]
 
 /-- The header facts of `withSortIC`'s out for the written header (`SH_RESSORT` := `esi`, bit 1 of `SH_BITS` from
 `eax == 1`), as one lemma so that the main proof term stays shallow. -/

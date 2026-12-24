@@ -71,7 +71,7 @@ theorem flagsOK_newAt {st st' : Store} {v : Node} {h : Handle} {img img' : Store
       have hnn : n = n0 := Option.some.inj h'
       subst hnn
       have hlt := ConLecheX86.F2.Compose.Supply.TK.name_units_lt_top hok hds
-      have hlt4 : h1 + 4 < img.top := by simp only [Handle] at *; omega
+      have hlt4 : h1 + 4 < img.top := by simp only [Handle] at *; lia
       rw [hg.old (h1 + 4) hlt4, hg.old (h1 + 5) hlt]
       exact hfl.1 h1 n hn0
     ·

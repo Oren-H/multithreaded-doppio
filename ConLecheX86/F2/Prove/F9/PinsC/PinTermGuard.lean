@@ -51,7 +51,7 @@ theorem lo_hdrAt (us : List (BitVec 32)) (j : Nat) : BitVec.setWidth 32 (hdrAt u
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_setWidth]
     have := u.isLt
-    omega
+    lia
   exact h _
 
 /-- **The header word of a live node**: its range field is the store's
@@ -111,7 +111,7 @@ theorem tg_ret {T : Tables2} {c : QArgs T Handle} {R : SepProp} {ra : Int64} {t 
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((termGuardC T).pre c t.noMem ∗ R)) :
     (termGuardC T).Outcome 0 c R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, ⟨false, hres, ?_⟩⟩
-  · apply sysv_ret_mem (by omega)
+  · apply sysv_ret_mem (by lia)
     rw [memRegion_zero, emp_sepConj]
     refine SepProp.Satisfies.mono (SepProp.sepConj_mono (pointsTo64_memRegion _ _)
       (SepProp.sepConj_mono_left ?_)) hm
@@ -158,8 +158,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (T : Tables2)
   have hcap := hrep.img.wf.cap_le
   have hlen := hrep.img.arena.len
   have hlt' : s.regs.rdi.toBitVec.toNat < c.x.st.top := by rw [hdi']; exact hlt
-  have hdil : s.regs.rdi.toBitVec.toNat < c.x.img.us.length := by omega
-  have hdi32 : s.regs.rdi.toBitVec.toNat < 2 ^ 32 := by omega
+  have hdil : s.regs.rdi.toBitVec.toNat < c.x.img.us.length := by lia
+  have hdi32 : s.regs.rdi.toBitVec.toNat < 2 ^ 32 := by lia
   rw [← h15'] at hBw
   have hrS : RdOK s.regs.rsp.toBitVec 8 := hstk.ret (by decide)
   obtain ⟨Hlbr, Hfv, Hlp⟩ := hdr_fields hrep.img hent
@@ -231,7 +231,7 @@ theorem pinTermGuard_meets_code {k : Nat} (hk : XInfixAt code k) (T : Tables2)
     (hcr : (crC T).Meets 0 (Kraken.Labels.label! "consts_resolve")) :
     (termGuardC T).Meets 0 (Kraken.Labels.label! "pin_term_guard") := by
   intro c R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts T c R ra t).runs_label (fun | .entry => r_entry hk T hcr c R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem

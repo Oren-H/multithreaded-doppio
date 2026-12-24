@@ -21,7 +21,7 @@ theorem lpu_keptL (k : KeptW) (l : FrLater.Img) : (keptL k l).mem.fr.lpu = k.mem
 def irTailUL (S : BitVec 64) (k : KeptW) : SepProp :=
   ((S + 3840#64) ↦₆₄ k.irK48) ∗ tblCells S k.mem ∗ ((S + 640#64) ↦₆₄ k.mem.zmask) ∗ FrLx.cells S k.mem.fr.lx ∗
     FrWsc.cells S k.mem.fr.wsc ∗ FrLlq.cells S k.mem.fr.llq ∗ FrPwm.cells S k.mem.fr.pwm ∗
-    FrXs.cells S k.mem.fr.xs ∗ FrCtx.cells S k.mem.fr.ctx ∗ FrAsk.cells S k.mem.fr.ask ∗ FrHome.cells S k.mem.fr.home
+    FrXs.cells S k.mem.fr.xs ∗ FrCtx.cells S k.mem.fr.ctx ∗ FrAsk.cells S k.mem.fr.ask ∗ FrHome.cells S k.mem.fr.home ∗ ((S + 3888#64) ↦₃₂ k.mem.fr.len)
 
 /-- **The list's cells apart** in the last atom without the walk's tables. -/
 theorem irTailU_later (S : BitVec 64) (k : KeptW) : LpuKept.irTailU S k = (irTailUL S k ∗ FrLater.cells S k.mem.fr.later) := by

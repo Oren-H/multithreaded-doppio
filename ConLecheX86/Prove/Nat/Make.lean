@@ -29,15 +29,15 @@ grant. -/
 theorem grant_pad_call (r : BitVec 64) (dg : Nat) (hd : dg + 16 < 2 ^ 64) :
     memRegion (r - BitVec.ofNat 64 (dg + 16)) (dg + 16) =
       memRegion (r - 8#64) 8 ∗ (memRegion (r - 16#64) 8 ∗ memRegion (r - 16#64 - BitVec.ofNat 64 dg) dg) := by
-  rw [memRegion_split_top (n := 8) (by omega) hd, show dg + 16 - 8 = dg + 8 by omega]
+  rw [memRegion_split_top (n := 8) (by lia) hd, show dg + 16 - 8 = dg + 8 by lia]
   have hr := r.isLt
   have ha : r - BitVec.ofNat 64 (dg + 16) = (r - 8#64) - BitVec.ofNat 64 (dg + 8) := by
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  rw [ha, memRegion_split_top (r := r - 8#64) (n := 8) (by omega) (by omega), show dg + 8 - 8 = dg by omega]
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  rw [ha, memRegion_split_top (r := r - 8#64) (n := 8) (by lia) (by lia), show dg + 8 - 8 = dg by lia]
   have hb : r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 := by
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hc : r - 8#64 - BitVec.ofNat 64 (dg + 8) = r - 16#64 - BitVec.ofNat 64 dg := by
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [hb, hc]
 
 /-- The callee's stack facts at the call (`rsp = r - 8`), from the entry's. -/
@@ -45,7 +45,7 @@ theorem stk_call {r : BitVec 64} {dg : Nat}
     (hW : X86WP.WrOK (r - BitVec.ofNat 64 (dg + 16)) (dg + 24)) : StackAt dg (r - 8#64 - 8#64) := by
   have hr := r.isLt
   have e : r - 8#64 - 8#64 - BitVec.ofNat 64 dg = r - BitVec.ofNat 64 (dg + 16) := by
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hw : X86WP.WrOK (r - 8#64 - 8#64 - BitVec.ofNat 64 dg) (dg + 8) := by
     rw [e]; exact hW.within (by simp)
   exact ⟨X86WP.RdOK.of_wr hw, hw⟩

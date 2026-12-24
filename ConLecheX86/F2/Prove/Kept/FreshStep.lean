@@ -37,9 +37,9 @@ private theorem nameOK_freshU {st : Store} {V : EnvV} {us us' : List (BitVec 32)
     · exfalso
       simp only [Store.node?, Option.isSome_map] at hl
       obtain ⟨e2, he2⟩ := Option.isSome_iff_exists.mp hl
-      have := hwf.apart n ent (n + 4) e2 hent he2 (by simp only [Handle]; omega)
+      have := hwf.apart n ent (n + 4) e2 hent he2 (by simp only [Handle]; lia)
       simp only [Handle] at this
-      omega
+      lia
   rw [u64At_low, hkeep, ← u64At_low]
   exact hn n hd
 

@@ -84,7 +84,7 @@ theorem lp_iff {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {c : Na
   have hlt := (img.us.getD c 0#32).isLt
   have hf : ConLecheX86.Prove.Store.fld ((img.us.getD c 0#32).setWidth 64) 9 1 = (img.us.getD c 0#32).toNat / 2 ^ 9 % 2 ^ 1 := by
     show (BitVec.setWidth 64 (img.us.getD c 0#32)).toNat / 2 ^ 9 % 2 ^ 1 = _
-    rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (show (img.us.getD c 0#32).toNat < 2 ^ 64 by omega)]
+    rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (show (img.us.getD c 0#32).toNat < 2 ^ 64 by lia)]
   have e : (img.us.getD c 0#32 &&& 512#32).toNat = (img.us.getD c 0#32).toNat / 2 ^ 9 % 2 ^ 1 * 2 ^ 9 := by
     rw [BitVec.toNat_and, show (512#32).toNat = (2 ^ 1 - 1) <<< 9 by decide, and_mask]
   show _ ↔ (st.hdrD c).lp = false
@@ -94,17 +94,17 @@ theorem lp_iff {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {c : Na
       have := congrArg BitVec.toNat h0
       rw [e] at this
       simp only [BitVec.toNat_ofNat, Nat.zero_mod] at this
-      omega
+      lia
     cases hb : (st.hdrD c).lp
     · rfl
     · have : ConLecheX86.Prove.Store.fld ((img.us.getD c 0#32).setWidth 64) 9 1 = 1 := by rw [hlp, hb]
-      omega
+      lia
   · intro h0
     have h1 : ConLecheX86.Prove.Store.fld ((img.us.getD c 0#32).setWidth 64) 9 1 ≠ 1 := fun h => by rw [hlp, h0] at h; cases h
     apply BitVec.eq_of_toNat_eq
     rw [e]
     simp only [BitVec.toNat_ofNat, Nat.zero_mod]
-    omega
+    lia
 
 /-- A frame at a state whose kept registers, DF and `Kept` fields are those of a framed state. -/
 theorem frame_mv {V : Tables2} {N n : Nat} {x : GXArgs V} {t s s' : MachineData} (hF : Frame V N x t n s)

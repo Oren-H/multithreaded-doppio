@@ -57,7 +57,7 @@ theorem ensureSortW_of_ensureSortC (K : ColdI T.core) (hlb : Store → Handle �
       rw [hrsi]; rfl
     · show y.lo.toNat + 16 ≤ t.noMem.regs.rsp.toBitVec.toNat
       have hn : y.lo.toNat + 2048 ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
-      omega
+      lia
   ·
     exact ⟨hkacc, trivial, harea⟩
   ·

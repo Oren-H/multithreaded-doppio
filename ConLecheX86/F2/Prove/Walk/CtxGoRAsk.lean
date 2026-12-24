@@ -59,19 +59,19 @@ theorem ask_split (r lim : BitVec 64) {dd : Nat} (h48 : 48 ≤ lim.toNat) (hl : 
         (memRegion (r - 32#64) 8 ∗ (memRegion (r - 24#64) 8 ∗ (memRegion (r - 16#64) 8 ∗ memRegion (r - 8#64) 8)))) := by
   have hr := r.isLt
   have e1 : (r - 32#64).toNat - (lim - 48#64).toNat = r.toNat - lim.toNat + 16 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have ea : r - BitVec.ofNat 64 dd + BitVec.ofNat 64 (dd - (r.toNat - lim.toNat + 48)) = lim - 48#64 := by
     apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have eb : lim - 48#64 + BitVec.ofNat 64 (r.toNat - lim.toNat + 16) = r - 32#64 := by
     apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  conv => lhs; rw [show dd = (dd - (r.toNat - lim.toNat + 48)) + ((r.toNat - lim.toNat + 16) + 32) by omega]
-  rw [show BitVec.ofNat 64 (dd - (r.toNat - lim.toNat + 48) + (r.toNat - lim.toNat + 16 + 32)) = BitVec.ofNat 64 dd by congr 1; omega,
-    memRegion_split _ _ _ (by omega), ea, memRegion_split (lim - 48#64) _ 32 (by omega), eb, e1, show (32 : Nat) = 8 + 24 from rfl, memRegion_split (r - 32#64) 8 24 (by decide),
-    show r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 by bv_omega, show (24 : Nat) = 8 + 16 from rfl, memRegion_split (r - 24#64) 8 16 (by decide),
-    show r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 by bv_omega, show (16 : Nat) = 8 + 8 from rfl, memRegion_split (r - 16#64) 8 8 (by decide),
-    show r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 by bv_omega]
+    simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  conv => lhs; rw [show dd = (dd - (r.toNat - lim.toNat + 48)) + ((r.toNat - lim.toNat + 16) + 32) by lia]
+  rw [show BitVec.ofNat 64 (dd - (r.toNat - lim.toNat + 48) + (r.toNat - lim.toNat + 16 + 32)) = BitVec.ofNat 64 dd by congr 1; lia,
+    memRegion_split _ _ _ (by lia), ea, memRegion_split (lim - 48#64) _ 32 (by lia), eb, e1, show (32 : Nat) = 8 + 24 from rfl, memRegion_split (r - 32#64) 8 24 (by decide),
+    show r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show (24 : Nat) = 8 + 16 from rfl, memRegion_split (r - 24#64) 8 16 (by decide),
+    show r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show (16 : Nat) = 8 + 8 from rfl, memRegion_split (r - 16#64) 8 8 (by decide),
+    show r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
 
 omit [XHost] in
 /-- `leal -1(%r13), %r8d; cmpl $65535, %r8d`, below: the nest begins at a named place that is not the first one. -/
@@ -80,7 +80,7 @@ theorem ask_dep {r : BitVec 64} {d n : Nat} (h : r.toNat = d + n * 2 ^ 32) (hd :
   subst hu
   have := r.isLt
   simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_sub, BitVec.toNat_setWidth, BitVec.toNat_ofNat, h] at hc
-  omega
+  lia
 
 set_option maxHeartbeats 4000000 in
 /-- **The region of `ctx_go__miss`**: the count, the question, the two ways on. -/
@@ -141,24 +141,24 @@ theorem r_ask {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hd64
     have hd1 := ask_dep h13 hd32 rfl (by assumption)
     have hge : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
       have h1 : s.regs.rsp.toBitVec.ult x.lim = false := by assumption
-      simp only [BitVec.ult, decide_eq_false_iff_not] at h1; omega
+      simp only [BitVec.ult, decide_eq_false_iff_not] at h1; lia
     have hdd' := hdd hge
     have hrl := s.regs.rsp.toBitVec.isLt
     have hll := x.lim.isLt
-    have h48 : 48 ≤ x.lim.toNat := by omega
-    rw [ask_split _ x.lim h48 hge (by omega) hd64]
-    obtain ⟨hrs, hws⟩ := stack_top hstk (n := 40) (by omega)
-    have hL : (x.lim - 48#64).toNat = x.lim.toNat - 48 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-    have hR32 : (s.regs.rsp.toBitVec - 32#64).toNat = s.regs.rsp.toBitVec.toNat - 32 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-    have hR40 : (s.regs.rsp.toBitVec - 32#64 - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 40 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    have h48 : 48 ≤ x.lim.toNat := by lia
+    rw [ask_split _ x.lim h48 hge (by lia) hd64]
+    obtain ⟨hrs, hws⟩ := stack_top hstk (n := 40) (by lia)
+    have hL : (x.lim - 48#64).toNat = x.lim.toNat - 48 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+    have hR32 : (s.regs.rsp.toBitVec - 32#64).toNat = s.regs.rsp.toBitVec.toNat - 32 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+    have hR40 : (s.regs.rsp.toBitVec - 32#64 - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 40 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
     have har : StackArea (x.lim - 48#64) (s.regs.rsp.toBitVec - 32#64 - 8#64) := by
-      refine ⟨by omega, by omega, ?_⟩
-      have hw := (stack_top hstk (n := s.regs.rsp.toBitVec.toNat - x.lim.toNat + 48) (by omega)).2
+      refine ⟨by lia, by lia, ?_⟩
+      have hw := (stack_top hstk (n := s.regs.rsp.toBitVec.toNat - x.lim.toNat + 48) (by lia)).2
       rw [show s.regs.rsp.toBitVec - BitVec.ofNat 64 (s.regs.rsp.toBitVec.toNat - x.lim.toNat + 48) = x.lim - 48#64 by
         apply BitVec.eq_of_toNat_eq
-        simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega] at hw
+        simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia] at hw
       rw [hR40, hL]
-      exact fun j hj => hw j (by omega)
+      exact fun j hj => hw j (by lia)
     xstep 4
     have hsr : ∀ st : MachineData, st.regs.rsp.toBitVec = s.regs.rsp.toBitVec - 32#64 → st.regs.rsp.toBitVec.toNat = s.regs.rsp.toBitVec.toNat - 32 := fun st e => by rw [e]; exact hR32
     refine wpS_callP hplace (⟨s.regs.rdi.toBitVec.toNat, s.regs.r14.toBitVec, s.regs.r15.toBitVec, x.st, x.img, x.opened, x.lows, x.pw.top, x.low, x.cw, x.pw.first, 0#32, x.pw.ser, x.pw.sers,
@@ -173,11 +173,11 @@ theorem r_ask {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hd64
     · simp only [ctxPlaceP, CtxCells, PlaceCells]
       xent
     · show (x.lim - 48#64).toNat + (s.regs.rsp.toBitVec.toNat + 8 - x.lim.toNat) + 8 ≤ (s.regs.rsp.toBitVec - 32#64).toNat
-      omega
+      lia
     · have hn := hk32.2
       refine ⟨rfl, rfl, rfl, hok, hhd, hcut, hn.ctab.ext hn.ext, hn.cpl.grow hn.ctab hn.bok hn.grow, hn.plc, hwS, hwB, hn.rd, hn.pacc, fun _ => ?_⟩
       show (s.regs.rsp.toBitVec - 32#64 - 8#64).toNat + 32 ≤ s.regs.rsp.toBitVec.toNat + 8 - x.lim.toNat + x.lim.toNat
-      omega
+      lia
     · intro y s' hres
       obtain ⟨hplc', g12, g13, hans⟩ := hres
       have g12 : s'.regs.r12 = s.regs.r12 := g12
@@ -192,24 +192,24 @@ theorem r_ask {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hd64
       xrun hk stops ["ctx_go__walk"]
       ·
         rename_i hlt
-        have h13d : (BitVec.setWidth 32 s'.regs.r13.toBitVec).toNat = x.d := by rw [g13, BitVec.toNat_setWidth, h13]; omega
+        have h13d : (BitVec.setWidth 32 s'.regs.r13.toBitVec).toNat = x.d := by rw [g13, BitVec.toNat_setWidth, h13]; lia
         have hq : s'.regs.rax.toBitVec.toNat < x.d := by
-          have h1 : s'.regs.rax.toBitVec.toNat < 2 ^ 32 := by rcases hans with h | ⟨h, -⟩ <;> omega
+          have h1 : s'.regs.rax.toBitVec.toNat < 2 ^ 32 := by rcases hans with h | ⟨h, -⟩ <;> lia
           simp only [BitVec.ult, decide_eq_true_eq, h13d, BitVec.toNat_setWidth] at hlt
-          omega
+          lia
         have hrun : clGoF2 x.d x.vs (hOf t) (cOf t) x.st = some (hOf t, x.st) := by
-          have := go_none (q := s'.regs.rax.toBitVec.toNat) hok.wf2 hk32.2 (by omega) hq (hans.resolve_left (by omega)).2
+          have := go_none (q := s'.regs.rax.toBitVec.toNat) hok.wf2 hk32.2 (by lia) hq (hans.resolve_left (by lia)).2
           rw [hdi, hsi] at this; exact this
         have hvacc' : V.acc t.regs.r14.toBitVec x.vi := by rw [← h14]; exact hvacc
         xend
-        refine go_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) rfl ⟨hbx, hbp, by rw [g12]; exact h12, by rw [g13]; exact h13', h14, h15⟩ hkept (by omega) ?_
+        refine go_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) rfl ⟨hbx, hbp, by rw [g12]; exact h12, by rw [g13]; exact h13', h14, h15⟩ hkept (by lia) ?_
         refine SepProp.Satisfies.mono (SepProp.sepConj_mono_right (SepProp.sepConj_mono_right (SepProp.sepConj_mono_left
           (post_of x.st x.img x.vi x.ws ⟨x.pw.top, 8#32, 0#32, y.ser, y.sers, y.tab⟩
             ⟨by show _ = some ((BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat, _)
-                rw [show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat = hOf t by rw [← hrdi]; simp only [BitVec.toNat_setWidth]; omega]
+                rw [show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat = hOf t by rw [← hrdi]; simp only [BitVec.toNat_setWidth]; lia]
                 exact hrun,
               hok, hvok, hvacc', Grow2.refl _, hlen, hmemo, hst, fun k _ _ => LiveFrom.refl k x.gen x.ws, rfl, hplc'⟩)))) ?_
-        rw [← hsp, ← h14, ← h15, ask_split _ x.lim h48 hge (by omega) hd64]
+        rw [← hsp, ← h14, ← h15, ask_split _ x.lim h48 hge (by lia) hd64]
         simp only [CxCells, LiftCells, StoreCells2, PwCells, PlaceCells]
         xsep hm
       ·
@@ -219,8 +219,8 @@ theorem r_ask {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hd64
           rw [hrdi]
           apply BitVec.eq_of_toNat_eq
           simp only [BitVec.toNat_setWidth]
-          omega
-        · rw [ask_split _ x.lim h48 hge (by omega) hd64]
+          lia
+        · rw [ask_split _ x.lim h48 hge (by lia) hd64]
           simp only [CxCells, LiftCells, StoreCells2, PwCells, PlaceCells]
           xsep hm
       ·
@@ -230,8 +230,8 @@ theorem r_ask {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hd64
           rw [hrdi]
           apply BitVec.eq_of_toNat_eq
           simp only [BitVec.toNat_setWidth]
-          omega
-        · rw [ask_split _ x.lim h48 hge (by omega) hd64]
+          lia
+        · rw [ask_split _ x.lim h48 hge (by lia) hd64]
           simp only [CxCells, LiftCells, StoreCells2, PwCells, PlaceCells]
           xsep hm
 

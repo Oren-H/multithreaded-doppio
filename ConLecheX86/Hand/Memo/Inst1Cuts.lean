@@ -29,9 +29,9 @@ theorem key0_eq {rd re : BitVec 64} (hd : rd.toNat < 65535) (he : re.toNat < 2 ^
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat,
     BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.shiftLeft_eq]
-  have h1 : (rd.toNat * (8 % 2 ^ 64) % 2 ^ 64 + 1 % 2 ^ 64) % 2 ^ 64 = 1 + 8 * rd.toNat := by omega
-  rw [h1, Nat.mod_eq_of_lt (by omega : (1 + 8 * rd.toNat) * 2 ^ 32 < 2 ^ 64),
-    Nat.mod_eq_of_lt (by omega : (1 + 8 * rd.toNat) * 2 ^ 32 + re.toNat < 2 ^ 64),
+  have h1 : (rd.toNat * (8 % 2 ^ 64) % 2 ^ 64 + 1 % 2 ^ 64) % 2 ^ 64 = 1 + 8 * rd.toNat := by lia
+  rw [h1, Nat.mod_eq_of_lt (by lia : (1 + 8 * rd.toNat) * 2 ^ 32 < 2 ^ 64),
+    Nat.mod_eq_of_lt (by lia : (1 + 8 * rd.toNat) * 2 ^ 32 + re.toNat < 2 ^ 64),
     Nat.mul_comm (1 + 8 * rd.toNat) (2 ^ 32), ← Nat.two_pow_add_eq_or_of_lt he]
 
 theorem key0_toNat {t : MachineData} (hd : t.regs.rdx.toBitVec.toNat < 65535)
@@ -39,13 +39,13 @@ theorem key0_toNat {t : MachineData} (hd : t.regs.rdx.toBitVec.toNat < 65535)
     (key0 t).toNat = (1 + 8 * t.regs.rdx.toBitVec.toNat) * 2 ^ 32 + t.regs.rdi.toBitVec.toNat := by
   unfold key0
   rw [BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The zero-extended low half of a register below `2^32` is the register. -/
 theorem zext32_eq {r : BitVec 64} (h : r.toNat < 2 ^ 32) : BitVec.setWidth 64 (BitVec.setWidth 32 r) = r := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth]
-  omega
+  lia
 
 /-- The table with a miss's three key words written into the slot at byte offset `o`. -/
 def keyed (ws : List (BitVec 64)) (o : Nat) (k0 k1 : BitVec 64) : List (BitVec 64) :=
@@ -55,23 +55,23 @@ def keyed (ws : List (BitVec 64)) (o : Nat) (k0 k1 : BitVec 64) : List (BitVec 6
 theorem slot_wr [XHost] {b Y : BitVec 64} {n : Nat} (h : WrOK b n) (c : Nat) (hc : Y.toNat + c + 8 ≤ n) :
     WrOK (b + Y + BitVec.ofNat 64 c) 8 := by
   have e : b + Y + BitVec.ofNat 64 c = b + BitVec.ofNat 64 (Y.toNat + c) := by
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  rw [e]; exact h.sub _ _ (by omega)
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  rw [e]; exact h.sub _ _ (by lia)
 
 /-- The first word of a slot inside a writable table. -/
 theorem slot_wr0 [XHost] {b Y : BitVec 64} {n : Nat} (h : WrOK b n) (hc : Y.toNat + 8 ≤ n) :
     WrOK (b + Y) 8 := by
   have e : b + Y = b + BitVec.ofNat 64 Y.toNat := by rw [BitVec.ofNat_toNat, BitVec.setWidth_eq]
-  rw [e]; exact h.sub _ _ (by omega)
+  rw [e]; exact h.sub _ _ (by lia)
 
 theorem toNat_add_c {Y : BitVec 64} {c : Nat} (h : Y.toNat + c < 2 ^ 64) :
     (Y + BitVec.ofNat 64 c).toNat = Y.toNat + c := by
-  rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
 
 /-- The first table does not wrap. -/
 theorem geom_end1 {m : TblImg} (hg : TblGeom m) : m.base.toNat + 8 * m.ws.length ≤ 2 ^ 64 := by
   obtain ⟨-, -, -, -, -, -, -, h, -, -⟩ := hg
-  omega
+  lia
 
 /-- The table image with the slot word `s`, the first table's words `ws` and the counter's state `c`. -/
 def tblPut (m : TblImg) (s : BitVec 64) (ws : List (BitVec 64)) (c : NumK) : TblImg := { m with slot := s, ws := ws, num := c }
@@ -99,8 +99,8 @@ theorem numOne_opens : Opens numOne :=
 /-- The word of the number stepped. -/
 theorem numW_succ {N : Nat} (h : N + 1 < 2 ^ 16) : numW N + 65536#32 = numW (N + 1) := by
   apply BitVec.eq_of_toNat_eq
-  rw [BitVec.toNat_add, numW_toNat (by omega), numW_toNat h, BitVec.toNat_ofNat]
-  omega
+  rw [BitVec.toNat_add, numW_toNat (by lia), numW_toNat h, BitVec.toNat_ofNat]
+  lia
 
 /-- The register `r13` of the walk's call: the number and the depth. -/
 theorem numKey {N : Nat} (hN : N < 2 ^ 16) {r : BitVec 64} (hr : r.toNat < 2 ^ 16) : (BitVec.setWidth 64 (numW N) ||| r) <<< 32 = keyN 0 r.toNat N := by
@@ -110,21 +110,21 @@ theorem numKey {N : Nat} (hN : N < 2 ^ 16) {r : BitVec 64} (hr : r.toNat < 2 ^ 1
 /-- The sixteen bytes that `inst_rev_n_clear` may use, as two words. -/
 theorem region16 (r : BitVec 64) : memRegion (r - 32#64) 16 = memRegion (r - 32#64) 8 ∗ memRegion (r - 24#64) 8 := by
   have h := memRegion_split (r - 32#64) 8 8 (by decide)
-  rw [show r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 by bv_omega] at h
+  rw [show r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h
   exact h
 
-theorem sub16_16 (r : BitVec 64) : r - 16#64 - BitVec.ofNat 64 16 = r - 32#64 := by bv_omega
+theorem sub16_16 (r : BitVec 64) : r - 16#64 - BitVec.ofNat 64 16 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-- Every term's loose variables have a bound. -/
 theorem bounded_ex (E : Expr) : ∃ b, ∀ n, b ≤ n → E.looseBVarsBounded n = true := by
   induction E with
-  | bvar i => exact ⟨i + 1, fun n h => by simp only [Expr.looseBVarsBounded, decide_eq_true_eq]; omega⟩
+  | bvar i => exact ⟨i + 1, fun n h => by simp only [Expr.looseBVarsBounded, decide_eq_true_eq]; lia⟩
   | app f a ih1 ih2 | lam f a ih1 ih2 | forallE f a ih1 ih2 =>
     obtain ⟨b1, h1⟩ := ih1; obtain ⟨b2, h2⟩ := ih2
-    exact ⟨b1 + b2, fun n h => by simp only [Expr.looseBVarsBounded, h1 n (by omega), h2 (n + 1) (by omega), h2 n (by omega), Bool.and_self]⟩
+    exact ⟨b1 + b2, fun n h => by simp only [Expr.looseBVarsBounded, h1 n (by lia), h2 (n + 1) (by lia), h2 n (by lia), Bool.and_self]⟩
   | letE t v b ih1 ih2 ih3 =>
     obtain ⟨b1, h1⟩ := ih1; obtain ⟨b2, h2⟩ := ih2; obtain ⟨b3, h3⟩ := ih3
-    exact ⟨b1 + b2 + b3, fun n h => by simp only [Expr.looseBVarsBounded, h1 n (by omega), h2 n (by omega), h3 (n + 1) (by omega), Bool.and_self]⟩
+    exact ⟨b1 + b2 + b3, fun n h => by simp only [Expr.looseBVarsBounded, h1 n (by lia), h2 n (by lia), h3 (n + 1) (by lia), Bool.and_self]⟩
   | proj sn i s ih => obtain ⟨b, h⟩ := ih; exact ⟨b, fun n hn => by simp only [Expr.looseBVarsBounded, h n hn]⟩
   | _ => exact ⟨0, fun n _ => by simp [Expr.looseBVarsBounded]⟩
 
@@ -141,16 +141,16 @@ theorem final_words (ws : List (BitVec 64)) {o : Nat} (ho : o % 32 = 0) (hl : o 
       ((keyed ws o k0 k1).set (o / 8 + 3) r).length = ws.length := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · simp only [slotW, keyed, InstMemo.getD_set_eq, List.length_set]
-    (repeat' split) <;> first | rfl | omega
+    (repeat' split) <;> first | rfl | lia
   · simp only [slotW, keyed, InstMemo.getD_set_eq, List.length_set]
-    (repeat' split) <;> first | rfl | omega
+    (repeat' split) <;> first | rfl | lia
   · simp only [slotW, keyed, InstMemo.getD_set_eq, List.length_set]
-    (repeat' split) <;> first | rfl | omega
+    (repeat' split) <;> first | rfl | lia
   · simp only [slotW, keyed, InstMemo.getD_set_eq, List.length_set]
-    (repeat' split) <;> first | rfl | omega
+    (repeat' split) <;> first | rfl | lia
   · intro j hj c hc
     simp only [slotW, keyed, InstMemo.getD_set_eq, List.length_set]
-    (repeat' split) <;> first | rfl | omega
+    (repeat' split) <;> first | rfl | lia
   · simp only [keyed, List.length_set]
 
 /-- A slot's word as the stepper reads it (the default word `0#64`). -/
@@ -173,7 +173,7 @@ theorem miss_post {S : BitVec 64} {g m : TblImg} {st st' : Store} {e v d : Nat} 
   obtain ⟨f0, f1, f2, f3, fo, fl⟩ := final_words m.ws ho hl k0 k1 r
   have ha : ArgsDec st ([v] : List Nat).toArray #[Ev] :=
     ⟨rfl, fun j h _ => by
-      have hj : j = 0 := by simp at h; omega
+      have hj : j = 0 := by simp at h; lia
       subst hj; simpa using hEv⟩
   have hx : Ext st st' := range_ext hwf hdec ha hq
   have hm0 : IMInv st m.ws := (iminv_iff st m.ws).mpr (hok.inv1 hwf)
@@ -309,7 +309,7 @@ theorem r_entry {V : Tables2} {g : TblImg} {dm dd : Nat} {k : Nat}
           (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32 >>> 16)))) = true)
        have hcut : lbrCut x.st s.regs.rdi.toBitVec.toNat s.regs.rdx.toBitVec.toNat = false := by
          rw [hfld]; apply Inst1M.cut_false; right
-         simp only [decide_eq_true_eq] at h2; omega
+         simp only [decide_eq_true_eq] at h2; lia
        xcut .go
        · exact ⟨⟨rfl, rfl, rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩⟩, hF, hcut⟩
        · simp only [tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Inst1M.Cells, StoreCells2, HotCellsApp2, HotCells]
@@ -338,7 +338,7 @@ theorem r_entry {V : Tables2} {g : TblImg} {dm dd : Nat} {k : Nat}
           (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32 >>> 16)))).ult 65535#64 = false)
        have hcut : lbrCut x.st s.regs.rdi.toBitVec.toNat s.regs.rdx.toBitVec.toNat = false := by
          rw [hfld]; apply Inst1M.cut_false; left
-         simp only [decide_eq_false_iff_not, BitVec.toNat_ofNat] at h1; omega
+         simp only [decide_eq_false_iff_not, BitVec.toNat_ofNat] at h1; lia
        xcut .go
        · exact ⟨⟨rfl, rfl, rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩⟩, hF, hcut⟩
        · simp only [tblCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Inst1M.Cells, StoreCells2, HotCellsApp2, HotCells]
@@ -412,8 +412,8 @@ theorem r_go {V : Tables2} {g : TblImg} {dm dd : Nat} {k : Nat}
   ·
     have h1 := Inst1M.ult_eq (by assumption : s.regs.rdx.toBitVec.ult 65534#64 = true)
     have hcx4 : t.regs.rdx.toBitVec.toNat < 65534 := by
-      rw [← hdx]; simp only [decide_eq_true_eq, BitVec.toNat_ofNat] at h1; omega
-    have hcx : t.regs.rdx.toBitVec.toNat < satLbr := by unfold satLbr; omega
+      rw [← hdx]; simp only [decide_eq_true_eq, BitVec.toNat_ofNat] at h1; lia
+    have hcx : t.regs.rdx.toBitVec.toNat < satLbr := by unfold satLbr; lia
     have hgeo := htok.geom
     have hgend := geom_end1 hgeo
     obtain ⟨hJ, hY32, hYlen⟩ := TagByte.idx1 hgeo htacc.2.2.2.2.2.1 (((BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rsi.toBitVec) +
@@ -429,15 +429,15 @@ theorem r_go {V : Tables2} {g : TblImg} {dm dd : Nat} {k : Nat}
       rw [heb]
       have := htacc.2.2.2.1
       rw [← h14] at this
-      exact this.sub _ 1 (by omega)
+      exact this.sub _ 1 (by lia)
     have hrT := RdOK.of_wr hwT
-    have hY8 : (J <<< 5 + 8#64).toNat = (J <<< 5).toNat + 8 := toNat_add_c (by omega)
-    have hY16 : (J <<< 5 + 16#64).toNat = (J <<< 5).toNat + 16 := toNat_add_c (by omega)
-    have hY24 : (J <<< 5 + 24#64).toNat = (J <<< 5).toNat + 24 := toNat_add_c (by omega)
-    have hw0 : WrOK (x.vi.snd.base + J <<< 5) 8 := slot_wr0 htacc' (by omega)
-    have hw8 : WrOK (x.vi.snd.base + J <<< 5 + 8#64) 8 := slot_wr htacc' 8 (by omega)
-    have hw16 : WrOK (x.vi.snd.base + J <<< 5 + 16#64) 8 := slot_wr htacc' 16 (by omega)
-    have hw24 : WrOK (x.vi.snd.base + J <<< 5 + 24#64) 8 := slot_wr htacc' 24 (by omega)
+    have hY8 : (J <<< 5 + 8#64).toNat = (J <<< 5).toNat + 8 := toNat_add_c (by lia)
+    have hY16 : (J <<< 5 + 16#64).toNat = (J <<< 5).toNat + 16 := toNat_add_c (by lia)
+    have hY24 : (J <<< 5 + 24#64).toNat = (J <<< 5).toNat + 24 := toNat_add_c (by lia)
+    have hw0 : WrOK (x.vi.snd.base + J <<< 5) 8 := slot_wr0 htacc' (by lia)
+    have hw8 : WrOK (x.vi.snd.base + J <<< 5 + 8#64) 8 := slot_wr htacc' 8 (by lia)
+    have hw16 : WrOK (x.vi.snd.base + J <<< 5 + 16#64) 8 := slot_wr htacc' 16 (by lia)
+    have hw24 : WrOK (x.vi.snd.base + J <<< 5 + 24#64) 8 := slot_wr htacc' 24 (by lia)
     have hr0 : RdOK (x.vi.snd.base + J <<< 5) 8 := RdOK.of_wr hw0
     have hr8 : RdOK (x.vi.snd.base + J <<< 5 + 8#64) 8 := RdOK.of_wr hw8
     have hr16 : RdOK (x.vi.snd.base + J <<< 5 + 16#64) 8 := RdOK.of_wr hw16
@@ -477,14 +477,14 @@ theorem r_go {V : Tables2} {g : TblImg} {dm dd : Nat} {k : Nat}
       have hd' : t.regs.rdx.toBitVec.toNat < 65535 := by unfold satLbr at hcx; exact hcx
       have s0 : slotW x.vi.snd.ws ((J <<< 5).toNat / 32) 0 =
           (1 + 8 * t.regs.rdx.toBitVec.toNat) * 2 ^ 32 + t.regs.rdi.toBitVec.toNat := by
-        rw [slotW_eq, show 4 * ((J <<< 5).toNat / 32) + 0 = (J <<< 5).toNat / 8 by omega, hh0, hk0, key0_toNat hd' hrdi]
+        rw [slotW_eq, show 4 * ((J <<< 5).toNat / 32) + 0 = (J <<< 5).toNat / 8 by lia, hh0, hk0, key0_toNat hd' hrdi]
       have s1 : slotW x.vi.snd.ws ((J <<< 5).toNat / 32) 1 = t.regs.rsi.toBitVec.toNat := by
-        rw [slotW_eq, show 4 * ((J <<< 5).toNat / 32) + 1 = (J <<< 5 + 8#64).toNat / 8 by omega, hh1, hk1]
+        rw [slotW_eq, show 4 * ((J <<< 5).toNat / 32) + 1 = (J <<< 5 + 8#64).toNat / 8 by lia, hh1, hk1]
       have s2 : slotW x.vi.snd.ws ((J <<< 5).toNat / 32) 2 = 0 := by
-        rw [slotW_eq, show 4 * ((J <<< 5).toNat / 32) + 2 = (J <<< 5 + 16#64).toNat / 8 by omega, hh2]
+        rw [slotW_eq, show 4 * ((J <<< 5).toNat / 32) + 2 = (J <<< 5 + 16#64).toNat / 8 by lia, hh2]
         rfl
       have s3 : slotW x.vi.snd.ws ((J <<< 5).toNat / 32) 3 = (x.vi.snd.ws.getD ((J <<< 5 + 24#64).toNat / 8) 0#64).toNat := by
-        rw [slotW_eq, show 4 * ((J <<< 5).toNat / 32) + 3 = (J <<< 5 + 24#64).toNat / 8 by omega]
+        rw [slotW_eq, show 4 * ((J <<< 5).toNat / 32) + 3 = (J <<< 5 + 24#64).toNat / 8 by lia]
       have hkk : imKeyN t.regs.rdi.toBitVec.toNat t.regs.rdx.toBitVec.toNat [t.regs.rsi.toBitVec.toNat] =
           some (slotW x.vi.snd.ws ((J <<< 5).toNat / 32) 0, slotW x.vi.snd.ws ((J <<< 5).toNat / 32) 1,
             slotW x.vi.snd.ws ((J <<< 5).toNat / 32) 2) := by

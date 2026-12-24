@@ -110,7 +110,7 @@ theorem tag_byte {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : 
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
   have h3 : (img.us.getD h 0#32).toNat = (img.us.getD h 0).toNat := rfl
-  omega
+  lia
 
 theorem lam_of_tag {v : NodeE} (h : tagOf (.e v) = 6) : ∃ ty b, v = .lam ty b := by
   cases v <;> simp [tagOf] at h ⊢
@@ -137,8 +137,8 @@ theorem r_known [XHost] (W : KView) {k : Nat} (hk : XInfixAt code k) (np lv : Na
   have hn4 := ConLecheX86.F2.Prove.Env.name_word_lt_nat hok hvN
   have hBu := hF.units
   have hbx := hB.rbx
-  have hb3 : s.regs.rbx.toBitVec.toNat + 3 < g.xi.img.us.length := by omega
-  have hd4 : s.regs.rdx.toBitVec.toNat + 4 < g.xi.img.us.length := by omega
+  have hb3 : s.regs.rbx.toBitVec.toNat + 3 < g.xi.img.us.length := by lia
+  have hd4 : s.regs.rdx.toBitVec.toNat + 4 < g.xi.img.us.length := by lia
   have henv := @id (ConLecheX86.F2.Prove.Env.EnvRep g.σ.store x.fe g.xi.img g.xi.env) hF.rep.2.2.1.rep
   obtain ⟨hl0, hl1⟩ := ConLecheX86.F2.Prove.Head.link_found henv hvN
   obtain ⟨ci', hf', hfv, hcr⟩ := hl1 fun h0 => by rw [hl0 h0] at hf; cases hf
@@ -152,7 +152,7 @@ theorem r_known [XHost] (W : KView) {k : Nat} (hk : XInfixAt code k) (np lv : Na
   have hcapE := henv.ews_cap
   have hgeo := henv.eb_geom.2
   have hob : (BitVec.setWidth 64 (g.xi.img.us.getD (s.regs.rdx.toBitVec.toNat + 4) 0#32)).toNat = o := by
-    rw [hdx, BitVec.toNat_setWidth, ho]; omega
+    rw [hdx, BitVec.toNat_setWidth, ho]; lia
   rw [← h8] at hrdE hgeo
   obtain ⟨MM, hMM⟩ : ∃ MM, MM = MemF (KView.withEnv W) x R ra t g s.regs.rsp.toBitVec := ⟨_, rfl⟩
   have hback : ∀ m', m' ⊨ MemF (KView.withEnv W) x R ra t g s.regs.rsp.toBitVec → m' ⊨ MM := by rw [hMM]; exact fun _ h => h
@@ -168,9 +168,9 @@ theorem r_known [XHost] (W : KView) {k : Nat} (hk : XInfixAt code k) (np lv : Na
   obtain ⟨ob, eob⟩ : ∃ ob, BitVec.setWidth 64 (g.xi.img.us.getD (s.regs.rdx.toBitVec.toNat + 4) 0#32) = ob := ⟨_, rfl⟩
   rw [eob] at hob
   rw [eob]
-  have hobl : ob.toNat < g.xi.env.ews.length := by omega
-  have hobl1 : ob.toNat + 1 < g.xi.env.ews.length := by omega
-  have hobl2 : ob.toNat + 2 < g.xi.env.ews.length := by omega
+  have hobl : ob.toNat < g.xi.env.ews.length := by lia
+  have hobl1 : ob.toNat + 1 < g.xi.env.ews.length := by lia
+  have hobl2 : ob.toNat + 2 < g.xi.env.ews.length := by lia
   have hkind := ConLecheX86.Prove.Env.CRecOK.kind hcr
   unfold ConLecheX86.Prove.Env.kindOf at hkind
   rw [← hob] at hkind hcr
@@ -183,7 +183,7 @@ theorem r_known [XHost] (W : KView) {k : Nat} (hk : XInfixAt code k) (np lv : Na
     rw [hkind] at h1
     rw [← h1]
     apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_setWidth]; omega
+    simp only [BitVec.toNat_setWidth]; lia
   have hck : ConLecheX86.Prove.Env.ckOf ci' < 256 := by cases ci' <;> simp [ConLecheX86.Prove.Env.ckOf]
   xstep 2
   ·
@@ -195,14 +195,14 @@ theorem r_known [XHost] (W : KView) {k : Nat} (hk : XInfixAt code k) (np lv : Na
     · show m ⊨ MemF (KView.withEnv W) x R ra t g s.regs.rsp.toBitVec
       rw [← hMM]; exact hback _ hm
     · show 100 < w.steps * 2 ^ 40 + 2 ^ 35
-      omega
+      lia
   · rename_i hk2
     have h2 : ConLecheX86.Prove.Store.fld (g.xi.env.ews.getD ob.toNat 0#64) 0 8 = 2 := by
       rw [hw0, hkind]
       rw [hk8] at hk2
       have := congrArg BitVec.toNat hk2
       simp only [BitVec.toNat_ofNat] at this
-      omega
+      lia
     obtain ⟨cv, v, hint, pl, rfl, hD⟩ := ConLecheX86.F2.Prove.F7.Step.rec_defn hcr hetl h2
     have hval := ConLecheX86.F2.Prove.F7.Step.defn_val hcr
     have hlx : LiveE g.σ.store v := ConLecheX86.Prove.F7.liveE_of_decodeE (hF.rep.2.2.1.decs.val hfv rfl)
@@ -224,24 +224,24 @@ theorem r_known [XHost] (W : KView) {k : Nat} (hk : XInfixAt code k) (np lv : Na
     rw [eub, epb]
     have hub : ub.toNat = us := by rw [← eub, hbx]; exact ConLecheX86.Hand.Prove.F7.ProjLazy.UW.zext_unit (ConLecheX86.Hand.Prove.F7.ProjLazy.UW.unit_hi_pack hpk hn32 hus32)
     have hpb : pb.toNat = pl := by rw [← epb, ConLecheX86.Prove.F7.UnfoldDef.hi32_fld]; exact hD.list
-    have hpbl : pb.toNat < g.xi.env.ews.length := by have := hD.list_in; omega
+    have hpbl : pb.toNat < g.xi.env.ews.length := by have := hD.list_in; lia
     have hubl' : ub.toNat + 8 / 4 + 1 < g.xi.img.us.length := by rw [hub]; exact ConLecheX86.Hand.Prove.F7.ProjLazy.UW.lsb_of hls2 hls3
     have hubl : ub.toNat + 2 + 1 < g.xi.img.us.length := hubl'
     xstep 1
-    rw [ConLecheX86.F2.Prove.F7.Step.idx8 (r := pb) rfl (by omega)]
+    rw [ConLecheX86.F2.Prove.F7.Step.idx8 (r := pb) rfl (by lia)]
     obtain ⟨lb, elb⟩ : ∃ lb, BitVec.setWidth 64 (BitVec.setWidth 32 (g.xi.env.ews.getD pb.toNat 0#64)) = lb := ⟨_, rfl⟩
     rw [elb]
     have hlb : lb.toNat = cv.lps.length := by rw [← elb, ConLecheX86.Prove.F7.UnfoldDef.lo32_fld, hpb]; exact hD.count
     obtain ⟨vb, evb⟩ : ∃ vb, BitVec.setWidth 64 (BitVec.setWidth 32 (g.xi.env.ews.getD (ob.toNat + 2) 0#64 >>> 32)) = vb := ⟨_, rfl⟩
     have hvb : vb.toNat = v := by rw [← evb, ConLecheX86.Prove.F7.UnfoldDef.hi32_fld]; exact hval
-    have hvbl : vb.toNat < g.xi.img.us.length := by omega
+    have hvbl : vb.toNat < g.xi.img.us.length := by lia
     have hlen : u64At g.xi.img.us (ub.toNat + 2) = BitVec.ofNat 64 lus.length := by rw [hub]; exact hls1
-    have hlen64 : (u64At g.xi.img.us (ub.toNat + 2)).toNat = lus.length := by rw [hlen, BitVec.toNat_ofNat]; omega
+    have hlen64 : (u64At g.xi.img.us (ub.toNat + 2)).toNat = lus.length := by rw [hlen, BitVec.toNat_ofNat]; lia
     have hMem : ∀ {m' : DataMem}, m' ⊨ MM → m' ⊨ MemF (KView.withEnv W) x R ra t g s.regs.rsp.toBitVec := fun h => by rw [← hMM]; exact h
     have hno : ∀ {s' : MachineData}, PreF (KView.withEnv W) np lv x t g s' → constW x.fe h us L w (.defnInfo cv v hint) g.σ = .ok (w.no, g.σ) →
         Cut.pre W np lv x t (.no g w) s' := fun hF' h' => ⟨hF', walk_noWait hB.toWalkS, step_ends (b := false) hS h'⟩
     have hcodeN : (BitVec.setWidth 32 (BitVec.setWidth 16 w0)).toNat = 2 + 256 * ConLecheX86.F2.Prove.F7.Step.hcode hint := by
-      rw [hhalf, BitVec.toNat_ofNat]; omega
+      rw [hhalf, BitVec.toNat_ofNat]; lia
     obtain ⟨rk2, ak2⟩ := hUk.pair ub 8 2 rfl hubl
     xstep 2
     clear rk2 ak2
@@ -254,7 +254,7 @@ theorem r_known [XHost] (W : KView) {k : Nat} (hk : XInfixAt code k) (np lv : Na
       · exact hno hF.same (defn_len hlus' hm')
       · exact hMem (hback _ hm)
       · show 2 < w.steps * 2 ^ 40 + 2 ^ 35
-        omega
+        lia
     rename_i hne
     have hl : g.σ.store.lsLen? us = some cv.lps.length := by rw [hlus', ← hlen64, hne, hlb]
     have hrun := defn_run (fe := x.fe) (h := h) (L := L) (w := w) (v := v) (hint := hint) hl
@@ -270,7 +270,7 @@ theorem r_known [XHost] (W : KView) {k : Nat} (hk : XInfixAt code k) (np lv : Na
       · exact ⟨hF.same, hB.toArgS.regs, step_asks hS hrun⟩
       · exact hMem (hback _ hm)
       · show 100 < w.steps * 2 ^ 40 + 2 ^ 35
-        omega
+        lia
     rename_i h514
     xstep 2
     ·
@@ -284,7 +284,7 @@ theorem r_known [XHost] (W : KView) {k : Nat} (hk : XInfixAt code k) (np lv : Na
       · exact hno hF.same hrun'
       · exact hMem (hback _ hm)
       · show 2 < w.steps * 2 ^ 40 + 2 ^ 35
-        omega
+        lia
     rename_i h258
     rw [h258] at hcodeN
     obtain rfl : hint = .abbrev := by
@@ -306,7 +306,7 @@ theorem r_known [XHost] (W : KView) {k : Nat} (hk : XInfixAt code k) (np lv : Na
       · exact ⟨hF.same, hB.regs, hcst, step_to hS (hrun.trans (abbr_value hvn hnl fun sn i e he => (ConLecheX86.F2.Prove.F7.ProjPair.proj_facts hok (he ▸ hvn)).2.2.1))⟩
       · exact hMem (hback _ hm)
       · show w.steps * 2 ^ 40 + 2 ^ 33 < w.steps * 2 ^ 40 + 2 ^ 35
-        omega
+        lia
     ·
       rename_i h6
       have hlam : ∃ ty b, vn = .lam ty b := by
@@ -315,13 +315,13 @@ theorem r_known [XHost] (W : KView) {k : Nat} (hk : XInfixAt code k) (np lv : Na
         have h1 := congrArg BitVec.toNat h6
         have h2 : tagOf (.e vn) < 256 := by cases vn <;> simp [tagOf]
         simp only [BitVec.toNat_ofNat] at h1
-        omega
+        lia
       obtain ⟨ty, b, rfl⟩ := hlam
       xcut (.peel g w h L c us v 0 v)
       · exact ⟨hF.same, hB.regs, hcst, h11, hvb, rfl, ⟨ty, b, hvn⟩, hv32, ⟨v + 1, Nat.lt_succ_self _, rfl⟩, step_to hS hrun⟩
       · exact hMem (hback _ hm)
       · show w.steps * 2 ^ 40 + (2 ^ 34 + v) < w.steps * 2 ^ 40 + 2 ^ 35
         have : v < 2 ^ 32 := hv32
-        omega
+        lia
 
 end ConLecheX86.F2.Prove.F7.Mask

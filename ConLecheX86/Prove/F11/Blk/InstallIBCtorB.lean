@@ -111,7 +111,7 @@ theorem cgb_formers_len {σ : Type} [IndCtx σ] {p : BlockShape} {isRec : Bool} 
   rw [cgb_mapM_length _ _ h]
   simp only [List.length_take, List.length_zipIdx, List.length_map]
   simp only [BlockShape.k] at hn
-  omega
+  lia
 
 /-- The constructors' descriptors of a list of groups, counted. -/
 theorem cgb_flat_len (nP : Nat) : ∀ (G : List (Handle × List (CValH × Nat))),
@@ -136,14 +136,14 @@ theorem cgb_ctorsTake_le (p : BlockShape) (n : Nat) : (ctorsTake p n).length ≤
       ((p.ctorGroups.drop n).flatMap fun g => g.2.map fun c => CInfoH.ctorInfo c.1 p.nP c.2 g.1).length := by
     unfold blockCtors ctorsTake
     rw [← List.length_append, ← List.flatMap_append, List.take_append_drop]
-  omega
+  lia
 
 theorem cgb_groupTake_len (p : BlockShape) {mi ci : Nat} (h : ci ≤ ctorsOf p mi) :
     (groupTake p mi ci).length = ci := by
   unfold groupTake
   rw [List.length_map, List.length_take]
   unfold ctorsOf at h
-  omega
+  lia
 
 /-- The groups before member `mi` and member `mi`'s own fit in the block's constructors. -/
 theorem cgb_ctors_bound (p : BlockShape) {mi : Nat} (hmi : mi < p.k) :
@@ -157,7 +157,7 @@ theorem cgb_dws_eq (dws : List (BitVec 64)) (i : Nat) :
     dws = dws.take (1 + 8 * i) ++ dlDesc dws i ++ dws.drop (9 + 8 * i) := by
   have h1 : dws.drop (9 + 8 * i) = (dws.drop (1 + 8 * i)).drop 8 := by
     rw [List.drop_drop]
-    first | rfl | (congr 1; omega)
+    first | rfl | (congr 1; lia)
   unfold dlDesc
   rw [h1, List.append_assoc, List.take_append_drop, List.take_append_drop]
 
@@ -167,17 +167,17 @@ theorem cgb_dl_split3 (dl : BitVec 64) (A B C : List (BitVec 64)) (i : Nat) (hA 
     (dl ↦₆₄* (A ++ B ++ C)) = (dl ↦₆₄* A) ∗ (((dl + BitVec.ofNat 64 (8 + 64 * i)) ↦₆₄* B) ∗
       ((dl + BitVec.ofNat 64 (72 + 64 * i)) ↦₆₄* C)) := by
   rw [words64_append dl (A ++ B) C, words64_append dl A B, sepConj_assoc, List.length_append, hA, hB,
-    show 8 * (1 + 8 * i) = 8 + 64 * i by omega, show 8 * (1 + 8 * i + 8) = 72 + 64 * i by omega]
+    show 8 * (1 + 8 * i) = 8 + 64 * i by lia, show 8 * (1 + 8 * i + 8) = 72 + 64 * i by lia]
 
 theorem cgb_dlDesc_len (dws : List (BitVec 64)) (i : Nat) (h : 9 + 8 * i ≤ dws.length) :
     (dlDesc dws i).length = 8 := by
   simp only [dlDesc, List.length_take, List.length_drop]
-  omega
+  lia
 
 theorem cgb_take_len (dws : List (BitVec 64)) (i : Nat) (h : 9 + 8 * i ≤ dws.length) :
     (dws.take (1 + 8 * i)).length = 1 + 8 * i := by
   simp only [List.length_take]
-  omega
+  lia
 
 theorem cgb_len8 {l : List (BitVec 64)} (h : l.length = 8) :
     ∃ w0 w1 w2 w3 w4 w5 w6 w7 : BitVec 64, l = [w0, w1, w2, w3, w4, w5, w6, w7] := by
@@ -189,7 +189,7 @@ theorem cgb_splice_getD0 (dws nw : List (BitVec 64)) (i : Nat) (hn : nw.length =
     (hlen : 9 + 8 * i ≤ dws.length) :
     (dws.take (1 + 8 * i) ++ nw ++ dws.drop (9 + 8 * i)).getD 0 0#64 = dws.getD 0 0#64 := by
   rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, splice_getElem? dws nw i hn hlen]
-  simp only [show 0 < 1 + 8 * i by omega, ↓reduceIte]
+  simp only [show 0 < 1 + 8 * i by lia, ↓reduceIte]
 
 /-- The DL words' cells, descriptor `i` apart (`cgb_dws_eq` and `cgb_dl_split3`). -/
 theorem cgb_dl_open (dl : BitVec 64) (dws : List (BitVec 64)) (i : Nat) (h : 9 + 8 * i ≤ dws.length) :
@@ -202,13 +202,13 @@ theorem cgb_dl_open (dl : BitVec 64) (dws : List (BitVec 64)) (i : Nat) (h : 9 +
 theorem cgb_msAddr_succ (hdr : List (BitVec 64)) (mi : Nat) : MsAddr hdr mi + 40#64 = MsAddr hdr (mi + 1) := by
   unfold MsAddr
   rw [show (40#64 : BitVec 64) = BitVec.ofNat 64 40 from rfl, wr_ofs_add,
-    show 40 * mi + 40 = 40 * (mi + 1) by omega]
+    show 40 * mi + 40 = 40 * (mi + 1) by lia]
 
 /-- The next CS entry. -/
 theorem cgb_csAddr_succ (hdr e : List (BitVec 64)) (ci : Nat) : CsAddr hdr e ci + 24#64 = CsAddr hdr e (ci + 1) := by
   unfold CsAddr
   rw [show (24#64 : BitVec 64) = BitVec.ofNat 64 24 from rfl, wr_ofs_add,
-    show 24 * ci + 24 = 24 * (ci + 1) by omega]
+    show 24 * ci + 24 = 24 * (ci + 1) by lia]
 
 /-- The common data of a constant stay live as the store grows. -/
 theorem cgb_cvLiveN_ext {st st' : Store} (hx : st.Ext st') {cv : CValH} (h : CVLiveN st cv) :
@@ -231,7 +231,7 @@ theorem cgb_putW2_lo (w : BitVec 64) (u v : BitVec 32) :
   simp only [Width.bytes, Nat.reduceMul, Nat.reducePow, Nat.reduceAdd, Nat.mul_zero, Nat.pow_zero,
     Nat.mod_one, Nat.zero_add, Nat.mul_one] at h1 h2
   rw [BitVec.toNat_setWidth, h2]
-  omega
+  lia
 
 theorem cgb_putW2_hi (w : BitVec 64) (u v : BitVec 32) :
     (BitVec.setWidth 32 (putW (putW w 0 .W32 u) 4 .W32 v >>> 32)).toNat = v.toNat := by
@@ -244,7 +244,7 @@ theorem cgb_putW2_hi (w : BitVec 64) (u v : BitVec 32) :
   simp only [Width.bytes, Nat.reduceMul, Nat.reducePow, Nat.reduceAdd, Nat.mul_zero, Nat.pow_zero,
     Nat.mod_one, Nat.zero_add, Nat.mul_one] at h1 h2
   rw [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, h2, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 theorem cgb_lo32_desc (d0 w : BitVec 64) (rest : List (BitVec 64)) (u v : BitVec 32) :
     (lo32 (d0 :: putW (putW w 0 .W32 u) 4 .W32 v :: rest) 1).toNat = u.toNat := cgb_putW2_lo w u v
@@ -254,11 +254,11 @@ theorem cgb_hi32_desc (d0 w : BitVec 64) (rest : List (BitVec 64)) (u v : BitVec
 
 theorem cgb_or_shl_toNat {a b : BitVec 64} (ha : a.toNat < 2 ^ 32) (hb : b.toNat < 2 ^ 32) :
     ((a <<< 32) ||| b).toNat = 2 ^ 32 * a.toNat + b.toNat := by
-  rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (by omega), Nat.mul_comm,
+  rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (by lia), Nat.mul_comm,
     ← Nat.two_pow_add_eq_or_of_lt hb]
 
 theorem cgb_zext_toNat (u : BitVec 32) : (BitVec.setWidth 64 u).toNat = u.toNat := by
-  rw [BitVec.toNat_setWidth]; exact Nat.mod_eq_of_lt (by have := u.isLt; omega)
+  rw [BitVec.toNat_setWidth]; exact Nat.mod_eq_of_lt (by have := u.isLt; lia)
 
 /-- **The CTOR descriptor `b4` writes** (words 0..7 as the stores leave them) is `DescAtG` of the constructor: kind
 5, name and type from the CS entry's word 0, the level list from its word 2 (a BLOCK list), the parameter count
@@ -275,11 +275,11 @@ theorem cgb_desc_ctor {b : Blk} {R : RO} {cw hdr e : List (BitVec 64)} {w1 : Bit
   have h2 := (hi32 hdr 1).isLt
   have h3 := (lo32 e 0).isLt
   refine ⟨rfl, rfl, (cgb_lo32_desc _ _ _ _ _).trans hcn, (cgb_hi32_desc _ _ _ _ _).trans hct, Or.inl hcl, ?_,
-    by omega, by omega, ?_⟩
+    by lia, by lia, ?_⟩
   · show (BitVec.setWidth 64 (lo32 cw 1) <<< 32 ||| BitVec.setWidth 64 (hi32 hdr 1)).toNat = nP + 2 ^ 32 * nF
-    rw [cgb_or_shl_toNat (by rw [cgb_zext_toNat]; omega) (by rw [cgb_zext_toNat]; omega),
+    rw [cgb_or_shl_toNat (by rw [cgb_zext_toNat]; lia) (by rw [cgb_zext_toNat]; lia),
       cgb_zext_toNat, cgb_zext_toNat]
-    omega
+    lia
   · show (BitVec.setWidth 64 (lo32 e 0)).toNat / 2 ^ 0 % 2 ^ 32 = T
     rw [cgb_zext_toNat, Nat.pow_zero, Nat.div_one, Nat.mod_eq_of_lt h3]
     exact hT
@@ -318,8 +318,8 @@ theorem cgb_split8 (lo sp : BitVec 64) (h : lo.toNat + 8 ≤ sp.toNat) :
       memRegion (sp - 8#64) 8 ∗ memRegion lo ((sp - 8#64).toNat - lo.toNat) := by
   have hrl := sp.isLt
   have hsub : (sp - 8#64).toNat = sp.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  rw [memRegion_split_below (n := 8) (by omega), hsub]
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  rw [memRegion_split_below (n := 8) (by lia), hsub]
 
 section CallX0
 

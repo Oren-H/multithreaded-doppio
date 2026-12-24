@@ -127,7 +127,7 @@ theorem pos_meets_code {k : Nat} (hk : XInfixAt fnIbNestPos k) (c nd f : Nat) (h
     (hsf : (ConLecheX86.F2.Prove.F11.G2.spineFillG T c).Meets 0 (Kraken.Labels.label! "spine_fill")) :
     (npCf T nd f).Meets 0 (Kraken.Labels.label! "ib_nest_pos") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, -⟩ := hcall
   exact (cuts T c nd f x R ra t).runs_label
     (fun

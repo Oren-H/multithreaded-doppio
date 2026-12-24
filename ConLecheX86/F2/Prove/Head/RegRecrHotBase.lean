@@ -21,7 +21,7 @@ theorem slot_down {b r13 x : BitVec 64} {a j c : Nat} (h13 : r13 = slotAt b a) (
   apply BitVec.eq_of_toNat_eq
   have hb := b.isLt
   simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem neg4 : (-4 : Int64).toBitVec = -(BitVec.ofNat 64 (4 * 1)) := by decide
 

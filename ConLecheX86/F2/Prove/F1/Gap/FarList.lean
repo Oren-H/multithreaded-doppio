@@ -28,7 +28,7 @@ theorem Path.zero : Path home N T k 0 := fun _ h => absurd h (Nat.not_lt_zero _)
 theorem Path.succ (h : Path home N T k d) {x : K × Nat} (hx : T.getD (slotAt home N k d) none = some x) (hne : x.1 ≠ k) : Path home N T k (d + 1) := fun e he => by
   rcases Nat.lt_or_ge e d with h1 | h1
   · exact h e h1
-  · have : e = d := by omega
+  · have : e = d := by lia
     subst this; exact ⟨x, hx, hne⟩
 
 /-- An empty table. -/
@@ -74,24 +74,24 @@ theorem Tab.put (h : Tab home N T) (hp : Path home N T k d) (h0 : T.getD (slotAt
 
 /-- Every slot is on the way from every home. -/
 theorem slotAt_surj (k : K) (hs : s < N) : ∃ d, d < N ∧ slotAt home N k d = s := by
-  have hN : 0 < N := by omega
+  have hN : 0 < N := by lia
   have hh := Nat.mod_lt (home k) hN
   refine ⟨(s + N - home k % N) % N, Nat.mod_lt _ hN, ?_⟩
   unfold slotAt
   rw [Nat.add_mod, Nat.mod_mod]
   rcases Nat.lt_or_ge s (home k % N) with h | h
-  · rw [Nat.mod_eq_of_lt (show s + N - home k % N < N by omega), show home k % N + (s + N - home k % N) = s + N by omega, Nat.add_mod_right, Nat.mod_eq_of_lt hs]
-  · rw [show s + N - home k % N = (s - home k % N) + N by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (show s - home k % N < N by omega),
-      show home k % N + (s - home k % N) = s by omega, Nat.mod_eq_of_lt hs]
+  · rw [Nat.mod_eq_of_lt (show s + N - home k % N < N by lia), show home k % N + (s + N - home k % N) = s + N by lia, Nat.add_mod_right, Nat.mod_eq_of_lt hs]
+  · rw [show s + N - home k % N = (s - home k % N) + N by lia, Nat.add_mod_right, Nat.mod_eq_of_lt (show s - home k % N < N by lia),
+      show home k % N + (s - home k % N) = s by lia, Nat.mod_eq_of_lt hs]
 
 /-- **The path ends**: with an empty slot in the table there are fewer than `N` steps. -/
 theorem path_end (h : Tab home N T) (hc : T.countP Option.isSome < N) (hp : Path home N T k d) : d < N := by
   rcases Nat.lt_or_ge d N with h1 | h1
   · exact h1
-  · refine absurd (List.countP_eq_length (p := Option.isSome) (l := T) |>.mpr fun x hx => ?_) (by rw [h.len]; omega)
+  · refine absurd (List.countP_eq_length (p := Option.isSome) (l := T) |>.mpr fun x hx => ?_) (by rw [h.len]; lia)
     obtain ⟨s, hs, rfl⟩ := List.getElem_of_mem hx
     obtain ⟨e, he, hse⟩ := slotAt_surj (home := home) (N := N) k (Nat.lt_of_lt_of_eq hs h.len)
-    obtain ⟨y, hy, -⟩ := hp e (by omega)
+    obtain ⟨y, hy, -⟩ := hp e (by lia)
     rw [hse, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hs, Option.getD_some] at hy
     rw [hy]; rfl
 

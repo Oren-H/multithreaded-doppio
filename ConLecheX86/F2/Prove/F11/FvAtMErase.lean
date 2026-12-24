@@ -78,21 +78,21 @@ theorem r_erase {k : Nat} (hk : XInfixAt fvCode k) (V : Tables2) (dm dd : Nat) (
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at h
       exact h
     have hdd : 48 + dm ≤ dd := by
-      have := hent.2.2.2.2.2.2.2.2.2.2 hg; omega
-    have hlz := hc.lzero.mono_room (d' := dd - 16) (by omega) (by omega)
-    have hso := hc.sort.mono_room (d' := dd - 16) (by omega) (by omega)
-    have hfv := hc.fvar.mono_room (d' := dd - 16) (by omega) (by omega)
-    have e1 : s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 := by bv_omega
-    have hst16 : StackAt (dd - 16) (s.regs.rsp.toBitVec - 16#64) := stack16 hstk (by omega) hd64
-    have hal0 : (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0 := by bv_omega
+      have := hent.2.2.2.2.2.2.2.2.2.2 hg; lia
+    have hlz := hc.lzero.mono_room (d' := dd - 16) (by lia) (by lia)
+    have hso := hc.sort.mono_room (d' := dd - 16) (by lia) (by lia)
+    have hfv := hc.fvar.mono_room (d' := dd - 16) (by lia) (by lia)
+    have e1 : s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    have hst16 : StackAt (dd - 16) (s.regs.rsp.toBitVec - 16#64) := stack16 hstk (by lia) hd64
+    have hal0 : (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     obtain ⟨hok0, hv0, -, -, -, hwl, -, hmemo, hstamps, -⟩ := hent
-    have hr8 : RdOK (s.regs.rsp.toBitVec - 8#64) 8 := StackOK.rd hstk hd64 (j := 8) (n := 8) (by omega) (by omega)
-    have hw8 : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := StackOK.wr hstk hd64 (j := 8) (n := 8) (by omega) (by omega)
-    rw [grant_pad s.regs.rsp.toBitVec (by omega) hd64]
+    have hr8 : RdOK (s.regs.rsp.toBitVec - 8#64) 8 := StackOK.rd hstk hd64 (j := 8) (n := 8) (by lia) (by lia)
+    have hw8 : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := StackOK.wr hstk hd64 (j := 8) (n := 8) (by lia) (by lia)
+    rw [grant_pad s.regs.rsp.toBitVec (by lia) hd64]
     xrun hk
     all_goals first | (exfalso; simp (config := {decide := true}) only [List.getD_cons_zero] at *; done) | skip
     xcallHe hlz with (⟨x.st, x.img, x.vi⟩ : MkArgs2 V) (frame := F1)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [mkVC2, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       rw [e1]
@@ -117,10 +117,10 @@ theorem r_erase {k : Nat} (hk : XInfixAt fvCode k) (V : Tables2) (dm dd : Nat) (
       have h1lt : s1.regs.rax.toBitVec.toNat < 2 ^ 32 := lt32L hok1 (by rw [hd1']; rfl)
       have hz1 : (BitVec.setWidth 64 (BitVec.setWidth 32 s1.regs.rax.toBitVec)).toNat =
           s1.regs.rax.toBitVec.toNat := by
-        rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, Nat.mod_eq_of_lt h1lt, Nat.mod_eq_of_lt (by omega)]
+        rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, Nat.mod_eq_of_lt h1lt, Nat.mod_eq_of_lt (by lia)]
       xrun hk
       xcallHe hso with (⟨st1, img1, vi1⟩ : MkArgs2 V) (frame := F2)
-      case hd => omega
+      case hd => lia
       case hmem =>
         simp only [ConLecheX86.F2.Prove.Store.mkSortVC, mkVC2, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
         rw [e1]
@@ -149,10 +149,10 @@ theorem r_erase {k : Nat} (hk : XInfixAt fvCode k) (V : Tables2) (dm dd : Nat) (
         have h2lt : s2.regs.rax.toBitVec.toNat < 2 ^ 32 := lt32E hok2 (by rw [hd2]; rfl)
         have hz2 : (BitVec.setWidth 64 (BitVec.setWidth 32 s2.regs.rax.toBitVec)).toNat =
             s2.regs.rax.toBitVec.toNat := by
-          rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, Nat.mod_eq_of_lt h2lt, Nat.mod_eq_of_lt (by omega)]
+          rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, Nat.mod_eq_of_lt h2lt, Nat.mod_eq_of_lt (by lia)]
         xrun hk
         xcallHe hfv with (⟨st2, img2, vi2⟩ : MkArgs2 V) (frame := F3)
-        case hd => omega
+        case hd => lia
         case hmem =>
           simp only [ConLecheX86.F2.Prove.Store.mkFVarVC, mkVC2, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
           rw [e1]
@@ -196,7 +196,7 @@ theorem r_erase {k : Nat} (hk : XInfixAt fvCode k) (V : Tables2) (dm dd : Nat) (
             show fvAt .erase _ x.st = _
             simp only [ConLecheX86.F2.Prove.F11.Replace.RfvAux.fvAt_erase_b, hm1', Option.bind_some, hm2', hm3', Option.map_some]
           · show m ⊨ _
-            rw [grant_pad t.regs.rsp.toBitVec (by omega) hd64]
+            rw [grant_pad t.regs.rsp.toBitVec (by lia) hd64]
             refine Satisfies.mono (sepConj_mono_right (sepConj_mono
               (sepConj_mono_left (pointsTo64_memRegion _ s.regs.rdi.toBitVec))
               (sepConj_mono_left (rc_close hF (erase_close (w := ⟨a1, a2, a3, a4⟩) hw))))) ?_

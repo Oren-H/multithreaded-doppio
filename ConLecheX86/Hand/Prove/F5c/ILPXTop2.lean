@@ -28,7 +28,7 @@ theorem ilpx2_meets_ofP {V : Tables2} {p : Prop} {k : Nat}
     (hask : (ilpAskC V).Meets 0 (Kraken.Labels.label! "inst_lparams_ask")) :
     (ilpXPC V p).Meets 0 (Kraken.Labels.label! "inst_lparams_x") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts V x R ra t).runs_label (fun
     | .entry => r_entry hk hilp x R ra t

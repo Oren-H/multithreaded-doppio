@@ -155,13 +155,13 @@ theorem drop4 (P : BitVec 64) (hs : List (BitVec 32)) (b : Nat) (h : b + 4 ≤ h
     X86WP.Heap.pointsToWords32 P (hs.drop b) = (P ↦₃₂ hs.getD b 0#32) ∗ ((P + 4#64) ↦₃₂ hs.getD (b + 1) 0#32) ∗
       ((P + 8#64) ↦₃₂ hs.getD (b + 2) 0#32) ∗ ((P + 12#64) ↦₃₂ hs.getD (b + 3) 0#32) ∗
       X86WP.Heap.pointsToWords32 (P + 16#64) (hs.drop (b + 4)) := by
-  rw [List.drop_eq_getElem_cons (by omega : b < hs.length),
-    List.drop_eq_getElem_cons (by omega : b + 1 < hs.length),
-    List.drop_eq_getElem_cons (by omega : b + 1 + 1 < hs.length),
-    List.drop_eq_getElem_cons (by omega : b + 1 + 1 + 1 < hs.length)]
+  rw [List.drop_eq_getElem_cons (by lia : b < hs.length),
+    List.drop_eq_getElem_cons (by lia : b + 1 < hs.length),
+    List.drop_eq_getElem_cons (by lia : b + 1 + 1 < hs.length),
+    List.drop_eq_getElem_cons (by lia : b + 1 + 1 + 1 < hs.length)]
   simp only [X86WP.Heap.pointsToWords32_cons, List.getD_eq_getElem?_getD,
-    List.getElem?_eq_getElem (by omega : b < hs.length), List.getElem?_eq_getElem (by omega : b + 1 < hs.length),
-    List.getElem?_eq_getElem (by omega : b + 2 < hs.length), List.getElem?_eq_getElem (by omega : b + 3 < hs.length),
+    List.getElem?_eq_getElem (by lia : b < hs.length), List.getElem?_eq_getElem (by lia : b + 1 < hs.length),
+    List.getElem?_eq_getElem (by lia : b + 2 < hs.length), List.getElem?_eq_getElem (by lia : b + 3 < hs.length),
     Option.getD_some]
   have a1 : P + 4#64 + 4#64 = P + 8#64 := by rw [BitVec.add_assoc]; rfl
   have a2 : P + 8#64 + 4#64 = P + 12#64 := by rw [BitVec.add_assoc]; rfl
@@ -189,13 +189,13 @@ theorem region64 (r : BitVec 64) :
   show memRegion (r - 64#64) (8 + (8 + (8 + (8 + (8 + (8 + (8 + 8))))))) = _
   rw [mr_split8 _ _ (by decide), mr_split8 _ _ (by decide), mr_split8 _ _ (by decide), mr_split8 _ _ (by decide),
     mr_split8 _ _ (by decide), mr_split8 _ _ (by decide), mr_split8 _ _ (by decide)]
-  have e2 : r - 64#64 + 8#64 = r - 56#64 := by bv_omega
-  have e3 : r - 56#64 + 8#64 = r - 48#64 := by bv_omega
-  have e4 : r - 48#64 + 8#64 = r - 40#64 := by bv_omega
-  have e5 : r - 40#64 + 8#64 = r - 32#64 := by bv_omega
-  have e6 : r - 32#64 + 8#64 = r - 24#64 := by bv_omega
-  have e7 : r - 24#64 + 8#64 = r - 16#64 := by bv_omega
-  have e8 : r - 16#64 + 8#64 = r - 8#64 := by bv_omega
+  have e2 : r - 64#64 + 8#64 = r - 56#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : r - 56#64 + 8#64 = r - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : r - 48#64 + 8#64 = r - 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : r - 40#64 + 8#64 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e6 : r - 32#64 + 8#64 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e7 : r - 24#64 + 8#64 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e8 : r - 16#64 + 8#64 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e2, e3, e4, e5, e6, e7, e8]
 
 omit [XHost] in
@@ -211,13 +211,13 @@ theorem rec_bound {b : Nat} {ci : ConstantInfo} (h : recG gH b = some ci) :
     rw [gR_eq] at hc
     exact lt_of (rOf_some hc)
   rcases hp : ci.toConstantVal.levelParams.length with _ | p
-  · omega
-  · have hx : ci.toConstantVal.levelParams[p]? = some (ci.toConstantVal.levelParams[p]'(by omega)) :=
+  · lia
+  · have hx : ci.toConstantVal.levelParams[p]? = some (ci.toConstantVal.levelParams[p]'(by lia)) :=
       List.getElem?_eq_getElem _
     have := hl p _ hx
     rw [gN_eq] at this
     have := lt_of (nOf_some this)
-    omega
+    lia
 
 /-! ## The contract of `quot_hit_at` -/
 
@@ -276,7 +276,7 @@ theorem mapM_of_getElem {α β : Type} {f : α → Option β} :
     have h0 := h 0 (by simp)
     simp only [List.getElem_cons_zero] at h0
     have ih := mapM_of_getElem (f := f) (l := l) (r := r) (by simpa using hl)
-      (fun i hi => by have := h (i + 1) (by simp; omega); simpa using this)
+      (fun i hi => by have := h (i + 1) (by simp; lia); simpa using this)
     simp [List.mapM_cons, h0, ih]
 
 /-- The pin's level-parameter handles, as `pin_eqe`'s map block reads them (`k` slots from `b + 4`). -/

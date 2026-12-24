@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Compose.FieldsF5
 import ConLecheX86.F2.Compose.FieldsF8
 import ConLecheX86.Prove.F5c.ILPGoEntry
@@ -125,11 +125,11 @@ open_if_ns ConLecheX86.F2.Prove.F5c
 
 theorem fill_inst_lparams
     (h_ilp : ∀ [XHost] {T : Tables2} {dm k : Nat},
-      XInfixAt ConLecheX86.Text.Version26.fn.inst_lparams k →
+      XInfixAt ConLecheX86.Text.Version29.fn.inst_lparams k →
       ConLecheX86.F2.Prove.F5c.Callees T dm →
       (ConLecheX86.F2.Prove.F5c.ilpC T).Meets 0 (Kraken.Labels.label! "inst_lparams")) :
     ∀ [XHost] {T : Tables2} {dm k : Nat},
-      XInfixAt ConLecheX86.Text.Version26.fn.inst_lparams k →
+      XInfixAt ConLecheX86.Text.Version29.fn.inst_lparams k →
       ConLecheX86.F2.Prove.F5c.Callees T dm →
       (ConLecheX86.F2.Prove.F5c.ilpC T).Meets 0 (Kraken.Labels.label! "inst_lparams") :=
   fun hk cal => h_ilp hk cal
@@ -140,14 +140,14 @@ theorem lx_res : ConLecheX86.Hand.Lx.CtAtX.LxRes :=
 
 theorem fill_const_ty_at (hres : ConLecheX86.F2.Prove.F5c.CtAt.Facts.ILPRes) :
     ∀ [XHost] {T : Tables2} {k : Nat},
-      XInfixAt ConLecheX86.Text.Version26.fn.const_ty_at k →
+      XInfixAt ConLecheX86.Text.Version29.fn.const_ty_at k →
       ConLecheX86.Hand.Lx.CtAtX.CtCalleesX T →
       (ConLecheX86.Hand.Lx.CtAtX.ctyAtCX T).Meets 0 (Kraken.Labels.label! "const_ty_at") :=
   fun hk cal => ConLecheX86.F2.Prove.F5c.CtAt.const_ty_at_meets_of_res hk cal hres lx_res
 
 theorem fill_const_val_at (hres : ConLecheX86.F2.Prove.F5c.CtAt.Facts.ILPRes) :
     ∀ [XHost] {T : Tables2} {k : Nat},
-      XInfixAt ConLecheX86.Text.Version26.fn.const_val_at k →
+      XInfixAt ConLecheX86.Text.Version29.fn.const_val_at k →
       ConLecheX86.Hand.Lx.CtAtX.CtCalleesX T →
       (ConLecheX86.Hand.Lx.CtAtX.cvalAtCX T).Meets 0 (Kraken.Labels.label! "const_val_at") :=
   fun hk cal => ConLecheX86.F2.Prove.F5c.CtAt.const_val_at_meets_of_res hk cal hres lx_res

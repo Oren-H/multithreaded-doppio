@@ -55,7 +55,7 @@ theorem r_entry_t1 : r_entry_T1 := by
     have hlenT : lus'.length = cvT.lps.length := by
       have hz := congrArg BitVec.toNat heqU
       rw [hcT64, hB2] at hz
-      omega
+      lia
     have hlenC : cvF2.lps.length = cvT.lps.length := (congrArg List.length hlps).symm
     have hgate : cvF2.lps = cvT.lps →
         M3c.structEtaFullHF2 x.e (K x.fe n x.e) x.fe x.a.d x.a.a x.a.b x.σ =
@@ -90,9 +90,9 @@ theorem r_entry_t1 : r_entry_T1 := by
     case pre =>
       refine ⟨⟨by rw [hspb], by rw [hspb], rfl, hkept, h14r, h15r, zx32 hdi ha32, hr12v⟩,
         ⟨h14t, h15t, by rw [← hspb]; exact hal, hget, hareat, hlim, hφn, hφt,
-          zx32 hsi hb32, hdx, by dsimp only; rw [hax1']; omega, hrT, by dsimp only; rw [hax5']; omega,
+          zx32 hsi hb32, hdx, by dsimp only; rw [hax1']; lia, hrT, by dsimp only; rw [hax5']; lia,
           by rw [iA4, mA4]; exact hi_valF rfl hnfT.symm, husv,
-          by dsimp only; omega, by rw [hnpT]; exact fld32_ltF _ _, by rw [hnfT]; exact fld32_ltF _ _, hpeq,
+          by dsimp only; lia, by rw [hnpT]; exact fld32_ltF _ _, by rw [hnfT]; exact fld32_ltF _ _, hpeq,
           haa4, by rw [halen]; exact hn14, by rw [hwtbv]; exact hta,
           by rw [hwtbv, htlen]; exact hn5, hla4, hlb4, by rw [hwtbv]; exact hlwtb,
           hus32, hus'32, hdlus, (const_dec hrep4.1.wf hvw).2, (const_dec hrep4.1.wf hvw).1,
@@ -104,7 +104,7 @@ theorem r_entry_t1 : r_entry_T1 := by
       exfalso
       dsimp only at h1 h2
       rw [hcT64] at h1
-      omega
-    case meas => omega
+      lia
+    case meas => lia
 
 end ConLecheX86.F2.Prove.F7.StructEtaFull

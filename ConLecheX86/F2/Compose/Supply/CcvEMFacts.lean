@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Compose.Supply.CcvE
 import ConLecheX86.F2.Compose.Supply.PartCcvFacts
 import ConLecheX86.F2.Compose.TierF11M
@@ -88,7 +88,7 @@ theorem nflag_tierM (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeL
     rw [hnode]; cases v <;> simp [Node.units, Node.small, Node.words]
   have htl := hrep.1.wf2.top_le
   rw [hrep.1.arena.len]
-  exact (fun (a b c d : Nat) (h1 : a + b ≤ c) (h2 : c ≤ d) (h3 : 6 ≤ b) => (by omega : a + 6 ≤ d))
+  exact (fun (a b c d : Nat) (h1 : a + b ≤ c) (h2 : c ≤ d) (h3 : 6 ≤ b) => (by lia : a + 6 ≤ d))
     _ _ _ _ hsp htl hw6
 
 theorem hdr_tierM (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2) :
@@ -107,11 +107,11 @@ theorem hdr_tierM (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaw
   have hcap := hI.wf2.cap_le
   have h32 : h < 2 ^ 32 :=
     (fun (a b c d : Nat) (e1 : a + b ≤ c) (e2 : c ≤ d) (e3 : d ≤ 2 ^ 32) (e4 : 0 < b) =>
-      (by omega : a < 2 ^ 32)) _ _ _ _ hsp htl hcap hwd
+      (by lia : a < 2 ^ 32)) _ _ _ _ hsp htl hcap hwd
   have hlen : h < x.img.us.length := by
     rw [hI.arena.len]
     exact (fun (a b c d : Nat) (e1 : a + b ≤ c) (e2 : c ≤ d) (e4 : 0 < b) =>
-      (by omega : a < d)) _ _ _ _ hsp htl hwd
+      (by lia : a < d)) _ _ _ _ hsp htl hwd
   have hH := (hI.arena.node h ent hent).1
   have hlbr : s.store.lbr h = ent.hdr.lbr := by simp [Store.lbr, Store.hdrD, Store.hdr?, hent]
   have hfv : s.store.hasFV h = ent.hdr.fv := by simp [Store.hasFV, Store.hdrD, Store.hdr?, hent]
@@ -128,9 +128,9 @@ theorem hdr_tierM (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaw
     unfold closedH
     rw [hlbr, ← hrange]
     have hlt : ConLecheX86.F2.Prove.F9.Arms.rangeOf ((x.img.us.getD h 0#32).setWidth 64) < satLbr := by
-      simp only [satLbr]; omega
+      simp only [satLbr]; lia
     simp only [hlt, ite_true, Option.some.injEq, beq_eq_false_iff_ne, ne_eq]
-    omega
+    lia
   · intro h3
     have hnode : s.store.node? h = some ent.node := by simp [Store.node?, hent]
     have hhdr := hI.wf2.hdr h ent hent
@@ -188,7 +188,7 @@ noncomputable abbrev theCcvEM (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.V
   (ConLecheX86.F2.Compose.TierM.theTierMR M L).toCcvE (ConLecheX86.F2.Compose.Tier.theColdM3 L2) theHlb
     (ccvFactsM M L) cap
 
-theorem lpsNodupW_atM {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro]
+theorem lpsNodupW_atM {ro : Program} [HostOf ConLecheX86.Text.Version29.code ro]
     (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2) :
     ∀ cap, (CcvI.lpsNodupW (theCcvEM M L cap)).Meets 0 (Kraken.Labels.label! "lps_nodup") := by
   intro cap

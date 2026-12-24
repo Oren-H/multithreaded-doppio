@@ -48,18 +48,18 @@ theorem InRO.sub {R : RO} {a : BitVec 64} {x : List (BitVec 64)} (h : InRO R a x
   refine ⟨c, hc, o' + o, ?_, ?_, ?_⟩
   · rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat, Nat.mul_add]
   · simp only [List.length_take, List.length_drop]
-    omega
-  · have hl : ((x.drop o).take n).length = n := by simp only [List.length_take, List.length_drop]; omega
+    lia
+  · have hl : ((x.drop o).take n).length = n := by simp only [List.length_take, List.length_drop]; lia
     rw [hl]
     apply List.ext_getElem
-    · simp only [List.length_take, List.length_drop]; omega
+    · simp only [List.length_take, List.length_drop]; lia
     · intro j h1 h2
       simp only [List.length_take, List.length_drop] at h1 h2
       simp only [List.getElem_take, List.getElem_drop]
-      rw [List.getElem_of_eq h3 (show o + j < x.length by omega)]
+      rw [List.getElem_of_eq h3 (show o + j < x.length by lia)]
       simp only [List.getElem_take, List.getElem_drop]
       congr 1
-      omega
+      lia
 
 theorem getD_take_drop {α : Type} (l : List α) (o n j : Nat) (d : α) (hj : j < n) :
     ((l.drop o).take n).getD j d = l.getD (o + j) d := by
@@ -78,7 +78,7 @@ theorem numCtorsOf_congr : ∀ (l1 l2 : List MemberShape), l1.length = l2.length
       have h0 := h 0 (by simp) (by simp)
       simp only [List.getElem_cons_zero] at h0
       rw [h0, numCtorsOf_congr l1 l2 (by simpa using hl)
-        (fun i h1 h2 => h (i + 1) (by simp; omega) (by simp; omega))]
+        (fun i h1 h2 => h (i + 1) (by simp; lia) (by simp; lia))]
 
 /-! ## One member's entry, its type replaced -/
 
@@ -88,9 +88,9 @@ theorem MsEntry.reduce {R R' : RO} (hs : ∀ c ∈ R, c ∈ R') {mw mw' cw : Lis
     (h0 : lo32 mw' (5 * t) = lo32 mw (5 * t)) (hT : (hi32 mw' (5 * t)).toNat = T)
     (h : MsEntry R mw cw t ms) :
     MsEntry R' mw' cw t { ms with cvT := { ms.cvT with type := T } } := by
-  have e1 : mw'.getD (5 * t + 1) 0#64 = mw.getD (5 * t + 1) 0#64 := hj _ (by omega)
-  have e2 : mw'.getD (5 * t + 2) 0#64 = mw.getD (5 * t + 2) 0#64 := hj _ (by omega)
-  have e3 : mw'.getD (5 * t + 3) 0#64 = mw.getD (5 * t + 3) 0#64 := hj _ (by omega)
+  have e1 : mw'.getD (5 * t + 1) 0#64 = mw.getD (5 * t + 1) 0#64 := hj _ (by lia)
+  have e2 : mw'.getD (5 * t + 2) 0#64 = mw.getD (5 * t + 2) 0#64 := hj _ (by lia)
+  have e3 : mw'.getD (5 * t + 3) 0#64 = mw.getD (5 * t + 3) 0#64 := hj _ (by lia)
   have c0 : msCtor0 mw' t = msCtor0 mw t := by simp only [msCtor0, lo32, e2]
   exact
     { name := by simp only [msName]; rw [h0]; exact h.name
@@ -131,11 +131,11 @@ theorem shapeRd_reduce [XHost] (st st' : Store) (R R1 : RO) (b : Blk) (pa rt : B
     intro c hc; simp [hc]
   have hw : ∀ j, j ≠ 6 → lo32 hdr' j = lo32 hdr j := fun j h => by simp only [lo32, hj j h]
   have hwh : ∀ j, j ≠ 6 → hi32 hdr' j = hi32 hdr j := fun j h => by simp only [hi32, hj j h]
-  have hvi : ∀ i (h : i < p.members.length), v[i]'(by omega) =
+  have hvi : ∀ i (h : i < p.members.length), v[i]'(by lia) =
       { p.members[i] with cvT := { p.members[i].cvT with type := (v.getD i default).cvT.type } } := by
     intro i h
     have := hv i h
-    rw [List.getElem?_eq_getElem (by omega)] at this
+    rw [List.getElem?_eq_getElem (by lia)] at this
     exact Option.some.inj this
   have hnc : numCtorsOf v = numCtorsOf p.members := by
     refine numCtorsOf_congr v p.members hvl (fun i h1 h2 => ?_)
@@ -196,7 +196,7 @@ theorem shapeRd_reduce [XHost] (st st' : Store) (R R1 : RO) (b : Blk) (pa rt : B
         mem := by
           intro t ht
           have ht2 : t < v.length := ht
-          have ht' : t < p.members.length := by omega
+          have ht' : t < p.members.length := by lia
           show MsEntry _ mw' cw t v[t]
           rw [hvi t ht']
           exact MsEntry.reduce hsub hmj (hm0 t ht').1 (hm0 t ht').2 (hSI.mem t ht')
@@ -205,7 +205,7 @@ theorem shapeRd_reduce [XHost] (st st' : Store) (R R1 : RO) (b : Blk) (pa rt : B
           obtain ⟨h1, h2⟩ := hSI.fl fl hfl
           refine ⟨?_, fun t ht => ?_⟩
           · rw [h1]; exact hvl.symm
-          · have e4 : mw'.getD (5 * t + 4) 0#64 = mw.getD (5 * t + 4) 0#64 := hmj _ (by omega)
+          · have e4 : mw'.getD (5 * t + 4) 0#64 = mw.getD (5 * t + 4) 0#64 := hmj _ (by lia)
             simp only [msFlags, lo32, e4]
             exact h2 t ht
         recs := by
@@ -216,27 +216,27 @@ theorem shapeRd_reduce [XHost] (st st' : Store) (R R1 : RO) (b : Blk) (pa rt : B
     · rw [hj 4 (by decide), hlps]; exact LpsIn.mono hsub hLps
     · intro i hi
       have hi2 : i < v.length := hi
-      have hi' : i < p.members.length := by omega
+      have hi' : i < p.members.length := by lia
       have hik : 5 * i + 5 ≤ 5 * p.k := by
         show 5 * i + 5 ≤ 5 * p.members.length
-        omega
+        lia
       obtain ⟨e, heIn, he5, hn, hty, hdt, hni, hnct, hlp, hcs⟩ := hMs i hi'
       have hsl : InRO R (G2.shMembers hdr + BitVec.ofNat 64 (40 * i)) ((mw.drop (5 * i)).take 5) := by
-        have := InRO.sub hmw (5 * i) 5 (by omega)
-        rwa [show 8 * (5 * i) = 40 * i by omega] at this
+        have := InRO.sub hmw (5 * i) 5 (by lia)
+        rwa [show 8 * (5 * i) = 40 * i by lia] at this
       have ee : e = (mw.drop (5 * i)).take 5 :=
-        hco _ _ _ heIn hsl (by rw [he5]; simp only [List.length_take, List.length_drop]; omega)
+        hco _ _ _ heIn hsl (by rw [he5]; simp only [List.length_take, List.length_drop]; lia)
       subst ee
       have hnew : InRO (R1 ++ (rt, hdr') :: (rt + 72#64, mw') :: R) (rt + 72#64 + BitVec.ofNat 64 (40 * i))
           ((mw'.drop (5 * i)).take 5) := by
         have := InRO.sub (InRO.chunk (R := R1 ++ (rt, hdr') :: (rt + 72#64, mw') :: R) (a := rt + 72#64)
-          (ws := mw') (by simp)) (5 * i) 5 (by omega)
-        rwa [show 8 * (5 * i) = 40 * i by omega] at this
+          (ws := mw') (by simp)) (5 * i) 5 (by lia)
+        rwa [show 8 * (5 * i) = 40 * i by lia] at this
       have g : ∀ j, j < 5 → j ≠ 0 →
           ((mw'.drop (5 * i)).take 5).getD j 0#64 = ((mw.drop (5 * i)).take 5).getD j 0#64 := by
         intro j hj5 hj0
         rw [getD_take_drop mw' (5 * i) 5 j 0#64 hj5, getD_take_drop mw (5 * i) 5 j 0#64 hj5]
-        exact hmj _ (by omega)
+        exact hmj _ (by lia)
       have g0 : lo32 ((mw'.drop (5 * i)).take 5) 0 = lo32 ((mw.drop (5 * i)).take 5) 0 := by
         simp only [lo32]
         rw [getD_take_drop mw' (5 * i) 5 0 0#64 (by decide), getD_take_drop mw (5 * i) 5 0 0#64 (by decide)]
@@ -254,7 +254,7 @@ theorem shapeRd_reduce [XHost] (st st' : Store) (R R1 : RO) (b : Blk) (pa rt : B
       have hc7 : G2.shCtors hdr' = G2.shCtors hdr := hj 7 (by decide)
       rw [hm6, hc7]
       refine ⟨(mw'.drop (5 * i)).take 5, hnew, ?_, ?_, gt, ?_, ?_, ?_, ?_, ?_⟩
-      · simp only [List.length_take, List.length_drop]; omega
+      · simp only [List.length_take, List.length_drop]; lia
       · rw [g0]; exact hn
       · simp only [lo32] at hdt ⊢; rw [g1]; exact hdt
       · simp only [hi32] at hni ⊢; rw [g1]; exact hni

@@ -239,11 +239,11 @@ theorem opArgs_args (a : IArgs T Cc) (G : Gc T) (J : ConLecheX86.Prove.F11.G4T.C
   refine ⟨?_, ?_, hdx, hlive⟩
   · rw [hdi]
     show (BitVec.ofNat 64 Fl.ct.2).toNat = Fl.ct.2
-    rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (by omega)
+    rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (by lia)
   · rw [hsi]
     show (BitVec.ofNat 64 e0.ty).toNat = e0.ty
     rw [BitVec.toNat_ofNat]
-    exact Nat.mod_eq_of_lt (Nat.lt_trans hty (by omega))
+    exact Nat.mod_eq_of_lt (Nat.lt_trans hty (by lia))
 
 end OpenPis
 

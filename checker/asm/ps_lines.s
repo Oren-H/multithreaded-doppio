@@ -350,7 +350,7 @@ ps_lines__app_cnt:
         cmovaq  %r8, %rax
         movq    4048(%r14), %r8
         subq    1064(%r14), %r8
-        cmovbq  %rcx, %r8
+        jbe     ps_lines__done
         cmpq    %r8, %rax
         cmovaq  %r8, %rax
         subq    $8, %rax
@@ -448,11 +448,24 @@ ps_lines__wipe_lstt:
         cmpq    %rdx, %rcx
         jne     ps_lines__wipe_lstt
 ps_lines__out:
+        movq    %rbx, %rdi
+        movq    32(%rsp), %rsi
         addq    $40, %rsp
         popq    %r13
         popq    %r12
         popq    %rbp
         popq    %rbx
+        cmpq    %rsi, %rdi
+        jne     ps_plain
+        retq
+        movabsq $0, %rax
+        movabsq $0, %rax
+        movabsq $0, %rax
+        movabsq $0, %rax
+        retq
+        retq
+        retq
+        retq
         retq
 ps_lines__arg_prev:
         movzbl  (%rdi), %eax

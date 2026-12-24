@@ -34,7 +34,7 @@ theorem r_gfar {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra :
   have hspan : h + entv.node.units ≤ x.P := Tiles2.le (Tiles2.at_node htiles hlt hentv)
   have hue : entv.node.units = sz := by rw [hnodev]; exact hwords
   have hvc : (cutTo x.st (h + sz)).node? h = some v := by
-    rw [cutTo_node?, if_pos (show h < h + sz by have := units_ge_three v; omega)]
+    rw [cutTo_node?, if_pos (show h < h + sz by have := units_ge_three v; lia)]
     exact hv
   have htag0 : fld (hdrAt img.us h) 0 8 = tagOf v := by
     have hhd := (hinv.arena_at entv hentv).1.tag
@@ -42,15 +42,15 @@ theorem r_gfar {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra :
     exact hhd
   have htag8 : BitVec.setWidth 8 (img.us.getD h 0#32) = BitVec.ofNat 8 (tagOf v) := tagByte htag0
   have hu3 := units_ge_three v
-  have hj0 : s.regs.rdi.toBitVec.toNat < img.us.length := by rw [hrdi]; omega
+  have hj0 : s.regs.rdi.toBitVec.toNat < img.us.length := by rw [hrdi]; lia
   have hd32 := hinv.tables.tgen.seqLen_lt
   have hfar : (512#32).ult (BitVec.setWidth 32 s.regs.rcx.toBitVec) = true ↔ 528 ≤ d + 1 := by
     rw [hrcx, BitVec.ult_eq_decide, decide_eq_true_eq]
-    exact left_above h16 hpos (by omega)
+    exact left_above h16 hpos (by lia)
   have hseed : d + 1 < 528 → BitVec.setWidth 64 ((520#32 - BitVec.setWidth 32 s.regs.rcx.toBitVec) >>> 3) = BitVec.ofNat 64 (placeOf (d + 1)) := by
     intro hn
     rw [hrcx]
-    exact left_seed (by omega) h16
+    exact left_seed (by lia) h16
   have hsgn := hash_sign v hrdx
   simp only [cutCells2, StoreCells2, GenCells]
   xrun hk
@@ -69,7 +69,7 @@ theorem r_gfar {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra :
         { rdx := hrdx, rsi := hrsi, rcx := hrcx, inGen := hinGen, pos := hpos, ends := h16, lt := hsl, miss := hmiss, far := hn }, hfixed, hseed hn⟩
     · simp only [cutCells2, StoreCells2, GenCells]
       xsep hm
-    · exact room_lt (Nat.lt_of_le_of_lt (by omega) (gfar_room (c := 0) h16 hn hsl (by omega)))
+    · exact room_lt (Nat.lt_of_le_of_lt (by omega) (gfar_room (c := 0) h16 hn hsl (by lia)))
   ·
     have ha : (512#32).ult (BitVec.setWidth 32 s.regs.rcx.toBitVec) = false := by with_reducible assumption
     have hm1 : (BitVec.setWidth 32 s.regs.rdx.toBitVec).msb = true := by with_reducible assumption
@@ -89,7 +89,7 @@ theorem r_gfar {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra :
         var_klen_pos hvar, hseed hn, by rw [hoff]; exact hrdi⟩
     · simp only [cutCells2, StoreCells2, GenCells]
       xsep hm
-    · exact room_lt (Nat.lt_of_le_of_lt (by omega) (gfar_room (c := (genKeyWords v).length) h16 hn hsl (by omega)))
+    · exact room_lt (Nat.lt_of_le_of_lt (by lia) (gfar_room (c := (genKeyWords v).length) h16 hn hsl (by lia)))
   ·
     have ha : (512#32).ult (BitVec.setWidth 32 s.regs.rcx.toBitVec) = false := by with_reducible assumption
     have hm1 : (BitVec.setWidth 32 s.regs.rdx.toBitVec).msb = true := by with_reducible assumption
@@ -103,7 +103,7 @@ theorem r_gfar {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra :
       have h1 := congrArg BitVec.toNat hq
       have h2 := tagOf_lt8 v
       rw [BitVec.toNat_ofNat, show (9#8).toNat = 9 from rfl] at h1
-      omega
+      lia
     have hvs := var_span hvar
     have hsz : sz = 2 * v.words := by rw [← hwords]; exact units_not_small (small_false_of_var hvar)
     xcut (Cut2.gtwo img g h sz (d + 1) 0 v)
@@ -112,10 +112,10 @@ theorem r_gfar {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra :
         var_klen_pos hvar, hseed hn, ?_⟩
       show (s.regs.rdi.toBitVec + 6#64).toNat = _
       rw [BitVec.toNat_add, hrdi, hoff, show (6#64).toNat = 6 from rfl]
-      omega
+      lia
     · simp only [cutCells2, StoreCells2, GenCells]
       xsep hm
-    · exact room_lt (Nat.lt_of_le_of_lt (by omega) (gfar_room (c := (genKeyWords v).length) h16 hn hsl (by omega)))
+    · exact room_lt (Nat.lt_of_le_of_lt (by lia) (gfar_room (c := (genKeyWords v).length) h16 hn hsl (by lia)))
   ·
     have ha : (512#32).ult (BitVec.setWidth 32 s.regs.rcx.toBitVec) = true := by with_reducible assumption
     have hn := hfar.mp ha

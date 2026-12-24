@@ -33,13 +33,13 @@ theorem ib_facts {M : LMap} {L : Nat} (hM : M.Is L) :
     have e2 : (full : LMap).cIb = 1073741824 := rfl
     have e3 : (full : LMap).endB = 283467841536 := rfl
     rw [e1, e2, e3]
-    omega
+    lia
   · have e1 : (ConLecheX86.F2.Prove.F0.LayoutMap.small L).ib = 1056964608 := rfl
     have e2 : (ConLecheX86.F2.Prove.F0.LayoutMap.small L).cIb = 16777216 := rfl
     have e4 : W_SMALL_MIN = 14159970304 := rfl
     rw [e4] at hs
     rw [e1, e2]
-    omega
+    lia
 
 /-- F11's room is at most `2 ^ 30` bytes in both maps. -/
 theorem cIb_le {M : LMap} {L : Nat} (hM : M.Is L) : M.cIb ≤ 2 ^ 30 := by
@@ -57,8 +57,8 @@ theorem ib_toNat {M : LMap} {L : Nat} (hM : M.Is L) (W : BitVec 64) (hW : W.toNa
       (at' W (M.ib + M.cIb)).toNat = W.toNat + M.ib + M.cIb := by
   obtain ⟨-, -, -, -, hlt⟩ := ib_facts hM
   constructor
-  · rw [at', BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  · rw [at', BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  · rw [at', BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  · rw [at', BitVec.toNat_add, BitVec.toNat_ofNat]; lia
 
 /-- **The room's invariant and size at the entry, over the map**. -/
 theorem ib_entry_room {M : LMap} {L : Nat} (hM : M.Is L) (W : BitVec 64)
@@ -69,15 +69,15 @@ theorem ib_entry_room {M : LMap} {L : Nat} (hM : M.Is L) (W : BitVec 64)
   obtain ⟨hb, hl⟩ := ib_toNat hM W hW
   refine ⟨⟨Nat.le_refl _, ?_, ?_, ?_⟩, ?_, ?_⟩
   · show (at' W M.ib).toNat ≤ (at' W (M.ib + M.cIb)).toNat
-    rw [hb, hl]; omega
+    rw [hb, hl]; lia
   · show (at' W M.ib).toNat % 8 = 0
-    rw [hb]; omega
+    rw [hb]; lia
   · show (at' W (M.ib + M.cIb)).toNat % 8 = 0
-    rw [hl]; omega
+    rw [hl]; lia
   · show 0 < (at' W M.ib).toNat
-    rw [hb]; omega
+    rw [hb]; lia
   · show (at' W (M.ib + M.cIb)).toNat - (at' W M.ib).toNat = M.cIb
-    rw [hb, hl]; omega
+    rw [hb, hl]; lia
 
 /-- **The memory of F11's part at the entry, over the map**. -/
 theorem ib_entry_mem {M : LMap} {L : Nat} (hM : M.Is L) (W : BitVec 64)

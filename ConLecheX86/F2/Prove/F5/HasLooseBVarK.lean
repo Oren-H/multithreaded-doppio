@@ -131,7 +131,7 @@ theorem hlbInKV_of_readC {V : ConLecheX86.F2.Prove.F7.KView} {nd : Nat} (L : Lbv
   rw [hsplit] at hcall
   have hargs' : ConLecheX86.F2.Prove.F5.Read.hasLooseBVarInC.args (lbvOf V L a) t.noMem := by
     refine ⟨hrep.1, ?_, hlen, hwrap, hliok, ?_⟩
-    · simp only [cStackSlack] at hslack; simp only [lbvOf, rdOf]; omega
+    · simp only [cStackSlack] at hslack; simp only [lbvOf, rdOf]; lia
     · show (a.σ.store.decodeE t.regs.rdx.toBitVec.toNat).isSome
       rw [show t.regs.rdx.toBitVec.toNat = a.a.e from he]; exact hdec
   have hacc' : ConLecheX86.F2.Prove.F5.Read.hasLooseBVarInC.acc (lbvOf V L a) t.noMem := by
@@ -139,7 +139,7 @@ theorem hlbInKV_of_readC {V : ConLecheX86.F2.Prove.F7.KView} {nd : Nat} (L : Lbv
     · show RdOK t.regs.r15.toBitVec (4 * a.x.img.us.length)
       rw [show t.regs.r15.toBitVec = a.B from h15]; exact hka.1.2.1
     · show RdOK (t.regs.r14.toBitVec + 56#64) 8
-      rw [show t.regs.r14.toBitVec = a.S from h14]; exact RdOK.of_wr (hka.1.1.sub 56 8 (by omega))
+      rw [show t.regs.r14.toBitVec = a.S from h14]; exact RdOK.of_wr (hka.1.1.sub 56 8 (by lia))
     · show (L.lbvI a.x.kept).acc t.regs.r14.toBitVec
       rw [h14]; exact L.acc hka.2.2.2.2
   refine eventually_weaken _ _ _ _ ?_ (hc (lbvOf V L a) (restK V L a ∗ R) ra t hcall hargs' hacc' hstk)

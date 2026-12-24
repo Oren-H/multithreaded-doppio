@@ -47,7 +47,7 @@ theorem split8 {lo r : BitVec 64} (h : lo.toNat + 8 ≤ r.toNat) :
   have hr := r.isLt
   rw [memRegion_split_below (n := 8) h]
   have e : r.toNat - 8 - lo.toNat = (r - 8#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e]
 
 /-- The frame of `ib_rule_reads`: nine cells of 8 bytes below `r` (the entry's `rsp`). -/
@@ -58,24 +58,24 @@ theorem frame9 {lo r : BitVec 64} (h : lo.toNat + 72 ≤ r.toNat) :
       memRegion (r - 72#64) 8 ∗ memRegion lo ((r - 72#64).toNat - lo.toNat) := by
   have hr := r.isLt
   have t : ∀ k : Nat, k ≤ 64 → (r - BitVec.ofNat 64 k).toNat = r.toNat - k := by
-    intro k hk; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have s1 := split8 (lo := lo) (r := r) (by omega)
-  have s2 := split8 (lo := lo) (r := r - 8#64) (by rw [t 8 (by omega)]; omega)
-  have s3 := split8 (lo := lo) (r := r - 16#64) (by rw [t 16 (by omega)]; omega)
-  have s4 := split8 (lo := lo) (r := r - 24#64) (by rw [t 24 (by omega)]; omega)
-  have s5 := split8 (lo := lo) (r := r - 32#64) (by rw [t 32 (by omega)]; omega)
-  have s6 := split8 (lo := lo) (r := r - 40#64) (by rw [t 40 (by omega)]; omega)
-  have s7 := split8 (lo := lo) (r := r - 48#64) (by rw [t 48 (by omega)]; omega)
-  have s8 := split8 (lo := lo) (r := r - 56#64) (by rw [t 56 (by omega)]; omega)
-  have s9 := split8 (lo := lo) (r := r - 64#64) (by rw [t 64 (by omega)]; omega)
-  rw [show r - 8#64 - 8#64 = r - 16#64 by bv_omega] at s2
-  rw [show r - 16#64 - 8#64 = r - 24#64 by bv_omega] at s3
-  rw [show r - 24#64 - 8#64 = r - 32#64 by bv_omega] at s4
-  rw [show r - 32#64 - 8#64 = r - 40#64 by bv_omega] at s5
-  rw [show r - 40#64 - 8#64 = r - 48#64 by bv_omega] at s6
-  rw [show r - 48#64 - 8#64 = r - 56#64 by bv_omega] at s7
-  rw [show r - 56#64 - 8#64 = r - 64#64 by bv_omega] at s8
-  rw [show r - 64#64 - 8#64 = r - 72#64 by bv_omega] at s9
+    intro k hk; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have s1 := split8 (lo := lo) (r := r) (by lia)
+  have s2 := split8 (lo := lo) (r := r - 8#64) (by rw [t 8 (by lia)]; lia)
+  have s3 := split8 (lo := lo) (r := r - 16#64) (by rw [t 16 (by lia)]; lia)
+  have s4 := split8 (lo := lo) (r := r - 24#64) (by rw [t 24 (by lia)]; lia)
+  have s5 := split8 (lo := lo) (r := r - 32#64) (by rw [t 32 (by lia)]; lia)
+  have s6 := split8 (lo := lo) (r := r - 40#64) (by rw [t 40 (by lia)]; lia)
+  have s7 := split8 (lo := lo) (r := r - 48#64) (by rw [t 48 (by lia)]; lia)
+  have s8 := split8 (lo := lo) (r := r - 56#64) (by rw [t 56 (by lia)]; lia)
+  have s9 := split8 (lo := lo) (r := r - 64#64) (by rw [t 64 (by lia)]; lia)
+  rw [show r - 8#64 - 8#64 = r - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at s2
+  rw [show r - 16#64 - 8#64 = r - 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at s3
+  rw [show r - 24#64 - 8#64 = r - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at s4
+  rw [show r - 32#64 - 8#64 = r - 40#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at s5
+  rw [show r - 40#64 - 8#64 = r - 48#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at s6
+  rw [show r - 48#64 - 8#64 = r - 56#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at s7
+  rw [show r - 56#64 - 8#64 = r - 64#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at s8
+  rw [show r - 64#64 - 8#64 = r - 72#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at s9
   rw [s1, s2, s3, s4, s5, s6, s7, s8, s9]
 
 /-- A CREC area of the image, out of `EnvCells`. -/

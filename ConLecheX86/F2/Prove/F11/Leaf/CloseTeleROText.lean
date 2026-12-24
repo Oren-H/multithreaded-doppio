@@ -33,13 +33,13 @@ theorem ib_close_tele_meetsRK [XHost] (T : TierI) {k : Nat}
     (closeTeleRK T nd).Meets 0 (Kraken.Labels.label! "ib_close_tele") := by
   rw [← ConLecheX86.F2.Prove.F11.Leaf.CloseTeleCode.code_eq_text] at hk
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts T nd x R ra t).runs_label (fun
       | .entry => r_entry T hk nd hnd x R ra t
       | .room => r_room T hk nd x R ra t
-      | .dom j σc xc φc pre ws => r_dom T hk nd (by omega) har x R ra t j σc xc φc pre ws
-      | .pis j σc xc φc ds' inner ws => r_pis T hk nd (by omega) hpi x R ra t j σc xc φc ds' inner ws) .entry rfl
+      | .dom j σc xc φc pre ws => r_dom T hk nd (by lia) har x R ra t j σc xc φc pre ws
+      | .pis j σc xc φc ds' inner ws => r_pis T hk nd (by lia) hpi x R ra t j σc xc φc ds' inner ws) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, StackOK.ret hstk (by decide)⟩
     hmem
 

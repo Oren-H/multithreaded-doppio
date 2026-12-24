@@ -66,7 +66,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (lr : BitVec 64) 
   have hk1 : XInfixAt b1 (k + b0.length) := infix_right_at (A := b0) hk rfl
   xenter hk
   obtain ⟨hreg, hdf, hkept, hal, ⟨hG, hvok, hdi, hrg, hinv⟩, ⟨hsa, hva, hia, hna, hba⟩, hstk⟩ := hpre
-  have hrR : RdOK s.regs.rsp.toBitVec 8 := StackOK.ret (t := s) hstk (by omega)
+  have hrR : RdOK s.regs.rsp.toBitVec 8 := StackOK.ret (t := s) hstk (by lia)
   have hS := hsa.state
   obtain ⟨hNm, hLv, hEx, -⟩ := id hia
   rw [hx] at hrg hba
@@ -88,8 +88,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (lr : BitVec 64) 
     exact gb_end (by first | exact GiveUp.decline | exact GiveUp.reject) h14 h15 hdf hkept (by first | exact ConLecheX86.Prove.F1.Apply.drop3 hm | exact drop4 hm)
   rename_i c0
   have hi := idx_lt hcap c0
-  have i0 := idx_word (r := s.regs.rdi.toBitVec) (by omega)
-  have l0 : (s.regs.rdi.toBitVec * 4#64).toNat / 4 < x.ids.ex.cells.length := by omega
+  have i0 := idx_word (r := s.regs.rdi.toBitVec) (by lia)
+  have l0 : (s.regs.rdi.toBitVec * 4#64).toNat / 4 < x.ids.ex.cells.length := by lia
   xstep 5
   · xend
     exact gb_end (by first | exact GiveUp.decline | exact GiveUp.reject) h14 h15 hdf hkept (by first | exact ConLecheX86.Prove.F1.Apply.drop3 hm | exact drop4 hm)
@@ -97,18 +97,18 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (lr : BitVec 64) 
   rw [i0] at w0
   xstep 2
   xcallHe (hin xs) with (⟨x.p.st, x.img, x.vi⟩ : MkArgs2 V) (frame := F)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [ConLecheX86.F2.Prove.Store.internBytesVC, mkVC2, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by bv_omega]
+    rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     xent
-  case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; bv_omega
+  case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   case hdf => exact hdf
   case hacc => exact ⟨hsa, hva, hba⟩
   case hstk =>
     show StackAt dg (s.regs.rsp.toBitVec - 8#64 - 8)
-    rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by bv_omega]
-    exact ConLecheX86.Prove.F1.Apply.StackAt.call16 hstk (by omega)
+    rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+    exact ConLecheX86.Prove.F1.Apply.StackAt.call16 hstk (by lia)
   case hargs => exact ⟨hG.st, hvok, hrg⟩
   case hend =>
     intro ra' a' s' hends hm'
@@ -123,22 +123,22 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (lr : BitVec 64) 
     have hdecS' : (st1.decodeB s1.regs.rax.toBitVec.toNat).isSome := by rw [hdecS]; rfl
     have hs32 := ConLecheX86.F2.Prove.F1.PaByteVal.lt32_of_decodeB hok1 hdecS'
     have hr1 : (BitVec.setWidth 64 (BitVec.setWidth 32 s1.regs.rax.toBitVec)).toNat = s1.regs.rax.toBitVec.toNat := by
-      rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, Nat.mod_eq_of_lt hs32, Nat.mod_eq_of_lt (by omega)]
+      rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, Nat.mod_eq_of_lt hs32, Nat.mod_eq_of_lt (by lia)]
     have hinv1 : LitResOK st1 lr := ConLecheX86.F2.Prove.F1.PaByteVal.litResOK_internC2 hinv hmk1
     xstep 1
     xcallHe hmk with (⟨st1, img1, vi1⟩ : MkArgs2 V) (frame := F2)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [ConLecheX86.F2.Prove.Store.mkByteLitVC, mkVC2, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-      rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by bv_omega]
+      rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       xent
-    case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; bv_omega
+    case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => rfl
     case hacc => exact ⟨StoreAcc2.of_grow hsa hgr1, hva1, trivial⟩
     case hstk =>
       show StackAt dg (s.regs.rsp.toBitVec - 8#64 - 8)
-      rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by bv_omega]
-      exact ConLecheX86.Prove.F1.Apply.StackAt.call16 hstk (by omega)
+      rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+      exact ConLecheX86.Prove.F1.Apply.StackAt.call16 hstk (by lia)
     case hargs =>
       refine ⟨hok1, hvok1, hinv1, ?_⟩
       simp only [callEntry, afterCall, Reg64s.get64, Reg64s.set64]

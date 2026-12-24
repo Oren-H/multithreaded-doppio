@@ -39,7 +39,7 @@ theorem slice_out32 (a : BitVec 64) (vs : List (BitVec 32)) (i k : Nat) :
       ((vs.drop i).drop k), List.take_append_drop, List.take_append_drop, List.length_take_of_le hi] at e
     rw [e, sepConj_left_comm]
     exact sepConj_mono_right (entails_anyHeap _)
-  · rw [List.drop_eq_nil_of_le (by omega), List.take_nil, pointsToWords32RO_nil, emp_sepConj]
+  · rw [List.drop_eq_nil_of_le (by lia), List.take_nil, pointsToWords32RO_nil, emp_sepConj]
     exact entails_anyHeap _
 
 theorem swap_mid (P Q R S : SepProp) : ((P ∗ Q) ∗ (R ∗ S)) = ((P ∗ R) ∗ (Q ∗ S)) := by
@@ -76,10 +76,10 @@ def LS.a (y : LS) : List (BitVec 32) := ((halves y.ws).drop y.ia).take y.na
 def LS.b (y : LS) : List (BitVec 32) := ((halves y.ws).drop y.ib).take y.nb
 
 theorem LS.a_length {y : LS} (h : y.ia + y.na ≤ 2 * y.ws.length) : y.a.length = y.na := by
-  simp only [LS.a, List.length_take, List.length_drop, halves_length]; omega
+  simp only [LS.a, List.length_take, List.length_drop, halves_length]; lia
 
 theorem LS.b_length {y : LS} (h : y.ib + y.nb ≤ 2 * y.ws.length) : y.b.length = y.nb := by
-  simp only [LS.b, List.length_take, List.length_drop, halves_length]; omega
+  simp only [LS.b, List.length_take, List.length_drop, halves_length]; lia
 
 /-- An empty list sits at any address. -/
 theorem addr_any {p q : BitVec 64} {vs : List (BitVec 32)} {n : Nat} (hl : vs.length = n)

@@ -31,7 +31,7 @@ theorem prPrepareT_meets_code {H : HoistSpec} (K : H.Img → H.Img → Prop) {k 
     (F2.Prove.F10.PrepTwinC16.prPrepCK H K).Meets (dh + 48)
       (Kraken.Labels.label! "pr_prepare") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts dh x R ra t).runs_label (fun
       | .entry => r_entryT K hk dh hdh x R ra t

@@ -77,26 +77,26 @@ theorem areaTop5 (lo r : BitVec 64) (h : lo.toNat + 40 ≤ r.toNat) :
           memRegion lo ((r - 40#64).toNat - lo.toNat))))) := by
   have hr := r.isLt
   have e : ∀ n : Nat, n ≤ 40 → (r - BitVec.ofNat 64 n).toNat = r.toNat - n := by
-    intro n hn; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have e8 := e 8 (by omega)
-  have e16 := e 16 (by omega)
-  have e24 := e 24 (by omega)
-  have e32 := e 32 (by omega)
-  have e40 := e 40 (by omega)
-  rw [memRegion_split_below (lo := lo) (r := r) (n := 8) (by omega),
+    intro n hn; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have e8 := e 8 (by lia)
+  have e16 := e 16 (by lia)
+  have e24 := e 24 (by lia)
+  have e32 := e 32 (by lia)
+  have e40 := e 40 (by lia)
+  rw [memRegion_split_below (lo := lo) (r := r) (n := 8) (by lia),
     show r.toNat - 8 - lo.toNat = (r - 8#64).toNat - lo.toNat by rw [e8],
-    memRegion_split_below (lo := lo) (r := r - 8#64) (n := 8) (by rw [e8]; omega),
-    show r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 by bv_omega,
-    show (r - 8#64).toNat - 8 - lo.toNat = (r - 16#64).toNat - lo.toNat by rw [e8, e16]; omega,
-    memRegion_split_below (lo := lo) (r := r - 16#64) (n := 8) (by rw [e16]; omega),
-    show r - 16#64 - BitVec.ofNat 64 8 = r - 24#64 by bv_omega,
-    show (r - 16#64).toNat - 8 - lo.toNat = (r - 24#64).toNat - lo.toNat by rw [e16, e24]; omega,
-    memRegion_split_below (lo := lo) (r := r - 24#64) (n := 8) (by rw [e24]; omega),
-    show r - 24#64 - BitVec.ofNat 64 8 = r - 32#64 by bv_omega,
-    show (r - 24#64).toNat - 8 - lo.toNat = (r - 32#64).toNat - lo.toNat by rw [e24, e32]; omega,
-    memRegion_split_below (lo := lo) (r := r - 32#64) (n := 8) (by rw [e32]; omega),
-    show r - 32#64 - BitVec.ofNat 64 8 = r - 40#64 by bv_omega,
-    show (r - 32#64).toNat - 8 - lo.toNat = (r - 40#64).toNat - lo.toNat by rw [e32, e40]; omega]
+    memRegion_split_below (lo := lo) (r := r - 8#64) (n := 8) (by rw [e8]; lia),
+    show r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show (r - 8#64).toNat - 8 - lo.toNat = (r - 16#64).toNat - lo.toNat by rw [e8, e16]; lia,
+    memRegion_split_below (lo := lo) (r := r - 16#64) (n := 8) (by rw [e16]; lia),
+    show r - 16#64 - BitVec.ofNat 64 8 = r - 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show (r - 16#64).toNat - 8 - lo.toNat = (r - 24#64).toNat - lo.toNat by rw [e16, e24]; lia,
+    memRegion_split_below (lo := lo) (r := r - 24#64) (n := 8) (by rw [e24]; lia),
+    show r - 24#64 - BitVec.ofNat 64 8 = r - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show (r - 24#64).toNat - 8 - lo.toNat = (r - 32#64).toNat - lo.toNat by rw [e24, e32]; lia,
+    memRegion_split_below (lo := lo) (r := r - 32#64) (n := 8) (by rw [e32]; lia),
+    show r - 32#64 - BitVec.ofNat 64 8 = r - 40#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show (r - 32#64).toNat - 8 - lo.toNat = (r - 40#64).toNat - lo.toNat by rw [e32, e40]; lia]
 
 /-- The frame `unres_class` keeps across its calls: the return cell and the five words it pushed (their
 values are never read again: the function never returns), beside the caller's frame `R`. -/
@@ -191,7 +191,7 @@ theorem split1 {lo r : BitVec 64} (hlo : lo.toNat + 8 ≤ r.toNat) :
       memRegion (r - 8#64) 8 ∗ memRegion lo ((r - 8#64).toNat - lo.toNat) := by
   have hr := r.isLt
   have e8 : (r - 8#64).toNat = r.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [memRegion_split_below (n := 8) hlo, e8]
 
 omit [XHost] in

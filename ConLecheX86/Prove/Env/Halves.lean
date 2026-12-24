@@ -21,7 +21,7 @@ def join32 : List (BitVec 32) → List (BitVec 64)
 theorem length_halves (ws : List (BitVec 64)) : (halves ws).length = 2 * ws.length := by
   induction ws with
   | nil => rfl
-  | cons w ws ih => simp only [halves, List.length_cons, ih]; omega
+  | cons w ws ih => simp only [halves, List.length_cons, ih]; lia
 
 theorem halves_append (xs ys : List (BitVec 64)) : halves (xs ++ ys) = halves xs ++ halves ys := by
   induction xs with
@@ -35,7 +35,7 @@ theorem halves_drop (ws : List (BitVec 64)) (k : Nat) : (halves ws).drop (2 * k)
     cases k with
     | zero => rfl
     | succ k =>
-      rw [show 2 * (k + 1) = 2 * k + 2 by omega]
+      rw [show 2 * (k + 1) = 2 * k + 2 by lia]
       simp only [halves, List.drop_succ_cons]
       exact ih k
 
@@ -45,14 +45,14 @@ theorem append_toNat (a b : BitVec 32) : (b ++ a).toNat = a.toNat + b.toNat * 2 
 theorem extract_lo (a b : BitVec 32) : (b ++ a).extractLsb' 0 32 = a := by
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.extractLsb'_toNat, append_toNat, Nat.shiftRight_zero]
-  have := a.isLt; omega
+  have := a.isLt; lia
 
 theorem extract_hi (a b : BitVec 32) : (b ++ a).extractLsb' 32 32 = b := by
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.extractLsb'_toNat, append_toNat, Nat.shiftRight_eq_div_pow]
   have := a.isLt; have := b.isLt
-  rw [Nat.add_mul_div_right _ _ (by decide), Nat.div_eq_of_lt (by omega)]
-  omega
+  rw [Nat.add_mul_div_right _ _ (by decide), Nat.div_eq_of_lt (by lia)]
+  lia
 
 theorem halves_join (vs : List (BitVec 32)) (h : vs.length % 2 = 0) : halves (join32 vs) = vs := by
   induction vs using join32.induct with
@@ -61,12 +61,12 @@ theorem halves_join (vs : List (BitVec 32)) (h : vs.length % 2 = 0) : halves (jo
   | case3 a b r ih =>
     simp only [join32, halves, extract_lo, extract_hi]
     simp only [List.length_cons] at h
-    rw [ih (by omega)]
+    rw [ih (by lia)]
 
 theorem length_join32 (vs : List (BitVec 32)) (h : vs.length % 2 = 0) : (join32 vs).length = vs.length / 2 := by
   have := length_halves (join32 vs)
   rw [halves_join vs h] at this
-  omega
+  lia
 
 /-- The u32 number `i` of the words `join32 vs`. -/
 theorem u32At_join32 (vs : List (BitVec 32)) (h : vs.length % 2 = 0) (i : Nat) (hi : i < vs.length) :
@@ -79,10 +79,10 @@ theorem u32At_join32 (vs : List (BitVec 32)) (h : vs.length % 2 = 0) (i : Nat) (
     rcases i with _ | _ | i
     · simp [join32, extract_lo]
     · simp [join32, extract_hi]
-    · have e : (i + 2) / 2 = i / 2 + 1 := by omega
-      rw [e, show (i + 2) % 2 = i % 2 by omega]
+    · have e : (i + 2) / 2 = i / 2 + 1 := by lia
+      rw [e, show (i + 2) % 2 = i % 2 by lia]
       simp only [join32, List.getD_cons_succ]
-      exact ih (by omega) i (by omega)
+      exact ih (by lia) i (by lia)
 
 theorem words_halves (a : BitVec 64) (ws : List (BitVec 64)) : (a ↦₆₄* ws) = (a ↦₃₂* halves ws) := by
   induction ws generalizing a with

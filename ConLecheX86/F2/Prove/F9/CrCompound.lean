@@ -20,13 +20,13 @@ open_if_ns ConLecheX86.Prove.F9.Cr ConLecheX86.Prove.F9 ConLecheX86.Prove
 /-- The byte offset of the slot of kind 5 of `key` in the walk area. -/
 theorem cc_off5 (key : BitVec 64) :
     5242880 + 16 * slotOf key = 16 * kslot crKind (slotOf key) := by
-  unfold kslot crKind; simp only [kSlots]; omega
+  unfold kslot crKind; simp only [kSlots]; lia
 
 theorem cc_lt5 (key : BitVec 64) : 2 * kslot crKind (slotOf key) + 1 < aWords := by
   have hs := slotOf_lt key
   unfold kslot crKind at *
   simp only [kSlots, aWords, kWords] at *
-  omega
+  lia
 
 theorem cc_off_eq (wbase : BitVec 64) {J : Nat} (hJ : J < 2 ^ 64) : (wbase + BitVec.ofNat 64 J - wbase).toNat = J := by
   rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hJ]
@@ -71,9 +71,9 @@ theorem r_compound {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Boo
   have hlt := cc_lt5 s.regs.rdi.toBitVec
   have hsl : slotOf s.regs.rdi.toBitVec < kSlots := slotOf_lt s.regs.rdi.toBitVec
   generalize hJ : kslot crKind (slotOf s.regs.rdi.toBitVec) = J at hlt ⊢
-  have hj16 : 16 * J % 16 = 0 := by omega
-  have hJl : 16 * J / 8 + 1 < x.aws.length := by rw [hal]; omega
-  have hj : 16 * J / 16 = J := by omega
+  have hj16 : 16 * J % 16 = 0 := by lia
+  have hJl : 16 * J / 8 + 1 < x.aws.length := by rw [hal]; lia
+  have hj : 16 * J / 16 = J := by lia
   have hsplit : (x.A ↦₆₄* x.aws) = ((x.A + BitVec.ofNat 64 (16 * J)) ↦₆₄ wKey x.aws J) ∗
       (((x.A + BitVec.ofNat 64 (16 * J) + 8#64) ↦₃₂ wGen x.aws J) ∗
         (((x.A + BitVec.ofNat 64 (16 * J) + 12#64) ↦₃₂ wRes x.aws J) ∗ SlotRest x.A x.aws (16 * J))) := by
@@ -81,9 +81,9 @@ theorem r_compound {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Boo
     rw [hj] at h
     exact h
   rw [hsplit]
-  have hJ64 : 16 * J + 16 ≤ 8 * aWords := by simp only [aWords, kWords] at hlt ⊢; omega
+  have hJ64 : 16 * J + 16 ≤ 8 * aWords := by simp only [aWords, kWords] at hlt ⊢; lia
   have hAw : WrOK (x.A + BitVec.ofNat 64 (16 * J)) 16 :=
-    hwA.within (by rw [cc_off_eq _ (by simp only [aWords, kWords] at hJ64; omega)]; omega)
+    hwA.within (by rw [cc_off_eq _ (by simp only [aWords, kWords] at hJ64; lia)]; lia)
   have hAr : RdOK (x.A + BitVec.ofNat 64 (16 * J)) 16 := RdOK.of_wr hAw
   have hrG : RdOK (s.regs.r14.toBitVec + 532#64) 4 := by rw [h14S]; exact RdOK.of_wr hwG
   generalize hAd : x.A + BitVec.ofNat 64 (16 * J) = Ad at hAw hAr ⊢
@@ -181,9 +181,9 @@ theorem r_c3 {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) (x 
   have hlt := cc_lt5 s.regs.rdi.toBitVec
   have hsl : slotOf s.regs.rdi.toBitVec < kSlots := slotOf_lt s.regs.rdi.toBitVec
   generalize hJ : kslot crKind (slotOf s.regs.rdi.toBitVec) = J at hlt ⊢
-  have hj16 : 16 * J % 16 = 0 := by omega
-  have hJl : 16 * J / 8 + 1 < x.aws.length := by rw [hal]; omega
-  have hj : 16 * J / 16 = J := by omega
+  have hj16 : 16 * J % 16 = 0 := by lia
+  have hJl : 16 * J / 8 + 1 < x.aws.length := by rw [hal]; lia
+  have hj : 16 * J / 16 = J := by lia
   have hsplit : (x.A ↦₆₄* x.aws) = ((x.A + BitVec.ofNat 64 (16 * J)) ↦₆₄ wKey x.aws J) ∗
       (((x.A + BitVec.ofNat 64 (16 * J) + 8#64) ↦₃₂ wGen x.aws J) ∗
         (((x.A + BitVec.ofNat 64 (16 * J) + 12#64) ↦₃₂ wRes x.aws J) ∗ SlotRest x.A x.aws (16 * J))) := by
@@ -191,9 +191,9 @@ theorem r_c3 {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) (x 
     rw [hj] at h
     exact h
   rw [hsplit]
-  have hJ64 : 16 * J + 16 ≤ 8 * aWords := by simp only [aWords, kWords] at hlt ⊢; omega
+  have hJ64 : 16 * J + 16 ≤ 8 * aWords := by simp only [aWords, kWords] at hlt ⊢; lia
   have hAw : WrOK (x.A + BitVec.ofNat 64 (16 * J)) 16 :=
-    hwA.within (by rw [cc_off_eq _ (by simp only [aWords, kWords] at hJ64; omega)]; omega)
+    hwA.within (by rw [cc_off_eq _ (by simp only [aWords, kWords] at hJ64; lia)]; lia)
   have hAr : RdOK (x.A + BitVec.ofNat 64 (16 * J)) 16 := RdOK.of_wr hAw
   have hrG : RdOK (s.regs.r14.toBitVec + 532#64) 4 := by rw [h14S]; exact RdOK.of_wr hwG
   generalize hAd : x.A + BitVec.ofNat 64 (16 * J) = Ad at hAw hAr ⊢

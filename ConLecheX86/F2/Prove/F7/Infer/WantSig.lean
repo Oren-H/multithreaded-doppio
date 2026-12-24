@@ -134,25 +134,25 @@ theorem bretW_region {k : Nat} (hk : XInfixAt InferBody.code k) (pi : Bool) (P :
   obtain ⟨hsp, hdf, hkept, h14, h15, hax, hentry, hmod, hlive, hrep, hgeo, hext, hφ, hext_pk⟩ := hpre
   obtain ⟨hS14, hB15, hal, hlim, harea, hlo, -, -, -, -⟩ := hentry
   have hb := bret_t_of_s hsp
-  have ht88 : 88 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; omega
+  have ht88 : 88 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; lia
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 88 := by rw [hsp]; exact bret_sub88 ht88
   have h88' : y.lo.toNat + 88 ≤ (s.regs.rsp.toBitVec + 88#64).toNat := by
-    rw [← hb]; unfold cStackSlack at hlo; omega
-  have hb88 : s.regs.rsp.toBitVec.toNat + 88 < 2 ^ 64 := by have := harea.2.1; omega
+    rw [← hb]; unfold cStackSlack at hlo; lia
+  have hb88 : s.regs.rsp.toBitVec.toNat + 88 < 2 ^ 64 := by have := harea.2.1; lia
   refine bret_wpS_ent (P' := bret_FrameS ra t s.regs.rsp.toBitVec ∗ ((KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.S y.B x' ∗
       KnotWords y.S y.lim φ' y.e ∗ memRegion y.lo (s.regs.rsp.toBitVec.toNat - y.lo.toNat)) ∗ R)) ?_ ?_
   · simp only [RetMem]
     rw [bret_frame_rel hb, ← hsp]
     exact SepProp.entails_refl _
   simp only [bret_FrameS]
-  obtain ⟨hsr, hsw⟩ : StackAt 88 t.regs.rsp.toBitVec := harea.guard (by unfold cStackSlack at hlo; omega)
+  obtain ⟨hsr, hsw⟩ : StackAt 88 t.regs.rsp.toBitVec := harea.guard (by unfold cStackSlack at hlo; lia)
   rw [hb] at hsr hsw
   xrun hk
   xend
   refine ConLecheX86.F2.Prove.F7.rmC.out_ret (ConLecheX86.F2.Prove.F7.KView.withEnv W) v σ' x' φ' ?_ hdf ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept
     ⟨hmod, ⟨hax, hlive⟩, hrep, hgeo, hext, hφ, hext_pk⟩ ?_
   · show _ = t.regs.rsp.toBitVec + 8#64
-    rw [hb]; bv_omega
+    rw [hb]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · rw [hb]
     refine bret_mem (ra := ra.toBitVec) (v1 := t.regs.rbx.toBitVec) (v2 := t.regs.rbp.toBitVec)
       (v3 := t.regs.r12.toBitVec) (v4 := t.regs.r13.toBitVec)
@@ -276,13 +276,13 @@ theorem end_near {t : Handle} {n : Nat} {σ : RState} (h : n ≤ 64) : nestEndH 
   unfold nestEndH; rw [ite_eq_left h]; rfl
 
 theorem end_open {t : Handle} {n : Nat} {σ : RState} (h : 64 < n) (hl : σ.store.lbr t ≠ 0) : nestEndH pk t n σ = .ok (false, σ) := by
-  unfold nestEndH; rw [ite_eq_right (by omega)]
+  unfold nestEndH; rw [ite_eq_right (by lia)]
   show (if σ.store.lbr t ≠ 0 then (pure false : RM Bool) else (do let o ← pk t; pure o.isSome)) σ = _
   rw [ite_eq_left hl]; rfl
 
 theorem end_kept {t : Handle} {n : Nat} {σ : RState} {o : Option Handle} (h : 64 < n) (hl : σ.store.lbr t = 0) (hp : pk t σ = .ok (o, σ)) :
     nestEndH pk t n σ = .ok (o.isSome, σ) := by
-  unfold nestEndH; rw [ite_eq_right (by omega)]
+  unfold nestEndH; rw [ite_eq_right (by lia)]
   show (if σ.store.lbr t ≠ 0 then (pure false : RM Bool) else (do let o ← pk t; pure o.isSome)) σ = _
   rw [ite_eq_right (by simpa using hl), bok hp]; rfl
 

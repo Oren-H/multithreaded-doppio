@@ -42,7 +42,7 @@ theorem r_one {k : Nat} (hk : XInfixAt code k) (x : RArgs) (R : SepProp) (ra : I
   have hr1 := room_dec hst hmk hd1
   have hB : RdOK s.regs.r15.toBitVec (4 * us.length) := by rw [hr.r15, hwu]; exact hst.wrB
   try simp only [Handle] at hdi hr1
-  have hix : s.regs.rdi.toBitVec.toNat < us.length := by omega
+  have hix : s.regs.rdi.toBitVec.toNat < us.length := by lia
   show wpS _ _ _ _ (Satisfies (WMem x R ra t us W p))
   unfold WMem
   rw [← hr.r15]
@@ -54,14 +54,14 @@ theorem r_one {k : Nat} (hk : XInfixAt code k) (x : RArgs) (R : SepProp) (ra : I
     xcut (.node M us W p k1)
     · exact ⟨hr.same rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl, hst, hdi, hI, hn, .inr hroot, hmk⟩
     · unfold WMem; rw [← hr.r15]; exact hm
-    · show turns _ _ _ < turns _ _ _ + _; omega
+    · show turns _ _ _ < turns _ _ _ + _; lia
   · rename_i hz
     rw [hdi] at hz
     have hm1 := hb1.mp hz
     xcut (.pop M us W p)
     · exact ⟨hr.same rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl, hst, hI.sel (fun k hk => .inl (by rw [List.mem_singleton.mp hk]; exact hm1)) (fun k hk => by cases hk), hroot, hmk⟩
     · unfold WMem; rw [← hr.r15]; exact hm
-    · show turns _ _ _ + _ < turns _ _ _ + _; omega
+    · show turns _ _ _ + _ < turns _ _ _ + _; lia
 
 /-- **`both`**: the second child first. -/
 theorem r_both {k : Nat} (hk : XInfixAt code k) (x : RArgs) (R : SepProp) (ra : Int64) (t : MachineData) (M : HSet) (us : List (BitVec 32)) (W : List Handle) (p : BitVec 64) (k1 k2 : Handle) :
@@ -74,7 +74,7 @@ theorem r_both {k : Nat} (hk : XInfixAt code k) (x : RArgs) (R : SepProp) (ra : 
   have hr2 := room_dec hst hmk hd2
   have hB : RdOK s.regs.r15.toBitVec (4 * us.length) := by rw [hr.r15, hwu]; exact hst.wrB
   try simp only [Handle] at hcx hr2
-  have hix : s.regs.rcx.toBitVec.toNat < us.length := by omega
+  have hix : s.regs.rcx.toBitVec.toNat < us.length := by lia
   show wpS _ _ _ _ (Satisfies (WMem x R ra t us W p))
   unfold WMem
   rw [← hr.r15]
@@ -85,7 +85,7 @@ theorem r_both {k : Nat} (hk : XInfixAt code k) (x : RArgs) (R : SepProp) (ra : 
     xcut (.second M us W p k1 k2)
     · exact ⟨hr.same rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl, hst, hdi, hcx, hI, hl1, hl2, hn, hroot, hmk⟩
     · unfold WMem; rw [← hr.r15]; exact hm
-    · show turns _ _ _ + _ < turns _ _ _ + _; omega
+    · show turns _ _ _ + _ < turns _ _ _ + _; lia
   · rename_i hz
     rw [hcx] at hz
     have hm2 := hb2.mp hz
@@ -96,7 +96,7 @@ theorem r_both {k : Nat} (hk : XInfixAt code k) (x : RArgs) (R : SepProp) (ra : 
         · rw [List.mem_singleton.mp hk]; exact .inl hm2
       · rw [List.mem_singleton.mp hk]; exact List.mem_cons_self
     · unfold WMem; rw [← hr.r15]; exact hm
-    · show turns _ _ _ + _ < turns _ _ _ + _; omega
+    · show turns _ _ _ + _ < turns _ _ _ + _; lia
 
 omit [XHost] in
 /-- The stack pointer after one word more. -/
@@ -105,10 +105,10 @@ theorem RegK.push {x : RArgs} {t s s' : MachineData} {W : List Handle} {p : BitV
     (h9 : s'.regs.r15 = s.regs.r15) (h10 : s'.df = s.df) : RegK x t s' (c :: W) (p - 8#64) := by
   have e8 : (p - 8#64).toNat = p.toNat - 8 := by
     have := p.isLt
-    rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  refine ⟨h1, ?_, by omega, by rw [h2]; exact h.rdx, by rw [h3]; exact h.rsi, h4.trans h.rbx, h5.trans h.rbp, h6.trans h.r12, h7.trans h.r13, h8.trans h.r14, h9.trans h.r15, h10.trans h.df⟩
+    rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  refine ⟨h1, ?_, by lia, by rw [h2]; exact h.rdx, by rw [h3]; exact h.rsi, h4.trans h.rbx, h5.trans h.rbp, h6.trans h.r12, h7.trans h.r13, h8.trans h.r14, h9.trans h.r15, h10.trans h.df⟩
   have := h.top
-  rw [List.length_cons]; omega
+  rw [List.length_cons]; lia
 
 omit [XHost] in
 /-- The word that was put on the stack is the node that waits. -/
@@ -128,7 +128,7 @@ theorem r_second {k : Nat} (hk : XInfixAt code k) (x : RArgs) (R : SepProp) (ra 
   have hB : RdOK s.regs.r15.toBitVec (4 * us.length) := by rw [hr.r15, hwu]; exact hst.wrB
   have hS : RdOK s.regs.r14.toBitVec 4096 := by rw [hr.r14]; exact hst.rdS
   try simp only [Handle] at hdi hr1
-  have hix : s.regs.rdi.toBitVec.toNat < us.length := by omega
+  have hix : s.regs.rdi.toBitVec.toNat < us.length := by lia
   show wpS _ _ _ _ (Satisfies (WMem x R ra t us W p))
   unfold WMem
   rw [← hr.r15, ← hr.r14]
@@ -140,7 +140,7 @@ theorem r_second {k : Nat} (hk : XInfixAt code k) (x : RArgs) (R : SepProp) (ra 
     have hcx' : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rcx.toBitVec)).toNat = k2 := by
       have hr2 := room_dec hst hmk (hI.dec (k := k2) (.inr (List.mem_cons_of_mem _ List.mem_cons_self)))
       try simp only [Handle] at hr2 hcx
-      rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth]; omega
+      rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth]; lia
     xrun hk
     xcut (.node M us W p k2)
     · refine ⟨hr.same rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl, hst, hcx', hI.sel (fun k hk => ?_) (fun k hk => ?_), hn2, .inr hroot, hmk⟩
@@ -149,7 +149,7 @@ theorem r_second {k : Nat} (hk : XInfixAt code k) (x : RArgs) (R : SepProp) (ra 
         · exact .inr hk
       · exact List.mem_cons_of_mem _ hk
     · unfold WMem; rw [← hr.r15, ← hr.r14]; exact hm
-    · show turns _ _ _ < turns _ _ _ + _; omega
+    · show turns _ _ _ < turns _ _ _ + _; lia
   ·
     xend
     exact m_end hr.r14 hr.r15 hr.df ⟨rfl, rfl, rfl, rfl⟩ (by simp only [← sepConj_assoc] at hm; exact Satisfies.mono (sepConj_mono_left (entails_anyHeap _)) hm)
@@ -160,12 +160,12 @@ theorem r_second {k : Nat} (hk : XInfixAt code k) (x : RArgs) (R : SepProp) (ra 
     have hge : x.lim.toNat ≤ p.toNat := by
       rw [hr.rsp] at hlim
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hlim; exact hlim
-    have hlo : x.lo.toNat + 8 ≤ p.toNat := by have := hst.lim; omega
+    have hlo : x.lo.toNat + 8 ≤ p.toNat := by have := hst.lim; lia
     have e8 : (p - 8#64).toNat = p.toNat - 8 := by
       have := p.isLt
-      rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
     have htop := hr.top
-    have hW8 : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := by rw [hr.rsp]; exact hst.wr (by omega) (by omega)
+    have hW8 : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := by rw [hr.rsp]; exact hst.wr (by lia) (by lia)
     rw [free_split hlo, ← hr.rsp]
     xrun hk
     xcut (.node M us (k2 :: W) (p - 8#64) k1)
@@ -180,25 +180,25 @@ theorem r_second {k : Nat} (hk : XInfixAt code k) (x : RArgs) (R : SepProp) (ra 
       rw [List.map_cons, pointsToWords64_cons, ← word_of hcx, BitVec.sub_add_cancel, ← hr.r15, ← hr.r14, ← hr.rsp]
       xsep hm
     · show turns _ _ _ < turns _ _ _ + _
-      unfold turns; rw [List.length_cons]; omega
+      unfold turns; rw [List.length_cons]; lia
 
 omit [XHost] in
 /-- The stack pointer after a word is taken. -/
 theorem RegK.pop {x : RArgs} {t s s' : MachineData} {W : List Handle} {w : Handle} {p : BitVec 64} (h : RegK x t s (w :: W) p) (hp : p.toNat + 8 < 2 ^ 64) (h1 : s'.regs.rsp.toBitVec = p + 8#64)
     (h2 : s'.regs.rdx = s.regs.rdx) (h3 : s'.regs.rsi = s.regs.rsi) (h4 : s'.regs.rbx = s.regs.rbx) (h5 : s'.regs.rbp = s.regs.rbp) (h6 : s'.regs.r12 = s.regs.r12) (h7 : s'.regs.r13 = s.regs.r13)
     (h8 : s'.regs.r14 = s.regs.r14) (h9 : s'.regs.r15 = s.regs.r15) (h10 : s'.df = s.df) : RegK x t s' W (p + 8#64) := by
-  have e8 : (p + 8#64).toNat = p.toNat + 8 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  have e8 : (p + 8#64).toNat = p.toNat + 8 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have h0 := h.low
-  refine ⟨h1, ?_, by omega, by rw [h2]; exact h.rdx, by rw [h3]; exact h.rsi, h4.trans h.rbx, h5.trans h.rbp, h6.trans h.r12, h7.trans h.r13, h8.trans h.r14, h9.trans h.r15, h10.trans h.df⟩
+  refine ⟨h1, ?_, by lia, by rw [h2]; exact h.rdx, by rw [h3]; exact h.rsi, h4.trans h.rbx, h5.trans h.rbp, h6.trans h.r12, h7.trans h.r13, h8.trans h.r14, h9.trans h.r15, h10.trans h.df⟩
   have := h.top
-  rw [List.length_cons] at this; omega
+  rw [List.length_cons] at this; lia
 
 omit [XHost] in
 /-- The room with a word given back. -/
 theorem free_join {lo p : BitVec 64} (h : lo.toNat ≤ p.toNat) (hp : p.toNat + 8 < 2 ^ 64) :
     memRegion lo ((p + 8#64).toNat - lo.toNat) = memRegion p 8 ∗ memRegion lo (p.toNat - lo.toNat) := by
-  have e8 : (p + 8#64).toNat = p.toNat + 8 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  rw [free_split (p := p + 8#64) (by omega), BitVec.add_sub_cancel]
+  have e8 : (p + 8#64).toNat = p.toNat + 8 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  rw [free_split (p := p + 8#64) (by lia), BitVec.add_sub_cancel]
 
 omit [XHost] in
 /-- The arena's view reads the marks one by one. -/
@@ -218,7 +218,7 @@ theorem r_pop {k : Nat} (hk : XInfixAt code k) (x : RArgs) (R : SepProp) (ra : I
   have hpt := p.isLt
   have htop := hr.top
   have htl := t.regs.rsp.toBitVec.isLt
-  have hP : RdOK s.regs.rsp.toBitVec 8 := by rw [hr.rsp]; exact RdOK.of_wr (hst.wr hr.low (by omega))
+  have hP : RdOK s.regs.rsp.toBitVec 8 := by rw [hr.rsp]; exact RdOK.of_wr (hst.wr hr.low (by lia))
   have hsp := hr.rsp
   show wpS _ _ _ _ (Satisfies (WMem x R ra t us W p))
   cases W with
@@ -226,12 +226,12 @@ theorem r_pop {k : Nat} (hk : XInfixAt code k) (x : RArgs) (R : SepProp) (ra : I
     have e : t.regs.rsp.toBitVec - 8#64 = p := by
       apply BitVec.eq_of_toNat_eq
       rw [List.length_nil] at htop
-      rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
     have hb := bit_of hmk hst.dec
     have hrh := room_dec hst hmk hst.dec
     have hrdi := hst.rdi
     try simp only [Handle] at hrh hrdi
-    have hix : t.regs.rdi.toBitVec.toNat < us.length := by omega
+    have hix : t.regs.rdi.toBitVec.toNat < us.length := by lia
     have hz : us.getD t.regs.rdi.toBitVec.toNat 0#32 &&& 1024#32 = 0#32 := by rw [hrdi]; exact hb.mpr hroot
     unfold WMem
     rw [e, ← hr.r15, ← hsp]
@@ -259,14 +259,14 @@ theorem r_pop {k : Nat} (hk : XInfixAt code k) (x : RArgs) (R : SepProp) (ra : I
     have hrdi := hst.rdi
     have hrh := t.regs.rdi.toBitVec.isLt
     try simp only [Handle] at hrw hlt hrdi
-    have hwn : (BitVec.ofNat 64 w).toNat = w := by rw [BitVec.toNat_ofNat]; omega
-    have hix : (BitVec.ofNat 64 w).toNat < us.length := by omega
+    have hwn : (BitVec.ofNat 64 w).toNat = w := by rw [BitVec.toNat_ofNat]; lia
+    have hix : (BitVec.ofNat 64 w).toNat < us.length := by lia
     have hne : ¬ BitVec.ofNat 64 w = s.regs.rsi.toBitVec := fun h => by
       have := congrArg BitVec.toNat h
-      rw [hwn, hr.rsi, hrdi] at this; omega
+      rw [hwn, hr.rsi, hrdi] at this; lia
     unfold WMem
     rw [List.map_cons, pointsToWords64_cons, ← hr.r15, ← hsp]
-    have hp8 : p.toNat + 8 < 2 ^ 64 := by omega
+    have hp8 : p.toNat + 8 < 2 ^ 64 := by lia
     have hmem' : ∀ mm : Mem 64, mm ⊨ ((t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec us) ∗ ((t.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim) ∗ ((t.regs.r14.toBitVec + 704#64) ↦₆₄ x.lit) ∗
         memRegion x.lo (s.regs.rsp.toBitVec.toNat - x.lo.toNat) ∗ ((s.regs.rsp.toBitVec ↦₆₄ BitVec.ofNat 64 w) ∗ ((s.regs.rsp.toBitVec + 8#64) ↦₆₄* List.map (BitVec.ofNat 64) W)) ∗
           ((t.regs.rsp.toBitVec - 8#64) ↦₆₄ t.regs.rdi.toBitVec) ∗ R) → mm ⊨ WMem x R ra t us W (p + 8#64) := by
@@ -284,7 +284,7 @@ theorem r_pop {k : Nat} (hk : XInfixAt code k) (x : RArgs) (R : SepProp) (ra : I
       · exact ⟨hr.pop hp8 (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) rfl rfl rfl rfl rfl rfl rfl rfl rfl, hst, hwn, hIp, hn, .inr hroot, hmk⟩
       · exact hmem' _ hm
       · show turns _ _ _ < turns _ _ _ + _
-        unfold turns; rw [List.length_cons]; omega
+        unfold turns; rw [List.length_cons]; lia
     · rename_i hz _
       rw [hwn] at hz
       have hmw := hb.mp hz
@@ -293,7 +293,7 @@ theorem r_pop {k : Nat} (hk : XInfixAt code k) (x : RArgs) (R : SepProp) (ra : I
           hIp.sel (fun k hk => .inl (by rw [List.mem_singleton.mp hk]; exact hmw)) (fun k hk => by cases hk), hroot, hmk⟩
       · exact hmem' _ hm
       · show turns _ _ _ + _ < turns _ _ _ + _
-        unfold turns; rw [List.length_cons]; omega
+        unfold turns; rw [List.length_cons]; lia
 
 /-- **`no`**: the stack pointer of the entry is taken back. -/
 theorem r_no {k : Nat} (hk : XInfixAt code k) (x : RArgs) (R : SepProp) (ra : Int64) (t : MachineData) (M : HSet) (us : List (BitVec 32)) (W : List Handle) (p : BitVec 64) :

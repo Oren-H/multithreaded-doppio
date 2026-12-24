@@ -28,7 +28,7 @@ def pairs : List (BitVec 32) → List (BitVec 64)
 
 theorem halves_length : ∀ ws : List (BitVec 64), (halves ws).length = 2 * ws.length
   | [] => rfl
-  | _ :: vs => by simp only [halves, List.length_cons, halves_length vs]; omega
+  | _ :: vs => by simp only [halves, List.length_cons, halves_length vs]; lia
 
 theorem lo_append (a b : BitVec 32) : (b ++ a).extractLsb' 0 32 = a := by
   apply BitVec.eq_of_getLsbD_eq; intro i hi
@@ -45,7 +45,7 @@ theorem halves_pairs : ∀ us : List (BitVec 32), us.length % 2 = 0 → halves (
   | [_], h => absurd h (by simp)
   | a :: b :: r, h => by
     simp only [pairs, halves, lo_append, hi_append]
-    rw [halves_pairs r (by simp only [List.length_cons] at h; omega)]
+    rw [halves_pairs r (by simp only [List.length_cons] at h; lia)]
 
 theorem pairs_length {us : List (BitVec 32)} (h : us.length % 2 = 0) : 2 * (pairs us).length = us.length := by
   rw [← halves_length, halves_pairs us h]
@@ -53,7 +53,7 @@ theorem pairs_length {us : List (BitVec 32)} (h : us.length % 2 = 0) : 2 * (pair
 theorem halves_zero : ∀ n : Nat, halves (List.replicate n 0#64) = List.replicate (2 * n) 0#32
   | 0 => rfl
   | n + 1 => by
-    rw [List.replicate_succ, halves, halves_zero n, show 2 * (n + 1) = 2 * n + 1 + 1 by omega, List.replicate_succ, List.replicate_succ]
+    rw [List.replicate_succ, halves, halves_zero n, show 2 * (n + 1) = 2 * n + 1 + 1 by lia, List.replicate_succ, List.replicate_succ]
     rfl
 
 /-- **The cells by eight bytes are the cells by four.** -/
@@ -118,7 +118,7 @@ theorem SlotAt.same_iff {us : List (BitVec 32)} {p : Nat} {o : Option AskSlot} (
 /-- A place is what its sixteen words are. -/
 theorem SlotAt.congr {us us' : List (BitVec 32)} {p : Nat} {o : Option AskSlot} (h : SlotAt us p o)
     (hw : ∀ j, j / 16 = p → us'.getD j 0#32 = us.getD j 0#32) : SlotAt us' p o := by
-  have e : ∀ i, i < 16 → us'.getD (16 * p + i) 0#32 = us.getD (16 * p + i) 0#32 := fun i hi => hw _ (by omega)
+  have e : ∀ i, i < 16 → us'.getD (16 * p + i) 0#32 = us.getD (16 * p + i) 0#32 := fun i hi => hw _ (by lia)
   cases o with
   | none => exact (congrArg BitVec.toNat (e 0 (by decide))).trans h
   | some s =>
@@ -126,8 +126,8 @@ theorem SlotAt.congr {us us' : List (BitVec 32)} {p : Nat} {o : Option AskSlot} 
     refine ⟨g, (congrArg BitVec.toNat (e 0 (by decide))).trans g0, (congrArg BitVec.toNat (e 1 (by decide))).trans ge, gl, fun i a hi => ?_, fun hlt => ?_⟩
     · have hil : i < s.args.length := (List.getElem?_eq_some_iff.mp hi).1
       refine ⟨(g1 i a hi).1, ?_⟩
-      rw [Nat.add_assoc, e (2 + i) (by omega), ← Nat.add_assoc]; exact (g1 i a hi).2
-    · rw [Nat.add_assoc, e (2 + s.args.length) (by omega), ← Nat.add_assoc]; exact g2 hlt
+      rw [Nat.add_assoc, e (2 + i) (by lia), ← Nat.add_assoc]; exact (g1 i a hi).2
+    · rw [Nat.add_assoc, e (2 + s.args.length) (by lia), ← Nat.add_assoc]; exact g2 hlt
 
 /-- **One place written**: its words say `s`, every other place's words are as before. -/
 theorem AskTab.put {g : Nat → Option AskSlot} {us us' : List (BitVec 32)} (h : AskTab g us) {p : Nat} {s : AskSlot} (hl : us'.length = us.length)
@@ -146,16 +146,16 @@ theorem AskTab.putE {g : Nat → Option AskSlot} {us : List (BitVec 32)} (h : As
   have h0 := h.slot p hp
   rw [hs] at h0
   rw [PLACES_eq] at hp
-  have hlt : 16 * p + 1 < us.length := by rw [h.len]; omega
+  have hlt : 16 * p + 1 < us.length := by rw [h.len]; lia
   have hne : ∀ j, 16 * p + 1 ≠ j → (us.set (16 * p + 1) e).getD j 0#32 = us.getD j 0#32 := fun j hj => by
     simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne hj]
   have heq : (us.set (16 * p + 1) e).getD (16 * p + 1) 0#32 = e := by
     simp only [List.getD_eq_getElem?_getD, List.getElem?_set_self hlt, Option.getD_some]
   obtain ⟨g1, g2, -, g4, g5, g6⟩ := h0
-  refine h.put (List.length_set ..) ⟨g1, by rw [hne _ (by omega)]; exact g2, by rw [heq], g4, fun i a hi => ?_, fun hl => ?_⟩
-    fun j hj => hne j fun hc => hj (by omega)
-  · rw [hne _ (by omega)]; exact g5 i a hi
-  · rw [hne _ (by omega)]; exact g6 hl
+  refine h.put (List.length_set ..) ⟨g1, by rw [hne _ (by lia)]; exact g2, by rw [heq], g4, fun i a hi => ?_, fun hl => ?_⟩
+    fun j hj => hne j fun hc => hj (by lia)
+  · rw [hne _ (by lia)]; exact g5 i a hi
+  · rw [hne _ (by lia)]; exact g6 hl
 
 /-- The map at the same places. -/
 theorem AskTab.congr {g g' : Nat → Option AskSlot} {us : List (BitVec 32)} (h : AskTab g us) (hg : ∀ p, p < PLACES → g' p = g p) : AskTab g' us :=
@@ -186,13 +186,13 @@ def Img.us (f : Img) : List (BitVec 32) := halves f.ws
 def Img.setUs (f : Img) (us : List (BitVec 32)) : Img := { f with ws := pairs us }
 
 theorem Img.setUs_us (f : Img) {us : List (BitVec 32)} (h : us.length = f.us.length) : (f.setUs us).us = us :=
-  halves_pairs us (by rw [h, Img.us, halves_length]; omega)
+  halves_pairs us (by rw [h, Img.us, halves_length]; lia)
 
 theorem Img.setUs_length (f : Img) {us : List (BitVec 32)} (h : us.length = f.us.length) : (f.setUs us).ws.length = f.ws.length := by
   have h1 : us.length = 2 * f.ws.length := by rw [h, Img.us, halves_length]
-  have h2 : 2 * (pairs us).length = us.length := pairs_length (by omega)
+  have h2 : 2 * (pairs us).length = us.length := pairs_length (by lia)
   show (pairs us).length = f.ws.length
-  omega
+  lia
 
 /-- The place of the kept answers about recursors. -/
 def rkBase (S : BitVec 64) : BitVec 64 := at' S FrRk.W_RK
@@ -252,7 +252,7 @@ theorem TabOK.zero {g : Nat → Option AskSlot} {f : Img} (h : TabOK g f) : TabO
 theorem TabOK.entry {b : BitVec 64} (hb : b.toNat + 33554432 < 2 ^ 64) : TabOK (fun _ => none) (FrAsk.entry b) := by
   refine ⟨AskTab.empty, List.length_replicate .., ?_⟩
   show b.toNat + 8 * (List.replicate ASK_WORDS 0#64).length < 2 ^ 64
-  rw [List.length_replicate, ASK_WORDS_eq]; omega
+  rw [List.length_replicate, ASK_WORDS_eq]; lia
 
 /-- The leaf's writes. -/
 theorem TabOK.setUs {g g' : Nat → Option AskSlot} {f : Img} (h : TabOK g f) {us : List (BitVec 32)} (hl : us.length = f.us.length) (ht : AskTab g' us) :

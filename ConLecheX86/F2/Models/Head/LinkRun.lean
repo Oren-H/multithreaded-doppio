@@ -40,7 +40,7 @@ theorem start_lk {w : WmP} {q : LkP} {σ : RState} {A : Area} {t : Handle} (hk :
     (hws : q.X0.WScoped w.d) (h0 : σ.store.lbr t = 0) (hx : q.S0.Ext σ.store) (hsn : w.want = true → σ.store.decodeN w.sn = some q.SN) :
     Lk w q .round (wmStart A t) σ :=
   ⟨hk, hw, Nat.zero_le _, Nat.le_refl _, by show Area.off 0 < _; decide, (fun h => nomatch h), fun h => absurd (hcc.symm.trans h) (by decide), hx, hsn, fun _ => hws,
-    fun _ _ => ⟨hd, Nat.le_add_right _ _⟩, fun _ => rfl, rfl, _, hd, gd0_of_lbr hk.wf hd hws h0, .whnf hcc (LUp.refl _) (Nat.le_of_eq (by show 0 + ownRounds + 0 = _; omega)) (Nat.zero_le _)⟩
+    fun _ _ => ⟨hd, Nat.le_add_right _ _⟩, fun _ => rfl, rfl, _, hd, gd0_of_lbr hk.wf hd hws h0, .whnf hcc (LUp.refl _) (Nat.le_of_eq (by show 0 + ownRounds + 0 = _; lia)) (Nat.zero_le _)⟩
 
 theorem area_zero_wf : Area.zero.Wf :=
   ⟨List.length_replicate, List.length_replicate, Nat.le_refl _, by show Area.recLo ≤ _; decide, by show Area.recLo % 16 = 0; decide⟩

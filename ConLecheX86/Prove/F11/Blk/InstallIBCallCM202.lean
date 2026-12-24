@@ -55,7 +55,7 @@ theorem capsW0_toNat (v : IndCapsH) (hf : v.flags = none) :
 theorem capsW3_toNat (v : IndCapsH) (hp : v.nparams < 2 ^ 32) (hi : v.nIdx < 2 ^ 32) :
     (G2.capsW3 v).toNat = v.nparams + 2 ^ 32 * v.nIdx := by
   show (BitVec.ofNat 64 (v.nparams + 2 ^ 32 * v.nIdx)).toNat = _
-  rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+  rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
 
 /-! ## The ten conjuncts of `DescAtG`'s IND arm -/
 
@@ -115,12 +115,12 @@ theorem desc8_cells (a w0 w1 w2 w3 w4 w5 w6 w7 : BitVec 64) :
         ((a + 32#64) ↦₆₄ w4) ∗ ((a + 40#64) ↦₆₄ w5) ∗ ((a + 48#64) ↦₆₄ w6) ∗
         ((a + 56#64) ↦₆₄ w7)) := by
   simp only [X86WP.Heap.pointsToWords64_cons, X86WP.Heap.pointsToWords64_nil, SepProp.sepConj_emp]
-  rw [show a + 8#64 + 8#64 = a + 16#64 from by bv_omega,
-    show a + 16#64 + 8#64 = a + 24#64 from by bv_omega,
-    show a + 24#64 + 8#64 = a + 32#64 from by bv_omega,
-    show a + 32#64 + 8#64 = a + 40#64 from by bv_omega,
-    show a + 40#64 + 8#64 = a + 48#64 from by bv_omega,
-    show a + 48#64 + 8#64 = a + 56#64 from by bv_omega]
+  rw [show a + 8#64 + 8#64 = a + 16#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show a + 16#64 + 8#64 = a + 24#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show a + 24#64 + 8#64 = a + 32#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show a + 32#64 + 8#64 = a + 40#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show a + 40#64 + 8#64 = a + 48#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show a + 48#64 + 8#64 = a + 56#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
 
 /-! ## The call itself -/
 
@@ -142,7 +142,7 @@ theorem ofs_add_part202 (o : BitVec 64) (c d : Nat) :
   congr 1
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem wrLay_acc_part202 [XHost] : ∀ (W : WR) (base : BitVec 64) (ws : List (BitVec 64)),
     WRLay base W ws → RdOK base (8 * ws.length) → WRAcc W
@@ -152,8 +152,8 @@ theorem wrLay_acc_part202 [XHost] : ∀ (W : WR) (base : BitVec 64) (ws : List (
     simp only [List.length_append] at hr
     simp only [WRAcc]
     refine ⟨?_, wrLay_acc_part202 rest _ tl hrest ?_⟩
-    · exact hr.within (by rw [BitVec.sub_self, BitVec.toNat_zero]; omega)
-    · exact hr.sub (8 * es.length) (8 * tl.length) (by omega)
+    · exact hr.within (by rw [BitVec.sub_self, BitVec.toNat_zero]; lia)
+    · exact hr.sub (8 * es.length) (8 * tl.length) (by lia)
 
 end XAcc
 

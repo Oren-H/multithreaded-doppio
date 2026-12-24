@@ -69,7 +69,7 @@ theorem tpd_meets_codeE {k : Nat} (hk : XInfixAt code k) (nd nh nr nc : Nat) (hn
     (hbv : ConLecheX86.F2.Prove.F11.Tpd3.BvarBound65536 T.V) (hbw : ConLecheX86.F2.Prove.F11.Tpd3.SatWalkOK T) :
     (tpdEC T nd).Meets 0 (Kraken.Labels.label! "ib_target_params_defeq") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   refine (cutsE T nd x R ra t).runs_label ?_ .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs.1, hacc⟩ hmem
@@ -106,7 +106,7 @@ theorem ib_target_params_defeq_meets_env
     (hdq : (defeqC T.V T.K fuelTop).Meets 0 (Kraken.Labels.label! "defeq"))
     (hbv : ConLecheX86.F2.Prove.F11.Tpd3.BvarBound65536 T.V) (hbw : ConLecheX86.F2.Prove.F11.Tpd3.SatWalkOK T) :
     (tpdEC T nd).Meets 0 (Kraken.Labels.label! "ib_target_params_defeq") :=
-  tpd_meets_codeE T (code_f2 ▸ hk) nd nh nr nc (by omega) hnh hnr hnc hna hhlb hfr hrc habs hinf hdq hbv hbw
+  tpd_meets_codeE T (code_f2 ▸ hk) nd nh nr nc (by lia) hnh hnr hnc hna hhlb hfr hrc habs hinf hdq hbv hbw
 
 end
 end ConLecheX86.F2.Prove.F11.PartTpd

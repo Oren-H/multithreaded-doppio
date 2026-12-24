@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.F7.Lazy
 import ConLecheX86.Hand.Prove.F7.LazyInCode
 import ConLecheX86.Hand.Prove.F7.LazyInHead
@@ -43,7 +43,7 @@ theorem lazy_delta_meets_code (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n
     (hRn : ConLecheX86.F2.Prove.F7.ReduceNat.RnView (ConLecheX86.F2.Prove.F7.KView.withEnv W)) :
     (lazyLC (ConLecheX86.F2.Prove.F7.KView.withEnv W) K UW n).Meets 0 (Kraken.Labels.label! "lazy_delta") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   have h0 : t.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗
       ((KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.S x.B x.x ∗ KnotWords x.S x.lim x.φ x.e ∗ emp ∗
@@ -86,7 +86,7 @@ theorem lazy_delta_meets_code (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n
 unfolding `UW`, in the knot form at rank `n`, relative to `defeq`, `defeq_offset` and `reduce_nat` at rank `n` and the step's callees (`whnf_core`,
 `defeq_spine`, `quick_defeq` and `proj_field` at rank `n`, `env_find`, `str_of_list_expand`, `unfold_whnf_c` with a limit and `nu` bytes of stack), the view's
 handle slots (`HSlots`) and its name slots and flag bytes (`RnView`). -/
-theorem lazy_delta_meets (W : KView) {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.lazy_delta k) {nu n : Nat}
+theorem lazy_delta_meets (W : KView) {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.lazy_delta k) {nu n : Nat}
     (hnu : nu + 112 ≤ cStackSlack) (hc : Callees (ConLecheX86.F2.Prove.F7.KView.withEnv W) K UW nu n)
     (hS : ConLecheX86.F2.Prove.F7.Arm.HSlots (ConLecheX86.F2.Prove.F7.KView.withEnv W))
     (hRn : ConLecheX86.F2.Prove.F7.ReduceNat.RnView (ConLecheX86.F2.Prove.F7.KView.withEnv W)) :

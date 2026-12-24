@@ -29,15 +29,15 @@ theorem ira_ret_blk {Q : MachineData → Prop} {E : Int64 → MachineData → Pr
       st.df = false → Kraken.X64.SysV.SavedRegs t st → Kept t st → (st.dmem ⊨ A) → E ra st) :
     wpS b3 Q E s (SepProp.Satisfies A) := by
   have k13 : RdOK (s.regs.rbp.toBitVec + 24#64) 8 := by
-    rw [hbp]; exact hrd.within (by rw [bv_add_sub_cancel_left]; simp only [BitVec.toNat_ofNat]; omega)
+    rw [hbp]; exact hrd.within (by rw [bv_add_sub_cancel_left]; simp only [BitVec.toNat_ofNat]; lia)
   have k12 : RdOK (s.regs.rbp.toBitVec + 32#64) 8 := by
-    rw [hbp]; exact hrd.within (by rw [bv_add_sub_cancel_left]; simp only [BitVec.toNat_ofNat]; omega)
+    rw [hbp]; exact hrd.within (by rw [bv_add_sub_cancel_left]; simp only [BitVec.toNat_ofNat]; lia)
   have kbp : RdOK (s.regs.rbp.toBitVec + 40#64) 8 := by
-    rw [hbp]; exact hrd.within (by rw [bv_add_sub_cancel_left]; simp only [BitVec.toNat_ofNat]; omega)
+    rw [hbp]; exact hrd.within (by rw [bv_add_sub_cancel_left]; simp only [BitVec.toNat_ofNat]; lia)
   have kbx : RdOK (s.regs.rbp.toBitVec + 48#64) 8 := by
-    rw [hbp]; exact hrd.within (by rw [bv_add_sub_cancel_left]; simp only [BitVec.toNat_ofNat]; omega)
+    rw [hbp]; exact hrd.within (by rw [bv_add_sub_cancel_left]; simp only [BitVec.toNat_ofNat]; lia)
   have kra : RdOK (s.regs.rbp.toBitVec + 56#64) 8 := by
-    rw [hbp]; exact hrd.within (by rw [bv_add_sub_cancel_left]; simp only [BitVec.toNat_ofNat]; omega)
+    rw [hbp]; exact hrd.within (by rw [bv_add_sub_cancel_left]; simp only [BitVec.toNat_ofNat]; lia)
   have m13 : MemRd (SepProp.Satisfies A) (s.regs.rbp.toBitVec + 24#64) .W64 u.regs.r13.toBitVec := by
     rw [hbp]; exact MemRd.of_pts64 (SepProp.entails_trans hent (by xent))
   have m12 : MemRd (SepProp.Satisfies A) (s.regs.rbp.toBitVec + 32#64) .W64 u.regs.r12.toBitVec := by
@@ -63,6 +63,6 @@ theorem ira_ret_blk {Q : MachineData → Prop} {E : Int64 → MachineData → Pr
   refine hout _ ?_ rfl hdf ⟨hsaved.1, hsaved.2.1, hsaved.2.2.1, hsaved.2.2.2.1, h14, h15⟩ hkept hm
   show s.regs.rbp.toBitVec + 64#64 = r + 8#64
   rw [hbp, hframe]
-  bv_omega
+  ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 end ConLecheX86.F2.Prove.F7.Ira.Ret

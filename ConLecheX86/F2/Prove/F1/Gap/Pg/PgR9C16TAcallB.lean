@@ -78,6 +78,6 @@ theorem r_acall' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
   | n + 16 =>
     xenter hk
     obtain ⟨-, -, -, hlt, -⟩ := hpre
-    exact absurd hlt (by omega)
+    exact absurd hlt (by lia)
 
 end ConLecheX86.F2.Prove.F1.Gap.PgL

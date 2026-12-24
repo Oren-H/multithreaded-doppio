@@ -68,9 +68,9 @@ theorem Facts.goes (hkp : StepKeeps L (runP K C n y)) (hf : StepFalls L (runP K 
   have h7 := units_stepF2 L h1
   have h8 := h.units
   refine ⟨h.eq.step hkp h.safe h.rep.1.wf (tabOK_of_rep h.rep) h1 h2 h3 h4,
-    hkp.safe h.safe h.rep.1.wf (tabOK_of_rep h.rep) h1 h2 h3 h4, ?_, h.le_m hl.1, by omega⟩
+    hkp.safe h.safe h.rep.1.wf (tabOK_of_rep h.rep) h1 h2 h3 h4, ?_, h.le_m hl.1, by lia⟩
   have : l.cost = 0 := by cases l <;> first | rfl | exact absurd rfl hl.1 | exact absurd rfl hl.2
-  omega
+  lia
 
 theorem FWay.g {l : Lab} {g g' : G W} {run : RM Next} {q : MachineData} (h : FWay L K C n y t b l g run g' q) :
     WayG y t b (wmStepF2 L (runP K C n y) l g.s g.σ) g run g' q := ⟨h.step, h.rbp, h.rsp, h.df, h.r14, h.r15, h.rep, h.geom, h.ext, h.fuel, h.pads⟩
@@ -123,7 +123,7 @@ theorem exit_go {post : MachineState → Prop} {n₀ : Nat} {l : Lab} {g : G W} 
   have hF : Facts L hs K C wm n y t b M l' g' { q with dmem := m } :=
     { run := h.run, rbp := h1.rbp, rsp := h1.rsp, df := h1.df, kept := Kept.intro, r14 := h1.r14, r15 := h1.r15, head := h1.head, hw := h1.hw, rep := h1.rep
       geom := KGeom.trans h.geom h1.geom, ext := h.ext.trans h1.ext, fuel := Nat.le_trans h1.fuel h.fuel
-      rank := by have := Nat.le_trans h1.fuel e4; split <;> omega
+      rank := by have := Nat.le_trans h1.fuel e4; split <;> lia
       mn := h.mn, units := e3, pads := KPadsKept.trans h.ext h1.ext h.pads h1.pads, acc := KAcc.of_geom h.acc h1.geom, safe := e2, note := h1.note, eq := e1 }
   exact Runs.done (Or.inr ⟨.lab l' g', by simp only [Cuts.addr, cuts_lab, hl], ⟨hF, mem_lab L hs K C wm l' e2.wf.hp e2.wf.rc h2⟩, e5⟩)
 
@@ -140,7 +140,7 @@ theorem enter_go {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Machin
   obtain ⟨hbx, h13, h12⟩ := hhd
   obtain ⟨-, h3, -, -, h32⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.App.live_facts hw.rep.1 hv
   obtain ⟨vv, hvv⟩ := Option.isSome_iff_exists.mp hv
-  have hbn : q.regs.rbx.toBitVec.toNat = g'.s.t := by rw [hbx, BitVec.toNat_ofNat]; omega
+  have hbn : q.regs.rbx.toBitVec.toNat = g'.s.t := by rw [hbx, BitVec.toNat_ofNat]; lia
   obtain rfl := hw.rbp
   simp only [Mem, ConLecheX86.F2.Prove.F7.Infer.Body.App.KCells_eq, HwC] at hm0
   rw [← h15] at hm0

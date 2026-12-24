@@ -17,7 +17,7 @@ variable [XHost]
 /-- **`lp_mark` meets its contract**, from its own code. -/
 theorem lp_mark_meets_code {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) : (lpMarkC ans).Meets 0 (Kraken.Labels.label! "lp_mark") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   rw [memRegion_zero, emp_sepConj] at hmem
   exact (cuts ans x R ra t).runs_label (fun i => match i with

@@ -70,27 +70,27 @@ theorem r_flag' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {HK : H
   conv => enter [1]; unfold b1f
   apply wpS_label
   xstep 1
-  have hc6 : s.regs.rcx.toBitVec.toNat < g.p1.decls.size := by omega
+  have hc6 : s.regs.rcx.toBitVec.toNat < g.p1.decls.size := by lia
   have i1 : (b + BitVec.ofNat 64 (32 * s.regs.rcx.toBitVec.toNat) + 8#64 - b).toNat / 8 =
       4 * s.regs.rcx.toBitVec.toNat + 1 := by
     have e : b + BitVec.ofNat 64 (32 * s.regs.rcx.toBitVec.toNat) + 8#64 - b =
         BitVec.ofNat 64 (32 * s.regs.rcx.toBitVec.toNat + 8) := by
-      rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 (32 * s.regs.rcx.toBitVec.toNat) = X; bv_omega
-    rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; omega
+      rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 (32 * s.regs.rcx.toBitVec.toNat) = X; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]; lia
   have i1' : (BitVec.ofNat 64 (32 * s.regs.rcx.toBitVec.toNat) + 8#64).toNat / 8 =
       4 * s.regs.rcx.toBitVec.toNat + 1 := by
-    rw [← BitVec.ofNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; omega
+    rw [← BitVec.ofNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]; lia
   have i1'' : ((BitVec.ofNat 64 (32 * s.regs.rcx.toBitVec.toNat)).toNat + 8) / 8 =
       4 * s.regs.rcx.toBitVec.toNat + 1 := by
-    rw [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_ofNat]; lia
   have i1m : ((BitVec.ofNat 64 (32 * s.regs.rcx.toBitVec.toNat)).toNat + 8) % 8 = 0 := by
-    rw [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_ofNat]; lia
   simp only [i1, i1', i1'', i1m, Nat.mul_zero, BitVec.ushiftRight_zero]
   have hrdx : BitVec.setWidth 64 (BitVec.setWidth 32 ((F.d g.wi).dw.getD (4 * s.regs.rcx.toBitVec.toNat + 1) 0#64)) =
       BitVec.ofNat 64 (ConLecheX86.Prove.F10.FrMainC16.w1name (F.d g.wi) s.regs.rcx.toBitVec.toNat) := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat, ConLecheX86.Prove.F10.FrMainC16.w1name]
-    try omega
+    try lia
   rw [hrdx]
   have hlive0 : ConLecheX86.Prove.F10.FrMainC16.w1name (F.d g.wi) s.regs.rcx.toBitVec.toNat + ConLecheX86.F2.Model.Layout.NW_NAME ≤ g.img.us.length :=
     w1name_live hdo hio.st hc6 (hks _ hc6 (Nat.le_refl _))
@@ -102,25 +102,25 @@ theorem r_flag' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {HK : H
     (ConLecheX86.Prove.F10.FrMainC16.w1name (F.d g.wi) s.regs.rcx.toBitVec.toNat) 20 hnm32 (by decide)
   have i2' : (BitVec.ofNat 64 (ConLecheX86.Prove.F10.FrMainC16.w1name (F.d g.wi) s.regs.rcx.toBitVec.toNat) * 4#64 + 20#64).toNat =
       4 * ConLecheX86.Prove.F10.FrMainC16.w1name (F.d g.wi) s.regs.rcx.toBitVec.toNat + 20 := by
-    simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
   generalize hnmq : ConLecheX86.Prove.F10.FrMainC16.w1name (F.d g.wi) s.regs.rcx.toBitVec.toNat = nm at hlive hnm32 i2 i2' ⊢
-  have hnmT : (BitVec.ofNat 64 nm).toNat = nm := by rw [BitVec.toNat_ofNat]; omega
-  have j1 : (4 * nm + 20) / 4 = nm + 5 := by omega
-  have j2 : (4 * nm + 20) % 4 = 0 := by omega
+  have hnmT : (BitVec.ofNat 64 nm).toNat = nm := by rw [BitVec.toNat_ofNat]; lia
+  have j1 : (4 * nm + 20) / 4 = nm + 5 := by lia
+  have j2 : (4 * nm + 20) % 4 = 0 := by lia
   have hAw : RdOK s.regs.r15.toBitVec (4 * g.img.us.length) := hsa.2.1
   have hF32 : nflag g.img.us nm < 32 := by unfold nflag; exact Nat.mod_lt _ (by decide)
   have hc32 : (BitVec.setWidth 32 s.regs.rcx.toBitVec + 1#32).toNat = s.regs.rcx.toBitVec.toNat + 1 := by
-    simp only [BitVec.toNat_add, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
   have hc64 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rcx.toBitVec + 1#32)).toNat =
       s.regs.rcx.toBitVec.toNat + 1 := by
-    rw [BitVec.toNat_setWidth, hc32]; omega
+    rw [BitVec.toNat_setWidth, hc32]; lia
   xrun hk
   ·
     rename_i hfeq hne5
     simp only [i2, i2', j1, j2, Nat.reduceMul, ConLecheX86.F2.Prove.F10.FrMainFlagRead.ra_flag_u0, ConLecheX86.F2.Prove.F10.FrMainFlagRead.ra_flag_u, hnmT] at hfeq
     have hfl : nflag g.img.us nm = s.regs.rcx.toBitVec.toNat + 1 := by
       have := congrArg BitVec.toNat hfeq
-      rw [hc32, BitVec.toNat_ofNat] at this; unfold nflag; omega
+      rw [hc32, BitVec.toNat_ofNat] at this; unfold nflag; lia
     have hn5' : s.regs.rcx.toBitVec.toNat + 1 ≠ 5 := by
       intro h
       have e : BitVec.setWidth 32 s.regs.rcx.toBitVec + 1#32 = 5#32 := by
@@ -130,8 +130,8 @@ theorem r_flag' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {HK : H
     · refine ⟨hcom0, hM0, ?_, ?_, ?_, ?_⟩
       · rw [hc64, ← hb]
         apply BitVec.eq_of_toNat_eq
-        simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-      · rw [hc64]; omega
+        simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+      · rw [hc64]; lia
       · rw [hc64]; intro j hj
         rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hj | hj
         · exact hjs j hj
@@ -141,33 +141,33 @@ theorem r_flag' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {HK : H
     · simp only [ConLecheX86.Prove.F10.FrMainC16.fr, body, BiCells, HCells, RoCells, StoreCells2, IdCells, DeclCells, Fixed, OrderCells, ConLecheX86.F2.Prove.F1.Gap.GapCells]
       rw [hb]
       xsep hm
-    · rw [hc64]; omega
+    · rw [hc64]; lia
   ·
     rename_i hfeq h5'
     simp only [i2, i2', j1, j2, Nat.reduceMul, ConLecheX86.F2.Prove.F10.FrMainFlagRead.ra_flag_u0, ConLecheX86.F2.Prove.F10.FrMainFlagRead.ra_flag_u, hnmT] at hfeq
     have hfl : nflag g.img.us nm = s.regs.rcx.toBitVec.toNat + 1 := by
       have := congrArg BitVec.toNat hfeq
-      rw [hc32, BitVec.toNat_ofNat] at this; unfold nflag; omega
+      rw [hc32, BitVec.toNat_ofNat] at this; unfold nflag; lia
     have hc4 : s.regs.rcx.toBitVec.toNat = 4 := by
       have := congrArg BitVec.toNat h5'
-      rw [hc32, BitVec.toNat_ofNat] at this; omega
+      rw [hc32, BitVec.toNat_ofNat] at this; lia
     have hchk : ∀ j < 5, nflag g.img.us (ConLecheX86.Prove.F10.FrMainC16.w1name (F.d g.wi) j) = j + 1 := by
       intro j hj
       rcases Nat.lt_succ_iff_lt_or_eq.mp (show j < 4 + 1 from hj) with hj | hj
-      · exact hjs j (by omega)
+      · exact hjs j (by lia)
       · subst hj; rw [← hc4, hnmq]; exact hfl
     have hkeys : ∀ r ∈ g.p1.decls.toList, KeyOK r := by
       intro r hr
       obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hr
       have hj' : j < g.p1.decls.size := by rw [Array.length_toList] at hj; exact hj
-      have := hks j hj' (by omega)
+      have := hks j hj' (by lia)
       simpa only [Array.getElem_toList] using this
     clear hfeq h5' i1 i2 j1 j2 hrdx
-    rw [ConLecheX86.Prove.F10.FrMainC16.stk_split (s.regs.rsp.toBitVec - 8#64) hdr (by omega)]
+    rw [ConLecheX86.Prove.F10.FrMainC16.stk_split (s.regs.rsp.toBitVec - 8#64) hdr (by lia)]
     xrun hk
     have hdec1 : ∀ r ∈ g.p1.decls.toList, (g.p1.st.decD r).isSome := hdec
     xcallHe hrs with (⟨g.p1.st, g.img, g.vi, g.ids, g.gp⟩ : ConLecheX86.F2.Prove.F1.Gap.ResetArgsG (frV T)) (frame := F2)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [ConLecheX86.F2.Prove.F1.Gap.frResetG, ConLecheX86.F2.Prove.F1.Gap.GCells, frV, IdCells, StoreCells2, callEntry, afterCall, MachineData.noMem, Reg64s.get64,
         Reg64s.set64]
@@ -175,7 +175,7 @@ theorem r_flag' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {HK : H
     case hal => exact hal
     case hdf => exact hdf
     case hacc => exact ⟨hsa, hva, hia1⟩
-    case hstk => exact StackAt.mono hstk hdr (by omega)
+    case hstk => exact StackAt.mono hstk hdr (by lia)
     case hargs => exact ⟨hio.st, ⟨hvo, hflo, he2o, hc3o, hdzo⟩, ConLecheX86.F2.Prove.F1.Gap.ResetOK.of_gap hio hnm⟩
     case hend =>
       intro ra' a' s' hends hm'
@@ -194,12 +194,12 @@ theorem r_flag' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {HK : H
       simp only [frV, ConLecheX86.F2.Prove.F1.Gap.GCells, callEntry, afterCall, MachineData.noMem, Reg64s.get64, Reg64s.set64] at hsa2 hva2 hv2 ⊢
       have e1 : s.regs.rsp.toBitVec - (8 : BitVec 64) = s.regs.rsp.toBitVec - 8#64 := rfl
       rw [e1]
-      refine ConLecheX86.Prove.F10.FrMainC16.stk_swap (G := ?G2) (s.regs.rsp.toBitVec - 8#64) hdr hdp (by omega) ?hent2 ?_
+      refine ConLecheX86.Prove.F10.FrMainC16.stk_swap (G := ?G2) (s.regs.rsp.toBitVec - 8#64) hdr hdp (by lia) ?hent2 ?_
       case hent2 => xent
       xrun hk
       xcallHe (hpa g.p1.decls) with
         (⟨⟨p2, ⟨img2, vi2, ids2, g.wi⟩, x.inA, x.inB, x.tb, x.pb, x.hpb⟩, .start, x.sm⟩ : ConLecheX86.F2.Prove.F1.Gap.FrArgsF (frV T) (F.view g.p1.decls)) (frame := F3)
-      case hd => omega
+      case hd => lia
       case hmem =>
         simp only [ConLecheX86.F2.Prove.F1.PsLines2.withRd, ConLecheX86.F2.Prove.F1.Gap.frParseF, ConLecheX86.F2.Prove.F1.Gap.PCellsS, PCells, frV, RestFam.view, IdCells, StoreCells2, DeclCells, callEntry, afterCall,
           MachineData.noMem, Reg64s.get64, Reg64s.set64]
@@ -221,7 +221,7 @@ theorem r_flag' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {HK : H
           xacc
       case hstk =>
         try rw [e1]
-        exact StackAt.mono hstk hdp (by omega)
+        exact StackAt.mono hstk hdp (by lia)
       case hend =>
         intro ra' a' s' hends hm'
         obtain ⟨ha, h14', h15', hdf', hk'⟩ := hends
@@ -259,9 +259,9 @@ theorem r_flag' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {HK : H
             hkp.2.1.trans ((ConLecheX86.F2.Prove.F10.BiInit.Geom.of_grow hgr2).trans (ConLecheX86.F2.Prove.F10.BiInit.Geom.of_grow hgr3)),
             ConLecheX86.Prove.Twin.IdKeepW.trans' (ConLecheX86.Prove.Twin.IdKeepW.trans' hkp.2.2 hidk2.wide) hidk3⟩
         · simp only [ConLecheX86.Prove.F10.FrMainC16.fr, body, BiCells, HCells, RoCells, StoreCells2, IdCells, DeclCells, Fixed, OrderCells, ConLecheX86.F2.Prove.F1.Gap.GapCells]
-          rw [ConLecheX86.Prove.F10.FrMainC16.stk_split (s.regs.rsp.toBitVec - 8#64) hdp (by omega)]
+          rw [ConLecheX86.Prove.F10.FrMainC16.stk_split (s.regs.rsp.toBitVec - 8#64) hdp (by lia)]
           xsep hm
-        · omega
+        · lia
   ·
     intro m hm
     have hm' := any_frame hm

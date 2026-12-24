@@ -62,7 +62,7 @@ theorem span_e {st : Store} (hwf : st.WF2) {h : Handle} {v : NodeE} (hv : st.vie
   have h3 := hwf.top_le
   rw [hn'] at h1
   simp only [Handle] at h1 ⊢
-  omega
+  lia
 
 theorem tag8n {us : List (BitVec 32)} {r : BitVec 64} {h c : Nat} (hr : r.toNat = h)
     (ht : fld (hdrAt us h) 0 8 = c) :
@@ -74,21 +74,21 @@ theorem tag8n {us : List (BitVec 32)} {r : BitVec 64} {h c : Nat} (hr : r.toNat 
   rw [show (0#32 : BitVec 32) = 0 from rfl]
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.pow_zero, Nat.div_one] at ht ⊢
   have := (us.getD h 0).isLt
-  omega
+  lia
 
 theorem ne8 {X : BitVec 8} {c : Nat} (hX : X = BitVec.ofNat 8 c) (d : Nat)
     (hcd : c ≠ d ∧ c < 256 ∧ d < 256) : X ≠ BitVec.ofNat 8 d := by
   rw [hX]; intro he
   have := congrArg BitVec.toNat he
   simp only [BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 theorem unit32n {us : List (BitVec 32)} {r : BitVec 64} {h b : Nat} (j : Nat) (hr : r.toNat = h)
     (hf : us.getD (h + j) 0 = BitVec.ofNat 32 b) (hb : b < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (us.getD (r.toNat + j) 0#32))).toNat = b := by
   rw [hr, show (0#32 : BitVec 32) = 0 from rfl, hf]
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! ## The model: `piTele` -/
 

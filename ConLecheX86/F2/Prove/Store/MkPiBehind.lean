@@ -30,7 +30,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
   have hkey := key_regs_add hdi hsi hf32 ha32
   have hws : x.img.us.length ≤ 2 ^ 32 := hok.arena.len ▸ hok.wf2.cap_le
   have htopn : x.img.top < 2 ^ 64 := by
-    have h1 := hok.top; have h2 := hok.wf2.top_le; have h3 := hok.wf2.cap_le; omega
+    have h1 := hok.top; have h2 := hok.wf2.top_le; have h3 := hok.wf2.cap_le; lia
   have hsi' := shl32_toNat hsi ha32
   simp only [StoreCells2]
   xstep 6
@@ -39,7 +39,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
     then BitVec.setWidth 32 s.regs.rsi.toBitVec else BitVec.setWidth 32 s.regs.rdi.toBitVec) = M at hM ⊢
   generalize s.regs.rsi.toBitVec <<< 32 + s.regs.rdi.toBitVec = K at hkey ⊢
   have hM3 : (M + 3#64).toNat = max x.f x.a + 3 := by
-    rw [BitVec.toNat_add, hM]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_add, hM]; simp only [BitVec.toNat_ofNat]; lia
   clear hf2 ha2
   xstep 3
   ·
@@ -59,8 +59,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
     have keep : PLift (s.regs.rdi.toBitVec.toNat = x.f ∧ (s.regs.rsi.toBitVec <<< 32).toNat = x.a * 2 ^ 32) := ⟨hdi, hsi'⟩
     clear hdi hsi hsi'
     have hrd := Behind.behind_read hok hfd had hne
-    have hb64 : (M + 3#64).toNat + 1 + 1 < x.img.us.length := by rw [hM3]; omega
-    have hb0 : (M + 3#64).toNat < x.img.us.length := by omega
+    have hb64 : (M + 3#64).toNat + 1 + 1 < x.img.us.length := by rw [hM3]; lia
+    have hb0 : (M + 3#64).toNat < x.img.us.length := by lia
     xstep 2
     ·
       have hz : u64At x.img.us (BitVec.toNat (M + 3#64) + 1) = K := by assumption
@@ -100,11 +100,11 @@ theorem r_tab {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : In
       rw [hkey]
       exact hok.tpi.first_bin x.k
     · show 0 < seqLen x.img.tpi
-      unfold seqLen; omega
+      unfold seqLen; lia
   · simp only [StoreCells2, HotCellsLam2, HotCellsPi2, HotCellsApp2, HotCells]
     xsep hm
   · show 2 * (seqLen x.img.tpi - 0) + 1 < 2 ^ 64
     have := hok.tpi.seqLen_lt
-    omega
+    lia
 
 end ConLecheX86.F2.Prove.Store.MkPi

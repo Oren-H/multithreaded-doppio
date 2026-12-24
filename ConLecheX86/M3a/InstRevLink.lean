@@ -27,24 +27,24 @@ def vsOf (As : Array Expr) (n k : Nat) : List Expr := (As.extract (n - k) n).toL
 
 theorem vsOf_length {As : Array Expr} {n k : Nat} (hk : k ≤ n) (hn : n ≤ As.size) :
     (vsOf As n k).length = k := by
-  simp [vsOf]; omega
+  simp [vsOf]; lia
 
 theorem arr_getElem_idx {α : Type} {a : Array α} {i j : Nat} (h : i = j) (hi : i < a.size) :
     a[i] = a[j]'(h ▸ hi) := by subst h; rfl
 
 theorem vsOf_getElem {As : Array Expr} {n k j : Nat} (hk : k ≤ n) (hn : n ≤ As.size)
     (hj : j < (vsOf As n k).length) :
-    (vsOf As n k)[j] = As[n - 1 - j]'(by have := vsOf_length hk hn; omega) := by
+    (vsOf As n k)[j] = As[n - 1 - j]'(by have := vsOf_length hk hn; lia) := by
   have hl := vsOf_length hk hn
   simp only [vsOf, List.getElem_reverse, Array.getElem_toList, Array.getElem_extract]
   apply arr_getElem_idx
   simp [vsOf] at hl hj ⊢
-  omega
+  lia
 
 theorem vsOf_take {As : Array Expr} {n k j : Nat} (hk : k ≤ n) (hn : n ≤ As.size) (hj : j ≤ k) :
     (vsOf As n k).take j = vsOf As n j := by
   apply List.ext_getElem
-  · simp [vsOf_length hk hn, vsOf_length (Nat.le_trans hj hk) hn]; omega
+  · simp [vsOf_length hk hn, vsOf_length (Nat.le_trans hj hk) hn]; lia
   · intro i h1 h2
     rw [List.getElem_take, vsOf_getElem hk hn, vsOf_getElem (Nat.le_trans hj hk) hn]
 
@@ -55,11 +55,11 @@ theorem vsOf_zero (As : Array Expr) (n : Nat) (hn : n ≤ As.size) : vsOf As n 0
 
 theorem iL_bvar_lo {vs : List Expr} {i d : Nat} (hdi : d ≤ i) (hj : i - d < vs.length) :
     (Expr.bvar i).instantiateList vs d = vs[i - d].instantiateList (vs.take (i - d)) d := by
-  rw [Expr.instantiateList, if_neg (by omega), dif_pos hj]
+  rw [Expr.instantiateList, if_neg (by lia), dif_pos hj]
 
 theorem iL_bvar_hi {vs : List Expr} {i d : Nat} (hdi : d ≤ i) (hj : ¬ i - d < vs.length) :
     (Expr.bvar i).instantiateList vs d = .bvar (i - vs.length) := by
-  rw [Expr.instantiateList, if_neg (by omega), dif_neg hj]
+  rw [Expr.instantiateList, if_neg (by lia), dif_neg hj]
 
 /-- A cut term is left unchanged by `instantiateList`. -/
 theorem iL_cut {st : Store} (hwf : st.WF) {c : Handle} {C : Expr} {d : Nat} {vs : List Expr}
@@ -75,7 +75,7 @@ theorem iL_deep {st : Store} (hwf : st.WF) {c : Handle} {C : Expr} {d : Nat} {vs
   have hb := decodeE_bvarBound_le hwf hc
   refine Expr.instantiateList_eq_self (Expr.bvarB_le ?_)
   rw [Expr.bvarB_eq]
-  omega
+  lia
 
 /-- A bound variable that is not cut at a cursor below the saturation lies at or above the cursor. -/
 theorem not_cut_bvar {st : Store} (hwf : st.WF) {h : Handle} {i d : Nat}
@@ -83,7 +83,7 @@ theorem not_cut_bvar {st : Store} (hwf : st.WF) {h : Handle} {i d : Nat}
   have hl : st.lbr h = lbrSucc i := by simp only [Store.lbr, hdrD_of_viewE hwf hv, hdrOf]
   simp only [lbrCut, hl, lbrSucc, Bool.and_eq_false_iff, decide_eq_false_iff_not] at hcut
   simp only [satLbr] at hdl hcut
-  omega
+  lia
 
 /-! ## The walk's invariant and post -/
 
@@ -188,12 +188,12 @@ theorem instRevGo_spec {useMemo : MemoPolicy} {As : Array Expr} {args : Array Ha
     rename_i hdi
     replace hdi : d ≤ i := Nat.le_of_not_lt hdi
     by_cases hj : i - d < k
-    · have hlt : i - d < n ∧ n ≤ args.size := ⟨by omega, hn⟩
+    · have hlt : i - d < n ∧ n ≤ args.size := ⟨by lia, hn⟩
       rw [dif_pos hj, dif_pos hlt] at hrun
-      have hw := hi.args.2 (n - 1 - (i - d)) (by omega) (by omega)
+      have hw := hi.args.2 (n - 1 - (i - d)) (by lia) (by lia)
       have hjl : i - d < (vsOf As n k).length := by rw [vsOf_length hkn hnA]; exact hj
       have hval : (Expr.bvar i).instantiateList (vsOf As n k) d =
-          (As[n - 1 - (i - d)]'(by omega)).instantiateList (vsOf As n (i - d)) d := by
+          (As[n - 1 - (i - d)]'(by lia)).instantiateList (vsOf As n (i - d)) d := by
         rw [iL_bvar_lo hdi hjl, vsOf_getElem hkn hnA, vsOf_take hkn hnA (Nat.le_of_lt hj)]
       split at hrun
       · rename_i hc
@@ -211,7 +211,7 @@ theorem instRevGo_spec {useMemo : MemoPolicy} {As : Array Expr} {args : Array Ha
         · cases hrun
         · rename_i r₁ s₁ hr₁
           cases hrun
-          obtain ⟨hi₁, hx₁, hr⟩ := ihk (i - d) hj (by omega) _ d { s with memo := {} } _ _ _
+          obtain ⟨hi₁, hx₁, hr⟩ := ihk (i - d) hj (by lia) _ d { s with memo := {} } _ _ _
             ⟨hi.wf, hi.args, MemoOK.empty _ _⟩ hw hr₁
           exact ⟨⟨hi₁.wf, hi₁.args, hi.memo.ext hx₁.ext⟩, hx₁, by rw [hval]; exact hr⟩
     · rw [dif_neg hj] at hrun
@@ -352,7 +352,7 @@ theorem instRevRangeW_spec {useMemo : MemoPolicy} {st st' : Store} {e r : Handle
   have hsz := ha.1
   have hext : As.extract s n = As.extract s (min n args.size) := by
     apply Array.toList_inj.mp
-    simp [List.take_eq_take_iff]; omega
+    simp [List.take_eq_take_iff]; lia
   rw [hext]
   unfold instRevRangeW at hrun
   simp only at hrun
@@ -360,7 +360,7 @@ theorem instRevRangeW_spec {useMemo : MemoPolicy} {st st' : Store} {e r : Handle
   · rename_i h0
     cases hrun
     refine ⟨hwf, Kept.Grows.refl _, ?_⟩
-    have hnil : (As.extract s (min n args.size)).toList.reverse = [] := by simp; omega
+    have hnil : (As.extract s (min n args.size)).toList.reverse = [] := by simp; lia
     rw [hnil, Expr.instantiateList_nil]; exact he
   · rename_i h0
     split at hrun
@@ -377,7 +377,7 @@ theorem instRevRangeW_spec {useMemo : MemoPolicy} {st st' : Store} {e r : Handle
           refine ⟨hi.wf, hx, ?_⟩
           have hvs : vsOf As (min n args.size) (min n args.size - s) =
               (As.extract s (min n args.size)).toList.reverse := by
-            simp only [vsOf, show min n args.size - (min n args.size - s) = s by omega]
+            simp only [vsOf, show min n args.size - (min n args.size - s) = s by lia]
           rw [← hvs]; exact hr
         · cases hrun
       · cases hrun

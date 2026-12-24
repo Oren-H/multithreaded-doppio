@@ -104,7 +104,4 @@ theorem Checker5_pv_unsafe_f2 : ConLecheX86.Text.F2.fn.pv_unsafe = ConLecheX86.T
 set_option maxRecDepth 1000000 in
 theorem Checker5_quot_pin_hit_f2 : ConLecheX86.Text.F2.fn.quot_pin_hit = ConLecheX86.Text.Checker5.fn.quot_pin_hit := rfl
 
-set_option maxRecDepth 1000000 in
-theorem Checker5_rule_get_f2 : ConLecheX86.Text.F2.fn.rule_get = ConLecheX86.Text.Checker5.fn.rule_get := rfl
-
 end ConLecheX86.F2.Tie

@@ -15,7 +15,7 @@ theorem fillDown_app (A : Area) (n : Nat) (xs ys : List Handle) :
   | nil => simp [Area.fillDown]
   | cons x xs ih =>
     simp only [List.cons_append, Area.fillDown, List.length_cons]
-    rw [ih, show n - 1 - xs.length = n - (xs.length + 1) by omega]
+    rw [ih, show n - 1 - xs.length = n - (xs.length + 1) by lia]
 
 theorem fillDown_wf {A : Area} (hw : A.Wf) (n : Nat) (xs : List Handle) : (A.fillDown n xs).Wf := by
   induction xs generalizing A n with
@@ -27,18 +27,18 @@ theorem fillDown_h {A : Area} (hw : A.Wf) {xs : List Handle} {n : Nat} (hn : n �
     (A.fillDown n xs).h j = if n - xs.length ≤ j ∧ j < n then xs.getD (n - 1 - j) 0 else A.h j := by
   induction xs generalizing A n with
   | nil =>
-    rw [ite_eq_right (by simp only [List.length_nil]; omega)]; rfl
+    rw [ite_eq_right (by simp only [List.length_nil]; lia)]; rfl
   | cons x xs ih =>
     simp only [List.length_cons] at hl ⊢
     show ((A.setH (n - 1) x).fillDown (n - 1) xs).h j = _
-    rw [ih (hw.setH _ _) (by omega) (by omega) (fun y hy => hx y (List.mem_cons_of_mem _ hy)),
-      Area.h_setH hw (by omega) (hx x (List.mem_cons_self ..))]
+    rw [ih (hw.setH _ _) (by lia) (by lia) (fun y hy => hx y (List.mem_cons_of_mem _ hy)),
+      Area.h_setH hw (by lia) (hx x (List.mem_cons_self ..))]
     by_cases h1 : n - 1 - xs.length ≤ j ∧ j < n - 1
-    · rw [ite_eq_left h1, ite_eq_left (by omega), show n - 1 - j = (n - 1 - 1 - j) + 1 by omega, List.getD_cons_succ]
+    · rw [ite_eq_left h1, ite_eq_left (by lia), show n - 1 - j = (n - 1 - 1 - j) + 1 by lia, List.getD_cons_succ]
     · rw [ite_eq_right h1]
       by_cases h2 : n - 1 = j
-      · rw [ite_eq_left h2, ite_eq_left (by omega), show n - 1 - j = 0 by omega, List.getD_cons_zero]
-      · rw [ite_eq_right h2, ite_eq_right (by omega)]
+      · rw [ite_eq_left h2, ite_eq_left (by lia), show n - 1 - j = 0 by lia, List.getD_cons_zero]
+      · rw [ite_eq_right h2, ite_eq_right (by lia)]
 
 /-! ## The environment and the arguments in their slots -/
 
@@ -66,26 +66,26 @@ theorem envR_fill (hwf : st.WF) {A : Area} {lo bt hi : Nat} : ∀ (vs : List Han
   | [], _, _, _, _, _ => ⟨[], rfl, .nil⟩
   | v :: vs, e, hc, he, hl, hA => by
     simp only [List.length_cons] at hl hA
-    obtain ⟨X, hX⟩ := slot_of_clo (fe := fe) (lo := lo) (bt := bt) (hi := hi) hwf (i := e - 1) (by omega)
-      (by have := hA 0 (by omega); simpa using this) (hc v (List.mem_cons_self ..))
-    obtain ⟨V, hV, hE⟩ := envR_fill (lo := lo) (bt := bt) (hi := hi) hwf vs (e - 1) (fun h hh => hc h (List.mem_cons_of_mem _ hh)) (by omega) (by omega) (fun j hj => by
-      have := hA (j + 1) (by omega)
+    obtain ⟨X, hX⟩ := slot_of_clo (fe := fe) (lo := lo) (bt := bt) (hi := hi) hwf (i := e - 1) (by lia)
+      (by have := hA 0 (by lia); simpa using this) (hc v (List.mem_cons_self ..))
+    obtain ⟨V, hV, hE⟩ := envR_fill (lo := lo) (bt := bt) (hi := hi) hwf vs (e - 1) (fun h hh => hc h (List.mem_cons_of_mem _ hh)) (by lia) (by lia) (fun j hj => by
+      have := hA (j + 1) (by lia)
       rw [List.getD_cons_succ] at this
-      rw [← this]; congr 1; omega)
-    exact ⟨X :: V, by simp [hV], .cons (by omega) (by omega) hX hE⟩
+      rw [← this]; congr 1; lia)
+    exact ⟨X :: V, by simp [hV], .cons (by lia) (by lia) hX hE⟩
 
 theorem argsR_fill (hwf : st.WF) {A : Area} {lo bt hi sb : Nat} (hs : sb ≤ Area.nSlots) : ∀ (vs : List Handle) (a : Nat), (∀ h ∈ vs, Clo st h) →
     a + vs.length = sb → (∀ j, j < vs.length → A.h (a + j) = vs.getD j 0) → ∃ X, ArgsR GdS (LvS fe) st A lo bt hi sb a X
   | [], a, _, hl, _ => ⟨[], by simp only [List.length_nil, Nat.add_zero] at hl; subst hl; exact .nil⟩
   | v :: vs, a, hc, hl, hA => by
     simp only [List.length_cons] at hl hA
-    obtain ⟨X, hX⟩ := slot_of_clo (fe := fe) (lo := lo) (bt := bt) (hi := hi) hwf (i := a) (by omega)
-      (by have := hA 0 (by omega); simpa using this) (hc v (List.mem_cons_self ..))
-    obtain ⟨S, hS⟩ := argsR_fill (lo := lo) (bt := bt) (hi := hi) hwf hs vs (a + 1) (fun h hh => hc h (List.mem_cons_of_mem _ hh)) (by omega) (fun j hj => by
-      have := hA (j + 1) (by omega)
+    obtain ⟨X, hX⟩ := slot_of_clo (fe := fe) (lo := lo) (bt := bt) (hi := hi) hwf (i := a) (by lia)
+      (by have := hA 0 (by lia); simpa using this) (hc v (List.mem_cons_self ..))
+    obtain ⟨S, hS⟩ := argsR_fill (lo := lo) (bt := bt) (hi := hi) hwf hs vs (a + 1) (fun h hh => hc h (List.mem_cons_of_mem _ hh)) (by lia) (fun j hj => by
+      have := hA (j + 1) (by lia)
       rw [List.getD_cons_succ] at this
-      rw [← this]; congr 1; omega)
-    exact ⟨X :: S, .cons (by omega) hX hS⟩
+      rw [← this]; congr 1; lia)
+    exact ⟨X :: S, .cons (by lia) hX hS⟩
 
 /-! ## The start -/
 
@@ -97,25 +97,25 @@ theorem coreFill_h {A : Area} (hw : A.Wf) {args : List Handle} {i : Nat} (hi : i
       (∀ j, j < args.length - i → (coreFill A args i).h (Area.nSlots - args.length + j) = (args.drop i).getD j 0) := by
   have hn : Area.nSlots = 1024 := rfl
   have hlen : ((args.take i).reverse ++ (args.drop i).reverse).length = args.length := by
-    simp only [List.length_append, List.length_reverse, List.length_take, List.length_drop]; omega
+    simp only [List.length_append, List.length_reverse, List.length_take, List.length_drop]; lia
   have hmem : ∀ x ∈ (args.take i).reverse ++ (args.drop i).reverse, x < 2 ^ 32 := by
     intro x h
     simp only [List.mem_append, List.mem_reverse] at h
     rcases h with h | h
     · exact hx x (List.mem_of_mem_take h)
     · exact hx x (List.mem_of_mem_drop h)
-  have key := fun j => fillDown_h hw (n := Area.nSlots) (Nat.le_refl _) (by rw [hlen]; omega) hmem j
+  have key := fun j => fillDown_h hw (n := Area.nSlots) (Nat.le_refl _) (by rw [hlen]; lia) hmem j
   rw [hlen] at key
   refine ⟨fun j hj => ?_, fun j hj => ?_⟩
   · unfold coreFill
-    rw [key, ite_eq_left (by omega), show Area.nSlots - 1 - (Area.nSlots - 1 - j) = j by omega]
-    rw [List.getD_eq_getElem?_getD, List.getElem?_append_left (by simp only [List.length_reverse, List.length_take]; omega), ← List.getD_eq_getElem?_getD]
+    rw [key, ite_eq_left (by lia), show Area.nSlots - 1 - (Area.nSlots - 1 - j) = j by lia]
+    rw [List.getD_eq_getElem?_getD, List.getElem?_append_left (by simp only [List.length_reverse, List.length_take]; lia), ← List.getD_eq_getElem?_getD]
   · unfold coreFill
-    rw [key, ite_eq_left (by omega)]
-    have hl1 : (args.take i).reverse.length = i := by simp only [List.length_reverse, List.length_take]; omega
-    rw [List.getD_eq_getElem?_getD, List.getElem?_append_right (by rw [hl1]; omega), hl1,
-      List.getElem?_reverse (by simp only [List.length_drop]; omega), ← List.getD_eq_getElem?_getD, List.length_drop]
-    congr 1; omega
+    rw [key, ite_eq_left (by lia)]
+    have hl1 : (args.take i).reverse.length = i := by simp only [List.length_reverse, List.length_take]; lia
+    rw [List.getD_eq_getElem?_getD, List.getElem?_append_right (by rw [hl1]; lia), hl1,
+      List.getElem?_reverse (by simp only [List.length_drop]; lia), ← List.getD_eq_getElem?_getD, List.length_drop]
+    congr 1; lia
 
 /-- The label at which the machine is entered. -/
 def coreLab (L : Handle) : Lab := if L = 0 then .disp else .ldisp
@@ -141,16 +141,16 @@ theorem coreStart_safe {P : WmP} {σ : RState} {x : CoA} {A : Area} (hwf : σ.st
     obtain ⟨V, hV, hE⟩ := envR_fill (fe := fe) (A := (wmCoreStart A x.b x.L x.args x.i).A) (lo := Area.nSlots - x.i) (bt := placeLo 1)
       (hi := (wmCoreStart A x.b x.L x.args x.i).A.nx) hwf (x.args.take x.i).reverse Area.nSlots
       (fun a ha => h.args a (List.mem_of_mem_take (List.mem_reverse.1 ha))) (Nat.le_refl _)
-      (by simp only [List.length_reverse, List.length_take]; omega)
+      (by simp only [List.length_reverse, List.length_take]; lia)
       (fun j hj => by
         simp only [List.length_reverse, List.length_take] at hj
-        exact (hsh _).trans (hs1 j (by omega)))
+        exact (hsh _).trans (hs1 j (by lia)))
     obtain ⟨X, hX⟩ := argsR_fill (fe := fe) (A := (wmCoreStart A x.b x.L x.args x.i).A) (lo := Area.nSlots - x.i) (bt := placeLo 1)
-      (hi := (wmCoreStart A x.b x.L x.args x.i).A.nx) (sb := Area.nSlots - x.i) hwf (by omega) (x.args.drop x.i) (Area.nSlots - x.args.length)
-      (fun a ha => h.args a (List.mem_of_mem_drop ha)) (by simp only [List.length_drop]; omega)
+      (hi := (wmCoreStart A x.b x.L x.args x.i).A.nx) (sb := Area.nSlots - x.i) hwf (by lia) (x.args.drop x.i) (Area.nSlots - x.args.length)
+      (fun a ha => h.args a (List.mem_of_mem_drop ha)) (by simp only [List.length_drop]; lia)
       (fun j hj => by
         simp only [List.length_drop] at hj
-        exact (hsh _).trans (hs2 j (by omega)))
+        exact (hsh _).trans (hs2 j (by lia)))
     refine ⟨T, T', V, X, hT, hsat, hL0, ?_, hE, hX⟩
     rw [hV]
     simp only [List.length_reverse, List.length_take, Nat.min_eq_left h2]
@@ -161,7 +161,7 @@ theorem coreStart_safe {P : WmP} {σ : RState} {x : CoA} {A : Area} (hwf : σ.st
   · have hf := fillDown_wf hA Area.nSlots ((x.args.take x.i).reverse ++ (x.args.drop x.i).reverse)
     exact ⟨hf.hp, hf.rc, Nat.le_refl _, by show Area.recLo ≤ _; decide, by show Area.recLo % 16 = 0; decide⟩
   · show Area.nSlots - x.args.length ≤ Area.nSlots - x.i
-    omega
+    lia
   · unfold coreLab
     split
     · rename_i h0

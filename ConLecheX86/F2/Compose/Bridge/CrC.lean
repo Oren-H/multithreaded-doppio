@@ -76,7 +76,7 @@ theorem crC_of_crTopC (T : Tables2)
     have := hrep.slack
     simp only [ConLecheX86.Prove.F9.PinsB.cSlack] at this
     show y.x.lo.toNat + 64 ≤ y.x.lim.toNat
-    omega
+    lia
   ·
     exact ⟨hsa, hea, hha, RdOK.of_wr (hsa.state.sub 56 8 (by decide)), hsa.state.sub 532 4 (by decide),
       RdOK.of_wr (hsa.state.sub 928 8 (by decide)), hwa, hstk⟩

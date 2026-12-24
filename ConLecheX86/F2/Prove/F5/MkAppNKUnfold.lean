@@ -134,7 +134,7 @@ theorem mkAppNK_unfold_of_meets {V : ConLecheX86.F2.Prove.F7.KView} {nd dg : Nat
     rw [preU_eq V nd dg y t.noMem h14 h15 hsi hdx]
     exact entails_refl _
   ·
-    refine ⟨⟨hrep.1, hrep.2.1, ?_, ?_, ?_⟩, by simp only at hneed ⊢; omega⟩
+    refine ⟨⟨hrep.1, hrep.2.1, ?_, ?_, ?_⟩, by simp only at hneed ⊢; lia⟩
     · show (y.σ.store.decodeE t.regs.rdi.toBitVec.toNat).isSome
       rw [hdi]; exact decode_of_live hrep.1.wf hlf
     · intro c hc

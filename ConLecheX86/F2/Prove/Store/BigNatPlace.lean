@@ -16,22 +16,22 @@ theorem place_l {top : Nat} (h : top < 2 ^ 62) :
     (BitVec.ofNat 64 top + 11#64 &&& 18446744073709551614#64) = BitVec.ofNat 64 (top + top % 2 + 10) := by
   have e : BitVec.ofNat 64 top + 11#64 = BitVec.ofNat 64 (top + 10) + 1#64 := by
     apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  rw [e, ConLecheX86.F2.Prove.Store.GenChunkMk.place_code (by omega)]
-  congr 1; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  rw [e, ConLecheX86.F2.Prove.Store.GenChunkMk.place_code (by lia)]
+  congr 1; lia
 
 /-- `nat_big`'s address is `leaq 40(%r8), %r10` of `st_mk_bignat`. -/
 theorem place_eq (B : BitVec 64) (p : Nat) :
     B + BitVec.ofNat 64 (p + 10) * 4#64 = B + BitVec.ofNat 64 p * 4#64 + 40#64 := by
   rw [BitVec.add_assoc]; congr 1
   apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
 
 /-- The room test of `nat_big`: the `C` words from the place on are inside the arena. -/
 theorem room_l {lim p C : Nat} (hp : p < 2 ^ 34) (hl : lim ≤ 2 ^ 32) (hC : C < 2 ^ 53)
     (h : (BitVec.ofNat 64 lim).ult (BitVec.ofNat 64 p + BitVec.ofNat 64 C * 2#64) = false) : p + 2 * C ≤ lim := by
   simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat] at h
-  omega
+  lia
 
 /-- A read-only word and an owned word stand at different addresses. -/
 theorem rd_wr_ne {m : Mem 64} {a b v u : BitVec 64} {R : SepProp}
@@ -88,7 +88,7 @@ open ConLecheX86.F2.Prove.Store.GenChunkMk (set64 bnUs bnBase bnUs_zero bnUs_suc
 
 /-- Writing the word that stands there changes nothing. -/
 theorem set64_same (us : List (BitVec 32)) (j : Nat) (hj : j + 1 < us.length) : set64 us j (u64At us j) = us := by
-  have h0 : j < us.length := by omega
+  have h0 : j < us.length := by lia
   unfold set64
   rw [WordsU.u64At_lo, WordsU.u64At_hi]
   apply List.ext_getElem
@@ -105,10 +105,10 @@ theorem set64_same (us : List (BitVec 32)) (j : Nat) (hj : j + 1 < us.length) : 
 theorem bnBase_above (us : List (BitVec 32)) {c0 c j k : Nat} (hd : BitVec 64) (hc : c0 ≤ c) (hj : c + 10 ≤ j) :
     u64At (bnBase us c0 c hd k) j = u64At us j := by
   unfold bnBase
-  rw [u64At_set64_ne _ _ (by omega), u64At_set64_ne _ _ (by omega), u64At_set64_ne _ _ (by omega),
-    u64At_set64_ne _ _ (by omega), u64At_set64_ne _ _ (by omega)]
+  rw [u64At_set64_ne _ _ (by lia), u64At_set64_ne _ _ (by lia), u64At_set64_ne _ _ (by lia),
+    u64At_set64_ne _ _ (by lia), u64At_set64_ne _ _ (by lia)]
   unfold u64At
-  rw [X86WP.Heap.getD_set_ne us _ _ (by omega), X86WP.Heap.getD_set_ne us _ _ (by omega)]
+  rw [X86WP.Heap.getD_set_ne us _ _ (by lia), X86WP.Heap.getD_set_ne us _ _ (by lia)]
 
 /-- **With the limbs in their place, nothing is left to copy.** -/
 theorem bnUs_place (us : List (BitVec 32)) {c0 c : Nat} (hd : BitVec 64) (ls : List (BitVec 64)) (hc : c0 ≤ c)
@@ -118,11 +118,11 @@ theorem bnUs_place (us : List (BitVec 32)) {c0 c : Nat} (hd : BitVec 64) (ls : L
   | 0, _ => rfl
   | i + 1, hi => by
     have hl0 := ConLecheX86.F2.Prove.Store.GenChunkMk.bnUs_length us c0 c hd ls 0
-    rw [bnUs_succ, bnUs_place us hd ls hc hlen hls i (by omega), ← hls i (by omega)]
+    rw [bnUs_succ, bnUs_place us hd ls hc hlen hls i (by lia), ← hls i (by lia)]
     have e : u64At us (c + 10 + 2 * i) = u64At (bnUs us c0 c hd ls 0) (c + 10 + 2 * i) := by
-      rw [bnUs_zero, bnBase_above us hd hc (by omega)]
+      rw [bnUs_zero, bnBase_above us hd hc (by lia)]
     rw [e]
-    exact set64_same _ _ (by omega)
+    exact set64_same _ _ (by lia)
 
 end ConLecheX86.F2.Prove.Store.BigPlace
 

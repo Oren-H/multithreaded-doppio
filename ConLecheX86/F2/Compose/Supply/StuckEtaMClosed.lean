@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.Head.KnotB
 import ConLecheX86.F2.Compose.Supply.StuckEtaM
 import ConLecheX86.F2.Prove.F7.EtaCertMeets
@@ -23,7 +23,7 @@ theorem etaCert_ofM_closed
       ConLecheX86.Compose.Supply.cNeed).Meets 0 (Kraken.Labels.label! "inst1_m"))
     (hap : (ConLecheX86.F2.Prove.F7.mkAppK (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
       ConLecheX86.Compose.Supply.cNeed).Meets 0 (Kraken.Labels.label! "st_mk_app"))
-    {k : Nat} (n : Nat) (hk : XInfixAt ConLecheX86.Text.Version26.fn.eta_cert k)
+    {k : Nat} (n : Nat) (hk : XInfixAt ConLecheX86.Text.Version29.fn.eta_cert k)
     (hK : ConLecheX86.F2.Prove.F7.KnotMeets (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)
       (ConLecheX86.F2.Prove.F7.theKnot L2 (ConLecheX86.Model.knotBodiesF2 L2)) n) :
     (ConLecheX86.F2.Prove.F7.etaCertC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M L)

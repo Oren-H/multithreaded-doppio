@@ -41,7 +41,7 @@ theorem const_of_off (hR : EnvRep st (EnvV.ofT E wk) img e) {k o : Nat} (ho : e.
     ∃ c, E.consts[k]? = some c := by
   have hk : k < e.off.length := (List.getElem?_eq_some_iff.mp ho).1
   have hl : e.off.length = E.consts.size := hR.off_len
-  exact ⟨E.consts[k]'(by omega), Array.getElem?_eq_getElem (by omega)⟩
+  exact ⟨E.consts[k]'(by lia), Array.getElem?_eq_getElem (by lia)⟩
 
 end
 

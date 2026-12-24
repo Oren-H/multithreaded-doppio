@@ -120,16 +120,16 @@ theorem fixIM_of (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : ConLecheX86.
     · rw [hsi]; exact (ConLecheX86.F2.Prove.Store.MkApp.kid_facts2 hso (by rw [hEv]; rfl)).2.2
     · rw [hsi, hEv]; rfl
     · show 720 + dm ≤ y.lim.toNat
-      omega
-    · omega
-    · omega
+      lia
+    · lia
+    · lia
     · show t.noMem.regs.r14.toBitVec.toNat + 468 < 2 ^ 64
       rw [h14]; exact hS
     · intro _
       show t.noMem.regs.rsp.toBitVec.toNat + 720 + dm ≤ dd + y.lim.toNat
-      omega
+      lia
     · show y.lo.toNat + dd ≤ t.noMem.regs.rsp.toBitVec.toNat
-      omega
+      lia
   ·
     refine ⟨⟨?_, ⟨?_, by
       show ConLecheX86.F2.Prove.Kept.MemoTable.TblAcc t.noMem.regs.r14.toBitVec _
@@ -206,7 +206,7 @@ theorem inst1I_of_nativeM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Con
   exact fixIM_of M L I hIs hIset hD a.σ.store a.x.tv a.x.kept.mem hdm hnd
     (meets_area (hn a.σ.store a.x.tv a.x.kept.mem (t.regs.rsp.toBitVec.toNat - a.lo.toNat))) a R ra t hcall
     ⟨hargs.1, hargs.2, show t.regs.rsp.toBitVec.toNat = a.lo.toNat + (t.regs.rsp.toBitVec.toNat - a.lo.toNat) by
-      omega, rfl, rfl, rfl⟩ hacc hstk
+      lia, rfl, rfl, rfl⟩ hacc hstk
 
 theorem inst1C_of_nativeM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : ConLecheX86.Model.Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
     (T : ConLecheX86.F2.Prove.F11.TierI) (hTV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)

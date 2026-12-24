@@ -18,10 +18,10 @@ namespace ConLecheX86.F2.Compose.Supply.HeadSupply
 theorem knotFnsH [XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
     (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (C : EnvV → Bool → KnotH → ConLecheX86.Link.Head.WmFns)
     (dq : EnvV → Bool → KnotH → Nat → Handle → Handle → RM Bool) {kwc kw kd ki : Nat}
-    (hwc : XInfixAt ConLecheX86.Text.Version26.fn.whnf_core kwc)
-    (hw : XInfixAt ConLecheX86.Text.Version26.fn.whnf kw)
-    (hd : XInfixAt ConLecheX86.Text.Version26.fn.defeq kd)
-    (hi : XInfixAt ConLecheX86.Text.Version26.fn.infer ki)
+    (hwc : XInfixAt ConLecheX86.Text.Version29.fn.whnf_core kwc)
+    (hw : XInfixAt ConLecheX86.Text.Version29.fn.whnf kw)
+    (hd : XInfixAt ConLecheX86.Text.Version29.fn.defeq kd)
+    (hi : XInfixAt ConLecheX86.Text.Version29.fn.infer ki)
     {N : ConLecheX86.Prove.F7.WhnfCore.Needs}
     (H : ConLecheX86.F2.Prove.F7.WhnfCore.Hyp (ConLecheX86.F2.Prove.F7.KnotWcM.WcM M L) (ConLecheX86.F2.Prove.Head.headKnot L2 C dq) ⟨L2, C, 4⟩ N)
     (oI : InferOutH M L)
@@ -33,8 +33,9 @@ theorem knotFnsH [XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2
       (fun fe e => ConLecheX86.Model.probeU fe e .whnf) ng).Meets 0 (Kraken.Labels.label! "kr_x_get"))
     (hrun : ∀ f, ConLecheX86.F2.Prove.F7.KnotBelow (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) (ConLecheX86.F2.Prove.Head.headKnot L2 C dq) (f + 1) →
       (ConLecheX86.F2.Prove.Head.wmRunC L2 (ConLecheX86.F2.Prove.F7.KnotWcM.WcM M L) (ConLecheX86.F2.Prove.Head.headKnot L2 C dq) C nw f f).Meets 0 (Kraken.Labels.label! "wm_run"))
-    (hput : (ConLecheX86.F2.Prove.F7.Whnf.putC (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)
-      (fun fe e => ConLecheX86.Model.putUMF2 L2 fe e .whnf) np).Meets 0 (Kraken.Labels.label! "kr_x_put"))
+    (hasks : ConLecheX86.F2.Prove.F7.Whnf.AsksView (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L))
+    (hput : (ConLecheX86.F2.Prove.F7.Whnf.putWC (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)
+      (ConLecheX86.Model.putWMF2 L2) np).Meets 0 (Kraken.Labels.label! "kr_x_put_w"))
     (hrn : ∀ f, ConLecheX86.F2.Prove.F7.KnotBelow (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)
         (ConLecheX86.F2.Prove.Head.headKnot L2 C dq) (f + 1) →
       (ConLecheX86.F2.Prove.F7.Whnf.rnC (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)
@@ -109,7 +110,7 @@ theorem knotFnsH [XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2
   exact
     ⟨fun n hb => ConLecheX86.F2.Prove.F7.WhnfCore.whnf_core_meets (ConLecheX86.F2.Prove.F7.KnotWcM.WcM M L) (ConLecheX86.F2.Prove.Head.headKnot L2 C dq) ⟨L2, C, 4⟩ hwc H n hb,
      fun n hb => ConLecheX86.F2.Prove.Head.whnf_meets_head L2 (ConLecheX86.F2.Prove.F7.KnotWcM.WcM M L) C dq hw
-        (ConLecheX86.F2.Prove.F7.ReduceNat.ViewFlagsM.rnView_of_whole M L) hng hnw hnp hnr hnua hget hrun hput hrn hua n hb,
+        (ConLecheX86.F2.Prove.F7.ReduceNat.ViewFlagsM.rnView_of_whole M L) hng hnw hnp hnr hnua hget hrun hasks hput hrn hua n hb,
      fun n hb => ConLecheX86.F2.Prove.F7.Infer.Entry.infer_meets_today
         (ConLecheX86.F2.Prove.F7.Infer.Entry.code_at hi) (ConLecheX86.F2.Prove.F7.KnotWcM.WcM M L) L2
         (fun fe => ConLecheX86.Link.Head.headBodiesF2 L2 C fe ConLecheX86.F2.Prove.Head.rawF (dq fe)) (head_infer_bodies C dq)
@@ -141,10 +142,10 @@ theorem knotFnsH [XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2
 /-- **The knot's six functions at the checker's knot** `KnotWc.Km L2`. -/
 theorem knotFnsKm [XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
     (L : ConLecheX86.F2.Prove.View.WholeLaws L2) {kwc kw kd ki : Nat}
-    (hwc : XInfixAt ConLecheX86.Text.Version26.fn.whnf_core kwc)
-    (hw : XInfixAt ConLecheX86.Text.Version26.fn.whnf kw)
-    (hd : XInfixAt ConLecheX86.Text.Version26.fn.defeq kd)
-    (hi : XInfixAt ConLecheX86.Text.Version26.fn.infer ki)
+    (hwc : XInfixAt ConLecheX86.Text.Version29.fn.whnf_core kwc)
+    (hw : XInfixAt ConLecheX86.Text.Version29.fn.whnf kw)
+    (hd : XInfixAt ConLecheX86.Text.Version29.fn.defeq kd)
+    (hi : XInfixAt ConLecheX86.Text.Version29.fn.infer ki)
     {N : ConLecheX86.Prove.F7.WhnfCore.Needs}
     (H : ConLecheX86.F2.Prove.F7.WhnfCore.Hyp (ConLecheX86.F2.Prove.F7.KnotWcM.WcM M L) (ConLecheX86.F2.Prove.F7.KnotWc.Km L2) ⟨L2, ConLecheX86.F2.Prove.Head.wmF, 4⟩ N)
     (oI : InferOutH M L)
@@ -156,8 +157,9 @@ theorem knotFnsKm [XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim
       (fun fe e => ConLecheX86.Model.probeU fe e .whnf) ng).Meets 0 (Kraken.Labels.label! "kr_x_get"))
     (hrun : ∀ f, ConLecheX86.F2.Prove.F7.KnotBelow (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) (ConLecheX86.F2.Prove.F7.KnotWc.Km L2) (f + 1) →
       (ConLecheX86.F2.Prove.Head.wmRunC L2 (ConLecheX86.F2.Prove.F7.KnotWcM.WcM M L) (ConLecheX86.F2.Prove.F7.KnotWc.Km L2) ConLecheX86.F2.Prove.Head.wmF nw f f).Meets 0 (Kraken.Labels.label! "wm_run"))
-    (hput : (ConLecheX86.F2.Prove.F7.Whnf.putC (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)
-      (fun fe e => ConLecheX86.Model.putUMF2 L2 fe e .whnf) np).Meets 0 (Kraken.Labels.label! "kr_x_put"))
+    (hasks : ConLecheX86.F2.Prove.F7.Whnf.AsksView (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L))
+    (hput : (ConLecheX86.F2.Prove.F7.Whnf.putWC (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)
+      (ConLecheX86.Model.putWMF2 L2) np).Meets 0 (Kraken.Labels.label! "kr_x_put_w"))
     (hrn : ∀ f, ConLecheX86.F2.Prove.F7.KnotBelow (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)
         (ConLecheX86.F2.Prove.F7.KnotWc.Km L2) (f + 1) →
       (ConLecheX86.F2.Prove.F7.Whnf.rnC (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)
@@ -228,6 +230,6 @@ theorem knotFnsKm [XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim
       (ConLecheX86.F2.Prove.F7.inferNioC
         (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L))
         (ConLecheX86.F2.Prove.F7.KnotWc.Km L2) n).Meets 0 (Kraken.Labels.label! "infer_nio")) :=
-  knotFnsH M L ConLecheX86.F2.Prove.Head.wmF (ConLecheX86.F2.Prove.Head.dqF L2) hwc hw hd hi H oI hng hnw hnp hnr hnua hget hrun hput hrn hua hinbody hdg hdp hpmg hpmp hdl hpml hdm hmq hfa hov hdbody
+  knotFnsH M L ConLecheX86.F2.Prove.Head.wmF (ConLecheX86.F2.Prove.Head.dqF L2) hwc hw hd hi H oI hng hnw hnp hnr hnua hget hrun hasks hput hrn hua hinbody hdg hdp hpmg hpmp hdl hpml hdm hmq hfa hov hdbody
 
 end ConLecheX86.F2.Compose.Supply.HeadSupply

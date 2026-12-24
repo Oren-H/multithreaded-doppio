@@ -60,6 +60,6 @@ omit [XHost] in
 /-- The reservation in two words: `res_walk`'s return cell and the pad. -/
 theorem split16 {r : BitVec 64} : memRegion (r - 16#64) 16 = memRegion (r - 16#64) 8 ∗ memRegion (r - 8#64) 8 := by
   rw [show (16 : Nat) = 8 + 8 from rfl, memRegion_split _ 8 8 (by decide),
-    show r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 by bv_omega]
+    show r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
 
 end ConLecheX86.Prove.Kept.Fresh

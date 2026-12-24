@@ -38,7 +38,7 @@ theorem pairPutI_of_kept (K : KeptKRel L2 V)
     obtain ⟨hane, ha3, hcap, -, -⟩ := ConLecheX86.F2.Prove.F7.Infer.Entry.live_facts hsok hla
     obtain ⟨-, -, -, -, hb32⟩ := ConLecheX86.F2.Prove.F7.Infer.Entry.live_facts hsok hlb
     have hkr := K.krel hkept
-    obtain ⟨hpr, -⟩ := hkr.pair.put (Nat.pos_of_ne_zero hane) (by omega) hb32 e false r (t := e.toNat) rfl hy
+    obtain ⟨hpr, -⟩ := hkr.pair.put (Nat.pos_of_ne_zero hane) (by lia) hb32 e false r (t := e.toNat) rfl hy
     have ho := putBRaw_only σ e (a, b) r
     have hst : (σ.putBRaw e (a, b) r).store = σ.store := ho.store
     unfold ConLecheX86.Link.PairOnly at ho

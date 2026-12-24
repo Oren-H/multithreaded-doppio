@@ -49,7 +49,7 @@ theorem r_acall_nnum' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
   xrun hk
   xcallHe hnnum with (⟨x.p, x.q.img, x.q.vi, g.wi.ids, idxVal g.idx, .num v1 v2, M⟩ : Args V NameRec)
     (frame := F)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [applyCT, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     xent
@@ -110,7 +110,7 @@ theorem r_acall_lsucc' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
   xrun hk
   xcallHe hlsucc with (⟨x.p, x.q.img, x.q.vi, g.wi.ids, idxVal g.idx, .succ v1, M⟩ : Args V LevelRec)
     (frame := F)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [applyCT, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     xent
@@ -169,7 +169,7 @@ theorem r_acall_lmax' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
   xrun hk
   xcallHe hlmax with (⟨x.p, x.q.img, x.q.vi, g.wi.ids, idxVal g.idx, .max v1 v2, M⟩ : Args V LevelRec)
     (frame := F)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [applyCT, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     xent
@@ -230,7 +230,7 @@ theorem r_acall_limax' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
   xrun hk
   xcallHe hlimax with (⟨x.p, x.q.img, x.q.vi, g.wi.ids, idxVal g.idx, .imax v1 v2, M⟩ : Args V LevelRec)
     (frame := F)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [applyCT, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     xent
@@ -291,7 +291,7 @@ theorem r_acall_lparam' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat
   xrun hk
   xcallHe hlparam with (⟨x.p, x.q.img, x.q.vi, g.wi.ids, idxVal g.idx, .param v1, M⟩ : Args V LevelRec)
     (frame := F)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [applyCT, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     xent
@@ -350,7 +350,7 @@ theorem r_acall_bvar' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
   xrun hk
   xcallHe hbvar with (⟨x.p, x.q.img, x.q.vi, g.wi.ids, idxVal g.idx, .bvar v1, M⟩ : Args V ExprRec)
     (frame := F)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [applyCT, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     xent

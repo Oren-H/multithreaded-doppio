@@ -59,21 +59,21 @@ omit [XHost] in
 theorem split16 {lo T : BitVec 64} (h : lo.toNat + 16 ≤ T.toNat) :
     memRegion lo (T.toNat - lo.toNat) = memRegion (T - 8#64) 8 ∗ memRegion (T - 16#64) 8 ∗
       memRegion lo ((T - 16#64).toNat - lo.toNat) := by
-  rw [Wscoped.below8 (by omega), Wscoped.below8 (T := T - 8#64) (by rw [Wscoped.toNat_subk (a := 8) (by omega)]; omega),
-    Wscoped.sub_sub8 (a := 8) (b := 16) rfl (by decide) (by omega)]
+  rw [Wscoped.below8 (by lia), Wscoped.below8 (T := T - 8#64) (by rw [Wscoped.toNat_subk (a := 8) (by lia)]; lia),
+    Wscoped.sub_sub8 (a := 8) (b := 16) rfl (by decide) (by lia)]
 
 /-- A callee's stack 16 bytes below the entry's: its area and its return cell. -/
 theorem callee_area {lo T : BitVec 64} (h : StackArea lo T) (h16 : lo.toNat + 16 ≤ T.toNat) :
     StackArea lo (T - BitVec.ofNat 64 16) ∧ StackAt 0 (T - BitVec.ofNat 64 16) := by
   have ha := h.below (n := 16) h16
   refine ⟨ha, ha.guard (slack := 0) ?_⟩
-  rw [Wscoped.toNat_subk (a := 16) (by omega)]; omega
+  rw [Wscoped.toNat_subk (a := 16) (by lia)]; lia
 
 omit [XHost] in
 /-- The carry of `addl $1` not taken. -/
 theorem nc_of {g : BitVec 32} (h : decide (4294967296 ≤ 1 + g.toNat) = false) : g.toNat + 1 < 2 ^ 32 := by
   simp only [decide_eq_false_iff_not] at h
-  omega
+  lia
 
 omit [XHost] in
 /-- Opening a callee's post inside `wpS`. -/
@@ -116,7 +116,7 @@ theorem t_ret {x : WsArgs} {R : SepProp} {ra : Int64} {t st : MachineData} (gen'
     (hm : st.dmem ⊨ TMem x R ra t gen' ws' wsc') :
     wscoped2C.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, ⟨b, hres, hrax⟩⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [TMem, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj] at hm
   simp only [wscoped2C, MachineData.noMem, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   refine Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono_left ?_)) hm
@@ -151,12 +151,12 @@ theorem t_entry {k : Nat} (hk : XInfixAt code k) (hwrap : Wrap.wrapC.Meets 0 (Kr
   have hi0 : x.img.us.getD s.regs.rsi.toBitVec.toNat 0#32 = BitVec.setWidth 32
       (hdrAt x.img.us t.regs.rsi.toBitVec.toNat) := by
     rw [ConLecheX86.F2.Prove.F5.Wscoped.lo32_hdrAt, hsi']
-  have hsi32 : s.regs.rsi.toBitVec.toNat < 2 ^ 32 := by omega
-  have hsil : s.regs.rsi.toBitVec.toNat + 3 ≤ x.img.us.length := by omega
+  have hsi32 : s.regs.rsi.toBitVec.toNat < 2 ^ 32 := by lia
+  have hsil : s.regs.rsi.toBitVec.toNat + 3 ≤ x.img.us.length := by lia
   obtain ⟨harea', hstk'⟩ := callee_area harea hlo16
   simp only [TMem, WsCells, WscCells, LiftCells, MachineData.noMem, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   rw [← hsaved.2.2.2.2.2, ← hsaved.2.2.2.2.1, ← hsp,
-    split16 (lo := x.lo) (T := s.regs.rsp.toBitVec) (by rw [hsp]; omega)]
+    split16 (lo := x.lo) (T := s.regs.rsp.toBitVec) (by rw [hsp]; lia)]
   as_aux_lemma =>
     xrun hk
     ·
@@ -174,7 +174,7 @@ theorem t_entry {k : Nat} (hk : XInfixAt code k) (hwrap : Wrap.wrapC.Meets 0 (Kr
           simp only [TMem, WsCells, WscCells, LiftCells, MachineData.noMem, BitVec.sub_zero, memRegion_zero,
             SepProp.emp_sepConj]
           rw [← hsaved.2.2.2.2.2, ← hsaved.2.2.2.2.1, ← hsp,
-            split16 (lo := x.lo) (T := s.regs.rsp.toBitVec) (by rw [hsp]; omega)]
+            split16 (lo := x.lo) (T := s.regs.rsp.toBitVec) (by rw [hsp]; lia)]
           xsep hm
     ·
       have hb : x.img.us.getD s.regs.rsi.toBitVec.toNat 0#32 &&& 256#32 = 0#32 := by
@@ -187,7 +187,7 @@ theorem t_entry {k : Nat} (hk : XInfixAt code k) (hwrap : Wrap.wrapC.Meets 0 (Kr
           hst hwl hwok (Wscoped.ws_nofv hnf) rfl ?_
         simp only [TMem, WsCells, WscCells, LiftCells, MachineData.noMem, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
         rw [← hsaved.2.2.2.2.2, ← hsaved.2.2.2.2.1, ← hsp,
-          split16 (lo := x.lo) (T := s.regs.rsp.toBitVec) (by rw [hsp]; omega)]
+          split16 (lo := x.lo) (T := s.regs.rsp.toBitVec) (by rw [hsp]; lia)]
         xsep hm
     ·
       have hb : (x.img.us.getD s.regs.rsi.toBitVec.toNat 0#32 &&& 256#32 == 0#32) = false := by
@@ -201,21 +201,21 @@ theorem t_entry {k : Nat} (hk : XInfixAt code k) (hwrap : Wrap.wrapC.Meets 0 (Kr
           memRegion x.lo ((s.regs.rsp.toBitVec - 16#64).toNat - x.lo.toNat) ∗
           (X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec x.img.us) ∗ ((s.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim) ∗
           ((s.regs.r14.toBitVec + 37748736#64) ↦₆₄* x.wsc) ∗ R
-      case hd => omega
+      case hd => lia
       case hmem =>
         simp only [Wrap.wrapC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, memRegion_zero,
           emp_sepConj]
-        rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by bv_omega]
+        rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
         xent
       case hal =>
         show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0
-        rw [hsp]; bv_omega
+        rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       case hdf => exact hdf
       case hargs => exact ⟨hlen, hnw⟩
       case hacc => exact ⟨hwA, hw532, hr928⟩
       case hstk =>
         show StackAt 0 (s.regs.rsp.toBitVec - 8#64 - 8)
-        rw [hsp, show t.regs.rsp.toBitVec - 8#64 - 8 = t.regs.rsp.toBitVec - BitVec.ofNat 64 16 by bv_omega]
+        rw [hsp, show t.regs.rsp.toBitVec - 8#64 - 8 = t.regs.rsp.toBitVec - BitVec.ofNat 64 16 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
         exact hstk'
       case hend => intro _ _ _ h; exact h.elim
       case hret =>
@@ -232,7 +232,7 @@ theorem t_entry {k : Nat} (hk : XInfixAt code k) (hwrap : Wrap.wrapC.Meets 0 (Kr
             simp only [TMem, WsCells, WscCells, LiftCells, MachineData.noMem, BitVec.sub_zero, memRegion_zero,
               SepProp.emp_sepConj]
             rw [← hsaved.2.2.2.2.2, ← hsaved.2.2.2.2.1, ← hsp,
-              split16 (lo := x.lo) (T := s.regs.rsp.toBitVec) (by rw [hsp]; omega)]
+              split16 (lo := x.lo) (T := s.regs.rsp.toBitVec) (by rw [hsp]; lia)]
             xsep hm
 
 set_option maxHeartbeats 4000000 in
@@ -254,21 +254,21 @@ theorem t_run {k : Nat} (hk : XInfixAt code k) (hgo : wscopedGoC.Meets 0 (Kraken
   obtain ⟨harea', hstk'⟩ := callee_area harea hlo16
   simp only [TMem, WsCells, WscCells, LiftCells, MachineData.noMem, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   rw [← hsaved.2.2.2.2.2, ← hsaved.2.2.2.2.1, ← hsp,
-    split16 (lo := x.lo) (T := s.regs.rsp.toBitVec) (by rw [hsp]; omega)]
+    split16 (lo := x.lo) (T := s.regs.rsp.toBitVec) (by rw [hsp]; lia)]
   as_aux_lemma =>
     xrun hk
     xcallHe hgo with ({ x with gen := g, ws := ws } : WsArgs) (frame := F)
     case F =>
       exact (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ R
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [wscopedGoC, WsCells, WscCells, LiftCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64,
         memRegion_zero, emp_sepConj]
-      rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by bv_omega]
+      rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       xent
     case hal =>
       show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0
-      rw [hsp]; bv_omega
+      rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => exact hdf
     case hargs =>
       simp only [wscopedGoC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
@@ -276,11 +276,11 @@ theorem t_run {k : Nat} (hk : XInfixAt code k) (hgo : wscopedGoC.Meets 0 (Kraken
     case hacc =>
       simp only [wscopedGoC, WsAcc, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       refine ⟨hr15, hr56, hw532, hr928, hwA, ?_, hwT⟩
-      rw [hsp, show t.regs.rsp.toBitVec - 8#64 - 8 = t.regs.rsp.toBitVec - BitVec.ofNat 64 16 by bv_omega]
+      rw [hsp, show t.regs.rsp.toBitVec - 8#64 - 8 = t.regs.rsp.toBitVec - BitVec.ofNat 64 16 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       exact harea'
     case hstk =>
       show StackAt 0 (s.regs.rsp.toBitVec - 8#64 - 8)
-      rw [hsp, show t.regs.rsp.toBitVec - 8#64 - 8 = t.regs.rsp.toBitVec - BitVec.ofNat 64 16 by bv_omega]
+      rw [hsp, show t.regs.rsp.toBitVec - 8#64 - 8 = t.regs.rsp.toBitVec - BitVec.ofNat 64 16 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       exact hstk'
     case hend =>
       intro ra' a' s' hends hm'
@@ -301,7 +301,7 @@ theorem t_run {k : Nat} (hk : XInfixAt code k) (hgo : wscopedGoC.Meets 0 (Kraken
           hwok' hb hrax ?_
         simp only [TMem, WsCells, WscCells, LiftCells, MachineData.noMem, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
         rw [← hsaved.2.2.2.2.2, ← hsaved.2.2.2.2.1, ← hsp,
-          split16 (lo := x.lo) (T := s.regs.rsp.toBitVec) (by rw [hsp]; omega)]
+          split16 (lo := x.lo) (T := s.regs.rsp.toBitVec) (by rw [hsp]; lia)]
         xsep hm
 
 /-! ## The contract is met, given the callees -/
@@ -313,7 +313,7 @@ theorem wscoped2_meets_of {k : Nat} (hk : XInfixAt code k)
     (hwrap : Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :
     wscoped2C.Meets 0 (Kraken.Labels.label! "wscoped") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (tcuts x R ra t).runs_label
     (fun

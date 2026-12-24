@@ -52,14 +52,14 @@ theorem gen_carry {g : BitVec 32} (h : 2 ^ 32 ≤ 1 + g.toNat) : g + 1#32 = 0#32
   have := g.isLt
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_zero]
-  omega
+  lia
 
 /-- The fall-through: the generation did not wrap. -/
 theorem gen_nocarry {g : BitVec 32} (h : 1 + g.toNat < 2 ^ 32) : ¬ (g + 1#32 = 0#32) := by
   intro hq
   have hh := congrArg BitVec.toNat hq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_zero] at hh
-  omega
+  lia
 
 /-- The carry path: `walk_wrap` ran, so the area is `clearStamps` of its entry words and the generation 1. -/
 theorem walkOut_carry {x : ZsArgs} {S : BitVec 64} (hc : x.gen + 1#32 = 0#32) :

@@ -21,39 +21,39 @@ theorem fieldsOK2_of_eq' {us us' : List (BitVec 32)} {h : Nat} {v : Node}
     (H : ∀ m, h < m → m < h + v.units → us'.getD m 0 = us.getD m 0) (hf : FieldsOK2 us h v) :
     FieldsOK2 us' h v := by
   have U : ∀ j, h < j → j + 2 ≤ h + v.units → u64At us' j = u64At us j := fun j hj1 hj2 => by
-    unfold u64At; rw [H j hj1 (by omega), H (j + 1) (by omega) (by omega)]
+    unfold u64At; rw [H j hj1 (by lia), H (j + 1) (by lia) (by lia)]
   rcases v with ((i|⟨i, ty⟩|u|⟨n, ls⟩|⟨f, a⟩|⟨t, b⟩|⟨t, b⟩|⟨t, x, b⟩|x|x|⟨sn, i, e⟩)|
     (_|u|⟨u, w⟩|⟨u, w⟩|n)|hs|(_|⟨p, x⟩|⟨p, k⟩)|x|x)
   all_goals simp only [FieldsOK2] at hf ⊢
   all_goals simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ite_false, ite_true] at H U
-  · rw [U _ (by omega) (by omega)]; exact hf
-  · rw [U _ (by omega) (by omega)]; exact hf
-  · rw [U _ (by omega) (by omega)]; exact hf
-  · rw [U _ (by omega) (by omega)]; exact hf
-  · rw [H _ (by omega) (by omega), H _ (by omega) (by omega)]; exact hf
-  · rw [H _ (by omega) (by omega), H _ (by omega) (by omega)]; exact hf
-  · rw [H _ (by omega) (by omega), H _ (by omega) (by omega)]; exact hf
-  · rw [U (h + 2) (by omega) (by omega), U (h + 6) (by omega) (by omega)]; exact hf
+  · rw [U _ (by lia) (by lia)]; exact hf
+  · rw [U _ (by lia) (by lia)]; exact hf
+  · rw [U _ (by lia) (by lia)]; exact hf
+  · rw [U _ (by lia) (by lia)]; exact hf
+  · rw [H _ (by lia) (by lia), H _ (by lia) (by lia)]; exact hf
+  · rw [H _ (by lia) (by lia), H _ (by lia) (by lia)]; exact hf
+  · rw [H _ (by lia) (by lia), H _ (by lia) (by lia)]; exact hf
+  · rw [U (h + 2) (by lia) (by lia), U (h + 6) (by lia) (by lia)]; exact hf
   · intro hx
     have hx' : x < 2 ^ 64 := hx
     simp only [hx', ite_true] at U
-    rw [U _ (by omega) (by omega)]; exact hf hx
-  · rw [U _ (by omega) (by omega)]; exact hf
-  · rw [U (h + 2) (by omega) (by omega), U (h + 6) (by omega) (by omega)]; exact hf
-  · rw [U _ (by omega) (by omega)]; exact hf
-  · rw [U _ (by omega) (by omega)]; exact hf
-  · rw [U _ (by omega) (by omega)]; exact hf
-  · rw [U _ (by omega) (by omega)]; exact hf
-  · refine ⟨by rw [U _ (by omega) (by omega)]; exact hf.1, fun i hi => ?_⟩
-    rw [H (h + 4 + i) (by omega) (by omega)]
+    rw [U _ (by lia) (by lia)]; exact hf hx
+  · rw [U _ (by lia) (by lia)]; exact hf
+  · rw [U (h + 2) (by lia) (by lia), U (h + 6) (by lia) (by lia)]; exact hf
+  · rw [U _ (by lia) (by lia)]; exact hf
+  · rw [U _ (by lia) (by lia)]; exact hf
+  · rw [U _ (by lia) (by lia)]; exact hf
+  · rw [U _ (by lia) (by lia)]; exact hf
+  · refine ⟨by rw [U _ (by lia) (by lia)]; exact hf.1, fun i hi => ?_⟩
+    rw [H (h + 4 + i) (by lia) (by lia)]
     exact hf.2 i hi
-  · rw [U _ (by omega) (by omega)]; exact hf
-  · rw [U (h + 2) (by omega) (by omega), U (h + 6) (by omega) (by omega)]; exact hf
-  · refine ⟨by rw [U _ (by omega) (by omega)]; exact hf.1, fun j hj => ?_⟩
-    rw [U (h + 4 + 2 * j) (by omega) (by omega)]
+  · rw [U _ (by lia) (by lia)]; exact hf
+  · rw [U (h + 2) (by lia) (by lia), U (h + 6) (by lia) (by lia)]; exact hf
+  · refine ⟨by rw [U _ (by lia) (by lia)]; exact hf.1, fun j hj => ?_⟩
+    rw [U (h + 4 + 2 * j) (by lia) (by lia)]
     exact hf.2 j hj
-  · refine ⟨by rw [U _ (by omega) (by omega)]; exact hf.1, fun j hj => ?_⟩
-    rw [U (h + 4 + 2 * j) (by omega) (by omega)]
+  · refine ⟨by rw [U _ (by lia) (by lia)]; exact hf.1, fun j hj => ?_⟩
+    rw [U (h + 4 + 2 * j) (by lia) (by lia)]
     exact hf.2 j hj
 
 /-- A live node's start is not inside another live node's units. -/
@@ -63,7 +63,7 @@ theorem not_inside {st : Store} (hwf : st.WF2) {h j : Handle} {eh ej : Entry} (h
   subst e
   have := hwf.apart j ej m eh hj hh hjm
   simp only [Handle] at this
-  omega
+  lia
 
 /-- The header unit after the mark, zero-extended, is the header word with bit 10 cleared. -/
 theorem hdrAt_mark (u : BitVec 32) : (u &&& ~~~1024#32).setWidth 64 = u.setWidth 64 &&& ~~~1024#64 := by
@@ -72,8 +72,8 @@ theorem hdrAt_mark (u : BitVec 32) : (u &&& ~~~1024#32).setWidth 64 = u.setWidth
   have key : ∀ j, j < 32 → (1024#32).getLsbD j = (1024#64).getLsbD j := by decide
   simp only [BitVec.getLsbD_setWidth, BitVec.getLsbD_and, BitVec.getLsbD_not]
   by_cases h32 : i < 32
-  · simp only [h32, decide_true, Bool.true_and, show i < 64 by omega, key i h32]
-  · have : u.getLsbD i = false := BitVec.getLsbD_of_ge u i (by omega)
+  · simp only [h32, decide_true, Bool.true_and, show i < 64 by lia, key i h32]
+  · have : u.getLsbD i = false := BitVec.getLsbD_of_ge u i (by lia)
     simp [h32, this]
 
 /-- **The mark keeps the arena view**, at the R set with the node added. -/
@@ -93,13 +93,13 @@ theorem ArenaOK2.mark {st : Store} {vis : HSet} {us : List (BitVec 32)} (hwf : s
     · rw [hgh]
       unfold top5
       have e1 : hdrAt (us.set h (us.getD h 0 &&& ~~~1024#32)) h = hdrAt us h &&& ~~~1024#64 := by
-        unfold hdrAt; rw [getD_set_self2 (by omega)]; exact hdrAt_mark _
+        unfold hdrAt; rw [getD_set_self2 (by lia)]; exact hdrAt_mark _
       rw [e1]
       exact fld5_and_not1024 _
     · exact top5_of_getD (getD_set_ne2 (Ne.symm hgh))
   refine ⟨by simp only [List.length_set]; exact hlen, ?_, ?_, ?_, hfvr'⟩
-  · rw [getD_set_ne2 (by omega)]; exact har.unit0
-  · rw [getD_set_ne2 (by omega)]; exact har.unit1
+  · rw [getD_set_ne2 (by lia)]; exact har.unit0
+  · rw [getD_set_ne2 (by lia)]; exact har.unit1
   intro j ej hj
   have hj' : st.nodes[j]? = some ej := hj
   obtain ⟨hH, hF⟩ := har.node j ej hj
@@ -109,13 +109,13 @@ theorem ArenaOK2.mark {st : Store} {vis : HSet} {us : List (BitVec 32)} (hwf : s
     cases hj'
     refine ⟨?_, ?_⟩
     · have e1 : hdrAt (us.set j (us.getD j 0 &&& ~~~1024#32)) j = hdrAt us j &&& ~~~1024#64 := by
-        unfold hdrAt; rw [getD_set_self2 (by omega)]; exact hdrAt_mark _
+        unfold hdrAt; rw [getD_set_self2 (by lia)]; exact hdrAt_mark _
       rw [e1]
       have : ({ st with res := vis.insert j } : Store).resBit j = true := by
         simp [Store.resBit]
       rw [this]
       exact hdr_mark hH
-    · exact fieldsOK2_of_eq' (fun m h1 _ => getD_set_ne2 (by omega)) hF
+    · exact fieldsOK2_of_eq' (fun m h1 _ => getD_set_ne2 (by lia)) hF
   · refine ⟨?_, ?_⟩
     · have e1 : hdrAt (us.set h (us.getD h 0 &&& ~~~1024#32)) j = hdrAt us j := by
         unfold hdrAt; rw [getD_set_ne2 (Ne.symm hjh)]
@@ -182,7 +182,7 @@ theorem name_units {st : Store} {n : Handle} (hd : (st.decodeN n).isSome = true)
       | n v' => simp [Node.small]
       | _ => rw [hk] at hv; simp at hv
   have hun : ent.node.units = 2 * ent.node.words := by unfold Node.units; rw [hsm]; simp
-  exact ⟨ent, hent, by omega⟩
+  exact ⟨ent, hent, by lia⟩
 
 /-- The name test (unit `n + 4` of a name node) is kept by the walk. -/
 theorem NameOK.fresh {st : Store} {V : EnvV} {us us' : List (BitVec 32)} (hn : NameOK st V us)
@@ -190,7 +190,7 @@ theorem NameOK.fresh {st : Store} {V : EnvV} {us us' : List (BitVec 32)} (hn : N
   intro n hd
   obtain ⟨ent, hent, hw⟩ := name_units hd
   have hk : us'.getD (n + 4) 0 = us.getD (n + 4) 0 :=
-    hf.keep hwf hent (m := n + 4) (by simp only [Handle]; omega) (by simp only [Handle] at hw ⊢; omega)
+    hf.keep hwf hent (m := n + 4) (by simp only [Handle]; lia) (by simp only [Handle] at hw ⊢; lia)
   rw [u64At_low, hk, ← u64At_low]
   exact hn n hd
 
@@ -198,7 +198,7 @@ theorem NameOK.fresh {st : Store} {V : EnvV} {us us' : List (BitVec 32)} (hn : N
 
 theorem rd_unit64 {us : List (BitVec 32)} {j a : Nat} (hf : us.getD j 0 = BitVec.ofNat 32 a) (ha : a < 2 ^ 32) :
     (BitVec.setWidth 64 (us.getD j 0#32)).toNat = a := by
-  rw [BitVec.toNat_setWidth, unit_nat hf ha]; omega
+  rw [BitVec.toNat_setWidth, unit_nat hf ha]; lia
 
 /-- The low 32 bits of the header word `hdrAt us j` are unit `j`. -/
 theorem hdrAt_lo32 (us : List (BitVec 32)) (j : Nat) : BitVec.setWidth 32 (hdrAt us j) = us.getD j 0#32 := by
@@ -230,7 +230,7 @@ theorem u64At_lo_pack {us : List (BitVec 32)} {j a b : Nat} (h : u64At us j = pa
   rw [hn', BitVec.toNat_ofNat]
   unfold pack
   rw [BitVec.toNat_ofNat, Nat.mod_mod_of_dvd _ (by decide : 2 ^ 32 ∣ 2 ^ 64)]
-  omega
+  lia
 
 /-- The name test reads unit `n + 4`: zero iff the low half of `u64At us (n + 4)` is zero. -/
 theorem unit_zero_iff (us : List (BitVec 32)) (j : Nat) :

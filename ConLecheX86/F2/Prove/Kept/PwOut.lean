@@ -155,7 +155,7 @@ theorem walkPi_fuel {us : List (BitVec 32)} {cr : List (BitVec 64)} {live : Nat 
     split
     · rename_i h7
       obtain ⟨h2, hc, hl'⟩ := hok.pi t hl h7
-      exact walkPi_fuel hok f g _ (by omega) (by omega) hl'
+      exact walkPi_fuel hok f g _ (by lia) (by lia) hl'
     · rfl
 
 theorem walkApp_fuel {us : List (BitVec 32)} {cr : List (BitVec 64)} {live : Nat → Prop} (hok : OutWF us cr live) :
@@ -167,7 +167,7 @@ theorem walkApp_fuel {us : List (BitVec 32)} {cr : List (BitVec 64)} {live : Nat
     split
     · rename_i h5
       obtain ⟨h2, hc, hl'⟩ := hok.app t hl h5
-      exact walkApp_fuel hok f g _ (by omega) (by omega) hl'
+      exact walkApp_fuel hok f g _ (by lia) (by lia) hl'
     · rfl
 
 /-- One `forallE` step. -/
@@ -207,7 +207,7 @@ theorem key_ne {r : BitVec 64} (h : (BitVec.setWidth 32 r == 0#32) = false) : r.
   apply h'
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem key_eq {r : BitVec 64} (h : BitVec.setWidth 32 r = 0#32) : r.toNat % 2 ^ 32 = 0 := by
   have := congrArg BitVec.toNat h
@@ -215,12 +215,12 @@ theorem key_eq {r : BitVec 64} (h : BitVec.setWidth 32 r = 0#32) : r.toNat % 2 ^
 
 theorem zx_key (r : BitVec 64) : (BitVec.setWidth 64 (BitVec.setWidth 32 r)).toNat = r.toNat % 2 ^ 32 := by
   simp only [BitVec.toNat_setWidth]
-  omega
+  lia
 
 theorem zx_u (us : List (BitVec 32)) (i : Nat) : (BitVec.setWidth 64 (us.getD i 0#32)).toNat = u us i := by
   simp only [u, BitVec.toNat_setWidth]
   have := (us.getD i 0#32).isLt
-  omega
+  lia
 
 theorem u_lt (us : List (BitVec 32)) (i : Nat) : u us i < 2 ^ 32 := (us.getD i 0#32).isLt
 
@@ -293,14 +293,14 @@ omit [XHost] in
 /-- `16(%a,%r,8)`: the index of word `c + 2`. -/
 theorem idx2 {r : BitVec 64} {c : Nat} (hr : r.toNat = c) (hc : c < 2 ^ 32) :
     (r * 8#64 + 16#64).toNat / 8 = c + 2 := by
-  simp only [BitVec.toNat_add, BitVec.toNat_mul, hr, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_add, BitVec.toNat_mul, hr, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem tag_eq {v : BitVec 32} {k : Nat} (hk : k < 256) (h : BitVec.setWidth 8 v = BitVec.ofNat 8 k) :
     v.toNat % 256 = k := by
   have := congrArg BitVec.toNat h
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 omit [XHost] in
 theorem tag_ne {v : BitVec 32} {k : Nat} (hk : k < 256) (h : (BitVec.setWidth 8 v == BitVec.ofNat 8 k) = false) :
@@ -309,7 +309,7 @@ theorem tag_ne {v : BitVec 32} {k : Nat} (hk : k < 256) (h : (BitVec.setWidth 8 
   have e : BitVec.setWidth 8 v = BitVec.ofNat 8 k := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-    omega
+    lia
   simp [e] at h
 
 omit [XHost] in
@@ -321,7 +321,7 @@ theorem nz32 {v : BitVec 32} (h : (v == 0#32) = false) : (BitVec.setWidth 64 v).
   have := v.isLt
   simp only [BitVec.toNat_setWidth] at hz
   simp only [BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- A return with PWM unchanged, the rule not holding for the key. -/
 theorem o_ret {x : OArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
@@ -335,7 +335,7 @@ theorem o_ret {x : OArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
     show outAfter x (key t) = x.m
     simp only [outAfter, hn, ↓reduceIte]
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hax⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [outC, e, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   exact SepProp.Satisfies.mono (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.entails_refl _)) hm
 
@@ -400,7 +400,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ocode k) (x : OArgs) (R : SepProp) (ra 
     rw [bv_of_toNat (zx_key s.regs.r8.toBitVec)]
     have hK : key s = s.regs.r8.toBitVec.toNat % 2 ^ 32 := rfl
     have hk64 : (BitVec.ofNat 64 (s.regs.r8.toBitVec.toNat % 2 ^ 32)).toNat = key s :=
-      toNat_ofNat_of_lt (by omega)
+      toNat_ofNat_of_lt (by lia)
     have hk64' : (BitVec.ofNat 64 (s.regs.r8.toBitVec.toNat % 4294967296)).toNat = key s := hk64
     have hn : (BitVec.setWidth 64
         (x.us.getD ((BitVec.ofNat 64 (s.regs.r8.toBitVec.toNat % 4294967296)).toNat + 2) 0#32)).toNat =
@@ -412,7 +412,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ocode k) (x : OArgs) (R : SepProp) (ra 
     xstep 1
     rw [bv_of_toNat hn]
     have hn64 : (BitVec.ofNat 64 (u x.us (key s + 2))).toNat = u x.us (key s + 2) :=
-      toNat_ofNat_of_lt (by omega)
+      toNat_ofNat_of_lt (by lia)
     have hkt : key t = key s := by simp only [key, hr8]
     obtain ⟨rd1, ra1⟩ := hU.unit (BitVec.ofNat 64 (u x.us (key s + 2))) 16 4 rfl (by rw [hn64]; exact hn4)
     xstep 5
@@ -428,21 +428,21 @@ theorem r_entry {k : Nat} (hk : XInfixAt ocode k) (x : OArgs) (R : SepProp) (ra 
       have hiu : crIx x.us (key s) < 2 ^ 32 := u_lt _ _
       rw [bv_of_toNat hixe]
       have hix64 : (BitVec.ofNat 64 (crIx x.us (key s))).toNat = crIx x.us (key s) :=
-        toNat_ofNat_of_lt (by omega)
+        toNat_ofNat_of_lt (by lia)
       xstep 1
       first
         | have hT : (BitVec.setWidth 64 (BitVec.setWidth 32
               (x.cr.getD ((BitVec.ofNat 64 (crIx x.us (key s)) * 8#64 + 16#64).toNat / 8) 0#64))).toNat =
               crTy x.cr (crIx x.us (key s)) := by
-            rw [idx2 hix64 hiu]; simp only [crTy, BitVec.toNat_setWidth]; omega
+            rw [idx2 hix64 hiu]; simp only [crTy, BitVec.toNat_setWidth]; lia
           rw [bv_of_toNat hT]
         | have hT : (BitVec.setWidth 64 (BitVec.setWidth 32
               (x.cr.getD ((BitVec.ofNat 64 (crIx x.us (key s))).toNat + 2) 0#64 >>> 0))).toNat =
               crTy x.cr (crIx x.us (key s)) := by
-            rw [hix64]; simp only [crTy, BitVec.ushiftRight_zero, BitVec.toNat_setWidth]; omega
+            rw [hix64]; simp only [crTy, BitVec.ushiftRight_zero, BitVec.toNat_setWidth]; lia
           rw [bv_of_toNat hT]
       have hT64 : (BitVec.ofNat 64 (crTy x.cr (crIx x.us (key s)))).toNat = crTy x.cr (crIx x.us (key s)) :=
-        toNat_ofNat_of_lt (by omega)
+        toNat_ofNat_of_lt (by lia)
       have hTt : Tc x t = crTy x.cr (crIx x.us (key s)) := by unfold Tc; rw [hkt]
       have hdi' : (BitVec.ofNat 64 (s.regs.r8.toBitVec.toNat % 4294967296)).toNat = key t := hk64'.trans hkt.symm
       have hvt : t.regs.rax.toBitVec.toNat % 2 ^ 32 = x.v := by rw [← hax]; exact hv
@@ -467,7 +467,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ocode k) (x : OArgs) (R : SepProp) (ra 
         · exact ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hax, hdi', hlen, hvt, hpok, hok, hcb,
             ⟨hS, hB, hC, hM⟩, hstk, hal, h0t, hklt, hixt, hTlt, hnt⟩, hT64, hTv, h7, by rw [hTt]⟩
         · simp only [outC_pre, OCells, PwmCells]; rw [← h14, ← h15]; xsep hm
-        · omega
+        · lia
       ·
         have hg : (x.us.getD (BitVec.ofNat 64 (crTy x.cr (crIx x.us (key s)))).toNat 0#32 &&& 1024#32 ==
             0#32) = false := by assumption
@@ -520,7 +520,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ocode k) (x : OArgs) (R : SepProp) (ra 
         · exact ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hax, hdi', hlen, hvt, hpok, hok, hcb,
             ⟨hS, hB, hC, hM⟩, hstk, hal, h0t, hklt, hixt, hTlt, hnt⟩, hT64, hTv, h5, hA⟩
         · simp only [outC_pre, OCells, PwmCells]; rw [← h14, ← h15]; xsep hm
-        · omega
+        · lia
     ·
       xrun hk
       have ha2 : x.us.getD ((BitVec.ofNat 64 (u x.us (key s + 2))).toNat + 4) 0#32 = 0#32 := by assumption
@@ -575,7 +575,7 @@ theorem r_pi {k : Nat} (hk : XInfixAt ocode k) (x : OArgs) (R : SepProp) (ra : I
     xcut (.pi (u x.us (c + 2)))
     · exact ⟨hBase, hn, hcv', tag_eq (by decide) ht, hstep.symm.trans hwp⟩
     · simp only [outC_pre, OCells, PwmCells]; rw [← h14, ← h15]; xsep hm
-    · omega
+    · lia
   ·
     have ht7 : (BitVec.setWidth 8 (x.us.getD (BitVec.setWidth 64 (x.us.getD (s.regs.rsi.toBitVec.toNat + 2)
         0#32)).toNat 0#32) == 7#8) = false := by assumption
@@ -589,7 +589,7 @@ theorem r_pi {k : Nat} (hk : XInfixAt ocode k) (x : OArgs) (R : SepProp) (ra : I
     xcut .hd
     · exact ⟨hBase, hn.trans hH.symm, by rw [hH]; exact hcv'⟩
     · simp only [outC_pre, OCells, PwmCells]; rw [← h14, ← h15]; xsep hm
-    · omega
+    · lia
   ·
     have ht7 : (BitVec.setWidth 8 (x.us.getD (BitVec.setWidth 64 (x.us.getD (s.regs.rsi.toBitVec.toNat + 2)
         0#32)).toNat 0#32) == 7#8) = false := by assumption
@@ -602,7 +602,7 @@ theorem r_pi {k : Nat} (hk : XInfixAt ocode k) (x : OArgs) (R : SepProp) (ra : I
     xcut (.app (u x.us (c + 2)))
     · exact ⟨hBase, hn, hcv', tag_eq (by decide) ht5, hA⟩
     · simp only [outC_pre, OCells, PwmCells]; rw [← h14, ← h15]; xsep hm
-    · omega
+    · lia
 
 set_option maxHeartbeats 4000000 in
 theorem r_app {k : Nat} (hk : XInfixAt ocode k) (x : OArgs) (R : SepProp) (ra : Int64) (t : MachineData)
@@ -634,7 +634,7 @@ theorem r_app {k : Nat} (hk : XInfixAt ocode k) (x : OArgs) (R : SepProp) (ra : 
     xcut (.app (u x.us (c + 1)))
     · exact ⟨hBase, hn, hcv', tag_eq (by decide) ht, hstep.symm.trans hwa⟩
     · simp only [outC_pre, OCells, PwmCells]; rw [← h14, ← h15]; xsep hm
-    · omega
+    · lia
   ·
     have ht5 : (BitVec.setWidth 8 (x.us.getD (BitVec.setWidth 64 (x.us.getD (s.regs.rsi.toBitVec.toNat + 1)
         0#32)).toNat 0#32) == 5#8) = false := by assumption
@@ -645,7 +645,7 @@ theorem r_app {k : Nat} (hk : XInfixAt ocode k) (x : OArgs) (R : SepProp) (ra : 
     xcut .hd
     · exact ⟨hBase, hn.trans hH.symm, by rw [hH]; exact hcv'⟩
     · simp only [outC_pre, OCells, PwmCells]; rw [← h14, ← h15]; xsep hm
-    · omega
+    · lia
 
 set_option maxHeartbeats 4000000 in
 theorem r_hd {k : Nat} (hk : XInfixAt ocode k) (hp : pwmPutC.Meets 0 (Kraken.Labels.label! "pwm_put"))
@@ -692,21 +692,21 @@ theorem r_hd {k : Nat} (hk : XInfixAt ocode k) (hp : pwmPutC.Meets 0 (Kraken.Lab
       have hiu : crIx x.us (headOf x.us (Tc x t)) < 2 ^ 32 := u_lt _ _
       rw [bv_of_toNat hixe]
       have hix64 : (BitVec.ofNat 64 (crIx x.us (headOf x.us (Tc x t)))).toNat = crIx x.us (headOf x.us (Tc x t)) :=
-        toNat_ofNat_of_lt (by omega)
+        toNat_ofNat_of_lt (by lia)
       xstep 1
       first
         | have hT : (BitVec.setWidth 64 (BitVec.setWidth 32
               (x.cr.getD ((BitVec.ofNat 64 (crIx x.us (headOf x.us (Tc x t))) * 8#64 + 16#64).toNat / 8) 0#64))).toNat =
               crTy x.cr (crIx x.us (headOf x.us (Tc x t))) := by
-            rw [idx2 hix64 hiu]; simp only [crTy, BitVec.toNat_setWidth]; omega
+            rw [idx2 hix64 hiu]; simp only [crTy, BitVec.toNat_setWidth]; lia
           rw [bv_of_toNat hT]
         | have hT : (BitVec.setWidth 64 (BitVec.setWidth 32
               (x.cr.getD ((BitVec.ofNat 64 (crIx x.us (headOf x.us (Tc x t)))).toNat + 2) 0#64 >>> 0))).toNat =
               crTy x.cr (crIx x.us (headOf x.us (Tc x t))) := by
-            rw [hix64]; simp only [crTy, BitVec.ushiftRight_zero, BitVec.toNat_setWidth]; omega
+            rw [hix64]; simp only [crTy, BitVec.ushiftRight_zero, BitVec.toNat_setWidth]; lia
           rw [bv_of_toNat hT]
       have hT64 : (BitVec.ofNat 64 (crTy x.cr (crIx x.us (headOf x.us (Tc x t))))).toNat =
-          crTy x.cr (crIx x.us (headOf x.us (Tc x t))) := toNat_ofNat_of_lt (by omega)
+          crTy x.cr (crIx x.us (headOf x.us (Tc x t))) := toNat_ofNat_of_lt (by lia)
       obtain ⟨rd3, ra3⟩ := hU.unit0 (BitVec.ofNat 64 (crTy x.cr (crIx x.us (headOf x.us (Tc x t))))) (by rw [hT64]; exact hty)
       xrun hk
       ·
@@ -732,7 +732,7 @@ theorem r_hd {k : Nat} (hk : XInfixAt ocode k) (hp : pwmPutC.Meets 0 (Kraken.Lab
           ⟨h0, hix0, hTn, fun _ => ⟨hixH, hn0⟩⟩ hm
         show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec)).toNat % 2 ^ 32 = x.v
         simp only [BitVec.toNat_setWidth, hax]
-        omega
+        lia
     ·
       xrun hk
       have ha2 : x.us.getD ((BitVec.setWidth 64 (x.us.getD (s.regs.rsi.toBitVec.toNat + 2) 0#32)).toNat + 4)
@@ -757,12 +757,12 @@ theorem r_hd {k : Nat} (hk : XInfixAt ocode k) (hp : pwmPutC.Meets 0 (Kraken.Lab
       ⟨h0, hix0, hTn, fun h => absurd h h4'⟩ hm
     show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec)).toNat % 2 ^ 32 = x.v
     simp only [BitVec.toNat_setWidth, hax]
-    omega
+    lia
 
 theorem out_meets {k : Nat} (hk : XInfixAt ocode k) (hp : pwmPutC.Meets 0 (Kraken.Labels.label! "pwm_put")) :
     outC.Meets 0 (Kraken.Labels.label! "prop_pw__out") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun
       | .entry => r_entry hk x R ra t

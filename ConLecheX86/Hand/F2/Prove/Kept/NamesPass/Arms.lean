@@ -39,9 +39,9 @@ theorem pass_arms_pre (hO : ConLecheX86.F2.Compose.Bridge.CcvArmsB.EnsureSort.Ou
   obtain ⟨hlt, hlv, hway⟩ := valRec_facts hRL hval
   have hcur : CurW O y.σ y.g := hcurOK
   have hjK : j + lpsWords y.a.cv.lps.length ≤ y.d.bw.length := Nat.le_trans hat.1 htop
-  have hj : j ≤ y.d.bw.length := by omega
-  have hsl : ((y.d.bw.drop j).take (lpsWords y.a.cv.lps.length)).length = lpsWords y.a.cv.lps.length := by rw [List.length_take, List.length_drop]; omega
-  have hn : y.a.cv.lps.length + 1 ≤ 2 * ((y.d.bw.drop j).take (lpsWords y.a.cv.lps.length)).length := by rw [hsl]; unfold lpsWords; omega
+  have hj : j ≤ y.d.bw.length := by lia
+  have hsl : ((y.d.bw.drop j).take (lpsWords y.a.cv.lps.length)).length = lpsWords y.a.cv.lps.length := by rw [List.length_take, List.length_drop]; lia
+  have hn : y.a.cv.lps.length + 1 ≤ 2 * ((y.d.bw.drop j).take (lpsWords y.a.cv.lps.length)).length := by rw [hsl]; unfold lpsWords; lia
   have hpl := pvOf_length hn
   have hsplit := fun σ g => acells_split M O y.S y.B y.d σ g j (lpsWords y.a.cv.lps.length) y.a.cv.lps.length hj hn
   have e : (namesPassCR (ConLecheX86.F2.Prove.F9.Arms.WholeM.armsWhole M O L)).pre y t.noMem = (⌜ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW O M y.S y.B y.σ y.g⌝ ∗

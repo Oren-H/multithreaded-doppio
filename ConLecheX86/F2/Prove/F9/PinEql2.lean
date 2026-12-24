@@ -34,7 +34,7 @@ theorem live_l {st : Store} {us : List (BitVec 32)} (hwf : st.WF2) (har : ArenaO
   have h6 : ent.node.units = 6 := by rw [hev]; cases v <;> rfl
   rw [h6] at h1
   simp only [Handle] at *
-  omega
+  lia
 
 omit [XHost] in
 /-- The tag byte of a live node: byte 0 of its header unit. -/
@@ -47,7 +47,7 @@ theorem rd_tag2 {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h :
   rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, ← ht]
   simp only [ConLecheX86.Prove.Store.fld, ConLecheX86.Prove.Store.hdrAt, BitVec.toNat_setWidth, Nat.pow_zero, Nat.div_one, Nat.shiftRight_zero]
   show (us.getD h 0#32).toNat % 2 ^ 8 = (us.getD h 0#32).toNat % 2 ^ 64 % 2 ^ 8 % 2 ^ 8
-  omega
+  lia
 
 omit [XHost] in
 /-- The tag byte of a live node read through the 64-bit load at the node (`movq (%r15,%rsi,4)`, then `%al`). -/
@@ -61,7 +61,7 @@ theorem rd_tag2q {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h 
   simp only [BitVec.toNat_setWidth, ConLecheX86.Prove.Store.u64At]
   rw [BitVec.toNat_append_eq_mul_add]
   show ((us.getD (h + 1) 0).toNat * 2 ^ 32 + (us.getD h 0).toNat) % 2 ^ 8 = (us.getD h 0).toNat % 2 ^ 8
-  omega
+  lia
 
 omit [XHost] in
 /-- The F_LPARAM bit (bit 9 of the header unit) is the store's `hasLP`; the header unit is the low half of the
@@ -80,7 +80,7 @@ theorem rd_lp2 {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h : 
     have h1 := (us.getD (h + 1) 0).isLt
     simp only [BitVec.toNat_setWidth, ConLecheX86.Prove.Store.u64At, ConLecheX86.Prove.Store.hdrAt]
     rw [BitVec.toNat_append_eq_mul_add]
-    omega
+    lia
   rw [e, ConLecheX86.Prove.F10.B3.rd_and512_iff, hh, hlp]
   simp
 
@@ -140,8 +140,8 @@ theorem beq_bv {a b : BitVec 64} {x y : Nat} (ha : a.toNat = x) (hb : b.toNat = 
 omit [XHost] in
 theorem beq_bv32 {a b : BitVec 64} {x y : Nat} (ha : a.toNat = x) (hb : b.toNat = y) (hx : x < 2 ^ 32)
     (hy : y < 2 ^ 32) : (BitVec.setWidth 32 a == BitVec.setWidth 32 b) = decide (x = y) := by
-  have e1 : (BitVec.setWidth 32 a).toNat = x := by rw [BitVec.toNat_setWidth, ha]; omega
-  have e2 : (BitVec.setWidth 32 b).toNat = y := by rw [BitVec.toNat_setWidth, hb]; omega
+  have e1 : (BitVec.setWidth 32 a).toNat = x := by rw [BitVec.toNat_setWidth, ha]; lia
+  have e2 : (BitVec.setWidth 32 b).toNat = y := by rw [BitVec.toNat_setWidth, hb]; lia
   by_cases h : x = y
   · subst h; have : BitVec.setWidth 32 a = BitVec.setWidth 32 b := BitVec.eq_of_toNat_eq (e1.trans e2.symm)
     simp [this]
@@ -172,7 +172,7 @@ theorem tag_eq_of {w : BitVec 64} {v : ConLecheX86.Model.Node} {c : Nat}
   have := congrArg BitVec.toNat h
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this
   have h1 := ConLecheX86.Prove.F10.B3.rd_tagOf_lt v
-  omega
+  lia
 
 omit [XHost] in
 theorem tag32_eq_iff (v w : ConLecheX86.Model.Node) :
@@ -184,7 +184,7 @@ theorem tag32_eq_iff (v w : ConLecheX86.Model.Node) :
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at e
     have h1 := ConLecheX86.Prove.F10.B3.rd_tagOf_lt v
     have h2 := ConLecheX86.Prove.F10.B3.rd_tagOf_lt w
-    omega
+    lia
   · intro h; rw [h]
 
 omit [XHost] in
@@ -192,7 +192,7 @@ theorem below8 {lo T : BitVec 64} (h : lo.toNat + 8 ≤ T.toNat) :
     memRegion lo (T.toNat - lo.toNat) = memRegion (T - 8#64) 8 ∗ memRegion lo ((T - 8#64).toNat - lo.toNat) := by
   have hT := T.isLt
   have e : (T - 8#64).toNat = T.toNat - 8 := by
-    rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; lia
   rw [memRegion_split_below (n := 8) h, e]
 
 omit [XHost] in
@@ -201,23 +201,23 @@ theorem sub_sub8 {T : BitVec 64} {a b : Nat} (hab : a + 8 = b) (_hb : b < 2 ^ 64
   apply BitVec.eq_of_toNat_eq
   have hT := T.isLt
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem toNat_subk {T : BitVec 64} {a : Nat} (h : a ≤ T.toNat) : (T - BitVec.ofNat 64 a).toNat = T.toNat - a := by
   have hT := T.isLt
-  rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 /-- The four 8-byte frames below `T` cut from the stack area. -/
 theorem frame_split {lo T : BitVec 64} (h : lo.toNat + 32 ≤ T.toNat) :
     memRegion lo (T.toNat - lo.toNat) = memRegion (T - 8#64) 8 ∗ memRegion (T - 16#64) 8 ∗
       memRegion (T - 24#64) 8 ∗ memRegion (T - 32#64) 8 ∗ memRegion lo ((T - 32#64).toNat - lo.toNat) := by
-  rw [below8 (by homega), below8 (T := T - 8#64) (by rw [toNat_subk (a := 8) (by homega)]; omega),
+  rw [below8 (by homega), below8 (T := T - 8#64) (by rw [toNat_subk (a := 8) (by homega)]; lia),
     sub_sub8 (a := 8) (b := 16) rfl (by decide) (by homega),
-    below8 (T := T - 16#64) (by rw [toNat_subk (a := 16) (by homega)]; omega),
+    below8 (T := T - 16#64) (by rw [toNat_subk (a := 16) (by homega)]; lia),
     sub_sub8 (a := 16) (b := 24) rfl (by decide) (by homega),
-    below8 (T := T - 24#64) (by rw [toNat_subk (a := 24) (by homega)]; omega),
+    below8 (T := T - 24#64) (by rw [toNat_subk (a := 24) (by homega)]; lia),
     sub_sub8 (a := 24) (b := 32) rfl (by decide) (by homega)]
 
 omit [XHost] in
@@ -226,7 +226,7 @@ theorem sub_24_8 {T : BitVec 64} (_h : 32 ≤ T.toNat) : T - 24#64 - 8 = T - 32#
   have hT := T.isLt
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
   show (2 ^ 64 - 8 + ((2 ^ 64 - 24 % 2 ^ 64 + T.toNat) % 2 ^ 64)) % 2 ^ 64 = _
-  omega
+  lia
 
 omit [XHost] in
 /-- **A frame of three saved words given back**: the return cell, the three cells and the callee's return cell
@@ -259,7 +259,7 @@ omit [XHost] in
 theorem not_ult {a b : BitVec 64} (h : a.ult b = false) : b.toNat ≤ a.toNat := by
   have e : a.ult b = decide (a.toNat < b.toNat) := rfl
   rw [e, decide_eq_false_iff_not] at h
-  omega
+  lia
 
 omit [XHost] in
 /-- The H area cut at the pin's slots. -/
@@ -292,8 +292,8 @@ omit [XHost] in
 theorem lr_val {lw : List (BitVec 64)} {oR j off : Nat} (hoff : off = 8 * oR + 4 + 4 * j) :
     (BitVec.setWidth 32 (lw.getD (off / 8) 0#64 >>> (8 * (off % 8)))).toNat =
       ConLecheX86.Prove.F1.Decl.u32At lw oR (j + 1) := by
-  have e1 : off / 8 = oR + (j + 1) / 2 := by omega
-  have e2 : 8 * (off % 8) = 32 * ((j + 1) % 2) := by omega
+  have e1 : off / 8 = oR + (j + 1) / 2 := by lia
+  have e2 : 8 * (off % 8) = 32 * ((j + 1) % 2) := by lia
   have e : ConLecheX86.Prove.F1.Decl.u32At lw oR (j + 1) =
       (lw.getD (oR + (j + 1) / 2) 0#64).toNat / 2 ^ (32 * ((j + 1) % 2)) % 2 ^ 32 := rfl
   rw [e, e1, e2, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]

@@ -24,7 +24,7 @@ theorem mkKey_toNat {e d k : Nat} (he : e < 2 ^ 32) (hd : d < 2 ^ 16) :
   have hk := kF_lt k
   unfold mkKey
   rw [BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- `rdx = kF k << 48 | d << 32 | e` is the key `mkKey e d k`. -/
 theorem key_regs3 {re rd : BitVec 64} {e d k : Nat} (hre : re.toNat = e) (hrd : rd.toNat = d)
@@ -34,8 +34,8 @@ theorem key_regs3 {re rd : BitVec 64} {e d k : Nat} (hre : re.toNat = e) (hrd : 
   have hk := kF_lt k
   rw [mkKey_toNat he hd, BitVec.toNat_or, BitVec.toNat_or, BitVec.toNat_shiftLeft, BitVec.toNat_shiftLeft,
     BitVec.toNat_ofNat, hre, hrd, Nat.shiftLeft_eq, Nat.shiftLeft_eq,
-    Nat.mod_eq_of_lt (by omega : kF k < 2 ^ 64), Nat.mod_eq_of_lt (by omega : kF k * 2 ^ 48 < 2 ^ 64),
-    Nat.mod_eq_of_lt (by omega : d * 2 ^ 32 < 2 ^ 64)]
+    Nat.mod_eq_of_lt (by lia : kF k < 2 ^ 64), Nat.mod_eq_of_lt (by lia : kF k * 2 ^ 48 < 2 ^ 64),
+    Nat.mod_eq_of_lt (by lia : d * 2 ^ 32 < 2 ^ 64)]
   generalize kF k = k at hk ⊢
   have e1 : k * 2 ^ 48 = (2 ^ 16 * k) <<< 32 := by
     rw [Nat.shiftLeft_eq, Nat.mul_comm (2 ^ 16) k, Nat.mul_assoc, ← Nat.pow_add]
@@ -43,7 +43,7 @@ theorem key_regs3 {re rd : BitVec 64} {e d k : Nat} (hre : re.toNat = e) (hrd : 
   have e3 : (2 ^ 16 * k ||| d) <<< 32 = 2 ^ 32 * (2 ^ 16 * k + d) := by
     rw [← Nat.two_pow_add_eq_or_of_lt hd, Nat.shiftLeft_eq, Nat.mul_comm]
   rw [e1, e2, ← Nat.shiftLeft_or_distrib, e3, ← Nat.two_pow_add_eq_or_of_lt he]
-  omega
+  lia
 
 /-- The key's fields do not overlap: the key names one visit. -/
 theorem mkKey_inj {n e d k e' d' k' : Nat} (he : e < 2 ^ 32) (hd : d < 2 ^ 16) (hk : KOK n k)
@@ -53,7 +53,7 @@ theorem mkKey_inj {n e d k e' d' k' : Nat} (he : e < 2 ^ 32) (hd : d < 2 ^ 16) (
   rw [mkKey_toNat he hd, mkKey_toNat he' hd'] at this
   have h1 := kF_lt k
   have h2 := kF_lt k'
-  exact ⟨by omega, by omega, kF_inj hk hk' (by omega)⟩
+  exact ⟨by lia, by lia, kF_inj hk hk' (by lia)⟩
 
 /-! ## The slot -/
 
@@ -67,7 +67,7 @@ theorem slot_off (key : BitVec 64) :
   have hc : key * WHC = 11400714819323198485#64 * key := BitVec.mul_comm _ _
   rw [hc]
   have := (11400714819323198485#64 * key).isLt
-  omega
+  lia
 
 /-! ## The hit -/
 
@@ -78,7 +78,7 @@ theorem memo_hit_stable {q : Rest} {args : Array Handle} {n : Nat} {st : Store} 
     (hq : q.on = true → E.hasLevelParam = false) (he : e < 2 ^ 32) (hd : d < 2 ^ 16) (hk : KOK n k)
     (hkey : wKey ws (slotOf (mkKey e d k)) = mkKey e d k) (hgen : wGen ws (slotOf (mkKey e d k)) = gen) :
     StableAt args n k e d st (wRes ws (slotOf (mkKey e d k))).toNat := by
-  have h0 : kslot 0 (slotOf (mkKey e d k)) = slotOf (mkKey e d k) := by show 0 * kSlots + _ = _; omega
+  have h0 : kslot 0 (slotOf (mkKey e d k)) = slotOf (mkKey e d k) := by show 0 * kSlots + _ = _; lia
   have hp := memo_hit hm (slotOf_lt (mkKey e d k)) (k := 0) (key := mkKey e d k) (by rw [h0]; exact hkey)
     (by rw [h0]; exact hgen)
   rw [h0] at hp
@@ -123,7 +123,7 @@ theorem memoInv_put {q : Rest} {As : Array Expr} {args : Array Handle} {n : Nat}
     (hrun : instRevGoF2 memoNever args n k e d { st := st0 } = some (r, { st := st' })) (hwf' : st'.WF)
     (hx : Ext st0 st') :
     MemoInv q args n st' gen (wPut ws (slotOf (mkKey e d k)) (mkKey e d k) gen res) := by
-  have h0 : kslot 0 (slotOf (mkKey e d k)) = slotOf (mkKey e d k) := by show 0 * kSlots + _ = _; omega
+  have h0 : kslot 0 (slotOf (mkKey e d k)) = slotOf (mkKey e d k) := by show 0 * kSlots + _ = _; lia
   have hp : RevSlot q args n st' (mkKey e d k) res := by
     intro e' d' k' hk' he' hd' hk''
     obtain ⟨rfl, rfl, rfl⟩ := mkKey_inj he hd16 hk16 he' hd' hk'' hk'
@@ -139,6 +139,6 @@ theorem memoInv_put {q : Rest} {As : Array Expr} {args : Array Handle} {n : Nat}
 /-- The put keeps (WG). -/
 theorem stamps_put_slot {gen : BitVec 32} {ws : List (BitVec 64)} (hs : StampsLe gen ws) (hlen : ws.length = aWords)
     (key : BitVec 64) (res : BitVec 32) : StampsLe gen (wPut ws (slotOf key) key gen res) :=
-  stamps_put hs _ (by have := slotOf_lt key; rw [hlen]; simp only [aWords, kWords, kSlots] at *; omega) key res
+  stamps_put hs _ (by have := slotOf_lt key; rw [hlen]; simp only [aWords, kWords, kSlots] at *; lia) key res
 
 end ConLecheX86.F2.Prove.Walk.GoM

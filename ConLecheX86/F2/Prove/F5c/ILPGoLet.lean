@@ -113,7 +113,7 @@ theorem r_letT {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.
   obtain ⟨hwS, hwB, hwA, hwL, hwP⟩ := hsacc.of_grow hls.step.1
   have hcs : cStackSlack = 331776 := rfl
   have hfit1 := hfit.1
-  have hlo56 : x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have hlo56 : x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by lia
   obtain ⟨hrs, hws⟩ := StackArea.guard harea (slack := 56) hlo56
   rw [← hsp] at hrs hws
   rw [Let.mem7_eq x R ra t _ w0 w1 w2 w3 hr]
@@ -179,7 +179,7 @@ theorem r_letV {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.
   obtain ⟨hwS, hwB, hwA, hwL, hwP⟩ := hsacc.of_grow hls.step.1
   have hcs : cStackSlack = 331776 := rfl
   have hfit1 := hfit.1
-  have hlo56 : x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have hlo56 : x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by lia
   obtain ⟨hrs, hws⟩ := StackArea.guard harea (slack := 56) hlo56
   rw [← hsp] at hrs hws
   rw [Let.mem7_eq x R ra t _ _ w1 w2 w3 hr]
@@ -245,15 +245,15 @@ theorem r_letB {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.
     rw [hsp]; exact (BitVec.sub_add_cancel _ _).symm
   have hcs : cStackSlack = 331776 := rfl
   have hfit1 := hfit.1
-  have hlo56 : x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have hlo56 : x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by lia
   obtain ⟨hrs, hws⟩ := StackArea.guard harea (slack := 56) hlo56
   rw [← hsp] at hrs hws
   rw [Let.mem7_eq x R ra t _ _ _ w2 w3 hr]
   rw [← h15, ← h14]
   simp only [Let.M7]
   have hrax : s.regs.rax.toBitVec.toNat < 2 ^ 32 := hr32
-  have hty'n := ConLecheX86.Prove.F5c.ILPGo.Let.toNat_ofNat64 (n := ty') (by omega)
-  have hv'n := ConLecheX86.Prove.F5c.ILPGo.Let.toNat_ofNat64 (n := v') (by omega)
+  have hty'n := ConLecheX86.Prove.F5c.ILPGo.Let.toNat_ofNat64 (n := ty') (by lia)
+  have hv'n := ConLecheX86.Prove.F5c.ILPGo.Let.toNat_ofNat64 (n := v') (by lia)
   have hd1 : (ls.st.decodeE ty').isSome := isSome_ext hx1 hgr1.2.2
   have hd2 : (ls.st.decodeE v').isSome := isSome_ext hx2 hgr2.2.2
   xrun hk
@@ -282,7 +282,7 @@ theorem r_letB {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.
       hvacc' hg' hfw'
     xrun hk
     xcut (.out s'.regs.rax.toBitVec.toNat ⟨st', img', vi', ls.ws⟩)
-    · exact ⟨⟨by rw [hsp]; bv_omega, hbx, hbp, h12, h14, h15, rfl, hkept, hF, hlim⟩, hrun, rfl, hr2, hls'⟩
+    · exact ⟨⟨by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), hbx, hbp, h12, h14, h15, rfl, hkept, hF, hlim⟩, hrun, rfl, hr2, hls'⟩
     · exact SepProp.Satisfies.mono (mem7_mem3 hlo56) (Let.mem7_of hr (by rw [h15]) (by rw [h14]) hm)
 
 end ConLecheX86.F2.Prove.F5c.ILPGo

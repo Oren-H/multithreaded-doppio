@@ -24,10 +24,10 @@ theorem split2 {lo r : BitVec 64} (hlo : lo.toNat + 16 ≤ r.toNat) :
       memRegion lo ((r - 16#64).toNat - lo.toNat) := by
   have hr := r.isLt
   have e16 : (r - 16#64).toNat = r.toNat - 16 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [memRegion_split_below (n := 16) hlo, e16]
-  have s1 := memRegion_split (r - 16#64) 8 8 (by omega)
-  have e1 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by bv_omega
+  have s1 := memRegion_split (r - 16#64) 8 8 (by lia)
+  have e1 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e0 : r - BitVec.ofNat 64 16 = r - 16#64 := rfl
   rw [e1] at s1
   rw [e0, s1]
@@ -60,7 +60,7 @@ theorem crec_ne_zero {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} {c :
     rw [h0] at hax
     have := congrArg BitVec.toNat hax
     rw [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat] at this
-    omega
+    lia
   · have h1 := hok.1
     have h2 := hrep.rt_le
     have h3 := hrep.rb_geom
@@ -68,7 +68,7 @@ theorem crec_ne_zero {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} {c :
     rw [h0] at hax
     have := congrArg BitVec.toNat hax
     rw [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat] at this
-    omega
+    lia
 
 theorem baseW_ne {e : EnvImg} (h : (baseW e == 0#64) = false) : e.n = 0 := by
   unfold baseW at h
@@ -91,7 +91,7 @@ theorem cf_ret {x : CArgs} {R : SepProp} {ra : Int64} {t st : MachineData} (f' :
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (FindCells x f' t.regs.rsp.toBitVec ∗ R)) :
     crFindX.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [crFindX, crFindC, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   refine SepProp.Satisfies.mono
     (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.sepConj_mono_left ?_)) hm
@@ -134,7 +134,7 @@ theorem rf_entry {k : Nat} (hk : XInfixAt code k) (hef : envFindXL.Meets 0 (Krak
   have hnw := ConLecheX86.F2.Prove.Env.name_word_lt_nat hok hnv
   have hn0 := ConLecheX86.F2.Prove.Env.name_pos_nat hok hnv
   have hcap := ConLecheX86.F2.Prove.Env.ws_cap_nat hok
-  have hdi4 : s.regs.rdi.toBitVec.toNat + 4 < x.img.us.length := by omega
+  have hdi4 : s.regs.rdi.toBitVec.toNat + 4 < x.img.us.length := by lia
   have hspl := split2 (lo := x.lo) (r := s.regs.rsp.toBitVec) (by rw [hsp]; exact hlo)
   rw [show crFindX.pre x t.noMem = FindCells x x.f t.regs.rsp.toBitVec from rfl]
   simp only [FindCells, StoreCells2, HotCellsApp2, HotCells, EnvCells, FuelCell]
@@ -143,20 +143,20 @@ theorem rf_entry {k : Nat} (hk : XInfixAt code k) (hef : envFindXL.Meets 0 (Krak
   have h14r : s.regs.r14 = t.regs.r14 := by rw [hregs]
   have h15r : s.regs.r15 = t.regs.r15 := by rw [hregs]
   have hal0 : (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0 := by
-    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := t.regs.rsp.toBitVec.isLt; omega
+    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := t.regs.rsp.toBitVec.isLt; lia
   have hstk : StackAt 0 (s.regs.rsp.toBitVec - 8#64 - 8#64) := by
     have h1 := hsa.below (n := 16) hlo
     have h2 := StackArea.guard (slack := 0) h1 (by
-      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := t.regs.rsp.toBitVec.isLt; omega)
-    rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 8#64 - 8#64 by rw [hsp]; bv_omega] at h2
+      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := t.regs.rsp.toBitVec.isLt; lia)
+    rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 8#64 - 8#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h2
     exact h2
-  have e16 : s.regs.rsp.toBitVec - 8#64 - 8#64 = s.regs.rsp.toBitVec - 16#64 := by bv_omega
+  have e16 : s.regs.rsp.toBitVec - 8#64 - 8#64 = s.regs.rsp.toBitVec - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   xrun hk
   ·
     refine wpS_callR' (x := ⟨x.st, x.V, x.img, x.e, x.h, 0, x.f⟩) (D := 8)
       (F := (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ memRegion x.lo ((s.regs.rsp.toBitVec - 16#64).toNat - x.lo.toNat) ∗ R)
-      (by xtgt) hef (by omega) (by decide) ?_ hal0 hdf ⟨⟨hok, hrep, ⟨v, hnv⟩, hdis⟩, hf64⟩ ?_ ?_ ⟨hsacc', heacc'⟩ hstk
+      (by xtgt) hef (by lia) (by decide) ?_ hal0 hdf ⟨⟨hok, hrep, ⟨v, hnv⟩, hdis⟩, hf64⟩ ?_ ?_ ⟨hsacc', heacc'⟩ hstk
     · simp only [envFindXL, ConLecheX86.F2.Prove.Env.envFindC, callEntry, Reg64s.get64, Reg64s.set64, StoreCells2, HotCellsApp2,
         HotCells, EnvCells, FuelCell]
       rw [e16]
@@ -233,7 +233,7 @@ theorem cr_find_meets_code {k : Nat} (hk : XInfixAt code k)
     (hef : envFindXL.Meets 0 (Kraken.Labels.label! "env_find")) :
     crFindX.Meets 0 (Kraken.Labels.label! "cr_find") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (fcuts x R ra t).runs_label (fun | .entry => rf_entry hk hef x R ra t) .entry rfl
     ⟨rfl, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hal, hstk.ret (by decide)⟩ hmem

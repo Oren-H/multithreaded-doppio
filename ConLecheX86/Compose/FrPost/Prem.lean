@@ -64,7 +64,7 @@ theorem prepH_size_le {st : Store} {pre ds out : Array DeclH} (h : prepH st pre 
           = (frontList ds.toList pre.toList (picksH keys ds.toList)).length
             + (dropIdx (List.filterMap id (picksH keys ds.toList)) ds.toList 0).length := by
         simp
-      omega
+      lia
 
 /-! ## The three hypotheses -/
 

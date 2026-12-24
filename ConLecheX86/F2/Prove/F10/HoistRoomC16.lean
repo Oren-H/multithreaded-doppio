@@ -53,7 +53,7 @@ theorem hoistV_meets {dh : Nat} {e : Int64} (h : (hoistCK HoistC16.hoistV hiKeep
     xent
   · have h1 : WrOK hb (List.replicate hx (0#8) ++ rest).length := haW
     rw [hlen] at h1
-    have h2 := h1.sub 0 hx (by omega)
+    have h2 := h1.sub 0 hx (by lia)
     rw [show BitVec.ofNat 64 0 = 0#64 from rfl, BitVec.add_zero] at h2
     show WrOK hb (List.replicate hx (0#8)).length
     rw [List.length_replicate]; exact h2

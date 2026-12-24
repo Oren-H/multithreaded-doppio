@@ -102,7 +102,7 @@ theorem rc_few (hl : σ.store.lsLen? r.us = some r.cv.lps.length) (h : s.sb - s.
 theorem rc_hot (hl : σ.store.lsLen? r.us = some r.cv.lps.length) (h : r.mI + 1 ≤ s.sb - s.a) :
     rRec P s r.c r.us r.cv r.mI r.rP r.isK r.rules σ = rcHot P s r σ := by
   unfold rRec
-  rw [runBind (rc_lsLen hl), ite_eq_right (by simp), ite_eq_right (by omega)]
+  rw [runBind (rc_lsLen hl), ite_eq_right (by simp), ite_eq_right (by lia)]
   rfl
 
 theorem rcHot_none {σ1 : RState} (h : rHot P s r.mI σ = .ok (none, σ1)) : rcHot P s r σ = rcBack P s r σ1 := by
@@ -139,12 +139,12 @@ end Model
 
 theorem zx32_nat {v : Nat} (h : v < 2 ^ 32) : BitVec.setWidth 64 (BitVec.ofNat 32 v) = BitVec.ofNat 64 v := by
   apply BitVec.eq_of_toNat_eq
-  rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia
 
 theorem zx32_eax {w : BitVec 64} {v : Nat} (h : (BitVec.setWidth 32 w).toNat = v) : BitVec.setWidth 64 (BitVec.setWidth 32 w) = BitVec.ofNat 64 v := by
   apply BitVec.eq_of_toNat_eq
   have := (BitVec.setWidth 32 w).isLt
-  rw [BitVec.toNat_setWidth, h, BitVec.toNat_ofNat]; try omega
+  rw [BitVec.toNat_setWidth, h, BitVec.toNat_ofNat]; try lia
 
 /-! ## The words of a level list -/
 
@@ -160,7 +160,7 @@ theorem lev_word {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {us :
   have h5 := hok.arena.len
   rw [hev] at hF h1
   simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ite_false] at h1
-  refine ⟨hF.1, ?_, ?_, ?_⟩ <;> simp only [Handle] at h1 ⊢ <;> omega
+  refine ⟨hF.1, ?_, ?_, ?_⟩ <;> simp only [Handle] at h1 ⊢ <;> lia
 
 section
 

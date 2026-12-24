@@ -151,7 +151,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd : Nat) (es : List (Option P
   obtain ⟨hka, hra, ⟨hrR, hrQ⟩, harea⟩ := id hacc
   obtain ⟨hesl, hts, hwl, hqb, hw0, hent⟩ := hes
   have hneed' : a.lo.toNat + (64 + nd) ≤ s.regs.rsp.toBitVec.toNat := hneed
-  have h56 : a.lo.toNat + 56 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have h56 : a.lo.toNat + 56 ≤ s.regs.rsp.toBitVec.toNat := by lia
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 56) h56
   have hrQ' : RdOK s.regs.rdi.toBitVec (8 * a.a.ws.length) := by rw [hdi]; exact hrQ
   refine wpS_ent (P' := (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗
@@ -179,7 +179,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (nd : Nat) (es : List (Option P
     xnormt
     xsep hm
   · show a.a.p.members.length * W + (W - 1) < 2 ^ 100
-    unfold W; omega
+    unfold W; lia
 
 /-! ## Access facts -/
 
@@ -206,10 +206,10 @@ theorem r_tab {k : Nat} (hk : XInfixAt code k) (nd : Nat) (es : List (Option Pro
       rw [htsp, BitVec.toNat_add]; rfl
     have := t.regs.rsp.toBitVec.isLt
     have := harea.2.1
-    omega
+    lia
   have hts56 : t.regs.rsp.toBitVec - 56#64 = s.regs.rsp.toBitVec := by
     rw [htsp]; exact BitVec.add_sub_cancel _ _
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 56) (by omega)
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 56) (by lia)
   rw [hts56] at hsr hsw
   have hRh : RdOK s.regs.rbp.toBitVec (8 * hdr.length) := by rw [hrbp]; exact ro_rd hrR hhdr
   have hRq : RdOK s.regs.rbx.toBitVec (8 * a.a.ws.length) := by rw [hrbx]; exact hrQ
@@ -219,22 +219,22 @@ theorem r_tab {k : Nat} (hk : XInfixAt code k) (nd : Nat) (es : List (Option Pro
     simp only [ShK, lo32, BitVec.toNat_setWidth] at h
     have : a.a.p.k = a.a.p.members.length := rfl
     simp only [BitVec.ushiftRight_zero, BitVec.toNat_setWidth]
-    omega
+    lia
   simp only [Frame] at hmem ⊢
   xrun hk
   case ht.h =>
     rename_i heq
     have hiN : g.i = a.a.p.members.length := by
       have := congrArg BitVec.toNat heq
-      omega
+      lia
     xend
     have hd : @checkBlockTablesF2 RState T.I a.fe a.a.ts a.σ = .ok ((), g.σ) :=
-      hdone g.σ (by rw [@CtModel.ctab_end RState T.I a.fe es g.i (by omega)]; rfl)
+      hdone g.σ (by rw [@CtModel.ctab_end RState T.I a.fe es g.i (by lia)]; rfl)
     refine ConLecheX86.F2.Prove.F11.ibC.out_ret T () g.σ g.x g.φ a.rt ?_ hdf ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept
       ⟨hd, trivial, hrep, hgeo, hka, hext, hφ, hext_pk, Nat.le_refl _, hroom⟩ ?_
     · show s.regs.rsp.toBitVec + 64#64 = t.regs.rsp.toBitVec + 8#64
-      rw [htsp]; bv_omega
-    have h56t : a.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by omega
+      rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    have h56t : a.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by lia
     have hm' := Satisfies.mono (sepConj_mono_left (frame_weak ra t _)) hm
     rw [hrbx, hrbp] at hm'
     simp only [ctSig, TQCells]
@@ -250,18 +250,18 @@ theorem r_tab {k : Nat} (hk : XInfixAt code k) (nd : Nat) (es : List (Option Pro
       have h2 : s.regs.r12.toBitVec.toNat ≠
           (BitVec.setWidth 64 (BitVec.setWidth 32 (hdr.getD 0 0#64 >>> 0))).toNat :=
         fun h => h1 (BitVec.eq_of_toNat_eq h)
-      omega
-    have hlen : a.a.ws.length ≤ 2 ^ 61 := by omega
+      lia
+    have hlen : a.a.ws.length ≤ 2 ^ 61 := by lia
     have hix : (s.regs.r12.toBitVec * 8#64 + 8#64).toNat / 8 = 1 + g.i := by
       simp only [BitVec.toNat_add, BitVec.toNat_mul, hi12, BitVec.toNat_ofNat]
-      omega
-    have hesi := hent g.i (by omega)
+      lia
+    have hesi := hent g.i (by lia)
     xrun hk
     case h.h.hf.h =>
       rename_i hnz
       rw [hix] at hnz
-      obtain ⟨tb, htb⟩ : ∃ tb, es[g.i]'(by omega) = some tb := by
-        cases h : es[g.i]'(by omega) with
+      obtain ⟨tb, htb⟩ : ∃ tb, es[g.i]'(by lia) = some tb := by
+        cases h : es[g.i]'(by lia) with
         | none =>
           rw [h] at hesi
           exfalso
@@ -274,7 +274,7 @@ theorem r_tab {k : Nat} (hk : XInfixAt code k) (nd : Nat) (es : List (Option Pro
         obtain ⟨-, -, h, -⟩ := htab
         rw [← h]; exact (hi32 _ 0).isLt
       xcut (.body ⟨g.i, g.σ, tb, o, 0, g.σ, g.x, g.φ⟩)
-      · refine ⟨⟨htsp, hrbx, hrbp, h14, h15, hdf, hkept⟩, hi12, hlt, ?_, ⟨by omega, htb⟩, hwo, hol,
+      · refine ⟨⟨htsp, hrbx, hrbp, h14, h15, hdf, hkept⟩, hi12, hlt, ?_, ⟨by lia, htb⟩, hwo, hol,
           Nat.zero_le _, hdone, fun r σ' h => by simpa using h, hrep, hgeo, hka, hext, hφ, hext_pk⟩
         show a.a.ws.getD ((s.regs.r12.toBitVec * 8#64 + 8#64).toNat / 8) 0#64 = _
         rw [hix, hwo]
@@ -283,34 +283,34 @@ theorem r_tab {k : Nat} (hk : XInfixAt code k) (nd : Nat) (es : List (Option Pro
         rw [tq_split s.regs.rbx.toBitVec a.a.ws o (tabWords tb.numFields) hol] at hm
         xsep hm
       · show (a.a.p.members.length - g.i) * W + (tb.numFields - 0) < (a.a.p.members.length - g.i) * W + (W - 1)
-        unfold W; omega
+        unfold W; lia
     case ht.h =>
       rename_i hz
       rw [hix] at hz
-      have hnone : es[g.i]'(by omega) = none := by
-        cases h : es[g.i]'(by omega) with
+      have hnone : es[g.i]'(by lia) = none := by
+        cases h : es[g.i]'(by lia) with
         | none => rfl
         | some tb =>
           rw [h] at hesi
           obtain ⟨-, -, -, o, hwo, hok, hol, -⟩ := hesi
           exfalso
           rw [hwo] at hz
-          have : 2 ≤ tabWords tb.numFields := by unfold tabWords; omega
+          have : 2 ≤ tabWords tb.numFields := by unfold tabWords; lia
           have := congrArg BitVec.toNat hz
           simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at this
-          omega
+          lia
       xcut (.tab ⟨g.i + 1, g.σ, g.x, g.φ⟩)
-      · refine ⟨⟨htsp, hrbx, hrbp, h14, h15, hdf, hkept⟩, ?_, by omega, ?_, hrep, hgeo, hka, hext, hφ, hext_pk⟩
+      · refine ⟨⟨htsp, hrbx, hrbp, h14, h15, hdf, hkept⟩, ?_, by lia, ?_, hrep, hgeo, hka, hext, hφ, hext_pk⟩
         · show (s.regs.r12.toBitVec + 1#64).toNat = g.i + 1
           simp only [BitVec.toNat_add, hi12, BitVec.toNat_ofNat]
-          omega
+          lia
         · intro σ' h
           apply hdone
-          rw [@CtModel.ctab_none RState T.I a.fe es g.i (by omega) hnone]
+          rw [@CtModel.ctab_none RState T.I a.fe es g.i (by lia) hnone]
           exact h
       · simp only [Frame]
         xsep hm
       · show (a.a.p.members.length - (g.i + 1)) * W + (W - 1) < (a.a.p.members.length - g.i) * W + (W - 1)
-        unfold W; omega
+        unfold W; lia
 
 end ConLecheX86.F2.Prove.F11.Tbl.CheckTables151

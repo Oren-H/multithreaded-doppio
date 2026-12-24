@@ -53,11 +53,11 @@ theorem seg1_live_of_view {st : Store} {f : Handle} {i : Nat} {ty : Handle}
 
 omit [XHost] in
 theorem seg1_sub_toNat_le {a b : BitVec 64} (h : a.toNat ≤ b.toNat) : (b - a).toNat = b.toNat - a.toNat := by
-  rw [BitVec.toNat_sub]; have := a.isLt; have := b.isLt; omega
+  rw [BitVec.toNat_sub]; have := a.isLt; have := b.isLt; lia
 
 theorem seg1_room_rd {rt rl F : BitVec 64} {n : Nat} (hw : WrOK rt (rl.toNat - rt.toNat))
     (h1 : rt.toNat ≤ F.toNat) (h2 : F.toNat + n ≤ rl.toNat) : RdOK F n :=
-  RdOK.within_wr hw (by rw [seg1_sub_toNat_le h1]; omega)
+  RdOK.within_wr hw (by rw [seg1_sub_toNat_le h1]; lia)
 
 omit [XHost] in
 theorem seg1_sat_pure2 {φ ψ : Prop} {X : SepProp} {m : DataMem} (hm : m ⊨ ⌜φ⌝ ∗ (⌜ψ⌝ ∗ X)) : φ ∧ ψ := by
@@ -97,10 +97,10 @@ theorem seg1_ibList_mem (L : BitVec 64) (vs : List (BitVec 32)) (h : 4 * vs.leng
   induction vs generalizing L with
   | nil => rw [List.length_nil, Nat.mul_zero, memRegion_zero]; exact SepProp.entails_refl _
   | cons v vs ih =>
-    have hm : 4 * (v :: vs).length = 4 + 4 * vs.length := by simp; omega
+    have hm : 4 * (v :: vs).length = 4 + 4 * vs.length := by simp; lia
     rw [hm, memRegion_split L 4 (4 * vs.length) (by rw [← hm]; exact h)]
     show (L ↦₃₂ v) ∗ IbList (L + 4#64) vs ⊢ _
-    refine sepConj_mono ?_ (ih (L + 4#64) (by simp at h; omega))
+    refine sepConj_mono ?_ (ih (L + 4#64) (by simp at h; lia))
     have := pointsToBytes_memRegion L (unpack32 v)
     rw [← pointsTo32_eq_pointsToBytes] at this; exact this
 
@@ -116,12 +116,12 @@ theorem seg1_join {X rt0 L rt1 Y : BitVec 64} {k : Nat} {hs : List Handle}
   have hr1 := rt1.isLt
   have hl : (u32s hs).length = hs.length := by simp [u32s]
   have eL : (L + BitVec.ofNat 64 (4 * hs.length)).toNat = L.toNat + 4 * hs.length := by
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have hm := seg1_ibList_mem L (u32s hs) (by rw [hl]; omega)
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  have hm := seg1_ibList_mem L (u32s hs) (by rw [hl]; lia)
   rw [hl] at hm
   have k1 : memRegion L (4 * hs.length) =
       memRegion L ((L + BitVec.ofNat 64 (4 * hs.length)).toNat - L.toNat) := by
-    rw [eL]; congr 1; omega
+    rw [eL]; congr 1; lia
   have k2 : memRegion (L + BitVec.ofNat 64 (4 * hs.length)) (rt1.toNat - (L.toNat + 4 * hs.length)) =
       memRegion (L + BitVec.ofNat 64 (4 * hs.length)) (rt1.toNat - (L + BitVec.ofNat 64 (4 * hs.length)).toNat) := by
     rw [eL]
@@ -129,9 +129,9 @@ theorem seg1_join {X rt0 L rt1 Y : BitVec 64} {k : Nat} {hs : List Handle}
   rw [k2]
   subst hX
   refine SepProp.entails_trans (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left hm))) ?_
-  rw [← junk_join (a := X) (b := rt1) (c := Y) (by omega) h3,
-    ← junk_join (a := X) (b := L + BitVec.ofNat 64 (4 * hs.length)) (c := rt1) (by omega) (by omega),
-    ← junk_join (a := X) (b := L) (c := L + BitVec.ofNat 64 (4 * hs.length)) (by omega) (by omega),
+  rw [← junk_join (a := X) (b := rt1) (c := Y) (by lia) h3,
+    ← junk_join (a := X) (b := L + BitVec.ofNat 64 (4 * hs.length)) (c := rt1) (by lia) (by lia),
+    ← junk_join (a := X) (b := L) (c := L + BitVec.ofNat 64 (4 * hs.length)) (by lia) (by lia),
     ← junk_join (a := X) (b := rt0) (c := L) h0 h1]
   simp only [sepConj_assoc]
   exact SepProp.entails_refl _

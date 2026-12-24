@@ -73,7 +73,7 @@ theorem sw_ofNat {n m : Nat} (h : m = n) (hn : n < 2 ^ 32) :
     BitVec.setWidth 64 (BitVec.ofNat 32 n) = BitVec.ofNat 64 m := by
   subst h; apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem and1_zero {x : BitVec 32} (h : x &&& 1#32 = 0#32) : x.getLsbD 0 = false := by
@@ -98,7 +98,7 @@ omit [XHost] in
 theorem dec32 {x : BitVec 64} {n : Nat} (h : x.toNat = n) (h0 : 0 < n) (h1 : n < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 x - 1#32)).toNat = n - 1 := by
   simp only [BitVec.toNat_setWidth, BitVec.toNat_sub, BitVec.toNat_ofNat, h]
-  omega
+  lia
 
 end R1
 

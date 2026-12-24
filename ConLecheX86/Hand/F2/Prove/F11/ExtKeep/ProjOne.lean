@@ -40,8 +40,8 @@ theorem kExtKeep_twoWalksH (L : Lim2) (fe : EnvV) (eager : Bool) (sn : Handle) (
   split
   · exact kExtKeep_pure _
   · refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_Red_appArgsArr _)) (fun _ => kExtKeep_ite ?_ ?_)
-    · exact kExtKeep_bind (ConLecheX86.F2.Prove.F11.ExtKeep.M3c.kExtKeep_Red_instRevRange _ _ _ _ _) (fun _ => kExtKeep_pure _)
-    · exact kExtKeep_bind (ConLecheX86.F2.Prove.F11.ExtKeep.M3c.kExtKeep_Red_instRevRange _ _ _ _ _)
+    · exact kExtKeep_bind (ConLecheX86.F2.Prove.F11.ExtKeep.M3a.kExtKeep_askRangeH _ _ _ _) (fun _ => kExtKeep_pure _)
+    · exact kExtKeep_bind (ConLecheX86.F2.Prove.F11.ExtKeep.M3a.kExtKeep_askRangeH _ _ _ _)
         (fun _ => kExtKeep_bind (ConLecheX86.F2.Prove.F11.ExtKeep.Knot.kExtKeep_putUM _ _ _ _ _ _)
           (fun _ => ConLecheX86.F2.Prove.F11.ExtKeep.M3a.kExtKeep_reduceProjCoreH _ _ _ _))
 
@@ -54,6 +54,7 @@ theorem kExtKeep_projLazyAtOH (L : Lim2) {LR : Handle → Handle → Array Handl
   repeat' (first
     | with_reducible refine kExtKeep_bind ?_ (fun _ => ?_)
     | with_reducible refine kExtKeep_ite ?_ ?_
+    | with_reducible refine kExtKeep_asks ?_
     | kleaf2
     | with_reducible exact kExtKeep_of_stateSame (kStateSame_levelsNilQH _)
     | with_reducible exact kExtKeep_of_stateSame (kStateSame_probeU _ _ _ _)
@@ -67,8 +68,8 @@ theorem kExtKeep_projLazyAtOH (L : Lim2) {LR : Handle → Handle → Array Handl
     | with_reducible exact kExtKeep_twoWalksH _ _ _ _ _ _ _ _ _ _ _
     | with_reducible exact kExtKeep_peelLamsH _ _
     | with_reducible exact ConLecheX86.F2.Prove.F11.ExtKeep.M3a.kExtKeep_reduceProjCoreH _ _ _ _
-    | with_reducible exact ConLecheX86.F2.Prove.F11.ExtKeep.M3c.kExtKeep_Red_instRevRange _ _ _ _ _
-    | with_reducible exact kExtKeep_xSeenH _
+    | with_reducible exact ConLecheX86.F2.Prove.F11.ExtKeep.M3a.kExtKeep_askRangeH _ _ _ _
+    | with_reducible exact kExtKeep_askSeenH _
     | with_reducible exact ConLecheX86.F2.Prove.F11.ExtKeep.Knot.kExtKeep_putUM _ _ _ _ _ _
     | split)
 

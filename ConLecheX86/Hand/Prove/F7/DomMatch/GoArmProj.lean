@@ -31,8 +31,8 @@ theorem r_proj {k : Nat} (hk : XInfixAt codeG k) (n : Nat) (x : GoA) (R : SepPro
   have he : @LT.lt Nat instLTNat e s.regs.rdi.toBitVec.toNat := he
   have hsn' : @LT.lt Nat instLTNat sn' s.regs.rsi.toBitVec.toNat := hsn'
   have he' : @LT.lt Nat instLTNat e' s.regs.rsi.toBitVec.toNat := he'
-  obtain ⟨hw2, hw3⟩ := u64At_pack hfl.1 (by omega) (by omega)
-  obtain ⟨hw2t, hw3t⟩ := u64At_pack hflt.1 (by omega) (by omega)
+  obtain ⟨hw2, hw3⟩ := u64At_pack hfl.1 (by lia) (by lia)
+  obtain ⟨hw2t, hw3t⟩ := u64At_pack hflt.1 (by lia) (by lia)
   have hi6 : u64At x.img.us (s.regs.rdi.toBitVec.toNat + 6) = BitVec.ofNat 64 i := hfl.2
   have hi6t : u64At x.img.us (s.regs.rsi.toBitVec.toNat + 6) = BitVec.ofNat 64 i' := hflt.2
   have hi := proj_fits hok hv
@@ -41,8 +41,8 @@ theorem r_proj {k : Nat} (hk : XInfixAt codeG k) (n : Nat) (x : GoA) (R : SepPro
   have hw2tn : x.img.us.getD (s.regs.rsi.toBitVec.toNat + 2) 0#32 = BitVec.ofNat 32 sn' := hw2t
   have hw3n : x.img.us.getD (s.regs.rdi.toBitVec.toNat + 3) 0#32 = BitVec.ofNat 32 e := hw3
   have hw3tn : x.img.us.getD (s.regs.rsi.toBitVec.toNat + 3) 0#32 = BitVec.ofNat 32 e' := hw3t
-  have hev := unit_val hw3n (by omega)
-  have hev' := unit_val hw3tn (by omega)
+  have hev := unit_val hw3n (by lia)
+  have hev' := unit_val hw3tn (by lia)
   have hdm := dm_proj (args := x.args) (n := x.cs.length) (k := x.cs.length) hc hv hvt he
   simp only [AtMem, goBelow, goC, GoCells, MachineData.noMem]
   have hsv := hsaved
@@ -51,8 +51,8 @@ theorem r_proj {k : Nat} (hk : XInfixAt codeG k) (n : Nat) (x : GoA) (R : SepPro
   have hAt0 : At n x t s := ⟨hsp, hsv, hdf, hkept, hal, hok, hlim, ⟨hbx, hbp, htop, hde, hdt, hd, hcs⟩, hn, hrB,
     hrS, hrA, hsa, hstk, hmod, hp10, hp11⟩
   have hr8 : RdOK s.regs.rsp.toBitVec 8 := by have := hstk.1; simpa using this
-  have hsn32 : @LT.lt Nat instLTNat sn (2 ^ 32) := by omega
-  have hsn32' : @LT.lt Nat instLTNat sn' (2 ^ 32) := by omega
+  have hsn32 : @LT.lt Nat instLTNat sn (2 ^ 32) := by lia
+  have hsn32' : @LT.lt Nat instLTNat sn' (2 ^ 32) := by lia
   xstep 3
   xstep 1
   ·
@@ -69,7 +69,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt codeG k) (n : Nat) (x : GoA) (R : SepPro
       rw [hw2n, hw2tn] at heq
       have := congrArg BitVec.toNat heq
       simp only [BitVec.toNat_ofNat] at this
-      rw [beq_iff_eq]; omega
+      rw [beq_iff_eq]; lia
     xstep 3
     ·
       rename_i hne
@@ -86,7 +86,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt codeG k) (n : Nat) (x : GoA) (R : SepPro
         rw [hi6, hi6t] at heq'
         have := congrArg BitVec.toNat heq'
         simp only [BitVec.toNat_ofNat] at this
-        rw [beq_iff_eq]; omega
+        rw [beq_iff_eq]; lia
       xrun hk
       xcut .top
       · refine ⟨At.tail hAt0 rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl ?_ ?_ hd ?_ ?_, hg⟩
@@ -95,11 +95,11 @@ theorem r_proj {k : Nat} (hk : XInfixAt codeG k) (n : Nat) (x : GoA) (R : SepPro
         · show (x.st.decodeE (BitVec.setWidth 64 (x.img.us.getD (s.regs.rsi.toBitVec.toNat + 3) 0#32)).toNat).isSome
           rw [hev']; exact hdt'
         · show (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 3) 0#32)).toNat < n
-          rw [hev]; omega
+          rw [hev]; lia
         · simp only [goModel]; rw [hdm, hT, hTi, Bool.true_and, Bool.true_and, hev, hev']
       · exact arm_mem hsp h14 h15 hm
       · show 3 * (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 3) 0#32)).toNat + 2 <
           3 * s.regs.rdi.toBitVec.toNat + 1
-        rw [hev]; omega
+        rw [hev]; lia
 
 end ConLecheX86.Hand.Prove.F7.DomMatch.Go

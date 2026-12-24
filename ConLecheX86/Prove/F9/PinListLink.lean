@@ -173,11 +173,11 @@ theorem hi32_eq (ws : List (BitVec 64)) (k : Nat) : hi32 ws k = (ws.getD k 0#64)
   rw [this, Nat.add_zero]
   have h2 : (ws.getD k 0#64).toNat / 2 ^ (32 * (1 % 2)) < 2 ^ 32 := by
     show (ws.getD k 0#64).toNat / 2 ^ 32 < 2 ^ 32
-    omega
+    lia
   exact Nat.mod_eq_of_lt h2
 
 theorem hi32_lt (ws : List (BitVec 64)) (k : Nat) : hi32 ws k < 2 ^ 32 := by
-  rw [hi32_eq]; have h := (ws.getD k 0#64).isLt; omega
+  rw [hi32_eq]; have h := (ws.getD k 0#64).isLt; lia
 
 theorem u32At_lt (ws : List (BitVec 64)) (o j : Nat) : u32At ws o j < 2 ^ 32 := by
   rw [u32At_def]; exact Nat.mod_lt _ (by decide)
@@ -213,16 +213,16 @@ theorem listBeqBy_iff {α : Type} {f : α → α → Bool} :
       refine ⟨hl, fun j h h' => ?_⟩
       cases j with
       | zero => exact h0
-      | succ j => exact hj j (by omega) (by omega)
+      | succ j => exact hj j (by lia) (by lia)
     · rintro ⟨hl, hj⟩
-      exact ⟨hj 0 (by omega) (by omega), hl, fun j h h' => hj (j + 1) (by omega) (by omega)⟩
+      exact ⟨hj 0 (by lia) (by lia), hl, fun j h h' => hj (j + 1) (by lia) (by lia)⟩
 
 /-- A `mapM` in `Option`, read at an index (with the index's proofs). -/
 theorem mapM_get {α β : Type} {f : α → Option β} {l : List α} {r : List β} (h : l.mapM f = some r) {i : Nat}
     (hi : i < l.length) : ∃ hr : i < r.length, f l[i] = some r[i] := by
   have hlen : r.length = l.length := mapM_some_length h
   obtain ⟨b, hb, hr⟩ := mapM_getElem? h (List.getElem?_eq_getElem hi)
-  have hir : i < r.length := by omega
+  have hir : i < r.length := by lia
   refine ⟨hir, ?_⟩
   rw [List.getElem?_eq_getElem hir] at hr
   cases hr; exact hb
@@ -363,8 +363,8 @@ theorem pinAt_of {st : Store} {hs : List (BitVec 32)} (hP : PinsOK st hs) {r : N
     refine ⟨by rw [hk', h3]; rfl, hn', ht' (type_closed hcl), by rw [hp', ← hlen]; rfl, hl,
       hP.raw hmi, hP.raw hrp, ?_, by rw [h9, hrl], fun j hj => ?_⟩
     · show sl hs (b + 8) = (k == 1).toNat
-      rw [h8]; rcases (show k = 0 ∨ k = 1 by omega) with rfl | rfl <;> rfl
-    · have hjr : j < (List.range nr).length := by simp; omega
+      rw [h8]; rcases (show k = 0 ∨ k = 1 by lia) with rfl | rfl <;> rfl
+    · have hjr : j < (List.range nr).length := by simp; lia
       obtain ⟨hjr2, hg⟩ := mapM_get hrules hjr
       simp only [List.getElem_range] at hg
       exact ruleAt_of hP hg (rule_closed hcl (List.getElem_mem hj))
@@ -396,7 +396,7 @@ theorem RulesAt.get {ws : List (BitVec 64)} :
     | succ j =>
       have := RulesAt.get h5 j (by simpa using hj)
       simp only [List.getElem_cons_succ]
-      rw [show p + 2 * (j + 1) = p + 2 + 2 * j by omega]
+      rw [show p + 2 * (j + 1) = p + 2 + 2 * j by lia]
       exact this
 
 theorem membersWords_take_succ :
@@ -410,7 +410,7 @@ theorem membersWords_take_succ :
   | m :: ms, i + 1, hi => by
     have e : ∀ l, membersWords (m :: l) = ciWords m + membersWords l := fun _ => rfl
     simp only [List.take_succ_cons, e, List.getElem_cons_succ]
-    rw [membersWords_take_succ (by simpa using hi)]; omega
+    rw [membersWords_take_succ (by simpa using hi)]; lia
 
 theorem MembersAt.get {ws : List (BitVec 64)} {top : Nat} :
     ∀ {p : Nat} {ms : List CInfoH}, MembersAt ws top p ms → ∀ i (hi : i < ms.length),
@@ -423,7 +423,7 @@ theorem MembersAt.get {ws : List (BitVec 64)} {top : Nat} :
     have := MembersAt.get h2 i (by simpa using hi)
     have e : ∀ l, membersWords (m :: l) = ciWords m + membersWords l := fun _ => rfl
     simp only [List.take_succ_cons, e, List.getElem_cons_succ]
-    rw [show p + (ciWords m + membersWords (ms.take i)) = p + ciWords m + membersWords (ms.take i) by omega]
+    rw [show p + (ciWords m + membersWords (ms.take i)) = p + ciWords m + membersWords (ms.take i) by lia]
     exact this
 
 theorem memW_eq {ws : List (BitVec 64)} {top o nT ntc : Nat} {block : List CInfoH} (hle : nT ≤ ntc)
@@ -434,8 +434,8 @@ theorem memW_eq {ws : List (BitVec 64)} {top o nT ntc : Nat} {block : List CInfo
     have e0 : membersWords [] = 0 := rfl
     simp [memW, e0]
   | i + 1, hi => by
-    have hi' : i < block.length := by omega
-    have ih := memW_eq hle hm hk i (by omega)
+    have hi' : i < block.length := by lia
+    have ih := memW_eq hle hm hk i (by lia)
     rw [memW, ih, membersWords_take_succ hi']
     have hmi := MembersAt.get hm i hi'
     have hki := hk i hi'
@@ -448,21 +448,21 @@ theorem memW_eq {ws : List (BitVec 64)} {top o nT ntc : Nat} {block : List CInfo
         · exact Or.inr (by simp)
       have hw : ciWords c = 4 := by
         cases c with
-        | recInfo cv major pre isK rules => change 3 = _ at hki; omega
+        | recInfo cv major pre isK rules => change 3 = _ at hki; lia
         | indInfo _ _ => rfl
         | ctorInfo _ _ _ _ => rfl
         | _ => exact hmi.elim
-      simp only [hlt, ↓reduceIte, hw]; omega
+      simp only [hlt, ↓reduceIte, hw]; lia
     · have h3 : clsOf nT ntc i = 3 := by
-        unfold clsOf; simp [show ¬ i < nT by omega, hlt]
+        unfold clsOf; simp [show ¬ i < nT by lia, hlt]
       rw [h3] at hki
       cases c with
       | recInfo cv major pre isK rules =>
         obtain ⟨-, -, h2, -⟩ := hmi
         have e : ciWords (.recInfo cv major pre isK rules) = 4 + 2 * rules.length := rfl
-        simp only [hlt, ↓reduceIte, e, hi32_eq, h2]; omega
-      | indInfo _ _ => change 1 = 3 at hki; omega
-      | ctorInfo _ _ _ _ => change 2 = 3 at hki; omega
+        simp only [hlt, ↓reduceIte, e, hi32_eq, h2]; lia
+      | indInfo _ _ => change 1 = 3 at hki; lia
+      | ctorInfo _ _ _ _ => change 2 = 3 at hki; lia
       | _ => exact hmi.elim
 
 /-- A member's common data as the code reads it: name (`w1` low), lps list (at `w1` high), type (`w2` low). -/
@@ -557,17 +557,17 @@ theorem rulesOk_eq {st : Store} {ws : List (BitVec 64)} {hs : List (BitVec 32)} 
   constructor
   · intro h
     refine ⟨by simp [hl', hlen], fun j hj hj' => ?_⟩
-    have hjr : j < rules.length := by omega
+    have hjr : j < rules.length := by lia
     obtain ⟨g1, g2, g3, g4⟩ := RulesAt.get hr j hjr
     obtain ⟨hjr', hdj⟩ := mapM_get hd hjr
     have := ruleOk_eq hwf j g1 g2 (by rw [show m + 4 + 2 * j + 1 = m + 4 + 2 * j + 1 from rfl]; exact g3) g4
-      hdj (hpr j (by omega)) hlp hlr
+      hdj (hpr j (by lia)) hlp hlr
     simp only [List.getElem_map]; rw [← this]; exact h j hjr
   · rintro ⟨-, h⟩ j hj
     obtain ⟨g1, g2, g3, g4⟩ := RulesAt.get hr j hj
     obtain ⟨hjr', hdj⟩ := mapM_get hd hj
-    rw [ruleOk_eq hwf j g1 g2 g3 g4 hdj (hpr j (by omega)) hlp hlr]
-    have := h j hjr' (by simp; omega)
+    rw [ruleOk_eq hwf j g1 g2 g3 g4 hdj (hpr j (by lia)) hlp hlr]
+    have := h j hjr' (by simp; lia)
     simpa only [List.getElem_map] using this
 
 /-- The kind code of a decoded member is its kind by position. -/
@@ -661,8 +661,8 @@ theorem memberOk_eq {st : Store} {ws : List (BitVec 64)} {top : Nat} {hs : List 
       | ctorInfo pv np nf ind =>
         obtain ⟨h6, h7, h8⟩ := hp.fields
         obtain ⟨-, -, hw2, hw3, hnP⟩ := hm
-        have r3 : lo32 ws (m + 3) = nP := by rw [lo32_eq, hw3]; omega
-        have r4 : hi32 ws (m + 3) = nF := by rw [hi32_eq, hw3]; omega
+        have r3 : lo32 ws (m + 3) = nP := by rw [lo32_eq, hw3]; lia
+        have r4 : hi32 ws (m + 3) = nF := by rw [hi32_eq, hw3]; lia
         have r5 : hi32 ws (m + 2) = T := by rw [hi32_eq]; exact hw2
         have hF : fieldsOkM st ws hs (kindCode (.ctorInfo pv np nf ind)) m b (pinLps hs b) cv.lps =
             (nP == np && nF == nf && T' == ind) := by
@@ -693,11 +693,11 @@ theorem memberOk_eq {st : Store} {ws : List (BitVec 64)} {top : Nat} {hs : List 
         obtain ⟨hw0, -, hw2, hw3, hmaj, hRA⟩ := hm
         have hdl' : st.decNs cv.lps = some v.levelParams := hdl
         have hpl : st.decNs (pinLps hs b) = some pv.levelParams := hp.lps
-        have r3 : lo32 ws (m + 3) = major := by rw [lo32_eq, hw3]; omega
-        have r4 : hi32 ws (m + 3) = pre := by rw [hi32_eq, hw3]; omega
+        have r3 : lo32 ws (m + 3) = major := by rw [lo32_eq, hw3]; lia
+        have r4 : hi32 ws (m + 3) = pre := by rw [hi32_eq, hw3]; lia
         have r5 : hi32 ws (m + 2) = rules.length := by rw [hi32_eq]; exact hw2
         have rK : isKM ws m = isK.toNat := by
-          unfold isKM; rw [hw0]; have := Bool.toNat_le isK; omega
+          unfold isKM; rw [hw0]; have := Bool.toNat_le isK; lia
         have eK : (isK.toNat == pk.toNat) = (isK == pk) := by cases isK <;> cases pk <;> rfl
         have hL : (rules.length == prules.length &&
             (List.range rules.length).all (ruleOkM st ws hs m b (pinLps hs b) cv.lps)) =
@@ -713,7 +713,7 @@ theorem memberOk_eq {st : Store} {ws : List (BitVec 64)} {top : Nat} {hs : List 
                         fire := rl.fire.atLps pv.levelParams (v.levelParams.map Level.param) }) = false := by
               rw [Bool.eq_false_iff]; intro h
               have := (listBeqBy_iff.mp h).1
-              simp only [List.length_map] at this; omega
+              simp only [List.length_map] at this; lia
             rw [e1, e2]; rfl
         have hF : fieldsOkM st ws hs (kindCode (.recInfo pv mi rp pk prules)) m b (pinLps hs b) cv.lps =
             (major == mi && pre == rp && isK == pk &&
@@ -752,10 +752,10 @@ theorem blockAt_facts {ws : List (BitVec 64)} {top o : Nat} {block : List CInfoH
         ciKind block[i] = clsOf nT (nT + nC) i := by
   obtain ⟨nT, nC, nR, h1, h2, h3, hlen, hw, hk, -, hms⟩ := hB
   refine ⟨nT, nC, nR, ?_, ?_, ?_, hlen, fun i hi => ⟨?_, hk i hi⟩⟩
-  · unfold cntT hdrW; rw [hw]; omega
-  · unfold cntC hdrW; rw [hw]; omega
-  · unfold cntR hdrW; rw [hw]; omega
-  · rw [memW_eq (by omega) hms hk i (by omega)]
+  · unfold cntT hdrW; rw [hw]; lia
+  · unfold cntC hdrW; rw [hw]; lia
+  · unfold cntR hdrW; rw [hw]; lia
+  · rw [memW_eq (by lia) hms hk i (by lia)]
     exact MembersAt.get hms i hi
 
 /-- Record `j` of the pinned run, read in the H area. -/
@@ -784,19 +784,19 @@ theorem pass1M_eq {st : Store} {ws : List (BitVec 64)} {top o : Nat} {hs : List 
       memberOkM st ws hs (clsOf nT (nT + nC) i) (memW ws o (nT + nC) i) (recBase (r0 + i)) =
         pinCopyOk blk[i] pins[i] := by
     intro i hi h1 h2 hn
-    have hib : i < block.length := by omega
+    have hib : i < block.length := by lia
     obtain ⟨hmi, hki⟩ := hM i hib
     obtain ⟨hib2, hci⟩ := mapM_get hD hib
     rw [← hki]
     exact memberOk_eq hwf hmi hci (pinAt_get hP hR i h2)
   constructor
   · rintro ⟨hn, h⟩
-    refine ⟨by omega, fun j h1 h2 => ?_⟩
-    rw [← key j (by omega) h1 h2 hn]; exact h j (by omega)
+    refine ⟨by lia, fun j h1 h2 => ?_⟩
+    rw [← key j (by lia) h1 h2 hn]; exact h j (by lia)
   · rintro ⟨hl, h⟩
-    have hn : nT + nC + nR = n := by omega
+    have hn : nT + nC + nR = n := by lia
     refine ⟨hn, fun i hi => ?_⟩
-    rw [key i hi (by omega) (by omega) hn]; exact h i (by omega) (by omega)
+    rw [key i hi (by lia) (by lia) hn]; exact h i (by lia) (by lia)
 
 /-! ## PASS 2 -/
 
@@ -834,9 +834,9 @@ theorem all_zip_iff {α β : Type} {f : α × β → Bool} :
     · rintro ⟨h0, h⟩ i hi hi'
       cases i with
       | zero => exact h0
-      | succ i => exact h i (by omega) (by omega)
+      | succ i => exact h i (by lia) (by lia)
     · intro h
-      exact ⟨h 0 (by omega) (by omega), fun i hi hi' => h (i + 1) (by omega) (by omega)⟩
+      exact ⟨h 0 (by lia) (by lia), fun i hi hi' => h (i + 1) (by lia) (by lia)⟩
 
 theorem all_range_eq {α : Type} (l : List α) (g : Nat → Bool) (f : α → Bool)
     (h : ∀ j (hj : j < l.length), g j = f l[j]) : (List.range l.length).all g = l.all f := by
@@ -893,7 +893,7 @@ theorem linkOk_eq {st : Store} {ws : List (BitVec 64)} {top o : Nat} {hs : List 
       st.decNs (lpsL ws (hi32 ws (memW ws o ntc t + 1))) = some blk[t].toConstantVal.levelParams ∧
       kindCode blk[t] = clsOf nT ntc t := by
     intro t ht
-    have htb : t < block.length := by omega
+    have htb : t < block.length := by lia
     obtain ⟨hmt, hkt⟩ := hM t htb
     obtain ⟨htb', hct⟩ := mapM_get hD htb
     obtain ⟨-, hdl, hdt⟩ := decCV_iff.mp (decCI_cv hct)
@@ -913,7 +913,7 @@ theorem linkOk_eq {st : Store} {ws : List (BitVec 64)} {top o : Nat} {hs : List 
   · rw [ite_eq_left hC]
     have hc2 : clsOf nT ntc i = 2 := by unfold clsOf; rw [ite_eq_right hT, ite_eq_left hC]
     rw [hc2] at hki
-    obtain ⟨h0b, hd0, hk0⟩ := mem 0 (by omega)
+    obtain ⟨h0b, hd0, hk0⟩ := mem 0 (by lia)
     have hhead : blk.head? = some blk[0] := by rw [List.head?_eq_getElem?, List.getElem?_eq_getElem h0b]
     rw [beq_handles_names hwf hdi hd0, hhead]
     generalize blk[i] = ci at hki ⊢
@@ -930,7 +930,7 @@ theorem linkOk_eq {st : Store} {ws : List (BitVec 64)} {top o : Nat} {hs : List 
     apply find?_congr'
     intro t ht
     have ht' : t < n := List.mem_range.mp ht
-    have htp : t < pins.length := by omega
+    have htp : t < pins.length := by lia
     rw [getD_get _ _ htp]
     exact beq_handle_name hwf (pinAt_get hP hR t htp).name hx
   have hcp : ∀ c : Name, constNamed? pins c =
@@ -943,8 +943,8 @@ theorem linkOk_eq {st : Store} {ws : List (BitVec 64)} {top o : Nat} {hs : List 
     apply find?_congr'
     intro t ht
     have ht' : t < n := List.mem_range.mp ht
-    rw [getD_get _ _ (by omega : t < blk.length), getD_get _ _ (by omega : t < pins.length),
-      hN t (by omega) (by omega)]
+    rw [getD_get _ _ (by lia : t < blk.length), getD_get _ _ (by lia : t < pins.length),
+      hN t (by lia) (by lia)]
   generalize pins[i] = pi at hkp hpi ⊢
   generalize blk[i] = ci at hki hdi ⊢
   cases ci <;> try exact absurd hki (Nat.ne_of_beq_eq_false rfl)
@@ -964,8 +964,8 @@ theorem linkOk_eq {st : Store} {ws : List (BitVec 64)} {top o : Nat} {hs : List 
     obtain ⟨htb, hdt, hkt⟩ := mem t ht
     show pinLinkM st _ _ _ _ = pinLinkOk _ _ (blk.getD t default).toConstantVal.levelParams
       (pins.getD t default).toConstantVal.levelParams
-    rw [pinLinkM_eq hdi hpl hdt (pinAt_get hP hR t (by omega)).lps,
-      getD_get _ _ (by omega : t < blk.length), getD_get _ _ (by omega : t < pins.length)]
+    rw [pinLinkM_eq hdi hpl hdt (pinAt_get hP hR t (by lia)).lps,
+      getD_get _ _ (by lia : t < blk.length), getD_get _ _ (by lia : t < pins.length)]
     rfl
 
 /-- **PASS 2 is `blockLinksOk`**, once pass 1 has held. -/
@@ -983,14 +983,14 @@ theorem pass2M_eq {st : Store} {ws : List (BitVec 64)} {top o : Nat} {hs : List 
   rw [e, eT, eC, blockLinksOk_eq]
   simp only [Bool.and_eq_true, beq_iff_eq, all_range_iff] at h1
   obtain ⟨hn, hall⟩ := h1
-  have hlb : block.length = n := by omega
+  have hlb : block.length = n := by lia
   have hlB : blk.length = n := by rw [mapM_some_length hD, hlb]
   have hlP : pins.length = n := recsG_length hR
   have hN : ∀ t (h1 : t < blk.length) (h2 : t < pins.length), blk[t].name = pins[t].name := by
     intro t ht1 ht2
-    have hmo := memberOkM_true (hall t (by omega))
-    obtain ⟨hmt, -⟩ := hM t (by omega)
-    obtain ⟨htb', hct⟩ := mapM_get hD (by omega : t < block.length)
+    have hmo := memberOkM_true (hall t (by lia))
+    obtain ⟨hmt, -⟩ := hM t (by lia)
+    obtain ⟨htb', hct⟩ := mapM_get hD (by lia : t < block.length)
     obtain ⟨hdn, -, hdt⟩ := decCV_iff.mp (decCI_cv hct)
     obtain ⟨hnm, -, -⟩ := memberCV hmt (decodeE_lt hwf hdt)
     have hpn := (pinAt_get hP hR t ht2).name
@@ -998,18 +998,18 @@ theorem pass2M_eq {st : Store} {ws : List (BitVec 64)} {top o : Nat} {hs : List 
     exact Option.some.inj hpn
   have hKp : ∀ t (h : t < pins.length), kindCode pins[t] = clsOf nT (nT + nC) t := by
     intro t ht
-    have hmo := memberOkM_true (hall t (by omega))
+    have hmo := memberOkM_true (hall t (by lia))
     rw [← (pinAt_get hP hR t ht).kind, ← hmo.1]
   rw [Bool.eq_iff_iff, Bool.or_eq_true, beq_iff_eq, all_range_iff, all_zip_iff]
   constructor
   · rintro (h0 | h) i hi hi'
-    · omega
-    · rw [← linkOk_eq hwf hP hR hD hlb hM hN hKp i (by omega) hi hi']; exact h i (by omega)
+    · lia
+    · rw [← linkOk_eq hwf hP hR hD hlb hM hN hKp i (by lia) hi hi']; exact h i (by lia)
   · intro h
     right
     intro i hi
-    rw [linkOk_eq hwf hP hR hD hlb hM hN hKp i hi (by omega) (by omega)]
-    exact h i (by omega) (by omega)
+    rw [linkOk_eq hwf hP hR hD hlb hM hN hKp i hi (by lia) (by lia)]
+    exact h i (by lia) (by lia)
 
 theorem pinListM_eq {st : Store} {ws : List (BitVec 64)} {top o : Nat} {hs : List (BitVec 32)} {r0 n : Nat}
     {block : List CInfoH} {blk pins : List ConstantInfo} (hB : BlockAt ws top o block) (hP : PinsOK st hs)
@@ -1032,8 +1032,8 @@ theorem reservedM_eq {st : Store} {hs : List (BitVec 32)} (hP : PinsOK st hs) (h
   rw [Bool.eq_iff_iff, List.contains_iff_mem, List.contains_iff_mem, List.mem_iff_getElem, List.mem_iff_getElem]
   constructor
   · rintro ⟨i, hi, he⟩
-    have hi16 : i < 16 := by simp at hi; omega
-    have hih : i < hs.length := by omega
+    have hi16 : i < 16 := by simp at hi; lia
+    have hih : i < hs.length := by lia
     refine ⟨i, by rw [hrl]; exact hi16, ?_⟩
     have hdi := hP.reserved (List.getElem?_eq_getElem (by rw [hrl]; exact hi16))
     rw [List.getElem_take] at he
@@ -1041,8 +1041,8 @@ theorem reservedM_eq {st : Store} {hs : List (BitVec 32)} (hP : PinsOK st hs) (h
     exact (Option.some.inj hdi).symm
   · rintro ⟨i, hi, he⟩
     have hi16 : i < 16 := by rw [hrl] at hi; exact hi
-    have hih : i < hs.length := by omega
-    refine ⟨i, by simp; omega, ?_⟩
+    have hih : i < hs.length := by lia
+    refine ⟨i, by simp; lia, ?_⟩
     have hdi := hP.reserved (List.getElem?_eq_getElem hi)
     rw [he] at hdi
     have hsx : (hs.getD i 0#32).toNat = x := decodeN_inj hwf hdi hx
@@ -1066,31 +1066,31 @@ theorem hitM_eq {st : Store} {ws : List (BitVec 64)} {top o : Nat} {hs : List (B
   rw [e, eT, eC, eR, Bool.eq_iff_iff, Bool.and_eq_true, beq_iff_eq, beq_iff_eq, all_range_iff]
   have key : ∀ i (hi : i < c) (hib : i < block.length),
       (lo32 ws (memW ws o (nT + nC) i + 1) == sl hs (recBase (r0 + i) + 1)) =
-        ((blk[i]'(by omega)).name == (pins[i]'(by omega)).name) := by
+        ((blk[i]'(by lia)).name == (pins[i]'(by lia)).name) := by
     intro i hi hib
     obtain ⟨hmi, -⟩ := hM i hib
     obtain ⟨hib2, hci⟩ := mapM_get hD hib
     obtain ⟨hdn, -, hdt⟩ := decCV_iff.mp (decCI_cv hci)
     obtain ⟨hnm, -, -⟩ := memberCV hmi (decodeE_lt hwf hdt)
     rw [hnm]
-    exact beq_handle_name hwf hdn (pinAt_get hP hR i (by omega)).name
+    exact beq_handle_name hwf hdn (pinAt_get hP hR i (by lia)).name
   constructor
   · rintro ⟨hn, h⟩
     apply List.ext_getElem
-    · simp only [List.length_map]; omega
+    · simp only [List.length_map]; lia
     · intro i h1 h2
       simp only [List.getElem_map]
       have := h i (by simpa [hlp] using h1)
-      rw [key i (by simpa [hlp] using h1) (by simp at h2; omega)] at this
+      rw [key i (by simpa [hlp] using h1) (by simp at h2; lia)] at this
       exact (beq_iff_eq.mp this).symm
   · intro h
     have hl := congrArg List.length h
     simp only [List.length_map] at hl
-    refine ⟨by omega, fun i hi => ?_⟩
-    rw [key i hi (by omega)]
+    refine ⟨by lia, fun i hi => ?_⟩
+    rw [key i hi (by lia)]
     have := congrArg (fun l => l[i]?) h
-    simp only [List.getElem?_map, List.getElem?_eq_getElem (show i < pins.length by omega),
-      List.getElem?_eq_getElem (show i < blk.length by omega), Option.map_some, Option.some.injEq] at this
+    simp only [List.getElem?_map, List.getElem?_eq_getElem (show i < pins.length by lia),
+      List.getElem?_eq_getElem (show i < blk.length by lia), Option.map_some, Option.some.injEq] at this
     exact beq_iff_eq.mpr this.symm
 
 def basisOkInd (blk : List ConstantInfo) : Bool :=
@@ -1127,10 +1127,10 @@ theorem basisInd_eq {st : Store} {ws : List (BitVec 64)} {top o : Nat} {hs : Lis
   cases h3 : (BasisKind.falseK.decls.map (·.name) == blk.map (·.name)) <;> simp only [↓reduceIte, Bool.false_eq_true]
   obtain ⟨nT, nC, nR, eT, eC, eR, hlen, hM⟩ := blockAt_facts hB
   have hlb : blk.length = block.length := mapM_some_length hD
-  rw [eT, eC, eR, show nT + nC + nR = blk.length by omega]
+  rw [eT, eC, eR, show nT + nC + nR = blk.length by lia]
   apply all_range_eq
   intro i hi
-  have hib : i < block.length := by omega
+  have hib : i < block.length := by lia
   obtain ⟨hmi, -⟩ := hM i hib
   obtain ⟨hib2, hci⟩ := mapM_get hD hib
   obtain ⟨hdn, -, hdt⟩ := decCV_iff.mp (decCI_cv hci)

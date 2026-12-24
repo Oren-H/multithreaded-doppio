@@ -59,17 +59,17 @@ theorem agree_units {B x : BitVec 64} {us us' : List (BitVec 32)} {top : Nat} (h
     (ht : top ≤ us.length) (h32 : us.length ≤ 2 ^ 32) (he : ∀ j, j < top → us'.getD j 0 = us.getD j 0) (hx : InRegion B (4 * top) x) : m'[x]? = m[x]? := by
   have hx' : (x - B).toNat < 4 * top := hx
   generalize hj : (x - B).toNat / 4 = j
-  have hjt : j < top := by omega
+  have hjt : j < top := by lia
   have h1 := h
   have h2 := h'
-  rw [words32_eq, words32_cell B us j (by omega), sepConj_assoc] at h1
-  rw [words32_eq, words32_cell B us' j (by omega), sepConj_assoc, show us'.getD j 0#32 = us.getD j 0#32 from he j hjt] at h2
+  rw [words32_eq, words32_cell B us j (by lia), sepConj_assoc] at h1
+  rw [words32_eq, words32_cell B us' j (by lia), sepConj_assoc, show us'.getD j 0#32 = us.getD j 0#32 from he j hjt] at h2
   refine agree_word32 h1 h2 ?_
   show (x - (B + BitVec.ofNat 64 (4 * j))).toNat < 4
   have e : (x - (B + BitVec.ofNat 64 (4 * j))).toNat = (x - B).toNat - 4 * j := by
-    have e0 : ∀ c : BitVec 64, x - (B + c) = x - B - c := fun c => by bv_omega
-    rw [e0, BitVec.toNat_sub_of_le (by rw [BitVec.le_def, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; omega), BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
-  rw [e]; omega
+    have e0 : ∀ c : BitVec 64, x - (B + c) = x - B - c := fun c => by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    rw [e0, BitVec.toNat_sub_of_le (by rw [BitVec.le_def, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]; lia), BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
+  rw [e]; lia
 
 /-! ## The areas -/
 
@@ -91,7 +91,7 @@ theorem agree_area {S x : BitVec 64} {l : List (Nat × Nat)} (h8 : ∀ q ∈ l, 
   rw [sepConj_assoc] at h2
   refine agree_words64 h h2 ?_
   have := h8 q hq
-  rw [List.length_replicate, show 8 * (q.2 / 8) = q.2 by omega]; exact hx
+  rw [List.length_replicate, show 8 * (q.2 / 8) = q.2 by lia]; exact hx
 
 /-! ## The state block -/
 
@@ -172,7 +172,7 @@ theorem agree_block {S B x : BitVec 64} {ws : List (BitVec 64)} {img img' : Stor
 /-- A stretch of the state block without the counts meets no count. -/
 theorem blockPart_apart {S x : BitVec 64} (hS : S.toNat + 4096 ≤ 2 ^ 64) {q : Nat × Nat} (hq : q ∈ blockParts) (hx : InRegion (S + BitVec.ofNat 64 q.1) q.2 x) :
     InRegion S 4096 x ∧ ¬ InRegion (S + 152#64) 8 x ∧ ¬ InRegion (S + 216#64) 8 x ∧ ¬ InRegion (S + 280#64) 8 x ∧ ¬ InRegion (S + 344#64) 8 x := by
-  have off : ∀ o n : Nat, o + n ≤ 4096 → (InRegion (S + BitVec.ofNat 64 o) n x ↔ S.toNat + o ≤ x.toNat ∧ x.toNat < S.toNat + o + n) := fun o n h => inRegion_off (by omega) x
+  have off : ∀ o n : Nat, o + n ≤ 4096 → (InRegion (S + BitVec.ofNat 64 o) n x ↔ S.toNat + o ≤ x.toNat ∧ x.toNat < S.toNat + o + n) := fun o n h => inRegion_off (by lia) x
   have h0 := off 0 4096 (by decide)
   rw [show S + BitVec.ofNat 64 0 = S from BitVec.add_zero S] at h0
   have h1 := off 152 8 (by decide)
@@ -183,11 +183,11 @@ theorem blockPart_apart {S x : BitVec 64} (hS : S.toNat + 4096 ≤ 2 ^ 64) {q : 
   unfold blockParts at hq
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
   rcases hq with rfl | rfl | rfl | rfl | rfl
-  · have h5 := (off 0 152 (by decide)).mp hx; omega
-  · have h5 := (off 160 56 (by decide)).mp hx; omega
-  · have h5 := (off 224 56 (by decide)).mp hx; omega
-  · have h5 := (off 288 56 (by decide)).mp hx; omega
-  · have h5 := (off 352 3744 (by decide)).mp hx; omega
+  · have h5 := (off 0 152 (by decide)).mp hx; lia
+  · have h5 := (off 160 56 (by decide)).mp hx; lia
+  · have h5 := (off 224 56 (by decide)).mp hx; lia
+  · have h5 := (off 288 56 (by decide)).mp hx; lia
+  · have h5 := (off 352 3744 (by decide)).mp hx; lia
 
 /-- Where a byte may not differ: it is untouched, or in the state block without the counts, in a zero area, in the memo, or in the arena below the end of the reading. -/
 theorem not_outside1_cases {p : Places} {x : BitVec 64} (h : ¬ Outside1 p x.toNat) :
@@ -221,7 +221,6 @@ theorem pull_rest (A B C D E : SepProp) : A ∗ (B ∗ (C ∗ (D ∗ E))) = E �
 
 variable [XHost]
 
-/-- **At `cl_again__go` the memory is the first start's**, but where it may differ. -/
 theorem atGo_same : AtGoSame := by
   intro x p m0 mg hF ra s st hargs h hg hk hgo
   obtain ⟨-, -, -, -, -, hm1⟩ := hgo
@@ -252,7 +251,7 @@ theorem atGo_same : AtGoSame := by
       rw [Std.ExtHashMap.getElem?_eq_none h1, Std.ExtHashMap.getElem?_eq_none h0]
   ·
     rw [h.S] at hx
-    obtain ⟨c0, c1, c2, c3, c4⟩ := blockPart_apart (by omega) hq' hx
+    obtain ⟨c0, c1, c2, c3, c4⟩ := blockPart_apart (by lia) hq' hx
     exact agree_block hlen h.rst hw (fixW_same etop elim s1 s2 s3 s4) h.block (Satisfies.mono (Entails.of_eq (sepConj_assoc _ _ _)) H) c0 c1 c2 c3 c4
   ·
     rw [h.S] at hx
@@ -267,7 +266,7 @@ theorem atGo_same : AtGoSame := by
       (((StateW x.S x.B img' g' x.tb x.p0 x.s0 x.ib x.im ∗ x.Rst) ∗ ((x.S + 57737216#64) ↦₆₄* x.ws) ∗ zeroWords x.S (restartAreas.filter fun p => p.1 ≠ bvarOff) ∗
       (ConLecheX86.Prove.Store.pointsToWords32 x.tb bv) ∗ StoreArrays x.B img' ∗ (g'.base ↦₆₄* g'.slots)) ∗
       (Flag x.S 0#64 ∗ (memRegion (x.top - 40#64) 40 ∗ ((x.w.ersp ↦₆₄ ra) ∗ exactly hF)))))) H) ?_
-    rw [List.length_replicate, show 8 * (x.n / 8) = x.n by omega]; exact hx
+    rw [List.length_replicate, show 8 * (x.n / 8) = x.n by lia]; exact hx
   ·
     rw [h.B, h.top] at hx
     unfold StoreArrays at H

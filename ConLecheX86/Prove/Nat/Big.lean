@@ -35,21 +35,21 @@ theorem arena_split (B : BitVec 64) (ws : List (BitVec 64)) (i k : Nat) (h : i +
     (B ↦₆₄* ws) = (B ↦₆₄* ws.take i) ∗ (((B + BitVec.ofNat 64 (8 * i)) ↦₆₄* (ws.drop i).take k) ∗
       ((B + BitVec.ofNat 64 (8 * i) + BitVec.ofNat 64 (8 * k)) ↦₆₄* (ws.drop i).drop k)) := by
   conv => lhs; rw [← List.take_append_drop i ws, ← List.take_append_drop k (ws.drop i)]
-  rw [WordArrays.pointsToWords64_append, WordArrays.pointsToWords64_append, List.length_take_of_le (by omega),
-    List.length_take_of_le (by simp only [List.length_drop]; omega)]
+  rw [WordArrays.pointsToWords64_append, WordArrays.pointsToWords64_append, List.length_take_of_le (by lia),
+    List.length_take_of_le (by simp only [List.length_drop]; lia)]
 
 omit [XHost] in
 theorem peel (r : BitVec 64) (d : Nat) (hd : d + 8 < 2 ^ 64) :
     memRegion (r - BitVec.ofNat 64 (d + 8)) (d + 8) =
       memRegion (r - 8#64) 8 ∗ memRegion (r - 8#64 - BitVec.ofNat 64 d) d := by
   have ha : r - BitVec.ofNat 64 (d + 8) = r - 8#64 - BitVec.ofNat 64 d := by
-    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 d = D; bv_omega
-  rw [memRegion_split_top (n := 8) (by omega) hd, show d + 8 - 8 = d by omega, ha]
+    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 d = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [memRegion_split_top (n := 8) (by lia) hd, show d + 8 - 8 = d by lia, ha]
 
 omit [XHost] in
 theorem slice_len {ws : List (BitVec 64)} {i k : Nat} (hik : i + k ≤ ws.length) :
     ((ws.drop i).take k).length = k := by
-  simp only [List.length_take, List.length_drop]; omega
+  simp only [List.length_take, List.length_drop]; lia
 
 omit [XHost] in
 theorem ite_cases {c : Prop} [Decidable c] {P Q : Prop} (h : if c then P else Q) : (c ∧ P) ∨ (¬c ∧ Q) := by
@@ -61,7 +61,7 @@ omit [XHost] in
 theorem refused_of_size {op : ConLeche.Cached.NatBinOp} {v : Nat}
     (h : ConLeche.Cached.natSizeBytes v ≤ maxNat) :
     ConLeche.Cached.natResultRefused maxNat op (.lit (.natVal v)) = false := by
-  cases op <;> simp only [ConLeche.Cached.natResultRefused] <;> exact decide_eq_false (by omega)
+  cases op <;> simp only [ConLeche.Cached.natResultRefused] <;> exact decide_eq_false (by lia)
 
 omit [XHost] in
 theorem ordCode_lt3 (o : Ordering) : Limbs.ordCode o < 3 := by cases o <;> decide
@@ -69,25 +69,25 @@ theorem ordCode_lt3 (o : Ordering) : Limbs.ordCode o < 3 := by cases o <;> decid
 omit [XHost] in
 theorem ordCode_one {a b : Nat} : Limbs.ordCode (compare a b) = 1 ↔ a = b := by
   rcases Nat.lt_trichotomy a b with h | h | h
-  · rw [Limbs.ordCode_lt h]; omega
-  · rw [Limbs.ordCode_eq h]; omega
-  · rw [Limbs.ordCode_gt h]; omega
+  · rw [Limbs.ordCode_lt h]; lia
+  · rw [Limbs.ordCode_eq h]; lia
+  · rw [Limbs.ordCode_gt h]; lia
 
 omit [XHost] in
 theorem ordCode_le1 {a b : Nat} : Limbs.ordCode (compare a b) ≤ 1 ↔ a ≤ b := by
   rcases Nat.lt_trichotomy a b with h | h | h
-  · rw [Limbs.ordCode_lt h]; omega
-  · rw [Limbs.ordCode_eq h]; omega
-  · rw [Limbs.ordCode_gt h]; omega
+  · rw [Limbs.ordCode_lt h]; lia
+  · rw [Limbs.ordCode_eq h]; lia
+  · rw [Limbs.ordCode_gt h]; lia
 
 theorem frame_of_entry {r : BitVec 64} {dg : Nat} (hdg : dg + 48 < 2 ^ 64)
     (hW : X86WP.WrOK (r - BitVec.ofNat 64 (dg + 48)) (dg + 56)) : FrameOK dg (r - 40#64) := by
   refine ⟨hW.within ?_, hW.within ?_⟩
   · rw [X86WP.sub_sub_sub_cancel]
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   · have e : r - 40#64 - 8#64 - BitVec.ofNat 64 dg - (r - BitVec.ofNat 64 (dg + 48)) = 0#64 := by
-      rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; bv_omega
+      rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     rw [e]; simp
 
 omit [XHost] in
@@ -95,15 +95,15 @@ theorem opIdx_lt (o : ConLeche.Cached.NatBinOp) : opIdx o < 14 := by cases o <;>
 
 omit [XHost] in
 theorem opIdx_inj {a b : ConLeche.Cached.NatBinOp} (h : opIdx a = opIdx b) : a = b := by
-  cases a <;> cases b <;> first | rfl | (simp only [opIdx] at h; omega)
+  cases a <;> cases b <;> first | rfl | (simp only [opIdx] at h; lia)
 
 omit [XHost] in
 theorem ult2_false {v : BitVec 64} (h : v.ult 2#64 = false) : 2 ≤ v.toNat := by
-  simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat] at h; omega
+  simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat] at h; lia
 
 omit [XHost] in
 theorem ult2_true {v : BitVec 64} (h : v.ult 2#64 = true) : v.toNat < 2 := by
-  simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at h; omega
+  simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at h; lia
 
 omit [XHost] in
 theorem beq0_false {v : BitVec 64} (h : (v == 0#64) = false) : v.toNat ≠ 0 := by
@@ -120,12 +120,12 @@ theorem shr_big {l a : List (BitVec 64)} (hc : Canonical l) (hl : 2 ≤ l.length
     Nat.shiftRight (natOfWords a) (natOfWords l) = 0 := by
   have h1 := natOfWords_ge_of_canonical l hc (by intro h; simp [h] at hl)
   have h2 := natOfWords_lt a
-  have h3 : 2 ^ 64 ≤ 2 ^ (64 * (l.length - 1)) := Nat.pow_le_pow_right (by omega) (by omega)
+  have h3 : 2 ^ 64 ≤ 2 ^ (64 * (l.length - 1)) := Nat.pow_le_pow_right (by lia) (by lia)
   show natOfWords a >>> natOfWords l = 0
   rw [Nat.shiftRight_eq_div_pow]
   apply Nat.div_eq_of_lt
   calc natOfWords a < 2 ^ (64 * a.length) := h2
-    _ ≤ 2 ^ (natOfWords l) := Nat.pow_le_pow_right (by omega) (by omega)
+    _ ≤ 2 ^ (natOfWords l) := Nat.pow_le_pow_right (by lia) (by lia)
 
 omit [XHost] in
 theorem ult_false_le {a b : BitVec 64} (h : a.ult b = false) : b.toNat ≤ a.toNat := by
@@ -136,13 +136,13 @@ omit [XHost] in
 theorem size_words {l : List (BitVec 64)} (hl : 1 ≤ l.length) :
     ConLeche.Cached.natSizeBytes (natOfWords l) ≤ 8 * l.length := by
   by_cases h0 : natOfWords l = 0
-  · rw [h0]; simp only [ConLeche.Cached.natSizeBytes, Nat.log2_zero, Nat.zero_div]; omega
+  · rw [h0]; simp only [ConLeche.Cached.natSizeBytes, Nat.log2_zero, Nat.zero_div]; lia
   have h1 := natOfWords_lt l
   have h2 := (Nat.log2_lt h0).2 h1
   unfold ConLeche.Cached.natSizeBytes
   have h3 : (natOfWords l).log2 / 64 < l.length := by
     rw [Nat.div_lt_iff_lt_mul (by decide)]; rw [Nat.mul_comm]; exact h2
-  omega
+  lia
 
 omit [XHost] in
 theorem shl_ok {a b : Nat} (hb : b ≤ 4294967295)
@@ -173,7 +173,7 @@ theorem lsp_split (L : BitVec 64) (l : List (BitVec 64)) (m : Nat) (h : m ≤ l.
 
 omit [XHost] in
 theorem addr8 {L r : BitVec 64} {m : Nat} (h : r.toNat = m) : L + r * 8#64 = L + BitVec.ofNat 64 (8 * m) := by
-  congr 1; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_mul, BitVec.toNat_ofNat, h]; omega
+  congr 1; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_mul, BitVec.toNat_ofNat, h]; lia
 
 omit [XHost] in
 theorem pow_ok {a b : Nat} (hb : b ≤ 4294967295) (hs : ConLeche.Cached.natSizeBytes a ≤ 134217728 / b) :
@@ -188,6 +188,6 @@ theorem shr_lt {w : BitVec 64} {n : Nat} (h : w >>> n ≠ 0#64) : n < 64 := by
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]
   simp only [BitVec.toNat_ofNat, Nat.zero_mod]
-  exact Nat.div_eq_of_lt (Nat.lt_of_lt_of_le w.isLt (Nat.pow_le_pow_right (by decide) (by omega)))
+  exact Nat.div_eq_of_lt (Nat.lt_of_lt_of_le w.isLt (Nat.pow_le_pow_right (by decide) (by lia)))
 
 end ConLecheX86.Prove.Nat.Big

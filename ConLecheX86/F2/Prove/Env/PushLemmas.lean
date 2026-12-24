@@ -31,8 +31,8 @@ theorem EnvRep.push {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} {c : 
     (hp : ProbeEnd e.mws c.cv.name s) (hn0 : c.cv.name ≠ 0) (hnw : nw img.us c.cv.name = 0)
     (hnode : ∃ v, st.node? c.cv.name = some (.n v)) (hN : e.n < COVL) :
     EnvRep st (V.pushOvl c) img (ConLecheX86.Prove.Env.pushImg e s o c.cv.name) := by
-  have hlen : 2 * e.n + 1 < e.ows.length := by rw [hR.ows_len]; omega
-  have hs32 : s < 2 ^ 32 := by unfold SLOTS at hs; omega
+  have hlen : 2 * e.n + 1 < e.ows.length := by rw [hR.ows_len]; lia
+  have hs32 : s < 2 ^ 32 := by unfold SLOTS at hs; lia
   have hnm : fld (e.rws.getD (o + 1) 0) 0 32 = c.cv.name := hc.2.1
   have hmap := ConLecheX86.Prove.Env.mapAt_push_succ (s := s) (nm := c.cv.name) hlen hs32 ho hnm
   refine
@@ -46,7 +46,7 @@ theorem EnvRep.push {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} {c : 
       off_len := hR.off_len, off_pos := hR.off_pos, off_mono := hR.off_mono, crec := hR.crec,
       word := hR.word, decl_name := hR.decl_name, own_decl := hR.own_decl, name := hR.name,
       tile := hR.tile, own := hR.own, tables := hR.tables, tables_in := hR.tables_in,
-      n_le := by show e.n + 1 ≤ COVL; omega
+      n_le := by show e.n + 1 ≤ COVL; lia
       ovl_len := by show (c :: V.ovl).length = e.n + 1; simp [hR.ovl_len]
       ovl := ?_, map := ?_, probe := ?_, fresh := ?_,
       laid := hR.laid, w0 := hR.w0, thm0 := hR.thm0 }
@@ -56,19 +56,19 @@ theorem EnvRep.push {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} {c : 
       simpa [EnvV.pushOvl, List.reverse_cons] using hj
     have hrl : V.ovl.reverse.length = e.n := by rw [List.length_reverse, hR.ovl_len]
     rcases Nat.lt_or_ge j e.n with hlt | hge
-    · rw [List.getElem?_append_left (by omega)] at hj'
+    · rw [List.getElem?_append_left (by lia)] at hj'
       show CRecOK e.rws e.rt (entOff (ConLecheX86.Prove.Env.pushImg e s o c.cv.name) j) c'
       rw [ConLecheX86.Prove.Env.entOff_push_lt hlt]
       exact hR.ovl j c' hj'
-    · rw [List.getElem?_append_right (by omega), hrl] at hj'
+    · rw [List.getElem?_append_right (by lia), hrl] at hj'
       have hj0 : j - e.n = 0 := by
         rcases Nat.eq_zero_or_pos (j - e.n) with h | h
         · exact h
-        · rw [List.getElem?_eq_none (by simp; omega)] at hj'; exact absurd hj' (by simp)
+        · rw [List.getElem?_eq_none (by simp; lia)] at hj'; exact absurd hj' (by simp)
       rw [hj0] at hj'
       simp only [List.getElem?_cons_zero, Option.some.injEq] at hj'
       subst hj'
-      have hje : j = e.n := by omega
+      have hje : j = e.n := by lia
       subst hje
       show CRecOK e.rws e.rt (entOff (ConLecheX86.Prove.Env.pushImg e s o c.cv.name) e.n) c
       rw [ConLecheX86.Prove.Env.entOff_push_N hlen hs32 ho]
@@ -80,9 +80,9 @@ theorem EnvRep.push {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} {c : 
     intro j hj
     have hj' : j < e.n + 1 := hj
     rcases Nat.lt_or_ge j e.n with hlt | hge
-    · rw [ConLecheX86.Prove.Env.entSlot_push_lt hlt, ConLecheX86.Prove.Env.entName_push_lt hlt, ConLecheX86.Prove.Env.entPrev_push_lt hlt, ConLecheX86.Prove.Env.mapAt_push_le j (by omega)]
+    · rw [ConLecheX86.Prove.Env.entSlot_push_lt hlt, ConLecheX86.Prove.Env.entName_push_lt hlt, ConLecheX86.Prove.Env.entPrev_push_lt hlt, ConLecheX86.Prove.Env.mapAt_push_le j (by lia)]
       exact hR.probe j hlt
-    · have hje : j = e.n := by omega
+    · have hje : j = e.n := by lia
       subst hje
       rw [ConLecheX86.Prove.Env.entSlot_push_N hlen hs32 ho, ConLecheX86.Prove.Env.entName_push_N hlen hs32 ho, hnm, ConLecheX86.Prove.Env.entPrev_push_N hlen,
         ConLecheX86.Prove.Env.mapAt_push_le _ (Nat.le_refl _), ← hR.map]
@@ -93,7 +93,7 @@ theorem EnvRep.push {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} {c : 
     rcases Nat.lt_or_ge j e.n with hlt | hge
     · rw [ConLecheX86.Prove.Env.entName_push_lt hlt]
       exact hR.fresh j hlt
-    · have hje : j = e.n := by omega
+    · have hje : j = e.n := by lia
       subst hje
       rw [ConLecheX86.Prove.Env.entName_push_N hlen hs32 ho, hnm]
       exact ⟨hn0, hnw, hnode⟩

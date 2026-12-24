@@ -52,7 +52,7 @@ theorem NFresh.start {args : Array Handle} {n B : Nat} {st : Store} {N : Nat} {w
   intro j hj e d hk he hd
   have := h j hj
   rw [hk, keyN, BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 /-- **What a walk over these values may begin with**: the slots of the NEXT number are its own. No slot carries that number in the ordinary case (`NumOK.ready`); or
 the number was set back by one behind a walk over the same values, whose answers then serve again. -/

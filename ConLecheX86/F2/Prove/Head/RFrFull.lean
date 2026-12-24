@@ -68,7 +68,7 @@ theorem fr_full_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Ma
     ⟨bt, hi, X, hsl⟩ hAw ?_ hnt hacc hac harea hal hw.df ?_ ?_
   · simp only [ArAt, HwN, hw.rsp]; xent
   · exact hdi
-  · show q.regs.rsp.toBitVec.toNat ≤ _; omega
+  · show q.regs.rsp.toBitVec.toNat ≤ _; lia
   · intro s1 v A1 nt1 σ1 x1 φ1 hrun hres h3 h4 h5 h6 h7 hnt1
     replace hrun : wmForceHF2 (lr y.fe) g'.s.A j g'.σ = .ok ((v, A1), σ1) := hrun
     obtain ⟨hB1, hv, -, -⟩ := (all_specF2 (relOK_safe y.fe) H.lrOK).1 _ _ _ _ _ hrun _ _ hw.rep.1.wf hAw hsl
@@ -86,7 +86,7 @@ theorem fr_full_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Ma
       xent
     · exact ⟨rfl, rfl, rfl, rfl, rfl⟩
     · show (BitVec.setWidth 64 (BitVec.setWidth 32 s1.regs.rax.toBitVec)).toNat = v
-      rw [BitVec.toNat_setWidth, hrax]; omega
+      rw [BitVec.toNat_setWidth, hrax]; lia
     · exact hmo
     · exact ⟨hhw.d, hhw.want, hhw.sn, hhw.i, hhw.mode, hhw.rk, hhw.sb, fun e => (hhw.nx e).trans (by show _ = BitVec.ofNat 64 A1.nx; rw [hB1.nx]), hhw.c, hhw.u, hhw.l⟩
   · intro ra' a' s' hg hm'
@@ -119,7 +119,7 @@ theorem ctor_ans_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : M
     ⟨bt, hi, X, hsl⟩ hAw ?_ hnt hacc hac harea hal hw.df ?_ ?_
   · simp only [ArAt, HwN, hw.rsp]; xent
   · exact hdi
-  · show q.regs.rsp.toBitVec.toNat ≤ _; omega
+  · show q.regs.rsp.toBitVec.toNat ≤ _; lia
   · intro s1 v A1 nt1 σ1 x1 φ1 hrun hres h3 h4 h5 h6 h7 hnt1
     replace hrun : wmForceHF2 (lr y.fe) g'.s.A j g'.σ = .ok ((v, A1), σ1) := hrun
     obtain ⟨hB1, hv, -, -⟩ := (all_specF2 (relOK_safe y.fe) H.lrOK).1 _ _ _ _ _ hrun _ _ hw.rep.1.wf hAw hsl
@@ -134,7 +134,7 @@ theorem ctor_ans_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : M
     refine ⟨_, hw1.did (s' := { g'.s with A := A1, t := v }) (w' := { g'.w with nt := nt1 }) rfl hlv rfl rfl rfl rfl rfl ⟨?_, rfl⟩ ?_ trivial, ?_⟩
     · apply BitVec.eq_of_toNat_eq
       show (BitVec.setWidth 64 (BitVec.setWidth 32 s1.regs.rax.toBitVec)).toNat = _
-      rw [BitVec.toNat_setWidth, hrax, ofNat64_toNat hv32]; omega
+      rw [BitVec.toNat_setWidth, hrax, ofNat64_toNat hv32]; lia
     · exact {
         d := hhw.d
         want := hhw.want

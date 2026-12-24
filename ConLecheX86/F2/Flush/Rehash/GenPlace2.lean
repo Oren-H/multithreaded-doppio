@@ -29,7 +29,7 @@ theorem r_gplace {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
   have hlgl : g.lg ≤ 56 := hinv.tables.tgen.lg_le
   simp only [cutCells2, StoreCells2, GenCells]
   xrun hk
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
   have hb := hinv.tables.tgen.far_step hrax h16 hnf
   rw [show HC = 11400714819323198485#64 from rfl, BitVec.mul_comm] at hb
   rw [shamt8 hlgp hlgl]
@@ -41,6 +41,6 @@ theorem r_gplace {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra
       { rax := hb, r11 := rfl, rdx := hrdx, rsi := hrsi, rcx := (zext32_32 _).trans hrcx, inGen := hinGen, miss := hmiss }⟩
   · simp only [cutCells2, StoreCells2, GenCells]
     xsep hm
-  · exact room_lt (by have := hinv.tables.tgen.seqLen_lt; omega)
+  · exact room_lt (by have := hinv.tables.tgen.seqLen_lt; lia)
 
 end ConLecheX86.F2.Flush.Rehash

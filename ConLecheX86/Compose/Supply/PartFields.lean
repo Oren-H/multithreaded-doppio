@@ -49,6 +49,6 @@ far below the slack bound. -/
 def cNeed : Nat := 32
 
 theorem cNeed_slack : cNeed + 512 ≤ cStackSlack := by
-  simp only [cNeed, cStackSlack]; omega
+  simp only [cNeed, cStackSlack]; lia
 
 end ConLecheX86.Compose.Supply

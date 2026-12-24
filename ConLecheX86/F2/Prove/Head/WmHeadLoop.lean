@@ -51,12 +51,12 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (hcf : CtxFree (KView.withEnv W)
   have hb15 : s.regs.r15.toBitVec = y.B := by rw [hC.r15]; exact hC.ent.h15
   have hB : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := hb15 ▸ (hC.ent.acc.of_geom hC.geom).1.2.1
   obtain ⟨htag, hfl1, hh1, hh2, hh32⟩ := F2.Prove.F5.Spine.live_facts hok hv
-  have hb : s.regs.r12.toBitVec.toNat + 2 < g.x.img.us.length := by rw [hO.r12]; omega
+  have hb : s.regs.r12.toBitVec.toNat + 2 < g.x.img.us.length := by rw [hO.r12]; lia
   have hwb : WrOK s.regs.rbp.toBitVec 136 := by rw [hC.rbp]; exact hC.wr
   rw [HMem_rbp hC.rbp]
   simp only [HMem, KCells, StoreCells2, Loc]
   rw [← hb15]
-  have hj64 : (BitVec.ofNat 64 j).toNat = j := by rw [BitVec.toNat_ofNat]; omega
+  have hj64 : (BitVec.ofNat 64 j).toNat = j := by rw [BitVec.toNat_ofNat]; lia
   have hw8n : g.w8.toNat = j := by rw [hw8]; exact hj64
   xrun hk
   ·
@@ -70,13 +70,13 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (hcf : CtxFree (KView.withEnv W)
       rw [← hb15]
       xsep hm
     · show 1 < 100 + 32 * j
-      omega
+      lia
   ·
     rename_i h0 h
     have h0 := ConLecheX86.Hand.Prove.F7.Infer.LoopTests.lbr_zero16 hok hv (by rw [← hO.r12]; exact h0)
     have hj0 : j = 0 := by
       simp only [BitVec.ult, hw8n, BitVec.toNat_ofNat, decide_eq_true_eq] at h
-      omega
+      lia
     subst hj0
     xcut (.close { g with w8 := g.w8 - 1#64 } Q E ts vs)
     · exact ⟨(hC.words hC.l48 (g.w8 - 1#64) g.w80 g.w88).same rfl rfl hC.df rfl rfl, hO.words g.L48 (g.w8 - 1#64) g.w88 rfl rfl,
@@ -90,15 +90,15 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (hcf : CtxFree (KView.withEnv W)
     have h0 := ConLecheX86.Hand.Prove.F7.Infer.LoopTests.lbr_zero16 hok hv (by rw [← hO.r12]; exact h0)
     obtain ⟨j', rfl⟩ : ∃ j', j = j' + 1 := by
       simp only [BitVec.ult, hw8n, BitVec.toNat_ofNat, decide_eq_false_iff_not] at h
-      exact ⟨j - 1, by omega⟩
+      exact ⟨j - 1, by lia⟩
     have hw8' : g.w8 - 1#64 = BitVec.ofNat 64 j' := by rw [hw8, BitVec.ofNat_add]; exact BitVec.add_sub_cancel _ _
     have hE32 : E < 2 ^ 32 := hh32
     xcut (.arg { g with w8 := g.w8 - 1#64 } Q E ts vs j' E [] 0)
-    · refine ⟨(hC.words hC.l48 (g.w8 - 1#64) g.w80 g.w88).same rfl rfl hC.df rfl rfl, hO.words g.L48 (g.w8 - 1#64) g.w88 rfl rfl, by omega, hw8',
+    · refine ⟨(hC.words hC.l48 (g.w8 - 1#64) g.w80 g.w88).same rfl rfl hC.df rfl rfl, hO.words g.L48 (g.w8 - 1#64) g.w88 rfl rfl, by lia, hw8',
         ⟨Nat.zero_le _, List.drop_eq_nil_of_le (Nat.le_of_eq hC.l48), fun _ h => absurd h (List.not_mem_nil), fun _ h => absurd h (List.not_mem_nil)⟩,
         hO.liveE, h0, h0, by first | trivial | exact Nat.le_refl _, by first | trivial | rfl, ?_, by first | trivial | rfl, by first | trivial | rfl, ?_, hcore⟩
       · show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.r12.toBitVec)).toNat = E
-        rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hO.r12]; omega
+        rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hO.r12]; lia
       · show s.regs.rbp.toBitVec + 80#64 = _
         rw [hC.rbp]; rfl
     · rw [HMem_rbp hC.rbp]
@@ -106,7 +106,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (hcf : CtxFree (KView.withEnv W)
       rw [← hb15]
       xsep hm
     · show 100 + 32 * j' + 31 - 0 < 100 + 32 * (j' + 1)
-      omega
+      lia
 
 end
 

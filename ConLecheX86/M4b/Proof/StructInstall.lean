@@ -466,7 +466,7 @@ theorem bvarB_run_si' {fuel : Nat} {s s' : σ} {e : Handle} {eP : Expr} {r : Nat
       obtain ⟨hr, hs⟩ := AM.pure_ok hrun
       have hne : (IndCtx.store s).lbr e ≠ satLbr := by simpa using hsat
       have hle := (ConLecheX86.Link.lbr_spec hok.wf hd).1
-      exact ⟨hs, by rw [hr]; exact hlt (by omega)⟩
+      exact ⟨hs, by rw [hr]; exact hlt (by lia)⟩
 
 /-- con-ron `ExprOps.looseBVarsBoundedFast_spec`, in run form. -/
 theorem looseBVarsBoundedFast_run_si' {fuel k : Nat} {s s' : σ} {e : Handle} {eP : Expr} {b : Bool}

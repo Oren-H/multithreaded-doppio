@@ -40,8 +40,8 @@ omit [XHost] in
 /-- The cursor is the upper half of `rdi`. -/
 theorem rdi_high {v : BitVec 64} {k c : Nat} (h : v = BitVec.ofNat 64 (k + 2 ^ 32 * c)) (hk : k < 2 ^ 32) (hc : c < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (v >>> 32))).toNat = c := by
-  have h1 : v.toNat = k + 2 ^ 32 * c := by rw [h, BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (by omega)
-  have h2 : (k + 2 ^ 32 * c) / 2 ^ 32 = c := by omega
+  have h1 : v.toNat = k + 2 ^ 32 * c := by rw [h, BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (by lia)
+  have h2 : (k + 2 ^ 32 * c) / 2 ^ 32 = c := by lia
   rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, h1, Nat.shiftRight_eq_div_pow, h2, Nat.mod_eq_of_lt hc]
   exact Nat.mod_eq_of_lt (Nat.lt_trans hc (by decide))
 

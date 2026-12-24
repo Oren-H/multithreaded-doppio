@@ -24,8 +24,8 @@ theorem keyOf_eq (l : LImg) (sid h : Nat) : l.key sid h = keyOf h sid l.gen := r
 theorem keyOf_ne_zero {h sid g : Nat} (hh : h < 2 ^ 32) (hs : sid < 8)
     (hg : g < 2 ^ LM_GEN_BITS) (hp : 1 ≤ g) : keyOf h sid g ≠ 0#64 := by
   have hlt : h + 2 ^ 32 * sid + 2 ^ 35 * g < 2 ^ 64 := by
-    simp only [LM_GEN_BITS] at hg; omega
-  have hne : h + 2 ^ 32 * sid + 2 ^ 35 * g ≠ 0 := by omega
+    simp only [LM_GEN_BITS] at hg; lia
+  have hne : h + 2 ^ 32 * sid + 2 ^ 35 * g ≠ 0 := by lia
   intro he
   have e := congrArg BitVec.toNat he
   rw [keyOf, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hlt] at e

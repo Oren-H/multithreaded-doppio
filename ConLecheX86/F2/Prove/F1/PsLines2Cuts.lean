@@ -141,8 +141,7 @@ inductive Cut (V : Tables2) (W : RestView) where
   | step (k : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd)
   /-- the same with `r12` right already, when the image's last digit is a nine -/
   | carry (k : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd)
-  /-- all lines are read; table `w` is emptied up to its block `j`, the tables before it are empty -/
-  | wipe (w : Tb) (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (rest : List (BitVec 64))
+  | done (k : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd)
 
 /-- What holds everywhere in line `k` between the calls: the frame (four pushes and 40 bytes: `rsp` 72 below the entry's), r14, r15, DF,
 the machine constants kept, `rbp` = the text `},"ie":` with the next id's first digit, the parse state `p` after the first `k` lines with
@@ -215,19 +214,6 @@ def WipeKeys (w : Tb) (j : Nat) (g : Rd) (rest : List (BitVec 64)) : Prop :=
   | .nam => g.kn = List.replicate 4096 0#64 ∧ g.km = List.replicate (8 * j) 0#64 ++ rest ∧ g.kl.length = 1024
   | .lst => g.kn = List.replicate 4096 0#64 ∧ g.km = List.replicate 1024 0#64 ∧ g.kl = List.replicate (8 * j) 0#64 ++ rest
 
-/-- What holds while the tables are emptied: the frame and the result; the reader's state is only memory now. -/
-def WipeRegs (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (t : MachineData) (w : Tb) (j : Nat) (p : PState)
-    (q : PImg V (withTab W)) (g : Rd) (rest : List (BitVec 64)) (s : MachineData) : Prop :=
-  t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 72#64 ∧
-  s.regs.r14 = t.regs.r14 ∧ s.regs.r15 = t.regs.r15 ∧ s.df = false ∧ Kept t s ∧
-  linesM room x.p x.ls = .ok p ∧ POK V (withTab W) p q ∧
-  PAcc V (withTab W) t.regs.r15.toBitVec t.regs.r14.toBitVec q ∧ Grow2 x.q.img q.img ∧ W.keep x.q.wi q.wi ∧
-  ConLecheX86.Prove.Twin.IdKeepW x.q.ids q.ids ∧ StackAt (dc + 80) t.regs.rsp.toBitVec ∧ dc + 88 < 2 ^ 64 ∧
-  g.vn.length = 8192 ∧ g.vm.length = 2048 ∧ g.vl.length = 2048 ∧ (g.mn.length = 4096 ∧ g.ml.length = 1024) ∧
-  s.regs.rax.toBitVec = 0#64 ∧ j < wLen w ∧ rest.length = 8 * (wLen w - j) ∧ WipeKeys w j g rest ∧
-  s.regs.rcx.toBitVec = s.regs.r14.toBitVec + BitVec.ofNat 64 (wOff w + 64 * j) ∧
-  s.regs.rdx.toBitVec = s.regs.r14.toBitVec + BitVec.ofNat 64 (wOff w + 64 * wLen w)
-
 /-- **The line counter** (`24(%rsp)`): as long as it is positive, so many lines may still be made without a test: 64 bytes, 4 units of the
 arena, one slot of T_APP and one id each, the ids below `2 ^ 28`, whose masks have a place. It falls by no more than two fifths of the bytes behind us, and by `e`, what the line under way has taken before it is known to be whole (so it
 cannot wrap: the bytes are fewer than `2 ^ 64`). -/
@@ -240,7 +226,7 @@ structure CntOK (ls : List (List UInt8)) (k top limit room ne cap : Nat) (c : Bi
 
 theorem CntOK.zero (ls : List (List UInt8)) (k top limit room ne cap : Nat) : CntOK ls k top limit room ne cap 0#64 := by
   have h : (0#64 : BitVec 64).toInt = 0 := by decide
-  refine ⟨by rw [h]; omega, ?_, ?_, ?_, ?_⟩ <;> intro h0 <;> rw [h] at h0 <;> omega
+  refine ⟨by rw [h]; lia, ?_, ?_, ?_, ?_⟩ <;> intro h0 <;> rw [h] at h0 <;> lia
 
 /-- The counter at line `k` of the state `q`. -/
 abbrev LoopCnt (x : LsArgs V (withTab W)) (k : Nat) (q : PImg V (withTab W)) (g : Rd) (e : Nat := 0) : Prop :=
@@ -285,9 +271,7 @@ def cuts (LG : LGT) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : Sep
     | .genn .. => "ps_lines__gen_n"
     | .step .. => "ps_lines__step"
     | .carry .. => "ps_lines__carry"
-    | .wipe .num .. => "ps_lines__wipe"
-    | .wipe .nam .. => "ps_lines__wipe_namt"
-    | .wipe .lst .. => "ps_lines__wipe_lstt"
+    | .done .. => "ps_lines__done"
   pre
     | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
         s.regs.rsp.toBitVec.toNat % 16 = 8 ∧ (ConLecheX86.F2.Prove.Twin.psLinesCT V (withTab W) room).args x s ∧
@@ -311,13 +295,13 @@ def cuts (LG : LGT) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : Sep
     | .step k p q g => fun s => StepRegs LG room dc x t k p q g s ∧ LoopCnt x k q g
     | .carry k p q g => fun s => StepRegs LG room dc x t k p q g s ∧ LoopCnt x k q g ∧ s.regs.r12 = s.regs.r13 ∧
         s.regs.r13.toBitVec.ult 4107282860161892352#64 = false
-    | .wipe w j p q g rest => fun s => WipeRegs room dc x t w j p q g rest s
+    | .done k p q g => fun s => LoopCore LG room dc x t k p q g s ∧ s.regs.rbx.toBitVec = x.base + BitVec.ofNat 64 (off x.ls k) ∧ (k < x.ls.length → q.ids.xl ≤ q.ids.ne)
   mem
     | .entry => fun s => Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
         memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dc + 80)) (dc + 80) ∗
           ((ConLecheX86.F2.Prove.Twin.psLinesCT V (withTab W) room).pre x t.noMem ∗ R))
     | .next _ _ q g | .gen _ _ q g | .app _ _ q g | .lam _ _ q g | .pi _ _ q g | .nm _ _ q g | .cst _ _ q g | .made _ _ _ g _ _ _ q
-    | .genn _ _ q g _ | .step _ _ q g | .carry _ _ q g | .wipe _ _ _ q g _ =>
+    | .genn _ _ q g _ | .step _ _ q g | .carry _ _ q g | .done _ _ q g =>
         fun s => Satisfies (LoopMem dc x R ra t q g s.regs.rsp.toBitVec)
   meas
     | .entry => fun _ => 10 * x.ls.length + 1020
@@ -328,6 +312,6 @@ def cuts (LG : LGT) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : Sep
     | .genn k _ _ _ _ => fun _ => 10 * (x.ls.length - k) + 1012
     | .step k _ _ _ => fun _ => 10 * (x.ls.length - k) + 1011
     | .carry k _ _ _ => fun _ => 10 * (x.ls.length - k) + 1010
-    | .wipe w j _ _ _ _ => fun _ => 150 * wRest w + (wLen w - j)
+    | .done .. => fun _ => 0
 
 end ConLecheX86.F2.Prove.F1.PsLines2

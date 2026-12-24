@@ -92,7 +92,7 @@ theorem elist243 [XHost] (T : TierI) (L : F2.Prove.F11.Leaf.EnvLink T.V) {x : KI
     refine ⟨(L.img x.env).eb, (L.img x.env).ews, (L.img x.env).et, p, ?_, hL, h2, h3.2,
       RdOK.of_wr ha.1, ?_⟩
     · rw [hA, BitVec.toNat_add, BitVec.toNat_ofNat]
-      omega
+      lia
     · have hE : EnvCells S (L.img x.env) ⊢ ((L.img x.env).eb ↦₆₄* (L.img x.env).ews) ∗ ?Fa := by
         unfold EnvCells; xent
       refine entails_trans hK (entails_trans (sepConj_mono_left hE) ?_)
@@ -104,7 +104,7 @@ theorem elist243 [XHost] (T : TierI) (L : F2.Prove.F11.Leaf.EnvLink T.V) {x : KI
     refine ⟨(L.img x.env).rb, (L.img x.env).rws, (L.img x.env).rt, p, ?_, hL, h2, Nat.le_of_lt h3.2,
       RdOK.of_wr ha.2.2.2, ?_⟩
     · rw [hA, BitVec.toNat_add, BitVec.toNat_ofNat]
-      omega
+      lia
     · have hE : EnvCells S (L.img x.env) ⊢ ((L.img x.env).rb ↦₆₄* (L.img x.env).rws) ∗ ?Fb := by
         unfold EnvCells; xent
       refine entails_trans hK (entails_trans (sepConj_mono_left hE) ?_)
@@ -112,16 +112,16 @@ theorem elist243 [XHost] (T : TierI) (L : F2.Prove.F11.Leaf.EnvLink T.V) {x : KI
 
 /-! ## 1. A list chunk is owned bytes -/
 
-theorem round8_ge243 (n : Nat) : n ≤ round8 n := by unfold round8; omega
+theorem round8_ge243 (n : Nat) : n ≤ round8 n := by unfold round8; lia
 
 theorem words32_region243 (A : BitVec 64) (hs : List (BitVec 32)) (hb : 4 * hs.length ≤ 2 ^ 64) :
     IbList A hs ⊢ memRegion A (4 * hs.length) := by
   induction hs generalizing A with
   | nil => rw [IbList, X86WP.Heap.pointsToWords32_nil, List.length_nil, Nat.mul_zero, memRegion_zero]; exact entails_refl _
   | cons v vs ih =>
-    rw [IbList, X86WP.Heap.pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by omega,
-      memRegion_split _ _ _ (by simp only [List.length_cons] at hb; omega)]
-    refine sepConj_mono ?_ (by have := ih (A + 4#64) (by simp only [List.length_cons] at hb; omega); exact this)
+    rw [IbList, X86WP.Heap.pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by lia,
+      memRegion_split _ _ _ (by simp only [List.length_cons] at hb; lia)]
+    refine sepConj_mono ?_ (by have := ih (A + 4#64) (by simp only [List.length_cons] at hb; lia); exact this)
     have := pointsToBytes_memRegion A [v.extractLsb' 0 8, v.extractLsb' 8 8, v.extractLsb' 16 8, v.extractLsb' 24 8]
     rw [← pointsTo32_eq] at this
     exact this
@@ -140,11 +140,11 @@ theorem u32_read243 {ws : List (BitVec 64)} {lim p : Nat} {ks : List Handle} (h 
   have hk := h.2.2 i hi
   rcases Nat.mod_two_eq_zero_or_one (i + 1) with h2 | h2 <;>
       simp only [ConLecheX86.Prove.Env.u32At, h2, Nat.mul_zero, Nat.mul_one] at hk
-  · rw [show (8 * p + 4 * (i + 1)) / 8 = p + (i + 1) / 2 by omega,
-      show 8 * ((8 * p + 4 * (i + 1)) % 8) = 0 by omega, BitVec.ushiftRight_zero, zx_lo32']
+  · rw [show (8 * p + 4 * (i + 1)) / 8 = p + (i + 1) / 2 by lia,
+      show 8 * ((8 * p + 4 * (i + 1)) % 8) = 0 by lia, BitVec.ushiftRight_zero, zx_lo32']
     exact hk
-  · rw [show (8 * p + 4 * (i + 1)) / 8 = p + (i + 1) / 2 by omega,
-      show 8 * ((8 * p + 4 * (i + 1)) % 8) = 32 by omega, zx_hi32']
+  · rw [show (8 * p + 4 * (i + 1)) / 8 = p + (i + 1) / 2 by lia,
+      show 8 * ((8 * p + 4 * (i + 1)) % 8) = 32 by lia, zx_hi32']
     exact hk
 
 /-- **The count read**: the 32-bit load at the base of a counted u32 list at word `p` yields the length. The
@@ -154,7 +154,7 @@ theorem u32_count243 {ws : List (BitVec 64)} {lim p : Nat} {ks : List Handle} (h
       (8 * ((8 * p) % 8))))).toNat = ks.length := by
   have hk := h.2.1
   simp only [ConLecheX86.Prove.Env.u32At, Nat.zero_div, Nat.add_zero, Nat.zero_mod, Nat.mul_zero] at hk
-  rw [show 8 * p / 8 = p by omega, show 8 * (8 * p % 8) = 0 by omega, BitVec.ushiftRight_zero, zx_lo32']
+  rw [show 8 * p / 8 = p by lia, show 8 * (8 * p % 8) = 0 by lia, BitVec.ushiftRight_zero, zx_lo32']
   exact hk
 
 end ConLecheX86.F2.Prove.F11.Iota.PA243

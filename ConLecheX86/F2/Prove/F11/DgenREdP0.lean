@@ -103,7 +103,7 @@ theorem inRO_rdok {R : RO} {a : BitVec 64} {rec : List (BitVec 64)} (h : InRO R 
   | cons c R ih =>
     obtain ⟨c', hc', o, rfl, hl, hr⟩ := h
     rcases List.mem_cons.mp hc' with rfl | hc'
-    · exact hacc.1.sub (8 * o) (8 * rec.length) (by omega)
+    · exact hacc.1.sub (8 * o) (8 * rec.length) (by lia)
     · exact ih ⟨c', hc', o, rfl, hl, hr⟩ hacc.2
 
 /-- A record of the chunks stays a record when a chunk is put in front (`lps_in` asks for the level lists in
@@ -207,15 +207,15 @@ theorem zip_sub_index {α β : Type} {as as0 : List α} {es tbl : List β}
     (hl : as.length = es.length) (hsub : (as.zip es).Sublist (as0.zip tbl))
     (i : Nat) (hi : i < es.length) :
     ∃ j, ∃ hj1 : j < as0.length, ∃ hj2 : j < tbl.length,
-      as0[j] = as[i]'(by omega) ∧ tbl[j] = es[i] := by
-  have hias : i < as.length := by omega
-  have hz : i < (as.zip es).length := by rw [List.length_zip]; omega
+      as0[j] = as[i]'(by lia) ∧ tbl[j] = es[i] := by
+  have hias : i < as.length := by lia
+  have hz : i < (as.zip es).length := by rw [List.length_zip]; lia
   have he : (as.zip es)[i] = (as[i]'hias, es[i]) := by rw [List.getElem_zip]
   have hmem : (as[i]'hias, es[i]) ∈ as0.zip tbl := hsub.mem (he ▸ List.getElem_mem hz)
   obtain ⟨j, hj, hje⟩ := List.getElem_of_mem hmem
   rw [List.length_zip] at hj
-  have hj1 : j < as0.length := by omega
-  have hj2 : j < tbl.length := by omega
+  have hj1 : j < as0.length := by lia
+  have hj2 : j < tbl.length := by lia
   rw [List.getElem_zip] at hje
   exact ⟨j, hj1, hj2, congrArg Prod.fst hje, congrArg Prod.snd hje⟩
 
@@ -226,7 +226,7 @@ theorem zip_sub_getD {β : Type} {as as0 : List (BitVec 64)} {es tbl : List β}
     (i : Nat) (hi : i < es.length) :
     ∃ j, ∃ hj2 : j < tbl.length, as0.getD j 0#64 = as.getD i 0#64 ∧ tbl[j] = es[i] := by
   obtain ⟨j, hj1, hj2, h1, h2⟩ := zip_sub_index hl hsub i hi
-  have hias : i < as.length := by omega
+  have hias : i < as.length := by lia
   refine ⟨j, hj2, ?_, h2⟩
   rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
     List.getElem?_eq_getElem hj1, List.getElem?_eq_getElem hias]
@@ -706,7 +706,7 @@ noncomputable def xPick (nd : Nat) (a : IArgs T GA) (ha : EntOK T (P0C T nd) a) 
       exact Entails.of_eq (by dsimp only; ac_rfl)
     · have h4 : 8 * rw.length = 32 := by rw [hrwl]
       have hr32 : gl_InRange a.a.R a.a.R32 a.a.wR (24 + 8) :=
-        gl_InRange_mono (by omega) (h4 ▸ gl_InRange_of_InRO hrw)
+        gl_InRange_mono (by lia) (h4 ▸ gl_InRange_of_InRO hrw)
       have hdom : gl_InDom a.a.R a.a.R32
           ((a.a.pa ↦₆₄ᵣ* (shOf a.a).1) ∗ ((shRecs (shOf a.a).1 ↦₆₄ᵣ* (shOf a.a).2.2.2) ∗
             (RdRO a.a.rdA a.a.rd (nCls T a) (rw.getD 1 0#64) (rw.getD 2 0#64)
@@ -749,7 +749,7 @@ theorem xacc_C (nd : Nat) (a : IArgs T GA) (ha : EntOK T (P0C T nd) a) :
   have hrd : RdOK a.a.rdA (8 * rw.length) := inRO_rdok hrw' hacc
   rw [hrwlen] at hrd
   exact ⟨inRO_rdok hS.hdrIn hacc, inRO_rdok hS.rwIn hacc, hBA, hRA,
-    fun j hj => hrd j (by omega), (xPick T nd a ha).2.2.2.2⟩
+    fun j hj => hrd j (by lia), (xPick T nd a ha).2.2.2.2⟩
 
 /-! ## `xcells_close` with the read-only part of the records coming back with it -/
 

@@ -21,12 +21,12 @@ open ConLecheX86.Prove.F1.PgView
 /-- No LF among the first `k` bytes: `line` from `k` on is the line's drop. -/
 theorem line_drop_eq_pj {L : List (BitVec 8)} {k : Nat} (hk : k ≤ L.length) (h : 0x0A#8 ∉ L.take k) :
     (line L).drop k = line (L.drop k) := by
-  have hne : ∀ j (hj : j < k), L[j]'(by omega) ≠ 0x0A#8 := by
+  have hne : ∀ j (hj : j < k), L[j]'(by lia) ≠ 0x0A#8 := by
     intro j hj he
     apply h
     rw [List.mem_iff_getElem]
-    exact ⟨j, by simp; omega, by simp [List.getElem_take, he]⟩
-  have : (bytesU (L.take k)).length = k := by rw [ConLecheX86.Prove.F1.bytesU_length, List.length_take]; omega
+    exact ⟨j, by simp; lia, by simp [List.getElem_take, he]⟩
+  have : (bytesU (L.take k)).length = k := by rw [ConLecheX86.Prove.F1.bytesU_length, List.length_take]; lia
   rw [ConLecheX86.Prove.F1.line_drop hk hne]
   exact List.drop_left' this
 
@@ -43,7 +43,7 @@ theorem parseValue_shorter_pj {l r : List UInt8} {v : Json} (h : parseValue l = 
     r.length < l.length := by
   obtain ⟨s, hl, hs⟩ := ConLeche.Json.parseValue_sound h
   have := hs.length_pos
-  rw [hl, List.length_append]; omega
+  rw [hl, List.length_append]; lia
 
 /-- The first byte of a number is `-` or a digit. -/
 theorem numberText_head_pj {s : List UInt8} {n : Int} (h : ConLeche.Json.NumberText s n) :
@@ -63,7 +63,7 @@ theorem parseValue_of_number_pj {l r : List UInt8} {n : Int} (h : parseNumber l 
   obtain ⟨s, hl, hs, -⟩ := ConLeche.Json.parseNumber_sound h
   obtain ⟨c, s', rfl, hc⟩ := numberText_head_pj hs
   subst hl
-  refine ⟨?_, by simp; omega⟩
+  refine ⟨?_, by simp; lia⟩
   have h1 : (c == 0x22) = false := by
     rw [beq_eq_false_iff_ne]; intro he; subst he; revert hc; decide
   have h2 : (c == 0x5B) = false := by
@@ -116,11 +116,11 @@ theorem ws_step_pj {L : List (BitVec 8)} {a : Nat} {p rax rdx : BitVec 64} (ha :
       skipWs (line (L.drop a)) = line (L.drop (a + k)) ∧ rax = BitVec.ofNat 64 (L[a + k]!).toNat := by
   obtain ⟨k, hk, hdx, hax, hlf, hws⟩ := h
   simp only [List.length_drop] at hk
-  refine ⟨k, hdx, by omega, nolf_add_pj hnl hlf, ?_, ?_⟩
-  · rw [← hws, line_drop_eq_pj (by simp; omega) hlf, List.drop_drop]
+  refine ⟨k, hdx, by lia, nolf_add_pj hnl hlf, ?_, ?_⟩
+  · rw [← hws, line_drop_eq_pj (by simp; lia) hlf, List.drop_drop]
   · rw [hax]
     simp only [List.getElem_drop]
-    rw [getElem!_pos L (a + k) (by omega)]
+    rw [getElem!_pos L (a + k) (by lia)]
 
 /-- `ps_nat` called at `a` returning: con-leche's value reader reads the number `v` up to `a + n`. -/
 theorem nat_step_pj {L : List (BitVec 8)} {a : Nat} {p rax rdx : BitVec 64} (ha : a ≤ L.length)
@@ -135,17 +135,17 @@ theorem nat_step_pj {L : List (BitVec 8)} {a : Nat} {p rax rdx : BitVec 64} (ha 
     rcases Nat.eq_zero_or_pos n with h0 | h0
     · subst h0; simp at hlt
     · exact h0
-  refine ⟨n, v, hdx, hax, hv, hpos, by omega, nolf_add_pj hnl hlf, ?_⟩
-  rw [hpv, line_drop_eq_pj (by simp; omega) hlf, List.drop_drop]
+  refine ⟨n, v, hdx, hax, hv, hpos, by lia, nolf_add_pj hnl hlf, ?_⟩
+  rw [hpv, line_drop_eq_pj (by simp; lia) hlf, List.drop_drop]
 
 /-- No LF among the first `k` bytes: the line is those bytes and the line from `k` on. -/
 theorem line_split_pj {L : List (BitVec 8)} {k : Nat} (hk : k ≤ L.length) (h : 0x0A#8 ∉ L.take k) :
     line L = bytesU (L.take k) ++ line (L.drop k) := by
-  have hne : ∀ j (hj : j < k), L[j]'(by omega) ≠ 0x0A#8 := by
+  have hne : ∀ j (hj : j < k), L[j]'(by lia) ≠ 0x0A#8 := by
     intro j hj he
     apply h
     rw [List.mem_iff_getElem]
-    exact ⟨j, by simp; omega, by simp [List.getElem_take, he]⟩
+    exact ⟨j, by simp; lia, by simp [List.getElem_take, he]⟩
   exact ConLecheX86.Prove.F1.line_drop hk hne
 
 theorem ofBitVec_eq_pj {b : BitVec 8} {u : UInt8} (h : UInt8.ofBitVec b = u) : b = u.toBitVec := by
@@ -171,7 +171,7 @@ theorem key_step_pj {L : List (BitVec 8)} {a : Nat} {x : Key.Args} {rax rdx : Bi
   have e := line_split_pj hn hlf
   rw [List.drop_drop] at e
   have hsbl : (bytesU ((L.drop a).take n)).length = n := by
-    rw [ConLecheX86.Prove.F1.bytesU_length, List.length_take]; omega
+    rw [ConLecheX86.Prove.F1.bytesU_length, List.length_take]; lia
   have hsb0 : (bytesU ((L.drop a).take n))[0]? = (L[a]?).map UInt8.ofBitVec := by
     simp only [bytesU, List.getElem?_map, List.getElem?_take, List.getElem?_drop, Nat.add_zero]
     rcases Nat.eq_zero_or_pos n with h0 | h0
@@ -200,7 +200,7 @@ theorem key_step_pj {L : List (BitVec 8)} {a : Nat} {x : Key.Args} {rax rdx : Bi
       exact e.2
     have hps : parseStringRest (line (L.drop (a + 1))) = some (String.ofList cs, line (L.drop (a + n))) := by
       rw [hl1, ConLeche.Json.parseStringRest_complete hsc, hg]
-    refine ⟨n, cs, r, hdx, hax, hr, by omega, by simp at hn; omega, nolf_add_pj hnl hlf, hb1, hps, ?_,
+    refine ⟨n, cs, r, hdx, hax, hr, by lia, by simp at hn; lia, nolf_add_pj hnl hlf, hb1, hps, ?_,
       hlet, hlen, hpk⟩
     rw [hl, parseValue_str_pj, hps]
     rfl
@@ -220,10 +220,10 @@ theorem str_out_step_pj {L : List (BitVec 8)} {a n : Nat} {s : String} {x : PsSt
   rw [line_drop_eq_pj hn hlf, List.drop_drop] at hps
   have hpos : 0 < n := by
     rcases Nat.eq_zero_or_pos n with h0 | h0
-    · subst h0; rw [List.drop_zero] at hlt; omega
+    · subst h0; rw [List.drop_zero] at hlt; lia
     · exact h0
   simp only [List.length_drop] at hn
-  refine ⟨hdx, hax, hpos, by omega, nolf_add_pj (nolf_succ_pj hnl hq (by decide)) hlf, hps, ?_⟩
+  refine ⟨hdx, hax, hpos, by lia, nolf_add_pj (nolf_succ_pj hnl hq (by decide)) hlf, hps, ?_⟩
   rw [line_cons_pj hq (by decide), show UInt8.ofBitVec 0x22#8 = 0x22 from rfl, parseValue_str_pj, hps]
   rfl
 
@@ -237,10 +237,10 @@ theorem bool_step_pj {L : List (BitVec 8)} {a : Nat} {p rax rdx : BitVec 64} (ha
   have e := line_split_pj hn hlf
   rw [List.drop_drop] at e
   have hsbl : (bytesU ((L.drop a).take n)).length = n := by
-    rw [ConLecheX86.Prove.F1.bytesU_length, List.length_take]; omega
-  have hpos : 0 < n := by have := hv.length_pos; omega
+    rw [ConLecheX86.Prove.F1.bytesU_length, List.length_take]; lia
+  have hpos : 0 < n := by have := hv.length_pos; lia
   simp only [List.length_drop] at hn
-  refine ⟨n, b, hdx, hax, hpos, by omega, nolf_add_pj hnl hlf, ?_⟩
+  refine ⟨n, b, hdx, hax, hpos, by lia, nolf_add_pj hnl hlf, ?_⟩
   generalize hb : bytesU ((L.drop a).take n) = sb at hv e
   rw [e]
   generalize hj : (Json.bool b) = jb at hv
@@ -307,7 +307,7 @@ theorem members_key_pj {L : List (BitVec 8)} {k : String} {c e c2 cv ce : Nat} {
   rw [h2] at hl3
   simp only [List.length_cons] at hlc
   rw [line_cons_pj hq (by decide), show UInt8.ofBitVec 0x22#8 = 0x22 from rfl,
-    ConLeche.Json.parseMembers_member hs (by rw [h1]; exact hcl) (by rw [h2]; exact hv) (by omega), h]
+    ConLeche.Json.parseMembers_member hs (by rw [h1]; exact hcl) (by rw [h2]; exact hv) (by lia), h]
   rfl
 
 set_option linter.unusedVariables false in
@@ -558,8 +558,8 @@ theorem enc_digit_pj {c : Char} (h : c.isDigit = true) :
   · refine ⟨he, ?_, h1', h2'⟩
     rw [UInt32.toNat_toUInt8]
     show c.toNat % 2 ^ 8 = c.toNat
-    omega
-  · omega
+    lia
+  · lia
 
 theorem flat_digits_pj : ∀ cs : List Char, (∀ c ∈ cs, c.isDigit = true) →
     cs.flatMap String.utf8EncodeChar = cs.map fun c => c.val.toUInt8
@@ -625,18 +625,18 @@ theorem digits_natval_pj {s : String} (hne : s.utf8ByteSize ≠ 0)
       simp only [hv] at hb ⊢
       constructor
       · show 48 ≤ c.toNat
-        have : c.toNat % 2 ^ 8 = c.toNat := by omega
-        simp at hb; omega
+        have : c.toNat % 2 ^ 8 = c.toNat := by lia
+        simp at hb; lia
       · show c.toNat ≤ 57
-        have : c.toNat % 2 ^ 8 = c.toNat := by omega
-        simp at hb; omega
+        have : c.toNat % 2 ^ 8 = c.toNat := by lia
+        simp at hb; lia
     · exfalso
       obtain ⟨b, hb⟩ := List.exists_mem_of_ne_nil _ (String.utf8EncodeChar_ne_nil (c := c))
       have h1 := hge b hb
       have h2 := (hsub b hb).2
       rw [UInt8.le_iff_toNat_le] at h1 h2
       simp at h1 h2
-      omega
+      lia
   unfold decimalValue?
   have hemp : s.isEmpty = false := String.isEmpty_eq_false_iff.mpr hs
   have hall' : s.all Char.isDigit = true := by

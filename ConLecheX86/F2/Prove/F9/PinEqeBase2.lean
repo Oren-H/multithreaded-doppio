@@ -21,7 +21,7 @@ variable [XHost]
 omit [XHost] in
 /-- Every term node reserves at least three words (R0: `NW_FVAR`, `NW_SORT`, `NW_APP`, `NW_BIN` 3, `NW_CONST` 4). -/
 theorem words_e3 (v : NodeE) : 3 ≤ ConLecheX86.Model.Node.words (.e v) := by
-  cases v <;> simp only [ConLecheX86.Model.Node.words] <;> (try split) <;> omega
+  cases v <;> simp only [ConLecheX86.Model.Node.words] <;> (try split) <;> lia
 
 omit [XHost] in
 /-- A term node lies in the arena units (at least three), the arena has at most `2 ^ 32` units; in `Nat`. -/
@@ -33,9 +33,9 @@ theorem live_e {st : Store} {us : List (BitVec 32)} (hwf : st.WF2) (har : ArenaO
   have h4 := hwf.cap_le
   have h5 := har.len
   have h6 : 3 ≤ ent.node.units := by
-    rw [hev]; have := words_e3 v; unfold ConLecheX86.Model.Node.units; split <;> omega
+    rw [hev]; have := words_e3 v; unfold ConLecheX86.Model.Node.units; split <;> lia
   simp only [Handle] at *
-  omega
+  lia
 
 omit [XHost] in
 /-- The index of an fvar node fits 32 bits (M1's `Node.fits`). -/
@@ -126,7 +126,7 @@ theorem p_retX {x : PArgs α} {R : SepProp} {ra : Int64} {t st : MachineData} {v
       (PCells x t.regs.rsp.toBitVec ∗ R)) :
     (exh (pinC dec f sub)).Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, ?_, hun⟩
-  · apply sysv_ret_mem (by omega)
+  · apply sysv_ret_mem (by lia)
     refine SepProp.Satisfies.mono ?_ hm
     exact SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.entails_refl _)
   · show st.regs.rax.toBitVec = _
@@ -152,9 +152,9 @@ theorem p_tailX {β : Type} {dec' : Store → Handle → Option β} {f' : Store 
     (hans : f' x'.st x'.r (sub' x'.np x'.nr x'.ep) = f x.st x.r (sub x.np x.nr x.ep)) :
     X86WP.ExitS (fun a s' => X86WP.Runs a s' (C.Tgt ((exh (pinBelow dec f sub n)).Outcome 0 x R ra t) N)) e s
       P.Satisfies := by
-  refine exitS_tail hc (x := x') (R := R) (ra := ra) (by omega) ?_ hal hdf hargs hacc ?_ ?_
+  refine exitS_tail hc (x := x') (R := R) (ra := ra) (by lia) ?_ hal hdf hargs hacc ?_ ?_
   · rw [memRegion_zero, SepProp.emp_sepConj]; exact hP
-  · exact hacc.2.2.2.2.2.guard (slack := 0) (by have := hacc.2.2.2.2.2.1; omega)
+  · exact hacc.2.2.2.2.2.guard (slack := 0) (by have := hacc.2.2.2.2.2.1; lia)
   · intro m st _ ho
     exact Or.inl (tail_outX (dec := dec) (dec' := dec') hx hsp hsv hk hun hans ho)
 

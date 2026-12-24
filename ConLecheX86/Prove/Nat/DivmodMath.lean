@@ -47,12 +47,12 @@ theorem take_succ_append (q W R : List (BitVec 64)) {i : Nat} (hi : i < q.length
 
 /-- The quotient digit fits a word: the running remainder is below the divisor. -/
 theorem divw_digit_lt {r d : Nat} (w : BitVec 64) (hr : r < d) : (r * 2 ^ 64 + w.toNat) / d < 2 ^ 64 := by
-  have hd : 0 < d := by omega
+  have hd : 0 < d := by lia
   have hw := w.isLt
   rw [Nat.div_lt_iff_lt_mul hd]
   have h := Nat.mul_le_mul_right (2 ^ 64) (Nat.succ_le_of_lt hr)
   rw [Nat.succ_mul] at h
-  omega
+  lia
 
 /-- The number `a + 2^64 X` split at a divisor `d`: the quotient digit part and the rest. -/
 theorem divw_split_eq (X x d : Nat) :
@@ -68,7 +68,7 @@ theorem divw_step (a : List (BitVec 64)) {d i : Nat} (hd : 0 < d) (hi : i < a.le
     wordsOf (a.length - i) (natOfWords (a.drop i) / d) =
       BitVec.ofNat 64 ((natOfWords (a.drop (i + 1)) % d * 2 ^ 64 + (a.getD i 0#64).toNat) / d) ::
         wordsOf (a.length - (i + 1)) (natOfWords (a.drop (i + 1)) / d) := by
-  have hl : a.length - i = (a.length - (i + 1)) + 1 := by omega
+  have hl : a.length - i = (a.length - (i + 1)) + 1 := by lia
   rw [hl, wordsOf, natOfWords_drop_succ a i hi]
   generalize natOfWords (a.drop (i + 1)) = X
   have hdig := divw_digit_lt (a.getD i 0#64) (Nat.mod_lt X hd)
@@ -79,7 +79,7 @@ theorem divw_step (a : List (BitVec 64)) {d i : Nat} (hd : 0 < d) (hi : i < a.le
   congr 1
   · apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_ofNat]
-    omega
+    lia
   · congr 1
     rw [Nat.add_mul_div_left _ _ (by decide), Nat.div_eq_of_lt hdig, Nat.zero_add]
 
@@ -103,7 +103,7 @@ theorem divw_end (a : List (BitVec 64)) {d : Nat} (hd : 0 < d) :
 /-- A list of `lb + 1` words reads as its first `lb` words and its top word. -/
 theorem natOfWords_top (R : List (BitVec 64)) {n : Nat} (hR : R.length = n + 1) :
     natOfWords R = natOfWords (R.take n) + 2 ^ (64 * n) * (R.getD n 0#64).toNat := by
-  rw [← natOfWords_take_succ, natOfWords_take_of_le R (by omega)]
+  rw [← natOfWords_take_succ, natOfWords_take_of_le R (by lia)]
 
 /-! ### The borrow chain `R = R - B` over `lb` words, then the top word -/
 
@@ -119,6 +119,6 @@ theorem mask_ne (c : Bool) : (mask c != 0#64) = c := by
 theorem sbb_self' (v : BitVec 64) (c : Bool) : v - v - BitVec.ofNat 64 c.toNat = mask c := by
   apply BitVec.eq_of_toNat_eq
   have hv := v.isLt
-  cases c <;> simp [mask] <;> omega
+  cases c <;> simp [mask] <;> lia
 
 end ConLecheX86.Prove.Nat

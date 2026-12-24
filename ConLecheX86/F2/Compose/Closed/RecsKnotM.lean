@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Head.KnotB
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.Prove.F11.G4.RecsIC32283
@@ -22,9 +22,9 @@ open ConLecheX86.Prove.F11
 namespace ConLecheX86.F2.Compose.Closed.RecsKnotM
 open ConLecheX86.Compose (HostOf)
 
-theorem h_recs_knotM [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro]
+theorem h_recs_knotM [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version29.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
-    (ib_stream_recs_check32_knotM : ∀ {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro]
+    (ib_stream_recs_check32_knotM : ∀ {ro : Program} [HostOf ConLecheX86.Text.Version29.code ro]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views),
       (ConLecheX86.F2.Prove.F11.Leaf.absRangeK (ConLecheX86.F2.Compose.TierM.tierOfMR M V) 16).Meets 0
         (Kraken.Labels.label! "abs_range") →
@@ -62,10 +62,10 @@ theorem h_recs_knotM [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version26.c
   ⟨fireFR32, fun _ _ _ _ _ _ _ _ _ hl ⟨tm, h1, h2, h3⟩ => ⟨tm, h1, h2, h3, hl.2.1, hl.2.2.2.1⟩,
     fun nS hnS => ib_stream_recs_check32_knotM (ro := ro) M V har hW hI hD nS hnS⟩
 
-theorem h_recs_c3M [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro]
+theorem h_recs_c3M [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version29.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (F : ConLecheX86.F2.Compose.KnotM.KnotFnsM M V.WL)
-    (ib_stream_recs_check32_knotM : ∀ {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro]
+    (ib_stream_recs_check32_knotM : ∀ {ro : Program} [HostOf ConLecheX86.Text.Version29.code ro]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views),
       (ConLecheX86.F2.Prove.F11.Leaf.absRangeK (ConLecheX86.F2.Compose.TierM.tierOfMR M V) 16).Meets 0
         (Kraken.Labels.label! "abs_range") →
@@ -84,14 +84,14 @@ theorem h_recs_c3M [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version26.cod
     (leafAbsRangeK_checker2M : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
       (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI),
       T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L → ∀ {k : Nat},
-      XInfixAt ConLecheX86.Text.Version26.fn.abs_range k → ∀ (nd : Nat), 16 ≤ nd →
+      XInfixAt ConLecheX86.Text.Version29.fn.abs_range k → ∀ (nd : Nat), 16 ≤ nd →
       ∀ {kap kla kpi kbv kle kpr kwr : Nat},
-      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_app kap →
-      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lam kla →
-      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_pi kpi →
+      XInfixAt ConLecheX86.Text.Version29.fn.st_mk_app kap →
+      XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lam kla →
+      XInfixAt ConLecheX86.Text.Version29.fn.st_mk_pi kpi →
       XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar kbv →
-      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_let kle →
-      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_proj kpr →
+      XInfixAt ConLecheX86.Text.Version29.fn.st_mk_let kle →
+      XInfixAt ConLecheX86.Text.Version29.fn.st_mk_proj kpr →
       XInfixAt ConLecheX86.Text.F2.fn.walk_wrap kwr →
       (ConLecheX86.F2.Prove.F11.Leaf.absRangeK T nd).Meets 0 (Kraken.Labels.label! "abs_range")) :
     ∃ FR32 : Store → RO → Dgen.RO32 → BitVec 64 → TargetMajor → Nat → Prop,

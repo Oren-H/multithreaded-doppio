@@ -43,32 +43,32 @@ theorem r_put {k : Nat} (hk : XInfixAt eqvCode k) {V : Tables2}
   obtain ⟨hsp, h14, h15, hdf, hkept, hbx, hbp, hdx, hrun, hlp, hfix⟩ := hpre
   obtain ⟨hdok, hrel, hu1, hu32, hv32, hrd4, htw, hneed, hal16, hstk48⟩ := hfix
   obtain ⟨hr48, hw48⟩ := hstk48
-  rw [hsp, show s.regs.rsp.toBitVec + 40#64 - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 8#64 from by bv_omega]
+  rw [hsp, show s.regs.rsp.toBitVec + 40#64 - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 8#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     at hr48 hw48
   have hstk8 : StackAt 0 (s.regs.rsp.toBitVec - 8#64) :=
-    ⟨hr48.within (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega),
-      hw48.within (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)⟩
+    ⟨hr48.within (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia),
+      hw48.within (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)⟩
   have hrd40 : RdOK (s.regs.rsp.toBitVec + 40#64) 8 :=
     hr48.within (by
-      rw [show s.regs.rsp.toBitVec + 40#64 - (s.regs.rsp.toBitVec - 8#64) = 48#64 from by bv_omega]
+      rw [show s.regs.rsp.toBitVec + 40#64 - (s.regs.rsp.toBitVec - 8#64) = 48#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       decide)
   have hrd8 : RdOK (s.regs.rsp.toBitVec + 8#64) 8 :=
     hr48.within (by
-      rw [show s.regs.rsp.toBitVec + 8#64 - (s.regs.rsp.toBitVec - 8#64) = 16#64 from by bv_omega]
+      rw [show s.regs.rsp.toBitVec + 8#64 - (s.regs.rsp.toBitVec - 8#64) = 16#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       decide)
   have halc : s.regs.rsp.toBitVec.toNat % 16 = 0 := by
     have h := hal16
     rw [hsp] at h
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at h
     have := s.regs.rsp.toBitVec.isLt
-    omega
+    lia
   have hzb : BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rbx.toBitVec) = t.regs.rdi.toBitVec := by
     rw [hbx]; exact zext_eq hu32
   have hzp : BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rbp.toBitVec) = t.regs.rsi.toBitVec := by
     rw [hbp]; exact zext_eq hv32
   have hbmod : s.regs.rdx.toBitVec.toNat % 2 = b.toNat := by
     have hb : b.toNat < 2 := by cases b <;> decide
-    rw [hdx]; omega
+    rw [hdx]; lia
   xrun hk
   xcallHe hput with
     (⟨x.tab, t.regs.rdi.toBitVec.toNat, t.regs.rsi.toBitVec.toNat, b⟩ : ConLecheX86.Prove.Kept.LPArgs)
@@ -106,7 +106,7 @@ theorem r_put {k : Nat} (hk : XInfixAt eqvCode k) {V : Tables2}
       (tab' := leqvPut x.tab t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat b)
       ?_ ?_ ?_ ?_ hrun ?_ (LPostT.of_put (h14 ▸ hlp) hrel hdok hu1 hu32 hv32 b) ?_
     · show s.regs.rsp.toBitVec + 48#64 = t.regs.rsp.toBitVec + 8#64
-      rw [hsp]; bv_omega
+      rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     · rfl
     · exact ⟨rfl, rfl, rfl, rfl, h14, h15⟩
     · exact hkept
@@ -119,13 +119,13 @@ theorem r_put {k : Nat} (hk : XInfixAt eqvCode k) {V : Tables2}
       simp only [leqvPutC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64] at hm
       rw [h14] at hm
       simp only [LCells, TCells] at hm ⊢
-      rw [hsp, split48 (lo := x.lo) (T := s.regs.rsp.toBitVec + 40#64) (by rw [← hsp]; omega),
-        show s.regs.rsp.toBitVec + 40#64 - 8#64 = s.regs.rsp.toBitVec + 32#64 from by bv_omega,
-        show s.regs.rsp.toBitVec + 40#64 - 16#64 = s.regs.rsp.toBitVec + 24#64 from by bv_omega,
-        show s.regs.rsp.toBitVec + 40#64 - 24#64 = s.regs.rsp.toBitVec + 16#64 from by bv_omega,
-        show s.regs.rsp.toBitVec + 40#64 - 32#64 = s.regs.rsp.toBitVec + 8#64 from by bv_omega,
-        show s.regs.rsp.toBitVec + 40#64 - 40#64 = s.regs.rsp.toBitVec from by bv_omega,
-        show s.regs.rsp.toBitVec + 40#64 - 48#64 = s.regs.rsp.toBitVec - 8#64 from by bv_omega]
+      rw [hsp, split48 (lo := x.lo) (T := s.regs.rsp.toBitVec + 40#64) (by rw [← hsp]; lia),
+        show s.regs.rsp.toBitVec + 40#64 - 8#64 = s.regs.rsp.toBitVec + 32#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+        show s.regs.rsp.toBitVec + 40#64 - 16#64 = s.regs.rsp.toBitVec + 24#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+        show s.regs.rsp.toBitVec + 40#64 - 24#64 = s.regs.rsp.toBitVec + 16#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+        show s.regs.rsp.toBitVec + 40#64 - 32#64 = s.regs.rsp.toBitVec + 8#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+        show s.regs.rsp.toBitVec + 40#64 - 40#64 = s.regs.rsp.toBitVec from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+        show s.regs.rsp.toBitVec + 40#64 - 48#64 = s.regs.rsp.toBitVec - 8#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       xsep hm
 
 /-- **`lvl_equiv` meets its native contract**, relative to the four callees' contracts. -/

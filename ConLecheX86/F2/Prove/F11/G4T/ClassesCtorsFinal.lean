@@ -90,7 +90,7 @@ theorem classes_ctors_meets_final {k : Nat}
   have hk' : XInfixAt code k := code_eq_text ▸ hk
   have hnO : 160 + nO ≤ nd := by
     have h := Nat.le_max_left nO (max nF (max nA (max (16 + nI) (nP + 48))))
-    omega
+    lia
   exact classes_ctors_meets_of_regions T hk nd nO nF nA nI nP hnd halloc hms hop hfo hfa L hct hip
     (ConLecheX86.F2.Prove.F11.G4T.ClassesCtors.Filtd.filtd_region T L hk' nd nO hnO hms hop)
 

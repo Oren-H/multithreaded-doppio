@@ -43,13 +43,13 @@ theorem Pairs.put {ps : List (BitVec 64)} {xs ys : List Handle} {r : Nat} (h : P
   · subst e
     rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by rw [h.1]; exact hr)]
     exact hw
-  · have := h.2 i (by omega) hl
+  · have := h.2 i (by lia) hl
     rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (fun h => e h.symm), ← List.getD_eq_getElem?_getD]
     exact this
 
 theorem zip_drop {xs ys : List Handle} {i : Nat} (hx : i < xs.length) (hy : i < ys.length) :
     (xs.zip ys).drop i = (xs.getD i 0, ys.getD i 0) :: (xs.zip ys).drop (i + 1) := by
-  have hl : i < (xs.zip ys).length := by rw [List.length_zip]; omega
+  have hl : i < (xs.zip ys).length := by rw [List.length_zip]; lia
   rw [List.drop_eq_getElem_cons hl, List.getElem_zip]
   simp [List.getD_eq_getElem?_getD, hx, hy]
 
@@ -277,12 +277,12 @@ theorem below {lo r : BitVec 64} (k n : Nat) {c d : BitVec 64} (hc : c = r - Bit
     memRegion lo (c.toNat - lo.toNat) = memRegion d n ∗ memRegion lo (d.toNat - lo.toNat) := by
   subst hc hd
   have hlt := r.isLt
-  have e1 : (r - BitVec.ofNat 64 k).toNat = r.toNat - k := by rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have e2 : (r - BitVec.ofNat 64 (k + n)).toNat = r.toNat - (k + n) := by rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  have e1 : (r - BitVec.ofNat 64 k).toNat = r.toNat - k := by rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have e2 : (r - BitVec.ofNat 64 (k + n)).toNat = r.toNat - (k + n) := by rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have e3 : r - BitVec.ofNat 64 k - BitVec.ofNat 64 n = r - BitVec.ofNat 64 (k + n) := by
     apply BitVec.eq_of_toNat_eq
-    rw [BitVec.toNat_sub, e1, e2, BitVec.toNat_ofNat]; omega
-  rw [memRegion_split_below (n := n) (by rw [e1]; omega), e3, e1, e2, show r.toNat - k - n = r.toNat - (k + n) by omega]
+    rw [BitVec.toNat_sub, e1, e2, BitVec.toNat_ofNat]; lia
+  rw [memRegion_split_below (n := n) (by rw [e1]; lia), e3, e1, e2, show r.toNat - k - n = r.toNat - (k + n) by lia]
 
 omit [XHost] in
 /-- An area of whole words is words of some contents. -/
@@ -291,8 +291,8 @@ theorem region_words : ∀ (k : Nat) (a : BitVec 64), 8 * k ≤ 2 ^ 64 → memRe
     rw [Nat.mul_zero, memRegion_zero]
     exact Entails.sepExists_right [] (pure_intro rfl)
   | k + 1, a, hk => by
-    rw [show 8 * (k + 1) = 8 + 8 * k by omega, memRegion_split a 8 (8 * k) (by omega), memRegion_eight]
-    refine entails_trans (sepConj_mono_right (region_words k _ (by omega))) ?_
+    rw [show 8 * (k + 1) = 8 + 8 * k by lia, memRegion_split a 8 (8 * k) (by lia), memRegion_eight]
+    refine entails_trans (sepConj_mono_right (region_words k _ (by lia))) ?_
     rw [sepExists_sepConj_left]
     refine Entails.sepExists_elim fun v => ?_
     rw [sepExists_sepConj_right]

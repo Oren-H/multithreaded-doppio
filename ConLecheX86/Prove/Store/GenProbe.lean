@@ -13,7 +13,7 @@ theorem shamt8 {lg : Nat} (h1 : 1 ≤ lg) (h2 : lg ≤ 56) :
       (BitVec.ofNat 64 (61 - lg)))))).toNat &&& 63 = 61 - lg := by
   simp only [BitVec.extractLsb'_toNat, BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.shiftRight_zero]
   rw [show (63 : Nat) = 2 ^ 6 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod]
-  omega
+  lia
 
 /-- `andq $-8`. -/
 theorem and_m8_toNat (y : BitVec 64) : (y &&& 18446744073709551608#64).toNat = 8 * (y.toNat / 8) := by
@@ -21,7 +21,7 @@ theorem and_m8_toNat (y : BitVec 64) : (y &&& 18446744073709551608#64).toNat = 8
   have hm : (18446744073709551608#64).toNat = (2 ^ 61 - 1) <<< 3 := by decide
   rw [hm, and_mask]
   have := y.isLt
-  omega
+  lia
 
 /-- The hash of a fixed node as the makers compute it: `((w3 * C) xor w1 xor tag) * C`. -/
 theorem genH64_fix {v : Node} (hf : genVar v = false) :
@@ -44,6 +44,6 @@ theorem hash32_reg {v : Node} (hf : genVar v = false) :
     BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]
   rw [show (2147483647 : Nat) % 2 ^ 32 = 2 ^ 31 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod]
   have := (genH64 v).isLt
-  omega
+  lia
 
 end ConLecheX86.Prove.Store

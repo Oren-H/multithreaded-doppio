@@ -45,7 +45,7 @@ theorem live_bounds {st : Store} {img : ConLecheX86.Prove.Store.StoreImg2}
   have h4 := hok.wf.cap_le
   have h5 := hok.arena.len
   simp only [Handle] at h1 ⊢
-  omega
+  lia
 
 /-- F_FVAR clear in the header word of a live node (`testl $256` zero): the node has no fvar. -/
 theorem nofv_of_bit {st : Store} {img : ConLecheX86.Prove.Store.StoreImg2}
@@ -55,11 +55,11 @@ theorem nofv_of_bit {st : Store} {img : ConLecheX86.Prove.Store.StoreImg2}
   generalize ConLecheX86.Prove.Store.hdrAt img.us h = W at hb e
   have h0 : ConLecheX86.Prove.Store.fld W 8 1 = 0 := by
     have := congrArg BitVec.toNat hb
-    rw [bit8_toNat] at this; simp only [BitVec.toNat_ofNat] at this; omega
+    rw [bit8_toNat] at this; simp only [BitVec.toNat_ofNat] at this; lia
   cases hf : st.hasFV h
   · rfl
   · have : ConLecheX86.Prove.Store.fld W 8 1 = 1 := by rw [e]; exact hf
-    omega
+    lia
 
 /-! ## New: the bit-8 flag and the range field as `ib_check_tables` tests them -/
 
@@ -69,6 +69,6 @@ theorem lo32_hdrAt_ct (us : List (BitVec 32)) (h : Nat) :
   simp only [ConLecheX86.Prove.Store.hdrAt, BitVec.toNat_setWidth]
   have := (us.getD h 0#32).isLt
   show (us.getD h 0#32).toNat % 2 ^ 64 % 2 ^ 32 = (us.getD h 0#32).toNat
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.F11.Tbl.CheckTablesHdr

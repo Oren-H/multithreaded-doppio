@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.F9.LpEntry
 import ConLecheX86.F2.Prove.F9.LpScan
 import ConLecheX86.F2.Prove.F9.LpCompound
@@ -57,7 +57,7 @@ theorem lp_regions {k : Nat} (hk : XInfixAt codeGo k) (ans : Handle → Option B
   | .k1 v aws => r_k1 hk ans x hbs R ra t v aws
 
 /-- **`lp_go` and `lp_go_set` below every bound** (the induction on the bound). -/
-theorem lp_go_below {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.all_lparams_defined k)
+theorem lp_go_below {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.all_lparams_defined k)
     (ans : Handle → Option Bool) :
     ∀ n, (lpGoQ ans fun y _ => y.h < n).Meets 0 (Kraken.Labels.label! "lp_go") ∧
       (lpGoSetQ ans fun y => y.h < n).Meets 0 (Kraken.Labels.label! "lp_go_set") := by
@@ -77,14 +77,14 @@ theorem lp_go_below {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.all_l
       lp_regions hkG ans x R ra t (lpGoB_mono ih.1 (Nat.le_of_lt_succ hx)) (lpGoSB_mono ih.2 (Nat.le_of_lt_succ hx))
     refine ⟨?_, ?_⟩
     · intro x R ra t hcall hargs hacc hstk
-      have hmem := sysv_call_heap (by omega) hcall
+      have hmem := sysv_call_heap (by lia) hcall
       obtain ⟨hal, hdf, _⟩ := hcall
       exact (gcuts ans x R ra t).runs_label (hreg x R ra t hargs.2) .entry rfl
         ⟨rfl, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs.1, hacc, hal, hstk.ret (by decide)⟩ hmem
     · refine lp_go_set_meets_f2 hk ans _ ?_ ?_
       ·
         intro x R ra t hcall hargs hacc hstk
-        have hmem := sysv_call_heap (by omega) hcall
+        have hmem := sysv_call_heap (by lia) hcall
         obtain ⟨hal, hdf, _⟩ := hcall
         obtain ⟨hba, ⟨hlp, hrax, hlim⟩, hx⟩ := hargs
         exact (gcuts ans x R ra t).runs_label (hreg x R ra t hx) .t1 rfl
@@ -92,7 +92,7 @@ theorem lp_go_below {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.all_l
             ⟨hba, hacc, hal, hlim, hstk.ret (by decide)⟩, hlp, hrax⟩ hmem
       ·
         intro x R ra t hcall hargs hacc hstk
-        have hmem := sysv_call_heap (by omega) hcall
+        have hmem := sysv_call_heap (by lia) hcall
         obtain ⟨hal, hdf, _⟩ := hcall
         obtain ⟨hba, ⟨hlp, hrax, hlim⟩, htag, hx⟩ := hargs
         have hba0 := hba

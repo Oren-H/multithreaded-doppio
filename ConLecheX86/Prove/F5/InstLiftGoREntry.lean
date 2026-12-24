@@ -47,13 +47,13 @@ theorem il_slot_offs {rc wbase : BitVec 64} {j : Nat} (hr : rc.toNat = wbase.toN
       (rc + 12#64 - wbase).toNat = 16 * j + 12 := by
   simp only [aWords, kWords] at *
   have := wbase.isLt
-  refine ⟨?_, ?_, ?_⟩ <;> simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat] <;> omega
+  refine ⟨?_, ?_, ?_⟩ <;> simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat] <;> lia
 
 omit [XHost] in
 /-- The slot index of kind 4 lies in the area. -/
 theorem il_slot_lt (t : MachineData) : 2 * slotIx t + 1 < aWords := by
   have := slotOf_lt (keyOf t)
-  unfold slotIx kslot ilKind; simp only [kSlots, aWords, kWords] at *; omega
+  unfold slotIx kslot ilKind; simp only [kSlots, aWords, kWords] at *; lia
 
 omit [XHost] in
 theorem il_ult_false {a b : BitVec 64} (h : a.ult b = false) : b.toNat ≤ a.toNat := by
@@ -67,10 +67,10 @@ theorem il_stack_top {dd n : Nat} {r : BitVec 64} (h : StackAt dd r) (hn : n ≤
     intro j _
     have := r.isLt
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   refine ⟨fun j hj => ?_, fun j hj => ?_⟩
-  · have := h.1 (dd - n + j) (by omega); rwa [key j hj] at this
-  · have := h.2 (dd - n + j) (by omega); rwa [key j hj] at this
+  · have := h.1 (dd - n + j) (by lia); rwa [key j hj] at this
+  · have := h.2 (dd - n + j) (by lia); rwa [key j hj] at this
 
 /-- The return cell is readable. -/
 theorem il_ret_rd {dd : Nat} {r : BitVec 64} (h : StackAt dd r) : RdOK r 8 := by

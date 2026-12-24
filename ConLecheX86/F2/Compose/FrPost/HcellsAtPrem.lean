@@ -105,8 +105,10 @@ theorem hcells_at {code ro : Program} {k0 k1 : Nat} (a : CallArgs) (hok : ElOK a
       (ConLecheX86.F2.Compose.FrPost.CellsTwinAt.qAt_os a g)
       (entails_trans
         (sepConj_mono_right
-          (ConLecheX86.F2.Compose.FrPost.PostJ5Cap.frFJ5_entails_keeM (M := mapOf a) a rfl
-            (ConLecheX86.F2.Compose.FrPost.FrameJ5.capGJ (mapOf a) (Wof a) a.b.size (Lof a)) rfl))
+          (entails_trans (ConLecheX86.F2.Compose.FrPost.PostJ5Cap.frFJ5_entails_keeM (M := mapOf a) a rfl
+            (ConLecheX86.F2.Compose.FrPost.FrameJ5.capGJ (mapOf a) (Wof a) a.b.size (Lof a)) rfl)
+            (sepConj_mono_left (ConLecheX86.F2.Compose.FrPostM.keptExtraX_of (mapOf_is hok)
+              (ConLecheX86.F2.Compose.FrPost.HPostD.frCall_prems a hc).1 _ _))))
         (ConLecheX86.F2.Compose.FrPost.HalfBT.cells_half_tablesT (mapOf_is hok) a
           (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a)
           (ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5.xgJ5 a) g

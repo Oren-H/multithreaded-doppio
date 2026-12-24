@@ -21,7 +21,7 @@ theorem flagWords_nflag (us : List (BitVec 32)) (n : Nat) :
   unfold ConLecheX86.Prove.F10.Prep.nflag
   rw [hget, BitVec.toNat_ofNat]
   generalize ConLecheX86.F2.Prove.F10.Prep.nflag us n = f at hlt ⊢
-  have h1 : f * 2 ^ 32 < 2 ^ 64 := by omega
+  have h1 : f * 2 ^ 32 < 2 ^ 64 := by lia
   rw [Nat.mod_eq_of_lt h1, Nat.mul_div_cancel _ (by decide), Nat.mod_eq_of_lt hlt]
 
 theorem opFlag_rec {us : List (BitVec 32)} {st : Store} {n : Handle}

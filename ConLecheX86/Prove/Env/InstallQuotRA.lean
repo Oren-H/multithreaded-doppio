@@ -20,7 +20,7 @@ theorem ra_code {r : BitVec 64} {q : QuotKind} (h : r.toNat = F1.Decl.quotCode q
     (he : BitVec.setWidth 32 r = BitVec.ofNat 32 n) : F1.Decl.quotCode q = n := by
   have h1 := congrArg BitVec.toNat he
   have h5 : F1.Decl.quotCode q < 5 := by cases q <;> decide
-  rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, h, Nat.mod_eq_of_lt hn, Nat.mod_eq_of_lt (by omega)] at h1
+  rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, h, Nat.mod_eq_of_lt hn, Nat.mod_eq_of_lt (by lia)] at h1
   exact h1
 
 theorem ra_q0 {q : QuotKind} (h : F1.Decl.quotCode q = 0) : q = .type := by
@@ -101,7 +101,7 @@ omit [XHost] in
 theorem ra_agree (ws L : List (BitVec 64)) (n : Nat) (hn : n ≤ ws.length) : AgreeBelow ws (ws.take n ++ L) n := by
   intro j hj
   rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
-    List.getElem?_append_left (by rw [List.length_take]; omega), List.getElem?_take_of_lt hj]
+    List.getElem?_append_left (by rw [List.length_take]; lia), List.getElem?_take_of_lt hj]
 
 omit [XHost] in
 /-- A word made by `hi << 32 | lo` is `pack lo hi`. -/
@@ -109,9 +109,9 @@ theorem ra_or_pack (u v : BitVec 64) (a b : Nat) (ha : a < 2 ^ 32) (hb : b < 2 ^
     (hv : v.toNat = b) : u <<< 32 ||| v = pack b a := by
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, hu, hv, pack, BitVec.toNat_ofNat, Nat.shiftLeft_eq]
-  have h1 : a * 2 ^ 32 % 2 ^ 64 = 2 ^ 32 * a := by rw [Nat.mod_eq_of_lt (by omega)]; omega
+  have h1 : a * 2 ^ 32 % 2 ^ 64 = 2 ^ 32 * a := by rw [Nat.mod_eq_of_lt (by lia)]; lia
   rw [h1, ← Nat.two_pow_add_eq_or_of_lt hb]
-  omega
+  lia
 
 omit [XHost] in
 def ra_lm (ews : List (BitVec 64)) (et p nm : Nat) (v2 : BitVec 64) : List (BitVec 64) :=
@@ -132,22 +132,22 @@ theorem ra_typewords (ews : List (BitVec 64)) (et p nm ty : Nat) (v2 : BitVec 64
     (hp : p < 2 ^ 32) (hv2 : v2 = BitVec.ofNat 64 ty) :
     TypeWords (ews.take et ++ ra_lm ews et p nm v2) et p nm ty := by
   have hd : (ews.drop et).length = ews.length - et := List.length_drop
-  have ht : (ews.take et).length = et := by rw [List.length_take]; omega
+  have ht : (ews.take et).length = et := by rw [List.length_take]; lia
   have hc0 : BitVec.ofNat 64 ((p + 2) / 2 + 8) <<< 32 ||| 4#64 = pack 4 ((p + 2) / 2 + 2 + 6) :=
-    ra_or_pack _ _ _ _ (by omega) (by omega) (by rw [BitVec.toNat_ofNat]; omega) rfl
+    ra_or_pack _ _ _ _ (by lia) (by lia) (by rw [BitVec.toNat_ofNat]; lia) rfl
   have hc1 : (BitVec.ofNat 64 et + 6#64) <<< 32 ||| BitVec.ofNat 64 nm = pack nm (et + 6) :=
-    ra_or_pack _ _ _ _ (by omega) hnm (by rw [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega)
-      (by rw [BitVec.toNat_ofNat]; omega)
+    ra_or_pack _ _ _ _ (by lia) hnm (by rw [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia)
+      (by rw [BitVec.toNat_ofNat]; lia)
   have hc4 : BitVec.ofNat 64 et + BitVec.ofNat 64 ((p + 2) / 2) + 6#64 |||
       (BitVec.ofNat 64 et + BitVec.ofNat 64 ((p + 2) / 2) + 7#64) <<< 32 =
       pack (et + 6 + (p + 2) / 2) (et + 6 + (p + 2) / 2 + 1) := by
     rw [BitVec.or_comm]
-    exact ra_or_pack _ _ _ _ (by omega) (by omega)
-      (by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega)
-      (by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega)
+    exact ra_or_pack _ _ _ _ (by lia) (by lia)
+      (by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia)
+      (by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia)
   dsimp only [TypeWords, ra_lm]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  all_goals simp (disch := ((try simp only [List.length_set, hd, ht]); omega)) only
+  all_goals simp (disch := ((try simp only [List.length_set, hd, ht]); lia)) only
     [ra_gd_app ht, ra_gs_eq', ra_gs_ne]
   · exact hc0
   · exact hc1
@@ -179,16 +179,16 @@ theorem ra_c5Of (ws : List (BitVec 64)) (o : Nat) : c5Of ws o = Store.fld (ws.ge
 /-! ## Words -/
 
 theorem ra_pk_lo {a b : Nat} (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) : Store.fld (pack a b) 0 32 = a := by
-  rw [ra_fld, pack_toNat ha hb]; simp only [Nat.pow_zero, Nat.div_one, Nat.reducePow] at *; omega
+  rw [ra_fld, pack_toNat ha hb]; simp only [Nat.pow_zero, Nat.div_one, Nat.reducePow] at *; lia
 
 theorem ra_pk_hi {a b : Nat} (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) : Store.fld (pack a b) 32 32 = b := by
-  rw [ra_fld, pack_toNat ha hb]; simp only [Nat.reducePow] at *; omega
+  rw [ra_fld, pack_toNat ha hb]; simp only [Nat.reducePow] at *; lia
 
 theorem ra_pk_kind {a b : Nat} (ha : a < 256) (hb : b < 2 ^ 32) : Store.fld (pack a b) 0 8 = a := by
-  rw [ra_fld, pack_toNat (by omega) hb]; simp only [Nat.pow_zero, Nat.div_one, Nat.reducePow] at *; omega
+  rw [ra_fld, pack_toNat (by lia) hb]; simp only [Nat.pow_zero, Nat.div_one, Nat.reducePow] at *; lia
 
 theorem ra_ofNat_lo {a : Nat} (ha : a < 2 ^ 32) : Store.fld (BitVec.ofNat 64 a) 0 32 = a := by
-  rw [ra_fld, BitVec.toNat_ofNat]; simp only [Nat.pow_zero, Nat.div_one, Nat.reducePow] at *; omega
+  rw [ra_fld, BitVec.toNat_ofNat]; simp only [Nat.pow_zero, Nat.div_one, Nat.reducePow] at *; lia
 
 /-! ## Lists -/
 
@@ -221,8 +221,8 @@ theorem ra_put_word {ws : List (BitVec 64)} {q i : Nat} {v : BitVec 32} (h : q +
 
 theorem ra_put_same {ws : List (BitVec 64)} {q i : Nat} {v : BitVec 32} (h : q + i / 2 < ws.length) :
     Env.u32At (ra_put ws q i v) q i = v.toNat := by
-  rw [ra_u32, ra_put_word h, ra_fldH, show 32 * (i % 2) = 8 * (4 * (i % 2)) + 0 by omega,
-    fld_putW_in _ v (by show 4 * (i % 2) + 4 ≤ 8; omega) (by show 0 + 32 ≤ 32; omega), fld_zero_lo]
+  rw [ra_u32, ra_put_word h, ra_fldH, show 32 * (i % 2) = 8 * (4 * (i % 2)) + 0 by lia,
+    fld_putW_in _ v (by show 4 * (i % 2) + 4 ≤ 8; lia) (by show 0 + 32 ≤ 32; lia), fld_zero_lo]
   exact Nat.mod_eq_of_lt v.isLt
 
 theorem ra_put_keep {ws : List (BitVec 64)} {q i : Nat} {v : BitVec 32} (h : q + i / 2 < ws.length) {m : Nat}
@@ -231,22 +231,22 @@ theorem ra_put_keep {ws : List (BitVec 64)} {q i : Nat} {v : BitVec 32} (h : q +
   by_cases hmi : m / 2 = i / 2
   · rw [hmi, ra_put_word h, ra_fldH, ra_fldH]
     rcases Nat.mod_two_eq_zero_or_one i with hi | hi
-    · have hm1 : m % 2 = 1 := by omega
+    · have hm1 : m % 2 = 1 := by lia
       rw [hm1, hi]
-      exact fld_putW_above _ v (by show 4 * 0 + 4 ≤ 8; omega) (by show 8 * (4 * 0 + 4) ≤ 32 * 1; omega)
-    · have hm0 : m % 2 = 0 := by omega
+      exact fld_putW_above _ v (by show 4 * 0 + 4 ≤ 8; lia) (by show 8 * (4 * 0 + 4) ≤ 32 * 1; lia)
+    · have hm0 : m % 2 = 0 := by lia
       rw [hm0, hi]
-      exact fld_putW_below _ v (by show 4 * 1 + 4 ≤ 8; omega) (by show 32 * 0 + 32 ≤ 8 * (4 * 1); omega)
-  · rw [ra_put_other (by omega)]
+      exact fld_putW_below _ v (by show 4 * 1 + 4 ≤ 8; lia) (by show 32 * 0 + 32 ≤ 8 * (4 * 1); lia)
+  · rw [ra_put_other (by lia)]
 
 theorem ra_put_take {ws : List (BitVec 64)} {o i : Nat} {v : BitVec 32} :
-    (ra_put ws (o + 6) i v).take o = ws.take o := List.take_set_of_le (by omega)
+    (ra_put ws (o + 6) i v).take o = ws.take o := List.take_set_of_le (by lia)
 
 theorem ra_drop_put (ws : List (BitVec 64)) (o i : Nat) (v : BitVec 32) :
     (ws.drop o).set (6 + i / 2) (putW (ws.getD (o + (6 + i / 2)) 0#64) (4 * (i % 2)) .W32 v) =
       (ra_put ws (o + 6) i v).drop o := by
   unfold ra_put
-  rw [show o + 6 + i / 2 = o + (6 + i / 2) by omega, List.drop_set, ite_cond_eq_false _ _ (by simp), Nat.add_sub_cancel_left]
+  rw [show o + 6 + i / 2 = o + (6 + i / 2) by lia, List.drop_set, ite_cond_eq_false _ _ (by simp), Nat.add_sub_cancel_left]
 
 /-! ## The copy's facts -/
 
@@ -256,18 +256,18 @@ theorem ra_copied_step {bw ws : List (BitVec 64)} {lo o i : Nat} {v : BitVec 32}
   intro m hm
   by_cases hmi : m = i
   · subst hmi; rw [ra_put_same hlt, hv]
-  · rw [ra_put_keep hlt hmi]; exact hc m (by omega)
+  · rw [ra_put_keep hlt hmi]; exact hc m (by lia)
 
 theorem ra_copied_pad {bw ws : List (BitVec 64)} {lo o n : Nat} {v : BitVec 32}
     (hc : Copied bw ws lo o n) (hlt : o + 6 + n / 2 < ws.length) : Copied bw (ra_put ws (o + 6) n v) lo o n := by
   intro m hm
-  rw [ra_put_keep hlt (by omega)]; exact hc m hm
+  rw [ra_put_keep hlt (by lia)]; exact hc m hm
 
 /-! ## Registers and bytes -/
 
 theorem ra_and1 (b : BitVec 64) : (BitVec.setWidth 8 b &&& 1#8).toNat = b.toNat % 2 := by
   rw [BitVec.toNat_and, BitVec.toNat_setWidth, show (1#8 : BitVec 8).toNat = 1 from rfl, Nat.and_one_is_mod]
-  omega
+  lia
 
 theorem ra_even {b : BitVec 64} (h : BitVec.setWidth 8 b &&& 1#8 = 0#8) : b.toNat % 2 = 0 := by
   have := congrArg BitVec.toNat h
@@ -278,7 +278,7 @@ theorem ra_odd {b : BitVec 64} (h : (BitVec.setWidth 8 b &&& 1#8 == 0#8) = false
   have h' : BitVec.setWidth 8 b &&& 1#8 ≠ 0#8 := by simpa using h
   have : (BitVec.setWidth 8 b &&& 1#8).toNat ≠ 0 := fun e => h' (BitVec.eq_of_toNat_eq e)
   rw [ra_and1] at this
-  omega
+  lia
 
 theorem ra_ne {a b : BitVec 64} (h : (a == b) = false) : a.toNat ≠ b.toNat := by
   intro e
@@ -293,14 +293,14 @@ theorem ra_mul4 {a : BitVec 64} (h : 4 * a.toNat < 2 ^ 64) : (a * 4#64).toNat = 
 
 theorem ra_rdi (w : BitVec 64) : (BitVec.setWidth 64 (BitVec.setWidth 32 w)).toNat = w.toNat % 2 ^ 32 := by
   rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth]
-  omega
+  lia
 
 /-- The u32 `movl (%rsi,%r9,4), %ecx` reads: the half `i % 2` of BLOCK word `lo + i / 2`. -/
 def ra_v (bw : List (BitVec 64)) (lo i : Nat) : BitVec 32 :=
   BitVec.setWidth 32 (bw.getD (lo + i / 2) 0#64 >>> (8 * (4 * (i % 2))))
 
 theorem ra_v_toNat (bw : List (BitVec 64)) (lo i : Nat) : (ra_v bw lo i).toNat = F1.Decl.u32At bw lo i := by
-  rw [ra_v, toNat_shr_setWidth, ra_du32, show 8 * (4 * (i % 2)) = 32 * (i % 2) by omega]
+  rw [ra_v, toNat_shr_setWidth, ra_du32, show 8 * (4 * (i % 2)) = 32 * (i % 2) by lia]
   rfl
 
 /-! ## The frame at the tail jump -/
@@ -319,13 +319,13 @@ theorem ra_kindAt_ind (ws : List (BitVec 64)) (lim o : Nat) (cv : CValH) :
       ListAt ws lim (Store.fld (ws.getD (o + 4) 0) 32 32) [] := Iff.rfl
 
 theorem ra_pk_b16 {b : Nat} (hb : b < 2 ^ 32) : Store.fld (pack 4 b) 16 1 = 0 := by
-  rw [ra_fld, pack_toNat (by decide) hb]; simp only [Nat.reducePow] at *; omega
+  rw [ra_fld, pack_toNat (by decide) hb]; simp only [Nat.reducePow] at *; lia
 
 theorem ra_pk_b17 {b : Nat} (hb : b < 2 ^ 32) : Store.fld (pack 4 b) 17 1 = 0 := by
-  rw [ra_fld, pack_toNat (by decide) hb]; simp only [Nat.reducePow] at *; omega
+  rw [ra_fld, pack_toNat (by decide) hb]; simp only [Nat.reducePow] at *; lia
 
 theorem ra_pk_b18 {b : Nat} (hb : b < 2 ^ 32) : Store.fld (pack 4 b) 18 1 = 0 := by
-  rw [ra_fld, pack_toNat (by decide) hb]; simp only [Nat.reducePow] at *; omega
+  rw [ra_fld, pack_toNat (by decide) hb]; simp only [Nat.reducePow] at *; lia
 
 /-- `TypeWords` holds after stores that keep its words (all but the list's words `o + 6 ..`). -/
 theorem ra_tw_keep {ws ws' : List (BitVec 64)} {o p name ty : Nat}
@@ -333,11 +333,11 @@ theorem ra_tw_keep {ws ws' : List (BitVec 64)} {o p name ty : Nat}
     (hk : ∀ q, (q < o + 6 ∨ o + 6 + (p + 2) / 2 ≤ q) → ws'.getD q 0 = ws.getD q 0) :
     TypeWords ws' o p name ty := by
   obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7⟩ := h
-  exact ⟨by rw [hk o (by omega)]; exact h0, by rw [hk (o + 1) (by omega)]; exact h1,
-    by rw [hk (o + 2) (by omega)]; exact h2, by rw [hk (o + 3) (by omega)]; exact h3,
-    by rw [hk (o + 4) (by omega)]; exact h4, by rw [hk (o + 5) (by omega)]; exact h5,
-    by rw [hk (o + 6 + (p + 2) / 2) (by omega)]; exact h6,
-    by rw [hk (o + 6 + (p + 2) / 2 + 1) (by omega)]; exact h7⟩
+  exact ⟨by rw [hk o (by lia)]; exact h0, by rw [hk (o + 1) (by lia)]; exact h1,
+    by rw [hk (o + 2) (by lia)]; exact h2, by rw [hk (o + 3) (by lia)]; exact h3,
+    by rw [hk (o + 4) (by lia)]; exact h4, by rw [hk (o + 5) (by lia)]; exact h5,
+    by rw [hk (o + 6 + (p + 2) / 2) (by lia)]; exact h6,
+    by rw [hk (o + 6 + (p + 2) / 2 + 1) (by lia)]; exact h7⟩
 
 theorem ra_crec {ws bw : List (BitVec 64)} {o p lo top : Nat} {cv : CValH}
     (htw : TypeWords ws o p cv.name cv.type) (hcop : Copied bw ws lo o (p + 1))
@@ -347,24 +347,24 @@ theorem ra_crec {ws bw : List (BitVec 64)} {o p lo top : Nat} {cv : CValH}
     CRecOK ws (o + 6 + (p + 2) / 2 + 2) o (.indInfo cv quotCapsH) := by
   obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7⟩ := htw
   obtain ⟨-, hl0, hli⟩ := hlps
-  have e1 : Store.fld (ws.getD (o + 1) 0) 32 32 = o + 6 := by rw [h1]; exact ra_pk_hi hname (by omega)
+  have e1 : Store.fld (ws.getD (o + 1) 0) 32 32 = o + 6 := by rw [h1]; exact ra_pk_hi hname (by lia)
   have e4l : Store.fld (ws.getD (o + 4) 0) 0 32 = o + 6 + (p + 2) / 2 := by
-    rw [h4]; exact ra_pk_lo (by omega) (by omega)
+    rw [h4]; exact ra_pk_lo (by lia) (by lia)
   have e4h : Store.fld (ws.getD (o + 4) 0) 32 32 = o + 6 + (p + 2) / 2 + 1 := by
-    rw [h4]; exact ra_pk_hi (by omega) (by omega)
+    rw [h4]; exact ra_pk_hi (by lia) (by lia)
   rw [ra_crecOK, ra_cv_ind, e1, ra_kindAt_ind, e4l, e4h]
-  refine ⟨by omega, by rw [h1]; exact ra_pk_lo (b := o + 6) hname (by omega), ?_,
-    by rw [h2]; exact ra_ofNat_lo hty32, by rw [h0]; exact ra_pk_kind (by decide) (by omega),
-    by rw [h0]; exact ra_pk_b16 (by omega), by rw [h0]; exact ra_pk_b17 (by omega),
-    by rw [h0]; exact ra_pk_b18 (by omega), by rw [h3]; rfl, by rw [h3]; rfl, ?_, ?_⟩
+  refine ⟨by lia, by rw [h1]; exact ra_pk_lo (b := o + 6) hname (by lia), ?_,
+    by rw [h2]; exact ra_ofNat_lo hty32, by rw [h0]; exact ra_pk_kind (by decide) (by lia),
+    by rw [h0]; exact ra_pk_b16 (by lia), by rw [h0]; exact ra_pk_b17 (by lia),
+    by rw [h0]; exact ra_pk_b18 (by lia), by rw [h3]; rfl, by rw [h3]; rfl, ?_, ?_⟩
   · rw [ra_listAt]
-    refine ⟨by rw [hp]; omega, by rw [hcop 0 (by omega)]; exact hl0, fun i hi => ?_⟩
-    rw [hcop (i + 1) (by omega)]; exact hli i hi
+    refine ⟨by rw [hp]; lia, by rw [hcop 0 (by lia)]; exact hl0, fun i hi => ?_⟩
+    rw [hcop (i + 1) (by lia)]; exact hli i hi
   · rw [ra_listAt]
-    refine ⟨by simp only [List.length_nil]; omega, ?_, fun i hi => absurd hi (Nat.not_lt_zero _)⟩
+    refine ⟨by simp only [List.length_nil]; lia, ?_, fun i hi => absurd hi (Nat.not_lt_zero _)⟩
     rw [ra_u32, Nat.zero_div, Nat.add_zero, h6]; rfl
   · rw [ra_listAt]
-    refine ⟨by simp only [List.length_nil]; omega, ?_, fun i hi => absurd hi (Nat.not_lt_zero _)⟩
+    refine ⟨by simp only [List.length_nil]; lia, ?_, fun i hi => absurd hi (Nat.not_lt_zero _)⟩
     rw [ra_u32, Nat.zero_div, Nat.add_zero, h7]; rfl
 
 theorem ra_laid {ws : List (BitVec 64)} {o name ty : Nat} {cv : CValH}
@@ -376,23 +376,23 @@ theorem ra_laid {ws : List (BitVec 64)} {o name ty : Nat} {cv : CValH}
   have hlwa : Env.listWords quotCapsH.all.length = 1 := rfl
   have hlwc : Env.listWords quotCapsH.ctors.length = 1 := rfl
   have hsz : crecSize ws o = (cv.lps.length + 2) / 2 + 2 + 6 := by
-    rw [ra_crecSize, h0]; exact ra_pk_hi (by decide) (by omega)
-  have e1 : Store.fld (ws.getD (o + 1) 0) 32 32 = o + 6 := by rw [h1]; exact ra_pk_hi hname (by omega)
+    rw [ra_crecSize, h0]; exact ra_pk_hi (by decide) (by lia)
+  have e1 : Store.fld (ws.getD (o + 1) 0) 32 32 = o + 6 := by rw [h1]; exact ra_pk_hi hname (by lia)
   have e4l : Store.fld (ws.getD (o + 4) 0) 0 32 = o + 6 + (cv.lps.length + 2) / 2 := by
-    rw [h4]; exact ra_pk_lo (by omega) (by omega)
+    rw [h4]; exact ra_pk_lo (by lia) (by lia)
   have e4h : Store.fld (ws.getD (o + 4) 0) 32 32 = o + 6 + (cv.lps.length + 2) / 2 + 1 := by
-    rw [h4]; exact ra_pk_hi (by omega) (by omega)
+    rw [h4]; exact ra_pk_hi (by lia) (by lia)
   have hc5 : c5Of ws o = 0 := by rw [ra_c5Of, h5]; rfl
-  have hk4 : Store.fld (ws.getD o 0) 0 8 = 4 := by rw [h0]; exact ra_pk_kind (by decide) (by omega)
+  have hk4 : Store.fld (ws.getD o 0) 0 8 = 4 := by rw [h0]; exact ra_pk_kind (by decide) (by lia)
   have hk6 : Env.kindOf ws o ≠ 6 := by rw [show Env.kindOf ws o = 4 from hk4]; decide
-  refine ⟨⟨by rw [hsz]; omega, ?_, ⟨?_, ?_, fun h => absurd hc5 h⟩, ?_⟩,
+  refine ⟨⟨by rw [hsz]; lia, ?_, ⟨?_, ?_, fun h => absurd hc5 h⟩, ?_⟩,
     Laid.fireAtW_of_kind hk6, Laid.fireNamed_of_kind hk6⟩
   · show Laid.InTile ws o (Store.fld (ws.getD (o + 1) 0) 32 32) (Env.listWords cv.lps.length)
-    exact Or.inr (Or.inr ⟨Nat.le_of_eq e1.symm, by rw [e1, hlw, hsz]; omega⟩)
+    exact Or.inr (Or.inr ⟨Nat.le_of_eq e1.symm, by rw [e1, hlw, hsz]; lia⟩)
   · show Laid.InTile ws o (Store.fld (ws.getD (o + 4) 0) 0 32) (Env.listWords quotCapsH.all.length)
-    exact Or.inr (Or.inr ⟨by rw [e4l]; omega, by rw [e4l, hlwa, hsz]; omega⟩)
+    exact Or.inr (Or.inr ⟨by rw [e4l]; lia, by rw [e4l, hlwa, hsz]; lia⟩)
   · show Laid.InTile ws o (Store.fld (ws.getD (o + 4) 0) 32 32) (Env.listWords quotCapsH.ctors.length)
-    exact Or.inr (Or.inr ⟨by rw [e4h]; omega, by rw [e4h, hlwc, hsz]; omega⟩)
+    exact Or.inr (Or.inr ⟨by rw [e4h]; lia, by rw [e4h, hlwc, hsz]; lia⟩)
   · have apartLe : ∀ {a b : Laid.TRun}, a.p + a.n ≤ b.p → Laid.RunsApart a b := fun h =>
       Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))
     have apartB0 : ∀ {a b : Laid.TRun}, b.p = 0 → Laid.RunsApart a b := fun h =>
@@ -409,7 +409,7 @@ theorem ra_laid {ws : List (BitVec 64)} {o name ty : Nat} {cv : CValH}
       · refine apartLe ?_
         show Store.fld (ws.getD (o + 1) 0) 32 32 + Env.listWords cv.lps.length ≤
           Store.fld (ws.getD (o + 4) 0) 32 32
-        rw [e1, hlw, e4h]; omega
+        rw [e1, hlw, e4h]; lia
       rcases List.mem_cons.1 hb with rfl | hb
       · exact apartB0 hc5
       cases hb

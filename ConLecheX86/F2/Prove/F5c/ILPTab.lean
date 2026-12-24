@@ -18,7 +18,7 @@ def lpTabOf (gen : BitVec 32) (ws : List (BitVec 64)) (i : Nat) : Option (Handle
 theorem kslot_ilp_lt {j : Nat} (hj : j < kSlots) : 2 * kslot ConLecheX86.Prove.F5c.kILP j + 1 < aWords := by
   show 2 * (14 * kSlots + j) + 1 < 16 * kWords
   simp only [kSlots, kWords] at *
-  omega
+  lia
 
 /-- **The slot write is the model's overwrite**: writing `(key, gen, res)` at slot `j` of kind 14 sets the image's
 slot `j` to `(key, res)` and keeps every other slot. -/
@@ -35,7 +35,7 @@ theorem lpTabOf_put {gen : BitVec 32} {ws : List (BitVec 64)} (hlen : ws.length 
     simp [hj]
   · rw [if_neg hij]
     have hne : kslot ConLecheX86.Prove.F5c.kILP i ≠ kslot ConLecheX86.Prove.F5c.kILP j := by
-      simp only [kslot]; omega
+      simp only [kslot]; lia
     unfold lpTabOf
     rw [wGen_wPut_ne _ _ _ _ hne, wKey_wPut_ne _ _ _ _ hne, wRes_wPut_ne _ _ _ _ hne]
 

@@ -90,15 +90,15 @@ theorem top_sub (x : Args) (h : 8 * x.et < 2 ^ 64) : (top x - x.eb) >>> 3 = BitV
   unfold top
   rw [show x.eb + BitVec.ofNat 64 (8 * x.et) - x.eb = BitVec.ofNat 64 (8 * x.et) by
       rw [BitVec.add_comm, BitVec.add_sub_cancel], BitVec.toNat_ushiftRight, BitVec.toNat_ofNat,
-    BitVec.toNat_ofNat, Nat.mod_eq_of_lt h, Nat.shiftRight_eq_div_pow, Nat.mod_eq_of_lt (by omega)]
-  omega
+    BitVec.toNat_ofNat, Nat.mod_eq_of_lt h, Nat.shiftRight_eq_div_pow, Nat.mod_eq_of_lt (by lia)]
+  lia
 
 theorem lim_shr (x : Args) (h : 8 * x.fr.length < 2 ^ 64) : ((lim x - top x) >>> 3).toNat = x.fr.length := by
   unfold lim
   rw [show top x + BitVec.ofNat 64 (8 * x.fr.length) - top x = BitVec.ofNat 64 (8 * x.fr.length) by
       rw [BitVec.add_comm, BitVec.add_sub_cancel], BitVec.toNat_ushiftRight, BitVec.toNat_ofNat,
     Nat.mod_eq_of_lt h, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 theorem r11_eq (x : Args) : ((BitVec.setWidth 64 (x.ls.getD 0 0#32) + 2#64) >>> 1 + 6#64) = BitVec.ofNat 64 (size x) := by
   apply BitVec.eq_of_toNat_eq
@@ -106,17 +106,17 @@ theorem r11_eq (x : Args) : ((BitVec.setWidth 64 (x.ls.getD 0 0#32) + 2#64) >>> 
   rw [BitVec.toNat_add, BitVec.toNat_ushiftRight, BitVec.toNat_add, BitVec.toNat_setWidth, Nat.shiftRight_eq_div_pow]
   simp only [BitVec.toNat_ofNat]
   unfold size cnt
-  omega
+  lia
 
 theorem size_lt (x : Args) : size x < 2 ^ 32 := by
   have hv := (x.ls.getD 0 0#32).isLt
-  unfold size cnt; omega
+  unfold size cnt; lia
 
 theorem r8_toNat (x : Args) : (BitVec.setWidth 64 (x.ls.getD 0 0#32) + 1#64).toNat = cnt x + 1 := by
   have hv := (x.ls.getD 0 0#32).isLt
   rw [BitVec.toNat_add, BitVec.toNat_setWidth]
   simp only [BitVec.toNat_ofNat]
-  unfold cnt; omega
+  unfold cnt; lia
 
 theorem room_ult (x : Args) (h8 : 8 * x.fr.length < 2 ^ 64) {b : Bool}
     (h : ((lim x - top x) >>> 3).ult ((BitVec.setWidth 64 (x.ls.getD 0 0#32) + 2#64) >>> 1 + 6#64) = b) :
@@ -128,32 +128,32 @@ theorem room_ult (x : Args) (h8 : 8 * x.fr.length < 2 ^ 64) {b : Bool}
 
 theorem cells_even (x : Args) (h : cnt x + 1 ≤ x.ls.length) : (cells x).length % 2 = 0 := by
   unfold cells
-  split <;> simp only [List.length_append, List.length_take, List.length_cons, List.length_nil] <;> omega
+  split <;> simp only [List.length_append, List.length_take, List.length_cons, List.length_nil] <;> lia
 
 theorem cells_len (x : Args) (h : cnt x + 1 ≤ x.ls.length) : (cells x).length = 2 * (size x - 6) := by
   unfold cells size
-  split <;> simp only [List.length_append, List.length_take, List.length_cons, List.length_nil] <;> omega
+  split <;> simp only [List.length_append, List.length_take, List.length_cons, List.length_nil] <;> lia
 
 theorem cells_odd (x : Args) (hc : cnt x % 2 = 1) (h : cnt x + 1 ≤ x.ls.length) :
     x.ls.take (cnt x + 1) ++ (halves (x.fr.drop 6)).drop (cnt x + 1) = cells x ++ halves (x.fr.drop (size x)) := by
-  have e : cnt x + 1 = 2 * (size x - 6) := by unfold size; omega
+  have e : cnt x + 1 = 2 * (size x - 6) := by unfold size; lia
   unfold cells
-  rw [if_neg (by omega), List.append_nil, e, halves_drop, List.drop_drop]
-  congr 3; unfold size; omega
+  rw [if_neg (by lia), List.append_nil, e, halves_drop, List.drop_drop]
+  congr 3; unfold size; lia
 
 /-- The same with the pad (`p` even). -/
 theorem cells_pad (x : Args) (hc : cnt x % 2 = 0) (h : cnt x + 1 ≤ x.ls.length) (hr : size x ≤ x.fr.length) :
     (x.ls.take (cnt x + 1) ++ (halves (x.fr.drop 6)).drop (cnt x + 1)).set (cnt x + 1) 0#32 =
       cells x ++ halves (x.fr.drop (size x)) := by
-  have hl : (x.ls.take (cnt x + 1)).length = cnt x + 1 := by simp only [List.length_take]; omega
-  have e : cnt x + 2 = 2 * (size x - 6) := by unfold size; omega
+  have hl : (x.ls.take (cnt x + 1)).length = cnt x + 1 := by simp only [List.length_take]; lia
+  have e : cnt x + 2 = 2 * (size x - 6) := by unfold size; lia
   have hp := pad_step (x.ls.take (cnt x + 1)) ((halves (x.fr.drop 6)).drop (cnt x + 1)) 0#32
-    (by rw [List.length_drop, length_halves, List.length_drop]; unfold size at hr; omega)
+    (by rw [List.length_drop, length_halves, List.length_drop]; unfold size at hr; lia)
   rw [hl] at hp
   rw [hp]
   unfold cells
-  rw [if_pos hc, List.drop_drop, show cnt x + 1 + 1 = 2 * (size x - 6) by omega, halves_drop, List.drop_drop]
-  congr 3; unfold size; omega
+  rw [if_pos hc, List.drop_drop, show cnt x + 1 + 1 = 2 * (size x - 6) by lia, halves_drop, List.drop_drop]
+  congr 3; unfold size; lia
 
 def copyMem (x : Args) (t s : MachineData) (j : Nat) : SepProp :=
   (s.regs.r15.toBitVec ↦₃₂* nameSet x.us x.n x.et) ∗ ((s.regs.r14.toBitVec + 8192#64) ↦₃₂* x.hs) ∗
@@ -317,9 +317,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
     ⟨hwB, hrH, hwL, hrEB, hwET, hrEL, hwF, hrL, hwN⟩, hrS⟩ := hpre
   rw [envCvC_pre]
   unfold cellsPre
-  have h8f : 8 * x.fr.length < 2 ^ 64 := by omega
-  have h8e : 8 * x.et < 2 ^ 64 := by omega
-  have hl0 : 0 < x.ls.length := by omega
+  have h8f : 8 * x.fr.length < 2 ^ 64 := by lia
+  have h8e : 8 * x.et < 2 ^ 64 := by lia
+  have hl0 : 0 < x.ls.length := by lia
   xstep 11
   ·
     obtain ⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hal, hstk, hsi, hdi', h9⟩ := hb
@@ -328,17 +328,17 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
   · have hroom : size x ≤ x.fr.length := by
       have := room_ult x h8f (by assumption)
       simp only [decide_eq_false_iff_not] at this
-      omega
-    have h6 : (x.fr.take 6).length = 6 := by simp only [List.length_take]; unfold size at hroom; omega
+      lia
+    have h6 : (x.fr.take 6).length = 6 := by simp only [List.length_take]; unfold size at hroom; lia
     have hwH : WrOK (top x) (8 * (x.fr.take 6).length) := by
-      rw [h6]; have := hwF.sub 0 48 (by unfold size at hroom; omega); simpa using this
+      rw [h6]; have := hwF.sub 0 48 (by unfold size at hroom; lia); simpa using this
     have hwT : WrOK (top x + 48#64) (4 * (halves (x.fr.drop 6)).length) := by
       rw [length_halves, List.length_drop]
-      exact hwF.sub 48 _ (by unfold size at hroom; omega)
+      exact hwF.sub 48 _ (by unfold size at hroom; lia)
     rw [show x.fr = x.fr.take 6 ++ x.fr.drop 6 from (List.take_append_drop 6 x.fr).symm, WordList.words_append,
       words_halves (top x + _) (x.fr.drop 6), h6, show BitVec.ofNat 64 (8 * 6) = 48#64 from rfl]
     refine wpS_crecHdr (us := x.us) (ls := x.ls) (h := x.fr.take 6) (eb := x.eb) (tp := top x) (F := ?FF) (by xent) hwB hrEB hwET hwH
-      (by rw [show (16#64) = BitVec.ofNat 64 16 from rfl, ConLecheX86.Prove.Store.unit_adr hdi]; exact hwN) hrL h6 hl0 (by show s.regs.rdi.toBitVec.toNat + 5 ≤ _; omega) (by show s.regs.rdi.toBitVec.toNat < _; omega) ?_
+      (by rw [show (16#64) = BitVec.ofNat 64 16 from rfl, ConLecheX86.Prove.Store.unit_adr hdi]; exact hwN) hrL h6 hl0 (by show s.regs.rdi.toBitVec.toNat + 5 ≤ _; lia) (by show s.regs.rdi.toBitVec.toNat < _; lia) ?_
     intro st
     xrun hk
     obtain ⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hal, hstk, hsi, hdi', h9⟩ := hb
@@ -352,8 +352,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
           (by rw [zext32_toNat, hdx]) (Nat.mod_lt _ (by decide)) (size_lt x)
       have e1 : ((BitVec.ofNat 64 x.et + 6#64) <<< 32 ||| BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)) =
           pack x.n (x.et + 6) :=
-        or_shl_pack (by rw [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega)
-          (by rw [zext32_toNat, hdi]; exact Nat.mod_eq_of_lt hn) hn (by unfold size at hroom; omega)
+        or_shl_pack (by rw [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia)
+          (by rw [zext32_toNat, hdi]; exact Nat.mod_eq_of_lt hn) hn (by unfold size at hroom; lia)
       have e2 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rcx.toBitVec) ||| s.regs.r8.toBitVec <<< 32) =
           pack (t.regs.rcx.toBitVec.toNat % 2 ^ 32) (t.regs.r8.toBitVec.toNat % 2 ^ 32) :=
         or_shl_pack' (by rw [h8]) (by rw [zext32_toNat, hcx]) (Nat.mod_lt _ (by decide))
@@ -361,7 +361,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
       rw [e2] at hm
       simp only [copyMem, cells0, nameSet, hdr]
       xsep hm
-    · omega
+    · lia
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 4000000 in
@@ -372,11 +372,11 @@ theorem r_copy {k : Nat} (hk : XInfixAt code k) (hlit : litResC.Meets 0 (Kraken.
     ⟨hdi, hn, hnw, hl, hS, hcl, hgeo, het, hls⟩, ⟨hwB, hrH, hwL, hrEB, hwET, hrEL, hwF, hrL, hwN⟩, hrS, h14', h15', hax,
     hr8, hdx, hroom, hwT, hwH⟩ := hpre
   have hX : (halves (x.fr.drop 6)).length = 2 * (x.fr.length - 6) := by rw [length_halves, List.length_drop]
-  have hsz : 2 * (size x - 6) ≤ 2 * (x.fr.length - 6) := by omega
-  have hcs : cnt x + 1 ≤ 2 * (size x - 6) := by unfold size; omega
+  have hsz : 2 * (size x - 6) ≤ 2 * (x.fr.length - 6) := by lia
+  have hcs : cnt x + 1 ≤ 2 * (size x - 6) := by unfold size; lia
   have hlen : (x.ls.take s.regs.rdx.toBitVec.toNat ++ (halves (x.fr.drop 6)).drop s.regs.rdx.toBitVec.toNat).length =
       2 * (x.fr.length - 6) := by
-    simp only [List.length_append, List.length_take, List.length_drop, hX]; omega
+    simp only [List.length_append, List.length_take, List.length_drop, hX]; lia
   have hwT' : WrOK (s.regs.rax.toBitVec + 48#64)
       (4 * (x.ls.take s.regs.rdx.toBitVec.toNat ++ (halves (x.fr.drop 6)).drop s.regs.rdx.toBitVec.toNat).length) := by
     rw [hlen, ← hX]; exact hwT
@@ -388,37 +388,37 @@ theorem r_copy {k : Nat} (hk : XInfixAt code k) (hlit : litResC.Meets 0 (Kraken.
     · exact ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hal, hstk, hsi, hdi', h9⟩,
         ⟨hdi, hn, hnw, hl, hS, hcl, hgeo, het, hls⟩, ⟨hwB, hrH, hwL, hrEB, hwET, hrEL, hwF, hrL, hwN⟩, hrS, h14', h15', hax,
         hr8, by rw [hd1]; exact hd2, hroom, hwT, hwH⟩
-    · have hj : s.regs.rdx.toBitVec.toNat < 2 ^ 62 := by have := (x.ls.getD 0 0#32).isLt; unfold cnt at hdx; omega
-      rw [idx4 _ _ hj, set_step _ _ _ _ (by omega) (by rw [hX]; omega)] at hm
+    · have hj : s.regs.rdx.toBitVec.toNat < 2 ^ 62 := by have := (x.ls.getD 0 0#32).isLt; unfold cnt at hdx; lia
+      rw [idx4 _ _ hj, set_step _ _ _ _ (by lia) (by rw [hX]; lia)] at hm
       simp only [copyMem]
       rw [hd1]
       xsep hm
-    · rw [hd1]; omega
+    · rw [hd1]; lia
   ·
     have hlast := rdx_last (by assumption) hr8 hdx
     have hevn := bit_even (by assumption)
     have hr1 : (s.regs.rdx.toBitVec + 1#64).toNat = cnt x + 1 := by
-      rw [BitVec.toNat_add]; simp only [BitVec.toNat_ofNat]; have := (x.ls.getD 0 0#32).isLt; unfold cnt at hlast ⊢; omega
-    have hod : cnt x % 2 = 1 := by omega
-    have hj : s.regs.rdx.toBitVec.toNat < 2 ^ 62 := by have := (x.ls.getD 0 0#32).isLt; unfold cnt at hdx; omega
+      rw [BitVec.toNat_add]; simp only [BitVec.toNat_ofNat]; have := (x.ls.getD 0 0#32).isLt; unfold cnt at hlast ⊢; lia
+    have hod : cnt x % 2 = 1 := by lia
+    have hj : s.regs.rdx.toBitVec.toNat < 2 ^ 62 := by have := (x.ls.getD 0 0#32).isLt; unfold cnt at hdx; lia
     xrun hk
     refine exit_lit hlit ⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hal, hstk, hsi, hdi', h9⟩ h14' h15' hax hroom
       ⟨hdi, hn, hnw, hl, hS, hcl, hgeo, het, hls⟩ ⟨hwB, hrH, hwL, hrEB, hwET, hrEL, hwF, hrL, hwN⟩ ?_ (fun st h => Or.inl h)
     intro m hm
-    rw [idx4 _ _ hj, set_step _ _ _ _ (by omega) (by rw [hX]; omega), hlast, cells_odd x hod hcl] at hm
+    rw [idx4 _ _ hj, set_step _ _ _ _ (by lia) (by rw [hX]; lia), hlast, cells_odd x hod hcl] at hm
     xsep hm
   ·
     have hlast := rdx_last (by assumption) hr8 hdx
     have hodd := bit_odd (by assumption)
     have hr1 : (s.regs.rdx.toBitVec + 1#64).toNat = cnt x + 1 := by
-      rw [BitVec.toNat_add]; simp only [BitVec.toNat_ofNat]; have := (x.ls.getD 0 0#32).isLt; unfold cnt at hlast ⊢; omega
-    have hev : cnt x % 2 = 0 := by omega
-    have hpad : cnt x + 1 < 2 * (x.fr.length - 6) := by unfold size at hroom; omega
-    have hj : s.regs.rdx.toBitVec.toNat < 2 ^ 62 := by have := (x.ls.getD 0 0#32).isLt; unfold cnt at hdx; omega
-    have hj' : (s.regs.rdx.toBitVec + 1#64).toNat < 2 ^ 62 := by have := (x.ls.getD 0 0#32).isLt; unfold cnt at hr1; omega
-    rw [idx4 _ _ hj, set_step _ _ _ _ (by omega) (by rw [hX]; omega), hlast]
+      rw [BitVec.toNat_add]; simp only [BitVec.toNat_ofNat]; have := (x.ls.getD 0 0#32).isLt; unfold cnt at hlast ⊢; lia
+    have hev : cnt x % 2 = 0 := by lia
+    have hpad : cnt x + 1 < 2 * (x.fr.length - 6) := by unfold size at hroom; lia
+    have hj : s.regs.rdx.toBitVec.toNat < 2 ^ 62 := by have := (x.ls.getD 0 0#32).isLt; unfold cnt at hdx; lia
+    have hj' : (s.regs.rdx.toBitVec + 1#64).toNat < 2 ^ 62 := by have := (x.ls.getD 0 0#32).isLt; unfold cnt at hr1; lia
+    rw [idx4 _ _ hj, set_step _ _ _ _ (by lia) (by rw [hX]; lia), hlast]
     have hlen2 : (x.ls.take (cnt x + 1) ++ (halves (x.fr.drop 6)).drop (cnt x + 1)).length = 2 * (x.fr.length - 6) := by
-      simp only [List.length_append, List.length_take, List.length_drop, hX]; omega
+      simp only [List.length_append, List.length_take, List.length_drop, hX]; lia
     have hwT2 : WrOK (s.regs.rax.toBitVec + 48#64)
         (4 * (x.ls.take (cnt x + 1) ++ (halves (x.fr.drop 6)).drop (cnt x + 1)).length) := by
       rw [hlen2, ← hX]; exact hwT
@@ -437,7 +437,7 @@ theorem env_install_cv_meets_code {k : Nat} (hk : XInfixAt code k)
     (hlit : litResC.Meets 0 (Kraken.Labels.label! "env_lit_res")) :
     envCvC.Meets 0 (Kraken.Labels.label! "env_install_cv") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label
     (fun | .entry => r_entry hk x R ra t | .copy => r_copy hk hlit x R ra t)

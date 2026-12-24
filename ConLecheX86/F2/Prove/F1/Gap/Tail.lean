@@ -41,7 +41,7 @@ theorem markOK_of {κ : Kind} {m : RenMap} {i : Nat} {L L' : ConLeche.Frontend.L
     · rw [ite_eq_right e, (ConLecheX86.Link.Renum.free_iff.mp hf).1] at h1; cases h1
   have no : ∀ {a : IdRen} {i' : Nat}, a.bind i' ≠ a := fun {a i'} he => by
     have := congrArg IdRen.next he
-    exact absurd (show a.next + 1 = a.next from this) (by omega)
+    exact absurd (show a.next + 1 = a.next from this) (by lia)
   refine ⟨fun e => by rw [e]; rfl, fun e hd => ?_⟩
   rw [e, Bool.false_or, decide_eq_false_iff_not, Classical.not_not]
   cases L with
@@ -207,31 +207,31 @@ callee's grant. -/
 theorem grant_pad_call (r : BitVec 64) (dg : Nat) (hd : dg + 16 < 2 ^ 64) :
     memRegion (r - BitVec.ofNat 64 (dg + 16)) (dg + 16) =
       memRegion (r - 8#64) 8 ∗ (memRegion (r - 16#64) 8 ∗ memRegion (r - 16#64 - BitVec.ofNat 64 dg) dg) := by
-  rw [memRegion_split_top (n := 8) (by omega) hd, show dg + 16 - 8 = dg + 8 by omega]
+  rw [memRegion_split_top (n := 8) (by lia) hd, show dg + 16 - 8 = dg + 8 by lia]
   have ha : r - BitVec.ofNat 64 (dg + 16) = (r - 8#64) - BitVec.ofNat 64 (dg + 8) := by
-    rw [BitVec.ofNat_add, BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; bv_omega
-  rw [ha, memRegion_split_top (r := r - 8#64) (n := 8) (by omega) (by omega), show dg + 8 - 8 = dg by omega]
-  have hb : r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 := by bv_omega
+    rw [BitVec.ofNat_add, BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [ha, memRegion_split_top (r := r - 8#64) (n := 8) (by lia) (by lia), show dg + 8 - 8 = dg by lia]
+  have hb : r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hc : r - 8#64 - BitVec.ofNat 64 (dg + 8) = r - 16#64 - BitVec.ofNat 64 dg := by
-    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; bv_omega
+    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [hb, hc]
 
 /-- The pushed id's slot. -/
 theorem StackAt.pad {dg : Nat} {r : BitVec 64} (h : StackAt (dg + 16) r) (hdg : dg + 16 < 2 ^ 64) : WrOK (r - 8#64) 8 := by
   refine h.2.within ?_
   have e : r - 8#64 - (r - BitVec.ofNat 64 (dg + 16)) = BitVec.ofNat 64 (dg + 8) := by
-    rw [BitVec.ofNat_add, BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; bv_omega
-  rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
-  omega
+    rw [BitVec.ofNat_add, BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
+  lia
 
 omit [XHost] in
 theorem ult_cap {a : BitVec 64} {c : Nat} (hc : c ≤ 2 ^ 32) (h : a.ult (BitVec.ofNat 64 c) = true) : a.toNat < c := by
   simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at h
-  rwa [Nat.mod_eq_of_lt (by omega)] at h
+  rwa [Nat.mod_eq_of_lt (by lia)] at h
 
 omit [XHost] in
 theorem idx_of_cap {a : BitVec 64} {c : Nat} (hc : c ≤ 2 ^ 32) (h : a.toNat < c) : (a * 4#64).toNat / 4 = a.toNat := by
-  rw [BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem zext_word (v : BitVec 32) : (BitVec.setWidth 64 v).toNat = v.toNat := by
@@ -312,8 +312,8 @@ theorem tail_endK {κ : Kind} {P : Program} {Q : (MachineState → Prop) → Mac
     (by
       rw [hsp]
       have e : t.regs.rsp.toBitVec - BitVec.ofNat 64 0 - (t.regs.rsp.toBitVec - BitVec.ofNat 64 d) = BitVec.ofNat 64 d := by
-        generalize BitVec.ofNat 64 d = D; bv_omega
-      exact ⟨hstk.1.within (by rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hd]; omega), hstk.2.within (by rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hd]; omega)⟩) (fun st hb hm' => ?_) m hm
+        generalize BitVec.ofNat 64 d = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+      exact ⟨hstk.1.within (by rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hd]; lia), hstk.2.within (by rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hd]; lia)⟩) (fun st hb hm' => ?_) m hm
   · refine hT _ (Or.inl ⟨rfl, ⟨hb.rsp.trans (by rw [hsp]; rfl), hb.df, ?_, ?_⟩, ConLecheX86.Prove.F1.Apply.Kept.trans' hkept hb.kept, trivial⟩)
     · obtain ⟨b1, b2, b3, b4, b5, b6⟩ := hb.saved
       exact ⟨b1.trans hbx, b2.trans hbp, b3.trans h12, b4.trans h13, b5.trans h14, b6.trans h15⟩

@@ -97,7 +97,7 @@ theorem cwOf_toNat (hi : BitVec 32) {n : Nat} (hn : n < 2 ^ 32) : (cwOf hi n).to
   have := hi.isLt
   simp only [cwOf, BitVec.toNat_ofNat]
   apply Nat.mod_eq_of_lt
-  omega
+  lia
 
 theorem lo_cwOf (hi : BitVec 32) {n : Nat} (hn : n < 2 ^ 32) : (cwOf hi n).toNat % 2 ^ 32 = n := by
   rw [cwOf_toNat hi hn, Nat.mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt hn]
@@ -168,14 +168,14 @@ theorem tWords_eq : tWords = FrLpu.tblWords := rfl
 theorem length_lt {st : Store} {D : List Handle} {dw : List (BitVec 32)} {ws : List (BitVec 64)}
     (hR : RInv st D dw ws) : D.length < 2 ^ 32 := by
   have := hR.2.2.length_le
-  omega
+  lia
 
 theorem sWords_eq : sWords = FrLpu.tbl2Words := rfl
 
 theorem length2_lt {st : Store} {D D2 : List Handle} {dw2 : List (BitVec 32)} {ws2 : List (BitVec 64)}
     (hR : RInv2 st D D2 dw2 ws2) : D2.length < 2 ^ 32 := by
   have := hR.2.2.length_le
-  omega
+  lia
 
 /-! ## 2. The clause, the place and the access facts -/
 
@@ -223,18 +223,18 @@ theorem WrOK.append [XHost] {a : BitVec 64} {n m : Nat} (h1 : WrOK a n) (h2 : Wr
   intro j hj
   by_cases hjn : j < n
   · exact h1 j hjn
-  · have h := h2 (j - n) (by omega)
+  · have h := h2 (j - n) (by lia)
     rw [BitVec.toNat_add, BitVec.toNat_ofNat] at h
     have e : ((a.toNat + n % 2 ^ 64) % 2 ^ 64 + (j - n)) % 2 ^ 64 = (a.toNat + j) % 2 ^ 64 := by
       rw [Nat.add_mod_mod, Nat.mod_add_mod]
       congr 1
-      omega
+      lia
     rw [e] at h
     exact h
 
 /-- A shorter run of a writable run is writable. -/
 theorem WrOK.mono [XHost] {a : BitVec 64} {n m : Nat} (h : WrOK a n) (hm : m ≤ n) : WrOK a m :=
-  fun j hj => h j (by omega)
+  fun j hj => h j (by lia)
 
 /-- **The contract's access facts of the region**, from the tenant's access facts and clause. -/
 theorem acc_of [XHost] {S : BitVec 64} {fe : EnvV} {σ : RState} {f : FrLpu.Img} (ha : FrLpu.Acc S f)
@@ -317,7 +317,7 @@ word and the other five tenants. -/
 def irTailU (S : BitVec 64) (k : KeptW) : SepProp :=
   ((S + 3840#64) ↦₆₄ k.irK48) ∗ tblCells S k.mem ∗ ((S + 640#64) ↦₆₄ k.mem.zmask) ∗ FrLx.cells S k.mem.fr.lx ∗
     FrWsc.cells S k.mem.fr.wsc ∗ FrLlq.cells S k.mem.fr.llq ∗ FrPwm.cells S k.mem.fr.pwm ∗
-    FrXs.cells S k.mem.fr.xs ∗ FrCtx.cells S k.mem.fr.ctx ∗ FrAsk.cells S k.mem.fr.ask ∗ FrHome.cells S k.mem.fr.home ∗ FrLater.cells S k.mem.fr.later
+    FrXs.cells S k.mem.fr.xs ∗ FrCtx.cells S k.mem.fr.ctx ∗ FrAsk.cells S k.mem.fr.ask ∗ FrHome.cells S k.mem.fr.home ∗ FrLater.cells S k.mem.fr.later ∗ ((S + 3888#64) ↦₃₂ k.mem.fr.len)
 
 /-- **The last atom of the kept cells is the table's tenant's cells and the rest.** -/
 theorem irTailW_split (S : BitVec 64) (k : KeptW) :

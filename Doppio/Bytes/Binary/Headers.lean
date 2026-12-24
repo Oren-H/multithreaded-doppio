@@ -5,9 +5,9 @@ public import Doppio.Bytes.Binary.Data
 /-!
 # What the file says of itself
 
-The header of `checker/bin/doppio` and its program headers, read from the bytes of `Doppio.binary`.
+The header of the checker's binary and its program headers, read from the bytes of `Doppio.binary`.
 
-Written by `checker/maker/bytes_layer.py`; not to be edited.
+Written by `bytes_layer.py`; not to be edited.
 -/
 
 @[expose] public section
@@ -23,8 +23,8 @@ theorem binary_headers :
       binary.num 18 2 = 62 ∧ binary.entry = 0x401000 ∧ binary.segments = [
         ⟨0x1, 5, 0x1000, 0x401000, 890, 890⟩,
         ⟨0x1, 4, 0x2000, 0x402000, 493, 493⟩,
-        ⟨0x1, 5, 0x3000, 0x20000000, 223812, 223812⟩,
-        ⟨0x1, 4, 0x3a000, 0x30000000, 4442672, 4442672⟩,
+        ⟨0x1, 5, 0x3000, 0x20000000, 225877, 225877⟩,
+        ⟨0x1, 4, 0x3b000, 0x30000000, 4442672, 4442672⟩,
         ⟨0x6474e551, 6, 0x0, 0x0, 0, 0⟩] := by
   decide +kernel
 

@@ -44,7 +44,7 @@ theorem KeepOK.empty_place (h : KeepOK N way U M n) (hn : n < N) : ∃ i, i < N 
     | none => exact absurd ⟨i, h.len ▸ hi, by rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, hx]; rfl⟩ hc
   have := h.count
   rw [List.countP_eq_length.mpr hall, h.len] at this
-  omega
+  lia
 
 /-- **A walk ends**: while a place is empty, it is met within `len` steps, and no walk goes past it. -/
 theorem KeepOK.at_lt (h : KeepOK N way U M n) (hw : WayOK N len way) (hn : n < N) (ha : At U way k d) : d < len := by
@@ -52,7 +52,7 @@ theorem KeepOK.at_lt (h : KeepOK N way U M n) (hw : WayOK N len way) (hn : n < N
   obtain ⟨e, hel, rfl⟩ := hw.meets k i hi
   apply Classical.byContradiction
   intro hc
-  obtain ⟨k', v', hs, -⟩ := ha e (by omega)
+  obtain ⟨k', v', hs, -⟩ := ha e (by lia)
   rw [he] at hs; cases hs
 
 /-- **The place holds the key.** -/
@@ -155,7 +155,7 @@ theorem KeepOK.over (h : KeepOK N way U M n) (hw : WayOK N len way) (ha : At U w
   have hpos : 0 < U.countP Option.isSome := List.countP_pos_iff.mpr ⟨_, List.getElem_mem hi, by rw [hx]; rfl⟩
   rw [List.countP_set hi, hx, ← h.count]
   simp only [Option.isSome_some, ↓reduceIte]
-  omega
+  lia
 
 /-- **The key is not there: it takes the empty place.** -/
 theorem KeepOK.new (h : KeepOK N way U M n) (hw : WayOK N len way) (ha : At U way k d) (hp : U.getD (way k d) none = none) (v : V) :
@@ -215,7 +215,7 @@ theorem KeepRel.new (h : KeepRel N way U m) (hw : WayOK N len way) (ha : At U wa
     rw [Std.HashMap.contains_eq_isSome_getElem?, show m[k]? = none from KeepOK.miss h ha hp] at h1
     cases h1
   unfold put KeepRel
-  rw [ite_eq_right (by omega), Std.HashMap.size_insert, ite_eq_right hc, ← upd_insert]
+  rw [ite_eq_right (by lia), Std.HashMap.size_insert, ite_eq_right hc, ← upd_insert]
   exact KeepOK.new h hw ha hp v
 
 omit [DecidableEq K] in

@@ -256,7 +256,7 @@ omit [XHost] in
 /-- An old record word is kept by a growth step. -/
 theorem old_u64 {img img' : StoreImg2} (hg : Grow2 img img') {j : Nat} (hj : j + 2 ≤ img.top) :
     u64At img'.us j = u64At img.us j :=
-  u64At_congr (fun m hm => hg.old m (by omega))
+  u64At_congr (fun m hm => hg.old m (by lia))
 
 omit [XHost] in
 /-- An old header unit is kept by a growth step. -/
@@ -274,13 +274,13 @@ theorem cacheWords_lt (v : Node) (w : Nat) (hw : w ∈ cacheWords2 v) : 2 * w + 
   · simp only [hs, Bool.false_eq_true, if_false] at hw ⊢
     have : w < v.words := by
       rcases v with (e | l | us | nn | str | b)
-      · cases e <;> simp [ConLecheX86.Prove.F7.cacheWords, Node.words] at hw ⊢ <;> (try split) <;> omega
-      · simp [ConLecheX86.Prove.F7.cacheWords, Node.words] at hw ⊢; omega
+      · cases e <;> simp [ConLecheX86.Prove.F7.cacheWords, Node.words] at hw ⊢ <;> (try split) <;> lia
+      · simp [ConLecheX86.Prove.F7.cacheWords, Node.words] at hw ⊢; lia
       · simp [ConLecheX86.Prove.F7.cacheWords] at hw
-      · cases nn <;> simp [ConLecheX86.Prove.F7.cacheWords, Node.words] at hw ⊢ <;> omega
+      · cases nn <;> simp [ConLecheX86.Prove.F7.cacheWords, Node.words] at hw ⊢ <;> lia
       · simp [ConLecheX86.Prove.F7.cacheWords] at hw
       · simp [ConLecheX86.Prove.F7.cacheWords] at hw
-    omega
+    lia
 
 omit [XHost] in
 /-- Two store steps in a row (the middle store well formed, its image standing for it, the second step growing
@@ -298,7 +298,7 @@ theorem step_trans {st1 st2 st3 : Store} {img1 img2 img3 : StoreImg2} (h12 : Sto
     subst he
     have hsp := (hok2.wf2.span h ent h2).2
     have hlt := cacheWords_lt ent.node w hw
-    rw [u64At_congr (fun m hm => h23.grow.old m (by rw [hok2.top]; simp only [Handle] at hsp ⊢; omega))]
+    rw [u64At_congr (fun m hm => h23.grow.old m (by rw [hok2.top]; simp only [Handle] at hsp ⊢; lia))]
     exact h12.fresh h ent h2 h1 w hw
 
 omit [XHost] in
@@ -335,7 +335,7 @@ theorem lok_step {L : LPLists} {st st' : Store} {img img' : StoreImg2} {n : Nat}
     cases l with
     | arena q =>
       obtain ⟨hq, hi⟩ := hl
-      exact ⟨Nat.le_trans hq hg.top, fun i hi' => by rw [hg.old _ (by omega)]; exact hi i hi'⟩
+      exact ⟨Nat.le_trans hq hg.top, fun i hi' => by rw [hg.old _ (by lia)]; exact hi i hi'⟩
     | ext q => exact hl
     | ro a ws q => exact hl
     | buf a cs => exact hl
@@ -393,8 +393,8 @@ theorem look_found {nm : Handle} :
     have h0 := hne 0 (Nat.succ_pos _)
     simp only [List.getD_cons_zero] at h0
     simp only [lpLookupS, beq_iff_eq, h0, ite_false, List.getD_cons_succ]
-    exact look_found ks us i (by simp at h1; omega) (by simp at h2; omega)
-      (fun j hj => by have := hne (j + 1) (by omega); simpa using this) (by simpa using hk)
+    exact look_found ks us i (by simp at h1; lia) (by simp at h2; lia)
+      (fun j hj => by have := hne (j + 1) (by lia); simpa using this) (by simpa using hk)
 
 omit [XHost] in
 /-- No `ks[i] = nm` inside both lists: the lookup gives nothing. -/
@@ -407,13 +407,13 @@ theorem look_none {nm : Handle} :
     simp only [List.getD_cons_zero] at h0
     simp only [lpLookupS, beq_iff_eq, h0, ite_false]
     exact look_none ks us (fun j hj => by
-      have := hne (j + 1) (by simp only [List.length_cons]; omega); simpa using this)
+      have := hne (j + 1) (by simp only [List.length_cons]; lia); simpa using this)
 
 omit [XHost] in
 theorem getD_mem_take {us : List Handle} {i n : Nat} (hi : i < n) (hn : n ≤ us.length) :
     us.getD i 0 ∈ us.take n := by
-  have h1 : i < (us.take n).length := by simp; omega
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega : i < us.length), Option.getD_some]
+  have h1 : i < (us.take n).length := by simp; lia
+  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia : i < us.length), Option.getD_some]
   exact List.mem_iff_getElem.mpr ⟨i, h1, by simp⟩
 
 /-! ## The post: putting it together -/
@@ -535,7 +535,7 @@ theorem and512 (w : BitVec 32) :
     rw [Nat.testBit_eq_decide_div_mod_eq]
     by_cases h : w.toNat / 2 ^ 9 % 2 = 1
     · simp [h]
-    · have h0 : w.toNat / 2 ^ 9 % 2 = 0 := by omega
+    · have h0 : w.toNat / 2 ^ 9 % 2 = 0 := by lia
       simp [h0]
   rw [hb]
   split <;> simp
@@ -565,7 +565,7 @@ theorem kid_lt {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Na
   have h2 := hok.wf2.top_le
   have h3 := hok.wf2.cap_le
   have h4 := hok.arena.len
-  omega
+  lia
 
 omit [XHost] in
 /-- Bit 9 of a live node's header unit is the `lp` of its derived header. -/
@@ -583,7 +583,7 @@ theorem tagNe {X : BitVec 32} {c : Nat} (hX : X = BitVec.ofNat 32 c) (d : Nat)
   rw [hX]; intro he
   have := congrArg BitVec.toNat he
   simp only [BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 omit [XHost] in
 /-- The tag byte (`cmpb $c, 0(%r15,%rdi,4)`: the low byte of the header unit `h`), as the unit rule writes it. -/
@@ -595,7 +595,7 @@ theorem tag8 {us : List (BitVec 32)} {r : BitVec 64} {h c : Nat} (hr : r.toNat =
   rw [ht] at h1
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h1 ⊢
-  omega
+  lia
 
 omit [XHost] in
 theorem tagNe8 {X : BitVec 8} {c : Nat} (hX : X = BitVec.ofNat 8 c) (d : Nat)
@@ -603,7 +603,7 @@ theorem tagNe8 {X : BitVec 8} {c : Nat} (hX : X = BitVec.ofNat 8 c) (d : Nat)
   rw [hX]; intro he
   have := congrArg BitVec.toNat he
   simp only [BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 omit [XHost] in
 /-- The tag byte of a live level node whose `hasLP` is false is not `L_PARAM` (20). -/
@@ -701,13 +701,13 @@ theorem rd32 {W : List (BitVec 64)} {B ea : BitVec 64} {m : Nat} (h : (ea - B).t
     BitVec.setWidth 32 (W.getD ((ea - B).toNat / 8) 0#64 >>> (8 * ((ea - B).toNat % 8))) =
       BitVec.ofNat 32 (u32Of W m) := by
   rw [h]
-  have e1 : 4 * m / 8 = m / 2 := by omega
-  have e2 : 8 * (4 * m % 8) = 32 * (m % 2) := by omega
+  have e1 : 4 * m / 8 = m / 2 := by lia
+  have e2 : 8 * (4 * m % 8) = 32 * (m % 2) := by lia
   rw [e1, e2]
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, u32Of, Nat.shiftRight_eq_div_pow]
   have : (W.getD (m / 2) 0#64).toNat / 2 ^ (32 * (m % 2)) % 2 ^ 32 < 2 ^ 32 := Nat.mod_lt _ (by decide)
-  omega
+  lia
 
 omit [XHost] in
 /-- A 4-byte load at unit `m` of the arena's unit list (`(%rbx,%rcx,4)` with `rbx` inside the arena), as the
@@ -715,7 +715,7 @@ load rule `MemRd.of_words32_in` writes it: the list's handle `i` as a 32-bit val
 theorem rd32u {us : List (BitVec 32)} {B ea : BitVec 64} {m i : Nat} {L : List Handle} (h : (ea - B).toNat = 4 * m)
     (hv : (us.getD m 0).toNat = L.getD i 0) :
     us.getD ((ea - B).toNat / 4) 0#32 = BitVec.ofNat 32 (L.getD i 0) := by
-  rw [h, show 4 * m / 4 = m by omega]
+  rw [h, show 4 * m / 4 = m by lia]
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_ofNat, ← hv]
   exact (Nat.mod_eq_of_lt (us.getD m 0).isLt).symm
@@ -737,11 +737,11 @@ theorem eq32 {r : BitVec 64} {nm k : Nat} (hr : r.toNat = nm) (hnm : nm < 2 ^ 32
   · intro h
     have := congrArg BitVec.toNat h
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this
-    omega
+    lia
   · intro h
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-    omega
+    lia
 
 omit [XHost] in
 /-- The self return's post (no maker called: the store as it was). -/
@@ -753,7 +753,7 @@ theorem self_phi {V : Tables2} {x : GArgs V} {S : BitVec 64} {r : Nat} (hok : St
 omit [XHost] in
 /-- A 32-bit value, zero-extended to 64 bits, as a number. -/
 theorem setW_ofNat {k : Nat} (hk : k < 2 ^ 32) : (BitVec.setWidth 64 (BitVec.ofNat 32 k)).toNat = k := by
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 /-- A 4-byte load at the cell `i` of a read-only u32 cell list (a `ULoc.buf`, after `words32RO_splitB` has put
@@ -770,7 +770,7 @@ omit [XHost] in
 /-- The word at which a list's cell `i` lies, counted from the base of its word list or cell list. -/
 theorem uloc_off {b c : BitVec 64} {q i N : Nat} (hc : c.toNat = i) (hi : 4 * (q + i) < N) (hN : N ≤ 2 ^ 64) :
     (b + BitVec.ofNat 64 (4 * q) + c * 4#64 - b).toNat = 4 * (q + i) := by
-  simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 /-- **The load of a list's cell `i`**, at each of the four places a list can lie (`ULoc`): in the arena, in the
@@ -787,25 +787,25 @@ theorem uloc_rd {us : List (BitVec 32)} {top n i : Nat} {xws : List (BitVec 64)}
   cases l with
   | arena q =>
     obtain ⟨hq, hv⟩ := hH
-    have ho := uloc_off (b := B) (q := q) (N := 2 ^ 64) hc (by omega) (Nat.le_refl _)
-    have h := X86WP.Heap.MemRd.of_words32_in h1 ho (by omega) (by omega)
+    have ho := uloc_off (b := B) (q := q) (N := 2 ^ 64) hc (by lia) (Nat.le_refl _)
+    have h := X86WP.Heap.MemRd.of_words32_in h1 ho (by lia) (by lia)
     rw [← ho, rd32u ho (hv i hi)] at h
     exact h
   | ext q =>
     obtain ⟨hq, hv⟩ := hH
-    have ho := uloc_off (b := xb) (q := q) (N := 2 ^ 64) hc (by omega) (Nat.le_refl _)
-    have h := MemRd.of_words64RO_in_at (w := .W32) h2 ho (by show _ + 4 ≤ 8; omega) (by omega)
+    have ho := uloc_off (b := xb) (q := q) (N := 2 ^ 64) hc (by lia) (Nat.le_refl _)
+    have h := MemRd.of_words64RO_in_at (w := .W32) h2 ho (by show _ + 4 ≤ 8; lia) (by lia)
     rw [← ho] at h
     exact (rd32 ho).trans (by rw [hv i hi]) ▸ h
   | ro a ws q =>
     obtain ⟨hq, ha, hv⟩ := hH
-    have ho := uloc_off (b := a) (q := q) (N := 2 ^ 64) hc (by omega) (Nat.le_refl _)
-    have h := MemRd.of_words64RO_in_at (w := .W32) (ws := ws) h3 ho (by show _ + 4 ≤ 8; omega) (by omega)
+    have ho := uloc_off (b := a) (q := q) (N := 2 ^ 64) hc (by lia) (Nat.le_refl _)
+    have h := MemRd.of_words64RO_in_at (w := .W32) (ws := ws) h3 ho (by show _ + 4 ≤ 8; lia) (by lia)
     rw [← ho] at h
     exact (rd32 ho).trans (by rw [hv i hi]) ▸ h
   | buf a cs =>
     obtain ⟨hq, ha, hv⟩ := hH
-    have hcl : c.toNat < cs.length := by omega
+    have hcl : c.toNat < cs.length := by lia
     have h : P ⊢ ConLecheX86.Prove.F9.pointsToWords32RO a cs ∗ F3 := h3
     rw [ConLecheX86.Prove.F9.words32RO_splitB a c cs hcl] at h
     rw [← rd32buf (hv i hi), ← hc]
@@ -824,24 +824,24 @@ theorem uloc_acc {us : List (BitVec 32)} {top n i : Nat} {xws : List (BitVec 64)
     have hq := hH.1
     exact hB.within (by
       show (B + BitVec.ofNat 64 (4 * q) + c * 4#64 - B).toNat + 4 ≤ _
-      rw [uloc_off (N := 2 ^ 64) hc (by omega) (Nat.le_refl _)]; omega)
+      rw [uloc_off (N := 2 ^ 64) hc (by lia) (Nat.le_refl _)]; lia)
   | ext q =>
     have hq := hH.1
     exact hX.within (by
       show (xb + BitVec.ofNat 64 (4 * q) + c * 4#64 - xb).toNat + 4 ≤ _
-      rw [uloc_off (N := 2 ^ 64) hc (by omega) (Nat.le_refl _)]; omega)
+      rw [uloc_off (N := 2 ^ 64) hc (by lia) (Nat.le_refl _)]; lia)
   | ro a ws q =>
     obtain ⟨hq, ha, -⟩ := hH
     have hL' : RdOK a (8 * ws.length) := hL
     exact hL'.within (by
       show (a + BitVec.ofNat 64 (4 * q) + c * 4#64 - a).toNat + 4 ≤ _
-      rw [uloc_off (N := 2 ^ 64) hc (by omega) (Nat.le_refl _)]; omega)
+      rw [uloc_off (N := 2 ^ 64) hc (by lia) (Nat.le_refl _)]; lia)
   | buf a cs =>
     obtain ⟨hq, ha, -⟩ := hH
     have hL' : RdOK a (4 * cs.length) := hL
     exact hL'.within (by
       show (a + c * 4#64 - a).toNat + 4 ≤ _
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; omega)
+      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; lia)
 
 /-- A fact about the memory assertion of a step goal, taken into the context. -/
 theorem wpS_have {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}
@@ -875,7 +875,7 @@ theorem split8 {lo r : BitVec 64} (h : lo.toNat + 8 ≤ r.toNat) :
       memRegion (r - 8#64) 8 ∗ memRegion lo ((r - 8#64).toNat - lo.toNat) := by
   rw [memRegion_split_below (n := 8) h]
   have e : (r - 8#64).toNat = r.toNat - 8 := by
-    have := r.isLt; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    have := r.isLt; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e]
 
 omit [XHost] in
@@ -885,9 +885,9 @@ theorem split16 {lo r : BitVec 64} (h : lo.toNat + 16 ≤ r.toNat) :
       memRegion lo ((r - 16#64).toNat - lo.toNat) := by
   have hr := r.isLt
   have e8 : (r - 8#64).toNat = r.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have e1 : r - 8#64 - 8#64 = r - 16#64 := by bv_omega
-  rw [split8 (by omega), split8 (r := r - 8#64) (by omega), e1]
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have e1 : r - 8#64 - 8#64 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [split8 (by lia), split8 (r := r - 8#64) (by lia), e1]
 
 omit [XHost] in
 /-- The four frame words of the binary arm and of the wrapper. -/
@@ -897,17 +897,17 @@ theorem split32 {lo r : BitVec 64} (h : lo.toNat + 32 ≤ r.toNat) :
       memRegion lo ((r - 32#64).toNat - lo.toNat) := by
   have hr := r.isLt
   have e16 : (r - 16#64).toNat = r.toNat - 16 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have e24 : (r - 24#64).toNat = r.toNat - 24 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have e1 : r - 16#64 - 8#64 = r - 24#64 := by bv_omega
-  have e2 : r - 24#64 - 8#64 = r - 32#64 := by bv_omega
-  rw [split16 (by omega), split8 (r := r - 16#64) (by omega), e1, split8 (r := r - 24#64) (by omega), e2]
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have e1 : r - 16#64 - 8#64 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : r - 24#64 - 8#64 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [split16 (by lia), split8 (r := r - 16#64) (by lia), e1, split8 (r := r - 24#64) (by lia), e2]
 
 omit [XHost] in
 /-- An 8-byte frame slot as its two halves (the `u'` cell of the binary arm, written 4 bytes wide). -/
 theorem split44 (a : BitVec 64) : memRegion a 8 = memRegion a 4 ∗ memRegion (a + 4#64) 4 :=
-  memRegion_split a 4 4 (by omega)
+  memRegion_split a 4 4 (by lia)
 
 omit [XHost] in
 /-- The frame words of the binary arm once the left answer is in the spill slot: the saved `r13`, a dead word,
@@ -916,14 +916,14 @@ theorem split32s {lo r : BitVec 64} (h : lo.toNat + 32 ≤ r.toNat) :
     memRegion lo (r.toNat - lo.toNat) = memRegion (r - 8#64) 8 ∗ memRegion (r - 16#64) 8 ∗
       (memRegion (r - 24#64) 4 ∗ memRegion (r - 20#64) 4) ∗ memRegion (r - 32#64) 8 ∗
       memRegion lo ((r - 32#64).toNat - lo.toNat) := by
-  have e : r - 24#64 + 4#64 = r - 20#64 := by bv_omega
+  have e : r - 24#64 + 4#64 = r - 20#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [split32 h, split44 (r - 24#64), e]
 
 /-- `StackAt 0` at a stack pointer `n` bytes inside the area. -/
 theorem stackAt0 {lo r r' : BitVec 64} {n : Nat} (h : StackArea lo r) (hn : lo.toNat + n ≤ r.toNat)
     (he : r' = r - BitVec.ofNat 64 n) : StackAt 0 r' := by
   subst he
-  exact StackArea.guard (StackArea.below h hn) (by have := (StackArea.below h hn).1; omega)
+  exact StackArea.guard (StackArea.below h hn) (by have := (StackArea.below h hn).1; lia)
 
 /-- The stack area at a stack pointer `n` bytes inside it. -/
 theorem stackArea_below {lo r r' : BitVec 64} {n : Nat} (h : StackArea lo r) (hn : lo.toNat + n ≤ r.toNat)
@@ -935,7 +935,7 @@ theorem toNat_sub_lit {r : BitVec 64} {n : Nat} (hn : n ≤ r.toNat) (hn' : n < 
     (r - BitVec.ofNat 64 n).toNat = r.toNat - n := by
   have := r.isLt
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hn']
-  omega
+  lia
 
 /-- **Two steps down the stack** (a push and the call's return cell, or a push and a reservation), in the form
 the normaliser writes them: the area, `StackAt 0` and the `toNat` of the new stack pointer. -/
@@ -944,13 +944,13 @@ theorem stack_down2 {lo r : BitVec 64} {m n : Nat} (h : StackArea lo r)
     StackArea lo (r - BitVec.ofNat 64 m - BitVec.ofNat 64 n) ∧
       StackAt 0 (r - BitVec.ofNat 64 m - BitVec.ofNat 64 n) ∧
       (r - BitVec.ofNat 64 m - BitVec.ofNat 64 n).toNat = r.toNat - m - n := by
-  have h1 : StackArea lo (r - BitVec.ofNat 64 m) := StackArea.below h (by omega)
-  have e1 : (r - BitVec.ofNat 64 m).toNat = r.toNat - m := toNat_sub_lit (by omega) hm
+  have h1 : StackArea lo (r - BitVec.ofNat 64 m) := StackArea.below h (by lia)
+  have e1 : (r - BitVec.ofNat 64 m).toNat = r.toNat - m := toNat_sub_lit (by lia) hm
   have h2 : StackArea lo (r - BitVec.ofNat 64 m - BitVec.ofNat 64 n) :=
-    StackArea.below h1 (by rw [e1]; omega)
+    StackArea.below h1 (by rw [e1]; lia)
   have e2 : (r - BitVec.ofNat 64 m - BitVec.ofNat 64 n).toNat = r.toNat - m - n := by
-    rw [toNat_sub_lit (r := r - BitVec.ofNat 64 m) (n := n) (by rw [e1]; omega) hn, e1]
-  exact ⟨h2, StackArea.guard (slack := 0) h2 (by rw [e2]; omega), e2⟩
+    rw [toNat_sub_lit (r := r - BitVec.ofNat 64 m) (n := n) (by rw [e1]; lia) hn, e1]
+  exact ⟨h2, StackArea.guard (slack := 0) h2 (by rw [e2]; lia), e2⟩
 
 /-! ## The children of a node, and its words in a grown image -/
 
@@ -1036,7 +1036,7 @@ theorem hi32 {us : List (BitVec 32)} {r : BitVec 64} {h a b : Nat} (hr : r.toNat
     us.getD (r.toNat + 3) 0#32 = BitVec.ofNat 32 b := by
   rw [hr]
   have := (u64At_pack hf ha hb).2
-  rwa [show h + 2 + 1 = h + 3 by omega] at this
+  rwa [show h + 2 + 1 = h + 3 by lia] at this
 
 omit [XHost] in
 /-- Unit `h + 3`, zero-extended (`movl 12(%r15,%r13,4), %edi`). -/
@@ -1045,7 +1045,7 @@ theorem hi_half0 {us : List (BitVec 32)} {r : BitVec 64} {h a b : Nat} (hr : r.t
     (BitVec.setWidth 64 (us.getD (r.toNat + 3) 0#32)).toNat = b := by
   rw [hr]
   have := (u64At_pack hf ha hb).2
-  rw [show h + 2 + 1 = h + 3 by omega] at this
+  rw [show h + 2 + 1 = h + 3 by lia] at this
   exact unit_val this hb
 
 end ConLecheX86.F2.Prove.Lvl.Subst

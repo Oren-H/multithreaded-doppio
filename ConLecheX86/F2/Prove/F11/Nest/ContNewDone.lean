@@ -82,44 +82,44 @@ theorem r_done {k : Nat} (hk : XInfixAt newCode k) (nd : Nat) (x : IArgs T NKA) 
   rw [WordList.words_cell s.regs.rbp.toBitVec
       [BitVec.ofNat 64 x.a.fuel, x.a.P, BitVec.ofNat 64 x.a.kb, BitVec.ofNat 64 x.a.cty, M.L,
         BitVec.ofNat 64 (x.a.ctx.hiAt M.wp.length), M.G, M.ah] 7 (by simp),
-    show s.regs.rbp.toBitVec + BitVec.ofNat 64 (8 * 7) = s.regs.rbp.toBitVec + 56#64 from by bv_omega,
-    show s.regs.rbp.toBitVec + 56#64 + 8#64 = s.regs.rbp.toBitVec + 64#64 from by bv_omega]
+    show s.regs.rbp.toBitVec + BitVec.ofNat 64 (8 * 7) = s.regs.rbp.toBitVec + 56#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show s.regs.rbp.toBitVec + 56#64 + 8#64 = s.regs.rbp.toBitVec + 64#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   simp only [List.take_succ_cons, List.take_zero, List.drop_succ_cons, List.drop_zero]
   rw [WordList.words_cell s.regs.rbp.toBitVec
       [BitVec.ofNat 64 x.a.fuel, x.a.P, BitVec.ofNat 64 x.a.kb, BitVec.ofNat 64 x.a.cty, M.L,
         BitVec.ofNat 64 (x.a.ctx.hiAt M.wp.length), M.G] 2 (by simp),
-    show s.regs.rbp.toBitVec + BitVec.ofNat 64 (8 * 2) = s.regs.rbp.toBitVec + 16#64 from by bv_omega,
-    show s.regs.rbp.toBitVec + 16#64 + 8#64 = s.regs.rbp.toBitVec + 24#64 from by bv_omega]
+    show s.regs.rbp.toBitVec + BitVec.ofNat 64 (8 * 2) = s.regs.rbp.toBitVec + 16#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show s.regs.rbp.toBitVec + 16#64 + 8#64 = s.regs.rbp.toBitVec + 24#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   have hguard := hfix.guard
   have hslack := hfix.slack
   have h104 : x.lo.toNat + 104 ≤ t.regs.rsp.toBitVec.toNat := by
     have hcs : cStackSlack = 331776 := rfl
-    omega
+    lia
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 104) h104
   have hnsw : WrOK (x.a.C + 88#64) 32 := hnsacc
   have hwC : WrOK (s.regs.rbx.toBitVec + 96#64) 8 := by
-    rw [hbx]; exact hnsw.within (by bv_omega)
+    rw [hbx]; exact hnsw.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
   have hr56 : RdOK (s.regs.rbp.toBitVec + 56#64) 8 := by
-    rw [hbp]; exact hsr.within (by bv_omega)
+    rw [hbp]; exact hsr.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
   have hr16 : RdOK (s.regs.rbp.toBitVec + 16#64) 8 := by
-    rw [hbp]; exact hsr.within (by bv_omega)
-  have hp72 : RdOK (s.regs.rbp.toBitVec + 72#64) 8 := by rw [hbp]; exact hsr.within (by bv_omega)
-  have hp80 : RdOK (s.regs.rbp.toBitVec + 80#64) 8 := by rw [hbp]; exact hsr.within (by bv_omega)
-  have hp88 : RdOK (s.regs.rbp.toBitVec + 88#64) 8 := by rw [hbp]; exact hsr.within (by bv_omega)
-  have hp96 : RdOK (s.regs.rbp.toBitVec + 96#64) 8 := by rw [hbp]; exact hsr.within (by bv_omega)
-  have hp104 : RdOK (s.regs.rbp.toBitVec + 104#64) 8 := by rw [hbp]; exact hsr.within (by bv_omega)
-  rw [show t.regs.rsp.toBitVec - 32#64 = s.regs.rbp.toBitVec + 72#64 from by rw [hbp]; bv_omega,
-    show t.regs.rsp.toBitVec - 24#64 = s.regs.rbp.toBitVec + 80#64 from by rw [hbp]; bv_omega,
-    show t.regs.rsp.toBitVec - 16#64 = s.regs.rbp.toBitVec + 88#64 from by rw [hbp]; bv_omega,
-    show t.regs.rsp.toBitVec - 8#64 = s.regs.rbp.toBitVec + 96#64 from by rw [hbp]; bv_omega,
-    show t.regs.rsp.toBitVec = s.regs.rbp.toBitVec + 104#64 from by rw [hbp]; bv_omega]
+    rw [hbp]; exact hsr.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  have hp72 : RdOK (s.regs.rbp.toBitVec + 72#64) 8 := by rw [hbp]; exact hsr.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  have hp80 : RdOK (s.regs.rbp.toBitVec + 80#64) 8 := by rw [hbp]; exact hsr.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  have hp88 : RdOK (s.regs.rbp.toBitVec + 88#64) 8 := by rw [hbp]; exact hsr.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  have hp96 : RdOK (s.regs.rbp.toBitVec + 96#64) 8 := by rw [hbp]; exact hsr.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  have hp104 : RdOK (s.regs.rbp.toBitVec + 104#64) 8 := by rw [hbp]; exact hsr.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  rw [show t.regs.rsp.toBitVec - 32#64 = s.regs.rbp.toBitVec + 72#64 from by rw [hbp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show t.regs.rsp.toBitVec - 24#64 = s.regs.rbp.toBitVec + 80#64 from by rw [hbp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show t.regs.rsp.toBitVec - 16#64 = s.regs.rbp.toBitVec + 88#64 from by rw [hbp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show t.regs.rsp.toBitVec - 8#64 = s.regs.rbp.toBitVec + 96#64 from by rw [hbp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show t.regs.rsp.toBitVec = s.regs.rbp.toBitVec + 104#64 from by rw [hbp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   xrun hk
   xend
   rw [ncnC]
   refine ConLecheX86.F2.Prove.F11.ibKWC.out_ret T v σ' x' φ' rt' ?_ ?_ ?_ ?_
     ⟨hret.run, ?_, hret.rep, hret.geom, hret.acc, hret.ext, hret.φle, hret.ext_pk, hret.rtle, hret.room⟩ hret.env ?_
   · show s.regs.rbp.toBitVec + 112#64 = t.regs.rsp.toBitVec + 8#64
-    rw [hbp]; bv_omega
+    rw [hbp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · first | exact hdf | rfl | simp [hdf]
   · exact ⟨rfl, rfl, rfl, rfl, h14, h15⟩
   · first | exact hkept | exact ⟨rfl, rfl, rfl, rfl⟩
@@ -144,11 +144,11 @@ theorem r_done {k : Nat} (hk : XInfixAt newCode k) (nd : Nat) (x : IArgs T NKA) 
       simp only [BitVec.replaceLow]
       have hd : ((0#64 : BitVec 64).drop 8).toNat = 0 := rfl
       simp [hd, hfalse]
-  · have hb : s.regs.rbp.toBitVec + 104#64 = t.regs.rsp.toBitVec := by rw [hbp]; bv_omega
+  · have hb : s.regs.rbp.toBitVec + 104#64 = t.regs.rsp.toBitVec := by rw [hbp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     rw [← hb]
     refine ret_mem104_b_slots (T := T) (x := x) (M := M)
       (v1 := t.regs.rbx.toBitVec) (v2 := t.regs.rbp.toBitVec) (v3 := t.regs.r12.toBitVec)
-      (v4 := t.regs.r13.toBitVec) (ra := ra.toBitVec) (by rw [hb]; omega) ?_
+      (v4 := t.regs.r13.toBitVec) (ra := ra.toBitVec) (by rw [hb]; lia) ?_
     rw [hbx, show ([BitVec.ofNat 64 x.a.fuel, x.a.P, BitVec.ofNat 64 x.a.kb, BitVec.ofNat 64 x.a.cty, M.L,
       BitVec.ofNat 64 (x.a.ctx.hiAt M.wp.length), M.G, M.ah] : List (BitVec 64)).getD 7 0#64 = M.ah from rfl]
       at hm

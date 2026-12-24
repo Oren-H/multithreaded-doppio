@@ -263,7 +263,7 @@ theorem MakeStep.of_mkApp {T : Tables} {x : QX T} (hq : QRep x) {f a h : Handle}
 theorem cacheWordsQ_lt {v : Node} {w : Nat} (hw : w ∈ cacheWordsQ v) : w < v.words := by
   rcases v with ((_|_|_|_|_|_|_|_|_|_|_)|(_|_|_|_|_)|_|(_|_|_)|_) <;>
     simp only [cacheWordsQ, List.mem_cons, List.not_mem_nil, or_false] at hw <;>
-    (try subst hw) <;> (try (rcases hw with rfl | rfl)) <;> simp [Node.words] <;> (try split) <;> omega
+    (try subst hw) <;> (try (rcases hw with rfl | rfl)) <;> simp [Node.words] <;> (try split) <;> lia
 
 theorem Grow.trans' {a b c : StoreImg} (h1 : Grow a b) (h2 : Grow b c) : Grow a c where
   len := h2.len.trans h1.len
@@ -273,7 +273,7 @@ theorem Grow.trans' {a b c : StoreImg} (h1 : Grow a b) (h2 : Grow b c) : Grow a 
     h2.tabs.2.2.2.1.trans h1.tabs.2.2.2.1, h2.tabs.2.2.2.2.1.trans h1.tabs.2.2.2.2.1,
     h2.tabs.2.2.2.2.2.trans h1.tabs.2.2.2.2.2⟩
 
-theorem lt_of_span {h w W t : Nat} (h1 : h + W ≤ t) (h2 : w < W) : h + w < t := by omega
+theorem lt_of_span {h w W t : Nat} (h1 : h + W ≤ t) (h2 : w < W) : h + w < t := by lia
 
 theorem StoreStepQ.trans {st1 st2 st3 : Store} {img1 img2 img3 : StoreImg} (h1 : StoreStepQ st1 st2 img1 img2)
     (h2 : StoreStepQ st2 st3 img2 img3) (hok : StoreImgOK st2 img2) : StoreStepQ st1 st3 img1 img3 := by

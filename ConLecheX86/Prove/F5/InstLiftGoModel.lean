@@ -17,7 +17,7 @@ theorem il_kids_lt {st : Store} (hwf : st.WF) {h : Handle} {v : NodeE} (hv : st.
 
 /-- The value of a `bvar` past the cursor, read from the range cells: `vs[t] = cs[k - 1 - t]`. -/
 theorem valsOf_get {cs : List (BitVec 32)} {t : Nat} (ht : t < (valsOf cs).size) :
-    (valsOf cs)[t] = (cs[cs.length - 1 - t]'(by simp [valsOf] at ht; omega)).toNat := by
+    (valsOf cs)[t] = (cs[cs.length - 1 - t]'(by simp [valsOf] at ht; lia)).toNat := by
   simp only [valsOf, List.getElem_toArray, List.getElem_map, List.getElem_reverse]
 
 theorem valsOf_size (cs : List (BitVec 32)) : (valsOf cs).size = cs.length := by

@@ -43,37 +43,37 @@ theorem region120 (a : BitVec 64) :
   have e0 : memRegion a 120 = memRegion a 24 ∗ memRegion (a + 24#64) 96 :=
     memRegion_split a 24 96 (by decide)
   have e1 : memRegion (a + 24#64) 96 = memRegion (a + 24#64) 8 ∗ memRegion (a + 32#64) 88 := by
-    rw [show a + 32#64 = a + 24#64 + BitVec.ofNat 64 8 from by bv_omega]
+    rw [show a + 32#64 = a + 24#64 + BitVec.ofNat 64 8 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     exact memRegion_split (a + 24#64) 8 88 (by decide)
   have e2 : memRegion (a + 32#64) 88 = memRegion (a + 32#64) 8 ∗ memRegion (a + 40#64) 80 := by
-    rw [show a + 40#64 = a + 32#64 + BitVec.ofNat 64 8 from by bv_omega]
+    rw [show a + 40#64 = a + 32#64 + BitVec.ofNat 64 8 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     exact memRegion_split (a + 32#64) 8 80 (by decide)
   have e3 : memRegion (a + 40#64) 80 = memRegion (a + 40#64) 8 ∗ memRegion (a + 48#64) 72 := by
-    rw [show a + 48#64 = a + 40#64 + BitVec.ofNat 64 8 from by bv_omega]
+    rw [show a + 48#64 = a + 40#64 + BitVec.ofNat 64 8 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     exact memRegion_split (a + 40#64) 8 72 (by decide)
   have e4 : memRegion (a + 48#64) 72 = memRegion (a + 48#64) 8 ∗ memRegion (a + 56#64) 64 := by
-    rw [show a + 56#64 = a + 48#64 + BitVec.ofNat 64 8 from by bv_omega]
+    rw [show a + 56#64 = a + 48#64 + BitVec.ofNat 64 8 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     exact memRegion_split (a + 48#64) 8 64 (by decide)
   have e5 : memRegion (a + 56#64) 64 = memRegion (a + 56#64) 8 ∗ memRegion (a + 64#64) 56 := by
-    rw [show a + 64#64 = a + 56#64 + BitVec.ofNat 64 8 from by bv_omega]
+    rw [show a + 64#64 = a + 56#64 + BitVec.ofNat 64 8 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     exact memRegion_split (a + 56#64) 8 56 (by decide)
   have e6 : memRegion (a + 64#64) 56 = memRegion (a + 64#64) 8 ∗ memRegion (a + 72#64) 48 := by
-    rw [show a + 72#64 = a + 64#64 + BitVec.ofNat 64 8 from by bv_omega]
+    rw [show a + 72#64 = a + 64#64 + BitVec.ofNat 64 8 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     exact memRegion_split (a + 64#64) 8 48 (by decide)
   have e7 : memRegion (a + 72#64) 48 = memRegion (a + 72#64) 8 ∗ memRegion (a + 80#64) 40 := by
-    rw [show a + 80#64 = a + 72#64 + BitVec.ofNat 64 8 from by bv_omega]
+    rw [show a + 80#64 = a + 72#64 + BitVec.ofNat 64 8 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     exact memRegion_split (a + 72#64) 8 40 (by decide)
   have e8 : memRegion (a + 80#64) 40 = memRegion (a + 80#64) 8 ∗ memRegion (a + 88#64) 32 := by
-    rw [show a + 88#64 = a + 80#64 + BitVec.ofNat 64 8 from by bv_omega]
+    rw [show a + 88#64 = a + 80#64 + BitVec.ofNat 64 8 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     exact memRegion_split (a + 80#64) 8 32 (by decide)
   have e9 : memRegion (a + 88#64) 32 = memRegion (a + 88#64) 8 ∗ memRegion (a + 96#64) 24 := by
-    rw [show a + 96#64 = a + 88#64 + BitVec.ofNat 64 8 from by bv_omega]
+    rw [show a + 96#64 = a + 88#64 + BitVec.ofNat 64 8 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     exact memRegion_split (a + 88#64) 8 24 (by decide)
   have e10 : memRegion (a + 96#64) 24 = memRegion (a + 96#64) 8 ∗ memRegion (a + 104#64) 16 := by
-    rw [show a + 104#64 = a + 96#64 + BitVec.ofNat 64 8 from by bv_omega]
+    rw [show a + 104#64 = a + 96#64 + BitVec.ofNat 64 8 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     exact memRegion_split (a + 96#64) 8 16 (by decide)
   have e11 : memRegion (a + 104#64) 16 = memRegion (a + 104#64) 8 ∗ memRegion (a + 112#64) 8 := by
-    rw [show a + 112#64 = a + 104#64 + BitVec.ofNat 64 8 from by bv_omega]
+    rw [show a + 112#64 = a + 104#64 + BitVec.ofNat 64 8 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     exact memRegion_split (a + 104#64) 8 8 (by decide)
   rw [e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11]
 

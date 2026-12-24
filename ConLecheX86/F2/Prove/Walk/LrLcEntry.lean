@@ -33,10 +33,10 @@ theorem r_lc_entry {dm dd k : Nat} (hk : XInfixAt LrCode.code_inst_lr_lc k) {x :
   have h12 : s.regs.r12.toBitVec = p.pin := by rw [hr12]; exact hP.r12
   have hret : RdOK s.regs.rsp.toBitVec 8 := by
     rw [hrsp]
-    have := (StackArea.guard G.area (slack := 0) (by have := G.area.1; omega)).1
+    have := (StackArea.guard G.area (slack := 0) (by have := G.area.1; lia)).1
     rwa [BitVec.sub_zero] at this
   have hp0 : RdOK s.regs.r12.toBitVec 8 := by rw [h12]; exact hpin.within (by simp)
-  have hp16 : RdOK (s.regs.r12.toBitVec + 16#64) 8 := by rw [h12]; exact hpin.within (by bv_omega)
+  have hp16 : RdOK (s.regs.r12.toBitVec + 16#64) 8 := by rw [h12]; exact hpin.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
   simp only [lcAt, lcMem]
   rw [← hr14, ← hr15, ← h12, ← hrsp]
   xrun hk
@@ -78,9 +78,9 @@ theorem r_lc_entry {dm dd k : Nat} (hk : XInfixAt LrCode.code_inst_lr_lc k) {x :
     have hea12 : (s.regs.r14.toBitVec + BitVec.ofNat 64 (16 * j) + 301989900#64 - p.lxb).toNat = 16 * j + 12 := lx_ea12 hlx hj20
     obtain ⟨o, ho⟩ : ∃ o, BitVec.ofNat 64 (16 * j) = o := ⟨_, rfl⟩
     rw [ho] at hea0 hea8 hea12 ⊢
-    have hok0 : RdOK (s.regs.r14.toBitVec + o + 301989888#64) 8 := RdOK.within_wr hlxa.1 (by rw [hea0]; simp only [lxWordsN]; omega)
+    have hok0 : RdOK (s.regs.r14.toBitVec + o + 301989888#64) 8 := RdOK.within_wr hlxa.1 (by rw [hea0]; simp only [lxWordsN]; lia)
     refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro (a := s.regs.r14.toBitVec + o + 301989888#64) (w := .W64) (v := lxTag tws j)
-      (rdTag (F := ?_) (by xent) hea0 (by omega)) (fun hrdT => ?_)
+      (rdTag (F := ?_) (by xent) hea0 (by lia)) (fun hrdT => ?_)
     xstep 2
     all_goals clear hrdT hok0 hea0
     ·
@@ -93,9 +93,9 @@ theorem r_lc_entry {dm dd k : Nat} (hk : XInfixAt LrCode.code_inst_lr_lc k) {x :
       · simp only [lcAt, lcMem]
         rw [← hr14, ← hr15, ← h12, ← hrsp]
         xsep hm
-    · have hok8 : RdOK (s.regs.r14.toBitVec + o + 301989896#64) 4 := RdOK.within_wr hlxa.1 (by rw [hea8]; simp only [lxWordsN]; omega)
+    · have hok8 : RdOK (s.regs.r14.toBitVec + o + 301989896#64) 4 := RdOK.within_wr hlxa.1 (by rw [hea8]; simp only [lxWordsN]; lia)
       refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro (a := s.regs.r14.toBitVec + o + 301989896#64) (w := .W32) (v := lxKS tws j)
-        (rdKS (F := ?_) (by xent) hea8 (by omega)) (fun hrdK => ?_)
+        (rdKS (F := ?_) (by xent) hea8 (by lia)) (fun hrdK => ?_)
       xstep 3
       all_goals clear hrdK hok8 hea8
       ·
@@ -108,9 +108,9 @@ theorem r_lc_entry {dm dd k : Nat} (hk : XInfixAt LrCode.code_inst_lr_lc k) {x :
         · simp only [lcAt, lcMem]
           rw [← hr14, ← hr15, ← h12, ← hrsp]
           xsep hm
-      · have hok12 : RdOK (s.regs.r14.toBitVec + o + 301989900#64) 4 := RdOK.within_wr hlxa.1 (by rw [hea12]; simp only [lxWordsN]; omega)
+      · have hok12 : RdOK (s.regs.r14.toBitVec + o + 301989900#64) 4 := RdOK.within_wr hlxa.1 (by rw [hea12]; simp only [lxWordsN]; lia)
         refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro (a := s.regs.r14.toBitVec + o + 301989900#64) (w := .W32) (v := lxR tws j)
-          (rdR (F := ?_) (by xent) hea12 (by omega)) (fun hrdR => ?_)
+          (rdR (F := ?_) (by xent) hea12 (by lia)) (fun hrdR => ?_)
         xstep 1
         clear hrdR hok12 hea12
         xrun hk
@@ -121,12 +121,12 @@ theorem r_lc_entry {dm dd k : Nat} (hk : XInfixAt LrCode.code_inst_lr_lc k) {x :
         have hrec1 : u32Of pws (p.pa - 1) = p.ks.length := by
           have e : recN pws (4 * (p.pa - 1)) = p.ks.length := hrecN
           simp only [recN] at e
-          rwa [show 4 * (p.pa - 1) / 4 = p.pa - 1 by omega] at e
+          rwa [show 4 * (p.pa - 1) / 4 = p.pa - 1 by lia] at e
         have hnz : lxKS tws j ≠ 0#32 := by
           have h1 : 1 ≤ p.pa := (hside.pa hp).1
           have e := hrec.2.2.2
           change (pb + BitVec.ofNat 64 (4 * (p.pa - 1) + 4)).setWidth 32 ≠ 0#32 at e
-          rw [show 4 * (p.pa - 1) + 4 = 4 * p.pa by omega] at e
+          rw [show 4 * (p.pa - 1) + 4 = 4 * p.pa by lia] at e
           rw [hKS]; exact e
         have hh : lxHit (slOf (keyAt pws p.usn p.ks.length p.pa)) (keyAt pws p.usn p.ks.length p.pa) (lxImg pb tws pws) t.regs.rdi.toBitVec.toNat =
             some (lxR tws j).toNat :=

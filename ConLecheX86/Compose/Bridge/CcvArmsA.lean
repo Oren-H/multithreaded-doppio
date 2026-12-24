@@ -28,7 +28,7 @@ variable [XHost] (O : Outer)
 theorem resZ_of_toNat {s : MachineData} {b : Bool} (h : s.regs.rax.toBitVec.toNat = b.toNat) :
     (s.regs.rax.toBitVec.setWidth 32 ≠ 0#32) ↔ b = true := by
   cases b <;> simp only [Bool.toNat_false, Bool.toNat_true] at h <;> simp only [reduceCtorEq, iff_false,
-    iff_true, Ne, Decidable.not_not] <;> bv_omega
+    iff_true, Ne, Decidable.not_not] <;> ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 variable {rd : Parse.LineReader} {room : Parse.Room} {cap : Nat} {preB : ByteArray}
   (L : IfaceWholeLaws rd room cap preB) {l : Int64}

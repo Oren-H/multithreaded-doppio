@@ -70,14 +70,14 @@ theorem rdMemAcc_wof {a : CallArgs} (hok : ElOK a) (hb : BootOK a) (hg : GrantAc
         ConLecheX86.F2.Model.Layout.W_OVLREC, List.mem_append, List.mem_cons, true_or, or_true])
   have h2 := hM.endB_le
   have hw := @ConLecheX86.Compose.Values.PartFrAcc.work_wr _ a hb hg.2.2.2.1
-  exact ⟨⟨hw (off := 2097152) (by omega), hw (off := 3112960) (by omega)⟩, hw (off := 2425088) (by omega), hw (off := 2425240) (by omega), hw (off := 2425560) (by omega), hw (off := 2428928) (by omega)⟩
+  exact ⟨⟨hw (off := 2097152) (by lia), hw (off := 3112960) (by lia)⟩, hw (off := 2425088) (by lia), hw (off := 2425240) (by lia), hw (off := 2425560) (by lia), hw (off := 2428928) (by lia)⟩
 
 /-- The list's words and its area lie in the work region. -/
 theorem farMemAcc_wof {a : CallArgs} (hok : ElOK a) (hb : BootOK a) (hg : GrantAcc code ro k0 k1 a) :
     ConLecheX86.F2.Prove.F1.Gap.FarMemAcc (Wof a) (ConLecheX86.Compose.OuterCap.smallBit (ConLecheX86.Prove.F9.ClCheck.Lof a)) := by
   have hM := ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf_is hok
   have hle := hM.ok.endB_le
-  have hw := @ConLecheX86.Compose.Values.PartFrAcc.work_wr _ a hb hg.2.2.2.1 0 (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).endB (by omega)
+  have hw := @ConLecheX86.Compose.Values.PartFrAcc.work_wr _ a hb hg.2.2.2.1 0 (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).endB (by lia)
   exact ConLecheX86.F2.Compose.Bridge.FarPlace.farMemAcc_of hM (BitVec.add_zero (Wof a) ▸ hw)
 
 end Fixed

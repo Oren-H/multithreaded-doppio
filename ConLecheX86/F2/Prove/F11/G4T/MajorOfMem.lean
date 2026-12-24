@@ -81,9 +81,9 @@ theorem ibl_region (a : BitVec 64) (vs : List (BitVec 32)) (hb : 4 * vs.length �
   | nil => rw [pointsToWords32_nil, List.length_nil, Nat.mul_zero, memRegion_zero]; exact entails_refl _
   | cons v vs ih =>
     simp only [List.length_cons] at hb
-    rw [pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by omega,
-      memRegion_split _ _ _ (by omega)]
-    exact sepConj_mono (cell32_region a v) (ih _ (by omega))
+    rw [pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by lia,
+      memRegion_split _ _ _ (by lia)]
+    exact sepConj_mono (cell32_region a v) (ih _ (by lia))
 
 /-- `4 n` owned bytes are a list of `n` u32 cells of some values. -/
 theorem region_ibl (a : BitVec 64) (n : Nat) (hb : 4 * n ≤ 2 ^ 64) :
@@ -93,10 +93,10 @@ theorem region_ibl (a : BitVec 64) (n : Nat) (hb : 4 * n ≤ 2 ^ 64) :
     rw [Nat.mul_zero, memRegion_zero]
     exact Entails.sepExists_right [] (by rw [pointsToWords32_nil]; exact pure_intro rfl)
   | succ n ih =>
-    rw [show 4 * (n + 1) = 4 + 4 * n by omega, memRegion_split _ _ _ (by omega), region4_cell,
+    rw [show 4 * (n + 1) = 4 + 4 * n by lia, memRegion_split _ _ _ (by lia), region4_cell,
       sepExists_sepConj_left]
     refine Entails.sepExists_elim fun v => ?_
-    refine SepProp.entails_trans (sepConj_mono_right (ih _ (by omega))) ?_
+    refine SepProp.entails_trans (sepConj_mono_right (ih _ (by lia))) ?_
     rw [sepExists_sepConj_right]
     refine Entails.sepExists_elim fun vs => ?_
     refine Entails.sepExists_right (v :: vs) ?_

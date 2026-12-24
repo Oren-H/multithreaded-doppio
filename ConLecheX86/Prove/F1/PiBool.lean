@@ -51,11 +51,11 @@ theorem wob32_toNat (a b c d : BitVec 8) :
   rw [BitVec.toNat_ofInt]
   have ha := a.isLt; have hb := b.isLt; have hc := c.isLt; have hd := d.isLt
   simp only [UInt8.toNat_ofBitVec, Int.zero_mul, Int.zero_add]
-  omega
+  lia
 
 theorem byte_of_toNat {a : BitVec 8} {n : Nat} (h : a.toNat = n) (_hn : n < 256 := by decide) :
     a = BitVec.ofNat 8 n := by
-  apply BitVec.eq_of_toNat_eq; rw [h, BitVec.toNat_ofNat]; omega
+  apply BitVec.eq_of_toNat_eq; rw [h, BitVec.toNat_ofNat]; lia
 
 /-- The 4-byte load read `"true"`. -/
 theorem take4_true {L : List (BitVec 8)} (h4 : 4 ≤ L.length)
@@ -67,8 +67,8 @@ theorem take4_true {L : List (BitVec 8)} (h4 : 4 ≤ L.length)
     have e : a.toNat + 256 * b.toNat + 65536 * c.toNat + 16777216 * d.toNat = 1702195828 := by
       rw [← wob32_toNat, hv]; rfl
     have ha := a.isLt; have hb := b.isLt; have hc := c.isLt; have hd := d.isLt
-    rw [byte_of_toNat (a := a) (n := 0x74) (by omega), byte_of_toNat (a := b) (n := 0x72) (by omega),
-      byte_of_toNat (a := c) (n := 0x75) (by omega), byte_of_toNat (a := d) (n := 0x65) (by omega)]
+    rw [byte_of_toNat (a := a) (n := 0x74) (by lia), byte_of_toNat (a := b) (n := 0x72) (by lia),
+      byte_of_toNat (a := c) (n := 0x75) (by lia), byte_of_toNat (a := d) (n := 0x65) (by lia)]
 
 /-- The 4-byte load read `"fals"` and the byte after it `e`. -/
 theorem take5_false {L : List (BitVec 8)} (h5 : 5 ≤ L.length)
@@ -82,9 +82,9 @@ theorem take5_false {L : List (BitVec 8)} (h5 : 5 ≤ L.length)
       rw [← wob32_toNat, hv]; rfl
     have e' : f.toNat = 101 := by rw [← wob8_toNat, hw]; rfl
     have ha := a.isLt; have hb := b.isLt; have hc := c.isLt; have hd := d.isLt
-    rw [byte_of_toNat (a := a) (n := 0x66) (by omega), byte_of_toNat (a := b) (n := 0x61) (by omega),
-      byte_of_toNat (a := c) (n := 0x6c) (by omega), byte_of_toNat (a := d) (n := 0x73) (by omega),
-      byte_of_toNat (a := f) (n := 0x65) (by omega)]
+    rw [byte_of_toNat (a := a) (n := 0x66) (by lia), byte_of_toNat (a := b) (n := 0x61) (by lia),
+      byte_of_toNat (a := c) (n := 0x6c) (by lia), byte_of_toNat (a := d) (n := 0x73) (by lia),
+      byte_of_toNat (a := f) (n := 0x65) (by lia)]
 
 theorem res_true (x : LineArgs) (h4 : 4 ≤ x.L.length)
     (hv : wordOfBytes .W32 ((x.L.drop 0).take 4) = 1702195828#32) :
@@ -151,7 +151,7 @@ theorem pb_ret {x : LineArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
       ((x.p ↦ᵣ x.L) ∗ R)) :
     piBoolC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [piBoolC, BitVec.sub_zero]
   exact SepProp.Satisfies.mono
     (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.entails_refl _)) hm
@@ -165,11 +165,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : LineArgs) (R : SepProp) (r
   simp only [piBoolC] at hmem
   have r0 := rd_at (Q := s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec ∗ memRegion s.regs.rsp.toBitVec 0 ∗
       piBoolC.pre x t.noMem ∗ R) (addr := s.regs.rdi.toBitVec) 0 .W32 (by simp only [piBoolC]; xent)
-    (by simp only [Width.bytes]; omega) (by rw [hdi]; simp)
+    (by simp only [Width.bytes]; lia) (by rw [hdi]; simp)
   have r4 := rd_at (Q := s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec ∗ memRegion s.regs.rsp.toBitVec 0 ∗
       piBoolC.pre x t.noMem ∗ R) (addr := s.regs.rdi.toBitVec + 4#64) 4 .W8 (by simp only [piBoolC]; xent)
-    (by simp only [Width.bytes]; omega) (by rw [hdi])
-  have h5 : 5 ≤ x.L.length := by omega
+    (by simp only [Width.bytes]; lia) (by rw [hdi])
+  have h5 : 5 ≤ x.L.length := by lia
   xrun hk
   · xend; exact pb_rej hm hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hdf hkept
   · xend; exact pb_rej hm hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hdf hkept
@@ -186,13 +186,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : LineArgs) (R : SepProp) (r
     rw [hsp] at hm
     refine pb_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept ?_ hm
     show BoolRes x 1#64 (s.regs.rdi.toBitVec + 4#64)
-    rw [hdi]; exact res_true x (by omega) hv
+    rw [hdi]; exact res_true x (by lia) hv
 
 /-- **`pi_bool` meets its contract** on every host that holds its code, at every placement `k`. -/
 theorem piBool_meets_code {k : Nat} (hk : XInfixAt code k) :
     piBoolC.Meets 0 (Kraken.Labels.label! "pi_bool") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk.ret (by decide)⟩ hmem

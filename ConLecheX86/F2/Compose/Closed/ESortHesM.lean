@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Bridge.B13
 import ConLecheX86.F2.Compose.Closed.PartESort
@@ -16,7 +16,7 @@ open ConLecheX86.F2.Prove.F0.LayoutMap (LMap full)
 namespace ConLecheX86.F2.Compose.Closed.ESortHesM
 
 theorem hes_nest_cycle_c3M {ro : Program} [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ro]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
     (M : LMap) (V : ConLecheX86.F2.Compose.Views)
     (hwh : (ConLecheX86.F2.Prove.F7.whnfC (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V
         (ConLecheX86.F2.Compose.TierM.tierOfMR M V).K ConLecheX86.Model.knotFuel).Meets 0

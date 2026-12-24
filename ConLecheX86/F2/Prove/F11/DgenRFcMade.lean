@@ -89,9 +89,9 @@ theorem mr_split4 (b : BitVec 64) (j L : Nat) (h : 4 * j + 4 ≤ L) (hL : L < 2 
       memRegion (b + BitVec.ofNat 64 (4 * j)) 4 ∗
         memRegion (b + BitVec.ofNat 64 (4 * (j + 1))) (L - 4 * (j + 1)) := by
   have e : b + BitVec.ofNat 64 (4 * j) + BitVec.ofNat 64 4 = b + BitVec.ofNat 64 (4 * (j + 1)) := by
-    rw [addOf, show 4 * j + 4 = 4 * (j + 1) by omega]
-  rw [show L - 4 * j = 4 + (L - 4 * (j + 1)) by omega,
-    memRegion_split (b + BitVec.ofNat 64 (4 * j)) 4 (L - 4 * (j + 1)) (by omega), e]
+    rw [addOf, show 4 * j + 4 = 4 * (j + 1) by lia]
+  rw [show L - 4 * j = 4 + (L - 4 * (j + 1)) by lia,
+    memRegion_split (b + BitVec.ofNat 64 (4 * j)) 4 (L - 4 * (j + 1)) (by lia), e]
 
 omit [XHost] in
 /-- Two owned regions that meet at `r` are one. -/
@@ -101,10 +101,10 @@ theorem mr_join (b r r' : BitVec 64) (c : Nat) (hc : b.toNat = c) (hb : c ≤ r.
     apply BitVec.eq_of_toNat_eq
     have := r.isLt
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
+    lia
   have := r'.isLt
-  rw [show r'.toNat - c = (r.toNat - c) + (r'.toNat - r.toNat) by omega,
-    memRegion_split b (r.toNat - c) (r'.toNat - r.toNat) (by omega), e]
+  rw [show r'.toNat - c = (r.toNat - c) + (r'.toNat - r.toNat) by lia,
+    memRegion_split b (r.toNat - c) (r'.toNat - r.toNat) (by lia), e]
 
 theorem msMade_nil (A q : BitVec 64) (n : Nat) (msw : List (List (BitVec 64))) : msMadeR tas tbl A q n [] msw = emp := by
   cases msw <;> rfl
@@ -137,7 +137,7 @@ theorem msMade_split_some (n : Nat) : ∀ (j : Nat) (A q : BitVec 64) (ms : List
       simp only [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mul_zero, Nat.zero_mod, Nat.add_zero]
       exact Nat.mod_eq_of_lt q.isLt
     have e3 : BitVec.ofNat 64 (64 * (0 + 1)) = 64#64 := rfl
-    have e4 : 8 * n * (0 + 1) = 8 * n := by omega
+    have e4 : 8 * n * (0 + 1) = 8 * n := by lia
     rw [List.take_zero, List.take_zero, List.drop_succ_cons, List.drop_succ_cons, List.drop_zero, List.drop_zero,
       msMade_cons, msMade_nil, emp_sepConj, e1, e2, e3, e4]
   | j + 1, A, q, M0 :: ms, w0 :: msw, M, tm0, h, h' => by
@@ -146,9 +146,9 @@ theorem msMade_split_some (n : Nat) : ∀ (j : Nat) (A q : BitVec 64) (ms : List
     rw [List.take_succ_cons, List.take_succ_cons, List.drop_succ_cons, List.drop_succ_cons, msMade_cons,
       msMade_cons, msMade_split_some n j (A + 64#64) (q + BitVec.ofNat 64 (8 * n)) ms msw M tm0 h1 h1', sepConj_assoc,
       addOf, addOf, addOf, addOf,
-      show 64 + 64 * j = 64 * (j + 1) by omega, show 64 + 64 * (j + 1) = 64 * (j + 1 + 1) by omega,
-      show 8 * n + 8 * n * j = 8 * n * (j + 1) by have := Nat.mul_add (8 * n) j 1; omega,
-      show 8 * n + 8 * n * (j + 1) = 8 * n * (j + 1 + 1) by have := Nat.mul_add (8 * n) (j + 1) 1; omega]
+      show 64 + 64 * j = 64 * (j + 1) by lia, show 64 + 64 * (j + 1) = 64 * (j + 1 + 1) by lia,
+      show 8 * n + 8 * n * j = 8 * n * (j + 1) by have := Nat.mul_add (8 * n) j 1; lia,
+      show 8 * n + 8 * n * (j + 1) = 8 * n * (j + 1 + 1) by have := Nat.mul_add (8 * n) (j + 1) 1; lia]
 
 omit [XHost] in
 theorem getD_some {α : Type} (l : List α) (j : Nat) (d : α) (h : j < l.length) : l[j]? = some (l.getD j d) := by
@@ -292,9 +292,9 @@ theorem front (a : IArgs T GA) (g : G T) (M : TargetMajor) (hj : g.j < nCls T a)
   have hq : (slotW T g 5 + BitVec.ofNat 64 (64 * nCls T a) + BitVec.ofNat 64 (8 * a.a.tbl.length * g.j)).toNat =
       (slotW T g 5).toNat + 64 * nCls T a + 8 * a.a.tbl.length * g.j := by
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
-  have hWft : WrOK (ftA T g) 4 := hw7.sub (4 * g.j) 4 (by omega)
-  have hRA : RdOK (tmA T g) 64 := RdOK.of_wr (hw5.sub (64 * g.j) 64 (by unfold msEnd; omega))
+    lia
+  have hWft : WrOK (ftA T g) 4 := hw7.sub (4 * g.j) 4 (by lia)
+  have hRA : RdOK (tmA T g) 64 := RdOK.of_wr (hw5.sub (64 * g.j) 64 (by unfold msEnd; lia))
   have hRN : RdOK (tmNfs tm) (8 * nf.length) := by
     refine RdOK.within_wr hw5 ?_
     have := (tmNfs tm).isLt
@@ -303,9 +303,9 @@ theorem front (a : IArgs T GA) (g : G T) (M : TargetMajor) (hj : g.j < nCls T a)
     rw [hq] at hTn'
     rw [BitVec.toNat_sub]
     unfold msEnd
-    omega
-  have h4 : 4 * g.j + 4 ≤ round8 (4 * nCls T a) := by unfold round8; omega
-  rw [mr_split4 (slotW T g 7) g.j (round8 (4 * nCls T a)) h4 (by omega)]
+    lia
+  have h4 : 4 * g.j + 4 ≤ round8 (4 * nCls T a) := by unfold round8; lia
+  rw [mr_split4 (slotW T g 7) g.j (round8 (4 * nCls T a)) h4 (by lia)]
   have hf : zFacts T a g M ⟨ca, us, tm, nf⟩ :=
     ⟨⟨hcal, hca6, hcac⟩, ⟨hme, hw5, hnfs⟩, ⟨husl, hftl, humap, hjN, h7rt, hw7⟩, hTn, hsub⟩
   unfold FrontR
@@ -355,12 +355,12 @@ theorem back (a : IArgs T GA) (g : G T) (M : TargetMajor) (hj : g.j < nCls T a) 
   have hFC : (z.us ++ [BitVec.ofNat 32 v]).length = g.j + 1 ∧ (g.ftc ++ [v]).length = g.j + 1 ∧
       (z.us ++ [BitVec.ofNat 32 v]).map BitVec.toNat = g.ftc ++ [v] ∧ g.j + 1 ≤ nCls T a ∧
       (slotW T g 7).toNat + round8 (4 * nCls T a) ≤ rt'.toNat ∧ WrOK (slotW T g 7) (4 * nCls T a) := by
-    refine ⟨by simp [husl], by simp [hftl], ?_, hj, by omega, hw7⟩
+    refine ⟨by simp [husl], by simp [hftl], ?_, hj, by lia, hw7⟩
     rw [List.map_append, humap, List.map_cons, List.map_nil, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hv]
   have hc : (slotW T g 7 + BitVec.ofNat 64 (round8 (4 * nCls T a))).toNat =
       (slotW T g 7).toNat + round8 (4 * nCls T a) := by
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [madeC_fc_gStep, fcPart_gStep]
   unfold ccMade callsPart msPart
   refine SepProp.entails_trans ?_ (sepConj_mono_left (sepExists_intro z.ca))
@@ -388,7 +388,7 @@ theorem made_step_C (a : IArgs T GA) : MadeStep T (madeC T) a := by
   have hj : g.j < nCls T a := by
     have := hprog.2
     unfold nCls
-    omega
+    lia
   exact ⟨FcZ, zOwn (tmA T g), zLent (tmA T g), zRO (tmA T g) M, fun z => ⌜zFacts T a g M z⌝ ∗ zCells T a g M z,
     front T a g M hj hM, fun z => zLends _ z, fun z => zRO_plain _ M z, fun z => lent_tmaj _ M z,
     fun z v σ' x' φ' rt' _ _ hrt hv => back T a g M hj hM z v σ' x' φ' rt' hrt hv⟩

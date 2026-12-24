@@ -76,7 +76,7 @@ theorem ft_ret {x : FindArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
       ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗ EnvCells t.regs.r14.toBitVec x.e) ∗ R)) :
     envFindTableC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [envFindTableC, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   exact SepProp.Satisfies.mono (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.entails_refl _)) hm
 
@@ -114,7 +114,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : FindArgs) (R : SepProp) (r
     have hcrec := hrep.crec kk c _ hc hoff
     have hetl := hrep.et_le
     have hcap := hrep.ews_cap
-    have hb : nw x.img.us x.n + 6 ≤ x.e.ews.length := by have := hcrec.1; omega
+    have hb : nw x.img.us x.n + 6 ≤ x.e.ews.length := by have := hcrec.1; lia
     have ho32 := nw_ltU x.img.us x.n
     have hoN : (BitVec.ofNat 64 (nw x.img.us x.n)).toNat = nw x.img.us x.n := ofNat_toNat32 ho32
     rw [hdi, sw_nwU]
@@ -175,7 +175,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : FindArgs) (R : SepProp) (r
 theorem findTable_meets_code {k : Nat} (hk : XInfixAt code k) :
     envFindTableC.Meets 0 (Kraken.Labels.label! "env_find_table") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk.ret (by decide)⟩

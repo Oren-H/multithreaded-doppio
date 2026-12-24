@@ -82,9 +82,9 @@ theorem keptEntry_logs {M : LMap} {L : Nat} (hM : M.Is L) (S : BitVec 64) (st : 
     (l : ConLecheX86.Prove.Kept.LImg) (li : ConLecheX86.Prove.F5.Read.LbvImg) (mi : ConLecheX86.F2.Prove.Kept.MemoTable.TblImg) :
     keptEntry M S (ConLecheX86.F2.Prove.F0.LayoutMap.initAt M st inl).xLog
         (ConLecheX86.F2.Prove.F0.LayoutMap.initAt M st inl).pairLog
-        (ConLecheX86.F2.Prove.F0.LayoutMap.initAt M st inl).sideLog (lgT1M M inl) (lgT2M M inl) bt bf lsp l li mi =
+        (ConLecheX86.F2.Prove.F0.LayoutMap.initAt M st inl).sideLog (lgT1M M inl) (lgT2M M inl) bt bf lsp l li mi (ConLecheX86.Hand.Prove.F0.X2Words.xmapWordM M inl) =
       keptEntry M S (lgXM M inl) (lgPairM M inl) (lgSideM M.toLMap inl) (lgT1M M inl) (lgT2M M inl)
-        bt bf lsp l li mi := by
+        bt bf lsp l li mi (ConLecheX86.Hand.Prove.F0.X2Words.xmapWordM M inl) := by
   rw [lgXM_eq hM inl, lgPairM_eq hM inl, lgSideM_eq hM inl]
   simp only [ConLecheX86.F2.Prove.F0.LayoutMap.initAt]
 
@@ -104,7 +104,7 @@ theorem vw_entry {M : LMap} {L : Nat} (hM : M.Is L) (S B : BitVec 64) (σ : St L
         EnvCellsR S (envEntryM M S) ∗ ConLecheX86.Prove.Store.pointsToWords32 (S + 8192#64) hs ∗
         ConLecheX86.F2.Prove.View.WholeM.keptCellsW M S B
           (keptEntry M S (lgXM M inl) (lgPairM M inl) (lgSideM M.toLMap inl) (lgT1M M inl) (lgT2M M inl)
-            (ConLecheX86.Prove.F10.BiInit.boolW hs 67) (ConLecheX86.Prove.F10.BiInit.boolW hs 68) lsp l li mi) ∗
+            (ConLecheX86.Prove.F10.BiInit.boolW hs 67) (ConLecheX86.Prove.F10.BiInit.boolW hs 68) lsp l li mi (ConLecheX86.Hand.Prove.F0.X2Words.xmapWordM M inl)) ∗
         (((S + 56#64) ↦₆₄ wi.c.slim) ∗ ((S + 64#64) ↦₆₄ wi.c.fuel) ∗ ((S + 1240#64) ↦₆₄ 0#64)) ∗
         ((ConLecheX86.F2.Compose.OuterPins.C16.cells S B σ
               (ConLecheX86.Compose.FrPost.C16.pinsEntry S pins wi.sbase wi.sbuf M.cStrbuf) ∗
@@ -123,7 +123,7 @@ theorem vw_entry {M : LMap} {L : Nat} (hM : M.Is L) (S B : BitVec 64) (σ : St L
     show (g0OfM (L2 := L2) M L S inl st img vi lsp hs wi pins l li mi cg).w.hs = hs from rfl,
     show (g0OfM (L2 := L2) M L S inl st img vi lsp hs wi pins l li mi cg).w.kept =
         keptEntry M S (lgXM M inl) (lgPairM M inl) (lgSideM M.toLMap inl) (lgT1M M inl) (lgT2M M inl)
-          (ConLecheX86.Prove.F10.BiInit.boolW hs 67) (ConLecheX86.Prove.F10.BiInit.boolW hs 68) lsp l li mi from
+          (ConLecheX86.Prove.F10.BiInit.boolW hs 67) (ConLecheX86.Prove.F10.BiInit.boolW hs 68) lsp l li mi (ConLecheX86.Hand.Prove.F0.X2Words.xmapWordM M inl) from
       keptEntry_logs hM S st inl (ConLecheX86.Prove.F10.BiInit.boolW hs 67)
         (ConLecheX86.Prove.F10.BiInit.boolW hs 68) lsp l li mi,
     show ConLecheX86.Prove.F7.KnotWords S (g0OfM (L2 := L2) M L S inl st img vi lsp hs wi pins l li mi cg).lim

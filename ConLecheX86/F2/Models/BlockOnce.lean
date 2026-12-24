@@ -171,7 +171,7 @@ theorem checkBlockPassOnce_of {env : Env} {fe : EnvV} {p₀ : Ind.BlockShape} {p
   obtain ⟨c4, ⟨ctxP, holesP⟩, ⟨hctx, hholes, hctxOk, hhw, hpar, hlen, hnh, hnP, hlow⟩, hF4⟩ :=
     blockNestCtx_spec fe₁ henv₁ p₁ p₁P hT s₃ s₄ _ c3.ok (dShape_ext (x2.trans x3) _ _ hsh1) h7
   dsimp only at h8 hctx hholes hctxOk hhw hpar hlen hnh hnP hlow hF4
-  have h29 : ctxP.nP ≤ 2 ^ 29 := by unfold ConLeche.NestCtx.hiAt at hlow; omega
+  have h29 : ctxP.nP ≤ 2 ^ 29 := by unfold ConLeche.NestCtx.hiAt at hlow; lia
   have hparN := blockNestCtx_params_scoped hT hF4
   dsimp only at hparN
   have x4 := c4.ext
@@ -235,7 +235,7 @@ theorem checkBlockPassOnce_of {env : Env} {fe : EnvV} {p₀ : Ind.BlockShape} {p
       obtain ⟨ovs, hvs, hpos, -⟩ := hovl1
       show fe.ovl.length < fe₁.ovl.length
       rw [hvs, List.length_append]
-      omega, hres1, by rw [← checkBlockInds_members hF1']; exact hres3, checkBlockInds_members hF1', ?_, ?_⟩
+      lia, hres1, by rw [← checkBlockInds_members hF1']; exact hres3, checkBlockInds_members hF1', ?_, ?_⟩
   rotate_left
   · obtain ⟨_, _, _, _, _, -, hq, -⟩ := ConLeche.checkBlockInds_shape hF1'
     show p₁P.recs = p₀P.recs

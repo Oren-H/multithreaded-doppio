@@ -149,9 +149,9 @@ theorem cut {t : Handle} {T : Expr} {X : List XV} (hwf : st.WF) (ht : st.decodeE
   by_cases h : st.lbr t ≤ X.length
   · refine ⟨st.lbr t, h, bounded_iff.mpr ?_, rfl⟩
     rw [h2 (by have : maskEnvCap < satLbr := by decide
-               omega)]
+               lia)]
     exact Nat.le_refl _
-  · exact ⟨X.length, Nat.le_refl _, hb, by rw [List.take_of_length_le (Nat.le_refl _), List.take_of_length_le (by omega)]⟩
+  · exact ⟨X.length, Nat.le_refl _, hb, by rw [List.take_of_length_le (Nat.le_refl _), List.take_of_length_le (by lia)]⟩
 
 theorem closed_of_lbr {t : Handle} {T : Expr} (hwf : st.WF) (ht : st.decodeE t = some T) (h0 : st.lbr t = 0) : T.looseBVarsBounded 0 = true := by
   rw [bounded_iff, ← (lbr_spec hwf ht).2 (by rw [h0]; decide), h0]; exact Nat.le_refl _
@@ -183,20 +183,20 @@ theorem Says.mono {P : Env} {d m : Nat} {w : MW} {G G' : (Nat → Prop) → Nat 
     refine ⟨h1, h2, h3, T, X, S, h4, h5, fun B k ht => ?_⟩
     obtain ⟨k₁, g1, g2⟩ := h6 B k ht
     obtain ⟨k₂, g3, g4⟩ := hG B k₁ g2
-    exact ⟨k₂, by omega, g4⟩
+    exact ⟨k₂, by lia, g4⟩
   | q A w' =>
     obtain ⟨h1, h2, S, h3, h4⟩ := h
     refine ⟨h1, h2, S, h3, fun B hq => ?_⟩
     obtain ⟨k₁, g1, g2⟩ := h4 B hq
     obtain ⟨k₂, g3, g4⟩ := hG B k₁ g2
-    exact ⟨k₂, by omega, g4⟩
+    exact ⟨k₂, by lia, g4⟩
   | ret b w' =>
     intro hb
     obtain ⟨h1, h2, h3⟩ := h hb
     refine ⟨h1, h2, fun B => ?_⟩
     obtain ⟨k₁, g1, g2⟩ := h3 B
     obtain ⟨k₂, g3, g4⟩ := hG B k₁ g2
-    exact ⟨k₂, by omega, g4⟩
+    exact ⟨k₂, by lia, g4⟩
 
 theorem says_no {P : Env} {d m : Nat} {w : MW} {G : (Nat → Prop) → Nat → Prop} {c : Nat} {st : Store} : Says P d m w G c st w.no := fun h => nomatch h
 theorem says_waits {P : Env} {d m : Nat} {w : MW} {G : (Nat → Prop) → Nat → Prop} {c : Nat} {st : Store} : Says P d m w G c st w.waits := fun h => nomatch h
@@ -381,9 +381,9 @@ theorem maskBeta_runs (hs : KOKL P P fe s) : ∀ (n : Nat) {t : Handle} {V A : L
           simp only [Expr.WScoped] at hs'
           simp only [Expr.looseBVarsBounded, Bool.and_eq_true] at hb
           simp only [List.length_cons] at hl
-          refine (maskBeta_runs hs n (.clo hB hs'.2 (by simpa only [List.length_cons] using hb.2) (by simp only [List.length_cons]; omega) (.cons hv hV) (fun h => nomatch h)) hA
-            (by simp only [List.length_cons]; omega)).mono fun st r _ ⟨h1, T', X', S'', h2, h3, h4⟩ => ?_
-          exact ⟨by simp only [List.length_cons]; omega, T', X', S'', h2, h3, fun C p k h => .lam (h4 C p k h)⟩
+          refine (maskBeta_runs hs n (.clo hB hs'.2 (by simpa only [List.length_cons] using hb.2) (by simp only [List.length_cons]; lia) (.cons hv hV) (fun h => nomatch h)) hA
+            (by simp only [List.length_cons]; lia)).mono fun st r _ ⟨h1, T', X', S'', h2, h3, h4⟩ => ?_
+          exact ⟨by simp only [List.length_cons]; lia, T', X', S'', h2, h3, fun C p k h => .lam (h4 C p k h)⟩
         | _ => exact Runs.pure' hs ⟨Nat.le_refl _, T, X, _, .clo ht hs' hb hlX hV ho, .cons hv hA, fun _ _ _ h => h⟩
 
 /-- **A definition at the head.** -/
@@ -444,9 +444,9 @@ theorem maskDefn_runs (henv : EnvWF P) (hs : KOKL P P fe s) {t us v : Handle} {c
             rw [← (List.getElem?_eq_some_iff.mp hx₀).2, List.getElem_cons_drop, List.take_append_drop]
           have hAl := hA.length
           refine (maskField_runs henv hs₂ hu (by simp only [Expr.WScoped]; exact hFs) hFc (((hA.ext hx₁).ext hx₂).drop (n + 1)) (X := []) (p := .loop)
-            (by rw [List.length_drop]; omega)).mono fun st o _ h => h.mono (e := 1) fun B k g => ⟨k + 1, Nat.le_refl _, ?_⟩
+            (by rw [List.length_drop]; lia)).mono fun st o _ h => h.mono (e := 1) fun B k g => ⟨k + 1, Nat.le_refl _, ?_⟩
           rw [hS']
-          exact .projFn hf hlen' hN hm (by rw [List.length_take]; omega) hFc (fun e => by have := congrArg List.length e; simp at this; omega) g
+          exact .projFn hf hlen' hN hm (by rw [List.length_take]; lia) hFc (fun e => by have := congrArg List.length e; simp at this; lia) g
   | _ => exact Runs.pure' hs says_no
 
 /-- **A constant at the head.** -/
@@ -476,7 +476,7 @@ theorem maskConst_runs (henv : EnvWF P) (hs : KOKL P P fe s) (hov : fe.ovl = [])
       refine ite_runs (fun ho => Runs.pure' hs fun _ => ⟨rfl, rfl, fun B => ⟨0, Nat.zero_le _, .shut (shut_closed rfl) (hA.shut (by simpa using ho)) (hst S)⟩⟩) fun hop => ?_
       have hop' : anyOpen A = true := by simpa using hop
       refine ite_runs (fun _ => Runs.pure' hs says_no) fun hnum => ?_
-      have hNo : NoOpN K := numH_names hs.wf hs.view.wk hc (.inl (by omega))
+      have hNo : NoOpN K := numH_names hs.wf hs.view.wk hc (.inl (by lia))
       refine Runs.bind (maskMeet_runs hs ht p) fun o s₁ _ hs₁ hx₁ ho' => ?_
       cases o with
       | none => exact Runs.pure' hs₁ says_no
@@ -527,7 +527,7 @@ theorem maskStep_runs (henv : EnvWF P) (hs : KOKL P P fe s) (hov : fe.ovl = []) 
     | none => exact Runs.pure' hs₁ says_no
     | some v =>
       obtain ⟨x, hx, hG⟩ := ho v rfl
-      exact Runs.pure' hs₁ ⟨rfl, rfl, by simp only [List.length_cons]; omega, F, X, x :: S, .clo (decodeE_ext hx₁ hF) hTs.1 hb.1 hlX (hV.ext hx₁) (fun h => nomatch h),
+      exact Runs.pure' hs₁ ⟨rfl, rfl, by simp only [List.length_cons]; lia, F, X, x :: S, .clo (decodeE_ext hx₁ hF) hTs.1 hb.1 hlX (hV.ext hx₁) (fun h => nomatch h),
         .cons hx (hA.ext hx₁), fun C k h => ⟨k, Nat.le_succ k, hG C p.pl k F S h⟩⟩
   | bvar i =>
     have hE : T = .bvar i := sY
@@ -550,14 +550,14 @@ theorem maskStep_runs (henv : EnvWF P) (hs : KOKL P P fe s) (hov : fe.ovl = []) 
     | cons v A =>
       refine bind_lbr (ite_runs (fun _ => Runs.pure' hs says_no) fun hcap => ?_)
       obtain ⟨n, h1, h2, h3⟩ := cut hs.wf ht hb hlX
-      have hXn : (X.take n).length = n := by rw [List.length_take]; omega
+      have hXn : (X.take n).length = n := by rw [List.length_take]; lia
       have hnl : n ≤ s.store.lbr t := by
         have := congrArg List.length h3
         rw [hXn, List.length_take] at this
-        omega
+        lia
       have hcut : MVR s.store d m (.clo t (V.take (s.store.lbr t)) true) (.clo (.lam T₁ B) (X.take n)) :=
-        .clo ht hTs (by rw [hXn]; exact h2) (by rw [hXn]; omega) (by rw [h3]; exact hV.take _) (fun h => nomatch h)
-      refine Runs.bind (maskBeta_runs hs _ hcut hA (by rw [hXn]; omega)) fun r s₁ _ hs₁ hx₁ ⟨g1, T', X', S', g2, g3, g4⟩ => ?_
+        .clo ht hTs (by rw [hXn]; exact h2) (by rw [hXn]; lia) (by rw [h3]; exact hV.take _) (fun h => nomatch h)
+      refine Runs.bind (maskBeta_runs hs _ hcut hA (by rw [hXn]; lia)) fun r s₁ _ hs₁ hx₁ ⟨g1, T', X', S', g2, g3, g4⟩ => ?_
       obtain ⟨t', V', A'⟩ := r
       exact Runs.pure' hs₁ ⟨rfl, rfl, Nat.le_trans g1 hl, T', X', S', g2, g3, fun C k h => ⟨k, Nat.le_succ k, .take h2 h1 (g4 C p.pl k h)⟩⟩
   | fvar i ty =>
@@ -624,7 +624,7 @@ theorem maskAsk_runs {go : Handle → List MV → MW → RM (Bool × MW)} (hgo :
     · have hw' : MWOk m { w with row := w.row ++ [j] } := ⟨hw.steps, by
         have h1 := hw.len
         have h2 : w.row.length ≠ 6 := hlen
-        rw [List.length_append]; simp only [List.length_cons, List.length_nil]; omega, fun i hi => by
+        rw [List.length_append]; simp only [List.length_cons, List.length_nil]; lia, fun i hi => by
         rcases List.mem_append.mp hi with hi | hi
         · exact hw.lt i hi
         · rw [List.mem_singleton.mp hi]; exact hj⟩
@@ -653,25 +653,25 @@ theorem maskDisp_runs (henv : EnvWF P) (hov : fe.ovl = []) {go : Handle → List
   | n + 1, s, t, V, A, p, w, T, X, S, hs, hT, hA, hl, hw, hn => by
     unfold maskDisp
     refine Runs.bind (maskStep_runs henv hs hov hT hA hl) fun r s₁ _ hs₁ _ hr => ?_
-    have hok : ∀ {w' : MW}, w'.row = w.row → w'.steps = n → MWOk m w' := fun h1 h2 => ⟨by rw [h2]; omega, by rw [h1]; exact hw.len, by rw [h1]; exact hw.lt⟩
+    have hok : ∀ {w' : MW}, w'.row = w.row → w'.steps = n → MWOk m w' := fun h1 h2 => ⟨by rw [h2]; lia, by rw [h1]; exact hw.len, by rw [h1]; exact hw.lt⟩
     cases r with
     | disp t' V' A' p' w' =>
       obtain ⟨h1, h2, h3, T', X', S', h4, h5, h6⟩ := hr
-      refine (maskDisp_runs henv hov hgo n hs₁ h4 h5 h3 (hok h1 h2) (by omega)).mono fun _ r _ h hb => ?_
+      refine (maskDisp_runs henv hov hgo n hs₁ h4 h5 h3 (hok h1 h2) (by lia)).mono fun _ r _ h hb => ?_
       obtain ⟨g1, g2, k, g3, g4⟩ := h hb
       obtain ⟨k', g5, g6⟩ := h6 _ k g4
-      exact ⟨g1, fun j hj => g2 j (by rw [h1]; exact hj), k', by omega, g6⟩
+      exact ⟨g1, fun j hj => g2 j (by rw [h1]; exact hj), k', by lia, g6⟩
     | q A' w' =>
       obtain ⟨h1, h2, S', h3, h4⟩ := hr
       refine (maskAsk_runs hgo A' hs₁ h3 (hok h1 h2)).mono fun _ r _ h hb => ?_
       obtain ⟨g1, g2, g3⟩ := h hb
       obtain ⟨k', g5, g6⟩ := h4 _ g3
-      exact ⟨g1, fun j hj => g2 j (by rw [h1]; exact hj), k', by omega, g6⟩
+      exact ⟨g1, fun j hj => g2 j (by rw [h1]; exact hj), k', by lia, g6⟩
     | ret b w' =>
       refine Runs.pure' hs₁ fun hb => ?_
       obtain ⟨h1, h2, h3⟩ := hr hb
       obtain ⟨k', g5, g6⟩ := h3 (· ∈ w'.row)
-      exact ⟨hok h1 h2, fun j hj => by rw [h1]; exact hj, k', by omega, g6⟩
+      exact ⟨hok h1 h2, fun j hj => by rw [h1]; exact hj, k', by lia, g6⟩
 
 /-- **The head of an application, variables followed.** -/
 theorem maskHead_runs : ∀ (n : Nat) {s : RState} {t : Handle} {V : List MV} {T : Expr} {X : List XV}, KOKL P P fe s → MVR s.store d m (.clo t V true) (.clo T X) →
@@ -770,7 +770,7 @@ theorem maskWalkH_runs (henv : EnvWF P) {s₀ : RState} {W : Handle} {WE : Expr}
   have hb := closed_of_lbr hs.wf hW hr
   unfold maskWalkH maskHoles
   refine (maskDisp_runs (d := d) (m := m) henv hov (maskPlace_runs henv hov maskLevels) maskSteps hs (.clo (X := []) hW hWs hb (Nat.zero_le _) .nil (fun h => nomatch h))
-    (holes_rel fun j hj => List.mem_range.mp hj) (by rw [List.length_map, List.length_range]; omega) ⟨Nat.le_refl _, Nat.zero_le _, fun _ h => by simp at h⟩
+    (holes_rel fun j hj => List.mem_range.mp hj) (by rw [List.length_map, List.length_range]; lia) ⟨Nat.le_refl _, Nat.zero_le _, fun _ h => by simp at h⟩
     (Nat.le_refl _)).mono fun _ r _ h hb' => ?_
   obtain ⟨g1, -, k, g2, g3⟩ := h hb'
   exact ⟨hb, g1.lt, g1.len, k, g2, g3⟩

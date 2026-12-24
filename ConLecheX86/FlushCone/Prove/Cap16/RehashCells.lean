@@ -74,16 +74,16 @@ theorem zwArgs_hot (t : HotImg) (s : MachineData)
     (hrsi : s.regs.rsi.toBitVec = BitVec.ofNat 64 ((t.n - 1) * 4) + 4#64) :
     ZeroSide.zwC.args ⟨t.base, join32 t.slots⟩ s := by
   have hn : t.n = 2 ^ t.lg := rfl
-  have hn56 : (2 : Nat) ^ t.lg ≤ 2 ^ 56 := Nat.pow_le_pow_right (by omega) hlg56
+  have hn56 : (2 : Nat) ^ t.lg ≤ 2 ^ 56 := Nat.pow_le_pow_right (by lia) hlg56
   obtain ⟨c, hc1, hc⟩ := two_pow_sixteen hlg4
-  have heven : t.slots.length % 2 = 0 := by omega
+  have heven : t.slots.length % 2 = 0 := by lia
   have hjlen : (join32 t.slots).length = t.n / 2 := by rw [length_join32 _ heven, hlen]
   refine ⟨hal, hot_words_len t.slots (hlen.trans hn) hlg4, ?_, hrdi, ?_⟩
   · show t.base.toNat + 8 * (join32 t.slots).length ≤ 2 ^ 64
-    rw [hjlen]; omega
+    rw [hjlen]; lia
   · show s.regs.rsi.toBitVec.toNat = 8 * (join32 t.slots).length
     rw [hrsi, hjlen, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-    omega
+    lia
 
 /-- **The same for T_GEN**, whose slots are 64-bit already: the mask word is `(n - 1) * 8` and `rsi` is `8 n`. -/
 theorem zwArgs_gen (t : GenImg) (s : MachineData)
@@ -93,14 +93,14 @@ theorem zwArgs_gen (t : GenImg) (s : MachineData)
     (hrsi : s.regs.rsi.toBitVec = BitVec.ofNat 64 ((t.n - 1) * 8) + 8#64) :
     ZeroSide.zwC.args ⟨t.base, t.slots⟩ s := by
   have hn : t.n = 2 ^ t.lg := rfl
-  have hn56 : (2 : Nat) ^ t.lg ≤ 2 ^ 56 := Nat.pow_le_pow_right (by omega) hlg56
+  have hn56 : (2 : Nat) ^ t.lg ≤ 2 ^ 56 := Nat.pow_le_pow_right (by lia) hlg56
   obtain ⟨c, hc1, hc⟩ := two_pow_eight hlg3
   refine ⟨hal, gen_words_len t.slots (hlen.trans hn) hlg3, ?_, hrdi, ?_⟩
   · show t.base.toNat + 8 * t.slots.length ≤ 2 ^ 64
-    rw [hlen]; omega
+    rw [hlen]; lia
   · show s.regs.rsi.toBitVec.toNat = 8 * t.slots.length
     rw [hrsi, hlen, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-    omega
+    lia
 
 /-- **The bytes one hot table's call writes**, from `StoreAcc`'s own field for that table: the call's
 `8 * (join32 slots).length` bytes are the table's `4 * n`. -/
@@ -108,9 +108,9 @@ theorem zwAcc_hot (t : HotImg) (s : MachineData) (hlen : t.slots.length = t.n) (
     (h : WrOK t.base (4 * t.n)) : ZeroSide.zwC.acc ⟨t.base, join32 t.slots⟩ s := by
   obtain ⟨c, hc1, hc⟩ := two_pow_sixteen hlg4
   have hn : t.n = 2 ^ t.lg := rfl
-  have heven : t.slots.length % 2 = 0 := by omega
+  have heven : t.slots.length % 2 = 0 := by lia
   show WrOK t.base (8 * (join32 t.slots).length)
-  rw [length_join32 _ heven, hlen, show 8 * (t.n / 2) = 4 * t.n by omega]
+  rw [length_join32 _ heven, hlen, show 8 * (t.n / 2) = 4 * t.n by lia]
   exact h
 
 /-- **The bytes T_GEN's call writes**: `GenAcc` exactly. -/

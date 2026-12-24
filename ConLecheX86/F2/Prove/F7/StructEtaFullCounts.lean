@@ -45,7 +45,7 @@ theorem lt_of_listAt {ws : List (BitVec 64)} {lim p : Nat} {hs : List Nat}
     (hL : ListAt ws lim p hs) (hlim : lim ≤ ws.length) : p < ws.length := by
   have h1 := hL.1
   unfold listWords at h1
-  omega
+  lia
 
 /-- **The count cell, carved out of the word block at the machine's own address.**  `r` is the register the
 list head is in; the first factor is what `counts_suffix` reads, the rest is what goes into its frame. -/
@@ -64,6 +64,6 @@ theorem count_cell_val {ws : List (BitVec 64)} {lim p : Nat} {hs : List Nat}
   have h := fld_count_of_listAt hL
   simp only [ConLecheX86.Prove.Store.fld, Nat.pow_zero, Nat.div_one] at h
   simp only [BitVec.extractLsb'_toNat, Nat.shiftRight_zero]
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.F7.StructEtaFullCounts

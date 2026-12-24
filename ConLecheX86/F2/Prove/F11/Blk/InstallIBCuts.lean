@@ -124,7 +124,7 @@ theorem MidOK.dl_out {a : IArgs T InA} {CR : T.V.Env → BitVec 64 → CInfoH �
       ∀ fv ∈ fvs, ConLecheX86.Prove.F7.FireLive m.σ.store fv := by
   obtain ⟨hd0, hd1, hlen, hts, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hdesc, fvs, hfl, hfe, hlive⟩ := h
   have hk : m.tbs.length ≤ m.cs.length := by
-    rw [hlen, hfull]; simp [BlockShape.k]; omega
+    rw [hlen, hfull]; simp [BlockShape.k]; lia
   refine ⟨fvs, ⟨ConLecheX86.Prove.F11.Blk.IIns.dlTbs m.tbs m.cs.length, ?_, ?_, ?_, ?_, ?_, hfl, hfe⟩, hlive⟩
   · rw [ConLecheX86.Prove.F11.Blk.IIns.dlTbs_filterMap _ _ hk]; exact hts
   · rw [hd0, hfull]

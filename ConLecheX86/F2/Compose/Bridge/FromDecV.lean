@@ -69,7 +69,7 @@ theorem fromDecVC_of_native {V : Tables2} (G : GenPart V) (Lp : LimbPartT V G) {
   have hm : ConLecheX86.F2.Prove.Nat.Node.fromDecC.Meets d e := by
     by_cases hd64 : d < 2 ^ 64
     · exact h.mono_room hd hd64
-    · exact Contract.Meets.of_large (by omega) e
+    · exact Contract.Meets.of_large (by lia) e
   refine Contract.Meets.refine hm ?_
   intro y t _ _ hargs hacc _
   obtain ⟨hso, hvok, hlr, hdig, hsi⟩ := hargs

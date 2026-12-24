@@ -33,7 +33,7 @@ theorem meets_of_region {α : Type} {c : Contract α} {lab : String}
     (h : ∀ x R ra t, (cuts c lab x R ra t).Region (c.Outcome 0 x R ra t) .entry) :
     c.Meets 0 (Kraken.Labels.label! lab) := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts c lab x R ra t).runs_label (fun | .entry => h x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
@@ -59,11 +59,11 @@ theorem hdrOK_lvl {w : BitVec 64} {v : Node} {hd : Hdr} {res : Bool} {tag : Nat}
     (hw : w.toNat = tag + 1024 + 512 * (if b then 1 else 0)) (htag : tag < 256) (ht : tagOf v = tag)
     (hfv : hd.fv = false) (hlp : hd.lp = b) (hres : res = false) (hlbr : hd.lbr = 0) : HdrOK w v hd res := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · rw [ht]; unfold fld; rw [hw]; cases b <;> simp <;> omega
-  · rw [hfv]; unfold fld; rw [hw]; cases b <;> simp <;> omega
-  · rw [hlp]; unfold fld; rw [hw]; cases b <;> simp <;> omega
-  · rw [hres]; unfold fld; rw [hw]; cases b <;> simp <;> omega
-  · rw [hlbr]; unfold fld; rw [hw]; cases b <;> simp <;> omega
+  · rw [ht]; unfold fld; rw [hw]; cases b <;> simp <;> lia
+  · rw [hfv]; unfold fld; rw [hw]; cases b <;> simp <;> lia
+  · rw [hlp]; unfold fld; rw [hw]; cases b <;> simp <;> lia
+  · rw [hres]; unfold fld; rw [hw]; cases b <;> simp <;> lia
+  · rw [hlbr]; unfold fld; rw [hw]; cases b <;> simp <;> lia
 
 omit [XHost] in
 /-- `andl $512, %edi; orl $c, %edi` (bit 9 of `c` clear): `c + 512 · bit 9 of x`, zero-extended. -/
@@ -73,14 +73,14 @@ theorem or512_toNat (x : BitVec 32) {c : Nat} (hc : c < 2 ^ 32) (h512 : 512 ||| 
   have hlt := BitVec.isLt (x &&& 512#32 ||| BitVec.ofNat 32 c)
   have h5 : (512#32).toNat = (2 ^ 1 - 1) <<< 9 := by decide
   have hc' : (BitVec.ofNat 32 c).toNat = c := by rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt hc
-  rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by omega), BitVec.toNat_or, BitVec.toNat_and, h5, hc',
+  rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by lia), BitVec.toNat_or, BitVec.toNat_and, h5, hc',
     and_mask]
   have hb : x.toNat / 2 ^ 9 % 2 ^ 1 = (if x.toNat.testBit 9 then 1 else 0) := by
     rw [Nat.testBit_eq_decide_div_mod_eq]
     have := Nat.mod_lt (x.toNat / 2 ^ 9) (show 0 < 2 ^ 1 by decide)
     by_cases h : x.toNat / 2 ^ 9 % 2 = 1
     · simp [h]
-    · have h0 : x.toNat / 2 ^ 9 % 2 = 0 := by omega
+    · have h0 : x.toNat / 2 ^ 9 % 2 = 0 := by lia
       simp [h0]
   rw [hb]
   by_cases h : x.toNat.testBit 9 = true
@@ -106,13 +106,13 @@ theorem kid_lt {st : Store} {img : StoreImg} (hok : StoreImgOK st img) {h : Nat}
   have h2 := hok.wf.top_le
   have h3 := hok.wf.cap_le
   have h4 := hok.arena.len
-  omega
+  lia
 
 omit [XHost] in
 /-- A zero-extended 32-bit value as a packed key with a zero high half. -/
 theorem pack0 {r : BitVec 64} {u : Nat} (hr : r.toNat = u) (hu : u < 2 ^ 32) : r = pack u 0 := by
   apply BitVec.eq_of_toNat_eq
   rw [pack_toNat hu (by decide), hr]
-  omega
+  lia
 
 end ConLecheX86.Prove.Store.MakerTail

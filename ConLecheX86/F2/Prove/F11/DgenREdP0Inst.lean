@@ -167,11 +167,11 @@ noncomputable def lawsEd_P0C (nd : Nat) (nds : Nds) (a : IArgs T GA) (ha : EntOK
       ovl_cell := hovlC
       ovl_acc := hovlA
       ovl_len := hovlL
-      need_pb := by show 128 + (48 + nds.pb) ≤ nd + 128; omega
-      need_rto := by show 128 + (nds.rto + 144) ≤ nd + 128; omega
-      need_fe := by show 128 + (nds.fe + 48) ≤ nd + 128; omega
-      need_ru := by show 128 + (nds.ru + 400) ≤ nd + 128; omega
-      need_pop := by show 128 + nds.pop ≤ nd + 128; omega
+      need_pb := by show 128 + (48 + nds.pb) ≤ nd + 128; lia
+      need_rto := by show 128 + (nds.rto + 144) ≤ nd + 128; lia
+      need_fe := by show 128 + (nds.fe + 48) ≤ nd + 128; lia
+      need_ru := by show 128 + (nds.ru + 400) ≤ nd + 128; lia
+      need_pop := by show 128 + nds.pop ≤ nd + 128; lia
       view_ret := fun _ => rfl
       res_ret := fun _ _ _ h => h
       out_ret := DgenREdOR.edO_out_ret_C T nd nds a (shOf a.a).2.2.2

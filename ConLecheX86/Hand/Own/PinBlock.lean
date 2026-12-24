@@ -26,7 +26,7 @@ theorem run_imageSet [Host] {code ro : Program} {k0 k1 : Nat} (hro : Code ro k1)
       (((Host.addrOf (k1 + pre.length)).toBitVec.toNat + m) % 2 ^ 64) := by
   intro m hm
   have hb := backToBack_ro hro hdata pre.length hsplit rfl
-  obtain ⟨i, d, hi, i', hi', he⟩ := runBytes_cover _ run pre.length hb m (by omega)
+  obtain ⟨i, d, hi, i', hi', he⟩ := runBytes_cover _ run pre.length hb m (by lia)
   have hro' : ro[pre.length + i]? = some d := by
     rw [hsplit, List.append_assoc, List.getElem?_append_right (Nat.le_add_right _ _), Nat.add_sub_cancel_left,
       List.getElem?_append_left (by
@@ -51,7 +51,7 @@ theorem wordBytes_length (ws : List Int64) : (wordBytes ws).length = 8 * ws.leng
   | nil => rfl
   | cons w ws ih =>
     simp only [wordBytes, List.flatMap_cons, List.length_append, quadBytes_length, List.length_cons] at ih ⊢
-    rw [ih]; omega
+    rw [ih]; lia
 
 /-- A run of `.quad` literals has the bytes of its words, at every addressing function. -/
 theorem runBytes_quads [Kraken.Labels] (addr : Nat → Int64) :
@@ -103,7 +103,7 @@ theorem pnA_eq (hro : Code ro k1) (hdata : ∀ d ∈ ro, isInstrDir d = false)
   rw [quadDir, dirImage_quad, quadBytes_length] at h2
   rw [e0] at h1
   show (Kraken.Labels.label! "pn_data__bytes").toBitVec = (Kraken.Labels.label! "pn_data__len").toBitVec + 8#64
-  rw [bytesA_eq hro hsplit, lenA_eq hro hsplit, show pre.length + 2 = pre.length + 1 + 1 by omega, h2, h1]
+  rw [bytesA_eq hro hsplit, lenA_eq hro hsplit, show pre.length + 2 = pre.length + 1 + 1 by lia, h2, h1]
   rw [Int64.toBitVec_add, Int64.toBitVec_add, Int64.toBitVec_ofNat', Int64.toBitVec_ofNat']
   simp
 

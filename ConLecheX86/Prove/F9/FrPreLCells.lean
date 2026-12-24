@@ -64,7 +64,7 @@ theorem cellsAt_append' (S : BitVec 64) (l₁ l₂ : List (Nat × BitVec 64)) :
 
 /-- `W' + c` as a number, when it does not wrap. -/
 theorem toNat_at {W : BitVec 64} {c : Nat} (h : W.toNat + c < 2 ^ 64) : (at' W c).toNat = W.toNat + c := by
-  have hc : c < 2 ^ 64 := by omega
+  have hc : c < 2 ^ 64 := by lia
   rw [at', BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hc, Nat.mod_eq_of_lt h]
 
 theorem c_ord : W_ORD + C_ORD < W_END := by decide
@@ -88,8 +88,8 @@ omit [XHost] in
 `wbase_aligned`). -/
 theorem wal_of_call (a : CallArgs) (hs : SliceOk a.work a.wlen) (hb : BootOK a) : (Wof a).toNat % 8 = 0 := by
   have hb' : (ConLecheX86.Prove.F9.ClCheck.padOf a.work).toNat + 2097152 ≤ a.wlen := hb
-  have h2 := wbase_aligned a.work a.wlen hs (by omega)
+  have h2 := wbase_aligned a.work a.wlen hs (by lia)
   have hwa : (Wof a).toNat % 2 ^ 21 = 0 := h2.2
-  omega
+  lia
 
 end ConLecheX86.Prove.F9.FrPreLCells

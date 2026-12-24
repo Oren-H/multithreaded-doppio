@@ -58,7 +58,7 @@ theorem door_call [XHost] {V : Tables2} {dm dd' : Nat}
     (F := StoreCells2 s.regs.r15.toBitVec s.regs.r14.toBitVec g.img ∗ V.cells s.regs.r14.toBitVec g.vi ∗
       (((s.regs.r14.toBitVec + 56#64) ↦₆₄ g.lim) ∗ ((s.regs.r14.toBitVec + 448#64) ↦₆₄ g.top) ∗ ((s.regs.r14.toBitVec + 456#64) ↦₆₄ BitVec.ofNat 64 g.k)) ∗
       ConLecheX86.Prove.Store.pointsToWords32 (g.top - BitVec.ofNat 64 (4 * g.vs.length)) g.vs ∗ F)
-    htgt1 hold (by omega) hD ?_ hal hdf ⟨hwl, hwb, hsl, fun h => absurd h (one_ne_numW hN), hbp⟩ ?_ ?_ ?_ ?_
+    htgt1 hold (by lia) hD ?_ hal hdf ⟨hwl, hwb, hsl, fun h => absurd h (one_ne_numW hN), hbp⟩ ?_ ?_ ?_ ?_
   · refine Entails.trans hmem (sepConj_mono_right (Entails.of_eq ?_))
     show _ = OldMemW s.regs.r14.toBitVec _ 1#32 ∗ _
     simp only [WalkCellsM, WalkCells, StateCells, OldMemW]
@@ -69,7 +69,7 @@ theorem door_call [XHost] {V : Tables2} {dm dd' : Nat}
     refine wpS_callR' (c := goMC V dm true dd')
       (x := { g with gen := gen', ws := wo', c48 := kd48 g.k s.regs.rbp.toBitVec.toNat, mi := true, q := Rest.none }) (D := D)
       (F := NumCells s.regs.r14.toBitVec { nst with old := nst.num } ∗ F) (fun m _ pr => htgt2 _ m trivial pr) hgo hroom hD ?_ hal rfl
-      (hA _ gen' wo' hdi rfl rfl h13 hl hsl' hmo) ?_ ?_ ⟨hsa, hva, hwW, hrA⟩ (hstk.mono (by omega) (by omega))
+      (hA _ gen' wo' hdi rfl rfl h13 hl hsl' hmo) ?_ ?_ ⟨hsa, hva, hwW, hrA⟩ (hstk.mono (by lia) (by lia))
     · refine sepConj_mono_right (Entails.of_eq ?_)
       show OldMem s.regs.r14.toBitVec _ gen' wo' (kd48 s.regs.rcx.toBitVec.toNat s.regs.rbp.toBitVec.toNat) { nst with old := nst.num } ∗ _ =
         (StoreCells2 s.regs.r15.toBitVec s.regs.r14.toBitVec g.img ∗ V.cells s.regs.r14.toBitVec g.vi ∗
@@ -92,6 +92,6 @@ theorem door_call [XHost] {V : Tables2} {dm dd' : Nat}
   · intro ra a' s' he _
     exact he.elim
   · exact ⟨hsa.state, hwW⟩
-  · exact hstk.mono (by omega) (by omega)
+  · exact hstk.mono (by lia) (by lia)
 
 end ConLecheX86.F2.Prove.Walk.Door

@@ -47,7 +47,7 @@ structure GrpOK (gws : List (BitVec 64)) (G : BitVec 64) (grp : List (Handle × 
   le : 8 * (grp.length + 1) ≤ 2 ^ 64
 
 /-- `8 * (n + 1)` is the view's way of writing the rounds' `8 + 8 * n`. -/
-theorem grp_bytes (n : Nat) : 8 * (n + 1) = 8 + 8 * n := by omega
+theorem grp_bytes (n : Nat) : 8 * (n + 1) = 8 + 8 * n := by lia
 
 theorem GrpOpen_RO {gws : List (BitVec 64)} {G : BitVec 64} {grp : List (Handle × Handle)}
     (h : GrpOK gws G grp) : GrpOpen G gws grp.length ⊢ GrpRO G grp :=
@@ -221,17 +221,17 @@ theorem frame72 {lo r : BitVec 64} (h : lo.toNat + 72 ≤ r.toNat) :
         (memRegion (r - 24#64) 8 ∗ (memRegion (r - 16#64) 8 ∗ (memRegion (r - 8#64) 8 ∗
           memRegion lo ((r - 72#64).toNat - lo.toNat)))))) := by
   have hr := r.isLt
-  have e72 : (r - 72#64).toNat = r.toNat - 72 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have s0 := memRegion_split (r - 72#64) 24 48 (by omega)
-  have s1 := memRegion_split (r - 48#64) 16 32 (by omega)
-  have s2 := memRegion_split (r - 32#64) 8 24 (by omega)
-  have s3 := memRegion_split (r - 24#64) 8 16 (by omega)
-  have s4 := memRegion_split (r - 16#64) 8 8 (by omega)
-  have a0 : r - 72#64 + BitVec.ofNat 64 24 = r - 48#64 := by bv_omega
-  have a1 : r - 48#64 + BitVec.ofNat 64 16 = r - 32#64 := by bv_omega
-  have a2 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by bv_omega
-  have a3 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by bv_omega
-  have a4 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by bv_omega
+  have e72 : (r - 72#64).toNat = r.toNat - 72 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have s0 := memRegion_split (r - 72#64) 24 48 (by lia)
+  have s1 := memRegion_split (r - 48#64) 16 32 (by lia)
+  have s2 := memRegion_split (r - 32#64) 8 24 (by lia)
+  have s3 := memRegion_split (r - 24#64) 8 16 (by lia)
+  have s4 := memRegion_split (r - 16#64) 8 8 (by lia)
+  have a0 : r - 72#64 + BitVec.ofNat 64 24 = r - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a1 : r - 48#64 + BitVec.ofNat 64 16 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a2 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a3 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a4 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   simp only [Nat.reduceAdd] at s0 s1 s2 s3 s4
   rw [a0] at s0; rw [a1] at s1; rw [a2] at s2; rw [a3] at s3; rw [a4] at s4
   rw [memRegion_split_below (n := 72) h, e72]
@@ -248,8 +248,8 @@ theorem words64_region (a : BitVec 64) (ws : List (BitVec 64)) (h : 8 * ws.lengt
     exact entails_refl _
   | cons w ws ih =>
     rw [pointsToWords64_cons, List.length_cons,
-      show 8 * (ws.length + 1) = 8 + 8 * ws.length by omega, memRegion_split _ 8 _ (by simp at h; omega)]
-    exact sepConj_mono (pointsTo64_memRegion _ _) (ih _ (by simp at h; omega))
+      show 8 * (ws.length + 1) = 8 + 8 * ws.length by lia, memRegion_split _ 8 _ (by simp at h; lia)]
+    exact sepConj_mono (pointsTo64_memRegion _ _) (ih _ (by simp at h; lia))
 
 /-! ## Opening the precondition -/
 

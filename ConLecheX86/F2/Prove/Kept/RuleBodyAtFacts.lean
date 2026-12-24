@@ -81,7 +81,7 @@ theorem cacc [XHost] {e : EnvImg} (h : EnvAcc e) (ovl : Bool) : WrOK (cB e ovl) 
 
 theorem crec_addr {b : BitVec 64} {L o : Nat} (hb : b.toNat + 8 * L ≤ 2 ^ 64) (ho : o + 6 ≤ L) :
     (b + BitVec.ofNat 64 (8 * o)).toNat = b.toNat + 8 * o := by
-  simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
 
 /-! ## Narrow compares -/
 
@@ -89,19 +89,19 @@ theorem sw8_k {w : BitVec 64} {k : Nat} (hk : k < 256) (h : BitVec.setWidth 8 w 
     fld w 0 8 = k := by
   have h2 := congrArg BitVec.toNat h
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h2
-  simp only [fld, Nat.pow_zero, Nat.div_one]
-  omega
+  simp only [ConLecheX86.Prove.Store.fld, Nat.pow_zero, Nat.div_one]
+  lia
 
 theorem crec_kind6 {ws : List (BitVec 64)} {lim o : Nat} {c : CInfoH} (h : CRecOK ws lim o c)
     (hk : fld (ws.getD o 0) 0 8 = 6) : ∃ cvF2 mI rP isK rules, c = .recInfo cvF2 mI rP isK rules := by
   obtain ⟨-, -, -, -, hK⟩ := h
   cases c with
   | recInfo cvF2 mI rP isK rules => exact ⟨_, _, _, _, _, rfl⟩
-  | axiomInfo _ => simp only [KindAt] at hK; omega
-  | thmInfo _ => simp only [KindAt] at hK; omega
-  | defnInfo _ _ _ => simp only [KindAt] at hK; omega
-  | indInfo _ _ => simp only [KindAt] at hK; omega
-  | ctorInfo _ _ _ _ => simp only [KindAt] at hK; omega
+  | axiomInfo _ => simp only [KindAt] at hK; lia
+  | thmInfo _ => simp only [KindAt] at hK; lia
+  | defnInfo _ _ _ => simp only [KindAt] at hK; lia
+  | indInfo _ _ => simp only [KindAt] at hK; lia
+  | ctorInfo _ _ _ _ => simp only [KindAt] at hK; lia
 
 /-! ## The scan -/
 
@@ -159,9 +159,9 @@ theorem enode_words {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h
   have h2 : st.top ≤ st.cap := hok.wf2.top_le
   have h4 : img.us.length = st.cap := hok.arena.len
   have h3 : 3 ≤ ent.node.words := by
-    rw [hev]; cases v <;> simp only [Node.words] <;> (try split) <;> omega
+    rw [hev]; cases v <;> simp only [Node.words] <;> (try split) <;> lia
   have h5 := Node.words_le_units ent.node
-  omega
+  lia
 
 theorem lam_of_tag {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat}
     (hd : (st.decodeE h).isSome) (h6 : fld (hdrAt img.us h) 0 8 = 6) :
@@ -177,7 +177,7 @@ theorem lam_of_tag {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h 
     refine ⟨t, b, hv, ?_, hdb⟩
     have hf' : img.us.getD (h + 2) 0#32 = BitVec.ofNat 32 b := hf.2
     have hc := hok.wf2.cap_le
-    have hl : b < 2 ^ 32 := by have := Nat.lt_trans hb hh; simp only [Handle] at *; omega
+    have hl : b < 2 ^ 32 := by have := Nat.lt_trans hb hh; simp only [Handle] at *; lia
     rw [hf', BitVec.toNat_ofNat, Nat.mod_eq_of_lt hl]
   | _ => simp [tagOf] at htag
 

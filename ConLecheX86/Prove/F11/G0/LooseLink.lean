@@ -28,13 +28,13 @@ theorem view_ok {s : σ} {h : Handle} {w : NodeE} (hv : (IndCtx.store s).viewE? 
 
 /-! ## Arithmetic on `Nat` -/
 
-theorem lt_of_add3 {h fuel : Nat} (hlt : h + 3 < 3 * (fuel + 1)) : h < 3 * fuel := by omega
+theorem lt_of_add3 {h fuel : Nat} (hlt : h + 3 < 3 * (fuel + 1)) : h < 3 * fuel := by lia
 
 theorem kid_fuel {h c fuel : Nat} (hc : c + 3 ≤ h) (hlt : h + 3 < 3 * (fuel + 1)) : c + 3 < 3 * fuel := by
-  omega
+  lia
 
 theorem top_fuel {e : Nat} (h32 : e ≤ 2 ^ 32) : e + 3 < 3 * coreWalkFuel := by
-  unfold coreWalkFuel; omega
+  unfold coreWalkFuel; lia
 
 /-! ## The cutoff runs -/
 
@@ -182,7 +182,7 @@ theorem hlbGo_run {s : σ} (hwf : (IndCtx.store s).WF) : ∀ (fuel : Nat)
     ∃ m', LMemo m' (IndCtx.store s) ∧
       (hasLooseBVarBGoSh memo i fuel h : AM σ (Bool × Std.HashMap (Handle × Nat) Bool)) s =
         .ok ((Expr.hasLooseBVarB i E, m'), s)
-  | 0, memo, i, h, E, _, hlt, _ => absurd hlt (by omega)
+  | 0, memo, i, h, E, _, hlt, _ => absurd hlt (by lia)
   | fuel + 1, memo, i, h, E, hd, hlt, hm => by
     have hvs := ConLecheX86.Prove.F11.WalkPureAux.viewE_isSome_of_decodeE (by rw [hd]; rfl)
     obtain ⟨w, hv⟩ := Option.isSome_iff_exists.mp hvs
@@ -349,7 +349,7 @@ theorem hlbFast_link (s : σ) (rest : Handle) (hwf : (IndCtx.store s).WF)
   have hle : @LE.le Nat instLENat rest (2 ^ 32) := by
     have h1 := hwf.top_le
     have h2 := hwf.cap_le
-    omega
+    lia
   obtain ⟨m', -, hrun⟩ := hlbGo_run hwf coreWalkFuel ∅ 0 rest E hE (top_fuel hle) LMemo.empty
   refine ⟨Expr.hasLooseBVarB 0 E, ?_, ?_⟩
   · rw [ConLecheX86.Link.pg_looseBVarBS_spec hwf hE, Expr.hasLooseBVarB_eq]

@@ -16,33 +16,33 @@ open ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Dread ConLecheX86.Prove.F11.Dre
 set_option linter.unusedVariables false
 
 /-- A bound in `Nat` (a `Handle`-typed one is invisible to `omega`). -/
-theorem ms_lt32 {a b : Nat} (h : a + 3 ≤ b) (hb : b < 2 ^ 32) : a < 2 ^ 32 := by omega
+theorem ms_lt32 {a b : Nat} (h : a + 3 ≤ b) (hb : b < 2 ^ 32) : a < 2 ^ 32 := by lia
 
 /-- The low half of a packed word, as `movl` leaves it, read as a number. -/
 theorem ms_pack_lo_toNat {p q : Nat} (hp : p < 2 ^ 32) (hq : q < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (ConLecheX86.Prove.Store.pack p q))).toNat = p := by
   simp only [ConLecheX86.Prove.Store.pack, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem ms_byte {w : BitVec 64} {k : Nat} (h : ConLecheX86.Prove.Store.fld w 0 8 = k) :
     BitVec.setWidth 32 (BitVec.setWidth 8 w) = BitVec.ofNat 32 k := by
   unfold ConLecheX86.Prove.Store.fld at h
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem ms_fld_of_byte {w : BitVec 64} {k : Nat} (hk : k < 256)
     (h : BitVec.setWidth 32 (BitVec.setWidth 8 w) = BitVec.ofNat 32 k) : ConLecheX86.Prove.Store.fld w 0 8 = k := by
   have := congrArg BitVec.toNat h
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this
   unfold ConLecheX86.Prove.Store.fld
-  omega
+  lia
 
 theorem ms_lo32_fld (w : BitVec 64) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 w)).toNat = ConLecheX86.Prove.Store.fld w 0 32 := by
   unfold ConLecheX86.Prove.Store.fld
   simp only [BitVec.toNat_setWidth]
-  omega
+  lia
 
 /-- A record whose kind byte is 4 is an inductive's. -/
 theorem ms_kind4 {ws : List (BitVec 64)} {lim o : Nat} {c : CInfoH} (hc : ConLecheX86.Prove.Env.CRecOK ws lim o c)
@@ -68,7 +68,7 @@ theorem ms_npc0 {ws : List (BitVec 64)} {lim o : Nat} {c : CInfoH} (hc : ConLech
   | _ => rfl
 
 theorem ms_toNat32 {p : Nat} (hp : p < 2 ^ 32) : (BitVec.ofNat 64 p).toNat = p := by
-  rw [BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_ofNat]; lia
 
 variable (T : TierI) [XHost]
 

@@ -30,7 +30,7 @@ theorem PredSt.live_msb {N : Nat} {r12 r13 : BitVec 64} {g : Rd} (hP : PredSt N 
     · rw [hi, e, h255] at hs; exact Bool.noConfusion hs
     · cases hd with
       | img pre hpre a1 a2 a3 => exact a1
-      | dead a1 => omega
+      | dead a1 => lia
 
 omit [XHost] in
 /-- The loops' words set for the ids' digits: six to eight of them. -/
@@ -40,8 +40,8 @@ theorem LiveN.words {n N : Nat} {r13 : BitVec 64} {g : Rd} {w : BitVec 32} {v : 
   have key : ∀ a b : Fin 10, 3 ≤ a.1 → 3 ≤ b.1 → BitVec.ofInt 32 ((a.1 : Int) - 8) = BitVec.ofInt 32 ((b.1 : Int) - 8) → a = b := by decide
   have key2 : ∀ a : Fin 10, 3 ≤ a.1 → BitVec.ofInt 32 ((a.1 : Int) - 8) ≠ 99#32 := by decide
   rcases hwv with h | ⟨m, h6, h8, e1, e2⟩
-  · exact absurd ((a1.symm.trans hw).trans h) (key2 ⟨n, by omega⟩ h3)
-  · have e := congrArg Fin.val (key ⟨n, by omega⟩ ⟨m, by omega⟩ h3 (by show 3 ≤ m; omega) ((a1.symm.trans hw).trans e1))
+  · exact absurd ((a1.symm.trans hw).trans h) (key2 ⟨n, by lia⟩ h3)
+  · have e := congrArg Fin.val (key ⟨n, by lia⟩ ⟨m, by lia⟩ h3 (by show 3 ≤ m; lia) ((a1.symm.trans hw).trans e1))
     have e' : n = m := e
     subst e'
     exact ⟨h6, h8, e1, e2⟩
@@ -50,24 +50,24 @@ omit [XHost] in
 theorem LiveN.nine_of {n N : Nat} {r13 : BitVec 64} {g : Rd} (h : LiveN n N r13 g) (h3 : 3 ≤ n) (h9 : n ≤ 9) (hw : g.off = 1#32) : n = 9 := by
   obtain ⟨d1, d2, a1, -⟩ := h
   have key : ∀ a : Fin 10, 3 ≤ a.1 → BitVec.ofInt 32 ((a.1 : Int) - 8) = 1#32 → a.1 = 9 := by decide
-  exact key ⟨n, by omega⟩ h3 (a1.symm.trans hw)
+  exact key ⟨n, by lia⟩ h3 (a1.symm.trans hw)
 
 omit [XHost] in
 theorem sext32 (b : BitVec 32) : BitVec.setWidth 32 (BitVec.signExtend 64 b) = b := by
   apply BitVec.eq_of_getLsbD_eq
   intro i hi
   rw [BitVec.getLsbD_setWidth, BitVec.getLsbD_signExtend]
-  simp [hi]; omega
+  simp [hi]; lia
 
 omit [XHost] in
 theorem ge20 {c : BitVec 64} (h : c.slt 20#64 = false) : 20 ≤ c.toInt := by
   have h' : ¬ c.toInt < (20#64 : BitVec 64).toInt := by
     intro hc; rw [BitVec.slt_iff_toInt_lt.2 hc] at h; exact Bool.noConfusion h
-  rw [show (20#64 : BitVec 64).toInt = 20 from rfl] at h'; omega
+  rw [show (20#64 : BitVec 64).toInt = 20 from rfl] at h'; lia
 
 /-- The counter's bound with twenty owed. -/
 theorem CntOK.keep20 {ls : List (List UInt8)} {k top limit room ne cap : Nat} {c : BitVec 64} (h : CntOK ls k top limit room ne cap c) :
-    CntOK ls k top limit room ne cap c 20 := ⟨by have := h.low; omega, h.bytes, h.arena, h.slots, h.ids⟩
+    CntOK ls k top limit room ne cap c 20 := ⟨by have := h.low; lia, h.bytes, h.arena, h.slots, h.ids⟩
 
 /-- Twenty taken, not enough or enough: owed until the line's end. -/
 theorem CntOK.take20 {ls : List (List UInt8)} {k top limit room ne cap : Nat} {c : BitVec 64} (h : CntOK ls k top limit room ne cap c) (hk : off ls k < 2 ^ 64) :
@@ -75,23 +75,23 @@ theorem CntOK.take20 {ls : List (List UInt8)} {k top limit room ne cap : Nat} {c
   have hlow := h.low
   have hlt := c.toInt_lt
   have e : (c - 20#64).toInt = c.toInt - 20 := by
-    rw [BitVec.toInt_sub, show (20#64 : BitVec 64).toInt = 20 from rfl, Int.bmod_eq_of_le] <;> omega
-  refine ⟨by rw [e]; omega, ?_, ?_, ?_, ?_⟩ <;> rw [e] <;> intro h0
-  · have := h.bytes (by omega); omega
-  · have := h.arena (by omega); omega
-  · have := h.slots (by omega); omega
-  · have := h.ids (by omega); omega
+    rw [BitVec.toInt_sub, show (20#64 : BitVec 64).toInt = 20 from rfl, Int.bmod_eq_of_le] <;> lia
+  refine ⟨by rw [e]; lia, ?_, ?_, ?_, ?_⟩ <;> rw [e] <;> intro h0
+  · have := h.bytes (by lia); lia
+  · have := h.arena (by lia); lia
+  · have := h.slots (by lia); lia
+  · have := h.ids (by lia); lia
 
 omit [XHost] in
 theorem exlt {b : BitVec 32} : (BitVec.setWidth 64 b).toNat < 2 ^ 32 := by
-  rw [BitVec.toNat_setWidth]; have := b.isLt; omega
+  rw [BitVec.toNat_setWidth]; have := b.isLt; lia
 
 omit [XHost] in
 /-- The compare with the top's word. -/
 theorem top_n {r : BitVec 64} {n : Nat} (hr : r.toNat < 2 ^ 32) (h : r + 3#64 = BitVec.ofNat 64 n) (hn : n < 2 ^ 64) : r.toNat + 3 = n := by
   have h1 := congrArg BitVec.toNat h
   rw [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hn] at h1
-  omega
+  lia
 
 inductive HdCut where
   | head
@@ -130,12 +130,12 @@ theorem lamh_nine {k : Nat} (hk : XInfixAt code k) (LG : LGT) (room : Room) (dc 
   have ⟨hsr, hsw⟩ := hstk
   rw [hsp] at hsr hsw
   have hr10 := hF.r10
-  have htop64 : q.img.top < 2 ^ 64 := by have := hok.1.st.wf2.cap_le; have := hok.1.st.wf2.top_le; have := hok.1.st.top; omega
+  have htop64 : q.img.top < 2 ^ 64 := by have := hok.1.st.wf2.cap_le; have := hok.1.st.wf2.top_le; have := hok.1.st.top; lia
   have hoe : ∀ m, m ⊨ LoopMem dc x (LpWords t.regs.r14.toBitVec w v ∗ R) ra t q g s.regs.rsp.toBitVec → m ⊨ LoopMem dc x (LpInv t.regs.r14.toBitVec ∗ R) ra t q g s.regs.rsp.toBitVec :=
     fun m hm => lp_memi hwv hm
   have hoff64 : off x.ls j < 2 ^ 64 := by
     have hLA : ConLecheX86.Prove.F1.PsView.LinesAt x.ls x.L := hC.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-    have := in_bytes hLA hF.lt (Nat.zero_le _) (show 64 ≤ 64 by omega); have := hLA.2.2.2; omega
+    have := in_bytes hLA hF.lt (Nat.zero_le _) (show 64 ≤ 64 by lia); have := hLA.2.2.2; lia
   clear hacc
   simp only [LoopMem, PCells, IdCells, toW, StoreCells2, LpWords]
   rw [← h14, ← h15]
@@ -155,7 +155,7 @@ theorem lamh_nine {k : Nat} (hk : XInfixAt code k) (LG : LGT) (room : Room) (dc 
     obtain ⟨n, n3, n9, hlive⟩ := hF.regs.2.2.2.live_msb (by rw [← hbp]; exact c2)
     obtain rfl := hlive.nine_of n3 n9 hof
     obtain ⟨hpos, hdue, hdue9⟩ := hF.regs.2.2.2.last_of hlive n3 n9
-    have hr11 := hF.regs.2.2.1 (fun h => by have h1 := (hdue.top (by omega)).1; rw [h] at h1; exact absurd h1 (by decide))
+    have hr11 := hF.regs.2.2.1 (fun h => by have h1 := (hdue.top (by lia)).1; rw [h] at h1; exact absurd h1 (by decide))
     refine exit_end fun m hm => hq p q { g with cnt := g.cnt - 20#64 } q.ids.ne q.img.top _
       (LpStW.enter (hC.cnt _ rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl) hF.lt hF.win hbx rfl (congrArg (BitVec.ofNat 64) hsz) hr10 hr11 (top_n (hr11.2 ▸ exlt) c3 htop64) hlive hdue hdue9 hF.cnt (ge20 c4)) ?_
     simp only [LoopMem, PCells, IdCells, toW, StoreCells2, LpWords]; simp only [rdCells_loc]; rw [← h14, ← h15]; xsep hm
@@ -181,15 +181,15 @@ theorem lamh_head {k : Nat} (hk : XInfixAt code k) (LG : LGT) (room : Room) (dc 
   rw [hsp] at hsr hsw
   have hLlt := hLA.2.2.2
   have ho64 : off x.ls j + 64 ≤ x.L.length := by
-    have := in_bytes hLA hj (Nat.zero_le _) (show 64 ≤ 64 by omega); omega
+    have := in_bytes hLA hj (Nat.zero_le _) (show 64 ≤ 64 by lia); lia
   have hoe : ∀ m, m ⊨ LoopMem dc x (LpWords t.regs.r14.toBitVec w v ∗ R) ra t q g s.regs.rsp.toBitVec → m ⊨ LoopMem dc x (LpInv t.regs.r14.toBitVec ∗ R) ra t q g s.regs.rsp.toBitVec :=
     fun m hm => lp_memi hwv hm
   have r4 := rd_cur2 (dc := dc) (R := LpWords t.regs.r14.toBitVec w v ∗ R) (ra := ra) (t := t) (q := q) (g := g) (r := s.regs.rsp.toBitVec) hLA hj 4 .W16
     (by decide) (adr hbx 4)
   have k4 := rdok_cur2 hLA hj hrL 4 2 (by decide) (adr hbx 4)
 
-  have hoff64 : off x.ls j < 2 ^ 64 := by omega
-  have htop64 : q.img.top < 2 ^ 64 := by have := hok.1.st.wf2.cap_le; have := hok.1.st.wf2.top_le; have := hok.1.st.top; omega
+  have hoff64 : off x.ls j < 2 ^ 64 := by lia
+  have htop64 : q.img.top < 2 ^ 64 := by have := hok.1.st.wf2.cap_le; have := hok.1.st.wf2.top_le; have := hok.1.st.top; lia
   clear hacc hLP
   simp only [LoopMem, PCells, IdCells, toW, StoreCells2, LpWords] at r4 ⊢
   rw [← h14, ← h15] at r4 ⊢
@@ -198,27 +198,27 @@ theorem lamh_head {k : Nat} (hk : XInfixAt code k) (LG : LGT) (room : Room) (dc 
     simp only [LoopMem, PCells, IdCells, toW, StoreCells2, LpWords]; rw [← h14, ← h15]; exact hm
   · rename_i c0 _
     xcut .nine
-    · exact ⟨LoopRegs.same hL rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl, hj, (wK_lam hhead c0 (by omega)), by decide, rfl, hcnt⟩
+    · exact ⟨LoopRegs.same hL rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl, hj, (wK_lam hhead c0 (by lia)), by decide, rfl, hcnt⟩
     · simp only [LoopMem, PCells, IdCells, toW, StoreCells2, LpWords]; rw [← h14, ← h15]; exact hm
   · rename_i c0 _ _ _
-    refine exit_end fun m hm => hold g _ (LoopRegs.same hL rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl) hcnt.keep20 hj (wK_lam hhead c0 (by omega)) rfl (hoe _ ?_)
+    refine exit_end fun m hm => hold g _ (LoopRegs.same hL rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl) hcnt.keep20 hj (wK_lam hhead c0 (by lia)) rfl (hoe _ ?_)
     simp only [LoopMem, PCells, IdCells, toW, StoreCells2, LpWords]; rw [← h14, ← h15]; exact hm
   · rename_i c0 _ _ _ _
-    refine exit_end fun m hm => hold g _ (LoopRegs.same hL rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl) hcnt.keep20 hj (wK_lam hhead c0 (by omega)) rfl (hoe _ ?_)
+    refine exit_end fun m hm => hold g _ (LoopRegs.same hL rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl) hcnt.keep20 hj (wK_lam hhead c0 (by lia)) rfl (hoe _ ?_)
     simp only [LoopMem, PCells, IdCells, toW, StoreCells2, LpWords]; rw [← h14, ← h15]; exact hm
   ·
     rename_i c0 _ _ _ _ _
     refine exit_end fun m hm => hold { g with cnt := g.cnt - 20#64 } _ ⟨hC.cnt _ rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hbx, hL.2.2.1, hL.2.2.2⟩
-      (hcnt.take20 hoff64) hj (wK_lam hhead c0 (by omega)) rfl (lp_memi hwv ?_)
+      (hcnt.take20 hoff64) hj (wK_lam hhead c0 (by lia)) rfl (lp_memi hwv ?_)
     simp only [LoopMem, PCells, IdCells, toW, StoreCells2, LpWords]; simp only [rdCells_loc]; rw [← h14, ← h15]; xsep hm
   · rename_i c0 c1 _ c2 c3 c4
     have hof : g.off = w := by rw [sext32] at c1; exact c1
     obtain ⟨n, n3, n9, hlive⟩ := hL.2.2.2.live_msb (by rw [← hbp]; exact c2)
     obtain ⟨n6, n8, rfl, rfl⟩ := hlive.words n3 n9 hwv hof
     obtain ⟨hpos, hdue, hdue9⟩ := hL.2.2.2.last_of hlive n3 n9
-    have hr11 := hL.2.2.1 (fun h => by have h1 := (hdue.top (by omega)).1; rw [h] at h1; exact absurd h1 (by decide))
+    have hr11 := hL.2.2.1 (fun h => by have h1 := (hdue.top (by lia)).1; rw [h] at h1; exact absurd h1 (by decide))
     refine exit_end fun m hm => hx n n6 n8 p q { g with cnt := g.cnt - 20#64 } q.ids.ne q.img.top _
-      (LpStW.enter (hC.cnt _ rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl) hj (wK_lam hhead c0 (by omega)) hbx rfl (congrArg (BitVec.ofNat 64) hsz) rfl hr11 (top_n (hr11.2 ▸ exlt) c3 htop64) hlive hdue hdue9 hcnt (ge20 c4)) ?_
+      (LpStW.enter (hC.cnt _ rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl) hj (wK_lam hhead c0 (by lia)) hbx rfl (congrArg (BitVec.ofNat 64) hsz) rfl hr11 (top_n (hr11.2 ▸ exlt) c3 htop64) hlive hdue hdue9 hcnt (ge20 c4)) ?_
     simp only [LoopMem, PCells, IdCells, toW, StoreCells2, LpWords]; simp only [rdCells_loc]; rw [← h14, ← h15]; xsep hm
 
 theorem lamhead_runs {k : Nat} (hk : XInfixAt code k) (LG : LGT) (room : Room) (dc : Nat)
@@ -269,12 +269,12 @@ theorem pih_nine {k : Nat} (hk : XInfixAt code k) (LG : LGT) (room : Room) (dc :
   have ⟨hsr, hsw⟩ := hstk
   rw [hsp] at hsr hsw
   have hr10 := hF.r10
-  have htop64 : q.img.top < 2 ^ 64 := by have := hok.1.st.wf2.cap_le; have := hok.1.st.wf2.top_le; have := hok.1.st.top; omega
+  have htop64 : q.img.top < 2 ^ 64 := by have := hok.1.st.wf2.cap_le; have := hok.1.st.wf2.top_le; have := hok.1.st.top; lia
   have hoe : ∀ m, m ⊨ LoopMem dc x (LpWords t.regs.r14.toBitVec w v ∗ R) ra t q g s.regs.rsp.toBitVec → m ⊨ LoopMem dc x (LpInv t.regs.r14.toBitVec ∗ R) ra t q g s.regs.rsp.toBitVec :=
     fun m hm => lp_memi hwv hm
   have hoff64 : off x.ls j < 2 ^ 64 := by
     have hLA : ConLecheX86.Prove.F1.PsView.LinesAt x.ls x.L := hC.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-    have := in_bytes hLA hF.lt (Nat.zero_le _) (show 64 ≤ 64 by omega); have := hLA.2.2.2; omega
+    have := in_bytes hLA hF.lt (Nat.zero_le _) (show 64 ≤ 64 by lia); have := hLA.2.2.2; lia
   clear hacc
   simp only [LoopMem, PCells, IdCells, toW, StoreCells2, LpWords]
   rw [← h14, ← h15]
@@ -294,7 +294,7 @@ theorem pih_nine {k : Nat} (hk : XInfixAt code k) (LG : LGT) (room : Room) (dc :
     obtain ⟨n, n3, n9, hlive⟩ := hF.regs.2.2.2.live_msb (by rw [← hbp]; exact c2)
     obtain rfl := hlive.nine_of n3 n9 hof
     obtain ⟨hpos, hdue, hdue9⟩ := hF.regs.2.2.2.last_of hlive n3 n9
-    have hr11 := hF.regs.2.2.1 (fun h => by have h1 := (hdue.top (by omega)).1; rw [h] at h1; exact absurd h1 (by decide))
+    have hr11 := hF.regs.2.2.1 (fun h => by have h1 := (hdue.top (by lia)).1; rw [h] at h1; exact absurd h1 (by decide))
     refine exit_end fun m hm => hq p q { g with cnt := g.cnt - 20#64 } q.ids.ne q.img.top _
       (LpStW.enter (hC.cnt _ rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl) hF.lt hF.win hbx rfl (congrArg (BitVec.ofNat 64) hsz) hr10 hr11 (top_n (hr11.2 ▸ exlt) c3 htop64) hlive hdue hdue9 hF.cnt (ge20 c4)) ?_
     simp only [LoopMem, PCells, IdCells, toW, StoreCells2, LpWords]; simp only [rdCells_loc]; rw [← h14, ← h15]; xsep hm
@@ -320,13 +320,13 @@ theorem pih_head {k : Nat} (hk : XInfixAt code k) (LG : LGT) (room : Room) (dc :
   rw [hsp] at hsr hsw
   have hLlt := hLA.2.2.2
   have ho64 : off x.ls j + 64 ≤ x.L.length := by
-    have := in_bytes hLA hj (Nat.zero_le _) (show 64 ≤ 64 by omega); omega
+    have := in_bytes hLA hj (Nat.zero_le _) (show 64 ≤ 64 by lia); lia
   have hoe : ∀ m, m ⊨ LoopMem dc x (LpWords t.regs.r14.toBitVec w v ∗ R) ra t q g s.regs.rsp.toBitVec → m ⊨ LoopMem dc x (LpInv t.regs.r14.toBitVec ∗ R) ra t q g s.regs.rsp.toBitVec :=
     fun m hm => lp_memi hwv hm
   have w0 : Win (bytesU x.L) (off x.ls j) kPiW := win_sub (win_head (c := piHead) hhead) 0 _ (by decide) (by decide)
 
-  have hoff64 : off x.ls j < 2 ^ 64 := by omega
-  have htop64 : q.img.top < 2 ^ 64 := by have := hok.1.st.wf2.cap_le; have := hok.1.st.wf2.top_le; have := hok.1.st.top; omega
+  have hoff64 : off x.ls j < 2 ^ 64 := by lia
+  have htop64 : q.img.top < 2 ^ 64 := by have := hok.1.st.wf2.cap_le; have := hok.1.st.wf2.top_le; have := hok.1.st.top; lia
   clear hacc hLP
   simp only [LoopMem, PCells, IdCells, toW, StoreCells2, LpWords] 
   rw [← h14, ← h15] 
@@ -351,7 +351,7 @@ theorem pih_head {k : Nat} (hk : XInfixAt code k) (LG : LGT) (room : Room) (dc :
     obtain ⟨n, n3, n9, hlive⟩ := hL.2.2.2.live_msb (by rw [← hbp]; exact c2)
     obtain ⟨n6, n8, rfl, rfl⟩ := hlive.words n3 n9 hwv hof
     obtain ⟨hpos, hdue, hdue9⟩ := hL.2.2.2.last_of hlive n3 n9
-    have hr11 := hL.2.2.1 (fun h => by have h1 := (hdue.top (by omega)).1; rw [h] at h1; exact absurd h1 (by decide))
+    have hr11 := hL.2.2.1 (fun h => by have h1 := (hdue.top (by lia)).1; rw [h] at h1; exact absurd h1 (by decide))
     refine exit_end fun m hm => hx n n6 n8 p q { g with cnt := g.cnt - 20#64 } q.ids.ne q.img.top _
       (LpStW.enter (hC.cnt _ rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl) hj w0 hbx rfl (congrArg (BitVec.ofNat 64) hsz) rfl hr11 (top_n (hr11.2 ▸ exlt) c3 htop64) hlive hdue hdue9 hcnt (ge20 c4)) ?_
     simp only [LoopMem, PCells, IdCells, toW, StoreCells2, LpWords]; simp only [rdCells_loc]; rw [← h14, ← h15]; xsep hm

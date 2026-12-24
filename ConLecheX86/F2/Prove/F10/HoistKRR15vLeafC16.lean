@@ -38,7 +38,7 @@ private theorem x15v_tagNeU (wd : BitVec 32) (c : Nat) (hc : c < 256)
   have hq : BitVec.setWidth 32 (BitVec.setWidth 8 wd) = BitVec.ofNat 32 c := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-    omega
+    lia
   simp [hq] at h
 
 set_option hygiene false in
@@ -106,7 +106,7 @@ theorem x15v_leafK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepP
   obtain ⟨he3', he6', he8', hei, htag, hfld⟩ := arena_node hok hv
   have he3 : e + 3 ≤ x.img.us.length := he3'
   clear he3' he6' he8'
-  have hrdxL : s.regs.rdx.toBitVec.toNat < x.img.us.length := by rw [hrdxN]; omega
+  have hrdxL : s.regs.rdx.toBitVec.toNat < x.img.us.length := by rw [hrdxN]; lia
   have hE8 : (s.regs.rdx.toBitVec * 8#64).toNat = 8 * e := by
     rw [BitVec.toNat_mul, hrdxN, BitVec.toNat_ofNat]; x15v_omK
   have hgenlt : genOf x.o.m (og.tg.insert w.k (opI x og.o)) < 2 ^ 32 := hvis.gen_lt
@@ -142,7 +142,7 @@ theorem x15v_leafK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepP
       - s.regs.r15.toBitVec).toNat = 8 * e + 8 := by
     have ee : ∀ (P : BitVec 64),
         s.regs.r15.toBitVec + P + 8#64 - s.regs.r15.toBitVec = P + 8#64 := by
-      intro P; bv_omega
+      intro P; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     have h8 : (8#64 : BitVec 64).toNat = 8 := rfl
     rw [ee, BitVec.toNat_add, hE8, h8]
     x15v_omK
@@ -150,7 +150,7 @@ theorem x15v_leafK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepP
       - s.regs.r15.toBitVec).toNat = 8 * e + 12 := by
     have ee : ∀ (P : BitVec 64),
         s.regs.r15.toBitVec + P + 12#64 - s.regs.r15.toBitVec = P + 12#64 := by
-      intro P; bv_omega
+      intro P; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     have h8 : (12#64 : BitVec 64).toNat = 12 := rfl
     rw [ee, BitVec.toNat_add, hE8, h8]
     x15v_omK
@@ -158,7 +158,7 @@ theorem x15v_leafK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepP
       - s.regs.r15.toBitVec).toNat = 8 * e + 24 := by
     have ee : ∀ (P : BitVec 64),
         s.regs.r15.toBitVec + P + 24#64 - s.regs.r15.toBitVec = P + 24#64 := by
-      intro P; bv_omega
+      intro P; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     have h8 : (24#64 : BitVec 64).toNat = 24 := rfl
     rw [ee, BitVec.toNat_add, hE8, h8]
     x15v_omK

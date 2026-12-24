@@ -18,7 +18,7 @@ open_if_ns ConLecheX86.Prove.F7.Arm
 open_if_ns ConLecheX86.F2.Prove.F7.Arm
 variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
 
-theorem quick_defeq_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.quick_defeq k) {n : Nat}
+theorem quick_defeq_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.quick_defeq k) {n : Nat}
     (hc : Callees V K n) :
     (ConLecheX86.F2.Prove.F7.Arm.quickC V K n).Meets 0 (Kraken.Labels.label! "quick_defeq") :=
   quick_defeq_meets_code V K (code_eq_list ▸ ConLecheX86.F2.Prove.F7.DefeqTie.at_quick hk) hc

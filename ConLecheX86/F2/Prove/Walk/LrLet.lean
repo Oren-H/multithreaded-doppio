@@ -40,7 +40,7 @@ theorem r_let {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd : Nat} (
   have hbxN : s.regs.rbx.toBitVec.toNat = hOf t := by rw [hbx]
   have hwu : s.regs.rbx.toBitVec.toNat + 8 ≤ x.img.us.length := by
     rw [hbxN]; show t.regs.rdi.toBitVec.toNat + 8 ≤ _
-    have := hspan; simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ↓reduceIte] at this; omega
+    have := hspan; simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ↓reduceIte] at this; lia
   have hU : x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32 = BitVec.ofNat 32 u := by
     rw [hbxN]; exact (GoP.pack_units hfl.1 (handle_lt32 hP.ok.wf hea) (handle_lt32 hP.ok.wf he2)).1
   have ha32 : u < 2 ^ 32 := handle_lt32 hP.ok.wf hea
@@ -53,7 +53,7 @@ theorem r_let {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd : Nat} (
   have hA' : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat = u := GoP.kid_val hU ha32
   generalize BitVec.setWidth 64 (x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32) = A at hA' ⊢
   have hAl : A.toNat < x.img.us.length := by
-    have := (MkApp.kid_facts2 hP.ok (by rw [hea]; rfl)).2.1; omega
+    have := (MkApp.kid_facts2 hP.ok (by rw [hea]; rfl)).2.1; lia
   obtain ⟨va, hva1, -⟩ := node_at hP.ok hea
   have hnA : x.st.node? A.toNat = some (.e va) := by rw [hA']; exact node?_of_viewE hva1
   have heaA : x.st.decodeE A.toNat = some ea := by rw [hA']; exact hea

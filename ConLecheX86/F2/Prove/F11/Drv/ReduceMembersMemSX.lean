@@ -104,11 +104,11 @@ theorem mem_sortexit (nd : Nat) (a : IArgs T RMA) (R : SepProp) (ra : Int64) (t 
   have hrl := a.rl.isLt
   have hgl := hroom.le2
   have hrt72 : (a.rt + 72#64).toNat = a.rt.toNat + 72 := by
-    rw [BitVec.toNat_add]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_add]; simp only [BitVec.toNat_ofNat]; lia
   have hrbpN : s.regs.rbp.toBitVec.toNat = a.rt.toNat + 72 + 40 * g.i := by
-    rw [hrbp, BitVec.toNat_add (a.rt + 72#64), hrt72, BitVec.toNat_ofNat]; omega
+    rw [hrbp, BitVec.toNat_add (a.rt + 72#64), hrt72, BitVec.toNat_ofNat]; lia
   have hLl : (a.a.mw.drop (5 * g.i)).length = 5 * (a.a.p.k - g.i) := by
-    rw [List.length_drop, hml]; omega
+    rw [List.length_drop, hml]; lia
   have hv32 : v1 < 2 ^ 32 :=
     ConLecheX86.F2.Prove.F7.LiveE.lt32 hrep1.1.wf2 (by show (g.σ.store.viewE? v1).isSome = true; rw [hw]; rfl)
   have htg : (x1.img.us.getD v1 0#32).toNat % 256 = ConLecheX86.Prove.Store.tagOf (.e w) :=
@@ -117,7 +117,7 @@ theorem mem_sortexit (nd : Nat) (a : IArgs T RMA) (R : SepProp) (ra : Int64) (t 
   have h3 : ConLecheX86.Prove.Store.tagOf (.e w) = 3 := by
     have h8 := congrArg BitVec.toNat htag
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.reducePow, Nat.reduceMod] at h8
-    rw [← htg]; omega
+    rw [← htg]; lia
   obtain ⟨u0, rfl⟩ := tag_sort h3
   have hred := rm_sort T (mode := a.a.mode) (fe := a.fe) (ms := a.a.p.members[g.i]) (nP := a.a.p.nP) hM1 hw
   have hdone' := ConLecheX86.F2.Prove.F11.InstPis.Done.step hlt hdone hred
@@ -126,7 +126,7 @@ theorem mem_sortexit (nd : Nat) (a : IArgs T RMA) (R : SepProp) (ra : Int64) (t 
     rcases List.mem_append.mp hms with h | h
     · exact hlv ms h
     · rw [List.mem_singleton.mp h]; exact (((hlive.1 _ hmemb).1.1).ext hext).2
-  have hml1 : 5 * (g.i + 1) ≤ a.a.mw.length := by rw [hml]; omega
+  have hml1 : 5 * (g.i + 1) ≤ a.a.mw.length := by rw [hml]; lia
   have hdF := dn_facts (w := (List.drop (5 * g.i) a.a.mw).getD 0 0#64) (m' := a.a.p.members[g.i])
     hml1 hdnl hdn1 hdn2 hdone.1 (by rw [getD_drop64, Nat.add_zero])
     (by rw [getD_drop64, Nat.add_zero]; exact hty)
@@ -139,17 +139,17 @@ theorem mem_sortexit (nd : Nat) (a : IArgs T RMA) (R : SepProp) (ra : Int64) (t 
     · apply BitVec.eq_of_toNat_eq
       rw [BitVec.toNat_add, hrbpN, BitVec.toNat_add (a.rt + 72#64), hrt72]
       simp only [BitVec.toNat_ofNat]
-      omega
+      lia
     · rw [BitVec.toNat_sub, hr13]
       simp only [BitVec.toNat_ofNat]
-      omega
+      lia
   · rw [show s.regs.r15.toBitVec = a.B by rw [h15, hB],
       show s.regs.r14.toBitVec + 8192#64 = a.S + 8192#64 by rw [h14, hS]] at hm
     have hr : s.regs.rbp.toBitVec = (a.rt + 72#64) + BitVec.ofNat 64 (8 * g.dn.length) := by
-      rw [hrbp, hdnl, show 8 * (5 * g.i) = 40 * g.i by omega]
-    have hl5 : 5 ≤ (a.a.mw.drop (5 * g.i)).length := by rw [hLl]; omega
+      rw [hrbp, hdnl, show 8 * (5 * g.i) = 40 * g.i by lia]
+    have hl5 : 5 ≤ (a.a.mw.drop (5 * g.i)).length := by rw [hLl]; lia
     have hd5 : (a.a.mw.drop (5 * g.i)).drop 5 = a.a.mw.drop (5 * (g.i + 1)) := by
-      rw [List.drop_drop, show 5 * g.i + 5 = 5 * (g.i + 1) by omega]
+      rw [List.drop_drop, show 5 * g.i + 5 = 5 * (g.i + 1) by lia]
     have hm2 := sat_ent hm (by xent) (by rw [dn_mem _ _ _ _ hr hl5]; exact SepProp.entails_refl _ :
       ((a.rt + 72#64) ↦₆₄* g.dn) ∗ (s.regs.rbp.toBitVec ↦₆₄* a.a.mw.drop (5 * g.i)) ⊢
       ((a.rt + 72#64) ↦₆₄* (g.dn ++ (a.a.mw.drop (5 * g.i)).take 5)) ∗
@@ -158,7 +158,7 @@ theorem mem_sortexit (nd : Nat) (a : IArgs T RMA) (R : SepProp) (ra : Int64) (t 
     delta Frame
     simp only [ConLecheX86.F2.Prove.F7.KCells, StoreCells2]
     xsep hm2
-  · omega
+  · lia
 
 end Machine
 

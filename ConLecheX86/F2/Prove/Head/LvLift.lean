@@ -41,7 +41,7 @@ theorem lv_facts {st : Store} {fe : EnvV} {img : StoreImg2} {e : ConLecheX86.Pro
     rw [Array.getElem?_eq_getElem hk1, ← hk2]; simp
   have hd := henv.own_decl k _ hck
   rw [hn] at hd
-  obtain ⟨v, hnv⟩ := henv.decl_name n (by omega)
+  obtain ⟨v, hnv⟩ := henv.decl_name n (by lia)
   have ho := (henv.word n v hnv).2 k hd
   have hfH : fe.base.findH st n = some (.defnInfo cv x hint) := by
     unfold EnvT.findH; rw [hd]; exact hck
@@ -60,7 +60,7 @@ theorem lv_facts {st : Store} {fe : EnvV} {img : StoreImg2} {e : ConLecheX86.Pro
     · cases hl
   have h2 : ks.length = cv.lps.length := mapM_length_some hk
   show cv.lps.length ≤ _
-  omega
+  lia
 
 theorem wmLv_ok {fe : EnvV} {L n us t : Handle} {σ : RState} {c : CInfoH} {usL : List Handle} {r : Handle} {st1 : Store}
     (hv : σ.store.viewE? L = some (.const n us)) (hf : fe.findV σ.store n = some c)

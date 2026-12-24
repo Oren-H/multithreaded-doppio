@@ -21,7 +21,7 @@ def uslot (h : BitVec 64) : Nat := (h.toNat / 2) % 2 ^ 20
 
 theorem uslot_lt (h : BitVec 64) : uslot h < 2 ^ 20 := by
   unfold uslot
-  omega
+  lia
 
 /-- The register's index is twice the slot number. -/
 theorem uidx_toNat (h : BitVec 64) : (uidx h).toNat = 2 * uslot h := by
@@ -39,11 +39,11 @@ theorem uidx_toNat (h : BitVec 64) : (uidx h).toNat = 2 * uslot h := by
   have hle : h.toNat &&& 2097150 % 2 ^ 64 ≤ 2097150 := Nat.and_le_right
   rw [show (2097151 % 2 ^ 64 : Nat) = 2 ^ 21 - 1 by decide, Nat.and_two_pow_sub_one_eq_mod,
     show (1 % 2 ^ 64 : Nat) = 1 by decide, Nat.and_one_is_mod] at e2
-  omega
+  lia
 
 theorem uslot_words (h : BitVec 64) : 2 * uslot h + 1 < tWords := by
   have := uslot_lt h
-  unfold tWords; omega
+  unfold tWords; lia
 
 /-- The register after `movl` and `andl $0x1ffffe` holds the slot index. -/
 theorem idx_eq (h : BitVec 64) : BitVec.setWidth 64 (BitVec.setWidth 32 h &&& 2097150#32) = uidx h := by
@@ -54,13 +54,13 @@ theorem idx_eq (h : BitVec 64) : BitVec.setWidth 64 (BitVec.setWidth 32 h &&& 20
   have hle : h.toNat &&& 2097150 % 2 ^ 64 ≤ 2097150 := Nat.and_le_right
   rw [show (2097150 % 2 ^ 32 : Nat) = 2097150 % 2 ^ 32 from rfl, ← Nat.and_mod_two_pow,
     show (2097150 % 2 ^ 64 : Nat) = 2097150 by decide] at *
-  omega
+  lia
 
 theorem uoff_toNat (h : BitVec 64) : (uoff h).toNat = 16 * uslot h := by
   unfold uoff
   have := uslot_lt h
   rw [BitVec.toNat_mul, uidx_toNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The first table's slot key address, from the region `b`: the table plus `16 * uslot h`. -/
 theorem uslot_key (b h : BitVec 64) : b + uoff h + tOff = (b + tOff) + BitVec.ofNat 64 (16 * uslot h) := by
@@ -68,7 +68,7 @@ theorem uslot_key (b h : BitVec 64) : b + uoff h + tOff = (b + tOff) + BitVec.of
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_add, BitVec.toNat_add, BitVec.toNat_add, BitVec.toNat_add, uoff_toNat, BitVec.toNat_ofNat,
     BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The first table's slot mask address. -/
 theorem uslot_mask (b h : BitVec 64) :
@@ -83,7 +83,7 @@ def sslot (h : BitVec 64) : Nat := (h.toNat / 2) % 2 ^ 17
 
 theorem sslot_lt (h : BitVec 64) : sslot h < 2 ^ 17 := by
   unfold sslot
-  omega
+  lia
 
 /-- The masked handle is twice the side slot number. -/
 theorem sand_toNat (h : BitVec 64) : (h &&& 262142#64).toNat = 2 * sslot h := by
@@ -101,18 +101,18 @@ theorem sand_toNat (h : BitVec 64) : (h &&& 262142#64).toNat = 2 * sslot h := by
   have hle : h.toNat &&& 262142 % 2 ^ 64 ≤ 262142 := Nat.and_le_right
   rw [show (262143 % 2 ^ 64 : Nat) = 2 ^ 18 - 1 by decide, Nat.and_two_pow_sub_one_eq_mod,
     show (1 % 2 ^ 64 : Nat) = 1 by decide, Nat.and_one_is_mod] at e2
-  omega
+  lia
 
 /-- The doubled side index is four times the side slot number. -/
 theorem sidx2_toNat (h : BitVec 64) : (sidx2 h).toNat = 4 * sslot h := by
   unfold sidx2
   have := sslot_lt h
   rw [BitVec.toNat_add, sand_toNat]
-  omega
+  lia
 
 theorem sslot_words (h : BitVec 64) : 4 * sslot h + 2 < sWords := by
   have := sslot_lt h
-  unfold sWords; omega
+  unfold sWords; lia
 
 /-- The register after `movl` and `andl $262142` holds the masked handle. -/
 theorem sand_eq (h : BitVec 64) : BitVec.setWidth 64 (BitVec.setWidth 32 h &&& 262142#32) = h &&& 262142#64 := by
@@ -122,7 +122,7 @@ theorem sand_eq (h : BitVec 64) : BitVec.setWidth 64 (BitVec.setWidth 32 h &&& 2
   have hle : h.toNat &&& 262142 % 2 ^ 64 ≤ 262142 := Nat.and_le_right
   rw [show (262142 % 2 ^ 32 : Nat) = 262142 % 2 ^ 32 from rfl, ← Nat.and_mod_two_pow,
     show (262142 % 2 ^ 64 : Nat) = 262142 by decide] at *
-  omega
+  lia
 
 /-- The register after `movl`, `andl $262142` and `addq %rcx, %rcx` holds the doubled side index. -/
 theorem sidx2_eq (h : BitVec 64) :
@@ -136,7 +136,7 @@ theorem sslot_key (b h : BitVec 64) : b + sidx2 h * 8#64 + sOff = (b + sOff) + B
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_add, BitVec.toNat_add, BitVec.toNat_add, BitVec.toNat_add, BitVec.toNat_mul, sidx2_toNat,
     BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The side slot's first mask address. -/
 theorem sslot_m1 (b h : BitVec 64) :
@@ -165,11 +165,11 @@ theorem slot_split3 (a : BitVec 64) (ws : List (BitVec 64)) {J : Nat} (h32 : J %
     (a ↦₆₄* ws) = ((a + BitVec.ofNat 64 J) ↦₆₄ ws.getD (J / 8) 0#64) ∗
       (((a + BitVec.ofNat 64 J + 8#64) ↦₆₄ ws.getD (J / 8 + 1) 0#64) ∗
         (((a + BitVec.ofNat 64 J + 8#64 + 8#64) ↦₆₄ ws.getD (J / 8 + 2) 0#64) ∗ Rest3 a ws J)) := by
-  rw [X86WP.Heap.WordList.words_cell a ws (J / 8) (by omega)]
-  have e8 : 8 * (J / 8) = J := by omega
-  rw [e8, drop_cons3 (show J / 8 + 1 < ws.length by omega), pointsToWords64_cons,
-    drop_cons3 (show J / 8 + 1 + 1 < ws.length by omega), pointsToWords64_cons,
-    show J / 8 + 1 + 1 + 1 = J / 8 + 3 by omega, show J / 8 + 1 + 1 = J / 8 + 2 by omega]
+  rw [X86WP.Heap.WordList.words_cell a ws (J / 8) (by lia)]
+  have e8 : 8 * (J / 8) = J := by lia
+  rw [e8, drop_cons3 (show J / 8 + 1 < ws.length by lia), pointsToWords64_cons,
+    drop_cons3 (show J / 8 + 1 + 1 < ws.length by lia), pointsToWords64_cons,
+    show J / 8 + 1 + 1 + 1 = J / 8 + 3 by lia, show J / 8 + 1 + 1 = J / 8 + 2 by lia]
   unfold Rest3
   congr 1
   rw [sepConj_left_comm, sepConj_left_comm (a ↦₆₄* ws.take (J / 8))]
@@ -180,20 +180,20 @@ private theorem take_set_ge3 {α : Type} (l : List α) {i n : Nat} (h : n ≤ i)
   intro m h1 h2
   simp only [List.length_take, List.length_set] at h1
   simp only [List.getElem_take, List.getElem_set]
-  split <;> first | omega | rfl
+  split <;> first | lia | rfl
 
 private theorem drop_set_lt3 {α : Type} (l : List α) {i n : Nat} (h : i < n) (v : α) :
     (l.set i v).drop n = l.drop n := by
   apply List.ext_getElem (by simp only [List.length_drop, List.length_set])
   intro m h1 h2
   simp only [List.getElem_drop, List.getElem_set]
-  split <;> first | omega | rfl
+  split <;> first | lia | rfl
 
 theorem rest3_set (a : BitVec 64) (ws : List (BitVec 64)) (J : Nat) (k W V : BitVec 64) :
     Rest3 a (((ws.set (J / 8) k).set (J / 8 + 1) W).set (J / 8 + 2) V) J = Rest3 a ws J := by
   unfold Rest3
-  rw [take_set_ge3 _ (by omega), take_set_ge3 _ (by omega), take_set_ge3 _ (by omega), drop_set_lt3 _ (by omega),
-    drop_set_lt3 _ (by omega), drop_set_lt3 _ (by omega)]
+  rw [take_set_ge3 _ (by lia), take_set_ge3 _ (by lia), take_set_ge3 _ (by lia), drop_set_lt3 _ (by lia),
+    drop_set_lt3 _ (by lia), drop_set_lt3 _ (by lia)]
 
 /-- **The three stores folded back**: the three cells after the text's stores, with the rest, are the side table
 with the slot's three words set. -/
@@ -206,13 +206,13 @@ theorem slot_join3 (a : BitVec 64) (ws : List (BitVec 64)) {J : Nat} (h32 : J % 
     simp only [List.length_set]; exact hJ
   rw [slot_split3 a _ h32 hl, rest3_set]
   have g1 : (((ws.set (J / 8) k).set (J / 8 + 1) W).set (J / 8 + 2) V).getD (J / 8) 0#64 = k := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), List.getElem?_set_ne (by omega),
-      List.getElem?_set_self (by omega), Option.getD_some]
+    rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia), List.getElem?_set_ne (by lia),
+      List.getElem?_set_self (by lia), Option.getD_some]
   have g2 : (((ws.set (J / 8) k).set (J / 8 + 1) W).set (J / 8 + 2) V).getD (J / 8 + 1) 0#64 = W := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega),
-      List.getElem?_set_self (by simp only [List.length_set]; omega), Option.getD_some]
+    rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia),
+      List.getElem?_set_self (by simp only [List.length_set]; lia), Option.getD_some]
   have g3 : (((ws.set (J / 8) k).set (J / 8 + 1) W).set (J / 8 + 2) V).getD (J / 8 + 2) 0#64 = V := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by simp only [List.length_set]; omega),
+    rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by simp only [List.length_set]; lia),
       Option.getD_some]
   rw [g1, g2, g3]
 
@@ -237,7 +237,7 @@ theorem u2_ret0 {x : U2Args} {R : SepProp} {ra : Int64} {t st : MachineData} {D2
       (U2Cells x D2 dw2 ws2 t.regs.rsp.toBitVec ∗ R)) :
     lpu2C.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   refine SepProp.Satisfies.mono ?_ hm
   exact SepProp.sepConj_mono (pointsTo64_memRegion _ _)
     (SepProp.sepConj_mono (SepProp.entails_refl _) (SepProp.sepConj_mono_left (u2_post_intro hok)))

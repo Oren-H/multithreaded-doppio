@@ -55,7 +55,7 @@ theorem r_hitsE {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd)
   obtain ⟨-, -, ⟨-, -, -, -, -, hhl, hshk, hms, hnf, hni, hq, hlive⟩, -, -, -, -, -⟩ := id hargs
   have hni' : nI T a < 2 ^ 32 := hni
   have hnf' : nF T a < 2 ^ 32 := hnf
-  have hi32 : g.i < 2 ^ 32 := by have : g.i < nF T a := hiF; omega
+  have hi32 : g.i < 2 ^ 32 := by have : g.i < nF T a := hiF; lia
   simp only [loopMem, frameM, ro] at hmem ⊢
   xrun hk
   case h.hf =>
@@ -63,10 +63,10 @@ theorem r_hitsE {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd)
     have hjl : j < nI T a := ConLecheX86.Prove.F11.G4T.FieldsOf.hits_lt hcx hj hne
     have hjl' : j < a.a.ihs.length := hjl
     have hq1 : (a.a.ihs[j]).1 < 2 ^ 32 := (hq _ (List.getElem_mem hjl')).1
-    have hq2 : (a.a.ihs[j]).2 < 2 ^ 32 := by have := (hq _ (List.getElem_mem hjl')).2; omega
-    have hrd1 : RdOK (a.a.ihA + BitVec.ofNat 64 (8 * j)) 4 := hih.sub (8 * j) 4 (by simp only [nI] at hjl ⊢; omega)
+    have hq2 : (a.a.ihs[j]).2 < 2 ^ 32 := by have := (hq _ (List.getElem_mem hjl')).2; lia
+    have hrd1 : RdOK (a.a.ihA + BitVec.ofNat 64 (8 * j)) 4 := hih.sub (8 * j) 4 (by simp only [nI] at hjl ⊢; lia)
     have hrd2 : RdOK (a.a.ihA + BitVec.ofNat 64 (8 * j) + 4#64) 4 :=
-      (hih.sub (8 * j) 8 (by simp only [nI] at hjl ⊢; omega)).sub 4 4 (by omega)
+      (hih.sub (8 * j) 8 (by simp only [nI] at hjl ⊢; lia)).sub 4 4 (by lia)
     rw [← hsi] at hrd1 hrd2
     rw [ConLecheX86.Prove.F11.G4T.FieldsOf.ih_split a.a.ihA a.a.ihs j hjl', ← hsi]
     have hlen := ConLecheX86.Prove.F11.G4T.FieldsOf.hitsJ_len_le a.a.ihs g.i j
@@ -88,7 +88,7 @@ theorem r_hitsE {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd)
       case meas =>
         show (nF T a - g.i) * (nI T a + 5) + (nI T a - (j + 1)) + 2 <
           (nF T a - g.i) * (nI T a + 5) + (nI T a - j) + 2
-        omega
+        lia
     case ht.h.h.h =>
       rename_i heq _ hne8
       have hhit : (a.a.ihs[j]).1 = g.i := (ConLecheX86.Prove.F11.G4T.FieldsOf.ih_eq_iff hbx hi32 hq1).1 heq
@@ -101,7 +101,7 @@ theorem r_hitsE {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd)
       case pre =>
         refine ⟨hlr0, hitsRegs_next T hhr0 hjl (by rfl) (by rfl) (by rfl) (by rfl) ?_ (by rw [hl9]; exact h9)⟩
         show (s.regs.r8.toBitVec + 1#64).toNat = _
-        rw [hl8, BitVec.toNat_add, h8]; simp only [BitVec.toNat_ofNat]; omega
+        rw [hl8, BitVec.toNat_add, h8]; simp only [BitVec.toNat_ofNat]; lia
       case mem =>
         simp only [loopMem, frameM, ro]
         rw [ConLecheX86.Prove.F11.G4T.FieldsOf.ih_split a.a.ihA a.a.ihs j hjl', ← hsi,
@@ -110,7 +110,7 @@ theorem r_hitsE {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd)
       case meas =>
         show (nF T a - g.i) * (nI T a + 5) + (nI T a - (j + 1)) + 2 <
           (nF T a - g.i) * (nI T a + 5) + (nI T a - j) + 2
-        omega
+        lia
     case h.hf.h.hf.h.h.h.h =>
       rename_i heq _ h80
       have hhit : (a.a.ihs[j]).1 = g.i := (ConLecheX86.Prove.F11.G4T.FieldsOf.ih_eq_iff hbx hi32 hq1).1 heq
@@ -122,7 +122,7 @@ theorem r_hitsE {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd)
         · show (s.regs.r8.toBitVec + 1#64).toNat = _
           rw [h80, hl8]; rfl
         · show (BitVec.setWidth 64 (BitVec.ofNat 32 (a.a.ihs[j]).2)).toNat = _
-          rw [hl9, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+          rw [hl9, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
       case mem =>
         simp only [loopMem, frameM, ro]
         rw [ConLecheX86.Prove.F11.G4T.FieldsOf.ih_split a.a.ihA a.a.ihs j hjl', ← hsi,
@@ -131,7 +131,7 @@ theorem r_hitsE {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd)
       case meas =>
         show (nF T a - g.i) * (nI T a + 5) + (nI T a - (j + 1)) + 2 <
           (nF T a - g.i) * (nI T a + 5) + (nI T a - j) + 2
-        omega
+        lia
   rename_i heq0
   have hjn : j = nI T a := ConLecheX86.Prove.F11.G4T.FieldsOf.hits_eq hcx hj heq0
   subst hjn
@@ -144,7 +144,7 @@ theorem r_hitsE {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd)
     xsep hm
   case meas =>
     show (nF T a - g.i) * (nI T a + 5) + 1 < (nF T a - g.i) * (nI T a + 5) + (nI T a - nI T a) + 2
-    omega
+    lia
 
 end RegionsE
 

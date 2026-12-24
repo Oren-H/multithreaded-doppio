@@ -47,12 +47,12 @@ theorem split3 {lo r : BitVec 64} (hlo : lo.toNat + 24 ≤ r.toNat) :
       memRegion (r - 24#64) 8 ∗ memRegion lo ((r - 24#64).toNat - lo.toNat) := by
   have hr := r.isLt
   have e24 : (r - 24#64).toNat = r.toNat - 24 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [memRegion_split_below (n := 24) hlo, e24]
-  have s1 := memRegion_split (r - 24#64) 8 16 (by omega)
-  have s2 := memRegion_split (r - 24#64 + BitVec.ofNat 64 8) 8 8 (by omega)
-  have e1 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by bv_omega
-  have e2 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by bv_omega
+  have s1 := memRegion_split (r - 24#64) 8 16 (by lia)
+  have s2 := memRegion_split (r - 24#64 + BitVec.ofNat 64 8) 8 8 (by lia)
+  have e1 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e0 : r - BitVec.ofNat 64 24 = r - 24#64 := rfl
   rw [e1, e2] at s2
   rw [e1, s2] at s1
@@ -84,9 +84,9 @@ theorem ret_mem {x : NArgs} {S B L r c bx b12 : BitVec 64} {g : BitVec 32} {aws0
   refine SepProp.entails_trans (SepProp.sepConj_mono (SepProp.entails_refl _)
     (SepProp.sepConj_mono (SepProp.entails_refl _) (SepProp.sepConj_mono (pointsTo64_memRegion _ _)
       (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.entails_refl _))))) ?_
-  have e8 : r + 24#64 - 8#64 = r + 16#64 := by bv_omega
-  have e16 : r + 24#64 - 16#64 = r + 8#64 := by bv_omega
-  have e24 : r + 24#64 - 24#64 = r := by bv_omega
+  have e8 : r + 24#64 - 8#64 = r + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e16 : r + 24#64 - 16#64 = r + 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e24 : r + 24#64 - 24#64 = r := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   simp only [LpCells, NCells]
   rw [split3 hlo, e8, e16, e24]
   xent
@@ -97,10 +97,10 @@ theorem split_call {lo r : BitVec 64} (h : lo.toNat + 32 ≤ r.toNat) :
     memRegion lo ((r - 24#64).toNat - lo.toNat) =
       memRegion (r - 32#64) 8 ∗ memRegion lo ((r - 32#64).toNat - lo.toNat) := by
   have hr := r.isLt
-  have e24 : (r - 24#64).toNat = r.toNat - 24 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have e32 : (r - 32#64).toNat = r.toNat - 32 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have ea : r - 24#64 - BitVec.ofNat 64 8 = r - 32#64 := by bv_omega
-  rw [memRegion_split_below (lo := lo) (r := r - 24#64) (n := 8) (by omega), ea, e24, e32]
+  have e24 : (r - 24#64).toNat = r.toNat - 24 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have e32 : (r - 32#64).toNat = r.toNat - 32 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have ea : r - 24#64 - BitVec.ofNat 64 8 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [memRegion_split_below (lo := lo) (r := r - 24#64) (n := 8) (by lia), ea, e24, e32]
   congr 2
 
 omit [XHost] in
@@ -109,7 +109,7 @@ theorem split_call0 {lo r : BitVec 64} (h : lo.toNat + 8 ≤ r.toNat) :
     memRegion lo (r.toNat - lo.toNat) =
       memRegion (r - 8#64) 8 ∗ memRegion lo ((r - 8#64).toNat - lo.toNat) := by
   have hr := r.isLt
-  have e8 : (r - 8#64).toNat = r.toNat - 8 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  have e8 : (r - 8#64).toNat = r.toNat - 8 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [memRegion_split_below (lo := lo) (r := r) (n := 8) h, e8]
 
 omit [XHost] in
@@ -131,7 +131,7 @@ theorem ret_cells {x : NArgs} {S B L r v0 v1 v2 v3 : BitVec 64} {g : BitVec 32} 
   refine SepProp.entails_trans (SepProp.sepConj_mono_right (SepProp.sepConj_mono (pointsTo64_memRegion _ _)
     (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.sepConj_mono_left (pointsTo64_memRegion _ _))))) ?_
   simp only [NCells]
-  rw [split3 (lo := x.lo) (r := r) (by omega), split_call (lo := x.lo) (r := r) (by omega)]
+  rw [split3 (lo := x.lo) (r := r) (by lia), split_call (lo := x.lo) (r := r) (by lia)]
   xent
 
 end ConLecheX86.Hand.Prove.Lpu2.Top

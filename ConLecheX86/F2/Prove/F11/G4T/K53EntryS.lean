@@ -78,11 +78,11 @@ theorem e_numArgs_le {st : Store} (hwf : st.WF2) : ∀ (N : Nat) {h : Handle} {n
           have := e_numArgs_le hwf N (Nat.lt_of_lt_of_le hf (Nat.le_of_lt_succ hh)) hk
           have := app_fn_gap hwf.toWF hv
           simp only [Handle] at *
-          omega
+          lia
         · rw [Red.numArgsS, hv] at hk; simp [hf] at hk
       · have hna : ∀ f a, v ≠ .app f a := fun f a e => hap ⟨f, a, e⟩
         rw [F5.Spine.numArgsS_other hv hna] at hk
-        cases hk; omega
+        cases hk; lia
 
 omit [XHost] in
 /-- A spine's arguments are live. -/
@@ -97,7 +97,7 @@ theorem e_args_live {st : Store} (hwf : st.WF2) : ∀ (N : Nat) {h : Handle} {ac
       · obtain ⟨f, a, rfl⟩ := hna
         obtain ⟨hf, -, -, ha⟩ := F5.Spine.app_kids hwf.toWF hv
         rw [F5.Spine.appArgsAccS_app hv hf] at hr
-        refine e_args_live hwf N (h := f) (by simp only [Handle] at *; omega) ?_ hr
+        refine e_args_live hwf N (h := f) (by simp only [Handle] at *; lia) ?_ hr
         intro x hx
         rcases List.mem_cons.mp hx with rfl | hx
         · exact ha
@@ -144,7 +144,7 @@ omit [XHost] in
 theorem e_name32 {f f' : Nat} (hf : f < 2 ^ 32) (hf' : f' < 2 ^ 32) :
     (BitVec.ofNat 32 f = BitVec.ofNat 32 f') ↔ f = f' := by
   constructor
-  · intro h; have := congrArg BitVec.toNat h; simp only [BitVec.toNat_ofNat] at this; omega
+  · intro h; have := congrArg BitVec.toNat h; simp only [BitVec.toNat_ofNat] at this; lia
   · intro h; rw [h]
 
 variable (T : TierI)

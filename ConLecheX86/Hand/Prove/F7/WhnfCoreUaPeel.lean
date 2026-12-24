@@ -44,21 +44,21 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaPeel.mkAppRangeF2_eq (args : 
   induction m with
   | zero =>
     intro i j f hm hj
-    rw [Red.mkAppRangeF2, dite_eq_right (by omega), hm, List.take_zero]
+    rw [Red.mkAppRangeF2, dite_eq_right (by lia), hm, List.take_zero]
     rfl
   | succ m ih =>
     intro i j f hm hj
-    have hi : i < args.size := by omega
-    rw [Red.mkAppRangeF2, dite_eq_left ⟨by omega, hi⟩]
+    have hi : i < args.size := by lia
+    rw [Red.mkAppRangeF2, dite_eq_left ⟨by lia, hi⟩]
     have e : (args.toList.drop i).take (j - i) = args[i] :: (args.toList.drop (i + 1)).take (j - (i + 1)) := by
       rw [List.drop_eq_getElem_cons (by simpa using hi)]
-      rw [show j - i = (j - (i + 1)) + 1 by omega, List.take_succ_cons]
+      rw [show j - i = (j - (i + 1)) + 1 by lia, List.take_succ_cons]
       simp
     rw [e]
     show _ = (do Red.mkAppNF2 (← Red.mkAppF2 f args[i]) _)
     congr 1
     funext f'
-    exact ih (i + 1) j f' (by omega) hj
+    exact ih (i + 1) j f' (by lia) hj
 
 variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (L : ConLecheX86.F2.Prove.F7.WhnfCore.WcL)
 
@@ -76,18 +76,18 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaPeel.r_pl {k0 : Nat}
   obtain ⟨⟨φ2, vty, vb, hEnt, ⟨hsp, hbp, h14, h15, hdf, hkept⟩, hStp, hφ2, hHK, hacc, hbl, hdi, hsi, h13, h12, hi1, hiw, htb, hlw, happ, hvv, hpeel, hbx⟩, hlt, ty, body, htv⟩ := hpre
   have hE := hEnt
   obtain ⟨hal, ⟨hS14, hB15, -, -, hφn, hφtop, hslk, -⟩, ⟨-, -, harea⟩, hlimt⟩ := hE
-  have hslack : y.lo.toNat + 120 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslk; omega
-  have ht120 : 120 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have hslack : y.lo.toNat + 120 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslk; lia
+  have ht120 : 120 ≤ t.regs.rsp.toBitVec.toNat := by lia
   have hfb := R1Aux.fb_toNat ht120
   have hpkN : (pk t []).toNat = t.regs.rsp.toBitVec.toNat - 120 := by rw [pk_nil]; exact hfb
   have h4 := bufSz_ge ws.length
   have hm16 := bufSz_mod ws.length
   have hpk := (pk t []).isLt
-  have hbz : bufSz ws.length < 2 ^ 64 := by omega
+  have hbz : bufSz ws.length < 2 ^ 64 := by lia
   have e1 := BitVec.toNat_sub (pk t []) (BitVec.ofNat 64 (bufSz ws.length))
   rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt hbz] at e1
   have hbbN : (ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb t ws.length).toNat = (pk t []).toNat - bufSz ws.length := by
-    simp only [ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb]; omega
+    simp only [ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb]; lia
   have hS : y.S = s.regs.r14.toBitVec := by rw [h14, hS14]
   have hB : y.B = s.regs.r15.toBitVec := by rw [h15, hB15]
   obtain ⟨hsr, hsw⟩ : StackAt 120 t.regs.rsp.toBitVec := harea.guard hslack
@@ -97,7 +97,7 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaPeel.r_pl {k0 : Nat}
   have hwf := hrep.1.wf
   have htb32 : tb < 2 ^ 32 := htb.lt32 hwf
   have hB1 : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [← hB]; exact hacc.1.2.1
-  have hd2 : s.regs.rdi.toBitVec.toNat + 2 < x.img.us.length := by have := live_units3 hrep.1 htv; omega
+  have hd2 : s.regs.rdi.toBitVec.toNat + 2 < x.img.us.length := by have := live_units3 hrep.1 htv; lia
   have h12l : ws.length < 2 ^ 64 := by rw [← h12]; exact s.regs.r12.toBitVec.isLt
   obtain ⟨-, hlb⟩ := lam_kids_live hwf htv
   have hdi1 := lam_body_unit hrep.1 htv hdi
@@ -105,11 +105,11 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaPeel.r_pl {k0 : Nat}
   obtain ⟨htagb, -, -, -, -⟩ := live_facts2 hrep.1 hbv
   have hbu3 := live_units3 hrep.1 hbv
   have hdil1 : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat < x.img.us.length := by
-    rw [hdi1]; omega
+    rw [hdi1]; lia
   have hpeel1 := hpeel.trans (ConLecheX86.F2.Prove.F7.UnfoldWhnf.uwp_step (args := ws.map BitVec.toNat)
     (by rw [List.length_map]; exact hlt) htv)
   have hsi1 : (s.regs.rsi.toBitVec + 1#64).toNat = i + 1 := by
-    rw [BitVec.toNat_add, hsi]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_add, hsi]; simp only [BitVec.toNat_ofNat]; lia
   simp only [ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.MemB]
   refine wpS_sepExists (fun l => ?_)
   refine ConLecheX86.Hand.Prove.F7.WhnfCoreUaExit.wpS_pureL (fun ⟨h16, h24, h32⟩ => ?_)
@@ -124,14 +124,14 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaPeel.r_pl {k0 : Nat}
       rw [hsi1, h12] at this; exact this
     xcut (.pe σ x φ v ws body (i + 1))
     · exact ⟨⟨φ2, vty, vb, hEnt, ⟨hsp, hbp, h14, h15, hdf, Kept.intro⟩, hStp, hφ2, hHK, hacc, hbl, hdi1, hsi1, h13, h12,
-        by omega, by omega, hlb, hlw, happ, hvv, hpeel1, hbx⟩, Or.inl hiq⟩
+        by lia, by lia, hlb, hlw, happ, hvv, hpeel1, hbx⟩, Or.inl hiq⟩
     · simp only [ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.MemB]
       refine sat_sepExists.2 ⟨l, sat_pure_sepConj.2 ⟨⟨h16, h24, h32⟩, ?_⟩⟩
       simp only [ConLecheX86.Prove.F7.WhnfCore.Fr, LocCells, Buf, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2]
       rw [← hbp]
       simp only [hS, hB]
       xsep hm
-    · first | omega | (simp only [ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.cuts]; omega)
+    · first | lia | (simp only [ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.cuts]; lia)
   ·
     rename_i hne h6
     rw [hdi1] at h6
@@ -142,14 +142,14 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaPeel.r_pl {k0 : Nat}
       rw [this] at hne; simp at hne
     xcut (.pl σ x φ v ws body (i + 1))
     · exact ⟨⟨φ2, vty, vb, hEnt, ⟨hsp, hbp, h14, h15, hdf, Kept.intro⟩, hStp, hφ2, hHK, hacc, hbl, hdi1, hsi1, h13, h12,
-        by omega, by omega, hlb, hlw, happ, hvv, hpeel1, hbx⟩, by omega, ty2, body2, hbv⟩
+        by lia, by lia, hlb, hlw, happ, hvv, hpeel1, hbx⟩, by lia, ty2, body2, hbv⟩
     · simp only [ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.MemB]
       refine sat_sepExists.2 ⟨l, sat_pure_sepConj.2 ⟨⟨h16, h24, h32⟩, ?_⟩⟩
       simp only [ConLecheX86.Prove.F7.WhnfCore.Fr, LocCells, Buf, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2]
       rw [← hbp]
       simp only [hS, hB]
       xsep hm
-    · first | omega | (simp only [ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.cuts]; omega)
+    · first | lia | (simp only [ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.cuts]; lia)
   ·
     rename_i hne h6n
     rw [hdi1] at h6n
@@ -160,14 +160,14 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaPeel.r_pl {k0 : Nat}
       rw [this] at hne; simp at hne
     xcut (.pe σ x φ v ws body (i + 1))
     · exact ⟨⟨φ2, vty, vb, hEnt, ⟨hsp, hbp, h14, h15, hdf, Kept.intro⟩, hStp, hφ2, hHK, hacc, hbl, hdi1, hsi1, h13, h12,
-        by omega, by omega, hlb, hlw, happ, hvv, hpeel1, hbx⟩, Or.inr ⟨by omega, bv, hbv, hnl⟩⟩
+        by lia, by lia, hlb, hlw, happ, hvv, hpeel1, hbx⟩, Or.inr ⟨by lia, bv, hbv, hnl⟩⟩
     · simp only [ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.MemB]
       refine sat_sepExists.2 ⟨l, sat_pure_sepConj.2 ⟨⟨h16, h24, h32⟩, ?_⟩⟩
       simp only [ConLecheX86.Prove.F7.WhnfCore.Fr, LocCells, Buf, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2]
       rw [← hbp]
       simp only [hS, hB]
       xsep hm
-    · first | omega | (simp only [ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.cuts]; omega)
+    · first | lia | (simp only [ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.cuts]; lia)
 
 set_option maxHeartbeats 16000000 in
 /-- **The region of `.pe`**: the substitution of the arguments peeled into the body reached (`inst_rev_range_c` when the
@@ -185,18 +185,18 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaPeel.r_pe {k0 : Nat}
   obtain ⟨⟨φ2, vty, vb, hEnt, ⟨hsp, hbp, h14, h15, hdf, hkept⟩, hStp, hφ2, hHK, hacc, hbl, hdi, hsi, h13, h12, hi1, hiw, htb, hlw, happ, hvv, hpeel, hbx⟩, hend⟩ := hpre
   have hE := hEnt
   obtain ⟨hal, ⟨hS14, hB15, -, -, hφn, hφtop, hslk, -⟩, ⟨-, -, harea⟩, hlimt⟩ := hE
-  have hslack : y.lo.toNat + 120 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslk; omega
-  have ht120 : 120 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have hslack : y.lo.toNat + 120 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslk; lia
+  have ht120 : 120 ≤ t.regs.rsp.toBitVec.toNat := by lia
   have hfb := R1Aux.fb_toNat ht120
   have hpkN : (pk t []).toNat = t.regs.rsp.toBitVec.toNat - 120 := by rw [pk_nil]; exact hfb
   have h4 := bufSz_ge ws.length
   have hm16 := bufSz_mod ws.length
   have hpk := (pk t []).isLt
-  have hbz : bufSz ws.length < 2 ^ 64 := by omega
+  have hbz : bufSz ws.length < 2 ^ 64 := by lia
   have e1 := BitVec.toNat_sub (pk t []) (BitVec.ofNat 64 (bufSz ws.length))
   rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt hbz] at e1
   have hbbN : (ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb t ws.length).toNat = (pk t []).toNat - bufSz ws.length := by
-    simp only [ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb]; omega
+    simp only [ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb]; lia
   have hS : y.S = s.regs.r14.toBitVec := by rw [h14, hS14]
   have hB : y.B = s.regs.r15.toBitVec := by rw [h15, hB15]
   obtain ⟨hsr, hsw⟩ : StackAt 120 t.regs.rsp.toBitVec := harea.guard hslack
@@ -209,10 +209,10 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaPeel.r_pe {k0 : Nat}
   have hwf := hrep.1.wf
   have h12l : ws.length < 2 ^ 64 := by rw [← h12]; exact s.regs.r12.toBitVec.isLt
   have hne0 : ws.map BitVec.toNat ≠ [] := by
-    intro h; have := congrArg List.length h; rw [List.length_map] at this; simp only [List.length_nil] at this; omega
+    intro h; have := congrArg List.length h; rw [List.length_map] at this; simp only [List.length_nil] at this; lia
   have htopr : s.regs.r13.toBitVec + s.regs.rsi.toBitVec * 4#64 =
       ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb t ws.length + BitVec.ofNat 64 (4 * i) := by rw [h13, mul4_eq hsi]
-  have hti : (ws.take i).length = i := by rw [List.length_take]; omega
+  have hti : (ws.take i).length = i := by rw [List.length_take]; lia
   have hxc : RangeA.xcells ⟨tb, ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb t ws.length + BitVec.ofNat 64 (4 * i), ws.take i, 0⟩ =
       ConLecheX86.Prove.Store.pointsToWords32 (ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb t ws.length) (ws.take i) := by
     simp only [RangeA.xcells, hti, BitVec.add_sub_cancel]
@@ -224,7 +224,10 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaPeel.r_pe {k0 : Nat}
     | none => rw [Red.appArgsAccS, hv] at happ; cases happ
     | some v => show (σ.store.viewE? y.a.i).isSome = true; rw [hv]; rfl
   obtain ⟨cv, hcv⟩ := Option.isSome_iff_exists.mp (show (σ.store.viewE? y.a.i).isSome = true from hlea)
-  have hbxl : s.regs.rbx.toBitVec.toNat < x.img.us.length := by have := live_units3 hrep.1 hcv; omega
+  have hbxl : s.regs.rbx.toBitVec.toNat < x.img.us.length := by have := live_units3 hrep.1 hcv; lia
+  have hlbr : (BitVec.setWidth 16 (x.img.us.getD s.regs.rbx.toBitVec.toNat 0#32 >>> 16)).toNat = σ.store.lbr y.a.i := by
+    obtain ⟨g1, g2⟩ := ConLecheX86.F2.Prove.Head.nodeLbr hrep.1 hcv
+    rw [hbx, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, g1, Nat.mod_eq_of_lt g2]
   have hclosed : BitVec.setWidth 16 (x.img.us.getD s.regs.rbx.toBitVec.toNat 0#32 >>> 16) = 0#16 → ∀ v ∈ ws.take i, σ.store.lbr v.toNat = 0 := by
     intro h0 v hv
     refine ConLecheX86.F2.Prove.F7.WhnfCore.args_shut hwf y.a.i [] _ happ ?_ (fun _ h => absurd h List.not_mem_nil) _
@@ -245,7 +248,7 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaPeel.r_pe {k0 : Nat}
       s'.regs.rsp = s.regs.rsp → s'.regs.rbp = s.regs.rbp → s'.regs.rbx = s.regs.rsi → s'.regs.r12 = s.regs.r12 →
       s'.regs.r13 = s.regs.r13 → s'.regs.r14 = s.regs.r14 → s'.regs.r15 = s.regs.r15 → s'.df = false →
       s'.regs.rax.toBitVec.toNat = v1 → LiveE σ1.store v1 →
-      Red.instRevRangeF2 tb (((ws.take i).map BitVec.toNat).toArray) 0 (ws.take i).length 0 σ = .ok (v1, σ1) →
+      askBetaHF2 y.a.i tb (((ws.take i).map BitVec.toNat).toArray) 0 (ws.take i).length σ = .ok (v1, σ1) →
       KRep (KView.withEnv W) y.fe x1 σ1 → KGeom (KView.withEnv W) x x1 → σ.store.Ext σ1.store → φ1 ≤ φ →
       KPadsKept σ.store σ1.store x.img x1.img →
       ExitS (fun a s'' => Runs a s'' ((ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.cuts W K nua n y R ra t).Tgt
@@ -256,7 +259,7 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaPeel.r_pe {k0 : Nat}
     refine exit_runs (fun m0 hm0 => ?_)
     simp only [KAt] at hm0
     rw [hxc] at hm0
-    have hinst : Red.instRevRangeF2 tb (ws.map BitVec.toNat).toArray 0 i 0 σ = .ok (v1, σ1) := inst_take hiw hm1'
+    have hinst : askBetaHF2 y.a.i tb (ws.map BitVec.toNat).toArray 0 i σ = .ok (v1, σ1) := askBeta_take hiw hm1'
     have hwf1 := hrep1.1.wf
     have hv132 : v1 < 2 ^ 32 := hl1.lt32 hwf1
     have hStp1 : ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.Stp y σ1 x1 φ2 := ⟨hrep1, hgeo.trans hgeo1, hext.trans hext1,
@@ -276,7 +279,7 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaPeel.r_pe {k0 : Nat}
         hHK _ _ _ happ (ConLecheX86.F2.Prove.F7.UnfoldWhnf.fusedTermHF2_lam hne0 hvv
           (hpeel.trans (ConLecheX86.F2.Prove.F7.UnfoldWhnf.uwp_end (by rw [List.length_map]; exact hiq) hinst)))
       xcut (.pd σ1 x1 φ1 v1 ws)
-      · exact ⟨φ2, hEnt, ⟨hsp, hbp, h14, h15, by first | rfl | exact hdf, Kept.intro⟩, ⟨hmade, hStp1⟩, by omega,
+      · exact ⟨φ2, hEnt, ⟨hsp, hbp, h14, h15, by first | rfl | exact hdf, Kept.intro⟩, ⟨hmade, hStp1⟩, by lia,
           hacc.of_geom hgeo1, hr1, hl1, hbl⟩
       · refine sat_sepExists.2 ⟨l, sat_pure_sepConj.2 ⟨h24, ?_⟩⟩
         simp only [ConLecheX86.Prove.F7.WhnfCore.Fr, LocCells, Buf]
@@ -305,7 +308,7 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaPeel.r_pe {k0 : Nat}
       case h15 => exact hB.symm
       case hregs =>
         refine ⟨?_, ?_, ?_, ?_, Nat.le_of_lt hlt, Nat.le_refl _,
-          show (ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb t ws.length).toNat + 4 * ws.length < 2 ^ 64 by omega, hl1,
+          show (ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb t ws.length).toNat + 4 * ws.length < 2 ^ 64 by lia, hl1,
           fun v hv => (hlw v hv).ext hext1⟩
         all_goals simp only [callEntry, Reg64s.get64, Reg64s.set64]
         · exact zx32 hr1 hv132
@@ -313,19 +316,19 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaPeel.r_pe {k0 : Nat}
         · exact hsi
         · exact h12
       case hrep => exact hrep1
-      case hn => show φ1 ≤ fuelTop; omega
-      case htop => show φ1 ≤ fuelTop; omega
+      case hn => show φ1 ≤ fuelTop; lia
+      case htop => show φ1 ≤ fuelTop; lia
       case hlo => exact hslk
-      case hneed => show y.lo.toNat + N.nm + 8 ≤ s.regs.rsp.toBitVec.toNat; rw [hsp]; omega
+      case hneed => show y.lo.toNat + N.nm + 8 ≤ s.regs.rsp.toBitVec.toNat; rw [hsp]; lia
       case hacc => exact hacc.of_geom hgeo1
       case hxacc =>
         show RdOK (ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb t ws.length) (4 * ws.length)
-        exact stack_rd harea (by omega) (by omega)
+        exact stack_rd harea (by lia) (by lia)
       case harea =>
         show StackArea y.lo (s.regs.rsp.toBitVec - 8#64)
         rw [hsp]
-        refine stack_sub harea ?_ ?_ <;> rw [toNat_sub_of_le (by omega)] <;> omega
-      case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; rw [hsp]; omega
+        refine stack_sub harea ?_ ?_ <;> rw [toNat_sub_of_le (by lia)] <;> lia
+      case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; rw [hsp]; lia
       case hdf => first | rfl | exact hdf
       case hend =>
         intro ra' a' s' hg' hm'
@@ -345,14 +348,14 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaPeel.r_pe {k0 : Nat}
         simp only [KAt, MA.xcells]
         xrun hk
         xcut (.pd σ2 x2 φ3 v2 ws)
-        · exact ⟨φ2, hEnt, ⟨hsp, hbp, h14, h15, by first | rfl | exact hdf, Kept.intro⟩, ⟨hmade, hStp2⟩, by omega,
+        · exact ⟨φ2, hEnt, ⟨hsp, hbp, h14, h15, by first | rfl | exact hdf, Kept.intro⟩, ⟨hmade, hStp2⟩, by lia,
             (hacc.of_geom hgeo1).of_geom hgeo2, hr2, hl2, hbl⟩
         · refine sat_sepExists.2 ⟨l, sat_pure_sepConj.2 ⟨h24, ?_⟩⟩
           simp only [ConLecheX86.Prove.F7.WhnfCore.Fr, LocCells, Buf]
           rw [← hbp]
           rw [hsp] at hm
           xsep hm
-  have hφt : φ ≤ fuelTop := by omega
+  have hφt : φ ≤ fuelTop := by lia
   have hrc : ∀ (b : UInt64), RangeA.regs σ q.a (callEntry { s with regs := { s.regs with rbx := b, rcx := UInt64.ofBitVec 0#64, rdx := s.regs.rsi, rsi := UInt64.ofBitVec (s.regs.r13.toBitVec + s.regs.rsi.toBitVec * 4#64) } } 0).noMem := by
     intro b
     refine ⟨?_, ?_, ?_, ?_, ?_, decode_of_live hwf htb,
@@ -362,15 +365,15 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaPeel.r_pe {k0 : Nat}
     · exact htopr
     · rw [hti]; exact hsi
     · rfl
-    · rw [hti, toNat_add_of_lt (by omega)]; omega
+    · rw [hti, toNat_add_of_lt (by lia)]; lia
   have hxa : RangeA.xacc q.a := by
     show RdOK (ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb t ws.length + BitVec.ofNat 64 (4 * i) -
       BitVec.ofNat 64 (4 * (ws.take i).length)) (4 * (ws.take i).length)
     rw [hti, BitVec.add_sub_cancel]
-    exact stack_rd harea (by omega) (by omega)
+    exact stack_rd harea (by lia) (by lia)
   have hstk : StackArea y.lo (s.regs.rsp.toBitVec - 8#64) := by
     rw [hsp]
-    refine stack_sub harea ?_ ?_ <;> rw [toNat_sub_of_le (by omega)] <;> omega
+    refine stack_sub harea ?_ ?_ <;> rw [toNat_sub_of_le (by lia)] <;> lia
   have hB1 : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [← hB]; exact hacc.1.2.1
   simp only [ConLecheX86.Prove.F7.WhnfCore.Fr, LocCells, Buf, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2]
   rw [← hbp, hsplit]
@@ -378,6 +381,7 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaPeel.r_pe {k0 : Nat}
   xrun hk stops ["whnf_core_ua__beta_put"]
   ·
     rename_i h0
+    have hl0 : σ.store.lbr y.a.i = 0 := by rw [← hlbr, h0]; rfl
     wcallK2 H.irc with (⟨y.S, y.B, y.fe, x, σ, φ, y.e, y.lo, y.lim,
       ⟨tb, ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb t ws.length + BitVec.ofNat 64 (4 * i), ws.take i, 0⟩⟩ :
         KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) RangeA) (frame := F1)
@@ -394,11 +398,11 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaPeel.r_pe {k0 : Nat}
     case hn => exact hφt
     case htop => exact hφt
     case hlo => exact hslk
-    case hneed => show y.lo.toNat + N.nrr + 8 ≤ s.regs.rsp.toBitVec.toNat; rw [hsp]; omega
+    case hneed => show y.lo.toNat + N.nrr + 8 ≤ s.regs.rsp.toBitVec.toNat; rw [hsp]; lia
     case hacc => exact hacc
     case hxacc => exact hxa
     case harea => exact hstk
-    case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; rw [hsp]; omega
+    case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; rw [hsp]; lia
     case hdf => exact hdf
     case hend =>
       intro ra' a' s' hg' hm'
@@ -406,9 +410,12 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaPeel.r_pe {k0 : Nat}
     case hret =>
       intro s1 v1 σ1 x1 φ1 hm1 hres1 hrep1 hgeo1 hext1 hφ1 hext1_pk
       xrun hk stops ["whnf_core_ua__beta_put"]
-      exact hput _ v1 σ1 x1 φ1 rfl rfl rfl rfl rfl rfl rfl rfl hres1.1 hres1.2 hm1 hrep1 hgeo1 hext1 hφ1 hext1_pk
+      exact hput _ v1 σ1 x1 φ1 rfl rfl rfl rfl rfl rfl rfl rfl hres1.1 hres1.2 (askBeta_shut hl0 hm1) hrep1 hgeo1 hext1 hφ1 hext1_pk
   ·
     rename_i h0
+    have hl1 : σ.store.lbr y.a.i ≠ 0 := fun h => by
+      have hw0 : BitVec.setWidth 16 (x.img.us.getD s.regs.rbx.toBitVec.toNat 0#32 >>> 16) = 0#16 := BitVec.eq_of_toNat_eq (by rw [hlbr, h]; rfl)
+      rw [hw0] at h0; exact absurd h0 (by decide)
     wcallK2 H.irr with (⟨y.S, y.B, y.fe, x, σ, φ, y.e, y.lo, y.lim,
       ⟨tb, ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb t ws.length + BitVec.ofNat 64 (4 * i), ws.take i, 0⟩⟩ :
         KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) RangeA) (frame := F1)
@@ -425,11 +432,11 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaPeel.r_pe {k0 : Nat}
     case hn => exact hφt
     case htop => exact hφt
     case hlo => exact hslk
-    case hneed => show y.lo.toNat + N.nrr + 8 ≤ s.regs.rsp.toBitVec.toNat; rw [hsp]; omega
+    case hneed => show y.lo.toNat + N.nrr + 8 ≤ s.regs.rsp.toBitVec.toNat; rw [hsp]; lia
     case hacc => exact hacc
     case hxacc => exact hxa
     case harea => exact hstk
-    case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; rw [hsp]; omega
+    case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; rw [hsp]; lia
     case hdf => exact hdf
     case hend =>
       intro ra' a' s' hg' hm'
@@ -437,7 +444,7 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaPeel.r_pe {k0 : Nat}
     case hret =>
       intro s1 v1 σ1 x1 φ1 hm1 hres1 hrep1 hgeo1 hext1 hφ1 hext1_pk
       xrun hk stops ["whnf_core_ua__beta_put"]
-      exact hput _ v1 σ1 x1 φ1 rfl rfl rfl rfl rfl rfl rfl rfl hres1.1 hres1.2 hm1 hrep1 hgeo1 hext1 hφ1 hext1_pk
+      exact hput _ v1 σ1 x1 φ1 rfl rfl rfl rfl rfl rfl rfl rfl hres1.1 hres1.2 (askBeta_open hl1 hm1) hrep1 hgeo1 hext1 hφ1 hext1_pk
 
 set_option maxHeartbeats 16000000 in
 theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaPeel.r_pd {k0 : Nat}
@@ -452,18 +459,18 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaPeel.r_pd {k0 : Nat}
   obtain ⟨φ2, hEnt, ⟨hsp, hbp, h14, h15, hdf, hkept⟩, hMade, hφ2, hacc, hax, hla, hbl⟩ := hpre
   have hE := hEnt
   obtain ⟨hal, ⟨hS14, hB15, -, -, hφn, hφtop, hslk, -⟩, ⟨-, -, harea⟩, hlimt⟩ := hE
-  have hslack : y.lo.toNat + 120 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslk; omega
-  have ht120 : 120 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have hslack : y.lo.toNat + 120 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslk; lia
+  have ht120 : 120 ≤ t.regs.rsp.toBitVec.toNat := by lia
   have hfb := R1Aux.fb_toNat ht120
   have hpkN : (pk t []).toNat = t.regs.rsp.toBitVec.toNat - 120 := by rw [pk_nil]; exact hfb
   have h4 := bufSz_ge ws.length
   have hm16 := bufSz_mod ws.length
   have hpk := (pk t []).isLt
-  have hbz : bufSz ws.length < 2 ^ 64 := by omega
+  have hbz : bufSz ws.length < 2 ^ 64 := by lia
   have e1 := BitVec.toNat_sub (pk t []) (BitVec.ofNat 64 (bufSz ws.length))
   rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt hbz] at e1
   have hbbN : (ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb t ws.length).toNat = (pk t []).toNat - bufSz ws.length := by
-    simp only [ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb]; omega
+    simp only [ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb]; lia
   have hS : y.S = s.regs.r14.toBitVec := by rw [h14, hS14]
   have hB : y.B = s.regs.r15.toBitVec := by rw [h15, hB15]
   obtain ⟨hsr, hsw⟩ : StackAt 120 t.regs.rsp.toBitVec := harea.guard hslack
@@ -479,37 +486,37 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaPeel.r_pd {k0 : Nat}
   have hrsp' : l.w24 + s.regs.rsp.toBitVec = pk t [] := by
     apply BitVec.eq_of_toNat_eq
     rw [BitVec.toNat_add, h24, hsp, hbbN]
-    omega
+    lia
   simp only [ConLecheX86.Prove.F7.WhnfCore.Fr, LocCells]
   rw [← hbp]
   xrun hk
   intro m1 hm1
-  obtain ⟨f, rfl⟩ : ∃ f, n = f + 1 := ⟨n - 1, by omega⟩
+  obtain ⟨f, rfl⟩ : ∃ f, n = f + 1 := ⟨n - 1, by lia⟩
   have hd : (ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.yv y σ x (φ2 - 2) a).a.d < 2 ^ 64 := by
     obtain ⟨-, ⟨-, -, ⟨-, hdx, -⟩, -⟩, -⟩ := hEnt
     show y.a.d < 2 ^ 64
     rw [← hdx]; exact BitVec.isLt _
   refine Runs.mono (ConLecheX86.F2.Prove.F7.WhnfCore.cut_runs W K L hkc H (f + 1) hbelow
     (ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.yv y σ x (φ2 - 2) a) R ra t hd 4 (.loop σ x φ 4611686018427387904 [] a) _
-    ⟨⟨f, ⟨hS14, hB15, hal, harea, hslk, hlimt, by show φ2 - 2 ≤ fuelTop; omega, hrsp', hbp, by first | rfl | simp,
-        h14, h15, by first | rfl | exact hdf, Kept.intro, ?_, ?_, Nat.le_refl _, by show 16 * 0 + 120 ≤ _; omega, rfl,
-        by show φ2 - 2 ≤ f + 1; omega, by show φ + 1 ≤ φ2 - 2; omega, fun _ _ _ => rfl, ?_, hrep,
+    ⟨⟨f, ⟨hS14, hB15, hal, harea, hslk, hlimt, by show φ2 - 2 ≤ fuelTop; lia, hrsp', hbp, by first | rfl | simp,
+        h14, h15, by first | rfl | exact hdf, Kept.intro, ?_, ?_, Nat.le_refl _, by show 16 * 0 + 120 ≤ _; lia, rfl,
+        by show φ2 - 2 ≤ f + 1; lia, by show φ + 1 ≤ φ2 - 2; lia, fun _ _ _ => rfl, ?_, hrep,
         ConLecheX86.F2.Prove.F7.KGeom.refl _, Store.Ext.refl _, hacc, by simp, fun _ => rfl⟩,
-      zx32 hax ha32, hla, by unfold fuelTop at hφtop; omega⟩, l, ?_⟩)
-    (fun st hst => Or.inl (ConLecheX86.Hand.Prove.F7.WhnfCoreUaExit.ua_out W K nua (f + 1) hMade (by omega) rfl
+      zx32 hax ha32, hla, by unfold fuelTop at hφtop; lia⟩, l, ?_⟩)
+    (fun st hst => Or.inl (ConLecheX86.Hand.Prove.F7.WhnfCoreUaExit.ua_out W K nua (f + 1) hMade (by lia) rfl
       ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ hst))
-  · omega
-  · show y.lim.toNat ≤ (pk t []).toNat + 120; omega
+  · lia
+  · show y.lim.toNat ≤ (pk t []).toNat + 120; lia
   · show (K y.fe (f + 1) y.e).whnfCore false y.a.d a σ = _
     obtain ⟨va, hva⟩ := Option.isSome_iff_exists.1 hla
     rw [H.hKC, start_eq hva, loop_full _ _ 4, fuel_succ]
     rfl
   · have hbuf : Buf (ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb t ws.length) ws (bufSz ws.length) ⊢
         memRegion (ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb t ws.length) (bufSz ws.length) :=
-      buf_region h4 (by omega)
+      buf_region h4 (by lia)
     have hm2 := sat_swap hm1 (by xent) hbuf
     simp only [ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.yv]
-    rw [memRegion_split_below (n := bufSz ws.length) (by omega), ← hbbN]
+    rw [memRegion_split_below (n := bufSz ws.length) (by lia), ← hbbN]
     simp only [ConLecheX86.Prove.F7.WhnfCore.Fr, ConLecheX86.F2.Prove.F7.WhnfCore.Fr, CntC, Bool.false_eq_true, ↓reduceIte, LocCells,
       ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb] at hm2 ⊢
     rw [← hbp]
@@ -531,18 +538,18 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaPeel.r_nl {k0 : Nat}
     hbl⟩ := hpre
   have hE := hEnt
   obtain ⟨hal, ⟨hS14, hB15, -, -, hφn, hφtop, hslk, -⟩, ⟨-, -, harea⟩, hlimt⟩ := hE
-  have hslack : y.lo.toNat + 120 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslk; omega
-  have ht120 : 120 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have hslack : y.lo.toNat + 120 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslk; lia
+  have ht120 : 120 ≤ t.regs.rsp.toBitVec.toNat := by lia
   have hfb := R1Aux.fb_toNat ht120
   have hpkN : (pk t []).toNat = t.regs.rsp.toBitVec.toNat - 120 := by rw [pk_nil]; exact hfb
   have h4 := bufSz_ge ws.length
   have hm16 := bufSz_mod ws.length
   have hpk := (pk t []).isLt
-  have hbz : bufSz ws.length < 2 ^ 64 := by omega
+  have hbz : bufSz ws.length < 2 ^ 64 := by lia
   have e1 := BitVec.toNat_sub (pk t []) (BitVec.ofNat 64 (bufSz ws.length))
   rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt hbz] at e1
   have hbbN : (ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb t ws.length).toNat = (pk t []).toNat - bufSz ws.length := by
-    simp only [ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb]; omega
+    simp only [ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb]; lia
   have hS : y.S = s.regs.r14.toBitVec := by rw [h14, hS14]
   have hB : y.B = s.regs.r15.toBitVec := by rw [h15, hB15]
   obtain ⟨hsr, hsw⟩ : StackAt 120 t.regs.rsp.toBitVec := harea.guard hslack
@@ -555,7 +562,7 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaPeel.r_nl {k0 : Nat}
   have hwf := hrep.1.wf
   have hlv : LiveE σ.store v := by simp only [LiveE, htv, Option.isSome_some]
   have hne0 : ws.map BitVec.toNat ≠ [] := by
-    intro h; have := congrArg List.length h; rw [List.length_map] at this; simp only [List.length_nil] at this; omega
+    intro h; have := congrArg List.length h; rw [List.length_map] at this; simp only [List.length_nil] at this; lia
   have hnm := H.hnm
   simp only [ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.MemB]
   refine wpS_sepExists (fun l => ?_)
@@ -563,7 +570,7 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaPeel.r_nl {k0 : Nat}
   have hrsp' : l.w24 + s.regs.rsp.toBitVec = pk t [] := by
     apply BitVec.eq_of_toNat_eq
     rw [BitVec.toNat_add, h24, hsp, hbbN]
-    omega
+    lia
   simp only [ConLecheX86.Prove.F7.WhnfCore.Fr, LocCells, Buf]
   rw [← hbp]
   xrun hk
@@ -578,26 +585,26 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaPeel.r_nl {k0 : Nat}
   case h15 => exact hB.symm
   case hregs =>
     refine ⟨?_, ?_, ?_, ?_, Nat.zero_le _, Nat.le_refl _,
-      show (ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb t ws.length).toNat + 4 * ws.length < 2 ^ 64 by omega, hlv, hlw⟩
+      show (ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb t ws.length).toNat + 4 * ws.length < 2 ^ 64 by lia, hlv, hlw⟩
     all_goals simp only [callEntry, Reg64s.get64, Reg64s.set64]
     · exact hdi
     · exact h13
     · rfl
     · exact h12
   case hrep => exact hrep
-  case hn => show φ ≤ fuelTop; omega
-  case htop => show φ ≤ fuelTop; omega
+  case hn => show φ ≤ fuelTop; lia
+  case htop => show φ ≤ fuelTop; lia
   case hlo => exact hslk
-  case hneed => show y.lo.toNat + N.nm + 8 ≤ s.regs.rsp.toBitVec.toNat; rw [hsp]; omega
+  case hneed => show y.lo.toNat + N.nm + 8 ≤ s.regs.rsp.toBitVec.toNat; rw [hsp]; lia
   case hacc => exact hacc
   case hxacc =>
     show RdOK (ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb t ws.length) (4 * ws.length)
-    exact stack_rd harea (by omega) (by omega)
+    exact stack_rd harea (by lia) (by lia)
   case harea =>
     show StackArea y.lo (s.regs.rsp.toBitVec - 8#64)
     rw [hsp]
-    refine stack_sub harea ?_ ?_ <;> rw [toNat_sub_of_le (by omega)] <;> omega
-  case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; rw [hsp]; omega
+    refine stack_sub harea ?_ ?_ <;> rw [toNat_sub_of_le (by lia)] <;> lia
+  case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; rw [hsp]; lia
   case hdf => first | rfl | exact hdf
   case hend =>
     intro ra' a' s' hg' hm'
@@ -614,7 +621,7 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaPeel.r_nl {k0 : Nat}
     have hmade : ConLecheX86.Model.M3c.unfoldFusedHF2 y.fe y.a.i y.σ = .ok (some v2, σ2) :=
       hHK _ _ _ happ ((ConLecheX86.F2.Prove.F7.UnfoldWhnf.fusedTermHF2_nonlam hne0 htv hnl).trans hm2')
     have hStp2 : ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.Stp y σ2 x2 φ3 := ⟨hrep2, hgeo.trans hgeo2, hext.trans hext2,
-      ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext2 hpads hext2_pk, by omega⟩
+      ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext2 hpads hext2_pk, by lia⟩
     simp only [KAt, MA.xcells]
     xrun hk
     xcut (.tail σ2 x2 φ3 v2)
@@ -624,11 +631,11 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaPeel.r_nl {k0 : Nat}
       refine sat_sepExists.2 ⟨l, ?_⟩
       have hbuf : Buf (ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb t ws.length) ws (bufSz ws.length) ⊢
           memRegion (ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb t ws.length) (bufSz ws.length) :=
-        buf_region h4 (by omega)
+        buf_region h4 (by lia)
       simp only [Buf] at hbuf
       rw [hsp] at hm
       have hm3 := sat_swap hm (by xent) hbuf
-      rw [memRegion_split_below (n := bufSz ws.length) (by omega), ← hbbN]
+      rw [memRegion_split_below (n := bufSz ws.length) (by lia), ← hbbN]
       simp only [ConLecheX86.Prove.F7.WhnfCore.Fr, LocCells, ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb] at hm3 ⊢
       rw [← hbp]
       xsep hm3

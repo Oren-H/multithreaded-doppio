@@ -31,8 +31,8 @@ theorem roomA_cells {S B b : BitVec 64} {x : KImg (KView.withEnv W)} (hb : b.toN
   have hl := (hs.stk x).lim.isLt
   have e : memRegion b ((hs.stk x).lim.toNat - b.toNat) =
       memRegion b 24880 ∗ memRegion (b + 24880#64) ((hs.stk x).lim.toNat - (b + 24880#64).toNat) := by
-    rw [at24880 hb, show (hs.stk x).lim.toNat - b.toNat = 24880 + ((hs.stk x).lim.toNat - (b.toNat + 24880)) by omega,
-      memRegion_split b 24880 ((hs.stk x).lim.toNat - (b.toNat + 24880)) (by omega)]
+    rw [at24880 hb, show (hs.stk x).lim.toNat - b.toNat = 24880 + ((hs.stk x).lim.toNat - (b.toNat + 24880)) by lia,
+      memRegion_split b 24880 ((hs.stk x).lim.toNat - (b.toNat + 24880)) (by lia)]
   rw [hs.kcells_raised, e]
   ac_rfl
 
@@ -43,7 +43,7 @@ theorem roomA_give {fe : EnvV} {b : BitVec 64} {x : KImg (KView.withEnv W)} {σ 
   have h2 := hs.krep_room h
   have e : gaS σ = { σ with hm := { σ.hm with room := (hs.stk x).lim.toNat - b.toNat } } := by
     unfold gaS
-    rw [h2, areaBytes_eq, htop, at24880 hb, show (hs.stk x).lim.toNat - (b.toNat + 24880) + 24880 = (hs.stk x).lim.toNat - b.toNat by omega]
+    rw [h2, areaBytes_eq, htop, at24880 hb, show (hs.stk x).lim.toNat - (b.toNat + 24880) + 24880 = (hs.stk x).lim.toNat - b.toNat by lia]
   rw [e]; exact h1
 
 /-- **The state's word of the room**: taken again. -/
@@ -53,7 +53,7 @@ theorem roomA_take {fe : EnvV} {b : BitVec 64} {x : KImg (KView.withEnv W)} {σ 
   have h2 := hs.krep_room h
   have e : taS σ = { σ with hm := { σ.hm with room := (hs.stk x).lim.toNat - (b + 24880#64).toNat } } := by
     unfold taS
-    rw [h2, areaBytes_eq, htop, at24880 hb, show (hs.stk x).lim.toNat - b.toNat - 24880 = (hs.stk x).lim.toNat - (b.toNat + 24880) by omega]
+    rw [h2, areaBytes_eq, htop, at24880 hb, show (hs.stk x).lim.toNat - b.toNat - 24880 = (hs.stk x).lim.toNat - (b.toNat + 24880) by lia]
   rw [e]; exact h1
 
 /-- **What the image at the area's bottom may access.** -/
@@ -66,9 +66,9 @@ theorem roomA_acc {S B b : BitVec 64} {x : KImg (KView.withEnv W)} (hacc : AreaA
   have hb := hacc.2
   refine ⟨h1, h2, h3, h4, hs.acc_set h5 ⟨?_, ?_, hlow, h8, k5⟩⟩
   · show b.toNat ≤ (hs.stk x).lim.toNat
-    omega
+    lia
   · show WrOK b ((hs.stk x).lim.toNat - b.toNat)
-    rw [show (hs.stk x).lim.toNat - b.toNat = 24880 + ((hs.stk x).lim.toNat - (b.toNat + 24880)) by omega]
+    rw [show (hs.stk x).lim.toNat - b.toNat = 24880 + ((hs.stk x).lim.toNat - (b.toNat + 24880)) by lia]
     refine wrOK_two hacc.1 ?_
     rw [htop, at24880 hb] at k2
     exact k2
@@ -148,20 +148,20 @@ theorem core_end_runs {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps
   obtain ⟨hbx, h13, h12⟩ := id h.head
   have hl : LiveE g.σ.store g.s.t := live_of_dec h.safe.at'.1
   obtain ⟨-, hb3, -, -, h32⟩ := live_facts h.rep.1 hl
-  have hbn : s0.regs.rbx.toBitVec.toNat = g.s.t := by rw [hbx, BitVec.toNat_ofNat]; omega
+  have hbn : s0.regs.rbx.toBitVec.toNat = g.s.t := by rw [hbx, BitVec.toNat_ofNat]; lia
   have hb := h.run.acc.2
   have htop : (hs.stk g.x).top = b + 24880#64 := by rw [hs.stk_geom h.geom]; exact h.run.stk
   have hle : b.toNat + 24880 ≤ (hs.stk g.x).lim.toNat := by
     have h1 := (hs.acc h.acc.2.2.2.2).1
     rw [show hs.get g.x.kept = hs.stk g.x from rfl, htop, at24880 hb] at h1; exact h1
-  have et : t.regs.rsp.toBitVec = s0.regs.rsp.toBitVec + 40#64 := by rw [h.rsp]; bv_omega
+  have et : t.regs.rsp.toBitVec = s0.regs.rsp.toBitVec + 40#64 := by rw [h.rsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hN : s0.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 40 := by
-    rw [h.rsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have hst : WrOK s0.regs.rsp.toBitVec 48 := h4.2.2.within (by simp only [BitVec.toNat_sub]; omega)
-  have e1 : t.regs.rsp.toBitVec - 8#64 = s0.regs.rsp.toBitVec + 32#64 := by rw [et]; bv_omega
-  have e2 : t.regs.rsp.toBitVec - 16#64 = s0.regs.rsp.toBitVec + 24#64 := by rw [et]; bv_omega
-  have e3 : t.regs.rsp.toBitVec - 24#64 = s0.regs.rsp.toBitVec + 16#64 := by rw [et]; bv_omega
-  have e4 : t.regs.rsp.toBitVec - 32#64 = s0.regs.rsp.toBitVec + 8#64 := by rw [et]; bv_omega
+    rw [h.rsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have hst : WrOK s0.regs.rsp.toBitVec 48 := h4.2.2.within (by simp only [BitVec.toNat_sub]; lia)
+  have e1 : t.regs.rsp.toBitVec - 8#64 = s0.regs.rsp.toBitVec + 32#64 := by rw [et]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : t.regs.rsp.toBitVec - 16#64 = s0.regs.rsp.toBitVec + 24#64 := by rw [et]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : t.regs.rsp.toBitVec - 24#64 = s0.regs.rsp.toBitVec + 16#64 := by rw [et]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : t.regs.rsp.toBitVec - 32#64 = s0.regs.rsp.toBitVec + 8#64 := by rw [et]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have ebf := h.safe.wf
   clear hmem
   refine wpS_conseq (M' := Satisfies ((hs.kRest s0.regs.r14.toBitVec y.B g.x ∗ ((s0.regs.r14.toBitVec + 680#64) ↦₆₄ (b + 24880#64)) ∗ ((s0.regs.r14.toBitVec + 688#64) ↦₆₄ (hs.stk g.x).lim) ∗
@@ -180,13 +180,13 @@ theorem core_end_runs {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps
   have hl0 : LiveE (gaS g.σ).store g.s.t := by rw [gaS_store]; exact hl
   have hdw : g.w.d.toNat = y.a.d := by rw [h.hw.d, BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt h.run.d
   have hal' : Kraken.X64.Stack.EntryAligned t := h3
-  have hsk : StackAt 0 t.regs.rsp.toBitVec := h4.guard (by omega)
+  have hsk : StackAt 0 t.regs.rsp.toBitVec := h4.guard (by lia)
   have hrg : memRegion y.lo (t.regs.rsp.toBitVec.toNat - y.lo.toNat) =
       memRegion y.lo (s0.regs.rsp.toBitVec.toNat - y.lo.toNat) ∗ memRegion s0.regs.rsp.toBitVec 8 ∗ memRegion (s0.regs.rsp.toBitVec + 8#64) 8 ∗
         memRegion (s0.regs.rsp.toBitVec + 16#64) 8 ∗ memRegion (s0.regs.rsp.toBitVec + 24#64) 8 ∗ memRegion (s0.regs.rsp.toBitVec + 32#64) 8 := by
-    rw [show t.regs.rsp.toBitVec.toNat - y.lo.toNat = (s0.regs.rsp.toBitVec.toNat - y.lo.toNat) + 40 by omega,
-      memRegion_split _ _ 40 (by omega), show y.lo + BitVec.ofNat 64 (s0.regs.rsp.toBitVec.toNat - y.lo.toNat) = s0.regs.rsp.toBitVec by
-        apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega]
+    rw [show t.regs.rsp.toBitVec.toNat - y.lo.toNat = (s0.regs.rsp.toBitVec.toNat - y.lo.toNat) + 40 by lia,
+      memRegion_split _ _ 40 (by lia), show y.lo + BitVec.ofNat 64 (s0.regs.rsp.toBitVec.toNat - y.lo.toNat) = s0.regs.rsp.toBitVec by
+        apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia]
     have k0 : memRegion s0.regs.rsp.toBitVec 40 = memRegion s0.regs.rsp.toBitVec 8 ∗ memRegion (s0.regs.rsp.toBitVec + 8#64) 32 := memRegion_split _ 8 32 (by decide)
     have k1 : memRegion (s0.regs.rsp.toBitVec + 8#64) 32 = memRegion (s0.regs.rsp.toBitVec + 8#64) 8 ∗ memRegion (s0.regs.rsp.toBitVec + 16#64) 24 :=
       region_step _ 8 24 (by decide)
@@ -215,10 +215,10 @@ theorem core_end_runs {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps
       rw [memRegion_zero, emp_sepConj, ← et]; exact hm1
   · refine ⟨h14', h15', ⟨?_, rfl, ?_, hl0⟩, hrep0, h.le_n (by decide), Nat.le_trans h.fuel h.run.top, h.run.slack, ?_⟩
     · show (BitVec.setWidth 64 (BitVec.setWidth 32 s0.regs.rbx.toBitVec)).toNat = g.s.t
-      rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hbn]; omega
+      rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hbn]; lia
     · exact hdw
     · show y.lo.toNat + 0 ≤ (s0.regs.rsp.toBitVec + 40#64).toNat
-      rw [← et]; omega
+      rw [← et]; lia
   · refine ⟨hacc0, trivial, ?_⟩
     show StackArea y.lo (s0.regs.rsp.toBitVec + 40#64)
     rw [← et]; exact h4

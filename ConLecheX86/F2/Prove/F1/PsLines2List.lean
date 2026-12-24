@@ -103,9 +103,9 @@ theorem lgList_use {p : PState} {L : List (BitVec 8)} {o : Nat} {v n : BitVec 32
     ∃ (d : Nat) (us : List Nat), d ≤ 8 ∧ n = BitVec.ofNat 32 d ∧ ListAt (L.drop o) d us ∧ (∀ u ∈ us, u < p.levels.size) ∧
       p.st.internLsC2 (us.map fun u => p.levels[u]?.getD 0) = some (v.toNat, p.st) := by
   obtain ⟨d, us, l, h1, h2, h3, h4, ⟨s, hs, hb⟩, h6, h7⟩ := h
-  have he : (L.drop o).take 8 = l := wob_inj (by simp; omega) h2 h1
+  have he : (L.drop o).take 8 = l := wob_inj (by simp; lia) h2 h1
   refine ⟨d, us, h3, h4, ⟨s, hs, ?_⟩, h6, Store.internC2_ls_hit h7⟩
-  rw [← hb, ← he, List.take_take, show min d 8 = d by omega]
+  rw [← hb, ← he, List.take_take, show min d 8 = d by lia]
 
 /-- **What the routine puts in**: the list just read at `o`, its text of at most eight bytes, and the handle its maker gave. -/
 theorem lgList_put {p : PState} {st' : Store} {L : List (BitVec 8)} {o d : Nat} {us : List Nat} {v : BitVec 32}
@@ -113,9 +113,9 @@ theorem lgList_put {p : PState} {st' : Store} {L : List (BitVec 8)} {o d : Nat} 
     (hv : st'.index[Node.ls (lvHs p us)]? = some v.toNat) :
     lgList { p with st := st' } (win L o) v (BitVec.ofNat 32 d) ∧ win L o ≠ 0#64 := by
   obtain ⟨s, hs, hb⟩ := h
-  have hl8 : ((L.drop o).take 8).length = 8 := by simp; omega
+  have hl8 : ((L.drop o).take 8).length = 8 := by simp; lia
   have hb' : bytesU (((L.drop o).take 8).take d) = s ++ [0x5D] := by
-    rw [List.take_take, show min d 8 = d by omega]; exact hb
+    rw [List.take_take, show min d 8 = d by lia]; exact hb
   refine ⟨⟨d, us, _, rfl, hl8, hd, rfl, ⟨s, hs, hb'⟩, hu, hv⟩, ?_⟩
   intro h0
   have h0' : (L.drop o).take 8 = List.replicate 8 0#8 := by

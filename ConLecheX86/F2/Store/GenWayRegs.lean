@@ -20,7 +20,7 @@ theorem up_start {u : Nat} {r : BitVec 64} (hr : r.toNat = u) (hu : u < 16) : r 
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_setWidth, up_toNat hu, hr]
   unfold placeOf
-  omega
+  lia
 
 /-- Both additions at once, as the stepper folds them. -/
 theorem up_far1 {u : Nat} (hu : u < 16) {n : Nat} (h16 : (n + 1) % 8 = 0) (hn : n + 1 < 528) :

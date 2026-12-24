@@ -14,10 +14,10 @@ namespace ConLecheX86.Prove.Env.Block
 
 theorem br_arr_get_right {α : Type} (a : Array α) (L : List α) (i : Nat) :
     (a ++ L.toArray)[a.size + i]? = L[i]? := by
-  rw [Array.getElem?_append_right (by omega)]; simp
+  rw [Array.getElem?_append_right (by lia)]; simp
 
 theorem br_list_get_right {α : Type} (a L : List α) (i : Nat) : (a ++ L)[a.length + i]? = L[i]? := by
-  rw [List.getElem?_append_right (by omega)]; simp
+  rw [List.getElem?_append_right (by lia)]; simp
 
 theorem br_get_some_of_len {α β : Type} {l₁ : List α} {l₂ : List β} (hl : l₁.length = l₂.length) {i : Nat}
     {a : α} (h : l₁[i]? = some a) : ∃ b, l₂[i]? = some b := by
@@ -127,7 +127,7 @@ theorem instAll_declOf_mem (wk : Wk) (L : List CInfoH) (p : Store × EnvT) (hnd 
       rw [List.getElem?_cons_succ] at hc
       rw [ih (instStep wk p c0) hnd.2 i c hc, instStep_snd]
       simp only [Array.size_push]
-      omega
+      lia
 
 /-! ## The chain -/
 
@@ -137,14 +137,14 @@ theorem chainOffs_mem_ge (ews : List (BitVec 64)) : ∀ (m o p : Nat), p ∈ cha
     rw [chainOffs_succ, List.mem_cons] at h
     rcases h with rfl | h
     · exact Nat.le_refl _
-    · have := chainOffs_mem_ge ews m _ p h; omega
+    · have := chainOffs_mem_ge ews m _ p h; lia
 
 theorem chainEnd_ge (ews : List (BitVec 64)) : ∀ (m o : Nat), o ≤ chainEnd ews o m
   | 0, o => Nat.le_refl o
   | m + 1, o => by
     have := chainEnd_ge ews m (o + crecSize ews o)
     show o ≤ chainEnd ews (o + crecSize ews o) m
-    omega
+    lia
 
 theorem chainEnd_zero_size (ews : List (BitVec 64)) (o : Nat) (hz : crecSize ews o = 0) :
     ∀ m, chainEnd ews o m = o
@@ -180,10 +180,10 @@ theorem chain_pairwise (ews : List (BitVec 64)) : ∀ (m o : Nat),
     have hlt : o < chainEnd ews o (m + 1) := h o (by simp)
     have hsz : 0 < crecSize ews o := by
       rcases Nat.eq_zero_or_pos (crecSize ews o) with hz | hz
-      · exfalso; have := chainEnd_zero_size ews o hz (m + 1); omega
+      · exfalso; have := chainEnd_zero_size ews o hz (m + 1); lia
       · exact hz
     refine List.pairwise_cons.mpr ⟨fun a ha => ?_, chain_pairwise ews m _ (fun p hp => ?_)⟩
-    · have := chainOffs_mem_ge ews m _ a ha; omega
+    · have := chainOffs_mem_ge ews m _ a ha; lia
     · have := h p (by simp [hp])
       exact this
 
@@ -192,20 +192,20 @@ theorem chain_pairwise (ews : List (BitVec 64)) : ∀ (m o : Nat),
 /-! ## The store's views under unchanged nodes -/
 
 theorem br_listAt_mono {ws : List (BitVec 64)} {lim lim' p : Nat} {hs : List Nat} (hl : ListAt ws lim p hs)
-    (hle : lim ≤ lim') : ListAt ws lim' p hs := ⟨by have := hl.1; omega, hl.2.1, hl.2.2⟩
+    (hle : lim ≤ lim') : ListAt ws lim' p hs := ⟨by have := hl.1; lia, hl.2.1, hl.2.2⟩
 
 theorem br_fireAt_mono {ws : List (BitVec 64)} {lim lim' f : Nat} {fi : RecRuleFireH} (hf : FireAt ws lim f fi)
     (hle : lim ≤ lim') : FireAt ws lim' f fi := by
   cases fi with
   | plain => exact hf
-  | levels lvls => exact ⟨hf.1, by have := hf.2.1; omega, hf.2.2⟩
+  | levels lvls => exact ⟨hf.1, by have := hf.2.1; lia, hf.2.2⟩
   | nested lvls pins =>
     obtain ⟨h0, hb, hk, hn, hl, hp⟩ := hf
-    exact ⟨h0, by omega, hk, hn, hl, br_listAt_mono hp hle⟩
+    exact ⟨h0, by lia, hk, hn, hl, br_listAt_mono hp hle⟩
 
 theorem br_ruleAt_mono {ws : List (BitVec 64)} {lim lim' r : Nat} {rl : RecRuleH} (hr : RuleAt ws lim r rl)
     (hle : lim ≤ lim') : RuleAt ws lim' r rl :=
-  ⟨by have := hr.1; omega, hr.2.1, hr.2.2.1, hr.2.2.2.1, br_fireAt_mono hr.2.2.2.2 hle⟩
+  ⟨by have := hr.1; lia, hr.2.1, hr.2.2.1, hr.2.2.2.1, br_fireAt_mono hr.2.2.2.2 hle⟩
 
 theorem br_kindAt_mono {ws : List (BitVec 64)} {lim lim' o : Nat} {c : CInfoH} (hk : KindAt ws lim o c)
     (hle : lim ≤ lim') : KindAt ws lim' o c := by
@@ -223,7 +223,7 @@ theorem br_kindAt_mono {ws : List (BitVec 64)} {lim lim' o : Nat} {c : CInfoH} (
 
 theorem br_crec_mono {ws : List (BitVec 64)} {lim lim' o : Nat} {c : CInfoH} (hc : CRecOK ws lim o c)
     (hle : lim ≤ lim') : CRecOK ws lim' o c :=
-  ⟨by have := hc.1; omega, hc.2.1, br_listAt_mono hc.2.2.1 hle, hc.2.2.2.1, br_kindAt_mono hc.2.2.2.2 hle⟩
+  ⟨by have := hc.1; lia, hc.2.1, br_listAt_mono hc.2.2.1 hle, hc.2.2.2.1, br_kindAt_mono hc.2.2.2.2 hle⟩
 
 /-! ## The arena after the name words -/
 

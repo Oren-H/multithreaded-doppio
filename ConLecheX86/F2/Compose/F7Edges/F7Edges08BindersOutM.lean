@@ -36,7 +36,7 @@ theorem ctxOpenC_need [XHost] {V : KView} {nd nd' : Nat} (hnd : nd ≤ nd') {ent
   · obtain ⟨⟨⟨h14, h15, hr, hrep, hφ, hφ2, hlim, hlo⟩, hxi⟩, hxf⟩ := hargs
     refine ⟨⟨⟨h14, h15, hr, hrep, hφ, hφ2, hlim, ?_⟩, hxi⟩, hxf⟩
     dsimp only at hlo ⊢
-    omega
+    lia
   · intro s
     rw [sepConj_emp]; exact entails_refl _
 

@@ -85,7 +85,7 @@ theorem r_head_of {k : Nat} (hk : XInfixAt code k) {n : Nat} {y : KArgs (KView.w
   refine hT hC hO hA hlh hml hsp hax hcx hr8 (fun q P hCq hOq hp hP => ?_) (fun q nm us cv val hint hCq hOq hq1 hq2 hpc => ?_)
   · refine exit_cut (C := cuts K num n y R ra t b) (.close { g with w88 := BitVec.ofNat 64 mb } Q E ts vs) rfl (fun mm hmm => ⟨?_, hP mm hmm, ?_⟩)
     · exact ⟨hCq.same rfl rfl hCq.df rfl rfl, hOq.words g.L48 g.w8 (BitVec.ofNat 64 mb) rfl rfl, hcore.trans (under_congr (steps_over K num hE0 hp))⟩
-    · show 50 < 100 + 32 * j + 20; omega
+    · show 50 < 100 + 32 * j + 20; lia
   · exact hCl hCq hOq { hA with } hj hw8 rfl hml hE0 ⟨hpc.pos, hpc.view, hpc.small, hpc.find, hpc.lvls, hpc.piece⟩ hq1 (by rw [hq2]; exact hr13) hcore
 
 end

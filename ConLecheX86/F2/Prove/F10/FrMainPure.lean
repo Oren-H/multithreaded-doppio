@@ -47,7 +47,7 @@ theorem fm_nflag_of {st : Store} {us : List (BitVec 32)} (hfl : FlagsOK st us) {
   unfold nflag
   rw [show us.getD (h + 5) 0#32 = us.getD (h + 5) 0 from rfl, (hfl.1 h N hN).2]
   have hlt : (ConLecheX86.Link.flagOf N).toNat < 2 ^ 32 := by
-    have := (ConLecheX86.Link.flagOf N).toNat_lt; omega
+    have := (ConLecheX86.Link.flagOf N).toNat_lt; lia
   rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt hlt]
 
 /-! ## The facts -/

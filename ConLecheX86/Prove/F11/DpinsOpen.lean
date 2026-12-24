@@ -134,7 +134,7 @@ theorem ROPlain.wcells (a : PinsA) (w : W) : ROPlain (W.cells a w) := by
 /-- `n` consecutive words of a read-only word list, from word `j`. -/
 theorem words64RO_sub (A : BitVec 64) (ws : List (BitVec 64)) (j n : Nat) (h : j + n ≤ ws.length) :
     (A ↦₆₄ᵣ* ws) ⊢ ((A + BitVec.ofNat 64 (8 * j)) ↦₆₄ᵣ* ((ws.drop j).take n)) ∗ anyHeap := by
-  rw [wordsRO_split A ws j, List.length_take, Nat.min_eq_left (by omega : j ≤ ws.length),
+  rw [wordsRO_split A ws j, List.length_take, Nat.min_eq_left (by lia : j ≤ ws.length),
     wordsRO_split _ (ws.drop j) n, sepConj_left_comm]
   exact sepConj_mono_right (entails_anyHeap _)
 
@@ -143,7 +143,7 @@ theorem words64RO_one (A : BitVec 64) (ws : List (BitVec 64)) (j : Nat) (h : j <
     (A ↦₆₄ᵣ* ws) ⊢ ((A + BitVec.ofNat 64 (8 * j)) ↦₆₄ᵣ ws.getD j 0#64) ∗ anyHeap := by
   have e : (ws.drop j).take 1 = [ws.getD j 0#64] := by
     rw [List.drop_eq_getElem_cons h, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]; rfl
-  have := words64RO_sub A ws j 1 (by omega)
+  have := words64RO_sub A ws j 1 (by lia)
   rw [e, pointsToWords64RO_cons, pointsToWords64RO_nil, sepConj_emp] at this
   exact this
 
@@ -156,15 +156,15 @@ theorem rsLps_get (rw : List (BitVec 64)) (rcs : List RecShape) (j : Nat) (hj : 
   | cons rc rcs ih =>
     match rw, hl with
     | w0 :: w1 :: w2 :: w3 :: w4 :: w5 :: rw', hl =>
-      have hl' : rw'.length = 6 * rcs.length := by simp only [List.length_cons, List.length] at hl ⊢; omega
+      have hl' : rw'.length = 6 * rcs.length := by simp only [List.length_cons, List.length] at hl ⊢; lia
       rw [rsLpsRO]
       cases j with
       | zero =>
         exact sepConj_mono_right (entails_anyHeap _)
       | succ j =>
-        have hj' : j < rcs.length := by simp only [List.length_cons] at hj; omega
+        have hj' : j < rcs.length := by simp only [List.length_cons] at hj; lia
         have e : (w0 :: w1 :: w2 :: w3 :: w4 :: w5 :: rw').getD (6 * (j + 1) + 3) 0#64 = rw'.getD (6 * j + 3) 0#64 := by
-          rw [show 6 * (j + 1) + 3 = (6 * j + 3) + 6 by omega]; rfl
+          rw [show 6 * (j + 1) + 3 = (6 * j + 3) + 6 by lia]; rfl
         rw [e, List.getElem_cons_succ]
         refine entails_trans (sepConj_mono_right (ih rw' j hj' hl')) ?_
         rw [sepConj_left_comm]
@@ -225,8 +225,8 @@ theorem memRegion_words32 (a : BitVec 64) (k : Nat) (h : 4 * k ≤ 2 ^ 64) :
       subst hl
       exact hv
   | succ k ih =>
-    rw [show 4 * (k + 1) = 4 + 4 * k by omega, memRegion_split a 4 (4 * k) (by omega), memRegion_four,
-      ih _ (by omega)]
+    rw [show 4 * (k + 1) = 4 + 4 * k by lia, memRegion_split a 4 (4 * k) (by lia), memRegion_four,
+      ih _ (by lia)]
     ext h
     constructor
     · rintro ⟨h1, h2, hd, hu, ⟨v, hv⟩, ⟨vs, hvs⟩⟩
@@ -270,7 +270,7 @@ theorem words32_memRegion (a : BitVec 64) (vs : List (BitVec 32)) :
     intro vs
     induction vs with
     | nil => rfl
-    | cons v vs ih => rw [List.flatMap_cons, List.length_append, ih, List.length_cons]; simp; omega
+    | cons v vs ih => rw [List.flatMap_cons, List.length_append, ih, List.length_cons]; simp; lia
   rw [hb, ← hl vs]
   exact pointsToBytes_memRegion _ _
 
@@ -287,12 +287,12 @@ theorem region_join3 {rt0 L top : BitVec 64} {n : Nat} (h1 : rt0.toNat ≤ L.toN
         memRegion (L + BitVec.ofNat 64 n) (top.toNat - L.toNat - n) =
       memRegion rt0 (top.toNat - rt0.toNat) := by
   have ht := top.isLt
-  have e1 := memRegion_split L n (top.toNat - L.toNat - n) (by omega)
-  rw [show n + (top.toNat - L.toNat - n) = top.toNat - L.toNat by omega] at e1
+  have e1 := memRegion_split L n (top.toNat - L.toNat - n) (by lia)
+  rw [show n + (top.toNat - L.toNat - n) = top.toNat - L.toNat by lia] at e1
   rw [← e1]
-  have e2 := memRegion_split rt0 (L.toNat - rt0.toNat) (top.toNat - L.toNat) (by omega)
-  rw [show L.toNat - rt0.toNat + (top.toNat - L.toNat) = top.toNat - rt0.toNat by omega,
-    show rt0 + BitVec.ofNat 64 (L.toNat - rt0.toNat) = L by bv_omega] at e2
+  have e2 := memRegion_split rt0 (L.toNat - rt0.toNat) (top.toNat - L.toNat) (by lia)
+  rw [show L.toNat - rt0.toNat + (top.toNat - L.toNat) = top.toNat - rt0.toNat by lia,
+    show rt0 + BitVec.ofNat 64 (L.toNat - rt0.toNat) = L by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at e2
   rw [e2]
 
 /-- The bytes `[rt0, top)` the function took: junk below the live list at `L`, its words `lv`, the rest of its
@@ -313,12 +313,12 @@ theorem lists_alloc {rt0 L top : BitVec 64} {lv : List (BitVec 32)} (k : Nat) (h
       ∃∗ lv' : List (BitVec 32), ⌜lv'.length = k⌝ ∗
         Lists rt0 top lv' (top + BitVec.ofNat 64 (round8 (4 * k))) := by
   obtain ⟨h1, h2, h3⟩ := hok
-  have hr : 4 * k ≤ round8 (4 * k) := by unfold round8; omega
+  have hr : 4 * k ≤ round8 (4 * k) := by unfold round8; lia
   unfold Lists
   refine entails_trans (sepConj_mono_left (sepConj_mono_right (sepConj_mono_left (words32_memRegion L lv)))) ?_
   rw [region_join3 h1 h2]
-  have es := memRegion_split top (4 * k) (round8 (4 * k) - 4 * k) (by omega)
-  rw [show 4 * k + (round8 (4 * k) - 4 * k) = round8 (4 * k) by omega, memRegion_words32 top k (by omega),
+  have es := memRegion_split top (4 * k) (round8 (4 * k) - 4 * k) (by lia)
+  rw [show 4 * k + (round8 (4 * k) - 4 * k) = round8 (4 * k) by lia, memRegion_words32 top k (by lia),
     sepExists_sepConj_left] at es
   rw [es, sepConj_sepExists]
   refine sepExists_elim fun lv' => ?_
@@ -339,9 +339,9 @@ theorem lists_alloc {rt0 L top : BitVec 64} {lv : List (BitVec 32)} (k : Nat) (h
   refine ⟨hl, ?_⟩
   have et : (top + BitVec.ofNat 64 (round8 (4 * k))).toNat - top.toNat - 4 * lv'.length =
       round8 (4 * k) - 4 * k := by
-    rw [hl, BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega : round8 (4 * k) < 2 ^ 64),
+    rw [hl, BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia : round8 (4 * k) < 2 ^ 64),
       Nat.mod_eq_of_lt hk]
-    omega
+    lia
   rw [et, hl]
   exact ⟨ha, hb, hd, hu, hA, hB⟩
 
@@ -359,9 +359,9 @@ theorem room_back {rt0 top lim : BitVec 64} (h1 : rt0.toNat ≤ top.toNat) (h2 :
     memRegion rt0 (top.toNat - rt0.toNat) ∗ memRegion top (lim.toNat - top.toNat) =
       memRegion rt0 (lim.toNat - rt0.toNat) := by
   have hl := lim.isLt
-  have e := memRegion_split rt0 (top.toNat - rt0.toNat) (lim.toNat - top.toNat) (by omega)
-  rw [show top.toNat - rt0.toNat + (lim.toNat - top.toNat) = lim.toNat - rt0.toNat by omega,
-    show rt0 + BitVec.ofNat 64 (top.toNat - rt0.toNat) = top by bv_omega] at e
+  have e := memRegion_split rt0 (top.toNat - rt0.toNat) (lim.toNat - top.toNat) (by lia)
+  rw [show top.toNat - rt0.toNat + (lim.toNat - top.toNat) = lim.toNat - rt0.toNat by lia,
+    show rt0 + BitVec.ofNat 64 (top.toNat - rt0.toNat) = top by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at e
   exact e.symm
 
 end ConLecheX86.Prove.F11.Pins

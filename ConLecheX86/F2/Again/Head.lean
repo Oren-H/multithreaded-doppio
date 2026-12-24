@@ -20,7 +20,7 @@ cl_again:
   cmpq 56(%r14), %rsp
   jb cl_leave
   movq 57738432(%r14), %rsp
-  callq cap_restart⸩
+  jmp cl_again_more⸩
 
 def againGo : Program := ⸨prog|
 cl_again__go:
@@ -37,6 +37,29 @@ cl_again__go:
   retq⸩
 
 def codeAgain : Program := againHead ++ againGo
+
+def moreCall : Program := ⸨prog|
+cl_again_more:
+  callq cap_restart⸩
+
+def moreWide : Program := ⸨prog|
+cl_again_more__wide:
+  cmpq $50331648, 224(%r14)
+  jne cl_again__go
+  cmpq $50331648, 288(%r14)
+  jne cl_again__go
+  cmpq $50331648, 352(%r14)
+  jne cl_again__go
+  addq $14680064, 216(%r14)
+  addq $14680064, 224(%r14)
+  addq $14680064, 280(%r14)
+  addq $14680064, 288(%r14)
+  addq $14680064, 352(%r14)
+  addq $14680064, 2072(%r14)
+  addq $14680064, 2080(%r14)
+  jmp cl_again__go⸩
+
+def codeMore : Program := moreCall ++ moreWide
 
 /-- The saved registers are the first seven words of the block. -/
 theorem exitCells_of_words {S : BitVec 64} {vs : List (BitVec 64)} (hl : vs.length = 512) (w : Saved)
@@ -92,15 +115,14 @@ structure HeadArgs.OK (x : HeadArgs) (t : MachineData) : Prop where
   back : RdOK x.w.ersp 8
   df : t.df = false
 
-/-- **The state at `cl_again__go`**: the fold's start, by `cap_restart`'s post, the flag 0, the stack at its top. -/
 def AtGo (x : HeadArgs) (F : SepProp) (st : MachineState) : Prop :=
-  st.pc = Kraken.Labels.label! "cl_again__go" ∧ st.data.regs.r14.toBitVec = x.S ∧ st.data.regs.r15.toBitVec = x.B ∧ st.data.regs.rsp.toBitVec = x.top ∧ st.data.df = false ∧
+  st.pc = Kraken.Labels.label! "cl_again_more__wide" ∧ st.data.regs.r14.toBitVec = x.S ∧ st.data.regs.r15.toBitVec = x.B ∧ st.data.regs.rsp.toBitVec = x.top ∧ st.data.df = false ∧
     st.data.dmem ⊨ capRestartC.post x.toRsArgs st.data st.data ∗ (Flag x.S 0#64 ∗ (memRegion (x.top - 40#64) 40 ∗ F))
 
 inductive HCut | again | go
 
 def hcuts (x : HeadArgs) (F : SepProp) (ra : BitVec 64) : Cuts HCut where
-  lab | .again => "cl_again" | .go => "cl_again__go"
+  lab | .again => "cl_again" | .go => "cl_again_more__wide"
   pre
     | .again => fun s => x.OK s
     | .go => fun s => s.regs.r14.toBitVec = x.S ∧ s.regs.r15.toBitVec = x.B ∧ s.regs.rsp.toBitVec = x.top ∧ s.df = false
@@ -121,7 +143,7 @@ theorem hr_go (x : HeadArgs) (F : SepProp) (ra : BitVec 64) : (hcuts x F ra).Reg
   exact Runs.done (Or.inl (Or.inr ⟨rfl, h1, h2, h3, h4, hm⟩))
 
 set_option maxHeartbeats 1000000 in
-theorem hr_again {k kl : Nat} (hk : XInfixAt codeAgain k) (hl : XInfixAt leaveCode kl) (hr : capRestartC.Meets 32 (Kraken.Labels.label! "cap_restart"))
+theorem hr_again {k km kl : Nat} (hk : XInfixAt codeAgain k) (hkm : XInfixAt codeMore km) (hl : XInfixAt leaveCode kl) (hr : capRestartC.Meets 32 (Kraken.Labels.label! "cap_restart"))
     (x : HeadArgs) (F : SepProp) (ra : BitVec 64) : (hcuts x F ra).Region (HeadEnd x F ra) .again := by
   xenter hk
   have H := hpre
@@ -132,8 +154,8 @@ theorem hr_again {k kl : Nat} (hk : XInfixAt codeAgain k) (hl : XInfixAt leaveCo
   have rC : RdOK (s.regs.r14.toBitVec + 57738432#64) 8 := by
     rw [h14, show x.S + 57738432#64 = x.S + 57737216#64 + 1216#64 by rw [BitVec.add_assoc]; rfl]; exact H.acc.2.1.sub 1216 8 (by decide)
   have wF : WrOK (s.regs.r14.toBitVec + 57741312#64) 8 := by rw [h14]; exact H.flag
-  have oT : (s.regs.r14.toBitVec + 57738432#64 - (s.regs.r14.toBitVec + 57737216#64)).toNat = 1216 := by bv_omega
-  have hbT : 1216 / 8 < x.ws.length := by omega
+  have oT : (s.regs.r14.toBitVec + 57738432#64 - (s.regs.r14.toBitVec + 57737216#64)).toNat = 1216 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have hbT : 1216 / 8 < x.ws.length := by lia
   unfold HeadArgs.mem Flag
   rw [← h14]
   generalize hC : s.regs.r14.toBitVec + 57737216#64 = C at oT ⊢
@@ -164,6 +186,7 @@ theorem hr_again {k kl : Nat} (hk : XInfixAt codeAgain k) (hl : XInfixAt leaveCo
     exact sepConj_mono_right (sepConj_mono_right (sepConj_mono_left (entails_anyHeap _)))
   · have htop : x.ws.getD ((s.regs.r14.toBitVec + 57738432#64 - C).toNat / 8) 0#64 = x.top := by rw [oT]; exact H.top
     rw [htop]
+    xrun hkm
     xcallRe hr with x.toRsArgs
     case room => exact 40
     case frame => exact ((s.regs.r14.toBitVec + 57741312#64) ↦₆₄ 0#64) ∗ ((x.w.ersp ↦₆₄ ra) ∗ F)
@@ -182,12 +205,12 @@ theorem hr_again {k kl : Nat} (hk : XInfixAt codeAgain k) (hl : XInfixAt leaveCo
     case hacc => exact H.acc
     case hstk =>
       have h0 : WrOK (x.top - 8#64 - BitVec.ofNat 64 32) (32 + 8) := by
-        rw [show x.top - 8#64 - BitVec.ofNat 64 32 = x.top - 40#64 by bv_omega]; exact H.stk
+        rw [show x.top - 8#64 - BitVec.ofNat 64 32 = x.top - 40#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]; exact H.stk
       exact ⟨RdOK.of_wr h0, h0⟩
     case hend => intro _ _ _ h; exact h.elim
     case hret =>
       intro s' _
-      xrun hk
+      xrun hkm
       xcut .go
       · exact ⟨h14, H.args.2.1, rfl, rfl⟩
       · unfold Flag
@@ -196,9 +219,9 @@ theorem hr_again {k kl : Nat} (hk : XInfixAt codeAgain k) (hl : XInfixAt leaveCo
         exact Entails.of_eq (by ac_rfl)
 
 /-- **From `cl_again` every run leaves with the answer 3, or stands at the start of the second fold.** -/
-theorem again_runs {k kl : Nat} (hk : XInfixAt codeAgain k) (hl : XInfixAt leaveCode kl) (hr : capRestartC.Meets 32 (Kraken.Labels.label! "cap_restart"))
+theorem again_runs {k km kl : Nat} (hk : XInfixAt codeAgain k) (hkm : XInfixAt codeMore km) (hl : XInfixAt leaveCode kl) (hr : capRestartC.Meets 32 (Kraken.Labels.label! "cap_restart"))
     {x : HeadArgs} {F : SepProp} {ra : BitVec 64} {s : MachineData} (h : x.OK s) (hm : s.dmem ⊨ x.mem ∗ ((x.w.ersp ↦₆₄ ra) ∗ F)) :
     Runs (Kraken.Labels.label! "cl_again") s (HeadEnd x F ra) :=
-  (hcuts x F ra).runs_label (fun | .again => hr_again hk hl hr x F ra | .go => hr_go x F ra) .again rfl h hm
+  (hcuts x F ra).runs_label (fun | .again => hr_again hk hkm hl hr x F ra | .go => hr_go x F ra) .again rfl h hm
 
 end ConLecheX86.F2.Again

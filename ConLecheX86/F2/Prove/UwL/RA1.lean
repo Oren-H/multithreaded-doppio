@@ -35,7 +35,7 @@ theorem r_entry (hk : XInfixAt Code.code k) (hL : Laws W E) (hC : Callees W E nc
     ConLecheX86.Prove.F7.UnfoldDef.zext32 hF.rdi h32
   have hB := hF.rdB
   have hS := hF.wrS
-  have h40 : x.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have h40 : x.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat := by lia
   obtain ⟨hfrR, hfrW⟩ := hF.area.guard h40
   have hW : Way E x s (g0 x x.φ) (start E x) s := way0 rfl rfl hE.df hF.rep
   simp only [Knot, g0, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
@@ -61,12 +61,12 @@ theorem r_entry (hk : XInfixAt Code.code k) (hL : Laws W E) (hC : Callees W E nc
     have hb := ‹BitVec.setWidth 8 _ = 5#8›
     rw [hdx'] at hb
     have happ := ConLecheX86.F2.Prove.F5.Spine.app_of_tag htag hb
-    have h1104 : x.lo.toNat + 1104 ≤ (s.regs.rsp.toBitVec - 40#64).toNat := by bv_omega
+    have h1104 : x.lo.toNat + 1104 ≤ (s.regs.rsp.toBitVec - 40#64).toNat := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     xcut (.w2 x.a.i [])
     · obtain ⟨f, a, rfl⟩ := happ
       refine ⟨hW.regs rfl rfl hE.df, ⟨(sub40_1104 _).symm, hdx'⟩, by trivial, hF.r10, hdx', ?_, rfl, by simp, rfl, rfl, f, a, hv⟩
       simp only [List.length_nil]
-      bv_omega
+      ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     · simp only [MemW, TailFr, Knot, g0, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2, List.length_nil, List.map_nil,
         ConLecheX86.Prove.Store.pointsToWords32_nil, emp_sepConj, Nat.mul_zero, Nat.sub_zero]
       rw [← hF.r14, ← hF.r15]
@@ -74,7 +74,7 @@ theorem r_entry (hk : XInfixAt Code.code k) (hL : Laws W E) (hC : Callees W E nc
       xnorm_at hm
       xnormt
       xsep hm
-    · simp only [List.length_nil]; omega
+    · simp only [List.length_nil]; lia
 
 set_option maxHeartbeats 4000000 in
 /-- The storing walk: two arguments a turn. -/
@@ -89,11 +89,11 @@ theorem r_w2 (hk : XInfixAt Code.code k) (hL : Laws W E) (hC : Callees W E nc nd
   have hneed := hF.need
   have hok := hF.rep.1
   have hrl := t.regs.rsp.toBitVec.isLt
-  have hnw : s.regs.rsp.toBitVec.toNat + 1024 < 2 ^ 64 := by rw [hrsp]; bv_omega
+  have hnw : s.regs.rsp.toBitVec.toNat + 1024 < 2 ^ 64 := by rw [hrsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hwr : WrOK s.regs.rsp.toBitVec 1024 := by
     rw [hrsp]
-    refine (hF.area.guard (slack := 1144) (by omega)).2.within ?_
-    bv_omega
+    refine (hF.area.guard (slack := 1144) (by lia)).2.within ?_
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hB := hF.rdB
   rw [← h15] at hB
   obtain ⟨-, ⟨hu1, hu2⟩, h1, h2, h32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hok hv
@@ -109,10 +109,10 @@ theorem r_w2 (hk : XInfixAt Code.code k) (hL : Laws W E) (hC : Callees W E nc nd
     rw [hdx, hu1']; exact ConLecheX86.F2.Prove.F5.Spine.unit_zext hf32
   have hw4 : WrOK (s.regs.r9.toBitVec - 4#64) 4 := by
     refine hwr.within ?_
-    rw [hr9]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [hr9]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hw8 : WrOK (s.regs.r9.toBitVec - 8#64) 4 := by
     refine hwr.within ?_
-    rw [hr9]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [hr9]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   simp only [MemW]
   rw [walk_split hle hnw, ← hr9, ← sepConj_assoc (TailFr ra t _)]
   simp only [Knot, g0, KCells, StoreCells2]
@@ -132,16 +132,16 @@ theorem r_w2 (hk : XInfixAt Code.code k) (hL : Laws W E) (hC : Callees W E nc nd
       · refine noRaw_of fun args hd nm us ha _ _ _ => rawBody_len (Or.inr ?_)
         rw [hargs2] at ha
         have := argsS_len ha
-        simp only [List.length_cons] at this; omega
+        simp only [List.length_cons] at this; lia
       · rw [hargs2] at h
         have := argsS_len h
-        simp only [List.length_cons, List.length_nil] at this; omega
+        simp only [List.length_cons, List.length_nil] at this; lia
     · simp only [MemW, Knot, g0, KCells, StoreCells2, List.length_nil, List.map_nil, ConLecheX86.Prove.Store.pointsToWords32_nil, emp_sepConj,
         Nat.mul_zero, Nat.sub_zero]
       rw [← h15]
       refine Satisfies.mono ?_ (Satisfies.mono (back_ent hback hj (by simp)) hm)
       xent
-    · omega
+    · lia
   ·
     have hfn5 := ‹BitVec.setWidth 8 _ = 5#8›
     have hne := ‹(s.regs.r9.toBitVec - 8#64 == s.regs.rsp.toBitVec) = false›
@@ -163,7 +163,7 @@ theorem r_w2 (hk : XInfixAt Code.code k) (hL : Laws W E) (hC : Callees W E nc nd
       have e : s.regs.r9.toBitVec - 8#64 = s.regs.rsp.toBitVec := by rw [hr9, hj]; exact back_eq _
       simp [e] at hne
     have hr9' : s.regs.r9.toBitVec - 8#64 = s.regs.rsp.toBitVec + BitVec.ofNat 64 (1024 - 4 * (A.length + 1 + 1)) := by
-      rw [hr9, addr_sub8 (by omega) hnw]
+      rw [hr9, addr_sub8 (by lia) hnw]
     have hargs2 : Red.appArgsAccS x.σ.store x.a.i [] = Red.appArgsAccS x.σ.store f' (a' :: a :: A) := by
       rw [hargs, ConLecheX86.F2.Prove.F5.Spine.appArgsAccS_app hv hf, ConLecheX86.F2.Prove.F5.Spine.appArgsAccS_app hvf hf']
     have hfn2 : Red.appFnS x.σ.store x.a.i = Red.appFnS x.σ.store f' := by
@@ -175,11 +175,11 @@ theorem r_w2 (hk : XInfixAt Code.code k) (hL : Laws W E) (hC : Callees W E nc nd
       obtain ⟨f'', a'', rfl⟩ := ConLecheX86.F2.Prove.F5.Spine.app_of_tag htagf' hb'
       xcut (.w2 f' (a' :: a :: A))
       · refine ⟨hW.regs rfl rfl hW.df, ⟨hrsp, hrbx⟩, hr12, hr10, hf'v, hr9', ?_, ?_, hargs2, hfn2, f'', a'', hvf'⟩ <;>
-          simp only [List.length_cons] <;> omega
+          simp only [List.length_cons] <;> lia
       · simp only [MemW, Knot, g0, KCells, StoreCells2, List.length_cons, List.map_cons]
-        rw [addr_sub8 (by omega) hnw, show 1024 - 4 * (A.length + 1 + 1) = 1016 - 4 * A.length by omega, ← hr9, ← cells_two, ← h15, ← hval1, ← hval2]
+        rw [addr_sub8 (by lia) hnw, show 1024 - 4 * (A.length + 1 + 1) = 1016 - 4 * A.length by lia, ← hr9, ← cells_two, ← h15, ← hval1, ← hval2]
         xsep hm
-      · simp only [List.length_cons]; omega
+      · simp only [List.length_cons]; lia
     ·
       have hb' := ‹(BitVec.setWidth 8 _ == 5#8) = false›
       rw [hf'v] at hb'
@@ -188,25 +188,25 @@ theorem r_w2 (hk : XInfixAt Code.code k) (hL : Laws W E) (hC : Callees W E nc nd
       · refine ⟨hW.regs rfl rfl hW.df, ⟨hrsp, hrbx⟩, hr10, hf'v, hr9', ?_, ?_,
           by rw [hargs2, ConLecheX86.F2.Prove.F5.Spine.appArgsAccS_other hvf' hna'],
           by rw [hfn2, ConLecheX86.F2.Prove.F5.Spine.appFnS_other hvf' hna']⟩ <;>
-          simp only [List.length_cons] <;> omega
+          simp only [List.length_cons] <;> lia
       · simp only [MemW, Knot, g0, KCells, StoreCells2, List.length_cons, List.map_cons]
-        rw [addr_sub8 (by omega) hnw, show 1024 - 4 * (A.length + 1 + 1) = 1016 - 4 * A.length by omega, ← hr9, ← cells_two, ← h15, ← hval1, ← hval2]
+        rw [addr_sub8 (by lia) hnw, show 1024 - 4 * (A.length + 1 + 1) = 1016 - 4 * A.length by lia, ← hr9, ← cells_two, ← h15, ← hval1, ← hval2]
         xsep hm
-      · omega
+      · lia
   ·
     have hb := ‹(BitVec.setWidth 8 _ == 5#8) = false›
     rw [hfv] at hb
     have hna := ConLecheX86.F2.Prove.F5.Spine.not_app_of_tag htagf hb
     have hr9' : s.regs.r9.toBitVec - 4#64 = s.regs.rsp.toBitVec + BitVec.ofNat 64 (1024 - 4 * (A.length + 1)) := by
-      rw [hr9, addr_sub4 (by omega) hnw]
+      rw [hr9, addr_sub4 (by lia) hnw]
     xcut (.wdone f (a :: A))
     · refine ⟨hW.regs rfl rfl hW.df, ⟨hrsp, hrbx⟩, hr10, hfv, hr9', ?_, ?_,
         by rw [hargs, ConLecheX86.F2.Prove.F5.Spine.appArgsAccS_app hv hf, ConLecheX86.F2.Prove.F5.Spine.appArgsAccS_other hvf hna],
         by rw [hfn, ConLecheX86.F2.Prove.F5.Spine.appFnS_app hv hf, ConLecheX86.F2.Prove.F5.Spine.appFnS_other hvf hna]⟩ <;>
-        simp only [List.length_cons] <;> omega
+        simp only [List.length_cons] <;> lia
     · simp only [MemW, Knot, g0, KCells, StoreCells2, List.length_cons, List.map_cons]
-      rw [walk_join1 hle hnw, addr_sub4 (by omega) hnw, ← hr9, ConLecheX86.Prove.Store.pointsToWords32_cons, addr_m4p4, ← h15, ← hval1]
+      rw [walk_join1 hle hnw, addr_sub4 (by lia) hnw, ← hr9, ConLecheX86.Prove.Store.pointsToWords32_cons, addr_m4p4, ← h15, ← hval1]
       xsep hm
-    · omega
+    · lia
 
 end ConLecheX86.F2.Prove.UwL

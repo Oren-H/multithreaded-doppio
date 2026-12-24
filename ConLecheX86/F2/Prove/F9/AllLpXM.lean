@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.Prove.F11.Tac
 import ConLecheX86.Hand.Prove.Lpu2.TopMeets
 import ConLecheX86.Hand.Prove.Lpu.LiftU
@@ -19,9 +19,9 @@ theorem all_lparams_defined_meetsXM {k kL k2 nd : Nat} (M : LMap) (hnd : 96 ≤ 
     (hwfit : ∀ fe (x : ConLecheX86.F2.Prove.F7.KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)) σ,
       ConLecheX86.F2.Prove.F7.KRep (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) fe x σ →
         x.kept.wb.toNat + 8 * ConLecheX86.Prove.Walk.aWords ≤ 2 ^ 64)
-    (hk : XInfixAt ConLecheX86.Text.Version26.fn.all_lparams_defined k)
-    (hkL : XInfixAt ConLecheX86.Text.Version26.fn.lpu kL)
-    (hk2 : XInfixAt ConLecheX86.Text.Version26.fn.lpu2 k2)
+    (hk : XInfixAt ConLecheX86.Text.Version29.fn.all_lparams_defined k)
+    (hkL : XInfixAt ConLecheX86.Text.Version29.fn.lpu kL)
+    (hk2 : XInfixAt ConLecheX86.Text.Version29.fn.lpu2 k2)
     (hfirst : ConLecheX86.Hand.Prove.Lpu2.Top.firstC.Meets 0 (Kraken.Labels.label! "names_first"))
     (hw : ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :
     (ConLecheX86.Prove.F9.Exh.exh (allLPDN T nd)).Meets 0 (Kraken.Labels.label! "all_lparams_defined") :=
@@ -35,9 +35,9 @@ theorem all_lparams_defined_meets_ofXM {k kL k2 nd : Nat} (M : LMap) (hnd : 96 �
     (hwfit : ∀ fe (x : ConLecheX86.F2.Prove.F7.KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)) σ,
       ConLecheX86.F2.Prove.F7.KRep (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) fe x σ →
         x.kept.wb.toNat + 8 * ConLecheX86.Prove.Walk.aWords ≤ 2 ^ 64)
-    (hk : XInfixAt ConLecheX86.Text.Version26.fn.all_lparams_defined k)
-    (hkL : XInfixAt ConLecheX86.Text.Version26.fn.lpu kL)
-    (hk2 : XInfixAt ConLecheX86.Text.Version26.fn.lpu2 k2)
+    (hk : XInfixAt ConLecheX86.Text.Version29.fn.all_lparams_defined k)
+    (hkL : XInfixAt ConLecheX86.Text.Version29.fn.lpu kL)
+    (hk2 : XInfixAt ConLecheX86.Text.Version29.fn.lpu2 k2)
     (hfirst : ConLecheX86.Hand.Prove.Lpu2.Top.firstC.Meets 0 (Kraken.Labels.label! "names_first"))
     (hw : ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :
     (allLPDN T nd).Meets 0 (Kraken.Labels.label! "all_lparams_defined") :=

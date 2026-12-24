@@ -53,7 +53,7 @@ def imL_side (V : Tables2) (g : TblImg) (fe : EnvV) (hg : TblGeom g) : KeepSide 
   room := hg.2.2.2.2.1
   wrap := by
     obtain ⟨-, -, -, -, -, hb2, hl2, h, -, -⟩ := hg
-    omega
+    lia
   length h := h.2.2.1.2.2.2.2.2.2
   cells := by
     intro st img i S h

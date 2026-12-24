@@ -48,33 +48,33 @@ theorem go1_end : go1 x x.n b = go2 x [] 0 b := by
   cases insTwo x.e (pcs x.W x.s x.n) b <;> rfl
 
 theorem go1_out (hi : i < x.n) : go1 x i 0 = none := by
-  unfold go1; rw [show x.n - i = (x.n - (i + 1)) + 1 by omega, pcs_succ]; rfl
+  unfold go1; rw [show x.n - i = (x.n - (i + 1)) + 1 by lia, pcs_succ]; rfl
 
 theorem go1_no (hi : i < x.n) (hb : 0 < b) (h : x.e.below (pcAt x.W (x.s + i)) = false) : go1 x i b = go1 x (i + 1) (b - 1) := by
-  obtain ⟨b, rfl⟩ : ∃ c, b = c + 1 := ⟨b - 1, by omega⟩
-  unfold go1; rw [show x.n - i = (x.n - (i + 1)) + 1 by omega, pcs_succ, insOne, h]
+  obtain ⟨b, rfl⟩ : ∃ c, b = c + 1 := ⟨b - 1, by lia⟩
+  unfold go1; rw [show x.n - i = (x.n - (i + 1)) + 1 by lia, pcs_succ, insOne, h]
   rfl
 
 theorem go1_yes (hi : i < x.n) (hb : 0 < b) (h : x.e.below (pcAt x.W (x.s + i)) = true) : go1 x i b = some (pcs x.W x.s x.n, b - 1) := by
-  obtain ⟨b, rfl⟩ : ∃ c, b = c + 1 := ⟨b - 1, by omega⟩
-  unfold go1; rw [show x.n - i = (x.n - (i + 1)) + 1 by omega, pcs_succ, insOne, h]
+  obtain ⟨b, rfl⟩ : ∃ c, b = c + 1 := ⟨b - 1, by lia⟩
+  unfold go1; rw [show x.n - i = (x.n - (i + 1)) + 1 by lia, pcs_succ, insOne, h]
   rfl
 
 theorem go2_end : go2 x K x.n b = some (K ++ [x.e], b) := by unfold go2; rw [Nat.sub_self, pcs_zero]; rfl
 
 theorem go2_out (hi : i < x.n) : go2 x K i 0 = none := by
-  unfold go2; rw [show x.n - i = (x.n - (i + 1)) + 1 by omega, pcs_succ]; rfl
+  unfold go2; rw [show x.n - i = (x.n - (i + 1)) + 1 by lia, pcs_succ]; rfl
 
 theorem go2_gone (hi : i < x.n) (hb : 0 < b) (h : (pcAt x.W (x.s + i)).below x.e = true) : go2 x K i b = go2 x K (i + 1) (b - 1) := by
-  obtain ⟨b, rfl⟩ : ∃ c, b = c + 1 := ⟨b - 1, by omega⟩
-  unfold go2; rw [show x.n - i = (x.n - (i + 1)) + 1 by omega, pcs_succ, insTwo, Nat.add_sub_cancel, Nat.add_assoc]
+  obtain ⟨b, rfl⟩ : ∃ c, b = c + 1 := ⟨b - 1, by lia⟩
+  unfold go2; rw [show x.n - i = (x.n - (i + 1)) + 1 by lia, pcs_succ, insTwo, Nat.add_sub_cancel, Nat.add_assoc]
   cases insTwo x.e (pcs x.W (x.s + (i + 1)) (x.n - (i + 1))) b with
   | none => rfl
   | some r => simp only [Option.map_some, h, ite_true]
 
 theorem go2_stay (hi : i < x.n) (hb : 0 < b) (h : (pcAt x.W (x.s + i)).below x.e = false) : go2 x K i b = go2 x (K ++ [pcAt x.W (x.s + i)]) (i + 1) (b - 1) := by
-  obtain ⟨b, rfl⟩ : ∃ c, b = c + 1 := ⟨b - 1, by omega⟩
-  unfold go2; rw [show x.n - i = (x.n - (i + 1)) + 1 by omega, pcs_succ, insTwo, Nat.add_sub_cancel, Nat.add_assoc]
+  obtain ⟨b, rfl⟩ : ∃ c, b = c + 1 := ⟨b - 1, by lia⟩
+  unfold go2; rw [show x.n - i = (x.n - (i + 1)) + 1 by lia, pcs_succ, insTwo, Nat.add_sub_cancel, Nat.add_assoc]
   cases insTwo x.e (pcs x.W (x.s + (i + 1)) (x.n - (i + 1))) b with
   | none => rfl
   | some r => simp only [Option.map_some, h, Bool.false_eq_true, ite_false, List.append_assoc, List.singleton_append]
@@ -148,7 +148,7 @@ theorem Env.cell {x : InsA} {lo : BitVec 64} {t : MachineData} (h : Env x lo t) 
   have h1 := h.room
   have h2 := h.top
   refine h.area.2.2.within ?_
-  rw [BitVec.toNat_sub_of_le (by rw [BitVec.le_def, BitVec.toNat_sub, BitVec.toNat_ofNat]; omega), BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_sub_of_le (by rw [BitVec.le_def, BitVec.toNat_sub, BitVec.toNat_ofNat]; lia), BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 theorem Regs.of {t s s' : MachineData} (hr : Regs t s) (c1 : s'.regs.rsp = s.regs.rsp) (c2 : s'.regs.rdi = s.regs.rdi) (c3 : s'.regs.rsi = s.regs.rsi) (c5 : s'.regs.rbp = s.regs.rbp)
     (c6 : s'.regs.r12 = s.regs.r12) (c7 : s'.regs.r14 = s.regs.r14) (c8 : s'.regs.r15 = s.regs.r15) (c9 : s'.df = s.df) : Regs t s' :=
@@ -157,12 +157,12 @@ theorem Regs.of {t s s' : MachineData} (hr : Regs t s) (c1 : s'.regs.rsp = s.reg
 /-- The counter one less. -/
 theorem less {r : BitVec 64} {b : Nat} (h13 : r.toNat = b) (c : r.ult 1#64 = false) : 0 < b ∧ (r - 1#64).toNat = b - 1 := by
   have : ¬ r.toNat < 1 := by simpa [BitVec.ult] using c
-  rw [BitVec.toNat_sub_of_le (by rw [BitVec.le_def]; show 1 ≤ _; omega), h13]
-  exact ⟨by omega, rfl⟩
+  rw [BitVec.toNat_sub_of_le (by rw [BitVec.le_def]; show 1 ≤ _; lia), h13]
+  exact ⟨by lia, rfl⟩
 
 theorem none_left {r : BitVec 64} {b : Nat} (h13 : r.toNat = b) (c : r.ult 1#64 = true) : b = 0 := by
   have : r.toNat < 1 := by simpa [BitVec.ult] using c
-  omega
+  lia
 
 section regions
 
@@ -178,7 +178,7 @@ theorem ret (s : MachineData) (hr : Regs t s) (V : List (BitVec 64)) (hV : SameB
       | some (M, b') => st.regs.rax.toBitVec = At x.P (x.s + M.length) ∧ st.regs.r13.toBitVec.toNat = b' ∧ M.length ≤ x.n + 1 ∧ pcs V x.s M.length = M)
     (hm : st.dmem ⊨ (x.P ↦₆₄* V) ∗ Side lo R ra t) : insC.Out x lo R ra t ⟨st, ra⟩ := by
   have := hE.room
-  refine Proc.out_ret V (by omega) hE.top (by rw [h1, hr.rsp]; bv_omega) h2 ⟨h3, h4.trans hr.rbp, h6.trans hr.r14, h7.trans hr.r15⟩ ⟨h5.trans hr.r12, hV, h⟩ (Satisfies.mono ?_ hm)
+  refine Proc.out_ret V (by lia) hE.top (by rw [h1, hr.rsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) h2 ⟨h3, h4.trans hr.rbp, h6.trans hr.r14, h7.trans hr.r15⟩ ⟨h5.trans hr.r12, hV, h⟩ (Satisfies.mono ?_ hm)
   unfold Side
   rw [area_cell hE.room]
   refine entails_trans (Entails.of_eq ?_) (sepConj_mono_right (sepConj_mono_left (sepConj_mono_right (pointsTo64_memRegion (t.regs.rsp.toBitVec - 8#64) t.regs.rbx.toBitVec))))
@@ -193,7 +193,7 @@ theorem r_entry : (cuts x lo R ra t).Region (insC.Out x lo R ra t) .entry := by
   have hl := hP.len
   have hrd := piece_rd (n := 5200) (RdOK.of_wr hP.wr) a2 a3
   rw [area_cell hE.room]
-  obtain ⟨r0, r1, r2, r3, r4, -, -⟩ := pcAt_rd (F := Side lo R ra s) (W := x.W) a2 (by omega) (by omega)
+  obtain ⟨r0, r1, r2, r3, r4, -, -⟩ := pcAt_rd (F := Side lo R ra s) (W := x.W) a2 (by lia) (by lia)
   refine wpS_conseq (M' := Satisfies ((memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
     (memRegion lo (s.regs.rsp.toBitVec.toNat - 8 - lo.toNat) ∗ ((x.P ↦₆₄* x.W) ∗ R))))) ) (fun m hm => Satisfies.mono (Entails.of_eq (by ac_rfl)) hm) ?_
   xstep 2
@@ -204,7 +204,7 @@ theorem r_entry : (cuts x lo R ra t).Region (insC.Out x lo R ra t) .entry := by
   · exact ⟨⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, hE.df⟩, ⟨rfl, rfl, rfl, rfl, by simp; rfl, a4⟩, Nat.zero_le _, a1, rfl⟩
   · exact hm
   · show 2 * x.n + 4 + (2 * (x.n - 0) + 2) < 4 * x.n + 10
-    omega
+    lia
 
 set_option maxHeartbeats 1000000 in
 /-- The comparison of `e` with a piece of the list. -/
@@ -220,21 +220,21 @@ theorem r_one (i b : Nat) : (cuts x lo R ra t).Region (insC.Out x lo R ra t) (.o
   have h13 := hT.r13
   have hbx := hT.rbx
   have heq : s.regs.rax.toBitVec = s.regs.rsi.toBitVec ↔ i = x.n := by
-    rw [hax, hsi, At_inj hP.top (by omega) (by omega)]; omega
-  have hrd1 := piece_rd (n := 5200) (RdOK.of_wr hP.wr) hsi (by omega)
+    rw [hax, hsi, At_inj hP.top (by lia) (by lia)]; lia
+  have hrd1 := piece_rd (n := 5200) (RdOK.of_wr hP.wr) hsi (by lia)
   have q := pcAt_rd (F := ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec ↦₆₄ t.regs.rbx.toBitVec) ∗
-      (memRegion lo (t.regs.rsp.toBitVec.toNat - 8 - lo.toNat) ∗ R))) (W := x.W) hsi (by omega) (by omega)
+      (memRegion lo (t.regs.rsp.toBitVec.toNat - 8 - lo.toNat) ∗ R))) (W := x.W) hsi (by lia) (by lia)
   rw [side_eq hr.rsp]
   rcases Nat.lt_or_ge i x.n with hin | hge
-  · have hne : s.regs.rax.toBitVec ≠ s.regs.rsi.toBitVec := fun h => by have := heq.mp h; omega
-    have hrd := piece_rd (n := 5200) (RdOK.of_wr hP.wr) hax (by omega)
+  · have hne : s.regs.rax.toBitVec ≠ s.regs.rsi.toBitVec := fun h => by have := heq.mp h; lia
+    have hrd := piece_rd (n := 5200) (RdOK.of_wr hP.wr) hax (by lia)
     obtain ⟨r0, r1, r2, r3, r4, r5, -⟩ := pcAt_rd (F := ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec ↦₆₄ t.regs.rbx.toBitVec) ∗
-      (memRegion lo (t.regs.rsp.toBitVec.toNat - 8 - lo.toNat) ∗ R))) (W := x.W) hax (by omega) (by omega)
+      (memRegion lo (t.regs.rsp.toBitVec.toNat - 8 - lo.toNat) ∗ R))) (W := x.W) hax (by lia) (by lia)
     obtain ⟨-, -, -, -, -, q5, -⟩ := q
     have bx : x.e.x < 2 ^ 32 := pcAt_x x.W (x.s + x.n)
     have bk : x.e.k < 2 ^ 32 := pcAt_k x.W (x.s + x.n)
     have cx := pcAt_x x.W (x.s + i); have ck := pcAt_k x.W (x.s + i)
-    have mn : 2 * x.n + 4 + (2 * (x.n - i) + 1) < 2 * x.n + 4 + (2 * (x.n - i) + 2) := by omega
+    have mn : 2 * x.n + 4 + (2 * (x.n - i) + 1) < 2 * x.n + 4 + (2 * (x.n - i) + 2) := by lia
     xstep 3
     · exact absurd (by assumption) hne
     xrun hk
@@ -284,7 +284,7 @@ theorem r_one (i b : Nat) : (cuts x lo R ra t).Region (insC.Out x lo R ra t) (.o
       xend
       refine ret x lo R ra t hE s hr x.W ⟨rfl, fun _ _ => rfl⟩ _ rfl hr.df rfl rfl rfl rfl rfl ?_ (by rw [side_eq hr.rsp]; exact hm)
       rw [← hrun, go1_yes hin hb (below_yes hT.r8 hT.r9 hT.r10 hT.r11 bx cx bk ck (by assumption) (by assumption) (by assumption) (by assumption) (by rw [← hbx]; assumption) (by assumption))]
-      exact ⟨by rw [pcs_length]; exact hsi, hb1, by rw [pcs_length]; omega, by rw [pcs_length]⟩
+      exact ⟨by rw [pcs_length]; exact hsi, hb1, by rw [pcs_length]; lia, by rw [pcs_length]⟩
     ·
       obtain ⟨hb, hb1⟩ := less h13 (by assumption)
       xcut (.oneN i (b - 1))
@@ -296,9 +296,9 @@ theorem r_one (i b : Nat) : (cuts x lo R ra t).Region (insC.Out x lo R ra t) (.o
       xend
       refine ret x lo R ra t hE s hr x.W ⟨rfl, fun _ _ => rfl⟩ _ rfl hr.df rfl rfl rfl rfl rfl ?_ (by rw [side_eq hr.rsp]; exact hm)
       rw [← hrun, go1_yes hin hb (below_yes' hT.r8 hT.r9 hT.r10 hT.r11 bx cx bk ck (by assumption) (by assumption) (by assumption) (by assumption) (by rw [← hbx]; assumption) (by rw [← hbx]; assumption) (by assumption))]
-      exact ⟨by rw [pcs_length]; exact hsi, hb1, by rw [pcs_length]; omega, by rw [pcs_length]⟩
+      exact ⟨by rw [pcs_length]; exact hsi, hb1, by rw [pcs_length]; lia, by rw [pcs_length]⟩
   ·
-    have hin : i = x.n := by omega
+    have hin : i = x.n := by lia
     have he : s.regs.rax.toBitVec = s.regs.rsi.toBitVec := heq.mpr hin
     obtain ⟨q0, q1, q2, q3, -, -, -⟩ := q
     subst hin
@@ -310,7 +310,7 @@ theorem r_one (i b : Nat) : (cuts x lo R ra t).Region (insC.Out x lo R ra t) (.o
     · exact ⟨hr.of rfl rfl rfl rfl rfl rfl rfl rfl, ⟨Nat.le_refl _, hdi, hdi, rfl, rfl, rfl, rfl, hbx, h13, ⟨rfl, fun _ _ => rfl⟩, fun _ _ _ => rfl⟩, Nat.zero_le _, go1_end.symm.trans hrun⟩
     · rw [side_eq hr.rsp]; exact hm
     · show 2 * (x.n - 0) + 2 < 2 * x.n + 4 + _
-      omega
+      lia
 
 /-- On to the next piece. -/
 theorem r_oneN (i b : Nat) : (cuts x lo R ra t).Region (insC.Out x lo R ra t) (.oneN i b) := by
@@ -323,7 +323,7 @@ theorem r_oneN (i b : Nat) : (cuts x lo R ra t).Region (insC.Out x lo R ra t) (.
     rw [hax]; exact At_succ _ _
   · exact hm
   · show 2 * x.n + 4 + (2 * (x.n - (i + 1)) + 2) < 2 * x.n + 4 + (2 * (x.n - i) + 1)
-    omega
+    lia
 
 /-- What the second pass is given of its memory. -/
 theorem poolV {V : List (BitVec 64)} (hV : SameBelow (5 * x.s) x.W V) : V.length = 26000 := by
@@ -345,25 +345,25 @@ theorem r_old (i j b : Nat) (V : List (BitVec 64)) : (cuts x lo R ra t).Region (
   have hax := hA.rax
   have hji := hA.ji
   have heq : s.regs.rax.toBitVec = s.regs.rsi.toBitVec ↔ i = x.n := by
-    rw [hax, hsi, At_inj hP.top (by omega) (by omega)]; omega
-  have hrd1 := piece_rd (n := 5200) (RdOK.of_wr hP.wr) hsi (by omega)
+    rw [hax, hsi, At_inj hP.top (by lia) (by lia)]; lia
+  have hrd1 := piece_rd (n := 5200) (RdOK.of_wr hP.wr) hsi (by lia)
   have q := pcAt_rd (F := ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec ↦₆₄ t.regs.rbx.toBitVec) ∗
-      (memRegion lo (t.regs.rsp.toBitVec.toNat - 8 - lo.toNat) ∗ R))) (W := V) hsi (by omega) (by omega)
+      (memRegion lo (t.regs.rsp.toBitVec.toNat - 8 - lo.toNat) ∗ R))) (W := V) hsi (by lia) (by lia)
   rw [hA.high x.n hi (Nat.le_refl _)] at q
   rw [side_eq hr.rsp]
   rcases Nat.lt_or_ge i x.n with hin | hge
-  · have hne : s.regs.rax.toBitVec ≠ s.regs.rsi.toBitVec := fun h => by have := heq.mp h; omega
-    have hrd := piece_rd (n := 5200) (RdOK.of_wr hP.wr) hax (by omega)
+  · have hne : s.regs.rax.toBitVec ≠ s.regs.rsi.toBitVec := fun h => by have := heq.mp h; lia
+    have hrd := piece_rd (n := 5200) (RdOK.of_wr hP.wr) hax (by lia)
     have r := pcAt_rd (F := ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec ↦₆₄ t.regs.rbx.toBitVec) ∗
-      (memRegion lo (t.regs.rsp.toBitVec.toNat - 8 - lo.toNat) ∗ R))) (W := V) hax (by omega) (by omega)
+      (memRegion lo (t.regs.rsp.toBitVec.toNat - 8 - lo.toNat) ∗ R))) (W := V) hax (by lia) (by lia)
     rw [hA.high i (Nat.le_refl _) hi] at r
     obtain ⟨r0, r1, r2, r3, r4, r5, -⟩ := r
     obtain ⟨-, -, -, -, -, q5, -⟩ := q
     have bx : x.e.x < 2 ^ 32 := pcAt_x x.W (x.s + x.n)
     have bk : x.e.k < 2 ^ 32 := pcAt_k x.W (x.s + x.n)
     have cx := pcAt_x x.W (x.s + i); have ck := pcAt_k x.W (x.s + i)
-    have ms : 2 * (x.n - i) + 1 < 2 * (x.n - i) + 2 := by omega
-    have mo : 2 * (x.n - (i + 1)) + 2 < 2 * (x.n - i) + 2 := by omega
+    have ms : 2 * (x.n - i) + 1 < 2 * (x.n - i) + 2 := by lia
+    have mo : 2 * (x.n - (i + 1)) + 2 < 2 * (x.n - i) + 2 := by lia
     xstep 3
     · exact absurd (by assumption) hne
     xrun hk
@@ -411,7 +411,7 @@ theorem r_old (i j b : Nat) (V : List (BitVec 64)) : (cuts x lo R ra t).Region (
     ·
       obtain ⟨hb, hb1⟩ := less h13 (by assumption)
       xcut (.old (i + 1) j (b - 1) V)
-      · refine ⟨hr.of rfl rfl rfl rfl rfl rfl rfl rfl, ⟨Nat.le_succ_of_le hA.ji, ?_, hA.rcx, hA.r8, hA.r9, hA.r10, hA.r11, hbx, hb1, hA.low, fun m h1 h2 => hA.high m (by omega) h2⟩, hin,
+      · refine ⟨hr.of rfl rfl rfl rfl rfl rfl rfl rfl, ⟨Nat.le_succ_of_le hA.ji, ?_, hA.rcx, hA.r8, hA.r9, hA.r10, hA.r11, hbx, hb1, hA.low, fun m h1 h2 => hA.high m (by lia) h2⟩, hin,
           (go2_gone hin hb (below_yes rfl rfl rfl rfl cx bx ck bk (by rw [BitVec.and_comm, ← hA.r8]; assumption) (by rw [BitVec.and_comm, ← hA.r9]; assumption) (by rw [BitVec.and_comm, ← hA.r10]; assumption) (by rw [BitVec.and_comm, ← hA.r11]; assumption) (by rw [← hbx]; exact Eq.symm (by assumption)) (by assumption))).symm.trans hrun⟩
         show s.regs.rax.toBitVec + 40#64 = _
         rw [hax]; exact At_succ _ _
@@ -426,14 +426,14 @@ theorem r_old (i j b : Nat) (V : List (BitVec 64)) : (cuts x lo R ra t).Region (
     ·
       obtain ⟨hb, hb1⟩ := less h13 (by assumption)
       xcut (.old (i + 1) j (b - 1) V)
-      · refine ⟨hr.of rfl rfl rfl rfl rfl rfl rfl rfl, ⟨Nat.le_succ_of_le hA.ji, ?_, hA.rcx, hA.r8, hA.r9, hA.r10, hA.r11, hbx, hb1, hA.low, fun m h1 h2 => hA.high m (by omega) h2⟩, hin,
+      · refine ⟨hr.of rfl rfl rfl rfl rfl rfl rfl rfl, ⟨Nat.le_succ_of_le hA.ji, ?_, hA.rcx, hA.r8, hA.r9, hA.r10, hA.r11, hbx, hb1, hA.low, fun m h1 h2 => hA.high m (by lia) h2⟩, hin,
           (go2_gone hin hb (below_yes' rfl rfl rfl rfl cx bx ck bk (by rw [BitVec.and_comm, ← hA.r8]; assumption) (by rw [BitVec.and_comm, ← hA.r9]; assumption) (by rw [BitVec.and_comm, ← hA.r10]; assumption) (by rw [BitVec.and_comm, ← hA.r11]; assumption) (by rw [← hbx, BEq.comm]; assumption) (by assumption) (by assumption))).symm.trans hrun⟩
         show s.regs.rax.toBitVec + 40#64 = _
         rw [hax]; exact At_succ _ _
       · rw [side_eq hr.rsp]; exact hm
       · exact mo
   ·
-    have hin : i = x.n := by omega
+    have hin : i = x.n := by lia
     have he : s.regs.rax.toBitVec = s.regs.rsi.toBitVec := heq.mpr hin
     subst hin
     have hcx := hA.rcx
@@ -444,15 +444,15 @@ theorem r_old (i j b : Nat) (V : List (BitVec 64)) : (cuts x lo R ra t).Region (
       intro V' h1 h2 _ st h3 h4
       rw [← hrun, go2_end]
       have hlen : (pcs V x.s j ++ [x.e]).length = j + 1 := by rw [List.length_append, pcs_length]; rfl
-      refine ⟨?_, by rw [h4]; exact h13, by rw [hlen]; omega, ?_⟩
+      refine ⟨?_, by rw [h4]; exact h13, by rw [hlen]; lia, ?_⟩
       · rw [h3, hcx, hlen]; exact At_succ _ _
       · rw [hlen, pcs_last, h1, h2]
     rcases Nat.lt_or_ge j x.n with hjn | hjn
     · have hne : s.regs.rsi.toBitVec ≠ s.regs.rcx.toBitVec := fun h => by
-        rw [hsi, hcx, At_inj hP.top (by omega) (by omega)] at h; omega
-      have hwr := piece_wr (n := 5200) hP.wr hcx (by omega)
+        rw [hsi, hcx, At_inj hP.top (by lia) (by lia)] at h; lia
+      have hwr := piece_wr (n := 5200) hP.wr hcx (by lia)
       obtain ⟨V1, V2, V3, V4, ⟨g0, w0⟩, ⟨g1, w1⟩, ⟨g2, w2⟩, ⟨g3, w3⟩, ⟨g4, w4⟩⟩ := mv_steps (F := ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec ↦₆₄ t.regs.rbx.toBitVec) ∗
-      (memRegion lo (t.regs.rsp.toBitVec.toNat - 8 - lo.toNat) ∗ R))) (W := V) hsi hcx (by omega) (by omega) (by omega)
+      (memRegion lo (t.regs.rsp.toBitVec.toNat - 8 - lo.toNat) ∗ R))) (W := V) hsi hcx (by lia) (by lia) (by lia)
       xstep 3
       rotate_left
       · rename_i h; rw [he, beq_self_eq_true] at h; cases h
@@ -462,11 +462,11 @@ theorem r_old (i j b : Nat) (V : List (BitVec 64)) : (cuts x lo R ra t).Region (
       · exact absurd (by assumption) hne
       xrun hk
       xend
-      have hlow : SameBelow (5 * x.s) x.W (mv V (x.s + j) (x.s + x.n)) := ⟨(length_mv _ _ _).trans hA.low.1, fun w hw => (getD_mv (Or.inl (by omega))).trans (hA.low.2 w hw)⟩
+      have hlow : SameBelow (5 * x.s) x.W (mv V (x.s + j) (x.s + x.n)) := ⟨(length_mv _ _ _).trans hA.low.1, fun w hw => (getD_mv (Or.inl (by lia))).trans (hA.low.2 w hw)⟩
       refine ret x lo R ra t hE s hr _ hlow _ rfl hr.df rfl rfl rfl rfl rfl (hke _ ?_ ?_ hlow _ rfl rfl) (by rw [side_eq hr.rsp]; exact hm)
-      · exact pcs_congr fun w _ h2 => getD_mv (Or.inl (by omega))
-      · rw [pcAt_mv (by omega)]; exact hA.high x.n (Nat.le_refl _) (Nat.le_refl _)
-    · have hjn : j = x.n := by omega
+      · exact pcs_congr fun w _ h2 => getD_mv (Or.inl (by lia))
+      · rw [pcAt_mv (by lia)]; exact hA.high x.n (Nat.le_refl _) (Nat.le_refl _)
+    · have hjn : j = x.n := by lia
       have he2 : s.regs.rsi.toBitVec = s.regs.rcx.toBitVec := by rw [hsi, hcx, hjn]
       xstep 3
       rotate_left
@@ -490,34 +490,34 @@ theorem r_stay (i j b : Nat) (V : List (BitVec 64)) : (cuts x lo R ra t).Region 
   have hax := hA.rax
   have hcx := hA.rcx
   have hji := hA.ji
-  have ms : 2 * (x.n - (i + 1)) + 2 < 2 * (x.n - i) + 1 := by omega
+  have ms : 2 * (x.n - (i + 1)) + 2 < 2 * (x.n - i) + 1 := by lia
   have hi1 : s.regs.rax.toBitVec + 40#64 = At x.P (x.s + (i + 1)) := by rw [hax]; exact At_succ _ _
   have hj1 : s.regs.rcx.toBitVec + 40#64 = At x.P (x.s + (j + 1)) := by rw [hcx]; exact At_succ _ _
   rcases Nat.lt_or_ge j i with hlt | hge
   · have hne : s.regs.rax.toBitVec ≠ s.regs.rcx.toBitVec := fun h => by
-      rw [hax, hcx, At_inj hP.top (by omega) (by omega)] at h; omega
-    have hrd := piece_rd (n := 5200) (RdOK.of_wr hP.wr) hax (by omega)
-    have hwr := piece_wr (n := 5200) hP.wr hcx (by omega)
-    obtain ⟨V1, V2, V3, V4, ⟨g0, w0⟩, ⟨g1, w1⟩, ⟨g2, w2⟩, ⟨g3, w3⟩, ⟨g4, w4⟩⟩ := mv_steps (F := Side lo R ra t) (W := V) hax hcx (by omega) (by omega) (by omega)
+      rw [hax, hcx, At_inj hP.top (by lia) (by lia)] at h; lia
+    have hrd := piece_rd (n := 5200) (RdOK.of_wr hP.wr) hax (by lia)
+    have hwr := piece_wr (n := 5200) hP.wr hcx (by lia)
+    obtain ⟨V1, V2, V3, V4, ⟨g0, w0⟩, ⟨g1, w1⟩, ⟨g2, w2⟩, ⟨g3, w3⟩, ⟨g4, w4⟩⟩ := mv_steps (F := Side lo R ra t) (W := V) hax hcx (by lia) (by lia) (by lia)
     xstep 3
     · exact absurd (by assumption) hne
     xrun hk
     xcut (.old (i + 1) (j + 1) b (mv V (x.s + j) (x.s + i)))
-    · refine ⟨hr.of rfl rfl rfl rfl rfl rfl rfl rfl, ⟨by omega, hi1, hj1, hA.r8, hA.r9, hA.r10, hA.r11, hA.rbx, hA.r13,
-        ⟨(length_mv _ _ _).trans hA.low.1, fun w hw => (getD_mv (Or.inl (by omega))).trans (hA.low.2 w hw)⟩, fun m h1 h2 => ?_⟩, hin, ?_⟩
-      · rw [pcAt_mv_ne (by omega)]; exact hA.high m (by omega) h2
-      · rw [← hrun, pcs_last, pcAt_mv (by omega), hA.high i (Nat.le_refl _) (by omega), pcs_congr (W' := mv V (x.s + j) (x.s + i)) (W := V) fun w _ h2 => getD_mv (Or.inl (by omega))]
+    · refine ⟨hr.of rfl rfl rfl rfl rfl rfl rfl rfl, ⟨by lia, hi1, hj1, hA.r8, hA.r9, hA.r10, hA.r11, hA.rbx, hA.r13,
+        ⟨(length_mv _ _ _).trans hA.low.1, fun w hw => (getD_mv (Or.inl (by lia))).trans (hA.low.2 w hw)⟩, fun m h1 h2 => ?_⟩, hin, ?_⟩
+      · rw [pcAt_mv_ne (by lia)]; exact hA.high m (by lia) h2
+      · rw [← hrun, pcs_last, pcAt_mv (by lia), hA.high i (Nat.le_refl _) (by lia), pcs_congr (W' := mv V (x.s + j) (x.s + i)) (W := V) fun w _ h2 => getD_mv (Or.inl (by lia))]
     · exact hm
     · exact ms
-  · have hij : j = i := by omega
+  · have hij : j = i := by lia
     have he : s.regs.rax.toBitVec = s.regs.rcx.toBitVec := by rw [hax, hcx, hij]
     xstep 3
     rotate_left
     · rename_i h; rw [he, beq_self_eq_true] at h; cases h
     xrun hk
     xcut (.old (i + 1) (j + 1) b V)
-    · refine ⟨hr.of rfl rfl rfl rfl rfl rfl rfl rfl, ⟨by omega, hi1, hj1, hA.r8, hA.r9, hA.r10, hA.r11, hA.rbx, hA.r13, hA.low, fun m h1 h2 => hA.high m (by omega) h2⟩, hin, ?_⟩
-      rw [← hrun, pcs_last, hij, hA.high i (Nat.le_refl _) (by omega)]
+    · refine ⟨hr.of rfl rfl rfl rfl rfl rfl rfl rfl, ⟨by lia, hi1, hj1, hA.r8, hA.r9, hA.r10, hA.r11, hA.rbx, hA.r13, hA.low, fun m h1 h2 => hA.high m (by lia) h2⟩, hin, ?_⟩
+      rw [← hrun, pcs_last, hij, hA.high i (Nat.le_refl _) (by lia)]
     · exact hm
     · exact ms
 

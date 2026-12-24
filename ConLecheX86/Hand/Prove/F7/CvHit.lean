@@ -33,6 +33,15 @@ theorem cvT9_wholeM [XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : L
   intro fe img kp σ hk k hC
   exact ⟨hk.1.t89.val k hC, fun v hv => hk.2.liveT89 _ _ (Or.inr hv)⟩
 
+theorem cvHit_kept [XHost] {W : KView} (hW : CvT9 W) {fe : EnvV} {x : KImg W} {σ : RState} (hrep : KRep W fe x σ) {k n us : Handle}
+    (hv : σ.store.viewE? k = some (.const n us)) (h0 : ConLecheX86.F2.Prove.Kept.cvalRead x.img.us k ≠ 0) :
+    σ.constVal.get? k = some (ConLecheX86.F2.Prove.Kept.cvalRead x.img.us k) := by
+  rw [(hW hrep.2.2.2.2 k ⟨n, us, ConLecheX86.Link.node?_of_viewE hv⟩).1, ConLecheX86.Prove.Kept.dec32_def]; simp [h0]
+
+theorem cvHit_none [XHost] {W : KView} (hW : CvT9 W) {fe : EnvV} {x : KImg W} {σ : RState} (hrep : KRep W fe x σ) {k n us : Handle}
+    (hv : σ.store.viewE? k = some (.const n us)) (h0 : ConLecheX86.F2.Prove.Kept.cvalRead x.img.us k = 0) : σ.constVal.get? k = none := by
+  rw [(hW hrep.2.2.2.2 k ⟨n, us, ConLecheX86.Link.node?_of_viewE hv⟩).1, ConLecheX86.Prove.Kept.dec32_def]; simp [h0]
+
 /-- **The hit, model side**: at a nonzero word, the model's run of `const_val_at` answers the word and keeps the
 state, the word is a live node, and the call's other post facts hold with the image and the state unchanged. -/
 theorem cvHit_model [XHost] {W : KView} (hW : CvT9 W) (y : KArgs W ConLecheX86.Prove.F5c.CK)

@@ -37,7 +37,7 @@ theorem ib_nest_frame_meets_of_frl_holes [XHost] (T : TierI) {k : Nat}
     (ConLecheX86.F2.Prove.F11.Nest.nfCf T nd f).Meets 0 (Kraken.Labels.label! "ib_nest_frame") := by
   obtain ⟨k2, hk2⟩ := ConLecheX86.F2.Prove.F11.Nest.PosFileCode.at_ib_nest_frame hk
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal16, hdf, _⟩ := hcall
   simp only [BitVec.sub_zero, memRegion_zero, emp_sepConj] at hmem
   exact (Frame.cuts T EL nd f x R ra t).runs_label (fun

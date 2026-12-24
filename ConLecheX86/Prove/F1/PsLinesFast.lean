@@ -22,7 +22,7 @@ theorem win_cmp {L : List (BitVec 8)} {o n : Nat} {w : Width} {c : List UInt8} {
     Win (bytesU L) o c := by
   unfold Win
   have hb : ((L.drop o).take n).length = w.bytes := by
-    rw [List.length_take, List.length_drop]; omega
+    rw [List.length_take, List.length_drop]; lia
   have e := wob_eq hb (hc.trans hn) (h.trans hv.symm)
   rw [bytesU_take, bytesU_drop] at e
   rw [hc]; exact e
@@ -37,7 +37,7 @@ theorem win_sub {Z : List UInt8} {o : Nat} {c : List UInt8} (h : Win Z o c) (i :
     (hd : (c.drop i).take d.length = d) (hi : i + d.length ≤ c.length) : Win Z (o + i) d := by
   unfold Win at *
   have e : (Z.drop (o + i)).take d.length = (c.drop i).take d.length := by
-    rw [← h, List.drop_take, List.take_take, List.drop_drop, Nat.min_eq_left (by omega)]
+    rw [← h, List.drop_take, List.take_take, List.drop_drop, Nat.min_eq_left (by lia)]
   rw [e, hd]
 
 /-- The bytes of a part of the lend: a window by definition. -/
@@ -45,12 +45,12 @@ theorem win_lend {L : List (BitVec 8)} {o n : Nat} (hn : n ≤ (L.drop o).length
     Win (bytesU L) o (bytesU ((L.drop o).take n)) := by
   unfold Win
   have hl : (bytesU ((L.drop o).take n)).length = n := by
-    rw [bytesU_length, List.length_take]; omega
+    rw [bytesU_length, List.length_take]; lia
   rw [hl, bytesU_take, bytesU_drop]
 
 theorem bytesU_take_length {L : List (BitVec 8)} {n : Nat} (hn : n ≤ L.length) :
     (bytesU (L.take n)).length = n := by
-  simp [bytesU]; omega
+  simp [bytesU]; lia
 
 /-- A window without LF at the cursor lies inside line `k`. -/
 theorem win_prefix {ls : List (List UInt8)} {L : List (BitVec 8)} (hLA : LinesAt ls L) {k : Nat}
@@ -94,7 +94,7 @@ theorem nat_in_line {ls : List (List UInt8)} {L : List (BitVec 8)} (hLA : LinesA
     have e : (bytesU (L.drop (off ls k))).take J = ls[k].take J := by
       have e1 : ((bytesU (L.drop (off ls k))).take (ls[k].length + 1)).take J = (ls[k] ++ [10]).take J := by
         rw [hd]
-      rw [List.take_take, Nat.min_eq_left (by omega), List.take_append_of_le_length hJ] at e1
+      rw [List.take_take, Nat.min_eq_left (by lia), List.take_append_of_le_length hJ] at e1
       exact e1
     rw [e]
     intro hm
@@ -106,7 +106,7 @@ theorem nat_in_line {ls : List (List UInt8)} {L : List (BitVec 8)} (hLA : LinesA
     · exact hA h1
     · exact hB h1
   have hlen : (bytesU ((L.drop (off ls k)).take (J + n))).length = J + n := by
-    simp [bytesU]; omega
+    simp [bytesU]; lia
   have := prefix_le hLA hk hP (by rw [hlen, bytesU_take])
   rw [hlen] at this
   exact this
@@ -117,7 +117,7 @@ theorem rd_sub {base : BitVec 64} {L : List (BitVec 8)} (hr : X86WP.RdOK base L.
     (ho : o ≤ L.length) (hlt : L.length < 2 ^ 64) :
     X86WP.RdOK (base + BitVec.ofNat 64 o) (L.drop o).length := by
   rw [List.length_drop]
-  exact hr.sub o (L.length - o) (by omega)
+  exact hr.sub o (L.length - o) (by lia)
 
 theorem rd_at_off {base : BitVec 64} {N : Nat} (hr : X86WP.RdOK base N) {o n : Nat} (ho : o + n ≤ N)
     (hlt : N < 2 ^ 64) {a : BitVec 64} (ha : a = base + BitVec.ofNat 64 o) : X86WP.RdOK a n := by

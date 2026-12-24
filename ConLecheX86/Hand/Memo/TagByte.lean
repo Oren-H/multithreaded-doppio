@@ -14,9 +14,9 @@ def hole (a : BitVec 64) (n j : Nat) : SepProp :=
 theorem region_byte {a : BitVec 64} {n j : Nat} (hj : j < n) (hn : n ≤ 2 ^ 64) :
     memRegion a n = memRegion (a + BitVec.ofNat 64 j) 1 ∗ hole a n j := by
   unfold hole
-  have e1 := memRegion_split a (j + 1) (n - (j + 1)) (by omega)
-  have e2 := memRegion_split a j 1 (by omega)
-  rw [show j + 1 + (n - (j + 1)) = n by omega] at e1
+  have e1 := memRegion_split a (j + 1) (n - (j + 1)) (by lia)
+  have e2 := memRegion_split a j 1 (by lia)
+  rw [show j + 1 + (n - (j + 1)) = n by lia] at e1
   rw [e1, e2]
   ac_rfl
 
@@ -47,10 +47,10 @@ theorem idx1 {m : TblImg} (hg : TblGeom m) (hl : m.ws.length ≤ 2097152) (h : B
     exact Nat.le_refl _
   have e : ((h &&& (m.mask >>> 5)) <<< 5).toNat = 32 * (h &&& (m.mask >>> 5)).toNat := by
     rw [BitVec.toNat_shiftLeft, Nat.shiftLeft_eq]
-    omega
+    lia
   rw [e]
   generalize (h &&& (m.mask >>> 5)).toNat = J at hj ⊢
-  omega
+  lia
 
 /-- **A slot of the second table by its number.** -/
 theorem idx2 {m : TblImg} (hg : TblGeom m) (hl : m.ws.length ≤ 2097152) (h : BitVec 64) :
@@ -67,10 +67,10 @@ theorem idx2 {m : TblImg} (hg : TblGeom m) (hl : m.ws.length ≤ 2097152) (h : B
     exact Nat.le_refl _
   have e : ((h &&& (m.mask2 >>> 6)) <<< 6).toNat = 64 * (h &&& (m.mask2 >>> 6)).toNat := by
     rw [BitVec.toNat_shiftLeft, Nat.shiftLeft_eq]
-    omega
+    lia
   rw [e]
   generalize (h &&& (m.mask2 >>> 6)).toNat = J at hj ⊢
-  omega
+  lia
 
 /-- The byte put back in a memory. -/
 theorem sat_back {m : DataMem} {P F : SepProp} {a ea : BitVec 64} {n j : Nat} {b : BitVec 8} (hm : m ⊨ P) (hj : j < n)

@@ -71,7 +71,7 @@ theorem nc_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Nest.Cod
     (hsl : ConLecheX86.F2.Prove.F5.Spine.spineLenC2.Meets 0 (Kraken.Labels.label! "spine_len")) :
     (nestContainerC T L 80).Meets 0 (Kraken.Labels.label! "ib_nest_container") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal', hdf, _⟩ := hcall
   exact (cuts T L 80 x R ra t).runs_label
     (fun | .entry => r_entry T L hk 80 (Nat.le_refl _) hef hal x R ra t

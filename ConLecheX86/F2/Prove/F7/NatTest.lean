@@ -32,7 +32,7 @@ theorem rn_b_flag {d e f1 b f2 a c us : Nat} {σ : RState} {ws hs : List (BitVec
     (hv : σ.store.viewE? e = some (.app f1 b)) (h1 : σ.store.viewE? f1 = some (.app f2 a)) (h2 : σ.store.viewE? f2 = some (.const c us))
     (hl : σ.store.viewLs? us = some []) (hc : σ.store.node? c = some (.n v)) (h8 : (u64At ws (c + 4) >>> 32).toNat % 32 ≤ 8) :
     reduceNatHMkF2 k fe d e σ = .ok (none, σ) :=
-  rn_b_noop hv h1 h2 hl (no_op_of_flag hF hc (by omega)) (ne_get_of_flag hF hc (by omega))
+  rn_b_noop hv h1 h2 hl (no_op_of_flag hF hc (by lia)) (ne_get_of_flag hF hc (by lia))
 
 /-- A name that is not the one at an H slot is not the well-known name of that slot. -/
 theorem wk_false {c w : Nat} {n : WkN} (hw : w = fe.wk.get n) (h : c ≠ w) : wkIs fe c n = false := by

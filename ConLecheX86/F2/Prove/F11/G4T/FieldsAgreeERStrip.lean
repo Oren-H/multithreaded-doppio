@@ -93,24 +93,24 @@ theorem fr_stripE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.FieldsAg
       rw [htsp, BitVec.toNat_add]; rfl
     have := s.regs.rsp.toBitVec.isLt
     have := t.regs.rsp.toBitVec.isLt
-    omega
+    lia
   have hts : t.regs.rsp.toBitVec - 56#64 = s.regs.rsp.toBitVec := by
     rw [htsp]; exact BitVec.add_sub_cancel _ _
-  obtain ⟨hsr, hsw⟩ := hfix.area.guard (slack := 56) (by omega)
+  obtain ⟨hsr, hsw⟩ := hfix.area.guard (slack := 56) (by lia)
   rw [hts] at hsr hsw
   have harea8 : StackArea a.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := hfix.area.below (n := 64) (by omega)
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 8#64 by rw [htsp]; bv_omega]
+    have := hfix.area.below (n := 64) (by lia)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 8#64 by rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       at this
   have hst8 : StackAt 0 (s.regs.rsp.toBitVec - 8#64) :=
-    StackArea.guard (slack := 0) harea8 (by have := harea8.1; omega)
-  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by have := hfix.al; omega
+    StackArea.guard (slack := 0) harea8 (by have := harea8.1; lia)
+  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by have := hfix.al; lia
   have hlo8 : memRegion a.lo (s.regs.rsp.toBitVec.toNat - a.lo.toNat) =
       memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗
         memRegion a.lo ((s.regs.rsp.toBitVec - 8#64).toNat - a.lo.toNat) := by
     have hs1 : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
-      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-    rw [memRegion_split_below (n := 8) (by omega), hs1,
+      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+    rw [memRegion_split_below (n := 8) (by lia), hs1,
       show s.regs.rsp.toBitVec - BitVec.ofNat 64 8 = s.regs.rsp.toBitVec - 8#64 from rfl,
       show s.regs.rsp.toBitVec.toNat - 8 - a.lo.toNat = s.regs.rsp.toBitVec.toNat - 8 - a.lo.toNat from rfl]
   have hwf : g.σ.store.WF := hrep.1.wf2.toWF
@@ -176,9 +176,9 @@ theorem fr_stripE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.FieldsAg
       obtain ⟨vl, hvl⟩ := Option.isSome_iff_exists.mp hleafl
       obtain ⟨-, -, hl1, -, hl32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hrep.1 hvl
       have hrax' : s1.regs.rax.toBitVec = BitVec.ofNat 64 leaf := by
-        apply BitVec.eq_of_toNat_eq; rw [hrax, hsp']; simp only [G0.bodyOr0, BitVec.toNat_ofNat]; omega
+        apply BitVec.eq_of_toNat_eq; rw [hrax, hsp']; simp only [G0.bodyOr0, BitVec.toNat_ofNat]; lia
       have hraxnz : s1.regs.rax.toBitVec ≠ 0#64 := by
-        rw [hrax']; intro h; have := congrArg BitVec.toNat h; simp only [BitVec.toNat_ofNat] at this; omega
+        rw [hrax']; intro h; have := congrArg BitVec.toNat h; simp only [BitVec.toNat_ofNat] at this; lia
       have hn32 : n < 2 ^ 32 := by
         have := hfix.ok.kinds _ (List.mem_of_getElem? hkind); simpa using this.2
       have hct32 : ct + 1 < 2 ^ 32 := by
@@ -188,11 +188,11 @@ theorem fr_stripE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.FieldsAg
       refine wpS_pure_x (by xent) (fun hroom1 => ?_)
       rw [h14, hfix.S, h15, hfix.B]
       refine wpS_of_sat (φ := g.rt.toNat + round8 (4 * tys.length) < 2 ^ 64) (fun m hm => ?_) (fun hnw => ?_)
-      · exact strip_nowrap (by omega) hroom.le2 (Satisfies.mono (by xent) hm)
+      · exact strip_nowrap (by lia) hroom.le2 (Satisfies.mono (by xent) hm)
       have hcwl : a.a.cw.length = 8 := hfix.ok.len
       have hrdcx : RdOK s.regs.rbx.toBitVec 64 := by rw [hrbx]; exact hfix.rdcx
       xrun hk
-      have hr8 : round8 (4 * tys.length) < 2 ^ 64 := by unfold round8; omega
+      have hr8 : round8 (4 * tys.length) < 2 ^ 64 := by unfold round8; lia
       have htop' : (g.rt + BitVec.ofNat 64 (round8 (4 * tys.length))).toNat = g.rt.toNat + round8 (4 * tys.length) := by
         rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hr8, Nat.mod_eq_of_lt hnw]
       refine wpS_intro_ex (X := fun _ : Unit => msRO (cxMS a.a.cw) a.a.ms) (φ := fun _ => True)
@@ -215,18 +215,18 @@ theorem fr_stripE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.FieldsAg
         · show (BitVec.setWidth 64 (BitVec.setWidth 32 (a.a.cw.getD 2 0#64 >>> 0))).toNat = a.a.ms.length
           have h1 := hfix.ok.ncls
           simp only [cxNCls, lo32, BitVec.toNat_setWidth, BitVec.ushiftRight_zero] at h1 ⊢
-          omega
+          lia
         · show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rbp.toBitVec)).toNat = ct
           simp only [BitVec.toNat_setWidth]
-          omega
+          lia
         · exact fun M hM => tmLive_P1 ((CxLive.ext hext hfix.live).2.2.2.2 M hM)
       case hrep => exact hrep
       case htop => exact Nat.le_trans hφ hfix.top
       case hlo => exact hfix.slack
-      case hneed => show a.lo.toNat + (nm + 48) + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+      case hneed => show a.lo.toNat + (nm + 48) + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
       case hroom => exact hroom1.toIbRoomOK
       case hacc => exact hka
-      case hracc => exact hfix.racc.mono (by rw [htop']; omega) hroom1.le2
+      case hracc => exact hfix.racc.mono (by rw [htop']; lia) hroom1.le2
       case hxacc => trivial
       case hxargs => trivial
       case harea => exact harea8
@@ -270,13 +270,13 @@ theorem fr_stripE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.FieldsAg
               hroom2, htyl, htysl, hleafl, hl32, htmok, hrdtm, rfl, hleafl, Nat.le_refl _⟩, hfix, hx2.trans henv⟩
           · first | rfl | exact hdf
           · show s1.regs.rax.toBitVec.toNat = leaf
-            rw [hrax', BitVec.toNat_ofNat]; omega
+            rw [hrax', BitVec.toNat_ofNat]; lia
         · rw [hrdx', hrax'] at hm
           have hm1 := sat_drop (msRO (cxMS a.a.cw) a.a.ms) hm (by xent)
           simp only [Frame, Copies]
           rw [← hrbx]
           xsep hm1
         · show (a.a.fvs.length - g.i - 1) * 2 ^ 34 + 2 ^ 32 + leaf < (a.a.fvs.length - g.i - 1) * 2 ^ 34 + 2 ^ 33
-          omega
+          lia
 
 end ConLecheX86.F2.Prove.F11.G4T.FieldsAgree

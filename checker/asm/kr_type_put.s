@@ -16,7 +16,7 @@ kr_type_put__write:
 kr_type_put__done:
     retq
 kr_type_put__t1m:
-    leaq (,%rdi,4), %rax
+    leaq 5120(,%rdi,4), %rax
     andq 1544(%r14), %rax
     movq 1536(%r14), %r8
 kr_type_put__probe:

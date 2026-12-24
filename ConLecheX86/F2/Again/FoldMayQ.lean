@@ -22,22 +22,22 @@ theorem mayWrite_of {B : BitVec 64} {st : Store} {W : Nat → Prop} {K : Node �
   intro j hj i hi hx
   have ht : st.top ≤ 2 ^ 32 := Nat.le_trans hwf.top_le hwf.cap_le
   have ed : (B + BitVec.ofNat 64 (4 * j + i) - B).toNat = 4 * j + i := by
-    rw [BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
-  obtain ⟨h, v, hv, r, hr, k, hk, e⟩ := hW _ hx (by rw [ed]; omega)
+    rw [BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
+  obtain ⟨h, v, hv, r, hr, k, hk, e⟩ := hW _ hx (by rw [ed]; lia)
   obtain ⟨ent, he, hn⟩ := node?_eq_some hv
   have h1 := (hwf.span h ent he).2
   have h2 := hK.within v r hr
   rw [hn] at h1
   have e2 : 4 * j + i = 4 * h + r.1 + k := by
     have e3 : (B + BitVec.ofNat 64 (4 * j + i) - B).toNat = (B + BitVec.ofNat 64 (4 * h + r.1 + k) - B).toNat := by rw [e]
-    rw [ed, BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by simp only [Handle] at *; omega)] at e3
+    rw [ed, BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by simp only [Handle] at *; lia)] at e3
     exact e3
   rcases hK.what v r hr k hk with ⟨⟨n, rfl⟩, h3⟩ | h3
-  · have : j = h := by omega
+  · have : j = h := by lia
     subst this
-    exact Or.inl ⟨⟨n, hv⟩, by omega⟩
+    exact Or.inl ⟨⟨n, hv⟩, by lia⟩
   · refine Or.inr ⟨h, v, hv, ?_⟩
     have := h3 h
-    rwa [show h + (r.1 + k) / 4 = j by omega] at this
+    rwa [show h + (r.1 + k) / 4 = j by lia] at this
 
 end ConLecheX86.F2.Again

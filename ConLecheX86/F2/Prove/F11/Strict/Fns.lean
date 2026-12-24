@@ -42,7 +42,7 @@ theorem st_force : (∀ (A : Area) (i : Nat), St dd (wmForceHF2 lr A i)) ∧ (�
   · intro fS ihS A t e L
     dsimp only
     refine st_get_bind (fun _ => rfl) (fun _ => ?_)
-    exact st_bind (ihS _ _ _) (fun _ => st_bind (hlr _ _ _) (fun _ => st_pure _))
+    exact st_bind (ihS _ _ _) (fun _ => st_bind (st_asks (hlr _ _ _)) (fun _ => st_pure _))
   · intro fF fS ihF ihS A e n
     cases n with
     | zero => exact st_pure _
@@ -52,7 +52,7 @@ theorem st_force : (∀ (A : Area) (i : Nat), St dd (wmForceHF2 lr A i)) ∧ (�
   · intro fS ihS A t e
     dsimp only
     refine st_get_bind (fun _ => rfl) (fun _ => st_ite (st_pure _) ?_)
-    exact st_bind (ihS _ _ _) (fun _ => st_bind (ConLecheX86.F2.Prove.F11.Strict.M3c.st_Red_instRevRange _ _ _ _ _) (fun _ => st_pure _))
+    exact st_bind (ihS _ _ _) (fun _ => st_bind (ConLecheX86.F2.Prove.F11.Strict.M3a.st_askRangeH _ _ _ _) (fun _ => st_pure _))
 
 end Walks
 
@@ -137,13 +137,17 @@ theorem st_xSeenBy (pe : Handle) (i : Nat) : St dd (ConLecheX86.Hand.Model.SeenB
   refine ⟨⟨h2.trans hs, by rw [h3]; exact .refl _ _, by rw [h4]; exact .refl _ _⟩, fun _ => ⟨?_, h5⟩⟩
   rw [ConLecheX86.Hand.Model.SeenBy.xSeenByH_run, h1]; rfl
 
+theorem st_askSeenBy (pe : Handle) (i : Nat) : St dd (ConLecheX86.Hand.Model.SeenBy.askSeenByH pe i) := by
+  unfold ConLecheX86.Hand.Model.SeenBy.askSeenByH
+  exact st_bind (st_xSeenBy pe i) (fun _ => st_ite (st_asks (st_pure _)) (st_pure _))
+
 variable {lr : EnvV → Handle → Handle → Array Handle → RM Handle} {ask : Handle → RM Bool}
 
 theorem stFns_wmC {fe : EnvV} {e : Bool} {k : KnotH} (hlr : ∀ {dp : Nat} L t args, St dp (lr fe L t args)) (hask : ∀ {dp : Nat} c, St dp (ask c)) (hK : StKnot k) :
     StFns (wmC lr ask fe e k) where
   force := (st_force hlr).1
   inst := (st_force hlr).2.2.2
-  lv := st_wmLv fe
+  lv := fun t L => st_asks (st_wmLv fe t L)
   lr := hlr
   iota := fun d c us ci x => by
     cases ci with
@@ -153,7 +157,7 @@ theorem stFns_wmC {fe : EnvV} {e : Bool} {k : KnotH} (hlr : ∀ {dp : Nat} L t a
     cases ci with
     | recInfo cv mI rP isK rules => exact ConLecheX86.F2.Prove.F11.Strict.Iota.st_iotaRecH hK _ _ _ _ _ _ _ _ _ _ _
     | _ => exact st_throw _
-  seenBy := st_xSeenBy
+  seenBy := st_askSeenBy
   askRaw := hask
   enter := fun {dp} s s' a hs h => by
     by_cases r : 24880 ≤ s.hm.room

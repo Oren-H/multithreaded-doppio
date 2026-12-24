@@ -44,7 +44,7 @@ theorem numArgsS_other {st : Store} {h : Handle} {v : NodeE} (hv : st.viewE? h =
 theorem addr64_step (b : BitVec 64) (j : Nat) :
     b + 64#64 + BitVec.ofNat 64 (64 * j) = b + BitVec.ofNat 64 (64 * (j + 1)) := by
   rw [BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
 
 section RO
 
@@ -96,11 +96,11 @@ theorem roomOK_allocX {b t l : BitVec 64} {n : Nat} (h : IbRoomOK b t l) (hn : n
   have ht : (t + BitVec.ofNat 64 n).toNat = t.toNat + n := by
     rw [BitVec.toNat_add, BitVec.toNat_ofNat]
     have := h.le2
-    rw [Nat.mod_eq_of_lt (a := n) (by omega), Nat.mod_eq_of_lt (by omega)]
+    rw [Nat.mod_eq_of_lt (a := n) (by lia), Nat.mod_eq_of_lt (by lia)]
   refine ⟨⟨?_, ?_, ?_, h.al_lim⟩, ht⟩ <;> rw [ht]
-  · have := h.le1; omega
-  · have := h.le2; omega
-  · have := h.al_top; omega
+  · have := h.le1; lia
+  · have := h.le2; lia
+  · have := h.al_top; lia
 
 theorem callEntry_r14s (s : MachineData) (ra : Int64) : (callEntry s ra).regs.r14 = s.regs.r14 := by
   simp [callEntry, Reg64s.get64, Reg64s.set64]
@@ -110,7 +110,7 @@ theorem callEntry_rdis (s : MachineData) (ra : Int64) : (callEntry s ra).regs.rd
   simp [callEntry, Reg64s.get64, Reg64s.set64]
 
 theorem round8_le {n m : Nat} (h : n ≤ m) (hm : m % 8 = 0) : round8 n ≤ m := by
-  unfold round8; omega
+  unfold round8; lia
 
 /-- **The ghost handles stay live across a call.** `GhLive` is six liveness facts about
 handles the function itself made, and every region has to re-establish it after its own calls; the cut table

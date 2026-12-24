@@ -49,9 +49,9 @@ namespace ConLecheX86.Prove.F9.PinList
   have e : b + BitVec.ofNat 64 c = a + BitVec.ofNat 64 (8 * (o + c / 4 / 2)) +
       BitVec.ofNat 64 (4 * (c / 4 % 2)) := by
     rw [hb.eq]; apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   rw [e, ← PinLinkOk.u32_word]
-  exact MemRd.of_words64_word h (by have : Width.W32.bytes = 4 := rfl; have : c / 4 % 2 < 2 := Nat.mod_lt _ (by decide); omega) hjb
+  exact MemRd.of_words64_word h (by have : Width.W32.bytes = 4 := rfl; have : c / 4 % 2 < 2 := Nat.mod_lt _ (by decide); lia) hjb
 
 /-- `movl (%b)` with `b` at slot `o` of a u32 list: slot `o`. -/
 @[xside] theorem MemRd.of_hat_base {P F : SepProp} {a ea e : BitVec 64} {vs : List (BitVec 32)} {o : Nat}
@@ -115,7 +115,7 @@ def Jj (q : BitVec 64) (j : Nat) : SepProp :=
 
 theorem split8 (a : BitVec 64) (n : Nat) (h : n < 2 ^ 32) :
     memRegion a (n + 8) = memRegion a 8 ∗ memRegion (a + 8#64) n := by
-  rw [Nat.add_comm]; exact memRegion_split a 8 n (by omega)
+  rw [Nat.add_comm]; exact memRegion_split a 8 n (by lia)
 
 theorem region24 (a : BitVec 64) :
     memRegion a 24 = memRegion a 8 ∗ memRegion (a + 8#64) 8 ∗ memRegion (a + 16#64) 8 := by
@@ -156,7 +156,7 @@ theorem subadd (r : BitVec 64) (a b c : Nat) (h : c + b = a) (ha : a < 2 ^ 64) :
   apply BitVec.eq_of_toNat_eq
   have := r.isLt
   simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem frame16r (r : BitVec 64) :
@@ -177,7 +177,7 @@ theorem zx16 (w : BitVec 64) :
     BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 16 w)) = BitVec.ofNat 64 (w.toNat % 2 ^ 16) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem zx16_sh (w : BitVec 64) (k : Nat) :
@@ -186,7 +186,7 @@ theorem zx16_sh (w : BitVec 64) (k : Nat) :
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]
   have : w.toNat / 2 ^ k % 2 ^ 16 < 2 ^ 16 := Nat.mod_lt _ (by decide)
-  omega
+  lia
 
 omit [XHost] in
 theorem q_add (r : BitVec 64) (k c : Nat) (h : c + k = 120) :
@@ -194,7 +194,7 @@ theorem q_add (r : BitVec 64) (k c : Nat) (h : c + k = 120) :
   apply BitVec.eq_of_toNat_eq
   have := r.isLt
   simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem q_top (r : BitVec 64) : r - 120#64 + 120#64 = r := by
@@ -205,7 +205,7 @@ theorem q_ret (r : BitVec 64) : r - 120#64 - BitVec.ofNat 64 8 = r - 128#64 := b
   apply BitVec.eq_of_toNat_eq
   have := r.isLt
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem gN_lt' {i : Nat} {x : Name} (h : gN gH i = some x) : i < cBIH := by
@@ -224,7 +224,7 @@ theorem membersWords_take_le : ∀ (l : List CInfoH) (k : Nat), membersWords (l.
   | m :: ms, k + 1 => by
     have e : ∀ l, membersWords (m :: l) = ciWords m + membersWords l := fun _ => rfl
     simp only [List.take_succ_cons, e]
-    have := membersWords_take_le ms k; omega
+    have := membersWords_take_le ms k; lia
 
 omit [XHost] in
 /-- A REC pin record has at most two rules (M6's `recG`). -/
@@ -234,13 +234,13 @@ theorem pin_nr_le {st : Store} {hs : List (BitVec 32)} (hP : PinsOK st hs) {b : 
   simp only [Option.bind_eq_bind, Option.bind_eq_some_iff, Option.bind_none, Option.ite_none_right_eq_some] at h
   obtain ⟨kind, hk, nm, hnm, ty, hty, p, hp, -, lps, hlps, h⟩ := h
   have hk' : sl hs b = kind := hP.raw hk
-  have e3 : kind = 3 := by omega
+  have e3 : kind = 3 := by lia
   subst e3
   simp only [show (3 : Nat) ≠ 1 by decide, show (3 : Nat) ≠ 2 by decide, ↓reduceIte, Option.bind_eq_some_iff,
     Option.ite_none_right_eq_some, Option.some.injEq] at h
   obtain ⟨mi, hmi, rp, hrp, k, hkk, nr, hnr, hle, -⟩ := h
   have e : sl hs (b + 9) = nr := hP.raw hnr
-  omega
+  lia
 
 omit [XHost] in
 theorem lat_idx (a : BitVec 64) (v : Nat) (hv : v < 2 ^ 32) :
@@ -248,29 +248,29 @@ theorem lat_idx (a : BitVec 64) (v : Nat) (hv : v < 2 ^ 32) :
   congr 1
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_mul, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem ofNat_add3 (a : BitVec 64) (b c : Nat) :
     a + BitVec.ofNat 64 b + BitVec.ofNat 64 c = a + BitVec.ofNat 64 (b + c) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem sw_ofNat32_toNat {v : Nat} (h : v < 2 ^ 32) : (BitVec.setWidth 64 (BitVec.ofNat 32 v)).toNat = v := by
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem sw_toNat32 (v : BitVec 32) : (BitVec.setWidth 64 v).toNat = v.toNat := by
   have := v.isLt
-  simp only [BitVec.toNat_setWidth]; omega
+  simp only [BitVec.toNat_setWidth]; lia
 
 omit [XHost] in
 theorem sw32_ofNat (c : Nat) : BitVec.setWidth 32 (BitVec.ofNat 64 c) = BitVec.ofNat 32 c := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem beq32 {a : Nat} {v : BitVec 32} (ha : a < 2 ^ 32) : (BitVec.ofNat 32 a == v) = (a == v.toNat) := by
@@ -290,9 +290,9 @@ theorem isk_key (w : Nat) :
   have e : (256#32 : BitVec 32) = BitVec.twoPow 32 8 := by decide
   rw [e, BitVec.and_twoPow, BitVec.getLsbD_ofNat, Nat.testBit_eq_decide_div_mod_eq]
   by_cases h : w / 256 % 2 = 0
-  · have h' : ¬ (w / 2 ^ 8 % 2 = 1) := by omega
+  · have h' : ¬ (w / 2 ^ 8 % 2 = 1) := by lia
     simp [h, h']
-  · have h' : w / 2 ^ 8 % 2 = 1 := by omega
+  · have h' : w / 2 ^ 8 % 2 = 1 := by lia
     simp [h, h']
     decide
 
@@ -304,13 +304,13 @@ theorem isk_val (w : Nat) :
   rw [isk_key w]
   by_cases h : w / 256 % 2 = 0
   · rw [h]; simp only [decide_true, Bool.not_true]; rfl
-  · have h1 : w / 256 % 2 = 1 := by omega
+  · have h1 : w / 256 % 2 = 1 := by lia
     rw [h1]; simp only [show ¬ ((1 : Nat) = 0) by decide, decide_false, Bool.not_false]; rfl
 
 omit [XHost] in
 theorem isKM_u32 (ws : List (BitVec 64)) (m : Nat) : isKM ws m = u32At ws m 0 / 256 % 2 := by
   simp only [isKM, u32At, Nat.zero_div, Nat.add_zero, Nat.zero_mod, Nat.mul_zero, Nat.pow_zero, Nat.div_one]
-  omega
+  lia
 
 omit [XHost] in
 theorem ne32 {v : BitVec 32} {c : Nat} (hc : c < 2 ^ 32) (h : (v == BitVec.ofNat 32 c) = false) : v.toNat ≠ c := by
@@ -325,7 +325,7 @@ omit [XHost] in
 theorem ofNat_succ64 (i : Nat) : BitVec.ofNat 64 i + 1#64 = BitVec.ofNat 64 (i + 1) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- A member that fails: `pinListM` is false. -/
 theorem no_of {x : LArgs} {i : Nat} (hi : i < x.n)
@@ -374,6 +374,6 @@ omit [XHost] in
 theorem rsp_q {t s : MachineData} (h : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 120#64)
     (hlo : 128 ≤ t.regs.rsp.toBitVec.toNat) : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 120 := by
   rw [h]; have := t.regs.rsp.toBitVec.isLt
-  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 end ConLecheX86.Prove.F9.PinList

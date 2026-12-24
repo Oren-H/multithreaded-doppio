@@ -141,7 +141,7 @@ def LoopCore (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop) (r
   s.regs.rbp.toBitVec = g.ie ∧
   k ≤ x.ls.length ∧ linesM room x.p (x.ls.take k) = .ok p ∧ POK V (withTab W) p q ∧
   PAcc V (withTab W) t.regs.r15.toBitVec t.regs.r14.toBitVec q ∧ Grow2 x.q.img q.img ∧ W.keep x.q.wi q.wi ∧
-  ConLecheX86.Prove.Twin.IdKeep x.q.ids q.ids ∧
+  IdKeepX x.q.ids q.ids x.p.exprs.size ∧
   LinesAt x.ls x.L ∧ RdOK x.base x.L.length ∧ RdOK PfNat.nilAddr 16 ∧
   StackAt (dc + 80) t.regs.rsp.toBitVec ∧ dc + 88 < 2 ^ 64 ∧
   RdSt LG p q.ids g
@@ -209,7 +209,7 @@ def WipeRegs (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (t : MachineDat
   s.regs.r14 = t.regs.r14 ∧ s.regs.r15 = t.regs.r15 ∧ s.df = false ∧ Kept t s ∧
   linesM room x.p x.ls = .ok p ∧ POK V (withTab W) p q ∧
   PAcc V (withTab W) t.regs.r15.toBitVec t.regs.r14.toBitVec q ∧ Grow2 x.q.img q.img ∧ W.keep x.q.wi q.wi ∧
-  ConLecheX86.Prove.Twin.IdKeep x.q.ids q.ids ∧ StackAt (dc + 80) t.regs.rsp.toBitVec ∧ dc + 88 < 2 ^ 64 ∧
+  ConLecheX86.Prove.Twin.IdKeepW x.q.ids q.ids ∧ StackAt (dc + 80) t.regs.rsp.toBitVec ∧ dc + 88 < 2 ^ 64 ∧
   g.vn.length = 8192 ∧ g.vm.length = 2048 ∧ g.vl.length = 2048 ∧
   s.regs.rax.toBitVec = 0#64 ∧ j < wLen w ∧ rest.length = 8 * (wLen w - j) ∧ WipeKeys w j g rest ∧
   s.regs.rcx.toBitVec = s.regs.r14.toBitVec + BitVec.ofNat 64 (wOff w + 64 * j) ∧
@@ -227,7 +227,7 @@ structure CntOK (ls : List (List UInt8)) (k top limit room ne cap : Nat) (c : Bi
 
 theorem CntOK.zero (ls : List (List UInt8)) (k top limit room ne cap : Nat) : CntOK ls k top limit room ne cap 0#64 := by
   have h : (0#64 : BitVec 64).toInt = 0 := by decide
-  refine ⟨by rw [h]; omega, ?_, ?_, ?_, ?_⟩ <;> intro h0 <;> rw [h] at h0 <;> omega
+  refine ⟨by rw [h]; lia, ?_, ?_, ?_, ?_⟩ <;> intro h0 <;> rw [h] at h0 <;> lia
 
 /-- The counter at line `k` of the state `q`. -/
 abbrev LoopCnt (x : LsArgs V (withTab W)) (k : Nat) (q : PImg V (withTab W)) (g : Rd) (e : Nat := 0) : Prop :=

@@ -42,7 +42,7 @@ theorem gate_of_rep {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : Env
   name_low := hname
   thm_word k o ho hk := by
     rw [hthm0 k o ho hk]
-    omega
+    lia
   fire_named k o ho := by
     obtain ⟨c, hc⟩ := ConLecheX86.F2.Prove.Cap16.EnvGate.const_of_off hR ho
     exact (hlaid k c o hc ho).2.2

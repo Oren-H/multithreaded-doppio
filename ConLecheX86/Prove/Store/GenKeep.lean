@@ -24,8 +24,8 @@ cache word). -/
 theorem freeWord_two {v : Node} (hv : (∃ n, v = .n n) ∨ (∃ e, v = .e e)) : FreeWord v 2 := by
   refine ⟨?_, by decide, fun _ => ⟨by decide, fun _ => by decide⟩, ?_, fun _ _ _ => ⟨by decide, by decide⟩⟩
   · rcases hv with ⟨n, rfl⟩ | ⟨e, rfl⟩
-    · have := gen_name_words n; omega
-    · rcases e <;> simp only [Node.words] <;> (try split) <;> omega
+    · have := gen_name_words n; lia
+    · rcases e <;> simp only [Node.words] <;> (try split) <;> lia
   · intro hvar
     rcases hv with ⟨n, rfl⟩ | ⟨e, rfl⟩
     · simp [genVar] at hvar

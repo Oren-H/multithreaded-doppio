@@ -26,7 +26,7 @@ variable [XHost]
 
 /-- The region from the state block on may be written. -/
 theorem wr_block {x : CallArgs} (hb : BootOK x) (hw : WrOK x.work x.wlen) : WrOK (Wof x) (Lof x) :=
-  ConLecheX86.Prove.F9.ClCheck.wr_from x.work hw (by have h : (padOf x.work).toNat + 2097152 ≤ x.wlen := hb; omega)
+  ConLecheX86.Prove.F9.ClCheck.wr_from x.work hw (by have h : (padOf x.work).toNat + 2097152 ≤ x.wlen := hb; lia)
 
 /-- **What a fold asks of the host and of the call, at the host of the second call.** -/
 theorem goOK_wide [ConLecheX86.F2.Flush.Tiers.SecondRun] {code ro : Program} {k0 k1 : Nat} (P : PartsF2 code ro k0 k1) {x : CallArgs} (hb : BootOK x) (hel : P.ElOK x) (hs : SliceOk x.work x.wlen)
@@ -35,7 +35,7 @@ theorem goOK_wide [ConLecheX86.F2.Flush.Tiers.SecondRun] {code ro : Program} {k0
   have hwr := wr_block hb hw
   have hL : (padOf x.work).toNat + 2097152 ≤ x.wlen := hb
   have h56 : WrOK (Wof x) 56 := by
-    have h := hwr.sub 0 56 (by show 0 + 56 ≤ x.wlen - (padOf x.work).toNat; omega)
+    have h := hwr.sub 0 56 (by show 0 + 56 ≤ x.wlen - (padOf x.work).toNat; lia)
     rwa [show Wof x + BitVec.ofNat 64 0 = Wof x from BitVec.add_zero _] at h
   exact ⟨hb, hel, hs, hSA, hroom, htal, hw8, fun e h14 h15 hsp => P.ct_acc2 x e h14 h15 hsp hel hb hs hwr, htbl, RdOK.of_wr h56⟩
 
@@ -56,7 +56,7 @@ theorem region_block {x : CallArgs} (hb : BootOK x) (hs : SliceOk x.work x.wlen)
     show (y - x.work).toNat < x.wlen
     have := y.isLt; have := x.work.isLt; have := (padOf x.work).isLt
     rw [BitVec.toNat_sub, BitVec.toNat_add] at hy'
-    rw [BitVec.toNat_sub]; omega)
+    rw [BitVec.toNat_sub]; lia)
   refine Satisfies.mono ?_ e
   refine entails_trans (sepConj_mono_left c) ?_
   unfold pieces pieces
@@ -110,8 +110,8 @@ theorem gaveUp_of [ConLecheX86.F2.Flush.Tiers.SecondRun] {code ro : Program} {k0
   have hreg : m0 ⊨ memRegion (Wof x) (Lof x) ∗ exactly Heap.empty :=
     region_alone (sat_region_again hk0 (hF := Heap.empty) (fun a c h => by cases h) (region_alone (region_block hM.boot hs hl hbs)))
   refine ⟨hM.boot, hel, hs, hfront, hlen, hb0, ?_, ?_, hreg, hkeys, hout, hin, hmay, (fun a c h => by cases h), ?_, ?_, rfl, hv, ?_⟩
-  · exact (words_getD (i := 152) hb0 (by omega) (Satisfies.mono (drop_right (drop_left (drop_right (beside_any _)))) hw0)).trans htop
-  · exact (words_getD (i := 268) hb0 (by omega) (Satisfies.mono (drop_right (drop_left (drop_left (drop_right (beside_any _))))) hw0)).trans hB
+  · exact (words_getD (i := 152) hb0 (by lia) (Satisfies.mono (drop_right (drop_left (drop_right (beside_any _)))) hw0)).trans htop
+  · exact (words_getD (i := 268) hb0 (by lia) (Satisfies.mono (drop_right (drop_left (drop_left (drop_right (beside_any _))))) hw0)).trans hB
   · exact Satisfies.mono (drop_right (drop_left (drop_right (beside_any _)))) hg
   · exact Satisfies.mono (drop_right (drop_left (drop_left (drop_right (beside_any _))))) hg
   · refine Satisfies.mono (drop_right ?_) hg

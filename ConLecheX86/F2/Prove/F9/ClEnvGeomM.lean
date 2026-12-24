@@ -27,7 +27,7 @@ theorem wEnd_of_call {a : CallArgs} (hb : BootOK a) (he : ConLecheX86.F2.Prove.F
   unfold SliceOk at hs
   have hW : (Wof a).toNat = a.work.toNat + (padOf a.work).toNat := by
     show (a.work + padOf a.work).toNat = _
-    rw [BitVec.toNat_add, Nat.mod_eq_of_lt (by unfold W_SMALL_MIN at he; omega)]
-  rw [hW]; omega
+    rw [BitVec.toNat_add, Nat.mod_eq_of_lt (by unfold W_SMALL_MIN at he; lia)]
+  rw [hW]; lia
 
 end ConLecheX86.F2.Prove.F9.ClEnvGeomM

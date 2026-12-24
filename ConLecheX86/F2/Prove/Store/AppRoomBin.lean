@@ -48,7 +48,7 @@ theorem bin_retR {mk : Store → Handle → Handle → Option (Handle × Store)}
       (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ R)) :
     (binRC mk).Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [binRC, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   refine SepProp.Satisfies.mono
     (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.sepConj_mono_left ?_)) hm

@@ -255,17 +255,17 @@ theorem pass_freeze (FA : FlagsView) (hFA : FACopy FA) (nd : Nat) (a : IArgs T P
   try dsimp only at hm hml hki
   rw [hRD] at hm
   have hrl : g.rt.toNat ≤ a.rl.toNat := hroomg.le2
-  have hlo : a.rt.toNat ≤ RD.toNat := by omega
-  have hq : q1.toNat ≤ a.rl.toNat := by omega
-  have hlo' : a.rt.toNat ≤ O'.toNat := by omega
-  have hhi : rt4.toNat ≤ a.rl.toNat := by omega
-  have hrdT : RdOK Lt (8 * as.length) := rdok_room hwr hrtL (by omega)
+  have hlo : a.rt.toNat ≤ RD.toNat := by lia
+  have hq : q1.toNat ≤ a.rl.toNat := by lia
+  have hlo' : a.rt.toNat ≤ O'.toNat := by lia
+  have hhi : rt4.toNat ≤ a.rl.toNat := by lia
+  have hrdT : RdOK Lt (8 * as.length) := rdok_room hwr hrtL (by lia)
   have hlT : as.length = ns'.ctorNfs.toList.length := by rw [Array.length_toList]; exact hasl
   have hrt3l := rt3.isLt
   have hppl := pp.isLt
-  have e88 : (C + 88#64).toNat = C.toNat + 88 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have e120 : (C + 120#64).toNat = C.toNat + 120 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have e128 : (C + 128#64).toNat = C.toNat + 128 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  have e88 : (C + 88#64).toNat = C.toNat + 88 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  have e120 : (C + 120#64).toNat = C.toNat + 120 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  have e128 : (C + 128#64).toNat = C.toNat + 128 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hm2 : m ⊨ (pp ↦₆₄* [r1, RD, cw.getD 4 0#64, Lt, BitVec.ofNat 64 ns'.ctorNfs.size,
         BitVec.ofNat 64 (ConLecheX86.F2.Prove.F11.NestN.Nctx.flatCode outs), C]) ∗
       ((ROCells [(r1, hdr1)] ∗ (HsRO (cw.getD 4 0#64) ctx.params ∗
@@ -287,8 +287,8 @@ theorem pass_freeze (FA : FlagsView) (hFA : FACopy FA) (nd : Nat) (a : IArgs T P
   have hm2' := Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left
     (sepConj_mono_right (entails_anyHeap _))))) hm2
   have hfillT : (Lt ↦₆₄* as) ⊢ RoomBytes Lt (pp.toNat - Lt.toNat) := by
-    rw [show pp.toNat - Lt.toNat = 8 * as.length by omega]
-    exact entails_trans (G4.CbcFill.ws64_owned as Lt (by omega)) (memRegion_entails_roomBytes _ _)
+    rw [show pp.toNat - Lt.toNat = 8 * as.length by lia]
+    exact entails_trans (G4.CbcFill.ws64_owned as Lt (by lia)) (memRegion_entails_roomBytes _ _)
   have hFT := ((PassRoom.freezes_room (NestSt.Freezes.words64 Lt as) hfillT).sepConj
       (NestSt.Freezes.of_roPlain (NestSt.RO.nfsCellsRO as ns'.ctorNfs.toList))).mono
     (entails_trans G4.CbcFill.rearr (sepConj_mono_left (PassFreeze.table_chunks hrdT hlT)))
@@ -354,7 +354,7 @@ theorem pass_freeze (FA : FlagsView) (hFA : FACopy FA) (nd : Nat) (a : IArgs T P
   have hkeysl : keys.length = (ClassRead.classes rd.slots).length := by
     have := congrArg List.length hki; simpa using this
   have hmsl : ms.length = (Dread.motPosOf rd.slots).length := by
-    rw [PassFreeze.motPosOf_length]; omega
+    rw [PassFreeze.motPosOf_length]; lia
   have hGRd : Dgen.GRd (Rc ++ a.a.R) Rc32 a.a.b E0 RD rd ms :=
     ⟨rdw0, hrwIn, hrwl, hrwlo, by rw [hrwhi, hmsl], hSl, hRcl, by rw [hrw3]; exact hMS ⟨x.lv, a.a.block, cwG, x.rs, hGSx⟩ hUx⟩
   obtain ⟨-, -, -, -, rc0, rest, hrecs, hsl⟩ := hcf2
@@ -366,15 +366,15 @@ theorem pass_freeze (FA : FlagsView) (hFA : FACopy FA) (nd : Nat) (a : IArgs T P
   have hk : p1.k = ctx.names.length := by
     rw [hnames]; simp [BlockShape.k, BlockShape.memberNames]
   have hcls32 : ms.length < 2 ^ 32 := by rw [hmsl, ← hrwhi]; exact (hi32 _ _).isLt
-  have c1 : a.rt.toNat ≤ C.toNat := by omega
-  have c2 : C.toNat ≤ (C + 88#64).toNat := by omega
-  have c3 : (C + 88#64).toNat ≤ (C + 120#64).toNat := by omega
-  have c4 : (C + 120#64).toNat ≤ (C + 128#64).toNat := by omega
-  have c5 : (C + 128#64).toNat ≤ rt3.toNat := by omega
-  have c6 : rt3.toNat ≤ rt4.toNat := by omega
+  have c1 : a.rt.toNat ≤ C.toNat := by lia
+  have c2 : C.toNat ≤ (C + 88#64).toNat := by lia
+  have c3 : (C + 88#64).toNat ≤ (C + 120#64).toNat := by lia
+  have c4 : (C + 120#64).toNat ≤ (C + 128#64).toNat := by lia
+  have c5 : (C + 128#64).toNat ≤ rt3.toNat := by lia
+  have c6 : rt3.toNat ≤ rt4.toNat := by lia
   have c7 : rt4.toNat ≤ Q.toNat := hrt45
   have c8 : Q.toNat ≤ Lt.toNat := hQL
-  have c9 : Lt.toNat ≤ pp.toNat := by omega
+  have c9 : Lt.toNat ≤ pp.toNat := by lia
   have hchain := roomChain_span (a := a.rt) (bs := [C, C + 88#64, C + 120#64, C + 128#64, rt3, rt4, Q, Lt])
     (rt := pp) ⟨c1, c2, c3, c4, c5, c6, c7, c8, c9⟩
   simp only [roomChain_cons, roomChain_nil] at hchain
@@ -384,9 +384,9 @@ theorem pass_freeze (FA : FlagsView) (hFA : FACopy FA) (nd : Nat) (a : IArgs T P
       (PassRoom.RoomSpan Q Lt ∗ RoomBytes Lt (pp.toNat - Lt.toNat)))))))) ⊢
       anyHeap ∗ RoomBytes a.rt (pp.toNat - a.rt.toNat) :=
     entails_trans (sepConj_mono_right (sepConj_mono
-        (roomBytes_of_words64RO_span C (C + 88#64) cw (by omega) (by omega))
-        (sepConj_mono (nsWords_fill C ns' (by omega))
-          (sepConj_mono_left (word_span (b := C + 128#64) (by omega))))))
+        (roomBytes_of_words64RO_span C (C + 88#64) cw (by lia) (by lia))
+        (sepConj_mono (nsWords_fill C ns' (by lia))
+          (sepConj_mono_left (word_span (b := C + 128#64) (by lia))))))
       (entails_trans (pull_any3 _ _ _ _ _) (sepConj_mono_right hchain))
   have hm4 : m ⊨ ((PassRoom.RoomSpan a.rt C ∗ ((C ↦₆₄ᵣ* cw) ∗ (Nest.NsCells C ns' ∗
       (((C + 120#64) ↦₆₄ BitVec.ofNat 64 (ConLecheX86.F2.Prove.F11.NestN.Nctx.flatCode outs)) ∗ (PassRoom.RoomSpan (C + 128#64) rt3 ∗
@@ -398,15 +398,15 @@ theorem pass_freeze (FA : FlagsView) (hFA : FACopy FA) (nd : Nat) (a : IArgs T P
   have hm5 := Satisfies.mono (sepConj_mono_left
     (entails_trans (sepConj_mono hroom (sepConj_anyHeap _)) (any_merge _))) hm4
   have e0 : RoomBytes (pp + 56#64) (g.rt.toNat - (pp.toNat + 56)) = emp := by
-    rw [show g.rt.toNat - (pp.toNat + 56) = 0 by omega]; exact roomBytes_zero _
+    rw [show g.rt.toNat - (pp.toNat + 56) = 0 by lia]; exact roomBytes_zero _
   refine Satisfies.mono (sepConj_mono_right (sepConj_mono_left (fun h hh => ⟨r1, RD, cw.getD 4 0#64, Lt,
     BitVec.ofNat 64 ns'.ctorNfs.size, BitVec.ofNat 64 (ConLecheX86.F2.Prove.F11.NestN.Nctx.flatCode outs), C, Rc, Rc32, as, x.lv, E0, hh⟩)))
-    (sat_pure_intro_mid ⟨⟨by omega, by omega⟩, hRc, hRc32, hShR, hFAn, PassFreeze.rdMsIn_of_gRd hGRd,
+    (sat_pure_intro_mid ⟨⟨by lia, by lia⟩, hRc, hRc32, hShR, hFAn, PassFreeze.rdMsIn_of_gRd hGRd,
       ⟨⟨hdr1, x.mw, cwG, x.rs, hGS⟩, hGRd, hU, hTbl, by show ctx.params.length = p1.nP; rw [hparl, hnP],
         by show _ = BitVec.ofNat 64 ns'.ctorNfs.toList.length; rw [Array.length_toList],
-        by show ns'.ctorNfs.toList.length < 2 ^ 32; rw [Array.length_toList]; have := hroom0.le1; omega,
-        hcls32, by show p1.nP + rd.slots.length < 2 ^ 32; omega,
-        by show p1.nP + p1.k < 2 ^ 32; omega, hcf.1, hcf.2.1, hcf.2.2, hszQ, hczQ⟩,
+        by show ns'.ctorNfs.toList.length < 2 ^ 32; rw [Array.length_toList]; have := hroom0.le1; lia,
+        hcls32, by show p1.nP + rd.slots.length < 2 ^ 32; lia,
+        by show p1.nP + p1.k < 2 ^ 32; lia, hcf.1, hcf.2.1, hcf.2.2, hszQ, hczQ⟩,
       by show BitVec.ofNat 64 (ConLecheX86.F2.Prove.F11.NestN.Nctx.flatCode outs) = (if nestKindsFlat (nestOutKinds outs) then 1#64 else 0#64); unfold ConLecheX86.F2.Prove.F11.NestN.Nctx.flatCode; by_cases hc : nestKindsFlat (nestOutKinds outs) <;> simp [hc],
       hEx, hplv⟩ ?_)
   rw [e0]
@@ -430,14 +430,14 @@ theorem r10_of {k : Nat} (hk : XInfixAt code k) (FA : FlagsView) (hFA : FACopy F
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 56) % 2 ^ 64 := by
       rw [htsp, BitVec.toNat_add]; rfl
     have := t.regs.rsp.toBitVec.isLt
-    omega
-  obtain ⟨hsr, hsw⟩ : StackAt 56 t.regs.rsp.toBitVec := harea.guard (by omega)
-  rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 56 = s.regs.rsp.toBitVec by rw [htsp]; bv_omega] at hsr hsw
+    lia
+  obtain ⟨hsr, hsw⟩ : StackAt 56 t.regs.rsp.toBitVec := harea.guard (by lia)
+  rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 56 = s.regs.rsp.toBitVec by rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at hsr hsw
   have hrl2 : g.rt.toNat ≤ a.rl.toNat := hroom.le2
   have hPw : WrOK pp 56 := by
-    have hw := hra.2.2.2.sub (pp.toNat - a.rt.toNat) 56 (by omega)
+    have hw := hra.2.2.2.sub (pp.toNat - a.rt.toNat) 56 (by lia)
     have e : a.rt + BitVec.ofNat 64 (pp.toNat - a.rt.toNat) = pp := by
-      apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; have := pp.isLt; omega
+      apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; have := pp.isLt; lia
     rwa [e] at hw
   delta CutMem Fr ConLecheX86.F2.Prove.F11.Drv.Pass.KS.cells Keep
   have hCr : RdOK C 88 := hcwP.2.2.2.2.2.2.2.2.2.2.2.2
@@ -450,7 +450,7 @@ theorem r10_of {k : Nat} (hk : XInfixAt code k) (FA : FlagsView) (hFA : FACopy F
   xend
   obtain ⟨hI1, -, -, -, -, -, -, -, -⟩ := hF4.1
   have hM := ConLecheX86.F2.Prove.F11.Drv.Pass.pass_run T a hI1 hF4.2.1 hF4.2.2.1.1 hcls.2.2.2.2.2.2.2.2.2.1 hpos.1 hcs hns
-  have hrsp' : s.regs.rsp.toBitVec + 64#64 = t.regs.rsp.toBitVec + 8#64 := by rw [htsp]; bv_omega
+  have hrsp' : s.regs.rsp.toBitVec + 64#64 = t.regs.rsp.toBitVec + 8#64 := by rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   show (PCE T L FA nd).Outcome 0 a R ra t _
   unfold PCE passICE ibXCPS
   refine ConLecheX86.F2.Prove.F11.ibXWC.out_ret T (passQ fe1 p1 outs ctx rd ms ns') g.σ g.x g.φ g.rt hrsp' hdf ⟨rfl, rfl, rfl, rfl, h14, h15⟩
@@ -464,19 +464,19 @@ theorem r10_of {k : Nat} (hk : XInfixAt code k) (FA : FlagsView) (hFA : FACopy F
       g.rt ∗
     memRegion a.lo (t.regs.rsp.toBitVec.toNat - a.lo.toNat)) ∗ R)
   rw [hbx, h12, h13] at hm
-  have h56 : a.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have h56 : a.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by lia
   have hm2 : m ⊨ PassPiecesR E0 a.rt s.regs.rax.toBitVec r1 s5.regs.rax.toBitVec s.regs.rbp.toBitVec Lt hdr1 ctx holes cw x
       rd ms s5 rt3 rt4 Q outs ns' as ∗ (memRegion t.regs.rsp.toBitVec 8 ∗ ((KCells T.V a.S a.B g.x ∗
       KnotWords a.S a.lim g.φ false ∗ IbRoom a.S a.rb g.rt a.rl ∗ (ROCells a.a.R ∗ a.a.b.cells) ∗
       memRegion a.lo (t.regs.rsp.toBitVec.toNat - a.lo.toNat)) ∗ R)) := by
     rw [frame7 h56]
-    rw [show t.regs.rsp.toBitVec - 56#64 = s.regs.rsp.toBitVec by rw [htsp]; bv_omega,
-      show t.regs.rsp.toBitVec - 48#64 = s.regs.rsp.toBitVec + 8#64 by rw [htsp]; bv_omega,
-      show t.regs.rsp.toBitVec - 40#64 = s.regs.rsp.toBitVec + 16#64 by rw [htsp]; bv_omega,
-      show t.regs.rsp.toBitVec - 32#64 = s.regs.rsp.toBitVec + 24#64 by rw [htsp]; bv_omega,
-      show t.regs.rsp.toBitVec - 24#64 = s.regs.rsp.toBitVec + 32#64 by rw [htsp]; bv_omega,
-      show t.regs.rsp.toBitVec - 16#64 = s.regs.rsp.toBitVec + 40#64 by rw [htsp]; bv_omega,
-      show t.regs.rsp.toBitVec - 8#64 = s.regs.rsp.toBitVec + 48#64 by rw [htsp]; bv_omega, htsp]
+    rw [show t.regs.rsp.toBitVec - 56#64 = s.regs.rsp.toBitVec by rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+      show t.regs.rsp.toBitVec - 48#64 = s.regs.rsp.toBitVec + 8#64 by rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+      show t.regs.rsp.toBitVec - 40#64 = s.regs.rsp.toBitVec + 16#64 by rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+      show t.regs.rsp.toBitVec - 32#64 = s.regs.rsp.toBitVec + 24#64 by rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+      show t.regs.rsp.toBitVec - 24#64 = s.regs.rsp.toBitVec + 32#64 by rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+      show t.regs.rsp.toBitVec - 16#64 = s.regs.rsp.toBitVec + 40#64 by rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+      show t.regs.rsp.toBitVec - 8#64 = s.regs.rsp.toBitVec + 48#64 by rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), htsp]
     delta PassPiecesR PassPieces NctxBody
     rw [words7]
     delta SpQ SpN at hm

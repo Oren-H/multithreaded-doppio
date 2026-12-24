@@ -25,8 +25,8 @@ theorem append_ofNat32 (x y : Nat) (hx : x < 2 ^ 32) (hy : y < 2 ^ 32) :
     (BitVec.ofNat 32 y ++ BitVec.ofNat 32 x) = BitVec.ofNat 64 (x + y * 2 ^ 32) := by
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_append_eq_mul_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat,
-    Nat.mod_eq_of_lt hx, Nat.mod_eq_of_lt hy, Nat.mod_eq_of_lt (by omega)]
-  omega
+    Nat.mod_eq_of_lt hx, Nat.mod_eq_of_lt hy, Nat.mod_eq_of_lt (by lia)]
+  lia
 
 theorem decodeN_lt32 {st : Store} {u : Handle} (hwf : st.WF) (h : (st.decodeN u).isSome) : u < 2 ^ 32 := by
   rcases hn : st.node? u with _ | v

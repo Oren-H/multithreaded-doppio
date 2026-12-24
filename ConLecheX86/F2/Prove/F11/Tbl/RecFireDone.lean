@@ -57,32 +57,32 @@ theorem pairs_length : ∀ D : List (BitVec 32), D.length % 2 = 0 → (pairs D).
   | [_], h => by simp at h
   | _ :: _ :: r, h => by
     simp only [pairs, List.length_cons] at h ⊢
-    rw [pairs_length r (by omega)]; omega
+    rw [pairs_length r (by lia)]; lia
 
 theorem ext_lo (a b : BitVec 32) : (b ++ a).extractLsb' 0 32 = a := by
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.extractLsb'_toNat, BitVec.toNat_append_eq_mul_add, Nat.shiftRight_eq_div_pow]
-  have := a.isLt; have := b.isLt; omega
+  have := a.isLt; have := b.isLt; lia
 
 theorem ext_hi (a b : BitVec 32) : (b ++ a).extractLsb' 32 32 = b := by
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.extractLsb'_toNat, BitVec.toNat_append_eq_mul_add, Nat.shiftRight_eq_div_pow]
-  have := a.isLt; have := b.isLt; omega
+  have := a.isLt; have := b.isLt; lia
 
 theorem ibList_pairs : ∀ (L : BitVec 64) (D : List (BitVec 32)), D.length % 2 = 0 →
     IbList L D = (L ↦₆₄* pairs D)
   | _, [], _ => rfl
   | _, [_], h => by simp at h
   | L, a :: b :: r, h => by
-    have ih := ibList_pairs (L + 8#64) r (by simp only [List.length_cons] at h; omega)
+    have ih := ibList_pairs (L + 8#64) r (by simp only [List.length_cons] at h; lia)
     show ((L ↦₃₂ a) ∗ (((L + 4#64) ↦₃₂ b) ∗ IbList (L + 4#64 + 4#64) r)) =
       ((L ↦₆₄ (b ++ a)) ∗ ((L + 8#64) ↦₆₄* pairs r))
-    rw [pointsTo64_halves, ext_lo, ext_hi, show L + 4#64 + 4#64 = L + 8#64 by bv_omega, ih, sepConj_assoc]
+    rw [pointsTo64_halves, ext_lo, ext_hi, show L + 4#64 + 4#64 = L + 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), ih, sepConj_assoc]
 
 theorem u32At_cons2 (w : BitVec 64) (ws : List (BitVec 64)) (j : Nat) :
     u32At (w :: ws) (j + 2) = u32At ws j := by
   unfold u32At
-  rw [show (j + 2) % 2 = j % 2 by omega, show (j + 2) / 2 = j / 2 + 1 by omega]
+  rw [show (j + 2) % 2 = j % 2 by lia, show (j + 2) / 2 = j / 2 + 1 by lia]
   simp only [lo32, hi32, List.getD_cons_succ]
 
 theorem u32At_pairs : ∀ (D : List (BitVec 32)) (j : Nat), D.length % 2 = 0 → j < D.length →
@@ -96,8 +96,8 @@ theorem u32At_pairs : ∀ (D : List (BitVec 32)) (j : Nat), D.length % 2 = 0 →
     show BitVec.setWidth 32 ((((b ++ a) :: pairs r).getD 0 0#64) >>> 32) = b
     exact hi32_hi_append b a
   | a :: b :: r, j + 2, h, hj => by
-    rw [pairs, u32At_cons2, u32At_pairs r j (by simp only [List.length_cons] at h; omega)
-      (by simp only [List.length_cons] at hj; omega)]
+    rw [pairs, u32At_cons2, u32At_pairs r j (by simp only [List.length_cons] at h; lia)
+      (by simp only [List.length_cons] at hj; lia)]
     simp only [List.getD_cons_succ]
 
 theorem getD_app_l {l1 l2 : List (BitVec 32)} {j : Nat} (h : j < l1.length) :
@@ -116,9 +116,9 @@ theorem getD_u32s {hs : List Handle} {j : Nat} (h : j < hs.length) (hb : hs[j] <
 
 theorem w0_toNat (n : Nat) (hn : n < 2 ^ 32) : (w0Of n).toNat = 2 ^ 32 * n + 1 := by
   have e1 : (BitVec.ofNat 64 n <<< 32).toNat = 2 ^ 32 * n := by
-    rw [BitVec.toNat_shiftLeft, BitVec.toNat_ofNat, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (by omega : n < 2 ^ 64),
-      Nat.mod_eq_of_lt (by omega)]
-    omega
+    rw [BitVec.toNat_shiftLeft, BitVec.toNat_ofNat, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (by lia : n < 2 ^ 64),
+      Nat.mod_eq_of_lt (by lia)]
+    lia
   unfold w0Of
   rw [BitVec.toNat_or, e1, show (1#64).toNat = 1 from rfl,
     ← Nat.two_pow_add_eq_or_of_lt (by decide : 1 < 2 ^ 32)]
@@ -127,11 +127,11 @@ theorem w0_lo (n : Nat) (hn : n < 2 ^ 32) : BitVec.setWidth 32 (w0Of n) = 1#32 :
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_setWidth, w0_toNat n hn]
   show _ = 1
-  omega
+  lia
 
 theorem w0_hi (n : Nat) (hn : n < 2 ^ 32) : (BitVec.setWidth 32 (w0Of n >>> 32)).toNat = n := by
   rw [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, w0_toNat n hn, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 abbrev fireCells (lvls ps : List Handle) : List (BitVec 32) :=
   (u32s lvls ++ pad1 lvls.length) ++ (BitVec.ofNat 32 ps.length :: u32s ps) ++ pad2 ps.length
@@ -139,42 +139,42 @@ abbrev fireCells (lvls ps : List Handle) : List (BitVec 32) :=
 theorem fireCells_length (lvls ps : List Handle) :
     (fireCells lvls ps).length = 2 * ((lvls.length + 1) / 2) + 1 + ps.length + (ps.length + 1) % 2 := by
   simp only [fireCells, List.length_append, List.length_map, pad1, pad2, List.length_replicate, List.length_cons]
-  omega
+  lia
 
 theorem fire_at (lvls ps : List Handle) (hl : lvls.length < 2 ^ 32) (hp : ps.length < 2 ^ 32)
     (hbl : ∀ j (hj : j < lvls.length), lvls[j] < 2 ^ 32) (hbp : ∀ j (hj : j < ps.length), ps[j] < 2 ^ 32) :
     FireAt (.nested lvls ps) (w0Of lvls.length :: pairs (fireCells lvls ps)) := by
   have hDl := fireCells_length lvls ps
-  have hev : (fireCells lvls ps).length % 2 = 0 := by omega
+  have hev : (fireCells lvls ps).length % 2 = 0 := by lia
   have hU : ∀ j, j < (fireCells lvls ps).length →
       u32At (w0Of lvls.length :: pairs (fireCells lvls ps)) (2 + j) = (fireCells lvls ps).getD j 0#32 := by
     intro j hj; rw [Nat.add_comm, u32At_cons2, u32At_pairs _ j hev hj]
   have hL1 : (u32s lvls).length = lvls.length := List.length_map _
   have hP1 : (pad1 lvls.length).length = lvls.length % 2 := List.length_replicate
   have hD1 : (u32s lvls ++ pad1 lvls.length).length = 2 * ((lvls.length + 1) / 2) := by
-    rw [List.length_append, hL1, hP1]; omega
+    rw [List.length_append, hL1, hP1]; lia
   have hC : (u32s lvls ++ pad1 lvls.length ++ (BitVec.ofNat 32 ps.length :: u32s ps)).length =
       2 * ((lvls.length + 1) / 2) + 1 + ps.length := by
-    rw [List.length_append, hD1, List.length_cons, List.length_map]; omega
+    rw [List.length_append, hD1, List.length_cons, List.length_map]; lia
   unfold FireAt
   dsimp only
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · simp only [lo32, List.getD_cons_zero]; exact w0_lo _ hl
   · simp only [hi32, List.getD_cons_zero]; exact w0_hi _ hl
   · intro j hj
-    rw [hU j (by omega), fireCells, getD_app_l (by omega), getD_app_l (by omega), getD_app_l (by omega)]
+    rw [hU j (by lia), fireCells, getD_app_l (by lia), getD_app_l (by lia), getD_app_l (by lia)]
     exact getD_u32s hj (hbl j hj)
   · rw [show 2 + 2 * ((lvls.length + 1) / 2) = 2 + 2 * ((lvls.length + 1) / 2) + 0 from rfl,
-      Nat.add_assoc, hU _ (by omega), fireCells, getD_app_l (by omega), getD_app_r (by omega), hD1, Nat.add_sub_cancel_left,
+      Nat.add_assoc, hU _ (by lia), fireCells, getD_app_l (by lia), getD_app_r (by lia), hD1, Nat.add_sub_cancel_left,
       List.getD_cons_zero, BitVec.toNat_ofNat]
-    omega
+    lia
   · intro j hj
-    rw [show 2 + 2 * ((lvls.length + 1) / 2) + 1 + j = 2 + (2 * ((lvls.length + 1) / 2) + (j + 1)) by omega,
-      hU _ (by omega), fireCells, getD_app_l (by omega), getD_app_r (by omega), hD1, Nat.add_sub_cancel_left,
+    rw [show 2 + 2 * ((lvls.length + 1) / 2) + 1 + j = 2 + (2 * ((lvls.length + 1) / 2) + (j + 1)) by lia,
+      hU _ (by lia), fireCells, getD_app_l (by lia), getD_app_r (by lia), hD1, Nat.add_sub_cancel_left,
       List.getD_cons_succ]
     exact getD_u32s hj (hbp j hj)
   · rw [List.length_cons, pairs_length _ hev]
-    omega
+    lia
 
 /-! ## The region `.done` -/
 
@@ -199,9 +199,9 @@ theorem r_done {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T RfA) (R 
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 72) % 2 ^ 64 := by
       rw [htsp, BitVec.toNat_add]; rfl
     have := s.regs.rsp.toBitVec.isLt
-    omega
+    lia
   have hts : t.regs.rsp.toBitVec - 72#64 = s.regs.rsp.toBitVec := by rw [htsp]; exact BitVec.add_sub_cancel _ _
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 72) (by omega)
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 72) (by lia)
   rw [hts] at hsr hsw
   have hwf := hrep.1.wf2
   have har := hrep.1.arena
@@ -213,7 +213,7 @@ theorem r_done {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T RfA) (R 
     obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp (hpl _ (List.getElem_mem hj))
     exact (enode hwf har hv).2.2.2
   have hp32 : g.ps.length < 2 ^ 32 := by
-    rw [hlen]; show g.args.length - nIOf T a < 2 ^ 32; omega
+    rw [hlen]; show g.args.length - nIOf T a < 2 ^ 32; lia
   have hcells := cells_eq T a g hlen
   delta Saved Rest Loc3
   xrun hk
@@ -221,7 +221,7 @@ theorem r_done {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T RfA) (R 
   refine fin_ret T (.nested g.lvls g.ps) g.σ g.x g.φ g.rt (r := s.regs.rsp.toBitVec)
     (O := memRegion a.rt (g.fr.toNat - a.rt.toNat) ∗ ((g.fr ↦₆₄ w0Of g.lvls.length) ∗
       IbList (g.fr + 8#64) (g.D2 T a ++ pad2 (g.np T a))))
-    htsp rfl hdf ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept ?_ (by omega) ?_ ?_
+    htsp rfl hdf ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept ?_ (by lia) ?_ ?_
   · refine ⟨hM, ⟨(fun h => nomatch h), ?_⟩, hrep, hgeo, hka, hext, hφ, hext_pk, hrt, hroom⟩
     intro l p h
     cases h
@@ -235,7 +235,7 @@ theorem r_done {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T RfA) (R 
       rw [hrtE]; exact Nat.le_refl _
     rw [fireBytes_eq, hlen, pure_sepConj_of_true ⟨hfr, hle⟩, hz, memRegion_zero, sepConj_emp, hcells]
     refine sepConj_mono_right ?_
-    rw [ibList_pairs _ _ (by rw [fireCells_length]; omega)]
+    rw [ibList_pairs _ _ (by rw [fireCells_length]; lia)]
     refine SepProp.entails_trans (SepProp.pure_intro (And.intro (fire_at g.lvls g.ps hl32 hp32 hbl hbp) hfr8)) ?_
     exact sepExists_intro
       (P := fun fw : List (BitVec 64) => ⌜FireAt (.nested g.lvls g.ps) fw ∧ g.fr.toNat % 8 = 0⌝ ∗ (g.fr ↦₆₄* fw))

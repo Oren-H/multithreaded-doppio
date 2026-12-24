@@ -109,13 +109,13 @@ theorem scan_next {a : IArgs T PinsA} {c : Nat} {rsi rcx : BitVec 64}
     rsi + 48#64 = shRecs a.a.hdr + BitVec.ofNat 64 (48 * (c + 1)) ∧
       (BitVec.setWidth 64 (BitVec.setWidth 32 rcx - 1#32)).toNat = a.a.p.recs.length - (c + 1) ∧
       c + 1 ≤ a.a.p.recs.length := by
-  refine ⟨?_, ?_, by omega⟩
+  refine ⟨?_, ?_, by lia⟩
   · rw [hrsi, BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   · rw [BitVec.toNat_setWidth, BitVec.toNat_sub, BitVec.toNat_setWidth]
     simp only [BitVec.toNat_ofNat]
-    rw [Nat.mod_eq_of_lt (by omega : rcx.toNat < 2 ^ 32)]
-    omega
+    rw [Nat.mod_eq_of_lt (by lia : rcx.toNat < 2 ^ 32)]
+    lia
 
 end R3
 

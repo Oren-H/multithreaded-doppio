@@ -37,7 +37,7 @@ theorem r_ef0 (hk : XInfixAt Code.code k) (hL : Laws W E) (hC : Callees W E nc n
   subst h1
   xrun hk
   refine ConLecheX86.Hand.Lx.KEnvP.wpS_callEnvFindP W (by xtgt) hC.find x x.x x.σ x.φ emp nn ?_ h14 h15 hdi hnd hF.rep
-    (Nat.lt_of_le_of_lt hF.φt (by decide)) hF.acc harea (by omega) hal hW.df ?_ ?_ (F := TailFr ra t s.regs.rsp.toBitVec ∗ R)
+    (Nat.lt_of_le_of_lt hF.φt (by decide)) hF.acc harea (by lia) hal hW.df ?_ ?_ (F := TailFr ra t s.regs.rsp.toBitVec ∗ R)
   · simp only [MemA, Knot, g0, KAt]
     xent
   · intro s2 φ2 hφ2 hans hdi2 h92 h102 h112 _

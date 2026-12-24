@@ -161,25 +161,25 @@ theorem words32_mr : ∀ (vs : List (BitVec 32)) (a : BitVec 64), 4 * vs.length 
     rw [X86WP.Heap.pointsToWords32_nil, List.length_nil, Nat.mul_zero, memRegion_zero]
     exact SepProp.entails_refl _
   | v :: vs, a, h => by
-    rw [X86WP.Heap.pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by omega,
-      memRegion_split a 4 (4 * vs.length) (by simp only [List.length_cons] at h; omega)]
+    rw [X86WP.Heap.pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by lia,
+      memRegion_split a 4 (4 * vs.length) (by simp only [List.length_cons] at h; lia)]
     exact SepProp.sepConj_mono (pts32_mr a v)
-      (words32_mr vs (a + 4#64) (by simp only [List.length_cons] at h; omega))
+      (words32_mr vs (a + 4#64) (by simp only [List.length_cons] at h; lia))
 
 omit [XHost] in
 /-- Two adjacent owned regions given by their ends: `[a, b) ∗ [b, c) = [a, c)`. -/
 theorem mr_join {a b c : BitVec 64} (h1 : a.toNat ≤ b.toNat) (h2 : b.toNat ≤ c.toNat) :
     memRegion a (b.toNat - a.toNat) ∗ memRegion b (c.toNat - b.toNat) = memRegion a (c.toNat - a.toNat) := by
   have hc := c.isLt
-  rw [show c.toNat - a.toNat = (b.toNat - a.toNat) + (c.toNat - b.toNat) by omega,
-    memRegion_split a _ _ (by omega)]
+  rw [show c.toNat - a.toNat = (b.toNat - a.toNat) + (c.toNat - b.toNat) by lia,
+    memRegion_split a _ _ (by lia)]
   congr 2
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
   have := b.isLt
   have := a.isLt
-  rw [Nat.mod_eq_of_lt (by omega : b.toNat - a.toNat < 2 ^ 64)]
-  omega
+  rw [Nat.mod_eq_of_lt (by lia : b.toNat - a.toNat < 2 ^ 64)]
+  lia
 
 omit [XHost] in
 /-- A 56-byte frame of five words, two u32 cells and two 4-byte gaps (the layout of `ib_class_gen_rec_ty`'s frame:
@@ -192,14 +192,14 @@ theorem frame56_mr (r : BitVec 64) (hr : r.toNat + 56 ≤ 2 ^ 64) (v48 v40 v32 v
   have e : memRegion r 56 = memRegion r 4 ∗ memRegion (r + 4#64) 4 ∗ memRegion (r + 8#64) 4 ∗
       memRegion (r + 12#64) 4 ∗ memRegion (r + 16#64) 8 ∗ memRegion (r + 24#64) 8 ∗ memRegion (r + 32#64) 8 ∗
       memRegion (r + 40#64) 8 ∗ memRegion (r + 48#64) 8 := by
-    rw [show (56 : Nat) = 4 + 52 from rfl, memRegion_split r 4 52 (by omega),
-      show (52 : Nat) = 4 + 48 from rfl, memRegion_split _ 4 48 (by omega),
-      show (48 : Nat) = 4 + 44 from rfl, memRegion_split _ 4 44 (by omega),
-      show (44 : Nat) = 4 + 40 from rfl, memRegion_split _ 4 40 (by omega),
-      show (40 : Nat) = 8 + 32 from rfl, memRegion_split _ 8 32 (by omega),
-      show (32 : Nat) = 8 + 24 from rfl, memRegion_split _ 8 24 (by omega),
-      show (24 : Nat) = 8 + 16 from rfl, memRegion_split _ 8 16 (by omega),
-      show (16 : Nat) = 8 + 8 from rfl, memRegion_split _ 8 8 (by omega)]
+    rw [show (56 : Nat) = 4 + 52 from rfl, memRegion_split r 4 52 (by lia),
+      show (52 : Nat) = 4 + 48 from rfl, memRegion_split _ 4 48 (by lia),
+      show (48 : Nat) = 4 + 44 from rfl, memRegion_split _ 4 44 (by lia),
+      show (44 : Nat) = 4 + 40 from rfl, memRegion_split _ 4 40 (by lia),
+      show (40 : Nat) = 8 + 32 from rfl, memRegion_split _ 8 32 (by lia),
+      show (32 : Nat) = 8 + 24 from rfl, memRegion_split _ 8 24 (by lia),
+      show (24 : Nat) = 8 + 16 from rfl, memRegion_split _ 8 16 (by lia),
+      show (16 : Nat) = 8 + 8 from rfl, memRegion_split _ 8 8 (by lia)]
     simp only [BitVec.add_assoc, BitVec.ofNat_add_ofNat, Nat.reduceAdd]
   rw [e]
   refine SepProp.entails_trans (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pointsTo64_memRegion _ _)
@@ -221,11 +221,11 @@ theorem room4_mr {art bs grt rt1 rt4 : BitVec 64} {nb : Nat} (ws : List (BitVec 
   have hg := grt.isLt
   have hbuf : memRegion bs (4 * ws.length) ∗ memRegion (bs + BitVec.ofNat 64 (4 * ws.length)) (nb - 4 * ws.length) =
       memRegion bs (grt.toNat - bs.toNat) := by
-    rw [← memRegion_split bs _ _ (by omega), show 4 * ws.length + (nb - 4 * ws.length) = grt.toNat - bs.toNat by omega]
+    rw [← memRegion_split bs _ _ (by lia), show 4 * ws.length + (nb - 4 * ws.length) = grt.toNat - bs.toNat by lia]
   rw [← sepConj_assoc]
-  refine SepProp.entails_trans (sepConj_mono hJ (sepConj_mono_left (words32_mr ws bs (by omega)))) ?_
-  rw [← sepConj_assoc (memRegion bs _), hbuf, ← sepConj_assoc (memRegion bs _), mr_join (by omega) h2,
-    mr_join (by omega) h3, mr_join h1 (by omega)]
+  refine SepProp.entails_trans (sepConj_mono hJ (sepConj_mono_left (words32_mr ws bs (by lia)))) ?_
+  rw [← sepConj_assoc (memRegion bs _), hbuf, ← sepConj_assoc (memRegion bs _), mr_join (by lia) h2,
+    mr_join (by lia) h3, mr_join h1 (by lia)]
   exact SepProp.entails_refl _
 
 end ConLecheX86.F2.Prove.F11.G4.P5.Lend

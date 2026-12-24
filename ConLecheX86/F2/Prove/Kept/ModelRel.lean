@@ -80,7 +80,7 @@ structure T12Rel (L2 : Lim2) (s : RState) (us : List (BitVec 32)) (t1m t2m : Sid
   t2dom : ∀ h, (s.t2.get? h).isSome → ConLecheX86.Prove.Kept.IsE s.store h
   /-- T1M's places are the short hash's and its bits stand; T2M's places are the long product's top bits -/
   t1ok : T1OK t1m
-  sh2 : t2m.ord = true
+  sh2 : t2m.ord = some ConLecheX86.Prove.Kept.Path.turn2
 
 /-! ## T3-T5: the X-map and its records -/
 

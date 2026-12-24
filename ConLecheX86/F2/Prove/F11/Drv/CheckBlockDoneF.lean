@@ -116,25 +116,25 @@ theorem r_doneF {k : Nat} (hk : XInfixAt code k) (nr np nt nl no : Nat)
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 56) % 2 ^ 64 := by
       rw [htsp, BitVec.toNat_add]; rfl
     have := s.regs.rsp.toBitVec.isLt
-    omega
+    lia
   have hS' : s.regs.r14.toBitVec = a.S := by rw [h14]; exact hS
   have hB' : s.regs.r15.toBitVec = a.B := by rw [h15]; exact hB
   have harea' : StackArea a.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have h1 := harea.below (n := 64) (by omega)
+    have h1 := harea.below (n := 64) (by lia)
     have e : t.regs.rsp.toBitVec - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 8#64 := by
       apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
       have := s.regs.rsp.toBitVec.isLt
-      omega
+      lia
     rwa [e] at h1
-  have hal' : s.regs.rsp.toBitVec.toNat % 16 = 0 := by omega
-  have hra2 : IbRoomAcc a.S g.rt2 a.rl := hra.mono (by omega) hroom.le2
+  have hal' : s.regs.rsp.toBitVec.toNat % 16 = 0 := by lia
+  have hra2 : IbRoomAcc a.S g.rt2 a.rl := hra.mono (by lia) hroom.le2
   have hsp56 : t.regs.rsp.toBitVec - 56#64 = s.regs.rsp.toBitVec := by
-    rw [htsp]; try bv_omega
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 56) (by omega)
+    rw [htsp]; try ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 56) (by lia)
   rw [hsp56] at hsr hsw
-  have e8 : (s.regs.rsp.toBitVec + 8#64) - s.regs.rsp.toBitVec = 8#64 := by bv_omega
-  have e16 : (s.regs.rsp.toBitVec + 16#64) - s.regs.rsp.toBitVec = 16#64 := by bv_omega
+  have e8 : (s.regs.rsp.toBitVec + 8#64) - s.regs.rsp.toBitVec = 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e16 : (s.regs.rsp.toBitVec + 16#64) - s.regs.rsp.toBitVec = 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hsw8 : WrOK (s.regs.rsp.toBitVec + 8#64) 8 := hsw.within (by rw [e8]; decide)
   have hsw16 : WrOK (s.regs.rsp.toBitVec + 16#64) 8 := hsw.within (by rw [e16]; decide)
   have hsr8 : RdOK (s.regs.rsp.toBitVec + 8#64) 8 := RdOK.of_wr hsw8
@@ -151,7 +151,7 @@ theorem r_doneF {k : Nat} (hk : XInfixAt code k) (nr np nt nl no : Nat)
   case hrep => exact hrep
   case htop => exact Nat.le_trans hφg hφ
   case hlo => exact hlim
-  case hneed => show a.lo.toNat + (64 + nr) + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show a.lo.toNat + (64 + nr) + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hroom => exact hroom
   case hacc => exact hka
   case hracc => exact hra2
@@ -199,10 +199,10 @@ theorem r_doneF {k : Nat} (hk : XInfixAt code k) (nr np nt nl no : Nat)
     case hrep => exact hrep1
     case htop => exact Nat.le_trans hφ1 (Nat.le_trans hφg hφ)
     case hlo => exact hlim
-    case hneed => show a.lo.toNat + 32 + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+    case hneed => show a.lo.toNat + 32 + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
     case hroom => exact hroom1
     case hacc => exact hka1
-    case hracc => exact hra.mono (Nat.le_trans (by omega) hrr1) hroom1.le2
+    case hracc => exact hra.mono (Nat.le_trans (by lia) hrr1) hroom1.le2
     case hxacc => exact hRacc
     case harea => exact harea'
     case hal => exact hal'
@@ -278,29 +278,29 @@ theorem r_doneF {k : Nat} (hk : XInfixAt code k) (nr np nt nl no : Nat)
             have e : ((BitVec.setWidth 64 (BitVec.setWidth 32 s2.regs.rax.toBitVec)).setWidth 32).toNat
                 = isRec.toNat := by
               simp only [BitVec.toNat_setWidth]
-              omega
+              lia
             exact e
         case hw => exact ⟨ConLecheX86.F2.Prove.F11.RbPos.of_rb hwargs.1 rfl, ConLecheX86.F2.Prove.F11.RbSize.of_rbl hwargs.2.1 rfl rfl,
           ConLecheX86.F2.Prove.F11.NoneOpen.of_ext hwargs.2.2 hext12⟩
         case hrep => exact hrep2
         case htop => exact Nat.le_trans hφ2 (Nat.le_trans hφ1 (Nat.le_trans hφg hφ))
         case hlo => exact hlim
-        case hneed => show a.lo.toNat + (64 + np) + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+        case hneed => show a.lo.toNat + (64 + np) + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
         case hroom => exact hroom2
         case hacc => exact hka2
-        case hracc => exact hra.mono (Nat.le_trans (Nat.le_trans (by omega) hrr1) hrr2) hroom2.le2
+        case hracc => exact hra.mono (Nat.le_trans (Nat.le_trans (by lia) hrr1) hrr2) hroom2.le2
         case hxacc =>
           refine ⟨frz_roacc ?_ ?_ hRacc, hbacc⟩
           · refine RdOK.within_wr hra.2.2.2 ?_
             have b1 := g.rt2.isLt; have b2 := a.rt.isLt; have b3 := a.rl.isLt
             have b4 := hroom1.le2
             rw [hl9, BitVec.toNat_sub]
-            omega
+            lia
           · refine RdOK.within_wr hra.2.2.2 ?_
             have b1 := g.rt2.isLt; have b2 := a.rt.isLt; have b3 := a.rl.isLt
             have b4 := hroom1.le2
             rw [hml2, BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
-            omega
+            lia
         case harea => exact harea'
         case hal => exact hal'
         case hdf => first | rfl | exact hdf
@@ -339,11 +339,11 @@ theorem r_doneF {k : Nat} (hk : XInfixAt code k) (nr np nt nl no : Nat)
           case htop => exact Nat.le_trans hφ3 (Nat.le_trans hφ2 (Nat.le_trans hφ1
             (Nat.le_trans hφg hφ)))
           case hlo => exact hlim
-          case hneed => show a.lo.toNat + nt + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+          case hneed => show a.lo.toNat + nt + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
           case hroom => exact hroom3
           case hacc => exact hka3
           case hracc =>
-            exact hra.mono (Nat.le_trans (Nat.le_trans (Nat.le_trans (by omega) hrr1) hrr2) hrr3)
+            exact hra.mono (Nat.le_trans (Nat.le_trans (Nat.le_trans (by lia) hrr1) hrr2) hrr3)
               hroom3.le2
           case hxacc => exact ⟨hRacc, hbacc⟩
           case harea => exact harea'
@@ -388,11 +388,11 @@ theorem r_doneF {k : Nat} (hk : XInfixAt code k) (nr np nt nl no : Nat)
                 frz_roacc (RdOK.within_wr hra.2.2.2 (by
                     have b1 := g.rt2.isLt; have b2 := a.rt.isLt; have b3 := a.rl.isLt
                     have b4 := hroom1.le2
-                    rw [hl9, BitVec.toNat_sub]; omega))
+                    rw [hl9, BitVec.toNat_sub]; lia))
                   (RdOK.within_wr hra.2.2.2 (by
                     have b1 := g.rt2.isLt; have b2 := a.rt.isLt; have b3 := a.rl.isLt
                     have b4 := hroom1.le2
-                    rw [hml2, BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega))
+                    rw [hml2, BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia))
                   hRacc
               refine r_done_tailF W K I hI hN QV BK FA PS nd hk nl no hnl hno PRf PL htl hpop a R
                 (memRegion a.rt (g.rt2.toNat - a.rt.toNat) ∗
@@ -409,7 +409,7 @@ theorem r_doneF {k : Nat} (hk : XInfixAt code k) (nr np nt nl no : Nat)
                 have b1 := rt2.isLt; have b2 := a.rt.isLt; have b3 := a.rl.isLt
                 have b4 := hroom4.le2
                 rw [BitVec.toNat_sub]
-                omega
+                lia
               case hrdi => rfl
               case hrsi => rfl
               case hE =>
@@ -420,19 +420,19 @@ theorem r_doneF {k : Nat} (hk : XInfixAt code k) (nr np nt nl no : Nat)
               case hdf' => first | rfl | exact hdf
               case hkept' => first | exact hkept | rfl
               case hok =>
-                refine ⟨by omega, hal', ?_, ?_, harea', hlim, by omega, hφ, hrep4, hka4,
+                refine ⟨by lia, hal', ?_, ?_, harea', hlim, by lia, hφ, hrep4, hka4,
                   ConLecheX86.F2.Prove.F11.IGeom.trans _ hgeo (ConLecheX86.F2.Prove.F11.IGeom.trans _ hgeo1 (ConLecheX86.F2.Prove.F11.IGeom.trans _ hgeo2
                     (ConLecheX86.F2.Prove.F11.IGeom.trans _ hgeo3 hgeo4))), hext13.trans hext4,
                   Nat.le_trans hφ4 (Nat.le_trans hφ3 (Nat.le_trans hφ2 (Nat.le_trans hφ1 hφg))), (ConLecheX86.F2.Prove.F7.KPadsKept.trans (Store.Ext.refl _) (hext13.trans hext4) hφg_pk
                     (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext13 hext4 hext13_pk hext4_pk)),
-                  hroom4, ?_, ?_, by omega, hq12, hq4, hroacc4, hbacc, hbk, hliveq4, hpl4, hlive4,
+                  hroom4, ?_, ?_, by lia, hq12, hq4, hroacc4, hbacc, hbk, hliveq4, hpl4, hlive4,
                   hres4.2 Q rfl, htop, hnowrap, ?_⟩
                 · simpa using hsr
                 · simpa using hsw
                 · exact hra.mono (Nat.le_trans (Nat.le_trans (Nat.le_trans (Nat.le_trans
-                    (by omega) hrr1) hrr2) hrr3) hrr4) hroom4.le2
+                    (by lia) hrr1) hrr2) hrr3) hrr4) hroom4.le2
                 · exact Nat.le_trans (Nat.le_trans (Nat.le_trans (Nat.le_trans
-                    (by omega) hrr1) hrr2) hrr3) hrr4
+                    (by lia) hrr1) hrr2) hrr3) hrr4
                 · exact tabLive_of_tablesRes I hM4 hres4 rfl hlive3 hext4 hrep4.1.wf (Store.Ext.refl _)
               case hrun =>
                 intro fe5 σ5 x5 hl hrep5 hext5
@@ -448,18 +448,18 @@ theorem r_doneF {k : Nat} (hk : XInfixAt code k) (nr np nt nl no : Nat)
               case hS1 =>
                 have hb := rt1.isLt
                 have e72 : (g.rt2 + 72#64).toNat = g.rt2.toNat + 72 := by
-                  simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+                  simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
                 have ec : (g.rt2 + BitVec.ofNat 64 (72 + 40 * a.a.p.k)).toNat
                     = g.rt2.toNat + (72 + 40 * a.a.p.k) := by
-                  simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+                  simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
                 have hrt21' : rt2.toNat = rt1.toNat := by rw [hrt21]
                 refine junk_out (hPRreg _ _ _ _ _ _ _ _ _) ?_
                 refine room_tile_lo6_hS1_rb (c := g.rt2 + BitVec.ofNat 64 (72 + 40 * a.a.p.k)) (d := rt2)
-                  (e := rt3) (Entails.refl _) (by rw [hl9]; omega) (by rw [hl9]; omega)
-                  (by rw [hml2]; omega) (by rw [hml2]; have := rt1.isLt; omega)
+                  (e := rt3) (Entails.refl _) (by rw [hl9]; lia) (by rw [hl9]; lia)
+                  (by rw [hml2]; lia) (by rw [hml2]; have := rt1.isLt; lia)
                   (Entails.of_eq (by simp only [ec, hrt21, Nat.add_assoc]))
-                  (Entails.refl _) (Entails.refl _) (by omega) (by omega) (by omega)
-                  (by omega) (by omega) (by omega)
+                  (Entails.refl _) (Entails.refl _) (by lia) (by lia) (by lia)
+                  (by lia) (by lia) (by lia)
               case hS2 => exact memRegion_span q2 rt4
               case hP =>
                 rw [hkeep4]

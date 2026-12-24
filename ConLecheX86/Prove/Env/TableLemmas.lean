@@ -34,12 +34,12 @@ namespace TblWord
 /-- The CREC's word `o` (`cmpb $4, (%rdx)`, `rdx = EB + 8o`). -/
 theorem idx_o {o : Nat} (h : o < 2 ^ 32) : (BitVec.ofNat 64 o * 8#64).toNat / 8 = o := by
   simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The CREC's word `o + 5` (`movl 40(%rdx)`). -/
 theorem idx_o5 {o : Nat} (h : o < 2 ^ 32) : (BitVec.ofNat 64 o * 8#64 + 40#64).toNat / 8 = o + 5 := by
   simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem mul8 (i : Nat) : BitVec.ofNat 64 i * 8#64 = BitVec.ofNat 64 (8 * i) := by
   apply BitVec.eq_of_toNat_eq
@@ -49,7 +49,7 @@ theorem mul8 (i : Nat) : BitVec.ofNat 64 i * 8#64 = BitVec.ofNat 64 (8 * i) := b
 /-- A u32 load zero-extended: the low half of the word. -/
 theorem sw_low (w : BitVec 64) : (BitVec.setWidth 64 (BitVec.setWidth 32 w)).toNat = fld w 0 32 := by
   simp only [BitVec.toNat_setWidth, fld, Nat.pow_zero, Nat.div_one]
-  omega
+  lia
 
 theorem lo32_lt (w : BitVec 64) : fld w 0 32 < 2 ^ 32 := Nat.mod_lt _ (by decide)
 
@@ -58,14 +58,14 @@ theorem sw_ofNat (w : BitVec 64) : BitVec.setWidth 64 (BitVec.setWidth 32 w) = B
   apply BitVec.eq_of_toNat_eq
   rw [sw_low, BitVec.toNat_ofNat]
   have := lo32_lt w
-  omega
+  lia
 
 /-- c5's load (`movl 40(%rdx)`) zero-extended, as c5. -/
 theorem sw_c5 (ws : List (BitVec 64)) (o : Nat) :
     BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD (o + 5) 0#64)) = BitVec.ofNat 64 (c5Of ws o) := sw_ofNat _
 
 theorem ofNat_toNat32 {o : Nat} (h : o < 2 ^ 32) : (BitVec.ofNat 64 o).toNat = o := by
-  rw [BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_ofNat]; lia
 
 theorem sw32_ne {w : BitVec 64} (h : (BitVec.setWidth 32 w == 0#32) = false) : fld w 0 32 ≠ 0 := by
   intro h0
@@ -73,7 +73,7 @@ theorem sw32_ne {w : BitVec 64} (h : (BitVec.setWidth 32 w == 0#32) = false) : f
     apply BitVec.eq_of_toNat_eq
     simp only [fld, Nat.pow_zero, Nat.div_one] at h0
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [h1] at h
   exact absurd h (by decide)
 
@@ -81,14 +81,14 @@ theorem sw32_eq {w : BitVec 64} (h : BitVec.setWidth 32 w = 0#32) : fld w 0 32 =
   have h2 := congrArg BitVec.toNat h
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h2
   simp only [fld, Nat.pow_zero, Nat.div_one]
-  omega
+  lia
 
 /-- The kind byte compare (`cmpb $4`): equal. -/
 theorem sw8_eq {w : BitVec 64} (h : BitVec.setWidth 8 w = 4#8) : fld w 0 8 = 4 := by
   have h2 := congrArg BitVec.toNat h
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h2
   simp only [fld, Nat.pow_zero, Nat.div_one]
-  omega
+  lia
 
 /-- The kind byte compare (`cmpb $4`): not equal. -/
 theorem sw8_ne {w : BitVec 64} (h : (BitVec.setWidth 8 w == 4#8) = false) : fld w 0 8 ≠ 4 := by
@@ -97,14 +97,14 @@ theorem sw8_ne {w : BitVec 64} (h : (BitVec.setWidth 8 w == 4#8) = false) : fld 
     apply BitVec.eq_of_toNat_eq
     simp only [fld, Nat.pow_zero, Nat.div_one] at h0
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [h1] at h
   exact absurd h (by decide)
 
 /-- The table's numFields load (`movl 4(%rax), %r8d`) zero-extended: the high half of the word. -/
 theorem sw_hi (w : BitVec 64) : (BitVec.setWidth 64 (BitVec.setWidth 32 (w >>> 32))).toNat = fld w 32 32 := by
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, fld]
-  omega
+  lia
 
 /-- `cmpq %r8, %rsi; jae` not taken: `rsi < numFields` (unsigned 64-bit, exact for every `rsi`). -/
 theorem ult_hi {a w : BitVec 64} (h : a.ult (BitVec.setWidth 64 (BitVec.setWidth 32 (w >>> 32))) = true) :

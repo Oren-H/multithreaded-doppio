@@ -53,31 +53,31 @@ theorem area_acc [XHost] {e : EnvImg} {cb : BitVec 64} {ws : List (BitVec 64)} {
 theorem take_drop_one (ws : List (BitVec 64)) (j : Nat) (h : j + 1 ≤ ws.length) :
     (ws.drop j).take 1 = [ws.getD j 0#64] := by
   apply List.ext_getElem
-  · simp only [List.length_take, List.length_drop, List.length_singleton]; omega
+  · simp only [List.length_take, List.length_drop, List.length_singleton]; lia
   · intro k h1 h2
     simp only [List.length_singleton] at h2
-    obtain rfl : k = 0 := by omega
+    obtain rfl : k = 0 := by lia
     simp only [List.getElem_take, List.getElem_drop, Nat.add_zero, List.getElem_cons_zero,
-      List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show j < ws.length by omega), Option.getD_some]
+      List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show j < ws.length by lia), Option.getD_some]
 
 theorem take_drop_two (ws : List (BitVec 64)) (j : Nat) (h : j + 2 ≤ ws.length) :
     (ws.drop j).take 2 = [ws.getD j 0#64, ws.getD (j + 1) 0#64] := by
   apply List.ext_getElem
-  · simp only [List.length_take, List.length_drop, List.length_cons, List.length_nil]; omega
+  · simp only [List.length_take, List.length_drop, List.length_cons, List.length_nil]; lia
   · intro k h1 h2
     simp only [List.length_cons, List.length_nil] at h2
     rcases k with _ | _ | k
     · simp only [List.getElem_take, List.getElem_drop, Nat.add_zero, List.getElem_cons_zero,
-        List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show j < ws.length by omega), Option.getD_some]
+        List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show j < ws.length by lia), Option.getD_some]
     · simp only [List.getElem_take, List.getElem_drop, List.getElem_cons_succ, List.getElem_cons_zero,
-        List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show j + 1 < ws.length by omega), Option.getD_some]
-    · omega
+        List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show j + 1 < ws.length by lia), Option.getD_some]
+    · lia
 
 theorem words_mid (a : BitVec 64) (ws : List (BitVec 64)) (j n : Nat) (h : j + n ≤ ws.length) :
     ∃ A C, (a ↦₆₄* ws) = A ∗ (((a + BitVec.ofNat 64 (8 * j)) ↦₆₄* ((ws.drop j).take n)) ∗ C) := by
   have e1 : ws = ws.take j ++ ((ws.drop j).take n ++ (ws.drop j).drop n) := by
     rw [List.take_append_drop, List.take_append_drop]
-  have hl : (ws.take j).length = j := by simp only [List.length_take]; omega
+  have hl : (ws.take j).length = j := by simp only [List.length_take]; lia
   have e2 := congrArg (fun l => a ↦₆₄* l) e1
   rw [X86WP.Heap.WordList.words_append, X86WP.Heap.WordList.words_append, hl] at e2
   exact ⟨_, _, e2⟩
@@ -87,7 +87,7 @@ theorem bv_off (a : BitVec 64) (o k : Nat) :
   rw [BitVec.add_assoc]; congr 1
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem fld_lt (w : BitVec 64) (lo : Nat) : fld w lo 32 < 2 ^ 32 := Nat.mod_lt _ (by decide)
 
@@ -95,7 +95,7 @@ theorem fld_ex (w : BitVec 64) (lo : Nat) : (w.extractLsb' lo 32).toNat = fld w 
   simp [BitVec.extractLsb'_toNat, Nat.shiftRight_eq_div_pow, fld]
 
 theorem zx_ex (w : BitVec 64) (lo : Nat) : (BitVec.setWidth 64 (w.extractLsb' lo 32)).toNat = fld w lo 32 := by
-  rw [BitVec.toNat_setWidth, fld_ex, Nat.mod_eq_of_lt (by have := fld_lt w lo; omega)]
+  rw [BitVec.toNat_setWidth, fld_ex, Nat.mod_eq_of_lt (by have := fld_lt w lo; lia)]
 
 /-- The rule's address as the code computes it: `rb + 8 off + (i << 4)`. -/
 theorem rla_eq {rcx rsi rb w : BitVec 64} {i : Nat} (hcx : rcx.toNat = i) (hsi : rsi = rb) :
@@ -105,22 +105,22 @@ theorem rla_eq {rcx rsi rb w : BitVec 64} {i : Nat} (hcx : rcx.toNat = i) (hsi :
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_shiftLeft, BitVec.toNat_mul, BitVec.toNat_ofNat, zx_ex, hcx,
     Nat.shiftLeft_eq]
-  omega
+  lia
 
 /-- Two words at `a + 24` as their four 32-bit halves (the CREC reads `24/28/36(%rbx)`). -/
 theorem crec_halves (a w3 w4 : BitVec 64) :
     ((a + 24#64) ↦₆₄* [w3, w4]) = (((a + 24#64) ↦₃₂ w3.extractLsb' 0 32) ∗ ((a + 28#64) ↦₃₂ w3.extractLsb' 32 32) ∗
       ((a + 32#64) ↦₃₂ w4.extractLsb' 0 32) ∗ ((a + 36#64) ↦₃₂ w4.extractLsb' 32 32)) := by
   simp only [pointsToWords64, pointsTo64_halves, sepConj_emp, sepConj_assoc]
-  rw [show a + 24#64 + 4#64 = a + 28#64 by bv_omega, show a + 24#64 + 8#64 = a + 32#64 by bv_omega,
-    show a + 32#64 + 4#64 = a + 36#64 by bv_omega]
+  rw [show a + 24#64 + 4#64 = a + 28#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show a + 24#64 + 8#64 = a + 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show a + 32#64 + 4#64 = a + 36#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
 
 /-- A 4-byte read inside a 16-byte readable span at `a + 24`. -/
 theorem rd4 [XHost] {a : BitVec 64} (h : RdOK (a + 24#64) 16) (k : Nat) (hk : k + 4 ≤ 16) :
     RdOK (a + 24#64 + BitVec.ofNat 64 k) 4 := by
   refine RdOK.within h ?_
   rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]
-  omega
+  lia
 
 section K
 variable [XHost] (T : TierI) (L : F2.Prove.F11.Leaf.EnvLink T.V)

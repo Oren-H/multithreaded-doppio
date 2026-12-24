@@ -107,13 +107,13 @@ theorem area_split16 {lo r : BitVec 64} (h : lo.toNat + 16 ≤ r.toNat) :
       = memRegion (r - 8#64 - BitVec.ofNat 64 8) 8 ∗ memRegion lo ((r - 8#64 - 8#64).toNat - lo.toNat) := by
   have hr := r.isLt
   have e8 : (r - 8#64).toNat = r.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have e16 : (r - 8#64 - 8#64).toNat = r.toNat - 16 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have etail : (r - 8#64).toNat - 8 - lo.toNat = (r - 8#64 - 8#64).toNat - lo.toNat := by
-    rw [e8, e16]; omega
+    rw [e8, e16]; lia
   rw [show r.toNat - 8 - lo.toNat = (r - 8#64).toNat - lo.toNat from by rw [e8],
-    memRegion_split_below (lo := lo) (r := r - 8#64) (n := 8) (by rw [e8]; omega), etail]
+    memRegion_split_below (lo := lo) (r := r - 8#64) (n := 8) (by rw [e8]; lia), etail]
 
 omit [XHost] in
 /-- **The stack area, whole again**: the 8 bytes the `pushq` took and the 8 the `callq` took are the two
@@ -124,17 +124,17 @@ theorem area_join_eq {lo r : BitVec 64} (h : lo.toNat + 16 ≤ r.toNat) :
         memRegion lo ((r - 16#64).toNat - lo.toNat) := by
   have hr := r.isLt
   have e8 : (r - 8#64).toNat = r.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have e16 : (r - 16#64).toNat = r.toNat - 16 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have esF2 : r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
-  rw [memRegion_split_below (lo := lo) (r := r) (n := 8) (by omega),
+    lia
+  rw [memRegion_split_below (lo := lo) (r := r) (n := 8) (by lia),
     show r.toNat - 8 - lo.toNat = (r - 8#64).toNat - lo.toNat from by rw [e8],
-    memRegion_split_below (lo := lo) (r := r - 8#64) (n := 8) (by rw [e8]; omega), esF2,
-    show (r - 8#64).toNat - 8 - lo.toNat = (r - 16#64).toNat - lo.toNat from by rw [e8, e16]; omega]
+    memRegion_split_below (lo := lo) (r := r - 8#64) (n := 8) (by rw [e8]; lia), esF2,
+    show (r - 8#64).toNat - 8 - lo.toNat = (r - 16#64).toNat - lo.toNat from by rw [e8, e16]; lia]
 
 omit [XHost] in
 /-- **The memory at the `retq` of the promoting path**: the field cell holds the new handle, the cell the
@@ -178,7 +178,7 @@ theorem field_meets_of_go (V : Tables2) {k : Nat} (hk : XInfixAt code k)
     (hgo : (goC V).Meets 0 (Kraken.Labels.label! "cap_promote_go")) :
     (fieldC V).Meets 0 (Kraken.Labels.label! "cap_promote_field") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, -⟩ := hcall
   have hal8 : t.regs.rsp.toBitVec.toNat % 16 = 8 := hal
   obtain ⟨hbx, hdi, himg, hvok, hwf, hsb32, hlr, hscr, hsrc, hlimsb, hnode, hfit, hpz⟩ := hargs
@@ -191,7 +191,7 @@ theorem field_meets_of_go (V : Tables2) {k : Nat} (hk : XInfixAt code k)
   rw [hea] at hwfield
   have hslack : x.lo.toNat + 331776 ≤ x.lim.toNat := hfit.1
   have hneed : x.lo.toNat + 16 ≤ t.regs.rsp.toBitVec.toNat := hfit.2
-  have h8 : x.lo.toNat + 8 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have h8 : x.lo.toNat + 8 ≤ t.regs.rsp.toBitVec.toNat := by lia
   have hat16 : StackAt 16 t.regs.rsp.toBitVec := harea.guard hneed
   have hat8 : StackAt 8 t.regs.rsp.toBitVec := harea.guard h8
   have hmem' : t.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
@@ -221,7 +221,7 @@ theorem field_meets_of_go (V : Tables2) {k : Nat} (hk : XInfixAt code k)
     refine RdOK.within_wr hsacc.1 ?_
     rw [BitVec.add_comm, BitVec.add_sub_cancel]
     simp only [BitVec.toNat_ofNat]
-    omega
+    lia
   have hrdF : RdOK (t.regs.rbx.toBitVec + t.regs.rdi.toBitVec) 4 := RdOK.of_wr hwfield
   rw [label_addr hk (j := 0) (by rfl)]
   refine runs_of_wpS_cont (s := t) (infix_b0 hk) hmem2 ?_
@@ -230,8 +230,8 @@ theorem field_meets_of_go (V : Tables2) {k : Nat} (hk : XInfixAt code k)
     rename_i hlow
     have hlow' : x.h.toNat < x.sb := by
       simp only [BitVec.ult_eq_decide, decide_eq_true_eq, BitVec.toNat_ofNat,
-        BitVec.toNat_setWidth, Nat.mod_eq_of_lt (show x.sb < 2 ^ 64 by omega)] at hlow
-      omega
+        BitVec.toNat_setWidth, Nat.mod_eq_of_lt (show x.sb < 2 ^ 64 by lia)] at hlow
+      lia
     intro m hm
     rw [label_addr hk (j := ConLecheX86.F2.Prove.Cap16.Code.b_cap_promote_field.length) (by rfl)]
     refine runs_of_wpS_cont (infix_b1 hk) hm ?_
@@ -252,7 +252,7 @@ theorem field_meets_of_go (V : Tables2) {k : Nat} (hk : XInfixAt code k)
       ⟨PromotedW.of_low hlow', himg, hvok, hvacc, Grow2.refl _, hlr, hscr, hsrc, rfl,
         fun hh v h1 h2 => absurd (h1.symm.trans h2) (Option.some_ne_none _),
         by intro h hP htop; exact absurd htop (Nat.not_lt.mpr hP), hpz⟩
-    refine sysv_ret_mem (d := 0) (by omega) (SepProp.Satisfies.mono ?_ hm')
+    refine sysv_ret_mem (d := 0) (by lia) (SepProp.Satisfies.mono ?_ hm')
     rw [← hea]
     refine SepProp.entails_trans (ret_ent (V := V) x (r := t.regs.rsp.toBitVec)) ?_
     refine SepProp.sepConj_mono_right (SepProp.sepConj_mono_right
@@ -264,8 +264,8 @@ theorem field_meets_of_go (V : Tables2) {k : Nat} (hk : XInfixAt code k)
     rename_i hge0
     have hge : x.sb ≤ x.h.toNat := by
       simp only [BitVec.ult_eq_decide, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_ofNat,
-        BitVec.toNat_setWidth, Nat.mod_eq_of_lt (show x.sb < 2 ^ 64 by omega)] at hge0
-      omega
+        BitVec.toNat_setWidth, Nat.mod_eq_of_lt (show x.sb < 2 ^ 64 by lia)] at hge0
+      lia
     rw [memRegion_split_below (n := 8) h8]
     xstep 2
     case' hwok =>
@@ -275,26 +275,26 @@ theorem field_meets_of_go (V : Tables2) {k : Nat} (hk : XInfixAt code k)
       decide
     have hrsp8 : (t.regs.rsp.toBitVec - 8#64).toNat = t.regs.rsp.toBitVec.toNat - 8 := by
       have := t.regs.rsp.toBitVec.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
     have espr : t.regs.rsp.toBitVec - 8#64 + 8#64 = t.regs.rsp.toBitVec := by
       apply BitVec.eq_of_toNat_eq
       have := t.regs.rsp.toBitVec.isLt
       simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-      omega
+      lia
     have hrsp16 : (t.regs.rsp.toBitVec - 8#64 - 8#64).toNat = t.regs.rsp.toBitVec.toNat - 16 := by
       have := t.regs.rsp.toBitVec.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
     have hh32 : (BitVec.setWidth 64 x.h).toNat = x.h.toNat := by
-      rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (Nat.lt_trans x.h.isLt (by omega))]
+      rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (Nat.lt_trans x.h.isLt (by lia))]
     have e16b : t.regs.rsp.toBitVec - 8#64 - 8#64 = t.regs.rsp.toBitVec - BitVec.ofNat 64 16 := by
       apply BitVec.eq_of_toNat_eq
       have := t.regs.rsp.toBitVec.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
     have harea16 : StackArea x.lo (t.regs.rsp.toBitVec - 8#64 - 8#64) := by
-      rw [e16b]; exact harea.below (n := 16) (by omega)
+      rw [e16b]; exact harea.below (n := 16) (by lia)
     rw [area_split16 (lo := x.lo) (r := t.regs.rsp.toBitVec) hneed]
     refine X86WP.Mech.wpS_callR' (x := x.toGoArgs) (F := Frame x t ra R) (D := 8)
-      (by xtgt) hgo (by omega) (by omega) ?hmem ?hal ?hdf ?hargs ?hret ?hend ?hacc ?hstk
+      (by xtgt) hgo (by lia) (by lia) ?hmem ?hal ?hdf ?hargs ?hret ?hend ?hacc ?hstk
     case hmem =>
       simp only [goC, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64,
         O_SCR_BASE, Frame]
@@ -302,7 +302,7 @@ theorem field_meets_of_go (V : Tables2) {k : Nat} (hk : XInfixAt code k)
       xent
     case hal =>
       show (t.regs.rsp.toBitVec - 8#64).toNat % 16 = 0
-      rw [hrsp8]; omega
+      rw [hrsp8]; lia
     case hdf => exact hdf
     case hargs =>
       simp only [goC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
@@ -311,7 +311,7 @@ theorem field_meets_of_go (V : Tables2) {k : Nat} (hk : XInfixAt code k)
         by rw [hh32]; exact (hnode hge).1, by rw [hh32]; exact (hnode hge).2, ⟨hslack, ?_⟩, hpz⟩
       show x.lo.toNat + needGo ≤ (t.regs.rsp.toBitVec - 8#64 - 8#64).toNat
       have : needGo = 0 := rfl
-      rw [hrsp16]; omega
+      rw [hrsp16]; lia
     case hacc =>
       show StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∧
         V.acc t.regs.r14.toBitVec x.vi ∧ StackArea x.lo (t.regs.rsp.toBitVec - 8#64 - 8#64) ∧
@@ -322,7 +322,7 @@ theorem field_meets_of_go (V : Tables2) {k : Nat} (hk : XInfixAt code k)
       have e : t.regs.rsp.toBitVec - 8#64 - BitVec.ofNat 64 8
           = t.regs.rsp.toBitVec - 8#64 - 8#64 := rfl
       rw [e]
-      exact harea16.guard (by rw [hrsp16]; omega)
+      exact harea16.guard (by rw [hrsp16]; lia)
     case hend =>
       intro ra' a' s' hends hm'
       refine Runs.done (Or.inr ⟨?_, ?_⟩)
@@ -366,7 +366,7 @@ theorem field_meets_of_go (V : Tables2) {k : Nat} (hk : XInfixAt code k)
           hnw', hcz', hpz'⟩
         rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt hres]
         exact hpr
-      refine sysv_ret_mem (d := 0) (by omega) (SepProp.Satisfies.mono ?_ hm3)
+      refine sysv_ret_mem (d := 0) (by lia) (SepProp.Satisfies.mono ?_ hm3)
       rw [← hea]
       refine SepProp.entails_trans (ret_ent_call (V := V) x (r := t.regs.rsp.toBitVec) hneed) ?_
       refine SepProp.sepConj_mono_right (SepProp.sepConj_mono_right

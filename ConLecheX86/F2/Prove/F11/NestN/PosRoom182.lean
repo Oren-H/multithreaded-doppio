@@ -20,6 +20,6 @@ theorem posSig_need_bridge (nd nd' : Nat) :
 theorem posC_mono_need {nd nd' : Nat} (hle : nd ≤ nd') {l : Int64}
     (h : (posC T nd).Meets 0 l) : (posC T nd').Meets 0 l := by
   simp only [posC, posSig_need_bridge nd nd']
-  exact ConLecheX86.F2.Prove.F11.Nest.ibKWC_mono_need T (posSig nd) _ _ _ (by simp only [posSig]; omega) h
+  exact ConLecheX86.F2.Prove.F11.Nest.ibKWC_mono_need T (posSig nd) _ _ _ (by simp only [posSig]; lia) h
 
 end ConLecheX86.F2.Prove.F11.NestN.Nctx

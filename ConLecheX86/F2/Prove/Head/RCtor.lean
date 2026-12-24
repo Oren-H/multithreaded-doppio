@@ -83,12 +83,12 @@ theorem ctorFieldV_lt {st : Store} {fe : EnvV} {S : Handle} {i : Nat} {c : Handl
   unfold ctorFieldV at h
   split at h
   · split at h
-    · rename_i hc; cases h; omega
+    · rename_i hc; cases h; lia
     · cases h
   · cases h
 
 theorem sw_lo {x : Nat} (h : x < 2 ^ 32) : (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.ofNat 64 x))).toNat = x := by
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
 
 /-- A projection's number is a word. -/
 theorem proj_num_lt {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h S x i : Nat} (hv : st.viewE? h = some (.proj S i x)) : i < 2 ^ 64 := by
@@ -101,8 +101,8 @@ theorem proj_num_lt {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h
 private theorem slotAt_add (b : BitVec 64) (i j : Nat) : slotAt b i + BitVec.ofNat 64 j * 4#64 = slotAt b (i + j) := by
   simp only [slotAt, Area.off]
   rw [show BitVec.ofNat 64 j * 4#64 = BitVec.ofNat 64 (4 * j) by
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; omega]
-  rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat, show 128 + 4 * i + 4 * j = 128 + 4 * (i + j) by omega]
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; lia]
+  rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat, show 128 + 4 * i + 4 * j = 128 + 4 * (i + j) by lia]
 
 section
 
@@ -173,7 +173,7 @@ theorem lab_ctor {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Machin
     refine ExitS_mono (fun m hm' => (hcut m).mp hm') ?_
     rw [← hq.r15]
     refine g_runs hk hok h.rep.2.2.1 h.acc.2.2.1 (by rw [hq.r15]; exact hB) hvS hi hv (by rw [hq.rbx]; exact hbn) hlst hc
-      (by rw [e9]; exact h9) hro (by rw [e8]; exact h8) hax hsi (by rw [edx]; exact hdx) (by rw [ecx]; exact hcx) (by omega) ?_ ?_
+      (by rw [e9]; exact h9) hro (by rw [e8]; exact h8) hax hsi (by rw [edx]; exact hdx) (by rw [ecx]; exact hcx) (by lia) ?_ ?_
     · intro hnone q' hq'
       have hqq := hq.trans hq'
       rw [hnone] at hstep
@@ -185,7 +185,7 @@ theorem lab_ctor {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Machin
       have hqq := hq.trans hq'
       have hjn := ctorFieldV_lt hj
       rw [hj] at hstep
-      obtain ⟨X, hsl⟩ := (hhead.hd hok.wf).2.sl (g.s.a + j) (by omega) (by omega)
+      obtain ⟨X, hsl⟩ := (hhead.hd hok.wf).2.sl (g.s.a + j) (by lia) (by lia)
       have hdi : q'.regs.r13.toBitVec + q'.regs.rsi.toBitVec * 4#64 = slotAt s.regs.rbp.toBitVec (g.s.a + j) := by
         rw [hqq.r13, h13, hsi', slotAt_add]
       have hhw := h.hw.to (l' := .pk) (s' := g.s) (by simp) (by simp [Lab.looseC]) (by simp) (by simp) ⟨rfl, rfl, rfl, rfl, rfl⟩
@@ -194,11 +194,11 @@ theorem lab_ctor {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Machin
       · exact ans_ok_runs hk hkp hf H hpost h (Nat.le_succ _) g (g.s.a + j) q' (hw0.next (s' := g.s) (w' := g.w) (hstep.trans (by dsimp only; rw [ite_eq_left hmz]))
           ⟨hqq.rbp, hqq.rsp, hqq.df.trans h.df, hqq.r14, hqq.r15⟩) h.safe.wf hmz hsl hnt hdi hhw
       · exact fr_ok_runs hk hkp hf H hpost h (Nat.le_succ _) g (g.s.a + j) q' (hw0.next (s' := g.s) (w' := g.w) (hstep.trans (by dsimp only; rw [ite_eq_right hmz]))
-          ⟨hqq.rbp, hqq.rsp, hqq.df.trans h.df, hqq.r14, hqq.r15⟩) h.safe.wf h.safe.sb h.safe.fr (by omega) hsl (Nat.le_refl _) hnt hdi hhw
+          ⟨hqq.rbp, hqq.rsp, hqq.df.trans h.df, hqq.r14, hqq.r15⟩) h.safe.wf h.safe.sb h.safe.fr (by lia) hsl (Nat.le_refl _) hnt hdi hhw
   simp only [Mem, KCells_eq, HwC] at hmem ⊢
   rw [← h15, hmo] at hmem ⊢
   by_cases hmz : g.s.mode = 0
-  · have hwant : y.a.want = true := hmw.resolve_left (by omega)
+  · have hwant : y.a.want = true := hmw.resolve_left (by lia)
     have hw16 : g.w.sn = BitVec.ofNat 64 y.a.sn := (h.hw.sn hwant).1
     have hw24 : g.w.i = BitVec.ofNat 64 y.a.i := (h.hw.i hwant).1
     have hsn32 := (h.hw.sn hwant).2
@@ -210,7 +210,7 @@ theorem lab_ctor {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Machin
       rw [hw16]; exact sw_lo hsn32
     · obtain ⟨nn, hnn⟩ := Option.isSome_iff_exists.mp (hsn hwant)
       rw [ConLecheX86.Link.decodeN_ext h.ext hnn]; rfl
-  · have hmd : 1 < g.s.mode := by omega
+  · have hmd : 1 < g.s.mode := by lia
     obtain ⟨S, i, x, af, sbf, hmade, hclo, hvK, -⟩ := fr_facts h.safe.fr hmd
     have hrec : RecIn g.s.mode := .of_made h.safe.wf hmade
     have hptr : PtrRec s.regs.rbp.toBitVec (BitVec.ofNat 64 g.s.mode) s.regs.rbp.toBitVec g.s.mode := ⟨rfl⟩

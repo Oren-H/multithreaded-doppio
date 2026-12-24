@@ -317,7 +317,7 @@ theorem wpS_mout {p : Program} {Q : MachineData → Prop} {E : Int64 → Machine
 omit [XHost] in
 theorem mr64 (a : BitVec 64) (j : Nat) (h : 64 * (j + 1) ≤ 2 ^ 64) :
     memRegion a (64 * (j + 1)) = memRegion a 64 ∗ memRegion (a + 64#64) (64 * j) := by
-  rw [show 64 * (j + 1) = 64 + 64 * j by omega, memRegion_split a 64 (64 * j) (by omega)]
+  rw [show 64 * (j + 1) = 64 + 64 * j by lia, memRegion_split a 64 (64 * j) (by lia)]
 
 omit [XHost] in
 theorem allLive_ext {st st' : Store} (hx : st.Ext st') {hs : List Handle} (h : AllLiveH st hs) : AllLiveH st' hs :=
@@ -379,7 +379,7 @@ theorem msMade_append (tas : List (BitVec 64)) (tbl : List NestCtorNf) (A q : Bi
 omit [XHost] in
 theorem mr8 (a : BitVec 64) (k : Nat) (hk : 8 * (k + 1) ≤ 2 ^ 64) :
     memRegion a (8 * (k + 1)) = memRegion a 8 ∗ memRegion (a + 8#64) (8 * k) := by
-  rw [show 8 * (k + 1) = 8 + 8 * k by omega, memRegion_split a 8 (8 * k) (by omega)]
+  rw [show 8 * (k + 1) = 8 + 8 * k by lia, memRegion_split a 8 (8 * k) (by lia)]
 
 omit [XHost] in
 /-- The stack area at the entry, the frame of nine words below `r` split off. -/
@@ -394,31 +394,31 @@ theorem frame9 {lo r : BitVec 64} (h : lo.toNat + 72 ≤ r.toNat) :
     mr8 _ 5 (by decide), mr8 _ 4 (by decide), mr8 _ 3 (by decide), mr8 _ 2 (by decide), mr8 _ 1 (by decide),
     show 8 * 1 = 8 from rfl]
   have e0 : r - BitVec.ofNat 64 (8 * (8 + 1)) = r - 72#64 := rfl
-  have e1 : r - 72#64 + 8#64 = r - 64#64 := by bv_omega
-  have e2 : r - 64#64 + 8#64 = r - 56#64 := by bv_omega
-  have e3 : r - 56#64 + 8#64 = r - 48#64 := by bv_omega
-  have e4 : r - 48#64 + 8#64 = r - 40#64 := by bv_omega
-  have e5 : r - 40#64 + 8#64 = r - 32#64 := by bv_omega
-  have e6 : r - 32#64 + 8#64 = r - 24#64 := by bv_omega
-  have e7 : r - 24#64 + 8#64 = r - 16#64 := by bv_omega
-  have e8 : r - 16#64 + 8#64 = r - 8#64 := by bv_omega
+  have e1 : r - 72#64 + 8#64 = r - 64#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : r - 64#64 + 8#64 = r - 56#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : r - 56#64 + 8#64 = r - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : r - 48#64 + 8#64 = r - 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : r - 40#64 + 8#64 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e6 : r - 32#64 + 8#64 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e7 : r - 24#64 + 8#64 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e8 : r - 16#64 + 8#64 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e9 : r.toNat - 8 * (8 + 1) - lo.toNat = (r - 72#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e0, e1, e2, e3, e4, e5, e6, e7, e8, e9]
   simp only [sepConj_assoc]
 
 omit [XHost] in
 theorem round8_64 (n : Nat) : round8 (64 * n) = 64 * n := by
-  unfold round8; omega
+  unfold round8; lia
 
 omit [XHost] in
 theorem rbp_val (n : Nat) (h : n < 2 ^ 32) : (BitVec.setWidth 64 (BitVec.ofNat 32 n)).toNat = n := by
-  rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.mod_eq_of_lt h, Nat.mod_eq_of_lt (by omega)]
+  rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.mod_eq_of_lt h, Nat.mod_eq_of_lt (by lia)]
 
 omit [XHost] in
 theorem rdi_val (n : Nat) (h : n < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.ofNat 32 n) <<< 6).toNat = 64 * n := by
-  rw [BitVec.toNat_shiftLeft, rbp_val n h, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (by omega)]; omega
+  rw [BitVec.toNat_shiftLeft, rbp_val n h, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (by lia)]; lia
 
 /-! ## The call of `ib_alloc` -/
 
@@ -443,7 +443,7 @@ theorem wpS_callA {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Machine
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (SepProp.Satisfies P) := by
   have hsp := F7.callEntry_rsp s 0
   have h14' : (callEntry s 0).noMem.regs.r14.toBitVec = S := by rw [F7.callEntry_r14]; exact h14
-  refine wpS_callR' htgt hc (x := y) (F := F) (D := 8) (by omega) (by decide) ?_ hal hdf hroom ?_ ?_ ?_ ?_
+  refine wpS_callR' htgt hc (x := y) (F := F) (D := 8) (by lia) (by decide) ?_ hal hdf hroom ?_ ?_ ?_ ?_
   · refine SepProp.entails_trans hmem ?_
     show _ ⊢ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 8) 8 ∗
       (IbRoom (callEntry s 0).noMem.regs.r14.toBitVec y.base y.top y.lim ∗ F)

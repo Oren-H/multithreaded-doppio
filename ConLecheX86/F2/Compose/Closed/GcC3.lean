@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.Prove.F11.View
@@ -32,7 +32,7 @@ theorem ibEC_mono_need [XHost] (T : TierI) {α β : Type} (sig : ConLecheX86.Pro
     exact Entails.refl _
   · obtain ⟨h14, h15, hregs, hrep, hphi, hslack, hneed, hroom⟩ := hib
     have hn : ({ sig with need := n } : ConLecheX86.Prove.F11.ISig α β).need = n := rfl
-    exact ⟨⟨h14, h15, hregs, hrep, hphi, hslack, by omega, hroom⟩, hx⟩
+    exact ⟨⟨h14, h15, hregs, hrep, hphi, hslack, by lia, hroom⟩, hx⟩
   · intro s
     simp only [ibEC, ibC, sepConj_emp]
     exact Entails.refl _
@@ -46,6 +46,6 @@ theorem groupCtorsC_mono_need [XHost] (T : TierI) (L : ConLecheX86.F2.Prove.F11.
   have hb : ConLecheX86.F2.Prove.F11.Nest.gcSig nd' = { ConLecheX86.F2.Prove.F11.Nest.gcSig nd with need := nd' } := rfl
   simp only [ConLecheX86.F2.Prove.F11.Nest.groupCtorsC, hb]
   exact ibEC_mono_need T (ConLecheX86.F2.Prove.F11.Nest.gcSig nd) _ _ _
-    (by simp only [ConLecheX86.F2.Prove.F11.Nest.gcSig]; omega) h
+    (by simp only [ConLecheX86.F2.Prove.F11.Nest.gcSig]; lia) h
 
 end ConLecheX86.F2.Compose.Closed.GcC3

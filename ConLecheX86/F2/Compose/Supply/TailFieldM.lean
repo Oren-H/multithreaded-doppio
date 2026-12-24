@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.Prove.F11.Drv.PushersSpec
@@ -351,7 +351,7 @@ open ConLecheX86.Compose (HostOf)
 
 namespace ConLecheX86.F2.Compose.Supply.TailFieldM
 
-theorem tailField_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
+theorem tailField_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version29.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (isRecKC : ∀ T : ConLecheX86.F2.Prove.F11.TierI,
       Contract (ConLecheX86.F2.Prove.F11.IArgs T ConLecheX86.Prove.F11.G2.ShA))

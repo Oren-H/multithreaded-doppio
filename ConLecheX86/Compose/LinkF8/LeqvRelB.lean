@@ -57,7 +57,7 @@ theorem leqvRel_of_side {σ : RState} {r q : DImg} (hr : SideRel σ r q) (hq : L
     exact slotRel_of_cell hq hi
   big i hi := by
     have hc := hr.leqv i
-    rw [if_neg (show ¬ i < 2 ^ q.lg from by unfold DImg.cap at hi; omega)] at hc
+    rw [if_neg (show ¬ i < 2 ^ q.lg from by unfold DImg.cap at hi; lia)] at hc
     exact hc
 
 /-- **`LeqvRel` is the view's T12 clause and `LeqvVals`.** -/
@@ -87,7 +87,7 @@ theorem side_of_leqvRel {σ : RState} {q : DImg} (hr : LeqvRel σ q) :
         rw [e]
         simp only [Option.map_some, hk.1, hk.2]
     · rw [if_neg hi]
-      exact hr.big i (by unfold DImg.cap; omega)
+      exact hr.big i (by unfold DImg.cap; lia)
   · have hs := hr.slot i hi
     unfold DImg.w0 DImg.w1 at hs
     cases hcell : σ.leqvC[i]? with
@@ -105,11 +105,9 @@ theorem side_of_leqvRel {σ : RState} {q : DImg} (hr : LeqvRel σ q) :
       · exact Or.inl rfl
       · exact Or.inr rfl
 
-/-- **After a run that keeps `ruleC` and `sideLog` and leaves T12 in `LeqvRel`** (as `lvl_equiv`'s post), the
-whole `SideRel` and `LeqvVals` hold again, T10 the one before. -/
 theorem sideRel_of_leqvRel {σ σ0 : RState} {r q0 q : DImg} (h0 : SideRel σ0 r q0) (hrule : σ.ruleC = σ0.ruleC)
-    (hlog : σ.sideLog = σ0.sideLog) (hr : LeqvRel σ q) (hok : DOK q) : SideRel σ r q ∧ LeqvVals q := by
+    (hlog : σ.sideLog = σ0.sideLog) (hsp : σ.spareC = σ0.spareC) (hr : LeqvRel σ q) (hok : DOK q) : SideRel σ r q ∧ LeqvVals q := by
   obtain ⟨hl, hv⟩ := side_of_leqvRel hr
-  exact ⟨⟨by rw [hlog]; exact h0.rlg, hr.lg, h0.rshape, hok, fun i => by rw [hrule]; exact h0.rule i, hl⟩, hv⟩
+  exact ⟨⟨by rw [hlog]; exact h0.rlg, hr.lg, h0.rshape, hok, fun i => by rw [hrule]; exact h0.rule i, hl, h0.spare.1, fun i hi => by rw [hsp]; exact h0.spare.2 i hi⟩, hv⟩
 
 end ConLecheX86.Compose.LinkF8

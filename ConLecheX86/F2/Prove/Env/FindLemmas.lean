@@ -27,7 +27,7 @@ theorem ws_cap_nat {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) : i
 
 theorem name_lt32_nat {st : Store} {img : StoreImg2} {n : Nat} {v : NodeN} (hok : StoreImgOK2 st img)
     (hn : st.node? n = some (.n v)) : n < 2 ^ 32 := by
-  have := name_word_lt_nat hok hn; have := ws_cap_nat hok; omega
+  have := name_word_lt_nat hok hn; have := ws_cap_nat hok; lia
 
 theorem name_ne_zero_nat {st : Store} {img : StoreImg2} {n : Nat} {v : NodeN} (hok : StoreImgOK2 st img)
     (hn : st.node? n = some (.n v)) : n ≠ 0 := Nat.pos_iff_ne_zero.mp (name_pos_nat hok hn)
@@ -53,7 +53,7 @@ theorem sw64_u32_mul8 (u : BitVec 32) : BitVec.setWidth 64 u * 8#64 = BitVec.ofN
   rw [BitVec.toNat_mul, BitVec.toNat_setWidth]
   have := u.isLt
   simp only [BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! ## The three paths -/
 
@@ -81,7 +81,7 @@ theorem findV_P (hr : EnvRep st V img e) (hn : st.node? n = some (.n v)) (hw : n
     ∃ c, V.findV st n = some c ∧ CRecOK e.ews e.et (nw img.us n) c := by
   obtain ⟨hiff, hk⟩ := hr.word n v hn
   have hd : st.declOf n ≠ 0 := fun h => hw (hiff.mp h)
-  obtain ⟨k, hk1⟩ : ∃ k, st.declOf n = k + 1 := ⟨st.declOf n - 1, by omega⟩
+  obtain ⟨k, hk1⟩ : ∃ k, st.declOf n = k + 1 := ⟨st.declOf n - 1, by lia⟩
   have hoff := hk k hk1
   have hklt : k < V.base.consts.size := by
     have := (List.getElem?_eq_some_iff.mp hoff).1

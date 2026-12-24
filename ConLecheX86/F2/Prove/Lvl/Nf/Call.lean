@@ -38,11 +38,11 @@ def Proc.Meets [XHost] (c : Proc α β) (e : Int64) : Prop :=
 /-- The area below `r` with the cell at `r`. -/
 theorem area_up {lo r : BitVec 64} (h : lo.toNat ≤ r.toNat) (hr : r.toNat + 8 < 2 ^ 64) :
     memRegion lo ((r + 8#64).toNat - lo.toNat) = memRegion lo (r.toNat - lo.toNat) ∗ memRegion r 8 := by
-  have e : (r + 8#64).toNat = r.toNat + 8 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  rw [e, show r.toNat + 8 - lo.toNat = (r.toNat - lo.toNat) + 8 by omega, memRegion_split lo _ _ (by omega)]
+  have e : (r + 8#64).toNat = r.toNat + 8 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  rw [e, show r.toNat + 8 - lo.toNat = (r.toNat - lo.toNat) + 8 by lia, memRegion_split lo _ _ (by lia)]
   congr 1
   congr 1
-  apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
 
 /-- The state after a call from `s` that came back in `s'`. -/
 def afterP (s s' : MachineData) : MachineData :=
@@ -72,9 +72,9 @@ theorem wpS_callP {aw : Width} {l : String} {rest : Program} {Q : MachineData �
   apply Program.wpC_cons
   intro k hk
   have hs := s.regs.rsp.toBitVec.isLt
-  have e8 : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have eb : s.regs.rsp.toBitVec - 8#64 + 8#64 = s.regs.rsp.toBitVec := by bv_omega
-  have hcut := area_up (lo := lo) (r := s.regs.rsp.toBitVec - 8#64) (by omega) (by omega)
+  have e8 : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have eb : s.regs.rsp.toBitVec - 8#64 + 8#64 = s.regs.rsp.toBitVec := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have hcut := area_up (lo := lo) (r := s.regs.rsp.toBitVec - 8#64) (by lia) (by lia)
   rw [eb] at hcut
   have h1 : m ⊨ memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ (memRegion lo ((s.regs.rsp.toBitVec - 8#64).toNat - lo.toNat) ∗ (c.mem x ∗ F)) := by
     refine Satisfies.mono ?_ hm
@@ -82,7 +82,7 @@ theorem wpS_callP {aw : Width} {l : String} {rest : Program} {Q : MachineData �
     rw [hcut]; xent
   have hown := sat_split_region (by decide) h1
   have hw : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := by
-    have := (har.guard (slack := 0) (by omega)).2
+    have := (har.guard (slack := 0) (by lia)).2
     simpa using this
   have h := call_step (p := [Kraken.Directive.instr (.regular aw .W64 (.call (.rel (.sub (.label l) .after_current_instruction))))]) (i := 0) hk rfl
     (s := { s with dmem := m }) (tgt_label (s := s) (M := Satisfies P) m hm _) (F := Satisfies (memRegion lo ((s.regs.rsp.toBitVec - 8#64).toNat - lo.toNat) ∗ (c.mem x ∗ F))) hown hw
@@ -97,7 +97,7 @@ theorem wpS_callP {aw : Width} {l : String} {rest : Program} {Q : MachineData �
     refine sat_join_retCell ?_
     obtain ⟨bs, hbs, hb⟩ := Owned.elim hown
     exact Mem.storeInt_sep _ 8 bs _ _ ⟨hb, hbs⟩ _
-  refine Runs.mono (hc x lo F ra (callEntry { s with dmem := m } ra) hdf (by rw [hsp]; exact har) (by rw [hsp]; omega) (by rw [hsp]; omega) hargs (by rw [hsp]; exact hmm)) ?_
+  refine Runs.mono (hc x lo F ra (callEntry { s with dmem := m } ra) hdf (by rw [hsp]; exact har) (by rw [hsp]; lia) (by rw [hsp]; lia) hargs (by rw [hsp]; exact hmm)) ?_
   rintro st ⟨hpc, hrsp, hdf', hk', y, hres, hmem'⟩
   refine Or.inl ⟨hpc, ?_⟩
   rw [hsp, eb] at hrsp hmem'

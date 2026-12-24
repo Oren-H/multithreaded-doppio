@@ -47,15 +47,15 @@ theorem Core.facts (h : Core n y t b g s) : Facts n y t b g s := by
   have hal := h.ent.al
   have hT := t.regs.rsp.toBitVec.isLt
   have hb : b.toNat + 136 = t.regs.rsp.toBitVec.toNat := by
-    rw [hfr]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    rw [hfr]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hacc := h.ent.acc.of_geom h.geom
   have h15 : s.regs.r15.toBitVec = y.B := by rw [h.r15]; exact h.ent.h15
-  refine ⟨h15, by rw [h.r14]; exact h.ent.h14, hacc, by rw [hsp]; omega, hb, by rw [hsp]; omega, ?_, ?_, by rw [h15]; exact hacc.1.2.1, Nat.le_trans h.fuel h.ent.rank, Nat.le_trans h.fuel h.ent.top⟩
-  · have h1 := h.ent.area.below (n := 144) (by omega)
-    have e : t.regs.rsp.toBitVec - BitVec.ofNat 64 144 = s.regs.rsp.toBitVec - 8#64 := by rw [hsp, hfr]; bv_omega
+  refine ⟨h15, by rw [h.r14]; exact h.ent.h14, hacc, by rw [hsp]; lia, hb, by rw [hsp]; lia, ?_, ?_, by rw [h15]; exact hacc.1.2.1, Nat.le_trans h.fuel h.ent.rank, Nat.le_trans h.fuel h.ent.top⟩
+  · have h1 := h.ent.area.below (n := 144) (by lia)
+    have e : t.regs.rsp.toBitVec - BitVec.ofNat 64 144 = s.regs.rsp.toBitVec - 8#64 := by rw [hsp, hfr]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     rwa [e] at h1
   · refine h.ent.area.2.2.within ?_
-    simp only [BitVec.toNat_sub]; omega
+    simp only [BitVec.toNat_sub]; lia
 
 /-- **`Core` behind a step** that lets the state grow and moves none of its registers. -/
 theorem Core.move (h : Core n y t b g s) (hrep : KRep (KView.withEnv W) y.fe g'.x g'.σ) (hg : KGeom (KView.withEnv W) g.x g'.x) (hx : ExtC g.σ.store g'.σ.store)
@@ -102,8 +102,8 @@ theorem Binds.move (h : Binds y g R ts vs) (hk : ConLecheX86.Prove.F11.Strict.Ke
 /-- The depth under the open binders does not wrap: a binder was opened at each of them, so they are small (`openH`). -/
 theorem Binds.depth (h : Binds y g R ts vs) (hd : y.a.d < 2 ^ 64) : y.a.d + vs.length < 2 ^ 64 := by
   rcases Nat.eq_zero_or_pos vs.length with h0 | h0
-  · omega
-  · have := h.nest.nest.bnd h0; omega
+  · lia
+  · have := h.nest.nest.bnd h0; lia
 
 omit [XHost] in
 /-- The first `k` units of an array, and the rest. -/
@@ -119,9 +119,9 @@ theorem take_set {L : List (BitVec 32)} {i : Nat} (h : i < L.length) (x : BitVec
   intro j
   rw [List.getElem?_take, List.getElem?_append, List.length_take, Nat.min_eq_left (Nat.le_of_lt h), List.getElem?_set, List.getElem?_take]
   rcases Nat.lt_trichotomy j i with hj | rfl | hj
-  · rw [ite_eq_left (by omega), ite_eq_right (by omega), ite_eq_left hj, ite_eq_left hj]
-  · rw [ite_eq_left (by omega), ite_eq_left rfl, ite_eq_left h, ite_eq_right (Nat.lt_irrefl _), Nat.sub_self]; rfl
-  · rw [ite_eq_right (by omega), ite_eq_right (by omega), List.getElem?_eq_none (by simp only [List.length_singleton]; omega)]
+  · rw [ite_eq_left (by lia), ite_eq_right (by lia), ite_eq_left hj, ite_eq_left hj]
+  · rw [ite_eq_left (by lia), ite_eq_left rfl, ite_eq_left h, ite_eq_right (Nat.lt_irrefl _), Nat.sub_self]; rfl
+  · rw [ite_eq_right (by lia), ite_eq_right (by lia), List.getElem?_eq_none (by simp only [List.length_singleton]; lia)]
 
 omit [XHost] in
 /-- A range's cells, by their first byte. -/
@@ -134,8 +134,8 @@ theorem range_xcells {e : Handle} {top a : BitVec 64} {cs : List (BitVec 32)} {d
 /-- The place of a unit of an array in the frame: `c(%rbp,%r13,4)`. -/
 theorem idx_at {a r : BitVec 64} {c i : Nat} (hr : r.toNat = i) (hi : i < 2 ^ 32) :
     (a + r * 4#64 + BitVec.ofNat 64 c - (a + BitVec.ofNat 64 c)).toNat / 4 = i := by
-  have e : a + r * 4#64 + BitVec.ofNat 64 c - (a + BitVec.ofNat 64 c) = r * 4#64 := by bv_omega
-  rw [e, BitVec.toNat_mul, hr, BitVec.toNat_ofNat]; omega
+  have e : a + r * 4#64 + BitVec.ofNat 64 c - (a + BitVec.ofNat 64 c) = r * 4#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [e, BitVec.toNat_mul, hr, BitVec.toNat_ofNat]; lia
 
 /-- A live term in its unit. -/
 theorem w32 {r : BitVec 64} {v : Nat} (h : r.toNat = v) (hv : v < 2 ^ 32) : BitVec.setWidth 32 r = BitVec.ofNat 32 v := by

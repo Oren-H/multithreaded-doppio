@@ -95,11 +95,11 @@ omit [XHost] in
 theorem getD_take {α : Type _} [Inhabited α] :
     ∀ (l : List α) (n j : Nat) (d : α), j < n → (l.take n).getD j d = l.getD j d
   | [], _, _, _, _ => by simp
-  | _ :: _, 0, _, _, h => by omega
+  | _ :: _, 0, _, _, h => by lia
   | _ :: _, _ + 1, 0, _, _ => by simp
   | x :: xs, n + 1, j + 1, d, h => by
     simp only [List.take_succ_cons, List.getD_cons_succ]
-    exact getD_take xs n j d (by omega)
+    exact getD_take xs n j d (by lia)
 
 syntax "xpeel " term : tactic
 macro_rules

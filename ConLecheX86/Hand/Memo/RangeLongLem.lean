@@ -30,15 +30,15 @@ theorem key3_slot {V : Tables2} (x : Args V) (t : MachineData) {ws : List (BitVe
   congr 1
   · unfold key30
     rw [BitVec.toNat_ofNat]
-    omega
+    lia
   · congr 1
     apply List.map_congr_left
     intro a ha
     rw [List.mem_range] at ha
     simp only [Function.comp]
-    have hn : longN x.vs.length ≤ 15 := by unfold longN; omega
-    have := hp (longN x.vs.length - a) (by omega) (by omega)
-    rw [show 18 * q + (18 - longN x.vs.length + a) = 18 * q + 18 - (longN x.vs.length - a) by omega, this, pair_u64]
+    have hn : longN x.vs.length ≤ 15 := by unfold longN; lia
+    have := hp (longN x.vs.length - a) (by lia) (by lia)
+    rw [show 18 * q + (18 - longN x.vs.length + a) = 18 * q + 18 - (longN x.vs.length - a) by lia, this, pair_u64]
 
 /-- The call's key in its kind. -/
 theorem key3_of {V : Tables2} (x : Args V) (t : MachineData) {ws : List (BitVec 64)} {q : Nat}
@@ -58,7 +58,7 @@ theorem hit3 {V : Tables2} {G : TblImg} (x : Args (imT0 V G)) (t : MachineData) 
     instRevRangeWF2 memoNever x.st t.regs.rdi.toBitVec.toNat x.args 0 x.vs.length t.regs.rcx.toBitVec.toNat =
       some ((x.vi.2.ws3.getD (Y.toNat / 8 + 1) 0).toNat, x.st) := by
   have hY1 := hY.1
-  have hq : Y.toNat / 8 = 18 * (Y.toNat / 144) := by omega
+  have hq : Y.toNat / 8 = 18 * (Y.toNat / 144) := by lia
   rw [hq] at hk ⊢
   have hh := htok.long.2.hit hwf (c := ⟨t.regs.rdi.toBitVec.toNat, 0, vsN x⟩) (i := Y.toNat / 144) (key3_of x t hT hrdi hk)
   have := hh.2
@@ -77,20 +77,20 @@ theorem write3 {V : Tables2} {G : TblImg} (x : Args (imT0 V G)) (t : MachineData
   obtain ⟨hY1, hY2⟩ := hY
   have hlen := hm.len
   refine ⟨by rw [List.length_set, hl]; exact hm.1, fun kk hwf' => ?_⟩
-  have ho : Y.toNat / 8 = 18 * (Y.toNat / 144) := by omega
+  have ho : Y.toNat / 8 = 18 * (Y.toNat / 144) := by lia
   have hx : Ext x.st st' := range_ext hwf hdec hargs hq
   have hget : ∀ n, (ws.set (Y.toNat / 8 + 1) w).getD n 0 = if Y.toNat / 8 + 1 = n then w else ws.getD n 0 := by
     intro n
     rw [InstMemo.getD_set_eq]
     by_cases h : Y.toNat / 8 + 1 = n
-    · rw [if_pos ⟨h, by omega⟩, if_pos h]
+    · rw [if_pos ⟨h, by lia⟩, if_pos h]
     · rw [if_neg (fun h' => h h'.1), if_neg h]
   have hkey' : Key3 x t (ws.set (Y.toNat / 8 + 1) w) (18 * (Y.toNat / 144)) 0 := by
     rw [← ho]
-    refine ⟨by rw [hget, if_neg (by omega)]; exact hkey.1, by rw [hget, if_neg (by omega)]; exact hkey.2.1, ?_⟩
+    refine ⟨by rw [hget, if_neg (by lia)]; exact hkey.1, by rw [hget, if_neg (by lia)]; exact hkey.2.1, ?_⟩
     intro j h1 h2
-    have hn : longN x.vs.length ≤ 15 := by have := hT.2.1; unfold longN; omega
-    rw [hget, if_neg (by omega)]
+    have hn : longN x.vs.length ≤ 15 := by have := hT.2.1; unfold longN; lia
+    rw [hget, if_neg (by lia)]
     exact hkey.2.2 j h1 h2
   refine LongInv.write (i := Y.toNat / 144) (r := w.toNat) (c := ⟨t.regs.rdi.toBitVec.toNat, 0, vsN x⟩) hm.2 hwf hx
     (key3_of x t hT hrdi hkey') ?_ ?_ ?_ kk hwf'
@@ -102,7 +102,7 @@ theorem write3 {V : Tables2} {G : TblImg} (x : Args (imT0 V G)) (t : MachineData
   · show ((ws.set (Y.toNat / 8 + 1) w).getD (18 * (Y.toNat / 144) + 1) 0).toNat = w.toNat
     rw [← ho, hget, if_pos rfl]
   · intro n hn
-    rw [hget, if_neg (by simp only [longW] at hn; omega)]
-    exact hout n (by simp only [longW] at hn; omega)
+    rw [hget, if_neg (by simp only [longW] at hn; lia)]
+    exact hout n (by simp only [longW] at hn; lia)
 
 end ConLecheX86.F2.Prove.Kept.RangeMF3.T3

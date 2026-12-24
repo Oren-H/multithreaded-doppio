@@ -2,6 +2,7 @@ import ConLecheX86.F2.Prove.Env.PopLemmas
 import X86WP.Loop.Tactic
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
+import ConLecheX86.F2.Prove.Env.OvlEnds
 import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Store.Views2
@@ -21,7 +22,7 @@ open_if_ns ConLecheX86.F2.Prove.Env
 theorem ogen_inc (g : Nat) : BitVec.ofNat 32 g + 1#32 = BitVec.ofNat 32 (g + 1) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 def b0 : Program := ⸨prog|
 ovl_pop_to:
@@ -45,8 +46,10 @@ ovl_pop_to__loop:
   jne ovl_pop_to__loop
   movq %r9, 536(%r14)
   addl $1, 528(%r14)
-  addl $1, 3860(%r14)
-  movl $0, 3856(%r14)⸩
+  movl %r9d, 3888(%r14)
+  jmp ovl_pop_end
+  movl $0, %eax
+  xorl %eax, %eax⸩
 
 def b2 : Program := ⸨prog|
 ovl_pop_to__end:
@@ -95,7 +98,8 @@ def cuts (x : PopArgs) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut w
         ((StoreCells2 s.regs.r15.toBitVec s.regs.r14.toBitVec x.img ∗
           EnvCells s.regs.r14.toBitVec (loopImg x.e j) ∗
           ((s.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 x.g) ∗
-          ((s.regs.r14.toBitVec + 3856#64) ↦₃₂ BitVec.ofNat 32 x.r) ∗ ((s.regs.r14.toBitVec + 3860#64) ↦₃₂ BitVec.ofNat 32 x.p)) ∗ R))
+          ((s.regs.r14.toBitVec + 3856#64) ↦₃₂ BitVec.ofNat 32 x.r) ∗ ((s.regs.r14.toBitVec + 3860#64) ↦₃₂ BitVec.ofNat 32 x.p) ∗
+          ((s.regs.r14.toBitVec + 3888#64) ↦₃₂ x.q)) ∗ R))
   meas
     | .entry => fun _ => 2 ^ 64
     | .loop j => fun _ => j
@@ -104,7 +108,8 @@ theorem ovlPopToC_pre (x : PopArgs) (t : MachineData) :
     ovlPopToC.pre x t = StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗
       EnvCells t.regs.r14.toBitVec x.e ∗
       ((t.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 x.g) ∗
-      ((t.regs.r14.toBitVec + 3856#64) ↦₃₂ BitVec.ofNat 32 x.r) ∗ ((t.regs.r14.toBitVec + 3860#64) ↦₃₂ BitVec.ofNat 32 x.p) := rfl
+      ((t.regs.r14.toBitVec + 3856#64) ↦₃₂ BitVec.ofNat 32 x.r) ∗ ((t.regs.r14.toBitVec + 3860#64) ↦₃₂ BitVec.ofNat 32 x.p) ∗
+      ((t.regs.r14.toBitVec + 3888#64) ↦₃₂ x.q) := rfl
 
 /-! ## Machine words -/
 
@@ -125,24 +130,24 @@ theorem ne_of_beq_false {a b : BitVec 64} (h : (a == b) = false) : a ≠ b := by
 
 omit [XHost] in
 theorem bv_of_toNat {r : BitVec 64} {k : Nat} (hr : r.toNat = k) : r = BitVec.ofNat 64 k := by
-  apply BitVec.eq_of_toNat_eq; rw [hr, BitVec.toNat_ofNat]; have := r.isLt; omega
+  apply BitVec.eq_of_toNat_eq; rw [hr, BitVec.toNat_ofNat]; have := r.isLt; lia
 
 omit [XHost] in
 theorem sub1_ofNat (j : Nat) : BitVec.ofNat 64 (j + 1) - 1#64 = BitVec.ofNat 64 j := by
-  apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem shl4_ofNat (n : Nat) : BitVec.ofNat 64 n <<< 4 = BitVec.ofNat 64 (16 * n) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_shiftLeft, BitVec.toNat_ofNat, Nat.shiftLeft_eq]
-  omega
+  lia
 
 omit [XHost] in
 theorem r11_step (ob : BitVec 64) (j : Nat) :
     ob + BitVec.ofNat 64 (16 * (j + 1)) - 16#64 = ob + BitVec.ofNat 64 (16 * j) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem add_ofNat_mul_zero (b : BitVec 64) : b + BitVec.ofNat 64 (8 * 0) = b := by
@@ -159,14 +164,56 @@ theorem pop_ret {x : PopArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
         EnvCells t.regs.r14.toBitVec (popImg x.e x.k) ∗
         ((t.regs.r14.toBitVec + 528#64) ↦₃₂
           BitVec.ofNat 32 (if x.k < x.e.n then x.g + 1 else x.g)) ∗
-        ((t.regs.r14.toBitVec + 3856#64) ↦₃₂ BitVec.ofNat 32 (if x.k < x.e.n then ConLecheX86.F2.Prove.Kept.PairHome.hBound else x.r)) ∗ ((t.regs.r14.toBitVec + 3860#64) ↦₃₂ BitVec.ofNat 32 (if x.k < x.e.n then x.p + 1 else x.p))) ∗ R)) :
+        ((t.regs.r14.toBitVec + 3856#64) ↦₃₂ BitVec.ofNat 32 (if x.k < x.e.n then ConLecheX86.F2.Prove.Kept.PairHome.hBound else x.r)) ∗ ((t.regs.r14.toBitVec + 3860#64) ↦₃₂ BitVec.ofNat 32 (if x.k < x.e.n then x.p + 1 else x.p)) ∗
+        ((t.regs.r14.toBitVec + 3888#64) ↦₃₂ (if x.k < x.e.n then BitVec.ofNat 32 x.k else x.q))) ∗ R)) :
     ovlPopToC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [ovlPopToC, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   refine SepProp.Satisfies.mono
     (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.sepConj_mono_left ?_)) hm
   exact SepProp.pure_intro (hrep.pop x.k)
+
+def goneImg (e : EnvImg) (k : Nat) : EnvImg := { e with n := k, mws := mapAt e k }
+
+theorem pop_jump (hend : Ends.ovlPopEndC.Meets 0 (Kraken.Labels.label! "ovl_pop_end")) {x : PopArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
+    (hal : t.regs.rsp.toBitVec.toNat % 16 = 8) (hstk : StackOK 0 t) (hrsp : st.regs.rsp = t.regs.rsp) (hdf : st.df = false) (hsaved : Kraken.X64.SysV.SavedRegs t st)
+    (h14 : st.regs.r14 = t.regs.r14) (hw : WrOK st.regs.r14.toBitVec 4096) (h9 : st.regs.r9.toBitVec = BitVec.ofNat 64 x.k) (hlt : x.k < x.e.n) (hn : x.e.n < 2 ^ 64)
+    (hrep : EnvRep x.st x.V x.img x.e)
+    (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
+      ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗ EnvCells t.regs.r14.toBitVec (goneImg x.e x.k) ∗
+        ((t.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 (x.g + 1)) ∗
+        ((t.regs.r14.toBitVec + 3856#64) ↦₃₂ BitVec.ofNat 32 x.r) ∗ ((t.regs.r14.toBitVec + 3860#64) ↦₃₂ BitVec.ofNat 32 x.p) ∗
+        ((t.regs.r14.toBitVec + 3888#64) ↦₃₂ BitVec.ofNat 32 x.k)) ∗ R)) :
+    Runs (Kraken.Labels.label! "ovl_pop_end") st (ovlPopToC.Outcome 0 x R ra t) := by
+  have hmin : min x.k x.e.n = x.k := by lia
+  have hz : (BitVec.ofNat 64 x.k = 0#64) = (x.k = 0) := propext ⟨fun h => ofNat_inj' (by lia) (by decide) h, fun h => by rw [h]⟩
+  refine Ends.jump_runs hend (fun _ _ _ _ h => h) (y := ⟨⟨x.r, x.p⟩, x.e.rb, x.e.rb + BitVec.ofNat 64 (8 * x.e.rt)⟩)
+    (F := (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗
+      (((t.regs.r14.toBitVec + 1248#64) ↦₆₄ x.e.eb) ∗ ((t.regs.r14.toBitVec + 1256#64) ↦₆₄ (x.e.eb + BitVec.ofNat 64 (8 * x.e.et))) ∗
+        ((t.regs.r14.toBitVec + 1264#64) ↦₆₄ (x.e.eb + BitVec.ofNat 64 (8 * x.e.ews.length))) ∗ ((t.regs.r14.toBitVec + 536#64) ↦₆₄ BitVec.ofNat 64 x.k) ∗
+        ((t.regs.r14.toBitVec + 1400#64) ↦₆₄ x.e.ob) ∗ ((t.regs.r14.toBitVec + 1448#64) ↦₆₄ x.e.mb) ∗
+        (x.e.eb ↦₆₄* x.e.ews) ∗ (x.e.ob ↦₆₄* x.e.ows) ∗ (x.e.mb ↦₆₄* mapAt x.e x.k) ∗ (x.e.rb ↦₆₄* x.e.rws)) ∗
+      ((t.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 (x.g + 1)) ∗ ((t.regs.r14.toBitVec + 3888#64) ↦₃₂ BitVec.ofNat 32 x.k)) ∗ R)
+    hal hstk hrsp hsaved hdf trivial hw ?_ (fun _ => trivial) (fun s' => ?_)
+  · rw [hrsp]
+    simp only [Ends.ovlPopEndC, Ends.PairW, h14]
+    simp only [EnvCells, goneImg] at hm
+    refine SepProp.Satisfies.mono ?_ hm
+    xent
+  · simp only [Ends.ovlPopEndC, Ends.PairW, h14, h9, hz]
+    refine SepProp.entails_trans (?_ : _ ⊢ (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗ EnvCells t.regs.r14.toBitVec (popImg x.e x.k) ∗
+        ((t.regs.r14.toBitVec + 528#64) ↦₃₂ BitVec.ofNat 32 (if x.k < x.e.n then x.g + 1 else x.g)) ∗
+        ((t.regs.r14.toBitVec + 3856#64) ↦₃₂ BitVec.ofNat 32 (if x.k < x.e.n then ConLecheX86.F2.Prove.Kept.PairHome.hBound else x.r)) ∗
+        ((t.regs.r14.toBitVec + 3860#64) ↦₃₂ BitVec.ofNat 32 (if x.k < x.e.n then x.p + 1 else x.p)) ∗
+        ((t.regs.r14.toBitVec + 3888#64) ↦₃₂ (if x.k < x.e.n then BitVec.ofNat 32 x.k else x.q))) ∗ R) (SepProp.sepConj_mono_left ?_)
+    · simp only [EnvCells, popImg, hmin, hlt, ite_true]
+      by_cases h0 : x.k = 0
+      · simp only [h0, ite_true, add_ofNat_mul_zero]
+        xent
+      · simp only [h0, ite_false]
+        xent
+    · exact SepProp.pure_intro (hrep.pop x.k)
 
 theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : PopArgs) (R : SepProp) (ra : Int64)
     (t : MachineData) :
@@ -184,11 +231,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : PopArgs) (R : SepProp) (ra
   xrun hk
   ·
     have hlt : s.regs.rdi.toBitVec.ult (BitVec.ofNat 64 x.e.n) = true := by assumption
-    rw [ult_nat hdi (by omega)] at hlt
+    rw [ult_nat hdi (by lia)] at hlt
     simp only [decide_eq_true_eq] at hlt
-    have hn1 : 1 ≤ x.e.n := by omega
+    have hn1 : 1 ≤ x.e.n := by lia
     xcut (.loop (x.e.n - 1))
-    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hdi, ?_, ?_, rfl, by omega, by omega⟩,
+    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hdi, ?_, ?_, rfl, by lia, by lia⟩,
         ⟨hwS, hwB, hwA, hwL, hwP⟩, ⟨hwE, hwO, hwM, hwR⟩, hrS⟩
       · show BitVec.ofNat 64 x.e.n = BitVec.ofNat 64 (x.e.n - 1 + 1)
         rw [Nat.sub_add_cancel hn1]
@@ -197,48 +244,50 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : PopArgs) (R : SepProp) (ra
     · simp only [StoreCells2, HotCells, EnvCells, loopImg]
       rw [Nat.sub_add_cancel hn1, ← hrep.map]
       xsep hm
-    · omega
+    · lia
   ·
     have hge : s.regs.rdi.toBitVec.ult (BitVec.ofNat 64 x.e.n) = false := by assumption
     have hnz : (BitVec.ofNat 64 x.e.n == 0#64) = false := by assumption
-    rw [ult_nat hdi (by omega)] at hge
+    rw [ult_nat hdi (by lia)] at hge
     simp only [decide_eq_false_iff_not] at hge
     have hN0 : x.e.n ≠ 0 := fun h0 => ne_of_beq_false hnz (by rw [h0])
-    have hmin : min x.k x.e.n = x.e.n := by omega
+    have hmin : min x.k x.e.n = x.e.n := by lia
     have hite : (if x.e.n = 0 then 0 else x.e.rt) = x.e.rt := by simp [hN0]
-    have hnlt : ¬ (x.k < x.e.n) := by omega
+    have hnlt : ¬ (x.k < x.e.n) := by lia
     have hgen : (if x.k < x.e.n then x.g + 1 else x.g) = x.g := by simp [hnlt]
     have hroom : (if x.k < x.e.n then ConLecheX86.F2.Prove.Kept.PairHome.hBound else x.r) = x.r := by simp [hnlt]
     have hnum : (if x.k < x.e.n then x.p + 1 else x.p) = x.p := by simp [hnlt]
+    have hlen : (if x.k < x.e.n then BitVec.ofNat 32 x.k else x.q) = x.q := by simp [hnlt]
     xend
     refine pop_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf ⟨hbx, hbp, h12, h13, h14, h15⟩
       hkept hrep ?_
     show m ⊨ _
     rw [← hsp, ← h14, ← h15]
-    simp only [StoreCells2, HotCells, EnvCells, popImg, hmin, ← hrep.map, hite, hgen, hroom, hnum]
+    simp only [StoreCells2, HotCells, EnvCells, popImg, hmin, ← hrep.map, hite, hgen, hroom, hnum, hlen]
     xsep hm
   ·
     have hge : s.regs.rdi.toBitVec.ult (BitVec.ofNat 64 x.e.n) = false := by assumption
     have hz : BitVec.ofNat 64 x.e.n = 0#64 := by assumption
-    rw [ult_nat hdi (by omega)] at hge
+    rw [ult_nat hdi (by lia)] at hge
     simp only [decide_eq_false_iff_not] at hge
-    have hN0 : x.e.n = 0 := ofNat_inj' (by omega) (by decide) hz
-    have hmin : min x.k x.e.n = x.e.n := by omega
+    have hN0 : x.e.n = 0 := ofNat_inj' (by lia) (by decide) hz
+    have hmin : min x.k x.e.n = x.e.n := by lia
     have hite : (if x.e.n = 0 then 0 else x.e.rt) = 0 := by simp [hN0]
-    have hnlt : ¬ (x.k < x.e.n) := by omega
+    have hnlt : ¬ (x.k < x.e.n) := by lia
     have hgen : (if x.k < x.e.n then x.g + 1 else x.g) = x.g := by simp [hnlt]
     have hroom : (if x.k < x.e.n then ConLecheX86.F2.Prove.Kept.PairHome.hBound else x.r) = x.r := by simp [hnlt]
     have hnum : (if x.k < x.e.n then x.p + 1 else x.p) = x.p := by simp [hnlt]
+    have hlen : (if x.k < x.e.n then BitVec.ofNat 32 x.k else x.q) = x.q := by simp [hnlt]
     xend
     refine pop_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf ⟨hbx, hbp, h12, h13, h14, h15⟩
       hkept hrep ?_
     show m ⊨ _
     rw [← hsp, ← h14, ← h15]
-    simp only [StoreCells2, HotCells, EnvCells, popImg, hmin, ← hrep.map, hite, hgen, hroom, hnum, ConLecheX86.F2.Prove.Kept.PairHome.bound_w, add_ofNat_mul_zero]
+    simp only [StoreCells2, HotCells, EnvCells, popImg, hmin, ← hrep.map, hite, hgen, hroom, hnum, hlen, ConLecheX86.F2.Prove.Kept.PairHome.bound_w, add_ofNat_mul_zero]
     xsep hm
 
 theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : PopArgs) (R : SepProp) (ra : Int64)
-    (t : MachineData) (j : Nat) (hrep : EnvRep x.st x.V x.img x.e) :
+    (t : MachineData) (j : Nat) (hend : Ends.ovlPopEndC.Meets 0 (Kraken.Labels.label! "ovl_pop_end")) (hal : t.regs.rsp.toBitVec.toNat % 16 = 8) (hstk : StackOK 0 t) (hrep : EnvRep x.st x.V x.img x.e) :
     (cuts x R ra t).Region (ovlPopToC.Outcome 0 x R ra t) (.loop j) := by
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept, hdi, hr9, hr11, hrsi, hkj, hjn⟩, ⟨hwS, hwB, hwA, hwL, hwP⟩,
@@ -248,15 +297,15 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : PopArgs) (R : SepProp) (ra 
   have hml : (mapAt x.e (j + 1)).length = 2097152 := mapAt_length _ _
   simp only [COVL] at hnle hol
   have hr11n : s.regs.r11.toBitVec.toNat = (x.e.ob.toNat + 16 * (j + 1)) % 2 ^ 64 := by
-    rw [hr11, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [hr11, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hrsin : s.regs.rsi.toBitVec.toNat = x.e.mb.toNat := by rw [hrsi]
-  have hj : j < x.e.n := by omega
+  have hj : j < x.e.n := by lia
   obtain ⟨hslot, -, -⟩ := hrep.probe j hj
   rw [entSlot_eq] at hslot
   have hi0 : (s.regs.r11.toBitVec - 16#64 - x.e.ob).toNat / 8 = 2 * j := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hi1 : (s.regs.r11.toBitVec - 8#64 - x.e.ob).toNat / 8 = 2 * j + 1 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   simp only [StoreCells2, HotCells, EnvCells, loopImg]
   xstep 6
   rw [hi0, hi1, slot_mask _ hslot]
@@ -267,7 +316,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : PopArgs) (R : SepProp) (ra 
     rw [hrsi]
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
     have := x.e.mb.isLt
-    omega
+    lia
   xstep 1
   rw [hst, ← entSlot_eq, ← entPrev_eq, mapAt_restore hrep hj]
   have hdi' := bv_of_toNat hdi
@@ -277,9 +326,9 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : PopArgs) (R : SepProp) (ra 
     have hne : (s.regs.r9.toBitVec - 1#64 == s.regs.rdi.toBitVec) = false := by assumption
     rw [hr9, sub1_ofNat, hdi'] at hne
     have hjk : j ≠ x.k := fun h => ne_of_beq_false hne (by rw [h])
-    have hj1 : 1 ≤ j := by omega
+    have hj1 : 1 ≤ j := by lia
     xcut (.loop (j - 1))
-    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hdi, ?_, ?_, hrsi, by omega, by omega⟩,
+    · refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hdi, ?_, ?_, hrsi, by lia, by lia⟩,
         ⟨hwS, hwB, hwA, hwL, hwP⟩, ⟨hwE, hwO, hwM, hwR⟩, hrS⟩
       · show s.regs.r9.toBitVec - 1#64 = BitVec.ofNat 64 (j - 1 + 1)
         rw [hr9, sub1_ofNat, Nat.sub_add_cancel hj1]
@@ -288,66 +337,27 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : PopArgs) (R : SepProp) (ra 
     · simp only [StoreCells2, HotCells, EnvCells, loopImg]
       rw [Nat.sub_add_cancel hj1]
       xsep hm
-    · omega
+    · lia
   ·
     have heq : s.regs.r9.toBitVec - 1#64 = s.regs.rdi.toBitVec := by assumption
-    have hnz : (s.regs.r9.toBitVec - 1#64 == 0#64) = false := by assumption
     rw [hr9, sub1_ofNat, hdi'] at heq
-    rw [hr9, sub1_ofNat] at hnz
-    have hjk : j = x.k := ofNat_inj' (by omega) (by omega) heq
-    have hj0 : j ≠ 0 := fun h0 => ne_of_beq_false hnz (by rw [h0])
+    have hjk : j = x.k := ofNat_inj' (by lia) (by lia) heq
     subst hjk
-    have hmin : min x.k x.e.n = x.k := by omega
-    have hite : (if x.k = 0 then 0 else x.e.rt) = x.e.rt := by simp [hj0]
-    have hlt : x.k < x.e.n := by omega
-    have hgen : (if x.k < x.e.n then x.g + 1 else x.g) = x.g + 1 := by simp [hlt]
-    have hroom : (if x.k < x.e.n then ConLecheX86.F2.Prove.Kept.PairHome.hBound else x.r) = ConLecheX86.F2.Prove.Kept.PairHome.hBound := by rw [if_pos hlt]
-    have hnum : (if x.k < x.e.n then x.p + 1 else x.p) = x.p + 1 := by simp [hlt]
-    xstep 1
-    xend
-    rw [hr9, sub1_ofNat] at hm
-    rw [ogen_inc x.g, ogen_inc x.p] at hm
-    refine pop_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf ⟨hbx, hbp, h12, h13, h14, h15⟩
-      hkept hrep ?_
+    refine X86WP.Loop.exit_runs (fun m hm => Runs.mono (?_ : Runs _ _ (ovlPopToC.Outcome 0 x R ra t)) (fun _ h => Or.inl h))
+    rw [hr9, sub1_ofNat, Ends.low_len, ogen_inc x.g, hsp, h14, h15] at hm
+    refine pop_jump hend hal hstk hsp hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ h14 hwS (by show s.regs.r9.toBitVec - 1#64 = _; rw [hr9, sub1_ofNat]) hj (by lia) hrep ?_
     show m ⊨ _
-    rw [← hsp, ← h14, ← h15]
-    simp only [StoreCells2, HotCells, EnvCells, popImg, hmin, hite, hgen, hroom, hnum, ConLecheX86.F2.Prove.Kept.PairHome.bound_w]
-    xsep hm
-  ·
-    have heq : s.regs.r9.toBitVec - 1#64 = s.regs.rdi.toBitVec := by assumption
-    have hz : s.regs.r9.toBitVec - 1#64 = 0#64 := by assumption
-    rw [hr9, sub1_ofNat, hdi'] at heq
-    rw [hr9, sub1_ofNat] at hz
-    have hjk : j = x.k := ofNat_inj' (by omega) (by omega) heq
-    have hj0 : j = 0 := ofNat_inj' (by omega) (by decide) hz
-    subst hjk
-    have hmin : min x.k x.e.n = x.k := by omega
-    have hite : (if x.k = 0 then 0 else x.e.rt) = 0 := by simp [hj0]
-    have hlt : x.k < x.e.n := by omega
-    have hgen : (if x.k < x.e.n then x.g + 1 else x.g) = x.g + 1 := by simp [hlt]
-    have hroom : (if x.k < x.e.n then ConLecheX86.F2.Prove.Kept.PairHome.hBound else x.r) = ConLecheX86.F2.Prove.Kept.PairHome.hBound := by rw [if_pos hlt]
-    have hnum : (if x.k < x.e.n then x.p + 1 else x.p) = x.p + 1 := by simp [hlt]
-    xstep 1
-    xend
-    rw [hr9, sub1_ofNat] at hm
-    rw [ogen_inc x.g, ogen_inc x.p] at hm
-    refine pop_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf ⟨hbx, hbp, h12, h13, h14, h15⟩
-      hkept hrep ?_
-    show m ⊨ _
-    rw [← hsp, ← h14, ← h15]
-    simp only [StoreCells2, HotCells, EnvCells, popImg, hmin, hite, hgen, hroom, hnum, ConLecheX86.F2.Prove.Kept.PairHome.bound_w, add_ofNat_mul_zero]
+    simp only [StoreCells2, HotCells, EnvCells, goneImg]
     xsep hm
 
-/-- **`ovl_pop_to` meets its contract** on every host that holds its code, at every placement `k`: the
-composition of the two regions. -/
-theorem ovlPopTo_meets_code {k : Nat} (hk : XInfixAt code k) :
+theorem ovlPopTo_meets_code {k : Nat} (hk : XInfixAt code k) (hend : Ends.ovlPopEndC.Meets 0 (Kraken.Labels.label! "ovl_pop_end")) :
     ovlPopToC.Meets 0 (Kraken.Labels.label! "ovl_pop_to") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
-  obtain ⟨_, hdf, _⟩ := hcall
+  have hmem := sysv_call_heap (by lia) hcall
+  obtain ⟨hal, hdf, _⟩ := hcall
   have hrep : EnvRep x.st x.V x.img x.e := hargs.2.1
   exact (cuts x R ra t).runs_label
-    (fun | .entry => r_entry hk x R ra t | .loop j => r_loop hk x R ra t j hrep)
+    (fun | .entry => r_entry hk x R ra t | .loop j => r_loop hk x R ra t j hend hal hstk hrep)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk.ret (by decide)⟩
     hmem
 

@@ -30,23 +30,23 @@ theorem r_fields {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f : Nat) (h
   obtain ⟨⟨hsp, hdf, hkept, h14, h15, hS14, hB15, hal, hlim, harea, hlo, hφn, hφt⟩, hbx, hbp, h12, hmod, hrep,
     hgeo, hext, hφc, hext_pk, hcur, hacc⟩ := hpre
   have hb := t_of_s hsp
-  have ht48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; omega
-  have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 40 := by rw [hsp]; exact sub40_toNat (by omega)
+  have ht48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; lia
+  have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 40 := by rw [hsp]; exact sub40_toNat (by lia)
   have hS : x.S = s.regs.r14.toBitVec := by rw [h14, hS14]
   have hB : x.B = s.regs.r15.toBitVec := by rw [h15, hB15]
   have hc32 : cur < 2 ^ 32 := hcur.lt32 hrep.1.wf
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hcur
   obtain ⟨htag1, hfl1, hw1, hw2, hw32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hrep.1 hv
-  have hbxr : s.regs.rbx.toBitVec.toNat + 2 < xc.img.us.length := by rw [hbx]; omega
+  have hbxr : s.regs.rbx.toBitVec.toNat + 2 < xc.img.us.length := by rw [hbx]; lia
   have hB1 : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := by
     rw [← hB]; exact hacc.1.2.1
   have hφn' : x.φ ≤ n := Nat.le_trans hφn (Nat.min_le_left _ _)
-  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by omega
+  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by lia
   have harea8 : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := harea.below (n := 48) (by unfold cStackSlack at hlo; omega)
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 8#64 by rw [hb]; bv_omega] at this
-  have hneed0 : x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; omega
-  obtain ⟨hsr, hsw⟩ : StackAt 40 t.regs.rsp.toBitVec := harea.guard (by unfold cStackSlack at hlo; omega)
+    have := harea.below (n := 48) (by unfold cStackSlack at hlo; lia)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 8#64 by rw [hb]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
+  have hneed0 : x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; lia
+  obtain ⟨hsr, hsw⟩ : StackAt 40 t.regs.rsp.toBitVec := harea.guard (by unfold cStackSlack at hlo; lia)
   rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 40 = s.regs.rsp.toBitVec by rw [hsp]] at hsr hsw
   rw [← hsp]
   simp only [FrameS, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
@@ -111,7 +111,7 @@ theorem r_fields {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f : Nat) (h
           simp only [hS, hB]
           xsep hm
         · show 2 * (j' + 1) - 1 < 2 * (j' + 1)
-          omega
+          lia
       ·
         rename_i hb1
         have hv1 := resB_false hres1 hb1
@@ -162,7 +162,7 @@ theorem r_fields {k : Nat} (hk : XInfixAt UnitLikeStruct.codeX k) (n f : Nat) (h
               simp only [hS, hB]
               xsep hm
             · show 2 * (j' + 1) - 1 < 2 * (j' + 1)
-              omega
+              lia
           ·
             rename_i hb2 _
             have hv2 := resB_false hres2 hb2

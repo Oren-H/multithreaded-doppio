@@ -135,15 +135,15 @@ theorem r_entryK {k : Nat} (hk : XInfixAt code k)
   obtain ⟨h14, h15, ⟨⟨hdi, hin, hlive⟩, hFA, htb⟩, hrep, hφ, hlim, hneed, hroom⟩ := id hargs
   obtain ⟨hka, hra, ⟨hRacc, hbacc⟩, harea⟩ := id hacc
   have hneed' : a.lo.toNat + (64 + (96 + nd)) ≤ s.regs.rsp.toBitVec.toNat := hneed
-  have h8 : a.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have h8 : a.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by lia
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 8) h8
   rw [frame1 h8]
   have hr8 : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have harea' : StackArea a.lo (s.regs.rsp.toBitVec - 8#64 - 8#64) := by
-    have := harea.below (n := 16) (by omega)
-    rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 8#64 - 8#64 by bv_omega] at this
-  have hal' : (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0 := by omega
+    have := harea.below (n := 16) (by lia)
+    rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 8#64 - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
+  have hal' : (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0 := by lia
   obtain ⟨hbx, hbp, h12, h13, h14', h15'⟩ := hsaved
   have hS : s.regs.r14.toBitVec = a.S := h14
   xrun hk
@@ -159,7 +159,7 @@ theorem r_entryK {k : Nat} (hk : XInfixAt code k)
   case hn => exact hφ
   case htop => exact hφ
   case hlo => exact hlim
-  case hneed => show a.lo.toNat + (144 + nd) + 8 ≤ (s.regs.rsp.toBitVec - 8#64).toNat; omega
+  case hneed => show a.lo.toNat + (144 + nd) + 8 ≤ (s.regs.rsp.toBitVec - 8#64).toNat; lia
   case hacc => exact hka
   case hxacc => exact hRacc
   case harea => exact harea'
@@ -223,7 +223,7 @@ theorem r_entryK {k : Nat} (hk : XInfixAt code k)
             (sat_split_retCell h1)
       · exact ⟨h14, h15, ⟨⟨hdi, hin, hlive⟩, rfl, htb⟩, hR1, Nat.le_trans hΦ1 hφ, hlim, hneed, hroom⟩
       · exact ⟨hka.of_geom hG1, hra, ⟨hRacc, hbacc⟩, harea⟩
-      · exact StackArea.guard (slack := 0) harea (by have := harea.1; omega)
+      · exact StackArea.guard (slack := 0) harea (by have := harea.1; lia)
       · intro st hst
         exact Or.inl (tail_outK T x1 φ1 (ConLecheX86.F2.Prove.F11.IGeom.of_kgeom T hG1) hΦ1 hext1_pk hkeep1 hbp1 hsp
           ⟨hbx, hbp, h12, h13, h14', h15'⟩ hkept hst)
@@ -235,7 +235,7 @@ theorem bound_meets_codeK {k : Nat} (hk : XInfixAt code k)
     (hct : (ctorsC T nd).Meets 0 (Kraken.Labels.label! "ib_check_ctors")) :
     (boundKC T FA nd).Meets 0 (Kraken.Labels.label! "ib_check_bound") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   simp only [BitVec.sub_zero, memRegion_zero, emp_sepConj] at hmem
   exact (cutsK T FA nd x R ra t).runs_label

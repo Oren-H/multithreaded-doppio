@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.Compose.Bridge.MakerLListX
 import ConLecheX86.Prove.Store.MkLListLemmas
 import AsmRead
@@ -184,7 +184,7 @@ theorem mkLListK_g4_of_mkLListCRM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (
       xentU
     · exact ConLecheX86.F2.Compose.Bridge.LeafMakersA.intern_atC2 hst hset hm'
 
-theorem mkLListK_g4_of_textM {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_llist k)
+theorem mkLListK_g4_of_textM {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_llist k)
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
     (T : ConLecheX86.F2.Prove.F11.TierI) (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) (nd : Nat) :
     (ConLecheX86.F2.Prove.F11.G4.mkLListK T nd).Meets 0 (Kraken.Labels.label! "st_mk_llist") :=

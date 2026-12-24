@@ -145,17 +145,17 @@ theorem NsRoomOK.mono {ns : NestState} {rt rt' : BitVec 64} (h : NsRoomOK ns rt)
     NsRoomOK ns rt' := Nat.le_trans h hr
 
 theorem NsRoomOK.of_empty {ns : NestState} (h : ns.ctorNfs.size = 0) (rt : BitVec 64) : NsRoomOK ns rt := by
-  unfold NsRoomOK; omega
+  unfold NsRoomOK; lia
 
 /-- The count is below `2^59`: `NC_NNFS + 1` does not wrap, and an 8-byte table of it fits. -/
 theorem NsRoomOK.size_lt {ns : NestState} {rt : BitVec 64} (h : NsRoomOK ns rt) : ns.ctorNfs.size < 2 ^ 59 := by
-  unfold NsRoomOK at h; have := rt.isLt; omega
+  unfold NsRoomOK at h; have := rt.isLt; lia
 
 /-- A push whose record ends at most at the new top. -/
 theorem NsRoomOK.push {ns : NestState} {nf : NestCtorNf} {rt a rt' : BitVec 64} (h : NsRoomOK ns rt)
     (ha : rt.toNat ≤ a.toNat) (hb : a.toNat + 40 ≤ rt'.toNat) :
     NsRoomOK { ns with ctorNfs := ns.ctorNfs.push nf } rt' := by
-  unfold NsRoomOK at h ⊢; simp only [Array.size_push]; omega
+  unfold NsRoomOK at h ⊢; simp only [Array.size_push]; lia
 
 /-! ## PROG segments (read-only), with the holes' base and index count -/
 

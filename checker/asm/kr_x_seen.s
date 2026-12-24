@@ -6,7 +6,7 @@ kr_x_seen:
     testl $1024, 0(%r15,%rdi,4)
     jne kr_x_seen__two
     movl $7, %r9d
-    leaq (,%rdi,4), %rax
+    leaq 15360(,%rdi,4), %rax
     andq 560(%r14), %rax
     movq 880(%r14), %r8
 kr_x_seen__probe:
@@ -62,7 +62,7 @@ kr_x_seen_by:
     testl $1024, 0(%r15,%rdi,4)
     jne kr_x_seen_by__two
     movl $7, %r9d
-    leaq (,%rdi,4), %rax
+    leaq 15360(,%rdi,4), %rax
     andq 560(%r14), %rax
     movq 880(%r14), %r8
 kr_x_seen_by__probe:

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.TierF11M
@@ -34,8 +34,8 @@ open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F7 (cStackSlack)
 
 theorem sum_ctor_closed_of_two [XHost] {code ro : Program} [ConLecheX86.Compose.HostOf code ro]
-    (P_st_mk_lzero : ConLecheX86.Text.Version26.fn.st_mk_lzero <:+: code)
-    (P_st_gen_fix : ConLecheX86.Text.Version26.fn.st_gen_fix <:+: code)
+    (P_st_mk_lzero : ConLecheX86.Text.Version29.fn.st_mk_lzero <:+: code)
+    (P_st_gen_fix : ConLecheX86.Text.Version29.fn.st_gen_fix <:+: code)
     (P_ib_struct_ctor_resid : ConLecheX86.Text.F2.fn.ib_struct_ctor_resid <:+: code)
     (P_ib_check_struct_doms : ConLecheX86.Text.F2.fn.ib_check_struct_doms <:+: code)
     (P_ib_param_levels : ConLecheX86.Text.F2.fn.ib_param_levels <:+: code)
@@ -74,8 +74,8 @@ theorem sum_ctor_closed_of_two [XHost] {code ro : Program} [ConLecheX86.Compose.
       (ConLecheX86.F2.Prove.F11.Leaf.ParamLevels.ib_param_levels_meets T h_pl c_pl cR hcR24 hc_pl hlp hll)
       hmcR hmbR hslR)
     hop
-    (ConLecheX86.F2.Prove.F11.Leaf.StructDoms.ib_check_struct_doms_meets T h_sd nd (by omega) hdq)
-    (ConLecheX86.F2.Prove.F11.Leaf.ParamLevels.ib_param_levels_meets T h_pl c_pl nd (by omega) hc_pl hlp hll)
+    (ConLecheX86.F2.Prove.F11.Leaf.StructDoms.ib_check_struct_doms_meets T h_sd nd (by lia) hdq)
+    (ConLecheX86.F2.Prove.F11.Leaf.ParamLevels.ib_param_levels_meets T h_pl c_pl nd (by lia) hc_pl hlp hll)
     hmc hsl
     (ConLecheX86.F2.Compose.Bridge.allocIC_of_ibAllocC T nd
       (ConLecheX86.F2.Compose.Closed.ib_alloc_closed h_al))
@@ -83,8 +83,8 @@ theorem sum_ctor_closed_of_two [XHost] {code ro : Program} [ConLecheX86.Compose.
 
 theorem ctors_closed_of_two [XHost] {code ro : Program} [ConLecheX86.Compose.HostOf code ro]
     (P_ib_check_sum_ctor : ConLecheX86.Text.F2.fn.ib_check_sum_ctor <:+: code)
-    (P_st_mk_lzero : ConLecheX86.Text.Version26.fn.st_mk_lzero <:+: code)
-    (P_st_gen_fix : ConLecheX86.Text.Version26.fn.st_gen_fix <:+: code)
+    (P_st_mk_lzero : ConLecheX86.Text.Version29.fn.st_mk_lzero <:+: code)
+    (P_st_gen_fix : ConLecheX86.Text.Version29.fn.st_gen_fix <:+: code)
     (P_ib_struct_ctor_resid : ConLecheX86.Text.F2.fn.ib_struct_ctor_resid <:+: code)
     (P_ib_check_struct_doms : ConLecheX86.Text.F2.fn.ib_check_struct_doms <:+: code)
     (P_ib_param_levels : ConLecheX86.Text.F2.fn.ib_param_levels <:+: code)
@@ -119,7 +119,7 @@ theorem ctors_closed_of_two [XHost] {code ro : Program} [ConLecheX86.Compose.Hos
       P_ib_check_struct_doms P_ib_param_levels P_ib_field_sorts P_ib_alloc P_spine
       T h_sc c nd hnd cR hcR hcR24 c_pl hc_pl hcv hsp hdq hlp hll hmcR hmbR hslR hop hfs hmc hsl hcr)
 
-theorem ctors_atM {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ro]
+theorem ctors_atM {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (hcv : ∀ nd : Nat, ConLecheX86.F2.Prove.F9.Arms.ccvNeed ≤ nd →
       (ConLecheX86.F2.Prove.F11.G2.SumCtor.ccvEC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nd).Meets 0
@@ -162,7 +162,7 @@ theorem ctors_atM {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86
   have hcc : ConLecheX86.F2.Prove.F9.Arms.ccvNeed = 2096 := by
     unfold ConLecheX86.F2.Prove.F9.Arms.ccvNeed ConLecheX86.F2.Prove.F9.Arms.calleeNeed; rfl
   rw [hcc] at hccv
-  exact ctors_closed_of_two (code := ConLecheX86.Text.Version26.code) (ro := ro)
+  exact ctors_closed_of_two (code := ConLecheX86.Text.Version29.code) (ro := ro)
     ConLecheX86.F2.Compose.Placed3.inf3t_F11G2_1_ib_check_sum_ctor
     ConLecheX86.F2.Compose.Placed3.inf3t_Pa1_st_mk_lzero
     ConLecheX86.F2.Compose.Placed3.inf3t_F2GenD10_st_gen_fix
@@ -172,10 +172,10 @@ theorem ctors_atM {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86
     ConLecheX86.F2.Compose.Placed3.inf3t_F11Leaf1_ib_field_sorts
     ConLecheX86.F2.Compose.Placed3.inf3t_F11G0_1_ib_alloc
     ConLecheX86.F2.Compose.Placed3.inf3t_F5B1_spine
-    (ConLecheX86.F2.Compose.TierM.tierOfMR M V) hk 48 nd (by omega) 24 (by omega) (by omega)
-    0 (by unfold cStackSlack; omega)
-    (hcv nd (by rw [hcc]; omega)) (hsp nd (by rw [hcc]; omega)) hdq hlp hll hmcR hmbR hslR
-    (hop nd (by rw [hcc]; omega)) (hfs nd (by rw [hcc]; omega))
-    (hmc nd (by rw [hcc]; omega)) (hsl nd (by rw [hcc]; omega)) (hcr nd (by rw [hcc]; omega))
+    (ConLecheX86.F2.Compose.TierM.tierOfMR M V) hk 48 nd (by lia) 24 (by lia) (by lia)
+    0 (by unfold cStackSlack; lia)
+    (hcv nd (by rw [hcc]; lia)) (hsp nd (by rw [hcc]; lia)) hdq hlp hll hmcR hmbR hslR
+    (hop nd (by rw [hcc]; lia)) (hfs nd (by rw [hcc]; lia))
+    (hmc nd (by rw [hcc]; lia)) (hsl nd (by rw [hcc]; lia)) (hcr nd (by rw [hcc]; lia))
 
 end ConLecheX86.F2.Compose.Supply.CtorsPortM

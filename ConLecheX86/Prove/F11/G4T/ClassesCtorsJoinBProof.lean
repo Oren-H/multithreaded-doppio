@@ -75,15 +75,15 @@ omit [XHost] in
 theorem jb_drop3 (cw : List (BitVec 64)) (i : Nat) (h : 3 * i + 3 ≤ cw.length) :
     cw.drop (3 * i) = cw.getD (3 * i) 0#64 :: cw.getD (3 * i + 1) 0#64 :: cw.getD (3 * i + 2) 0#64 ::
       cw.drop (3 * i + 3) := by
-  have hd : cw.drop (3 * i) = cw[3 * i] :: cw.drop (3 * i + 1) := List.drop_eq_getElem_cons (by omega)
-  have hd1 : cw.drop (3 * i + 1) = cw[3 * i + 1] :: cw.drop (3 * i + 2) := List.drop_eq_getElem_cons (by omega)
-  have hd2 : cw.drop (3 * i + 2) = cw[3 * i + 2] :: cw.drop (3 * i + 3) := List.drop_eq_getElem_cons (by omega)
+  have hd : cw.drop (3 * i) = cw[3 * i] :: cw.drop (3 * i + 1) := List.drop_eq_getElem_cons (by lia)
+  have hd1 : cw.drop (3 * i + 1) = cw[3 * i + 1] :: cw.drop (3 * i + 2) := List.drop_eq_getElem_cons (by lia)
+  have hd2 : cw.drop (3 * i + 2) = cw[3 * i + 2] :: cw.drop (3 * i + 3) := List.drop_eq_getElem_cons (by lia)
   have g0 : cw.getD (3 * i) 0#64 = cw[3 * i] := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia)]; rfl
   have g1 : cw.getD (3 * i + 1) 0#64 = cw[3 * i + 1] := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia)]; rfl
   have g2 : cw.getD (3 * i + 2) 0#64 = cw[3 * i + 2] := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia)]; rfl
   rw [hd, hd1, hd2, g0, g1, g2]
 
 /-- **The CS entry `j`'s three words and its LPS list** out of a CS array (the rest any bytes). -/
@@ -92,9 +92,9 @@ theorem jb_cs_entry (C : BitVec 64) (cw : List (BitVec 64)) (cs : List (CValH ×
     (C ↦₆₄ᵣ* cw) ⊢
       ((C + BitVec.ofNat 64 (24 * j)) ↦₆₄ᵣ*
           [cw.getD (3 * j) 0#64, cw.getD (3 * j + 1) 0#64, cw.getD (3 * j + 2) 0#64]) ∗ anyHeap := by
-  have h3 : 3 * j + 3 ≤ cw.length := by omega
+  have h3 : 3 * j + 3 ≤ cw.length := by lia
   have ec : ∀ (a b c : BitVec 64) (l : List (BitVec 64)), a :: b :: c :: l = [a, b, c] ++ l := fun _ _ _ _ => rfl
-  rw [wordsRO_split C cw (3 * j), List.length_take, Nat.min_eq_left (by omega), show 8 * (3 * j) = 24 * j by omega,
+  rw [wordsRO_split C cw (3 * j), List.length_take, Nat.min_eq_left (by lia), show 8 * (3 * j) = 24 * j by lia,
     jb_drop3 cw j h3, ec, WordList.wordsRO_append]
   have e : ∀ A1 X1 A2 : SepProp, (A1 ∗ (X1 ∗ A2)) = X1 ∗ (A1 ∗ A2) := by intros; ac_rfl
   rw [e]; exact sepConj_mono_right (entails_anyHeap _)
@@ -110,7 +110,7 @@ theorem jb_cs_close1 {C : BitVec 64} {cw : List (BitVec 64)} {cs : List (CValH �
   refine entails_trans ?_ (sepExists_intro [cw.getD (3 * j) 0#64, cw.getD (3 * j + 1) 0#64, cw.getD (3 * j + 2) 0#64])
   have hr : CsRep [cs[j]] [cw.getD (3 * j) 0#64, cw.getD (3 * j + 1) 0#64, cw.getD (3 * j + 2) 0#64] := by
     refine ⟨rfl, fun j' hj' => ?_⟩
-    have e : j' = 0 := by simp at hj'; omega
+    have e : j' = 0 := by simp at hj'; lia
     subst e
     exact hrep.2 j hj
   have hd : RdOK (C + BitVec.ofNat 64 (24 * j)) (8 * 3) := by
@@ -119,10 +119,10 @@ theorem jb_cs_close1 {C : BitVec 64} {cw : List (BitVec 64)} {cs : List (CValH �
       rw [BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat]
     rw [e, hrep.1]
     have := Nat.mod_le (24 * j) (2 ^ 64)
-    omega
+    lia
   have hl1 : CsLps Loc [cs[j]] [cw.getD (3 * j) 0#64, cw.getD (3 * j + 1) 0#64, cw.getD (3 * j + 2) 0#64] := by
     intro j' hj'
-    have e : j' = 0 := by simp at hj'; omega
+    have e : j' = 0 := by simp at hj'; lia
     subst e
     exact hloc j hj
   rw [pure_sepConj_of_true ⟨hr, hl1, hd⟩]

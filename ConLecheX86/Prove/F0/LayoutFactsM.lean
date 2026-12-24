@@ -60,11 +60,11 @@ theorem _root_.ConLecheX86.Prove.F0.LayoutMap.LMap.Is.limit_range {M : LMap} {L 
   have h2 := hok.words_le
   rcases h with ⟨rfl, -⟩ | ⟨rfl, hL, -⟩
   · exact ⟨by decide, by decide⟩
-  · refine ⟨?_, by simp only [C_ARENA_WORDS] at h1 h2; omega⟩
+  · refine ⟨?_, by simp only [C_ARENA_WORDS] at h1 h2; lia⟩
     show 1 ≤ smArenaLimit L
     simp only [smArenaLimit, smArenaWords, smTopBytes, W_SMALL_MIN, W_ARENA_SM, EL_WORD_SHIFT, C_IDMAP_SM,
       C_HOISTIX_SM, C_ARENA_WORDS] at hL ⊢
-    omega
+    lia
 
 /-! The regions' ends, one lemma each (from `LMap.OK.inside`). -/
 
@@ -84,7 +84,7 @@ theorem _root_.ConLecheX86.Prove.F0.LayoutMap.LMap.Is.tgen_geom {M : LMap} {L : 
   · exact ⟨by decide, by decide⟩
   · have hG : W_TGEN_SM + 8 * 2 ^ C_TGEN_MAXLOG_SM ≤ W_ARENA_SM := by decide
     exact ⟨show W_TGEN_SM % 8 = 0 by decide,
-      show W_TGEN_SM + 8 * 2 ^ C_TGEN_MAXLOG_SM ≤ W_ARENA_SM + 8 * smArenaWords L by omega⟩
+      show W_TGEN_SM + 8 * 2 ^ C_TGEN_MAXLOG_SM ≤ W_ARENA_SM + 8 * smArenaWords L by lia⟩
 
 variable [XHost]
 

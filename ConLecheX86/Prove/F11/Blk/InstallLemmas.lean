@@ -59,7 +59,7 @@ theorem tabOf_frame {ws ws' : List (BitVec 64)} {lim o : Nat} (c : CInfoH) (ha :
     (hin : kindOf ws o = 4 → c5Of ws o ≠ 0 → c5Of ws o + tableWords (fld (ws.getD (c5Of ws o) 0) 32 32) ≤ lim) :
     (if kindOf ws' o = 4 ∧ c5Of ws' o ≠ 0 then some (tableAt ws' (c5Of ws' o) c) else none) =
       (if kindOf ws o = 4 ∧ c5Of ws o ≠ 0 then some (tableAt ws (c5Of ws o) c) else none) := by
-  rw [kindOf_frame ha (by omega), c5Of_frame ha (by omega)]
+  rw [kindOf_frame ha (by lia), c5Of_frame ha (by lia)]
   by_cases hc : kindOf ws o = 4 ∧ c5Of ws o ≠ 0
   · rw [if_pos hc, if_pos hc, tableAt_frame c (hin hc.1 hc.2) ha]
   · rw [if_neg hc, if_neg hc]
@@ -120,7 +120,7 @@ where a record STARTS; the laid-out frames need where it ENDS.) -/
 theorem chain_tile_le (ws : List (BitVec 64)) (j0 n : Nat) :
     ∀ (i o : Nat), i < n → (chainOffs ws j0 n)[i]? = some o → o + crecSize ws o ≤ chainEnd ws j0 n := by
   induction n generalizing j0 with
-  | zero => intro i o hi _; omega
+  | zero => intro i o hi _; lia
   | succ n ih =>
     intro i o hi ho
     rw [chainOffs_succ] at ho
@@ -131,7 +131,7 @@ theorem chain_tile_le (ws : List (BitVec 64)) (j0 n : Nat) :
       exact le_chainEnd ws n _
     | succ i =>
       simp only [List.getElem?_cons_succ] at ho
-      exact ih (j0 := j0 + crecSize ws j0) i o (by omega) ho
+      exact ih (j0 := j0 + crecSize ws j0) i o (by lia) ho
 
 theorem blockAt_tile_le {ws : List (BitVec 64)} {et j0 : Nat} {L : List CInfoH} (hB : BlockAt ws et j0 L)
     {i o : Nat} (hi : i < L.length) (ho : (chainOffs ws j0 L.length)[i]? = some o) :
@@ -152,15 +152,15 @@ theorem blockAt_laid_step {e : EnvImg} {j0 : Nat} {L : List CInfoH} {c : CInfoH}
   by_cases hi : i < L.length
   · rw [List.getElem?_append_left hi] at hc'
     rw [List.getElem?_append_left (by rw [hlen]; exact hi)] at ho
-    have h1 : 1 ≤ e.et := by have := (hB.crec i c' o hc' ho).1; omega
+    have h1 : 1 ≤ e.et := by have := (hB.crec i c' o hc' ho).1; lia
     exact (hB.laid i c' o hc' ho).frame (hB.crec i c' o hc' ho)
       (Laid.tileAgree_of_below (blockAt_tile_le hB hi ho) (hB.laid i c' o hc' ho).1.1 h1 ha)
-  · rw [List.getElem?_append_right (by omega)] at hc'
-    rw [List.getElem?_append_right (by rw [hlen]; omega), hlen] at ho
+  · rw [List.getElem?_append_right (by lia)] at hc'
+    rw [List.getElem?_append_right (by rw [hlen]; lia), hlen] at ho
     have hi' : i - L.length = 0 := by
       rcases Nat.eq_zero_or_pos (i - L.length) with h0 | h0
       · exact h0
-      · rw [List.getElem?_eq_none (by simp; omega)] at hc'; cases hc'
+      · rw [List.getElem?_eq_none (by simp; lia)] at hc'; cases hc'
     rw [hi'] at hc' ho
     simp only [List.getElem?_cons_zero, Option.some.injEq] at hc' ho
     subst hc'
@@ -181,17 +181,17 @@ theorem blockAt_thm0_step {e : EnvImg} {j0 : Nat} {L : List CInfoH} {c : CInfoH}
     have hb : o + 6 ≤ e.et :=
       (hB.crec i (L[i]'hi) o (List.getElem?_eq_getElem hi) ho).1
     have hk' : kindOf e.ews o = 3 := by
-      unfold kindOf at hk ⊢; rw [← ha o (by omega)]; exact hk
+      unfold kindOf at hk ⊢; rw [← ha o (by lia)]; exact hk
     have hz := hB.thm0 i o ho hk'
-    have hw2 : ws'.getD (o + 2 + 1 / 2) 0 = e.ews.getD (o + 2 + 1 / 2) 0 := ha _ (by omega)
+    have hw2 : ws'.getD (o + 2 + 1 / 2) 0 = e.ews.getD (o + 2 + 1 / 2) 0 := ha _ (by lia)
     show ConLecheX86.Prove.Env.u32At ws' (o + 2) 1 = 0
     unfold ConLecheX86.Prove.Env.u32At at hz ⊢
     rw [hw2]; exact hz
-  · rw [List.getElem?_append_right (by rw [hlen]; omega), hlen] at ho
+  · rw [List.getElem?_append_right (by rw [hlen]; lia), hlen] at ho
     have hi' : i - L.length = 0 := by
       rcases Nat.eq_zero_or_pos (i - L.length) with h0 | h0
       · exact h0
-      · rw [List.getElem?_eq_none (by simp; omega)] at ho; cases ho
+      · rw [List.getElem?_eq_none (by simp; lia)] at ho; cases ho
     rw [hi'] at ho
     simp only [List.getElem?_cons_zero, Option.some.injEq] at ho
     subst ho
@@ -204,7 +204,7 @@ theorem blockAt_step {e : EnvImg} {j0 sz : Nat} {L : List CInfoH} {c : CInfoH} {
     BlockAt ws' (e.et + sz) j0 (L ++ [c]) ∧
       chainOffs ws' j0 (L.length + 1) = chainOffs e.ews j0 L.length ++ [e.et] := by
   obtain ⟨_, _, ha, _, hsz, hcr, htb, hL⟩ := hm
-  have hlt : ∀ p ∈ chainOffs e.ews j0 L.length, p < e.et := fun p hp => by have := blockAt_offs_lt hB p hp; omega
+  have hlt : ∀ p ∈ chainOffs e.ews j0 L.length, p < e.et := fun p hp => by have := blockAt_offs_lt hB p hp; lia
   obtain ⟨hfo, hfe⟩ := chain_frame ha L.length j0 hlt
   have hlast := hB.last
   have hoffs : chainOffs ws' j0 (L.length + 1) = chainOffs e.ews j0 L.length ++ [e.et] := by
@@ -216,13 +216,13 @@ theorem blockAt_step {e : EnvImg} {j0 sz : Nat} {L : List CInfoH} {c : CInfoH} {
     by_cases hi : i < L.length
     · rw [List.getElem?_append_left hi] at hc'
       rw [List.getElem?_append_left (by rw [hlen]; exact hi)] at ho
-      exact ((hB.crec i c' o hc' ho).frame ha).mono (by omega)
-    · rw [List.getElem?_append_right (by omega)] at hc'
-      rw [List.getElem?_append_right (by rw [hlen]; omega), hlen] at ho
+      exact ((hB.crec i c' o hc' ho).frame ha).mono (by lia)
+    · rw [List.getElem?_append_right (by lia)] at hc'
+      rw [List.getElem?_append_right (by rw [hlen]; lia), hlen] at ho
       have hi' : i - L.length = 0 := by
         rcases Nat.eq_zero_or_pos (i - L.length) with h0 | h0
         · exact h0
-        · rw [List.getElem?_eq_none (by simp; omega)] at hc'; cases hc'
+        · rw [List.getElem?_eq_none (by simp; lia)] at hc'; cases hc'
       rw [hi'] at hc' ho
       simp only [List.getElem?_cons_zero, Option.some.injEq] at hc' ho
       subst hc' ho
@@ -232,17 +232,17 @@ theorem blockAt_step {e : EnvImg} {j0 sz : Nat} {L : List CInfoH} {c : CInfoH} {
     by_cases hi : i < L.length
     · rw [List.getElem?_append_left (by rw [hlen]; exact hi)] at ho
       have hb : o + 6 ≤ e.et := blockAt_offs_lt hB o (List.mem_of_getElem? ho)
-      rw [kindOf_frame ha (by omega)] at h4
-      rw [c5Of_frame ha (by omega)] at h5 ⊢
+      rw [kindOf_frame ha (by lia)] at h4
+      rw [c5Of_frame ha (by lia)] at h5 ⊢
       have hin := hB.tables_in i o ho h4 h5
-      have hlt5 : c5Of e.ews o < e.et := by unfold tableWords at hin; omega
+      have hlt5 : c5Of e.ews o < e.et := by unfold tableWords at hin; lia
       rw [ha _ hlt5]
-      omega
-    · rw [List.getElem?_append_right (by rw [hlen]; omega), hlen] at ho
+      lia
+    · rw [List.getElem?_append_right (by rw [hlen]; lia), hlen] at ho
       have hi' : i - L.length = 0 := by
         rcases Nat.eq_zero_or_pos (i - L.length) with h0 | h0
         · exact h0
-        · rw [List.getElem?_eq_none (by simp; omega)] at ho; cases ho
+        · rw [List.getElem?_eq_none (by simp; lia)] at ho; cases ho
       rw [hi'] at ho
       simp only [List.getElem?_cons_zero, Option.some.injEq] at ho
       subst ho
@@ -290,7 +290,7 @@ theorem blockTabs_step {e : EnvImg} {j0 sz : Nat} {L : List CInfoH} {c : CInfoH}
       rw [if_neg h5]; rfl
     | some t =>
       obtain ⟨h4, hlt, _, _, htab⟩ := htb
-      have h5 : kindOf ws' e.et = 4 ∧ c5Of ws' e.et ≠ 0 := ⟨h4, by omega⟩
+      have h5 : kindOf ws' e.et = 4 ∧ c5Of ws' e.et ≠ 0 := ⟨h4, by lia⟩
       rw [if_pos h5, htab]; rfl
 
 /-- **The block's records hand out `Laid.FireDead`**, at any words that agree below `et` and any later store:

@@ -141,14 +141,14 @@ theorem lends_ms : ∀ (A q : BitVec 64) (n : Nat) (ms : List TargetMajor)
   | A, q, n, M :: ms, tm0 :: msw, z, hA, hq, hn => by
     unfold msOwned msLent
     have hA' : RdOK A (64 + 64 * ms.length) := by
-      have e : 64 * (M :: ms).length = 64 + 64 * ms.length := by simp; omega
+      have e : 64 * (M :: ms).length = 64 + 64 * ms.length := by simp; lia
       rwa [e] at hA
     have hq' : RdOK q (8 * n + 8 * n * ms.length) := by
       have e : 8 * n * (M :: ms).length = 8 * n + 8 * n * ms.length := by
-        simp only [List.length_cons, Nat.mul_add, Nat.mul_one]; omega
+        simp only [List.length_cons, Nat.mul_add, Nat.mul_one]; lia
       rwa [e] at hq
-    refine Lends.sepConj (lends_tmaj (gl_rdOK_le hA' (by omega)) fun Tb hT =>
-      gl_rdOK_at (gl_rdOK_le hq' (by omega)) (hn M (by simp)) hT) ?_
+    refine Lends.sepConj (lends_tmaj (gl_rdOK_le hA' (by lia)) fun Tb hT =>
+      gl_rdOK_at (gl_rdOK_le hq' (by lia)) (hn M (by simp)) hT) ?_
     exact lends_ms _ _ n ms msw z.tail (gl_rdOK_shift hA') (gl_rdOK_shift hq')
       fun M' hM => hn M' (by simp [hM])
 
@@ -163,11 +163,11 @@ theorem lends_msPartOwned (a : IArgs T GA) (g : G T) (z : List (List (BitVec 64)
   obtain ⟨-, hw, hn⟩ := h
   refine lends_sepExists_left fun msw => lends_pureL fun _ => ?_
   have he : msEnd T a g - (slotW T g 5).toNat = 64 * nCls T a + 8 * a.a.tbl.length * nCls T a := by
-    unfold msEnd; omega
+    unfold msEnd; lia
   rw [he] at hw
   have hr := RdOK.of_wr hw
   refine lends_ms _ _ _ g.ms2 msw z ?_ ?_ hn
-  · rw [hlen]; exact gl_rdOK_le hr (by omega)
+  · rw [hlen]; exact gl_rdOK_le hr (by lia)
   · rw [hlen]; exact gl_rdOK_shift hr
 
 /-! ## formerTysC -/
@@ -216,23 +216,23 @@ theorem lends_roomRecs : ∀ (rs : List (BitVec 64 × List (BitVec 64))) (lo hi 
     have hhi := hi.isLt
     have hr1 : RdOK r.1 (8 * r.2.length) := by
       intro j hj
-      have hx := hacc (r.1.toNat - lo.toNat + j) (by omega)
+      have hx := hacc (r.1.toNat - lo.toNat + j) (by lia)
       rwa [show (lo.toNat + (r.1.toNat - lo.toNat + j)) % 2 ^ 64 = (r.1.toNat + j) % 2 ^ 64 from by
-        congr 1; omega] at hx
+        congr 1; lia] at hx
     have hlo' : (r.1 + BitVec.ofNat 64 (8 * r.2.length)).toNat = r.1.toNat + 8 * r.2.length := by
-      rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega : 8 * r.2.length < 2 ^ 64),
-        Nat.mod_eq_of_lt (by omega : r.1.toNat + 8 * r.2.length < 2 ^ 64)]
+      rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia : 8 * r.2.length < 2 ^ 64),
+        Nat.mod_eq_of_lt (by lia : r.1.toNat + 8 * r.2.length < 2 ^ 64)]
     have hacc' : RdOK (r.1 + BitVec.ofNat 64 (8 * r.2.length))
         (hi.toNat - (r.1 + BitVec.ofNat 64 (8 * r.2.length)).toNat) := by
       intro j hj
       rw [hlo'] at hj ⊢
-      have hx := hacc (r.1.toNat - lo.toNat + 8 * r.2.length + j) (by omega)
+      have hx := hacc (r.1.toNat - lo.toNat + 8 * r.2.length + j) (by lia)
       rwa [show (lo.toNat + (r.1.toNat - lo.toNat + 8 * r.2.length + j)) % 2 ^ 64
-        = (r.1.toNat + 8 * r.2.length + j) % 2 ^ 64 from by congr 1; omega] at hx
+        = (r.1.toNat + 8 * r.2.length + j) % 2 ^ 64 from by congr 1; lia] at hx
     refine Lends.mono (Lends.sepConj (Lends.keep _) (Lends.sepConj (Lends.pointsToWords64 r.1 r.2)
       (lends_roomRecs rs _ hi hacc'))) ?_
     rw [emp_sepConj]
-    exact pure_intro ⟨hr1, by omega⟩
+    exact pure_intro ⟨hr1, by lia⟩
 
 theorem roPlain_recsRO : ∀ rs : List (BitVec 64 × List (BitVec 64)), ROPlain (recsRO rs)
   | [] => by unfold recsRO; exact ROPlain.emp
@@ -297,14 +297,14 @@ theorem cctRO_of (rs : List (BitVec 64 × List (BitVec 64))) (y : ClassCtor) (lw
     (b ↦₆₄ᵣ* lw) ∗ recsRO rs ⊢ ConLecheX86.Prove.F11.CctRO aw y ∗ anyHeap := by
   subst ha
   have hb : (b + BitVec.ofNat 64 (8 * k)).toNat = b.toNat + 8 * k := by
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega : 8 * k < 2 ^ 64),
-      Nat.mod_eq_of_lt (by omega : b.toNat + 8 * k < 2 ^ 64)]
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia : 8 * k < 2 ^ 64),
+      Nat.mod_eq_of_lt (by lia : b.toNat + 8 * k < 2 ^ 64)]
   have hrdA : RdOK (b + BitVec.ofNat 64 (8 * k)) 24 := by
     intro j hj
     rw [hb]
-    have hx := hrd (8 * k + j) (by omega)
+    have hx := hrd (8 * k + j) (by lia)
     rwa [show (b.toNat + (8 * k + j)) % 2 ^ 64 = (b.toNat + 8 * k + j) % 2 ^ 64 from by
-      congr 1; omega] at hx
+      congr 1; lia] at hx
   refine entails_trans (sepConj_mono (words64RO_sub b lw k 3 hk) (recsRO_mem rs ka _ hmem)) ?_
   refine entails_trans any_pair (sepConj_mono_left ?_)
   refine entails_trans (Entails.of_eq (show
@@ -338,23 +338,23 @@ theorem cctArrRO_of : ∀ (ys : List ClassCtor) (rs : List (BitVec 64 × List (B
     unfold ConLecheX86.Prove.F11.cctArrRO
     obtain ⟨ka, hok, hmem, hnk, hks⟩ := hfs 0 (by simp)
     simp only [List.getElem_cons_zero, Nat.mul_zero, Nat.add_zero] at hok hmem hnk hks
-    have hlen : 3 * (y :: ys).length = 3 + 3 * ys.length := by simp; omega
+    have hlen : 3 * (y :: ys).length = 3 + 3 * ys.length := by simp; lia
     rw [hlen] at hk
     have ha' : a + 24#64 = b + BitVec.ofNat 64 (8 * (k + 3)) := by
       rw [ha, BitVec.add_assoc]
       congr 1
       apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-      omega
+      lia
     have hro : ROPlain ((b ↦₆₄ᵣ* lw) ∗ recsRO rs) :=
       (ROPlain.pointsToWords64RO _ _).sepConj (roPlain_recsRO rs)
     refine entails_trans (Lend.dup hro) (entails_trans (sepConj_mono
-      (cctRO_of rs y lw b a ka k (by omega) ha hrd hnw hok hmem hnk hks)
-      (cctArrRO_of ys rs lw b (a + 24#64) (k + 3) (by omega) ha' hrd hnw ?_)) any_pair)
+      (cctRO_of rs y lw b a ka k (by lia) ha hrd hnw hok hmem hnk hks)
+      (cctArrRO_of ys rs lw b (a + 24#64) (k + 3) (by lia) ha' hrd hnw ?_)) any_pair)
     intro j hj
-    obtain ⟨ka', hok', hmem', hnk', hks'⟩ := hfs (j + 1) (by simp; omega)
+    obtain ⟨ka', hok', hmem', hnk', hks'⟩ := hfs (j + 1) (by simp; lia)
     refine ⟨ka', ?_, ?_, ?_, ?_⟩
-    · rw [show k + 3 + 3 * j = k + 3 * (j + 1) from by omega]
+    · rw [show k + 3 + 3 * j = k + 3 * (j + 1) from by lia]
       simpa using hok'
     · simpa using hmem'
     · simpa using hnk'
@@ -368,14 +368,14 @@ theorem cctlRO_of (rs : List (BitVec 64 × List (BitVec 64))) (ys : List ClassCt
   obtain ⟨hlen, h0, hfs⟩ := hok
   refine entails_trans (recsRO_with rs b lw hmem)
     (entails_trans (sepConj_mono_left (pure_elim fun hq => ?_)) any_any)
-  have hrd8 : RdOK b 8 := fun j hj => hq.1 j (by omega)
-  have hys : ys.length < 2 ^ 64 := by omega
+  have hrd8 : RdOK b 8 := fun j hj => hq.1 j (by lia)
+  have hys : ys.length < 2 ^ 64 := by lia
   have hcount : (b ↦₆₄ᵣ* lw) ⊢ (b ↦₆₄ᵣ BitVec.ofNat 64 ys.length) ∗ anyHeap := by
-    refine entails_trans (words64RO_one b lw 0 (by omega)) (sepConj_mono_left (Entails.of_eq ?_))
+    refine entails_trans (words64RO_one b lw 0 (by lia)) (sepConj_mono_left (Entails.of_eq ?_))
     rw [h0]
     try simp
   have harr : (b ↦₆₄ᵣ* lw) ∗ recsRO rs ⊢ ConLecheX86.Prove.F11.cctArrRO (b + 8#64) ys ∗ anyHeap :=
-    cctArrRO_of ys rs lw b (b + 8#64) 1 (by omega)
+    cctArrRO_of ys rs lw b (b + 8#64) 1 (by lia)
       (by congr 1) hq.1 hq.2 hfs
   have hro : ROPlain ((b ↦₆₄ᵣ* lw) ∗ recsRO rs) :=
     (ROPlain.pointsToWords64RO _ _).sepConj (roPlain_recsRO rs)
@@ -405,7 +405,7 @@ theorem cctlsRO_of : ∀ (cw : List (BitVec 64)) (yss : List (List ClassCtor))
     refine entails_trans (sepConj_mono (cctlRO_of rs ys lw c hmem hok)
       (cctlsRO_of cw yss rs (by simpa using hlen) ?_)) any_pair
     intro d hd
-    obtain ⟨lw', hmem', hok'⟩ := hfs (d + 1) (by simp; omega)
+    obtain ⟨lw', hmem', hok'⟩ := hfs (d + 1) (by simp; lia)
     exact ⟨lw', by simpa using hmem', by simpa using hok'⟩
 
 /-- **The CTORS view read-only**, out of the room's records: the array at `A` and every class's CCTL. -/

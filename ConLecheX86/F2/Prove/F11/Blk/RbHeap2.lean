@@ -40,8 +40,8 @@ theorem region_words32 (a : BitVec 64) (k : Nat) (hk : 4 * k ≤ 2 ^ 64) :
     exact entails_trans (pure_intro (P := emp) (rfl : ([] : List (BitVec 32)).length = 0))
       (sepExists_intro (P := fun ws => ⌜ws.length = 0⌝ ∗ X86WP.Heap.pointsToWords32 a ws) [])
   | succ k ih =>
-    rw [show 4 * (k + 1) = 4 + 4 * k by omega, memRegion_split a 4 (4 * k) (by omega)]
-    refine entails_trans (sepConj_mono (memRegion_four a) (ih (a + BitVec.ofNat 64 4) (by omega))) ?_
+    rw [show 4 * (k + 1) = 4 + 4 * k by lia, memRegion_split a 4 (4 * k) (by lia)]
+    refine entails_trans (sepConj_mono (memRegion_four a) (ih (a + BitVec.ofNat 64 4) (by lia))) ?_
     rw [sepExists_sepConj]
     refine sepExists_elim fun v => ?_
     rw [sepConj_sepExists]
@@ -71,11 +71,11 @@ theorem region_words (a : BitVec 64) (n : Nat) (hn : 8 * n ≤ 2 ^ 64) :
     rw [Nat.mul_zero, memRegion_zero] at hh
     exact hh
   | succ n ih =>
-    rw [show 8 * (n + 1) = 8 + 8 * n by omega, memRegion_split a 8 _ (by omega)]
+    rw [show 8 * (n + 1) = 8 + 8 * n by lia, memRegion_split a 8 _ (by lia)]
     intro h hh
     obtain ⟨h1, h2, hd, rfl, h1p, h2p⟩ := hh
     obtain ⟨w, hw⟩ := region8_word a h1 h1p
-    obtain ⟨ws, hws⟩ := ih (a + BitVec.ofNat 64 8) (by omega) h2 h2p
+    obtain ⟨ws, hws⟩ := ih (a + BitVec.ofNat 64 8) (by lia) h2 h2p
     dsimp only at hws
     rw [pure_sepConj] at hws
     refine ⟨w :: ws, ?_⟩
@@ -157,7 +157,7 @@ theorem lo_putW2 (w : BitVec 64) (u v : BitVec 32) :
   simp only [Width.bytes, Nat.reduceMul, Nat.reducePow, Nat.reduceAdd, Nat.mul_zero, Nat.pow_zero,
     Nat.mod_one, Nat.zero_add, Nat.mul_one] at h1 h2
   rw [h2]
-  omega
+  lia
 
 theorem hi_putW2 (w : BitVec 64) (u v : BitVec 32) :
     (putW (putW w 0 .W32 u) 4 .W32 v).toNat / 2 ^ 32 = v.toNat := by
@@ -170,7 +170,7 @@ theorem hi_putW2 (w : BitVec 64) (u v : BitVec 32) :
   simp only [Width.bytes, Nat.reduceMul, Nat.reducePow, Nat.reduceAdd, Nat.mul_zero, Nat.pow_zero,
     Nat.mod_one, Nat.zero_add, Nat.mul_one] at h1 h2
   rw [h2]
-  omega
+  lia
 
 /-- `lo32` of such a word. -/
 theorem lo32_putW2 (w : BitVec 64) (u v : BitVec 32) :

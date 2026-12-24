@@ -39,6 +39,7 @@ structure LineRuns (T : MachineState → Prop) (j : Nat) : Prop where
 /-- **The lines from `k0` on**: by induction on the lines left. -/
 theorem lines_runs {T : MachineState → Prop} (k0 : Nat)
     (hgen : ∀ j p q, k0 ≤ j → j < x.ls.length → GenH LG room dc x (LpFr t.regs.r14.toBitVec R) ra t j p q T)
+    (hdone : ∀ j p q, k0 ≤ j → j < x.ls.length → DoneH LG room dc x (LpFr t.regs.r14.toBitVec R) ra t j p q T)
     (hE : GiveH (LpFr t.regs.r14.toBitVec R) t T)
     (hmade : ∀ j p q, k0 ≤ j → j < x.ls.length → MadeH LG room dc x (LpFr t.regs.r14.toBitVec R) ra t j p q T)
     (hcarry : ∀ j p q, k0 < j → CarryH LG room dc x (LpFr t.regs.r14.toBitVec R) ra t j p q T)
@@ -49,27 +50,27 @@ theorem lines_runs {T : MachineState → Prop} (k0 : Nat)
   induction m with
   | zero =>
     intro j _ h
-    exact ⟨fun p q g s hF _ => absurd hF.lt (by omega), fun p q g s hF _ _ => absurd hF.lt (by omega),
-      fun n _ _ => ⟨fun p q g c0 t0 s hF _ => absurd hF.lt (by omega), fun p q g c0 t0 s hF _ => absurd hF.lt (by omega)⟩,
-      fun w v _ => ⟨fun p q g c0 t0 s hF _ => absurd hF.lt (by omega), fun p q g c0 t0 s hF _ => absurd hF.lt (by omega)⟩⟩
+    exact ⟨fun p q g s hF _ => absurd hF.lt (by lia), fun p q g s hF _ _ => absurd hF.lt (by lia),
+      fun n _ _ => ⟨fun p q g c0 t0 s hF _ => absurd hF.lt (by lia), fun p q g c0 t0 s hF _ => absurd hF.lt (by lia)⟩,
+      fun w v _ => ⟨fun p q g c0 t0 s hF _ => absurd hF.lt (by lia), fun p q g c0 t0 s hF _ => absurd hF.lt (by lia)⟩⟩
   | succ m ih =>
     intro j hj h
     have hline : ∀ j' p q, j ≤ j' → j' < x.ls.length → OnH LG room dc x (LpFr t.regs.r14.toBitVec R) ra t j' p q T ∧
         FnreadH LG room dc x (LpFr t.regs.r14.toBitVec R) ra t j' T p q ∧ IeH LG room dc x (LpFr t.regs.r14.toBitVec R) ra t j' p q T ∧
         AppMkH LG room dc x (LpFr t.regs.r14.toBitVec R) ra t j' p q T :=
-      fun j' p q h1 h2 => appLine_runs hk LG hLG room dc hV hmka x (LpFr t.regs.r14.toBitVec R) ra t j' p q (hgen j' p q (by omega) h2) hE
-        (hmade j' p q (by omega) h2) (fun p' q' => hcarry (j' + 1) p' q' (by omega)) (fun p' q' => (ih (j' + 1) (by omega) (by omega)).re p' q')
+      fun j' p q h1 h2 => appLine_runs hk LG hLG room dc hV hmka x (LpFr t.regs.r14.toBitVec R) ra t j' p q (hgen j' p q (by lia) h2) (hdone j' p q (by lia) h2) hE
+        (hmade j' p q (by lia) h2) (fun p' q' => hcarry (j' + 1) p' q' (by lia)) (fun p' q' => (ih (j' + 1) (by lia) (by lia)).re p' q')
     have hO : Outs LG room dc x ra t T j (LpFr t.regs.r14.toBitVec R) :=
-      { gen := fun j' p q h1 h2 => hgen j' p q (by omega) h2
+      { gen := fun j' p q h1 h2 => hgen j' p q (by lia) h2
         on := fun j' p q h1 h2 => (hline j' p q h1 h2).1
         fnread := fun j' p q h1 h2 => (hline j' p q h1 h2).2.1
         ie := fun j' p q h1 h2 => (hline j' p q h1 h2).2.2.1
         appmk := fun j' p q h1 h2 => (hline j' p q h1 h2).2.2.2
-        lam := fun j' p q h1 h2 g s hF hm => lam_runs hk LG hLG room dc hV hmkl x 0 (by decide) _ ra t j' p q g (hgen j' p q (by omega) h2) hE (hmade j' p q (by omega) h2) hF hm
-        pi := fun j' p q h1 h2 g s hF hm => pi_runs hk LG hLG room dc hV hmkp x 0 (by decide) _ ra t j' p q g (hgen j' p q (by omega) h2) hE (hmade j' p q (by omega) h2) hF hm
-        carry := fun j' p q h1 _ => hcarry j' p q (by omega)
-        step := fun j' p q h1 _ => hstep j' p q (by omega)
-        next := fun j' p q h1 _ => hnext j' p q (by omega)
+        lam := fun j' p q h1 h2 g s hF hm => lam_runs hk LG hLG room dc hV hmkl x 0 (by decide) _ ra t j' p q g (hgen j' p q (by lia) h2) hE (hmade j' p q (by lia) h2) hF hm
+        pi := fun j' p q h1 h2 g s hF hm => pi_runs hk LG hLG room dc hV hmkp x 0 (by decide) _ ra t j' p q g (hgen j' p q (by lia) h2) hE (hmade j' p q (by lia) h2) hF hm
+        carry := fun j' p q h1 _ => hcarry j' p q (by lia)
+        step := fun j' p q h1 _ => hstep j' p q (by lia)
+        next := fun j' p q h1 _ => hnext j' p q (by lia)
         give := hE }
     obtain ⟨h1, h2, h3⟩ := hloop LG hLG hV room dc x R ra t T j hA hO
     refine ⟨fun p q g s hF hm => (hline j p q (Nat.le_refl _) hF.lt).1 g s hF hm, h1, h2, h3⟩
@@ -87,25 +88,27 @@ theorem lines_at {k : Nat} (hk : XInfixAt code k) (hloop : LoopStatement V W) (h
     (hmkp : ConLecheX86.F2.Prove.Store.mkPiRC.Meets dc (Kraken.Labels.label! "st_mk_pi")) (hA : RdLoopAcc t.regs.r14.toBitVec) (j : Nat) :
     LineRuns LG room dc x R ra t ((cuts LG room dc x (LpFr t.regs.r14.toBitVec R) ra t).Tgt
       ((ConLecheX86.F2.Prove.Twin.psLinesCT V (withTab W) room).Outcome (dc + 80) x (LpFr t.regs.r14.toBitVec R) ra t) (10 * (x.ls.length - j) + 1008)) j := by
-  refine lines_runs hk hloop LG hLG room dc hV hmka hmkl hmkp x R ra t hA j ?_ (give_at _ _ _) ?_ ?_ ?_ ?_ (x.ls.length - j) j (Nat.le_refl _) (Nat.le_refl _)
+  refine lines_runs hk hloop LG hLG room dc hV hmka hmkl hmkp x R ra t hA j ?_ ?_ (give_at _ _ _) ?_ ?_ ?_ ?_ (x.ls.length - j) j (Nat.le_refl _) (Nat.le_refl _)
   · intro j' p' q' hj' hlt g' s' hL' hm'
     exact Runs.done (Or.inr ⟨.gen j' p' q' g', rfl, ⟨⟨hL'.norm, hlt⟩, hm'⟩, by
-      show 10 * (x.ls.length - j') + 1006 < 10 * (x.ls.length - j) + 1008; omega⟩)
+      show 10 * (x.ls.length - j') + 1006 < 10 * (x.ls.length - j) + 1008; lia⟩)
+  · intro j' p' q' hj' hlt g' s' hC hb hx hm'
+    exact Runs.done (Or.inr ⟨.done j' p' q' g', rfl, ⟨⟨hC, hb, hx⟩, hm'⟩, by show 0 < 10 * (x.ls.length - j) + 1008; lia⟩)
   · intro j' p' q' hj' hlt g' e h p2 q2 s' h1 h2 hcv h3 h4 h5 h6 hm'
     exact Runs.done (Or.inr ⟨.made j' p' q' g' e h p2 q2, rfl, ⟨⟨h1, h2, hcv, h3, h4, h5, h6⟩, hm'⟩, by
-      show 10 * (x.ls.length - j') + 1005 < 10 * (x.ls.length - j) + 1008; omega⟩)
+      show 10 * (x.ls.length - j') + 1005 < 10 * (x.ls.length - j) + 1008; lia⟩)
   · intro j' p' q' hj' g' s' h1 h2 h3 h4 hm'
     have hl : j' ≤ x.ls.length := h1.1.2.2.2.2.2.2.2.1
     exact Runs.done (Or.inr ⟨.carry j' p' q' g', rfl, ⟨⟨h1, h2, h3, h4⟩, hm'⟩, by
-      show 10 * (x.ls.length - j') + 1010 < 10 * (x.ls.length - j) + 1008; omega⟩)
+      show 10 * (x.ls.length - j') + 1010 < 10 * (x.ls.length - j) + 1008; lia⟩)
   · intro j' p' q' hj' g' s' h1 h2 hm'
     have hl : j' ≤ x.ls.length := h1.1.2.2.2.2.2.2.2.1
     exact Runs.done (Or.inr ⟨.step j' p' q' g', rfl, ⟨⟨h1, h2⟩, hm'⟩, by
-      show 10 * (x.ls.length - j') + 1011 < 10 * (x.ls.length - j) + 1008; omega⟩)
+      show 10 * (x.ls.length - j') + 1011 < 10 * (x.ls.length - j) + 1008; lia⟩)
   · intro j' p' q' hj' g' s' h1 h2 hm'
     have hl : j' ≤ x.ls.length := h1.1.2.2.2.2.2.2.2.1
     exact Runs.done (Or.inr ⟨.next j' p' q' g', rfl, ⟨⟨h1, h2⟩, hm'⟩, by
-      show 10 * (x.ls.length - j') + 1009 < 10 * (x.ls.length - j) + 1008; omega⟩)
+      show 10 * (x.ls.length - j') + 1009 < 10 * (x.ls.length - j) + 1008; lia⟩)
 
 end
 
@@ -145,7 +148,7 @@ theorem r_app : (cuts LG room dc x (LpFr t.regs.r14.toBitVec R) ra t).Region
       · rw [hi, e, h255] at hs; exact Bool.noConfusion hs
       · cases hd with
         | img pre hpre a1 a2 a3 => exact a1
-        | dead a1 => omega
+        | dead a1 => lia
   have ⟨hsr, hsw⟩ := hstk
   rw [hsp] at hsr hsw
   simp only [LoopMem]

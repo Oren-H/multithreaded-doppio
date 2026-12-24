@@ -57,7 +57,7 @@ theorem slotJ_facts (t : MachineData) :
   have := slotOf_lt t.regs.rdi.toBitVec
   unfold slotJ kslot rappKind at *
   simp only [kSlots, aWords, kWords] at *
-  omega
+  lia
 
 set_option maxHeartbeats 4000000 in
 theorem r_put {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code k) (V : Tables2) (dm dd : Nat) (x : PA V) (R : SepProp)
@@ -73,24 +73,24 @@ theorem r_put {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code k
   have hwA : WrOK x.wbase 16777216 := hwA
   have hnw : x.wbase.toNat + 16777216 ≤ 2 ^ 64 := hnw
   have hgd := hB.guard
-  have hdd32 : 32 ≤ dd := by have := hres hgd; omega
-  obtain ⟨hrs, hws⟩ := stack_top hB.stk (n := 24) (by omega)
+  have hdd32 : 32 ≤ dd := by have := hres hgd; lia
+  obtain ⟨hrs, hws⟩ := stack_top hB.stk (n := 24) (by lia)
   rw [← hsp] at hrs hws
   rw [← h14] at hw532
   simp only [Mem3, GCells, PCells, WalkCells, slotA]
-  rw [slot_split x.wbase g.ws hJ16 (by rw [hlen2]; simp only [aWords, kWords] at hJlt; omega)]
+  rw [slot_split x.wbase g.ws hJ16 (by rw [hlen2]; simp only [aWords, kWords] at hJlt; lia)]
   have hrcx : (x.wbase + BitVec.ofNat 64 (slotJ t)).toNat = x.wbase.toNat + slotJ t := by
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; simp only [aWords, kWords] at hJlt; omega
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; simp only [aWords, kWords] at hJlt; lia
   have ho0 : (x.wbase + BitVec.ofNat 64 (slotJ t) - x.wbase).toNat = slotJ t := by
-    have e : x.wbase + BitVec.ofNat 64 (slotJ t) - x.wbase = BitVec.ofNat 64 (slotJ t) := by bv_omega
-    rw [e, BitVec.toNat_ofNat]; simp only [aWords, kWords] at hJlt; omega
+    have e : x.wbase + BitVec.ofNat 64 (slotJ t) - x.wbase = BitVec.ofNat 64 (slotJ t) := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    rw [e, BitVec.toNat_ofNat]; simp only [aWords, kWords] at hJlt; lia
   generalize hrc : x.wbase + BitVec.ofNat 64 (slotJ t) = rc at hrcx ho0 ⊢
   have ht : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 24#64 := by
     rw [hsp]; exact (BitVec.sub_add_cancel _ _).symm
   rw [ht, ← h14, ← h15, ← hbx]
   xnormt
   obtain ⟨hf1, hf2, hf3, hf4⟩ := put_facts hiok hB.h32 hrun hr32 hg
-  have hJ' : slotJ t / 8 + 1 < g.ws.length := by rw [hlen2]; simp only [aWords, kWords] at hJlt; omega
+  have hJ' : slotJ t / 8 + 1 < g.ws.length := by rw [hlen2]; simp only [aWords, kWords] at hJlt; lia
   have hres : BitVec.setWidth 32 s.regs.rax.toBitVec = BitVec.ofNat 32 r := by
     apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat, hrax]
   have hd64 := hB.dd64
@@ -98,8 +98,8 @@ theorem r_put {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code k
     xrunH hk
     xend
     rw [hres] at hm
-    refine go_ret (by show s.regs.rsp.toBitVec + 32#64 = t.regs.rsp.toBitVec + 8#64; rw [ht]; bv_omega)
-      hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept (by omega) ?_
+    refine go_ret (by show s.regs.rsp.toBitVec + 32#64 = t.regs.rsp.toBitVec + 8#64; rw [ht]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+      hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept (by lia) ?_
     rw [ht, frame3 _ hdd32 hd64]
     refine SepProp.Satisfies.mono (SepProp.sepConj_mono_right (SepProp.sepConj_mono_right
       (SepProp.sepConj_mono_left (post_of g.st g.img g.vi _

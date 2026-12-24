@@ -64,7 +64,7 @@ theorem NameFlagsX.of_flagWords {st : Store} {fe : EnvV} {us : List (BitVec 32)}
   rw [natBinOpOfH?_name hwf hwk hN, flagOf_op N op, hw]
   have hlt : (ConLecheX86.Link.flagOf N).toNat < 256 := (ConLecheX86.Link.flagOf N).toNat_lt
   rw [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, BitVec.toNat_ofNat]
-  constructor <;> intro h <;> omega
+  constructor <;> intro h <;> lia
 
 theorem envOKWEntry : ConLecheX86.F2.Prove.View.EnvOKWEntry := by
   intro wk st img e hok hwk hdecl hf he
@@ -125,8 +125,8 @@ theorem envOKWEntry : ConLecheX86.F2.Prove.View.EnvOKWEntry := by
         ovl_len := by simp [EnvV.ofT, he.n0]
         ovl := fun j c hj => by simp [EnvV.ofT] at hj
         map := by rw [he.n0, he.mws0, mapAt]
-        probe := fun j hj => by rw [he.n0] at hj; omega
-        fresh := fun j hj => by rw [he.n0] at hj; omega
+        probe := fun j hj => by rw [he.n0] at hj; lia
+        fresh := fun j hj => by rw [he.n0] at hj; lia
         laid := fun k c o hk _ => (hempty k c hk).elim
         w0 := he.w0
         thm0 := fun k o hk _ => (hoff k o hk).elim }
@@ -134,7 +134,7 @@ theorem envOKWEntry : ConLecheX86.F2.Prove.View.EnvOKWEntry := by
     obtain ⟨N, hN⟩ := Option.isSome_iff_exists.mp hg
     rw [hf g N hN, BitVec.toNat_ofNat]
     have hlt : (ConLecheX86.Link.flagOf N).toNat < 256 := (ConLecheX86.Link.flagOf N).toNat_lt
-    exact iff_of_true (by omega) (hdecl g)
+    exact iff_of_true (by lia) (hdecl g)
 
 end ConLecheX86.F2.Prove.View.InitEnv
 

@@ -16,7 +16,7 @@ local macro "bomega" : tactic => `(tactic| ((try simp only [Handle] at *); omega
 
 /-- A name node takes at least three words. -/
 theorem bi_name_words (nv : NodeN) : 3 ≤ (Node.n nv).words := by
-  cases nv <;> simp only [Node.words] <;> omega
+  cases nv <;> simp only [Node.words] <;> lia
 
 /-- A handle that decodes as a name holds a name node. -/
 theorem bi_node_of_decodeN {st : Store} {n : Handle} (hd : (st.decodeN n).isSome) :
@@ -53,7 +53,7 @@ theorem bi_flagT_lt {fl : List (Handle × Nat)} (hfl : ∀ p ∈ fl, p.2 < 256) 
   split
   · rename_i a b hfd
     exact hfl _ (List.mem_of_find?_eq_some hfd)
-  · omega
+  · lia
 
 /-! ## The six facts -/
 

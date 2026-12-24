@@ -136,7 +136,7 @@ theorem crecW_length (k ty x : Nat) (w3 : BitVec 64) (m : InstallCv.Args)
   unfold crecW hdr6
   rw [List.length_append, length_join32 _ hev, hlc]
   simp only [List.length_cons, List.length_nil]
-  unfold InstallCv.size; omega
+  unfold InstallCv.size; lia
 
 omit [XHost] in
 theorem ewsW_length (y : CvVArgs) (W : List (BitVec 64)) (het : y.e.et ≤ y.e.ews.length)
@@ -145,7 +145,7 @@ theorem ewsW_length (y : CvVArgs) (W : List (BitVec 64)) (het : y.e.et ≤ y.e.e
   unfold CvVArgs.ewsW
   rw [List.length_append, List.length_append, hW, List.length_drop, List.length_take, List.length_drop]
   rw [List.length_drop] at hsz
-  omega
+  lia
 
 /-! ## The model side -/
 
@@ -176,7 +176,7 @@ theorem litSlot_lt {st : Store} {img : StoreImg2} {hs : List (BitVec 32)} {wk : 
   rw [← hk, hsl_wk hW]
   have := ConLecheX86.F2.Prove.Env.name_word_lt hok hv
   simp only [Handle] at this
-  omega
+  lia
 
 /-- **The install is installH's, and the images it leaves have `PushOK`'s shape**. -/
 theorem model_WP (y : CvVArgs) (k ty x : Nat) (w3 : BitVec 64) (hn32 : y.c.cv.name < 2 ^ 32)
@@ -195,10 +195,10 @@ theorem model_WP (y : CvVArgs) (k ty x : Nat) (w3 : BitVec 64) (hn32 : y.c.cv.na
   have hpos := hR.et_pos
   have hcnt : InstallCv.cnt y.mx = y.c.cv.lps.length := hls.1
   have hcl : InstallCv.cnt y.mx + 1 ≤ y.ls.length := by rw [hcnt]; exact hls.2.1
-  have hsz' : y.e.et + InstallCv.size y.mx ≤ y.e.ews.length := by rw [List.length_drop] at hsz; omega
-  have hs7 : 7 ≤ InstallCv.size y.mx := by unfold InstallCv.size; omega
-  have hs32 : InstallCv.size y.mx < 2 ^ 32 := by omega
-  have het32 : y.e.et + 6 < 2 ^ 32 := by omega
+  have hsz' : y.e.et + InstallCv.size y.mx ≤ y.e.ews.length := by rw [List.length_drop] at hsz; lia
+  have hs7 : 7 ≤ InstallCv.size y.mx := by unfold InstallCv.size; lia
+  have hs32 : InstallCv.size y.mx < 2 ^ 32 := by lia
+  have het32 : y.e.et + 6 < 2 ^ 32 := by lia
   have hw : ∀ j, (y.ewsW (crecW k ty x w3 y.mx)).getD (y.e.et + j) 0 =
       (crecW k ty x w3 y.mx ++ (y.e.ews.drop y.e.et).drop (InstallCv.size y.mx)).getD j 0 := by
     intro j
@@ -220,21 +220,21 @@ theorem model_WP (y : CvVArgs) (k ty x : Nat) (w3 : BitVec 64) (hn32 : y.c.cv.na
     have hev := InstallCv.cells_even y.mx hcl
     have hlc := InstallCv.cells_len y.mx hcl
     have hlj := length_join32 _ hev
-    have hm2 : m < (InstallCv.cells y.mx).length := by rw [hlc]; unfold InstallCv.size; omega
+    have hm2 : m < (InstallCv.cells y.mx).length := by rw [hlc]; unfold InstallCv.size; lia
     have hh : (hdr6 k ty x w3 y.mx).length = 6 := rfl
     unfold u32At
-    rw [show y.e.et + 6 + m / 2 = y.e.et + ((hdr6 k ty x w3 y.mx).length + m / 2) by rw [hh]; omega, hw,
-      crecW, List.append_assoc, getD_app_right, getD_app_left _ (by rw [hlj]; omega), fld_extract,
+    rw [show y.e.et + 6 + m / 2 = y.e.et + ((hdr6 k ty x w3 y.mx).length + m / 2) by rw [hh]; lia, hw,
+      crecW, List.append_assoc, getD_app_right, getD_app_left _ (by rw [hlj]; lia), fld_extract,
       u32At_join32 _ hev m hm2]
     have hcl' : InstallCv.cnt y.mx + 1 ≤ y.mx.ls.length := hcl
     unfold InstallCv.cells
-    rw [getD_app_left _ (by rw [List.length_take]; omega), getD_take_lt _ _ (by omega)]
+    rw [getD_app_left _ (by rw [List.length_take]; lia), getD_take_lt _ _ (by lia)]
     rfl
   have hl0 : u32At (y.ewsW (crecW k ty x w3 y.mx)) (y.e.et + 6) 0 = y.c.cv.lps.length := by
     rw [hu 0 (Nat.zero_le _)]; exact hls.1
   have hli : ∀ i (hi : i < y.c.cv.lps.length), u32At (y.ewsW (crecW k ty x w3 y.mx)) (y.e.et + 6) (i + 1) = y.c.cv.lps[i] := by
     intro i hi
-    rw [hu (i + 1) (by omega)]
+    rw [hu (i + 1) (by lia)]
     exact hls.2.2 i hi
   have hfl2 : ConLecheX86.Prove.Store.fld ((y.ewsW (crecW k ty x w3 y.mx)).getD (y.e.et + 2) 0) 0 32 = y.c.cv.type := by
     rw [h2, fld_pack_lo hc32 h832]; exact hty
@@ -247,15 +247,15 @@ theorem model_WP (y : CvVArgs) (k ty x : Nat) (w3 : BitVec 64) (hn32 : y.c.cv.na
   have hbelow : AgreeBelow y.e.ews (y.ewsW (crecW k ty x w3 y.mx)) y.e.et := by
     intro j hj
     unfold CvVArgs.ewsW
-    rw [getD_app_left _ (by rw [List.length_take]; omega), getD_take_lt _ _ hj]
+    rw [getD_app_left _ (by rw [List.length_take]; lia), getD_take_lt _ _ hj]
   have hsize : crecSize (y.ewsW (crecW k ty x w3 y.mx)) y.e.et = InstallCv.size y.mx := crecSize_pack h0 hk32 hs32
   have hc5 : c5Of (y.ewsW (crecW k ty x w3 y.mx)) y.e.et = 0 := c5Of_zero h5
   have hlaid : ConLecheX86.Prove.Env.Laid.LaidOut (y.ewsW (crecW k ty x w3 y.mx)) y.e.et y.c := by
     have hfl1 : ConLecheX86.Prove.Store.fld ((y.ewsW (crecW k ty x w3 y.mx)).getD (y.e.et + 1) 0) 32 32 =
         y.e.et + 6 := by
       rw [h1, fld_pack_hi hn32 het32]
-    refine laid_cv hkind (by rw [hsize]; omega) hfl1 ?_ hcrec.kind
-    rw [hsize, ← hsizeEq]; unfold cvSize; omega
+    refine laid_cv hkind (by rw [hsize]; lia) hfl1 ?_ hcrec.kind
+    rw [hsize, ← hsizeEq]; unfold cvSize; lia
   have hthm0 : kindOf (y.ewsW (crecW k ty x w3 y.mx)) y.e.et = 3 →
       u32At (y.ewsW (crecW k ty x w3 y.mx)) (y.e.et + 2) 1 = 0 := by
     intro h3
@@ -263,7 +263,7 @@ theorem model_WP (y : CvVArgs) (k ty x : Nat) (w3 : BitVec 64) (hn32 : y.c.cv.na
     have hx0 : x = 0 := by
       cases hc : y.c <;> rw [hc] at hk3 hkind <;> first | exact hkind.2 | simp [ckOf] at hk3
     unfold u32At
-    rw [show y.e.et + 2 + 1 / 2 = y.e.et + 2 by omega, h2, hx0]
+    rw [show y.e.et + 2 + 1 / 2 = y.e.et + 2 by lia, h2, hx0]
     exact fld_pack_hi hc32 (by decide)
   have hrz : kindOf (y.ewsW (crecW k ty x w3 y.mx)) y.e.et = 6 →
       (ConLecheX86.Prove.Env.Laid.rulesExtent (y.ewsW (crecW k ty x w3 y.mx)) y.e.et).2 ≠ 0 := by
@@ -276,11 +276,11 @@ theorem model_WP (y : CvVArgs) (k ty x : Nat) (w3 : BitVec 64) (hn32 : y.c.cv.na
       (ewsW_length y _ het (crecW_length k ty x w3 y.mx hcl) hsz) hbelow hcrec hsize hc5 hlaid hthm0
   have hnw := ConLecheX86.F2.Prove.Env.name_word_lt hok hnode
   simp only [Handle] at hnw
-  have hnw4 : y.c.cv.name + 4 < y.img.us.length := by simp only [Handle]; omega
+  have hnw4 : y.c.cv.name + 4 < y.img.us.length := by simp only [Handle]; lia
   have hLI : ConLecheX86.F2.Prove.Env.Block.LitInv (y.E.pushConst y.st y.c).1 (y.E.pushConst y.st y.c).2
       (ConLecheX86.F2.Prove.Env.Block.setNW y.img.us y.c.cv.name y.e.et) :=
     ConLecheX86.F2.Prove.Env.Block.litInv_step (ConLecheX86.F2.Prove.Env.Block.litInv_entry hR) hR.et_pos
-      (by omega) hnw4
+      (by lia) hnw4
   have hewsl : (y.ewsW (crecW k ty x w3 y.mx)).length = y.e.ews.length :=
     ewsW_length y _ het (crecW_length k ty x w3 y.mx hcl) hsz
   refine ⟨⟨rfl, rfl, hewsl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hbelow, ?_, ?_, hcrec, hc5, ?_⟩,

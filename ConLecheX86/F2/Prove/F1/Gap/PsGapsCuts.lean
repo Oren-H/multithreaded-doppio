@@ -22,37 +22,33 @@ namespace ConLecheX86.F2.Prove.F1.Gap
 
 variable [XHost] {V : Tables2} {W : RestView}
 
-/-- **What the call hands back** behind the last line. -/
-structure Res (room : Room) (x : LsArgsG V (withTab W)) (t : MachineData) (pm : PState × FarS) (q : PImg V (withTab W)) : Prop where
-  lines : linesR (applyLineMF2 room) (x.p, x.k.m) x.ls = .ok (pm.1, pm.2.m)
-  ok : POKG V (withTab W) pm.1 pm.2 q
-  acc : PAccG V (withTab W) t.regs.r15.toBitVec t.regs.r14.toBitVec q pm.2
-  grow : Grow2 x.q.img q.img
-  keep : W.keep x.q.wi q.wi
-  ids : ConLecheX86.Prove.Twin.IdKeepW x.q.ids q.ids
-  far : x.k.keep pm.2
-
 /-- What holds while the tables are emptied: the frame and the result; the reader's state is only memory now. -/
-def GWipeRegs (room : Room) (dc : Nat) (x : LsArgsG V (withTab W)) (t : MachineData) (w : Tb) (j : Nat) (pm : PState × FarS)
+def GWipeRegs (room : Room) (dc : Nat) (x : LsArgsG V (withTab W)) (t : MachineData) (w : Tb) (j i : Nat) (pm : PState × FarS)
     (q : PImg V (withTab W)) (g : Rd) (rest : List (BitVec 64)) (s : MachineData) : Prop :=
   t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 72#64 ∧
   s.regs.r14 = t.regs.r14 ∧ s.regs.r15 = t.regs.r15 ∧ s.df = false ∧ Kept t s ∧
-  Res room x t pm q ∧ StackAt (dc + 80) t.regs.rsp.toBitVec ∧ dc + 88 < 2 ^ 64 ∧
+  Res room x t i pm q ∧ StackAt (dc + 80) t.regs.rsp.toBitVec ∧ dc + 88 < 2 ^ 64 ∧
   g.vn.length = 8192 ∧ g.vm.length = 2048 ∧ g.vl.length = 2048 ∧ (g.mn.length = 4096 ∧ g.ml.length = 1024) ∧
   s.regs.rax.toBitVec = 0#64 ∧ j < wLen w ∧ rest.length = 8 * (wLen w - j) ∧ WipeKeys w j g rest ∧
   s.regs.rcx.toBitVec = s.regs.r14.toBitVec + BitVec.ofNat 64 (wOff w + 64 * j) ∧
-  s.regs.rdx.toBitVec = s.regs.r14.toBitVec + BitVec.ofNat 64 (wOff w + 64 * wLen w)
+  s.regs.rdx.toBitVec = s.regs.r14.toBitVec + BitVec.ofNat 64 (wOff w + 64 * wLen w) ∧
+  s.regs.rbx.toBitVec = x.base + BitVec.ofNat 64 (off x.ls i)
 
-/-- What holds behind the last line. -/
-def DoneRegs (room : Room) (dc : Nat) (x : LsArgsG V (withTab W)) (t : MachineData) (pm : PState × FarS) (q : PImg V (withTab W)) (g : Rd)
+def DoneRegs (room : Room) (dc : Nat) (x : LsArgsG V (withTab W)) (t : MachineData) (i : Nat) (pm : PState × FarS) (q : PImg V (withTab W)) (g : Rd)
     (s : MachineData) : Prop :=
   t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 72#64 ∧ s.regs.r14 = t.regs.r14 ∧ s.regs.r15 = t.regs.r15 ∧ s.df = false ∧ Kept t s ∧
-  Res room x t pm q ∧ StackAt (dc + 80) t.regs.rsp.toBitVec ∧ dc + 88 < 2 ^ 64 ∧ RdShape g
+  Res room x t i pm q ∧ StackAt (dc + 80) t.regs.rsp.toBitVec ∧ dc + 88 < 2 ^ 64 ∧ RdShape g ∧ s.regs.rbx.toBitVec = x.base + BitVec.ofNat 64 (off x.ls i)
+
+def OutRegs (room : Room) (dc : Nat) (x : LsArgsG V (withTab W)) (t : MachineData) (i : Nat) (pm : PState × FarS) (q : PImg V (withTab W)) (g : Rd)
+    (s : MachineData) : Prop :=
+  t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 72#64 ∧ s.regs.r14 = t.regs.r14 ∧ s.regs.r15 = t.regs.r15 ∧ s.df = false ∧ Kept t s ∧
+  Res room x t i pm q ∧ StackAt (dc + 80) t.regs.rsp.toBitVec ∧ dc + 88 < 2 ^ 64 ∧ RdClean g ∧ s.regs.rbx.toBitVec = x.base + BitVec.ofNat 64 (off x.ls i)
 
 inductive GCut (V : Tables2) (W : RestView) where
   | loop (j : Nat) (pm : PState × FarS) (q : PImg V (withTab W)) (g : Rd)
-  | done (pm : PState × FarS) (q : PImg V (withTab W)) (g : Rd)
-  | wipe (w : Tb) (j : Nat) (pm : PState × FarS) (q : PImg V (withTab W)) (g : Rd) (rest : List (BitVec 64))
+  | done (i : Nat) (pm : PState × FarS) (q : PImg V (withTab W)) (g : Rd)
+  | wipe (w : Tb) (j i : Nat) (pm : PState × FarS) (q : PImg V (withTab W)) (g : Rd) (rest : List (BitVec 64))
+  | out (i : Nat) (pm : PState × FarS) (q : PImg V (withTab W)) (g : Rd)
 
 def gcuts (room : Room) (dc : Nat) (x : LsArgsG V (withTab W)) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts (GCut V W) where
   lab
@@ -61,16 +57,19 @@ def gcuts (room : Room) (dc : Nat) (x : LsArgsG V (withTab W)) (R : SepProp) (ra
     | .wipe .num .. => "ps_lines__wipe"
     | .wipe .nam .. => "ps_lines__wipe_namt"
     | .wipe .lst .. => "ps_lines__wipe_lstt"
+    | .out .. => "ps_lines__out"
   pre
     | .loop j pm q g => fun s => GapsRegs room dc x t j pm q g s
-    | .done pm q g => fun s => DoneRegs room dc x t pm q g s
-    | .wipe w j pm q g rest => fun s => GWipeRegs room dc x t w j pm q g rest s
+    | .done i pm q g => fun s => DoneRegs room dc x t i pm q g s
+    | .wipe w j i pm q g rest => fun s => GWipeRegs room dc x t w j i pm q g rest s
+    | .out i pm q g => fun s => OutRegs room dc x t i pm q g s
   mem
-    | .loop _ pm q g | .done pm q g | .wipe _ _ pm q g _ => fun s => Satisfies (LoopMem dc (gapArgs pm.2.g x) R ra t (gapImg pm.2.F q) g s.regs.rsp.toBitVec)
+    | .loop _ pm q g | .done _ pm q g | .wipe _ _ _ pm q g _ | .out _ pm q g => fun s => Satisfies (LoopMem dc (gapArgs pm.2.g x) R ra t (gapImg pm.2.F q) g s.regs.rsp.toBitVec)
   meas
     | .loop j _ _ _ => fun _ => (x.ls.length - j) + 1001
     | .done .. => fun _ => 1000
-    | .wipe w j _ _ _ _ => fun _ => 150 * wRest w + (wLen w - j)
+    | .wipe w j _ _ _ _ _ => fun _ => 150 * wRest w + (wLen w - j)
+    | .out .. => fun _ => 0
 
 /-- The parse state's cells of the loop's memory: those over `W`, the word `S_GAPS`, the list. -/
 theorem cells_gap (B S : BitVec 64) (z : BitVec 32) (cs : Chunks) (F : FarImg) (q : PImg V (withTab W)) :
@@ -105,16 +104,16 @@ theorem wpS_open3S {α β γ : Type} {p : Program} {Q : MachineData → Prop} {E
 theorem gaps_ret {room : Room} {dc : Nat} (hdc : dc + 88 < 2 ^ 64) {x : LsArgsG V (withTab W)} {R : SepProp} {ra : Int64}
     {t st : MachineData} {r : BitVec 64} (pm : PState × FarS) (q : PImg V (withTab W)) (g : Rd) (hg : RdClean g)
     (hr : t.regs.rsp.toBitVec = r + 72#64) (hrsp : st.regs.rsp.toBitVec = r + 80#64) (hdf : st.df = false)
-    (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st) (hres : Res room x t pm q)
+    (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st) (hres : Res room x t x.ls.length pm q)
     (hm : st.dmem ⊨ LoopMem dc (gapArgs pm.2.g x) R ra t (gapImg pm.2.F q) g r) :
     (psLinesN V (withTab W) room).Outcome (dc + 80) x R ra t ⟨st, ra⟩ := by
-  refine Or.inl ⟨rfl, ⟨by rw [hrsp, hr]; bv_omega, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
-  rw [hr, grant_frame2 r dc (by omega)]
+  refine Or.inl ⟨rfl, ⟨by rw [hrsp, hr]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), hdf, hsaved, ?_⟩, hkept, trivial⟩
+  apply sysv_ret_mem (by lia)
+  rw [hr, grant_frame2 r dc (by lia)]
   simp only [psLinesN, MachineData.noMem]
   refine Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left
     (Entails.sepExists_right pm.1 (Entails.sepExists_right pm.2 (Entails.sepExists_right q
-      (SepProp.pure_intro ⟨hres.lines, hres.ok, hres.acc, hres.grow, hres.keep, hres.ids, hres.far⟩))))))) ?_
+      (SepProp.pure_intro ⟨by have h := hres.lines; rwa [List.take_length] at h, hres.ok, hres.acc, hres.grow, hres.keep, hres.ids, hres.far⟩))))))) ?_
   simp only [LoopMem] at hm
   refine Satisfies.mono ?_ hm
   rw [cells_gap]

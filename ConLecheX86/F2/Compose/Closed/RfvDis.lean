@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Compose.Closed.StepRfv
 import ConLecheX86.F2.Compose.Closed.Part277d
 
@@ -12,7 +12,7 @@ namespace ConLecheX86.F2.Compose.Closed.RfvDis
 
 variable [XHost]
 
-theorem ib_replace_fvars_closed_c3 {ro : Program} [HostOf ConLecheX86.Text.Version26.code ro]
+theorem ib_replace_fvars_closed_c3 {ro : Program} [HostOf ConLecheX86.Text.Version29.code ro]
     {dm : Nat} (h32 : 32 ≤ dm) (hlt : dm < 2 ^ 32)
     (i0 : ConLecheX86.Prove.Store.StoreTImg) (st0 : Store) (dd : Nat) :
     (ConLecheX86.F2.Prove.F11.Rfv.rfvTopC (ConLecheX86.F2.Compose.Bridge.RfvK.rfvV i0 st0) dm dd).Meets (dd + 32)

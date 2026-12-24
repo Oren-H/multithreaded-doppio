@@ -55,14 +55,14 @@ theorem ne_of_sw32 {r : BitVec 64} {w : Nat} {c : BitVec 32} (hr : r.toNat = w) 
   rw [e] at h; exact absurd h (by simp)
 
 /-- `rsp` after the three pops and `ret`, from the cut's `rsp`. -/
-theorem rsp_ret {a b : BitVec 64} (h : a = b - 24#64) : a + 32#64 = b + 8#64 := by rw [h]; bv_omega
+theorem rsp_ret {a b : BitVec 64} (h : a = b - 24#64) : a + 32#64 = b + 8#64 := by rw [h]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-- The saved words' cells, from the cut's `rsp`. -/
-theorem off24_16 (a : BitVec 64) : a + 24#64 - 16#64 = a + 8#64 := by bv_omega
+theorem off24_16 (a : BitVec 64) : a + 24#64 - 16#64 = a + 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
-theorem off24_8 (a : BitVec 64) : a + 24#64 - 8#64 = a + 16#64 := by bv_omega
+theorem off24_8 (a : BitVec 64) : a + 24#64 - 8#64 = a + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-- The entry's `rsp` from the cut's. -/
-theorem t_rsp {a b : BitVec 64} (h : a = b - 24#64) : b = a + 24#64 := by rw [h]; bv_omega
+theorem t_rsp {a b : BitVec 64} (h : a = b - 24#64) : b = a + 24#64 := by rw [h]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 end ConLecheX86.Prove.F7.ReduceNat

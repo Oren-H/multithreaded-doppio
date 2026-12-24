@@ -163,7 +163,7 @@ theorem ord_length_le_cDecl {T : F2.Prove.F10.BiInit.BiTabs} {c : Nat}
   have hnle := hdecls.nle
   have hcap : (g.wi : LImg).d.cap = (x.wi : LImg).d.cap := hkeep.2.1
   have hdc := hxg.dcap
-  omega
+  lia
 
 theorem obJS (code ro : _root_.Kraken.X64.Program) (k0 k1 : Nat) : HqJ5.ObJS code ro k0 k1 := by
   intro T c H a x g hc hxg hpf

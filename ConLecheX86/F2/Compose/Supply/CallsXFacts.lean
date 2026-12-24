@@ -54,7 +54,7 @@ theorem tabs0_of_reps_env {σ0 σ : St L2} {g0 g : DG O} (hg : GrowsW O σ0 g0 �
     have := ConLecheX86.Compose.BridgeF9.pfx_get hpfx (k := k) (by simpa using hk)
     simpa using this
   have ho : g.w.env.off[k]? = g0.w.env.off[k]? :=
-    ConLecheX86.Compose.BridgeF9.pfx_get hoff (by omega)
+    ConLecheX86.Compose.BridgeF9.pfx_get hoff (by lia)
   unfold tableOfK
   simp only [EnvV.ofT]
   rw [hc, ho]
@@ -69,16 +69,16 @@ theorem tabs0_of_reps_env {σ0 σ : St L2} {g0 g : DG O} (hg : GrowsW O σ0 g0 �
       have h6 := hcr.1
       have hk' : ConLecheX86.Prove.Env.kindOf g.w.env.ews o
           = ConLecheX86.Prove.Env.kindOf g0.w.env.ews o := by
-        unfold ConLecheX86.Prove.Env.kindOf; rw [hews _ (by omega)]
+        unfold ConLecheX86.Prove.Env.kindOf; rw [hews _ (by lia)]
       have h5' : ConLecheX86.Prove.Env.c5Of g.w.env.ews o
           = ConLecheX86.Prove.Env.c5Of g0.w.env.ews o := by
-        unfold ConLecheX86.Prove.Env.c5Of; rw [hews _ (by omega)]
+        unfold ConLecheX86.Prove.Env.c5Of; rw [hews _ (by lia)]
       simp only [hk', h5']
       split
       · rename_i hif
         have hin := r0.tables_in k c o (by simpa [EnvV.ofT] using hcs) hos hif.1 hif.2
         congr 1
-        exact (ConLecheX86.Compose.BridgeF9.tableAt_congr fun j hj => hews j (by omega)).symm
+        exact (ConLecheX86.Compose.BridgeF9.tableAt_congr fun j hj => hews j (by lia)).symm
       · rfl
 
 end

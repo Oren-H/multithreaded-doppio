@@ -83,8 +83,8 @@ theorem fire32_meets_code [XHost] {k : Nat} (hk : XInfixAt code k) (T : TierI) (
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts32 T nd y R ra t).runs_label
     (fun | .entry => FireEntry32127.r_entry32 T hk nd dR hnd ha y R ra t
-         | .lev => LevFire32293.r_lev32 T hk nd (by omega) y R ra t
-         | .levpad => AuxFire32Levpad14.r_levpad32 T hk nd (by omega) y R ra t
+         | .lev => LevFire32293.r_lev32 T hk nd (by lia) y R ra t
+         | .levpad => AuxFire32Levpad14.r_levpad32 T hk nd (by lia) y R ra t
          | .pin xs σc xc φc => AuxFire32Pin151.r_pin32 T hk nd dR hnd hr y R ra t xs σc xc φc)
     .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk, rfl, rfl⟩ hmem

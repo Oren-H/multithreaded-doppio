@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Placed3.Tied
 import ConLecheX86.F2.Compose.Views
@@ -32,11 +32,11 @@ theorem inst_meets_cM [XHost] {ro : Program} (M : ConLecheX86.F2.Prove.F0.Layout
     (hI : I = ConLecheX86.F2.Prove.F11.indCtxK Kn I.checkConstantVal false)
     (hN : ∀ S B x, SepProp.NoRO (ConLecheX86.F2.Prove.F7.KCells (ConLecheX86.F2.Prove.F7.KView.withEnv
       (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)) S B x))
-    [HostOf ConLecheX86.Text.Version26.code ro]
-    (hEdge : (∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.ovl_push k →
+    [HostOf ConLecheX86.Text.Version29.code ro]
+    (hEdge : (∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.ovl_push k →
         ConLecheX86.F2.Prove.Env.ovlPushC.Meets 0 (Kraken.Labels.label! "ovl_push")) →
       ∀ {k k_op : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_install k →
-      XInfixAt ConLecheX86.Text.Version26.fn.ovl_push k_op →
+      XInfixAt ConLecheX86.Text.Version29.fn.ovl_push k_op →
       (ConLecheX86.F2.Prove.F11.G2.allocIC (ConLecheX86.F2.Prove.F11.Blk.envTier
         (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) Kn I hI hN) 3904).Meets 0
           (Kraken.Labels.label! "ib_alloc") →
@@ -76,7 +76,8 @@ theorem inst_meets_cM [XHost] {ro : Program} (M : ConLecheX86.F2.Prove.F0.Layout
   obtain ⟨_, h_al⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3t_F11G0_1_ib_alloc
   obtain ⟨_, h_op⟩ := HostOf.placed (ro := ro)
     (ConLecheX86.F2.Compose.CutTieC3.G6a1_ovl_push_c3 ▸ ConLecheX86.F2.Compose.Placed3.inf3_ovl_push)
-  exact hEdge (fun hk => ConLecheX86.F2.Prove.Env.OvlPush.ovl_push_meets hk) h_in h_op
+  obtain ⟨_, h_xe⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_x2_ends
+  exact hEdge (fun hk => ConLecheX86.F2.Prove.Env.OvlPush.ovl_push_meets hk h_xe) h_in h_op
     (ConLecheX86.F2.Compose.Bridge.allocIC_of_ibAllocC
       (ConLecheX86.F2.Prove.F11.Blk.envTier (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) Kn I hI hN) 3904
       (ConLecheX86.F2.Prove.F11.G0.Alloc.ib_alloc_meets_f2 h_al))

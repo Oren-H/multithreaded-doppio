@@ -67,16 +67,16 @@ theorem crec_split2 [XHost] {st : Store} {fe : EnvV} {img : StoreImg2} {e : ConL
   have hob : ∀ o : Nat, o < 2 ^ 61 → (BitVec.ofNat 64 o).toNat = o ∧
       BitVec.ofNat 64 (8 * o) = BitVec.ofNat 64 o * 8#64 := by
     intro o ho
-    refine ⟨by simp only [BitVec.toNat_ofNat]; omega, ?_⟩
+    refine ⟨by simp only [BitVec.toNat_ofNat]; lia, ?_⟩
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_ofNat, BitVec.toNat_mul]
-    omega
+    lia
   obtain ⟨o, ⟨h1, h2, hc⟩ | ⟨h1, h2, hc⟩⟩ := h
   · have hl := hc.1
     have := hr.et_le
     have := hr.ews_cap
     have := hr.eb_geom
-    obtain ⟨ho1, ho2⟩ := hob o (by omega)
+    obtain ⟨ho1, ho2⟩ := hob o (by lia)
     refine ⟨e.eb, e.ews, e.et, o, BitVec.ofNat 64 o,
       ConLecheX86.Prove.F7.UnfoldDef.EnvW S e ∗ (e.ob ↦₆₄* e.ows) ∗ (e.mb ↦₆₄* e.mws) ∗ (e.rb ↦₆₄* e.rws),
       by rw [h1, ho2], ho1, h2, hc, hr.et_le, hr.eb_geom.2, RdOK.of_wr ha.1, ?_⟩
@@ -87,7 +87,7 @@ theorem crec_split2 [XHost] {st : Store} {fe : EnvV} {img : StoreImg2} {e : ConL
     have := hr.rb_geom
     obtain ⟨ho1, ho2⟩ := hob o (by
       have h64 := hr.rb_geom.2
-      omega)
+      lia)
     refine ⟨e.rb, e.rws, e.rt, o, BitVec.ofNat 64 o,
       ConLecheX86.Prove.F7.UnfoldDef.EnvW S e ∗ (e.eb ↦₆₄* e.ews) ∗ (e.ob ↦₆₄* e.ows) ∗ (e.mb ↦₆₄* e.mws),
       by rw [h1, ho2], ho1, h2, hc, hr.rt_le, (Nat.le_of_lt hr.rb_geom.2), RdOK.of_wr ha.2.2.2, ?_⟩
@@ -108,10 +108,10 @@ theorem viewLs_len2 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {u
   rw [hev] at hF h1
   have hu : 4 ≤ (Node.ls l).units := by
     simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, if_false]
-    omega
+    lia
   refine ⟨hF.1, ?_, hu⟩
   simp only [Handle] at h1 ⊢
-  omega
+  lia
 
 /-- The high unit of a packed pair: `u64At us j = pack n m` gives unit `j + 1` = `m`. -/
 theorem unit_hi_pack {us : List (BitVec 32)} {j n m : Nat} (h : u64At us j = pack n m) (hn : n < 2 ^ 32)
@@ -120,16 +120,16 @@ theorem unit_hi_pack {us : List (BitVec 32)} {j n m : Nat} (h : u64At us j = pac
   rw [h] at h1
   rw [← h1, BitVec.extractLsb'_toNat]
   simp only [pack, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 /-- A zero-extended unit. -/
 theorem zext_unit {u : BitVec 32} {m : Nat} (h : u.toNat = m) : (BitVec.setWidth 64 u).toNat = m := by
   have := u.isLt
   rw [BitVec.toNat_setWidth, h]
-  omega
+  lia
 
 /-- The bound of the 64-bit read of units `lsu + 2`, `lsu + 3` (plain `Nat`). -/
-theorem lsb_of {a b L : Nat} (h1 : a + b ≤ L) (h2 : 4 ≤ b) : a + 8 / 4 + 1 < L := by omega
+theorem lsb_of {a b L : Nat} (h1 : a + b ≤ L) (h2 : 4 ≤ b) : a + 8 / 4 + 1 < L := by lia
 
 /-- A level list's length is below `2^33` (the store's cap is at most `2^32` units). -/
 theorem viewLs_len_lt2 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {us : Handle}
@@ -142,7 +142,7 @@ theorem viewLs_len_lt2 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img)
   rw [hev] at h1
   simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, if_false] at h1
   simp only [Handle] at h1 ⊢
-  omega
+  lia
 
 /-- A spine has at most as many arguments as its
 handle. -/
@@ -157,10 +157,10 @@ theorem numArgsS_le2 {st : Store} : ∀ (N : Nat) {h : Handle} {n k : Nat}, h < 
       · obtain ⟨f, a, rfl⟩ := hna
         by_cases hf : f < h
         · rw [ConLecheX86.Prove.F5.Spine.numArgsS_app hv hf] at hk
-          have := numArgsS_le2 N (h := f) (by simp only [Handle] at *; omega) hk
-          simp only [Handle] at *; omega
+          have := numArgsS_le2 N (h := f) (by simp only [Handle] at *; lia) hk
+          simp only [Handle] at *; lia
         · rw [Red.numArgsS, hv] at hk; simp [hf] at hk
       · have hna' : ∀ f a, v ≠ .app f a := fun f a he => hna ⟨f, a, he⟩
-        rw [ConLecheX86.Prove.F5.Spine.numArgsS_other hv hna'] at hk; cases hk; simp only [Handle] at *; omega
+        rw [ConLecheX86.Prove.F5.Spine.numArgsS_other hv hna'] at hk; cases hk; simp only [Handle] at *; lia
 
 end ConLecheX86.Hand.Prove.F7.ProjLazy.UW

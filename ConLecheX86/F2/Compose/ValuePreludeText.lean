@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Compose.ValuePrelude
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 
 open Kraken.X64
 
@@ -9,16 +9,16 @@ open Kraken.X64.Parser
 open ConLecheX86.Compose.Value (quadVal quadBytes)
 
 theorem rodata_preIdx :
-    ConLecheX86.Text.Version26.rodata[preIdx]? = some (.label "fr_main__prelude_text") := by
+    ConLecheX86.Text.Version29.rodata[preIdx]? = some (.label "fr_main__prelude_text") := by
   decide +kernel
 
 theorem rodata_preLen :
-    ConLecheX86.Text.Version26.rodata[preIdx - 2]? = some (.label "fr_main__prelude_len") ∧
-    ConLecheX86.Text.Version26.rodata[preIdx - 1]? = some (.word 8 (.int64 (Int64.ofNat preLen))) := by
+    ConLecheX86.Text.Version29.rodata[preIdx - 2]? = some (.label "fr_main__prelude_len") ∧
+    ConLecheX86.Text.Version29.rodata[preIdx - 1]? = some (.word 8 (.int64 (Int64.ofNat preLen))) := by
   decide +kernel
 
 /-- The 1,127 directives after the label. -/
-def preDirs : Program := (ConLecheX86.Text.Version26.rodata.drop (preIdx + 1)).take preWordCount
+def preDirs : Program := (ConLecheX86.Text.Version29.rodata.drop (preIdx + 1)).take preWordCount
 
 /-- The prelude's words, as the text holds them. -/
 def preWords : List Int64 := preDirs.filterMap quadVal

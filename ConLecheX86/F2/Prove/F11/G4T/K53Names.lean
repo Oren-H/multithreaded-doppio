@@ -144,10 +144,10 @@ theorem nm_names_eq {ns : List (BitVec 32)} {names : List Nat} {k : Nat} (hl : n
   apply List.ext_getElem (by simp [hl, hn])
   intro j h1 h2
   simp only [List.getElem_map]
-  have hj : j < k := by simp at h1; omega
+  have hj : j < k := by simp at h1; lia
   have := h j hj
-  simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show j < ns.length by omega),
-    List.getElem?_eq_getElem (show j < names.length by omega), Option.getD_some] at this
+  simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show j < ns.length by lia),
+    List.getElem?_eq_getElem (show j < names.length by lia), Option.getD_some] at this
   exact this
 
 /-- The used room in the names loop, with the names list, is bytes from the entry's top. -/
@@ -158,11 +158,11 @@ theorem nm_join (x : IArgs T Args) (la : List Handle) (tA tj : BitVec 64) (ns : 
   unfold JApp
   have hl : (G0.cells32 la).length = la.length := by simp [G0.cells32]
   have hr8 := ConLecheX86.F2.Prove.F11.G4T.K53Erase.le_round8 (4 * la.length)
-  have e1 := nx_toNat (a := tA) (n := la.length) (by have := tj.isLt; omega)
-  have j1 := lst_join x.rt tA (G0.cells32 la) h1 (by rw [hl]; have := tj.isLt; omega)
+  have e1 := nx_toNat (a := tA) (n := la.length) (by have := tj.isLt; lia)
+  have j1 := lst_join x.rt tA (G0.cells32 la) h1 (by rw [hl]; have := tj.isLt; lia)
   rw [hl] at j1
-  have j2 := region_join x.rt (nx tA la.length) tj (by rw [e1]; omega) (by rw [e1]; omega)
-  have j3 := lst_join x.rt tj ns (by omega) h3
+  have j2 := region_join x.rt (nx tA la.length) tj (by rw [e1]; lia) (by rw [e1]; lia)
+  have j3 := lst_join x.rt tj ns (by lia) h3
   rw [← sepConj_assoc]
   exact SepProp.entails_trans (sepConj_mono_left (SepProp.entails_trans (sepConj_mono_left j1) j2)) j3
 

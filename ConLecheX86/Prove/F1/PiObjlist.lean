@@ -169,7 +169,7 @@ theorem wpS_rd {prog : Program} {Q : MachineData → Prop} {E : Int64 → Machin
       X86WP.wpS prog Q E s (SepProp.Satisfies P)) :
     X86WP.wpS prog Q E s (SepProp.Satisfies P) := by
   apply k
-  have r := rd_at off .W8 h (by simp only [Width.bytes]; omega) haddr
+  have r := rd_at off .W8 h (by simp only [Width.bytes]; lia) haddr
   rwa [show Width.W8.bytes = 1 from rfl, ConLecheX86.Prove.F1.Key.load8 L off hoff] at r
 
 /-- A readable span from the cursor on, from the contract's access fact. -/
@@ -177,7 +177,7 @@ theorem rd_from {p a : BitVec 64} {N j : Nat} (h : X86WP.RdOK p N) (ha : a = p +
     (hj : j ≤ N) (hj64 : j < 2 ^ 64) : X86WP.RdOK a (N - j) := by
   subst ha
   apply h.within
-  rw [off_toNat hj64]; omega
+  rw [off_toNat hj64]; lia
 
 omit [XHost] in
 /-- The memory after a call whose post opens one ghost value under a pure fact. -/
@@ -237,7 +237,7 @@ theorem blk_close {x : LArgs} {vs : List Json} {os : List ObjRec} {cc : Cells} (
   have h' := h
   obtain ⟨_, keep, head, top, blocks, ok, _, fresh⟩ := h'
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simp only [setCnt]; rw [getD_set_ne' (by omega)]; exact head
+  · simp only [setCnt]; rw [getD_set_ne' (by lia)]; exact head
   · rw [← top]; simp only [areaOf_def, setCnt]; split <;> rfl
   · intro i hi
     have hb := blocks i hi
@@ -245,8 +245,8 @@ theorem blk_close {x : LArgs} {vs : List Json} {os : List ObjRec} {cc : Cells} (
     · rw [h4] at hb ⊢; exact blockAt_ia4 hb
     · have hn0 : (areaOf x.k x.c).n = x.c.IA.n := by simp only [areaOf_def, h4, ↓reduceIte]
       obtain ⟨hLA, hIA, hRA⟩ := ok
-      exact blockAt_own (by omega) hb hLA (Area.Keep.refl _ _) hRA.1 (Area.Keep.refl _ _)
-        (fun h => absurd h h4) (fun j _ d => by simp only [setCnt]; rw [getD_set_ne' (by omega)])
+      exact blockAt_own (by lia) hb hLA (Area.Keep.refl _ _) hRA.1 (Area.Keep.refl _ _)
+        (fun h => absurd h h4) (fun j _ d => by simp only [setCnt]; rw [getD_set_ne' (by lia)])
   · obtain ⟨k0, kL, kI, kR⟩ := keep
     refine ⟨k0, kL, ⟨kI.1, by simp only [setCnt, List.length_set]; exact kI.2.1, kI.2.2.1, fun j hj hx => ?_⟩, kR⟩
     simp only [setCnt]
@@ -259,7 +259,7 @@ theorem blk_close {x : LArgs} {vs : List Json} {os : List ObjRec} {cc : Cells} (
     · rw [h4]; exact listFresh_rule _ _ _ _ _ _ _
     · have hn0 : (areaOf x.k x.c).n = x.c.IA.n := by simp only [areaOf_def, h4, ↓reduceIte]
       refine ListFresh.congr (fun j _ => ?_) fresh
-      simp only [setCnt]; rw [getD_set_ne' (by omega)]
+      simp only [setCnt]; rw [getD_set_ne' (by lia)]
 
 /-! ## The close -/
 
@@ -280,7 +280,7 @@ theorem blk_start {x : LArgs} (hok : x.c.OK) (hod : x.od + 2 ≤ x.c.IA.n) :
     fun _ => rfl,
     ListFresh.nil _ _ _ _ _ _ _⟩
   · simp only [setHd]; rw [getD_set_ne' (fun e => hx (Or.inl e))]
-  · simp only [setHd]; exact getD_set_eq' (by omega)
+  · simp only [setHd]; exact getD_set_eq' (by lia)
   · simp only [areaOf_def, setHd]; split <;> simp
   · simp only [setHd, List.length_set]; exact hIn
   · simp only [setHd, List.length_set]; exact hI64
@@ -290,14 +290,14 @@ theorem k_eq4 {w : BitVec 64} {k : Nat} (hd : w.toNat % 2 ^ 32 = k) (h : BitVec.
     k = 4 := by
   have := congrArg BitVec.toNat h
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 omit [XHost] in
 theorem k_ne4 {w : BitVec 64} {k : Nat} (hd : w.toNat % 2 ^ 32 = k) (h : (BitVec.setWidth 32 w == 4#32) = false) :
     ¬ k = 4 := by
   intro hk
   have : BitVec.setWidth 32 w = 4#32 := by
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
   simp [this] at h
 
 omit [XHost] in
@@ -305,7 +305,7 @@ theorem r12_eq {w : BitVec 64} {k : Nat} (hd : w.toNat % 2 ^ 32 = k) :
     BitVec.setWidth 64 (BitVec.setWidth 32 w) = BitVec.ofNat 64 k := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- The slot: the block size in bytes. -/
@@ -321,7 +321,7 @@ theorem slot_eq (k : Nat) : BitVec.ofNat 64 (tabOf k).words <<< 3 = BitVec.ofNat
 omit [XHost] in
 theorem bw_le (k : Nat) : blockWords k ≤ 20 := by
   unfold blockWords; rw [tabOf_words]; repeat (any_goals split)
-  all_goals omega
+  all_goals lia
 
 omit [XHost] in
 /-- The room test passed: the block fits below the limit. -/
@@ -329,8 +329,8 @@ theorem room_ok {n len w : Nat} (hn : n ≤ len) (hl : 8 * len < 2 ^ 64) (hw : 8
     (h : (BitVec.ofNat 64 (8 * len) - BitVec.ofNat 64 (8 * n)).ult (BitVec.ofNat 64 (8 * w)) = false) :
     n + w ≤ len := by
   simp only [BitVec.ult, BitVec.toNat_sub, BitVec.toNat_ofNat, decide_eq_false_iff_not, Nat.not_lt] at h
-  rw [Nat.mod_eq_of_lt hl, Nat.mod_eq_of_lt (show 8 * n < 2 ^ 64 by omega), Nat.mod_eq_of_lt hw] at h
-  omega
+  rw [Nat.mod_eq_of_lt hl, Nat.mod_eq_of_lt (show 8 * n < 2 ^ 64 by lia), Nat.mod_eq_of_lt hw] at h
+  lia
 
 omit [XHost] in
 /-- The new top: the old one plus the block. -/
@@ -362,10 +362,10 @@ theorem bump_ok {k : Nat} {c : Cells} (h : c.OK) (hn : (areaOf k c).n + blockWor
   by_cases h4 : k = 4
   · simp only [areaOf_def, h4, ↓reduceIte] at hn
     simp only [bump, h4, ↓reduceIte]
-    exact ⟨hL, hI, ⟨by dsimp only; omega, hR.2⟩⟩
+    exact ⟨hL, hI, ⟨by dsimp only; lia, hR.2⟩⟩
   · simp only [areaOf_def, h4, ↓reduceIte] at hn
     simp only [bump, h4, ↓reduceIte]
-    exact ⟨hL, ⟨by dsimp only; omega, hI.2⟩, hR⟩
+    exact ⟨hL, ⟨by dsimp only; lia, hI.2⟩, hR⟩
 
 omit [XHost] in
 theorem Area.Keep.trans' {A A' A'' : Area} {X Y : Nat → Prop} (h1 : A.Keep A' X) (h2 : A'.Keep A'' Y)
@@ -373,7 +373,7 @@ theorem Area.Keep.trans' {A A' A'' : Area} {X Y : Nat → Prop} (h1 : A.Keep A' 
   obtain ⟨b1, l1, n1, w1⟩ := h1
   obtain ⟨b2, l2, n2, w2⟩ := h2
   refine ⟨b2.trans b1, l2.trans l1, Nat.le_trans n1 n2, fun j hj hx => ?_⟩
-  rw [w2 j (by omega) (hY j hj hx), w1 j hj hx]
+  rw [w2 j (by lia) (hY j hj hx), w1 j hj hx]
 
 omit [XHost] in
 /-- After `pi_obj` wrote its block above the old tops, the cells below the old tops grew only. -/
@@ -383,9 +383,9 @@ theorem grows_of_bump {k : Nat} {cc c' : Cells} {X Y : Nat → Prop}
   obtain ⟨-, hL, hI, hR, -⟩ := h
   by_cases h4 : k = 4
   · simp only [bump, h4, ↓reduceIte] at hL hI hR
-    exact ⟨hL, hI.grows_of rfl rfl (Nat.le_refl _) hX, hR.grows_of rfl rfl (by dsimp only; omega) hY⟩
+    exact ⟨hL, hI.grows_of rfl rfl (Nat.le_refl _) hX, hR.grows_of rfl rfl (by dsimp only; lia) hY⟩
   · simp only [bump, h4, ↓reduceIte] at hL hI hR
-    exact ⟨hL, hI.grows_of rfl rfl (by dsimp only; omega) hX, hR.grows_of rfl rfl (Nat.le_refl _) hY⟩
+    exact ⟨hL, hI.grows_of rfl rfl (by dsimp only; lia) hX, hR.grows_of rfl rfl (Nat.le_refl _) hY⟩
 
 theorem objAcc_keep {S : BitVec 64} {c c' : Cells} {X Y : Nat → Prop} (h : ObjAcc S c) (hk : c.Keep c' X Y) :
     ObjAcc S c' := by
@@ -400,8 +400,8 @@ omit [XHost] in
 theorem bump_keep (k : Nat) (c : Cells) (X Y : Nat → Prop) : c.Keep (bump k c) X Y := by
   by_cases h : k = 4 <;> simp only [bump, h, ↓reduceIte]
   · exact ⟨rfl, Area.Keep.refl _ _, Area.Keep.refl _ _,
-      ⟨rfl, rfl, by dsimp only; omega, fun _ _ _ => rfl⟩, Nat.le_refl _⟩
-  · exact ⟨rfl, Area.Keep.refl _ _, ⟨rfl, rfl, by dsimp only; omega, fun _ _ _ => rfl⟩,
+      ⟨rfl, rfl, by dsimp only; lia, fun _ _ _ => rfl⟩, Nat.le_refl _⟩
+  · exact ⟨rfl, Area.Keep.refl _ _, ⟨rfl, rfl, by dsimp only; lia, fun _ _ _ => rfl⟩,
       Area.Keep.refl _ _, Nat.le_refl _⟩
 
 omit [XHost] in
@@ -422,12 +422,12 @@ theorem blk_step {x : LArgs} {vs : List Json} {os : List ObjRec} {cc c' : Cells}
     intro j hj hs
     by_cases hk : x.k = 4
     · rw [if_pos hk] at hs; exact hs
-    · rw [if_neg hk, areaOf_def, if_neg hk] at hs; exact absurd hs.1 (by omega)
+    · rw [if_neg hk, areaOf_def, if_neg hk] at hs; exact absurd hs.1 (by lia)
   have hY : ∀ j, j < cc.RA.n →
       ¬ (if x.k = 4 then Span (areaOf x.k cc).n (blockWords x.k) else (fun _ => False)) j := by
     intro j hj hs
     by_cases hk : x.k = 4
-    · rw [if_pos hk, areaOf_def, if_pos hk] at hs; exact absurd hs.1 (by omega)
+    · rw [if_pos hk, areaOf_def, if_pos hk] at hs; exact absurd hs.1 (by lia)
     · rw [if_neg hk] at hs; exact hs
   have hg := grows_of_bump hkeep hX hY
   obtain ⟨hdec0, hkeep0, hhead, htop0, hblocks, hok0, hia, hfresh0⟩ := h
@@ -439,17 +439,17 @@ theorem blk_step {x : LArgs} {vs : List Json} {os : List ObjRec} {cc c' : Cells}
   refine ⟨mapM_snoc hdec0 hdec, ⟨hkeep.1.trans ((bump_fields _ _).1.trans hkeep0.1),
     Area.Keep.trans' hkeep0.2.1 hg.1 (fun _ _ _ h => h), Area.Keep.trans' hkeep0.2.2.1 hg.2.1 (fun _ _ _ h => h),
     Area.Keep.trans' hkeep0.2.2.2.1 hg.2.2 (fun _ _ _ h => h), hfuel⟩, ?_, ?_, ?_, hok, ?_, ?_⟩
-  · rw [hg.2.1.2.2.2 x.od (by omega) (fun h => h)]; exact hhead
-  · rw [htop (by omega), (bump_area _ _).2.2, htop0, List.length_append, List.length_singleton, Nat.mul_succ]
-    omega
+  · rw [hg.2.1.2.2.2 x.od (by lia) (fun h => h)]; exact hhead
+  · rw [htop (by lia), (bump_area _ _).2.2, htop0, List.length_append, List.length_singleton, Nat.mul_succ]
+    lia
   · intro i hi
     rw [List.length_append, List.length_singleton] at hi
     by_cases hio : i < os.length
     · rw [List.getElem_append_left hio]
-      have hm := Nat.mul_le_mul_left (blockWords x.k) (show i + 1 ≤ os.length by omega)
+      have hm := Nat.mul_le_mul_left (blockWords x.k) (show i + 1 ≤ os.length by lia)
       rw [Nat.mul_succ] at hm
-      exact blockAt_grows hok0 (hblocks i hio) (by rw [htop0]; omega) hg
-    · have hi' : i = os.length := by omega
+      exact blockAt_grows hok0 (hblocks i hio) (by rw [htop0]; lia) hg
+    · have hi' : i = os.length := by lia
       subst hi'
       simp only [List.getElem_append_right (Nat.le_refl _), Nat.sub_self, List.getElem_singleton]
       rw [← htop0]; exact hb
@@ -459,7 +459,7 @@ theorem blk_step {x : LArgs} {vs : List Json} {os : List ObjRec} {cc c' : Cells}
     by_cases h4k : x.k = 4
     · rw [h4k]; exact listFresh_rule _ _ _ _ _ _ _
     have hfb : FreshBlk x.k c'.IA.W c'.LA.b c'.RA.b (areaOf x.k cc).n (tops (bump x.k cc)) (tops c') := by
-      rw [fresh_blk (by omega)] at hfr; exact hfr
+      rw [fresh_blk (by lia)] at hfr; exact hfr
     have hLb : c'.LA.b = cc.LA.b := by rw [hkeep.2.1.1, (bump_fields _ _).2.2]
     have hRb : c'.RA.b = cc.RA.b := by rw [hkeep.2.2.2.1.1]; simp only [bump, h4k, ↓reduceIte]
     have hbl : (bump x.k cc).LA.n = cc.LA.n := by rw [(bump_fields _ _).2.2]
@@ -468,7 +468,7 @@ theorem blk_step {x : LArgs} {vs : List Json} {os : List ObjRec} {cc c' : Cells}
     have hn0 : (areaOf x.k x.c).n = x.c.IA.n := by simp only [areaOf_def, h4k, ↓reduceIte]
     rw [hLb, hRb] at hfb ⊢
     have e : (areaOf x.k x.c).n + blockWords x.k * os.length = (areaOf x.k cc).n := htop0.symm
-    refine ListFresh.snoc hfresh0 (fun j hj => hg.2.1.2.2.2 _ (by omega) (fun h => h)) ?_
+    refine ListFresh.snoc hfresh0 (fun j hj => hg.2.1.2.2.2 _ (by lia) (fun h => h)) ?_
       hkeep0.2.1.2.2.1 hg.1.2.2.1 hkeep0.2.2.2.1.2.2.1 hg.2.2.2.2.1
     rw [e]
     exact hfb.mono (by rw [tops_l, tops_l, hbl]; exact Nat.le_refl _) (Nat.le_refl _)
@@ -505,7 +505,7 @@ bound on the entry fuel is kept. -/
 theorem sub_one_le_of_ult {f : BitVec 64} {n : Nat} (h : f.ult 1#64 = false) (hn : f.toNat ≤ n) :
     (f - 1#64).toNat ≤ n := by
   simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at h
-  bv_omega
+  ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 omit [XHost] in
 /-- The fuel word is not part of the blocks' facts, EXCEPT that `Cells.Keep` now bounds it by the entry's: `pi_objlist` only ever lowers it, so the caller gives the new value's bound. -/

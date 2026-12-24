@@ -27,18 +27,18 @@ open ConLecheX86.F2.Prove.F1.IdTail
 /-- `cmpq cap, r; jae`: below the capacity. -/
 theorem idx_lt {r : BitVec 64} {cap : Nat} (hc : cap ≤ 2 ^ 32) (h : r.ult (BitVec.ofNat 64 cap) = true) : r.toNat < cap := by
   simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at h
-  omega
+  lia
 
 /-- The word read at `r * 4` is the map's word at the id. -/
 theorem idx_word {r : BitVec 64} (h : r.toNat < 2 ^ 32) : (r * 4#64).toNat / 4 = r.toNat := by
-  rw [BitVec.toNat_mul]; simp only [BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_mul]; simp only [BitVec.toNat_ofNat]; lia
 
 /-- `testl r, r; je`: the word is not 0. -/
 theorem word_ne {w : BitVec 32} (h : (w == 0#32) = false) : w ≠ 0#32 := by
   intro e; rw [e] at h; exact absurd h (by decide)
 
 theorem word_reg (w : BitVec 32) : (BitVec.setWidth 64 w).toNat = w.toNat := by
-  rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := w.isLt; omega)]
+  rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := w.isLt; lia)]
 
 theorem expr_step {p : PState} {m : RenMap} {i : Nat} {r : ExprRec} {h : Handle} {st' : Store} (hn : nextId p.exprs m.exprs.next = .ok ()) (hf : m.exprs.free i = true)
     (hmk : exprNodeMkF2 p (exprIds m.names.word m.levels.word m.exprs.word r) = .ok (h, st')) :
@@ -68,8 +68,8 @@ theorem drop4 {m : DataMem} {A B C D F : SepProp} (h : m ⊨ A ∗ (B ∗ (C ∗
 theorem push_wr {d : Nat} {r : BitVec 64} (hd : d + 16 < 2 ^ 64) (h : StackAt (d + 16) r) : WrOK (r - 8#64) 16 := by
   obtain ⟨-, h2⟩ := h
   refine h2.within ?_
-  rw [show r - 8#64 - (r - BitVec.ofNat 64 (d + 16)) = BitVec.ofNat 64 (d + 16) - 8#64 by bv_omega, BitVec.toNat_sub, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  rw [show r - 8#64 - (r - BitVec.ofNat 64 (d + 16)) = BitVec.ofNat 64 (d + 16) - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), BitVec.toNat_sub, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
+  lia
 
 /-- The memory at the entry, from the registers. -/
 theorem gb_pre (x : GArgs V R') (t : MachineData) : (applyGB V mk entry regs B bacc inv).pre x t.noMem =
@@ -89,7 +89,7 @@ theorem kid_word {st : Store} {img : StoreImg2} (h : StoreImgOK2 st img) {w : Bi
     (BitVec.setWidth 32 w).toNat = w.toNat ∧ BitVec.setWidth 32 w ≠ 0#32 := by
   obtain ⟨h1, -, h2⟩ := MkApp.kid_facts2 h hd
   have e : (BitVec.setWidth 32 w).toNat = w.toNat := by rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt h2]
-  exact ⟨e, fun h0 => by rw [h0] at e; have : (0#32).toNat = 0 := rfl; omega⟩
+  exact ⟨e, fun h0 => by rw [h0] at e; have : (0#32).toNat = 0 := rfl; lia⟩
 
 omit [XHost] in
 /-- The memory behind the last `popq`, put in the common end's order. -/
@@ -118,7 +118,7 @@ theorem gb_tail {P : Program} {Q : (MachineState → Prop) → MachineData → P
   have hstk0 : StackAt 0 s.regs.rsp.toBitVec := by
     rw [hsp]
     obtain ⟨-, h2⟩ := hstk
-    have h3 : WrOK (t.regs.rsp.toBitVec - BitVec.ofNat 64 0) (0 + 8) := h2.within (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
+    have h3 : WrOK (t.regs.rsp.toBitVec - BitVec.ofNat 64 0) (0 + 8) := h2.within (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
     exact ⟨RdOK.of_wr h3, h3⟩
   obtain ⟨hfree, hnext, -⟩ := hG.ex.bind hG.cap hi h0 hv0
   refine tail_bind hend hcx hi hG.ex.len hG.cap hG.ex.le ⟨hG.masks.xlen, hG.masks.lim⟩ hG.masks.llen hS hia (by rw [h14]; exact hna) (by rw [hsp]; exact hal) hdf hstk0 (fun st hb hm => ?_)

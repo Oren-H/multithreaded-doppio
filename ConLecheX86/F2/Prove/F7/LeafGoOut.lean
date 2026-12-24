@@ -31,7 +31,7 @@ theorem armMem_at {x : GoArgs} {R : SepProp} {ra : Int64} {t : MachineData} {b :
     ArmMem x R ra t b ws = (((r + 8#64) ↦₆₄ ra.toBitVec) ∗ (r ↦₆₄ t.regs.rbx.toBitVec) ∗
       memRegion (t.regs.rsp.toBitVec - 16#64) 8 ∗
       (GoMem x t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rbp.toBitVec (t.regs.rsp.toBitVec - 16#64) ws b ∗ R)) := by
-  have e3 : r + 8#64 = t.regs.rsp.toBitVec := by subst hr; bv_omega
+  have e3 : r + 8#64 = t.regs.rsp.toBitVec := by subst hr; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e3, hr]; rfl
 
 omit [XHost] in
@@ -55,16 +55,16 @@ theorem r_out {k : Nat} (hk : XInfixAt code k) (N : Nat) (x : GoArgs) (R : SepPr
   obtain ⟨hdit, heN, himg, hdec, hbok, hml, hwb, hst, hdead, hmemo, hlim, hr10, hr11, hmd⟩ := id hargs
   obtain ⟨hB, h56, h532, h928, hW, hWs, hSA⟩ := id hacc
   dsimp only [MachineData.noMem] at hSA
-  have hlo32 : x.lo.toNat + 16 ≤ t.regs.rsp.toBitVec.toNat := by omega
-  have hRst : RdOK (t.regs.rsp.toBitVec - BitVec.ofNat 64 16) (16 + 8) := (hSA.guard (slack := 16) (by omega)).1
-  have hr24 : t.regs.rsp.toBitVec - BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 8#64 := by rw [hsp]; bv_omega
+  have hlo32 : x.lo.toNat + 16 ≤ t.regs.rsp.toBitVec.toNat := by lia
+  have hRst : RdOK (t.regs.rsp.toBitVec - BitVec.ofNat 64 16) (16 + 8) := (hSA.guard (slack := 16) (by lia)).1
+  have hr24 : t.regs.rsp.toBitVec - BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 8#64 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [hr24] at hRst
   rw [armMem_at hsp]
   xrun hk
   xend
   have hm2 : m ⊨ ArmMem x R ra t b' ws' := by rw [armMem_at hsp]; xsep hm
   refine go_ret b' ws' ?_ ?_ ?_ ?_ (by xn h10) (by xn h11) hpost (armMem_ret hlo32 hm2)
-  · xnormt; rw [hsp]; bv_omega
+  · xnormt; rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · xn hdf
   · exact ⟨by xnormt; rfl, by xn hbp, by xn h12, by xn h13, by xn h14, by xn h15⟩
   · exact ⟨by xn hkept.1, by xn hkept.2.1, by xn hkept.2.2.1, by xn hkept.2.2.2⟩

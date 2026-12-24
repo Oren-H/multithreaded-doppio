@@ -64,8 +64,8 @@ theorem findV_stable2 {st st' : Store} {V : EnvV} {img img' : StoreImg2} {e e' :
 theorem lo_of_u64At' {us : List (BitVec 32)} {j c a : Nat} (hp : u64At us j = pack c a) (hc : c < 2 ^ 32) :
     (BitVec.setWidth 64 (us.getD j 0#32)).toNat = c := by
   have h1 := u64At_low us j; rw [hp, show (0 : BitVec 32) = 0#32 from rfl] at h1
-  have h2 : (pack c a).toNat % 2 ^ 32 = c := by unfold pack; rw [BitVec.toNat_ofNat]; omega
-  rw [BitVec.toNat_setWidth]; have := (us.getD j 0#32).isLt; omega
+  have h2 : (pack c a).toNat % 2 ^ 32 = c := by unfold pack; rw [BitVec.toNat_ofNat]; lia
+  rw [BitVec.toNat_setWidth]; have := (us.getD j 0#32).isLt; lia
 
 set_option maxHeartbeats 100000000 in
 /-- Piece 2 of `r_entry_pf`: the reads of `wtb` and the table gates. -/
@@ -121,7 +121,7 @@ theorem r_entry_p2 (w121_hole2x1 : r_entry_X2_1) (w121_hcut : r_entry_G3) : r_en
   obtain ⟨htagw, hflw, hpw, hw2w, hhw32⟩ := F2.Prove.F5.Spine.live_facts hrep4.1 hvw
   have hax5' : s5.regs.rax.toBitVec.toNat = kt := hrax5
   have hdx5' : s5.regs.rdx.toBitVec.toNat = hw5 := hrdx5
-  have hhlw : hw5 < x4.img.us.length := by omega
+  have hhlw : hw5 < x4.img.us.length := by lia
   have htvw := tag_valS hrep4.1.arena hvw
   xnorm
   refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x4.img.us) (by xent) hB4 (fun hU => ?_)
@@ -150,10 +150,10 @@ theorem r_entry_p2 (w121_hole2x1 : r_entry_X2_1) (w121_hcut : r_entry_G3) : r_en
   have hw4w : hw5 + 4 ≤ x4.img.us.length := const_units hrep4.1 hvw
   xnorm
   refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x4.img.us) (by xent) hB4 (fun hU1 => ?_)
-  obtain ⟨rd1, ra1⟩ := hU1.unit s5.regs.rdx.toBitVec 12 3 rfl (by rw [hdx5']; omega)
+  obtain ⟨rd1, ra1⟩ := hU1.unit s5.regs.rdx.toBitVec 12 3 rfl (by rw [hdx5']; lia)
   xstep 2
   refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x4.img.us) (by xent) hB4 (fun hU2 => ?_)
-  obtain ⟨rd2, ra2⟩ := hU2.unit s5.regs.rdx.toBitVec 8 2 rfl (by rw [hdx5']; omega)
+  obtain ⟨rd2, ra2⟩ := hU2.unit s5.regs.rdx.toBitVec 8 2 rfl (by rw [hdx5']; lia)
   xrun hk
   clear rd1 ra1 hU1 rd2 ra2 hU2
   clear hw4w
@@ -209,37 +209,37 @@ theorem r_entry_p2 (w121_hole2x1 : r_entry_X2_1) (w121_hcut : r_entry_G3) : r_en
     have hoo : oT' = oT := by
       have hz := congrArg BitVec.toNat (hrdx6'.symm.trans hrdx6)
       simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at hz
-      omega
+      lia
     subst hoo
     obtain ⟨cvT, capsF2, rfl⟩ := kind4 hcrT' hkindT
     have hbit : BitIs (x4.env.ews.getD oT' 0) 16 capsF2.eta := hcrT'.2.2.2.2.2.1
     have hrdxN : s6.regs.rdx.toBitVec.toNat = x4.env.eb.toNat + 8 * oT' := by
       have hz : s6.regs.rdx.toBitVec = x4.env.eb + BitVec.ofNat 64 (8 * oT') := hrdx6
-      rw [hz, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-    have htw : pT + 2 ≤ x4.env.et := by unfold tableWords at hpt; omega
+      rw [hz, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+    have htw : pT + 2 ≤ x4.env.et := by unfold tableWords at hpt; lia
     have hraxN6 : s6.regs.rax.toBitVec.toNat = x4.env.eb.toNat + 8 * pT := by
       have hz : s6.regs.rax.toBitVec = x4.env.eb + BitVec.ofNat 64 (8 * pT) := hrax6
-      rw [hz, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+      rw [hz, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
     have iD : (s6.regs.rdx.toBitVec - x4.env.eb).toNat / 8 = oT' := by
-      rw [BitVec.toNat_sub, hrdxN]; omega
+      rw [BitVec.toNat_sub, hrdxN]; lia
     have iA : (s6.regs.rax.toBitVec - x4.env.eb).toNat / 8 = pT := by
-      rw [BitVec.toNat_sub, hraxN6]; omega
+      rw [BitVec.toNat_sub, hraxN6]; lia
     have iA1 : (s6.regs.rax.toBitVec + 8#64 - x4.env.eb).toNat / 8 = pT + 1 := by
-      rw [BitVec.toNat_sub, BitVec.toNat_add, hraxN6]; simp only [BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_sub, BitVec.toNat_add, hraxN6]; simp only [BitVec.toNat_ofNat]; lia
     have iA4 : (s6.regs.rax.toBitVec + 4#64 - x4.env.eb).toNat / 8 = pT := by
-      rw [BitVec.toNat_sub, BitVec.toNat_add, hraxN6]; simp only [BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_sub, BitVec.toNat_add, hraxN6]; simp only [BitVec.toNat_ofNat]; lia
     have mA4 : (s6.regs.rax.toBitVec + 4#64 - x4.env.eb).toNat % 8 = 4 := by
-      rw [BitVec.toNat_sub, BitVec.toNat_add, hraxN6]; simp only [BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_sub, BitVec.toNat_add, hraxN6]; simp only [BitVec.toNat_ofNat]; lia
     have iD12 : (s6.regs.rdx.toBitVec + 12#64 - x4.env.eb).toNat / 8 = oT' + 1 := by
-      rw [BitVec.toNat_sub, BitVec.toNat_add, hrdxN]; simp only [BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_sub, BitVec.toNat_add, hrdxN]; simp only [BitVec.toNat_ofNat]; lia
     have mD12 : (s6.regs.rdx.toBitVec + 12#64 - x4.env.eb).toNat % 8 = 4 := by
-      rw [BitVec.toNat_sub, BitVec.toNat_add, hrdxN]; simp only [BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_sub, BitVec.toNat_add, hrdxN]; simp only [BitVec.toNat_ofNat]; lia
     have hctor : tbl.ctor = Store.fld (x4.env.ews.getD pT 0#64) 0 32 := by rw [← htab]; rfl
     have hnpT : tbl.numParams = Store.fld (x4.env.ews.getD (pT + 1) 0#64) 0 32 := by rw [← htab]; rfl
     have hnfT : tbl.numFields = Store.fld (x4.env.ews.getD pT 0#64) 32 32 := by rw [← htab]; rfl
     obtain ⟨targs, hta⟩ := appArgs_of_num (acc := []) hn5
     have htlen : targs.length = kt := by
-      have hz := appArgs_length hta hn5; simp at hz; omega
+      have hz := appArgs_length hta hn5; simp at hz; lia
     obtain ⟨lus', hvlus'⟩ := viewLs_of_decLs (const_dec hrep4.1.wf hvw).2
     obtain ⟨hwus', hus'32, hlus'33, hus'2⟩ := ls_facts hrep4.1 hvlus'
     have hlsn : σ4.store.lsLen? us' = some lus'.length := by

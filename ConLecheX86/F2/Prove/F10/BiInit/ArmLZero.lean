@@ -47,7 +47,7 @@ theorem r_lzero {k0 : Nat} (hk : XInfixAt code k0) {T : BiTabs} (hmk : BiMakers 
   have hmod := lzero_model hinv hkN hop
   xrun hk
   xcallHe hmk.lzero with (⟨c.r.st, c.img, c.vi⟩ : MkArgs2 T.V) (frame := F)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [mkVC2, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, memRegion_zero,
       SepProp.emp_sepConj, SepProp.sepConj_emp]
@@ -56,7 +56,7 @@ theorem r_lzero {k0 : Nat} (hk : XInfixAt code k0) {T : BiTabs} (hmk : BiMakers 
     xent
   case hal =>
     show s.regs.rsp.toBitVec.toNat % 16 = 0
-    rw [hsp]; bv_omega
+    rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   case hdf => exact hdf
   case hargs => exact ⟨hinv.img, hinv.vok, trivial⟩
   case hacc => exact ⟨hA1, hA2, trivial⟩
@@ -64,7 +64,7 @@ theorem r_lzero {k0 : Nat} (hk : XInfixAt code k0) {T : BiTabs} (hmk : BiMakers 
     show StackAt 0 (s.regs.rsp.toBitVec - 8)
     have hs := hstk
     unfold StackOK StackAt at hs
-    refine ⟨hs.1.within ?_, hs.2.within ?_⟩ <;> (rw [hsp]; bv_omega)
+    refine ⟨hs.1.within ?_, hs.2.within ?_⟩ <;> (rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
   case hend =>
     intro ra' a' s' hends hm'
     obtain ⟨ha, -, h14', h15', hdf', hkp⟩ := hends
@@ -99,10 +99,10 @@ theorem r_lzero {k0 : Nat} (hk : XInfixAt code k0) {T : BiTabs} (hmk : BiMakers 
       · obtain ⟨hB1, -, hB3, hB4, hB5, hB6, hB7, hB8⟩ := hacc0
         refine ⟨StoreAcc2.of_grow hB1 hgr, ?_, hB3, hB4, hB5, hB6, hB7, hB8⟩
         rw [← h14]; exact hvacc'
-    · have hb20 : s.regs.rbp.toBitVec.toNat < 2 ^ 62 := by omega
+    · have hb20 : s.regs.rbp.toBitVec.toNat < 2 ^ 62 := by lia
       rw [idx4_eq _ _ hb20, hbp] at hm
       simp only [LoopMem, StackCells, BiCells, HCells, RoCells, stepsA, nstepsA, strlenA, strsA]
       xsep hm
-    · omega
+    · lia
 
 end ConLecheX86.F2.Prove.F10.BiInit

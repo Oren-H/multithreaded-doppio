@@ -65,17 +65,17 @@ theorem MapOK.push {a : Array Handle} {m : MapImg} {n cap : Nat} (h : MapOK a m 
     {v : BitVec 32} {hh : Handle} (hv : v.toNat = hh) :
     MapOK (a.push hh) ⟨m.base, m.cells.set n v⟩ (n + 1) cap := by
   refine ⟨by rw [Array.size_push, h.size], by rw [List.length_set]; exact h.len, hn, ?_, fun k hk => by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), ← List.getD_eq_getElem?_getD]; exact h.zero k (by omega)⟩
+    rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia), ← List.getD_eq_getElem?_getD]; exact h.zero k (by lia)⟩
   intro k hk
   rw [Array.size_push] at hk
   have hsz := h.size
   simp only [Array.getElem_push]
   rcases Nat.lt_or_ge k a.size with hlt | hge
-  · rw [dite_eq_left hlt, List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), ← List.getD_eq_getElem?_getD]
+  · rw [dite_eq_left hlt, List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia), ← List.getD_eq_getElem?_getD]
     exact h.cell k hlt
-  · have hk' : k = a.size := by omega
+  · have hk' : k = a.size := by lia
     subst hk'
-    rw [dite_eq_right (Nat.lt_irrefl _), List.getD_eq_getElem?_getD, hsz, List.getElem?_set_self (by have := h.len; omega)]
+    rw [dite_eq_right (Nat.lt_irrefl _), List.getD_eq_getElem?_getD, hsz, List.getElem?_set_self (by have := h.len; lia)]
     exact hv
 
 /-- A map is kept when another map's cells change. -/
@@ -161,8 +161,8 @@ and its return cell lie in the applier's grant `d + 16`. -/
 theorem StackAt.call16 {d : Nat} {r : BitVec 64} (h : StackAt (d + 16) r) (hd : d + 16 < 2 ^ 64) :
     StackAt d (r - 16#64) := by
   have e : r - 16#64 - BitVec.ofNat 64 d = r - BitVec.ofNat 64 (d + 16) := by
-    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 d = D; bv_omega
-  refine ⟨h.1.within ?_, h.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> omega
+    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 d = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  refine ⟨h.1.within ?_, h.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> lia
 
 /-- `Kept` through a callee entered at `c` (whose machine constants are the caller's). -/
 theorem Kept.trans' {t s : MachineData} (h1 h2 : Kept t s) (c : MachineData := t) : Kept t s :=

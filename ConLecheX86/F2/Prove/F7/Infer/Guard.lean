@@ -49,9 +49,9 @@ theorem struct_found {st : Store} {fe : EnvV} {img : StoreImg2} {e : EnvImg} {tb
   have hoo : o = o' := by
     have h2 := congrArg BitVec.toNat (hC.symm.trans hC')
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at h2
-    rw [Nat.mod_eq_of_lt (a := 8 * o) (by omega), Nat.mod_eq_of_lt (a := 8 * o') (by omega),
-      Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (a := e.eb.toNat + 8 * o') (by omega)] at h2
-    omega
+    rw [Nat.mod_eq_of_lt (a := 8 * o) (by lia), Nat.mod_eq_of_lt (a := 8 * o') (by lia),
+      Nat.mod_eq_of_lt (by lia), Nat.mod_eq_of_lt (a := e.eb.toNat + 8 * o') (by lia)] at h2
+    lia
   subst hoo
   have hK : fld (e.ews.getD o 0) 0 8 = 4 := hkind
   have hKA := hc'.2.2.2.2

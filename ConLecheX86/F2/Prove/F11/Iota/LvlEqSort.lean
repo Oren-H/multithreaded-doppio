@@ -64,16 +64,16 @@ theorem r_sort [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfixAt ConLec
   have hacc' : KAcc V x.S x.B xc := hacc.of_geom hgeo
   have hBw : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := by rw [hB]; exact hacc'.1.2.1
   have hBr : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := hBw
-  have h24 : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat := by have e : cStackSlack = 331776 := rfl; omega
+  have h24 : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat := by have e : cStackSlack = 331776 := rfl; lia
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 24) h24
-  rw [hsp, show s.regs.rsp.toBitVec + 24#64 - BitVec.ofNat 64 24 = s.regs.rsp.toBitVec by bv_omega] at hsr hsw
+  rw [hsp, show s.regs.rsp.toBitVec + 24#64 - BitVec.ofNat 64 24 = s.regs.rsp.toBitVec by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at hsr hsw
   have hsN : s.regs.rsp.toBitVec.toNat + 24 = t.regs.rsp.toBitVec.toNat := by
     have := s.regs.rsp.toBitVec.isLt
     have e : cStackSlack = 331776 := rfl
-    rw [hsp] at hge ⊢; simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at hge ⊢; omega
+    rw [hsp] at hge ⊢; simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at hge ⊢; lia
   have harea' : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have h32 := StackArea.below (n := 32) harea (by have e : cStackSlack = 331776 := rfl; omega)
-    rw [hsp, show s.regs.rsp.toBitVec + 24#64 - BitVec.ofNat 64 32 = s.regs.rsp.toBitVec - 8#64 by bv_omega] at h32
+    have h32 := StackArea.below (n := 32) harea (by have e : cStackSlack = 331776 := rfl; lia)
+    rw [hsp, show s.regs.rsp.toBitVec + 24#64 - BitVec.ofNat 64 32 = s.regs.rsp.toBitVec - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h32
     exact h32
   have hwf := hrep.1.wf
   have har := hrep.1.arena
@@ -85,19 +85,19 @@ theorem r_sort [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfixAt ConLec
   have hfb1 : u64At xc.img.us (b + 2) = pack v 0 := ConLecheX86.F2.Prove.F7.Arm.fields_of_viewE har hvb
   have hu : u < a := ConLecheX86.Prove.F11.Iota.LvlEq.sort_lt hwf hva
   have hv : v < b := ConLecheX86.Prove.F11.Iota.LvlEq.sort_lt hwf hvb
-  obtain ⟨hua2, -⟩ := u64At_pack hfa1 (by omega) (by decide)
-  obtain ⟨hub2, -⟩ := u64At_pack hfb1 (by omega) (by decide)
+  obtain ⟨hua2, -⟩ := u64At_pack hfa1 (by lia) (by decide)
+  obtain ⟨hub2, -⟩ := u64At_pack hfb1 (by lia) (by decide)
   have hdu := ConLecheX86.Prove.F11.Iota.sort_kid hwf hva
   have hdv := ConLecheX86.Prove.F11.Iota.sort_kid hwf hvb
-  have hja : s.regs.rbx.toBitVec.toNat + 6 ≤ xc.img.us.length := by omega
-  have hjb : s.regs.rbp.toBitVec.toNat + 6 ≤ xc.img.us.length := by omega
+  have hja : s.regs.rbx.toBitVec.toNat + 6 ≤ xc.img.us.length := by lia
+  have hjb : s.regs.rbp.toBitVec.toNat + 6 ≤ xc.img.us.length := by lia
   simp only [LoopMem, ConLecheX86.F2.Prove.F7.KCells, StoreCells2]
   rw [← hS, ← hB]
   xrun hk
   have hrdi : (BitVec.setWidth 64 (xc.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat = u := by
-    rw [hbx]; exact unit_val hua2 (by omega)
+    rw [hbx]; exact unit_val hua2 (by lia)
   have hrsi : (BitVec.setWidth 64 (xc.img.us.getD (s.regs.rbp.toBitVec.toNat + 2) 0#32)).toNat = v := by
-    rw [hbp]; exact unit_val hub2 (by omega)
+    rw [hbp]; exact unit_val hub2 (by lia)
   xcallK heq with ({ x with x := xc, σ := σc, φ := φc, a := ⟨u, v⟩ } : KArgs V ConLecheX86.Prove.Lvl.Equiv.HH)
     (frame := F1)
   case hmem =>
@@ -123,11 +123,11 @@ theorem r_sort [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfixAt ConLec
   case hregs =>
     simp only [ConLecheX86.Prove.Lvl.Equiv.sigEqv, ConLecheX86.Prove.Lvl.LvlC.LArg, callEntry, MachineData.noMem,
       Reg64s.get64, Reg64s.set64]
-    refine ⟨hrdi, hrsi, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;> simp only [hrdi, hrsi] <;> first | omega | assumption
+    refine ⟨hrdi, hrsi, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;> simp only [hrdi, hrsi] <;> first | lia | assumption
   case hneed =>
     show _ ≤ _
     simp only [ConLecheX86.Prove.Lvl.Equiv.sigEqv]
-    have e : cStackSlack = 331776 := rfl; omega
+    have e : cStackSlack = 331776 := rfl; lia
   case hret =>
     intro s1 r σ1 x1 φ1 hm1 hres1 hrep1 hgeo1 hext1 hφ1 hext1_pk
     simp only [ConLecheX86.F2.Prove.F7.KAt, KnotWords, LimitCell, FuelCell, TowerCell, ConLecheX86.Prove.Lvl.Equiv.sigEqv, emp_sepConj]

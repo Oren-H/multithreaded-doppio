@@ -16,22 +16,22 @@ theorem lpIdPairs_true {st : Store} : ∀ {ks us : List Handle} {n : Nat}, ks.le
   | [], _ :: _, _, _, _, _ => rfl
   | _ :: _, [], _, _, _, _ => rfl
   | k :: ks, u :: us, n, hk, hu, h => by
-    have h0 := h 0 (by simp at hk; omega)
+    have h0 := h 0 (by simp at hk; lia)
     unfold IdPair at h0
     simp only [List.getD_cons_zero] at h0
     unfold lpIdPairs
     rw [h0]
     simp only [beq_self_eq_true, Bool.true_and]
-    exact lpIdPairs_true (n := n - 1) (by simp at hk; omega) (by simp at hu; omega)
+    exact lpIdPairs_true (n := n - 1) (by simp at hk; lia) (by simp at hu; lia)
       (fun j hj => by
-        have := h (j + 1) (by simp at hk; omega)
+        have := h (j + 1) (by simp at hk; lia)
         unfold IdPair at this ⊢
         simpa only [List.getD_cons_succ] using this)
 
 theorem lpIdPairs_false {st : Store} : ∀ {ks us : List Handle} {n : Nat}, ks.length = n → us.length = n →
     (∃ j, j < n ∧ ¬ IdPair st ks us j) → lpIdPairs st ks us = false
-  | [], _, n, hk, _, ⟨j, hj, _⟩ => by simp at hk; omega
-  | _ :: _, [], n, hk, hu, ⟨j, hj, _⟩ => by simp at hk hu; omega
+  | [], _, n, hk, _, ⟨j, hj, _⟩ => by simp at hk; lia
+  | _ :: _, [], n, hk, hu, ⟨j, hj, _⟩ => by simp at hk hu; lia
   | k :: ks, u :: us, n, hk, hu, ⟨j, hj, hn⟩ => by
     unfold lpIdPairs
     cases hv : st.viewL? u with
@@ -51,8 +51,8 @@ theorem lpIdPairs_false {st : Store} : ∀ {ks us : List Handle} {n : Nat}, ks.l
             simp only [List.getD_cons_zero]
             rw [hv, hmk]
           | succ j =>
-            exact lpIdPairs_false (n := n - 1) (by simp at hk; omega) (by simp at hu; omega)
-              ⟨j, by simp at hk; omega, fun hj' => hn (by
+            exact lpIdPairs_false (n := n - 1) (by simp at hk; lia) (by simp at hu; lia)
+              ⟨j, by simp at hk; lia, fun hj' => hn (by
                 unfold IdPair at hj' ⊢
                 simpa only [List.getD_cons_succ] using hj')⟩
       | _ => rfl

@@ -37,7 +37,7 @@ theorem lt32 {st : Store} (hwf : st.WF) {h : Handle} {w : NodeE} (hv : st.viewE?
   have ht := hwf.top_le
   have hc := hwf.cap_le
   simp only [Handle] at *
-  omega
+  lia
 
 /-! ## Interning a name the store already holds, in forward form -/
 

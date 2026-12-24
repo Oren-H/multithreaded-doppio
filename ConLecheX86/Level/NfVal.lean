@@ -17,7 +17,7 @@ def Holds (p : Piece) (ν : Nat → Nat) : Prop := ∀ i, p.has i = true → ν 
 theorem has_lt {p : Piece} {i : Nat} (h : p.has i = true) : i < 256 := by
   refine Nat.lt_of_not_le fun hi => ?_
   unfold Piece.has at h
-  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), BitVec.getLsbD_of_ge _ _ (by omega)] at h
+  rw [ite_eq_right (by lia), ite_eq_right (by lia), ite_eq_right (by lia), BitVec.getLsbD_of_ge _ _ (by lia)] at h
   cases h
 
 theorem word_sub {a b : BitVec 64} : (a &&& ~~~b == 0#64) = true ↔ ∀ i, a.getLsbD i = true → b.getLsbD i = true := by
@@ -54,16 +54,16 @@ theorem sub_iff {p q : Piece} : p.sub q = true ↔ ∀ i, p.has i = true → q.h
     refine ⟨⟨⟨fun i hi => ?_, fun i hi => ?_⟩, fun i hi => ?_⟩, fun i hi => ?_⟩
     · have := lt hi
       have := h i; unfold Piece.has at this
-      simp only [show i < 64 by omega, ite_true] at this; exact this hi
+      simp only [show i < 64 by lia, ite_true] at this; exact this hi
     · have := lt hi
       have := h (i + 64); unfold Piece.has at this
-      simp only [show ¬ i + 64 < 64 by omega, show i + 64 < 128 by omega, ite_true, ite_false, Nat.add_sub_cancel] at this; exact this hi
+      simp only [show ¬ i + 64 < 64 by lia, show i + 64 < 128 by lia, ite_true, ite_false, Nat.add_sub_cancel] at this; exact this hi
     · have := lt hi
       have := h (i + 128); unfold Piece.has at this
-      simp only [show ¬ i + 128 < 64 by omega, show ¬ i + 128 < 128 by omega, show i + 128 < 192 by omega, ite_true, ite_false, Nat.add_sub_cancel] at this; exact this hi
+      simp only [show ¬ i + 128 < 64 by lia, show ¬ i + 128 < 128 by lia, show i + 128 < 192 by lia, ite_true, ite_false, Nat.add_sub_cancel] at this; exact this hi
     · have := lt hi
       have := h (i + 192); unfold Piece.has at this
-      simp only [show ¬ i + 192 < 64 by omega, show ¬ i + 192 < 128 by omega, show ¬ i + 192 < 192 by omega, ite_false, Nat.add_sub_cancel] at this; exact this hi
+      simp only [show ¬ i + 192 < 64 by lia, show ¬ i + 192 < 128 by lia, show ¬ i + 192 < 192 by lia, ite_false, Nat.add_sub_cancel] at this; exact this hi
 
 theorem join_has (p c : Piece) (i : Nat) : (p.join c).has i = (p.has i || c.has i) := by
   unfold Piece.has Piece.join
@@ -85,7 +85,7 @@ theorem par_has {n : Nat} (hn : n < 256) (i : Nat) : (Piece.par n).has i = decid
     · subst hj; simp [ha]
     · by_cases h1 : j < a
       · simp [h1, hj]
-      · have : j - a ≠ 0 := by omega
+      · have : j - a ≠ 0 := by lia
         simp [BitVec.getLsbD_one, this, hj]
   have hm : n % 64 < 64 := Nat.mod_lt _ (by decide)
   have cell : ∀ (c j : Nat), (if n / 64 = c then 1#64 <<< (n % 64) else 0#64).getLsbD j = (decide (n / 64 = c) && decide (j = n % 64)) := fun c j => by
@@ -96,10 +96,10 @@ theorem par_has {n : Nat} (hn : n < 256) (i : Nat) : (Piece.par n).has i = decid
   simp only [cell]
   rw [Bool.eq_iff_iff]
   split
-  · simp only [Bool.and_eq_true, decide_eq_true_eq]; omega
+  · simp only [Bool.and_eq_true, decide_eq_true_eq]; lia
   · split
-    · simp only [Bool.and_eq_true, decide_eq_true_eq]; omega
-    · split <;> (simp only [Bool.and_eq_true, decide_eq_true_eq]; omega)
+    · simp only [Bool.and_eq_true, decide_eq_true_eq]; lia
+    · split <;> (simp only [Bool.and_eq_true, decide_eq_true_eq]; lia)
 
 /-! ## A piece's value -/
 
@@ -134,9 +134,9 @@ structure POK (p : Piece) : Prop where
 theorem POK.pos {p : Piece} (h : POK p) {ν : Nat → Nat} (hh : Holds p ν) : p.val ν ≠ 0 := by
   rw [val_holds hh]
   by_cases hx : p.x = 0
-  · have := h.num hx; omega
+  · have := h.num hx; lia
   · rw [ite_eq_right hx]
-    have := hh _ (h.bit.own hx); omega
+    have := hh _ (h.bit.own hx); lia
 
 theorem below_sub {p q : Piece} (h : p.below q = true) : ∀ i, q.has i = true → p.has i = true := by
   unfold Piece.below at h
@@ -153,7 +153,7 @@ theorem below_val {p q : Piece} (h : p.below q = true) (hp0 : Bit p) (hq : Bit q
     unfold Piece.below at h
     have h2 := (Bool.and_eq_true_iff.1 h).2
     split at h2
-    · rename_i hx; rw [hx]; have := of_decide_eq_true h2; omega
+    · rename_i hx; rw [hx]; have := of_decide_eq_true h2; lia
     · rename_i hx
       obtain ⟨h3, h4⟩ := Bool.and_eq_true_iff.1 h2
       have h3 := of_decide_eq_true h3
@@ -161,7 +161,7 @@ theorem below_val {p q : Piece} (h : p.below q = true) (hp0 : Bit p) (hq : Bit q
       have hx' : q.x ≠ 0 := fun e => hx (h3.trans e.symm)
       have := hqh _ (hq.own hx')
       have := hp0.lt
-      rw [ite_eq_left h3, ite_eq_right hx']; omega
+      rw [ite_eq_left h3, ite_eq_right hx']; lia
   · rw [val_not hp]; exact Nat.zero_le _
 
 theorem join_holds {p c : Piece} {ν : Nat → Nat} : Holds (p.join c) ν ↔ Holds p ν ∧ Holds c ν := by
@@ -186,10 +186,10 @@ theorem Bit.join {p : Piece} (h : Bit p) (c : Piece) : Bit (p.join c) := ⟨fun 
 
 theorem POK.join {p : Piece} (h : POK p) (c : Piece) : POK (p.join c) := ⟨h.bit.join c, h.num⟩
 
-theorem up_k {p : Piece} (h : p.k < 4294967295) : p.up.k = p.k + 1 := Nat.mod_eq_of_lt (by omega)
+theorem up_k {p : Piece} (h : p.k < 4294967295) : p.up.k = p.k + 1 := Nat.mod_eq_of_lt (by lia)
 
 theorem POK.up {p : Piece} (h : POK p) (hk : p.k < 4294967295) : POK p.up :=
-  ⟨⟨h.bit.own, by rw [up_k hk]; omega⟩, fun _ => by rw [up_k hk]; exact Nat.succ_ne_zero _⟩
+  ⟨⟨h.bit.own, by rw [up_k hk]; lia⟩, fun _ => by rw [up_k hk]; exact Nat.succ_ne_zero _⟩
 
 theorem num_holds (k : Nat) (ν : Nat → Nat) : Holds (Piece.num k) ν := fun i hi => by rw [num_has] at hi; cases hi
 
@@ -231,9 +231,9 @@ theorem valL_mem {ν : Nat → Nat} : ∀ {L : List Piece}, valL ν L ≠ 0 → 
   | q :: L, h => by
     rw [valL_cons] at h ⊢
     by_cases hle : valL ν L ≤ q.val ν
-    · exact ⟨q, List.mem_cons_self, by omega⟩
-    · obtain ⟨p, hp, e⟩ := valL_mem (ν := ν) (L := L) (by omega)
-      exact ⟨p, List.mem_cons_of_mem _ hp, by omega⟩
+    · exact ⟨q, List.mem_cons_self, by lia⟩
+    · obtain ⟨p, hp, e⟩ := valL_mem (ν := ν) (L := L) (by lia)
+      exact ⟨p, List.mem_cons_of_mem _ hp, by lia⟩
 
 /-- A list of a level's pieces is worth something exactly where one of its sets holds. -/
 theorem valL_pos {ν : Nat → Nat} {L : List Piece} (h : ∀ p ∈ L, POK p) : valL ν L ≠ 0 ↔ ∃ p ∈ L, Holds p ν := by
@@ -244,7 +244,7 @@ theorem valL_pos {ν : Nat → Nat} {L : List Piece} (h : ∀ p ∈ L, POK p) : 
   · rintro ⟨p, hp, hh⟩
     have := (h p hp).pos hh
     have := le_valL (ν := ν) hp
-    omega
+    lia
 
 /-! ## `ins` -/
 
@@ -375,7 +375,7 @@ theorem addL_val {s : Nat} {c : Piece} (ν : Nat → Nat) : ∀ {src acc acc' : 
         have hq := (hS q List.mem_cons_self).join c
         have hM : ∀ p ∈ M, Bit p := fun p hp => (ins_mem hi p hp).elim (hA p) fun e => e ▸ hq
         rw [addL_val ν h hM fun p hp => hS p (List.mem_cons_of_mem _ hp), ins_val hi hA hq, List.map_cons, valL_cons]
-        omega
+        lia
     · cases h
 
 theorem valL_join {c : Piece} {ν : Nat → Nat} (hc : Holds c ν) : ∀ L : List Piece, valL ν (L.map (·.join c)) = valL ν L
@@ -419,7 +419,7 @@ theorem each_val {s : Nat} {A : List Piece} (hA : ∀ p ∈ A, Bit p) (ν : Nat 
       rw [each_val hA ν h hM, addL_val ν hi hB hA]
       by_cases hc : Holds c ν
       · rw [valL_join hc, ite_eq_left (show ∃ c' ∈ c :: C, Holds c' ν from ⟨c, List.mem_cons_self, hc⟩)]
-        split <;> omega
+        split <;> lia
       · rw [valL_join_not hc]
         have e : (∃ c' ∈ c :: C, Holds c' ν) ↔ ∃ c' ∈ C, Holds c' ν := by
           constructor
@@ -429,7 +429,7 @@ theorem each_val {s : Nat} {A : List Piece} (hA : ∀ p ∈ A, Bit p) (ν : Nat 
             · exact ⟨c', hc', hh⟩
           · rintro ⟨c', hc', hh⟩; exact ⟨c', List.mem_cons_of_mem _ hc', hh⟩
         simp only [e]
-        omega
+        lia
 
 theorem conds_mem {s : Nat} : ∀ {src acc acc' : List Piece} {b b' : Nat}, conds s acc src b = some (acc', b') → ∀ p ∈ acc', p ∈ acc ∨ ∃ q ∈ src, p = q.cond
   | [], acc, acc', b, b', h, p, hp => by
@@ -518,7 +518,7 @@ theorem belowL_spec {B : List Piece} : ∀ {A : List Piece} {b b' : Nat} {x : Bo
 theorem exists_bound : ∀ L : List Piece, ∃ M, ∀ q ∈ L, q.k ≤ M
   | [] => ⟨0, fun _ h => by cases h⟩
   | p :: L => have ⟨M, hM⟩ := exists_bound L
-    ⟨M + p.k, fun q hq => by rcases List.mem_cons.1 hq with rfl | hq; exact Nat.le_add_left _ _; have := hM q hq; omega⟩
+    ⟨M + p.k, fun q hq => by rcases List.mem_cons.1 hq with rfl | hq; exact Nat.le_add_left _ _; have := hM q hq; lia⟩
 
 /-- **A piece that is below none of a list is worth more than the list somewhere**: 1 on its set, large at its own parameter, 0 elsewhere. -/
 theorem exists_sep {p : Piece} {B : List Piece} (hp : POK p) (hB : ∀ q ∈ B, p.below q = false) : ∃ ν : Nat → Nat, (∀ i, p.has i = false → ν i = 0) ∧ valL ν B < p.val ν := by
@@ -530,7 +530,7 @@ theorem exists_sep {p : Piece} {B : List Piece} (hp : POK p) (hB : ∀ q ∈ B, 
     cases h : p.has i
     · rw [hout i h]; decide
     · rw [hin i h, ite_eq_right hi]; exact Nat.le_refl _
-  have hH : Holds p ν := fun i hi => by rw [hin i hi]; split <;> omega
+  have hH : Holds p ν := fun i hi => by rw [hin i hi]; split <;> lia
   have hpos := hp.pos hH
   refine ⟨ν, hout, ?_⟩
   have key : ∀ q ∈ B, q.val ν < p.val ν := fun q hq => by
@@ -545,7 +545,7 @@ theorem exists_sep {p : Piece} {B : List Piece} (hp : POK p) (hB : ∀ q ∈ B, 
       have hk := hM q hq
       rw [val_holds hqh, val_holds hH]
       split at hb
-      · rename_i hx; have := of_decide_eq_false hb; rw [hx]; omega
+      · rename_i hx; have := of_decide_eq_false hb; rw [hx]; lia
       · rename_i hx
         by_cases hx0 : p.x = 0
         · rw [decide_eq_true hx0, Bool.true_and] at hb
@@ -554,16 +554,16 @@ theorem exists_sep {p : Piece} {B : List Piece} (hp : POK p) (hB : ∀ q ∈ B, 
           have := hp.bit.lt
           rw [ite_eq_left hx0]
           split
-          · omega
-          · have := hle1 (q.x - 1) (by omega); omega
-        · have hv : ν (p.x - 1) = M + 2 := by rw [hin _ (hp.bit.own hx0), ite_eq_left (by omega)]
+          · lia
+          · have := hle1 (q.x - 1) (by lia); lia
+        · have hv : ν (p.x - 1) = M + 2 := by rw [hin _ (hp.bit.own hx0), ite_eq_left (by lia)]
           rw [ite_eq_right hx0, hv]
           split
-          · omega
-          · have := hle1 (q.x - 1) (by omega); omega
-    · rw [val_not hqh]; omega
+          · lia
+          · have := hle1 (q.x - 1) (by lia); lia
+    · rw [val_not hqh]; lia
   by_cases h0 : valL ν B = 0
-  · rw [h0]; omega
+  · rw [h0]; lia
   · obtain ⟨q, hq, e⟩ := valL_mem h0
     rw [← e]; exact key q hq
 
@@ -582,7 +582,7 @@ theorem belowL_iff {A B : List Piece} {b b' : Nat} {x : Bool} (h : belowL B A b 
       obtain ⟨ν, -, hlt⟩ := exists_sep (hA p hp) hn
       have := hle ν
       have := le_valL (ν := ν) hp
-      omega
+      lia
     · rfl
 
 /-! ## The parameters' numbers -/
@@ -652,7 +652,7 @@ theorem slice_eq (σ : St) (f e : Nat) : σ.slice f e = sl σ.pool f e := rfl
 
 theorem sl_append {pool : List Piece} {f e : Nat} (hf : f ≤ e) (he : e ≤ pool.length) (P : List Piece) : sl (pool ++ P) f e = sl pool f e := by
   unfold sl
-  rw [List.drop_append_of_le_length (by omega), List.take_append_of_le_length (by rw [List.length_drop]; omega)]
+  rw [List.drop_append_of_le_length (by lia), List.take_append_of_le_length (by rw [List.length_drop]; lia)]
 
 theorem sl_new (pool M : List Piece) : sl (pool ++ M) pool.length (pool.length + M.length) = M := by
   unfold sl
@@ -754,7 +754,7 @@ theorem Inv.fresh {σ : St} (hI : Inv σ) {r : Nat × Nat} (h : σ.pool.length �
   have hk := hI.kept m r' hm
   have := hk.fe
   have := hk.le
-  omega
+  lia
 
 /-- **A list is kept.** -/
 theorem keep_ans {σ τ σ' : St} {l : Level} {r r' : Nat × Nat} {P : List Piece} {Q : List Name} (hI : Inv σ) (h : St.keep τ l r = some (r', σ')) (hp : τ.pool = σ.pool ++ P)
@@ -786,7 +786,7 @@ theorem keep_ans {σ τ σ' : St} {l : Level} {r r' : Nat × Nat} {P : List Piec
       · exact hI.uniq m r₁ m' r₂ (hm ▸ h1) (hm ▸ h2)
     · show ((l, r) :: τ.memo).length + n = 1000
       have := hI.count
-      rw [hlen]; omega
+      rw [hlen]; lia
     · show σ.memo.length ≤ ((l, r) :: τ.memo).length
       rw [hlen]; exact Nat.le_succ _
     · show Kept τ.par τ.pool ((l, r) :: τ.memo).length l r.1 r.2
@@ -808,9 +808,9 @@ theorem valL_up {ν : Nat → Nat} : ∀ {L : List Piece}, (∀ p ∈ L, p.k < 4
     · have : p.up.val ν = p.val ν + 1 := by
         rw [val_holds hh, val_holds (e.2 hh), up_k (h p List.mem_cons_self)]
         show p.k + 1 + (if p.x = 0 then 0 else ν (p.x - 1)) = _
-        omega
-      omega
-    · rw [val_not hh, val_not fun h' => hh (e.1 h')]; omega
+        lia
+      lia
+    · rw [val_not hh, val_not fun h' => hh (e.1 h')]; lia
 
 theorem numOf_last (par : List Name) (x : Name) (φ : Name → Nat) : numOf (par ++ [x]) φ par.length = φ x := by
   unfold numOf; rw [List.getElem?_append_right (Nat.le_refl _), Nat.sub_self]; rfl
@@ -948,7 +948,7 @@ theorem go_val : ∀ (d : Nat) (l : Level) (σ : St) (r : Nat × Nat) (τ : St),
             · cases h
             · rename_i M b' hins
               have hk := a1.kept
-              have hsm : ∀ p ∈ σ₁.slice r₁.1 r₁.2, p.k < 4294967295 := fun p hp => by have := hk.kb p hp; omega
+              have hsm : ∀ p ∈ σ₁.slice r₁.1 r₁.2, p.k < 4294967295 := fun p hp => by have := hk.kb p hp; lia
               have hL : ∀ p ∈ (σ₁.slice r₁.1 r₁.2).map Piece.up, PB σ₁.par.length p ∧ p.k ≤ σ₁.memo.length + 1 := fun p hp => by
                 obtain ⟨q, hq, rfl⟩ := List.mem_map.1 hp
                 have h2 := hk.pb q hq
@@ -1025,7 +1025,7 @@ theorem go_val : ∀ (d : Nat) (l : Level) (σ : St) (r : Nat × Nat) (τ : St),
                     obtain ⟨m, hm⟩ := mc2.resolve_left hne
                     have e2 := a2.inv.shared a2.mem m rc hm h0 hne e1
                     rw [← ka.val φ, ← kc2.val φ, e1, e2]; exact Nat.le_refl _
-                rw [kc2.val, ev]; split <;> omega
+                rw [kc2.val, ev]; split <;> lia
               · split at h
                 · cases h
                 · rename_i D b₁ h3

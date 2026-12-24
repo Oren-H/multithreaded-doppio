@@ -22,7 +22,7 @@ theorem callees_ok (hlr : LrOK (LvS y.fe) (lr y.fe)) (hkv : Pj.KvLaw W)
     (force : ∀ m, (forceC GdS LvS lr (KView.withEnv W) wm m).Meets 0 (Kraken.Labels.label! "wm_force"))
     (nat2 : (Loop.natTwoC (KView.withEnv W) K 0 n).Meets 0 (Kraken.Labels.label! "reduce_nat2"))
     (iota : (wmIotaC W K n).Meets 0 (Kraken.Labels.label! "wm_iota")) (iotaRec : (iotaRecC W K n).Meets 0 (Kraken.Labels.label! "iota_rec"))
-    (get : (getQC (KView.withEnv W) (fun fe e => probeU fe e .whnf) 72).Meets 0 (Kraken.Labels.label! "kr_x_get")) :
+    (get : (asksGetK (KView.withEnv W) wm 88).Meets 0 (Kraken.Labels.label! "asks_get")) :
     Callees W K (wmC lr ask) lr wm n y where
   force := force
   forceF := fun _ _ => rfl

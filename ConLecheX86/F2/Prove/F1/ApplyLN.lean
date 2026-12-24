@@ -19,7 +19,7 @@ theorem lt32_of_node {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {
   have h1 : h < st.top := lt_top_of_nodes hok.wf hent
   have h2 := hok.wf.top_le
   have h3 := hok.wf.cap_le
-  omega
+  lia
 
 theorem lt32_of_decodeN {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat}
     (hd : (st.decodeN h).isSome) : h < 2 ^ 32 :=

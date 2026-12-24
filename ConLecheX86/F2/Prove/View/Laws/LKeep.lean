@@ -48,10 +48,10 @@ theorem lkeep_ne {st : Store} (hwf : st.WF2) {g k w : Nat} {entg entk : Entry} {
   have hk6 : entk.node.units = 6 := by rw [hkn]; rfl
   rcases Nat.lt_trichotomy g k with hlt | he | hgt
   · have := lkeep_apart hwf hg hk hlt
-    omega
-  · exact h4 he (by omega)
+    lia
+  · exact h4 he (by lia)
   · have := lkeep_apart hwf hk hg hgt
-    omega
+    lia
 
 /-- The same, as the agreement of the units `lput` leaves alone. -/
 theorem lkeep_word {st : Store} (hwf : st.WF2) (us : List (BitVec 32)) (m : Nat) {g k w : Nat}
@@ -66,8 +66,8 @@ theorem lkeep_u64 {st : Store} (hwf : st.WF2) (us : List (BitVec 32)) (m : Nat) 
     (hkn : entk.node = .l l) (hw : 2 * i + 1 < entg.node.units) (h2 : g = k → i ≠ 2) :
     u64At (lput us k m) (g + 2 * i) = u64At us (g + 2 * i) := by
   unfold u64At
-  have e0 := lkeep_word hwf us m (w := 2 * i) hg hk hkn (by omega) (fun he => by have := h2 he; omega)
-  have e1 := lkeep_word hwf us m (w := 2 * i + 1) hg hk hkn hw (fun he => by have := h2 he; omega)
+  have e0 := lkeep_word hwf us m (w := 2 * i) hg hk hkn (by lia) (fun he => by have := h2 he; lia)
+  have e1 := lkeep_word hwf us m (w := 2 * i + 1) hg hk hkn hw (fun he => by have := h2 he; lia)
   rw [← Nat.add_assoc] at e1
   rw [show (0 : BitVec 32) = 0#32 from rfl, e0, e1]
 
@@ -95,10 +95,10 @@ theorem lkeep_payload {st : Store} (hwf : st.WF2) {us : List (BitVec 32)} {k : N
     have hge2 : 2 ≤ v.words := gen_two_le_words v
     have hu := lkeep_units_of_inGen (Or.inl hf)
     refine ⟨?_, fun hkk => ?_⟩
-    · have e := lkeep_u64 hwf us m (i := 1) hent hk hkn (by rw [hen, hu]; omega) (fun _ => by omega)
+    · have e := lkeep_u64 hwf us m (i := 1) hent hk hkn (by rw [hen, hu]; lia) (fun _ => by lia)
       rw [e]; exact h1
     · have h4 : v.words = 4 := gen_key3_words hkk
-      have e := lkeep_u64 hwf us m (i := 3) hent hk hkn (by rw [hen, hu]; omega) (fun _ => by omega)
+      have e := lkeep_u64 hwf us m (i := 3) hent hk hkn (by rw [hen, hu]; lia) (fun _ => by lia)
       rw [e]; exact h3 hkk
   ·
     intro g v hv hvar j hj
@@ -106,7 +106,7 @@ theorem lkeep_payload {st : Store} (hwf : st.WF2) {us : List (BitVec 32)} {k : N
     have hc := gen_chunk_span hvar
     have hu := lkeep_units_of_inGen (Or.inr hvar)
     have hkey := hpay.key2 g v hv hvar j hj
-    rw [lkeep_u64 hwf us m (i := genOff v + 1 + j) hent hk hkn (by rw [hen, hu]; omega) ?_]
+    rw [lkeep_u64 hwf us m (i := genOff v + 1 + j) hent hk hkn (by rw [hen, hu]; lia) ?_]
     · exact hkey
     · intro hgk
       exfalso
@@ -121,21 +121,21 @@ theorem lkeep_payload {st : Store} (hwf : st.WF2) {us : List (BitVec 32)} {k : N
     obtain ⟨h1, h3⟩ := hpay.bigLink2 g n hv hbig
     have hw5 : (Node.e (.natLit n)).words = 5 + limbs n := by
       show (if n < 2 ^ 64 then 3 else 5 + limbs n) = 5 + limbs n
-      split <;> omega
+      split <;> lia
     have hu : (Node.e (.natLit n)).units = 2 * (5 + limbs n) := by
-      rw [lkeep_units_of_inGen (Or.inr (by simp [genVar]; omega)), hw5]
+      rw [lkeep_units_of_inGen (Or.inr (by simp [genVar]; lia)), hw5]
     refine ⟨?_, ?_⟩
-    · have e := lkeep_u64 hwf us m (i := 1) hent hk hkn (by rw [hen, hu]; omega) (fun _ => by omega)
+    · have e := lkeep_u64 hwf us m (i := 1) hent hk hkn (by rw [hen, hu]; lia) (fun _ => by lia)
       rw [e]; exact h1
-    · have e := lkeep_u64 hwf us m (i := 3) hent hk hkn (by rw [hen, hu]; omega) (fun _ => by omega)
+    · have e := lkeep_u64 hwf us m (i := 3) hent hk hkn (by rw [hen, hu]; lia) (fun _ => by lia)
       rw [e]; exact h3
   ·
     intro g v hv
     obtain ⟨ent, hent, hen⟩ := lkeep_entry_of_node? hv
     have hb : NatBitOK ((us.getD g 0#32).setWidth 64) v := hpay.natBit2 g v hv
     have hne : (g : Nat) ≠ k + 4 := by
-      have := lkeep_ne hwf (w := 0) hent hk hkn (by rw [hen]; exact Node.units_pos v) (fun _ => by omega)
-      omega
+      have := lkeep_ne hwf (w := 0) hent hk hkn (by rw [hen]; exact Node.units_pos v) (fun _ => by lia)
+      lia
     have hw : (lput us k m).getD g 0#32 = us.getD g 0#32 := lput_ne hne
     show NatBitOK (((lput us k m).getD g 0#32).setWidth 64) v
     rw [hw]

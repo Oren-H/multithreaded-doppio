@@ -26,7 +26,7 @@ set_option maxHeartbeats 8000000 in
 /-- The arm's entry: no argument, no step left, no environment to copy, no room for it, or its first slot. -/
 theorem r_lam (hk : XInfixAt code i) (hkp : StepKeeps L (runP K C n y)) (hfl : StepFalls L (runP K C n y)) {q₀ : MachineData}
     {kW : Nat} (hkW : XInfixAt WmCode.code_wm_run kW) (hend : EndsAt t R post)
-    (hlv : (lvC (KView.withEnv W) (fun fe => (C fe y.e (K fe n y.e)).lv) n).Meets 0 (Kraken.Labels.label! "wm_lv"))
+    (hlv : (lvC (KView.withEnv W) (fun fe => (C fe y.e (K fe n y.e)).lv) n).Meets 0 (Kraken.Labels.label! "asks_wm_lv"))
     (h : Facts L hs K C wm n y t b M .ldisp g q₀) (hms : wmMeas g.σ.store g.φ .ldisp g.s ≤ n₀ + 1) :
     (cuts L K C n y R ra t b g).Region ((ConLecheX86.F2.Prove.Head.cuts L hs K C wm n y R ra t b M).Tgt post n₀) .lam := by
   xenter hk
@@ -54,7 +54,7 @@ theorem r_lam (hk : XInfixAt code i) (hkp : StepKeeps L (runP K C n y)) (hfl : S
   xstep 8
   ·
     rename_i heq
-    have heq' : g.s.a = g.s.sb := (slotAt_inj hac.2 (by omega) (by omega)).mp (by rw [← h13, heq, hsbw])
+    have heq' : g.s.a = g.s.sb := (slotAt_inj hac.2 (by lia) (by lia)).mp (by rw [← h13, heq, hsbw])
     have hst : wmStepF2 L (runP K C n y) .ldisp g.s g.σ = rLconv (runP K C n y) { g.s with c := g.s.c } g.σ := (step_ldisp hv).trans (rLlam_conv (.inl heq'))
     refine exit_out (conv_exit hkW hkp hfl hend hlv g h hms g.s.c hst ?_ (fun m' hm' => ?_))
     · exact ⟨rfl, hr.rsp, hr.df, hr.r14, hr.r15, hbx, h13, h12⟩
@@ -67,7 +67,7 @@ theorem r_lam (hk : XInfixAt code i) (hkp : StepKeeps L (runP K C n y)) (hfl : S
     have hc0 : g.s.c = 0 := by
       rw [hcw] at hz
       simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at hz
-      omega
+      lia
     have hst : wmStepF2 L (runP K C n y) .ldisp g.s g.σ = rLconv (runP K C n y) g.s g.σ := (step_ldisp hv).trans (rLlam_conv (.inr hc0))
     refine exit_out (conv0_exit hkW hkp hfl hend hlv g h hms hc0 hst ?_ (g.w.c - 1#64) (fun m' hm' => ?_))
     · exact ⟨rfl, hr.rsp, hr.df, hr.r14, hr.r15, hbx, h13, h12⟩
@@ -81,7 +81,7 @@ theorem r_lam (hk : XInfixAt code i) (hkp : StepKeeps L (runP K C n y)) (hfl : S
     rw [hcw, hc0] at hz
     exact absurd hz (by decide)
   have hcw' : g.w.c - 1#64 = BitVec.ofNat 64 (g.s.c - 1) := by
-    rw [hcw]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    rw [hcw]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [hcw']
   refine wpS_rdx (v := BitVec.ofNat 64 (rng g)) ?_ ?_
   · exact rangeW (by rw [hbx']; exact hlbr)
@@ -90,7 +90,7 @@ theorem r_lam (hk : XInfixAt code i) (hkp : StepKeeps L (runP K C n y)) (hfl : S
     rename_i _ hn0 _ _ hroom
     have hn0' : rng g ≠ 0 := by
       intro h0; rw [h0] at hn0; exact absurd hn0 (by decide)
-    rw [neg_shift, h13, slot_room hac.2 hlow (by omega) (by omega)] at hroom
+    rw [neg_shift, h13, slot_room hac.2 hlow (by lia) (by lia)] at hroom
     simp only [decide_eq_true_eq] at hroom
     have hst : wmStepF2 L (runP K C n y) .ldisp g.s g.σ = rLconv (runP K C n y) { g.s with c := g.s.c - 1 } g.σ :=
       (step_ldisp hv).trans ((rLlam_go hab' hc0).trans (lamStep_no (s := { g.s with c := g.s.c - 1 }) hn0' hroom))
@@ -103,25 +103,25 @@ theorem r_lam (hk : XInfixAt code i) (hkp : StepKeeps L (runP K C n y)) (hfl : S
     rename_i _ hn0 _ _ hroom
     have hn0' : rng g ≠ 0 := by
       intro h0; rw [h0] at hn0; exact absurd hn0 (by decide)
-    rw [neg_shift, h13, slot_room hac.2 hlow (by omega) (by omega)] at hroom
+    rw [neg_shift, h13, slot_room hac.2 hlow (by lia) (by lia)] at hroom
     simp only [decide_eq_false_iff_not, Nat.not_lt] at hroom
     xcut (.env 0)
     · exact ⟨⟨rfl, hr.rsp, hr.df, hr.r14, hr.r15⟩, hbx, h13, hsbw, by rw [neg_shift, h13, slotAt_sub hroom], h13,
-        by rw [Nat.sub_zero, ← h12]; bv_omega, by omega, hroom, by omega, hc0, ⟨ty, bd, hv⟩⟩
+        by rw [Nat.sub_zero, ← h12]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), by lia, hroom, by lia, hc0, ⟨ty, bd, hv⟩⟩
     · simp only [Mem, G.put, KCells, StoreCells2, HwC, wc, Area.copyDown]
       rw [← h15s]
       xsep hm
-    all_goals omega
+    all_goals lia
   ·
     rename_i _ hn0
-    have hn0' : rng g = 0 := (zero32 (by omega)).mp hn0
+    have hn0' : rng g = 0 := (zero32 (by lia)).mp hn0
     xcut (.peel g.s.t g.s.a)
-    · exact ⟨⟨rfl, hr.rsp, hr.df, hr.r14, hr.r15⟩, hbx, h13, hsbw, by rw [hn0']; exact h13, h13, by omega, Nat.le_refl _, by omega, hc0, ⟨ty, bd, hv⟩, rfl, ⟨ty, bd, hv⟩⟩
+    · exact ⟨⟨rfl, hr.rsp, hr.df, hr.r14, hr.r15⟩, hbx, h13, hsbw, by rw [hn0']; exact h13, h13, by lia, Nat.le_refl _, by lia, hc0, ⟨ty, bd, hv⟩, rfl, ⟨ty, bd, hv⟩⟩
     · simp only [Mem, G.put, KCells, StoreCells2, HwC, wc]
       rw [← h15s, hn0']
       simp only [Area.copyDown]
       xsep hm
-    all_goals omega
+    all_goals lia
 
 end
 

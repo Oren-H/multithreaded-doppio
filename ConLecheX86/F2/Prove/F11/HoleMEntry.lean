@@ -38,8 +38,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k
     exact Or.inr ⟨⟨GiveUp.exhausted, h14, h15, hdf, hkept⟩, Satisfies.mono (by xaf) hm⟩
   · have hge : x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat := by
       have h1 : s.regs.rsp.toBitVec.ult x.lim = false := by assumption
-      rw [← hsp]; simp only [BitVec.ult, decide_eq_false_iff_not] at h1; omega
-    have hdd : 48 + dm ≤ dd := by have := hroom hge; omega
+      rw [← hsp]; simp only [BitVec.ult, decide_eq_false_iff_not] at h1; lia
+    have hdd : 48 + dm ≤ dd := by have := hroom hge; lia
     xrun hk
     xcut (.loop t.regs.r12.toBitVec.toNat)
     · refine ⟨?_, ⟨hbx, h14, h15, hdf, hkept, hge⟩, ?_, ?_, Nat.le_refl _, rfl⟩
@@ -51,11 +51,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k
         rw [h12]
     · simp only [Mem0, P3, RC, RCells, WalkCells, LS.ofArgs]
       rw [← hsp, ← hbp, ← h13, ← h12, ← h14, ← h15]
-      rw [show dd - 8 - 8 - 8 = dd - 24 by omega] at hm
+      rw [show dd - 8 - 8 - 8 = dd - 24 by lia] at hm
       xnormt
       xsep hm
     · show 2 ^ 66 + t.regs.r12.toBitVec.toNat < 2 ^ 67
       have := t.regs.r12.toBitVec.isLt
-      omega
+      lia
 
 end ConLecheX86.F2.Prove.F11.Rfv.HoleM

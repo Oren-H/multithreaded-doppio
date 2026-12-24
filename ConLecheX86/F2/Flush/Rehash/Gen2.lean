@@ -46,19 +46,19 @@ theorem payload_at_cut2 {st : Store} {P sb : Nat} {h : Handle} {us0 us : List (B
 /-- The first look is below the hash's end. -/
 theorem gprobe_room {g : GenImg} (h : g.n ≤ 2 ^ 31) : (65 - placeOf 0) * 2 ^ 34 + 2 * (g.seqLen - 0) < MH - 1 := by
   unfold GenImg.seqLen MH placeOf
-  omega
+  lia
 
 /-- One step further inside a home, or round the ring. -/
 theorem gprobe_on_room {n d : Nat} (hd : d + 1 < n) :
     (65 - placeOf (d + 1)) * 2 ^ 34 + 2 * (n - (d + 1)) < (65 - placeOf d) * 2 ^ 34 + 2 * (n - d) - 1 := by
   unfold placeOf
-  omega
+  lia
 
 /-- The next home: below the step that ends the last one. -/
 theorem gfar_room {n d c : Nat} (h16 : (d + 1) % 8 = 0) (hn : d + 1 < 528) (hd : d + 1 < n) (hc : c ≤ 2 ^ 31) :
     (65 - placeOf (d + 1)) * 2 ^ 34 + 2 ^ 33 + 2 + c < (65 - placeOf d) * 2 ^ 34 + 2 * (n - d) - 1 := by
   unfold placeOf
-  omega
+  lia
 
 /-- The tag byte, as the machine reads it. -/
 theorem tagByte {us : List (BitVec 32)} {h t : Nat} (ht : fld (hdrAt us h) 0 8 = t) : BitVec.setWidth 8 (us.getD h 0#32) = BitVec.ofNat 8 t := by
@@ -67,14 +67,14 @@ theorem tagByte {us : List (BitVec 32)} {h t : Nat} (ht : fld (hdrAt us h) 0 8 =
   rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
   show (us.getD h 0).toNat % 2 ^ 8 = t % 2 ^ 8
   have := (us.getD h 0).isLt
-  omega
+  lia
 
 /-- `testl %edx, %edx; jns`: the hash's top bit says whether the node is a chunk. -/
 theorem hash_sign (v : Node) {r : BitVec 64} (hr : r.toNat = hash32 v) : (BitVec.setWidth 32 r).msb = genVar v := by
   have h1 := hash32_lt v
   rw [BitVec.msb_eq_decide, BitVec.toNat_setWidth, hr, Nat.mod_eq_of_lt h1]
   unfold hash32
-  cases genVar v <;> simp <;> omega
+  cases genVar v <;> simp <;> lia
 
 /-- A chunk's key begins three words in for a big number (tag 9), at the node for the others. -/
 theorem off_of_tag {v : Node} (hv : genVar v = true) : genOff v = if tagOf v = 9 then 3 else 0 := by

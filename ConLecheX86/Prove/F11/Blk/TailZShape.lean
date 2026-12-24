@@ -43,9 +43,9 @@ theorem rulesAt_get {ws : List (BitVec 64)} : ∀ {p : Nat} {rs : List RecRuleH}
     exact ⟨h1, h2, h3⟩
   | p, ru :: rs, h, i + 1, hi => by
     obtain ⟨-, -, -, -, h5⟩ := h
-    have ih := rulesAt_get h5 i (by simp only [List.length_cons] at hi; omega)
+    have ih := rulesAt_get h5 i (by simp only [List.length_cons] at hi; lia)
     simp only [List.getElem_cons_succ]
-    rw [show p + 2 * (i + 1) = p + 2 + 2 * i by omega]
+    rw [show p + 2 * (i + 1) = p + 2 + 2 * i by lia]
     exact ih
 
 end ConLecheX86.Prove.F11.Blk.RbTail

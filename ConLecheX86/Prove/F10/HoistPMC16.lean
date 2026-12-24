@@ -50,32 +50,32 @@ private theorem keyO_third (target : Std.HashMap Nat Nat) (k : Nat) : (keyO targ
 private theorem lexLt_irrefl (x : Nat × Nat × Nat) : ¬ LexLt x x := by
   obtain ⟨x1, x2, x3⟩ := x
   simp only [LexLt]
-  omega
+  lia
 
 private theorem lexLt_asymm {x y : Nat × Nat × Nat} (h : LexLt x y) : ¬ LexLt y x := by
   obtain ⟨x1, x2, x3⟩ := x
   obtain ⟨y1, y2, y3⟩ := y
   simp only [LexLt] at h ⊢
-  omega
+  lia
 
 private theorem lexLe_trans {x y z : Nat × Nat × Nat} (h1 : ¬ LexLt y x) (h2 : ¬ LexLt z y) : ¬ LexLt z x := by
   obtain ⟨x1, x2, x3⟩ := x
   obtain ⟨y1, y2, y3⟩ := y
   obtain ⟨z1, z2, z3⟩ := z
   simp only [LexLt] at h1 h2 ⊢
-  omega
+  lia
 
 private theorem lexLe_total (x y : Nat × Nat × Nat) : ¬ LexLt y x ∨ ¬ LexLt x y := by
   obtain ⟨x1, x2, x3⟩ := x
   obtain ⟨y1, y2, y3⟩ := y
   simp only [LexLt]
-  omega
+  lia
 
 private theorem lexLe_antisymm {x y : Nat × Nat × Nat} (h1 : ¬ LexLt y x) (h2 : ¬ LexLt x y) : x.2.2 = y.2.2 := by
   obtain ⟨x1, x2, x3⟩ := x
   obtain ⟨y1, y2, y3⟩ := y
   simp only [LexLt] at h1 h2 ⊢
-  omega
+  lia
 
 /-! ## The machine's merge: its keys, sortedness, members -/
 
@@ -125,7 +125,7 @@ private theorem mergeList_sorted (n : Nat) (target : Std.HashMap Nat Nat) :
   have h1 := keyO_mergeAt hx
   have h2 := keyO_mergeAt hy
   simp only [LexLt]
-  omega
+  lia
 
 private theorem mergeList_nodup (n : Nat) (target : Std.HashMap Nat Nat) : (mergeList n target).Nodup :=
   (mergeList_sorted n target).imp fun {a b} h heq => by
@@ -142,18 +142,18 @@ private theorem mem_mergeList {n : Nat} {target : Std.HashMap Nat Nat}
     unfold mergeAt at ha
     rcases List.mem_append.1 ha with ha | ha
     · have := List.mem_range'_1.1 (List.mem_filter.1 ha).1
-      omega
+      lia
     · rw [(keyO_last ha).2]
       exact hp
   · intro ha
     cases ht : target[a]? with
     | some t =>
       obtain ⟨hta, han⟩ := h a t ht
-      refine ⟨t, List.mem_range.2 (by omega), ?_⟩
+      refine ⟨t, List.mem_range.2 (by lia), ?_⟩
       unfold mergeAt
       apply List.mem_append_left
       rw [List.mem_filter]
-      exact ⟨List.mem_range'_1.2 ⟨by omega, by omega⟩, by simp [ht]⟩
+      exact ⟨List.mem_range'_1.2 ⟨by lia, by lia⟩, by simp [ht]⟩
     | none =>
       refine ⟨a, List.mem_range.2 ha, ?_⟩
       unfold mergeAt

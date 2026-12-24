@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.F11.Iota.Contracts
 import ConLecheX86.F2.Compose.Placed3.Part1
 import ConLecheX86.Compose.HostOf
@@ -13,7 +13,7 @@ namespace ConLecheX86.F2.Compose.Closed.BlockReadsC3
 open ConLecheX86.Compose (HostOf)
 
 theorem ib_block_reads_c3_gen [XHost]
-    {ro : _root_.Kraken.X64.Program} [HostOf ConLecheX86.Text.Version26.code ro]
+    {ro : _root_.Kraken.X64.Program} [HostOf ConLecheX86.Text.Version29.code ro]
     (T : ConLecheX86.F2.Prove.F11.TierI)
     (hbr : ∀ (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) {k : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.ib_block_reads k → ∀ (nd nd1 nd2 : Nat),
@@ -31,6 +31,6 @@ theorem ib_block_reads_c3_gen [XHost]
       (Kraken.Labels.label! "ib_block_reads") := by
   obtain ⟨k, hk⟩ := HostOf.placed (ro := ro)
     ConLecheX86.F2.Compose.Placed3.inf3_ib_block_reads
-  exact hbr L hk (240 + nd) 64 304 (by omega) (by omega) hov hio hrr
+  exact hbr L hk (240 + nd) 64 304 (by lia) (by lia) hov hio hrr
 
 end ConLecheX86.F2.Compose.Closed.BlockReadsC3

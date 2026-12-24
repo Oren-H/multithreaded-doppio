@@ -22,7 +22,7 @@ theorem ib_nest_occ_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_nes
   have hk' : XInfixAt ConLecheX86.F2.Prove.F11.NestOccCode.code k :=
     ConLecheX86.F2.Prove.F11.NestOccCode.code_eq_text ▸ hk
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (NestOccTop.cuts x R ra t).runs_label
     (fun

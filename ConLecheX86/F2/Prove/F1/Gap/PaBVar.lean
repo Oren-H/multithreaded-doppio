@@ -61,8 +61,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dg : Nat)
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, hal, ⟨hok, hvok, hdi, hrg⟩, ⟨hsa, hva, hia, hna⟩, hstk⟩ := hpre
   obtain ⟨kb, hx⟩ := ConLecheX86.Prove.F1.PaBVar.regs_bvar hrg
-  have hrR : RdOK s.regs.rsp.toBitVec 8 := StackOK.ret (t := s) hstk (by omega)
-  have hwP : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := StackOK.wr (t := s) hstk (by omega) (j := 8) (n := 8) (by omega) (by omega)
+  have hrR : RdOK s.regs.rsp.toBitVec 8 := StackOK.ret (t := s) hstk (by lia)
+  have hwP : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := StackOK.wr (t := s) hstk (by lia) (j := 8) (n := 8) (by lia) (by lia)
   have hS := hsa.state
   obtain ⟨hNm, hLv, hEx, -⟩ := id hia
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
@@ -80,20 +80,20 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dg : Nat)
   xrun hk
   rotate_left 1
   have w0 := (by assumption : x.ids.ex.cells.getD ((s.regs.rdi.toBitVec * 4#64).toNat / 4) 0#32 = 0#32)
-  rw [idx_word (by omega), hdi] at w0
+  rw [idx_word (by lia), hdi] at w0
   · xcallHe hmk with (⟨x.p.st, x.img, x.vi⟩ : MkArgs2 V) (frame := F)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [ConLecheX86.F2.Prove.Store.mkBVarVC, mkVC2, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-      rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by bv_omega]
+      rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       xent
-    case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; bv_omega
+    case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => exact hdf
     case hacc => exact ⟨hsa, hva, trivial⟩
     case hstk =>
       show StackAt dg (s.regs.rsp.toBitVec - 8#64 - 8)
-      rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by bv_omega]
-      exact ConLecheX86.Prove.F1.Apply.StackAt.call16 hstk (by omega)
+      rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+      exact ConLecheX86.Prove.F1.Apply.StackAt.call16 hstk (by lia)
     case hargs => exact ⟨hok.st, hvok, trivial⟩
     case hend =>
       intro ra' a' s' hends hm'
@@ -109,7 +109,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dg : Nat)
       xstep 1
       show wpS (IdTail.tailLeaf "pa_bvar__xmask1") _ _ _ _
       refine wpS_conseq ?_ (term_tailA hdg (IdTail.end_leaf hgap hk1) (fun st h => Or.inl h) ?_ ?_ rfl ?_ (by rw [← hsp]; exact hal) (by rw [← hsp]; exact hstk) hok (by rw [← h14, ← h15]; exact hsa) hia (by rw [← h14]; exact hna)
-        ?_ (by omega) w0 rfl ?_ hX hok' (by rw [hdec]; rfl) hvok' (by rw [← h14]; exact hva') hgr (fun k => ConLecheX86.F2.Prove.F1.Masks.covers_bvar hdec _ k))
+        ?_ (by lia) w0 rfl ?_ hX hok' (by rw [hdec]; rfl) hvok' (by rw [← h14]; exact hva') hgr (fun k => ConLecheX86.F2.Prove.F1.Masks.covers_bvar hdec _ k))
       · intro m hm
         rw [← hsp, ← h14, ← h15, ConLecheX86.Prove.F1.PaApp.grant_pad_call _ _ hdg]
         simp only [GCells, IdCells]

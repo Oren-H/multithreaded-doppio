@@ -195,7 +195,7 @@ theorem OwnW.push {d : DeclImg} (h : OwnW st d) (hlen : 4 * d.n + 3 < d.dw.lengt
   rcases Nat.lt_or_ge k d.n with hlt | hge
   · show OwnAtW st ws' top' ((setRec d.dw d.n w0 w1 w2 w3).getD (4 * k) 0#64) ((setRec d.dw d.n w0 w1 w2 w3).getD (4 * k + 1) 0#64)
       ((setRec d.dw d.n w0 w1 w2 w3).getD (4 * k + 2) 0#64)
-    rw [ConLecheX86.Prove.F1.Decl.setRec_getD_old _ _ _ _ (by omega), ConLecheX86.Prove.F1.Decl.setRec_getD_old _ _ _ _ (by omega), ConLecheX86.Prove.F1.Decl.setRec_getD_old _ _ _ _ (by omega)]
+    rw [ConLecheX86.Prove.F1.Decl.setRec_getD_old _ _ _ _ (by lia), ConLecheX86.Prove.F1.Decl.setRec_getD_old _ _ _ _ (by lia), ConLecheX86.Prove.F1.Decl.setRec_getD_old _ _ _ _ (by lia)]
     exact (h k hlt).blk hk hle
   · obtain rfl : k = d.n := Nat.le_antisymm (Nat.lt_succ_iff.mp hk') hge
     obtain ⟨e0, e1, e2, -⟩ := ConLecheX86.Prove.F1.Decl.setRec_getD_new (dw := d.dw) (n := d.n) w0 w1 w2 w3 hlen

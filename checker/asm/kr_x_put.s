@@ -37,7 +37,7 @@ kr_x_put__guard:
     testl $1024, 0(%r15,%rdi,4)
     jne kr_x_put__fresh
 kr_x_put__find:
-    leaq (,%rdi,4), %rax
+    leaq 15360(,%rdi,4), %rax
     andq 560(%r14), %rax
     movq 880(%r14), %r8
 kr_x_put__probe:

@@ -66,10 +66,10 @@ theorem allStep_checkpoint (V : Tables2) : AllStep V := by
   have hrow : gh.V.consts[k0]? = some (CInfoH.indInfo (v.mapH gh.rho) caps) := by
     rw [hinv.view_cur k0 gh.i ho rfl, hc]; rfl
   have hj : 2 * offAll gh + 1 + hs'.length ≤ 2 * gh.e.ews.length :=
-    TopIndCtors.run_bound hinv hrow hgo (by omega) hlen
+    TopIndCtors.run_bound hinv hrow hgo (by lia) hlen
   have hrun : (listHs gh.e.ews (offAll gh)).map (·.toNat) = caps.all :=
     TopIndCtors.listHs_map
-      (TopIndCtors.ind_listAt (hinv.rep.crec k0 _ gh.i hrow hgo).2.2.2.2 (by omega)) hinv.rep.et_le
+      (TopIndCtors.ind_listAt (hinv.rep.crec k0 _ gh.i hrow hgo).2.2.2.2 (by lia)) hinv.rep.et_le
   have hliveRow : ∀ u ∈ CInfoH.hs (CInfoH.indInfo v caps), x.sb ≤ u →
       u < x.st.top ∧ (x.st.node? u).isSome := hb.live k0 _ hc
   have hlive : ∀ u ∈ (listHs gh.e.ews (offAll gh)).map (·.toNat), x.sb ≤ u →
@@ -94,7 +94,7 @@ theorem allStep_checkpoint (V : Tables2) : AllStep V := by
     rw [← hinv.rep.off_len]; exact (List.getElem?_eq_some_iff.mp hgo).1
   have hle : gh.e.et ≤ gh.e.ews.length := hinv.rep.et_le
   have hlenA : hs'.length = caps.all.length := by rw [hlen, ← hrun, List.length_map]
-  have hw := own_write (m := 0) (by omega) hcrec htl hinv.word0 hle (off := offAll gh) rfl (hs' := hs') hlenA
+  have hw := own_write (m := 0) (by lia) hcrec htl hinv.word0 hle (off := offAll gh) rfl (hs' := hs') hlenA
   have hmapL : caps.all.map (rhoL gh (offAll gh) hs') = hs'.map (·.toNat) := by
     have h1 := TopCrec.map_rhoList (by simp [hlen]) hIdx
     have h2 : caps.all.map (rhoL gh (offAll gh) hs') =
@@ -149,7 +149,7 @@ theorem allStep_checkpoint (V : Tables2) : AllStep V := by
           (c5Of (setHalves gh.e.ews (2 * offAll gh + 1) hs') gh.i) 0) 32 32) ≤ gh.e.et := by
     intro h4 h5
     rw [hw.kind] at h4; rw [hw.c5] at h5 ⊢
-    rw [hw.tab h5 (c5Of gh.e.ews gh.i) (Nat.le_refl _) (by unfold tableWords; omega)]
+    rw [hw.tab h5 (c5Of gh.e.ews gh.i) (Nat.le_refl _) (by unfold tableWords; lia)]
     exact hr1.tables_in k0 _ gh.i hrow hgo h4 h5
   have hkd4 : kindOf (setHalves gh.e.ews (2 * offAll gh + 1) hs') gh.i = 4 := by
     rw [hw.kind]
@@ -159,13 +159,13 @@ theorem allStep_checkpoint (V : Tables2) : AllStep V := by
   have hlaid0 : ConLecheX86.Prove.Env.Laid.LaidOut (setHalves gh.e.ews (2 * offAll gh + 1) hs') gh.i
       (curAll (rhoL gh (offAll gh) hs') (CInfoH.indInfo v caps)) :=
     ⟨(ConLecheX86.Prove.Cap16.EnvGate.tailsIn_laid _ _ _).2 htl1,
-      ConLecheX86.Prove.Env.Laid.fireAtW_of_kind (by rw [hkd4]; omega),
-      ConLecheX86.Prove.Env.Laid.fireNamed_of_kind (by rw [hkd4]; omega)⟩
+      ConLecheX86.Prove.Env.Laid.fireAtW_of_kind (by rw [hkd4]; lia),
+      ConLecheX86.Prove.Env.Laid.fireNamed_of_kind (by rw [hkd4]; lia)⟩
   have hthm00 : kindOf (setHalves gh.e.ews (2 * offAll gh + 1) hs') gh.i = 3 →
       u32At (setHalves gh.e.ews (2 * offAll gh + 1) hs') (gh.i + 2) 1 = 0 := by
     intro h3
     rw [hkd4] at h3
-    omega
+    lia
   have hrep : ConLecheX86.F2.Prove.Env.EnvRep st' ⟨vSet gh k0 (curAll (rhoL gh (offAll gh) hs') (CInfoH.indInfo v caps)), [], x.fe.wk⟩
       img' { gh.e with ews := setHalves gh.e.ews (2 * offAll gh + 1) hs' } :=
     ConLecheX86.F2.Prove.Cap16.EnvFrame.EnvRep.of_write hr1 hw.len hgo hw.w0 hw.out htails hsize hrowne hc0' hcrec1 hlaid0 hthm00 hname0 hw.size
@@ -242,12 +242,12 @@ theorem allStep_checkpoint (V : Tables2) : AllStep V := by
           have h6 := (hinv.tails k c'' o hc'' hoff).1
           have hta := hother k o hoff hoi
           have hk3' : kindOf gh.e.ews o = 3 := by rw [← (kind_c5_frame hta h6).1]; exact hk3
-          rw [u32At_hi, hta.hdr h6 2 (by omega), ← u32At_hi]
+          rw [u32At_hi, hta.hdr h6 2 (by lia), ← u32At_hi]
           exact hinv.thm_low k o hoff hk3'
       word0 := by
         show ConLecheX86.Prove.Env.u32At
           (EnvFrame.setHalves gh.e.ews (2 * offAll gh + 1) hs') 0 0 = 0
-        rw [EnvFrame.u32At_zero_setHalves _ _ _ hj (by omega)]
+        rw [EnvFrame.u32At_zero_setHalves _ _ _ hj (by lia)]
         exact hinv.word0
       geom := EnvFrame.envGeom_trans_setHalves (2 * offAll gh + 1) hs' hinv.geom hj
       tails := by
@@ -295,7 +295,7 @@ theorem allStep_checkpoint (V : Tables2) : AllStep V := by
         intro k c'' o hc'' hoff hlt h4 h5
         have hlt' : gh.i < o := hlt
         have hoff' : gh.e.off[k]? = some o := by rw [hinv.off]; exact hoff
-        have hoi : o ≠ gh.i := by omega
+        have hoi : o ≠ gh.i := by lia
         have hrk : gh.V.consts[k]? = some c'' := by rw [hinv.view_above k o hoff hlt', hc'']
         show TabRow (setHalves gh.e.ews (2 * offAll gh + 1) hs') o c'' (entryTab x o c'')
         exact TabRow.frame (hinv.tab_above k c'' o hc'' hoff hlt' h4 h5) (hinv.rep.crec k _ o hrk hoff')
@@ -325,7 +325,7 @@ theorem allStep_checkpoint (V : Tables2) : AllStep V := by
         intro k o hok hlt
         have hlt' : o < gh.i := hlt
         have hne : k ≠ k0 := fun e => by
-          subst e; rw [ho] at hok; have := Option.some.inj hok; omega
+          subst e; rw [ho] at hok; have := Option.some.inj hok; lia
         show (gh.V.consts.setIfInBounds k0 _)[k]? = _
         rw [Array.getElem?_setIfInBounds_ne (Ne.symm hne), hinv.view_below k o hok hlt]
         cases hck : x.fe.base.consts[k]? with
@@ -349,7 +349,7 @@ theorem allStep_checkpoint (V : Tables2) : AllStep V := by
         intro k o hok hlt
         have hlt' : gh.i < o := hlt
         have hne : k ≠ k0 := fun e => by
-          subst e; rw [ho] at hok; have := Option.some.inj hok; omega
+          subst e; rw [ho] at hok; have := Option.some.inj hok; lia
         show (gh.V.consts.setIfInBounds k0 _)[k]? = _
         rw [Array.getElem?_setIfInBounds_ne (Ne.symm hne)]
         exact hinv.view_above k o hok hlt
@@ -358,7 +358,7 @@ theorem allStep_checkpoint (V : Tables2) : AllStep V := by
         intro k c'' o hc'' hoff hlt h4 h5
         have hlt' : o < gh.i := hlt
         have hoff' : gh.e.off[k]? = some o := by rw [hinv.off]; exact hoff
-        have hoi : o ≠ gh.i := by omega
+        have hoi : o ≠ gh.i := by lia
         have hrk : gh.V.consts[k]? = some (c''.mapH gh.rho) := by
           rw [hinv.view_below k o hoff hlt', hc'']; rfl
         have hT := TabRow.frame (hinv.tab_below k c'' o hc'' hoff hlt' h4 h5)

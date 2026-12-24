@@ -48,7 +48,7 @@ theorem sw32_hdr (u : BitVec 32) : BitVec.setWidth 32 (u.setWidth 64) = u := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth]
   have := u.isLt
-  omega
+  lia
 
 theorem bit11_set32 {u : BitVec 32} (h : (u &&& 2048#32 == 0#32) = false) : fld (u.setWidth 64) 11 1 = 1 :=
   bit11_set (by rw [sw32_hdr]; exact h)
@@ -61,7 +61,7 @@ theorem addr4_eq (B i c : BitVec 64) (n : Nat) (h : 4 * i.toNat + c.toNat = 4 * 
     B + i * 4#64 + c = B + BitVec.ofNat 64 (4 * n) := by
   rw [BitVec.add_assoc]; congr 1
   apply BitVec.eq_of_toNat_eq
-  rw [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia
 
 /-! ## The contract -/
 
@@ -109,7 +109,7 @@ theorem vw_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData}
       (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗ R)) :
     viewC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [viewC, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   refine SepProp.Satisfies.mono ?_ hm
   refine SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.sepConj_mono_left ?_)
@@ -134,17 +134,17 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
   replace htop : x.st.top ≤ x.st.cap := htop
   have hw6 : 6 ≤ (Node.e (.natLit x.n)).units := by
     simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ite_false]
-    split <;> omega
+    split <;> lia
   have hfld := (hok.arena.node x.h ent hent).2
   rw [hev] at hfld
   have hnb : (fld (hdrAt x.img.us x.h) 11 1 = 1) = (2 ^ 64 ≤ x.n) := hpay.natBit2 _ _ hnode
-  have hhw : x.h + 6 ≤ x.img.us.length := by omega
-  have hws : x.img.us.length ≤ 2 ^ 32 := by omega
+  have hhw : x.h + 6 ≤ x.img.us.length := by lia
+  have hws : x.img.us.length ≤ 2 ^ 32 := by lia
   have hret : s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64 := by rw [hsp]
   simp only [viewC, StoreCells2, HotCells, HotCellsApp2]
   rw [← h14, ← h15]
   have hrB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hwB
-  have hj : s.regs.rdi.toBitVec.toNat < x.img.us.length := by omega
+  have hj : s.regs.rdi.toBitVec.toNat < x.img.us.length := by lia
   xrun hk
   ·
     have hbit : (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32 &&& 2048#32 == 0#32) = false := by assumption
@@ -154,17 +154,17 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
     have hwb : (Node.e (.natLit x.n)).units = 2 * (5 + limbs x.n) := by
       have e : (Node.e (.natLit x.n)).words = 5 + limbs x.n := by
         show (if x.n < 2 ^ 64 then 3 else 5 + limbs x.n) = _
-        simp only [show ¬ x.n < 2 ^ 64 by omega, ↓reduceIte]
+        simp only [show ¬ x.n < 2 ^ 64 by lia, ↓reduceIte]
       simp only [Node.units, Node.small, Bool.false_eq_true, ite_false, e]
-    have hw10 : x.h + 10 + 2 * limbs x.n ≤ x.img.us.length := by omega
-    have hh6 : (BitVec.ofNat 64 (x.h + 6)).toNat = x.h + 6 := by rw [BitVec.toNat_ofNat]; omega
+    have hw10 : x.h + 10 + 2 * limbs x.n ≤ x.img.us.length := by lia
+    have hh6 : (BitVec.ofNat 64 (x.h + 6)).toNat = x.h + 6 := by rw [BitVec.toNat_ofNat]; lia
     rw [hdi, hl1]
     xrun hk
     xend
     have hkey : ChunkKeyAt2 x.img.us x.h (.e (.natLit x.n)) :=
       hpay.key2 _ _ hnode (by simp only [genVar, decide_eq_true_eq]; exact hbig)
     have hk0 : u64At x.img.us (x.h + 8) = BitVec.ofNat 64 (limbs x.n) := by
-      have h0 := hkey 0 (by simp only [genKeyWords, List.length_cons]; omega)
+      have h0 := hkey 0 (by simp only [genKeyWords, List.length_cons]; lia)
       have e : x.h + 2 * (genOff (.e (.natLit x.n)) + 1 + 0) = x.h + 8 := by simp only [genOff]
       rw [e] at h0
       simpa only [genKeyWords, List.getD_cons_zero] using h0
@@ -172,22 +172,22 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
       have h := limbsAt_of_u64At (us := x.img.us) (L := limbList (limbs x.n) x.n) (a := x.h + 10) (by
         intro j hj
         rw [limbList_length] at hj
-        have h1 := hkey (j + 1) (by simp only [genKeyWords, List.length_cons, limbList_length]; omega)
+        have h1 := hkey (j + 1) (by simp only [genKeyWords, List.length_cons, limbList_length]; lia)
         have e : x.h + 2 * (genOff (.e (.natLit x.n)) + 1 + (j + 1)) = x.h + 10 + 2 * j := by
-          simp only [genOff]; omega
+          simp only [genOff]; lia
         rw [e] at h1
         simpa only [genKeyWords, List.getD_cons_succ] using h1)
       rwa [limbList_length] at h
     have ea : s.regs.r15.toBitVec + BitVec.ofNat 64 (x.h + 6) * 4#64 + 16#64 =
         t.regs.r15.toBitVec + BitVec.ofNat 64 (4 * (x.h + 10)) := by
       rw [h15]; exact addr4_eq _ _ _ _ (by rw [hh6]; rfl)
-    have hrdx : (BitVec.ofNat 64 (limbs x.n)).toNat = limbs x.n := by rw [BitVec.toNat_ofNat]; omega
+    have hrdx : (BitVec.ofNat 64 (limbs x.n)).toNat = limbs x.n := by rw [BitVec.toNat_ofNat]; lia
     refine vw_ret hret hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept ?_ ?_
     · show ViewRes _ _ _ _ (s.regs.r15.toBitVec + BitVec.ofNat 64 (x.h + 6) * 4#64 + 16#64)
         (u64At x.img.us ((BitVec.ofNat 64 (x.h + 6)).toNat + 2))
-      rw [hh6, show x.h + 6 + 2 = x.h + 8 by omega, hk0, ea]
+      rw [hh6, show x.h + 6 + 2 = x.h + 8 by lia, hk0, ea]
       refine ⟨x.h + 10, rfl, ?_, ?_, ?_⟩ <;> rw [hrdx]
-      · exact ⟨by omega, by omega⟩
+      · exact ⟨by lia, by lia⟩
       · rw [hkl]; exact natOfWords_limbs x.n
       · rw [hkl]; exact canonical_limbs x.n
     · simp only [StoreCells2, HotCells, HotCellsApp2]
@@ -200,7 +200,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
     have hsmall : x.n < 2 ^ 64 := by
       have h : ¬ (fld (hdrAt x.img.us x.h) 11 1 = 1) := bit11_clr32 hbit
       rw [hnb] at h
-      omega
+      lia
     have hv : u64At x.img.us (x.h + 2) = BitVec.ofNat 64 x.n :=
       (hfld : x.n < 2 ^ 64 → u64At x.img.us (x.h + 2) = BitVec.ofNat 64 x.n) hsmall
     have hn0 : x.n = 0 := by
@@ -216,7 +216,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
     · show ViewRes _ _ _ _ (s.regs.r15.toBitVec + s.regs.rdi.toBitVec * 4#64 + 8#64) 0#64
       rw [ea]
       refine ⟨x.h + 2, rfl, ?_, ?_, Or.inl ?_⟩
-      · show x.h + 2 + 2 * 0 ≤ _ ∧ x.h + 2 + 2 * 0 ≤ _; omega
+      · show x.h + 2 + 2 * 0 ≤ _ ∧ x.h + 2 + 2 * 0 ≤ _; lia
       · show natOfWords (limbsAt x.img.us (x.h + 2) 0) = x.n; simp [limbsAt_zero, hn0]
       · show limbsAt x.img.us (x.h + 2) 0 = []; rfl
     · simp only [StoreCells2, HotCells, HotCellsApp2]
@@ -229,7 +229,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
     have hsmall : x.n < 2 ^ 64 := by
       have h : ¬ (fld (hdrAt x.img.us x.h) 11 1 = 1) := bit11_clr32 hbit
       rw [hnb] at h
-      omega
+      lia
     have hv : u64At x.img.us (x.h + 2) = BitVec.ofNat 64 x.n :=
       (hfld : x.n < 2 ^ 64 → u64At x.img.us (x.h + 2) = BitVec.ofNat 64 x.n) hsmall
     rw [hv] at hz
@@ -244,9 +244,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
     · show ViewRes _ _ _ _ (s.regs.r15.toBitVec + s.regs.rdi.toBitVec * 4#64 + 8#64) 1#64
       rw [ea]
       refine ⟨x.h + 2, rfl, ?_, ?_, Or.inr ?_⟩
-      · show x.h + 2 + 2 * 1 ≤ _ ∧ x.h + 2 + 2 * 1 ≤ _; omega
+      · show x.h + 2 + 2 * 1 ≤ _ ∧ x.h + 2 + 2 * 1 ≤ _; lia
       · show natOfWords (limbsAt x.img.us (x.h + 2) 1) = x.n
-        rw [ht1]; simp only [natOfWords, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hsmall]; omega
+        rw [ht1]; simp only [natOfWords, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hsmall]; lia
       · show (limbsAt x.img.us (x.h + 2) 1).getLast? ≠ some 0#64
         rw [ht1]; simp only [List.getLast?_singleton, ne_eq, Option.some.injEq]; exact hne
     · simp only [StoreCells2, HotCells, HotCellsApp2]
@@ -257,7 +257,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
 theorem view_meets_code {k : Nat} (hk : XInfixAt code k) :
     viewC.Meets 0 (Kraken.Labels.label! "nat_view") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk.ret (by decide)⟩

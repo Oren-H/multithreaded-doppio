@@ -27,7 +27,7 @@ theorem ix_hi {base ea : BitVec 64} {o : Nat} (h : ea.toNat = base.toNat + 8 * o
 /-- The cut's pointer in `toNat` form (what every side goal of the two reads needs). -/
 theorem rsi_toNat {base r : BitVec 64} {o : Nat} (h : r = base + BitVec.ofNat 64 (8 * o))
     (hnw : base.toNat + 8 * o < 2 ^ 64) : r.toNat = base.toNat + 8 * o := by
-  rw [h, BitVec.toNat_add, BitVec.toNat_ofNat]; have := base.isLt; omega
+  rw [h, BitVec.toNat_add, BitVec.toNat_ofNat]; have := base.isLt; lia
 
 /-! ## Q1b. The value the two reads leave, folded into `fld` -/
 
@@ -63,15 +63,15 @@ theorem scale8 {FV : BitVec 64} {f : Nat} (h : FV.toNat = f) : FV * 8#64 = BitVe
 theorem ix_scaled {base FV : BitVec 64} {p : Nat} (h : FV.toNat = p)
     (hc : base.toNat + 8 * p < 2 ^ 64) : (base + FV * 8#64 - base).toNat = 8 * p := by
   rw [scale8 h]
-  have e : base + BitVec.ofNat 64 (8 * p) - base = BitVec.ofNat 64 (8 * p) := by bv_omega
-  rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+  have e : base + BitVec.ofNat 64 (8 * p) - base = BitVec.ofNat 64 (8 * p) := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
 
 /-- The low half of word `o`, read as a 4-byte load at byte `8 o`. -/
 theorem lo32_read (ws : List (BitVec 64)) (o : Nat) {nn : Nat} (hn : nn = 8 * o) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD (nn / 8) 0#64 >>> (8 * (nn % 8))))).toNat =
       fld (ws.getD o 0) 0 32 := by
-  have h1 : nn / 8 = o := by omega
-  have h2 : 8 * (nn % 8) = 0 := by omega
+  have h1 : nn / 8 = o := by lia
+  have h2 : 8 * (nn % 8) = 0 := by lia
   rw [h1, h2, ConLecheX86.Prove.Env.FactsOk.lo32_64]
   change fld (ws.getD o 0#64 >>> 0) 0 32 = fld (ws.getD o 0#64) 0 32
   simp

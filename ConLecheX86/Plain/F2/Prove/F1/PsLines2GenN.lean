@@ -49,54 +49,54 @@ theorem r_genn {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
     rename_i h0
     have h0' : p.exprs.size = 0 := by
       have := congrArg BitVec.toNat h0
-      simp only [BitVec.toNat_ofNat] at this; omega
+      simp only [BitVec.toNat_ofNat] at this; lia
     xcut (.next j p q g)
-    · refine ⟨⟨core_same hC0 rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hbx, fun h => absurd (h12 h) (by omega), ?_⟩, hcn⟩
-      rw [h0', ← show N = 0 by omega]; exact hP
+    · refine ⟨⟨core_same hC0 rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hbx, fun h => absurd (h12 h) (by lia), ?_⟩, hcn⟩
+      rw [h0', ← show N = 0 by lia]; exact hP
     · simp only [LoopMem, PCells, IdCells, toW]
       rw [← h14, ← h15, hT]
       xsep hm
     · show 10 * (x.ls.length - j) + 1009 < 10 * (x.ls.length - j) + 1012
-      omega
+      lia
   rename_i h0
   have hpos : 0 < q.ids.ne := by
     rcases Nat.eq_zero_or_pos q.ids.ne with h | h
     · rw [h] at h0; simp at h0
     · exact h
   have hix : (q.ids.ex.base + (BitVec.ofNat 64 q.ids.ne * 4#64 - 4#64) - q.ids.ex.base).toNat = 4 * (q.ids.ne - 1) := by
-    rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_sub, BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
-  have k1 : RdOK (q.ids.ex.base + (BitVec.ofNat 64 q.ids.ne * 4#64 - 4#64)) 4 := RdOK.of_wr (hEx.within (by rw [hix]; omega))
+    rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_sub, BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia
+  have k1 : RdOK (q.ids.ex.base + (BitVec.ofNat 64 q.ids.ne * 4#64 - 4#64)) 4 := RdOK.of_wr (hEx.within (by rw [hix]; lia))
   have hi4 : (BitVec.ofNat 64 q.ids.ne * 4#64 - 4#64).toNat / 4 = p.exprs.size - 1 := by
-    rw [BitVec.toNat_sub, BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_sub, BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia
   have hw32 : (BitVec.setWidth 32 (BitVec.ofNat 64 q.ids.ne) = g.w20) ↔ p.exprs.size = N := by
     rw [hw, hsz]
     constructor
     · intro h
       have := congrArg BitVec.toNat h
-      simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this; omega
+      simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this; lia
     · intro h
-      rw [h]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+      rw [h]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
   xrun hk stops ["ps_plain__next", "ps_plain__step"]
   ·
     rename_i hne
     have hN' : p.exprs.size = N + 1 := by
       have : ¬ p.exprs.size = N := fun h => by rw [hw32.2 h] at hne; simp at hne
-      omega
+      lia
     xcut (.step j p q g)
-    · refine ⟨⟨core_same hC0 rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hbx, ⟨by omega, ?_⟩, ?_⟩, hcn⟩
+    · refine ⟨⟨core_same hC0 rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hbx, ⟨by lia, ?_⟩, ?_⟩, hcn⟩
       · show BitVec.setWidth 64 (q.ids.ex.cells.getD _ 0#32) = _
         rw [hi4]
-      · rw [show p.exprs.size - 1 = N by omega]; exact hP.mid
+      · rw [show p.exprs.size - 1 = N by lia]; exact hP.mid
     · simp only [LoopMem, PCells, IdCells, toW]
       rw [← h14, ← h15, hT]
       xsep hm
     · show 10 * (x.ls.length - j) + 1011 < 10 * (x.ls.length - j) + 1012
-      omega
+      lia
   ·
     rename_i he
     have hN' : p.exprs.size = N := hw32.1 (by simpa using he)
     xcut (.next j p q g)
-    · refine ⟨⟨core_same hC0 rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hbx, fun _ => ⟨by omega, ?_⟩, ?_⟩, hcn⟩
+    · refine ⟨⟨core_same hC0 rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hbx, fun _ => ⟨by lia, ?_⟩, ?_⟩, hcn⟩
       · show BitVec.setWidth 64 (q.ids.ex.cells.getD _ 0#32) = _
         rw [hi4]
       · rw [hN']; exact hP
@@ -104,7 +104,7 @@ theorem r_genn {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
       rw [← h14, ← h15, hT]
       xsep hm
     · show 10 * (x.ls.length - j) + 1009 < 10 * (x.ls.length - j) + 1012
-      omega
+      lia
 
 end ConLecheX86.F2.Prove.F1.PsLines2
 

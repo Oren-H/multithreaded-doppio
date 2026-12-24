@@ -31,7 +31,7 @@ theorem NodesBelow2.free {st : Store} (hb : st.NodesBelow2) :
   | some ent =>
     have hs := hb g ent he
     have hu := Node.units_pos ent.node
-    exact absurd hs (by ((try simp only [Handle] at *); omega))
+    exact absurd hs (by ((try simp only [Handle] at *); lia))
 
 /-- Two tiled ranges end to end. -/
 theorem TilesS2.trans {st : Store} {a b c : Nat} (h1 : TilesS2 st a b) (h2 : TilesS2 st b c) :
@@ -51,10 +51,10 @@ theorem TiledS2.addNode2_below {st : Store} (v : Node) (hb : st.NodesBelow2) (hT
     TilesS2.mono (fun g ent he => by
         rw [addNode2_nodes, if_neg (by
           have := hb g ent he; have := Node.units_pos ent.node
-          ((try simp only [Handle] at *); omega))]
+          ((try simp only [Handle] at *); lia))]
         exact he) hT
       (fun g hg hnone => by
-        rw [addNode2_nodes, if_neg (by ((try simp only [Handle] at *); omega))]
+        rw [addNode2_nodes, if_neg (by ((try simp only [Handle] at *); lia))]
         exact hnone)
   have hnew : TilesS2 (addNode2 st v) st.top (placeU st.top v + v.units) := by
     rcases place_eq_or_pad st.top v with hp | ⟨_, hodd, hp⟩
@@ -62,7 +62,7 @@ theorem TiledS2.addNode2_below {st : Store} (v : Node) (hb : st.NodesBelow2) (hT
       · rw [addNode2_nodes, if_pos hp]
       · rw [hp]; exact .refl _
     · refine .pad st.top _ hodd ?_ ?_
-      · rw [addNode2_nodes, if_neg (by rw [hp]; omega)]
+      · rw [addNode2_nodes, if_neg (by rw [hp]; lia)]
         exact hb.free st.top (Nat.le_refl _)
       · refine .node (st.top + 1) _ ⟨v, hdrOf st v⟩ ?_ ?_
         · rw [addNode2_nodes, if_pos hp]
@@ -77,7 +77,7 @@ theorem NodesBelow2.addNode2 {st : Store} (v : Node) (hb : st.NodesBelow2) : (ad
   split at he
   · rename_i hg; cases he; subst hg; exact Nat.le_refl _
   · have := hb g ent he
-    ((try simp only [Handle] at *); omega)
+    ((try simp only [Handle] at *); lia)
 
 /-- **One `intern2` keeps the tiling to the top**: found, the store is the same;
 added, `addNode2`. -/
@@ -111,7 +111,7 @@ theorem NodesBelow2.padTop2 {st : Store} (v : Node) (hb : st.NodesBelow2) : (st.
   have := hb g ent he
   have := top_le_place st.top v
   show g + ent.node.units ≤ placeU st.top v
-  ((try simp only [Handle] at *); omega)
+  ((try simp only [Handle] at *); lia)
 
 /-- The hit state keeps the tiling to the top: a level list leaves the store as it is, another chunk kind is
 `padTop2`. -/

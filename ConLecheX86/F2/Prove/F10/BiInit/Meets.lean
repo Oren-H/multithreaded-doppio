@@ -35,7 +35,7 @@ variable [XHost]
 theorem bi_init_meets_code {k : Nat} (hk : XInfixAt code k) {T : BiTabs} (hmk : BiMakers T) :
     (biInitC T).Meets 48 (Kraken.Labels.label! "bi_init") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun
       | .entry => r_entry hk x R ra t

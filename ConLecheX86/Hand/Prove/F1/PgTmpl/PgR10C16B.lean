@@ -134,21 +134,21 @@ theorem lok_after_r10 {p p' : PState} {wi : LImg} {IW LW RW OW : List (BitVec 64
   · show LitResOK p'.st wi.lit
     rw [hst]; exact hlit
   · show wi.c.LA.n ≤ LW.length
-    omega
+    lia
   · show wi.c.LA.b.toNat + 8 * LW.length < 2 ^ 64
-    omega
+    lia
   · show wi.c.IA.n ≤ IW.length
-    omega
+    lia
   · show wi.c.IA.b.toNat + 8 * IW.length < 2 ^ 64
-    omega
+    lia
   · show wi.c.RA.n ≤ RW.length
-    omega
+    lia
   · show wi.c.RA.b.toNat + 8 * RW.length < 2 ^ 64
-    omega
+    lia
   · show wi.ob.toNat + 8 * OW.length < 2 ^ 64
-    omega
+    lia
   · show LW.length < 2 ^ 32
-    omega
+    lia
   · rw [hnm]; exact hnn0
   · show d'.bb.toNat + 8 * d'.bcap < 2 ^ 64
     rw [hbb, hbcap]; exact hbb64
@@ -190,8 +190,8 @@ theorem stk_call_r10 {dc : Nat} {r tr : BitVec 64} (hsp : tr = r + 72#64) (hstk 
     StackAt dc (r - 8) := by
   subst hsp
   have e : r - 8 - BitVec.ofNat 64 dc = r + 72#64 - BitVec.ofNat 64 (dc + 80) := by
-    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; bv_omega
-  refine ⟨hstk.1.within ?_, hstk.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> omega
+    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  refine ⟨hstk.1.within ?_, hstk.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> lia
 
 omit [XHost] in
 theorem any_absorb_r10 {A R : SepProp} {m : Mem 64} (hm : m ⊨ anyHeap ∗ (A ∗ R)) : m ⊨ anyHeap ∗ R := by

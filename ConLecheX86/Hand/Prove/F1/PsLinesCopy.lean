@@ -91,19 +91,19 @@ variable [XHost]
 /-- At `ℓ.zero`. -/
 def ZeroP (A : LineArgs) (s : MachineData) : Prop :=
   s.regs.rdi.toBitVec = A.p ∧ LineInv A.L ∧ X86WP.RdOK A.p A.L.length ∧
-    ∃ h8 : 8 ≤ A.L.length, A.L[0]'(by omega) = 0x30#8 ∧
-    ∃ n, ∃ hn : n < 8, 1 ≤ n ∧ (∀ i (hi : i < n), IsD (A.L[i]'(by omega))) ∧ ¬ IsD (A.L[n]'(by omega)) ∧
+    ∃ h8 : 8 ≤ A.L.length, A.L[0]'(by lia) = 0x30#8 ∧
+    ∃ n, ∃ hn : n < 8, 1 ≤ n ∧ (∀ i (hi : i < n), IsD (A.L[i]'(by lia))) ∧ ¬ IsD (A.L[n]'(by lia)) ∧
       (BitVec.setWidth 32 s.regs.rcx.toBitVec).toNat = 8 * n
 
 /-- At `ℓ.nodigit`. -/
 def NoDigP (A : LineArgs) (s : MachineData) : Prop :=
   s.regs.rdi.toBitVec = A.p ∧ LineInv A.L ∧ X86WP.RdOK A.p A.L.length ∧
-    ∃ h8 : 8 ≤ A.L.length, s.regs.rax.toBitVec = xw A.L ∧ ¬ IsD (A.L[0]'(by omega))
+    ∃ h8 : 8 ≤ A.L.length, s.regs.rax.toBitVec = xw A.L ∧ ¬ IsD (A.L[0]'(by lia))
 
 /-- At `ℓ.long`. -/
 def LongP (A : LineArgs) (s : MachineData) : Prop :=
   s.regs.rdi.toBitVec = A.p ∧ LineInv A.L ∧ X86WP.RdOK A.p A.L.length ∧
-    ∃ h8 : 8 ≤ A.L.length, s.regs.rax.toBitVec = xw A.L ∧ ∀ i (hi : i < 8), IsD (A.L[i]'(by omega))
+    ∃ h8 : 8 ≤ A.L.length, s.regs.rax.toBitVec = xw A.L ∧ ∀ i (hi : i < 8), IsD (A.L[i]'(by lia))
 
 /-! ## The cut table of the second part -/
 

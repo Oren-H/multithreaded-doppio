@@ -41,7 +41,7 @@ theorem lt_find_range_some {p : Nat → Bool} : ∀ {n t : Nat}, t < n → p t =
     rw [List.range_succ, List.find?_append]
     rcases Nat.lt_or_ge t n with h | h
     · rw [lt_find_range_some h hp hpre]; rfl
-    · have ht' : t = n := by omega
+    · have ht' : t = n := by lia
       subst ht'
       rw [lt_find_range_none hpre]
       simp [hp]
@@ -103,14 +103,14 @@ theorem lt_mul128 (c : BitVec 64) (_h : c.toNat < 2 ^ 16) :
     c * 128#64 = BitVec.ofNat 64 (128 * c.toNat) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- The rule counter one up, as the next cut's index writes it. -/
 theorem lt_j1 (j : Nat) : BitVec.ofNat 64 j + 1#64 = BitVec.ofNat 64 (j + 1) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- The displacement 12 of a word-index address, as one number (for the access fact). -/
@@ -120,7 +120,7 @@ theorem lt_rd12 (a : BitVec 64) (m : Nat) :
   congr 1
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- The high half of word `m + 1` of BLOCK, from a cursor at word `m`. -/
@@ -130,7 +130,7 @@ theorem lt_addr_lv (a : BitVec 64) (m : Nat) :
   congr 1
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- A 32-bit high half, zero-extended to 64 bits, is the number `hi32` reads. -/
@@ -141,14 +141,14 @@ theorem lt_sw_hi (ws : List (BitVec 64)) (k : Nat) :
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat,
     Nat.shiftRight_eq_div_pow]
   have := (ws.getD k 0#64).isLt
-  omega
+  lia
 
 omit [XHost] in
 /-- The scale 8 of `lea (%rdx, %rcx, 8)`, as a word offset. -/
 theorem lt_scale8 (v : Nat) : BitVec.ofNat 64 v * 8#64 = BitVec.ofNat 64 (8 * v) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem lt_name_cmp (v : Nat) (w : BitVec 32) (hv : v < 2 ^ 32) :
@@ -156,7 +156,7 @@ theorem lt_name_cmp (v : Nat) (w : BitVec 32) (hv : v < 2 ^ 32) :
   have e : BitVec.setWidth 32 (BitVec.ofNat 64 v) = BitVec.ofNat 32 v := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [e, Bool.eq_iff_iff, beq_iff_eq, beq_iff_eq, PinLinkOk.ofNat32_eq_iff hv]
   exact eq_comm
 

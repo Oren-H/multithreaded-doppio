@@ -29,7 +29,7 @@ theorem b_true {b : Bool} {w : BitVec 64} (hw : w = if b = true then 1#64 else 0
   · rfl
 
 theorem zext32_toNat (v : BitVec 32) : (BitVec.setWidth 64 v).toNat = v.toNat := by
-  rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := v.isLt; omega)]
+  rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := v.isLt; lia)]
 
 variable [XHost]
 

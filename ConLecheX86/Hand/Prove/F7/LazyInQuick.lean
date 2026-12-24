@@ -38,15 +38,15 @@ theorem s_sameU {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112 �
   obtain ⟨hctx, h13, hslh, ⟨hsp, hdf, hkept, h14, h15, h12, hS, hB, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp,
     hM, ⟨hrep, hgeo, hext, hφ, hext_pk, hacc⟩, hua, hub⟩ := hpre
   have hsl : cStackSlack = 331776 := rfl
-  have ht104 : 104 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have ht104 : 104 ≤ t.regs.rsp.toBitVec.toNat := by lia
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 104 := by
-    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hla' := hla.ext hext
   have hlb' := hlb.ext hext
   have harea' : StackArea y.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := harea.below (n := 112) (by omega)
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 112 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; bv_omega] at this
-  obtain ⟨hsr, hsw⟩ : StackAt 104 t.regs.rsp.toBitVec := harea.guard (by omega)
+    have := harea.below (n := 112) (by lia)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 112 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
+  obtain ⟨hsr, hsw⟩ : StackAt 104 t.regs.rsp.toBitVec := harea.guard (by lia)
   rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 104 = s.regs.rsp.toBitVec by rw [hsp]] at hsr hsw
   simp only [CutMemL, FrameL] at hmem ⊢
   rw [← hsp] at hmem ⊢
@@ -65,11 +65,11 @@ theorem s_sameU {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112 �
   case hn => exact Nat.le_trans hφ hφn
   case htop => exact Nat.le_trans hφ hφt
   case hlo => exact hlo
-  case hneed => show y.lo.toNat + nu + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show y.lo.toNat + nu + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hacc
   case hxacc => trivial
   case harea => exact harea'
-  case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; omega
+  case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; lia
   case hdf => exact hdf
   case hend =>
     intro ra' a' s' hg' hm'
@@ -81,7 +81,7 @@ theorem s_sameU {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112 �
   ·
     have ho := uw_zero hrep1.1 hres1 (by assumption)
     subst ho
-    xcut (.s y g w u (.out sl σ1 x1 φ1 .unknown)) <;> try (show (_ : Nat) < _; simp only [sMeas]; omega)
+    xcut (.s y g w u (.out sl σ1 x1 φ1 .unknown)) <;> try (show (_ : Nat) < _; simp only [sMeas]; lia)
     · exact ⟨hctx, h13, ⟨hsp, (by first | rfl | exact hdf), hkept, h14, h15, h12, hS, hB, hal, hlo1, harea, hlo, hφn, hφt,
         hla, hlb⟩, hlen, hM.trans (both_none hu1), ⟨hbx, hbp, hslh⟩, hrep1, hgeo.trans hgeo1, hext.trans hext1,
         Nat.le_trans hφ1 hφ, (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext1 hext_pk hext1_pk), hacc.of_geom hgeo1⟩
@@ -103,11 +103,11 @@ theorem s_sameU {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112 �
     case hn => exact Nat.le_trans hφ1 (Nat.le_trans hφ hφn)
     case htop => exact Nat.le_trans hφ1 (Nat.le_trans hφ hφt)
     case hlo => exact hlo
-    case hneed => show y.lo.toNat + nu + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+    case hneed => show y.lo.toNat + nu + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
     case hacc => exact hacc.of_geom hgeo1
     case hxacc => trivial
     case harea => exact harea'
-    case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; omega
+    case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; lia
     case hdf => rfl
     case hend =>
       intro ra' a' s' hg' hm'
@@ -119,22 +119,22 @@ theorem s_sameU {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112 �
     ·
       have ho := uw_zero hrep2.1 hres2 (by assumption)
       subst ho
-      xcut (.s y g w s1.regs.rax.toBitVec (.out sl σ2 x2 φ2 .unknown)) <;> try (show (_ : Nat) < _; simp only [sMeas]; omega)
+      xcut (.s y g w s1.regs.rax.toBitVec (.out sl σ2 x2 φ2 .unknown)) <;> try (show (_ : Nat) < _; simp only [sMeas]; lia)
       · exact ⟨hctx, h13, ⟨hsp, (by first | rfl | exact hdf), hkept, h14, h15, h12, hS, hB, hal, hlo1, harea, hlo, hφn, hφt,
           hla, hlb⟩, hlen, hM.trans (both_some_none hu1 hu2), ⟨hbx, hbp, hslh⟩, hrep2, hgeo.trans (hgeo1.trans hgeo2),
           hext.trans (hext1.trans hext2), Nat.le_trans hφ2 (Nat.le_trans hφ1 hφ), (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext (hext1.trans hext2) hext_pk (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext1 hext2 hext1_pk hext2_pk)), hacc.of_geom (hgeo1.trans hgeo2)⟩
       · simp only [CutMemL, FrameL]; rw [← hsp]; xsep hm
     ·
       obtain ⟨b₃, j₂, rfl, hr4, hl4⟩ := uw_ne hres2 (by assumption)
-      xcut (.s y g w s1.regs.rax.toBitVec (.quick ((sl.set 0 0#64).set 1 0#64) σ2 x2 φ2 a₃ b₃ 0)) <;> try (show (_ : Nat) < _; simp only [sMeas]; omega)
+      xcut (.s y g w s1.regs.rax.toBitVec (.quick ((sl.set 0 0#64).set 1 0#64) σ2 x2 φ2 a₃ b₃ 0)) <;> try (show (_ : Nat) < _; simp only [sMeas]; lia)
       · exact ⟨hctx, h13, ⟨⟨hsp, (by first | rfl | exact hdf), hkept, h14, h15, h12, hS, hB, hal, hlo1, harea, hlo, hφn, hφt,
           hla, hlb⟩, (by first | exact hlen | (rw [List.length_set, List.length_set]; exact hlen) | simpa using hlen), hr3, hr4, hl3.ext hext2, hl4,
           hM.trans (both_some_some hu1 hu2), hrep2,
           hgeo.trans (hgeo1.trans hgeo2), hext.trans (hext1.trans hext2), Nat.le_trans hφ2 (Nat.le_trans hφ1 hφ), (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext (hext1.trans hext2) hext_pk (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext1 hext2 hext1_pk hext2_pk)),
           hacc.of_geom (hgeo1.trans hgeo2)⟩,
           (by rw [X86WP.Heap.getD_set_ne (sl.set 0 0#64) (i := 1) (j := 0) 0#64 0#64 (by decide)]
-              exact headZ_cleared (by omega)),
-          headZ_cleared (by rw [List.length_set]; omega), (Nat.le_trans hφ2 (Nat.le_trans hφ1 hφ))⟩
+              exact headZ_cleared (by lia)),
+          headZ_cleared (by rw [List.length_set]; lia), (Nat.le_trans hφ2 (Nat.le_trans hφ1 hφ))⟩
       · simp only [CutMemL, FrameL]; rw [← hsp]; xsep hm
 
 set_option maxHeartbeats 4000000 in
@@ -149,9 +149,9 @@ theorem s_quick {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112 �
     hbp, hlp, hlq, hM, hrep, hgeo, hext, hφ, hext_pk, hacc⟩, hz0, hz8, hcost⟩ := hpre
   have hφg : φc ≤ g.φ := by obtain ⟨rfl, -⟩ := id hctx; exact hφ
   have hsl : cStackSlack = 331776 := rfl
-  have ht104 : 104 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have ht104 : 104 ≤ t.regs.rsp.toBitVec.toNat := by lia
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 104 := by
-    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hwf := hrep.1.wf
   have hp32 := hlp.lt32 hwf
   have hq32 := hlq.lt32 hwf
@@ -162,8 +162,8 @@ theorem s_quick {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112 �
   have hspq := span_of_viewE hrep.1 hvq
   obtain ⟨⟨-, hwB, -, -, -⟩, -, -, -, -⟩ := id hacc
   have hwB' : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := by rw [h15s]; exact hwB
-  have hiPL : s.regs.rbx.toBitVec.toNat < xc.img.us.length := by rw [hbx]; omega
-  have hiQL : s.regs.rbp.toBitVec.toNat < xc.img.us.length := by rw [hbp]; omega
+  have hiPL : s.regs.rbx.toBitVec.toNat < xc.img.us.length := by rw [hbx]; lia
+  have hiQL : s.regs.rbp.toBitVec.toNat < xc.img.us.length := by rw [hbp]; lia
   simp only [CutMemL, FrameL, KCells, StoreCells2] at hmem ⊢
   rw [← hsp, ← h15s] at hmem ⊢
   xrun hk
@@ -190,7 +190,7 @@ theorem s_quick {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112 �
         (hM.trans hdq) hcost ⟨hrep, hgeo, hext, hφ, hext_pk, hacc⟩ hbx hbp hlp hlq hz0 hz8
     · refine loopMem_of_cut V K UW (w := w) (u := u) hctx hlen hsp ?_
       simp only [CutMemL, FrameL, KCells, StoreCells2]; rw [← hsp, ← h15s]; xsep hm
-    all_goals (have := Nat.mul_le_mul_left mB (Nat.mul_le_mul_left 3 hφg); simp only [sMeas]; omega)
+    all_goals (have := Nat.mul_le_mul_left mB (Nat.mul_le_mul_left 3 hφg); simp only [sMeas]; lia)
   |
     scallK hc.stepc.quick with (⟨y.S, y.B, y.fe, xc, σc, φc, y.e, y.lo, y.lim, ⟨p, q, y.a.d⟩⟩ : KArgs V HHD)
       (frame := F1)
@@ -203,16 +203,16 @@ theorem s_quick {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112 �
       simp only [callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       exact ⟨hbx, hbp, h12, hlp, hlq⟩
     case hrep => exact hrep
-    case hn => show φc ≤ n; omega
-    case htop => show φc ≤ fuelTop; omega
+    case hn => show φc ≤ n; lia
+    case htop => show φc ≤ fuelTop; lia
     case hlo => exact hlo
-    case hneed => show y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+    case hneed => show y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
     case hacc => exact hacc
     case hxacc => trivial
     case harea =>
-      have := harea.below (n := 112) (by omega)
-      rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 112 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; bv_omega] at this
-    case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; omega
+      have := harea.below (n := 112) (by lia)
+      rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 112 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
+    case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; lia
     case hdf => exact hdf
     case hend =>
       intro ra' a' s' hg' hm'
@@ -230,19 +230,19 @@ theorem s_quick {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112 �
         subst ho
         xcut (.s y g w u (.out sl σ1 x1 φ1 (.done true j)))
         · exact ⟨hctx, h13, ⟨hsp, rfl, hkept, h14, h15, h12, hS, hB, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen,
-            hM.trans hdq, (by show φ1 + j ≤ y.φ + 1; omega), hrep1, hgeo.trans hgeo1, hext.trans hext1, Nat.le_trans hφ1 hφ,
+            hM.trans hdq, (by show φ1 + j ≤ y.φ + 1; lia), hrep1, hgeo.trans hgeo1, hext.trans hext1, Nat.le_trans hφ1 hφ,
             (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext1 hext_pk hext1_pk), hacc.of_geom hgeo1⟩
         · simp only [CutMemL, FrameL]; rw [← hsp]; xsep hm
-        all_goals (first | omega | (simp only [sMeas]; omega))
+        all_goals (first | lia | (simp only [sMeas]; lia))
       |
         have ho : o = some false := ob_zero hres (by assumption)
         subst ho
         xcut (.s y g w u (.out sl σ1 x1 φ1 (.done false j)))
         · exact ⟨hctx, h13, ⟨hsp, rfl, hkept, h14, h15, h12, hS, hB, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen,
-            hM.trans hdq, (by show φ1 + j ≤ y.φ + 1; omega), hrep1, hgeo.trans hgeo1, hext.trans hext1, Nat.le_trans hφ1 hφ,
+            hM.trans hdq, (by show φ1 + j ≤ y.φ + 1; lia), hrep1, hgeo.trans hgeo1, hext.trans hext1, Nat.le_trans hφ1 hφ,
             (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext1 hext_pk hext1_pk), hacc.of_geom hgeo1⟩
         · simp only [CutMemL, FrameL]; rw [← hsp]; xsep hm
-        all_goals (first | omega | (simp only [sMeas]; omega))
+        all_goals (first | lia | (simp only [sMeas]; lia))
 
       |
         have ho : o = none := ob_two hres (by assumption) (by assumption)
@@ -253,13 +253,13 @@ theorem s_quick {k : Nat} (hk : XInfixAt code k) {nu n : Nat} (hnu : nu + 112 �
           ConLecheX86.F2.Prove.F7.Arm.HeadZ.ext (σ := σc) hext1 hz8
         xcut (.iter ⟨p, q, σ1, x1, φ1, g.m - j, sl.getD 0 0#64, sl.getD 1 0#64⟩)
         · exact iter_of_cont V K UW hctx h13
-            ⟨hsp, (by first | rfl | exact hdf), hkept, h14, h15, h12, hS, hB, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩ (hM.trans hdq) (by omega)
+            ⟨hsp, (by first | rfl | exact hdf), hkept, h14, h15, h12, hS, hB, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩ (hM.trans hdq) (by lia)
             ⟨hrep1, hgeo.trans hgeo1, hext.trans hext1, Nat.le_trans hφ1 hφ,
               (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext1 hext_pk hext1_pk), hacc.of_geom hgeo1⟩
             hbx hbp (hlp.ext hext1) (hlq.ext hext1) hz0' hz8'
         · refine loopMem_of_cut V K UW (w := w) (u := u) hctx hlen hsp ?_
           simp only [CutMemL, FrameL]; rw [← hsp]; xsep hm
-        all_goals (have := Nat.mul_le_mul_left mB (Nat.mul_le_mul_left 3 hφg1); simp only [sMeas]; omega)
+        all_goals (have := Nat.mul_le_mul_left mB (Nat.mul_le_mul_left 3 hφg1); simp only [sMeas]; lia)
 end RegionsV
 
 end ConLecheX86.F2.Prove.F7.Lazy

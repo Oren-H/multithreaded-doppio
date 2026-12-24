@@ -16,13 +16,13 @@ variable {P env : Env} {fe : EnvV}
 /-! ## Places -/
 
 theorem padTo_length (l : List Handle) (d : Nat) : (padTo l d).length = d := by
-  simp only [padTo, List.length_append, List.length_take, List.length_replicate]; omega
+  simp only [padTo, List.length_append, List.length_take, List.length_replicate]; lia
 
 theorem padTo_get (l : List Handle) {d p : Nat} (hp : p < d) : (padTo l d)[p]?.getD 0 = l[p]?.getD 0 := by
   unfold padTo
   by_cases h : p < l.length
-  · rw [List.getElem?_append_left (by simp only [List.length_take]; omega), List.getElem?_take_of_lt hp]
-  · rw [List.getElem?_append_right (by simp only [List.length_take]; omega), List.getElem?_eq_none (by omega : l.length ≤ p)]
+  · rw [List.getElem?_append_left (by simp only [List.length_take]; lia), List.getElem?_take_of_lt hp]
+  · rw [List.getElem?_append_right (by simp only [List.length_take]; lia), List.getElem?_eq_none (by lia : l.length ≤ p)]
     rw [List.getElem?_replicate]
     split <;> rfl
 
@@ -39,10 +39,10 @@ theorem padTo_entry {l : List Handle} {d p : Nat} {v : Handle} (h : (padTo l d)[
   | some w => rw [hl, Option.getD_some] at h1; rw [h1]
 
 theorem snoc_get_lt {l : List Handle} {v : Handle} {d p : Nat} (hl : l.length = d) (hp : p < d) : (l ++ [v])[p]? = l[p]? :=
-  List.getElem?_append_left (by omega)
+  List.getElem?_append_left (by lia)
 
 theorem snoc_get_last {l : List Handle} {v : Handle} {d : Nat} (hl : l.length = d) : (l ++ [v])[d]? = some v := by
-  rw [List.getElem?_append_right (by omega), hl, Nat.sub_self]; rfl
+  rw [List.getElem?_append_right (by lia), hl, Nat.sub_self]; rfl
 
 theorem snoc_get_some {l : List Handle} {v w : Handle} {d p : Nat} (hl : l.length = d) (h : (l ++ [v])[p]? = some w) : (p < d ∧ l[p]? = some w) ∨ (p = d ∧ w = v) := by
   have hp : p < d + 1 := by
@@ -50,7 +50,7 @@ theorem snoc_get_some {l : List Handle} {v w : Handle} {d p : Nat} (hl : l.lengt
     simpa [hl] using this
   by_cases h1 : p < d
   · exact Or.inl ⟨h1, by rwa [snoc_get_lt hl h1] at h⟩
-  · obtain rfl : p = d := by omega
+  · obtain rfl : p = d := by lia
     rw [snoc_get_last hl] at h
     exact Or.inr ⟨rfl, (Option.some.inj h).symm⟩
 
@@ -58,9 +58,9 @@ theorem snoc_get_some {l : List Handle} {v w : Handle} {d p : Nat} (hl : l.lengt
 theorem idxOf_snoc {l : List Handle} {v d : Nat} (hl : l.length = d) (hn : ∀ p : Nat, l[p]? ≠ some v) : (l ++ [v]).idxOf? v = some d := by
   rw [List.idxOf?_eq_some_iff]
   refine ⟨by simp [hl], ?_, ?_⟩
-  · rw [List.getElem_append_right (by omega)]; simp
+  · rw [List.getElem_append_right (by lia)]; simp
   · intro j hj he
-    have hj' : j < l.length := by omega
+    have hj' : j < l.length := by lia
     rw [List.getElem_append_left hj'] at he
     exact hn j (by rw [List.getElem?_eq_getElem hj', he])
 
@@ -79,19 +79,19 @@ theorem idxOf_padTo {l : List Handle} {v w d p : Nat} (h : l.idxOf? w = some p) 
     exact h4
   refine ⟨by rw [List.length_append, hlen]; exact Nat.lt_succ_of_lt hp, ?_, fun j hj he => ?_⟩
   · rw [get hp, List.getElem?_eq_getElem h1, h2]; rfl
-  · rw [get (by omega), List.getElem?_eq_getElem (by omega), Option.getD_some] at he
+  · rw [get (by lia), List.getElem?_eq_getElem (by lia), Option.getD_some] at he
     exact h3 j hj he
 
 /-! ## The names -/
 
 theorem nameCount_le {st : Store} {l : List Handle} {d : Nat} {T : Handle} : nameCount st l d T ≤ d :=
-  Nat.le_trans List.countP_le_length (by simp only [List.length_take]; omega)
+  Nat.le_trans List.countP_le_length (by simp only [List.length_take]; lia)
 
 /-- Cutting and filling a list above `d` does not change the count below. -/
 theorem nameCount_padTo {st : Store} (hwf : st.WF) {l : List Handle} {d p : Nat} {T : Handle} (hp : p ≤ d) (w : List Handle) :
     nameCount st (padTo l d ++ w) p T = nameCount st l p T := by
   unfold nameCount padTo
-  rw [List.take_append_of_le_length (by simp only [List.length_append, List.length_take, List.length_replicate]; omega), List.take_append,
+  rw [List.take_append_of_le_length (by simp only [List.length_append, List.length_take, List.length_replicate]; lia), List.take_append,
     List.take_take, Nat.min_eq_left hp, List.countP_append]
   have : ((List.replicate (d - l.length) (0 : Handle)).take (p - (l.take d).length)).countP (fun v => decide (st.varTy v = some T)) = 0 := by
     rw [List.countP_eq_zero]
@@ -114,7 +114,7 @@ theorem nameCount_lt {st : Store} {l : List Handle} {d p : Nat} {T v : Handle} (
     apply List.Sublist.countP_le
     rw [show l.take (p + 1) = (l.take d).take (p + 1) by rw [List.take_take, Nat.min_eq_left hp]]
     exact List.take_sublist _ _
-  omega
+  lia
 
 theorem varTy_of_view {st : Store} {v : Handle} {i : Nat} {T : Handle} (h : st.viewE? v = some (.fvar i T)) : st.varTy v = some T := by
   unfold Store.varTy; rw [h]
@@ -205,19 +205,19 @@ theorem open_put (henv : EnvWF env) {s : RState} {d i : Nat} {T v : Handle} {DOM
         exact ⟨h3, hold p w h3 h4 hpd⟩
       · exact ⟨hlow, hnew⟩
     · show (padTo s.store.ctx d ++ [v]).length ≤ 2 ^ 29
-      rw [List.length_append, hlen]; simp only [List.length_cons, List.length_nil]; omega
+      rw [List.length_append, hlen]; simp only [List.length_cons, List.length_nil]; lia
   have hsame := open_same s.store.ctx d v
   have hok := hs.withNames henv hO hG
   have hnone : ∀ p : Nat, (padTo s.store.ctx d)[p]? ≠ some v := fun p hp => by
     obtain ⟨hpd, h3⟩ := padTo_entry hp hv0
     exact hfresh p hpd h3
-  refine ⟨hok, Store.Ext.refl _, by omega, hsame, fun p w hp hpd h0 => open_entry _ d v hp hpd, ?_,
+  refine ⟨hok, Store.Ext.refl _, by lia, hsame, fun p w hp hpd h0 => open_entry _ d v hp hpd, ?_,
     Or.inl ⟨hlow, idxOf_snoc hlen hnone, hv0, i, T, hv, hi⟩, fun p w h1 h2 h3 => idxOf_padTo h1 h2 h3⟩
   have h1 := decodeE_of_view hok.wf (h := v) (v := .fvar i T) hv
   simp only at h1
   rw [h1]
   have h2 : (s.store.withCtx (padTo s.store.ctx d ++ [v])).decodeE T = some DOM :=
-    decode_agree (G := s.store.ctx) hs.wf (by omega) hsame hT hw
+    decode_agree (G := s.store.ctx) hs.wf (by lia) hsame hT hw
   show ((s.store.withCtx (padTo s.store.ctx d ++ [v])).decodeE T).map (Expr.fvar (numIn (padTo s.store.ctx d ++ [v]) v i)) = _
   rw [h2, numIn_snoc hlen hi hnone]; rfl
 
@@ -285,7 +285,7 @@ theorem openH_ok (henv : EnvWF env) {first : Bool} {s₀ s₁ : RState} {d : Nat
         obtain ⟨T', h3⟩ := k3.opened.entry p w h2 h0
         exact ⟨T', by rw [nameCount_padTo k3.wf (Nat.le_of_lt hpd)]; exact h3⟩
       · exact ⟨T, by rw [nameCount_padTo k3.wf (Nat.le_refl _)]; exact v3⟩
-    refine (fin x3 (open_put henv k3 hd (by unfold nameBase; omega) (decodeE_ext x3 hT) hw v3 hO (fun p w _ h1 hpd => open_entry _ d _ h1 hpd)
+    refine (fin x3 (open_put henv k3 hd (by unfold nameBase; lia) (decodeE_ext x3 hT) hw v3 hO (fun p w _ h1 hpd => open_entry _ d _ h1 hpd)
       (snoc_get_last hlen) fun p hpd h1 => ?_)).lows _ _
     have hv0 : w ≠ 0 := Nat.ne_of_gt (viewE_pos k3.wf v3)
     obtain ⟨-, h2⟩ := k3.names.entry p w h1 hv0
@@ -294,7 +294,7 @@ theorem openH_ok (henv : EnvWF env) {first : Bool} {s₀ s₁ : RState} {d : Nat
     simp only [Option.some.injEq, NodeE.fvar.injEq] at h3
     obtain ⟨h4, rfl⟩ := h3
     have := nameCount_lt hpd h2 (varTy_of_view v3)
-    omega
+    lia
   · rename_i hd
     split at hr
     · rename_i hd2
@@ -302,7 +302,7 @@ theorem openH_ok (henv : EnvWF env) {first : Bool} {s₀ s₁ : RState} {d : Nat
       obtain ⟨k3, x3, v3, o3⟩ := mkE_fvar_ok hs hT h4
       have h6 : (.ok (w, { s₃ with store := s₃.store.withCtx (padTo s₃.store.ctx d ++ [0]) }) : Except Stop (Handle × RState)) = .ok (v, s₁) := h5
       obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Except.ok.inj h6)
-      exact fin x3 (open_hole henv k3 (by omega) hd2 (decodeE_ext x3 hT) hw v3)
+      exact fin x3 (open_hole henv k3 (by lia) hd2 (decodeE_ext x3 hT) hw v3)
     · cases hr
 
 /-- **A run under an opened binder, seen from outside.** -/

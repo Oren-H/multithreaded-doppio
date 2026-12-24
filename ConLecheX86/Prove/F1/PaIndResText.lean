@@ -1,5 +1,5 @@
 import ConLecheX86.Prove.F1.PaIndRes
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 
 open Kraken.X64
 
@@ -16,10 +16,10 @@ variable [XHost]
 
 omit [XHost] in
 /-- The blocks above are the reader's reading of the pinned text. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version26.fn.pa_ind_res := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version29.fn.pa_ind_res := by rfl
 
 /-- **`pa_ind_res`, the pinned text.** The code the reader reads from the pinned text of `pa_ind_res`, placed anywhere in any host program, meets `iresC`, when `pa_rlist` meets `rlC`. -/
-theorem pa_ind_res_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.pa_ind_res k)
+theorem pa_ind_res_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.pa_ind_res k)
     (hrl : PaRlist.rlC.Meets 0 (Kraken.Labels.label! "pa_rlist")) :
     iresC.Meets 32 (Kraken.Labels.label! "pa_ind_res") :=
   pa_ind_res_meets_code (code_eq_text ▸ hk) hrl

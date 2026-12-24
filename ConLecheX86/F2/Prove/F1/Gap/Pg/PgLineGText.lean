@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.F1.Gap.Pg.PgLineG
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 
 open Kraken.X64
 
@@ -27,10 +27,10 @@ variable {V : Tables2} {cap : Nat} {pre : Array DeclH} [XHost]
 
 set_option maxRecDepth 8192 in
 /-- The hand-written blocks are the reader's reading of `pg_line.s`. -/
-theorem code_eq_text : ConLecheX86.Text.Version26.fn.pg_line = code := by rfl
+theorem code_eq_text : ConLecheX86.Text.Version29.fn.pg_line = code := by rfl
 
 /-- **`pg_line` of the text**, placed anywhere in any host program, meets `pgLineG` whenever its callees meet theirs. -/
-theorem pg_line_meetsG {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.pg_line k) (room : Room) {dc : Nat} (hdc : dc + 88 < 2 ^ 64)
+theorem pg_line_meetsG {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.pg_line k) (room : Room) {dc : Nat} (hdc : dc + 88 < 2 ^ 64)
     (hws : SkipWs.skipWsC.Meets dc (Kraken.Labels.label! "ps_skip_ws"))
     (hnat : PsNat.psNatC.Meets dc (Kraken.Labels.label! "ps_nat"))
     (hstr : PsStrC16.psStrC.Meets dc (Kraken.Labels.label! "ps_str"))

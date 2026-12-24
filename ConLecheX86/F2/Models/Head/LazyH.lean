@@ -146,6 +146,6 @@ def lazyLoopH (depth : Nat) : Nat → H → H → RM LazyResH
     | .done v j => if j ≤ n then pure (.verdict v) else throw .exhausted
     | .unknown => pure (.unknown a b)
 termination_by n => n
-decreasing_by omega
+decreasing_by lia
 
 end ConLecheX86.Model.M3c

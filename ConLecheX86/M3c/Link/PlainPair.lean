@@ -100,7 +100,7 @@ private theorem inferIO_spine {Q : Expr → Prop} (hQ : ∀ e v k, Q e → Q (e.
     intro n h0 ht
     obtain ⟨tf, h1, h2⟩ := ihf (n := n + 1) h0 (by
       have e1 : f.getAppArgs.length + (n + 1) = (Expr.app f a).getAppArgs.length + n := by
-        simp only [Expr.getAppArgs, List.length_append, List.length_cons, List.length_nil]; omega
+        simp only [Expr.getAppArgs, List.length_append, List.length_cons, List.length_nil]; lia
       rw [e1]; exact ht)
     obtain ⟨ty, b, rfl, h3⟩ := h2.arrow
     refine ⟨b.instantiate1 a, ?_, h3.inst hQ a 0⟩

@@ -22,7 +22,7 @@ private theorem add_ofNat_add (b : BitVec 64) (x y : Nat) :
     b + BitVec.ofNat 64 x + BitVec.ofNat 64 y = b + BitVec.ofNat 64 (x + y) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- One cell of 8 bytes taken off the bottom of a region (as `FieldSorts.split8`). -/
 private theorem split8 {a a' : BitVec 64} {n m : Nat} (hm : m = 8 + n) (ha : a + 8#64 = a')
@@ -38,39 +38,39 @@ private theorem frame_back {b lo : BitVec 64} (hlo : lo.toNat ≤ b.toNat) (hb :
         memRegion (b + 40#64) 8 ∗ memRegion (b + 48#64) 8 ∗ memRegion (b + 56#64) 8 ∗
         memRegion (b + 64#64) 8 := by
   have hbt : (b + 72#64).toNat = b.toNat + 72 := by
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hsplit : memRegion lo ((b + 72#64).toNat - lo.toNat) =
       memRegion lo (b.toNat - lo.toNat) ∗ memRegion b 72 := by
-    rw [hbt, show b.toNat + 72 - lo.toNat = (b.toNat - lo.toNat) + 72 by omega,
-      memRegion_split lo _ 72 (by omega)]
+    rw [hbt, show b.toNat + 72 - lo.toNat = (b.toNat - lo.toNat) + 72 by lia,
+      memRegion_split lo _ 72 (by lia)]
     congr 2
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
     have := lo.isLt
-    omega
+    lia
   rw [hsplit]
   congr 1
   rw [split8 (a := b) (a' := b + 8#64) (m := 72) (n := 64) rfl rfl (by decide),
-    split8 (a := b + 8#64) (a' := b + 16#64) (m := 64) (n := 56) rfl (by bv_omega) (by decide),
-    split8 (a := b + 16#64) (a' := b + 24#64) (m := 56) (n := 48) rfl (by bv_omega) (by decide),
-    split8 (a := b + 24#64) (a' := b + 32#64) (m := 48) (n := 40) rfl (by bv_omega) (by decide),
-    split8 (a := b + 32#64) (a' := b + 40#64) (m := 40) (n := 32) rfl (by bv_omega) (by decide),
-    split8 (a := b + 40#64) (a' := b + 48#64) (m := 32) (n := 24) rfl (by bv_omega) (by decide),
-    split8 (a := b + 48#64) (a' := b + 56#64) (m := 24) (n := 16) rfl (by bv_omega) (by decide),
-    split8 (a := b + 56#64) (a' := b + 64#64) (m := 16) (n := 8) rfl (by bv_omega) (by decide)]
+    split8 (a := b + 8#64) (a' := b + 16#64) (m := 64) (n := 56) rfl (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by decide),
+    split8 (a := b + 16#64) (a' := b + 24#64) (m := 56) (n := 48) rfl (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by decide),
+    split8 (a := b + 24#64) (a' := b + 32#64) (m := 48) (n := 40) rfl (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by decide),
+    split8 (a := b + 32#64) (a' := b + 40#64) (m := 40) (n := 32) rfl (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by decide),
+    split8 (a := b + 40#64) (a' := b + 48#64) (m := 32) (n := 24) rfl (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by decide),
+    split8 (a := b + 48#64) (a' := b + 56#64) (m := 24) (n := 16) rfl (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by decide),
+    split8 (a := b + 56#64) (a' := b + 64#64) (m := 16) (n := 8) rfl (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by decide)]
 
 /-- **The two scratch arrays of the answer**, as the names array, its pad and the bytes `ib_ctor_groups` took. -/
 private theorem nm_split (nm : BitVec 64) (nT nC : Nat) (h : round8 (4 * nT) + round8 (4 * nC) ≤ 2 ^ 64) :
     memRegion nm (round8 (4 * nT) + round8 (4 * nC)) =
       memRegion nm (4 * nT) ∗ memRegion (nm + BitVec.ofNat 64 (4 * nT)) (round8 (4 * nT) - 4 * nT) ∗
         memRegion (nm + BitVec.ofNat 64 (round8 (4 * nT))) (round8 (4 * nC)) := by
-  have hr : 4 * nT ≤ round8 (4 * nT) := by unfold round8; omega
+  have hr : 4 * nT ≤ round8 (4 * nT) := by unfold round8; lia
   rw [show round8 (4 * nT) + round8 (4 * nC)
-      = 4 * nT + ((round8 (4 * nT) - 4 * nT) + round8 (4 * nC)) by omega,
-    memRegion_split nm (4 * nT) _ (by omega),
+      = 4 * nT + ((round8 (4 * nT) - 4 * nT) + round8 (4 * nC)) by lia,
+    memRegion_split nm (4 * nT) _ (by lia),
     memRegion_split (nm + BitVec.ofNat 64 (4 * nT)) (round8 (4 * nT) - 4 * nT) (round8 (4 * nC))
-      (by omega), add_ofNat_add nm (4 * nT) (round8 (4 * nT) - 4 * nT),
-    show 4 * nT + (round8 (4 * nT) - 4 * nT) = round8 (4 * nT) by omega]
+      (by lia), add_ofNat_add nm (4 * nT) (round8 (4 * nT) - 4 * nT),
+    show 4 * nT + (round8 (4 * nT) - 4 * nT) = round8 (4 * nT) by lia]
 
 /-- A list of 32-bit cells is an owned region of its bytes (as `Leaf.ibList_region`). -/
 private theorem ib_region (a : BitVec 64) (vs : List (BitVec 32)) (h : 4 * vs.length ≤ 2 ^ 64) :
@@ -82,8 +82,8 @@ private theorem ib_region (a : BitVec 64) (vs : List (BitVec 32)) (h : 4 * vs.le
   | cons v vs ih =>
     simp only [List.length_cons] at h
     simp only [IbList, Heap.pointsToWords32_cons, List.length_cons]
-    rw [show 4 * (vs.length + 1) = 4 + 4 * vs.length by omega, memRegion_split a 4 _ (by omega)]
-    refine sepConj_mono ?_ (ih (a + 4#64) (by omega))
+    rw [show 4 * (vs.length + 1) = 4 + 4 * vs.length by lia, memRegion_split a 4 _ (by lia)]
+    refine sepConj_mono ?_ (ih (a + 4#64) (by lia))
     have := hpick_region_of_pts32 (Q := a ↦₃₂ v) (F := emp) (a := a) (v := v)
       (by rw [sepConj_emp]; exact entails_refl _)
     rwa [sepConj_emp] at this
@@ -99,13 +99,13 @@ private theorem putW_halves (x : BitVec 64) (n : Nat) (hn : n < 2 ^ 32) :
     show Width.bits Width.W32 = 32 from rfl, Nat.mul_zero, Nat.pow_zero, Nat.mod_one, Nat.mul_one,
     Nat.zero_add, Nat.zero_mul, Nat.add_zero, Nat.reduceAdd, Nat.reduceMul]
   have hx := x.isLt
-  omega
+  lia
 
 /-- `SH_BITS` is a three-bit field. -/
 private theorem bitsOf_lt (large isProp pres : Bool) : bitsOf large isProp pres < 2 ^ 32 := by
   have h : bitsOf large isProp pres ≤ 7 := by
     cases large <;> cases isProp <;> cases pres <;> decide
-  omega
+  lia
 
 private theorem bits_val [XHost] {T : TierI} {a : IArgs T RbA} (large isProp pres : Bool)
     (hpres : presUpTo a.a.block a.a.nT = pres) :
@@ -167,24 +167,24 @@ theorem flags_region {k : Nat} (hk : XInfixAt RbCode.code k) (nd : Nat) (a : IAr
   have hwr : WrOK a.rt (a.rl.toNat - a.rt.toNat) := hacc.2.1.2.2.2
   have hfit := hpre.fit
   have hrl := hpre.room.le2
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 80) (by omega)
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 80) (by lia)
   have hbase : t.regs.rsp.toBitVec - BitVec.ofNat 64 80 = s.regs.rsp.toBitVec - 8#64 := by
-    rw [hpre.sp]; bv_omega
+    rw [hpre.sp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [hbase] at hsr hsw
   have hwbx : WrOK s.regs.rbx.toBitVec 72 := by
     rw [hpre.rbx]
-    exact hwr.within (by rw [BitVec.sub_self, BitVec.toNat_zero]; omega)
+    exact hwr.within (by rw [BitVec.sub_self, BitVec.toNat_zero]; lia)
   have hhl : g.hdr.length = 9 := hpre.hdr.len
   have hmod : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 72) % 2 ^ 64 := by
     rw [hpre.sp]; simp only [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.reducePow, Nat.reduceMod]
   have hsn : t.regs.rsp.toBitVec.toNat = s.regs.rsp.toBitVec.toNat + 72 := by
     have := s.regs.rsp.toBitVec.isLt
     have := a.lo.isLt
-    omega
+    lia
   have hub : s.regs.rsp.toBitVec.toNat + 72 < 2 ^ 64 := by
     have := harea.2.1
-    omega
-  have hlo : a.lo.toNat ≤ s.regs.rsp.toBitVec.toNat := by omega
+    lia
+  have hlo : a.lo.toNat ≤ s.regs.rsp.toBitVec.toNat := by lia
   simp only [TMem, Frm, Core]
   rw [← hpre.rbx]
   xrun hk
@@ -204,12 +204,12 @@ theorem flags_region {k : Nat} (hk : XInfixAt RbCode.code k) (nd : Nat) (a : IAr
       putW_halves _ _ (bitsOf_lt _ _ _), hdrFin]
   rw [hpre.rbx, hword, hpre.csw] at hm
   have hgrown : g.rt.toNat - (rt5 a).toNat = round8 (4 * a.a.nC) := by
-    have := hl.top; omega
+    have := hl.top; lia
   rw [hgrown] at hm
   have hm2 := SepProp.Satisfies.mono
     (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left
       (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right
-        (sepConj_mono_left (ib_region (nmA a) g.nw (by omega))))))))))
+        (sepConj_mono_left (ib_region (nmA a) g.nw (by lia))))))))))
     hm
   rw [hnml] at hm2
   have hlv : ∀ r' : RState, @readBlockF2 RState T.I a.a.nPd a.a.block a.a.r0 = .ok (.ok p, r') →
@@ -223,7 +223,7 @@ theorem flags_region {k : Nat} (hk : XInfixAt RbCode.code k) (nd : Nat) (a : IAr
   have helim : (lo32 (hdrFin g.hdr (bitsOf p.large p.isProp (presUpTo a.a.block a.a.nT))) 2).toNat = p.elim := by
     have h2 : (hdrFin g.hdr (bitsOf p.large p.isProp (presUpTo a.a.block a.a.nT))).getD 2 0#64 = g.hdr.getD 2 0#64 := by
       unfold hdrFin
-      rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega)]
+      rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia)]
     simp only [lo32, h2]
     exact hpre.elim
   have hbtop : a.a.b.top ≤ a.a.b.bw.length := hargs.2.2.1.1.2.2.2.2.2.1
@@ -231,12 +231,12 @@ theorem flags_region {k : Nat} (hk : XInfixAt RbCode.code k) (nd : Nat) (a : IAr
     hpre.stands.hlps hpre.stands.ctor0 hpre.stands.mlps hpre.stands.cs hpre.stands.csl hbtop helim
   refine ConLecheX86.F2.Prove.F11.ibC.out_ret T (.ok p) g.σ g.x g.φ g.rt ?_ ?_ ?_ ?_ ?_ ?_
   · show s.regs.rsp.toBitVec + 80#64 = _
-    rw [hpre.sp]; bv_omega
+    rw [hpre.sp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · exact hpre.df
   · exact ⟨rfl, rfl, rfl, rfl, hpre.r14, hpre.r15⟩
   · exact hpre.kept
   · exact ⟨hpre.run, ⟨p, rfl, hpre.stands.live.1, hpre.stands.live.2.1, hpre.stands.live.2.2, hpre.stands.cvr⟩,
-      hpre.repG, hpre.geoG, hpre.kaccG, hpre.ext, hpre.φleG, hpre.ext_pk, by omega, hpre.rooms⟩
+      hpre.repG, hpre.geoG, hpre.kaccG, hpre.ext, hpre.φleG, hpre.ext_pk, by lia, hpre.rooms⟩
   · show m ⊨ _
     rw [hpre.sp]
     refine SepProp.Satisfies.mono (sepConj_mono_right (sepConj_mono_left (sepConj_mono_right
@@ -246,7 +246,7 @@ theorem flags_region {k : Nat} (hk : XInfixAt RbCode.code k) (nd : Nat) (a : IAr
     rw [hl.ms, hl.cs, hl.rs,
       show a.rt + BitVec.ofNat 64 (72 + 40 * a.a.nT + 24 * a.a.nC) + BitVec.ofNat 64 (48 * a.a.nR)
           = nmA a from by rw [add_ofNat_add],
-      nm_split (nmA a) a.a.nT a.a.nC (by omega),
+      nm_split (nmA a) a.a.nT a.a.nC (by lia),
       show nmA a + BitVec.ofNat 64 (round8 (4 * a.a.nT)) = rt5 a from by
         show a.rt + BitVec.ofNat 64 (72 + 40 * a.a.nT + 24 * a.a.nC + 48 * a.a.nR) +
           BitVec.ofNat 64 (round8 (4 * a.a.nT)) = _

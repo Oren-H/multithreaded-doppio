@@ -141,7 +141,7 @@ theorem laid_cv {ws : List (BitVec 64)} {o k x : Nat} {w3 : BitVec 64} {c : CInf
     ConLecheX86.Prove.Env.Laid.LaidOut ws o c := by
   have hk6 : kindOf ws o ≠ 6 := by
     rw [hk]; cases c <;> first | decide | exact False.elim hkind | simp [ckOf]
-  refine ⟨⟨h6, Or.inr (Or.inr ⟨by omega, by rw [hl]; exact hsz⟩), ?_, ?_⟩,
+  refine ⟨⟨h6, Or.inr (Or.inr ⟨by lia, by rw [hl]; exact hsz⟩), ?_, ?_⟩,
     ConLecheX86.Prove.Env.Laid.fireAtW_of_kind hk6, ConLecheX86.Prove.Env.Laid.fireNamed_of_kind hk6⟩
   · cases c <;> first | exact trivial | exact False.elim hkind
   · cases c <;> first | exact List.pairwise_singleton _ _ | exact False.elim hkind | simp [ConLecheX86.Prove.Env.Laid.TailsApart, ConLecheX86.Prove.Env.Laid.tailRuns]

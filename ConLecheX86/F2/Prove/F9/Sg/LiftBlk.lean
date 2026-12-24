@@ -102,18 +102,18 @@ theorem tpGuardA_of {T : Tables2} {W : BitVec 64} {l : Int64} (hP : PinsCIR A T)
   have htpN := tps_nodes hdec y.a.f
   have hf11 : y.a.f < 11 := Nat.lt_of_lt_of_le hfN (Nat.le_of_ble_eq_true rfl)
   have hwfσ : (stOR A y.σ).WF := (wf_of_held hP hlo hH).toWF
-  have hbw : gw_blkW y.a.k y.a.f ≤ 1968 := by unfold gw_blkW; omega
+  have hbw : gw_blkW y.a.k y.a.f ≤ 1968 := by unfold gw_blkW; lia
   have htl : (ConLecheX86.Prove.F9.PinsC.C16.tpsOf y.a.q y.a.f).length ≤ 4 :=
     @id ((ConLecheX86.Prove.F9.PinsC.C16.tpsOf y.a.q y.a.f).length ≤ 4) hob.2.2.2.2.1
   have hlenR : gw_blkW y.a.k y.a.f + 12 + (ConLecheX86.Prove.F9.PinsC.C16.tpsOf y.a.q y.a.f).length ≤ recs.length := by
-    rw [hRok.1]; omega
+    rw [hRok.1]; lia
   obtain ⟨a0, ha0⟩ : ∃ a0 : DTArgs, dtOf W recs y.a = a0 := ⟨_, rfl⟩
   have haA : a0.A = W + BitVec.ofNat 64 (8 * gw_blkW y.a.k y.a.f) := by rw [← ha0]; rfl
   have ham : a0.m = (ConLecheX86.Prove.F9.PinsC.C16.tpsOf y.a.q y.a.f).length := by rw [← ha0]; rfl
   have haps : a0.ps = (recs.drop (gw_blkW y.a.k y.a.f + 12)).take
       (ConLecheX86.Prove.F9.PinsC.C16.tpsOf y.a.q y.a.f).length := by rw [← ha0]; rfl
   have hpsl : a0.ps.length = (ConLecheX86.Prove.F9.PinsC.C16.tpsOf y.a.q y.a.f).length := by
-    rw [haps, List.length_take, List.length_drop]; omega
+    rw [haps, List.length_take, List.length_drop]; lia
   have hlend : Lends (W ↦₆₄* recs) (DTCells a0) := by
     have h := DivModPinG.lends_dt W recs (gw_blkW y.a.k y.a.f)
       (ConLecheX86.Prove.F9.PinsC.C16.tpsOf y.a.q y.a.f).length a0.ps (by rw [hpsl]; exact hlenR) hob.2.2.1
@@ -131,7 +131,7 @@ theorem tpGuardA_of {T : Tables2} {W : BitVec 64} {l : Int64} (hP : PinsCIR A T)
     exact Entails.of_eq (by ac_rfl)
   · refine ⟨by rw [hS]; exact h14, by rw [hB]; exact h15, ⟨?_, ?_, ?_, ?_, ?_⟩, hrep, by rw [hl]; exact hnd⟩
     · rw [haA, hdi]; exact gw_blkAddr_eq W y.a.k y.a.f
-    · rw [ham]; omega
+    · rw [ham]; lia
     · intro _; rw [hpsl, ham]
     · rw [hpsl]; exact htl
     · intro w hw
@@ -143,10 +143,10 @@ theorem tpGuardA_of {T : Tables2} {W : BitVec 64} {l : Int64} (hP : PinsCIR A T)
     refine ⟨hqa hA, ⟨?_, ?_⟩, by rw [hl]; exact hsa⟩
     · refine RdOK.within_wr hWa ?_
       rw [haA, BitVec.add_assoc, BitVec.add_comm W, BitVec.add_sub_cancel]
-      bv_omega
+      ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     · refine RdOK.within_wr hWa ?_
       rw [hpsl, haA, BitVec.add_assoc, BitVec.add_comm W, BitVec.add_sub_cancel]
-      bv_omega
+      ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · intro s hr
     obtain ⟨b, hb, hrb⟩ := hr
     have hmod : coreM A (NatPins.typePinsGuardHF2 A.C (fvxR A y) y.a.fl

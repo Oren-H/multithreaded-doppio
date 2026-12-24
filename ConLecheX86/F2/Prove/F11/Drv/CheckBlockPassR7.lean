@@ -165,10 +165,10 @@ theorem classSeeds_length {σ : Type} [IndCtx σ] (ctx : NestCtx) (holes : List 
       simp only [Pure.pure, StateT.pure, Except.pure, Except.ok.injEq, Prod.mk.injEq] at h
       obtain ⟨rfl, -⟩ := h
       have := classSeeds_length ctx holes ms s1 s2 rest hr
-      simp only [List.length_cons]; omega
+      simp only [List.length_cons]; lia
     · simp only [hm] at h
       have := classSeeds_length ctx holes ms st st' seeds h
-      simp only [List.length_cons]; omega
+      simp only [List.length_cons]; lia
 
 /-! ## The NCTX: one copy for the call -/
 
@@ -229,10 +229,10 @@ theorem r7 {k : Nat} (hk : XInfixAt code k) (FA : FlagsView) (nd : Nat)
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 56) % 2 ^ 64 := by
       rw [htsp, BitVec.toNat_add]; rfl
     have := t.regs.rsp.toBitVec.isLt
-    omega
+    lia
   have harea' : StackArea a.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := harea.below (n := 64) (by omega)
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 8#64 by rw [htsp]; bv_omega]
+    have := harea.below (n := 64) (by lia)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 8#64 by rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       at this
   have hSN : seeds.length ≤ ms.length := @classSeeds_length RState T.I ctx holes ms σ5 g.σ seeds hcs
   refine wpS_conseq (M' := SepProp.Satisfies (CutMem T a R ra t s g [(r1, hdr1)] (SpN T a C rt3)
@@ -288,14 +288,14 @@ theorem r7 {k : Nat} (hk : XInfixAt code k) (FA : FlagsView) (nd : Nat)
   case hrep => exact hrep
   case htop => exact Nat.le_trans hφ hφt
   case hlo => exact hlim
-  case hneed => show a.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show a.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hroom => exact hroom
   case hw => exact ⟨hrbP.1, hC⟩
   case hacc => exact hka
   case hracc => exact hra.mono hrt hroom.le2
   case hxacc => exact hnsa
   case harea => exact harea'
-  case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; omega
+  case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; lia
   case hdf => first | rfl | exact hdf
   case hend =>
     intro ra' a' s' hg' hm'

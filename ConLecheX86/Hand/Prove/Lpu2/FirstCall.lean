@@ -77,9 +77,9 @@ theorem wpS_callFirst {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Mac
   have hsp := ConLecheX86.Prove.F9.Lp.callEntry_rsp' s 0
   have hrl := s.regs.rsp.toBitVec.isLt
   have hsub : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have hsplit := split_call0 (lo := x.n.lo) (r := s.regs.rsp.toBitVec) (by omega)
-  refine wpS_callR' htgt hc (x := x) (F := F) (D := 8) (by omega) (by decide) ?_ hal16 hdf ?_ ?_ ?_ ?_ ?_
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have hsplit := split_call0 (lo := x.n.lo) (r := s.regs.rsp.toBitVec) (by lia)
+  refine wpS_callR' htgt hc (x := x) (F := F) (D := 8) (by lia) (by decide) ?_ hal16 hdf ?_ ?_ ?_ ?_ ?_
   ·
     refine SepProp.entails_trans hmem ?_
     show _ ⊢ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 8) 8 ∗
@@ -91,9 +91,9 @@ theorem wpS_callFirst {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Mac
   ·
     refine ⟨⟨hwf, har, hve, hps, hal, hst, hlo, hA, ?_⟩, hok, ?_⟩
     · show x.n.lo.toNat + 32 ≤ (callEntry s 0).noMem.regs.rsp.toBitVec.toNat
-      rw [hsp, hsub]; omega
+      rw [hsp, hsub]; lia
     · show x.n.lo.toNat + 64 ≤ (callEntry s 0).noMem.regs.rsp.toBitVec.toNat
-      rw [hsp, hsub]; omega
+      rw [hsp, hsub]; lia
   ·
     intro s' hres mm hmm
     obtain ⟨r, hr, hrax⟩ := hres
@@ -114,6 +114,6 @@ theorem wpS_callFirst {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Mac
     rw [hsp]; exact harea
   ·
     show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
-    exact StackArea.guard (slack := 0) harea (by omega)
+    exact StackArea.guard (slack := 0) harea (by lia)
 
 end ConLecheX86.Hand.Prove.Lpu2.Top

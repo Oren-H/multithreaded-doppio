@@ -43,8 +43,8 @@ theorem r_bytev' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
   have hlr12 : g.wi.lr.length = 12 := hLOK.lr
   have hhexL := hexL_bv hhex
   refine wpS_rd_r2 (a := x.base) (L := x.L) cv .W8 (addr := s.regs.rdi.toBitVec)
-    (by simp only [FMem]; xent) (by simp only [Width.bytes]; omega) hdi (fun r0 => ?_)
-  have hrd : RdOK s.regs.rdi.toBitVec 1 := by rw [hdi]; exact hrL.sub cv 1 (by omega)
+    (by simp only [FMem]; xent) (by simp only [Width.bytes]; lia) hdi (fun r0 => ?_)
+  have hrd : RdOK s.regs.rdi.toBitVec 1 := by rw [hdi]; exact hrL.sub cv 1 (by lia)
   xrun hk
   · xend
     simp only [FMem] at hm
@@ -53,10 +53,10 @@ theorem r_bytev' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
   have hq' : x.L[cv]? = some 0x22#8 := byte_eq_r2 hcvL hq
   have hnl1 : 0x0A#8 ∉ x.L.take (cv + 1) := nolf_succ_pj hAt.2.1 hq' (by decide)
   simp only [FMem, PCells, qw, wcells_r2, LCellsC_def, LCells_def, ConLecheX86.F2.Prove.F1.PgView.RestFam.view_ro, lineFcB_ro cap, LRo_def]
-  rw [lrecS_r2 _ _ hlr12, ← h14, ← h15, lend_split_r2 x.base x.L (j := cv + 1) (by omega)]
+  rw [lrecS_r2 _ _ hlr12, ← h14, ← h15, lend_split_r2 x.base x.L (j := cv + 1) (by lia)]
   xcallHe hhexL with (⟨x.base + BitVec.ofNat 64 (cv + 1), x.L.drop (cv + 1), s.regs.r14.toBitVec + 1296#64,
     wd g.wi.lr 2, wd g.wi.lr 3, s.regs.r14.toBitVec, g.wi.sbase, g.wi.sbuf, cap⟩ : PsStrC16.StrArgs) (frame := fr1)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [hexLC_bv, lendC, strOwn_r2, strQ_r2, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64,
       pointsToWords64_cons, pointsToWords64_nil, sepConj_emp, BitVec.add_assoc, BitVec.reduceAdd]
@@ -64,7 +64,7 @@ theorem r_bytev' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
   case hal => exact hal
   case hdf => exact hdf
   case hargs =>
-    refine ⟨?_, rfl, rfl, ObjList.lineInv_drop ⟨by obtain ⟨⟨e, he, hlen⟩, h64⟩ := hLA; exact ⟨e, he, by omega⟩, hL64⟩
+    refine ⟨?_, rfl, rfl, ObjList.lineInv_drop ⟨by obtain ⟨⟨e, he, hlen⟩, h64⟩ := hLA; exact ⟨e, he, by lia⟩, hL64⟩
       hnl1, hLOK.sbuf, hLOK.cap28⟩
     show s.regs.rdi.toBitVec + 1#64 = _
     rw [hdi, addr_one_r2]
@@ -72,10 +72,10 @@ theorem r_bytev' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
     have hW := hLAcc.1
     rw [← h14] at hW
     refine ⟨?_, hLAcc.2.2.2.2.2.2, ?_, ?_, hLAcc.2.2.1, ?_⟩
-    · rw [List.length_drop]; exact hrL.sub (cv + 1) (x.L.length - (cv + 1)) (by omega)
-    · exact RdOK.of_wr (hW.sub 1616 8 (by omega))
-    · exact hW.sub 1296 16 (by omega)
-    · exact RdOK.of_wr (hW.sub 2176 8 (by omega))
+    · rw [List.length_drop]; exact hrL.sub (cv + 1) (x.L.length - (cv + 1)) (by lia)
+    · exact RdOK.of_wr (hW.sub 1616 8 (by lia))
+    · exact hW.sub 1296 16 (by lia)
+    · exact RdOK.of_wr (hW.sub 2176 8 (by lia))
   case hstk => exact stk_call_r2 hsp hstk
   case hend =>
     intro ra' a' s' hends hm'
@@ -111,16 +111,16 @@ theorem r_bytev' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
         · show (wd g.wi.lr 0).toNat = 24
           rw [← h24]; exact hw0
         · show (s'.regs.rax.toBitVec).toNat = _
-          rw [hax2, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
-      · exact hLM (.str str) (cv + 1 + n) (by omega) (by omega) hnl2 hpv
+          rw [hax2, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
+      · exact hLM (.str str) (cv + 1 + n) (by lia) (by lia) hnl2 hpv
       · show s'.regs.rdx.toBitVec = _
         rw [hdx2, addr_add_r2]
     · simp only [FMem, PCells, qw, wcells_r2, LCellsC_def, LCells_def, ConLecheX86.F2.Prove.F1.PgView.RestFam.view_ro, lineFcB_ro cap, LRo_def, ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.Twin.strImg_r2, set23_r2,
         pointsToWords64_cons, pointsToWords64_nil, sepConj_emp, BitVec.add_assoc, BitVec.reduceAdd, LImg.xcap]
       simp only [strOwn_r2, pointsToWords64_cons, pointsToWords64_nil, sepConj_emp, BitVec.add_assoc,
         BitVec.reduceAdd, Reg64s.get64, afterCall, LImg.xcap] at hm
-      rw [lend_split_r2 x.base x.L (j := cv + 1) (by omega), ← h14, ← h15]
+      rw [lend_split_r2 x.base x.L (j := cv + 1) (by lia), ← h14, ← h15]
       xsep hm
-    · exact pm_lt_r2 (by omega) (by omega) (by decide)
+    · exact pm_lt_r2 (by lia) (by lia) (by decide)
 
 end ConLecheX86.F2.Prove.F1.Gap.PgL

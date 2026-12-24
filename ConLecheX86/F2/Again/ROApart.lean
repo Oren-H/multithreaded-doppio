@@ -95,7 +95,7 @@ theorem roApart_of {a : CallArgs} {q : FrontGhost (MMi a).I} {lo r : BitVec 64} 
   rw [pure_sepConj] at h1
   obtain ⟨hsz, h1⟩ := h1
   have hl : (ConLecheX86.Prove.Pins.bitsOf (sOf q).pst.buf).length = (sOf q).pst.buf.size := ConLecheX86.Prove.Pins.bitsOf_length _
-  have o1 := rOne_bytes a.pins (ConLecheX86.Prove.Pins.bitsOf (sOf q).pst.buf) (by rw [hl]; omega)
+  have o1 := rOne_bytes a.pins (ConLecheX86.Prove.Pins.bitsOf (sOf q).pst.buf) (by rw [hl]; lia)
   have o2 := rOne_bytes ConLecheX86.Prove.F1.PsStr.clsAddr ConLecheX86.Prove.F1.PsStr.clsBytes (by rw [ConLecheX86.Prove.F1.PsStr.clsBytes_length]; decide)
   have o3 : ROne ConLecheX86.Prove.PinsC16.PinTabs := by
     unfold ConLecheX86.Prove.PinsC16.PinTabs
@@ -118,7 +118,7 @@ theorem roApart_of {a : CallArgs} {q : FrontGhost (MMi a).I} {lo r : BitVec 64} 
   obtain ⟨g, _, -, -, hg, -⟩ := g1
   have hx' : (x - a.pins).toNat < (ConLecheX86.Prove.Pins.bitsOf (sOf q).pst.buf).length := by rw [hl]; exact hx
   rw [← hP1] at hg s1
-  have e := (pointsToBytesRO_holds (by rw [hl]; omega)).mp hg
+  have e := (pointsToBytesRO_holds (by rw [hl]; lia)).mp hg
   refine (s1 g hg).1 x (.ro (ConLecheX86.Prove.Pins.bitsOf (sOf q).pst.buf)[(x - a.pins).toNat]) ?_ hi
   rw [e]
   simp only [Heap.bytesK, dif_pos hx']

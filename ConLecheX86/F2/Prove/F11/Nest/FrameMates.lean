@@ -94,11 +94,11 @@ theorem wpS_callEnvFindI {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : 
       (s'.dmem ⊨ SepProp.anyHeap ∗ F) → E a' s') :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (SepProp.Satisfies P) := by
   have hrl := s.regs.rsp.toBitVec.isLt
-  have hsub := rsp_sub8_toNat s.regs.rsp.toBitVec (by omega)
+  have hsub := rsp_sub8_toNat s.regs.rsp.toBitVec (by lia)
   have hsplit : memRegion y.lo (s.regs.rsp.toBitVec.toNat - y.lo.toNat) =
       memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗
         memRegion y.lo ((s.regs.rsp.toBitVec - 8#64).toNat - y.lo.toNat) := by
-    rw [memRegion_split_below (n := 8) (by omega), hsub]
+    rw [memRegion_split_below (n := 8) (by lia), hsub]
   let fa : F2.Prove.Env.FindArgs :=
     { st := σ.store, V := y.fe, img := x.img, e := L.img x.env, n := nm, f := φ }
   have e14 : (callEntry s 0).noMem.regs.r14.toBitVec = y.S := by rw [callEntry_r14]; exact h14
@@ -110,7 +110,7 @@ theorem wpS_callEnvFindI {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : 
       T.V.keptCells y.S y.B x.kept ∗ LimitCell y.S y.lim ∗
       TowerCell y.S false ∗ IbRoom y.S y.rb rt y.rl ∗ xc ∗
       memRegion y.lo ((s.regs.rsp.toBitVec - 8#64).toNat - y.lo.toNat) ∗ F)
-    (D := 8) (by omega) (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
+    (D := 8) (by lia) (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
   ·
     refine SepProp.entails_trans hmem ?_
     show _ ⊢ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 8) 8 ∗ (envFindC.pre fa (callEntry s 0).noMem ∗ _)
@@ -160,7 +160,7 @@ theorem wpS_callEnvFindI {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : 
     · exact L.acc _ _ _ hacc.2.2.1
   ·
     show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
-    exact StackArea.guard (slack := 0) harea (by have := harea.1; omega)
+    exact StackArea.guard (slack := 0) harea (by have := harea.1; lia)
 
 end Call
 
@@ -181,7 +181,7 @@ theorem crec_gen [XHost] {st : Store} {V : EnvV} {img : StoreImg2} {S : BitVec 6
       ((S + 536#64) ↦₆₄ BitVec.ofNat 64 e.n) ∗ ((S + 544#64) ↦₆₄ (e.rb + BitVec.ofNat 64 (8 * e.rt))) ∗
       ((S + 1392#64) ↦₆₄ e.rb) ∗ ((S + 1400#64) ↦₆₄ e.ob) ∗ ((S + 1448#64) ↦₆₄ e.mb) ∗
       (e.ob ↦₆₄* e.ows) ∗ (e.mb ↦₆₄* e.mws) ∗ (e.rb ↦₆₄* e.rws), ?_, hdx, hcr, hl, hg.2, hg.1, hA.1, ?_⟩
-    · rw [hax, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    · rw [hax, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
     · simp only [EnvCells]; ac_rfl
   · have hg := hR.rb_geom
     have hl := hR.rt_le
@@ -191,7 +191,7 @@ theorem crec_gen [XHost] {st : Store} {V : EnvV} {img : StoreImg2} {S : BitVec 6
       ((S + 536#64) ↦₆₄ BitVec.ofNat 64 e.n) ∗ ((S + 544#64) ↦₆₄ (e.rb + BitVec.ofNat 64 (8 * e.rt))) ∗
       ((S + 1392#64) ↦₆₄ e.rb) ∗ ((S + 1400#64) ↦₆₄ e.ob) ∗ ((S + 1448#64) ↦₆₄ e.mb) ∗
       (e.eb ↦₆₄* e.ews) ∗ (e.ob ↦₆₄* e.ows) ∗ (e.mb ↦₆₄* e.mws), ?_, hdx, hcr, hl, (Nat.le_of_lt hg.2), hg.1, hA.2.2.2, ?_⟩
-    · rw [hax, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    · rw [hax, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
     · simp only [EnvCells]; ac_rfl
 
 /-! ## The block's names as u32 cells of the environment's words -/
@@ -308,11 +308,11 @@ theorem alloc_ent {a : IArgs T NC} {R : SepProp} {ra : Int64} {t s3 : MachineDat
   unfold allocMem
   dsimp only
   rw [hsp3, ← sepConj_assoc (X86WP.Heap.pointsToWords32 _ _) Oth, ← hK]
-  have e1 : r - 40#64 + 40#64 = r := by bv_omega
-  have e2 : r - 40#64 + 32#64 = r - 8#64 := by bv_omega
-  have e3 : r - 40#64 + 24#64 = r - 16#64 := by bv_omega
-  have e4 : r - 40#64 + 16#64 = r - 24#64 := by bv_omega
-  have e5 : r - 40#64 + 8#64 = r - 32#64 := by bv_omega
+  have e1 : r - 40#64 + 40#64 = r := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : r - 40#64 + 32#64 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : r - 40#64 + 24#64 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : r - 40#64 + 16#64 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : r - 40#64 + 8#64 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1, e2, e3, e4, e5]
   xent
 

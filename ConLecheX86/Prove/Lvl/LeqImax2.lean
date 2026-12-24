@@ -52,21 +52,21 @@ theorem imax2_pt32 (a : BitVec 64) (v : BitVec 32) : (a ↦₃₂ v) ⊢ memRegi
 theorem imax2_locs (r : BitVec 64) (u w : BitVec 32) :
     memRegion r 8 ∗ ((r + 8#64) ↦₃₂ u) ∗ memRegion (r + 8#64 + 4#64) 4 ∗ ((r + 16#64) ↦₃₂ w) ∗
       memRegion (r + 16#64 + 4#64) 4 ⊢ memRegion r 24 := by
-  have e1 : memRegion r 24 = memRegion r 8 ∗ memRegion (r + 8#64) 16 := memRegion_split r 8 16 (by omega)
+  have e1 : memRegion r 24 = memRegion r 8 ∗ memRegion (r + 8#64) 16 := memRegion_split r 8 16 (by lia)
   have e2 : memRegion (r + 8#64) 16 = memRegion (r + 8#64) 4 ∗ memRegion (r + 8#64 + 4#64) 12 :=
-    memRegion_split _ 4 12 (by omega)
+    memRegion_split _ 4 12 (by lia)
   have e3 : memRegion (r + 8#64 + 4#64) 12 = memRegion (r + 8#64 + 4#64) 4 ∗ memRegion (r + 8#64 + 4#64 + 4#64) 8 :=
-    memRegion_split _ 4 8 (by omega)
+    memRegion_split _ 4 8 (by lia)
   have e4 : memRegion (r + 8#64 + 4#64 + 4#64) 8 =
       memRegion (r + 8#64 + 4#64 + 4#64) 4 ∗ memRegion (r + 8#64 + 4#64 + 4#64 + 4#64) 4 :=
-    memRegion_split _ 4 4 (by omega)
-  have a1 : r + 8#64 + 4#64 + 4#64 = r + 16#64 := by bv_omega
+    memRegion_split _ 4 4 (by lia)
+  have a1 : r + 8#64 + 4#64 + 4#64 = r + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1, e2, e3, e4, a1]
   refine sepConj_mono_right (SepProp.entails_trans (sepConj_mono_left (imax2_pt32 _ _)) ?_)
   exact sepConj_mono_right (sepConj_mono_right (sepConj_mono_left (imax2_pt32 _ _)))
 
 theorem imax2_zx {r : BitVec 64} (h : r.toNat < 2 ^ 32) : (BitVec.setWidth 64 (BitVec.setWidth 32 r)).toNat = r.toNat := by
-  simp only [BitVec.toNat_setWidth]; omega
+  simp only [BitVec.toNat_setWidth]; lia
 
 /-- The tag 19 in `ecx` (zero-extended tag of the right view) means an `imax`. -/
 theorem imax2_tag19 {r : BitVec 64} {v : NodeL} (h : r = BitVec.ofNat 64 (tagOf (.l v)))
@@ -89,8 +89,8 @@ theorem imax2_drop {A B : SepProp} : anyHeap ∗ (A ∗ B) ⊢ anyHeap ∗ B := 
 theorem imax2_locs' (r : BitVec 64) (u w : BitVec 32) :
     memRegion r 8 ∗ ((r + 8#64) ↦₃₂ u) ∗ memRegion (r + 12#64) 4 ∗ ((r + 16#64) ↦₃₂ w) ∗
       memRegion (r + 20#64) 4 ⊢ memRegion r 24 := by
-  have a1 : r + 12#64 = r + 8#64 + 4#64 := by bv_omega
-  have a2 : r + 20#64 = r + 16#64 + 4#64 := by bv_omega
+  have a1 : r + 12#64 = r + 8#64 + 4#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a2 : r + 20#64 = r + 16#64 + 4#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [a1, a2]; exact imax2_locs r u w
 
 theorem imax2_close {L M S1 S2 S3 S4 S5 R : SepProp} {r : BitVec 64} {u w : BitVec 32} :

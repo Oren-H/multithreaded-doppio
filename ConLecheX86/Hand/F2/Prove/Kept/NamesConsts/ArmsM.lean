@@ -53,9 +53,9 @@ theorem names_arms_pre (hO : ConLecheX86.F2.Compose.Bridge.CcvArmsB.EnsureSort.O
   have hlo' : y.lo.toNat + 331776 ≤ y.g.lim.toNat := hlo
   have hneed' : y.lo.toNat + 2048 ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
   have hjK : j + lpsWords y.a.lps.length ≤ y.d.bw.length := Nat.le_trans hat.1 htop
-  have hj : j ≤ y.d.bw.length := by omega
-  have hsl : ((y.d.bw.drop j).take (lpsWords y.a.lps.length)).length = lpsWords y.a.lps.length := by rw [List.length_take, List.length_drop]; omega
-  have hn : y.a.lps.length + 1 ≤ 2 * ((y.d.bw.drop j).take (lpsWords y.a.lps.length)).length := by rw [hsl]; unfold lpsWords; omega
+  have hj : j ≤ y.d.bw.length := by lia
+  have hsl : ((y.d.bw.drop j).take (lpsWords y.a.lps.length)).length = lpsWords y.a.lps.length := by rw [List.length_take, List.length_drop]; lia
+  have hn : y.a.lps.length + 1 ≤ 2 * ((y.d.bw.drop j).take (lpsWords y.a.lps.length)).length := by rw [hsl]; unfold lpsWords; lia
   have hpl := pvOf_length hn
   have hsplit := fun σ g => acells_split M O y.S y.B y.d σ g j (lpsWords y.a.lps.length) y.a.lps.length hj hn
   have e : (namesConstsCR (ConLecheX86.F2.Prove.F9.Arms.WholeM.armsWhole M O L)).pre y t.noMem = (⌜ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW O M y.S y.B y.σ y.g⌝ ∗
@@ -68,11 +68,11 @@ theorem names_arms_pre (hO : ConLecheX86.F2.Compose.Bridge.CcvArmsB.EnsureSort.O
   have hwa := hAW hA'
   have hnames : ConLecheX86.Prove.F9.Lp.names (pvOf ((y.d.bw.drop j).take (lpsWords y.a.lps.length)) y.a.lps.length) = y.a.lps := by
     refine names_pv hn fun i hi => ?_
-    rw [u32At_slice y.d.bw j (lpsWords y.a.lps.length) (i + 1) (by unfold lpsWords; omega)]
+    rw [u32At_slice y.d.bw j (lpsWords y.a.lps.length) (i + 1) (by unfold lpsWords; lia)]
     exact hat.2.2 i hi
   have hps : ConLecheX86.Prove.F9.Lp.PsOK (pvOf ((y.d.bw.drop j).take (lpsWords y.a.lps.length)) y.a.lps.length) := by
     refine psOK_pv hn ?_
-    rw [u32At_slice y.d.bw j (lpsWords y.a.lps.length) 0 (by unfold lpsWords; omega)]
+    rw [u32At_slice y.d.bw j (lpsWords y.a.lps.length) 0 (by unfold lpsWords; lia)]
     exact hat.2.1
   refine ⟨⟨y.S, y.B, fvW y.σ, y.g.w, (St.rs y.σ), y.g.lim, y.lo, pvOf ((y.d.bw.drop j).take (lpsWords y.a.lps.length)) y.a.lps.length, y.a.e⟩,
     arest O y.S y.B y.d y.σ y.g j (lpsWords y.a.lps.length) y.a.lps.length, ?_, ?_, ?_, ?_, fun _ _ => trivial, fun _ _ h => h⟩
@@ -84,11 +84,11 @@ theorem names_arms_pre (hO : ConLecheX86.F2.Compose.Bridge.CcvArmsB.EnsureSort.O
     unfold WCells lst
     simp only [Bool.false_eq_true, ite_false]
     exact Entails.of_eq (by ac_rfl)
-  · exact ⟨h14, h15, hsi, hrep, hdec, hps, by show y.lo.toNat + 80 ≤ y.g.lim.toNat; omega, by show y.lo.toNat + 80 ≤ _; omega⟩
+  · exact ⟨h14, h15, hsi, hrep, hdec, hps, by show y.lo.toNat + 80 ≤ y.g.lim.toNat; lia, by show y.lo.toNat + 80 ≤ _; lia⟩
   · refine ⟨hwa, hSA, ?_⟩
     show RdOK t.noMem.regs.rdi.toBitVec (4 * (pvOf ((y.d.bw.drop j).take (lpsWords y.a.lps.length)) y.a.lps.length).length)
     rw [hdi, hL, hpl]
-    exact (hDA'.2.2).sub (8 * j) _ (by unfold lpsWords at hjK; omega)
+    exact (hDA'.2.2).sub (8 * j) _ (by unfold lpsWords at hjK; lia)
   ·
     intro s _
     show (∃∗ b : Bool, ∃∗ p : Store × StoreImg2 × FrLpu.Img, _) ∗ _ ⊢ _

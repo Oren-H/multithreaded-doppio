@@ -61,16 +61,16 @@ theorem NmMade.core {LG : LGT} (hLG : LGKeep LG) (hWN : NameKeep W) {room : Room
     ⟨ImgOK.pushN h10.1 hM.ext hM.img hM.dec hnc hv (masks_grow h10.1 hM.ext), hM.vok, hWN h10.2.2 hM.entry⟩,
     ⟨StoreAcc2.of_grow h11.1 hM.grow, hM.vacc, h11.2.2.1, h11.2.2.2⟩, h12.trans hM.grow, h13, ?_, h15, h16, h17, h18, h19, ?_⟩
   · exact ConLecheX86.Prove.Twin.IdKeepW.trans' h14 (ConLecheX86.Prove.Twin.IdKeep.wide ⟨rfl, rfl, rfl, rfl, .refl _, rfl⟩)
-  · refine ⟨by rw [Array.size_push]; exact hN, fun _ => ⟨by rw [Array.size_push]; omega, ?_⟩, ?_, ?_, ?_, k4, k5⟩
+  · refine ⟨by rw [Array.size_push]; exact hN, fun _ => ⟨by rw [Array.size_push]; lia, ?_⟩, ?_, ?_, ?_, k4, k5⟩
     · show v = (q.ids.nm.cells.set q.ids.nn v).getD ((p.names.push h).size - 1) 0#32
-      rw [Array.size_push, Nat.add_sub_cancel, ← hsz, List.getD_eq_getElem?_getD, List.getElem?_set_self (by omega)]
+      rw [Array.size_push, Nat.add_sub_cancel, ← hsz, List.getD_eq_getElem?_getD, List.getElem?_set_self (by lia)]
       rfl
     · exact k1.mono fun t' v' n' k' hg => NumMk.grow (p' := { p with st := st', names := p.names.push h }) hg hM.ext (POK.inv h10).wf (ConLecheX86.Prove.Twin.IdKeep.wide ⟨rfl, rfl, rfl, rfl, .refl _, rfl⟩) h10.1.ex h10.1.exDec
         (Nat.le_refl _) fun _ _ => rfl
-    · refine k2.mono fun t' v' n' hg => hg.mono (by rw [Array.size_push]; omega) ?_
+    · refine k2.mono fun t' v' n' hg => hg.mono (by rw [Array.size_push]; lia) ?_
       intro i hi
       show (q.ids.nm.cells.set q.ids.nn v).getD i 0#32 = q.ids.nm.cells.getD i 0#32
-      rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), ← List.getD_eq_getElem?_getD]
+      rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia), ← List.getD_eq_getElem?_getD]
     · exact k3.mono fun t' v' n' k' hg => hLG (POK.inv h10) hstep (.refl _) _ _ _ _ hg
 
 /-- The state at the loop's head behind a name line, from the registers one by one. -/
@@ -99,17 +99,17 @@ theorem carry_test (r : BitVec 64) : (BitVec.setWidth 32 (r >>> 48) - 48#32 &&& 
     decide (48 ≤ byteAt r 6 ∧ byteAt r 6 < 57) := by
   have h1 : (BitVec.setWidth 32 (r >>> 48)).toNat = r.toNat / 2 ^ 48 := by
     have := r.isLt
-    rw [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]; omega
+    rw [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]; lia
   have h2 : (BitVec.setWidth 32 (r >>> 48) - 48#32 &&& 255#32).toNat = (2 ^ 32 - 48 + r.toNat / 2 ^ 48) % 2 ^ 32 % 256 := by
     rw [BitVec.toNat_and, BitVec.toNat_sub, h1]
     exact Nat.and_two_pow_sub_one_eq_mod _ 8
   have h3 : byteAt r 6 = r.toNat / 2 ^ 48 % 256 := by unfold byteAt; rw [show 8 * 6 = 48 from rfl]
   have h4 : (9#32).toNat = 9 := by decide
-  have h5 : r.toNat / 2 ^ 48 < 65536 := by have := r.isLt; omega
+  have h5 : r.toNat / 2 ^ 48 < 65536 := by have := r.isLt; lia
   rw [h3, BitVec.ult_eq_decide, h2, h4]
   generalize r.toNat / 2 ^ 48 = a at h5
   rw [Bool.eq_iff_iff, decide_eq_true_eq, decide_eq_true_eq]
-  omega
+  lia
 
 set_option maxHeartbeats 4000000 in
 theorem nr_made {k : Nat} (hk : XInfixAt code k) (LG : LGT) (hLG : LGKeep LG)
@@ -139,15 +139,15 @@ theorem nr_made {k : Nat} (hk : XInfixAt code k) (LG : LGT) (hLG : LGKeep LG)
   rw [← h14, ← h15]
   xstep 3
   have hix : (q.ids.nm.base + BitVec.ofNat 64 q.ids.nn * 4#64 - q.ids.nm.base).toNat = 4 * q.ids.nn := by
-    rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
-  have k1 : WrOK (q.ids.nm.base + BitVec.ofNat 64 q.ids.nn * 4#64) 4 := hNm.within (by rw [hix]; omega)
+    rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia
+  have k1 : WrOK (q.ids.nm.base + BitVec.ofNat 64 q.ids.nn * 4#64) 4 := hNm.within (by rw [hix]; lia)
   have hv : (BitVec.setWidth 32 s.regs.rax.toBitVec).toNat = h := by
     have h32 := ConLecheX86.F2.Prove.F1.Apply.lt32_of_decodeN hM.img hM.dec
     rw [BitVec.toNat_setWidth, hrax, Nat.mod_eq_of_lt h32]
   xrun hk stops ["ps_lines__next"]
   all_goals
     have i4 : (BitVec.ofNat 64 q.ids.nn * 4#64).toNat / 4 = q.ids.nn := by
-      rw [BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia
     have i1 : BitVec.ofNat 64 q.ids.nn + 1#64 = BitVec.ofNat 64 (q.ids.nn + 1) := by rw [BitVec.ofNat_add]
   ·
     have c1 : g.nimg.ult cNine = true := by assumption
@@ -175,7 +175,7 @@ theorem nr_made {k : Nat} (hk : XInfixAt code k) (LG : LGT) (hLG : LGKeep LG)
       { g with nimg := g.nimg + cSum1, pimg := g.nimg, noff := g.noff, pnam := BitVec.setWidth 32 s.regs.rax.toBitVec } _ ?_ hcn ?_
     · exact NmMade.regs hLG hWN hC0 hj hnc hM hv hpred hbx hr11 hn rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl
     simp only [LoopMem, PCells, IdCells, RdCells, toW]; rw [← h14, ← h15]
-    rw [i4, i1, show g.nimg - 648236871364640768#64 = g.nimg + cSum1 by unfold cSum1; bv_omega] at hm
+    rw [i4, i1, show g.nimg - 648236871364640768#64 = g.nimg + cSum1 by unfold cSum1; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at hm
     xsep hm
   ·
     refine exit_end fun m hm => ?_

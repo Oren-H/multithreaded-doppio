@@ -83,8 +83,7 @@ theorem ovlLaws_wholeM [XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 
   hOK := fun _ hw h => ⟨fun k => by rw [hw]; exact h.wk k, by rw [hw]; exact h.wkOK, h.bi⟩
   keptOK := fun hb hw hl h =>
     ⟨⟨h.1.krel, h.1.t89, h.1.t11, h.1.side, h.1.leqvVals, h.1.inst, h.1.walkLen, h.1.stamps,
-      h.1.lrel, Nat.le_trans (Nat.add_le_add_left hl _) h.1.lbound,
-      ⟨Nat.le_trans (Nat.add_le_add_left hl _) h.1.hbound.1, Nat.le_trans hl h.1.hbound.2⟩, h.1.lbvLen, h.1.lbvFit, h.1.lbvOK,
+      h.1.lrel, by rw [hl]; exact h.1.lbound, by rw [hl]; exact h.1.hbound, h.1.lbvLen, h.1.lbvFit, h.1.lbvOK,
       h.1.geom⟩,
     h.2.of_view hb hw⟩
   kept := ⟨ConLecheX86.F2.Compose.Bridge.KeptM.wholeKeptKRelM M L⟩

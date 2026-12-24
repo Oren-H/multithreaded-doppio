@@ -16,7 +16,7 @@ theorem powH_mulK {h : Nat} (hh : h < 2 ^ 32) : ∀ k, (Path.powH h k).toNat = m
     rw [mulK_zero hh]
     show (BitVec.ofNat 64 h).toNat = h
     rw [BitVec.toNat_ofNat]
-    omega
+    lia
   | k + 1 => by
     show (Path.powH h k * HSH).toNat = _
     rw [mulK_succ, BitVec.toNat_mul, powH_mulK hh k]
@@ -32,22 +32,23 @@ theorem grp_grp {h : Nat} (hh : h < 2 ^ 32) (m k : Nat) : Path.grp m h k = 16 * 
   have e : a % 2 ^ (m + 3) / 8 = a / 8 % 2 ^ m := by
     rw [Nat.pow_add, Nat.mul_comm, show (2 : Nat) ^ 3 = 8 from rfl, Nat.mod_mul_right_div_self]
   rw [← e]
-  omega
+  lia
 
 /-- **Step `i` of `kr_far` is place `i` behind the first group.** -/
-theorem farAt_place {X : XImg} {h : Nat} (hh : h < 2 ^ 32) (hord : X.ord = true) (h4 : 4 ≤ X.lg) (i : Nat) :
-    farAt X.lg h i = X.place h (Path.head X.lg h + i) := by
+theorem farAt_place {X : XImg} {h : Nat} (hh : h < 2 ^ 32) (hord : ∃ c, X.ord = some c) (h4 : 4 ≤ X.lg) (i : Nat) :
+    farAt X.lg h i = X.place h (Path.head X.turn X.lg h + i) := by
+  obtain ⟨c, hord⟩ := hord
   show _ = Path.place X.ord X.lg h _
-  rw [hord]
+  rw [XImg.turn_of hord, hord]
   unfold farAt
   split
   · rename_i hi
-    have e := Path.node_grp (lg := X.lg) (h := h) h4 (k := i / 16) (r := i % 16) (by omega) (by omega)
-    rw [show Path.head X.lg h + 16 * (i / 16) + i % 16 = Path.head X.lg h + i by omega] at e
+    have e := Path.node_grp (c := c) (lg := X.lg) (h := h) h4 (k := i / 16) (r := i % 16) (by lia) (by lia)
+    rw [show Path.head c X.lg h + 16 * (i / 16) + i % 16 = Path.head c X.lg h + i by lia] at e
     rw [e, grp_grp hh]
   · rename_i hi
-    have e := Path.node_ring X.lg h (i - 1024)
-    rw [show Path.head X.lg h + 1024 + (i - 1024) = Path.head X.lg h + i by omega] at e
+    have e := Path.node_ring c X.lg h (i - 1024)
+    rw [show Path.head c X.lg h + 1024 + (i - 1024) = Path.head c X.lg h + i by lia] at e
     rw [e, grp_grp hh]
 
 theorem key_lo32 (X : XImg) (p : Nat) : key X.slots p = lo32 (X.slot p) := by
@@ -57,7 +58,7 @@ theorem key_lo32 (X : XImg) (p : Nat) : key X.slots p = lo32 (X.slot p) := by
 variable {X : XImg} {h i : Nat}
 
 /-- `kr_far` ends at a step exactly where no other node stands. -/
-theorem stop_iff (hh : h < 2 ^ 32) (hok : FarOK X) : Stop ⟨X.slots, X.lg, h⟩ i ↔ ¬ X.Other h (X.place h (Path.head X.lg h + i)) := by
+theorem stop_iff (hh : h < 2 ^ 32) (hok : FarOK X) : Stop ⟨X.slots, X.lg, h⟩ i ↔ ¬ X.Other h (X.place h (Path.head X.turn X.lg h + i)) := by
   rw [XImg.not_other, ← farAt_place hh hok.ord hok.lg_pos]
   unfold Stop
   simp only [key_lo32]
@@ -82,11 +83,11 @@ theorem stop_farAt (hh : h < 2 ^ 32) (hok : FarOK X) (hbh : X.Behind h) (hs : St
     refine Classical.byContradiction fun hc => ?_
     obtain ⟨p, hp, h0⟩ := free_key hok
     obtain ⟨e, he, h1⟩ := Path.ring_surj (Path.grp X.lg h 64 + 16) hp
-    refine hno (1024 + e) (by have : X.n = 2 ^ X.lg := rfl; omega) (.inl ?_)
+    refine hno (1024 + e) (by have : X.n = 2 ^ X.lg := rfl; lia) (.inl ?_)
     show key X.slots (farAt X.lg h (1024 + e)) = 0
     have e2 : farAt X.lg h (1024 + e) = p := by
       unfold farAt
-      rw [ite_eq_right (by omega), Nat.add_sub_cancel_left, ← grp_grp hh]
+      rw [ite_eq_right (by lia), Nat.add_sub_cancel_left, ← grp_grp hh]
       exact h1
     rw [e2]; exact h0
   rw [farAt_place hh hok.ord hok.lg_pos]
@@ -129,14 +130,14 @@ def dcuts (l : String) (oB oM : BitVec 64) (x : FarArgs) (R : SepProp) (ra : Int
 omit [XHost] in
 /-- The 40 bytes below a door's two pushes. -/
 theorem room40 (r : BitVec 64) : memRegion (r - 56#64) 40 = (memRegion (r - 56#64) 24 ∗ memRegion (r - 32#64) 8 ∗ memRegion (r - 24#64) 8) := by
-  rw [show (40 : Nat) = 24 + 16 from rfl, memRegion_split _ 24 16 (by decide), show r - 56#64 + BitVec.ofNat 64 24 = r - 32#64 by bv_omega,
-    show (16 : Nat) = 8 + 8 from rfl, memRegion_split (r - 32#64) 8 8 (by decide), show r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 by bv_omega]
+  rw [show (40 : Nat) = 24 + 16 from rfl, memRegion_split _ 24 16 (by decide), show r - 56#64 + BitVec.ofNat 64 24 = r - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show (16 : Nat) = 8 + 8 from rfl, memRegion_split (r - 32#64) 8 8 (by decide), show r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
 
 omit [XHost] in
 /-- The reservation out of its five pieces. -/
 theorem room56 (r a b : BitVec 64) : (memRegion (r - 56#64) 24 ∗ memRegion (r - 32#64) 8 ∗ memRegion (r - 24#64) 8 ∗ ((r - 16#64) ↦₆₄ a) ∗ ((r - 8#64) ↦₆₄ b)) ⊢ memRegion (r - 56#64) 56 := by
-  rw [show (56 : Nat) = 40 + 16 from rfl, memRegion_split _ 40 16 (by decide), show r - 56#64 + BitVec.ofNat 64 40 = r - 16#64 by bv_omega, room40,
-    show (16 : Nat) = 8 + 8 from rfl, memRegion_split (r - 16#64) 8 8 (by decide), show r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 by bv_omega]
+  rw [show (56 : Nat) = 40 + 16 from rfl, memRegion_split _ 40 16 (by decide), show r - 56#64 + BitVec.ofNat 64 40 = r - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), room40,
+    show (16 : Nat) = 8 + 8 from rfl, memRegion_split (r - 16#64) 8 8 (by decide), show r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   refine entails_trans (Q := memRegion (r - 56#64) 24 ∗ memRegion (r - 32#64) 8 ∗ memRegion (r - 24#64) 8 ∗ (memRegion (r - 16#64) 8 ∗ memRegion (r - 8#64) 8)) ?_ (X86WP.Heap.Entails.of_eq (by ac_rfl))
   exact sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono (pointsTo64_memRegion _ _) (pointsTo64_memRegion _ _))))
 
@@ -153,7 +154,7 @@ theorem door_ret {oB oM : BitVec 64} {x : FarArgs} {R : SepProp} {ra : Int64} {t
   obtain ⟨j1, j2, j3, j4⟩ := hkept
   rw [hreg] at hrsp r1 r2 r3 r4 r5 r6 r7 r8 g1 g2 g3 g4 g5 g6 hm
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, ⟨g1, g2, g3, g4, g5, g6⟩, ?_⟩, ⟨j1.trans k1, j2.trans k2, j3.trans k3, j4.trans k4⟩, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [farC]
   exact SepProp.Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (room56 _ _ _) (sepConj_mono_left (SepProp.pure_intro ⟨hax, ⟨r1, r2, r3, r4, r5, r6, r7, r8⟩⟩)))) hm
 
@@ -177,20 +178,20 @@ theorem r_t1m {k : Nat} (hk : XInfixAt doorT1M k) (hf : krFarC.Meets 24 (Kraken.
   case hd => decide
   case hmem =>
     simp only [krFarC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by bv_omega, show s.regs.rsp.toBitVec - 32#64 - BitVec.ofNat 64 24 = s.regs.rsp.toBitVec - 56#64 by bv_omega]
+    rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show s.regs.rsp.toBitVec - 32#64 - BitVec.ofNat 64 24 = s.regs.rsp.toBitVec - 56#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     xent
-  case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; bv_omega
+  case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   case hdf => exact hdf
   case hacc => exact hM
   case hstk =>
     show StackAt 24 (s.regs.rsp.toBitVec - 24#64 - 8)
-    rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by bv_omega]
-    exact ⟨hsr.within (by bv_omega), hsw.within (by bv_omega)⟩
+    rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+    exact ⟨hsr.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)), hsw.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))⟩
   case hargs =>
     refine ⟨hdi, hh, hok.lg_pos, hok.lg_le, hok.len, ?_, free_key hok⟩
     show (BitVec.ofNat 64 ((x.X.n - 1) * 8)).toNat = (2 ^ x.X.lg - 1) * 8
     rw [BitVec.toNat_ofNat, ← hn1]
-    omega
+    lia
   case hend => intro _ _ _ hends _; exact hends.elim
   case hret =>
     intro s1 _
@@ -205,11 +206,11 @@ theorem r_t1m {k : Nat} (hk : XInfixAt doorT1M k) (hf : krFarC.Meets 24 (Kraken.
     xsep hm
 
 /-- **`kr_far_t1m` meets its contract** at every placement of this text of `kr_far.s`. -/
-theorem kr_far_t1m_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.kr_far k) : (farC 1536#64 1544#64).Meets 56 (Kraken.Labels.label! "kr_far_t1m") := by
+theorem kr_far_t1m_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.kr_far k) : (farC 1536#64 1544#64).Meets 56 (Kraken.Labels.label! "kr_far_t1m") := by
   have hf := kr_far_meets hk
   rw [← code_eq_text] at hk
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (dcuts "kr_far_t1m" 1536#64 1544#64 x R ra t).runs_label (fun | .entry => r_t1m hk.append_left.append_left.append_right hf x R ra t hal hargs hacc hstk) .entry rfl ⟨rfl, hdf, rfl, rfl, rfl, rfl⟩ hmem
 
@@ -233,20 +234,20 @@ theorem r_t2m {k : Nat} (hk : XInfixAt doorT2M k) (hf : krFarC.Meets 24 (Kraken.
   case hd => decide
   case hmem =>
     simp only [krFarC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by bv_omega, show s.regs.rsp.toBitVec - 32#64 - BitVec.ofNat 64 24 = s.regs.rsp.toBitVec - 56#64 by bv_omega]
+    rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show s.regs.rsp.toBitVec - 32#64 - BitVec.ofNat 64 24 = s.regs.rsp.toBitVec - 56#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     xent
-  case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; bv_omega
+  case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   case hdf => exact hdf
   case hacc => exact hM
   case hstk =>
     show StackAt 24 (s.regs.rsp.toBitVec - 24#64 - 8)
-    rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by bv_omega]
-    exact ⟨hsr.within (by bv_omega), hsw.within (by bv_omega)⟩
+    rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+    exact ⟨hsr.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)), hsw.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))⟩
   case hargs =>
     refine ⟨hdi, hh, hok.lg_pos, hok.lg_le, hok.len, ?_, free_key hok⟩
     show (BitVec.ofNat 64 ((x.X.n - 1) * 8)).toNat = (2 ^ x.X.lg - 1) * 8
     rw [BitVec.toNat_ofNat, ← hn1]
-    omega
+    lia
   case hend => intro _ _ _ hends _; exact hends.elim
   case hret =>
     intro s1 _
@@ -261,11 +262,11 @@ theorem r_t2m {k : Nat} (hk : XInfixAt doorT2M k) (hf : krFarC.Meets 24 (Kraken.
     xsep hm
 
 /-- **`kr_far_t2m` meets its contract** at every placement of this text of `kr_far.s`. -/
-theorem kr_far_t2m_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.kr_far k) : (farC 1496#64 1504#64).Meets 56 (Kraken.Labels.label! "kr_far_t2m") := by
+theorem kr_far_t2m_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.kr_far k) : (farC 1496#64 1504#64).Meets 56 (Kraken.Labels.label! "kr_far_t2m") := by
   have hf := kr_far_meets hk
   rw [← code_eq_text] at hk
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (dcuts "kr_far_t2m" 1496#64 1504#64 x R ra t).runs_label (fun | .entry => r_t2m hk.append_left.append_right hf x R ra t hal hargs hacc hstk) .entry rfl ⟨rfl, hdf, rfl, rfl, rfl, rfl⟩ hmem
 
@@ -289,20 +290,20 @@ theorem r_x {k : Nat} (hk : XInfixAt doorX k) (hf : krFarC.Meets 24 (Kraken.Labe
   case hd => decide
   case hmem =>
     simp only [krFarC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by bv_omega, show s.regs.rsp.toBitVec - 32#64 - BitVec.ofNat 64 24 = s.regs.rsp.toBitVec - 56#64 by bv_omega]
+    rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show s.regs.rsp.toBitVec - 32#64 - BitVec.ofNat 64 24 = s.regs.rsp.toBitVec - 56#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     xent
-  case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; bv_omega
+  case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   case hdf => exact hdf
   case hacc => exact hM
   case hstk =>
     show StackAt 24 (s.regs.rsp.toBitVec - 24#64 - 8)
-    rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by bv_omega]
-    exact ⟨hsr.within (by bv_omega), hsw.within (by bv_omega)⟩
+    rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+    exact ⟨hsr.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)), hsw.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))⟩
   case hargs =>
     refine ⟨hdi, hh, hok.lg_pos, hok.lg_le, hok.len, ?_, free_key hok⟩
     show (BitVec.ofNat 64 ((x.X.n - 1) * 8)).toNat = (2 ^ x.X.lg - 1) * 8
     rw [BitVec.toNat_ofNat, ← hn1]
-    omega
+    lia
   case hend => intro _ _ _ hends _; exact hends.elim
   case hret =>
     intro s1 _
@@ -317,11 +318,11 @@ theorem r_x {k : Nat} (hk : XInfixAt doorX k) (hf : krFarC.Meets 24 (Kraken.Labe
     xsep hm
 
 /-- **`kr_far_x` meets its contract** at every placement of this text of `kr_far.s`. -/
-theorem kr_far_x_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.kr_far k) : (farC 880#64 560#64).Meets 56 (Kraken.Labels.label! "kr_far_x") := by
+theorem kr_far_x_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.kr_far k) : (farC 880#64 560#64).Meets 56 (Kraken.Labels.label! "kr_far_x") := by
   have hf := kr_far_meets hk
   rw [← code_eq_text] at hk
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (dcuts "kr_far_x" 880#64 560#64 x R ra t).runs_label (fun | .entry => r_x hk.append_right hf x R ra t hal hargs hacc hstk) .entry rfl ⟨rfl, hdf, rfl, rfl, rfl, rfl⟩ hmem
 

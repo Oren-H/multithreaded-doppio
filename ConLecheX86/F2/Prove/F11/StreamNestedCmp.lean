@@ -57,8 +57,8 @@ private theorem cmp_room {rt fire rt' : BitVec 64} {n : Nat} (h1 : rt.toNat ≤ 
     memRegion rt (rt'.toNat - rt.toNat) = memRegion rt (fire.toNat - rt.toNat) ∗ (memRegion fire n ∗
       memRegion (fire + BitVec.ofNat 64 n) (rt'.toNat - (fire.toNat + n))) := by
   have := rt'.isLt
-  rw [← junk_join h1 (by omega : fire.toNat ≤ rt'.toNat)]
-  rw [show rt'.toNat - fire.toNat = n + (rt'.toNat - (fire.toNat + n)) by omega, memRegion_split _ _ _ (by omega)]
+  rw [← junk_join h1 (by lia : fire.toNat ≤ rt'.toNat)]
+  rw [show rt'.toNat - fire.toNat = n + (rt'.toNat - (fire.toNat + n)) by lia, memRegion_split _ _ _ (by lia)]
 
 set_option maxHeartbeats 8000000 in
 theorem r_ret {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 40 ≤ nd) (a : IArgs T NestedArgs) (R : SepProp) (ra : Int64)
@@ -67,24 +67,24 @@ theorem r_ret {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 40 ≤ nd) (a :
   xenter hk
   obtain ⟨⟨hdf, hkept, h14, h15, hef, hrep, hgeo, hka, hext, hφ, hext_pk, hrf, hfr, hroom, hfire⟩, hsp, hrax, hmdl⟩ := hpre
   have hneed := hef.hneed
-  have h40 : a.lo.toNat + 40 ≤ t.regs.rsp.toBitVec.toNat := by omega
-  have ht : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 40#64 := by rw [hsp]; bv_omega
+  have h40 : a.lo.toNat + 40 ≤ t.regs.rsp.toBitVec.toNat := by lia
+  have ht : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 40#64 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   obtain ⟨hsr, hsw⟩ := hef.harea.guard (slack := 40) h40
   rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 40 = s.regs.rsp.toBitVec by rw [hsp]] at hsr hsw
   unfold MF FrM
   rw [ht]
-  have e8 : s.regs.rsp.toBitVec + 40#64 - 32#64 = s.regs.rsp.toBitVec + 8#64 := by bv_omega
-  have e16 : s.regs.rsp.toBitVec + 40#64 - 24#64 = s.regs.rsp.toBitVec + 16#64 := by bv_omega
-  have e24 : s.regs.rsp.toBitVec + 40#64 - 16#64 = s.regs.rsp.toBitVec + 24#64 := by bv_omega
-  have e32 : s.regs.rsp.toBitVec + 40#64 - 8#64 = s.regs.rsp.toBitVec + 32#64 := by bv_omega
-  have e0 : s.regs.rsp.toBitVec + 40#64 - 40#64 = s.regs.rsp.toBitVec := by bv_omega
+  have e8 : s.regs.rsp.toBitVec + 40#64 - 32#64 = s.regs.rsp.toBitVec + 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e16 : s.regs.rsp.toBitVec + 40#64 - 24#64 = s.regs.rsp.toBitVec + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e24 : s.regs.rsp.toBitVec + 40#64 - 16#64 = s.regs.rsp.toBitVec + 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e32 : s.regs.rsp.toBitVec + 40#64 - 8#64 = s.regs.rsp.toBitVec + 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e0 : s.regs.rsp.toBitVec + 40#64 - 40#64 = s.regs.rsp.toBitVec := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e8, e16, e24, e32, e0]
   xrun hk
   xend
   refine ConLecheX86.F2.Prove.F11.ibC.out_ret T g.b g.σ g.x g.φ g.rt ?_ hdf ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept
-    ⟨hmdl, hrax, hrep, hgeo, hka, hext, hφ, hext_pk, by omega, hroom⟩ ?_
+    ⟨hmdl, hrax, hrep, hgeo, hka, hext, hφ, hext_pk, by lia, hroom⟩ ?_
   · show s.regs.rsp.toBitVec + 48#64 = t.regs.rsp.toBitVec + 8#64
-    rw [ht]; bv_omega
+    rw [ht]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · have h40' : a.lo.toNat + 40 ≤ (s.regs.rsp.toBitVec + 40#64).toNat := by rw [← ht]; exact h40
     show _ ⊨ memRegion t.regs.rsp.toBitVec 8 ∗ ((KCells T.V a.S a.B g.x ∗ KnotWords a.S a.lim g.φ false ∗
         IbRoom a.S a.rb g.rt a.rl ∗ ROCells a.a.R ∗ memRegion a.rt (g.rt.toNat - a.rt.toNat) ∗

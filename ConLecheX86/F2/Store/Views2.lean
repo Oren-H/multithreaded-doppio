@@ -256,8 +256,7 @@ structure SideImg where
   count : Nat
   limit : Nat
   slots : List (BitVec 64)
-  /-- the table's kind: a key's path is a node's (T1M, T2M: `Path.node`), else it goes on from the top `lg` bits of `h * HC_BIN` (`Path.line`) -/
-  ord : Bool := false
+  ord : Option Nat := none
   /-- T1M's bits, one for two units of the arena: their base (right below the arena) and their dwords. A key in the table has its
   bit set (`T1OK`), so a clear bit says that nothing is kept for the handle. -/
   bbase : BitVec 64 := 0#64
@@ -323,13 +322,13 @@ def setBit (bs : List (BitVec 32)) (h : Nat) : List (BitVec 32) :=
 /-- **What every function of T1M keeps**: a side table's facts, a node's path, and the bits: as many as the text reads, and
 **a key in the table has its bit**. A clear bit is a miss; nothing ever clears one. -/
 structure T1OK (t : SideImg) : Prop extends SideOK t where
-  ord : t.ord = true
+  ord : t.ord = some ConLecheX86.Prove.Kept.Path.turn1
   bitLen : t.bits.length = bitWords
   bits : ∀ i, i < t.slots.length → t.slot i ≠ 0#64 → bitAt t.bits (t.key i) = true
 
 /-- What every function of T2M keeps: a side table's facts, and a node's path. -/
 structure T2OK (t : SideImg) : Prop extends SideOK t where
-  ord : t.ord = true
+  ord : t.ord = some ConLecheX86.Prove.Kept.Path.turn2
 
 /-- **The view of a side table to the model's memo** `m` (handle ↦ handle; the model's T1 or T2 restricted to the
 12-byte nodes, `small`): the machine's answer is the model's, for every 12-byte node of the store, and the table

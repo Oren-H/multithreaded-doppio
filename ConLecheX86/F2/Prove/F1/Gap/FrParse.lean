@@ -32,7 +32,7 @@ theorem frParse_meets_codeG {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F1.F
     (hps : (psLinesG V W room).Meets dc (Kraken.Labels.label! "ps_pick")) :
     (frParseG V W room).Meets (dc + 48) (Kraken.Labels.label! "fr_parse") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (fcuts room dc x R ra t).runs_label
     (fun

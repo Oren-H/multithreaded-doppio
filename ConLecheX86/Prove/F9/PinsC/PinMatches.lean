@@ -71,7 +71,7 @@ omit [XHost] in
 theorem zext_ofNat {n : Nat} (hn : n < 2 ^ 32) : BitVec.setWidth 64 (BitVec.ofNat 32 n) = BitVec.ofNat 64 n := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem call0_of_sat {P : SepProp} {ra : Int64} {s : MachineData} (hal : s.regs.rsp.toBitVec.toNat % 16 = 8)
@@ -117,7 +117,7 @@ theorem pm_ret {x : PMArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (PMCells x ∗ R)) :
     pinMatchesC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   rw [memRegion_zero, emp_sepConj]
   exact SepProp.Satisfies.mono (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.entails_refl _)) hm
 
@@ -151,9 +151,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hlps : lpsEqC.Meets 0 (Kraken.
       simp only [lpsEqC, lpsArgs, lpsFrame]
       exact hm
     · simp only [lpsEqC, lpsArgs, MachineData.noMem]
-      refine ⟨by rw [hsi'], zext_ofNat has, by rw [hcx'], zext_ofNat hps, by omega, by omega⟩
+      refine ⟨by rw [hsi'], zext_ofNat has, by rw [hcx'], zext_ofNat hps, by lia, by lia⟩
     · simp only [lpsEqC, lpsArgs]
-      exact ⟨hrL0.sub 4 (4 * x.as.length) (by omega), hrPs0⟩
+      exact ⟨hrL0.sub 4 (4 * x.as.length) (by lia), hrPs0⟩
     · exact hstk
     · intro st hst
       exact Eventually.done _ (Or.inl (tail_out hst hsp hsaved hkept hn ht))
@@ -184,7 +184,7 @@ theorem pinMatches_meets_code {k : Nat} (hk : XInfixAt code k)
     (hlps : lpsEqC.Meets 0 (Kraken.Labels.label! "lps_eq")) :
     pinMatchesC.Meets 0 (Kraken.Labels.label! "pin_matches") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk hlps x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem

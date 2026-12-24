@@ -218,7 +218,7 @@ theorem reduceProjCore_map {sn : Name} {i : Nat} {K : Name} {us : List Level} {b
       by_cases hcert : projCertAt E mode.verifiedChecks K bs = true
       · rw [ite_eq_left hcert] at hrp ⊢
         simp only [Option.some.injEq] at hrp ⊢
-        have hlt : entry.numParams + i < bs.length := by omega
+        have hlt : entry.numParams + i < bs.length := by lia
         rw [← hrp, List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_map,
           List.getElem?_eq_getElem hlt]
         rfl

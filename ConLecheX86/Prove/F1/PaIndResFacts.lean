@@ -226,7 +226,7 @@ theorem sel_congr {M' N' : Nat → Prop} (hM : ∀ j, j < L.length → (M j ↔ 
   by_cases hj : j < L.length
   · rw [List.getElem?_eq_getElem hj]
     simp only [Option.map_some, hM j hj, hN j hj]
-  · rw [List.getElem?_eq_none (by omega)]; rfl
+  · rw [List.getElem?_eq_none (by lia)]; rfl
 
 /-- A window that no position of `M`, `N` meets reads as in `L`. -/
 theorem sel_window_eq {a n : Nat} (h : ∀ j, win a n j → ¬ M j ∧ ¬ N j) :
@@ -236,7 +236,7 @@ theorem sel_window_eq {a n : Nat} (h : ∀ j, win a n j → ¬ M j ∧ ¬ N j) :
   simp only [List.getElem?_take, List.getElem?_drop, sel_getElem?]
   by_cases hk : k < n
   · simp only [hk, ite_true]
-    obtain ⟨h1, h2⟩ := h (a + k) ⟨by omega, by omega⟩
+    obtain ⟨h1, h2⟩ := h (a + k) ⟨by lia, by lia⟩
     cases L[a + k]? <;> simp [h1, h2]
   · simp [hk]
 
@@ -246,23 +246,23 @@ theorem sel_window {a n : Nat} (hl : a + n ≤ L.length) :
       sel f g (fun j => M j ∨ win a n j) N L := by
   apply List.ext_getElem?
   intro k
-  have hA : ((sel f g M N L).take a).length = a := by rw [List.length_take, sel_length]; omega
+  have hA : ((sel f g M N L).take a).length = a := by rw [List.length_take, sel_length]; lia
   have hB : (((L.drop a).take n).map f).length = n := by
-    rw [List.length_map, List.length_take, List.length_drop]; omega
+    rw [List.length_map, List.length_take, List.length_drop]; lia
   rw [List.getElem?_append, List.length_append, hA, hB, List.getElem?_append, hA, sel_getElem?]
   by_cases h1 : k < a
-  · have h1' : k < a + n := by omega
+  · have h1' : k < a + n := by lia
     simp only [h1', ite_true, h1, List.getElem?_take, sel_getElem?]
-    have hw : ¬ win a n k := fun hw => by unfold win at hw; omega
+    have hw : ¬ win a n k := fun hw => by unfold win at hw; lia
     cases L[k]? <;> simp [hw]
   · by_cases h2 : k < a + n
-    · have hw : win a n k := ⟨by omega, h2⟩
+    · have hw : win a n k := ⟨by lia, h2⟩
       simp only [h2, ite_true, h1, ite_false, List.getElem?_map, List.getElem?_take, List.getElem?_drop]
-      have hk : k - a < n := by omega
-      simp only [hk, ite_true, show a + (k - a) = k by omega]
+      have hk : k - a < n := by lia
+      simp only [hk, ite_true, show a + (k - a) = k by lia]
       cases L[k]? <;> simp [hw]
-    · have hw : ¬ win a n k := fun hw => by unfold win at hw; omega
-      simp only [h2, ite_false, List.getElem?_drop, sel_getElem?, show a + n + (k - (a + n)) = k by omega]
+    · have hw : ¬ win a n k := fun hw => by unfold win at hw; lia
+      simp only [h2, ite_false, List.getElem?_drop, sel_getElem?, show a + n + (k - (a + n)) = k by lia]
       cases L[k]? <;> simp [hw]
 
 /-- A word set to `f` of the old word: the position joins `M`. -/
@@ -274,7 +274,7 @@ theorem sel_set_M (j : Nat) : (sel f g M N L).set j (f (L.getD j 0#64)) = sel f 
   · subst hk
     by_cases hj : j < L.length
     · rw [List.getElem?_eq_getElem hj, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj]; simp [hj]
-    · rw [List.getElem?_eq_none (by omega)]; simp [hj]
+    · rw [List.getElem?_eq_none (by lia)]; simp [hj]
   · simp only [hk, ite_false, Ne.symm hk, or_false]
 
 /-- A word set to `g` of the old word, at a position not in `M`: the position joins `N`. -/
@@ -287,7 +287,7 @@ theorem sel_set_N {j : Nat} (hM : ¬ M j) :
   · subst hk
     by_cases hj : j < L.length
     · rw [List.getElem?_eq_getElem hj, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj]; simp [hM, hj]
-    · rw [List.getElem?_eq_none (by omega)]; simp [hj]
+    · rw [List.getElem?_eq_none (by lia)]; simp [hj]
   · simp only [hk, ite_false, Ne.symm hk, or_false]
 
 end Sel
@@ -303,22 +303,22 @@ theorem nmask_ty (L : Layout x) {i f kt kc kh : Nat} (hi : i < x.tys.length) (hf
     nmask x kt kc kh (x.o + 20 * i + f) ↔ i < kt ∧ f = 10 := by
   constructor
   · rintro (⟨i', hi', he⟩ | ⟨c, hc, he⟩ | ⟨r, hr, he⟩)
-    · exact ⟨by omega, by omega⟩
+    · exact ⟨by lia, by lia⟩
     · exfalso
-      refine L.tc (x.o + 20 * i + f) ⟨by omega, by omega⟩ ?_
-      rcases he with he | ⟨he, -⟩ <;> exact ⟨by omega, by omega⟩
-    · exact (L.tr (x.o + 20 * i + f) ⟨by omega, by omega⟩ ⟨by omega, by omega⟩).elim
-  · rintro ⟨h1, h2⟩; exact Or.inl ⟨i, h1, by omega⟩
+      refine L.tc (x.o + 20 * i + f) ⟨by lia, by lia⟩ ?_
+      rcases he with he | ⟨he, -⟩ <;> exact ⟨by lia, by lia⟩
+    · exact (L.tr (x.o + 20 * i + f) ⟨by lia, by lia⟩ ⟨by lia, by lia⟩).elim
+  · rintro ⟨h1, h2⟩; exact Or.inl ⟨i, h1, by lia⟩
 
 theorem emask_ty (L : Layout x) {i f kt kc kh : Nat} (hi : i < x.tys.length) (hf : f < 20)
     (hkc : kc ≤ x.cts.length) (hkh : kh ≤ x.rcs.length) :
     emask x kt kc kh (x.o + 20 * i + f) ↔ i < kt ∧ f = 14 := by
   constructor
   · rintro (⟨i', hi', he⟩ | ⟨c, hc, he⟩ | ⟨r, hr, he⟩)
-    · exact ⟨by omega, by omega⟩
-    · exact (L.tc (x.o + 20 * i + f) ⟨by omega, by omega⟩ ⟨by omega, by omega⟩).elim
-    · exact (L.tr (x.o + 20 * i + f) ⟨by omega, by omega⟩ ⟨by omega, by omega⟩).elim
-  · rintro ⟨h1, h2⟩; exact Or.inl ⟨i, h1, by omega⟩
+    · exact ⟨by lia, by lia⟩
+    · exact (L.tc (x.o + 20 * i + f) ⟨by lia, by lia⟩ ⟨by lia, by lia⟩).elim
+    · exact (L.tr (x.o + 20 * i + f) ⟨by lia, by lia⟩ ⟨by lia, by lia⟩).elim
+  · rintro ⟨h1, h2⟩; exact Or.inl ⟨i, h1, by lia⟩
 
 theorem nmask_ct (L : Layout x) {c f kt kc kh : Nat} (hc : c < x.cts.length) (hf : f < 10)
     (hkt : kt ≤ x.tys.length) (hkh : kh ≤ x.rcs.length) :
@@ -326,48 +326,48 @@ theorem nmask_ct (L : Layout x) {c f kt kc kh : Nat} (hc : c < x.cts.length) (hf
       c < kc ∧ (f = 6 ∨ (f = 2 ∧ (x.iw (x.oc + 10 * c)).toNat.testBit 1 = true)) := by
   constructor
   · rintro (⟨i, hi, he⟩ | ⟨c', hc', he⟩ | ⟨r, hr, he⟩)
-    · exact (L.tc (x.oc + 10 * c + f) ⟨by omega, by omega⟩ ⟨by omega, by omega⟩).elim
+    · exact (L.tc (x.oc + 10 * c + f) ⟨by lia, by lia⟩ ⟨by lia, by lia⟩).elim
     · rcases he with he | ⟨he, hb⟩
-      · exact ⟨by omega, Or.inl (by omega)⟩
-      · have : c' = c := by omega
+      · exact ⟨by lia, Or.inl (by lia)⟩
+      · have : c' = c := by lia
         subst this
-        exact ⟨hc', Or.inr ⟨by omega, hb⟩⟩
-    · exact (L.cr (x.oc + 10 * c + f) ⟨by omega, by omega⟩ ⟨by omega, by omega⟩).elim
+        exact ⟨hc', Or.inr ⟨by lia, hb⟩⟩
+    · exact (L.cr (x.oc + 10 * c + f) ⟨by lia, by lia⟩ ⟨by lia, by lia⟩).elim
   · rintro ⟨h1, h2 | ⟨h2, hb⟩⟩
-    · exact Or.inr (Or.inl ⟨c, h1, Or.inl (by omega)⟩)
-    · exact Or.inr (Or.inl ⟨c, h1, Or.inr ⟨by omega, hb⟩⟩)
+    · exact Or.inr (Or.inl ⟨c, h1, Or.inl (by lia)⟩)
+    · exact Or.inr (Or.inl ⟨c, h1, Or.inr ⟨by lia, hb⟩⟩)
 
 theorem emask_ct (L : Layout x) {c f kt kc kh : Nat} (hc : c < x.cts.length) (hf : f < 10)
     (hkt : kt ≤ x.tys.length) (hkh : kh ≤ x.rcs.length) :
     emask x kt kc kh (x.oc + 10 * c + f) ↔ c < kc ∧ f = 9 := by
   constructor
   · rintro (⟨i, hi, he⟩ | ⟨c', hc', he⟩ | ⟨r, hr, he⟩)
-    · exact (L.tc (x.oc + 10 * c + f) ⟨by omega, by omega⟩ ⟨by omega, by omega⟩).elim
-    · exact ⟨by omega, by omega⟩
-    · exact (L.cr (x.oc + 10 * c + f) ⟨by omega, by omega⟩ ⟨by omega, by omega⟩).elim
-  · rintro ⟨h1, h2⟩; exact Or.inr (Or.inl ⟨c, h1, by omega⟩)
+    · exact (L.tc (x.oc + 10 * c + f) ⟨by lia, by lia⟩ ⟨by lia, by lia⟩).elim
+    · exact ⟨by lia, by lia⟩
+    · exact (L.cr (x.oc + 10 * c + f) ⟨by lia, by lia⟩ ⟨by lia, by lia⟩).elim
+  · rintro ⟨h1, h2⟩; exact Or.inr (Or.inl ⟨c, h1, by lia⟩)
 
 theorem nmask_rc (L : Layout x) {r f kt kc kh : Nat} (hr : r < x.rcs.length) (hf : f < 15)
     (hkt : kt ≤ x.tys.length) (hkc : kc ≤ x.cts.length) :
     nmask x kt kc kh (x.or + 15 * r + f) ↔ r < kh ∧ f = 7 := by
   constructor
   · rintro (⟨i, hi, he⟩ | ⟨c, hc, he⟩ | ⟨r', hr', he⟩)
-    · exact (L.tr (x.or + 15 * r + f) ⟨by omega, by omega⟩ ⟨by omega, by omega⟩).elim
+    · exact (L.tr (x.or + 15 * r + f) ⟨by lia, by lia⟩ ⟨by lia, by lia⟩).elim
     · exfalso
-      refine L.cr (x.or + 15 * r + f) ?_ ⟨by omega, by omega⟩
-      rcases he with he | ⟨he, -⟩ <;> exact ⟨by omega, by omega⟩
-    · exact ⟨by omega, by omega⟩
-  · rintro ⟨h1, h2⟩; exact Or.inr (Or.inr ⟨r, h1, by omega⟩)
+      refine L.cr (x.or + 15 * r + f) ?_ ⟨by lia, by lia⟩
+      rcases he with he | ⟨he, -⟩ <;> exact ⟨by lia, by lia⟩
+    · exact ⟨by lia, by lia⟩
+  · rintro ⟨h1, h2⟩; exact Or.inr (Or.inr ⟨r, h1, by lia⟩)
 
 theorem emask_rc (L : Layout x) {r f kt kc kh : Nat} (hr : r < x.rcs.length) (hf : f < 15)
     (hkt : kt ≤ x.tys.length) (hkc : kc ≤ x.cts.length) :
     emask x kt kc kh (x.or + 15 * r + f) ↔ r < kh ∧ f = 14 := by
   constructor
   · rintro (⟨i, hi, he⟩ | ⟨c, hc, he⟩ | ⟨r', hr', he⟩)
-    · exact (L.tr (x.or + 15 * r + f) ⟨by omega, by omega⟩ ⟨by omega, by omega⟩).elim
-    · exact (L.cr (x.or + 15 * r + f) ⟨by omega, by omega⟩ ⟨by omega, by omega⟩).elim
-    · exact ⟨by omega, by omega⟩
-  · rintro ⟨h1, h2⟩; exact Or.inr (Or.inr ⟨r, h1, by omega⟩)
+    · exact (L.tr (x.or + 15 * r + f) ⟨by lia, by lia⟩ ⟨by lia, by lia⟩).elim
+    · exact (L.cr (x.or + 15 * r + f) ⟨by lia, by lia⟩ ⟨by lia, by lia⟩).elim
+    · exact ⟨by lia, by lia⟩
+  · rintro ⟨h1, h2⟩; exact Or.inr (Or.inr ⟨r, h1, by lia⟩)
 
 /-- Which list fields are resolved after `kt` types and `kh` recursors. -/
 def LS.done (kt kh : Nat) : LS → Prop
@@ -381,13 +381,13 @@ theorem lmask_at (L : Layout x) {kt kh : Nat} (hkt : kt ≤ x.tys.length) (hkh :
   · rintro (⟨i, hi, hw | hw⟩ | ⟨r, hr, hw⟩)
     · by_cases he : s = .tA i
       · subst he; exact hi
-      · exact (L.lists s (.tA i) hs (by show i < _; omega) he j hj hw).elim
+      · exact (L.lists s (.tA i) hs (by show i < _; lia) he j hj hw).elim
     · by_cases he : s = .tC i
       · subst he; exact hi
-      · exact (L.lists s (.tC i) hs (by show i < _; omega) he j hj hw).elim
+      · exact (L.lists s (.tC i) hs (by show i < _; lia) he j hj hw).elim
     · by_cases he : s = .rA r
       · subst he; exact hr
-      · exact (L.lists s (.rA r) hs (by show r < _; omega) he j hj hw).elim
+      · exact (L.lists s (.rA r) hs (by show r < _; lia) he j hj hw).elim
   · intro hd
     cases s with
     | tA i => exact Or.inl ⟨i, hd, Or.inl hj⟩
@@ -403,11 +403,11 @@ theorem rnmask_at (L : Layout x) {kr ku r u f : Nat} (hr : r < x.rcs.length) (hu
   · rintro ⟨r', u', hr', hu', hd, he⟩
     by_cases hrr : r' = r
     · subst hrr
-      have : u' = u := by omega
+      have : u' = u := by lia
       subst this
-      exact ⟨hd, by omega⟩
-    · exact (L.rules r r' hr hr' (Ne.symm hrr) (rbase x r + 4 * u + f) ⟨by omega, by omega⟩ ⟨by omega, by omega⟩).elim
-  · rintro ⟨hd, h1⟩; exact ⟨r, u, hr, hu, hd, by omega⟩
+      exact ⟨hd, by lia⟩
+    · exact (L.rules r r' hr hr' (Ne.symm hrr) (rbase x r + 4 * u + f) ⟨by lia, by lia⟩ ⟨by lia, by lia⟩).elim
+  · rintro ⟨hd, h1⟩; exact ⟨r, u, hr, hu, hd, by lia⟩
 
 theorem remask_at (L : Layout x) {kr ku r u f : Nat} (hr : r < x.rcs.length) (hu : u < rcnt x r) (hf : f < 4) :
     remask x kr ku (rbase x r + 4 * u + f) ↔ rdone kr ku r u ∧ f = 3 := by
@@ -415,11 +415,11 @@ theorem remask_at (L : Layout x) {kr ku r u f : Nat} (hr : r < x.rcs.length) (hu
   · rintro ⟨r', u', hr', hu', hd, he⟩
     by_cases hrr : r' = r
     · subst hrr
-      have : u' = u := by omega
+      have : u' = u := by lia
       subst this
-      exact ⟨hd, by omega⟩
-    · exact (L.rules r r' hr hr' (Ne.symm hrr) (rbase x r + 4 * u + f) ⟨by omega, by omega⟩ ⟨by omega, by omega⟩).elim
-  · rintro ⟨hd, h1⟩; exact ⟨r, u, hr, hu, hd, by omega⟩
+      exact ⟨hd, by lia⟩
+    · exact (L.rules r r' hr hr' (Ne.symm hrr) (rbase x r + 4 * u + f) ⟨by lia, by lia⟩ ⟨by lia, by lia⟩).elim
+  · rintro ⟨hd, h1⟩; exact ⟨r, u, hr, hu, hd, by lia⟩
 
 /-! ### One more block resolved -/
 
@@ -432,13 +432,13 @@ theorem lmask_succ_t (i kh j : Nat) :
       · subst he; rcases hw with hw | hw
         · exact Or.inl (Or.inr hw)
         · exact Or.inr hw
-      · exact Or.inl (Or.inl (Or.inl ⟨i', by omega, hw⟩))
+      · exact Or.inl (Or.inl (Or.inl ⟨i', by lia, hw⟩))
     · exact Or.inl (Or.inl (Or.inr hr))
   · rintro (((⟨i', hi', hw⟩ | hr) | hw) | hw)
-    · exact Or.inl ⟨i', by omega, hw⟩
+    · exact Or.inl ⟨i', by lia, hw⟩
     · exact Or.inr hr
-    · exact Or.inl ⟨i, by omega, Or.inl hw⟩
-    · exact Or.inl ⟨i, by omega, Or.inr hw⟩
+    · exact Or.inl ⟨i, by lia, Or.inl hw⟩
+    · exact Or.inl ⟨i, by lia, Or.inr hw⟩
 
 theorem lmask_succ_r (kt r j : Nat) : lmask x kt (r + 1) j ↔ lmask x kt r j ∨ LS.W x (.rA r) j := by
   unfold lmask
@@ -447,11 +447,11 @@ theorem lmask_succ_r (kt r j : Nat) : lmask x kt (r + 1) j ↔ lmask x kt r j �
     · exact Or.inl (Or.inl ht)
     · by_cases he : r' = r
       · subst he; exact Or.inr hw
-      · exact Or.inl (Or.inr ⟨r', by omega, hw⟩)
+      · exact Or.inl (Or.inr ⟨r', by lia, hw⟩)
   · rintro ((ht | ⟨r', hr', hw⟩) | hw)
     · exact Or.inl ht
-    · exact Or.inr ⟨r', by omega, hw⟩
-    · exact Or.inr ⟨r, by omega, hw⟩
+    · exact Or.inr ⟨r', by lia, hw⟩
+    · exact Or.inr ⟨r, by lia, hw⟩
 
 theorem nmask_succ_t (i j : Nat) : nmask x (i + 1) 0 0 j ↔ nmask x i 0 0 j ∨ j = x.o + 20 * i + 10 := by
   unfold nmask
@@ -459,14 +459,14 @@ theorem nmask_succ_t (i j : Nat) : nmask x (i + 1) 0 0 j ↔ nmask x i 0 0 j ∨
   · rintro (⟨i', hi', he⟩ | ⟨c, hc, -⟩ | ⟨r, hr, -⟩)
     · by_cases h : i' = i
       · subst h; exact Or.inr he
-      · exact Or.inl (Or.inl ⟨i', by omega, he⟩)
-    · omega
-    · omega
+      · exact Or.inl (Or.inl ⟨i', by lia, he⟩)
+    · lia
+    · lia
   · rintro ((⟨i', hi', he⟩ | ⟨c, hc, -⟩ | ⟨r, hr, -⟩) | he)
-    · exact Or.inl ⟨i', by omega, he⟩
-    · omega
-    · omega
-    · exact Or.inl ⟨i, by omega, he⟩
+    · exact Or.inl ⟨i', by lia, he⟩
+    · lia
+    · lia
+    · exact Or.inl ⟨i, by lia, he⟩
 
 theorem emask_succ_t (i j : Nat) : emask x (i + 1) 0 0 j ↔ emask x i 0 0 j ∨ j = x.o + 20 * i + 14 := by
   unfold emask
@@ -474,14 +474,14 @@ theorem emask_succ_t (i j : Nat) : emask x (i + 1) 0 0 j ↔ emask x i 0 0 j ∨
   · rintro (⟨i', hi', he⟩ | ⟨c, hc, -⟩ | ⟨r, hr, -⟩)
     · by_cases h : i' = i
       · subst h; exact Or.inr he
-      · exact Or.inl (Or.inl ⟨i', by omega, he⟩)
-    · omega
-    · omega
+      · exact Or.inl (Or.inl ⟨i', by lia, he⟩)
+    · lia
+    · lia
   · rintro ((⟨i', hi', he⟩ | ⟨c, hc, -⟩ | ⟨r, hr, -⟩) | he)
-    · exact Or.inl ⟨i', by omega, he⟩
-    · omega
-    · omega
-    · exact Or.inl ⟨i, by omega, he⟩
+    · exact Or.inl ⟨i', by lia, he⟩
+    · lia
+    · lia
+    · exact Or.inl ⟨i, by lia, he⟩
 
 theorem nmask_succ_c_bit (kt c j : Nat) (hb : (x.iw (x.oc + 10 * c)).toNat.testBit 1 = true) :
     nmask x kt (c + 1) 0 j ↔ (nmask x kt c 0 j ∨ j = x.oc + 10 * c + 2) ∨ j = x.oc + 10 * c + 6 := by
@@ -493,14 +493,14 @@ theorem nmask_succ_c_bit (kt c j : Nat) (hb : (x.iw (x.oc + 10 * c)).toNat.testB
       · subst h; rcases he with he | ⟨he, -⟩
         · exact Or.inr he
         · exact Or.inl (Or.inr he)
-      · exact Or.inl (Or.inl (Or.inr (Or.inl ⟨c', by omega, he⟩)))
-    · omega
+      · exact Or.inl (Or.inl (Or.inr (Or.inl ⟨c', by lia, he⟩)))
+    · lia
   · rintro (((ht | ⟨c', hc', he⟩ | ⟨r, hr, -⟩) | he) | he)
     · exact Or.inl ht
-    · exact Or.inr (Or.inl ⟨c', by omega, he⟩)
-    · omega
-    · exact Or.inr (Or.inl ⟨c, by omega, Or.inr ⟨he, hb⟩⟩)
-    · exact Or.inr (Or.inl ⟨c, by omega, Or.inl he⟩)
+    · exact Or.inr (Or.inl ⟨c', by lia, he⟩)
+    · lia
+    · exact Or.inr (Or.inl ⟨c, by lia, Or.inr ⟨he, hb⟩⟩)
+    · exact Or.inr (Or.inl ⟨c, by lia, Or.inl he⟩)
 
 theorem nmask_succ_c_nobit (kt c j : Nat) (hb : (x.iw (x.oc + 10 * c)).toNat.testBit 1 = false) :
     nmask x kt (c + 1) 0 j ↔ nmask x kt c 0 j ∨ j = x.oc + 10 * c + 6 := by
@@ -512,13 +512,13 @@ theorem nmask_succ_c_nobit (kt c j : Nat) (hb : (x.iw (x.oc + 10 * c)).toNat.tes
       · subst h; rcases he with he | ⟨he, hb'⟩
         · exact Or.inr he
         · rw [hb] at hb'; exact absurd hb' (by decide)
-      · exact Or.inl (Or.inr (Or.inl ⟨c', by omega, he⟩))
-    · omega
+      · exact Or.inl (Or.inr (Or.inl ⟨c', by lia, he⟩))
+    · lia
   · rintro ((ht | ⟨c', hc', he⟩ | ⟨r, hr, -⟩) | he)
     · exact Or.inl ht
-    · exact Or.inr (Or.inl ⟨c', by omega, he⟩)
-    · omega
-    · exact Or.inr (Or.inl ⟨c, by omega, Or.inl he⟩)
+    · exact Or.inr (Or.inl ⟨c', by lia, he⟩)
+    · lia
+    · exact Or.inr (Or.inl ⟨c, by lia, Or.inl he⟩)
 
 theorem emask_succ_c (kt c j : Nat) : emask x kt (c + 1) 0 j ↔ emask x kt c 0 j ∨ j = x.oc + 10 * c + 9 := by
   unfold emask
@@ -527,13 +527,13 @@ theorem emask_succ_c (kt c j : Nat) : emask x kt (c + 1) 0 j ↔ emask x kt c 0 
     · exact Or.inl (Or.inl ht)
     · by_cases h : c' = c
       · subst h; exact Or.inr he
-      · exact Or.inl (Or.inr (Or.inl ⟨c', by omega, he⟩))
-    · omega
+      · exact Or.inl (Or.inr (Or.inl ⟨c', by lia, he⟩))
+    · lia
   · rintro ((ht | ⟨c', hc', he⟩ | ⟨r, hr, -⟩) | he)
     · exact Or.inl ht
-    · exact Or.inr (Or.inl ⟨c', by omega, he⟩)
-    · omega
-    · exact Or.inr (Or.inl ⟨c, by omega, he⟩)
+    · exact Or.inr (Or.inl ⟨c', by lia, he⟩)
+    · lia
+    · exact Or.inr (Or.inl ⟨c, by lia, he⟩)
 
 theorem nmask_succ_r (kt kc r j : Nat) : nmask x kt kc (r + 1) j ↔ nmask x kt kc r j ∨ j = x.or + 15 * r + 7 := by
   unfold nmask
@@ -543,12 +543,12 @@ theorem nmask_succ_r (kt kc r j : Nat) : nmask x kt kc (r + 1) j ↔ nmask x kt 
     · exact Or.inl (Or.inr (Or.inl hc))
     · by_cases h : r' = r
       · subst h; exact Or.inr he
-      · exact Or.inl (Or.inr (Or.inr ⟨r', by omega, he⟩))
+      · exact Or.inl (Or.inr (Or.inr ⟨r', by lia, he⟩))
   · rintro ((ht | hc | ⟨r', hr', he⟩) | he)
     · exact Or.inl ht
     · exact Or.inr (Or.inl hc)
-    · exact Or.inr (Or.inr ⟨r', by omega, he⟩)
-    · exact Or.inr (Or.inr ⟨r, by omega, he⟩)
+    · exact Or.inr (Or.inr ⟨r', by lia, he⟩)
+    · exact Or.inr (Or.inr ⟨r, by lia, he⟩)
 
 theorem emask_succ_r (kt kc r j : Nat) : emask x kt kc (r + 1) j ↔ emask x kt kc r j ∨ j = x.or + 15 * r + 14 := by
   unfold emask
@@ -558,12 +558,12 @@ theorem emask_succ_r (kt kc r j : Nat) : emask x kt kc (r + 1) j ↔ emask x kt 
     · exact Or.inl (Or.inr (Or.inl hc))
     · by_cases h : r' = r
       · subst h; exact Or.inr he
-      · exact Or.inl (Or.inr (Or.inr ⟨r', by omega, he⟩))
+      · exact Or.inl (Or.inr (Or.inr ⟨r', by lia, he⟩))
   · rintro ((ht | hc | ⟨r', hr', he⟩) | he)
     · exact Or.inl ht
     · exact Or.inr (Or.inl hc)
-    · exact Or.inr (Or.inr ⟨r', by omega, he⟩)
-    · exact Or.inr (Or.inr ⟨r, by omega, he⟩)
+    · exact Or.inr (Or.inr ⟨r', by lia, he⟩)
+    · exact Or.inr (Or.inr ⟨r, by lia, he⟩)
 
 theorem rnmask_succ_u {r u : Nat} (hr : r < x.rcs.length) (hu : u < rcnt x r) (j : Nat) :
     rnmask x r (u + 1) j ↔ rnmask x r u j ∨ j = rbase x r + 4 * u + 1 := by
@@ -572,10 +572,10 @@ theorem rnmask_succ_u {r u : Nat} (hr : r < x.rcs.length) (hu : u < rcnt x r) (j
   · rintro ⟨r', u', hr', hu', hd, he⟩
     by_cases h : r' = r ∧ u' = u
     · obtain ⟨rfl, rfl⟩ := h; exact Or.inr he
-    · exact Or.inl ⟨r', u', hr', hu', by omega, he⟩
+    · exact Or.inl ⟨r', u', hr', hu', by lia, he⟩
   · rintro (⟨r', u', hr', hu', hd, he⟩ | he)
-    · exact ⟨r', u', hr', hu', by omega, he⟩
-    · exact ⟨r, u, hr, hu, by omega, he⟩
+    · exact ⟨r', u', hr', hu', by lia, he⟩
+    · exact ⟨r, u, hr, hu, by lia, he⟩
 
 theorem remask_succ_u {r u : Nat} (hr : r < x.rcs.length) (hu : u < rcnt x r) (j : Nat) :
     remask x r (u + 1) j ↔ remask x r u j ∨ j = rbase x r + 4 * u + 3 := by
@@ -584,10 +584,10 @@ theorem remask_succ_u {r u : Nat} (hr : r < x.rcs.length) (hu : u < rcnt x r) (j
   · rintro ⟨r', u', hr', hu', hd, he⟩
     by_cases h : r' = r ∧ u' = u
     · obtain ⟨rfl, rfl⟩ := h; exact Or.inr he
-    · exact Or.inl ⟨r', u', hr', hu', by omega, he⟩
+    · exact Or.inl ⟨r', u', hr', hu', by lia, he⟩
   · rintro (⟨r', u', hr', hu', hd, he⟩ | he)
-    · exact ⟨r', u', hr', hu', by omega, he⟩
-    · exact ⟨r, u, hr, hu, by omega, he⟩
+    · exact ⟨r', u', hr', hu', by lia, he⟩
+    · exact ⟨r, u, hr, hu, by lia, he⟩
 
 theorem rnmask_next (r j : Nat) : rnmask x (r + 1) 0 j ↔ rnmask x r (rcnt x r) j := by
   unfold rnmask rdone
@@ -596,9 +596,9 @@ theorem rnmask_next (r j : Nat) : rnmask x (r + 1) 0 j ↔ rnmask x r (rcnt x r)
     refine ⟨r', u', hr', hu', ?_, he⟩
     by_cases h : r' = r
     · subst h; exact Or.inr ⟨rfl, hu'⟩
-    · exact Or.inl (by omega)
+    · exact Or.inl (by lia)
   · rintro ⟨r', u', hr', hu', hd, he⟩
-    exact ⟨r', u', hr', hu', Or.inl (by omega), he⟩
+    exact ⟨r', u', hr', hu', Or.inl (by lia), he⟩
 
 theorem remask_next (r j : Nat) : remask x (r + 1) 0 j ↔ remask x r (rcnt x r) j := by
   unfold remask rdone
@@ -607,22 +607,22 @@ theorem remask_next (r j : Nat) : remask x (r + 1) 0 j ↔ remask x r (rcnt x r)
     refine ⟨r', u', hr', hu', ?_, he⟩
     by_cases h : r' = r
     · subst h; exact Or.inr ⟨rfl, hu'⟩
-    · exact Or.inl (by omega)
+    · exact Or.inl (by lia)
   · rintro ⟨r', u', hr', hu', hd, he⟩
-    exact ⟨r', u', hr', hu', Or.inl (by omega), he⟩
+    exact ⟨r', u', hr', hu', Or.inl (by lia), he⟩
 
 end Masks
 
 theorem IWs_zero (x : Args) : IWs x 0 0 0 = x.IW :=
-  sel_none (by rintro j (⟨i, hi, -⟩ | ⟨c, hc, -⟩ | ⟨r, hr, -⟩) <;> omega)
-    (by rintro j (⟨i, hi, -⟩ | ⟨c, hc, -⟩ | ⟨r, hr, -⟩) <;> omega)
+  sel_none (by rintro j (⟨i, hi, -⟩ | ⟨c, hc, -⟩ | ⟨r, hr, -⟩) <;> lia)
+    (by rintro j (⟨i, hi, -⟩ | ⟨c, hc, -⟩ | ⟨r, hr, -⟩) <;> lia)
 
 theorem LWs_zero (x : Args) : LWs x 0 0 = x.LW :=
-  sel_none (by rintro j (⟨i, hi, -⟩ | ⟨r, hr, -⟩) <;> omega) (fun _ h => h)
+  sel_none (by rintro j (⟨i, hi, -⟩ | ⟨r, hr, -⟩) <;> lia) (fun _ h => h)
 
 theorem RWs_zero (x : Args) : RWs x 0 0 = x.RW :=
-  sel_none (by rintro j ⟨r, u, -, -, hd, -⟩; unfold rdone at hd; omega)
-    (by rintro j ⟨r, u, -, -, hd, -⟩; unfold rdone at hd; omega)
+  sel_none (by rintro j ⟨r, u, -, -, hd, -⟩; unfold rdone at hd; lia)
+    (by rintro j ⟨r, u, -, -, hd, -⟩; unfold rdone at hd; lia)
 
 /-! ## What the runs collect -/
 
@@ -648,15 +648,15 @@ section DoneSteps
 variable {x : Args}
 
 theorem Done.zero : Done x 0 0 0 0 0 where
-  lb := by rintro j (⟨i, hi, -⟩ | ⟨r, hr, -⟩) <;> omega
-  nb := by rintro j (⟨i, hi, -⟩ | ⟨c, hc, -⟩ | ⟨r, hr, -⟩) <;> omega
-  eb := by rintro j (⟨i, hi, -⟩ | ⟨c, hc, -⟩ | ⟨r, hr, -⟩) <;> omega
-  rnb := by rintro j ⟨r, u, -, -, hd, -⟩; unfold rdone at hd; omega
-  reb := by rintro j ⟨r, u, -, -, hd, -⟩; unfold rdone at hd; omega
-  ct := by intro i hi; omega
-  cc := by intro c hc; omega
-  cr := by intro r hr; omega
-  cu := by intro r u _ _ hd; unfold rdone at hd; omega
+  lb := by rintro j (⟨i, hi, -⟩ | ⟨r, hr, -⟩) <;> lia
+  nb := by rintro j (⟨i, hi, -⟩ | ⟨c, hc, -⟩ | ⟨r, hr, -⟩) <;> lia
+  eb := by rintro j (⟨i, hi, -⟩ | ⟨c, hc, -⟩ | ⟨r, hr, -⟩) <;> lia
+  rnb := by rintro j ⟨r, u, -, -, hd, -⟩; unfold rdone at hd; lia
+  reb := by rintro j ⟨r, u, -, -, hd, -⟩; unfold rdone at hd; lia
+  ct := by intro i hi; lia
+  cc := by intro c hc; lia
+  cr := by intro r hr; lia
+  cu := by intro r u _ _ hd; unfold rdone at hd; lia
 
 /-- One TYPE block resolved. -/
 theorem Done.sty {i : Nat} (hD : Done x i 0 0 0 0)
@@ -684,7 +684,7 @@ theorem Done.sty {i : Nat} (hD : Done x i 0 0 0 0)
   ct i' hi' := by
     by_cases h : i' = i
     · subst h; exact hc
-    · exact hD.ct i' (by omega)
+    · exact hD.ct i' (by lia)
   cc := hD.cc
   cr := hD.cr
   cu := hD.cu
@@ -716,7 +716,7 @@ theorem Done.sct {c : Nat} (hD : Done x x.tys.length c 0 0 0)
   cc c' hc' := by
     by_cases h : c' = c
     · subst h; exact hc
-    · exact hD.cc c' (by omega)
+    · exact hD.cc c' (by lia)
   cr := hD.cr
   cu := hD.cu
 
@@ -746,7 +746,7 @@ theorem Done.srh {r : Nat} (hD : Done x x.tys.length x.cts.length r r 0)
   cr r' hr' := by
     by_cases h : r' = r
     · subst h; exact hc
-    · exact hD.cr r' (by omega)
+    · exact hD.cr r' (by lia)
   cu := hD.cu
 
 /-- One rule resolved. -/
@@ -773,7 +773,7 @@ theorem Done.sru {kh r u : Nat} (hD : Done x x.tys.length x.cts.length kh r u) (
   cu r' u' hr' hu' hd := by
     by_cases h : r' = r ∧ u' = u
     · obtain ⟨rfl, rfl⟩ := h; exact hc
-    · exact hD.cu r' u' hr' hu' (by unfold rdone at hd ⊢; omega)
+    · exact hD.cu r' u' hr' hu' (by unfold rdone at hd ⊢; lia)
 
 /-- A recursor's rules all resolved: the next recursor. -/
 theorem Done.snext {kh r : Nat} (hD : Done x x.tys.length x.cts.length kh r (rcnt x r)) :
@@ -790,7 +790,7 @@ theorem Done.snext {kh r : Nat} (hD : Done x x.tys.length x.cts.length kh r (rcn
     unfold rdone at hd ⊢
     by_cases h : r' = r
     · subst h; exact Or.inr ⟨rfl, hu'⟩
-    · exact Or.inl (by omega))
+    · exact Or.inl (by lia))
 
 end DoneSteps
 
@@ -801,14 +801,14 @@ variable {x : Args}
 theorem offL_eq {off n : Nat} (h : off + n ≤ x.LW.length) (h8 : 8 * x.LW.length < 2 ^ 64) :
     x.offL (x.lb + BitVec.ofNat 64 (8 * off)) = off := by
   unfold Args.offL
-  rw [BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
-  omega
+  rw [BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
+  lia
 
 theorem offR_eq {off n : Nat} (h : off + n ≤ x.RW.length) (h8 : 8 * x.RW.length < 2 ^ 64) :
     x.offR (x.rb + BitVec.ofNat 64 (8 * off)) = off := by
   unfold Args.offR
-  rw [BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
-  omega
+  rw [BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
+  lia
 
 /-- The words of a list field whose pointer and count words say `(lb + 8 off, n)`. -/
 theorem LS.W_of {s : LS} {off n : Nat} (hp : x.iw (s.q x) = x.lb + BitVec.ofNat 64 (8 * off))
@@ -816,20 +816,20 @@ theorem LS.W_of {s : LS} {off n : Nat} (hp : x.iw (s.q x) = x.lb + BitVec.ofNat 
     {j : Nat} (hj : j < n) : s.W x (off + j) := by
   unfold LS.W LS.off LS.len
   rw [hp, hn, offL_eq h h8]
-  exact ⟨by omega, by omega⟩
+  exact ⟨by lia, by lia⟩
 
 theorem namesR_rsN (hm : Look x.p.names x.ren.names.word x.m.nm.cells x.m.cap) {w : BitVec 64} (hw : Bnd x.m.nm.cells x.m.cap w.toNat) :
     namesR x.p (x.ren.names.word w.toNat) = some (rsN x w).toNat := by
   obtain ⟨h1, h2⟩ := hm.at hw
   unfold namesR rsN
-  rw [Array.getElem?_eq_getElem h1, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (x.m.nm.cells.getD w.toNat 0#32).isLt; omega), ← h2]
+  rw [Array.getElem?_eq_getElem h1, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (x.m.nm.cells.getD w.toNat 0#32).isLt; lia), ← h2]
   simp [Array.getD, h1]
 
 theorem exprsR_rsE (hm : Look x.p.exprs x.ren.exprs.word x.m.ex.cells x.m.cap) {w : BitVec 64} (hw : Bnd x.m.ex.cells x.m.cap w.toNat) :
     exprsR x.p (x.ren.exprs.word w.toNat) = some (rsE x w).toNat := by
   obtain ⟨h1, h2⟩ := hm.at hw
   unfold exprsR rsE
-  rw [Array.getElem?_eq_getElem h1, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (x.m.ex.cells.getD w.toNat 0#32).isLt; omega), ← h2]
+  rw [Array.getElem?_eq_getElem h1, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (x.m.ex.cells.getD w.toNat 0#32).isLt; lia), ← h2]
   simp [Array.getD, h1]
 
 /-- A list whose words no resolved position meets is the same list after. -/
@@ -854,7 +854,7 @@ theorem listAt_res {nm : Rsv} {g0 : Nat → Nat} {f g : BitVec 64 → BitVec 64}
   obtain ⟨h1, h2⟩ := hres off hp hl j hj
   have e : xs[j] = (L.getD (off + j) 0#64).toNat := by
     have := hx j hj; unfold rawR wn at this; exact Option.some.inj this
-  rw [List.getElem_map, e, h2]; unfold wn; rw [sel_getD_M (by omega) h1]
+  rw [List.getElem_map, e, h2]; unfold wn; rw [sel_getD_M (by lia) h1]
 
 end Views
 
@@ -865,21 +865,21 @@ variable {x : Args}
 /-- The words of the final INDBUF at a TYPE block. -/
 theorem iws_ty (L : Layout x) {i f : Nat} (hi : i < x.tys.length) (hf : f < 20) (h1 : f ≠ 10) (h2 : f ≠ 14) :
     (IWs x x.tys.length x.cts.length x.rcs.length).getD (x.o + 20 * i + f) 0#64 = x.IW.getD (x.o + 20 * i + f) 0#64 :=
-  sel_getD_none (fun h => by have := (nmask_ty L hi hf (Nat.le_refl _) (Nat.le_refl _)).1 h; omega)
-    (fun h => by have := (emask_ty L hi hf (Nat.le_refl _) (Nat.le_refl _)).1 h; omega)
+  sel_getD_none (fun h => by have := (nmask_ty L hi hf (Nat.le_refl _) (Nat.le_refl _)).1 h; lia)
+    (fun h => by have := (emask_ty L hi hf (Nat.le_refl _) (Nat.le_refl _)).1 h; lia)
 
 theorem iws_ct (L : Layout x) {c f : Nat} (hc : c < x.cts.length) (hf : f < 10) (h1 : f ≠ 6) (h2 : f ≠ 9)
     (h3 : f ≠ 2) :
     (IWs x x.tys.length x.cts.length x.rcs.length).getD (x.oc + 10 * c + f) 0#64 =
       x.IW.getD (x.oc + 10 * c + f) 0#64 :=
-  sel_getD_none (fun h => by have := (nmask_ct L hc hf (Nat.le_refl _) (Nat.le_refl _)).1 h; omega)
-    (fun h => by have := (emask_ct L hc hf (Nat.le_refl _) (Nat.le_refl _)).1 h; omega)
+  sel_getD_none (fun h => by have := (nmask_ct L hc hf (Nat.le_refl _) (Nat.le_refl _)).1 h; lia)
+    (fun h => by have := (emask_ct L hc hf (Nat.le_refl _) (Nat.le_refl _)).1 h; lia)
 
 theorem iws_rc (L : Layout x) {r f : Nat} (hr : r < x.rcs.length) (hf : f < 15) (h1 : f ≠ 7) (h2 : f ≠ 14) :
     (IWs x x.tys.length x.cts.length x.rcs.length).getD (x.or + 15 * r + f) 0#64 =
       x.IW.getD (x.or + 15 * r + f) 0#64 :=
-  sel_getD_none (fun h => by have := (nmask_rc L hr hf (Nat.le_refl _) (Nat.le_refl _)).1 h; omega)
-    (fun h => by have := (emask_rc L hr hf (Nat.le_refl _) (Nat.le_refl _)).1 h; omega)
+  sel_getD_none (fun h => by have := (nmask_rc L hr hf (Nat.le_refl _) (Nat.le_refl _)).1 h; lia)
+    (fun h => by have := (emask_rc L hr hf (Nat.le_refl _) (Nat.le_refl _)).1 h; lia)
 
 /-- A raw list field of a block, resolved: every word of it is resolved and its id bound. -/
 theorem list_res (L : Layout x) (hD : Done x x.tys.length x.cts.length x.rcs.length x.rcs.length 0)
@@ -915,49 +915,49 @@ theorem ty_view (L : Layout x) (hD : Done x x.tys.length x.cts.length x.rcs.leng
   have hg : ∀ f, f < 20 → f ≠ 10 → f ≠ 14 →
       (IWs x x.tys.length x.cts.length x.rcs.length).getD (x.o + 20 * i + f) 0 = x.iw (x.o + 20 * i + f) :=
     fun f hf h1 h2 => iws_ty L hi hf h1 h2
-  have hnM := (nmask_ty L hi (f := 10) (by omega) (Nat.le_refl _) (Nat.le_refl _)
+  have hnM := (nmask_ty L hi (f := 10) (by lia) (Nat.le_refl _) (Nat.le_refl _)
     (kt := x.tys.length)).2 ⟨hi, rfl⟩
-  have heM := (emask_ty L hi (f := 14) (by omega) (Nat.le_refl _) (Nat.le_refl _)
+  have heM := (emask_ty L hi (f := 14) (by lia) (Nat.le_refl _) (Nat.le_refl _)
     (kt := x.tys.length)).2 ⟨hi, rfl⟩
   have hnE : ¬ nmask x x.tys.length x.cts.length x.rcs.length (x.o + 20 * i + 14) := fun h => by
-    have := (nmask_ty L hi (f := 14) (by omega) (Nat.le_refl _) (Nat.le_refl _)).1 h; omega
+    have := (nmask_ty L hi (f := 14) (by lia) (Nat.le_refl _) (Nat.le_refl _)).1 h; lia
   have h10 : (IWs x x.tys.length x.cts.length x.rcs.length).getD (x.o + 20 * i + 10) 0#64 =
-      rsN x (x.IW.getD (x.o + 20 * i + 10) 0#64) := sel_getD_M (by omega) hnM
+      rsN x (x.IW.getD (x.o + 20 * i + 10) 0#64) := sel_getD_M (by lia) hnM
   have h14 : (IWs x x.tys.length x.cts.length x.rcs.length).getD (x.o + 20 * i + 14) 0#64 =
-      rsE x (x.IW.getD (x.o + 20 * i + 14) 0#64) := sel_getD_N (by omega) hnE heM
-  have h0 := hw 0 (by omega) (by omega) (by omega)
+      rsE x (x.IW.getD (x.o + 20 * i + 14) 0#64) := sel_getD_N (by lia) hnE heM
+  have h0 := hw 0 (by lia) (by lia) (by lia)
   simp only [Nat.add_zero] at h0
   exact {
     flags := by rw [h0]; exact ht.flags
     all := by
-      rw [hg 1 (by omega) (by omega) (by omega), hg 2 (by omega) (by omega) (by omega)]
+      rw [hg 1 (by lia) (by lia) (by lia), hg 2 (by lia) (by lia) (by lia)]
       exact list_res (s := .tA i) L hD hnm hl8 hi hi ht.all
     ctors := by
-      rw [hg 3 (by omega) (by omega) (by omega), hg 4 (by omega) (by omega) (by omega)]
+      rw [hg 3 (by lia) (by lia) (by lia), hg 4 (by lia) (by lia) (by lia)]
       exact list_res (s := .tC i) L hD hnm hl8 hi hi ht.ctors
-    isRec := by rw [hw 5 (by omega) (by omega) (by omega)]; exact ht.isRec
-    isUnsafe := by rw [hw 7 (by omega) (by omega) (by omega)]; exact ht.isUnsafe
+    isRec := by rw [hw 5 (by lia) (by lia) (by lia)]; exact ht.isRec
+    isUnsafe := by rw [hw 7 (by lia) (by lia) (by lia)]; exact ht.isUnsafe
     lps := by
-      rw [hg 8 (by omega) (by omega) (by omega), hg 9 (by omega) (by omega) (by omega)]
+      rw [hg 8 (by lia) (by lia) (by lia), hg 9 (by lia) (by lia) (by lia)]
       exact list_keep (s := .tL i) L hl8 hi (fun h => h) ht.lps
     name := by
       have e : x.tys[i].cv.name = (x.IW.getD (x.o + 20 * i + 10) 0#64).toNat := by
         have := ht.name; unfold rawR wn at this; exact Option.some.inj this
       show namesR x.p (x.ren.names.word x.tys[i].cv.name) = _
       unfold wn; rw [h10, e]; exact namesR_rsN hnm (hD.nb _ hnM)
-    numIndices := by rw [hw 11 (by omega) (by omega) (by omega)]; exact ht.numIndices
-    numNested := by rw [hw 12 (by omega) (by omega) (by omega)]; exact ht.numNested
-    numParams := by rw [hw 13 (by omega) (by omega) (by omega)]; exact ht.numParams
+    numIndices := by rw [hw 11 (by lia) (by lia) (by lia)]; exact ht.numIndices
+    numNested := by rw [hw 12 (by lia) (by lia) (by lia)]; exact ht.numNested
+    numParams := by rw [hw 13 (by lia) (by lia) (by lia)]; exact ht.numParams
     type := by
       have e : x.tys[i].cv.type = (x.IW.getD (x.o + 20 * i + 14) 0#64).toNat := by
         have := ht.type; unfold rawR wn at this; exact Option.some.inj this
       show exprsR x.p (x.ren.exprs.word x.tys[i].cv.type) = _
       unfold wn; rw [h14, e]; exact exprsR_rsE hex (hD.eb _ heM)
-    isImpredicative := by rw [hw 15 (by omega) (by omega) (by omega)]; exact ht.isImpredicative
-    isK := by rw [hw 16 (by omega) (by omega) (by omega)]; exact ht.isK
-    hasProjections := by rw [hw 17 (by omega) (by omega) (by omega)]; exact ht.hasProjections
-    hasEta := by rw [hw 18 (by omega) (by omega) (by omega)]; exact ht.hasEta
-    hasLargeElim := by rw [hw 19 (by omega) (by omega) (by omega)]; exact ht.hasLargeElim }
+    isImpredicative := by rw [hw 15 (by lia) (by lia) (by lia)]; exact ht.isImpredicative
+    isK := by rw [hw 16 (by lia) (by lia) (by lia)]; exact ht.isK
+    hasProjections := by rw [hw 17 (by lia) (by lia) (by lia)]; exact ht.hasProjections
+    hasEta := by rw [hw 18 (by lia) (by lia) (by lia)]; exact ht.hasEta
+    hasLargeElim := by rw [hw 19 (by lia) (by lia) (by lia)]; exact ht.hasLargeElim }
 
 theorem ct_view (L : Layout x) (hD : Done x x.tys.length x.cts.length x.rcs.length x.rcs.length 0)
     (hlen : x.oc + 10 * x.cts.length ≤ x.IW.length)
@@ -972,22 +972,22 @@ theorem ct_view (L : Layout x) (hD : Done x x.tys.length x.cts.length x.rcs.leng
   have hg : ∀ f, f < 10 → f ≠ 6 → f ≠ 9 → f ≠ 2 →
       (IWs x x.tys.length x.cts.length x.rcs.length).getD (x.oc + 10 * c + f) 0 = x.iw (x.oc + 10 * c + f) :=
     fun f hf h1 h2 h3 => iws_ct L hc hf h1 h2 h3
-  have hnM := (nmask_ct L hc (f := 6) (by omega) (Nat.le_refl _) (Nat.le_refl _)
+  have hnM := (nmask_ct L hc (f := 6) (by lia) (Nat.le_refl _) (Nat.le_refl _)
     (kc := x.cts.length)).2 ⟨hc, Or.inl rfl⟩
-  have heM := (emask_ct L hc (f := 9) (by omega) (Nat.le_refl _) (Nat.le_refl _)
+  have heM := (emask_ct L hc (f := 9) (by lia) (Nat.le_refl _) (Nat.le_refl _)
     (kc := x.cts.length)).2 ⟨hc, rfl⟩
   have hnE : ¬ nmask x x.tys.length x.cts.length x.rcs.length (x.oc + 10 * c + 9) := fun h => by
-    have := (nmask_ct L hc (f := 9) (by omega) (Nat.le_refl _) (Nat.le_refl _)).1 h; omega
+    have := (nmask_ct L hc (f := 9) (by lia) (Nat.le_refl _) (Nat.le_refl _)).1 h; lia
   have h6 : (IWs x x.tys.length x.cts.length x.rcs.length).getD (x.oc + 10 * c + 6) 0#64 =
-      rsN x (x.IW.getD (x.oc + 10 * c + 6) 0#64) := sel_getD_M (by omega) hnM
+      rsN x (x.IW.getD (x.oc + 10 * c + 6) 0#64) := sel_getD_M (by lia) hnM
   have h9 : (IWs x x.tys.length x.cts.length x.rcs.length).getD (x.oc + 10 * c + 9) 0#64 =
-      rsE x (x.IW.getD (x.oc + 10 * c + 9) 0#64) := sel_getD_N (by omega) hnE heM
-  have h0 := hw 0 (by omega) (by omega) (by omega) (by omega)
+      rsE x (x.IW.getD (x.oc + 10 * c + 9) 0#64) := sel_getD_N (by lia) hnE heM
+  have h0 := hw 0 (by lia) (by lia) (by lia) (by lia)
   simp only [Nat.add_zero] at h0
   exact {
     hasCidx := by rw [h0]; exact ht.hasCidx
     hasInduct := by rw [h0]; exact ht.hasInduct.trans (by show _ = (x.cts[c].induct.map _).isSome; rw [Option.isSome_map])
-    cidx := by rw [hw 1 (by omega) (by omega) (by omega) (by omega)]; exact ht.cidx
+    cidx := by rw [hw 1 (by lia) (by lia) (by lia) (by lia)]; exact ht.cidx
     induct := by
       have hi := ht.induct
       have hb := ht.hasInduct
@@ -1001,21 +1001,21 @@ theorem ct_view (L : Layout x) (hD : Done x x.tys.length x.cts.length x.rcs.leng
           unfold OptIdAt rawR wn at hi; exact Option.some.inj hi
         have hbit : (x.iw (x.oc + 10 * c)).toNat.testBit 1 = true := by
           unfold wn at hb; simp only [Option.isSome_some] at hb; exact hb
-        have hM := (nmask_ct L hc (f := 2) (by omega) (Nat.le_refl _) (Nat.le_refl _)
+        have hM := (nmask_ct L hc (f := 2) (by lia) (Nat.le_refl _) (Nat.le_refl _)
           (kc := x.cts.length) (kh := x.rcs.length)).2 ⟨hc, Or.inr ⟨rfl, hbit⟩⟩
         show namesR x.p (x.ren.names.word v) = some (wn _ _)
-        unfold wn; rw [IWs, sel_getD_M (by omega) hM, e]; exact namesR_rsN hnm (hD.nb _ hM)
-    isUnsafe := by rw [hw 3 (by omega) (by omega) (by omega) (by omega)]; exact ht.isUnsafe
+        unfold wn; rw [IWs, sel_getD_M (by lia) hM, e]; exact namesR_rsN hnm (hD.nb _ hM)
+    isUnsafe := by rw [hw 3 (by lia) (by lia) (by lia) (by lia)]; exact ht.isUnsafe
     lps := by
-      rw [hg 4 (by omega) (by omega) (by omega) (by omega), hg 5 (by omega) (by omega) (by omega) (by omega)]
+      rw [hg 4 (by lia) (by lia) (by lia) (by lia), hg 5 (by lia) (by lia) (by lia) (by lia)]
       exact list_keep (s := .cL c) L hl8 hc (fun h => h) ht.lps
     name := by
       have e : x.cts[c].cv.name = (x.IW.getD (x.oc + 10 * c + 6) 0#64).toNat := by
         have := ht.name; unfold rawR wn at this; exact Option.some.inj this
       show namesR x.p (x.ren.names.word x.cts[c].cv.name) = _
       unfold wn; rw [h6, e]; exact namesR_rsN hnm (hD.nb _ hnM)
-    numFields := by rw [hw 7 (by omega) (by omega) (by omega) (by omega)]; exact ht.numFields
-    numParams := by rw [hw 8 (by omega) (by omega) (by omega) (by omega)]; exact ht.numParams
+    numFields := by rw [hw 7 (by lia) (by lia) (by lia) (by lia)]; exact ht.numFields
+    numParams := by rw [hw 8 (by lia) (by lia) (by lia) (by lia)]; exact ht.numParams
     type := by
       have e : x.cts[c].cv.type = (x.IW.getD (x.oc + 10 * c + 9) 0#64).toNat := by
         have := ht.type; unfold rawR wn at this; exact Option.some.inj this
@@ -1035,34 +1035,34 @@ theorem rc_view (L : Layout x) (hD : Done x x.tys.length x.cts.length x.rcs.leng
   have hg : ∀ f, f < 15 → f ≠ 7 → f ≠ 14 →
       (IWs x x.tys.length x.cts.length x.rcs.length).getD (x.or + 15 * r + f) 0 = x.iw (x.or + 15 * r + f) :=
     fun f hf h1 h2 => iws_rc L hr hf h1 h2
-  have hnM := (nmask_rc L hr (f := 7) (by omega) (Nat.le_refl _) (Nat.le_refl _)
+  have hnM := (nmask_rc L hr (f := 7) (by lia) (Nat.le_refl _) (Nat.le_refl _)
     (kh := x.rcs.length)).2 ⟨hr, rfl⟩
-  have heM := (emask_rc L hr (f := 14) (by omega) (Nat.le_refl _) (Nat.le_refl _)
+  have heM := (emask_rc L hr (f := 14) (by lia) (Nat.le_refl _) (Nat.le_refl _)
     (kh := x.rcs.length)).2 ⟨hr, rfl⟩
   have hnE : ¬ nmask x x.tys.length x.cts.length x.rcs.length (x.or + 15 * r + 14) := fun h => by
-    have := (nmask_rc L hr (f := 14) (by omega) (Nat.le_refl _) (Nat.le_refl _)).1 h; omega
+    have := (nmask_rc L hr (f := 14) (by lia) (Nat.le_refl _) (Nat.le_refl _)).1 h; lia
   have h7 : (IWs x x.tys.length x.cts.length x.rcs.length).getD (x.or + 15 * r + 7) 0#64 =
-      rsN x (x.IW.getD (x.or + 15 * r + 7) 0#64) := sel_getD_M (by omega) hnM
+      rsN x (x.IW.getD (x.or + 15 * r + 7) 0#64) := sel_getD_M (by lia) hnM
   have h14 : (IWs x x.tys.length x.cts.length x.rcs.length).getD (x.or + 15 * r + 14) 0#64 =
-      rsE x (x.IW.getD (x.or + 15 * r + 14) 0#64) := sel_getD_N (by omega) hnE heM
+      rsE x (x.IW.getD (x.or + 15 * r + 14) 0#64) := sel_getD_N (by lia) hnE heM
   exact {
     all := by
-      rw [hg 1 (by omega) (by omega) (by omega), hg 2 (by omega) (by omega) (by omega)]
+      rw [hg 1 (by lia) (by lia) (by lia), hg 2 (by lia) (by lia) (by lia)]
       exact list_res (s := .rA r) L hD hnm hl8 hr hr ht.all
-    isUnsafe := by rw [hw 3 (by omega) (by omega) (by omega)]; exact ht.isUnsafe
-    k := by rw [hw 4 (by omega) (by omega) (by omega)]; exact ht.k
+    isUnsafe := by rw [hw 3 (by lia) (by lia) (by lia)]; exact ht.isUnsafe
+    k := by rw [hw 4 (by lia) (by lia) (by lia)]; exact ht.k
     lps := by
-      rw [hg 5 (by omega) (by omega) (by omega), hg 6 (by omega) (by omega) (by omega)]
+      rw [hg 5 (by lia) (by lia) (by lia), hg 6 (by lia) (by lia) (by lia)]
       exact list_keep (s := .rL r) L hl8 hr (fun h => h) ht.lps
     name := by
       have e : x.rcs[r].cv.name = (x.IW.getD (x.or + 15 * r + 7) 0#64).toNat := by
         have := ht.name; unfold rawR wn at this; exact Option.some.inj this
       show namesR x.p (x.ren.names.word x.rcs[r].cv.name) = _
       unfold wn; rw [h7, e]; exact namesR_rsN hnm (hD.nb _ hnM)
-    numIndices := by rw [hw 8 (by omega) (by omega) (by omega)]; exact ht.numIndices
-    numMinors := by rw [hw 9 (by omega) (by omega) (by omega)]; exact ht.numMinors
-    numMotives := by rw [hw 10 (by omega) (by omega) (by omega)]; exact ht.numMotives
-    numParams := by rw [hw 11 (by omega) (by omega) (by omega)]; exact ht.numParams
+    numIndices := by rw [hw 8 (by lia) (by lia) (by lia)]; exact ht.numIndices
+    numMinors := by rw [hw 9 (by lia) (by lia) (by lia)]; exact ht.numMinors
+    numMotives := by rw [hw 10 (by lia) (by lia) (by lia)]; exact ht.numMotives
+    numParams := by rw [hw 11 (by lia) (by lia) (by lia)]; exact ht.numParams
     type := by
       have e : x.rcs[r].cv.type = (x.IW.getD (x.or + 15 * r + 14) 0#64).toNat := by
         have := ht.type; unfold rawR wn at this; exact Option.some.inj this
@@ -1088,9 +1088,9 @@ theorem rules_view (L : Layout x) (hD : Done x x.tys.length x.cts.length x.rcs.l
       ((IWs x x.tys.length x.cts.length x.rcs.length).getD (x.or + 15 * r + 12) 0)
       ((IWs x x.tys.length x.cts.length x.rcs.length).getD (x.or + 15 * r + 13) 0) (x.rcs[r].rules.map (ruleIds x.ren.names.word x.ren.exprs.word)) := by
   have h12 : (IWs x x.tys.length x.cts.length x.rcs.length).getD (x.or + 15 * r + 12) 0 =
-      x.IW.getD (x.or + 15 * r + 12) 0 := iws_rc L hr (f := 12) (by omega) (by omega) (by omega)
+      x.IW.getD (x.or + 15 * r + 12) 0 := iws_rc L hr (f := 12) (by lia) (by lia) (by lia)
   have h13 : (IWs x x.tys.length x.cts.length x.rcs.length).getD (x.or + 15 * r + 13) 0 =
-      x.IW.getD (x.or + 15 * r + 13) 0 := iws_rc L hr (f := 13) (by omega) (by omega) (by omega)
+      x.IW.getD (x.or + 15 * r + 13) 0 := iws_rc L hr (f := 13) (by lia) (by lia) (by lia)
   rw [h12, h13]
   obtain ⟨hc, off, hp, hl, hx⟩ := hu
   have hb : rbase x r = off := by unfold rbase; rw [show x.iw (x.or + 15 * r + 12) = _ from hp]; exact offR_eq hl hr8
@@ -1099,28 +1099,28 @@ theorem rules_view (L : Layout x) (hD : Done x x.tys.length x.cts.length x.rcs.l
   rw [List.length_map] at hu
   obtain ⟨h1, h2, h3⟩ := hx u hu
   rw [List.getElem_map]
-  have hu' : u < rcnt x r := by omega
+  have hu' : u < rcnt x r := by lia
   have hd : rdone x.rcs.length 0 r u := Or.inl hr
-  have m1 := (rnmask_at L hr hu' (f := 1) (by omega) (kr := x.rcs.length) (ku := 0)).2 ⟨hd, rfl⟩
-  have m3 := (remask_at L hr hu' (f := 3) (by omega) (kr := x.rcs.length) (ku := 0)).2 ⟨hd, rfl⟩
+  have m1 := (rnmask_at L hr hu' (f := 1) (by lia) (kr := x.rcs.length) (ku := 0)).2 ⟨hd, rfl⟩
+  have m3 := (remask_at L hr hu' (f := 3) (by lia) (kr := x.rcs.length) (ku := 0)).2 ⟨hd, rfl⟩
   have n3 : ¬ rnmask x x.rcs.length 0 (rbase x r + 4 * u + 3) := fun h => by
-    have := (rnmask_at L hr hu' (f := 3) (by omega)).1 h; omega
+    have := (rnmask_at L hr hu' (f := 3) (by lia)).1 h; lia
   have n2 : ¬ rnmask x x.rcs.length 0 (rbase x r + 4 * u + 2) := fun h => by
-    have := (rnmask_at L hr hu' (f := 2) (by omega)).1 h; omega
+    have := (rnmask_at L hr hu' (f := 2) (by lia)).1 h; lia
   have e2 : ¬ remask x x.rcs.length 0 (rbase x r + 4 * u + 2) := fun h => by
-    have := (remask_at L hr hu' (f := 2) (by omega)).1 h; omega
+    have := (remask_at L hr hu' (f := 2) (by lia)).1 h; lia
   rw [hb] at m1 m3 n3 n2 e2
   refine ⟨?_, ?_, ?_⟩
   · have e : x.rcs[r].rules[u].ctor = (x.RW.getD (off + 4 * u + 1) 0#64).toNat := by
       unfold rawR wn at h1; exact Option.some.inj h1
     show namesR x.p (x.ren.names.word x.rcs[r].rules[u].ctor) = _
-    unfold wn; rw [RWs, sel_getD_M (by omega) m1, e]
+    unfold wn; rw [RWs, sel_getD_M (by lia) m1, e]
     exact namesR_rsN hnm (hD.rnb _ (by rw [← hb] at m1 ⊢; exact m1))
   · unfold wn; rw [RWs, sel_getD_none n2 e2]; exact h2
   · have e : x.rcs[r].rules[u].rhs = (x.RW.getD (off + 4 * u + 3) 0#64).toNat := by
       unfold rawR wn at h3; exact Option.some.inj h3
     show exprsR x.p (x.ren.exprs.word x.rcs[r].rules[u].rhs) = _
-    unfold wn; rw [RWs, sel_getD_N (by omega) n3 m3, e]
+    unfold wn; rw [RWs, sel_getD_N (by lia) n3 m3, e]
     exact exprsR_rsE hex (hD.reb _ (by rw [← hb] at m3 ⊢; exact m3))
 
 theorem counts_ok (hD : Done x x.tys.length x.cts.length x.rcs.length x.rcs.length 0)
@@ -1153,7 +1153,7 @@ theorem counts_ok (hD : Done x x.tys.length x.cts.length x.rcs.length x.rcs.leng
     obtain ⟨hcn, -, hx⟩ := rules_base hr8 (hU i hi)
     have h2 := (hx u hu).2.1
     rw [← h2]
-    exact hD.cu i u hi (by omega) (Or.inl hi)
+    exact hD.cu i u hi (by lia) (Or.inl hi)
 
 theorem res_views (L : Layout x) (hD : Done x x.tys.length x.cts.length x.rcs.length x.rcs.length 0)
     (hT : TysAt rawR rawR x.lb x.LW x.IW x.o x.tys) (hC : CtsAt rawR rawR x.lb x.LW x.IW x.oc x.cts)

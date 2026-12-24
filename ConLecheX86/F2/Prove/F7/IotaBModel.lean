@@ -95,14 +95,14 @@ theorem accOf_reverse (args : List Handle) (s i : Nat) :
 
 theorem accOf_length {args : List Handle} {s i : Nat} (hsi : s ≤ i) (hi : i ≤ args.length) :
     (accOf args s i).length = i - s := by
-  simp [accOf]; omega
+  simp [accOf]; lia
 
 theorem accOf_succ {args : List Handle} {s i : Nat} (hsi : s ≤ i) (hi : i < args.length) :
     accOf args s (i + 1) = args[i] :: accOf args s i := by
   unfold accOf
-  rw [show i + 1 - s = (i - s) + 1 by omega, List.take_add_one]
+  rw [show i + 1 - s = (i - s) + 1 by lia, List.take_add_one]
   have hg : (args.drop s)[i - s]? = some args[i] := by
-    rw [List.getElem?_drop, show s + (i - s) = i by omega, List.getElem?_eq_getElem hi]
+    rw [List.getElem?_drop, show s + (i - s) = i by lia, List.getElem?_eq_getElem hi]
   rw [hg]
   simp
 
@@ -111,7 +111,7 @@ theorem accOf_ne_nil {args : List Handle} {s i : Nat} (hsi : s < i) (hi : i ≤ 
   intro h
   have := accOf_length (args := args) (Nat.le_of_lt hsi) hi
   rw [h] at this
-  simp at this; omega
+  simp at this; lia
 
 theorem accOf_mem {args : List Handle} {s i : Nat} {x : Handle} (h : x ∈ accOf args s i) : x ∈ args := by
   unfold accOf at h

@@ -35,7 +35,7 @@ theorem getU_xPut_mark (s : RState) (v : Nat) (pe : Handle) (e : Bool) (sl : Slo
         · rfl
       · rfl
   cases e <;> cases sl <;> simp only [RState.getU, RState.xPut_t1, RState.xPut_t2] <;>
-    exact hb _ (fun _ => rfl) rfl
+    first | exact hb _ (fun _ => rfl) rfl | exact ConLecheX86.Link.RState.xGet_eq s pe key (fun _ => rfl) rfl
 
 /-- `getU_xPut_mark` as an equation of the slot's read functions (the form `RState.memos` holds them in). -/
 theorem getU_xPut_mark_fun (s : RState) (v : Nat) (pe : Handle) (e : Bool) (sl : Slot) :

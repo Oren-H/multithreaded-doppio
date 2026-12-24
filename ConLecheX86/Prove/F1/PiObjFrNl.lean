@@ -18,8 +18,8 @@ private theorem nl_getD_set2 {W : List (BitVec 64)} {i a : Nat} {p q : BitVec 64
 
 private theorem nl_getD_set2_i {W : List (BitVec 64)} {i : Nat} {p q : BitVec 64} (hi : i + 1 < W.length) :
     ((W.set i p).set (i + 1) q).getD i 0#64 = p := by
-  simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega : i + 1 ≠ i),
-    List.getElem?_set_self (by omega : i < W.length), Option.getD_some]
+  simp only [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia : i + 1 ≠ i),
+    List.getElem?_set_self (by lia : i < W.length), Option.getD_some]
 
 private theorem nl_getD_set2_i1 {W : List (BitVec 64)} {i : Nat} {p q : BitVec 64} (hi : i + 1 < W.length) :
     ((W.set i p).set (i + 1) q).getD (i + 1) 0#64 = q := by
@@ -35,27 +35,27 @@ theorem fst_natlist {x : OArgs} {sn : Nat} {cc : Cells} {j : Nat} (hk1 : 1 ≤ x
     (xs : List Nat) (f : BitVec 64) (hroom : cc.LA.n + xs.length ≤ cc.LA.W.length) :
     FSt x (sn ||| 2 ^ j) (nlCells x.k cc (x.ob + (rowOf x.k j).off) xs f) := by
   obtain ⟨-, -, -, -, hwd, -, -, -, hk4'⟩ := rows_ok x.k hk1 hk5 j hj
-  have hk4 : x.k ≠ 4 := fun e => by have := hk4' e; omega
-  have hwj : width (rowOf x.k j) = 2 := by unfold width; rw [ite_eq_right (by omega)]
+  have hk4 : x.k ≠ 4 := fun e => by have := hk4' e; lia
+  have hwj : width (rowOf x.k j) = 2 := by unfold width; rw [ite_eq_right (by lia)]
   rw [hwj] at hwd
   rw [areaOf_def, ite_eq_right hk4] at hob
   have htrL : x.c.LA.n ≤ cc.LA.n := htr.2.1.2.2.1
   have htrI : x.c.IA.n ≤ cc.IA.n := htr.2.2.1.2.2.1
   have hIok : cc.IA.n ≤ cc.IA.W.length := hok.2.1.1
   obtain ⟨hLn0, hL64⟩ := hok.1
-  have hxs : xs.length < 2 ^ 64 := by omega
-  have h8n : 8 * cc.LA.n < 2 ^ 64 := by omega
+  have hxs : xs.length < 2 ^ 64 := by lia
+  have h8n : 8 * cc.LA.n < 2 ^ 64 := by lia
   have hsep : ∀ j', j' < (tabOf x.k).m → j' ≠ j → 3 ≤ (rowOf x.k j').vk →
       x.ob + (rowOf x.k j').off ≠ x.ob + (rowOf x.k j).off ∧
       x.ob + (rowOf x.k j').off ≠ x.ob + (rowOf x.k j).off + 1 ∧
       x.ob + (rowOf x.k j').off + 1 ≠ x.ob + (rowOf x.k j).off ∧
       x.ob + (rowOf x.k j').off + 1 ≠ x.ob + (rowOf x.k j).off + 1 := by
     intro j' hj' hne hv
-    have hw' : width (rowOf x.k j') = 2 := by unfold width; rw [ite_eq_right (by omega)]
+    have hw' : width (rowOf x.k j') = 2 := by unfold width; rw [ite_eq_right (by lia)]
     have hd := rows_disj x.k hk1 hk5 hj hj' (Ne.symm hne)
     rw [hwj, hw'] at hd
-    omega
-  have hi1 : x.ob + (rowOf x.k j).off + 1 < cc.IA.W.length := by omega
+    lia
+  have hi1 : x.ob + (rowOf x.k j).off + 1 < cc.IA.W.length := by lia
   have hsn : ∀ j', j' ≠ j → (sn ||| 2 ^ j).testBit j' = sn.testBit j' := fun j' hne => nl_tb_or hne
   generalize hi : x.ob + (rowOf x.k j).off = i at hsep hi1 ⊢
   have hIW : (nlCells x.k cc i xs f).IA.W =
@@ -86,7 +86,7 @@ theorem fst_natlist {x : OArgs} {sn : Nat} {cc : Cells} {j : Nat} (hk1 : 1 ≤ x
     · rw [e, hi, hOj, hNj, hLn]
       exact winIn_of htrL (Nat.le_refl _)
     · rw [hsn j' e] at hb'
-      obtain ⟨s1, s2, s3, s4⟩ := hsep j' hj' e (by omega)
+      obtain ⟨s1, s2, s3, s4⟩ := hsep j' hj' e (by lia)
       rw [hO _ s1 s2, hN _ s3 s4, hLb, hLn]
       exact (h.nl j' hj' hv' hb').mono (Nat.le_refl _) (Nat.le_add_right _ _)
   ·
@@ -94,39 +94,39 @@ theorem fst_natlist {x : OArgs} {sn : Nat} {cc : Cells} {j : Nat} (hk1 : 1 ≤ x
     · by_cases eb : b = j
       · exact absurd (ea.trans eb.symm) hne
       · rw [hsn b eb] at htb
-        obtain ⟨s1, s2, s3, s4⟩ := hsep b hb eb (by omega)
+        obtain ⟨s1, s2, s3, s4⟩ := hsep b hb eb (by lia)
         rw [ea, hi, hOj, hNj, hO _ s1 s2, hN _ s3 s4, hLb]
         exact WinApart.of_sep (winIn_of (Nat.le_refl cc.LA.n) (Nat.le_refl _)) (h.nl b hb hvb htb)
           (Or.inr (Nat.le_refl _))
     · by_cases eb : b = j
       · rw [hsn a ea] at hta
-        obtain ⟨s1, s2, s3, s4⟩ := hsep a ha ea (by omega)
+        obtain ⟨s1, s2, s3, s4⟩ := hsep a ha ea (by lia)
         rw [eb, hi, hOj, hNj, hO _ s1 s2, hN _ s3 s4, hLb]
         exact WinApart.of_sep (h.nl a ha hva hta) (winIn_of (Nat.le_refl cc.LA.n) (Nat.le_refl _))
           (Or.inl (Nat.le_refl _))
       · rw [hsn a ea] at hta
         rw [hsn b eb] at htb
-        obtain ⟨s1, s2, s3, s4⟩ := hsep a ha ea (by omega)
-        obtain ⟨t1, t2, t3, t4⟩ := hsep b hb eb (by omega)
+        obtain ⟨s1, s2, s3, s4⟩ := hsep a ha ea (by lia)
+        obtain ⟨t1, t2, t3, t4⟩ := hsep b hb eb (by lia)
         rw [hO _ s1 s2, hN _ s3 s4, hO _ t1 t2, hN _ t3 t4, hLb]
         exact h.nl2 a b ha hb hva hvb hne hta htb
   ·
-    have e : j' ≠ j := fun e => by rw [e] at hv'; omega
+    have e : j' ≠ j := fun e => by rw [e] at hv'; lia
     rw [hsn j' e] at hb'
-    obtain ⟨s1, s2, s3, s4⟩ := hsep j' hj' e (by omega)
+    obtain ⟨s1, s2, s3, s4⟩ := hsep j' hj' e (by lia)
     rw [hO _ s1 s2, hN _ s3 s4, hRA]
     exact h.rl hk3 j' hj' hv' hb'
   ·
     obtain ⟨T, hT1, hT2⟩ := h.ind hk5'
     refine ⟨T, fun j' hj' hv' hb' => ?_, fun a b ha hb hva hvb hne hta htb => ?_⟩
-    · have e : j' ≠ j := fun e => by rw [e] at hv'; omega
+    · have e : j' ≠ j := fun e => by rw [e] at hv'; lia
       rw [hsn j' e] at hb'
-      obtain ⟨s1, s2, s3, s4⟩ := hsep j' hj' e (by omega)
+      obtain ⟨s1, s2, s3, s4⟩ := hsep j' hj' e (by lia)
       obtain ⟨hLF, b1, b2, b3, b4, b5⟩ := hT1 j' hj' hv' hb'
       rw [hO _ s1 s2, hN _ s3 s4, hIb, hLb, hRA, hIn, hLn]
-      refine ⟨ListFresh.congr (fun jj _ => hW' _ (by omega) (by omega)) hLF, b1, b2, b3, b4, by omega⟩
-    · have ea : a ≠ j := fun e => by rw [e] at hva; omega
-      have eb : b ≠ j := fun e => by rw [e] at hvb; omega
+      refine ⟨ListFresh.congr (fun jj _ => hW' _ (by lia) (by lia)) hLF, b1, b2, b3, b4, by lia⟩
+    · have ea : a ≠ j := fun e => by rw [e] at hva; lia
+      have eb : b ≠ j := fun e => by rw [e] at hvb; lia
       rw [hsn a ea] at hta
       rw [hsn b eb] at htb
       exact hT2 a b ha hb hva hvb hne hta htb

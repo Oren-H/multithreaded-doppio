@@ -33,18 +33,18 @@ theorem keys_none_of_var {v : Node} (hv : genVar v = true) :
 theorem var_span {v : Node} (hv : genVar v = true) :
     genOff v + 1 + (genKeyWords v).length = v.words := by
   rcases var_cases hv with ⟨n, rfl, hn⟩ | ⟨us, rfl⟩ | ⟨x, rfl⟩ | ⟨b, rfl⟩
-  · have : ¬ n < 2 ^ 64 := by omega
+  · have : ¬ n < 2 ^ 64 := by lia
     simp only [genOff, genKeyWords, List.length_cons, gen_limbList_length, Node.words, this, ite_false]
-    omega
+    lia
   · simp only [genOff, genKeyWords, List.length_cons, gen_pairs_length, Node.words]
-    omega
+    lia
   · simp only [genOff, genKeyWords, List.length_cons, Node.words]
     rw [gen_chunk8_length _ _ (Nat.le_refl _), gen_utf8Bytes_length]
-    omega
+    lia
   · simp only [genOff, genKeyWords, List.length_cons, Node.words]
     rw [gen_chunk8_length _ _ (Nat.le_refl _), Array.length_toList]
     show 0 + 1 + ((b.size + 7) / 8 + 1) = 2 + (b.size + 7) / 8
-    omega
+    lia
 
 theorem var_klen_pos {v : Node} (hv : genVar v = true) : 0 < (genKeyWords v).length := by
   rcases var_cases hv with ⟨n, rfl, -⟩ | ⟨us, rfl⟩ | ⟨x, rfl⟩ | ⟨b, rfl⟩ <;> simp [genKeyWords]
@@ -54,19 +54,19 @@ theorem var_off {v : Node} (hv : genVar v = true) : genOff v = 0 ∨ genOff v = 
 
 theorem var_words_lt {v : Node} (hv : genVar v = true) (hfit : v.fits = true) : v.words < 2 ^ 33 := by
   rcases var_cases hv with ⟨n, rfl, hn⟩ | ⟨us, rfl⟩ | ⟨x, rfl⟩ | ⟨b, rfl⟩
-  · have : ¬ n < 2 ^ 64 := by omega
+  · have : ¬ n < 2 ^ 64 := by lia
     simp only [Node.fits, decide_eq_true_eq] at hfit
     simp only [Node.words, this, ite_false]
-    omega
+    lia
   · simp only [Node.fits, decide_eq_true_eq] at hfit
     simp only [Node.words]
-    omega
+    lia
   · simp only [Node.fits, decide_eq_true_eq] at hfit
     simp only [Node.words]
-    omega
+    lia
   · simp only [Node.fits, Bool.and_eq_true, decide_eq_true_eq] at hfit
     simp only [Node.words]
-    omega
+    lia
 
 /-- The first tag decides the kind: the same prefix length and the same key tag. -/
 theorem var_tag {v w : Node} (hv : genVar v = true) (hw : genVar w = true) (ht : tagOf w = tagOf v) :
@@ -81,29 +81,29 @@ theorem var_words_of_len {v w : Node} (hv : genVar v = true) (hw : genVar w = tr
     (hl : (genKeyWords w).getD 0 0#64 = (genKeyWords v).getD 0 0#64) : w.words = v.words := by
   rcases var_cases hv with ⟨n, rfl, hn⟩ | ⟨us, rfl⟩ | ⟨x, rfl⟩ | ⟨b, rfl⟩ <;>
   rcases var_cases hw with ⟨m, rfl, hm⟩ | ⟨vs, rfl⟩ | ⟨y, rfl⟩ | ⟨b', rfl⟩ <;>
-  simp only [tagOf] at ht <;> (try omega) <;>
+  simp only [tagOf] at ht <;> (try lia) <;>
   simp only [Node.fits, Bool.and_eq_true, decide_eq_true_eq] at hfv hfw <;>
   simp only [genKeyWords, List.getD_cons_zero] at hl <;>
   have hl' := congrArg BitVec.toNat hl <;>
   simp only [BitVec.toNat_ofNat] at hl'
-  · have h1 : ¬ n < 2 ^ 64 := by omega
-    have h2 : ¬ m < 2 ^ 64 := by omega
+  · have h1 : ¬ n < 2 ^ 64 := by lia
+    have h2 : ¬ m < 2 ^ 64 := by lia
     simp only [Node.words, h1, h2, ite_false]
-    omega
+    lia
   · simp only [Node.words]
-    have : vs.length = us.length := by omega
+    have : vs.length = us.length := by lia
     rw [this]
   · simp only [Node.words]
-    have : y.utf8ByteSize = x.utf8ByteSize := by omega
+    have : y.utf8ByteSize = x.utf8ByteSize := by lia
     rw [this]
   · simp only [Node.words]
-    have : b'.size = x.utf8ByteSize := by omega
+    have : b'.size = x.utf8ByteSize := by lia
     rw [this]
   · simp only [Node.words]
-    have : y.utf8ByteSize = b.size := by omega
+    have : y.utf8ByteSize = b.size := by lia
     rw [this]
   · simp only [Node.words]
-    have : b'.size = b.size := by omega
+    have : b'.size = b.size := by lia
     rw [this]
 
 /-! ## The hash loop -/
@@ -159,17 +159,17 @@ theorem keyFour_step {ws : List (BitVec 64)} {j : Nat} (hj : j + 4 ≤ ws.length
       ((c ^^^ ws.getD (j + 2) 0#64) * 11400714819323198485#64) ((d ^^^ ws.getD (j + 3) 0#64) * 11400714819323198485#64) := by
   have h : ∀ i, i < ws.length → ws.getD i 0#64 = ws[i]! := fun i hi => by
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some, getElem!_pos ws i hi]
-  rw [List.drop_eq_getElem_cons (by omega : j < ws.length), List.drop_eq_getElem_cons (by omega : j + 1 < ws.length),
-    List.drop_eq_getElem_cons (by omega : j + 1 + 1 < ws.length), List.drop_eq_getElem_cons (by omega : j + 1 + 1 + 1 < ws.length)]
-  rw [h j (by omega), h (j + 1) (by omega), h (j + 2) (by omega), h (j + 3) (by omega), getElem!_pos ws j (by omega), getElem!_pos ws (j + 1) (by omega),
-    getElem!_pos ws (j + 2) (by omega), getElem!_pos ws (j + 3) (by omega)]
+  rw [List.drop_eq_getElem_cons (by lia : j < ws.length), List.drop_eq_getElem_cons (by lia : j + 1 < ws.length),
+    List.drop_eq_getElem_cons (by lia : j + 1 + 1 < ws.length), List.drop_eq_getElem_cons (by lia : j + 1 + 1 + 1 < ws.length)]
+  rw [h j (by lia), h (j + 1) (by lia), h (j + 2) (by lia), h (j + 3) (by lia), getElem!_pos ws j (by lia), getElem!_pos ws (j + 1) (by lia),
+    getElem!_pos ws (j + 2) (by lia), getElem!_pos ws (j + 3) (by lia)]
   rw [BitVec.mul_comm (a ^^^ _), BitVec.mul_comm (b ^^^ _), BitVec.mul_comm (c ^^^ _), BitVec.mul_comm (d ^^^ _)]
   rfl
 
 /-- Behind the last round: the four chains folded into one, the words that are left folded into it. -/
 theorem keyFour_end {ws : List (BitVec 64)} {j : Nat} (hj : ws.length < j + 4) (a b c d : BitVec 64) :
     keyFour (ws.drop j) a b c d = restKey (ws.drop j) ((((a ^^^ b) * 11400714819323198485#64 ^^^ c) * 11400714819323198485#64 ^^^ d) * 11400714819323198485#64) := by
-  have hl : (ws.drop j).length < 4 := by rw [List.length_drop]; omega
+  have hl : (ws.drop j).length < 4 := by rw [List.length_drop]; lia
   rw [BitVec.mul_comm (a ^^^ b), BitVec.mul_comm (_ ^^^ c), BitVec.mul_comm (_ ^^^ d)]
   generalize ws.drop j = l at hl ⊢
   match l, hl with
@@ -177,7 +177,7 @@ theorem keyFour_end {ws : List (BitVec 64)} {j : Nat} (hj : ws.length < j + 4) (
   | [_], _ => rfl
   | [_, _], _ => rfl
   | [_, _, _], _ => rfl
-  | _ :: _ :: _ :: _ :: _, h => simp only [List.length_cons] at h; omega
+  | _ :: _ :: _ :: _ :: _, h => simp only [List.length_cons] at h; lia
 
 def KeyRest (v : Node) (j : Nat) (a : BitVec 64) : Prop := restKey ((genKeyWords v).drop j) a = genH64 v
 
@@ -213,15 +213,15 @@ theorem or_two31 {y : Nat} (hy : y < 2 ^ 32) : y ||| 2 ^ 31 = y % 2 ^ 31 + 2 ^ 3
   have hr : y % 2 ^ 31 < 2 ^ 31 := Nat.mod_lt _ (by decide)
   have e1 : 2 ^ 31 * (y / 2 ^ 31) ||| y % 2 ^ 31 = y := by
     rw [← Nat.two_pow_add_eq_or_of_lt hr]
-    omega
-  have hq : y / 2 ^ 31 = 0 ∨ y / 2 ^ 31 = 1 := by omega
+    lia
+  have hq : y / 2 ^ 31 = 0 ∨ y / 2 ^ 31 = 1 := by lia
   have e2 : 2 ^ 31 * (y / 2 ^ 31) ||| 2 ^ 31 = 2 ^ 31 * 1 := by
     rcases hq with h | h <;> rw [h]
     · simp
     · simp
   have e3 : y ||| 2 ^ 31 = (2 ^ 31 * (y / 2 ^ 31) ||| y % 2 ^ 31) ||| 2 ^ 31 := by rw [e1]
   rw [e3, Nat.or_assoc, Nat.or_comm (y % 2 ^ 31), ← Nat.or_assoc, e2, ← Nat.two_pow_add_eq_or_of_lt hr]
-  omega
+  lia
 
 /-- `hash32` of a chunk as `st_gen_var` computes it in `r10`: `shrq $32` of the hash, `orl $0x80000000`. -/
 theorem hash32_reg_var {v : Node} (hv : genVar v = true) :
@@ -229,7 +229,7 @@ theorem hash32_reg_var {v : Node} (hv : genVar v = true) :
       BitVec.ofNat 64 (hash32 v) := by
   apply BitVec.eq_of_toNat_eq
   have hlt := hash32_lt v
-  rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+  rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
   unfold hash32
   rw [hv]
   simp only [ite_true]
@@ -240,7 +240,7 @@ theorem hash32_reg_var {v : Node} (hv : genVar v = true) :
   have hy : (genH64 v).toNat / 2 ^ 32 % 2 ^ 32 < 2 ^ 32 := Nat.mod_lt _ (by decide)
   rw [or_two31 hy]
   have := (genH64 v).isLt
-  omega
+  lia
 
 /-! ## The key decides the chunk -/
 
@@ -250,7 +250,7 @@ theorem leNat_lt : ∀ (bs : List UInt8), leNat bs < 256 ^ bs.length
     have h1 := leNat_lt bs
     have h2 := b.toNat_lt
     simp only [leNat, List.length_cons, Nat.pow_succ]
-    omega
+    lia
 
 theorem leNat_inj : ∀ (bs cs : List UInt8), bs.length = cs.length → leNat bs = leNat cs → bs = cs
   | [], [], _, _ => rfl
@@ -259,18 +259,18 @@ theorem leNat_inj : ∀ (bs cs : List UInt8), bs.length = cs.length → leNat bs
     simp only [List.length_cons] at hl
     have hb := b.toNat_lt
     have hc := c.toNat_lt
-    have e1 : b.toNat = c.toNat := by omega
-    have e2 : leNat bs = leNat cs := by omega
-    rw [UInt8.toNat_inj.mp e1, leNat_inj bs cs (by omega) e2]
+    have e1 : b.toNat = c.toNat := by lia
+    have e2 : leNat bs = leNat cs := by lia
+    rw [UInt8.toNat_inj.mp e1, leNat_inj bs cs (by lia) e2]
   | [], _ :: _, hl, _ => by simp at hl
   | _ :: _, [], hl, _ => by simp at hl
 
 theorem leNat_take8_lt (l : List UInt8) : leNat (l.take 8) < 2 ^ 64 := by
   have h1 := leNat_lt (l.take 8)
-  have h2 : (l.take 8).length ≤ 8 := by simp only [List.length_take]; omega
+  have h2 : (l.take 8).length ≤ 8 := by simp only [List.length_take]; lia
   have h3 : 256 ^ (l.take 8).length ≤ 256 ^ 8 := Nat.pow_le_pow_right (by decide) h2
   have h4 : (256 : Nat) ^ 8 = 2 ^ 64 := by decide
-  omega
+  lia
 
 theorem chunk8_ne {bs : List UInt8} (hb : bs ≠ []) :
     chunk8 bs = BitVec.ofNat 64 (leNat (bs.take 8)) :: chunk8 (bs.drop 8) := by
@@ -280,8 +280,8 @@ theorem chunk8_ne {bs : List UInt8} (hb : bs ≠ []) :
 theorem chunk8_inj : ∀ (n : Nat) (bs cs : List UInt8), bs.length ≤ n → bs.length = cs.length →
     chunk8 bs = chunk8 cs → bs = cs
   | 0, bs, cs, h, hl, _ => by
-    have e1 : bs = [] := List.eq_nil_of_length_eq_zero (by omega)
-    have e2 : cs = [] := List.eq_nil_of_length_eq_zero (by omega)
+    have e1 : bs = [] := List.eq_nil_of_length_eq_zero (by lia)
+    have e2 : cs = [] := List.eq_nil_of_length_eq_zero (by lia)
     rw [e1, e2]
   | n + 1, bs, cs, h, hl, hc => by
     by_cases hb : bs = []
@@ -301,7 +301,7 @@ theorem chunk8_inj : ∀ (n : Nat) (bs cs : List UInt8), bs.length ≤ n → bs.
       have et : bs.take 8 = cs.take 8 := leNat_inj _ _ (by simp only [List.length_take, hl]) e1
       have hp := List.length_pos_iff.mpr hb
       have ed : bs.drop 8 = cs.drop 8 :=
-        chunk8_inj n _ _ (by simp only [List.length_drop]; omega) (by simp only [List.length_drop, hl]) h2
+        chunk8_inj n _ _ (by simp only [List.length_drop]; lia) (by simp only [List.length_drop, hl]) h2
       rw [← List.take_append_drop 8 bs, ← List.take_append_drop 8 cs, et, ed]
 
 theorem pairs_inj : ∀ (l l' : List Nat), l.length = l'.length → (∀ u ∈ l, u < 2 ^ 32) →
@@ -314,7 +314,7 @@ theorem pairs_inj : ∀ (l l' : List Nat), l.length = l'.length → (∀ u ∈ l
   | a :: b :: r, a' :: b' :: r', hl, h1, h2, h => by
     simp only [pairs, List.cons.injEq] at h
     have hp := pack_inj (h1 a (by simp)) (h1 b (by simp)) (h2 a' (by simp)) (h2 b' (by simp)) h.1
-    have hr := pairs_inj r r' (by simp only [List.length_cons] at hl; omega)
+    have hr := pairs_inj r r' (by simp only [List.length_cons] at hl; lia)
       (fun u hu => h1 u (by simp [hu])) (fun u hu => h2 u (by simp [hu])) h.2
     rw [hp.1, hp.2, hr]
   | [], _ :: _, hl, _, _, _ => by simp at hl
@@ -334,7 +334,7 @@ theorem limbList_mod : ∀ (k v w : Nat), limbList k v = limbList k w → v % 2 
     have hp : 2 ^ (64 * (k + 1)) = 2 ^ 64 * 2 ^ (64 * k) := by
       rw [← Nat.pow_add]
       congr 1
-      omega
+      lia
     rw [hp, Nat.mod_mul, Nat.mod_mul, e1, e2]
 
 theorem lt_limbs (n : Nat) : n < 2 ^ (64 * limbs n) := by
@@ -344,8 +344,8 @@ theorem lt_limbs (n : Nat) : n < 2 ^ (64 * limbs n) := by
     subst h
     simp
   · have h1 := Nat.lt_log2_self (n := n)
-    have h2 : 2 ^ (n.log2 + 1) ≤ 2 ^ (64 * (n.log2 / 64 + 1)) := Nat.pow_le_pow_right (by decide) (by omega)
-    omega
+    have h2 : 2 ^ (n.log2 + 1) ≤ 2 ^ (64 * (n.log2 / 64 + 1)) := Nat.pow_le_pow_right (by decide) (by lia)
+    lia
 
 theorem utf8Bytes_inj {x y : String} (h : utf8Bytes x = utf8Bytes y) : x = y := by
   unfold utf8Bytes at h
@@ -365,7 +365,7 @@ theorem var_inj_nat {n m : Nat} (hn : limbs n < 2 ^ 32) (hm : limbs m < 2 ^ 32)
   have e1 : limbs m = limbs n := by
     have := congrArg BitVec.toNat h1
     simp only [BitVec.toNat_ofNat] at this
-    omega
+    lia
   rw [e1] at h2
   have := limbList_mod _ _ _ h2
   have a := lt_limbs m
@@ -382,7 +382,7 @@ theorem var_inj_ls {us vs : List Nat} (hu : us.length < 2 ^ 32) (hv : vs.length 
   have e1 : vs.length = us.length := by
     have := congrArg BitVec.toNat h1
     simp only [BitVec.toNat_ofNat] at this
-    omega
+    lia
   exact pairs_inj vs us e1 hbv hbu h2
 
 theorem var_inj_s {x y : String} (hx : x.utf8ByteSize < 2 ^ 32) (hy : y.utf8ByteSize < 2 ^ 32)
@@ -392,7 +392,7 @@ theorem var_inj_s {x y : String} (hx : x.utf8ByteSize < 2 ^ 32) (hy : y.utf8Byte
   have e1 : y.utf8ByteSize = x.utf8ByteSize := by
     have := congrArg BitVec.toNat h1
     simp only [BitVec.toNat_ofNat] at this
-    omega
+    lia
   apply utf8Bytes_inj
   exact chunk8_inj _ _ _ (Nat.le_refl _) (by rw [gen_utf8Bytes_length, gen_utf8Bytes_length, e1]) h2
 
@@ -405,7 +405,7 @@ theorem bytes_inj {a b : ByteArray} (ha : a.size < 2 ^ 32) (hb : b.size < 2 ^ 32
   have e1 : a.size = b.size := by
     have := congrArg BitVec.toNat h1
     simp only [BitVec.toNat_ofNat] at this
-    omega
+    lia
   apply ByteArray.ext
   exact Array.toList_inj.mp (chunk8_inj _ _ _ (Nat.le_refl _) (by
     rw [Array.length_toList, Array.length_toList]; exact e1) h2)
@@ -417,7 +417,7 @@ theorem var_inj {v w : Node} (hv : genVar v = true) (hw : genVar w = true) (ht :
     (hk : genKeyWords w = genKeyWords v) : w = v := by
   rcases var_cases hv with ⟨n, rfl, hn⟩ | ⟨us, rfl⟩ | ⟨x, rfl⟩ | ⟨b, rfl⟩ <;>
   rcases var_cases hw with ⟨m, rfl, hm⟩ | ⟨vs, rfl⟩ | ⟨y, rfl⟩ | ⟨b', rfl⟩ <;>
-  simp only [tagOf] at ht <;> (try omega) <;>
+  simp only [tagOf] at ht <;> (try lia) <;>
   simp only [Node.fits, Bool.and_eq_true, Bool.not_eq_true', ByteArray.validateUTF8_eq_false_iff,
     decide_eq_true_eq] at hfv hfw
   · rw [var_inj_nat hfv hfw hk]
@@ -439,7 +439,7 @@ theorem varBounds_of_live {st : Store} (hwf : st.WF) {h : Handle} {v : Node} (hv
   · intro u hu
     have := hk u hu
     simp only [Handle] at *
-    omega
+    lia
   · trivial
   · trivial
   · trivial
@@ -457,7 +457,7 @@ theorem varBounds_of_kids {st : Store} (hwf : st.WF) {v : Node} (hk : st.KidsOK 
     have h3 := hwf.top_le
     have h4 := hwf.cap_le
     simp only [Handle] at *
-    omega
+    lia
   · trivial
   · trivial
   · trivial
@@ -485,14 +485,14 @@ theorem itF' {α : Sort _} {c : Prop} [Decidable c] (h : ¬ c) (a b : α) : (if 
 theorem toList_loop' (b : ByteArray) : ∀ (n i : Nat) (r : List UInt8), b.size - i = n →
     ByteArray.toList.loop b i r = r.reverse ++ b.data.toList.drop i
   | 0, i, r, h => by
-    rw [ByteArray.toList.loop, itF' (by omega)]
+    rw [ByteArray.toList.loop, itF' (by lia)]
     rw [List.drop_eq_nil_of_le (by simp only [Array.length_toList]; exact Nat.le_of_lt_succ (by
-      have : b.size = b.data.size := rfl; omega))]
+      have : b.size = b.data.size := rfl; lia))]
     simp
   | n + 1, i, r, h => by
-    rw [ByteArray.toList.loop, itT' (by omega), toList_loop' b n (i + 1) _ (by omega)]
+    rw [ByteArray.toList.loop, itT' (by lia), toList_loop' b n (i + 1) _ (by lia)]
     have hi : i < b.data.toList.length := by
-      simp only [Array.length_toList]; have : b.size = b.data.size := rfl; omega
+      simp only [Array.length_toList]; have : b.size = b.data.size := rfl; lia
     rw [List.drop_eq_getElem_cons hi]
     simp only [List.reverse_cons, List.append_assoc, List.singleton_append]
     congr 2
@@ -522,9 +522,9 @@ theorem chunk8_getD : ∀ (j : Nat) (bs : List UInt8), j < (bs.length + 7) / 8 �
     have hd : List.drop (8 * j) (List.drop 8 bs) = List.drop (8 * (j + 1)) bs := by
       rw [List.drop_drop]
       congr 1
-      omega
+      lia
     rw [chunk8_ne hb, List.getD_cons_succ,
-      chunk8_getD j (bs.drop 8) (by simp only [List.length_drop]; omega), hd]
+      chunk8_getD j (bs.drop 8) (by simp only [List.length_drop]; lia), hd]
 
 theorem pairs_getD : ∀ (l : List Nat), (∀ u ∈ l, u < 2 ^ 32) → ∀ (i : Nat) (hi : i < l.length),
     ((pairs l).getD (i / 2) 0#64).toNat / 2 ^ (32 * (i % 2)) % 2 ^ 32 = l[i]
@@ -532,11 +532,11 @@ theorem pairs_getD : ∀ (l : List Nat), (∀ u ∈ l, u < 2 ^ 32) → ∀ (i : 
   | [a], hl, i, hi => by
     have ha := hl a (by simp)
     simp only [List.length_cons, List.length_nil] at hi
-    have hi0 : i = 0 := by omega
+    have hi0 : i = 0 := by lia
     subst hi0
     show (pack a 0).toNat / 2 ^ 0 % 2 ^ 32 = a
     rw [pack_toNat ha (by decide)]
-    omega
+    lia
   | a :: b :: r, hl, i, hi => by
     have ha := hl a (by simp)
     have hb := hl b (by simp)
@@ -544,17 +544,17 @@ theorem pairs_getD : ∀ (l : List Nat), (∀ u ∈ l, u < 2 ^ 32) → ∀ (i : 
     | 0, _ =>
       show (pack a b).toNat / 2 ^ 0 % 2 ^ 32 = a
       rw [pack_toNat ha hb]
-      omega
+      lia
     | 1, _ =>
       show (pack a b).toNat / 2 ^ 32 % 2 ^ 32 = b
       rw [pack_toNat ha hb]
-      omega
+      lia
     | k + 2, hk =>
-      have e1 : (k + 2) / 2 = k / 2 + 1 := by omega
-      have e2 : (k + 2) % 2 = k % 2 := by omega
+      have e1 : (k + 2) / 2 = k / 2 + 1 := by lia
+      have e2 : (k + 2) % 2 = k % 2 := by lia
       rw [e1, e2]
       simp only [pairs, List.getD_cons_succ, List.getElem_cons_succ]
-      exact pairs_getD r (fun u hu => hl u (by simp [hu])) k (by simp only [List.length_cons] at hk; omega)
+      exact pairs_getD r (fun u hu => hl u (by simp [hu])) k (by simp only [List.length_cons] at hk; lia)
 
 /-! ## The probe of a chunk: the node at an occupied slot, hit, next, the read bound -/
 

@@ -31,7 +31,7 @@ structure Filled (A A' : Area) (a k m : Nat) : Prop where
 
 theorem r_congr {A A' : Area} (h : A'.rc = A.rc) (o j : Nat) : A'.r o j = A.r o j := by simp only [Area.r, h]
 
-theorem Filled.refl {A : Area} (h : A.Wf) (a k : Nat) : Filled A A a k k := ⟨h, rfl, rfl, fun _ _ => rfl, fun _ _ => rfl, fun i h1 h2 => absurd h2 (by omega), fun _ _ _ => rfl⟩
+theorem Filled.refl {A : Area} (h : A.Wf) (a k : Nat) : Filled A A a k k := ⟨h, rfl, rfl, fun _ _ => rfl, fun _ _ => rfl, fun i h1 h2 => absurd h2 (by lia), fun _ _ _ => rfl⟩
 
 theorem setH_nat (A : Area) (i v : Nat) : A.setH i (BitVec.ofNat 32 v).toNat = A.setH i v := by simp only [Area.setH, BitVec.ofNat_toNat, BitVec.setWidth_eq]
 
@@ -57,7 +57,7 @@ theorem Filled.step {A A' : Area} {a k m : Nat} (h : Filled A A' a k (m + 1)) (h
         rw [hh, hp, ite_eq_right he]; rfl
     · by_cases he : m = j
       · subst he; rw [hself]; exact hn
-      · rw [hh, ite_eq_right (by omega)]; exact h.done j (by omega) h2
+      · rw [hh, ite_eq_right (by lia)]; exact h.done j (by lia) h2
     · by_cases he : a + m = j
       · subst he; exact absurd ((h.out _ hj hne).symm.trans h0) hne
       · rw [hh, ite_eq_right he]; exact h.out j hj hne
@@ -66,16 +66,16 @@ theorem Filled.step {A A' : Area} {a k m : Nat} (h : Filled A A' a k (m + 1)) (h
     refine ⟨⟨h.wf, h.rc, h.nx, h.p, h.node, fun j h1 h2 => ?_, h.out⟩, hself⟩
     by_cases he : m = j
     · subst he; exact h0
-    · exact h.done j (by omega) h2
+    · exact h.done j (by lia) h2
 
 /-! ## The share and the place, as the text computes them -/
 
 theorem far_ult (X : BitVec 64) {c : BitVec 64} {cnt : Nat} (hc : c = BitVec.ofNat 64 cnt) (h1 : cnt ≤ 4096) :
     (2097152#64).ult (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 16 (X >>> 24))) * (4096#64 - c)) = askFar X cnt := by
   have e1 : (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 16 (X >>> 24)))).toNat = X.toNat / 2 ^ 24 % 2 ^ 16 := by
-    simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]; omega
+    simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]; lia
   have e2 : (4096#64 - c).toNat = 4096 - cnt := by
-    rw [hc]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    rw [hc]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have e3 : X.toNat / 2 ^ 24 % 2 ^ 16 * (4096 - cnt) < 2 ^ 64 :=
     Nat.lt_of_le_of_lt (Nat.mul_le_mul (Nat.le_of_lt (Nat.mod_lt _ (by decide))) (Nat.sub_le _ _)) (by decide)
   unfold askFar
@@ -90,19 +90,19 @@ theorem mask6 {y : Nat} (hy : y < 2 ^ 25) : y &&& 33554368 = 64 * (y / 64) := by
   intro i
   rw [Nat.testBit_and, Nat.testBit_shiftLeft, Nat.testBit_shiftLeft, Nat.testBit_two_pow_sub_one, show y / 64 = y / 2 ^ 6 from rfl, Nat.testBit_div_two_pow]
   by_cases h : 6 ≤ i
-  · rw [decide_eq_true (show i ≥ 6 from h), Bool.true_and, Bool.true_and, show i - 6 + 6 = i by omega]
+  · rw [decide_eq_true (show i ≥ 6 from h), Bool.true_and, Bool.true_and, show i - 6 + 6 = i by lia]
     by_cases h3 : i - 6 < 19
     · rw [decide_eq_true h3, Bool.and_true]
     · rw [decide_eq_false h3, Bool.and_false]
-      exact (Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hy (Nat.pow_le_pow_right (by decide) (by omega)))).symm
+      exact (Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hy (Nat.pow_le_pow_right (by decide) (by lia)))).symm
   · rw [decide_eq_false (show ¬ i ≥ 6 from h), Bool.false_and, Bool.false_and, Bool.and_false]
 
 theorem place_word (X : BitVec 64) : X >>> 39 &&& 33554368#64 = BitVec.ofNat 64 (64 * askPlace X) := by
   have hX := X.isLt
   apply BitVec.eq_of_toNat_eq
-  rw [BitVec.toNat_and, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, show (33554368#64).toNat = 33554368 from rfl, mask6 (by omega), BitVec.toNat_ofNat]
+  rw [BitVec.toNat_and, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, show (33554368#64).toNat = 33554368 from rfl, mask6 (by lia), BitVec.toNat_ofNat]
   unfold askPlace
-  omega
+  lia
 
 /-- What the hash loop keeps of the registers. -/
 structure KpH (s q : MachineData) : Prop where
@@ -163,14 +163,14 @@ theorem r_h {i : Nat} (hk : XInfixAt code i) (hR : ReadyH b A st a k w t x₀) (
     (hcuts S B b A us a k st img w F t x₀).Region post (.h A' m₀ x) := by
   xenter hk
   obtain ⟨hK, h1, h2, h8, hcx, hf, heq⟩ := hpre
-  obtain ⟨m', rfl⟩ : ∃ m', m₀ = m' + 1 := ⟨m₀ - 1, by omega⟩
+  obtain ⟨m', rfl⟩ : ∃ m', m₀ = m' + 1 := ⟨m₀ - 1, by lia⟩
   have hk14 := hR.k14
   have htop := hR.top
   have hw := hf.wf
-  have hi0 : a + m' < 1024 := by omega
+  have hi0 : a + m' < 1024 := by lia
   have h13 : s.regs.r13.toBitVec = slotAt b a := by rw [hK.r13]; exact hR.r13
   have t0 : IsSlot (s.regs.r13.toBitVec + s.regs.r8.toBitVec - 4#64) b (a + m') := slot_at h13 h8
-  have t1 : IsSlot2 (s.regs.r13.toBitVec + s.regs.r8.toBitVec + 4092#64) b (a + m') := ⟨by rw [← t0.eq]; bv_omega⟩
+  have t1 : IsSlot2 (s.regs.r13.toBitVec + s.regs.r8.toBitVec + 4092#64) b (a + m') := ⟨by rw [← t0.eq]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)⟩
   have aw := slot_wr hR.acc hi0 t0
   have a0 := RdOK.of_wr aw
   have a1 := RdOK.of_wr (slot2_wr hR.acc hi0 t1)
@@ -188,14 +188,14 @@ theorem r_h {i : Nat} (hk : XInfixAt code i) (hR : ReadyH b A st a k w t x₀) (
     have hf1 := (hf.step hi0 (by rw [hnd]; exact hne)).1
     rw [hfl] at hf1 hsucc
     rw [hnd, ite_eq_right hne] at hsucc
-    have hlv := hR.slots.live m' (by omega)
+    have hlv := hR.slots.live m' (by lia)
     rw [← hf.node _ hi0, hnd] at hlv
     xcut (.n A' m' x)
     · exact ⟨⟨hK.rax, hK.rbx, hK.rdx, hK.rsi, hK.rbp, hK.rsp, hK.r11, hK.r12, hK.r13, hK.r14, hK.r15, hK.df, hK.zmms⟩, h2, h8, hcx, hf1, zext (Area.h_val _ _), hlv hne, heq.trans hsucc⟩
     · show m ⊨ TabMem B b A' us _
       simp only [TabMem]; xsep hm
     · show 2 * m' + 1 < 2 * (m' + 1)
-      omega
+      lia
   rename_i hz
   have h0 : A'.h (a + m') = 0 := by
     have h3 := congrArg BitVec.toNat hz
@@ -204,14 +204,14 @@ theorem r_h {i : Nat} (hk : XInfixAt code i) (hR : ReadyH b A st a k w t x₀) (
     by_cases h : A.h (a + m') = 0
     · exact h
     · exact absurd ((hf.out _ hi0 h).symm.trans h0) h
-  have hin : RecIn (A'.p (a + m')) := by rw [hf.p _ hi0]; exact hR.slots.rcd m' (by omega) h00
+  have hin : RecIn (A'.p (a + m')) := by rw [hf.p _ hi0]; exact hR.slots.rcd m' (by lia) h00
   have hnd : A'.nodeOf (a + m') = A'.rh (A'.p (a + m')) := by unfold Area.nodeOf; rw [ite_eq_left h0]
   have hfl : A'.fillNode (a + m') = A'.setH (a + m') (A'.rh (A'.p (a + m'))) := by unfold Area.fillNode; rw [ite_eq_left h0]
-  have hlv := hR.slots.live m' (by omega)
+  have hlv := hR.slots.live m' (by lia)
   rw [← hf.node _ hi0, hnd] at hlv
   have t2 : IsRec (s.regs.rbp.toBitVec + BitVec.setWidth 64 (BitVec.ofNat 32 (A'.p (a + m'))) + 8#64) b (A'.p (a + m')) 2 :=
     IsRec.w2 ⟨by rw [hbp, zext (Area.p_val _ _)]⟩
-  have a2 := RdOK.of_wr (rec_wr (m := 4) hR.acc hin (by omega) t2)
+  have a2 := RdOK.of_wr (rec_wr (m := 4) hR.acc hin (by lia) t2)
   rw [hnd] at hsucc
   xrun hk
   ·
@@ -238,7 +238,7 @@ theorem r_h {i : Nat} (hk : XInfixAt code i) (hR : ReadyH b A st a k w t x₀) (
       rw [hfl, show A'.rh (A'.p (a + m')) = A'.r (A'.p (a + m')) 2 from rfl, ← setH_nat]
       simp only [TabMem]; xsep hm
     · show 2 * m' + 1 < 2 * (m' + 1)
-      omega
+      lia
 
 /-- The term under way, as the header's words and the last frame's record say it. -/
 structure TermAt (A : Area) (img : StoreImg2) (w : HW) (e : Nat) : Prop where
@@ -284,21 +284,21 @@ theorem r_n {i : Nat} (hk : XInfixAt code i) (hR : ReadyH b A st a k w t x₀) (
     have hm1 : m₀ ≠ 0 := fun h0 => by
       subst h0; rw [h8] at hz; exact absurd hz (by decide)
     xcut (.h A' m₀ ((x + BitVec.ofNat 64 (A'.h (a + m₀))) * askMul))
-    · refine ⟨⟨hK.rax, hK.rbx, hK.rdx, hK.rsi, hK.rbp, hK.rsp, hK.r11, hK.r12, hK.r13, hK.r14, hK.r15, hK.df, hK.zmms⟩, by omega, by omega, ?_, ?_, hf, heq⟩
+    · refine ⟨⟨hK.rax, hK.rbx, hK.rdx, hK.rsi, hK.rbp, hK.rsp, hK.r11, hK.r12, hK.r13, hK.r14, hK.r15, hK.df, hK.zmms⟩, by lia, by lia, ?_, ?_, hf, heq⟩
       · show s.regs.r8.toBitVec - 4#64 = _
-        rw [h8]; bv_omega
+        rw [h8]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       · show (s.regs.rdi.toBitVec + s.regs.rcx.toBitVec) * s.regs.r11.toBitVec = _
         rw [hdi, hcx, hr11, BitVec.add_comm]
     · show m ⊨ TabMem B b A' us _
       rw [hmemeq]; simp only [HwC]; xsep hm
     · show 2 * m₀ < 2 * m₀ + 1
-      omega
+      lia
   have hb := ‹img.us.getD s.regs.rdi.toBitVec.toNat 0#32 &&& 1024#32 = 0#32›
   have hz := ‹s.regs.r8.toBitVec = 4#64›
   rw [bit_res hD.ok hlv hdn (beq_iff_eq.mpr hb), ite_eq_left rfl] at heq
   have hm0 : m₀ = 0 := by
     have h3 := congrArg BitVec.toNat (h8.symm.trans hz)
-    simp only [BitVec.toNat_ofNat] at h3; omega
+    simp only [BitVec.toNat_ofNat] at h3; lia
   subst hm0
   obtain ⟨X, hX⟩ : ∃ X, X = (s.regs.rdi.toBitVec + s.regs.rcx.toBitVec) * s.regs.r11.toBitVec := ⟨_, rfl⟩
   rw [← hX]
@@ -324,7 +324,7 @@ theorem r_n {i : Nat} (hk : XInfixAt code i) (hR : ReadyH b A st a k w t x₀) (
       rw [BitVec.toNat_setWidth, hT.run (hrsi.symm.trans hm0)]
       have := hT.run (hrsi.symm.trans hm0)
       have h3 := (BitVec.setWidth 32 w.rk).isLt
-      omega
+      lia
     · rw [hmemeq]; simp only [HwC]; xsep hm
   ·
     rename_i hm0
@@ -332,7 +332,7 @@ theorem r_n {i : Nat} (hk : XInfixAt code i) (hR : ReadyH b A st a k w t x₀) (
     rw [← r_congr hf.rc] at hlt hte
     have hw := hf.wf
     have t2 : IsRec (s.regs.rbp.toBitVec + s.regs.rsi.toBitVec + 4#64) b o 1 := IsRec.w1 ⟨by rw [hbp, hrsi, ho]⟩
-    have a2 := RdOK.of_wr (rec_wr (m := 4) hR.acc hin (by omega) t2)
+    have a2 := RdOK.of_wr (rec_wr (m := 4) hR.acc hin (by lia) t2)
     have hz : (BitVec.setWidth 64 (BitVec.ofNat 32 (A'.r o 1))).toNat = A'.r o 1 := by
       rw [zext (Area.r_val _ _ _), BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (Nat.lt_trans (Area.r_lt _ _ _) (by decide))
     have hi3 : (BitVec.setWidth 64 (BitVec.ofNat 32 (A'.r o 1))).toNat + 3 < img.us.length := by rw [hz]; exact hlt
@@ -340,7 +340,7 @@ theorem r_n {i : Nat} (hk : XInfixAt code i) (hR : ReadyH b A st a k w t x₀) (
     refine exit_runs fun m hm => runs_trans (hgo A' X heq' hnf hf _ ⟨hK.rax, hK.rbx, hK.rdx, hK.rsi, hK.rbp, hK.rsp, hK.r11, hK.r12, hK.r13, hK.r14, hK.r15, hK.df, hK.zmms⟩ hpl ?_ ?_) (fun st hst => Runs.done (Or.inl hst))
     · show (BitVec.setWidth 64 (img.us.getD ((BitVec.setWidth 64 (BitVec.ofNat 32 (A'.r o 1))).toNat + 3) 0#32)).toNat = e
       have h3 := (img.us.getD (A'.r o 1 + 3) 0#32).isLt
-      rw [hz, BitVec.toNat_setWidth, ← hte]; omega
+      rw [hz, BitVec.toNat_setWidth, ← hte]; lia
     · rw [hmemeq]; simp only [HwC]; xsep hm
 
 theorem hash_runs {i : Nat} (hk : XInfixAt code i) (hR : ReadyH b A st a k w t x₀) (hD : Dock S b st img t) (hT : TermAt A img w e) (hc : w.c = BitVec.ofNat 64 cnt) (hc1 : cnt ≤ 4096)

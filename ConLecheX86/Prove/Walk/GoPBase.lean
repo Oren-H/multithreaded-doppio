@@ -73,14 +73,14 @@ theorem frame_fold {r : BitVec 64} {dd : Nat} (h24 : 24 ≤ dd) (hdd : dd < 2 ^ 
   have e0 : r + 24#64 - BitVec.ofNat 64 dd = r - BitVec.ofNat 64 (dd - 24) := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   have e1 : r - BitVec.ofNat 64 (dd - 24) + BitVec.ofNat 64 (dd - 24) = r := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
-  rw [e0, show dd = (dd - 24) + (8 + (8 + 8)) by omega,
-    memRegion_split _ _ _ (by omega), show dd - 24 + (8 + (8 + 8)) - 24 = dd - 24 by omega, e1,
-    memRegion_split _ _ _ (by omega), memRegion_split (r + BitVec.ofNat 64 8) _ _ (by omega)]
+    lia
+  rw [e0, show dd = (dd - 24) + (8 + (8 + 8)) by lia,
+    memRegion_split _ _ _ (by lia), show dd - 24 + (8 + (8 + 8)) - 24 = dd - 24 by lia, e1,
+    memRegion_split _ _ _ (by lia), memRegion_split (r + BitVec.ofNat 64 8) _ _ (by lia)]
   have e2 : r + BitVec.ofNat 64 8 + BitVec.ofNat 64 8 = r + 16#64 := by
     rw [BitVec.add_assoc]; rfl
   rw [e2]
@@ -95,12 +95,12 @@ theorem re_fold {r : BitVec 64} {dd : Nat} (h8 : 8 ≤ dd) (hdd : dd < 2 ^ 64) (
   have e0 : r + 8#64 - BitVec.ofNat 64 dd = r - BitVec.ofNat 64 (dd - 8) := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   have e1 : r - BitVec.ofNat 64 (dd - 8) + BitVec.ofNat 64 (dd - 8) = r := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
-  rw [e0, show dd = (dd - 8) + 8 by omega, memRegion_split _ _ _ (by omega), show dd - 8 + 8 - 8 = dd - 8 by omega,
+    lia
+  rw [e0, show dd = (dd - 8) + 8 by lia, memRegion_split _ _ _ (by lia), show dd - 8 + 8 - 8 = dd - 8 by lia,
     e1, sepConj_comm (memRegion _ _)]
   exact sepConj_mono_left (pointsTo64_memRegion _ _)
 
@@ -170,11 +170,11 @@ theorem proj_kids {st : Store} (hwf : st.WF) {h sn e : Handle} {i : Nat} {E : Ex
 theorem StackAt.down {d j : Nat} {r : BitVec 64} (h : StackAt d r) (hd : d < 2 ^ 64) (hj : j ≤ d) :
     StackAt (d - j) (r - BitVec.ofNat 64 j) := by
   have e : r - BitVec.ofNat 64 j - BitVec.ofNat 64 (d - j) = r - BitVec.ofNat 64 d := by
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have e2 : (r - BitVec.ofNat 64 d - (r - BitVec.ofNat 64 d)).toNat = 0 := by simp
   unfold StackAt
   rw [e]
-  exact ⟨h.1.within (by rw [e2]; omega), h.2.within (by rw [e2]; omega)⟩
+  exact ⟨h.1.within (by rw [e2]; lia), h.2.within (by rw [e2]; lia)⟩
 
 omit [XHost] in
 theorem any_frame {A R : SepProp} {m : Mem 64} (hm : m ⊨ A ∗ R) : m ⊨ anyHeap ∗ R :=
@@ -197,7 +197,7 @@ omit [XHost] in
 theorem frame_fold' {r : BitVec 64} {dd : Nat} (h24 : 24 ≤ dd) (hdd : dd < 2 ^ 64) (a b c : BitVec 64) :
     (r ↦₆₄ c) ∗ memRegion (r - BitVec.ofNat 64 (dd - 8 - 8 - 8)) (dd - 8 - 8 - 8) ∗ ((r + 8#64) ↦₆₄ b) ∗
       ((r + 16#64) ↦₆₄ a) ⊢ memRegion (r + 24#64 - BitVec.ofNat 64 dd) dd := by
-  rw [show dd - 8 - 8 - 8 = dd - 24 by omega]
+  rw [show dd - 8 - 8 - 8 = dd - 24 by lia]
   exact frame_fold h24 hdd a b c
 
 /-- `xdrop h`: from `h : m ⊨ A₁ ∗ (A₂ ∗ (… ∗ R))` close `m ⊨ anyHeap ∗ R` (every part but the last dropped). -/

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Prove.F11.StreamRecs32Meets77
@@ -25,7 +25,7 @@ open ConLecheX86.Compose (HostOf)
 
 /-- **`ib_stream_recs_check` meets `recsCheckIC32 (tierOfM M V) fireFR32 nd` at the map**, from its three
 tier-reading callee contracts at the map's tier. -/
-theorem ib_stream_recs_check32_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
+theorem ib_stream_recs_check32_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version29.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (hN : (ConLecheX86.F2.Prove.F11.nestedOkIC32 (ConLecheX86.F2.Compose.TierM.tierOfMR M V) fireFR32 128).Meets 0
       (Kraken.Labels.label! "ib_stream_nested_ok"))
@@ -42,7 +42,7 @@ theorem ib_stream_recs_check32_atM {ro : Program} [XHost] [HostOf ConLecheX86.Te
     ConLecheX86.F2.Compose.Placed3.inf3t_F11Stream1_ib_stream_rules_shape
   exact ConLecheX86.F2.Prove.F11.StreamRecs32Meets.ib_stream_recs_check_meets32
     (T := ConLecheX86.F2.Compose.TierM.tierOfMR M V) (FR32 := fireFR32) (hk := hk) (nd := nd) (nn := 128)
-    (nt := 192) (nr := 224) (hnd := ⟨by omega, by omega, by omega⟩)
+    (nt := 192) (nr := 224) (hnd := ⟨by lia, by lia, by lia⟩)
     (hS := ConLecheX86.F2.Prove.F11.StreamRulesShape.ib_stream_rules_shape_meets h_rs)
     (hN := hN) (hT := hT) (hR := hR)
     (hFR := fun st st' R R32 m M' n hx =>

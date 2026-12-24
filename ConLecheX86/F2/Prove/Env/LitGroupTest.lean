@@ -114,8 +114,8 @@ theorem body_slot {x : EX} {R : SepProp} {ra : Int64} {t : MachineData} {f : Nat
     X86WP.MemRd (SepProp.Satisfies (Body x R ra t f)) (t.regs.r14.toBitVec + BitVec.ofNat 64 c) .W32 (x.hs.getD i 0#32) := by
   have := X86WP.Heap.MemRd.of_words32_in (P := Body x R ra t f) (a := t.regs.r14.toBitVec + 8192#64) (vs := x.hs)
     (ea := t.regs.r14.toBitVec + BitVec.ofNat 64 c) (off := 4 * i) (by unfold Body ECells HCells; xent)
-    (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega) (by omega) (by omega)
-  rwa [show 4 * i / 4 = i by omega] at this
+    (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia) (by lia) (by lia)
+  rwa [show 4 * i / 4 = i by lia] at this
 
 omit [XHost] in
 /-- The return address, read from the body's memory. -/
@@ -144,7 +144,7 @@ theorem r_nat {k : Nat} (hk : XInfixAt codeNatLit k) (hns : shapeC.Meets 0 (Krak
   subst hpre
   obtain ⟨hal, hdf, hN, hrep, hroom, hacc, harea⟩ := hx
   have hroom48 : x.x.lo.toNat + 48 ≤ s.regs.rsp.toBitVec.toNat := hroom
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 0) (by omega)
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 0) (by lia)
   have hr0 : RdOK s.regs.rsp.toBitVec 8 := by simpa using hsr
   have hH := hacc.2.2
   have hlen : x.x.hs.length = 4096 := hrep.len
@@ -162,14 +162,14 @@ theorem r_nat {k : Nat} (hk : XInfixAt codeNatLit k) (hns : shapeC.Meets 0 (Krak
       natLitM x.x.st x.x.V (sl x.x 3) (sl x.x 4) (sl x.x 5) (sl x.x 73) (sl x.x 69) (sl x.x 74) = b → resB b st →
       st.dmem ⊨ Body x.x R ra s f' → natLitEC.Outcome 0 x R ra s ⟨st, ra⟩ := by
     intro st b f' h1 h2 h3 h4 h5 h6 h7
-    exact ret_eC (by omega) h2 h3 h4 ⟨rfl, rfl, rfl, rfl⟩ h1 (by
+    exact ret_eC (by lia) h2 h3 h4 ⟨rfl, rfl, rfl, rfl⟩ h1 (by
       show resB (natLitM x.x.st x.x.V (sl x.x 3) (sl x.x 4) (sl x.x 5) (sl x.x 73) (sl x.x 69) (sl x.x 74)) st
       rw [h5]; exact h6) h7
-  refine wpS_wk (body_of_entry (sig := sigNat) (c := x) (t := s) (by omega)) ?_
+  refine wpS_wk (body_of_entry (sig := sigNat) (c := x) (t := s) (by lia)) ?_
   xstep 2
-  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (body_slot 8204 3 (by omega) rfl (by decide)) h8204)) WrM.reg32 ?_
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (body_slot 8204 3 (by lia) rfl (by decide)) h8204)) WrM.reg32 ?_
   xstep 1
-  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (body_slot 8484 73 (by omega) rfl (by decide)) h8484)) WrM.reg32 ?_
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (body_slot 8484 73 (by lia) rfl (by decide)) h8484)) WrM.reg32 ?_
   xstep 1
   refine call_eC (sig := sigShape) (a := (⟨sl x.x 3, 4, sl x.x 73, 1⟩ : NSArgs)) (f := x.x.f) hns X86WP.tgt_label
     (by unfold Body ECells HCells; exact Entails.refl _) rfl rfl rfl hdf ⟨rfl, rfl, rfl, rfl⟩ hal hrep (Nat.le_refl _)
@@ -185,9 +185,9 @@ theorem r_nat {k : Nat} (hk : XInfixAt codeNatLit k) (hns : shapeC.Meets 0 (Krak
     refine fin hf1 rfl rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ (b := false) ?_ hz (by unfold Body ECells HCells; exact hm)
     unfold natLitM; rw [show shapeM x.x.st x.x.V (sl x.x 3) 4 (sl x.x 73) 1 = false from hb]; rfl
   have hb1 : shapeM x.x.st x.x.V (sl x.x 3) 4 (sl x.x 73) 1 = true := (res_bool hr1).2 ‹_›
-  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (body_slot 8208 4 (by omega) rfl (by decide)) h8208)) WrM.reg32 ?_
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (body_slot 8208 4 (by lia) rfl (by decide)) h8208)) WrM.reg32 ?_
   xstep 1
-  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (body_slot 8468 69 (by omega) rfl (by decide)) h8468)) WrM.reg32 ?_
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (body_slot 8468 69 (by lia) rfl (by decide)) h8468)) WrM.reg32 ?_
   xstep 1
   refine call_eC (sig := sigShape) (a := (⟨sl x.x 4, 5, sl x.x 69, 1⟩ : NSArgs)) (f := f1) hns X86WP.tgt_label
     (by unfold Body ECells HCells; exact Entails.refl _) rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ hal hrep hf1
@@ -204,9 +204,9 @@ theorem r_nat {k : Nat} (hk : XInfixAt codeNatLit k) (hns : shapeC.Meets 0 (Krak
       (by unfold Body ECells HCells; exact hm)
     unfold natLitM; rw [hb1, show shapeM x.x.st x.x.V (sl x.x 4) 5 (sl x.x 69) 1 = false from hb]; rfl
   have hb2 : shapeM x.x.st x.x.V (sl x.x 4) 5 (sl x.x 69) 1 = true := (res_bool hr2).2 ‹_›
-  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (body_slot 8212 5 (by omega) rfl (by decide)) h8212)) WrM.reg32 ?_
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (body_slot 8212 5 (by lia) rfl (by decide)) h8212)) WrM.reg32 ?_
   xstep 1
-  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (body_slot 8488 74 (by omega) rfl (by decide)) h8488)) WrM.reg32 ?_
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (body_slot 8488 74 (by lia) rfl (by decide)) h8488)) WrM.reg32 ?_
   xstep 1
   refine call_eC (sig := sigShape) (a := (⟨sl x.x 5, 5, sl x.x 74, 1⟩ : NSArgs)) (f := f2) hns X86WP.tgt_label
     (by unfold Body ECells HCells; exact Entails.refl _) rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ hal hrep
@@ -236,7 +236,7 @@ theorem r_ofl {k : Nat} (hk : XInfixAt codeOfList k) (hst : strTableC.Meets 0 (K
   subst hpre
   obtain ⟨hal, hdf, hN, hrep, hroom, hacc, harea⟩ := hx
   have hroom48 : x.x.lo.toNat + 48 ≤ s.regs.rsp.toBitVec.toNat := hroom
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 0) (by omega)
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 0) (by lia)
   have hr0 : RdOK s.regs.rsp.toBitVec 8 := by simpa using hsr
   have hH := hacc.2.2
   have hlen : x.x.hs.length = 4096 := hrep.len
@@ -255,14 +255,14 @@ theorem r_ofl {k : Nat} (hk : XInfixAt codeOfList k) (hst : strTableC.Meets 0 (K
         (sl x.x 73) = b → resB b st →
       st.dmem ⊨ Body x.x R ra s f' → ofListC.Outcome 0 x R ra s ⟨st, ra⟩ := by
     intro st b f' h1 h2 h3 h4 h5 h6 h7
-    exact ret_eC (by omega) h2 h3 h4 ⟨rfl, rfl, rfl, rfl⟩ h1 (by
+    exact ret_eC (by lia) h2 h3 h4 ⟨rfl, rfl, rfl, rfl⟩ h1 (by
       show resB (ofListM x.x.st x.x.V (sl x.x 16) (sl x.x 100) (sl x.x 17) (sl x.x 22) (sl x.x 21) (sl x.x 76)
         (sl x.x 75) (sl x.x 73)) st
       rw [h5]; exact h6) h7
-  refine wpS_wk (body_of_entry (sig := sigOfList) (c := x) (t := s) (by omega)) ?_
+  refine wpS_wk (body_of_entry (sig := sigOfList) (c := x) (t := s) (by lia)) ?_
   xrun hk
   refine call_eC (sig := sigTblAt 16 100) (a := ()) (f := x.x.f) hst X86WP.tgt_label (Entails.refl _) rfl rfl rfl hdf
-    ⟨rfl, rfl, rfl, rfl⟩ hal hrep (Nat.le_refl _) (by show _ + (16 + 16) ≤ _; omega) hacc harea
+    ⟨rfl, rfl, rfl, rfl⟩ hal hrep (Nat.le_refl _) (by show _ + (16 + 16) ≤ _; lia) hacc harea
     ⟨hN 16 (by decide), hN 100 (by decide)⟩ hE ?_
   intro s1 f1 hf1 hr1
   have q0 := body_ra (x := x.x) (R := R) (ra := ra) (t := s) (f := f1)
@@ -273,9 +273,9 @@ theorem r_ofl {k : Nat} (hk : XInfixAt codeOfList k) (hst : strTableC.Meets 0 (K
     refine fin hf1 rfl rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ (b := false) ?_ hz (by unfold Body ECells HCells; exact hm)
     unfold ofListM; rw [show tableM x.x.st x.x.V (sl x.x 16) 1 (sl x.x 100) 2 = false from hb]; rfl
   have hb1 : tableM x.x.st x.x.V (sl x.x 16) 1 (sl x.x 100) 2 = true := (res_bool hr1).2 ‹_›
-  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (body_slot 8260 17 (by omega) rfl (by decide)) h8260)) WrM.reg32 ?_
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (body_slot 8260 17 (by lia) rfl (by decide)) h8260)) WrM.reg32 ?_
   xstep 1
-  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (body_slot 8496 76 (by omega) rfl (by decide)) h8496)) WrM.reg32 ?_
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (body_slot 8496 76 (by lia) rfl (by decide)) h8496)) WrM.reg32 ?_
   xstep 1
   refine call_eC (sig := sigShape) (a := (⟨sl x.x 17, 2, sl x.x 76, 1⟩ : NSArgs)) (f := f1) hns X86WP.tgt_label
     (by unfold Body ECells HCells; exact Entails.refl _) rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ hal hrep hf1
@@ -291,9 +291,9 @@ theorem r_ofl {k : Nat} (hk : XInfixAt codeOfList k) (hst : strTableC.Meets 0 (K
       (by unfold Body ECells HCells; exact hm)
     unfold ofListM; rw [hb1, show shapeM x.x.st x.x.V (sl x.x 17) 2 (sl x.x 76) 1 = false from hb]; rfl
   have hb2 : shapeM x.x.st x.x.V (sl x.x 17) 2 (sl x.x 76) 1 = true := (res_bool hr2).2 ‹_›
-  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (body_slot 8280 22 (by omega) rfl (by decide)) h8280)) WrM.reg32 ?_
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (body_slot 8280 22 (by lia) rfl (by decide)) h8280)) WrM.reg32 ?_
   xstep 1
-  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (body_slot 8492 75 (by omega) rfl (by decide)) h8492)) WrM.reg32 ?_
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (body_slot 8492 75 (by lia) rfl (by decide)) h8492)) WrM.reg32 ?_
   xstep 1
   refine call_eC (sig := sigShape) (a := (⟨sl x.x 22, 2, sl x.x 75, 1⟩ : NSArgs)) (f := f2) hns X86WP.tgt_label
     (by unfold Body ECells HCells; exact Entails.refl _) rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ hal hrep
@@ -311,9 +311,9 @@ theorem r_ofl {k : Nat} (hk : XInfixAt codeOfList k) (hst : strTableC.Meets 0 (K
       (by unfold Body ECells HCells; exact hm)
     unfold ofListM; rw [hb1, hb2, show shapeM x.x.st x.x.V (sl x.x 22) 2 (sl x.x 75) 1 = false from hb]; rfl
   have hb3 : shapeM x.x.st x.x.V (sl x.x 22) 2 (sl x.x 75) 1 = true := (res_bool hr3).2 ‹_›
-  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (body_slot 8276 21 (by omega) rfl (by decide)) h8276)) WrM.reg32 ?_
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (body_slot 8276 21 (by lia) rfl (by decide)) h8276)) WrM.reg32 ?_
   xstep 1
-  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (body_slot 8484 73 (by omega) rfl (by decide)) h8484)) WrM.reg32 ?_
+  refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (body_slot 8484 73 (by lia) rfl (by decide)) h8484)) WrM.reg32 ?_
   xstep 1
   refine call_eC (sig := sigShape) (a := (⟨sl x.x 21, 0, sl x.x 73, 1⟩ : NSArgs)) (f := f3) hns X86WP.tgt_label
     (by unfold Body ECells HCells; exact Entails.refl _) rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ hal hrep hf3'

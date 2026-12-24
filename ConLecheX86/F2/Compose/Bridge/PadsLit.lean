@@ -18,7 +18,7 @@ theorem padsOK_natLit {st st' : Store} {img img' : StoreImg2} {v : Nat} {s : Mac
   · have hv : ¬ v < 2 ^ 64 := by
       rw [Store.genVar_eq_chunk2] at hc
       simp only [Node.chunk2, decide_eq_true_eq] at hc
-      omega
+      lia
     unfold ConLecheX86.F2.Prove.Nat.Node.litPad at hpad
     rw [if_neg hv] at hpad
     exact hpad

@@ -93,7 +93,7 @@ theorem crV_proj_nf {s : Handle} {i : Nat} {e : Handle} (hv : st.viewE? h = some
 end Eqns
 
 /-- A child at least 3 words below its parent is below it. -/
-theorem lt3 {c h : Nat} (hc : c + 3 ≤ h) : c < h := by omega
+theorem lt3 {c h : Nat} (hc : c + 3 ≤ h) : c < h := by lia
 
 /-! ## 2. M4a's walk answers `crV` (the R bits trusted at a boundary view) -/
 
@@ -300,7 +300,7 @@ theorem crSh_leaf_val (hsg : ∀ (s : σ), IndCtx.setStore s (IndCtx.store s) = 
     hwn .natZeroName
   have e5 : (Ind.internNameF2 natSuccName : AM σ Handle) s = .ok (fe.wk.get .natSuccName, s) :=
     hwn .natSuccName
-  obtain ⟨fuel, rfl⟩ : ∃ f, fuel = f + 1 := ⟨fuel - 1, by omega⟩
+  obtain ⟨fuel, rfl⟩ : ∃ f, fuel = f + 1 := ⟨fuel - 1, by lia⟩
   rw [Ind.constsResolveShF2.eq_2]
   simp only [CrRun.bind_apply, CrRun.view_fixed hv, ok_bind]
   cases w with
@@ -369,7 +369,7 @@ theorem crFGo_val (hsg : ∀ (s : σ), IndCtx.setStore s (IndCtx.store s) = s) {
         (hl : match w' with
           | .bvar _ | .sort _ | .natLit _ | .strLit _ | .const _ _ => True
           | _ => False) =>
-      crSh_leaf_val hsg hwf hwk (fuel := coreWalkFuel) (by unfold coreWalkFuel; omega) hv' hl
+      crSh_leaf_val hsg hwf hwk (fuel := coreWalkFuel) (by unfold coreWalkFuel; lia) hv' hl
     rw [Ind.constsResolveFGoShF2.eq_2]
     simp only [CrRun.bind_apply, CrRun.view_fixed hv, ok_bind]
     cases w with

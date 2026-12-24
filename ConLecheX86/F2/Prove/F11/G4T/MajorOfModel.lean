@@ -184,7 +184,7 @@ theorem app_fn_gap {st : Store} (hwf : st.WF) {h f a : Handle} (hv : st.viewE? h
   have := hwf.apart f e1 h e2 he1 he2 hf
   have := ConLecheX86.Prove.Store.two_le_words e1.node
   simp only [Handle] at *
-  omega
+  lia
 
 theorem tagOf_app {σ : RState} {h f a : Handle} (hv : σ.store.viewE? h = some (.app f a)) :
     @tagOf RState T.I h σ = .ok (.app, σ) := by
@@ -233,7 +233,7 @@ theorem getAppFn_hit {σ : RState} (hwf : σ.store.WF) : ∀ (fuel : Nat) {h r :
       · obtain ⟨f, a, rfl⟩ := hap
         by_cases hf : f < h
         · rw [appFnS_app hv hf] at hr
-          have ih := getAppFn_hit hwf fuel (h := f) (by have := app_fn_gap hwf hv; simp only [Handle] at *; omega) hr
+          have ih := getAppFn_hit hwf fuel (h := f) (by have := app_fn_gap hwf hv; simp only [Handle] at *; lia) hr
           rw [show fuel + 1 = fuel.succ from rfl, @getAppFn.eq_2 RState T.I]
           refine (RM.bind_ok (tagOf_app T hv)).trans ?_
           simp only [beq_self_eq_true, ↓reduceIte]
@@ -264,7 +264,7 @@ theorem getAppArgs_hit {σ : RState} (hwf : σ.store.WF) : ∀ (fuel : Nat) {h :
         by_cases hf : f < h
         · rw [appArgsAccS_app hv hf] at hr
           obtain ⟨as, ih, hras⟩ := getAppArgs_hit hwf fuel (h := f)
-            (by have := app_fn_gap hwf hv; simp only [Handle] at *; omega) hr
+            (by have := app_fn_gap hwf hv; simp only [Handle] at *; lia) hr
           refine ⟨as ++ [a], ?_, by rw [hras, List.append_assoc]; rfl⟩
           rw [show fuel + 1 = fuel.succ from rfl, @getAppArgs.eq_2 RState T.I]
           refine (RM.bind_ok (tagOf_app T hv)).trans ?_
@@ -288,7 +288,7 @@ theorem spine_model {σ : RState} (hwf : σ.store.WF) {e : Handle} (he : e < 2 ^
     (hA : Red.appArgsAccS σ.store e [] = some args) :
     @getAppArgs RState T.I coreWalkFuel e σ = .ok (args, σ) ∧
       @getAppFn RState T.I coreWalkFuel e σ = .ok (hd, σ) ∧ args.length = k := by
-  have hf : e < 2 * coreWalkFuel := by simp only [Handle] at he ⊢; unfold coreWalkFuel; omega
+  have hf : e < 2 * coreWalkFuel := by simp only [Handle] at he ⊢; unfold coreWalkFuel; lia
   obtain ⟨as, h1, h2⟩ := getAppArgs_hit T hwf coreWalkFuel hf hA
   rw [List.append_nil] at h2
   subst h2

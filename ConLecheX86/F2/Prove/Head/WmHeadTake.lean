@@ -20,7 +20,7 @@ theorem argAt_end (b : BitVec 64) {c : Nat} (hc : c ≤ 8) : argAt b c = b + 80#
   · intro h
     have h1 := congrArg BitVec.toNat (BitVec.add_right_inj _ |>.mp h)
     simp only [BitVec.toNat_ofNat] at h1
-    omega
+    lia
   · rintro rfl; rfl
 
 /-- The next place up. -/
@@ -29,7 +29,7 @@ theorem argAt_succ (b : BitVec 64) {c : Nat} (hc : c < 8) : argAt b (c + 1) + 4#
 
 /-- A unit that holds a handle, read into a register. -/
 theorem unit_handle {w : BitVec 32} {a : Nat} (h : w = BitVec.ofNat 32 a) (ha : a < 2 ^ 32) : (BitVec.setWidth 64 w).toNat = a := by
-  rw [h, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  rw [h, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
 
 /-- `cmpb $6` of the tag's byte. -/
 theorem lam_of_byte {us : List (BitVec 32)} {h : Nat} {v : NodeE} (htag : ConLecheX86.Prove.Store.fld (hdrAt us h) 0 8 = tagOf (.e v))
@@ -62,16 +62,16 @@ theorem r_take {k : Nat} (hk : XInfixAt code k) (n : Nat) (y : KArgs (KView.with
   have hb15 : s.regs.r15.toBitVec = y.B := by rw [hC.r15]; exact hC.ent.h15
   have hB : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := hb15 ▸ (hC.ent.acc.of_geom hC.geom).1.2.1
   obtain ⟨htag, hfl1, hh1, hh2, hh32⟩ := F2.Prove.F5.Spine.live_facts hok hv
-  have hb : s.regs.r12.toBitVec.toNat + 2 < g.x.img.us.length := by rw [hO.r12]; omega
+  have hb : s.regs.r12.toBitVec.toNat + 2 < g.x.img.us.length := by rw [hO.r12]; lia
   have h8 := hA.le8
   simp only [HMem, KCells, StoreCells2, Loc]
   rw [← hb15]
   have hbn : s.regs.rbp.toBitVec + 80#64 = b + 80#64 := by rw [hC.rbp]
   have hend : s.regs.rsi.toBitVec = s.regs.rbp.toBitVec + 80#64 ↔ i = bs.length := by
-    rw [hrsi, hbn, argAt_end b (by omega)]; omega
+    rw [hrsi, hbn, argAt_end b (by lia)]; lia
   have hne : (s.regs.rsi.toBitVec == s.regs.rbp.toBitVec + 80#64) = false → i < bs.length := fun h => by
     have : i ≠ bs.length := fun e => by rw [hend.mpr e] at h; simp at h
-    omega
+    lia
   have htk' : Taken g.σ.store bs.length w₀ i w := htk
   xrun hk
   ·
@@ -82,7 +82,7 @@ theorem r_take {k : Nat} (hk : XInfixAt code k) (n : Nat) (y : KArgs (KView.with
       rw [← hb15]
       xsep hm
     · show 100 + 32 * j + 1 < 100 + 32 * j + 10 + (bs.length - i)
-      omega
+      lia
   ·
     rename_i h h6
     xcut (.put g Q ts vs j w₀ bs i w)
@@ -92,7 +92,7 @@ theorem r_take {k : Nat} (hk : XInfixAt code k) (n : Nat) (y : KArgs (KView.with
       rw [← hb15]
       xsep hm
     · show 100 + 32 * j + 1 < 100 + 32 * j + 10 + (bs.length - i)
-      omega
+      lia
   ·
     rename_i h h6
     have hlt := hne h
@@ -106,12 +106,12 @@ theorem r_take {k : Nat} (hk : XInfixAt code k) (n : Nat) (y : KArgs (KView.with
       · show (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.r12.toBitVec.toNat + 2) 0#32)).toNat = bd
         exact unit_handle hw2 hbl
       · show s.regs.rsi.toBitVec + 4#64 = _
-        rw [hrsi, show bs.length - i = bs.length - (i + 1) + 1 by omega, argAt_succ b (by omega)]
+        rw [hrsi, show bs.length - i = bs.length - (i + 1) + 1 by lia, argAt_succ b (by lia)]
     · simp only [HMem, KCells, StoreCells2, Loc]
       rw [← hb15]
       xsep hm
     · show 100 + 32 * j + 10 + (bs.length - (i + 1)) < 100 + 32 * j + 10 + (bs.length - i)
-      omega
+      lia
 
 end
 

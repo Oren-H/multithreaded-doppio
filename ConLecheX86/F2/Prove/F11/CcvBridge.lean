@@ -112,10 +112,10 @@ theorem ccvCells_blk (S B : BitVec 64) (d : CcvD) (g : CcvG T) :
   unfold CcvCells Blk.cells
   xent
 
-theorem off_hdr {h c : Nat} (hh : h < c) : 4 * h + 4 ≤ 4 * c := by omega
-theorem off_nflag {n c : Nat} (hn : n + 6 ≤ c) : 4 * n + 16 + 8 ≤ 4 * c := by omega
-theorem lt_nflag {n c : Nat} (hn : n + 6 ≤ c) : n + 4 + 1 < c := by omega
-theorem addr_nflag (n : Nat) : 4 * (n + 4) = 4 * n + 16 := by omega
+theorem off_hdr {h c : Nat} (hh : h < c) : 4 * h + 4 ≤ 4 * c := by lia
+theorem off_nflag {n c : Nat} (hn : n + 6 ≤ c) : 4 * n + 16 + 8 ≤ 4 * c := by lia
+theorem lt_nflag {n c : Nat} (hn : n + 6 ≤ c) : n + 4 + 1 < c := by lia
+theorem addr_nflag (n : Nat) : 4 * (n + 4) = 4 * n + 16 := by lia
 
 /-! ## The instance -/
 

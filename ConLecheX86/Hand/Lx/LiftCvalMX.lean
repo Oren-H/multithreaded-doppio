@@ -47,7 +47,7 @@ def frameMX (M : LMap) (S : BitVec 64) (hs : List (BitVec 32)) (kp : ConLecheX86
     T1MCells S kp.t1m ∗ T2MCells S kp.t2m ∗ ((S + 3840#64) ↦₆₄ kp.irK48) ∗
     ConLecheX86.F2.Prove.Kept.MemoTable.tblCells S kp.mem ∗ ((S + 640#64) ↦₆₄ kp.mem.zmask) ∗
     FrLpu.cells S kp.mem.fr.lpu ∗ FrWsc.cells S kp.mem.fr.wsc ∗ FrLlq.cells S kp.mem.fr.llq ∗
-    FrPwm.cells S kp.mem.fr.pwm ∗ FrXs.cells S kp.mem.fr.xs ∗ FrCtx.cells S kp.mem.fr.ctx ∗ FrAsk.cells S kp.mem.fr.ask ∗ FrHome.cells S kp.mem.fr.home ∗ FrLater.cells S kp.mem.fr.later
+    FrPwm.cells S kp.mem.fr.pwm ∗ FrXs.cells S kp.mem.fr.xs ∗ FrCtx.cells S kp.mem.fr.ctx ∗ FrAsk.cells S kp.mem.fr.ask ∗ FrHome.cells S kp.mem.fr.home ∗ FrLater.cells S kp.mem.fr.later ∗ ((S + 3888#64) ↦₃₂ kp.mem.fr.len)
 
 /-- **The knot's memory at the map is the native's with LX and the frame**: `Lift.CvalM.mem_eqM` with LX's
 cells beside `CtMem` and the cells' `Tie` beside the frame. -/
@@ -183,7 +183,7 @@ theorem coreMS (M : LMap) {L2 : Lim2} (L : WholeLaws L2) {P : StoreTImg → Stor
         rw [hgr.strRes]; exact hl1
       · show a.lo.toNat + 16 ≤ a.lim.toNat
         have : cStackSlack = 331776 := rfl
-        omega
+        lia
     obtain ⟨s1, hfr, hst1, h89⟩ := ConLecheX86.F2.Compose.LinkF8.Ct.link_ctval_put_t89 (s := { a.σ with store := st1 })
       hk1.1.t89 rfl hfok rfl ⟨n, us, hnode1⟩ (k3_lt hok1 hnode1) (Nat.pos_iff_ne_zero.mp hr0) hr32 hput
     obtain ⟨hok', ⟨r, hr⟩, hws, himg'⟩ :=
@@ -277,7 +277,7 @@ theorem cvalKXL_of_nativeGM (M : LMap) {L2 : Lim2} (L : WholeLaws L2)
   ·
     have hf : a.φ < 2 ^ 64 := by
       have : fuelTop = 4611686018427387904 := rfl
-      omega
+      lia
     refine ⟨⟨⟨hok, hF.enter htok henvW.decls, henv, hv, ConLecheX86.Link.decodeE_isSome_of_view hok.wf hv, hf, hl0,
       hl1, fun hb => nameOK_of_rep henv hb, hk.1.walkLen, hk.2.wfit, hk.1.stamps⟩, ⟨hlxOK, FrLx.OK.na hfx htie⟩,
       ConLecheX86.F2.Prove.F5c.Lift.Ilp.LX2.lxb_fit hxA.2⟩, hrdi, ?_, hlim, hneed⟩

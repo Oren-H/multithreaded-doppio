@@ -103,7 +103,7 @@ theorem rd_numArgsS {st : Store} {E : Expr} {h : H} {n : Nat} (hd : st.decodeE h
     obtain ⟨f, a, hv, hf, -, hdf, -⟩ := decodeE_app_inv hd
     rw [Red.numArgsS, hv]; simp only [hf, ↓reduceIte, ihF hdf, Expr.getAppArgs, List.length_append,
       List.length_singleton]
-    congr 1; omega
+    congr 1; lia
   | lit l => cases l <;> (rd_inv hd hX; rw [Red.numArgsS, hX]; simp [Expr.getAppArgs])
   | _ => rd_inv hd hX; rw [Red.numArgsS, hX]; simp [Expr.getAppArgs]
 

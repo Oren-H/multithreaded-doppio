@@ -113,10 +113,10 @@ theorem area72 {lo R : BitVec 64} (h : lo.toNat + 72 ≤ R.toNat) :
         memRegion lo ((R - 56#64 - 16#64).toNat - lo.toNat)) := by
   have hR := R.isLt
   have e1 : (R - 72#64).toNat = R.toNat - 72 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have e2 : (R - 56#64 - 16#64).toNat = R.toNat - 72 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  rw [e1, e2, show R.toNat - (R.toNat - 72) = 72 by omega]
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  rw [e1, e2, show R.toNat - (R.toNat - 72) = 72 by lia]
   exact ConLecheX86.Compose.Bridge.area_split (d := 72) h
 
 theorem putURaw_loc (L : Lim2) (s : RState) (e : Bool) (sl : Slot) (k v : Handle) :
@@ -144,7 +144,7 @@ theorem storePut_pads {st st' : Store} {img img' : StoreImg2} (h : StorePut st s
     obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hs
     obtain ⟨ent, hent, -⟩ := ConLecheX86.Prove.Store.node?_eq_some hv
     have hpos := Node.units_pos ent.node
-    have h2 : u < u + ent.node.units := by omega
+    have h2 : u < u + ent.node.units := by lia
     exact hoff u ent (by rw [hn]; exact hent) ⟨Nat.le_refl _, h2⟩
   · exfalso
     obtain ⟨ent, hent, hen⟩ := ConLecheX86.Prove.Store.node?_eq_some hgn
@@ -153,8 +153,8 @@ theorem storePut_pads {st st' : Store} {img img' : StoreImg2} (h : StorePut st s
     have h3 := ConLecheX86.Compose.Bridge.Kept.three_le_words_e n
     have hu6 : ent.node.units = 2 * (Node.e n).words := by
       rw [hen]; simp only [Node.units, hsm', Bool.false_eq_true, ite_false]
-    have h1 : g ≤ u := by omega
-    have h2 : u < g + ent.node.units := by omega
+    have h1 : g ≤ u := by lia
+    have h2 : u < g + ent.node.units := by lia
     exact hoff g ent (by rw [hn]; exact hent) ⟨h1, h2⟩
 
 variable {V : ConLecheX86.F2.Prove.F7.KView} [XHost] {L2 : ConLecheX86.Model.Lim2}
@@ -166,7 +166,7 @@ omit [XHost] in
 theorem xAfter_geom (x : ConLecheX86.F2.Prove.Kept.XPut.Args) (img' : StoreImg2) :
     (ConLecheX86.F2.Prove.Kept.XPut.xAfter x img').mbase = x.t.mbase ∧
       (ConLecheX86.F2.Prove.Kept.XPut.xAfter x img').slots.length = x.t.slots.length ∧
-      (ConLecheX86.F2.Prove.Kept.XPut.xAfter x img').rbase = x.t.rbase ∧
+      ((ConLecheX86.F2.Prove.Kept.XPut.xAfter x img').rbase, (ConLecheX86.F2.Prove.Kept.XPut.xAfter x img').base2) = (x.t.rbase, x.t.base2) ∧
       (ConLecheX86.F2.Prove.Kept.XPut.xAfter x img').recs.length = x.t.recs.length := by
   unfold ConLecheX86.F2.Prove.Kept.XPut.xAfter
   split
@@ -251,19 +251,19 @@ theorem xPutK_of_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws V)
   obtain ⟨hne0, -, hcap, hl1, ha32⟩ := ConLecheX86.F2.Prove.F7.Infer.Entry.live_facts hsok hla
   obtain ⟨hvne0, -, -, -, hv32⟩ := ConLecheX86.F2.Prove.F7.Infer.Entry.live_facts hsok hlv
   obtain ⟨⟨hSA, -, -, -, hka⟩, -, hstk⟩ := hacc
-  obtain ⟨hwm, hwr, -, -, hwl, -, -⟩ := K.acc hka
+  obtain ⟨hwm, ⟨hwr, -⟩, -, -, hwl, -, -⟩ := K.acc hka
   have hkr := K.krel hkept
   have hneed' : y.lo.toNat + np ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
-  have hR72 : y.lo.toNat + 72 ≤ t.noMem.regs.rsp.toBitVec.toNat := by omega
+  have hR72 : y.lo.toNat + 72 ≤ t.noMem.regs.rsp.toBitVec.toNat := by lia
   let fx : FArgs := ⟨y.σ.store, y.x.img, y.fe, F.ovl y.x.tv y.x.env, F.lit y.x.kept, y.lim, y.lo, y.a.h⟩
   have hfok : ConLecheX86.F2.Prove.Kept.TypePut.FreshOK fx :=
     ⟨hsok, ConLecheX86.Link.decodeE_isSome_of_view hsok.wf2.toWF (Option.get_mem hla), hfo, hfl0, hfl1,
-      fun h0 => (envV_ovl_nil h0) ▸ hname, by show y.lo.toNat + 16 ≤ y.lim.toNat; unfold cStackSlack at hslack; omega⟩
+      fun h0 => (envV_ovl_nil h0) ▸ hname, by show y.lo.toNat + 16 ≤ y.lim.toNat; unfold cStackSlack at hslack; lia⟩
   let xa : ConLecheX86.F2.Prove.Kept.XPut.Args :=
     ⟨fx, K.xi y.x.kept, y.e, y.a.h, y.a.f % 2 ^ 32, y.a.v, K.li y.x.kept, t.noMem.regs.rdx.toBitVec⟩
   have hargsC : ConLecheX86.F2.Prove.Kept.XPut.xPutC.args xa t.noMem :=
     ⟨hdi, rfl, hl1, hcap, by rw [hsi'], by rw [hdx]; exact Nat.mod_eq_of_lt hv32, hfok, hkr.x.ok,
-      (K.lrel hkept).ok, rfl, hR72, fun h => by have h2 : y.a.f % 2 ^ 32 = 4 := h.2; omega⟩
+      (K.lrel hkept).ok, rfl, hR72, fun h => by have h2 : y.a.f % 2 ^ 32 = 4 := h.2; lia⟩
   refine ⟨(xa, t.noMem.regs.rsp.toBitVec - 72#64), putFrameX K F y.S y.B y.x y.φ (F.krest y.S y.B y.x.kept), ?_,
     ⟨hargsC, ?_⟩,
     ⟨⟨by rw [h15, h14]; exact hSA, StackArea.below hstk hR72, hwm, hwr, hwl⟩, stackArea_top hstk hR72⟩, ?_,
@@ -284,7 +284,7 @@ theorem xPutK_of_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws V)
     generalize t.noMem.regs.rsp.toBitVec = R at hR72 ⊢
     have hr := R.isLt
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   · intro s
     show ((∃∗ st' : Store, ∃∗ img' : StoreImg2, ⌜ConLecheX86.F2.Prove.Kept.XPut.Post xa st' img'⌝ ∗
         (fCells t.noMem.regs.r15.toBitVec t.noMem.regs.r14.toBitVec fx img' (t.noMem.regs.rsp.toBitVec - 56#64) ∗
@@ -468,7 +468,7 @@ plain one. -/
 theorem xAfterJ_geom (x : ConLecheX86.F2.Prove.Kept.TypePut.ArgsJ) (img' : StoreImg2) :
     (ConLecheX86.F2.Prove.Kept.TypePut.xAfterJ x img').mbase = x.xt.mbase ∧
       (ConLecheX86.F2.Prove.Kept.TypePut.xAfterJ x img').slots.length = x.xt.slots.length ∧
-      (ConLecheX86.F2.Prove.Kept.TypePut.xAfterJ x img').rbase = x.xt.rbase ∧
+      ((ConLecheX86.F2.Prove.Kept.TypePut.xAfterJ x img').rbase, (ConLecheX86.F2.Prove.Kept.TypePut.xAfterJ x img').base2) = (x.xt.rbase, x.xt.base2) ∧
       (ConLecheX86.F2.Prove.Kept.TypePut.xAfterJ x img').recs.length = x.xt.recs.length := by
   unfold ConLecheX86.F2.Prove.Kept.TypePut.xAfterJ
   split
@@ -583,14 +583,14 @@ theorem typePutK_of_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws
   obtain ⟨hne0, hlen3, hcap, -, ha32⟩ := ConLecheX86.F2.Prove.F7.Infer.Entry.live_facts hsok hla
   obtain ⟨hbne0, -, -, -, hb32⟩ := ConLecheX86.F2.Prove.F7.Infer.Entry.live_facts hsok hlb
   obtain ⟨⟨hSA, -, -, -, hka⟩, -, hstk⟩ := hacc
-  obtain ⟨hwm, hwr, -, -, hwl, hsa1, -⟩ := K.acc hka
+  obtain ⟨hwm, ⟨hwr, -⟩, -, -, hwl, hsa1, -⟩ := K.acc hka
   have hkr := K.krel hkept
   have hneed' : y.lo.toNat + np ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
-  have hR72 : y.lo.toNat + 72 ≤ t.noMem.regs.rsp.toBitVec.toNat := by omega
+  have hR72 : y.lo.toNat + 72 ≤ t.noMem.regs.rsp.toBitVec.toNat := by lia
   let fx : FArgs := ⟨y.σ.store, y.x.img, y.fe, F.ovl y.x.tv y.x.env, F.lit y.x.kept, y.lim, y.lo, y.a.a⟩
   have hfok : ConLecheX86.F2.Prove.Kept.TypePut.FreshOK fx :=
     ⟨hsok, ConLecheX86.Link.decodeE_isSome_of_view hsok.wf2.toWF (Option.get_mem hla), hfo, hfl0, hfl1,
-      fun h0 => (envV_ovl_nil h0) ▸ hname, by show y.lo.toNat + 16 ≤ y.lim.toNat; unfold cStackSlack at hslack; omega⟩
+      fun h0 => (envV_ovl_nil h0) ▸ hname, by show y.lo.toNat + 16 ≤ y.lim.toNat; unfold cStackSlack at hslack; lia⟩
   have hl2 : (y.a.a : Nat) + 2 < y.x.img.us.length := Nat.lt_of_lt_of_le (Nat.lt_succ_self _) hlen3
   let xa : ConLecheX86.F2.Prove.Kept.TypePut.ArgsJ :=
     ⟨fx, K.xi y.x.kept, y.e, y.a.a, y.a.b, K.li y.x.kept, K.t1m y.x.kept⟩
@@ -616,7 +616,7 @@ theorem typePutK_of_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws
     generalize t.noMem.regs.rsp.toBitVec = R at hR72 ⊢
     have hr := R.isLt
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   · intro s
     show ((∃∗ st' : Store, ∃∗ img' : StoreImg2, ⌜ConLecheX86.F2.Prove.Kept.TypePut.PostJ xa st' img'⌝ ∗
         ConLecheX86.F2.Prove.Kept.TypePut.cellsJ t.noMem.regs.r15.toBitVec t.noMem.regs.r14.toBitVec xa

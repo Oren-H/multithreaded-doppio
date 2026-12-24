@@ -194,8 +194,8 @@ theorem stk_call_r9 {dc : Nat} {r tr : BitVec 64} (hsp : tr = r + 72#64) (hstk :
     (_hdc : dc + 88 < 2 ^ 64) : StackAt dc (r - 8) := by
   subst hsp
   have e : r - 8 - BitVec.ofNat 64 dc = r + 72#64 - BitVec.ofNat 64 (dc + 80) := by
-    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; bv_omega
-  refine ⟨hstk.1.within ?_, hstk.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> omega
+    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  refine ⟨hstk.1.within ?_, hstk.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> lia
 
 omit [XHost] in
 
@@ -316,9 +316,9 @@ theorem line_str_r9 (base : BitVec 64) (L : List (BitVec 8)) {o n : Nat} {cs : L
       ((base + BitVec.ofNat 64 o + BitVec.ofNat 64 n) ↦ᵣ (L.drop o).drop n))) := by
   rw [← unbytes_r9 hb]
   conv => lhs; rw [← List.take_append_drop o L]
-  rw [pointsToBytesRO_append, List.length_take, Nat.min_eq_left (by omega)]
+  rw [pointsToBytesRO_append, List.length_take, Nat.min_eq_left (by lia)]
   conv => lhs; rhs; rw [← List.take_append_drop n (L.drop o)]
-  rw [pointsToBytesRO_append, List.length_take, Nat.min_eq_left (by simp; omega)]
+  rw [pointsToBytesRO_append, List.length_take, Nat.min_eq_left (by simp; lia)]
 
 omit [XHost] in
 /-- STRBUF in two parts: the string's bytes, the rest. -/
@@ -335,7 +335,7 @@ theorem sbuf_len_r9 {sb : List (BitVec 8)} {n c : Nat} {cs : List UInt8} (hl : s
     (hb : bytesU (sb.take n) = cs) (hc : cs.length = n) : n ≤ c := by
   have := congrArg List.length hb
   simp only [bytesU, List.length_map, List.length_take, hl, hc] at this
-  omega
+  lia
 
 /-- (`wpS_open4_r9` with a lent part `O` before the existentials, as `lendC`'s post puts it) -/
 theorem wpS_open4l_r9 {α β γ δ : Type} {pr : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop}
@@ -352,10 +352,10 @@ theorem lw_split_r9 (b : BitVec 64) (W : List (BitVec 64)) {o n : Nat} (hon : o 
     (b ↦₆₄* W) = ((b ↦₆₄* W.take o) ∗ (((b + BitVec.ofNat 64 (8 * o)) ↦₆₄* (W.drop o).take n) ∗
       ((b + BitVec.ofNat 64 (8 * o) + BitVec.ofNat 64 (8 * n)) ↦₆₄* (W.drop o).drop n))) := by
   conv => lhs; rw [← List.take_append_drop o W]
-  rw [ConLecheX86.WordArrays.pointsToWords64_append, List.length_take, Nat.min_eq_left (by omega)]
+  rw [ConLecheX86.WordArrays.pointsToWords64_append, List.length_take, Nat.min_eq_left (by lia)]
   conv => lhs; rhs; rw [← List.take_append_drop n (W.drop o)]
   rw [ConLecheX86.WordArrays.pointsToWords64_append, List.length_take,
-    Nat.min_eq_left (by rw [List.length_drop]; omega)]
+    Nat.min_eq_left (by rw [List.length_drop]; lia)]
 
 omit [XHost] in
 theorem lw_join_r9 (b : BitVec 64) (W ws : List (BitVec 64)) {o n : Nat} (hon : o + n ≤ W.length)
@@ -363,14 +363,14 @@ theorem lw_join_r9 (b : BitVec 64) (W ws : List (BitVec 64)) {o n : Nat} (hon : 
     (b ↦₆₄* (W.take o ++ (ws ++ (W.drop o).drop n))) = ((b ↦₆₄* W.take o) ∗
       (((b + BitVec.ofNat 64 (8 * o)) ↦₆₄* ws) ∗
         ((b + BitVec.ofNat 64 (8 * o) + BitVec.ofNat 64 (8 * n)) ↦₆₄* (W.drop o).drop n))) := by
-  rw [ConLecheX86.WordArrays.pointsToWords64_append, List.length_take, Nat.min_eq_left (by omega),
+  rw [ConLecheX86.WordArrays.pointsToWords64_append, List.length_take, Nat.min_eq_left (by lia),
     ConLecheX86.WordArrays.pointsToWords64_append, hws]
 
 omit [XHost] in
 theorem lw_len_r9 (W ws : List (BitVec 64)) {o n : Nat} (hon : o + n ≤ W.length) (hws : ws.length = n) :
     (W.take o ++ (ws ++ (W.drop o).drop n)).length = W.length := by
   simp only [List.length_append, List.length_take, List.length_drop, hws]
-  omega
+  lia
 
 omit [XHost] in
 /-- `k` owned words, each of some value. -/
@@ -458,7 +458,7 @@ omit [XHost] in
 theorem kc_r9 {a : BitVec 64} {n : Nat} {lr : List (BitVec 64)} (hax : a = wd lr 0) (h : a = BitVec.ofNat 64 n)
     (hn : n < 32) : ConLecheX86.Prove.F1.wn lr 0 = n := by
   show (wd lr 0).toNat = n
-  rw [← hax, h, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+  rw [← hax, h, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
 
 set_option hygiene false in
 macro "acut_r9 " n:num : tactic => `(tactic| (

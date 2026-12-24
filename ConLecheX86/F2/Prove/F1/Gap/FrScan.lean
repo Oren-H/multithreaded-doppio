@@ -31,14 +31,14 @@ theorem r_scanG {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F1.FrParse.code 
   have hF' := hF
   obtain ⟨hsp, hal, h14, h15, hdf, hkept, hbx, hbp, hpos, hBl, hok, hrB, hrT, hrP, hrtb, hwtb, hrN, hacc, hstk, hdc⟩ := hF'
   have r0 := rd_at (Q := FrMemG dc x (ListPart x t.regs.r14.toBitVec L ∗ R) ra t (memRegion x.a.tb x.a.pb) x.a.q false s.regs.rsp.toBitVec)
-    (addr := s.regs.rax.toBitVec) a .W8 (by simp only [FrMemG]; xent) (by simp only [Width.bytes]; omega) hrax
-  have hrd : X86WP.RdOK s.regs.rax.toBitVec 1 := by rw [hrax]; exact hrB.sub a 1 (by omega)
+    (addr := s.regs.rax.toBitVec) a .W8 (by simp only [FrMemG]; xent) (by simp only [Width.bytes]; lia) hrax
+  have hrd : X86WP.RdOK s.regs.rax.toBitVec 1 := by rw [hrax]; exact hrB.sub a 1 (by lia)
   xrun hk
   ·
     xcut (.split 0 L e)
     · exact ⟨hF, hL, Or.inl rfl, Nat.zero_le _, h12⟩
     · exact hm
-    · omega
+    · lia
   ·
     rename_i _ hne
     have ha0 : a ≠ 0 := by
@@ -46,20 +46,20 @@ theorem r_scanG {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F1.FrParse.code 
       rw [hrax, hbx] at hne
       simp at hne
     xcut (.scan (a - 1) L e)
-    · refine ⟨hF, hL, h65, by omega, ?_, h12⟩
+    · refine ⟨hF, hL, h65, by lia, ?_, h12⟩
       rw [hrax]
       apply BitVec.eq_of_toNat_eq
       simp only [Width.bits, BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-      omega
+      lia
     · exact hm
-    · omega
+    · lia
   ·
     rename_i hc
     xcut (.split (a + 1) L e)
-    · refine ⟨hF, hL, Or.inr ⟨by omega, byte_lf_fh (by omega) hc⟩, by omega, ?_⟩
+    · refine ⟨hF, hL, Or.inr ⟨by lia, byte_lf_fh (by lia) hc⟩, by lia, ?_⟩
       rw [hrax, BitVec.add_assoc, BitVec.ofNat_add_ofNat]
     · exact hm
-    · omega
+    · lia
 
 set_option maxHeartbeats 4000000 in
 theorem r_splitG {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F1.FrParse.code k) (room : Room) (dc : Nat) (x : FrArgsG V W) (R : SepProp)
@@ -73,9 +73,9 @@ theorem r_splitG {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F1.FrParse.code
     rw [hbp, h12]
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [frmem_tl_fhG]
-  refine wpS_open_region (by have := x.a.hpb; omega) fun T hT => ?_
+  refine wpS_open_region (by have := x.a.hpb; lia) fun T hT => ?_
   rw [← frmem_tl_fhG]
   have hrd : X86WP.RdOK (s.regs.r14.toBitVec + 744#64) 8 := by rw [h14]; exact hrT
   have hrd2 : X86WP.RdOK (s.regs.r14.toBitVec + 2168#64) 8 := by rw [h14]; exact hrP
@@ -90,17 +90,17 @@ theorem r_splitG {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F1.FrParse.code
   · rename_i hc1 hc2
     rw [hcx] at hc1 hc2
     have hlt1 : x.a.B.length - qo < x.a.pb := by
-      simp [BitVec.ult, Nat.mod_eq_of_lt (show x.a.B.length - qo < 2 ^ 64 by omega),
-        Nat.mod_eq_of_lt (show x.a.pb < 2 ^ 64 by omega)] at hc1; omega
+      simp [BitVec.ult, Nat.mod_eq_of_lt (show x.a.B.length - qo < 2 ^ 64 by lia),
+        Nat.mod_eq_of_lt (show x.a.pb < 2 ^ 64 by lia)] at hc1; lia
     have hlt2 : x.a.B.length - qo + 65 ≤ x.a.pb := by
-      simp [BitVec.ult, BitVec.toNat_add, Nat.mod_eq_of_lt (show x.a.B.length - qo < 2 ^ 64 by omega),
-        Nat.mod_eq_of_lt (show x.a.pb < 2 ^ 64 by omega)] at hc2
-      omega
+      simp [BitVec.ult, BitVec.toNat_add, Nat.mod_eq_of_lt (show x.a.B.length - qo < 2 ^ 64 by lia),
+        Nat.mod_eq_of_lt (show x.a.pb < 2 ^ 64 by lia)] at hc2
+      lia
     xcut (.ctest qo 0 T L e)
     · exact ⟨hF, hL, hsplit, hqo, h12, hlt2, Nat.zero_le _, by rw [hcx, Nat.sub_zero],
         by simpa using h12, rfl, hT, rfl⟩
     · simp only [FrMemG]; rw [← h14]; exact hm
-    · omega
+    · lia
 
 set_option maxHeartbeats 4000000 in
 theorem r_ctestG {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F1.FrParse.code k) (room : Room) (dc : Nat) (x : FrArgsG V W) (R : SepProp)
@@ -112,11 +112,11 @@ theorem r_ctestG {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F1.FrParse.code
   have hc := x.a.hpb
   rcases Nat.lt_or_ge i (x.a.B.length - qo) with hi | hi
   · have r0 := rd_at (Q := FrMemG dc x (ListPart x t.regs.r14.toBitVec L ∗ R) ra t (x.a.tb ↦ₛ T) x.a.q false s.regs.rsp.toBitVec) (addr := s.regs.rsi.toBitVec)
-      (qo + i) .W8 (by simp only [FrMemG]; xent) (by simp only [Width.bytes]; omega) hsi
-    have hrd : X86WP.RdOK s.regs.rsi.toBitVec 1 := by rw [hsi]; exact hrB.sub (qo + i) 1 (by omega)
-    have hwd : X86WP.WrOK s.regs.rdi.toBitVec 1 := by rw [hdi]; exact hwT.sub i 1 (by omega)
+      (qo + i) .W8 (by simp only [FrMemG]; xent) (by simp only [Width.bytes]; lia) hsi
+    have hrd : X86WP.RdOK s.regs.rsi.toBitVec 1 := by rw [hsi]; exact hrB.sub (qo + i) 1 (by lia)
+    have hwd : X86WP.WrOK s.regs.rdi.toBitVec 1 := by rw [hdi]; exact hwT.sub i 1 (by lia)
     have w0 := wr_tl_fcG (dc := dc) (x := x) (R := ListPart x t.regs.r14.toBitVec L ∗ R) (ra := ra) (t := t) (q := x.a.q) (b := false) (r := s.regs.rsp.toBitVec)
-      (T := T) (wordOfBytes .W8 (List.take 1 (List.drop (qo + i) x.a.B))) hdi (by omega)
+      (T := T) (wordOfBytes .W8 (List.take 1 (List.drop (qo + i) x.a.B))) hdi (by lia)
     xrun hk
     ·
       rename_i hz
@@ -124,46 +124,46 @@ theorem r_ctestG {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F1.FrParse.code
       rw [hcx] at hz
       have := congrArg BitVec.toNat hz
       simp only [BitVec.toNat_ofNat] at this
-      omega
+      lia
     ·
       xcut (.ctest qo (i + 1)
         (replaceWindow T i 1 (bytesW .W8 (wordOfBytes .W8 (List.take 1 (List.drop (qo + i) x.a.B))))) L e)
       · refine ⟨⟨hsp0, hal, h14, h15, hdf, hkept, hbx, hbp, hn0, hn64, hok, hrB, hrS, hrP, hrT, hwT, hrN, hacc,
-          hstk, hdc⟩, hL, hsp, hqn, h12, hcap, by omega, ?_, ?_, ?_, ?_, ?_⟩
+          hstk, hdc⟩, hL, hsp, hqn, h12, hcap, by lia, ?_, ?_, ?_, ?_, ?_⟩
         · show s.regs.rcx.toBitVec - 1#64 = _
           rw [hcx]; apply BitVec.eq_of_toNat_eq
-          simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+          simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
         · show s.regs.rsi.toBitVec + 1#64 = _
           rw [hsi, BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
-          simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+          simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
         · show s.regs.rdi.toBitVec + 1#64 = _
           rw [hdi, BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
-          simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+          simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
         · (try simp only [replaceWindow, List.length_append, List.length_take, List.length_drop, bytesW_length,
-            Width.bytes]); omega
-        · rw [take1_of_lt (by omega), wob8_fc, bytesW8_fc]
-          exact take_rw_fc (by simp only [List.length_drop]; omega) (by omega) hTk (by simp)
+            Width.bytes]); lia
+        · rw [take1_of_lt (by lia), wob8_fc, bytesW8_fc]
+          exact take_rw_fc (by simp only [List.length_drop]; lia) (by lia) hTk (by simp)
       · exact hm
-      · omega
-  · have hie : i = x.a.B.length - qo := by omega
+      · lia
+  · have hie : i = x.a.B.length - qo := by lia
     have hbp1 : s.regs.rbp.toBitVec - 1#64 = x.a.base + BitVec.ofNat 64 (x.a.B.length - 1) := by
       rw [hbp]
       have e : BitVec.ofNat 64 x.a.B.length = BitVec.ofNat 64 (x.a.B.length - 1) + 1#64 := by
-        apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_ofNat, BitVec.toNat_add]; omega
+        apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_ofNat, BitVec.toNat_add]; lia
       rw [e, ← BitVec.add_assoc, BitVec.add_sub_cancel]
     have r1 := rd_at (Q := FrMemG dc x (ListPart x t.regs.r14.toBitVec L ∗ R) ra t (x.a.tb ↦ₛ T) x.a.q false s.regs.rsp.toBitVec)
       (addr := s.regs.rbp.toBitVec - 1#64)
-      (x.a.B.length - 1) .W8 (by simp only [FrMemG]; xent) (by simp only [Width.bytes]; omega) hbp1
+      (x.a.B.length - 1) .W8 (by simp only [FrMemG]; xent) (by simp only [Width.bytes]; lia) hbp1
     have hrd1 : X86WP.RdOK (s.regs.rbp.toBitVec - 1#64) 1 := by
-      rw [hbp1]; exact hrB.sub (x.a.B.length - 1) 1 (by omega)
-    have hwd : X86WP.WrOK s.regs.rdi.toBitVec 1 := by rw [hdi]; exact hwT.sub i 1 (by omega)
+      rw [hbp1]; exact hrB.sub (x.a.B.length - 1) 1 (by lia)
+    have hwd : X86WP.WrOK s.regs.rdi.toBitVec 1 := by rw [hdi]; exact hwT.sub i 1 (by lia)
     have w1 := wr_tl_fcG (dc := dc) (x := x) (R := ListPart x t.regs.r14.toBitVec L ∗ R) (ra := ra) (t := t) (q := x.a.q) (b := false) (r := s.regs.rsp.toBitVec)
-      (T := T) (10#8) hdi (by omega)
+      (T := T) (10#8) hdi (by lia)
     have hlb : wordOfBytes .W8 (List.take 1 (List.drop (x.a.B.length - 1) x.a.B)) = x.a.B[x.a.B.length - 1] := by
-      rw [take1_of_lt (by omega), wob8_fc]
+      rw [take1_of_lt (by lia), wob8_fc]
     have hgl : x.a.B.getLast? = some x.a.B[x.a.B.length - 1] := by
-      rw [List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by omega)]
-    have hdq : (x.a.B.drop qo).length = i := by simp only [List.length_drop]; omega
+      rw [List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by lia)]
+    have hdq : (x.a.B.drop qo).length = i := by simp only [List.length_drop]; lia
     xrun hk
     ·
       rename_i hz
@@ -174,9 +174,9 @@ theorem r_ctestG {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F1.FrParse.code
       · refine ⟨⟨hsp0, hal, h14, h15, hdf, hkept, hbx, hbp, hn0, hn64, hok, hrB, hrS, hrP, hrT, hwT, hrN, hacc,
           hstk, hdc⟩, hL, hsp, hqn, h12, hcap, ?_, hTl, ?_⟩
         · rw [htl, hdq]; exact hdi
-        · rw [htl, hdq, hTk, List.take_of_length_le (by omega)]
+        · rw [htl, hdq, hTk, List.take_of_length_le (by lia)]
       · exact hm
-      · omega
+      · lia
     ·
       rename_i hz
       rw [hlb] at hz
@@ -189,23 +189,23 @@ theorem r_ctestG {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F1.FrParse.code
           hstk, hdc⟩, hL, hsp, hqn, h12, hcap, ?_, ?_, ?_⟩
         · show s.regs.rdi.toBitVec + 1#64 = _
           rw [htl, List.length_append, hdq, hdi, BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
-          simp only [BitVec.toNat_add, BitVec.toNat_ofNat, List.length_singleton]; omega
+          simp only [BitVec.toNat_add, BitVec.toNat_ofNat, List.length_singleton]; lia
         · (try simp only [replaceWindow, List.length_append, List.length_take, List.length_drop, bytesW_length,
-            Width.bytes]); omega
+            Width.bytes]); lia
         · have hC : (x.a.B.drop qo ++ [0x0A#8]).length = i + 1 := by
             rw [List.length_append, hdq, List.length_singleton]
           have hCt : T.take i = (x.a.B.drop qo ++ [0x0A#8]).take i := by
             rw [hTk, List.take_append, hdq, Nat.sub_self, List.take_zero, List.append_nil]
-          rw [htl, hC, bytesW8_fc, take_rw_fc (by omega) (by omega) hCt (b := 10#8) ?_,
-            List.take_of_length_le (by omega)]
-          simp only [List.getElem_append_right (show (x.a.B.drop qo).length ≤ i by omega), hdq, Nat.sub_self]
+          rw [htl, hC, bytesW8_fc, take_rw_fc (by lia) (by lia) hCt (b := 10#8) ?_,
+            List.take_of_length_le (by lia)]
+          simp only [List.getElem_append_right (show (x.a.B.drop qo).length ≤ i by lia), hdq, Nat.sub_self]
           rfl
       · exact hm
-      · omega
+      · lia
     ·
       rename_i hz
       exfalso
-      rw [hcx, show x.a.B.length - qo - i = 0 by omega] at hz
+      rw [hcx, show x.a.B.length - qo - i = 0 by lia] at hz
       exact absurd hz (by decide)
 
 set_option maxHeartbeats 4000000 in

@@ -57,7 +57,7 @@ theorem lt_2_32_of_node {h : Nat} {ent : Entry} (hwf : st.WF) (he : st.nodes[h]?
   have h2 := hwf.top_le
   have h3 := hwf.cap_le
   have h4 := Node.words_pos ent.node
-  omega
+  lia
 
 end Machine
 

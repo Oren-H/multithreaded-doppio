@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.F7.LeafGoEntry
 import ConLecheX86.F2.Prove.F7.LeafGoEnter
 import ConLecheX86.F2.Prove.F7.LeafGoOut
@@ -35,7 +35,7 @@ theorem leafGo_meets_code {k : Nat} (hk : XInfixAt code k) :
     exact absurd hargs.2.1 (Nat.not_lt_zero _)
   | succ N ih =>
     intro x R ra t hcall hargs hacc hstk
-    have hmem := sysv_call_heap (by omega) hcall
+    have hmem := sysv_call_heap (by lia) hcall
     obtain ⟨hal, hdf, _⟩ := hcall
     exact (cuts2 (N + 1) x R ra t).runs_label (fun
       | .entry => r_entry hk (N + 1) x R ra t
@@ -52,7 +52,7 @@ theorem leafGo_meets_code {k : Nat} (hk : XInfixAt code k) :
       hmem
 
 /-- **`leaf_go` meets `leafGoC N`** on the text of `leaf_guard.s`. -/
-theorem leaf_go_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.leaf_guard k) (N : Nat) :
+theorem leaf_go_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.leaf_guard k) (N : Nat) :
     (ConLecheX86.F2.Prove.F7.IotaB.Leaf.leafGoC N).Meets 0 (Kraken.Labels.label! "leaf_go") :=
   leafGo_meets_code (code_eq_text ▸ hk) N
 

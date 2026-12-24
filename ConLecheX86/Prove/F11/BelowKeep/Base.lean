@@ -1,4 +1,5 @@
 import ConLecheX86.Prove.F11.EnvKeepRead
+import ConLecheX86.M3a.Asks
 import ConLecheX86.Prove.F11.ExtKeep.Base
 
 open Kraken.X64
@@ -263,6 +264,20 @@ theorem kExtKeep_modify {f : RState → RState} (hf : ∀ s, ExtTop s.store (f s
   rw [← hs]
   exact hf s
 
+theorem kExtKeep_asks {α : Type} {m : RM α} (h : KExtKeep m) : KExtKeep (asks m) := fun s s' a hr => h s.asked s' a hr
+
+theorem kExtKeep_asksIf {α : Type} {b : Bool} {m : RM α} (h : KExtKeep m) : KExtKeep (asksIf b m) := by
+  cases b
+  · exact h
+  · exact kExtKeep_asks h
+
+theorem kExtKeep_askGot {α : Type} {m : RM (Option α)} (h : KExtKeep m) : KExtKeep (askGot m) := by
+  unfold askGot
+  refine kExtKeep_bind h (fun o => ?_)
+  split
+  · exact kExtKeep_asks (kExtKeep_pure _)
+  · exact kExtKeep_pure _
+
 /-- **The R-bit walk extends the store**: `resMarkH` answers the store with a new `res` field and nothing else
 changed, or the store itself (`EnvKeepRead.Knot.resMarkH_decl`'s split). -/
 theorem resMarkH_extTop {st : Store} {V : EnvV} {ln : Bool} {ls : Bool × Bool} {k : Handle} {p : Bool × Store}
@@ -369,6 +384,19 @@ theorem kExtKeep_memoU (fe : EnvV) (e : Bool) (sl : Slot) {body : Nat → Handle
       exact kExtKeep_bind (kExtKeep_putUM fe e sl i r) (fun _ => kExtKeep_pure _)
   · exact hb d i
 
+theorem kExtKeep_memoW (fe : EnvV) (e : Bool) {body : Nat → Handle → RM Handle} (hb : ∀ d i, KExtKeep (body d i)) (d : Nat) (i : Handle) : KExtKeep (memoW fe e body d i) := by
+  unfold memoW
+  refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_probeU fe e .whnf i)) (fun o => ?_)
+  split
+  · exact kExtKeep_pure _
+  · refine kExtKeep_bind (kExtKeep_of_stateSame kStateSame_get) (fun _ => kExtKeep_bind (hb d i) (fun r => ?_))
+    refine kExtKeep_bind ?_ (fun _ => kExtKeep_pure _)
+    unfold putWM
+    refine kExtKeep_bind (kExtKeep_of_stateSame kStateSame_get) (fun _ => ?_)
+    split
+    · exact kExtKeep_putUM fe e .whnf i r
+    · exact kExtKeep_modify (fun s => extTop_of_eq (ConLecheX86.Link.RState.xPutW_store ..))
+
 theorem kExtKeep_memoB (fe : EnvV) (e : Bool) {body : Nat → Handle → Handle → RM Bool}
     (hb : ∀ d a b, KExtKeep (body d a b)) (d : Nat) (a b : Handle) :
     KExtKeep (memoB fe e body d a b) := by
@@ -457,7 +485,7 @@ theorem knotH_keepsX (fe : EnvV) {B : Bodies} (hB : BodiesKeepX B) :
     refine kExtKeep_bind (kExtKeep_of_stateSame kStateSame_get) (fun _ => ?_)
     split
     · exact kExtKeep_pure _
-    · exact kExtKeep_memoU fe e .whnf (fun d i => hB.whnf e _ (knotH_keepsX fe hB f e) d i) d i
+    · exact kExtKeep_memoW fe e (fun d i => hB.whnf e _ (knotH_keepsX fe hB f e) d i) d i
 
 end Knot
 

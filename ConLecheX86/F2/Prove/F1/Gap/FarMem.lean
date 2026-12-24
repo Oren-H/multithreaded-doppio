@@ -42,8 +42,8 @@ theorem farRest_zero (S sm : BitVec 64) :
   · unfold AreaCells
     have h1 := three_region (S + 3720#64) 0#64 0#64 0#64
     have h2 := three_region (S + 3776#64) 0#64 0#64 0#64
-    rw [show S + 3720#64 + 8#64 = S + 3728#64 by bv_omega, show S + 3720#64 + 16#64 = S + 3736#64 by bv_omega] at h1
-    rw [show S + 3776#64 + 8#64 = S + 3784#64 by bv_omega, show S + 3776#64 + 16#64 = S + 3792#64 by bv_omega] at h2
+    rw [show S + 3720#64 + 8#64 = S + 3728#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show S + 3720#64 + 16#64 = S + 3736#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h1
+    rw [show S + 3776#64 + 8#64 = S + 3784#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show S + 3776#64 + 16#64 = S + 3792#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h2
     refine entails_trans (sepConj_mono h1 (sepConj_mono_left h2)) (Entails.of_eq ?_)
     ac_rfl
   · rw [List.length_replicate] at hs

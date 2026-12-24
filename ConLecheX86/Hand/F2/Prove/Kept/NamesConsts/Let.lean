@@ -18,11 +18,11 @@ namespace ConLecheX86.Hand.F2.Prove.Kept.NamesConsts
 theorem fr3_let {R : SepProp} {ra : Int64} {p d w : BitVec 64} :
     Fr3 R ra (p - 24#64) d w = memRegion (p - 24#64) 8 ∗ (((p - 16#64) ↦₆₄ w) ∗ ((p ↦₆₄ ra.toBitVec) ∗ (((p - 8#64) ↦₆₄ d) ∗ R))) := by
   unfold Fr3
-  rw [show p - 24#64 + 8#64 = p - 16#64 by bv_omega, show p - 24#64 + 24#64 = p by bv_omega, show p - 24#64 + 16#64 = p - 8#64 by bv_omega]
+  rw [show p - 24#64 + 8#64 = p - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show p - 24#64 + 24#64 = p by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show p - 24#64 + 16#64 = p - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
 
 theorem fr1_let {R : SepProp} {ra : Int64} {p d : BitVec 64} : Fr1 R ra (p - 8#64) d = (p ↦₆₄ ra.toBitVec) ∗ (((p - 8#64) ↦₆₄ d) ∗ R) := by
   unfold Fr1
-  rw [show p - 8#64 + 8#64 = p by bv_omega]
+  rw [show p - 8#64 + 8#64 = p by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
 
 variable [XHost]
 
@@ -41,18 +41,18 @@ theorem r_lett {k : Nat} (hk : XInfixAt goCode k) (x : NArgs) (hch : ChildRuns x
   have hfld := (hG.ar.node x.r.h ent hent).2
   rw [hentv] at hfld
   obtain ⟨h1, h2, h3, d1, d2, d3⟩ := dec_let hv hst.dec
-  have h32 : ∀ c : Handle, c < x.r.h → @LT.lt Nat _ c (2 ^ 32) := by intro c hc; simp only [NArgs.st0] at hl32; simp only [Handle] at hc hr1 ⊢; omega
+  have h32 : ∀ c : Handle, c < x.r.h → @LT.lt Nat _ c (2 ^ 32) := by intro c hc; simp only [NArgs.st0] at hl32; simp only [Handle] at hc hr1 ⊢; lia
   obtain ⟨hu1, hu2⟩ := u64At_pack hfld.1 (h32 _ h1) (h32 _ h2)
   have hu3 := u64At_lo_pack hfld.2 (h32 _ h3)
   have hdi : s.regs.rdi.toBitVec.toNat = x.r.h := by rw [hrdi]; exact hst.rdi
   have hroom := hst.room
-  have hW8 : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := by rw [hrs]; exact hst.wrS 8 (by omega)
-  have hW16 : WrOK (s.regs.rsp.toBitVec - 16#64) 8 := by rw [hrs]; exact hst.wrS 16 (by omega)
+  have hW8 : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := by rw [hrs]; exact hst.wrS 8 (by lia)
+  have hW16 : WrOK (s.regs.rsp.toBitVec - 16#64) 8 := by rw [hrs]; exact hst.wrS 16 (by lia)
   have hR8 : RdOK (s.regs.rsp.toBitVec - 8#64) 8 := RdOK.of_wr hW8
   have hR16 : RdOK (s.regs.rsp.toBitVec - 16#64) 8 := RdOK.of_wr hW16
   simp only [NArgs.st0] at hrB hl32 hu1 hu2 hu3
   try simp only [Handle] at hr1 hr2 hdi
-  have hix2 : s.regs.rdi.toBitVec.toNat + 2 < x.r.us.length := by omega
+  have hix2 : s.regs.rdi.toBitVec.toNat + 2 < x.r.us.length := by lia
   have hCn := kid_unit (x := x) (v := x.st0) (j := 2) hdi (h32 _ h1) hu1
   have hrw : crGo { x.r.st with res := {} } x.r.V x.r.lN x.r.lS {} x.r.h x.r.vis = seqW (Kid x.r ty x.r.vis) fun vis => seqW (Kid x.r w vis) fun vis => seqW (Kid x.r b vis) fun vis =>
       some (true, vis.insert x.r.h) := crGo_let (st := { x.r.st with res := {} }) hst.new hv h1 h2 h3
@@ -63,14 +63,14 @@ theorem r_lett {k : Nat} (hk : XInfixAt goCode k) (x : NArgs) (hch : ChildRuns x
   have hsp8 : s.regs.rsp.toBitVec - 8#64 = t.regs.rsp.toBitVec - 8#64 := by rw [hrs]
   have hsp24 : s.regs.rsp.toBitVec - 24#64 = t.regs.rsp.toBitVec - 24#64 := by rw [hrs]
   have hsN : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat := by rw [hrs]
-  have hsN8 := sub8_toNat (p := s.regs.rsp.toBitVec) (lo := x.r.lo.toNat) (by omega)
+  have hsN8 := sub8_toNat (p := s.regs.rsp.toBitVec) (lo := x.r.lo.toNat) (by lia)
   have hsplit : memRegion x.r.lo ((s.regs.rsp.toBitVec - 8#64).toNat - x.r.lo.toNat) = memRegion (s.regs.rsp.toBitVec - 16#64) 8 ∗
       (memRegion (s.regs.rsp.toBitVec - 24#64) 8 ∗ memRegion x.r.lo ((s.regs.rsp.toBitVec - 24#64).toNat - x.r.lo.toNat)) := by
-    rw [area16 (by omega), show s.regs.rsp.toBitVec - 8#64 - 8#64 = s.regs.rsp.toBitVec - 16#64 by bv_omega, show s.regs.rsp.toBitVec - 8#64 - 16#64 = s.regs.rsp.toBitVec - 24#64 by bv_omega]
+    rw [area16 (by lia), show s.regs.rsp.toBitVec - 8#64 - 8#64 = s.regs.rsp.toBitVec - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show s.regs.rsp.toBitVec - 8#64 - 16#64 = s.regs.rsp.toBitVec - 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   show wpS _ _ _ _ (Satisfies (OMem x R ra t x.st0))
   rw [omem_eq hs hst.rbx]
   unfold NOpen
-  rw [area8 (by omega)]
+  rw [area8 (by lia)]
   simp only [NArgs.st0] at hCn ⊢
   xrun hk
   refine wpS_nown (x := x) (v := x.st0) (c := ty) (F := Fr1 R ra (s.regs.rsp.toBitVec - 8#64) s.regs.rdi.toBitVec) (fun ra' t' hp => hch (x.at x.st0 ty) _ ra' t' h1 hp) ?_ d1 (by xtgt) ?_ ?_ ?_ ?_
@@ -83,8 +83,8 @@ theorem r_lett {k : Nat} (hk : XInfixAt goCode k) (x : NArgs) (hch : ChildRuns x
     intro s1 v1 k1 g1 _ c1
     have k1 : Kid x.r ty x.r.vis = some (true, v1.vis) := k1
     obtain ⟨-, hrB1, -, -, -, hlen1, hl321⟩ := hst.acc hsv g1
-    have hix3 : s.regs.rdi.toBitVec.toNat + 3 < v1.us.length := by omega
-    have hCn1 := kid_unit (x := x) (v := v1) (j := 3) hdi (h32 _ h2) ((keep_unit hst.fix.wf g1 hv (by omega) (by omega)).trans hu2)
+    have hix3 : s.regs.rdi.toBitVec.toNat + 3 < v1.us.length := by lia
+    have hCn1 := kid_unit (x := x) (v := v1) (j := 3) hdi (h32 _ h2) ((keep_unit hst.fix.wf g1 hv (by lia) (by lia)).trans hu2)
     rw [ncells_eq (G := s.regs.rbx.toBitVec) hgR, fr1_let]
     unfold NOpen
     rw [hsplit]
@@ -97,8 +97,8 @@ theorem r_lett {k : Nat} (hk : XInfixAt goCode k) (x : NArgs) (hch : ChildRuns x
     ·
       intro s2 v2 k2 g2 p2 c2
       obtain ⟨-, hrB2, -, -, -, hlen2, hl322⟩ := hst.acc hsv g2
-      have hix6 : s.regs.rdi.toBitVec.toNat + 6 < v2.us.length := by omega
-      have hCn2 := kid_unit (x := x) (v := v2) (j := 6) hdi (h32 _ h3) ((keep_unit hst.fix.wf g2 hv (by omega) (by omega)).trans hu3)
+      have hix6 : s.regs.rdi.toBitVec.toNat + 6 < v2.us.length := by lia
+      have hCn2 := kid_unit (x := x) (v := v2) (j := 6) hdi (h32 _ h3) ((keep_unit hst.fix.wf g2 hv (by lia) (by lia)).trans hu3)
       rw [ncells_eq (G := s.regs.rbx.toBitVec) hgR, fr3_let]
       unfold NOpen
       xrun hk

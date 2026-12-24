@@ -89,11 +89,11 @@ theorem appArgs_length {st : Store} :
           rw [if_pos hf] at hm
           have := ih f hf hr hm
           simp only [List.length_cons] at this
-          omega
+          lia
         · cases hr
       | _ =>
         simp only [Option.some.injEq] at hr hm
-        subst hr hm; omega
+        subst hr hm; lia
 
 /-! ## The parts of the certificate -/
 
@@ -166,7 +166,7 @@ theorem s_go_f {d a b h c us na np nf T0 tb wtb : Nat} {cvc : CValH} {aargs : Li
     (ha : Red.appArgsAccS σ.store a [] = some aargs) :
     structEtaFullHF2 e k fe d a b σ = W e k fe d b c cvc us aargs wtb σ2 := by
   have hlen : aargs.length = np + nf := by
-    have := appArgs_length ha hn; simp at this; omega
+    have := appArgs_length ha hn; simp at this; lia
   have hfn2 := appFnS_ext hx hfn
   have hv2 := hx.viewE? hv
   have hf2 : fe.findV σ2.store c = some (.ctorInfo cvc np nf T0) := by rw [hfs]; exact hf

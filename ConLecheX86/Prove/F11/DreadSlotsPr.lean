@@ -15,9 +15,9 @@ open ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Dread ConLecheX86.Prove.F11.Dre
 
 set_option linter.unusedVariables false
 
-theorem pr_lt32 {a b : Nat} (h : a + 3 ≤ b) (hb : b < 2 ^ 32) : a < 2 ^ 32 := by omega
+theorem pr_lt32 {a b : Nat} (h : a + 3 ≤ b) (hb : b < 2 ^ 32) : a < 2 ^ 32 := by lia
 
-theorem pr_lt3 {a b : Nat} (h : a + 3 ≤ b) : a < b := by omega
+theorem pr_lt3 {a b : Nat} (h : a + 3 ≤ b) : a < b := by lia
 
 /-! ## The room around the SLOT of slot `j` -/
 
@@ -35,12 +35,12 @@ theorem roomS_hole {A M : BitVec 64} {n j : Nat} {sls : List ClassSlot} {Ps : Li
     RoomS A M n j sls Ps top =
       memRegion (A + BitVec.ofNat 64 (24 * j)) 24 ∗ IbList M (mpWords sls) ∗ RoomH A M n j sls Ps top := by
   unfold RoomS RoomH
-  have e1 : 24 * n - 24 * j = 24 + (24 * n - 24 * (j + 1)) := by omega
+  have e1 : 24 * n - 24 * j = 24 + (24 * n - 24 * (j + 1)) := by lia
   have e2 : A + BitVec.ofNat 64 (24 * j) + BitVec.ofNat 64 24 = A + BitVec.ofNat 64 (24 * (j + 1)) := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
-  rw [e1, memRegion_split _ 24 _ (by omega), e2]
+    lia
+  rw [e1, memRegion_split _ 24 _ (by lia), e2]
   ac_rfl
 
 /-- **A `none` of the minor reader**: the room's bytes from `A` to the new top are any. -/
@@ -51,11 +51,11 @@ theorem roomH_none {A M : BitVec 64} {n j : Nat} {sls : List ClassSlot} {Ps : Li
       memRegion top (rt'.toNat - top.toNat) ⊢ memRegion A (rt'.toNat - A.toNat) := by
   have hMl := M.isLt
   have hrl := rt'.isLt
-  rw [← roomS_hole hjn (by omega)]
+  rw [← roomS_hole hjn (by lia)]
   refine entails_trans (sepConj_mono_left (roomS_region hPs hj (Nat.le_of_lt hjn) hM htop)) ?_
-  have := region_join' (a := A) (b := top) (i := top.toNat - A.toNat) (j := rt'.toNat - top.toNat) (by omega)
-    (by omega)
-  rwa [show top.toNat - A.toNat + (rt'.toNat - top.toNat) = rt'.toNat - A.toNat by omega] at this
+  have := region_join' (a := A) (b := top) (i := top.toNat - A.toNat) (j := rt'.toNat - top.toNat) (by lia)
+    (by lia)
+  rwa [show top.toNat - A.toNat + (rt'.toNat - top.toNat) = rt'.toNat - A.toNat by lia] at this
 
 /-- **A minor slot made**: the room at slot `j + 1`. -/
 theorem roomH_minor {A M : BitVec 64} {n j : Nat} {sls : List ClassSlot} {Ps : List (BitVec 64)}

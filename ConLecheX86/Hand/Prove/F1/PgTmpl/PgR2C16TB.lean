@@ -184,8 +184,8 @@ theorem stk_call_r2 {dc : Nat} {r tr : BitVec 64} (hsp : tr = r + 72#64) (hstk :
     StackAt dc (r - 8) := by
   subst hsp
   have e : r - 8 - BitVec.ofNat 64 dc = r + 72#64 - BitVec.ofNat 64 (dc + 80) := by
-    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; bv_omega
-  refine ⟨hstk.1.within ?_, hstk.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> omega
+    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  refine ⟨hstk.1.within ?_, hstk.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> lia
 
 omit [XHost] in
 /-- No LF before `c`: `c` is before the line's LF, inside `L`. -/
@@ -196,7 +196,7 @@ theorem lt_of_nolf_r2 {L : List (BitVec 8)} {c : Nat} (hLA : LineAt L) (h : 0x0A
   · exfalso; apply h
     rw [List.mem_iff_getElem?]
     exact ⟨e, by rw [List.getElem?_take, ite_eq_left_iff.mpr (fun h' => absurd hc h'), he]⟩
-  · omega
+  · lia
 
 /-- A call's post with the lend's part `O` in front of two ghost values: opened. -/
 theorem wpS_open2o_r2 {α β : Type} {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop}
@@ -238,12 +238,12 @@ theorem strAt_size_r2 {base : BitVec 64} {L : List (BitVec 8)} {wi : LImg} {ptr 
     (h : StrAt base L wi ptr s) (hL : L.length < 2 ^ 64) (hsb : wi.sbuf.length = cap) (hcap : cap ≤ 2 ^ 28) :
     s.utf8ByteSize < 2 ^ 64 := by
   rcases h with ⟨o, -, ho, -⟩ | ⟨-, hb⟩
-  · omega
+  · lia
   · have h1 := congrArg List.length hb
     rw [bytes_toList_data_pj] at h1
     simp only [bytesU, List.length_map, List.length_take, hsb] at h1
     simp at h1
-    omega
+    lia
 
 omit [XHost] in
 theorem str_step_r2 {base : BitVec 64} {L : List (BitVec 8)} {wi : LImg} {a : Nat} {x : PsStrC16.StrArgs}
@@ -261,7 +261,7 @@ theorem str_step_r2 {base : BitVec 64} {L : List (BitVec 8)} {wi : LImg} {a : Na
   refine ⟨n, s, h1, h2, h3, h4, h5, h6, h7, ?_⟩
   rcases hwh with ⟨hptr, -, hn, -, hby⟩ | ⟨hptr, -, hby, -⟩
   · left
-    refine ⟨a + 1, by rw [hptr, hp], by omega, ?_⟩
+    refine ⟨a + 1, by rw [hptr, hp], by lia, ?_⟩
     rw [← hL]; exact hby
   · right
     exact ⟨by rw [hptr, hsb], by rw [← hbuf]; exact hby⟩
@@ -320,7 +320,7 @@ theorem meta_step_r2 {L : List (BitVec 8)} {cv n : Nat} {kvs : List (String × J
   have e : (line (L.drop cv)).drop n = line (L.drop (cv + n)) := by
     rw [line_drop_eq_pj hn hnl, List.drop_drop]
     try rw [Nat.add_comm]
-  refine ⟨?_, by rw [List.length_drop] at hn; omega, nolf_add_pj hcv hnl, by rw [← e]; exact hpv⟩
+  refine ⟨?_, by rw [List.length_drop] at hn; lia, nolf_add_pj hcv hnl, by rw [← e]; exact hpv⟩
   rcases Nat.eq_zero_or_pos n with h0 | h0
   · subst h0
     have := parseValue_shorter_pj hpv
@@ -339,7 +339,7 @@ theorem ind_step_r2 {L : List (BitVec 8)} {cv q : Nat} {v : Json}
     try rw [Nat.add_comm]
   rw [hAt.2.2] at hpv
   have hcvL := hAt.1
-  refine ⟨?_, by rw [List.length_drop] at hq; omega, nolf_add_pj hAt.2.1 hnl, by rw [← e]; exact hpv⟩
+  refine ⟨?_, by rw [List.length_drop] at hq; lia, nolf_add_pj hAt.2.1 hnl, by rw [← e]; exact hpv⟩
   rcases Nat.eq_zero_or_pos q with h0 | h0
   · subst h0
     have := parseValue_shorter_pj hpv
@@ -381,7 +381,7 @@ theorem act_eq_r2 {w : BitVec 64} {n c : Nat} (hw : w = BitVec.ofNat 64 n) (hn :
   subst hw
   have := congrArg BitVec.toNat h
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 omit [XHost] in
 /-- `cmpl $c, %eax; je` not taken: the key's action is not `c`. -/
@@ -394,7 +394,7 @@ theorem act_ne_r2 {w : BitVec 64} {n c : Nat} (hw : w = BitVec.ofNat 64 n) (_hn 
   subst hw
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! ## The region `strv` -/
 

@@ -50,7 +50,7 @@ theorem crec_retV {x : CArgs CrecVA} {R : SepProp} {ra : Int64} {t st : MachineD
       memRegion x.x.lo ((t.regs.rsp.toBitVec - 32#64).toNat - x.x.lo.toNat)) ∗ PCells x.x f' ∗ R)) :
     pinCrecVC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, ⟨_, rfl, hres⟩⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 0 = t.regs.rsp.toBitVec by simp, memRegion_zero, emp_sepConj]
   simp only [pinCrecVC, pC, sigV, MachineData.noMem]
   have hm2 : st.dmem ⊨ memRegion t.regs.rsp.toBitVec 8 ∗
@@ -145,7 +145,7 @@ theorem crec_jmpV (hV : PinCv.pinCvC.Meets 0 (Kraken.Labels.label! "pin_cv_ok"))
   have ht32 : c.cv.type < 2 ^ 32 := by rw [← hcrec.2.2.2.1]; exact Nat.mod_lt _ (by decide)
   have hstk : StackOK 0 sj := by
     show StackAt 0 sj.regs.rsp.toBitVec
-    rw [hrsp]; exact hsa.guard (by omega)
+    rw [hrsp]; exact hsa.guard (by lia)
   refine hV.use (x := ⟨x.x.S + 8192#64, x.x.hs, x.a.b, base, ws, fld (ws.getD (o + 1) 0#64) 32 32⟩)
     (R := jFrameV x R t.regs.rsp.toBitVec Rest f1 v1 v2 v3) (ra := ra)
     (PinCv.call0 (by rw [hrsp]; exact hal) hdf (by rw [hrsp]; exact hm)) ?_ ?_ hstk ?_
@@ -184,15 +184,15 @@ theorem r_entryV {k : Nat} (hk : XInfixAt PinCv.codeC k) (hF : envFindC.Meets 0 
   simp only [pinCrecVC, pC, sigV, MachineData.noMem] at hneed hdi hsi hdx hcx
   rw [crec_preV]
   rw [← hsp]
-  rw [stack_split x.x.lo s.regs.rsp.toBitVec 32 (by omega), region32]
-  have hst : StackAt 32 s.regs.rsp.toBitVec := hsa.guard (by omega)
+  rw [stack_split x.x.lo s.regs.rsp.toBitVec 32 (by lia), region32]
+  have hst : StackAt 32 s.regs.rsp.toBitVec := hsa.guard (by lia)
   have h14' := hsaved.2.2.2.2.1
   have h15' := hsaved.2.2.2.2.2
   obtain ⟨hrd32, hwr32⟩ := hst
-  have hw8 : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := hwr32.within (by bv_omega)
-  have hw16 : WrOK (s.regs.rsp.toBitVec - 16#64) 8 := hwr32.within (by bv_omega)
-  have hw24 : WrOK (s.regs.rsp.toBitVec - 24#64) 8 := hwr32.within (by bv_omega)
-  have hw32 : WrOK (s.regs.rsp.toBitVec - 32#64) 8 := hwr32.within (by bv_omega)
+  have hw8 : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := hwr32.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  have hw16 : WrOK (s.regs.rsp.toBitVec - 16#64) 8 := hwr32.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  have hw24 : WrOK (s.regs.rsp.toBitVec - 24#64) 8 := hwr32.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  have hw32 : WrOK (s.regs.rsp.toBitVec - 32#64) 8 := hwr32.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
   have hrep0 := hrep
   obtain ⟨himg, henv, hokv, hpins, hfuel, -⟩ := hrep0
   rw [← h14, ← h15]
@@ -201,10 +201,10 @@ theorem r_entryV {k : Nat} (hk : XInfixAt PinCv.codeC k) (hF : envFindC.Meets 0 
   case hd => decide
   case hmem =>
     simp only [envFindC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by bv_omega, memRegion_zero]
+    rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), memRegion_zero]
     xnormt
     xent
-  case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; bv_omega
+  case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   case hdf => exact hdf
   case hargs =>
     refine ⟨⟨himg, henv, node_of_decodeN hdN, ?_⟩, hfuel⟩
@@ -215,7 +215,7 @@ theorem r_entryV {k : Nat} (hk : XInfixAt PinCv.codeC k) (hF : envFindC.Meets 0 
     rw [h14, h15]; exact ⟨hsacc, heacc⟩
   case hstk =>
     show StackAt 0 (s.regs.rsp.toBitVec - 24#64 - 8)
-    rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by bv_omega]
+    rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     refine ⟨?_, ?_⟩ <;> simp only [BitVec.ofNat_eq_ofNat, BitVec.sub_zero, Nat.zero_add]
     · exact RdOK.of_wr hw32
     · exact hw32
@@ -245,13 +245,13 @@ theorem r_entryV {k : Nat} (hk : XInfixAt PinCv.codeC k) (hF : envFindC.Meets 0 
       obtain ⟨base, ws, lim, o, Rest, hax, hdx1, hcrec, hlim, hEC, hwrB, hgeo⟩ :=
         crec_where henv heacc hfind s.regs.r14.toBitVec
       have ho6 := hcrec.1
-      rw [hEC, crec_cells base ws o (by omega), ← hax]
+      rw [hEC, crec_cells base ws o (by lia), ← hax]
       have hrA : RdOK s1.regs.rax.toBitVec 32 := by
-        rw [hax]; exact (RdOK.of_wr hwrB).sub (8 * o) 32 (by omega)
+        rw [hax]; exact (RdOK.of_wr hwrB).sub (8 * o) 32 (by lia)
       have hnz : s1.regs.rax.toBitVec ≠ 0#64 := ConLecheX86.F2.Prove.Env.CRecAt.rax_ne_zero henv hfind
       xrun hk
       · refine exit_end fun m2 hm2 => ?_
-        rw [hax, ← crec_cells base ws o (by omega), ← hEC, hsp, h14, h15] at hm2
+        rw [hax, ← crec_cells base ws o (by lia), ← hEC, hsp, h14, h15] at hm2
         refine crec_retV (f' := f1) (v1 := s.regs.r12.toBitVec) (v2 := s.regs.rbp.toBitVec)
           (v3 := s.regs.rbx.toBitVec) hf1 (by rw [← hsp]; exact hneed)
           (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) rfl (by exact hsaved) (by exact hkept) ?_
@@ -259,7 +259,7 @@ theorem r_entryV {k : Nat} (hk : XInfixAt PinCv.codeC k) (hF : envFindC.Meets 0 
         show (0#64 : BitVec 64) = _
         rw [crecModelV_eq, crecModel_findV (a := toA x.a) hokv hdN, show (toA x.a).n = x.a.n from rfl, hfv, crecModelO_kind_ne (a := toA x.a) (kind_ne' hcrec hdx (by assumption))]; rfl
       · refine exit_end fun m2 hm2 => ?_
-        rw [hax, ← crec_cells base ws o (by omega), ← hEC, hsp, h14, h15] at hm2
+        rw [hax, ← crec_cells base ws o (by lia), ← hEC, hsp, h14, h15] at hm2
         refine crec_retV (f' := f1) (v1 := s.regs.r12.toBitVec) (v2 := s.regs.rbp.toBitVec)
           (v3 := s.regs.rbx.toBitVec) hf1 (by rw [← hsp]; exact hneed)
           (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) rfl (by exact hsaved) (by exact hkept) ?_
@@ -267,7 +267,7 @@ theorem r_entryV {k : Nat} (hk : XInfixAt PinCv.codeC k) (hF : envFindC.Meets 0 
         show (0#64 : BitVec 64) = _
         rw [crecModelV_eq, crecModel_findV (a := toA x.a) hokv hdN, show (toA x.a).n = x.a.n from rfl, hfv, crecModelO_cnt_ne (a := toA x.a) (kind_eq' hcrec hdx (by assumption)) (Or.inl (k_ctor hdx (by assumption))) hcrec.2.2.2.2 hP32 hF32 (c3_ne hcx hP32 hF32 (by assumption))]; rfl
       · refine exit_runs fun m1 hm1 => ?_
-        rw [hax, ← crec_cells base ws o (by omega), hsp, h14, h15] at hm1
+        rw [hax, ← crec_cells base ws o (by lia), hsp, h14, h15] at hm1
         have hkind := kind_eq' hcrec hdx (by assumption)
         obtain ⟨C, hC⟩ := ConLecheX86.Link.SharedL.findV_decCI hokv hfv
         refine crec_jmpV hV (v1 := s.regs.r12.toBitVec) (v2 := s.regs.rbp.toBitVec) (v3 := s.regs.rbx.toBitVec) _
@@ -284,7 +284,7 @@ theorem r_entryV {k : Nat} (hk : XInfixAt PinCv.codeC k) (hF : envFindC.Meets 0 
         rw [crecModelV_eq, crecModel_findV (a := toA x.a) hokv hdN, show (toA x.a).n = x.a.n from rfl, hfv]
         exact crecModelO_cv (a := toA x.a) hkind hcrec.2.2.2.2 hP32 hF32 (fun _ => c3_eq hcx hP32 hF32 (by assumption))
       · refine exit_runs fun m1 hm1 => ?_
-        rw [hax, ← crec_cells base ws o (by omega), hsp, h14, h15] at hm1
+        rw [hax, ← crec_cells base ws o (by lia), hsp, h14, h15] at hm1
         have hkind := kind_eq' hcrec hdx (by assumption)
         obtain ⟨C, hC⟩ := ConLecheX86.Link.SharedL.findV_decCI hokv hfv
         refine crec_jmpV hV (v1 := s.regs.r12.toBitVec) (v2 := s.regs.rbp.toBitVec) (v3 := s.regs.rbx.toBitVec) _
@@ -301,7 +301,7 @@ theorem r_entryV {k : Nat} (hk : XInfixAt PinCv.codeC k) (hF : envFindC.Meets 0 
         rw [crecModelV_eq, crecModel_findV (a := toA x.a) hokv hdN, show (toA x.a).n = x.a.n from rfl, hfv]
         exact crecModelO_cv (a := toA x.a) hkind hcrec.2.2.2.2 hP32 hF32 (fun h => absurd h (k_not_cr hdx (by assumption) (by assumption)))
       · refine exit_end fun m2 hm2 => ?_
-        rw [hax, ← crec_cells base ws o (by omega), ← hEC, hsp, h14, h15] at hm2
+        rw [hax, ← crec_cells base ws o (by lia), ← hEC, hsp, h14, h15] at hm2
         refine crec_retV (f' := f1) (v1 := s.regs.r12.toBitVec) (v2 := s.regs.rbp.toBitVec)
           (v3 := s.regs.rbx.toBitVec) hf1 (by rw [← hsp]; exact hneed)
           (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) rfl (by exact hsaved) (by exact hkept) ?_
@@ -309,7 +309,7 @@ theorem r_entryV {k : Nat} (hk : XInfixAt PinCv.codeC k) (hF : envFindC.Meets 0 
         show (0#64 : BitVec 64) = _
         rw [crecModelV_eq, crecModel_findV (a := toA x.a) hokv hdN, show (toA x.a).n = x.a.n from rfl, hfv, crecModelO_cnt_ne (a := toA x.a) (kind_eq' hcrec hdx (by assumption)) (Or.inr (k_recr hdx (by assumption))) hcrec.2.2.2.2 hP32 hF32 (c3_ne hcx hP32 hF32 (by assumption))]; rfl
       · refine exit_runs fun m1 hm1 => ?_
-        rw [hax, ← crec_cells base ws o (by omega), hsp, h14, h15] at hm1
+        rw [hax, ← crec_cells base ws o (by lia), hsp, h14, h15] at hm1
         have hkind := kind_eq' hcrec hdx (by assumption)
         obtain ⟨C, hC⟩ := ConLecheX86.Link.SharedL.findV_decCI hokv hfv
         refine crec_jmpV hV (v1 := s.regs.r12.toBitVec) (v2 := s.regs.rbp.toBitVec) (v3 := s.regs.rbx.toBitVec) _
@@ -333,7 +333,7 @@ theorem pinCrec_meets_codeV {k : Nat} (hk : XInfixAt PinCv.codeC k)
     (hV : PinCv.pinCvC.Meets 0 (Kraken.Labels.label! "pin_cv_ok")) :
     pinCrecVC.Meets 0 (Kraken.Labels.label! "pin_crec_ok") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cutsV x R ra t).runs_label (fun | .entry => r_entryV hk hF hV x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem

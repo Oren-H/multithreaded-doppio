@@ -34,7 +34,7 @@ theorem wob8_toNat (a : BitVec 8) : (wordOfBytes .W8 [a]).toNat = a.toNat := by
   rw [BitVec.toNat_ofInt]
   have ha := a.isLt
   simp only [UInt8.toNat_ofBitVec, Int.zero_mul, Int.zero_add]
-  omega
+  lia
 
 /-- A load of width `w` at `off` inside read-only bytes, at an address written as the rule computes it. -/
 theorem rd_at {Q F : SepProp} {a : BitVec 64} {L : List (BitVec 8)} (off : Nat) (w : Width)
@@ -57,13 +57,13 @@ theorem byte32_toNat {L : List (BitVec 8)} {off : Nat} (h : off < L.length) :
     (BitVec.setWidth 32 (wordOfBytes .W8 ((L.drop off).take 1))).toNat = L[off].toNat := by
   rw [BitVec.toNat_setWidth, wob8_at h]
   have := L[off].isLt
-  omega
+  lia
 
 theorem byte64_toNat {L : List (BitVec 8)} {off : Nat} (h : off < L.length) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (wordOfBytes .W8 ((L.drop off).take 1)))).toNat = L[off].toNat := by
   rw [BitVec.toNat_setWidth, byte32_toNat h]
   have := L[off].isLt
-  omega
+  lia
 
 /-- A byte compared with a 32-bit constant below 256. -/
 theorem byte_eq_of {L : List (BitVec 8)} {off n : Nat} (h : off < L.length) (hn : n < 256)
@@ -73,7 +73,7 @@ theorem byte_eq_of {L : List (BitVec 8)} {off n : Nat} (h : off < L.length) (hn 
   have := congrArg BitVec.toNat he
   rw [byte32_toNat h, BitVec.toNat_ofNat] at this
   rw [this, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem byte_ne_of {L : List (BitVec 8)} {off n : Nat} (h : off < L.length) (hn : n < 256)
     (he : (BitVec.setWidth 32 (wordOfBytes .W8 ((L.drop off).take 1)) == BitVec.ofNat 32 n) = false) :
@@ -82,16 +82,16 @@ theorem byte_ne_of {L : List (BitVec 8)} {off n : Nat} (h : off < L.length) (hn 
   have : BitVec.setWidth 32 (wordOfBytes .W8 ((L.drop off).take 1)) = BitVec.ofNat 32 n := by
     apply BitVec.eq_of_toNat_eq
     rw [byte32_toNat h, hc, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-    omega
+    lia
   simp [this] at he
 
 /-- `p + k - p` is `k`, for `k` below `2^64`. -/
 theorem off_toNat {p : BitVec 64} {k : Nat} (hk : k < 2 ^ 64) : (p + BitVec.ofNat 64 k - p).toNat = k := by
-  rw [BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat]; omega
+  rw [BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat]; lia
 
 /-- The LF of the line invariant bounds a run of non-LF bytes. -/
 theorem lt_lf {L : List (BitVec 8)} {e i : Nat} (he : L[e]? = some 0x0A#8) (hi : i < L.length)
-    (hne : ∀ j (hj : j ≤ i), L[j]'(by omega) ≠ 0x0A#8) : i < e := by
+    (hne : ∀ j (hj : j ≤ i), L[j]'(by lia) ≠ 0x0A#8) : i < e := by
   have hel : e < L.length := by
     rcases Nat.lt_or_ge e L.length with h | h
     · exact h
@@ -114,15 +114,15 @@ theorem ofBitVec_toNat (a : BitVec 8) : (UInt8.ofBitVec a).toNat = a.toNat := rf
 
 /-- `line` of a list that starts with `k` non-LF bytes is those bytes followed by `line` of the rest. -/
 theorem line_drop {L : List (BitVec 8)} {k : Nat} (hk : k ≤ L.length)
-    (h : ∀ j (hj : j < k), L[j]'(by omega) ≠ 0x0A#8) :
+    (h : ∀ j (hj : j < k), L[j]'(by lia) ≠ 0x0A#8) :
     line L = bytesU (L.take k) ++ line (L.drop k) := by
   induction k generalizing L with
   | zero => simp [line, bytesU]
   | succ k ih =>
     match L, hk with
     | a :: L', hk =>
-      have ha : a ≠ 0x0A#8 := h 0 (by omega)
-      have ih' := ih (L := L') (by simp at hk; omega) (fun j hj => h (j + 1) (by omega))
+      have ha : a ≠ 0x0A#8 := h 0 (by lia)
+      have ih' := ih (L := L') (by simp at hk; lia) (fun j hj => h (j + 1) (by lia))
       have hne : (UInt8.ofBitVec a != 10) = true := by
         simp only [bne_iff_ne, ne_eq]
         intro he; apply ha

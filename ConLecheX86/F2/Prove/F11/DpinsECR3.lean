@@ -83,10 +83,10 @@ theorem r_wantallE {k : Nat} (hk : XInfixAt code k) {nd : Nat} (H : Hyps T nd) (
       have h1 : (BitVec.setWidth 32 s.regs.r8.toBitVec).toNat < (BitVec.setWidth 32 s.regs.rdx.toBitVec).toNat := by
         simpa [BitVec.ult] using hlt
       simp only [BitVec.toNat_setWidth] at h1
-      rw [Nat.mod_eq_of_lt (by omega : s.regs.r8.toBitVec.toNat < 2 ^ 32),
-        Nat.mod_eq_of_lt (by omega : s.regs.rdx.toBitVec.toNat < 2 ^ 32)] at h1
-      omega
-    have hb : s.regs.r8.toBitVec.toNat < g.lv.length := by omega
+      rw [Nat.mod_eq_of_lt (by lia : s.regs.r8.toBitVec.toNat < 2 ^ 32),
+        Nat.mod_eq_of_lt (by lia : s.regs.rdx.toBitVec.toNat < 2 ^ 32)] at h1
+      lia
+    have hb : s.regs.r8.toBitVec.toNat < g.lv.length := by lia
     xrun hk
     xcut (.wantscan w g want j 0)
     · refine ⟨?_, henv⟩
@@ -102,16 +102,16 @@ theorem r_wantallE {k : Nat} (hk : XInfixAt code k) {nd : Nat} (H : Hyps T nd) (
         rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (Nat.lt_trans (BitVec.isLt _) (by decide)), Nat.sub_zero]
         exact hwok.2.2.2.1
     · exact memC_back T hdi hm
-    · simp only [meas]; omega
+    · simp only [meas]; lia
   ·
     rename_i hge
     have hjk : j = a.a.p.k := by
       have h1 : ¬ (BitVec.setWidth 32 s.regs.r8.toBitVec).toNat < (BitVec.setWidth 32 s.regs.rdx.toBitVec).toNat := by
         simpa [BitVec.ult] using hge
       simp only [BitVec.toNat_setWidth] at h1
-      rw [Nat.mod_eq_of_lt (by omega : s.regs.r8.toBitVec.toNat < 2 ^ 32),
-        Nat.mod_eq_of_lt (by omega : s.regs.rdx.toBitVec.toNat < 2 ^ 32)] at h1
-      omega
+      rw [Nat.mod_eq_of_lt (by lia : s.regs.r8.toBitVec.toNat < 2 ^ 32),
+        Nat.mod_eq_of_lt (by lia : s.regs.rdx.toBitVec.toNat < 2 ^ 32)] at h1
+      lia
     have hnr : a.a.p.recs.length < 2 ^ 32 := by
       have := hwok.2.2.2.1; unfold ShNR at this; rw [← this]; exact BitVec.isLt _
     xcut (.gotall w g want 0)
@@ -130,8 +130,8 @@ theorem r_wantallE {k : Nat} (hk : XInfixAt code k) {nd : Nat} (H : Hyps T nd) (
         exact hwok.2.2.2.1
     · exact memC_back T hdi hm
     · simp only [meas, stg, Nat.sub_zero]
-      have : a.a.p.recs.length * (a.a.p.k + 2) ≤ 2 ^ 32 * (2 ^ 32 + 2) := Nat.mul_le_mul (by omega) (by omega)
-      omega
+      have : a.a.p.recs.length * (a.a.p.k + 2) ≤ 2 ^ 32 * (2 ^ 32 + 2) := Nat.mul_le_mul (by lia) (by lia)
+      lia
 
 theorem r_wantscanE {k : Nat} (hk : XInfixAt code k) {nd : Nat} (H : Hyps T nd) (a : IArgs T PinsA)
     (R : SepProp) (ra : Int64) (t : MachineData) (w : W) (g : G T) (want : List Handle) (j c : Nat) :
@@ -145,21 +145,21 @@ theorem r_wantscanE {k : Nat} (hk : XInfixAt code k) {nd : Nat} (H : Hyps T nd) 
   have hrwl : w.rw.length = 6 * a.a.p.recs.length := hRN.1
   by_cases hcn : c < a.a.p.recs.length
   · have hrdR : RdOK s.regs.rsi.toBitVec 48 := by
-      rw [hrsi]; exact hwacc.2.2.2.1.sub (48 * c) 48 (by omega)
+      rw [hrsi]; exact hwacc.2.2.2.1.sub (48 * c) 48 (by lia)
     refine ConLecheX86.Prove.F11.Pins.R3.wpS_mem (M' := Satisfies (((s.regs.rsi.toBitVec ↦₆₄ᵣ w.rw.getD (6 * c) 0#64) ∗
         ((s.regs.rsi.toBitVec + 16#64) ↦₆₄ᵣ w.rw.getD (6 * c + 2) 0#64)) ∗
         MemC T a w R ra t g (some g.L) none none s.regs.rsp.toBitVec)) (fun m hm => ?_) ?_
-    · rw [hrsi]; exact memC_ro T (ConLecheX86.Prove.F11.Pins.R3.rs_cells a.a w c (by omega)) hm
+    · rw [hrsi]; exact memC_ro T (ConLecheX86.Prove.F11.Pins.R3.rs_cells a.a w c (by lia)) hm
     have hnr : a.a.p.recs.length < 2 ^ 32 := by
       have := hwok.2.2.2.1; unfold ShNR at this; rw [← this]; exact BitVec.isLt _
     have hk32 : a.a.p.k < 2 ^ 32 := by have := hwok.2.1; unfold ShK at this; rw [← this]; exact BitVec.isLt _
-    have hrc : s.regs.rcx.toBitVec.toNat ≠ 0 := by omega
+    have hrc : s.regs.rcx.toBitVec.toNat ≠ 0 := by lia
     xrun hk
     ·
       rename_i hz
       exfalso
       have : (BitVec.setWidth 32 s.regs.rcx.toBitVec).toNat = 0 := by rw [hz]; rfl
-      rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by omega)] at this
+      rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by lia)] at this
       exact hrc this
     ·
       rename_i hne hge
@@ -169,15 +169,15 @@ theorem r_wantscanE {k : Nat} (hk : XInfixAt code k) {nd : Nat} (H : Hyps T nd) 
         exact ⟨⟨htsp, hrbx, h14, h15, hdf, hkept, hS, hB, hs0e, hal, hwok, hwacc, hrep, hgeo, hka, hext, hφ, hext_pk, hrt,
           hroom, hlok⟩, hwant, hown, hdi, hdx, hr8, hj, hprev, hax, scan_next T hrsi hcx hcn hnr⟩
       · exact ConLecheX86.Prove.F11.Pins.R3.memC_drop (hm : m ⊨ _ ∗ MemC T a w R ra t g (some g.L) none none s.regs.rsp.toBitVec)
-      · simp only [meas]; omega
+      · simp only [meas]; lia
     ·
       rename_i hne hlt heq
       have htgt : (a.a.p.recs[c]).tgt < a.a.p.k := by
         have h1 : (BitVec.setWidth 32 (w.rw.getD (6 * c + 2) 0#64)).toNat <
             (BitVec.setWidth 32 s.regs.rdx.toBitVec).toNat := by simpa [BitVec.ult] using hlt
         rw [show (BitVec.setWidth 32 (w.rw.getD (6 * c + 2) 0#64)).toNat = (a.a.p.recs[c]).tgt from hRT.2 c hcn,
-          BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by omega)] at h1
-        omega
+          BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by lia)] at h1
+        lia
       have hname : want.getD j 0 = (a.a.p.recs[c]).cvR.name := by
         have h1 := congrArg BitVec.toNat heq
         rw [show (BitVec.setWidth 32 (w.rw.getD (6 * c) 0#64)).toNat = (a.a.p.recs[c]).cvR.name from hRN.2 c hcn,
@@ -192,10 +192,10 @@ theorem r_wantscanE {k : Nat} (hk : XInfixAt code k) {nd : Nat} (H : Hyps T nd) 
       · refine ⟨?_, henv⟩
         dsimp only [pre]
         refine ⟨⟨htsp, hrbx, h14, h15, hdf, hkept, hS, hB, hs0e, hal, hwok, hwacc, hrep, hgeo, hka, hext, hφ, hext_pk, hrt,
-          hroom, hlok⟩, hwant, hown, hdi, hdx, ?_, by omega, ?_⟩
+          hroom, hlok⟩, hwant, hown, hdi, hdx, ?_, by lia, ?_⟩
         · show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.r8.toBitVec + 1#32)).toNat = j + 1
           simp only [BitVec.toNat_setWidth, BitVec.toNat_add, BitVec.toNat_ofNat, hr8]
-          omega
+          lia
         · intro j' hj'
           rcases Nat.lt_succ_iff_lt_or_eq.1 hj' with h | h
           · exact hprev j' h
@@ -204,8 +204,8 @@ theorem r_wantscanE {k : Nat} (hk : XInfixAt code k) {nd : Nat} (H : Hyps T nd) 
       · simp only [meas]
         have e : (a.a.p.k - j) * (a.a.p.recs.length + 2) =
             (a.a.p.k - (j + 1)) * (a.a.p.recs.length + 2) + (a.a.p.recs.length + 2) := by
-          rw [show a.a.p.k - j = (a.a.p.k - (j + 1)) + 1 by omega, Nat.succ_mul]
-        omega
+          rw [show a.a.p.k - j = (a.a.p.k - (j + 1)) + 1 by lia, Nat.succ_mul]
+        lia
     ·
       xcut (.wantscan w g want j (c + 1))
       · refine ⟨?_, henv⟩
@@ -213,9 +213,9 @@ theorem r_wantscanE {k : Nat} (hk : XInfixAt code k) {nd : Nat} (H : Hyps T nd) 
         exact ⟨⟨htsp, hrbx, h14, h15, hdf, hkept, hS, hB, hs0e, hal, hwok, hwacc, hrep, hgeo, hka, hext, hφ, hext_pk, hrt,
           hroom, hlok⟩, hwant, hown, hdi, hdx, hr8, hj, hprev, hax, scan_next T hrsi hcx hcn hnr⟩
       · exact ConLecheX86.Prove.F11.Pins.R3.memC_drop (hm : m ⊨ _ ∗ MemC T a w R ra t g (some g.L) none none s.regs.rsp.toBitVec)
-      · simp only [meas]; omega
+      · simp only [meas]; lia
   ·
-    have hrc0 : s.regs.rcx.toBitVec = 0#64 := BitVec.eq_of_toNat_eq (by rw [hcx]; simp; omega)
+    have hrc0 : s.regs.rcx.toBitVec = 0#64 := BitVec.eq_of_toNat_eq (by rw [hcx]; simp; lia)
     xrun hk
     · xend
       exact outE_end T ConLecheX86.Prove.Exit.GiveUp.reject h14 h15 hdf hkept

@@ -37,7 +37,7 @@ theorem t168_classFeR_go_ovl (p : BlockShape) :
     · rw [classFeR.go, ho]
       simp [EnvV.push, EnvV.pushOvl, List.append_assoc]
     · simp [hlen]
-    · rw [classFeR.go, hp]; simp; omega
+    · rw [classFeR.go, hp]; simp; lia
 
 /-- **The temporary recursors, popped, land exactly on the view they were pushed onto.** -/
 theorem t168_classFeR_pop (p : BlockShape) (cvGs : List CValH) (recCls : List Nat) (fe : EnvV) :

@@ -15,7 +15,7 @@ theorem pcAt_k (W : List (BitVec 64)) (i : Nat) : (pcAt W i).k < 2 ^ 32 := by
   show (W.getD (5 * i + 4) 0#64 >>> 32).toNat < _
   rw [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]
   have := (W.getD (5 * i + 4) 0#64).isLt
-  omega
+  lia
 
 /-! ## The loads of a piece -/
 
@@ -29,21 +29,21 @@ theorem pcAt_rd {B a : BitVec 64} {W : List (BitVec 64)} {F : SepProp} {i : Nat}
     MemRd (Satisfies ((B ↦₆₄* W) ∗ F)) (a + 32#64) .W32 (BitVec.ofNat 32 (pcAt W i).x) ∧ MemRd (Satisfies ((B ↦₆₄* W) ∗ F)) (a + 36#64) .W32 (BitVec.ofNat 32 (pcAt W i).k) ∧
     MemRd (Satisfies ((B ↦₆₄* W) ∗ F)) (a + 32#64) .W64 (W.getD (5 * i + 4) 0#64) := by
   have q : ∀ j, j < 5 → MemRd (Satisfies ((B ↦₆₄* W) ∗ F)) (a + BitVec.ofNat 64 (8 * j)) .W64 (W.getD (5 * i + j) 0#64) := fun j hj => by
-    have := X86WP.Heap.MemRd.of_words64_in (P := (B ↦₆₄* W) ∗ F) (F := F) (entails_refl _) (addr_off (j := 8 * j) ha (by omega)) (by omega) (by omega)
-    rwa [show (40 * i + 8 * j) / 8 = 5 * i + j by omega] at this
+    have := X86WP.Heap.MemRd.of_words64_in (P := (B ↦₆₄* W) ∗ F) (F := F) (entails_refl _) (addr_off (j := 8 * j) ha (by lia)) (by lia) (by lia)
+    rwa [show (40 * i + 8 * j) / 8 = 5 * i + j by lia] at this
   have h0 := q 0 (by decide)
   rw [show BitVec.ofNat 64 (8 * 0) = 0#64 from rfl, BitVec.add_zero] at h0
   refine ⟨h0, q 1 (by decide), q 2 (by decide), q 3 (by decide), ?_, ?_, q 4 (by decide)⟩
-  · have := X86WP.Heap.MemRd.of_words64_in_at (P := (B ↦₆₄* W) ∗ F) (F := F) (w := .W32) (entails_refl _) (addr_off (j := 32) ha (by omega))
-      (by simp only [Width.bytes]; omega) (by omega)
-    rw [show (40 * i + 32) / 8 = 5 * i + 4 by omega, show (40 * i + 32) % 8 = 0 by omega] at this
+  · have := X86WP.Heap.MemRd.of_words64_in_at (P := (B ↦₆₄* W) ∗ F) (F := F) (w := .W32) (entails_refl _) (addr_off (j := 32) ha (by lia))
+      (by simp only [Width.bytes]; lia) (by lia)
+    rw [show (40 * i + 32) / 8 = 5 * i + 4 by lia, show (40 * i + 32) % 8 = 0 by lia] at this
     have e : BitVec.ofNat 32 (pcAt W i).x = BitVec.setWidth 32 (W.getD (5 * i + 4) 0#64 >>> (8 * 0)) := by
       show BitVec.ofNat 32 (BitVec.setWidth 32 (W.getD (5 * i + 4) 0#64)).toNat = _
       rw [BitVec.ofNat_toNat, BitVec.setWidth_eq]; rfl
     rw [e]; exact this
-  · have := X86WP.Heap.MemRd.of_words64_in_at (P := (B ↦₆₄* W) ∗ F) (F := F) (w := .W32) (entails_refl _) (addr_off (j := 36) ha (by omega))
-      (by simp only [Width.bytes]; omega) (by omega)
-    rw [show (40 * i + 36) / 8 = 5 * i + 4 by omega, show (40 * i + 36) % 8 = 4 by omega] at this
+  · have := X86WP.Heap.MemRd.of_words64_in_at (P := (B ↦₆₄* W) ∗ F) (F := F) (w := .W32) (entails_refl _) (addr_off (j := 36) ha (by lia))
+      (by simp only [Width.bytes]; lia) (by lia)
+    rw [show (40 * i + 36) / 8 = 5 * i + 4 by lia, show (40 * i + 36) % 8 = 4 by lia] at this
     have e : BitVec.ofNat 32 (pcAt W i).k = BitVec.setWidth 32 (W.getD (5 * i + 4) 0#64 >>> (8 * 4)) := by
       apply BitVec.eq_of_toNat_eq
       show (BitVec.ofNat 32 (W.getD (5 * i + 4) 0#64 >>> 32).toNat).toNat = _
@@ -52,13 +52,13 @@ theorem pcAt_rd {B a : BitVec 64} {W : List (BitVec 64)} {F : SepProp} {i : Nat}
 
 /-- A piece's bytes are accessible. -/
 theorem piece_wr [XHost] {B a : BitVec 64} {n i : Nat} (h : WrOK B (40 * n)) (ha : a = At B i) (hi : i < n) : WrOK a 40 := by
-  rw [ha]; exact h.sub (40 * i) 40 (by omega)
+  rw [ha]; exact h.sub (40 * i) 40 (by lia)
 
 theorem piece_rd [XHost] {B a : BitVec 64} {n i : Nat} (h : RdOK B (40 * n)) (ha : a = At B i) (hi : i < n) : RdOK a 40 := by
   rw [ha, At]; exact fun j hj => by
-    have := h (40 * i + j) (by omega)
+    have := h (40 * i + j) (by lia)
     have e : ((B + BitVec.ofNat 64 (40 * i)).toNat + j) % 2 ^ 64 = (B.toNat + (40 * i + j)) % 2 ^ 64 := by
-      rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
     rwa [← e] at this
 
 def mv (W : List (BitVec 64)) (j i : Nat) : List (BitVec 64) :=
@@ -75,24 +75,24 @@ theorem getD_set_ne {l : List (BitVec 64)} {i j : Nat} {v : BitVec 64} (h : i �
 
 theorem pcAt_mv {W : List (BitVec 64)} {j i : Nat} (hj : 5 * j + 5 ≤ W.length) : pcAt (mv W j i) j = pcAt W i := by
   have e0 : (mv W j i).getD (5 * j) 0#64 = W.getD (5 * i) 0#64 := by
-    unfold mv; iterate 4 rw [getD_set_ne (by omega)]
-    rw [getD_set_eq (by omega)]
+    unfold mv; iterate 4 rw [getD_set_ne (by lia)]
+    rw [getD_set_eq (by lia)]
   have e1 : (mv W j i).getD (5 * j + 1) 0#64 = W.getD (5 * i + 1) 0#64 := by
-    unfold mv; iterate 3 rw [getD_set_ne (by omega)]
-    rw [getD_set_eq (by simp only [List.length_set]; omega)]
+    unfold mv; iterate 3 rw [getD_set_ne (by lia)]
+    rw [getD_set_eq (by simp only [List.length_set]; lia)]
   have e2 : (mv W j i).getD (5 * j + 2) 0#64 = W.getD (5 * i + 2) 0#64 := by
-    unfold mv; iterate 2 rw [getD_set_ne (by omega)]
-    rw [getD_set_eq (by simp only [List.length_set]; omega)]
+    unfold mv; iterate 2 rw [getD_set_ne (by lia)]
+    rw [getD_set_eq (by simp only [List.length_set]; lia)]
   have e3 : (mv W j i).getD (5 * j + 3) 0#64 = W.getD (5 * i + 3) 0#64 := by
-    unfold mv; rw [getD_set_ne (by omega), getD_set_eq (by simp only [List.length_set]; omega)]
+    unfold mv; rw [getD_set_ne (by lia), getD_set_eq (by simp only [List.length_set]; lia)]
   have e4 : (mv W j i).getD (5 * j + 4) 0#64 = W.getD (5 * i + 4) 0#64 := by
-    unfold mv; rw [getD_set_eq (by simp only [List.length_set]; omega)]
+    unfold mv; rw [getD_set_eq (by simp only [List.length_set]; lia)]
   unfold pcAt
   rw [e0, e1, e2, e3, e4]
 
 theorem pcAt_mv_ne {W : List (BitVec 64)} {j i m : Nat} (h : m ≠ j) : pcAt (mv W j i) m = pcAt W m := by
   have e : ∀ c, c < 5 → (mv W j i).getD (5 * m + c) 0#64 = W.getD (5 * m + c) 0#64 := fun c hc => by
-    unfold mv; iterate 5 rw [getD_set_ne (by omega)]
+    unfold mv; iterate 5 rw [getD_set_ne (by lia)]
   have e0 := e 0 (by decide)
   rw [Nat.add_zero] at e0
   unfold pcAt
@@ -100,7 +100,7 @@ theorem pcAt_mv_ne {W : List (BitVec 64)} {j i m : Nat} (h : m ≠ j) : pcAt (mv
 
 /-- The words beside place `j` stand. -/
 theorem getD_mv {W : List (BitVec 64)} {j i w : Nat} (h : w < 5 * j ∨ 5 * j + 5 ≤ w) : (mv W j i).getD w 0#64 = W.getD w 0#64 := by
-  unfold mv; iterate 5 rw [getD_set_ne (by omega)]
+  unfold mv; iterate 5 rw [getD_set_ne (by lia)]
 
 /-- **The ten steps of a copy**: from piece `i` at `a` to place `j < i` at `c`, word by word. -/
 theorem mv_steps {B a c : BitVec 64} {W : List (BitVec 64)} {F : SepProp} {i j : Nat} (ha : a = At B i) (hc : c = At B j) (hji : j < i)
@@ -117,12 +117,12 @@ theorem mv_steps {B a c : BitVec 64} {W : List (BitVec 64)} {F : SepProp} {i j :
         MemWr (Satisfies ((B ↦₆₄* W4) ∗ F)) (c + 32#64) .W64 (W.getD (5 * i + 4) 0#64) (Satisfies ((B ↦₆₄* mv W j i) ∗ F))) := by
   have rd : ∀ (V : List (BitVec 64)) (o : Nat), V.length = W.length → o < 5 → V.getD (5 * i + o) 0#64 = W.getD (5 * i + o) 0#64 →
       MemRd (Satisfies ((B ↦₆₄* V) ∗ F)) (a + BitVec.ofNat 64 (8 * o)) .W64 (W.getD (5 * i + o) 0#64) := fun V o hl ho he => by
-    have := X86WP.Heap.MemRd.of_words64_in (P := (B ↦₆₄* V) ∗ F) (F := F) (entails_refl _) (addr_off (j := 8 * o) ha (by omega)) (by omega) (by omega)
-    rwa [show (40 * i + 8 * o) / 8 = 5 * i + o by omega, he] at this
+    have := X86WP.Heap.MemRd.of_words64_in (P := (B ↦₆₄* V) ∗ F) (F := F) (entails_refl _) (addr_off (j := 8 * o) ha (by lia)) (by lia) (by lia)
+    rwa [show (40 * i + 8 * o) / 8 = 5 * i + o by lia, he] at this
   have wr : ∀ (V : List (BitVec 64)) (o : Nat) (v : BitVec 64), V.length = W.length → o < 5 →
       MemWr (Satisfies ((B ↦₆₄* V) ∗ F)) (c + BitVec.ofNat 64 (8 * o)) .W64 v (Satisfies ((B ↦₆₄* V.set (5 * j + o) v) ∗ F)) := fun V o v hl ho => by
-    have := X86WP.Heap.MemWr.of_words64_in (P := (B ↦₆₄* V) ∗ F) (F := F) (v := v) (entails_refl _) (addr_off (j := 8 * o) hc (by omega)) (by omega) (by omega)
-    rwa [show (40 * j + 8 * o) / 8 = 5 * j + o by omega] at this
+    have := X86WP.Heap.MemWr.of_words64_in (P := (B ↦₆₄* V) ∗ F) (F := F) (v := v) (entails_refl _) (addr_off (j := 8 * o) hc (by lia)) (by lia) (by lia)
+    rwa [show (40 * j + 8 * o) / 8 = 5 * j + o by lia] at this
   have a0 : ∀ x : BitVec 64, x + BitVec.ofNat 64 (8 * 0) = x := fun x => BitVec.add_zero x
   have r0 := rd W 0 rfl (by decide) rfl
   have w0 := wr W 0 (W.getD (5 * i) 0#64) rfl (by decide)
@@ -131,7 +131,7 @@ theorem mv_steps {B a c : BitVec 64} {W : List (BitVec 64)} {F : SepProp} {i j :
     ⟨rd _ 4 ?_ (by decide) ?_, wr _ 4 _ ?_ (by decide)⟩⟩
   all_goals first
     | (simp only [List.length_set]; done)
-    | (repeat rw [getD_set_ne (by omega)])
+    | (repeat rw [getD_set_ne (by lia)])
 
 /-! ## The comparison of two pieces, as the text makes it -/
 
@@ -189,7 +189,7 @@ theorem ult32_pred {a b : Nat} (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) : (BitVec.ofN
   unfold BitVec.ult
   congr 1
   rw [BitVec.toNat_sub, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.mod_eq_of_lt ha]
-  apply propext; omega
+  apply propext; lia
 
 include hpx hqx in
 theorem below_nox (hx : (BitVec.ofNat 32 q.x == BitVec.ofNat 32 p.x) = false) (h : (BitVec.ofNat 32 p.x == 0#32) = false) : p.below q = false := by
@@ -200,26 +200,26 @@ theorem below_nox (hx : (BitVec.ofNat 32 q.x == BitVec.ofNat 32 p.x) = false) (h
 include hpx hqx hpk hqk in
 theorem below_nok (hx : BitVec.ofNat 32 q.x = BitVec.ofNat 32 p.x) (h : (BitVec.ofNat 32 q.k).ult (BitVec.ofNat 32 p.k) = true) : p.below q = false := by
   rw [ult32 hqk hpk, decide_eq_true_eq] at h
-  exact below_false (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨((of32 hqx hpx).mp hx).symm, by omega⟩)))))
+  exact below_false (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨((of32 hqx hpx).mp hx).symm, by lia⟩)))))
 
 include hpx hqx hpk hqk in
 theorem below_nok' (hx : (BitVec.ofNat 32 q.x == BitVec.ofNat 32 p.x) = false) (h : (BitVec.ofNat 32 q.k).ult (BitVec.ofNat 32 p.k - 1#32) = true) : p.below q = false := by
   rw [ult32_pred hqk hpk, decide_eq_true_eq] at h
-  refine below_false (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨fun e => ?_, Or.inr (by omega)⟩)))))
+  refine below_false (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨fun e => ?_, Or.inr (by lia)⟩)))))
   rw [e] at hx; simp at hx
 
 include e0 e1 e2 e3 hpx hqx hpk hqk in
 theorem below_yes (h0 : q.g0 &&& n0 = 0#64) (h1 : q.g1 &&& n1 = 0#64) (h2 : q.g2 &&& n2 = 0#64) (h3 : q.g3 &&& n3 = 0#64)
     (hx : BitVec.ofNat 32 q.x = BitVec.ofNat 32 p.x) (h : (BitVec.ofNat 32 q.k).ult (BitVec.ofNat 32 p.k) = false) : p.below q = true := by
   rw [ult32 hqk hpk, decide_eq_false_iff_not] at h
-  exact below_true (by rw [← e0]; exact h0) (by rw [← e1]; exact h1) (by rw [← e2]; exact h2) (by rw [← e3]; exact h3) (Or.inl ⟨((of32 hqx hpx).mp hx).symm, by omega⟩)
+  exact below_true (by rw [← e0]; exact h0) (by rw [← e1]; exact h1) (by rw [← e2]; exact h2) (by rw [← e3]; exact h3) (Or.inl ⟨((of32 hqx hpx).mp hx).symm, by lia⟩)
 
 include e0 e1 e2 e3 hpx hqx hpk hqk in
 theorem below_yes' (h0 : q.g0 &&& n0 = 0#64) (h1 : q.g1 &&& n1 = 0#64) (h2 : q.g2 &&& n2 = 0#64) (h3 : q.g3 &&& n3 = 0#64)
     (hx : (BitVec.ofNat 32 q.x == BitVec.ofNat 32 p.x) = false) (hx0 : BitVec.ofNat 32 p.x = 0#32)
     (h : (BitVec.ofNat 32 q.k).ult (BitVec.ofNat 32 p.k - 1#32) = false) : p.below q = true := by
   rw [ult32_pred hqk hpk, decide_eq_false_iff_not] at h
-  refine below_true (by rw [← e0]; exact h0) (by rw [← e1]; exact h1) (by rw [← e2]; exact h2) (by rw [← e3]; exact h3) (Or.inr ⟨fun e => ?_, (of32 hpx (by decide)).mp hx0, by omega⟩)
+  refine below_true (by rw [← e0]; exact h0) (by rw [← e1]; exact h1) (by rw [← e2]; exact h2) (by rw [← e3]; exact h3) (Or.inr ⟨fun e => ?_, (of32 hpx (by decide)).mp hx0, by lia⟩)
   rw [e] at hx; simp at hx
 
 end

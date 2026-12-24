@@ -21,8 +21,8 @@ theorem limW_nat (lim : Option Nat) : (limW lim).toNat = limWord lim := by
   | some r =>
     show (if r < 2 ^ 64 then BitVec.ofNat 64 r else BitVec.allOnes 64).toNat = min r (2 ^ 64 - 1)
     by_cases h : r < 2 ^ 64
-    · rw [ite_eq_left h, BitVec.toNat_ofNat]; omega
-    · rw [ite_eq_right h, BitVec.toNat_allOnes]; omega
+    · rw [ite_eq_left h, BitVec.toNat_ofNat]; lia
+    · rw [ite_eq_right h, BitVec.toNat_allOnes]; lia
 
 variable [XHost] {W : KView} {E : Env} {x : KArgs (KView.withEnv W) HDL} {R : SepProp} {ra : Int64} {t : MachineData}
 
@@ -96,12 +96,12 @@ theorem InL.stk {k : Nat} {s : MachineData} (h : InL E x t k s) (G : Ent E x t) 
     s.regs.rsp.toBitVec.toNat % 16 = 0 ∧ x.lo.toNat + n + 8 ≤ s.regs.rsp.toBitVec.toNat ∧ StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
   have h1 := h.low; have h2 := h.room; have h3 := G.al; have h4 := bufSz16 k; have h5 := G.nu
   have harea : StackArea x.lo t.regs.rsp.toBitVec := G.acc.2.2
-  refine ⟨by omega, by omega, ?_⟩
-  have := harea.below (n := 128 + bufSz k) (by omega)
+  refine ⟨by lia, by lia, ?_⟩
+  have := harea.below (n := 128 + bufSz k) (by lia)
   have e : t.regs.rsp.toBitVec - BitVec.ofNat 64 (128 + bufSz k) = s.regs.rsp.toBitVec - 8#64 := by
     apply BitVec.eq_of_toNat_eq
     have := t.regs.rsp.toBitVec.isLt
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rwa [e] at this
 
 /-- The bytes of the frame and the buffer may be read and written. -/
@@ -109,13 +109,13 @@ theorem InL.frame {k : Nat} {s : MachineData} (h : InL E x t k s) (G : Ent E x t
     RdOK s.regs.rsp.toBitVec (80 + bufSz k + 48) ∧ WrOK s.regs.rsp.toBitVec (80 + bufSz k + 48) := by
   have h1 := h.low; have h2 := h.room
   have harea : StackArea x.lo t.regs.rsp.toBitVec := G.acc.2.2
-  obtain ⟨hr, hw⟩ := harea.guard (slack := 120 + bufSz k) (by omega)
+  obtain ⟨hr, hw⟩ := harea.guard (slack := 120 + bufSz k) (by lia)
   have e : t.regs.rsp.toBitVec - BitVec.ofNat 64 (120 + bufSz k) = s.regs.rsp.toBitVec := by
     apply BitVec.eq_of_toNat_eq
     have := t.regs.rsp.toBitVec.isLt
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e] at hr hw
-  rw [show 80 + bufSz k + 48 = 120 + bufSz k + 8 by omega]
+  rw [show 80 + bufSz k + 48 = 120 + bufSz k + 8 by lia]
   exact ⟨hr, hw⟩
 
 /-- Mode L reads three registers. -/

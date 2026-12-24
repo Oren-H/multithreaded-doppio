@@ -84,12 +84,12 @@ theorem r_setR_both {A₁ A₂ : Area} (hl : A₂.rc.length = A₁.rc.length) {o
   · exact h
 
 theorem rix_ne {o o' k k' : Nat} (h1 : recLo ≤ o) (h2 : o % 16 = 0) (h3 : recLo ≤ o') (h4 : o' % 16 = 0) (h5 : o ≠ o') (hk : k < 4) (hk' : k' < 4) : rix o k ≠ rix o' k' := by
-  unfold rix; simp only [recLo] at h1 h3 ⊢; omega
+  unfold rix; simp only [recLo] at h1 h3 ⊢; lia
 
-theorem rix_ne' {o k k' : Nat} (h : k ≠ k') : rix o k ≠ rix o k' := by unfold rix; omega
+theorem rix_ne' {o k k' : Nat} (h : k ≠ k') : rix o k ≠ rix o k' := by unfold rix; lia
 
 theorem Wf.rix_lt {A : Area} (hw : A.Wf) {o k : Nat} (h : o ≤ recHi) (hk : k < 4) : rix o k < A.rc.length := by
-  rw [hw.rc]; unfold rix; simp only [recHi, recLo] at h ⊢; omega
+  rw [hw.rc]; unfold rix; simp only [recHi, recLo] at h ⊢; lia
 
 /-- The four words at the next place, whatever they are. -/
 def rec4 (A : Area) (a b c d : Nat) : Area := { (((A.setR A.nx 0 a).setR A.nx 1 b).setR A.nx 2 c).setR A.nx 3 d with nx := A.nx + 16 }
@@ -102,14 +102,14 @@ theorem rec4_hp (A : Area) (a b c d : Nat) : (A.rec4 a b c d).hp = A.hp := rfl
 theorem Wf.rec4 {A : Area} (hw : A.Wf) (hr : A.room = true) (a b c d : Nat) : (A.rec4 a b c d).Wf := by
   have h : A.nx ≤ recHi := by simpa [room] using hr
   have h1 := hw.rc; have h2 := hw.lo; have h3 := hw.al
-  exact ⟨hw.hp, by show ((((A.rc.set _ _).set _ _).set _ _).set _ _).length = _; simp only [List.length_set]; exact h1, by show recLo ≤ A.nx + 16; omega, by show A.nx + 16 ≤ recHi + 16; omega,
-    by show (A.nx + 16) % 16 = 0; omega⟩
+  exact ⟨hw.hp, by show ((((A.rc.set _ _).set _ _).set _ _).set _ _).length = _; simp only [List.length_set]; exact h1, by show recLo ≤ A.nx + 16; lia, by show A.nx + 16 ≤ recHi + 16; lia,
+    by show (A.nx + 16) % 16 = 0; lia⟩
 
 theorem rec4_old {A : Area} (hw : A.Wf) {a b c d o k : Nat} (ho : A.Made o) (hk : k < 4) : (A.rec4 a b c d).r o k = A.r o k := by
-  have hne : A.nx ≠ o := by have := ho.hi; omega
+  have hne : A.nx ≠ o := by have := ho.hi; lia
   show ((((A.setR A.nx 0 a).setR A.nx 1 b).setR A.nx 2 c).setR A.nx 3 d).r o k = _
-  rw [r_setR_ne (rix_ne hw.lo hw.al ho.lo ho.al hne (by omega) hk), r_setR_ne (rix_ne hw.lo hw.al ho.lo ho.al hne (by omega) hk),
-    r_setR_ne (rix_ne hw.lo hw.al ho.lo ho.al hne (by omega) hk), r_setR_ne (rix_ne hw.lo hw.al ho.lo ho.al hne (by omega) hk)]
+  rw [r_setR_ne (rix_ne hw.lo hw.al ho.lo ho.al hne (by lia) hk), r_setR_ne (rix_ne hw.lo hw.al ho.lo ho.al hne (by lia) hk),
+    r_setR_ne (rix_ne hw.lo hw.al ho.lo ho.al hne (by lia) hk), r_setR_ne (rix_ne hw.lo hw.al ho.lo ho.al hne (by lia) hk)]
 
 theorem rec4_new {A : Area} (hw : A.Wf) (hr : A.room = true) (a b c d : Nat) : (A.rec4 a b c d).r A.nx 0 = a % 2 ^ 32 ∧ (A.rec4 a b c d).r A.nx 1 = b % 2 ^ 32 ∧
     (A.rec4 a b c d).r A.nx 2 = c % 2 ^ 32 ∧ (A.rec4 a b c d).r A.nx 3 = d % 2 ^ 32 := by
@@ -117,10 +117,10 @@ theorem rec4_new {A : Area} (hw : A.Wf) (hr : A.room = true) (a b c d : Nat) : (
   have hl : ∀ k, k < 4 → rix A.nx k < A.rc.length := fun k hk => hw.rix_lt h hk
   have e : ∀ k, (A.rec4 a b c d).r A.nx k = ((((A.setR A.nx 0 a).setR A.nx 1 b).setR A.nx 2 c).setR A.nx 3 d).r A.nx k := fun _ => rfl
   refine ⟨?_, ?_, ?_, ?_⟩ <;> rw [e]
-  · rw [r_setR_ne (rix_ne' (by omega)), r_setR_ne (rix_ne' (by omega)), r_setR_ne (rix_ne' (by omega)), r_setR_eq (hl 0 (by omega))]
-  · rw [r_setR_ne (rix_ne' (by omega)), r_setR_ne (rix_ne' (by omega)), r_setR_eq (by simp only [setR, List.length_set]; exact hl 1 (by omega))]
-  · rw [r_setR_ne (rix_ne' (by omega)), r_setR_eq (by simp only [setR, List.length_set]; exact hl 2 (by omega))]
-  · rw [r_setR_eq (by simp only [setR, List.length_set]; exact hl 3 (by omega))]
+  · rw [r_setR_ne (rix_ne' (by lia)), r_setR_ne (rix_ne' (by lia)), r_setR_ne (rix_ne' (by lia)), r_setR_eq (hl 0 (by lia))]
+  · rw [r_setR_ne (rix_ne' (by lia)), r_setR_ne (rix_ne' (by lia)), r_setR_eq (by simp only [setR, List.length_set]; exact hl 1 (by lia))]
+  · rw [r_setR_ne (rix_ne' (by lia)), r_setR_eq (by simp only [setR, List.length_set]; exact hl 2 (by lia))]
+  · rw [r_setR_eq (by simp only [setR, List.length_set]; exact hl 3 (by lia))]
 
 theorem made_rec4 {A : Area} (hw : A.Wf) {a b c d o : Nat} (h : (A.rec4 a b c d).Made o) : A.Made o ∨ o = A.nx := by
   have h1 := h.lo; have h2 := h.al
@@ -128,9 +128,9 @@ theorem made_rec4 {A : Area} (hw : A.Wf) {a b c d o : Nat} (h : (A.rec4 a b c d)
   have h4 := hw.al
   by_cases e : o = A.nx
   · exact .inr e
-  · exact .inl ⟨h1, by omega, h2⟩
+  · exact .inl ⟨h1, by lia, h2⟩
 
-theorem Made.rec4 {A : Area} {a b c d o : Nat} (h : A.Made o) : (A.rec4 a b c d).Made o := ⟨h.lo, by have := h.hi; show o + 16 ≤ A.nx + 16; omega, h.al⟩
+theorem Made.rec4 {A : Area} {a b c d o : Nat} (h : A.Made o) : (A.rec4 a b c d).Made o := ⟨h.lo, by have := h.hi; show o + 16 ≤ A.nx + 16; lia, h.al⟩
 theorem made_rec4_nx {A : Area} (hw : A.Wf) (a b c d : Nat) : (A.rec4 a b c d).Made A.nx := ⟨hw.lo, Nat.le_refl _, hw.al⟩
 
 end Area
@@ -178,7 +178,7 @@ theorem start {A₁ A₂ : Area} (h1 : A₁.hp.length = 2048) (h2 : A₁.rc.leng
   wf₁ := ⟨h1, h2, Nat.le_refl _, by show Area.recLo ≤ _; decide, by show Area.recLo % 16 = 0; decide⟩
   wf₂ := ⟨h3, h4, Nat.le_refl _, by show Area.recLo ≤ _; decide, by show Area.recLo % 16 = 0; decide⟩
   nx := rfl
-  made := fun h => by have h1 := h.lo; have h2 : _ + 16 ≤ Area.recLo := h.hi; omega
+  made := fun h => by have h1 := h.lo; have h2 : _ + 16 ≤ Area.recLo := h.hi; lia
   slot := fun h => h.elim
   place := fun h => h.elim
 
@@ -229,12 +229,12 @@ theorem push (h : Sim st E O A₁ A₂) (hr : A₁.room = true) {k t e L : Nat} 
   have n₁ := Area.rec4_new h.wf₁ hr t (Area.off e) 0 L
   have n₂ := Area.rec4_new h.wf₂ hr₂ t (Area.off e) 0 L
   rw [h.nx] at n₂
-  have hnx : A₁.nx < 2 ^ 32 := by have := h.wf₁.hi; simp only [Area.recHi] at this; omega
+  have hnx : A₁.nx < 2 ^ 32 := by have := h.wf₁.hi; simp only [Area.recHi] at this; lia
   refine ⟨(w₁.setH _ _).setP _ _, (w₂.setH _ _).setP _ _, congrArg (· + 16) h.nx, fun {o k'} ho hk' => ?_, fun {i} hi => ?_, fun {o} ho => ?_⟩
   · show (A₂.rec4 _ _ _ _).r o k' = (A₁.rec4 _ _ _ _).r o k'
     rcases Area.made_rec4 (a := t) (b := Area.off e) (c := 0) (d := L) h.wf₁ (o := o) ⟨ho.lo, ho.hi, ho.al⟩ with ho | rfl
     · rw [Area.rec4_old h.wf₁ ho hk', Area.rec4_old h.wf₂ ⟨ho.lo, by rw [h.nx]; exact ho.hi, ho.al⟩ hk']; exact h.made ho hk'
-    · rcases (show k' = 0 ∨ k' = 1 ∨ k' = 2 ∨ k' = 3 by omega) with rfl | rfl | rfl | rfl
+    · rcases (show k' = 0 ∨ k' = 1 ∨ k' = 2 ∨ k' = 3 by lia) with rfl | rfl | rfl | rfl
       · rw [n₁.1, n₂.1]
       · rw [n₁.2.1, n₂.2.1]
       · rw [n₁.2.2.1, n₂.2.2.1]
@@ -244,7 +244,7 @@ theorem push (h : Sim st E O A₁ A₂) (hr : A₁.room = true) {k t e L : Nat} 
     have e : ∀ {A : Area}, A.Wf → (A.setRec k A₁.nx).h i = (if k = i then 0 else A.h i) ∧ (A.setRec k A₁.nx).p i = (if k = i then A₁.nx else A.p i) := by
       intro A hw
       unfold Area.setRec
-      exact ⟨by rw [Area.h_setP hin, Area.h_setH hw hk (by omega)], by rw [Area.p_setP (hw.setH _ _) hk hnx, Area.p_setH hk]⟩
+      exact ⟨by rw [Area.h_setP hin, Area.h_setH hw hk (by lia)], by rw [Area.p_setP (hw.setH _ _) hk hnx, Area.p_setH hk]⟩
     rw [(e w₁).1, (e w₁).2, (e w₂).1, (e w₂).2]
     by_cases e : k = i
     · rw [ite_eq_left e, ite_eq_left e, ite_eq_left e, ite_eq_left e]; exact ⟨hin, rfl, fun _ => ⟨rfl, .inr rfl⟩⟩
@@ -253,8 +253,8 @@ theorem push (h : Sim st E O A₁ A₂) (hr : A₁.room = true) {k t e L : Nat} 
       exact ⟨hin, g1, fun g => ⟨(g2 g).1, .inl (g2 g).2⟩⟩
   · rcases ho with ho | rfl
     · obtain ⟨g1, g2, g3⟩ := h.place ho
-      have e0 : ((A₁.rec4 t (Area.off e) 0 L).setRec k A₁.nx).rt o = A₁.rt o := Area.rec4_old h.wf₁ g1 (by omega)
-      have e1 : ((A₁.rec4 t (Area.off e) 0 L).setRec k A₁.nx).rtop o = A₁.rtop o := Area.rec4_old h.wf₁ g1 (by omega)
+      have e0 : ((A₁.rec4 t (Area.off e) 0 L).setRec k A₁.nx).rt o = A₁.rt o := Area.rec4_old h.wf₁ g1 (by lia)
+      have e1 : ((A₁.rec4 t (Area.off e) 0 L).setRec k A₁.nx).rtop o = A₁.rtop o := Area.rec4_old h.wf₁ g1 (by lia)
       have g1' := g1.rec4 (a := t) (b := Area.off e) (c := 0) (d := L)
       rw [e0, e1]
       exact ⟨⟨g1'.lo, g1'.hi, g1'.al⟩, g2, g3.mono fun _ => .inl⟩
@@ -274,14 +274,14 @@ theorem frame (h : Sim st E O A₁ A₂) (hr : A₁.room = true) (mode K a sb : 
   refine ⟨h.wf₁.rec4 hr _ _ _ _, h.wf₂.rec4 hr₂ _ _ _ _, congrArg (· + 16) h.nx, fun {o k'} ho hk' => ?_, fun hi => h.slot hi, fun {o} ho => ?_⟩
   · rcases Area.made_rec4 h.wf₁ ho with ho | rfl
     · rw [Area.rec4_old h.wf₁ ho hk', Area.rec4_old h.wf₂ ⟨ho.lo, by rw [h.nx]; exact ho.hi, ho.al⟩ hk']; exact h.made ho hk'
-    · rcases (show k' = 0 ∨ k' = 1 ∨ k' = 2 ∨ k' = 3 by omega) with rfl | rfl | rfl | rfl
+    · rcases (show k' = 0 ∨ k' = 1 ∨ k' = 2 ∨ k' = 3 by lia) with rfl | rfl | rfl | rfl
       · rw [n₁.1, n₂.1]
       · rw [n₁.2.1, n₂.2.1]
       · rw [n₁.2.2.1, n₂.2.2.1]
       · rw [n₁.2.2.2, n₂.2.2.2]
   · obtain ⟨g1, g2, g3⟩ := h.place ho
-    have e0 : (A₁.rec4 mode K (Area.off a) (Area.off sb)).rt o = A₁.rt o := Area.rec4_old h.wf₁ g1 (by omega)
-    have e1 : (A₁.rec4 mode K (Area.off a) (Area.off sb)).rtop o = A₁.rtop o := Area.rec4_old h.wf₁ g1 (by omega)
+    have e0 : (A₁.rec4 mode K (Area.off a) (Area.off sb)).rt o = A₁.rt o := Area.rec4_old h.wf₁ g1 (by lia)
+    have e1 : (A₁.rec4 mode K (Area.off a) (Area.off sb)).rtop o = A₁.rtop o := Area.rec4_old h.wf₁ g1 (by lia)
     rw [e0, e1]
     exact ⟨g1.rec4, g2, g3⟩
 
@@ -295,10 +295,10 @@ theorem setRh (h : Sim st E O A₁ A₂) {o v : Nat} (hm : A₁.Made o) : Sim st
     obtain ⟨g1, g2, g3⟩ := h.place ho
     have hne : ∀ k, k < 2 → Area.rix o 2 ≠ Area.rix o' k := fun k hk => by
       by_cases e : o = o'
-      · subst e; exact Area.rix_ne' (by omega)
-      · exact Area.rix_ne hm.lo hm.al g1.lo g1.al e (by omega) (by omega)
-    have e0 : (A₁.setR o 2 v).rt o' = A₁.rt o' := Area.r_setR_ne (hne 0 (by omega))
-    have e1 : (A₁.setR o 2 v).rtop o' = A₁.rtop o' := Area.r_setR_ne (hne 1 (by omega))
+      · subst e; exact Area.rix_ne' (by lia)
+      · exact Area.rix_ne hm.lo hm.al g1.lo g1.al e (by lia) (by lia)
+    have e0 : (A₁.setR o 2 v).rt o' = A₁.rt o' := Area.r_setR_ne (hne 0 (by lia))
+    have e1 : (A₁.setR o 2 v).rtop o' = A₁.rtop o' := Area.r_setR_ne (hne 1 (by lia))
     rw [e0, e1]
     exact ⟨⟨g1.lo, g1.hi, g1.al⟩, g2, g3⟩
 
@@ -314,23 +314,23 @@ theorem setLv (h : Sim st E O A₁ A₂) {o v : Nat} (ho : O o) (hv : v < 2 ^ 32
   place := fun {o'} ho' => by
     have hm := (h.place ho).1
     obtain ⟨g1, g2, g3⟩ := h.place ho'
-    have hle : o ≤ Area.recHi := by have := hm.hi; have := h.wf₁.hi; omega
+    have hle : o ≤ Area.recHi := by have := hm.hi; have := h.wf₁.hi; lia
     have e1 : ((A₁.setR o 0 v).setR o 3 0).rtop o' = A₁.rtop o' := by
       show ((A₁.setR o 0 v).setR o 3 0).r o' 1 = _
       by_cases e : o = o'
-      · subst e; rw [Area.r_setR_ne (Area.rix_ne' (by omega)), Area.r_setR_ne (Area.rix_ne' (by omega))]; rfl
-      · rw [Area.r_setR_ne (Area.rix_ne hm.lo hm.al g1.lo g1.al e (by omega) (by omega)), Area.r_setR_ne (Area.rix_ne hm.lo hm.al g1.lo g1.al e (by omega) (by omega))]; rfl
+      · subst e; rw [Area.r_setR_ne (Area.rix_ne' (by lia)), Area.r_setR_ne (Area.rix_ne' (by lia))]; rfl
+      · rw [Area.r_setR_ne (Area.rix_ne hm.lo hm.al g1.lo g1.al e (by lia) (by lia)), Area.r_setR_ne (Area.rix_ne hm.lo hm.al g1.lo g1.al e (by lia) (by lia))]; rfl
     rw [e1]
     by_cases e : o = o'
     · subst e
       have e0 : ((A₁.setR o 0 v).setR o 3 0).rt o = v := by
         show ((A₁.setR o 0 v).setR o 3 0).r o 0 = _
-        rw [Area.r_setR_ne (Area.rix_ne' (by omega)), Area.r_setR_eq (h.wf₁.rix_lt hle (by omega)), Nat.mod_eq_of_lt hv]
+        rw [Area.r_setR_ne (Area.rix_ne' (by lia)), Area.r_setR_eq (h.wf₁.rix_lt hle (by lia)), Nat.mod_eq_of_lt hv]
       rw [e0]
       exact ⟨⟨g1.lo, g1.hi, g1.al⟩, hd, fun j hj => g3 j (Nat.lt_of_lt_of_le hj hl)⟩
     · have e0 : ((A₁.setR o 0 v).setR o 3 0).rt o' = A₁.rt o' := by
         show ((A₁.setR o 0 v).setR o 3 0).r o' 0 = _
-        rw [Area.r_setR_ne (Area.rix_ne hm.lo hm.al g1.lo g1.al e (by omega) (by omega)), Area.r_setR_ne (Area.rix_ne hm.lo hm.al g1.lo g1.al e (by omega) (by omega))]; rfl
+        rw [Area.r_setR_ne (Area.rix_ne hm.lo hm.al g1.lo g1.al e (by lia) (by lia)), Area.r_setR_ne (Area.rix_ne hm.lo hm.al g1.lo g1.al e (by lia) (by lia))]; rfl
       rw [e0]
       exact ⟨⟨g1.lo, g1.hi, g1.al⟩, g2, g3⟩
 
@@ -346,68 +346,68 @@ theorem setH' (h : Sim st E O A₁ A₂) {k v : Nat} (hk : E k) (h0 : v ≠ 0) (
 /-- **A block of slots, downwards**: the source in the set. -/
 theorem copyDown : ∀ (n : Nat) {E : Nat → Prop} {A₁ A₂ : Area} {i j : Nat}, Sim st E O A₁ A₂ → n ≤ i → i ≤ Area.nSlots → (∀ m, m < n → E (j - 1 - m)) →
     Sim st (fun k => E k ∨ (i - n ≤ k ∧ k < i)) O (A₁.copyDown i j n) (A₂.copyDown i j n)
-  | 0, E, A₁, A₂, i, j, h, _, _, _ => h.congr fun k => ⟨.inl, fun h => h.elim id fun h => by omega⟩
+  | 0, E, A₁, A₂, i, j, h, _, _, _ => h.congr fun k => ⟨.inl, fun h => h.elim id fun h => by lia⟩
   | n + 1, E, A₁, A₂, i, j, h, hi, hin, hj => by
-    have h1 := h.copy (k := i - 1) (j := j - 1) (by omega) (hj 0 (by omega))
-    have h2 := copyDown n (i := i - 1) (j := j - 1) h1 (by omega) (by omega) (fun m hm => .inl (by
-      have := hj (m + 1) (by omega); rw [show j - 1 - 1 - m = j - 1 - (m + 1) by omega]; exact this))
+    have h1 := h.copy (k := i - 1) (j := j - 1) (by lia) (hj 0 (by lia))
+    have h2 := copyDown n (i := i - 1) (j := j - 1) h1 (by lia) (by lia) (fun m hm => .inl (by
+      have := hj (m + 1) (by lia); rw [show j - 1 - 1 - m = j - 1 - (m + 1) by lia]; exact this))
     exact h2.congr fun k => by
       constructor
       · rintro ((h | rfl) | h)
         · exact .inl h
-        · exact .inr (by omega)
-        · exact .inr (by omega)
+        · exact .inr (by lia)
+        · exact .inr (by lia)
       · rintro (h | h)
         · exact .inl (.inl h)
         · by_cases e : k = i - 1
           · exact .inl (.inr e)
-          · exact .inr (by omega)
+          · exact .inr (by lia)
 
 /-- **A block of slots, upwards.** -/
 theorem copyUp : ∀ (n : Nat) {E : Nat → Prop} {A₁ A₂ : Area} {i j : Nat}, Sim st E O A₁ A₂ → i + n ≤ Area.nSlots → (∀ m, m < n → E (j + m)) →
     Sim st (fun k => E k ∨ (i ≤ k ∧ k < i + n)) O (A₁.copyUp i j n) (A₂.copyUp i j n)
-  | 0, E, A₁, A₂, i, j, h, _, _ => h.congr fun k => ⟨.inl, fun h => h.elim id fun h => by omega⟩
+  | 0, E, A₁, A₂, i, j, h, _, _ => h.congr fun k => ⟨.inl, fun h => h.elim id fun h => by lia⟩
   | n + 1, E, A₁, A₂, i, j, h, hi, hj => by
-    have h1 := h.copy (k := i) (j := j) (by omega) (hj 0 (by omega))
-    have h2 := copyUp n (i := i + 1) (j := j + 1) h1 (by omega) (fun m hm => .inl (by
-      have := hj (m + 1) (by omega); rw [show j + 1 + m = j + (m + 1) by omega]; exact this))
+    have h1 := h.copy (k := i) (j := j) (by lia) (hj 0 (by lia))
+    have h2 := copyUp n (i := i + 1) (j := j + 1) h1 (by lia) (fun m hm => .inl (by
+      have := hj (m + 1) (by lia); rw [show j + 1 + m = j + (m + 1) by lia]; exact this))
     exact h2.congr fun k => by
       constructor
       · rintro ((h | rfl) | h)
         · exact .inl h
-        · exact .inr (by omega)
-        · exact .inr (by omega)
+        · exact .inr (by lia)
+        · exact .inr (by lia)
       · rintro (h | h)
         · exact .inl (.inl h)
         · by_cases e : k = i
           · exact .inl (.inr e)
-          · exact .inr (by omega)
+          · exact .inr (by lia)
 
 /-- **Handles written downwards.** -/
 theorem fillDown : ∀ (xs : List Handle) {E : Nat → Prop} {A₁ A₂ : Area} {i : Nat}, Sim st E O A₁ A₂ → xs.length ≤ i → i ≤ Area.nSlots →
     (∀ x ∈ xs, x ≠ 0 ∧ x < 2 ^ 32) → Sim st (fun k => E k ∨ (i - xs.length ≤ k ∧ k < i)) O (A₁.fillDown i xs) (A₂.fillDown i xs)
-  | [], E, A₁, A₂, i, h, _, _, _ => h.congr fun k => ⟨.inl, fun h => h.elim id fun h => by simp only [List.length_nil] at h; omega⟩
+  | [], E, A₁, A₂, i, h, _, _, _ => h.congr fun k => ⟨.inl, fun h => h.elim id fun h => by simp only [List.length_nil] at h; lia⟩
   | x :: xs, E, A₁, A₂, i, h, hi, hin, hx => by
     simp only [List.length_cons] at hi ⊢
-    have h1 := h.setH (k := i - 1) (by omega) (hx x (List.mem_cons_self ..)).1 (hx x (List.mem_cons_self ..)).2
-    have h2 := fillDown xs (i := i - 1) h1 (by omega) (by omega) (fun y hy => hx y (List.mem_cons_of_mem _ hy))
+    have h1 := h.setH (k := i - 1) (by lia) (hx x (List.mem_cons_self ..)).1 (hx x (List.mem_cons_self ..)).2
+    have h2 := fillDown xs (i := i - 1) h1 (by lia) (by lia) (fun y hy => hx y (List.mem_cons_of_mem _ hy))
     exact h2.congr fun k => by
       constructor
       · rintro ((h | rfl) | h)
         · exact .inl h
-        · exact .inr (by omega)
-        · exact .inr (by omega)
+        · exact .inr (by lia)
+        · exact .inr (by lia)
       · rintro (h | h)
         · exact .inl (.inl h)
         · by_cases e : k = i - 1
           · exact .inl (.inr e)
-          · exact .inr (by omega)
+          · exact .inr (by lia)
 
 theorem hEq (h : Sim st E O A₁ A₂) {i : Nat} (hi : E i) : A₂.h i = A₁.h i := (h.slot hi).2.1
 theorem pEq (h : Sim st E O A₁ A₂) {i : Nat} (hi : E i) (h0 : A₁.h i = 0) : A₂.p i = A₁.p i := ((h.slot hi).2.2 h0).1
 theorem recEq (h : Sim st E O A₁ A₂) {o : Nat} (ho : O o) : A₂.rt o = A₁.rt o ∧ A₂.rtop o = A₁.rtop o ∧ A₂.rh o = A₁.rh o ∧ A₂.rl o = A₁.rl o :=
   have hm := (h.place ho).1
-  ⟨h.made hm (by omega), h.made hm (by omega), h.made hm (by omega), h.made hm (by omega)⟩
+  ⟨h.made hm (by lia), h.made hm (by lia), h.made hm (by lia), h.made hm (by lia)⟩
 
 end Sim
 

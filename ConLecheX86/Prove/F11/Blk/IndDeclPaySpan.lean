@@ -33,12 +33,12 @@ theorem pay_install_span {dl top : BitVec 64} {dws rws : List (BitVec 64)} {W' :
   have htoplt := top.isLt
   have hmid : (dl + BitVec.ofNat 64 (8 * dws.length)).toNat = dl.toNat + 8 * dws.length := by
     rw [BitVec.toNat_add, BitVec.toNat_ofNat]
-    rw [Nat.mod_eq_of_lt (by omega : 8 * dws.length < 2 ^ 64), Nat.mod_eq_of_lt (by omega)]
+    rw [Nat.mod_eq_of_lt (by lia : 8 * dws.length < 2 ^ 64), Nat.mod_eq_of_lt (by lia)]
   rw [← wrLay_cells W' _ rws hlay]
   refine entails_trans
     (sepConj_mono
-      (words64_room_span dl (dl + BitVec.ofNat 64 (8 * dws.length)) dws (by omega) (by omega))
-      (words64_room_span (dl + BitVec.ofNat 64 (8 * dws.length)) top rws (by omega) (by omega)))
-    (roomBytes_seq (by omega) (by omega))
+      (words64_room_span dl (dl + BitVec.ofNat 64 (8 * dws.length)) dws (by lia) (by lia))
+      (words64_room_span (dl + BitVec.ofNat 64 (8 * dws.length)) top rws (by lia) (by lia)))
+    (roomBytes_seq (by lia) (by lia))
 
 end ConLecheX86.Prove.F11.Blk

@@ -61,7 +61,7 @@ theorem areasOK_of_is {M : LMap} {L : Nat} (hM : M.Is L) : AreasOK M := by
       simp only [ConLecheX86.F2.Prove.F0.LayoutMap.small]
       decide
     unfold AreasOK
-    omega
+    lia
 
 theorem logsOK_of_isF2 {M : LMap} {L : Nat} (hM : M.Is L) : M.LogsOK := by
   rcases hM with ⟨rfl, -⟩ | ⟨rfl, -, -⟩
@@ -79,15 +79,15 @@ theorem lgLocal_leF2 (inl : Nat) :
 theorem at'_geom_leF2 {M : LMap} {W : BitVec 64} (hwrap : W.toNat + M.endB ≤ 2 ^ 64) (o n : Nat)
     (ho : 0 < o) (hn : 0 < n) (h : o + n ≤ M.endB) :
     0 < (at' W o).toNat ∧ (at' W o).toNat + n ≤ 2 ^ 64 := by
-  have hlt : W.toNat + o < 2 ^ 64 := by omega
+  have hlt : W.toNat + o < 2 ^ 64 := by lia
   rw [ConLecheX86.Prove.F0.Layout.at'_toNat W o hlt]
-  omega
+  lia
 
 theorem at'_geom_ltF2 {M : LMap} {W : BitVec 64} (hwrap : W.toNat + M.endB ≤ 2 ^ 64) (o n : Nat)
     (ho : 0 < o) (h : o + n < M.endB) : 0 < (at' W o).toNat ∧ (at' W o).toNat + n < 2 ^ 64 := by
-  have hlt : W.toNat + o < 2 ^ 64 := by omega
+  have hlt : W.toNat + o < 2 ^ 64 := by lia
   rw [ConLecheX86.Prove.F0.Layout.at'_toNat W o hlt]
-  omega
+  lia
 
 variable [XHost]
 
@@ -114,9 +114,9 @@ theorem geomJ5_parts {M : LMap} {L : Nat} (hM : M.Is L) (a : CallArgs) (st : Con
   have hx := ConLecheX86.F2.Prove.F0.LayoutMap.initAt_xLog_le hlo st a.b.size
   have hp := ConLecheX86.F2.Prove.F0.LayoutMap.initAt_pairLog_le hlo st a.b.size
   have hs := ConLecheX86.F2.Prove.F0.LayoutMap.initAt_sideLog_le hlo st a.b.size
-  have h2x : 2 ^ (initAt M st a.b.size).xLog ≤ 2 ^ M.xmapMaxLog := Nat.pow_le_pow_right (by omega) hx
-  have h2p : 2 ^ (initAt M st a.b.size).pairLog ≤ 2 ^ M.pairMaxLog := Nat.pow_le_pow_right (by omega) hp
-  have h2s : 2 ^ (initAt M st a.b.size).sideLog ≤ 2 ^ M.sideMaxLog := Nat.pow_le_pow_right (by omega) hs
+  have h2x : 2 ^ (initAt M st a.b.size).xLog ≤ 2 ^ M.xmapMaxLog := Nat.pow_le_pow_right (by lia) hx
+  have h2p : 2 ^ (initAt M st a.b.size).pairLog ≤ 2 ^ M.pairMaxLog := Nat.pow_le_pow_right (by lia) hp
+  have h2s : 2 ^ (initAt M st a.b.size).sideLog ≤ 2 ^ M.sideMaxLog := Nat.pow_le_pow_right (by lia) hs
   have hwa : M.walk + ConLecheX86.F2.Model.Layout.C_WALK_KINDS * ConLecheX86.F2.Model.Layout.C_WALK_BYTES ≤
       M.endB :=
     hin (M.walk, ConLecheX86.F2.Model.Layout.C_WALK_KINDS * ConLecheX86.F2.Model.Layout.C_WALK_BYTES)
@@ -129,7 +129,7 @@ theorem geomJ5_parts {M : LMap} {L : Nat} (hM : M.Is L) (a : CallArgs) (st : Con
   have hlg : (lZ M a).ws.length = 4 * 2 ^ ConLecheX86.F2.Prove.F0.LayoutJoinM.lgLocal a.b.size :=
     lZ_ws_lengthF2 M a
   have hlg21 : 2 ^ ConLecheX86.F2.Prove.F0.LayoutJoinM.lgLocal a.b.size ≤ 2 ^ 21 :=
-    Nat.pow_le_pow_right (by omega) (by rw [← cml]; exact lgLocal_leF2 a.b.size)
+    Nat.pow_le_pow_right (by lia) (by rw [← cml]; exact lgLocal_leF2 a.b.size)
   have hlZb : (lZ M a).base = at' (Wof a) M.lmemo := rfl
   have hliZb : (liZ M a).base = at' (Wof a) M.lbv := rfl
   have cbase : ConLecheX86.Prove.F5.Read.sLbvBase = 1488 := rfl
@@ -138,31 +138,31 @@ theorem geomJ5_parts {M : LMap} {L : Nat} (hM : M.Is L) (a : CallArgs) (st : Con
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [ConLecheX86.Prove.F0.Layout.at'_toNat (Wof a) M.walk
       (by simp only [ConLecheX86.F2.Model.Layout.C_WALK_KINDS, ConLecheX86.F2.Model.Layout.C_WALK_BYTES] at hwa ⊢
-          omega)]
+          lia)]
     simp only [ConLecheX86.F2.Model.Layout.C_WALK_KINDS, ConLecheX86.F2.Model.Layout.C_WALK_BYTES,
       ConLecheX86.Prove.Walk.aWords, ConLecheX86.Prove.Walk.kWords] at hwa ⊢
-    omega
-  · exact (at'_geom_ltF2 hW M.xmap _ pxm (by omega)).2
-  · exact (at'_geom_ltF2 hW M.xrec _ pxr (by omega)).2
-  · exact (at'_geom_ltF2 hW M.pair _ ppa (by omega)).2
-  · exact (at'_geom_ltF2 hW M.rulet _ pru (by omega)).2
-  · exact (at'_geom_ltF2 hW M.leqv _ ple (by omega)).2
+    lia
+  · exact (at'_geom_ltF2 hW M.xmap _ pxm (by lia)).2
+  · exact (at'_geom_ltF2 hW M.xrec _ pxr (by lia)).2
+  · exact (at'_geom_ltF2 hW M.pair _ ppa (by lia)).2
+  · exact (at'_geom_ltF2 hW M.rulet _ pru (by lia)).2
+  · exact (at'_geom_ltF2 hW M.leqv _ ple (by lia)).2
   · rw [hlZb, hlg]
-    exact (at'_geom_ltF2 hW M.lmemo _ plm (by omega)).2
+    exact (at'_geom_ltF2 hW M.lmemo _ plm (by lia)).2
   · rw [hliZb]
-    exact (at'_geom_leF2 hW M.lbv _ plb (by omega) (by omega)).2
-  · rw [hlZb, ConLecheX86.Prove.F0.Layout.at'_toNat (Wof a) M.lmemo (by omega)]
-    omega
-  · rw [hliZb, ConLecheX86.Prove.F0.Layout.at'_toNat (Wof a) M.lbv (by omega)]
-    omega
-  · exact ConLecheX86.Prove.F9.ClCheck.wr_at hWr M.lmemo _ (by rw [hlg]; omega) rfl
+    exact (at'_geom_leF2 hW M.lbv _ plb (by lia) (by lia)).2
+  · rw [hlZb, ConLecheX86.Prove.F0.Layout.at'_toNat (Wof a) M.lmemo (by lia)]
+    lia
+  · rw [hliZb, ConLecheX86.Prove.F0.Layout.at'_toNat (Wof a) M.lbv (by lia)]
+    lia
+  · exact ConLecheX86.Prove.F9.ClCheck.wr_at hWr M.lmemo _ (by rw [hlg]; lia) rfl
   · unfold ConLecheX86.Prove.F5.Read.LbvImg.acc
     refine ⟨?_, ?_, ?_⟩
     · exact ConLecheX86.Prove.F9.FrPreLCells.rd_of_wr
-        (ConLecheX86.Prove.F9.ClCheck.wr_at hWr ConLecheX86.Prove.F5.Read.sLbvBase 8 (by omega) rfl)
+        (ConLecheX86.Prove.F9.ClCheck.wr_at hWr ConLecheX86.Prove.F5.Read.sLbvBase 8 (by lia) rfl)
     · exact ConLecheX86.Prove.F9.FrPreLCells.rd_of_wr
-        (ConLecheX86.Prove.F9.ClCheck.wr_at hWr M.lbv _ (by omega) rfl)
-    · exact ConLecheX86.Prove.F9.ClCheck.wr_at hWr M.lbv _ (by omega) rfl
+        (ConLecheX86.Prove.F9.ClCheck.wr_at hWr M.lbv _ (by lia) rfl)
+    · exact ConLecheX86.Prove.F9.ClCheck.wr_at hWr M.lbv _ (by lia) rfl
 
 /-- **`GeomJ5` from the map's premise and the work region's three facts**. -/
 theorem geomJ5_of {M : LMap} {L : Nat} (hM : M.Is L) (a : CallArgs) (st : ConLecheX86.Model.Store)

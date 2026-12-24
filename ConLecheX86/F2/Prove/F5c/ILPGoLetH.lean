@@ -57,13 +57,13 @@ omit [XHost] in
 theorem mem7_eq {V : Tables2} (x : LPArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (ls : LS V)
     (w0 w1 w2 w3 : BitVec 64) {r : BitVec 64} (hr : t.regs.rsp.toBitVec = r + 56#64) :
     Mem7 x R ra t ls w0 w1 w2 w3 = M7 x R ra t t.regs.r15.toBitVec t.regs.r14.toBitVec r ls w0 w1 w2 w3 := by
-  have e8 : r + 56#64 - 8#64 = r + 48#64 := by bv_omega
-  have e16 : r + 56#64 - 16#64 = r + 40#64 := by bv_omega
-  have e24 : r + 56#64 - 24#64 = r + 32#64 := by bv_omega
-  have e32 : r + 56#64 - 32#64 = r + 24#64 := by bv_omega
-  have e40 : r + 56#64 - 40#64 = r + 16#64 := by bv_omega
-  have e48 : r + 56#64 - 48#64 = r + 8#64 := by bv_omega
-  have e56 : r + 56#64 - 56#64 = r := by bv_omega
+  have e8 : r + 56#64 - 8#64 = r + 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e16 : r + 56#64 - 16#64 = r + 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e24 : r + 56#64 - 24#64 = r + 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e32 : r + 56#64 - 32#64 = r + 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e40 : r + 56#64 - 40#64 = r + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e48 : r + 56#64 - 48#64 = r + 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e56 : r + 56#64 - 56#64 = r := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   show _ ∗ (((t.regs.rsp.toBitVec - 8#64) ↦₆₄ _) ∗ ((t.regs.rsp.toBitVec - 16#64) ↦₆₄ _) ∗
     ((t.regs.rsp.toBitVec - 24#64) ↦₆₄ _) ∗ ((t.regs.rsp.toBitVec - 32#64) ↦₆₄ w3) ∗
     ((t.regs.rsp.toBitVec - 40#64) ↦₆₄ w2) ∗ ((t.regs.rsp.toBitVec - 48#64) ↦₆₄ w1) ∗
@@ -90,7 +90,7 @@ theorem lp_zero32 (u : BitVec 32) : (u &&& 512#32 = 0#32) ↔ ConLecheX86.Prove.
     apply BitVec.eq_of_toNat_eq
     have := u.isLt
     simp only [BitVec.toNat_setWidth]
-    omega
+    lia
   have := ConLecheX86.Prove.F5c.ILPGo.Let.lp_zero (u.setWidth 64)
   rwa [e] at this
 
@@ -98,7 +98,7 @@ omit [XHost] in
 theorem lp_ne32 (u : BitVec 32) : ((u &&& 512#32 == 0#32) = false) ↔ ConLecheX86.Prove.Store.fld (u.setWidth 64) 9 1 = 1 := by
   rw [beq_eq_false_iff_ne, ne_eq, lp_zero32]
   unfold ConLecheX86.Prove.Store.fld
-  omega
+  lia
 
 omit [XHost] in
 /-- The header bit of a node of the image (bit 9 of its header unit) is the model's `hasLP`. -/
@@ -118,7 +118,7 @@ theorem lp_false {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {c : 
   have h2 := lp_of_hdr hok hd
   cases hh : st.hasLP c with
   | false => rfl
-  | true => rw [hh] at h2; have h3 : ConLecheX86.Prove.Store.fld (hdrAt img.us c) 9 1 = 1 := Eq.mpr h2 rfl; omega
+  | true => rw [hh] at h2; have h3 : ConLecheX86.Prove.Store.fld (hdrAt img.us c) 9 1 = 1 := Eq.mpr h2 rfl; lia
 
 omit [XHost] in
 /-- `testl $512` not zero: the child is walked. -/
@@ -158,17 +158,17 @@ theorem go_call {V : Tables2} {dm N : Nat} (H : Hyps V dm N) {x : LPArgs V} {R :
   have htl := t.regs.rsp.toBitVec.isLt
   have hlo := harea.1
   have hrn : r.toNat = t.regs.rsp.toBitVec.toNat - 56 := by
-    rw [← hr, hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    rw [← hr, hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hr8 : (r - 8#64).toNat = r.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have hN' : (r - 8#64).toNat - x.lo.toNat + 1 < N := by omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have hN' : (r - 8#64).toNat - x.lo.toNat + 1 < N := by lia
   have hc := H.go _ hN'
-  have h8 : x.lo.toNat + 8 ≤ r.toNat := by omega
+  have h8 : x.lo.toNat + 8 ≤ r.toNat := by lia
   have harea' : StackArea x.lo (r - 8#64) := by
-    have := harea.below (n := 64) (by omega)
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 64 = r - 8#64 by rw [← hr, hsp]; bv_omega] at this
+    have := harea.below (n := 64) (by lia)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 64 = r - 8#64 by rw [← hr, hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
   have hrsp8 : s.regs.get64 .rsp - 8 = r - 8#64 := by rw [← hr]; rfl
-  refine wpS_callR' htgt hc (x := LPArgs.at x ls) (F := Fr x R ra t r w0 w1 w2 w3) (D := 8) (by omega) (by decide)
+  refine wpS_callR' htgt hc (x := LPArgs.at x ls) (F := Fr x R ra t r w0 w1 w2 w3) (D := 8) (by lia) (by decide)
     ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_
   ·
     rw [goCb_pre]
@@ -177,7 +177,7 @@ theorem go_call {V : Tables2} {dm N : Nat} (H : Hyps V dm N) {x : LPArgs V} {R :
     rw [hB, hS, show s.regs.get64 .rsp = r from hr, hr, stackCells_split h8]
     xent
   ·
-    rw [hr]; omega
+    rw [hr]; lia
   ·
     refine ⟨⟨⟨hls.img, hls.vok, ConLecheX86.F2.Prove.F5c.ILPGo.LPLists.OK.step hpre.2.2.1 hls.step.1 hls.ext,
       hls.len, hpre.2.2.2.2.1, hls.stamps⟩, hls.tab, ?_, ?_, ?_, hc32, Option.isSome_iff_exists.mp hdec, hlp,
@@ -189,9 +189,9 @@ theorem go_call {V : Tables2} {dm N : Nat} (H : Hyps V dm N) {x : LPArgs V} {R :
     · show s.regs.r12.toBitVec.toNat = x.n
       rw [h12]; exact hr12
     · show x.lo.toNat + 0 ≤ (callEntry s 0).regs.rsp.toBitVec.toNat
-      rw [ConLecheX86.Prove.F5c.ILPGo.Let.ce_rsp, hr, hr8]; omega
+      rw [ConLecheX86.Prove.F5c.ILPGo.Let.ce_rsp, hr, hr8]; lia
     · show (callEntry s 0).regs.rsp.toBitVec.toNat < x.lo.toNat + ((r - 8#64).toNat - x.lo.toNat + 1)
-      rw [ConLecheX86.Prove.F5c.ILPGo.Let.ce_rsp, hr]; omega
+      rw [ConLecheX86.Prove.F5c.ILPGo.Let.ce_rsp, hr]; lia
   ·
     intro s' _ mm hmm
     obtain ⟨st', hmm⟩ := ConLecheX86.Prove.F5c.ILPGo.Let.open_post hmm
@@ -233,7 +233,7 @@ theorem go_call {V : Tables2} {dm N : Nat} (H : Hyps V dm N) {x : LPArgs V} {R :
       rw [ConLecheX86.Prove.F5c.ILPGo.Let.ce_rsp, hr]; exact harea'
   ·
     rw [hrsp8]
-    exact StackArea.guard (slack := 0) harea' (by have := harea'.1; omega)
+    exact StackArea.guard (slack := 0) harea' (by have := harea'.1; lia)
 
 /-! ## The children -/
 

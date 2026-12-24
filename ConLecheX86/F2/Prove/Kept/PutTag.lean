@@ -24,10 +24,10 @@ theorem tag_ult (us : List (BitVec 32)) (j : Nat) :
   unfold smallU
   generalize us.getD j 0#32 = u
   have hb : (BitVec.setWidth 32 (BitVec.setWidth 8 u)).toNat = u.toNat % 256 := by
-    simp only [BitVec.toNat_setWidth]; omega
+    simp only [BitVec.toNat_setWidth]; lia
   rw [BitVec.ult, BitVec.toNat_sub, hb]
   have := Nat.mod_lt u.toNat (show 0 < 256 by decide)
-  by_cases h1 : 5 ≤ u.toNat % 256 <;> by_cases h2 : u.toNat % 256 ≤ 7 <;> simp [h1, h2] <;> omega
+  by_cases h1 : 5 ≤ u.toNat % 256 <;> by_cases h2 : u.toNat % 256 ≤ 7 <;> simp [h1, h2] <;> lia
 
 /-- Clearing bit 10 leaves the tag byte. -/
 theorem and_nres_low (u : BitVec 32) : (u &&& ~~~1024#32).toNat % 256 = u.toNat % 256 := by
@@ -53,7 +53,7 @@ theorem bound5 {st : Store} {img : StoreImg2} {h : Nat} (hok : StoreImgOK2 st im
   obtain ⟨htag, -, -, h2, -⟩ := ConLecheX86.F2.Prove.F5.HLB.live_facts2 hok hv
   rw [fld_hdrAt_tag] at htag
   simp only [smallU] at hs
-  cases v <;> simp_all [tagOf, Node.units, Node.small, Node.words] <;> (try split at h2) <;> omega
+  cases v <;> simp_all [tagOf, Node.units, Node.small, Node.words] <;> (try split at h2) <;> lia
 
 /-- The text's 12-byte test is the model's: on a live expression node the tag byte's test `smallU` is
 `Node.small` (application, lambda, pi), by the header view (`ArenaOK2`; regress' open fact U4 for this routine). -/

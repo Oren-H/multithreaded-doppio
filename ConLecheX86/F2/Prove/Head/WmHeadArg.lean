@@ -41,31 +41,31 @@ theorem units_set (p : BitVec 64) (l : List (BitVec 32)) {k : Nat} (hk : k < l.l
 /-- The place before the first argument's. -/
 theorem argAt_pred (b : BitVec 64) {c : Nat} (hc : c < 8) : argAt b c - 4#64 = argAt b (c + 1) := by
   unfold argAt
-  rw [show 80 - 4 * c = 80 - 4 * (c + 1) + 4 by omega, BitVec.ofNat_add, ← BitVec.add_assoc]
+  rw [show 80 - 4 * c = 80 - 4 * (c + 1) + 4 by lia, BitVec.ofNat_add, ← BitVec.add_assoc]
   exact BitVec.add_sub_cancel _ _
 
 /-- It is a unit of the array. -/
 theorem argAt_unit (b : BitVec 64) {c : Nat} (hc : c < 8) : b + 48#64 + BitVec.ofNat 64 (4 * (7 - c)) = argAt b (c + 1) := by
   unfold argAt
-  rw [show 80 - 4 * (c + 1) = 48 + 4 * (7 - c) by omega, BitVec.ofNat_add, ← BitVec.add_assoc]
+  rw [show 80 - 4 * (c + 1) = 48 + 4 * (7 - c) by lia, BitVec.ofNat_add, ← BitVec.add_assoc]
 
 /-- The spine's units around the place before the first argument's. -/
 theorem slots_cell (b : BitVec 64) {l : List (BitVec 32)} (hl : l.length = 8) {c : Nat} (hc : c < 8) :
     X86WP.Heap.pointsToWords32 (b + 48#64) l = X86WP.Heap.pointsToWords32 (b + 48#64) (l.take (7 - c)) ∗ ((argAt b c - 4#64) ↦₃₂ l.getD (7 - c) 0#32) ∗
       X86WP.Heap.pointsToWords32 (argAt b c) (l.drop (7 - c + 1)) := by
-  rw [units_cell (b + 48#64) l (k := 7 - c) (by omega), argAt_unit b hc, ← argAt_pred b hc, BitVec.sub_add_cancel]
+  rw [units_cell (b + 48#64) l (k := 7 - c) (by lia), argAt_unit b hc, ← argAt_pred b hc, BitVec.sub_add_cancel]
 
 theorem slots_set (b : BitVec 64) {l : List (BitVec 32)} (hl : l.length = 8) {c : Nat} (hc : c < 8) (v : BitVec 32) :
     X86WP.Heap.pointsToWords32 (b + 48#64) (l.set (7 - c) v) = X86WP.Heap.pointsToWords32 (b + 48#64) (l.take (7 - c)) ∗ ((argAt b c - 4#64) ↦₃₂ v) ∗
       X86WP.Heap.pointsToWords32 (argAt b c) (l.drop (7 - c + 1)) := by
-  rw [units_set (b + 48#64) l (k := 7 - c) (by omega), argAt_unit b hc, ← argAt_pred b hc, BitVec.sub_add_cancel]
+  rw [units_set (b + 48#64) l (k := 7 - c) (by lia), argAt_unit b hc, ← argAt_pred b hc, BitVec.sub_add_cancel]
 
 /-- An argument goes before those that stand there. -/
 theorem args_push {l : List (BitVec 32)} {as : List Handle} (hl : l.length = 8) (h : l.drop (8 - as.length) = as.map (BitVec.ofNat 32)) (hc : as.length < 8) (a : Handle) :
     (l.set (7 - as.length) (BitVec.ofNat 32 a)).drop (8 - (a :: as).length) = (a :: as).map (BitVec.ofNat 32) := by
-  have hk : 7 - as.length < (l.set (7 - as.length) (BitVec.ofNat 32 a)).length := by rw [List.length_set]; omega
-  rw [List.length_cons, show 8 - (as.length + 1) = 7 - as.length by omega, List.drop_eq_getElem_cons hk, List.getElem_set_self,
-    List.drop_set_of_lt (Nat.lt_succ_self _), show (7 - as.length).succ = 8 - as.length by omega, h, List.map_cons]
+  have hk : 7 - as.length < (l.set (7 - as.length) (BitVec.ofNat 32 a)).length := by rw [List.length_set]; lia
+  rw [List.length_cons, show 8 - (as.length + 1) = 7 - as.length by lia, List.drop_eq_getElem_cons hk, List.getElem_set_self,
+    List.drop_set_of_lt (Nat.lt_succ_self _), show (7 - as.length).succ = 8 - as.length by lia, h, List.map_cons]
 
 /-- `movzbl 1(..)`, `andl $1`: the header's bit for a variable, as a number. -/
 theorem fv_byte (w : BitVec 32) :
@@ -74,11 +74,11 @@ theorem fv_byte (w : BitVec 32) :
   have e : (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 8 (w >>> 8)) &&& 1#32)).toNat = w.toNat / 2 ^ 8 % 2 := by
     rw [BitVec.toNat_setWidth, BitVec.toNat_and, BitVec.toNat_setWidth, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow,
       show (1#32 : BitVec 32).toNat = 1 from rfl, Nat.and_one_is_mod]
-    omega
+    lia
   rw [e, Nat.testBit_eq_decide_div_mod_eq]
   by_cases h : w.toNat / 2 ^ 8 % 2 = 1
   · rw [h]; rfl
-  · rw [show w.toNat / 2 ^ 8 % 2 = 0 by omega]; rfl
+  · rw [show w.toNat / 2 ^ 8 % 2 = 0 by lia]; rfl
 
 section
 
@@ -131,7 +131,7 @@ theorem Core.wr {n : Nat} {y : KArgs (KView.withEnv W) HA} {t : MachineData} {b 
   have h2 := h.ent.need
   unfold hNeed at h2
   rw [h.fr]
-  exact h1.2.2.within (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
+  exact h1.2.2.within (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
 
 set_option maxHeartbeats 1600000 in
 /-- **`wm_head__arg`.** -/
@@ -145,14 +145,14 @@ theorem r_arg {k : Nat} (hk : XInfixAt code k) (n : Nat) (y : KArgs (KView.withE
   have hb15 : s.regs.r15.toBitVec = y.B := by rw [hC.r15]; exact hC.ent.h15
   have hB : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := hb15 ▸ (hC.ent.acc.of_geom hC.geom).1.2.1
   obtain ⟨htag, hfl1, hh1, hh2, hh32⟩ := F2.Prove.F5.Spine.live_facts hok hv
-  have hb : s.regs.rax.toBitVec.toNat + 2 < g.x.img.us.length := by omega
+  have hb : s.regs.rax.toBitVec.toNat + 2 < g.x.img.us.length := by lia
   have h8 := hA.le8
   have hult : s.regs.rcx.toBitVec.ult 8#64 = decide (as.length < 8) := by simp only [BitVec.ult, hcx, BitVec.toNat_ofNat]
   simp only [HMem, KCells, StoreCells2, Loc]
   rw [← hb15]
   by_cases hc : as.length < 8
   · have hw13 : WrOK (s.regs.r13.toBitVec - 4#64) 4 := by
-      rw [hr13, argAt_pred b hc]; unfold argAt; exact hC.wr.sub _ 4 (by omega)
+      rw [hr13, argAt_pred b hc]; unfold argAt; exact hC.wr.sub _ 4 (by lia)
     rw [slots_cell b hC.l48 hc, ← hr13]
     xrun hk
     ·
@@ -164,7 +164,7 @@ theorem r_arg {k : Nat} (hk : XInfixAt code k) (n : Nat) (y : KArgs (KView.withE
         rw [← hb15, slots_cell b hC.l48 hc, ← hr13]
         xsep hm
       · show 100 + 32 * j + 20 < 100 + 32 * j + 31 - as.length
-        omega
+        lia
     ·
       rename_i h
       rw [hult, decide_eq_true hc] at h
@@ -182,20 +182,20 @@ theorem r_arg {k : Nat} (hk : XInfixAt code k) (n : Nat) (y : KArgs (KView.withE
       have hl48 : (g.L48.set (7 - as.length) (BitVec.ofNat 32 a)).length = 8 := by rw [List.length_set]; exact hC.l48
       xcut (.arg { g with L48 := g.L48.set (7 - as.length) (BitVec.ofNat 32 a) } Q E ts vs j f (a :: as) (if g.σ.store.hasFV e then mv + 1 else mv))
       · refine ⟨(hC.words hl48 g.w8 g.w80 g.w88).same rfl rfl hC.df rfl rfl, hO.words _ g.w8 g.w88 rfl rfl, hj, hw8,
-          ⟨by rw [List.length_cons]; omega, args_push hC.l48 hA.aw hc a, ?_, ?_⟩, hlf, hlE, hf0, spine_count hcnt, spine_arg hsp hv hc, ?_, ?_, ?_, ?_, hcore⟩
+          ⟨by rw [List.length_cons]; lia, args_push hC.l48 hA.aw hc a, ?_, ?_⟩, hlf, hlE, hf0, spine_count hcnt, spine_arg hsp hv hc, ?_, ?_, ?_, ?_, hcore⟩
         · exact fun x hx => (List.mem_cons.1 hx).elim (fun h => h ▸ hla) (hA.live x)
         · exact fun x hx => (List.mem_cons.1 hx).elim (fun h => h ▸ ha0) (hA.rng x)
         · show (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rax.toBitVec.toNat + 1) 0#32)).toNat = f
-          rw [hw1, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+          rw [hw1, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
         · show (s.regs.rcx.toBitVec + 1#64).toNat = _
-          rw [BitVec.toNat_add, hcx, List.length_cons]; simp only [BitVec.toNat_ofNat]; omega
+          rw [BitVec.toNat_add, hcx, List.length_cons]; simp only [BitVec.toNat_ofNat]; lia
         · show (_ + s.regs.r8.toBitVec).toNat = _
           rw [BitVec.toNat_add, hbit, hr8]
           cases g.σ.store.hasFV e
           · show (0 + mv) % 2 ^ 64 = mv
-            omega
+            lia
           · show (1 + mv) % 2 ^ 64 = mv + 1
-            omega
+            lia
         · show s.regs.r13.toBitVec - 4#64 = _
           rw [hr13, argAt_pred b hc, List.length_cons]
       · simp only [HMem, KCells, StoreCells2, Loc]
@@ -203,9 +203,9 @@ theorem r_arg {k : Nat} (hk : XInfixAt code k) (n : Nat) (y : KArgs (KView.withE
         rw [hw2] at hm
         xsep hm
       · show 100 + 32 * j + 31 - (a :: as).length < 100 + 32 * j + 31 - as.length
-        rw [List.length_cons]; omega
+        rw [List.length_cons]; lia
   ·
-    have hc8 : as.length = 8 := by omega
+    have hc8 : as.length = 8 := by lia
     xstep 3
     ·
       rename_i h5
@@ -216,7 +216,7 @@ theorem r_arg {k : Nat} (hk : XInfixAt code k) (n : Nat) (y : KArgs (KView.withE
         rw [← hb15]
         xsep hm
       · show 100 + 32 * j + 20 < 100 + 32 * j + 31 - as.length
-        omega
+        lia
     · xstep 2
       ·
         rename_i h5 _
@@ -228,7 +228,7 @@ theorem r_arg {k : Nat} (hk : XInfixAt code k) (n : Nat) (y : KArgs (KView.withE
           rw [← hb15]
           xsep hm
         · show 50 < 100 + 32 * j + 31 - as.length
-          omega
+          lia
       · rename_i h
         rw [hult, decide_eq_false hc] at h
         exact absurd h (by decide)

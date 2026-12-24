@@ -110,12 +110,12 @@ theorem fuel_sub1 {φ : Nat} (h1 : 1 ≤ φ) (h2 : φ < 2 ^ 64) :
     BitVec.ofNat 64 φ - 1#64 = BitVec.ofNat 64 (φ - 1) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- Behind `subq $1` with `jbe`: a step of fuel is left. -/
 theorem fuel_two {φ : Nat} (h : (1#64).ult (BitVec.ofNat 64 φ) = true) (h2 : φ < 2 ^ 64) : 2 ≤ φ := by
   simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at h
-  omega
+  lia
 
 /-- The 32-bit identity test on two handles below `2^32`: equal. -/
 theorem eq32 {r1 r2 : BitVec 64} {a b : Nat} (h1 : r1.toNat = a) (h2 : r2.toNat = b) (ha : a < 2 ^ 32)
@@ -206,8 +206,8 @@ theorem vbyte_hit {w : BitVec 64} {o : Option Bool} (hv : X86WP.Heap.fld w.toNat
     ∃ r, o = some r ∧ (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 8 w))).toNat = r.toNat := by
   rw [ConLecheX86.Prove.Kept.PmGet.byte0]
   cases o with
-  | none => simp only [pgCode] at hv; omega
-  | some r => exact ⟨r, rfl, by simp only [pgCode] at hv; omega⟩
+  | none => simp only [pgCode] at hv; lia
+  | some r => exact ⟨r, rfl, by simp only [pgCode] at hv; lia⟩
 
 variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
 
@@ -384,17 +384,17 @@ theorem peel4 {lo r : BitVec 64} (h : lo.toNat + 4 ≤ r.toNat) :
   rw [memRegion_split_below (n := 4) h]
   have e1 : r - BitVec.ofNat 64 4 = r - 4#64 := rfl
   have e4 : r.toNat - 4 - lo.toNat = (r - 4#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e1, e4]
 
 omit [XHost] in
 theorem subD_lits (r : BitVec 64) : r - 8#64 - 4#64 = r - 12#64 ∧ r - 12#64 - 4#64 = r - 16#64 ∧
     r - 16#64 - 8#64 = r - 24#64 ∧ r - 24#64 - 4#64 = r - 28#64 ∧ r - 28#64 - 4#64 = r - 32#64 ∧
     r - 32#64 - 4#64 = r - 36#64 ∧ r - 36#64 - 4#64 = r - 40#64 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> bv_omega
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 omit [XHost] in
-theorem sub48_lits (r : BitVec 64) : r - BitVec.ofNat 64 48 = r - 40#64 - 8#64 := by bv_omega
+theorem sub48_lits (r : BitVec 64) : r - BitVec.ofNat 64 48 = r - 40#64 - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 set_option maxHeartbeats 1000000 in
 omit [XHost] in
@@ -405,23 +405,23 @@ theorem frameM {lo r : BitVec 64} (h : lo.toNat + 40 ≤ r.toNat) :
     memRegion lo (r.toNat - lo.toNat) = memRegion (r - 8#64) 8 ∗ (memRegion (r - 12#64) 4 ∗
       (memRegion (r - 16#64) 4 ∗ (memRegion (r - 24#64) 8 ∗ (memRegion (r - 32#64) 8 ∗
         (memRegion (r - 40#64) 8 ∗ memRegion lo ((r - 40#64).toNat - lo.toNat)))))) := by
-  have e5 : r - 24#64 - 8#64 = r - 32#64 := by clear h; bv_omega
-  have e6 : r - 32#64 - 8#64 = r - 40#64 := by clear h e5; bv_omega
+  have e5 : r - 24#64 - 8#64 = r - 32#64 := by clear h; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e6 : r - 32#64 - 8#64 = r - 40#64 := by clear h e5; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   obtain ⟨e2, e3, e4, -, -, -, -⟩ := subD_lits r
   have hk : ∀ k, k ≤ 40 → (r - BitVec.ofNat 64 k).toNat = r.toNat - k := fun k hk => by
     have := r.isLt
-    rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have k1 := hk 8 (by decide)
   have k2 := hk 12 (by decide)
   have k3 := hk 16 (by decide)
   have k4 := hk 24 (by decide)
   have k5 := hk 32 (by decide)
-  have p1 := ProofIrrel.peel8 (lo := lo) (r := r) (by omega)
-  have p2 := peel4 (lo := lo) (r := r - 8#64) (by rw [k1]; omega)
-  have p3 := peel4 (lo := lo) (r := r - 12#64) (by rw [k2]; omega)
-  have p4 := ProofIrrel.peel8 (lo := lo) (r := r - 16#64) (by rw [k3]; omega)
-  have p5 := ProofIrrel.peel8 (lo := lo) (r := r - 24#64) (by rw [k4]; omega)
-  have p6 := ProofIrrel.peel8 (lo := lo) (r := r - 32#64) (by rw [k5]; omega)
+  have p1 := ProofIrrel.peel8 (lo := lo) (r := r) (by lia)
+  have p2 := peel4 (lo := lo) (r := r - 8#64) (by rw [k1]; lia)
+  have p3 := peel4 (lo := lo) (r := r - 12#64) (by rw [k2]; lia)
+  have p4 := ProofIrrel.peel8 (lo := lo) (r := r - 16#64) (by rw [k3]; lia)
+  have p5 := ProofIrrel.peel8 (lo := lo) (r := r - 24#64) (by rw [k4]; lia)
+  have p6 := ProofIrrel.peel8 (lo := lo) (r := r - 32#64) (by rw [k5]; lia)
   rw [e2] at p2; rw [e3] at p3; rw [e4] at p4; rw [e5] at p5; rw [e6] at p6
   rw [p1, p2, p3, p4, p5, p6]
 
@@ -453,7 +453,7 @@ omit [XHost] in
 theorem key_lo {a b : Nat} (ha : a < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (ConLecheX86.Prove.Kept.PairImg.key a b))).toNat = a := by
   simp only [ConLecheX86.Prove.Kept.PairImg.key, BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.reducePow]
-  omega
+  lia
 
 omit [XHost] in
 /-- The high half of a key, zero-extended: `b`. -/
@@ -461,6 +461,6 @@ theorem key_hi {a b : Nat} (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (ConLecheX86.Prove.Kept.PairImg.key a b >>> 32))).toNat = b := by
   simp only [ConLecheX86.Prove.Kept.PairImg.key, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight,
     BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow, Nat.reducePow]
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.F7.Defeq

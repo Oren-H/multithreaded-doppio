@@ -21,7 +21,7 @@ section Knot
 
 variable [XHost]
 
-theorem mkAppNK_of_native {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.mk_app_n k) {W : ConLecheX86.F2.Prove.F7.KView} {nm dg : Nat}
+theorem mkAppNK_of_native {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.mk_app_n k) {W : ConLecheX86.F2.Prove.F7.KView} {nm dg : Nat}
     (keep : TablesKeep2 W.T) (hmk : MkApp.mkAppC2.Meets dg (Kraken.Labels.label! "st_mk_app"))
     (hroom : dg + 32 ≤ nm) (hdg : dg + 32 < 2 ^ 64) :
     (mkAppNK W nm).Meets 0 (Kraken.Labels.label! "mk_app_n") := by

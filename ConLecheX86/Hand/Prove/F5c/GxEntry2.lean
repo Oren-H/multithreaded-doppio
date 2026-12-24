@@ -31,8 +31,8 @@ omit [XHost] in
 theorem rdTag {P F : SepProp} {a ea : BitVec 64} {ws : List (BitVec 64)} {j : Nat}
     (h : P ⊢ (a ↦₆₄* ws) ∗ F) (hea : (ea - a).toNat = 16 * j) (hj : 2 * j + 1 < ws.length) :
     X86WP.MemRd (SepProp.Satisfies P) ea .W64 (lxTag ws j) := by
-  have hr := X86WP.Heap.MemRd.of_words64_in_at (w := .W64) h hea (by simp only [Width.bytes]; omega) (by omega)
-  rw [show 16 * j / 8 = 2 * j + 0 by omega, show 8 * (16 * j % 8) = 0 by omega, BitVec.ushiftRight_zero] at hr
+  have hr := X86WP.Heap.MemRd.of_words64_in_at (w := .W64) h hea (by simp only [Width.bytes]; lia) (by lia)
+  rw [show 16 * j / 8 = 2 * j + 0 by lia, show 8 * (16 * j % 8) = 0 by lia, BitVec.ushiftRight_zero] at hr
   exact hr
 
 omit [XHost] in
@@ -40,8 +40,8 @@ omit [XHost] in
 theorem rdKS {P F : SepProp} {a ea : BitVec 64} {ws : List (BitVec 64)} {j : Nat}
     (h : P ⊢ (a ↦₆₄* ws) ∗ F) (hea : (ea - a).toNat = 16 * j + 8) (hj : 2 * j + 1 < ws.length) :
     X86WP.MemRd (SepProp.Satisfies P) ea .W32 (lxKS ws j) := by
-  have hr := X86WP.Heap.MemRd.of_words64_in_at (w := .W32) h hea (by simp only [Width.bytes]; omega) (by omega)
-  rw [show (16 * j + 8) / 8 = 2 * j + 1 by omega, show 8 * ((16 * j + 8) % 8) = 0 by omega,
+  have hr := X86WP.Heap.MemRd.of_words64_in_at (w := .W32) h hea (by simp only [Width.bytes]; lia) (by lia)
+  rw [show (16 * j + 8) / 8 = 2 * j + 1 by lia, show 8 * ((16 * j + 8) % 8) = 0 by lia,
     BitVec.ushiftRight_zero] at hr
   exact hr
 
@@ -50,8 +50,8 @@ omit [XHost] in
 theorem rdR {P F : SepProp} {a ea : BitVec 64} {ws : List (BitVec 64)} {j : Nat}
     (h : P ⊢ (a ↦₆₄* ws) ∗ F) (hea : (ea - a).toNat = 16 * j + 12) (hj : 2 * j + 1 < ws.length) :
     X86WP.MemRd (SepProp.Satisfies P) ea .W32 (lxR ws j) := by
-  have hr := X86WP.Heap.MemRd.of_words64_in_at (w := .W32) h hea (by simp only [Width.bytes]; omega) (by omega)
-  rw [show (16 * j + 12) / 8 = 2 * j + 1 by omega, show 8 * ((16 * j + 12) % 8) = 32 by omega] at hr
+  have hr := X86WP.Heap.MemRd.of_words64_in_at (w := .W32) h hea (by simp only [Width.bytes]; lia) (by lia)
+  rw [show (16 * j + 12) / 8 = 2 * j + 1 by lia, show 8 * ((16 * j + 12) % 8) = 32 by lia] at hr
   exact hr
 
 /-! ## The slot of the walk's key -/
@@ -131,7 +131,7 @@ theorem ask_tail {V : Tables2} {N : Nat} {x : GXArgs V} {R : SepProp} {ra : Int6
     Runs (Kraken.Labels.label! "inst_lparams_gx") { regs := { s.regs with rcx := ⟨C⟩, rdx := ⟨D⟩ }, zmms := s.zmms, status := f, df := s.df, dmem := dm } (fun st => (askCbX V N).Outcome 0 x R ra s st ∨ T st) := by
   obtain ⟨hdf0, hargs, hacc, hal⟩ := hF
   have hr12 : s.regs.r12.toBitVec = keyW x.us x.n := hargs.1.2.2.2.2.2.2.2.1
-  have hstk0 : StackOK 0 s := StackArea.guard hacc.1.2.2.2.2 (slack := 0) (by have := hacc.1.2.2.2.2.1; omega)
+  have hstk0 : StackOK 0 s := StackArea.guard hacc.1.2.2.2.2 (slack := 0) (by have := hacc.1.2.2.2.2.1; lia)
   exact hgo.use (call_gx (C := C) (D := D) (f := f) hal hdf0 hm) (args_gx (C := C) (D := D) (f := f) (dm := dm) hargs (by rw [hD, keyOf, hr12]) (by rw [hC, lxOff_eq, slot_key x s hr12]) hmiss) (acc_gx (C := C) (D := D) (f := f) (dm := dm) hacc) hstk0
     (fun st hst => Eventually.done _ (Or.inl (out_ask hst)))
 
@@ -149,9 +149,9 @@ theorem r_ask {V : Tables2} {N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5
   obtain ⟨hok, hvok, hLok, hlen, hwb, hsl⟩ := id hpre
   obtain ⟨hxb, hksq, hvsq, hvl, hpok, hpa1, hrec, hrecN, hus0, hus, hn1, hn32⟩ := id hpairs
   have hS : WrOK s.regs.r14.toBitVec 4096 := hacc.1
-  have hstk0 : StackOK 0 s := StackArea.guard harea (slack := 0) (by have := harea.1; omega)
+  have hstk0 : StackOK 0 s := StackArea.guard harea (slack := 0) (by have := harea.1; lia)
   have hret : RdOK s.regs.rsp.toBitVec 8 := by
-    have := (StackArea.guard harea (slack := 0) (by have := harea.1; omega)).1
+    have := (StackArea.guard harea (slack := 0) (by have := harea.1; lia)).1
     rwa [BitVec.sub_zero] at this
   rw [askCbX_pre, lpMem_eqX]
   simp only [LxTCells, TblCells, LPLists.cells, hksq, hvsq, ConLecheX86.Prove.F5c.ULoc.cells, sepConj_emp,
@@ -163,8 +163,8 @@ theorem r_ask {V : Tables2} {N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5
   have hpa32 : 4 * x.pa < 2 ^ 32 := by
     obtain ⟨h0, -, hb, -⟩ := hrec
     rcases hpok.2.1 with hz | ⟨-, hle, -⟩
-    · rw [hz] at hb; simp only [poolRec0] at h0; omega
-    · simp only [poolLimit] at hle; omega
+    · rw [hz] at hb; simp only [poolRec0] at h0; lia
+    · simp only [poolLimit] at hle; lia
   have hh32 : hOf s < 2 ^ 32 := hrdi
   have hoff : BitVec.setWidth 64 (BitVec.setWidth 32 (((s.regs.r12.toBitVec ^^^ s.regs.rdi.toBitVec) * LHK) >>> 20) &&&
       16777200#32) = BitVec.ofNat 64 (16 * slotX (keyOf s)) := lx_off _
@@ -181,9 +181,9 @@ theorem r_ask {V : Tables2} {N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5
   have hea12 : (s.regs.r14.toBitVec + BitVec.ofNat 64 (16 * j) + 301989900#64 - x.lxb).toNat = 16 * j + 12 := lx_ea12 hlxacc.2.2 hj20
   obtain ⟨o, ho⟩ : ∃ o, BitVec.ofNat 64 (16 * j) = o := ⟨_, rfl⟩
   rw [ho] at hAx hea0 hea8 hea12 ⊢
-  have hok0 : RdOK (s.regs.r14.toBitVec + o + 301989888#64) 8 := RdOK.within_wr hlxacc.1 (by rw [hea0]; simp only [lxWordsN]; omega)
+  have hok0 : RdOK (s.regs.r14.toBitVec + o + 301989888#64) 8 := RdOK.within_wr hlxacc.1 (by rw [hea0]; simp only [lxWordsN]; lia)
   refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro (a := s.regs.r14.toBitVec + o + 301989888#64) (w := .W64) (v := lxTag x.tws j)
-    (rdTag (F := ?_) (by xent) hea0 (by omega)) (fun hrdT => ?_)
+    (rdTag (F := ?_) (by xent) hea0 (by lia)) (fun hrdT => ?_)
   xstep 2
   all_goals clear hrdT hok0 hea0
   ·
@@ -197,9 +197,9 @@ theorem r_ask {V : Tables2} {N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5
     simp only [LxTCells, TblCells, LPLists.cells, hksq, hvsq, ConLecheX86.Prove.F5c.ULoc.cells, sepConj_emp,
       LimitCell, oLxBase]
     xsep hm2
-  · have hok8 : RdOK (s.regs.r14.toBitVec + o + 301989896#64) 4 := RdOK.within_wr hlxacc.1 (by rw [hea8]; simp only [lxWordsN]; omega)
+  · have hok8 : RdOK (s.regs.r14.toBitVec + o + 301989896#64) 4 := RdOK.within_wr hlxacc.1 (by rw [hea8]; simp only [lxWordsN]; lia)
     refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro (a := s.regs.r14.toBitVec + o + 301989896#64) (w := .W32) (v := lxKS x.tws j)
-      (rdKS (F := ?_) (by xent) hea8 (by omega)) (fun hrdK => ?_)
+      (rdKS (F := ?_) (by xent) hea8 (by lia)) (fun hrdK => ?_)
     xstep 2
     all_goals clear hrdK hok8 hea8
     ·
@@ -214,9 +214,9 @@ theorem r_ask {V : Tables2} {N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5
       simp only [LxTCells, TblCells, LPLists.cells, hksq, hvsq, ConLecheX86.Prove.F5c.ULoc.cells, sepConj_emp,
         LimitCell, oLxBase]
       xsep hm2
-    · have hok12 : RdOK (s.regs.r14.toBitVec + o + 301989900#64) 4 := RdOK.within_wr hlxacc.1 (by rw [hea12]; simp only [lxWordsN]; omega)
+    · have hok12 : RdOK (s.regs.r14.toBitVec + o + 301989900#64) 4 := RdOK.within_wr hlxacc.1 (by rw [hea12]; simp only [lxWordsN]; lia)
       refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro (a := s.regs.r14.toBitVec + o + 301989900#64) (w := .W32) (v := lxR x.tws j)
-        (rdR (F := ?_) (by xent) hea12 (by omega)) (fun hrdR => ?_)
+        (rdR (F := ?_) (by xent) hea12 (by lia)) (fun hrdR => ?_)
       xstep 1
       clear hrdR hok12 hea12
       xrun hk
@@ -228,10 +228,10 @@ theorem r_ask {V : Tables2} {N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5
       have hrec1 : u32Of x.L.xws (x.pa - 1) = x.n := by
         have e := hrecN
         simp only [recN] at e
-        rwa [show 4 * (x.pa - 1) / 4 = x.pa - 1 by omega] at e
+        rwa [show 4 * (x.pa - 1) / 4 = x.pa - 1 by lia] at e
       have hnz : lxKS x.tws j ≠ 0#32 := by
         have e := hrec.2.2.2
-        rw [hxb, show 4 * (x.pa - 1) + 4 = 4 * x.pa by omega] at e
+        rw [hxb, show 4 * (x.pa - 1) + 4 = 4 * x.pa by lia] at e
         rw [hKS']; exact e
       have hh : lxHit (slOf x.key) x.key (lxImg x.L.xb x.tws x.L.xws) (hOf s) = some (lxR x.tws j).toNat :=
         lxHit_of_match (k := x.key) hslot.symm hh32 hus hn32 hpa32 rfl hrec1 hT' (by rw [hxb]; exact hKS') hnz
@@ -248,7 +248,7 @@ theorem r_ask {V : Tables2} {N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5
 theorem askCbX_meets {V : Tables2} {N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)
     (hgo : (goCbX V N).Meets 0 (Kraken.Labels.label! "inst_lparams_gx")) : (askCbX V N).Meets 0 (Kraken.Labels.label! "inst_lparams_ask") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (askCuts V N x R ra t).runs_label (post := (askCbX V N).Outcome 0 x R ra t) (fun _ => r_ask hk hgo x R ra t) () rfl ⟨rfl, hdf, hargs, hacc, hal⟩ hmem
 

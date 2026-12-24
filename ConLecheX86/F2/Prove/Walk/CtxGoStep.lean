@@ -29,7 +29,7 @@ theorem _root_.ConLecheX86.F2.Prove.Walk.Nest.sub [XHost] {V : Tables2} {x : Ctx
     (hv : x.b.viewE? h = some v) (hm : e ∈ (Node.e v).kids) (he : (x.b.decodeE e).isSome) (hc : c' ≤ c + 1) : Nest (CtxArgs.sub x ls) S e c' := by
   have h3 := kid3 hn.bok.wf2 hv hm he
   have h4 := hn.deep
-  exact ⟨hn.bok, hn.ext.trans hls.ext, grow_tr hn.grow hls.grow, he, hn.low, hn.len, hn.rd, hn.places, by omega, by
+  exact ⟨hn.bok, hn.ext.trans hls.ext, grow_tr hn.grow hls.grow, he, hn.low, hn.len, hn.rd, hn.places, by lia, by
     show ConLecheX86.F2.Prove.Ctx.CtxTab x.b x.opened x.lows ls.pw.top x.cw
     rw [hls.ptop]; exact hn.ctab, hn.cpl, hn.opn, hls.plc, hn.pacc⟩
 
@@ -38,7 +38,7 @@ theorem low_lt {u low : BitVec 32} {e : Nat} (hr : (BitVec.setWidth 64 u).toNat 
   simp only [BitVec.ult, decide_eq_true_eq] at h
   rw [← hr, BitVec.toNat_setWidth]
   have := u.isLt
-  omega
+  lia
 
 /-- The entry's ghost state is OK. -/
 theorem LS.OK.ofArgs {V : Tables2} {x : CtxArgs V} {S : BitVec 64} (hiok : StoreImgOK2 x.st x.img)

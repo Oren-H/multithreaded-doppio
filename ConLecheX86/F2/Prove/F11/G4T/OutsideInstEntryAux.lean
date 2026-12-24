@@ -170,7 +170,7 @@ theorem oe_wpS_callEF {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Mac
       (s'.dmem ⊨ SepProp.anyHeap ∗ (OEKRest S B lim x e ∗ F)) → E a' s') :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (SepProp.Satisfies P) := by
   refine wpS_callR' htgt hc (x := ⟨σ.store, fe, x.img, L.img x.env, n, 0, φ⟩)
-    (F := OEKRest S B lim x e ∗ F) (D := 8) (by omega) (by decide) ?_ hal hdf ?_ ?_ hend ?_ hstk
+    (F := OEKRest S B lim x e ∗ F) (D := 8) (by lia) (by decide) ?_ hal hdf ?_ ?_ hend ?_ hstk
   · refine SepProp.entails_trans hmem ?_
     simp only [envFindC, Reg64s.get64, oe_callEntry_r14, oe_callEntry_r15, h14, h15]
     exact sepConj_mono_right (oe_kcells_open L S B lim x φ e F)
@@ -256,7 +256,7 @@ theorem oe_kind_eq {ws : List (BitVec 64)} {o : Nat}
   have h2 := congrArg BitVec.toNat h
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h2
   simp only [ConLecheX86.Prove.Env.kindOf, ConLecheX86.Prove.Store.fld, Nat.pow_zero, Nat.div_one]
-  omega
+  lia
 
 omit [XHost] in
 /-- **Kind byte 4 is an IND CREC**: the other kinds have bytes 1, 2, 3, 5, 6. -/
@@ -287,7 +287,7 @@ theorem oe_mul8 (base v : BitVec 64) (n : Nat) (h : v.toNat = n) :
     base + v * 8#64 = base + BitVec.ofNat 64 (8 * n) := by
   congr 1; apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_mul, BitVec.toNat_ofNat, h]
-  have := v.isLt; omega
+  have := v.isLt; lia
 
 omit [XHost] in
 theorem oe_envListAt_of_area {e : EnvImg} {base : BitVec 64} {ws : List (BitVec 64)} {lim p : Nat}
@@ -311,8 +311,8 @@ theorem oe_area_len (L : EnvLink V) {st : Store} {fe : EnvV} {im : StoreImg2} (x
     (h : OECrecArea (L.img x.env) base ws lim) : lim ≤ ws.length ∧ 8 * ws.length < 2 ^ 64 := by
   have hr := L.ok fe st im x.env hok
   rcases h with ⟨-, hw, hl⟩ | ⟨-, hw, hl⟩
-  · subst hw; subst hl; exact ⟨hr.et_le, by have := hr.eb_geom.2; have := hr.eb_geom.1; omega⟩
-  · subst hw; subst hl; exact ⟨hr.rt_le, by have := hr.rb_geom.2; omega⟩
+  · subst hw; subst hl; exact ⟨hr.et_le, by have := hr.eb_geom.2; have := hr.eb_geom.1; lia⟩
+  · subst hw; subst hl; exact ⟨hr.rt_le, by have := hr.rb_geom.2; lia⟩
 
 end Crec
 

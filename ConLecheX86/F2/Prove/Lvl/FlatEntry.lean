@@ -13,7 +13,7 @@ theorem sub_add_lit (r : BitVec 64) (c q : Nat) (h : q ≤ c) : r - BitVec.ofNat
   rw [Nat.add_sub_cancel_left, BitVec.ofNat_add]
   generalize BitVec.ofNat 64 d = p
   generalize BitVec.ofNat 64 q = w
-  bv_omega
+  ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 theorem eight_lit (a : BitVec 64) : (a ↦₆₄* [0#64, 0#64, 0#64, 0#64, 0#64, 0#64, 0#64, 0#64]) = (a ↦₆₄ 0#64) ∗ ((a + 8#64) ↦₆₄ 0#64) ∗ ((a + 16#64) ↦₆₄ 0#64) ∗ ((a + 24#64) ↦₆₄ 0#64) ∗
     ((a + 32#64) ↦₆₄ 0#64) ∗ ((a + 40#64) ↦₆₄ 0#64) ∗ ((a + 48#64) ↦₆₄ 0#64) ∗ ((a + 56#64) ↦₆₄ 0#64) := eight a
@@ -63,21 +63,21 @@ theorem r_entry : (cuts x R ra t).Region (flatC.Outcome 0 x R ra t) .entry := by
   have hv32 : x.v < 2 ^ 32 := by
     obtain ⟨ent, hent⟩ := ConLecheX86.Prove.Lvl.Zww.view_of_decodeL hE.dm
     have := (ConLecheX86.F2.Prove.Lvl.Zeroness.lnode hE.wf hE.ar hent).1
-    have := hE.wf.cap_le; have := hE.ar.len; omega
-  have hrn : (s.regs.rsp.toBitVec - 5224#64).toNat = s.regs.rsp.toBitVec.toNat - 5224 := by rw [← hsub, hregs]; omega
+    have := hE.wf.cap_le; have := hE.ar.len; lia
+  have hrn : (s.regs.rsp.toBitVec - 5224#64).toNat = s.regs.rsp.toBitVec.toNat - 5224 := by rw [← hsub, hregs]; lia
   xcut (.node { rt := false, Nl := [], Pl := [], N := [], P := [], n := 600, c := 0, cl := cl, T := T, g := 0#64, A := List.replicate 8 0#64, B := List.replicate 8 0#64, ws := ws } [] x.l 0)
   · refine ⟨{ sp := hsub.symm, r15 := by rw [← hregs], r14 := by rw [← hregs], r13 := ?_, r12 := ?_, r11 := ?_, r10 := rfl, r9 := ?_, r8 := rfl, rbp := rfl, rbx := rfl, df := hdf, kept := hkept,
               tab := TabOK.empty _ hT, eA := EOK.empty _ _ _ _, eB := EOK.empty _ _ _ _, cL := fun h => (by cases h), stk := trivial, wsl := hws, room := Nat.le_refl 600, offs := fun q hq => (by cases hq), cb := Nat.zero_le _ },
         COK.empty, ?_, by first | trivial | rfl, by decide, rfl⟩
     · show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rsi.toBitVec)).toNat = x.v
       have := hE.rsi; rw [← hregs] at this
-      simp only [BitVec.toNat_setWidth, this]; omega
+      simp only [BitVec.toNat_setWidth, this]; lia
     · show s.regs.rsp.toBitVec - 4832#64 = s.regs.rsp.toBitVec - 5224#64 + 392#64
-      bv_omega
+      ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     · show s.regs.rsp.toBitVec - 4960#64 = s.regs.rsp.toBitVec - 5224#64 + 264#64
-      bv_omega
+      ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     · show s.regs.rsp.toBitVec - 4832#64 = s.regs.rsp.toBitVec - 5224#64 + 392#64 + BitVec.ofNat 64 (8 * 0)
-      bv_omega
+      ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     · show x.st.decodeL s.regs.rdi.toBitVec.toNat = some x.l
       rw [hregs, hE.rdi]; exact hE.dl
   · simp only [Mem]

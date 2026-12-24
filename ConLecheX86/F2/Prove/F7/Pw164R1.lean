@@ -43,7 +43,7 @@ set_option maxHeartbeats 1000000
 /-- The return cell may be read and written at the hot path's stack pointer. -/
 theorem ret_cell {lo r r' : BitVec 64} (harea : StackArea lo r) (hsp : r' = r) :
     X86WP.RdOK r' 8 ∧ X86WP.WrOK r' 8 := by
-  obtain ⟨h1, h2⟩ := harea.guard (slack := 0) (by have := harea.1; omega)
+  obtain ⟨h1, h2⟩ := harea.guard (slack := 0) (by have := harea.1; lia)
   subst hsp
   constructor
   · simpa using h1

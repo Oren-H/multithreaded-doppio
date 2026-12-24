@@ -70,17 +70,17 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hc : Callees I)
   obtain ⟨⟨hA, hwS, hwD, hwB⟩, harea⟩ := hacc
   simp only [room] at hroom
   have hr1256 : X86WP.RdOK (s.regs.r14.toBitVec + 1256#64) 8 := by
-    rw [h14]; exact X86WP.RdOK.of_wr (hwS.sub 1256 8 (by omega))
-  have hroom32 : x.lo.toNat + 32 ≤ s.regs.rsp.toBitVec.toNat := by omega
+    rw [h14]; exact X86WP.RdOK.of_wr (hwS.sub 1256 8 (by lia))
+  have hroom32 : x.lo.toNat + 32 ≤ s.regs.rsp.toBitVec.toNat := by lia
   have harea32 : StackArea x.lo (s.regs.rsp.toBitVec - 24#64 - 8) := by
-    rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - BitVec.ofNat 64 32 by bv_omega]
+    rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - BitVec.ofNat 64 32 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     exact harea.below hroom32
-  have hstk0 : StackAt 0 (s.regs.rsp.toBitVec - 24#64 - 8) := harea32.guard (by have := harea32.1; omega)
+  have hstk0 : StackAt 0 (s.regs.rsp.toBitVec - 24#64 - 8) := harea32.guard (by have := harea32.1; lia)
   have hroomG : x.lo.toNat + (4096 + 16) ≤ (s.regs.rsp.toBitVec - 24#64 - 8).toNat := by
-    rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - BitVec.ofNat 64 32 by bv_omega,
-      BitVec.toNat_sub_of_le (by simp only [BitVec.le_def, BitVec.toNat_ofNat]; omega)]
-    simp only [BitVec.toNat_ofNat]; omega
-  have hroomC : x.lo.toNat + 4096 ≤ (s.regs.rsp.toBitVec - 24#64 - 8).toNat := by omega
+    rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - BitVec.ofNat 64 32 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+      BitVec.toNat_sub_of_le (by simp only [BitVec.le_def, BitVec.toNat_ofNat]; lia)]
+    simp only [BitVec.toNat_ofNat]; lia
+  have hroomC : x.lo.toNat + 4096 ≤ (s.regs.rsp.toBitVec - 24#64 - 8).toNat := by lia
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 32) hroom32
   simp only [Cells, StackCells, I.v_top]
   rw [stack_split hroom32, frame32, ← h14]
@@ -89,14 +89,14 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hc : Callees I)
   have h15' := hsaved.2.2.2.2.2
   have hdi2 : BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) = BitVec.ofNat 64 x.k := rdi_low hdi hk32
   xcallHe hc.gate with x (frame := F)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [gateC, Cells, StackCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, memRegion_zero,
       I.v_top]
-    rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by bv_omega, ← h14]
+    rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), ← h14]
     xnormt
     xent
-  case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; bv_omega
+  case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   case hdf => exact hdf
   case hargs => exact ⟨h14, h15, hdi, hkn, hk32, hshape, hat, hlive, hlok, hroomG, hcur⟩
   case hacc => exact ⟨⟨hA, hwS, hwD, hwB⟩, harea32⟩
@@ -113,12 +113,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hc : Callees I)
     have hlok' := I.lo_grows _ _ _ _ _ hp.grow hlok
     xrun hk
     xcallHe hc.basis with ({ x with σ := p.2.1, g := p.2.2 } : KArgs I) (frame := F3)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [basisC, StackCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       xnormt
       xent
-    case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; bv_omega
+    case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => rfl
     case hargs => exact ⟨h14, h15, hdi2, hkn, hk32, hshape, hat.1, hlive', hlok', hroomC⟩
     case hacc => exact ⟨⟨hA, hwS, hwD, hwB⟩, harea32⟩
@@ -137,12 +137,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hc : Callees I)
         simp only [beq_eq_false_iff_ne, ne_eq] at hne3
         exact I.basis_stable p.1.1 p.1.2 p.2.1 p.2.2 x.r hlive1 hp.grow2 hp.kind (hres3 hne3)
       xcallHe hc.facts with (⟨x.S, x.B, x.d, p.1.1, p.1.2, p.2.1, p.2.2, x.r, x.lo⟩ : FArgs I) (frame := F4)
-      case hd => omega
+      case hd => lia
       case hmem =>
         simp only [basisC, factsC, StackCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
         xnormt
         xent
-      case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; bv_omega
+      case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       case hdf => rfl
       case hargs =>
         refine ⟨h14, h15, ?_, hp.kind, hp.grow2, hlok', hroomC, hp.inv⟩
@@ -165,16 +165,16 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hc : Callees I)
           exact hres4 hne4
         have hstep := ConLecheX86.Model.declStep_of hp.before hp.kind hp.after hbasis hfacts
         xend
-        refine Or.inl ⟨rfl, ⟨by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]; bv_omega, rfl, hsaved, ?_⟩,
+        refine Or.inl ⟨rfl, ⟨by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), rfl, hsaved, ?_⟩,
           hkept, trivial⟩
-        apply sysv_ret_mem (by omega)
+        apply sysv_ret_mem (by lia)
         simp only [stepC]
         refine Satisfies.mono (sepConj_mono_right (sepConj_mono_right
           (sepConj_mono_left (cells_post I (T := StackCells x.lo t.noMem) ⟨hstep, hp.grow⟩)))) ?_
         simp only [StackCells]
         rw [← hsp, stack_split hroom32, frame32, memRegion_zero]
         simp only [factsC, StackCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64] at hm
-        rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by bv_omega] at hm
+        rw [show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at hm
         have hm' := Satisfies.mono (sepConj_mono_right (sepConj_mono_right
           (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pointsTo64_memRegion _ _)
             (sepConj_mono_left (pointsTo64_memRegion _ _)))))) hm
@@ -185,7 +185,7 @@ code (at any placement `k`) and whose three callees meet their contracts (`Calle
 theorem declStep_meets_code {k : Nat} (hk : XInfixAt code k) (hc : Callees I) :
     (stepC I).Meets 0 (Kraken.Labels.label! "decl_step") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts I x R ra t).runs_label (fun | .entry => r_entry I hk hc x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs, hacc, hal⟩ hmem

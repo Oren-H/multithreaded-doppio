@@ -96,7 +96,7 @@ theorem r_entry_w90_gen {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Pro
   obtain ⟨⟨h14, h15, hregs, hrep, hφ, hlim, hneed, hroom⟩, -, hrb, hopen⟩ := id hargs
   obtain ⟨hka, hra, hxa, harea⟩ := id hacc
   have hneed' : a.lo.toNat + (nd + 96 + 144) ≤ s.regs.rsp.toBitVec.toNat := hneed
-  have h136 : a.lo.toNat + 136 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have h136 : a.lo.toNat + 136 ≤ s.regs.rsp.toBitVec.toNat := by lia
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 136) h136
   simp only [cbcC_pre_noMem]
   rw [← hsp, frame17 h136]
@@ -108,26 +108,26 @@ theorem r_entry_w90_gen {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Pro
   xstep 30
   have hr0 := s.regs.rsp.toBitVec.isLt
   have hr136 : (s.regs.rsp.toBitVec - 136#64).toNat = s.regs.rsp.toBitVec.toNat - 136 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hlo' : s.regs.rsp.toBitVec - 136#64 -
       BitVec.ofNat 64 ((s.regs.rsp.toBitVec - 136#64).toNat - a.lo.toNat) = a.lo := by
     apply BitVec.eq_of_toNat_eq
-    rw [BitVec.toNat_sub, BitVec.toNat_ofNat, hr136]; omega
+    rw [BitVec.toNat_sub, BitVec.toNat_ofNat, hr136]; lia
   xcallRe halloc with (⟨a.rb, a.rt, a.rl⟩ : AllocArgs)
   case room => exact (s.regs.rsp.toBitVec - 136#64).toNat - a.lo.toNat
-  case hroom => rw [hr136]; omega
-  case hD => omega
+  case hroom => rw [hr136]; lia
+  case hD => lia
   case hmem =>
     simp only [Reg64s.get64, ibAllocC, callEntry_r14']
     rw [hlo', h14]
     xent
-  case hal => show (s.regs.rsp.toBitVec - 136#64).toNat % 16 = 0; rw [hr136]; omega
+  case hal => show (s.regs.rsp.toBitVec - 136#64).toNat % 16 = 0; rw [hr136]; lia
   case hdf => exact hdf
   case hargs => exact hroom
   case hacc => show IbRoomAcc _ _ _; rw [callEntry_r14']; rw [h14]; exact hra
   case hstk =>
-    have := (harea.below (n := 144) (by omega)).guard (slack := 0) (by
-      rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
+    have := (harea.below (n := 144) (by lia)).guard (slack := 0) (by
+      rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
     simp only [Reg64s.get64]
     rwa [show s.regs.rsp.toBitVec - 136#64 - 8 = s.regs.rsp.toBitVec - BitVec.ofNat 64 144 by rw [BitVec.sub_sub]; rfl]
   case hend =>
@@ -146,10 +146,10 @@ theorem r_entry_w90_gen {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Pro
       at hal1 ⊢
     rw [hlo', h14, show round8 (32#64).toNat = 32 from rfl]
     have h32 : 32 ≤ a.rl.toNat - a.rt.toNat := by have := hal1.1; simpa using this
-    have hroom1 := roomOK_alloc (n := 32) hroom (by omega) (by decide)
+    have hroom1 := roomOK_alloc (n := 32) hroom (by lia) (by decide)
     have hrt32 := hroom1.2
     have hwr24 : WrOK a.rt 24 := by
-      have := hra.2.2.2.sub 0 24 (by omega)
+      have := hra.2.2.2.sub 0 24 (by lia)
       rwa [BitVec.add_zero] at this
     have hrd24 : RdOK a.rt 24 := RdOK.of_wr hwr24
     xstep 10
@@ -169,19 +169,19 @@ theorem r_entry_w90_gen {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Pro
     case hrep => exact hrep
     case htop => exact hφ
     case hlo => exact hlim
-    case hneed => show a.lo.toNat + nd + 8 ≤ (s.regs.rsp.toBitVec - 136#64).toNat; omega
+    case hneed => show a.lo.toNat + nd + 8 ≤ (s.regs.rsp.toBitVec - 136#64).toNat; lia
     case hroom => exact hroom1.1
     case hwarg => show 0 < a.rb.toNat; exact hrb
     case hacc => exact hka
     case hracc =>
-      exact hra.mono (show a.rt.toNat ≤ (a.rt + BitVec.ofNat 64 32).toNat by omega) hroom1.1.le2
+      exact hra.mono (show a.rt.toNat ≤ (a.rt + BitVec.ofNat 64 32).toNat by lia) hroom1.1.le2
     case hxacc => exact ⟨hrh, hxa.2.1, hxa.2.2, hwr24⟩
     case harea =>
-      have h144 := harea.below (n := 144) (by omega)
+      have h144 := harea.below (n := 144) (by lia)
       show StackArea a.lo (s.regs.rsp.toBitVec - 136#64 - 8#64)
       rwa [show s.regs.rsp.toBitVec - 136#64 - 8#64 = s.regs.rsp.toBitVec - BitVec.ofNat 64 144 by
         rw [BitVec.sub_sub]; rfl]
-    case hal => show (s.regs.rsp.toBitVec - 136#64).toNat % 16 = 0; rw [hr136]; omega
+    case hal => show (s.regs.rsp.toBitVec - 136#64).toNat % 16 = 0; rw [hr136]; lia
     case hdf => first | rfl | exact hdf
     case hend =>
       intro ra' a' s2 hg hm'
@@ -236,24 +236,24 @@ theorem r_entry_w90_gen {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Pro
       xstep 5
       have hsz := keyArr_size_w90 hmp32
       have hr8k : round8 (24 * (Dread.motPosOf rd.slots).length) = 24 * (Dread.motPosOf rd.slots).length := by
-        unfold round8; omega
+        unfold round8; lia
       xcallRe halloc with (⟨a.rb, rt2, a.rl⟩ : AllocArgs)
       case room => exact (s.regs.rsp.toBitVec - 136#64).toNat - a.lo.toNat
-      case hroom => rw [hr136]; omega
-      case hD => omega
+      case hroom => rw [hr136]; lia
+      case hD => lia
       case hmem =>
         simp only [Reg64s.get64, ibAllocC, callEntry_r14']
         rw [hlo', h14]
         xent
-      case hal => show (s.regs.rsp.toBitVec - 136#64).toNat % 16 = 0; rw [hr136]; omega
+      case hal => show (s.regs.rsp.toBitVec - 136#64).toNat % 16 = 0; rw [hr136]; lia
       case hdf => first | rfl | exact hdf
       case hargs => exact hroom2'
       case hacc =>
         show IbRoomAcc _ rt2 a.rl; rw [callEntry_r14', h14]
-        exact hra.mono (by omega) hroom2'.le2
+        exact hra.mono (by lia) hroom2'.le2
       case hstk =>
-        have := (harea.below (n := 144) (by omega)).guard (slack := 0) (by
-          rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
+        have := (harea.below (n := 144) (by lia)).guard (slack := 0) (by
+          rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
         simp only [Reg64s.get64]
         rwa [show s.regs.rsp.toBitVec - 136#64 - 8 = s.regs.rsp.toBitVec - BitVec.ofNat 64 144 by
           rw [BitVec.sub_sub]; rfl]
@@ -274,7 +274,7 @@ theorem r_entry_w90_gen {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Pro
         rw [hlo', h14, hsz, hr8k]
         have h24 : 24 * (Dread.motPosOf rd.slots).length ≤ a.rl.toNat - rt2.toNat := by
           have := hal3.1; rw [hsz] at this; exact this
-        have hroom3 := roomOK_alloc (n := 24 * (Dread.motPosOf rd.slots).length) hroom2' h24 (by omega)
+        have hroom3 := roomOK_alloc (n := 24 * (Dread.motPosOf rd.slots).length) hroom2' h24 (by lia)
         have hrt3 := hroom3.2
         xstep 6
         xrun hk
@@ -298,18 +298,18 @@ theorem r_entry_w90_gen {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Pro
           · first | rfl | exact hdf
           · rw [← h14']; exact h14
           · rw [← h15']; exact h15
-          · rw [hr136]; omega
-          · omega
+          · rw [hr136]; lia
+          · lia
           · rfl
-          · have := u32_toNat_w90 hsl32; omega
+          · have := u32_toNat_w90 hsl32; lia
           · rw [hrax3']; simp
-          · omega
+          · lia
           · show rt2.toNat + 24 * (ClassRead.classes rd.slots).length ≤ _
-            rw [← hlen]; omega
+            rw [← hlen]; lia
           · exact fun ky hky => EntryModel.classRead_keyLive_w90 T hrep.1.wf hopen hrecs hM2' ky hky
           · intro ky hky; exact absurd hky (List.not_mem_nil)
-          · omega
-          · omega
+          · lia
+          · lia
           · exact ⟨rfl, rfl, rfl⟩
           · simp
         ·
@@ -328,6 +328,6 @@ theorem r_entry_w90_gen {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Pro
           xsep hm
         ·
           try simp only [BIG]
-          omega
+          lia
 
 end ConLecheX86.F2.Prove.F11.G4.Part144.Cbc.Part90

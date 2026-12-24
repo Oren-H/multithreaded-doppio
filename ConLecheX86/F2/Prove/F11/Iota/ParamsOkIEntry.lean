@@ -35,24 +35,24 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.ParamsOk.
   have e8 : BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) * 8#64 = BitVec.ofNat 64 (8 * a.a.o) := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_mul, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-    omega
+    lia
   xrun hk
   rw [e8]
   xrun hk
   have hidx : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat = a.a.o := by
-    simp only [BitVec.toNat_setWidth]; omega
+    simp only [BitVec.toNat_setWidth]; lia
   rw [hidx]
   obtain ⟨hbx, hbp, h12, h13, h14', h15'⟩ := hsaved
   xcut (.types 0)
   case pre =>
     refine ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14', h15'⟩, hdf, hkept, hargsT, haccT, hb, ?_⟩, rfl, Nat.zero_le _, ?_, ?_, ?_⟩
     · show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rsi.toBitVec)).toNat = a.a.nPd
-      simp only [BitVec.toNat_setWidth]; omega
+      simp only [BitVec.toNat_setWidth]; lia
     · show (a.a.b.bb + BitVec.ofNat 64 (8 * a.a.o) + 8#64).toNat = a.a.b.bb.toNat + 8 * (a.a.o + 1 + 4 * 0)
-      simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+      simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
     · show (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 16 (a.a.b.bw.getD a.a.o 0#64)))).toNat =
         (a.a.b.bw.getD a.a.o 0#64).toNat % 2 ^ 16 - 0
-      simp only [BitVec.toNat_setWidth]; omega
+      simp only [BitVec.toNat_setWidth]; lia
     · show _ = _
       rw [List.drop_zero]
   case mem =>
@@ -63,6 +63,6 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.ParamsOk.
   case meas =>
     have := hb.nT
     show (a.a.nT - 0) * 2 ^ 33 + 2 ^ 17 < 2 ^ 64
-    omega
+    lia
 
 end ConLecheX86.F2.Prove.F11.Iota.ParamsOkI

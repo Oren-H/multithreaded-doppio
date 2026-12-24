@@ -88,7 +88,7 @@ theorem bin_kids_lt (bk : Bin) (hwf : st.WF) {h x y : Nat} (hv : st.node? h = so
        have h1 := handle_bounds hwf hvf
        have h2 := handle_bounds hwf hva
        simp only [Handle] at h1 h2
-       omega
+       lia
      · rw [dite_eq_left hf, dite_eq_right ha] at hd; simp at hd
    · rw [dite_eq_right hf] at hd; simp at hd)
 
@@ -140,8 +140,8 @@ theorem hdrP_toNat (y : BitVec 32) :
   · rename_i h
     have h' := congrArg BitVec.toNat h
     rw [ey, hM] at h'
-    rw [ey, ite_eq_left (by omega : l = 65535)]
-    omega
+    rw [ey, ite_eq_left (by lia : l = 65535)]
+    lia
   · rename_i h
     have hne : l ≠ 65535 := by
       intro hl'
@@ -155,13 +155,13 @@ theorem hdrP_toNat (y : BitVec 32) :
       have h65 : (65536#32).toNat = 65536 := by decide
       rw [h65] at h2
       rw [ey]
-      omega
+      lia
     · rename_i h2
       rw [BitVec.ult_eq_decide, decide_eq_true_eq, ey] at h2
       have h65 : (65536#32).toNat = 65536 := by decide
       rw [h65] at h2
       rw [BitVec.toNat_sub, ey, h65]
-      omega
+      lia
 
 theorem hdrRB_toNat (x y : BitVec 32) :
     (hdrRB x y).toNat = 65536 * max (x.toNat / 65536 % 65536) (lbrPred (y.toNat / 65536 % 65536)) := by
@@ -178,14 +178,14 @@ theorem hdrRB_toNat (x y : BitVec 32) :
   · rename_i h
     rw [BitVec.ult_eq_decide, decide_eq_true_eq, ex, ep] at h
     rw [ex, Nat.max_def]
-    split <;> omega
+    split <;> lia
   · rename_i h
     rw [BitVec.ult_eq_decide, decide_eq_true_eq, ex, ep] at h
     rw [ep, Nat.max_def]
-    split <;> omega
+    split <;> lia
 
 theorem lbrPred_lt {l : Nat} (h : l < 65536) : lbrPred l < 65536 := by
   unfold lbrPred satLbr
-  split <;> omega
+  split <;> lia
 
 end ConLecheX86.Prove.Store

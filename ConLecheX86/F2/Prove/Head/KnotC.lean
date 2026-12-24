@@ -61,7 +61,7 @@ theorem hp_split (b : BitVec 64) {A : Area} (hA : A.Wf) {i : Nat} (hi : i < Area
       X86WP.Heap.pointsToWords32 (b + 128#64) (A.hp.take i) ∗ X86WP.Heap.pointsToWords32 (b + BitVec.ofNat 64 (Area.off i)) (A.hp.drop i) := by
   have h := ConLecheX86.Prove.F7.WhnfCore.p32_take_drop (b + 128#64) A.hp i
   simp only [← ConLecheX86.Prove.F7.p32_eq] at h
-  have hl : (A.hp.take i).length = i := by rw [List.length_take, hA.hp]; simp only [Area.nSlots] at hi; omega
+  have hl : (A.hp.take i).length = i := by rw [List.length_take, hA.hp]; simp only [Area.nSlots] at hi; lia
   rw [h, hl, show b + 128#64 + BitVec.ofNat 64 (4 * i) = b + BitVec.ofNat 64 (Area.off i) by
     simp only [Area.off]; rw [BitVec.add_assoc, show (128#64 : BitVec 64) = BitVec.ofNat 64 128 from rfl, BitVec.ofNat_add_ofNat]]
 
@@ -74,10 +74,10 @@ theorem rc_split (b : BitVec 64) {A : Area} (hA : A.Wf) {o : Nat} (ho : A.Made o
   simp only [← ConLecheX86.Prove.F7.p32_eq] at h
   have h1 := ho.lo; have h2 := ho.hi; have h3 := ho.al; have h4 := hA.hi
   simp only [Area.recLo, Area.recHi] at h1 h4 ⊢
-  have hl : (A.rc.take ((o - 8320) / 4)).length = (o - 8320) / 4 := by rw [List.length_take, hA.rc]; omega
+  have hl : (A.rc.take ((o - 8320) / 4)).length = (o - 8320) / 4 := by rw [List.length_take, hA.rc]; lia
   simp only [Area.recLo] at h
   rw [h, hl, show b + 8320#64 + BitVec.ofNat 64 (4 * ((o - 8320) / 4)) = b + BitVec.ofNat 64 o by
-    rw [BitVec.add_assoc, show (8320#64 : BitVec 64) = BitVec.ofNat 64 8320 from rfl, BitVec.ofNat_add_ofNat]; congr 2; omega]
+    rw [BitVec.add_assoc, show (8320#64 : BitVec 64) = BitVec.ofNat 64 8320 from rfl, BitVec.ofNat_add_ofNat]; congr 2; lia]
 
 omit [XHost] in
 theorem getD_drop (l : List (BitVec 32)) (i j : Nat) : (l.drop i).getD j 0#32 = l.getD (i + j) 0#32 := by
@@ -87,7 +87,7 @@ omit [XHost] in
 /-- A write behind the split is a write of the whole list. -/
 theorem set_drop (l : List (BitVec 32)) (i j : Nat) (v : BitVec 32) : (l.set (i + j) v).take i = l.take i ∧ (l.set (i + j) v).drop i = (l.drop i).set j v := by
   constructor
-  · rw [List.take_set_of_le (by omega)]
-  · rw [List.drop_set]; simp only [Nat.add_sub_cancel_left]; rw [ite_eq_right (by omega)]
+  · rw [List.take_set_of_le (by lia)]
+  · rw [List.drop_set]; simp only [Nat.add_sub_cancel_left]; rw [ite_eq_right (by lia)]
 
 end ConLecheX86.F2.Prove.Head

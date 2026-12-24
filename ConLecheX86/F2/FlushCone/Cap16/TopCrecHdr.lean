@@ -217,7 +217,7 @@ theorem type_hj {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V} (hinv : AtName x
   have hgo : gh.e.off[k0]? = some gh.i := by rw [hinv.off]; exact ho
   have hrow : gh.V.consts[k0]? = some c := by rw [hinv.view_cur k0 gh.i ho rfl, hc]; rfl
   have hcrec := hinv.rep.crec k0 _ gh.i hrow hgo
-  have := hcrec.1; have := hinv.rep.et_le; unfold ConLecheX86.Prove.Cap16.TopCrec.loJ; omega
+  have := hcrec.1; have := hinv.rep.et_le; unfold ConLecheX86.Prove.Cap16.TopCrec.loJ; lia
 
 /-- The type's handle is live in the read store when it is at or above the scratch base. -/
 theorem type_live {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V} (hb : EnvAtBoundary2 x) (hinv : AtName x gh)
@@ -277,7 +277,7 @@ theorem type_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.
   have hnmren : RenOK x gh c.cv.name := hinv.renamed_cur k0 c gh.i hc ho rfl c.cv.name (by simp)
   have ka : KAgree gh.e.ews (setHalves gh.e.ews (ConLecheX86.Prove.Cap16.TopCrec.loJ gh.i 2) [h']) gh.i c := ConLecheX86.Prove.Cap16.TopCrec.lo_kAgree hj htl (Or.inr rfl)
   have hw1 : (setHalves gh.e.ews (ConLecheX86.Prove.Cap16.TopCrec.loJ gh.i 2) [h']).getD (gh.i + 1) 0 = gh.e.ews.getD (gh.i + 1) 0 :=
-    ConLecheX86.Prove.Cap16.TopCrec.lo_out hj (gh.i + 1) (by omega)
+    ConLecheX86.Prove.Cap16.TopCrec.lo_out hj (gh.i + 1) (by lia)
   have hrT : rhoT gh h' c.cv.type = h'.toNat := by rw [← hty]; simp [rhoT, rhoAfter]
   have hcrec0 : CRecOK (setHalves gh.e.ews (ConLecheX86.Prove.Cap16.TopCrec.loJ gh.i 2) [h']) gh.e.et gh.i (ConLecheX86.Prove.Cap16.TopCrec.rowT (rhoT gh h') c) := by
     obtain ⟨h0, h1, h2, h3, h4⟩ := hcrec
@@ -349,7 +349,7 @@ theorem type_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.
     obtain ⟨v, capsF2, rfl⟩ := ind_of_kind hcrec.2.2.2.2 h4
     have wc : (setHalves gh.e.ews (ConLecheX86.Prove.Cap16.TopCrec.loJ gh.i 2) [h']).getD (c5Of gh.e.ews gh.i) 0 =
         gh.e.ews.getD (c5Of gh.e.ews gh.i) 0 :=
-      ka.runs _ (Or.inr (Or.inr ⟨h5, Nat.le_refl _, by unfold tableWords; omega⟩))
+      ka.runs _ (Or.inr (Or.inr ⟨h5, Nat.le_refl _, by unfold tableWords; lia⟩))
     rw [wc]
     exact hr1.tables_in k0 _ gh.i hrow hgo h4 h5
   have hne0 : ∀ q, q ≠ gh.i + 2 → (setHalves gh.e.ews (ConLecheX86.Prove.Cap16.TopCrec.loJ gh.i 2) [h']).getD q 0 = gh.e.ews.getD q 0 :=
@@ -415,7 +415,7 @@ theorem type_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.
     · rw [← hty]; exact hnew
   ·
     intro k o hoff hlt
-    have hne : k ≠ k0 := fun e => by subst e; rw [ho] at hoff; have := Option.some.inj hoff; have hlt' : o < gh.i := hlt; omega
+    have hne : k ≠ k0 := fun e => by subst e; rw [ho] at hoff; have := Option.some.inj hoff; have hlt' : o < gh.i := hlt; lia
     show (gType gh k0 c st' img' vi' h').V.consts[k]? = _
     rw [hrowne k hne, hinv.view_below k o hoff hlt]
     cases hck : x.fe.base.consts[k]? with
@@ -431,7 +431,7 @@ theorem type_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.
     rw [hc0', hc]; rfl
   ·
     intro k o hoff hlt
-    have hne : k ≠ k0 := fun e => by subst e; rw [ho] at hoff; have := Option.some.inj hoff; have hlt' : gh.i < o := hlt; omega
+    have hne : k ≠ k0 := fun e => by subst e; rw [ho] at hoff; have := Option.some.inj hoff; have hlt' : gh.i < o := hlt; lia
     show (gType gh k0 c st' img' vi' h').V.consts[k]? = _
     rw [hrowne k hne]; exact hinv.view_above k o hoff hlt
   ·
@@ -458,7 +458,7 @@ theorem type_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.
     · subst hoi
       rw [ConLecheX86.Prove.Cap16.TopCrec.lo_hi hj, ← u32At_hi]
       exact hinv.thm_low k gh.i hoff hk3'
-    · rw [ConLecheX86.Prove.Cap16.TopCrec.lo_out hj (o + 2) (by omega), ← u32At_hi]
+    · rw [ConLecheX86.Prove.Cap16.TopCrec.lo_out hj (o + 2) (by lia), ← u32At_hi]
       exact hinv.thm_low k o hoff hk3'
   ·
     show img'.limit = x.pl
@@ -470,7 +470,7 @@ theorem type_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.
     exact this
   ·
     show u32At (setHalves gh.e.ews (ConLecheX86.Prove.Cap16.TopCrec.loJ gh.i 2) [h']) 0 0 = 0
-    rw [u32At_00, ConLecheX86.Prove.Cap16.TopCrec.lo_out hj 0 (by omega), ← u32At_00]
+    rw [u32At_00, ConLecheX86.Prove.Cap16.TopCrec.lo_out hj 0 (by lia), ← u32At_00]
     exact hinv.word0
   ·
     intro k c'' o hc'' hoff
@@ -514,7 +514,7 @@ theorem type_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.
     intro k c'' o hc'' hoff hlt h4 h5
     have hlt' : o < gh.i := hlt
     have hoff' : gh.e.off[k]? = some o := by rw [hinv.off]; exact hoff
-    have hoi : o ≠ gh.i := by omega
+    have hoi : o ≠ gh.i := by lia
     have hrk : gh.V.consts[k]? = some (c''.mapH gh.rho) := by rw [hinv.view_below k o hoff hlt', hc'']; rfl
     have hT := TabRow.frame (hinv.tab_below k c'' o hc'' hoff hlt' h4 h5) (hinv.rep.crec k _ o hrk hoff')
       (hinv.tails k _ o hrk hoff) (hother k o hoff hoi) (hinv.tails k _ o hrk hoff).1
@@ -547,7 +547,7 @@ theorem type_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.
     intro k c'' o hc'' hoff hlt h4 h5
     have hlt' : gh.i < o := hlt
     have hoff' : gh.e.off[k]? = some o := by rw [hinv.off]; exact hoff
-    have hoi : o ≠ gh.i := by omega
+    have hoi : o ≠ gh.i := by lia
     have hrk : gh.V.consts[k]? = some c'' := by rw [hinv.view_above k o hoff hlt', hc'']
     show TabRow (setHalves gh.e.ews (ConLecheX86.Prove.Cap16.TopCrec.loJ gh.i 2) [h']) o c'' (entryTab x o c'')
     exact TabRow.frame (hinv.tab_above k c'' o hc'' hoff hlt' h4 h5) (hinv.rep.crec k _ o hrk hoff')

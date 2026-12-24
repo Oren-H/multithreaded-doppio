@@ -38,11 +38,11 @@ theorem viewE_span {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h 
     all_goals first
       | exact Nat.le_refl 3
       | exact Nat.le_succ 3
-      | (show 3 ≤ (if _ < 2 ^ 64 then 3 else 5 + limbs _); split <;> omega)
+      | (show 3 ≤ (if _ < 2 ^ 64 then 3 else 5 + limbs _); split <;> lia)
   have h3 := hok.wf.top_le
   have h4 := hok.arena.len
   simp only [ConLecheX86.Prove.F7.handle_eq] at h1 ⊢
-  omega
+  lia
 
 /-- The low byte of a live expression node's header word is its tag. -/
 theorem viewE_tag8 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Handle} {v : NodeE}
@@ -82,7 +82,7 @@ theorem viewE_sort {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h 
   have hu' : (u : Nat) < 2 ^ 32 := hu
   show ((u : Nat) + 0 * 2 ^ 32) % 2 ^ 64 % 2 ^ 32 = (u : Nat)
   simp only [ConLecheX86.Prove.F7.handle_eq] at hu' ⊢
-  omega
+  lia
 
 /-- The level `zero` the intern finds (`index`) is a decodable level. -/
 theorem zero_decodes {st : Store} (hwf : st.WF2) {z : Handle} (hz : st.index[Node.l .zero]? = some z) :

@@ -28,19 +28,19 @@ theorem crec_cells (base : BitVec 64) (ws : List (BitVec 64)) (o : Nat) (h : o +
       ((base + BitVec.ofNat 64 (8 * o) + 24#64) ↦₆₄ ws.getD (o + 3) 0#64) ∗ CRest base ws o := by
   have e4 : (ws.drop o).take 4 = [ws.getD o 0#64, ws.getD (o + 1) 0#64, ws.getD (o + 2) 0#64,
       ws.getD (o + 3) 0#64] := by
-    rw [List.drop_eq_getElem_cons (by omega : o < ws.length),
-      List.drop_eq_getElem_cons (by omega : o + 1 < ws.length),
-      List.drop_eq_getElem_cons (by omega : o + 1 + 1 < ws.length),
-      List.drop_eq_getElem_cons (by omega : o + 1 + 1 + 1 < ws.length)]
+    rw [List.drop_eq_getElem_cons (by lia : o < ws.length),
+      List.drop_eq_getElem_cons (by lia : o + 1 < ws.length),
+      List.drop_eq_getElem_cons (by lia : o + 1 + 1 < ws.length),
+      List.drop_eq_getElem_cons (by lia : o + 1 + 1 + 1 < ws.length)]
     simp only [List.take_succ_cons, List.take_zero, List.getD_eq_getElem?_getD,
-      List.getElem?_eq_getElem (by omega : o < ws.length), List.getElem?_eq_getElem (by omega : o + 1 < ws.length),
-      List.getElem?_eq_getElem (by omega : o + 2 < ws.length),
-      List.getElem?_eq_getElem (by omega : o + 3 < ws.length), Option.getD_some]
+      List.getElem?_eq_getElem (by lia : o < ws.length), List.getElem?_eq_getElem (by lia : o + 1 < ws.length),
+      List.getElem?_eq_getElem (by lia : o + 2 < ws.length),
+      List.getElem?_eq_getElem (by lia : o + 3 < ws.length), Option.getD_some]
   have hsplit : ws = ws.take o ++ ((ws.drop o).take 4 ++ ws.drop (o + 4)) := by
     rw [show List.drop (o + 4) ws = List.drop 4 (List.drop o ws) by rw [List.drop_drop],
       List.take_append_drop, List.take_append_drop]
   conv => lhs; rw [hsplit]
-  rw [WordList.words_append, WordList.words_append, e4, List.length_take, Nat.min_eq_left (by omega),
+  rw [WordList.words_append, WordList.words_append, e4, List.length_take, Nat.min_eq_left (by lia),
     pointsToWords64_cons, pointsToWords64_cons, pointsToWords64_cons, pointsToWords64_cons, pointsToWords64_nil,
     SepProp.sepConj_emp]
   have a8 : base + BitVec.ofNat 64 (8 * o) + 8#64 + 8#64 = base + BitVec.ofNat 64 (8 * o) + 16#64 := by

@@ -86,7 +86,7 @@ def bridgeM2 {Q : Parts I F} (L : PromoLaws F W RV D Q.promote) (hM2 : Q.M2 = M2
       have hl := L.lim_ok y.S y.B y.s y.g y.lo hLo
       have hn : promoNeed + 0 ≤ ConLecheX86.Prove.F9.Decl.room + 16 := by decide
       unfold ConLecheX86.Prove.F5c.StackFit
-      exact ⟨hl, by omega⟩
+      exact ⟨hl, by lia⟩
     exact ⟨⟨h4.1, h4.2.1, h4.2.2.1, h4.2.2.2.1, h4.2.2.2.2.1, h4.2.2.2.2.2⟩, a1, a2, a3, a4, a5, a6, a7, hst⟩
   acc_ok y t w m R hsat hargs hacc := by
     obtain ⟨-, -, -, h4⟩ := p2_pure hsat

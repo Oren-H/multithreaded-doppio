@@ -130,7 +130,7 @@ theorem loop_noField (hK : env.find? K = some (.defnInfo cv v hint)) (hl : us.le
   have h2 := cheap_projFn (xs := ys) hq hf hf'
   rw [← hv] at h1 h2
   have hlen : xs.length = ys.length := (Asks.run h).length
-  exact .unfold hK hl hh hN (by simp [hlen]; omega) h1 h2 (.stuck (proj_head sn k f) (fun _ _ h => nomatch h) (proj_ne_app sn k f) hW h)
+  exact .unfold hK hl hh hN (by simp [hlen]; lia) h1 h2 (.stuck (proj_head sn k f) (fun _ _ h => nomatch h) (proj_ne_app sn k f) hW h)
 
 end Kept
 

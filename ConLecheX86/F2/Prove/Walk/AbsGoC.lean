@@ -20,14 +20,14 @@ def AbsP (d k : Nat) (st : Store) (key : BitVec 64) (res : BitVec 32) : Prop :=
 /-- The entry's test `cmpq $2147483647, %rcx; jae ..` not taken: the cursor is below the bound. -/
 theorem absLim_ult {a : BitVec 64} (h : a.ult 2147483647#64 = true) : a.toNat < absLim := by
   simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at h
-  unfold absLim; omega
+  unfold absLim; lia
 
 /-- A binder's test `leaq 1(%rbp), %rsi; cmpq $2147483647, %rsi; jae ..` not taken: `c + 1 < absLim`. -/
 theorem absLim_succ {r : BitVec 64} {c : Nat} (hr : r.toNat = c) (hc : c < absLim)
     (h : BitVec.ult (r + 1#64) 2147483647#64 = true) : c + 1 < absLim := by
   simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_add, BitVec.toNat_ofNat] at h
   unfold absLim at *
-  omega
+  lia
 
 /-- The ghost values of a call of `abs_go`. -/
 structure AbsArgs (V : Tables2) where

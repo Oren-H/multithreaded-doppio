@@ -71,46 +71,46 @@ theorem getD_set_self2 {l : List (BitVec 32)} {i : Nat} {x : BitVec 32} (h : i <
 /-- A 64-bit word of a unit list reads only its two units. -/
 theorem u64At_congr {us us' : List (BitVec 32)} {j : Nat}
     (H : ∀ m, m < j + 2 → us'.getD m 0 = us.getD m 0) : u64At us' j = u64At us j := by
-  unfold u64At; rw [H j (by omega), H (j + 1) (by omega)]
+  unfold u64At; rw [H j (by lia), H (j + 1) (by lia)]
 
 /-- `FieldsOK2` reads only units inside the node's footprint (`Node.units`). -/
 theorem fieldsOK2_of_eq {us us' : List (BitVec 32)} {h : Nat} {v : Node}
     (H : ∀ m, m < h + v.units → us'.getD m 0 = us.getD m 0) (hf : FieldsOK2 us h v) :
     FieldsOK2 us' h v := by
   have U : ∀ j, j + 2 ≤ h + v.units → u64At us' j = u64At us j := fun j hj =>
-    u64At_congr (fun m hm => H m (by omega))
+    u64At_congr (fun m hm => H m (by lia))
   rcases v with ((i|⟨i, ty⟩|u|⟨n, ls⟩|⟨f, a⟩|⟨t, b⟩|⟨t, b⟩|⟨t, x, b⟩|x|x|⟨sn, i, e⟩)|
     (_|u|⟨u, w⟩|⟨u, w⟩|n)|hs|(_|⟨p, x⟩|⟨p, k⟩)|x|x)
   all_goals simp only [FieldsOK2] at hf ⊢
   all_goals simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ite_false, ite_true] at H U
-  · rw [U _ (by omega)]; exact hf
-  · rw [U _ (by omega)]; exact hf
-  · rw [U _ (by omega)]; exact hf
-  · rw [U _ (by omega)]; exact hf
-  · rw [H _ (by omega), H _ (by omega)]; exact hf
-  · rw [H _ (by omega), H _ (by omega)]; exact hf
-  · rw [H _ (by omega), H _ (by omega)]; exact hf
-  · rw [U (h + 2) (by omega), U (h + 6) (by omega)]; exact hf
+  · rw [U _ (by lia)]; exact hf
+  · rw [U _ (by lia)]; exact hf
+  · rw [U _ (by lia)]; exact hf
+  · rw [U _ (by lia)]; exact hf
+  · rw [H _ (by lia), H _ (by lia)]; exact hf
+  · rw [H _ (by lia), H _ (by lia)]; exact hf
+  · rw [H _ (by lia), H _ (by lia)]; exact hf
+  · rw [U (h + 2) (by lia), U (h + 6) (by lia)]; exact hf
   · intro hx
     have hx' : x < 2 ^ 64 := hx
     simp only [hx', ite_true] at U
-    rw [U _ (by omega)]; exact hf hx
-  · rw [U _ (by omega)]; exact hf
-  · rw [U (h + 2) (by omega), U (h + 6) (by omega)]; exact hf
-  · rw [U _ (by omega)]; exact hf
-  · rw [U _ (by omega)]; exact hf
-  · rw [U _ (by omega)]; exact hf
-  · rw [U _ (by omega)]; exact hf
-  · refine ⟨by rw [U _ (by omega)]; exact hf.1, fun i hi => ?_⟩
-    rw [H (h + 4 + i) (by omega)]
+    rw [U _ (by lia)]; exact hf hx
+  · rw [U _ (by lia)]; exact hf
+  · rw [U (h + 2) (by lia), U (h + 6) (by lia)]; exact hf
+  · rw [U _ (by lia)]; exact hf
+  · rw [U _ (by lia)]; exact hf
+  · rw [U _ (by lia)]; exact hf
+  · rw [U _ (by lia)]; exact hf
+  · refine ⟨by rw [U _ (by lia)]; exact hf.1, fun i hi => ?_⟩
+    rw [H (h + 4 + i) (by lia)]
     exact hf.2 i hi
-  · rw [U _ (by omega)]; exact hf
-  · rw [U (h + 2) (by omega), U (h + 6) (by omega)]; exact hf
-  · refine ⟨by rw [U _ (by omega)]; exact hf.1, fun j hj => ?_⟩
-    rw [U (h + 4 + 2 * j) (by omega)]
+  · rw [U _ (by lia)]; exact hf
+  · rw [U (h + 2) (by lia), U (h + 6) (by lia)]; exact hf
+  · refine ⟨by rw [U _ (by lia)]; exact hf.1, fun j hj => ?_⟩
+    rw [U (h + 4 + 2 * j) (by lia)]
     exact hf.2 j hj
-  · refine ⟨by rw [U _ (by omega)]; exact hf.1, fun j hj => ?_⟩
-    rw [U (h + 4 + 2 * j) (by omega)]
+  · refine ⟨by rw [U _ (by lia)]; exact hf.1, fun j hj => ?_⟩
+    rw [U (h + 4 + 2 * j) (by lia)]
     exact hf.2 j hj
 
 /-- The arena after the miss path writes the node's header unit, then its children `f`, `a` (units 1, 2). -/
@@ -129,11 +129,11 @@ theorem ArenaOK2.insert_app {us : List (BitVec 32)} (hwf : st.WF2) (har : ArenaO
       (((us.set st.top w).set (st.top + 1) (BitVec.ofNat 32 f)).set (st.top + 2) (BitVec.ofNat 32 a)).getD m 0 =
         us.getD m 0 := by
     intro m hm
-    rw [getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega)]
+    rw [getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia)]
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · simp only [List.length_set, hlen, hcap]
-  · rw [hold 0 (by omega)]; exact har.unit0
-  · rw [hold 1 (by omega)]; exact har.unit1
+  · rw [hold 0 (by lia)]; exact har.unit0
+  · rw [hold 1 (by lia)]; exact har.unit1
   · intro h ent hent
     rw [nodes_insert hst'] at hent
     by_cases hh : h = st.top
@@ -142,15 +142,15 @@ theorem ArenaOK2.insert_app {us : List (BitVec 32)} (hwf : st.WF2) (har : ArenaO
       subst hent
       refine ⟨?_, ?_⟩
       · unfold hdrAt
-        rw [getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_self2 (by omega), hres]
+        rw [getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_self2 (by lia), hres]
         simpa using hw
       · show (((us.set st.top w).set (st.top + 1) (BitVec.ofNat 32 f)).set (st.top + 2)
             (BitVec.ofNat 32 a)).getD (st.top + 1) 0 = BitVec.ofNat 32 f ∧
           (((us.set st.top w).set (st.top + 1) (BitVec.ofNat 32 f)).set (st.top + 2)
             (BitVec.ofNat 32 a)).getD (st.top + 2) 0 = BitVec.ofNat 32 a
         refine ⟨?_, ?_⟩
-        · rw [getD_set_ne2 (by omega), getD_set_self2 (by simp only [List.length_set]; omega)]
-        · rw [getD_set_self2 (by simp only [List.length_set]; omega)]
+        · rw [getD_set_ne2 (by lia), getD_set_self2 (by simp only [List.length_set]; lia)]
+        · rw [getD_set_self2 (by simp only [List.length_set]; lia)]
     · simp only [hh, ite_false] at hent
       have hsp := hwf.span h ent hent
       have hwd := Node.units_pos ent.node
@@ -158,9 +158,9 @@ theorem ArenaOK2.insert_app {us : List (BitVec 32)} (hwf : st.WF2) (har : ArenaO
       obtain ⟨hH, hF⟩ := har.node h ent hent
       refine ⟨?_, ?_⟩
       · unfold hdrAt at hH ⊢
-        rw [hold h (by omega), hres h]
+        rw [hold h (by lia), hres h]
         simpa [hh] using hH
-      · exact fieldsOK2_of_eq (fun m hm => hold m (by omega)) hF
+      · exact fieldsOK2_of_eq (fun m hm => hold m (by lia)) hF
   · intro h ent hent
     rw [nodes_insert hst'] at hent
     by_cases hh : h = st.top
@@ -169,7 +169,7 @@ theorem ArenaOK2.insert_app {us : List (BitVec 32)} (hwf : st.WF2) (har : ArenaO
       subst hent
       refine FvrW.of_kidsOK hwf.toWF hk hold ?_ hfvr
       unfold hdrAt
-      rw [getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_self2 (by omega)]
+      rw [getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_self2 (by lia)]
     · simp only [hh, ite_false] at hent
       exact har.fvr_old hwf.toWF hold hent
 

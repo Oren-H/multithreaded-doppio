@@ -61,7 +61,7 @@ theorem mn_tmaj_close (r : BitVec 64) (x0 y0 x1 y1 x2 y2 : BitVec 32) (w3 w4 w5 
 theorem mn_add_diff {a b : BitVec 64} (h : a.toNat ≤ b.toNat) : a + BitVec.ofNat 64 (b.toNat - a.toNat) = b := by
   apply BitVec.eq_of_toNat_eq
   have := b.isLt
-  rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega : b.toNat - a.toNat < 2 ^ 64),
+  rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia : b.toNat - a.toNat < 2 ^ 64),
     Nat.add_sub_cancel' h]
   exact Nat.mod_eq_of_lt this
 
@@ -85,20 +85,20 @@ theorem mn_cts_widen [XHost] (Loc : BitVec 64 → List Handle → Prop) (r0 r1 q
       memRegion q1 (q2.toNat - q1.toNat)) ⊢ ConLecheX86.F2.Prove.F11.Nest.CtsOut Loc r0 q2 c cs := by
   unfold ConLecheX86.F2.Prove.F11.Nest.CtsOut
   refine Entails.sepExists_right cw ?_
-  rw [pure_sepConj_of_true ⟨hrep, hloc, by omega, by omega⟩]
+  rw [pure_sepConj_of_true ⟨hrep, hloc, by lia, by lia⟩]
   have hc := c.isLt
   have hq := q2.isLt
   have he : (c + BitVec.ofNat 64 (8 + 8 * cw.length)).toNat = c.toNat + 8 + 8 * cw.length := by
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega : 8 + 8 * cw.length < 2 ^ 64)]
-    omega
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia : 8 + 8 * cw.length < 2 ^ 64)]
+    lia
   have e1 : memRegion r0 (c.toNat - r0.toNat) =
       memRegion r0 (r1.toNat - r0.toNat) ∗ memRegion r1 (c.toNat - r1.toNat) :=
-    region_cut _ _ _ _ _ (mn_add_diff h01) (by omega) (by omega)
+    region_cut _ _ _ _ _ (mn_add_diff h01) (by lia) (by lia)
   have e2 : memRegion (c + BitVec.ofNat 64 (8 + 8 * cw.length)) (q2.toNat - (c.toNat + 8 + 8 * cw.length)) =
       memRegion (c + BitVec.ofNat 64 (8 + 8 * cw.length)) (q1.toNat - (c.toNat + 8 + 8 * cw.length)) ∗
         memRegion q1 (q2.toNat - q1.toNat) := by
-    refine region_cut _ _ _ _ _ ?_ (by omega) (by omega)
-    have := mn_add_diff (a := c + BitVec.ofNat 64 (8 + 8 * cw.length)) (b := q1) (by rw [he]; omega)
+    refine region_cut _ _ _ _ _ ?_ (by lia) (by lia)
+    have := mn_add_diff (a := c + BitVec.ofNat 64 (8 + 8 * cw.length)) (b := q1) (by rw [he]; lia)
     rw [he] at this
     exact this
   rw [e1, e2]
@@ -132,17 +132,17 @@ theorem out_none [XHost] (a : Args) (st : MachineData) (rt cA rt1 rt2 : BitVec 6
     memRegion rt1 (rt2.toNat - rt1.toNat)) ⊢
     out a { ind := I, lvls := us, ds := args.take n, nPc := n, nIdx := nIdx, ctors := cs, member := none,
             nfs := [], pfvs := a.pfvs } st rt rt2 := by
-  have hr8 : 4 * args.length ≤ round8 (4 * args.length) := by unfold round8; omega
+  have hr8 : 4 * args.length ≤ round8 (4 * args.length) := by unfold round8; lia
   have htA := (topA rt args.length).isLt
   have hr64 : (rt + 64#64).toNat = rt.toNat + 64 := by
     rw [BitVec.toNat_add, show (64#64).toNat = 64 from rfl]
-    exact Nat.mod_eq_of_lt (by omega)
+    exact Nat.mod_eq_of_lt (by lia)
   have hr4 : (rt + 64#64 + BitVec.ofNat 64 (4 * args.length)).toNat = rt.toNat + 64 + 4 * args.length := by
-    rw [BitVec.toNat_add, hr64, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega : 4 * args.length < 2 ^ 64)]
-    exact Nat.mod_eq_of_lt (by omega)
+    rw [BitVec.toNat_add, hr64, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia : 4 * args.length < 2 ^ 64)]
+    exact Nat.mod_eq_of_lt (by lia)
   have hpad : round8 (4 * args.length) - 4 * args.length =
       (topA rt args.length).toNat - (rt + 64#64 + BitVec.ofNat 64 (4 * args.length)).toNat := by
-    rw [htopA, hr4]; omega
+    rw [htopA, hr4]; lia
   have hlen : (args.map (BitVec.ofNat 32)).length = args.length := List.length_map _
   have htm : TmOK
       { ind := I, lvls := us, ds := args.take n, nPc := n, nIdx := nIdx, ctors := cs, member := none,
@@ -170,15 +170,15 @@ theorem out_none [XHost] (a : Args) (st : MachineData) (rt cA rt1 rt2 : BitVec 6
       rw [List.length_take]; exact Nat.min_eq_left hn
   unfold out
   refine Entails.sepExists_right [y0 ++ x0, y1 ++ x1, y2 ++ x2, rt + 64#64, cA + 8#64, w5, a.pfA, y7 ++ x7] ?_
-  rw [pure_sepConj_of_true ⟨htm, hrax, rfl, hw5, rfl, rfl, by omega⟩, mn_tmaj_close]
+  rw [pure_sepConj_of_true ⟨htm, hrax, rfl, hw5, rfl, rfl, by lia⟩, mn_tmaj_close]
   refine sepConj_mono_right ?_
   unfold MajRest
   dsimp only
   refine Entails.sepExists_right (args.map (BitVec.ofNat 32)) (Entails.sepExists_right cA ?_)
-  rw [pure_sepConj_of_true ⟨by rw [mn_map_toNat args h32], rfl, rfl, by rw [hr64, hlen]; omega⟩]
+  rw [pure_sepConj_of_true ⟨by rw [mn_map_toNat args h32], rfl, rfl, by rw [hr64, hlen]; lia⟩]
   refine sepConj_mono_right ?_
   rw [hlen, hpad]
   exact mn_cts_widen (ConLecheX86.F2.Prove.F11.Nest.LpsEnv a.E) (rt + 64#64 + BitVec.ofNat 64 (4 * args.length)) (topA rt args.length) rt1
-    rt2 cA cs cw hrep hloc (by rw [hr4, htopA]; omega) hc1 hc2 h12
+    rt2 cA cs cw hrep hloc (by rw [hr4, htopA]; lia) hc1 hc2 h12
 
 end ConLecheX86.F2.Prove.F11.G4T.IbTargetMajorOf.Out

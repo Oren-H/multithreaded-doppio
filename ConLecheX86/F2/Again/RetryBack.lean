@@ -118,7 +118,7 @@ theorem retry_back [ConLecheX86.F2.Flush.Tiers.SecondRun] {code ro : Program} {k
     rw [sepConj_comm]
     exact sepConj_mono_right (exactly_of hp.own)
   obtain ⟨hk01, ho01⟩ := atGo_same (headOf x q ws w (ws.getD 273 0#64) f Rst) (placesOf x q) m0 mg hR' ra (stateAt (Wof x) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B x) 0#64 ∅)
-    ⟨stateAt (Wof x) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B x) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.top x) m1, Kraken.Labels.label! "cl_again__go"⟩ hok.args (hsin.frame_mono hs3) hs1 hk1
+    ⟨stateAt (Wof x) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B x) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.top x) m1, Kraken.Labels.label! "cl_again_more__wide"⟩ hok.args (hsin.frame_mono hs3) hs1 hk1
     ⟨rfl, rfl, rfl, rfl, rfl, hm1⟩
   have hsm : (mapAtOf x).M = small (Lof x) := (mapAtOf_M hel).trans hG.small
   rw [hTe hsm] at hq

@@ -113,7 +113,7 @@ theorem outWords_full (x : Args) (h : x.small = 0) : outWords x = inWords x := b
 omit [SecondRun] in
 /-- Every word of this contract is below 2^64: the arena's words are at most `C_ARENA_WORDS` = 2^32. -/
 theorem lt_bound {a : Nat} (h : a ≤ C_ARENA_WORDS) : a < 2 ^ 64 := by
-  simp only [C_ARENA_WORDS] at h; omega
+  simp only [C_ARENA_WORDS] at h; lia
 
 omit [SecondRun] in
 /-- `cmpq $0, 2184(%r14)` / `je`: the full-map test. -/
@@ -122,7 +122,7 @@ theorem nb_eq_zero_iff {a : Nat} (h : a < 2 ^ 64) : nb a = 0#64 ↔ a = 0 := by
   · intro he
     have ht : (nb a).toNat = (0#64 : BitVec 64).toNat := by rw [he]
     simp only [nb, BitVec.toNat_ofNat] at ht
-    omega
+    lia
   · rintro rfl; rfl
 
 omit [SecondRun] in
@@ -130,21 +130,21 @@ omit [SecondRun] in
 theorem nb_add {a b : Nat} (_h : a + b < 2 ^ 64) : nb a + nb b = nb (a + b) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [SecondRun] in
 /-- `subq %rcx, %r8` (the scratch tier's width) and `subq %r9, %r8` (three quarters of it). -/
 theorem nb_sub {a b : Nat} (hb : b ≤ a) (ha : a < 2 ^ 64) : nb a - nb b = nb (a - b) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [SecondRun] in
 /-- `shrq $2, %r9`. -/
 theorem nb_shr2 {a : Nat} (h : a < 2 ^ 64) : nb a >>> 2 = nb (a / 4) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 omit [SecondRun] in
 /-- The unsigned compare behind `ja cl_exhausted` and behind `cmovaq`. -/
@@ -191,12 +191,12 @@ omit [XHost] in
 theorem base_bv {P : Nat} (hP : P ≤ C_ARENA_WORDS) : nb P + nb zoneU = nb (scrBase P) := by
   apply nb_add
   have := zoneU_le
-  simp only [R0CAP16.C_PROMO_Z2, C_ARENA_WORDS] at *; omega
+  simp only [R0CAP16.C_PROMO_Z2, C_ARENA_WORDS] at *; lia
 
 omit [XHost] in
 theorem scrBase_lt {P : Nat} (hP : P ≤ C_ARENA_WORDS) : scrBase P < 2 ^ 64 := by
   have := zoneU_le
-  simp only [scrBase, R0CAP16.C_PROMO_Z2, C_ARENA_WORDS] at *; omega
+  simp only [scrBase, R0CAP16.C_PROMO_Z2, C_ARENA_WORDS] at *; lia
 
 omit [XHost] in
 /-- The `cmpq %rdx, %rcx` / `ja cl_exhausted` test, taken: the zone does not fit. -/
@@ -224,19 +224,19 @@ theorem mark_bv {P A : Nat} (hPA : scrBase P ≤ A) (hA : A ≤ C_ARENA_WORDS) :
   have hA64 : A < 2 ^ 64 := lt_bound hA
   have hbb : scrBase P < 2 ^ 64 := scrBase_lt_bound hPA hA
   have hcap : capU ≤ 1099511627776 := capU_le
-  rw [nb_sub hPA hA64, nb_shr2 (by omega), nb_sub (by omega) (by omega), nb_ult (by omega) (by omega)]
+  rw [nb_sub hPA hA64, nb_shr2 (by lia), nb_sub (by lia) (by lia), nb_ult (by lia) (by lia)]
   simp only [scrMark]
   split
   · next hc =>
     have h : capU < A - scrBase P - (A - scrBase P) / 4 := by simpa using hc
-    rw [nb_add (by simp only [C_ARENA_WORDS] at *; omega)]
+    rw [nb_add (by simp only [C_ARENA_WORDS] at *; lia)]
     congr 1
-    omega
+    lia
   · next hc =>
     have h : ¬ capU < A - scrBase P - (A - scrBase P) / 4 := by simpa using hc
-    rw [nb_add (by omega)]
+    rw [nb_add (by lia)]
     congr 1
-    omega
+    lia
 
 end Proof
 

@@ -97,7 +97,7 @@ theorem loopMemB_out {dc : Nat} {x : LsArgs V (withTab W)} {R : SepProp} {ra : I
     {g : Rd} {r : BitVec 64} {ws : List (BitVec 32)} (hl : ws.length = 32) :
     LoopMemB dc x R ra t q g ws r ⊢ LoopMem dc x R ra t q g r := by
   rw [loopMem_buf]
-  have h := words32_reg ws (t.regs.r14.toBitVec + 2424896#64) (by omega)
+  have h := words32_reg ws (t.regs.r14.toBitVec + 2424896#64) (by lia)
   rw [hl] at h
   exact sepConj_mono_left h
 
@@ -137,18 +137,18 @@ omit [XHost] in
 /-- A number of at most 19 digits. -/
 theorem numAt_len19 {L : List (BitVec 8)} {n v : Nat} (h : NumAt L n v) (hv : v < 10 ^ 19) : n ≤ 19 := by
   rcases h.lead with h1 | h1
-  · omega
+  · lia
   · have := (Nat.pow_lt_pow_iff_right (by decide : 1 < 10)).1 (Nat.lt_of_le_of_lt h1 hv)
-    omega
+    lia
 
 /-! ## The line's own id by its image -/
 
 omit [XHost] in
 /-- The text `},"ie":` with the kept first digit, met at `o`. -/
 theorem ie_win {L : List (BitVec 8)} {o : Nat} {d1 : BitVec 8} (hL : o + 8 ≤ L.length) (h : win L o = ieW d1) :
-    Win (bytesU L) o kIe ∧ L[o + 7]'(by omega) = d1 := by
+    Win (bytesU L) o kIe ∧ L[o + 7]'(by lia) = d1 := by
   have h1 : win L o = wordOfBytes .W64 [0x7D#8, 0x2C#8, 0x22#8, 0x69#8, 0x65#8, 0x22#8, 0x3A#8, d1] := h
-  have e : (L.drop o).take 8 = [0x7D#8, 0x2C#8, 0x22#8, 0x69#8, 0x65#8, 0x22#8, 0x3A#8, d1] := wob_inj (by simp; omega) rfl h1
+  have e : (L.drop o).take 8 = [0x7D#8, 0x2C#8, 0x22#8, 0x69#8, 0x65#8, 0x22#8, 0x3A#8, d1] := wob_inj (by simp; lia) rfl h1
   constructor
   · unfold Win
     have h2 := congrArg (fun l => (bytesU l).take 7) e
@@ -157,7 +157,7 @@ theorem ie_win {L : List (BitVec 8)} {o : Nat} {d1 : BitVec 8} (hL : o + 8 ≤ L
     simpa [kIe] using h2
   · have h2 := congrArg (fun l => l[7]?) e
     simp only [List.getElem?_take, List.getElem?_drop] at h2
-    rw [List.getElem?_eq_getElem (by omega)] at h2
+    rw [List.getElem?_eq_getElem (by lia)] at h2
     simpa using h2
 
 /-- **The three compares at a constant line's end**: `},"ie":` with the due id, a brace and the line feed. `P` is the line up to the list's
@@ -165,33 +165,33 @@ closing bracket. -/
 theorem own_line {x : LsArgs V (withTab W)} {j J : Nat} {P : List UInt8} (wK : Pre x j J P) (hLA : LinesAt x.ls x.L)
     (hj : j < x.ls.length) {N n : Nat} {r12 r13 : BitVec 64} {ie : BitVec 64} {d1 : BitVec 8} (hn3 : 3 ≤ n) (hn9 : n ≤ 9) (hie : ie = ieW d1)
     (hsound : ∀ (L : List (BitVec 8)) (o : Nat) (_ : 5 ≤ o) (hL : o + 9 ≤ L.length),
-        L[o - 1]'(by omega) = 0x3A#8 → L[o]'(by omega) = d1 →
+        L[o - 1]'(by lia) = 0x3A#8 → L[o]'(by lia) = d1 →
           (win L (o + n - 8) = r13 → HitN (L.drop o) n N) ∧ (win L (o + n - 8) = r12 → 1 ≤ N ∧ HitN (L.drop o) n (N - 1)))
     (c1 : win x.L (off x.ls j + J) = ie) (c2 : win x.L (off x.ls j + J + (7 + n - 8)) = r13)
     (c3 : wordOfBytes .W16 ((x.L.drop (off x.ls j + J + (7 + n))).take 2) = 2685#16) :
     ∃ sI : List UInt8, NumberText sI (N : Int) ∧ x.ls[j] = P ++ kIe ++ sI ++ kEnd1 ∧ N < 2 ^ 32 ∧
       off x.ls (j + 1) = off x.ls j + J + (7 + n + 2) := by
   have hrm := wK.room hLA hj
-  obtain ⟨w1, hd⟩ := ie_win (by omega) (c1.trans hie)
+  obtain ⟨w1, hd⟩ := ie_win (by lia) (c1.trans hie)
   have g1 := wK.add w1 (by decide)
-  have hcol : x.L[off x.ls j + J + 7 - 1]'(by omega) = 0x3A#8 := win_byte (i := 6) w1 (by decide) (by omega)
-  have hhit := (hsound x.L (off x.ls j + J + 7) (by omega) (by omega) hcol hd).1 (by
-    rw [show off x.ls j + J + 7 + n - 8 = off x.ls j + J + (7 + n - 8) by omega]; exact c2)
+  have hcol : x.L[off x.ls j + J + 7 - 1]'(by lia) = 0x3A#8 := win_byte (i := 6) w1 (by decide) (by lia)
+  have hhit := (hsound x.L (off x.ls j + J + 7) (by lia) (by lia) hcol hd).1 (by
+    rw [show off x.ls j + J + 7 + n - 8 = off x.ls j + J + (7 + n - 8) by lia]; exact c2)
   have hNlt : N < 10 ^ 9 := Nat.lt_of_lt_of_le hhit.2.2.2.2 (Nat.pow_le_pow_right (by decide) hn9)
   obtain ⟨sI, g2, hl, hsI⟩ := Pre.num (J := J + kIe.length) g1 (n := n) (v := N)
-    (by rw [show off x.ls j + (J + kIe.length) = off x.ls j + J + 7 by simp only [kIe, List.length_cons, List.length_nil]; omega]; exact hhit.numAtPlain)
-    (by simp only [kIe, List.length_cons, List.length_nil]; omega)
+    (by rw [show off x.ls j + (J + kIe.length) = off x.ls j + J + 7 by simp only [kIe, List.length_cons, List.length_nil]; lia]; exact hhit.numAtPlain)
+    (by simp only [kIe, List.length_cons, List.length_nil]; lia)
   have hk7 : kIe.length = 7 := rfl
-  have w3 : Win (bytesU x.L) (off x.ls j + J + (7 + n)) [0x7D, 0x0A] := win_cmp (w := .W16) (n := 2) (by omega) rfl rfl c3 (by decide)
+  have w3 : Win (bytesU x.L) (off x.ls j + J + (7 + n)) [0x7D, 0x0A] := win_cmp (w := .W16) (n := 2) (by lia) rfl rfl c3 (by decide)
   have w4 := win_sub w3 0 [0x7D] (by decide) (by decide)
   have w5 := win_sub w3 1 [0x0A] (by decide) (by decide)
   have g3 := g2.add (c := kEnd1) (by
-    rw [show off x.ls j + (J + kIe.length + n) = off x.ls j + J + (7 + n) + 0 by omega]; exact w4) (by decide)
+    rw [show off x.ls j + (J + kIe.length + n) = off x.ls j + J + (7 + n) + 0 by lia]; exact w4) (by decide)
   obtain ⟨h1, h2⟩ := g3.line hLA hj (by
     rw [show off x.ls j + (J + kIe.length + n + kEnd1.length) = off x.ls j + J + (7 + n) + 1 by
-      simp only [kEnd1, List.length_cons, List.length_nil]; omega]; exact w5)
-  refine ⟨sI, hsI, h1, by omega, ?_⟩
-  rw [h2]; simp only [kEnd1, List.length_cons, List.length_nil]; omega
+      simp only [kEnd1, List.length_cons, List.length_nil]; lia]; exact w5)
+  refine ⟨sI, hsI, h1, by lia, ?_⟩
+  rw [h2]; simp only [kEnd1, List.length_cons, List.length_nil]; lia
 
 omit [XHost] in
 /-- The address of the window of the due id's last digits, `o` bytes behind `r`. -/
@@ -199,7 +199,7 @@ theorem own_adr {b r r10 : BitVec 64} {m n o : Nat} (hr : r = b + BitVec.ofNat 6
     r + r10 + BitVec.ofNat 64 o = b + BitVec.ofNat 64 (m + (o + n - 8)) := by
   have h : BitVec.ofNat 64 (m + (o + n - 8)) + 8#64 = BitVec.ofNat 64 m + BitVec.ofNat 64 n + BitVec.ofNat 64 o := by
     rw [show (8#64) = BitVec.ofNat 64 8 from rfl, BitVec.ofNat_add_ofNat, BitVec.ofNat_add_ofNat, BitVec.ofNat_add_ofNat]
-    congr 1; omega
+    congr 1; lia
   rw [hr, h10, BitVec.eq_sub_iff_add_eq.2 h]
   simp only [BitVec.sub_eq_add_neg]
   ac_rfl

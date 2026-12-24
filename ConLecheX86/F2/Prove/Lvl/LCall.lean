@@ -49,9 +49,9 @@ theorem wpS_callL {V : Tables2} {aw : Width} {tgt : RelRegOrMem} {rest : Program
   have h15 := callEntry_r15' s 0
   have hrl := s.regs.rsp.toBitVec.isLt
   have hsub : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have hsplit := rsp_split8 (lo := y.lo) (r := s.regs.rsp.toBitVec) (by omega)
-  refine wpS_callR' htgt hc (x := y) (F := F) (D := 8) (by omega) (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have hsplit := rsp_split8 (lo := y.lo) (r := s.regs.rsp.toBitVec) (by lia)
+  refine wpS_callR' htgt hc (x := y) (F := F) (D := 8) (by lia) (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
   · refine SepProp.entails_trans hmem ?_
     show _ ⊢ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 8) 8 ∗
       ((LCells V (callEntry s 0).noMem.regs.r15.toBitVec (callEntry s 0).noMem.regs.r14.toBitVec y.img y.vi y.lim ∗
@@ -60,7 +60,7 @@ theorem wpS_callL {V : Tables2} {aw : Width} {tgt : RelRegOrMem} {rest : Program
     rw [hsplit, hsp, h14, h15]
     xent
   · refine ⟨hok, hv, hl, hlo, ?_, hargs⟩
-    rw [hsp, hsub]; omega
+    rw [hsp, hsub]; lia
   · intro s' _
     intro mm hmm
     obtain ⟨hh, hh1, hh2⟩ := hmm
@@ -82,7 +82,7 @@ theorem wpS_callL {V : Tables2} {aw : Width} {tgt : RelRegOrMem} {rest : Program
       V.acc (callEntry s 0).noMem.regs.r14.toBitVec y.vi ∧ StackArea y.lo (callEntry s 0).noMem.regs.rsp.toBitVec
     rw [h14, h15, hsp]; exact ⟨hacc, hvacc, harea⟩
   · show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
-    exact StackArea.guard (slack := 0) harea (by have := harea.1; omega)
+    exact StackArea.guard (slack := 0) harea (by have := harea.1; lia)
 
 theorem wpS_callMk {V : Tables2} {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineData → Prop}
     {E : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp} {f : Int64}
@@ -113,7 +113,7 @@ theorem wpS_callMk {V : Tables2} {aw : Width} {tgt : RelRegOrMem} {rest : Progra
   have hsplit := rsp_split8 (lo := lo) (r := s.regs.rsp.toBitVec) hlo8
   refine wpS_callR' htgt hc (x := y)
     (F := ((s.regs.r14.toBitVec + 56#64) ↦₆₄ lim) ∗ memRegion lo ((s.regs.rsp.toBitVec - 8#64).toNat - lo.toNat) ∗ F)
-    (D := 8) (by omega) (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
+    (D := 8) (by lia) (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
   · refine SepProp.entails_trans hmem ?_
     show _ ⊢ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 8) 8 ∗
       ((StoreCells2 (callEntry s 0).noMem.regs.r15.toBitVec (callEntry s 0).noMem.regs.r14.toBitVec y.img ∗
@@ -144,6 +144,6 @@ theorem wpS_callMk {V : Tables2} {aw : Width} {tgt : RelRegOrMem} {rest : Progra
       V.acc (callEntry s 0).noMem.regs.r14.toBitVec y.vi ∧ True
     rw [h14, h15]; exact ⟨hacc, hvacc, trivial⟩
   · show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
-    exact StackArea.guard (slack := 0) harea (by have := harea.1; omega)
+    exact StackArea.guard (slack := 0) harea (by have := harea.1; lia)
 
 end ConLecheX86.F2.Prove.Lvl.LvlC

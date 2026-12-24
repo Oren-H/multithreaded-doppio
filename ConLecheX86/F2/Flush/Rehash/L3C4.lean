@@ -19,15 +19,15 @@ theorem r_l3 {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : I
   obtain ⟨hregs, hinv, hv, hlt, ⟨hnra, hnrc⟩, h16, h20⟩ := hpre
   obtain ⟨⟨hrsp, hsaved, hdf, hkept, hacc, hretok, hargs⟩, hrdi, hr8, hr9, hle, htiles⟩ := hregs
   obtain ⟨hfixed, hw3, hwords⟩ := level_facts h16 h20
-  have hu : v.units = 6 := by rw [units_not_small (not_small_of_tag (by omega)), hwords]
+  have hu : v.units = 6 := by rw [units_not_small (not_small_of_tag (by lia)), hwords]
   xrun hk
   xcut (Cut2.fix img g h 6 v)
   · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, hacc, hretok, hargs⟩, hrdi, hr8, hr9, hle, htiles⟩,
-      hinv, ⟨hv, letBehindB_tag (by omega)⟩, hu, hlt, ?_, hnrc, ?_, hfixed⟩
+      hinv, ⟨hv, letBehindB_tag (by lia)⟩, hu, hlt, ?_, hnrc, ?_, hfixed⟩
     · rw [hw3]
     · first | rfl | decide | simp
   · exact hm
-  · exact room_lt (by omega)
+  · exact room_lt (by lia)
 
 set_option maxHeartbeats 1000000 in
 theorem r_c4 {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : Int64) (t : MachineData)
@@ -37,14 +37,14 @@ theorem r_c4 {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : I
   obtain ⟨hregs, hinv, hv, hlt, ⟨hnra, hnrc⟩, h4⟩ := hpre
   obtain ⟨⟨hrsp, hsaved, hdf, hkept, hacc, hretok, hargs⟩, hrdi, hr8, hr9, hle, htiles⟩ := hregs
   obtain ⟨hfixed, hw3, hwords⟩ := const_facts h4
-  have hu : v.units = 8 := by rw [units_not_small (not_small_of_tag (by omega)), hwords]
+  have hu : v.units = 8 := by rw [units_not_small (not_small_of_tag (by lia)), hwords]
   xrun hk
   xcut (Cut2.fix img g h 8 v)
   · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, hacc, hretok, hargs⟩, hrdi, hr8, hr9, hle, htiles⟩,
-      hinv, ⟨hv, letBehindB_tag (by omega)⟩, hu, hlt, ?_, hnrc, ?_, hfixed⟩
+      hinv, ⟨hv, letBehindB_tag (by lia)⟩, hu, hlt, ?_, hnrc, ?_, hfixed⟩
     · rw [hw3]
     · first | rfl | decide | simp
   · exact hm
-  · exact room_lt (by omega)
+  · exact room_lt (by lia)
 
 end ConLecheX86.F2.Flush.Rehash

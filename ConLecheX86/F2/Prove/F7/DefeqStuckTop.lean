@@ -35,7 +35,7 @@ theorem meets_of_regions {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqS
       (cuts V K n x R ra t).Region ((armC V K M3c.defeqStuckHF2 n).Outcome 0 x R ra t) i) :
     (armC V K M3c.defeqStuckHF2 n).Meets 0 (Kraken.Labels.label! "defeq_stuck") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   simp only [armC, rmC, sigHHDB, BitVec.ofNat_eq_ofNat, BitVec.sub_zero, memRegion_zero,
     emp_sepConj] at hmem

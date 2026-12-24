@@ -74,11 +74,11 @@ theorem nf_meets_codeK {k : Nat} (hk : XInfixAt nfCode k) {nd ndr : Nat} (hnd : 
     (hr : (rfvK T ndr).Meets 0 (Kraken.Labels.label! "ib_replace_fvars")) :
     (ctorNfKC T nd).Meets 0 (Kraken.Labels.label! "ib_nest_ctor_nf") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts T nd x R ra t).runs_label
     (fun
-      | .entry => r_entryK T hk (by omega) ha x R ra t
+      | .entry => r_entryK T hk (by lia) ha x R ra t
       | .loop vs σi xi φi fw dsw => r_loopK T hk hnd hr x R ra t vs σi xi φi fw dsw
       | .ty vs σi xi φi fw dsw => r_tyK T hk hnd hr x R ra t vs σi xi φi fw dsw)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem

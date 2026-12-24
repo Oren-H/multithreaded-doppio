@@ -38,8 +38,8 @@ theorem ls_word {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {us : 
   rw [hev] at hF h1
   have hu : 4 ≤ (Node.ls L).units := by
     simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ite_false]
-    omega
-  refine ⟨hF.1, ?_, ?_⟩ <;> simp only [Handle] at h1 ⊢ <;> omega
+    lia
+  refine ⟨hF.1, ?_, ?_⟩ <;> simp only [Handle] at h1 ⊢ <;> lia
 
 theorem node_lt {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {c : Handle} {nd : Node}
     (hn : st.node? c = some nd) : c + 2 ≤ img.us.length ∧ c < 2 ^ 32 := by
@@ -48,12 +48,12 @@ theorem node_lt {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {c : H
   have h2 : 3 ≤ ent.node.units := by
     unfold Node.units
     split
-    · omega
-    · have := two_le_words ent.node; omega
+    · lia
+    · have := two_le_words ent.node; lia
   have h3 := hok.wf2.top_le
   have h4 := hok.wf2.cap_le
   have h5 := hok.arena.len
-  constructor <;> simp only [Handle] at h1 ⊢ <;> omega
+  constructor <;> simp only [Handle] at h1 ⊢ <;> lia
 
 theorem ls_len_lt {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {us : Handle} {L : List Handle}
     (hl : st.viewLs? us = some L) : L.length < 2 ^ 34 := by
@@ -65,7 +65,7 @@ theorem ls_len_lt {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {us 
   rw [hev] at h1
   simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ite_false] at h1
   simp only [Handle] at h1 ⊢
-  omega
+  lia
 
 /-- **The constant `env_find` found is the one of that name**. -/
 theorem findV_name {st : Store} {fe : EnvV} {img : StoreImg2} {e : EnvImg}
@@ -80,7 +80,7 @@ theorem findV_name {st : Store} {fe : EnvV} {img : StoreImg2} {e : EnvImg}
   · unfold EnvT.findH at hf
     split at hf
     · rename_i i hi
-      have hd : st.declOf n ≠ 0 := by rw [hi]; omega
+      have hd : st.declOf n ≠ 0 := by rw [hi]; lia
       obtain ⟨v, hv⟩ := hr.decl_name n hd
       exact hr.name n v i c hv hi hf
     · cases hf
@@ -141,16 +141,16 @@ theorem crec_split3 [XHost] {st : Store} {fe : EnvV} {img : StoreImg2} {e : EnvI
   have hob : ∀ o : Nat, o < 2 ^ 61 → (BitVec.ofNat 64 o).toNat = o ∧
       BitVec.ofNat 64 (8 * o) = BitVec.ofNat 64 o * 8#64 := by
     intro o ho
-    refine ⟨by simp only [BitVec.toNat_ofNat]; omega, ?_⟩
+    refine ⟨by simp only [BitVec.toNat_ofNat]; lia, ?_⟩
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_ofNat, BitVec.toNat_mul]
-    omega
+    lia
   obtain ⟨o, ⟨h1, h2, hc⟩ | ⟨h1, h2, hc⟩⟩ := h
   · have hl := hc.1
     have := hr.et_le
     have := hr.ews_cap
     have := hr.eb_geom
-    obtain ⟨ho1, ho2⟩ := hob o (by omega)
+    obtain ⟨ho1, ho2⟩ := hob o (by lia)
     refine ⟨e.eb, e.ews, e.et, o, BitVec.ofNat 64 o,
       ConLecheX86.Prove.F7.WhnfCore.R3Aux.EnvW3 S e ∗ (e.ob ↦₆₄* e.ows) ∗ (e.mb ↦₆₄* e.mws) ∗ (e.rb ↦₆₄* e.rws),
       by rw [h1, ho2], ho1, h2, hc, hr.et_le, hr.eb_geom.2, RdOK.of_wr ha.1, ?_⟩
@@ -161,7 +161,7 @@ theorem crec_split3 [XHost] {st : Store} {fe : EnvV} {img : StoreImg2} {e : EnvI
     have := hr.rb_geom
     obtain ⟨ho1, ho2⟩ := hob o (by
       have h64 := hr.rb_geom.2
-      omega)
+      lia)
     refine ⟨e.rb, e.rws, e.rt, o, BitVec.ofNat 64 o,
       ConLecheX86.Prove.F7.WhnfCore.R3Aux.EnvW3 S e ∗ (e.eb ↦₆₄* e.ews) ∗ (e.ob ↦₆₄* e.ows) ∗ (e.mb ↦₆₄* e.mws),
       by rw [h1, ho2], ho1, h2, hc, hr.rt_le, (Nat.le_of_lt hr.rb_geom.2), RdOK.of_wr ha.2.2.2, ?_⟩
@@ -173,7 +173,7 @@ theorem live_facts3 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h
     fld (hdrAt img.us h) 0 8 = tagOf (.e v) ∧ FieldsOK2 img.us h (.e v) ∧ 1 ≤ h ∧
       h + (Node.e v).units ≤ img.us.length ∧ h < 2 ^ 32 := by
   obtain ⟨a1, a2, a3, a4, a5⟩ := live_facts2 hok hv
-  exact ⟨a1, a2, by omega, a4, a5⟩
+  exact ⟨a1, a2, by lia, a4, a5⟩
 
 theorem wpS_callSpineFillR [XHost] (V : KView) {aw : Width} {tgt : RelRegOrMem} {rest : Program}
     {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp} {f : Int64}
@@ -224,7 +224,7 @@ theorem r3_tag_eqU {us : List (BitVec 32)} {j : Nat} {v : Node} {N : Nat} (ht : 
     tagOf v = N := by
   have h1 := tag32u us j
   rw [h, ht, BitVec.toNat_ofNat] at h1
-  omega
+  lia
 
 theorem r3_tag_neU {us : List (BitVec 32)} {j : Nat} {v : Node} {N : Nat} (ht : fld (hdrAt us j) 0 8 = tagOf v)
     (hN : N < 256) (h : (BitVec.setWidth 32 (BitVec.setWidth 8 (us.getD j 0#32)) == BitVec.ofNat 32 N) = false) :
@@ -233,7 +233,7 @@ theorem r3_tag_neU {us : List (BitVec 32)} {j : Nat} {v : Node} {N : Nat} (ht : 
   have : BitVec.setWidth 32 (BitVec.setWidth 8 (us.getD j 0#32)) = BitVec.ofNat 32 N := by
     apply BitVec.eq_of_toNat_eq
     rw [tag32u, ht, he, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [this] at h
   simp at h
 
@@ -257,7 +257,7 @@ theorem com_re {n f : Nat} {y : KArgs (KView.withEnv W) HFD} {t : MachineData} {
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, -, -, b3, b4, b5, -, -, b8, b9, b10, b11, c1, c2, c3, cpk, -, -, c6, c7, c8, -,
     c10⟩ := hc
   exact ⟨a1, a2, a3, a4, a5, a6, a7, hsp, hbp, by rw [h12]; exact b3, by rw [h14]; exact b4, by rw [h15]; exact b5,
-    hdf, hk, b8, b9, b10, b11, c1, c2, by omega,
+    hdf, hk, b8, b9, b10, b11, c1, c2, by lia,
     ConLecheX86.F2.Prove.F7.KPadsKept.trans c7 hext cpk hext_pk, hm, hrep, c6.trans hgeo, c7.trans hext, c8.of_geom hgeo, hpl, c10⟩
 
 end ComRe

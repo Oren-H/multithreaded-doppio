@@ -14,12 +14,12 @@ theorem eq1_words32RO_slice (a : BitVec 64) (vs : List (BitVec 32)) (i n : Nat) 
     (a ↦₃₂ᵣ* vs) = (a ↦₃₂ᵣ* vs.take i) ∗ ((a + BitVec.ofNat 64 (4 * i)) ↦₃₂ᵣ* (vs.drop i).take n) ∗
       ((a + BitVec.ofNat 64 (4 * (i + n))) ↦₃₂ᵣ* vs.drop (i + n)) := by
   have e1 := words32RO_append a (vs.take i) (vs.drop i)
-  rw [List.take_append_drop, List.length_take_of_le (by omega)] at e1
+  rw [List.take_append_drop, List.length_take_of_le (by lia)] at e1
   have e2 := words32RO_append (a + BitVec.ofNat 64 (4 * i)) ((vs.drop i).take n) ((vs.drop i).drop n)
-  rw [List.take_append_drop, List.length_take_of_le (by simp; omega), List.drop_drop] at e2
+  rw [List.take_append_drop, List.length_take_of_le (by simp; lia), List.drop_drop] at e2
   rw [e1, e2]
   have e3 : a + BitVec.ofNat 64 (4 * i) + BitVec.ofNat 64 (4 * n) = a + BitVec.ofNat 64 (4 * (i + n)) := by
-    rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; omega
+    rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; lia
   rw [e3]
 
 /-- **A read-only u32 list is made of read-only byte cells only**, so it may be held twice

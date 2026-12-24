@@ -22,15 +22,15 @@ theorem area_split72 {lo r : BitVec 64} (h : lo.toNat + 72 ≤ r.toNat) :
   rw [memRegion_split_below (n := 72) h]
   congr 2
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The three local words at `16`, `24`, `32` of the frame (`b` the loop's `rsp`), as one region of 24 bytes. -/
 theorem locals_split (b : BitVec 64) (hb : b.toNat + 72 < 2 ^ 64) :
     memRegion (b + 16#64) 24 = memRegion (b + 16#64) 8 ∗ memRegion (b + 24#64) 8 ∗ memRegion (b + 32#64) 8 := by
   rw [show (24 : Nat) = 8 + 16 from rfl, memRegion_split _ 8 16 (by decide),
     show (16 : Nat) = 8 + 8 from rfl, memRegion_split _ 8 8 (by decide)]
-  have e1 : b + 16#64 + BitVec.ofNat 64 8 = b + 24#64 := by bv_omega
-  have e2 : b + 24#64 + BitVec.ofNat 64 8 = b + 32#64 := by bv_omega
+  have e1 : b + 16#64 + BitVec.ofNat 64 8 = b + 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : b + 24#64 + BitVec.ofNat 64 8 = b + 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1, e2]
 
 /-- One cell of 8 bytes taken off the bottom of a region. -/
@@ -46,27 +46,27 @@ theorem ret_mem72 {m : DataMem} {b lo ra v1 v2 v3 v4 X mw : BitVec 64} {A B C R 
       ((b + 8#64) ↦₆₄ X) ∗ (b ↦₆₄ mw)) ∗ ((A ∗ B ∗ C ∗ memRegion lo (b.toNat - lo.toNat)) ∗ R)) :
     m ⊨ memRegion (b + 72#64) 8 ∗ ((A ∗ B ∗ C ∗ memRegion lo ((b + 72#64).toNat - lo.toNat)) ∗ R) := by
   have hbt : (b + 72#64).toNat = b.toNat + 72 := by
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hsplit : memRegion lo ((b + 72#64).toNat - lo.toNat) = memRegion lo (b.toNat - lo.toNat) ∗
       memRegion b 72 := by
-    rw [hbt, show b.toNat + 72 - lo.toNat = (b.toNat - lo.toNat) + 72 by omega,
-      memRegion_split lo _ 72 (by omega)]
+    rw [hbt, show b.toNat + 72 - lo.toNat = (b.toNat - lo.toNat) + 72 by lia,
+      memRegion_split lo _ 72 (by lia)]
     congr 2
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
     have := lo.isLt
-    omega
+    lia
   have hcells : memRegion b 72 = memRegion b 8 ∗ memRegion (b + 8#64) 8 ∗ memRegion (b + 16#64) 8 ∗
       memRegion (b + 24#64) 8 ∗ memRegion (b + 32#64) 8 ∗ memRegion (b + 40#64) 8 ∗ memRegion (b + 48#64) 8 ∗
       memRegion (b + 56#64) 8 ∗ memRegion (b + 64#64) 8 := by
     rw [split8 (a := b) (a' := b + 8#64) (m := 72) (n := 64) rfl rfl (by decide),
-      split8 (a := b + 8#64) (a' := b + 16#64) (m := 64) (n := 56) rfl (by bv_omega) (by decide),
-      split8 (a := b + 16#64) (a' := b + 24#64) (m := 56) (n := 48) rfl (by bv_omega) (by decide),
-      split8 (a := b + 24#64) (a' := b + 32#64) (m := 48) (n := 40) rfl (by bv_omega) (by decide),
-      split8 (a := b + 32#64) (a' := b + 40#64) (m := 40) (n := 32) rfl (by bv_omega) (by decide),
-      split8 (a := b + 40#64) (a' := b + 48#64) (m := 32) (n := 24) rfl (by bv_omega) (by decide),
-      split8 (a := b + 48#64) (a' := b + 56#64) (m := 24) (n := 16) rfl (by bv_omega) (by decide),
-      split8 (a := b + 56#64) (a' := b + 64#64) (m := 16) (n := 8) rfl (by bv_omega) (by decide)]
+      split8 (a := b + 8#64) (a' := b + 16#64) (m := 64) (n := 56) rfl (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by decide),
+      split8 (a := b + 16#64) (a' := b + 24#64) (m := 56) (n := 48) rfl (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by decide),
+      split8 (a := b + 24#64) (a' := b + 32#64) (m := 48) (n := 40) rfl (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by decide),
+      split8 (a := b + 32#64) (a' := b + 40#64) (m := 40) (n := 32) rfl (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by decide),
+      split8 (a := b + 40#64) (a' := b + 48#64) (m := 32) (n := 24) rfl (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by decide),
+      split8 (a := b + 48#64) (a' := b + 56#64) (m := 24) (n := 16) rfl (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by decide),
+      split8 (a := b + 56#64) (a' := b + 64#64) (m := 16) (n := 8) rfl (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by decide)]
   rw [hsplit, hcells]
   have hw : (((b + 72#64) ↦₆₄ ra) ∗ ((b + 64#64) ↦₆₄ v1) ∗ ((b + 56#64) ↦₆₄ v2) ∗ ((b + 48#64) ↦₆₄ v3) ∗
       ((b + 40#64) ↦₆₄ v4) ∗ memRegion (b + 32#64) 8 ∗ memRegion (b + 24#64) 8 ∗ memRegion (b + 16#64) 8 ∗
@@ -102,7 +102,7 @@ theorem mode_low (x : FieldA) :
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat, FieldA.modeWord, Nat.reducePow]
   have h1 := Bool.toNat_le x.isProp
   have h2 := Bool.toNat_le x.large
-  omega
+  lia
 
 theorem prop_false {x : FieldA} (h : BitVec.setWidth 8 (BitVec.ofNat 64 x.modeWord) &&& 1#8 = 0#8) :
     x.isProp = false := by
@@ -131,7 +131,7 @@ theorem mode_hi (x : FieldA) (h : x.idx.length < 2 ^ 32) :
     FieldA.modeWord, Nat.reducePow]
   have h1 := Bool.toNat_le x.isProp
   have h2 := Bool.toNat_le x.large
-  omega
+  lia
 
 /-- `eax = 1` is the code of `some true`. -/
 theorem ob_true {ob : Option Bool} {r : BitVec 64} (h : (BitVec.setWidth 32 r).toNat = ob3K ob)

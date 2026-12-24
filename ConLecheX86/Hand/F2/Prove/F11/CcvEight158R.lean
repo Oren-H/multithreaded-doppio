@@ -133,7 +133,7 @@ theorem envFindW_of_envFindKR (K : ColdI T.core) (hlb : Store → Handle → Boo
     refine ⟨h14, h15, ⟨hrdi, hdecN⟩, hrep, hφ, hφ, hlo, ?_⟩
     have hneed' : y.lo.toNat + calleeNeed ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
     show y.lo.toNat + nd ≤ t.noMem.regs.rsp.toBitVec.toNat
-    omega
+    lia
   · exact ⟨hkacc, trivial, harea⟩
   ·
     intro s

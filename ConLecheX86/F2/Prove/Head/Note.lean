@@ -49,13 +49,13 @@ theorem noteW_ne {e : Nat} {g : BitVec 32} (he : e ≤ Area.nSlots) : noteW e g 
   have h' := congrArg BitVec.toNat h
   have hg := g.isLt
   simp only [noteW, BitVec.toNat_ofNat, Area.off, Area.nSlots] at h' he
-  omega
+  lia
 
 theorem NoteOK.zero : NoteOK m lo 0#64 A st k := fun _ he h => absurd h.symm (noteW_ne he)
 
 theorem NoteOK.mono {lo' : Nat} (h : NoteOK m lo nt A st k) (hl : lo' ≤ lo) : NoteOK m lo' nt A st k := fun e he hn => by
   obtain ⟨h0, n, As, h1, h2, h3, h4⟩ := h e he hn
-  exact ⟨h0, n, As, by omega, h2, h3, h4⟩
+  exact ⟨h0, n, As, by lia, h2, h3, h4⟩
 
 /-- The handles below a top depend on those slots alone. -/
 theorem hsBelow_congr {A A' : Area} {e n : Nat} (hn : n ≤ e) (h : ∀ j, j < n → A'.h (e - 1 - j) = A.h (e - 1 - j)) : A'.hsBelow e n = A.hsBelow e n := by
@@ -63,17 +63,17 @@ theorem hsBelow_congr {A A' : Area} {e n : Nat} (hn : n ≤ e) (h : ∀ j, j < n
   · simp [Area.hsBelow]
   · intro i h1 _
     have hi : i < n := by simpa [Area.hsBelow] using h1
-    have := h (n - 1 - i) (by omega)
-    rw [show e - 1 - (n - 1 - i) = e - n + i by omega] at this
+    have := h (n - 1 - i) (by lia)
+    rw [show e - 1 - (n - 1 - i) = e - n + i by lia] at this
     simpa [Area.hsBelow] using this
 
 /-- A slot among them holds a node. -/
 theorem argsDec_slot {e n : Nat} {As : Array Expr} (hn : n ≤ e) (h : ArgsDec st (A.hsBelow e n) As) {j : Nat} (hj : j < n) :
     ∃ X, st.decodeE (A.h (e - 1 - j)) = some X := by
-  have hk : n - 1 - j < (A.hsBelow e n).size := by simp [Area.hsBelow]; omega
+  have hk : n - 1 - j < (A.hsBelow e n).size := by simp [Area.hsBelow]; lia
   have h2 := h.2 (n - 1 - j) hk (by rw [← h.1]; exact hk)
   rw [show (A.hsBelow e n)[n - 1 - j]'hk = A.h (e - 1 - j) by
-    simp only [Area.hsBelow, List.getElem_toArray, List.getElem_map, List.getElem_range]; congr 1; omega] at h2
+    simp only [Area.hsBelow, List.getElem_toArray, List.getElem_map, List.getElem_range]; congr 1; lia] at h2
   exact ⟨_, h2⟩
 
 /-- **The note stays true** while no built slot at or above `lo` changes, the number and the table stay, and the store grows. -/
@@ -81,11 +81,11 @@ theorem NoteOK.step {A' : Area} {st' : Store} {k' : W.Kept} (h : NoteOK m lo nt 
     (hg : m.gen k' = m.gen k) (hw : m.walk k' = m.walk k) (hwf : st.WF2) (hwf' : st'.WF2) (hx : st.Ext st') : NoteOK m lo nt A' st' k' := fun e he hn => by
   rw [hg] at hn
   obtain ⟨h0, n, As, h1, h2, h3, h4⟩ := h e he hn
-  have hh : ∀ j, j < n → A'.h (e - 1 - j) = A.h (e - 1 - j) := fun j hj => hs _ (by omega) (h2 j hj).1
-  have hb := hsBelow_congr (by omega) hh
+  have hh : ∀ j, j < n → A'.h (e - 1 - j) = A.h (e - 1 - j) := fun j hj => hs _ (by lia) (h2 j hj).1
+  have hb := hsBelow_congr (by lia) hh
   refine ⟨by rw [hg]; exact h0, n, As, h1, fun j hj => ?_, ?_, ?_⟩
   · rw [hh j hj]
-    obtain ⟨X, hX⟩ := argsDec_slot (by omega) h3 hj
+    obtain ⟨X, hX⟩ := argsDec_slot (by lia) h3 hj
     exact ⟨(h2 j hj).1, by rw [ConLecheX86.Link.Head.lbr_ext hx hX]; exact (h2 j hj).2⟩
   · rw [hb]; exact ArgsDec.ext h3 hx
   · rw [hb, hg, hw]; exact h4.ext (by simp [Area.hsBelow]) hwf.toWF h3 hwf'.toWF hx
@@ -95,7 +95,7 @@ theorem TabTrue.grow {A : Area} {e n n' : Nat} {st : Store} {g : BitVec 32} {ws 
     (ha : ArgsDec st (A.hsBelow e n') As) (h : TabTrue (A.hsBelow e n) n st g ws) : TabTrue (A.hsBelow e n') n' st g ws := by
   intro j hj t d hk ht hd
   obtain ⟨h1, ⟨E, hE, hb⟩, h3, h4⟩ := h j hj t d hk ht hd
-  have hb' : E.looseBVarsBounded (d + n') = true := bounded_iff.mpr (Nat.le_trans (bounded_iff.mp hb) (by omega))
+  have hb' : E.looseBVarsBounded (d + n') = true := bounded_iff.mpr (Nat.le_trans (bounded_iff.mp hb) (by lia))
   exact ⟨h1, ⟨E, hE, hb'⟩, h3, (ConLecheX86.F2.Prove.Walk.stableAt_hsBelow A hn he hwf ha hE hb hb').mp h4⟩
 
 end ConLecheX86.F2.Prove.Head

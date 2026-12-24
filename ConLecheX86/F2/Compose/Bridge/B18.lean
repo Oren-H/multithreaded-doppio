@@ -87,11 +87,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt RuleBinds.code k) (nd ns : Nat) (hnd : 
   have hneed' : a.lo.toNat + nd ≤ s.regs.rsp.toBitVec.toNat := hneed
   have hrhs : @LT.lt Nat instLTNat a.a.r.rhs (2 ^ 32) := ConLecheX86.F2.Prove.F7.LiveE.lt32 hrep.1.wf2 hlive
   have hT := s.regs.rsp.toBitVec.isLt
-  rw [← hsp, split8 (lo := a.lo) (r := s.regs.rsp.toBitVec) (by omega)]
+  rw [← hsp, split8 (lo := a.lo) (r := s.regs.rsp.toBitVec) (by lia)]
   xrun hk
   have harea' : StackArea a.lo (s.regs.rsp.toBitVec - 8#64 - 8#64) := by
-    have h16 := StackArea.below (n := 16) harea (by omega)
-    rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 8#64 - 8#64 by bv_omega] at h16
+    have h16 := StackArea.below (n := 16) harea (by lia)
+    rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 8#64 - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h16
   xcallI hsl with (⟨a.S, a.B, a.fe, a.x, a.σ, a.φ, a.lo, a.lim, a.rb, a.rt, a.rl,
       ⟨a.a.rP + a.a.r.nfields, a.a.r.rhs⟩⟩ : IArgs T NE) (frame := F1)
   case hmem =>
@@ -103,21 +103,21 @@ theorem r_entry {k : Nat} (hk : XInfixAt RuleBinds.code k) (nd ns : Nat) (hnd : 
   case hregs =>
     refine ⟨?_, ?_, hlive⟩
     · show (s.regs.rsi.toBitVec + s.regs.rdi.toBitVec).toNat = a.a.rP + a.a.r.nfields
-      rw [BitVec.toNat_add, hdi, hsi]; omega
+      rw [BitVec.toNat_add, hdi, hsi]; lia
     · show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec)).toNat = a.a.r.rhs
-      rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hdx]; omega
+      rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hdx]; lia
   case hrep => exact hrep
   case htop => exact hφ
   case hlo => exact hlim
   case hneed =>
     show a.lo.toNat + ns + 8 ≤ (s.regs.rsp.toBitVec - 8#64).toNat
-    rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; lia
   case hroom => exact hroom
   case hacc => exact hka
   case hracc => exact hra
   case hxacc => trivial
   case harea => exact harea'
-  case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; bv_omega
+  case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   case hdf => first | rfl | exact hdf
   case hend =>
     intro ra' a' s' hg' hm'
@@ -128,7 +128,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt RuleBinds.code k) (nd ns : Nat) (hnd : 
     intro s1 v σ1 x1 φ1 rt1 hM1 hres hrep1 hgeo1 hka1 hext1 hφ1 hext1_pk hrt1 hroom1
     obtain ⟨q, hq, rfl⟩ := strip_ok T.I hM1
     have hr8 : RdOK s.regs.rsp.toBitVec 8 := by
-      have := (StackArea.guard (slack := 0) harea (by omega)).1; simpa using this
+      have := (StackArea.guard (slack := 0) harea (by lia)).1; simpa using this
     delta ConLecheX86.F2.Prove.F11.IAt
     dsimp only
     xrun hk
@@ -150,7 +150,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt RuleBinds.code k) (nd ns : Nat) (hnd : 
         ⟨rb_ok T.I hq, hrep1, hgeo1, hka1, hext1, hφ1, hext1_pk, hrt1, hroom1⟩ ?_
       · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
         rw [hsp]
-      · rw [emp_sepConj, ← hsp, split8 (lo := a.lo) (r := s.regs.rsp.toBitVec) (by omega)]
+      · rw [emp_sepConj, ← hsp, split8 (lo := a.lo) (r := s.regs.rsp.toBitVec) (by lia)]
         xsep hm
 
 /-- **`ib_rule_binds` meets `ruleBindsIC T nd`** on every host that holds the file's code, at every placement `k`,
@@ -159,7 +159,7 @@ theorem rb_meets_codeI {k : Nat} (hk : XInfixAt RuleBinds.code k) (nd ns : Nat) 
     (hsl : (stripLamsBodyIC T ns).Meets 0 (Kraken.Labels.label! "ib_strip_lams_body")) :
     (ruleBindsIC T nd).Meets 0 (Kraken.Labels.label! "ib_rule_binds") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts T nd x R ra t).runs_label (fun | .entry => r_entry T hk nd ns hnd hsl x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem

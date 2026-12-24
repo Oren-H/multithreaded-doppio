@@ -159,7 +159,7 @@ theorem r_constE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k)
       rw [hotMem_pwm W P, e1, e2]
       exact hmst
     · show 9 * ph + 8 * h < 9 * ph + 8 * h + 1
-      omega
+      lia
 
 end Get
 

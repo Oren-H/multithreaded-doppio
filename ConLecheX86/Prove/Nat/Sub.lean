@@ -98,21 +98,21 @@ theorem result_zero (x : Args) (o' : List (BitVec 64)) (hfit : ¬x.o.length < x.
   rw [ite_eq_right_of_eq_false _ _ (eq_false hfit)]
   refine ⟨Nat.zero_le _, ?_, Or.inl rfl, hd⟩
   simp only [BitVec.toNat_ofNat, Nat.zero_mod, List.take_zero, natOfWords_nil]
-  omega
+  lia
 
 theorem addr_top (a j : BitVec 64) (hj : 1 ≤ j.toNat) :
     a + BitVec.ofNat 64 (j.toNat - 1) * 8#64 = a + j * 8#64 - 8#64 := by
   apply BitVec.eq_of_toNat_eq
   have := j.isLt
   simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem addr_top_succ (a j : BitVec 64) (hj : 1 ≤ j.toNat) :
     a + BitVec.ofNat 64 (j.toNat - 1) * 8#64 + 8#64 = a + j * 8#64 := by
   apply BitVec.eq_of_toNat_eq
   have := j.isLt
   simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- An owned word array around cell `j - 1` (`j` a machine word, `1 ≤ j`), with the cell's address
 `a + j * 8 - 8` (the form of the operand `-8(%a,%j,8)`). -/
@@ -120,7 +120,7 @@ theorem words_split_top (a j : BitVec 64) (ws : List (BitVec 64)) (hj : 1 ≤ j.
     (a ↦₆₄* ws) =
       (a ↦₆₄* ws.take (j.toNat - 1)) ∗ ((a + j * 8#64 - 8#64) ↦₆₄ ws.getD (j.toNat - 1) 0#64) ∗
         ((a + j * 8#64) ↦₆₄* ws.drop j.toNat) := by
-  have h := ConLecheX86.WordArrays.words_split a ws (j.toNat - 1) (by omega)
+  have h := ConLecheX86.WordArrays.words_split a ws (j.toNat - 1) (by lia)
   rw [addr_top_succ a j hj, addr_top a j hj, Nat.sub_add_cancel hj] at h
   exact h
 
@@ -134,11 +134,11 @@ theorem result_strip (x : Args) (r : BitVec 64) (hAo : x.a.length ≤ x.o.length
     SubResult x r ((subLoop x.a x.b x.a.length).1 ++ x.o.drop x.a.length) := by
   have hl := subLoop_length x.a x.b x.a.length
   have hL : ((subLoop x.a x.b x.a.length).1 ++ x.o.drop x.a.length).length = x.o.length := by
-    rw [List.length_append, List.length_drop, hl]; omega
-  obtain ⟨hv, hcan⟩ := strip_exit _ hr (by omega) hz htop
+    rw [List.length_append, List.length_drop, hl]; lia
+  obtain ⟨hv, hcan⟩ := strip_exit _ hr (by lia) hz htop
   unfold SubResult
   refine ⟨hL, ?_⟩
-  rw [ite_eq_right_of_eq_false _ _ (eq_false (by omega))]
+  rw [ite_eq_right_of_eq_false _ _ (eq_false (by lia))]
   refine ⟨hr, ?_, hcan, List.drop_left' hl⟩
   rw [hv, out_take _ _ hl, subLoop_exit_noborrow _ _ _ (Nat.le_refl _) hBA hc]
 
@@ -160,7 +160,7 @@ theorem ns_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData} (o' : 
       (((x.pa ↦₆₄ᵣ* x.a) ∗ (x.pb ↦₆₄ᵣ* x.b) ∗ (x.po ↦₆₄* o')) ∗ R)) :
     natSubC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [natSubC, BitVec.sub_zero]
   refine SepProp.Satisfies.mono ?_ hm
   refine SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.sepConj_mono (SepProp.entails_refl _) ?_)

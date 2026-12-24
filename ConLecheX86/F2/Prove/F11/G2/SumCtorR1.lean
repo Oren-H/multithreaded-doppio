@@ -95,13 +95,13 @@ theorem s0 {k : Nat} (hk : XInfixAt code k) (nd : Nat)
   have hag : e0.getD 2 0#64 = e.getD 2 0#64 :=
     ro_agree hinE0 hinE' (Q := (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (KCells T.V a.S a.B a.x ∗
       KnotWords a.S a.lim a.φ false ∗ IbRoom a.S a.rb a.rt a.rl ∗ a.a.b.cells ∗
-      memRegion a.lo (t.regs.rsp.toBitVec.toNat - a.lo.toNat)) ∗ R) (by xent) hmem 2 (by omega) (by omega)
+      memRegion a.lo (t.regs.rsp.toBitVec.toNat - a.lo.toNat)) ∗ R) (by xent) hmem 2 (by lia) (by lia)
       (by decide)
   have hdx' : s.regs.rdx.toBitVec = CsAddr hdr e a.a.j := by
     rw [hdx]; unfold CsAddr; simp only [lo32]; rw [hag]
   have hinC' : InRO a.a.R (CsAddr hdr e a.a.j) cw := hinC
   have hneed' : a.lo.toNat + (96 + nd) ≤ s.regs.rsp.toBitVec.toNat := hneed
-  have h88 : a.lo.toNat + 88 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have h88 : a.lo.toNat + 88 ≤ s.regs.rsp.toBitVec.toNat := by lia
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 88) h88
   have hrh : RdOK a.a.pa (8 * hdr.length) := roAcc_rd hRacc hinH
   have hre : RdOK (MsAddr hdr a.a.i) (8 * e.length) := roAcc_rd hRacc hinE'
@@ -143,11 +143,11 @@ theorem s0 {k : Nat} (hk : XInfixAt code k) (nd : Nat)
   rw [← hsc] at hcname hctype hcnF hclps
   rw [← hms] at hname htype hnidx hlpsE
   have hr88 : (s.regs.rsp.toBitVec - 88#64).toNat = s.regs.rsp.toBitVec.toNat - 88 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := s.regs.rsp.toBitVec.isLt; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := s.regs.rsp.toBitVec.isLt; lia
   have harea' : StackArea a.lo (s.regs.rsp.toBitVec - 88#64 - 8#64) := by
-    have := harea.below (n := 96) (by omega)
-    rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 96 = s.regs.rsp.toBitVec - 88#64 - 8#64 by bv_omega] at this
-  have hal' : (s.regs.rsp.toBitVec - 88#64).toNat % 16 = 0 := by omega
+    have := harea.below (n := 96) (by lia)
+    rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 96 = s.regs.rsp.toBitVec - 88#64 - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
+  have hal' : (s.regs.rsp.toBitVec - 88#64).toNat % 16 = 0 := by lia
   have HH := Hid.mk (And.intro hal (And.intro hcx (And.intro hφ (And.intro hlim (And.intro hneed'
     (And.intro hNP (And.intro hname (And.intro htype (And.intro hnidx (And.intro hcname (And.intro hctype
     (And.intro hcnF (And.intro hi (And.intro hj (And.intro hr88 hal')))))))))))))))
@@ -225,7 +225,7 @@ ib_check_sum_ctor:
   case hneed =>
     obtain ⟨-, -, -, -, hneed', -, -, -, -, -, -, -, -, -, hr88, -⟩ := HH.get
     show a.lo.toNat + nd + 8 ≤ (s.regs.rsp.toBitVec - 88#64).toNat
-    omega
+    lia
   case hroom => exact hroom
   case hacc => exact hka
   case hracc => exact hra
@@ -269,7 +269,7 @@ ib_check_sum_ctor:
         have b1 := (BitVec.setWidth 32 w1).isLt
         have b2 := (BitVec.setWidth 32 (hdr.getD 1 0#64 >>> 32)).isLt
         rw [BitVec.toNat_add, zx, zx, e1, e2]
-        exact Nat.mod_eq_of_lt (by omega)
+        exact Nat.mod_eq_of_lt (by lia)
       · show (BitVec.setWidth 64 (BitVec.setWidth 32 (w0 >>> 32))).toNat = _
         rw [zx]; exact hctype
     case hrep => exact hrep1
@@ -278,7 +278,7 @@ ib_check_sum_ctor:
     case hneed =>
       obtain ⟨-, -, -, -, hneed', -, -, -, -, -, -, -, -, -, hr88, -⟩ := HH.get
       show a.lo.toNat + nd + 8 ≤ (s.regs.rsp.toBitVec - 88#64).toNat
-      omega
+      lia
     case hroom => exact hroom1
     case hacc => exact hka1
     case hracc => exact hra.mono HH1.get.2 hroom1.le2
@@ -354,7 +354,7 @@ ib_check_sum_ctor:
       case hneed =>
         obtain ⟨-, -, -, -, hneed', -, -, -, -, -, -, -, -, -, hr88, -⟩ := HH.get
         show a.lo.toNat + nd + 8 ≤ (s.regs.rsp.toBitVec - 88#64).toNat
-        omega
+        lia
       case hacc => exact hka2
       case hxacc => exact hRacc
       case harea => exact harea'
@@ -404,7 +404,7 @@ ib_check_sum_ctor:
         case hneed =>
           obtain ⟨-, -, -, -, hneed', -, -, -, -, -, -, -, -, -, hr88, -⟩ := HH.get
           show a.lo.toNat + nd + 8 ≤ (s.regs.rsp.toBitVec - 88#64).toNat
-          omega
+          lia
         case hroom => exact hroom2
         case hacc => exact ConLecheX86.F2.Prove.F7.KAcc.of_geom hka2 hgeo3'
         case hracc => exact hra.mono (Nat.le_trans HH1.get.2 HH2.get.2) hroom2.le2

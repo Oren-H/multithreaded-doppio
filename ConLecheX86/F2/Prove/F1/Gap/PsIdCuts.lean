@@ -109,10 +109,10 @@ theorem stk_split (T : BitVec 64) : memRegion (T - 40#64) 40 =
   have h2 := memRegion_split (T - 40#64) 24 8 (by decide)
   have h3 := memRegion_split (T - 40#64) 16 8 (by decide)
   have h4 := memRegion_split (T - 40#64) 8 8 (by decide)
-  rw [show T - 40#64 + BitVec.ofNat 64 32 = T - 8#64 by bv_omega] at h1
-  rw [show T - 40#64 + BitVec.ofNat 64 24 = T - 16#64 by bv_omega] at h2
-  rw [show T - 40#64 + BitVec.ofNat 64 16 = T - 24#64 by bv_omega] at h3
-  rw [show T - 40#64 + BitVec.ofNat 64 8 = T - 32#64 by bv_omega] at h4
+  rw [show T - 40#64 + BitVec.ofNat 64 32 = T - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h1
+  rw [show T - 40#64 + BitVec.ofNat 64 24 = T - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h2
+  rw [show T - 40#64 + BitVec.ofNat 64 16 = T - 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h3
+  rw [show T - 40#64 + BitVec.ofNat 64 8 = T - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h4
   refine h1.trans ?_
   show memRegion (T - 40#64) (24 + 8) ∗ _ = _
   rw [h2]
@@ -134,7 +134,7 @@ theorem back {y : IdA} {R : SepProp} {ra : Int64} {t st : MachineData} {n p : Na
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hr : Regs4 t st) (hp : st.regs.rax.toBitVec.toNat = p) (hg : Good y g' F' fs' p)
     (hm : st.dmem ⊨ M1 y R ra t g' F') : psIdC.Outcome 40 y R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, B.df, B.saved, ?_⟩, B.kept, ⟨⟨n, B.rdx, B.le, B.nolf, B.parse⟩, B.rsi, B.rdi, hr⟩⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   subst hp
   refine Satisfies.mono ?_ hm
   unfold M1 Core

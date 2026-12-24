@@ -147,7 +147,7 @@ theorem abs_all_flat : ∀ (css : List (List (CValH × Nat))) (oss : List (List 
       rw [List.flatten_cons, List.flatten_cons,
         abs_append I mode fe ctx isProp cs os _ _ (hg 0 (by simp) (by simp)),
         ← abs_all_flat css oss (by simpa using hl)
-          (fun i h1 h2 => hg (i + 1) (by simp; omega) (by simp; omega))]
+          (fun i h1 h2 => hg (i + 1) (by simp; lia) (by simp; lia))]
       rfl
   | [], _ :: _, hl, _ => by simp at hl
   | _ :: _, [], hl, _ => by simp at hl

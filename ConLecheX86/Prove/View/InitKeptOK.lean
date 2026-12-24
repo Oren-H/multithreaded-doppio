@@ -11,7 +11,7 @@ namespace ConLecheX86.Prove.View
 /-! ## The three clamped sizes -/
 
 theorem sideLogOf_bounds (n : Nat) : 10 ≤ sideLogOf n ∧ sideLogOf n ≤ 24 := by
-  unfold sideLogOf; omega
+  unfold sideLogOf; lia
 
 /-! ## The shape records at a zeroed image -/
 
@@ -34,8 +34,8 @@ theorem XInv.init {t : XImg} (hz : ∀ i, t.slots.getD i 0#64 = 0#64) : XInv t w
 /-- **A direct-mapped table's shape at the entry.** -/
 theorem DOK.init {t : DImg} {inl : Nat} (hlg : t.lg = sideLogOf inl)
     (hlen : t.ws.length = 2 * 2 ^ t.lg) : DOK t where
-  lg_pos := by have := sideLogOf_bounds inl; omega
-  lg_le := by have := sideLogOf_bounds inl; omega
+  lg_pos := by have := sideLogOf_bounds inl; lia
+  lg_le := by have := sideLogOf_bounds inl; lia
   len := hlen
 
 /-! ## The other tables at the entry -/
@@ -50,9 +50,13 @@ theorem leqvCellOf_of_zero {t : DImg} (hz : ∀ i, t.ws.getD i 0#64 = 0#64) (i :
     leqvCellOf t i = none := by
   simp only [leqvCellOf, hz (2 * i), ↓reduceIte]
 
+theorem SpareRel.of_empty {σ : RState} {r : DImg} (hs : σ.spareC = {}) (hl : r.spare.length = 65536) (hz : ∀ i, r.spare.getD i 0#64 = 0#64) : SpareRel σ r :=
+  ⟨hl, fun i _ => by rw [ruleCellOf_of_zero (t := r.spares) hz i, hs]; exact Std.HashMap.getElem?_empty⟩
+
 theorem SideRel.of_empty {σ : RState} {r q : DImg} (hrc : σ.ruleC = {}) (hqc : σ.leqvC = {})
     (hrlg : r.lg = σ.sideLog) (hqlg : q.lg = σ.sideLog) (hrok : DOK r) (hqok : DOK q)
-    (hrz : ∀ i, r.ws.getD i 0#64 = 0#64) (hqz : ∀ i, q.ws.getD i 0#64 = 0#64) : SideRel σ r q where
+    (hrz : ∀ i, r.ws.getD i 0#64 = 0#64) (hqz : ∀ i, q.ws.getD i 0#64 = 0#64) (hsp : SpareRel σ r) : SideRel σ r q where
+  spare := hsp
   rlg := hrlg
   qlg := hqlg
   rshape := hrok

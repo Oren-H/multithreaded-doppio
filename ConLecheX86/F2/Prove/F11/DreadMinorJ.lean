@@ -41,7 +41,7 @@ theorem doneL_next {a : IArgs T MinorArgs} {g : G1 T} {kk : Nat} (hk0 : 0 < kk) 
     doneL T a g (kk - 1) =
       doneL T a g kk ++ (ihP g.σ1.store a.a.nP (posOf a.a.ms) a.a.d (xOf T g kk)).toList := by
   unfold doneL
-  rw [show g.fvs.length - (kk - 1) = (g.fvs.length - kk) + 1 by omega, List.take_succ,
+  rw [show g.fvs.length - (kk - 1) = (g.fvs.length - kk) + 1 by lia, List.take_succ,
     List.getElem?_eq_getElem (xOf_lt T hk0 hkn), List.filterMap_append, ← xOf_eq T hk0 hkn]
   cases h : ihP g.σ1.store a.a.nP (posOf a.a.ms) a.a.d (xOf T g kk) <;> simp [h]
 
@@ -90,7 +90,7 @@ theorem r_pr {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd) (a : 
   have htag := tag_val hok hv
   have hBs : s.regs.r15.toBitVec = a.B := by rw [e15]; exact h15
   have hBw : RdOK s.regs.r15.toBitVec (4 * g.x1.img.us.length) := by rw [hBs]; exact hka1.1.2.1
-  obtain ⟨hfr, hfw⟩ := frame_acc htsp harea (by omega)
+  obtain ⟨hfr, hfw⟩ := frame_acc htsp harea (by lia)
   delta MemC Frm
   xrun hk
   ·
@@ -108,7 +108,7 @@ theorem r_pr {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd) (a : 
       · rw [← hpr, piResP_pi hv hbh]
     · delta MemC Frm; xnormt; xsep hm
     · show Rk T (.pr g c cn kk b) < Rk T (.pr g c cn kk h)
-      simp only [Rk]; omega
+      simp only [Rk]; lia
   ·
     rename_i h7
     rw [hax, htag] at h7
@@ -116,9 +116,9 @@ theorem r_pr {k : Nat} (hk : XInfixAt code k) (nd : Nat) (hnd : 96 ≤ nd) (a : 
     xcut (.h3 g c cn kk h)
     · refine ⟨hI, hk0, hax, ?_, by rw [hr]; exact hlh, hlh, by rw [hr]⟩
       show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec)).toNat = rOf T g kk
-      rw [hr]; simp only [BitVec.toNat_setWidth]; rw [hax]; omega
+      rw [hr]; simp only [BitVec.toNat_setWidth]; rw [hax]; lia
     · delta MemC Frm; xnormt; xsep hm
     · show Rk T (.h3 g c cn kk h) < Rk T (.pr g c cn kk h)
-      simp only [Rk]; omega
+      simp only [Rk]; lia
 
 end ConLecheX86.F2.Prove.F11.Dread.MinorP

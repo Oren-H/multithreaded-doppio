@@ -31,7 +31,7 @@ theorem shr3 {r : BitVec 64} {n : Nat} (h : r.toNat = n) (h32 : n < 2 ^ 32) :
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, BitVec.toNat_add, h, BitVec.toNat_ofNat,
     BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem shr_toNat3 (r : BitVec 64) : (r >>> 3).toNat = r.toNat / 8 := by
@@ -48,11 +48,11 @@ theorem qpos_of_shr {r : BitVec 64} {n : Nat} (hr : r.toNat = n) (h : (r >>> 3 =
   have hne : r >>> 3 ≠ 0#64 := fun e => by rw [e] at h; exact absurd h (by decide)
   have : (r >>> 3).toNat ≠ 0 := fun e => hne (BitVec.eq_of_toNat_eq (by rw [e]; rfl))
   rw [shr_toNat3, hr] at this
-  omega
+  lia
 
 omit [XHost] in
 theorem rdx_toNat {m : Nat} (h : m < 2 ^ 60) : (BitVec.ofNat 64 m + 2#64).toNat = m + 2 := by
-  rw [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem leNat_map : ∀ (l : List UInt8),
@@ -71,7 +71,7 @@ theorem word_chunk {bs : List (BitVec 8)} {ub : List UInt8} (hbs : bs = ub.map U
 
 omit [XHost] in
 theorem mul8_toNat {r : BitVec 64} {i : Nat} (h : r.toNat = i) (hi : i < 2 ^ 60) : (r * 8#64).toNat = 8 * i := by
-  rw [BitVec.toNat_mul, h, BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_mul, h, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem last_chunk {bs : List (BitVec 8)} {ub : List UInt8} (hbs : bs = ub.map UInt8.toBitVec) {w : BitVec 64}
@@ -79,12 +79,12 @@ theorem last_chunk {bs : List (BitVec 8)} {ub : List UInt8} (hbs : bs = ub.map U
     (h : w.toNat = X86WP.Heap.leNat ((bs.drop (8 * q)).take (n - 8 * q))) :
     w = (chunk8 ub).getD q 0#64 := by
   have hub : ub.length = n := by rw [← hn, hbs, List.length_map]
-  rw [GenVar.chunk8_getD q ub (by rw [hub]; omega)]
+  rw [GenVar.chunk8_getD q ub (by rw [hub]; lia)]
   apply BitVec.eq_of_toNat_eq
   have e1 : (bs.drop (8 * q)).take (n - 8 * q) = bs.drop (8 * q) :=
-    List.take_of_length_le (by rw [List.length_drop]; omega)
+    List.take_of_length_le (by rw [List.length_drop]; lia)
   have e2 : (ub.drop (8 * q)).take 8 = ub.drop (8 * q) :=
-    List.take_of_length_le (by rw [List.length_drop, hub]; omega)
+    List.take_of_length_le (by rw [List.length_drop, hub]; lia)
   rw [h, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (GenVar.leNat_take8_lt _), e1, e2, hbs, ← List.map_drop, leNat_map]
 
 open InternStr

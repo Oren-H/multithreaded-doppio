@@ -21,10 +21,10 @@ theorem frame_back {F : BitVec 64} {cl : BitVec 32} {T ws : List (BitVec 32)} {A
     (hB : B.length = 8) (hw : ws.length = 1200) (hF : F.toNat + 5224 < 2 ^ 64) :
     (F ↦₃₂ cl) ∗ memRegion (F + 4#64) 4 ∗ (X86WP.Heap.pointsToWords32 (F + 8#64) T) ∗ ((F + 264#64) ↦₆₄* A) ∗ ((F + 328#64) ↦₆₄* B) ∗ (X86WP.Heap.pointsToWords32 (F + 392#64) ws) ∗
       ((F + 5192#64) ↦₆₄ v4) ∗ ((F + 5200#64) ↦₆₄ v3) ∗ ((F + 5208#64) ↦₆₄ v2) ∗ ((F + 5216#64) ↦₆₄ v1) ⊢ memRegion F 5224 := by
-  have eT := ConLecheX86.F2.Prove.F11.Dmatch.Tcm.words32_memRegion T (F + 8#64) (by omega)
-  have eW := ConLecheX86.F2.Prove.F11.Dmatch.Tcm.words32_memRegion ws (F + 392#64) (by omega)
-  have eA := X86WP.Heap.region_of_words64 A (F + 264#64) (by omega)
-  have eB := X86WP.Heap.region_of_words64 B (F + 328#64) (by omega)
+  have eT := ConLecheX86.F2.Prove.F11.Dmatch.Tcm.words32_memRegion T (F + 8#64) (by lia)
+  have eW := ConLecheX86.F2.Prove.F11.Dmatch.Tcm.words32_memRegion ws (F + 392#64) (by lia)
+  have eA := X86WP.Heap.region_of_words64 A (F + 264#64) (by lia)
+  have eB := X86WP.Heap.region_of_words64 B (F + 328#64) (by lia)
   rw [hT] at eT; rw [hw] at eW; rw [hA] at eA; rw [hB] at eB
   rw [show (5224 : Nat) = 4 + (4 + (4 * 64 + (8 * 8 + (8 * 8 + (4 * 1200 + (8 + (8 + (8 + 8)))))))) by decide]
   refine cat (pts32_region _ _) (cat (entails_refl _) (cat eT (cat eA (cat eB (cat eW (cat (pointsTo64_memRegion _ _) (cat (pointsTo64_memRegion _ _)
@@ -38,14 +38,14 @@ theorem mem_back [XHost] {x : Args} {R : SepProp} {ra : Int64} {t : MachineData}
   have h1 := hE.fp_toNat
   have h2 := hE.room
   have h3 := t.regs.rsp.toBitVec.isLt
-  have e : t.regs.rsp.toBitVec = fp t + 5224#64 := by unfold fp; bv_omega
-  have hr : t.regs.rsp.toBitVec.toNat - x.lo.toNat = ((fp t).toNat - x.lo.toNat) + 5224 := by omega
+  have e : t.regs.rsp.toBitVec = fp t + 5224#64 := by unfold fp; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have hr : t.regs.rsp.toBitVec.toNat - x.lo.toNat = ((fp t).toNat - x.lo.toNat) + 5224 := by lia
   unfold Cells Mem
-  rw [hr, memRegion_split x.lo _ _ (by omega), show x.lo + BitVec.ofNat 64 ((fp t).toNat - x.lo.toNat) = fp t by
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega]
+  rw [hr, memRegion_split x.lo _ _ (by lia), show x.lo + BitVec.ofNat 64 ((fp t).toNat - x.lo.toNat) = fp t by
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia]
   rw [show (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) = ((fp t + 5224#64) ↦₆₄ ra.toBitVec) by rw [← e]]
   refine entails_trans ?_ (sepConj_mono_right (sepConj_mono_left (sepConj_mono_right (sepConj_mono_right (frame_back (F := fp t) (cl := o.cl) (v1 := t.regs.rbx.toBitVec)
-    (v2 := t.regs.rbp.toBitVec) (v3 := t.regs.r12.toBitVec) (v4 := t.regs.r13.toBitVec) hT hA hB hw (by omega))))))
+    (v2 := t.regs.rbp.toBitVec) (v3 := t.regs.r12.toBitVec) (v4 := t.regs.r13.toBitVec) hT hA hB hw (by lia))))))
   xent
 
 /-- The words of a stretch. -/
@@ -70,7 +70,7 @@ theorem cut_below (r : BitVec 64) (c n m T c' : Nat) (h1 : n + m = T) (h2 : c' +
   rw [BitVec.ofNat_add]
   generalize BitVec.ofNat 64 c' = p
   generalize BitVec.ofNat 64 n = q
-  bv_omega
+  ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-- **The frame below `r`**, as its fields. -/
 theorem frame_open (r : BitVec 64) : memRegion (r - 5224#64) 5224 = memRegion (r - 5224#64) 4 ∗ memRegion (r - 5220#64) 4 ∗ memRegion (r - 5216#64) 256 ∗

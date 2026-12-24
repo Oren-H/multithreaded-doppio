@@ -44,7 +44,7 @@ theorem freshTrans {st st1 st2 : Store} {img1 img2 : ConLecheX86.Prove.Store.Sto
     have hlt := name_word_lt_top hok1 hw
     unfold ConLecheX86.F2.Prove.Env.nw ConLecheX86.Prove.Store.u64At
     unfold ConLecheX86.F2.Prove.Env.nw ConLecheX86.Prove.Store.u64At at h0
-    rw [hgr.old (hh + 4 + 1) (by ((try simp only [Handle] at *); omega)), hgr.old (hh + 4) (by ((try simp only [Handle] at *); omega))]
+    rw [hgr.old (hh + 4 + 1) (by ((try simp only [Handle] at *); lia)), hgr.old (hh + 4) (by ((try simp only [Handle] at *); lia))]
     exact h0
 
 end ConLecheX86.F2.Prove.Cap16

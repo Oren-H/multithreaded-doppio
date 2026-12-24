@@ -57,11 +57,11 @@ theorem p4_th3 {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
   have hfr' := hfr
   obtain ⟨hsp, hal, h14, h15, hdf, hkept, hLA, hrL, hstk, hdc⟩ := hfr'
   have hlacc : LAccC cap t.regs.r14.toBitVec (wiZ wi) := hzi.2.1.2.2.2.1.2
-  have hwB : WrOK s.regs.rbp.toBitVec 96 := by rw [hbp, h14]; exact hlacc.1.sub 1280 96 (by omega)
+  have hwB : WrOK s.regs.rbp.toBitVec 96 := by rw [hbp, h14]; exact hlacc.1.sub 1280 96 (by lia)
   have h65 := lf65_tie hLA hnl
   have hWl := thmW_len_th wi as ps hasl hpsl
-  have hrd0 : RdOK s.regs.rdx.toBitVec 8 := by rw [hdx]; exact hrL.sub c 8 (by omega)
-  have hrd8 : RdOK (s.regs.rdx.toBitVec + 8#64) 1 := by rw [hdx, addr_add_r3]; exact hrL.sub (c + 8) 1 (by omega)
+  have hrd0 : RdOK s.regs.rdx.toBitVec 8 := by rw [hdx]; exact hrL.sub c 8 (by lia)
+  have hrd8 : RdOK (s.regs.rdx.toBitVec + 8#64) 1 := by rw [hdx, addr_add_r3]; exact hrL.sub (c + 8) 1 (by lia)
   unfold G_th rest4_th3
   (simp only [FMem32, FMem, pcells_r3, LCellsC_def, LCells_def, Obj.ObjCells_def, Obj.AreaCells_def, thmImg_th, ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.thmImg_th, wiThm,
       ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.wiThm, lrT_tie, wiZ, ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.wiZ, lr0, LImg.xcap];
@@ -71,9 +71,9 @@ theorem p4_th3 {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
    rw [lrec_cells_r3 s.regs.r14.toBitVec, ← hbp])
   xrun hk stops ["pg_line__end"]
   refine wpS_rd_r3 (a := x.base) (L := x.L) c .W64 (addr := s.regs.rdx.toBitVec) (by xent)
-    (by simp only [Width.bytes]; omega) hdx (fun r0 => ?_)
+    (by simp only [Width.bytes]; lia) hdx (fun r0 => ?_)
   refine wpS_rd_r3 (a := x.base) (L := x.L) (c + 8) .W8 (addr := s.regs.rdx.toBitVec + 8#64) (by xent)
-    (by simp only [Width.bytes]; omega) (by rw [hdx, addr_add_r3]) (fun r1 => ?_)
+    (by simp only [Width.bytes]; lia) (by rw [hdx, addr_add_r3]) (fun r1 => ?_)
   xrun hk stops ["pg_line__end"]
   all_goals try (
     xcut (.rzf (thmImg_th wi (lrT_tie 0#64 0#64 s.regs.rax.toBitVec (wiZ wi).c.LA.b (BitVec.ofNat 64 ps.length)
@@ -88,11 +88,11 @@ theorem p4_th3 {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
       xsep hm)
   rename_i hc0 hc8
   have h3 : Win (bytesU x.L) c [44, 34, 116, 121, 112, 101, 34, 58] :=
-    win_cmp (w := .W64) (o := c) (n := 8) (by omega) rfl rfl hc0 (by decide)
-  have hTs := byte_ws_tie (o := c + 8) (n := 48) (by omega) (by decide) (by decide) hc8
+    win_cmp (w := .W64) (o := c) (n := 8) (by lia) rfl rfl hc0 (by decide)
+  have hTs := byte_ws_tie (o := c + 8) (n := 48) (by lia) (by decide) (by decide) hc8
   have hnl8 : 0x0A#8 ∉ x.L.take (c + 8) := nolf_win_tie h3 (by decide) hnl
   refine wpS_op32 hid hend (fun _ _ h => Runs.done (Or.inl h)) (fregs_mv_tie hfr rfl rfl rfl (by first | rfl | exact hdf)) (zimg_thm_th (lr := lrT_tie 0#64 0#64 s.regs.rax.toBitVec (wiZ wi).c.LA.b (BitVec.ofNat 64 ps.length) 0#64 0#64) hzi rfl hWl (by rw [hWl]; exact hpsl) hf)
-    (j := c + 8) (κ := 3) (by omega) hnl8 (by decide) (by decide) (by show s.regs.rdx.toBitVec + 8#64 = _; rw [hdx, addr_add_r3]) rfl (by intro P; xtgt) (by
+    (j := c + 8) (κ := 3) (by lia) hnl8 (by decide) (by decide) (by show s.regs.rdx.toBitVec + 8#64 = _; rw [hdx, addr_add_r3]) rfl (by intro P; xtgt) (by
       simp only [FMem32, FMem, pcells_r3, LCellsC_def, LCells_def, Obj.ObjCells_def, Obj.AreaCells_def, thmImg_th, ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.thmImg_th, wiThm,
             ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.wiThm, lrT_tie, wiZ, ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.wiZ, lr0, LImg.xcap]
       rw [← h14]
@@ -103,7 +103,7 @@ theorem p4_th3 {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
     (fun s1 n v hn hdx' hst => ?_)
   have hpos := hn.pos
   exact p5_thm hk room dc hid x R ra t hlend hend wi w16 w24 (hc_mv_tie hc (by rfl) (by rfl) (by rfl) (by rfl) (by rfl) (by rfl) (by rfl)) h0 ha hA h1 hab hP h2 hbc hN
-    hNs h3 (by omega) hn.value hTs hn.nolf hps64 sP hasl hpsl hf hax (by exact hst) (by exact hdx')
+    hNs h3 (by lia) hn.value hTs hn.nolf hps64 sP hasl hpsl hf hax (by exact hst) (by exact hdx')
 
 set_option maxHeartbeats 4000000 in
 /-- **Part 3.** -/
@@ -116,8 +116,8 @@ theorem p3_thm : P3_thm (V := V) (cap := cap) (pre := pre) := by
   obtain ⟨hsp, hal, h14, h15, hdf, hkept, hLA, hrL, hstk, hdc⟩ := hfr'
   have h65 := lf65_tie hLA hnl
   have hWl := thmW_len_th wi as ps hasl hpsl
-  have hrd0 : RdOK s.regs.rdx.toBitVec 8 := by rw [hdx]; exact hrL.sub b 8 (by omega)
-  have hrd8 : RdOK (s.regs.rdx.toBitVec + 8#64) 1 := by rw [hdx, addr_add_r3]; exact hrL.sub (b + 8) 1 (by omega)
+  have hrd0 : RdOK s.regs.rdx.toBitVec 8 := by rw [hdx]; exact hrL.sub b 8 (by lia)
+  have hrd8 : RdOK (s.regs.rdx.toBitVec + 8#64) 1 := by rw [hdx, addr_add_r3]; exact hrL.sub (b + 8) 1 (by lia)
   unfold G_th rest3_th
   (simp only [FMem32, FMem, pcells_r3, LCellsC_def, LCells_def, Obj.ObjCells_def, Obj.AreaCells_def, thmImg_th, ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.thmImg_th, wiThm,
       ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.wiThm, lrT_tie, wiZ, ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.wiZ, lr0, LImg.xcap];
@@ -126,9 +126,9 @@ theorem p3_thm : P3_thm (V := V) (cap := cap) (pre := pre) := by
    xnormt;
    rw [lrec_cells_r3 s.regs.r14.toBitVec, ← hbp])
   refine wpS_rd_r3 (a := x.base) (L := x.L) b .W64 (addr := s.regs.rdx.toBitVec) (by xent)
-    (by simp only [Width.bytes]; omega) hdx (fun r0 => ?_)
+    (by simp only [Width.bytes]; lia) hdx (fun r0 => ?_)
   refine wpS_rd_r3 (a := x.base) (L := x.L) (b + 8) .W8 (addr := s.regs.rdx.toBitVec + 8#64) (by xent)
-    (by simp only [Width.bytes]; omega) (by rw [hdx, addr_add_r3]) (fun r1 => ?_)
+    (by simp only [Width.bytes]; lia) (by rw [hdx, addr_add_r3]) (fun r1 => ?_)
   xrun hk stops ["pg_line__end"]
   all_goals try (
     xcut (.rzf (thmImg_th wi (lrT_tie 0#64 0#64 0#64 (wiZ wi).c.LA.b (BitVec.ofNat 64 ps.length) 0#64 0#64) f
@@ -143,11 +143,11 @@ theorem p3_thm : P3_thm (V := V) (cap := cap) (pre := pre) := by
       xsep hm)
   rename_i hc0 hc8
   have h2 : Win (bytesU x.L) b [44, 34, 110, 97, 109, 101, 34, 58] :=
-    win_cmp (w := .W64) (o := b) (n := 8) (by omega) rfl rfl hc0 (by decide)
-  have hNs := byte_ws_tie (o := b + 8) (n := 48) (by omega) (by decide) (by decide) hc8
+    win_cmp (w := .W64) (o := b) (n := 8) (by lia) rfl rfl hc0 (by decide)
+  have hNs := byte_ws_tie (o := b + 8) (n := 48) (by lia) (by decide) (by decide) hc8
   have hnl8 : 0x0A#8 ∉ x.L.take (b + 8) := nolf_win_tie h2 (by decide) hnl
   refine wpS_op32 hid hend (fun _ _ h => Runs.done (Or.inl h)) (fregs_mv_tie hfr rfl rfl rfl (by first | rfl | exact hdf)) (zimg_thm_th (lr := lrT_tie 0#64 0#64 0#64 (wiZ wi).c.LA.b (BitVec.ofNat 64 ps.length) 0#64 0#64) hzi rfl hWl (by rw [hWl]; exact hpsl) hf)
-    (j := b + 8) (κ := 1) (by omega) hnl8 (by decide) (by decide) (by show s.regs.rdx.toBitVec + 8#64 = _; rw [hdx, addr_add_r3]) rfl (by intro P; xtgt) (by
+    (j := b + 8) (κ := 1) (by lia) hnl8 (by decide) (by decide) (by show s.regs.rdx.toBitVec + 8#64 = _; rw [hdx, addr_add_r3]) rfl (by intro P; xtgt) (by
       simp only [FMem32, FMem, pcells_r3, LCellsC_def, LCells_def, Obj.ObjCells_def, Obj.AreaCells_def, thmImg_th, ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.thmImg_th, wiThm,
             ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.wiThm, lrT_tie, wiZ, ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.wiZ, lr0, LImg.xcap]
       rw [← h14]
@@ -158,6 +158,6 @@ theorem p3_thm : P3_thm (V := V) (cap := cap) (pre := pre) := by
     (fun s1 n v hn hdx' hst => ?_)
   have hpos := hn.pos
   exact p4_th3 hk room dc hid x R ra t hlend hend wi w16 w24 (hc_mv_tie hc (by rfl) (by rfl) (by rfl) (by rfl) (by rfl) (by rfl) (by rfl)) h0 ha hA h1 hab hP h2
-    (by omega) hn.value hNs hn.nolf hps64 sP hasl hpsl hf (by exact hst) (by exact hdx')
+    (by lia) hn.value hNs hn.nolf hps64 sP hasl hpsl hf (by exact hst) (by exact hdx')
 
 end ConLecheX86.F2.Prove.F1.Gap.PgL

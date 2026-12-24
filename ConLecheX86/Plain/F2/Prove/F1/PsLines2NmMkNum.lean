@@ -44,12 +44,12 @@ theorem nr_pre_nn {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 �
   have hroom := wK.room hLA hj
   have r0 : X86WP.MemRd (Satisfies (LoopMem dc x R ra t q g s.regs.rsp.toBitVec)) s.regs.rdx.toBitVec .W16
       (wordOfBytes .W16 ((x.L.drop (off x.ls j + J)).take Width.W16.bytes)) :=
-    rd_at (off x.ls j + J) .W16 (by simp only [LoopMem]; xent) (by simp only [Width.bytes]; omega) hdx
-  have k0 : RdOK s.regs.rdx.toBitVec 2 := RdOK.within hrL (by rw [hdx, off_toNat (by omega)]; omega)
+    rd_at (off x.ls j + J) .W16 (by simp only [LoopMem]; xent) (by simp only [Width.bytes]; lia) hdx
+  have k0 : RdOK s.regs.rdx.toBitVec 2 := RdOK.within hrL (by rw [hdx, off_toNat (by lia)]; lia)
   have r2 : X86WP.MemRd (Satisfies (LoopMem dc x R ra t q g s.regs.rsp.toBitVec)) (s.regs.rdx.toBitVec + 2#64) .W8
       (wordOfBytes .W8 ((x.L.drop (off x.ls j + J + 2)).take Width.W8.bytes)) :=
-    rd_at (off x.ls j + J + 2) .W8 (by simp only [LoopMem]; xent) (by simp only [Width.bytes]; omega) (adr hdx 2)
-  have k2 : RdOK (s.regs.rdx.toBitVec + 2#64) 1 := RdOK.within hrL (by rw [adr hdx 2, off_toNat (by omega)]; omega)
+    rd_at (off x.ls j + J + 2) .W8 (by simp only [LoopMem]; xent) (by simp only [Width.bytes]; lia) (adr hdx 2)
+  have k2 : RdOK (s.regs.rdx.toBitVec + 2#64) 1 := RdOK.within hrL (by rw [adr hdx 2, off_toNat (by lia)]; lia)
   have hsz := hok.1.nm.size
   have hle' := hok.1.nm.le
   have hcap := hok.1.cap
@@ -81,12 +81,12 @@ theorem nr_pre_nn {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 �
           show _ = (nmAt q.ids P).toNat
           have := (nmAt q.ids P).isLt
           simp only [BitVec.toNat_setWidth]
-          omega
-        have hr1 : s.regs.rsi.toBitVec.toNat = K := by rw [hsi, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+          lia
+        have hr1 : s.regs.rsi.toBitVec.toNat = K := by rw [hsi, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
         obtain ⟨nq, hnq⟩ := Option.isSome_iff_exists.1 (hok.1.nmDec _ (Array.getElem_mem hP))
         xstep 4
         xcallHe hmk with (⟨p.st, (toW q).img, (toW q).vi⟩ : MkArgs2 V) (frame := F2)
-        case hd => omega
+        case hd => lia
         case hmem =>
           simp only [ConLecheX86.F2.Prove.Store.mkNNumVRC, ConLecheX86.F2.Prove.Store.mkVRC2, mkVC2, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
           rw [← h15]
@@ -119,8 +119,8 @@ theorem nr_pre_nn {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 �
           rw [hr2, hr1] at hmk2
           obtain ⟨-, hX2, hdec⟩ := ConLecheX86.Link.mkNNum2_spec hok.1.st.wf hnq hmk2
           have hdec' : (st'.decodeN s2.regs.rax.toBitVec.toNat).isSome := by rw [hdec]; rfl
-          have w4 : Win (bytesU x.L) (off x.ls j + J) kEnd2 := win_cmp (w := .W16) (n := 2) (by omega) rfl rfl c0 (by decide)
-          have w5 : Win (bytesU x.L) (off x.ls j + J + 2) [10] := win_cmp (w := .W8) (n := 1) (by omega) rfl rfl c1 (by decide)
+          have w4 : Win (bytesU x.L) (off x.ls j + J) kEnd2 := win_cmp (w := .W16) (n := 2) (by lia) rfl rfl c0 (by decide)
+          have w5 : Win (bytesU x.L) (off x.ls j + J + 2) [10] := win_cmp (w := .W8) (n := 1) (by lia) rfl rfl c1 (by decide)
           have g2 := wK.add w4 (by decide)
           obtain ⟨hline, hoff⟩ := g2.line hLA hj w5
           have hrec : ConLeche.Frontend.lineRecord x.ls[j] = some (.name p.names.size (.num P K)) := by
@@ -131,11 +131,11 @@ theorem nr_pre_nn {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 �
           have c2' : (BitVec.ofNat 64 q.ids.nn).ult (BitVec.ofNat 64 q.ids.cap) = true := c2
           have hnc : q.ids.nn < q.ids.cap := by
             simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at c2'
-            omega
-          have hncap : p.names.size < 2 ^ 32 := by omega
+            lia
+          have hncap : p.names.size < 2 ^ 32 := by lia
           have hentry := ConLecheX86.F2.Prove.F1.Apply.nameEntryF2_num (p := p) (i := p.names.size) rfl hncap hP hmk2
           have hie := gNorm_ie g
-          have hcnt := cnt_num hcn hLA hj hsI (by omega) hsP hP hsK hK19 wK.len (by rw [hoff, show kEnd2.length = 2 from rfl]; omega) hok.1.st hmk2 hok' hak2
+          have hcnt := cnt_num hcn hLA hj hsI (by lia) hsP hP hsK hK19 wK.len (by rw [hoff, show kEnd2.length = 2 from rfl]; lia) hok.1.st hmk2 hok' hak2
           xrun hk
           xcut (.made { g with w20 := g.w20, cnt := g.cnt - 3#64, last := BitVec.setWidth 32 s.regs.r11.toBitVec } (.num P K)
             s2.regs.rax.toBitVec.toNat st' img' vi')

@@ -37,12 +37,12 @@ theorem cls_eq {fe : EnvV} {c : Handle} {w : BitVec 64} (hf : NFlagW fe.wk c w)
     have h := (hx op).1 he
     have := op_lt op
     dsimp only
-    rw [numCls_mid (by omega) (by omega), h]
+    rw [numCls_mid (by lia) (by lia), h]
   | none =>
     have hno : ¬ (9 ≤ b ∧ b ≤ 22) := by
       rintro ⟨ha, hb⟩
-      obtain ⟨op, ho⟩ := op_of (b - 9) (by omega)
-      have := (hx op).2 (by omega)
+      obtain ⟨op, ho⟩ := op_of (b - 9) (by lia)
+      have := (hx op).2 (by lia)
       rw [he] at this; cases this
     dsimp only
     by_cases c5 : b = 23
@@ -52,23 +52,23 @@ theorem cls_eq {fe : EnvV} {c : Handle} {w : BitVec 64} (hf : NFlagW fe.wk c w)
     · rw [ite_eq_left (h6.2 c6), c6]; rfl
     rw [ite_eq_right (fun h => c6 (h6.1 h))]
     by_cases c1 : 8 ≤ b ∧ b < 15
-    · rw [ite_eq_left (h1.2 c1), show b = 8 by omega]; rfl
+    · rw [ite_eq_left (h1.2 c1), show b = 8 by lia]; rfl
     rw [ite_eq_right (fun h => c1 (h1.1 h))]
     by_cases c3 : 25 ≤ b
     · have : (byteOpNamesH fe.wk c || ofListGateNamesH fe.wk c) = true := by
         rw [Bool.or_eq_true]
         by_cases c4 : 26 ≤ b
         · exact Or.inr (h4.2 c4)
-        · exact Or.inl (h3.2 (by omega))
+        · exact Or.inl (h3.2 (by lia))
       rw [ite_eq_left this]; unfold numCls
-      rw [ite_eq_right (by omega), ite_eq_left (by omega)]
+      rw [ite_eq_right (by lia), ite_eq_left (by lia)]
     · have : ¬ (byteOpNamesH fe.wk c || ofListGateNamesH fe.wk c) = true := by
         rw [Bool.or_eq_true]
         rintro (h | h)
-        · have := h3.1 h; omega
-        · have := h4.1 h; omega
+        · have := h3.1 h; lia
+        · have := h4.1 h; lia
       rw [ite_eq_right this]; unfold numCls
-      rw [ite_eq_left (by omega)]
+      rw [ite_eq_left (by lia)]
 
 variable [XHost] in
 /-- **The number of a name**: byte 20 of a name's node, its five low bits, is of the class of the name's number. -/
@@ -80,7 +80,7 @@ theorem num_ok (W : KView) {fe : EnvV} {x : KImg (KView.withEnv W)} {σ : RState
     have h0 := (x.img.us.getD (c + 4) 0#32).isLt
     have hu' : (u64At x.img.us (c + 4)).toNat = (x.img.us.getD (c + 4) 0#32).toNat + (x.img.us.getD (c + 5) 0#32).toNat * 2 ^ 32 := hu
     unfold flagNumW
-    omega
+    lia
   rw [← e]
   refine cls_eq (hE.flags c v hn) fun op => ?_
   have h := hE.flagsX c v hn op
@@ -114,7 +114,7 @@ theorem base_name {st : Store} {V : EnvV} {img : StoreImg2} {e : ConLecheX86.Pro
   unfold EnvT.findH at hf
   split at hf
   · rename_i k hd
-    obtain ⟨v, hv⟩ := hr.decl_name n (by omega)
+    obtain ⟨v, hv⟩ := hr.decl_name n (by lia)
     exact hr.name n v k c hv hd hf
   · cases hf
 

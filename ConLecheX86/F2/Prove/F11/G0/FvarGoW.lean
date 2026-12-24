@@ -34,7 +34,7 @@ theorem r_write {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : WalkArgs) (R : S
   obtain ⟨hB, h56, h532, h928, hW, hSA⟩ := id hacc
   obtain ⟨hml, hmok, hmst, hlive⟩ := id hwa
   obtain ⟨hml0, hmok0, hmst0, hslack, hwb⟩ := id hwk
-  have hlo32 : x.lo.toNat + 32 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have hlo32 : x.lo.toNat + 32 ≤ t.regs.rsp.toBitVec.toNat := by lia
   rw [← h14] at h56 h532 h928
   rw [frameMem_at hsp]
   simp only [WalkCells]
@@ -46,20 +46,20 @@ theorem r_write {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : WalkArgs) (R : S
   have hbx' : s.regs.rbx.toBitVec = x.wbase + 7340032#64 := by rw [hbx]; exact hrbx
   xrun hk
   rw [hbx', slot_off, slot7]
-  have hJ16 : (16 * slotOf s.regs.rbp.toBitVec + 7340032) % 16 = 0 := by omega
+  have hJ16 : (16 * slotOf s.regs.rbp.toBitVec + 7340032) % 16 = 0 := by lia
   have hsl' : slotOf s.regs.rbp.toBitVec < 65536 := slotOf_lt _
-  have hJ2 : 16 * slotOf s.regs.rbp.toBitVec + 7340032 + 16 ≤ 16777216 := by omega
+  have hJ2 : 16 * slotOf s.regs.rbp.toBitVec + 7340032 + 16 ≤ 16777216 := by lia
   generalize hJ : 16 * slotOf s.regs.rbp.toBitVec + 7340032 = J at hJ16 hJ2 ⊢
-  have hJl : J / 8 + 1 < mws'.length := by omega
+  have hJl : J / 8 + 1 < mws'.length := by lia
   have hj : J / 16 = kslot fvKind (slotOf s.regs.rbp.toBitVec) := by
-    simp only [kslot, kSlots, fvKind]; omega
+    simp only [kslot, kSlots, fvKind]; lia
   rw [slot_split x.wbase mws' hJ16 hJl]
-  have hAw : WrOK (x.wbase + BitVec.ofNat 64 J) 16 := hW'.within (by rw [off_eq _ (by omega)]; omega)
+  have hAw : WrOK (x.wbase + BitVec.ofNat 64 J) 16 := hW'.within (by rw [off_eq _ (by lia)]; lia)
   have hAr : RdOK (x.wbase + BitVec.ofNat 64 J) 16 := RdOK.of_wr hAw
   generalize hA : x.wbase + BitVec.ofNat 64 J = A at hAw hAr ⊢
   have hr8 := t.regs.rsp.toBitVec.isLt
   have hWs : WrOK s.regs.rsp.toBitVec 32 := hSA.2.2.within (by
-    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
+    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
   have hRs : RdOK s.regs.rsp.toBitVec 32 := RdOK.of_wr hWs
   xrun hk
   xend
@@ -70,7 +70,7 @@ theorem r_write {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : WalkArgs) (R : S
     show (BitVec.setWidth 32 (s.regs.r12.toBitVec - 1#64)).toNat + 1 = fvP x.st s.regs.rbp.toBitVec.toNat
     rw [BitVec.toNat_setWidth, BitVec.toNat_sub, hr12, show (1#64 : BitVec 64).toNat = 1 from rfl, hbp, ← hr]
     rw [← hr] at hne hle
-    omega
+    lia
   have hm2 : m ⊨ FrameMem x R ra t
       (wPut mws' (J / 16) s.regs.rbp.toBitVec x.gen (BitVec.setWidth 32 (s.regs.r12.toBitVec - 1#64))) := by
     rw [frameMem_at hsp]
@@ -79,7 +79,7 @@ theorem r_write {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : WalkArgs) (R : S
     xsep hm
   rw [hj] at hm2
   refine go_ret _ ?_ ?_ ?_ ?_ (area_put hwa hsl' hp) ?_ (frameMem_ret hlo32 hm2)
-  · xnormt; rw [hsp]; bv_omega
+  · xnormt; rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · fxs hdf
   · refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
     · fxs hbx

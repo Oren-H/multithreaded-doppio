@@ -43,7 +43,7 @@ theorem r_new {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : In
   have hpl : x.y + n.units + (x.y + n.units) % 2 = placeU x.st.top x.node := by
     show _ = x.st.top + x.st.top % 2
     have hge' : x.st.top ≤ x.y + n.units + (x.y + n.units) % 2 := hge
-    omega
+    lia
   have habs := BehindLet.none_of_top hok.wf2 hy hge
   xstep 10
   rw [hH]
@@ -58,27 +58,27 @@ theorem r_new {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : In
   · have hroom : (BitVec.ofNat 64 x.img.limit).ult (BitVec.ofNat 64 x.img.top + 9#64 &&& 18446744073709551614#64) =
         false := by assumption
     have hlimw : x.img.limit = x.img.us.length := hok.limit.trans hok.arena.len.symm
-    have hcap : x.img.us.length ≤ 2 ^ 32 := by have := hok.wf2.cap_le; have := hok.arena.len; omega
+    have hcap : x.img.us.length ≤ 2 ^ 32 := by have := hok.wf2.cap_le; have := hok.arena.len; lia
     have htopc : x.img.top ≤ x.img.limit := by rw [hok.top, hok.limit]; exact hok.wf2.top_le
     have hroom8 : x.img.top + x.img.top % 2 + 8 ≤ x.img.us.length := by
       have h := GenChunkMk.ult_false hroom
       rw [GenChunkMk.and_m2_toNat, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat] at h
-      omega
-    have htl : x.img.top < x.img.us.length := by omega
-    have hplace := GenChunkMk.place_code (top := x.img.top) (by omega)
+      lia
+    have htl : x.img.top < x.img.us.length := by lia
+    have hplace := GenChunkMk.place_code (top := x.img.top) (by lia)
     have h9 : BitVec.ofNat 64 x.img.top + 9#64 &&& 18446744073709551614#64 =
         BitVec.ofNat 64 (x.img.top + x.img.top % 2 + 8) := by
       apply BitVec.eq_of_toNat_eq
       rw [GenChunkMk.and_m2_toNat, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-      omega
-    have hT : (BitVec.ofNat 64 x.img.top).toNat = x.img.top := by rw [BitVec.toNat_ofNat]; omega
+      lia
+    have hT : (BitVec.ofNat 64 x.img.top).toNat = x.img.top := by rw [BitVec.toNat_ofNat]; lia
     have hroom' : placeU x.st.top x.node + 8 ≤ x.st.cap := by
       show x.st.top + x.st.top % 2 + 8 ≤ x.st.cap
-      have := hok.top; have := hok.limit; omega
+      have := hok.top; have := hok.limit; lia
     have hTW : WrOK (s.regs.r15.toBitVec + BitVec.ofNat 64 x.img.top * 4#64) (4 * (x.img.us.length - x.img.top)) := by
       first
-        | exact hP0.2.unit (by rw [BitVec.toNat_ofNat]; omega) hok.floor (by omega) hcap
-        | (rw [h15]; exact hP0.2.unit (by rw [BitVec.toNat_ofNat]; omega) hok.floor (by omega) hcap)
+        | exact hP0.2.unit (by rw [BitVec.toNat_ofNat]; lia) hok.floor (by lia) hcap
+        | (rw [h15]; exact hP0.2.unit (by rw [BitVec.toNat_ofNat]; lia) hok.floor (by lia) hcap)
     xrun hk
     rw [hplace]
     xcut (.node x.g)
@@ -105,8 +105,8 @@ theorem r_node {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
   simp only [StoreCells2, GenCells, Args.img1]
   rw [← h14, ← h15]
-  have hcap : x.img.us.length ≤ 2 ^ 32 := by have := hok.wf2.cap_le; have := hok.arena.len; omega
-  have htl : x.img.top < x.img.us.length := by omega
+  have hcap : x.img.us.length ≤ 2 ^ 32 := by have := hok.wf2.cap_le; have := hok.arena.len; lia
+  have htl : x.img.top < x.img.us.length := by lia
   have hbelow : ∀ {i : Nat}, (x.st.decodeE i).isSome → i < x.img.top := by
     intro i hi
     obtain ⟨ent, hent⟩ := Option.isSome_iff_exists.mp (ConLecheX86.Link.isSome_nodes_of_decodeE hi)
@@ -116,16 +116,16 @@ theorem r_node {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
   have hvt := hbelow hdv
   have hbt := hbelow hdb
   have hset : ∀ {i : Nat}, i < x.img.top → (x.img.us.set x.img.top 0#32).getD i 0#32 = x.img.us.getD i 0#32 :=
-    fun hi => getD_set_ne2 (by omega)
+    fun hi => getD_set_ne2 (by lia)
   have hLs : (x.img.us.set x.img.top 0#32).length = x.img.us.length := List.length_set ..
   have hB' : RdOK s.regs.r15.toBitVec (4 * (x.img.us.set x.img.top 0#32).length) := by rw [hLs]; exact hB
-  have hdi' : s.regs.rdi.toBitVec.toNat < (x.img.us.set x.img.top 0#32).length := by rw [hLs]; omega
-  have hsi' : s.regs.rsi.toBitVec.toNat < (x.img.us.set x.img.top 0#32).length := by rw [hLs]; omega
-  have hdx' : s.regs.rdx.toBitVec.toNat < (x.img.us.set x.img.top 0#32).length := by rw [hLs]; omega
-  have hP9 : s.regs.r9.toBitVec.toNat = x.img.top + x.img.top % 2 := by rw [hr9, BitVec.toNat_ofNat]; omega
+  have hdi' : s.regs.rdi.toBitVec.toNat < (x.img.us.set x.img.top 0#32).length := by rw [hLs]; lia
+  have hsi' : s.regs.rsi.toBitVec.toNat < (x.img.us.set x.img.top 0#32).length := by rw [hLs]; lia
+  have hdx' : s.regs.rdx.toBitVec.toNat < (x.img.us.set x.img.top 0#32).length := by rw [hLs]; lia
+  have hP9 : s.regs.r9.toBitVec.toNat = x.img.top + x.img.top % 2 := by rw [hr9, BitVec.toNat_ofNat]; lia
   have hP8 : s.regs.r9.toBitVec.toNat + 8 ≤ (x.img.us.set x.img.top 0#32).length := by rw [hLs, hP9]; exact hroom8
   have hTP : WrOK (s.regs.r15.toBitVec + s.regs.r9.toBitVec * 4#64) (4 * (x.img.us.length - (x.img.top + x.img.top % 2))) := by
-    have h := hP0.2.unit (i := s.regs.r9.toBitVec) (g := x.img.top + x.img.top % 2) hP9 (Nat.le_trans hok.floor (Nat.le_add_right _ _)) (by omega) hcap
+    have h := hP0.2.unit (i := s.regs.r9.toBitVec) (g := x.img.top + x.img.top % 2) hP9 (Nat.le_trans hok.floor (Nat.le_add_right _ _)) (by lia) hcap
     first | exact h | (rw [h15]; exact h)
   xrun hk
   xend
@@ -135,7 +135,7 @@ theorem r_node {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
   have e10 : BitVec.ofNat 64 (hash32 x.node) <<< 32 = BitVec.ofNat 64 (hash32 x.node * 2 ^ 32) := by
     apply BitVec.eq_of_toNat_eq
     rw [BitVec.toNat_shiftLeft, BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.shiftLeft_eq]
-    have := hash32_lt x.node; omega
+    have := hash32_lt x.node; lia
   rw [hdi, hsi, hdx, hset hyt, hset hvt, hset hbt, hr10, e10] at hv
   obtain ⟨kc, hkc, ekc, hcl⟩ := hcLet_cls x.img.us x.ty x.v x.b
   have hwOK : HdrOK v x.node (hdrOf x.st x.node) (x.st.resOf x.node) := by
@@ -152,7 +152,7 @@ theorem r_node {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
     exact FvrW.or_high L F _ (hash32_lt _)
   obtain ⟨st', hint, hok', hg', hp'⟩ := hfin v hwOK hfvrOK
   have hrx : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.r9.toBitVec)).toNat = x.img.top + x.img.top % 2 := by
-    rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hP9]; omega
+    rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hP9]; lia
   refine mk_ret st' (fixImg2 x.img x.node v) g'
     (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept
     ⟨?_, hok', hg', hp', Grow2.fix x.img x.node v rfl, hbase, hlg, ?_, ?_⟩ ?_
@@ -164,7 +164,7 @@ theorem r_node {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
     show u64At (fixWs2 x.img.us x.img.top x.node v)
       ((BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.r9.toBitVec)).toNat + 2 * 2) = 0
     rw [hrx, ← hpl]
-    exact fixWs2_w2 (by rw [hpl]; omega)
+    exact fixWs2_w2 (by rw [hpl]; lia)
   · intro hlt
     have hlt' : x.img.top < placeU x.img.top x.node := by rw [hpl, ← hrx]; exact hlt
     exact fixWs2_pad hlt' htl

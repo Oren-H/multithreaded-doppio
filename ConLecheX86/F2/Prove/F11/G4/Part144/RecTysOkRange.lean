@@ -92,7 +92,7 @@ variable (T : TierI) [XHost]
 theorem range_at {k : Nat} (hk : XInfixAt code k) :
     XInfixAt b5 (k + b0.length + b1.length + b2.length + b3.length + b4.length) := by
   have hk' : XInfixAt (b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6) k := hk
-  exact X86WP.Loop.infix_right_at (X86WP.infix_append_left hk') (by simp only [List.length_append]; omega)
+  exact X86WP.Loop.infix_right_at (X86WP.infix_append_left hk') (by simp only [List.length_append]; lia)
 
 set_option maxHeartbeats 4000000 in
 theorem r_range {k : Nat} (hk : XInfixAt code k) (mode : ConLeche.CheckMode) (nd nc : Nat) (hnc : nc + 80 ≤ nd)
@@ -116,18 +116,18 @@ theorem r_range {k : Nat} (hk : XInfixAt code k) (mode : ConLeche.CheckMode) (nd
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 72) % 2 ^ 64 := by
       rw [htsp, BitVec.toNat_add]; rfl
     have := harea.2.1
-    omega
+    lia
   have hts : t.regs.rsp.toBitVec - 72#64 = s.regs.rsp.toBitVec := by
     rw [htsp]; exact BitVec.add_sub_cancel _ _
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 72) (by omega)
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 72) (by lia)
   rw [hts] at hsr hsw
   have hS14 : s.regs.r14.toBitVec = a.S := by rw [h14]; exact hS
   have hB15 : s.regs.r15.toBitVec = a.B := by rw [h15]; exact hB
   have harea' : StackArea a.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := harea.below (n := 80) (by omega)
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 80 = s.regs.rsp.toBitVec - 8#64 by rw [htsp]; bv_omega]
+    have := harea.below (n := 80) (by lia)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 80 = s.regs.rsp.toBitVec - 8#64 by rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       at this
-  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by omega
+  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by lia
   have hgtwN : (BitVec.setWidth 64 (BitVec.setWidth 32 gf.gtw)).toNat = gf.gty := zx32 htw hty
   have hφa : gf.φ ≤ fuelTop := Nat.le_trans hφ hφt
   simp only [FvMem, FrameCells, ArgCells, rtoSig, Blk.cells] at hm
@@ -152,12 +152,12 @@ theorem r_range {k : Nat} (hk : XInfixAt code k) (mode : ConLeche.CheckMode) (nd
     first
       | exact hgtwN
       | (simp only [callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]; exact hgtwN)
-      | (simp [callEntry, Reg64s.get64, Reg64s.set64, MachineData.noMem]; rw [htw]; omega)
+      | (simp [callEntry, Reg64s.get64, Reg64s.set64, MachineData.noMem]; rw [htw]; lia)
   case hrep => exact hrep
   case hn => exact hφa
   case htop => exact hφa
   case hlo => exact hlim
-  case hneed => show a.lo.toNat + nc + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show a.lo.toNat + nc + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hka
   case hxacc => trivial
   case harea => exact harea'
@@ -210,12 +210,12 @@ theorem r_range {k : Nat} (hk : XInfixAt code k) (mode : ConLeche.CheckMode) (nd
     · first | exact h15 | (simp; exact h15)
     · first | exact hdf | rfl | simp [hdf]
     · first | exact hkept | (simp; exact hkept)
-    · have e : gf.gtw.toNat * 4 % 18446744073709551616 / 4 = gf.gtw.toNat := by omega
-      first | rfl | (simp [hdrAt]; rw [e]) | (simp only [hdrAt, e]) | (simp [hdrAt, e]) | (simp [hdrAt] at *; omega)
+    · have e : gf.gtw.toNat * 4 % 18446744073709551616 / 4 = gf.gtw.toNat := by lia
+      first | rfl | (simp [hdrAt]; rw [e]) | (simp only [hdrAt, e]) | (simp [hdrAt, e]) | (simp [hdrAt] at *; lia)
   · simp only [FvMem, FrameCells, ArgCells, rtoSig, Blk.cells, ConLecheX86.F2.Prove.F7.KCells, StoreCells2]
     rw [hB15] at hm
     xsep hm
   · show 2 * (a.a.p.recs.length - gf.i) - 1 < 2 * (a.a.p.recs.length - gf.i)
-    omega
+    lia
 
 end ConLecheX86.F2.Prove.F11.G4.Part144.Rto.Range

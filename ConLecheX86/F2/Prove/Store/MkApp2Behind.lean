@@ -29,8 +29,8 @@ theorem max_reg {x y : BitVec 64} {f a : Nat} (hx : x.toNat = f) (hy : y.toNat =
   rw [BitVec.ult_eq_decide, h1, h2, BitVec.toNat_setWidth]
   simp only [decide_eq_true_eq]
   split
-  · rw [h2, Nat.max_eq_right (by omega)]; omega
-  · rw [h1, Nat.max_eq_left (by omega)]; omega
+  · rw [h2, Nat.max_eq_right (by lia)]; lia
+  · rw [h1, Nat.max_eq_left (by lia)]; lia
 
 set_option maxHeartbeats 2000000 in
 theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int64)
@@ -47,7 +47,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
   have hkey := key_regs_add hdi hsi hf32 ha32
   have hws : x.img.us.length ≤ 2 ^ 32 := hok.arena.len ▸ hok.wf2.cap_le
   have htopn : x.img.top < 2 ^ 64 := by
-    have h1 := hok.top; have h2 := hok.wf2.top_le; have h3 := hok.wf2.cap_le; omega
+    have h1 := hok.top; have h2 := hok.wf2.top_le; have h3 := hok.wf2.cap_le; lia
   have hsi' := shl32_toNat hsi ha32
   simp only [StoreCells2, HotCellsApp2]
   xstep 6
@@ -56,7 +56,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
     then BitVec.setWidth 32 s.regs.rsi.toBitVec else BitVec.setWidth 32 s.regs.rdi.toBitVec) = M at hM ⊢
   generalize s.regs.rsi.toBitVec <<< 32 + s.regs.rdi.toBitVec = K at hkey ⊢
   have hM3 : (M + 3#64).toNat = max x.f x.a + 3 := by
-    rw [BitVec.toNat_add, hM]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_add, hM]; simp only [BitVec.toNat_ofNat]; lia
   clear hf2 ha2
   xstep 3
   ·
@@ -76,9 +76,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
     have keep : PLift (s.regs.rdi.toBitVec.toNat = x.f ∧ (s.regs.rsi.toBitVec <<< 32).toNat = x.a * 2 ^ 32) := ⟨hdi, hsi'⟩
     clear hdi hsi hsi'
     have hrd := Behind.behind_read hok hfd had hne
-    have hb64 : (M + 3#64).toNat + 1 + 1 < x.img.us.length := by rw [hM3]; omega
-    have hb0 : (M + 3#64).toNat < x.img.us.length := by omega
-    have hMl : M.toNat < x.img.us.length := by rw [hM]; omega
+    have hb64 : (M + 3#64).toNat + 1 + 1 < x.img.us.length := by rw [hM3]; lia
+    have hb0 : (M + 3#64).toNat < x.img.us.length := by lia
+    have hMl : M.toNat < x.img.us.length := by rw [hM]; lia
     xstep 2
     ·
       have hz : u64At x.img.us (BitVec.toNat (M + 3#64) + 1) = K := by assumption

@@ -35,16 +35,16 @@ theorem r_bvar {k : Nat} (hk : XInfixAt codeG k) (n : Nat) (x : GoA) (R : SepPro
   have hi16 : i < 2 ^ 16 := bvar_fits hok hv
   have hW : u64At x.img.us (s.regs.rdi.toBitVec.toNat + 2) = BitVec.ofNat 64 i := hfl
   have hWn : (u64At x.img.us (s.regs.rdi.toBitVec.toNat + 2)).toNat = i := by
-    rw [hW, BitVec.toNat_ofNat]; omega
+    rw [hW, BitVec.toNat_ofNat]; lia
   have hw1 : s.regs.rdi.toBitVec.toNat + 2 + 1 < x.img.us.length := by
     have hu : (Node.e (NodeE.bvar i)).units = 6 := rfl
-    rw [hu] at h2; omega
+    rw [hu] at h2; lia
   have hjN : (u64At x.img.us (s.regs.rdi.toBitVec.toNat + 2) - s.regs.rdx.toBitVec).toNat =
       i - s.regs.rdx.toBitVec.toNat := by
-    rw [BitVec.toNat_sub, hWn]; omega
-  have hlen : x.cs.length < 2 ^ 62 := by have := x.top.isLt; omega
+    rw [BitVec.toNat_sub, hWn]; lia
+  have hlen : x.cs.length < 2 ^ 62 := by have := x.top.isLt; lia
   have htopN : (x.top - BitVec.ofNat 64 (4 * x.cs.length)).toNat + 4 * x.cs.length = x.top.toNat := by
-    rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hbxN : s.regs.r10.toBitVec.toNat = x.top.toNat := by rw [hbx]
   have hret : ∀ {st : MachineData}, st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64 → st.df = false →
       Kraken.X64.SysV.SavedRegs t st → st.regs.r10 = t.regs.r10 → st.regs.r11 = t.regs.r11 →
@@ -71,37 +71,37 @@ theorem r_bvar {k : Nat} (hk : XInfixAt codeG k) (n : Nat) (x : GoA) (R : SepPro
     xrun hk
     xend
     refine hret (by rw [hsp]) hdf hsv hp10 hp11 ?_ (hmem_ret hm)
-    simp only [goModel]; rw [dm_bvar hc hv, dif_neg (by omega)]; rfl
+    simp only [goModel]; rw [dm_bvar hc hv, dif_neg (by lia)]; rfl
   · rename_i hjk
     obtain ⟨J, hJdef⟩ : ∃ J, i - s.regs.rdx.toBitVec.toNat = J := ⟨_, rfl⟩
     rw [hJdef] at hjN
     have hJk : J < x.cs.length := by
       simp only [BitVec.ult, decide_eq_true_eq, hjN, hbp] at hjk; exact hjk
     obtain ⟨P, hPdef⟩ : ∃ P, x.cs.length - 1 - J = P := ⟨_, rfl⟩
-    have hPn : P < x.cs.length := by omega
+    have hPn : P < x.cs.length := by lia
     have hmemP : x.cs.getD P 0#32 ∈ x.cs := by
       rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hPn, Option.getD_some]; exact List.getElem_mem hPn
     obtain ⟨vw, hvw⟩ := view_of_decodeE (hcs _ hmemP)
     obtain ⟨htagw, hflw, h1w, h2w, h32w⟩ := live_facts2 hok hvw
     have hwlen : (x.cs.getD P 0#32).toNat < x.img.us.length := by
-      have := Node.units_pos (Node.e vw); omega
+      have := Node.units_pos (Node.e vw); lia
     have hrdiN : (BitVec.setWidth 64 (x.cs.getD P 0#32)).toNat = (x.cs.getD P 0#32).toNat := by
-      rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (x.cs.getD P 0#32).isLt; omega)]
+      rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (x.cs.getD P 0#32).isLt; lia)]
     have hwlen' : (BitVec.setWidth 64 (x.cs.getD P 0#32)).toNat < x.img.us.length := by rw [hrdiN]; exact hwlen
     have hN : (-(u64At x.img.us (s.regs.rdi.toBitVec.toNat + 2) - s.regs.rdx.toBitVec)).toNat =
         (2 ^ 64 - J) % 2 ^ 64 := by
       rw [BitVec.toNat_neg, hjN]
     have hJB : u64At x.img.us (s.regs.rdi.toBitVec.toNat + 2) - s.regs.rdx.toBitVec = BitVec.ofNat 64 J := by
-      apply BitVec.eq_of_toNat_eq; rw [hjN, BitVec.toNat_ofNat]; omega
+      apply BitVec.eq_of_toNat_eq; rw [hjN, BitVec.toNat_ofNat]; lia
     have hvw' : x.st.viewE? (BitVec.setWidth 64 (x.cs.getD P 0#32)).toNat = some vw := by rw [hrdiN]; exact hvw
     have hctw := cut_test hok hvw' s.regs.rdx.toBitVec hd
     have hA : ∀ h', x.args[x.cs.length - 1 - (i - s.regs.rdx.toBitVec.toNat)]'h' =
         (BitVec.setWidth 64 (x.cs.getD P 0#32)).toNat := by
-      intro h'; rw [hrdiN, ← args_getElem hPn (by omega)]; simp only [hJdef, hPdef]
+      intro h'; rw [hrdiN, ← args_getElem hPn (by lia)]; simp only [hJdef, hPdef]
     have hw32 : (BitVec.setWidth 64 (x.cs.getD P 0#32)).toNat < 2 ^ 32 := by
       rw [hrdiN]; exact (x.cs.getD P 0#32).isLt
     have hj3 : i - s.regs.rdx.toBitVec.toNat < x.cs.length ∧ i - s.regs.rdx.toBitVec.toNat < x.cs.length ∧
-        x.cs.length ≤ x.args.size := by omega
+        x.cs.length ≤ x.args.size := by lia
     have hcnd : domMatchGo x.st x.args x.cs.length x.cs.length s.regs.rdi.toBitVec.toNat
         s.regs.rdx.toBitVec.toNat s.regs.rsi.toBitVec.toNat =
         if i - s.regs.rdx.toBitVec.toNat = 0 ||
@@ -119,7 +119,7 @@ theorem r_bvar {k : Nat} (hk : XInfixAt codeG k) (n : Nat) (x : GoA) (R : SepPro
       have hJ0 : J = 0 := by
         have h0' : u64At x.img.us (s.regs.rdi.toBitVec.toNat + 2) - s.regs.rdx.toBitVec = 0#64 := by
           first | exact h0 | exact BitVec.neg_eq_zero_iff.mp h0 | simpa using h0
-        rw [h0'] at hjN; simp at hjN; omega
+        rw [h0'] at hjN; simp at hjN; lia
       xrun hk
       xend
       refine hret (by rw [hsp]) hdf hsv hp10 hp11 ?_ (hmem_ret hm)

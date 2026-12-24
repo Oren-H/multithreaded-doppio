@@ -169,7 +169,7 @@ theorem words_two (a : BitVec 64) (ws : List (BitVec 64)) (j : Nat) (hj : j + 1 
       ((a ↦₆₄* ws.take j) ∗ ((a + BitVec.ofNat 64 (8 * j) + 8#64 + 8#64) ↦₆₄* ws.drop (j + 2))) := by
   have hg : ws.getD (j + 1) 0#64 = ws[j + 1] := by
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj, Option.getD_some]
-  rw [WordList.words_cell a ws j (by omega), List.drop_eq_getElem_cons hj, pointsToWords64_cons, hg]
+  rw [WordList.words_cell a ws j (by lia), List.drop_eq_getElem_cons hj, pointsToWords64_cons, hg]
   rw [sepConj_left_comm (P := (a ↦₆₄* ws.take j))]
 
 /-- Words 1 and 2 of DECL record `k` (at `ea = db + 32 k`) as four u32 cells at `ea + 8 .. ea + 20` (name, lps
@@ -186,8 +186,8 @@ theorem decl_split (db ea : BitVec 64) (dw : List (BitVec 64)) (k : Nat) (hj : 4
   have e1 : db + BitVec.ofNat 64 (8 * (4 * k + 1)) = ea + 8#64 := by
     rw [← hea, Nat.mul_add, BitVec.ofNat_add, BitVec.add_assoc]
   rw [e1, show 4 * k + 1 + 1 = 4 * k + 2 from rfl, show 4 * k + 1 + 2 = 4 * k + 3 from rfl,
-    show ea + 8#64 + 4#64 = ea + 12#64 by bv_omega, show ea + 8#64 + 8#64 = ea + 16#64 by bv_omega,
-    show ea + 16#64 + 4#64 = ea + 20#64 by bv_omega, show ea + 16#64 + 8#64 = ea + 24#64 by bv_omega]
+    show ea + 8#64 + 4#64 = ea + 12#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show ea + 8#64 + 8#64 = ea + 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show ea + 16#64 + 4#64 = ea + 20#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show ea + 16#64 + 8#64 = ea + 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   simp only [sepConj_assoc]
 
 /-- A span at `j + o` of a writable area is readable. -/
@@ -207,7 +207,7 @@ def h32 : List (BitVec 64) → List (BitVec 32)
 
 theorem h32_length : ∀ ws : List (BitVec 64), (h32 ws).length = 2 * ws.length
   | [] => rfl
-  | _ :: ws => by simp only [h32, List.length_cons, h32_length ws]; omega
+  | _ :: ws => by simp only [h32, List.length_cons, h32_length ws]; lia
 
 theorem words64_h32 (a : BitVec 64) (ws : List (BitVec 64)) : (a ↦₆₄* ws) = (a ↦w32 h32 ws) := by
   induction ws generalizing a with
@@ -215,14 +215,14 @@ theorem words64_h32 (a : BitVec 64) (ws : List (BitVec 64)) : (a ↦₆₄* ws) 
   | cons w ws ih =>
     rw [pointsToWords64_cons, X86WP.Heap.pointsTo64_halves, ih]
     simp only [h32]
-    rw [X86WP.Heap.pointsToWords32_cons, X86WP.Heap.pointsToWords32_cons, show a + 4#64 + 4#64 = a + 8#64 by bv_omega, sepConj_assoc]
+    rw [X86WP.Heap.pointsToWords32_cons, X86WP.Heap.pointsToWords32_cons, show a + 4#64 + 4#64 = a + 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), sepConj_assoc]
 
 theorem h32_getD_lo : ∀ (ws : List (BitVec 64)) (o : Nat),
     (h32 ws).getD (2 * o) 0#32 = (ws.getD o 0#64).extractLsb' 0 32
   | [], o => by simp [h32]
   | w :: ws, 0 => by simp [h32]
   | w :: ws, o + 1 => by
-    rw [show 2 * (o + 1) = 2 * o + 1 + 1 by omega]
+    rw [show 2 * (o + 1) = 2 * o + 1 + 1 by lia]
     simp only [h32, List.getD_cons_succ]
     exact h32_getD_lo ws o
 
@@ -230,7 +230,7 @@ theorem h32_getD_lo : ∀ (ws : List (BitVec 64)) (o : Nat),
 theorem words32_window (a : BitVec 64) (vs : List (BitVec 32)) (i n : Nat) (h : i + 1 + n ≤ vs.length) :
     (a ↦w32 vs) ⊢ ((a + BitVec.ofNat 64 (4 * i)) ↦₃₂ vs.getD i 0#32) ∗
       ((a + BitVec.ofNat 64 (4 * i) + 4#64) ↦w32 (vs.drop (i + 1)).take n) ∗ anyHeap := by
-  rw [WordList.words32_cell a vs i (by omega)]
+  rw [WordList.words32_cell a vs i (by lia)]
   have e : ((a + BitVec.ofNat 64 (4 * i) + 4#64) ↦w32 vs.drop (i + 1)) =
       ((a + BitVec.ofNat 64 (4 * i) + 4#64) ↦w32 (vs.drop (i + 1)).take n) ∗
         ((a + BitVec.ofNat 64 (4 * i) + 4#64 + BitVec.ofNat 64 (4 * ((vs.drop (i + 1)).take n).length)) ↦w32
@@ -250,8 +250,8 @@ theorem lps_cells {bb : BitVec 64} {bw : List (BitVec 64)} {top o : Nat} {l : Li
   obtain ⟨hb, h0, -⟩ := hl
   simp only [ConLecheX86.Prove.F1.Decl.lpsWords] at hb
   have hlen := h32_length bw
-  have w := words32_window bb (h32 bw) (2 * o) l.length (by omega)
-  rw [h32_getD_lo, show 4 * (2 * o) = 8 * o by omega] at w
+  have w := words32_window bb (h32 bw) (2 * o) l.length (by lia)
+  rw [h32_getD_lo, show 4 * (2 * o) = 8 * o by lia] at w
   have hv : (bw.getD o 0#64).extractLsb' 0 32 = BitVec.ofNat 32 l.length := by
     apply BitVec.eq_of_toNat_eq
     simp only [ConLecheX86.Prove.F1.Decl.u32At, Nat.add_zero, Nat.zero_div, Nat.zero_mod, Nat.mul_zero,
@@ -266,24 +266,24 @@ theorem lps_cells_len {bw : List (BitVec 64)} {top o : Nat} {l : List Handle}
   obtain ⟨hb, -, -⟩ := hl
   simp only [ConLecheX86.Prove.F1.Decl.lpsWords] at hb
   have hlen := h32_length bw
-  simp only [List.length_take, List.length_drop]; omega
+  simp only [List.length_take, List.length_drop]; lia
 
 theorem pin_cells (a : BitVec 64) (hs : List (BitVec 32)) (p : Nat) (h : p + 4 ≤ hs.length) :
     (a ↦w32 hs) ⊢ ((a + BitVec.ofNat 64 (4 * p) + 4#64) ↦₃₂ hs.getD (p + 1) 0#32) ∗
       ((a + BitVec.ofNat 64 (4 * p) + 8#64) ↦₃₂ hs.getD (p + 2) 0#32) ∗
       ((a + BitVec.ofNat 64 (4 * p) + 12#64) ↦₃₂ hs.getD (p + 3) 0#32) ∗ anyHeap := by
-  have w := words32_window a hs (p + 1) 2 (by omega)
+  have w := words32_window a hs (p + 1) 2 (by lia)
   have e : (hs.drop (p + 1 + 1)).take 2 = [hs.getD (p + 2) 0#32, hs.getD (p + 3) 0#32] := by
-    rw [List.drop_eq_getElem_cons (show p + 1 + 1 < hs.length by omega),
-      List.drop_eq_getElem_cons (show p + 1 + 1 + 1 < hs.length by omega)]
+    rw [List.drop_eq_getElem_cons (show p + 1 + 1 < hs.length by lia),
+      List.drop_eq_getElem_cons (show p + 1 + 1 + 1 < hs.length by lia)]
     simp only [List.take_succ_cons, List.take_zero, List.getD_eq_getElem?_getD,
-      List.getElem?_eq_getElem (show p + 2 < hs.length by omega),
-      List.getElem?_eq_getElem (show p + 3 < hs.length by omega), Option.getD_some]
+      List.getElem?_eq_getElem (show p + 2 < hs.length by lia),
+      List.getElem?_eq_getElem (show p + 3 < hs.length by lia), Option.getD_some]
   rw [e, X86WP.Heap.pointsToWords32_cons, X86WP.Heap.pointsToWords32_cons, X86WP.Heap.pointsToWords32_nil, sepConj_emp] at w
   rw [show a + BitVec.ofNat 64 (4 * (p + 1)) = a + BitVec.ofNat 64 (4 * p) + 4#64 by
       rw [BitVec.add_assoc, Nat.mul_add, BitVec.ofNat_add],
-    show a + BitVec.ofNat 64 (4 * p) + 4#64 + 4#64 = a + BitVec.ofNat 64 (4 * p) + 8#64 by bv_omega,
-    show a + BitVec.ofNat 64 (4 * p) + 8#64 + 4#64 = a + BitVec.ofNat 64 (4 * p) + 12#64 by bv_omega] at w
+    show a + BitVec.ofNat 64 (4 * p) + 4#64 + 4#64 = a + BitVec.ofNat 64 (4 * p) + 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show a + BitVec.ofNat 64 (4 * p) + 8#64 + 4#64 = a + BitVec.ofNat 64 (4 * p) + 12#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at w
   simpa only [sepConj_assoc] using w
 
 theorem pm_of {O B H : SepProp} {pm : PMArgs} (hO : O ⊢ B ∗ H ∗ anyHeap)
@@ -322,10 +322,10 @@ theorem lps_addr (bb w : BitVec 64) :
   congr 1
   apply BitVec.eq_of_toNat_eq
   have hlt := w.isLt
-  have h1 : w.toNat / 2 ^ 32 < 2 ^ 32 := by omega
+  have h1 : w.toNat / 2 ^ 32 < 2 ^ 32 := by lia
   rw [BitVec.toNat_shiftLeft, BitVec.toNat_setWidth, BitVec.extractLsb'_toNat, BitVec.toNat_ofNat,
     Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow, Nat.mod_eq_of_lt h1]
-  omega
+  lia
 
 /-! ## Picking two factors out of `DataP` (no `ac_rfl`: the kernel checks it cheaply) -/
 

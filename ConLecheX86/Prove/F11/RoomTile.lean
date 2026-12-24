@@ -19,14 +19,14 @@ theorem add_sub_toNat_self {a b : BitVec 64} (hab : a.toNat ≤ b.toNat) :
   apply BitVec.eq_of_toNat_eq
   have h2 : b.toNat < 2 ^ 64 := b.isLt
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem roomBytes_seq {a b c : BitVec 64} (hab : a.toNat ≤ b.toNat) (hbc : b.toNat ≤ c.toNat) :
     RoomBytes a (b.toNat - a.toNat) ∗ RoomBytes b (c.toNat - b.toNat)
       ⊢ RoomBytes a (c.toNat - a.toNat) := by
   have hlt : c.toNat < 2 ^ 64 := c.isLt
-  have hsum : (b.toNat - a.toNat) + (c.toNat - b.toNat) = c.toNat - a.toNat := by omega
-  rw [← hsum, roomBytes_split a _ _ (by omega), add_sub_toNat_self hab]
+  have hsum : (b.toNat - a.toNat) + (c.toNat - b.toNat) = c.toNat - a.toNat := by lia
+  rw [← hsum, roomBytes_split a _ _ (by lia), add_sub_toNat_self hab]
   exact Entails.refl _
 
 /-- Owned bytes between two addresses are a span. -/

@@ -101,14 +101,14 @@ theorem crecAt_ne_zero {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} {c
     intro h0
     have h1 := congrArg BitVec.toNat (hax.symm.trans h0)
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at h1
-    omega
+    lia
   · have h6 : o + 6 ≤ e.rt := hok.1
     have hle := hrep.rt_le
     have hg := hrep.rb_geom
     intro h0
     have h1 := congrArg BitVec.toNat (hax.symm.trans h0)
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at h1
-    omega
+    lia
 
 /-- env_find's answer: `rax ≠ 0` exactly when the model finds the name. -/
 theorem resNZ_of_find {x : FindArgs} {t s : MachineData} (hrep : EnvRep x.st x.V x.img x.e)
@@ -135,7 +135,7 @@ omit [XHost] in
 theorem words3 (a : BitVec 64) (ws : List (BitVec 64)) (l k : Nat) (hl : l ≤ ws.length) :
     (a ↦₆₄* ws) = (a ↦₆₄* ws.take l) ∗ ((a + BitVec.ofNat 64 (8 * l)) ↦₆₄* (ws.drop l).take k) ∗
       ((a + BitVec.ofNat 64 (8 * l) + BitVec.ofNat 64 (8 * ((ws.drop l).take k).length)) ↦₆₄* (ws.drop l).drop k) := by
-  have e1 : (ws.take l).length = l := by rw [List.length_take]; omega
+  have e1 : (ws.take l).length = l := by rw [List.length_take]; lia
   conv => lhs; rw [← List.take_append_drop l ws, ← List.take_append_drop k (ws.drop l)]
   rw [WordList.words_append, WordList.words_append, e1]
 

@@ -41,7 +41,7 @@ theorem halves_drop : ∀ (ws : List (BitVec 64)) (ol : Nat),
   | ws, 0 => by simp
   | [], _ + 1 => by simp [Halves.halves]
   | w :: ws, ol + 1 => by
-      rw [List.drop_succ_cons, halves_drop ws ol, show 2 * (ol + 1) = 2 * ol + 1 + 1 by omega]
+      rw [List.drop_succ_cons, halves_drop ws ol, show 2 * (ol + 1) = 2 * ol + 1 + 1 by lia]
       simp only [Halves.halves, List.drop_succ_cons]
 
 /-- The 32-bit cell `i` of a word list: word `i / 2`, half `i % 2`. -/
@@ -54,7 +54,7 @@ theorem halves_getD : ∀ (ws : List (BitVec 64)) (i : Nat),
   | _ :: _, 0 => by simp [Halves.halves]
   | _ :: _, 1 => by simp [Halves.halves]
   | _ :: ws, (i + 2) => by
-      rw [show (i + 2) / 2 = i / 2 + 1 from by omega, show (i + 2) % 2 = i % 2 from by omega]
+      rw [show (i + 2) / 2 = i / 2 + 1 from by lia, show (i + 2) % 2 = i % 2 from by lia]
       simp only [Halves.halves, List.getD_cons_succ]
       exact halves_getD ws i
 
@@ -68,8 +68,8 @@ theorem lps_cell {ws : List (BitVec 64)} {lim ol : Nat} {lps : List Handle} (h :
     {j : Nat} (hj : j < lps.length) :
     ((Halves.halves ws).getD (2 * ol + 1 + j) 0).toNat = lps[j] := by
   rw [halves_getD, extract_fld,
-    show (2 * ol + 1 + j) / 2 = ol + (j + 1) / 2 from by omega,
-    show 32 * ((2 * ol + 1 + j) % 2) = 32 * ((j + 1) % 2) from by omega]
+    show (2 * ol + 1 + j) / 2 = ol + (j + 1) / 2 from by lia,
+    show 32 * ((2 * ol + 1 + j) % 2) = 32 * ((j + 1) % 2) from by lia]
   simpa only [u32At] using h.2.2 j hj
 
 /-- The `j`-th level as the text reads it from the register that points at the list's count word. -/
@@ -77,7 +77,7 @@ theorem lps_cell_drop {ws : List (BitVec 64)} {lim ol : Nat} {lps : List Handle}
     {j : Nat} (hj : j < lps.length) :
     ((Halves.halves (ws.drop ol)).getD (j + 1) 0).toNat = lps[j] := by
   rw [halves_drop, List.getD_eq_getElem?_getD, List.getElem?_drop, ← List.getD_eq_getElem?_getD,
-    show 2 * ol + (j + 1) = 2 * ol + 1 + j by omega]
+    show 2 * ol + (j + 1) = 2 * ol + 1 + j by lia]
   exact lps_cell h hj
 
 /-- **The levels at `j` differ** when the two u32 cells the text compares (`cmpl 4(%rdi,%rdx,4), %eax` after
@@ -152,7 +152,7 @@ theorem pre_stuck {n : Nat} {y : KArgs VW MTA} {R : SepProp} {ra : Int64} {t : M
 
 /-- **The rank decreases** on the exit edge, in the shape `xcut`'s `case meas` shows. -/
 theorem meas_stuck {g : G1} {j : Nat} : 1 < 2 ^ 33 + 2 + (g.cvj.lps.length - j) := by
-  omega
+  lia
 
 end Stuck
 

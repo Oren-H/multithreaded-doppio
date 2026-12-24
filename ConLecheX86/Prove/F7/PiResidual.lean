@@ -23,13 +23,13 @@ theorem buf_split3 (buf : BitVec 64) (vs : List (BitVec 32)) {j i : Nat} (hji : 
       BufCells (buf + BitVec.ofNat 64 (4 * i)) (vs.drop i)) := by
   unfold BufCells
   conv => lhs; rw [← List.take_append_drop j vs]
-  rw [pointsToWords32_append, List.length_take, Nat.min_eq_left (by omega)]
+  rw [pointsToWords32_append, List.length_take, Nat.min_eq_left (by lia)]
   congr 1
   conv => lhs; rw [← List.take_append_drop (i - j) (vs.drop j)]
-  rw [pointsToWords32_append, List.length_take, List.length_drop, Nat.min_eq_left (by omega)]
+  rw [pointsToWords32_append, List.length_take, List.length_drop, Nat.min_eq_left (by lia)]
   have ha : buf + BitVec.ofNat 64 (4 * j) + BitVec.ofNat 64 (4 * (i - j)) = buf + BitVec.ofNat 64 (4 * i) := by
-    rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; omega
-  have hd : (vs.drop j).drop (i - j) = vs.drop i := by rw [List.drop_drop]; congr 1; omega
+    rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; lia
+  have hd : (vs.drop j).drop (i - j) = vs.drop i := by rw [List.drop_drop]; congr 1; lia
   rw [ha, hd]
 
 /-- The range argument of the call at the cursor `i`, start `j`. -/
@@ -38,7 +38,7 @@ def rangeArg (cur : Handle) (buf : BitVec 64) (vs : List (BitVec 32)) (j i : Nat
 
 theorem rangeArg_len {cur : Handle} {buf : BitVec 64} {vs : List (BitVec 32)} {j i : Nat} (hji : j ≤ i)
     (hi : i ≤ vs.length) : (rangeArg cur buf vs j i).cs.length = i - j := by
-  simp [rangeArg]; omega
+  simp [rangeArg]; lia
 
 /-- The address of the range's first cell. -/
 theorem rangeArg_base {cur : Handle} {buf : BitVec 64} {vs : List (BitVec 32)} {j i : Nat} (hji : j ≤ i)
@@ -49,7 +49,7 @@ theorem rangeArg_base {cur : Handle} {buf : BitVec 64} {vs : List (BitVec 32)} {
   show buf + BitVec.ofNat 64 (4 * i) - BitVec.ofNat 64 (4 * (i - j)) = _
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The cells of the call's range, in the buffer. -/
 theorem buf_split_at {cur : Handle} {buf : BitVec 64} {vs : List (BitVec 32)} {j i : Nat} (hji : j ≤ i)
@@ -80,7 +80,7 @@ theorem range_facts {σ : RState} {st0 : Store} {buf : BitVec 64} {vs : List (Bi
   have hlen := rangeArg_len (cur := cur) (buf := buf) hji hi
   refine ⟨hdi, hsi, by rw [hlen]; exact hdx, hcx, ?_, Mdl.decodeE_isSome_of_live hwf hcur, ?_⟩
   · rw [hlen]; show 4 * (i - j) ≤ (buf + BitVec.ofNat 64 (4 * i)).toNat
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   · intro v hv
     simp only [rangeArg] at hv
     exact Mdl.decodeE_isSome_of_live hwf ((hlv v (List.mem_of_mem_drop (List.mem_of_mem_take hv))).ext hx)
@@ -91,7 +91,7 @@ theorem range_acc [XHost] {buf : BitVec 64} {vs : List (BitVec 32)} {cur j i : N
     (rangeArg cur buf vs j i).xacc := by
   unfold RangeA.xacc
   rw [rangeArg_base hji hi hno, rangeArg_len hji hi]
-  exact RdOK.sub ha (4 * j) (4 * (i - j)) (by omega)
+  exact RdOK.sub ha (4 * j) (4 * (i - j)) (by lia)
 
 /-- The body of a live `forallE` node is a live expression node, and both children lie below the node. -/
 theorem forall_kids {st : Store} (hwf : st.WF) {h ty b : Nat} (hv : st.viewE? h = some (.forallE ty b)) :
@@ -137,14 +137,14 @@ theorem top_eq {bx r12 buf : BitVec 64} {i : Nat} (hbx : bx = buf) (h12 : r12.to
   rw [hbx]; congr 1
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_mul, BitVec.toNat_ofNat, h12]
-  omega
+  lia
 
 /-- `movq %r12, %rdx; subq %r13, %rdx`: the range's length. -/
 theorem len_eq {r12 r13 : BitVec 64} {i j : Nat} (h12 : r12.toNat = i) (h13 : r13.toNat = j) (hji : j ≤ i) :
     (r12 - r13).toNat = i - j := by
   rw [BitVec.toNat_sub, h12, h13]
   have := r12.isLt
-  omega
+  lia
 
 variable (V : KView) [XHost]
 

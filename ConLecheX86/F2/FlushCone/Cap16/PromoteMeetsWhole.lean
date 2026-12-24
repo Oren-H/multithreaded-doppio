@@ -78,7 +78,7 @@ theorem arm_none {V : Tables2} {n nw : Nat} {L : LoopCuts V} {x : GoArgs V} {R :
 theorem arm_region (V : Tables2) (Ls : Nat → LoopCuts V) {k : Nat} (hk : XInfixAt GoTable.code k)
     (hmk : Makers V) (hleaf2 : Leaf2 V Ls) (htwo : Two V Ls) (hrows : Rows V Ls) (n : Nat) (hkid : KidB V n)
     (x : GoArgs V) (R : SepProp) (ra : Int64) (t : MachineData) : ∀ tg : Nat, GoRegion V Ls n x R ra t (.arm tg)
-  | 0 => arm_none (by decide) (fun nd h => by have := ConLecheX86.F2.Prove.Cap16.GoEntry.tag_cases nd; omega)
+  | 0 => arm_none (by decide) (fun nd h => by have := ConLecheX86.F2.Prove.Cap16.GoEntry.tag_cases nd; lia)
   | 1 => GoLeafArms.r_bvar hk V n _ _ hmk x R ra t
   | 2 => (hleaf2 n hkid x R ra t).1
   | 3 => GoLeafArms.r_sort hk V n _ _ hmk hkid x R ra t
@@ -91,23 +91,23 @@ theorem arm_region (V : Tables2) (Ls : Nat → LoopCuts V) {k : Nat} (hk : XInfi
   | 10 => GoLeafArms.r_lit hk V n _ _ hmk hkid x R ra t
   | 11 => GoLeafArms.Proj109.r_proj hk V n _ _ hmk hkid x R ra t
   | 12 => hrows.bignat n hkid x R ra t
-  | 13 => arm_none (by decide) (fun nd h => by have := ConLecheX86.F2.Prove.Cap16.GoEntry.tag_cases nd; omega)
-  | 14 => arm_none (by decide) (fun nd h => by have := ConLecheX86.F2.Prove.Cap16.GoEntry.tag_cases nd; omega)
-  | 15 => arm_none (by decide) (fun nd h => by have := ConLecheX86.F2.Prove.Cap16.GoEntry.tag_cases nd; omega)
+  | 13 => arm_none (by decide) (fun nd h => by have := ConLecheX86.F2.Prove.Cap16.GoEntry.tag_cases nd; lia)
+  | 14 => arm_none (by decide) (fun nd h => by have := ConLecheX86.F2.Prove.Cap16.GoEntry.tag_cases nd; lia)
+  | 15 => arm_none (by decide) (fun nd h => by have := ConLecheX86.F2.Prove.Cap16.GoEntry.tag_cases nd; lia)
   | 16 => GoLeafArms.r_lzero hk V n _ _ hmk x R ra t
   | 17 => GoLeafArms.r_lsucc hk V n _ _ hmk hkid x R ra t
   | 18 => (htwo n hkid x R ra t).2.2.2.2.1
   | 19 => (htwo n hkid x R ra t).2.2.2.2.2
   | 20 => GoLeafArms.r_lparam hk V n _ _ hmk hkid x R ra t
   | 21 => hrows.arm21 n hkid x R ra t
-  | 22 => arm_none (by decide) (fun nd h => by have := ConLecheX86.F2.Prove.Cap16.GoEntry.tag_cases nd; omega)
-  | 23 => arm_none (by decide) (fun nd h => by have := ConLecheX86.F2.Prove.Cap16.GoEntry.tag_cases nd; omega)
+  | 22 => arm_none (by decide) (fun nd h => by have := ConLecheX86.F2.Prove.Cap16.GoEntry.tag_cases nd; lia)
+  | 23 => arm_none (by decide) (fun nd h => by have := ConLecheX86.F2.Prove.Cap16.GoEntry.tag_cases nd; lia)
   | 24 => GoLeafArms.r_nanon hk V n _ _ hmk x R ra t
   | 25 => (hleaf2 n hkid x R ra t).2.2
   | 26 => GoLeafArms.r_nnum hk V n _ _ hmk hkid x R ra t
-  | 27 => arm_none (by decide) (fun nd h => by have := ConLecheX86.F2.Prove.Cap16.GoEntry.tag_cases nd; omega)
+  | 27 => arm_none (by decide) (fun nd h => by have := ConLecheX86.F2.Prove.Cap16.GoEntry.tag_cases nd; lia)
   | 28 => hrows.tstr n hkid x R ra t
-  | tg + 29 => arm_none (by omega) (fun nd h => by have := ConLecheX86.F2.Prove.Cap16.GoEntry.tag_cases nd; omega)
+  | tg + 29 => arm_none (by lia) (fun nd h => by have := ConLecheX86.F2.Prove.Cap16.GoEntry.tag_cases nd; lia)
 
 /-- **The go table's `ArmRegions`** at the budget `2 ^ 32` and `Ls`, from the arm rows and the loops. -/
 theorem armRegions_built (V : Tables2) (Ls : Nat → LoopCuts V) {k : Nat} (hk : XInfixAt GoTable.code k)

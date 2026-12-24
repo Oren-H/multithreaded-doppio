@@ -21,7 +21,7 @@ theorem nres_eq_resV {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {
   have hf : ConLecheX86.Prove.Store.fld (hdrAt img.us h) 10 1 = (img.us.getD h 0).toNat / 1024 % 2 := by
     have hx : (img.us.getD h 0).toNat < 2 ^ 32 := (img.us.getD h 0).isLt
     simp only [ConLecheX86.Prove.Store.fld, hdrAt, BitVec.toNat_setWidth]
-    omega
+    lia
   rw [hf] at hn
   show ((img.us.getD h 0).toNat / 1024 % 2 == 1) = _
   have h2 := Nat.mod_lt ((img.us.getD h 0).toNat / 1024) (show 0 < 2 by decide)
@@ -31,7 +31,7 @@ theorem nres_eq_resV {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {
     rw [h1]; rfl
   · rw [hr] at hn
     have h1 : ¬ (img.us.getD h 0).toNat / 1024 % 2 = 1 := by simpa using hn
-    have h0 : (img.us.getD h 0).toNat / 1024 % 2 = 0 := by omega
+    have h0 : (img.us.getD h 0).toNat / 1024 % 2 = 0 := by lia
     rw [h0]; rfl
 
 /-- **The machine's F_NRES bit is the model's R bit negated**. -/

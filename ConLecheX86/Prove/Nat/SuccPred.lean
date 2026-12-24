@@ -42,7 +42,7 @@ theorem size_le {l : List (BitVec 64)} {v : Nat} (hv : natOfWords l = v) (h0 : v
   simp only [Node.maxNat, ConLeche.Cached.maxNatSizeDefault]
   have h3 : v.log2 / 64 < l.length := by
     rw [Nat.div_lt_iff_lt_mul (by decide)]; rw [Nat.mul_comm]; exact h2
-  omega
+  lia
 
 variable [XHost]
 
@@ -96,7 +96,7 @@ theorem push_rd {r : BitVec 64} {dg : Nat} (hdg : dg + 16 < 2 ^ 64)
     (hW : X86WP.WrOK (r - BitVec.ofNat 64 (dg + 16)) (dg + 24)) : X86WP.RdOK (r - 8#64) (8 * [1#64].length) :=
   X86WP.RdOK.within_wr hW (by
     rw [X86WP.sub_sub_sub_cancel]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat, List.length_cons,
-      List.length_nil]; omega)
+      List.length_nil]; lia)
 
 /-! ## `nat_succ` -/
 

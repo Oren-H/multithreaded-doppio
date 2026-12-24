@@ -46,26 +46,26 @@ theorem x_ie2 {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → B
   have hEx := hacc.2.2.1.2.2.1
   have ⟨hsr, hsw⟩ := hstk
   rw [hsp] at hsr hsw
-  have h10 := h0.r10n (by omega) (by omega)
-  have hrm := in_bytes hLA h0.lt (win_prefix hLA h0.lt hFn.nlf hwP) (show 64 ≤ 64 by omega)
+  have h10 := h0.r10n (by lia) (by lia)
+  have hrm := in_bytes hLA h0.lt (win_prefix hLA h0.lt hFn.nlf hwP) (show 64 ≤ 64 by lia)
   have rd := fun (a : Nat) (wd : Width) (addr : BitVec 64) (ha : addr = lpAt x j (P.length + a)) (hb : a + wd.bytes ≤ 64) =>
     rd_at (Q := LoopMem dc x (LpCells t.regs.r14.toBitVec n ∗ R) ra t (qSt q c0 t0) g s.regs.rsp.toBitVec) (off x.ls j + (P.length + a)) wd
-      (by simp only [LoopMem]; xent) (by omega) ha
+      (by simp only [LoopMem]; xent) (by lia) ha
   have rk := fun (a m : Nat) (addr : BitVec 64) (ha : addr = lpAt x j (P.length + a)) (hb : a + m ≤ 64) =>
-    rd_at_off (n := m) hrL (o := off x.ls j + (P.length + a)) (by omega) hLA.2.2.2 ha
+    rd_at_off (n := m) hrL (o := off x.ls j + (P.length + a)) (by lia) hLA.2.2.2 ha
   have hw := lp_reads (dc := dc) (x := x) (R := R) (ra := ra) (q := qSt q c0 t0) (g := g) (r := s.regs.rsp.toBitVec)
     (n := n) (S := s.regs.r14.toBitVec) (congrArg _ h14)
   have hA0 := ie_adr0 hdx h10
   have hA1 : s.regs.rdx.toBitVec + s.regs.r10.toBitVec * 2#64 + 21#64 = lpAt x j (P.length + (n - 1)) :=
-    (ie_adr (c := 21) hdx h10 (by omega) (by omega)).trans (lpAt_eq (by omega))
+    (ie_adr (c := 21) hdx h10 (by lia) (by lia)).trans (lpAt_eq (by lia))
   have hA2 : s.regs.rdx.toBitVec + s.regs.r10.toBitVec * 2#64 + 29#64 = lpAt x j (P.length + (7 + n)) :=
-    (ie_adr (c := 29) hdx h10 (by omega) (by omega)).trans (lpAt_eq (by omega))
+    (ie_adr (c := 29) hdx h10 (by lia) (by lia)).trans (lpAt_eq (by lia))
   have hA3 : s.regs.rdx.toBitVec + s.regs.r10.toBitVec * 2#64 + 37#64 = lpAt x j (P.length + (7 + n + 8)) :=
-    (ie_adr (c := 37) hdx h10 (by omega) (by omega)).trans (lpAt_eq (by omega))
+    (ie_adr (c := 37) hdx h10 (by lia) (by lia)).trans (lpAt_eq (by lia))
   have hA4 : s.regs.rdx.toBitVec + s.regs.r10.toBitVec * 2#64 + 31#64 = lpAt x j (P.length + n + 9) :=
-    (ie_adr (c := 31) hdx h10 (by omega) (by omega)).trans (lpAt_eq (by omega))
-  have r0 := rd 0 .W64 _ hA0 (by simp only [Width.bytes]; omega)
-  have k0 := rk 0 8 _ hA0 (by omega)
+    (ie_adr (c := 31) hdx h10 (by lia) (by lia)).trans (lpAt_eq (by lia))
+  have r0 := rd 0 .W64 _ hA0 (by simp only [Width.bytes]; lia)
+  have k0 := rk 0 8 _ hA0 (by lia)
   rw [Nat.add_zero] at r0
   xstep 2
   clear r0 k0
@@ -76,8 +76,8 @@ theorem x_ie2 {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → B
     · exact hm
     · exact Nat.add_lt_add_left (by decide) _
   rename_i hc1
-  have r1 := rd (n - 1) .W64 _ hA1 (by simp only [Width.bytes]; omega)
-  have k1 := rk (n - 1) 8 _ hA1 (by omega)
+  have r1 := rd (n - 1) .W64 _ hA1 (by simp only [Width.bytes]; lia)
+  have k1 := rk (n - 1) 8 _ hA1 (by lia)
   xstep 1
   clear r1 k1
   xstep 1
@@ -88,12 +88,12 @@ theorem x_ie2 {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → B
     · exact Nat.add_lt_add_left (by decide) _
   rename_i hc2
   have hie : g.ie = s.regs.rbp.toBitVec := hbp.symm
-  obtain ⟨hw7, hN⟩ := h0.due_hit (o := off x.ls j + P.length) (by omega) (by omega) (by omega) (hc1.trans hbp) (by
-    rw [show off x.ls j + P.length + (n - 1) = off x.ls j + (P.length + (n - 1)) by omega]; exact hc2)
+  obtain ⟨hw7, hN⟩ := h0.due_hit (o := off x.ls j + P.length) (by lia) (by lia) (by lia) (hc1.trans hbp) (by
+    rw [show off x.ls j + P.length + (n - 1) = off x.ls j + (P.length + (n - 1)) by lia]; exact hc2)
   clear hc1 hc2
-  have hDl : n ≤ (x.L.drop (off x.ls j + P.length + 7)).length := by rw [List.length_drop]; omega
-  have r2 := rd (7 + n) .W64 _ hA2 (by simp only [Width.bytes]; omega)
-  have k2 := rk (7 + n) 8 _ hA2 (by omega)
+  have hDl : n ≤ (x.L.drop (off x.ls j + P.length + 7)).length := by rw [List.length_drop]; lia
+  have r2 := rd (7 + n) .W64 _ hA2 (by simp only [Width.bytes]; lia)
+  have k2 := rk (7 + n) 8 _ hA2 (by lia)
   xstep 1
   clear r2 k2
   have m1 := hw.app
@@ -107,12 +107,12 @@ theorem x_ie2 {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → B
     xcut (.fin j p q g c0 t0 P a f)
     · refine ⟨h0.same, ⟨hFn, hwP, hav, hfv, hsi, hdi, hdx⟩, hEnd, ?_⟩
       show ConLecheX86.F2.Prove.F1.PsLines2.win x.L (off x.ls j + (P.length + (7 + n))) = _
-      rw [show off x.ls j + (P.length + (7 + n)) = off x.ls j + P.length + 7 + n by omega]
+      rw [show off x.ls j + (P.length + (7 + n)) = off x.ls j + P.length + 7 + n by lia]
     · exact hm
     · exact Nat.add_lt_add_left (by decide) _
   rename_i hc3
-  have r3 := rd (7 + n + 8) .W64 _ hA3 (by simp only [Width.bytes]; omega)
-  have k3 := rk (7 + n + 8) 8 _ hA3 (by omega)
+  have r3 := rd (7 + n + 8) .W64 _ hA3 (by simp only [Width.bytes]; lia)
+  have k3 := rk (7 + n + 8) 8 _ hA3 (by lia)
   xstep 1
   clear r3 k3
   have m2 := hw.arg
@@ -125,12 +125,12 @@ theorem x_ie2 {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → B
     · exact hm
     · exact Nat.add_lt_add_left (by decide) _
   rename_i hc4
-  obtain ⟨hstep, hlen, hnext, hoff⟩ := h0.line (by omega) hFn hwP hav hfv (by omega) hw7 hN (by
-    rw [show off x.ls j + P.length + 7 + n = off x.ls j + (P.length + (7 + n)) by omega]; exact hc3) (by
-    rw [show off x.ls j + P.length + 7 + n + 8 = off x.ls j + (P.length + (7 + n + 8)) by omega]; exact hc4)
+  obtain ⟨hstep, hlen, hnext, hoff⟩ := h0.line (by lia) hFn hwP hav hfv (by lia) hw7 hN (by
+    rw [show off x.ls j + P.length + 7 + n = off x.ls j + (P.length + (7 + n)) by lia]; exact hc3) (by
+    rw [show off x.ls j + P.length + 7 + n + 8 = off x.ls j + (P.length + (7 + n + 8)) by lia]; exact hc4)
   have hbx : lpAt x j (P.length + n + 9) = lpAt x (j + 1) 0 := by
     show x.base + BitVec.ofNat 64 _ = x.base + BitVec.ofNat 64 _
-    rw [hoff]; congr 2 <;> omega
+    rw [hoff]; congr 2 <;> lia
   xrun hk stops ["ps_plain__x_any"]
   xcut (.any j p q g c0 t0 a f)
   · exact ⟨h0.core.same rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hstep, hlen, hnext, hav, hfv, hsi, hdi, hA4.trans hbx, h0.r8, h0.r9, h0.r10, h0.r11, h0.top, h0.due, h0.low, h0.cnt⟩
@@ -157,26 +157,26 @@ theorem x_ie1 {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → B
   have hEx := hacc.2.2.1.2.2.1
   have ⟨hsr, hsw⟩ := hstk
   rw [hsp] at hsr hsw
-  have h10 := h0.r10n (by omega) (by omega)
-  have hrm := in_bytes hLA h0.lt (win_prefix hLA h0.lt hFn.nlf hwP) (show 64 ≤ 64 by omega)
+  have h10 := h0.r10n (by lia) (by lia)
+  have hrm := in_bytes hLA h0.lt (win_prefix hLA h0.lt hFn.nlf hwP) (show 64 ≤ 64 by lia)
   have rd := fun (a : Nat) (wd : Width) (addr : BitVec 64) (ha : addr = lpAt x j (P.length + a)) (hb : a + wd.bytes ≤ 64) =>
     rd_at (Q := LoopMem dc x (LpCells t.regs.r14.toBitVec n ∗ R) ra t (qSt q c0 t0) g s.regs.rsp.toBitVec) (off x.ls j + (P.length + a)) wd
-      (by simp only [LoopMem]; xent) (by omega) ha
+      (by simp only [LoopMem]; xent) (by lia) ha
   have rk := fun (a m : Nat) (addr : BitVec 64) (ha : addr = lpAt x j (P.length + a)) (hb : a + m ≤ 64) =>
-    rd_at_off (n := m) hrL (o := off x.ls j + (P.length + a)) (by omega) hLA.2.2.2 ha
+    rd_at_off (n := m) hrL (o := off x.ls j + (P.length + a)) (by lia) hLA.2.2.2 ha
   have hw := lp_reads (dc := dc) (x := x) (R := R) (ra := ra) (q := qSt q c0 t0) (g := g) (r := s.regs.rsp.toBitVec)
     (n := n) (S := s.regs.r14.toBitVec) (congrArg _ h14)
   have hA0 := ie_adr0 hdx h10
   have hA1 : s.regs.rdx.toBitVec + s.regs.r10.toBitVec * 2#64 + 21#64 = lpAt x j (P.length + (n - 1)) :=
-    (ie_adr (c := 21) hdx h10 (by omega) (by omega)).trans (lpAt_eq (by omega))
+    (ie_adr (c := 21) hdx h10 (by lia) (by lia)).trans (lpAt_eq (by lia))
   have hA2 : s.regs.rdx.toBitVec + s.regs.r10.toBitVec * 2#64 + 29#64 = lpAt x j (P.length + (7 + n)) :=
-    (ie_adr (c := 29) hdx h10 (by omega) (by omega)).trans (lpAt_eq (by omega))
+    (ie_adr (c := 29) hdx h10 (by lia) (by lia)).trans (lpAt_eq (by lia))
   have hA3 : s.regs.rdx.toBitVec + s.regs.r10.toBitVec * 2#64 + 37#64 = lpAt x j (P.length + (7 + n + 8)) :=
-    (ie_adr (c := 37) hdx h10 (by omega) (by omega)).trans (lpAt_eq (by omega))
+    (ie_adr (c := 37) hdx h10 (by lia) (by lia)).trans (lpAt_eq (by lia))
   have hA4 : s.regs.rdx.toBitVec + s.regs.r10.toBitVec * 2#64 + 31#64 = lpAt x j (P.length + n + 9) :=
-    (ie_adr (c := 31) hdx h10 (by omega) (by omega)).trans (lpAt_eq (by omega))
-  have r0 := rd 0 .W64 _ hA0 (by simp only [Width.bytes]; omega)
-  have k0 := rk 0 8 _ hA0 (by omega)
+    (ie_adr (c := 31) hdx h10 (by lia) (by lia)).trans (lpAt_eq (by lia))
+  have r0 := rd 0 .W64 _ hA0 (by simp only [Width.bytes]; lia)
+  have k0 := rk 0 8 _ hA0 (by lia)
   rw [Nat.add_zero] at r0
   xstep 2
   clear r0 k0
@@ -187,8 +187,8 @@ theorem x_ie1 {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → B
     · exact hm
     · exact Nat.add_lt_add_left (by decide) _
   rename_i hc1
-  have r1 := rd (n - 1) .W64 _ hA1 (by simp only [Width.bytes]; omega)
-  have k1 := rk (n - 1) 8 _ hA1 (by omega)
+  have r1 := rd (n - 1) .W64 _ hA1 (by simp only [Width.bytes]; lia)
+  have k1 := rk (n - 1) 8 _ hA1 (by lia)
   xstep 1
   clear r1 k1
   xstep 1
@@ -199,12 +199,12 @@ theorem x_ie1 {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → B
     · exact Nat.add_lt_add_left (by decide) _
   rename_i hc2
   have hie : g.ie = s.regs.rbp.toBitVec := hbp.symm
-  obtain ⟨hw7, hN⟩ := h0.due_hit (o := off x.ls j + P.length) (by omega) (by omega) (by omega) (hc1.trans hbp) (by
-    rw [show off x.ls j + P.length + (n - 1) = off x.ls j + (P.length + (n - 1)) by omega]; exact hc2)
+  obtain ⟨hw7, hN⟩ := h0.due_hit (o := off x.ls j + P.length) (by lia) (by lia) (by lia) (hc1.trans hbp) (by
+    rw [show off x.ls j + P.length + (n - 1) = off x.ls j + (P.length + (n - 1)) by lia]; exact hc2)
   clear hc1 hc2
-  have hDl : n ≤ (x.L.drop (off x.ls j + P.length + 7)).length := by rw [List.length_drop]; omega
-  have r2 := rd (7 + n) .W64 _ hA2 (by simp only [Width.bytes]; omega)
-  have k2 := rk (7 + n) 8 _ hA2 (by omega)
+  have hDl : n ≤ (x.L.drop (off x.ls j + P.length + 7)).length := by rw [List.length_drop]; lia
+  have r2 := rd (7 + n) .W64 _ hA2 (by simp only [Width.bytes]; lia)
+  have k2 := rk (7 + n) 8 _ hA2 (by lia)
   xstep 1
   clear r2 k2
   have m1 := hw.app
@@ -218,12 +218,12 @@ theorem x_ie1 {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → B
     xcut (.fin j p q g c0 t0 P a f)
     · refine ⟨h0.same, ⟨hFn, hwP, hav, hfv, hsi, hdi, hdx⟩, hEnd, ?_⟩
       show ConLecheX86.F2.Prove.F1.PsLines2.win x.L (off x.ls j + (P.length + (7 + n))) = _
-      rw [show off x.ls j + (P.length + (7 + n)) = off x.ls j + P.length + 7 + n by omega]
+      rw [show off x.ls j + (P.length + (7 + n)) = off x.ls j + P.length + 7 + n by lia]
     · exact hm
     · exact Nat.add_lt_add_left (by decide) _
   rename_i hc3
-  have r3 := rd (7 + n + 8) .W64 _ hA3 (by simp only [Width.bytes]; omega)
-  have k3 := rk (7 + n + 8) 8 _ hA3 (by omega)
+  have r3 := rd (7 + n + 8) .W64 _ hA3 (by simp only [Width.bytes]; lia)
+  have k3 := rk (7 + n + 8) 8 _ hA3 (by lia)
   xstep 1
   clear r3 k3
   have m2 := hw.arg
@@ -236,18 +236,18 @@ theorem x_ie1 {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → B
     · exact hm
     · exact Nat.add_lt_add_left (by decide) _
   rename_i hc4
-  obtain ⟨hstep, hlen, hnext, hoff⟩ := h0.line (by omega) hFn hwP hav hfv (by omega) hw7 hN (by
-    rw [show off x.ls j + P.length + 7 + n = off x.ls j + (P.length + (7 + n)) by omega]; exact hc3) (by
-    rw [show off x.ls j + P.length + 7 + n + 8 = off x.ls j + (P.length + (7 + n + 8)) by omega]; exact hc4)
+  obtain ⟨hstep, hlen, hnext, hoff⟩ := h0.line (by lia) hFn hwP hav hfv (by lia) hw7 hN (by
+    rw [show off x.ls j + P.length + 7 + n = off x.ls j + (P.length + (7 + n)) by lia]; exact hc3) (by
+    rw [show off x.ls j + P.length + 7 + n + 8 = off x.ls j + (P.length + (7 + n + 8)) by lia]; exact hc4)
   have hbx : lpAt x j (P.length + n + 9) = lpAt x (j + 1) 0 := by
     show x.base + BitVec.ofNat 64 _ = x.base + BitVec.ofNat 64 _
-    rw [hoff]; congr 2 <;> omega
+    rw [hoff]; congr 2 <;> lia
   xrun hk stops ["ps_plain__x_mk"]
   xcut (.mk j p q g c0 t0 a f)
   · refine ⟨⟨h0.core.same rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hstep, hlen, hnext, hav, hfv, hsi, hdi, hA4.trans hbx, h0.r8, h0.r9, h0.r10, h0.r11, h0.top, h0.due, h0.low, h0.cnt⟩, ?_⟩
     refine last_max hio.st (l := (exAt q.ids (p.exprs.size - 1)).toNat) (id_dec hio hfv) (id_dec hio hav) ?_ h0.top (hone.imp (fun h => by rw [h]) (fun h => by rw [h]))
     show _ = s.regs.r11.toBitVec.toNat
-    rw [h0.r11.2, BitVec.toNat_setWidth_of_le (by omega)]
+    rw [h0.r11.2, BitVec.toNat_setWidth_of_le (by lia)]
   · exact hm
   · exact Nat.add_lt_add_left (by decide) _
 

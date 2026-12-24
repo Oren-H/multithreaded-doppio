@@ -342,7 +342,7 @@ theorem app_ext_lo (x y : BitVec 32) (i : Nat) (hi : i + 8 ≤ 32) :
   apply BitVec.eq_of_getLsbD_eq
   intro j hj
   simp only [BitVec.getLsbD_extractLsb', BitVec.getLsbD_append]
-  have h1 : i + j < 32 := by omega
+  have h1 : i + j < 32 := by lia
   simp [hj, h1]
 
 omit [XHost] in
@@ -351,8 +351,8 @@ theorem app_ext_hi (x y : BitVec 32) (i : Nat) (hi : i + 8 ≤ 32) :
   apply BitVec.eq_of_getLsbD_eq
   intro j hj
   simp only [BitVec.getLsbD_extractLsb', BitVec.getLsbD_append]
-  have h1 : ¬ (32 + i + j < 32) := by omega
-  have h2 : 32 + i + j - 32 = i + j := by omega
+  have h1 : ¬ (32 + i + j < 32) := by lia
+  have h2 : 32 + i + j - 32 = i + j := by lia
   simp [hj, h1, h2]
 
 omit [XHost] in
@@ -360,9 +360,9 @@ omit [XHost] in
 theorem pts32_pair (o : BitVec 64) (x y : BitVec 32) :
     ((o ↦₃₂ᵣ x) ∗ ((o + 4#64) ↦₃₂ᵣ y)) = (o ↦₆₄ᵣ (y ++ x)) := by
   rw [pointsTo32RO_eq, pointsTo32RO_eq, pointsTo64RO_eq]
-  rw [app_ext_lo x y 0 (by omega), app_ext_lo x y 8 (by omega), app_ext_lo x y 16 (by omega),
-    app_ext_lo x y 24 (by omega), app_ext_hi x y 0 (by omega), app_ext_hi x y 8 (by omega),
-    app_ext_hi x y 16 (by omega), app_ext_hi x y 24 (by omega)]
+  rw [app_ext_lo x y 0 (by lia), app_ext_lo x y 8 (by lia), app_ext_lo x y 16 (by lia),
+    app_ext_lo x y 24 (by lia), app_ext_hi x y 0 (by lia), app_ext_hi x y 8 (by lia),
+    app_ext_hi x y 16 (by lia), app_ext_hi x y 24 (by lia)]
   have e := pointsToBytesRO_append o [x.extractLsb' 0 8, x.extractLsb' 8 8, x.extractLsb' 16 8, x.extractLsb' 24 8]
     [y.extractLsb' 0 8, y.extractLsb' 8 8, y.extractLsb' 16 8, y.extractLsb' 24 8]
   simp only [List.cons_append, List.nil_append, List.length_cons, List.length_nil] at e
@@ -380,8 +380,8 @@ theorem hi32_app (x y : BitVec 32) : BitVec.setWidth 32 ((y ++ x) >>> 32) = y :=
   apply BitVec.eq_of_getLsbD_eq
   intro j hj
   simp only [BitVec.getLsbD_setWidth, BitVec.getLsbD_ushiftRight, BitVec.getLsbD_append]
-  have h1 : ¬ (32 + j < 32) := by omega
-  have h2 : 32 + j - 32 = j := by omega
+  have h1 : ¬ (32 + j < 32) := by lia
+  have h2 : 32 + j - 32 = j := by lia
   simp [hj, h1, h2]
 
 omit [XHost] in
@@ -427,7 +427,7 @@ theorem slotsReg_B (hP5 : ∀ sls Ps u w, Dread.chunks sls Ps u w ⊢ chunksB sl
   dsimp only at hh; rw [pure_sepConj] at hh
   obtain ⟨⟨hl, hM, hMw, h32⟩, hb⟩ := hh
   rw [pure_sepConj]
-  refine ⟨⟨by omega, h32⟩, Ps, ?_⟩
+  refine ⟨⟨by lia, h32⟩, Ps, ?_⟩
   dsimp only; rw [pure_sepConj]
   exact ⟨⟨hl, hM, hMw, h32⟩,
     (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (hP5 _ _ _ _)))) h hb⟩
@@ -469,7 +469,7 @@ theorem rdok_in {lo hi a : BitVec 64} {n : Nat} (hwr : WrOK lo (hi.toNat - lo.to
     (h1 : lo.toNat ≤ a.toNat) (h2 : a.toNat + n ≤ hi.toNat) : RdOK a n := by
   refine RdOK.within_wr hwr ?_
   rw [BitVec.toNat_sub_of_le (BitVec.le_def.mpr h1)]
-  omega
+  lia
 
 omit [XHost] in
 theorem rd_rearr (p q R mr1 S Ib mr2 X : SepProp) :
@@ -535,14 +535,14 @@ theorem slotWords_length (sls : List ClassSlot) (Ps : List (BitVec 64)) (h : Ps.
     | cons P Ps =>
       simp only [slotWords, List.length_cons]
       rw [ih Ps (by simpa using h)]
-      omega
+      lia
 
 omit [XHost] in
 theorem slotWords_get (sls : List ClassSlot) (Ps : List (BitVec 64)) (h : Ps.length = sls.length)
     (j : Nat) (hj : j < sls.length) :
     (slotWords sls Ps).getD (3 * j) 0#64 = G4T.MinorSlot.slotM sls[j] ++ G4T.MinorSlot.slotKind sls[j] ∧
     (slotWords sls Ps).getD (3 * j + 1) 0#64 = G4T.MinorSlot.slotB sls[j] ++ G4T.MinorSlot.slotA sls[j] ∧
-    (slotWords sls Ps).getD (3 * j + 2) 0#64 = Ps[j]'(by omega) := by
+    (slotWords sls Ps).getD (3 * j + 2) 0#64 = Ps[j]'(by lia) := by
   induction sls generalizing Ps j with
   | nil => simp at hj
   | cons sl sls ih =>
@@ -552,7 +552,7 @@ theorem slotWords_get (sls : List ClassSlot) (Ps : List (BitVec 64)) (h : Ps.len
       cases j with
       | zero => simp [slotWords]
       | succ j =>
-        have e1 : 3 * (j + 1) = 3 * j + 1 + 1 + 1 := by omega
+        have e1 : 3 * (j + 1) = 3 * j + 1 + 1 + 1 := by lia
         simp only [slotWords, e1, List.getD_cons_succ, List.getElem_cons_succ]
         exact ih Ps (by simpa using h) j (by simpa using hj)
 
@@ -563,7 +563,7 @@ theorem ihWords_length (ihs : List (Nat × Nat)) : (G4T.MinorSlot.ihWords ihs).l
   | cons q r ih =>
     obtain ⟨f, t⟩ := q
     simp only [G4T.MinorSlot.ihWords, List.length_cons, ih]
-    omega
+    lia
 
 omit [XHost] in
 theorem ihWords_toNat (ihs : List (Nat × Nat)) (hb : ∀ q ∈ ihs, q.1 < 2 ^ 32 ∧ q.2 < 2 ^ 32) :
@@ -599,7 +599,7 @@ theorem payload_freeze {lo hi : BitVec 64} (hwr : WrOK lo (hi.toNat - lo.toNat))
       (entails_trans (chunk32 (rdok_in hwr h1 ?_)) (Chunks.mono ?_))
     · rw [ihWords_length]
       simp only [Dread.payloadBytes] at h2
-      omega
+      lia
     · intro R R32 hm
       exact u32In_of_mem' hm (ihWords_toNat ihs hf.2.2.2)
 
@@ -617,7 +617,7 @@ theorem chunk_freeze {lo hi : BitVec 64} (hwr : WrOK lo (hi.toNat - lo.toNat)) (
   rw [pure_sepConj] at hh
   obtain ⟨⟨h1, h2, hf⟩, hh⟩ := hh
   have hF := (frz_memRegion u (P.toNat - u.toNat)).sepConj
-    (((payload_freeze hwr sl P (by omega) (by omega) hf).mono (Chunks.mono (Ψ := fun _ R32 => G4T.MinorSlot.SlotFits sl ∧ Dgen.GPayload R32 sl P)
+    (((payload_freeze hwr sl P (by lia) (by lia) hf).mono (Chunks.mono (Ψ := fun _ R32 => G4T.MinorSlot.SlotFits sl ∧ Dgen.GPayload R32 sl P)
       fun _ _ hp => ⟨hf, hp⟩)).sepConj
       (frz_memRegion (P + BitVec.ofNat 64 (Dread.payloadBytes sl)) (m.toNat - P.toNat - Dread.payloadBytes sl)))
   obtain ⟨hpl, hro⟩ := hF h hh
@@ -652,8 +652,8 @@ theorem chunksB_freeze {lo hi : BitVec 64} (hwr : WrOK lo (hi.toNat - lo.toNat))
       unfold Dread.chunk at hc
       rw [pure_sepConj] at hc
       obtain ⟨⟨a1, a2, _⟩, _⟩ := hc
-      omega
-    have hF := (chunk_freeze hwr sl u m P hu (by omega)).sepConj (chunksB_freeze hwr sls Ps m w (by omega) hw)
+      lia
+    have hF := (chunk_freeze hwr sl u m P hu (by lia)).sepConj (chunksB_freeze hwr sls Ps m w (by lia) hw)
     obtain ⟨hpl, hro⟩ := hF h hh
     refine ⟨hpl, ?_⟩
     rw [rd_rearr4] at hro
@@ -677,16 +677,16 @@ theorem slots_freeze {lo hi : BitVec 64} (hwr : WrOK lo (hi.toNat - lo.toNat)) (
   obtain ⟨⟨hl, hM, hMw, h32⟩, hh⟩ := hh
   have hRCl := RC.isLt
   have hrS : RdOK SA (8 * (slotWords sls Ps).length) :=
-    rdok_in hwr hSA (by rw [slotWords_length sls Ps hl]; omega)
-  have hr1 : round8 (4 * sls.length) < 2 ^ 64 := by omega
-  have hr2 : M.toNat + round8 (4 * sls.length) < 2 ^ 64 := by omega
+    rdok_in hwr hSA (by rw [slotWords_length sls Ps hl]; lia)
+  have hr1 : round8 (4 * sls.length) < 2 ^ 64 := by lia
+  have hr2 : M.toNat + round8 (4 * sls.length) < 2 ^ 64 := by lia
   have hMr : (M + BitVec.ofNat 64 (round8 (4 * sls.length))).toNat = M.toNat + round8 (4 * sls.length) := by
     rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hr1, Nat.mod_eq_of_lt hr2]
   have hF := (slotArr_freeze SA sls Ps).sepConj
     ((NestSt.Freezes.words32 M (G4T.MinorSlot.u32s (Dread.motPosOf sls))).sepConj
       ((frz_memRegion (M + BitVec.ofNat 64 (4 * (Dread.motPosOf sls).length))
           (round8 (4 * sls.length) - 4 * (Dread.motPosOf sls).length)).sepConj
-        (chunksB_freeze hwr sls Ps (M + BitVec.ofNat 64 (round8 (4 * sls.length))) RC (by omega) hRC)))
+        (chunksB_freeze hwr sls Ps (M + BitVec.ofNat 64 (round8 (4 * sls.length))) RC (by lia) hRC)))
   obtain ⟨hpl, hro⟩ := hF h hh
   refine ⟨hpl, ?_⟩
   rw [rd_rearr5] at hro
@@ -695,7 +695,7 @@ theorem slots_freeze {lo hi : BitVec 64} (hwr : WrOK lo (hi.toNat - lo.toNat)) (
   rintro R R32 ⟨hm, hc⟩
   refine ⟨slotWords sls Ps, ⟨_, hm, 0, by simp, by simp, by simp⟩, slotWords_length sls Ps hl, fun j hj => ?_⟩
   obtain ⟨g0, g1, g2⟩ := slotWords_get sls Ps hl j hj
-  obtain ⟨hf, hp⟩ := hc j hj (by omega)
+  obtain ⟨hf, hp⟩ := hc j hj (by lia)
   unfold lo32 hi32
   rw [g0, g1, g2]
   exact ⟨lo32_app _ _, hi32_app _ _, lo32_app _ _, hi32_app _ _, hf, hp⟩
@@ -731,14 +731,14 @@ theorem rd_freeze_of {RD O q1 lo hi : BitVec 64} {rd : ClassRead}
   have hR32 : (RD + 32#64).toNat = RD.toNat + 32 := by
     rw [BitVec.toNat_add]
     simp only [BitVec.toNat_ofNat]
-    omega
+    lia
   have hrRD : RdOK RD (8 * [BitVec.ofNat 32 (Dread.motPosOf rd.slots).length ++ BitVec.ofNat 32 rd.slots.length,
       SA, RC, O].length) :=
-    rdok_in hwr hlo (by simp only [List.length_cons, List.length_nil]; omega)
+    rdok_in hwr hlo (by simp only [List.length_cons, List.length_nil]; lia)
   have hrRC : RdOK RC (4 * (G4T.MinorSlot.u32s rd.recCls).length) :=
-    rdok_in hwr (by omega) (by simp only [G4T.MinorSlot.u32s, List.length_map]; omega)
+    rdok_in hwr (by lia) (by simp only [G4T.MinorSlot.u32s, List.length_map]; lia)
   have hF := ((hdr_freeze RD SA RC O rd.slots.length (Dread.motPosOf rd.slots).length).mono (chunk64 hrRD)).sepConj
-    ((hSlots SA M RC (by omega) (by omega)).sepConj
+    ((hSlots SA M RC (by lia) (by lia)).sepConj
       (((NestSt.Freezes.words32 RC _).mono (chunk32 hrRC)).sepConj
         ((frz_memRegion (RD + 32#64) (SA.toNat - (RD + 32#64).toNat)).sepConj
           (frz_memRegion (RC + BitVec.ofNat 64 (4 * rd.recCls.length))
@@ -787,13 +787,13 @@ theorem chunks_leB : ∀ (sls : List ClassSlot) (Ps : List (BitVec 64)) (u w : B
       unfold Dread.chunk at hc
       rw [pure_sepConj] at hc
       obtain ⟨⟨a1, a2, _⟩, _⟩ := hc
-      omega
+      lia
     have hmw : m.toNat ≤ w.toNat := by
       obtain ⟨_, _, _, _, _, hr⟩ := hh2
       rw [pure_sepConj] at hr
       exact hr.1
     rw [pure_sepConj]
-    refine ⟨by omega, ?_⟩
+    refine ⟨by lia, ?_⟩
     simp only [chunksB]
     refine ⟨m, ?_⟩
     dsimp only
@@ -834,7 +834,7 @@ theorem rdMsIn_of_gRd {R : RO} {R32 : Dgen.RO32} {b : Blk} {E : ConLecheX86.Prov
     obtain ⟨hne, heq⟩ := hm
     have hlt := (lo32 tm 2).isLt
     have hne' : (lo32 tm 2).toNat ≠ 4294967295 := fun e => hne (BitVec.eq_of_toNat_eq (by rw [e]; rfl))
-    exact ⟨heq, by omega⟩
+    exact ⟨heq, by lia⟩
 
 omit [XHost] in
 /-- The motives' positions are as many as the classes. -/

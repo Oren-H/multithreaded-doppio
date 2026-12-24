@@ -1,5 +1,5 @@
 import ConLecheX86.Prove.F1.PgMeta
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 
 open Kraken.X64
 
@@ -11,6 +11,6 @@ namespace ConLecheX86.Prove.F1.PgMeta
 open ConLecheX86.Prove.F1
 
 set_option maxRecDepth 8192 in
-theorem code_eq_text : code = ConLecheX86.Text.Version26.fn.pg_meta := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version29.fn.pg_meta := by rfl
 
 end ConLecheX86.Prove.F1.PgMeta

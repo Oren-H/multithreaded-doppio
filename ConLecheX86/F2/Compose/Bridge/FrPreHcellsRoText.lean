@@ -11,7 +11,7 @@ open ConLecheX86.Engine (xhostOf)
 namespace ConLecheX86.F2.Compose.Bridge.FrPreHcellsRo
 
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Bridge
-open ConLecheX86.Text.Version26 (rodata)
+open ConLecheX86.Text.Version29 (rodata)
 
 /-- The 120 directives after the label. -/
 abbrev depsRun : Program := (rodata.drop 4893).take 120
@@ -22,13 +22,13 @@ theorem deps_at : rodata[4892]? = some (Kraken.Directive.label "pr_hoist__deps")
   rfl
 
 theorem deps_len : 5013 ≤ rodata.length := by
-  have := ConLecheX86.F2.Roots.TieRodata.length_f2; omega
+  have := ConLecheX86.F2.Roots.TieRodata.length_f2; lia
 
 /-- **The split of the `.rodata` at `pr_hoist__deps`.** -/
 theorem deps_hsplit :
     rodata = rodata.take 4892 ++ (Kraken.Directive.label "pr_hoist__deps" :: depsRun) ++ rodata.drop 5013 := by
   have h1 : rodata.drop 4892 = Kraken.Directive.label "pr_hoist__deps" :: rodata.drop 4893 := by
-    have hlt : 4892 < rodata.length := by have := deps_len; omega
+    have hlt : 4892 < rodata.length := by have := deps_len; lia
     rw [List.drop_eq_getElem_cons hlt]
     have h := deps_at
     rw [List.getElem?_eq_getElem hlt] at h

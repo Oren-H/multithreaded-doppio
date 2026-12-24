@@ -65,7 +65,7 @@ theorem arm_lam {k : Nat} (hk : XInfixAt code_wm_run k) (hkp : StepKeeps L (runP
   intro s hpre m hmem
   obtain ⟨h, hv, -⟩ := hpre
   obtain ⟨k', hk'⟩ := infix_code hk
-  exact (cuts L K C n y R ra t b g).runs_label (regions hk' hkp hfl h (by show wmMeas g.σ.store g.φ .disp g.s ≤ wmMeas g.σ.store g.φ .disp g.s - 1 + 1; omega)) .lam rfl
+  exact (cuts L K C n y R ra t b g).runs_label (regions hk' hkp hfl h (by show wmMeas g.σ.store g.φ .disp g.s ≤ wmMeas g.σ.store g.φ .disp g.s - 1 + 1; lia)) .lam rfl
     ⟨⟨h.rbp, h.rsp, h.df, h.r14, h.r15⟩, h.head.1, h.head.2.1, h.head.2.2.1, ty, bd, hv⟩ hmem
 
 /-- **The let's arm.** -/
@@ -74,7 +74,7 @@ theorem arm_let {k : Nat} (hk : XInfixAt code_wm_run k) (hkp : StepKeeps L (runP
   intro s hpre m hmem
   obtain ⟨h, hv, -⟩ := hpre
   obtain ⟨k', hk'⟩ := infix_code hk
-  exact (cuts L K C n y R ra t b g).runs_label (regions hk' hkp hfl h (by show wmMeas g.σ.store g.φ .disp g.s ≤ wmMeas g.σ.store g.φ .disp g.s - 1 + 1; omega)) (.lett v bd) rfl
+  exact (cuts L K C n y R ra t b g).runs_label (regions hk' hkp hfl h (by show wmMeas g.σ.store g.φ .disp g.s ≤ wmMeas g.σ.store g.φ .disp g.s - 1 + 1; lia)) (.lett v bd) rfl
     ⟨⟨h.rbp, h.rsp, h.df, h.r14, h.r15⟩, h.head.1, h.head.2.1, h.head.2.2.1, ty, hv⟩ hmem
 
 end

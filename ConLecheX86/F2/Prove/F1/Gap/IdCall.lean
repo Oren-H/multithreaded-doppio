@@ -76,9 +76,9 @@ theorem numAt_of {L : List (BitVec 8)} {j : Nat} {p rdx : BitVec 64} (hj : j ≤
   rw [List.length_drop] at hn
   obtain ⟨hpv, hlt⟩ := ConLecheX86.Prove.F1.PgLine.parseValue_of_number_pj hpn
   have hd : (line (L.drop j)).drop n = line (L.drop (j + n)) := by
-    rw [ConLecheX86.Prove.F1.PgLine.line_drop_eq_pj (by rw [List.length_drop]; omega) hlf, List.drop_drop]
+    rw [ConLecheX86.Prove.F1.PgLine.line_drop_eq_pj (by rw [List.length_drop]; lia) hlf, List.drop_drop]
   rw [hd] at hpv hpn
-  refine ⟨n, ⟨?_, by omega, ConLecheX86.Prove.F1.PgLine.nolf_add_pj hnl hlf, hpv, hpn, ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.ws_num_tmpl hpn⟩, hdx⟩
+  refine ⟨n, ⟨?_, by lia, ConLecheX86.Prove.F1.PgLine.nolf_add_pj hnl hlf, hpv, hpn, ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.ws_num_tmpl hpn⟩, hdx⟩
   rcases Nat.eq_zero_or_pos n with h0 | h0
   · subst h0; rw [Nat.add_zero, hpn] at *; exact absurd hlt (by simp)
   · exact h0
@@ -106,7 +106,7 @@ theorem psIdAt_of {d : Nat} {e : Int64} (h : psIdC.Meets d e) : psIdAtC.Meets d 
     obtain ⟨hdi, hL, hnl, hj, h1, h3, hsi, hF, hO, hin⟩ := hargs
     obtain ⟨hr, hc, hS, hFa, hxm⟩ := hacc
     refine ⟨⟨⟨y.base + BitVec.ofNat 64 y.j, y.L.drop y.j⟩, y.κ, y.own, y.m, y.r, y.ids, y.g, y.cs, y.F, y.fs⟩, y.base ↦ᵣ y.L.take y.j, ?_,
-      ⟨hdi, ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.Twin.lineInv_drop_r3 hL hnl, h1, h3, hsi, hF, hO, fun n hn => hin y.j n (by rw [List.length_drop] at hn; omega)⟩,
+      ⟨hdi, ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.Twin.lineInv_drop_r3 hL hnl, h1, h3, hsi, hF, hO, fun n hn => hin y.j n (by rw [List.length_drop] at hn; lia)⟩,
       ⟨ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.Twin.rd_drop_r3 hr hj, hc, hS, hFa, hxm⟩, fun s => ?_, fun s hs => ?_, fun _ _ h => h⟩
     · show ((y.base ↦ᵣ y.L) ∗ _) ⊢ _
       rw [ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.Twin.lend_split_r3 y.base y.L hj]

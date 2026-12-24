@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.Prove.F11.G4.RecsIC32283
@@ -54,7 +54,7 @@ namespace ConLecheX86.F2.Compose.Closed.NestedM
 
 open ConLecheX86.Compose (HostOf)
 
-theorem ib_stream_nested_ok32_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
+theorem ib_stream_nested_ok32_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version29.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (hNest : ∀ (T : ConLecheX86.F2.Prove.F11.TierI) [XHost] {k : Nat}
       (_hk : XInfixAt ConLecheX86.Text.F2.fn.ib_stream_nested_ok k) (nd nf ns nl nm nb : Nat)
@@ -93,7 +93,7 @@ theorem ib_stream_nested_ok32_atM {ro : Program} [XHost] [HostOf ConLecheX86.Tex
   obtain ⟨_, hks⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3l_F5_Spine_code_len
   obtain ⟨_, hkl⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3l_Walk_LiftCode_code
   exact hNest (ConLecheX86.F2.Compose.TierM.tierOfMR M V) hk nd 64 0 0 16 0
-    (hAux hkf (ConLecheX86.F2.Compose.TierM.tierOfMR M V) 64 16 (by omega)
+    (hAux hkf (ConLecheX86.F2.Compose.TierM.tierOfMR M V) 64 16 (by lia)
       (ConLecheX86.F2.Prove.F11.G0.Alloc.ib_alloc_meets_f2 hka) har)
     (ConLecheX86.F2.Compose.Bridge.B17.stripPisBodyIC_of_stripPisBodyC (Nat.zero_le 0)
       (@ConLecheX86.F2.Prove.F11.G0.Strip.ib_strip_pis_body_meets _ RState
@@ -101,8 +101,8 @@ theorem ib_stream_nested_ok32_atM {ro : Program} [XHost] [HostOf ConLecheX86.Tex
     (ConLecheX86.F2.Compose.Bridge.B22.spineLenK_of_spineLenC
       (ConLecheX86.F2.Prove.F5.Spine.spine_len_meets hks))
     (ConLecheX86.F2.Compose.Bridge.B20M.liftLooseK_meets_wholeM M V.WL
-      (ConLecheX86.F2.Compose.TierM.tierOfMR M V) rfl (mk := 0) (by omega)
-      (by simp only [ConLecheX86.Prove.F7.cStackSlack]; omega)
+      (ConLecheX86.F2.Compose.TierM.tierOfMR M V) rfl (mk := 0) (by lia)
+      (by simp only [ConLecheX86.Prove.F7.cStackSlack]; lia)
       (ConLecheX86.F2.Compose.Bridge.DeclHDM.declWordOK_wholeM M V.WL) hkl
       (fun vi0 => ConLecheX86.F2.Compose.Bridge.Walk.Callees.dw
         (ConLecheX86.F2.Prove.Store.MkApp.st_mk_app_meets_f2 hap)
@@ -118,7 +118,7 @@ theorem ib_stream_nested_ok32_atM {ro : Program} [XHost] [HostOf ConLecheX86.Tex
         (ConLecheX86.F2.Prove.Walk.Wrap.walk_wrap_meets_fn hwr) (Nat.two_pow_pos 32)))
     (ConLecheX86.F2.Compose.Bridge.B21.st_mk_bvar_meetsK
       (ConLecheX86.F2.Compose.Bridge.B21M.bvarLawsWholeM M V.WL) hkb)
-    (by omega) (by omega)
-    ⟨by omega, by omega, by omega, by omega, by omega⟩
+    (by lia) (by lia)
+    ⟨by lia, by lia, by lia, by lia, by lia⟩
 
 end ConLecheX86.F2.Compose.Closed.NestedM

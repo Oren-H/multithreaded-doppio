@@ -30,7 +30,7 @@ theorem ib_family_telescope_meets [XHost] (T : TierI) (L : EnvLink T.V) {k : Nat
       (famTeleXK T mode L nd).Meets 0 (Kraken.Labels.label! "ib_family_telescope") := by
   rw [← ConLecheX86.F2.Prove.F11.Leaf.FamTeleCode.code_eq_text] at hk
   intro mode x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts T mode L nd x R ra t).runs_label (fun
       | .entry => r_entry hk T mode L hnd hpr hwt hms hcl x R ra t) .entry rfl

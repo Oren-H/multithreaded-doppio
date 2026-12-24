@@ -63,7 +63,7 @@ theorem ci_ret {V : Tables2} {x : CiArgsX V} {R : SepProp} {ra : Int64} {t st : 
             ((t.regs.rsp.toBitVec - 8#64) ↦₆₄ b)))))) ∗ (LxCells t.regs.r14.toBitVec x.lxb lxws' ∗ R))) :
     (cinstAtCX V).Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [BitVec.sub_zero, memRegion_zero, emp_sepConj]
   rw [← hsplit] at hm
   refine Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _) ?_) hm

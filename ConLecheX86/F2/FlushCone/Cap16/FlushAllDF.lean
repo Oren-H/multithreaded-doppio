@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.FlushCone.Cap16.FlushAllHot
 import ConLecheX86.F2.Prove.F10.BiInit.LiftHot
 import ConLecheX86.F2.Prove.F9.FlushIfaceR
@@ -25,7 +25,7 @@ namespace ConLecheX86.F2.Prove.Cap16.FlushAll
 theorem flushC_meets_capFlush_DF
     (DF : ∀ a : CallArgs, DeclFacts2 (L2a a))
     (hpads : ∀ [XHost] a, PadsAt DF a) :
-    ∀ (a : CallArgs) [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata],
+    ∀ (a : CallArgs) [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata],
       (flushCR (ConLecheX86.F2.Compose.ValueM.IMc a) (ConLecheX86.F2.Compose.ValueM.LMc DF a)).Meets 0
         (Kraken.Labels.label! "cap_flush") :=
   flushC_meets_capFlush_hot DF hpads ConLecheX86.F2.Prove.Cap16.Makers54C16.liftsSHot_f2

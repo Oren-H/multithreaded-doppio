@@ -290,13 +290,13 @@ theorem cs_mem_iff {b : Blk} (hlen : b.F.length = 1024) (hc : b.c ≤ 1024) {l :
   · rintro ⟨x, hx, rfl⟩
     obtain ⟨j, hj, hjx⟩ := List.getElem_of_mem hx
     simp only [List.length_take] at hj
-    refine ⟨j, by omega, ?_⟩
+    refine ⟨j, by lia, ?_⟩
     rw [List.getElem_take] at hjx
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some, hjx]
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia), Option.getD_some, hjx]
   · rintro ⟨j, hj, rfl⟩
     refine ⟨b.F.getD j 0#32, ?_, rfl⟩
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some]
-    have : j < (b.F.take b.c).length := by simp; omega
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia), Option.getD_some]
+    have : j < (b.F.take b.c).length := by simp; lia
     have h2 := List.getElem_mem this
     rwa [List.getElem_take] at h2
 
@@ -319,21 +319,21 @@ theorem step0_append {A : List Handle} {b : Blk} (hok : BlkOK false b) {e : Nat}
   have hcs : b'.cs = b.cs ++ [e] := by
     simp only [Blk.cs, b']
     rw [List.take_succ]
-    have hl : b.c < (b.F.set b.c (BitVec.ofNat 32 e)).length := by simp; omega
+    have hl : b.c < (b.F.set b.c (BitVec.ofNat 32 e)).length := by simp; lia
     rw [List.getElem?_eq_getElem hl, List.getElem_set_self]
     have : (b.F.set b.c (BitVec.ofNat 32 e)).take b.c = b.F.take b.c := by
       apply List.ext_getElem (by simp)
       intro n h1 h2
       simp only [List.length_take, List.length_set] at h1
       simp only [List.getElem_take, List.getElem_set]
-      split <;> first | omega | rfl
+      split <;> first | lia | rfl
     rw [this]
     simp [Nat.mod_eq_of_lt he32]
   have hnot : e ∉ b.cs := by
     intro hm
     obtain ⟨j, hj, hje⟩ := (cs_mem_iff hlen hc1).mp hm
     exact hne j hj hje
-  refine ⟨⟨hlen', by simp [b']; omega, ?_⟩, ⟨?_, ?_⟩, ?_⟩
+  refine ⟨⟨hlen', by simp [b']; lia, ?_⟩, ⟨?_, ?_⟩, ?_⟩
   · rw [hcs, List.nodup_append]
     refine ⟨hnd, by simp, ?_⟩
     intro a ha x hx
@@ -355,19 +355,19 @@ theorem step0_append {A : List Handle} {b : Blk} (hok : BlkOK false b) {e : Nat}
 theorem cs_nodup_iff {b : Blk} (hlen : b.F.length = 1024) (hc : b.c ≤ 1024) :
     b.cs.Nodup ↔ ∀ i j, i < b.c → j < b.c → i < j → (b.F.getD i 0#32).toNat ≠ (b.F.getD j 0#32).toNat := by
   unfold Blk.cs
-  have hl : ((b.F.take b.c).map BitVec.toNat).length = b.c := by simp; omega
+  have hl : ((b.F.take b.c).map BitVec.toNat).length = b.c := by simp; lia
   have hg : ∀ i, (h : i < ((b.F.take b.c).map BitVec.toNat).length) → ((b.F.take b.c).map BitVec.toNat)[i] = (b.F.getD i 0#32).toNat := by
     intro i h
-    have h1 : i < b.F.length := by rw [hl] at h; omega
+    have h1 : i < b.F.length := by rw [hl] at h; lia
     simp [List.getD, List.getElem?_eq_getElem h1]
   rw [List.nodup_iff_pairwise_ne, List.pairwise_iff_getElem]
   constructor
   · intro h i j hi hj hij
-    have := h i j (by omega) (by omega) hij
+    have := h i j (by lia) (by lia) hij
     rwa [hg, hg] at this
   · intro h i j hi hj hij
     rw [hg, hg]
-    exact h i j (by omega) (by omega) hij
+    exact h i j (by lia) (by lia) hij
 
 /-- Mode 1, `e` not among `F[0..c)`: it is not missing. -/
 theorem step1_none {A : List Handle} {b : Blk} (hok : BlkOK true b) {e : Nat} (hne : ∀ j, j < b.c → (b.F.getD j 0#32).toNat ≠ e) : Done A true b [e] := by
@@ -386,7 +386,7 @@ theorem step1_last {A : List Handle} {b : Blk} (hok : BlkOK true b) {e j : Nat} 
   have h0 : (⟨b.F, 0⟩ : Blk).cs = [] := by simp [Blk.cs]
   refine ⟨⟨hok.1, by simp, by rw [h0]; exact List.nodup_nil⟩, ⟨fun l h => absurd h (by rw [h0]; exact List.not_mem_nil), fun l h => ?_⟩, Done.all rfl _⟩
   obtain ⟨k, hk, hkl⟩ := (cs_mem_iff hok.1 hok.2.1).mp h
-  have : k = j := by omega
+  have : k = j := by lia
   subst this
   exact Or.inr (by rw [← hkl, he]; exact List.mem_singleton.mpr rfl)
 
@@ -401,7 +401,7 @@ theorem step1_hit {A : List Handle} {b : Blk} (hok : BlkOK true b) {e j : Nat} (
     by_cases h : k = j
     · subst h
       rw [if_pos rfl]
-      simp [List.getD, List.getElem?_set_self (by omega : k < b.F.length)]
+      simp [List.getD, List.getElem?_set_self (by lia : k < b.F.length)]
     · rw [if_neg h]
       simp [List.getD, List.getElem?_set_ne (Ne.symm h)]
   rw [cs_nodup_iff hlen hc1] at hnd
@@ -410,39 +410,39 @@ theorem step1_hit {A : List Handle} {b : Blk} (hok : BlkOK true b) {e j : Nat} (
     rcases Nat.lt_or_gt_of_ne hpq with h | h
     · exact hnd p q hp hq h
     · exact fun h' => hnd q p hq hp h h'.symm
-  refine ⟨⟨hlen', by rw [hc']; omega, ?_⟩, ⟨fun l h => ?_, fun l h => ?_⟩, fun l hl h => ?_⟩
-  · rw [cs_nodup_iff hlen' (by rw [hc']; omega), hc']
+  refine ⟨⟨hlen', by rw [hc']; lia, ?_⟩, ⟨fun l h => ?_, fun l h => ?_⟩, fun l hl h => ?_⟩
+  · rw [cs_nodup_iff hlen' (by rw [hc']; lia), hc']
     intro p q hp hq hpq
     rw [hg p, hg q]
     split <;> split
-    · omega
-    · exact hdiff _ _ (by omega) (by omega) (by omega)
-    · exact hdiff _ _ (by omega) (by omega) (by omega)
-    · exact hdiff _ _ (by omega) (by omega) (by omega)
-  · rw [cs_mem_iff hlen' (by rw [hc']; omega), hc'] at h
+    · lia
+    · exact hdiff _ _ (by lia) (by lia) (by lia)
+    · exact hdiff _ _ (by lia) (by lia) (by lia)
+    · exact hdiff _ _ (by lia) (by lia) (by lia)
+  · rw [cs_mem_iff hlen' (by rw [hc']; lia), hc'] at h
     obtain ⟨k, hk, hkl⟩ := h
     rw [hg k] at hkl
     rw [cs_mem_iff hlen hc1]
     split at hkl
-    · exact ⟨b.c - 1, by omega, hkl⟩
-    · exact ⟨k, by omega, hkl⟩
+    · exact ⟨b.c - 1, by lia, hkl⟩
+    · exact ⟨k, by lia, hkl⟩
   · rw [cs_mem_iff hlen hc1] at h
     obtain ⟨k, hk, hkl⟩ := h
     by_cases hkj : k = j
     · subst hkj; exact Or.inr (by rw [← hkl, he]; exact List.mem_singleton.mpr rfl)
     · refine Or.inl ?_
-      rw [cs_mem_iff hlen' (by rw [hc']; omega), hc']
+      rw [cs_mem_iff hlen' (by rw [hc']; lia), hc']
       by_cases hkc : k = b.c - 1
-      · exact ⟨j, by omega, by rw [hg j, if_pos rfl, ← hkc]; exact hkl⟩
-      · exact ⟨k, by omega, by rw [hg k, if_neg hkj]; exact hkl⟩
+      · exact ⟨j, by lia, by rw [hg j, if_pos rfl, ← hkc]; exact hkl⟩
+      · exact ⟨k, by lia, by rw [hg k, if_neg hkj]; exact hkl⟩
   · simp only [List.mem_singleton] at hl
     subst hl
-    rw [cs_mem_iff hlen' (by rw [hc']; omega), hc'] at h
+    rw [cs_mem_iff hlen' (by rw [hc']; lia), hc'] at h
     obtain ⟨k, hk, hkl⟩ := h
     rw [hg k] at hkl
     split at hkl
-    · exact hdiff _ _ (by omega) (by omega) (by omega) (hkl.trans he.symm)
-    · exact hdiff _ _ (by omega) (by omega) (by omega) (hkl.trans he.symm)
+    · exact hdiff _ _ (by lia) (by lia) (by lia) (hkl.trans he.symm)
+    · exact hdiff _ _ (by lia) (by lia) (by lia) (hkl.trans he.symm)
 
 /-! ## The answer -/
 
@@ -507,21 +507,21 @@ theorem parInv_put {A : List Handle} {st : Store} {m : Bool} {b : Blk} {gen : Bi
     (hm : MemoLE st A m b gen ws p) (hlen : ws.length = aWords) {i0 : Nat} (hi0 : i0 < kSlots) (hp : p < 2 ^ 64)
     (r : BitVec 32) : ParInv st A m gen ws p b (wPut ws (kslot leafKind i0) (BitVec.ofNat 64 p) gen r) := by
   have hj : 2 * kslot leafKind i0 + 1 < ws.length := by
-    rw [hlen]; simp only [kslot, kSlots, aWords, kWords, leafKind] at *; omega
+    rw [hlen]; simp only [kslot, kSlots, aWords, kWords, leafKind] at *; lia
   refine ⟨fun i hi hg hlt => ?_, fun i hi hg hlt => ?_⟩
   · by_cases e : i = i0
     · subst e
       rw [wKey_wPut_same _ _ _ _ _ hj, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hp] at hlt
-      omega
-    · have ne : kslot leafKind i ≠ kslot leafKind i0 := by simp only [kslot]; omega
+      lia
+    · have ne : kslot leafKind i ≠ kslot leafKind i0 := by simp only [kslot]; lia
       rw [wGen_wPut_ne _ _ _ _ ne] at hg
       rw [wKey_wPut_ne _ _ _ _ ne] at hlt ⊢
-      exact hm i hi hg (by omega)
+      exact hm i hi hg (by lia)
   · by_cases e : i = i0
     · subst e
       rw [wKey_wPut_same _ _ _ _ _ hj, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hp] at hlt
-      omega
-    · have ne : kslot leafKind i ≠ kslot leafKind i0 := by simp only [kslot]; omega
+      lia
+    · have ne : kslot leafKind i ≠ kslot leafKind i0 := by simp only [kslot]; lia
       rw [wGen_wPut_ne _ _ _ _ ne] at hg
       rw [wKey_wPut_ne _ _ _ _ ne]
       exact ⟨hg, rfl⟩
@@ -529,7 +529,7 @@ theorem parInv_put {A : List Handle} {st : Store} {m : Bool} {b : Blk} {gen : Bi
 /-- `ParInv` gives the PRE of a child `c < p`. -/
 theorem ParInv.pre {A : List Handle} {st : Store} {m : Bool} {gen : BitVec 32} {ws0 : List (BitVec 64)} {p : Nat} {b : Blk}
     {ws : List (BitVec 64)} (h : ParInv st A m gen ws0 p b ws) {c : Nat} (hc : c < p) : MemoLE st A m b gen ws c :=
-  fun i hi hg hle => h.1 i hi hg (by omega)
+  fun i hi hg hle => h.1 i hi hg (by lia)
 
 /-- **`ParInv` after a child's walk** (the child's post: its leaves done, every live key at most `c` done, the
 live keys above `c` kept, the block grown by leaves). -/
@@ -540,12 +540,12 @@ theorem ParInv.step {A : List Handle} {st : Store} {m : Bool} {gen : BitVec 32} 
   refine ⟨fun i hi hgen hlt => ?_, fun i hi hgen hlt => ?_⟩
   · by_cases hle : (wKey ws' (kslot leafKind i)).toNat ≤ c
     · exact hm' i hi hgen hle
-    · obtain ⟨h1, h2⟩ := hk i hi hgen (by omega)
+    · obtain ⟨h1, h2⟩ := hk i hi hgen (by lia)
       rw [← h2] at hlt ⊢
       exact Done.mono hg (h.1 i hi h1 hlt)
   · by_cases hle : (wKey ws' (kslot leafKind i)).toNat ≤ c
-    · omega
-    · obtain ⟨h1, h2⟩ := hk i hi hgen (by omega)
+    · lia
+    · obtain ⟨h1, h2⟩ := hk i hi hgen (by lia)
       obtain ⟨h3, h4⟩ := h.2 i hi h1 (by rw [h2]; exact hlt)
       exact ⟨h3, h4.trans h2⟩
 
@@ -632,13 +632,13 @@ def Marks (st : Store) (base : Handle) (gen : BitVec 32) (ws : List (BitVec 64))
 theorem Marks.put {st : Store} {base : Handle} {gen : BitVec 32} {ws : List (BitVec 64)} (h : Marks st base gen ws) (hlen : ws.length = aWords) {p : Nat} (hu : Under st base p)
     (hp : p < 2 ^ 64) {i0 : Nat} (hi0 : i0 < kSlots) (r : BitVec 32) : Marks st base gen (wPut ws (kslot leafKind i0) (BitVec.ofNat 64 p) gen r) := by
   have hj : 2 * kslot leafKind i0 + 1 < ws.length := by
-    rw [hlen]; simp only [kslot, kSlots, aWords, kWords, leafKind] at *; omega
+    rw [hlen]; simp only [kslot, kSlots, aWords, kWords, leafKind] at *; lia
   intro i hi hg
   by_cases e : i = i0
   · subst e
     rw [wKey_wPut_same _ _ _ _ _ hj, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hp]
     exact hu
-  · have ne : kslot leafKind i ≠ kslot leafKind i0 := by simp only [kslot]; omega
+  · have ne : kslot leafKind i ≠ kslot leafKind i0 := by simp only [kslot]; lia
     rw [wGen_wPut_ne _ _ _ _ ne] at hg
     rw [wKey_wPut_ne _ _ _ _ ne]
     exact h i hi hg

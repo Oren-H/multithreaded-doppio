@@ -185,7 +185,7 @@ theorem beq_window (i j : Nat) : (i == j) = (decide (i ≤ j) && decide (j < i +
   · have h1 : (i == j) = false := by simp [h]
     rw [h1]
     by_cases h2 : i ≤ j
-    · have h3 : ¬ j < i + 1 := by omega
+    · have h3 : ¬ j < i + 1 := by lia
       simp [h3]
     · simp [h2]
 

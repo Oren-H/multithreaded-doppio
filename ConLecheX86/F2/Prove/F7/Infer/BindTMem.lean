@@ -37,16 +37,16 @@ theorem bmem_text {y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD} {R :
     {w24 w16 : BitVec 64} (hq : q = r + 48#64) :
     BMem W pw y R ra t xc φc r q pi nm fw sw w24 w16 = TMem W pw y R ra t xc φc r q pi nm fw sw w24 w16 := by
   subst hq
-  have e0 : r + 48#64 - 48#64 = r := by bv_omega
-  have e1 : r + 48#64 - 40#64 = r + 8#64 := by bv_omega
-  have e2 : r + 48#64 - 32#64 = r + 16#64 := by bv_omega
-  have e3 : r + 48#64 - 24#64 = r + 24#64 := by bv_omega
-  have e4 : r + 48#64 - 16#64 = r + 32#64 := by bv_omega
-  have e5 : r + 48#64 - 8#64 = r + 40#64 := by bv_omega
+  have e0 : r + 48#64 - 48#64 = r := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e1 : r + 48#64 - 40#64 = r + 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : r + 48#64 - 32#64 = r + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : r + 48#64 - 24#64 = r + 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : r + 48#64 - 16#64 = r + 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : r + 48#64 - 8#64 = r + 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e6 : r + 48#64 + BitVec.ofNat 64 nm * 4#64 = r + 48#64 + BitVec.ofNat 64 (4 * nm) := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-    omega
+    lia
   simp only [BMem, TMem, e0, e1, e2, e3, e4, e5, e6]
 
 end

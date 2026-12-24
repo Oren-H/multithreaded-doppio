@@ -471,7 +471,7 @@ theorem _root_.ConLecheX86.Model.Store.WF.strLit_lt {st : Store} (hwf : st.WF) {
   have h2 := hwf.top_le
   have h3 := hwf.cap_le
   unfold litKid at hk
-  split at hk <;> simp only [byteMark, Handle] at * <;> omega
+  split at hk <;> simp only [byteMark, Handle] at * <;> lia
 
 theorem addNode_ext {st : Store} (hwf : st.WF) (v : Node) : Ext st (addNode st v) := by
   refine ⟨fun g ent he => ?_, Nat.le_add_right _ _, rfl, rfl⟩

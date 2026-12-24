@@ -70,7 +70,7 @@ theorem st_withOpen {T : Handle} {body : Handle → RM α} {first : Bool} (hb : 
   obtain ⟨-, hd, v, st, s₁, hi, hn, hr, rfl⟩ := OpenRun.withOpen_run h
   obtain ⟨k1, r1⟩ := hb v (putNameS first d v { s with store := st }) s₁ r hs hr
   have hlen : (padTo st.ctx d ++ [if d < 65536 then v else 0]).length = d + 1 := by
-    simp only [padTo, List.length_append, List.length_take, List.length_replicate, List.length_singleton]; omega
+    simp only [padTo, List.length_append, List.length_take, List.length_replicate, List.length_singleton]; lia
   have o1 : Low d s.opened (putNameS first d v { s with store := st }).opened := by
     show Low d s.opened (if d < 65536 then padTo s.opened d ++ [v] else s.opened)
     split
@@ -127,6 +127,22 @@ theorem st_memoU (L : Lim2) (fe : EnvV) (e : Bool) (sl : Slot) {body : Nat → H
     · exact st_bind (hb d i) (fun r => st_bind (st_putUM L fe e sl i r) (fun _ => st_pure _))
   · exact hb d i
 
+theorem st_putWM (L : Lim2) (fe : EnvV) (e : Bool) (c : BitVec 64) (k v : Handle) : St d (putWMF2 L fe e c k v) := by
+  unfold putWMF2
+  refine st_get_bind (fun _ => rfl) (fun s => ?_)
+  split
+  · exact st_putUM L fe e .whnf k v
+  · have h := fun s : RState => pass_xPutW (quietAt fe c k s) k fun x => { x with whnfP := some v }
+    exact st_pass ⟨fun s => (h s).up s, fun s => (h s).strict s, fun s => (h s).ctx s, fun s => (h s).opened s, fun s => (h s).lows s⟩
+
+theorem st_memoW (L : Lim2) (fe : EnvV) (e : Bool) {body : Nat → Handle → RM Handle} (hb : ∀ d i, St d (body d i)) (d : Nat) (i : Handle) :
+    St d (memoWF2 L fe e body d i) := by
+  unfold memoWF2
+  refine st_bind (st_probeU fe e .whnf i) (fun o => ?_)
+  split
+  · exact st_pure _
+  · exact st_get_bind (fun _ => rfl) (fun _ => st_bind (hb d i) (fun r => st_bind (st_putWM L fe e _ i r) (fun _ => st_pure _)))
+
 /-- **The knot has the law, at every level and in both towers, given its bodies.** -/
 theorem st_knotH (L : Lim2) (fe : EnvV) {B : Bodies} (hB : StBodies B) : ∀ (f : Nat) (e : Bool), StKnot (knotHF2 L fe B f e)
   | 0, _ => stKnot_exhausted
@@ -139,7 +155,7 @@ theorem st_knotH (L : Lim2) (fe : EnvV) {B : Bodies} (hB : StBodies B) : ∀ (f 
     refine st_get_bind (fun _ => rfl) (fun _ => ?_)
     split
     · exact st_pure _
-    · exact st_memoU L fe e .whnf (fun d i => hB.whnf e _ (st_knotH L fe hB f e) d i) d i
+    · exact st_memoW L fe e (fun d i => hB.whnf e _ (st_knotH L fe hB f e) d i) d i
 
 end Knot
 

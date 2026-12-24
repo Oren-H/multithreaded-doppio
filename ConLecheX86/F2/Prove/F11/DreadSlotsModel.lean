@@ -205,9 +205,9 @@ theorem inv_step {p : BlockShape} {fe : EnvV} {np n : Nat} {e0 : Handle} {s0 : �
     cases slot with
     | motive k => simp only [ConLecheX86.Prove.F11.Dread.SlotsModel.mpNext, ConLecheX86.Prove.F11.Dread.SlotsModel.motPosOf_snoc_motive, hlen, Nat.add_sub_cancel_left]
     | minor c cn ihs => simp only [ConLecheX86.Prove.F11.Dread.SlotsModel.mpNext, ConLecheX86.Prove.F11.Dread.SlotsModel.motPosOf_snoc_minor]
-  rw [← hmp, show n - (j + 1) = n - j - 1 by omega, show np + (j + 1) = np + j + 1 by omega] at h
+  rw [← hmp, show n - (j + 1) = n - j - 1 by lia, show np + (j + 1) = np + j + 1 by lia] at h
   have hs := slots_step (m := n - j - 1) hv h1 h2 h3 h
-  rw [show n - j - 1 + 1 = n - j by omega] at hs
+  rw [show n - j - 1 + 1 = n - j by lia] at hs
   rw [hinv _ _ hs]
   cases r <;> simp
 
@@ -230,7 +230,7 @@ theorem inv_notpi {p : BlockShape} {fe : EnvV} {np n : Nat} {e0 : Handle} {s0 : 
     (hv : (IndCtx.store s).viewE? e = some w) (hne : ∀ a b, w ≠ .forallE a b) :
     (classReadSlotsF2 (σ := σ) p fe np n [] np e0).run s0 = .ok (none, s) := by
   refine inv_none hinv ?_
-  rw [show n - j = (n - j - 1) + 1 by omega]
+  rw [show n - j = (n - j - 1) + 1 by lia]
   exact slots_notpi hv hne
 
 /-- At a binder whose domain reads as `none`. -/
@@ -240,7 +240,7 @@ theorem inv_slot_none {p : BlockShape} {fe : EnvV} {np n : Nat} {e0 : Handle} {s
     (h1 : (classReadSlotF2 (σ := σ) p fe np (motPosOf sls) (np + j) dom).run s = .ok (none, s1)) :
     (classReadSlotsF2 (σ := σ) p fe np n [] np e0).run s0 = .ok (none, s1) := by
   refine inv_none hinv ?_
-  rw [show n - j = (n - j - 1) + 1 by omega]
+  rw [show n - j = (n - j - 1) + 1 by lia]
   exact slots_slot_none hv h1
 
 end ConLecheX86.F2.Prove.F11.Dread.SlotsModel

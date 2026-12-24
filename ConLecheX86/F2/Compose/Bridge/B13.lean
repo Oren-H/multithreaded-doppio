@@ -48,7 +48,7 @@ theorem ensureSortRm_of_ensureSortC {T : ConLecheX86.F2.Prove.F11.TierI} {nd : N
   ·
     refine ⟨h14, h15, hregs, hrep, hφn, hφt, hslack, ?_⟩
     show y.lo.toNat + 16 ≤ t.noMem.regs.rsp.toBitVec.toNat
-    omega
+    lia
   ·
     exact hacc
   ·

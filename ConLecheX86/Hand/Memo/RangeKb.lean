@@ -31,45 +31,45 @@ theorem r_kb : r_kb_stmt := by
   have hw0 : x.vs.length ≤ 12 → (s.regs.rdx.toBitVec + s.regs.rcx.toBitVec * 8#64) <<< 32 |||
       s.regs.rdi.toBitVec = kv (kw2 x t) 0 := by
     intro h12
-    rw [kv_w0, w0_eq (by omega) hrdiS, hdxS, hcx, hdi]
+    rw [kv_w0, w0_eq (by lia) hrdiS, hdxS, hcx, hdi]
   simp only [MemF, Cells, ← words32_eq]
   rw [← hsiv]
   xrun hk
   ·
     have hk13 := km1_gt (c := 11) (d := s.regs.rdx.toBitVec) (by decide) (by rw [← hr8]; assumption)
     xcut .kl
-    · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hcut, hcxs⟩, by omega, hr8⟩
+    · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hcut, hcxs⟩, by lia, hr8⟩
     · simp only [MemF, Cells, ← words32_eq]
       rw [← hsiv]
       xsep hm
   ·
     have hk12 := km1_le (c := 11) (d := s.regs.rdx.toBitVec) (by decide) (by rw [← hr8]; assumption)
-    have h12 : x.vs.length ≤ 12 := by omega
-    have h4 : 4 < x.vs.length := by omega
-    have hL : Live x t := ⟨by omega, hcut⟩
+    have h12 : x.vs.length ≤ 12 := by lia
+    have h4 : 4 < x.vs.length := by lia
+    have hL : Live x t := ⟨by lia, hcut⟩
     xrun hk
     ·
       have h5 : x.vs.length = 5 := by
-        have := toNat_of_eq (by assumption : s.regs.rdx.toBitVec = 5#64) (by omega)
-        omega
+        have := toNat_of_eq (by assumption : s.regs.rdx.toBitVec = 5#64) (by lia)
+        lia
       xcut .kba
-      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hcxs⟩, ⟨by omega, by omega⟩, hw0 h12, ?_, ?_, ?_⟩
-        · exact u64_kv x t (n := 1) rfl (by omega) (by omega) (by omega) (by omega)
-        · exact u64_kv x t (n := 2) rfl (by omega) (by omega) (by omega) (by omega)
-        · exact one_kv x t (n := 3) (by omega) (by omega) (by omega) (by omega) (by omega)
+      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hcxs⟩, ⟨by lia, by lia⟩, hw0 h12, ?_, ?_, ?_⟩
+        · exact u64_kv x t (n := 1) rfl (by lia) (by lia) (by lia) (by lia)
+        · exact u64_kv x t (n := 2) rfl (by lia) (by lia) (by lia) (by lia)
+        · exact one_kv x t (n := 3) (by lia) (by lia) (by lia) (by lia) (by lia)
       · simp only [MemF, Cells, ← words32_eq]
         rw [← hsiv]
         xsep hm
     ·
       have h6 : x.vs.length ≠ 5 := by
-        have := ne_of_beq (by assumption : (s.regs.rdx.toBitVec == 5#64) = false) (by omega)
-        omega
+        have := ne_of_beq (by assumption : (s.regs.rdx.toBitVec == 5#64) = false) (by lia)
+        lia
       xrun hk
       xcut .kba
-      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hcxs⟩, ⟨by omega, by omega⟩, hw0 h12, ?_, ?_, ?_⟩
-        · exact u64_kv x t (n := 1) rfl (by omega) (by omega) (by omega) (by omega)
-        · exact u64_kv x t (n := 2) rfl (by omega) (by omega) (by omega) (by omega)
-        · exact u64_kv x t (n := 3) rfl (by omega) (by omega) (by omega) (by omega)
+      · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hcxs⟩, ⟨by lia, by lia⟩, hw0 h12, ?_, ?_, ?_⟩
+        · exact u64_kv x t (n := 1) rfl (by lia) (by lia) (by lia) (by lia)
+        · exact u64_kv x t (n := 2) rfl (by lia) (by lia) (by lia) (by lia)
+        · exact u64_kv x t (n := 3) rfl (by lia) (by lia) (by lia) (by lia)
       · simp only [MemF, Cells, ← words32_eq]
         rw [← hsiv]
         xsep hm

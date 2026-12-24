@@ -33,12 +33,12 @@ variable {P F : SepProp} {a r : BitVec 64} {ws : List (BitVec 64)} {j : Nat}
 /-- `movq e(%r)`: word `j` of the list. -/
 theorem rd_at (e : BitVec 64) (h : P ⊢ (a ↦₆₄* ws) ∗ F) (he : (r + e - a).toNat = 8 * j) (hj : j < ws.length) :
     X86WP.MemRd (Satisfies P) (r + e) .W64 (ws.getD ((r + e - a).toNat / 8) 0#64) :=
-  MemRd.of_words64_in h rfl (by rw [he]; omega) (by rw [he]; omega)
+  MemRd.of_words64_in h rfl (by rw [he]; lia) (by rw [he]; lia)
 
 /-- `movq (%r)`: word `j` of the list. -/
 theorem rd_at0 (h : P ⊢ (a ↦₆₄* ws) ∗ F) (he : (r - a).toNat = 8 * j) (hj : j < ws.length) :
     X86WP.MemRd (Satisfies P) r .W64 (ws.getD ((r - a).toNat / 8) 0#64) :=
-  MemRd.of_words64_in h rfl (by rw [he]; omega) (by rw [he]; omega)
+  MemRd.of_words64_in h rfl (by rw [he]; lia) (by rw [he]; lia)
 
 /-- `movq c(%a)`: word `j` of the list at `a`, for `c = 8 j`. -/
 theorem rd_word (c j : Nat) (h : P ⊢ (a ↦₆₄* ws) ∗ F) (hc : c = 8 * j) (hj : j < ws.length) (hl : c < 2 ^ 64) :
@@ -51,12 +51,12 @@ theorem rd_word (c j : Nat) (h : P ⊢ (a ↦₆₄* ws) ∗ F) (hc : c = 8 * j)
 /-- `movq v, e(%r)`: word `j` of the list becomes `v`. -/
 theorem wr_at (e v : BitVec 64) (h : P ⊢ (a ↦₆₄* ws) ∗ F) (he : (r + e - a).toNat = 8 * j) (hj : j < ws.length) :
     X86WP.MemWr (Satisfies P) (r + e) .W64 v (Satisfies ((a ↦₆₄* ws.set ((r + e - a).toNat / 8) v) ∗ F)) :=
-  MemWr.of_words64_in h rfl (by rw [he]; omega) (by rw [he]; omega)
+  MemWr.of_words64_in h rfl (by rw [he]; lia) (by rw [he]; lia)
 
 /-- `movq v, (%r)`: word `j` of the list becomes `v`. -/
 theorem wr_at0 (v : BitVec 64) (h : P ⊢ (a ↦₆₄* ws) ∗ F) (he : (r - a).toNat = 8 * j) (hj : j < ws.length) :
     X86WP.MemWr (Satisfies P) r .W64 v (Satisfies ((a ↦₆₄* ws.set ((r - a).toNat / 8) v) ∗ F)) :=
-  MemWr.of_words64_in h rfl (by rw [he]; omega) (by rw [he]; omega)
+  MemWr.of_words64_in h rfl (by rw [he]; lia) (by rw [he]; lia)
 
 /-- A load at `ea`, word `j` of the list: the index as it stands in the model. -/
 theorem rd_to {ea : BitVec 64} (h : P ⊢ (a ↦₆₄* ws) ∗ F) (he : (ea - a).toNat = 8 * j) (hj : j < ws.length) :
@@ -67,12 +67,12 @@ theorem rd_to {ea : BitVec 64} (h : P ⊢ (a ↦₆₄* ws) ∗ F) (he : (ea - a
 /-- The place of `r + e` when `r` is word `q` of the list. -/
 theorem off_at {e : BitVec 64} {q c L : Nat} (hr : r.toNat = a.toNat + 8 * q) (he : e.toNat = 8 * c) (hc : q + c < L)
     (hL : a.toNat + 8 * L < 2 ^ 64) : (r + e - a).toNat = 8 * (q + c) := by
-  simp only [BitVec.toNat_sub, BitVec.toNat_add, he]; omega
+  simp only [BitVec.toNat_sub, BitVec.toNat_add, he]; lia
 
 /-- The place of `r` when `r` is word `q` of the list. -/
 theorem off_at0 {q L : Nat} (hr : r.toNat = a.toNat + 8 * q) (hc : q < L) (hL : a.toNat + 8 * L < 2 ^ 64) :
     (r - a).toNat = 8 * q := by
-  simp only [BitVec.toNat_sub]; omega
+  simp only [BitVec.toNat_sub]; lia
 
 variable [XHost] {N n : Nat}
 

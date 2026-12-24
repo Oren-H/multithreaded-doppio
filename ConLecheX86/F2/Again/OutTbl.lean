@@ -1,4 +1,5 @@
 import ConLecheX86.F2.Again.OutSupp
+import ConLecheX86.F2.Prove.Kept.SecondUse
 
 open Kraken.X64
 
@@ -26,6 +27,8 @@ theorem z_pwm (L : Nat) : inZero (small L).pwm 16777216 = true := (by decide : i
 theorem z_ask (L : Nat) : inZero (small L).ask 33554432 = true := (by decide : inZero (small 0).ask 33554432 = true)
 
 theorem z_pair2 (L : Nat) : inZero (small L).pair2 268435456 = true := (by decide : inZero (small 0).pair2 268435456 = true)
+
+theorem z_x2 (L : Nat) : inZero (small L).x2 134217728 = true := (by decide : inZero (small 0).x2 134217728 = true)
 
 theorem z_xmap (L : Nat) : inZero (small L).xmap 268435456 = true :=
   (congrArg (inZero · 268435456) (rfl : (small L).xmap = 2885681152)).trans (by decide : inZero 2885681152 268435456 = true)
@@ -67,7 +70,7 @@ theorem pow_num {k b n : Nat} (h : k ≤ b) (hn : 2 ^ b = n) : 2 ^ k ≤ n := hn
 def frFixed (S : BitVec 64) (f : FrImg) : SepProp :=
   (ConLecheX86.Hand.Kept.FrLpu.cells S f.lpu ∗ ConLecheX86.Hand.Kept.FrLx.cells S f.lx ∗ ConLecheX86.Hand.Kept.FrWsc.cells S f.wsc ∗ ConLecheX86.Hand.Kept.FrLlq.cells S f.llq ∗
     ConLecheX86.Hand.Kept.FrPwm.cells S f.pwm ∗ ConLecheX86.Hand.Kept.FrXs.tabCells S f.xs ∗ ConLecheX86.Hand.Kept.FrCtx.cells S f.ctx ∗ ConLecheX86.Hand.Kept.FrAsk.cells S f.ask ∗
-    ConLecheX86.Hand.Kept.FrHome.cells S f.home) ∗ (((S + 680#64) ↦₆₄ f.xs.top) ∗ ((S + 688#64) ↦₆₄ f.xs.lim)) ∗
+    ConLecheX86.Hand.Kept.FrHome.cells S f.home ∗ ((S + 3888#64) ↦₃₂ f.len)) ∗ (((S + 680#64) ↦₆₄ f.xs.top) ∗ ((S + 688#64) ↦₆₄ f.xs.lim)) ∗
     (((S + 58265664#64) ↦₆₄ f.later.n) ∗ ((S + 58265672#64) ↦₆₄ f.later.sum) ∗ ((S + 58265680#64) ↦₆₄ f.later.cnt))
 
 theorem frCells_split (S : BitVec 64) (f : FrImg) :
@@ -119,7 +122,8 @@ theorem frFixed_out (L : Nat) (xb xl : BitVec 64) :
     (zero_out (by decide)) (zero_out (by decide))) ?_
   refine supp_sepConj (ask_cells_supp p.S _ (by simp only [frEntry, ConLecheX86.Hand.Kept.FrAsk.entry, List.length_replicate]) (by simp only [frEntry, ConLecheX86.Hand.Kept.FrAsk.entry, List.length_replicate])
     (by simp only [frEntry, ConLecheX86.Hand.Kept.FrAsk.entry, List.length_replicate]) (zero_out (by decide)) (zero_out (by decide)) (blk_out (by decide)) (zero_out (z_ask L))) ?_
-  exact home_cells_supp p.S _ (by simp only [frEntry, ConLecheX86.Hand.Kept.FrHome.entry, List.length_replicate]) (blk_out (by decide)) (blk_out (by decide)) (zero_out (z_pair2 L))
+  exact supp_sepConj (home_cells_supp p.S _ (by simp only [frEntry, ConLecheX86.Hand.Kept.FrHome.entry, List.length_replicate]) (blk_out (by decide)) (blk_out (by decide)) (zero_out (z_pair2 L)))
+    (ConLecheX86.Hand.Kept.FrSupp.len_cell_supp p.S _ (blk_out (by decide)))
 
 /-- **The memo field's cells at the entry image**, when the instantiation memo's used part is one of the stretches. -/
 theorem tblFixed_out (L inl : Nat) (hib : p.ib = p.S + BitVec.ofNat 64 (small L).inst) (hn : p.n = 8 * (2 ^ lgInstM (small L) inl + 2 ^ lgInstM (small L) inl)) :
@@ -135,94 +139,120 @@ theorem tblFixed_out (L inl : Nat) (hib : p.ib = p.S + BitVec.ofNat 64 (small L)
         supp_sepConj (wd32 3640 _ (by decide)) <| supp_sepConj (wd32 3644 _ (by decide)) <| supp_sepConj (wd 3648 _ (by decide)) ?_))
     (supp_sepConj (wd 640 _ (by decide)) (frFixed_out L _ _))
   ·
-    refine supp_words64 _ _ (by rw [List.length_replicate]; omega) fun x b hx => hIN x b ?_
+    refine supp_words64 _ _ (by rw [List.length_replicate]; lia) fun x b hx => hIN x b ?_
     rw [List.length_replicate] at hx
     rw [hn]
     change (x - (p.S + BitVec.ofNat 64 (small L).inst)).toNat < 8 * 2 ^ lgInstM (small L) inl at hx
-    omega
+    lia
   ·
-    refine supp_words64 _ _ (by rw [List.length_replicate]; omega) fun x b hx => hIN x b ?_
+    refine supp_words64 _ _ (by rw [List.length_replicate]; lia) fun x b hx => hIN x b ?_
     rw [List.length_replicate] at hx
     rw [hn]
     change (x - (p.S + BitVec.ofNat 64 (small L).inst + BitVec.ofNat 64 (2 ^ lgInstM (small L) inl * 8))).toNat < 8 * 2 ^ lgInstM (small L) inl at hx
     generalize 2 ^ lgInstM (small L) inl = k at hx hlg ⊢
-    have hd : (BitVec.ofNat 64 (k * 8)).toNat = k * 8 := by rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (by omega)
+    have hd : (BitVec.ofNat 64 (k * 8)).toNat = k * 8 := by rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (by lia)
     generalize BitVec.ofNat 64 (k * 8) = d at hx hd
     generalize p.S + BitVec.ofNat 64 (small L).inst = c at hx ⊢
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   ·
     exact ar 2490368 147456 _ (by decide) (by decide) (by rw [List.length_replicate, LONG_WORDS_eq]; decide)
   ·
     have hl : (ConLecheX86.F2.Prove.Walk.Wn.numEntry).1.wn.length = 262144 := List.length_replicate
     exact ar 278921216 2097152 _ (by decide) (by decide) (by rw [hl]; decide)
 
+open ConLecheX86.F2.Prove.Kept.SecondX (X2Held X2HeldIs X2Rel X2Img X2Cells X1Cells x2Lg)
+
+def X2Fixed (S b : BitVec 64) : SepProp :=
+  ((S + 3892#64) ↦₃₂ 0#32) ∗ ((S + 3876#64) ↦₃₂ BitVec.ofNat 32 1) ∗ ((S + 3880#64) ↦₆₄ b) ∗ (b ↦₆₄* List.replicate (2 ^ x2Lg) 0#64)
+
+def X2Fits (b : BitVec 64) : SepProp := ⌜b.toNat + ConLecheX86.F2.Prove.Kept.SecondX.x2Bytes < 2 ^ 64⌝
+
+theorem x2Held_empty (S b : BitVec 64) : X2Held S b ∅ = X2Fixed S b ∗ X2Fits b := by
+  refine SepProp.Entails.antisymm (sepExists_elim fun t => pure_elim fun ht => ?_) ?_
+  · obtain ⟨hr, rfl⟩ := ht
+    have h1 : t.top = 1 := hr.top.trans (by simp)
+    have hon : t.on = 0#32 := hr.on.trans (by simp)
+    have hws : t.ws = List.replicate (2 ^ x2Lg) 0#64 := by
+      refine List.eq_replicate_iff.mpr ⟨hr.len, fun w hw => ?_⟩
+      obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hw
+      have h2 := (hr.top_one h1).1 i (hr.len ▸ hi)
+      rwa [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi] at h2
+    unfold X2Cells
+    rw [h1, hon, hws]
+    exact entails_trans (pure_intro hr.wrap) (Entails.of_eq (sepConj_comm _ _))
+  · refine entails_trans (Entails.of_eq (sepConj_comm _ _)) (pure_elim fun hb => ?_)
+    exact ConLecheX86.F2.Prove.Kept.SecondX.held_intro (X2Rel.empty hb) rfl
+
 /-! ## The kept tables -/
 
 /-- The kept tables' cells but the limb space's words (`n` of them), the explicit stack's stretch and the entries of the questions asked later. -/
 def keptFixed (M : LMap) (S : BitVec 64) (k : KeptW) (n : Nat) : SepProp :=
-  XCells S k.x ∗ PairCells S k.p ∗ LGCells S k.l ∗ LitCell S k.lr ∗ DCells S oRuleB oRuleM oRuleS k.rule ∗ DCells S oLeqvB oLeqvM oLeqvS k.leqv ∗
+  X1Cells S k.x ∗ X2Fixed S k.x.base2 ∗ PairCells S k.p ∗ LGCells S k.l ∗ LitCell S k.lr ∗ DCells S oRuleB oRuleM oRuleS k.rule ∗ DCells S oLeqvB oLeqvM oLeqvS k.leqv ∗
     ((S + 928#64) ↦₆₄ k.wb) ∗ ((S + 532#64) ↦₃₂ k.gen) ∗ (k.wb ↦₆₄* k.walk) ∗
     ((S + 448#64) ↦₆₄ k.irTop) ∗ ((S + 456#64) ↦₆₄ k.irK) ∗ ((S + 464#64) ↦₃₂ k.irOne) ∗ ((S + 472#64) ↦₆₄ k.ilTop) ∗ ((S + 480#64) ↦₆₄ k.ilK) ∗
     (((S + 712#64) ↦₆₄ ConLecheX86.Prove.View.WholeM.limbW M.toLMap S) ∗ ((S + 720#64) ↦₆₄ BitVec.ofNat 64 n)) ∗ ConLecheX86.Prove.Nat.Node.BoolCells S k.bt k.bf ∗
     k.lbvI.cells S ∗ T1MCells S k.t1m ∗ T2MCells S k.t2m ∗ ((S + 3840#64) ↦₆₄ k.irK48) ∗ tblFixed S k.mem
 
-/-- **The kept tables' cells, taken apart.** -/
-theorem keptCells_split (M : LMap) (S B : BitVec 64) (k : KeptW) :
-    ConLecheX86.F2.Prove.View.WholeM.keptCellsW M S B k = keptFixed M S k k.lsp.length ∗ (ConLecheX86.Prove.View.WholeM.limbW M.toLMap S ↦₆₄* k.lsp) ∗
+theorem keptCells_split (M : LMap) (S B : BitVec 64) (k : KeptW) (h2 : k.x.m2 = ∅) (h3 : k.x.off2 = false) :
+    ConLecheX86.F2.Prove.View.WholeM.keptCellsW M S B k = keptFixed M S k k.lsp.length ∗ X2Fits k.x.base2 ∗ (ConLecheX86.Prove.View.WholeM.limbW M.toLMap S ↦₆₄* k.lsp) ∗
       (memRegion k.mem.fr.xs.top (k.mem.fr.xs.lim.toNat - k.mem.fr.xs.top.toNat) ∗ (X86WP.Heap.pointsToWords32 (S + 58720320#64) k.mem.fr.later.ws)) := by
   unfold ConLecheX86.F2.Prove.View.WholeM.keptCellsW ConLecheX86.F2.Prove.View.irTailW ConLecheX86.Prove.Nat.Node.LimbCells keptFixed
-  rw [tblAll_split]
+  rw [tblAll_split, ConLecheX86.F2.Prove.Kept.SecondX.xCells_two, h2, h3, ConLecheX86.F2.Prove.Kept.SecondX.heldIs_false, x2Held_empty]
   ac_rfl
 
 set_option maxHeartbeats 1000000 in
 /-- **The kept tables' cells at the entry image.** -/
-theorem keptFixed_out (L : Nat) (a : ConLecheX86.Check.CallArgs) (inl n : Nat) (lgx lgp lgs lg1 lg2 : Nat) (bt bf : BitVec 64) (lsp : List (BitVec 64))
+theorem keptFixed_out (L : Nat) (a : ConLecheX86.Check.CallArgs) (inl n : Nat) (lgx lgp lgs lg1 lg2 : Nat) (bt bf mk : BitVec 64) (lsp : List (BitVec 64))
     (hx : lgx ≤ (small L).xmapMaxLog) (hp : lgp ≤ (small L).pairMaxLog) (hs : lgs ≤ (small L).sideMaxLog) (h1 : lg1 ≤ (small L).t1mMaxLog) (h2 : lg2 ≤ (small L).t2mMaxLog)
     (hS : ConLecheX86.Prove.F9.ClCheck.Wof a = p.S)
     (hib : p.ib = p.S + BitVec.ofNat 64 (small L).inst) (hn : p.n = 8 * (2 ^ lgInstM (small L) inl + 2 ^ lgInstM (small L) inl)) :
-    Supp (Kq p) (keptFixed (small L) p.S (keptEntry (small L) p.S lgx lgp lgs lg1 lg2 bt bf lsp (lZ (small L) a) (liZ (small L) a) (ConLecheX86.Hand.KeptTblEntry.tblEntry (small L) p.S inl)) n) := by
+    Supp (Kq p) (keptFixed (small L) p.S (keptEntry (small L) p.S lgx lgp lgs lg1 lg2 bt bf lsp (lZ (small L) a) (liZ (small L) a) (ConLecheX86.Hand.KeptTblEntry.tblEntry (small L) p.S inl) mk) n) := by
   unfold keptFixed
   dsimp only [keptEntry, lZ, liZ, ConLecheX86.F2.Prove.View.t1Entry, ConLecheX86.F2.Prove.View.sideEntry, ConLecheX86.F2.Prove.View.KeptW.lbvI]
   rw [hS]
   refine supp_sepConj ?_ (supp_sepConj ?_ (supp_sepConj ?_ (supp_sepConj ?_ (supp_sepConj ?_
     (supp_sepConj ?_ (supp_sepConj ?_ (supp_sepConj ?_ (supp_sepConj ?_ (supp_sepConj ?_ (supp_sepConj ?_
     (supp_sepConj ?_ (supp_sepConj ?_ (supp_sepConj ?_ (supp_sepConj ?_ (supp_sepConj ?_ (supp_sepConj ?_
-    (supp_sepConj ?_ (supp_sepConj ?_ (supp_sepConj ?_ ?_)))))))))))))))))))
-  · unfold ConLecheX86.Prove.Kept.XCells
+    (supp_sepConj ?_ (supp_sepConj ?_ (supp_sepConj ?_ (supp_sepConj ?_ ?_))))))))))))))))))))
+  · unfold X1Cells
     refine supp_sepConj (wd 552 _ (by decide)) <| supp_sepConj (wd 560 _ (by decide)) <| supp_sepConj (wd 568 _ (by decide)) <| supp_sepConj (wd 576 _ (by decide)) <|
       supp_sepConj (wd 584 _ (by decide)) <| supp_sepConj (wd 880 _ (by decide)) <| supp_sepConj (wd 888 _ (by decide)) <| supp_sepConj (wd 2152 _ (by decide)) <|
       supp_sepConj (ar (small L).xmap 268435456 _ (z_xmap L) (by decide) ?_) (ar (small L).xrec 536870912 _ (z_xrec L) (by decide) ?_)
     · simp only [List.length_replicate]
       have := pow_num (b := 25) (n := 33554432) hx (by decide)
-      omega
+      lia
     · simp only [List.length_replicate]
       have : (small L).cXrec = 16777216 := rfl
-      omega
+      lia
+  · unfold X2Fixed
+    exact supp_sepConj (wd32 3892 _ (by decide)) <| supp_sepConj (wd32 3876 _ (by decide)) <| supp_sepConj (wd 3880 _ (by decide)) <|
+      ar (small L).x2 134217728 _ (z_x2 L) (by decide) (by rw [List.length_replicate]; decide)
   · unfold ConLecheX86.Prove.Kept.PairCells
     refine supp_sepConj (wd 600 _ (by decide)) <| supp_sepConj (wd 896 _ (by decide)) <|
       supp_sepConj (ar (small L).pair 134217728 _ (z_pair L) (by decide) ?_) (wd 592 _ (by decide))
     simp only [List.length_replicate]
     have := pow_num (b := 22) (n := 4194304) hp (by decide)
-    omega
+    lia
   · unfold ConLecheX86.Prove.Kept.LGCells ConLecheX86.Prove.Kept.LCells
     refine supp_sepConj (supp_sepConj (wd 664 _ (by decide)) <| supp_sepConj (wd 1480 _ (by decide)) <|
       supp_sepConj (ar (small L).lmemo 67108864 _ (z_lmemo L) (by decide) ?_) (wd 656 _ (by decide))) (wd32 528 _ (by decide))
     simp only [List.length_replicate]
     have := pow_num (b := 21) (n := 2097152) (lgLocal_le a.b.size) (by decide)
-    omega
+    lia
   · exact wd 704 _ (by decide)
   · unfold ConLecheX86.Prove.Kept.DCells
-    refine supp_sepConj (wd 904 _ (by decide)) <| supp_sepConj (wd 608 _ (by decide)) <| supp_sepConj (wd 616 _ (by decide))
-      (ar (small L).rulet 16777216 _ (z_rulet L) (by decide) ?_)
+    refine supp_sepConj (wd 904 _ (by decide)) <| supp_sepConj (wd 608 _ (by decide)) <| supp_sepConj (wd 616 _ (by decide)) <|
+      supp_sepConj (ar (small L).rulet 16777216 _ (z_rulet L) (by decide) ?_)
+        (ar 56098816 524288 _ (by decide) (by decide) (by rw [List.length_replicate, ConLecheX86.Prove.Kept.SPARE_WORDS_eq]; decide))
     simp only [List.length_replicate]
     have := pow_num (b := 20) (n := 1048576) hs (by decide)
-    omega
+    lia
   · unfold ConLecheX86.Prove.Kept.DCells
-    refine supp_sepConj (wd 912 _ (by decide)) <| supp_sepConj (wd 624 _ (by decide)) <| supp_sepConj (wd 632 _ (by decide))
-      (ar (small L).leqv 16777216 _ (z_leqv L) (by decide) ?_)
+    refine supp_sepConj (wd 912 _ (by decide)) <| supp_sepConj (wd 624 _ (by decide)) <| supp_sepConj (wd 632 _ (by decide)) <|
+      supp_sepConj (ar (small L).leqv 16777216 _ (z_leqv L) (by decide) ?_) supp_emp
     simp only [List.length_replicate]
     have := pow_num (b := 20) (n := 1048576) hs (by decide)
-    omega
+    lia
   · exact wd 928 _ (by decide)
   · exact wd32 532 _ (by decide)
   · refine ar (small L).walk 16777216 _ (z_walk L) (by decide) ?_
@@ -244,13 +274,13 @@ theorem keptFixed_out (L : Nat) (a : ConLecheX86.Check.CallArgs) (inl n : Nat) (
       (ar32 ((small L).arena - ConLecheX86.F2.Prove.F0.LayoutMap.T1B_BYTES) 268435456 _ (z_t1b L) (by decide) (by rw [List.length_replicate]; decide))
     simp only [List.length_replicate]
     have := pow_num (b := 26) (n := 67108864) h1 (by decide)
-    omega
+    lia
   · unfold ConLecheX86.Prove.Store.T2MCells ConLecheX86.Prove.Store.SideCells
     refine supp_sepConj (wd 1496 _ (by decide)) <| supp_sepConj (wd 1504 _ (by decide)) <| supp_sepConj (wd 1512 _ (by decide)) <|
       supp_sepConj (wd 1520 _ (by decide)) <| supp_sepConj (wd 1528 _ (by decide)) (ar (small L).t2m 268435456 _ (z_t2m L) (by decide) ?_)
     simp only [List.length_replicate]
     have := pow_num (b := 25) (n := 33554432) h2 (by decide)
-    omega
+    lia
   · exact wd 3840 _ (by decide)
   · exact tblFixed_out L inl hib hn
 

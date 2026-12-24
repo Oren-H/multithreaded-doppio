@@ -61,7 +61,7 @@ theorem rd_fld {P F : SepProp} {a r : BitVec 64} {ws : List (BitVec 64)} {o j b 
 theorem rd_fld0 {P F : SepProp} {a r : BitVec 64} {ws : List (BitVec 64)} {o : Nat} {w : Width}
     (h : P ⊢ (a ↦₆₄* ws) ∗ F) (hr : r = a + BitVec.ofNat 64 (8 * o)) (hj : o < ws.length) (hw : w.bytes ≤ 8) :
     MemRd (Satisfies P) r w (BitVec.ofNat w.bits (Store.fld (ws.getD o 0#64) 0 w.bits)) := by
-  have hm := rd_fld (j := 0) (b := 0) (c := 0) (w := w) h hr rfl (by omega) (by omega)
+  have hm := rd_fld (j := 0) (b := 0) (c := 0) (w := w) h hr rfl (by lia) (by lia)
   simp only [BitVec.add_zero, Nat.add_zero, Nat.mul_zero] at hm
   exact hm
 
@@ -69,9 +69,9 @@ theorem rdok_fld [XHost] {a r : BitVec 64} {N o c n : Nat} (hw : WrOK a N) (hr :
     (hb : 8 * o + c + n ≤ N) (hN : N < 2 ^ 64) : RdOK (r + BitVec.ofNat 64 c) n := by
   refine RdOK.within_wr hw ?_
   have e : r + BitVec.ofNat 64 c - a = BitVec.ofNat 64 (8 * o + c) := by
-    rw [hr, BitVec.ofNat_add]; bv_omega
-  rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
-  omega
+    rw [hr, BitVec.ofNat_add]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
+  lia
 
 theorem rdok_fld0 [XHost] {a r : BitVec 64} {N o n : Nat} (hw : WrOK a N) (hr : r = a + BitVec.ofNat 64 (8 * o))
     (hb : 8 * o + n ≤ N) (hN : N < 2 ^ 64) : RdOK r n := by
@@ -167,13 +167,13 @@ theorem and256 (w : BitVec 64) : (BitVec.setWidth 32 w &&& 256#32).toNat = Store
   rw [BitVec.toNat_and, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
   rw [land_shifted_mask _ 1 8 (by decide)]
   simp only [X86WP.Heap.fld, Store.fld]
-  omega
+  lia
 
 theorem and65536 (w : BitVec 64) : (BitVec.setWidth 32 w &&& 65536#32).toNat = Store.fld w 16 1 * 65536 := by
   rw [BitVec.toNat_and, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
   rw [land_shifted_mask _ 1 16 (by decide)]
   simp only [X86WP.Heap.fld, Store.fld]
-  omega
+  lia
 
 theorem bit8_ne0 {w : BitVec 64} {v : Bool} (hv : BitIs w 8 v)
     (h : (BitVec.setWidth 32 w &&& 256#32 == 0#32) = false) : v = true := by

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.Prove.View.Whole
@@ -61,6 +61,6 @@ theorem supply_ib_rule_agree [XHost] (T : TierI)
     {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_stream_rules_check k) (nd : Nat)
     (hnd : 160 ≤ nd) :
     (ConLecheX86.F2.Prove.F11.ruleAgreeIC T nd).Meets 0 (Kraken.Labels.label! "ib_rule_agree") :=
-  ConLecheX86.F2.Prove.F11.StreamPre.ib_rule_agree_meets T hk nd 128 (hP 128 (Nat.le_refl 128)) hI hD (by omega)
+  ConLecheX86.F2.Prove.F11.StreamPre.ib_rule_agree_meets T hk nd 128 (hP 128 (Nat.le_refl 128)) hI hD (by lia)
 
 end ConLecheX86.F2.Compose.Supply.StepStream

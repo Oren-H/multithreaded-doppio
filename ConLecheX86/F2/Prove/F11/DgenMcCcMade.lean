@@ -81,7 +81,7 @@ theorem gFc_slot (a : IArgs T GA) (g : G T) (i : Nat) (hi : i ≠ 7) : slotW T (
 
 omit [XHost] in
 theorem gFc_slot7 (a : IArgs T GA) (g : G T) (hw : g.w.length = 11) : slotW T (gFc T a g) 7 = g.rt := by
-  simp only [slotW, gFc, List.getD_eq_getElem?_getD, List.getElem?_set_self (show 7 < g.w.length by omega),
+  simp only [slotW, gFc, List.getD_eq_getElem?_getD, List.getElem?_set_self (show 7 < g.w.length by lia),
     Option.getD_some]
 
 /-! ## The records of `cc` read slots 4, 5, 6, `ms2` and `ctors` only -/
@@ -135,7 +135,7 @@ theorem made_cc_fc_C (nd : Nat) (a : IArgs T GA) : ∀ g : G T, EntOK T (P0C T n
   intro g hent _ _ hw _ _ hrt hR hfit hrt' _
   have h7 := gFc_slot7 T a g hw
   have hwr : WrOK g.rt (4 * nCls T a) :=
-    ftC_roomW T (P0C T nd) a hent g.rt _ hrt (by have := hR.le2; omega)
+    ftC_roomW T (P0C T nd) a hent g.rt _ hrt (by have := hR.le2; lia)
   show ccMade T a g (callsPart T a g g.rt) ∗ memRegion g.rt (round8 (4 * nCls T a)) ⊢
     ccMade T a (gFc T a g) (callsPart T a (gFc T a g) (slotW T (gFc T a g) 7)) ∗ fcPart T a (gFc T a g) 0
   rw [h7, callsPart_congr T a g (gFc T a g) g.rt (gFc_slot T a g 4 (by decide)) (gFc_slot T a g 5 (by decide))
@@ -157,6 +157,6 @@ theorem laws_P0C (nd : Nat) (a : IArgs T GA)
         G4T.MinorSlot.RdFits a.a.rd Ps ∧ nCls T a < 2 ^ 32 ∧ RdOK a.a.rdA 8 ∧ RdOK a.a.slotsA (24 * nSlots T a)) :
     Laws T (P0C T nd) a :=
   ⟨made_mc_step_C T nd a, made_mc_cc_C T nd a, made_cc_step_C T nd a, made_cc_C T nd a, made_cc_fc_C T nd a, hxc,
-    by show 128 ≤ nd + 128; omega⟩
+    by show 128 ≤ nd + 128; lia⟩
 
 end ConLecheX86.F2.Prove.F11.Dgen.RMcCc

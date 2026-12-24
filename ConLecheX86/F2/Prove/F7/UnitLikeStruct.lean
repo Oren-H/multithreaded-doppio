@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.Hand.Lx.UlsCode
 import ConLecheX86.F2.Prove.F7.UnitLikeStructE
 import ConLecheX86.F2.Prove.F7.UnitLikeStructOpen
@@ -55,7 +55,7 @@ theorem unit_like_struct_meets_code {k : Nat} (hk : XInfixAt UnitLikeStruct.code
     (hul : (unitLikeLoopC W K n f).Meets 0 (Kraken.Labels.label! "unit_like_loop")) :
     (unitLikeStructC W K n f).Meets 0 (Kraken.Labels.label! "unit_like_struct") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts W K n f x R ra t).runs_label
     (fun
@@ -65,7 +65,7 @@ theorem unit_like_struct_meets_code {k : Nat} (hk : XInfixAt UnitLikeStruct.code
       | .opn j dc cur dom body σc xc φc => r_open W K hk n f nd hnd hV hfv hin x R ra t j dc cur dom body σc xc φc)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
 
-theorem unit_like_struct_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.unit_like_loop k) (n f nd : Nat)
+theorem unit_like_struct_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.unit_like_loop k) (n f nd : Nat)
     (hnd : nd ≤ 65536) (ndX : Nat) (hndX : ndX ≤ 65536)
     (hK : KnotMeets (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n)
     (hef : ConLecheX86.Hand.Lx.EnvFindP.envFindPC.Meets 0 (Kraken.Labels.label! "env_find"))

@@ -91,7 +91,7 @@ theorem fr_ok_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Mach
   have hmo : g'.w.mode = BitVec.ofNat 64 g'.s.mode := hhw.mode
   have hm64 : g'.s.mode < 2 ^ 32 := by
     obtain ⟨_, _, _, _, _, hmade, -⟩ := fr_facts hfr hmd
-    have := (RecIn.of_made hAw hmade).hi; omega
+    have := (RecIn.of_made hAw hmade).hi; lia
   obtain rfl := hw.rbp
   have hp : PtrAt (slotAt q.regs.rbp.toBitVec j) q.regs.rbp.toBitVec j := ⟨rfl⟩
   have ha1 := slot_wr hac hj (IsSlot.here hp)
@@ -104,7 +104,7 @@ theorem fr_ok_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Mach
     rename_i hz
     have := congrArg BitVec.toNat hz
     rw [ofNat64_toNat hm64] at this
-    exact absurd (show g'.s.mode = 0 from this) (by omega)
+    exact absurd (show g'.s.mode = 0 from this) (by lia)
   refine wpS_rdiV (v := slotAt q.regs.rbp.toBitVec j) hdi ?_
   xstep 4
   case ht =>

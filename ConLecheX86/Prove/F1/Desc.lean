@@ -128,7 +128,7 @@ def descWords (k : Nat) : List (BitVec 64) := tabWords (tabOf k)
 theorem flatMap_rowWords_length (rs : List Row) : (rs.flatMap rowWords).length = 4 * rs.length := by
   induction rs with
   | nil => rfl
-  | cons r rs ih => simp only [List.flatMap_cons, List.length_append, ih, List.length_cons]; simp [rowWords]; omega
+  | cons r rs ih => simp only [List.flatMap_cons, List.length_append, ih, List.length_cons]; simp [rowWords]; lia
 
 theorem tabWords_length (t : Tab) : (tabWords t).length = 4 + 4 * t.rows.length := by
   simp only [tabWords, List.length_append, flatMap_rowWords_length]; rfl
@@ -188,7 +188,7 @@ theorem descImg_pick {k : Nat} (hk : 1 ≤ k ∧ k ≤ 5) :
     ∃ F, DescImg ⊢ (descAddr k ↦₆₄ᵣ* descWords k) ∗ F := by
   obtain ⟨h1, h5⟩ := hk
   unfold DescImg
-  rcases (show k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 by omega) with rfl | rfl | rfl | rfl | rfl
+  rcases (show k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 by lia) with rfl | rfl | rfl | rfl | rfl
   · exact ⟨_, SepProp.entails_refl _⟩
   all_goals exact ⟨_, by xent⟩
 
@@ -196,7 +196,7 @@ theorem descImg_pick {k : Nat} (hk : 1 ≤ k ∧ k ≤ 5) :
 theorem descAcc_of {k : Nat} (hk : 1 ≤ k ∧ k ≤ 5) (h : DescAcc) :
     X86WP.RdOK (descAddr k) (8 * (descWords k).length) := by
   obtain ⟨h1, h5⟩ := hk
-  rcases (show k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 by omega) with rfl | rfl | rfl | rfl | rfl
+  rcases (show k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 by lia) with rfl | rfl | rfl | rfl | rfl
   · exact h.1
   · exact h.2.1
   · exact h.2.2.1

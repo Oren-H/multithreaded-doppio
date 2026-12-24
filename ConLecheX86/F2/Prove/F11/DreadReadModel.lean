@@ -129,7 +129,7 @@ theorem readRest_nil (nP : Nat) (sls : List ClassSlot) (cs : List Nat) (s : σ) 
 
 theorem addWord_ok {a b : Nat} (h : a + b < 2 ^ 64) (s : σ) : (addWord a b : AM σ Nat) s = .ok (a + b, s) := by
   unfold addWord
-  rw [ite_eq_right_iff.mpr (by intro h; omega)]; rfl
+  rw [ite_eq_right_iff.mpr (by intro h; lia)]; rfl
 
 theorem am_bind_err {α β : Type} {m : AM σ α} {f : α → AM σ β} {s : σ} {x : Exit} (h : m s = .error x) :
     (m >>= f) s = .error x := by
@@ -261,7 +261,7 @@ theorem frameDown13 {lo r : BitVec 64} (hlo : lo.toNat + 104 ≤ r.toNat) :
         memRegion (r - 8#64) 8 ∗ memRegion lo ((r - 104#64).toNat - lo.toNat) := by
   have hr := r.isLt
   have h104 : (r - 104#64).toNat = r.toNat - 104 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [memRegion_split_below (n := 104) hlo]
   rw [show r.toNat - 104 - lo.toNat = (r - 104#64).toNat - lo.toNat by rw [h104]]
   have e0 : r - BitVec.ofNat 64 104 = r - 104#64 := rfl
@@ -269,16 +269,16 @@ theorem frameDown13 {lo r : BitVec 64} (hlo : lo.toNat + 104 ≤ r.toNat) :
   have sp : ∀ (k : Nat), 8 ≤ k → k ≤ 104 → memRegion (r - BitVec.ofNat 64 k) k =
       memRegion (r - BitVec.ofNat 64 k) 8 ∗ memRegion (r - BitVec.ofNat 64 (k - 8)) (k - 8) := by
     intro k hk1 hk2
-    rw [show k = 8 + (k - 8) by omega, memRegion_split _ 8 (k - 8) (by omega)]
-    rw [show 8 + (k - 8) - 8 = k - 8 by omega]
+    rw [show k = 8 + (k - 8) by lia, memRegion_split _ 8 (k - 8) (by lia)]
+    rw [show 8 + (k - 8) - 8 = k - 8 by lia]
     congr 2
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
-  rw [sp 104 (by omega) (by omega), sp 96 (by omega) (by omega), sp 88 (by omega) (by omega),
-    sp 80 (by omega) (by omega), sp 72 (by omega) (by omega), sp 64 (by omega) (by omega),
-    sp 56 (by omega) (by omega), sp 48 (by omega) (by omega), sp 40 (by omega) (by omega),
-    sp 32 (by omega) (by omega), sp 24 (by omega) (by omega), sp 16 (by omega) (by omega)]
+    lia
+  rw [sp 104 (by lia) (by lia), sp 96 (by lia) (by lia), sp 88 (by lia) (by lia),
+    sp 80 (by lia) (by lia), sp 72 (by lia) (by lia), sp 64 (by lia) (by lia),
+    sp 56 (by lia) (by lia), sp 48 (by lia) (by lia), sp 40 (by lia) (by lia),
+    sp 32 (by lia) (by lia), sp 24 (by lia) (by lia), sp 16 (by lia) (by lia)]
   simp only [Nat.reduceSub, sepConj_assoc]
 
 /-! ## Regions of any bytes -/
@@ -293,22 +293,22 @@ theorem words32_region (a : BitVec 64) : ∀ (vs : List (BitVec 32)), 4 * vs.len
                 exact entails_refl _
   | v :: vs, h => by
     rw [X86WP.Heap.pointsToWords32_cons, List.length_cons,
-      show 4 * (vs.length + 1) = 4 + 4 * vs.length by omega, memRegion_split _ 4 _ (by simp at h; omega)]
+      show 4 * (vs.length + 1) = 4 + 4 * vs.length by lia, memRegion_split _ 4 _ (by simp at h; lia)]
     exact sepConj_mono (pts32_region _ _)
-      (words32_region (a + 4#64) vs (by simp at h; omega))
+      (words32_region (a + 4#64) vs (by simp at h; lia))
 
 /-- Two adjacent regions are one. -/
 theorem region_join (a b : BitVec 64) (n m : Nat) (hb : b.toNat = a.toNat + n) (hm : a.toNat + n + m ≤ 2 ^ 64) :
     memRegion a n ∗ memRegion b m ⊢ memRegion a (n + m) := by
-  rw [memRegion_split a n m (by omega)]
+  rw [memRegion_split a n m (by lia)]
   have : b = a + BitVec.ofNat 64 n := by
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; have := a.isLt; omega
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; have := a.isLt; lia
   subst this; exact entails_refl _
 
 /-- A region holds a shorter one at its start (the rest dropped into `anyHeap`). -/
 theorem region_shrink (a : BitVec 64) (n m : Nat) (hmn : m ≤ n) (hn : a.toNat + n ≤ 2 ^ 64) :
     memRegion a n ⊢ memRegion a m ∗ anyHeap := by
-  rw [show n = m + (n - m) by omega, memRegion_split a m (n - m) (by omega)]
+  rw [show n = m + (n - m) by lia, memRegion_split a m (n - m) (by lia)]
   exact sepConj_mono_right (entails_anyHeap _)
 
 end ConLecheX86.F2.Prove.F11.Dread.ReadModel

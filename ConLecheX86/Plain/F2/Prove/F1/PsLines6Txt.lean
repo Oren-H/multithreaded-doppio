@@ -36,9 +36,9 @@ theorem win_covers {L : List (BitVec 8)} {o : Nat} {ws : List (Nat × BitVec 64)
     simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h2
     obtain ⟨⟨h3, h4⟩, h5⟩ := h2
     have hl := hL w hm
-    refine ⟨by omega, ?_⟩
-    rw [← hw w hm, byteAt_win (by omega) (by omega)] at h5
-    have e : o + w.1 + (i - w.1) = o + i := by omega
+    refine ⟨by lia, ?_⟩
+    rw [← hw w hm, byteAt_win (by lia) (by lia)] at h5
+    have e : o + w.1 + (i - w.1) = o + i := by lia
     simp only [e] at h5
     apply UInt8.toNat_inj.1
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some] at h5
@@ -51,7 +51,7 @@ theorem win_covers {L : List (BitVec 8)} {o : Nat} {ws : List (Nat × BitVec 64)
     · obtain ⟨h, h6⟩ := key i hi
       rw [List.getElem?_take_of_lt hi, List.getElem?_drop, bytesU, List.getElem?_map, List.getElem?_eq_getElem h, List.getElem?_eq_getElem hi]
       exact congrArg some h6
-    · rw [List.getElem?_eq_none (by rw [List.length_take]; omega), List.getElem?_eq_none (by omega)]
+    · rw [List.getElem?_eq_none (by rw [List.length_take]; lia), List.getElem?_eq_none (by lia)]
   exact hlen
 
 /-- The loads behind a lambda line's id, by the binder's kind; the last is the one that ends at the body's number. -/
@@ -84,8 +84,8 @@ theorem lam_fixed [XHost] {L : List (BitVec 8)} {o : Nat} {sI : List UInt8} {bi 
     Win (bytesU L) o (lamPre sI bi ++ kBody.drop 1) := by
   have h := win_covers (o := o + 6 + sI.length) (lamWs_covers bi) (fun w hw => by
     have : w.1 ≤ 40 := by cases bi <;> revert w <;> decide
-    omega) hw
-  have h1 := win_app' wK h (by rw [List.length_append, show kLam0.length = 6 from rfl]; omega)
+    lia) hw
+  have h1 := win_app' wK h (by rw [List.length_append, show kLam0.length = 6 from rfl]; lia)
   simpa only [lamPre, List.append_assoc] using h1
 
 /-- **An arrow line up to the body's number**: its first six bytes and the loads. -/
@@ -94,7 +94,7 @@ theorem pi_fixed [XHost] {L : List (BitVec 8)} {o : Nat} {bi : BinderInfoRec} (w
     Win (bytesU L) o (kPi0 ++ (biText bi ++ [0x22]) ++ kBody.drop 1) := by
   have h := win_covers (o := o + 6) (piWs_covers bi) (fun w hw => by
     have : w.1 ≤ 40 := by cases bi <;> revert w <;> decide
-    omega) hw
+    lia) hw
   have h1 := win_app' wK h rfl
   have e : kPi0.take 6 ++ (kPi0.drop 6 ++ (biText bi ++ [0x22]) ++ kBody.drop 1) = kPi0 ++ (biText bi ++ [0x22]) ++ kBody.drop 1 := by
     rw [List.append_assoc, List.append_assoc, ← List.append_assoc (kPi0.take 6), List.take_append_drop]

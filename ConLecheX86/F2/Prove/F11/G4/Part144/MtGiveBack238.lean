@@ -76,31 +76,31 @@ theorem roomTail_memRegion {a : IArgs T MtA} {p : ConLecheX86.Prove.F11.G4.Part1
   have c3 := haddr.ws2
   have c4 := haddr.ihs2
   have h3 : (p.fvsA + BitVec.ofNat 64 (4 * p.fvs.length)).toNat = p.fvsA.toNat + 4 * p.fvs.length :=
-    ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by omega)
+    ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by lia)
   have h5 : (p.wsA + BitVec.ofNat 64 (4 * p.ws.length)).toNat = p.wsA.toNat + 4 * p.ws.length :=
-    ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by omega)
+    ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by lia)
   have h7 : (p.ihsA + BitVec.ofNat 64 (4 * l)).toNat = p.ihsA.toNat + 4 * l :=
-    ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by omega)
+    ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by lia)
   have h8 : (p.ihsA + BitVec.ofNat 64 (4 * a.a.x.nF)).toNat = p.ihsA.toNat + 4 * a.a.x.nF :=
-    ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by omega)
+    ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by lia)
   have hlf : (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s p.fvs).length = p.fvs.length := List.length_map ..
   have hlw : (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s p.ws).length = p.ws.length := List.length_map ..
   have hli : (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s ihs).length = ihs.length := List.length_map ..
   have e1 : IbList p.fvsA (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s p.fvs) ⊢
       memRegion p.fvsA ((p.fvsA + BitVec.ofNat 64 (4 * p.fvs.length)).toNat - p.fvsA.toNat) := by
     rw [h3, show p.fvsA.toNat + 4 * p.fvs.length - p.fvsA.toNat = 4 * (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s p.fvs).length from by
-      rw [hlf]; omega]
-    exact ConLecheX86.Prove.F11.G4.Part144.MinorTy.ibList_memRegion _ _ (by rw [hlf]; omega)
+      rw [hlf]; lia]
+    exact ConLecheX86.Prove.F11.G4.Part144.MinorTy.ibList_memRegion _ _ (by rw [hlf]; lia)
   have e2 : IbList p.wsA (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s p.ws) ⊢
       memRegion p.wsA ((p.wsA + BitVec.ofNat 64 (4 * p.ws.length)).toNat - p.wsA.toNat) := by
     rw [h5, show p.wsA.toNat + 4 * p.ws.length - p.wsA.toNat = 4 * (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s p.ws).length from by
-      rw [hlw]; omega]
-    exact ConLecheX86.Prove.F11.G4.Part144.MinorTy.ibList_memRegion _ _ (by rw [hlw]; omega)
+      rw [hlw]; lia]
+    exact ConLecheX86.Prove.F11.G4.Part144.MinorTy.ibList_memRegion _ _ (by rw [hlw]; lia)
   have e3 : IbList p.ihsA (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s ihs) ⊢
       memRegion p.ihsA ((p.ihsA + BitVec.ofNat 64 (4 * l)).toNat - p.ihsA.toNat) := by
     rw [h7, show p.ihsA.toNat + 4 * l - p.ihsA.toNat = 4 * (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s ihs).length from by
-      rw [hli, hihs]; omega]
-    exact ConLecheX86.Prove.F11.G4.Part144.MinorTy.ibList_memRegion _ _ (by rw [hli, hihs]; omega)
+      rw [hli, hihs]; lia]
+    exact ConLecheX86.Prove.F11.G4.Part144.MinorTy.ibList_memRegion _ _ (by rw [hli, hihs]; lia)
   rw [show p.wsA.toNat - (p.fvsA.toNat + 4 * p.fvs.length)
         = p.wsA.toNat - (p.fvsA + BitVec.ofNat 64 (4 * p.fvs.length)).toNat from by rw [h3],
     show p.ihsA.toNat - (p.wsA.toNat + 4 * p.ws.length)
@@ -109,16 +109,16 @@ theorem roomTail_memRegion {a : IArgs T MtA} {p : ConLecheX86.Prove.F11.G4.Part1
         = rt.toNat - (p.ihsA + BitVec.ofNat 64 (4 * a.a.x.nF)).toNat from by rw [h8],
     show 4 * a.a.x.nF - 4 * l
         = (p.ihsA + BitVec.ofNat 64 (4 * a.a.x.nF)).toNat
-          - (p.ihsA + BitVec.ofNat 64 (4 * l)).toNat from by rw [h7, h8]; omega]
+          - (p.ihsA + BitVec.ofNat 64 (4 * l)).toNat from by rw [h7, h8]; lia]
   refine Entails.trans (sepConj_mono (Entails.refl _) (sepConj_mono e1 (sepConj_mono (Entails.refl _)
     (sepConj_mono e2 (sepConj_mono (Entails.refl _) (sepConj_mono e3 (Entails.refl _))))))) ?_
-  rw [ConLecheX86.Prove.F11.G4.Part144.MinorTy.memRegion_join (lo := p.ihsA + BitVec.ofNat 64 (4 * l)) (by rw [h7, h8]; omega) (by rw [h8]; omega),
-    ConLecheX86.Prove.F11.G4.Part144.MinorTy.memRegion_join (lo := p.ihsA) (by rw [h7]; omega) (by omega),
-    ConLecheX86.Prove.F11.G4.Part144.MinorTy.memRegion_join (lo := p.wsA + BitVec.ofNat 64 (4 * p.ws.length)) (by rw [h5]; omega) (by omega),
-    ConLecheX86.Prove.F11.G4.Part144.MinorTy.memRegion_join (lo := p.wsA) (by rw [h5]; omega) (by omega),
-    ConLecheX86.Prove.F11.G4.Part144.MinorTy.memRegion_join (lo := p.fvsA + BitVec.ofNat 64 (4 * p.fvs.length)) (by rw [h3]; omega) (by omega),
-    ConLecheX86.Prove.F11.G4.Part144.MinorTy.memRegion_join (lo := p.fvsA) (by rw [h3]; omega) (by omega),
-    ConLecheX86.Prove.F11.G4.Part144.MinorTy.memRegion_join (lo := tmTop T a) (by omega) (by omega)]
+  rw [ConLecheX86.Prove.F11.G4.Part144.MinorTy.memRegion_join (lo := p.ihsA + BitVec.ofNat 64 (4 * l)) (by rw [h7, h8]; lia) (by rw [h8]; lia),
+    ConLecheX86.Prove.F11.G4.Part144.MinorTy.memRegion_join (lo := p.ihsA) (by rw [h7]; lia) (by lia),
+    ConLecheX86.Prove.F11.G4.Part144.MinorTy.memRegion_join (lo := p.wsA + BitVec.ofNat 64 (4 * p.ws.length)) (by rw [h5]; lia) (by lia),
+    ConLecheX86.Prove.F11.G4.Part144.MinorTy.memRegion_join (lo := p.wsA) (by rw [h5]; lia) (by lia),
+    ConLecheX86.Prove.F11.G4.Part144.MinorTy.memRegion_join (lo := p.fvsA + BitVec.ofNat 64 (4 * p.fvs.length)) (by rw [h3]; lia) (by lia),
+    ConLecheX86.Prove.F11.G4.Part144.MinorTy.memRegion_join (lo := p.fvsA) (by rw [h3]; lia) (by lia),
+    ConLecheX86.Prove.F11.G4.Part144.MinorTy.memRegion_join (lo := tmTop T a) (by lia) (by lia)]
   exact Entails.refl _
 
 /-- **Everything the function made in the room, as the bytes from the room's old top to its current top.**
@@ -147,17 +147,17 @@ theorem roomRecs_memRegion {a : IArgs T MtA} {p : ConLecheX86.Prove.F11.G4.Part1
     obtain ⟨hci, hfits, -⟩ := htm
     have hfv := p.fvsA.isLt
     have hTop : tmTop T a = a.rt + 64#64 := by unfold tmTop; rw [if_neg hc]
-    have hadd : (a.rt + 64#64).toNat = a.rt.toNat + 64 := ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by omega)
+    have hadd : (a.rt + 64#64).toNat = a.rt.toNat + 64 := ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by lia)
     have hlen8 : (P1.tmDefaultWords p.ci.ind p.ci.lvls).length = 8 := rfl
     have hTm : (p.ciA ↦₆₄* P1.tmDefaultWords p.ci.ind p.ci.lvls) ⊢
         memRegion a.rt ((tmTop T a).toNat - a.rt.toNat) := by
-      have hw := ConLecheX86.Prove.F11.G4.Part144.MinorTy.words64_memRegion (P1.tmDefaultWords p.ci.ind p.ci.lvls) a.rt (by rw [hlen8]; omega)
+      have hw := ConLecheX86.Prove.F11.G4.Part144.MinorTy.words64_memRegion (P1.tmDefaultWords p.ci.ind p.ci.lvls) a.rt (by rw [hlen8]; lia)
       rw [hlen8] at hw
-      rw [hci, hTop, hadd, show a.rt.toNat + 64 - a.rt.toNat = 8 * 8 from by omega]
+      rw [hci, hTop, hadd, show a.rt.toNat + 64 - a.rt.toNat = 8 * 8 from by lia]
       exact hw
     rw [if_neg hc]
     refine Entails.trans (sepConj_mono hTm htail) ?_
-    rw [ConLecheX86.Prove.F11.G4.Part144.MinorTy.memRegion_join (lo := a.rt) (mid := tmTop T a) (hi := rt) (by rw [hTop, hadd]; omega) (by omega)]
+    rw [ConLecheX86.Prove.F11.G4.Part144.MinorTy.memRegion_join (lo := a.rt) (mid := tmTop T a) (hi := rt) (by rw [hTop, hadd]; lia) (by lia)]
     exact Entails.refl _
 
 /-! ## Lending the hypothesis parts' argument array to `mk_app_n` -/

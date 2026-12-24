@@ -23,7 +23,7 @@ private theorem byte7_lt' {r : BitVec 64} (h : r.ult 4107282860161892352#64 = tr
   unfold byteAt
   rw [show 2 ^ (8 * 7) = 72057594037927936 from rfl]
   generalize r.toNat = N at *
-  omega
+  lia
 
 /-- The sum in the top byte leaves the byte below. -/
 theorem byte6_one (r : BitVec 64) : byteAt (r + cOne) 6 = byteAt r 6 := by
@@ -31,7 +31,7 @@ theorem byte6_one (r : BitVec 64) : byteAt (r + cOne) 6 = byteAt r 6 := by
   unfold byteAt
   rw [BitVec.toNat_add, show (cOne).toNat = 72057594037927936 from rfl, show 2 ^ (8 * 6) = 281474976710656 from rfl]
   generalize r.toNat = N at *
-  omega
+  lia
 
 /-- The next image behind one nine, as the loop makes it. -/
 theorem nextImg_wrap {r : BitVec 64} (h7 : byteAt r 7 = 57) (h6 : byteAt r 6 ≠ 57) :
@@ -39,13 +39,13 @@ theorem nextImg_wrap {r : BitVec 64} (h7 : byteAt r 7 = 57) (h6 : byteAt r 6 ≠
   have hu : r.ult 4107282860161892352#64 = false := by
     cases hc : r.ult 4107282860161892352#64 with
     | false => rfl
-    | true => have := byte7_lt' hc; omega
+    | true => have := byte7_lt' hc; lia
   rw [nextImg_nine hu, ite_eq_left h6]
   exact congrArg some (by rw [BitVec.sub_eq_add_neg, BitVec.add_assoc]; exact congrArg _ (by decide))
 
 theorem LiveN.next {n N : Nat} {r r' : BitVec 64} {g : Rd} (h : LiveN n N r g) (h3 : 3 ≤ n) (hr : nextImg r = some r') : LiveN n (N + 1) r' g := by
   obtain ⟨d1, d2, a1, a2, a3, a4, a5, a6, a7⟩ := h
-  exact ⟨d1, d2, a1, a2, a3, a4, fun h => by have := a5 h; omega, a6.next h3 hr, fun hn => by subst hn; rw [a7 rfl]; exact (first9_congr (a6.first_nine hr)).symm⟩
+  exact ⟨d1, d2, a1, a2, a3, a4, fun h => by have := a5 h; lia, a6.next h3 hr, fun hn => by subst hn; rw [a7 rfl]; exact (first9_congr (a6.first_nine hr)).symm⟩
 
 theorem LiveN.pred {n N : Nat} {r12 r13 : BitVec 64} {g : Rd} (h : LiveN n N r13 g) (h3 : 3 ≤ n) (h9 : n ≤ 9) (hN : 1 ≤ N) (hl : LiveN n (N - 1) r12 g) :
     PredSt N r12 r13 g.off g.ie g.fn := by
@@ -77,13 +77,13 @@ theorem LpStW.enter {kw : List UInt8} (hC : LoopCore LG room dc x t j p q { g wi
     LpStW kw LG room dc x t n j p q { g with cnt := g.cnt - 20#64 } s := by
   have hlt := g.cnt.toInt_lt
   have e : (g.cnt - 20#64).toInt = g.cnt.toInt - 20 := by
-    rw [BitVec.toInt_sub, show (20#64 : BitVec 64).toInt = 20 from rfl, Int.bmod_eq_of_le] <;> omega
+    rw [BitVec.toInt_sub, show (20#64 : BitVec 64).toInt = 20 from rfl, Int.bmod_eq_of_le] <;> lia
   refine { core := hC, lt := hj, win := hw, rbx := hbx, r8 := h8, r9 := h9, r10 := h10, r11 := h11, top := ht, due := hd, last := ⟨hl, hl9⟩,
-           low := ⟨by show 0 ≤ (g.cnt - 20#64).toInt; omega, by show (g.cnt - 20#64).toInt + 20 < _; omega⟩, cnt := ?_ }
-  have h1 := lpCnt_toInt (g := { g with cnt := g.cnt - 20#64 }) (N := p.exprs.size) (by show 0 ≤ (g.cnt - 20#64).toInt; omega)
-    (by show (g.cnt - 20#64).toInt + 20 < _; omega)
-  have h2 : (lpCnt { g with cnt := g.cnt - 20#64 } p.exprs.size).toInt = g.cnt.toInt - 20 + ((2 * (10 - p.exprs.size % 10) : Nat) : Int) := by rw [h1]; show (g.cnt - 20#64).toInt + _ = _; omega
-  exact CntOK.less hcn (by omega) (by omega)
+           low := ⟨by show 0 ≤ (g.cnt - 20#64).toInt; lia, by show (g.cnt - 20#64).toInt + 20 < _; lia⟩, cnt := ?_ }
+  have h1 := lpCnt_toInt (g := { g with cnt := g.cnt - 20#64 }) (N := p.exprs.size) (by show 0 ≤ (g.cnt - 20#64).toInt; lia)
+    (by show (g.cnt - 20#64).toInt + 20 < _; lia)
+  have h2 : (lpCnt { g with cnt := g.cnt - 20#64 } p.exprs.size).toInt = g.cnt.toInt - 20 + ((2 * (10 - p.exprs.size % 10) : Nat) : Int) := by rw [h1]; show (g.cnt - 20#64).toInt + _ = _; lia
+  exact CntOK.less hcn (by lia) (by lia)
 
 end
 

@@ -15,7 +15,7 @@ open ConLecheX86.F2.Prove.Walk.Lr (kn_rd_ix kn_rd_arg kn_acc kn_acc_state kn_acc
 /-- The depth less the index is the negative of the variable's place. -/
 theorem var_place {r : BitVec 64} {i : Nat} (hi : r.toNat ≤ i) (h16 : i < 2 ^ 16) :
     (r - BitVec.ofNat 64 i).toNat = (2 ^ 64 - (i - r.toNat)) % 2 ^ 64 := by
-  rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 variable [XHost]
 
@@ -42,7 +42,7 @@ theorem wpS_var {rest : Program} {Q : MachineData → Prop} {E : Int64 → Machi
   show wpS (_ :: _ :: _ :: _ :: rest) Q E s (Satisfies P)
   xstep 1
   refine wpS_sub (OpRdM.of_rm (RdM.mem AddrEq.base_idx_disp (kn_rd_ix (B := s.regs.r15.toBitVec) (r := s.regs.rdi.toBitVec) h1 hu)
-    (kn_acc (r := s.regs.rdi.toBitVec) 8 8 hB (by omega)))) RdM.reg64 WrM.reg64 ?_
+    (kn_acc (r := s.regs.rdi.toBitVec) 8 8 hB (by lia)))) RdM.reg64 WrM.reg64 ?_
   rw [hix]
   xnorm
   refine wpS_mov (OpRdM.of_rm (RdM.mem AddrEq.base_disp (MemRd.of_pts64 h2) (kn_acc_state 448 hS (by decide)))) WrM.reg64 ?_

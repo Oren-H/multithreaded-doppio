@@ -116,7 +116,7 @@ theorem r_app (hk : XInfixAt code i) {T : MachineState → Prop} (g : G W) (f x 
   xcut (.appL g f x)
   · exact ⟨h.regs (.inr rfl) ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ rfl, hms, hv, by show s.regs.rbp.toBitVec + 128#64 = _; rw [h.rbp]⟩
   · exact hm
-  all_goals omega
+  all_goals lia
 
 set_option maxHeartbeats 4000000 in
 theorem r_rec0 (hk : XInfixAt code i) {T : MachineState → Prop} (g : G W) (f x : Handle) :
@@ -127,7 +127,7 @@ theorem r_rec0 (hk : XInfixAt code i) {T : MachineState → Prop} (g : G W) (f x
   xcut (.rcd g f x 0)
   · exact ⟨⟨h, hms, hv, ⟨hr.rbp, hr.rsp, hr.df, hr.r14, hr.r15⟩, hbx, h12, h8, ha0⟩, hcx, h13, by first | trivial | rfl, by decide, h1, h2⟩
   · exact hm
-  all_goals omega
+  all_goals lia
 
 set_option maxHeartbeats 8000000 in
 /-- The new head is read: another application, or the dispatch. -/
@@ -160,7 +160,7 @@ theorem r_next (hk : XInfixAt code i) (keeps : StepKeeps L (runP K C n y)) (fall
     have hmm := (Did.out keeps falls h (hd { s with regs := { s.regs with rbx := ⟨BitVec.ofNat 64 f⟩ } } ⟨hr.rbp, hr.rsp, hr.df, hr.r14, hr.r15⟩ rfl h13 h12)).2
     dsimp only at hmm
     xcut (.appL ⟨{ g.s with A := A', a := g.s.a - 1, t := f }, g.σ, g.x, g.φ, w'⟩ f' x')
-    · refine ⟨(Did.out keeps falls h (hd _ ?_ ?_ ?_ ?_)).1, by omega, hvf, h8⟩
+    · refine ⟨(Did.out keeps falls h (hd _ ?_ ?_ ?_ ?_)).1, by lia, hvf, h8⟩
       · exact ⟨hr.rbp, hr.rsp, hr.df, hr.r14, hr.r15⟩
       · rfl
       · exact h13
@@ -168,7 +168,7 @@ theorem r_next (hk : XInfixAt code i) (keeps : StepKeeps L (runP K C n y)) (fall
     · simp only [Mem, KCells, StoreCells2]
       rw [← h15s]
       xsep hm
-    all_goals omega
+    all_goals lia
   ·
     refine exit_out (exit_lab keeps falls h hms .ldisp rfl (fun m' hm' => ?_))
     refine ⟨⟨{ g.s with A := A', a := g.s.a - 1, t := f }, g.σ, g.x, g.φ, w'⟩, hd _ ?_ ?_ ?_ ?_, ?_⟩

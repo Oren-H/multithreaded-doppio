@@ -46,7 +46,7 @@ theorem r_pins_take {xs ys : List Handle} {n : Nat} (hy : ys.length = n)
   rw [List.getElem?_take]
   by_cases hi : i < n
   · rw [ite_eq_left hi]; exact h i hi
-  · rw [ite_eq_right hi, List.getElem?_eq_none (by omega)]
+  · rw [ite_eq_right hi, List.getElem?_eq_none (by lia)]
 
 omit [XHost] in
 /-- Everything but the caller's frame `R` (after the 25 parts of a loop head's memory) given up as any heap. -/

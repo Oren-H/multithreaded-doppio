@@ -90,10 +90,21 @@ noncomputable def st2 (a b : Handle) : RM Bool := do
   let b' ← k.whnfCore true d b
   st3 e k fe LDS LR d a' b'
 
+noncomputable def stT (a b : Handle) : RM Bool := do
+  let t ← pairIndH fe a b
+  let a' ← k.whnfCore true d a
+  let b' ← k.whnfCore true d b
+  match ← quickDefEqHF2 k d a' b' with
+  | some v => pure v
+  | none =>
+  match ← (if t && a' == a && b' == b then pure (.unknown a' b') else LR d a' b') with
+  | .verdict v => pure v
+  | .unknown a₁ b₁ => tailU e k fe LDS d a₁ b₁
+
 /-- `prop_irrel` (the parameter `PI`). -/
 noncomputable def st1 (a b : Handle) : RM Bool := do
   if ← PI d a b then pure true else
-  st2 e k fe LDS LR d a b
+  stT e k fe LDS LR d a b
 
 theorem lazy_eq (a b : Handle) :
     M3c.defeqLazyLHF2 e k fe PI LDS LR d a b = (do
@@ -118,6 +129,17 @@ theorem RM.match_none {m : RM (Option Bool)} {r : RM Bool} {σ σ₁ : RState}
   rw [RM.bind_ok h]
 
 variable {e : Bool} {k : KnotH} {fe : EnvV} {LDS : Nat → H → H → RM DeltaStepH} {LR : Nat → H → H → RM LazyResH} {d : Nat}
+
+theorem stT_no {a b : Handle} {σ : RState} (h : pairIndH fe a b σ = .ok (false, σ)) : stT e k fe LDS LR d a b σ = st2 e k fe LDS LR d a b σ := by
+  unfold stT; rw [RM.bind_ok h]; rfl
+
+theorem stT_yes {a b : Handle} {σ : RState} (h : pairIndH fe a b σ = .ok (true, σ)) (ha : k.whnfCore true d a σ = .ok (a, σ))
+    (hb : k.whnfCore true d b σ = .ok (b, σ)) (hq : quickDefEqHF2 k d a b σ = .ok (none, σ)) :
+    stT e k fe LDS LR d a b σ = tailU e k fe LDS d a b σ := by
+  unfold stT
+  rw [RM.bind_ok h, RM.bind_ok ha, RM.bind_ok hb, RM.bind_ok hq]
+  simp only [beq_self_eq_true, Bool.and_self, ↓reduceIte]
+  rfl
 
 /-- The first side's cheap `whnf_core`: on at the second side. -/
 theorem st2_first {a b a' : Handle} {σ σ₁ : RState} (h1 : k.whnfCore true d a σ = .ok (a', σ₁)) :
@@ -227,12 +249,12 @@ theorem peel8 {lo r : BitVec 64} (h : lo.toNat + 8 ≤ r.toNat) :
   rw [memRegion_split_below (n := 8) h]
   have e1 : r - BitVec.ofNat 64 8 = r - 8#64 := rfl
   have e4 : r.toNat - 8 - lo.toNat = (r - 8#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e1, e4]
 
 theorem sub8_lits (r : BitVec 64) : r - 8#64 - 8#64 = r - 16#64 ∧ r - 16#64 - 8#64 = r - 24#64 ∧
     r - 24#64 - 8#64 = r - 32#64 ∧ r - 32#64 - 8#64 = r - 40#64 := by
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> bv_omega
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-- The 40-byte frame of `defeq_lazy` (four pushed words and the pad of `subq $8`) cut from the stack area. -/
 theorem frame5 {lo r : BitVec 64} (h : lo.toNat + 40 ≤ r.toNat) :
@@ -240,11 +262,11 @@ theorem frame5 {lo r : BitVec 64} (h : lo.toNat + 40 ≤ r.toNat) :
       (memRegion (r - 24#64) 8 ∗ (memRegion (r - 32#64) 8 ∗ (memRegion (r - 40#64) 8 ∗
         memRegion lo ((r - 40#64).toNat - lo.toNat))))) := by
   obtain ⟨e16, e24, e32, e40⟩ := sub8_lits r
-  have p1 := peel8 (lo := lo) (r := r) (by omega)
-  have p2 := peel8 (lo := lo) (r := r - 8#64) (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
-  have p3 := peel8 (lo := lo) (r := r - 16#64) (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
-  have p4 := peel8 (lo := lo) (r := r - 24#64) (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
-  have p5 := peel8 (lo := lo) (r := r - 32#64) (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
+  have p1 := peel8 (lo := lo) (r := r) (by lia)
+  have p2 := peel8 (lo := lo) (r := r - 8#64) (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
+  have p3 := peel8 (lo := lo) (r := r - 16#64) (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
+  have p4 := peel8 (lo := lo) (r := r - 24#64) (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
+  have p5 := peel8 (lo := lo) (r := r - 32#64) (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
   rw [e16] at p2; rw [e24] at p3; rw [e32] at p4; rw [e40] at p5
   rw [p1, p2, p3, p4, p5]
 
@@ -297,7 +319,7 @@ noncomputable abbrev LzM (n : Nat) (x : KArgs V HHD) : RM Bool :=
 
 theorem lits40B (b : BitVec 64) : b + 40#64 - 8#64 = b + 32#64 ∧ b + 40#64 - 16#64 = b + 24#64 ∧
     b + 40#64 - 24#64 = b + 16#64 ∧ b + 40#64 - 32#64 = b + 8#64 ∧ b + 40#64 - 40#64 = b := by
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> bv_omega
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-- The 40-byte frame at an inner cut's `rsp` `b`, cut from the stack area below `b + 40`. -/
 theorem frame5B {lo b : BitVec 64} (hlo : lo.toNat ≤ b.toNat) (hb : b.toNat + 40 < 2 ^ 64) :
@@ -305,8 +327,8 @@ theorem frame5B {lo b : BitVec 64} (hlo : lo.toNat ≤ b.toNat) (hb : b.toNat + 
       (memRegion (b + 16#64) 8 ∗ (memRegion (b + 8#64) 8 ∗ (memRegion b 8 ∗
         memRegion lo (b.toNat - lo.toNat))))) := by
   have e : (b + 40#64).toNat = b.toNat + 40 := by
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  rw [frame5 (by rw [e]; omega)]
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  rw [frame5 (by rw [e]; lia)]
   obtain ⟨l12, l2, l3, l4, l5⟩ := lits40B b
   rw [l12, l2, l3, l4, l5]
 

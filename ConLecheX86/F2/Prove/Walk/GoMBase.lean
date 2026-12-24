@@ -45,8 +45,8 @@ theorem node_at {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : N
   have hl := (img.us.getD h 0).isLt
   have hlt : tagOf (.e v) < 256 := by cases v <;> simp [tagOf]
   rw [show (0#32 : BitVec 32) = 0 from rfl, BitVec.toNat_setWidth, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  rw [Nat.mod_eq_of_lt (by omega : (img.us.getD h 0).toNat < 2 ^ 64)] at ht ⊢
-  omega
+  rw [Nat.mod_eq_of_lt (by lia : (img.us.getD h 0).toNat < 2 ^ 64)] at ht ⊢
+  lia
 
 theorem tag_lt (v : NodeE) : tagOf (.e v) < 256 := by cases v <;> simp [tagOf]
 
@@ -58,7 +58,7 @@ theorem tag_of_eq {v : NodeE} {w : BitVec 64} {n : Nat} (hn : n < 256)
   have e := congrArg BitVec.toNat h
   rw [BitVec.toNat_ofNat, BitVec.toNat_ofNat] at e
   have := tag_lt v
-  omega
+  lia
 
 /-- The tag byte compared with a literal: not equal. -/
 theorem tag_of_ne {v : NodeE} {w : BitVec 64} {n : Nat}
@@ -85,7 +85,7 @@ theorem cut_of_ne {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {c :
   have hl : (img.us.getD c 0#32).toNat / 2 ^ 16 % 2 ^ 16 = st.lbr c := hdr_lbr hok hd
   have h' : (img.us.getD c 0#32).toNat / 2 ^ 16 % 2 ^ 16 < 2 ^ 16 := Nat.mod_lt _ (by decide)
   rw [hl] at h h'
-  have h1 : st.lbr c < satLbr := by show st.lbr c < 65535; omega
+  have h1 : st.lbr c < satLbr := by show st.lbr c < 65535; lia
   unfold lbrCut
   rw [decide_eq_true h1, decide_eq_true (Nat.le_of_lt h1)]; rfl
 
@@ -95,7 +95,7 @@ theorem nocut_of_eq {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {c
     lbrCut st c satLbr = false := by
   have hl : (img.us.getD c 0#32).toNat / 2 ^ 16 % 2 ^ 16 = st.lbr c := hdr_lbr hok hd
   rw [hl] at h
-  have h1 : ¬ st.lbr c < satLbr := by show ¬ st.lbr c < 65535; omega
+  have h1 : ¬ st.lbr c < satLbr := by show ¬ st.lbr c < 65535; lia
   unfold lbrCut
   rw [decide_eq_false h1]; rfl
 
@@ -103,7 +103,7 @@ theorem nocut_of_eq {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {c
 theorem range_word (u : BitVec 32) :
     (BitVec.setWidth 32 (BitVec.setWidth 16 (u >>> 16))).toNat = u.toNat / 2 ^ 16 % 2 ^ 16 := by
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 theorem eq_of_range {u : BitVec 32} (h : u.toNat / 2 ^ 16 % 2 ^ 16 = 65535) :
     BitVec.setWidth 32 (BitVec.setWidth 16 (u >>> 16)) = 65535#32 :=
@@ -122,7 +122,7 @@ theorem stage_word {st : Store} {img img' : StoreImg2} (hok : StoreImgOK2 st img
   have hsp := (hok.wf2.span h ent hent).2
   rw [hentv] at hsp
   (try simp only [Handle] at hsp)
-  exact hgr.old (h + j) (by rw [hok.top]; omega)
+  exact hgr.old (h + j) (by rw [hok.top]; lia)
 
 /-- The node's units lie in the arena. -/
 theorem node_span {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat} {v : NodeE}
@@ -134,7 +134,7 @@ theorem node_span {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h :
   have hlen := hok.arena.len
   rw [hentv] at hsp
   (try simp only [Handle] at hsp ⊢)
-  omega
+  lia
 
 theorem units_pos' (v : NodeE) : 0 < (Node.e v).units := Node.units_pos _
 
@@ -295,7 +295,7 @@ theorem bvar_noLP {st : Store} {h i : Nat} {E : Expr} (hd : st.decodeE h = some 
 /-- The cut at depth 0 is the cut at every depth. -/
 theorem lbrCut_zero {st : Store} {h : Nat} (d : Nat) (hc : lbrCut st h 0 = true) : lbrCut st h d = true := by
   simp only [lbrCut, Bool.and_eq_true, decide_eq_true_eq] at hc ⊢
-  exact ⟨hc.1, by omega⟩
+  exact ⟨hc.1, by lia⟩
 
 /-- What a memo that is shared asks of a call goes with the store and to any node without level names. -/
 theorem RestOK.at {q : Rest} {memo : Bool} {st st' : Store} {E E' : Expr} {args : Array Handle} {As : Array Expr}
@@ -357,9 +357,9 @@ theorem addr_sub {r : BitVec 64} {a b : Nat} (hab : a ≤ b) (hb : b < 2 ^ 64) :
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
   have := r.isLt
-  rw [Nat.mod_eq_of_lt (by omega : a < 2 ^ 64), Nat.mod_eq_of_lt (by omega : b - a < 2 ^ 64),
+  rw [Nat.mod_eq_of_lt (by lia : a < 2 ^ 64), Nat.mod_eq_of_lt (by lia : b - a < 2 ^ 64),
     Nat.mod_eq_of_lt hb]
-  omega
+  lia
 
 /-- A cell `j` bytes below the top `r` of a grant of `dd` bytes, from the grant's base. -/
 theorem top_addr {r : BitVec 64} {dd j : Nat} (hj : j ≤ dd) (hd : dd < 2 ^ 64) :
@@ -367,9 +367,9 @@ theorem top_addr {r : BitVec 64} {dd j : Nat} (hj : j ≤ dd) (hd : dd < 2 ^ 64)
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
   have := r.isLt
-  rw [Nat.mod_eq_of_lt (by omega : j < 2 ^ 64), Nat.mod_eq_of_lt (by omega : dd - j < 2 ^ 64),
+  rw [Nat.mod_eq_of_lt (by lia : j < 2 ^ 64), Nat.mod_eq_of_lt (by lia : dd - j < 2 ^ 64),
     Nat.mod_eq_of_lt hd]
-  omega
+  lia
 
 /-- A grant of `n` bytes and the cell above it. -/
 theorem room_cell {B a v : BitVec 64} {n : Nat} (hn : n + 8 ≤ 2 ^ 64) (ha : a = B + BitVec.ofNat 64 n) :
@@ -381,18 +381,18 @@ theorem room_cell {B a v : BitVec 64} {n : Nat} (hn : n + 8 ≤ 2 ^ 64) (ha : a 
 theorem room_up {r v : BitVec 64} {dd j : Nat} (h8 : 8 ≤ j) (hj : j ≤ dd) (hd : dd < 2 ^ 64) :
     memRegion (r - BitVec.ofNat 64 dd) (dd - j) ∗ ((r - BitVec.ofNat 64 j) ↦₆₄ v) ⊢
       memRegion (r - BitVec.ofNat 64 dd) (dd - (j - 8)) := by
-  have := room_cell (B := r - BitVec.ofNat 64 dd) (v := v) (n := dd - j) (by omega) (top_addr hj hd)
-  rwa [show dd - j + 8 = dd - (j - 8) by omega] at this
+  have := room_cell (B := r - BitVec.ofNat 64 dd) (v := v) (n := dd - j) (by lia) (top_addr hj hd)
+  rwa [show dd - j + 8 = dd - (j - 8) by lia] at this
 
 /-- Two memo words and the rest: the grant. -/
 theorem fold2 {r0 a b : BitVec 64} {dd : Nat} (h16 : 16 ≤ dd) (hd : dd < 2 ^ 64) :
     ((r0 - 8#64) ↦₆₄ a) ∗ ((r0 - 16#64) ↦₆₄ b) ∗ memRegion (r0 - 16#64 - BitVec.ofNat 64 (dd - 16)) (dd - 16) ⊢
       memRegion (r0 - BitVec.ofNat 64 dd) dd := by
   rw [addr_sub (a := 16) h16 hd, sepConj_comm ((r0 - 8#64) ↦₆₄ a), sepConj_comm ((r0 - 16#64) ↦₆₄ b)]
-  have h1 := room_up (r := r0) (v := b) (j := 16) (by omega) h16 hd
-  have h2 := room_up (r := r0) (v := a) (j := 8) (by omega) (by omega) hd
-  rw [show dd - (16 - 8) = dd - 8 by omega] at h1
-  rw [show dd - (8 - 8) = dd by omega] at h2
+  have h1 := room_up (r := r0) (v := b) (j := 16) (by lia) h16 hd
+  have h2 := room_up (r := r0) (v := a) (j := 8) (by lia) (by lia) hd
+  rw [show dd - (16 - 8) = dd - 8 by lia] at h1
+  rw [show dd - (8 - 8) = dd by lia] at h2
   exact entails_trans (sepConj_mono_left h1) h2
 
 /-- The compound frame's five words and the rest: the grant. -/
@@ -401,11 +401,11 @@ theorem fold5 {r0 a b c d e : BitVec 64} {dd : Nat} (h40 : 40 ≤ dd) (hd : dd <
       ((r0 - 40#64) ↦₆₄ e) ∗ memRegion (r0 - 40#64 - BitVec.ofNat 64 (dd - 40)) (dd - 40) ⊢
       memRegion (r0 - BitVec.ofNat 64 dd) dd := by
   rw [addr_sub (a := 40) h40 hd]
-  have h5 := room_up (r := r0) (v := e) (j := 40) (by omega) h40 hd
-  have h4 := room_up (r := r0) (v := d) (j := 32) (by omega) (by omega) hd
-  have h3 := room_up (r := r0) (v := c) (j := 24) (by omega) (by omega) hd
-  have h2 := room_up (r := r0) (v := b) (j := 16) (by omega) (by omega) hd
-  have h1 := room_up (r := r0) (v := a) (j := 8) (by omega) (by omega) hd
+  have h5 := room_up (r := r0) (v := e) (j := 40) (by lia) h40 hd
+  have h4 := room_up (r := r0) (v := d) (j := 32) (by lia) (by lia) hd
+  have h3 := room_up (r := r0) (v := c) (j := 24) (by lia) (by lia) hd
+  have h2 := room_up (r := r0) (v := b) (j := 16) (by lia) (by lia) hd
+  have h1 := room_up (r := r0) (v := a) (j := 8) (by lia) (by lia) hd
   simp only [show (40 : Nat) - 8 = 32 from rfl, show (32 : Nat) - 8 = 24 from rfl, show (24 : Nat) - 8 = 16 from rfl,
     show (16 : Nat) - 8 = 8 from rfl, show (8 : Nat) - 8 = 0 from rfl, Nat.sub_zero] at h1 h2 h3 h4 h5
   have e1 : (((r0 - 8#64) ↦₆₄ a) ∗ ((r0 - 16#64) ↦₆₄ b) ∗ ((r0 - 24#64) ↦₆₄ c) ∗ ((r0 - 32#64) ↦₆₄ d) ∗
@@ -423,9 +423,9 @@ theorem fold3 {r0 a b c : BitVec 64} {dd : Nat} (h24 : 24 ≤ dd) (hd : dd < 2 ^
       memRegion (r0 - 24#64 - BitVec.ofNat 64 (dd - 24)) (dd - 24) ⊢
       memRegion (r0 - BitVec.ofNat 64 dd) dd := by
   rw [addr_sub (a := 24) h24 hd]
-  have h3 := room_up (r := r0) (v := c) (j := 24) (by omega) h24 hd
-  have h2 := room_up (r := r0) (v := b) (j := 16) (by omega) (by omega) hd
-  have h1 := room_up (r := r0) (v := a) (j := 8) (by omega) (by omega) hd
+  have h3 := room_up (r := r0) (v := c) (j := 24) (by lia) h24 hd
+  have h2 := room_up (r := r0) (v := b) (j := 16) (by lia) (by lia) hd
+  have h1 := room_up (r := r0) (v := a) (j := 8) (by lia) (by lia) hd
   simp only [show (24 : Nat) - 8 = 16 from rfl, show (16 : Nat) - 8 = 8 from rfl, show (8 : Nat) - 8 = 0 from rfl,
     Nat.sub_zero] at h1 h2 h3
   have e1 : (((r0 - 8#64) ↦₆₄ a) ∗ ((r0 - 16#64) ↦₆₄ b) ∗ ((r0 - 24#64) ↦₆₄ c) ∗
@@ -454,7 +454,7 @@ theorem go_ret [XHost] {V : Tables2} {dm dd : Nat} {x : GoMArgs V} {R : SepProp}
       (cellsAt x t.regs.r15.toBitVec t.regs.r14.toBitVec c ∗ R)) :
     Post V dm dd x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   refine Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono_right (sepConj_mono_left ?_))) hm
   exact Entails.sepExists_right c.st (Entails.sepExists_right c.img (Entails.sepExists_right c.vi
     (Entails.sepExists_right x.gen (Entails.sepExists_right c.ws (Entails.sepExists_right x.c48 (SepProp.pure_intro
@@ -557,7 +557,7 @@ theorem stack_kid [XHost] {dd j : Nat} {r0 r' : BitVec 64} (h : StackAt dd r0) (
     (he : r' = r0 - BitVec.ofNat 64 j) : StackAt (dd - j) r' := by
   subst he
   have e : r0 - BitVec.ofNat 64 j - BitVec.ofNat 64 (dd - j) = r0 - BitVec.ofNat 64 dd := addr_sub hj hd
-  refine ⟨h.1.within ?_, h.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> omega
+  refine ⟨h.1.within ?_, h.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> lia
 
 /-- `Kept` through a callee entered at `c`. -/
 theorem Kept.trans' {t c s : MachineData} (h1 : Kept t c) (h2 : Kept c s) : Kept t s :=
@@ -615,8 +615,8 @@ theorem kid_call [XHost] {V : Tables2} {dm dd : Nat} (ih : GoBelow V dm dd)
       wpS rest Q Ex (afterCall s s') (Satisfies (memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - 40)) (dd - 40) ∗
         (cellsAt x s.regs.r15.toBitVec s.regs.r14.toBitVec ⟨st', img', vi', gen', ws'⟩ ∗ F)))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q Ex s (Satisfies P) := by
-  refine wpS_callR' (x := kidArgs x c E) (D := dd - 40) (F := F) htgt (ih (dd - 48) (by omega)) (by omega)
-    (by omega) hmem hal hdf hargs ?_ ?_ hacc hstk
+  refine wpS_callR' (x := kidArgs x c E) (D := dd - 40) (F := F) htgt (ih (dd - 48) (by lia)) (by lia)
+    (by lia) hmem hal hdf hargs ?_ ?_ hacc hstk
   · intro s' _
     refine wpS_open6 (fun st' img' vi' gen' ws' c' hφ => ?_)
     obtain ⟨hrun, hok', hvok', hva', hgr, hwl', hm', hsl', hc', hg'⟩ := hφ
@@ -654,8 +654,8 @@ theorem kid_call3 [XHost] {V : Tables2} {dm dd : Nat} (ih : GoBelow V dm dd)
       wpS rest Q Ex (afterCall s s') (Satisfies (memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - 24)) (dd - 24) ∗
         (cellsAt x s.regs.r15.toBitVec s.regs.r14.toBitVec ⟨st', img', vi', gen', ws'⟩ ∗ F)))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q Ex s (Satisfies P) := by
-  refine wpS_callR' (x := kidArgs x c E) (D := dd - 24) (F := F) htgt (ih (dd - 32) (by omega)) (by omega)
-    (by omega) hmem hal hdf hargs ?_ ?_ hacc hstk
+  refine wpS_callR' (x := kidArgs x c E) (D := dd - 24) (F := F) htgt (ih (dd - 32) (by lia)) (by lia)
+    (by lia) hmem hal hdf hargs ?_ ?_ hacc hstk
   · intro s' _
     refine wpS_open6 (fun st' img' vi' gen' ws' c' hφ => ?_)
     obtain ⟨hrun, hok', hvok', hva', hgr, hwl', hm', hsl', hc', hg'⟩ := hφ
@@ -722,8 +722,8 @@ theorem kid_callB [XHost] {V : Tables2} {dm dd : Nat} (ih : GoBelow V dm dd)
       wpS rest Q Ex (afterCall s s') (Satisfies (memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - 40)) (dd - 40) ∗
         (cellsAtW x s.regs.r15.toBitVec s.regs.r14.toBitVec ⟨st', img', vi', gen', ws'⟩ cw ∗ F)))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q Ex s (Satisfies P) := by
-  refine wpS_callR' (x := kidArgsW x c E cw) (D := dd - 40) (F := F) htgt (ih (dd - 48) (by omega)) (by omega)
-    (by omega) hmem hal hdf hargs ?_ ?_ hacc hstk
+  refine wpS_callR' (x := kidArgsW x c E cw) (D := dd - 40) (F := F) htgt (ih (dd - 48) (by lia)) (by lia)
+    (by lia) hmem hal hdf hargs ?_ ?_ hacc hstk
   · intro s' _
     refine wpS_open6 (fun st' img' vi' gen' ws' c' hφ => ?_)
     obtain ⟨hrun, hok', hvok', hva', hgr, hwl', hm', hsl', hc', hg'⟩ := hφ
@@ -740,10 +740,10 @@ theorem kd48_toNat {k d : Nat} (hd : d < 2 ^ 16) :
   have hk := kF_lt k
   simp only [kd48, k48, BitVec.toNat_or, BitVec.toNat_shiftLeft, BitVec.toNat_ofNat, Nat.shiftLeft_eq]
   simp only [Nat.reducePow] at hk hd ⊢
-  rw [Nat.mod_eq_of_lt (a := kF k) (by omega), Nat.mod_eq_of_lt (a := d) (by omega),
-    Nat.mod_eq_of_lt (a := kF k * 281474976710656) (by omega), Nat.mod_eq_of_lt (a := d * 4294967296) (by omega),
-    Nat.or_comm, X86WP.Heap.lor_eq_add 48 (by simp only [Nat.reducePow]; omega) (by simp only [Nat.reducePow]; omega)]
-  omega
+  rw [Nat.mod_eq_of_lt (a := kF k) (by lia), Nat.mod_eq_of_lt (a := d) (by lia),
+    Nat.mod_eq_of_lt (a := kF k * 281474976710656) (by lia), Nat.mod_eq_of_lt (a := d * 4294967296) (by lia),
+    Nat.or_comm, X86WP.Heap.lor_eq_add 48 (by simp only [Nat.reducePow]; lia) (by simp only [Nat.reducePow]; lia)]
+  lia
 
 /-- `addl $1, 3844(%r14)` on the cell holding `kd48 k d` (the depth's half incremented, below `2^16`). -/
 theorem kd48_inc {k d : Nat} (hd : d + 1 < 2 ^ 16) :
@@ -756,7 +756,7 @@ theorem kd48_inc {k d : Nat} (hd : d + 1 < 2 ^ 16) :
   simp only [BitVec.toNat_add, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, h1,
     BitVec.toNat_ofNat, show Width.bytes .W32 = 4 from rfl, show Width.bits .W32 = 32 from rfl]
   simp only [Nat.reducePow, Nat.reduceMul, Nat.reduceAdd] at hk hd ⊢
-  omega
+  lia
 
 /-- `subl $1, 3844(%r14)` on the cell holding `kd48 k (d + 1)`. -/
 theorem kd48_dec {k d : Nat} (hd : d + 1 < 2 ^ 16) :
@@ -769,7 +769,7 @@ theorem kd48_dec {k d : Nat} (hd : d + 1 < 2 ^ 16) :
   simp only [BitVec.toNat_sub, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, h2,
     BitVec.toNat_ofNat, show Width.bytes .W32 = 4 from rfl, show Width.bits .W32 = 32 from rfl]
   simp only [Nat.reducePow, Nat.reduceMul, Nat.reduceAdd] at hk hd ⊢
-  omega
+  lia
 
 /-! ## A hot maker (`binC`: st_mk_app, st_mk_lam, st_mk_pi) from the compound frame -/
 
@@ -810,8 +810,8 @@ theorem hot_call [XHost] {mk : Store → Handle → Handle → Option (Handle ×
       wpS rest Q Ex (afterCall s s') (Satisfies (memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - 40)) (dd - 40) ∗
         (StoreCells2 s.regs.r15.toBitVec s.regs.r14.toBitVec img' ∗ F)))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q Ex s (Satisfies P) := by
-  refine wpS_callR' (x := (⟨st, img, f, a⟩ : ConLecheX86.F2.Prove.Store.MkApp.Args)) (D := dd - 40) (F := F) htgt hc (by omega)
-    (by omega) hmem hal hdf hargs ?_ ?_ hacc hstk
+  refine wpS_callR' (x := (⟨st, img, f, a⟩ : ConLecheX86.F2.Prove.Store.MkApp.Args)) (D := dd - 40) (F := F) htgt hc (by lia)
+    (by lia) hmem hal hdf hargs ?_ ?_ hacc hstk
   · intro s' _
     refine wpS_open2' (fun st' img' hφ => ?_)
     obtain ⟨hrun, hok', hgr⟩ := hφ
@@ -827,7 +827,7 @@ or the argument cut at `d`): the child's run is the argument, the store unchange
 theorem enter_bvar_arg {args : Array Handle} {n k : Nat} {st : Store} {ch w : Handle} {i d : Nat}
     (hcut : lbrCut st ch d = false) (hv : st.viewE? ch = some (.bvar i)) (hj : i - d < k) (hkn : k ≤ n)
     (hn : n ≤ args.size) (hw : args[n - 1 - (i - d)]? = some w) (hc : i - d = 0 ∨ lbrCut st w d = true)
-    (hdi : d ≤ i := by omega) :
+    (hdi : d ≤ i := by lia) :
     instRevEnterF2 memoNever args n k ch d { st := st } = some (w, { st := st }) := by
   rw [ConLecheX86.F2.Prove.Walk.enter_go hcut]
   exact ConLecheX86.F2.Prove.Walk.go_bvar_arg hv hj hkn hn hw hc hdi

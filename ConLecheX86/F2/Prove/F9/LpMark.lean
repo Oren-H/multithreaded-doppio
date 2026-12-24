@@ -35,12 +35,12 @@ theorem slot_split2 (a : BitVec 64) (ws : List (BitVec 64)) {J : Nat} (h16 : J %
     (hJ : J / 8 + 1 < ws.length) :
     (a ↦₆₄* ws) = ((a + BitVec.ofNat 64 J) ↦₆₄ ws.getD (J / 8) 0#64) ∗
       (((a + BitVec.ofNat 64 J + 8#64) ↦₆₄ ws.getD (J / 8 + 1) 0#64) ∗ MarkRest a ws J) := by
-  rw [words_cell a ws (J / 8) (by omega)]
-  have e8 : 8 * (J / 8) = J := by omega
+  rw [words_cell a ws (J / 8) (by lia)]
+  have e8 : 8 * (J / 8) = J := by lia
   rw [e8, drop_cons' (show J / 8 + 1 < ws.length from hJ), pointsToWords64_cons]
   have e16 : a + BitVec.ofNat 64 J + 8#64 + 8#64 = a + BitVec.ofNat 64 J + 16#64 := by
     rw [BitVec.add_assoc]; rfl
-  rw [e16, show J / 8 + 1 + 1 = J / 8 + 2 by omega]
+  rw [e16, show J / 8 + 1 + 1 = J / 8 + 2 by lia]
   unfold MarkRest
   congr 1
   rw [sepConj_left_comm]
@@ -51,19 +51,19 @@ private theorem take_set_ge' {α : Type} (l : List α) {i n : Nat} (h : n ≤ i)
   intro m h1 h2
   simp only [List.length_take, List.length_set] at h1
   simp only [List.getElem_take, List.getElem_set]
-  split <;> first | omega | rfl
+  split <;> first | lia | rfl
 
 private theorem drop_set_lt' {α : Type} (l : List α) {i n : Nat} (h : i < n) (v : α) :
     (l.set i v).drop n = l.drop n := by
   apply List.ext_getElem (by simp only [List.length_drop, List.length_set])
   intro m h1 h2
   simp only [List.getElem_drop, List.getElem_set]
-  split <;> first | omega | rfl
+  split <;> first | lia | rfl
 
 theorem markRest_set2 (a : BitVec 64) (ws : List (BitVec 64)) (J : Nat) (k W : BitVec 64) :
     MarkRest a ((ws.set (J / 8) k).set (J / 8 + 1) W) J = MarkRest a ws J := by
   unfold MarkRest
-  rw [take_set_ge' _ (by omega), take_set_ge' _ (by omega), drop_set_lt' _ (by omega), drop_set_lt' _ (by omega)]
+  rw [take_set_ge' _ (by lia), take_set_ge' _ (by lia), drop_set_lt' _ (by lia), drop_set_lt' _ (by lia)]
 
 /-- **The two stores folded back**: the two cells after the text's stores, with the rest, are the area with the
 slot's two words set. -/
@@ -75,10 +75,10 @@ theorem slot_join2 (a : BitVec 64) (ws : List (BitVec 64)) {J : Nat} (h16 : J % 
     simp only [List.length_set]; exact hJ
   rw [slot_split2 a _ h16 hl, markRest_set2]
   have g1 : ((ws.set (J / 8) k).set (J / 8 + 1) W).getD (J / 8) 0#64 = k := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), List.getElem?_set_self (by omega),
+    rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia), List.getElem?_set_self (by lia),
       Option.getD_some]
   have g2 : ((ws.set (J / 8) k).set (J / 8 + 1) W).getD (J / 8 + 1) 0#64 = W := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by simp only [List.length_set]; omega),
+    rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by simp only [List.length_set]; lia),
       Option.getD_some]
   rw [g1, g2]
 
@@ -98,17 +98,17 @@ theorem r_mark {k : Nat} (hk : XInfixAt codeGo k) (ans : Handle → Option Bool)
   have h15s : s.regs.r15.toBitVec = x.B := by rw [h153]; exact h15
   have hbxs : s.regs.rbx.toBitVec = x.A + 6291456#64 := by rw [hbx3]; exact hbx
   have hrsp := t.regs.rsp.toBitVec.isLt
-  have hlo32 : x.lo.toNat + 32 ≤ t.regs.rsp.toBitVec.toNat := by omega
-  have e0 : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 24#64 := by rw [hrs]; bv_omega
-  have e1 : t.regs.rsp.toBitVec - 8#64 = s.regs.rsp.toBitVec + 16#64 := by rw [hrs]; bv_omega
-  have e2 : t.regs.rsp.toBitVec - 16#64 = s.regs.rsp.toBitVec + 8#64 := by rw [hrs]; bv_omega
+  have hlo32 : x.lo.toNat + 32 ≤ t.regs.rsp.toBitVec.toNat := by lia
+  have e0 : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 24#64 := by rw [hrs]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e1 : t.regs.rsp.toBitVec - 8#64 = s.regs.rsp.toBitVec + 16#64 := by rw [hrs]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : t.regs.rsp.toBitVec - 16#64 = s.regs.rsp.toBitVec + 8#64 := by rw [hrs]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e3 : t.regs.rsp.toBitVec - 24#64 = s.regs.rsp.toBitVec := hrs.symm
   have hW : WrOK s.regs.rsp.toBitVec 32 := by
-    have := (StackArea.guard (slack := 24) hsa (by omega)).2
+    have := (StackArea.guard (slack := 24) hsa (by lia)).2
     rw [e3] at this; exact this
   have hlive := rd_live2 hwf har hv
   have hw1 := Node.words_pos v
-  have hh32 : (x.h : Nat) < 2 ^ 32 := by simp only [Handle] at *; omega
+  have hh32 : (x.h : Nat) < 2 ^ 32 := by simp only [Handle] at *; lia
   have hkey : s.regs.rbp.toBitVec.toNat = x.h := hbp
   have haok' := aok_put (key := s.regs.rbp.toBitVec) haok (by rw [hkey]; exact hans)
   have hslot : s.regs.rbx.toBitVec + ((11400714819323198485#64 * s.regs.rbp.toBitVec) >>> 44 &&&
@@ -127,11 +127,11 @@ theorem r_mark {k : Nat} (hk : XInfixAt codeGo k) (ans : Handle → Option Bool)
   have hrA : RdOK x.A (8 * aWords) := RdOK.of_wr hwA
   have hal' : aws.length = aWords := haok.1
   generalize hJ : kslot lpKind (slotOf s.regs.rbp.toBitVec) = J at hslot hj haok' hpad
-  have hJ16 : (16 * J) % 16 = 0 := by omega
-  have hJl : 16 * J / 8 + 1 < aws.length := by rw [hal']; omega
-  have hJJ : 16 * J / 16 = J := by omega
+  have hJ16 : (16 * J) % 16 = 0 := by lia
+  have hJl : 16 * J / 8 + 1 < aws.length := by rw [hal']; lia
+  have hJJ : 16 * J / 16 = J := by lia
   have hAw : WrOK (x.A + BitVec.ofNat 64 (16 * J)) 16 := hwA.within (by
-    rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; omega)
+    rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]; lia)
   have hAr : RdOK (x.A + BitVec.ofNat 64 (16 * J)) 16 := RdOK.of_wr hAw
   have hjoin := ConLecheX86.Prove.F11.slot_join x.A aws hJ16 hJl s.regs.rbp.toBitVec x.gen 1#32
   rw [hJJ] at hjoin
@@ -143,8 +143,8 @@ theorem r_mark {k : Nat} (hk : XInfixAt codeGo k) (ans : Handle → Option Bool)
     simp only [Mem3, LpCells]
     rw [e1, e2, e3, e0, ← h14s, ← h15s, ← h12s, hpad, ← hjoin]
     xsep hm
-  exact lp_ret3 (aws := wPut aws J s.regs.rbp.toBitVec x.gen 1#32) (b := true) (by omega)
-    (by show s.regs.rsp.toBitVec + 32#64 = _; rw [e0]; bv_omega) hdf ⟨hbx3, rfl, h123, rfl, h143, h153⟩ hkept
+  exact lp_ret3 (aws := wPut aws J s.regs.rbp.toBitVec x.gen 1#32) (b := true) (by lia)
+    (by show s.regs.rsp.toBitVec + 32#64 = _; rw [e0]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) hdf ⟨hbx3, rfl, h123, rfl, h143, h153⟩ hkept
     haok' hans rfl hm2
 
 end ConLecheX86.F2.Prove.F9.Lp

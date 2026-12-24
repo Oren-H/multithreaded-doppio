@@ -19,7 +19,7 @@ local macro "mwomega" : tactic => `(tactic| ((try simp only [Handle] at *); omeg
 /-- Expression and level nodes have at least three words. -/
 theorem el_words (u : Node) (hu : (∃ e, u = .e e) ∨ (∃ l, u = .l l)) : 2 < u.words := by
   rcases hu with ⟨e, rfl⟩ | ⟨l, rfl⟩
-  · cases e <;> simp only [Node.words] <;> (try split) <;> omega
-  · simp only [Node.words] <;> omega
+  · cases e <;> simp only [Node.words] <;> (try split) <;> lia
+  · simp only [Node.words] <;> lia
 
 end ConLecheX86.Prove.F10.BiInit

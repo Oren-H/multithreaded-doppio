@@ -106,7 +106,7 @@ theorem envRep_recGrow {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} {w
     have hb := hk.1
     show ConLecheX86.Prove.Store.fld (ws'.getD (entOff e j + 1) 0) 0 32 =
       ConLecheX86.Prove.Store.fld (e.rws.getD (entOff e j + 1) 0) 0 32
-    rw [hag _ (by omega)]
+    rw [hag _ (by lia)]
   have hmap : ∀ j, j ≤ e.n → mapAt { e with rws := ws', rt := e.rt + sz } j = mapAt e j := by
     intro j
     induction j with
@@ -114,10 +114,10 @@ theorem envRep_recGrow {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} {w
     | succ j ih =>
       intro hj
       simp only [mapAt]
-      rw [ih (by omega), hname j (by omega)]
+      rw [ih (by lia), hname j (by lia)]
       rfl
   exact { h with
-    rt_le := by show e.rt + sz ≤ ws'.length; omega
+    rt_le := by show e.rt + sz ≤ ws'.length; lia
     rb_geom := by
       show 0 < e.rb.toNat ∧ e.rb.toNat + 8 * ws'.length < 2 ^ 64
       rw [hl]; exact h.rb_geom

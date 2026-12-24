@@ -118,7 +118,7 @@ def RecArgsC (need : Nat) (x : KArgs I) (t : MachineData) : Prop :=
 theorem rdi_low {v : BitVec 64} {k c : Nat} (h : v = BitVec.ofNat 64 (k + 2 ^ 32 * c)) (hk : k < 2 ^ 32) :
     BitVec.setWidth 64 (BitVec.setWidth 32 v) = BitVec.ofNat 64 k := by
   rw [h]; apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
 
 /-- **The kind's checks and install** (`decl_kind`'s contract with `tg = none`; each arm's with `tg = some b`,
 the arm of kind tag `b`): the model's `kind r σ` returns `σ'`, the cells are those of `σ'` in a layout `g'` that
@@ -251,13 +251,13 @@ the call's return slot, the callee's grant. -/
 theorem grant_pad_call (r : BitVec 64) (dg : Nat) (hd : dg + 16 < 2 ^ 64) :
     memRegion (r - BitVec.ofNat 64 (dg + 16)) (dg + 16) =
       memRegion (r - 8#64) 8 ∗ (memRegion (r - 16#64) 8 ∗ memRegion (r - 16#64 - BitVec.ofNat 64 dg) dg) := by
-  rw [memRegion_split_top (n := 8) (by omega) hd, show dg + 16 - 8 = dg + 8 by omega]
+  rw [memRegion_split_top (n := 8) (by lia) hd, show dg + 16 - 8 = dg + 8 by lia]
   have ha : r - BitVec.ofNat 64 (dg + 16) = (r - 8#64) - BitVec.ofNat 64 (dg + 8) := by
-    rw [BitVec.ofNat_add, BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; bv_omega
-  rw [ha, memRegion_split_top (r := r - 8#64) (n := 8) (by omega) (by omega), show dg + 8 - 8 = dg by omega]
-  have hb : r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 := by bv_omega
+    rw [BitVec.ofNat_add, BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [ha, memRegion_split_top (r := r - 8#64) (n := 8) (by lia) (by lia), show dg + 8 - 8 = dg by lia]
+  have hb : r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hc : r - 8#64 - BitVec.ofNat 64 (dg + 8) = r - 16#64 - BitVec.ofNat 64 dg := by
-    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; bv_omega
+    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [hb, hc]
 
 /-- A grant of `dc + 32` bytes below `r` as a frame of four words (two or three pushes, a pad, the call's return
@@ -266,10 +266,10 @@ theorem grant_frame32 (r : BitVec 64) (dc : Nat) (hd : dc + 32 < 2 ^ 64) :
     memRegion (r - BitVec.ofNat 64 (dc + 32)) (dc + 32) =
       memRegion (r - 8#64) 8 ∗ (memRegion (r - 16#64) 8 ∗ (memRegion (r - 24#64) 8 ∗
         (memRegion (r - 32#64) 8 ∗ memRegion (r - 32#64 - BitVec.ofNat 64 dc) dc))) := by
-  rw [show dc + 32 = (dc + 16) + 16 by omega, grant_pad_call r (dc + 16) (by omega),
-    grant_pad_call (r - 16#64) dc (by omega)]
-  have e1 : r - 16#64 - 8#64 = r - 24#64 := by bv_omega
-  have e2 : r - 16#64 - 16#64 = r - 32#64 := by bv_omega
+  rw [show dc + 32 = (dc + 16) + 16 by lia, grant_pad_call r (dc + 16) (by lia),
+    grant_pad_call (r - 16#64) dc (by lia)]
+  have e1 : r - 16#64 - 8#64 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : r - 16#64 - 16#64 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1, e2]
 
 /-- The cells of `σ'` give the post of a function whose model returns `σ'`. -/
@@ -282,7 +282,7 @@ theorem cells_post {S B : BitVec 64} {d : DeclImg} {σ' : I.P.St} {g' : I.G} {T 
 theorem frame32 (r : BitVec 64) :
     memRegion (r - 32#64) 32 =
       memRegion (r - 8#64) 8 ∗ (memRegion (r - 16#64) 8 ∗ (memRegion (r - 24#64) 8 ∗ memRegion (r - 32#64) 8)) := by
-  have := grant_frame32 r 0 (by omega)
+  have := grant_frame32 r 0 (by lia)
   rw [memRegion_zero, sepConj_emp] at this
   exact this
 
@@ -292,14 +292,14 @@ theorem stack_split {lo r : BitVec 64} {n : Nat} (h : lo.toNat + n ≤ r.toNat) 
       memRegion lo ((r - BitVec.ofNat 64 n).toNat - lo.toNat) ∗ memRegion (r - BitVec.ofNat 64 n) n := by
   have hr := r.isLt
   have hsub : (r - BitVec.ofNat 64 n).toNat = r.toNat - n := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [hsub]
-  have e : r.toNat - lo.toNat = (r.toNat - n - lo.toNat) + n := by omega
-  rw [e, memRegion_split lo _ n (by omega)]
+  have e : r.toNat - lo.toNat = (r.toNat - n - lo.toNat) + n := by lia
+  rw [e, memRegion_split lo _ n (by lia)]
   congr 2
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 end Grants
 

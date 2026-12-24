@@ -46,7 +46,7 @@ theorem assemble0 (a : BitVec 64) (rs : List Rule) (f : Fire) (pad : List (BitVe
         P32 (a + BitVec.ofNat 64 (16 * rs.length + (8 + 4 * f.lev.length))) pad) := by
   rw [ConLecheX86.Prove.Store.pointsToWords32_append, ← ruleCells_eq, fireCells_eq _ _ _ hp, length_rules]
   simp only [addN]
-  rw [show 4 * (4 * rs.length) = 16 * rs.length by omega]
+  rw [show 4 * (4 * rs.length) = 16 * rs.length by lia]
 
 theorem run_eq (ws : List (BitVec 64)) (p n : Nat) (h2 : 2 * p + 4 * n + 2 ≤ 2 * ws.length)
     (hlen : 2 * p + recLen ws p n ≤ 2 * ws.length) :
@@ -54,14 +54,14 @@ theorem run_eq (ws : List (BitVec 64)) (p n : Nat) (h2 : 2 * p + 4 * n + 2 ≤ 2
         (rulesAt ws p n).flatMap ruleU32 ++ fireU32 (fireOf ws p n).1 (fireOf ws p n).2.1 ∧
       (rulesAt ws p n).length = n ∧ (fireOf ws p n).2.1.length = padK (fireOf ws p n).1 := by
   have hl := length_halves ws
-  have hL : ((halves ws).drop (2 * p)).length = 2 * ws.length - 2 * p := by rw [List.length_drop]; omega
-  obtain ⟨hr1, hr2⟩ := rulesFrom_spec ((halves ws).drop (2 * p)) n (by rw [hL]; omega)
+  have hL : ((halves ws).drop (2 * p)).length = 2 * ws.length - 2 * p := by rw [List.length_drop]; lia
+  obtain ⟨hr1, hr2⟩ := rulesFrom_spec ((halves ws).drop (2 * p)) n (by rw [hL]; lia)
   have hd : ((halves ws).drop (2 * p)).drop (4 * n) = (halves ws).drop (2 * (p + 2 * n)) := by
-    rw [drop_drop', show 2 * p + 4 * n = 2 * (p + 2 * n) by omega]
+    rw [drop_drop', show 2 * p + 4 * n = 2 * (p + 2 * n) by lia]
   have hDl : ((halves ws).drop (2 * (p + 2 * n))).length = 2 * ws.length - 2 * (p + 2 * n) := by
-    rw [List.length_drop]; omega
-  obtain ⟨hf1, hf2⟩ := fireFrom_spec ((halves ws).drop (2 * (p + 2 * n))) (by rw [hDl]; omega)
-    (by rw [hDl]; unfold recLen fireOf fireAt at hlen; omega)
+    rw [List.length_drop]; lia
+  obtain ⟨hf1, hf2⟩ := fireFrom_spec ((halves ws).drop (2 * (p + 2 * n))) (by rw [hDl]; lia)
+    (by rw [hDl]; unfold recLen fireOf fireAt at hlen; lia)
   refine ⟨?_, hr2, hf2⟩
   rw [List.extract_eq_take_drop, Nat.add_sub_cancel_left, List.take_add, hd, ← hr1, ← hf1]
 
@@ -73,8 +73,8 @@ theorem rec_carve (S : BitVec 64) (e : EnvImg) (p n : Nat) (h2 : 2 * p + 4 * n +
   obtain ⟨hx, hn, hp⟩ := run_eq e.ews p n h2 hlen
   rw [env_carve S e (2 * p) (recLen e.ews p n) hlen, hx, assemble0 _ _ _ _ hp, hn,
     addr3 e.eb (4 * (2 * p)) (16 * n + (8 + 4 * (fireOf e.ews p n).1.lev.length))
-      (8 * p + 16 * n + (8 + 4 * (fireOf e.ews p n).1.lev.length)) (by omega),
-    addr3 e.eb (4 * (2 * p)) (16 * n) (8 * p + 16 * n) (by omega), addr1 e.eb (4 * (2 * p)) (8 * p) (by omega)]
+      (8 * p + 16 * n + (8 + 4 * (fireOf e.ews p n).1.lev.length)) (by lia),
+    addr3 e.eb (4 * (2 * p)) (16 * n) (8 * p + 16 * n) (by lia), addr1 e.eb (4 * (2 * p)) (8 * p) (by lia)]
   unfold RecHole
   apply SepProp.Entails.antisymm <;> xent
 
@@ -100,7 +100,7 @@ theorem length_recRun (ws : List (BitVec 64)) (p n : Nat) (h2 : 2 * p + 4 * n + 
     List.length_append, length_rules, hn0] at hxl
   unfold recRun
   rw [List.length_append, length_rules, length_fireU32_congr _ hkd hlv hpn, hn]
-  omega
+  lia
 
 /-- **The way back**: the callee's rules and fire record and the rest are ENV's cells of the image whose run
 is `recRun`. -/
@@ -118,8 +118,8 @@ theorem rec_fill (S : BitVec 64) (e : EnvImg) (p n : Nat) (h2 : 2 * p + 4 * n + 
   unfold recRun
   rw [assemble0 _ _ _ _ hp', hn, hlv,
     addr3 e.eb (4 * (2 * p)) (16 * n + (8 + 4 * (fireOf e.ews p n).1.lev.length))
-      (8 * p + 16 * n + (8 + 4 * (fireOf e.ews p n).1.lev.length)) (by omega),
-    addr3 e.eb (4 * (2 * p)) (16 * n) (8 * p + 16 * n) (by omega), addr1 e.eb (4 * (2 * p)) (8 * p) (by omega)]
+      (8 * p + 16 * n + (8 + 4 * (fireOf e.ews p n).1.lev.length)) (by lia),
+    addr3 e.eb (4 * (2 * p)) (16 * n) (8 * p + 16 * n) (by lia), addr1 e.eb (4 * (2 * p)) (8 * p) (by lia)]
   unfold RecHole
   apply SepProp.Entails.antisymm <;> xent
 

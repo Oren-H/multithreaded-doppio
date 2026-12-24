@@ -45,7 +45,7 @@ theorem runs_below [XHost] {ι : Type} (C : Cuts ι) {post : MachineState → Pr
   · exact Or.inr ⟨j, ha, ⟨⟨hP.1, Nat.le_of_lt (Nat.lt_of_lt_of_le hlt hp.2)⟩, hP.2⟩, hlt⟩
 
 /-- A cut inside a line, of measure at most the loop's head or wrap at line `j1`: the line is not before `j1`. -/
-theorem line_ge {n j j1 b c : Nat} (hb : b ≤ 22) (hj : j < n) (h : (2 ^ 33 + 40) * (n - j) + c ≤ (2 ^ 33 + 40) * (n - j1) + b) : j1 ≤ j := by omega
+theorem line_ge {n j j1 b c : Nat} (hb : b ≤ 22) (hj : j < n) (h : (2 ^ 33 + 40) * (n - j) + c ≤ (2 ^ 33 + 40) * (n - j1) + b) : j1 ≤ j := by lia
 
 variable {V : Tables2} {W : RestView} [XHost]
 
@@ -88,7 +88,7 @@ theorem x_runs {k : Nat} (hk : XInfixAt lcode k) (hLG : LGKeep LG) (hV : TablesK
       rcases hjb with h | h
       · exact Nat.lt_of_lt_of_le h (hge hj hle)
       · have h2 : (2 ^ 33 + 40) * (x.ls.length - j) + 21 ≤ (2 ^ 33 + 40) * (x.ls.length - j1) + b := hle
-        omega
+        lia
     exact x_carry hk LG room dc x _ ra t n h6 h8 j p q g c0 t0 (hO.carry j p q h1 hj) s hp
   | noroom j p q g => exact x_noroom hk LG room dc x _ ra t n h6 h8 j p q g (hO.on j p q (Nat.le_trans hj0 (hge hp.2.1 hle)) hp.2.1) s hp
   | ffar j p q g c0 t0 P a => exact x_ffar hk LG room dc x _ ra t n h6 h8 j p q g c0 t0 P a s hp
@@ -173,7 +173,7 @@ theorem z_runs {k : Nat} (hk : XInfixAt lcode k) (hLG : LGKeep LG) (hV : TablesK
       rcases hjb with h | h
       · exact Nat.lt_of_lt_of_le h (hge hj hle)
       · have h2 : (2 ^ 33 + 40) * (x.ls.length - j) + 21 ≤ (2 ^ 33 + 40) * (x.ls.length - j1) + b := hle
-        omega
+        lia
     exact z_carry hk LG room dc x _ ra t w v hwv j p q g c0 t0 (hO.carry j p q h1 hj) s hp
   | noroom j p q g => exact z_noroom hk LG room dc x _ ra t w v hwv j p q g (hO.on j p q (Nat.le_trans hj0 (hge hp.2.1 hle)) hp.2.1) s hp
   | ffar j p q g c0 t0 P a => exact z_ffar hk LG room dc x _ ra t w v hwv j p q g c0 t0 P a s hp

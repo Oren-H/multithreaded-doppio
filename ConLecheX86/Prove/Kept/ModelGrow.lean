@@ -41,14 +41,12 @@ theorem T12Rel.grow {s s' : RState} {ws ws' : List (BitVec 64)} (hr : T12Rel s w
   · intro h hs; rw [h1] at hs; exact (hr.t1dom h hs).ext hext
   · intro h hs; rw [h2] at hs; exact (hr.t2dom h hs).ext hext
 
-/-- The X-records' relation reads only `xrec`, `xLog` and `xRecLim` (cap16; the last is closed by `rfl` or an
-assumption at the call). -/
 theorem XRel.congr {s s' : RState} {t : XImg} (hr : XRel s t) (hx : s'.xrec = s.xrec) (hl : s'.xLog = s.xLog)
-    (hq : s'.xRecLim = s.xRecLim := by first | rfl | assumption) :
-    XRel s' t := by
-  obtain ⟨hok, hinv, hlg, hlim, htop, hrlim, hsize, hmap, hbig⟩ := hr
+    (hq : s'.xRecLim = s.xRecLim := by first | rfl | assumption) (h2 : s'.xrec2 = s.xrec2 := by first | rfl | assumption)
+    (h3 : s'.x2Off = s.x2Off := by first | rfl | assumption) : XRel s' t := by
+  obtain ⟨hok, hinv, hlg, hlim, htop, hrlim, hsize, hmap, hbig, htwo, hne, hof⟩ := hr
   exact ⟨hok, hinv, by rw [hl]; exact hlg, by rw [hl]; exact hlim, htop, by rw [hq]; exact hrlim,
-    by rw [hx]; exact hsize, fun h hh => by rw [hx]; exact hmap h hh, fun h hh => by rw [hx]; exact hbig h hh⟩
+    by rw [hx]; exact hsize, fun h hh => by rw [hx]; exact hmap h hh, fun h hh => by rw [hx]; exact hbig h hh, by rw [h2]; exact htwo, hne, hof.trans h3.symm⟩
 
 /-- **The kept tables through a step of the other tables or of the store.** -/
 theorem KRel.grow {s s' : RState} {ws ws' : List (BitVec 64)} {t : XImg} {p : PairImg} {hh : HImg} (hr : KRel s ws t p hh)
@@ -56,7 +54,8 @@ theorem KRel.grow {s s' : RState} {ws ws' : List (BitVec 64)} {t : XImg} {p : Pa
     (hp : s'.pairTab = s.pairTab) (hpl : s'.pairLog = s.pairLog) (hext : s.store ≤ s'.store)
     (hold : ∀ h, IsE s.store h → ws'.getD (h + 2) 0#64 = ws.getD (h + 2) 0#64)
     (hnew : ∀ h, IsE s'.store h → ¬ IsE s.store h → ws'.getD (h + 2) 0#64 = 0#64)
-    (hxr : s'.xRecLim = s.xRecLim := by first | rfl | assumption) (hg : s'.lgen = s.lgen := by first | rfl | assumption) : KRel s' ws' t p hh :=
-  ⟨hr.t12.grow h1 h2 hext hold hnew, hr.x.congr hx hxl hxr, hr.pair.congr hp hg hpl⟩
+    (hxr : s'.xRecLim = s.xRecLim := by first | rfl | assumption) (hg : s'.lgen = s.lgen := by first | rfl | assumption)
+    (hx2 : s'.xrec2 = s.xrec2 := by first | rfl | assumption) (ho2 : s'.x2Off = s.x2Off := by first | rfl | assumption) : KRel s' ws' t p hh :=
+  ⟨hr.t12.grow h1 h2 hext hold hnew, hr.x.congr hx hxl hxr hx2 ho2, hr.pair.congr hp hg hpl⟩
 
 end ConLecheX86.Prove.Kept

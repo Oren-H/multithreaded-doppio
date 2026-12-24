@@ -82,7 +82,7 @@ theorem declWordOK_of_intern {st st' : Store} {img img' : StoreImg2} {v : Node} 
         (ConLecheX86.Prove.PinsC16.node_of_viewN hw)
       have htop := hok.top
       rw [ConLecheX86.Prove.Store.u64At_congr (fun m hm => hgr.old m (by
-        (try simp only [ConLecheX86.Model.Handle] at *); omega))]
+        (try simp only [ConLecheX86.Model.Handle] at *); lia))]
       exact hd g hg0
 
 /-- The bytes the dump reader holds: the slice, the sentinel LF, the pad. -/
@@ -94,7 +94,7 @@ theorem pre_bx (x : DumpArgs) {T : List (BitVec 8)} {c : Nat} (h : T <+: x.D.dro
   obtain ⟨r, hr⟩ := h
   have hl := congrArg List.length hr
   simp only [List.length_append, List.length_drop] at hl
-  refine ⟨?_, by omega⟩
+  refine ⟨?_, by lia⟩
   simp only [Bx]
   rw [List.drop_append_of_le_length hc, ← hr, List.append_assoc, List.take_left]
 
@@ -103,7 +103,7 @@ theorem pre_bx (x : DumpArgs) {T : List (BitVec 8)} {c : Nat} (h : T <+: x.D.dro
 /-! ### The reader's bytes -/
 
 theorem bx_length (x : DumpArgs) : (Bx x).length = x.D.length + 1 + x.pad.length := by
-  simp only [Bx, List.length_append, List.length_cons]; omega
+  simp only [Bx, List.length_append, List.length_cons]; lia
 
 /-- The slice from the cursor `c` on, without the sentinel: what `pn_lit` checks against. -/
 theorem bx_window (x : DumpArgs) {c : Nat} (hc : c ≤ x.D.length) :
@@ -119,17 +119,17 @@ theorem bx_lf (x : DumpArgs) : (Bx x)[x.D.length]? = some 0x0A#8 := by
 theorem lineInv_bx (x : DumpArgs) {c : Nat} (hc : c ≤ x.D.length) (hpad : x.pad.length = 15)
     (hfit : x.D.length + 16 < 2 ^ 64) : F1.LineInv ((Bx x).drop c) := by
   refine ⟨⟨x.D.length - c, ?_, ?_⟩, ?_⟩
-  · rw [List.getElem?_drop, show c + (x.D.length - c) = x.D.length by omega]; exact bx_lf x
-  · rw [List.length_drop, bx_length]; omega
-  · rw [List.length_drop, bx_length]; omega
+  · rw [List.getElem?_drop, show c + (x.D.length - c) = x.D.length by lia]; exact bx_lf x
+  · rw [List.length_drop, bx_length]; lia
+  · rw [List.length_drop, bx_length]; lia
 
 /-- From the cursor `c`: the slice end of the line readers (`pn_op`). -/
 theorem endInv_bx (x : DumpArgs) {c : Nat} (hc : c ≤ x.D.length) (hpad : x.pad.length = 15)
     (hfit : x.D.length + 16 < 2 ^ 64) : EndInv ((Bx x).drop c) (x.D.length - c) := by
   refine ⟨?_, ?_, ?_⟩
-  · rw [List.length_drop, bx_length]; omega
-  · rw [List.getElem?_drop, show c + (x.D.length - c) = x.D.length by omega]; exact bx_lf x
-  · rw [List.length_drop, bx_length]; omega
+  · rw [List.length_drop, bx_length]; lia
+  · rw [List.getElem?_drop, show c + (x.D.length - c) = x.D.length by lia]; exact bx_lf x
+  · rw [List.length_drop, bx_length]; lia
 
 /-! ### UTF-8 bytes -/
 

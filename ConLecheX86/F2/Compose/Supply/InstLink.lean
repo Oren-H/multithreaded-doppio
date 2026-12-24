@@ -40,7 +40,7 @@ for a thm and 4 for an opaque record, and `installCI` answers `some` on exactly 
 theorem installCI_isSome_of_declTag {r : DeclH} {tag : Nat}
     (h : ConLecheX86.Prove.F1.Decl.declTag r = tag) (h1 : tag = 1 ∨ tag = 2 ∨ tag = 3 ∨ tag = 4) :
     (ConLecheX86.F2.Prove.F9.Arms.installCI r).isSome := by
-  cases r <;> simp_all [ConLecheX86.Prove.F1.Decl.declTag, ConLecheX86.F2.Prove.F9.Arms.installCI] <;> omega
+  cases r <;> simp_all [ConLecheX86.Prove.F1.Decl.declTag, ConLecheX86.F2.Prove.F9.Arms.installCI] <;> lia
 
 theorem installCI_eq_some_of_declTag {r : DeclH} {tag : Nat}
     (h : ConLecheX86.Prove.F1.Decl.declTag r = tag) (h1 : tag = 1 ∨ tag = 2 ∨ tag = 3 ∨ tag = 4) :

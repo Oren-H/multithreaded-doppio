@@ -21,8 +21,8 @@ omit [XHost] in
 theorem seg3_split {A r : BitVec 64} {n k : Nat} (hr : r.toNat = A.toNat + k) (hn : n ≤ k) :
     memRegion A k = memRegion A n ∗ memRegion (A + BitVec.ofNat 64 n) (r.toNat - (A.toNat + n)) := by
   have hlt := r.isLt
-  have e : r.toNat - (A.toNat + n) = k - n := by omega
-  rw [e, ← memRegion_split A n (k - n) (by omega), Nat.add_sub_cancel' hn]
+  have e : r.toNat - (A.toNat + n) = k - n := by lia
+  rw [e, ← memRegion_split A n (k - n) (by lia), Nat.add_sub_cancel' hn]
 
 /-- A copy of a record of the chunks taken into the memory assertion of a WP goal. -/
 theorem seg3_take {R : RO} {a : BitVec 64} {rec : List (BitVec 64)} (h : InRO R a rec) {P Q : SepProp}

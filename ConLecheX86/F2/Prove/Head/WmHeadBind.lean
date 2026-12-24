@@ -98,17 +98,17 @@ theorem r_bind {k : Nat} (hk : XInfixAt code k) {nir : Nat} (hnir : nir + 144 �
   have htl := t.regs.rsp.toBitVec.isLt
   have hd64 := hB.depth hC.ent.d64
   have hn2 : hNeed = 131072 := rfl
-  have h12' : s.regs.r12.toBitVec.toNat + 2 < g.x.img.us.length := by omega
-  have ha1 := idx_at (a := s.regs.rbp.toBitVec) (c := 16) h13 (by omega)
+  have h12' : s.regs.r12.toBitVec.toNat + 2 < g.x.img.us.length := by lia
+  have ha1 := idx_at (a := s.regs.rbp.toBitVec) (c := 16) h13 (by lia)
   have hTy : g.x.img.us.getD (s.regs.r12.toBitVec.toNat + 1) 0#32 = BitVec.ofNat 32 ty := by rw [h12]; exact hu.1
   have hE' : g.x.img.us.getD (s.regs.r12.toBitVec.toNat + 2) 0#32 = BitVec.ofNat 32 e' := by rw [h12]; exact hu.2
   have hvl : (vs.map (BitVec.ofNat 32)).length = vs.length := List.length_map ..
   have hTop : s.regs.rbp.toBitVec + s.regs.r13.toBitVec * 4#64 + 32#64 = s.regs.rbp.toBitVec + 32#64 + BitVec.ofNat 64 (4 * (vs.map (BitVec.ofNat 32)).length) := by
     apply BitVec.eq_of_toNat_eq
     rw [hvl]
-    simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, h13]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, h13]; lia
   have hxc := range_xcells (e := ty) (d := 0) hTop
-  have hs32 := split32 (s.regs.rbp.toBitVec + 32#64) g.L32 vs.length (by omega)
+  have hs32 := split32 (s.regs.rbp.toBitVec + 32#64) g.L32 vs.length (by lia)
   rw [hB.vw] at hs32
   rw [hmem_eq] at hmem ⊢
   simp only [Loc] at hmem ⊢
@@ -131,18 +131,18 @@ theorem r_bind {k : Nat} (hk : XInfixAt code k) {nir : Nat} (hnir : nir + 144 �
       rw [hvl]; exact h13
     · show 4 * (vs.map (BitVec.ofNat 32)).length ≤ (s.regs.rbp.toBitVec + s.regs.r13.toBitVec * 4#64 + 32#64).toNat
       rw [hvl]
-      simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, h13]; omega
+      simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, h13]; lia
   case hrep => exact hC.rep
   case hn => exact F.ftop
   case htop => exact F.ftop
   case hlo => exact hC.ent.slack
-  case hneed => show y.lo.toNat + nir + 8 ≤ s.regs.rsp.toBitVec.toNat; have := F.low; omega
+  case hneed => show y.lo.toNat + nir + 8 ≤ s.regs.rsp.toBitVec.toNat; have := F.low; lia
   case hacc => exact F.acc
   case hxacc =>
     show RdOK _ (4 * (vs.map (BitVec.ofNat 32)).length)
     refine RdOK.within_wr hfr ?_
     rw [hvl]
-    simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_mul, BitVec.toNat_ofNat, h13]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_mul, BitVec.toNat_ofNat, h13]; lia
   case harea => exact F.area
   case hal => exact F.al
   case hdf => first | rfl | exact hC.df
@@ -180,7 +180,7 @@ theorem r_bind {k : Nat} (hk : XInfixAt code k) {nir : Nat} (hnir : nir + 144 �
   case hregs =>
     refine ⟨?_, ConLecheX86.Prove.F7.zx32 hr1 hv1, ?_, hl1⟩
     · show (s.regs.r13.toBitVec + BitVec.ofNat 64 y.a.d).toNat = y.a.d + vs.length
-      rw [BitVec.toNat_add, BitVec.toNat_ofNat, h13]; omega
+      rw [BitVec.toNat_add, BitVec.toNat_ofNat, h13]; lia
     · show vs.isEmpty = true ↔ s.regs.r13.toBitVec = 0#64
       rw [List.isEmpty_iff, ← List.length_eq_zero_iff, ← h13]
       exact ⟨fun h => BitVec.eq_of_toNat_eq h, fun h => by rw [h]; rfl⟩
@@ -188,7 +188,7 @@ theorem r_bind {k : Nat} (hk : XInfixAt code k) {nir : Nat} (hnir : nir + 144 �
   case hn => exact Nat.le_trans hφ1 F.ftop
   case htop => exact Nat.le_trans hφ1 F.ftop
   case hlo => exact hC.ent.slack
-  case hneed => show y.lo.toNat + nfv + 8 ≤ s.regs.rsp.toBitVec.toNat; have := F.low; omega
+  case hneed => show y.lo.toNat + nfv + 8 ≤ s.regs.rsp.toBitVec.toNat; have := F.low; lia
   case hacc => exact F.acc.of_geom hgeo1
   case hxacc => trivial
   case harea => exact F.area
@@ -218,9 +218,9 @@ theorem r_bind {k : Nat} (hk : XInfixAt code k) {nir : Nat} (hnir : nir + 144 �
     hC.move hrep4 (hgeo1.trans hgeo4) hX (Nat.le_trans hφ4 hφ1) (KPadsKept.transC (.of_ext hext1) hext4 hpad1 hpad4)
       ⟨by rw [List.length_set]; exact hl16, by rw [List.length_set]; exact hl32, hC.l48⟩ ⟨rfl, rfl, hC.df, rfl, rfl⟩
   have hB4 : Binds y { g with σ := σ4, x := x4, φ := φ4, L16 := g.L16.set vs.length (BitVec.ofNat 32 ty), L32 := g.L32.set vs.length (BitVec.ofNat 32 v4) } Q (ts ++ [ty]) (vs ++ [v4]) := by
-    refine ⟨LiveE.extC hB.liveR hX, by simp [hB.tlen], by simp; omega, ?_, ?_, ?_, ?_, ⟨?_, hnest4⟩, fun h => by simp at h⟩
-    · rw [List.length_append, List.length_singleton, take_set (by omega), hB.tw, List.map_append]; rfl
-    · rw [List.length_append, List.length_singleton, take_set (by omega), hB.vw, List.map_append]; rfl
+    refine ⟨LiveE.extC hB.liveR hX, by simp [hB.tlen], by simp; lia, ?_, ?_, ?_, ?_, ⟨?_, hnest4⟩, fun h => by simp at h⟩
+    · rw [List.length_append, List.length_singleton, take_set (by lia), hB.tw, List.map_append]; rfl
+    · rw [List.length_append, List.length_singleton, take_set (by lia), hB.vw, List.map_append]; rfl
     · intro a ha
       rcases List.mem_append.1 ha with ha | ha
       · exact LiveE.extC (hB.tlive a ha) hX
@@ -243,15 +243,15 @@ theorem r_bind {k : Nat} (hk : XInfixAt code k) {nir : Nat} (hnir : nir + 144 �
   rw [hmem_eq]
   simp only [Loc]
   rw [← F.h15]
-  have ha2 := idx_at (a := s.regs.rbp.toBitVec) (c := 32) h13 (by omega)
+  have ha2 := idx_at (a := s.regs.rbp.toBitVec) (c := 32) h13 (by lia)
   have h12n : (BitVec.setWidth 64 (BitVec.ofNat 32 e')).toNat = e' := by rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.mod_eq_of_lt he'32]; exact Nat.mod_eq_of_lt (Nat.lt_trans he'32 (by decide))
   obtain ⟨r12, hr12⟩ : ∃ r, BitVec.setWidth 64 (BitVec.ofNat 32 e') = r := ⟨_, rfl⟩
   rw [hr12] at h12n ⊢
   have hr13 : (s.regs.r13.toBitVec + 1#64).toNat = (vs ++ [v4]).length := by
-    rw [List.length_append, List.length_singleton, BitVec.toNat_add, BitVec.toNat_ofNat, h13]; omega
+    rw [List.length_append, List.length_singleton, BitVec.toNat_add, BitVec.toNat_ofNat, h13]; lia
   obtain ⟨u, hu'⟩ := Option.isSome_iff_exists.mp hle4
   have htg : (x4.img.us.getD r12.toNat 0#32).toNat % 256 = tagOf (.e u) := by rw [h12n]; exact tag_word hrep4.1.arena hu'
-  have hmn : min y.a.nk 4 - vs.length = (min y.a.nk 4 - (vs ++ [v4]).length) + 1 := by rw [List.length_append, List.length_singleton]; omega
+  have hmn : min y.a.nk 4 - vs.length = (min y.a.nk 4 - (vs ++ [v4]).length) + 1 := by rw [List.length_append, List.length_singleton]; lia
   rw [hmn, hstep] at hrun
   have hL2 := w32 hr4 hv4
   clear hstep hTop hxc hs32 hm1 hm1' hm4 hfvv hnest4 hN1 hrep1 hrep4' hl4' hpad4' hext4'
@@ -275,13 +275,13 @@ theorem r_bind {k : Nat} (hk : XInfixAt code k) {nir : Nat} (hnir : nir + 144 �
       simp only [Loc]
       rw [← F.h15]
       xsep hm'
-    · show 800 < 900 - vs.length; omega
+    · show 800 < 900 - vs.length; lia
   ·
     rename_i h6 hltb
     have hlt' : (vs ++ [v4]).length < min y.a.nk 4 := by
       rw [hw88] at hltb
       simp only [BitVec.ult, hr13, BitVec.toNat_ofNat, decide_eq_true_eq] at hltb
-      omega
+      lia
     have hlam : ∃ ty2 e2, σ4.store.viewE? e' = some (.lam ty2 e2) := by
       have h6' : tagOf (.e u) = 6 := by
         have := congrArg BitVec.toNat h6
@@ -302,13 +302,13 @@ theorem r_bind {k : Nat} (hk : XInfixAt code k) {nir : Nat} (hnir : nir + 144 �
       rw [← F.h15]
       xsep hm'
     · show 900 - (vs ++ [v4]).length < 900 - vs.length
-      rw [List.length_append, List.length_singleton]; omega
+      rw [List.length_append, List.length_singleton]; lia
   ·
     rename_i h6 hgeb
     have hge : min y.a.nk 4 - (vs ++ [v4]).length = 0 := by
       rw [hw88] at hgeb
       simp only [BitVec.ult, hr13, BitVec.toNat_ofNat, decide_eq_false_iff_not] at hgeb
-      omega
+      lia
     refine exit_cut (Cut.body { g with σ := σ4, x := x4, φ := φ4, L16 := g.L16.set vs.length (BitVec.ofNat 32 ty), L32 := g.L32.set vs.length (BitVec.ofNat 32 v4) } Q e' (ts ++ [ty]) (vs ++ [v4])) rfl ?_
     intro m' hm'
     refine ⟨⟨hC4.regs ⟨rfl, rfl, rfl⟩ ⟨hC4.l16, hC4.l32, hC4.l48⟩ ⟨rfl, rfl, rfl, rfl, rfl⟩, hB4, by simp, hle4, hbx, h12n, hr13, hw8, ?_⟩, ?_, ?_⟩
@@ -320,7 +320,7 @@ theorem r_bind {k : Nat} (hk : XInfixAt code k) {nir : Nat} (hnir : nir + 144 �
       simp only [Loc]
       rw [← F.h15]
       xsep hm'
-    · show 800 < 900 - vs.length; omega
+    · show 800 < 900 - vs.length; lia
 
 end
 

@@ -29,30 +29,30 @@ open ConLecheX86.Hand.Prove.F1.PsLinesPred2 (win8 win8_length map_toBitVec_bytes
 omit [XHost] in
 /-- An id of three to nine digits read at `o`: the window that ends at its last digit is its image. -/
 theorem NumAt.due {L : List (BitVec 8)} {o n v : Nat} (h : NumAt (L.drop o) n v) (h3 : 3 ≤ n) (h9 : n ≤ 9) (hL : o + 9 ≤ L.length)
-    (ho : 5 ≤ o) : Due n v (win L (o + n - 8)) ∧ (n = 9 → L[o]'(by omega) = first9 v) := by
+    (ho : 5 ≤ o) : Due n v (win L (o + n - 8)) ∧ (n = 9 → L[o]'(by lia) = first9 v) := by
   have hb := h.bytes
   have hv2 := h.lt
-  have hv1 : 10 ^ (n - 1) ≤ v := h.lead.resolve_left (by omega)
+  have hv1 : 10 ^ (n - 1) ≤ v := h.lead.resolve_left (by lia)
   have hT : (L.drop o).take n = (digitsN n v).map UInt8.toBitVec := by rw [← hb, map_toBitVec_bytesU]
   refine ⟨?_, ?_⟩
-  · rcases (by omega : n ≤ 8 ∨ n = 9) with h7 | rfl
-    · refine .img (bytesU ((L.drop (o + n - 8)).take (8 - n))) (by simp [bytesU]; omega) hv1 hv2 ?_
+  · rcases (by lia : n ≤ 8 ∨ n = 9) with h7 | rfl
+    · refine .img (bytesU ((L.drop (o + n - 8)).take (8 - n))) (by simp [bytesU]; lia) hv1 hv2 ?_
       have hw : win8 (bytesU ((L.drop (o + n - 8)).take (8 - n))) n v =
           bytesU ((L.drop (o + n - 8)).take (8 - n)) ++ digitsN n v := by
         unfold win8
-        rw [show (bytesU ((L.drop (o + n - 8)).take (8 - n))).length + n - 8 = 0 by simp [bytesU]; omega,
+        rw [show (bytesU ((L.drop (o + n - 8)).take (8 - n))).length + n - 8 = 0 by simp [bytesU]; lia,
           List.drop_zero]
       have ht := List.take_add (l := L.drop (o + n - 8)) (i := 8 - n) (j := n)
-      rw [show 8 - n + n = 8 by omega, List.drop_drop, show o + n - 8 + (8 - n) = o by omega] at ht
+      rw [show 8 - n + n = 8 by lia, List.drop_drop, show o + n - 8 + (8 - n) = o by lia] at ht
       rw [win, imgW, hw, List.map_append, map_toBitVec_bytesU, ← hT, ht]
     · refine .img [] rfl hv1 hv2 ?_
       have hw : win8 [] 9 v = (digitsN 9 v).drop 1 := rfl
       have hd := congrArg (List.drop 1) hT
       rw [List.drop_take, List.drop_drop, ← List.map_drop] at hd
-      rw [win, imgW, hw, show o + 9 - 8 = o + 1 by omega]
+      rw [win, imgW, hw, show o + 9 - 8 = o + 1 by lia]
       exact congrArg _ hd
   · rintro rfl
-    rw [List.drop_eq_getElem_cons (by omega : o < L.length), List.take_succ_cons, digitsN_succ 8 v,
+    rw [List.drop_eq_getElem_cons (by lia : o < L.length), List.take_succ_cons, digitsN_succ 8 v,
       List.map_cons] at hT
     unfold first9
     rw [digitsN_succ 8 v, List.headD_cons]
@@ -63,9 +63,9 @@ end
 omit [XHost] in
 /-- The eight bytes `},"ie":d`. -/
 theorem kIe_of8 {L : List (BitVec 8)} {o : Nat} (hL : o + 8 ≤ L.length) {d1 : BitVec 8} (h : win L o = ieW d1) :
-    Win (bytesU L) o kIe ∧ L[o + 7]'(by omega) = d1 := by
+    Win (bytesU L) o kIe ∧ L[o + 7]'(by lia) = d1 := by
   have e : (L.drop o).take 8 = [0x7D#8, 0x2C#8, 0x22#8, 0x69#8, 0x65#8, 0x22#8, 0x3A#8, d1] :=
-    wob_inj (by simp; omega) rfl h
+    wob_inj (by simp; lia) rfl h
   constructor
   · unfold Win
     rw [← ConLecheX86.Prove.F1.PsLines.bytesU_drop]
@@ -76,7 +76,7 @@ theorem kIe_of8 {L : List (BitVec 8)} {o : Nat} (hL : o + 8 ≤ L.length) {d1 : 
     simp only [bytesU, ← List.map_take, e7]; rfl
   · have := congrArg (fun l => l[7]?) e
     simp only [List.getElem?_take, List.getElem?_drop] at this
-    simpa [List.getElem?_eq_getElem (show o + 7 < L.length by omega)] using this
+    simpa [List.getElem?_eq_getElem (show o + 7 < L.length by lia)] using this
 
 omit [XHost] in
 /-- The two compares of the code hold where `},"ie":` stands. -/
@@ -107,31 +107,31 @@ theorem pt_ie {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → Bi
   obtain ⟨n, d1, d2, hn3, hn9, hoff, hie, hfn, hsound⟩ := hF.regs.2.2.2.sound
   have hbp := hF.regs.1.2.2.2.2.2.2.1
   have h10 := hF.r10
-  have hrm := hF.inb (c := 64) (by omega)
+  have hrm := hF.inb (c := 64) (by lia)
   have r0 : X86WP.MemRd (Satisfies (LoopMem dc x R ra t q g' s.regs.rsp.toBitVec)) s.regs.rdx.toBitVec .W64 (win x.L (off x.ls j + P.length)) :=
     hF.rd (R := R) (ra := ra) (g' := g') s.regs.rsp.toBitVec 0 .W64 (by decide) hdx
   have k0 := hF.rdok 0 8 (by decide) hdx
   have hS : ∀ c : Nat, 8 ≤ c → s.regs.rdx.toBitVec + s.regs.r10.toBitVec + BitVec.ofNat 64 c =
       x.base + BitVec.ofNat 64 (off x.ls j + P.length + (n + c - 8)) := by
     intro c hc
-    obtain ⟨c', rfl⟩ : ∃ c', c = 8 + c' := ⟨c - 8, by omega⟩
+    obtain ⟨c', rfl⟩ : ∃ c', c = 8 + c' := ⟨c - 8, by lia⟩
     have e0 : BitVec.ofNat 64 (8 + c') = 8#64 + BitVec.ofNat 64 c' := by rw [BitVec.ofNat_add]
     have e1 : ∀ y : BitVec 64, y + (BitVec.ofNat 64 n - 8#64) + (8#64 + BitVec.ofNat 64 c') = y + (BitVec.ofNat 64 n + BitVec.ofNat 64 c') := by
-      intro y; generalize BitVec.ofNat 64 n = N; generalize BitVec.ofNat 64 c' = C; bv_omega
+      intro y; generalize BitVec.ofNat 64 n = N; generalize BitVec.ofNat 64 c' = C; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     rw [h10, hoff, sext_off hn3 hn9, hdx, e0, e1, BitVec.ofNat_add_ofNat, BitVec.add_assoc, BitVec.ofNat_add_ofNat]
-    congr 2; omega
+    congr 2; lia
   have hS7 : s.regs.rdx.toBitVec + s.regs.r10.toBitVec + 7#64 = x.base + BitVec.ofNat 64 (off x.ls j + P.length + (n - 1)) := by
     rw [h10, hoff, sext_off hn3 hn9, hdx]
     have e1 : ∀ y : BitVec 64, y + (BitVec.ofNat 64 n - 8#64) + 7#64 = y + (BitVec.ofNat 64 n - 1#64) := by
-      intro y; generalize BitVec.ofNat 64 n = N; bv_omega
+      intro y; generalize BitVec.ofNat 64 n = N; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     have e2 : BitVec.ofNat 64 n - 1#64 = BitVec.ofNat 64 (n - 1) := by
-      apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+      apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
     rw [e1, e2, BitVec.add_assoc, BitVec.ofNat_add_ofNat]
-  have r1 := hF.rd (R := R) (ra := ra) (g' := g') s.regs.rsp.toBitVec (n - 1) .W64 (by simp only [Width.bytes]; omega) hS7
-  have k1 := hF.rdok (n - 1) 8 (by omega) hS7
-  have hS15 := hS 15 (by omega)
-  have r2 := hF.rd (R := R) (ra := ra) (g' := g') s.regs.rsp.toBitVec (n + 15 - 8) .W16 (by simp only [Width.bytes]; omega) hS15
-  have k2 := hF.rdok (n + 15 - 8) 2 (by omega) hS15
+  have r1 := hF.rd (R := R) (ra := ra) (g' := g') s.regs.rsp.toBitVec (n - 1) .W64 (by simp only [Width.bytes]; lia) hS7
+  have k1 := hF.rdok (n - 1) 8 (by lia) hS7
+  have hS15 := hS 15 (by lia)
+  have r2 := hF.rd (R := R) (ra := ra) (g' := g') s.regs.rsp.toBitVec (n + 15 - 8) .W16 (by simp only [Width.bytes]; lia) hS15
+  have k2 := hF.rdok (n + 15 - 8) 2 (by lia) hS15
   xrun hk stops ["ps_plain__gen", "ps_plain__pi_mk"]
   · xcut (.ieread b g' P bi v1 v3)
     · exact ⟨hF.same, hT, hv1, hv3, hsi, hdi, hdx, hw⟩
@@ -144,24 +144,24 @@ theorem pt_ie {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → Bi
   · exact exit_end fun m hm => hgen g' _ (hF.same).regs hm
   ·
     rename_i h1 h2 h3
-    obtain ⟨hw7, hd1⟩ := kIe_of8 (L := x.L) (o := off x.ls j + P.length) (by omega) (h1.trans (hbp.trans hie))
-    have hcol : x.L[off x.ls j + P.length + 7 - 1]'(by omega) = 0x3A#8 := win_byte (i := 6) hw7 (by decide) (by omega)
-    have hN := ((hsound x.L (off x.ls j + P.length + 7) (by omega) (by omega) hcol hd1).1 (by
-      rw [show off x.ls j + P.length + 7 + n - 8 = off x.ls j + P.length + (n - 1) by omega]; exact h2)).numAtPlain
+    obtain ⟨hw7, hd1⟩ := kIe_of8 (L := x.L) (o := off x.ls j + P.length) (by lia) (h1.trans (hbp.trans hie))
+    have hcol : x.L[off x.ls j + P.length + 7 - 1]'(by lia) = 0x3A#8 := win_byte (i := 6) hw7 (by decide) (by lia)
+    have hN := ((hsound x.L (off x.ls j + P.length + 7) (by lia) (by lia) hcol hd1).1 (by
+      rw [show off x.ls j + P.length + 7 + n - 8 = off x.ls j + P.length + (n - 1) by lia]; exact h2)).numAtPlain
     have hF1 := hF.app hw7 (by decide)
     have ho : off x.ls j + (P ++ kIe).length = off x.ls j + P.length + 7 := by rw [List.length_append]; rfl
-    obtain ⟨sI, hl, hI, hF2⟩ := hF1.num (n := n) (v := p.exprs.size) (by rw [ho]; exact hN) (by omega)
+    obtain ⟨sI, hl, hI, hF2⟩ := hF1.num (n := n) (v := p.exprs.size) (by rw [ho]; exact hN) (by lia)
     have h2' : kEnd1.length = 1 := rfl
     have hPl : off x.ls j + (P ++ kIe ++ sI).length = off x.ls j + P.length + (n + 15 - 8) := by
-      rw [List.length_append, ← Nat.add_assoc, ho, hl]; omega
+      rw [List.length_append, ← Nat.add_assoc, ho, hl]; lia
     have hwE : Win (bytesU x.L) (off x.ls j + (P ++ kIe ++ sI).length) (kEnd1 ++ [10]) := by
-      rw [hPl]; exact win_cmp (w := .W16) (n := 2) (by omega) rfl rfl h3 (by decide)
+      rw [hPl]; exact win_cmp (w := .W16) (n := 2) (by lia) rfl rfl h3 (by decide)
     obtain ⟨⟨nn, hst⟩, hoffn, hlen⟩ := piStep (room := room) hF.lines hF.lt hT hF.nlf hI (by
       rw [List.append_assoc (P ++ kIe ++ sI)]; exact win_app' hF2.win hwE rfl)
     refine exit_end fun m hm => hend g' nn bi v1 v3 _ (hF.regs.1.same rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl) hF.regs.2.2.2.mid hF.cnt hlen hst hv1 hv3 hsi hdi ?_ hm
     show s.regs.rdx.toBitVec + s.regs.r10.toBitVec + 17#64 = _
-    rw [show (17#64) = BitVec.ofNat 64 17 from rfl, hS 17 (by omega), hoffn, hl]
-    congr 2; omega
+    rw [show (17#64) = BitVec.ofNat 64 17 from rfl, hS 17 (by lia), hoffn, hl]
+    congr 2; lia
 
 end ConLecheX86.F2.Prove.F1.PsLines2
 

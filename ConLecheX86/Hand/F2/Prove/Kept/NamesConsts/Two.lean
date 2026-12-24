@@ -33,17 +33,17 @@ theorem r_two {k : Nat} (hk : XInfixAt goCode k) (x : NArgs) (R : SepProp) (ra :
   simp only [NArgs.st0] at hrB hl32
   try simp only [Handle] at hr1 hr2 hdi hlf huf
   have hroom := hst.room
-  have hix : s.regs.rdi.toBitVec.toNat + 1 < x.r.us.length := by omega
+  have hix : s.regs.rdi.toBitVec.toNat + 1 < x.r.us.length := by lia
   obtain ⟨C, hC⟩ : ∃ C, BitVec.setWidth 64 (x.r.us.getD (s.regs.rdi.toBitVec.toNat + 1) 0#32) = C := ⟨_, rfl⟩
-  have hCn : C.toNat = f := by rw [← hC, hdi]; exact rd_unit64 huf (by omega)
-  have hixC : C.toNat < x.r.us.length := by omega
-  have hW8 : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := by rw [hrs]; exact hst.wrS 8 (by omega)
+  have hCn : C.toNat = f := by rw [← hC, hdi]; exact rd_unit64 huf (by lia)
+  have hixC : C.toNat < x.r.us.length := by lia
+  have hW8 : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := by rw [hrs]; exact hst.wrS 8 (by lia)
   have hlp : (x.r.us.getD C.toNat 0#32 &&& 512#32 = 0#32) ↔ x.r.st.hasLP f = false := by rw [hCn]; exact kid_lp hG h2.df
   have hrb : (x.r.us.getD C.toNat 0#32 &&& 1024#32 = 0#32) ↔ x.r.vis.contains f = true := by rw [hCn]; exact kid_res hG h2.df
   have hlook : ∀ s2 : MachineData, s2.regs.rdi.toBitVec = C → Look x f s2 := fun s2 h => ⟨by rw [h]; exact hCn, h2.df, h2.lf⟩
   obtain ⟨hKr, hMr⟩ := slot_rd (b := s.regs.rbx.toBitVec) C hwT
   show wpS _ _ _ _ (Satisfies (OMem x R ra t x.st0))
-  rw [omem_eq hs hst.rbx, nopen_slot C hG.len, area8 (by rw [hrs]; omega)]
+  rw [omem_eq hs hst.rbx, nopen_slot C hG.len, area8 (by rw [hrs]; lia)]
   have hback : ∀ mm : Mem 64, mm ⊨ _ → mm ⊨ PMem x R ra t x.st0 := fun mm hm => (pmem_push (v := x.st0) hs hst.rbx) ▸ hm
   rw [nopen_slot C hG.len] at hback
   obtain ⟨H, hH⟩ : ∃ H, uidx C = H := ⟨_, rfl⟩
@@ -91,7 +91,7 @@ theorem r_anone {k : Nat} (hk : XInfixAt goCode k) (hset : ∀ n, SetRuns n) (x 
   have hnil := used_none hst.fix.used hdc hl0
   simp only [NArgs.st0] at hrB hl32
   try simp only [Handle] at hr1 hr2 hdi hlt
-  have hix : s.regs.rdi.toBitVec.toNat < x.r.us.length := by omega
+  have hix : s.regs.rdi.toBitVec.toNat < x.r.us.length := by lia
   show wpS _ _ _ _ (Satisfies (PMem x R ra t x.st0))
   rw [pmem_eq hs hst.rbx]
   unfold Fr1 NOpen
@@ -143,7 +143,7 @@ theorem r_ares {k : Nat} (hk : XInfixAt goCode k) (hset : ∀ n, SetRuns n) (x :
   obtain ⟨w, hw, hbin⟩ := h2.bin
   obtain ⟨hr1, hr2⟩ := unit_room hst.fix.wf hG.ar hw
   have htdi := hst.rdi
-  have hR8 : RdOK s.regs.rsp.toBitVec 8 := by rw [hrs]; exact RdOK.of_wr (hst.wrS 8 (by omega))
+  have hR8 : RdOK s.regs.rsp.toBitVec 8 := by rw [hrs]; exact RdOK.of_wr (hst.wrS 8 (by lia))
   simp only [NArgs.st0] at hrB hl32
   try simp only [Handle] at hr1 hr2 hdi hlt htdi
   show wpS _ _ _ _ (Satisfies (PMem x R ra t x.st0))
@@ -158,8 +158,8 @@ theorem r_ares {k : Nat} (hk : XInfixAt goCode k) (hset : ∀ n, SetRuns n) (x :
     xent
   · intro s' v' h1 hg' hD _ hws _
     obtain ⟨-, hrB', -, -, -, hlen', hl32'⟩ := hst.acc hsv hg'
-    have hu := kid_unit (x := x) (v := v') (j := 1) htdi (by omega) ((keep_unit hst.fix.wf hg' hw (by omega) (by omega)).trans h2.uf)
-    have hix : t.regs.rdi.toBitVec.toNat + 1 < v'.us.length := by omega
+    have hu := kid_unit (x := x) (v := v') (j := 1) htdi (by lia) ((keep_unit hst.fix.wf hg' hw (by lia) (by lia)).trans h2.uf)
+    have hix : t.regs.rdi.toBitVec.toNat + 1 < v'.us.length := by lia
     rw [ncells_eq (G := s.regs.rbx.toBitVec) hgR]
     unfold NOpen Fr1
     xrun hk
@@ -213,7 +213,7 @@ theorem r_awalk {k : Nat} (hk : XInfixAt goCode k) (hlpm : lpuMC.Meets 0 (Kraken
   have hlt' := hlt
   simp only [NArgs.st0] at hrB hl32
   try simp only [Handle] at hr1 hr2 hdi hlt'
-  have hix : s.regs.rdi.toBitVec.toNat < x.r.us.length := by omega
+  have hix : s.regs.rdi.toBitVec.toNat < x.r.us.length := by lia
   show wpS _ _ _ _ (Satisfies (PMem x R ra t x.st0))
   rw [pmem_eq hs hst.rbx]
   unfold Fr1 NOpen

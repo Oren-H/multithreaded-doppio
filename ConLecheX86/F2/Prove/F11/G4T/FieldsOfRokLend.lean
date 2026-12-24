@@ -112,12 +112,12 @@ theorem wpS_callK_lend_rok {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q 
   have hsp := F7.callEntry_rsp s 0
   have hrl := s.regs.rsp.toBitVec.isLt
   have hsub : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hsplit : memRegion y.lo (s.regs.rsp.toBitVec.toNat - y.lo.toNat) =
       memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗
         memRegion y.lo ((s.regs.rsp.toBitVec - 8#64).toNat - y.lo.toNat) := by
-    rw [memRegion_split_below (n := 8) (by omega), hsub]
-  refine wpS_callR' htgt (rmC_lend_rok V hcells hc y Own Lent X hl hx) (x := y) (F := X ∗ F) (D := 8) (by omega)
+    rw [memRegion_split_below (n := 8) (by lia), hsub]
+  refine wpS_callR' htgt (rmC_lend_rok V hcells hc y Own Lent X hl hx) (x := y) (F := X ∗ F) (D := 8) (by lia)
     (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
   ·
     refine SepProp.entails_trans hmem ?_
@@ -134,7 +134,7 @@ theorem wpS_callK_lend_rok {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q 
     refine ⟨?_, ?_, hregs, hrep, hn, htop, hlo, ?_⟩
     · rw [F7.callEntry_r14]; exact h14
     · rw [F7.callEntry_r15]; exact h15
-    · rw [hsp, hsub]; omega
+    · rw [hsp, hsub]; lia
   ·
     intro s' _
     intro mm hmm
@@ -162,7 +162,7 @@ theorem wpS_callK_lend_rok {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q 
     rw [hsp]; exact harea
   ·
     show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
-    exact StackArea.guard (slack := 0) harea (by have := harea.1; omega)
+    exact StackArea.guard (slack := 0) harea (by have := harea.1; lia)
 
 macro_rules
   | `(tactic| xcallKrok $hcells $h with $y $o $l $x (frame := $f)) =>

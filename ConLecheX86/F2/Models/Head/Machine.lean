@@ -261,7 +261,7 @@ def rAskAt (s : MS) (v e : Handle) (i : Nat) : RM Next := do
   | some q' =>
     if q'.c = q.c ∧ q'.args = q.args then
       if q'.e = e then rKept s v else
-      match ← probeU P.fe P.eager .whnf q'.e with
+      match ← askGot (probeU P.fe P.eager .whnf q'.e) with
       | some w => pure (.stopT, { s with t := w, a := s.sb })
       | none => new
     else new
@@ -365,7 +365,7 @@ def rDefnV (s : MS) (v : Handle) : RM Next := do
 
 def rDefnX (s : MS) (x : Handle) : RM Next := do
   let copy : RM Next := do
-    let v ← constValH P.fe s.t
+    let v ← asks (constValH P.fe s.t)
     rDefnV s v
   if (← hasLPM x) ∧ (← lbrM x) = 0 then do
     if ← P.C.askRaw s.t then pure (.ldisp, { s with t := x, L := s.t }) else copy
@@ -857,7 +857,7 @@ def rOld (s : MS) : RM Next := do
     takeM
     if ← isLitH v then pure (.ret false, { s with t := v }) else pure (.again, { s with t := v })
   | none =>
-    match ← unfoldDefinitionH P.fe e₁ with
+    match ← asks (unfoldDefinitionH P.fe e₁) with
     | some v => do
       takeM
       pure (.again, { s with t := v })

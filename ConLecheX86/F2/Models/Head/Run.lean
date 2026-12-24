@@ -68,7 +68,7 @@ theorem term_env {T : Expr} {n : Nat} (h : Good d n T) {V : List Expr} (hn : n �
     term ⟨T, V.take n, A⟩ = term ⟨T, V, A⟩ := by
   simp only [term]
   congr 1
-  have e := Expr.instantiateList_append_of_bounded (vs := V.take n) (ws := V.drop n) (L := n) (by simp; omega) T 0
+  have e := Expr.instantiateList_append_of_bounded (vs := V.take n) (ws := V.drop n) (L := n) (by simp; lia) T 0
     (by rw [Nat.zero_add]; exact h.bound)
   rw [List.take_append_drop] at e
   exact e.symm
@@ -305,6 +305,6 @@ theorem TRun.whnf {k : Nat} {s s' : TState} {W : Expr} (h : TRun mode eager env 
   rw [whnf_unfold]
   show whnfLoop (pureFns mode eager env) env d whnfLoopFuel s.term = _
   have := (h.lup (whnfLoopFuel - k - 1 + 1) W).mp (hW _)
-  rwa [show whnfLoopFuel - k - 1 + 1 + k = whnfLoopFuel by omega] at this
+  rwa [show whnfLoopFuel - k - 1 + 1 + k = whnfLoopFuel by lia] at this
 
 end ConLecheX86.Link.Head

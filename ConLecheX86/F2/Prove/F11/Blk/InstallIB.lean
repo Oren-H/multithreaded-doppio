@@ -85,11 +85,11 @@ theorem ib_install_meets_code {k : Nat} (hk : XInfixAt code k)
     (hOP : (ovlPushICN (envTier W K I hI hN) CR0 nc).Meets 0 (Kraken.Labels.label! "ovl_push")) :
     (installIC (envTier W K I hI hN) CR0 FA nd).Meets 0 (Kraken.Labels.label! "ib_install") :=
   ib_install_meets_code_of hk FA nd
-    (fun a F ra t => r_entry hk FA nd nc (by omega) hA hIR a F ra t)
-    (fun a F ra t dl isRec i m => r_ind_asm hk FA nd nc (by omega) hCA hCM hOP a F ra t dl isRec i m)
-    (fun a F ra t dl isRec mi m => r_mem hk FA nd nc (by omega) a F ra t dl isRec mi m)
-    (fun a F ra t dl isRec mi ciF2 m => r_ctorB hk FA nd nc (by omega) hCM hOP a F ra t dl isRec mi ciF2 m)
-    (fun a F ra t dl isRec r m => r_recW hk FA nd nc (by omega) hRF hCM hOP a F ra t dl isRec r m)
+    (fun a F ra t => r_entry hk FA nd nc (by lia) hA hIR a F ra t)
+    (fun a F ra t dl isRec i m => r_ind_asm hk FA nd nc (by lia) hCA hCM hOP a F ra t dl isRec i m)
+    (fun a F ra t dl isRec mi m => r_mem hk FA nd nc (by lia) a F ra t dl isRec mi m)
+    (fun a F ra t dl isRec mi ciF2 m => r_ctorB hk FA nd nc (by lia) hCM hOP a F ra t dl isRec mi ciF2 m)
+    (fun a F ra t dl isRec r m => r_recW hk FA nd nc (by lia) hRF hCM hOP a F ra t dl isRec r m)
 
 theorem code_eq_text_f2 : code = ConLecheX86.Text.F2.fn.ib_install := by rfl
 

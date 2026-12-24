@@ -77,7 +77,7 @@ theorem tiersE_acc (a : CallArgs) (e : MachineData) (hS : e.regs.r14.toBitVec = 
     rw [hB]
     refine hA.within ?_
     rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]
-    exact Nat.le_trans (Nat.add_le_add_right (Nat.mod_le _ _) _) (by omega)
+    exact Nat.le_trans (Nat.add_le_add_right (Nat.mod_le _ _) _) (by lia)
 
 theorem tiersE_ends (a : CallArgs) (e : MachineData) (a' : Int64) (s : MachineData)
     (h : (tiersCE I TI AI Bf lof E).ends a e a' s) : ConLecheX86.Prove.Exit.GiveUpAt e a' s := by

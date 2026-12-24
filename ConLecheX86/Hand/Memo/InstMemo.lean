@@ -86,10 +86,10 @@ def imKeyN (e d : Nat) : List Nat → Option (Nat × Nat × Nat)
 theorem imKeyN_w0_ne {e d : Nat} {vs : List Nat} {K : Nat × Nat × Nat} (hk : imKeyN e d vs = some K) :
     K.1 ≠ 0 := by
   match vs, hk with
-  | [_], hk => simp only [imKeyN, Option.some.injEq] at hk; subst hk; simp; omega
-  | [_, _], hk => simp only [imKeyN, Option.some.injEq] at hk; subst hk; simp; omega
-  | [_, _, _], hk => simp only [imKeyN, Option.some.injEq] at hk; subst hk; simp; omega
-  | [_, _, _, _], hk => simp only [imKeyN, Option.some.injEq] at hk; subst hk; simp; omega
+  | [_], hk => simp only [imKeyN, Option.some.injEq] at hk; subst hk; simp; lia
+  | [_, _], hk => simp only [imKeyN, Option.some.injEq] at hk; subst hk; simp; lia
+  | [_, _, _], hk => simp only [imKeyN, Option.some.injEq] at hk; subst hk; simp; lia
+  | [_, _, _, _], hk => simp only [imKeyN, Option.some.injEq] at hk; subst hk; simp; lia
 
 /-- **The key is injective** on terms and entries below `2^32` and cursors below the saturation: two calls with
 the same key words are the same call. -/
@@ -103,31 +103,31 @@ theorem imKeyN_inj {e d e' d' : Nat} {vs vs' : List Nat} {K : Nat × Nat × Nat}
   | [a], [a'], hk, hk' =>
     simp only [imKeyN, Option.some.injEq] at hk hk'; subst hk
     simp only [Prod.mk.injEq] at hk'
-    refine ⟨by omega, by omega, by simp; omega⟩
+    refine ⟨by lia, by lia, by simp; lia⟩
   | [a, b], [a', b'], hk, hk' =>
     simp only [imKeyN, Option.some.injEq] at hk hk'; subst hk
     simp only [Prod.mk.injEq] at hk'
     have := hv a (by simp); have := hv b (by simp); have := hv' a' (by simp); have := hv' b' (by simp)
-    refine ⟨by omega, by omega, by simp; omega⟩
+    refine ⟨by lia, by lia, by simp; lia⟩
   | [a, b, c], [a', b', c'], hk, hk' =>
     simp only [imKeyN, Option.some.injEq] at hk hk'; subst hk
     simp only [Prod.mk.injEq] at hk'
     have := hv a (by simp); have := hv b (by simp); have := hv c (by simp)
     have := hv' a' (by simp); have := hv' b' (by simp); have := hv' c' (by simp)
-    refine ⟨by omega, by omega, by simp; omega⟩
+    refine ⟨by lia, by lia, by simp; lia⟩
   | [a, b, c, x], [a', b', c', x'], hk, hk' =>
     simp only [imKeyN, Option.some.injEq] at hk hk'; subst hk
     simp only [Prod.mk.injEq] at hk'
     have := hv a (by simp); have := hv b (by simp); have := hv c (by simp); have := hv x (by simp)
     have := hv' a' (by simp); have := hv' b' (by simp); have := hv' c' (by simp); have := hv' x' (by simp)
-    refine ⟨by omega, by omega, by simp; omega⟩
+    refine ⟨by lia, by lia, by simp; lia⟩
   | [_], [_, _], hk, hk' | [_], [_, _, _], hk, hk' | [_], [_, _, _, _], hk, hk'
   | [_, _], [_], hk, hk' | [_, _], [_, _, _], hk, hk' | [_, _], [_, _, _, _], hk, hk'
   | [_, _, _], [_], hk, hk' | [_, _, _], [_, _], hk, hk' | [_, _, _], [_, _, _, _], hk, hk'
   | [_, _, _, _], [_], hk, hk' | [_, _, _, _], [_, _], hk, hk' | [_, _, _, _], [_, _, _], hk, hk' =>
     simp only [imKeyN, Option.some.injEq] at hk hk'; subst hk
     simp only [Prod.mk.injEq] at hk'
-    omega
+    lia
 
 /-! ## The slot invariant -/
 
@@ -182,9 +182,9 @@ theorem IMInv.write {st st' : Store} {ws ws' : List (BitVec 64)} (hm : IMInv st 
     rw [hr]
     exact range_rewalk hwf hdec ha hrun hwf' (Ext.refl _)
   · have hk₀ : imKeyN e₁ d₁ vs₁ = some (slotW ws j 0, slotW ws j 1, slotW ws j 2) := by
-      rw [← hother j hji 0 (by omega), ← hother j hji 1 (by omega), ← hother j hji 2 (by omega)]; exact hk₁
+      rw [← hother j hji 0 (by lia), ← hother j hji 1 (by lia), ← hother j hji 2 (by lia)]; exact hk₁
     have h := (IMInv.ext hm hwf hwf' hx) j e₁ d₁ vs₁ he₁ hd₁ hv₁ hk₀
-    rw [hother j hji 3 (by omega)]
+    rw [hother j hji 3 (by lia)]
     exact h
 
 /-- **A hit of the one-value top level** (instantiate1 shares the bulk walk's key at one entry): the slot's result

@@ -44,9 +44,9 @@ private theorem rel_words32_ent (a : BitVec 64) (ws : List (BitVec 32)) (hb : 4 
   induction ws generalizing a with
   | nil => rw [pointsToWords32_nil, List.length_nil, Nat.mul_zero, memRegion_zero]; exact entails_refl _
   | cons v vs ih =>
-    rw [pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by omega,
-      memRegion_split _ _ _ (by simp only [List.length_cons] at hb; omega)]
-    refine sepConj_mono ?_ (ih _ (by simp only [List.length_cons] at hb; omega))
+    rw [pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by lia,
+      memRegion_split _ _ _ (by simp only [List.length_cons] at hb; lia)]
+    refine sepConj_mono ?_ (ih _ (by simp only [List.length_cons] at hb; lia))
     have h4 := pointsToBytes_memRegion a
       [v.extractLsb' 0 8, v.extractLsb' 8 8, v.extractLsb' 16 8, v.extractLsb' 24 8]
     rw [← pointsTo32_eq] at h4
@@ -69,14 +69,14 @@ theorem r_rel {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T NestedArg
   have hlim := hef.hlim
   unfold cStackSlack at hlim
   have hroomB : a.lim.toNat + 40 + bsz T g a.a ≤ t.regs.rsp.toBitVec.toNat := hrb
-  have hbsz32 : 32 + 4 * (g.pins.length + nB a.a) ≤ bsz T g a.a := by unfold bsz; omega
-  have hbsz64 : bsz T g a.a < 2 ^ 64 := by have := t.regs.rsp.toBitVec.isLt; omega
+  have hbsz32 : 32 + 4 * (g.pins.length + nB a.a) ≤ bsz T g a.a := by unfold bsz; lia
+  have hbsz64 : bsz T g a.a < 2 ^ 64 := by have := t.regs.rsp.toBitVec.isLt; lia
   have hbpN : (bp T g a t).toNat = t.regs.rsp.toBitVec.toNat - (40 + bsz T g a.a) := by
     unfold bp; rw [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    have := t.regs.rsp.toBitVec.isLt; omega
+    have := t.regs.rsp.toBitVec.isLt; lia
   have hrspN : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - (40 + bsz T g a.a) := by
     rw [hsp]; exact hbpN
-  obtain ⟨hsr0, hsw0⟩ := hef.harea.guard (slack := 40 + bsz T g a.a) (by omega)
+  obtain ⟨hsr0, hsw0⟩ := hef.harea.guard (slack := 40 + bsz T g a.a) (by lia)
   have hsr : RdOK s.regs.rsp.toBitVec (40 + bsz T g a.a + 8) := by rw [hsp]; exact hsr0
   have hsw : WrOK s.regs.rsp.toBitVec (40 + bsz T g a.a + 8) := by rw [hsp]; exact hsw0
   have hlen : (g.ps ++ g.bs).length = g.pins.length + nB a.a := by rw [List.length_append, hpsl, hbsl]
@@ -84,7 +84,7 @@ theorem r_rel {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T NestedArg
     apply BitVec.eq_of_toNat_eq
     have := t.regs.rsp.toBitVec.isLt
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   have haddr32 : s.regs.rsp.toBitVec + 32#64 + BitVec.ofNat 64 (4 * (g.ps ++ g.bs).length) =
       s.regs.rsp.toBitVec + BitVec.ofNat 64 (32 + 4 * (g.ps ++ g.bs).length) := by
     rw [BitVec.add_assoc, show (32#64 : BitVec 64) = BitVec.ofNat 64 32 from rfl, BitVec.ofNat_add_ofNat]
@@ -93,8 +93,8 @@ theorem r_rel {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T NestedArg
         memRegion (s.regs.rsp.toBitVec + BitVec.ofNat 64 (32 + 4 * (g.ps ++ g.bs).length))
           (bsz T g a.a - (32 + 4 * (g.ps ++ g.bs).length)) := by
     rw [show bsz T g a.a - 32 =
-        4 * (g.ps ++ g.bs).length + (bsz T g a.a - (32 + 4 * (g.ps ++ g.bs).length)) by rw [hlen]; omega,
-      memRegion_split _ _ _ (by rw [hlen]; omega), haddr32]
+        4 * (g.ps ++ g.bs).length + (bsz T g a.a - (32 + 4 * (g.ps ++ g.bs).length)) by rw [hlen]; lia,
+      memRegion_split _ _ _ (by rw [hlen]; lia), haddr32]
   delta MB FrM BufM
   rw [← hsp]
   xrun hk
@@ -103,14 +103,14 @@ theorem r_rel {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T NestedArg
   · delta MF FrM
     rw [lev_carve (lo := a.lo) (b := s.regs.rsp.toBitVec) (n := bsz T g a.a)
         (by rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]
-            have := t.regs.rsp.toBitVec.isLt; omega)
-        (by omega) (by omega), hsplit]
+            have := t.regs.rsp.toBitVec.isLt; lia)
+        (by lia) (by lia), hsplit]
     have hm1 := Satisfies.mono (rel_cell (a := s.regs.rsp.toBitVec) (by xent)) hm
     have hm2 := Satisfies.mono (rel_cell (a := s.regs.rsp.toBitVec + 8#64) (by xent)) hm1
     have hm3 := Satisfies.mono (rel_cell (a := s.regs.rsp.toBitVec + 16#64) (by xent)) hm2
     have hm4 := Satisfies.mono (rel_words32 (a := s.regs.rsp.toBitVec + 32#64)
       (ws := List.map (BitVec.ofNat 32) (g.ps ++ g.bs)) (n := (g.ps ++ g.bs).length)
-      (by xent) (by simp) (by rw [hlen]; omega)) hm3
+      (by xent) (by simp) (by rw [hlen]; lia)) hm3
     xsep hm4
 
 end ConLecheX86.F2.Prove.F11.StreamNested

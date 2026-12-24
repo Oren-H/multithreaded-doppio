@@ -91,7 +91,7 @@ theorem w_ofList (g : A.G) (s : MachineData) (hkp : Kept0 t s)
   change x.lo.toNat + 2048 ≤ t.regs.rsp.toBitVec.toNat at hneed
   rw [hrec] at hrecat hlive
   obtain ⟨⟨hlnm, hlty⟩, hlv⟩ := hlive
-  have hst : GStk x.lo t 104 (t.regs.rsp.toBitVec - 104#64) := g_stk rfl hal (by decide) hsa (by omega)
+  have hst : GStk x.lo t 104 (t.regs.rsp.toBitVec - 104#64) := g_stk rfl hal (by decide) hsa (by lia)
   have hrd := hst.rd
   have hwr := hst.wr
   have h14S : s.regs.r14.toBitVec = x.S := by rw [h14]; exact h14t
@@ -120,7 +120,7 @@ theorem w_ofList (g : A.G) (s : MachineData) (hkp : Kept0 t s)
       ((t.regs.rsp.toBitVec - 100#64) ↦₃₂ BitVec.ofNat 32 v) ∗ memRegion (t.regs.rsp.toBitVec - 96#64) 4 ∗
       memRegion (t.regs.rsp.toBitVec - 92#64) 4 ∗ memRegion (t.regs.rsp.toBitVec - 88#64) 8) := ⟨_, rfl⟩
   rw [← hFm]
-  refine g_env hFL Fm (by xent) hst hsp (by first | rfl | exact hdf) h14 h15 h14t h15t hlo0 (by omega) hA hV1 hTb
+  refine g_env hFL Fm (by xent) hst hsp (by first | rfl | exact hdf) h14 h15 h14t h15t hlo0 (by lia) hA hV1 hTb
     X86WP.tgt_label ?_
   clear hd ha hw1 hl1
   intro s2 g2 hr2 hg2 hlo2 hf2 hV2
@@ -129,7 +129,7 @@ theorem w_ofList (g : A.G) (s : MachineData) (hkp : Kept0 t s)
     exact Or.inr ⟨giveUpAt_of GiveUp.decline h14 h15 (by first | rfl | exact hdf) ⟨rfl, rfl, rfl, rfl⟩, by xdrop hm⟩
   have hb2 := resZ_true hr2 (by assumption)
   refine g_call hSE X86WP.tgt_label () Fm (by xent) hst hsp rfl h14 h15 h14t h15t trivial hlo2
-    (by show x.lo.toNat + (104 + (320 + 8)) ≤ _; omega) hA ?_
+    (by show x.lo.toNat + (104 + (320 + 8)) ≤ _; lia) hA ?_
   intro s3 v3 σ3 g3 hm3 hr3 hg3 hlo3
   rw [hFm]
   unfold Fr
@@ -164,7 +164,7 @@ theorem w_ofList (g : A.G) (s : MachineData) (hkp : Kept0 t s)
   clear hd ha
   refine g_call hSu X86WP.tgt_label ⟨cv.name, v, wl.toNat⟩ Fu (by xent) hst hsp rfl h14 h15 h14t h15t
     ⟨zext_ofNat (A.live_lt hlnm.1), zext_ofNat (A.live_lt hlv.1), zext_w wl, hlnm, hlv, hll⟩ hlo3
-    (by show x.lo.toNat + (104 + (32 + 8)) ≤ _; omega) hA ?_
+    (by show x.lo.toNat + (104 + (32 + 8)) ≤ _; lia) hA ?_
   intro s4 l σ4 g4 hm4 hr4 hg4 hlo4
   obtain ⟨hsb, hs4⟩ := liftC_ok hm4
   have hr4' : s4.regs.rax.toBitVec.toNat = l ∧ LiveER A σ4 l := hr4
@@ -176,7 +176,7 @@ theorem w_ofList (g : A.G) (s : MachineData) (hkp : Kept0 t s)
   clear hd ha
   refine g_call hDq X86WP.tgt_label ⟨1, l, wr.toNat⟩ Fu (by xent) hst hsp rfl h14 h15 h14t h15t
     ⟨zext_nat hal4 (A.live_lt hll4.1), zext_w wr, rfl, hll4, hlr⟩ hlo4
-    (by show x.lo.toNat + (104 + (0 + 8)) ≤ _; omega) hA ?_
+    (by show x.lo.toNat + (104 + (0 + 8)) ≤ _; lia) hA ?_
   intro s5 b σ5 g5 hm5 hr5 hg5 hlo5
   obtain ⟨hdq, hs5⟩ := liftC_ok hm5
   rw [hFu]

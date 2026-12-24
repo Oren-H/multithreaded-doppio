@@ -76,7 +76,7 @@ theorem CtxPlaces.padTo {l : List Handle} {us : List (BitVec 32)} (h : CtxPlaces
   rcases Nat.lt_or_ge p (l.take d).length with hl | hl
   · rw [List.getElem?_append_left hl] at hp
     rw [List.length_take] at hl
-    rwa [List.getElem?_take_of_lt (by omega)] at hp
+    rwa [List.getElem?_take_of_lt (by lia)] at hp
   · rw [List.getElem?_append_right hl] at hp
     exact absurd (List.eq_of_mem_replicate (List.mem_of_getElem? hp)) h0
 
@@ -118,7 +118,7 @@ theorem CtxTab.before {st : Store} {l : List Handle} {lows : List Nat} {top : Bi
     · rw [List.getElem?_eq_none hl] at hw; exact absurd hw (by simp)
   have e : ∀ (k : List Nat), k.length = l.length → (padTo k d)[d - 1]? = k[d - 1]? := by
     intro k hk
-    rw [padTo_le (by omega), List.getElem?_take_of_lt (by omega)]
+    rw [padTo_le (by lia), List.getElem?_take_of_lt (by lia)]
   have := h.low (d - 1) w (by rw [e l rfl]; exact hw) hz
   rw [e lows hl] at this
   rw [this]; rfl
@@ -154,6 +154,6 @@ theorem nameCount_padTo {st : Store} (hwf : st.WF) : nameCount st opened d T = t
     intro w hw
     rw [List.eq_of_mem_replicate hw, varTy_zero hwf]
     simp
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.Ctx

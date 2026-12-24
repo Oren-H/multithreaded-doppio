@@ -27,13 +27,13 @@ theorem out_facts {V : Tables2} {x : LiftArgs V} {t : MachineData} {r : Nat} {ls
   intro res
   have hs := slotOf_lt (keyOf t)
   have hj : 2 * slotIx t + 1 < ls.ws.length := by
-    rw [hls.len]; unfold slotIx kslot liftKind; simp only [kSlots, aWords, kWords] at *; omega
+    rw [hls.len]; unfold slotIx kslot liftKind; simp only [kSlots, aWords, kWords] at *; lia
   refine ⟨memo_put hls.memo hls.len (by decide) hs ?_, stamps_put hls.stamps _ hj _ _,
     by rw [length_wPut, hls.len], fun k hk hne => (hls.live k hk hne).put_ne hne hs _ _ _⟩
   intro e c he hc' hk
-  have hc16 : cOf t < 2 ^ 16 := by simp only [satLbr] at hc; omega
+  have hc16 : cOf t < 2 ^ 16 := by simp only [satLbr] at hc; lia
   obtain ⟨rfl, rfl⟩ := liftKey_inj hh32 hc16 he hc' hk
-  have hres : res.toNat = r := by simp only [res, BitVec.toNat_ofNat]; omega
+  have hres : res.toNat = r := by simp only [res, BitVec.toNat_ofNat]; lia
   rw [hres]
   exact Stable.of_run hiok.wf hhd hrun (Ext.refl _) hls.img.wf
 
@@ -52,11 +52,11 @@ theorem area_put_at (ws : List (BitVec 64)) (a0 a8 a12 wbase : BitVec 64) (j : N
           ((a8 - wbase).toNat % 8) Width.W32 g)).getD ((a12 - wbase).toNat / 8) 0#64)
         ((a12 - wbase).toNat % 8) Width.W32 res) = wPut ws j key g res := by
   rw [h0, h8, h12]
-  have e1 : 16 * j / 8 = 2 * j := by omega
-  have e2 : (16 * j + 8) / 8 = 2 * j + 1 := by omega
-  have e3 : (16 * j + 8) % 8 = 0 := by omega
-  have e4 : (16 * j + 12) / 8 = 2 * j + 1 := by omega
-  have e5 : (16 * j + 12) % 8 = 4 := by omega
+  have e1 : 16 * j / 8 = 2 * j := by lia
+  have e2 : (16 * j + 8) / 8 = 2 * j + 1 := by lia
+  have e3 : (16 * j + 8) % 8 = 0 := by lia
+  have e4 : (16 * j + 12) / 8 = 2 * j + 1 := by lia
+  have e5 : (16 * j + 12) % 8 = 4 := by lia
   rw [e1, e2, e3, e4, e5]
   rfl
 
@@ -76,13 +76,13 @@ theorem r_out {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (x : 
   rw [← h14, ← h15]
   have hslot : 2 * slotIx t + 1 < ls.ws.length := by
     have := slotOf_lt (keyOf t)
-    rw [hlen2]; unfold slotIx kslot liftKind; simp only [kSlots] at *; omega
+    rw [hlen2]; unfold slotIx kslot liftKind; simp only [kSlots] at *; lia
   have hrcx : (slotAddr x t).toNat + 3145728 = x.wbase.toNat + 16 * slotIx t := by
     have := slotOf_lt (keyOf t)
     unfold slotAddr slotIx kslot liftKind at *
     simp only [kSlots, aWords, kWords] at *
     rw [BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
+    lia
   obtain ⟨A0, hA0e⟩ : ∃ A0, slotAddr x t + 3145728#64 = A0 := ⟨_, rfl⟩
   have hAc : slotAddr x t = A0 - 3145728#64 := by rw [← hA0e, BitVec.add_sub_cancel]
   have hb : x.wbase.toNat + 16 * slotIx t < 2 ^ 64 := by
@@ -90,7 +90,7 @@ theorem r_out {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (x : 
     have h3 := hnw
     rw [hls.len] at h2
     simp only [ConLecheX86.Prove.Walk.aWords, ConLecheX86.Prove.Walk.kWords] at h2 h3
-    omega
+    lia
   have hrA0 : A0.toNat = x.wbase.toNat + 16 * slotIx t := by
     rw [← hA0e, BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by decide : 3145728 < 2 ^ 64), hrcx,
       Nat.mod_eq_of_lt hb]
@@ -98,15 +98,15 @@ theorem r_out {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (x : 
   have hj2 : 16 * slotIx t + 16 ≤ 16777216 := by
     have h2 := hslot
     rw [hls.len] at h2
-    omega
-  have hwr0 : WrOK A0 8 := WrOK.within hwA2 (by rw [ho0]; omega)
-  have hwr8 : WrOK (A0 + 8#64) 4 := WrOK.within hwA2 (by rw [ho8]; omega)
-  have hwr12 : WrOK (A0 + 12#64) 4 := WrOK.within hwA2 (by rw [ho12]; omega)
+    lia
+  have hwr0 : WrOK A0 8 := WrOK.within hwA2 (by rw [ho0]; lia)
+  have hwr8 : WrOK (A0 + 8#64) 4 := WrOK.within hwA2 (by rw [ho8]; lia)
+  have hwr12 : WrOK (A0 + 12#64) 4 := WrOK.within hwA2 (by rw [ho12]; lia)
   clear hj2
   rw [hAc]
   clear hAc hA0e hrcx hrA0 hb
   have ht : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 40#64 := by rw [hsp]; exact (BitVec.sub_add_cancel _ _).symm
-  obtain ⟨hrs, hws⟩ := stack_top hstk (n := 40) (by omega)
+  obtain ⟨hrs, hws⟩ := stack_top hstk (n := 40) (by lia)
   rw [← hsp] at hrs hws
   rw [ht]
   xnormt
@@ -117,9 +117,9 @@ theorem r_out {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (x : 
     have hres : BitVec.setWidth 32 s.regs.rax.toBitVec = BitVec.ofNat 32 r := by
       apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat, hrax]
     rw [hres, area_put_at _ _ _ _ _ _ _ _ _ ho0 ho8 ho12] at hm
-    refine go_ret (by show s.regs.rsp.toBitVec + 48#64 = t.regs.rsp.toBitVec + 8#64; rw [ht]; bv_omega)
-      hdf ⟨rfl, rfl, rfl, h13, h14, h15⟩ hkept (by omega) ?_
-    rw [ht, region5 _ (by omega) hd64]
+    refine go_ret (by show s.regs.rsp.toBitVec + 48#64 = t.regs.rsp.toBitVec + 8#64; rw [ht]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+      hdf ⟨rfl, rfl, rfl, h13, h14, h15⟩ hkept (by lia) ?_
+    rw [ht, region5 _ (by lia) hd64]
     refine SepProp.Satisfies.mono (SepProp.sepConj_mono_right (SepProp.sepConj_mono_right
       (SepProp.sepConj_mono_left (post_of ls.st ls.img ls.vi _
         ⟨by rw [hrax]; exact hrun, hls.img, hls.vok, hls.vacc, hls.grow, hf3, hf1, hf2, hf4⟩)))) ?_

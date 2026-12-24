@@ -36,9 +36,9 @@ theorem rbin_split (r : BitVec 64) {dd : Nat} (h48 : 48 ≤ dd) (hd : dd < 2 ^ 6
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
     have := r.isLt
-    omega
-  rw [e, region_top_split (n := 8) (by omega) (by omega)]
-  rw [show dd - 40 - 8 = dd - 48 by omega]
+    lia
+  rw [e, region_top_split (n := 8) (by lia) (by lia)]
+  rw [show dd - 40 - 8 = dd - 48 by lia]
 
 /-- The callee's stack at a call from the entry's `rsp - 40`: the reservation `dd - 48` below its return slot. -/
 theorem rbin_stk {dd : Nat} {r q : BitVec 64} (h : StackAt dd r) (hq : q = r - 48#64) (h48 : 48 ≤ dd)
@@ -47,8 +47,8 @@ theorem rbin_stk {dd : Nat} {r q : BitVec 64} (h : StackAt dd r) (hq : q = r - 4
   have e : ((r - 48#64 - BitVec.ofNat 64 (dd - 48)) - (r - BitVec.ofNat 64 dd)).toNat = 0 := by
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
     have := r.isLt
-    omega
-  exact ⟨h.1.within (by rw [e]; omega), h.2.within (by rw [e]; omega)⟩
+    lia
+  exact ⟨h.1.within (by rw [e]; lia), h.2.within (by rw [e]; lia)⟩
 
 theorem rbin_openE {α : Type} {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop}
     {s : MachineData} {A B F : SepProp} {P : α → SepProp}
@@ -79,12 +79,12 @@ theorem rbin_split16 (r : BitVec 64) {dd : Nat} (h48 : 48 ≤ dd) (hd : dd < 2 ^
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
     have := r.isLt
-    omega
-  rw [e, top8 (q := r + 24#64) (by omega) (by omega), show r + 24#64 - 8#64 = r + 16#64 by bv_omega]
-  rw [top8 (q := r + 16#64) (D := dd - 16 - 8) (by omega) (by omega), show r + 16#64 - 8#64 = r + 8#64 by bv_omega]
-  rw [top8 (q := r + 8#64) (D := dd - 16 - 8 - 8) (by omega) (by omega), show r + 8#64 - 8#64 = r by bv_omega]
-  rw [top8 (q := r) (D := dd - 16 - 8 - 8 - 8) (by omega) (by omega)]
-  rw [show dd - 16 - 8 - 8 - 8 - 8 = dd - 48 by omega]
+    lia
+  rw [e, top8 (q := r + 24#64) (by lia) (by lia), show r + 24#64 - 8#64 = r + 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+  rw [top8 (q := r + 16#64) (D := dd - 16 - 8) (by lia) (by lia), show r + 16#64 - 8#64 = r + 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+  rw [top8 (q := r + 8#64) (D := dd - 16 - 8 - 8) (by lia) (by lia), show r + 8#64 - 8#64 = r by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+  rw [top8 (q := r) (D := dd - 16 - 8 - 8 - 8) (by lia) (by lia)]
+  rw [show dd - 16 - 8 - 8 - 8 - 8 = dd - 48 by lia]
 
 omit [XHost] in
 /-- The text's F_FVAR test (`testl $256` on the low half of a header word) is bit 8 of the word. -/

@@ -18,11 +18,11 @@ open_if_ns ConLecheX86.Prove
 open ConLecheX86.F2.Prove.F7.Mask (YBelow walkM walkC walkNeed WA RowOK maskC WAt wpS_callW MaskMeets AreaSt)
 
 theorem zx {r : BitVec 64} {v : Nat} (h : r.toNat = v) (hv : v < 2 ^ 32) : (BitVec.setWidth 64 (BitVec.setWidth 32 r)).toNat = v := by
-  rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, h]; omega
+  rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, h]; lia
 
 theorem place_add (S c : BitVec 64) (n : Nat) : S + BitVec.ofNat 64 n * 8#64 + c = S + c + BitVec.ofNat 64 (8 * n) := by
   have e : BitVec.ofNat 64 n * 8#64 = BitVec.ofNat 64 (8 * n) := by
-    apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
+    apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia
   rw [e]
   ac_rfl
 
@@ -36,7 +36,7 @@ theorem sep_move (K p q r F : SepProp) : ((K ∗ (p ∗ (q ∗ r))) ∗ F) = (p 
 theorem five_bits (w : BitVec 64) : (BitVec.setWidth 32 (w >>> 32) >>> 27).toNat = w.toNat / 2 ^ 59 := by
   have := w.isLt
   rw [BitVec.toNat_ushiftRight, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 variable [XHost] {W : KView} (hs : W.Stk)
 
@@ -48,9 +48,9 @@ theorem wk_mem {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineDa
 theorem frame_back {x : KArgs (KView.withEnv W) Handle} {R : SepProp} {ra : Int64} {t : MachineData} {g : G (KView.withEnv W)} {b : BitVec 64} {mm : DataMem}
     (hlo : x.lo.toNat ≤ b.toNat) (hb : b.toNat + 40 < 2 ^ 64) (hm : mm ⊨ MemF x R ra t g emp b) :
     mm ⊨ memRegion (b + 40#64) 8 ∗ ((KCells (KView.withEnv W) x.S x.B g.xi ∗ KnotWords x.S x.lim g.φ x.e ∗ emp ∗ memRegion x.lo ((b + 40#64).toNat - x.lo.toNat)) ∗ R) := by
-  have e : (b + 40#64).toNat = b.toNat + 40 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  rw [frame40 (lo := x.lo) (r := b + 40#64) (by omega), show b + 40#64 - 8#64 = b + 32#64 by bv_omega, show b + 40#64 - 16#64 = b + 24#64 by bv_omega,
-    show b + 40#64 - 24#64 = b + 16#64 by bv_omega, show b + 40#64 - 32#64 = b + 8#64 by bv_omega, show b + 40#64 - 40#64 = b by bv_omega]
+  have e : (b + 40#64).toNat = b.toNat + 40 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  rw [frame40 (lo := x.lo) (r := b + 40#64) (by lia), show b + 40#64 - 8#64 = b + 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show b + 40#64 - 16#64 = b + 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show b + 40#64 - 24#64 = b + 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show b + 40#64 - 32#64 = b + 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show b + 40#64 - 40#64 = b by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   refine Satisfies.mono ?_ hm
   refine SepProp.entails_trans (sepConj_mono_left (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pointsTo64_memRegion _ _)
     (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono_left (pointsTo64_memRegion _ _))))))) ?_
@@ -103,7 +103,7 @@ theorem arena_at {nk M : Nat} {x : KArgs (KView.withEnv W) Handle} {t : MachineD
   have hok := hS.rep.1
   have hsp := viewE_span hok hv
   simp only [Handle] at hsp
-  refine ⟨by rw [h15]; exact hS.acc.1.2.1, by rw [hr]; omega, by rw [hok.arena.len]; exact hok.wf2.cap_le⟩
+  refine ⟨by rw [h15]; exact hS.acc.1.2.1, by rw [hr]; lia, by rw [hok.arena.len]; exact hok.wf2.cap_le⟩
 
 /-- The words that the walk is called with. -/
 theorem area_start {b : BitVec 64} {ws : List (BitVec 64)} {M : Nat} (hl : ws.length = 2048) (hM : M ≤ 16) :
@@ -112,7 +112,7 @@ theorem area_start {b : BitVec 64} {ws : List (BitVec 64)} {M : Nat} (hl : ws.le
     intro l i j v hl hi
     rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_set]
     by_cases h : i = j
-    · subst h; rw [ite_eq_left rfl, ite_eq_left rfl, ite_eq_left (by omega)]; rfl
+    · subst h; rw [ite_eq_left rfl, ite_eq_left rfl, ite_eq_left (by lia)]; rfl
     · rw [ite_eq_right h, ite_eq_right h]
   refine ⟨by simp only [List.length_set]; exact hl, ⟨?_, by unfold maskEnvCap; exact Nat.zero_le _⟩, ⟨?_, ⟨List.nodup_nil, Nat.zero_le _, fun j h => absurd h List.not_mem_nil⟩, hM⟩, ⟨?_, Nat.le_refl _⟩,
     ⟨?_, rfl⟩, ?_, Nat.le_refl _⟩ <;>

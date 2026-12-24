@@ -4,6 +4,7 @@ import ConLecheX86.Prove.F0.LayoutSpecM
 import ConLecheX86.F2.Model.Layout
 import ConLecheX86.F2.Prove.F0.LayoutMap
 import ConLecheX86.F2.Prove.F0.LayoutSpecM
+import ConLecheX86.Hand.Prove.F0.X2Words
 
 open Kraken.X64
 
@@ -18,7 +19,7 @@ namespace ConLecheX86.F2.Compose.FrPostM
 def frWords5 (M : LMap) (W : BitVec 64) (inl : Nat) : List (Nat × BitVec 64) :=
   [(S_XMAP_BASE, at' W M.xmap),
    (S_XMAP_MASK, BitVec.ofNat 64 ((2 ^ ConLecheX86.F2.Prove.F0.LayoutM.lgXM M inl - 1) * 2 ^ EL_LG_GEN)),
-   (S_XMAP_SHIFT, BitVec.ofNat 64 (EL_SH_GEN - ConLecheX86.F2.Prove.F0.LayoutM.lgXM M inl)),
+   (S_XMAP_SHIFT, ConLecheX86.Hand.Prove.F0.X2Words.xmapWordM M inl),
    (S_XMAP_LIMIT, BitVec.ofNat 64 (2 ^ ConLecheX86.F2.Prove.F0.LayoutM.lgXM M inl / 2)),
    (S_PAIR_BASE, at' W M.pair),
    (S_PAIR_MASK, BitVec.ofNat 64 ((2 ^ lgPairM M inl - 1) * 2 ^ EL_LG_PAIR)),

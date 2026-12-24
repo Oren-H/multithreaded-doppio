@@ -34,7 +34,7 @@ theorem ra_ult_falseK {a b : Nat} (ha : a < 2 ^ 64) (hb : b < 2 ^ 64)
     (h : (BitVec.ofNat 64 a).ult (BitVec.ofNat 64 b) = false) : b ≤ a := by
   simp only [BitVec.ult, BitVec.toNat_ofNat, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb,
     decide_eq_false_iff_not] at h
-  omega
+  lia
 
 omit [XHost] in
 /-- `getD` of a `set`. -/
@@ -58,26 +58,26 @@ theorem ra_grant664K (r : BitVec 64) :
     apply BitVec.eq_of_toNat_eq
     have := r.isLt
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   have e2 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by
     apply BitVec.eq_of_toNat_eq
     have := r.isLt
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   have e3 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by
     apply BitVec.eq_of_toNat_eq
     have := r.isLt
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   have e4 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by
     apply BitVec.eq_of_toNat_eq
     have := r.isLt
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
-  have h1 := memRegion_split (r - 664#64) 632 32 (by omega)
-  have h2 := memRegion_split (r - 32#64) 8 24 (by omega)
-  have h3 := memRegion_split (r - 24#64) 8 16 (by omega)
-  have h4 := memRegion_split (r - 16#64) 8 8 (by omega)
+    lia
+  have h1 := memRegion_split (r - 664#64) 632 32 (by lia)
+  have h2 := memRegion_split (r - 32#64) 8 24 (by lia)
+  have h3 := memRegion_split (r - 24#64) 8 16 (by lia)
+  have h4 := memRegion_split (r - 16#64) 8 8 (by lia)
   rw [e1] at h1
   rw [e2] at h2
   rw [e3] at h3
@@ -89,7 +89,7 @@ theorem ra_grant664K (r : BitVec 64) :
 /-- The 632 bytes of locals are 79 words. -/
 theorem ra_region632K (q : BitVec 64) :
     memRegion q 632 = (∃∗ ws : List (BitVec 64), ⌜ws.length = 79⌝ ∗ (q ↦₆₄* ws)) :=
-  region_words q 79 (by omega)
+  region_words q 79 (by lia)
 
 omit [XHost] in
 /-- The locals brought to the front of the entry's memory. -/
@@ -142,7 +142,7 @@ theorem ra_measK : (2 : Nat) ^ 720 + 90 < 2 ^ 800 := by
   have e : (2 : Nat) ^ 800 = 2 ^ 720 * 2 ^ 80 := by rw [← Nat.pow_add]
   have h := @Nat.one_le_two_pow 720
   rw [e]
-  omega
+  lia
 
 /-- The frame words the entry writes: 0 M, 256 N, 32 BTOP, 8 ORDER, 16 DECL, 24 BLOCK. -/
 def ra_fwAK (x : HArgs hoistV) (fw : List (BitVec 64)) : List (BitVec 64) :=
@@ -168,7 +168,7 @@ theorem r_entryK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepPro
     simp only [StoreCells2, DeclCells, OrderCells, HCells, sepConj_assoc] at hz
     refine ra_len32K (a := x.o.ob) (vs := x.o.cells) (F := anyHeap) (m := m) ?_
     ra_keepK hz
-  have hmlt : x.o.m < 2 ^ 64 := by omega
+  have hmlt : x.o.m < 2 ^ 64 := by lia
   have hS : WrOK s.regs.r14.toBitVec 4096 := hsa.1
   have hsr := hstk.1
   have hsw := hstk.2
@@ -180,20 +180,20 @@ theorem r_entryK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepPro
   xrun hk
   all_goals try (xend; exact hoist_endK (Or.inr (Or.inr rfl)) h14 h15 hdf hkept (by hgive_mem hm))
   have hm5' : 5 ≤ x.o.m :=
-    ra_ult_falseK (a := x.o.m) (b := 5) (by omega) (by decide) (by assumption)
+    ra_ult_falseK (a := x.o.m) (b := 5) (by lia) (by decide) (by assumption)
   have hmn' : x.o.m ≤ x.d.n :=
-    ra_ult_falseK (a := x.d.n) (b := x.o.m) (by omega) (by omega) (by assumption)
+    ra_ult_falseK (a := x.d.n) (b := x.o.m) (by lia) (by lia) (by assumption)
   have hn28' : x.d.n ≤ 2 ^ 28 :=
-    Nat.le_trans (ra_ult_falseK (a := x.d.cap) (b := x.d.n) (by omega) (by omega) (by assumption))
+    Nat.le_trans (ra_ult_falseK (a := x.d.cap) (b := x.d.n) (by lia) (by lia) (by assumption))
       (show HNeeds x.st x.img x.all x.d x.hi from hneeds).cap28
   have ht30' : x.d.top ≤ 2 ^ 30 :=
-    Nat.le_trans (ra_ult_falseK (a := x.d.bcap) (b := x.d.top) (by omega) (by omega) (by assumption))
+    Nat.le_trans (ra_ult_falseK (a := x.d.bcap) (b := x.d.top) (by lia) (by lia) (by assumption))
       (show HNeeds x.st x.img x.all x.d x.hi from hneeds).bcap30
   xcut (.cap (ra_fwAK x fw0))
   · refine ⟨⟨?_, h14, h15, hdf, hkept, ?_, ?_, ⟨hok, hds, hneeds, hmle, hcb⟩,
-      ⟨hsa, hda, hoa, hha⟩, hm5', hmn', hn28', ht30'⟩, ?_, ?_, ?_, 10, by omega, Or.inl rfl, ?_, ?_⟩
+      ⟨hsa, hda, hoa, hha⟩, hm5', hmn', hn28', ht30'⟩, ?_, ?_, ?_, 10, by lia, Or.inl rfl, ?_, ?_⟩
     · show t.regs.rsp.toBitVec = s.regs.rsp.toBitVec - 664#64 + 664#64
-      rw [← hsp]; bv_omega
+      rw [← hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     · show RdOK (s.regs.rsp.toBitVec - 664#64) 672
       exact hsr
     · show WrOK (s.regs.rsp.toBitVec - 664#64) 672
@@ -206,7 +206,7 @@ theorem r_entryK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : SepPro
     · apply BitVec.eq_of_toNat_eq
       simp only [needOf, BitVec.toNat_add, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat,
         Nat.shiftRight_eq_div_pow, Width.bits]
-      omega
+      lia
     · decide
     · decide
   · simp only [fr, bodyU, ra_fwAK, StoreCells2, DeclCells, OrderCells, HCells]

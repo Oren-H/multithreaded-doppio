@@ -141,27 +141,27 @@ theorem sw_lo (w : BitVec 64) (k : Nat) (hk : k + 8 ≤ 32) :
     (w.setWidth 32).extractLsb' k 8 = w.extractLsb' k 8 := by
   ext i hi
   simp only [BitVec.getElem_extractLsb', BitVec.getLsbD_setWidth]
-  have : k + i < 32 := by omega
+  have : k + i < 32 := by lia
   simp [this]
 
 theorem sw_hi (w : BitVec 64) (k : Nat) (hk : k + 8 ≤ 32) :
     ((w >>> 32).setWidth 32).extractLsb' k 8 = w.extractLsb' (32 + k) 8 := by
   ext i hi
   simp only [BitVec.getElem_extractLsb', BitVec.getLsbD_setWidth, BitVec.getLsbD_ushiftRight]
-  have : k + i < 32 := by omega
+  have : k + i < 32 := by lia
   simp only [this, decide_true, Bool.true_and]
-  congr 1; omega
+  congr 1; lia
 
 /-- A read-only word is its two u32 halves, low half first. -/
 theorem w64RO_split32 (a w : BitVec 64) :
     (a ↦₆₄ᵣ w) = ((a ↦₃₂ᵣ w.setWidth 32) ∗ ((a + 4#64) ↦₃₂ᵣ (w >>> 32).setWidth 32)) := by
   simp only [pointsTo64RO, pointsTo32RO, sepConj_assoc]
-  rw [sw_lo w 0 (by omega), sw_lo w 8 (by omega), sw_lo w 16 (by omega), sw_lo w 24 (by omega),
-    sw_hi w 0 (by omega), sw_hi w 8 (by omega), sw_hi w 16 (by omega), sw_hi w 24 (by omega)]
-  have e0 : a + 4#64 + 0#64 = a + 4#64 := by bv_omega
-  have e1 : a + 4#64 + 1#64 = a + 5#64 := by bv_omega
-  have e2 : a + 4#64 + 2#64 = a + 6#64 := by bv_omega
-  have e3 : a + 4#64 + 3#64 = a + 7#64 := by bv_omega
+  rw [sw_lo w 0 (by lia), sw_lo w 8 (by lia), sw_lo w 16 (by lia), sw_lo w 24 (by lia),
+    sw_hi w 0 (by lia), sw_hi w 8 (by lia), sw_hi w 16 (by lia), sw_hi w 24 (by lia)]
+  have e0 : a + 4#64 + 0#64 = a + 4#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e1 : a + 4#64 + 1#64 = a + 5#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : a + 4#64 + 2#64 = a + 6#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : a + 4#64 + 3#64 = a + 7#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e0, e1, e2, e3]
 
 /-- The u32 halves of a word list, low half first. -/
@@ -172,7 +172,7 @@ def halves : List (BitVec 64) → List (BitVec 32)
 theorem halves_length (ws : List (BitVec 64)) : (halves ws).length = 2 * ws.length := by
   induction ws with
   | nil => rfl
-  | cons w ws ih => simp only [halves, List.length_cons, ih]; omega
+  | cons w ws ih => simp only [halves, List.length_cons, ih]; lia
 
 theorem halves_getElem (ws : List (BitVec 64)) (i : Nat) (hi : i < (halves ws).length) :
     (halves ws)[i] = u32At ws i := by
@@ -183,12 +183,12 @@ theorem halves_getElem (ws : List (BitVec 64)) (i : Nat) (hi : i < (halves ws).l
     | 0, _ => simp [halves, u32At]
     | 1, _ => simp [halves, u32At]
     | j + 2, hj =>
-      have hj' : j < (halves ws).length := by simp only [halves, List.length_cons] at hj; omega
+      have hj' : j < (halves ws).length := by simp only [halves, List.length_cons] at hj; lia
       simp only [halves, List.getElem_cons_succ]
       rw [ih j hj']
       unfold u32At
-      have e1 : (j + 2) % 2 = j % 2 := by omega
-      have e2 : (j + 2) / 2 = j / 2 + 1 := by omega
+      have e1 : (j + 2) % 2 = j % 2 := by lia
+      have e2 : (j + 2) / 2 = j / 2 + 1 := by lia
       simp only [e1, e2, lo32, hi32, List.getD_cons_succ]
 
 theorem w64s_w32s (a : BitVec 64) (ws : List (BitVec 64)) : (a ↦₆₄ᵣ* ws) = (a ↦₃₂ᵣ* halves ws) := by
@@ -198,7 +198,7 @@ theorem w64s_w32s (a : BitVec 64) (ws : List (BitVec 64)) : (a ↦₆₄ᵣ* ws)
     show ((a ↦₆₄ᵣ w) ∗ ((a + 8#64) ↦₆₄ᵣ* ws)) =
       ((a ↦₃₂ᵣ w.setWidth 32) ∗ ((a + 4#64) ↦₃₂ᵣ (w >>> 32).setWidth 32) ∗
         ((a + 4#64 + 4#64) ↦₃₂ᵣ* halves ws))
-    rw [w64RO_split32, ih, sepConj_assoc, show a + 4#64 + 4#64 = a + 8#64 by bv_omega]
+    rw [w64RO_split32, ih, sepConj_assoc, show a + 4#64 + 4#64 = a + 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
 
 variable [XHost]
 
@@ -207,7 +207,7 @@ theorem lpsRO_of_words (L : BitVec 64) (lps : List Handle) (lw : List (BitVec 64
   obtain ⟨hl, h0, hj⟩ := h
   rw [w64s_w32s]
   have hH : (halves lw).length = 2 * lw.length := halves_length lw
-  have hn : lps.length + 1 ≤ (halves lw).length := by omega
+  have hn : lps.length + 1 ≤ (halves lw).length := by lia
   rw [← List.take_append_drop (lps.length + 1) (halves lw), words32RO_append]
   refine sepConj_mono ?_ (entails_anyHeap _)
   have hget : ∀ i (hi : i < (halves lw).length), (halves lw)[i] = u32At lw i := halves_getElem lw
@@ -228,15 +228,15 @@ theorem lpsRO_of_words (L : BitVec 64) (lps : List Handle) (lw : List (BitVec 64
     refine entails_trans ?_ (sepExists_intro (H'.take lps.length))
     refine pure_intro ⟨?_, ?_, ?_⟩
     · apply List.ext_getElem
-      · simp only [List.length_map, List.length_take]; simp only [List.length_cons] at hn; omega
+      · simp only [List.length_map, List.length_take]; simp only [List.length_cons] at hn; lia
       · intro j h1 h2
         simp only [List.getElem_map, List.getElem_take]
         have e := hget (j + 1) (by
-          simp only [List.length_cons, List.length_take, List.length_map] at h1 ⊢; omega)
+          simp only [List.length_cons, List.length_take, List.length_map] at h1 ⊢; lia)
         simp only [List.getElem_cons_succ] at e
         rw [e]; exact hj j h2
     · rw [← h0]; exact (u32At lw 0).isLt
-    · exact hrd.within (by rw [BitVec.sub_self, BitVec.toNat_zero]; omega)
+    · exact hrd.within (by rw [BitVec.sub_self, BitVec.toNat_zero]; lia)
 
 theorem Copy.lps {R : RO} {L : BitVec 64} {lps : List Handle} (Y : SepProp) (hR : ROAcc R)
     (h : LpsIn R L lps) : Copy (ROCells R ∗ Y) (LpsRO L lps) := by
@@ -258,14 +258,14 @@ theorem Copy.rsLps {R : RO} (Y : SepProp) (hR : ROAcc R) (rcs : List RecShape) :
     intro rw hl hL
     match rw, hl with
     | [], hl | [_], hl | [_, _], hl | [_, _, _], hl | [_, _, _, _], hl | [_, _, _, _, _], hl =>
-      simp only [List.length_cons, List.length_nil] at hl; omega
+      simp only [List.length_cons, List.length_nil] at hl; lia
     | w0 :: w1 :: w2 :: w3 :: w4 :: w5 :: rw', hl =>
-      have hl' : rw'.length = 6 * rcs.length := by simp only [List.length_cons] at hl; omega
+      have hl' : rw'.length = 6 * rcs.length := by simp only [List.length_cons] at hl; lia
       show Copy _ (LpsRO w3 rc.cvR.lps ∗ Pins.rsLpsRO rw' rcs)
       refine Copy.star (Copy.lps Y hR ?_) (ih rw' hl' fun j hj => ?_)
       · exact hL 0 (by simp)
-      · have h := hL (j + 1) (by simp only [List.length_cons]; omega)
-        have e : 6 * (j + 1) + 3 = (6 * j + 3) + 1 + 1 + 1 + 1 + 1 + 1 := by omega
+      · have h := hL (j + 1) (by simp only [List.length_cons]; lia)
+        have e : 6 * (j + 1) + 3 = (6 * j + 3) + 1 + 1 + 1 + 1 + 1 + 1 := by lia
         rw [e] at h
         simpa only [List.getD_cons_succ, List.getElem_cons_succ] using h
 
@@ -352,13 +352,13 @@ theorem made_formers_ft_P0C (nd : Nat) (a : IArgs T GA) (t s s' : MachineData) (
   have hw4 : slotW T (RAgf.gFt T a g) 4 = g.rt := by
     show (g.w.set 4 g.rt).getD 4 0#64 = g.rt
     simp [List.getD_eq_getElem?_getD, List.getElem?_set, hwl]
-  have hr8 : 4 * a.a.p.k ≤ round8 (4 * a.a.p.k) := by unfold round8; omega
+  have hr8 : 4 * a.a.p.k ≤ round8 (4 * a.a.p.k) := by unfold round8; lia
   have hlt := a.rl.isLt
   have hgt : (g.rt + BitVec.ofNat 64 (round8 (4 * a.a.p.k))).toNat = g.rt.toNat + round8 (4 * a.a.p.k) := by
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hwr : WrOK g.rt (4 * a.a.p.k) := by
     have h1 := (hRA.mono hrt hroom.le2).2.2.2
-    exact h1.within (by rw [BitVec.sub_self, BitVec.toNat_zero]; omega)
+    exact h1.within (by rw [BitVec.sub_self, BitVec.toNat_zero]; lia)
   have hj : (RAgf.gFt T a g).j = 0 := rfl
   have hrt' : (RAgf.gFt T a g).rt = g.rt + BitVec.ofNat 64 (round8 (4 * a.a.p.k)) := rfl
   rw [madeC_formers, madeC_ft]
@@ -372,7 +372,7 @@ theorem made_formers_ft_P0C (nd : Nat) (a : IArgs T GA) (t s s' : MachineData) (
     rw [hgt, Nat.mul_zero, Nat.add_zero, BitVec.add_zero, Nat.add_sub_cancel_left]
     have e : X86WP.Heap.pointsToWords32 g.rt [] = SepProp.emp := rfl
     (rw [e, emp_sepConj]) <;> exact entails_refl _
-  · rw [hgt]; show g.rt.toNat + 4 * a.a.p.k ≤ _; omega
+  · rw [hgt]; show g.rt.toNat + 4 * a.a.p.k ≤ _; lia
 
 /-- **`P` is a copy of records of the chunks** (v4: `R` and `R32`). -/
 def agf_Cp (R : RO) (R32 : RO32) (P : SepProp) : Prop :=
@@ -418,7 +418,7 @@ theorem agf_chunk32_take (b : BitVec 64) (ws : List (BitVec 32)) (o : Nat) (rec 
       ((b ↦₃₂ᵣ* ws.take o) ∗ ((b + BitVec.ofNat 64 (4 * o) + BitVec.ofNat 64 (4 * rec.length)) ↦₃₂ᵣ*
         (ws.drop o).drop rec.length)) := by
     conv => lhs; rw [← List.take_append_drop o ws, ← List.take_append_drop rec.length (ws.drop o)]
-    rw [words32RO_append, words32RO_append, ← hr, List.length_take, Nat.min_eq_left (by omega),
+    rw [words32RO_append, words32RO_append, ← hr, List.length_take, Nat.min_eq_left (by lia),
       sepConj_left_comm]
   rw [e]
   exact entails_trans (sepConj_mono_left (Lend.dup (agf_roPlain_w32 _ rec))) (Entails.of_eq (by ac_rfl))
@@ -448,7 +448,7 @@ theorem agf_inRO32_rd {R32 : RO32} {a : BitVec 64} {ws : List (BitVec 32)} (hR :
       · exact hR.1
       · exact ih hR.2 hc'
   intro j hj
-  have := hcR (4 * o + j) (by omega)
+  have := hcR (4 * o + j) (by lia)
   rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.add_mod_mod, Nat.mod_add_mod, Nat.add_assoc]
   exact this
 
@@ -477,7 +477,7 @@ theorem agf_Cp_nfsCells {R : RO} {R32 : RO32} (hacc : ROAcc R) (hacc32 : ROAcc32
   | a :: as, e :: es, h => by
     show agf_Cp R R32 (NfsRO a e ∗ nfsCellsRO as es)
     exact agf_Cp_sep (agf_Cp_nfs (h 0 (by simp)) hacc hacc32)
-      (agf_Cp_nfsCells hacc hacc32 as es fun i hi => h (i + 1) (by simp; omega))
+      (agf_Cp_nfsCells hacc hacc32 as es fun i hi => h (i + 1) (by simp; lia))
 
 /-- **A table of NFS cell addresses of the chunks** (`GTbl`). -/
 theorem agf_Cp_tbl {R : RO} {R32 : RO32} {T : BitVec 64} {as : List (BitVec 64)} {es : List NestCtorNf}
@@ -517,9 +517,9 @@ theorem agf_Cp_ms {R : RO} {R32 : RO32} {b : Blk} {E : ConLecheX86.Prove.Env.Env
     · have := h 0 (by simp)
       rw [show 64 * 0 = 0 from rfl, BitVec.add_zero] at this
       exact this
-    · have := h (c + 1) (by simp; omega)
+    · have := h (c + 1) (by simp; lia)
       rw [show a + BitVec.ofNat 64 (64 * (c + 1)) = a + 64#64 + BitVec.ofNat 64 (64 * c) by
-        rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; omega] at this
+        rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; lia] at this
       exact this
 
 /-- **agf's `xcells` at `P0C`** (the COPY form of `RAgf.Laws.xcells`): the SHAPE header (`GShape`'s `hdr`) and the
@@ -564,7 +564,7 @@ theorem agfLaws_P0C (nd : Nat) (a : IArgs T GA) (ha : EntOK T (P0C T nd) a) (h32
   resSort := by
     obtain ⟨s0, ⟨-, -, ⟨⟨-, -, -, -, -, -, -, hLive⟩, -⟩, -⟩, -⟩ := ha
     exact Option.isSome_iff_exists.mp hLive.2.1
-  need := by show 160 ≤ nd + 128; omega
+  need := by show 160 ≤ nd + 128; lia
 
 /-- **agf's `Laws` at `P0C`**, every field discharged (`xcells` by `agf_xcells_P0C`). -/
 theorem agfLaws_P0C_full (nd : Nat) (a : IArgs T GA) (ha : EntOK T (P0C T nd) a) (h32 : 32 ≤ nd) :

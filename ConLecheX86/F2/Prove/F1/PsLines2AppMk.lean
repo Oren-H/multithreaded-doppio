@@ -70,7 +70,7 @@ theorem am_entry {k : Nat} (hk : XInfixAt code k) (LG : LGT) (hLG : LGKeep LG)
   xstep 1
   xcallHe hmk with (⟨p.st, q.img, p.exprs[v3], p.exprs[v1]⟩ : ConLecheX86.F2.Prove.Store.MkApp.Args)
     (frame := F4)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [ConLecheX86.F2.Prove.Store.MkApp.mkAppRC, ConLecheX86.F2.Prove.Store.MkApp.mkAppC2, callEntry,
       MachineData.noMem, Reg64s.get64, Reg64s.set64]
@@ -82,10 +82,10 @@ theorem am_entry {k : Nat} (hk : XInfixAt code k) (LG : LGT) (hLG : LGKeep LG)
   case hargs =>
     refine ⟨hio.st, hio.exDec _ (Array.getElem_mem hv3), hio.exDec _ (Array.getElem_mem hv1), ?_, ?_⟩
     · show s.regs.rdi.toBitVec.toNat = p.exprs[v3]
-      rw [hdi, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (exAt q.ids v3).isLt; omega)]
+      rw [hdi, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (exAt q.ids v3).isLt; lia)]
       exact hio.ex.cell v3 hv3
     · show s.regs.rsi.toBitVec.toNat = p.exprs[v1]
-      rw [hsi, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (exAt q.ids v1).isLt; omega)]
+      rw [hsi, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (exAt q.ids v1).isLt; lia)]
       exact hio.ex.cell v1 hv1
   case hend =>
     intro ra' a' s' hends hm'
@@ -102,7 +102,7 @@ theorem am_entry {k : Nat} (hk : XInfixAt code k) (LG : LGT) (hLG : LGKeep LG)
     have hdec' : (st'.decodeE s4.regs.rax.toBitVec.toNat).isSome := by rw [hdec]; rfl
     have hentry : p.exprs.size < q.ids.cap → exprEntryF2 p p.exprs.size (.app v3 v1) =
         .ok { p with st := st', exprs := p.exprs.push s4.regs.rax.toBitVec.toNat } := fun hc =>
-      ConLecheX86.F2.Prove.F1.Apply.exprEntryF2_app rfl (by omega) hv3 hv1 hmk2
+      ConLecheX86.F2.Prove.F1.Apply.exprEntryF2_app rfl (by lia) hv3 hv1 hmk2
     have hM : MadeOK room x t.regs.r14.toBitVec j p q (.app v3 v1) s4.regs.rax.toBitVec.toNat
         { p with st := st', exprs := p.exprs.push s4.regs.rax.toBitVec.toNat } ⟨img', q.vi, q.ids, q.wi⟩ :=
       { lt := hj, step := fun _ => hst, entry := hentry, exprs := rfl, names := rfl, levels := rfl, img := hok'
@@ -112,8 +112,8 @@ theorem am_entry {k : Nat} (hk : XInfixAt code k) (LG : LGT) (hLG : LGKeep LG)
     have htop := intern2_top (show p.st.intern2 (.e (.app p.exprs[v3] p.exprs[v1])) = some (s4.regs.rax.toBitVec.toNat, st') from hmk2)
     have hu : (Node.e (.app p.exprs[v3] p.exprs[v1])).units = 3 := rfl
     have hcnt' := CntOK.made (p := p) (p' := { p with st := st', exprs := p.exprs.push s4.regs.rax.toBitVec.toNat })
-      (q' := ⟨img', q.vi, q.ids, q.wi⟩) hcnt hLA hj (by have := hlen.1; omega) hio.st hok'
-      (fun _ => ⟨hlen.2, by show st'.top ≤ _; omega, htop.2, hkeep.1, Nat.le_trans hkeep.2 (Nat.add_le_add_left (by decide) _)⟩)
+      (q' := ⟨img', q.vi, q.ids, q.wi⟩) hcnt hLA hj (by have := hlen.1; lia) hio.st hok'
+      (fun _ => ⟨hlen.2, by show st'.top ≤ _; lia, htop.2, hkeep.1, Nat.le_trans hkeep.2 (Nat.add_le_add_left (by decide) _)⟩)
     xrun hk stops ["ps_lines__made"]
     refine exit_end fun m hm => hmade g _ _ _ ⟨img', q.vi, q.ids, q.wi⟩ _ ?_ hM
       (mcov_app hio.st.wf (hio.exDec _ (Array.getElem_mem hv3)) (hio.exDec _ (Array.getElem_mem hv1)) hmk2 (by rw [← hio.ex.cell v3 hv3]; exact hcv.2)

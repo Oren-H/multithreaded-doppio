@@ -50,13 +50,13 @@ theorem sortOf_le (v : HVal) : sortOf v ≤ 3 := by cases v <;> simp [sortOf]
 theorem pack_shr {h so : Nat} (hh : h < 2 ^ 32) (hs : so ≤ 3) : pack h so >>> 32 = BitVec.ofNat 64 so := by
   apply BitVec.eq_of_toNat_eq
   simp only [pack, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 theorem pack_low {h so : Nat} (hh : h < 2 ^ 32) (_hs : so ≤ 3) :
     BitVec.setWidth 64 (BitVec.setWidth 32 (pack h so)) = BitVec.ofNat 64 h := by
   apply BitVec.eq_of_toNat_eq
   simp only [pack, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 variable [XHost]
 
@@ -79,10 +79,10 @@ theorem call_bound {d : Nat} {P : Mem 64 → Prop} {ra : Int64} {t : MachineData
       rw [← hu2, Std.ExtHashMap.union_eq, Std.ExtHashMap.mem_union_iff]
       left
       rw [← hb1, mem_At_iff]
-      refine ⟨d % 2 ^ 64, by omega, ?_⟩
+      refine ⟨d % 2 ^ 64, by lia, ?_⟩
       apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-      omega
+      lia
     have h3 : t.regs.rsp.toBitVec ∈ a.inter b := by
       rw [Std.ExtHashMap.inter_eq, Std.ExtHashMap.mem_inter_iff]; exact ⟨hr1, hr2⟩
     rw [hdisj] at h3

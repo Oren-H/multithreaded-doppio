@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Lvl.ZeronessMeets
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 
 open Kraken.X64
 
@@ -14,7 +14,7 @@ open ConLecheX86.Prove.Lvl.Zeroness (zclass comb comb_one comb_zero comb_max zcl
 
 set_option maxRecDepth 1000000 in
 /-- The code is the text's `lvl_zeroness`. -/
-theorem codeL_eq_text : codeL = ConLecheX86.Text.Version26.fn.lvl_zeroness := by rfl
+theorem codeL_eq_text : codeL = ConLecheX86.Text.Version29.fn.lvl_zeroness := by rfl
 
 variable [XHost]
 
@@ -24,7 +24,7 @@ units `us` are in memory at `r15` (`ArenaOK2`) and every handle `u` in `edi` tha
 stack area `[lo, rsp)` handed over and `lo + 32 ≤ lim`, the call returns with the System V registers kept and
 `rax = zclass l`, the arena, the limit word and the stack area as they were (any contents in the area); or it ends at
 `cl_exhausted` (`GiveUpAt`). -/
-theorem lvl_zeroness_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.lvl_zeroness k) :
+theorem lvl_zeroness_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.lvl_zeroness k) :
     zC.Meets 0 (Kraken.Labels.label! "lvl_zeroness") :=
   zC_meets_code (codeL_eq_text ▸ hk)
 

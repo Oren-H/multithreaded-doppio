@@ -20,15 +20,15 @@ variable [XHost]
 theorem two_lt_words_e (v : NodeE) : 2 < (Node.e v).words := by
   cases v <;>
     first
-      | exact (by omega : (2 : Nat) < 3)
-      | exact (by omega : (2 : Nat) < 4)
-      | (simp only [Node.words]; split <;> omega)
+      | exact (by lia : (2 : Nat) < 3)
+      | exact (by lia : (2 : Nat) < 4)
+      | (simp only [Node.words]; split <;> lia)
 
 theorem two_lt_words_l (v : NodeL) : 2 < (Node.l v).words := by
-  cases v <;> exact (by omega : (2 : Nat) < 3)
+  cases v <;> exact (by lia : (2 : Nat) < 3)
 
 theorem three_lt_words_const (n us : Handle) : 3 < (Node.e (.const n us)).words :=
-  (by omega : (3 : Nat) < 4)
+  (by lia : (3 : Nat) < 4)
 
 theorem two_mem_cache_e (v : NodeE) : 2 ∈ cacheWords (.e v) := by
   cases v <;> first | exact List.Mem.head _ | simp [cacheWords]
@@ -64,7 +64,7 @@ theorem step_old_word {st st' : Store} {img img' : StoreImg} (hok : StoreImgOK s
   have hspan : h + ent.node.words ≤ st.top := (hok.wf.span h ent hn).2
   have hlt : h + w < img.top := by
     rw [hok.top]
-    exact Nat.lt_of_lt_of_le (by omega : h + w < h + ent.node.words) hspan
+    exact Nat.lt_of_lt_of_le (by lia : h + w < h + ent.node.words) hspan
   exact hs.1.old (h + w) hlt
 
 /-- **(b)** A cache word of a node that the step MADE is zero, from the clause itself, in the wording that

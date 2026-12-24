@@ -106,7 +106,7 @@ theorem vr_num (κ : Nat) (h : VR q k j v w) (h4 : (rowOf k j).vk ≠ 4 := by de
 theorem vr_nums (h : VR q k j v w) (h3 : (rowOf k j).vk = 3 := by decide) (hκ : idk k j = 1 := by decide) :
     ∃ us ps : List Nat, v = .arr (us.map numJ) ∧ w = .arr (ps.map numJ) ∧ Pairs (q.stands 1) us ps := by
   unfold VR at h
-  rwa [ite_eq_right (by omega), ite_eq_left h3, hκ] at h
+  rwa [ite_eq_right (by lia), ite_eq_left h3, hκ] at h
 
 theorem vr_objs (s : Nat) (h : VR q k j v w) (h4 : (rowOf k j).vk = 4 := by decide) (hs : (rowOf k j).sub = s := by decide) :
     ∃ vs ws, v = .arr vs ∧ w = .arr ws ∧ Pairs (ObjV q s) vs ws := by
@@ -143,7 +143,7 @@ def StO (q : Rd) (D : Nat → Prop) : ObjRec → ObjRec → Prop
 def StR (q : Rd) (k : Nat) (D : Nat → Prop) (st st' : (kindOf k).σ) : Prop := StO q D ((kindOf k).fin st) ((kindOf k).fin st')
 
 theorem stR_init (q : Rd) {k : Nat} (h1 : 1 ≤ k) (h5 : k ≤ 5) : StR q k (fun _ => False) (kindOf k).init (kindOf k).init := by
-  rcases (show k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 by omega) with rfl | rfl | rfl | rfl | rfl <;>
+  rcases (show k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 by lia) with rfl | rfl | rfl | rfl | rfl <;>
   exact ⟨rfl, by first | exact rfl | exact False.elim, by first | exact rfl | exact False.elim⟩
 
 /-- **A field reads the text's value as it reads the same by places**, and the states stay the same once looked up. -/
@@ -243,7 +243,7 @@ theorem field_type (q : Rd) : ∀ j, j < (tabOf 1).m → ∃ f, (kindOf 1).field
     rw [show keyOf 1 15 = .kHasLargeElim by decide]
     refine ⟨_, rfl, fieldR_of rfl fun v w h x' hx => ?_⟩
     exact ⟨x', by rw [vr_same h]; exact hx, fun D a b ⟨h1, h2, h3⟩ => ⟨congrArg (fun t : IndTypeRec => { t with hasLargeElim := some x' }) h1, skip h2 (by decide), skip h3 (by decide)⟩⟩
-  | n + 16, h => absurd h (by show ¬ n + 16 < 16; omega)
+  | n + 16, h => absurd h (by show ¬ n + 16 < 16; lia)
 
 /-- The fields of kind 2. -/
 theorem field_ctor (q : Rd) : ∀ j, j < (tabOf 2).m → ∃ f, (kindOf 2).fields (keyOf 2 j) = some f ∧ FieldR q 2 j f
@@ -287,7 +287,7 @@ theorem field_ctor (q : Rd) : ∀ j, j < (tabOf 2).m → ∃ f, (kindOf 2).field
     obtain ⟨u, p, rfl, rfl, hs⟩ := vr_num 3 h
     rw [nat?_num] at hx; cases hx
     exact ⟨u, nat?_num u, fun D a b ⟨h1, h2, h3⟩ => ⟨h1, skip h2 (by decide), fun _ => word3 hs⟩⟩
-  | n + 8, h => absurd h (by show ¬ n + 8 < 8; omega)
+  | n + 8, h => absurd h (by show ¬ n + 8 < 8; lia)
 
 /-- The fields of kind 3. -/
 theorem field_rec (q : Rd) : ∀ j, j < (tabOf 3).m → ∃ f, (kindOf 3).fields (keyOf 3 j) = some f ∧ FieldR q 3 j f
@@ -345,7 +345,7 @@ theorem field_rec (q : Rd) : ∀ j, j < (tabOf 3).m → ∃ f, (kindOf 3).fields
     obtain ⟨u, p, rfl, rfl, hs⟩ := vr_num 3 h
     rw [nat?_num] at hx; cases hx
     exact ⟨u, nat?_num u, fun D a b ⟨h1, h2, h3⟩ => ⟨h1, skip h2 (by decide), fun _ => word3 hs⟩⟩
-  | n + 11, h => absurd h (by show ¬ n + 11 < 11; omega)
+  | n + 11, h => absurd h (by show ¬ n + 11 < 11; lia)
 
 /-- The fields of kind 4. -/
 theorem field_rule (q : Rd) : ∀ j, j < (tabOf 4).m → ∃ f, (kindOf 4).fields (keyOf 4 j) = some f ∧ FieldR q 4 j f
@@ -365,7 +365,7 @@ theorem field_rule (q : Rd) : ∀ j, j < (tabOf 4).m → ∃ f, (kindOf 4).field
     obtain ⟨u, p, rfl, rfl, hs⟩ := vr_num 3 h
     rw [nat?_num] at hx; cases hx
     exact ⟨u, nat?_num u, fun D a b ⟨h1, h2, h3⟩ => ⟨h1, skip h2 (by decide), fun _ => word3 hs⟩⟩
-  | n + 3, h => absurd h (by show ¬ n + 3 < 3; omega)
+  | n + 3, h => absurd h (by show ¬ n + 3 < 3; lia)
 
 /-- The fields of kind 5. -/
 theorem field_ind (q : Rd) : ∀ j, j < (tabOf 5).m → ∃ f, (kindOf 5).fields (keyOf 5 j) = some f ∧ FieldR q 5 j f
@@ -396,11 +396,11 @@ theorem field_ind (q : Rd) : ∀ j, j < (tabOf 5).m → ∃ f, (kindOf 5).fields
     obtain ⟨vs, ws, rfl, rfl, hs⟩ := vr_objs 1 h
     obtain ⟨bs, e1, e2⟩ := list_rel (F := typeIds q.m.names.word q.m.exprs.word) (F' := typeIds q.r.names.word q.r.exprs.word) decodeK_ty (fun o b' hr b e => by subst e; exact hr) hs (decodeList_arr hx)
     exact ⟨bs, decodeList_ok e1, fun D a b ⟨h1, h2, h3⟩ => ⟨e2, h2, h3⟩⟩
-  | n + 5, h => absurd h (by show ¬ n + 5 < 5; omega)
+  | n + 5, h => absurd h (by show ¬ n + 5 < 5; lia)
 
 /-- **Every row's field** reads the text's value as it reads the same by places. -/
 theorem field_rel (q : Rd) {k : Nat} (h1 : 1 ≤ k) (h5 : k ≤ 5) {j : Nat} (hj : j < (tabOf k).m) : ∃ f, (kindOf k).fields (keyOf k j) = some f ∧ FieldR q k j f := by
-  rcases (show k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 by omega) with rfl | rfl | rfl | rfl | rfl
+  rcases (show k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 by lia) with rfl | rfl | rfl | rfl | rfl
   · exact field_type q j hj
   · exact field_ctor q j hj
   · exact field_rec q j hj
@@ -447,7 +447,7 @@ theorem stO_done {q : Rd} {k : Nat} (h1 : 1 ≤ k) (h5 : k ≤ 5) {D : Nat → P
     have e := congrArg (fun r : UInt32 => r.toNat.testBit i) hreq
     simp only [UInt32.toNat_and, Nat.testBit_and, hi, Bool.and_true] at e
     exact e)
-  rcases (show k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 by omega) with rfl | rfl | rfl | rfl | rfl
+  rcases (show k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 by lia) with rfl | rfl | rfl | rfl | rfl
   · obtain ⟨e1, e2, e3⟩ := h
     exact cong2 (fun (t : IndTypeRec) (x : Nat × Nat) => { t with cv := ⟨x.1, t.cv.levelParams, x.2⟩ }) e1 (cong2 Prod.mk (e2 (hb 6 (by decide))) (e3 (hb 10 (by decide))))
   · obtain ⟨e1, e2, e3⟩ := h

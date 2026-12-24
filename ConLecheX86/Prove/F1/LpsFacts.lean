@@ -28,7 +28,7 @@ theorem u32of_setU32_eq (A : List (BitVec 64)) (j : Nat) (v : BitVec 32) (h : j 
   have hV := v.isLt
   simp only [Width.bytes] at *
   rcases Nat.mod_two_eq_zero_or_one j with hj | hj <;> simp only [hj, Nat.reducePow, Nat.reduceMul] at * <;>
-    omega
+    lia
 
 theorem u32of_setU32_ne (A : List (BitVec 64)) {j j' : Nat} (v : BitVec 32) (hne : j' ≠ j) :
     u32of (setU32 A j v) j' = u32of A j' := by
@@ -39,12 +39,12 @@ theorem u32of_setU32_ne (A : List (BitVec 64)) {j j' : Nat} (v : BitVec 32) (hne
         simp [hj, Width.bytes])]
       have hX := (A.getD (j / 2) 0#64).isLt
       have hV := v.isLt
-      have hpar : j' % 2 ≠ j % 2 := by omega
+      have hpar : j' % 2 ≠ j % 2 := by lia
       simp only [Width.bytes] at *
       rcases Nat.mod_two_eq_zero_or_one j with hj | hj <;>
         rcases Nat.mod_two_eq_zero_or_one j' with hj' | hj' <;>
-        simp only [hj, hj', Nat.reducePow, Nat.reduceMul] at * <;> omega
-    · rw [List.set_eq_of_length_le (by omega)]
+        simp only [hj, hj', Nat.reducePow, Nat.reduceMul] at * <;> lia
+    · rw [List.set_eq_of_length_le (by lia)]
   · rw [getD_set_other (Ne.symm hw)]
 
 theorem u32of_fillU32_below (A : List (BitVec 64)) (j0 : Nat) (vs : List (BitVec 32)) {j' : Nat} (hj : j' < j0) :
@@ -53,7 +53,7 @@ theorem u32of_fillU32_below (A : List (BitVec 64)) (j0 : Nat) (vs : List (BitVec
   | nil => rfl
   | cons v vs ih =>
     simp only [fillU32]
-    rw [ih _ _ (by omega), u32of_setU32_ne _ _ (by omega)]
+    rw [ih _ _ (by lia), u32of_setU32_ne _ _ (by lia)]
 
 theorem u32of_fillU32 (A : List (BitVec 64)) (j0 : Nat) (vs : List (BitVec 32)) {i : Nat} (hi : i < vs.length)
     (hA : (j0 + vs.length - 1) / 2 < A.length) : u32of (fillU32 A j0 vs) (j0 + i) = vs[i].toNat := by
@@ -63,11 +63,11 @@ theorem u32of_fillU32 (A : List (BitVec 64)) (j0 : Nat) (vs : List (BitVec 32)) 
     simp only [fillU32]
     rcases i with _ | i
     · simp only [Nat.add_zero]
-      rw [u32of_fillU32_below _ _ _ (by omega), u32of_setU32_eq _ _ _ (by
-        simp only [List.length_cons] at hA; omega)]
+      rw [u32of_fillU32_below _ _ _ (by lia), u32of_setU32_eq _ _ _ (by
+        simp only [List.length_cons] at hA; lia)]
       rfl
     · simp only [List.length_cons] at hi hA
-      rw [show j0 + (i + 1) = j0 + 1 + i by omega, ih _ _ (by omega) (by rw [setU32_length]; omega)]
+      rw [show j0 + (i + 1) = j0 + 1 + i by lia, ih _ _ (by lia) (by rw [setU32_length]; lia)]
       rfl
 
 /-- The handles `pa_lps` writes: NAMEMAP's cells at the ids. -/
@@ -80,10 +80,10 @@ theorem lpsOut_getD (x : Args) (hroom : x.d.top + wN x ≤ x.d.bw.length) {j : N
     (lpsOut x).getD (x.d.top + j) 0#64 = (area x x.ids.length).getD j 0#64 := by
   have hA : (area x x.ids.length).length = wN x := by
     rw [area, fillU32_length]; exact area0_length x hroom
-  have ht : (x.d.bw.take x.d.top).length = x.d.top := by simp; omega
+  have ht : (x.d.bw.take x.d.top).length = x.d.top := by simp; lia
   simp only [lpsOut, List.getD_eq_getElem?_getD]
-  rw [List.append_assoc, List.getElem?_append_right (by omega), ht, Nat.add_sub_cancel_left,
-    List.getElem?_append_left (by omega)]
+  rw [List.append_assoc, List.getElem?_append_right (by lia), ht, Nat.add_sub_cancel_left,
+    List.getElem?_append_left (by lia)]
 
 /-- **The words below the old top are kept.** -/
 theorem lpsOut_keep (x : Args) (hroom : x.d.top + wN x ≤ x.d.bw.length) :
@@ -91,9 +91,9 @@ theorem lpsOut_keep (x : Args) (hroom : x.d.top + wN x ≤ x.d.bw.length) :
   have hA : (area x x.ids.length).length = wN x := by
     rw [area, fillU32_length]; exact area0_length x hroom
   refine ⟨?_, fun j hj => ?_⟩
-  · simp only [lpsOut, List.length_append, List.length_take, List.length_drop, hA]; omega
+  · simp only [lpsOut, List.length_append, List.length_take, List.length_drop, hA]; lia
   · simp only [lpsOut, List.getD_eq_getElem?_getD]
-    rw [List.append_assoc, List.getElem?_append_left (by simp; omega), List.getElem?_take_of_lt hj]
+    rw [List.append_assoc, List.getElem?_append_left (by simp; lia), List.getElem?_take_of_lt hj]
 
 theorem lpsOut_at (x : Args) (hroom : x.d.top + wN x ≤ x.d.bw.length) (hk : x.ids.length < 2 ^ 32) :
     LpsAt (lpsOut x) (x.d.top + wN x) x.d.top (hsOf x) := by
@@ -106,16 +106,16 @@ theorem lpsOut_at (x : Args) (hroom : x.d.top + wN x ≤ x.d.bw.length) (hk : x.
   have hlen : (BitVec.ofNat 32 x.ids.length :: vals x x.ids.length).length = x.ids.length + 1 := by
     simp [vals]
   refine ⟨by simp [hsOf, lpsWords, wN], ?_, fun i hi => ?_⟩
-  · rw [hu 0 (by omega)]
+  · rw [hu 0 (by lia)]
     have := u32of_fillU32 (area0 x) 0 (BitVec.ofNat 32 x.ids.length :: vals x x.ids.length) (i := 0)
-      (by rw [hlen]; omega) (by rw [hlen, hA]; omega)
+      (by rw [hlen]; lia) (by rw [hlen, hA]; lia)
     simp only [Nat.zero_add] at this
     simp only [area, this, hsOf, List.length_map, List.getElem_cons_zero, BitVec.toNat_ofNat]
-    omega
+    lia
   · simp only [hsOf, List.length_map] at hi
-    rw [hu (i + 1) (by omega)]
+    rw [hu (i + 1) (by lia)]
     have := u32of_fillU32 (area0 x) 0 (BitVec.ofNat 32 x.ids.length :: vals x x.ids.length) (i := i + 1)
-      (by rw [hlen]; omega) (by rw [hlen, hA]; omega)
+      (by rw [hlen]; lia) (by rw [hlen, hA]; lia)
     simp only [Nat.zero_add] at this
     unfold area
     rw [this]
@@ -141,6 +141,6 @@ theorem DeclsOK.lps {ds : Array DeclH} (x : Args) (h : DeclsOK ds x.d) (hroom : 
   bcap32 := h.bcap32
   recs := fun k hk => by
     simp only [lpsD, RecAt]
-    exact (h.recs k hk).keep (lpsOut_keep x (by rw [h.blen]; exact hroom)) (by omega)
+    exact (h.recs k hk).keep (lpsOut_keep x (by rw [h.blen]; exact hroom)) (by lia)
 
 end ConLecheX86.Prove.F1.PaLps

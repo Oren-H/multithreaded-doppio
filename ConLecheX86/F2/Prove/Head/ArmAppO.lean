@@ -51,10 +51,10 @@ theorem r_opn (hk : XInfixAt code i) (keeps : StepKeeps L (runP K C n y)) (falls
   have hrx : g.σ.store.lbr x ≤ g.σ.store.lbr g.s.t := by
     rw [ConLecheX86.Hand.Prove.Walk.LbrApp.lbr_app hok.wf hv]; exact Nat.le_max_right _ _
   obtain ⟨hsat, hge⟩ := h.safe.range hok.wf (.inl rfl)
-  obtain ⟨hge, he⟩ := hge (by omega)
+  obtain ⟨hge, he⟩ := hge (by lia)
   have hp1 : PtrAt s.regs.r13.toBitVec s.regs.rbp.toBitVec (g.s.a - 1) := ⟨h13⟩
-  have ha1 := slot_wr hac (by omega) (IsSlot.here hp1)
-  have ha2 := slot2_wr hac (by omega) (IsSlot2.here hp1)
+  have ha1 := slot_wr hac (by lia) (IsSlot.here hp1)
+  have ha2 := slot2_wr hac (by lia) (IsSlot2.here hp1)
   simp only [Mem, KCells, StoreCells2] at hmem ⊢
   rw [← h15s] at hmem ⊢
   xstep 3
@@ -69,7 +69,7 @@ theorem r_opn (hk : XInfixAt code i) (keeps : StepKeeps L (runP K C n y)) (falls
     · simp only [Mem, KCells, StoreCells2]
       rw [← h15s]
       xsep hm
-    all_goals omega
+    all_goals lia
   rename_i htag
   rw [hcx', tag8 (by decide), htx] at htag
   obtain ⟨j, rfl⟩ := isBvar htag
@@ -80,16 +80,16 @@ theorem r_opn (hk : XInfixAt code i) (keeps : StepKeeps L (runP K C n y)) (falls
     revert h1 hsat hrx
     generalize satLbr = z
     intro h1 h2 h3
-    omega
+    lia
   obtain ⟨u, hu⟩ : ∃ u, u = -BitVec.ofNat 64 j := ⟨_, rfl⟩
-  have hp2 := ptrIdx_var h12 (show j + 1 ≤ g.s.e by omega)
+  have hp2 := ptrIdx_var h12 (show j + 1 ≤ g.s.e by lia)
   rw [← hu] at hp2
-  have ha3 := RdOK.of_wr (slot_wr hac (by omega) (IsSlot.idx hp2))
-  have ha4 := RdOK.of_wr (slot2_wr hac (by omega) (IsSlot2.idx hp2))
+  have ha3 := RdOK.of_wr (slot_wr hac (by lia) (IsSlot.idx hp2))
+  have ha4 := RdOK.of_wr (slot2_wr hac (by lia) (IsSlot2.idx hp2))
   have hst : wmStepF2 L (runP K C n y) .disp g.s g.σ = _ := (step_disp hv).trans (rApp_bvar ha0 hx0 hvx)
   have hp := fun q hq h1 h2 h3 => pushed (q := q) (w' := g.w) keeps falls h hq hst h1 h2 h3
     (h.hw.next (.inl rfl) rfl (h.hw.sb (by intro h; cases h)) (h.hw.nx (by intro h; cases h)) rfl (.inl (h.hw.c_eq (.inl rfl))) (by intro h; cases h)) hlf
-    (fun i h1 h2 => Area.h_copy_ne _ (by omega) h2) rfl
+    (fun i h1 h2 => Area.h_copy_ne _ (by lia) h2) rfl
   have hmm := (hp s hr hbx h13 h12).2
   dsimp only at hmm
   xstep 2
@@ -101,7 +101,7 @@ theorem r_opn (hk : XInfixAt code i) (keeps : StepKeeps L (runP K C n y)) (falls
     rw [hbx', tag8 (by decide), htf] at htag
     obtain ⟨f', x', rfl⟩ := isApp htag
     xcut (.appL ⟨{ g.s with A := g.s.A.copy (g.s.a - 1) (g.s.e - 1 - j), a := g.s.a - 1, t := f }, g.σ, g.x, g.φ, g.w⟩ f' x')
-    · refine ⟨(hp _ ?_ ?_ ?_ ?_).1, by omega, hvf, h8⟩
+    · refine ⟨(hp _ ?_ ?_ ?_ ?_).1, by lia, hvf, h8⟩
       · exact ⟨rfl, hr.rsp, hr.df, hr.r14, hr.r15⟩
       · exact hbx
       · exact h13
@@ -110,7 +110,7 @@ theorem r_opn (hk : XInfixAt code i) (keeps : StepKeeps L (runP K C n y)) (falls
       simp only [Mem, KCells, StoreCells2]
       rw [← h15s]
       xsep hm
-    all_goals omega
+    all_goals lia
   ·
     rename_i htag
     have hna : ∀ f' x', vf ≠ .app f' x' := by
@@ -118,7 +118,7 @@ theorem r_opn (hk : XInfixAt code i) (keeps : StepKeeps L (runP K C n y)) (falls
       have : BitVec.setWidth 8 (g.x.img.us.getD s.regs.rbx.toBitVec.toNat 0#32) = 5#8 := by rw [hbx']; exact (tag8 (by decide)).mpr htf
       rw [this] at htag; simp at htag
     xcut (.dispC ⟨{ g.s with A := g.s.A.copy (g.s.a - 1) (g.s.e - 1 - j), a := g.s.a - 1, t := f }, g.σ, g.x, g.φ, g.w⟩ vf)
-    · refine ⟨(hp _ ?_ ?_ ?_ ?_).1, by omega, hvf, hna, ?_⟩
+    · refine ⟨(hp _ ?_ ?_ ?_ ?_).1, by lia, hvf, hna, ?_⟩
       · exact ⟨rfl, hr.rsp, hr.df, hr.r14, hr.r15⟩
       · exact hbx
       · exact h13
@@ -129,7 +129,7 @@ theorem r_opn (hk : XInfixAt code i) (keeps : StepKeeps L (runP K C n y)) (falls
       simp only [Mem, KCells, StoreCells2]
       rw [← h15s]
       xsep hm
-    all_goals omega
+    all_goals lia
 end
 
 end ConLecheX86.F2.Prove.Head.ArmApp

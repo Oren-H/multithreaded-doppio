@@ -37,10 +37,10 @@ theorem abs1_split (r : BitVec 64) {dd : Nat} (hd : dd + 32 < 2 ^ 64) :
     memRegion (r - BitVec.ofNat 64 (dd + 32)) (dd + 32) =
       memRegion (r - 8#64) 8 ∗
         (memRegion (r - 16#64) 8 ∗ memRegion (r - 16#64 - BitVec.ofNat 64 (dd + 16)) (dd + 16)) := by
-  rw [region_top_split (n := 8) (by omega) hd, show r - BitVec.ofNat 64 8 = r - 8#64 from rfl,
-    show dd + 32 - 8 = dd + 24 by omega,
-    region_top_split (r := r - 8#64) (d := dd + 24) (n := 8) (by omega) (by omega),
-    show r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 by bv_omega, show dd + 24 - 8 = dd + 16 by omega]
+  rw [region_top_split (n := 8) (by lia) hd, show r - BitVec.ofNat 64 8 = r - 8#64 from rfl,
+    show dd + 32 - 8 = dd + 24 by lia,
+    region_top_split (r := r - 8#64) (d := dd + 24) (n := 8) (by lia) (by lia),
+    show r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show dd + 24 - 8 = dd + 16 by lia]
 
 /-- A callee's stack `n` bytes below the entry's (`e + n ≤ D`). -/
 theorem abs1_stk {D n e : Nat} {r : BitVec 64} (h : StackAt D r) (he : e + n ≤ D) :
@@ -50,10 +50,10 @@ theorem abs1_stk {D n e : Nat} {r : BitVec 64} (h : StackAt D r) (he : e + n ≤
       ((r - BitVec.ofNat 64 n - BitVec.ofNat 64 e).toNat + j) % 2 ^ 64 := by
     intro j _
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   refine ⟨fun j hj => ?_, fun j hj => ?_⟩
-  · have := h.1 (D - n - e + j) (by omega); rwa [key j hj] at this
-  · have := h.2 (D - n - e + j) (by omega); rwa [key j hj] at this
+  · have := h.1 (D - n - e + j) (by lia); rwa [key j hj] at this
+  · have := h.2 (D - n - e + j) (by lia); rwa [key j hj] at this
 
 /-! ## The two ways out -/
 

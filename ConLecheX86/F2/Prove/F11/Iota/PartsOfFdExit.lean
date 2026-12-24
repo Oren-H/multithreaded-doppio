@@ -112,7 +112,7 @@ theorem roomIdx_start (a : IArgs T PO) (tys fds args : List Handle) (hf : fds.le
   have hr8 : round8 (4 * fds.length) = round8 (4 * nFOf a) := by rw [hf]
   have hz : rtF a + BitVec.ofNat 64 (4 * 0) = rtF a := by
     show rtF a + BitVec.ofNat 64 0 = rtF a
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   unfold RoomIdx
   rw [hr8, List.drop_zero, hz]
   simp only [cells32, List.map_nil, IbList, X86WP.Heap.pointsToWords32_nil, emp_sepConj]

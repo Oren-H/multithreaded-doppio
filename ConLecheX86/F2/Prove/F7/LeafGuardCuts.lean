@@ -58,7 +58,7 @@ theorem AllDead.liveFrom {gen gen' : BitVec 32} {ws' ws : List (BitVec 64)} (h :
   refine absurd (congrArg BitVec.toNat hg) (Nat.ne_of_lt (h (kslot k i) ?_))
   show k * kSlots + i < aSlots
   unfold aSlots kSlots at *
-  omega
+  lia
 
 /-- Nothing live at `gen` means the walk's PRE holds at every handle. -/
 theorem AllDead.memoLE {gen : BitVec 32} {ws : List (BitVec 64)} (h : AllDead gen ws) (st : Store) (A : List Handle) (m : Bool)
@@ -67,7 +67,7 @@ theorem AllDead.memoLE {gen : BitVec 32} {ws : List (BitVec 64)} (h : AllDead ge
   refine absurd (congrArg BitVec.toNat hg) (Nat.ne_of_lt (h (kslot leafKind i) ?_))
   show leafKind * kSlots + i < aSlots
   unfold aSlots leafKind kSlots at *
-  omega
+  lia
 
 /-- A kind other than `leafKind` is dead at `gen`, so the walk's "nothing live was lost" holds for it
 whatever the caller's area was. -/
@@ -78,10 +78,10 @@ theorem deadExcept_liveFromNe {gen gen0 : BitVec 32} {ws ws0 : List (BitVec 64)}
   refine absurd (congrArg BitVec.toNat hg) (Nat.ne_of_lt (h (kslot k i) ?_ ?_))
   · show k * kSlots + i < aSlots
     unfold aSlots kSlots at *
-    omega
+    lia
   · have e : kslot k i / kSlots = k := by
       show (k * kSlots + i) / kSlots = k
-      rw [Nat.mul_comm, Nat.mul_add_div (by unfold kSlots; omega), Nat.div_eq_of_lt hi, Nat.add_zero]
+      rw [Nat.mul_comm, Nat.mul_add_div (by unfold kSlots; lia), Nat.div_eq_of_lt hi, Nat.add_zero]
     rw [e]
     exact hne
 
@@ -92,7 +92,7 @@ theorem AllDead.marks {gen : BitVec 32} {ws : List (BitVec 64)} (h : AllDead gen
   refine absurd (congrArg BitVec.toNat hg) (Nat.ne_of_lt (h (kslot leafKind i) ?_))
   show leafKind * kSlots + i < aSlots
   unfold aSlots leafKind kSlots at *
-  omega
+  lia
 
 /-- What holds at every cut behind the frame: the registers that the caller gave or gets back, the stack. -/
 def Com (x : GuardArgs) (t s : MachineData) : Prop :=
@@ -161,7 +161,7 @@ omit [XHost] in
 /-- The count's word and the 16 bytes above it as 24 free bytes. -/
 theorem blk_free (sb : BitVec 64) : memRegion (sb + 4096#64) 24 = memRegion (sb + 4096#64) 8 ∗ memRegion (sb + 4104#64) 16 := by
   rw [show (24 : Nat) = 8 + 16 from rfl, memRegion_split (sb + 4096#64) 8 16 (by decide),
-    show sb + 4096#64 + BitVec.ofNat 64 8 = sb + 4104#64 by bv_omega]
+    show sb + 4096#64 + BitVec.ofNat 64 8 = sb + 4104#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
 
 /-- What is left to do for one more child. -/
 def left (q : Nat) : Nat := if q = 0 then 10 else 20

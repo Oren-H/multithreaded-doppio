@@ -20,12 +20,12 @@ variable [XHost] {W : KView} {hs : W.Stk} (hc : W.CtxR hs) {k : Nat} (hk : XInfi
 theorem push_room {lo T : BitVec 64} (h : lo.toNat + 32 ≤ T.toNat) : memRegion lo (T.toNat - lo.toNat) =
     memRegion (T - 8#64) 8 ∗ (memRegion (T - 16#64) 8 ∗ (memRegion (T - 24#64) 8 ∗ memRegion lo ((T - 24#64).toNat - lo.toNat))) := by
   have hT := T.isLt
-  have e8 : (T - 8#64).toNat = T.toNat - 8 := by bv_omega
-  have e16 : (T - 16#64).toNat = T.toNat - 16 := by bv_omega
-  have e24 : (T - 24#64).toNat = T.toNat - 24 := by bv_omega
-  rw [memRegion_split_below (lo := lo) (r := T) (n := 8) (by omega), show T - BitVec.ofNat 64 8 = T - 8#64 from rfl, ← e8,
-    memRegion_split_below (lo := lo) (r := T - 8#64) (n := 8) (by omega), show T - 8#64 - BitVec.ofNat 64 8 = T - 16#64 by bv_omega, e8, show T.toNat - 8 - 8 = T.toNat - 16 by omega, ← e16,
-    memRegion_split_below (lo := lo) (r := T - 16#64) (n := 8) (by omega), show T - 16#64 - BitVec.ofNat 64 8 = T - 24#64 by bv_omega, e16, show T.toNat - 16 - 8 = T.toNat - 24 by omega, ← e24]
+  have e8 : (T - 8#64).toNat = T.toNat - 8 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e16 : (T - 16#64).toNat = T.toNat - 16 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e24 : (T - 24#64).toNat = T.toNat - 24 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [memRegion_split_below (lo := lo) (r := T) (n := 8) (by lia), show T - BitVec.ofNat 64 8 = T - 8#64 from rfl, ← e8,
+    memRegion_split_below (lo := lo) (r := T - 8#64) (n := 8) (by lia), show T - 8#64 - BitVec.ofNat 64 8 = T - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), e8, show T.toNat - 8 - 8 = T.toNat - 16 by lia, ← e16,
+    memRegion_split_below (lo := lo) (r := T - 16#64) (n := 8) (by lia), show T - 16#64 - BitVec.ofNat 64 8 = T - 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), e16, show T.toNat - 16 - 8 = T.toNat - 24 by lia, ← e24]
 
 /-- The number in the node beside a bound. -/
 theorem num_low {w : BitVec 32} {i j c : Nat} (hc : c < 2 ^ 32) (hw : w = BitVec.ofNat 32 i) (hi : i < 2 ^ 32) (h : w.ult (BitVec.ofNat 32 c) = true) (hj : i = j) : j < c := by
@@ -80,7 +80,7 @@ theorem r_entry (hnm : 32 ≤ nm) : (moveCuts hc y R ra t nm).Region (Out nm y R
   rw [← hS, ← hBB]
   obtain ⟨X, hX⟩ : ∃ X, BitVec.setWidth 64 y.σ.hm.w.mqPlace = X := ⟨_, rfl⟩
   have hXn : X.toNat = y.σ.hm.w.mqPlace.toNat := by
-    rw [← hX, BitVec.toNat_setWidth]; have := y.σ.hm.w.mqPlace.isLt; omega
+    rw [← hX, BitVec.toNat_setWidth]; have := y.σ.hm.w.mqPlace.isLt; lia
   have hnone : y.σ.mqStands y.σ.hm.w.mqPlace.toNat = false → Plain y (-1) y.σ.hm.w.mqGate y.σ.hm.w.mqCred := fun h => move_none h
   have hlen := hT.le
   have htop := hT.top
@@ -90,16 +90,16 @@ theorem r_entry (hnm : 32 ≤ nm) : (moveCuts hc y R ra t nm).Region (Out nm y R
     rename_i h1
     rw [hX, BitVec.ult_eq_decide, decide_eq_false_iff_not, hXn, htop] at h1
     xcut (.none)
-    case pre => exact ⟨⟨hr.rsp, hr.saved, hr.df, ⟨hr.kept.1, hr.kept.2.1, hr.kept.2.2.1, hr.kept.2.2.2⟩⟩, he, hnone (stands_no fun v i T hv => by rw [List.getElem?_eq_none (by omega)] at hv; exact nomatch hv)⟩
+    case pre => exact ⟨⟨hr.rsp, hr.saved, hr.df, ⟨hr.kept.1, hr.kept.2.1, hr.kept.2.2.1, hr.kept.2.2.2⟩⟩, he, hnone (stands_no fun v i T hv => by rw [List.getElem?_eq_none (by lia)] at hv; exact nomatch hv)⟩
     case mem => simp only [TopM, cellsM]; rw [← hS, ← hBB]; xsep hm
   rename_i h1 _ _
   rw [hX, BitVec.ult_eq_decide, decide_eq_true_eq, hXn, htop] at h1
   obtain ⟨v, hv⟩ : ∃ v, y.σ.opened[y.σ.hm.w.mqPlace.toNat]? = some v := ⟨_, List.getElem?_eq_getElem h1⟩
   have hnode := hT.node _ v hv
   unfold cwd at hnode
-  have a0 : AtC s.regs.r14.toBitVec _ _ := AtC.word (k := 0) (c := 277872640) hXn (by omega) (by decide) (by omega)
+  have a0 : AtC s.regs.r14.toBitVec _ _ := AtC.word (k := 0) (c := 277872640) hXn (by lia) (by decide) (by lia)
   have r0 : RdOK _ 4 := hW.within a0.within
-  have b0 : 4 * y.σ.hm.w.mqPlace.toNat + 0 < (hc.ws y.x.kept).length := by rw [hT.len]; omega
+  have b0 : 4 * y.σ.hm.w.mqPlace.toNat + 0 < (hc.ws y.x.kept).length := by rw [hT.len]; lia
   rw [hX]
   refine rd_in (rdC rfl a0 (by xent) b0) fun hr0 => ?_
   rw [show s.regs.r14.toBitVec + X <<< 4 + BitVec.ofNat 64 277872640 = s.regs.r14.toBitVec + X <<< 4 + 277872640#64 from rfl] at hr0 r0
@@ -211,7 +211,7 @@ theorem r_entry (hnm : 32 ≤ nm) : (moveCuts hc y R ra t nm).Region (Out nm y R
     have h10 : y.σ.store.cap ≤ 2 ^ 32 := by rw [← hrep.1.arena.len]; exact hlen32
     have h11 : (BitVec.ofNat 64 y.x.img.limit).toNat = y.σ.store.cap := by rw [hrep.1.limit, BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (Nat.lt_of_le_of_lt h10 (by decide))
     rw [← h, BitVec.ult_eq_decide, BitVec.toNat_sub_of_le (BitVec.le_def.2 (by rw [h11, htop64]; exact h9)), h11, htop64, show (1048576#64).toNat = mqRoom from rfl]
-    exact decide_eq_decide.2 (by omega)
+    exact decide_eq_decide.2 (by lia)
   xstep 4
   ·
     rename_i h9
@@ -225,9 +225,9 @@ theorem r_entry (hnm : 32 ≤ nm) : (moveCuts hc y R ra t nm).Region (Out nm y R
   rw [← hr.rsp] at hpw hlow
   rw [← hr.rsp, push_room hlow]
   have hrn := s.regs.rsp.toBitVec.isLt
-  have w8 : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := hpw.within (by bv_omega)
-  have w16 : WrOK (s.regs.rsp.toBitVec - 16#64) 8 := hpw.within (by bv_omega)
-  have w24 : WrOK (s.regs.rsp.toBitVec - 24#64) 8 := hpw.within (by bv_omega)
+  have w8 : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := hpw.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  have w16 : WrOK (s.regs.rsp.toBitVec - 16#64) 8 := hpw.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  have w24 : WrOK (s.regs.rsp.toBitVec - 24#64) 8 := hpw.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
   have hgate : ¬ (y.σ.store.top < y.σ.hm.w.mqGate.toNat ∨ y.σ.store.cap < y.σ.store.top + mqRoom ∨ y.σ.store.lbr y.a.a ≠ 0 ∨ y.σ.store.lbr y.a.b ≠ 0 ∨ 2 ^ 29 < y.a.d) := by
     rintro (h | h | h | h | h)
     · rw [BitVec.ult_eq_decide, decide_eq_false_iff_not, htop64] at h5; exact h5 h

@@ -27,21 +27,21 @@ theorem lunit_pack {us : List (BitVec 32)} {j a b : Nat} (h : u64At us j = pack 
   have hp : (pack a b).toNat = a + 2 ^ 32 * b := by
     delta pack
     rw [BitVec.toNat_ofNat]
-    omega
+    lia
   rw [hp] at e
   constructor
   · apply BitVec.eq_of_toNat_eq
     show (us.getD j 0#32).toNat = _
-    rw [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_ofNat]; lia
   · apply BitVec.eq_of_toNat_eq
     show (us.getD (j + 1) 0#32).toNat = _
-    rw [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_ofNat]; lia
 
 /-- A unit read (`movl c(%r15,%r,4)`), zero-extended into the 64-bit register. -/
 theorem lunit_val {us : List (BitVec 32)} {j a : Nat} (hf : us.getD j 0 = BitVec.ofNat 32 a) (ha : a < 2 ^ 32) :
     (BitVec.setWidth 64 (us.getD j 0#32)).toNat = a := by
   rw [BitVec.toNat_setWidth, show (0#32 : BitVec 32) = 0 from rfl, hf, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- A let's three fields in the arena: the type at unit `h + 2`, the value at `h + 3`, the body at `h + 6`; its children are live and below
 it, and its eight units lie inside the arena. -/
@@ -83,11 +83,11 @@ theorem r_count {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code 
     rename_i hja
     have hgt : 16777216 < cnt := by simpa [BitVec.ult, hax] using hja
     xcut (.counted σc xc φc cnt tc)
-    · exact ⟨hP, htc, Or.inl (by rw [Bind.peelFuel_val]; rw [Bind.peelFuel_val] at hcF; omega)⟩
+    · exact ⟨hP, htc, Or.inl (by rw [Bind.peelFuel_val]; rw [Bind.peelFuel_val] at hcF; lia)⟩
     · simp only [RetMem, bKCells_eq]
       rw [← hBs]
       xsep hm
-    · omega
+    · lia
   ·
     rename_i hja hne
     rw [hcx] at hne
@@ -97,7 +97,7 @@ theorem r_count {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code 
     · simp only [RetMem, bKCells_eq]
       rw [← hBs]
       xsep hm
-    · omega
+    · lia
   ·
     rename_i hja heq
     have hle : cnt ≤ 16777216 := by
@@ -105,7 +105,7 @@ theorem r_count {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code 
         intro hlt
         have : (16777216#64).ult s.regs.rax.toBitVec = true := by simpa [BitVec.ult, hax] using hlt
         rw [this] at hja; cases hja
-      omega
+      lia
     rw [hcx] at heq
     obtain ⟨ty', v', b', he⟩ := tag8 hrep.1.arena hv heq
     subst he
@@ -114,20 +114,20 @@ theorem r_count {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code 
     xrun hk
     xcut (.count σc xc φc (cnt + 1) b')
     · refine ⟨⟨hsp, ⟨hdf, hkept, h14, h15, h12, ⟨hS, hB, hal, hlim, harea, hslack, hφn, hφt, hd64, hi32⟩, hf,
-        hview, hacc⟩, ⟨hrep, hG, hX, hφ, hX_pk⟩, hbx, ?_, ?_, hmod, by omega,
-        by rw [Bind.peelFuel_val]; omega, ?_, hb'l⟩, hvl⟩
+        hview, hacc⟩, ⟨hrep, hG, hX, hφ, hX_pk⟩, hbx, ?_, ?_, hmod, by lia,
+        by rw [Bind.peelFuel_val]; lia, ?_, hb'l⟩, hvl⟩
       · show (s.regs.rax.toBitVec + 1#64).toNat = cnt + 1
         simp only [BitVec.toNat_add, hax, BitVec.toNat_ofNat]
-        omega
+        lia
       · show (BitVec.setWidth 64 (xc.img.us.getD (s.regs.rcx.toBitVec.toNat + 6) 0#32)).toNat = b'
         rw [hcx]; exact lunit_val hwb hb'32
       · rw [Nat.add_sub_cancel]
         have := LWalk.snoc hwalk hv
-        rwa [show cnt - 1 + 1 = cnt by omega] at this
+        rwa [show cnt - 1 + 1 = cnt by lia] at this
     · simp only [RetMem, bKCells_eq]
       rw [← hBs]
       xsep hm
-    · omega
+    · lia
 
 end
 

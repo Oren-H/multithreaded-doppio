@@ -141,20 +141,20 @@ theorem stage_C {k : Nat} (hk : XInfixAt code k) (P : Ph T) (a : IArgs T GA) (R 
     refine hroomA.within ?_
     have := hroom2.le2
     rw [BitVec.toNat_sub]
-    have := a.rt.isLt; have := rt1.isLt; omega
+    have := a.rt.isLt; have := rt1.isLt; lia
   have hGr : RdOK rt1 64 := RdOK.of_wr hGw
   have hGrV := hGr
   have hG0r : RdOK g.rt 64 := by
     refine RdOK.of_wr (hroomA.within ?_)
     have := hroom2.le2
     rw [BitVec.toNat_sub]
-    have := a.rt.isLt; have := g.rt.isLt; omega
+    have := a.rt.isLt; have := g.rt.isLt; lia
   have hpreRd : RdOK (g.rt + 64#64) (4 * pre.length) := by
     refine RdOK.of_wr (hroomA.within ?_)
     have := hroom2.le2
     rw [BitVec.toNat_sub]
-    have := a.rt.isLt; have := g.rt.isLt; omega
-  have hpl : pre.length < 2 ^ 32 := by have := L.npre32; omega
+    have := a.rt.isLt; have := g.rt.isLt; lia
+  have hpl : pre.length < 2 ^ 32 := by have := L.npre32; lia
   have hx13 : BitVec.setWidth 32 (fw.getD 9 0#64) = BitVec.ofNat 32 pre.length := by
     apply BitVec.eq_of_toNat_eq
     rw [hfw9, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hpl]
@@ -230,12 +230,12 @@ theorem stage_C {k : Nat} (hk : XInfixAt code k) (P : Ph T) (a : IArgs T GA) (R 
   case hrep => exact S.rep
   case htop =>
     show φ1 ≤ fuelTop
-    have := S.φ; have := I.φle; have := I.φtop; omega
+    have := S.φ; have := I.φle; have := I.φtop; lia
   case hlo => exact I.lolim
   case hneed =>
     show a.lo.toNat + (nd.rto + 144) + 8 ≤ st.regs.rsp.toBitVec.toNat
     rw [hsp]
-    have := L.need_rto; have := I.need; have := I.tn; omega
+    have := L.need_rto; have := I.need; have := I.tn; lia
   case hroom => exact S.room
   case hacc => exact S.acc
   case hracc =>
@@ -244,7 +244,7 @@ theorem stage_C {k : Nat} (hk : XInfixAt code k) (P : Ph T) (a : IArgs T GA) (R 
     refine ⟨h1, h2, h3, h4.within ?_⟩
     have := hroom2.le2
     rw [BitVec.toNat_sub]
-    have := a.rt.isLt; have := rt1.isLt; omega
+    have := a.rt.isLt; have := rt1.isLt; lia
   case hxacc => exact ⟨I.paok, I.rsok, I.bok⟩
   case harea =>
     show StackArea a.lo (st.regs.rsp.toBitVec - 8#64)
@@ -272,7 +272,7 @@ theorem stage_C {k : Nat} (hk : XInfixAt code k) (P : Ph T) (a : IArgs T GA) (R 
     · exact {
         fwl := by rw [List.length_set]; exact hfwl
         fw9 := by
-          rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (show 9 < fw.length by omega), Option.getD_some]
+          rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (show 9 < fw.length by lia), Option.getD_some]
         e32 := S.e32
         rsp := S.rsp
         rbx := S.rbx
@@ -292,7 +292,7 @@ theorem stage_C {k : Nat} (hk : XInfixAt code k) (P : Ph T) (a : IArgs T GA) (R 
         geo := ConLecheX86.F2.Prove.F11.IGeom.trans T S.geo hgeo2
         acc := hacc2
         ext := ConLecheX86.Model.Store.Ext.trans (ConLecheX86.Model.Store.Ext.trans I.ext S.ext) hext2
-        φ := by have := S.φ; have := I.φle; omega
+        φ := by have := S.φ; have := I.φle; lia
         ext_pk := ConLecheX86.F2.Prove.F7.KPadsKept.trans
           (ConLecheX86.Model.Store.Ext.trans I.ext S.ext) hext2
           (ConLecheX86.F2.Prove.F7.KPadsKept.trans I.ext S.ext I.ext_pk S.ext_pk) hext2_pk

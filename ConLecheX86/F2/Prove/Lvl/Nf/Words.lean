@@ -27,23 +27,23 @@ theorem pcs_getElem? (W : List (BitVec 64)) {f n i : Nat} (h : i < n) : (pcs W f
 /-- The same words, the same piece. -/
 theorem pcAt_congr {W W' : List (BitVec 64)} {i : Nat} (h : ∀ j, 5 * i ≤ j → j < 5 * i + 5 → W'.getD j 0#64 = W.getD j 0#64) : pcAt W' i = pcAt W i := by
   unfold pcAt
-  rw [h _ (by omega) (by omega), h _ (by omega) (by omega), h _ (by omega) (by omega), h _ (by omega) (by omega), h _ (by omega) (by omega)]
+  rw [h _ (by lia) (by lia), h _ (by lia) (by lia), h _ (by lia) (by lia), h _ (by lia) (by lia), h _ (by lia) (by lia)]
 
 theorem pcs_congr {W W' : List (BitVec 64)} {f n : Nat} (h : ∀ j, 5 * f ≤ j → j < 5 * (f + n) → W'.getD j 0#64 = W.getD j 0#64) : pcs W' f n = pcs W f n := by
   unfold pcs
   refine List.map_congr_left fun i hi => ?_
   have := List.mem_range'_1.mp hi
-  exact pcAt_congr fun j h1 h2 => h j (by omega) (by omega)
+  exact pcAt_congr fun j h1 h2 => h j (by lia) (by lia)
 
 /-- A stretch of a stretch. -/
 theorem pcs_slice (W : List (BitVec 64)) {n f e : Nat} (hf : f ≤ e) (he : e ≤ n) : ((pcs W 0 n).drop f).take (e - f) = pcs W f (e - f) := by
   have h1 : pcs W 0 n = pcs W 0 f ++ (pcs W f (e - f) ++ pcs W e (n - e)) := by
     have e1 := pcs_append W f (e - f) (n - e)
-    rw [show f + (e - f) = e by omega] at e1
+    rw [show f + (e - f) = e by lia] at e1
     rw [← e1]
     have e2 := pcs_append W 0 f (e - f + (n - e))
     rw [Nat.zero_add] at e2
-    rw [← e2]; congr 1; omega
+    rw [← e2]; congr 1; lia
   rw [h1, List.drop_left' (pcs_length ..), List.take_left' (pcs_length ..)]
 
 end ConLecheX86.F2.Prove.Lvl.Nf

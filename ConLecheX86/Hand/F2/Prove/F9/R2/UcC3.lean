@@ -46,10 +46,10 @@ theorem r_c3 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k) (a
   have hA2 : x.A.toNat + 16777216 ≤ 2 ^ 64 := hA
   have hwA2 : WrOK x.A 16777216 := hwA
   generalize hJ : kslot ucKind (slotOf s.regs.rdi.toBitVec) = J at hslot hj hj'
-  have hJ16 : (16 * J) % 16 = 0 := by omega
-  have hJl : 16 * J / 8 + 1 < x.aws.length := by rw [hal]; omega
+  have hJ16 : (16 * J) % 16 = 0 := by lia
+  have hJl : 16 * J / 8 + 1 < x.aws.length := by rw [hal]; lia
   have hAw : WrOK (x.A + BitVec.ofNat 64 (16 * J)) 16 := hwA2.within (by
-    rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; omega)
+    rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]; lia)
   have hAr : RdOK (x.A + BitVec.ofNat 64 (16 * J)) 16 := RdOK.of_wr hAw
   rw [slot_split2 x.A x.aws hJ16 hJl]
   generalize hA' : x.A + BitVec.ofNat 64 (16 * J) = Aa at hslot hAw hAr ⊢
@@ -103,7 +103,7 @@ theorem r_c3 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k) (a
     generalize hF2 : Flags.sub (BitVec.setWidth 32 (x.aws.getD (16 * J / 8 + 1) 0#64)) x.gen = fl2 at ⊢
     generalize hD : BitVec.setWidth 64 x.gen = D at ⊢
     xend
-    have e2 : 16 * J / 8 = 2 * J := by omega
+    have e2 : 16 * J / 8 = 2 * J := by lia
     have hkey' : wKey x.aws (kslot ucKind (slotOf s.regs.rdi.toBitVec)) = s.regs.rdi.toBitVec := by
       rw [hJ]; unfold wKey; rw [← e2]; exact hkey
     have hgen' : wGen x.aws (kslot ucKind (slotOf s.regs.rdi.toBitVec)) = x.gen := by

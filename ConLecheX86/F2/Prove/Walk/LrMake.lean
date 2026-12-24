@@ -123,7 +123,7 @@ theorem lo_put4 (w : BitVec 64) (v : BitVec 32) : (putW w 4 .W32 v).setWidth 32 
   have h2 := v.isLt
   simp only [show Width.bytes .W32 = 4 from rfl, show Width.bits .W32 = 32 from rfl] at h2 ⊢
   simp only [Nat.reducePow, Nat.reduceMul, Nat.reduceAdd] at h1 h2 ⊢
-  omega
+  lia
 
 theorem hi_put4 (w : BitVec 64) (v : BitVec 32) : ((putW w 4 .W32 v) >>> 32).setWidth 32 = v := by
   apply BitVec.eq_of_toNat_eq
@@ -132,6 +132,6 @@ theorem hi_put4 (w : BitVec 64) (v : BitVec 32) : ((putW w 4 .W32 v) >>> 32).set
   have h2 := v.isLt
   simp only [show Width.bytes .W32 = 4 from rfl, show Width.bits .W32 = 32 from rfl] at h2 ⊢
   simp only [Nat.reducePow, Nat.reduceMul, Nat.reduceAdd] at h1 h2 ⊢
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.Walk.Lr

@@ -26,8 +26,8 @@ theorem words32_pair (a : BitVec 64) (vs : List (BitVec 32)) (j : Nat) (hj : j +
           (X86WP.Heap.pointsToWords32 (a + BitVec.ofNat 64 (4 * j) + 8#64) (vs.drop (j + 2)))) := by
   rw [← words32_eq]
   conv => lhs; rw [← List.take_append_drop j vs]
-  rw [WordList.words32_append, List.length_take, Nat.min_eq_left (by omega)]
-  rw [drop_cons32 (by omega : j < vs.length), drop_cons32 (by omega : j + 1 < vs.length)]
+  rw [WordList.words32_append, List.length_take, Nat.min_eq_left (by lia)]
+  rw [drop_cons32 (by lia : j < vs.length), drop_cons32 (by lia : j + 1 < vs.length)]
   rw [X86WP.Heap.pointsToWords32_cons, X86WP.Heap.pointsToWords32_cons, pointsTo64_halves,
     ConLecheX86.Prove.Env.Halves.extract_lo, ConLecheX86.Prove.Env.Halves.extract_hi]
   rw [show a + BitVec.ofNat 64 (4 * j) + 4#64 + 4#64 = a + BitVec.ofNat 64 (4 * j) + 8#64 by
@@ -46,7 +46,7 @@ theorem MemRd.of_words32_w64 {P F : SepProp} {a ea : BitVec 64} {vs : List (BitV
 
 /-- The value of such a load as a number. -/
 theorem append32_toNat (a b : BitVec 32) : (b ++ a).toNat = b.toNat * 2 ^ 32 + a.toNat := by
-  rw [ConLecheX86.Prove.Env.Halves.append_toNat]; omega
+  rw [ConLecheX86.Prove.Env.Halves.append_toNat]; lia
 
 /-! ## Branch facts as numbers -/
 
@@ -117,18 +117,18 @@ theorem key0_toNat' {dx cx di : BitVec 64} (hdx : dx.toNat ≤ 12) (hcx : cx.toN
     ((dx + cx * 8#64) <<< 32 ||| di).toNat = (dx.toNat + 8 * cx.toNat) * 2 ^ 32 + di.toNat := by
   rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat,
     Nat.shiftLeft_eq]
-  have h1 : (dx.toNat + cx.toNat * (8 % 2 ^ 64) % 2 ^ 64) % 2 ^ 64 = dx.toNat + 8 * cx.toNat := by omega
-  rw [h1, Nat.mod_eq_of_lt (by omega : (dx.toNat + 8 * cx.toNat) * 2 ^ 32 < 2 ^ 64),
+  have h1 : (dx.toNat + cx.toNat * (8 % 2 ^ 64) % 2 ^ 64) % 2 ^ 64 = dx.toNat + 8 * cx.toNat := by lia
+  rw [h1, Nat.mod_eq_of_lt (by lia : (dx.toNat + 8 * cx.toNat) * 2 ^ 32 < 2 ^ 64),
     Nat.mul_comm (dx.toNat + 8 * cx.toNat) (2 ^ 32), ← Nat.two_pow_add_eq_or_of_lt hdi]
 
 /-- The index the code's load at `top - m` reads: entry `n - m / 4` of the `n` cells below `top`. -/
 theorem idx_sub {n m : Nat} (hm : m % 4 = 0) (hmn : m ≤ 4 * n) (hn : 4 * n < 2 ^ 64) :
     (BitVec.ofNat 64 (4 * n) - BitVec.ofNat 64 m).toNat / 4 = n - m / 4 := by
   rw [BitVec.toNat_sub, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem zext32_toNat (a : BitVec 32) : (BitVec.setWidth 64 a).toNat = a.toNat := by
-  rw [BitVec.toNat_setWidth]; have := a.isLt; omega
+  rw [BitVec.toNat_setWidth]; have := a.isLt; lia
 
 theorem key_ok1 {V : Tables2} (x : Args V) (t : MachineData) {r10 r11 : BitVec 64} (hl : x.vs.length = 1)
     (h10 : r10.toNat = (1 + 8 * t.regs.rcx.toBitVec.toNat) * 2 ^ 32 + t.regs.rdi.toBitVec.toNat)

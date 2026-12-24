@@ -225,8 +225,8 @@ theorem slot_word {r h : BitVec 64} (hh : h.toNat < 2 ^ 32) (hr : r.toNat < 2 ^ 
     (BitVec.setWidth 64 (BitVec.setWidth 32 r) <<< 32 ||| h).toNat = r.toNat * 2 ^ 32 + h.toNat := by
   rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, Nat.shiftLeft_eq]
   have e : (BitVec.setWidth 64 (BitVec.setWidth 32 r)).toNat = r.toNat := by
-    simp only [BitVec.toNat_setWidth]; omega
-  rw [e, Nat.mod_eq_of_lt (by omega), show r.toNat * 2 ^ 32 = 2 ^ 32 * r.toNat by omega, Nat.two_pow_add_eq_or_of_lt hh]
+    simp only [BitVec.toNat_setWidth]; lia
+  rw [e, Nat.mod_eq_of_lt (by lia), show r.toNat * 2 ^ 32 = 2 ^ 32 * r.toNat by lia, Nat.two_pow_add_eq_or_of_lt hh]
 
 theorem memoM_put {ks us : List Handle} {st0 st' : Store} {ws : List (BitVec 64)} {h r i : Nat} {w : BitVec 64}
     (hwf : st0.WF2) (hl : LvOK ks us st0 = true) (hx : st0.Ext st') (hwf' : st'.WF2) (hm : MemoM ks us st' ws)
@@ -240,8 +240,8 @@ theorem memoM_put {ks us : List Handle} {st0 st' : Store} {ws : List (BitVec 64)
     have hlt : i < ws.length := by rw [hm.1]; exact hj
     simp only [if_true, if_pos hlt, Option.getD_some]
     intro _
-    have e1 : w.toNat % 2 ^ 32 = h := by rw [hw]; omega
-    have e2 : w.toNat / 2 ^ 32 = r := by rw [hw]; omega
+    have e1 : w.toNat % 2 ^ 32 = h := by rw [hw]; lia
+    have e2 : w.toNat / 2 ^ 32 = r := by rw [hw]; lia
     rw [e1, e2]
     exact ⟨Subst.decodeL_some_ext hx hd,
       ConLecheX86.F2.Prove.F5c.substLW_rewalk h st0 r st' hwf hl hd hrun st' (Subst.ext_refl _) hwf', hdr⟩

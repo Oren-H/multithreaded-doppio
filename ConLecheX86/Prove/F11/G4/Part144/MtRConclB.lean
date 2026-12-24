@@ -59,8 +59,8 @@ omit [XHost] in
 /-- The cells of `mk_app_n` at the start index `0` sit at the base itself (calls 5 and 6). -/
 theorem cb_base_zero (L : BitVec 64) : L + BitVec.ofNat 64 (4 * 0) = L := by
   first
-    | bv_omega
-    | (show L + 0#64 = L; bv_omega)
+    | ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    | (show L + 0#64 = L; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
     | simp
 
 end U32
@@ -120,22 +120,22 @@ theorem cb_ofNat_toNat {n : Nat} (h : n < 2 ^ 64) : (BitVec.ofNat 64 n).toNat = 
 
 theorem cb_setWidth_handle {h : Handle} (h32 : h < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.ofNat 64 h))).toNat = h := by
-  rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (Nat.lt_trans (BitVec.isLt _) (by omega)),
+  rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (Nat.lt_trans (BitVec.isLt _) (by lia)),
     BitVec.toNat_setWidth, BitVec.toNat_ofNat,
-    Nat.mod_eq_of_lt (Nat.lt_trans h32 (by omega)), Nat.mod_eq_of_lt h32]
+    Nat.mod_eq_of_lt (Nat.lt_trans h32 (by lia)), Nat.mod_eq_of_lt h32]
 
 /-! ## The `all` array (call 10) -/
 
 section Alloc
 
 /-- `ib_alloc` never hands out less than it was asked for. -/
-theorem cb_round8_ge (n : Nat) : n ≤ round8 n := by unfold round8; omega
+theorem cb_round8_ge (n : Nat) : n ≤ round8 n := by unfold round8; lia
 
 /-- What it hands out is 8-aligned. -/
-theorem cb_round8_mod (n : Nat) : round8 n % 8 = 0 := by unfold round8; omega
+theorem cb_round8_mod (n : Nat) : round8 n % 8 = 0 := by unfold round8; lia
 
 /-- And at most seven bytes more. -/
-theorem cb_round8_lt (n : Nat) : round8 n < n + 8 := by unfold round8; omega
+theorem cb_round8_lt (n : Nat) : round8 n < n + 8 := by unfold round8; lia
 
 variable [XHost]
 
@@ -151,13 +151,13 @@ theorem cb_alloc_all (allA : BitVec 64) (m : Nat) {rt : BitVec 64}
         memRegion (allA + BitVec.ofNat 64 m) (rt.toNat - (allA.toNat + m)) := by
   have hge := cb_round8_ge m
   have hw' : allA.toNat + round8 m < 2 ^ 64 := hw
-  obtain ⟨k, hk⟩ : ∃ k, round8 m = m + k := ⟨round8 m - m, by omega⟩
+  obtain ⟨k, hk⟩ : ∃ k, round8 m = m + k := ⟨round8 m - m, by lia⟩
   have hsplit : memRegion allA (round8 m)
       = memRegion allA m ∗ memRegion (allA + BitVec.ofNat 64 m) k := by
-    rw [hk, memRegion_split allA m k (by omega)]
-  rw [hsplit, cb_base_zero allA, show m - 4 * 0 = m from by omega,
+    rw [hk, memRegion_split allA m k (by lia)]
+  rw [hsplit, cb_base_zero allA, show m - 4 * 0 = m from by lia,
     show IbList allA (u32s ([] : List Handle)) = SepProp.emp from rfl, emp_sepConj,
-    show rt.toNat - (allA.toNat + m) = k from by omega]
+    show rt.toNat - (allA.toNat + m) = k from by lia]
   exact Entails.refl _
 
 end Alloc
@@ -214,7 +214,7 @@ theorem cb_calls89_regs {s : MachineData} {σ : RState} {mc : Handle} {buf : Bit
   · rw [cb_callEntry_rcx, cb_callEntry_rdx, hcx, hdx]
     have hd : (ra.drop nPc).length = ra.length - nPc := cb_drop_count' ra nPc
     show (ra.drop nPc).length = n - nPc
-    omega
+    lia
 
 end Calls89
 

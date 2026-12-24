@@ -19,7 +19,7 @@ theorem h32_ix_addr (a idx : BitVec 64) (c : Nat) :
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]
   have := idx.isLt
-  omega
+  lia
 
 theorem h32_disp_addr (a : BitVec 64) (c0 c1 : Nat) (hc : c0 ≤ c1) (hal : (c1 - c0) % 4 = 0) :
     a + BitVec.ofNat 64 c1 = a + BitVec.ofNat 64 c0 + BitVec.ofNat 64 (4 * ((c1 - c0) / 4)) := by
@@ -27,7 +27,7 @@ theorem h32_disp_addr (a : BitVec 64) (c0 c1 : Nat) (hc : c0 ≤ c1) (hal : (c1 
   congr 1
   rw [BitVec.ofNat_add_ofNat]
   congr 1
-  omega
+  lia
 
 /-- `movl c(%a,%idx,4), r`: slot `idx` of the list at `a + c`. -/
 @[xside] theorem MemRd.of_h32_ix {P F : SepProp} {a idx ea e : BitVec 64} {vs : List (BitVec 32)} {c : Nat}
@@ -75,7 +75,7 @@ theorem idx4_eq (S i : BitVec 64) (h : i.toNat < 2 ^ 62) :
   have e : S + i * 4#64 + 8192#64 - (S + 8192#64) = i * 4#64 := by
     rw [BitVec.add_assoc, BitVec.add_comm (i * 4#64), ← BitVec.add_assoc, X86WP.bv_add_sub_cancel_left]
   rw [e, BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem ofNat_succ64 (k : Nat) : BitVec.ofNat 64 k + 1#64 = BitVec.ofNat 64 (k + 1) := by
   rw [BitVec.ofNat_add_ofNat]

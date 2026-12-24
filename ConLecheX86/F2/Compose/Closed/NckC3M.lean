@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.TierF11M
 import ConLecheX86.F2.Compose.Views
@@ -69,7 +69,7 @@ namespace ConLecheX86.F2.Compose.Closed.NckC3M
 
 theorem seedsKC_c3M
     (seeds_c3M : ∀ (M : LMap) (V : Views),
-      ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata] (nK : Nat), nK ≤ 1024 →
+      ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata] (nK : Nat), nK ≤ 1024 →
       (∀ mode, (ConLecheX86.F2.Prove.F11.Nest.instTypeKC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) mode
         1024).Meets 0 (Kraken.Labels.label! "ib_nest_inst_type")) →
       (ConLecheX86.F2.Prove.F11.Nest.nckC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nK).Meets 0
@@ -77,7 +77,7 @@ theorem seedsKC_c3M
       (ConLecheX86.F2.Prove.F11.Nest.seedsKC (ConLecheX86.F2.Compose.TierM.tierOfMR M V)).Meets 0
         (Kraken.Labels.label! "ib_nest_seeds"))
     (nest_seven : ∀ (M : LMap) {Lb : Nat} (_hM : M.Is Lb) (V : Views),
-      ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata],
+      ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata],
       (ConLecheX86.F2.Prove.F7.whnfC (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V
         (ConLecheX86.F2.Compose.TierM.tierOfMR M V).K ConLecheX86.Model.knotFuel).Meets 0
         (Kraken.Labels.label! "whnf") →
@@ -89,7 +89,7 @@ theorem seedsKC_c3M
         (Kraken.Labels.label! "defeq") →
       (ConLecheX86.F2.Prove.F11.Nest.nckC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) 256).Meets 0
         (Kraken.Labels.label! "ib_nest_cont_key"))
-    (hit_c3M : ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata] {M : LMap} {Lb : Nat}
+    (hit_c3M : ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata] {M : LMap} {Lb : Nat}
       (_hM : M.Is Lb) (V : Views)
       (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V)
       (_hft : ∀ mode : ConLeche.CheckMode,
@@ -99,14 +99,14 @@ theorem seedsKC_c3M
         (ConLecheX86.F2.Prove.F11.Nest.instTypeKC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) mode 1024).Meets 0
           (Kraken.Labels.label! "ib_nest_inst_type"))
     (famTele_c3M_closed : ∀ [XHost] {ro : Program} {M : LMap} {Lb : Nat} (_hM : M.Is Lb) {L2 : Lim2}
-      (Lw : ConLecheX86.F2.Prove.View.WholeLaws L2) [HostOf ConLecheX86.Text.Version26.code ro]
+      (Lw : ConLecheX86.F2.Prove.View.WholeLaws L2) [HostOf ConLecheX86.Text.Version29.code ro]
       (T : ConLecheX86.F2.Prove.F11.TierI), T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M Lw →
       ∀ (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd : Nat), 112 ≤ nd →
       (ConLecheX86.F2.Prove.F7.whnfC T.V T.K ConLecheX86.Model.knotFuel).Meets 0 (Kraken.Labels.label! "whnf") →
       ∀ mode : ConLeche.CheckMode,
         (ConLecheX86.F2.Prove.F11.Leaf.famTeleXK T mode L nd).Meets 0 (Kraken.Labels.label! "ib_family_telescope"))
     (M : LMap) {Lb : Nat} (hM : M.Is Lb) (V : Views) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata],
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata],
       (ConLecheX86.F2.Prove.F7.whnfC (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V
         (ConLecheX86.F2.Compose.TierM.tierOfMR M V).K ConLecheX86.Model.knotFuel).Meets 0
         (Kraken.Labels.label! "whnf") →
@@ -125,7 +125,7 @@ theorem seedsKC_c3M
     ConLecheX86.F2.Prove.F9.UcM.envLinkWholeM M V.WL
   exact seeds_c3M M V 256 (by decide)
     (hit_c3M hM V EL
-      (famTele_c3M_closed (ro := ConLecheX86.Text.Version26.rodata) hM V.WL
+      (famTele_c3M_closed (ro := ConLecheX86.Text.Version29.rodata) hM V.WL
         (ConLecheX86.F2.Compose.TierM.tierOfMR M V) hV EL 944 (by decide) hwh))
     (nest_seven M hM V hwh hin hdq)
 

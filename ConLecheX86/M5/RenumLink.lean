@@ -89,7 +89,7 @@ theorem KindRel.singleton {α : Type} (x : α) : KindRel (.dense 1) (IdTable.sin
     rw [IdTable.get?_singleton]
     by_cases hi : i = 0
     · subst hi; rfl
-    · rw [ite_eq_right hi, ite_eq_right (by omega)]; rfl
+    · rw [ite_eq_right hi, ite_eq_right (by lia)]; rfl
   · intro i k
     unfold IdRen.dense
     dsimp only

@@ -25,27 +25,27 @@ def BvarsLt (N : Nat) : Expr → Prop
 theorem bvarBound_le {N : Nat} : ∀ (E : Expr), BvarsLt N E → E.bvarBound ≤ N := by
   intro E
   induction E with
-  | bvar j => intro h; simp only [BvarsLt] at h; simp only [Expr.bvarBound]; omega
-  | fvar _ _ _ => intro _; simp only [Expr.bvarBound]; omega
-  | sort _ => intro _; simp only [Expr.bvarBound]; omega
-  | const _ _ => intro _; simp only [Expr.bvarBound]; omega
-  | lit _ => intro _; simp only [Expr.bvarBound]; omega
+  | bvar j => intro h; simp only [BvarsLt] at h; simp only [Expr.bvarBound]; lia
+  | fvar _ _ _ => intro _; simp only [Expr.bvarBound]; lia
+  | sort _ => intro _; simp only [Expr.bvarBound]; lia
+  | const _ _ => intro _; simp only [Expr.bvarBound]; lia
+  | lit _ => intro _; simp only [Expr.bvarBound]; lia
   | app f a ihf iha =>
     intro h; simp only [BvarsLt] at h
     have h1 := ihf h.1; have h2 := iha h.2
-    simp only [Expr.bvarBound]; omega
+    simp only [Expr.bvarBound]; lia
   | lam t b iht ihb =>
     intro h; simp only [BvarsLt] at h
     have h1 := iht h.1; have h2 := ihb h.2
-    simp only [Expr.bvarBound]; omega
+    simp only [Expr.bvarBound]; lia
   | forallE t b iht ihb =>
     intro h; simp only [BvarsLt] at h
     have h1 := iht h.1; have h2 := ihb h.2
-    simp only [Expr.bvarBound]; omega
+    simp only [Expr.bvarBound]; lia
   | letE t v b iht ihv ihb =>
     intro h; simp only [BvarsLt] at h
     have h1 := iht h.1; have h2 := ihv h.2.1; have h3 := ihb h.2.2
-    simp only [Expr.bvarBound]; omega
+    simp only [Expr.bvarBound]; lia
   | proj _ _ x ih =>
     intro h; simp only [BvarsLt] at h
     simp only [Expr.bvarBound]; exact ih h
@@ -63,10 +63,10 @@ theorem inP_eq {N w : Nat} (hw : N ≤ w) :
     intro h d; simp only [BvarsLt] at h
     rw [ConLecheX86.Link.pg_inP_bvar]; simp only [Expr.bvarBound]
     by_cases h1 : d ≤ j
-    · have h2 : j < d + w := by omega
-      have h3 : ¬ j + 1 ≤ d := by omega
+    · have h2 : j < d + w := by lia
+      have h3 : ¬ j + 1 ≤ d := by lia
       simp [h1, h2, h3]
-    · have h3 : j + 1 ≤ d := by omega
+    · have h3 : j + 1 ≤ d := by lia
       simp [h1, h3]
   | fvar _ _ _ => intro _ d; exact leaf _ d rfl
   | sort _ => intro _ d; exact leaf _ d rfl
@@ -77,25 +77,25 @@ theorem inP_eq {N w : Nat} (hw : N ≤ w) :
     rw [ConLecheX86.Link.pg_inP_app, ihf h.1 d, iha h.2 d]
     apply Bool.eq_iff_iff.mpr
     simp only [Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, Nat.not_le]
-    simp only [Expr.bvarBound]; omega
+    simp only [Expr.bvarBound]; lia
   | lam t b iht ihb =>
     intro h d; simp only [BvarsLt] at h
     rw [ConLecheX86.Link.pg_inP_lam, iht h.1 d, ihb h.2 (d + 1)]
     apply Bool.eq_iff_iff.mpr
     simp only [Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, Nat.not_le]
-    simp only [Expr.bvarBound]; omega
+    simp only [Expr.bvarBound]; lia
   | forallE t b iht ihb =>
     intro h d; simp only [BvarsLt] at h
     rw [ConLecheX86.Link.pg_inP_forallE, iht h.1 d, ihb h.2 (d + 1)]
     apply Bool.eq_iff_iff.mpr
     simp only [Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, Nat.not_le]
-    simp only [Expr.bvarBound]; omega
+    simp only [Expr.bvarBound]; lia
   | letE t v b iht ihv ihb =>
     intro h d; simp only [BvarsLt] at h
     rw [ConLecheX86.Link.pg_inP_letE, iht h.1 d, ihv h.2.1 d, ihb h.2.2 (d + 1)]
     apply Bool.eq_iff_iff.mpr
     simp only [Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, Nat.not_le]
-    simp only [Expr.bvarBound]; omega
+    simp only [Expr.bvarBound]; lia
   | proj _ _ x ih =>
     intro h d; simp only [BvarsLt] at h
     rw [ConLecheX86.Link.pg_inP_proj, ih h d]; rfl

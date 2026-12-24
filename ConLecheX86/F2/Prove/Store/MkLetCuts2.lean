@@ -113,7 +113,7 @@ theorem kid_bound {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h :
   have h3 := hok.wf.cap_le
   have h4 := hok.arena.len
   have h5 := hok.limit
-  omega
+  lia
 
 /-- The key words in the registers: `rsi << 32 | rdi` and `rdx` as T_GEN's `genW1`, `genW3` of the node. -/
 theorem let_keys {x : Args} {di si dx : BitVec 64} (hdi : di.toNat = x.ty) (hsi : si.toNat = x.v)
@@ -123,7 +123,7 @@ theorem let_keys {x : Args} {di si dx : BitVec 64} (hdi : di.toNat = x.ty) (hsi 
   show dx = pack x.b 0
   apply BitVec.eq_of_toNat_eq
   rw [pack_toNat hb (by decide), hdx]
-  omega
+  lia
 
 theorem mkLetC_pre (x : Args) (t : MachineData) :
     mkLetC.pre x t = (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗
@@ -151,12 +151,12 @@ theorem slot_word (v : Node) {h : Nat} (hh : h < 2 ^ 32) :
   unfold slotWord
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat,
-    Nat.mod_eq_of_lt (show h < 2 ^ 64 by omega), Nat.mod_eq_of_lt (show hash32 v < 2 ^ 64 by omega)]
+    Nat.mod_eq_of_lt (show h < 2 ^ 64 by lia), Nat.mod_eq_of_lt (show hash32 v < 2 ^ 64 by lia)]
   have e := Nat.shiftLeft_add_eq_or_of_lt h32 h
   rw [Nat.shiftLeft_eq] at e ⊢
-  rw [Nat.mod_eq_of_lt (show h * 2 ^ 32 < 2 ^ 64 by omega), ← e]
-  have : h * 2 ^ 32 + hash32 v < 2 ^ 64 := by omega
-  omega
+  rw [Nat.mod_eq_of_lt (show h * 2 ^ 32 < 2 ^ 64 by lia), ← e]
+  have : h * 2 ^ 32 + hash32 v < 2 ^ 64 := by lia
+  lia
 
 /-- A return of `st_mk_let`: what the contract's outcome asks, from the result and the memory. -/
 theorem mk_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData} (st' : Store) (img' : StoreImg2)
@@ -169,7 +169,7 @@ theorem mk_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData} (st' :
       ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ GenCells t.regs.r14.toBitVec g') ∗ R)) :
     mkLetC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [mkLetC, GenMadePost2, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   refine SepProp.Satisfies.mono
     (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.sepConj_mono_left ?_)) hm
@@ -200,7 +200,7 @@ theorem hdrLet_units (a b c h : BitVec 32) :
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_setWidth]
     have := u.isLt
-    omega
+    lia
   simp only [hdrLet, e]
 
 omit [XHost] in
@@ -219,8 +219,8 @@ theorem max3_reg {x y z : BitVec 64} {a b c : Nat} (hx : x.toNat = a) (hy : y.to
     rw [BitVec.ult_eq_decide, h1, h2]
     simp only [decide_eq_true_eq]
     split
-    · rw [h2, Nat.max_eq_right (by omega)]
-    · rw [h1, Nat.max_eq_left (by omega)]
+    · rw [h2, Nat.max_eq_right (by lia)]
+    · rw [h1, Nat.max_eq_left (by lia)]
   generalize (if (BitVec.setWidth 32 x).ult (BitVec.setWidth 32 y) = true then BitVec.setWidth 32 y
       else BitVec.setWidth 32 x) = m at h12 ⊢
   by_cases hlt : max a b < c

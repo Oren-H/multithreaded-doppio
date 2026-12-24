@@ -23,7 +23,7 @@ theorem noSat_inst1 {v : Expr} (hv : NoSat v) : ∀ {T : Expr} {d : Nat}, NoSat 
     split
     · exact hv
     · split
-      · simp only [NoSat]; omega
+      · simp only [NoSat]; lia
       · exact h
   | app f a ih1 ih2 => intro d h; exact ⟨ih1 h.1, ih2 h.2⟩
   | lam t b ih1 ih2 => intro d h; exact ⟨ih1 h.1, ih2 h.2⟩
@@ -59,7 +59,7 @@ theorem gdS_inst {V : List Expr} (hV : ∀ v ∈ V, GdS 0 v) : ∀ {T : Expr} {m
     intro T m h
     rw [Expr.instantiateList_cons]
     have h' := ih (fun w hw => hV w (by simp [hw])) (T := T) (m := m + 1)
-      (by rw [show m + 1 + V.length = m + (v :: V).length by simp; omega]; exact h)
+      (by rw [show m + 1 + V.length = m + (v :: V).length by simp; lia]; exact h)
     exact ⟨Expr.looseBVarsBounded_instantiate1_gen (hV v (by simp)).1 h'.1, noSat_inst1 (hV v (by simp)).2 h'.2⟩
 
 theorem relOK_safe (fe : EnvV) : RelOK GdS (LvS fe) where

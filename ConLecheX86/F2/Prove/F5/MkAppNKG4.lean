@@ -160,7 +160,7 @@ theorem mkAppNK_g4_of_meets {T : TierI} {nd dg : Nat} (hroom : dg + 32 ≤ nd)
     exact sepConj_mono_right (sepConj_mono_right (sepConj_mono_left
       (ConLecheX86.Compose.Bridge.MentAnyI.hsRO_elim _ _)))
   ·
-    refine ⟨⟨hrep.1, hrep.2.1, ?_, ?_, ?_⟩, by simp only at hneed ⊢; omega⟩
+    refine ⟨⟨hrep.1, hrep.2.1, ?_, ?_, ?_⟩, by simp only at hneed ⊢; lia⟩
     · show (y.σ.store.decodeE t.regs.rdi.toBitVec.toNat).isSome
       rw [hdi]; exact decode_of_live hrep.1.wf hlf
     · intro c hc

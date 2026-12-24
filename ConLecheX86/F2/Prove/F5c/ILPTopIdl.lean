@@ -24,13 +24,13 @@ theorem rd32 {W : List (BitVec 64)} {B ea : BitVec 64} {m : Nat} (h : (ea - B).t
     BitVec.setWidth 32 (W.getD ((ea - B).toNat / 8) 0#64 >>> (8 * ((ea - B).toNat % 8))) =
       BitVec.ofNat 32 (u32Of W m) := by
   rw [h]
-  have e1 : 4 * m / 8 = m / 2 := by omega
-  have e2 : 8 * (4 * m % 8) = 32 * (m % 2) := by omega
+  have e1 : 4 * m / 8 = m / 2 := by lia
+  have e2 : 8 * (4 * m % 8) = 32 * (m % 2) := by lia
   rw [e1, e2]
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, u32Of, Nat.shiftRight_eq_div_pow]
   have : (W.getD (m / 2) 0#64).toNat / 2 ^ (32 * (m % 2)) % 2 ^ 32 < 2 ^ 32 := Nat.mod_lt _ (by decide)
-  omega
+  lia
 
 omit [XHost] in
 /-- A 4-byte load at the cell `i` of a buffer of u32 cells. -/
@@ -60,8 +60,8 @@ theorem rdU32 {P F : SepProp} {B ea : BitVec 64} {us : List (BitVec 32)} {m i : 
     (h : P ⊢ X86WP.Heap.pointsToWords32 B us ∗ F) (hea : (ea - B).toNat = 4 * m) (hm : m < us.length)
     (hv : (us.getD m 0).toNat = L.getD i 0) :
     X86WP.MemRd (SepProp.Satisfies P) ea .W32 (BitVec.ofNat 32 (L.getD i 0)) := by
-  have e4 : 4 * m / 4 = m := by omega
-  have hr := X86WP.Heap.MemRd.of_words32_in h hea (by omega) (by rw [e4]; exact hm)
+  have e4 : 4 * m / 4 = m := by lia
+  have hr := X86WP.Heap.MemRd.of_words32_in h hea (by lia) (by rw [e4]; exact hm)
   rw [e4, u32eq hv] at hr
   exact hr
 
@@ -73,7 +73,7 @@ theorem rdTagU {P F : SepProp} {B w9 : BitVec 64} {us : List (BitVec 32)} {j : N
   have e : w9 * 4#64 = BitVec.ofNat 64 (4 * j) := by
     apply BitVec.eq_of_toNat_eq
     rw [BitVec.toNat_mul, hw, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [e, hw]
   exact ConLecheX86.Prove.Store.MemRd.of_words32_unit_lowU (w := .W8) h (by decide) hj
 
@@ -86,9 +86,9 @@ theorem rdNameU {P F : SepProp} {B w9 : BitVec 64} {us : List (BitVec 32)} {j : 
   have hB := B.isLt
   have hea : (B + w9 * 4#64 + 8#64 - B).toNat = 4 * (j + 2) := by
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw]
-    omega
-  have e4 : 4 * (j + 2) / 4 = j + 2 := by omega
-  have hr := X86WP.Heap.MemRd.of_words32_in h hea (by omega) (by rw [e4]; exact hj)
+    lia
+  have e4 : 4 * (j + 2) / 4 = j + 2 := by lia
+  have hr := X86WP.Heap.MemRd.of_words32_in h hea (by lia) (by rw [e4]; exact hj)
   rw [e4, hv] at hr
   exact hr
 
@@ -98,7 +98,7 @@ theorem rdW64RO {P F : SepProp} {B ea : BitVec 64} {W : List (BitVec 64)} {m i :
     (h : P ⊢ (B ↦₆₄ᵣ* W) ∗ F) (hea : (ea - B).toNat = 4 * m) (hm : m < 2 * W.length)
     (hv : u32Of W m = L.getD i 0) :
     X86WP.MemRd (SepProp.Satisfies P) ea .W32 (BitVec.ofNat 32 (L.getD i 0)) := by
-  have hr := X86WP.Heap.MemRd.of_words64RO_in_at (w := .W32) h hea (by simp only [Width.bytes]; omega) (by omega)
+  have hr := X86WP.Heap.MemRd.of_words64RO_in_at (w := .W32) h hea (by simp only [Width.bytes]; lia) (by lia)
   have hr' : X86WP.MemRd (SepProp.Satisfies P) ea .W32
       (BitVec.setWidth 32 (W.getD (4 * m / 8) 0#64 >>> (8 * (4 * m % 8)))) := hr
   have e := rd32 (W := W) hea

@@ -27,7 +27,7 @@ theorem addr_unit {r B : BitVec 64} {h la len : Nat} (hr : r.toNat = h) (hla : l
   congr 1
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 set_option maxHeartbeats 4000000 in
 /-- A constant: the name, the two lengths. -/
@@ -129,6 +129,6 @@ theorem rd_const {k : Nat} (hk : XInfixAt codeM k) (n : Nat) (x : LvA) (R : SepP
       · exact dm_mem h14 h15 hm
       · show (A.length + 1) * 2 ^ 40 < (s.regs.rdi.toBitVec.toNat + 1) * 2 ^ 80 + 9
         simp only [List.length_cons] at h33
-        omega
+        lia
 
 end ConLecheX86.F2.Prove.F7.DomMatchLv

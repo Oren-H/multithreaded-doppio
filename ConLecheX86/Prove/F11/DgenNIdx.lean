@@ -47,7 +47,7 @@ it, so `3 * n ≤ h`. -/
 theorem three_stripPis_le {s : σ} (hwf : (IndCtx.store s).WF) :
     ∀ (n : Nat) (h : Handle) {q : List Handle × Handle} {s' : σ},
       (stripPis (σ := σ) n h) s = .ok (some q, s') → 3 * n ≤ h
-  | 0, h, _, _, _ => by omega
+  | 0, h, _, _, _ => by lia
   | n + 1, h, q, s', hr => by
     rw [stripPis.eq_2] at hr
     rcases hvs : (IndCtx.store s).viewE? h with _ | v
@@ -67,17 +67,17 @@ theorem three_stripPis_le {s : σ} (hwf : (IndCtx.store s).WF) :
         | none => simp [Pure.pure, StateT.pure, Except.pure] at hr
         | some p =>
           have := three_stripPis_le hwf n b hin
-          (try simp only [Handle] at *); omega
+          (try simp only [Handle] at *); lia
       all_goals (simp only [ExprOpsAux.tagV] at hr; simp [Pure.pure, StateT.pure, Except.pure] at hr)
 
 theorem nIdx_room_of_stripPis {s : σ} (hwf : (IndCtx.store s).WF) {mI rP : Nat} {ty : Handle}
     (hl : LiveE (IndCtx.store s) ty) {q : List Handle × Handle} {s' : σ}
     (hsp : (stripPis (σ := σ) mI ty) s = .ok (some q, s')) :
     ∃ D₁, mI - rP ≤ D₁ ∧ 3 * D₁ < 2 ^ 32 := by
-  refine ⟨mI, by omega, ?_⟩
+  refine ⟨mI, by lia, ?_⟩
   have h32 := LiveE.lt32 hwf hl
   have := three_stripPis_le hwf mI ty hsp
-  (try simp only [Handle] at *); omega
+  (try simp only [Handle] at *); lia
 
 /-! ## (b) an outside class: the count is of the store -/
 

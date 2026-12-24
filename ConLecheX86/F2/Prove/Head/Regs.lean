@@ -57,12 +57,12 @@ structure RunCallees (n m : Nat) : Prop where
   unf : UnfoldOK hs C wm
   ask : AskFree hs wm
   inst : ∀ ni, (instC GdS LvS lr (KView.withEnv W) wm ni).Meets 0 (Kraken.Labels.label! "wm_inst")
-  lv : ∀ e : Bool, (lvC (KView.withEnv W) (fun fe => (C fe e (K fe n e)).lv) n).Meets 0 (Kraken.Labels.label! "wm_lv")
+  lv : ∀ e : Bool, (lvC (KView.withEnv W) (fun fe => (C fe e (K fe n e)).lv) n).Meets 0 (Kraken.Labels.label! "asks_wm_lv")
   app : ∃ nd, nd + 48 ≤ cStackSlack ∧ (mkAppQ (KView.withEnv W) nd).Meets 0 (Kraken.Labels.label! "st_mk_app")
   mkp : ∃ nd, nd + 48 ≤ cStackSlack ∧ (mkProjK (KView.withEnv W) nd).Meets 0 (Kraken.Labels.label! "st_mk_proj")
   core : (whnfCoreC (KView.withEnv W) K n).Meets 0 (Kraken.Labels.label! "whnf_core")
   nat : ∃ nr, nr + 48 ≤ cStackSlack ∧ (ConLecheX86.F2.Prove.F7.Whnf.rnC (KView.withEnv W) K nr n).Meets 0 (Kraken.Labels.label! "reduce_nat")
-  unfold : ∃ nu, nu + 48 ≤ cStackSlack ∧ (ConLecheX86.F2.Prove.F7.Whnf.udC (KView.withEnv W) nu).Meets 0 (Kraken.Labels.label! "unfold_def")
+  unfold : ∃ nu, nu + 48 ≤ cStackSlack ∧ (asksUnfoldC (KView.withEnv W) nu).Meets 0 (Kraken.Labels.label! "asks_unfold")
   pk : ∃ ns, PkCallees W K C n ns
   wget : ∃ ng, ng + 48 ≤ cStackSlack ∧ (pgetC W ng).Meets 0 (Kraken.Labels.label! "kr_wcore_get")
   wput : ∃ np, np + 48 ≤ cStackSlack ∧ (pputC L W np).Meets 0 (Kraken.Labels.label! "kr_wcore_put")

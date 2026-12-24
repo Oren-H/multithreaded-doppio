@@ -1,6 +1,7 @@
 module
 
 public import ConLecheX86.F2.Models.Fused
+public import ConLecheX86.M3b.AsksRuns
 public import ConLecheX86.M3c.Link.Lazy
 
 @[expose] public section
@@ -64,10 +65,10 @@ theorem fused_whnfCore_lam {c : Bool} {d : Nat} {T B A0 E' W : Expr} {RS : List 
 
 /-- **The term the fused unfold reduces** (`fusedTermH`): it decodes to a term `E'`, well scoped, whose
 `whnfCore` answer, cheap or not, is that of the unfolded application `mkAppN V As`. -/
-theorem fusedTermH_runs {d : Nat} {s₀ : RState} {v : H} {V : Expr} {args : List H} {As : List Expr}
+theorem fusedTermH_runs {e : H} {d : Nat} {s₀ : RState} {v : H} {V : Expr} {args : List H} {As : List Expr}
     (hs : KOKL P env fe s₀) (hv : s₀.store.decodeE v = some V)
     (ha : s₀.store.decodeList args = some As) (hw : Expr.WScoped d (Expr.mkAppN V As)) :
-    Runs P env fe s₀ (fusedTermH v args) (fun st r => ∃ E', st.decodeE r = some E' ∧
+    Runs P env fe s₀ (fusedTermH e v args) (fun st r => ∃ E', st.decodeE r = some E' ∧
       Expr.WScoped d E' ∧ ∀ c W, (R eager env).whnfCore c d E' = .ok W →
         (R eager env).whnfCore c d (Expr.mkAppN V As) = .ok W) := by
   unfold fusedTermH
@@ -101,12 +102,12 @@ theorem fusedTermH_runs {d : Nat} {s₀ : RState} {v : H} {V : Expr} {args : Lis
         simpa [Expr.getAppArgs] using this
       have hdec : ArgsDec s₀.store (a0 :: rest).toArray (A0 :: RS).toArray :=
         argsDec_of_decEs (by unfold Store.decEs; exact ha)
-      have hbp := betaPeelH_runs (eager := eager) (d := d) (args := (a0 :: rest).toArray)
+      have hbp := betaPeelH_runs (e := e) (eager := eager) (d := d) (args := (a0 :: rest).toArray)
         (As := (A0 :: RS).toArray) _ (s := 0) (i := 1) rfl (Nat.zero_le 1) (by simp) hs hB hwB hdec hwAs
       have e1 : ((A0 :: RS).toArray.extract 0 1).toList.reverse = [A0] := by simp
       have e2 : (A0 :: RS).toArray.toList.drop 1 = RS := by simp
       rw [e1, e2] at hbp
-      have hbp' : Runs P env fe s₀ (betaPeelH b 0 (a0 :: rest).toArray 1)
+      have hbp' : Runs P env fe s₀ (betaPeelH e b 0 (a0 :: rest).toArray 1)
           (StepAns d (betaPeelW .verified (pureFns .verified eager env) env d B [A0] RS)) := hbp
       refine Runs.bind hbp' fun st s₁ _ hs₁ _ hst => ?_
       obtain ⟨R0, hR0, hrel⟩ := hst
@@ -179,6 +180,25 @@ theorem unfoldWhnfCH_spec (hk : KnotSpec P env fe eager k) (henv : EnvWF env) {d
     simp only at sG; rd_dest sG
     exact Runs.pure' hs (by simp only [FusedSim]; unfold unfoldDefinition; rw [hGv])
 
+theorem askConstValH_run (fe : EnvV) (h : H) (σ : RState) : askConstValH fe h σ = constValH fe h (if (σ.constVal.get? h).isSome then σ else σ.asked) := by
+  unfold askConstValH
+  show (match σ.constVal.get? h with | some v => pure v | none => asks (constValH fe h) : RM H) σ = _
+  cases hk : σ.constVal.get? h with
+  | none => rfl
+  | some v =>
+    show _ = constValAtFH fe _ h σ
+    unfold constValAtFH
+    show _ = (match σ.constVal.get? h with | some i => pure i | none => _ : RM H) σ
+    rw [hk]
+
+theorem askConstValH_runs {s₀ : RState} {h : H} {Q : Store → H → Prop}
+    (hr : ∀ τ : RState, (KOKL P env fe s₀ → KOKL P env fe τ) → τ.store = s₀.store → Runs P env fe τ (constValH fe h) Q) : Runs P env fe s₀ (askConstValH fe h) Q := by
+  intro r s' h1
+  rw [askConstValH_run] at h1
+  split at h1
+  · exact hr s₀ id rfl r s' h1
+  · exact hr s₀.asked (fun h => h.asked) rfl r s' h1
+
 /-- What the fused unfolding answers: `none` exactly where con-leche's `unfoldDefinition` answers `none`; otherwise a
 handle of a term whose `whnfCore`, cheap or not, is that of the unfolded term. -/
 def FusedTerm (eager : Bool) (env : Env) (d : Nat) (E : Expr) (st : Store) : Option H → Prop
@@ -215,11 +235,10 @@ theorem unfoldFusedH_spec (eager : Bool) (henv : EnvWF env) {d : Nat} {e : H}
         have hl := rd_mapM_length (rd_decCV hcv).2.1
         by_cases hlen : US.length = v.lps.length
         · simp only [hlen, ↓reduceIte]
-          unfold constValH
-          have hcvr : Runs P env fe s₀ (constValAtFH fe (constValMissH fe) hd) (fun st r => ∃ cv val hint,
+          have hcvr : Runs P env fe s₀ (askConstValH fe hd) (fun st r => ∃ cv val hint,
               env.find? N = some (.defnInfo cv val hint) ∧
                 st.decodeE r = some (val.instantiateLevelParams cv.levelParams US)) :=
-            triple_iff_run.mp (constValAtFH_step rd_constValMiss s₀ hd N US hs hhd fun _ _ _ hf' => by
+            askConstValH_runs fun τ hτ e => triple_iff_run.mp (constValAtFH_step rd_constValMiss τ hd N US (hτ hs) (by rw [e]; exact hhd) fun _ _ _ hf' => by
               rw [hfind] at hf'; cases hf'; exact hlen.trans hl.symm)
           refine Runs.bind hcvr fun w s₁ _ hs₁ x₁ hw₁ => ?_
           obtain ⟨cv', val', hint', hf', hw'⟩ := hw₁

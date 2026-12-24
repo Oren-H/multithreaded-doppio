@@ -69,24 +69,24 @@ theorem mentionsAnyG_of_mentAnyCM {L2 : Lim2} (M : ConLecheX86.F2.Prove.F0.Layou
     · show (y.σ.store.viewE? t.noMem.regs.rdx.toBitVec.toNat).isSome
       rw [hdx]; exact hlive
     · show y.lo.toNat + 48 ≤ y.lim.toNat
-      unfold cStackSlack at hslack; omega
+      unfold cStackSlack at hslack; lia
     · show t.noMem.regs.rsi.toBitVec = BitVec.ofNat 64 (u32s y.a.names).length
       apply BitVec.eq_of_toNat_eq
-      rw [hsi, hlenu, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+      rw [hsi, hlenu, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
     · show (u32s y.a.names).length < 2 ^ 60
-      rw [hlenu]; omega
+      rw [hlenu]; lia
     · show y.lo.toNat + 32 ≤ t.noMem.regs.rsp.toBitVec.toNat
-      omega
+      lia
   ·
     refine ⟨⟨?_, ?_, ?_, ?_, ?_, harea⟩, ?_⟩
     · show RdOK t.noMem.regs.r15.toBitVec (4 * y.x.img.us.length)
       rw [h15]; exact hka.1.2.1
     · show RdOK (t.noMem.regs.r14.toBitVec + 56#64) 8
-      rw [h14]; exact RdOK.of_wr (hka.1.1.sub 56 8 (by omega))
+      rw [h14]; exact RdOK.of_wr (hka.1.1.sub 56 8 (by lia))
     · show WrOK (t.noMem.regs.r14.toBitVec + 532#64) 4
-      rw [h14]; exact hka.1.1.sub 532 4 (by omega)
+      rw [h14]; exact hka.1.1.sub 532 4 (by lia)
     · show RdOK (t.noMem.regs.r14.toBitVec + 928#64) 8
-      rw [h14]; exact RdOK.of_wr (hka.1.1.sub 928 8 (by omega))
+      rw [h14]; exact RdOK.of_wr (hka.1.1.sub 928 8 (by lia))
     · show WrOK y.x.kept.wb (8 * aWords)
       rw [← hwl]; first | exact hka.2.2.2.2.2.2.2.2.2 | exact hka.2.2.2.2.2.2.2.2.2.1
     · show RdOK t.noMem.regs.rdi.toBitVec (4 * (u32s y.a.names).length)

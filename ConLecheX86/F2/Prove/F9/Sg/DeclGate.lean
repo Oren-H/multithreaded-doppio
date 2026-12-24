@@ -193,7 +193,7 @@ theorem dg_call {α β : Type} {sig : ASigR A α β} {m : AArgsR A α → Except
     (by rw [h15]; exact h15t) hregs hlo ?_ hacc hst.area ?_ ?_
   · have := hst.nat
     show lo.toNat + (sig.need + 8) ≤ _
-    omega
+    lia
   · intro ra' a' s' hends hm'
     unfold Fr at hm'
     exact Runs.done (hup a' s' (hends.trans h14 h15 ⟨rfl, rfl, rfl, rfl⟩) (by xdrop hm'))
@@ -255,7 +255,7 @@ theorem gate_ret {x : KArgs A.toIface} {R : SepProp} {ra : Int64} {t st : Machin
       memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat) ∗ NatOpTblCells ∗ R) :
     (gateXC A.toIface).Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   refine Satisfies.mono ?_ hm
   refine sepConj_mono (pointsTo64_memRegion _ _) ?_
   rw [show memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 = emp from memRegion_zero _, emp_sepConj]
@@ -345,14 +345,14 @@ theorem r_entry : (cuts x R ra t).Region ((gateXC A.toIface).Outcome 0 x R ra t)
   change s.regs.rdi.toBitVec = BitVec.ofNat 64 (x.k + 2 ^ 32 * x.σ.cur) at hdi
   change StackArea x.lo s.regs.rsp.toBitVec at hsa
   change x.lo.toNat + (4096 + 16) ≤ s.regs.rsp.toBitVec.toNat at hneed
-  have hst : GStk x.lo s 8 (s.regs.rsp.toBitVec - 8#64) := g_stk rfl hal (by decide) hsa (by omega)
+  have hst : GStk x.lo s 8 (s.regs.rsp.toBitVec - 8#64) := g_stk rfl hal (by decide) hsa (by lia)
   have hrd := hst.rd
   have hwr := hst.wr
   have hup : Ups s R ((cuts x R ra s).Tgt ((gateXC A.toIface).Outcome 0 x R ra s) (2 ^ 64)) :=
     fun a' s' h1 h2 => Or.inl (Or.inr ⟨h1, h2⟩)
   have harea : memRegion x.lo (s.regs.rsp.toBitVec.toNat - x.lo.toNat) =
       memRegion x.lo ((s.regs.rsp.toBitVec - 8#64).toNat - x.lo.toNat) ∗ memRegion (s.regs.rsp.toBitVec - 8#64) 8 :=
-    area_call (by omega)
+    area_call (by lia)
   rw [harea]
   refine wpS_facts hP hlo (S := x.S) (B := x.B) (d := x.d) (σ := x.σ) (g := x.g) (by xent)
     (fun hI0 _ hw0 hV0 => ?_)
@@ -361,7 +361,7 @@ theorem r_entry : (cuts x R ra t).Region ((gateXC A.toIface).Outcome 0 x R ra t)
   xrun hk
   refine dg_call hS hup X86WP.tgt_label x.S x.B x.d x.lo ⟨x.k, x.r⟩ (σ := x.σ) (g := x.g) (ra0 := ra)
     (by unfold Fr; xent) hst rfl hdf rfl rfl h14t h15t
-    ⟨hdiz, hk32, hkn, hsh, hat.1, rl_liveR A hl⟩ hlo (by show x.lo.toNat + (0 + 16) ≤ s.regs.rsp.toBitVec.toNat; omega) ⟨hA, hD⟩ ?_
+    ⟨hdiz, hk32, hkn, hsh, hat.1, rl_liveR A hl⟩ hlo (by show x.lo.toNat + (0 + 16) ≤ s.regs.rsp.toBitVec.toNat; lia) ⟨hA, hD⟩ ?_
   intro s1 v σ1 g1 hm1 hr1 hg1 hlo1
   injection hm1 with hm1
   injection hm1 with hv1 hs1
@@ -382,9 +382,9 @@ theorem r_entry : (cuts x R ra t).Region ((gateXC A.toIface).Outcome 0 x R ra t)
       have := resZ_false (τ := DS A.C) (σ := x.σ) hr1 hz
       rw [← hfv x.σ x.g]; exact this
     refine ConLecheX86.Prove.F9.Decl.exit_tail (kind_am hK) (x := ⟨x.S, x.B, x.d, x.σ, g1, x.lo, ⟨x.k, x.r⟩⟩)
-      (R := R) (ra := ra) (by omega) (fun m hm => ?_) hal rfl
-      ⟨h14t, h15t, ⟨hdi, hkn, hk32, hsh, ⟨hat.1, hat.2.grows A.toIface hl hg1⟩, hl1, hcur1⟩, hlo1, by show x.lo.toNat + 4096 ≤ s.regs.rsp.toBitVec.toNat; omega⟩
-      ⟨⟨hA, hD⟩, htb, hsa⟩ (hsa.guard (by have := hsa.1; omega)) (fun m st _ ho => Or.inl (tail_out ho rfl
+      (R := R) (ra := ra) (by lia) (fun m hm => ?_) hal rfl
+      ⟨h14t, h15t, ⟨hdi, hkn, hk32, hsh, ⟨hat.1, hat.2.grows A.toIface hl hg1⟩, hl1, hcur1⟩, hlo1, by show x.lo.toNat + 4096 ≤ s.regs.rsp.toBitVec.toNat; lia⟩
+      ⟨⟨hA, hD⟩, htb, hsa⟩ (hsa.guard (by have := hsa.1; lia)) (fun m st _ ho => Or.inl (tail_out ho rfl
         ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl, rfl⟩ (fun p hk1 hg2 hH => ?_)))
     · show m ⊨ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗
         (((ACellsR A x.S x.B x.d x.σ g1 ∗ NatOpTblCells) ∗
@@ -407,7 +407,7 @@ theorem r_entry : (cuts x R ra t).Region ((gateXC A.toIface).Outcome 0 x R ra t)
       rw [← hfv x.σ x.g]; exact this
     refine dg_call hC hup X86WP.tgt_label x.S x.B x.d x.lo () (σ := x.σ) (g := g1) (ra0 := ra)
       (by unfold Fr; xent) hst rfl rfl rfl rfl h14t h15t trivial hlo1
-      (by show x.lo.toNat + (1792 + 16) ≤ s.regs.rsp.toBitVec.toNat; omega) ⟨hA, hD⟩ ?_
+      (by show x.lo.toNat + (1792 + 16) ≤ s.regs.rsp.toBitVec.toNat; lia) ⟨hA, hD⟩ ?_
     intro s2 v2 σ2 g2 hm2 _ hg2 hlo2
     have henv2 : σ2.env = x.σ.env := pinC_env hm2
     have hgb : A.P.gateBefore x.r x.σ = .ok ((), σ2) := by
@@ -429,7 +429,7 @@ theorem r_entry : (cuts x R ra t).Region ((gateXC A.toIface).Outcome 0 x R ra t)
       (by xent) hst.al rfl h14t h15t ⟨by rw [hc2]; exact hdi, hkn, hk32, hsh, ⟨hat.1, (hat.2.grows A.toIface hl hg1).grows A.toIface hl1 hg2⟩, hl2, hcur2⟩ hlo2 ?_ ⟨hA, hD⟩ htb hst.area ?_ ?_
     · have := hst.nat
       show x.lo.toNat + (4096 + 8) ≤ (s.regs.rsp.toBitVec - 8#64).toNat
-      omega
+      lia
     · intro ra' a' s' hends hm'
       exact Runs.done (hup a' s' (hends.trans rfl rfl ⟨rfl, rfl, rfl, rfl⟩) (by xdrop hm'))
     intro s3 v3 σ3 g3 hm3 _ hg3 hlo3
@@ -442,7 +442,7 @@ theorem r_entry : (cuts x R ra t).Region ((gateXC A.toIface).Outcome 0 x R ra t)
     xrun hk
     refine dg_call hT hup X86WP.tgt_label x.S x.B x.d x.lo () (σ := σ3) (g := g3) (ra0 := ra)
       (by unfold Fr; xent) hst rfl rfl rfl rfl h14t h15t trivial hlo3
-      (by show x.lo.toNat + (256 + 16) ≤ s.regs.rsp.toBitVec.toNat; omega) ⟨hA, hD⟩ ?_
+      (by show x.lo.toNat + (256 + 16) ≤ s.regs.rsp.toBitVec.toNat; lia) ⟨hA, hD⟩ ?_
     intro s4 v4 σ4 g4 hm4 hr4 hg4 hlo4
     rw [show coreM A (envTestH A.C (fvxR A ⟨x.S, x.B, x.d, σ3, g3, x.lo, ()⟩) strTableOk) σ3 =
       .ok (strTableOk env3, σ3) from liftC_of (envTestH_eq hV3)] at hm4
@@ -454,7 +454,7 @@ theorem r_entry : (cuts x R ra t).Region ((gateXC A.toIface).Outcome 0 x R ra t)
       (fun _ hH4 _ _ => ?_)
     obtain ⟨w, Fb, hVb, hbit⟩ := hByte _ _ _ _ hH4
     have hrdb : RdOK (s.regs.r14.toBitVec + 704#64) 1 := by
-      rw [h14t]; exact RdOK.of_wr (hD.1.sub 704 1 (by omega))
+      rw [h14t]; exact RdOK.of_wr (hD.1.sub 704 1 (by lia))
     simp only [ACellsR]
     rw [hVb, ← h14t]
     xrun hk
@@ -473,7 +473,7 @@ theorem r_entry : (cuts x R ra t).Region ((gateXC A.toIface).Outcome 0 x R ra t)
     xrun hk
     refine dg_call hF hup X86WP.tgt_label x.S x.B x.d x.lo w1.toNat (σ := σ3) (g := g4) (ra0 := ra)
       (by unfold ACellsR Fr; rw [hVb, ← h14t]; xent) hst rfl rfl rfl rfl h14t h15t ⟨zext_w w1, hl1⟩ hlo4
-      (by show x.lo.toNat + (32 + 16) ≤ s.regs.rsp.toBitVec.toNat; omega) ⟨hA, hD⟩ ?_
+      (by show x.lo.toNat + (32 + 16) ≤ s.regs.rsp.toBitVec.toNat; lia) ⟨hA, hD⟩ ?_
     clear hd1 ha1
     intro s5 v5 σ5 g5 hm5 hr5 hg5 hlo5
     injection hm5 with hm5
@@ -492,7 +492,7 @@ theorem r_entry : (cuts x R ra t).Region ((gateXC A.toIface).Outcome 0 x R ra t)
     have hstr : (env3.find? stringName).isSome = true := resNZ_true (τ := DS A.C) (σ := σ3) hr5 hz6
     refine dg_call hF hup X86WP.tgt_label x.S x.B x.d x.lo w2.toNat (σ := σ3) (g := g5) (ra0 := ra)
       (by unfold Fr; xent) hst rfl rfl rfl rfl h14t h15t ⟨zext_w w2, hl2⟩ hlo5
-      (by show x.lo.toNat + (32 + 16) ≤ s.regs.rsp.toBitVec.toNat; omega) ⟨hA, hD⟩ ?_
+      (by show x.lo.toNat + (32 + 16) ≤ s.regs.rsp.toBitVec.toNat; lia) ⟨hA, hD⟩ ?_
     clear hd2 ha2
     intro s6 v6 σ6 g6 hm6 hr6 hg6 hlo6
     injection hm6 with hm6
@@ -535,7 +535,7 @@ theorem declGate_meets [XHost] {A : ArmsIR} {T : Tables2} {k : Nat} (hk : XInfix
     (hF : (findA A).Meets 0 (Kraken.Labels.label! "env_find")) :
     (gateXC A.toIface).Meets 0 (Kraken.Labels.label! "decl_gate") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   rw [show memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 = emp from memRegion_zero _, emp_sepConj] at hmem
   have hmem' : t.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ACellsR A x.S x.B x.d x.σ x.g ∗

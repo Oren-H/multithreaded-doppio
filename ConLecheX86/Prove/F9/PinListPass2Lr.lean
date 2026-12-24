@@ -80,7 +80,7 @@ theorem lr_recG_rec {H : Nat → Option BV} {b : Nat} {cv : ConstantVal} {mi rp 
     subst e5
     have hlen : rs.length = nr := by simpa using mapM_some_length hrs
     refine ⟨by rw [hlen]; exact hnr, fun q hq => ?_⟩
-    have hq' : q < (List.range nr).length := by simp only [List.length_range]; omega
+    have hq' : q < (List.range nr).length := by simp only [List.length_range]; lia
     obtain ⟨hq2, hg⟩ := mapM_get hrs hq'
     simp only [List.getElem_range] at hg
     exact hg
@@ -97,7 +97,7 @@ theorem lr_addr_nr (S : BitVec 64) (b i : Nat) :
       S + 8192#64 + BitVec.ofNat 64 (4 * (b + 32 * i + 9)) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- The pin cursor `r12 = P + 128 i` as an offset of the H area's base. -/
@@ -106,7 +106,7 @@ theorem lr_addr_rec (S : BitVec 64) (b i : Nat) :
       S + 8192#64 + BitVec.ofNat 64 (4 * (b + 32 * i)) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! ## The reads, with the rest of the assertion left to the cancellation -/
 
@@ -137,7 +137,7 @@ theorem lr_addr_rule (S : BitVec 64) (b i j : Nat) :
       S + 8192#64 + BitVec.ofNat 64 (4 * (b + 32 * i + 10 + 8 * j)) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- `cmpl 36(%r12), %eax` compares `j` with the rule count exactly (`j < 2 ^ 32`). -/
@@ -147,11 +147,11 @@ theorem lr_cmp_eq {j : Nat} (v : BitVec 32) (h32 : j < 2 ^ 32) :
   · intro h
     have h' := congrArg BitVec.toNat h
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h'
-    omega
+    lia
   · intro h
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-    omega
+    lia
 
 /-! ## The region -/
 

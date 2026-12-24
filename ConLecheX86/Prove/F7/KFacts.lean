@@ -76,7 +76,7 @@ end Acc
 /-- `movl` of a register that holds a number below `2^32` keeps it. -/
 theorem zx32 {v : BitVec 64} {a : Nat} (h : v.toNat = a) (ha : a < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 v)).toNat = a := by
-  rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, h, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt (by omega)]
+  rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, h, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt (by lia)]
 
 /-- A `Bool` answer in `rax` that `testl %eax, %eax` finds nonzero is `true`. -/
 theorem resB_true {v : Bool} {r : BitVec 64} (h : r.toNat = v.toNat)
@@ -115,10 +115,10 @@ theorem frame3 {lo r : BitVec 64} (h : lo.toNat + 24 ≤ r.toNat) :
   rw [memRegion_split_below (n := 24) h, show (24 : Nat) = 8 + 16 from rfl, memRegion_split _ 8 16 (by decide),
     show (16 : Nat) = 8 + 8 from rfl, memRegion_split _ 8 8 (by decide)]
   have e1 : r - BitVec.ofNat 64 (8 + 16) = r - 24#64 := rfl
-  have e2 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by bv_omega
-  have e3 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by bv_omega
+  have e2 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e4 : r.toNat - (8 + 16) - lo.toNat = (r - 24#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e1, e2, e3, e4, show r - BitVec.ofNat 64 (8 + 8) = r - 16#64 from rfl, sepConj_assoc, sepConj_assoc]
 
 /-! ## Runs of the model monad -/

@@ -29,7 +29,7 @@ theorem lit_entry {st : Store} {fe : EnvV} {lr : BitVec 64} (hdecl : ∀ h, st.d
   have hb : ∀ i, i < 3 → lr.getLsbD i = false := by
     intro i hi
     rw [← BitVec.testBit_toNat, Nat.testBit_eq_decide_div_mod_eq, decide_eq_false_iff_not]
-    rcases i with _ | _ | _ | i <;> omega
+    rcases i with _ | _ | _ | i <;> lia
   have h0 := hb 0 (by decide)
   have h1 := hb 1 (by decide)
   have h2 := hb 2 (by decide)

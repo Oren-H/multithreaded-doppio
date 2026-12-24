@@ -86,19 +86,19 @@ theorem walkFuelK_of_walkFuelCM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2
     · show (y.σ.store.viewE? t.noMem.regs.rdi.toBitVec.toNat).isSome
       rw [hdi]; exact hlive
     · show y.lo.toNat + 48 ≤ y.lim.toNat
-      omega
+      lia
     · show y.lo.toNat + 32 ≤ t.noMem.regs.rsp.toBitVec.toNat
-      omega
+      lia
   ·
     refine ⟨?_, ?_, ?_, ?_, ?_, harea⟩
     · show RdOK t.noMem.regs.r15.toBitVec (4 * y.x.img.us.length)
       rw [h15]; exact hka.1.2.1
     · show RdOK (t.noMem.regs.r14.toBitVec + 56#64) 8
-      rw [h14]; exact RdOK.of_wr (hka.1.1.sub 56 8 (by omega))
+      rw [h14]; exact RdOK.of_wr (hka.1.1.sub 56 8 (by lia))
     · show WrOK (t.noMem.regs.r14.toBitVec + 532#64) 4
-      rw [h14]; exact hka.1.1.sub 532 4 (by omega)
+      rw [h14]; exact hka.1.1.sub 532 4 (by lia)
     · show RdOK (t.noMem.regs.r14.toBitVec + 928#64) 8
-      rw [h14]; exact RdOK.of_wr (hka.1.1.sub 928 8 (by omega))
+      rw [h14]; exact RdOK.of_wr (hka.1.1.sub 928 8 (by lia))
     · show WrOK y.x.kept.wb (8 * aWords)
       rw [← hwl]; first | exact hka.2.2.2.2.2.2.2.2.2 | exact hka.2.2.2.2.2.2.2.2.2.1
   ·

@@ -21,7 +21,7 @@ theorem abstractRange_one (e : Expr) (d c : Nat) : e.abstractRange d 1 c = e.abs
     simp only [Expr.abstractRange, Expr.abstract1]
     by_cases h : idx = d
     · subst h; rw [ite_eq_left ⟨Nat.le_refl _, Nat.lt_succ_self _⟩]; simp
-    · rw [ite_eq_right (by omega)]; simp [h]
+    · rw [ite_eq_right (by lia)]; simp [h]
   | _ => intro c; simp_all [Expr.abstractRange, Expr.abstract1]
 
 /-- An instance of a term is scoped only if the term is: its variables stay. -/
@@ -47,7 +47,7 @@ theorem wscoped_abstractRange {d n : Nat} : ∀ {e : Expr} (c : Nat), Expr.WScop
     simp only [Expr.WScoped] at h
     split
     · simp only [Expr.WScoped]
-    · simp only [Expr.WScoped]; exact ⟨by omega, h.2⟩
+    · simp only [Expr.WScoped]; exact ⟨by lia, h.2⟩
   | app f a ihf iha => intro c h; simp only [Expr.abstractRange, Expr.WScoped] at h ⊢; exact ⟨ihf c h.1, iha c h.2⟩
   | lam f a ihf iha => intro c h; simp only [Expr.abstractRange, Expr.WScoped] at h ⊢; exact ⟨ihf c h.1, iha _ h.2⟩
   | forallE f a ihf iha => intro c h; simp only [Expr.abstractRange, Expr.WScoped] at h ⊢; exact ⟨ihf c h.1, iha _ h.2⟩

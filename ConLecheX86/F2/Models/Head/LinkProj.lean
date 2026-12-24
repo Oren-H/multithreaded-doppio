@@ -90,7 +90,7 @@ theorem FieldAt.reduce {env : Env} {SN : Name} {i : Nat} {N : Name} {US : List L
   rw [this, ← h.at', List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj]; rfl
 
 theorem FieldAt.lt' {env : Env} {SN : Name} {i : Nat} {N : Name} {US : List Level} {n j : Nat} {E : ProjEntry} (h : FieldAt env SN i N US n j E) : j < n := by
-  rw [h.at', h.len]; have := h.lt; omega
+  rw [h.at', h.len]; have := h.lt; lia
 
 /-- **The constructor's application is the end of the loop.** -/
 theorem FieldAt.ends {P env : Env} (hF : FnsLink P env w) {SN : Name} {i : Nat} {N : Name} {US : List Level} {n j : Nat} {E : ProjEntry}
@@ -165,7 +165,7 @@ theorem pkAns_goes {s : MS} {l : Lab} {v S x : Handle} {i : Nat} {SN : Name} {Sx
       ArgsR.of_slots _ hA.slots.1 (fun k hk => (hA.slots.2 k hk).mono (Nat.zero_le _)), rfl⟩, by simp only [TState.term, hg.closed]; exact hP,
       by simp only [TState.term, hg.closed]; exact fin_proj hm hW Xs⟩
   · exact handT_lk h h.wf h.sb h.e h.core hv hwV hA hP'
-  · exact enter_goes h h.wf h.sb h.e h.core hv hwV hA (hP'.less (by unfold MS.paid; dsimp only; omega))
+  · exact enter_goes h h.wf h.sb h.e h.core hv hwV hA (hP'.less (by unfold MS.paid; dsimp only; lia))
 
 /-- **A frame's record** changes nothing that stands. -/
 theorem Kp.newFrame {env : Env} {d : Nat} {st : Store} {A : Area} (hw : A.Wf) (hr : A.room = true) {mode K a sb : Nat} (hm : mode < 2 ^ 32) (hK : K < 2 ^ 32)
@@ -184,36 +184,36 @@ theorem Kp.newFrame {env : Env} {d : Nat} {st : Store} {A : Area} (hw : A.Wf) (h
       if A.nx = o ∧ 3 = k then Area.off sb else if A.nx = o ∧ 2 = k then Area.off a else if A.nx = o ∧ 1 = k then K else if A.nx = o ∧ 0 = k then mode else A.r o k := by
     intro o k g1 g2 g3
     show ((((A.setR A.nx 0 mode).setR A.nx 1 K).setR A.nx 2 (Area.off a)).setR A.nx 3 (Area.off sb)).r o k = _
-    rw [Area.r_setR w3 hl hh hal g1 g2 (by omega) g3 hos, Area.r_setR w2 hl hh hal g1 g2 (by omega) g3 hoa, Area.r_setR w1 hl hh hal g1 g2 (by omega) g3 hK,
-      Area.r_setR hw hl hh hal g1 g2 (by omega) g3 hm]
+    rw [Area.r_setR w3 hl hh hal g1 g2 (by lia) g3 hos, Area.r_setR w2 hl hh hal g1 g2 (by lia) g3 hoa, Area.r_setR w1 hl hh hal g1 g2 (by lia) g3 hK,
+      Area.r_setR hw hl hh hal g1 g2 (by lia) g3 hm]
   have old : ∀ o k, A.Made o → k < 4 → (A.newFrame mode K a sb).r o k = A.r o k := fun o k ho hk => by
     have := ho.lt
     rw [key o k ho.lo ho.al hk]
-    simp only [show ¬ A.nx = o by omega, false_and, ↓reduceIte]
-  refine ⟨.ofKeep ⟨w4.hp, w4.rc, by show _ ≤ A.nx + 16; omega, by show A.nx + 16 ≤ _; omega, by show (A.nx + 16) % 16 = 0; omega⟩
-      (by show A.nx ≤ A.nx + 16; omega) (fun _ _ => ?_) (fun o k ho _ hk => old o k ho hk), ?_, ?_, ?_, ?_, ⟨hl, Nat.le_refl _, hal⟩⟩
+    simp only [show ¬ A.nx = o by lia, false_and, ↓reduceIte]
+  refine ⟨.ofKeep ⟨w4.hp, w4.rc, by show _ ≤ A.nx + 16; lia, by show A.nx + 16 ≤ _; lia, by show (A.nx + 16) % 16 = 0; lia⟩
+      (by show A.nx ≤ A.nx + 16; lia) (fun _ _ => ?_) (fun o k ho _ hk => old o k ho hk), ?_, ?_, ?_, ?_, ⟨hl, Nat.le_refl _, hal⟩⟩
   · exact {
       ext := Store.Ext.refl _
-      made := fun h => ⟨h.lo, by have := h.hi; show _ ≤ A.nx + 16; omega, h.al⟩
-      rt := fun h => old _ 0 h (by omega)
-      rtop := fun h => old _ 1 h (by omega)
-      rl := fun h => old _ 3 h (by omega)
-      rh := fun h => .inl (old _ 2 (by cases h; assumption) (by omega))
+      made := fun h => ⟨h.lo, by have := h.hi; show _ ≤ A.nx + 16; lia, h.al⟩
+      rt := fun h => old _ 0 h (by lia)
+      rtop := fun h => old _ 1 h (by lia)
+      rl := fun h => old _ 3 h (by lia)
+      rh := fun h => .inl (old _ 2 (by cases h; assumption) (by lia))
       h := fun _ _ => .inl rfl
       p := fun _ _ _ _ => rfl }
-  · rw [key _ 0 hl hal (by omega)]; simp
-  · rw [key _ 1 hl hal (by omega)]; simp
-  · rw [key _ 2 hl hal (by omega)]; simp
-  · rw [key _ 3 hl hal (by omega)]; simp
+  · rw [key _ 0 hl hal (by lia)]; simp
+  · rw [key _ 1 hl hal (by lia)]; simp
+  · rw [key _ 2 hl hal (by lia)]; simp
+  · rw [key _ 3 hl hal (by lia)]; simp
 
 theorem Prog.mode_lt {env : Env} {eager : Bool} {d r : Nat} {cc : Bool} {X0 : Expr} {st : Store} {A : Area} {mode b n m : Nat} {X : Expr} (hw : A.Wf)
     (h : Prog env eager d r cc X0 st A mode b n m X) : mode < A.nx ∧ (mode ≠ 1 → m ≤ hitRounds) := by
   have hl := hw.lo
   unfold Area.recLo at hl
   cases h with
-  | whnf _ _ h2 => exact ⟨by omega, fun _ => by omega⟩
-  | core _ _ _ => exact ⟨by omega, fun h => absurd rfl h⟩
-  | frame h1 h2 _ _ _ _ _ _ _ _ _ _ _ _ _ _ h16 _ => exact ⟨h2.lt, fun _ => by omega⟩
+  | whnf _ _ h2 => exact ⟨by lia, fun _ => by lia⟩
+  | core _ _ _ => exact ⟨by lia, fun h => absurd rfl h⟩
+  | frame h1 h2 _ _ _ _ _ _ _ _ _ _ _ _ _ _ h16 _ => exact ⟨h2.lt, fun _ => by lia⟩
 
 /-- The test of the structure's head reads the state only. -/
 theorem pkHead_read {x : Handle} {b : Bool} {σ₁ : RState} (h : pkHead x σ = .ok (b, σ₁)) : σ₁ = σ := by
@@ -267,16 +267,16 @@ theorem pk_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.en
       have hab := h.a
       have hsb := h.sb
       obtain ⟨m1, m2⟩ := hPr.mode_lt h.wf
-      have hhi : s.A.nx < 2 ^ 32 := by have := h.wf.hi; unfold Area.recHi at this; omega
+      have hhi : s.A.nx < 2 ^ 32 := by have := h.wf.hi; unfold Area.recHi at this; lia
       obtain ⟨k₁, f0, f1, f2, f3, f4⟩ := Kp.newFrame (env := q.env) (d := w.d) (st := σ₁.store) h.wf hroom (mode := s.mode) (K := s.t) (a := s.a) (sb := s.sb)
-        (by omega) (dec_lt hwf hd) (by omega) hsb 0 (placeLo s.mode)
+        (by lia) (dec_lt hwf hd) (by lia) hsb 0 (placeLo s.mode)
       have k := k₀.trans k₁
       have hgx : GdL w.d 0 Sx := hg.proj
       have hdx := decodeE_ext hx₁ hx
-      have hnx : 1 < s.A.nx := by have := h.wf.lo; unfold Area.recLo at this; omega
-      refine h.next hk hx₁ k₁.wf (by show s.a ≤ _; omega) (Nat.le_refl _) h.e ⟨Sx, ⟨Sx, ⟨Sx, [], []⟩, hdx, (noSat_iff hk.wf hdx).mpr hgx.2, LvR.refl _, hgx, .nil, .nil,
-        by simp only [TState.term, Expr.mkAppN, hgx.closed]⟩, ?_⟩ (fun h1 => by dsimp only at h1; omega)
-      have hPo := (hPr.keep k (Nat.zero_le _)).less (m' := ({ s with c := s.c - 1 } : MS).paid) (by unfold MS.paid; dsimp only; omega)
+      have hnx : 1 < s.A.nx := by have := h.wf.lo; unfold Area.recLo at this; lia
+      refine h.next hk hx₁ k₁.wf (by show s.a ≤ _; lia) (Nat.le_refl _) h.e ⟨Sx, ⟨Sx, ⟨Sx, [], []⟩, hdx, (noSat_iff hk.wf hdx).mpr hgx.2, LvR.refl _, hgx, .nil, .nil,
+        by simp only [TState.term, Expr.mkAppN, hgx.closed]⟩, ?_⟩ (fun h1 => by dsimp only at h1; lia)
+      have hPo := (hPr.keep k (Nat.zero_le _)).less (m' := ({ s with c := s.c - 1 } : MS).paid) (by unfold MS.paid; dsimp only; lia)
       have hm' := (hPo.mode_lt k₁.wf).2 hm
       have e0 : (s.A.newFrame s.mode s.t s.a s.sb).fMode s.A.nx = s.mode := f0
       have e1 : (s.A.newFrame s.mode s.t s.a s.sb).fK s.A.nx = s.t := f1

@@ -34,7 +34,7 @@ theorem r_cvk {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (hC
   have hupv := Node.units_pos (Node.e w)
   have hB1 : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [h15]; exact (hw.accB F).1.2.1
   have hbpv : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec)).toNat = v := ConLecheX86.Prove.F7.UnfoldDef.zext32 hrax hv32
-  have hbi : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec)).toNat < g.x.img.us.length := by omega
+  have hbi : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec)).toNat < g.x.img.us.length := by lia
   simp only [MemA, Knot, KCells, KnotWords, ConLecheX86.Prove.F7.LimitCell, ConLecheX86.Prove.F7.FuelCell, ConLecheX86.Prove.F7.TowerCell, StoreCells2]
   rw [← h14, ← h15]
   have hlen : args.length ≤ x.a.i := args_le hargs
@@ -81,9 +81,9 @@ theorem r_cvk {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (hL : Laws W E) (hC
       rintro rfl
       exact absurd (BitVec.eq_of_toNat_eq hr12) (beq_eq_false_iff_ne.mp hn)
     have hbz : s.regs.r12.toBitVec * 4#64 + 15#64 &&& 18446744073709551600#64 = BitVec.ofNat 64 (bufSz args.length) :=
-      bufSz_bv (by simp only [Handle] at *; omega) hr12
+      bufSz_bv (by simp only [Handle] at *; lia) hr12
     have hBlt := bufSz_lt args.length
-    have hB64 : bufSz args.length < 2 ^ 64 := by simp only [Handle] at *; omega
+    have hB64 : bufSz args.length < 2 ^ 64 := by simp only [Handle] at *; lia
     rw [hbpv] at hn6
     rw [hbz] at hr2
     obtain ⟨hroom1, hroom2⟩ := room_of hB64 hr1 hr2

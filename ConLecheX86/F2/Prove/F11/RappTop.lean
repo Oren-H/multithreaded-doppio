@@ -42,29 +42,29 @@ theorem walkCells_eq (S lim : BitVec 64) (g : BitVec 32) (wbase : BitVec 64) (ws
 /-! ## The stack (closed address facts: `bv_omega` does not terminate in the regions' contexts) -/
 
 omit [XHost] in
-theorem sub8_8 (r : BitVec 64) : r - 8#64 - 8#64 = r - 16#64 := by bv_omega
+theorem sub8_8 (r : BitVec 64) : r - 8#64 - 8#64 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 omit [XHost] in
-theorem sub16_8 (r : BitVec 64) : r - 16#64 - 8#64 = r - 24#64 := by bv_omega
+theorem sub16_8 (r : BitVec 64) : r - 16#64 - 8#64 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 omit [XHost] in
-theorem sub24_8 (r : BitVec 64) : r - 24#64 - 8#64 = r - 32#64 := by bv_omega
+theorem sub24_8 (r : BitVec 64) : r - 24#64 - 8#64 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 omit [XHost] in
-theorem sub32_8 (r : BitVec 64) : r - 32#64 - 8#64 = r - 40#64 := by bv_omega
+theorem sub32_8 (r : BitVec 64) : r - 32#64 - 8#64 = r - 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 omit [XHost] in
-theorem sub40_8 (r : BitVec 64) : r - 40#64 - 8#64 = r - 48#64 := by bv_omega
+theorem sub40_8 (r : BitVec 64) : r - 40#64 - 8#64 = r - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 omit [XHost] in
-theorem sub8_8' (r : BitVec 64) : r - 8#64 - 8 = r - 16#64 := by bv_omega
+theorem sub8_8' (r : BitVec 64) : r - 8#64 - 8 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 omit [XHost] in
-theorem sub40_8' (r : BitVec 64) : r - 40#64 - 8 = r - 48#64 := by bv_omega
+theorem sub40_8' (r : BitVec 64) : r - 40#64 - 8 = r - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 omit [XHost] in
-theorem toNat_sub48 {r : BitVec 64} (h : 48 ≤ r.toNat) : (r - 48#64).toNat = r.toNat - 48 := by bv_omega
+theorem toNat_sub48 {r : BitVec 64} (h : 48 ≤ r.toNat) : (r - 48#64).toNat = r.toNat - 48 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 omit [XHost] in
-theorem al40 {r : BitVec 64} (h : r.toNat % 16 = 8) : (r - 40#64).toNat % 16 = 0 := by bv_omega
+theorem al40 {r : BitVec 64} (h : r.toNat % 16 = 8) : (r - 40#64).toNat % 16 = 0 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 omit [XHost] in
-theorem al8 {r : BitVec 64} (h : r.toNat % 16 = 8) : (r - 8#64).toNat % 16 = 0 := by bv_omega
+theorem al8 {r : BitVec 64} (h : r.toNat % 16 = 8) : (r - 8#64).toNat % 16 = 0 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 omit [XHost] in
 theorem zext32 {r : BitVec 64} (h : r.toNat < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 r)).toNat = r.toNat := by
-  simp only [BitVec.toNat_setWidth]; omega
+  simp only [BitVec.toNat_setWidth]; lia
 
 omit [XHost] in
 /-- The grant of the top: the four pushed words, the pad word, the walk's return slot, the walk's grant `dd`. -/
@@ -73,25 +73,25 @@ theorem grant7 (r : BitVec 64) {dd : Nat} (hd : dd + 48 < 2 ^ 64) :
       memRegion (r - 8#64) 8 ∗ (memRegion (r - 16#64) 8 ∗ (memRegion (r - 24#64) 8 ∗
         (memRegion (r - 32#64) 8 ∗ (memRegion (r - 40#64) 8 ∗ (memRegion (r - 48#64) 8 ∗
           memRegion (r - 48#64 - BitVec.ofNat 64 dd) dd))))) := by
-  rw [region_top_split (n := 8) (by omega) hd, show dd + 48 - 8 = dd + 40 by omega,
-    region_top_split (r := r - 8#64) (d := dd + 40) (n := 8) (by omega) (by omega),
-    show dd + 40 - 8 = dd + 32 by omega, sub8_8,
-    region_top_split (r := r - 16#64) (d := dd + 32) (n := 8) (by omega) (by omega),
-    show dd + 32 - 8 = dd + 24 by omega, sub16_8,
-    region_top_split (r := r - 24#64) (d := dd + 24) (n := 8) (by omega) (by omega),
-    show dd + 24 - 8 = dd + 16 by omega, sub24_8,
-    region_top_split (r := r - 32#64) (d := dd + 16) (n := 8) (by omega) (by omega),
-    show dd + 16 - 8 = dd + 8 by omega, sub32_8,
-    region_top_split (r := r - 40#64) (d := dd + 8) (n := 8) (by omega) (by omega),
-    show dd + 8 - 8 = dd by omega, sub40_8]
+  rw [region_top_split (n := 8) (by lia) hd, show dd + 48 - 8 = dd + 40 by lia,
+    region_top_split (r := r - 8#64) (d := dd + 40) (n := 8) (by lia) (by lia),
+    show dd + 40 - 8 = dd + 32 by lia, sub8_8,
+    region_top_split (r := r - 16#64) (d := dd + 32) (n := 8) (by lia) (by lia),
+    show dd + 32 - 8 = dd + 24 by lia, sub16_8,
+    region_top_split (r := r - 24#64) (d := dd + 24) (n := 8) (by lia) (by lia),
+    show dd + 24 - 8 = dd + 16 by lia, sub24_8,
+    region_top_split (r := r - 32#64) (d := dd + 16) (n := 8) (by lia) (by lia),
+    show dd + 16 - 8 = dd + 8 by lia, sub32_8,
+    region_top_split (r := r - 40#64) (d := dd + 8) (n := 8) (by lia) (by lia),
+    show dd + 8 - 8 = dd by lia, sub40_8]
 
 /-- A callee's stack `f` bytes below the entry's. -/
 theorem stk_below {D d f : Nat} {r : BitVec 64} (h : StackAt D r) (hf : f + d ≤ D) (hD : D < 2 ^ 64) :
     StackAt d (r - BitVec.ofNat 64 f) := by
   have hr := r.isLt
   have e : ((r - BitVec.ofNat 64 f - BitVec.ofNat 64 d) - (r - BitVec.ofNat 64 D)).toNat = D - f - d := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  exact ⟨h.1.within (by rw [e]; omega), h.2.within (by rw [e]; omega)⟩
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  exact ⟨h.1.within (by rw [e]; lia), h.2.within (by rw [e]; lia)⟩
 
 /-! ## The callee's post, opened -/
 
@@ -157,7 +157,7 @@ theorem top_ret {V : Tables2} {dm dd : Nat} {x : PTA V} {R : SepProp} {ra : Int6
         WalkCells t.regs.r14.toBitVec x.lim gen' x.wbase ws' ∗ HsRO t.regs.rdi.toBitVec x.names) ∗ R)) :
     (rappTopC V dm dd).Outcome (dd + 48) x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   refine Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _)
     (sepConj_mono_right (sepConj_mono_left ?_))) hm
   exact Entails.sepExists_right st' (Entails.sepExists_right img' (Entails.sepExists_right vi'
@@ -220,7 +220,7 @@ theorem r_entry {V : Tables2} {dm dd k : Nat} (hk : XInfixAt RappsCode.code k)
   xrun hk
   ·
     have h4 : decide (4294967296 ≤ 1 + x.gen.toNat) = false := by assumption
-    have hnc : x.gen.toNat + 1 < 2 ^ 32 := by simp only [decide_eq_false_iff_not] at h4; omega
+    have hnc : x.gen.toNat + 1 < 2 ^ 32 := by simp only [decide_eq_false_iff_not] at h4; lia
     have hb := memo_bump hsl hnc
     xcut (.run (x.gen + 1#32) x.ws)
     · exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hF, hlen,
@@ -236,7 +236,7 @@ theorem r_entry {V : Tables2} {dm dd k : Nat} (hk : XInfixAt RappsCode.code k)
         memRegion (s.regs.rsp.toBitVec - 48#64 - BitVec.ofNat 64 dd) dd ∗
         StoreCells2 s.regs.r15.toBitVec s.regs.r14.toBitVec x.img ∗ V.cells s.regs.r14.toBitVec x.vi ∗
         ((s.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim) ∗ HsRO s.regs.rdi.toBitVec x.names ∗ R
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [Wrap.wrapC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, memRegion_zero,
         emp_sepConj]
@@ -249,7 +249,7 @@ theorem r_entry {V : Tables2} {dm dd k : Nat} (hk : XInfixAt RappsCode.code k)
     case hstk =>
       show StackAt 0 (s.regs.rsp.toBitVec - 8#64 - 8)
       rw [sub8_8']
-      exact stk_below hstk (by omega) hdd
+      exact stk_below hstk (by lia) hdd
     case hend => intro _ _ _ h; exact h.elim
     case hret =>
       intro s' hres
@@ -276,13 +276,13 @@ theorem r_run {V : Tables2} {dm dd k : Nat} (hk : XInfixAt RappsCode.code k)
   obtain ⟨hwl, hmemo, hsg, hlive⟩ := id hB
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := id hsaved
   have hw8 : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := by
-    rw [hsp]; exact StackOK.wr hstk (by omega) (j := 8) (n := 8) (by omega) (by omega)
+    rw [hsp]; exact StackOK.wr hstk (by lia) (j := 8) (n := 8) (by lia) (by lia)
   have hw16 : WrOK (s.regs.rsp.toBitVec - 16#64) 8 := by
-    rw [hsp]; exact StackOK.wr hstk (by omega) (j := 16) (n := 8) (by omega) (by omega)
+    rw [hsp]; exact StackOK.wr hstk (by lia) (j := 16) (n := 8) (by lia) (by lia)
   have hw24 : WrOK (s.regs.rsp.toBitVec - 24#64) 8 := by
-    rw [hsp]; exact StackOK.wr hstk (by omega) (j := 24) (n := 8) (by omega) (by omega)
+    rw [hsp]; exact StackOK.wr hstk (by lia) (j := 24) (n := 8) (by lia) (by lia)
   have hw32 : WrOK (s.regs.rsp.toBitVec - 32#64) 8 := by
-    rw [hsp]; exact StackOK.wr hstk (by omega) (j := 32) (n := 8) (by omega) (by omega)
+    rw [hsp]; exact StackOK.wr hstk (by lia) (j := 32) (n := 8) (by lia) (by lia)
   have hrdi : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.r8.toBitVec)).toNat = t.regs.r8.toBitVec.toNat := by
     rw [h8]; exact zext32 h8t
   xrun hk
@@ -294,7 +294,7 @@ theorem r_run {V : Tables2} {dm dd k : Nat} (hk : XInfixAt RappsCode.code k)
       ((s.regs.rsp.toBitVec - 16#64) ↦₆₄ s.regs.rbp.toBitVec) ∗
       ((s.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rbx.toBitVec) ∗ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       memRegion (s.regs.rsp.toBitVec - 40#64) 8 ∗ R
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [rgoC, PCells, WalkCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     rw [sub40_8']
@@ -311,8 +311,8 @@ theorem r_run {V : Tables2} {dm dd k : Nat} (hk : XInfixAt RappsCode.code k)
       have e : (s.regs.rsp.toBitVec - 40#64 - 8).toNat = t.regs.rsp.toBitVec.toNat - 48 := by
         rw [hsp, sub40_8', toNat_sub48 h48]
       rw [e] at hl ⊢
-      have := hfam (by omega)
-      omega
+      have := hfam (by lia)
+      lia
     · rw [hrdi]; exact h8t
     · rw [hrdi]; exact hdec
   case hacc =>
@@ -322,7 +322,7 @@ theorem r_run {V : Tables2} {dm dd k : Nat} (hk : XInfixAt RappsCode.code k)
   case hstk =>
     show StackAt dd (s.regs.rsp.toBitVec - 40#64 - 8)
     rw [hsp, sub40_8']
-    exact stk_below hstk (by omega) hdd
+    exact stk_below hstk (by lia) hdd
   case hend =>
     intro ra' a' s' hends hm'
     exact Runs.done (Or.inl (top_end (GiveUpAt.trans hends h14 h15 hkept) hm' (by xaf)))
@@ -333,13 +333,13 @@ theorem r_run {V : Tables2} {dm dd k : Nat} (hk : XInfixAt RappsCode.code k)
       wpS_pure fun hφ => ?_
     obtain ⟨hrun, hok', hvok', hvacc', hgr', hlen', -, hst', hlive'⟩ := hφ
     have hr32 : RdOK (s.regs.rsp.toBitVec - 32#64) 8 := by
-      rw [hsp]; exact StackOK.rd hstk hdd (j := 32) (n := 8) (by omega) (by omega)
+      rw [hsp]; exact StackOK.rd hstk hdd (j := 32) (n := 8) (by lia) (by lia)
     have hr24 : RdOK (s.regs.rsp.toBitVec - 24#64) 8 := by
-      rw [hsp]; exact StackOK.rd hstk hdd (j := 24) (n := 8) (by omega) (by omega)
+      rw [hsp]; exact StackOK.rd hstk hdd (j := 24) (n := 8) (by lia) (by lia)
     have hr16 : RdOK (s.regs.rsp.toBitVec - 16#64) 8 := by
-      rw [hsp]; exact StackOK.rd hstk hdd (j := 16) (n := 8) (by omega) (by omega)
+      rw [hsp]; exact StackOK.rd hstk hdd (j := 16) (n := 8) (by lia) (by lia)
     have hr8 : RdOK (s.regs.rsp.toBitVec - 8#64) 8 := by
-      rw [hsp]; exact StackOK.rd hstk hdd (j := 8) (n := 8) (by omega) (by omega)
+      rw [hsp]; exact StackOK.rd hstk hdd (j := 8) (n := 8) (by lia) (by lia)
     have hr0 : RdOK s.regs.rsp.toBitVec 8 := by
       rw [hsp]; exact StackOK.ret hstk hdd
     xrun hk
@@ -368,7 +368,7 @@ theorem rapp_top_meets_code {k : Nat} (hk : XInfixAt RappsCode.code k) (V : Tabl
     (rappTopC V dm dd).Meets (dd + 48) (Kraken.Labels.label! "ib_replace_apps") := by
   rcases Nat.lt_or_ge (dd + 48) (2 ^ 64) with hdd | hdd
   · intro x R ra t hcall hargs hacc hstk
-    have hmem := sysv_call_heap (by omega) hcall
+    have hmem := sysv_call_heap (by lia) hcall
     obtain ⟨hal, hdf, _⟩ := hcall
     exact (cuts V dm dd x R ra t).runs_label (fun
       | .entry => r_entry hk hc.wrap x R ra t

@@ -109,20 +109,20 @@ theorem put_carve {lo b : BitVec 64} (h : lo.toNat + 56 ≤ b.toNat) :
   have hb := b.isLt
   have e8 : (b - 8).toNat = b.toNat - 8 := by
     show (b - BitVec.ofNat 64 8).toNat = _
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have e56 : (b - 8 - 32#64 - 16#64).toNat = b.toNat - 56 := by
     show (b - BitVec.ofNat 64 8 - 32#64 - 16#64).toNat = _
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   show memRegion lo ((b - 8).toNat - lo.toNat) ∗ memRegion (b - 8) 8 = _
   rw [e8, e56]
-  have e1 := memRegion_split lo (b.toNat - 56 - lo.toNat) 48 (by omega)
-  rw [show b.toNat - 56 - lo.toNat + 48 = b.toNat - 8 - lo.toNat by omega] at e1
+  have e1 := memRegion_split lo (b.toNat - 56 - lo.toNat) 48 (by lia)
+  rw [show b.toNat - 56 - lo.toNat + 48 = b.toNat - 8 - lo.toNat by lia] at e1
   have ea : lo + BitVec.ofNat 64 (b.toNat - 56 - lo.toNat) = b - BitVec.ofNat 64 56 := by
     apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e1, ea]
-  have e2 := memRegion_split (b - BitVec.ofNat 64 56) 48 8 (by omega)
-  rw [show b - BitVec.ofNat 64 56 + BitVec.ofNat 64 48 = b - 8 by bv_omega] at e2
+  have e2 := memRegion_split (b - BitVec.ofNat 64 56) 48 8 (by lia)
+  rw [show b - BitVec.ofNat 64 56 + BitVec.ofNat 64 48 = b - 8 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at e2
   rw [show (56 : Nat) = 48 + 8 from rfl, e2, sepConj_assoc, sepConj_comm (memRegion lo _)]
 
 /-- The area closed at the return of the put path (body `rsp = b`, entry `rsp = b + 24`). -/
@@ -130,12 +130,12 @@ theorem put_close {lo b : BitVec 64} (h : lo.toNat + 56 ≤ b.toNat) (hb : b.toN
     (memRegion lo ((b - 8 - 32#64 - 16#64).toNat - lo.toNat) ∗ (memRegion (b - BitVec.ofNat 64 56) 56 ∗
       (memRegion b 8 ∗ (((b + 8#64) ↦₆₄ a) ∗ ((b + 16#64) ↦₆₄ c))))) ⊢ StackCells lo (b + 24#64) := by
   have e24 : (b + 24#64).toNat = b.toNat + 24 := by
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hst := put_carve h
-  have hfit : lo.toNat + 32 ≤ (b + 24#64).toNat := by omega
+  have hfit : lo.toNat + 32 ≤ (b + 24#64).toNat := by lia
   refine Entails.trans ?_ (stack_close hfit a c)
-  rw [show b + 24#64 - 32#64 = b - 8 by bv_omega, show b + 24#64 - 24#64 = b by bv_omega,
-    show b + 24#64 - 16#64 = b + 8#64 by bv_omega, show b + 24#64 - 8#64 = b + 16#64 by bv_omega,
+  rw [show b + 24#64 - 32#64 = b - 8 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show b + 24#64 - 24#64 = b by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show b + 24#64 - 16#64 = b + 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show b + 24#64 - 8#64 = b + 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
     ← sepConj_assoc (StackCells lo (b - 8)), hst]
   xent
 
@@ -200,7 +200,7 @@ theorem const_facts {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {k
     have h0 := WordsU.u64At_hi img.us (k + 2); rw [hf, pack_hiU hb1.2] at h0; exact h0.symm
   refine ⟨hlo, hhi, ?_, ⟨w, hw⟩, hb1.2, hb2.2, kus, hb3.2⟩
   simp only [Handle] at hsp
-  omega
+  lia
 
 theorem ls_facts {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {us : Nat} (hd : (st.decodeLs us).isSome) :
     ∃ usL, st.viewLs? us = some usL ∧ u64At img.us (us + 2) = BitVec.ofNat 64 usL.length ∧
@@ -221,8 +221,8 @@ theorem ls_facts {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {us :
   rw [hw] at hsp
   have htop := hok.top
   refine ⟨usL, hv, hcnt, hfit', ?_, ?_, ?_, hall⟩
-  · simp only [Handle] at hsp; omega
-  · simp only [Handle] at hsp; omega
+  · simp only [Handle] at hsp; lia
+  · simp only [Handle] at hsp; lia
   · intro i hi
     rw [show usL.getD i 0 = usL[i] by simp [List.getD_eq_getElem?_getD, hi]]
     exact hhs i hi
@@ -230,7 +230,7 @@ theorem ls_facts {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {us :
 /-- The u32 number `m + 1` of a counted list at word `p` is the u32 cell `2 p + 1 + m`. -/
 theorem u32Of_at (ws : List (BitVec 64)) (p m : Nat) : u32Of ws (2 * p + 1 + m) = u32At ws p (m + 1) := by
   unfold u32Of u32At Store.fld
-  rw [show (2 * p + 1 + m) / 2 = p + (m + 1) / 2 by omega, show (2 * p + 1 + m) % 2 = (m + 1) % 2 by omega]
+  rw [show (2 * p + 1 + m) / 2 = p + (m + 1) / 2 by lia, show (2 * p + 1 + m) % 2 = (m + 1) % 2 by lia]
   rfl
 
 theorem crec_lps {xws : List (BitVec 64)} {xlim o : Nat} {c : CInfoH} (hc : CRecOK xws xlim o c)
@@ -243,7 +243,7 @@ theorem crec_lps {xws : List (BitVec 64)} {xlim o : Nat} {c : CInfoH} (hc : CRec
       o + 6 ≤ xws.length := by
   obtain ⟨ho, -, ⟨hb, hcnt, hhs⟩, -, -⟩ := hc
   unfold Env.listWords at hb
-  refine ⟨hcnt, by omega, by omega, ?_, by omega⟩
+  refine ⟨hcnt, by lia, by lia, ?_, by lia⟩
   intro i hi
   rw [u32Of_at, hhs i hi, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]
 
@@ -287,8 +287,8 @@ theorem nameOK_step {st st1 : Store} {V : EnvV} {img img1 : StoreImg2} {e : EnvI
     have htop := hok.top
     have hold2 : u64At img1.us (n + 4) = u64At img.us (n + 4) := by
       unfold u64At
-      rw [hstep.grow.old (n + 4) (by simp only [Handle] at hsp; omega),
-        hstep.grow.old (n + 4 + 1) (by simp only [Handle] at hsp; omega)]
+      rw [hstep.grow.old (n + 4) (by simp only [Handle] at hsp; lia),
+        hstep.grow.old (n + 4 + 1) (by simp only [Handle] at hsp; lia)]
     rw [hold2]
     exact hn n hdN
   | none =>
@@ -309,7 +309,7 @@ theorem nameOK_step {st st1 : Store} {V : EnvV} {img img1 : StoreImg2} {e : EnvI
       cases hdc : st.declOf n with
       | zero => rfl
       | succ m =>
-        obtain ⟨v, hv⟩ := hrep.decl_name n (by rw [hdc]; omega)
+        obtain ⟨v, hv⟩ := hrep.decl_name n (by rw [hdc]; lia)
         simp [Store.node?, hold] at hv
     rw [hw0, hnone]
     simp
@@ -329,7 +329,7 @@ theorem fresh_ok {V : Tables2} {x : CtArgs V} (hpre : CtPre x) (hlo : x.lo.toNat
     constructor
     · intro h0
       have e0 := congrArg BitVec.toNat h0
-      rw [BitVec.toNat_ofNat, BitVec.toNat_zero, Nat.mod_eq_of_lt (by omega)] at e0
+      rw [BitVec.toNat_ofNat, BitVec.toNat_zero, Nat.mod_eq_of_lt (by lia)] at e0
       exact List.eq_nil_of_length_eq_zero (by rw [hl]; exact e0)
     · intro h0
       rw [h0, List.length_nil] at hl

@@ -91,13 +91,13 @@ theorem fixK_of_dw (T : TierI) (IV : ILView T.V) {nd mk dd : Nat} {entry : Int64
       rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (hv32 v hv)]
       exact decode_live hwf (hlv v hv)
     · show 48 + mk ≤ y.lim.toNat
-      omega
-    · omega
+      lia
+    · lia
     · intro _
       show t.noMem.regs.rsp.toBitVec.toNat + 32 + mk ≤ dd + y.lim.toNat
-      omega
+      lia
     · show y.lo.toNat + (dd + 16) ≤ t.noMem.regs.rsp.toBitVec.toNat
-      omega
+      lia
   ·
     refine ⟨⟨?_, ?_, ?_, ?_, ?_⟩, harea⟩
     · show StoreAcc2 t.noMem.regs.r15.toBitVec t.noMem.regs.r14.toBitVec y.x.img
@@ -111,7 +111,7 @@ theorem fixK_of_dw (T : TierI) (IV : ILView T.V) {nd mk dd : Nat} {entry : Int64
       rw [hr, hlen]; exact hxacc'
     · show WrOK (t.noMem.regs.r14.toBitVec + 472#64) 16
       have hwS : WrOK y.S 4096 := by obtain ⟨h1, -⟩ := hsa; exact h1
-      rw [h14]; exact hwS.sub 472 16 (by omega)
+      rw [h14]; exact hwS.sub 472 16 (by lia)
   ·
     intro s
     show _ ⊢ (instLiftKZ T nd).post y t.noMem s
@@ -160,7 +160,7 @@ theorem instLiftKZ_of_native_dw (T : TierI) (IV : ILView T.V) {nd mk : Nat} {ent
     (meets_area (h a.σ.store a.x.tv (t.regs.rsp.toBitVec.toNat - a.lo.toNat - 16))) a R ra t hcall
     ⟨hargs, show t.regs.rsp.toBitVec.toNat = a.lo.toNat + (t.regs.rsp.toBitVec.toNat - a.lo.toNat - 16 + 16) by
       have hlo : a.lo.toNat + nd ≤ t.regs.rsp.toBitVec.toNat := hargs.2.2.2.2.2.2.2
-      omega, rfl, rfl⟩
+      lia, rfl, rfl⟩
     hacc hstk
 
 end ConLecheX86.F2.Prove.F5.InstLiftK

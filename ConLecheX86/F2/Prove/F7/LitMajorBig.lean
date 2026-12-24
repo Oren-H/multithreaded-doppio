@@ -55,25 +55,25 @@ theorem r_big {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs V HD) (R : S
   have hsl : cStackSlack = 331776 := rfl
   have hT := t.regs.rsp.toBitVec.isLt
   have hspn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 24 := by
-    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have hu2 : g.x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32 = BitVec.ofNat 32 (x.a.i + 6) := by rw [hbx]; exact u64_lo hw1 (by omega)
-  have hbx3 : s.regs.rbx.toBitVec.toNat + 3 < g.x.img.us.length := by rw [hbx]; omega
+    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have hu2 : g.x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32 = BitVec.ofNat 32 (x.a.i + 6) := by rw [hbx]; exact u64_lo hw1 (by lia)
+  have hbx3 : s.regs.rbx.toBitVec.toNat + 3 < g.x.img.us.length := by rw [hbx]; lia
   simp only [FM, KCells, StoreCells2]
   rw [← e15, ← e14]
   xstep 2
-  rw [hu2, zx64_ofNat (by omega)]
-  have hq6 : (BitVec.ofNat 64 (x.a.i + 6)).toNat = x.a.i + 6 := by simp only [BitVec.toNat_ofNat]; omega
-  have hq7 : (BitVec.ofNat 64 (x.a.i + 6)).toNat + 3 < g.x.img.us.length := by rw [hq6]; omega
+  rw [hu2, zx64_ofNat (by lia)]
+  have hq6 : (BitVec.ofNat 64 (x.a.i + 6)).toNat = x.a.i + 6 := by simp only [BitVec.toNat_ofNat]; lia
+  have hq7 : (BitVec.ofNat 64 (x.a.i + 6)).toNat + 3 < g.x.img.us.length := by rw [hq6]; lia
   xstep 1
   rw [hq6, show x.a.i + 6 + 2 = x.a.i + 8 from rfl, hw4]
   xstep 4
-  rw [place_l (by omega)]
+  rw [place_l (by lia)]
   have hdi0 : s.regs.r15.toBitVec + BitVec.ofNat 64 (x.a.i + 6) * 4#64 + 16#64 = x.B + BitVec.ofNat 64 (4 * (x.a.i + 10)) := by
     rw [e15]
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-    omega
-  have hk32 : limbs g.v < 2 ^ 32 := by omega
+    lia
+  have hk32 : limbs g.v < 2 ^ 32 := by lia
   xrun hk
   ·
     xend
@@ -86,46 +86,46 @@ theorem r_big {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KArgs V HD) (R : S
       apply BitVec.eq_of_toNat_eq
       rw [mask16]
       simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-      omega
+      lia
     rw [hrcx] at hg2 ⊢
     have hg1' : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hg1; exact hg1
     have hg2' : 16 * ((8 * limbs g.v + 15) / 16) ≤ s.regs.rsp.toBitVec.toNat - x.lim.toNat := by
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_sub, BitVec.toNat_ofNat] at hg2
-      omega
+      lia
     have hcr : 16 * ((8 * limbs g.v + 15) / 16) ≤ s.regs.rsp.toBitVec.toNat := Nat.le_trans hg2' (Nat.sub_le _ _)
     have hsn : (s.regs.rsp.toBitVec - BitVec.ofNat 64 (16 * ((8 * limbs g.v + 15) / 16))).toNat = s.regs.rsp.toBitVec.toNat - 16 * ((8 * limbs g.v + 15) / 16) := by
       clear hg2'
-      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
     refine exit_cut_ex (fun b : {b : List (BitVec 64) // b.length = limbs g.v} => Cut.borrow ⟨g.σ, g.x, g.φ, g.v, false, b.1⟩ 0) (fun _ => rfl) (fun m0 hm0 => ?_)
-    have hsplit := split_buf (lo := x.lo) (r := s.regs.rsp.toBitVec) (k := limbs g.v) (c := 16 * ((8 * limbs g.v + 15) / 16)) (by omega) (by omega)
+    have hsplit := split_buf (lo := x.lo) (r := s.regs.rsp.toBitVec) (k := limbs g.v) (c := 16 * ((8 * limbs g.v + 15) / 16)) (by lia) (by lia)
     have hm1 := Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left hsplit))) hm0
     simp only [sepExists_sepConj_left, sepExists_sepConj_right] at hm1
     obtain ⟨buf, hm2⟩ := sat_ex hm1
     refine ⟨buf, ?_, ?_, ?_⟩
     · exact ⟨⟨⟨hsp, hbx, hq6⟩, ⟨⟨by first | rfl | exact hdf, hkept, h13, h14, h15⟩, hEF, hv, hbig, hb1, hrep, hG, hX, hΦ, hX_pk, htop, hlimbs⟩, rfl,
-        ⟨rfl, by show (s.regs.rsp.toBitVec - _).toNat + 16 * ((8 * limbs g.v + 15) / 16) = s.regs.rsp.toBitVec.toNat; rw [hsn]; omega, by show _ ≤ (s.regs.rsp.toBitVec - _).toNat; rw [hsn]; omega⟩, buf.2⟩,
-        hdi0, by first | rfl | trivial, by show 0 < limbs g.v; omega, inv_zero _⟩
+        ⟨rfl, by show (s.regs.rsp.toBitVec - _).toNat + 16 * ((8 * limbs g.v + 15) / 16) = s.regs.rsp.toBitVec.toNat; rw [hsn]; lia, by show _ ≤ (s.regs.rsp.toBitVec - _).toNat; rw [hsn]; lia⟩, buf.2⟩,
+        hdi0, by first | rfl | trivial, by show 0 < limbs g.v; lia, inv_zero _⟩
     · dsimp only [cuts, LMem]
       simp only [KCells, StoreCells2]
       rw [← e15, ← e14]
       xsep hm2
     · show 2 * (limbs g.v - 0) + 2 < 2 ^ 64 + 1
-      omega
+      lia
   ·
     rename_i hc _
-    have hroom : limb0 g.x.img + 2 * limbs g.v ≤ g.x.img.limit := room_l (by unfold limb0; omega) (by omega) (by omega) hc
+    have hroom : limb0 g.x.img + 2 * limbs g.v ≤ g.x.img.limit := room_l (by unfold limb0; lia) (by lia) (by lia) hc
     xcut (.borrow ⟨g.σ, g.x, g.φ, g.v, true, limbsAt g.x.img.us (limb0 g.x.img) (limbs g.v)⟩ 0)
     · exact ⟨⟨⟨hsp, hbx, hq6⟩, ⟨⟨by first | rfl | exact hdf, hkept, h13, h14, h15⟩, hEF, hv, hbig, hb1, hrep, hG, hX, hΦ, hX_pk, htop, hlimbs⟩, rfl,
         ⟨by show s.regs.r15.toBitVec + _ = _; rw [e15]; rfl, by rw [← hlm]; exact hroom, rfl⟩, limbsAt_length _ _ _⟩,
-        hdi0, by first | rfl | trivial, by show 0 < limbs g.v; omega, inv_zero _⟩
+        hdi0, by first | rfl | trivial, by show 0 < limbs g.v; lia, inv_zero _⟩
     · dsimp only [LMem, FM]
       rw [kcells_same V x g.x (by rw [← hlm]; exact hroom)]
       simp only [KCells, StoreCells2]
       rw [← e15, ← e14]
       xsep hm
     · show 2 * (limbs g.v - 0) + 2 < 2 ^ 64 + 1
-      omega
+      lia
 
 end Region
 

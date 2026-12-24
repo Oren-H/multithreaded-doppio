@@ -27,11 +27,11 @@ theorem limW_toNat (lim : Option Nat) : (limW lim).toNat = limWord lim := by
   | some r =>
     show (if r < 2 ^ 64 then BitVec.ofNat 64 r else BitVec.allOnes 64).toNat = min r (2 ^ 64 - 1)
     by_cases h : r < 2 ^ 64
-    · rw [ite_eq_left h, BitVec.toNat_ofNat, Nat.mod_eq_of_lt h, Nat.min_eq_left (by omega)]
-    · rw [ite_eq_right h, Nat.min_eq_right (by omega)]; rfl
+    · rw [ite_eq_left h, BitVec.toNat_ofNat, Nat.mod_eq_of_lt h, Nat.min_eq_left (by lia)]
+    · rw [ite_eq_right h, Nat.min_eq_right (by lia)]; rfl
 
 theorem rank_lt (hint : ReducibilityHint) : rankOf hint < 2 ^ 64 := by
-  cases hint <;> simp only [rankOf] <;> omega
+  cases hint <;> simp only [rankOf] <;> lia
 
 theorem rank_nat {w : BitVec 64} {hint : ReducibilityHint} (h : w = BitVec.ofNat 64 (rankOf hint)) : w.toNat = rankOf hint := by
   rw [h, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (rank_lt hint)]
@@ -107,7 +107,7 @@ theorem link_found {st : Store} {V : EnvV} {img : StoreImg2} {e : ConLecheX86.Pr
   refine ⟨fun h => ConLecheX86.F2.Prove.Env.findH_none hr hn h, fun hw => ?_⟩
   obtain ⟨hiff, hk⟩ := hr.word n v hn
   have hd : st.declOf n ≠ 0 := fun h => hw (hiff.mp h)
-  obtain ⟨k, hk1⟩ : ∃ k, st.declOf n = k + 1 := ⟨st.declOf n - 1, by omega⟩
+  obtain ⟨k, hk1⟩ : ∃ k, st.declOf n = k + 1 := ⟨st.declOf n - 1, by lia⟩
   have hoff := hk k hk1
   have hklt : k < V.base.consts.size := by
     have := (List.getElem?_eq_some_iff.mp hoff).1
@@ -139,25 +139,25 @@ theorem name_unit {us : List (BitVec 32)} {c nm l : Nat} (hpk : u64At us (c + 2)
   rw [hpk] at h1
   rw [BitVec.toNat_setWidth, show (0#32 : BitVec 32) = 0 from rfl, ← h1]
   simp only [pack, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem byte24 : ∀ v : BitVec 8, (v &&& 24#8 = 0#8) ↔ v.toNat % 32 < 8 := by decide
 
 /-- The flag byte's bits 3 and 4 are 0: the name has no number. -/
 theorem num_byte (u : BitVec 32) : (BitVec.setWidth 8 u &&& 24#8 = 0#8) ↔ ¬ 8 ≤ u.toNat % 32 := by
   rw [byte24, BitVec.toNat_setWidth]
-  constructor <;> intro h <;> omega
+  constructor <;> intro h <;> lia
 
 /-- The words of a record that the text reads lie in the table. -/
 theorem rec_idx {ob : BitVec 64} {o lim len : Nat} (hob : ob.toNat = o) (h6 : o + 6 ≤ lim) (hl : lim ≤ len) (hcap : len < 2 ^ 32) :
     (ob * 8#64).toNat / 8 < len ∧ (ob * 8#64 + 1#64).toNat / 8 < len ∧ (ob * 8#64 + 24#64).toNat / 8 < len ∧ (ob * 8#64 + 24#64).toNat / 8 = o + 3 ∧
       (ob * 8#64 + 20#64).toNat / 8 < len ∧ 8 * o < 2 ^ 64 ∧ o + 6 ≤ len := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, by omega, by omega⟩
-  · rw [BitVec.toNat_mul, hob, BitVec.toNat_ofNat]; omega
-  · rw [BitVec.toNat_add, BitVec.toNat_mul, hob, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
-  · rw [BitVec.toNat_add, BitVec.toNat_mul, hob, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
-  · rw [BitVec.toNat_add, BitVec.toNat_mul, hob, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
-  · rw [BitVec.toNat_add, BitVec.toNat_mul, hob, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
+  refine ⟨?_, ?_, ?_, ?_, ?_, by lia, by lia⟩
+  · rw [BitVec.toNat_mul, hob, BitVec.toNat_ofNat]; lia
+  · rw [BitVec.toNat_add, BitVec.toNat_mul, hob, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia
+  · rw [BitVec.toNat_add, BitVec.toNat_mul, hob, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia
+  · rw [BitVec.toNat_add, BitVec.toNat_mul, hob, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia
+  · rw [BitVec.toNat_add, BitVec.toNat_mul, hob, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia
 
 theorem byte8 (w : BitVec 64) : (BitVec.setWidth 32 (BitVec.setWidth 8 (w >>> 8))).toNat = fld w 8 8 := by
   have hlt : fld w 8 8 < 2 ^ 32 := Nat.lt_of_lt_of_le (Nat.mod_lt _ (Nat.two_pow_pos 8)) (by decide)
@@ -168,7 +168,7 @@ theorem rank_word (w : BitVec 64) : w + 4294967296#64 = BitVec.ofNat 64 (rankOf 
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
   show (w.toNat + 4294967296 % 18446744073709551616) % 18446744073709551616 = (4294967296 + w.toNat) % 18446744073709551616 % 18446744073709551616
-  omega
+  lia
 
 theorem hint_rank {w0 w3 : BitVec 64} {hint : ReducibilityHint} (h : ConLecheX86.Prove.Env.HintAt w0 w3 hint) :
     (BitVec.setWidth 32 (BitVec.setWidth 8 (w0 >>> 8)) = 1#32 → 8589934592#64 = BitVec.ofNat 64 (rankOf hint)) ∧
@@ -206,12 +206,12 @@ theorem tag8_iff {us : List (BitVec 32)} {j c : Nat} {v : NodeE} (htag : fld (hd
   constructor
   · intro h6
     rw [h6, BitVec.toNat_ofNat] at h
-    omega
+    lia
   · intro h6
     apply BitVec.eq_of_toNat_eq
     rw [h6] at h
     rw [BitVec.toNat_ofNat]
-    omega
+    lia
 
 theorem const_of_tag {v : NodeE} (h : tagOf (.e v) = 4) : ∃ n us, v = .const n us := by
   cases v <;> simp [tagOf] at h ⊢
@@ -289,7 +289,7 @@ theorem Way.rdB {g : St (KView.withEnv W)} {run : RM (Option (Handle × Nat))} {
 /-- **The body of a lambda whose variables lie below `i` has them below `i + 1`.** -/
 theorem At.lam {g : St (KView.withEnv W)} {v b ty bb : Handle} {i k : Nat} (h : At g v b i k) (hok : StoreImgOK2 g.σ.store g.x.img)
     (hv : g.σ.store.viewE? b = some (.lam ty bb)) (hi : i < k) : At g v bb (i + 1) k := by
-  refine ⟨by omega, by omega, (ConLecheX86.Prove.F7.WhnfCore.lam_kids_live hok.wf hv).2, fun h0 => ?_⟩
+  refine ⟨by lia, by lia, (ConLecheX86.Prove.F7.WhnfCore.lam_kids_live hok.wf hv).2, fun h0 => ?_⟩
   obtain ⟨T, hT, hG⟩ := h.bnd h0
   rw [ConLecheX86.Link.decodeE_of_view hok.wf hv] at hT
   obtain ⟨et, eb, -, hb, rfl⟩ := ConLecheX86.Link.opt2_eq_some.1 hT

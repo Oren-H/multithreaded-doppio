@@ -92,13 +92,13 @@ theorem eager_false {e : Bool} (h : BitVec.setWidth 8 (BitVec.ofNat 64 e.toNat) 
 /-- `subq $2, S_FUEL` without a borrow: at least 2. -/
 theorem fuel_two {φ : Nat} (h : (BitVec.ofNat 64 φ).ult 2#64 = false) (h2 : φ < 2 ^ 64) : 2 ≤ φ := by
   simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at h
-  omega
+  lia
 
 /-- `subq $2, S_FUEL` without a borrow: the word `φ - 2`. -/
 theorem fuel_sub2 {φ : Nat} (h1 : 2 ≤ φ) (h2 : φ < 2 ^ 64) :
     BitVec.ofNat 64 φ - 2#64 = BitVec.ofNat 64 (φ - 2) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 end ConLecheX86.Hand.Prove.F7.WcNsHit

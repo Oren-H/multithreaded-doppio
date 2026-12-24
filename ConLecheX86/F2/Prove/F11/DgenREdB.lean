@@ -112,7 +112,7 @@ theorem stage_B {k : Nat} (hk : XInfixAt code k) (P : Ph T) (a : IArgs T GA) (R 
   have hfw := I.fw
   have hrbx72 : RdOK a.a.pa 72 := by have := I.paok; rw [L.hdr_len] at this; exact this
   have hrbp24 : RdOK a.a.rdA 24 := I.rdok
-  have hlo8 : a.lo.toNat + 8 ≤ sp.toNat := by have := I.need; have := L.need_pb; have := I.tn; omega
+  have hlo8 : a.lo.toNat + 8 ≤ sp.toNat := by have := I.need; have := L.need_pb; have := I.tn; lia
   have hlen2 : 2 ≤ L.hdr.length := by rw [L.hdr_len]; decide
   have hM : True ∧ @ClassGen.prefixBindersF2 RState T.I (g0Of a.a g.ms2 g.ctors g.ftc g.elim) g.σ = .ok (v, σ4) :=
     ⟨trivial, hmo⟩
@@ -171,7 +171,7 @@ theorem stage_B {k : Nat} (hk : XInfixAt code k) (P : Ph T) (a : IArgs T GA) (R 
       refine ⟨h1, h2, h3, h4.within ?_⟩
       have := hroom1.le2; have := I.rtle
       rw [BitVec.toNat_sub]
-      have := a.rt.isLt; have := rt1.isLt; omega
+      have := a.rt.isLt; have := rt1.isLt; lia
     case hstk =>
       show StackAt 0 (st.regs.rsp.toBitVec - 8#64)
       rw [hsp]
@@ -211,13 +211,13 @@ theorem stage_B {k : Nat} (hk : XInfixAt code k) (P : Ph T) (a : IArgs T GA) (R 
           fwl := by rw [List.length_set]; exact hfwl
           fw9 := by
             have h1 : (BitVec.setWidth 32 (L.hdr.getD 1 0#64 >>> 32)).toNat = a.a.p.nP := L.shnp
-            rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (show 9 < fw.length by omega),
+            rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (show 9 < fw.length by lia),
               Option.getD_some]
             generalize BitVec.setWidth 32 (L.hdr.getD 1 0#64 >>> 32) = X at h1 ⊢
             have hX := X.isLt
             have := L.npre32
             simp only [BitVec.toNat_setWidth, BitVec.toNat_add, BitVec.toNat_ofNat]
-            omega
+            lia
           e32 := he32
           rsp := hsp
           rbx := hbx

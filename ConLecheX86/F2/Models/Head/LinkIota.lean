@@ -170,7 +170,7 @@ theorem iota_fired (hfind : env.find? cN = some (.recInfo cvE mI rP isK rulesE))
     (hnc : iotaNoCert env.find? isK inductN (recFireLevelCount rlE cvjE.levelParams) = true) (hrhs : rlE.rhs.hasFvar = false) {st : Store} {b major : Handle}
     (hb : st.decodeE b = some ((rlE.rhs.lamBody (rP + rlE.nfields)).instantiateLevelParams cvE.levelParams usL)) (hm : st.decodeE major = some vE) :
     IotaSays eager env d mI rP cN usL M st (.fire b major rlE.nfields) := by
-  refine ⟨_, vE.getAppFn, vE.getAppArgs, hb, wscoped_instLevels (Expr.hasFvar_lamBody _ hrhs) _ _, by rw [Expr.mkAppN_getApp]; exact hm, by omega,
+  refine ⟨_, vE.getAppFn, vE.getAppArgs, hb, wscoped_instLevels (Expr.hasFvar_lamBody _ hrhs) _ _, by rw [Expr.mkAppN_getApp]; exact hm, by lia,
     Cached.allWS_getAppArgs hwv, fun ys hy _ => ?_⟩
   rw [iota_ready hfind hlvl hp hprep ys hy, Cached.iotaRecK_ctor hfn hfj hfr, ite_eq_left hsz, Cached.iotaCertGate_of]
   have hcert : Cached.iotaCertP (pureFns .verified eager env) env d cvE mI rP isK usL (ys ++ [M]) usjL cvjE inductN cnP rlE vE.getAppArgs = .ok true := by
@@ -183,7 +183,7 @@ theorem iota_fired (hfind : env.find? cN = some (.recInfo cvE mI rP isK rulesE))
   rw [ex_bind_ok hcert, Cached.iotaRecFire_true]
   have hlen : (ys ++ [M]).length = mI + 1 := by simp [hy]
   have h1 : (ys ++ [M]).take rP = (ys ++ [M]).take (min rP (mI + 1)) := by rw [← hlen, List.take_eq_take_iff]; simp
-  rw [h1, show vE.getAppArgs.length - rlE.nfields = cnP by rw [hsz]; omega]
+  rw [h1, show vE.getAppArgs.length - rlE.nfields = cnP by rw [hsz]; lia]
   rfl
 
 /-! ## What is kept -/
@@ -640,7 +640,7 @@ theorem iota_runs (henv : EnvWF env) (hk : KnotSpec P env fe eager k)
 structure RecForm (lr : Handle → Handle → Array Handle → RM Handle) (w : WmP) : Prop where
   force : w.C.force = fun A i => wmForceH lr A i
   inst : w.C.inst = fun A t e => wmInstH lr A t e
-  lv : w.C.lv = fun t L => wmLvH w.fe t L
+  lv : w.C.lv = fun t L => asks (wmLvH w.fe t L)
   lr : w.C.lr = lr
   iota : ∀ c r cv mI rP isK rules m, w.C.iota w.d c r (.recInfo cv mI rP isK rules) m = wmIotaH w.fe w.eager w.k w.d c r cv mI isK rules m
   iotaRec : ∀ c us cv mI rP isK rules args, w.C.iotaRec w.d c us (.recInfo cv mI rP isK rules) args =
@@ -720,7 +720,7 @@ theorem fnsLink_of {P env : Env} {w : WmP} {lr : Handle → Handle → Array Han
   cvLen := cvLen
   force := fun hk hw hs => by rw [hC.force]; exact force_runs hlr hG hk hw hs
   inst := fun hk hw ht hs hE hg => by rw [hC.inst]; exact inst_runs hlr hG hk hw ht hs hE hg
-  lv := fun hk ht hL h => by rw [hC.lv]; exact lv_runs hk ht hL h
+  lv := fun hk ht hL h => by rw [hC.lv]; exact Runs.asks (lv_runs hk.asked ht hL h)
   lr := by rw [hC.lr]; exact hR
   iota := fun hk hcv hrs hf hfP hc hr hl hm hw => by
     rw [hC.iota]

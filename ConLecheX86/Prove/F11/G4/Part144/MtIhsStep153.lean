@@ -26,8 +26,8 @@ theorem region_cell_split (L : BitVec 64) (l nF : Nat) (hlt : l < nF) (hb : 4 * 
     memRegion (L + BitVec.ofNat 64 (4 * l)) (4 * nF - 4 * l) =
       memRegion (L + BitVec.ofNat 64 (4 * l)) 4 ∗
         memRegion (L + BitVec.ofNat 64 (4 * (l + 1))) (4 * nF - 4 * (l + 1)) := by
-  rw [show 4 * nF - 4 * l = 4 + (4 * nF - 4 * (l + 1)) from by omega,
-    memRegion_split (L + BitVec.ofNat 64 (4 * l)) 4 (4 * nF - 4 * (l + 1)) (by omega), addr4_step]
+  rw [show 4 * nF - 4 * l = 4 + (4 * nF - 4 * (l + 1)) from by lia,
+    memRegion_split (L + BitVec.ofNat 64 (4 * l)) 4 (4 * nF - 4 * (l + 1)) (by lia), addr4_step]
 
 variable [XHost] (T : TierI)
 

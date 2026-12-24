@@ -12,7 +12,7 @@ namespace ConLecheX86.Prove.F11.Dgen
 /-- **Two counts below a third of the address space leave room for the major.** -/
 theorem size_of_depths {a n D₀ D₁ : Nat} (h₀ : a ≤ D₀) (h₁ : n ≤ D₁) (hD₀ : 3 * D₀ < 2 ^ 32)
     (hD₁ : 3 * D₁ < 2 ^ 32) : a + n + 1 < 2 ^ 32 := by
-  omega
+  lia
 
 /-! ## The store's bound on a forall spine -/
 
@@ -34,9 +34,9 @@ theorem three_piSpine_le {st : Store} (hwf : st.WF) :
     | forallE ty b =>
       obtain ⟨T, B, -, hB, rfl⟩ := hsh
       have hb : b + 3 ≤ h := hk.2.2
-      have := ih b (by (try simp only [Handle] at *); omega) hB
+      have := ih b (by (try simp only [Handle] at *); lia) hB
       simp only [piSpine]
-      (try simp only [Handle] at *); omega
+      (try simp only [Handle] at *); lia
     | bvar i => subst hsh; simp [piSpine]
     | fvar idx ty => obtain ⟨T, -, rfl⟩ := hsh; simp [piSpine]
     | sort u => obtain ⟨U, -, rfl⟩ := hsh; simp [piSpine]
@@ -55,7 +55,7 @@ theorem three_piSpine_lt {st : Store} (hwf : st.WF) {h : Nat} {E : ConLeche.Expr
   have hl : ConLecheX86.Prove.F7.LiveE st h := WalkPureAux.viewE_isSome_of_decodeE (by rw [hd]; rfl)
   have h32 := ConLecheX86.Prove.F7.LiveE.lt32 hwf hl
   have := three_piSpine_le hwf h hd
-  (try simp only [Handle] at *); omega
+  (try simp only [Handle] at *); lia
 
 /-! ## The count the model reads off a telescope (`piBinders`, as `piBindP`) -/
 
@@ -71,11 +71,11 @@ theorem three_piBindP_length_le {st : Store} (hwf : st.WF) :
       cases w
       case forallE ty b =>
         obtain ⟨-, hb3, -⟩ := Blk.MC.pi_body hwf hv
-        rw [Blk.MC.piBindP_pi hv (by (try simp only [Handle] at *); omega)]
-        have := ih b (by (try simp only [Handle] at *); omega)
+        rw [Blk.MC.piBindP_pi hv (by (try simp only [Handle] at *); lia)]
+        have := ih b (by (try simp only [Handle] at *); lia)
         dsimp only
         rw [List.length_cons]
-        (try simp only [Handle] at *); omega
+        (try simp only [Handle] at *); lia
       all_goals (rw [Blk.MC.piBindP_other hv (by intro _ _ hh; cases hh)]; simp)
 
 /-- At a live handle (`LiveE.lt32`): `3 * |piBindP st h| < 2^32`. -/
@@ -83,12 +83,12 @@ theorem three_piBindP_length_lt {st : Store} (hwf : st.WF) {h : Nat}
     (hl : ConLecheX86.Prove.F7.LiveE st h) : 3 * (Blk.MC.piBindP st h).1.length < 2 ^ 32 := by
   have h32 := ConLecheX86.Prove.F7.LiveE.lt32 hwf hl
   have := three_piBindP_length_le hwf h
-  (try simp only [Handle] at *); omega
+  (try simp only [Handle] at *); lia
 
 /-- **One count below a third of the address space, one counted twice, still fit.** The companion of
 `size_of_depths`, which has `a + n + 1` where this has `a + 2 * n`. -/
 theorem size_of_depths2 {a n D₀ D₁ : Nat} (h₀ : a ≤ D₀) (h₁ : n ≤ D₁) (hD₀ : 3 * D₀ < 2 ^ 32)
     (hD₁ : 3 * D₁ < 2 ^ 32) : a + 2 * n < 2 ^ 32 := by
-  omega
+  lia
 
 end ConLecheX86.Prove.F11.Dgen

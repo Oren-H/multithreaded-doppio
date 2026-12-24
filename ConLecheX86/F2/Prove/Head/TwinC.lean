@@ -21,8 +21,8 @@ theorem RunIs.start_core {l : Lab} (hl : l ≠ .round) {b M : Handle} {args : Li
   have hn : Area.nSlots = 1024 := rfl
   have s0 := Sim.start (st := σ.store) hA.hp hA.rc zero_wf.hp zero_wf.rc
   have hzl : ((args.take i).reverse ++ (args.drop i).reverse).length = args.length := by
-    rw [List.length_append, List.length_reverse, List.length_reverse, List.length_take, List.length_drop]; omega
-  have s1 := s0.fillDown ((args.take i).reverse ++ (args.drop i).reverse) (i := Area.nSlots) (by rw [hzl]; omega) (Nat.le_refl _)
+    rw [List.length_append, List.length_reverse, List.length_reverse, List.length_take, List.length_drop]; lia
+  have s1 := s0.fillDown ((args.take i).reverse ++ (args.drop i).reverse) (i := Area.nSlots) (by rw [hzl]; lia) (Nat.le_refl _)
     (fun x hx => clo_bounds hwf (hargs x (by
       rcases List.mem_append.mp hx with h | h
       · exact List.mem_of_mem_take (List.mem_reverse.mp h)
@@ -40,9 +40,9 @@ theorem RunIs.start_core {l : Lab} (hl : l ≠ .round) {b M : Handle} {args : Li
     rw [e, e]; exact s1
   · have k1 : Area.nSlots - args.length ≤ k := k1
     have k2 : k < Area.nSlots - i := k2
-    exact .inr ⟨k1, by omega⟩
+    exact .inr ⟨k1, by lia⟩
   · have hj : j < σ.store.lbr b := hj
     show False ∨ (Area.nSlots - args.length ≤ Area.nSlots - 1 - j ∧ Area.nSlots - 1 - j < Area.nSlots)
-    exact .inr (by omega)
+    exact .inr (by lia)
 
 end ConLecheX86.F2.Prove.Head

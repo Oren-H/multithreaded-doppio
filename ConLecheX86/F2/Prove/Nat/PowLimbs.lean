@@ -12,7 +12,7 @@ namespace ConLecheX86.F2.Prove.Nat.PowLimbs
 variable [XHost]
 
 /-- **`nat_pow_limbs` meets `powC` at the text**, given its three callees at the grant `dg`. -/
-theorem nat_pow_limbs_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.nat_pow_limbs k) (dg : Nat)
+theorem nat_pow_limbs_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.nat_pow_limbs k) (dg : Nat)
     (hdg : dg + 64 < 2 ^ 64) (hadd : natAddC.Meets dg (Kraken.Labels.label! "pilot_nat_add"))
     (hsqr : natSqrC.Meets dg (Kraken.Labels.label! "nat_sqr"))
     (hmul : natMulC.Meets dg (Kraken.Labels.label! "nat_mul")) :

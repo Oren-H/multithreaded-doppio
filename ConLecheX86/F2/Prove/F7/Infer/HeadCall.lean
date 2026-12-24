@@ -38,11 +38,11 @@ theorem r_hc {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) 
   have h15' : s.regs.r15.toBitVec = y.B := by rw [h15]; exact hB
   have hrsp := s.regs.rsp.toBitVec.isLt
   have htr := t.regs.rsp.toBitVec.isLt
-  have hlo0 : y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslack; omega
+  have hlo0 : y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslack; lia
   have harea8 : StackArea y.lo (s.regs.rsp.toBitVec - 8#64) := area_in harea
-    (by rw [sub_toNat (by unfold cStackSlack at hslack; omega)]; unfold cStackSlack at hslack; omega)
-    (by rw [sub_toNat (by unfold cStackSlack at hslack; omega)]; omega)
-  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by omega
+    (by rw [sub_toNat (by unfold cStackSlack at hslack; lia)]; unfold cStackSlack at hslack; lia)
+    (by rw [sub_toNat (by unfold cStackSlack at hslack; lia)]; lia)
+  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by lia
   rw [← h15', ← h14']
   xrun hk
   xcallK hKM.infer with (kargs W y y.x y.σ a.φ (⟨a.hd, y.a.f, y.a.d⟩ : HFD)) (frame := F2)
@@ -103,15 +103,15 @@ theorem r_hg {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) 
   have hrsp := s.regs.rsp.toBitVec.isLt
   have htr := t.regs.rsp.toBitVec.isLt
   have hbpN : s.regs.rbp.toBitVec.toNat = s.regs.rsp.toBitVec.toNat + (g.nd - 4 * g.args.length) := by
-    rw [hbp, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [hbp, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hw1 : WrOK s.regs.rsp.toBitVec 48 := harea.2.2.within (by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; unfold cStackSlack at hslack; omega)
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; unfold cStackSlack at hslack; lia)
   have htf32 : tf < 2 ^ 32 := hltf.lt32 hrep.1.wf
   have hrbx : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec)).toNat = tf := zx32 hax htf32
   have hwB : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := h15' ▸ hacc.1.2.1
   have hSw : WrOK s.regs.r14.toBitVec 4096 := by rw [h14']; exact hacc.1.1
   have hSr : RdOK s.regs.r14.toBitVec 4096 := RdOK.of_wr hSw
-  have htf4 : s.regs.rax.toBitVec.toNat + 1 < g.x.img.us.length := by have := (live_facts hrep.1 hltf).2.1; omega
+  have htf4 : s.regs.rax.toBitVec.toNat + 1 < g.x.img.us.length := by have := (live_facts hrep.1 hltf).2.1; lia
   have hle : LiveE y.σ.store y.a.i := by unfold LiveE; rw [hv0]; rfl
   have hle' : g.σ.store.lbr y.a.i = y.σ.store.lbr y.a.i := lbr_live hext hle
   have hl16 : y.σ.store.lbr y.a.i < 2 ^ 16 := by

@@ -24,7 +24,7 @@ namespace ConLecheX86.F2.Prove.F1.Gap
 variable [XHost] {V : Tables2} {W : RestView}
 
 /-- **`ps_plain` over the text.** -/
-theorem ps_lines_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.ps_plain k) (room : Room) {dc : Nat}
+theorem ps_lines_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.ps_plain k) (room : Room) {dc : Nat}
     (hdc : dc + 88 < 2 ^ 64) (hpg : (pgLineG V W room).Meets dc (Kraken.Labels.label! "pg_line"))
     (hV : TablesKeep2 V) (hD : ∀ st img vi, V.ok st img vi → DeclWordOK2 st img.us) (hWN : NameKeep W)
     (hmka : ConLecheX86.F2.Prove.Store.MkApp.mkAppRC.Meets dc (Kraken.Labels.label! "st_mk_app"))

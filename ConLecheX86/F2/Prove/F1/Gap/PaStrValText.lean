@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.F1.Gap.PaStrVal
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 
 open Kraken.X64
 
@@ -26,16 +26,16 @@ def unreached : Program := ⸨prog|
   retq⸩
 
 /-- The code, and behind it the lines that nothing reaches, are the text's. -/
-theorem code_eq_text : code ++ unreached = ConLecheX86.Text.Version26.fn.pa_strval := by rfl
+theorem code_eq_text : code ++ unreached = ConLecheX86.Text.Version29.fn.pa_strval := by rfl
 
 variable [XHost]
 
 /-- **`pa_strval` meets the appliers' contract** over the id maps of any order. -/
-theorem pa_strval_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.pa_strval k) (V : Tables2) (lr : BitVec 64) {dg : Nat} (hdg : dg + 16 < 2 ^ 64)
+theorem pa_strval_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.pa_strval k) (V : Tables2) (lr : BitVec 64) {dg : Nat} (hdg : dg + 16 < 2 ^ 64)
     (hgap : gapC.Meets 0 (Kraken.Labels.label! "pa_gap")) (hin : ∀ b : String, (ConLecheX86.F2.Prove.Store.internStrVC V b).Meets dg (Kraken.Labels.label! "st_intern_str"))
     (hmk : (ConLecheX86.F2.Prove.Store.mkStrLitVC V lr).Meets dg (Kraken.Labels.label! "st_mk_strlit")) : (litGB V lr).Meets (dg + 16) (Kraken.Labels.label! "pa_strval") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   have hx : ∃ xs, x.r = .strVal xs := by
     have hrg : regs x.r t.noMem := hargs.2.2.2.1

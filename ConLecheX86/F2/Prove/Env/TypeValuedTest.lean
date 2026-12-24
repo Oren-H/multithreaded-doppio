@@ -56,13 +56,13 @@ theorem sort_level {st : Store} (hwf : st.WF) {h u : Handle} (hv : st.viewE? h =
   exact ⟨l, h1, hl⟩
 
 theorem ofNat32_mod {u : Nat} (h : u < 2 ^ 32) : (BitVec.setWidth 64 (BitVec.ofNat 32 u)).toNat % 2 ^ 32 = u := by
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
 
 /-- A tag byte compare. -/
 theorem tag_cmp {w : BitVec 32} {n c : Nat} (hw : w.toNat % 256 = n) (hc : c < 256) :
     (BitVec.setWidth 8 w = BitVec.ofNat 8 c) ↔ n = c := by
   rw [← BitVec.toNat_inj, tag_byte, hw, BitVec.toNat_ofNat]
-  omega
+  lia
 
 variable [XHost]
 
@@ -112,25 +112,25 @@ theorem r_tv {k : Nat} (hk : XInfixAt codeTV k)
   subst hpre
   obtain ⟨hal, hdf, ⟨hdi, hT, hty⟩, hrep, hroom, hacc, harea⟩ := hx
   have hroom16 : x.x.lo.toNat + 16 ≤ s.regs.rsp.toBitVec.toNat := hroom
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 0) (by omega)
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 0) (by lia)
   have hr0 : RdOK s.regs.rsp.toBitVec 8 := by simpa using hsr
   have hE : ∀ a' s', GiveUpAt s.noMem a' s'.noMem → s'.dmem ⊨ anyHeap ∗ R →
       Runs a' s' ((cuts1 "type_valued" typeValuedC x R ra s).Tgt (typeValuedC.Outcome 0 x R ra s) 0) :=
     fun a' s' h hm => Runs.done (Or.inl (giveup_eC h hm))
-  refine wpS_wk (body_of_entry (sig := sigTV) (c := x) (t := s) (by omega)) ?_
+  refine wpS_wk (body_of_entry (sig := sigTV) (c := x) (t := s) (by lia)) ?_
   xrun hk
   refine call_find hef X86WP.tgt_label (Entails.refl _) rfl rfl rfl hdf ⟨rfl, rfl, rfl, rfl⟩ hal hrep (Nat.le_refl _)
     hroom16 hacc harea (n := x.a) ?_ hT hE ?_
   · rw [← hdi]
     show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat = s.regs.rdi.toBitVec.toNat % 2 ^ 32
-    simp only [BitVec.toNat_setWidth]; omega
+    simp only [BitVec.toNat_setWidth]; lia
   intro s1 f1 hf1 hres h1di h19 h110 h111
   clear h1di h19 h110 h111
   have fin : ∀ {st : MachineData} {b : Bool} {f' : Nat}, f' ≤ x.x.f → st.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 8#64 →
       st.df = false → Kraken.X64.SysV.SavedRegs s st → typeValuedM x.x.st x.x.V x.a = b → resB b st →
       st.dmem ⊨ Body x.x R ra s f' → typeValuedC.Outcome 0 x R ra s ⟨st, ra⟩ := by
     intro st b f' h1 h2 h3 h4 h5 h6 h7
-    exact ret_eC (by omega) h2 h3 h4 ⟨rfl, rfl, rfl, rfl⟩ h1 (by show resB (typeValuedM x.x.st x.x.V x.a) st; rw [h5]; exact h6) h7
+    exact ret_eC (by lia) h2 h3 h4 ⟨rfl, rfl, rfl, rfl⟩ h1 (by show resB (typeValuedM x.x.st x.x.V x.a) st; rw [h5]; exact h6) h7
   cases hfv : x.x.V.findV x.x.st x.a with
   | none =>
     rw [hfv] at hres
@@ -147,15 +147,15 @@ theorem r_tv {k : Nat} (hk : XInfixAt codeTV k)
     have hne0 : s1.regs.rax.toBitVec ≠ 0#64 := by
       intro h0
       have := congrArg BitVec.toNat (hax.symm.trans h0)
-      simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at this; omega
+      simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at this; lia
     obtain ⟨e0, e2, -⟩ := off3 hax hgeo (Nat.le_trans ho6 hlim)
-    have i0 : (s1.regs.rax.toBitVec - a).toNat / 8 = o := by omega
-    have i2 : (s1.regs.rax.toBitVec + 16#64 - a).toNat / 8 = o + 2 := by omega
+    have i0 : (s1.regs.rax.toBitVec - a).toNat / 8 = o := by lia
+    have i2 : (s1.regs.rax.toBitVec + 16#64 - a).toNat / 8 = o + 2 := by lia
     obtain ⟨fk, ft, -, -⟩ := crec_fields hc
     have ra0 : RdOK s1.regs.rax.toBitVec 1 := by
-      rw [X86WP.eq_add_of_toNat e0]; exact X86WP.RdOK.of_wr (hwE.sub _ 1 (by omega))
+      rw [X86WP.eq_add_of_toNat e0]; exact X86WP.RdOK.of_wr (hwE.sub _ 1 (by lia))
     have ra16 : RdOK (s1.regs.rax.toBitVec + 16#64) 4 := by
-      rw [X86WP.eq_add_of_toNat e2]; exact X86WP.RdOK.of_wr (hwE.sub _ 4 (by omega))
+      rw [X86WP.eq_add_of_toNat e2]; exact X86WP.RdOK.of_wr (hwE.sub _ 4 (by lia))
     have hB : ∀ f', Body x.x R ra s f' = (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗
         ((StoreCells2 s.regs.r15.toBitVec s.regs.r14.toBitVec x.x.img ∗ ((a ↦₆₄* ws) ∗ Rest) ∗
           FuelCell s.regs.r14.toBitVec f' ∗ LimitCell s.regs.r14.toBitVec x.x.lim ∗ HCells s.regs.r14.toBitVec x.x.hs) ∗
@@ -184,8 +184,8 @@ theorem r_tv {k : Nat} (hk : XInfixAt codeTV k)
     obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp (piResM_view hrep.img.wf hte)
     obtain ⟨htag, hfl, h1, h3, h32⟩ := node_facts ⟨hrep.img.wf2, hrep.img.arena⟩ hv
     have hrB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := hacc.1.arena
-    have hax3 : s2.regs.rax.toBitVec.toNat < x.x.img.us.length := by rw [hax2]; exact Nat.lt_of_lt_of_le (by omega) h3
-    have hax5 : s2.regs.rax.toBitVec.toNat + 2 < x.x.img.us.length := by rw [hax2]; exact Nat.lt_of_lt_of_le (by omega) h3
+    have hax3 : s2.regs.rax.toBitVec.toNat < x.x.img.us.length := by rw [hax2]; exact Nat.lt_of_lt_of_le (by lia) h3
+    have hax5 : s2.regs.rax.toBitVec.toNat + 2 < x.x.img.us.length := by rw [hax2]; exact Nat.lt_of_lt_of_le (by lia) h3
     have hts : (BitVec.setWidth 8 (x.x.img.us.getD s2.regs.rax.toBitVec.toNat 0#32) = 3#8) ↔ tagOf (.e v) = 3 := by
       rw [hax2]; exact tag_cmp htag (by decide)
     unfold Body ECells StoreCells2
@@ -209,7 +209,7 @@ theorem r_tv {k : Nat} (hk : XInfixAt codeTV k)
       have hcl := ConLecheX86.Prove.Lvl.Zeroness.zclass_le lv
       have hz1 : (BitVec.setWidth 32 s3.regs.rax.toBitVec = 1#32) ↔ lv.isAlwaysZero = true := by
         rw [← ConLecheX86.Prove.Lvl.Zeroness.zclass_eq_one_iff, hax4, ← BitVec.toNat_inj]
-        simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+        simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
       unfold Body
       xrun hk
       · refine exit_end fun m hm => ?_

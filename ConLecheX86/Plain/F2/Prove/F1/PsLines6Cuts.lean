@@ -68,8 +68,8 @@ theorem kt_rd {dc : Nat} {x : LsArgs V (withTab W)} {R : SepProp} {ra : Int64} {
     · rw [List.getElem?_eq_none (by show 26 ≤ _; exact h)] at h3; exact absurd h3 (by simp)
   have e : (t.regs.r14.toBitVec + BitVec.ofNat 64 o - (t.regs.r14.toBitVec + 2425240#64)).toNat = o - 2425240 := by
     rw [show t.regs.r14.toBitVec + BitVec.ofNat 64 o - (t.regs.r14.toBitVec + 2425240#64) = BitVec.ofNat 64 o - 2425240#64 by
-      generalize BitVec.ofNat 64 o = y; bv_omega, BitVec.toNat_sub, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-    omega
+      generalize BitVec.ofNat 64 o = y; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), BitVec.toNat_sub, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
+    lia
   have hm := ConLecheX86.Prove.Store.MemRd.of_words64_in (P := LoopMem dc x (LpWords t.regs.r14.toBitVec w v ∗ (KtCells t.regs.r14.toBitVec ∗ R)) ra t q g r)
     (a := t.regs.r14.toBitVec + 2425240#64) (ea := t.regs.r14.toBitVec + BitVec.ofNat 64 o) (ws := ktxt) (off := o - 2425240)
     (by simp only [LoopMem, KtCells]; xent) e h2 hl

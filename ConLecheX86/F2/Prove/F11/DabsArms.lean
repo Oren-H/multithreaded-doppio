@@ -113,7 +113,7 @@ theorem findIdx_some' {l : List Handle} {n c : Nat} (hc : c < l.length) (he : l.
     simp [this]
   · intro j hj
     have := hlt j hj
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some] at this
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia), Option.getD_some] at this
     simp [this]
 
 theorem findIdx_none' {l : List Handle} {n : Nat} (hlt : ∀ j, j < l.length → l.getD j 0 ≠ n) :

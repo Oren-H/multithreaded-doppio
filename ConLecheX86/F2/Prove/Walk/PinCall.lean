@@ -86,7 +86,7 @@ theorem wpS_callPin {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Machi
       (Reserve d (({ s with dmem := m } : MachineData).regs.get64 .rsp - 8) ⋆
         Satisfies (c.pre x (callEntry { s with dmem := m } (Host.addrOf (k + 0 + 1))).noMem ∗
           (memRegion (s.regs.get64 .rsp - BitVec.ofNat 64 D) (D - 8 - d) ∗ F))) := by
-    refine sysv_ret_mem (by omega) (Satisfies.mono ?_ hm)
+    refine sysv_ret_mem (by lia) (Satisfies.mono ?_ hm)
     refine entails_trans hmem ?_
     rw [hcarve]
     show _ ⊢ memRegion (s.regs.get64 .rsp - 8) 8 ∗ memRegion (s.regs.get64 .rsp - 8 - BitVec.ofNat 64 d) d ∗
@@ -116,7 +116,7 @@ theorem wpS_callPin {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Machi
         · rw [he] at hw; exact hw
         · rw [hnm]
           have hj := sat_join_owned (by decide)
-            (sep_mono (fun _ h => h) (fun _ h => sat_join_owned (by omega : d ≤ 2 ^ 64) h) hm')
+            (sep_mono (fun _ h => h) (fun _ h => sat_join_owned (by lia : d ≤ 2 ^ 64) h) hm')
           refine Satisfies.mono ?_ hj
           rw [hcarve]
           generalize memRegion (s.regs.get64 .rsp - 8 - BitVec.ofNat 64 d) d = A

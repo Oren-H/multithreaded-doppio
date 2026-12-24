@@ -26,7 +26,7 @@ theorem zROAcc_blk [XHost] (b : Blk) (h : b.acc) : ROAcc [(b.bb, b.bw)] := ⟨h,
 theorem zlen_dt (ws : List (BitVec 64)) (l k : Nat) (h : l + k ≤ ws.length) :
     ((ws.drop l).take k).length = k := by
   simp only [List.length_take, List.length_drop]
-  omega
+  lia
 
 theorem zgetD_dt (ws : List (BitVec 64)) (l k i : Nat) (hi : i < k) :
     ((ws.drop l).take k).getD i 0#64 = ws.getD (l + i) 0#64 := by
@@ -41,7 +41,7 @@ theorem zu32_dt (ws : List (BitVec 64)) (l k i : Nat) (hi : i / 2 < k) :
   · rename_i h
     simp only [lo32, hg, BitVec.toNat_setWidth, h, Nat.mul_zero, Nat.pow_zero, Nat.div_one]
   · rename_i h
-    have h1 : i % 2 = 1 := by omega
+    have h1 : i % 2 = 1 := by lia
     simp only [hi32, hg, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight,
       Nat.shiftRight_eq_div_pow, h1, Nat.mul_one]
 
@@ -54,7 +54,7 @@ theorem zLpsIn_of_LpsL (b : Blk) (L : BitVec 64) (lps : List Handle)
     (htop : b.top ≤ b.bw.length) (h : b.LpsL L lps) : LpsIn [(b.bb, b.bw)] L lps := by
   unfold Blk.LpsL ConLecheX86.Prove.F1.Decl.LpsAt ConLecheX86.Prove.F1.Decl.lpsWords at h
   obtain ⟨l, hL, hbt, hcnt, hel⟩ := h
-  have hk : l + (lps.length + 2) / 2 ≤ b.bw.length := by omega
+  have hk : l + (lps.length + 2) / 2 ≤ b.bw.length := by lia
   have hlw : ((b.bw.drop l).take ((lps.length + 2) / 2)).length = (lps.length + 2) / 2 :=
     zlen_dt b.bw l ((lps.length + 2) / 2) hk
   have hin : InRO [(b.bb, b.bw)] L ((b.bw.drop l).take ((lps.length + 2) / 2)) := by
@@ -67,7 +67,7 @@ theorem zLpsIn_of_LpsL (b : Blk) (L : BitVec 64) (lps : List Handle)
       rw [hlw]
   unfold LpsIn LpsAt
   refine ⟨(b.bw.drop l).take ((lps.length + 2) / 2), hin, hlw, ?_, fun j hj => ?_⟩
-  · exact (zu32_dt b.bw l ((lps.length + 2) / 2) 0 (by omega)).trans hcnt
-  · exact (zu32_dt b.bw l ((lps.length + 2) / 2) (j + 1) (by omega)).trans (hel j hj)
+  · exact (zu32_dt b.bw l ((lps.length + 2) / 2) 0 (by lia)).trans hcnt
+  · exact (zu32_dt b.bw l ((lps.length + 2) / 2) (j + 1) (by lia)).trans (hel j hj)
 
 end ConLecheX86.F2.Prove.F11.Blk.RbTail

@@ -115,7 +115,7 @@ theorem cmp_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData}
       (((x.pa ↦₆₄ᵣ* x.a) ∗ (x.pb ↦₆₄ᵣ* x.b)) ∗ R)) :
     natCmpC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [natCmpC, BitVec.sub_zero]
   refine SepProp.Satisfies.mono ?_ hm
   exact SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.entails_refl _)
@@ -143,9 +143,9 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
       · exact absurd (BitVec.eq_of_toNat_eq (by rw [h]; rfl)) hne
       · exact h
     have hj : (s.regs.rsi.toBitVec - 1#64).toNat = s.regs.rsi.toBitVec.toNat - 1 := by
-      rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
-    have hja : (s.regs.rsi.toBitVec - 1#64).toNat < x.a.length := by omega
-    have hjb : (s.regs.rsi.toBitVec - 1#64).toNat < x.b.length := by omega
+      rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; lia
+    have hja : (s.regs.rsi.toBitVec - 1#64).toNat < x.a.length := by lia
+    have hjb : (s.regs.rsi.toBitVec - 1#64).toNat < x.b.length := by lia
     have hd : x.a.drop ((s.regs.rsi.toBitVec - 1#64).toNat + 1) =
         x.b.drop ((s.regs.rsi.toBitVec - 1#64).toNat + 1) := by
       rw [hj, Nat.sub_add_cancel hpos]; exact hdrop
@@ -157,16 +157,16 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
       have he : x.a.getD (s.regs.rsi.toBitVec - 1#64).toNat 0#64 =
           x.b.getD (s.regs.rsi.toBitVec - 1#64).toNat 0#64 := by
         have h1 := ult_false hnlt; have h2 := ult_false hngt
-        exact BitVec.eq_of_toNat_eq (by omega)
+        exact BitVec.eq_of_toNat_eq (by lia)
       xcut .loop
       · exact ⟨⟨hsp, hsaved, hdf, hkept, hdi, hdx, hlen, ha53,
-          show (s.regs.rsi.toBitVec - 1#64).toNat ≤ x.a.length by omega,
+          show (s.regs.rsi.toBitVec - 1#64).toNat ≤ x.a.length by lia,
           drop_eq_of_getD_eq x.a x.b _ hja hjb hd he⟩, hrA, hrB, hrS⟩
       · rw [ConLecheX86.WordArrays.wordsRO_splitB _ (s.regs.rsi.toBitVec - 1#64) x.a hja,
           ConLecheX86.WordArrays.wordsRO_splitB _ (s.regs.rsi.toBitVec - 1#64) x.b hjb]
         exact hm
       · show (s.regs.rsi.toBitVec - 1#64).toNat < s.regs.rsi.toBitVec.toNat
-        omega
+        lia
     ·
       rename_i hlt _
       xend
@@ -201,22 +201,22 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
   have hrA : X86WP.RdOK s.regs.rdi.toBitVec (8 * x.a.length) := hdi ▸ hra
   have hrB : X86WP.RdOK s.regs.rdx.toBitVec (8 * x.b.length) := hdx ▸ hrb
   simp only [natCmpC] at hmem
-  have hsn : s.regs.rsi.toBitVec.toNat = x.a.length := by rw [hsi, BitVec.toNat_ofNat]; omega
-  have hcn : s.regs.rcx.toBitVec.toNat = x.b.length := by rw [hcx, BitVec.toNat_ofNat]; omega
+  have hsn : s.regs.rsi.toBitVec.toNat = x.a.length := by rw [hsi, BitVec.toNat_ofNat]; lia
+  have hcn : s.regs.rcx.toBitVec.toNat = x.b.length := by rw [hcx, BitVec.toNat_ofNat]; lia
   xrun hk
   ·
     rename_i hnlt hngt
     have h1 := ult_false hnlt; have h2 := ult_false hngt
     xcut .loop
-    · refine ⟨⟨hsp, hsaved, hdf, hkept, hdi, hdx, by omega, ha53,
-        show s.regs.rsi.toBitVec.toNat ≤ x.a.length by omega, ?_⟩, hrA, hrB, hrS⟩
+    · refine ⟨⟨hsp, hsaved, hdf, hkept, hdi, hdx, by lia, ha53,
+        show s.regs.rsi.toBitVec.toNat ≤ x.a.length by lia, ?_⟩, hrA, hrB, hrS⟩
       show x.a.drop s.regs.rsi.toBitVec.toNat = x.b.drop s.regs.rsi.toBitVec.toNat
-      rw [List.drop_of_length_le (by omega), List.drop_of_length_le (by omega)]
+      rw [List.drop_of_length_le (by lia), List.drop_of_length_le (by lia)]
     · simp only [natCmpC] at hm
       rw [hdi, hdx]
       exact hm
     · show s.regs.rsi.toBitVec.toNat < 2 ^ 64
-      omega
+      lia
   ·
     rename_i hlt _
     have h1 := ult_true hlt
@@ -225,7 +225,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
     rw [hsp] at hm
     refine cmp_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept ?_ hm
     show (0#64 : BitVec 64).toNat = _
-    rw [ordCode_lt (natOfWords_lt_of_length_lt x.a x.b hcb (by omega))]; rfl
+    rw [ordCode_lt (natOfWords_lt_of_length_lt x.a x.b hcb (by lia))]; rfl
   ·
     rename_i _ hgt
     have h1 := ult_true hgt
@@ -234,13 +234,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
     rw [hsp] at hm
     refine cmp_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept ?_ hm
     show (2#64 : BitVec 64).toNat = _
-    rw [ordCode_gt (natOfWords_lt_of_length_lt x.b x.a hca (by omega))]; rfl
+    rw [ordCode_gt (natOfWords_lt_of_length_lt x.b x.a hca (by lia))]; rfl
 
 /-- **`nat_cmp` meets its contract** on every host that holds its code, at every placement `k`. -/
 theorem natCmp_meets_code {k : Nat} (hk : XInfixAt code k) :
     natCmpC.Meets 0 (Kraken.Labels.label! "nat_cmp") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label
     (fun | .entry => r_entry hk x R ra t | .loop => r_loop hk x R ra t)

@@ -58,7 +58,7 @@ theorem rdIn {lo hi a : BitVec 64} {n : Nat} (hwr : WrOK lo (hi.toNat - lo.toNat
     (h1 : lo.toNat ≤ a.toNat) (h2 : a.toNat + n ≤ hi.toNat) : RdOK a n := by
   refine RdOK.within_wr hwr ?_
   rw [BitVec.toNat_sub_of_le (BitVec.le_def.mpr h1)]
-  omega
+  lia
 
 /-- A read-only u32 run is one u32 chunk. -/
 theorem chunk32 {a : BitVec 64} {vs : List (BitVec 32)} (hr : RdOK a (4 * vs.length)) :
@@ -84,15 +84,15 @@ theorem inRO_sub {R : RO} {a : BitVec 64} {x : List (BitVec 64)} (h : InRO R a x
   refine ⟨c, hc, o' + o, ?_, ?_, ?_⟩
   · rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat, Nat.mul_add]
   · simp only [List.length_take, List.length_drop]
-    omega
-  · have hl : ((x.drop o).take n).length = n := by simp only [List.length_take, List.length_drop]; omega
+    lia
+  · have hl : ((x.drop o).take n).length = n := by simp only [List.length_take, List.length_drop]; lia
     rw [hl]
     apply List.ext_getElem
-    · simp only [List.length_take, List.length_drop]; omega
+    · simp only [List.length_take, List.length_drop]; lia
     · intro j h1 h2
       simp only [List.length_take, List.length_drop] at h1 h2
       simp only [List.getElem_take, List.getElem_drop]
-      rw [List.getElem_of_eq h3 (show o + j < x.length by omega)]
+      rw [List.getElem_of_eq h3 (show o + j < x.length by lia)]
       simp only [List.getElem_take, List.getElem_drop, Nat.add_assoc]
 
 omit [XHost] in
@@ -100,7 +100,7 @@ theorem u32In_take {R32 : Dgen.RO32} {a : BitVec 64} {hs : List Handle} (h : Dge
     Dgen.U32In R32 a (hs.take n) := by
   obtain ⟨ws, ⟨c, hc, o, ha, hl, hw⟩, hm⟩ := h
   refine ⟨ws.take n, ⟨c, hc, o, ha, ?_, ?_⟩, ?_⟩
-  · simp only [List.length_take]; omega
+  · simp only [List.length_take]; lia
   · rw [List.length_take]
     conv => lhs; rw [hw]
     rw [List.take_take]
@@ -127,10 +127,10 @@ theorem flat_idx {α : Type} : ∀ (L : List (List α)) (t : Nat) (ht : t < L.le
     obtain ⟨h1, h2⟩ := flat_idx L t ht'
     simp only [List.take_succ_cons, List.map_cons, List.sum_cons, List.flatten_cons, List.getElem_cons_succ,
       List.length_append]
-    refine ⟨by omega, fun j hj => ?_⟩
-    rw [List.getElem?_append_right (by omega)]
+    refine ⟨by lia, fun j hj => ?_⟩
+    rw [List.getElem?_append_right (by lia)]
     rw [show l.length + ((L.take t).map List.length).sum + j - l.length =
-      ((L.take t).map List.length).sum + j by omega]
+      ((L.take t).map List.length).sum + j by lia]
     exact h2 j hj
 
 omit [XHost] in
@@ -165,18 +165,18 @@ theorem cs_slice {R : RO} {b : Blk} {pa : BitVec 64} {p : BlockShape} {lv : Hand
     rw [List.getElem?_eq_getElem h1, List.getElem?_eq_getElem hj] at this
     exact Option.some.inj this
   refine ⟨(cwS.drop (3 * (msCtor0 mw t).toNat)).take (3 * m.ctors.length), ?_, ⟨?_, fun j hj => ?_⟩, fun j hj => ?_⟩
-  · have := inRO_sub hG.cwIn (3 * (msCtor0 mw t).toNat) (3 * m.ctors.length) (by omega)
-    rwa [show 8 * (3 * (msCtor0 mw t).toNat) = 24 * (msCtor0 mw t).toNat by omega] at this
-  · simp only [List.length_take, List.length_drop]; omega
-  · have h1 : (msCtor0 mw t).toNat + j < p.allCtors.length := by omega
+  · have := inRO_sub hG.cwIn (3 * (msCtor0 mw t).toNat) (3 * m.ctors.length) (by lia)
+    rwa [show 8 * (3 * (msCtor0 mw t).toNat) = 24 * (msCtor0 mw t).toNat by lia] at this
+  · simp only [List.length_take, List.length_drop]; lia
+  · have h1 : (msCtor0 mw t).toNat + j < p.allCtors.length := by lia
     obtain ⟨e1, e2, e3⟩ := hcw.2 _ h1
     rw [hget j hj h1] at e1 e2 e3
     have g1 : ((cwS.drop (3 * (msCtor0 mw t).toNat)).take (3 * m.ctors.length)).getD (3 * j) 0#64 =
         cwS.getD (3 * ((msCtor0 mw t).toNat + j)) 0#64 := by
-      rw [getD_slice _ _ _ _ (by omega)]; congr 1; omega
+      rw [getD_slice _ _ _ _ (by lia)]; congr 1; lia
     have g2 : ((cwS.drop (3 * (msCtor0 mw t).toNat)).take (3 * m.ctors.length)).getD (3 * j + 1) 0#64 =
         cwS.getD (3 * ((msCtor0 mw t).toNat + j) + 1) 0#64 := by
-      rw [getD_slice _ _ _ _ (by omega)]; congr 1; omega
+      rw [getD_slice _ _ _ _ (by lia)]; congr 1; lia
     refine ⟨?_, ?_, ?_⟩
     · show (BitVec.setWidth 32 (((cwS.drop (3 * (msCtor0 mw t).toNat)).take (3 * m.ctors.length)).getD (3 * j)
         0#64)).toNat = _
@@ -187,12 +187,12 @@ theorem cs_slice {R : RO} {b : Blk} {pa : BitVec 64} {p : BlockShape} {lv : Hand
     · show (BitVec.setWidth 32 (((cwS.drop (3 * (msCtor0 mw t).toNat)).take (3 * m.ctors.length)).getD
         (3 * j + 1) 0#64)).toNat = _
       rw [g2]; exact e3
-  · have h1 : (msCtor0 mw t).toNat + j < p.allCtors.length := by omega
+  · have h1 : (msCtor0 mw t).toNat + j < p.allCtors.length := by lia
     have e := hG.csLps _ h1
     rw [hget j hj h1] at e
     have g3 : ((cwS.drop (3 * (msCtor0 mw t).toNat)).take (3 * m.ctors.length)).getD (3 * j + 2) 0#64 =
         cwS.getD (3 * ((msCtor0 mw t).toNat + j) + 2) 0#64 := by
-      rw [getD_slice _ _ _ _ (by omega)]; congr 1; omega
+      rw [getD_slice _ _ _ _ (by lia)]; congr 1; lia
     show Dgen.LpsBoth R b (((cwS.drop (3 * (msCtor0 mw t).toNat)).take (3 * m.ctors.length)).getD (3 * j + 2)
       0#64) _
     rw [g3]; exact e
@@ -204,14 +204,14 @@ theorem flat8 : ∀ (tms : List (List (BitVec 64))), (∀ tm ∈ tms, tm.length 
   | tm :: tms, h => by
     have h0 : tm.length = 8 := h tm (by simp)
     obtain ⟨hl, hs⟩ := flat8 tms (fun t ht => h t (by simp [ht]))
-    refine ⟨by simp [hl, h0]; omega, fun c hc => ?_⟩
+    refine ⟨by simp [hl, h0]; lia, fun c hc => ?_⟩
     cases c with
     | zero =>
       simp only [List.flatten_cons, Nat.mul_zero, List.drop_zero, List.getElem_cons_zero]
       rw [show (8 : Nat) = tm.length from h0.symm, List.take_left]
     | succ c =>
       simp only [List.flatten_cons, List.getElem_cons_succ]
-      rw [show 8 * (c + 1) = tm.length + 8 * c by omega, ← List.drop_drop, List.drop_left]
+      rw [show 8 * (c + 1) = tm.length + 8 * c by lia, ← List.drop_drop, List.drop_left]
       exact hs c (by simpa using hc)
 
 /-- What a class's TMAJ (made by `ib_target_major_of`) and its lists give, beside its 8 words. -/
@@ -257,9 +257,9 @@ theorem rest_freeze (x : G4.P4.MjA) (b : Blk) {lo hi : BitVec 64} (hwr : WrOK lo
     dsimp only at hC
     rw [pure_sepConj] at hC
     obtain ⟨⟨hcs, hloc, hc1, hc2⟩, hC⟩ := hC
-    have hrI : RdOK r (4 * avs.length) := rdIn hwr hr (by omega)
+    have hrI : RdOK r (4 * avs.length) := rdIn hwr hr (by lia)
     have hrC : RdOK c (8 * (BitVec.ofNat 64 v.ctors.length :: cw).length) :=
-      rdIn hwr (by omega) (by simp only [List.length_cons]; omega)
+      rdIn hwr (by lia) (by simp only [List.length_cons]; lia)
     have := ((NestSt.Freezes.words32 r avs).mono (entails_trans (chunk32 hrI) CA.of_chunks)).sepConj
       ((frzMemDrop (r + BitVec.ofNat 64 (4 * avs.length))
           (c.toNat - (r + BitVec.ofNat 64 (4 * avs.length)).toNat)).sepConj
@@ -277,7 +277,7 @@ theorem rest_freeze (x : G4.P4.MjA) (b : Blk) {lo hi : BitVec 64} (hwr : WrOK lo
       exact u32In_take ⟨avs, ⟨(r, avs), hm32, 0, by simp, by simp, by simp⟩, rfl⟩ _
     · rw [htc]
       exact ⟨(c, BitVec.ofNat 64 v.ctors.length :: cw), hmC, 1, by simp,
-        by simp only [List.length_cons]; omega, by simp⟩
+        by simp only [List.length_cons]; lia, by simp⟩
     · rw [hm] at hs
       exact absurd hs (by decide)
 
@@ -300,7 +300,7 @@ theorem segs_facts (x : G4.P4.MjA) : ∀ (ms : List TargetMajor) (tms : List (Li
     obtain ⟨h3, h4, -, -, -, hh4⟩ := hh2
     obtain ⟨h5, h6, -, -, -, hh6⟩ := hh4
     obtain ⟨hl, h8, hle⟩ := segs_facts x vs tms q2 r' h6 hh6
-    refine ⟨by simp [hl], ?_, by omega⟩
+    refine ⟨by simp [hl], ?_, by lia⟩
     intro t ht
     rcases List.mem_cons.mp ht with rfl | ht
     · exact hok.len
@@ -334,9 +334,9 @@ theorem segs_freeze (x : G4.P4.MjA) (b : Blk) {lo hi r' : BitVec 64} (hwr : WrOK
       rw [BitVec.toNat_add]
       have := q.isLt
       simp only [BitVec.toNat_ofNat]
-      omega
-    have := ((frzWordsDrop r tm).sepConj ((rest_freeze x b hwr v tm (r + 64#64) q (by omega) (by omega)).sepConj
-      ((frzMemDrop q (q2.toNat - q.toNat)).sepConj (segs_freeze x b hwr hhi vs tms q2 (by omega)))))
+      lia
+    have := ((frzWordsDrop r tm).sepConj ((rest_freeze x b hwr v tm (r + 64#64) q (by lia) (by lia)).sepConj
+      ((frzMemDrop q (q2.toNat - q.toNat)).sepConj (segs_freeze x b hwr hhi vs tms q2 (by lia)))))
       h ⟨h1, h234, hd1, hu1, hT, h2, h34, hd2, hu2, hM, h3, h4, hd3, hu3, hQ, hS⟩
     refine ⟨this.1, ?_⟩
     have J := entails_trans (sepConj_mono_right (sepConj_mono_right CA.join))
@@ -373,10 +373,10 @@ theorem ms_freeze (x : G4.P4.MjA) (b : Blk) {ms : List TargetMajor} {tms : List 
   have hst : (x.O + BitVec.ofNat 64 (64 * x.keys.length)).toNat = x.O.toNat + 64 * x.keys.length := by
     rw [BitVec.toNat_add, BitVec.toNat_ofNat]
     have := r'.isLt
-    rw [Nat.mod_eq_of_lt (a := 64 * x.keys.length) (by omega), Nat.mod_eq_of_lt (by omega)]
-  have hrd : RdOK x.O (8 * tms.flatten.length) := rdIn hwr hlo (by rw [hfl, htl]; omega)
+    rw [Nat.mod_eq_of_lt (a := 64 * x.keys.length) (by lia), Nat.mod_eq_of_lt (by lia)]
+  have hrd : RdOK x.O (8 * tms.flatten.length) := rdIn hwr hlo (by rw [hfl, htl]; lia)
   have := ((NestSt.Freezes.words64 x.O tms.flatten).mono (chunk64 hrd)).sepConj
-    (segs_freeze x b hwr hhi ms tms _ (by rw [hst]; omega)) h ⟨h1, h2, hd, hu, hA, hS⟩
+    (segs_freeze x b hwr hhi ms tms _ (by rw [hst]; lia)) h ⟨h1, h2, hd, hu, hA, hS⟩
   refine ⟨this.1, ?_⟩
   have h0 : (Chunks (fun R _ => (x.O, tms.flatten) ∈ R) ∗ (SepProp.emp ∗
       CA (fun R R32 => ∀ c (hc : c < ms.length) (hc' : c < tms.length), MsC x b R R32 ms[c] tms[c]))).holds
@@ -386,15 +386,15 @@ theorem ms_freeze (x : G4.P4.MjA) (b : Blk) {ms : List TargetMajor} {tms : List 
     (entails_refl _))) (entails_trans (sepConj_mono_right CA.join) CA.join) _ h0
   refine CA.mono ?_ _ J
   rintro R R32 ⟨hAr, hZ, hΨ⟩ hG hU c hc
-  have hc' : c < tms.length := by omega
+  have hc' : c < tms.length := by lia
   obtain ⟨hok, hpf, hnf, hpv, hnv, hK⟩ := hΨ c hc hc'
   obtain ⟨hds, cw, hcw, hcs, hlps, hlpe⟩ := hK hG hU
   have h8c : tms[c].length = 8 := h8 _ (List.getElem_mem hc')
   refine ⟨tms[c], cw, [], ?_, hok, hds, ?_, hcw, hcs, hlps, hlpe, ?_, ?_, ?_⟩
   · refine ⟨(x.O, tms.flatten), hAr, 8 * c, ?_, ?_, ?_⟩
     · show x.O + BitVec.ofNat 64 (64 * c) = x.O + BitVec.ofNat 64 (8 * (8 * c))
-      rw [show 8 * (8 * c) = 64 * c by omega]
-    · rw [h8c, hfl]; omega
+      rw [show 8 * (8 * c) = 64 * c by lia]
+    · rw [h8c, hfl]; lia
     · show tms[c] = (tms.flatten.drop (8 * c)).take tms[c].length
       rw [h8c, hsl c hc']
   · rw [hpf, hpv]; exact hU

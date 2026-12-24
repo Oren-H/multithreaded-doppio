@@ -76,8 +76,8 @@ theorem kid_callE [XHost] {V : Tables2} {dm dd : Nat} (he : GoEBelow V dm dd)
       wpS rest Q Ex (afterCall s s') (Satisfies (memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - 40)) (dd - 40) ∗
         (cellsAtW x s.regs.r15.toBitVec s.regs.r14.toBitVec ⟨st', img', vi', gen', ws'⟩ cw ∗ F)))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q Ex s (Satisfies P) := by
-  refine wpS_callR' (x := kidArgsW x c E cw) (D := dd - 40) (F := F) htgt (he (dd - 48) (by omega)) (by omega)
-    (by omega) hmem hal hdf hargs ?_ ?_ hacc hstk
+  refine wpS_callR' (x := kidArgsW x c E cw) (D := dd - 40) (F := F) htgt (he (dd - 48) (by lia)) (by lia)
+    (by lia) hmem hal hdf hargs ?_ ?_ hacc hstk
   · intro s' _
     refine wpS_open6 (fun st' img' vi' gen' ws' c' hφ => ?_)
     obtain ⟨hrun, hok', hvok', hva', hgr, hwl', hm', hsl', hc', hg'⟩ := hφ

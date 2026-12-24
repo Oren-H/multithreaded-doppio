@@ -184,10 +184,10 @@ theorem keyW_room (A : BitVec 64) (k : NestKey) (nPc : Nat) : KeyW A k nPc ⊢ R
   refine Entails.pure_left fun h => ?_
   obtain ⟨-, -, hnPc, hlen, -⟩ := h
   refine entails_trans ?_ (memRegion_entails_roomBytes _ _)
-  rw [memRegion_split A 24 (4 * nPc) (by omega)]
+  rw [memRegion_split A 24 (4 * nPc) (by lia)]
   refine sepConj_mono (Cells233.words64_region _ A (by simp)) ?_
   have h32 := Cells233.words32_region (k.ds.map (BitVec.ofNat 32)) (A + 24#64)
-    (by rw [List.length_map, hlen]; omega)
+    (by rw [List.length_map, hlen]; lia)
   rw [List.length_map, hlen] at h32
   exact h32
 

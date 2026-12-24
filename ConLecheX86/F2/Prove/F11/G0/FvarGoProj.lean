@@ -25,7 +25,7 @@ omit [XHost] in
 theorem sw_ofNat {y : Nat} (hy : y < 2 ^ 32) : BitVec.setWidth 64 (BitVec.ofNat 32 y) = BitVec.ofNat 64 y := by
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem cuts_pre_write (n : Nat) (x : WalkArgs) (R : SepProp) (ra : Int64) (t : MachineData) (r : Nat)
     (mws' : List (BitVec 64)) (s : MachineData) :
@@ -48,42 +48,42 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (n : Nat)
   obtain ⟨hwf, har, hn, h32, hve, hwk, hrbx⟩ := id hargs
   obtain ⟨hB, h56, h532, h928, hW, hSA⟩ := id hacc
   obtain ⟨hml0, hmok0, hmst0, hslack, hwb⟩ := id hwk
-  have hlo32 : x.lo.toNat + 32 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have hlo32 : x.lo.toNat + 32 ≤ t.regs.rsp.toBitVec.toNat := by lia
   have hr8 := t.regs.rsp.toBitVec.isLt
   have hvb : x.st.viewE? s.regs.rbp.toBitVec.toNat = some (.proj sn i y) := by rw [hbp]; exact hv
   have hlen := har.len
   obtain ⟨hs1, hs2⟩ := viewE_span hwf har hvb
   have hs2' : s.regs.rbp.toBitVec.toNat + (Node.e (.proj sn i y)).units ≤ x.ws.length := hs2
   have hu : (Node.e (.proj sn i y)).units = 8 := rfl
-  have hix : s.regs.rbp.toBitVec.toNat + 3 < x.ws.length := by omega
+  have hix : s.regs.rbp.toBitVec.toNat + 3 < x.ws.length := by lia
   obtain ⟨hys, hy3⟩ := echildP hwf.toWF hv
   have hy3' : y + 3 ≤ t.regs.rdi.toBitVec.toNat := hy3
   have hsn : sn < t.regs.rdi.toBitVec.toNat := hwf.toWF.kids_lt (node_of_viewE hv) sn (by simp [Node.kids])
   have hrb : s.regs.rbp.toBitVec.toNat = t.regs.rdi.toBitVec.toNat := by rw [hbp]
   have hfd2 : u64At x.ws (s.regs.rbp.toBitVec.toNat + 2) = pack sn y := (viewE_fields har hvb).1
   have hfd : x.ws.getD (s.regs.rbp.toBitVec.toNat + 3) 0#32 = BitVec.ofNat 32 y :=
-    (u64At_pack hfd2 (by omega) (by omega)).2
+    (u64At_pack hfd2 (by lia) (by lia)).2
   have hfp := fvP_proj hwf.toWF hv
   rw [frameMem_call hsp]
   unfold CallMem
   rw [← h15]
   rw [← h15] at hB
-  have hix' : s.regs.rbp.toBitVec.toNat < x.ws.length := by omega
+  have hix' : s.regs.rbp.toBitVec.toNat < x.ws.length := by lia
   xrun hk
-  rw [hfd, sw_ofNat (by omega)]
+  rw [hfd, sw_ofNat (by lia)]
   have hS24 : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 24 := by
-    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   refine wpS_conseq (M' := Satisfies (CallMem s.regs.rsp.toBitVec t.regs.r12.toBitVec t.regs.rbp.toBitVec
     s.regs.r15.toBitVec t.regs.r14.toBitVec x R ra x.mws)) (fun m hm => by unfold CallMem; xsep hm) ?_
   refine call_go ih (by xtgt) (hS := by xnormt; try rfl) (hdf := by fxs hdf) (hrdi := by xnormt; try rfl)
     (hbx := by xnormt; rw [hbx]; exact hrbx) (hB15 := by xnormt; try rfl) (hT14 := by xnormt; rw [h14])
     (h14 := by fxs h14) (h15 := by fxs h15)
     (hkept := ⟨by fxs hkept.1, by fxs hkept.2.1, by fxs hkept.2.2.1, by fxs hkept.2.2.2⟩)
-    (hal := by omega)
+    (hal := by lia)
     (hSA := by
-      rw [hsp, show t.regs.rsp.toBitVec - 24#64 - 8#64 = t.regs.rsp.toBitVec - BitVec.ofNat 64 32 by bv_omega]
-      exact hSA.below (by omega))
-    hwf har (by omega) (by omega) hys hwk hB h56 h532 h928 hW ?_
+      rw [hsp, show t.regs.rsp.toBitVec - 24#64 - 8#64 = t.regs.rsp.toBitVec - BitVec.ofNat 64 32 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+      exact hSA.below (by lia))
+    hwf har (by lia) (by lia) hys hwk hB h56 h532 h928 hW ?_
   intro σ' mws1 hwa hres
   xrun hk
   fcutm (Cut.write (fvP x.st t.regs.rdi.toBitVec.toNat) mws1)

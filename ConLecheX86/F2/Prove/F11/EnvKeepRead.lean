@@ -38,6 +38,20 @@ theorem kDeclKeep_memoU (L : Lim2) (fe : EnvV) (e : Bool) (sl : Slot) {body : Na
       exact kDeclKeep_bind (kDeclKeep_putUM L fe e sl i r) (fun _ => kDeclKeep_pure _)
   · exact hb d i
 
+theorem kDeclKeep_memoW (L : Lim2) (fe : EnvV) (e : Bool) {body : Nat → Handle → RM Handle} (hb : ∀ d i, KDeclKeep (body d i)) (d : Nat) (i : Handle) :
+    KDeclKeep (memoWF2 L fe e body d i) := by
+  unfold memoWF2
+  refine kDeclKeep_bind (kDeclKeep_of_stateSame (kStateSame_probeU fe e .whnf i)) (fun o => ?_)
+  split
+  · exact kDeclKeep_pure _
+  · refine kDeclKeep_bind (kDeclKeep_of_stateSame kStateSame_get) (fun _ => kDeclKeep_bind (hb d i) (fun r => ?_))
+    refine kDeclKeep_bind ?_ (fun _ => kDeclKeep_pure _)
+    unfold putWMF2
+    refine kDeclKeep_bind (kDeclKeep_of_stateSame kStateSame_get) (fun _ => ?_)
+    split
+    · exact kDeclKeep_putUM L fe e .whnf i r
+    · exact kDeclKeep_modify (fun s => by rw [ConLecheX86.Link.RState.xPutW_store])
+
 theorem knotH_keeps (L : Lim2) (fe : EnvV) {B : Bodies} (hB : BodiesKeep B) :
     ∀ (f : Nat) (e : Bool), KnotKeeps (knotHF2 L fe B f e)
   | 0, _ => knotKeeps_exhausted
@@ -54,7 +68,7 @@ theorem knotH_keeps (L : Lim2) (fe : EnvV) {B : Bodies} (hB : BodiesKeep B) :
     refine kDeclKeep_bind (kDeclKeep_of_stateSame kStateSame_get) (fun _ => ?_)
     split
     · exact kDeclKeep_pure _
-    · exact kDeclKeep_memoU L fe e .whnf (fun d i => hB.whnf e _ (knotH_keeps L fe hB f e) d i) d i
+    · exact kDeclKeep_memoW L fe e (fun d i => hB.whnf e _ (knotH_keeps L fe hB f e) d i) d i
 
 end F2Knot
 

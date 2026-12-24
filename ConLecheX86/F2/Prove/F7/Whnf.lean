@@ -38,6 +38,17 @@ def getC (probeW : EnvV → Bool → Handle → RM (Option Handle)) (ng : Nat) :
 def putC (putW : EnvV → Bool → Handle → Handle → RM Unit) (np : Nat) : Contract (KArgs V ConLecheX86.Prove.F7.Whnf.HV) :=
   rmC V { regs := ConLecheX86.Prove.F7.Whnf.putRegs, res := fun _ _ _ => True, need := np } (fun p fe e => putW fe e p.h p.v) fuelTop
 
+structure HVC where
+  h : Handle
+  v : Handle
+  c : BitVec 64
+
+def putWRegs (σ : RState) (p : HVC) (t : MachineData) : Prop :=
+  t.regs.rdi.toBitVec.toNat = p.h ∧ t.regs.rdx.toBitVec.toNat = p.v ∧ t.regs.r11.toBitVec = p.c ∧ LiveE σ.store p.h ∧ LiveE σ.store p.v
+
+def putWC (putW : EnvV → Bool → BitVec 64 → Handle → Handle → RM Unit) (np : Nat) : Contract (KArgs V HVC) :=
+  rmC V { regs := putWRegs, res := fun _ _ _ => True, need := np } (fun p fe e => putW fe e p.c p.h p.v) fuelTop
+
 def rnC (nr f : Nat) : Contract (KArgs V HD) :=
   rmC V { regs := ConLecheX86.Prove.F7.HD.regs, res := ConLecheX86.Prove.F7.resOH, need := nr } (fun x fe e => M3c.reduceNatHMkF2 (K fe f e) fe x.d x.i) f
 

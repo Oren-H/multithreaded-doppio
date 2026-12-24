@@ -73,18 +73,18 @@ theorem r_loopE {k : Nat} (hk : XInfixAt code k) (nd nh nr nc : Nat)
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 120) % 2 ^ 64 := by
       rw [htsp, BitVec.toNat_add]; rfl
     have := s.regs.rsp.toBitVec.isLt
-    omega
+    lia
   xrun hk
   case ht =>
     have hz : s.regs.rbp.toBitVec = s.regs.r13.toBitVec := by assumption
     have hiN : g.i = nmin a.a := by
       have : s.regs.rbp.toBitVec.toNat = s.regs.r13.toBitVec.toNat := by rw [hz]
-      omega
+      lia
     xcut (.exitE g)
     refine And.intro ?_ (henv)
     · exact ⟨hfr, hiN ▸ hdone⟩
     · exact hm
-    · omega
+    · lia
   case h.hf =>
     have hz : ¬ (s.regs.rbp.toBitVec = s.regs.r13.toBitVec) := by
       rename_i hne; exact beq_eq_false_iff_ne.1 hne
@@ -93,13 +93,13 @@ theorem r_loopE {k : Nat} (hk : XInfixAt code k) (nd nh nr nc : Nat)
       · exact h
       · exact absurd (by
           apply BitVec.eq_of_toNat_eq
-          omega) hz
+          lia) hz
     have hdsA : g.i < a.a.M.ds.length := by
       have : nmin a.a ≤ a.a.M.ds.length := Nat.min_le_left _ _
-      omega
+      lia
     have hedsB : g.i < a.a.eds.length := by
       have : nmin a.a ≤ a.a.eds.length := Nat.min_le_right _ _
-      omega
+      lia
     have howe : Owe T a.a a.fe a.σ (tpdStepAt T a.a a.fe g.i) g.σ :=
       owe_step T a.a a.fe g.i a.σ g.σ hdsA hedsB hdone
     refine wpS_cutMem_open T a R ra t g _ fun vs ws hok => ?_
@@ -110,11 +110,11 @@ theorem r_loopE {k : Nat} (hk : XInfixAt code k) (nd nh nr nc : Nat)
     rw [roWordAt s.regs.rbx.toBitVec g.tm 3 h3]
     xrun hk
     have hlen : vs.length = a.a.M.ds.length := by rw [← hvs, List.length_map]
-    have hlt : s.regs.rbp.toBitVec.toNat < vs.length := by omega
+    have hlt : s.regs.rbp.toBitVec.toNat < vs.length := by lia
     rw [words32RO_splitB _ s.regs.rbp.toBitVec vs hlt]
     xrun hk
     have hePair : (vs.getD s.regs.rbp.toBitVec.toNat 0#32).toNat = pairA a.a g.i := by
-      have hlt' : g.i < vs.length := by omega
+      have hlt' : g.i < vs.length := by lia
       simp only [pairA, ← hvs, hrbp, List.getD_eq_getElem?_getD, List.getElem?_map,
         List.getElem?_eq_getElem hlt', Option.map_some, Option.getD_some]
     have hLive : LiveE g.σ.store (pairA a.a g.i) := by
@@ -132,16 +132,16 @@ theorem r_loopE {k : Nat} (hk : XInfixAt code k) (nd nh nr nc : Nat)
     case hn => exact Nat.le_trans hφ hφt
     case htop => exact Nat.le_trans hφ hφt
     case hlo => exact hlim
-    case hneed => show a.lo.toNat + nh + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+    case hneed => show a.lo.toNat + nh + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
     case hacc => exact hka
     case hxacc => trivial
     case harea =>
-      have := harea.below (n := 128) (by omega)
+      have := harea.below (n := 128) (by lia)
       rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 128 = s.regs.rsp.toBitVec - 8#64 by
         apply BitVec.eq_of_toNat_eq
         simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-        omega] at this
-    case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; omega
+        lia] at this
+    case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; lia
     case hdf => exact hdf
     case hend =>
       intro ra' a' s' hg' hm'
@@ -172,9 +172,9 @@ theorem r_loopE {k : Nat} (hk : XInfixAt code k) (nd nh nr nc : Nat)
           rw [← hrbx, roWordAt s.regs.rbx.toBitVec g.tm 3 h3,
             words32RO_splitB _ s.regs.rbp.toBitVec vs hlt]
           simp only [show (8 * 3 : Nat) = 24 from rfl, show (3 + 1 : Nat) = 4 from rfl]
-          rw [show s.regs.rbx.toBitVec + 24#64 + 8#64 = s.regs.rbx.toBitVec + 32#64 from by bv_omega]
+          rw [show s.regs.rbx.toBitVec + 24#64 + 8#64 = s.regs.rbx.toBitVec + 32#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
           xent
-        · omega
+        · lia
       ·
         have hv := resB_false hres1 (by assumption)
         subst hv
@@ -198,9 +198,9 @@ theorem r_loopE {k : Nat} (hk : XInfixAt code k) (nd nh nr nc : Nat)
           rw [← hrbx, roWordAt s.regs.rbx.toBitVec g.tm 3 h3,
             words32RO_splitB _ s.regs.rbp.toBitVec vs hlt]
           simp only [show (8 * 3 : Nat) = 24 from rfl, show (3 + 1 : Nat) = 4 from rfl]
-          rw [show s.regs.rbx.toBitVec + 24#64 + 8#64 = s.regs.rbx.toBitVec + 32#64 from by bv_omega]
+          rw [show s.regs.rbx.toBitVec + 24#64 + 8#64 = s.regs.rbx.toBitVec + 32#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
           xent
-        · omega
+        · lia
 
 end
 end ConLecheX86.F2.Prove.F11.PartTpd

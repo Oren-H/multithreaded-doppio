@@ -18,7 +18,7 @@ theorem and_m16 (x c : BitVec 64) (hc : c = BitVec.allOnes 64 <<< 4) : (x &&& c)
   rw [← BitVec.shiftLeft_ushiftRight, BitVec.toNat_shiftLeft, BitVec.toNat_ushiftRight, Nat.shiftLeft_eq,
     Nat.shiftRight_eq_div_pow]
   have := x.isLt
-  rw [Nat.mod_eq_of_lt (by omega)]
+  rw [Nat.mod_eq_of_lt (by lia)]
 
 variable [XHost]
 

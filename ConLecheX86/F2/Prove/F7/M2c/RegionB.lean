@@ -225,7 +225,7 @@ structure Spine (st : Store) (tm hd : Handle) (v : NodeE) (margs : List Handle) 
 
 /-- The K tail: the head is no constant node. -/
 theorem kTail_notConst {rlc : Handle} {cvj : CValH} {cnP : Nat} {T : Handle} {σ σ₂ : RState} {tm hd : Handle}
-    {v : NodeE} {margs : List Handle} {t0 : Handle} {σ₁ : RState} (h1 : k.inferIO d major σ = .ok (t0, σ₁)) (h2 : k.whnf d t0 σ₁ = .ok (tm, σ₂)) (hs : Spine σ₂.store tm hd v margs)
+    {v : NodeE} {margs : List Handle} {t0 : Handle} {σ₁ : RState} (h1 : asks (k.inferIO d major) σ = .ok (t0, σ₁)) (h2 : k.whnf d t0 σ₁ = .ok (tm, σ₂)) (hs : Spine σ₂.store tm hd v margs)
     (hnc : ∀ n us, v ≠ .const n us) :
     kTail fe eager k d major rlc cvj cnP T σ = (pure (.stuck major) : RM MajorViewH) σ₂ := by
   unfold kTail
@@ -234,7 +234,7 @@ theorem kTail_notConst {rlc : Handle} {cvj : CValH} {cnP : Nat} {T : Handle} {σ
 
 /-- The K tail at a constant head `T' ust`: a test fails (the family, the level count, the parameters). -/
 theorem kTail_stuck {rlc : Handle} {cvj : CValH} {cnP : Nat} {T : Handle} {σ σ₂ : RState} {tm hd : Handle}
-    {T' ust : Handle} {us margs : List Handle} {t0 : Handle} {σ₁ : RState} (h1 : k.inferIO d major σ = .ok (t0, σ₁)) (h2 : k.whnf d t0 σ₁ = .ok (tm, σ₂))
+    {T' ust : Handle} {us margs : List Handle} {t0 : Handle} {σ₁ : RState} (h1 : asks (k.inferIO d major) σ = .ok (t0, σ₁)) (h2 : k.whnf d t0 σ₁ = .ok (tm, σ₂))
     (hs : Spine σ₂.store tm hd (.const T' ust) margs) (hus : σ₂.store.viewLs? ust = some us)
     (hno : ¬ (T' = T ∧ cvj.lps.length = us.length ∧ cnP ≤ margs.length)) :
     kTail fe eager k d major rlc cvj cnP T σ = (pure (.stuck major) : RM MajorViewH) σ₂ := by
@@ -249,7 +249,7 @@ theorem kTail_stuck {rlc : Handle} {cvj : CValH} {cnP : Nat} {T : Handle} {σ σ
   · rw [if_neg hc1]
 
 theorem kTail_buf {rlc : Handle} {cvj : CValH} {cnP : Nat} {T : Handle} {σ σ₂ : RState} {tm hd : Handle}
-    {ust : Handle} {us margs : List Handle} {t0 : Handle} {σ₁ : RState} (h1 : k.inferIO d major σ = .ok (t0, σ₁)) (h2 : k.whnf d t0 σ₁ = .ok (tm, σ₂))
+    {ust : Handle} {us margs : List Handle} {t0 : Handle} {σ₁ : RState} (h1 : asks (k.inferIO d major) σ = .ok (t0, σ₁)) (h2 : k.whnf d t0 σ₁ = .ok (tm, σ₂))
     (hs : Spine σ₂.store tm hd (.const T ust) margs) (hus : σ₂.store.viewLs? ust = some us)
     (hl : cvj.lps.length = us.length) (hp : cnP ≤ margs.length) :
     kTail fe eager k d major rlc cvj cnP T σ = bufRest fe eager k d major 0 0 rlc T ust margs cnP tm σ₂ := by
@@ -262,7 +262,7 @@ theorem kTail_buf {rlc : Handle} {cvj : CValH} {cnP : Nat} {T : Handle} {σ σ�
 
 /-- The η tail: the head is no constant node. -/
 theorem etaTail_notConst {T : Handle} {cvT : CValH} {tbl : ProjTableH} {σ σ₂ : RState}
-    {tm hd : Handle} {v : NodeE} {margs : List Handle} {t0 : Handle} {σ₁ : RState} (h1 : k.inferIO d major σ = .ok (t0, σ₁)) (h2 : k.whnf d t0 σ₁ = .ok (tm, σ₂))
+    {tm hd : Handle} {v : NodeE} {margs : List Handle} {t0 : Handle} {σ₁ : RState} (h1 : asks (k.inferIO d major) σ = .ok (t0, σ₁)) (h2 : k.whnf d t0 σ₁ = .ok (tm, σ₂))
     (hs : Spine σ₂.store tm hd v margs) (hnc : ∀ n us, v ≠ .const n us) :
     etaTail fe k d major T cvT tbl σ = (pure (.stuck major) : RM MajorViewH) σ₂ := by
   unfold etaTail
@@ -271,7 +271,7 @@ theorem etaTail_notConst {T : Handle} {cvT : CValH} {tbl : ProjTableH} {σ σ₂
 
 /-- The η tail at a constant head `T' ust`: a test fails (the family, the parameters, the level count). -/
 theorem etaTail_stuck {T : Handle} {cvT : CValH} {tbl : ProjTableH} {σ σ₂ : RState}
-    {tm hd T' ust : Handle} {us margs : List Handle} {t0 : Handle} {σ₁ : RState} (h1 : k.inferIO d major σ = .ok (t0, σ₁)) (h2 : k.whnf d t0 σ₁ = .ok (tm, σ₂))
+    {tm hd T' ust : Handle} {us margs : List Handle} {t0 : Handle} {σ₁ : RState} (h1 : asks (k.inferIO d major) σ = .ok (t0, σ₁)) (h2 : k.whnf d t0 σ₁ = .ok (tm, σ₂))
     (hs : Spine σ₂.store tm hd (.const T' ust) margs) (hus : σ₂.store.viewLs? ust = some us)
     (hno : ¬ (T' = T ∧ margs.length = tbl.numParams ∧ us.length = cvT.lps.length)) :
     etaTail fe k d major T cvT tbl σ = (pure (.stuck major) : RM MajorViewH) σ₂ := by
@@ -285,7 +285,7 @@ theorem etaTail_stuck {T : Handle} {cvT : CValH} {tbl : ProjTableH} {σ σ₂ : 
 
 theorem etaTail_buf {T : Handle} {cvT : CValH} {tbl : ProjTableH} {σ σ₂ : RState}
     {tm hd ust : Handle} {us margs : List Handle} {rlc : Handle} {cnP : Nat} {t0 : Handle} {σ₁ : RState}
-    (h1 : k.inferIO d major σ = .ok (t0, σ₁)) (h2 : k.whnf d t0 σ₁ = .ok (tm, σ₂))
+    (h1 : asks (k.inferIO d major) σ = .ok (t0, σ₁)) (h2 : k.whnf d t0 σ₁ = .ok (tm, σ₂))
     (hs : Spine σ₂.store tm hd (.const T ust) margs) (hus : σ₂.store.viewLs? ust = some us)
     (hp : margs.length = tbl.numParams) (hl : us.length = cvT.lps.length) (hc : tbl.ctor = rlc) :
     etaTail fe k d major T cvT tbl σ = bufRest fe eager k d major 1 tbl.numFields rlc T ust margs cnP tm σ₂ := by
@@ -335,7 +335,7 @@ section Help
 open_if_ns ConLecheX86.F2.Prove.F7.M2c
 
 theorem ix0B {r : BitVec 64} {w : Nat} (hr : r.toNat = w) (hw : w < 2 ^ 32) : (r * 8#64).toNat / 8 = w := by
-  rw [BitVec.toNat_mul, hr]; simp only [BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_mul, hr]; simp only [BitVec.toNat_ofNat]; lia
 
 /-- A level-list node spans four units. -/
 theorem viewLs_span {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {us : Handle} {l : List Handle}
@@ -349,14 +349,14 @@ theorem viewLs_span {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {u
   rw [hev] at h1
   have hu : 4 ≤ (Node.ls l).units := by
     simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, if_false]
-    omega
+    lia
   simp only [Handle] at h1 ⊢
-  omega
+  lia
 
 /-- A unit that holds `a < 2^32`, zero-extended into a 64-bit register. -/
 theorem zx_unitB {us : List (BitVec 32)} {j a : Nat} (hf : us.getD j 0 = BitVec.ofNat 32 a) (ha : a < 2 ^ 32) :
     BitVec.setWidth 64 (us.getD j 0#32) = BitVec.ofNat 64 a :=
-  BitVec.eq_of_toNat_eq (by rw [unit_val hf ha, BitVec.toNat_ofNat]; omega)
+  BitVec.eq_of_toNat_eq (by rw [unit_val hf ha, BitVec.toNat_ofNat]; lia)
 
 /-- `movl 8(%r15,%rdx,4), %ecx` at a constant node `rdx = h`: unit `h + 2`, its name. -/
 theorem const_nameU {us : List (BitVec 32)} {r : BitVec 64} {h n m : Nat} (hr : r.toNat = h)
@@ -373,7 +373,7 @@ theorem const_lpsU {us : List (BitVec 32)} {r : BitVec 64} {h n m : Nat} (hr : r
 theorem const_lpsU_toNat {us : List (BitVec 32)} {r : BitVec 64} {h n m : Nat} (hr : r.toNat = h)
     (hp : u64At us (h + 2) = pack n m) (hn : n < 2 ^ 32) (hm : m < 2 ^ 32) :
     (BitVec.setWidth 64 (us.getD (r.toNat + 3) 0#32)).toNat = m := by
-  rw [const_lpsU hr hp hn hm, BitVec.toNat_ofNat]; omega
+  rw [const_lpsU hr hp hn hm, BitVec.toNat_ofNat]; lia
 
 /-- `movl 8(%r15,%rcx,4), %r8d` at a level-list node `rcx = j`: unit `j + 2`, its count. -/
 theorem count_U {us : List (BitVec 32)} {j c : Nat} (hc : u64At us (j + 2) = BitVec.ofNat 64 c)
@@ -381,7 +381,7 @@ theorem count_U {us : List (BitVec 32)} {j c : Nat} (hc : u64At us (j + 2) = Bit
   have h1 := ConLecheX86.Prove.Store.u64At_low us (j + 2)
   rw [hc, BitVec.toNat_ofNat] at h1
   rw [BitVec.toNat_setWidth, show (0#32 : BitVec 32) = 0 from rfl, ← h1]
-  omega
+  lia
 
 variable {fe : EnvV} {eager : Bool} {k : KnotH} {d : Nat} {major : Handle}
 
@@ -397,24 +397,24 @@ theorem tailAt_cases {mode : Nat} {rlc : Handle} {cvj : CValH} {cnP : Nat} {T : 
   · cases tb? with
     | none => obtain ⟨tbl, h⟩ := htb rfl; cases h
     | some tbl => exact h1 tbl rfl rfl
-  · omega
+  · lia
 
 /-- The word index of `8(%rcx)` for `rcx = EB + 8p`, as the stepper leaves it. -/
 theorem ixT1 {p : Nat} (h : 8 * p + 8 < 2 ^ 64) :
     (BitVec.ofNat 64 (8 * p) + 8#64).toNat / 8 = p + 1 := by
-  rw [BitVec.toNat_add]; simp only [BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_add]; simp only [BitVec.toNat_ofNat]; lia
 
 /-- The high half of the table's word `p` (`movl 4(%rcx)`, `rcx = EB + 8p`): its field count. -/
 theorem tbl_w0hi {ws : List (BitVec 64)} {p : Nat} (h : 8 * p < 2 ^ 64) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD (((BitVec.ofNat 64 (8 * p)).toNat + 4) / 8) 0#64 >>>
       (8 * (((BitVec.ofNat 64 (8 * p)).toNat + 4) % 8))))).toNat = fld (ws.getD p 0) 32 32 := by
   rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt h,
-    show (8 * p + 4) / 8 = p by omega, show 8 * ((8 * p + 4) % 8) = 32 by omega]
+    show (8 * p + 4) / 8 = p by lia, show 8 * ((8 * p + 4) % 8) = 32 by lia]
   exact ConLecheX86.Prove.Env.TblWord.sw_hi _
 
 theorem tailAt_eta_stuck {rlc : Handle} {cvj : CValH} {cnP : Nat} {T : Handle} {cvT : CValH}
     {tbl : ProjTableH} {σ σ₂ : RState} {tm hd T' ust : Handle} {us margs : List Handle} {t0 : Handle}
-    {σ₁ : RState} (h1 : k.inferIO d major σ = .ok (t0, σ₁)) (h2 : k.whnf d t0 σ₁ = .ok (tm, σ₂))
+    {σ₁ : RState} (h1 : asks (k.inferIO d major) σ = .ok (t0, σ₁)) (h2 : k.whnf d t0 σ₁ = .ok (tm, σ₂))
     (hs : Spine σ₂.store tm hd (.const T' ust) margs) (hus : σ₂.store.viewLs? ust = some us)
     (hno : ¬ (T' = T ∧ margs.length = tbl.numParams ∧ us.length = cvT.lps.length)) :
     tailAt fe eager k d major 1 rlc cvj cnP T cvT (some tbl) σ = (pure (.stuck major) : RM MajorViewH) σ₂ :=
@@ -422,7 +422,7 @@ theorem tailAt_eta_stuck {rlc : Handle} {cvj : CValH} {cnP : Nat} {T : Handle} {
 
 theorem tailAt_eta_buf {rlc : Handle} {cvj : CValH} {cnP : Nat} {T : Handle} {cvT : CValH}
     {tbl : ProjTableH} {σ σ₂ : RState} {tm hd ust : Handle} {us margs : List Handle}
-    {t0 : Handle} {σ₁ : RState} (h1 : k.inferIO d major σ = .ok (t0, σ₁))
+    {t0 : Handle} {σ₁ : RState} (h1 : asks (k.inferIO d major) σ = .ok (t0, σ₁))
     (h2 : k.whnf d t0 σ₁ = .ok (tm, σ₂)) (hs : Spine σ₂.store tm hd (.const T ust) margs)
     (hus : σ₂.store.viewLs? ust = some us) (hp : margs.length = tbl.numParams)
     (hl : us.length = cvT.lps.length) (hc : tbl.ctor = rlc) :
@@ -433,7 +433,7 @@ theorem tailAt_eta_buf {rlc : Handle} {cvj : CValH} {cnP : Nat} {T : Handle} {cv
 theorem tailAt_notConst {mode : Nat} {rlc : Handle} {cvj : CValH} {cnP : Nat} {T : Handle} {cvT : CValH}
     {tb? : Option ProjTableH} {σ σ₂ : RState} {tm hd : Handle} {v : NodeE}
     {margs : List Handle} {t0 : Handle} {σ₁ : RState} (hm : mode ≤ 1) (htb : mode = 1 → ∃ tbl, tb? = some tbl)
-    (h1 : k.inferIO d major σ = .ok (t0, σ₁)) (h2 : k.whnf d t0 σ₁ = .ok (tm, σ₂))
+    (h1 : asks (k.inferIO d major) σ = .ok (t0, σ₁)) (h2 : k.whnf d t0 σ₁ = .ok (tm, σ₂))
     (hs : Spine σ₂.store tm hd v margs) (hnc : ∀ n us, v ≠ .const n us) :
     tailAt fe eager k d major mode rlc cvj cnP T cvT tb? σ = (pure (.stuck major) : RM MajorViewH) σ₂ :=
   tailAt_cases (fun r => r σ = (pure (.stuck major) : RM MajorViewH) σ₂) hm htb
@@ -442,7 +442,7 @@ theorem tailAt_notConst {mode : Nat} {rlc : Handle} {cvj : CValH} {cnP : Nat} {T
 theorem tailAt_neT {mode : Nat} {rlc : Handle} {cvj : CValH} {cnP : Nat} {T : Handle} {cvT : CValH}
     {tb? : Option ProjTableH} {σ σ₂ : RState} {tm hd T' ust : Handle} {us margs : List Handle}
     {t0 : Handle} {σ₁ : RState} (hm : mode ≤ 1) (htb : mode = 1 → ∃ tbl, tb? = some tbl)
-    (h1 : k.inferIO d major σ = .ok (t0, σ₁)) (h2 : k.whnf d t0 σ₁ = .ok (tm, σ₂))
+    (h1 : asks (k.inferIO d major) σ = .ok (t0, σ₁)) (h2 : k.whnf d t0 σ₁ = .ok (tm, σ₂))
     (hs : Spine σ₂.store tm hd (.const T' ust) margs) (hus : σ₂.store.viewLs? ust = some us) (hne : T' ≠ T) :
     tailAt fe eager k d major mode rlc cvj cnP T cvT tb? σ = (pure (.stuck major) : RM MajorViewH) σ₂ :=
   tailAt_cases (fun r => r σ = (pure (.stuck major) : RM MajorViewH) σ₂) hm htb
@@ -502,20 +502,20 @@ theorem tab_readB [XHost] {st : Store} {fe : EnvV} {img : StoreImg2} {e : EnvImg
   obtain ⟨o, p, c, -, -, htw, -, -, -, -, hp0, hpw, htab⟩ := h
   have het := hr.et_le
   unfold tableWords at hpw
-  exact ⟨p, htw, hp0, by omega, RdOK.of_wr hacc.1, hr.eb_geom.1, hr.eb_geom.2, table_fields htab⟩
+  exact ⟨p, htw, hp0, by lia, RdOK.of_wr hacc.1, hr.eb_geom.1, hr.eb_geom.2, table_fields htab⟩
 
 theorem crec_w1hi {ws : List (BitVec 64)} {o : Nat} (h : 8 * o < 2 ^ 64) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (ws.getD (((BitVec.ofNat 64 (8 * o)).toNat + 12) / 8) 0#64 >>>
       (8 * (((BitVec.ofNat 64 (8 * o)).toNat + 12) % 8))))).toNat = fld (ws.getD (o + 1) 0) 32 32 := by
   rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt h,
-    show (8 * o + 12) / 8 = o + 1 by omega, show 8 * ((8 * o + 12) % 8) = 32 by omega]
+    show (8 * o + 12) / 8 = o + 1 by lia, show 8 * ((8 * o + 12) % 8) = 32 by lia]
   exact ConLecheX86.Prove.Env.TblWord.sw_hi _
 
 theorem ult_trueB {a b : BitVec 64} (h : a.ult b = true) : a.toNat < b.toNat := by
   simpa [BitVec.ult] using h
 
 theorem ult_falseB {a b : BitVec 64} (h : a.ult b = false) : b.toNat ≤ a.toNat := by
-  simp [BitVec.ult] at h; omega
+  simp [BitVec.ult] at h; lia
 
 theorem ne_of_beqB {a b : BitVec 64} (h : (a == b) = false) : a ≠ b := by
   intro e; subst e; simp at h
@@ -524,7 +524,7 @@ theorem mode_of {mode j : Nat} (hm : mode ≤ 1) (hj : j ≤ 1) (h : BitVec.ofNa
     mode = j := by
   have := congrArg BitVec.toNat h
   simp only [BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 theorem numArgs_le (st : Store) : ∀ (h n k : Nat), Red.numArgsS st h n = some k → k ≤ n + h := by
   intro h
@@ -537,9 +537,9 @@ theorem numArgs_le (st : Store) : ∀ (h n k : Nat), Red.numArgsS st h n = some 
       · next f a hv hf =>
         have h3 := ih f hf _ _ hk
         simp only [handle_eq] at h3 hf ⊢
-        omega
+        lia
       · cases hk
-    · cases hk; omega
+    · cases hk; lia
     · cases hk
 
 set_option hygiene false in

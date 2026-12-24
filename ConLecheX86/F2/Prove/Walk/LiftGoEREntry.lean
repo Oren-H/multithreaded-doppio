@@ -40,13 +40,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {dd : Nat} (x : LiftEArgs) (R :
     rw [slot_addr0 _ _ hnw, hkey]; rfl
   have hslot : 2 * slotE t + 1 < x.ws.length := by
     have := slotOf_lt (keyE t)
-    rw [hlen]; unfold slotE kslot liftKind; simp only [kSlots, aWords, kWords] at *; omega
+    rw [hlen]; unfold slotE kslot liftKind; simp only [kSlots, aWords, kWords] at *; lia
   have hwA2 : WrOK x.wbase 16777216 := hx.wr
   have hlen2 : x.ws.length = 2097152 := hlen
   obtain ⟨v, hv⟩ := view_of_isSome hhd
   have hhl : s.regs.rdi.toBitVec.toNat < x.img.us.length := by
     obtain ⟨-, -, hu, -⟩ := LiftGo.node_words hok hv
-    have := Node.units_pos (.e v); simp only [Handle] at hu; omega
+    have := Node.units_pos (.e v); simp only [Handle] at hu; lia
   have htag : fld (hdrAt x.img.us s.regs.rdi.toBitVec.toNat) 0 8 = tagOf (.e v) := entry_hdr_tag hok hv
   simp only [Mem0, Cells, LiftCells, StoreCells2, HotCellsApp2, HotCells]
   rw [← h14, ← h15]
@@ -81,7 +81,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {dd : Nat} (x : LiftEArgs) (R :
         unfold addrE slotE kslot liftKind at *
         simp only [kSlots, aWords, kWords] at *
         rw [BitVec.toNat_add, BitVec.toNat_ofNat]
-        omega
+        lia
       have hrcA : (x.wbase + ((11400714819323198485#64 * (281470681743360#64 ||| s.regs.rdi.toBitVec)) >>> 44 &&&
           18446744073709551600#64)) = addrE x t :=
         BitVec.eq_of_toNat_eq (Nat.add_right_cancel (hrcx.trans hrcS.symm))
@@ -97,7 +97,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {dd : Nat} (x : LiftEArgs) (R :
         have h3 := hnw
         rw [hlen] at h2
         simp only [ConLecheX86.Prove.Walk.aWords, ConLecheX86.Prove.Walk.kWords] at h2 h3
-        omega
+        lia
       have hrA0 : A0.toNat = x.wbase.toNat + 16 * slotE t := by
         rw [← hA0e, BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by decide : 3145728 < 2 ^ 64), hrcx,
           Nat.mod_eq_of_lt hb]
@@ -109,7 +109,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {dd : Nat} (x : LiftEArgs) (R :
       clear hrA0
       have hrcB : True ∧ A0 - 3145728#64 = addrE x t := ⟨trivial, hA0c⟩
       clear hA0c
-      have hrd16 : RdOK A0 16 := RdOK.within_wr hwA2 (by omega)
+      have hrd16 : RdOK A0 16 := RdOK.within_wr hwA2 (by lia)
       have hrs0 : RdOK t.regs.rsp.toBitVec 8 := by
         have := (stack_top hx.stk (n := 0) (Nat.zero_le _)).1
         rw [show BitVec.ofNat 64 0 = 0#64 from rfl, BitVec.sub_zero] at this
@@ -135,8 +135,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {dd : Nat} (x : LiftEArgs) (R :
         have hgw : BitVec.setWidth 32 (x.ws.getD ((A0 + 8#64 - x.wbase).toNat / 8) 0#64) = x.gen := by assumption
         rw [ho0, hkey] at hkw
         rw [ho8] at hgw
-        have i0 : 16 * j / 8 = 2 * j := by omega
-        have i8 : (16 * j + 8) / 8 = 2 * j + 1 := by omega
+        have i0 : 16 * j / 8 = 2 * j := by lia
+        have i8 : (16 * j + 8) / 8 = 2 * j + 1 := by lia
         rw [i0] at hkw
         rw [i8] at hgw
         have hlive := memo_hit hw.memo (slotOf_lt (keyE t)) (key := keyE t)
@@ -146,7 +146,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {dd : Nat} (x : LiftEArgs) (R :
         have hres : (BitVec.setWidth 64 (BitVec.setWidth 32
             (x.ws.getD ((A0 + 12#64 - x.wbase).toNat / 8) 0#64 >>> (8 * ((A0 + 12#64 - x.wbase).toNat % 8))))).toNat =
             (wRes x.ws (kslot liftKind (slotOf (keyE t)))).toNat := by
-          rw [ho12, show (16 * j + 12) / 8 = 2 * j + 1 by omega, show (16 * j + 12) % 8 = 4 by omega]
+          rw [ho12, show (16 * j + 12) / 8 = 2 * j + 1 by lia, show (16 * j + 12) % 8 = 4 by lia]
           unfold wRes; rw [← hj]; rfl
         have hself := (edge_self x.amount _ _ _ _ hok.wf hx.dec hrun).1
         rw [hself] at hrun

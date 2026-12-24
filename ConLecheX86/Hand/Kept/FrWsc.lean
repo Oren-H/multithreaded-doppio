@@ -117,7 +117,7 @@ theorem tblArea_OK {S : BitVec 64} {f : Img} (hw : f.ws.length = WSC_WORDS) (hS 
     show 8 * f.ws.length = 8 * WSC_WORDS
     rw [hw]
   refine ⟨?_, ⟨262144, by decide, ?_⟩, ?_⟩
-  · rw [hp]; unfold W_WSC; omega
+  · rw [hp]; unfold W_WSC; lia
   · show f.ws.length = 8 * 262144
     rw [hw]; rfl
   · rw [hp, hn]; exact hb
@@ -144,8 +144,8 @@ does not wrap, and `S` is 8-aligned. -/
 theorem Acc.entry {S : BitVec 64} (hw : WrOK S (W_WSC + C_WSC_BYTES))
     (hb : S.toNat + (W_WSC + C_WSC_BYTES) ≤ 2 ^ 64) (hal : S.toNat % 8 = 0) : Acc S FrWsc.entry := by
   refine ⟨?_, ?_, hal⟩
-  · have := WrOK.sub hw W_WSC C_WSC_BYTES (by omega)
+  · have := WrOK.sub hw W_WSC C_WSC_BYTES (by lia)
     simpa [FrWsc.entry, at', wsc_bytes] using this
-  · rw [← wsc_bytes]; omega
+  · rw [← wsc_bytes]; lia
 
 end ConLecheX86.Hand.Kept.FrWsc

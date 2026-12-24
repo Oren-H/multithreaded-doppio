@@ -35,7 +35,7 @@ theorem walk_body_ok {S : Expr → Nat → Expr} {Q : Store → Prop} {enter : H
   · rename_i hc
     cases hrun
     have hb := decodeE_bvarBound_le hi.wf hd
-    rw [hcut X c (by rw [Expr.bvarB_eq]; omega)]
+    rw [hcut X c (by rw [Expr.bvarB_eq]; lia)]
     exact WalkRes.refl hi hd
 
 /-- **`liftGo` computes `Expr.liftLooseBVars`**, or gives up. -/

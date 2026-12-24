@@ -64,7 +64,7 @@ theorem motPos_low_w90 {np d : Nat} {motPos : List Nat} (hm : ∀ m ∈ motPos, 
   simp only [List.mem_append, List.mem_singleton] at hmem
   rcases hmem with h | rfl
   · exact hm m h
-  · omega
+  · lia
 
 /-- **One prefix binder read**: the store grows and stays well formed, and a motive's key denotes. -/
 theorem classReadSlot_ok_w90 (p : Ind.BlockShape) (fe : EnvV) (np : Nat) (motPos : List Nat) (d : Nat)
@@ -178,7 +178,7 @@ theorem classReadSlots_ok_w90 (p : Ind.BlockShape) (fe : EnvV) (np : Nat) :
       obtain ⟨p10, ho2⟩ := ih _ (d + 1) b2 _ _ _ _ (by
         cases slot with
         | motive k => exact motPos_low_w90 hm hnd hd29
-        | minor c n ihs => exact hm) (by omega) p8.p.ok hb2 h10
+        | minor c n ihs => exact hm) (by lia) p8.p.ok hb2 h10
       cases o2 with
       | none =>
         obtain ⟨rfl, rfl⟩ := AM.pure_ok h11

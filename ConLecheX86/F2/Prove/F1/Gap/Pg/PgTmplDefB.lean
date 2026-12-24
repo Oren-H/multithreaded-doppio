@@ -52,32 +52,32 @@ theorem r_tdef_of (p2r : P2r_def (V := V) (cap := cap) (pre := pre)) (lp : Plp_d
   have hlacc : LAccC cap t.regs.r14.toBitVec (wiZ wi) := hzi.2.1.2.2.2.1.2
   have hlok : LOKc cap x.p (wiZ wi) := hzi.1.2.2.2
   have hL65 : 0 + 65 ≤ x.L.length := lf65_tie hLA (by simp)
-  have hrd8 : RdOK (s.regs.rbx.toBitVec + 8#64) 4 := by rw [hbx]; exact hrL.sub 8 4 (by omega)
-  have hrd12 : RdOK (s.regs.rbx.toBitVec + 12#64) 2 := by rw [hbx]; exact hrL.sub 12 2 (by omega)
-  have hrd14 : RdOK (s.regs.rbx.toBitVec + 14#64) 1 := by rw [hbx]; exact hrL.sub 14 1 (by omega)
+  have hrd8 : RdOK (s.regs.rbx.toBitVec + 8#64) 4 := by rw [hbx]; exact hrL.sub 8 4 (by lia)
+  have hrd12 : RdOK (s.regs.rbx.toBitVec + 12#64) 2 := by rw [hbx]; exact hrL.sub 12 2 (by lia)
+  have hrd14 : RdOK (s.regs.rbx.toBitVec + 14#64) 1 := by rw [hbx]; exact hrL.sub 14 1 (by lia)
   have hW := hlacc.1
   rw [← h14] at hW
-  have hr64 : RdOK (s.regs.r14.toBitVec + 64#64) 8 := RdOK.of_wr (hW.sub 64 8 (by omega))
-  have hw64 : WrOK (s.regs.r14.toBitVec + 64#64) 8 := hW.sub 64 8 (by omega)
-  have hw760 : WrOK (s.regs.r14.toBitVec + 760#64) 8 := hW.sub 760 8 (by omega)
+  have hr64 : RdOK (s.regs.r14.toBitVec + 64#64) 8 := RdOK.of_wr (hW.sub 64 8 (by lia))
+  have hw64 : WrOK (s.regs.r14.toBitVec + 64#64) 8 := hW.sub 64 8 (by lia)
+  have hw760 : WrOK (s.regs.r14.toBitVec + 760#64) 8 := hW.sub 760 8 (by lia)
   have hw1336 : WrOK (s.regs.rbp.toBitVec + 56#64) 8 := by
-    rw [hbp, BitVec.add_assoc]; exact hW.sub 1336 8 (by omega)
+    rw [hbp, BitVec.add_assoc]; exact hW.sub 1336 8 (by lia)
   have hw32 : WrOK (s.regs.rsp.toBitVec + 32#64) 8 := by
-    have h := hstk.2.sub (dc + 40) 8 (by omega)
+    have h := hstk.2.sub (dc + 40) 8 (by lia)
     have e : t.regs.rsp.toBitVec - BitVec.ofNat 64 (dc + 80) + BitVec.ofNat 64 (dc + 40) =
         s.regs.rsp.toBitVec + 32#64 := by
-      rw [hsp, BitVec.ofNat_add, BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; bv_omega
+      rw [hsp, BitVec.ofNat_add, BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     rwa [e] at h
   have hslot : WrOK s.regs.rsp.toBitVec 16 := stk_slot_r3 hsp hstk hdc
   have hLAok := hlok.areas.1
   have hlbw : WrOK (wiZ wi).c.LA.b (8 * (wiZ wi).c.LA.W.length) := hlacc.2.1.2.2.1.1
   simp only [FMem]
   refine wpS_rd_r3 (a := x.base) (L := x.L) 8 .W32 (addr := s.regs.rbx.toBitVec + 8#64) (by xent)
-    (by simp only [Width.bytes]; omega) (by rw [hbx]) (fun r8 => ?_)
+    (by simp only [Width.bytes]; lia) (by rw [hbx]) (fun r8 => ?_)
   refine wpS_rd_r3 (a := x.base) (L := x.L) 12 .W16 (addr := s.regs.rbx.toBitVec + 12#64) (by xent)
-    (by simp only [Width.bytes]; omega) (by rw [hbx]) (fun r12' => ?_)
+    (by simp only [Width.bytes]; lia) (by rw [hbx]) (fun r12' => ?_)
   refine wpS_rd_r3 (a := x.base) (L := x.L) 14 .W8 (addr := s.regs.rbx.toBitVec + 14#64) (by xent)
-    (by simp only [Width.bytes]; omega) (by rw [hbx]) (fun r14' => ?_)
+    (by simp only [Width.bytes]; lia) (by rw [hbx]) (fun r14' => ?_)
   xstep 9
   all_goals try (
     xcut (.gen wi w16 w24)
@@ -92,36 +92,36 @@ theorem r_tdef_of (p2r : P2r_def (V := V) (cap := cap) (pre := pre)) (lp : Plp_d
   rw [lrec_cells_r3 s.regs.r14.toBitVec, ← hbp]
   have hw14 : Win (bytesU x.L) 0 [123, 34, 100, 101, 102, 34, 58, 123, 34, 97, 108, 108, 34, 58, 91] := by
     have a8 : Win (bytesU x.L) 8 [34, 97, 108, 108] :=
-      win_cmp (w := .W32) (o := 8) (n := 4) (by omega) rfl rfl hc8 (by decide)
+      win_cmp (w := .W32) (o := 8) (n := 4) (by lia) rfl rfl hc8 (by decide)
     have a12 : Win (bytesU x.L) 12 [34, 58] :=
-      win_cmp (w := .W16) (o := 12) (n := 2) (by omega) rfl rfl hc12 (by decide)
+      win_cmp (w := .W16) (o := 12) (n := 2) (by lia) rfl rfl hc12 (by decide)
     have a14 : Win (bytesU x.L) 14 [91] :=
-      win_cmp (w := .W8) (o := 14) (n := 1) (by omega) rfl rfl hc14 (by decide)
+      win_cmp (w := .W8) (o := 14) (n := 1) (by lia) rfl rfl hc14 (by decide)
     exact win_app (win_app (win_app hw0 a8) a12) a14
   have hnl14 : 0x0A#8 ∉ x.L.take 14 := by
     have := nolf_win_th (L := x.L) (o := 0) (by simp) hw14 (by decide)
     exact nolf_le_th (by simp) this
   clear r8 r12' r14'
-  rw [lend_split_r3 x.base x.L (j := 14) (by omega)]
+  rw [lend_split_r3 x.base x.L (j := 14) (by lia)]
   xnormt
   xrun hk
   xcallHe hlist with (⟨⟨x.base + BitVec.ofNat 64 14, x.L.drop 14, s.regs.rsp.toBitVec, d0, d1,
     s.regs.r14.toBitVec, (wiZ wi).c.LA.b, (wiZ wi).c.LA.W, (wiZ wi).c.LA.n, (wiZ wi).c.fuel⟩, 1, wi.ids⟩ : ListGA)
     (frame := Fa)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [idListG, NatList.Cells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     xent
   case hal => exact hal
   case hdf => exact hdf
   case hargs =>
-    refine ⟨?_, lineInv_drop_r3 hLA hnl14, rfl, rfl, hLAok.1, ?_, (show 1 ≤ 1 by decide), (show 1 ≤ 3 by decide), by rfl, hzi.1.1.2, LineIn.drop hzi.lineIn (by omega)⟩
+    refine ⟨?_, lineInv_drop_r3 hLA hnl14, rfl, rfl, hLAok.1, ?_, (show 1 ≤ 1 by decide), (show 1 ≤ 3 by decide), by rfl, hzi.1.1.2, LineIn.drop hzi.lineIn (by lia)⟩
     · show s.regs.rbx.toBitVec + 14#64 = _
       rw [hbx]
     · show 8 * (wiZ wi).c.LA.W.length < 2 ^ 64
-      have := hLAok.2; omega
+      have := hLAok.2; lia
   case hacc =>
-    exact ⟨⟨rd_drop_r3 hrL (by omega), hslot, hlbw, hw760, RdOK.of_wr (hW.sub 768 8 (by omega)), hw64⟩, hzi.2.1.2.2.1.2.1, by rw [h14]; exact hzi.2.1.1.1, hzi.2.1.2.2.1.2.2⟩
+    exact ⟨⟨rd_drop_r3 hrL (by lia), hslot, hlbw, hw760, RdOK.of_wr (hW.sub 768 8 (by lia)), hw64⟩, hzi.2.1.2.2.1.2.1, by rw [h14]; exact hzi.2.1.1.1, hzi.2.1.2.2.1.2.2⟩
   case hstk => exact stk_call_r3 hsp hstk hdc
   case hend =>
     intro ra' a' s' hends hm'
@@ -142,37 +142,37 @@ theorem r_tdef_of (p2r : P2r_def (V := V) (cap := cap) (pre := pre)) (lp : Plp_d
     have hasl' : (wiZ wi).c.LA.n + as.length ≤ (wiZ wi).c.LA.W.length := hasl
     have hf1' : f1.toNat + (as.length - 1) = (wiZ wi).c.fuel.toNat := hf1
     clear hdxa hnaL hnanl hpva hasl hf1 hres
-    obtain ⟨hposA, hnLA, hnlA, hpvA⟩ := arr_step_r3 (L := x.L) (a := 14) (by omega) hnl14 hnaL' hnanl' hpva'
+    obtain ⟨hposA, hnLA, hnlA, hpvA⟩ := arr_step_r3 (L := x.L) (a := 14) (by lia) hnl14 hnaL' hnanl' hpva'
     have h80 : 14 + na + 65 ≤ x.L.length := lf65_tie hLA hnlA
     have hrq0 : RdOK s1.regs.rdx.toBitVec 8 := by
-      rw [hdx1, addr_add_r3]; exact hrL.sub (14 + na) 8 (by omega)
+      rw [hdx1, addr_add_r3]; exact hrL.sub (14 + na) 8 (by lia)
     have hrq8 : RdOK (s1.regs.rdx.toBitVec + 8#64) 1 := by
-      rw [hdx1, addr_add_r3, addr_add_r3]; exact hrL.sub (14 + na + 8) 1 (by omega)
+      rw [hdx1, addr_add_r3, addr_add_r3]; exact hrL.sub (14 + na + 8) 1 (by lia)
     have hrq9 : RdOK (s1.regs.rdx.toBitVec + 9#64) 8 := by
-      rw [hdx1, addr_add_r3, addr_add_r3]; exact hrL.sub (14 + na + 9) 8 (by omega)
+      rw [hdx1, addr_add_r3, addr_add_r3]; exact hrL.sub (14 + na + 9) 8 (by lia)
     have hrq16 : RdOK (s1.regs.rdx.toBitVec + 16#64) 4 := by
-      rw [hdx1, addr_add_r3, addr_add_r3]; exact hrL.sub (14 + na + 16) 4 (by omega)
+      rw [hdx1, addr_add_r3, addr_add_r3]; exact hrL.sub (14 + na + 16) 4 (by lia)
     have hrq20 : RdOK (s1.regs.rdx.toBitVec + 20#64) 1 := by
-      rw [hdx1, addr_add_r3, addr_add_r3]; exact hrL.sub (14 + na + 20) 1 (by omega)
+      rw [hdx1, addr_add_r3, addr_add_r3]; exact hrL.sub (14 + na + 20) 1 (by lia)
     have hWA : (NatList.put (wiZ wi).c.LA.W (wiZ wi).c.LA.n as).length = (wiZ wi).c.LA.W.length :=
       put_length_r3 _ _ _ hasl'
     have hasl0 : as.length ≤ wi.c.LA.W.length := by
       have := hasl'; rw [lan_wiZ_th, Nat.zero_add] at this; exact this
     have hf10 : f1.toNat ≤ wi.c.fuel.toNat := by
-      show f1.toNat ≤ (wiZ wi).c.fuel.toNat; omega
+      show f1.toNat ≤ (wiZ wi).c.fuel.toNat; lia
     xstep 3
     refine wpS_rd_r3 (a := x.base + 14#64) (L := x.L.drop 14) na .W64 (addr := s1.regs.rdx.toBitVec) (by xent)
-      (by simp only [Width.bytes, List.length_drop]; omega) hdx1 (fun q0 => ?_)
+      (by simp only [Width.bytes, List.length_drop]; lia) hdx1 (fun q0 => ?_)
     refine wpS_rd_r3 (a := x.base + 14#64) (L := x.L.drop 14) (na + 8) .W8 (addr := s1.regs.rdx.toBitVec + 8#64)
-      (by xent) (by simp only [Width.bytes, List.length_drop]; omega) (by rw [hdx1, addr_add_r3]) (fun q8 => ?_)
+      (by xent) (by simp only [Width.bytes, List.length_drop]; lia) (by rw [hdx1, addr_add_r3]) (fun q8 => ?_)
     refine wpS_rd_r3 (a := x.base + 14#64) (L := x.L.drop 14) (na + 9) .W64 (addr := s1.regs.rdx.toBitVec + 9#64)
-      (by xent) (by simp only [Width.bytes, List.length_drop]; omega) (by rw [hdx1, addr_add_r3]) (fun q9 => ?_)
+      (by xent) (by simp only [Width.bytes, List.length_drop]; lia) (by rw [hdx1, addr_add_r3]) (fun q9 => ?_)
     refine wpS_rd_r3 (a := x.base + 14#64) (L := x.L.drop 14) (na + 16) .W32
       (addr := s1.regs.rdx.toBitVec + 16#64)
-      (by xent) (by simp only [Width.bytes, List.length_drop]; omega) (by rw [hdx1, addr_add_r3]) (fun q16 => ?_)
+      (by xent) (by simp only [Width.bytes, List.length_drop]; lia) (by rw [hdx1, addr_add_r3]) (fun q16 => ?_)
     refine wpS_rd_r3 (a := x.base + 14#64) (L := x.L.drop 14) (na + 20) .W8
       (addr := s1.regs.rdx.toBitVec + 20#64)
-      (by xent) (by simp only [Width.bytes, List.length_drop]; omega) (by rw [hdx1, addr_add_r3]) (fun q20 => ?_)
+      (by xent) (by simp only [Width.bytes, List.length_drop]; lia) (by rw [hdx1, addr_add_r3]) (fun q20 => ?_)
     have hWA0 : (NatList.put (wiZ wi).c.LA.W 0 as).length = (wiZ wi).c.LA.W.length := hWA
     xrun hk stops ["pg_line__t_def_lp"]
     all_goals try (
@@ -188,7 +188,7 @@ theorem r_tdef_of (p2r : P2r_def (V := V) (cap := cap) (pre := pre)) (lp : Plp_d
          simp only [pointsToWords64_cons, pointsToWords64_nil, sepConj_sepExists, sepExists_sepConj];
          xnormt;
          rw [lrec_cells_r3 s.regs.r14.toBitVec, ← hbp])
-        rw [hWA, lend_split_r3 x.base x.L (j := 14) (by omega)]
+        rw [hWA, lend_split_r3 x.base x.L (j := 14) (by lia)]
         xnormt
         refine sat_ex_r3 ((wiZ wi).c.LA.b + BitVec.ofNat 64 (8 * (wiZ wi).c.LA.n))
           (sat_ex_r3 (BitVec.ofNat 64 as.length) ?_)
@@ -199,17 +199,17 @@ theorem r_tdef_of (p2r : P2r_def (V := V) (cap := cap) (pre := pre)) (lp : Plp_d
       have hq0 : wordOfBytes Width.W64 (List.take 8 (List.drop na (List.drop 14 x.L))) = 2482455837174932012#64 := by
         assumption
       have hq8 : wordOfBytes Width.W8 (List.take 1 (List.drop (na + 8) (List.drop 14 x.L))) = 58#8 := by assumption
-      have hwH := win_hints_td (by omega) hq0 hq8
+      have hwH := win_hints_td (by lia) hq0 hq8
       have hwO : Win (bytesU x.L) (14 + na + 9) [34, 111, 112, 97, 113, 117, 101, 34] :=
-        win_hstr_td (by omega) rfl (by decide) hq9
+        win_hstr_td (by lia) rfl (by decide) hq9
       have hnlH : 0x0A#8 ∉ x.L.take (14 + na + 9) := nolf_win_at_td hnlA hwH (by decide) rfl
       have hnlO : 0x0A#8 ∉ x.L.take (14 + na + 9 + 8) := nolf_win_at_td hnlH hwO (by decide) rfl
-      obtain ⟨hpvO, hskO⟩ := jop hwO (by omega) hnlO
+      obtain ⟨hpvO, hskO⟩ := jop hwO (by lia) hnlO
       refine exitS_ent_td (fun m hm => ?_) (lp hk room dc hid hstr hlist x R ra t hlend hend wi w16 w24
         (hc_mv_tie hc (by rfl) (by rfl) (by rfl) (by rfl) (by rfl) (by rfl) (by first | rfl | exact hdf))
-        hw14 (by omega) hpvA hwH (by omega) hpvO hskO (hints_hintsJ_td .opaque) hnlO (by decide) hasl0 hf10
+        hw14 (by lia) hpvA hwH (by lia) hpvO hskO (hints_hintsJ_td .opaque) hnlO (by decide) hasl0 hf10
         (w7 := 0#64) (w8 := 0#64) rfl rfl
-        (by show s1.regs.rdx.toBitVec + 17#64 = _; rw [hdx1]; exact addr3_td x.base (by omega)))
+        (by show s1.regs.rdx.toBitVec + 17#64 = _; rw [hdx1]; exact addr3_td x.base (by lia)))
       rw [lan_wiZ_th wi, Nat.mul_zero, bvz_th] at hm
       (simp only [FMem32, pcells_r3, LCellsC_def, LCells_def, Obj.ObjCells_def, Obj.AreaCells_def, mr16_r3];
        simp only [thmImg_th, xcap_thm_th, wiZ];
@@ -218,7 +218,7 @@ theorem r_tdef_of (p2r : P2r_def (V := V) (cap := cap) (pre := pre)) (lp : Plp_d
        simp only [pointsToWords64_cons, pointsToWords64_nil, sepConj_sepExists, sepExists_sepConj];
        xnormt;
        rw [lrec_cells_r3 s.regs.r14.toBitVec, ← hbp])
-      rw [hWA0, lend_split_r3 x.base x.L (j := 14) (by omega)]
+      rw [hWA0, lend_split_r3 x.base x.L (j := 14) (by lia)]
       xnormt
       refine sat_ex_r3 (wiZ wi).c.LA.b (sat_ex_r3 (BitVec.ofNat 64 as.length) ?_)
       xsep hm)
@@ -228,17 +228,17 @@ theorem r_tdef_of (p2r : P2r_def (V := V) (cap := cap) (pre := pre)) (lp : Plp_d
     have hq0 : wordOfBytes Width.W64 (List.take 8 (List.drop na (List.drop 14 x.L))) = 2482455837174932012#64 := by
       assumption
     have hq8 : wordOfBytes Width.W8 (List.take 1 (List.drop (na + 8) (List.drop 14 x.L))) = 58#8 := by assumption
-    have hwH := win_hints_td (by omega) hq0 hq8
+    have hwH := win_hints_td (by lia) hq0 hq8
     have hwO : Win (bytesU x.L) (14 + na + 9) [34, 97, 98, 98, 114, 101, 118, 34] :=
-      win_hstr_td (by omega) rfl (by decide) hq9
+      win_hstr_td (by lia) rfl (by decide) hq9
     have hnlH : 0x0A#8 ∉ x.L.take (14 + na + 9) := nolf_win_at_td hnlA hwH (by decide) rfl
     have hnlO : 0x0A#8 ∉ x.L.take (14 + na + 9 + 8) := nolf_win_at_td hnlH hwO (by decide) rfl
-    obtain ⟨hpvO, hskO⟩ := jab hwO (by omega) hnlO
+    obtain ⟨hpvO, hskO⟩ := jab hwO (by lia) hnlO
     refine exitS_ent_td (fun m hm => ?_) (lp hk room dc hid hstr hlist x R ra t hlend hend wi w16 w24
       (hc_mv_tie hc (by rfl) (by rfl) (by rfl) (by rfl) (by rfl) (by rfl) (by first | rfl | exact hdf))
-      hw14 (by omega) hpvA hwH (by omega) hpvO hskO (hints_hintsJ_td .abbrev) hnlO (by decide) hasl0 hf10
+      hw14 (by lia) hpvA hwH (by lia) hpvO hskO (hints_hintsJ_td .abbrev) hnlO (by decide) hasl0 hf10
       (w7 := 1#64) (w8 := 0#64) rfl rfl
-      (by show s1.regs.rdx.toBitVec + 17#64 = _; rw [hdx1]; exact addr3_td x.base (by omega)))
+      (by show s1.regs.rdx.toBitVec + 17#64 = _; rw [hdx1]; exact addr3_td x.base (by lia)))
     rw [lan_wiZ_th wi, Nat.mul_zero, bvz_th] at hm
     (simp only [FMem32, pcells_r3, LCellsC_def, LCells_def, Obj.ObjCells_def, Obj.AreaCells_def, mr16_r3];
      simp only [thmImg_th, xcap_thm_th, wiZ];
@@ -247,7 +247,7 @@ theorem r_tdef_of (p2r : P2r_def (V := V) (cap := cap) (pre := pre)) (lp : Plp_d
      simp only [pointsToWords64_cons, pointsToWords64_nil, sepConj_sepExists, sepExists_sepConj];
      xnormt;
      rw [lrec_cells_r3 s.regs.r14.toBitVec, ← hbp])
-    rw [hWA0, lend_split_r3 x.base x.L (j := 14) (by omega)]
+    rw [hWA0, lend_split_r3 x.base x.L (j := 14) (by lia)]
     xnormt
     refine sat_ex_r3 (wiZ wi).c.LA.b (sat_ex_r3 (BitVec.ofNat 64 as.length) ?_)
     xsep hm
@@ -260,20 +260,20 @@ theorem r_tdef_of (p2r : P2r_def (V := V) (cap := cap) (pre := pre)) (lp : Plp_d
     have hq8 : wordOfBytes Width.W8 (List.take 1 (List.drop (na + 8) (List.drop 14 x.L))) = 58#8 := by assumption
     have hq20 : BitVec.ult (wordOfBytes Width.W8 (List.take 1 (List.drop (na + 20) (List.drop 14 x.L)))) 48#8 =
         false := by assumption
-    have hwH := win_hints_td (by omega) hq0 hq8
-    have hwR := win_hreg_td (by omega) hq9 hq16
+    have hwH := win_hints_td (by lia) hq0 hq8
+    have hwR := win_hreg_td (by lia) hq9 hq16
     have hnlH : 0x0A#8 ∉ x.L.take (14 + na + 9) := nolf_win_at_td hnlA hwH (by decide) rfl
     have hnl20 : 0x0A#8 ∉ x.L.take (14 + na + 20) := nolf_win_at_td hnlH hwR (by decide) rfl
     have hq20' : BitVec.ult (wordOfBytes .W8 (List.take 1 (List.drop (14 + na + 20) x.L))) (BitVec.ofNat 8 48) =
         false := by
-      rw [List.drop_drop, show 14 + (na + 20) = 14 + na + 20 by omega] at hq20; exact hq20
-    have hwsR := byte_ws_tie (o := 14 + na + 20) (n := 48) (by omega) (by decide) (by decide) hq20'
+      rw [List.drop_drop, show 14 + (na + 20) = 14 + na + 20 by lia] at hq20; exact hq20
+    have hwsR := byte_ws_tie (o := 14 + na + 20) (n := 48) (by lia) (by decide) (by decide) hq20'
     clear q0 q8 q9 q16 q20
-    rw [lend_split_r3 (x.base + 14#64) (x.L.drop 14) (j := na + 20) (by simp only [List.length_drop]; omega),
-      List.drop_drop, addr_add_r3 x.base 14 (na + 20), show 14 + (na + 20) = 14 + na + 20 by omega]
+    rw [lend_split_r3 (x.base + 14#64) (x.L.drop 14) (j := na + 20) (by simp only [List.length_drop]; lia),
+      List.drop_drop, addr_add_r3 x.base 14 (na + 20), show 14 + (na + 20) = 14 + na + 20 by lia]
     xnormt
     xcallHe hnat with (⟨x.base + BitVec.ofNat 64 (14 + na + 20), x.L.drop (14 + na + 20)⟩ : LineArgs) (frame := Fc)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [PsNat.psNatC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       xent
@@ -282,8 +282,8 @@ theorem r_tdef_of (p2r : P2r_def (V := V) (cap := cap) (pre := pre)) (lp : Plp_d
     case hargs =>
       refine ⟨?_, lineInv_drop_r3 hLA hnl20⟩
       show s1.regs.rdx.toBitVec + 20#64 = _
-      rw [hdx1]; exact addr3_td x.base (by omega)
-    case hacc => exact rd_drop_r3 hrL (by omega)
+      rw [hdx1]; exact addr3_td x.base (by lia)
+    case hacc => exact rd_drop_r3 hrL (by lia)
     case hstk => exact stk_call_r3 hsp hstk hdc
     case hend =>
       intro ra' a' s' hends hm'
@@ -295,12 +295,12 @@ theorem r_tdef_of (p2r : P2r_def (V := V) (cap := cap) (pre := pre)) (lp : Plp_d
       simp only [PsNat.psNatC]
       have hnr' : PsNat.NatRes ⟨x.base + BitVec.ofNat 64 (14 + na + 20), x.L.drop (14 + na + 20)⟩
         s2.regs.rax.toBitVec s2.regs.rdx.toBitVec := hnr
-      obtain ⟨nR, Rh, hdxR, haxR, hR19, hnR, hnRL, hnRnl, hpvR⟩ := nat_step_pj (by omega) hnl20 hnr'
+      obtain ⟨nR, Rh, hdxR, haxR, hR19, hnR, hnRL, hnRnl, hpvR⟩ := nat_step_pj (by lia) hnl20 hnr'
       xnormt
       refine wpS_ent2_th (fun m hm => ?_) (p2r hk room dc hid hstr hlist x R ra t hlend hend wi w16 w24
         (hc_mv_tie hc (by rfl) (by rfl) (by rfl) (by rfl) (by rfl) (by rfl) (by first | rfl | exact hdf))
-        hw14 (by omega) hpvA hwH hwR (by omega) hpvR hwsR hnRnl hR19 hasl0 hf10
-        (by show s2.regs.rax.toBitVec.toNat = Rh; rw [haxR, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)])
+        hw14 (by lia) hpvA hwH hwR (by lia) hpvR hwsR hnRnl hR19 hasl0 hf10
+        (by show s2.regs.rax.toBitVec.toNat = Rh; rw [haxR, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)])
         (by show s2.regs.rdx.toBitVec = _; rw [hdxR, addr_add_r3]))
       rw [lan_wiZ_th wi, Nat.mul_zero, bvz_th] at hm
       (simp only [FMem32, pcells_r3, LCellsC_def, LCells_def, Obj.ObjCells_def, Obj.AreaCells_def, mr16_r3];
@@ -310,9 +310,9 @@ theorem r_tdef_of (p2r : P2r_def (V := V) (cap := cap) (pre := pre)) (lp : Plp_d
        simp only [pointsToWords64_cons, pointsToWords64_nil, sepConj_sepExists, sepExists_sepConj];
        xnormt;
        rw [lrec_cells_r3 s.regs.r14.toBitVec, ← hbp])
-      rw [hWA0, lend_split_r3 x.base x.L (j := 14) (by omega),
-        lend_split_r3 (x.base + 14#64) (x.L.drop 14) (j := na + 20) (by simp only [List.length_drop]; omega),
-        List.drop_drop, addr_add_r3 x.base 14 (na + 20), show 14 + (na + 20) = 14 + na + 20 by omega]
+      rw [hWA0, lend_split_r3 x.base x.L (j := 14) (by lia),
+        lend_split_r3 (x.base + 14#64) (x.L.drop 14) (j := na + 20) (by simp only [List.length_drop]; lia),
+        List.drop_drop, addr_add_r3 x.base 14 (na + 20), show 14 + (na + 20) = 14 + na + 20 by lia]
       xnormt
       refine sat_ex_r3 (wiZ wi).c.LA.b (sat_ex_r3 (BitVec.ofNat 64 as.length) ?_)
       xsep hm

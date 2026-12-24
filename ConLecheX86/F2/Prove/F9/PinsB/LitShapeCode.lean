@@ -342,6 +342,6 @@ omit [XHost] in
 theorem cntRO {n : Nat} (h : n < 2 ^ 32) : BitVec.setWidth 64 (BitVec.ofNat 32 n) = BitVec.ofNat 64 n := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.F9.PinsB.LitShape

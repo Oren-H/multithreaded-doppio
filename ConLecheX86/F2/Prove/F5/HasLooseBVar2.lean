@@ -42,7 +42,7 @@ theorem or_shr {a b : BitVec 64} (h : (a ||| b) >>> 32 = 0#64) : a.toNat < 2 ^ 3
   simp only [BitVec.toNat_ushiftRight, BitVec.toNat_or, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow] at h1
   have ha : a.toNat ≤ a.toNat ||| b.toNat := Nat.left_le_or
   have hb : b.toNat ≤ a.toNat ||| b.toNat := Nat.right_le_or
-  omega
+  lia
 
 inductive ECut | entry
 
@@ -70,7 +70,7 @@ theorem i_entry {k : Nat} (hk : XInfixAt codeI k) (hgo : goC.Meets 0 (Kraken.Lab
     ⟨hrB, hrS, hsa, hlacc⟩, hstk⟩ := hpre
   have hr8 : RdOK s.regs.rsp.toBitVec 8 := by
     have h := hstk.1
-    rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 0 = s.regs.rsp.toBitVec by bv_omega] at h
+    rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 0 = s.regs.rsp.toBitVec by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h
   xrun hk
   ·
     xend
@@ -92,7 +92,7 @@ theorem i_entry {k : Nat} (hk : XInfixAt codeI k) (hgo : goC.Meets 0 (Kraken.Lab
       rw [hsi]; exact Nat.pos_of_ne_zero hne
     obtain ⟨vg, hvg⟩ := view_of_decodeE hlive
     have hwsg := (live_facts2 hok hvg).2.2.2.1
-    have hjg : s.regs.rdx.toBitVec.toNat < x.img.us.length := by have := Node.units_pos (Node.e vg); omega
+    have hjg : s.regs.rdx.toBitVec.toNat < x.img.us.length := by have := Node.units_pos (Node.e vg); lia
     rw [show hasLooseBVarInC.pre x t.noMem
           = (((X86WP.Heap.pointsToWords32 t.regs.r15.toBitVec x.img.us) ∗
               (((t.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim) ∗
@@ -107,8 +107,8 @@ theorem i_entry {k : Nat} (hk : XInfixAt codeI k) (hgo : goC.Meets 0 (Kraken.Lab
         rw [hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, hsp, memRegion_zero, SepProp.emp_sepConj]
         exact SepProp.entails_refl _
       · refine ⟨hok, hlim, hlen, hbase, hliok, ⟨hlive, ?_⟩, hsipos, ?_⟩
-        · simp only [MachineData.noMem]; omega
-        · simp only [MachineData.noMem]; omega
+        · simp only [MachineData.noMem]; lia
+        · simp only [MachineData.noMem]; lia
       · exact ⟨hrB, hrS, hsa, hlacc⟩
       · exact hstk
       · intro m st _ ho
@@ -129,7 +129,7 @@ theorem i_entry {k : Nat} (hk : XInfixAt codeI k) (hgo : goC.Meets 0 (Kraken.Lab
       exact SepProp.entails_refl _
     · refine ⟨hok, hlim, hlive, ?_⟩
       simp only [MachineData.noMem]
-      omega
+      lia
     · exact ⟨hrB, hrS, hsa⟩
     · exact hstk
     · intro m st _ ho

@@ -14,7 +14,7 @@ kr_type_get:
     je kr_type_get__miss
     retq
 kr_type_get__t1m:
-    leaq (,%rdi,4), %rax
+    leaq 5120(,%rdi,4), %rax
     andq 1544(%r14), %rax
     movq 1536(%r14), %rcx
 kr_type_get__probe:

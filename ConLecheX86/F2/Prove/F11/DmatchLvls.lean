@@ -144,7 +144,7 @@ theorem paramLevels_made {lps : List Handle} {s s' : RState} {lv : Handle} (hwf 
     intro u hu
     obtain ⟨q, hq, rfl⟩ : ∃ q ∈ lps.zip us, q.2 = u := by
       obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hu
-      exact ⟨(lps[i]'(by omega), us[i]), List.mem_iff_getElem.mpr ⟨i, by simp; omega, by simp⟩, rfl⟩
+      exact ⟨(lps[i]'(by lia), us[i]), List.mem_iff_getElem.mpr ⟨i, by simp; lia, by simp⟩, rfl⟩
     have hv : s1.store.viewL? q.2 = some (.param q.1) := by
       simp only [Store.viewL?, hz1 q hq]
     exact ConLecheX86.Link.decodeL_isSome_of_view hwf1 hv

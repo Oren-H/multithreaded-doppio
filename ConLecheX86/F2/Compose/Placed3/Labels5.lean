@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.Check.Final
 import ConLecheX86Text.Checker5
 import ConLecheX86Text.F11G4_1
@@ -62,12 +62,12 @@ open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Placed3
 
 set_option maxRecDepth 1000000 in
 /-- `ConLecheX86.Prove.F11.Nest.Code.IbNestFrameSorts.code` = `ib_nest_frame_sorts.s` elements 0..42. -/
-theorem inf3l_F11_Nest_Code_IbNestFrameSorts_code : ConLecheX86.Prove.F11.Nest.Code.IbNestFrameSorts.code <:+: ConLecheX86.Text.Version26.code :=
+theorem inf3l_F11_Nest_Code_IbNestFrameSorts_code : ConLecheX86.Prove.F11.Nest.Code.IbNestFrameSorts.code <:+: ConLecheX86.Text.Version29.code :=
   List.IsInfix.trans (⟨(ConLecheX86.Text.F2.fn.ib_nest_frame_sorts).take 0, (ConLecheX86.Text.F2.fn.ib_nest_frame_sorts).drop 43, rfl⟩ : ConLecheX86.Prove.F11.Nest.Code.IbNestFrameSorts.code <:+: ConLecheX86.Text.F2.fn.ib_nest_frame_sorts) inf3_ib_nest_frame_sorts
 
 set_option maxRecDepth 1000000 in
 /-- `ConLecheX86.Prove.F11.Nest.Code.IbNestGroup.code` = `ib_nest_group.s` elements 0..182. -/
-theorem inf3l_F11_Nest_Code_IbNestGroup_code : ConLecheX86.Prove.F11.Nest.Code.IbNestGroup.code <:+: ConLecheX86.Text.Version26.code :=
+theorem inf3l_F11_Nest_Code_IbNestGroup_code : ConLecheX86.Prove.F11.Nest.Code.IbNestGroup.code <:+: ConLecheX86.Text.Version29.code :=
   List.IsInfix.trans (⟨(ConLecheX86.Text.F2.fn.ib_nest_group).take 0, (ConLecheX86.Text.F2.fn.ib_nest_group).drop 183, rfl⟩ : ConLecheX86.Prove.F11.Nest.Code.IbNestGroup.code <:+: ConLecheX86.Text.F2.fn.ib_nest_group) inf3_ib_nest_group
 
 end ConLecheX86.F2.Compose.Placed3

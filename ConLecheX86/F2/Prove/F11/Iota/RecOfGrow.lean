@@ -95,29 +95,29 @@ theorem LoopRec_append {rt : BitVec 64} {ws ws2 : List (BitVec 64)} {R : Nat} {p
     hdone, hrest⟩ := h
   have hlen : (ws ++ ws2).length = ws.length + ws2.length := by simp
   have hW : ∀ c : Nat, c ≤ 48 → segW rt (ws ++ ws2) (R + c) = segW rt ws (R + c) := fun c hc =>
-    segW_append (by omega)
-  have hR0 : segW rt (ws ++ ws2) R = segW rt ws R := segW_append (by omega)
-  refine ⟨⟨hR1, hR2, by omega⟩, by rw [hW 8 (by omega)]; exact hn1, ?_, by rw [hW 24 (by omega)]; exact hn2,
-    ?_, by rw [hW 32 (by omega)]; exact hus, by rw [hW 48 (by omega)]; exact hnp,
-    by rw [hW 40 (by omega)]; exact hPr, by rw [hW 40 (by omega)]; exact hP4,
-    by rw [hW 40 (by omega)]; omega, ?_, ?_⟩
+    segW_append (by lia)
+  have hR0 : segW rt (ws ++ ws2) R = segW rt ws R := segW_append (by lia)
+  refine ⟨⟨hR1, hR2, by lia⟩, by rw [hW 8 (by lia)]; exact hn1, ?_, by rw [hW 24 (by lia)]; exact hn2,
+    ?_, by rw [hW 32 (by lia)]; exact hus, by rw [hW 48 (by lia)]; exact hnp,
+    by rw [hW 40 (by lia)]; exact hPr, by rw [hW 40 (by lia)]; exact hP4,
+    by rw [hW 40 (by lia)]; lia, ?_, ?_⟩
   · rw [hR0]
-    refine ⟨fun hne => ⟨(hpb hne).1, (hpb hne).2.1, by have := (hpb hne).2.2; omega⟩, ?_⟩
+    refine ⟨fun hne => ⟨(hpb hne).1, (hpb hne).2.1, by have := (hpb hne).2.2; lia⟩, ?_⟩
     intro i hi
     obtain ⟨hb1, hb2, hb3⟩ := hpb (fun h => by rw [h] at hi; simp at hi)
-    rw [segU32_append (by omega)]
+    rw [segU32_append (by lia)]
     exact hp4 i hi
-  · rw [hW 16 (by omega)]
-    refine ⟨fun hne => ⟨(hmb hne).1, (hmb hne).2.1, by have := (hmb hne).2.2; omega⟩, ?_⟩
+  · rw [hW 16 (by lia)]
+    refine ⟨fun hne => ⟨(hmb hne).1, (hmb hne).2.1, by have := (hmb hne).2.2; lia⟩, ?_⟩
     intro i hi
     obtain ⟨hb1, hb2, hb3⟩ := hmb (fun h => by rw [h] at hi; simp at hi)
-    rw [segU32_append (by omega)]
+    rw [segU32_append (by lia)]
     exact hm4 i hi
   · intro i hi
-    rw [hW 40 (by omega), segU32_append (by omega)]
+    rw [hW 40 (by lia), segU32_append (by lia)]
     exact hdone i hi
   · intro i hi hj
-    rw [hW 40 (by omega), segU32_append (by omega)]
+    rw [hW 40 (by lia), segU32_append (by lia)]
     exact hrest i hi hj
 
 theorem Disj_append {rt : BitVec 64} {ws ws2 : List (BitVec 64)} {R : Nat} {pre : List Handle}
@@ -127,9 +127,9 @@ theorem Disj_append {rt : BitVec 64} {ws ws2 : List (BitVec 64)} {R : Nat} {pre 
   obtain ⟨⟨hR1, hR2, hR3⟩, -, -, -, -, -, -, -, -, -, -, -⟩ := hl
   obtain ⟨h1, h2, h3⟩ := h
   have hW : ∀ c : Nat, c ≤ 48 → segW rt (ws ++ ws2) (R + c) = segW rt ws (R + c) := fun c hc =>
-    segW_append (by omega)
-  have hR0 : segW rt (ws ++ ws2) R = segW rt ws R := segW_append (by omega)
-  exact ⟨by rw [hW 40 (by omega)]; exact h1, by rw [hW 40 (by omega), hR0]; exact h2,
-    by rw [hW 40 (by omega), hW 16 (by omega)]; exact h3⟩
+    segW_append (by lia)
+  have hR0 : segW rt (ws ++ ws2) R = segW rt ws R := segW_append (by lia)
+  exact ⟨by rw [hW 40 (by lia)]; exact h1, by rw [hW 40 (by lia), hR0]; exact h2,
+    by rw [hW 40 (by lia), hW 16 (by lia)]; exact h3⟩
 
 end ConLecheX86.F2.Prove.F11.Iota.RecOfC

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.Kept.WcorePut
 import ConLecheX86.F2.Prove.Kept.XPut
 import ConLecheX86.F2.Prove.Kept.XPutText
@@ -20,7 +20,7 @@ namespace ConLecheX86.F2.Prove.Kept.WcorePut
 
 variable [XHost]
 
-theorem kr_wcore_put_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.kr_wcore_put k)
+theorem kr_wcore_put_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.kr_wcore_put k)
     (hf : freshC.Meets 16 (Kraken.Labels.label! "kr_fresh"))
     (hx : XPut.xPutC.Meets 72 (Kraken.Labels.label! "kr_x_put"))
     (hl : LmPut.lmPutC.Meets 48 (Kraken.Labels.label! "lm_put"))

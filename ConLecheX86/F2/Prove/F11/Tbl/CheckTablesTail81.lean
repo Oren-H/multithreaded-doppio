@@ -141,14 +141,14 @@ theorem tail {k : Nat} (hk : XInfixAt code k) (nd : Nat)
   have hesi := hent g.i hil
   rw [htb] at hesi
   obtain ⟨hnm, hlpe, hnpe, o', hwo', hok, hol, htab⟩ := hesi
-  have hlen : a.a.ws.length ≤ 2 ^ 61 := by omega
-  have h2w : 2 ≤ tabWords g.t.numFields := by unfold tabWords; omega
+  have hlen : a.a.ws.length ≤ 2 ^ 61 := by lia
+  have h2w : 2 ≤ tabWords g.t.numFields := by unfold tabWords; lia
   have hoo : o' = g.o := by
     rw [hwo] at hwo'
     have h := congrArg BitVec.toNat hwo'
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at h
     have := a.a.q.isLt
-    omega
+    lia
   subst hoo
   obtain ⟨htwl, -, htnf, htnp, hsz, htbj⟩ := htab
   have hneed' : a.lo.toNat + (64 + nd) ≤ t.regs.rsp.toBitVec.toNat := hneed
@@ -158,18 +158,18 @@ theorem tail {k : Nat} (hk : XInfixAt code k) (nd : Nat)
       rw [htsp, BitVec.toNat_add]; rfl
     have := t.regs.rsp.toBitVec.isLt
     have := harea.2.1
-    omega
+    lia
   have hts56 : t.regs.rsp.toBitVec - 56#64 = s.regs.rsp.toBitVec := by
     rw [htsp]; exact BitVec.add_sub_cancel _ _
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 56) (by omega)
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 56) (by lia)
   rw [hts56] at hsr hsw
   have hRt : RdOK s.regs.r13.toBitVec (4 * (halves ((a.a.ws.drop g.o).take (tabWords g.t.numFields))).length) := by
     rw [ConLecheX86.Prove.Env.Halves.length_halves, List.length_take, List.length_drop, hr13]
-    exact hrQ.sub (8 * g.o) _ (by omega)
+    exact hrQ.sub (8 * g.o) _ (by lia)
   have hB' : s.regs.r15.toBitVec = a.B := by rw [h15]; exact hB
   have hhl : (halves ((a.a.ws.drop g.o).take (tabWords g.t.numFields))).length =
       4 + 2 * ((g.t.numFields + 1) / 2) := by
-    rw [ConLecheX86.Prove.Env.Halves.length_halves, htwl]; omega
+    rw [ConLecheX86.Prove.Env.Halves.length_halves, htwl]; lia
   have hnp32 : g.t.numParams < 2 ^ 32 := by rw [hnpe, ← hnP]; exact (hi32 hdr 1).isLt
   have hnpw : (BitVec.setWidth 64 ((halves ((a.a.ws.drop g.o).take (tabWords g.t.numFields))).getD 2 0#32)).toNat =
       g.t.numParams := by
@@ -185,7 +185,7 @@ theorem tail {k : Nat} (hk : XInfixAt code k) (nd : Nat)
   replace hb32 := (fun (n : Nat) (h : n < 2 ^ 32) => h) g.t.bodies[g.j] hb32
   have hRa2 : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by
     rw [hB']; exact (hka.of_geom hG2).1.2.1
-  have hbwl2 : bw.toNat < x2.img.us.length := by omega
+  have hbwl2 : bw.toNat < x2.img.us.length := by lia
   have hcore : BitVec.setWidth 32 f1 ≠ 0#32 → BitVec.setWidth 32 u.regs.rax.toBitVec ≠ 0#32 → ∀ v4 σ4,
       @looseBVarsBoundedFast RState T.I coreWalkFuel (g.t.numParams + 1) g.t.bodies[g.j] σ2 = .ok (v4, σ4) →
       @CtModel.bodyCheck RState T.I a.fe g.t g.t.bodies[g.j] g.σ = .ok (v4, σ4) := by
@@ -249,7 +249,7 @@ theorem tail {k : Nat} (hk : XInfixAt code k) (nd : Nat)
         1#64).toNat < (BitVec.setWidth 64 ((BitVec.setWidth 32 (ConLecheX86.Prove.Store.hdrAt x2.img.us g.t.bodies[g.j]) &&&
           4294901760#32) >>> 16)).toNat) := of_decide_eq_false hle
     rw [hA, hBv] at h3
-    have hle2 : σ2.store.lbr g.t.bodies[g.j] ≤ g.t.numParams + 1 := by omega
+    have hle2 : σ2.store.lbr g.t.bodies[g.j] ≤ g.t.numParams + 1 := by lia
     have hlbf : @looseBVarsBoundedFast RState T.I coreWalkFuel (g.t.numParams + 1) g.t.bodies[g.j] σ2 =
         .ok (true, σ2) := by
       have h := @CtModel.looseBVarsBoundedFast_ok_cut RState T.I coreWalkFuel (g.t.numParams + 1) σ2

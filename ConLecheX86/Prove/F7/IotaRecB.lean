@@ -49,7 +49,7 @@ theorem end_any {m : DataMem} {P R X : SepProp} (hm : m ⊨ P) (he : P ⊢ R ∗
     rw [sepConj_comm]; exact sepConj_mono_left (entails_anyHeap _))) hm
 
 theorem zx_ofNat32 {v : Nat} (h : v < 2 ^ 32) : (BitVec.setWidth 64 (BitVec.ofNat 32 v)).toNat = v := by
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
 
 theorem any_here {X B : SepProp} : X ∗ B ⊢ X ∗ anyHeap := sepConj_mono_right (entails_anyHeap _)
 
@@ -77,8 +77,8 @@ theorem mask16 (a : BitVec 64) : (a &&& 18446744073709551600#64).toNat = 16 * (a
   have h2 : (a.toNat &&& 18446744073709551600) / 2 ^ 4 = a.toNat / 16 := by
     rw [Nat.and_div_two_pow, show (18446744073709551600 : Nat) / 2 ^ 4 = 2 ^ 60 - 1 from rfl,
       Nat.and_two_pow_sub_one_eq_mod]
-    have := a.isLt; omega
-  omega
+    have := a.isLt; lia
+  lia
 
 theorem decodeLList_mem {st : Store} :
     ∀ (us : List Handle) {L : List ConLeche.Level}, st.decodeLList us = some L → ∀ u ∈ us, (st.decodeL u).isSome
@@ -97,16 +97,16 @@ theorem frame_wr [XHost] {lo r b : BitVec 64} (ha : StackArea lo r) (hb : b.toNa
   refine hw.within ?_
   have := b.isLt; have := lo.isLt
   simp only [BitVec.toNat_sub]
-  omega
+  lia
 
 theorem rdok_u32 [XHost] {a ea : BitVec 64} {N p m : Nat} (hw : WrOK a N)
     (he : ea = a + BitVec.ofNat 64 (8 * p) + BitVec.ofNat 64 (4 * m)) (hb : 8 * p + 4 * m + 4 ≤ N) (hN : N ≤ 2 ^ 64) :
     RdOK ea 4 := by
   refine RdOK.within_wr hw ?_
   have e : ea - a = BitVec.ofNat 64 (8 * p + 4 * m) := by
-    rw [he, BitVec.ofNat_add]; bv_omega
-  rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
-  omega
+    rw [he, BitVec.ofNat_add]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
+  lia
 
 theorem decodeL_isSome_ext {st st' : Store} (hx : st.Ext st') {h : Handle} (hd : (st.decodeL h).isSome) :
     (st'.decodeL h).isSome := by
@@ -209,9 +209,9 @@ theorem sb_words32_region (a : BitVec 64) (cs : List (BitVec 32)) (h : 4 * cs.le
     exact SepProp.entails_refl _
   | cons w cs ih =>
     rw [ConLecheX86.Prove.Store.pointsToWords32_cons, List.length_cons,
-      show 4 * (cs.length + 1) = 4 + 4 * cs.length by omega,
-      memRegion_split a 4 (4 * cs.length) (by simp only [List.length_cons] at h; omega)]
-    exact sepConj_mono (sb_pts32_region a w) (ih (a + 4#64) (by simp only [List.length_cons] at h; omega))
+      show 4 * (cs.length + 1) = 4 + 4 * cs.length by lia,
+      memRegion_split a 4 (4 * cs.length) (by simp only [List.length_cons] at h; lia)]
+    exact sepConj_mono (sb_pts32_region a w) (ih (a + 4#64) (by simp only [List.length_cons] at h; lia))
 
 omit [XHost] in
 theorem sb_b_false {r : BitVec 64} {b : Bool} (hb : r.toNat = b.toNat) (h : BitVec.setWidth 32 r = 0#32) :
@@ -286,7 +286,7 @@ omit [XHost] in
 theorem nc_zx (p : Nat) (h : p < 2 ^ 32) : BitVec.setWidth 64 (BitVec.ofNat 32 p) = BitVec.ofNat 64 p := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 end Cuts
 

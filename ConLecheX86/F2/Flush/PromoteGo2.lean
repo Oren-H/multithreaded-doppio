@@ -37,11 +37,11 @@ theorem TiledS2.of_intern2 {st st' : Store} {v : Node} {h : Handle} (hwf : st.WF
       | some ent =>
         have hs := hwf.span g ent he
         have hu := Node.units_pos ent.node
-        exact absurd hs.2 (by ((try simp only [Handle] at *); omega))
+        exact absurd hs.2 (by ((try simp only [Handle] at *); lia))
     have hpl := top_le_place st.top v
     have hold : TilesS2 (ConLecheX86.Link.addNode2 st v) 2 st.top :=
       TilesS2.mono (intern2_sub hwf hi) hT (fun g hg hnone => by
-        rw [ConLecheX86.Link.addNode2_nodes, if_neg (by ((try simp only [Handle] at *); omega))]
+        rw [ConLecheX86.Link.addNode2_nodes, if_neg (by ((try simp only [Handle] at *); lia))]
         exact hnone)
     have hnew : TilesS2 (ConLecheX86.Link.addNode2 st v) st.top (placeU st.top v + v.units) := by
       rcases place_eq_or_pad st.top v with hp | ⟨_, hodd, hp⟩
@@ -49,7 +49,7 @@ theorem TiledS2.of_intern2 {st st' : Store} {v : Node} {h : Handle} (hwf : st.WF
         · rw [ConLecheX86.Link.addNode2_nodes, if_pos hp]
         · rw [hp]; exact .refl _
       · refine .pad st.top _ hodd ?_ ?_
-        · rw [ConLecheX86.Link.addNode2_nodes, if_neg (by rw [hp]; omega)]
+        · rw [ConLecheX86.Link.addNode2_nodes, if_neg (by rw [hp]; lia)]
           exact hfree st.top (Nat.le_refl _)
         · refine .node (st.top + 1) _ ⟨v, hdrOf st v⟩ ?_ ?_
           · rw [ConLecheX86.Link.addNode2_nodes, if_pos hp]

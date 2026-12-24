@@ -30,7 +30,7 @@ theorem r_nk {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : A W) (R : SepProp) 
   xenter hk
   obtain ⟨h0, hf, hs, hrun, hax, hbl, h13, hml, hnf, hL⟩ := hpre
   have hb := t_of_s hf.hsp
-  obtain ⟨hsr, hsw⟩ : StackAt 72 t.regs.rsp.toBitVec := h0.harea.guard (by have := h0.hlo1; unfold cStackSlack at this; omega)
+  obtain ⟨hsr, hsw⟩ : StackAt 72 t.regs.rsp.toBitVec := h0.harea.guard (by have := h0.hlo1; unfold cStackSlack at this; lia)
   rw [hb] at hsr hsw
   have hM32 : major < 2 ^ 32 := hml.lt32 hs.rep.1.wf
   simp only [FMem, FrameS]
@@ -66,7 +66,7 @@ theorem r_ok (hs : W.Stk) {k : Nat} (hk : XInfixAt code k) (n nd : Nat) (hnd : n
   xenter hk
   obtain ⟨h0, hf, ⟨s₀, hg⟩, h13, hdi, hfind, ⟨L, hL, hsz⟩, h64, hn⟩ := hpre
   have hb := t_of_s hf.hsp
-  obtain ⟨hsr, hsw⟩ : StackAt 72 t.regs.rsp.toBitVec := h0.harea.guard (by have := h0.hlo1; unfold cStackSlack at this; omega)
+  obtain ⟨hsr, hsw⟩ : StackAt 72 t.regs.rsp.toBitVec := h0.harea.guard (by have := h0.hlo1; unfold cStackSlack at this; lia)
   rw [hb] at hsr hsw
   obtain ⟨hal0, harea8, -⟩ := call_area W h0 hf
   have hrep := hg.st.rep
@@ -88,7 +88,7 @@ theorem r_ok (hs : W.Stk) {k : Nat} (hk : XInfixAt code k) (n nd : Nat) (hnd : n
   obtain ⟨-, husu⟩ := const_units hok hrv1 hc32 hu32
   obtain ⟨-, -, hr2, hrend, hr32⟩ := live_facts2 hok hrv1
   have hcu : 4 ≤ (Node.e (NodeE.const x.a.c x.a.us)).units := by simp [Node.units, Node.small, Node.words]
-  have hr3 : s.regs.r12.toBitVec.toNat + 3 < g.x₁.img.us.length := by rw [hf.h12]; omega
+  have hr3 : s.regs.r12.toBitVec.toNat + 3 < g.x₁.img.us.length := by rw [hf.h12]; lia
   obtain ⟨h', -, hv'⟩ := hg.head
   obtain ⟨⟨vn, hvn⟩, hcj32, -⟩ := M2c.CtorView.viewE_const hok hv'
   have hM32 : g.major < 2 ^ 32 := hg.live.lt32 hok.wf
@@ -102,8 +102,8 @@ theorem r_ok (hs : W.Stk) {k : Nat} (hk : XInfixAt code k) (n nd : Nat) (hnd : n
   simp only [KCells, StoreCells2]
   rw [← hB15, ← hS14]
   xrun hk
-  refine wpS_crec W 1 0 8 .W32 (S := s.regs.r14.toBitVec) (B := s.regs.r15.toBitVec) (xc := g.x₁) (by simp only [KCells, StoreCells2]; xent) hE1 hwr (by omega) hbx rfl (by decide)
-    (by omega) fun hr1 hk1 => ?_
+  refine wpS_crec W 1 0 8 .W32 (S := s.regs.r14.toBitVec) (B := s.regs.r15.toBitVec) (xc := g.x₁) (by simp only [KCells, StoreCells2]; xent) hE1 hwr (by lia) hbx rfl (by decide)
+    (by lia) fun hr1 hk1 => ?_
   simp only [Nat.mul_zero] at hr1
   xrun hk
   xcallK2 (ConLecheX86.F2.Prove.F7.rmC.meets_of_le (ConLecheX86.F2.Prove.F7.KView.withEnv W) hrba (Nat.le_refl _)) with
@@ -125,9 +125,9 @@ theorem r_ok (hs : W.Stk) {k : Nat} (hk : XInfixAt code k) (n nd : Nat) (hnd : n
   case hlo => exact h0.hlo
   case hneed =>
     have h1 := h0.hlo1
-    have h2 : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 72 := by rw [hf.hsp]; exact sub72_toNat (by unfold cStackSlack at h1; omega)
+    have h2 : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 72 := by rw [hf.hsp]; exact sub72_toNat (by unfold cStackSlack at h1; lia)
     show x.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat
-    unfold cStackSlack at h1; omega
+    unfold cStackSlack at h1; lia
   case hacc => exact hacc
   case hxacc => trivial
   case harea => exact harea8
@@ -221,8 +221,8 @@ theorem r_ok (hs : W.Stk) {k : Nat} (hk : XInfixAt code k) (n nd : Nat) (hnd : n
       have hcj0 : 0 < g.cj := (handle_bounds hrep2.1.wf hvn2).1
       have hval : (((BitVec.ofNat 64 (g.cnP + rl.nfields) <<< 16 ||| BitVec.ofNat 64 rl.nfields) <<< 32) ||| s1.regs.rax.toBitVec).toNat =
           v1 + rl.nfields * 2 ^ 32 + (g.cnP + rl.nfields) * 2 ^ 48 :=
-        rk_value hna64 (by rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt hnf64) hr1 (by omega) (by omega) hb32
-      have hat := rkAt_rule hkey hval (by omega) hr32 hcj0 hcj32 hb32 (by omega) (Nat.le_add_left _ _)
+        rk_value hna64 (by rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt hnf64) hr1 (by lia) (by lia) hb32
+      have hat := rkAt_rule hkey hval (by lia) hr32 hcj0 hcj32 hb32 (by lia) (Nat.le_add_left _ _)
       have hrep3 := krep_put hs hrep2 (x := rkKey x.a.r g.cj) hat (fun r c b nf na e => by cases e; exact hl1)
       have hcells3 := kcells_put hs hrep2 x.S x.B (rkKey x.a.r g.cj)
         (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) <<< 32 ||| s.regs.r12.toBitVec)

@@ -86,7 +86,7 @@ def projRest (mode extra i : Nat) (ps : List Handle) (rlc T ust : Handle) (margs
   afterProjs fe eager k d major mode rlc ust margs cnP tmaj (ps ++ ps')
 
 def kTail (rlc : Handle) (cvj : CValH) (cnP : Nat) (T : Handle) : RM MajorViewH := do
-  let tmaj₀ ← k.inferIO d major
+  let tmaj₀ ← asks (k.inferIO d major)
   let tmaj ← k.whnf d tmaj₀
   match ← Red.view (← Red.appFn tmaj) with
   | .const T' ust => do
@@ -102,7 +102,7 @@ def kTail (rlc : Handle) (cvj : CValH) (cnP : Nat) (T : Handle) : RM MajorViewH 
   | _ => pure (.stuck major)
 
 def etaTail (T : Handle) (cvT : CValH) (tbl : ProjTableH) : RM MajorViewH := do
-  let tmaj₀ ← k.inferIO d major
+  let tmaj₀ ← asks (k.inferIO d major)
   let tmaj ← k.whnf d tmaj₀
   match ← Red.view (← Red.appFn tmaj) with
   | .const T' ust => do

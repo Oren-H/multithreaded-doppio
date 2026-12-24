@@ -35,7 +35,7 @@ theorem recG_cv {H : Nat → Option BV} {b : Nat} {ci : ConstantInfo} (h : recG 
   refine ⟨hnm, hty, by rw [hlen]; exact hp, fun j x hx => ?_⟩
   have hj : j < p := by
     have := (List.getElem?_eq_some_iff.mp hx).1
-    simp only at this; omega
+    simp only at this; lia
   obtain ⟨y, hy, hry⟩ := mapM_getElem? hlps (List.getElem?_range hj)
   simp only at hx
   rw [hx] at hry

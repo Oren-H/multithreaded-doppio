@@ -69,7 +69,7 @@ theorem rd_bin {k : Nat} (hk : XInfixAt codeM k) (n : Nat) (hrec : (dmBelow n).M
   obtain ⟨hlo, hsa32, hst0, e32, hal', hr24, hw24⟩ := room32 hlim hg hal hsa
   have hdx : (s.regs.rdx.toBitVec + 1#64).toNat = s.regs.rdx.toBitVec.toNat + 1 := by
     have : s.regs.rdx.toBitVec.toNat < 65535 := by simpa [satLbr] using hd
-    rw [BitVec.toNat_add]; simp only [BitVec.toNat_ofNat]; clear hd; omega
+    rw [BitVec.toNat_add]; simp only [BitVec.toNat_ofNat]; clear hd; lia
   have hr8 : RdOK s.regs.rsp.toBitVec 8 := by have := hstk.1; simpa using this
   have hsv := hsaved
   obtain ⟨h_bx, h_bp, h12, h13, h14, h15⟩ := hsaved

@@ -276,13 +276,13 @@ theorem first_some (hwf : σ.store.WF) (hT : CtxTab σ.store σ.opened σ.lows t
       rw [this]; exact beq_self_eq_true _
     · intro h1
       have h2 := eq_of_beq h1
-      have h3 := hP j x (List.getElem?_eq_some_iff.mpr ⟨by omega, h2⟩) hx
-      omega
+      have h3 := hP j x (List.getElem?_eq_some_iff.mpr ⟨by lia, h2⟩) hx
+      lia
   have hfind : σ.opened.findIdx? (fun v => decide (σ.store.varTy v = some T')) = some (cwd ws p 1) := by
     rw [List.findIdx?_eq_some_iff_getElem]
     refine ⟨hlenq, ?_, fun j hj => ?_⟩
     · rw [(List.getElem?_eq_some_iff.mp hx').2]; exact decide_eq_true (hvt hv')
-    · have h1 : j < σ.opened.length := by omega
+    · have h1 : j < σ.opened.length := by lia
       simpa using hbelow j hj _ (List.getElem?_eq_getElem h1)
   refine ⟨T', _, x', hv, hpl, hlen, hT.node p x hp, hq, hT.node _ x' hx', h0', hv', hx', ?_⟩
   unfold RState.mqFirst
@@ -309,10 +309,10 @@ theorem nest_one (hT : CtxTab σ.store σ.opened σ.lows top ws) (hl : ∀ (p : 
     cases i with
     | zero => exact ⟨rfl, (Option.some.inj h).symm⟩
     | succ i => exact nomatch h
-  refine ⟨fun _ => by show p + 1 ≤ _; omega, fun i v h => ?_, fun i v h _ => ?_, fun i v h hf => ?_, fun i hi _ => ?_⟩
+  refine ⟨fun _ => by show p + 1 ≤ _; lia, fun i v h => ?_, fun i v h _ => ?_, fun i v h hf => ?_, fun i hi _ => ?_⟩
   · rw [(one h).2]; exact hx
   · rw [(one h).1, (one h).2]; exact hp
-  · have := (one h).1; omega
+  · have := (one h).1; lia
   · have h0 : i = 0 := Nat.lt_one_iff.1 hi
     subst h0
     exact ⟨_, hT.low p x hp hx, fun j v h _ => by rw [(one h).2]; exact hl p x _ hp hx (hT.low p x hp hx)⟩

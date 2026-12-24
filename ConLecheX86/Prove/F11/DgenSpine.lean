@@ -31,7 +31,7 @@ theorem openPisAtFvars_spine :
   | 0, e, i, fvs, b, h => by
     simp only [ConLeche.openPisAtFvars, Option.some.injEq, Prod.mk.injEq] at h
     obtain ⟨-, rfl⟩ := h
-    omega
+    lia
   | n + 1, .forallE dom body, i, fvs, b, h => by
     simp only [ConLeche.openPisAtFvars] at h
     split at h
@@ -41,7 +41,7 @@ theorem openPisAtFvars_spine :
       have := openPisAtFvars_spine n _ _ he
       rw [piSpine_inst_fvar] at this
       simp only [piSpine]
-      omega
+      lia
     · cases h
   | n + 1, .bvar _, _, _, _, h => by simp [ConLeche.openPisAtFvars] at h
   | n + 1, .fvar _ _, _, _, _, h => by simp [ConLeche.openPisAtFvars] at h

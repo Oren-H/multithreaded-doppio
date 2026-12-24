@@ -516,25 +516,25 @@ theorem unit_lo {us : List (BitVec 32)} {h a b : Nat} (hf : u64At us (h + 2) = p
   have h1 := ConLecheX86.Prove.Store.toNat_u64AtU us (h + 2)
   rw [hf] at h1
   simp only [pack, BitVec.toNat_ofNat] at h1
-  have : a + b * 2 ^ 32 < 2 ^ 64 := by omega
+  have : a + b * 2 ^ 32 < 2 ^ 64 := by lia
   rw [Nat.mod_eq_of_lt this] at h1
   have := (us.getD (h + 2) 0).isLt
   have := (us.getD (h + 2 + 1) 0).isLt
-  rw [show (0#32 : BitVec 32) = 0 from rfl, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by omega)]
-  omega
+  rw [show (0#32 : BitVec 32) = 0 from rfl, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by lia)]
+  lia
 
 /-- Unit `h + 3` is the high half of `u64At us (h + 2) = pack a b` (`movl 12(%r15,%reg,4)`). -/
 theorem unit_hi {us : List (BitVec 32)} {h a b : Nat} (hf : u64At us (h + 2) = pack a b) (ha : a < 2 ^ 32)
     (hb : b < 2 ^ 32) : (BitVec.setWidth 64 (us.getD (h + 3) 0#32)).toNat = b := by
   have h1 := ConLecheX86.Prove.Store.toNat_u64AtU us (h + 2)
-  rw [hf, show h + 2 + 1 = h + 3 by omega] at h1
+  rw [hf, show h + 2 + 1 = h + 3 by lia] at h1
   simp only [pack, BitVec.toNat_ofNat] at h1
-  have : a + b * 2 ^ 32 < 2 ^ 64 := by omega
+  have : a + b * 2 ^ 32 < 2 ^ 64 := by lia
   rw [Nat.mod_eq_of_lt this] at h1
   have := (us.getD (h + 2) 0).isLt
   have := (us.getD (h + 3) 0).isLt
-  rw [show (0#32 : BitVec 32) = 0 from rfl, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by omega)]
-  omega
+  rw [show (0#32 : BitVec 32) = 0 from rfl, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by lia)]
+  lia
 
 /-- Unit `h + 3` as a 32-bit value: the high half of `u64At us (h + 2) = pack a b`. -/
 theorem unit_hi32 {us : List (BitVec 32)} {h a b : Nat} (hf : u64At us (h + 2) = pack a b) (ha : a < 2 ^ 32)
@@ -556,7 +556,7 @@ theorem unit_lo32 {us : List (BitVec 32)} {h a b : Nat} (hf : u64At us (h + 2) =
 theorem const_units4 (n us : Handle) : 4 ≤ (Node.e (.const n us)).units := by
   have := ConLecheX86.Prove.Store.two_le_words (.e (.const n us))
   show 4 ≤ 2 * (Node.e (.const n us)).words
-  omega
+  lia
 
 /-! ## Frame and room lemmas -/
 
@@ -587,13 +587,13 @@ theorem fr_close (T : TierI) (x : IArgs T Args) (t : MachineData) (ra : Int64) (
     Fr T x t ra r w ⊢ memRegion (r + 152#64) 8 ∗ memRegion x.lo ((r + 152#64).toNat - x.lo.toNat) := by
   unfold Fr
   have e : (r + 152#64).toNat = r.toNat + 152 := by
-    rw [BitVec.toNat_add]; simp only [BitVec.toNat_ofNat]; omega
-  have hs := memRegion_split x.lo (r.toNat - x.lo.toNat) 152 (by omega)
+    rw [BitVec.toNat_add]; simp only [BitVec.toNat_ofNat]; lia
+  have hs := memRegion_split x.lo (r.toNat - x.lo.toNat) 152 (by lia)
   have ea : x.lo + BitVec.ofNat 64 (r.toNat - x.lo.toNat) = r := by
     apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]
     have := x.lo.isLt; have := r.isLt
-    rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)]; omega
-  rw [ea, show r.toNat - x.lo.toNat + 152 = (r + 152#64).toNat - x.lo.toNat by omega] at hs
+    rw [Nat.mod_eq_of_lt (by lia), Nat.mod_eq_of_lt (by lia)]; lia
+  rw [ea, show r.toNat - x.lo.toNat + 152 = (r + 152#64).toNat - x.lo.toNat by lia] at hs
   rw [hs]
   refine SepProp.entails_trans ?_ (sepConj_mono_left (pointsTo64_memRegion (r + 152#64) ra.toBitVec))
   refine SepProp.entails_trans ?_ (sepConj_mono_right (sepConj_mono_right (cells19_region r
@@ -606,7 +606,7 @@ theorem fr_close (T : TierI) (x : IArgs T Args) (t : MachineData) (ra : Int64) (
 theorem nx_toNat {a : BitVec 64} {n : Nat} (h : a.toNat + round8 (4 * n) < 2 ^ 64) :
     (nx a n).toNat = a.toNat + round8 (4 * n) := by
   simp only [nx, BitVec.toNat_add, BitVec.toNat_ofNat]
-  rw [Nat.mod_eq_of_lt (show round8 (4 * n) < 2 ^ 64 by omega)]
+  rw [Nat.mod_eq_of_lt (show round8 (4 * n) < 2 ^ 64 by lia)]
   exact Nat.mod_eq_of_lt h
 
 /-- A W_IB list with its alignment bytes is its `round8` bytes. -/
@@ -614,30 +614,30 @@ theorem lst_region (a : BitVec 64) (vs : List (BitVec 32)) (h : a.toNat + round8
     Lst a vs ⊢ memRegion a (round8 (4 * vs.length)) := by
   unfold Lst
   have hl := ConLecheX86.F2.Prove.F11.G4T.K53Erase.le_round8 (4 * vs.length)
-  have hs := memRegion_split a (4 * vs.length) (round8 (4 * vs.length) - 4 * vs.length) (by omega)
+  have hs := memRegion_split a (4 * vs.length) (round8 (4 * vs.length) - 4 * vs.length) (by lia)
   rw [Nat.add_sub_cancel' hl] at hs
   rw [hs]
-  exact sepConj_mono_left (IbTargetMajorOf.ibl_region a vs (by omega))
+  exact sepConj_mono_left (IbTargetMajorOf.ibl_region a vs (by lia))
 
 /-- Two adjacent byte runs `[a, b)` and `[b, c)` are `[a, c)`. -/
 theorem region_join (a b c : BitVec 64) (hab : a.toNat ≤ b.toNat) (hbc : b.toNat ≤ c.toNat) :
     memRegion a (b.toNat - a.toNat) ∗ memRegion b (c.toNat - b.toNat) ⊢ memRegion a (c.toNat - a.toNat) := by
   have hc := c.isLt
-  rw [IbTargetMajorOf.region_cut a b (b.toNat - a.toNat) (c.toNat - b.toNat) (c.toNat - a.toNat) ?_ (by omega)
-    (by omega)]
+  rw [IbTargetMajorOf.region_cut a b (b.toNat - a.toNat) (c.toNat - b.toNat) (c.toNat - a.toNat) ?_ (by lia)
+    (by lia)]
   · exact SepProp.entails_refl _
   · apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]
     have := b.isLt
-    rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)]; omega
+    rw [Nat.mod_eq_of_lt (by lia), Nat.mod_eq_of_lt (by lia)]; lia
 
 /-- A byte run `[a, b)` and a W_IB list at `b` are the bytes `[a, nx b |vs|)`. -/
 theorem lst_join (a b : BitVec 64) (vs : List (BitVec 32)) (hab : a.toNat ≤ b.toNat)
     (h : b.toNat + round8 (4 * vs.length) < 2 ^ 64) :
     memRegion a (b.toNat - a.toNat) ∗ Lst b vs ⊢ memRegion a ((nx b vs.length).toNat - a.toNat) := by
   have e := nx_toNat (a := b) (n := vs.length) h
-  refine SepProp.entails_trans (sepConj_mono_right (lst_region b vs (by omega))) ?_
-  have := region_join a b (nx b vs.length) hab (by omega)
-  rw [e, show b.toNat + round8 (4 * vs.length) - b.toNat = round8 (4 * vs.length) by omega] at this
+  refine SepProp.entails_trans (sepConj_mono_right (lst_region b vs (by lia))) ?_
+  have := region_join a b (nx b vs.length) hab (by lia)
+  rw [e, show b.toNat + round8 (4 * vs.length) - b.toNat = round8 (4 * vs.length) by lia] at this
   rw [e]; exact this
 
 end Lemmas

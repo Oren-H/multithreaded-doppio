@@ -67,7 +67,7 @@ theorem infer_kept {n : Nat} {putT : EnvV → Bool → Handle → Handle → RM 
     (hK : ∀ fe f e d i, (K fe (f + 1) e).infer d i =
       ConLecheX86.Prove.F7.Infer.Entry.slotI (probeT fe e) (putT fe e) (fun i => inferBodyRHF2 L ConLecheX86.F2.Prove.Head.rawF e (K fe f e) fe d i) i)
     (fe : EnvV) (d : Nat) (i r : Handle) (σ : RState) (h1 : 1 ≤ n) (h : probeT fe false i σ = .ok (some r, σ)) : (K fe n false).infer d i σ = .ok (r, σ) := by
-  obtain ⟨f, rfl⟩ : ∃ f, n = f + 1 := ⟨n - 1, by omega⟩
+  obtain ⟨f, rfl⟩ : ∃ f, n = f + 1 := ⟨n - 1, by lia⟩
   rw [hK]; exact ConLecheX86.Prove.F7.Infer.Entry.slotI_hit h
 
 /-- An end of a cut table whose run another cut table has. -/

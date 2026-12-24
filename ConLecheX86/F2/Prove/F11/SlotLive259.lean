@@ -130,12 +130,12 @@ theorem classReadSlots_minor (p : Ind.BlockShape) (fe : EnvV) (np : Nat) :
       have ho2 := ih _ (d + 1) b2 _ _ _ _ (by
         cases slot with
         | motive k => exact ConLecheX86.F2.Prove.F11.G4.Part144.EntryModel.motPos_low_w90 hmp hnd hd29
-        | minor c n ihs => exact hmp) (by omega) p8.p.ok hb2 h10
+        | minor c n ihs => exact hmp) (by lia) p8.p.ok hb2 h10
       obtain ⟨p10, -⟩ := ConLecheX86.F2.Prove.F11.G4.Part144.EntryModel.classReadSlots_ok_w90 p fe np n _ (d + 1) b2
         _ _ _ _ (by
         cases slot with
         | motive k => exact ConLecheX86.F2.Prove.F11.G4.Part144.EntryModel.motPos_low_w90 hmp hnd hd29
-        | minor c n ihs => exact hmp) (by omega) p8.p.ok hb2 h10
+        | minor c n ihs => exact hmp) (by lia) p8.p.ok hb2 h10
       cases o2 with
       | none =>
         obtain ⟨rfl, rfl⟩ := AM.pure_ok h11

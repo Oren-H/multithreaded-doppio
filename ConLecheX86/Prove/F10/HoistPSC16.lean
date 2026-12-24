@@ -13,13 +13,13 @@ theorem stk_pushD {R0 : Nat} {sk : List (BitVec 32)} {ds ws : List Nat} {m : Nat
     (hroom : ds.length + ws.length < R0) (hm : m < 2 ^ 32) :
     StkOK R0 (sk.set ds.length (BitVec.ofNat 32 m)) (ds ++ [m]) ws := by
   obtain ⟨hlen, _, hdlo, hwhi, hdlt, hwlt⟩ := h
-  have hn : ds.length < sk.length := by omega
-  refine ⟨by rw [List.length_set, hlen], by simp only [List.length_append, List.length_singleton]; omega,
+  have hn : ds.length < sk.length := by lia
+  refine ⟨by rw [List.length_set, hlen], by simp only [List.length_append, List.length_singleton]; lia,
     ?_, ?_, ?_, hwlt⟩
   · rw [List.length_append, List.length_singleton, List.take_set, List.take_add_one, hdlo,
       List.getElem?_eq_getElem hn, Option.toList_some, List.set_append]
     simp
-  · rw [List.drop_set_of_lt (by omega), hwhi]
+  · rw [List.drop_set_of_lt (by lia), hwhi]
   · intro x hx
     rcases List.mem_append.mp hx with hx | hx
     · exact hdlt x hx
@@ -29,9 +29,9 @@ theorem stk_popD {R0 : Nat} {sk : List (BitVec 32)} {ds ws : List Nat} {m : Nat}
     StkOK R0 sk ds ws ∧ sk.getD ds.length 0 = BitVec.ofNat 32 m := by
   obtain ⟨hlen, hroom, hdlo, hwhi, hdlt, hwlt⟩ := h
   simp only [List.length_append, List.length_singleton] at hroom hdlo
-  refine ⟨⟨hlen, by omega, ?_, hwhi, fun x hx => hdlt x (List.mem_append_left _ hx), hwlt⟩, ?_⟩
+  refine ⟨⟨hlen, by lia, ?_, hwhi, fun x hx => hdlt x (List.mem_append_left _ hx), hwlt⟩, ?_⟩
   · have e := congrArg (List.take ds.length) hdlo
-    rw [List.take_take, Nat.min_eq_left (by omega), List.map_append,
+    rw [List.take_take, Nat.min_eq_left (by lia), List.map_append,
       List.take_left' (by rw [List.length_map])] at e
     exact e
   · have e := congrArg (fun l => l[ds.length]?) hdlo
@@ -44,11 +44,11 @@ theorem stk_pushW {R0 : Nat} {sk : List (BitVec 32)} {ds ws : List Nat} {v : Nat
     (hroom : ds.length + ws.length < R0) (hv : v < 2 ^ 32) :
     StkOK R0 (sk.set (R0 - ws.length - 1) (BitVec.ofNat 32 v)) ds (v :: ws) := by
   obtain ⟨hlen, _, hdlo, hwhi, hdlt, hwlt⟩ := h
-  have hk : R0 - ws.length - 1 < sk.length := by omega
-  refine ⟨by rw [List.length_set, hlen], by simp only [List.length_cons]; omega, ?_, ?_, hdlt, ?_⟩
-  · rw [List.take_set_of_le (by omega), hdlo]
-  · have e1 : R0 - (v :: ws).length = R0 - ws.length - 1 := by simp only [List.length_cons]; omega
-    have e2 : R0 - ws.length - 1 + 1 = R0 - ws.length := by omega
+  have hk : R0 - ws.length - 1 < sk.length := by lia
+  refine ⟨by rw [List.length_set, hlen], by simp only [List.length_cons]; lia, ?_, ?_, hdlt, ?_⟩
+  · rw [List.take_set_of_le (by lia), hdlo]
+  · have e1 : R0 - (v :: ws).length = R0 - ws.length - 1 := by simp only [List.length_cons]; lia
+    have e2 : R0 - ws.length - 1 + 1 = R0 - ws.length := by lia
     rw [e1, List.drop_set]
     simp only [Nat.lt_irrefl, ↓reduceIte]
     rw [Nat.sub_self, List.drop_eq_getElem_cons hk, e2, hwhi]
@@ -62,10 +62,10 @@ theorem stk_popW {R0 : Nat} {sk : List (BitVec 32)} {ds ws : List Nat} {v : Nat}
     StkOK R0 sk ds ws ∧ sk.getD (R0 - ws.length - 1) 0 = BitVec.ofNat 32 v := by
   obtain ⟨hlen, hroom, hdlo, hwhi, hdlt, hwlt⟩ := h
   simp only [List.length_cons] at hroom hwhi
-  have e1 : R0 - (ws.length + 1) = R0 - ws.length - 1 := by omega
-  have e2 : R0 - ws.length - 1 + 1 = R0 - ws.length := by omega
+  have e1 : R0 - (ws.length + 1) = R0 - ws.length - 1 := by lia
+  have e2 : R0 - ws.length - 1 + 1 = R0 - ws.length := by lia
   rw [e1] at hwhi
-  refine ⟨⟨hlen, by omega, hdlo, ?_, hdlt, fun x hx => hwlt x (List.mem_cons_of_mem _ hx)⟩, ?_⟩
+  refine ⟨⟨hlen, by lia, hdlo, ?_, hdlt, fun x hx => hwlt x (List.mem_cons_of_mem _ hx)⟩, ?_⟩
   · have e := congrArg (List.drop 1) hwhi
     rw [List.drop_drop, e2] at e
     rw [e]; rfl
@@ -84,7 +84,7 @@ theorem u32Bytes_length (vs : List (BitVec 32)) : (u32Bytes vs).length = 4 * vs.
   | nil => rfl
   | cons v vs ih =>
     simp only [u32Bytes, List.flatMap_cons, List.length_append, unpack32_length] at ih ⊢
-    rw [ih, List.length_cons]; omega
+    rw [ih, List.length_cons]; lia
 
 /-- A u32 cell list is its bytes. -/
 theorem pointsToWords32_eq_u32Bytes (a : BitVec 64) (vs : List (BitVec 32)) :
@@ -139,20 +139,20 @@ theorem area_split (hb : BitVec 64) (H cap r8 vcap R0 : Nat) (h4 : r8 % 4 = 0)
       (((hb + BitVec.ofNat 64 (8 * cap + 2 * r8 + 8 * vcap)) ↦₃₂* List.replicate R0 0) ∗
       ((hb + BitVec.ofNat 64 (8 * cap + 2 * r8 + 8 * vcap + 4 * R0)) ↦ₛ
         List.replicate (H - (8 * cap + 2 * r8 + 8 * vcap + 4 * R0)) 0)))))) := by
-  have h8 : 4 * (r8 / 4) = r8 := by omega
+  have h8 : 4 * (r8 / 4) = r8 := by lia
   rw [words64_zero', words32_zero', words32_zero', words64_zero', words32_zero', h8]
   rw [bytes_join hb (8 * cap + 2 * r8 + 8 * vcap) (8 * cap + 2 * r8 + 8 * vcap + 4 * R0)
       (List.replicate (4 * R0) 0) _ (by rw [List.length_replicate]),
     bytes_join hb (8 * cap + 2 * r8) (8 * cap + 2 * r8 + 8 * vcap)
       (List.replicate (8 * vcap) 0) _ (by rw [List.length_replicate]),
     bytes_join hb (8 * cap + r8) (8 * cap + 2 * r8)
-      (List.replicate r8 0) _ (by rw [List.length_replicate]; omega),
+      (List.replicate r8 0) _ (by rw [List.length_replicate]; lia),
     bytes_join hb (8 * cap) (8 * cap + r8)
       (List.replicate r8 0) _ (by rw [List.length_replicate])]
   simp only [List.replicate_append_replicate]
   rw [← zbytes_add']
   congr 2
-  omega
+  lia
 
 theorem area_join (hb : BitVec 64) (ixs : List (BitVec 64)) (ts os : List (BitVec 32)) (vs : List (BitVec 64))
     (sk : List (BitVec 32)) (rest : List (BitVec 8)) :

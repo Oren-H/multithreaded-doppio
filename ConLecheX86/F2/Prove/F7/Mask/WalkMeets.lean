@@ -33,7 +33,7 @@ include hk hnp hpw hnm hmp hKv hKt
 theorem walk_step (lv : Nat) (hrec : ∀ l, l < lv → (walkC (KView.withEnv W) walkM np l).Meets 0 (Kraken.Labels.label! "proj_mask_walk")) :
     (walkC (KView.withEnv W) walkM np lv).Meets 0 (Kraken.Labels.label! "proj_mask_walk") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   obtain ⟨h14, h15, hregs, hrep, hφ, hlim, hneed⟩ := hargs
   obtain ⟨hka, ⟨hrd, hwr⟩, harea⟩ := hacc

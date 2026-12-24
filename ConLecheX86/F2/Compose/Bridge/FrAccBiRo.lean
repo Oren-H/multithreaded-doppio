@@ -44,7 +44,7 @@ theorem runBytes_length [Kraken.Labels] (addr : Nat → Int64) :
 theorem split_label {ro : Program} {i n : Nat} {l : Kraken.Label} (hat : ro[i]? = some (.label l))
     (hlen : i + 1 + n ≤ ro.length) :
     ro = ro.take i ++ (Kraken.Directive.label l :: (ro.drop (i + 1)).take n) ++ ro.drop (i + 1 + n) := by
-  have hlt : i < ro.length := by omega
+  have hlt : i < ro.length := by lia
   have h1 : ro.drop i = Kraken.Directive.label l :: ro.drop (i + 1) := by
     rw [List.drop_eq_getElem_cons hlt]
     rw [List.getElem?_eq_getElem hlt] at hat

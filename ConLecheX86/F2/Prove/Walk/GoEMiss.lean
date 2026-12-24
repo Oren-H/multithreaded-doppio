@@ -35,7 +35,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
   obtain ⟨v, hv, htg, hfl, hspan⟩ := GoM.node_at hok hdec
   rw [← hdi] at hdec hv htg hfl hspan hdi32
   have hw1 : s.regs.rdi.toBitVec.toNat < x.img.us.length := by
-    have := GoM.units_pos' v; (try simp only [Handle] at hspan); omega
+    have := GoM.units_pos' v; (try simp only [Handle] at hspan); lia
   simp only [GoM.cellsAt, GoM.St.init, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
   rw [← h14, ← h15, ← hsp]
   xrun hk
@@ -45,51 +45,51 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
   have hg : x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat := by
     have hlt : s.regs.rsp.toBitVec.ult x.lim = false := by assumption
     simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hlt; rw [← hsp]; exact hlt
-  have hdd48 : 48 + dm ≤ dd := by have := hrsp hg; omega
-  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have hdd48 : 48 + dm ≤ dd := by have := hrsp hg; lia
+  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by lia
   xrun hk
   ·
     have h' : (BitVec.setWidth 64 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32)).setWidth 8 = 5#8 := by assumption
-    obtain ⟨f, a, rfl⟩ := GoM.view_tag5 (GoM.tag_of_eq (by omega) htg h')
+    obtain ⟨f, a, rfl⟩ := GoM.view_tag5 (GoM.tag_of_eq (by lia) htg h')
     xcut (.app f a)
     · exact ⟨⟨⟨by rw [hsp], h13, h14, h15, hdf, hkept⟩, hg, hdi, hsi⟩, by rw [← hdi]; exact hv⟩
-    · rw [hdx, hcx, hbx, hbp, h12, hsp, h14, h15, show dd - 8 - 8 - 8 - 8 - 8 = dd - 40 by omega] at hm
+    · rw [hdx, hcx, hbx, hbp, h12, hsp, h14, h15, show dd - 8 - 8 - 8 - 8 - 8 = dd - 40 by lia] at hm
       simp only [GoM.frame5, GoM.cellsAt, GoM.St.init, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells,
         StateCells]
       xsep hm
   ·
     have h' : (BitVec.setWidth 64 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32)).setWidth 8 = 6#8 := by assumption
-    obtain ⟨ty, b, rfl⟩ := GoM.view_tag6 (GoM.tag_of_eq (by omega) htg h')
+    obtain ⟨ty, b, rfl⟩ := GoM.view_tag6 (GoM.tag_of_eq (by lia) htg h')
     xcut (.bin true ty b)
     · exact ⟨⟨⟨by rw [hsp], h13, h14, h15, hdf, hkept⟩, hg, hdi, hsi⟩, by rw [← hdi]; exact hv⟩
-    · rw [hdx, hcx, hbx, hbp, h12, hsp, h14, h15, show dd - 8 - 8 - 8 - 8 - 8 = dd - 40 by omega] at hm
+    · rw [hdx, hcx, hbx, hbp, h12, hsp, h14, h15, show dd - 8 - 8 - 8 - 8 - 8 = dd - 40 by lia] at hm
       simp only [GoM.frame5, GoM.cellsAt, GoM.St.init, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells,
         StateCells]
       xsep hm
   ·
     have h' : (BitVec.setWidth 64 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32)).setWidth 8 = 7#8 := by assumption
-    obtain ⟨ty, b, rfl⟩ := GoM.view_tag7 (GoM.tag_of_eq (by omega) htg h')
+    obtain ⟨ty, b, rfl⟩ := GoM.view_tag7 (GoM.tag_of_eq (by lia) htg h')
     xcut (.bin false ty b)
     · exact ⟨⟨⟨by rw [hsp], h13, h14, h15, hdf, hkept⟩, hg, hdi, hsi⟩, by rw [← hdi]; exact hv⟩
-    · rw [hdx, hcx, hbx, hbp, h12, hsp, h14, h15, show dd - 8 - 8 - 8 - 8 - 8 = dd - 40 by omega] at hm
+    · rw [hdx, hcx, hbx, hbp, h12, hsp, h14, h15, show dd - 8 - 8 - 8 - 8 - 8 = dd - 40 by lia] at hm
       simp only [GoM.frame5, GoM.cellsAt, GoM.St.init, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells,
         StateCells]
       xsep hm
   ·
     have h' : (BitVec.setWidth 64 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32)).setWidth 8 = 8#8 := by assumption
-    obtain ⟨ty, y, b, rfl⟩ := GoM.view_tag8 (GoM.tag_of_eq (by omega) htg h')
+    obtain ⟨ty, y, b, rfl⟩ := GoM.view_tag8 (GoM.tag_of_eq (by lia) htg h')
     xcut (.letE ty y b)
     · exact ⟨⟨⟨by rw [hsp], h13, h14, h15, hdf, hkept⟩, hg, hdi, hsi⟩, by rw [← hdi]; exact hv⟩
-    · rw [hdx, hcx, hbx, hbp, h12, hsp, h14, h15, show dd - 8 - 8 - 8 - 8 - 8 = dd - 40 by omega] at hm
+    · rw [hdx, hcx, hbx, hbp, h12, hsp, h14, h15, show dd - 8 - 8 - 8 - 8 - 8 = dd - 40 by lia] at hm
       simp only [GoM.frame5, GoM.cellsAt, GoM.St.init, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells,
         StateCells]
       xsep hm
   ·
     have h' : (BitVec.setWidth 64 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32)).setWidth 8 = 11#8 := by assumption
-    obtain ⟨sn, i, e, rfl⟩ := GoM.view_tag11 (GoM.tag_of_eq (by omega) htg h')
+    obtain ⟨sn, i, e, rfl⟩ := GoM.view_tag11 (GoM.tag_of_eq (by lia) htg h')
     xcut (.proj sn i e)
     · exact ⟨⟨⟨by rw [hsp], h13, h14, h15, hdf, hkept⟩, hg, hdi, hsi⟩, by rw [← hdi]; exact hv⟩
-    · rw [hdx, hcx, hbx, hbp, h12, hsp, h14, h15, show dd - 8 - 8 - 8 - 8 - 8 = dd - 40 by omega] at hm
+    · rw [hdx, hcx, hbx, hbp, h12, hsp, h14, h15, show dd - 8 - 8 - 8 - 8 - 8 = dd - 40 by lia] at hm
       simp only [GoM.frame5, GoM.cellsAt, GoM.St.init, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells,
         StateCells]
       xsep hm
@@ -103,12 +103,12 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.GoCode.code_in
     have hrun := go_leaf (args := x.args) (n := x.vs.length) (k := x.k) (d := t.regs.rbp.toBitVec.toNat) hv
       h1 (hn 5 (by assumption)) (hn 6 (by assumption)) (hn 7 (by assumption)) (hn 8 (by assumption)) (hn 11 (by assumption))
     have e1 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat = s.regs.rdi.toBitVec.toNat := by
-      simp only [BitVec.toNat_setWidth]; omega
+      simp only [BitVec.toNat_setWidth]; lia
     xcut (.out (GoM.St.init x) s.regs.rdi.toBitVec.toNat)
     · refine ⟨⟨by rw [hsp], h13, h14, h15, hdf, hkept⟩, hg, e1, ?_, hc0⟩
       show GoM.Run x t s.regs.rdi.toBitVec.toNat x.st
       rw [GoM.Run, ← hdi]; exact hrun
-    · rw [hdx, hcx, hbx, hbp, h12, hsp, h14, h15, show dd - 8 - 8 - 8 - 8 - 8 = dd - 40 by omega] at hm
+    · rw [hdx, hcx, hbx, hbp, h12, hsp, h14, h15, show dd - 8 - 8 - 8 - 8 - 8 = dd - 40 by lia] at hm
       simp only [GoM.frame5, GoM.cellsAt, GoM.St.init, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells,
         StateCells]
       xsep hm

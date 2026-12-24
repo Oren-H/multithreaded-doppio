@@ -37,10 +37,10 @@ theorem foldl_lt (A : List UInt8) (h : ∀ d ∈ A, 48 ≤ d.toNat ∧ d.toNat �
     have ih' := ih (fun c hc => h c (List.mem_cons_of_mem _ hc)) (10 * n + (d.toNat - 0x30))
     simp only [List.foldl_cons, List.length_cons, Nat.pow_succ]
     have h1 : (10 * n + (d.toNat - 0x30) + 1) * 10 ^ A.length ≤ (10 * (n + 1)) * 10 ^ A.length :=
-      Nat.mul_le_mul_right _ (by omega)
+      Nat.mul_le_mul_right _ (by lia)
     have h2 : (10 * (n + 1)) * 10 ^ A.length = (n + 1) * (10 ^ A.length * 10) := by
       rw [Nat.mul_comm 10 (n + 1), Nat.mul_assoc, Nat.mul_comm 10]
-    omega
+    lia
 
 theorem dv_lt (A : List UInt8) (h : ∀ d ∈ A, 48 ≤ d.toNat ∧ d.toNat ≤ 57) : dv A < 10 ^ A.length := by
   have := foldl_lt A h 0
@@ -66,13 +66,13 @@ omit [XHost] in
 theorem digit_of_ult {v : BitVec 32} (hv : v.toNat < 256) (h : (9#32).ult (v - 48#32) = false) :
     48 ≤ v.toNat ∧ v.toNat ≤ 57 := by
   simp only [BitVec.ult, decide_eq_false_iff_not] at h
-  bv_omega
+  ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 omit [XHost] in
 /-- `rax ← 10 rax + (byte - 48)` (`imulq $10`, `addq`), with no wrap below `10^18`. -/
 theorem acc_step {v : BitVec 32} {a : BitVec 64} (h48 : 48 ≤ v.toNat) (h57 : v.toNat ≤ 57) (ha : a.toNat < 10 ^ 18) :
     (BitVec.setWidth 64 (v - 48#32) + a * 10#64).toNat = 10 * a.toNat + (v.toNat - 48) := by
-  bv_omega
+  ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 omit [XHost] in
 theorem take_succ_digits {ds : List UInt8} {i : Nat} (hi : i < ds.length)

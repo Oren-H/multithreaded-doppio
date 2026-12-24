@@ -246,13 +246,13 @@ theorem tag_rd {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h : 
   have hu := (us.getD h 0#32).isLt
   unfold fld hdrAt at ht
   change (BitVec.setWidth 64 (us.getD h 0#32)).toNat / 2 ^ 0 % 2 ^ 8 = tagOf v at ht
-  have hm : (us.getD h 0#32).toNat % 2 ^ 64 = (us.getD h 0#32).toNat := Nat.mod_eq_of_lt (by omega)
+  have hm : (us.getD h 0#32).toNat % 2 ^ 64 = (us.getD h 0#32).toNat := Nat.mod_eq_of_lt (by lia)
   rw [BitVec.toNat_setWidth, hm, Nat.pow_zero, Nat.div_one] at ht
   apply BitVec.eq_of_toNat_eq
   have := tagOf_lt v
   rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
   simp only [Nat.reducePow] at ht ⊢
-  omega
+  lia
 
 omit [XHost] in
 theorem tag_ne' {v : Node} {c : Nat} (h : (BitVec.ofNat 32 (tagOf v) == BitVec.ofNat 32 c) = false) :
@@ -265,7 +265,7 @@ theorem tag_of_eq {v : Node} {c : Nat} (h : BitVec.ofNat 32 (tagOf v) = BitVec.o
   have := congrArg BitVec.toNat h
   have h1 := tagOf_lt v
   simp only [BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 omit [XHost] in
 theorem viewE_of_node {st : Store} {e : Handle} {v : NodeE} (hv : st.node? e = some (.e v)) :
@@ -326,7 +326,7 @@ theorem ofNat32_eq {a b : Nat} (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) (h : BitVec.o
     a = b := by
   have := congrArg BitVec.toNat h
   simp only [BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 omit [XHost] in
 theorem ofNat32_ne {a b : Nat} (h : (BitVec.ofNat 32 a == BitVec.ofNat 32 b) = false) : a ≠ b := by
@@ -352,12 +352,12 @@ theorem ls_count {st : Store} {ws : List (BitVec 32)} (hwf : st.WF) (har : Arena
 
 omit [XHost] in
 theorem ofNat64_toNat {u : Nat} (hu : u < 2 ^ 32) : (BitVec.ofNat 64 u).toNat = u := by
-  rw [BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem zext32_toNat {r : BitVec 64} {e : Nat} (hr : r.toNat = e) (he : e < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 r)).toNat = e := by
-  simp only [BitVec.toNat_setWidth]; omega
+  simp only [BitVec.toNat_setWidth]; lia
 
 omit [XHost] in
 theorem MakeStep.refl {T : Tables2} (x : QX T) : MakeStep x x :=
@@ -393,13 +393,13 @@ theorem sc_spec {n r : Nat} : ∀ (N e : Nat), e < N → ∀ {st st' : Store} {h
         obtain ⟨f', st1⟩ := p
         rw [h1] at hs
         simp only at hs
-        obtain ⟨w1, x1, d1⟩ := sc_spec N f (by omega) hwf hr hdf h1
+        obtain ⟨w1, x1, d1⟩ := sc_spec N f (by lia) hwf hr hdf h1
         cases h2 : substConst0HF2 n r st1 a with
         | none => rw [h2] at hs; cases hs
         | some q =>
           obtain ⟨a', st2⟩ := q
           rw [h2] at hs
-          obtain ⟨w2, x2, d2⟩ := sc_spec N a (by omega) w1 (isSome_decodeE_ext x1 hr)
+          obtain ⟨w2, x2, d2⟩ := sc_spec N a (by lia) w1 (isSome_decodeE_ext x1 hr)
             (isSome_decodeE_ext x1 hda) h2
           simp only at hs
           split at hs
@@ -419,7 +419,7 @@ theorem sc_spec {n r : Nat} : ∀ (N e : Nat), e < N → ∀ {st st' : Store} {h
         obtain ⟨y', st1⟩ := p
         rw [h1] at hs
         simp only at hs
-        obtain ⟨w1, x1, d1⟩ := sc_spec N y (by omega) hwf hr hdy h1
+        obtain ⟨w1, x1, d1⟩ := sc_spec N y (by lia) hwf hr hdy h1
         split at hs
         · simp only [Option.some.injEq, Prod.mk.injEq] at hs
           obtain ⟨rfl, rfl⟩ := hs
@@ -441,7 +441,7 @@ theorem below8 {lo T : BitVec 64} (h : lo.toNat + 8 ≤ T.toNat) :
     memRegion lo (T.toNat - lo.toNat) = memRegion (T - 8#64) 8 ∗ memRegion lo ((T - 8#64).toNat - lo.toNat) := by
   have hT := T.isLt
   have e : (T - 8#64).toNat = T.toNat - 8 := by
-    rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; lia
   rw [memRegion_split_below (n := 8) h, e]
 
 omit [XHost] in
@@ -450,40 +450,40 @@ theorem sub_sub8 {T : BitVec 64} {a b : Nat} (hab : a + 8 = b) (_hb : b < 2 ^ 64
   apply BitVec.eq_of_toNat_eq
   have hT := T.isLt
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem toNat_subk {T : BitVec 64} {a : Nat} (h : a ≤ T.toNat) : (T - BitVec.ofNat 64 a).toNat = T.toNat - a := by
   have hT := T.isLt
-  rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem frame6 {lo T : BitVec 64} (h : lo.toNat + 48 ≤ T.toNat) :
     memRegion lo (T.toNat - lo.toNat) = memRegion (T - 8#64) 8 ∗ memRegion (T - 16#64) 8 ∗
       memRegion (T - 24#64) 8 ∗ memRegion (T - 32#64) 8 ∗ memRegion (T - 40#64) 8 ∗ memRegion (T - 48#64) 8 ∗
       memRegion lo ((T - 48#64).toNat - lo.toNat) := by
-  rw [below8 (by omega), below8 (T := T - 8#64) (by rw [toNat_subk (a := 8) (by omega)]; omega),
-    sub_sub8 (a := 8) (b := 16) rfl (by decide) (by omega),
-    below8 (T := T - 16#64) (by rw [toNat_subk (a := 16) (by omega)]; omega),
-    sub_sub8 (a := 16) (b := 24) rfl (by decide) (by omega),
-    below8 (T := T - 24#64) (by rw [toNat_subk (a := 24) (by omega)]; omega),
-    sub_sub8 (a := 24) (b := 32) rfl (by decide) (by omega),
-    below8 (T := T - 32#64) (by rw [toNat_subk (a := 32) (by omega)]; omega),
-    sub_sub8 (a := 32) (b := 40) rfl (by decide) (by omega),
-    below8 (T := T - 40#64) (by rw [toNat_subk (a := 40) (by omega)]; omega),
-    sub_sub8 (a := 40) (b := 48) rfl (by decide) (by omega)]
+  rw [below8 (by lia), below8 (T := T - 8#64) (by rw [toNat_subk (a := 8) (by lia)]; lia),
+    sub_sub8 (a := 8) (b := 16) rfl (by decide) (by lia),
+    below8 (T := T - 16#64) (by rw [toNat_subk (a := 16) (by lia)]; lia),
+    sub_sub8 (a := 16) (b := 24) rfl (by decide) (by lia),
+    below8 (T := T - 24#64) (by rw [toNat_subk (a := 24) (by lia)]; lia),
+    sub_sub8 (a := 24) (b := 32) rfl (by decide) (by lia),
+    below8 (T := T - 32#64) (by rw [toNat_subk (a := 32) (by lia)]; lia),
+    sub_sub8 (a := 32) (b := 40) rfl (by decide) (by lia),
+    below8 (T := T - 40#64) (by rw [toNat_subk (a := 40) (by lia)]; lia),
+    sub_sub8 (a := 40) (b := 48) rfl (by decide) (by lia)]
 
 omit [XHost] in
 /-- The frame of the projection case: two saved words, the pad and the return cell below the entry `rsp`. -/
 theorem frame4 {lo T : BitVec 64} (h : lo.toNat + 32 ≤ T.toNat) :
     memRegion lo (T.toNat - lo.toNat) = memRegion (T - 8#64) 8 ∗ memRegion (T - 16#64) 8 ∗
       memRegion (T - 24#64) 8 ∗ memRegion (T - 32#64) 8 ∗ memRegion lo ((T - 32#64).toNat - lo.toNat) := by
-  rw [below8 (by omega), below8 (T := T - 8#64) (by rw [toNat_subk (a := 8) (by omega)]; omega),
-    sub_sub8 (a := 8) (b := 16) rfl (by decide) (by omega),
-    below8 (T := T - 16#64) (by rw [toNat_subk (a := 16) (by omega)]; omega),
-    sub_sub8 (a := 16) (b := 24) rfl (by decide) (by omega),
-    below8 (T := T - 24#64) (by rw [toNat_subk (a := 24) (by omega)]; omega),
-    sub_sub8 (a := 24) (b := 32) rfl (by decide) (by omega)]
+  rw [below8 (by lia), below8 (T := T - 8#64) (by rw [toNat_subk (a := 8) (by lia)]; lia),
+    sub_sub8 (a := 8) (b := 16) rfl (by decide) (by lia),
+    below8 (T := T - 16#64) (by rw [toNat_subk (a := 16) (by lia)]; lia),
+    sub_sub8 (a := 16) (b := 24) rfl (by decide) (by lia),
+    below8 (T := T - 24#64) (by rw [toNat_subk (a := 24) (by lia)]; lia),
+    sub_sub8 (a := 24) (b := 32) rfl (by decide) (by lia)]
 
 omit [XHost] in
 /-- The frame of the projection case given back. -/
@@ -499,7 +499,7 @@ theorem sub_24_8 {T : BitVec 64} (h : 32 ≤ T.toNat) : T - 24#64 - 8 = T - 32#6
   have hT := T.isLt
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
   show (2 ^ 64 - 8 + ((2 ^ 64 - 24 % 2 ^ 64 + T.toNat) % 2 ^ 64)) % 2 ^ 64 = _
-  omega
+  lia
 
 omit [XHost] in
 theorem any_absorb {A R : SepProp} {m : Mem 64} (hm : m ⊨ anyHeap ∗ (A ∗ R)) : m ⊨ anyHeap ∗ R := by
@@ -544,7 +544,7 @@ theorem sub_40_8 {T : BitVec 64} (h : 48 ≤ T.toNat) : T - 40#64 - 8 = T - 48#6
   have hT := T.isLt
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
   show (2 ^ 64 - 8 + ((2 ^ 64 - 40 % 2 ^ 64 + T.toNat) % 2 ^ 64)) % 2 ^ 64 = _
-  omega
+  lia
 
 omit [XHost] in
 theorem any_first {A R : SepProp} {m : Mem 64} (hm : m ⊨ A ∗ R) : m ⊨ anyHeap ∗ R :=
@@ -560,14 +560,14 @@ omit [XHost] in
 theorem sw32_eq_of {r : BitVec 64} {v : Nat} (hr : r.toNat < 2 ^ 32) (h : r.toNat = v) :
     BitVec.setWidth 32 r = BitVec.ofNat 32 v := by
   apply BitVec.eq_of_toNat_eq
-  rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem toNat_of_sw32 {r : BitVec 64} {v : Nat} (hr : r.toNat < 2 ^ 32) (hv : v < 2 ^ 32)
     (h : BitVec.setWidth 32 r = BitVec.ofNat 32 v) : r.toNat = v := by
   have := congrArg BitVec.toNat h
   rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 omit [XHost] in
 theorem and_false1 {x f y a : Nat} (h : x ≠ f) : (x == f && y == a) = false := by simp [h]
@@ -601,7 +601,7 @@ theorem sc_ret {T : Tables2} {N : Nat} {x : QArgs T SC0Args} {R : SepProp} {ra :
       ((QCells x' ∗ memRegion x.x.lo (t.regs.rsp.toBitVec.toNat - x.x.lo.toNat)) ∗ R)) :
     (scB T N).Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   refine Satisfies.mono ?_ hmem
   refine sepConj_mono (pointsTo64_memRegion _ _) ?_
   rw [show memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 = emp from memRegion_zero _, emp_sepConj]

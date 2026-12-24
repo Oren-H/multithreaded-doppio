@@ -21,7 +21,7 @@ open ConLecheX86.Prove.F7.IotaRec (rulesOff)
 /-- Fewer than two rules: `cmpl $2` jumps. -/
 theorem lt_of_cmp {c : Nat} (hc : c < 2 ^ 32) (h : BitVec.ult (BitVec.ofNat 32 c) 2#32 = true) : c < 2 := by
   simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at h
-  omega
+  lia
 
 section Tests
 
@@ -53,7 +53,7 @@ theorem lo8 {w : BitVec 64} {c : Nat} (hc : c < 256) :
     rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
     unfold ConLecheX86.Prove.Store.fld
     simp only [Nat.pow_zero, Nat.div_one]
-    omega
+    lia
   constructor
   · intro h; rw [← e, h, BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt hc
   · intro h; apply BitVec.eq_of_toNat_eq; rw [e, h, BitVec.toNat_ofNat]; exact (Nat.mod_eq_of_lt hc).symm
@@ -79,7 +79,7 @@ theorem r_prep (hs : W.Stk) {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : A W)
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := hB15 ▸ hacc.1.2.1
   have hS : WrOK s.regs.r14.toBitVec 4096 := by rw [hS14]; exact hacc.1.1
   have ho6 := hcr.1
-  have hbl : 8 * ws.length ≤ 2 ^ 64 := by omega
+  have hbl : 8 * ws.length ≤ 2 ^ 64 := by lia
   have hbx : s.regs.rbx.toBitVec = x.a.base + BitVec.ofNat 64 (8 * o) := hf.hbx.trans hR
   have hbit : BitIs (ws.getD o 0#64) 8 x.a.isK := hcr.2.2.2.2.2.1
   have hrl := ConLecheX86.Prove.F7.IotaRec.recAt_rules_len hcr
@@ -93,13 +93,13 @@ theorem r_prep (hs : W.Stk) {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : A W)
   have henvE : (ConLecheX86.F2.Prove.F7.KView.withEnv W).envCells s.regs.r14.toBitVec s.regs.r15.toBitVec x.x.env = EnvCells s.regs.r14.toBitVec x.x.env := rfl
   simp only [FMem0, FMem, KCells, StoreCells2]
   rw [← hB15, ← hS14, henvE, hES]
-  have hk5 : RdOK s.regs.rbx.toBitVec 4 := ConLecheX86.Prove.F7.M2c.CtorView.rdok_fld0 hwr hbx (by omega) hbl
+  have hk5 : RdOK s.regs.rbx.toBitVec 4 := ConLecheX86.Prove.F7.M2c.CtorView.rdok_fld0 hwr hbx (by lia) hbl
   refine ConLecheX86.Prove.F7.M2c.CtorView.wpS_rd (ConLecheX86.Prove.F7.M2c.CtorView.rd_fld0 (w := .W32)
-    (IotaRecA.kcells_env W (x := x.x) (S := s.regs.r14.toBitVec) (B := s.regs.r15.toBitVec) (by simp only [KCells, StoreCells2]; rw [henvE, hES]; xent) (hE _)) hbx (by omega) (by decide)) fun hr5 => ?_
+    (IotaRecA.kcells_env W (x := x.x) (S := s.regs.r14.toBitVec) (B := s.regs.r15.toBitVec) (by simp only [KCells, StoreCells2]; rw [henvE, hES]; xent) (hE _)) hbx (by lia) (by decide)) fun hr5 => ?_
   refine wpS_crec W 4 0 32 .W32 (S := s.regs.r14.toBitVec) (B := s.regs.r15.toBitVec) (xc := x.x) (by simp only [KCells, StoreCells2]; rw [henvE, hES]; xent) hE hwr hbl hbx rfl (by decide)
-    (by omega) fun hr1 hk1 => ?_
+    (by lia) fun hr1 hk1 => ?_
   refine wpS_crec W 4 4 36 .W32 (S := s.regs.r14.toBitVec) (B := s.regs.r15.toBitVec) (xc := x.x) (by simp only [KCells, StoreCells2]; rw [henvE, hES]; xent) hE hwr hbl hbx rfl (by decide)
-    (by omega) fun hr2 hk2 => ?_
+    (by lia) fun hr2 hk2 => ?_
   simp only [Nat.mul_zero] at hr1
   xrun hk
   ·
@@ -122,16 +122,16 @@ theorem r_prep (hs : W.Stk) {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : A W)
   have hK0 : BitVec.ofNat 32 (ConLecheX86.Prove.Store.fld (ws.getD o 0#64) 0 32) &&& 256#32 = 0#32 := by assumption
   have hK : x.a.isK = false := (bit_test (k := 8) (by decide) hbit).1 hK0
   have h2 : 2 ≤ x.a.rules.length := Nat.le_trans (two_of_cmp (ConLecheX86.Prove.F7.IotaRec.fld_lt32 _ _) (by assumption)) (Nat.le_of_eq hrl)
-  have hlt : 0 < x.a.rules.length := by omega
+  have hlt : 0 < x.a.rules.length := by lia
   have hrule : RuleAt ws lim (rulesOff ws o + 2 * 0) x.a.rules[0] := IotaRec.recAt_rule hcr 0 hlt
   have hj2 := ConLecheX86.Prove.F7.IotaRec.ruleAt_lt hrule
   have hq32 : ConLecheX86.Prove.Store.fld (ws.getD (o + 4) 0#64) 32 32 < 2 ^ 32 := ConLecheX86.Prove.F7.IotaRec.fld_lt32 _ _
   have hqa : s.regs.rbp.toBitVec + BitVec.setWidth 64 (BitVec.ofNat 32 (ConLecheX86.Prove.Store.fld (ws.getD (o + 4) 0#64) 32 32)) * 8#64 =
       x.a.base + BitVec.ofNat 64 (8 * rulesOff ws o) := by rw [hf.hbp]; exact off_addr hq32
   have hk3 : RdOK (s.regs.rbp.toBitVec + BitVec.setWidth 64 (BitVec.ofNat 32 (ConLecheX86.Prove.Store.fld (ws.getD (o + 4) 0#64) 32 32)) * 8#64) 4 :=
-    ConLecheX86.Prove.F7.M2c.CtorView.rdok_fld0 hwr hqa (by omega) hbl
+    ConLecheX86.Prove.F7.M2c.CtorView.rdok_fld0 hwr hqa (by lia) hbl
   refine ConLecheX86.Prove.F7.M2c.CtorView.wpS_rd (ConLecheX86.Prove.F7.M2c.CtorView.rd_fld0 (w := .W32)
-    (IotaRecA.kcells_env W (x := x.x) (S := s.regs.r14.toBitVec) (B := s.regs.r15.toBitVec) (by simp only [KCells, StoreCells2]; rw [henvE, hES]; xent) (hE _)) hqa (by omega) (by decide)) fun hr3 => ?_
+    (IotaRecA.kcells_env W (x := x.x) (S := s.regs.r14.toBitVec) (B := s.regs.r15.toBitVec) (by simp only [KCells, StoreCells2]; rw [henvE, hES]; xent) (hE _)) hqa (by lia) (by decide)) fun hr3 => ?_
   have hcv : ConLecheX86.Prove.Store.fld (ws.getD (rulesOff ws o) 0#64) 0 32 = x.a.rules[0].ctor := ConLecheX86.Prove.F7.IotaRec.ruleAt_ctor hrule
   have hc32 : x.a.rules[0].ctor < 2 ^ 32 := ConLecheX86.Prove.F7.IotaRec.ruleAt_ctor_lt hrule
   obtain ⟨vc, hvc⟩ := h0.hregs.2.2.2.2.2.2.2.2.2.1 x.a.rules[0] (List.getElem_mem hlt)
@@ -162,14 +162,14 @@ theorem r_prep (hs : W.Stk) {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : A W)
   have hoL0 := hcrc0.1
   have hetL := hER.et_le
   have hebN := hER.eb_geom.2
-  have hel : 8 * x.x.env.ews.length ≤ 2 ^ 64 := by omega
+  have hel : 8 * x.x.env.ews.length ≤ 2 ^ 64 := by lia
   have hRX0 : x.x.env.eb + BitVec.setWidth 64 u * 8#64 = x.x.env.eb + BitVec.ofNat 64 (8 * ConLecheX86.F2.Prove.Env.nw x.x.img.us x.a.rules[0].ctor) := link_addr hun
-  have hk4 : RdOK (x.x.env.eb + BitVec.setWidth 64 u * 8#64) 1 := ConLecheX86.Prove.F7.M2c.CtorView.rdok_fld0 hEA.1 hRX0 (by omega) hel
-  have hk6 : RdOK (x.x.env.eb + BitVec.setWidth 64 u * 8#64 + 20#64) 4 := IotaRecA.rdok_fld (c := 20) hEA.1 hRX0 (by omega) hel
+  have hk4 : RdOK (x.x.env.eb + BitVec.setWidth 64 u * 8#64) 1 := ConLecheX86.Prove.F7.M2c.CtorView.rdok_fld0 hEA.1 hRX0 (by lia) hel
+  have hk6 : RdOK (x.x.env.eb + BitVec.setWidth 64 u * 8#64 + 20#64) 4 := IotaRecA.rdok_fld (c := 20) hEA.1 hRX0 (by lia) hel
   refine ConLecheX86.Prove.F7.M2c.CtorView.wpS_rd (ConLecheX86.Prove.F7.M2c.CtorView.rd_fld0 (w := .W8) (a := x.x.env.eb) (ws := x.x.env.ews) (by xent) hRX0
-    (by omega) (by decide)) fun hr4 => ?_
+    (by lia) (by decide)) fun hr4 => ?_
   refine ConLecheX86.Prove.F7.M2c.CtorView.wpS_rd (IotaRecA.rd_fld (j := 2) (b := 4) (c := 20) (w := .W32) (a := x.x.env.eb) (ws := x.x.env.ews) (by xent) hRX0
-    rfl (by decide) (by omega)) fun hr6 => ?_
+    rfl (by decide) (by lia)) fun hr6 => ?_
   xrun hk
   ·
     rename_i hq
@@ -215,9 +215,9 @@ theorem r_prep (hs : W.Stk) {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : A W)
   obtain ⟨c1, hfB1, hfV1, hcrc1⟩ := findH_P hER hvi hw2
   have hoL1 := hcrc1.1
   have hRX1 : x.x.env.eb + BitVec.setWidth 64 u2 * 8#64 = x.x.env.eb + BitVec.ofNat 64 (8 * ConLecheX86.F2.Prove.Env.nw x.x.img.us ind) := link_addr hun2
-  have hk7 : RdOK (x.x.env.eb + BitVec.setWidth 64 u2 * 8#64) 4 := ConLecheX86.Prove.F7.M2c.CtorView.rdok_fld0 hEA.1 hRX1 (by omega) hel
+  have hk7 : RdOK (x.x.env.eb + BitVec.setWidth 64 u2 * 8#64) 4 := ConLecheX86.Prove.F7.M2c.CtorView.rdok_fld0 hEA.1 hRX1 (by lia) hel
   refine ConLecheX86.Prove.F7.M2c.CtorView.wpS_rd (ConLecheX86.Prove.F7.M2c.CtorView.rd_fld0 (w := .W32) (a := x.x.env.eb) (ws := x.x.env.ews) (by xent) hRX1
-    (by omega) (by decide)) fun hr7 => ?_
+    (by lia) (by decide)) fun hr7 => ?_
   xrun hk
   ·
     rename_i hq

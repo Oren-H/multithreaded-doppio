@@ -147,9 +147,9 @@ theorem atPlaces_of {a : CallArgs} {L : Nat} (hM : (mapAtOf a).M = small L) (q :
       bl := rfl
       ob := rfl
       ol := rfl
-      dfit := by show 8 * q.d.dw.length ≤ 2 ^ 64; omega
-      bfit := by show 8 * q.d.bw.length ≤ 2 ^ 64; omega
-      ofit := by show 4 * q.os.length ≤ 2 ^ 64; omega
+      dfit := by show 8 * q.d.dw.length ≤ 2 ^ 64; lia
+      bfit := by show 8 * q.d.bw.length ≤ 2 ^ 64; lia
+      ofit := by show 4 * q.os.length ≤ 2 ^ 64; lia
       psz := hro.psz
       pin := hro.pin
       cls := hro.cls
@@ -194,8 +194,8 @@ theorem fits_of {a : CallArgs} (hok : ElOK a) {st : ConLecheX86.Model.Store} {im
   have hC : ConLecheX86.F2.Model.Layout.C_ARENA_WORDS = 4294967296 := rfl
   have p31 : ∀ k, k ≤ 31 → 4 * 2 ^ k ≤ 2 ^ 64 := fun k hk => by
     have : 2 ^ k ≤ 2 ^ 31 := Nat.pow_le_pow_right (by decide) hk
-    omega
-  exact ⟨by rw [hu]; omega, by rw [show img.tapp.slots.length = 2 ^ img.tapp.lg from hi.tapp.len]; exact p31 _ hi.tapp.lg_le31,
+    lia
+  exact ⟨by rw [hu]; lia, by rw [show img.tapp.slots.length = 2 ^ img.tapp.lg from hi.tapp.len]; exact p31 _ hi.tapp.lg_le31,
     by rw [show img.tlam.slots.length = 2 ^ img.tlam.lg from hi.tlam.len]; exact p31 _ hi.tlam.lg_le31, by rw [show img.tpi.slots.length = 2 ^ img.tpi.lg from hi.tpi.len]; exact p31 _ hi.tpi.lg_le31,
     by rw [show tv.bv.slots.length = 65536 from ht.1.len]; decide⟩
 
@@ -209,7 +209,7 @@ theorem small_fits {a : CallArgs} (hok : ElOK a) {L : Nat} (hM : (mapAtOf a).M =
   have e2 : ConLecheX86.F2.Model.Layout.W_ARENA_SM = 10267656192 := rfl
   have e3 : 2 ^ ConLecheX86.F2.Model.Layout.EL_UNIT_SHIFT = 4 := rfl
   have e4 : (small L).cLimb = 536871424 := rfl
-  exact ⟨by rw [e1, e2, e3]; omega, by rw [e4]; decide⟩
+  exact ⟨by rw [e1, e2, e3]; lia, by rw [e4]; decide⟩
 
 /-- **The junction, true once more behind `cap_restart`.** What stood beside it (`Fr`) is there with other bytes in `Outside1`. -/
 theorem second_start {a : CallArgs} {L : Nat} (hok : ElOK a) (hM : (mapAtOf a).M = small L) (q : FrontGhost (MMi a).I) {lo r : BitVec 64}
@@ -229,8 +229,8 @@ theorem second_start {a : CallArgs} {L : Nat} (hok : ElOK a) (hM : (mapAtOf a).M
   obtain ⟨hend, hlim⟩ := small_fits hok hM
   obtain ⟨⟨st, img, tv, lsp, lw, hs, wi, cg, hg⟩, hSP⟩ := hA
   have hf := fits_of hok hio htv hSP.us
-  have hP := atPlaces_of hM q hq.2.1 hq.2.2.1 (by omega) hro
-  have hl8 : 8 * (gOf q).w.kept.lsp.length ≤ 2 ^ 64 := by rw [hko.2.limbLen]; omega
+  have hP := atPlaces_of hM q hq.2.1 hq.2.2.1 (by lia) hro
+  have hl8 : 8 * (gOf q).w.kept.lsp.length ≤ 2 ^ 64 := by rw [hko.2.limbLen]; lia
   have htop : (gOf q).w.img.top = (sOf q).rs.store.top := hio.top
   have hbl : bv.length = (gOf q).w.tv.bv.slots.length := p10.len.trans htv.1.len.symm
   have hold : ∀ u, u < (sOf q).rs.store.top → img'.us.getD u 0 = (gOf q).w.img.us.getD u 0 := fun u hu => p2.old u (htop ▸ hu)

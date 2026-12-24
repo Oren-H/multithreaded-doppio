@@ -17,8 +17,8 @@ theorem rd_slotAt {P F : SepProp} {S : BitVec 64} {hs : List (BitVec 32)} (i c :
     X86WP.MemRd (Satisfies P) (S + BitVec.ofNat 64 c) .W32 (hs.getD i 0#32) := by
   subst hc
   have := X86WP.Heap.MemRd.of_words32_in (P := P) (a := S + 8192#64) (vs := hs) (ea := S + BitVec.ofNat 64 (8192 + 4 * i))
-    (off := 4 * i) h (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega) (by omega) (by omega)
-  rwa [show 4 * i / 4 = i by omega] at this
+    (off := 4 * i) h (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia) (by lia) (by lia)
+  rwa [show 4 * i / 4 = i by lia] at this
 
 /-- The read of slot `i` stated for the steps after it. -/
 theorem wpS_slot {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}

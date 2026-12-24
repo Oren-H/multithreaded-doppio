@@ -10,7 +10,7 @@ theorem Piece.Fit.join {p : Piece} (h : p.Fit) (c : Piece) : (p.join c).Fit := h
 theorem Piece.Fit.cond (p : Piece) : p.cond.Fit := ⟨by simp [Piece.cond], by simp [Piece.cond]⟩
 theorem Piece.Fit.up {p : Piece} (h : p.Fit) : p.up.Fit := ⟨h.1, Nat.mod_lt _ (by decide)⟩
 theorem Piece.Fit.num {k : Nat} (h : k < 4294967296) : (Piece.num k).Fit := ⟨by simp [Piece.num], h⟩
-theorem Piece.Fit.par {i : Nat} (h : i < 256) : (Piece.par i).Fit := ⟨by simp only [Piece.par]; omega, by simp [Piece.par]⟩
+theorem Piece.Fit.par {i : Nat} (h : i < 256) : (Piece.par i).Fit := ⟨by simp only [Piece.par]; lia, by simp [Piece.par]⟩
 
 /-! ## The lists -/
 
@@ -39,9 +39,9 @@ theorem insTwo_ok {e : Piece} : ∀ {L : List Piece} {b : Nat} {M : List Piece} 
         obtain ⟨i1, i2, i3, i4⟩ := ih hr
         split at h1
         · subst h1
-          exact ⟨i1, by simp only [List.length_cons]; omega, by omega, fun p hp => (i4 p hp).imp (List.mem_cons_of_mem _) id⟩
+          exact ⟨i1, by simp only [List.length_cons]; lia, by lia, fun p hp => (i4 p hp).imp (List.mem_cons_of_mem _) id⟩
         · subst h1
-          refine ⟨by simp, by simp only [List.length_cons]; omega, by omega, fun p hp => ?_⟩
+          refine ⟨by simp, by simp only [List.length_cons]; lia, by lia, fun p hp => ?_⟩
           rcases List.mem_cons.1 hp with rfl | hp
           · exact Or.inl List.mem_cons_self
           · exact (i4 p hp).imp (List.mem_cons_of_mem _) id
@@ -63,8 +63,8 @@ theorem insOne_ok {e : Piece} : ∀ {L : List Piece} {b : Nat} {x : Bool} {b' : 
       split at h
       · simp only [Option.some.injEq, Prod.mk.injEq] at h
         obtain ⟨rfl, rfl⟩ := h
-        exact ⟨by omega, fun _ => by simp⟩
-      · exact ⟨by have := (ih h).1; omega, fun _ => by simp⟩
+        exact ⟨by lia, fun _ => by simp⟩
+      · exact ⟨by have := (ih h).1; lia, fun _ => by simp⟩
 
 /-- **What `lvl_nf_ins` leaves**: a list with a piece, at most one longer, of the old pieces and the new one. -/
 theorem ins_ok {L : List Piece} {e : Piece} {b : Nat} {M : List Piece} {b' : Nat} (h : ins L e b = some (M, b')) :
@@ -80,11 +80,11 @@ theorem ins_ok {L : List Piece} {e : Piece} {b : Nat} {M : List Piece} {b' : Nat
     | true =>
       simp only [Option.some.injEq, Prod.mk.injEq] at h
       obtain ⟨rfl, rfl⟩ := h
-      exact ⟨j2 rfl, by omega, j1, fun p hp => Or.inl hp⟩
+      exact ⟨j2 rfl, by lia, j1, fun p hp => Or.inl hp⟩
     | false =>
       simp only at h
       obtain ⟨i1, i2, i3, i4⟩ := insTwo_ok h
-      exact ⟨i1, i2, by omega, i4⟩
+      exact ⟨i1, i2, by lia, i4⟩
 
 /-- **What `lvl_nf_add` leaves**: room for one more piece, and every piece fits. -/
 theorem addL_ok {s : Nat} {c : Piece} : ∀ {src acc : List Piece} {b : Nat} {M : List Piece} {b' : Nat}, addL s c acc src b = some (M, b') →
@@ -110,7 +110,7 @@ theorem addL_ok {s : Nat} {c : Piece} : ∀ {src acc : List Piece} {b : Nat} {M 
         rw [hr] at h
         obtain ⟨i1, i2, i3, i4⟩ := ins_ok hr
         obtain ⟨j1, j2, j3, j4⟩ := ih h (fun p' hp' => (i4 p' hp').elim (ha p') (fun e => e ▸ (hs p List.mem_cons_self).join c)) (fun p' hp' => hs p' (List.mem_cons_of_mem _ hp'))
-        exact ⟨j1, by omega, fun _ => j3 i1, j4⟩
+        exact ⟨j1, by lia, fun _ => j3 i1, j4⟩
     · simp at h
 
 theorem conds_ok {s : Nat} : ∀ {src acc : List Piece} {b : Nat} {M : List Piece} {b' : Nat}, conds s acc src b = some (M, b') →
@@ -136,7 +136,7 @@ theorem conds_ok {s : Nat} : ∀ {src acc : List Piece} {b : Nat} {M : List Piec
         rw [hr] at h
         obtain ⟨i1, i2, i3, i4⟩ := ins_ok hr
         obtain ⟨j1, j2, j3, j4⟩ := ih h (fun p' hp' => (i4 p' hp').elim (ha p') (fun e => e ▸ Piece.Fit.cond p))
-        exact ⟨j1, by omega, fun _ => j3 (Or.inl i1), j4⟩
+        exact ⟨j1, by lia, fun _ => j3 (Or.inl i1), j4⟩
     · simp at h
 
 theorem each_ok {s : Nat} {A : List Piece} (hA : ∀ p ∈ A, p.Fit) : ∀ {C acc : List Piece} {b : Nat} {M : List Piece} {b' : Nat}, each s A acc C b = some (M, b') →
@@ -158,7 +158,7 @@ theorem each_ok {s : Nat} {A : List Piece} (hA : ∀ p ∈ A, p.Fit) : ∀ {C ac
       rw [hr] at h
       obtain ⟨i1, i2, i3, i4⟩ := addL_ok hr ha hA
       obtain ⟨j1, j2, j3⟩ := ih h i4 i1
-      exact ⟨j1, by omega, j3⟩
+      exact ⟨j1, by lia, j3⟩
 
 /-! ## The state -/
 
@@ -184,7 +184,7 @@ theorem Grown.trans {a b c : St} (h : Grown a b) (k : Grown b c) : Grown a c := 
 theorem Ok.slice_fit {σ : St} (h : Ok σ) (f e : Nat) : ∀ p ∈ σ.slice f e, p.Fit := fun p hp => h.fit p (List.mem_of_mem_drop (List.mem_of_mem_take hp))
 
 theorem slice_length {σ : St} {f e : Nat} (h : e ≤ σ.pool.length) : (σ.slice f e).length = e - f := by
-  unfold St.slice; rw [List.length_take, List.length_drop]; omega
+  unfold St.slice; rw [List.length_take, List.length_drop]; lia
 
 /-- The keys: of `σ`, or no larger than `n`. -/
 def Keys (σ σ' : St) (n : Nat) : Prop := ∀ q ∈ σ'.memo, q ∈ σ.memo ∨ sizeOf q.1 ≤ n
@@ -233,8 +233,8 @@ theorem keep_went {σ₀ σ₁ : St} {l : Level} {f e n : Nat} {M : List Piece} 
       simp only [List.length_append]
       rcases List.mem_cons.1 hq with rfl | hq
       · exact ⟨hle, hin⟩
-      · have := hok.memo q hq; exact ⟨this.1, by omega⟩
-    · simp only [List.length_cons]; omega
+      · have := hok.memo q hq; exact ⟨this.1, by lia⟩
+    · simp only [List.length_cons]; lia
     · simp only [List.length_append]; exact hl
     · simp only [List.length_append]; exact hN
     · intro p hp
@@ -251,8 +251,8 @@ theorem keep_went {σ₀ σ₁ : St} {l : Level} {f e n : Nat} {M : List Piece} 
 theorem side_size (a c : Level) : sizeOf (side a c).1 < sizeOf (Level.max a c) := by
   unfold side
   split
-  · simp only [Level.max.sizeOf_spec]; omega
-  · split <;> (simp only [Level.max.sizeOf_spec]; omega)
+  · simp only [Level.max.sizeOf_spec]; lia
+  · split <;> (simp only [Level.max.sizeOf_spec]; lia)
 
 /-- What `goD` gives at every level. -/
 def Good (goD : Level → St → Option ((Nat × Nat) × St)) : Prop := ∀ {l : Level} {σ : St} {r : Nat × Nat} {σ' : St}, Ok σ → goD l σ = some (r, σ') → Went σ σ' r (sizeOf l)
@@ -277,8 +277,8 @@ theorem first_ok {goD : Level → St → Option ((Nat × Nat) × St)} (hg : Good
         simp only at h
         have w := hg hok hr
         split at h
-        · obtain ⟨i1, i2, i3⟩ := ih (by omega) w.ok h
-          exact ⟨i1, w.ext.trans i2, w.keys.trans i3 (by omega) (by omega)⟩
+        · obtain ⟨i1, i2, i3⟩ := ih (by lia) w.ok h
+          exact ⟨i1, w.ext.trans i2, w.keys.trans i3 (by lia) (by lia)⟩
         · cases hr' : goD (side a c).2 σ₁ with
           | none => rw [hr'] at h; simp at h
           | some q' =>
@@ -287,7 +287,7 @@ theorem first_ok {goD : Level → St → Option ((Nat × Nat) × St)} (hg : Good
             simp only [Option.map_some, Option.some.injEq] at h
             subst h
             have w' := hg w.ok hr'
-            exact ⟨w'.ok, w.ext.trans w'.ext, w.keys.trans w'.keys (by omega) (by omega)⟩
+            exact ⟨w'.ok, w.ext.trans w'.ext, w.keys.trans w'.keys (by lia) (by lia)⟩
     | _ => rw [first] at h <;> first | (simp only [Option.some.injEq] at h; subst h; exact ⟨hok, Grown.refl _, Keys.refl _ _⟩) | (intros; simp_all)
 
 theorem have_fit {σ : St} (hok : Ok σ) {l : Level} {L : List Piece} (h : σ.have l = some L) : ∀ p ∈ L, p.Fit := by
@@ -322,15 +322,15 @@ theorem second_ok {σ : St} (hok : Ok σ) : ∀ (n : Nat) {l : Level} {acc : Lis
           simp only at h
           obtain ⟨j1, j2, -, j4⟩ := addL_ok hr1 ha (have_fit hok hr)
           split at h
-          · obtain ⟨i1, i2, i3⟩ := ih (by omega) h (by assumption) j4
-            exact ⟨i1, by omega, i3⟩
+          · obtain ⟨i1, i2, i3⟩ := ih (by lia) h (by assumption) j4
+            exact ⟨i1, by lia, i3⟩
           · cases hr2 : σ.have (side a c).2 with
             | none => rw [hr2] at h; simp at h
             | some L' =>
               rw [hr2] at h
               simp only at h
               obtain ⟨k1, k2, -, k4⟩ := addL_ok h j4 (have_fit hok hr2)
-              exact ⟨k1, by omega, k4⟩
+              exact ⟨k1, by lia, k4⟩
     | _ => simp [isMax] at hm
 
 /-- **A run of `go` that has a form.** -/
@@ -387,7 +387,7 @@ theorem go_ok : ∀ d : Nat, Good (go d) := by
               rw [hi] at h
               simp only at h
               obtain ⟨i1, i2, i3, i4⟩ := ins_ok hi
-              refine keep_went (N := []) w.ok w.ext w.keys (by simpa using h) (by omega) (Nat.le_refl _) ?_ (by omega) (by simpa using w.ok.par) i3 (by simp only [Level.succ.sizeOf_spec]; omega)
+              refine keep_went (N := []) w.ok w.ext w.keys (by simpa using h) (by lia) (Nat.le_refl _) ?_ (by lia) (by simpa using w.ok.par) i3 (by simp only [Level.succ.sizeOf_spec]; lia)
               intro p hp
               rcases i4 p hp with hp | rfl
               · obtain ⟨p', hp', rfl⟩ := List.mem_map.1 hp
@@ -398,7 +398,7 @@ theorem go_ok : ∀ d : Nat, Good (go d) := by
         simp only [go, hg] at h
         split at h
         · rename_i hrm
-          refine keep_went (M := [_]) (N := [x]) (b' := σ.b) hok (Grown.refl _) (Keys.refl _ 0) h (by omega) (Nat.le_refl _) ?_ (by simp only [List.length_singleton]; omega) (by simp only [List.length_singleton]; omega) (Nat.le_refl _) (Nat.zero_le _)
+          refine keep_went (M := [_]) (N := [x]) (b' := σ.b) hok (Grown.refl _) (Keys.refl _ 0) h (by lia) (Nat.le_refl _) ?_ (by simp only [List.length_singleton]; lia) (by simp only [List.length_singleton]; lia) (Nat.le_refl _) (Nat.zero_le _)
           intro p hp
           rw [List.mem_singleton] at hp
           subst hp
@@ -419,10 +419,10 @@ theorem go_ok : ∀ d : Nat, Good (go d) := by
             rw [hs] at h
             simp only at h
             obtain ⟨s1, s2, s3⟩ := second_ok w1 _ (Nat.le_refl _) hs rfl (by simp)
-            exact keep_went (N := []) w1 w2 w3 (by simpa using h) (by omega) (Nat.le_refl _) s3 (by omega) (by simpa using w1.par) s2 (Nat.le_refl _)
+            exact keep_went (N := []) w1 w2 w3 (by simpa using h) (by lia) (Nat.le_refl _) s3 (by lia) (by simpa using w1.par) s2 (Nat.le_refl _)
       | imax a c =>
         simp only [go, hg] at h
-        have hsz : sizeOf a ≤ sizeOf (Level.imax a c) ∧ sizeOf c ≤ sizeOf (Level.imax a c) := by simp only [Level.imax.sizeOf_spec]; omega
+        have hsz : sizeOf a ≤ sizeOf (Level.imax a c) ∧ sizeOf c ≤ sizeOf (Level.imax a c) := by simp only [Level.imax.sizeOf_spec]; lia
         cases hr : go d c σ with
         | none => rw [hr] at h; simp at h
         | some q =>
@@ -443,7 +443,7 @@ theorem go_ok : ∀ d : Nat, Good (go d) := by
               have hk := w.keys.trans w'.keys hsz.2 hsz.1
               have hpl := w'.ext.pool.length_le
               split at h
-              · exact keep_went (M := []) (N := []) (b' := σ₂.b) w'.ok hx hk (by simpa using h) w.le (by have := w.inn; simp only [List.length_nil]; omega) (by simp) (by simpa using w'.ok.pool) (by simpa using w'.ok.par) (Nat.le_refl _) (Nat.le_refl _)
+              · exact keep_went (M := []) (N := []) (b' := σ₂.b) w'.ok hx hk (by simpa using h) w.le (by have := w.inn; simp only [List.length_nil]; lia) (by simp) (by simpa using w'.ok.pool) (by simpa using w'.ok.par) (Nat.le_refl _) (Nat.le_refl _)
               · cases hc : conds σ₂.pool.length [] (σ₂.slice rc.1 rc.2) σ₂.b with
                 | none => rw [hc] at h; simp at h
                 | some q =>
@@ -460,7 +460,7 @@ theorem go_ok : ∀ d : Nat, Good (go d) := by
                       rw [he] at h
                       simp only at h
                       obtain ⟨e1, e2, e3⟩ := each_ok (w'.ok.slice_fit _ _) he (w'.ok.slice_fit _ _) hrm
-                      refine keep_went (M := D ++ M) (N := []) w'.ok hx hk (by simpa using h) (by omega) (by simp only [List.length_append]; omega) ?_ (by simp only [List.length_append]; omega) (by simpa using w'.ok.par) (by omega) (Nat.le_refl _)
+                      refine keep_went (M := D ++ M) (N := []) w'.ok hx hk (by simpa using h) (by lia) (by simp only [List.length_append]; lia) ?_ (by simp only [List.length_append]; lia) (by simpa using w'.ok.par) (by lia) (Nat.le_refl _)
                       intro p hp
                       exact (List.mem_append.1 hp).elim (c4 p) (e3 p)
                   · simp at h
@@ -472,6 +472,6 @@ theorem go_new {d : Nat} {l m : Level} {σ σ' : St} {r : Nat × Nat} (hok : Ok 
   intro q hq e
   rcases (go_ok d hok h).keys q hq with hq | hs
   · exact get_no hm q hq e
-  · rw [e] at hs; omega
+  · rw [e] at hs; lia
 
 end ConLecheX86.Level.Nf

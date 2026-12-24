@@ -70,7 +70,7 @@ theorem name_word_lt {st : Store} (hwf : st.WF) {h : Handle} (hd : (st.decodeN h
   have hs := (node_span hwf (node_of_viewN hw)).2
   have h3 : 3 ≤ (Node.n w).words := by cases w <;> simp [Node.words]
   simp only [Handle] at *
-  omega
+  lia
 
 /-! ## The declaration words -/
 

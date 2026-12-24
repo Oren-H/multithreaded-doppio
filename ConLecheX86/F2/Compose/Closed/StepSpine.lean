@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.F5.Spine2
 import ConLecheX86.F2.Compose.Placed3.Labels6
 import ConLecheX86.Compose.HostOf
@@ -83,14 +83,14 @@ open ConLecheX86.Compose (HostOf)
 variable [XHost]
 
 theorem spine_len_closed_c3 {ro : Program}
-    [HostOf ConLecheX86.Text.Version26.code ro] :
+    [HostOf ConLecheX86.Text.Version29.code ro] :
     F2.Prove.F5.Spine.spineLenC2.Meets 0 (Kraken.Labels.label! "spine_len") := by
   obtain ⟨k, hk⟩ := HostOf.placed (ro := ro)
     F2.Compose.Placed3.inf3l_F5_Spine_code_len
   exact F2.Prove.F5.Spine.spine_len_meets hk
 
 theorem spine_fill_closed_c3 {ro : Program}
-    [HostOf ConLecheX86.Text.Version26.code ro] :
+    [HostOf ConLecheX86.Text.Version29.code ro] :
     F2.Prove.F5.Spine.spineFillC2.Meets 0 (Kraken.Labels.label! "spine_fill") := by
   obtain ⟨k, hk⟩ := HostOf.placed (ro := ro)
     F2.Compose.Placed3.inf3l_F5_Spine_code_fill

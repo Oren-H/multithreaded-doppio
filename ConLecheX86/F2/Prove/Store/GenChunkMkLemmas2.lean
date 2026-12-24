@@ -32,11 +32,11 @@ omit [XHost] in
 theorem idx_last {r : BitVec 64} (h1 : 1 ≤ r.toNat) (h2 : r.toNat < 2 ^ 32) :
     (r * 8#64 - 8#64).toNat / 8 = r.toNat - 1 := by
   rw [BitVec.toNat_sub, BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem ofNat_toNat_eq {r : BitVec 64} {n : Nat} (h : r.toNat = n) : r = BitVec.ofNat 64 n := by
-  apply BitVec.eq_of_toNat_eq; rw [h, BitVec.toNat_ofNat]; have := r.isLt; omega
+  apply BitVec.eq_of_toNat_eq; rw [h, BitVec.toNat_ofNat]; have := r.isLt; lia
 
 /-! ## Limb lists -/
 
@@ -61,12 +61,12 @@ theorem limbVal_lt : ∀ ls : List (BitVec 64), limbVal ls < 2 ^ (64 * ls.length
     have h1 := limbVal_lt ws
     have h2 := w.isLt
     have e : 2 ^ (64 * (w :: ws).length) = 2 ^ 64 * 2 ^ (64 * ws.length) := by
-      rw [← Nat.pow_add]; congr 1; simp only [List.length_cons]; omega
+      rw [← Nat.pow_add]; congr 1; simp only [List.length_cons]; lia
     rw [e]
     have h3 : 2 ^ 64 * (limbVal ws + 1) ≤ 2 ^ 64 * 2 ^ (64 * ws.length) := Nat.mul_le_mul_left _ h1
     rw [limbVal_cons']
     rw [Nat.mul_add, Nat.mul_one] at h3
-    omega
+    lia
 
 omit [XHost] in
 theorem limbVal_ge : ∀ ls : List (BitVec 64), ls ≠ [] → ls.getD (ls.length - 1) 0#64 ≠ 0#64 →
@@ -77,21 +77,21 @@ theorem limbVal_ge : ∀ ls : List (BitVec 64), ls ≠ [] → ls.getD (ls.length
     have : w.toNat ≠ 0 := fun h0 => hw (BitVec.eq_of_toNat_eq (by rw [h0]; rfl))
     rw [limbVal_cons', limbVal_nil']
     simp only [List.length_cons, List.length_nil]
-    omega
+    lia
   | w :: w' :: r, _, hw => by
     have hw' : (w' :: r).getD ((w' :: r).length - 1) 0#64 ≠ 0#64 := by
       simp only [List.length_cons] at hw ⊢
-      rw [show r.length + 1 + 1 - 1 = r.length + 1 by omega, List.getD_cons_succ] at hw
-      rw [show r.length + 1 - 1 = r.length by omega]
+      rw [show r.length + 1 + 1 - 1 = r.length + 1 by lia, List.getD_cons_succ] at hw
+      rw [show r.length + 1 - 1 = r.length by lia]
       exact hw
     have ih := limbVal_ge (w' :: r) (by simp) hw'
     have e : 2 ^ (64 * ((w :: w' :: r).length - 1)) = 2 ^ 64 * 2 ^ (64 * ((w' :: r).length - 1)) := by
-      rw [← Nat.pow_add]; congr 1; simp only [List.length_cons]; omega
+      rw [← Nat.pow_add]; congr 1; simp only [List.length_cons]; lia
     rw [e]
     have h3 : 2 ^ 64 * 2 ^ (64 * ((w' :: r).length - 1)) ≤ 2 ^ 64 * limbVal (w' :: r) :=
       Nat.mul_le_mul_left _ ih
     show _ ≤ w.toNat + 2 ^ 64 * limbVal (w' :: r)
-    omega
+    lia
 
 omit [XHost] in
 theorem limbs_limbVal {ls : List (BitVec 64)} (hne : ls ≠ []) (hl : ls.getD (ls.length - 1) 0#64 ≠ 0#64) :
@@ -100,11 +100,11 @@ theorem limbs_limbVal {ls : List (BitVec 64)} (hne : ls ≠ []) (hl : ls.getD (l
   have h2 := limbVal_ge ls hne hl
   have hp := List.length_pos_iff.mpr hne
   have hv0 : limbVal ls ≠ 0 := by
-    have := Nat.one_le_two_pow (n := 64 * (ls.length - 1)); omega
+    have := Nat.one_le_two_pow (n := 64 * (ls.length - 1)); lia
   rw [limbs_def', ite_eq_right_iff.mpr (fun h => absurd h hv0)]
   have a := (Nat.le_log2 hv0).mpr h2
   have b := (Nat.log2_lt hv0).mpr h1
-  omega
+  lia
 
 omit [XHost] in
 theorem limbList_limbVal : ∀ ls : List (BitVec 64), limbList ls.length (limbVal ls) = ls
@@ -124,13 +124,13 @@ theorem big_limbVal {ls : List (BitVec 64)} (h2 : 2 ≤ ls.length) (hl : ls.getD
     2 ^ 64 ≤ limbVal ls := by
   have hne : ls ≠ [] := fun e => by rw [e] at h2; simp at h2
   have := limbVal_ge ls hne hl
-  have h3 : 2 ^ 64 ≤ 2 ^ (64 * (ls.length - 1)) := Nat.pow_le_pow_right (by decide) (by omega)
-  omega
+  have h3 : 2 ^ 64 ≤ 2 ^ (64 * (ls.length - 1)) := Nat.pow_le_pow_right (by decide) (by lia)
+  lia
 
 omit [XHost] in
 theorem bn_words {n : Nat} (h : 2 ^ 64 ≤ n) : (Node.e (.natLit n)).words = 5 + limbs n := by
   show (if n < 2 ^ 64 then 3 else 5 + limbs n) = 5 + limbs n
-  split <;> omega
+  split <;> lia
 
 omit [XHost] in
 theorem bn_keyWords {ls : List (BitVec 64)} (hne : ls ≠ []) (hl : ls.getD (ls.length - 1) 0#64 ≠ 0#64) :
@@ -148,7 +148,7 @@ theorem and_m2_toNat (y : BitVec 64) : (y &&& 18446744073709551614#64).toNat = 2
   have hm : (18446744073709551614#64).toNat = (2 ^ 63 - 1) <<< 1 := by decide
   rw [hm, ConLecheX86.Prove.Store.and_mask]
   have := y.isLt
-  omega
+  lia
 
 omit [XHost] in
 /-- **The code's placement is `placeU`** (`st_mk_bignat.s:56-58`): `(top + 1) & -2 = top + top % 2`, the placement
@@ -157,7 +157,7 @@ theorem place_code {top : Nat} (h : top < 2 ^ 63) :
     (BitVec.ofNat 64 top + 1#64 &&& 18446744073709551614#64) = BitVec.ofNat 64 (top + top % 2) := by
   apply BitVec.eq_of_toNat_eq
   rw [and_m2_toNat, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- **The room test** (`leaq (%r8,%rdx,2), %r9; cmpq 80(%r14), %r9; ja`, `rdx = k + 5`): the placement plus the
@@ -166,10 +166,10 @@ theorem room2 {lim top : Nat} {r : BitVec 64}
     (h : (BitVec.ofNat 64 lim).ult ((BitVec.ofNat 64 top + 1#64 &&& 18446744073709551614#64) + (r + 5#64) * 2#64) =
       false)
     (hr : r.toNat < 2 ^ 32) (ht : top ≤ lim) (hl : lim ≤ 2 ^ 32) : top + top % 2 + 2 * (r.toNat + 5) ≤ lim := by
-  rw [place_code (by omega)] at h
+  rw [place_code (by lia)] at h
   have h := ult_false h
   simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat] at h
-  omega
+  lia
 
 omit [XHost] in
 /-- A big literal is not a 12-byte node: its placement is `top + top % 2`. -/
@@ -225,26 +225,26 @@ theorem PayloadOK2.of_agree {st : Store} {us us' : List (BitVec 32)} (hwf : st.W
     have hs := gen_span2 hwf hv
     have h2 := gen_two_le_words v
     have hu := units_of_big (small_of_genFixed hf)
-    refine ⟨by rw [u64At_congr (fun m hm => hag m (by simp only [Handle] at *; omega))]; exact h1, fun hk => ?_⟩
+    refine ⟨by rw [u64At_congr (fun m hm => hag m (by simp only [Handle] at *; lia))]; exact h1, fun hk => ?_⟩
     have h4 := gen_key3_words hk
-    rw [u64At_congr (fun m hm => hag m (by simp only [Handle] at *; omega))]; exact h3 hk
+    rw [u64At_congr (fun m hm => hag m (by simp only [Handle] at *; lia))]; exact h3 hk
   · intro h v hv hvar j hj
     have hs := gen_span2 hwf hv
     have hc := gen_chunk_span hvar
     have hu := units_of_big (small_of_genVar hvar)
-    rw [u64At_congr (fun m hm => hag m (by simp only [Handle] at *; omega))]; exact hp.key2 h v hv hvar j hj
+    rw [u64At_congr (fun m hm => hag m (by simp only [Handle] at *; lia))]; exact hp.key2 h v hv hvar j hj
   · intro h n hv hbig
     obtain ⟨h1, h3⟩ := hp.bigLink2 h n hv hbig
     have hs := gen_span2 hwf hv
     rw [units_natLit_big hbig] at hs
-    rw [u64At_congr (fun m hm => hag m (by simp only [Handle] at *; omega)),
-      u64At_congr (fun m hm => hag m (by simp only [Handle] at *; omega))]
+    rw [u64At_congr (fun m hm => hag m (by simp only [Handle] at *; lia)),
+      u64At_congr (fun m hm => hag m (by simp only [Handle] at *; lia))]
     exact ⟨h1, h3⟩
   · intro h v hv
     have hs := gen_span2 hwf hv
     have hu := Node.units_pos v
     have e : hdrAt us' h = hdrAt us h := by
-      unfold hdrAt; rw [hag h (by simp only [Handle] at *; omega)]
+      unfold hdrAt; rw [hag h (by simp only [Handle] at *; lia)]
     rw [e]; exact hp.natBit2 h v hv
 
 theorem StoreImgOK2.pad {st : Store} {img : StoreImg2} (v : Node) (hok : StoreImgOK2 st img)
@@ -263,16 +263,16 @@ theorem StoreImgOK2.pad {st : Store} {img : StoreImg2} (v : Node) (hok : StoreIm
   · show L.length = st.cap
     rw [hlen]; exact hok.arena.len
   · show L.getD 0 0 = 0
-    rw [hag 0 (by omega)]; exact hok.arena.unit0
+    rw [hag 0 (by lia)]; exact hok.arena.unit0
   · show L.getD 1 0 = 0
-    rw [hag 1 (by omega)]; exact hok.arena.unit1
+    rw [hag 1 (by lia)]; exact hok.arena.unit1
   · intro h ent hent
     obtain ⟨hh, hf⟩ := hok.arena.node h ent hent
     have hs := hok.wf2.span h ent hent
     have hu := Node.units_pos ent.node
-    refine ⟨?_, fieldsOK2_of_eq (fun m hm => hag m (by simp only [Handle] at *; omega)) hf⟩
+    refine ⟨?_, fieldsOK2_of_eq (fun m hm => hag m (by simp only [Handle] at *; lia)) hf⟩
     have e : hdrAt L h = hdrAt img.us h := by
-      unfold hdrAt; rw [hag h (by simp only [Handle] at *; omega)]
+      unfold hdrAt; rw [hag h (by simp only [Handle] at *; lia)]
     rw [e]; exact hh
   · show placeU img.top v = placeU st.top v
     rw [htop]
@@ -284,7 +284,7 @@ theorem StoreImgOK2.pad {st : Store} {img : StoreImg2} (v : Node) (hok : StoreIm
 theorem grow2_of_cand {img img' : StoreImg2} {L : List (BitVec 32)} {p : Nat} (hlen : L.length = img.us.length)
     (hag : ∀ j, j < img.top → L.getD j 0 = img.us.getD j 0) (htp : img.top ≤ p)
     (h : Grow2 { img with us := L, top := p } img') : Grow2 img img' :=
-  ⟨h.len.trans hlen, fun j hj => (h.old j (by show j < p; omega)).trans (hag j hj),
+  ⟨h.len.trans hlen, fun j hj => (h.old j (by show j < p; lia)).trans (hag j hj),
     Nat.le_trans htp h.top, h.tabs, h.keep⟩
 
 /-- **`st_gen_var`'s post at the candidate image is the maker's post at the old image**, with the pad: the candidate
@@ -418,7 +418,7 @@ omit [XHost] in
 theorem u64At_set64_ne (us : List (BitVec 32)) {j k : Nat} (v : BitVec 64) (h : k + 1 < j ∨ j + 1 < k) :
     u64At (set64 us j v) k = u64At us k := by
   unfold u64At
-  rw [getD_set64_ne us v (by omega) (by omega), getD_set64_ne us v (by omega) (by omega)]
+  rw [getD_set64_ne us v (by lia) (by lia), getD_set64_ne us v (by lia) (by lia)]
 
 omit [XHost] in
 /-- Below the pad, the candidate's units are the old ones. -/
@@ -426,12 +426,12 @@ theorem bnUs_old (us : List (BitVec 32)) {c0 c : Nat} (hd : BitVec 64) (ls : Lis
     ∀ i j, j < c0 → (bnUs us c0 c hd ls i).getD j 0 = us.getD j 0
   | 0, j, hj => by
     rw [bnUs_zero]; unfold bnBase
-    rw [getD_set64_ne _ _ (by omega) (by omega), getD_set64_ne _ _ (by omega) (by omega),
-      getD_set64_ne _ _ (by omega) (by omega), getD_set64_ne _ _ (by omega) (by omega),
-      getD_set64_ne _ _ (by omega) (by omega)]
-    exact getD_set_ne2 (by omega)
+    rw [getD_set64_ne _ _ (by lia) (by lia), getD_set64_ne _ _ (by lia) (by lia),
+      getD_set64_ne _ _ (by lia) (by lia), getD_set64_ne _ _ (by lia) (by lia),
+      getD_set64_ne _ _ (by lia) (by lia)]
+    exact getD_set_ne2 (by lia)
   | i + 1, j, hj => by
-    rw [bnUs_succ, getD_set64_ne _ _ (by omega) (by omega)]
+    rw [bnUs_succ, getD_set64_ne _ _ (by lia) (by lia)]
     exact bnUs_old us hd ls hc i j hj
 
 omit [XHost] in
@@ -440,12 +440,12 @@ theorem bnUs_pad (us : List (BitVec 32)) {c0 c : Nat} (hd : BitVec 64) (ls : Lis
     (hl : c0 < us.length) : ∀ i, (bnUs us c0 c hd ls i).getD c0 0 = 0
   | 0 => by
     rw [bnUs_zero]; unfold bnBase
-    rw [getD_set64_ne _ _ (by omega) (by omega), getD_set64_ne _ _ (by omega) (by omega),
-      getD_set64_ne _ _ (by omega) (by omega), getD_set64_ne _ _ (by omega) (by omega),
-      getD_set64_ne _ _ (by omega) (by omega)]
+    rw [getD_set64_ne _ _ (by lia) (by lia), getD_set64_ne _ _ (by lia) (by lia),
+      getD_set64_ne _ _ (by lia) (by lia), getD_set64_ne _ _ (by lia) (by lia),
+      getD_set64_ne _ _ (by lia) (by lia)]
     exact getD_set_self2 hl
   | i + 1 => by
-    rw [bnUs_succ, getD_set64_ne _ _ (by omega) (by omega)]
+    rw [bnUs_succ, getD_set64_ne _ _ (by lia) (by lia)]
     exact bnUs_pad us hd ls hc hl i
 
 omit [XHost] in
@@ -460,20 +460,20 @@ theorem bnUs_base (us : List (BitVec 32)) (c0 c : Nat) (hd : BitVec 64) (ls : Li
     rw [bnUs_zero]; unfold bnBase
     have L := fun (l : List (BitVec 32)) (j : Nat) (v : BitVec 64) => set64_length l j v
     refine ⟨?_, ?_, ?_, ?_, ?_⟩
-    · rw [u64At_set64_ne _ _ (by omega), u64At_set64_ne _ _ (by omega), u64At_set64_ne _ _ (by omega),
-        u64At_set64_ne _ _ (by omega), u64At_set64_self _ _ _ (by simp only [List.length_set]; omega)]
-    · rw [u64At_set64_ne _ _ (by omega), u64At_set64_ne _ _ (by omega), u64At_set64_ne _ _ (by omega),
-        u64At_set64_self _ _ _ (by simp only [L, List.length_set]; omega)]
-    · rw [u64At_set64_ne _ _ (by omega), u64At_set64_ne _ _ (by omega),
-        u64At_set64_self _ _ _ (by simp only [L, List.length_set]; omega)]
-    · rw [u64At_set64_ne _ _ (by omega), u64At_set64_self _ _ _ (by simp only [L, List.length_set]; omega)]
-    · rw [u64At_set64_self _ _ _ (by simp only [L, List.length_set]; omega)]
+    · rw [u64At_set64_ne _ _ (by lia), u64At_set64_ne _ _ (by lia), u64At_set64_ne _ _ (by lia),
+        u64At_set64_ne _ _ (by lia), u64At_set64_self _ _ _ (by simp only [List.length_set]; lia)]
+    · rw [u64At_set64_ne _ _ (by lia), u64At_set64_ne _ _ (by lia), u64At_set64_ne _ _ (by lia),
+        u64At_set64_self _ _ _ (by simp only [L, List.length_set]; lia)]
+    · rw [u64At_set64_ne _ _ (by lia), u64At_set64_ne _ _ (by lia),
+        u64At_set64_self _ _ _ (by simp only [L, List.length_set]; lia)]
+    · rw [u64At_set64_ne _ _ (by lia), u64At_set64_self _ _ _ (by simp only [L, List.length_set]; lia)]
+    · rw [u64At_set64_self _ _ _ (by simp only [L, List.length_set]; lia)]
   | succ i ih =>
     rw [bnUs_succ]
     obtain ⟨a, b, c', d, e⟩ := ih
-    exact ⟨by rw [u64At_set64_ne _ _ (by omega)]; exact a, by rw [u64At_set64_ne _ _ (by omega)]; exact b,
-      by rw [u64At_set64_ne _ _ (by omega)]; exact c', by rw [u64At_set64_ne _ _ (by omega)]; exact d,
-      by rw [u64At_set64_ne _ _ (by omega)]; exact e⟩
+    exact ⟨by rw [u64At_set64_ne _ _ (by lia)]; exact a, by rw [u64At_set64_ne _ _ (by lia)]; exact b,
+      by rw [u64At_set64_ne _ _ (by lia)]; exact c', by rw [u64At_set64_ne _ _ (by lia)]; exact d,
+      by rw [u64At_set64_ne _ _ (by lia)]; exact e⟩
 
 omit [XHost] in
 theorem bnUs_limb (us : List (BitVec 32)) (c0 c : Nat) (hd : BitVec 64) (ls : List (BitVec 64))
@@ -483,8 +483,8 @@ theorem bnUs_limb (us : List (BitVec 32)) (c0 c : Nat) (hd : BitVec 64) (ls : Li
   | i + 1, j, hj, hi => by
     rw [bnUs_succ]
     by_cases e : j = i
-    · subst e; exact u64At_set64_self _ _ _ (by rw [bnUs_length]; omega)
-    · rw [u64At_set64_ne _ _ (by omega)]; exact bnUs_limb us c0 c hd ls hlen i j (by omega) (by omega)
+    · subst e; exact u64At_set64_self _ _ _ (by rw [bnUs_length]; lia)
+    · rw [u64At_set64_ne _ _ (by lia)]; exact bnUs_limb us c0 c hd ls hlen i j (by lia) (by lia)
 
 /-- The header words of the big literal (`6153` = tag 9 | F_BIGNAT | height class 1; `| 1024` = F_NRES when
 the `Nat` trio is not in the prefix chain). -/
@@ -509,7 +509,7 @@ theorem hdrAt_of_u64At {us : List (BitVec 32)} {c : Nat} {hd : BitVec 64} (h : u
     (hl : hd.toNat < 2 ^ 32) : hdrAt us c = hd := by
   apply BitVec.eq_of_toNat_eq
   rw [toNat_hdrAtU, ← u64At_low, h]
-  omega
+  lia
 
 omit [XHost] in
 theorem cand_bn {st : Store} {us : List (BitVec 32)} {c0 c : Nat} {hd : BitVec 64} {ls : List (BitVec 64)}
@@ -518,7 +518,7 @@ theorem cand_bn {st : Store} {us : List (BitVec 32)} {c0 c : Nat} {hd : BitVec 6
     GenVar.CandOK st (bnUs us c0 c hd ls ls.length) c (.e (.natLit (limbVal ls))) := by
   have hne : ls ≠ [] := fun e => by rw [e] at hk2; simp at hk2
   have hbig := big_limbVal hk2 hl
-  obtain ⟨b0, b1, b2, b3, b4⟩ := bnUs_base us c0 c hd ls (by omega) ls.length
+  obtain ⟨b0, b1, b2, b3, b4⟩ := bnUs_base us c0 c hd ls (by lia) ls.length
   obtain ⟨hlt, hok, hnb, hcl⟩ := bnHdr_ok hhd _ hbig
   have hh := hdrAt_of_u64At b0 hlt
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -533,9 +533,9 @@ theorem cand_bn {st : Store} {us : List (BitVec 32)} {c0 c : Nat} {hd : BitVec 6
     have e3 : genOff (.e (.natLit (limbVal ls))) = 3 := rfl
     rw [e3]
     rcases j with _ | j
-    · rw [show c + 2 * (3 + 1 + 0) = c + 8 by omega, b4, List.getD_cons_zero]
+    · rw [show c + 2 * (3 + 1 + 0) = c + 8 by lia, b4, List.getD_cons_zero]
     · simp only [List.length_cons] at hj
-      rw [show c + 2 * (3 + 1 + (j + 1)) = c + 10 + 2 * j by omega, List.getD_cons_succ,
-        bnUs_limb us c0 c hd ls hlen ls.length j (by omega) (Nat.le_refl _)]
+      rw [show c + 2 * (3 + 1 + (j + 1)) = c + 10 + 2 * j by lia, List.getD_cons_succ,
+        bnUs_limb us c0 c hd ls hlen ls.length j (by lia) (Nat.le_refl _)]
 
 end ConLecheX86.F2.Prove.Store.GenChunkMk

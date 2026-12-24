@@ -37,8 +37,8 @@ theorem low48 {a b : BitVec 64} : (a ^^^ b) <<< 16 = 0#64 ↔ a.toNat % 2 ^ 48 =
     have h' := congrArg (fun y => y.getLsbD (i + 16)) h
     simp only [BitVec.getLsbD_shiftLeft, BitVec.getLsbD_xor, BitVec.getLsbD_zero] at h'
     simp only [BitVec.getLsbD_setWidth]
-    have h1 : i + 16 < 64 := by omega
-    have h2 : ¬ i + 16 < 16 := by omega
+    have h1 : i + 16 < 64 := by lia
+    have h2 : ¬ i + 16 < 16 := by lia
     simp only [h1, h2, decide_true, decide_false, Bool.not_false, Bool.true_and, Nat.add_sub_cancel] at h'
     have h3 : decide (i < 48) = true := by simpa using hi
     rw [h3, Bool.true_and, Bool.true_and]
@@ -52,7 +52,7 @@ theorem low48 {a b : BitVec 64} : (a ^^^ b) <<< 16 = 0#64 ↔ a.toNat % 2 ^ 48 =
     simp only [BitVec.getLsbD_shiftLeft, BitVec.getLsbD_xor, BitVec.getLsbD_zero]
     by_cases h16 : i < 16
     · simp [h16]
-    · have h3 : decide (i - 16 < 48) = true := by simp; omega
+    · have h3 : decide (i - 16 < 48) = true := by simp; lia
       rw [h3, Bool.true_and, Bool.true_and] at h'
       rw [h']; simp
 
@@ -63,7 +63,7 @@ theorem u8_eq (b : BitVec 8) (c : UInt8) : UInt8.ofBitVec b = c ↔ b.toNat = c.
 omit [XHost] in
 theorem sum48 (a : BitVec 64) : a.toNat % 2 ^ 48 = byteAt a 0 + 2 ^ 8 * byteAt a 1 + 2 ^ 16 * byteAt a 2 + 2 ^ 24 * byteAt a 3 +
     2 ^ 32 * byteAt a 4 + 2 ^ 40 * byteAt a 5 := by
-  unfold byteAt; generalize a.toNat = N; omega
+  unfold byteAt; generalize a.toNat = N; lia
 
 omit [XHost] in
 /-- The six bytes `,"fn":` stand at `o` exactly when the code's test is 0. -/
@@ -80,12 +80,12 @@ theorem kApp1_of {L : List (BitVec 8)} {o : Nat} (hL : o + 8 ≤ L.length) {d1 d
   have f0 := hf 0 (by decide); have f1 := hf 1 (by decide); have f2 := hf 2 (by decide)
   have f3 := hf 3 (by decide); have f4 := hf 4 (by decide); have f5 := hf 5 (by decide)
   simp only [List.getElem_cons_zero, List.getElem_cons_succ, BitVec.toNat_ofNat] at f0 f1 f2 f3 f4 f5
-  have hw : Win (bytesU L) o kApp1 ↔ (L[o + 0]'(by omega)).toNat = 44 ∧ (L[o + 1]'(by omega)).toNat = 34 ∧ (L[o + 2]'(by omega)).toNat = 102 ∧
-      (L[o + 3]'(by omega)).toNat = 110 ∧ (L[o + 4]'(by omega)).toNat = 34 ∧ (L[o + 5]'(by omega)).toNat = 58 := by
+  have hw : Win (bytesU L) o kApp1 ↔ (L[o + 0]'(by lia)).toNat = 44 ∧ (L[o + 1]'(by lia)).toNat = 34 ∧ (L[o + 2]'(by lia)).toNat = 102 ∧
+      (L[o + 3]'(by lia)).toNat = 110 ∧ (L[o + 4]'(by lia)).toNat = 34 ∧ (L[o + 5]'(by lia)).toNat = 58 := by
     have e : (bytesU L).drop o = bytesU (L.drop o) := by rw [bytesU, bytesU, List.map_drop]
-    have e6 : (L.drop o).take 6 = [L[o + 0]'(by omega), L[o + 1]'(by omega), L[o + 2]'(by omega), L[o + 3]'(by omega), L[o + 4]'(by omega), L[o + 5]'(by omega)] := by
+    have e6 : (L.drop o).take 6 = [L[o + 0]'(by lia), L[o + 1]'(by lia), L[o + 2]'(by lia), L[o + 3]'(by lia), L[o + 4]'(by lia), L[o + 5]'(by lia)] := by
       apply List.ext_getElem
-      · simp; omega
+      · simp; lia
       · intro i h1 h2
         have hi : i < 6 := by simpa using h2
         simp only [List.getElem_take, List.getElem_drop]
@@ -102,12 +102,12 @@ theorem kApp1_of {L : List (BitVec 8)} {o : Nat} (hL : o + 8 ≤ L.length) {d1 d
   clear hf h0 h1 h2 h3 h4 h5 f0 f1 f2 f3 f4 f5 hw
   generalize byteAt (win L o) 0 = x0 at *; generalize byteAt (win L o) 1 = x1 at *; generalize byteAt (win L o) 2 = x2 at *
   generalize byteAt (win L o) 3 = x3 at *; generalize byteAt (win L o) 4 = x4 at *; generalize byteAt (win L o) 5 = x5 at *
-  constructor <;> intro h <;> omega
+  constructor <;> intro h <;> lia
 
 omit [XHost] in
 /-- The first digit behind `,"fn":`. -/
 theorem fn_d1 {L : List (BitVec 8)} {o : Nat} (hL : o + 8 ≤ L.length) {d1 d2 : BitVec 8} (h : win L o = fnW d1 d2) :
-    L[o + 6]'(by omega) = d1 := by
+    L[o + 6]'(by lia) = d1 := by
   have h1 := byteAt_win (L := L) (i := o) (k := 6) (by decide) hL
   have h2 : byteAt (fnW d1 d2) 6 = d1.toNat := byteAt_wob rfl (by decide)
   apply BitVec.eq_of_toNat_eq
@@ -169,7 +169,7 @@ theorem af_fn {k : Nat} (hk : XInfixAt code k) (chk : Bool) (LG : PState → Bit
   obtain ⟨hsp, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hstk, -, -⟩ := hF.regs.1
   obtain ⟨n, d1, d2, hn3, hn9, hoff, hiev, hfn, hsound⟩ := hF.regs.2.2.2.sound
   have h10 := hF.r10
-  have hrm := hF.inb (c := 64) (by omega)
+  have hrm := hF.inb (c := 64) (by lia)
   have ⟨hsr, hsw⟩ := hstk
   rw [hsp] at hsr hsw
   have r0 : X86WP.MemRd (Satisfies (LoopMem dc x R ra t q g s.regs.rsp.toBitVec)) s.regs.rdx.toBitVec .W64 (win x.L (off x.ls j + P.length)) :=
@@ -178,12 +178,12 @@ theorem af_fn {k : Nat} (hk : XInfixAt code k) (chk : Bool) (LG : PState → Bit
   have hS6 : s.regs.rdx.toBitVec + s.regs.r10.toBitVec + 6#64 = x.base + BitVec.ofNat 64 (off x.ls j + P.length + (n - 2)) := by
     rw [h10, hoff, sext_off hn3 hn9, hdx]
     have e1 : ∀ y : BitVec 64, y + (BitVec.ofNat 64 n - 8#64) + 6#64 = y + (BitVec.ofNat 64 n - 2#64) := by
-      intro y; generalize BitVec.ofNat 64 n = N; bv_omega
+      intro y; generalize BitVec.ofNat 64 n = N; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     have e2 : BitVec.ofNat 64 n - 2#64 = BitVec.ofNat 64 (n - 2) := by
-      apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+      apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
     rw [e1, e2, BitVec.add_assoc, BitVec.ofNat_add_ofNat]
-  have r1 := hF.rd (R := R) (ra := ra) (g' := g) s.regs.rsp.toBitVec (n - 2) .W64 (by simp only [Width.bytes]; omega) hS6
-  have k1 := hF.rdok (n - 2) 8 (by omega) hS6
+  have r1 := hF.rd (R := R) (ra := ra) (g' := g) s.regs.rsp.toBitVec (n - 2) .W64 (by simp only [Width.bytes]; lia) hS6
+  have k1 := hF.rdok (n - 2) 8 (by lia) hS6
   simp only [LoopMem] at r0 r1 ⊢
   xrun hk stops ["ps_plain__app_ie"]
   · xcut (.fnread P a)
@@ -193,7 +193,7 @@ theorem af_fn {k : Nat} (hk : XInfixAt code k) (chk : Bool) (LG : PState → Bit
     rename_i hw _
     have hw' : win x.L (off x.ls j + P.length) = fnW d1 d2 := by
       exact hw.trans hfn
-    have hK : Win (bytesU x.L) (off x.ls j + P.length) kApp1 := (kApp1_of (by omega) (d1 := d1) (d2 := d2)).1 (by rw [hw', BitVec.xor_self]; rfl)
+    have hK : Win (bytesU x.L) (off x.ls j + P.length) kApp1 := (kApp1_of (by lia) (d1 := d1) (d2 := d2)).1 (by rw [hw', BitVec.xor_self]; rfl)
     have hF1 := hF.app hK (by decide)
   ·
     xcut (.fnnum P a)
@@ -202,27 +202,27 @@ theorem af_fn {k : Nat} (hk : XInfixAt code k) (chk : Bool) (LG : PState → Bit
   ·
     rename_i hw12
     have hPl : (P ++ kApp1).length = P.length + 6 := by rw [List.length_append]; rfl
-    have ho : off x.ls j + (P ++ kApp1).length = off x.ls j + P.length + 6 := by rw [hPl]; omega
-    have hcol : x.L[off x.ls j + P.length + 6 - 1]'(by omega) = 0x3A#8 := win_byte (i := 5) hK (by decide) (by omega)
-    have hd1 := fn_d1 (L := x.L) (o := off x.ls j + P.length) (by omega) hw'
-    have hhit := (hsound x.L (off x.ls j + P.length + 6) (by omega) (by omega) hcol hd1).2 (by
-      rw [show off x.ls j + P.length + 6 + n - 8 = off x.ls j + P.length + (n - 2) by omega]; exact hw12)
+    have ho : off x.ls j + (P ++ kApp1).length = off x.ls j + P.length + 6 := by rw [hPl]; lia
+    have hcol : x.L[off x.ls j + P.length + 6 - 1]'(by lia) = 0x3A#8 := win_byte (i := 5) hK (by decide) (by lia)
+    have hd1 := fn_d1 (L := x.L) (o := off x.ls j + P.length) (by lia) hw'
+    have hhit := (hsound x.L (off x.ls j + P.length + 6) (by lia) (by lia) hcol hd1).2 (by
+      rw [show off x.ls j + P.length + 6 + n - 8 = off x.ls j + P.length + (n - 2) by lia]; exact hw12)
     have hN := hhit.2.numAtPlain
     have hne : s.regs.r12.toBitVec ≠ 0#64 := by
-      have h := hN.win_ne (by omega) (by omega)
-      rw [show off x.ls j + P.length + 6 + n - 8 = off x.ls j + P.length + (n - 2) by omega] at h
+      have h := hN.win_ne (by lia) (by lia)
+      rw [show off x.ls j + P.length + 6 + n - 8 = off x.ls j + P.length + (n - 2) by lia] at h
       intro e; exact h (hw12.trans e)
     obtain ⟨hpos, he11⟩ := h11 hne
-    obtain ⟨sF, hl, hT, hF2⟩ := hF1.num (n := n) (v := p.exprs.size - 1) (by rw [ho]; exact hN) (by omega)
+    obtain ⟨sF, hl, hT, hF2⟩ := hF1.num (n := n) (v := p.exprs.size - 1) (by rw [ho]; exact hN) (by lia)
     obtain ⟨sA, rfl, hsA⟩ := hA
-    refine exit_end fun m hm => hie g _ a (p.exprs.size - 1) _ hF2.same ⟨sA, sF, rfl, hsA, hT⟩ ha (by omega) hsi ?_ ?_
+    refine exit_end fun m hm => hie g _ a (p.exprs.size - 1) _ hF2.same ⟨sA, sF, rfl, hsA, hT⟩ ha (by lia) hsi ?_ ?_
       (by simp only [LoopMem]; exact hm)
     · show BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.r11.toBitVec) = _
-      rw [he11]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; omega
+      rw [he11]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; lia
     · show s.regs.rdx.toBitVec + s.regs.r10.toBitVec + 14#64 = _
       rw [show (14#64) = 6#64 + 8#64 from rfl, ← BitVec.add_assoc, hS6, BitVec.add_assoc,
         show (8#64) = BitVec.ofNat 64 8 from rfl, BitVec.ofNat_add_ofNat]
-      congr 2; rw [List.length_append (bs := sF), hPl, hl]; omega
+      congr 2; rw [List.length_append (bs := sF), hPl, hl]; lia
 
 set_option maxHeartbeats 4000000 in
 theorem af_fnread {k : Nat} (hk : XInfixAt code k) (chk : Bool) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop)
@@ -235,10 +235,10 @@ theorem af_fnread {k : Nat} (hk : XInfixAt code k) (chk : Bool) (LG : PState →
   obtain ⟨hF, hA, ha, hsi, hdx, hdi, hchk⟩ := hA1
   obtain ⟨hsp, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hstk, -, -⟩ := hF.regs.1
   obtain ⟨n, d1, d2, -, -, -, -, hfn, -⟩ := hF.regs.2.2.2.sound
-  have hrm := hF.inb (c := 64) (by omega)
+  have hrm := hF.inb (c := 64) (by lia)
   have ⟨hsr, hsw⟩ := hstk
   rw [hsp] at hsr hsw
-  have hiff := kApp1_of (L := x.L) (o := off x.ls j + P.length) (by omega) (d1 := d1) (d2 := d2)
+  have hiff := kApp1_of (L := x.L) (o := off x.ls j + P.length) (by lia) (d1 := d1) (d2 := d2)
   rw [← hrax, ← hfn] at hiff
   simp only [LoopMem]
   xrun hk stops ["ps_plain__arg_redo"]
@@ -314,8 +314,8 @@ theorem af_frdv {k : Nat} (hk : XInfixAt code k) (chk : Bool) (LG : PState → B
     have hv' : v < p.exprs.size := by
       simp only [hax, BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at hlt
       have h1 : v < 10000000000000000000 := hv
-      omega
-    have hrt : s.regs.rax.toBitVec.toNat = v := by rw [hax, BitVec.toNat_ofNat]; omega
+      lia
+    have hrt : s.regs.rax.toBitVec.toNat = v := by rw [hax, BitVec.toNat_ofNat]; lia
     obtain ⟨sF, hl, hT, hF2⟩ := hF.num (n := n) (v := v) hN (hN.le19 hv)
     obtain ⟨sA, rfl, hsA⟩ := hA
     xrun hk stops ["ps_plain__gen", "ps_plain__app_ie"]
@@ -323,10 +323,10 @@ theorem af_frdv {k : Nat} (hk : XInfixAt code k) (chk : Bool) (LG : PState → B
       (by simp only [LoopMem, PCells, IdCells, hids, hsz]; rw [← h14, ← h15]; exact hm)
     · show BitVec.setWidth 64 (q.ids.ex.cells.getD (BitVec.toNat (s.regs.rax.toBitVec * 4#64) / 4) 0#32) = _
       rw [show BitVec.toNat (s.regs.rax.toBitVec * 4#64) / 4 = v by
-        rw [BitVec.toNat_mul, hrt, BitVec.toNat_ofNat]; omega]
+        rw [BitVec.toNat_mul, hrt, BitVec.toNat_ofNat]; lia]
     · show s.regs.rdx.toBitVec = _
       rw [hdx]; simp only [fldA, BitVec.add_assoc, BitVec.ofNat_add_ofNat]
-      congr 2; rw [List.length_append (bs := sF), hl]; omega
+      congr 2; rw [List.length_append (bs := sF), hl]; lia
 
 /-- **The function's field**, whatever is known of the bytes behind the argument. -/
 theorem fnChk_runs {k : Nat} (hk : XInfixAt code k) (chk : Bool) (LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → Prop)

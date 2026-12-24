@@ -24,11 +24,11 @@ theorem Scan.bit_toNat (r : BitVec 64) (hr : r.toNat < 63) :
       2 ^ r.toNat := by
   have e1 : (BitVec.extractLsb' 0 8 (BitVec.setWidth 64 (BitVec.setWidth 32 r))).toNat = r.toNat := by
     simp only [BitVec.extractLsb'_toNat, BitVec.toNat_setWidth, Nat.shiftRight_zero]
-    omega
+    lia
   have e2 : r.toNat &&& 63 = r.toNat := by
     rw [show (63 : Nat) = 2 ^ 6 - 1 by rfl, Nat.and_two_pow_sub_one_eq_mod]
-    omega
-  have hp : 2 ^ r.toNat < 2 ^ 64 := Nat.pow_lt_pow_right (by decide) (by omega)
+    lia
+  have hp : 2 ^ r.toNat < 2 ^ 64 := Nat.pow_lt_pow_right (by decide) (by lia)
   rw [e1, e2, BitVec.toNat_shiftLeft, BitVec.toNat_ofNat, Nat.shiftLeft_eq]
   rw [show 1 % 2 ^ 64 = 1 by decide, Nat.one_mul, Nat.mod_eq_of_lt hp]
 
@@ -60,10 +60,10 @@ theorem r_scan {k : Nat} (hk : XInfixAt codeL k) (x : UArgs) (R : SepProp) (ra :
   have hret : RdOK s.regs.rsp.toBitVec 8 := by rw [hsp]; exact hretT
   have hDl : x.D.length ≤ 63 := hinv.length_le
   have hdwl : x.dw.length = 64 := hdict.1
-  have hr9N : s.regs.r9.toBitVec.toNat = j := by rw [hr9, BitVec.toNat_ofNat]; omega
-  have hr8N : s.regs.r8.toBitVec.toNat = x.D.length := by rw [hr8, BitVec.toNat_ofNat]; omega
+  have hr9N : s.regs.r9.toBitVec.toNat = j := by rw [hr9, BitVec.toNat_ofNat]; lia
+  have hr8N : s.regs.r8.toBitVec.toNat = x.D.length := by rw [hr8, BitVec.toNat_ofNat]; lia
   have hdx32 : BitVec.setWidth 32 s.regs.rdx.toBitVec = BitVec.ofNat 32 nm := by
-    rw [hdx]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+    rw [hdx]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
   have hU : x.U x.h = some [nm] := by rw [hspec.step hv trivial hlp]; rfl
   have hnode : x.st.nodes[s.regs.rdi.toBitVec.toNat]? ≠ none := by
     rw [hdis]
@@ -71,7 +71,7 @@ theorem r_scan {k : Nat} (hk : XInfixAt codeL k) (x : UArgs) (R : SepProp) (ra :
     simp [Store.node?, hn] at hv
   generalize hhh : t.regs.rdi.toBitVec = hh at hcx
   have hu := uslot_words hh
-  have hT : 8 * tWords ≤ 2 ^ 64 := by omega
+  have hT : 8 * tWords ≤ 2 ^ 64 := by lia
   have hk1 : s.regs.rbx.toBitVec + s.regs.rcx.toBitVec * 8#64 + tOff = (x.R + tOff) + BitVec.ofNat 64 (16 * uslot hh) := by
     rw [hcx, hbxs]; exact slot_key x hh
   have hk2 : s.regs.rbx.toBitVec + s.regs.rcx.toBitVec * 8#64 + tOff8 = (x.R + tOff) + BitVec.ofNat 64 (16 * uslot hh) + 8#64 := by
@@ -79,17 +79,17 @@ theorem r_scan {k : Nat} (hk : XInfixAt codeL k) (x : UArgs) (R : SepProp) (ra :
   have hAw1 : WrOK (s.regs.rbx.toBitVec + s.regs.rcx.toBitVec * 8#64 + tOff) 8 := by
     rw [hk1]
     refine hwT.within ?_
-    rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
-    omega
+    rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
+    lia
   have hAw2 : WrOK (s.regs.rbx.toBitVec + s.regs.rcx.toBitVec * 8#64 + tOff8) 8 := by
     rw [hk2]
     refine hwT.within ?_
     rw [BitVec.add_assoc, X86WP.bv_add_sub_cancel_left]
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
-  have hJ16 : (16 * uslot hh) % 16 = 0 := by omega
-  have hJl : 16 * uslot hh / 8 + 1 < x.ws.length := by rw [hwsl]; omega
-  have hJ8 : 16 * uslot hh / 8 = 2 * uslot hh := by omega
+    lia
+  have hJ16 : (16 * uslot hh) % 16 = 0 := by lia
+  have hJl : 16 * uslot hh / 8 + 1 < x.ws.length := by rw [hwsl]; lia
+  have hJ8 : 16 * uslot hh / 8 = 2 * uslot hh := by lia
   have hEq : Mem0 x R ra t = Mem0 x R ra t := rfl
   conv at hEq =>
     rhs
@@ -121,7 +121,7 @@ theorem r_scan {k : Nat} (hk : XInfixAt codeL k) (x : UArgs) (R : SepProp) (ra :
       have h1 := ‹(s.regs.r9.toBitVec == s.regs.r8.toBitVec) = false›
       have h2 : s.regs.r9.toBitVec ≠ s.regs.r8.toBitVec := by simpa using h1
       have h3 : s.regs.r9.toBitVec.toNat ≠ s.regs.r8.toBitVec.toNat := fun e => h2 (BitVec.eq_of_toNat_eq e)
-      omega
+      lia
     have hne : x.D[j] ≠ nm := by
       have h1 := ‹(x.dw.getD s.regs.r9.toBitVec.toNat 0#32 == BitVec.setWidth 32 s.regs.rdx.toBitVec) = false›
       have h2 : x.dw.getD j 0#32 ≠ BitVec.ofNat 32 nm := by
@@ -130,17 +130,17 @@ theorem r_scan {k : Nat} (hk : XInfixAt codeL k) (x : UArgs) (R : SepProp) (ra :
       apply h2
       apply BitVec.eq_of_toNat_eq
       rw [hdict.get hlt, he, BitVec.toNat_ofNat]
-      omega
+      lia
     xcut (.scan nm (j + 1))
-    · refine ⟨⟨hsp, hsaved, hdf, hkept, hdiT⟩, hent, hv, hlp, hnm, ?_, hdx, hr8, ?_, by omega, ?_⟩
+    · refine ⟨⟨hsp, hsaved, hdf, hkept, hdiT⟩, hent, hv, hlp, hnm, ?_, hdx, hr8, ?_, by lia, ?_⟩
       · rw [← hhh] at hcx; exact hcx
-      · rw [hr9]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+      · rw [hr9]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
       · intro i hi hi'
         rcases Nat.lt_succ_iff_lt_or_eq.mp hi with h | h
         · exact hall i h hi'
         · subst h; exact hne
     · exact hmem0 m hm
-    · omega
+    · lia
   · xend
     exact u_ret0 (D := x.D) (dw := x.dw)
       (ws := (x.ws.set (2 * uslot hh) s.regs.rdi.toBitVec).set (2 * uslot hh + 1) 9223372036854775808#64)
@@ -151,13 +151,13 @@ theorem r_scan {k : Nat} (hk : XInfixAt codeL k) (x : UArgs) (R : SepProp) (ra :
       (hret0 _ _ 9223372036854775808#64 m (by xsep hm))
   · have hjE : j = x.D.length := by
       have := congrArg BitVec.toNat ‹s.regs.r9.toBitVec = s.regs.r8.toBitVec›
-      omega
+      lia
     subst hjE
     have hj63 : x.D.length < 63 := by
       have h1 := ‹(BitVec.setWidth 32 s.regs.r9.toBitVec).ult 63#32 = true›
       unfold BitVec.ult at h1
       simp only [decide_eq_true_eq, BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h1
-      omega
+      lia
     have hn : nm ∉ x.D := fun hmem => by
       obtain ⟨i, hi, he⟩ := List.mem_iff_getElem.mp hmem
       exact hall i hi hi he
@@ -165,24 +165,24 @@ theorem r_scan {k : Nat} (hk : XInfixAt codeL k) (x : UArgs) (R : SepProp) (ra :
       apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_setWidth, BitVec.toNat_add, BitVec.toNat_ofNat, List.length_append,
         List.length_cons, List.length_nil, hr9N]
-      omega
+      lia
     xrun hk
     xend
     generalize hW : (1#64 <<< ((BitVec.extractLsb' 0 8 (BitVec.setWidth 64
       (BitVec.setWidth 32 s.regs.r9.toBitVec))).toNat &&& 63)) = W at hm ⊢
-    have hWn : W.toNat = 2 ^ x.D.length := by rw [← hW, Scan.bit_toNat _ (by omega), hr9N]
+    have hWn : W.toNat = 2 ^ x.D.length := by rw [← hW, Scan.bit_toNat _ (by lia), hr9N]
     rw [hcnt, hr9N, hdx32] at hm
     have hcl : Claim (x.D ++ [nm]) (x.U x.h) W :=
       Scan.claim_bit hU hWn (maskOf_new hn) (List.mem_append_right _ (List.mem_singleton_self nm))
     exact u_ret0 (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept
-      ⟨List.prefix_append _ _, hdict.add hnm (by omega), by simp only [List.length_set]; exact hwsl,
+      ⟨List.prefix_append _ _, hdict.add hnm (by lia), by simp only [List.length_set]; exact hwsl,
         (hinv.add hn hj63).write (uslot hh) hnode (by rw [hdis]; exact hcl), hcl⟩
       (hret0 _ _ W m (by xsep hm))
   · have hlt : j < x.D.length := by
       have h1 := ‹(s.regs.r9.toBitVec == s.regs.r8.toBitVec) = false›
       have h2 : s.regs.r9.toBitVec ≠ s.regs.r8.toBitVec := by simpa using h1
       have h3 : s.regs.r9.toBitVec.toNat ≠ s.regs.r8.toBitVec.toNat := fun e => h2 (BitVec.eq_of_toNat_eq e)
-      omega
+      lia
     have heq : x.D[j] = nm := by
       have h1 := ‹x.dw.getD s.regs.r9.toBitVec.toNat 0#32 = BitVec.setWidth 32 s.regs.rdx.toBitVec›
       rw [hr9N, hdx32] at h1
@@ -192,7 +192,7 @@ theorem r_scan {k : Nat} (hk : XInfixAt codeL k) (x : UArgs) (R : SepProp) (ra :
     xend
     generalize hW : (1#64 <<< ((BitVec.extractLsb' 0 8 (BitVec.setWidth 64
       (BitVec.setWidth 32 s.regs.r9.toBitVec))).toNat &&& 63)) = W at hm ⊢
-    have hWn : W.toNat = 2 ^ j := by rw [← hW, Scan.bit_toNat _ (by omega), hr9N]
+    have hWn : W.toNat = 2 ^ j := by rw [← hW, Scan.bit_toNat _ (by lia), hr9N]
     have hcl : Claim x.D (x.U x.h) W :=
       Scan.claim_bit hU hWn (maskOf_single hinv.nodup hlt heq) (by rw [← heq]; exact List.getElem_mem hlt)
     exact u_ret0 (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept

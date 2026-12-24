@@ -98,7 +98,7 @@ end Forms2
 
 private theorem addr_idx4' {a ea : BitVec 64} {off : Nat} (hk : (ea - a).toNat = off) (hal : off % 4 = 0) :
     ea = a + BitVec.ofNat 64 (4 * (off / 4)) := by
-  rw [X86WP.eq_add_of_toNat hk]; congr 2; omega
+  rw [X86WP.eq_add_of_toNat hk]; congr 2; lia
 
 @[xside] theorem MemRd.of_ibl_in {P F : SepProp} {a ea : BitVec 64} {vs : List (BitVec 32)} {off : Nat}
     (h : P ⊢ IbList a vs ∗ F) (hk : (ea - a).toNat = off) (hal : off % 4 = 0) (hoff : off / 4 < vs.length) :
@@ -110,7 +110,7 @@ private theorem addr_idx4' {a ea : BitVec 64} {off : Nat} (hk : (ea - a).toNat =
 /-- The handle a load of cell `i` of `cells32 as` gives. -/
 theorem cells_val {as : List Handle} {i : Nat} (hi : i < as.length) (hlt : ∀ h ∈ as, h < 2 ^ 32) :
     (BitVec.setWidth 64 ((G0.cells32 as).getD (4 * i / 4) 0#32)).toNat = as[i] := by
-  have e : 4 * i / 4 = i := by omega
+  have e : 4 * i / 4 = i := by lia
   have hl : i < (G0.cells32 as).length := by simp only [G0.cells32, List.length_map]; exact hi
   rw [e, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hl, Option.getD_some]
   simp only [G0.cells32, List.getElem_map, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
@@ -121,9 +121,9 @@ theorem cells_val {as : List Handle} {i : Nat} (hi : i < as.length) (hlt : ∀ h
 theorem cell_off {a : Nat} {r j : BitVec 64} {i : Nat} (hr : r.toNat = a) (hj : j.toNat = i) (hi : i < 2 ^ 32) :
     (r + j * 4#64 - BitVec.ofNat 64 a).toNat = 4 * i := by
   have er : BitVec.ofNat 64 a = r := by rw [← hr, BitVec.ofNat_toNat, BitVec.setWidth_eq]
-  have e : r + j * 4#64 - r = j * 4#64 := by bv_omega
+  have e : r + j * 4#64 - r = j * 4#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [er, e]
   simp only [BitVec.toNat_mul, hj, BitVec.toNat_ofNat]
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.F11.Iota

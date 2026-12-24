@@ -16,6 +16,7 @@ theorem RState.putURaw_eqF2 (L : Lim2) (s : RState) (e : Bool) (sl : Slot) (k v 
         t1 := (s.putURaw2 L e sl k v).t1
         t2 := (s.putURaw2 L e sl k v).t2
         xrec := (s.putURaw2 L e sl k v).xrec
+        xrec2 := (s.putURaw2 L e sl k v).xrec2
         pair := (s.putURaw2 L e sl k v).pair } := by
   cases e <;> cases sl <;> first | rfl | (simp only [RState.putURaw2]; exact RState.putURaw_eq s _ _ k v)
 
@@ -43,6 +44,8 @@ theorem RState.getU_putURawF2 (L : Lim2) {s : RState} {e e' : Bool} {sl sl' : Sl
     | exact (Memo.get?_put h).imp (fun ⟨h1, h2⟩ => ⟨rfl, rfl, h1, h2⟩) id
     | exact (RState.xPut_bind_same h (fun _ => rfl)).imp (fun ⟨h1, h2⟩ => ⟨rfl, rfl, h1, h2⟩) id
     | exact Or.inr (RState.xPut_bind_other h (fun _ => rfl) rfl)
+    | exact (RState.xGet_same h (fun _ => rfl)).imp (fun ⟨h1, h2⟩ => ⟨rfl, rfl, h1, h2⟩) id
+    | exact Or.inr (RState.xGet_other h (fun _ => rfl) rfl)
     | exact Or.inr h
 
 /-- A unary write of the second form leaves the defeq view alone. -/

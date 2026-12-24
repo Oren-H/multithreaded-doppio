@@ -44,6 +44,11 @@ def putK (t : XImg) (k h v : Nat) : XImg :=
         (4 * t.top + 3) 0#64) t.top k v }
   else t
 
+def putKW (t : XImg) (q : Bool) (h v : Nat) : XImg :=
+  if t.slot (t.stop h) = 0#64 ∧ ¬ (t.count < t.limit ∧ t.top < t.rlim) then
+    if q then { t with m2 := ConLecheX86.F2.Prove.Kept.SecondX.takeIs t.off2 t.m2 h (BitVec.ofNat 32 v) } else t
+  else t.putK 0 h v
+
 end XImg
 
 namespace PairImg

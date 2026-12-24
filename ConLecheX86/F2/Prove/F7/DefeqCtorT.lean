@@ -47,7 +47,7 @@ theorem hasFV_bit {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h
   have e : fld (hdrAt us h) 8 1 = (us.getD h 0#32).toNat / 2 ^ 8 % 2 := by
     have hl := (us.getD h 0#32).isLt
     show (BitVec.setWidth 64 (us.getD h 0#32)).toNat / 2 ^ 8 % 2 ^ 1 = _
-    rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by omega : (us.getD h 0#32).toNat < 2 ^ 64)]
+    rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by lia : (us.getD h 0#32).toNat < 2 ^ 64)]
   rw [e] at h1
   rw [h2, Nat.testBit_eq_decide_div_mod_eq]
   cases hb : ent.hdr.fv
@@ -70,12 +70,12 @@ theorem hi_val {w : BitVec 64} {k v : Nat} (hk : k = 32) (h : fld w 32 32 = v) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (w >>> k))).toNat = v := by
   subst hk
   simp only [ConLecheX86.Prove.Store.fld] at h
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]; omega
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]; lia
 
 theorem lo_val {w : BitVec 64} {v : Nat} (h : fld w 0 32 = v) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 w)).toNat = v := by
   simp only [ConLecheX86.Prove.Store.fld, Nat.pow_zero, Nat.div_one] at h
-  simp only [BitVec.toNat_setWidth]; omega
+  simp only [BitVec.toNat_setWidth]; lia
 
 theorem fld32_lt (w : BitVec 64) (lo : Nat) : fld w lo 32 < 2 ^ 32 := Nat.mod_lt _ (by decide)
 
@@ -85,7 +85,7 @@ theorem sum_val {w : BitVec 64} {k np nf : Nat} (hk : k = 32) (hnp : fld w 0 32 
   have h1 := fld32_lt w 0
   have h2 := fld32_lt w 32
   rw [BitVec.toNat_add, hi_val hk hnf, lo_val hnp]
-  omega
+  lia
 
 theorem ne_of_beq {a b : BitVec 64} (h : (a == b) = false) : a.toNat ≠ b.toNat := by
   intro h'
@@ -99,11 +99,11 @@ theorem kind4 {ws : List (BitVec 64)} {lim o : Nat} {c : CInfoH} (hc : CRecOK ws
   obtain ⟨-, -, -, -, hK⟩ := hc
   cases c with
   | indInfo cv caps => exact ⟨cv, caps, rfl⟩
-  | axiomInfo _ => simp only [KindAt] at hK; omega
-  | defnInfo _ _ _ => simp only [KindAt] at hK; omega
-  | thmInfo _ => simp only [KindAt] at hK; omega
-  | ctorInfo _ _ _ _ => simp only [KindAt] at hK; omega
-  | recInfo _ _ _ _ _ => simp only [KindAt] at hK; omega
+  | axiomInfo _ => simp only [KindAt] at hK; lia
+  | defnInfo _ _ _ => simp only [KindAt] at hK; lia
+  | thmInfo _ => simp only [KindAt] at hK; lia
+  | ctorInfo _ _ _ _ => simp only [KindAt] at hK; lia
+  | recInfo _ _ _ _ _ => simp only [KindAt] at hK; lia
 
 /-- A kind byte other than 4 is not an inductive's. -/
 theorem kind_ne4 {ws : List (BitVec 64)} {lim o : Nat} {c : CInfoH} (hc : CRecOK ws lim o c)
@@ -233,7 +233,7 @@ theorem hi32 {w : BitVec 64} {k v : Nat} (hk : k = 32) (h : fld w 32 32 = v) :
     (BitVec.setWidth 32 (w >>> k)).toNat = v := by
   subst hk
   simp only [ConLecheX86.Prove.Store.fld] at h
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]; omega
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]; lia
 
 /-- A pick `P ⊢ X ∗ ?F` with an open frame. -/
 syntax "xpickDC" : tactic

@@ -15,12 +15,12 @@ def numJ (v : Nat) : Json := .num (v : Int)
 /-- No LF among the first `k` bytes: `line` from `k` on is the line's drop. -/
 theorem line_drop_eq {L : List (BitVec 8)} {k : Nat} (hk : k ≤ L.length) (h : 0x0A#8 ∉ L.take k) :
     (line L).drop k = line (L.drop k) := by
-  have hne : ∀ j (hj : j < k), L[j]'(by omega) ≠ 0x0A#8 := by
+  have hne : ∀ j (hj : j < k), L[j]'(by lia) ≠ 0x0A#8 := by
     intro j hj he
     apply h
     rw [List.mem_iff_getElem]
-    exact ⟨j, by simp; omega, by simp [List.getElem_take, he]⟩
-  have : (bytesU (L.take k)).length = k := by rw [bytesU_length, List.length_take]; omega
+    exact ⟨j, by simp; lia, by simp [List.getElem_take, he]⟩
+  have : (bytesU (L.take k)).length = k := by rw [bytesU_length, List.length_take]; lia
   rw [line_drop hk hne]
   exact List.drop_left' this
 
@@ -64,7 +64,7 @@ theorem parseValue_of_number {l r : List UInt8} {n : Int} (h : parseNumber l = s
   obtain ⟨s, hl, hs, -⟩ := parseNumber_sound h
   obtain ⟨c, s', rfl, hc⟩ := numberText_head hs
   subst hl
-  refine ⟨?_, by simp; omega⟩
+  refine ⟨?_, by simp; lia⟩
   have h1 : (c == 0x22) = false := by
     rw [beq_eq_false_iff_ne]; intro he; subst he; revert hc; decide
   have h2 : (c == 0x5B) = false := by

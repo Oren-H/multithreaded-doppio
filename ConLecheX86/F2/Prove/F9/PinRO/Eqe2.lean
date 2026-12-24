@@ -25,7 +25,7 @@ theorem eqe_below {k : Nat} (hk : XInfixAt code k)
   induction n using Nat.strongRecOn with
   | _ n ih =>
     intro x R ra t hcall hargs hacc hstk
-    have hmem := sysv_call_heap (by omega) hcall
+    have hmem := sysv_call_heap (by lia) hcall
     obtain ⟨hal, hdf, _⟩ := hcall
     exact (cuts n x R ra t).runs_label
       (fun | .entry => r_entry hk n ih hl hll x R ra t | .two => r_two hk n ih x R ra t)
@@ -40,7 +40,7 @@ theorem pin_eqe_meets_exh_code {k : Nat} (hk : XInfixAt code k)
   fun x R ra t hcall hargs hacc hstk =>
     eqe_below hk hl hll (x.p + 1) x R ra t hcall ⟨hargs, Nat.lt_succ_self _⟩ hacc hstk
 
-theorem pin_eqe_meets_exh {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.pin_eq k)
+theorem pin_eqe_meets_exh {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.pin_eq k)
     (hl : (exh eqlC).Meets 0 (Kraken.Labels.label! "pin_eql"))
     (hll : (exh eqllC).Meets 0 (Kraken.Labels.label! "pin_eqll")) :
     (exh eqeC).Meets 0 (Kraken.Labels.label! "pin_eqe") :=
@@ -48,7 +48,7 @@ theorem pin_eqe_meets_exh {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn
 
 /-- **The C form**, for a caller that destructures the plain give-up: `PinEqStated.pin_eqe_meets`'s conclusion,
 from the X form in one line (`meets_of_exh`). -/
-theorem pin_eqe_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.pin_eq k)
+theorem pin_eqe_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.pin_eq k)
     (hl : (exh eqlC).Meets 0 (Kraken.Labels.label! "pin_eql"))
     (hll : (exh eqllC).Meets 0 (Kraken.Labels.label! "pin_eqll")) :
     eqeC.Meets 0 (Kraken.Labels.label! "pin_eqe") :=

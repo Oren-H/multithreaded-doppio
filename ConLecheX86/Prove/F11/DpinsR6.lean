@@ -37,24 +37,24 @@ theorem w32_cellB (a j : BitVec 64) (vs : List (BitVec 32)) (hj : j.toNat < vs.l
 theorem rdList {rt rl L top : BitVec 64} {lv : List (BitVec 32)} (hw : WrOK rt (rl.toNat - rt.toNat))
     (h1 : rt.toNat ≤ L.toNat) (h2 : L.toNat + 4 * lv.length ≤ top.toNat) (h3 : top.toNat ≤ rl.toNat) :
     RdOK L (4 * lv.length) :=
-  RdOK.within_wr hw (by have := L.isLt; have := rt.isLt; simp only [BitVec.toNat_sub]; omega)
+  RdOK.within_wr hw (by have := L.isLt; have := rt.isLt; simp only [BitVec.toNat_sub]; lia)
 
 /-- One more round of an outer loop: `(n - c) * A` splits off one `A`. -/
 theorem mul_step {n c A : Nat} (h : c < n) : (n - c) * A = (n - (c + 1)) * A + A := by
-  rw [show n - c = (n - (c + 1)) + 1 by omega, Nat.succ_mul]
+  rw [show n - c = (n - (c + 1)) + 1 by lia, Nat.succ_mul]
 
 /-- A 32-bit counter's increment, read back (`addl $1`, zero-extended). -/
 theorem inc32 {r : BitVec 64} {q : Nat} (hr : r.toNat = q) (hq : q + 1 < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 r + 1#32)).toNat = q + 1 := by
   simp only [BitVec.toNat_setWidth, BitVec.toNat_add, BitVec.toNat_ofNat, hr]
-  rw [Nat.mod_eq_of_lt (a := q) (by omega), Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)]
+  rw [Nat.mod_eq_of_lt (a := q) (by lia), Nat.mod_eq_of_lt (by lia), Nat.mod_eq_of_lt (by lia)]
 
 /-- A 32-bit counter's decrement, read back (`subl $1`, zero-extended). -/
 theorem dec32 {r : BitVec 64} {q : Nat} (hr : r.toNat = q) (hq : q < 2 ^ 32) (h0 : 0 < q) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 r - 1#32)).toNat = q - 1 := by
   simp only [BitVec.toNat_setWidth, BitVec.toNat_sub, BitVec.toNat_ofNat, hr]
-  rw [Nat.mod_eq_of_lt (a := q) (by omega)]
-  omega
+  rw [Nat.mod_eq_of_lt (a := q) (by lia)]
+  lia
 
 /-- The 32-bit compare of two numbers below `2^32`. -/
 theorem ult32 {x y : BitVec 64} (hx : x.toNat < 2 ^ 32) (hy : y.toNat < 2 ^ 32) :
@@ -65,7 +65,7 @@ theorem ult32 {x y : BitVec 64} (hx : x.toNat < 2 ^ 32) (hy : y.toNat < 2 ^ 32) 
 theorem rsi_step (b : BitVec 64) (c : Nat) :
     b + BitVec.ofNat 64 (48 * c) + 48#64 = b + BitVec.ofNat 64 (48 * (c + 1)) := by
   rw [BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
 
 /-- The value of a list's cell named by a handle in it. -/
 theorem getD_mem_of {l : List Nat} {j : Nat} (h : j < l.length) : l.getD j 0 ∈ l := by

@@ -36,10 +36,10 @@ theorem lp_zero (w : BitVec 64) : (BitVec.setWidth 32 w &&& 512#32 = 0#32) ↔ f
   · simp only [h, decide_true, ite_true]
     constructor
     · intro h'; exact absurd h' h0
-    · intro h'; omega
+    · intro h'; lia
   · simp only [h, decide_false, Bool.false_eq_true, ite_false]
     constructor
-    · intro _; omega
+    · intro _; lia
     · intro _; trivial
 
 omit [XHost] in
@@ -114,17 +114,17 @@ omit [XHost] in
 /-- `movl %eax, %e..` of a value below `2^32`. -/
 theorem zx32 {r : BitVec 64} (h : r.toNat < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 r)).toNat = r.toNat := by
-  simp only [BitVec.toNat_setWidth]; omega
+  simp only [BitVec.toNat_setWidth]; lia
 
 omit [XHost] in
 theorem ofNat_toNat64 (r : BitVec 64) : BitVec.ofNat 64 r.toNat = r := by
   apply BitVec.eq_of_toNat_eq
   have := r.isLt
-  simp only [BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem toNat_ofNat64 {n : Nat} (h : n < 2 ^ 64) : (BitVec.ofNat 64 n).toNat = n := by
-  simp only [BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_ofNat]; lia
 
 /-- A `wpS` from a stronger assertion (a step left the cells in another order). -/
 theorem wpS_ent {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}

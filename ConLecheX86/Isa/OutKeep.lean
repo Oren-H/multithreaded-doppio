@@ -68,17 +68,17 @@ theorem kk_require_write {addr : BitVec 64} {n : Nat} (hn : n < 2 ^ 64) {ok : Un
   · rw [dite_eq_left_of_eq_true (eq_true hle)]
     intro hs
     refine h fun j hj => ?_
-    have := hs (addr.toNat + j) (by simp only [Fin.val_castSucc, BitVec.val_toFin]; omega) (by show _ < addr.toNat + n; omega)
-    rwa [Nat.mod_eq_of_lt (by simp only [UInt64.size] at hle; omega)]
+    have := hs (addr.toNat + j) (by simp only [Fin.val_castSucc, BitVec.val_toFin]; lia) (by show _ < addr.toNat + n; lia)
+    rwa [Nat.mod_eq_of_lt (by simp only [UInt64.size] at hle; lia)]
   · rw [dite_eq_right_of_eq_false (eq_false hle)]
     simp only [UInt64.size] at hle
     intro h1 h2
     refine h fun j hj => ?_
     by_cases hw : addr.toNat + j < 2 ^ 64
     · rw [Nat.mod_eq_of_lt hw]
-      exact h1 _ (by simp only [Fin.val_castSucc, BitVec.val_toFin]; omega) (by simp only [Fin.val_last, UInt64.size]; omega)
-    · rw [show (addr.toNat + j) % 2 ^ 64 = addr.toNat + j - 2 ^ 64 by omega]
-      exact h2 _ (by simp only [Fin.val_zero]; omega) (by show _ < addr.toNat + n - UInt64.size; simp only [UInt64.size]; omega)
+      exact h1 _ (by simp only [Fin.val_castSucc, BitVec.val_toFin]; lia) (by simp only [Fin.val_last, UInt64.size]; lia)
+    · rw [show (addr.toNat + j) % 2 ^ 64 = addr.toNat + j - 2 ^ 64 by lia]
+      exact h2 _ (by simp only [Fin.val_zero]; lia) (by show _ < addr.toNat + n - UInt64.size; simp only [UInt64.size]; lia)
 
 theorem kk_load {s : MachineData} {addr : BitVec 64} {w : Width} {ret : w.type → MachineData → Effects}
     (hk : ∀ v s', S s'.dmem → Keeps W S (ret v s')) (hs : S s.dmem) :
@@ -453,7 +453,7 @@ theorem sameOut_closed (W : Nat → Prop) (m0 : DataMem) : StoreClosed W (SameOu
     rintro ⟨j, hj, rfl⟩
     refine hx ?_
     have e := hw j hj
-    rwa [show (a + BitVec.ofNat 64 j).toNat = (a.toNat + j) % 2 ^ 64 by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega]
+    rwa [show (a + BitVec.ofNat 64 j).toNat = (a.toNat + j) % 2 ^ 64 by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia]
   rw [Std.ExtHashMap.getElem?_eq_none hno]; rfl
 
 /-- **L1. In a checked run a byte that may not be written keeps its value**, at every end. -/

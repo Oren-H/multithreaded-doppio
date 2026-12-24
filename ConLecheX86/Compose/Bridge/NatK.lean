@@ -25,7 +25,7 @@ theorem maxNatSizeH_run (σ : RState) : maxNatSizeH σ = .ok (σ.maxNatSize, σ)
 /-- A natural literal is a T_GEN node (fixed below `2^64`, variable from there). -/
 theorem inGen_natLit (n : Nat) : inGen (.e (.natLit n)) = true := by
   simp only [inGen, genFixed, genVar, Bool.or_eq_true, decide_eq_true_eq]
-  omega
+  lia
 
 /-- `NatBinOp`'s code in the native contract is its constructor index. -/
 theorem opIdx_eq (op : ConLeche.Cached.NatBinOp) : Node.opIdx op = op.ctorIdx := by

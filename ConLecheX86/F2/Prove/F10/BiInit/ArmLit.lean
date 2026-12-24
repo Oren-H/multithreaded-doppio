@@ -45,10 +45,10 @@ theorem r_lit {k0 : Nat} (hk : XInfixAt code k0) {T : BiTabs} (x : Args T) (R : 
   xrun hk
   have hstep := lit_model hinv hkN hop
   simp only [rg] at hbp hdi
-  have ha20 : (decStep (x.mws.getD k 0)).a < 2 ^ 20 := by simp only [decStep]; omega
+  have ha20 : (decStep (x.mws.getD k 0)).a < 2 ^ 20 := by simp only [decStep]; lia
   have hdl : (decStep (x.mws.getD k 0)).dst < c.hs.length := by rw [hhl]; exact hdst
   have hv : (BitVec.setWidth 32 s.regs.rdi.toBitVec).toNat = (decStep (x.mws.getD k 0)).a := by
-    rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by omega)]; exact hdi
+    rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by lia)]; exact hdi
   obtain ⟨g', hinv'⟩ := inv_succ hinv hkN hstep (img' := c.img) (vi' := c.vi)
     (hs' := c.hs.set (decStep (x.mws.getD k 0)).dst (BitVec.setWidth 32 s.regs.rdi.toBitVec))
     hinv.img hinv.vok (Geom.refl _) (hrel_upd hinv.hrel hdl hv) hinv.w2 hinv.e2 hinv.c3 hinv.fl hinv.pads
@@ -57,10 +57,10 @@ theorem r_lit {k0 : Nat} (hk : XInfixAt code k0) {T : BiTabs} (x : Args T) (R : 
   · refine ⟨⟨hsp, hdf, hkept, h14, h15, hbx, h13, ?_⟩, hinv', hacc0, hal⟩
     show s.regs.r12.toBitVec + 1#64 = _
     rw [h12, ofNat_succ64]
-  · have hb20 : s.regs.rbp.toBitVec.toNat < 2 ^ 62 := by omega
+  · have hb20 : s.regs.rbp.toBitVec.toNat < 2 ^ 62 := by lia
     rw [idx4_eq _ _ hb20, hbp] at hm
     simp only [LoopMem, StackCells, BiCells, HCells, RoCells, stepsA, nstepsA, strlenA, strsA]
     xsep hm
-  · omega
+  · lia
 
 end ConLecheX86.F2.Prove.F10.BiInit

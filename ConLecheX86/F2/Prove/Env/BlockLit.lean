@@ -34,7 +34,7 @@ theorem nw_setNW_ne {ws : List (BitVec 32)} {h h' v : Nat} (hne : h' ≠ h) : nw
   show (ConLecheX86.Prove.Store.u64At (setNW ws h v) (h' + 4)).toNat / 2 ^ 0 % 2 ^ 32 =
     (ConLecheX86.Prove.Store.u64At ws (h' + 4)).toNat / 2 ^ 0 % 2 ^ 32
   rw [Nat.pow_zero, Nat.div_one, Nat.div_one, ConLecheX86.Prove.Store.u64At_low, ConLecheX86.Prove.Store.u64At_low,
-    setNW, ConLecheX86.Prove.Store.getD_set_ne2 (show h + 4 ≠ h' + 4 by omega)]
+    setNW, ConLecheX86.Prove.Store.getD_set_ne2 (show h + 4 ≠ h' + 4 by lia)]
 
 /-! ## The store after a push -/
 
@@ -58,7 +58,7 @@ theorem litInv_entry {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : En
       · rw [List.getElem?_eq_none hk] at h1; simp at h1
     have := hR.off_len
     simp only [EnvV.ofT] at this
-    omega
+    lia
   refine ⟨fun h v hn => ?_, hlt⟩
   rw [ConLecheX86.Prove.Env.Block.findH_isSome (hlt h v · hn)]
   exact not_congr (hR.word h v hn).1
@@ -76,15 +76,15 @@ theorem litInv_step {st : Store} {E : EnvT} {ws : List (BitVec 32)} {c : CInfoH}
     rw [ConLecheX86.Prove.Env.Block.declOf_setDecl] at hd
     rw [Array.size_push]
     split at hd
-    · omega
-    · have := hI.lt h v k hn hd; omega
+    · lia
+    · have := hI.lt h v k hn hd; lia
   refine ⟨fun h v hn => ?_, hlt⟩
   rw [ConLecheX86.Prove.Env.Block.findH_isSome (hlt h v · hn), ConLecheX86.Prove.Env.Block.declOf_setDecl]
   rw [ConLecheX86.Prove.Env.Block.node?_setDecl] at hn
   by_cases hnh : c.cv.name = h
   · subst hnh
     rw [if_pos rfl, nw_setNW_self hl ho32]
-    omega
+    lia
   · rw [if_neg hnh, nw_setNW_ne (Ne.symm hnh), ← ConLecheX86.Prove.Env.Block.findH_isSome (hI.lt h v · hn)]
     exact hI.found h v hn
 
@@ -160,7 +160,7 @@ theorem lit_step {st : Store} {E : EnvT} {wk : Wk} {ws : List (BitVec 32)} {hs :
     have h1 := (natLitH (E.pushConst st c).1 (EnvV.ofT (E.pushConst st c).2 wk) wk).toNat_le
     have h2 := (strLitH (E.pushConst st c).1 (EnvV.ofT (E.pushConst st c).2 wk) wk).toNat_le
     have h3 := (byteLitH (E.pushConst st c).1 (EnvV.ofT (E.pushConst st c).2 wk) wk).toNat_le
-    omega
+    lia
   · rw [if_neg hln, if_neg hln]
     exact hL
 
@@ -204,6 +204,6 @@ theorem blockLit {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : EnvImg
   have hcap := hR.ews_cap
   simp only at hpos hcap
   obtain ⟨v, hv⟩ := hF.names c (List.mem_of_getElem? hc)
-  exact ⟨hcr.2.1, by omega, by have := hcr.1; omega, Nat.lt_of_succ_lt (name_word_lt hok hv)⟩
+  exact ⟨hcr.2.1, by lia, by have := hcr.1; lia, Nat.lt_of_succ_lt (name_word_lt hok hv)⟩
 
 end ConLecheX86.F2.Prove.Env.Block

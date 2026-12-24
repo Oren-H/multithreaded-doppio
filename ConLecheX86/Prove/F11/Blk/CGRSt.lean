@@ -16,13 +16,13 @@ omit [XHost] in
 theorem mr4_split (a r : BitVec 64) (j n : Nat) (hr : r.toNat = j) (hj : j < n) (hn : 4 * n < 2 ^ 64) :
     memRegion (a + BitVec.ofNat 64 (4 * j)) (4 * (n - j)) =
       (memRegion (a + r * 4#64) 4 ∗ memRegion (a + BitVec.ofNat 64 (4 * (j + 1))) (4 * (n - (j + 1)))) := by
-  rw [show 4 * (n - j) = 4 + 4 * (n - (j + 1)) by omega, memRegion_split _ 4 _ (by omega)]
+  rw [show 4 * (n - j) = 4 + 4 * (n - (j + 1)) by lia, memRegion_split _ 4 _ (by lia)]
   have e1 : a + BitVec.ofNat 64 (4 * j) = a + r * 4#64 := by
     congr 1; apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_ofNat, BitVec.toNat_mul, hr]; omega
+    simp only [BitVec.toNat_ofNat, BitVec.toNat_mul, hr]; lia
   have e2 : a + BitVec.ofNat 64 (4 * j) + BitVec.ofNat 64 4 = a + BitVec.ofNat 64 (4 * (j + 1)) := by
     rw [BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_ofNat, BitVec.toNat_add]; omega
+    simp only [BitVec.toNat_ofNat, BitVec.toNat_add]; lia
   rw [e2, e1]
 
 omit [XHost] in

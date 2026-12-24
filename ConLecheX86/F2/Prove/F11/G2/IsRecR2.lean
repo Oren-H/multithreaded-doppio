@@ -68,20 +68,20 @@ theorem r_ctor_pf {k : Nat} (hk : XInfixAt code k) (a : IArgs T ShA) (R : SepPro
   have hRacc' : ROAcc a.a.R := hRacc
   rw [hs0] at harea
   have hloS : a.lo.toNat + (32 + frF (kk T a)) ≤ t.regs.rsp.toBitVec.toNat := by
-    have : a.lo.toNat ≤ a.lim.toNat := by omega
-    omega
+    have : a.lo.toNat ≤ a.lim.toNat := by lia
+    lia
   obtain ⟨hsr, hsw⟩ := harea.guard hloS
   have hts : t.regs.rsp.toBitVec - BitVec.ofNat 64 (32 + frF (kk T a)) = s.regs.rsp.toBitVec := by
     apply BitVec.eq_of_toNat_eq
     rw [BitVec.toNat_sub, BitVec.toNat_ofNat]
     have := t.regs.rsp.toBitVec.isLt
-    omega
+    lia
   rw [hts] at hsr hsw
   have hn32 := (hi32 e 2).isLt
   have hnc32 : nC T a i < 2 ^ 32 := by rw [← hnc]; exact hn32
   have hk32 : kk T a < 2 ^ 32 := by
     obtain ⟨-, hK, -⟩ := hH
-    have := (lo32 g.hdr 0).isLt; unfold ShK BlockShape.k at hK; unfold kk; omega
+    have := (lo32 g.hdr 0).isLt; unfold ShK BlockShape.k at hK; unfold kk; lia
   delta Fr
   xrun hk
   case ht.h.h.h.h =>
@@ -90,17 +90,17 @@ theorem r_ctor_pf {k : Nat} (hk : XInfixAt code k) (a : IArgs T ShA) (R : SepPro
     have hjn : nC T a i ≤ j := by
       have h := congrArg BitVec.toNat hz'
       simp only [BitVec.toNat_ofNat] at h
-      omega
+      lia
     have hc8 : BitVec.ofNat 64 (kk T a - i) - 1#64 = BitVec.ofNat 64 (kk T a - (i + 1)) := by
       apply BitVec.eq_of_toNat_eq
       rw [BitVec.toNat_sub, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-      omega
+      lia
     xcut (.mem g (i + 1))
     · refine ⟨⟨hbp1, hbp2, hsp, hlim, h14, h15, hdf, hkept, hS, hB, ⟨s0, hs0, hargs, hacc⟩, hal, hin, hH, hrep,
-        hgeo, hext, hφ, hext_pk⟩, by omega, ?_, ?_⟩
+        hgeo, hext, hφ, hext_pk⟩, by lia, ?_, ?_⟩
       · show s.regs.r12.toBitVec + 40#64 = MsAddr g.hdr (i + 1)
         rw [hr12]; unfold MsAddr; rw [BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
-        simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+        simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
       · rw [hrest, restC_end T.I a.a.p i j hjn]
     · rw [hc8] at hm
       have hm' := Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right
@@ -109,7 +109,7 @@ theorem r_ctor_pf {k : Nat} (hk : XInfixAt code k) (a : IArgs T ShA) (R : SepPro
       xnormt
       xsep hm'
     · show (kk T a - (i + 1)) * 2 ^ 70 < (kk T a - i - 1) * 2 ^ 70 + (nC T a i - j) * 2 ^ 34 + (2 ^ 34 - 1)
-      omega
+      lia
   case h.hf =>
     rename_i hnz
     have hne : (BitVec.ofNat 64 (nC T a i - j) == 0#64) = false := by assumption
@@ -117,7 +117,7 @@ theorem r_ctor_pf {k : Nat} (hk : XInfixAt code k) (a : IArgs T ShA) (R : SepPro
       have h0 := beq_eq_false_iff_ne.1 hne
       have : nC T a i - j ≠ 0 := by
         intro h; apply h0; rw [h]
-      omega
+      lia
     obtain ⟨cw, hcwIn, hcwl, -, htype, -, -⟩ := hcs j hjn
     have hcwIn' : InRO a.a.R s.regs.rbx.toBitVec cw := by rw [hrbx]; exact hcwIn
     have hrd : RdOK s.regs.rbx.toBitVec (8 * cw.length) := ro_acc hRacc' hcwIn'
@@ -136,7 +136,7 @@ theorem r_ctor_pf {k : Nat} (hk : XInfixAt code k) (a : IArgs T ShA) (R : SepPro
     xcut (.pi g i j coreWalkFuel ((a.a.p.members.getD i default).ctors[j]'hjl).1.type e)
     · refine ⟨⟨hbp1, hbp2, hsp, hlim, h14, h15, hdf, hkept, hS, hB, ⟨s0, hs0, hargs, hacc⟩, hal, hin, hH, hrep,
         hgeo, hext, hφ, hext_pk⟩, hik, hr12, ⟨heIn, hel, hnc, hcs⟩, hjn, hrbx, hr13, hlivec, ?_, ?_⟩
-      · rw [← htype]; unfold coreWalkFuel; omega
+      · rw [← htype]; unfold coreWalkFuel; lia
       · rw [hrest, restC_step T.I a.a.p i j hjl]
     · have hm' := r_ctor_give hcwIn' hm
       delta Fr
@@ -144,7 +144,7 @@ theorem r_ctor_pf {k : Nat} (hk : XInfixAt code k) (a : IArgs T ShA) (R : SepPro
       xsep hm'
     · show (kk T a - i - 1) * 2 ^ 70 + (nC T a i - j) * 2 ^ 34 + ((a.a.p.members.getD i default).ctors[j]'hjl).1.type <
         (kk T a - i - 1) * 2 ^ 70 + (nC T a i - j) * 2 ^ 34 + (2 ^ 34 - 1)
-      omega
+      lia
 
 end Regions
 

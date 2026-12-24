@@ -149,7 +149,7 @@ theorem r_entryG {z : BitVec 32} {cs : Chunks} {k : Nat} (hk : XInfixAt PsLines2
     show _ ∗ _ ∗ ((x.base ↦ᵣ x.L) ∗ (PfNat.nilAddr ↦ᵣ nilBytes) ∗ (farView z cs W).ro ∗ _) ∗ (_ ∗ (_ ∗ R)) ⊢ _
     xent
   intro z1 z2 vn vm vl w v mac mn ml hz1 hz2 l1 l2 l3 l4
-  rw [grant_entry2 _ _ (by omega), lpRaw_split]
+  rw [grant_entry2 _ _ (by lia), lpRaw_split]
   generalize hF : (RdK s.regs.r14.toBitVec z1 z2 vn vm vl w v ∗ MkCells s.regs.r14.toBitVec mac mn ml) = K
   refine wpS_open8 (s.regs.r14.toBitVec + 2425120#64) (RdKt s.regs.r14.toBitVec ∗ RdW s.regs.r14.toBitVec ∗ K ∗ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
     (memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ memRegion (s.regs.rsp.toBitVec - 16#64) 8 ∗ memRegion (s.regs.rsp.toBitVec - 24#64) 8 ∗ memRegion (s.regs.rsp.toBitVec - 32#64) 8 ∗
@@ -177,7 +177,7 @@ theorem r_entryG {z : BitVec 32} {cs : Chunks} {k : Nat} (hk : XInfixAt PsLines2
       Kept t s' → s'.regs.rbx = s.regs.rdi → s'.regs.rbp.toBitVec = ieW 255#8 → s'.regs.r12.toBitVec = 0#64 → s'.regs.r13.toBitVec = 0#64 →
       LoopRegs LG room dc x t 0 x.p x.q (gFresh vn vm vl w20 w v lim mac mn ml) s' := by
     intro hz0 s' lim hl e1 e2 e3 e4 e5 e6 e7 e8 e9
-    refine ⟨⟨by rw [e1, ← hsp]; bv_omega, by rw [e1]; bv_omega, e2.trans h14, e3.trans h15, e4, e5, e7, Nat.zero_le _, rfl, hok0 hz0,
+    refine ⟨⟨by rw [e1, ← hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), by rw [e1]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), e2.trans h14, e3.trans h15, e4, e5, e7, Nat.zero_le _, rfl, hok0 hz0,
       by rw [← h14, ← h15]; exact hacc, Grow2.refl _, (withTab (farView z cs W)).keep_refl _, ConLecheX86.Prove.Twin.IdKeepW.refl' _, hLA, hrL, hrN,
       by rw [← hsp]; exact ⟨hsr, hsw⟩, hdc, gFresh_ok _ _ l1 l2 l3 _ _ _ hl _ l4⟩, ?_, ?_, ?_⟩
     · rw [e6, hdi, off_zero]; simp
@@ -207,7 +207,7 @@ theorem r_entryG {z : BitVec 32} {cs : Chunks} {k : Nat} (hk : XInfixAt PsLines2
   have hE : ∀ (s' : MachineData), s'.regs.rsp.toBitVec = s.regs.rsp.toBitVec - 72#64 → s'.regs.r14 = s.regs.r14 → s'.regs.r15 = s.regs.r15 → s'.df = false →
       Kept t s' → s'.regs.rbx = s.regs.rdi → Ent0 x t s' := by
     intro s' e1 e2 e3 e4 e5 e6
-    exact ⟨by rw [e1, ← hsp]; bv_omega, by rw [e1]; bv_omega, e2.trans h14, e3.trans h15, e4, e5, by rw [e6, hdi]⟩
+    exact ⟨by rw [e1, ← hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), by rw [e1]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), e2.trans h14, e3.trans h15, e4, e5, by rw [e6, hdi]⟩
   have hSh : ∀ lim : BitVec 64, RdShape (gFresh vn vm vl w20 w v lim mac mn ml) := fun lim =>
     ⟨(List.length_set ..).trans (List.length_replicate ..),
       (List.length_set ..).trans (List.length_replicate ..),
@@ -233,7 +233,7 @@ theorem r_entryG {z : BitVec 32} {cs : Chunks} {k : Nat} (hk : XInfixAt PsLines2
       ((s.regs.r14.toBitVec + 2424848#64) ↦₃₂ 4294967290#32) ∗ ((s.regs.r14.toBitVec + 2424888#64) ↦₆₄ lim) ∗ K))) := by
     intro Q s' lim hl e1 e2 e3 e4 e5 e6 e7 e8 e9
     refine kt_entry (S := s.regs.r14.toBitVec) (rest := c_sm2) (by rw [e2]) a1 a2 a3 fun a => ?_
-    have hw : RdOK (s'.regs.r14.toBitVec + 3696#64) 4 := by rw [e2]; exact RdOK.within_wr hS (by bv_omega)
+    have hw : RdOK (s'.regs.r14.toBitVec + 3696#64) 4 := by rw [e2]; exact RdOK.within_wr hS (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
     rw [hG', ← e2]
     unfold c_sm2
     xrun hk stops ["ps_lines__next", "ps_lines__gaps"]

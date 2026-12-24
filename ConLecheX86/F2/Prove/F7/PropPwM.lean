@@ -493,7 +493,7 @@ theorem uw_step {e hd c us v : Handle} {f k j : Nat} {cv : CValH} {hint : Reduci
   dsimp only
   rw [bind_run (appArgs_run hargs)]
   have : (decide (k ≤ args.length) && args.length == k) = true := by
-    simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]; omega
+    simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]; lia
   simp only [this, ite_true]
 
 theorem lp_bvar {k h j : Nat} (hv : σ.store.viewE? h = some (.bvar j)) :

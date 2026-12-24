@@ -81,7 +81,7 @@ theorem nameOK_of_rep {st : Store} {fe : EnvV} {img : StoreImg2} {e : Env.EnvImg
     simp only [Array.getElem?_eq_getElem hk, Option.isSome_some, iff_true]
     intro h0
     have := hw0.mpr h0
-    omega
+    lia
 
 omit [XHost] in
 /-- **The overlay word `kr_fresh` reads** (`S_OVL_N` = the overlay's length, at most `COVL`): 0 iff no overlay. -/
@@ -93,7 +93,7 @@ theorem ovl_iff {st : Store} {fe : EnvV} {img : StoreImg2} {e : Env.EnvImg} (hr 
   · intro h
     have h3 := congrArg BitVec.toNat h
     simp only [BitVec.toNat_ofNat, Nat.zero_mod] at h3
-    exact List.eq_nil_of_length_eq_zero (by omega)
+    exact List.eq_nil_of_length_eq_zero (by lia)
   · intro h
     have h0 : e.n = 0 := by rw [← h1, h]; rfl
     rw [h0]
@@ -135,7 +135,7 @@ theorem k3_lt {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {k : Nat
   have h3 := hok.arena.len
   rw [hekn, units_const] at h1
   simp only [Handle] at h1
-  omega
+  lia
 
 /-! ## The memory -/
 

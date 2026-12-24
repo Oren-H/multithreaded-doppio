@@ -15,20 +15,20 @@ theorem keyW_toNat {u v : Nat} (hu : u < 2 ^ 32) (hv : v < 2 ^ 32) : (keyW u v).
   rw [BitVec.toNat_ofNat]
   apply Nat.mod_eq_of_lt
   have : v * 2 ^ 32 < 2 ^ 32 * 2 ^ 32 := Nat.mul_lt_mul_of_pos_right hv (by decide)
-  omega
+  lia
 
 theorem keyW_inj {a b u v : Nat} (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) (hu : u < 2 ^ 32) (hv : v < 2 ^ 32)
     (h : keyW a b = keyW u v) : a = u ∧ b = v := by
   have h' := congrArg BitVec.toNat h
   rw [keyW_toNat ha hb, keyW_toNat hu hv] at h'
-  omega
+  lia
 
 theorem keyW_ne_zero {u v : Nat} (hu1 : 1 ≤ u) (hu : u < 2 ^ 32) (hv : v < 2 ^ 32) : keyW u v ≠ 0#64 := by
   intro h
   have h' := congrArg BitVec.toNat h
   rw [keyW_toNat hu hv] at h'
   simp at h'
-  omega
+  lia
 
 /-- The machine's slot of a key is the model's cell. -/
 theorem slot_eq {t : DImg} {m : Nat} (hl : t.lg = m) {u v : Nat} (hu : u < 2 ^ 32)
@@ -40,12 +40,12 @@ theorem slot_eq {t : DImg} {m : Nat} (hl : t.lg = m) {u v : Nat} (hu : u < 2 ^ 3
   simp only [HCB, hcBin, BitVec.toNat_ofNat]
   congr 1
   rw [Nat.mul_comm]
-  omega
+  lia
 
 theorem w0_put_same {t : DImg} {i : Nat} {a b : BitVec 64} (hi : 2 * i + 1 < t.ws.length) : (t.put i a b).w0 i = a := by
   unfold DImg.put DImg.w0
   simp only [List.getD_eq_getElem?_getD, List.getElem?_set]
-  simp [show 2 * i ≠ 2 * i + 1 by omega, show 2 * i < t.ws.length by omega]
+  simp [show 2 * i ≠ 2 * i + 1 by lia, show 2 * i < t.ws.length by lia]
 
 theorem w1_put_same {t : DImg} {i : Nat} {a b : BitVec 64} (hi : 2 * i + 1 < t.ws.length) : (t.put i a b).w1 i = b := by
   unfold DImg.put DImg.w1
@@ -55,19 +55,19 @@ theorem w1_put_same {t : DImg} {i : Nat} {a b : BitVec 64} (hi : 2 * i + 1 < t.w
 theorem w0_put_other {t : DImg} {i j : Nat} {a b : BitVec 64} (hj : j ≠ i) : (t.put i a b).w0 j = t.w0 j := by
   unfold DImg.put DImg.w0
   simp only [List.getD_eq_getElem?_getD, List.getElem?_set]
-  rw [if_neg (by omega), if_neg (by omega)]
+  rw [if_neg (by lia), if_neg (by lia)]
 
 theorem w1_put_other {t : DImg} {i j : Nat} {a b : BitVec 64} (hj : j ≠ i) : (t.put i a b).w1 j = t.w1 j := by
   unfold DImg.put DImg.w1
   simp only [List.getD_eq_getElem?_getD, List.getElem?_set]
-  rw [if_neg (by omega), if_neg (by omega)]
+  rw [if_neg (by lia), if_neg (by lia)]
 
 /-- **`leqv_get`'s answer is the model's probe**: 0 on none, `1 + b` on `some b`. -/
 theorem read_rel {σ : RState} {t : DImg} (hr : LeqvRel σ t) (hok : DOK t) {u v : Nat} (hu1 : 1 ≤ u)
     (hu : u < 2 ^ 32) (hv : v < 2 ^ 32) :
     leqvRead t u v = match σ.eqv.get? (u, v) with | none => 0 | some b => 1 + b.toNat := by
   have hs := slot_eq hr.lg hu hv
-  have hlt : t.slotOf (HCB * keyW u v) < t.cap := slotOf_lt _ _ (by have := hok.lg_le; omega)
+  have hlt : t.slotOf (HCB * keyW u v) < t.cap := slotOf_lt _ _ (by have := hok.lg_le; lia)
   have hsl := hr.slot _ hlt
   unfold leqvRead
   simp only [RState.eqv]
@@ -107,9 +107,9 @@ theorem put_slot {σ : RState} {t : DImg} (hr : LeqvRel σ t) (hok : DOK t) {u v
     (hu : u < 2 ^ 32) (hv : v < 2 ^ 32) (b : Bool) (j : Nat) (hj : j < t.cap) :
     SlotRel ((σ.putEqv (u, v) b).leqvC[j]?) ((tput t u v b).w0 j) ((tput t u v b).w1 j) := by
   have hs := slot_eq hr.lg hu hv
-  have hlt : t.slotOf (HCB * keyW u v) < t.cap := slotOf_lt _ _ (by have := hok.lg_le; omega)
+  have hlt : t.slotOf (HCB * keyW u v) < t.cap := slotOf_lt _ _ (by have := hok.lg_le; lia)
   have hi : 2 * t.slotOf (HCB * keyW u v) + 1 < t.ws.length := by
-    rw [hok.len]; have : t.cap = 2 ^ t.lg := rfl; omega
+    rw [hok.len]; have : t.cap = 2 ^ t.lg := rfl; lia
   simp only [RState.putEqv]
   rw [← hs, Std.HashMap.getElem?_insert]
   by_cases hji : t.slotOf (HCB * keyW u v) = j
@@ -126,11 +126,11 @@ theorem put_big {σ : RState} {t : DImg} (hr : LeqvRel σ t) (hok : DOK t) {u v 
     (hu : u < 2 ^ 32) (hv : v < 2 ^ 32) (b : Bool) (j : Nat) (hj : t.cap ≤ j) :
     (σ.putEqv (u, v) b).leqvC[j]? = none := by
   have hs := slot_eq hr.lg hu hv
-  have hlt : t.slotOf (HCB * keyW u v) < t.cap := slotOf_lt _ _ (by have := hok.lg_le; omega)
+  have hlt : t.slotOf (HCB * keyW u v) < t.cap := slotOf_lt _ _ (by have := hok.lg_le; lia)
   simp only [RState.putEqv]
   rw [Std.HashMap.getElem?_insert]
   have hne : (leqvSlot σ.sideLog (u, v) == j) = false := by
-    rw [← hs]; simp only [beq_eq_false_iff_ne]; omega
+    rw [← hs]; simp only [beq_eq_false_iff_ne]; lia
   simp only [hne, Bool.false_eq_true, ite_false]
   exact hr.big j hj
 

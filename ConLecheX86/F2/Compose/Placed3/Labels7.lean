@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.Check.Final
 import ConLecheX86Text.Checker5
 import ConLecheX86.Prove.F7.G7aCode
@@ -42,11 +42,11 @@ namespace ConLecheX86.F2.Compose.Placed3
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Placed3
 
 set_option maxRecDepth 1000000 in
-theorem inf3l_F7_PropPw_code : ConLecheX86.F2.Prove.F7.PropPw.code <:+: ConLecheX86.Text.Version26.code :=
-  List.IsInfix.trans (⟨(ConLecheX86.Text.Version26.fn.prop_pw).take 0, (ConLecheX86.Text.Version26.fn.prop_pw).drop 394, rfl⟩ : ConLecheX86.F2.Prove.F7.PropPw.code <:+: ConLecheX86.Text.Version26.fn.prop_pw) inf3_prop_pw
+theorem inf3l_F7_PropPw_code : ConLecheX86.F2.Prove.F7.PropPw.code <:+: ConLecheX86.Text.Version29.code :=
+  List.IsInfix.trans (⟨(ConLecheX86.Text.Version29.fn.prop_pw).take 0, (ConLecheX86.Text.Version29.fn.prop_pw).drop 394, rfl⟩ : ConLecheX86.F2.Prove.F7.PropPw.code <:+: ConLecheX86.Text.Version29.fn.prop_pw) inf3_prop_pw
 
 set_option maxRecDepth 1000000 in
-theorem inf3l_F7_PropPwLsub_code : ConLecheX86.F2.Prove.F7.PropPwLsub.code <:+: ConLecheX86.Text.Version26.code :=
-  List.IsInfix.trans (⟨(ConLecheX86.Text.Version26.fn.prop_pw).take 394, (ConLecheX86.Text.Version26.fn.prop_pw).drop 416, rfl⟩ : ConLecheX86.F2.Prove.F7.PropPwLsub.code <:+: ConLecheX86.Text.Version26.fn.prop_pw) inf3_prop_pw
+theorem inf3l_F7_PropPwLsub_code : ConLecheX86.F2.Prove.F7.PropPwLsub.code <:+: ConLecheX86.Text.Version29.code :=
+  List.IsInfix.trans (⟨(ConLecheX86.Text.Version29.fn.prop_pw).take 394, (ConLecheX86.Text.Version29.fn.prop_pw).drop 416, rfl⟩ : ConLecheX86.F2.Prove.F7.PropPwLsub.code <:+: ConLecheX86.Text.Version29.fn.prop_pw) inf3_prop_pw
 
 end ConLecheX86.F2.Compose.Placed3

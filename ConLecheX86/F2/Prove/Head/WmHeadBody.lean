@@ -46,12 +46,12 @@ theorem r_body {k : Nat} (hk : XInfixAt code k) {nir : Nat} (hnir : nir + 144 �
   have hTop : s.regs.rbp.toBitVec + s.regs.r13.toBitVec * 4#64 + 32#64 = s.regs.rbp.toBitVec + 32#64 + BitVec.ofNat 64 (4 * (vs.map (BitVec.ofNat 32)).length) := by
     apply BitVec.eq_of_toNat_eq
     rw [hvl]
-    simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, h13]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, h13]; lia
   have hxc := range_xcells (e := e) (d := 0) hTop
-  have hs32 := split32 (s.regs.rbp.toBitVec + 32#64) g.L32 vs.length (by omega)
+  have hs32 := split32 (s.regs.rbp.toBitVec + 32#64) g.L32 vs.length (by lia)
   rw [hB.vw] at hs32
   have h13e : s.regs.r13.toBitVec = BitVec.ofNat 64 vs.length := by
-    apply BitVec.eq_of_toNat_eq; rw [h13, BitVec.toNat_ofNat]; omega
+    apply BitVec.eq_of_toNat_eq; rw [h13, BitVec.toNat_ofNat]; lia
   rw [hmem_eq] at hmem ⊢
   simp only [Loc] at hmem ⊢
   rw [← F.h15] at hmem ⊢
@@ -72,18 +72,18 @@ theorem r_body {k : Nat} (hk : XInfixAt code k) {nir : Nat} (hnir : nir + 144 �
       rw [hvl]; exact h13
     · show 4 * (vs.map (BitVec.ofNat 32)).length ≤ (s.regs.rbp.toBitVec + s.regs.r13.toBitVec * 4#64 + 32#64).toNat
       rw [hvl]
-      simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, h13]; omega
+      simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, h13]; lia
   case hrep => exact hC.rep
   case hn => exact F.ftop
   case htop => exact F.ftop
   case hlo => exact hC.ent.slack
-  case hneed => show y.lo.toNat + nir + 8 ≤ s.regs.rsp.toBitVec.toNat; have := F.low; omega
+  case hneed => show y.lo.toNat + nir + 8 ≤ s.regs.rsp.toBitVec.toNat; have := F.low; lia
   case hacc => exact F.acc
   case hxacc =>
     show RdOK _ (4 * (vs.map (BitVec.ofNat 32)).length)
     refine RdOK.within_wr hfr ?_
     rw [hvl]
-    simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_mul, BitVec.toNat_ofNat, h13]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_mul, BitVec.toNat_ofNat, h13]; lia
   case harea => exact F.area
   case hal => exact F.al
   case hdf => first | rfl | exact hC.df

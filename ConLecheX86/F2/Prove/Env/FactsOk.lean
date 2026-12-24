@@ -262,7 +262,7 @@ theorem hn_of {x : Args} (hst : Static x) (k : WkN) :
   have h1 := hst.slots k
   obtain ⟨v, hv⟩ := wk_isN hst.wk k
   have h2 := name_word_lt' hst.img hv
-  unfold hsl at h1; omega
+  unfold hsl at h1; lia
 
 /-! ## The walk's positions -/
 
@@ -271,23 +271,23 @@ theorem next_at {x : Args} (hst : Static x) {i : Nat} (hi : i < x.E.consts.size)
     a + (x.e.ews.getD ((a - b).toNat / 8) 0#64 >>> 32) * 8#64
       = x.e.eb + BitVec.ofNat 64 (8 * startOf x.e (i + 1)) := by
   subst hb
-  have hix : (a - x.e.eb).toNat / 8 = startOf x.e i := by rw [idx_sub ha]; omega
+  have hix : (a - x.e.eb).toNat / 8 = startOf x.e i := by rw [idx_sub ha]; lia
   have hs1 := startOf_succ hst.rep hi
-  have hs2 := startOf_le hst.rep (show i + 1 ≤ x.E.consts.size by omega)
+  have hs2 := startOf_le hst.rep (show i + 1 ≤ x.E.consts.size by lia)
   have hel := hst.rep.et_le
   have hgp := hst.rep.eb_geom.1
   have hgl := hst.rep.eb_geom.2
-  have hle : x.e.eb.toNat + 8 * x.e.ews.length ≤ 2 ^ 64 := by omega
+  have hle : x.e.eb.toNat + 8 * x.e.ews.length ≤ 2 ^ 64 := by lia
   have hc : (x.e.ews.getD (startOf x.e i) 0#64 >>> 32).toNat = crecSize x.e.ews (startOf x.e i) := shr32 _
   have hcl : crecSize x.e.ews (startOf x.e i) < 2 ^ 32 := by rw [← hc, shr32]; exact ConLecheX86.Prove.Env.FactsOk.fld_lt _ 32 32
-  have hs : 8 * startOf x.e (i + 1) < 2 ^ 64 := by omega
+  have hs : 8 * startOf x.e (i + 1) < 2 ^ 64 := by lia
   rw [hix]
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_add, BitVec.toNat_ofNat,
-    Nat.mod_eq_of_lt hs, Nat.mod_eq_of_lt (show (8 : Nat) < 2 ^ 64 by omega),
-    Nat.mod_eq_of_lt (show (x.e.ews.getD (startOf x.e i) 0#64 >>> 32).toNat * 8 < 2 ^ 64 by omega)]
+    Nat.mod_eq_of_lt hs, Nat.mod_eq_of_lt (show (8 : Nat) < 2 ^ 64 by lia),
+    Nat.mod_eq_of_lt (show (x.e.ews.getD (startOf x.e i) 0#64 >>> 32).toNat * 8 < 2 ^ 64 by lia)]
   congr 1
-  omega
+  lia
 
 /-- **Two ENV positions are the same 64-bit word exactly when they are the same index.** What the walk's end
 test needs once the positions are BitVec terms: the code compares the next position with `S_ENV_TOP` as words,
@@ -303,9 +303,9 @@ theorem env_pos_inj {x : Args} (hst : Static x) {s t : Nat} (hs : s ≤ x.e.et) 
       have := congrArg (fun z => z - x.e.eb) h
       simpa using this
     have h2 := congrArg BitVec.toNat h1
-    rw [BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (show 8 * s < 2 ^ 64 by omega),
-      Nat.mod_eq_of_lt (show 8 * t < 2 ^ 64 by omega)] at h2
-    omega
+    rw [BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (show 8 * s < 2 ^ 64 by lia),
+      Nat.mod_eq_of_lt (show 8 * t < 2 ^ 64 by lia)] at h2
+    lia
   · intro h; rw [h]
 
 /-- The Nat form of an ENV position, back from the BitVec form, for a position that is a CREC and not the end.
@@ -315,7 +315,7 @@ theorem pos_toNat {x : Args} (hst : Static x) {i : Nat} (hi : i < x.E.consts.siz
   have ho := startOf_lt hst.rep hi
   have hel := hst.rep.et_le
   have hgl := hst.rep.eb_geom.2
-  exact add_c (a := x.e.eb) (c := 8 * startOf x.e i) (by omega)
+  exact add_c (a := x.e.eb) (c := 8 * startOf x.e i) (by lia)
 
 theorem walk_next {x : Args} (hst : Static x) {i : Nat}
     (h : startOf x.e (i + 1) ≠ x.e.et) : i + 1 < x.E.consts.size := by
@@ -325,14 +325,14 @@ theorem walk_next {x : Args} (hst : Static x) {i : Nat}
     have : startOf x.e (i + 1) = startOf x.e x.E.consts.size := by
       have hl : x.e.off.length = x.E.consts.size := hst.rep.off_len
       unfold startOf
-      rw [List.getElem?_eq_none (by omega), List.getElem?_eq_none (by omega)]
+      rw [List.getElem?_eq_none (by lia), List.getElem?_eq_none (by lia)]
     rw [this, startOf_size hst.rep]
 
 theorem walk_last {x : Args} (hst : Static x) {i : Nat} (hi : i < x.E.consts.size)
     (h : startOf x.e (i + 1) = x.e.et) : i + 1 = x.E.consts.size := by
   rcases Nat.lt_or_ge (i + 1) x.E.consts.size with h1 | h1
-  · have := startOf_lt hst.rep h1; omega
-  · omega
+  · have := startOf_lt hst.rep h1; lia
+  · lia
 
 /-! ## The memory at the cuts -/
 
@@ -412,7 +412,7 @@ theorem fo_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData}
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((Core x ∗ Rest x) ∗ R)) :
     factsOkC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [factsOkC, BitVec.sub_zero, mem_eq, memRegion_zero, SepProp.emp_sepConj]
   exact SepProp.Satisfies.mono
     (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.entails_refl _)) (by
@@ -423,13 +423,13 @@ theorem hs_rd {P F : SepProp} {S : BitVec 64} {hs : List (BitVec 32)} (c i : Nat
     (h : P ⊢ (X86WP.Heap.pointsToWords32 (S + 8192#64) hs) ∗ F) (hi : i < hs.length) (hc : c = 8192 + 4 * i) (hc2 : c < 2 ^ 32) :
     MemRd (Satisfies P) (S + BitVec.ofNat 64 c) .W32 (hs.getD i 0#32) := by
   have := X86WP.Heap.MemRd.of_words32_in (ea := S + BitVec.ofNat 64 c) (off := 4 * i) h
-    (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega) (by omega) (by omega)
-  rwa [show 4 * i / 4 = i by omega] at this
+    (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia) (by lia) (by lia)
+  rwa [show 4 * i / 4 = i by lia] at this
 
 /-- The access check of `hs_rd`. -/
 theorem hs_acc {S : BitVec 64} {n : Nat} (c i : Nat) (h : RdOK (S + 8192#64) (4 * n)) (hi : i < n) (hc : c = 8192 + 4 * i) (hc2 : c < 2 ^ 32) :
     RdOK (S + BitVec.ofNat 64 c) 4 :=
-  RdOK.within h (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega)
+  RdOK.within h (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia)
 
 /-- The block of an IND record stands behind the nine others. -/
 theorem at_b9 {k : Nat} (hk : XInfixAt code k) :
@@ -442,19 +442,19 @@ theorem us_acc {B : BitVec 64} {v : BitVec 32} {L : Nat} (h : RdOK B (4 * L)) (h
     RdOK (B + BitVec.setWidth 64 v * 4#64 + 16#64) 4 := by
   have := v.isLt
   rw [BitVec.toNat_setWidth] at hv
-  exact RdOK.within h (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_setWidth]; omega)
+  exact RdOK.within h (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_setWidth]; lia)
 
 /-- The access check of a load of `n` bytes at `(%r9,%r,8)`, for an index `v` of 32 bits. -/
 theorem ws_acc {A : BitVec 64} {v : BitVec 32} {L n : Nat} (hn : n ≤ 8) (h : RdOK A (8 * L)) (hv : (BitVec.setWidth 64 v).toNat < L) :
     RdOK (A + BitVec.setWidth 64 v * 8#64) n := by
   have := v.isLt
   rw [BitVec.toNat_setWidth] at hv
-  exact RdOK.within h (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_setWidth]; omega)
+  exact RdOK.within h (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_setWidth]; lia)
 
 /-- The place of `(%r9,%r,8)` in the list at `r9`. -/
 theorem ws_off {A : BitVec 64} {v : BitVec 32} : (A + BitVec.setWidth 64 v * 8#64 - A).toNat = 8 * (BitVec.setWidth 64 v).toNat := by
   have := v.isLt
-  simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_setWidth]; omega
+  simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_setWidth]; lia
 
 /-! ## The regions -/
 
@@ -522,21 +522,21 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
     · exact ⟨⟨hsp, hsaved, hdf, hkept, h14, h15, hst, ⟨hsA, heA, hhA⟩, hrS⟩, hdi,
         (facts_entry hst).trans (entry_bool (raw_eq h1) (raw_eq h2) (Or.inl (raw_nz h3)))⟩
     · exact cut_mem h15 h14 rfl hm
-    · omega
+    · lia
   ·
     rename_i h1 h2 h3 h4
     xcut .slice
     · exact ⟨⟨hsp, hsaved, hdf, hkept, h14, h15, hst, ⟨hsA, heA, hhA⟩, hrS⟩, hdi,
         (facts_entry hst).trans (entry_slice (raw_eq h1) (raw_eq h2) (raw_z h3) (raw_z h4))⟩
     · exact cut_mem h15 h14 rfl hm
-    · omega
+    · lia
   ·
     rename_i h1 h2 h3 h4
     xcut .bool
     · exact ⟨⟨hsp, hsaved, hdf, hkept, h14, h15, hst, ⟨hsA, heA, hhA⟩, hrS⟩, hdi,
         (facts_entry hst).trans (entry_bool (raw_eq h1) (raw_eq h2) (Or.inr (raw_nz h4)))⟩
     · exact cut_mem h15 h14 rfl hm
-    · omega
+    · lia
   ·
     rename_i h1 _
     xend
@@ -595,7 +595,7 @@ theorem r_bool {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
       rw [heq, raw_nz h1, raw_nz h2]
       all_goals rfl
     · exact cut_mem h15 h14 rfl hm
-    · omega
+    · lia
   ·
     rename_i h1 _
     xend
@@ -625,7 +625,7 @@ theorem r_slice {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
   simp only [Core]
   rw [← h14, ← h15]
   have hg : 0 < x.e.eb.toNat ∧ x.e.eb.toNat + 8 * x.e.ews.length ≤ 2 ^ 64 :=
-    ⟨hst.rep.eb_geom.1, by have := hst.rep.eb_geom.2; omega⟩
+    ⟨hst.rep.eb_geom.1, by have := hst.rep.eb_geom.2; lia⟩
   have hle := hst.rep.et_le
   have hi0 := hst.le
   have hs0 := startOf_le hst.rep hi0
@@ -640,24 +640,24 @@ theorem r_slice {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
       rcases Nat.lt_or_ge x.E0.consts.size x.E.consts.size with h | h
       · exact h
       · exfalso; apply hne'
-        have : x.E0.consts.size = x.E.consts.size := by omega
+        have : x.E0.consts.size = x.E.consts.size := by lia
         rw [this, startOf_size hst.rep]
     have hdiN : s.regs.rdi.toBitVec.toNat = x.e.eb.toNat + 8 * startOf x.e x.E0.consts.size := by
       have := startOf_lt hst.rep hlt
-      rw [hdi]; exact addr_toNat hg.2 (by omega)
+      rw [hdi]; exact addr_toNat hg.2 (by lia)
     xcut .walk x.E0.consts.size
     · exact ⟨⟨hsp, hsaved, hdf, hkept, h14, h15, hst, ⟨hsA, heA, hhA⟩, hrS⟩,
         ⟨Nat.le_refl _, hlt, hdiN, rfl, rfl⟩, heq⟩
     · exact cut_mem h15 h14 rfl hm
-    · omega
+    · lia
   ·
     rename_i heqt
     have hh : startOf x.e x.E0.consts.size = x.e.et :=
-      addr_inj hg.1 hg.2 (by omega) hle (hdi.symm.trans heqt)
+      addr_inj hg.1 hg.2 (by lia) hle (hdi.symm.trans heqt)
     have hn : x.E0.consts.size = x.E.consts.size := by
       rcases Nat.lt_or_ge x.E0.consts.size x.E.consts.size with h | h
-      · have := startOf_lt hst.rep h; omega
-      · omega
+      · have := startOf_lt hst.rep h; lia
+      · lia
     xend
     refine fo_ret ?_ hdf hsaved hkept ?_ ?_
     · show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]
@@ -683,33 +683,33 @@ theorem r_walk {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
   have hle := hst.rep.et_le
   have hg := hst.rep.eb_geom
   have hix0 : (s.regs.rdi.toBitVec - s.regs.r9.toBitVec).toNat / 8 = startOf x.e i := by
-    rw [idx_sub hdi9]; omega
+    rw [idx_sub hdi9]; lia
   have ix32 : (s.regs.rdi.toBitVec + 32#64 - s.regs.r9.toBitVec).toNat / 8 = startOf x.e i + 4 := by
-    rw [idx_add_sub (c := 32) hdi9 (by omega)]; omega
+    rw [idx_add_sub (c := 32) hdi9 (by lia)]; lia
   have ix40 : (s.regs.rdi.toBitVec + 40#64 - s.regs.r9.toBitVec).toNat / 8 = startOf x.e i + 5 := by
-    rw [idx_add_sub (c := 40) hdi9 (by omega)]; omega
+    rw [idx_add_sub (c := 40) hdi9 (by lia)]; lia
   have hnx := next_at hst hi hdi9 hr9
   have hckind : kindOf x.e.ews (startOf x.e i) = ckind x.E.consts[i] := kindOf_crec hcr.2
   have o0 : (s.regs.rdi.toBitVec - s.regs.r9.toBitVec).toNat = 8 * startOf x.e i := idx_sub hdi9
   have o32 : (s.regs.rdi.toBitVec + 32#64 - s.regs.r9.toBitVec).toNat = 8 * (startOf x.e i + 4) := by
-    rw [idx_add_sub (c := 32) hdi9 (by omega)]; omega
+    rw [idx_add_sub (c := 32) hdi9 (by lia)]; lia
   have o36 : (s.regs.rdi.toBitVec + 36#64 - s.regs.r9.toBitVec).toNat = 8 * (startOf x.e i + 4) + 4 := by
-    rw [idx_add_sub (c := 36) hdi9 (by omega)]; omega
+    rw [idx_add_sub (c := 36) hdi9 (by lia)]; lia
   have o40 : (s.regs.rdi.toBitVec + 40#64 - s.regs.r9.toBitVec).toNat = 8 * (startOf x.e i + 5) := by
-    rw [idx_add_sub (c := 40) hdi9 (by omega)]; omega
-  have b0 : RdOK s.regs.rdi.toBitVec 8 := RdOK.within hrE (by rw [o0]; omega)
-  have b32 : RdOK (s.regs.rdi.toBitVec + 32#64) 4 := RdOK.within hrE (by rw [o32]; omega)
-  have b36 : RdOK (s.regs.rdi.toBitVec + 36#64) 4 := RdOK.within hrE (by rw [o36]; omega)
-  have b40 : RdOK (s.regs.rdi.toBitVec + 40#64) 4 := RdOK.within hrE (by rw [o40]; omega)
+    rw [idx_add_sub (c := 40) hdi9 (by lia)]; lia
+  have b0 : RdOK s.regs.rdi.toBitVec 8 := RdOK.within hrE (by rw [o0]; lia)
+  have b32 : RdOK (s.regs.rdi.toBitVec + 32#64) 4 := RdOK.within hrE (by rw [o32]; lia)
+  have b36 : RdOK (s.regs.rdi.toBitVec + 36#64) 4 := RdOK.within hrE (by rw [o36]; lia)
+  have b40 : RdOK (s.regs.rdi.toBitVec + 40#64) 4 := RdOK.within hrE (by rw [o40]; lia)
   xnorm
   refine ConLecheX86.F2.Store.Given.wpS_rd (X86WP.Heap.MemRd.of_words64_in_low (w := .W32) (a := s.regs.r9.toBitVec) (ws := x.e.ews)
-    (by xent) rfl (by rw [o40]; omega) (by rw [o40]; omega)) (fun g40 => ?_)
+    (by xent) rfl (by rw [o40]; lia) (by rw [o40]; lia)) (fun g40 => ?_)
   refine ConLecheX86.F2.Store.Given.wpS_rd (X86WP.Heap.MemRd.of_words64_in_at (w := .W32) (a := s.regs.r9.toBitVec) (ws := x.e.ews)
-    (by xent) rfl (by rw [o36]; show (8 * _ + 4) % 8 + 4 ≤ 8; omega) (by rw [o36]; omega)) (fun g36 => ?_)
+    (by xent) rfl (by rw [o36]; show (8 * _ + 4) % 8 + 4 ≤ 8; lia) (by rw [o36]; lia)) (fun g36 => ?_)
   refine ConLecheX86.F2.Store.Given.wpS_rd (X86WP.Heap.MemRd.of_words64_in_low (w := .W32) (a := s.regs.r9.toBitVec) (ws := x.e.ews)
-    (by xent) rfl (by rw [o32]; omega) (by rw [o32]; omega)) (fun g32 => ?_)
+    (by xent) rfl (by rw [o32]; lia) (by rw [o32]; lia)) (fun g32 => ?_)
   refine ConLecheX86.F2.Store.Given.wpS_rd (X86WP.Heap.MemRd.of_words64_in (a := s.regs.r9.toBitVec) (ws := x.e.ews)
-    (by xent) rfl (by rw [o0]; omega) (by rw [o0]; omega)) (fun g0 => ?_)
+    (by xent) rfl (by rw [o0]; lia) (by rw [o0]; lia)) (fun g0 => ?_)
   have hrS1 := hrS
   xstep 5
   focus xrun hk
@@ -731,25 +731,25 @@ theorem r_walk {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
     obtain ⟨v, mI, rP, isK, rules, hceq, hlen, hall⟩ := rec_at hst.rep hst.dec hi hk6'
     have hlen' : fld (x.e.ews.getD (startOf x.e i + 4) 0#64) 0 32 = rules.length := hlen
     have hpos : 0 < rules.length := by
-      have := lo32_ne_zero _ hcnt; rw [ix32] at this; omega
+      have := lo32_ne_zero _ hcnt; rw [ix32] at this; lia
     obtain ⟨hb0, -, -⟩ := hall 0 hpos
     have hb0' : rulesAt x i + 2 * 0 + 2 ≤ x.e.et := hb0
     have h36 : (s.regs.rdi.toBitVec + 36#64 - s.regs.r9.toBitVec).toNat = 8 * (startOf x.e i + 4) + 4 := by
-      rw [idx_add_sub (c := 36) hdi9 (by omega)]; omega
+      rw [idx_add_sub (c := 36) hdi9 (by lia)]; lia
     have hv : _ = rulesAt x i := hi32_at x.e.ews h36
     xcut .rule i 0
     · refine ⟨⟨hsp, hsaved, hdf, hkept, h14, h15, hst, ⟨hsA, heA, hhA⟩, hrS⟩, ⟨hi0, hi, hdi, hr8, hr9⟩,
         v, mI, rP, isK, rules, by rw [Array.getElem?_eq_getElem hi, hceq], hpos, hk6', ?_, ?_, ?_, ?_⟩
       · rw [lo32_64, ix32]
-        omega
+        lia
       · rw [add_mul8 (a := s.regs.r9.toBitVec), hv, hr9]
-        all_goals first | omega | (rw [hv, hr9]; omega)
+        all_goals first | lia | (rw [hv, hr9]; lia)
       · rw [hix0]
         all_goals rfl
-      · simp only [heq, restOk_step _ _ _ _ hi, hceq, recRulesH_rec, tabOk_of_ne hst.rep hi (by omega),
+      · simp only [heq, restOk_step _ _ _ _ hi, hceq, recRulesH_rec, tabOk_of_ne hst.rep hi (by lia),
           Bool.and_true]
     · exact cut_mem h15 h14 hr9 hm
-    · omega
+    · lia
   ·
     rename_i hk6 _ hz _ _ hne
     have hk6' : kindOf x.e.ews (startOf x.e i) = 6 :=
@@ -757,20 +757,20 @@ theorem r_walk {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
     obtain ⟨v, mI, rP, isK, rules, hceq, hlen, -⟩ := rec_at hst.rep hst.dec hi hk6'
     have hlen' : fld (x.e.ews.getD (startOf x.e i + 4) 0#64) 0 32 = rules.length := hlen
     have hlen0 : rules.length = 0 := by
-      have := lo32_eq_zero _ hz; rw [ix32] at this; omega
+      have := lo32_eq_zero _ hz; rw [ix32] at this; lia
     have hr0 : rulesOk x.st x.E rules 0 = true := by
       have := rulesOk_end x.st x.E rules; rwa [hlen0] at this
     have hpart : factsOkH x.st x.E0 x.E x.wk = restOk x.st x.E x.wk x.e (i + 1) := by
-      simp only [heq, restOk_step _ _ _ _ hi, hceq, recRulesH_rec, tabOk_of_ne hst.rep hi (by omega), hr0,
+      simp only [heq, restOk_step _ _ _ _ hi, hceq, recRulesH_rec, tabOk_of_ne hst.rep hi (by lia), hr0,
         Bool.true_and]
     have hne2 : startOf x.e (i + 1) ≠ x.e.et := fun hEq => addr_ne_of_beq hne (by rw [hnx, hr8, hEq])
     have hi1 := walk_next hst hne2
     have hnxN := (congrArg BitVec.toNat hnx).trans (pos_toNat hst hi1)
     xcut .walk (i + 1)
-    · exact ⟨⟨hsp, hsaved, hdf, hkept, h14, h15, hst, ⟨hsA, heA, hhA⟩, hrS⟩, ⟨by omega, hi1, hnxN, hr8, hr9⟩,
+    · exact ⟨⟨hsp, hsaved, hdf, hkept, h14, h15, hst, ⟨hsA, heA, hhA⟩, hrS⟩, ⟨by lia, hi1, hnxN, hr8, hr9⟩,
         hpart⟩
     · exact cut_mem h15 h14 hr9 hm
-    · omega
+    · lia
   ·
     rename_i hk6 _ hz _ _ heqr
     have hk6' : kindOf x.e.ews (startOf x.e i) = 6 :=
@@ -778,14 +778,14 @@ theorem r_walk {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
     obtain ⟨v, mI, rP, isK, rules, hceq, hlen, -⟩ := rec_at hst.rep hst.dec hi hk6'
     have hlen' : fld (x.e.ews.getD (startOf x.e i + 4) 0#64) 0 32 = rules.length := hlen
     have hlen0 : rules.length = 0 := by
-      have := lo32_eq_zero _ hz; rw [ix32] at this; omega
+      have := lo32_eq_zero _ hz; rw [ix32] at this; lia
     have hr0 : rulesOk x.st x.E rules 0 = true := by
       have := rulesOk_end x.st x.E rules; rwa [hlen0] at this
     have hpart : factsOkH x.st x.E0 x.E x.wk = restOk x.st x.E x.wk x.e (i + 1) := by
-      simp only [heq, restOk_step _ _ _ _ hi, hceq, recRulesH_rec, tabOk_of_ne hst.rep hi (by omega), hr0,
+      simp only [heq, restOk_step _ _ _ _ hi, hceq, recRulesH_rec, tabOk_of_ne hst.rep hi (by lia), hr0,
         Bool.true_and]
     have he2 : startOf x.e (i + 1) = x.e.et :=
-      (env_pos_inj hst (startOf_le hst.rep (by omega)) (Nat.le_refl _)).1 (by rw [← hnx, ← hr8]; exact heqr)
+      (env_pos_inj hst (startOf_le hst.rep (by lia)) (Nat.le_refl _)).1 (by rw [← hnx, ← hr8]; exact heqr)
     have hl := walk_last hst hi he2
     xend
     refine fo_ret ?_ hdf hsaved hkept ?_ ?_
@@ -810,7 +810,7 @@ theorem r_walk {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
     have hrdxl : (BitVec.setWidth 64 (BitVec.setWidth 32
         (x.e.ews.getD ((s.regs.rdi.toBitVec + 40#64 - s.regs.r9.toBitVec).toNat / 8) 0#64))).toNat <
           x.e.ews.length := by
-      rw [hrdx]; omega
+      rw [hrdx]; lia
     have hrsi : (BitVec.setWidth 64 (BitVec.setWidth 32 (x.e.ews.getD (BitVec.setWidth 64 (BitVec.setWidth 32
         (x.e.ews.getD ((s.regs.rdi.toBitVec + 40#64 - s.regs.r9.toBitVec).toNat / 8) 0#64))).toNat 0#64))).toNat +
           4 < x.img.us.length := by
@@ -818,7 +818,7 @@ theorem r_walk {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
     rw [ix40]
     have hA : (BitVec.setWidth 64 (BitVec.setWidth 32 (x.e.ews.getD (startOf x.e i + 5) 0#64))).toNat <
         x.e.ews.length := by
-      rw [lo32_64]; omega
+      rw [lo32_64]; lia
     have hB1 : (BitVec.setWidth 64 (BitVec.setWidth 32 (x.e.ews.getD (BitVec.setWidth 64 (BitVec.setWidth 32
         (x.e.ews.getD (startOf x.e i + 5) 0#64))).toNat 0#64 >>> 0))).toNat + 4 < x.img.us.length := by
       rw [lo32_64_shr0, lo32_64]; exact Nat.lt_of_succ_lt hcl
@@ -857,26 +857,26 @@ theorem r_walk {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
         exact nw_ne hRSI4 hnz
       have htab' : tabOk x.st x.E x.wk x.e i = true := by rw [htab]; simpa using hnw
       have hpart : factsOkH x.st x.E0 x.E x.wk = restOk x.st x.E x.wk x.e (i + 1) := by
-        simp only [heq, restOk_step _ _ _ _ hi, recRulesH_of_ne x.st x.E (c := x.E.consts[i]) (by omega),
+        simp only [heq, restOk_step _ _ _ _ hi, recRulesH_of_ne x.st x.E (c := x.E.consts[i]) (by lia),
           htab', Bool.true_and]
       have hne2 : startOf x.e (i + 1) ≠ x.e.et := fun hEq => addr_ne_of_beq hne (by rw [hnx, hr8, hEq])
       have hi1 := walk_next hst hne2
       have hnxN := (congrArg BitVec.toNat hnx).trans (pos_toNat hst hi1)
       xcut .walk (i + 1)
-      · exact ⟨⟨hsp, hsaved, hdf, hkept, h14, h15, hst, ⟨hsA, heA, hhA⟩, hrS⟩, ⟨by omega, hi1, hnxN, hr8, hr9⟩,
+      · exact ⟨⟨hsp, hsaved, hdf, hkept, h14, h15, hst, ⟨hsA, heA, hhA⟩, hrS⟩, ⟨by lia, hi1, hnxN, hr8, hr9⟩,
           hpart⟩
       · exact cut_mem h15 h14 hr9 hm
-      · omega
+      · lia
     ·
       rename_i hnz _ _ heqr
       have hnw : nw x.img.us (fld (x.e.ews.getD (c5Of x.e.ews (startOf x.e i)) 0) 0 32) ≠ 0 := by
         exact nw_ne hRSI4 hnz
       have htab' : tabOk x.st x.E x.wk x.e i = true := by rw [htab]; simpa using hnw
       have hpart : factsOkH x.st x.E0 x.E x.wk = restOk x.st x.E x.wk x.e (i + 1) := by
-        simp only [heq, restOk_step _ _ _ _ hi, recRulesH_of_ne x.st x.E (c := x.E.consts[i]) (by omega),
+        simp only [heq, restOk_step _ _ _ _ hi, recRulesH_of_ne x.st x.E (c := x.E.consts[i]) (by lia),
           htab', Bool.true_and]
       have he2 : startOf x.e (i + 1) = x.e.et :=
-        (env_pos_inj hst (startOf_le hst.rep (by omega)) (Nat.le_refl _)).1 (by rw [← hnx, ← hr8]; exact heqr)
+        (env_pos_inj hst (startOf_le hst.rep (by lia)) (Nat.le_refl _)).1 (by rw [← hnx, ← hr8]; exact heqr)
       have hl := walk_last hst hi he2
       xend
       refine fo_ret ?_ hdf hsaved hkept ?_ ?_
@@ -892,16 +892,16 @@ theorem r_walk {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
     have h5 : c5Of x.e.ews (startOf x.e i) = 0 := by
       have := lo32_eq_zero _ h5z; rw [ix40] at this; exact this
     have hpart : factsOkH x.st x.E0 x.E x.wk = restOk x.st x.E x.wk x.e (i + 1) := by
-      simp only [heq, restOk_step _ _ _ _ hi, recRulesH_of_ne x.st x.E (c := x.E.consts[i]) (by omega),
+      simp only [heq, restOk_step _ _ _ _ hi, recRulesH_of_ne x.st x.E (c := x.E.consts[i]) (by lia),
         tabOk_of_c5 hst.rep hi h5, Bool.true_and]
     have hne2 : startOf x.e (i + 1) ≠ x.e.et := fun hEq => addr_ne_of_beq hne (by rw [hnx, hr8, hEq])
     have hi1 := walk_next hst hne2
     have hnxN := (congrArg BitVec.toNat hnx).trans (pos_toNat hst hi1)
     xcut .walk (i + 1)
-    · exact ⟨⟨hsp, hsaved, hdf, hkept, h14, h15, hst, ⟨hsA, heA, hhA⟩, hrS⟩, ⟨by omega, hi1, hnxN, hr8, hr9⟩,
+    · exact ⟨⟨hsp, hsaved, hdf, hkept, h14, h15, hst, ⟨hsA, heA, hhA⟩, hrS⟩, ⟨by lia, hi1, hnxN, hr8, hr9⟩,
         hpart⟩
     · exact cut_mem h15 h14 hr9 hm
-    · omega
+    · lia
   ·
     rename_i hn6 hk4 _ h5z _ _ heqr
     have hk : kindOf x.e.ews (startOf x.e i) ≠ 6 :=
@@ -909,10 +909,10 @@ theorem r_walk {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
     have h5 : c5Of x.e.ews (startOf x.e i) = 0 := by
       have := lo32_eq_zero _ h5z; rw [ix40] at this; exact this
     have hpart : factsOkH x.st x.E0 x.E x.wk = restOk x.st x.E x.wk x.e (i + 1) := by
-      simp only [heq, restOk_step _ _ _ _ hi, recRulesH_of_ne x.st x.E (c := x.E.consts[i]) (by omega),
+      simp only [heq, restOk_step _ _ _ _ hi, recRulesH_of_ne x.st x.E (c := x.E.consts[i]) (by lia),
         tabOk_of_c5 hst.rep hi h5, Bool.true_and]
     have he2 : startOf x.e (i + 1) = x.e.et :=
-      (env_pos_inj hst (startOf_le hst.rep (by omega)) (Nat.le_refl _)).1 (by rw [← hnx, ← hr8]; exact heqr)
+      (env_pos_inj hst (startOf_le hst.rep (by lia)) (Nat.le_refl _)).1 (by rw [← hnx, ← hr8]; exact heqr)
     have hl := walk_last hst hi he2
     xend
     refine fo_ret ?_ hdf hsaved hkept ?_ ?_
@@ -928,16 +928,16 @@ theorem r_walk {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
     have hk4 : kindOf x.e.ews (startOf x.e i) ≠ 4 :=
       byte_beq_false (x.e.ews.getD (startOf x.e i) 0#64) 4 (by decide) (by rw [hix0] at hn4; exact hn4)
     have hpart : factsOkH x.st x.E0 x.E x.wk = restOk x.st x.E x.wk x.e (i + 1) := by
-      simp only [heq, restOk_step _ _ _ _ hi, recRulesH_of_ne x.st x.E (c := x.E.consts[i]) (by omega),
+      simp only [heq, restOk_step _ _ _ _ hi, recRulesH_of_ne x.st x.E (c := x.E.consts[i]) (by lia),
         tabOk_of_ne hst.rep hi hk4, Bool.true_and]
     have hne2 : startOf x.e (i + 1) ≠ x.e.et := fun hEq => addr_ne_of_beq hne (by rw [hnx, hr8, hEq])
     have hi1 := walk_next hst hne2
     have hnxN := (congrArg BitVec.toNat hnx).trans (pos_toNat hst hi1)
     xcut .walk (i + 1)
-    · exact ⟨⟨hsp, hsaved, hdf, hkept, h14, h15, hst, ⟨hsA, heA, hhA⟩, hrS⟩, ⟨by omega, hi1, hnxN, hr8, hr9⟩,
+    · exact ⟨⟨hsp, hsaved, hdf, hkept, h14, h15, hst, ⟨hsA, heA, hhA⟩, hrS⟩, ⟨by lia, hi1, hnxN, hr8, hr9⟩,
         hpart⟩
     · exact cut_mem h15 h14 hr9 hm
-    · omega
+    · lia
   ·
     rename_i hn6 hn4 _ _ heqr
     have hk : kindOf x.e.ews (startOf x.e i) ≠ 6 :=
@@ -945,10 +945,10 @@ theorem r_walk {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
     have hk4 : kindOf x.e.ews (startOf x.e i) ≠ 4 :=
       byte_beq_false (x.e.ews.getD (startOf x.e i) 0#64) 4 (by decide) (by rw [hix0] at hn4; exact hn4)
     have hpart : factsOkH x.st x.E0 x.E x.wk = restOk x.st x.E x.wk x.e (i + 1) := by
-      simp only [heq, restOk_step _ _ _ _ hi, recRulesH_of_ne x.st x.E (c := x.E.consts[i]) (by omega),
+      simp only [heq, restOk_step _ _ _ _ hi, recRulesH_of_ne x.st x.E (c := x.E.consts[i]) (by lia),
         tabOk_of_ne hst.rep hi hk4, Bool.true_and]
     have he2 : startOf x.e (i + 1) = x.e.et :=
-      (env_pos_inj hst (startOf_le hst.rep (by omega)) (Nat.le_refl _)).1 (by rw [← hnx, ← hr8]; exact heqr)
+      (env_pos_inj hst (startOf_le hst.rep (by lia)) (Nat.le_refl _)).1 (by rw [← hnx, ← hr8]; exact heqr)
     have hl := walk_last hst hi he2
     xend
     refine fo_ret ?_ hdf hsaved hkept ?_ ?_
@@ -974,7 +974,7 @@ theorem r_rule {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
     rw [hr9]; exact hdx
   have hle := hst.rep.et_le
   have hg : 0 < x.e.eb.toNat ∧ x.e.eb.toNat + 8 * x.e.ews.length ≤ 2 ^ 64 :=
-    ⟨hst.rep.eb_geom.1, by have := hst.rep.eb_geom.2; omega⟩
+    ⟨hst.rep.eb_geom.1, by have := hst.rep.eb_geom.2; lia⟩
   obtain ⟨v', mI', rP', isK', rules', hceq, hlen, hall⟩ := rec_at hst.rep hst.dec hi hk6
   have hrr : rules' = rules := by
     rw [Array.getElem?_eq_getElem hi, hceq] at hci
@@ -985,8 +985,8 @@ theorem r_rule {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
   have hb' : rulesAt x i + 2 * j + 2 ≤ x.e.et := hb
   have hcl := name_word_lt' hst.img hcv
   have ixr : (s.regs.rdx.toBitVec - s.regs.r9.toBitVec).toNat / 8 = rulesAt x i + 2 * j := by
-    rw [idx_sub hdx9]; omega
-  have b0 : RdOK s.regs.rdx.toBitVec 4 := RdOK.within hrE (by rw [idx_sub hdx9]; omega)
+    rw [idx_sub hdx9]; lia
+  have b0 : RdOK s.regs.rdx.toBitVec 4 := RdOK.within hrE (by rw [idx_sub hdx9]; lia)
   xstep 2
   rw [ixr]
   have hRSI : (BitVec.setWidth 64 (BitVec.setWidth 32 (x.e.ews.getD (rulesAt x i + 2 * j) 0#64))).toNat =
@@ -996,8 +996,8 @@ theorem r_rule {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
     rw [hRSI]; exact Nat.lt_of_succ_lt hcl
   have hnwv : nw x.img.us rules'[j].ctor < x.e.ews.length := by
     by_cases h0 : nw x.img.us rules'[j].ctor = 0
-    · have := hst.rep.et_pos; omega
-    · have := nw_lt hst.rep ⟨cv, hcv⟩ h0; omega
+    · have := hst.rep.et_pos; lia
+    · have := nw_lt hst.rep ⟨cv, hcv⟩ h0; lia
   have hNW : (BitVec.setWidth 64 (x.img.us.getD ((BitVec.setWidth 64 (BitVec.setWidth 32
       (x.e.ews.getD (rulesAt x i + 2 * j) 0#64))).toNat + 4) 0#32)).toNat = nw x.img.us rules'[j].ctor := by
     rw [toNat_sw64, hRSI, ← nw_eq]
@@ -1010,7 +1010,7 @@ theorem r_rule {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
     intro hj1
     obtain ⟨hb1, -, -⟩ := hall (j + 1) hj1
     have hb1' : rulesAt x i + 2 * (j + 1) + 2 ≤ x.e.et := hb1
-    rw [add_c (a := s.regs.rdx.toBitVec) (c := 16) (by omega)]; omega
+    rw [add_c (a := s.regs.rdx.toBitVec) (c := 16) (by lia)]; lia
   have bA := us_acc hrB hct
   have bB := ws_acc (n := 1) (by decide) hrE hnw1
   xnorm
@@ -1028,14 +1028,14 @@ theorem r_rule {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
       rw [isCtorH_eq hst.rep ⟨cv, hcv⟩ hnw0, hkd]; rfl
     have hc1' := toNat_ne_of_beq hc1
     rw [BitVec.toNat_ofNat] at hc1'
-    have hj1 : j + 1 < rules'.length := by omega
+    have hj1 : j + 1 < rules'.length := by lia
     xcut .rule i (j + 1)
     · refine ⟨⟨hsp, hsaved, hdf, hkept, h14, h15, hst, ⟨hsA, heA, hhA⟩, hrS⟩, ⟨hi0, hi, hdi, hr8, hr9⟩,
         v, mI, rP, isK, rules', hci, hj1, hk6, ?_, hdxN hj1, hax, ?_⟩
-      · rw [sub_one_toNat (by omega)]; omega
+      · rw [sub_one_toNat (by lia)]; lia
       · simp only [heq, rulesOk_step _ _ _ hj, hisC, Bool.true_and]
     · exact cut_mem h15 h14 hr9 hm
-    · omega
+    · lia
   ·
     rename_i _ hz _
     have hnw0 : nw x.img.us rules'[j].ctor = 0 := by
@@ -1076,7 +1076,7 @@ theorem r_rule {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
       rw [isCtorH_eq hst.rep ⟨cv, hcv⟩ hnw0, hkd]; rfl
     have hc1' := congrArg BitVec.toNat hc1
     rw [BitVec.toNat_ofNat] at hc1'
-    have hj1 : j + 1 = rules'.length := by omega
+    have hj1 : j + 1 = rules'.length := by lia
     have hr1 : rulesOk x.st x.E rules' (j + 1) = true := by rw [hj1]; exact rulesOk_end _ _ _
     have hpart : factsOkH x.st x.E0 x.E x.wk = restOk x.st x.E x.wk x.e (i + 1) := by
       simp only [heq, rulesOk_step _ _ _ hj, hisC, hr1, Bool.true_and]
@@ -1088,12 +1088,12 @@ theorem r_rule {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
     have hnxN : (s.regs.rdi.toBitVec + (s.regs.rax.toBitVec >>> 32) * 8#64).toNat =
         x.e.eb.toNat + 8 * startOf x.e (i + 1) := by
       have := startOf_lt hst.rep hi1
-      rw [hnx']; exact addr_toNat hg.2 (by omega)
+      rw [hnx']; exact addr_toNat hg.2 (by lia)
     xcut .walk (i + 1)
-    · exact ⟨⟨hsp, hsaved, hdf, hkept, h14, h15, hst, ⟨hsA, heA, hhA⟩, hrS⟩, ⟨by omega, hi1, hnxN, hr8, hr9⟩,
+    · exact ⟨⟨hsp, hsaved, hdf, hkept, h14, h15, hst, ⟨hsA, heA, hhA⟩, hrS⟩, ⟨by lia, hi1, hnxN, hr8, hr9⟩,
         hpart⟩
     · exact cut_mem h15 h14 hr9 hm
-    · omega
+    · lia
   ·
     rename_i _ hnz hk5 hc1 _ _ heqr
     have hnw0 : nw x.img.us rules'[j].ctor ≠ 0 := by
@@ -1104,7 +1104,7 @@ theorem r_rule {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
       rw [isCtorH_eq hst.rep ⟨cv, hcv⟩ hnw0, hkd]; rfl
     have hc1' := congrArg BitVec.toNat hc1
     rw [BitVec.toNat_ofNat] at hc1'
-    have hj1 : j + 1 = rules'.length := by omega
+    have hj1 : j + 1 = rules'.length := by lia
     have hr1 : rulesOk x.st x.E rules' (j + 1) = true := by rw [hj1]; exact rulesOk_end _ _ _
     have hpart : factsOkH x.st x.E0 x.E x.wk = restOk x.st x.E x.wk x.e (i + 1) := by
       simp only [heq, rulesOk_step _ _ _ hj, hisC, hr1, Bool.true_and]
@@ -1112,7 +1112,7 @@ theorem r_rule {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
         x.e.eb + BitVec.ofNat 64 (8 * startOf x.e (i + 1)) := by
       rw [hax, ← startOf_succ hst.rep hi]; exact next_bv hdi (shr32 _)
     have he : startOf x.e (i + 1) = x.e.et :=
-      addr_inj hg.1 hg.2 (Nat.le_trans (startOf_le hst.rep (show i + 1 ≤ x.E.consts.size by omega)) hle) hle
+      addr_inj hg.1 hg.2 (Nat.le_trans (startOf_le hst.rep (show i + 1 ≤ x.E.consts.size by lia)) hle) hle
         (hnx'.symm.trans (heqr.trans hr8))
     have hl := walk_last hst hi he
     xend
@@ -1129,7 +1129,7 @@ theorem r_rule {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
 theorem env_facts_ok_meets_code {k : Nat} (hk : XInfixAt code k) :
     factsOkC.Meets 0 (Kraken.Labels.label! "env_facts_ok") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   simp only [factsOkC, mem_eq] at hmem
   exact (cuts x R ra t).runs_label

@@ -34,7 +34,7 @@ theorem listHs_length (ws : List (BitVec 64)) (off : Nat) (h : 2 * off + 1 + u32
     (listHs ws off).length = u32At ws off 0 := by
   unfold listHs
   rw [List.extract_eq_take_drop, List.length_take, List.length_drop, length_halves]
-  omega
+  lia
 
 /-- The count cell `listC` asks holds the count half that is there. -/
 theorem cnt_eq (ws : List (BitVec 64)) (off : Nat) (h : 2 * off + 1 + u32At ws off 0 ≤ 2 * ws.length) :
@@ -79,12 +79,12 @@ theorem hole_list (S : BitVec 64) (e : EnvImg) (off n : Nat) (h : 2 * off + 1 + 
     EnvHole S e (2 * off + 1) n = (((S + 1248#64) ↦₆₄ e.eb) ∗
       (((e.eb + BitVec.ofNat 64 (8 * off)) ↦₃₂ (halves e.ews).getD (2 * off) 0) ∗ ListHole S e off n)) := by
   have hl := length_halves e.ews
-  have hlt : 2 * off < (halves e.ews).length := by omega
+  have hlt : 2 * off < (halves e.ews).length := by lia
   have ht : (halves e.ews).take (2 * off + 1) =
       (halves e.ews).take (2 * off) ++ [(halves e.ews).getD (2 * off) 0] := by
     rw [List.take_succ_eq_append_getElem hlt, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlt,
       Option.getD_some]
-  have hlen : ((halves e.ews).take (2 * off)).length = 2 * off := by rw [List.length_take]; omega
+  have hlen : ((halves e.ews).take (2 * off)).length = 2 * off := by rw [List.length_take]; lia
   unfold EnvHole ListHole
   rw [envRest_b, ht, ConLecheX86.Prove.Store.pointsToWords32_append, hlen,
     ConLecheX86.Prove.Store.pointsToWords32_cons, ConLecheX86.Prove.Store.pointsToWords32_nil,
@@ -98,6 +98,6 @@ variable [XHost]
 /-- The handle halves of the list sit from `eb + 8 off + 4`. -/
 theorem addr_hs (a : BitVec 64) (off : Nat) :
     a + BitVec.ofNat 64 (4 * (2 * off + 1)) = a + BitVec.ofNat 64 (8 * off + 4) := by
-  rw [show 4 * (2 * off + 1) = 8 * off + 4 by omega]
+  rw [show 4 * (2 * off + 1) = 8 * off + 4 by lia]
 
 end ConLecheX86.Prove.Cap16.TopInd

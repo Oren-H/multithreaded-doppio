@@ -18,12 +18,12 @@ theorem EnvR.top {Gd : Nat → Expr → Prop} {Lv : Store → Handle → Expr �
   | nil => exact absurd rfl hV
   | @cons _ _ e1 _ _ he _ hs _ =>
     have : e1 < Area.nSlots := by cases hs <;> assumption
-    omega
+    lia
 
 theorem Area.Copied.keep {Gd : Nat → Expr → Prop} {Lv : Store → Handle → Expr → Expr → Prop} {i j n : Nat} (hc : Area.Copied A A' i j n) (hl : i + n ≤ lo) :
     Keep Gd Lv st A lo (fun _ => False) st A' :=
   Keep.slots hc.rc hc.nx fun k hk hj => by
-    have : i + n ≤ k := by rcases hj with h | h; omega; exact h.elim
+    have : i + n ≤ k := by rcases hj with h | h; lia; exact h.elim
     exact ⟨hc.hOut k hk (.inr this), hc.pOut k hk (.inr this)⟩
 
 theorem copyEnv (hw : A.Wf) {e c n : Nat} {V : List Expr} (h : EnvR (GdL d) (LvE env) st A lo bt hi e V) (hn : n ≤ V.length) (hc : n ≤ c) (hcl : c ≤ lo)
@@ -32,22 +32,22 @@ theorem copyEnv (hw : A.Wf) {e c n : Nat} {V : List Expr} (h : EnvR (GdL d) (LvE
   rcases Nat.eq_zero_or_pos n with rfl | hp
   · simp only [List.take_zero]
     exact ⟨.nil, Kp.refl hw _ _⟩
-  · have hV : V ≠ [] := by intro h0; rw [h0] at hn; simp at hn; omega
+  · have hV : V ≠ [] := by intro h0; rw [h0] at hn; simp at hn; lia
     obtain ⟨h1, h2⟩ := h.top hV
     have hR := relOK_link env d
     have hcop : Area.Copied A (A.copyDown c e n) (c - n) (e - n) n := by
-      have := Area.copied_down n hw (i := c - n) (j := e - n) (by omega) (by omega) (by omega)
-      rwa [show c - n + n = c by omega, show e - n + n = e by omega] at this
-    have k : Kp env d st A c bt' st (A.copyDown c e n) := Kp.copied hcop (by omega) bt'
-    refine ⟨EnvR.of_slots _ (by rw [List.length_take]; omega) (fun j hj => ?_), k⟩
+      have := Area.copied_down n hw (i := c - n) (j := e - n) (by lia) (by lia) (by lia)
+      rwa [show c - n + n = c by lia, show e - n + n = e by lia] at this
+    have k : Kp env d st A c bt' st (A.copyDown c e n) := Kp.copied hcop (by lia) bt'
+    refine ⟨EnvR.of_slots _ (by rw [List.length_take]; lia) (fun j hj => ?_), k⟩
     rw [List.length_take] at hj
     rw [List.getElem_take]
-    have hs := (h.get (j := j) (List.getElem?_eq_getElem (by omega))).2.2
-    refine (SlotR.at hR.inst hR.ext (hcop.keep (lo := lo) (by omega)) (by omega) ?_ (fun _ => ?_) hs).mono (by omega)
-    · have := hcop.h (n - 1 - j) (by omega)
-      rwa [show c - n + (n - 1 - j) = c - 1 - j by omega, show e - n + (n - 1 - j) = e - 1 - j by omega] at this
-    · have := hcop.p (n - 1 - j) (by omega)
-      rwa [show c - n + (n - 1 - j) = c - 1 - j by omega, show e - n + (n - 1 - j) = e - 1 - j by omega] at this
+    have hs := (h.get (j := j) (List.getElem?_eq_getElem (by lia))).2.2
+    refine (SlotR.at hR.inst hR.ext (hcop.keep (lo := lo) (by lia)) (by lia) ?_ (fun _ => ?_) hs).mono (by lia)
+    · have := hcop.h (n - 1 - j) (by lia)
+      rwa [show c - n + (n - 1 - j) = c - 1 - j by lia, show e - n + (n - 1 - j) = e - 1 - j by lia] at this
+    · have := hcop.p (n - 1 - j) (by lia)
+      rwa [show c - n + (n - 1 - j) = c - 1 - j by lia, show e - n + (n - 1 - j) = e - 1 - j by lia] at this
 
 theorem copyArgs (hw : A.Wf) {sb a b : Nat} {Xs : List Expr} (h : ArgsR (GdL d) (LvE env) st A lo bt hi sb a Xs) (hsb : sb ≤ Area.nSlots) (hb : b ≤ a)
     (hr : sb - a ≤ b) (hl : b ≤ lo) (bt' : Nat) :
@@ -55,11 +55,11 @@ theorem copyArgs (hw : A.Wf) {sb a b : Nat} {Xs : List Expr} (h : ArgsR (GdL d) 
   obtain ⟨h1, h2⟩ := h.slots
   have hR := relOK_link env d
   have hcop : Area.Copied A (A.copyDown b sb (sb - a)) (b - (sb - a)) a (sb - a) := by
-    have := Area.copied_down (sb - a) hw (i := b - (sb - a)) (j := a) (by omega) (by omega) (by omega)
-    rwa [show b - (sb - a) + (sb - a) = b by omega, show a + (sb - a) = sb by omega] at this
-  have k : Kp env d st A b bt' st (A.copyDown b sb (sb - a)) := Kp.copied hcop (by omega) bt'
-  refine ⟨ArgsR.of_slots Xs (by omega) (fun j hj => ?_), k⟩
-  exact SlotR.at hR.inst hR.ext (hcop.keep (lo := lo) (by omega)) (by omega) (hcop.h j (by omega)) (fun _ => hcop.p j (by omega)) (h2 j hj)
+    have := Area.copied_down (sb - a) hw (i := b - (sb - a)) (j := a) (by lia) (by lia) (by lia)
+    rwa [show b - (sb - a) + (sb - a) = b by lia, show a + (sb - a) = sb by lia] at this
+  have k : Kp env d st A b bt' st (A.copyDown b sb (sb - a)) := Kp.copied hcop (by lia) bt'
+  refine ⟨ArgsR.of_slots Xs (by lia) (fun j hj => ?_), k⟩
+  exact SlotR.at hR.inst hR.ext (hcop.keep (lo := lo) (by lia)) (by lia) (hcop.h j (by lia)) (fun _ => hcop.p j (by lia)) (h2 j hj)
 
 /-- **Arguments taken as the first values of the environment below them**, the last one first. -/
 theorem turnArgs {sb a c : Nat} {as Xs V : List Expr} (h : ArgsR (GdL d) (LvE env) st A lo bt hi sb a (as ++ Xs)) (hV : EnvR (GdL d) (LvE env) st A c bt hi a V)
@@ -68,21 +68,21 @@ theorem turnArgs {sb a c : Nat} {as Xs V : List Expr} (h : ArgsR (GdL d) (LvE en
   obtain ⟨h1, h2⟩ := h.slots
   rw [List.length_append] at h1
   constructor
-  · refine EnvR.of_slots _ (by rw [List.length_append, List.length_reverse]; omega) (fun j hj => ?_)
+  · refine EnvR.of_slots _ (by rw [List.length_append, List.length_reverse]; lia) (fun j hj => ?_)
     rw [List.length_append, List.length_reverse] at hj
     by_cases hja : j < as.length
     · rw [List.getElem_append_left (by rw [List.length_reverse]; exact hja), List.getElem_reverse]
-      have := h2 (as.length - 1 - j) (by rw [List.length_append]; omega)
-      rw [List.getElem_append_left (by omega)] at this
-      rw [show a + as.length - 1 - j = a + (as.length - 1 - j) by omega]
+      have := h2 (as.length - 1 - j) (by rw [List.length_append]; lia)
+      rw [List.getElem_append_left (by lia)] at this
+      rw [show a + as.length - 1 - j = a + (as.length - 1 - j) by lia]
       exact this.mono hl
-    · rw [List.getElem_append_right (by rw [List.length_reverse]; omega)]
-      have := (hV.get (j := j - as.length) (List.getElem?_eq_getElem (by omega))).2.2
-      rw [show a + as.length - 1 - j = a - 1 - (j - as.length) by omega]
+    · rw [List.getElem_append_right (by rw [List.length_reverse]; lia)]
+      have := (hV.get (j := j - as.length) (List.getElem?_eq_getElem (by lia))).2.2
+      rw [show a + as.length - 1 - j = a - 1 - (j - as.length) by lia]
       simp only [List.length_reverse]
       exact this
-  · refine ArgsR.of_slots Xs (by omega) (fun j hj => ?_)
-    have := h2 (as.length + j) (by rw [List.length_append]; omega)
+  · refine ArgsR.of_slots Xs (by lia) (fun j hj => ?_)
+    have := h2 (as.length + j) (by rw [List.length_append]; lia)
     rw [List.getElem_append_right (Nat.le_add_right _ _)] at this
     simp only [Nat.add_sub_cancel_left] at this
     rwa [Nat.add_assoc]
@@ -103,8 +103,8 @@ theorem pushVar (hw : A.Wf) {i j : Nat} {X : Expr} (hin : i < Area.nSlots) (hs :
   have hR := relOK_link env d
   have hj : j < Area.nSlots := by cases hs <;> assumption
   have k : Kp env d st A (i + 1) bt' st (A.copy i j) := Kp.copy hw (Nat.lt_succ_self _) hin _
-  exact ⟨SlotR.at hR.inst hR.ext (show Keep (GdL d) (LvE env) st A lo (fun _ => False) st (A.copy i j) from Keep.slots rfl rfl (fun k hk hj => ⟨by rw [Area.h_copy hw hin hk, ite_eq_right (by rcases hj with h | h; omega; exact h.elim)],
-    by rw [Area.p_copy hw hin, ite_eq_right (by rcases hj with h | h; omega; exact h.elim)]⟩)) hin (by rw [Area.h_copy hw hin hin, ite_eq_left rfl]) (fun _ => by rw [Area.p_copy hw hin, ite_eq_left rfl]) hs, k⟩
+  exact ⟨SlotR.at hR.inst hR.ext (show Keep (GdL d) (LvE env) st A lo (fun _ => False) st (A.copy i j) from Keep.slots rfl rfl (fun k hk hj => ⟨by rw [Area.h_copy hw hin hk, ite_eq_right (by rcases hj with h | h; lia; exact h.elim)],
+    by rw [Area.p_copy hw hin, ite_eq_right (by rcases hj with h | h; lia; exact h.elim)]⟩)) hin (by rw [Area.h_copy hw hin hin, ite_eq_left rfl]) (fun _ => by rw [Area.p_copy hw hin, ite_eq_left rfl]) hs, k⟩
 
 /-- **A term under the environment as a new record**, its levels still to come from `L`. -/
 theorem pushRec (hwf : st.WF) (hw : A.Wf) (hr : A.room = true) {i e : Nat} {x L : Handle} {B B' : Expr} {V : List Expr} (hin : i < Area.nSlots) (hl : i < lo)
@@ -118,30 +118,30 @@ theorem pushRec (hwf : st.WF) (hw : A.Wf) (hr : A.room = true) {i e : Nat} {x L 
     · decide
     · exact dec_lt hwf h
   have hx := dec_lt hwf hd
-  have hnx : A.nx < 2 ^ 32 := by have := hw.hi; unfold Area.recHi at this; omega
+  have hnx : A.nx < 2 ^ 32 := by have := hw.hi; unfold Area.recHi at this; lia
   have w1 := Area.Wf.newRec hw hr x e L
   have hrec := RecR.new hR.inst hR.ext hw hr hx he hL32 hd hs hL hE hg
   have k1 : Kp env d st A (i + 1) bt' st (A.newRec x e L) := Kp.newRec hw hr hx he hL32 _ _
-  have k2 : Kp env d st (A.newRec x e L) (i + 1) bt' st ((A.newRec x e L).setH i 0) := Kp.setH w1 (Nat.lt_succ_self _) hin (by omega) _
+  have k2 : Kp env d st (A.newRec x e L) (i + 1) bt' st ((A.newRec x e L).setH i 0) := Kp.setH w1 (Nat.lt_succ_self _) hin (by lia) _
   have w2 := w1.setH i 0
   have k3 : Kp env d st ((A.newRec x e L).setH i 0) (i + 1) bt' st ((A.newRec x e L).setRec i A.nx) :=
     Kp.slots (A := (A.newRec x e L).setH i 0) (b := i + 1) (w2.setP i _) rfl rfl
-      (fun k hk (hj : i + 1 ≤ k) => ⟨Area.h_setP hk, by rw [Area.p_setP w2 hin hnx, ite_eq_right (by omega)]⟩) _
+      (fun k hk (hj : i + 1 ≤ k) => ⟨Area.h_setP hk, by rw [Area.p_setP w2 hin hnx, ite_eq_right (by lia)]⟩) _
   have k23 := k2.trans k3
   refine ⟨.rcd hin ?_ ?_ ?_ ?_, k1.trans k23⟩
   · show (((A.newRec x e L).setH i 0).setP i A.nx).h i = 0
-    rw [Area.h_setP hin, Area.h_setH w1 hin (by omega), ite_eq_left rfl]
+    rw [Area.h_setP hin, Area.h_setH w1 hin (by lia), ite_eq_left rfl]
   · show bt ≤ (((A.newRec x e L).setH i 0).setP i A.nx).p i
     rw [Area.p_setP w2 hin hnx, ite_eq_left rfl]; exact hbt
   · show (((A.newRec x e L).setH i 0).setP i A.nx).p i < A.nx + 16
-    rw [Area.p_setP w2 hin hnx, ite_eq_left rfl]; omega
+    rw [Area.p_setP w2 hin hnx, ite_eq_left rfl]; lia
   · show RecR _ _ st _ lo bt ((((A.newRec x e L).setH i 0).setP i A.nx).p i) _
     rw [Area.p_setP w2 hin hnx, ite_eq_left rfl]
     refine hrec.keep hR.inst hR.ext (show Keep (GdL d) (LvE env) st (A.newRec x e L) lo (fun _ => False) st ((A.newRec x e L).setRec i A.nx) from
       Keep.slots rfl rfl (fun k hk hj => ?_))
-    have hj' : ¬ i = k := by rcases hj with h | h; omega; exact h.elim
+    have hj' : ¬ i = k := by rcases hj with h | h; lia; exact h.elim
     show (((A.newRec x e L).setH i 0).setP i A.nx).h k = _ ∧ (((A.newRec x e L).setH i 0).setP i A.nx).p k = _
-    exact ⟨by rw [Area.h_setP hk, Area.h_setH w1 hin (by omega), ite_eq_right hj'], by rw [Area.p_setP w2 hin hnx, ite_eq_right hj', Area.p_setH hin]⟩
+    exact ⟨by rw [Area.h_setP hk, Area.h_setH w1 hin (by lia), ite_eq_right hj'], by rw [Area.p_setP w2 hin hnx, ite_eq_right hj', Area.p_setH hin]⟩
 
 /-! ## The state behind a push -/
 
@@ -177,8 +177,8 @@ theorem HeadAt.push {s : MS} {f L : Handle} {F F' B' : Expr} {V As : List Expr} 
   have hR := relOK_link env d
   have hx := k.ext
   refine ⟨F, ⟨F', V, B'.instantiateList V :: As⟩, decodeE_ext hx hf, by rw [lbr_ext hx hf]; exact hfs, hF.ext hx, hg,
-    (k.envs hlo hE).monoHi k.nx, .cons (by show s.a - 1 < s.sb; omega) hs ?_, (TState.term_app F' B' V As).symm⟩
+    (k.envs hlo hE).monoHi k.nx, .cons (by show s.a - 1 < s.sb; lia) hs ?_, (TState.term_app F' B' V As).symm⟩
   have := (k.args hlo (Nat.le_refl _) hA).monoHi k.nx
-  rwa [show s.a - 1 + 1 = s.a by omega]
+  rwa [show s.a - 1 + 1 = s.a by lia]
 
 end ConLecheX86.Link.Head

@@ -23,9 +23,9 @@ theorem accs {y : IdA} {t s : MachineData} {n : Nat} (B : Base y t s n) :
   obtain ⟨hr, hw⟩ := B.stk
   have h14 : s.regs.r14 = t.regs.r14 := B.saved.2.2.2.2.1
   refine ⟨fun k h1 h2 => ⟨hr.within ?_, hw.within ?_⟩, hr.within ?_, B.acc.2.2.1, by rw [h14]⟩
-  · rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 k - (t.regs.rsp.toBitVec - BitVec.ofNat 64 40) = BitVec.ofNat 64 (40 - k) by bv_omega, BitVec.toNat_ofNat]; omega
-  · rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 k - (t.regs.rsp.toBitVec - BitVec.ofNat 64 40) = BitVec.ofNat 64 (40 - k) by bv_omega, BitVec.toNat_ofNat]; omega
-  · rw [show t.regs.rsp.toBitVec - (t.regs.rsp.toBitVec - BitVec.ofNat 64 40) = BitVec.ofNat 64 40 by bv_omega, BitVec.toNat_ofNat]; omega
+  · rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 k - (t.regs.rsp.toBitVec - BitVec.ofNat 64 40) = BitVec.ofNat 64 (40 - k) by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), BitVec.toNat_ofNat]; lia
+  · rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 k - (t.regs.rsp.toBitVec - BitVec.ofNat 64 40) = BitVec.ofNat 64 (40 - k) by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), BitVec.toNat_ofNat]; lia
+  · rw [show t.regs.rsp.toBitVec - (t.regs.rsp.toBitVec - BitVec.ofNat 64 40) = BitVec.ofNat 64 40 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), BitVec.toNat_ofNat]; lia
 
 /-- The clause of a return that leaves the list as it was. -/
 theorem good_same {y : IdA} {p : Nat} (h : FarOK y.m y.r y.ids y.g y.cs y.F y.fs) (ha : Ans y.m y.r y.ids y.fs y.κ y.own (numOf y.a.L) p) : Good y y.g y.F y.fs p :=
@@ -33,7 +33,7 @@ theorem good_same {y : IdA} {p : Nat} (h : FarOK y.m y.r y.ids y.g y.cs y.F y.fs
 
 /-- The kind's word, as a literal. -/
 theorem kind_cases {y : IdA} {t : MachineData} (h : psIdC.args y t.noMem) :
-    (y.κ = 1 ∨ y.κ = 2 ∨ y.κ = 3) ∧ t.regs.rsi.toBitVec = BitVec.ofNat 64 (kindWord y) := ⟨by have := h.2.2.1; have := h.2.2.2.1; omega, h.2.2.2.2.1⟩
+    (y.κ = 1 ∨ y.κ = 2 ∨ y.κ = 3) ∧ t.regs.rsi.toBitVec = BitVec.ofNat 64 (kindWord y) := ⟨by have := h.2.2.1; have := h.2.2.2.1; lia, h.2.2.2.2.1⟩
 
 omit [XHost] in
 theorem ult_num {v n : Nat} (hv : v < 2 ^ 64) (hn : n < 2 ^ 64) : (BitVec.ofNat 64 v).ult (BitVec.ofNat 64 n) = decide (v < n) := by
@@ -79,16 +79,16 @@ theorem r_few {k : Nat} (hk : XInfixAt code k) (y : IdA) (R : SepProp) (ra : Int
     rw [hsil]
     rcases hκ with h1 | h1 | h1
     all_goals
-      have hle := hok.le y.κ (by omega) (by omega)
+      have hle := hok.le y.κ (by lia) (by lia)
       rw [h1] at hle ⊢
       simp [cntAt] at hle
       xrun hk
       ·
         rename_i hlt
-        rw [hax, ult_num (by omega) (by omega), decide_eq_false_iff_not] at hlt
+        rw [hax, ult_num (by lia) (by lia), decide_eq_false_iff_not] at hlt
         xend
-        refine back_same ⟨B.args, B.acc, B.stk, B.saved, by first | rfl | exact B.df, B.kept, B.rsi, B.rdi, B.rdx, B.le, B.nolf, B.parse⟩ (by show _ = _; rw [← hsp]) h4 ?_ (ans_turn hok (by omega) (by omega) (by rw [h1]; exact Nat.le_of_not_lt hlt)) ?_
-        · show s.regs.rax.toBitVec.toNat = _; rw [hax, BitVec.toNat_ofNat]; omega
+        refine back_same ⟨B.args, B.acc, B.stk, B.saved, by first | rfl | exact B.df, B.kept, B.rsi, B.rdi, B.rdx, B.le, B.nolf, B.parse⟩ (by show _ = _; rw [← hsp]) h4 ?_ (ans_turn hok (by lia) (by lia) (by rw [h1]; exact Nat.le_of_not_lt hlt)) ?_
+        · show s.regs.rax.toBitVec.toNat = _; rw [hax, BitVec.toNat_ofNat]; lia
         · simp only [M1, Core, GCells, IdCells]
           rw [← h14, ← hsp]
           xsep hm
@@ -98,7 +98,7 @@ theorem r_few {k : Nat} (hk : XInfixAt code k) (y : IdA) (R : SepProp) (ra : Int
           cases h : y.own with
           | true => rfl
           | false => rw [hbit.mpr h] at hb; exact absurd hb (by decide)
-        rw [hax, ult_num (by omega) (by omega), decide_eq_true_eq] at hlt
+        rw [hax, ult_num (by lia) (by lia), decide_eq_true_eq] at hlt
         rw [hall]
         xcut (.far false n)
         · exact ⟨⟨B.args, B.acc, B.stk, B.saved, by first | rfl | exact B.df, B.kept, B.rsi, B.rdi, B.rdx, B.le, B.nolf, B.parse⟩, hsp, h4, ⟨hv, hax⟩, rfl, fun _ => ⟨ho, by rw [h1]; exact hlt⟩⟩
@@ -108,11 +108,11 @@ theorem r_few {k : Nat} (hk : XInfixAt code k) (y : IdA) (R : SepProp) (ra : Int
       ·
         rename_i hlt _ hb
         have ho := hbit.mp hb
-        rw [hax, ult_num (by omega) (by omega), decide_eq_true_eq] at hlt
+        rw [hax, ult_num (by lia) (by lia), decide_eq_true_eq] at hlt
         xend
         refine back_same (p := cntAt y.ids y.κ) ⟨B.args, B.acc, B.stk, B.saved, by first | rfl | exact B.df, B.kept, B.rsi, B.rdi, B.rdx, B.le, B.nolf, B.parse⟩ (by show _ = _; rw [← hsp]) h4 ?_ ?_ ?_
-        · rw [h1]; exact (BitVec.toNat_ofNat _ _).trans (Nat.mod_eq_of_lt (by omega))
-        · rw [ho]; exact ans_turn_free hok (by omega) (by omega) (by rw [h1]; exact Nat.le_of_lt hlt)
+        · rw [h1]; exact (BitVec.toNat_ofNat _ _).trans (Nat.mod_eq_of_lt (by lia))
+        · rw [ho]; exact ans_turn_free hok (by lia) (by lia) (by rw [h1]; exact Nat.le_of_lt hlt)
         · simp only [M1, Core, GCells, IdCells]
           rw [← h14, ← hsp]
           xsep hm
@@ -120,21 +120,21 @@ theorem r_few {k : Nat} (hk : XInfixAt code k) (y : IdA) (R : SepProp) (ra : Int
     rename_i hg
     have hg := gap_of.2 hg
     rw [hsil]
-    have hon := hok.on hg y.κ (by omega) (by omega)
+    have hon := hok.on hg y.κ (by lia) (by lia)
     simp only [FarCells, ConLecheX86.Hand.Prove.F1.Far.FarImg.words]
     rcases hκ with h1 | h1 | h1
     all_goals
       rw [h1] at hon ⊢
       obtain ⟨hb1, hb2⟩ := hon
       rw [← h1] at hb1 hb2
-      have hbn : (farAt y.fs y.κ).bound < 2 ^ 64 := by omega
+      have hbn : (farAt y.fs y.κ).bound < 2 ^ 64 := by lia
       xrun hk
       ·
         have hlt : s.regs.rax.toBitVec.ult (y.F.bound y.κ) = true := by rw [h1]; assumption
-        rw [hax, hb1, ult_num (by omega) hbn, decide_eq_true_eq] at hlt
+        rw [hax, hb1, ult_num (by lia) hbn, decide_eq_true_eq] at hlt
         xend
-        refine back_same ⟨B.args, B.acc, B.stk, B.saved, by first | rfl | exact B.df, B.kept, B.rsi, B.rdi, B.rdx, B.le, B.nolf, B.parse⟩ (by show _ = _; rw [← hsp]) h4 ?_ (ans_near (by rw [← hg]; exact hok) (by omega) (by omega) hlt) ?_
-        · show s.regs.rax.toBitVec.toNat = _; rw [hax, BitVec.toNat_ofNat]; omega
+        refine back_same ⟨B.args, B.acc, B.stk, B.saved, by first | rfl | exact B.df, B.kept, B.rsi, B.rdi, B.rdx, B.le, B.nolf, B.parse⟩ (by show _ = _; rw [← hsp]) h4 ?_ (ans_near (by rw [← hg]; exact hok) (by lia) (by lia) hlt) ?_
+        · show s.regs.rax.toBitVec.toNat = _; rw [hax, BitVec.toNat_ofNat]; lia
         · simp only [M1, Core, GCells, IdCells, FarCells, ConLecheX86.Hand.Prove.F1.Far.FarImg.words]
           rw [← h14, ← hsp]
           xsep hm
@@ -152,7 +152,7 @@ omit [XHost] in
 theorem canon_take {x : LineArgs} {n : Nat} (h : Digits x n) (h2 : 1 ≤ n) :
     ConLecheX86.F2.Prove.F1.FarDigits.Canon (bytesU (x.L.take n)) ∧ (bytesU (x.L.take n)).length = n := by
   obtain ⟨hn, hd, h0⟩ := h
-  have hl : (x.L.take n).length = n := by rw [List.length_take]; omega
+  have hl : (x.L.take n).length = n := by rw [List.length_take]; lia
   have hlen : (bytesU (x.L.take n)).length = n := (List.length_map _).trans hl
   refine ⟨⟨fun d hm => ?_, fun e => ?_, fun d r e hr => ?_⟩, hlen⟩
   · obtain ⟨b, hb, rfl⟩ := List.mem_map.1 hm
@@ -160,24 +160,24 @@ theorem canon_take {x : LineArgs} {n : Nat} (h : Digits x n) (h2 : 1 ≤ n) :
     rw [hl] at hi
     rw [List.getElem_take]
     exact hd i hi
-  · rw [e] at hlen; simp at hlen; omega
+  · rw [e] at hlen; simp at hlen; lia
   · have h1 : (bytesU (x.L.take n))[0]? = some d := by rw [e]; rfl
     unfold bytesU at h1
-    rw [List.getElem?_map, List.getElem?_take_of_lt (by omega), List.getElem?_eq_getElem (by omega)] at h1
+    rw [List.getElem?_map, List.getElem?_take_of_lt (by lia), List.getElem?_eq_getElem (by lia)] at h1
     have h1 := Option.some.inj h1
-    have h3 := hd 0 (by omega)
+    have h3 := hd 0 (by lia)
     subst h1
-    have h4 : (x.L[0]'(by omega)).toNat ≠ 48 := fun e => h0 (BitVec.eq_of_toNat_eq e)
-    have h5 : 48 ≤ (x.L[0]'(by omega)).toNat := h3.1
-    show 49 ≤ (x.L[0]'(by omega)).toNat
-    omega
+    have h4 : (x.L[0]'(by lia)).toNat ≠ 48 := fun e => h0 (BitVec.eq_of_toNat_eq e)
+    have h5 : 48 ≤ (x.L[0]'(by lia)).toNat := h3.1
+    show 49 ≤ (x.L[0]'(by lia)).toNat
+    lia
 
 omit [XHost] in
 /-- A number of 20 digits and more is `10 ^ 19` at least. -/
 theorem long_big {x : LineArgs} {n : Nat} (h : Digits x n) (hn : 19 < n) : 10 ^ 19 ≤ val x.L n := by
-  obtain ⟨hc, hl⟩ := canon_take h (by omega)
+  obtain ⟨hc, hl⟩ := canon_take h (by lia)
   refine long_ge (ds := x.L.take n) hc ?_
-  rw [List.length_take]; have := h.1; omega
+  rw [List.length_take]; have := h.1; lia
 
 /-- **`ps_id__long`**: a number of 20 digits and more lies above every counter. -/
 theorem r_many {k : Nat} (hk : XInfixAt code k) (y : IdA) (R : SepProp) (ra : Int64) (t : MachineData) (n : Nat) :
@@ -222,8 +222,8 @@ theorem r_many {k : Nat} (hk : XInfixAt code k) (y : IdA) (R : SepProp) (ra : In
     try rw [hor]
     xcut (.far true n)
     · refine ⟨⟨B.args, B.acc, B.stk, B.saved, by first | rfl | exact B.df, B.kept, B.rsi, B.rdi, B.rdx, B.le, B.nolf, B.parse⟩, hsp, h4, ⟨hn19, hdig, hval⟩, rfl, fun h => ⟨ho, ?_⟩⟩
-      have := hok.le y.κ (by omega) (by omega)
-      omega
+      have := hok.le y.κ (by lia) (by lia)
+      lia
     · simp only [M1, Core, GCells, IdCells]
       rw [← h14, ← hsp]
       xsep hm
@@ -235,14 +235,14 @@ theorem r_many {k : Nat} (hk : XInfixAt code k) (y : IdA) (R : SepProp) (ra : In
     rw [hthree]
     rcases hκ with h1 | h1 | h1
     all_goals
-      have hle := hok.le y.κ (by omega) (by omega)
+      have hle := hok.le y.κ (by lia) (by lia)
       rw [h1] at hle ⊢
       simp [cntAt] at hle
       xrun hk
       xend
       refine back_same (p := cntAt y.ids y.κ) ⟨B.args, B.acc, B.stk, B.saved, by first | rfl | exact B.df, B.kept, B.rsi, B.rdi, B.rdx, B.le, B.nolf, B.parse⟩ (by show _ = _; rw [← hsp]) h4 ?_ ?_ ?_
-      · rw [h1]; exact (BitVec.toNat_ofNat _ _).trans (Nat.mod_eq_of_lt (by omega))
-      · rw [ho]; exact ans_turn_free hok (by omega) (by omega) (by rw [h1]; simp [cntAt]; omega)
+      · rw [h1]; exact (BitVec.toNat_ofNat _ _).trans (Nat.mod_eq_of_lt (by lia))
+      · rw [ho]; exact ans_turn_free hok (by lia) (by lia) (by rw [h1]; simp [cntAt]; lia)
       · simp only [M1, Core, GCells, IdCells]
         rw [← h14, ← hsp]
         xsep hm

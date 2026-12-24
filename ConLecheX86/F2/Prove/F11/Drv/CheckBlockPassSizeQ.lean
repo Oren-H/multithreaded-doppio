@@ -53,12 +53,12 @@ theorem passCtorQ_of_pointwise (FA : FlagsView) (nd : Nat) (a : IArgs T PassA) (
   intro s g fe1 p1 σ1 σ2 σ3 σ4 r1 hdr0 hdr1 C ctx holes cw rt2 rt3 x rd ms hreg hks hf4 hnc hcls
   obtain ⟨hm, hc⟩ :=
     h s g fe1 p1 σ1 σ2 σ3 σ4 r1 hdr0 hdr1 C ctx holes cw rt2 rt3 x rd ms hreg hks hf4 hnc hcls
-  refine ⟨1431655765, ?_, ?_, by omega⟩
+  refine ⟨1431655765, ?_, ?_, by lia⟩
   · intro m hmm c hcc
     have := hm m hmm c hcc
-    omega
+    lia
   · intro M hMM c hcc
     have := hc M hMM c hcc
-    omega
+    lia
 
 end ConLecheX86.F2.Prove.F11.Drv.Pass

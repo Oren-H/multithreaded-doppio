@@ -174,9 +174,9 @@ theorem le_ret {x : Args σ} {R : SepProp} {ra : Int64} {t st : MachineData}
     ⟨b, hb, hres⟩⟩
   simp only [leC, Cells, MachineData.noMem]
   have hT := t.regs.rsp.toBitVec.isLt
-  rw [memRegion_zero, split24 (by omega),
-    split8 (r := t.regs.rsp.toBitVec - 24#64) (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega),
-    show t.regs.rsp.toBitVec - 24#64 - 8#64 = t.regs.rsp.toBitVec - 32#64 by bv_omega]
+  rw [memRegion_zero, split24 (by lia),
+    split8 (r := t.regs.rsp.toBitVec - 24#64) (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia),
+    show t.regs.rsp.toBitVec - 24#64 - 8#64 = t.regs.rsp.toBitVec - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   xsep hm
 
 omit [XHost] in
@@ -196,7 +196,7 @@ theorem and1_eq_zero (X : BitVec 32) : (X &&& 1#32 = 0#32) ↔ X.getLsbD 0 = fal
     apply BitVec.eq_of_toNat_eq
     rw [h]
     simp only [decide_eq_false_iff_not] at he
-    simp only [BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_ofNat]; lia
 
 set_option maxHeartbeats 4000000 in
 theorem r_entry {k : Nat} (hk : XInfixAt code k)
@@ -213,16 +213,16 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
   rw [← h14] at hrS
   rw [← h15] at hrB
   rw [← hdi] at hra
-  have ⟨hr32, hw32⟩ := StackArea.guard (slack := 32) hsa (by omega)
+  have ⟨hr32, hw32⟩ := StackArea.guard (slack := 32) hsa (by lia)
   simp only [shWords] at hlen
-  rw [← hsp, split24 (by omega)]
-  rw [split8 (r := s.regs.rsp.toBitVec - 24#64) (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)]
+  rw [← hsp, split24 (by lia)]
+  rw [split8 (r := s.regs.rsp.toBitVec - 24#64) (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)]
   have hrsN : (s.regs.rsp.toBitVec - 24#64).toNat = s.regs.rsp.toBitVec.toNat - 24 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have hlo9 : 2 < x.hdr.length := by omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have hlo9 : 2 < x.hdr.length := by lia
   have hrsort : (BitVec.setWidth 64 (hi32 x.hdr 2)).toNat % 2 ^ 32 = x.p.resSort := by
     have hy := (hi32 x.hdr 2).isLt
-    rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by omega : (hi32 x.hdr 2).toNat < 2 ^ 64),
+    rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by lia : (hi32 x.hdr 2).toNat < 2 ^ 64),
       Nat.mod_eq_of_lt hy]
     exact hRS
   xrun hk
@@ -232,9 +232,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
     simp only [F2.Prove.Lvl.Zeroness.zC, F2.Prove.Lvl.Zeroness.Cells, callEntry, MachineData.noMem, Reg64s.get64,
       Reg64s.set64]
     rw [memRegion_zero, ← h14, ← h15,
-      show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by bv_omega]
+      show s.regs.rsp.toBitVec - 24#64 - 8 = s.regs.rsp.toBitVec - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     xent
-  case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; bv_omega
+  case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   case hdf => exact hdf
   case hargs =>
     simp only [F2.Prove.Lvl.Zeroness.zC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
@@ -242,14 +242,14 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
   case hacc =>
     simp only [F2.Prove.Lvl.Zeroness.zC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     refine ⟨h15 ▸ hrB, h14 ▸ hrS, ?_⟩
-    have h32 := StackArea.below (n := 32) hsa (by omega)
-    rw [show s.regs.rsp.toBitVec - BitVec.ofNat 64 32 = s.regs.rsp.toBitVec - 24#64 - 8#64 by bv_omega] at h32
+    have h32 := StackArea.below (n := 32) hsa (by lia)
+    rw [show s.regs.rsp.toBitVec - BitVec.ofNat 64 32 = s.regs.rsp.toBitVec - 24#64 - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h32
     exact h32
   case hstk =>
     show StackAt 0 (s.regs.rsp.toBitVec - 24#64 - 8#64)
-    rw [show s.regs.rsp.toBitVec - 24#64 - 8#64 = s.regs.rsp.toBitVec - 32#64 by bv_omega]
-    exact ⟨hr32.within (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega),
-      hw32.within (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)⟩
+    rw [show s.regs.rsp.toBitVec - 24#64 - 8#64 = s.regs.rsp.toBitVec - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+    exact ⟨hr32.within (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia),
+      hw32.within (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)⟩
   case hend =>
     intro ra' a' s' hends hm'
     exact Runs.done (Or.inl (Or.inr ⟨ConLecheX86.Prove.Exit.GiveUpAt.trans hends hsaved.2.2.2.2.1
@@ -263,7 +263,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
     have hmod := le_model (nested := x.nested) hd
     have e2 : (BitVec.setWidth 32 s'.regs.rax.toBitVec).toNat = zclass x.l := by
       have := ConLecheX86.Prove.Lvl.Zeroness.zclass_le x.l
-      rw [hres]; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+      rw [hres]; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
     have hnz : zclass x.l = 0 ↔ Level.isNeverZero x.l = true := by
       rw [zclass_eq_zero_iff, isNeverZero_eq]
     have hT := t.regs.rsp.toBitVec.isLt
@@ -348,7 +348,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
         rw [hNC] at h1; simpa using h1
       have hv : leVal x.l x.p x.nested = false := by
         rw [hv0, hl, hk1]; simp only [Bool.true_and, beq_self_eq_true]
-        simp only [Bool.or_eq_false_iff, beq_eq_false_iff_ne, ne_eq]; omega
+        simp only [Bool.or_eq_false_iff, beq_eq_false_iff_ne, ne_eq]; lia
       rw [hv] at hmod
       refine le_ret (by rw [← hsp]) rfl ⟨hbx, hbp, h12, h13, h14', h15'⟩ hkept hmod rfl (hsp ▸ hlo) ?_
       rw [hbx, hbp, hsp, h14, h15, hdi] at hm
@@ -360,7 +360,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
         rw [hNC] at h1; simpa using h1
       have hv : leVal x.l x.p x.nested = true := by
         rw [hv0, hl, hk1]; simp only [Bool.true_and, beq_self_eq_true]
-        simp only [Bool.or_eq_true, beq_iff_eq]; omega
+        simp only [Bool.or_eq_true, beq_iff_eq]; lia
       rw [hv] at hmod
       refine le_ret (by rw [← hsp]) rfl ⟨hbx, hbp, h12, h13, h14', h15'⟩ hkept hmod rfl (hsp ▸ hlo) ?_
       rw [hbx, hbp, hsp, h14, h15, hdi] at hm

@@ -180,14 +180,14 @@ theorem stage_D {k : Nat} (hk : XInfixAt code k) (P : Ph T) (a : IArgs T GA) (R 
   have hsubt : ∀ x y : BitVec 64, y.toNat ≤ x.toNat → (x - y).toNat = x.toNat - y.toNat := by
     intro x y h
     rw [BitVec.toNat_sub]
-    have := x.isLt; have := y.isLt; omega
+    have := x.isLt; have := y.isLt; lia
   have hrtle := I.rtle
   have hroom2 := hroom.le2
-  have hrtR : a.rt.toNat ≤ rtR.toNat := by omega
+  have hrtR : a.rt.toNat ≤ rtR.toNat := by lia
   have hcvA : RdOK (rt1 + 64#64) (8 * cw.length) := by
     refine RdOK.within_wr I.racc.2.2.2 ?_
-    rw [hsubt _ _ (by omega)]
-    omega
+    rw [hsubt _ _ (by lia)]
+    lia
   xcallIL (feOut_noRO nd.fe) hfe with
     (⟨a.S, a.B, a.fe, x2, σ5, φ2, a.lo, a.lim, a.rb, rtR, a.rl,
       ⟨a.a.pa, L.hdr, L.rs, rt1 + 64#64, cw, a.a.p, cvGs, a.a.rd.recCls, ⟨L.b.bb, [], 0⟩,
@@ -222,7 +222,7 @@ theorem stage_D {k : Nat} (hk : XInfixAt code k) (P : Ph T) (a : IArgs T GA) (R 
   case hrep => exact hrep
   case htop => exact Nat.le_trans hφ I.φtop
   case hlo => exact I.lolim
-  case hneed => show a.lo.toNat + (nd.fe + 48) + 8 ≤ st.regs.rsp.toBitVec.toNat; omega
+  case hneed => show a.lo.toNat + (nd.fe + 48) + 8 ≤ st.regs.rsp.toBitVec.toNat; lia
   case hroom => exact hroom
   case hacc => exact hacc
   case hracc => exact IbRoomAcc.mono I.racc hrtR hroom.le2

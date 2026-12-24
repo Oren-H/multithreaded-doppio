@@ -22,7 +22,7 @@ theorem inline_fvTy32 {st : Store} {us : List (BitVec 32)} (hwf : st.WF2) (har :
     apply BitVec.eq_of_toNat_eq
     have hlt : tagOf (.e v) < 256 := by cases v <;> simp [tagOf]
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [hb]
   split
   · next hc =>

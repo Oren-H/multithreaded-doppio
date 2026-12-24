@@ -37,7 +37,7 @@ theorem lt_of_nolf {L : List (BitVec 8)} {c : Nat} (hL : LineInv L) (h : 0x0A#8 
     c < L.length := by
   obtain ⟨⟨e, -, hlen⟩, -⟩ := lineInv_drop hL h
   simp only [List.length_drop] at hlen
-  omega
+  lia
 
 omit [XHost] in
 /-- A byte above `0x20` is no JSON whitespace byte and no LF. -/

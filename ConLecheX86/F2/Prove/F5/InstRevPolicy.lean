@@ -240,18 +240,18 @@ theorem go_pol (p : MemoPolicy) {As : Array Expr} {args : Array Handle} {n : Nat
       exact PolOK.leaf hm hts h
     rw [if_neg hb, if_neg hb]
     by_cases hj : i - d < k
-    · have hlt : i - d < n ∧ n ≤ args.size := ⟨by omega, hn⟩
+    · have hlt : i - d < n ∧ n ≤ args.size := ⟨by lia, hn⟩
       simp only [dif_pos hj, dif_pos hlt]
-      have hw := ha.2 (n - 1 - (i - d)) (by omega) (by omega)
+      have hw := ha.2 (n - 1 - (i - d)) (by lia) (by lia)
       split
       · exact PolOK.leaf hm hts _
       · rename_i hc
-        have hgoj := ihk (i - d) hj (by omega) (args[n - 1 - (i - d)]'(by omega))
+        have hgoj := ihk (i - d) hj (by lia) (args[n - 1 - (i - d)]'(by lia))
         have hre := hgoj d { s with memo := {} } _ hwf ha hw (MValid.empty _ _ _ _)
           { s with memo := {} } rfl
         refine PolOK.bind hre ?_
         intro r s₁ t₁ h1 hst₁ _
-        obtain ⟨-, hx₁, -⟩ := go_facts (s := { s with memo := {} }) hn (by omega) hgoj hwf ha hw
+        obtain ⟨-, hx₁, -⟩ := go_facts (s := { s with memo := {} }) hn (by lia) hgoj hwf ha hw
           (MValid.empty _ _ _ _) h1
         exact ⟨by simp [hst₁], fun r' s' he => by cases he; exact hm.of_le rfl hx₁.ext⟩
     · simp only [dif_neg hj]

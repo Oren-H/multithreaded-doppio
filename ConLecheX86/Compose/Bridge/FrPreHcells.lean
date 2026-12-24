@@ -34,7 +34,7 @@ theorem flagOf_op {N : Name} {g : Nat} (hg : g < 15)
     (h : (ConLecheX86.Link.flagOf N).toNat % 32 = 8 + g) : N = opName g := by
   unfold ConLecheX86.Link.flagOf at h
   cases hf : WkN.all.find? (fun k => k.name == N) with
-  | none => rw [hf] at h; simp at h; omega
+  | none => rw [hf] at h; simp at h; lia
   | some k =>
     rw [hf] at h
     have hk := List.mem_of_find?_eq_some hf

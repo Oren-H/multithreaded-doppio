@@ -44,12 +44,12 @@ theorem cnt_toNat {n : Nat} (h : n < 2 ^ 32) : (BitVec.setWidth 64 (BitVec.ofNat
 theorem min_ult_false {a b : BitVec 64} {x y : Nat} (ha : a.toNat = x) (hb : b.toNat = y) (h : a.ult b = false) :
     b.toNat = min y x := by
   have : ¬ a.toNat < b.toNat := by simpa [BitVec.ult] using h
-  omega
+  lia
 
 theorem min_ult_true {a b : BitVec 64} {x y : Nat} (ha : a.toNat = x) (hb : b.toNat = y) (h : a.ult b = true) :
     a.toNat = min y x := by
   have : a.toNat < b.toNat := by simpa [BitVec.ult] using h
-  omega
+  lia
 
 theorem member_of_ne {M : TargetMajor} {tm : List (BitVec 64)} (hm : TmMember M tm)
     (h : (BitVec.setWidth 32 (tm.getD 2 0#64 >>> 0) == 4294967295#32) = false) : ∃ i, M.member = some i := by

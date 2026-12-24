@@ -79,12 +79,12 @@ theorem piTele_ok : ∀ (F : Nat) {h : Handle} {σ σ' : RState} {n b : Nat}, σ
         obtain ⟨h1, h2, h3⟩ := piTele_ok F hwf hlc hc
         cases hr
         subst h1
-        exact ⟨rfl, h2, by omega⟩
+        exact ⟨rfl, h2, by lia⟩
     · have hne : Store.tagOf (.e v) ≠ 7 := by
         intro h; apply hpi; cases v <;> simp [Store.tagOf] at h ⊢
       rw [ConLecheX86.F2.Prove.F11.Iota.RecOf.piTele_other hI hv hne] at hr
       cases hr
-      exact ⟨rfl, hl, by omega⟩
+      exact ⟨rfl, hl, by lia⟩
 
 theorem getAppFn_of_appFnS : ∀ (F : Nat) {h r : Handle} {σ : RState}, σ.store.WF → h < 3 * F →
     Red.appFnS σ.store h = some r → (getAppFn F h : AM RState Handle) σ = .ok (r, σ)
@@ -102,11 +102,11 @@ theorem getAppFn_of_appFnS : ∀ (F : Nat) {h r : Handle} {σ : RState}, σ.stor
         have hk := ConLecheX86.Prove.F11.WalkPureAux.kids hwf hv
         simp only at hk
         obtain ⟨⟨-, hf3⟩, -⟩ := hk
-        have hlt : f < h := by simp only [Handle] at hf3 ⊢; omega
+        have hlt : f < h := by simp only [Handle] at hf3 ⊢; lia
         simp only [hlt, ite_true] at hs
         rw [if_pos (show etag (NodeE.app f a) = ETag.app from rfl), viewApp_def]
         rm_simp [getStore_run, hI.store, hv]
-        exact getAppFn_of_appFnS F hwf (by simp only [Handle] at hf3 hF ⊢; omega) hs
+        exact getAppFn_of_appFnS F hwf (by simp only [Handle] at hf3 hF ⊢; lia) hs
       | _ => cases hs; rfl
 
 /-- `isMinorAt` at position `q` (binder `d`): `piTele` answered `(n, b)`, the spine head of `b` is `hd` with node

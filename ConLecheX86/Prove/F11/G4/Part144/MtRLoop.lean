@@ -36,14 +36,14 @@ theorem kind_lo_toNat_eq_zero_iff {k : ClassField}
     refine ⟨fun _ => rfl, fun _ => ?_⟩
     have h0 : (BitVec.extractLsb' 0 32 (kindWord ClassField.ordinary)).toNat
         = 0 % 2 ^ 64 % 2 ^ 32 := key 0
-    omega
+    lia
   | recursive t n =>
     obtain ⟨ht, _⟩ := hk t n rfl
     refine ⟨fun h => ?_, fun h => absurd h (by intro hc; exact ClassField.noConfusion hc)⟩
     exfalso
     have h' : (BitVec.extractLsb' 0 32 (kindWord (ClassField.recursive t n))).toNat
         = ((t + 1) + n * 2 ^ 32) % 2 ^ 64 % 2 ^ 32 := key _
-    omega
+    lia
 
 omit [XHost] in
 /-- **The KIND word of a recursive field, low half**: `t + 1`, under `KindsOK`'s bound. Stated over
@@ -56,7 +56,7 @@ theorem kind_lo_recursive {t n : Nat} (ht : t + 1 < 2 ^ 32) (hn : n < 2 ^ 32) :
     simp only [BitVec.extractLsb'_toNat, BitVec.toNat_ofNat, Nat.shiftRight_zero]
   have h' : (BitVec.extractLsb' 0 32 (kindWord (ClassField.recursive t n))).toNat
       = ((t + 1) + n * 2 ^ 32) % 2 ^ 64 % 2 ^ 32 := key _
-  omega
+  lia
 
 omit [XHost] in
 /-- **The KIND word of a recursive field, high half**: the telescope length `n`. -/
@@ -68,7 +68,7 @@ theorem kind_hi_recursive {t n : Nat} (ht : t + 1 < 2 ^ 32) (hn : n < 2 ^ 32) :
     simp only [BitVec.extractLsb'_toNat, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]
   have h' : (BitVec.extractLsb' 32 32 (kindWord (ClassField.recursive t n))).toNat
       = ((t + 1) + n * 2 ^ 32) % 2 ^ 64 / 2 ^ 32 % 2 ^ 32 := key _
-  omega
+  lia
 
 omit [XHost] in
 /-- A prefix: the recursive fields among the first `m` are a prefix of those among the first `n`. -/
@@ -79,12 +79,12 @@ theorem recsUpto_prefix (x : ClassCtor) : ∀ {m n : Nat}, m ≤ n →
   | zero => exact ⟨[], by rw [Nat.le_zero.mp h]; simp⟩
   | succ n ih =>
     rcases Nat.lt_or_ge m (n + 1) with hm | hm
-    · obtain ⟨r, hr⟩ := ih (by omega)
+    · obtain ⟨r, hr⟩ := ih (by lia)
       rw [recsUpto_succ]
       cases hk : x.kinds.getD n ClassField.ordinary with
       | ordinary => exact ⟨r, by rw [hr]; simp⟩
       | recursive t tele => exact ⟨r ++ [(n, t, tele)], by rw [hr, List.append_assoc]⟩
-    · exact ⟨[], by rw [show m = n + 1 by omega]; simp⟩
+    · exact ⟨[], by rw [show m = n + 1 by lia]; simp⟩
 
 omit [XHost] in
 /-- **At most one entry per field**: `l` never runs ahead of `i`. The `r8` of every call in the body is
@@ -99,7 +99,7 @@ theorem recsUpto_length_le (x : ClassCtor) : ∀ n : Nat, (recsUpto x n).length 
     | ordinary => simpa using Nat.le_succ_of_le ih
     | recursive t tele =>
       simp only [List.length_append, List.length_cons, List.length_nil]
-      omega
+      lia
 
 omit [XHost] in
 /-- **An ordinary field adds nothing to `recs`**: the loop's `l` and `ihs` are unchanged. -/
@@ -120,10 +120,10 @@ entry of field `i`, as soon as field `i` is recursive and `i < nF`. -/
 theorem recsOf_getElem_of_recursive {x : ClassCtor} {i t tele : Nat} (hi : i < x.nF)
     (h : x.kinds.getD i .ordinary = .recursive t tele) :
     (recsOf x)[(recsUpto x i).length]? = some (i, t, tele) := by
-  obtain ⟨r, hr⟩ := recsUpto_prefix x (m := i + 1) (n := x.nF) (by omega)
+  obtain ⟨r, hr⟩ := recsUpto_prefix x (m := i + 1) (n := x.nF) (by lia)
   have e : recsOf x = (recsUpto x i ++ [(i, t, tele)]) ++ r := by
     rw [show recsOf x = recsUpto x x.nF from rfl, hr, recsUpto_recursive h]
-  rw [e, List.append_assoc, List.getElem?_append_right (by omega), Nat.sub_self]
+  rw [e, List.append_assoc, List.getElem?_append_right (by lia), Nat.sub_self]
   rfl
 
 omit [XHost] in
@@ -131,10 +131,10 @@ theorem cellsDown6 (q : BitVec 64) :
     cellsDown q 6 = (memRegion q 8 ∗ memRegion (q + 8#64) 8 ∗ memRegion (q + 16#64) 8 ∗
       memRegion (q + 24#64) 8 ∗ memRegion (q + 32#64) 8 ∗ memRegion (q + 40#64) 8) := by
   simp only [cellsDown, sepConj_emp]
-  rw [show q + 8#64 + 8#64 = q + 16#64 by bv_omega,
-    show q + 16#64 + 8#64 = q + 24#64 by bv_omega,
-    show q + 24#64 + 8#64 = q + 32#64 by bv_omega,
-    show q + 32#64 + 8#64 = q + 40#64 by bv_omega]
+  rw [show q + 8#64 + 8#64 = q + 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show q + 16#64 + 8#64 = q + 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show q + 24#64 + 8#64 = q + 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show q + 32#64 + 8#64 = q + 40#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
 
 /-- A give-up's memory: everything but the caller's own frame absorbed. Each region of the project states
 this one locally (`end_any` in five modules, `end_any_mtE` in `MtREntry`, `end_any_mtC` in `MtRConcl`);

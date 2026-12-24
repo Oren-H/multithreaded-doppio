@@ -45,7 +45,7 @@ theorem r_entry {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Ha
   xstep 2
   xstep 1
   ·
-    have h16 : x.lo.toNat + 16 ≤ s.regs.rsp.toBitVec.toNat := by omega
+    have h16 : x.lo.toNat + 16 ≤ s.regs.rsp.toBitVec.toNat := by lia
     rw [stack2 h16]
     xrun hk
     xcallRe hilp with x.toLPArgs
@@ -53,26 +53,26 @@ theorem r_entry {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Ha
     case frame =>
       exact ((s.regs.r14.toBitVec + 536#64) ↦₆₄ᵣ x.ovl) ∗ LxCells s.regs.r14.toBitVec x.lxb x.lxws ∗
         memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ R
-    case hroom => omega
+    case hroom => lia
     case hD => decide
     case hmem =>
       rw [ilpC_pre', lpMem_eq]
       simp only [callEntry, Reg64s.get64, Reg64s.set64, StoreCells2]
-      rw [show s.regs.rsp.toBitVec - 8#64 - (8 : BitVec 64) = s.regs.rsp.toBitVec - 16#64 by bv_omega,
-        show s.regs.rsp.toBitVec - 8#64 - 8#64 = s.regs.rsp.toBitVec - 16#64 by bv_omega]
+      rw [show s.regs.rsp.toBitVec - 8#64 - (8 : BitVec 64) = s.regs.rsp.toBitVec - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+        show s.regs.rsp.toBitVec - 8#64 - 8#64 = s.regs.rsp.toBitVec - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       xent
-    case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; bv_omega
+    case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => exact hdf
     case hargs =>
       simp only [callEntry, Reg64s.get64, Reg64s.set64]
       refine ⟨⟨hok, hvok, hLok, hlen, hwb, hsl⟩, ⟨hks, hvs, hn⟩, hcx, ⟨E, hE⟩, hlim, ?_⟩
-      bv_omega
+      ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hacc =>
       simp only [callEntry, Reg64s.get64, Reg64s.set64]
-      exact ⟨hacc, hvacc, hLacc, hwacc, area_eq (harea.below (n := 16) (by omega)) (by bv_omega)⟩
+      exact ⟨hacc, hvacc, hLacc, hwacc, area_eq (harea.below (n := 16) (by lia)) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))⟩
     case hstk =>
       simp only [Reg64s.get64]
-      refine ⟨hsr.within ?_, hsw.within ?_⟩ <;> bv_omega
+      refine ⟨hsr.within ?_, hsw.within ?_⟩ <;> ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hend =>
       intro ra' a' s' hends hm'
       obtain ⟨hg, h14', h15', hdf', hk'⟩ := hends
@@ -87,7 +87,7 @@ theorem r_entry {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Ha
         ConLecheX86.Prove.F5c.ILPTop.wpS_open1 fun vi' => ConLecheX86.Prove.F5c.ILPTop.wpS_open1 fun gen' =>
         ConLecheX86.Prove.F5c.ILPTop.wpS_open1 fun ws' => ConLecheX86.Prove.F5c.ILPTop.wpS_pure1 fun hφ => ?_
       obtain ⟨hrun, hok', hvok', hvacc', hstep, hlen', hsl', hlv'⟩ := hφ
-      have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by bv_omega)
+      have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
       have hgr : ConLecheX86.Hand.Lx.Grown x.st st' :=
         ⟨hok.wf2, hok'.wf2, (ConLecheX86.F2.Prove.F5c.instLPWTF2_grows hok.wf2
           (ConLecheX86.F2.Prove.F5c.ILPGo.lvOK_of_OK hLok) hd hrun).2.1⟩
@@ -96,7 +96,7 @@ theorem r_entry {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Ha
       refine top_retX st' img' vi' gen' ws' x.lxws ?_ (by first | rfl | exact hdf)
         ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl, rfl⟩
         ⟨hrun, hok', hvok', hvacc', hstep, hlen', hsl', hlx.grow hgr, hna, hlv'⟩ ?_
-      · bv_omega
+      · ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       · rw [lpMem_eq, stack2 h16]
         simp only [lpMem_eq, StoreCells2] at hm
         simp only [StoreCells2]
@@ -114,7 +114,7 @@ theorem r_entry {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Ha
       · rw [ilpXC_pre, lpMem_eq]
         simp only [StoreCells2, oOvlN]
         xsep hm
-      · omega
+      · lia
     ·
       have h1 : x.img.us.getD s.regs.rcx.toBitVec.toNat 0#32 &&& 512#32 = 0#32 := by assumption
       have hl : x.st.hasLP s.regs.rcx.toBitVec.toNat = false := by

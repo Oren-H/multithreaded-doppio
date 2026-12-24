@@ -144,7 +144,7 @@ theorem oeNames_of {R : RO} {o : BitVec 64} {gs : List GE}
       (lo32 e 0).toNat = gs[j].1.name) : OeNames R o gs := by
   intro j hjl
   obtain ⟨e, he, hl, hname⟩ := hnm j hjl
-  exact ⟨e, he, by omega, hname⟩
+  exact ⟨e, he, by lia, hname⟩
 
 theorem recsIn_of {R Ro : RO} {b : Blk} {p1 o : BitVec 64} {p : BlockShape} {gs : List GE}
     {ow : List (BitVec 64)} (hs : ShapeRd R b p1 p) (how : InRO (Ro ++ R) o ow)
@@ -163,15 +163,15 @@ theorem inRO_run {R : RO} {a : BitVec 64} {rec : List (BitVec 64)} (h : InRO R a
   obtain ⟨c, hc, o, rfl, hl, hr⟩ := h
   refine ⟨c, hc, o + i, ?_, ?_, ?_⟩
   · rw [BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  · simp only [List.length_take, List.length_drop]; omega
-  · have hmin : min L (rec.length - i) = L := by omega
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  · simp only [List.length_take, List.length_drop]; lia
+  · have hmin : min L (rec.length - i) = L := by lia
     simp only [List.length_take, List.length_drop, hmin]
     apply List.ext_getElem?
     intro k
     simp only [List.getElem?_take, List.getElem?_drop]
     by_cases hk : k < L
-    · have hk2 : i + k < rec.length := by omega
+    · have hk2 : i + k < rec.length := by lia
       have e : rec[i + k]? = c.2[o + (i + k)]? := by
         conv => lhs; rw [hr]
         simp only [List.getElem?_take, List.getElem?_drop, hk2, ↓reduceIte]
@@ -189,7 +189,7 @@ theorem tmMember_of {M : TargetMajor} {tw : List (BitVec 64)} (h : TmMemberS M t
     refine ⟨fun h3 => ?_, h1⟩
     rw [h3] at h1
     simp at h1
-    omega
+    lia
 
 theorem csNF_of {M : TargetMajor} {cw : List (BitVec 64)} (h : CsAt M.ctors cw) : CsNF M cw :=
   ⟨h.1, fun j hj => (h.2 j hj).2⟩
@@ -199,9 +199,9 @@ theorem oeTmaj_eq {R : RO} {o : BitVec 64} {ow e : List (BitVec 64)} {j : Nat} (
     (how : InRO R o ow) (hl : 1 + 4 * j + 4 ≤ ow.length) (he : InRO R (o + BitVec.ofNat 64 (8 + 32 * j)) e)
     (hel : e.length = oeWordsS) : oeTmaj e = ow.getD (1 + 4 * j + 2) 0#64 := by
   have hr := inRO_run how (1 + 4 * j) 4 hl
-  rw [show 8 * (1 + 4 * j) = 8 + 32 * j by omega] at hr
+  rw [show 8 * (1 + 4 * j) = 8 + 32 * j by lia] at hr
   have heq : e = (ow.drop (1 + 4 * j)).take 4 :=
-    hc _ _ _ he hr (by rw [hel, List.length_take, List.length_drop]; unfold oeWordsS; omega)
+    hc _ _ _ he hr (by rw [hel, List.length_take, List.length_drop]; unfold oeWordsS; lia)
   rw [heq]
   simp only [oeTmaj, List.getD_eq_getElem?_getD, List.getElem?_take, List.getElem?_drop]
   simp
@@ -216,7 +216,7 @@ theorem krecs_of {R Ro : RO} {b : Blk} {p1 o : BitVec 64} {p : BlockShape} {gs :
   · obtain ⟨e, he1, he2, he3, he4⟩ := hrs j hj'
     exact ⟨e, InRO.app he1 Ro, he2, he3, he4⟩
   · obtain ⟨e, rw, he, hel, -, -, htm, -⟩ := hoe j hjl
-    have hadr := oeTmaj_eq hc how (by rw [hol]; omega) he hel
+    have hadr := oeTmaj_eq hc how (by rw [hol]; lia) he hel
     obtain ⟨tw, cw', ht1, ht2, ht3, ht4, ht5, ht6⟩ := htm
     rw [hadr] at ht1
     exact ⟨tw, cw', ht1, ht2, tmMember_of ht3, ht4, ht5, csNF_of ht6⟩

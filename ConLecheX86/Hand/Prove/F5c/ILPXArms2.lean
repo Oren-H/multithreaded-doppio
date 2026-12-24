@@ -81,7 +81,7 @@ theorem goCbX_meets_of {V : Tables2} {dm k : Nat} (hk : XInfixAt ConLecheX86.Han
   | ind N ih =>
     have H : Hyps V dm N := ⟨cal, fun N' h => askCbX_meets hk (ih N' h)⟩
     intro x R ra t hcall hargs hacc _
-    have hmem := sysv_call_heap (by omega) hcall
+    have hmem := sysv_call_heap (by lia) hcall
     obtain ⟨hal, hdf, _⟩ := hcall
     exact (cuts V N x R ra t).runs_label (fun
       | .entry => A.entry N H x R ra t
@@ -120,13 +120,13 @@ theorem ilpGX_meets_of {V : Tables2} {dm k : Nat} (hk : XInfixAt ConLecheX86.Han
     (ilpGXC V).Meets 0 (Kraken.Labels.label! "inst_lparams_gx") := by
   intro x R ra t hcall hargs hacc hstk
   exact goCbX_meets_of hk A cal (t.regs.rsp.toBitVec.toNat + 1) x R ra t hcall
-    ⟨hargs, by have h : t.noMem.regs = t.regs := rfl; rw [h]; omega⟩ hacc hstk
+    ⟨hargs, by have h : t.noMem.regs = t.regs := rfl; rw [h]; lia⟩ hacc hstk
 
 /-- **`inst_lparams_ask` meets `ilpAskC V`**, when the walk's 29 regions hold. -/
 theorem ilpAsk_meets_of {V : Tables2} {dm k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k) (A : Arms V dm) (cal : Callees V dm) :
     (ilpAskC V).Meets 0 (Kraken.Labels.label! "inst_lparams_ask") := by
   intro x R ra t hcall hargs hacc hstk
   exact askCbX_meets hk (goCbX_meets_of hk A cal (t.regs.rsp.toBitVec.toNat + 1)) x R ra t hcall
-    ⟨hargs, by have h : t.noMem.regs = t.regs := rfl; rw [h]; omega⟩ hacc hstk
+    ⟨hargs, by have h : t.noMem.regs = t.regs := rfl; rw [h]; lia⟩ hacc hstk
 
 end ConLecheX86.Hand.Prove.F5c.ILPX

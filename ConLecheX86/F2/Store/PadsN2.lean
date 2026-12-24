@@ -33,14 +33,14 @@ theorem PadsZero2N.of_grow {st st' : Store} {img img' : StoreImg2} (hz : PadsZer
     obtain ⟨h, e, he, hend⟩ := hl
     have he0 : st.nodes[h]? = some e := by
       cases hh : st.nodes[h]? with
-      | none => have := hfresh h e he hh; ((try simp only [Handle] at *); omega)
+      | none => have := hfresh h e he hh; ((try simp only [Handle] at *); lia)
       | some e0 => have := hsub h e0 hh; rw [this] at he; cases he; rfl
     obtain ⟨e1, he1⟩ := hr
     cases hh : st.nodes[u + 1]? with
     | none =>
       have := hfresh (u + 1) e1 he1 hh
-      have hz0 := hedge h e he0 (by ((try simp only [Handle] at *); omega))
-      have hu1 : u = st.top - 1 := by ((try simp only [Handle] at *); omega)
+      have hz0 := hedge h e he0 (by ((try simp only [Handle] at *); lia))
+      have hu1 : u = st.top - 1 := by ((try simp only [Handle] at *); lia)
       rw [hu1]; exact hz0
     | some e2 => exact hz u hlt hpad0 ⟨h, e, he0, hend⟩ ⟨e2, hh⟩
   · exact hnew u hge hu hpad
@@ -66,15 +66,15 @@ theorem PadsZero2N.intern2 {st st' : Store} {v : Node} {h : Handle} {img img' : 
       rcases place_eq_or_pad st.top v with hpl | ⟨_, _, hpl⟩
       · exfalso
         exact hpu.2 (placeU st.top v) ⟨v, hdrOf st v⟩ hnode
-          ⟨by ((try simp only [Handle] at *); omega), by ((try simp only [Handle] at *); omega)⟩
+          ⟨by ((try simp only [Handle] at *); lia), by ((try simp only [Handle] at *); lia)⟩
       · rcases Nat.lt_or_ge u (st.top + 1) with h1 | h1
-        · have hu0 : u = st.top := by ((try simp only [Handle] at *); omega)
+        · have hu0 : u = st.top := by ((try simp only [Handle] at *); lia)
           subst hu0
-          have := hpad (by rw [htop]; ((try simp only [Handle] at *); omega))
+          have := hpad (by rw [htop]; ((try simp only [Handle] at *); lia))
           rw [htop] at this; rw [this]; rfl
         · exfalso
           exact hpu.2 (placeU st.top v) ⟨v, hdrOf st v⟩ hnode
-            ⟨by ((try simp only [Handle] at *); omega), by ((try simp only [Handle] at *); omega)⟩
+            ⟨by ((try simp only [Handle] at *); lia), by ((try simp only [Handle] at *); lia)⟩
 
 theorem PadsZero2N.intern2_ok {st st' : Store} {v : Node} {h : Handle} {img img' : StoreImg2}
     (hok : StoreImgOK2 st img) (hedge : TopEdgeZ2 st img.us) (hi : st.intern2 v = some (h, st')) (hg : Grow2 img img')
@@ -90,8 +90,8 @@ theorem PadsZero2N.hot_ok {st st' : Store} {v : Node} {h : Handle} {img img' : S
 /-- A node that is not 12 bytes has at least two units (every node: `Node.units`). -/
 theorem two_le_units (v : Node) : 2 ≤ v.units := by
   unfold Node.units; split
-  · omega
-  · have := Node.units_pos v; unfold Node.units at this; rename_i hs; rw [if_neg hs] at this; omega
+  · lia
+  · have := Node.units_pos v; unfold Node.units at this; rename_i hs; rw [if_neg hs] at this; lia
 
 /-- **`TopEdgeZ2` after `intern2`**: on a hit the store and the units below its top are unchanged; on a miss the
 new top is the new node's end, and no node ends one unit below it. -/
@@ -101,7 +101,7 @@ theorem TopEdgeZ2.intern2 {st st' : Store} {v : Node} {h : Handle} {img img' : S
   rcases ConLecheX86.Link.intern2_cases hi with ⟨-, hst⟩ | ⟨-, -, -, rfl, rfl⟩
   · rw [hst]
     intro g e he hend
-    rw [hg.old (st.top - 1) (by rw [htop]; ((try simp only [Handle] at *); omega))]
+    rw [hg.old (st.top - 1) (by rw [htop]; ((try simp only [Handle] at *); lia))]
     exact hedge g e he hend
   · intro g e he hend
     exfalso
@@ -111,8 +111,8 @@ theorem TopEdgeZ2.intern2 {st st' : Store} {v : Node} {h : Handle} {img img' : S
     have hpl := top_le_place st.top v
     have hv2 := two_le_units v
     split at he
-    · rename_i hk; cases he; ((try simp only [Handle] at *); omega)
-    · have := (hwf.span g e he).2; ((try simp only [Handle] at *); omega)
+    · rename_i hk; cases he; ((try simp only [Handle] at *); lia)
+    · have := (hwf.span g e he).2; ((try simp only [Handle] at *); lia)
 
 /-! ## The chunk makers -/
 
@@ -133,7 +133,7 @@ theorem PadsZero2N.internP2 {st st' : Store} {v : Node} {g : Handle} {img img' :
     obtain ⟨e1, he1⟩ := hr
     have hsp := (hwf.span (u + 1) e1 he1).2
     have hpos := Node.units_pos e1.node
-    have hlt : u < st.top := by ((try simp only [Handle] at *); omega)
+    have hlt : u < st.top := by ((try simp only [Handle] at *); lia)
     rw [hg.old u (by rw [htop]; exact hlt)]
     exact hz u hlt hpad' hl ⟨e1, he1⟩
 
@@ -154,12 +154,12 @@ theorem TopEdgeZ2.internP2 {st st' : Store} {v : Node} {g : Handle} {img img' : 
     rw [htop2] at hend ⊢
     rcases place_eq_or_pad st.top v with hpl | ⟨_, _, hpl⟩
     · rw [hpl] at hend ⊢
-      rw [hg.old (st.top - 1) (by rw [htop]; ((try simp only [Handle] at *); omega))]
+      rw [hg.old (st.top - 1) (by rw [htop]; ((try simp only [Handle] at *); lia))]
       exact hedge h e he hend
     · rw [hpl]
-      have h0 := hpad (by rw [htop, hpl]; omega)
+      have h0 := hpad (by rw [htop, hpl]; lia)
       rw [htop] at h0
-      rw [show st.top + 1 - 1 = st.top by omega, h0]
+      rw [show st.top + 1 - 1 = st.top by lia, h0]
       rfl
 
 def PadsOK2 (st : Store) (us : List (BitVec 32)) : Prop := PadsZero2N st us ∧ TopEdgeZ2 st us
@@ -171,7 +171,7 @@ theorem PadsOK2.frame {st st' : Store} {us us' : List (BitVec 32)} (hz : PadsOK2
   refine ⟨fun u hu hp hl hr => ?_, fun h e he hend => ?_⟩
   · rw [hus u hu]
     exact hz.1 u hu hp hl hr
-  · rw [hus (st.top - 1) (by ((try simp only [Handle] at *); omega))]
+  · rw [hus (st.top - 1) (by ((try simp only [Handle] at *); lia))]
     exact hz.2 h e he hend
 
 /-- **A maker keeps it** (`intern2` with the maker's `Pad02`). -/

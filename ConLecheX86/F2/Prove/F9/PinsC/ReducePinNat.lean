@@ -112,7 +112,7 @@ theorem lps_addr_env (bb w : BitVec 64) :
   have hlt := w.isLt
   simp only [BitVec.toNat_shiftLeft, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, fld,
     Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 theorem pm_true_env {hs : List (BitVec 32)} {p : Nat} {ws : List (BitVec 64)} {lim o : Nat} {c : CInfoH}
     (hc : CRecOK ws lim o c) (hlim : lim ≤ ws.length) (h0 : hslot hs (p + 3) = 0)
@@ -154,7 +154,7 @@ theorem zext_u32 {v : Nat} (hv : v < 2 ^ 32) :
     BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.ofNat 64 v)) = BitVec.ofNat 64 v := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! ## The regions -/
 

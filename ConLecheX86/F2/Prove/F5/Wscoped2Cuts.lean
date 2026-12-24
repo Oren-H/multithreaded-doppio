@@ -154,7 +154,7 @@ omit [XHost] in
 theorem slotIx_lt (cur : Nat) : slotIx cur < wscWords := by
   unfold slotIx wscWords
   have := Nat.mod_lt (11400714819323198485 * cur) (show 0 < 2 ^ 64 by decide)
-  omega
+  lia
 
 omit [XHost] in
 /-- The mask `-8` clears the low three bits. -/
@@ -163,7 +163,7 @@ theorem and_m8_toNat (y : BitVec 64) : (y &&& 18446744073709551608#64).toNat = 8
   have hm : (18446744073709551608#64).toNat = (2 ^ 61 - 1) <<< 3 := by decide
   rw [hm, and_mask]
   have := y.isLt
-  omega
+  lia
 
 omit [XHost] in
 /-- **The slot offset of the text**: `(K * rdi) >>> 40 &&& -8` is the byte `8 * slotIx rdi` of the table. -/
@@ -181,8 +181,8 @@ theorem slotAddr_off (S : BitVec 64) (cur : Nat) :
   have := slotIx_lt cur
   unfold slotAddr wscWords at *
   rw [show S + 37748736#64 + BitVec.ofNat 64 (8 * slotIx cur) - (S + 37748736#64) =
-      BitVec.ofNat 64 (8 * slotIx cur) by bv_omega, BitVec.toNat_ofNat]
-  omega
+      BitVec.ofNat 64 (8 * slotIx cur) by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), BitVec.toNat_ofNat]
+  lia
 
 omit [XHost] in
 /-- The word `cur | c << 32` written at `wscoped_go__out1`: its halves are `cur` and `c`. -/
@@ -191,10 +191,10 @@ theorem word_halves {c cur : Nat} (hc : c < 2 ^ 32) (hcur : cur < 2 ^ 32) (r : B
       ConLecheX86.Prove.Lvl.LvlC.hi32 (r <<< 32 ||| BitVec.ofNat 64 cur) = c := by
   have e : (r <<< 32 ||| BitVec.ofNat 64 cur).toNat = 2 ^ 32 * c + cur := by
     rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, BitVec.toNat_ofNat, hr, Nat.shiftLeft_eq,
-      Nat.mod_eq_of_lt (show cur < 2 ^ 64 by omega), Nat.mod_eq_of_lt (show c * 2 ^ 32 < 2 ^ 64 by omega),
+      Nat.mod_eq_of_lt (show cur < 2 ^ 64 by lia), Nat.mod_eq_of_lt (show c * 2 ^ 32 < 2 ^ 64 by lia),
       Nat.mul_comm, Nat.two_pow_add_eq_or_of_lt hcur]
   unfold ConLecheX86.Prove.Lvl.LvlC.lo32 ConLecheX86.Prove.Lvl.LvlC.hi32
   rw [e]
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.F5.Wscoped2

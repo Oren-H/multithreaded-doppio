@@ -25,7 +25,7 @@ namespace ConLecheX86.F2.Compose.FrPost.AreasZero
 
 def tableAreas (M : LMap) (inl : Nat) : List (Nat × Nat) :=
   [(2490368, 147456), (W_LVCNT, C_LVCNT_BYTES), (W_FMASK, C_FMASK_BYTES), (W_OVL, 16 * C_OVL), (W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG), (W_WSC, C_WSC_BYTES),
-   (W_CTX_SER, 1572864), (56623104, 1081344), (W_OVLREC, C_OVLREC), (W_PN, C_PN), (276824064, 58720256), (W_LLQ, C_LLQ_BYTES),
+   (W_CTX_SER, 1572864), (56623104, 1081344), (56098816, 524288), (M.x2, ConLecheX86.Hand.Prove.F0.X2Layout.C_X2_PBYTES), (W_OVLREC, C_OVLREC), (W_PN, C_PN), (276824064, 58720256), (W_LLQ, C_LLQ_BYTES),
    (M.rulet, 16 * 2 ^ M.sideMaxLog), (M.leqv, 16 * 2 ^ M.sideMaxLog), (M.walk, C_WALK_KINDS * C_WALK_BYTES), (M.ib, M.cIb), (M.env, M.cEnv),
    (M.pair, 32 * 2 ^ M.pairMaxLog), (M.xmap, 8 * 2 ^ M.xmapMaxLog), (M.lmemo, 32 * 2 ^ C_LOCAL_MAXLOG),
    (M.ask, ConLecheX86.Hand.Prove.F0.AskLayout.C_ASK_BYTES), (M.pwm, ConLecheX86.Hand.Prove.F0.PwmLayout.C_PWM_BYTES), (M.pair2, ConLecheX86.Hand.Prove.F0.Pair2Layout.C_PAIR2_BYTES),
@@ -45,7 +45,7 @@ def AreasZ (a : CallArgs) : SepProp := zeroAreas (Wof a) (zeroList (mapOf a) a.b
 /-- The part of the list that the cap words' share holds. -/
 def capAreas (M : LMap) (inl : Nat) : List (Nat × Nat) :=
   [instArea M inl, (M.pwm, ConLecheX86.Hand.Prove.F0.PwmLayout.C_PWM_BYTES), (W_CTX_SER, 1572864), (M.ask, ConLecheX86.Hand.Prove.F0.AskLayout.C_ASK_BYTES), (56623104, 1081344),
-   (M.pair2, ConLecheX86.Hand.Prove.F0.Pair2Layout.C_PAIR2_BYTES), (58265664, 64)]
+   (M.pair2, ConLecheX86.Hand.Prove.F0.Pair2Layout.C_PAIR2_BYTES), (58265664, 64), (M.x2, ConLecheX86.Hand.Prove.F0.X2Layout.C_X2_PBYTES), (56098816, 524288)]
 
 /-- Two parts, each with a rest. -/
 theorem sep_any2 {P P' Q Q' : SepProp} (h1 : P ⊢ P' ∗ anyHeap) (h2 : Q ⊢ Q' ∗ anyHeap) : P ∗ Q ⊢ (P' ∗ Q') ∗ anyHeap := by
@@ -118,20 +118,36 @@ theorem later_area (W : BitVec 64) : ConLecheX86.Hand.Kept.FrLater.entryZ W ⊢ 
   rw [← words_area W 58265664 8 64 rfl]
   exact sepConj_mono_right (entails_anyHeap _)
 
-/-- **The cap words' share holds its seven areas.** -/
+theorem take_x2 (a b c x : SepProp) : a ∗ b ∗ c ∗ x ⊢ x ∗ anyHeap := by
+  refine entails_trans (Entails.of_eq (by ac_rfl : _ = x ∗ (a ∗ b ∗ c))) ?_
+  exact sepConj_mono_right (entails_anyHeap _)
+
+theorem x2_area (M : LMap) (W : BitVec 64) :
+    ConLecheX86.F2.Prove.Kept.SecondX.X2Cells W (ConLecheX86.F2.Prove.Kept.SecondX.x2Entry (at' W M.x2)) ⊢
+      zeroAreas W [(M.x2, ConLecheX86.Hand.Prove.F0.X2Layout.C_X2_PBYTES)] ∗ anyHeap := by
+  rw [← words_area W M.x2 (2 ^ ConLecheX86.F2.Prove.Kept.SecondX.x2Lg) _ (by decide)]
+  unfold ConLecheX86.F2.Prove.Kept.SecondX.X2Cells ConLecheX86.F2.Prove.Kept.SecondX.x2Entry
+  exact take_x2 _ _ _ _
+
+theorem spare_area (W : BitVec 64) : ((W + 56098816#64) ↦₆₄* List.replicate ConLecheX86.Prove.Kept.SPARE_WORDS 0#64) ⊢ zeroAreas W [(56098816, 524288)] ∗ anyHeap := by
+  refine entails_trans (Entails.of_eq (words_area W 56098816 ConLecheX86.Prove.Kept.SPARE_WORDS 524288 (by rw [ConLecheX86.Prove.Kept.SPARE_WORDS_eq]))) ?_
+  exact entails_trans (Entails.of_eq (sepConj_emp _).symm) (sepConj_mono_right (entails_anyHeap _))
+
+theorem group_last (a b c l x s : SepProp) : ((a ∗ b) ∗ (c ∗ l)) ∗ (x ∗ s) = a ∗ b ∗ c ∗ l ∗ x ∗ s := by ac_rfl
+
 theorem capLay_areas (M : LMap) (W : BitVec 64) (inl L : Nat) :
     ConLecheX86.F2.Compose.FrPost.FrameJ5.CapLay M W inl L ⊢ zeroAreas W (capAreas M inl) ∗ anyHeap := by
   unfold ConLecheX86.F2.Compose.FrPost.FrameJ5.CapLay capAreas
-  rw [cons_area, cons_area W (M.pwm, _), cons_area W (W_CTX_SER, _), cons_area W (M.ask, _), cons_area W (56623104, _), cons_area W (M.pair2, _)]
+  rw [cons_area, cons_area W (M.pwm, _), cons_area W (W_CTX_SER, _), cons_area W (M.ask, _), cons_area W (56623104, _), cons_area W (M.pair2, _), cons_area W (58265664, _), cons_area W (M.x2, _)]
   refine sep_drop (sep_any2 (inst_area M W inl) (sep_drop (sep_any2 ?_ ?_)))
   · rw [← words_area W M.pwm ConLecheX86.Hand.Kept.FrPwm.PWM_WORDS _ ConLecheX86.Hand.Prove.F0.PwmLayout.pwm_bytes]
     exact sepConj_mono_right (entails_anyHeap _)
   · refine sep_any2 (sep_drop_right (ctx_area W)) ?_
-    rw [← sepConj_assoc (zeroAreas W [(M.ask, _)])]
-    refine sep_any2 (sep_any2 ?_ (ask_area W _)) ?_
+    refine entails_trans ?_ (sepConj_mono_left (Entails.of_eq (group_last _ _ _ _ _ _)))
+    refine sep_any2 (sep_any2 (sep_any2 ?_ (ask_area W _)) ?_) (sep_any2 (x2_area M W) (spare_area W))
     · rw [← words_area W M.ask ConLecheX86.Hand.Kept.FrAsk.ASK_WORDS _ (by rw [ConLecheX86.Hand.Kept.FrAsk.ASK_WORDS_eq]; rfl)]
       exact entails_trans (Entails.of_eq (sepConj_emp _).symm) (sepConj_mono_right (entails_anyHeap _))
-    · refine sep_any2 ?_ (later_area W)
+    · refine sep_any2 ?_ (sep_drop_right (later_area W))
       rw [← words_area W M.pair2 ConLecheX86.Hand.Kept.FrHome.HOME_WORDS _ ConLecheX86.Hand.Kept.FrHome.home_bytes]
       exact sepConj_mono_right (entails_anyHeap _)
 
@@ -161,10 +177,10 @@ theorem frFJ5_areas [XHost] (a : CallArgs) : ConLecheX86.F2.Compose.FrPost.Frame
 
 /-! ## The areas' places -/
 
-/-- The small map's numbers: 29 areas. -/
+/-- The small map's numbers: 31 areas. -/
 def smallNumbers : List (Nat × Nat) :=
     [(2490368, 147456), (2785280, 65536), (2850816, 262144), (4194304, 16777216), (20971520, 16777216), (37748736, 16777216),
-     (54525952, 1572864), (56623104, 1081344), (67108864, 201326592), (268435456, 8388608), (276824064, 58720256), (520093696, 16777216),
+     (54525952, 1572864), (56623104, 1081344), (56098816, 524288), (ConLecheX86.Hand.Prove.F0.X2Layout.W_X2_SM, ConLecheX86.Hand.Prove.F0.X2Layout.C_X2_PBYTES), (67108864, 201326592), (268435456, 8388608), (276824064, 58720256), (520093696, 16777216),
      (536870912, 16777216), (553648128, 16777216), (587202560, 16777216), (1056964608, 16777216), (922746880, 134217728),
      (2751463424, 134217728), (2885681152, 268435456), (3154116608, 67108864), (7516192768, 33554432), (7549747200, 16777216), (7583301632, 268435456),
      (8589934592, 536870912), (9126805504, 67108864), (9193914368, 536870912), (9730785280, 268435456), (9999220736, 268435456), (58265664, 64)]
@@ -172,7 +188,7 @@ def smallNumbers : List (Nat × Nat) :=
 /-- `tableAreas` with the two side tables' logs as arguments. -/
 def tableAreasAt (M : LMap) (t1 t2 : Nat) : List (Nat × Nat) :=
   [(2490368, 147456), (W_LVCNT, C_LVCNT_BYTES), (W_FMASK, C_FMASK_BYTES), (W_OVL, 16 * C_OVL), (W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG), (W_WSC, C_WSC_BYTES),
-   (W_CTX_SER, 1572864), (56623104, 1081344), (W_OVLREC, C_OVLREC), (W_PN, C_PN), (276824064, 58720256), (W_LLQ, C_LLQ_BYTES),
+   (W_CTX_SER, 1572864), (56623104, 1081344), (56098816, 524288), (M.x2, ConLecheX86.Hand.Prove.F0.X2Layout.C_X2_PBYTES), (W_OVLREC, C_OVLREC), (W_PN, C_PN), (276824064, 58720256), (W_LLQ, C_LLQ_BYTES),
    (M.rulet, 16 * 2 ^ M.sideMaxLog), (M.leqv, 16 * 2 ^ M.sideMaxLog), (M.walk, C_WALK_KINDS * C_WALK_BYTES), (M.ib, M.cIb), (M.env, M.cEnv),
    (M.pair, 32 * 2 ^ M.pairMaxLog), (M.xmap, 8 * 2 ^ M.xmapMaxLog), (M.lmemo, 32 * 2 ^ C_LOCAL_MAXLOG),
    (M.ask, ConLecheX86.Hand.Prove.F0.AskLayout.C_ASK_BYTES), (M.pwm, ConLecheX86.Hand.Prove.F0.PwmLayout.C_PWM_BYTES), (M.pair2, ConLecheX86.Hand.Prove.F0.Pair2Layout.C_PAIR2_BYTES),
@@ -198,7 +214,7 @@ theorem instArea_small (L inl : Nat) : (instArea (small L) inl).1 = 570425344 �
       (ConLecheX86.Hand.Prove.F0.MemoLayout.lgSideM_range (M := small L) (show C_SIDE_MINLOG ≤ C_SIDE_MAXLOG_SM by decide) inl).2
   have h' : 2 ^ lgInstM (small L) inl ≤ 2 ^ 20 := Nat.pow_le_pow_right (by decide) h
   show 8 * (2 ^ lgInstM (small L) inl + 2 ^ lgInstM (small L) inl) ≤ 16777216
-  omega
+  lia
 
 theorem lgT_le (y mn mx : Nat) : ConLecheX86.Prove.F0.Layout.logOf y mn mx ≤ mx := Nat.min_le_right _ _
 
@@ -212,25 +228,25 @@ theorem zeroList_place {M : LMap} {L : Nat} (hM : M.Is L) (inl : Nat) : ∀ p �
       have h' : 2 ^ lgInstM full inl ≤ 2 ^ 21 := Nat.pow_le_pow_right (by decide) h
       have h2 : W_INST + 2 ^ 25 ≤ W_END := by decide
       show W_INST + 8 * (2 ^ lgInstM full inl + 2 ^ lgInstM full inl) ≤ L
-      omega
+      lia
     · obtain ⟨h1, h2⟩ := instArea_small L inl
       have h3 : 570425344 + 16777216 ≤ W_SMALL_MIN := by decide
-      omega
+      lia
   · rcases hM with ⟨rfl, hL⟩ | ⟨rfl, hL, -⟩
     · have h1 : 2 ^ lgT1M full inl ≤ 2 ^ 29 := Nat.pow_le_pow_right (by decide) (lgT_le _ _ _)
       have h2 : 2 ^ lgT2M full inl ≤ 2 ^ 30 := Nat.pow_le_pow_right (by decide) (lgT_le _ _ _)
       simp only [tableAreas, List.mem_cons, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-      case inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inl =>
+      rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+      case inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inl =>
         refine ⟨by show 2097152 ≤ W_T1M; decide, ?_⟩
         have h3 : W_T1M + 8 * 2 ^ 29 ≤ W_END := by decide
         show W_T1M + 8 * 2 ^ lgT1M full inl ≤ L
-        omega
-      case inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inl =>
+        lia
+      case inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inl =>
         refine ⟨by show 2097152 ≤ W_T2M; decide, ?_⟩
         have h3 : W_T2M + 8 * 2 ^ 30 ≤ W_END := by decide
         show W_T2M + 8 * 2 ^ lgT2M full inl ≤ L
-        omega
+        lia
       all_goals exact ⟨by decide, Nat.le_trans (by decide) hL⟩
     · rw [tableAreas_small] at hp
       have h : ∀ p ∈ smallNumbers, 2097152 ≤ p.1 ∧ p.1 + p.2 ≤ W_SMALL_MIN := by decide
@@ -245,7 +261,7 @@ theorem zeroList_apart {M : LMap} {L : Nat} (hM : M.Is L) (inl : Nat) : ∀ p �
     · exact Or.inr (by rw [(instArea_small L inl).1]; decide)
   · rcases hM with ⟨rfl, -⟩ | ⟨rfl, -, -⟩
     · simp only [tableAreas, List.mem_cons, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+      rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
       all_goals first
         | exact Or.inr (by dsimp only; decide)
         | exact Or.inl (by dsimp only; decide)

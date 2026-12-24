@@ -51,7 +51,7 @@ theorem stepKeeps (L : Lim2) {P : WmP} (hF : FnsOK P) (hN : NatExtF2 P) (hZ : Fn
 /-- **`FnsOK` for the models of `wm_force`, `wm_inst` and `wm_lv`**: `lr` the walk that puts levels and values in at once. What is left is asked of the iota step, the
 rule on all its arguments, the counts' table and the knot. -/
 theorem fnsOK_of {P : WmP} {lr : Handle → Handle → Array Handle → RM Handle} (hlr : LrOK (LvS P.fe) lr) (hforce : P.C.force = wmForceHF2 lr) (hinst : P.C.inst = wmInstHF2 lr)
-    (hlv : P.C.lv = wmLvHF2 P.fe)
+    (hlv : P.C.lv = fun t L => asks (wmLvHF2 P.fe t L))
     (hov : ∀ n c, P.fe.base.consts.toList.find? (fun c => c.cv.name == n) = some c → P.fe.ovl.find? (fun c => c.cv.name == n) = none)
     (askRaw : ∀ {c : Handle} {σ : RState} {v : Bool} {σ' : RState}, P.C.askRaw c σ = .ok (v, σ') → σ'.store = σ.store)
     (iota : ∀ {d : Nat} {c us : Handle} {ci : CInfoH} {x : Handle} {σ : RState} {v : IotaAns} {σ' : RState}, P.C.iota d c us ci x σ = .ok (v, σ') →
@@ -72,7 +72,7 @@ theorem fnsOK_of {P : WmP} {lr : Handle → Handle → Array Handle → RM Handl
     exact fun hwf hw h1 hs hV hg => inst_lawF2 hlr hr hwf hw h1 hs hV hg
   lv := fun {t L σ v σ'} hr => by
     rw [hlv] at hr
-    exact fun hwf hT h1 _ hL h2 => lv_lawF2 hov hr hwf hT h1 hL h2
+    exact fun hwf hT h1 _ hL h2 => lv_lawF2 (σ := σ.asked) hov hr hwf hT h1 hL h2
   askRaw := askRaw
   iota := iota
   iotaRec := iotaRec

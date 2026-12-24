@@ -45,7 +45,7 @@ theorem chunk_run (b : BitVec 64) (ws : List (BitVec 64)) (o L : Nat) (h : o + L
       ((b + BitVec.ofNat 64 (8 * o) + BitVec.ofNat 64 (8 * L)) ↦₆₄ᵣ* (ws.drop o).drop L)) := by
   rw [wordsRO_split b ws o, wordsRO_split _ (ws.drop o) L]
   simp only [List.length_take, List.length_drop]
-  rw [Nat.min_eq_left (by omega), Nat.min_eq_left (by omega)]
+  rw [Nat.min_eq_left (by lia), Nat.min_eq_left (by lia)]
 
 /-- **A copy of a run of a chunk**, the chunk staying whole. -/
 theorem chunk_take (b : BitVec 64) (ws : List (BitVec 64)) (o : Nat) (rec : List (BitVec 64))

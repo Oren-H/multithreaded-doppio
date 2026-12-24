@@ -1,6 +1,7 @@
 import ConLecheX86.F2.Prove.Head.RoomR
 import ConLecheX86.F2.Prove.Head.Ends
 import ConLecheX86.F2.Prove.F7.Whnf
+import ConLecheX86.F2.Prove.Head.AsksK
 
 open Kraken.X64
 
@@ -28,7 +29,7 @@ omit [XHost] in
 /-- A handle kept in the lower half. -/
 theorem lo_of {r : BitVec 64} {v : Nat} (h : r.toNat = v) (hv : v < 2 ^ 32) : BitVec.setWidth 64 (BitVec.setWidth 32 r) = BitVec.ofNat 64 v := by
   apply BitVec.eq_of_toNat_eq
-  rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, h, BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, h, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem view_okE {σ : RState} {h : Handle} {v : NodeE} (hv : σ.store.viewE? h = some v) : viewE h σ = .ok (v, σ) := by
@@ -49,7 +50,7 @@ theorem old_run {s : MS} {σ σ1 σ2 : RState} {e1 : Handle} {o : Option Handle}
     rOldF2 (runP K C n y) s σ = (match o with
       | some v => takeM >>= fun _ => M3c.isLitH v >>= fun b => if b = true then pure (Lab.ret false, { s with t := v, n := s.n - 1 })
           else pure (Lab.again, { s with t := v, n := s.n - 1 })
-      | none => M3c.unfoldDefinitionHF2 y.fe e1 >>= fun o => match o with
+      | none => asks (M3c.unfoldDefinitionHF2 y.fe e1) >>= fun o => match o with
         | some v => takeM >>= fun _ => pure (Lab.again, { s with t := v, n := s.n - 1 })
         | none => takeM >>= fun _ => pure (Lab.ret false, { s with t := e1, n := s.n - 1 }) : RM Next) σ2 := by
   unfold rOldF2
@@ -85,7 +86,7 @@ set_option maxHeartbeats 16000000 in
 theorem r_old {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (runP K C n y)) (falls : StepFalls L (runP K C n y)) (hend : EndsAt t R post)
     (hwc : (whnfCoreC (KView.withEnv W) K n).Meets 0 (Kraken.Labels.label! "whnf_core")) {nr nu : Nat} (hnr : nr + 48 ≤ cStackSlack) (hnu : nu + 48 ≤ cStackSlack)
     (hrn : (ConLecheX86.F2.Prove.F7.Whnf.rnC (KView.withEnv W) K nr n).Meets 0 (Kraken.Labels.label! "reduce_nat"))
-    (hud : (ConLecheX86.F2.Prove.F7.Whnf.udC (KView.withEnv W) nu).Meets 0 (Kraken.Labels.label! "unfold_def")) (g : G W) :
+    (hud : (asksUnfoldC (KView.withEnv W) nu).Meets 0 (Kraken.Labels.label! "asks_unfold")) (g : G W) :
     (cuts L hs K C wm n y R ra t b M).Region post (.lab .old g) := by
   xenter hk
   have h : Facts L hs K C wm n y t b M .old g s := hpre
@@ -98,9 +99,9 @@ theorem r_old {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (runP
   have hbx : s.regs.rbx.toBitVec = BitVec.ofNat 64 g.s.t := h.head
   have hl : LiveE g.σ.store g.s.t := live_of_dec h.safe.at'.1
   obtain ⟨-, h3, -, -, h32⟩ := live_facts h.rep.1 hl
-  have hbn : s.regs.rbx.toBitVec.toNat = g.s.t := by rw [hbx, BitVec.toNat_ofNat]; omega
+  have hbn : s.regs.rbx.toBitVec.toNat = g.s.t := by rw [hbx, BitVec.toNat_ofNat]; lia
   obtain ⟨hal, hlo, harea⟩ := h.stk h.rsp (u := 0) (by decide)
-  have hφ64 : g.φ < 2 ^ 64 := by have := h.fuel; have := h.run.top; unfold fuelTop at *; omega
+  have hφ64 : g.φ < 2 ^ 64 := by have := h.fuel; have := h.run.top; unfold fuelTop at *; lia
   have hdw : g.w.d.toNat = y.a.d := by rw [h.hw.d, BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt h.run.d
   have hfin : ∀ (l' : Lab) (v : Handle) (σ' : RState) (x' : KImg (KView.withEnv W)) (φ' : Nat), (l' = .again ∨ l' = .ret false) →
       rOldF2 (runP K C n y) g.s g.σ = .ok ((l', { g.s with t := v, n := g.s.n - 1 }), σ') → LiveE σ'.store v → KRep (KView.withEnv W) y.fe x' σ' →
@@ -155,8 +156,8 @@ theorem r_old {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (runP
       intro h2
       have h3 : (BitVec.ofNat 64 g.φ).ult 2#64 = true := by rw [BitVec.ult]; simpa using h2
       rw [h3] at hlt; cases hlt
-    rw [BitVec.toNat_ofNat] at h1; omega
-  have hn0 : ¬ g.s.n = 0 := by have := h.units; omega
+    rw [BitVec.toNat_ofNat] at h1; lia
+  have hn0 : ¬ g.s.n = 0 := by have := h.units; lia
   rw [show BitVec.ofNat 64 g.φ - 2#64 = BitVec.ofNat 64 (g.φ - 2) from (ofNat_sub_u hge hφ64).symm]
   xcallK hwc with (⟨y.S, y.B, y.fe, hs.setTop g.x (s.regs.rbp.toBitVec + 136#64), gvS g.σ, g.φ - 2, y.e, y.lo, y.lim, ⟨g.s.t, false, y.a.d⟩⟩ : KArgs (KView.withEnv W) ConLecheX86.Prove.F7.HFD) (frame := F1)
   case hmem => simp only [KAt, KnotWords, ConLecheX86.Prove.F7.LimitCell, ConLecheX86.Prove.F7.FuelCell, ConLecheX86.Prove.F7.TowerCell, ← h.rsp, ← h14']; xent
@@ -165,7 +166,7 @@ theorem r_old {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (runP
   case hregs =>
     refine ⟨?_, rfl, hdw, hl0⟩
     show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rbx.toBitVec)).toNat = g.s.t
-    rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hbn]; omega
+    rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hbn]; lia
   case hrep => exact hrep0
   case hn => exact Nat.le_trans (Nat.sub_le _ _) (h.le_n (by decide))
   case htop => exact Nat.le_trans (Nat.sub_le _ _) (Nat.le_trans h.fuel h.run.top)
@@ -197,10 +198,10 @@ theorem r_old {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (runP
     case hregs =>
       refine ⟨?_, hdw, hlv1⟩
       show (BitVec.setWidth 64 (BitVec.setWidth 32 s1.regs.rax.toBitVec)).toNat = e1
-      rw [hlo1, BitVec.toNat_ofNat]; omega
+      rw [hlo1, BitVec.toNat_ofNat]; lia
     case hrep => exact hrep1
-    case hn => show φ1 ≤ n; have := h.le_n (by decide); omega
-    case htop => show φ1 ≤ fuelTop; have := h.fuel; have := h.run.top; omega
+    case hn => show φ1 ≤ n; have := h.le_n (by decide); lia
+    case htop => show φ1 ≤ fuelTop; have := h.fuel; have := h.run.top; lia
     case hlo => exact h.run.slack
     case hneed => exact (h.stk h.rsp hnr).2.1
     case hacc => exact KAcc.of_geom hacc0 hgeo1
@@ -228,7 +229,7 @@ theorem r_old {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (runP
         obtain ⟨hr2, hlv2⟩ : s2.regs.rax.toBitVec.toNat = v ∧ LiveE σ2.store v := hres2
         obtain ⟨j0, j3, -, -, j32⟩ := live_facts hrep2.1 hlv2
         have hlo2 := lo_of hr2 j32
-        have hvn : (BitVec.ofNat 64 v).toNat = v := by rw [BitVec.toNat_ofNat]; omega
+        have hvn : (BitVec.ofNat 64 v).toNat = v := by rw [BitVec.toNat_ofNat]; lia
         obtain ⟨vv, hvv⟩ := Option.isSome_iff_exists.1 hlv2
         have ht : BitVec.setWidth 32 (BitVec.setWidth 8 (x2.img.us.getD v 0#32)) = BitVec.ofNat 32 (tagOf (.e vv)) :=
           ConLecheX86.F2.Prove.F7.Infer.Body.App.tag_val hrep2.1.arena hvv
@@ -251,7 +252,7 @@ theorem r_old {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (runP
             dsimp only
             rw [takeM_bind, runBind (lit_run (σ := tkS σ2) (by rw [tkS_store]; exact hvv))]
             cases vv <;> first | rfl | (exfalso; revert a2 a3; simp [tagOf]; done)
-          have hd := hfin .again v (tkS σ2) (hs.setTop x2 (s.regs.rbp.toBitVec + 24880#64)) φ2 (.inl rfl) hrun3 hlv2' hrep2' hgeo2' hext2' (by omega) hpk2'
+          have hd := hfin .again v (tkS σ2) (hs.setTop x2 (s.regs.rbp.toBitVec + 24880#64)) φ2 (.inl rfl) hrun3 hlv2' hrep2' hgeo2' hext2' (by lia) hpk2'
           xcut (.lab .again ⟨{ g.s with t := v, n := g.s.n - 1 }, tkS σ2, (hs.setTop x2 (s.regs.rbp.toBitVec + 24880#64)), φ2, g.w⟩)
           case pre =>
             refine (Did.out keeps falls h (hd _ ?_ ?_ ?_ ?_ ?_ ?_ ?_)).1
@@ -270,7 +271,7 @@ theorem r_old {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (runP
           exact j0 hr2'.symm
         · rename_i a2 _
           rw [hlo2, hvn, ht] at a2
-          have hd := hfin (.ret false) v (tkS σ2) (hs.setTop x2 (s.regs.rbp.toBitVec + 24880#64)) φ2 (.inr rfl) (hlit (.inl a2)) hlv2' hrep2' hgeo2' hext2' (by omega) hpk2'
+          have hd := hfin (.ret false) v (tkS σ2) (hs.setTop x2 (s.regs.rbp.toBitVec + 24880#64)) φ2 (.inr rfl) (hlit (.inl a2)) hlv2' hrep2' hgeo2' hext2' (by lia) hpk2'
           xcut (.lab (.ret false) ⟨{ g.s with t := v, n := g.s.n - 1 }, tkS σ2, (hs.setTop x2 (s.regs.rbp.toBitVec + 24880#64)), φ2, g.w⟩)
           case pre =>
             refine (Did.out keeps falls h (hd _ ?_ ?_ ?_ ?_ ?_ ?_ ?_)).1
@@ -286,7 +287,7 @@ theorem r_old {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (runP
               rfl rfl rfl rfl rfl (fun e => by cases e) (fun _ => ⟨rfl, rfl⟩))).2
         · rename_i a2 _
           rw [hlo2, hvn, ht] at a2
-          have hd := hfin (.ret false) v (tkS σ2) (hs.setTop x2 (s.regs.rbp.toBitVec + 24880#64)) φ2 (.inr rfl) (hlit (.inr a2)) hlv2' hrep2' hgeo2' hext2' (by omega) hpk2'
+          have hd := hfin (.ret false) v (tkS σ2) (hs.setTop x2 (s.regs.rbp.toBitVec + 24880#64)) φ2 (.inr rfl) (hlit (.inr a2)) hlv2' hrep2' hgeo2' hext2' (by lia) hpk2'
           xcut (.lab (.ret false) ⟨{ g.s with t := v, n := g.s.n - 1 }, tkS σ2, (hs.setTop x2 (s.regs.rbp.toBitVec + 24880#64)), φ2, g.w⟩)
           case pre =>
             refine (Did.out keeps falls h (hd _ ?_ ?_ ?_ ?_ ?_ ?_ ?_)).1
@@ -316,10 +317,10 @@ theorem r_old {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (runP
         case hregs =>
           refine ⟨?_, hlv12⟩
           show (BitVec.setWidth 64 (BitVec.setWidth 32 s1.regs.rax.toBitVec)).toNat = e1
-          rw [hlo1, BitVec.toNat_ofNat]; omega
+          rw [hlo1, BitVec.toNat_ofNat]; lia
         case hrep => exact hrep2
-        case hn => show φ2 ≤ fuelTop; have := h.fuel; have := h.run.top; omega
-        case htop => show φ2 ≤ fuelTop; have := h.fuel; have := h.run.top; omega
+        case hn => show φ2 ≤ fuelTop; have := h.fuel; have := h.run.top; lia
+        case htop => show φ2 ≤ fuelTop; have := h.fuel; have := h.run.top; lia
         case hlo => exact h.run.slack
         case hneed => exact (h.stk h.rsp hnu).2.1
         case hacc => exact hacc2
@@ -333,7 +334,7 @@ theorem r_old {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (runP
         case hret =>
           intro s3 o3 σ3 x3 φ3 hrun3 hres3 hrep3 hgeo3 hext3 hφ3 hpk3
           replace hφ3 : φ3 ≤ φ2 := hφ3
-          replace hrun3 : M3c.unfoldDefinitionHF2 y.fe e1 σ2 = .ok (o3, σ3) := hrun3
+          replace hrun3 : asks (M3c.unfoldDefinitionHF2 y.fe e1) σ2 = .ok (o3, σ3) := hrun3
           have hgeo13 := KGeom.trans hgeo12 hgeo3
           have hext13 := hext12.trans hext3
           have hpk13 := KPadsKept.trans hext12 hext3 hpk12 hpk3
@@ -351,7 +352,7 @@ theorem r_old {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (runP
               refine (old_run hn0 hrun1 hrun2).trans ?_
               dsimp only
               rw [runBind hrun3]; rfl
-            have hd := hfin .again v (tkS σ3) (hs.setTop x3 (s.regs.rbp.toBitVec + 24880#64)) φ3 (.inl rfl) hrun4 (by rw [tkS_store]; exact hlv3) hrep3' hgeo3' hext3' (by omega) hpk3'
+            have hd := hfin .again v (tkS σ3) (hs.setTop x3 (s.regs.rbp.toBitVec + 24880#64)) φ3 (.inl rfl) hrun4 (by rw [tkS_store]; exact hlv3) hrep3' hgeo3' hext3' (by lia) hpk3'
             xrun hk
             · xcut (.lab .again ⟨{ g.s with t := v, n := g.s.n - 1 }, tkS σ3, (hs.setTop x3 (s.regs.rbp.toBitVec + 24880#64)), φ3, g.w⟩)
               case pre =>
@@ -374,7 +375,7 @@ theorem r_old {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (runP
               refine (old_run hn0 hrun1 hrun2).trans ?_
               dsimp only
               rw [runBind hrun3]; rfl
-            have hd := hfin (.ret false) e1 (tkS σ3) (hs.setTop x3 (s.regs.rbp.toBitVec + 24880#64)) φ3 (.inr rfl) hrun4 (by rw [tkS_store]; exact hlv12.ext hext3) hrep3' hgeo3' hext3' (by omega) hpk3'
+            have hd := hfin (.ret false) e1 (tkS σ3) (hs.setTop x3 (s.regs.rbp.toBitVec + 24880#64)) φ3 (.inr rfl) hrun4 (by rw [tkS_store]; exact hlv12.ext hext3) hrep3' hgeo3' hext3' (by lia) hpk3'
             xrun hk
             · rename_i a1
               exfalso

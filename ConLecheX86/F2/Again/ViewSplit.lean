@@ -32,9 +32,8 @@ noncomputable def viewFixed (M : LMap) (S B : BitVec 64) (inl : Nat) (σ : St L2
     pinsFixed S σ (ConLecheX86.Compose.FrPost.C16.pinsEntry S a.pins wi.sbase [] M.cStrbuf) ∗
     ConLecheX86.F2.Compose.OuterF11M.cells (L2 := L2) M S B σ (ConLecheX86.F2.Compose.FrPost.CellsM.ibEntryM M S) ∗ ConLecheX86.F2.Compose.OuterCap.capWords S cg
 
-/-- The stretches with any bytes: the limb space, the explicit stack, the entries of the questions asked later, STRBUF. -/
 def FreeCells (M : LMap) (S : BitVec 64) (lsp : List (BitVec 64)) (lw : List (BitVec 32)) (sb : BitVec 64) (sbuf : List (BitVec 8)) : SepProp :=
-  (ConLecheX86.Prove.View.WholeM.limbW M.toLMap S ↦₆₄* lsp) ∗ memRegion (at' S M.xstk) ((at' S (M.xstk + M.cXstk)).toNat - (at' S M.xstk).toNat) ∗ (X86WP.Heap.pointsToWords32 (S + 58720320#64) lw) ∗ (sb ↦ₛ sbuf)
+  X2Fits (at' S M.x2) ∗ (ConLecheX86.Prove.View.WholeM.limbW M.toLMap S ↦₆₄* lsp) ∗ memRegion (at' S M.xstk) ((at' S (M.xstk + M.cXstk)).toNat - (at' S M.xstk).toNat) ∗ (X86WP.Heap.pointsToWords32 (S + 58720320#64) lw) ∗ (sb ↦ₛ sbuf)
 
 theorem vw_eq (O : ConLecheX86.F2.Prove.F9.IfaceWhole.Outer L2) (M : LMap) (S B : BitVec 64) (σ : St L2) (g : DG O) :
     VW O M S B σ g = ((S + 1256#64) ↦₆₄ (g.w.env.eb + BitVec.ofNat 64 (8 * g.w.env.et))) ∗ (StoreCells2 B S g.w.img ∗ wT.cells S g.w.tv ∗ ConLecheX86.Prove.F9.IfaceWhole.EnvCellsR S g.w.env ∗
@@ -53,14 +52,14 @@ theorem view_split (M : LMap) (Lw : Nat) (S B : BitVec 64) (inl : Nat) (σ : St 
       (⌜PureW (OFM (L2 := L2) M Lw) M S B σ (gE M Lw S inl st img tv lsp lw hs wi a cg)⌝ ∗
         (⌜ConLecheX86.F2.Compose.OuterPins.C16.PinsPure σ (ConLecheX86.Compose.FrPost.C16.pinsEntry S a.pins wi.sbase wi.sbuf M.cStrbuf)⌝ ∗ ⌜ConLecheX86.F2.Compose.OuterCap.CapPureM M Lw σ cg⌝)) ∗
       ((StoreCells2 B S img ∗ wT.cells S tv) ∗ (FreeCells M S lsp lw wi.sbase wi.sbuf ∗ viewFixed M S B inl σ st hs a lsp.length wi cg)) := by
-  have e1 := keptCells_split M S B (kE M S inl st hs a lsp lw)
+  have e1 := keptCells_split M S B (kE M S inl st hs a lsp lw) rfl rfl
   have e2 := pins_split S B σ (ConLecheX86.Compose.FrPost.C16.pinsEntry S a.pins wi.sbase wi.sbuf M.cStrbuf)
   have e3 : keptFixed M S (kE M S inl st hs a lsp lw) lsp.length = keptFixed M S (kE M S inl st hs a [] []) lsp.length := rfl
   have e4 : pinsFixed S σ (ConLecheX86.Compose.FrPost.C16.pinsEntry S a.pins wi.sbase wi.sbuf M.cStrbuf) = pinsFixed S σ (ConLecheX86.Compose.FrPost.C16.pinsEntry S a.pins wi.sbase [] M.cStrbuf) := rfl
-  have e5 : (ConLecheX86.Prove.View.WholeM.limbW M.toLMap S ↦₆₄* (kE M S inl st hs a lsp lw).lsp) ∗
+  have e5 : X2Fits (kE M S inl st hs a lsp lw).x.base2 ∗ (ConLecheX86.Prove.View.WholeM.limbW M.toLMap S ↦₆₄* (kE M S inl st hs a lsp lw).lsp) ∗
       (memRegion (kE M S inl st hs a lsp lw).mem.fr.xs.top ((kE M S inl st hs a lsp lw).mem.fr.xs.lim.toNat - (kE M S inl st hs a lsp lw).mem.fr.xs.top.toNat) ∗
         (X86WP.Heap.pointsToWords32 (S + 58720320#64) (kE M S inl st hs a lsp lw).mem.fr.later.ws)) =
-      (ConLecheX86.Prove.View.WholeM.limbW M.toLMap S ↦₆₄* lsp) ∗ (memRegion (at' S M.xstk) ((at' S (M.xstk + M.cXstk)).toNat - (at' S M.xstk).toNat) ∗
+      X2Fits (at' S M.x2) ∗ (ConLecheX86.Prove.View.WholeM.limbW M.toLMap S ↦₆₄* lsp) ∗ (memRegion (at' S M.xstk) ((at' S (M.xstk + M.cXstk)).toNat - (at' S M.xstk).toNat) ∗
         (X86WP.Heap.pointsToWords32 (S + 58720320#64) lw)) := rfl
   have e6 : (ConLecheX86.Compose.FrPost.C16.pinsEntry S a.pins wi.sbase wi.sbuf M.cStrbuf).g.sbase = wi.sbase := rfl
   have e7 : (ConLecheX86.Compose.FrPost.C16.pinsEntry S a.pins wi.sbase wi.sbuf M.cStrbuf).g.sbuf = wi.sbuf := rfl
@@ -95,7 +94,7 @@ theorem viewFixed_out {p : Places} (L : Nat) (B : BitVec 64) (inl : Nat) (σ : S
   unfold viewFixed
   refine supp_sepConj (wd 1256 _ (by decide)) <| supp_sepConj (env_out L) <| supp_sepConj (hs_out hs hnh hh) <| supp_sepConj ?_ <| supp_sepConj (knot_out _ _ _) <|
     supp_sepConj (pins_out σ a.pins wi.sbase [] _ hsz hpin hcls htab) <| supp_sepConj (ib_out L B σ) (cap_out cg)
-  exact keptFixed_out L a inl n _ _ _ _ _ _ _ [] (ConLecheX86.F2.Prove.F0.LayoutMap.initAt_xLog_le hL st inl) (ConLecheX86.F2.Prove.F0.LayoutMap.initAt_pairLog_le hL st inl)
+  exact keptFixed_out L a inl n _ _ _ _ _ _ _ _ [] (ConLecheX86.F2.Prove.F0.LayoutMap.initAt_xLog_le hL st inl) (ConLecheX86.F2.Prove.F0.LayoutMap.initAt_pairLog_le hL st inl)
     (ConLecheX86.F2.Prove.F0.LayoutMap.initAt_sideLog_le hL st inl) (ConLecheX86.F2.Compose.PinsM.HsuppPE.lgT1M_le _ _) (ConLecheX86.F2.Compose.PinsM.HsuppPE.lgT2M_le _ _) hS hib hn
 
 end ConLecheX86.F2.Again

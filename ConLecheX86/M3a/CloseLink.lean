@@ -42,7 +42,7 @@ theorem NoFar.num {st : Store} (hF : NoFar st) {h k : Nat} (hk : farNum k = true
   have h1 : st.ctx[k]?.getD 0 = 0 := by
     cases hp : st.ctx[k]? with
     | none => rfl
-    | some v => exact Classical.byContradiction fun h0 => absurd (hF k v hp h0) (by omega)
+    | some v => exact Classical.byContradiction fun h0 => absurd (hF k v hp h0) (by lia)
   simp only [numIn, hk.2, h1, if_true]
 
 /-- A variable of the nest that has a name has its place as number. -/
@@ -57,10 +57,10 @@ theorem Nest.num_mem {st : Store} {vs : List Handle} {d j : Nat} (hN : Nest st v
     simp only [Option.some.injEq, NodeE.fvar.injEq] at h2
     obtain ⟨rfl, rfl⟩ := h2
     simp only [numIn, Nat.not_lt.mpr h3, if_false, h4]
-  · obtain ⟨h4, T', h2⟩ := hN.far j h h1 (by omega)
+  · obtain ⟨h4, T', h2⟩ := hN.far j h h1 (by lia)
     rw [hv] at h2
     simp only [Option.some.injEq, NodeE.fvar.injEq] at h2
-    exact absurd ⟨by omega, by omega⟩ hk
+    exact absurd ⟨by lia, by lia⟩ hk
 
 /-- A variable that is not of the nest has no number of the nest's: a named one, and every one where the nest ends below the depth 65,536. -/
 theorem Nest.num_other {st : Store} {vs : List Handle} {d : Nat} (hN : Nest st vs d) (hF : NoFar st) {h k T : Nat} (hv : st.viewE? h = some (.fvar k T))
@@ -71,10 +71,10 @@ theorem Nest.num_other {st : Store} {vs : List Handle} {d : Nat} (hN : Nest st v
   · rw [hF.num hf] at h1 h2
     have := hk hf
     have hf : 65536 ≤ k ∧ k < 2 ^ 29 := by simpa only [farNum, decide_eq_true_eq] using hf
-    omega
+    lia
   have hf : ¬ (65536 ≤ k ∧ k < 2 ^ 29) := by simpa only [farNum, decide_eq_true_eq] using hf
-  obtain ⟨j, hj1⟩ : ∃ j, numIn st.ctx h k = d + j := ⟨numIn st.ctx h k - d, by omega⟩
-  have hj2 : j < vs.length := by omega
+  obtain ⟨j, hj1⟩ : ∃ j, numIn st.ctx h k = d + j := ⟨numIn st.ctx h k - d, by lia⟩
+  have hj2 : j < vs.length := by lia
   have hw := List.getElem?_eq_getElem hj2
   by_cases hd : d + j < 65536
   · obtain ⟨h3', h4, -⟩ := hN.near j _ hw hd
@@ -86,22 +86,22 @@ theorem Nest.num_other {st : Store} {vs : List Handle} {d : Nat} (hN : Nest st v
       · rename_i hz
         rw [hj1, h3, Option.getD_some] at hz
         exact h4 hz
-      · omega
+      · lia
     · split at hj1
       · rename_i p hp
         subst hj1
         rw [idxOf_get hp] at h3
         exact hj j (by rw [hw, ← h3])
-      · omega
-  · have h5 := (hN.far j _ hw (by omega)).1
+      · lia
+  · have h5 := (hN.far j _ hw (by lia)).1
     unfold numIn at hj1
     split at hj1
-    · split at hj1 <;> omega
+    · split at hj1 <;> lia
     · split at hj1
       · rename_i p hp
         have := hF p h (idxOf_get hp) h0
-        omega
-      · omega
+        lia
+      · lia
 
 theorem idxOf_none {l : List Handle} {v : Handle} (h : l.idxOf? v = none) : ∀ j : Nat, l[j]? ≠ some v := by
   intro j hj
@@ -232,8 +232,8 @@ theorem clGo_spec {vs : List Handle} {d : Nat} : ∀ (E : Expr) (h c : Nat) (st 
       obtain ⟨h1, h2⟩ := hN.num_mem hv hf hj
       obtain ⟨g1, g2, g3⟩ := mkBVar_spec hwf hrun
       refine ⟨g1, Kept.intern_grows (v := .e (.bvar _)) hwf trivial hrun, ?_⟩
-      have h3 : d ≤ idx ∧ idx < d + vs.length := by rw [hcode, h2]; omega
-      have h4 : c + (vs.length - 1 - j) = c + (d + vs.length - 1 - idx) := by rw [hcode, h2]; omega
+      have h3 : d ≤ idx ∧ idx < d + vs.length := by rw [hcode, h2]; lia
+      have h4 : c + (vs.length - 1 - j) = c + (d + vs.length - 1 - idx) := by rw [hcode, h2]; lia
       rw [g3, h4]
       simp only [Expr.abstractRange, h3, and_self, if_true]
     · rename_i hj
@@ -360,16 +360,16 @@ theorem Nest.snoc {s₀ s₁ : RState} {vs : List Handle} {d₀ d : Nat} {v : Ha
   · intro i w hw hi'
     rcases snoc_get_some rfl hw with ⟨hi, h1⟩ | ⟨rfl, rfl⟩
     · obtain ⟨h4, h0, k, T, h2, h3⟩ := hN.near i w h1 hi'
-      exact ⟨h.older _ w h4 (by omega) h0, h0, k, T, h.ext.viewE? (st := s₀.store.withCtx s₁.store.ctx) h2, h3⟩
+      exact ⟨h.older _ w h4 (by lia) h0, h0, k, T, h.ext.viewE? (st := s₀.store.withCtx s₁.store.ctx) h2, h3⟩
     · rcases h.place with ⟨-, h1⟩ | ⟨h1, -⟩
       · exact h1
-      · omega
+      · lia
   · intro i w hw hi'
     rcases snoc_get_some rfl hw with ⟨hi, h1⟩ | ⟨rfl, rfl⟩
     · obtain ⟨h4, T, h2⟩ := hN.far i w h1 hi'
       exact ⟨h4, T, h.ext.viewE? (st := s₀.store.withCtx s₁.store.ctx) h2⟩
     · rcases h.place with ⟨h1, -⟩ | ⟨-, h1⟩
-      · omega
+      · lia
       · exact ⟨h.low, h1⟩
 
 /-- The nest of one opened binder. -/

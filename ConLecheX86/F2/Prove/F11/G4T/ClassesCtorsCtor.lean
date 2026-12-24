@@ -137,8 +137,8 @@ theorem ctor_region {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Prove.F
     have := t.regs.rsp.toBitVec.isLt
     have e := congrArg BitVec.toNat htsp
     rw [BitVec.toNat_add, BitVec.toNat_ofNat] at e
-    omega
-  have hsS : StackAt 152 t.regs.rsp.toBitVec := harea.guard (slack := 152) (by omega)
+    lia
+  have hsS : StackAt 152 t.regs.rsp.toBitVec := harea.guard (slack := 152) (by lia)
   have hts' : t.regs.rsp.toBitVec - BitVec.ofNat 64 152 = s.regs.rsp.toBitVec := by
     rw [htsp]; exact BitVec.add_sub_cancel _ _
   obtain ⟨hsr, hsw⟩ := hsS
@@ -155,12 +155,12 @@ theorem ctor_region {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Prove.F
     have hne : (s.regs.rbp.toBitVec == BitVec.setWidth 64 (BitVec.setWidth 32 (tm.getD 7 0#64 >>> 0))) = false := by
       assumption
     have hlo' : s.regs.rsp.toBitVec - BitVec.ofNat 64 (s.regs.rsp.toBitVec.toNat - a.lo.toNat) = a.lo := by
-      apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+      apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
     obtain ⟨-, -, -, -, -, -, hrtg, hroomg, -⟩ := id hrc
     have hjn : J.ys.length < J.M.ctors.length := by
       have h1 := beq_eq_false_iff_ne.1 hne
       have h2 : J.ys.length ≠ J.M.ctors.length := fun h => h1 (BitVec.eq_of_toNat_eq (by rw [hbp, hnc, h]))
-      omega
+      lia
     have hnf : (BitVec.setWidth 64 (BitVec.setWidth 32 (tm.getD 7 0#64 >>> 32))).toNat = J.M.nfs.length := by
       have := hp2.1.nnfs
       simp only [TmNNfs, hi32] at this
@@ -170,16 +170,16 @@ theorem ctor_region {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Prove.F
       exact Nat.lt_of_le_of_lt (Nat.mod_le _ _) (BitVec.isLt _)
     have hv : (BitVec.setWidth 64 (BitVec.setWidth 32 (tm.getD 7 0#64 >>> 32)) * 8#64 + 8#64).toNat =
         8 + 8 * J.M.nfs.length := by
-      rw [BitVec.toNat_add, BitVec.toNat_mul, hnf]; simp only [BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_add, BitVec.toNat_mul, hnf]; simp only [BitVec.toNat_ofNat]; lia
     xcallRe halloc with (⟨a.rb, G.g.rt, a.rl⟩ : AllocArgs)
     case room => exact s.regs.rsp.toBitVec.toNat - a.lo.toNat
-    case hroom => omega
-    case hD => omega
+    case hroom => lia
+    case hD => lia
     case hmem =>
       simp only [Reg64s.get64, ibAllocC, ctor_callEntry_r14', h14, hS]
       rw [hlo']
       xent
-    case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; omega
+    case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; lia
     case hdf => exact hdf
     case hargs => exact hroomg
     case hacc =>
@@ -187,10 +187,10 @@ theorem ctor_region {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Prove.F
       simp only [ctor_callEntry_r14', h14, hS]
       exact ctor_roomAcc_mono hra0 hrtg hroomg.le2
     case hstk =>
-      have := (harea.below (n := 160) (by omega)).guard (slack := 0) (by
-        rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega)
+      have := (harea.below (n := 160) (by lia)).guard (slack := 0) (by
+        rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
       simp only [Reg64s.get64]
-      rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 160 = s.regs.rsp.toBitVec - 8 by rw [htsp]; bv_omega] at this
+      rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 160 = s.regs.rsp.toBitVec - 8 by rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
     case hend =>
       intro ra' a' s' hg hm'
       refine Runs.done (Or.inl (ConLecheX86.F2.Prove.F11.ibEC.out_end_of T hg ?_ ?_ hkept ?_))
@@ -207,7 +207,7 @@ theorem ctor_region {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Prove.F
       simp only [Reg64s.get64, ctor_callEntry_rdi, ctor_callEntry_rdi', ctor_callEntry_r14, ctor_callEntry_r14',
         MachineData.noMem] at hal1 ⊢
       simp only [hv, ctor_round8, h14, hS, hlo'] at hal1 ⊢
-      obtain ⟨hroom8, hrt8⟩ := ctor_roomOK_alloc hroomg hal1.1 (by omega)
+      obtain ⟨hroom8, hrt8⟩ := ctor_roomOK_alloc hroomg hal1.1 (by lia)
       refine ctor_wpS_sat_ex (by
         conv => lhs; simp only [CsRO, sepExists_sepConj, sepConj_sepExists]
         exact entails_refl _) (fun cw => ?_)
@@ -217,12 +217,12 @@ theorem ctor_region {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Prove.F
           CsLps (LocOf a.a.E J.M) J.M.ctors cw ∧ RdOK (tmCtors tm) (8 * cw.length))]
         exact entails_refl _) (fun hcs => ?_)
       have hcwl : cw.length = 3 * J.M.ctors.length := hcs.1.1
-      have h3j : 3 * s.regs.rbp.toBitVec.toNat < cw.length := by rw [hbp, hcwl]; omega
+      have h3j : 3 * s.regs.rbp.toBitVec.toNat < cw.length := by rw [hbp, hcwl]; lia
       rw [ctor_cs_split (tmCtors tm) s.regs.rbp.toBitVec cw h3j]
       have hrdcs : RdOK (tmCtors tm + s.regs.rbp.toBitVec * 24#64) 8 := by
-        have := hcs.2.2.sub (24 * J.ys.length) 8 (by omega)
+        have := hcs.2.2.sub (24 * J.ys.length) 8 (by lia)
         rwa [show BitVec.ofNat 64 (24 * J.ys.length) = s.regs.rbp.toBitVec * 24#64 by
-          apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_mul, hbp]; simp only [BitVec.toNat_ofNat]; omega] at this
+          apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_mul, hbp]; simp only [BitVec.toNat_ofNat]; lia] at this
       xrun hk
       xcut (.filt { G with g := { G.g with rt := G.g.rt + BitVec.ofNat 64 (8 + 8 * J.M.nfs.length) } } J
         ⟨J.M.ctors[J.ys.length]'hjn, tm, as, G.g.rt, [], 0⟩)
@@ -234,8 +234,8 @@ theorem ctor_region {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Prove.F
           simp only [csName, lo32] at this
           rw [hbp, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (Nat.lt_trans (BitVec.isLt _) (by decide)), this]
         refine ⟨⟨htsp, rfl, h15, rfl, hkept, hS, hB, ⟨s0, hs0, hargs, hacc⟩, hal⟩,
-          ⟨hcn, hMc, hdone, hpart, hys, ⟨hr1, hr2, hr3, hr4, hr5, hr4_pk, by rw [hrt8]; omega, hroom8, hr8⟩, hrtL, hbx, h12, hbp,
-            h13, hlive⟩, hcm, ⟨hjn, List.getElem?_eq_getElem hjn, hp2.1, hp3.1, hLrt, by dsimp only; rw [hrt8]; omega⟩, Nat.zero_le _,
+          ⟨hcn, hMc, hdone, hpart, hys, ⟨hr1, hr2, hr3, hr4, hr5, hr4_pk, by rw [hrt8]; lia, hroom8, hr8⟩, hrtL, hbx, h12, hbp,
+            h13, hlive⟩, hcm, ⟨hjn, List.getElem?_eq_getElem hjn, hp2.1, hp3.1, hLrt, by dsimp only; rw [hrt8]; lia⟩, Nat.zero_le _,
           ?_, ?_, rfl, hrax', hname, rfl, rfl⟩
         · show tm.getD 5 0#64 = tm.getD 5 0#64 + BitVec.ofNat 64 (8 * 0)
           simp
@@ -245,7 +245,7 @@ theorem ctor_region {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Prove.F
         rw [h12, hrax'] at hm
         have hm2 := SepProp.Satisfies.mono (ctor_cs_close h3j hcs _) (SepProp.Satisfies.mono (by xent) hm)
         have h24j : BitVec.ofNat 64 (24 * J.ys.length) = s.regs.rbp.toBitVec * 24#64 := by
-          apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_mul, hbp]; simp only [BitVec.toNat_ofNat]; omega
+          apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_mul, hbp]; simp only [BitVec.toNat_ofNat]; lia
         have hcr : CtorRoom T a { G with g := { G.g with rt := G.g.rt + BitVec.ofNat 64 (8 + 8 * J.M.nfs.length) } } J
             G.g.rt = CtorRoom T a G J G.g.rt := rfl
         simp only [FiltMem, FrameC, Slots0, CcKnot, CcCellsOpen, EsList, List.length_nil, Nat.mul_zero, Nat.sub_zero,
@@ -262,7 +262,7 @@ theorem ctor_region {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Prove.F
         xsep hm2
       ·
         show measIn T a G J + 2 * (J.M.nfs.length - 0) + 2 < measIn T a G J + 549755813888
-        omega
+        lia
   ·
     have heq : s.regs.rbp.toBitVec = BitVec.setWidth 64 (BitVec.setWidth 32 (tm.getD 7 0#64 >>> 0)) := by
       assumption
@@ -275,16 +275,16 @@ theorem ctor_region {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Prove.F
         CtorsDone.snoc (CtorsDone.mono hdone fun r hr => List.mem_append_left _ hr)
           (List.mem_append_right _ (List.mem_cons_self ..))
           (CctlPart.mono hpart' fun r hr => List.mem_append_right _ (List.mem_cons_of_mem _ hr)) hLnew,
-        hrc, by dsimp only; omega, ?_, hlive.fold⟩
+        hrc, by dsimp only; lia, ?_, hlive.fold⟩
       · show (s.regs.rbx.toBitVec + 1#64).toNat = (G.cw ++ [J.L]).length
         rw [BitVec.toNat_add, hbx]; simp only [BitVec.toNat_ofNat, List.length_append, List.length_singleton]
-        omega
+        lia
       · show (G.cw ++ [J.L]).length ≤ a.a.ms.length
-        simp only [List.length_append, List.length_singleton]; omega
+        simp only [List.length_append, List.length_singleton]; lia
       · show ccM T a 0 a.a.ms a.σ = (do
           let v ← ccM T a (G.cw ++ [J.L]).length (a.a.ms.drop (G.cw ++ [J.L]).length)
           pure ((G.yss ++ [J.ys]) ++ v)) G.g.σ
-        have hdrop : J.M.ctors.drop J.ys.length = [] := List.drop_eq_nil_of_le (by omega)
+        have hdrop : J.M.ctors.drop J.ys.length = [] := List.drop_eq_nil_of_le (by lia)
         have hm0 := hcm
         unfold CtorM at hm0
         rw [hm0, hdrop]
@@ -307,6 +307,6 @@ theorem ctor_region {k : Nat} (hk : XInfixAt code k) (L : ConLecheX86.F2.Prove.F
       show (a.a.ms.length - (G.cw ++ [J.L]).length) * 2 ^ 80 < measIn T a G J + 2 ^ 39
       unfold measIn
       simp only [List.length_append, List.length_singleton]
-      omega
+      lia
 
 end ConLecheX86.F2.Prove.F11.G4T.ClassesCtors

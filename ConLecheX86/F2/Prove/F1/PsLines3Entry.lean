@@ -21,7 +21,7 @@ variable {V : Tables2} {W : RestView} [XHost] {LG : LGT}
 /-- The loop's words before the entry: 152 bytes of anything. -/
 theorem lpRaw_split (S : BitVec 64) : memRegion (S + 2425088#64) 152 = (memRegion (S + 2425088#64) 4 ∗ memRegion (S + 2425092#64) 4 ∗ memRegion (S + 2425096#64) 8 ∗ memRegion (S + 2425104#64) 8 ∗ memRegion (S + 2425112#64) 8 ∗ memRegion (S + 2425120#64) 8 ∗ memRegion (S + 2425128#64) 8 ∗ memRegion (S + 2425136#64) 8 ∗ memRegion (S + 2425144#64) 8 ∗ memRegion (S + 2425152#64) 8 ∗ memRegion (S + 2425160#64) 8 ∗ memRegion (S + 2425168#64) 8 ∗ memRegion (S + 2425176#64) 8 ∗ memRegion (S + 2425184#64) 8 ∗ memRegion (S + 2425192#64) 8 ∗ memRegion (S + 2425200#64) 8 ∗ memRegion (S + 2425208#64) 8 ∗ memRegion (S + 2425216#64) 8 ∗ memRegion (S + 2425224#64) 8 ∗ memRegion (S + 2425232#64) 8) := by
   have h (a : BitVec 64) (i j n : Nat) (hn : n = i + j) (hj : n ≤ 1000) : memRegion a n = memRegion a i ∗ memRegion (a + BitVec.ofNat 64 i) j := by
-    subst hn; exact memRegion_split a i j (by omega)
+    subst hn; exact memRegion_split a i j (by lia)
   rw [h _ 4 148 152 rfl (by decide), h _ 4 144 148 rfl (by decide), h _ 8 136 144 rfl (by decide), h _ 8 128 136 rfl (by decide), h _ 8 120 128 rfl (by decide), h _ 8 112 120 rfl (by decide), h _ 8 104 112 rfl (by decide), h _ 8 96 104 rfl (by decide), h _ 8 88 96 rfl (by decide), h _ 8 80 88 rfl (by decide), h _ 8 72 80 rfl (by decide), h _ 8 64 72 rfl (by decide), h _ 8 56 64 rfl (by decide), h _ 8 48 56 rfl (by decide), h _ 8 40 48 rfl (by decide), h _ 8 32 40 rfl (by decide), h _ 8 24 32 rfl (by decide), h _ 8 16 24 rfl (by decide), h _ 8 8 16 rfl (by decide)]
   simp only [BitVec.add_assoc]
   rfl
@@ -66,8 +66,8 @@ theorem lp_entry (S : BitVec 64) (v : BitVec 64) : LpWords S 99#32 v = (((S + 24
 theorem lp_wr {S : BitVec 64} (h : WrOK (S + 2425088#64) 152) (o n : Nat) (h1 : 2425088 ≤ o) (h2 : o + n ≤ 2425240) :
     WrOK (S + BitVec.ofNat 64 o) n := by
   refine h.within ?_
-  rw [show S + BitVec.ofNat 64 o - (S + 2425088#64) = BitVec.ofNat 64 (o - 2425088) by bv_omega, BitVec.toNat_ofNat]
-  omega
+  rw [show S + BitVec.ofNat 64 o - (S + 2425088#64) = BitVec.ofNat 64 (o - 2425088) by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), BitVec.toNat_ofNat]
+  lia
 
 theorem lp_inv0 (S : BitVec 64) (v : BitVec 64) : LpWords S 99#32 v ⊢ LpInv S := by
   refine entails_trans ?_ (sepExists_intro (P := fun w => ∃∗ v : BitVec 64, ⌜w = 99#32 ∨ ∃ n : Nat, 6 ≤ n ∧ n ≤ 8 ∧

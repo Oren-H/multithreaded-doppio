@@ -114,10 +114,10 @@ theorem r_start {k : Nat} (hk : XInfixAt code k) (hs : W.Stk) (hKM : KnotMeets (
   have htl := t.regs.rsp.toBitVec.isLt
   have hneed' : y.lo.toNat + 131072 ≤ t.regs.rsp.toBitVec.toNat := hneed
   have hb : (t.regs.rsp.toBitVec - 136#64).toNat + 136 = t.regs.rsp.toBitVec.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hfr : WrOK (t.regs.rsp.toBitVec - 136#64) 144 := by
     refine harea.2.2.within ?_
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   simp only [SMem, hs.kcells_sw, ConLecheX86.Hand.Kept.HmW.cells]
   rw [← a14]
   have hmin : (if (4#64).ult t.regs.rdx.toBitVec = true then 4#64 else t.regs.rdx.toBitVec) = BitVec.ofNat 64 (min y.a.nk 4) := by
@@ -127,7 +127,7 @@ theorem r_start {k : Nat} (hk : XInfixAt code k) (hs : W.Stk) (hKM : KnotMeets (
     rw [hu]
     by_cases h4 : 4 < y.a.nk
     · rw [ite_eq_left (by simpa using h4), Nat.min_eq_right (Nat.le_of_lt h4)]
-    · rw [ite_eq_right (by simpa using h4), Nat.min_eq_left (by omega), hdx', BitVec.toNat_ofNat]; omega
+    · rw [ite_eq_right (by simpa using h4), Nat.min_eq_left (by lia), hdx', BitVec.toNat_ofNat]; lia
   have hsd : t.regs.rsi.toBitVec = BitVec.ofNat 64 y.a.d := by
     apply BitVec.eq_of_toNat_eq
     rw [show t.regs.rsi.toBitVec.toNat = y.a.d from hsi, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (hsi ▸ BitVec.isLt _)]
@@ -146,10 +146,10 @@ theorem r_start {k : Nat} (hk : XInfixAt code k) (hs : W.Stk) (hKM : KnotMeets (
     rw [show KCells (KView.withEnv W) (onY hs y).S (onY hs y).B (onY hs y).x = (hs.kRestSw y.S y.B y.x ∗ ConLecheX86.Hand.Kept.HmW.cells y.S (onW hs y.x)) from hs.kcells_setSws _ _ _ _]
     simp only [ConLecheX86.Hand.Kept.HmW.cells]
     rw [show (onY hs y).a.d = y.a.d from rfl, ← hsd, show (onY hs y).S = y.S from rfl, ← a14]
-    rw [show t.regs.rsp.toBitVec - 136#64 + 8#64 = t.regs.rsp.toBitVec - 128#64 by bv_omega, show t.regs.rsp.toBitVec - 136#64 + 16#64 = t.regs.rsp.toBitVec - 120#64 by bv_omega,
-      show t.regs.rsp.toBitVec - 136#64 + 32#64 = t.regs.rsp.toBitVec - 104#64 by bv_omega, show t.regs.rsp.toBitVec - 136#64 + 48#64 = t.regs.rsp.toBitVec - 88#64 by bv_omega,
-      show t.regs.rsp.toBitVec - 136#64 + 80#64 = t.regs.rsp.toBitVec - 56#64 by bv_omega, show t.regs.rsp.toBitVec - 136#64 + 88#64 = t.regs.rsp.toBitVec - 48#64 by bv_omega,
-      show t.regs.rsp.toBitVec - 136#64 + 96#64 = t.regs.rsp.toBitVec - 40#64 by bv_omega]
+    rw [show t.regs.rsp.toBitVec - 136#64 + 8#64 = t.regs.rsp.toBitVec - 128#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show t.regs.rsp.toBitVec - 136#64 + 16#64 = t.regs.rsp.toBitVec - 120#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+      show t.regs.rsp.toBitVec - 136#64 + 32#64 = t.regs.rsp.toBitVec - 104#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show t.regs.rsp.toBitVec - 136#64 + 48#64 = t.regs.rsp.toBitVec - 88#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+      show t.regs.rsp.toBitVec - 136#64 + 80#64 = t.regs.rsp.toBitVec - 56#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show t.regs.rsp.toBitVec - 136#64 + 88#64 = t.regs.rsp.toBitVec - 48#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+      show t.regs.rsp.toBitVec - 136#64 + 96#64 = t.regs.rsp.toBitVec - 40#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     dsimp only [onY, onW]
     xent
   rw [hmem_eq]
@@ -166,15 +166,15 @@ theorem r_start {k : Nat} (hk : XInfixAt code k) (hs : W.Stk) (hKM : KnotMeets (
   case hlo => exact hEnt.slack
   case hneed =>
     show y'.lo.toNat + 0 + 8 ≤ (t.regs.rsp.toBitVec - 136#64).toNat
-    have := hEnt.need; omega
+    have := hEnt.need; lia
   case hacc => exact hEnt.acc
   case hxacc => trivial
   case harea =>
     show StackArea y'.lo (t.regs.rsp.toBitVec - 136#64 - 8#64)
-    have h1 := hEnt.area.below (n := 144) (by have := hEnt.need; omega)
-    have e : t.regs.rsp.toBitVec - BitVec.ofNat 64 144 = t.regs.rsp.toBitVec - 136#64 - 8#64 := by bv_omega
+    have h1 := hEnt.area.below (n := 144) (by have := hEnt.need; lia)
+    have e : t.regs.rsp.toBitVec - BitVec.ofNat 64 144 = t.regs.rsp.toBitVec - 136#64 - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     rwa [e] at h1
-  case hal => show (t.regs.rsp.toBitVec - 136#64).toNat % 16 = 0; omega
+  case hal => show (t.regs.rsp.toBitVec - 136#64).toNat % 16 = 0; lia
   case hdf => rfl
   case hend =>
     intro ra' a' s' hg' hm'
@@ -201,7 +201,7 @@ theorem r_start {k : Nat} (hk : XInfixAt code k) (hs : W.Stk) (hKM : KnotMeets (
   have hcore : ∀ s' : MachineData, s'.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 136#64 → s'.regs.rbp.toBitVec = t.regs.rsp.toBitVec - 136#64 → s'.df = false → s'.regs.r14 = t.regs.r14 →
       s'.regs.r15 = t.regs.r15 → Core n y' t (t.regs.rsp.toBitVec - 136#64) ⟨σ1, x1, φ1, L16, L32, L48, 8#64, w80, BitVec.ofNat 64 (min y.a.nk 4)⟩ s' :=
     fun s' a b c d e => ⟨hEnt, a, b, rfl, c, d, e, hrep1, hgeo1, .of_ext hext1, Nat.le_trans hφ1 (hy' ▸ Nat.le_refl _), hpad1, hl16, hl32, hl48⟩
-  have hrL : r.toNat < x1.img.us.length := by omega
+  have hrL : r.toNat < x1.img.us.length := by lia
   have hbase : ∀ R1 : Handle, LiveE σ1.store R1 → Binds y' (⟨σ1, x1, φ1, L16, L32, L48, 8#64, w80, BitVec.ofNat 64 (min y.a.nk 4)⟩ : HG W) R1 [] [] := fun R1 hR1 =>
     ⟨hR1, rfl, Nat.zero_le _, rfl, rfl, fun _ h => (nomatch h), fun _ h => (nomatch h), ⟨fun _ h => (nomatch h), NestAt.nil _ _⟩, fun _ => hext1.ctx⟩
   rw [hmem_eq, ← h15]
@@ -248,7 +248,7 @@ theorem r_start {k : Nat} (hk : XInfixAt code k) (hs : W.Stk) (hKM : KnotMeets (
     obtain ⟨ty2, e2, hlv⟩ := hlam
     refine hEx fun m' hm' => Or.inr ⟨Cut.bind ⟨σ1, x1, φ1, L16, L32, L48, 8#64, w80, BitVec.ofNat 64 (min y.a.nk 4)⟩ v1 v1 [] [], rfl,
       ⟨hy' ▸ hcore _ rfl rfl rfl rfl rfl, hy' ▸ hbase v1 hl1, ⟨ty2, e2, hlv⟩, ?_, hrn, hrn, rfl, rfl, by subst hy'; rfl, ?_⟩, ?_⟩
-    · subst hy'; show 0 < min y.a.nk 4; omega
+    · subst hy'; show 0 < min y.a.nk 4; lia
     · subst hy'; exact form_open hm1 hlv (hqt.mp hz)
     · subst hy'
       show SepProp.Satisfies (HMem (onY hs y) R ra t _ _) m'

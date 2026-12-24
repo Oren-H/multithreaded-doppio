@@ -53,7 +53,7 @@ theorem rd_go {k : Nat} (hk : XInfixAt codeM k) (n : Nat) (x : LvA) (R : SepProp
       rw [memRegion_zero, ← h14, ← h15]
       xsep hm
     · show (s.regs.rdi.toBitVec.toNat + 2) * 2 ^ 80 < (s.regs.rdi.toBitVec.toNat + 3) * 2 ^ 80
-      omega
+      lia
 
 omit [XHost] in
 /-- The kind of a node by its tag. -/
@@ -75,8 +75,8 @@ theorem rd_top {k : Nat} (hk : XInfixAt codeM k) (hgo : goC.Meets 0 (Kraken.Labe
   obtain ⟨vt, hvt⟩ := view_of_decodeE hdt
   obtain ⟨hl1, h32, htag, hbit, -⟩ := hdrE hok hv
   obtain ⟨hl2, h32t, htagt, -, -⟩ := hdrE hok hvt
-  have hj : s.regs.rdi.toBitVec.toNat < x.img.us.length := by omega
-  have hjt : s.regs.rsi.toBitVec.toNat < x.img.us.length := by omega
+  have hj : s.regs.rdi.toBitVec.toNat < x.img.us.length := by lia
+  have hjt : s.regs.rsi.toBitVec.toNat < x.img.us.length := by lia
   have t8 := (ConLecheX86.Hand.Prove.F7.DomMatch.Go.tag8_toNat x.img.us s.regs.rdi.toBitVec.toNat).trans htag
   have hr8 : RdOK s.regs.rsp.toBitVec 8 := by have := hstk.1; simpa using this
   have hAt : DAt n x t s := ⟨⟨hsp, hsaved, hdf, hkept, hal, hok, hlim, hLs, ⟨⟨hrB, hrS, hrA, hsa⟩, hLa⟩, hstk, h10, h11⟩, ⟨p10, p11, htop, hde, hdt, hd, hcs⟩, hn, hmod, hft⟩
@@ -85,11 +85,11 @@ theorem rd_top {k : Nat} (hk : XInfixAt codeM k) (hgo : goC.Meets 0 (Kraken.Labe
   simp only [DMem, dmBelow, dmLvC, GoCells, MachineData.noMem]
   rw [← h14, ← h15]
   have tis : ∀ {c : Nat}, BitVec.setWidth 8 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32) = BitVec.ofNat 8 c → c < 256 → tagOf (.e v) = c := by
-    intro c h hc; rw [h, BitVec.toNat_ofNat] at t8; omega
+    intro c h hc; rw [h, BitVec.toNat_ofNat] at t8; lia
   have tne : ∀ {c : Nat}, (BitVec.setWidth 8 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32) == BitVec.ofNat 8 c) = false → tagOf (.e v) ≠ c := by
     intro c h he
     rw [beq_eq_false_iff_ne] at h
-    exact h (BitVec.eq_of_toNat_eq (by rw [t8, he, BitVec.toNat_ofNat]; have := (BitVec.setWidth 8 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32)).isLt; omega))
+    exact h (BitVec.eq_of_toNat_eq (by rw [t8, he, BitVec.toNat_ofNat]; have := (BitVec.setWidth 8 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32)).isLt; lia))
   have hmem_at : ∀ {m : DataMem}, m ⊨ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (((X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec x.img.us) ∗
         ((s.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim) ∗ ConLecheX86.Prove.Store.pointsToWords32 (x.top - BitVec.ofNat 64 (4 * x.cs.length)) x.cs ∗
         memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat)) ∗ x.L.cells) ∗ R → m ⊨ DMem n x R ra t s := by
@@ -111,7 +111,7 @@ theorem rd_top {k : Nat} (hk : XInfixAt codeM k) (hgo : goC.Meets 0 (Kraken.Labe
       s'.regs.rdi = s.regs.rdi → s'.regs.rsi = s.regs.rsi → s'.regs.rdx = s.regs.rdx → DAt n x t s' :=
     fun a b c d e f g h i j k l m => DAt.tail hAt a b c d e f g h i j (by rw [k]; exact hde) (by rw [l]; exact hdt) (by rw [m]; exact hd) (by rw [k]; exact hn)
       (by simp only [dmModel]; rw [k, l, m]) (by rw [k, m]; exact hft)
-  have hmeas : (s.regs.rdi.toBitVec.toNat + 1) * 2 ^ 80 + 9 < (s.regs.rdi.toBitVec.toNat + 2) * 2 ^ 80 := by omega
+  have hmeas : (s.regs.rdi.toBitVec.toNat + 1) * 2 ^ 80 + 9 < (s.regs.rdi.toBitVec.toNat + 2) * 2 ^ 80 := by lia
   have hlp : (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32 &&& 512#32 == 0#32) = false → x.st.hasLP s.regs.rdi.toBitVec.toNat = true := by
     intro h; rw [hbit] at h; cases h' : x.st.hasLP s.regs.rdi.toBitVec.toNat
     · rw [h'] at h; exact absurd h (by decide)

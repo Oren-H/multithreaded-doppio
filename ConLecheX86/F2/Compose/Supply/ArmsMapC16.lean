@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Compose.Supply.ArmsAtMap
 import ConLecheX86.F2.Prove.F9.ArmsBridgeAxM
 import ConLecheX86.F2.Prove.F9.ArmsBridgePinsM
@@ -38,31 +38,31 @@ namespace ConLecheX86.F2.Compose.Supply.ArmsMapC16
 
 /-! ## The placements in the composed code -/
 
-theorem p_env_find : ConLecheX86.Text.F2.fn.env_find <:+: ConLecheX86.Text.Version26.code :=
+theorem p_env_find : ConLecheX86.Text.F2.fn.env_find <:+: ConLecheX86.Text.Version29.code :=
   ConLecheX86.F2.Compose.Placed3C16.inf3_env_find
 
-theorem p_pin_cv_ok : ConLecheX86.Text.F2.fn.pin_cv_ok <:+: ConLecheX86.Text.Version26.code :=
+theorem p_pin_cv_ok : ConLecheX86.Text.F2.fn.pin_cv_ok <:+: ConLecheX86.Text.Version29.code :=
   ConLecheX86.F2.Compose.Placed3C16.inf3_pin_cv_ok
 
-theorem p_lps_eq : ConLecheX86.Text.F2.fn.lps_eq <:+: ConLecheX86.Text.Version26.code :=
+theorem p_lps_eq : ConLecheX86.Text.F2.fn.lps_eq <:+: ConLecheX86.Text.Version29.code :=
   ConLecheX86.F2.Compose.Placed3C16.inf3_lps_eq
 
-theorem p_std_axiom_ok : ConLecheX86.Text.F2.fn.std_axiom_ok <:+: ConLecheX86.Text.Version26.code :=
+theorem p_std_axiom_ok : ConLecheX86.Text.F2.fn.std_axiom_ok <:+: ConLecheX86.Text.Version29.code :=
   ConLecheX86.F2.Compose.Placed3C16.inf3_std_axiom_ok
 
-theorem p_trust_compiler_ok : ConLecheX86.Text.F2.fn.trust_compiler_ok <:+: ConLecheX86.Text.Version26.code :=
+theorem p_trust_compiler_ok : ConLecheX86.Text.F2.fn.trust_compiler_ok <:+: ConLecheX86.Text.Version29.code :=
   ConLecheX86.F2.Compose.Placed3C16.inf3_trust_compiler_ok
 
-theorem p_of_reduce_ax_ok : ConLecheX86.Text.F2.fn.of_reduce_ax_ok <:+: ConLecheX86.Text.Version26.code :=
+theorem p_of_reduce_ax_ok : ConLecheX86.Text.F2.fn.of_reduce_ax_ok <:+: ConLecheX86.Text.Version29.code :=
   ConLecheX86.F2.Compose.Placed3C16.inf3_of_reduce_ax_ok
 
-theorem p_pin_eq : ConLecheX86.Text.Version26.fn.pin_eq <:+: ConLecheX86.Text.Version26.code :=
+theorem p_pin_eq : ConLecheX86.Text.Version29.fn.pin_eq <:+: ConLecheX86.Text.Version29.code :=
   ConLecheX86.F2.Compose.Placed3C16.inf3_pin_eq
 
-theorem p_lit_shape_ok : ConLecheX86.Text.Version26.fn.lit_shape_ok <:+: ConLecheX86.Text.Version26.code :=
+theorem p_lit_shape_ok : ConLecheX86.Text.Version29.fn.lit_shape_ok <:+: ConLecheX86.Text.Version29.code :=
   ConLecheX86.F2.Compose.Placed3C16.inf3_lit_shape_ok
 
-variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
+variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version29.code ro]
 
 include ro
 

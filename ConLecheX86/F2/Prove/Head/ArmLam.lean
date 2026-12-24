@@ -120,18 +120,18 @@ theorem r_env (hk : XInfixAt code i) {q₀ : MachineData} (h : Facts L hs K C wm
   obtain ⟨hr, hbx, h13, hdi, hdx, h10, h11, hkn, hna, hab, hc, hv⟩ := hpre
   have hac := h.run.acc
   have hsb := h.safe.sb
-  obtain ⟨hge, he⟩ : rng g + g.s.sb ≤ g.s.e ∧ g.s.e ≤ 1024 := (h.safe.range h.rep.1.wf (.inl rfl)).2 (by show rng g ≠ 0; omega)
+  obtain ⟨hge, he⟩ : rng g + g.s.sb ≤ g.s.e ∧ g.s.e ≤ 1024 := (h.safe.range h.rep.1.wf (.inl rfl)).2 (by show rng g ≠ 0; lia)
   have hwA : (g.s.A.copyDown g.s.a g.s.e k).Wf := Area.wf_copyDown h.safe.wf _ _ _
   simp only [Area.nSlots] at hsb
   have hp1 : PtrAt s.regs.r10.toBitVec b (g.s.a - k) := ⟨h10⟩
   have hp2 : PtrSum s.regs.r10.toBitVec s.regs.r11.toBitVec b (g.s.e - k) := ⟨h11⟩
-  have ha1 := slot_wr hac (by omega) (IsSlot.pred hp1 (by omega))
-  have ha2 := slot2_wr hac (by omega) (IsSlot2.pred hp1 (by omega))
-  have ha3 := RdOK.of_wr (slot_wr hac (by omega) (IsSlot.predSum hp2 (by omega)))
-  have ha4 := RdOK.of_wr (slot2_wr hac (by omega) (IsSlot2.predSum hp2 (by omega)))
-  have h10' : s.regs.r10.toBitVec - 4#64 = slotAt b (g.s.a - (k + 1)) := by rw [h10, slotAt_pred (by omega)]; congr 1
+  have ha1 := slot_wr hac (by lia) (IsSlot.pred hp1 (by lia))
+  have ha2 := slot2_wr hac (by lia) (IsSlot2.pred hp1 (by lia))
+  have ha3 := RdOK.of_wr (slot_wr hac (by lia) (IsSlot.predSum hp2 (by lia)))
+  have ha4 := RdOK.of_wr (slot2_wr hac (by lia) (IsSlot2.predSum hp2 (by lia)))
+  have h10' : s.regs.r10.toBitVec - 4#64 = slotAt b (g.s.a - (k + 1)) := by rw [h10, slotAt_pred (by lia)]; congr 1
   have h11' : s.regs.r10.toBitVec - 4#64 + s.regs.r11.toBitVec = slotAt b (g.s.e - (k + 1)) := by
-    rw [(IsSlot.predSum hp2 (by omega)).eq]; congr 1
+    rw [(IsSlot.predSum hp2 (by lia)).eq]; congr 1
   simp only [Mem, G.put] at hmem ⊢
   xrun hk
   ·
@@ -141,25 +141,25 @@ theorem r_env (hk : XInfixAt code i) {q₀ : MachineData} (h : Facts L hs K C wm
       rw [h10', hdx, ← he'] at hne
       simp at hne
     xcut (.env (k + 1))
-    · exact ⟨⟨hr.rbp, hr.rsp, hr.df, hr.r14, hr.r15⟩, hbx, h13, hdi, hdx, h10', h11', by omega, hna, hab, hc, hv⟩
+    · exact ⟨⟨hr.rbp, hr.rsp, hr.df, hr.r14, hr.r15⟩, hbx, h13, hdi, hdx, h10', h11', by lia, hna, hab, hc, hv⟩
     · rw [Area.h_val, Area.p_val, Area.copy_eq] at hm
       simp only [Mem, G.put]
       rw [Area.copyDown_snoc]
       xsep hm
-    all_goals omega
+    all_goals lia
   ·
     rename_i heq
     have heq' : k + 1 = rng g := by
       rw [h10', hdx] at heq
-      have := (slotAt_inj hac.2 (by omega) (by omega)).mp heq
-      omega
+      have := (slotAt_inj hac.2 (by lia) (by lia)).mp heq
+      lia
     xcut (.peel g.s.t g.s.a)
     · exact ⟨⟨hr.rbp, hr.rsp, hr.df, hr.r14, hr.r15⟩, hbx, h13, hdi, by rw [← heq']; exact h10', h13, hna, Nat.le_refl _, hab, hc, hv, rfl, hv⟩
     · rw [Area.h_val, Area.p_val, Area.copy_eq] at hm
       simp only [Mem, G.put]
       rw [← heq', Area.copyDown_snoc]
       xsep hm
-    all_goals omega
+    all_goals lia
 
 variable {post : MachineState → Prop} {n₀ : Nat}
 
@@ -175,36 +175,36 @@ theorem r_rest (hk : XInfixAt code i) (hkp : StepKeeps L (runP K C n y)) (hfl : 
   simp only [Area.nSlots] at hsb
   have hp1 : PtrAt s.regs.r13.toBitVec b (b0 - k) := ⟨h13⟩
   have hp2 : PtrAt s.regs.rdi.toBitVec b (g.s.sb - k) := ⟨hdi⟩
-  have ha1 := slot_wr hac (by omega) (IsSlot.pred hp1 (by omega))
-  have ha2 := slot2_wr hac (by omega) (IsSlot2.pred hp1 (by omega))
-  have ha3 := RdOK.of_wr (slot_wr hac (by omega) (IsSlot.pred hp2 (by omega)))
-  have ha4 := RdOK.of_wr (slot2_wr hac (by omega) (IsSlot2.pred hp2 (by omega)))
-  have h13' : s.regs.r13.toBitVec - 4#64 = slotAt b (b0 - (k + 1)) := by rw [h13, slotAt_pred (by omega)]; congr 1
-  have hdi' : s.regs.rdi.toBitVec - 4#64 = slotAt b (g.s.sb - (k + 1)) := by rw [hdi, slotAt_pred (by omega)]; congr 1
+  have ha1 := slot_wr hac (by lia) (IsSlot.pred hp1 (by lia))
+  have ha2 := slot2_wr hac (by lia) (IsSlot2.pred hp1 (by lia))
+  have ha3 := RdOK.of_wr (slot_wr hac (by lia) (IsSlot.pred hp2 (by lia)))
+  have ha4 := RdOK.of_wr (slot2_wr hac (by lia) (IsSlot2.pred hp2 (by lia)))
+  have h13' : s.regs.r13.toBitVec - 4#64 = slotAt b (b0 - (k + 1)) := by rw [h13, slotAt_pred (by lia)]; congr 1
+  have hdi' : s.regs.rdi.toBitVec - 4#64 = slotAt b (g.s.sb - (k + 1)) := by rw [hdi, slotAt_pred (by lia)]; congr 1
   simp only [Mem, G.put] at hmem ⊢
   xrun hk
   ·
     rename_i hne
     have hne' : k + 1 ≠ g.s.sb - e' := by
       rintro he'
-      rw [hdi', h12, show g.s.sb - (k + 1) = e' by omega] at hne
+      rw [hdi', h12, show g.s.sb - (k + 1) = e' by lia] at hne
       simp at hne
     xcut (.rest A1 w1 t' e' b0 (k + 1))
-    · exact ⟨⟨hr.rbp, hr.rsp, hr.df, hr.r14, hr.r15⟩, hbx, h12, hdi', h13', by omega, hnb, hb0, hlv, hwA, hbs, hlw, hstep, hhw⟩
+    · exact ⟨⟨hr.rbp, hr.rsp, hr.df, hr.r14, hr.r15⟩, hbx, h12, hdi', h13', by lia, hnb, hb0, hlv, hwA, hbs, hlw, hstep, hhw⟩
     · rw [Area.h_val, Area.p_val, Area.copy_eq] at hm
       simp only [Mem, G.put]
       rw [Area.copyDown_snoc]
       xsep hm
-    all_goals omega
+    all_goals lia
   ·
     rename_i heq
     have heq' : k + 1 = g.s.sb - e' := by
       rw [hdi', h12] at heq
-      have := (slotAt_inj hac.2 (by omega) (by omega)).mp heq
-      omega
+      have := (slotAt_inj hac.2 (by lia) (by lia)).mp heq
+      lia
     refine exit_out (exit_lab hkp hfl h hms .disp rfl (fun m' hm' => ?_))
     refine ⟨⟨_, g.σ, g.x, g.φ, w1⟩, Did.same (.inl rfl) h ⟨hr.rbp, hr.rsp, hr.df, hr.r14, hr.r15⟩ hstep ⟨hbx, ?_, h12, trivial⟩ hhw hlv
-      (fun i h1 h2 => (Area.h_copyDown _ (by omega) hnb h2).trans (hlw.1 i h1 h2)) hbs hlw.2, ?_⟩
+      (fun i h1 h2 => (Area.h_copyDown _ (by lia) hnb h2).trans (hlw.1 i h1 h2)) hbs hlw.2, ?_⟩
     · show s.regs.r13.toBitVec - 4#64 = slotAt b (b0 - (g.s.sb - e'))
       rw [← heq']; exact h13'
     · rw [Area.h_val, Area.p_val, Area.copy_eq] at hm'

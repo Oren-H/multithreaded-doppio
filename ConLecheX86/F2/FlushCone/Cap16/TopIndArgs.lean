@@ -100,7 +100,7 @@ theorem tab_fit {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V} (hinv : AtCtors 
   rw [e]
   unfold tableWords at hti
   rw [offTab_c5]
-  omega
+  lia
 
 /-- **The table's handles are live in the read store.** The table in the current words is the entry's (the
 phase before the table, `tab_cur`), which is one of the view's tables (`EnvRep.tables` at the entry), whose
@@ -144,18 +144,18 @@ theorem tab_live {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V} (hb : EnvAtBoun
         min (2 * offTab gh + 4 + tabNF gh.e.ews (offTab gh)) (2 * gh.e.ews.length) - (2 * offTab gh + 4) := by
       simp only [tabOf]
       rw [List.extract_eq_take_drop, List.length_take, List.length_drop, length_halves]
-      omega
-    have e2 : (tabOf gh.e.ews (offTab gh)).bodies[i] = (halves gh.e.ews)[2 * offTab gh + 4 + i]'(by omega) := by
+      lia
+    have e2 : (tabOf gh.e.ews (offTab gh)).bodies[i] = (halves gh.e.ews)[2 * offTab gh + 4 + i]'(by lia) := by
       simp only [tabOf, List.extract_eq_take_drop, List.getElem_take, List.getElem_drop]
     rw [e2]
     simp only [tableAt, Array.toList_ofFn, List.mem_ofFn]
     refine ⟨⟨i, ?_⟩, ?_⟩
     · show i < u32At gh.e.ews (c5Of x.e.ews gh.i) 1
       rw [← hc5]
-      have : i < tabNF gh.e.ews (offTab gh) := by omega
+      have : i < tabNF gh.e.ews (offTab gh) := by lia
       exact this
-    · show u32At gh.e.ews (c5Of x.e.ews gh.i + 2) i = ((halves gh.e.ews)[2 * offTab gh + 4 + i]'(by omega)).toNat
-      rw [TopCrec.u32At_halves, ← hc5, show 2 * (offTab gh + 2) + i = 2 * offTab gh + 4 + i by omega,
-        List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some]
+    · show u32At gh.e.ews (c5Of x.e.ews gh.i + 2) i = ((halves gh.e.ews)[2 * offTab gh + 4 + i]'(by lia)).toNat
+      rw [TopCrec.u32At_halves, ← hc5, show 2 * (offTab gh + 2) + i = 2 * offTab gh + 4 + i by lia,
+        List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia), Option.getD_some]
 
 end ConLecheX86.F2.Prove.Cap16.TopInd

@@ -23,14 +23,14 @@ theorem x15v_pack_loK (x y : Nat) : (pack x y).extractLsb' 0 32 = BitVec.ofNat 3
   apply BitVec.eq_of_toNat_eq
   rw [pack, BitVec.extractLsb'_toNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
   simp only [Nat.shiftRight_eq_div_pow, Nat.pow_zero, Nat.div_one]
-  omega
+  lia
 
 /-- The high half of `pack x y` (`x < 2 ^ 32`). -/
 theorem x15v_pack_hiK {x y : Nat} (hx : x < 2 ^ 32) : (pack x y).extractLsb' 32 32 = BitVec.ofNat 32 y := by
   apply BitVec.eq_of_toNat_eq
   rw [pack, BitVec.extractLsb'_toNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
   simp only [Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 /-- The low unit of a field `u64At us j = pack a b` is `a` (as 32 bits). -/
 theorem x15v_uloK {us : List (BitVec 32)} {j a b : Nat} (h : u64At us j = pack a b) :
@@ -47,7 +47,7 @@ theorem x15v_zextK {n : Nat} (hn : n < 2 ^ 32) :
     BitVec.setWidth 64 (BitVec.ofNat 32 n) = BitVec.ofNat 64 n := by
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- A unit's value as the 32-bit value a store writes back (`movl %eax, -4(%r13)` after `movl c(%r15,%rdx,4)`):
 the unit itself, with its value. -/
@@ -55,14 +55,14 @@ theorem x15v_st32_unitK {n : Nat} (hn : n < 2 ^ 32) :
     BitVec.setWidth 32 (BitVec.setWidth 64 (BitVec.ofNat 32 n)) = BitVec.ofNat 32 n := by
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The tag byte of a unit, read by `movzbl (%r15,%rdx,4)` and compared (`cmpl $c, %eax`): the unit modulo 256. -/
 theorem x15v_tagUK (wd : BitVec 32) (c : Nat) (hc : c < 256)
     (h : BitVec.setWidth 32 (BitVec.setWidth 8 wd) = BitVec.ofNat 32 c) : wd.toNat % 256 = c := by
   have h2 := congrArg BitVec.toNat h
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h2
-  omega
+  lia
 
 set_option hygiene false in
 macro "x15v_killUK" : tactic => `(tactic| first

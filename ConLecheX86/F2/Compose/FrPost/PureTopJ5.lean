@@ -52,7 +52,7 @@ theorem lgLocal_eqJ5F2 (inl : Nat) :
   rw [ConLecheX86.F2.Prove.F0.LayoutJoinM.lgLocal, ConLecheX86.Model.localLogOfF2,
     ConLecheX86.F2.Model.Layout.C_LOCAL_DIVLOG, ConLecheX86.F2.Model.Layout.C_LOCAL_MINLOG,
     ConLecheX86.F2.Model.Layout.C_LOCAL_MAXLOG]
-  exact ConLecheX86.Prove.View.logOf_eq_clamp (by omega) (by omega) (by omega) inl
+  exact ConLecheX86.Prove.View.logOf_eq_clamp (by lia) (by lia) (by lia) inl
 
 theorem lZ_lg_eqJ5F2 (M : LMap) (a : CallArgs) (st : ConLecheX86.Model.Store) :
     (lZ M a).lg = (initAt M st a.b.size).localLog :=
@@ -61,7 +61,7 @@ theorem lZ_lg_eqJ5F2 (M : LMap) (a : CallArgs) (st : ConLecheX86.Model.Store) :
 theorem lZ_lg_leJ5F2 (M : LMap) (a : CallArgs) : (lZ M a).lg ≤ 22 := by
   show ConLecheX86.F2.Prove.F0.LayoutJoinM.lgLocal a.b.size ≤ 22
   rw [lgLocal_eqJ5F2, ConLecheX86.Model.localLogOfF2]
-  omega
+  lia
 
 theorem lZ_ws_lengthJ5F2 (M : LMap) (a : CallArgs) : (lZ M a).ws.length = 4 * 2 ^ (lZ M a).lg := by
   simp [lZ]
@@ -161,21 +161,21 @@ theorem pureW_topJ5 {L2 : ConLecheX86.Model.Lim2} {M : LMap} {L : Nat} (hM : M.I
     have he := hM.small_le_endB
     have c : ConLecheX86.F2.Model.Layout.W_SMALL_MIN = 14159970304 := rfl
     rw [hlen]
-    omega
+    lia
   have hpbJ5 : (at' (Wof a) M.pwm).toNat + 8 * ConLecheX86.Hand.Kept.FrPwm.PWM_WORDS < 2 ^ 64 := by
     have hp : M.pwm + ConLecheX86.Hand.Kept.FrPwm.C_PWM_BYTES < M.endB := hM.pwm_lt_endB
     rw [← ConLecheX86.Hand.Kept.FrPwm.pwm_bytes,
-      ConLecheX86.Prove.F0.Layout.at'_toNat (Wof a) M.pwm (by omega)]
-    omega
+      ConLecheX86.Prove.F0.Layout.at'_toNat (Wof a) M.pwm (by lia)]
+    lia
   have hhbJ5 : (at' (Wof a) M.pair2).toNat + 8 * ConLecheX86.Hand.Kept.FrHome.HOME_WORDS < 2 ^ 64 := by
     have hp := hM.pair2_lt_endB
     rw [ConLecheX86.Hand.Kept.FrHome.home_bytes] at hp
-    rw [ConLecheX86.Prove.F0.Layout.at'_toNat (Wof a) M.pair2 (by omega)]
-    omega
+    rw [ConLecheX86.Prove.F0.Layout.at'_toNat (Wof a) M.pair2 (by lia)]
+    lia
   have habJ5 : (at' (Wof a) M.ask).toNat + 33554432 < 2 ^ 64 := by
     have hp : M.ask + 33554432 < M.endB := hM.ask_lt_endB
-    rw [ConLecheX86.Prove.F0.Layout.at'_toNat (Wof a) M.ask (by omega)]
-    omega
+    rw [ConLecheX86.Prove.F0.Layout.at'_toNat (Wof a) M.ask (by lia)]
+    lia
   unfold ConLecheX86.F2.Compose.FrPostM.g0OfM
   refine ConLecheX86.F2.Compose.FrPostM.pureW_entry _ _ _ _ ?_ ?_ hphi hhs hz0
     (by rw [hrs]; exact (hgr.2.trans hP3).ext.ctx.trans rfl)
@@ -228,25 +228,25 @@ theorem t12_of_is {M : LMap} {L : Nat} (hM : M.Is L) (W : BitVec 64) (inl : Nat)
           (ConLecheX86.F2.Prove.F0.LayoutMap.small L).t2mMaxLog ≤ 31 := by
         simp only [ConLecheX86.F2.Prove.F0.LayoutMap.small]
         decide
-      omega
+      lia
   obtain ⟨a1, a2, e1, e2, m3, m1, m2, x1, x2⟩ := key
   have q1 : ConLecheX86.F2.Prove.F0.LayoutM.lgT1M M inl ≤ M.t1mMaxLog := ConLecheX86.Hand.Prove.F0.LogOf.logOf_le _ _ _
   have q2 : ConLecheX86.F2.Prove.F0.LayoutM.lgT2M M inl ≤ M.t2mMaxLog := ConLecheX86.Hand.Prove.F0.LogOf.logOf_le _ _ _
   have g1 := ConLecheX86.Hand.Prove.F0.LogOf.logOf_ge_min
     (ConLecheX86.Prove.F0.Layout.xOf inl / 2 ^ ConLecheX86.F2.Model.Layout.C_T2M_DIVLOG)
-    ConLecheX86.F2.Model.Layout.C_T2M_MINLOG M.t1mMaxLog (by omega)
+    ConLecheX86.F2.Model.Layout.C_T2M_MINLOG M.t1mMaxLog (by lia)
   have g2 := ConLecheX86.Hand.Prove.F0.LogOf.logOf_ge_min
     (ConLecheX86.Prove.F0.Layout.xOf inl / 2 ^ ConLecheX86.F2.Model.Layout.C_T2M_DIVLOG)
-    ConLecheX86.F2.Model.Layout.C_T2M_MINLOG M.t2mMaxLog (by omega)
-  have p1 : 2 ^ ConLecheX86.F2.Prove.F0.LayoutM.lgT1M M inl ≤ 2 ^ M.t1mMaxLog := Nat.pow_le_pow_right (by omega) q1
-  have p2 : 2 ^ ConLecheX86.F2.Prove.F0.LayoutM.lgT2M M inl ≤ 2 ^ M.t2mMaxLog := Nat.pow_le_pow_right (by omega) q2
+    ConLecheX86.F2.Model.Layout.C_T2M_MINLOG M.t2mMaxLog (by lia)
+  have p1 : 2 ^ ConLecheX86.F2.Prove.F0.LayoutM.lgT1M M inl ≤ 2 ^ M.t1mMaxLog := Nat.pow_le_pow_right (by lia) q1
+  have p2 : 2 ^ ConLecheX86.F2.Prove.F0.LayoutM.lgT2M M inl ≤ 2 ^ M.t2mMaxLog := Nat.pow_le_pow_right (by lia) q2
   have l1 : 4 ≤ ConLecheX86.F2.Prove.F0.LayoutM.lgT1M M inl :=
     Nat.le_trans (Nat.le_min.mpr ⟨m3, m1⟩) g1
   have l2 : 4 ≤ ConLecheX86.F2.Prove.F0.LayoutM.lgT2M M inl :=
     Nat.le_trans (Nat.le_min.mpr ⟨m3, m2⟩) g2
-  rw [ConLecheX86.Prove.F0.Layout.at'_toNat W M.t1m (by omega),
-    ConLecheX86.Prove.F0.Layout.at'_toNat W M.t2m (by omega)]
-  refine ⟨⟨l1, by omega⟩, ⟨l2, by omega⟩, by omega, by omega, by omega, by omega⟩
+  rw [ConLecheX86.Prove.F0.Layout.at'_toNat W M.t1m (by lia),
+    ConLecheX86.Prove.F0.Layout.at'_toNat W M.t2m (by lia)]
+  refine ⟨⟨l1, by lia⟩, ⟨l2, by lia⟩, by lia, by lia, by lia, by lia⟩
 
 /-- **`pureW_topJ5` at the map's own side-table limits** `L2 := M.lim2 a.b.size` (`LayoutSpecM`, the two limits the
 text writes): the eight side-table premises are paid by `t12_of_is` and `rfl`; the rest is `pureW_topJ5`'s. -/

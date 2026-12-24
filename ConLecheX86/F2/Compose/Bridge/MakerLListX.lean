@@ -29,20 +29,20 @@ theorem envCells_u32s (S : BitVec 64) (e : EnvImg) (A : BitVec 64) (hs : List Ha
       X86WP.Heap.pointsToWords32 (A + BitVec.ofNat 64 (4 * hs.length))
         (((halves e.ews).drop q).drop hs.length) ∗ G0, ?_⟩
     rw [hG0, words_halves,
-      lls_words32_split e.eb (halves e.ews) q (by rw [length_halves]; omega),
+      lls_words32_split e.eb (halves e.ews) q (by rw [length_halves]; lia),
       lls_words32_split _ ((halves e.ews).drop q) hs.length
-        (by rw [List.length_drop, length_halves]; omega),
-      slice_eq e.ews q hs (by omega) hpt, ← hA]
+        (by rw [List.length_drop, length_halves]; lia),
+      slice_eq e.ews q hs (by lia) hpt, ← hA]
     ac_rfl
   · obtain ⟨G0, hG0⟩ := envCells_rb S e
     refine ⟨X86WP.Heap.pointsToWords32 e.rb ((halves e.rws).take q) ∗
       X86WP.Heap.pointsToWords32 (A + BitVec.ofNat 64 (4 * hs.length))
         (((halves e.rws).drop q).drop hs.length) ∗ G0, ?_⟩
     rw [hG0, words_halves,
-      lls_words32_split e.rb (halves e.rws) q (by rw [length_halves]; omega),
+      lls_words32_split e.rb (halves e.rws) q (by rw [length_halves]; lia),
       lls_words32_split _ ((halves e.rws).drop q) hs.length
-        (by rw [List.length_drop, length_halves]; omega),
-      slice_eq e.rws q hs (by omega) hpt, ← hA]
+        (by rw [List.length_drop, length_halves]; lia),
+      slice_eq e.rws q hs (by lia) hpt, ← hA]
     ac_rfl
 
 variable [XHost]
@@ -52,8 +52,8 @@ theorem envAcc_rdOK (e : EnvImg) (A : BitVec 64) (hs : List Handle) (het : e.et 
     (hrt : e.rt ≤ e.rws.length) (ha : EnvAcc e) (hu : ConLecheX86.F2.Prove.F11.Iota.PA.EnvU32At e A hs) :
     RdOK A (4 * hs.length) := by
   rcases hu with ⟨q, ⟨hA, hb, -⟩ | ⟨hA, hb, -⟩⟩
-  · rw [hA]; exact RdOK.sub (RdOK.of_wr ha.1) (4 * q) (4 * hs.length) (by omega)
-  · rw [hA]; exact RdOK.sub (RdOK.of_wr ha.2.2.2) (4 * q) (4 * hs.length) (by omega)
+  · rw [hA]; exact RdOK.sub (RdOK.of_wr ha.1) (4 * q) (4 * hs.length) (by lia)
+  · rw [hA]; exact RdOK.sub (RdOK.of_wr ha.2.2.2) (4 * q) (4 * hs.length) (by lia)
 
 /-! ## The bridge -/
 

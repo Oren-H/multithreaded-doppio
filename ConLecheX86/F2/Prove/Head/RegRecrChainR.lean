@@ -16,30 +16,30 @@ namespace ConLecheX86.F2.Prove.Head
 open ConLecheX86.F2.Prove.Head.WmCode (code_wm_run)
 
 theorem low32_ofNat {v : Nat} (h : v < 2 ^ 32) : (BitVec.setWidth 32 (BitVec.ofNat 64 v)).toNat = v := by
-  rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
 
 /-- The arguments counted by their bytes: one waits. -/
 theorem slots_one {b : BitVec 64} {i j : Nat} (h : j ≤ i) (hi : i ≤ 1024) : slotAt b i - slotAt b j = 4#64 ↔ i - j = 1 := by
-  obtain ⟨d, rfl⟩ : ∃ d, i = j + d := ⟨i - j, by omega⟩
+  obtain ⟨d, rfl⟩ : ∃ d, i = j + d := ⟨i - j, by lia⟩
   have e : slotAt b (j + d) - slotAt b j = BitVec.ofNat 64 (4 * d) := by
     simp only [slotAt, Area.off]
-    rw [show 128 + 4 * (j + d) = (128 + 4 * j) + 4 * d by omega, ← BitVec.ofNat_add_ofNat]
-    bv_omega
+    rw [show 128 + 4 * (j + d) = (128 + 4 * j) + 4 * d by lia, ← BitVec.ofNat_add_ofNat]
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e, Nat.add_sub_cancel_left]
   constructor
-  · intro h1; have := congrArg BitVec.toNat h1; simp only [BitVec.toNat_ofNat] at this; omega
+  · intro h1; have := congrArg BitVec.toNat h1; simp only [BitVec.toNat_ofNat] at this; lia
   · rintro rfl; rfl
 
 /-- A free slot stands below the first argument. -/
 theorem slots_free {b : BitVec 64} (hb : b.toNat + 24880 < 2 ^ 64) {i : Nat} (hi : i ≤ 1024) (h : (b + 132#64).ult (slotAt b i) = true) : 1 < i := by
   simp only [BitVec.ult, decide_eq_true_eq] at h
   rw [slotAt_toNat hb hi, BitVec.toNat_add, BitVec.toNat_ofNat] at h
-  omega
+  lia
 
 theorem slots_full {b : BitVec 64} (hb : b.toNat + 24880 < 2 ^ 64) {i : Nat} (hi : i ≤ 1024) (h : (b + 132#64).ult (slotAt b i) = false) : i ≤ 1 := by
   simp only [BitVec.ult, decide_eq_false_iff_not] at h
   rw [slotAt_toNat hb hi, BitVec.toNat_add, BitVec.toNat_ofNat] at h
-  omega
+  lia
 
 theorem wantGet_some {e : Bool} {fe : EnvV} {p q : Handle} {σ : RState} (h : wantGetH e fe p σ = .ok (some q, σ)) : σ.getW p = some q := by
   have h1 : wantGetH e fe p σ = .ok (if e || !fe.ovl.isEmpty then none else σ.getW p, σ) := rfl
@@ -129,8 +129,8 @@ theorem NoteOK.slotsUp {lo : Nat} {nt : BitVec 64} {A A' : Area} {st : Store} {k
   intro e he hn
   obtain ⟨h5, n, As, k1, k2, k3, k4⟩ := h e he hn
   simp only [Area.nSlots] at he
-  have hh' : ∀ j, j < n → A'.h (e - 1 - j) = A.h (e - 1 - j) := fun j hj => hh _ (by omega) (by omega)
-  have hb := hsBelow_congr (by omega) hh'
+  have hh' : ∀ j, j < n → A'.h (e - 1 - j) = A.h (e - 1 - j) := fun j hj => hh _ (by lia) (by lia)
+  have hb := hsBelow_congr (by lia) hh'
   exact ⟨h5, n, As, k1, fun j hj => by rw [hh' j hj]; exact k2 j hj, by rw [hb]; exact k3, by rw [hb]; exact k4⟩
 
 /-- The next round's place, behind the store of the argument's slot: another area with the same next record. -/
@@ -160,16 +160,16 @@ theorem r_xv {k : Nat} (hk : XInfixAt code_wm_run k) {T : MachineState → Prop}
   have hsb := hS.sb
   have hwA := hS.awf
   have hp1 : PtrAt s.regs.r13.toBitVec s.regs.rbp.toBitVec g'.s.a := ⟨hS.r13⟩
-  have ha1 := slot_wr hac (show g'.s.a < 1024 by omega) (IsSlot.here hp1)
+  have ha1 := slot_wr hac (show g'.s.a < 1024 by lia) (IsSlot.here hp1)
   have hxv : (BitVec.setWidth 32 s.regs.rcx.toBitVec).toNat = x := by rw [hcx]; exact low32_ofNat hx
   simp only [Mem] at hmem ⊢
   xrun hk
   xcut (.xs { g' with s := { g'.s with A := g'.s.A.setH g'.s.a x } } c)
-  · exact ⟨hS.slot (hwA.setH _ _) rfl (fun i h1 _ => Area.h_setH_ne _ (by omega)) rfl rfl rfl rfl rfl rfl rfl rfl, heq⟩
+  · exact ⟨hS.slot (hwA.setH _ _) rfl (fun i h1 _ => Area.h_setH_ne _ (by lia)) rfl rfl rfl rfl rfl rfl rfl rfl, heq⟩
   · rw [hxv] at hm
     simp only [Mem]
     xsep hm
-  all_goals omega
+  all_goals lia
 
 set_option maxHeartbeats 4000000 in
 theorem r_x0 {k : Nat} (hk : XInfixAt code_wm_run k) {T : MachineState → Prop} {g : G W} {q₀ : MachineData} (h : Facts L hs K C wm n y t b M .recr g q₀)
@@ -181,18 +181,18 @@ theorem r_x0 {k : Nat} (hk : XInfixAt code_wm_run k) {T : MachineState → Prop}
   have hwA := hS.awf
   have hp1 : PtrAt s.regs.r13.toBitVec s.regs.rbp.toBitVec g'.s.a := ⟨hS.r13⟩
   have hp2 : PtrAt s.regs.r12.toBitVec s.regs.rbp.toBitVec (g'.s.sb + 1) := ⟨by rw [hS.r12, he]⟩
-  have ha1 := slot_wr hac (show g'.s.a < 1024 by omega) (IsSlot.here hp1)
-  have ha2 := slot2_wr hac (show g'.s.a < 1024 by omega) (IsSlot2.here hp1)
-  have ha3 := RdOK.of_wr (slot_wr hac (show g'.s.sb < 1024 by omega) (IsSlot.pred hp2 (by omega)))
-  have ha4 := RdOK.of_wr (slot2_wr hac (show g'.s.sb < 1024 by omega) (IsSlot2.pred hp2 (by omega)))
+  have ha1 := slot_wr hac (show g'.s.a < 1024 by lia) (IsSlot.here hp1)
+  have ha2 := slot2_wr hac (show g'.s.a < 1024 by lia) (IsSlot2.here hp1)
+  have ha3 := RdOK.of_wr (slot_wr hac (show g'.s.sb < 1024 by lia) (IsSlot.pred hp2 (by lia)))
+  have ha4 := RdOK.of_wr (slot2_wr hac (show g'.s.sb < 1024 by lia) (IsSlot2.pred hp2 (by lia)))
   simp only [Mem] at hmem ⊢
   xrun hk
   xcut (.xs { g' with s := { g'.s with A := g'.s.A.copy g'.s.a g'.s.sb } } c)
-  · exact ⟨hS.slot (Area.wf_copy hwA _ _) rfl (fun i h1 h2 => Area.h_copy_ne _ (by omega) h2) rfl rfl rfl rfl rfl rfl rfl rfl, heq⟩
+  · exact ⟨hS.slot (Area.wf_copy hwA _ _) rfl (fun i h1 h2 => Area.h_copy_ne _ (by lia) h2) rfl rfl rfl rfl rfl rfl rfl rfl, heq⟩
   · rw [Area.h_val, Area.p_val, Area.copy_eq] at hm
     simp only [Mem]
     xsep hm
-  all_goals omega
+  all_goals lia
 
 set_option maxHeartbeats 8000000 in
 /-- **The next link's push**, behind the last test: the argument of the form's body into the free slot, the one argument that waited for the environment. -/
@@ -248,7 +248,7 @@ theorem xs_push {k : Nat} (hk : XInfixAt code_wm_run k) {T : MachineState → Pr
   have hx64 := ofNat64_toNat hx32
   have hb64 := ofNat64_toNat hb32
   have hbx' : s.regs.rbx.toBitVec.toNat = g'.s.t := by rw [hbx, ofNat64_toNat ht32]
-  have h13' : s.regs.r13.toBitVec - 4#64 = slotAt s.regs.rbp.toBitVec (g'.s.a - 1) := by rw [hr13, slotAt_pred (by omega)]
+  have h13' : s.regs.r13.toBitVec - 4#64 = slotAt s.regs.rbp.toBitVec (g'.s.a - 1) := by rw [hr13, slotAt_pred (by lia)]
   have h12' : s.regs.r13.toBitVec + 4#64 = slotAt s.regs.rbp.toBitVec (g'.s.a + 1) := by rw [hr13, slotAt_succ]
   refine wpS_of_eq (hM g'.s g'.w.sb g'.w.nx (g'.w.c - 1#64)) ?_
   have hnext : ∀ (q' : MachineData), q'.regs.rax.toBitVec = BitVec.ofNat 64 q → q'.regs.r13.toBitVec = s.regs.r13.toBitVec - 4#64 →
@@ -258,11 +258,11 @@ theorem xs_push {k : Nat} (hk : XInfixAt code_wm_run k) {T : MachineState → Pr
     fun q' e1 e2 e3 e4 e5 e6 e7 e8 =>
       { way := w.upd _ _ e4 e5 (e6.trans w.df.symm) e7 e8 (w.note.mono hab)
         awf := hwA
-        hw := hhw.next (.inl rfl) rfl hr13 hnx rfl (.inl (by rw [hwc]; bv_omega)) (by intro h; cases h)
+        hw := hhw.next (.inl rfl) rfl hr13 hnx rfl (.inl (by rw [hwc]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))) (by intro h; cases h)
         lam := hvq
         ab := Nat.sub_le _ _
-        sb := by show g'.s.a ≤ 1024; omega
-        c := by omega
+        sb := by show g'.s.a ≤ 1024; lia
+        c := by lia
         rax := e1
         r13 := e2.trans h13'
         r12 := e3.trans h12' }
@@ -275,29 +275,29 @@ theorem xs_push {k : Nat} (hk : XInfixAt code_wm_run k) {T : MachineState → Pr
   · show BitVec.setWidth 64 (g'.x.img.us.getD ((BitVec.ofNat 64 bd).toNat + 2) 0#32) = _
     rw [hb64]; exact zext hx1
   have hp1 : PtrAt s.regs.r13.toBitVec s.regs.rbp.toBitVec g'.s.a := ⟨hr13⟩
-  have ha1 := slot_wr hac (by omega) (IsSlot.pred hp1 (by omega))
-  have ha2 := slot2_wr hac (by omega) (IsSlot2.pred hp1 (by omega))
+  have ha1 := slot_wr hac (by lia) (IsSlot.pred hp1 (by lia))
+  have ha2 := slot2_wr hac (by lia) (IsSlot2.pred hp1 (by lia))
   have hrI : RecIn g'.s.A.nx := ⟨hnl, hrm', hwA.al⟩
   have hp2 : PtrRec s.regs.rbp.toBitVec g'.w.nx s.regs.rbp.toBitVec g'.s.A.nx := ⟨by rw [hnx]⟩
-  have ha3 := rec_wr (m := 4) hac hrI (by omega) (IsRec.w0 hp2)
-  have ha4 := rec_wr (m := 4) hac hrI (by omega) (IsRec.w1 hp2)
-  have ha5 := rec_wr (m := 8) hac hrI (by omega) (IsRec.w2 hp2)
+  have ha3 := rec_wr (m := 4) hac hrI (by lia) (IsRec.w0 hp2)
+  have ha4 := rec_wr (m := 4) hac hrI (by lia) (IsRec.w1 hp2)
+  have ha5 := rec_wr (m := 8) hac hrI (by lia) (IsRec.w2 hp2)
   have hoe : (BitVec.setWidth 32 (s.regs.r13.toBitVec + 4#64 - s.regs.rbp.toBitVec)).toNat = Area.off (g'.s.a + 1) := by
     rw [h12']
     simp only [slotAt]
-    rw [show s.regs.rbp.toBitVec + BitVec.ofNat 64 (Area.off (g'.s.a + 1)) - s.regs.rbp.toBitVec = BitVec.ofNat 64 (Area.off (g'.s.a + 1)) by bv_omega]
-    exact low32_ofNat (by simp only [Area.off]; omega)
-  have hon : (BitVec.setWidth 32 g'.w.nx).toNat = g'.s.A.nx := by rw [hnx]; exact low32_ofNat (by omega)
+    rw [show s.regs.rbp.toBitVec + BitVec.ofNat 64 (Area.off (g'.s.a + 1)) - s.regs.rbp.toBitVec = BitVec.ofNat 64 (Area.off (g'.s.a + 1)) by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+    exact low32_ofNat (by simp only [Area.off]; lia)
+  have hon : (BitVec.setWidth 32 g'.w.nx).toNat = g'.s.A.nx := by rw [hnx]; exact low32_ofNat (by lia)
   have hnx' : g'.w.nx + 16#64 = BitVec.ofNat 64 (g'.s.A.nx + 16) := by rw [hnx, ← BitVec.ofNat_add_ofNat]
   xrun hk
   ·
     rename_i hrx
     have hx0 : g'.σ.store.lbr x = 0 := by rw [← hlbx, ← range0]; rw [hx64] at hrx; exact hrx
     xcut (.xv { g' with s := { g'.s with t := q, e := g'.s.a + 1, sb := g'.s.a, a := g'.s.a - 1 }, w := { g'.w with sb := s.regs.r13.toBitVec, c := g'.w.c - 1#64 } } c x)
-    · exact ⟨hnext _ hax rfl rfl rfl rfl w.df rfl rfl, by show g'.s.a - 1 < g'.s.a; omega, rfl, hx32, hlink (chainPush_closed hx0)⟩
+    · exact ⟨hnext _ hax rfl rfl rfl rfl w.df rfl rfl, by show g'.s.a - 1 < g'.s.a; lia, rfl, hx32, hlink (chainPush_closed hx0)⟩
     · refine sat_of_eq (hM { g'.s with t := q, e := g'.s.a + 1, sb := g'.s.a, a := g'.s.a - 1 } s.regs.r13.toBitVec g'.w.nx (g'.w.c - 1#64)) ?_
       xsep hm
-    all_goals omega
+    all_goals lia
   ·
     rename_i hrx htx1
     have hx0 : g'.σ.store.lbr x ≠ 0 := by
@@ -307,10 +307,10 @@ theorem xs_push {k : Nat} (hk : XInfixAt code_wm_run k) {T : MachineState → Pr
     rw [hx64, tag8 (by decide), htx] at htx1
     obtain ⟨j, rfl⟩ := isBvar htx1
     xcut (.x0 { g' with s := { g'.s with t := q, e := g'.s.a + 1, sb := g'.s.a, a := g'.s.a - 1 }, w := { g'.w with sb := s.regs.r13.toBitVec, c := g'.w.c - 1#64 } } c)
-    · exact ⟨hnext _ hax rfl rfl rfl rfl w.df rfl rfl, by show g'.s.a - 1 + 1 = g'.s.a; omega, rfl, by show g'.s.a < 1024; omega, hlink (chainPush_bvar hx0 hvx)⟩
+    · exact ⟨hnext _ hax rfl rfl rfl rfl w.df rfl rfl, by show g'.s.a - 1 + 1 = g'.s.a; lia, rfl, by show g'.s.a < 1024; lia, hlink (chainPush_bvar hx0 hvx)⟩
     · refine sat_of_eq (hM { g'.s with t := q, e := g'.s.a + 1, sb := g'.s.a, a := g'.s.a - 1 } s.regs.r13.toBitVec g'.w.nx (g'.w.c - 1#64)) ?_
       xsep hm
-    all_goals omega
+    all_goals lia
   ·
     rename_i hrx htx1
     have hx0 : g'.σ.store.lbr x ≠ 0 := by
@@ -324,21 +324,21 @@ theorem xs_push {k : Nat} (hk : XInfixAt code_wm_run k) {T : MachineState → Pr
     have hW : ((g'.s.A.newRec x (g'.s.a + 1) 0).setRec (g'.s.a - 1) g'.s.A.nx).Wf := by
       have h1 : (((((g'.s.A.setR g'.s.A.nx 0 x).setR g'.s.A.nx 1 (Area.off (g'.s.a + 1))).setR g'.s.A.nx 2 0).setR g'.s.A.nx 3 0).setH (g'.s.a - 1) 0).setP (g'.s.a - 1)
           g'.s.A.nx |>.Wf := (((((hwA.setR _ _ _).setR _ _ _).setR _ _ _).setR _ _ _).setH _ _).setP _ _
-      exact ⟨h1.hp, h1.rc, by show Area.recLo ≤ g'.s.A.nx + 16; omega, by show g'.s.A.nx + 16 ≤ Area.recHi + 16; simp only [Area.recHi]; omega,
-        by show (g'.s.A.nx + 16) % 16 = 0; have := hwA.al; omega⟩
+      exact ⟨h1.hp, h1.rc, by show Area.recLo ≤ g'.s.A.nx + 16; lia, by show g'.s.A.nx + 16 ≤ Area.recHi + 16; simp only [Area.recHi]; lia,
+        by show (g'.s.A.nx + 16) % 16 = 0; have := hwA.al; lia⟩
     xcut (.xs { g' with s := { g'.s with t := q, e := g'.s.a + 1, sb := g'.s.a, a := g'.s.a - 1, A := (g'.s.A.newRec x (g'.s.a + 1) 0).setRec (g'.s.a - 1) g'.s.A.nx },
                         w := { g'.w with sb := s.regs.r13.toBitVec, c := g'.w.c - 1#64, nx := g'.w.nx + 16#64 } } c)
     · refine ⟨?_, hlink (chainPush_rec hx0 hvx hnb)⟩
       exact
       { way := w.upd _ _ rfl rfl rfl rfl rfl ((w.note.mono hab).slotsUp fun i h1 h2 => by
           show (((g'.s.A.newRec x (g'.s.a + 1) 0).setH (g'.s.a - 1) 0).setP (g'.s.a - 1) g'.s.A.nx).h i = _
-          rw [Area.h_setP (by simp only [Area.nSlots]; omega), Area.h_setH_ne _ (by omega)]; rfl)
+          rw [Area.h_setP (by simp only [Area.nSlots]; lia), Area.h_setH_ne _ (by lia)]; rfl)
         awf := hW
-        hw := hhw.next (.inl rfl) rfl hr13 hnx' rfl (.inl (by rw [hwc]; bv_omega)) (by intro h; cases h)
+        hw := hhw.next (.inl rfl) rfl hr13 hnx' rfl (.inl (by rw [hwc]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))) (by intro h; cases h)
         lam := hvq
         ab := Nat.sub_le _ _
-        sb := by show g'.s.a ≤ 1024; omega
-        c := by omega
+        sb := by show g'.s.a ≤ 1024; lia
+        c := by lia
         rax := hax
         r13 := h13'
         r12 := h12' }
@@ -347,7 +347,7 @@ theorem xs_push {k : Nat} (hk : XInfixAt code_wm_run k) {T : MachineState → Pr
       rw [area_congr (A := (g'.s.A.newRec x (g'.s.a + 1) 0).setRec (g'.s.a - 1) g'.s.A.nx) (B := (((((g'.s.A.setR g'.s.A.nx 0 x).setR g'.s.A.nx 1
         (Area.off (g'.s.a + 1))).setR g'.s.A.nx 2 0).setR g'.s.A.nx 3 0).setH (g'.s.a - 1) 0).setP (g'.s.a - 1) g'.s.A.nx) rfl rfl]
       xsep hm
-    all_goals omega
+    all_goals lia
 
 set_option maxHeartbeats 8000000 in
 /-- **`wm_run__rec_xs`**: a step paid, and one more link, or the end. -/
@@ -385,7 +385,7 @@ theorem r_xs {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (runP 
     refine rc_exit (exit_arm keeps falls h hms false (.lam ty bd) rfl rfl fun m hm => ⟨{ g' with s := { g'.s with c := c' }, w := { g'.w with c := g'.w.c - 1#64 } }, ?_, hv, hP m hm⟩)
     refine Way.did (w.upd _ _ e4 e5 e6 e7 e8 w.note) (by intro h; cases h) (by intro h; cases h) (heq.trans hr) (by show (g'.σ.store.viewE? _).isSome; rw [hv]; rfl)
       ⟨e1, by show q.regs.r13.toBitVec = _; rw [e2]; exact hS.r13, by show q.regs.r12.toBitVec = _; rw [e3]; exact hS.r12, trivial⟩ ?_
-    exact hS.hw.next (.inl rfl) rfl hwsb hnx rfl (.inl (by rw [hwc, hc]; bv_omega)) (by intro h; cases h)
+    exact hS.hw.next (.inl rfl) rfl hwsb hnx rfl (.inl (by rw [hwc, hc]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))) (by intro h; cases h)
   have hM := fun (s' : MS) (sb nx c : BitVec 64) => mem_ch (R := R) (ra := ra) (t := t) (b := s.regs.rbp.toBitVec) h15s g' s' sb nx c
   clear hmem
   refine wpS_of_eq (hM g'.s g'.w.sb g'.w.nx g'.w.c) ?_
@@ -402,7 +402,7 @@ theorem r_xs {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (runP 
     have hc0 : c = 0 := by
       rw [hwc] at hz
       simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at hz
-      omega
+      lia
     subst hc0
     refine rc_exit (exit_lab keeps falls h hms .handT rfl fun m hm => ⟨{ g' with s := { g'.s with c := 0 }, w := { g'.w with c := g'.w.c - 1#64 } }, ?_, ?_⟩)
     · refine Way.did (w.upd _ _ rfl rfl rfl rfl rfl w.note) (by intro h; cases h) (by intro h; cases h) (heq.trans rChain_zero)
@@ -415,7 +415,7 @@ theorem r_xs {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (runP 
   obtain ⟨c, rfl⟩ : ∃ c', c = c' + 1 := by
     rcases Nat.eq_zero_or_pos c with rfl | h0
     · rw [hwc] at hz; exact absurd hz (by decide)
-    · exact ⟨c - 1, by omega⟩
+    · exact ⟨c - 1, by lia⟩
   xstep 5
   ·
     rename_i hne
@@ -430,11 +430,11 @@ theorem r_xs {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (runP 
   xstep 1
   ·
     rename_i hf
-    refine hlam _ _ c rfl rfl rfl rfl rfl rfl rfl rfl rfl (rChain_lone (.inr (.inl (slots_full hac.2 (by omega) (hr13 ▸ hf))))) fun m hm => ?_
+    refine hlam _ _ c rfl rfl rfl rfl rfl rfl rfl rfl rfl (rChain_lone (.inr (.inl (slots_full hac.2 (by lia) (hr13 ▸ hf))))) fun m hm => ?_
     refine sat_of_eq (hM { g'.s with c := c } g'.w.sb g'.w.nx (g'.w.c - 1#64)) ?_
     xsep hm
   rename_i hf
-  have hfree : 1 < g'.s.a := slots_free hac.2 (by omega) (hr13 ▸ hf)
+  have hfree : 1 < g'.s.a := slots_free hac.2 (by lia) (hr13 ▸ hf)
   have hnh := hwA.hi
   have hnl := hwA.lo
   simp only [Area.recHi] at hnh
@@ -445,14 +445,14 @@ theorem r_xs {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (runP 
     · rw [hnx] at hrm
       simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at hrm
       refine decide_eq_false ?_
-      simp only [Area.recHi]; omega
+      simp only [Area.recHi]; lia
     · refine sat_of_eq (hM { g'.s with c := c } g'.w.sb g'.w.nx (g'.w.c - 1#64)) ?_
       xsep hm
   rename_i hrm
   have hrm' : g'.s.A.nx ≤ 24848 := by
     rw [hnx] at hrm
     simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat] at hrm
-    omega
+    lia
   obtain ⟨vb, hvb⟩ := Option.isSome_iff_exists.mp hlbd
   obtain ⟨htb, hspb, hb32⟩ := nodeTag hok hvb
   have hb64 := ofNat64_toNat hb32
@@ -570,9 +570,9 @@ theorem r_xs {k : Nat} (hk : XInfixAt code_wm_run k) (keeps : StepKeeps L (runP 
     have h6 : BitVec.setWidth 8 (g'.x.img.us.getD b' 0#32) = 6#8 := (tag8 (by decide)).mpr htb'
     rw [hb'64, h6] at htag
     exact absurd htag (by decide)
-  have hlt' : g'.s.a < g'.s.sb := by omega
+  have hlt' : g'.s.a < g'.s.sb := by lia
   refine wpS_conseq (fun m hm => ?_) (xs_push hk h (w1.upd g'.s g'.w rfl rfl rfl rfl rfl w1.note) hwA hS.hw hlt' hsb hc4 hfree hrm' hv hvb ⟨ty', b', hvq⟩
-    (fun hp => heq.trans (rChain_link hone hfree (decide_eq_true hrm') (chainNext_some hv hvb hH0 hvH hg hvq hvb' hnl2 hq0) hp)) rfl rfl hr13 (by omega))
+    (fun hp => heq.trans (rChain_link hone hfree (decide_eq_true hrm') (chainNext_some hv hvb hH0 hvH hg hvq hvb' hnl2 hq0) hp)) rfl rfl hr13 (by lia))
   refine sat_of_eq (hM g'.s g'.w.sb g'.w.nx (g'.w.c - 1#64)) ?_
   xsep hm
 

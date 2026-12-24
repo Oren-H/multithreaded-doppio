@@ -60,8 +60,8 @@ theorem dispW_region {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.
       hsaved.2.2.2.2.2 hdf hkept (dsp_end_any hm (by xent))
   rename_i hg
   have hge : y.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by simpa [BitVec.ult] using hg
-  have h88 : y.lo.toNat + 88 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; omega
-  have h88' : 88 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have h88 : y.lo.toNat + 88 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; lia
+  have h88' : 88 ≤ s.regs.rsp.toBitVec.toNat := by lia
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 88) h88
   rw [memRegion_split_below (n := 88) h88]
   xrun hk
@@ -91,7 +91,7 @@ theorem infer_body_w_meets_of {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.I
     (h : ∀ y R ra t ty b, y.a.f = false → (P = 0 ∨ LiveE y.σ.store P) → LamGoal L W K P n y R ra t ty b) :
     (lamWC W K P n).Meets 0 (Kraken.Labels.label! "infer_body") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   rw [memRegion_zero, emp_sepConj] at hmem
   have hm2 : t.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) x.S x.B x.x ∗

@@ -67,23 +67,23 @@ theorem cslice_eq {L : LList} {l : List Handle} (h : ConLecheX86.Prove.F1.Decl.L
   simp only [ConLecheX86.Prove.F1.Decl.lpsWords] at hin
   have hl32 : l.length < 2 ^ 32 := cnt_lt hc
   have hlen : (cslice L l.length).length = l.length + 1 := by
-    simp only [cslice, List.length_take, List.length_drop, halves_length]; omega
+    simp only [cslice, List.length_take, List.length_drop, halves_length]; lia
   have hget : ∀ j, (hj : j < l.length + 1) →
-      ((cslice L l.length)[j]'(by omega)).toNat = ConLecheX86.Prove.F1.Decl.u32At L.lw L.o j := by
+      ((cslice L l.length)[j]'(by lia)).toNat = ConLecheX86.Prove.F1.Decl.u32At L.lw L.o j := by
     intro j hj
     rw [← halves_getD]
     simp only [cslice, List.getElem_take, List.getElem_drop]
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by rw [halves_length]; omega), Option.getD_some]
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by rw [halves_length]; lia), Option.getD_some]
   refine ⟨hl32, (cslice L l.length).tail, ?_, ?_⟩
   · apply List.ext_getElem
-    · simp only [List.length_map, List.length_tail, hlen]; omega
+    · simp only [List.length_map, List.length_tail, hlen]; lia
     · intro j h1 h2
       simp only [List.getElem_map, List.getElem_tail]
-      rw [hget (j + 1) (by omega)]; exact hn j h2
-  · have h0 : 0 < (cslice L l.length).length := by omega
+      rw [hget (j + 1) (by lia)]; exact hn j h2
+  · have h0 : 0 < (cslice L l.length).length := by lia
     have e0 : (cslice L l.length)[0]'h0 = BitVec.ofNat 32 l.length := by
       apply BitVec.eq_of_toNat_eq
-      rw [hget 0 (by omega), hc, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hl32]
+      rw [hget 0 (by lia), hc, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hl32]
     cases hcs : cslice L l.length with
     | nil => rw [hcs] at h0; simp at h0
     | cons c cs =>
@@ -98,10 +98,10 @@ theorem cslice_lpsRO {L : LList} {l : List Handle} (h : ConLecheX86.Prove.F1.Dec
     ((L.lb + BitVec.ofNat 64 (4 * (2 * L.o))) ↦₃₂ᵣ* cslice L l.length) = LpsRO L.addr l := by
   obtain ⟨hl32, vs, hv, he⟩ := cslice_eq h
   have ha : L.lb + BitVec.ofNat 64 (4 * (2 * L.o)) = L.addr := by
-    unfold LList.addr; rw [show 4 * (2 * L.o) = 8 * L.o by omega]
+    unfold LList.addr; rw [show 4 * (2 * L.o) = 8 * L.o by lia]
   have hin := h.1
   simp only [ConLecheX86.Prove.F1.Decl.lpsWords] at hin
-  have hrd : RdOK L.addr (4 * (l.length + 1)) := hacc.sub (8 * L.o) (4 * (l.length + 1)) (by omega)
+  have hrd : RdOK L.addr (4 * (l.length + 1)) := hacc.sub (8 * L.o) (4 * (l.length + 1)) (by lia)
   rw [he, ha, lpsRO_eq hv hl32 hrd]
 
 /-! ## The list owned: lent for the call -/
@@ -201,11 +201,11 @@ theorem small_args {x : PArgs} {A : BitVec 64} {cv : CValH} {t : MachineData} (h
     (hv : ∃ v, x.st.decCV cv = some v) (hrep : PRep x) (hneed : x.lo.toNat + 32 ≤ t.regs.rsp.toBitVec.toNat) :
     litShapeSC.args (smallOf x A cv) t :=
   ⟨h14, h15, ⟨hdi, hsi, hdx⟩, ⟨hn, ht, hv⟩, hps, ⟨hrep.img.wf2, hrep.img.arena⟩, hneed, by
-    have := hrep.slack; simp only [cSlack] at this; show x.lo.toNat + 48 ≤ x.lim.toNat; omega⟩
+    have := hrep.slack; simp only [cSlack] at this; show x.lo.toNat + 48 ≤ x.lim.toNat; lia⟩
 
 theorem small_acc {x : PArgs} {A : BitVec 64} {cv : CValH} {t : MachineData} (h : PAcc x)
     (hsa : StackArea x.lo t.regs.rsp.toBitVec) : litShapeSC.acc (smallOf x A cv) t :=
-  ⟨h.1.2.1, (RdOK.of_wr h.1.1).sub 56 8 (by omega), h.2.2, hsa⟩
+  ⟨h.1.2.1, (RdOK.of_wr h.1.1).sub 56 8 (by lia), h.2.2, hsa⟩
 
 /-- **`litShapeRC` from the contract on the cells the code reads.** -/
 theorem litShapeRC_of_small (htie : SlotsTie) {e : Int64} (h : litShapeSC.Meets 0 e) :

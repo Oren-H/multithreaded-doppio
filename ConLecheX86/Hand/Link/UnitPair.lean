@@ -103,7 +103,7 @@ theorem stands_lt {st : Store} (hwf : st.WF) {G : List Handle} {h : Handle} {E :
   have h3 := hwf.top_le
   have h4 := hwf.cap_le
   simp only [Handle] at h1 ⊢
-  omega
+  lia
 
 /-- **A kept answer is con-leche's at con-leche's own budget.** -/
 theorem UnitAns.at_fuel {Q : Expr → Prop} {env : Env} (henv : EnvWF env) {eager : Bool} {st : Store} (hwf : st.WF) {T : Expr} {r : Bool}
@@ -114,6 +114,6 @@ theorem UnitAns.at_fuel {Q : Expr → Prop} {env : Env} (henv : EnvWF env) {eage
   have h4 : m ≤ 2 ^ 32 := (h3 m hm).le (fun a E E' d d' k k' ⟨⟨G, h⟩, _⟩ ⟨⟨G', h'⟩, _⟩ hw hw' ha ha' => (ansAt_names henv hwf h h' hw hw' ha).unique ha')
     fun a E ⟨⟨G, h⟩, _⟩ => stands_lt hwf (G := G) h
   have h5 : unitLikeFuel = 4611686018427387904 := by unfold unitLikeFuel; rfl
-  rw [h5]; omega
+  rw [h5]; lia
 
 end ConLecheX86.Link

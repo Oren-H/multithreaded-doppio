@@ -26,7 +26,7 @@ theorem not_isDigit_of {c : BitVec 8} (h : ¬ IsD c) : ConLeche.Json.isDigit (UI
   simp only [IsD] at h
   have e1 : (0x30 : UInt8).toNat = 0x30 := rfl
   have e2 : (0x39 : UInt8).toNat = 0x39 := rfl
-  rw [e1, e2]; omega
+  rw [e1, e2]; lia
 
 theorem tw_digits {D r : List UInt8} (hD : ∀ c ∈ D, ConLeche.Json.isDigit c = true)
     (hr : ∀ c ∈ r.head?, ConLeche.Json.isDigit c = false) :
@@ -42,7 +42,7 @@ theorem tw_digits {D r : List UInt8} (hD : ∀ c ∈ D, ConLeche.Json.isDigit c 
     simp [ha, h1, h2]
 
 theorem digits_mem {L : List (BitVec 8)} {n : Nat} (hn : n ≤ L.length)
-    (hd : ∀ i (hi : i < n), IsD (L[i]'(by omega))) :
+    (hd : ∀ i (hi : i < n), IsD (L[i]'(by lia))) :
     ∀ c ∈ bytesU (L.take n), ConLeche.Json.isDigit c = true := by
   intro c hc
   simp only [bytesU, List.mem_map] at hc
@@ -50,15 +50,15 @@ theorem digits_mem {L : List (BitVec 8)} {n : Nat} (hn : n ≤ L.length)
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hb
   rw [List.getElem_take]
   simp only [List.length_take] at hi
-  exact isDigit_of (hd i (by omega))
+  exact isDigit_of (hd i (by lia))
 
 theorem nolf_take {L : List (BitVec 8)} {n : Nat} (hn : n ≤ L.length)
-    (h : ∀ i (hi : i < n), L[i]'(by omega) ≠ 0x0A#8) : 0x0A#8 ∉ L.take n := by
+    (h : ∀ i (hi : i < n), L[i]'(by lia) ≠ 0x0A#8) : 0x0A#8 ∉ L.take n := by
   intro hm
   obtain ⟨i, hi, he⟩ := List.getElem_of_mem hm
   rw [List.getElem_take] at he
   simp only [List.length_take] at hi
-  exact h i (by omega) he
+  exact h i (by lia) he
 
 theorem head_nd {L : List (BitVec 8)} {n : Nat} (hn : n < L.length) (hnd : ¬ IsD L[n]) :
     ∀ c ∈ (line (L.drop n)).head?, ConLeche.Json.isDigit c = false := by
@@ -72,34 +72,34 @@ theorem head_nd {L : List (BitVec 8)} {n : Nat} (hn : n < L.length) (hnd : ¬ Is
 /-- A digit run of length `n ≥ 1` (not `0` followed by more digits) followed by a non-digit: con-leche's number
 reader reads its value. -/
 theorem parse_pos {L : List (BitVec 8)} {n : Nat} (hn1 : 1 ≤ n) (hn : n < L.length)
-    (hd : ∀ i (hi : i < n), IsD (L[i]'(by omega))) (hnd : ¬ IsD L[n])
-    (h0 : L[0]'(by omega) ≠ 0x30#8 ∨ n = 1) :
+    (hd : ∀ i (hi : i < n), IsD (L[i]'(by lia))) (hnd : ¬ IsD L[n])
+    (h0 : L[0]'(by lia) ≠ 0x30#8 ∨ n = 1) :
     0x0A#8 ∉ L.take n ∧
       ConLeche.Json.parseNumber (line L) = some (((val L n : Nat) : Int), (line L).drop n) := by
-  have hnl : ∀ j (hj : j < n), L[j]'(by omega) ≠ 0x0A#8 := fun j hj => isD_ne_lf (hd j hj)
-  refine ⟨nolf_take (by omega) hnl, ?_⟩
-  have hl := line_drop (k := n) (by omega) hnl
-  have hD := digits_mem (n := n) (by omega) hd
+  have hnl : ∀ j (hj : j < n), L[j]'(by lia) ≠ 0x0A#8 := fun j hj => isD_ne_lf (hd j hj)
+  refine ⟨nolf_take (by lia) hnl, ?_⟩
+  have hl := line_drop (k := n) (by lia) hnl
+  have hD := digits_mem (n := n) (by lia) hd
   have hr := head_nd hn hnd
   obtain ⟨htw, hdw⟩ := tw_digits hD hr
-  have hDlen : (bytesU (L.take n)).length = n := by simp [bytesU]; omega
+  have hDlen : (bytesU (L.take n)).length = n := by simp [bytesU]; lia
   have hdrop : (line L).drop n = line (L.drop n) := by
-    rw [hl, List.drop_append_of_le_length (by omega), List.drop_of_length_le (by omega)]; simp
+    rw [hl, List.drop_append_of_le_length (by lia), List.drop_of_length_le (by lia)]; simp
   rw [hdrop]
-  have hcons : bytesU (L.take n) = UInt8.ofBitVec (L[0]'(by omega)) :: bytesU ((L.drop 1).take (n - 1)) := by
-    obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  have hcons : bytesU (L.take n) = UInt8.ofBitVec (L[0]'(by lia)) :: bytesU ((L.drop 1).take (n - 1)) := by
+    obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
     cases L with
     | nil => simp at hn
     | cons a L' => simp [bytesU, List.take_succ_cons]
-  have hm : UInt8.ofBitVec (L[0]'(by omega)) ≠ 0x2D := by
-    intro he; apply isD_ne_minus (hd 0 (by omega))
+  have hm : UInt8.ofBitVec (L[0]'(by lia)) ≠ 0x2D := by
+    intro he; apply isD_ne_minus (hd 0 (by lia))
     have := congrArg UInt8.toBitVec he; simpa using this
   have hpi : ConLeche.Json.parseInt (line L) = some (val L n, line (L.drop n)) := by
     unfold ConLeche.Json.parseInt
     rw [hl, htw, hdw]
     dsimp only
     have hne : (bytesU (L.take n)).isEmpty = false := by
-      rw [List.isEmpty_eq_false_iff]; intro he; rw [he] at hDlen; simp at hDlen; omega
+      rw [List.isEmpty_eq_false_iff]; intro he; rw [he] at hDlen; simp at hDlen; lia
     have hz : ((bytesU (L.take n)).head? == some 0x30 && (bytesU (L.take n)).length != 1) = false := by
       rcases h0 with h0 | h0
       · rw [hcons]
@@ -116,17 +116,17 @@ theorem parse_pos {L : List (BitVec 8)} {n : Nat} (hn1 : 1 ≤ n) (hn : n < L.le
   · rw [← List.cons_append, ← hcons, ← hl, hpi]; rfl
 
 /-- `-0` followed by a non-digit: con-leche's number reader reads `0`. -/
-theorem parse_negzero {L : List (BitVec 8)} (h3 : 2 < L.length) (hm : L[0]'(by omega) = 0x2D#8)
-    (h0 : L[1]'(by omega) = 0x30#8) (hnd : ¬ IsD L[2]) :
+theorem parse_negzero {L : List (BitVec 8)} (h3 : 2 < L.length) (hm : L[0]'(by lia) = 0x2D#8)
+    (h0 : L[1]'(by lia) = 0x30#8) (hnd : ¬ IsD L[2]) :
     0x0A#8 ∉ L.take 2 ∧ ConLeche.Json.parseNumber (line L) = some (((0 : Nat) : Int), (line L).drop 2) := by
-  have hnl : ∀ j (hj : j < 2), L[j]'(by omega) ≠ 0x0A#8 := by
+  have hnl : ∀ j (hj : j < 2), L[j]'(by lia) ≠ 0x0A#8 := by
     intro j hj
-    rcases (show j = 0 ∨ j = 1 by omega) with rfl | rfl
+    rcases (show j = 0 ∨ j = 1 by lia) with rfl | rfl
     · rw [hm]; decide
     · rw [h0]; decide
-  refine ⟨nolf_take (by omega) hnl, ?_⟩
-  have hl := line_drop (k := 2) (by omega) hnl
-  have hr := head_nd (by omega) hnd
+  refine ⟨nolf_take (by lia) hnl, ?_⟩
+  have hl := line_drop (k := 2) (by lia) hnl
+  have hr := head_nd (by lia) hnd
   have h2 : bytesU (L.take 2) = [0x2D, 0x30] := by
     match L, h3, hm, h0 with
     | a :: b :: L', _, hm, h0 =>
@@ -157,14 +157,14 @@ theorem digitsValue_lt : ∀ (ds : List UInt8) (a : Nat), (∀ c ∈ ds, ConLech
       rw [Nat.pow_succ]
       have : 10 * a + (d.toNat - 0x30) + 1 ≤ (a + 1) * 10 := by
         have : d.toNat ≤ 0x39 := hd.2
-        simp at this ⊢; omega
+        simp at this ⊢; lia
       calc (10 * a + (d.toNat - 0x30) + 1) * 10 ^ ds.length ≤ ((a + 1) * 10) * 10 ^ ds.length :=
             Nat.mul_le_mul_right _ this
         _ = (a + 1) * (10 ^ ds.length * 10) := by rw [Nat.mul_assoc, Nat.mul_comm 10]
     exact Nat.lt_of_lt_of_le ih this
 
 theorem val_lt {L : List (BitVec 8)} {n : Nat} (hn : n ≤ L.length)
-    (hd : ∀ i (hi : i < n), IsD (L[i]'(by omega))) : val L n < 10 ^ n := by
+    (hd : ∀ i (hi : i < n), IsD (L[i]'(by lia))) : val L n < 10 ^ n := by
   have := digitsValue_lt ((L.take n).map UInt8.ofBitVec) 0 (digits_mem hn hd)
   simp only [List.length_map, List.length_take, Nat.min_eq_left hn, Nat.zero_add, Nat.one_mul] at this
   exact this
@@ -176,34 +176,34 @@ theorem val_succ {L : List (BitVec 8)} {n : Nat} (hn : n < L.length) :
     List.map_append, List.foldl_append, List.map_cons, List.map_nil, List.foldl_cons, List.foldl_nil, ofBitVec_toNat]
 
 /-- Among the first 8 bytes, not all digits: the first non-digit. -/
-theorem first_nd {L : List (BitVec 8)} (h8 : 8 ≤ L.length) (h : ¬ ∀ i (hi : i < 8), IsD (L[i]'(by omega))) :
-    ∃ n, ∃ hn : n < 8, (∀ i (hi : i < n), IsD (L[i]'(by omega))) ∧ ¬ IsD (L[n]'(by omega)) := by
+theorem first_nd {L : List (BitVec 8)} (h8 : 8 ≤ L.length) (h : ¬ ∀ i (hi : i < 8), IsD (L[i]'(by lia))) :
+    ∃ n, ∃ hn : n < 8, (∀ i (hi : i < n), IsD (L[i]'(by lia))) ∧ ¬ IsD (L[n]'(by lia)) := by
   apply Classical.byContradiction
   intro hc
   apply h
-  have : ∀ k, (hk8 : k ≤ 8) → ∀ i (hi : i < k), IsD (L[i]'(by omega)) := by
+  have : ∀ k, (hk8 : k ≤ 8) → ∀ i (hi : i < k), IsD (L[i]'(by lia)) := by
     intro k
     induction k with
-    | zero => intro _ i hi; omega
+    | zero => intro _ i hi; lia
     | succ k ih =>
       intro hk i hi
       rcases Nat.lt_or_ge i k with h1 | h1
-      · exact ih (by omega) i h1
-      · have hik : i = k := by omega
+      · exact ih (by lia) i h1
+      · have hik : i = k := by lia
         subst hik
         apply Classical.byContradiction
         intro hd
-        exact hc ⟨i, by omega, ih (by omega), hd⟩
+        exact hc ⟨i, by lia, ih (by lia), hd⟩
   exact this 8 (Nat.le_refl 8)
 
 /-- A run of digits stops before the line's LF. -/
 theorem digits_le_lf {L : List (BitVec 8)} {j e : Nat} (he : L[e]? = some 0x0A#8) (hj : j ≤ L.length)
-    (hd : ∀ i (hi : i < j), IsD (L[i]'(by omega))) : j ≤ e := by
+    (hd : ∀ i (hi : i < j), IsD (L[i]'(by lia))) : j ≤ e := by
   apply Classical.byContradiction
   intro hlt
-  have hel : e < L.length := by omega
+  have hel : e < L.length := by lia
   rw [List.getElem?_eq_getElem hel, Option.some.injEq] at he
-  exact isD_ne_lf (hd e (by omega)) he
+  exact isD_ne_lf (hd e (by lia)) he
 
 /-! ## The digit test of the loop (`movzbl; subl $48; cmpl $9; jbe`) -/
 
@@ -219,7 +219,7 @@ theorem isD_of_ult {L : List (BitVec 8)} {j : Nat} (hj : j < L.length)
   simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt, sub48_toNat hj] at h
   simp only [IsD]
   have : (9#32).toNat = 9 := rfl
-  omega
+  lia
 
 theorem not_isD_of_ult {L : List (BitVec 8)} {j : Nat} (hj : j < L.length)
     (h : (9#32).ult (BitVec.setWidth 32 (wordOfBytes .W8 ((L.drop j).take 1)) - 48#32) = true) :
@@ -228,7 +228,7 @@ theorem not_isD_of_ult {L : List (BitVec 8)} {j : Nat} (hj : j < L.length)
   simp only [BitVec.ult, decide_eq_true_eq, sub48_toNat hj] at h
   simp only [IsD]
   have : (9#32).toNat = 9 := rfl
-  omega
+  lia
 
 /-- The digit's value as the code computes it (`rcx` after `subl $48`). -/
 theorem digit_val {L : List (BitVec 8)} {j : Nat} (hj : j < L.length) (hd : IsD (L[j])) :
@@ -237,13 +237,13 @@ theorem digit_val {L : List (BitVec 8)} {j : Nat} (hj : j < L.length) (hd : IsD 
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_setWidth, sub48_toNat hj, BitVec.toNat_ofNat]
   simp only [IsD] at hd
-  omega
+  lia
 
 /-- One loop turn: `rax' = rcx + 2 * (rax + 4 * rax) = 10 * v + d` (modulo `2^64`). -/
 theorem step_val (v d : Nat) :
     BitVec.ofNat 64 d + (BitVec.ofNat 64 v + BitVec.ofNat 64 v * 4#64) * 2#64 = BitVec.ofNat 64 (10 * v + d) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 end ConLecheX86.Prove.F1.PsNat

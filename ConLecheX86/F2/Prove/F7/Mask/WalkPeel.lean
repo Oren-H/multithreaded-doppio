@@ -83,24 +83,24 @@ theorem rng {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Handl
 
 /-- The arguments behind the first `n`. -/
 theorem args_drop {M b p : Nat} {st : Store} {ws : List (BitVec 64)} (h : ARep M st ws b p L) (n : Nat) (hn : n ≤ L.length) : ARep M st ws b p (L.drop n) := by
-  refine ⟨by rw [List.length_drop]; have := h.1; omega, fun i hi => ?_⟩
+  refine ⟨by rw [List.length_drop]; have := h.1; lia, fun i hi => ?_⟩
   rw [List.length_drop] at hi ⊢
-  have h2 := h.2 (n + i) (by omega)
-  rw [show L.length - 1 - (n + i) = L.length - n - 1 - i by omega] at h2
+  have h2 := h.2 (n + i) (by lia)
+  rw [show L.length - 1 - (n + i) = L.length - n - 1 - i by lia] at h2
   rw [List.getElem_drop]; exact h2
 
 /-- `(%r11,%r13,8)`: the argument's word. -/
 theorem arg_at0 (A : BitVec 64) {j : Nat} {r11 r13 : BitVec 64} (hl : lv ≤ maskLevels) (h11 : r11 = frameP A lv) (hcx : r13.toNat = j) (hj : j ≤ 31) :
     AtW A (r11 + r13 * 8#64) (frameAt lv + j) 0 := by
   have hc : maskLevels = 7 := rfl
-  refine ⟨?_, by unfold frameAt; omega, by decide⟩
+  refine ⟨?_, by unfold frameAt; lia, by decide⟩
   subst h11
-  have hr : r13 = BitVec.ofNat 64 j := BitVec.eq_of_toNat_eq (by rw [hcx, BitVec.toNat_ofNat]; omega)
+  have hr : r13 = BitVec.ofNat 64 j := BitVec.eq_of_toNat_eq (by rw [hcx, BitVec.toNat_ofNat]; lia)
   subst hr
   unfold frameP
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- A lambda's body: the unit that holds it, and what is known of it. -/
 theorem lam_units {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h ty bd : Nat} (hv : st.viewE? h = some (.lam ty bd)) :
@@ -108,7 +108,7 @@ theorem lam_units {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h t
   obtain ⟨-, hF, -, hsp, h32⟩ := live_facts2 hok hv
   obtain ⟨-, hlt, -, hlb⟩ := ConLecheX86.Prove.F7.Pw164.lam_kids hok.wf hv
   have hu : (Node.e (NodeE.lam ty bd)).units = 3 := rfl
-  exact ⟨hF.2, by omega, hlt, by omega, hlb⟩
+  exact ⟨hF.2, by lia, hlt, by lia, hlb⟩
 
 /-- A variable's number, as the word that holds it. -/
 theorem bvar_word {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h j : Nat} (hv : st.viewE? h = some (.bvar j)) :
@@ -119,7 +119,7 @@ theorem bvar_word {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h j
   rw [hn] at hfit
   have hu : (Node.e (NodeE.bvar j)).units = 6 := by simp [Node.units, Node.small, Node.words]
   have hj : j < 65536 := by simpa [Node.fits] using hfit
-  exact ⟨hF, by omega, by omega⟩
+  exact ⟨hF, by lia, by lia⟩
 
 section Value
 
@@ -184,10 +184,10 @@ theorem r_peel {nm : Nat} (hnm : nm ≤ np) (hmp : (mkProjK (KView.withEnv W) nm
   have hix : s.regs.rcx.toBitVec.toNat + 2 < g.xi.img.us.length := by rw [hcx]; exact hsf
   have hcx' : (BitVec.setWidth 64 (g.xi.img.us.getD (s.regs.rcx.toBitVec.toNat + 2) 0#32)).toNat = bd := by
     rw [hcx, hu2]; exact ConLecheX86.F2.Prove.F5.Spine.unit_zext hb32
-  have hix' : (BitVec.setWidth 64 (g.xi.img.us.getD (s.regs.rcx.toBitVec.toNat + 2) 0#32)).toNat < g.xi.img.us.length := by rw [hcx']; omega
+  have hix' : (BitVec.setWidth 64 (g.xi.img.us.getD (s.regs.rcx.toBitVec.toNat + 2) 0#32)).toNat < g.xi.img.us.length := by rw [hcx']; lia
   have hdx' : (s.regs.rdx.toBitVec + 1#64).toNat = l + 1 := by
-    rw [BitVec.toNat_add, hdx, BitVec.toNat_ofNat]; omega
-  obtain ⟨fuel', rfl⟩ : ∃ f', fuel = f' + 1 := ⟨fuel - 1, by omega⟩
+    rw [BitVec.toNat_add, hdx, BitVec.toNat_ofNat]; lia
+  obtain ⟨fuel', rfl⟩ : ∃ f', fuel = f' + 1 := ⟨fuel - 1, by lia⟩
   have hpf' : projFnH v g.σ = projFnGo fuel' (l + 1) bd g.σ := hpf.trans (peel_lam hu)
   have hdf := hF.df
   have hkept := hF.kept
@@ -206,11 +206,11 @@ theorem r_peel {nm : Nat} (hnm : nm ≤ np) (hmp : (mkProjK (KView.withEnv W) nm
     have h6 := ReduceNat.tag8_eq hok.arena hvb hb
     obtain ⟨ty', bd', rfl⟩ := ConLecheX86.Prove.F7.WhnfCore.lam_of_tag h6
     xcut (.peel g w h L c us v (l + 1) bd)
-    · exact ⟨hF.same, hH.regs, hv, h11, hcx', hdx', ⟨ty', bd', hvb⟩, by omega, ⟨fuel', by omega, hpf'⟩, hS⟩
+    · exact ⟨hF.same, hH.regs, hv, h11, hcx', hdx', ⟨ty', bd', hvb⟩, by lia, ⟨fuel', by lia, hpf'⟩, hS⟩
     · show m ⊨ MemF (KView.withEnv W) x R ra t g s.regs.rsp.toBitVec
       rw [memF_split, ← hF.r15]; exact hm
     · show _ * _ + (_ + _) < _ * _ + (_ + _)
-      omega
+      lia
   rename_i hb
   rw [hcx'] at hb
   have h6 := ReduceNat.tag8_ne hok.arena hvb hb
@@ -219,8 +219,8 @@ theorem r_peel {nm : Nat} (hnm : nm ≤ np) (hmp : (mkProjK (KView.withEnv W) nm
       Cut.pre W np lv x t (.value g w h L c us) s' := fun hn h1 h2 => ⟨h1, h2, hv, to_value hS (hpf'.trans hn)⟩
   have hval9 : (Cut.value g w h L c us).meas x < (Cut.peel g w h L c us v l u).meas x := by
     show _ * _ + _ < _ * _ + (_ + _)
-    omega
-  obtain ⟨fuel2, rfl⟩ : ∃ f', fuel' = f' + 1 := ⟨fuel' - 1, by omega⟩
+    lia
+  obtain ⟨fuel2, rfl⟩ : ∃ f', fuel' = f' + 1 := ⟨fuel' - 1, by lia⟩
   xstep 2
   ·
     rename_i hb
@@ -242,10 +242,10 @@ theorem r_peel {nm : Nat} (hnm : nm ≤ np) (hmp : (mkProjK (KView.withEnv W) nm
   have hse := viewE_span hok hwe
   have he32 : e < 2 ^ 32 := hle.lt32 hok.wf
   simp only [Handle] at hse he32
-  have hix3 : (BitVec.setWidth 64 (g.xi.img.us.getD (s.regs.rcx.toBitVec.toNat + 2) 0#32)).toNat + 3 < g.xi.img.us.length := by rw [hcx']; omega
+  have hix3 : (BitVec.setWidth 64 (g.xi.img.us.getD (s.regs.rcx.toBitVec.toNat + 2) 0#32)).toNat + 3 < g.xi.img.us.length := by rw [hcx']; lia
   have hex : (BitVec.setWidth 64 (g.xi.img.us.getD (bd + 3) 0#32)).toNat = e := by
     rw [hp3]; exact ConLecheX86.F2.Prove.F5.Spine.unit_zext he32
-  have hixe : (BitVec.setWidth 64 (g.xi.img.us.getD (bd + 3) 0#32)).toNat < g.xi.img.us.length := by rw [hex]; omega
+  have hixe : (BitVec.setWidth 64 (g.xi.img.us.getD (bd + 3) 0#32)).toNat < g.xi.img.us.length := by rw [hex]; lia
   clear hp3
   xstep 1
   rw [hcx']
@@ -264,7 +264,7 @@ theorem r_peel {nm : Nat} (hnm : nm ≤ np) (hmp : (mkProjK (KView.withEnv W) nm
       exact absurd (ReduceNat.tag8_eq hok.arena hwe hb1) h1
   obtain ⟨j, rfl⟩ : ∃ j, we = .bvar j := by cases we <;> simp [tagOf] at h1 <;> exact ⟨_, rfl⟩
   obtain ⟨hw2, hj64, hje⟩ := bvar_word hok hwe
-  have hixe3 : (BitVec.setWidth 64 (g.xi.img.us.getD (bd + 3) 0#32)).toNat + 3 < g.xi.img.us.length := by rw [hex]; omega
+  have hixe3 : (BitVec.setWidth 64 (g.xi.img.us.getD (bd + 3) 0#32)).toNat + 3 < g.xi.img.us.length := by rw [hex]; lia
   have hW2 := fun (_ : Unit) => hw2
   clear h1 hw2
   xstep 2
@@ -272,7 +272,7 @@ theorem r_peel {nm : Nat} (hnm : nm ≤ np) (hmp : (mkProjK (KView.withEnv W) nm
     rw [hex] at hb1
     exact absurd rfl (ReduceNat.tag8_ne hok.arena hwe hb1)
   clear rpe ape
-  obtain ⟨rpj, apj⟩ := hUp.pair (BitVec.setWidth 64 (g.xi.img.us.getD (bd + 3) 0#32)) 8 2 rfl (by omega)
+  obtain ⟨rpj, apj⟩ := hUp.pair (BitVec.setWidth 64 (g.xi.img.us.getD (bd + 3) 0#32)) 8 2 rfl (by lia)
   xstep 2
   clear rpj apj
   ·
@@ -290,25 +290,25 @@ theorem r_peel {nm : Nat} (hnm : nm ≤ np) (hmp : (mkProjK (KView.withEnv W) nm
   have hj0 : j = 0 := by
     have := congrArg BitVec.toNat hj
     rw [BitVec.toNat_ofNat, BitVec.toNat_ofNat] at this
-    omega
+    lia
   subst hj0
   clear hj
   have hp := hpf'.trans (peel_proj hvb hwe)
   have h13 := hH.r13
   have h31 := hH.args.1
-  have hbd2 : (BitVec.setWidth 64 (g.xi.img.us.getD (s.regs.rcx.toBitVec.toNat + 2) 0#32)).toNat + 2 < g.xi.img.us.length := by rw [hcx']; omega
-  have hbd7 : (BitVec.setWidth 64 (g.xi.img.us.getD (s.regs.rcx.toBitVec.toNat + 2) 0#32)).toNat + 7 < g.xi.img.us.length := by rw [hcx']; omega
+  have hbd2 : (BitVec.setWidth 64 (g.xi.img.us.getD (s.regs.rcx.toBitVec.toNat + 2) 0#32)).toNat + 2 < g.xi.img.us.length := by rw [hcx']; lia
+  have hbd7 : (BitVec.setWidth 64 (g.xi.img.us.getD (s.regs.rcx.toBitVec.toNat + 2) 0#32)).toNat + 7 < g.xi.img.us.length := by rw [hcx']; lia
   have hD := fun (_ : Unit) => (⟨hp2, hp6⟩ : _ ∧ _)
   clear hp2 hp6
   have hno : ∀ {s' : MachineData}, PreF (KView.withEnv W) np lv x t g s' → EndIs x lv g false w → Cut.pre W np lv x t (.no g w) s' := fun h1 h2 => ⟨h1, hH.toWalkS.wait_no, h2⟩
   have hno9 : (Cut.no g w).meas x < (Cut.peel g w h L c us v l u).meas x := by
     show 2 < _ * _ + (_ + _)
-    omega
+    lia
   xrun hk
   ·
     rename_i hz
     have hle1 : L.length ≤ l + 1 := by
-      rw [BitVec.ult_eq_decide, decide_eq_false_iff_not, hdx', h13] at hz; omega
+      rw [BitVec.ult_eq_decide, decide_eq_false_iff_not, hdx', h13] at hz; lia
     xcut (.no g w)
     · exact hno hF.same (pf_no hS hp (.inl hle1))
     · show m ⊨ MemF (KView.withEnv W) x R ra t g s.regs.rsp.toBitVec
@@ -320,16 +320,16 @@ theorem r_peel {nm : Nat} (hnm : nm ≤ np) (hmp : (mkProjK (KView.withEnv W) nm
   clear hz
   have hj : (s.regs.r13.toBitVec - (s.regs.rdx.toBitVec + 1#64)).toNat = L.length - (l + 1) := by
     have h64 := (s.regs.r13.toBitVec).isLt
-    rw [BitVec.toNat_sub, hdx', h13]; omega
-  have hat := arg_at0 x.a.A hH.area.lv h11 hj (by omega)
+    rw [BitVec.toNat_sub, hdx', h13]; lia
+  have hat := arg_at0 x.a.A hH.area.lv h11 hj (by lia)
   have hrd := hat.rd (n := 4) hF.rd (by decide)
   have hltw : frameAt lv + (L.length - (l + 1)) < g.ws.length := by rw [hF.len]; exact hat.lt
   have hav := hH.args.2 l (Nat.lt_of_succ_lt hL)
-  rw [show L.length - 1 - l = L.length - (l + 1) by omega] at hav
+  rw [show L.length - 1 - l = L.length - (l + 1) by lia] at hav
   have hge : L[l]? = some (L[l]'(Nat.lt_of_succ_lt hL)) := List.getElem?_eq_getElem _
   have hc : maskEnvCap = 1787 := rfl
   have hnx := hH.area.nx.2
-  have hlo := hav.lo hH.area.row.2.2 (by omega) hF.lt32
+  have hlo := hav.lo hH.area.row.2.2 (by lia) hF.lt32
   generalize L[l]'(Nat.lt_of_succ_lt hL) = a at hav hge hlo
   cases a with
   | hole j =>
@@ -354,11 +354,11 @@ theorem r_peel {nm : Nat} (hnm : nm ≤ np) (hmp : (mkProjK (KView.withEnv W) nm
     simp only [Handle] at hsa ha32 ha0
     have hax : (BitVec.setWidth 64 (BitVec.setWidth 32 (g.ws.getD (frameAt lv + (L.length - (l + 1))) 0#64))).toNat = a := by
       rw [BitVec.toNat_setWidth, hlo]; exact Nat.mod_eq_of_lt (Nat.lt_trans ha32 (by decide))
-    have hixa : (BitVec.setWidth 64 (BitVec.setWidth 32 (g.ws.getD (frameAt lv + (L.length - (l + 1))) 0#64))).toNat < g.xi.img.us.length := by rw [hax]; omega
+    have hixa : (BitVec.setWidth 64 (BitVec.setWidth 32 (g.ws.getD (frameAt lv + (L.length - (l + 1))) 0#64))).toNat < g.xi.img.us.length := by rw [hax]; lia
     refine ConLecheX86.F2.Store.Given.wpS_rd (rdAlo (A := x.a.A) rfl hat (by xent) hltw) (fun rpa => ?_)
     obtain ⟨rph, aph⟩ := hUp.high (BitVec.setWidth 64 (BitVec.setWidth 32 (g.ws.getD (frameAt lv + (L.length - (l + 1))) 0#64))) hixa
-    obtain ⟨rp8, ap8⟩ := hUp.unit (BitVec.setWidth 64 (g.xi.img.us.getD (s.regs.rcx.toBitVec.toNat + 2) 0#32)) 8 2 rfl (by rw [hcx']; omega)
-    obtain ⟨rp6, ap6⟩ := hUp.pair (BitVec.setWidth 64 (g.xi.img.us.getD (s.regs.rcx.toBitVec.toNat + 2) 0#32)) 24 6 rfl (by rw [hcx']; omega)
+    obtain ⟨rp8, ap8⟩ := hUp.unit (BitVec.setWidth 64 (g.xi.img.us.getD (s.regs.rcx.toBitVec.toNat + 2) 0#32)) 8 2 rfl (by rw [hcx']; lia)
+    obtain ⟨rp6, ap6⟩ := hUp.pair (BitVec.setWidth 64 (g.xi.img.us.getD (s.regs.rcx.toBitVec.toNat + 2) 0#32)) 24 6 rfl (by rw [hcx']; lia)
     xrun hk
     ·
       rename_i hz
@@ -422,7 +422,7 @@ theorem r_peel {nm : Nat} (hnm : nm ≤ np) (hmp : (mkProjK (KView.withEnv W) nm
           simp only [MemF]
           xsep hm
         · show _ * _ + _ < _ * _ + (_ + _)
-          omega
+          lia
 
 end Region
 

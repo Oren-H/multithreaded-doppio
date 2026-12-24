@@ -38,7 +38,7 @@ theorem coded_num {fe : EnvV} {st : Store} {us : List (BitVec 32)} (hF : NameFla
       ConLecheX86.Prove.Store.toNat_u64AtU us (n + 4)
     have h4 := (us.getD (n + 4) 0#32).isLt
     unfold ConLecheX86.Prove.F7.flagNumW
-    rw [hu]; omega
+    rw [hu]; lia
   rw [hw] at h1 h2 h3 h4
   have hc : codedH fe n = natOpNameH fe.wk n := by
     have h : codedNames = WkN.natOpNames ++ (WkN.natDivModNames ++ (WkN.byteOpNames ++ WkN.ofListGateNames)) := rfl
@@ -47,7 +47,7 @@ theorem coded_num {fe : EnvV} {st : Store} {us : List (BitVec 32)} (hF : NameFla
     rfl
   rw [hc]
   simp only [natOpNameH, Bool.or_eq_true, h1, h2, h3, h4]
-  omega
+  lia
 
 variable [XHost]
 
@@ -59,7 +59,7 @@ theorem laws_whole (M : LMap) {L2 : Lim2} (L : WholeLaws L2) (K : EnvV → Nat �
 
 /-- **`unfold_whnf_c` at the whole view**, `nu` bytes below `rsp` (4,096 at least). `nc`, `nd`, `nm`: what `wm_core`, `inst_rev_range_m` and `inst_rev_range_c`, `mk_app_n` use before
 they read a guard. -/
-theorem uwl_whole (M : LMap) {L2 : Lim2} (L : WholeLaws L2) (K : EnvV → Nat → Bool → KnotH) {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.unfold_def k) {n nu nc nd nm : Nat}
+theorem uwl_whole (M : LMap) {L2 : Lim2} (L : WholeLaws L2) (K : EnvV → Nat → Bool → KnotH) {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.unfold_def k) {n nu nc nd nm : Nat}
     (h1 : 4096 ≤ nu) (h2 : nu ≤ 65536) (hnc : nc + 8 ≤ 2952) (hnd : nd + 8 ≤ 2952) (hnm : nm + 8 ≤ 2952)
     (hfind : ConLecheX86.Hand.Lx.EnvFindP.envFindPC.Meets 0 (Kraken.Labels.label! "env_find"))
     (hcval : (ConLecheX86.F2.Prove.F5c.constValAtK (KView.withEnv (wholeKView M L))).Meets 0 (Kraken.Labels.label! "const_val_at"))

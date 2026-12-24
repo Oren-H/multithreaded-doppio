@@ -25,7 +25,7 @@ theorem name_units_lt_top {st : Store} {img : StoreImg2} (hso : StoreImgOK2 st i
   have hu : 6 ≤ ent.node.units := by rw [hnode]; exact bi_name_units nv
   rw [hso.top]
   simp only [Handle] at *
-  omega
+  lia
 
 /-- **An `intern2` of a node that is not a name keeps `FlagsOK`.** -/
 theorem flagsOK_intern2_nonName {st st' : Store} {img img' : StoreImg2} {v : Node} {h : Handle}
@@ -40,7 +40,7 @@ theorem flagsOK_intern2_nonName {st st' : Store} {img img' : StoreImg2} {v : Nod
         img'.us.getD (h1 + 5) 0 = BitVec.ofNat 32 (ConLecheX86.Link.flagOf n).toNat := by
     intro h1 n hd
     have hlt := name_units_lt_top hso (by rw [hd]; rfl)
-    have hlt4 : h1 + 4 < img.top := by simp only [Handle] at *; omega
+    have hlt4 : h1 + 4 < img.top := by simp only [Handle] at *; lia
     rw [hgr.old (h1 + 4) hlt4, hgr.old (h1 + 5) hlt]
     exact hfl.1 h1 n hd
   refine ⟨fun h1 n hd => ?_, fun n hn => ?_⟩

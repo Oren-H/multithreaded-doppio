@@ -30,7 +30,7 @@ theorem e_words (n : NodeE) : 3 ≤ (Node.e n).words := by
   all_goals first
     | exact Nat.le_refl 3
     | exact Nat.le_succ 3
-    | (rename_i v; show 3 ≤ (if v < 2 ^ 64 then 3 else _); split <;> omega)
+    | (rename_i v; show 3 ≤ (if v < 2 ^ 64 then 3 else _); split <;> lia)
 
 theorem no_node_at45 {st : Store} (hwf : st.WF2) {h : Nat} (hE : IsE st h) (hs : st.smallAt h = false) {j : Nat}
     (hj1 : h < j) (hj2 : j ≤ h + 5) : st.node? j = none := by
@@ -53,7 +53,7 @@ theorem no_node_at45 {st : Store} (hwf : st.WF2) {h : Nat} (hE : IsE st h) (hs :
       have h5 : (Node.e n).units = 2 * (Node.e n).words := by
         unfold Node.units; rw [← hsm]; rfl
       have h6 : (h : Nat) + (Node.e n).units ≤ j := h4
-      omega
+      lia
 
 /-- A side table's view reads the store's nodes only. -/
 theorem SideView.of_nodes {st st' : Store} {m : Handle → Option Handle} {t : SideImg} (hv : SideView st m t)
@@ -82,17 +82,17 @@ theorem T12Rel.fresh {L2 : Lim2} {s : RState} {us : List (BitVec 32)} {t1m t2m :
     { t1 := ?_, t2 := ?_, side1 := ?_, side2 := ?_, cnt1 := ?_, cnt2 := ?_, lim1 := hr.lim1,
       lim2 := hr.lim2, t1dom := ?_, t2dom := ?_, t1ok := hr.t1ok, sh2 := hr.sh2
       pl := pl_congr hr.pl rfl fun v hv => ⟨(isFv_congr (by rw [hst]; rfl)).trans hv,
-        hunit v (isE_of_isFv hv).1 (isE_of_isFv hv).2 (v + 5) (by omega) (by omega)⟩ }
+        hunit v (isE_of_isFv hv).1 (isE_of_isFv hv).2 (v + 5) (by lia) (by lia)⟩ }
   · intro h' hE' hs'
     have hE'' := (hE h').mp hE'
     have hs'' : s.store.smallAt h' = false := by rw [← hsm]; exact hs'
     show s.t1.get? h' = _
-    rw [hunit h' hE'' hs'' (h' + 4) (by omega) (by omega)]; exact hr.t1 h' hE'' hs''
+    rw [hunit h' hE'' hs'' (h' + 4) (by lia) (by lia)]; exact hr.t1 h' hE'' hs''
   · intro h' hE' hs'
     have hE'' := (hE h').mp hE'
     have hs'' : s.store.smallAt h' = false := by rw [← hsm]; exact hs'
     show s.t2.get? h' = dec32 (w2hi st' us' h').toNat
-    rw [w2hi_congr (st := s.store) (us := us) (by rw [hst]; rfl) (fun _ => hunit h' hE'' hs'' (h' + 5) (by omega) (by omega))]
+    rw [w2hi_congr (st := s.store) (us := us) (by rw [hst]; rfl) (fun _ => hunit h' hE'' hs'' (h' + 5) (by lia) (by lia))]
     exact hr.t2 h' hE'' hs''
   · exact SideView.of_nodes hr.side1 (fun k => by rw [hst]; rfl)
   · exact SideView.of_nodes hr.side2 (fun k => by rw [hst]; rfl)
@@ -186,7 +186,7 @@ theorem link_x_put {L2 : Lim2} {x : XPut.Args} {s : RState} {t1m t2m : SideImg} 
         else s1.putURaw2 L2 x.e (slotOfF x.f) x.h x.v := by
   obtain ⟨hsi, hd, hov, -⟩ := hok
   rw [hh] at hd
-  have h0 : x.h ≠ 0 := by have := two_le_of_isE hsi.wf2 (isE_of_decode hd); omega
+  have h0 : x.h ≠ 0 := by have := two_le_of_isE hsi.wf2 (isE_of_decode hd); lia
   have hres := nres_eq_res hsi hd
   have hxa : XPut.xAfter x img' = if nres img'.us x.h then x.t else x.t.putK k x.h x.v := by
     unfold XPut.xAfter; rw [hk]
@@ -256,7 +256,7 @@ theorem len5_of_isE {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h
     have h6 : (h : Nat) + (Node.e n).units ≤ st.top := h1
     have h7 : st.top ≤ st.cap := h2
     have h8 : img.us.length = st.cap := h3
-    omega
+    lia
 
 /-- **The text's 12-byte test is the model's** at a live expression node. -/
 theorem smallU_eq {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat} (hE : IsE st h) :
@@ -297,7 +297,7 @@ theorem link_pm_fin {L2 : Lim2} {x : PairTwo.PutArgs} {s2 : RState} {t1m t2m : S
       rw [ite_eq_right h0] at haft
       rw [ite_eq_left hne]
       rw [hx] at haft
-      obtain ⟨h2, h3⟩ := hr.pair.put ha1 ha32 hb32 x.e true x.r (by unfold pairTag; simp only [ite_true]; omega) haft
+      obtain ⟨h2, h3⟩ := hr.pair.put ha1 ha32 hb32 x.e true x.r (by unfold pairTag; simp only [ite_true]; lia) haft
       exact ⟨by rw [M.putPRaw_eq]; exact hst, ⟨ConLecheX86.F2.Roots.Prove.Kept.T12Rel.putPRaw hr.t12 _ _ _, hr.x.putPRaw _ _ _, h2⟩, h3⟩
   · have h1 : ((!s2.store.resBit x.a) || !s2.store.resBit x.b) = false := by rw [← Bool.not_and, hbb]; rfl
     rw [h1, ite_eq_right (by decide)] at haft

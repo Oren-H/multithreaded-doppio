@@ -10,8 +10,8 @@ namespace ConLecheX86.Prove.Cap16
 
 theorem hash_start_room {P h e j : Nat} (he : e ≤ 2 ^ 32) :
     (P - h - 1) * MW + MH + (e - j) < (P - h - 1) * MW + MF := by
-  have h2 : MH + (e - j) < MF := by unfold MF MH; omega
-  omega
+  have h2 : MH + (e - j) < MF := by unfold MF MH; lia
+  lia
 
 variable [XHost]
 

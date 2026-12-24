@@ -59,34 +59,34 @@ theorem r_wgo {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (_hL : Laws W E) (_
     exact end_any_h hm (by rw [GoRest]; xent)
   · rename_i hf
     have hφ2 : 2 ≤ g.φ := by
-      simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_ofNat] at hf; omega
-    have hfu : BitVec.ofNat 64 g.φ - 2#64 = BitVec.ofNat 64 (g.φ - 2) := by bv_omega
+      simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_ofNat] at hf; lia
+    have hfu : BitVec.ofNat 64 g.φ - 2#64 = BitVec.ofNat 64 (g.φ - 2) := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     rw [hfu]
     have hge := bufSz_ge args.length
-    have hbs : bufSz args.length ≤ 1024 := by unfold bufSz; omega
+    have hbs : bufSz args.length ≤ 1024 := by unfold bufSz; lia
     xstep 5
-    rw [bufSz_bv95 (k := args.length) (by omega) h12]
+    rw [bufSz_bv95 (k := args.length) (by lia) h12]
     have hneed : x.lo.toNat + E.nu ≤ t.regs.rsp.toBitVec.toNat := hE.args.1.2.2.2.2.2.2.2
     have hnu := hE.nu
     obtain ⟨ha1, ha2, ha3⟩ := hE.acc.2.2
-    have hspN : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 1144 := by rw [hsp]; bv_omega
+    have hspN : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 1144 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     obtain ⟨X, hX⟩ : ∃ X, BitVec.ofNat 64 (80 + bufSz args.length) = X := ⟨_, rfl⟩
-    have hXN : X.toNat = 80 + bufSz args.length := by rw [← hX, BitVec.toNat_ofNat]; omega
+    have hXN : X.toNat = 80 + bufSz args.length := by rw [← hX, BitVec.toNat_ofNat]; lia
     rw [hX]
     obtain ⟨p, hp⟩ : ∃ p, s.regs.rsp.toBitVec - (X - 1104#64) = p := ⟨_, rfl⟩
-    have hpN : p.toNat + 80 + bufSz args.length = s.regs.rsp.toBitVec.toNat + 1104 := by rw [← hp]; bv_omega
-    have hpX : p + X = s.regs.rsp.toBitVec + 1104#64 := by rw [← hp]; bv_omega
-    have hcell : s.regs.rsp.toBitVec + 1048#64 = p + X - 56#64 := by rw [hpX]; bv_omega
+    have hpN : p.toNat + 80 + bufSz args.length = s.regs.rsp.toBitVec.toNat + 1104 := by rw [← hp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    have hpX : p + X = s.regs.rsp.toBitVec + 1104#64 := by rw [← hp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    have hcell : s.regs.rsp.toBitVec + 1048#64 = p + X - 56#64 := by rw [hpX]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     have hwc : WrOK (p + X - 56#64) 8 := by
       rw [← hcell]
       refine ha3.within ?_
-      rw [hsp]; bv_omega
+      rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     rw [hp, hcell]
     have hrbd : s.regs.rbp.toBitVec.toNat + 2 < g.x.img.us.length := by
       rw [hbp]
       have h := (live_facts2 hok (show g.σ.store.viewE? v = some (.lam ty b) by rw [hst]; exact hv)).2.2.2.1
       have hu3 : (Node.e (NodeE.lam ty b)).units = 3 := rfl
-      omega
+      lia
     have hv' : g.σ.store.viewE? v = some (.lam ty b) := by rw [hst]; exact hv
     have hB : ∀ {run : RM (Option (Handle × Nat))} {s' : MachineData}, goX E x x.a.lim v args (some hd) b g.σ = run g.σ → s'.regs.rsp.toBitVec = p →
         s'.regs.r13.toBitVec = X → s'.regs.rbx = s.regs.rbx → s'.regs.rbp = s.regs.rbp → s'.regs.r9 = s.regs.r9 → s'.regs.r12 = s.regs.r12 →
@@ -94,15 +94,15 @@ theorem r_wgo {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (_hL : Laws W E) (_
       intro run s' e e1 e2 e3 e4 e5 e6 e7 e8 e9
       have hw' := hw.nextC e e7 e8 e9
       refine ⟨⟨hw'.step, hw'.rep, hw'.geo, hw'.ext, Nat.le_trans (Nat.sub_le _ _) hw'.fuel, hw'.pads, hw'.r14, hw'.r15, hw'.df⟩,
-        ⟨⟨?_, ?_, ?_, hl1, by omega, ?_, ?_⟩, ?_, ?_, ?_⟩, Option.isSome_iff_exists.mpr ⟨_, hv'⟩, by show Red.appArgsAccS g.σ.store _ _ = _; rw [hst]; exact hargs, ?_⟩
-      · rw [e1, e2, hpX, hsp]; bv_omega
+        ⟨⟨?_, ?_, ?_, hl1, by lia, ?_, ?_⟩, ?_, ?_, ?_⟩, Option.isSome_iff_exists.mpr ⟨_, hv'⟩, by show Red.appArgsAccS g.σ.store _ _ = _; rw [hst]; exact hargs, ?_⟩
+      · rw [e1, e2, hpX, hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       · rw [e2]; exact hXN
       · rw [e6]; exact h12
-      · rw [e1]; omega
-      · rw [e1]; omega
+      · rw [e1]; lia
+      · rw [e1]; lia
       · rw [e3]; exact hbx
       · rw [e4]; exact hbp
-      · rw [e5, e1, e2, hpX, h9]; bv_omega
+      · rw [e5, e1, e2, hpX, h9]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       · intro c hc
         cases hc
         show g.σ.store.lbr _ = 0 ∧ _
@@ -115,16 +115,16 @@ theorem r_wgo {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (_hL : Laws W E) (_
     have hup := Node.units_pos (Node.e bv)
     have hr : (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rbp.toBitVec.toNat + 2) 0#32)).toNat = b :=
       unit_val (by rw [hbp]; exact (live_facts2 hok hv').2.1.2) hb32
-    have hdb : (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rbp.toBitVec.toNat + 2) 0#32)).toNat < g.x.img.us.length := by omega
+    have hdb : (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rbp.toBitVec.toNat + 2) 0#32)).toNat < g.x.img.us.length := by lia
     have htb' : fld (hdrAt g.x.img.us (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rbp.toBitVec.toNat + 2) 0#32)).toNat) 0 8 = tagOf (Node.e bv) := by
       rw [hr]; exact htb
-    have hz : 1#64 = s.regs.r12.toBitVec ↔ 1 = args.length := by constructor <;> intro h <;> bv_omega
+    have hz : 1#64 = s.regs.r12.toBitVec ↔ 1 = args.length := by constructor <;> intro h <;> ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     have hrdx : s.regs.rdx.toBitVec = BitVec.ofNat 64 hd := by rw [← hdx, BitVec.ofNat_toNat, BitVec.setWidth_eq]
     have hmem' : ∀ {m : DataMem}, m ⊨ (((p + X - 56#64) ↦₆₄ s.regs.rdx.toBitVec) ∗ (((s.regs.r14.toBitVec + 64#64) ↦₆₄ BitVec.ofNat 64 (g.φ - 2)) ∗
         (X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec g.x.img.us ∗ GoRest x R ra t g.x args s.regs.rsp.toBitVec))) →
         m ⊨ MemL x R ra t ⟨g.σ, g.x, g.φ - 2⟩ args.length (Args args (p + X)) (some hd) (p + X) p := by
       intro m hm
-      rw [hpX, memL_go x R ra t _ args s.regs.rsp.toBitVec p hd (by omega) (by omega) (by omega) hpN, ← h15, ← h14, hcell, ← hrdx]
+      rw [hpX, memL_go x R ra t _ args s.regs.rsp.toBitVec p hd (by lia) (by lia) (by lia) hpN, ← h15, ← h14, hcell, ← hrdx]
       refine Satisfies.mono ?_ hm
       xent
     clear hendb hup
@@ -134,22 +134,22 @@ theorem r_wgo {nc nd nm k : Nat} (hk : XInfixAt Code.code k) (_hL : Laws W E) (_
       xcut (.pend ⟨g.σ, g.x, g.φ - 2⟩ x.a.lim v args (some hd) b 1)
       · exact ⟨hB ((go_peel _ _).trans (peel_full' (hz.mp h0) _ _)) rfl rfl rfl rfl rfl rfl rfl rfl rfl, h10, hAt, hr, rfl⟩
       · exact hmem' hm
-      all_goals omega
+      all_goals lia
     ·
       rename_i h0 h6
       have hn := ConLecheX86.Prove.F7.WhnfCore.notlam_of_tag fun e => absurd ((tag8_iff htb' (by decide)).mpr e) (by simpa using h6)
       xcut (.pend ⟨g.σ, g.x, g.φ - 2⟩ x.a.lim v args (some hd) b 1)
       · exact ⟨hB ((go_peel _ _).trans (peel_end hbv hn)) rfl rfl rfl rfl rfl rfl rfl rfl rfl, h10, hAt, hr, rfl⟩
       · exact hmem' hm
-      all_goals omega
+      all_goals lia
     ·
       rename_i h0 h6
       have e : 1 ≠ args.length := fun e => absurd (hz.mpr e) (by simpa using h0)
       obtain ⟨ty', bd', rfl⟩ := ConLecheX86.Prove.F7.WhnfCore.lam_of_tag ((tag8_iff htb' (by decide)).mp h6)
       xcut (.peel ⟨g.σ, g.x, g.φ - 2⟩ x.a.lim v args (some hd) b 1)
-      · exact ⟨hB (go_peel _ _) rfl rfl rfl rfl rfl rfl rfl rfl rfl, h10, hAt, by omega, hr, rfl, ty', bd', hbv⟩
+      · exact ⟨hB (go_peel _ _) rfl rfl rfl rfl rfl rfl rfl rfl rfl, h10, hAt, by lia, hr, rfl, ty', bd', hbv⟩
       · exact hmem' hm
-      all_goals omega
+      all_goals lia
 
 end
 

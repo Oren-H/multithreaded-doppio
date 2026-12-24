@@ -67,16 +67,16 @@ theorem KnTab.put (h : KnTab ks ns) (h0 : ks[0]? ≠ some 0#64) {t : BitVec 64} 
 theorem KnGood.at {L : List (BitVec 8)} {o : Nat} {n : BitVec 32} (hL : o + 8 ≤ L.length) (h : KnGood (win L o) n) :
     ∃ d i : Nat, d ≤ 7 ∧ n = BitVec.ofNat 32 d ∧ NumAt (L.drop o) d i := by
   obtain ⟨d, i, l, h1, h2, h3, h4, h5⟩ := h
-  have he : (L.drop o).take 8 = l := wob_inj (by simp; omega) h2 h1
+  have he : (L.drop o).take 8 = l := wob_inj (by simp; lia) h2 h1
   refine ⟨d, i, h3, h4, ⟨h5.pos, ?_, h5.lt, h5.lead⟩⟩
-  rw [← h5.bytes, ← he, List.take_take, show min d 8 = d by omega]
+  rw [← h5.bytes, ← he, List.take_take, show min d 8 = d by lia]
 
 /-- What the routine puts in: the number just counted at `o`, of at most seven digits. -/
 theorem NumAt.kn {L : List (BitVec 8)} {o d i : Nat} (hL : o + 8 ≤ L.length) (hd : d ≤ 7) (h : NumAt (L.drop o) d i) :
     KnGood (win L o) (BitVec.ofNat 32 d) ∧ win L o ≠ 0#64 := by
   have h' : NumAt ((L.drop o).take 8) d i :=
-    ⟨h.pos, by rw [List.take_take, show min d 8 = d by omega]; exact h.bytes, h.lt, h.lead⟩
-  exact ⟨⟨d, i, _, rfl, by simp; omega, hd, rfl, h'⟩, h'.word_ne (by simp; omega)⟩
+    ⟨h.pos, by rw [List.take_take, show min d 8 = d by lia]; exact h.bytes, h.lt, h.lead⟩
+  exact ⟨⟨d, i, _, rfl, by simp; lia, hd, rfl, h'⟩, h'.word_ne (by simp; lia)⟩
 
 end ConLecheX86.F2.Prove.F1.PsLines2
 

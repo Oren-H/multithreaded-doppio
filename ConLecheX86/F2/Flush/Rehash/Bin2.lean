@@ -14,27 +14,27 @@ theorem behind_test {a b h : Nat} {d : BitVec 32} {r : BitVec 64} (ha : a < h) (
     (hr : r.toNat = h)
     (hd : d = if (BitVec.ofNat 32 b).ult (BitVec.ofNat 32 a) = true then BitVec.ofNat 32 a else BitVec.ofNat 32 b) :
     (BitVec.setWidth 32 (BitVec.setWidth 64 d + 3#64) = BitVec.setWidth 32 r) ↔ max a b + 3 = h := by
-  have h1 : (BitVec.ofNat 32 a).toNat = a := by rw [BitVec.toNat_ofNat]; omega
-  have h2 : (BitVec.ofNat 32 b).toNat = b := by rw [BitVec.toNat_ofNat]; omega
+  have h1 : (BitVec.ofNat 32 a).toNat = a := by rw [BitVec.toNat_ofNat]; lia
+  have h2 : (BitVec.ofNat 32 b).toNat = b := by rw [BitVec.toNat_ofNat]; lia
   have hdn : d.toNat = max a b := by
     rw [hd, BitVec.ult_eq_decide, h1, h2]
     simp only [decide_eq_true_eq]
     split
-    · rw [h1]; omega
-    · rw [h2]; omega
+    · rw [h1]; lia
+    · rw [h2]; lia
   have hl : (BitVec.setWidth 32 (BitVec.setWidth 64 d + 3#64)).toNat = (max a b + 3) % 2 ^ 32 := by
     rw [BitVec.toNat_setWidth, BitVec.toNat_add, BitVec.toNat_setWidth, hdn, show (3#64).toNat = 3 from rfl]
-    omega
-  have hrr : (BitVec.setWidth 32 r).toNat = h := by rw [BitVec.toNat_setWidth, hr]; omega
+    lia
+  have hrr : (BitVec.setWidth 32 r).toNat = h := by rw [BitVec.toNat_setWidth, hr]; lia
   constructor
   · intro he
     have hx := congrArg BitVec.toNat he
     rw [hl, hrr] at hx
-    omega
+    lia
   · intro he
     apply BitVec.eq_of_toNat_eq
     rw [hl, hrr]
-    omega
+    lia
 
 /-- **A node that stands right behind its younger child passes the invariant**: no table takes it. -/
 theorem ScanInv2.step_behind {st : Store} {sb i : Nat} {ent : Entry} {img0 img : StoreImg2} {g0 g : GenImg}
@@ -48,7 +48,7 @@ theorem ScanInv2.step_behind {st : Store} {sb i : Nat} {ent : Entry} {img0 img :
     fun q hq => cutTo_step_node?2 hwf hP hsz q hq
   have hat : (cutTo st (i + 3)).node? i = some ent.node := by
     unfold ConLecheX86.Model.Store.node?
-    rw [cutTo_step_at (by omega) hP]
+    rw [cutTo_step_at (by lia) hP]
     rfl
   have hsame : ∀ v, (cutTo st (i + 3)).node? i = some v → v = ent.node := by
     intro v hv
@@ -113,9 +113,9 @@ theorem r_bin {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : 
   have hu3' : entv.node.units = 3 := units_small hsm'
   have htop : x.st.top ≤ x.st.cap := hok.1.wf2.top_le
   have hcap : x.st.cap ≤ 2 ^ 32 := hok.1.wf2.cap_le
-  have hh32 : h < 2 ^ 32 := by ((try simp only [Handle] at *); omega)
-  have hj2 : s.regs.rdi.toBitVec.toNat + 2 < img.us.length := by rw [hrdi]; ((try simp only [Handle] at *); omega)
-  have hj1 : s.regs.rdi.toBitVec.toNat + 1 < img.us.length := by rw [hrdi]; ((try simp only [Handle] at *); omega)
+  have hh32 : h < 2 ^ 32 := by ((try simp only [Handle] at *); lia)
+  have hj2 : s.regs.rdi.toBitVec.toNat + 2 < img.us.length := by rw [hrdi]; ((try simp only [Handle] at *); lia)
+  have hj1 : s.regs.rdi.toBitVec.toNat + 1 < img.us.length := by rw [hrdi]; ((try simp only [Handle] at *); lia)
   obtain ⟨⟨hwS, hwB, hwA, hwL, hwP, hwV⟩, hG⟩ := hacc
   have hwB' : RdOK s.regs.r15.toBitVec (4 * img.us.length) := by rw [hinv.arena.len]; exact hwB
   have hfields : FieldsOK2 img.us h v := by
@@ -140,7 +140,7 @@ theorem r_bin {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : 
         (by first | rfl | decide | simp), hlt⟩
     · simp only [cutCells2, StoreCells2, HotCellsLam2, HotCellsPi2, HotCellsApp2, HotCells]
       xsep hm
-    · exact next_lt_room (by omega) (Tiles2.le hrest)
+    · exact next_lt_room (by lia) (Tiles2.le hrest)
   ·
     rename_i hnbu hu
     have hnb : placeApp v ≠ h := fun e => (beq_eq_false_iff_ne.mp hnbu) (htst.mpr (e.trans hrdi.symm))
@@ -152,7 +152,7 @@ theorem r_bin {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : 
         hinv3, hv, hlt, ⟨hnrc, hnb⟩, (by first | rfl | decide | simp), h6⟩
     · simp only [cutCells2, StoreCells2, HotCellsLam2, HotCellsPi2, HotCellsApp2, HotCells]
       xsep hm
-    · exact room_lt (by omega)
+    · exact room_lt (by lia)
   ·
     rename_i hnbu hu1 hu
     have hnb : placeApp v ≠ h := fun e => (beq_eq_false_iff_ne.mp hnbu) (htst.mpr (e.trans hrdi.symm))
@@ -164,13 +164,13 @@ theorem r_bin {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : 
         hinv3, hv, hlt, ⟨hnrc, hnb⟩, (by first | rfl | decide | simp), h7⟩
     · simp only [cutCells2, StoreCells2, HotCellsLam2, HotCellsPi2, HotCellsApp2, HotCells]
       xsep hm
-    · exact room_lt (by omega)
+    · exact room_lt (by lia)
   ·
     rename_i hnbu n6 n7
     have hnb : placeApp v ≠ h := fun e => (beq_eq_false_iff_ne.mp hnbu) (htst.mpr (e.trans hrdi.symm))
     have h5 : tagOf v = 5 := by
-      have hne6 := tag_ne_of htag n6 (by omega)
-      have hne7 := tag_ne_of htag n7 (by omega)
+      have hne6 := tag_ne_of htag n6 (by lia)
+      have hne7 := tag_ne_of htag n7 (by lia)
       rcases tag_of_small hsm with h | h | h
       · exact h
       · exact absurd h hne6
@@ -180,6 +180,6 @@ theorem r_bin {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra : 
         hinv3, hv, hlt, ⟨hnrc, hnb⟩, (by first | rfl | decide | simp), h5⟩
     · simp only [cutCells2, StoreCells2, HotCellsLam2, HotCellsPi2, HotCellsApp2, HotCells]
       xsep hm
-    · exact room_lt (by omega)
+    · exact room_lt (by lia)
 
 end ConLecheX86.F2.Flush.Rehash

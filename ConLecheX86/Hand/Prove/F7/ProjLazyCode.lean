@@ -189,7 +189,7 @@ proj_lazy__kok:
   testq %r12, %r12
   je proj_lazy__closed
   movl %ebx, %edi
-  callq kr_x_seen
+  callq asks_seen
   cmpl $1, %eax
   ja proj_lazy__none
   movl %eax, 32(%rsp)
@@ -215,7 +215,7 @@ def p7f : Program := ⸨prog|
 proj_lazy__lv_two:
   movl %ebp, %edi
   movl %r13d, %esi
-  callq const_inst_at
+  callq asks_const_inst
   movl %eax, %r13d⸩
 
 /-- `proj_lazy__lv_k:` (7 instructions). -/
@@ -251,7 +251,7 @@ proj_lazy__walk:
   movl 36(%rsp,%rbp), %ecx
   testl %ecx, %ecx
   jne proj_lazy__one
-  callq inst_rev_range_m⸩
+  callq asks_range_mc⸩
 
 /-- `proj_lazy__walked:` (16 instructions). -/
 def p8x : Program := ⸨prog|
@@ -276,7 +276,7 @@ proj_lazy__walked:
 /-- `proj_lazy__one:` (2 instructions). -/
 def p8o : Program := ⸨prog|
 proj_lazy__one:
-  callq inst_lr
+  callq asks_inst_lr
   jmp proj_lazy__walked⸩
 
 /-- `proj_lazy__closed:` (6 instructions). -/
@@ -286,7 +286,7 @@ proj_lazy__closed:
   jne proj_lazy__closed_k
   movl %ebp, %edi
   movl %r13d, %esi
-  callq const_inst_at
+  callq asks_const_inst
   movl %eax, %r13d⸩
 
 /-- `proj_lazy__closed_k:` (4 instructions). -/
@@ -324,7 +324,7 @@ proj_lazy__ef_b0:
 def p13 : Program := ⸨prog|
 proj_lazy__whole:
   movl %ebp, %edi
-  callq const_val_at
+  callq asks_const_val
   movl %eax, %edi
   movq %r12, %rsi⸩
 

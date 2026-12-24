@@ -28,7 +28,7 @@ theorem from_to {P : WmP} {s : MS} {A' : Area} {S x z z' : Handle} {i e e' : Nat
   rw [h]
 
 omit [XHost] in
-theorem meas_po {a c hi : Nat} (h : a < c) : 2 ^ 45 + (a * 2 ^ 16 + 2 ^ 15) < 2 ^ 45 + (c * 2 ^ 16 + hi) := by omega
+theorem meas_po {a c hi : Nat} (h : a < c) : 2 ^ 45 + (a * 2 ^ 16 + 2 ^ 15) < 2 ^ 45 + (c * 2 ^ 16 + hi) := by lia
 
 set_option maxHeartbeats 8000000 in
 theorem r_pv {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {lr : EnvV → Handle → Handle → Array Handle → RM Handle} (hc : Callees11 K C wm lr n y) {post : MachineState → Prop} (hpost : EndsAt t R post) (S : Handle) (i : Nat) (x : Handle)
@@ -41,7 +41,7 @@ theorem r_pv {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {lr : EnvV → Han
   have hlz : LiveE g'.σ.store z := by obtain ⟨_, _, _, hd, _⟩ := hz; exact live_of_dec hd
   obtain ⟨vz, hvz⟩ := Option.isSome_iff_exists.mp hlz
   obtain ⟨-, hz3, -, hzl, hz32⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.App.live_facts hok hlz
-  have hdn : s.regs.rdi.toBitVec.toNat = z := by rw [hdi, BitVec.toNat_ofNat]; omega
+  have hdn : s.regs.rdi.toBitVec.toNat = z := by rw [hdi, BitVec.toNat_ofNat]; lia
   obtain rfl := ho.fway.rbp
   simp only [Mem, ConLecheX86.F2.Prove.F7.Infer.Body.App.KCells_eq, HwC] at hmem ⊢
   rw [← h15] at hmem ⊢
@@ -55,7 +55,7 @@ theorem r_pv {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {lr : EnvV → Han
     · simp only [Mem, ConLecheX86.F2.Prove.F7.Infer.Body.App.KCells_eq, HwC]
       rw [← h15]; exact hm
     · have := lvLeft_le g'.s.A
-      omega
+      lia
   case h.hf =>
     rename_i h1
     have ht := ConLecheX86.F2.Prove.F7.ReduceProj.tag8_is hok.arena hvz (c := 1) (by decide) (by rw [← hdn]; exact h1)
@@ -89,7 +89,7 @@ theorem r_pv {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {lr : EnvV → Han
       · simp only [Mem, ConLecheX86.F2.Prove.F7.Infer.Body.App.KCells_eq, HwC]
         rw [← h15]; exact hm
       · have := lvLeft_le g'.s.A
-        omega
+        lia
     rename_i hz1
     have h0' := u32z (h_lt _ _) hz1
     rw [hpx]
@@ -126,7 +126,7 @@ theorem r_pv {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {lr : EnvV → Han
       · simp only [Mem, ConLecheX86.F2.Prove.F7.Infer.Body.App.KCells_eq, HwC]
         rw [← h15]; exact hm
       · have := lvLeft_le g'.s.A
-        omega
+        lia
     case ht.h.h.h.h =>
       rename_i hz2 hz3
       have hh : g'.s.A.rh (g'.s.A.p (e - 1 - j)) = 0 := u32z (r_lt _ _ _) hz2
@@ -157,9 +157,9 @@ theorem r_pv {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {lr : EnvV → Han
       case hregs =>
         constructor
         · show (BitVec.ofNat 64 (g'.s.A.r o 0)).toNat = g'.s.A.r o 0
-          rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (by omega)
+          rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (by lia)
         · show (BitVec.ofNat 64 (g'.s.A.r o 3)).toNat = g'.s.A.r o 3
-          rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (by omega)
+          rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (by lia)
       case hxi => trivial
       case hxf => exact ⟨T, T', hT, hl, hTT⟩
       case hrep => exact ho.fway.rep
@@ -218,7 +218,7 @@ theorem r_pv {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {lr : EnvV → Han
         | term e' _ _ _ _ _ h4 h5 => exact ⟨e', h4, h5⟩
         | lv _ _ _ _ h3 _ => exact absurd hl h3
       xcut (.pv g' (g'.s.A.rt (g'.s.A.p (e - 1 - j))) e' (g'.s.A.p (e - 1 - j)))
-      · refine ⟨ho.at' ?_ ⟨rfl, rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl⟩, zx (r_lt _ _ _), ?_, by omega, hd, hvt⟩
+      · refine ⟨ho.at' ?_ ⟨rfl, rfl, rfl, rfl, rfl⟩ ⟨rfl, rfl, rfl⟩, zx (r_lt _ _ _), ?_, by lia, hd, hvt⟩
         · have he := fv_rec (P := runP K C n y) (s₀ := x) (e₀ := g'.s.e) hvz h0' hh hl
           rw [hr, Area.ix_off] at he
           exact from_to he
@@ -226,6 +226,6 @@ theorem r_pv {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {lr : EnvV → Han
           rw [zx (r_lt _ _ _)]; show _ + BitVec.ofNat 64 (g'.s.A.rtop _) = _; rw [hr]; rfl
       · simp only [Mem, ConLecheX86.F2.Prove.F7.Infer.Body.App.KCells_eq, HwC]
         rw [← h15]; exact hm
-      · omega
+      · lia
 
 end ConLecheX86.F2.Prove.Head.POpen

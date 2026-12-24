@@ -35,7 +35,7 @@ theorem cr_ret0 {ans : Handle → Option Bool} {x : CArgs} {R : SepProp} {ra : I
       (CrCells x aws f t.regs.rsp.toBitVec ∗ R)) :
     (crGoX ans).Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, ⟨b, hans, hres⟩⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   refine SepProp.Satisfies.mono ?_ hm
   exact SepProp.sepConj_mono (pointsTo64_memRegion _ _)
     (SepProp.sepConj_mono (SepProp.entails_refl _) (SepProp.sepConj_mono_left (post_intro hok)))
@@ -46,7 +46,7 @@ theorem frame1_merge {lo r : BitVec 64} (hlo : lo.toNat + 8 ≤ r.toNat) (a : Bi
     ((r - 8#64) ↦₆₄ a) ∗ memRegion lo ((r - 8#64).toNat - lo.toNat) ⊢ memRegion lo (r.toNat - lo.toNat) := by
   have hr := r.isLt
   have e8 : (r - 8#64).toNat = r.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [memRegion_split_below (n := 8) hlo, e8]
   have e0 : r - BitVec.ofNat 64 8 = r - 8#64 := rfl
   rw [e0]
@@ -100,7 +100,7 @@ theorem rd_tag2 {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h :
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
   have hlt := ConLecheX86.Prove.F10.B3.rd_tagOf_lt ent.node
-  exact ht.trans (Nat.mod_eq_of_lt (by omega)).symm
+  exact ht.trans (Nat.mod_eq_of_lt (by lia)).symm
 
 omit [XHost] in
 theorem tag_of {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h : Handle} {v : Node}
@@ -124,13 +124,13 @@ theorem rd_and1024_iff (w : BitVec 64) :
       simp only [BitVec.getLsbD_and, BitVec.getLsbD_setWidth, BitVec.getLsbD_zero]
       by_cases h10 : i = 10
       · subst h10
-        rw [BitVec.getLsbD_eq_getElem (by omega)] at h
+        rw [BitVec.getLsbD_eq_getElem (by lia)] at h
         simp [h]
       · have : (1024#32).getLsbD i = false := by
           rw [BitVec.getLsbD_ofNat]
           have : Nat.testBit 1024 i = false := by
             rw [show (1024 : Nat) = 2 ^ 10 by rfl, Nat.testBit_two_pow]
-            simp; omega
+            simp; lia
           simp [this]
         simp [this]
   rw [key, BitVec.getLsbD, Nat.testBit_eq_decide_div_mod_eq]
@@ -161,9 +161,9 @@ theorem rd_live2 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : 
   have h4 := hok.arena.len
   have h5 : 3 ≤ ent.node.units := by
     unfold Node.units; split
-    · omega
-    · have := ConLecheX86.Prove.Store.two_le_words ent.node; omega
+    · lia
+    · have := ConLecheX86.Prove.Store.two_le_words ent.node; lia
   simp only [Handle] at *
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.F9.Cr

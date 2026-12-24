@@ -203,7 +203,7 @@ omit [XHost] in
 theorem keptMore_stepM (M : LMap) {fe : EnvV} {kp kp' : ConLecheX86.F2.Prove.View.KeptW} {σ σ' : RState}
     (hk : ConLecheX86.F2.Prove.View.WholeM.KeptMore M fe kp σ) (hm : ∀ e, σ'.memos e = σ.memos e) (hx : σ.store.Ext σ'.store)
     (hwb : kp'.wb = kp.wb) (hlimb : kp'.lsp = kp.lsp ∧ kp'.bt = kp.bt ∧ kp'.bf = kp.bf)
-    (hls : σ'.lsimp = σ.lsimp) (hrb : σ'.ruleBody = σ.ruleBody) (hmx : σ'.maxNatSize = σ.maxNatSize)
+    (hls : σ'.lsimp = σ.lsimp) (hrb : σ'.RuleHas = σ.RuleHas) (hmx : σ'.maxNatSize = σ.maxNatSize)
     (h89 : ∀ h v, ((σ'.constTy.get? h = some v ∧ v ≠ 1) ∨ σ'.constVal.get? h = some v) →
       ((σ.constTy.get? h = some v ∧ v ≠ 1) ∨ σ.constVal.get? h = some v) ∨ ConLecheX86.Prove.F7.LiveE σ'.store v)
     (hlr : kp'.lr = kp.lr)

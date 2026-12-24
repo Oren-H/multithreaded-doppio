@@ -84,7 +84,7 @@ theorem rd_from {p a : BitVec 64} {N j : Nat} (h : X86WP.RdOK p N) (ha : a = p +
     (hj : j ≤ N) (hj64 : j < 2 ^ 64) : X86WP.RdOK a (N - j) := by
   subst ha
   apply h.within
-  rw [off_toNat hj64]; omega
+  rw [off_toNat hj64]; lia
 
 omit [XHost] in
 /-- The line invariant from the cursor `c` on, when no LF comes before it. -/
@@ -97,8 +97,8 @@ theorem lineInv_drop {L : List (BitVec 8)} {c : Nat} (h : LineInv L) (hno : 0x0A
       rw [List.mem_iff_getElem?]
       exact ⟨e, by rw [List.getElem?_take, ite_eq_left_iff.mpr (fun h => absurd h' h), he]⟩
     · exact h'
-  refine ⟨⟨e - c, ?_, by simp; omega⟩, by simp; omega⟩
-  rw [List.getElem?_drop, show c + (e - c) = e by omega, he]
+  refine ⟨⟨e - c, ?_, by simp; lia⟩, by simp; lia⟩
+  rw [List.getElem?_drop, show c + (e - c) = e by lia, he]
 
 /-- A byte read of a read-only byte list, stated at the goal (the memory assertion taken from it). -/
 theorem wpS_rd {prog : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}
@@ -108,7 +108,7 @@ theorem wpS_rd {prog : Program} {Q : MachineData → Prop} {E : Int64 → Machin
       X86WP.wpS prog Q E s (SepProp.Satisfies P)) :
     X86WP.wpS prog Q E s (SepProp.Satisfies P) := by
   apply k
-  have r := rd_at off .W8 h (by simp only [Width.bytes]; omega) haddr
+  have r := rd_at off .W8 h (by simp only [Width.bytes]; lia) haddr
   rwa [show Width.W8.bytes = 1 from rfl, Key.load8 L off hoff] at r
 
 omit [XHost] in
@@ -162,11 +162,11 @@ theorem grant32 (r : BitVec 64) :
       memRegion (r - BitVec.ofNat 64 8) 8 ∗ (memRegion (r - BitVec.ofNat 64 8 - BitVec.ofNat 64 8) 8 ∗
         (memRegion (r - BitVec.ofNat 64 8 - BitVec.ofNat 64 8 - BitVec.ofNat 64 8) 8 ∗
         memRegion (r - BitVec.ofNat 64 8 - BitVec.ofNat 64 8 - BitVec.ofNat 64 8 - BitVec.ofNat 64 8) 8)) := by
-  rw [X86WP.region_top_split (n := 8) (by omega) (by omega), show 32 - 8 = 24 by omega,
-    X86WP.region_top_split (r := r - BitVec.ofNat 64 8) (n := 8) (by omega) (by omega),
-    show 24 - 8 = 16 by omega,
-    X86WP.region_top_split (r := r - BitVec.ofNat 64 8 - BitVec.ofNat 64 8) (n := 8) (by omega) (by omega),
-    show 16 - 8 = 8 by omega]
+  rw [X86WP.region_top_split (n := 8) (by lia) (by lia), show 32 - 8 = 24 by lia,
+    X86WP.region_top_split (r := r - BitVec.ofNat 64 8) (n := 8) (by lia) (by lia),
+    show 24 - 8 = 16 by lia,
+    X86WP.region_top_split (r := r - BitVec.ofNat 64 8 - BitVec.ofNat 64 8) (n := 8) (by lia) (by lia),
+    show 16 - 8 = 8 by lia]
 
 /-- A return of `pi_natlist`: what the contract's outcome asks, from the result and the memory. -/
 theorem nl_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData} (xs : List Nat) (f : BitVec 64)
@@ -177,7 +177,7 @@ theorem nl_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData} (xs : 
         (put x.LW x.top xs) (x.top + xs.length) f) ∗ R)) :
     natListC.Outcome 32 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   refine SepProp.Satisfies.mono ?_ hm
   refine SepProp.sepConj_mono (SepProp.entails_refl _)
     (SepProp.sepConj_mono (SepProp.entails_refl _) (SepProp.sepConj_mono_left ?_))
@@ -215,7 +215,7 @@ theorem put_eq (LW : List (BitVec 64)) (top : Nat) (xs : List Nat) :
 omit [XHost] in
 theorem put_length {LW : List (BitVec 64)} {top : Nat} {xs : List Nat} (h : top + xs.length ≤ LW.length) :
     (put LW top xs).length = LW.length := by
-  simp only [put, List.length_append, List.length_take, List.length_map, List.length_drop]; omega
+  simp only [put, List.length_append, List.length_take, List.length_map, List.length_drop]; lia
 
 omit [XHost] in
 /-- LISTBUF after one more NAT: the words below the new cell and above it as before. -/
@@ -227,7 +227,7 @@ theorem put_snoc_split (lb : BitVec 64) {LW : List (BitVec 64)} {top : Nat} {xs 
       ((lb + BitVec.ofNat 64 (8 * (top + xs.length)) + 8#64) ↦₆₄*
         (put LW top xs).drop (top + xs.length + 1)) := by
   have hA : (LW.take top ++ xs.map (BitVec.ofNat 64)).length = top + xs.length := by
-    simp only [List.length_append, List.length_take, List.length_map]; omega
+    simp only [List.length_append, List.length_take, List.length_map]; lia
   have e : put LW top (xs ++ [v]) =
       (LW.take top ++ xs.map (BitVec.ofNat 64)) ++ (BitVec.ofNat 64 v :: LW.drop (top + xs.length + 1)) := by
     simp only [put, List.map_append, List.map_cons, List.map_nil, List.length_append, List.length_cons,
@@ -266,7 +266,7 @@ theorem top_next (lb : BitVec 64) (top : Nat) (xs : List Nat) (v : Nat) :
     lb + BitVec.ofNat 64 (8 * (top + (xs ++ [v]).length)) =
       lb + BitVec.ofNat 64 (8 * (top + xs.length)) + 8#64 := by
   rw [List.length_append, List.length_singleton, show 8 * (top + (xs.length + 1)) = 8 * (top + xs.length) + 8 by
-    omega, BitVec.ofNat_add, BitVec.add_assoc]
+    lia, BitVec.ofNat_add, BitVec.add_assoc]
 
 omit [XHost] in
 theorem len_next (xs : List Nat) (v : Nat) :

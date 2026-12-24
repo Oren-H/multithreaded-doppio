@@ -92,7 +92,7 @@ theorem ib_install_meets_code_of {k : Nat} (hk : XInfixAt code k)
         ((installIC (envTier W K I hI hN) CR0 FA nd).Outcome 0 a F ra t) (.recC dl isRec r m)) :
     (installIC (envTier W K I hI hN) CR0 FA nd).Meets 0 (Kraken.Labels.label! "ib_install") := by
   intro a F ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts2 (envTier W K I hI hN) CR0 FA nd a F ra t).runs_label
     (fun

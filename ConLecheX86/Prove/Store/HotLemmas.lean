@@ -20,7 +20,7 @@ theorem walk_succ (t : HotImg) (x d : Nat) : t.walk x (d + 1) = (t.walk x d + 1)
 theorem home_lt (t : HotImg) (k : BitVec 64) (h1 : 1 ≤ t.lg) (h2 : t.lg ≤ 56) : t.home k < t.n := by
   unfold home n
   rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos _), ← Nat.pow_add]
-  have e : t.lg + (64 - t.lg) = 64 := by omega
+  have e : t.lg + (64 - t.lg) = 64 := by lia
   rw [e]
   exact BitVec.isLt _
 
@@ -49,23 +49,23 @@ theorem filter_range_update {p q : Nat → Bool} {j : Nat} (hp : p j = false) (h
     ((List.range n).filter q).length = ((List.range n).filter p).length + 1 := by
   intro n
   induction n with
-  | zero => intro h; omega
+  | zero => intro h; lia
   | succ n ih =>
     intro hj
     rw [List.range_succ, List.filter_append, List.filter_append, List.length_append,
       List.length_append]
     by_cases hjn : j < n
     · rw [ih hjn]
-      have e : q n = p n := hpq n (by omega)
+      have e : q n = p n := hpq n (by lia)
       simp only [List.filter_cons, List.filter_nil, e]
-      omega
-    · have hjn' : j = n := by omega
+      lia
+    · have hjn' : j = n := by lia
       subst hjn'
       have hfil : (List.range j).filter q = (List.range j).filter p := by
         apply List.filter_congr
         intro x hx
         rw [List.mem_range] at hx
-        exact hpq x (by omega)
+        exact hpq x (by lia)
       rw [hfil]
       simp [hp, hq]
 
@@ -108,7 +108,7 @@ theorem HotOK.exists_empty (ht : HotOK keyOf st t) (x : Nat) :
     have h1 := ht.count
     have h2 := ht.limit
     have h3 := ht.limit_lt
-    omega
+    lia
   refine ⟨(i + t.n - x % t.n) % t.n, Nat.mod_lt _ hn, ?_⟩
   unfold HotImg.walk
   rw [Nat.add_mod_mod]
@@ -116,7 +116,7 @@ theorem HotOK.exists_empty (ht : HotOK keyOf st t) (x : Nat) :
     rw [Nat.mul_add, Nat.mul_one]
     have := Nat.div_add_mod x t.n
     have := Nat.mod_lt x hn
-    omega
+    lia
   rw [e, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hi]
   exact hk
 
@@ -141,7 +141,7 @@ theorem app_kids_lt (hwf : st.WF) {h f a : Nat} (hv : st.node? h = some (.e (.ap
       have h1 := handle_bounds hwf hvf
       have h2 := handle_bounds hwf hva
       simp only [Handle] at h1 h2
-      omega
+      lia
     · rw [dite_eq_left hf, dite_eq_right ha] at hd; simp at hd
   · rw [dite_eq_right hf] at hd; simp at hd
 
@@ -177,7 +177,7 @@ theorem HotOK.miss_app (hwf : st.WF) (har : ArenaOK st ws) (ht : HotOK keyApp st
     rw [hsl, hF, hk']
   · subst heq
     rw [hsl] at hz
-    omega
+    lia
   · exact hpre d0 hgt hz
 
 /-- T_APP after the miss path: the empty slot the probe reached holds the new node `st.top`. -/
@@ -203,7 +203,7 @@ theorem HotOK.put_app (hwf : st.WF) (ht : HotOK keyApp st t) {f a : Nat}
   have hkeep : ∀ m, t.slot m ≠ 0 → (t.put j st.top).slot m ≠ 0 := by
     intro m hm
     by_cases hmj : m = j
-    · subst hmj; rw [hself]; omega
+    · subst hmj; rw [hself]; lia
     · rw [t.put_slot_ne hmj]; exact hm
   refine ⟨ht.lg_pos, ht.lg_le, ?_, ?_, ?_, ht.limit_lt, ?_, ?_⟩
   · show (t.slots.set j _).length = t.n
@@ -213,12 +213,12 @@ theorem HotOK.put_app (hwf : st.WF) (ht : HotOK keyApp st t) {f a : Nat}
     symm
     apply filter_range_update (j := j)
     · simp [hz]
-    · simp only [hself, bne_iff_ne, ne_eq]; omega
+    · simp only [hself, bne_iff_ne, ne_eq]; lia
     · intro i hij
       rw [t.put_slot_ne hij]
     · exact hjn
   · show t.count + 1 ≤ t.limit
-    omega
+    lia
   · intro i hi hs
     by_cases hij : i = j
     · subst hij
@@ -250,7 +250,7 @@ theorem HotOK.put_app (hwf : st.WF) (ht : HotOK keyApp st t) {f a : Nat}
       have hne : t.walk (t.home k) d ≠ j := by
         intro e
         rw [e, hz] at hsl
-        omega
+        lia
       refine ⟨d, hd, ?_, ?_⟩
       · rw [t.put_slot_ne hne]; exact hsl
       · intro e he
@@ -288,9 +288,9 @@ theorem Grow.miss (img : StoreImg) (f a j : Nat) (w : BitVec 64) : Grow img (mis
   · intro m hm
     show (((img.ws.set (img.top + 1) (pack f a)).set (img.top + 2) 0).set img.top w).getD m 0 =
       img.ws.getD m 0
-    rw [getD_set_ne (by omega), getD_set_ne (by omega), getD_set_ne (by omega)]
+    rw [getD_set_ne (by lia), getD_set_ne (by lia), getD_set_ne (by lia)]
   · show img.top ≤ img.top + 3
-    omega
+    lia
 
 /-- The image after the miss path stands for the store `mkApp` returns. -/
 theorem StoreImgOK.miss_app {img : StoreImg} (hok : StoreImgOK st img) {f a : Nat}
@@ -334,7 +334,7 @@ theorem StoreImgOK.miss_app {img : StoreImg} (hok : StoreImgOK st img) {f a : Na
     exact hok.limit
   · show HotOK keyApp _ (img.tapp.put _ img.top)
     rw [htopimg]
-    exact HotOK.put_app hwf hok.tapp hmiss hnodes (by omega) hd0 hz hnz hlim
+    exact HotOK.put_app hwf hok.tapp hmiss hnodes (by lia) hd0 hz hnz hlim
   · exact HotOK.add_other hok.tlam hold (hnew keyLam rfl)
   · exact HotOK.add_other hok.tpi hold (hnew keyPi rfl)
 

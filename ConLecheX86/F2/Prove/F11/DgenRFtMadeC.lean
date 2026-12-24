@@ -96,9 +96,9 @@ theorem ftC_roomW (P : Ph T) (a : IArgs T GA) (hent : EntOK T P a) (gr : BitVec 
     apply BitVec.eq_of_toNat_eq
     have := gr.isLt
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [e]
-  exact hW.sub _ _ (by omega)
+  exact hW.sub _ _ (by lia)
 
 /-! ## The view the callee is lent -/
 

@@ -42,12 +42,12 @@ private theorem ll_mapM_rd {H : Nat → Option Handle} {hs : List (BitVec 32)}
 private theorem ll_range_getD (hs : List (BitVec 32)) (a b : Nat) (h : a + b ≤ hs.length) :
     (List.range b).map (fun j => hs.getD (a + j) 0) = (hs.drop a).take b := by
   apply List.ext_getElem
-  · simp only [List.length_map, List.length_range, List.length_take, List.length_drop]; omega
+  · simp only [List.length_map, List.length_range, List.length_take, List.length_drop]; lia
   · intro i h1 h2
     simp only [List.getElem_map, List.getElem_range, List.getElem_take, List.getElem_drop,
       List.getD_eq_getElem?_getD]
     have hi : a + i < hs.length := by
-      simp only [List.length_map, List.length_range] at h1; omega
+      simp only [List.length_map, List.length_range] at h1; lia
     rw [List.getElem?_eq_getElem hi, Option.getD_some]
 
 /-- The u32 cells `vs` at `A` as the first `off` cells, the window of `n` cells at `A + 4 off` and the rest. -/
@@ -61,8 +61,8 @@ private theorem ll_window0 (A : BitVec 64) (vs : List (BitVec 32)) (off n : Nat)
     rw [← List.drop_drop, List.take_append_drop, List.take_append_drop]
   conv => lhs; rw [e1]
   rw [ConLecheX86.Prove.Store.pointsToWords32_append, ConLecheX86.Prove.Store.pointsToWords32_append]
-  have l1 : (vs.take off).length = off := by rw [List.length_take]; omega
-  have l2 : ((vs.drop off).take n).length = n := by rw [List.length_take, List.length_drop]; omega
+  have l1 : (vs.take off).length = off := by rw [List.length_take]; lia
+  have l2 : ((vs.drop off).take n).length = n := by rw [List.length_take, List.length_drop]; lia
   rw [l1, l2, sepConj_left_comm]
 
 /-- The same, the window at any `X = A + 4 off`, as the equation the call's split and join use. -/
@@ -151,8 +151,8 @@ theorem r_llist {k0 : Nat} (hk : XInfixAt code k0) {T : BiTabs} (hmk : BiMakers 
   simp only [rg] at hbp hdi hsi
   xrunH hk
   · obtain ⟨hab, hdl0, hmod⟩ := llist_model hinv hkN hop
-    have ha20 : (decStep (x.mws.getD k 0)).a < 2 ^ 20 := by simp only [decStep]; omega
-    have hb20 : (decStep (x.mws.getD k 0)).b < 2 ^ 20 := by simp only [decStep]; omega
+    have ha20 : (decStep (x.mws.getD k 0)).a < 2 ^ 20 := by simp only [decStep]; lia
+    have hb20 : (decStep (x.mws.getD k 0)).b < 2 ^ 20 := by simp only [decStep]; lia
     have hbl : (decStep (x.mws.getD k 0)).a + (decStep (x.mws.getD k 0)).b ≤ c.hs.length := by
       rw [hhl]; exact hab
     have hX : s.regs.r14.toBitVec + s.regs.rdi.toBitVec * 4#64 + 8192#64 =
@@ -168,7 +168,7 @@ theorem r_llist {k0 : Nat} (hk : XInfixAt code k0) {T : BiTabs} (hmk : BiMakers 
         (ConLecheX86.Prove.Store.pointsToWords32 (s.regs.r14.toBitVec + s.regs.rdi.toBitVec * 4#64 + 8192#64 +
           BitVec.ofNat 64 (4 * (decStep (x.mws.getD k 0)).b))
           (c.hs.drop ((decStep (x.mws.getD k 0)).a + (decStep (x.mws.getD k 0)).b)))) ∗ ?G
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [mkVC2]
       refine ll_hmem he ?_
@@ -178,25 +178,25 @@ theorem r_llist {k0 : Nat} (hk : XInfixAt code k0) {T : BiTabs} (hmk : BiMakers 
       xent
     case hal =>
       show s.regs.rsp.toBitVec.toNat % 16 = 0
-      rw [hsp]; bv_omega
+      rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => exact hdf
     case hargs =>
       refine ⟨hinv.img, hinv.vok, hdl0, ?_⟩
       show s.regs.rsi.toBitVec.toNat = _
       rw [hsi, List.length_take, List.length_drop]
-      omega
+      lia
     case hacc =>
       refine ⟨hA1, hA2, ?_⟩
       show RdOK (s.regs.r14.toBitVec + s.regs.rdi.toBitVec * 4#64 + 8192#64) _
       rw [h32_ix_addr]
       refine RdOK.within_wr hA3 ?_
       rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat, hdi, List.length_take, List.length_drop]
-      omega
+      lia
     case hstk =>
       show StackAt 0 (s.regs.rsp.toBitVec - 8)
       have hs := hstk
       unfold StackOK StackAt at hs
-      refine ⟨hs.1.within ?_, hs.2.within ?_⟩ <;> (rw [hsp]; bv_omega)
+      refine ⟨hs.1.within ?_, hs.2.within ?_⟩ <;> (rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
     case hend =>
       intro ra' a' s' hends hm'
       obtain ⟨ha, -, h14', h15', hdf', hkp⟩ := hends
@@ -233,11 +233,11 @@ theorem r_llist {k0 : Nat} (hk : XInfixAt code k0) {T : BiTabs} (hmk : BiMakers 
         · obtain ⟨hB1, -, hB3, hB4, hB5, hB6, hB7, hB8⟩ := hacc0
           refine ⟨StoreAcc2.of_grow hB1 hgr, ?_, hB3, hB4, hB5, hB6, hB7, hB8⟩
           rw [← h14]; exact hvacc'
-      · have hb20 : s.regs.rbp.toBitVec.toNat < 2 ^ 62 := by omega
+      · have hb20 : s.regs.rbp.toBitVec.toNat < 2 ^ 62 := by lia
         rw [idx4_eq _ _ hb20, hbp] at hm
         simp only [LoopMem, StackCells, BiCells, HCells, RoCells, stepsA, nstepsA, strlenA, strsA]
         xsep hm
-      · omega
+      · lia
   all_goals (xend; exact bi_exh h14 h15 hdf hkept hm)
 
 end ConLecheX86.F2.Prove.F10.BiInit

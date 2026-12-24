@@ -25,13 +25,13 @@ def uaRegs (σ : RState) (x : HD) (t : MachineData) : Prop :=
 /-- A round's compare: `S_FUEL` holds two. -/
 theorem fuel_two {φ : Nat} (h : (BitVec.ofNat 64 φ).ult 2#64 = false) (h2 : φ < 2 ^ 64) : 2 ≤ φ := by
   simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at h
-  omega
+  lia
 
 /-- `S_FUEL` less a round. -/
 theorem fuel_sub2 {φ : Nat} (h1 : 2 ≤ φ) (h2 : φ < 2 ^ 64) : BitVec.ofNat 64 φ - 2#64 = BitVec.ofNat 64 (φ - 2) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 section Contract
 

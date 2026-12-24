@@ -47,7 +47,7 @@ theorem r_tsp {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) (n
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
     rw [← hB']; exact hacc.1.2.1
   have hdlt : s.regs.rdi.toBitVec.toNat < x.x.img.us.length := by
-    simp only [Handle] at hdi hspan ⊢; omega
+    simp only [Handle] at hdi hspan ⊢; lia
   have hsiT : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat = T := zext32 hdi hh32
   have hgoal : Goal (KView.withEnv W) x = (typeSortPWGoLH x.fe T T 0 >>= HK md) x.σ := by
     rw [hinv, typeSortPWLH_eq]
@@ -68,7 +68,7 @@ theorem r_tsp {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) (n
         emp_sepConj]
       simp only [hS', hB']
       xsep hm
-    · simp only [ph]; omega
+    · simp only [ph]; lia
   ·
     have heq : BitVec.setWidth 8
         (x.x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32) = 7#8 := by assumption
@@ -76,13 +76,13 @@ theorem r_tsp {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) (n
     have hte := tag_of_b hrep.1.arena hv (by decide) heq
     obtain ⟨ty, b, rfl⟩ := (p4_tag_pi_iff v).mp hte
     xcut (.tspPi T T 0 md φc)
-    · exact ⟨hhot, hdi, hsiT, by rfl, by simp only [Handle] at hh32 ⊢; omega, ⟨ty, b, hv⟩, hout, hgoal,
+    · exact ⟨hhot, hdi, hsiT, by rfl, by simp only [Handle] at hh32 ⊢; lia, ⟨ty, b, hv⟩, hout, hgoal,
         hlive⟩
     · simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2,
         emp_sepConj]
       simp only [hS', hB']
       xsep hm
-    · simp only [ph]; omega
+    · simp only [ph]; lia
 
 theorem r_tspPi {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) (nd : Nat)
     (x : KArgs (KView.withEnv W) HE) (R : SepProp) (ra : Int64) (t : MachineData)
@@ -94,10 +94,10 @@ theorem r_tspPi {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) 
   obtain ⟨hsp, hdf, hkept, hsaved, h14, h15, hal, hneed, harea, hlim, hφt, hrep, hacc, hφc⟩ := hhot'
   obtain ⟨htw, hbw, hlty, hlb⟩ := forall_kids2 hrep.1.wf hv
   obtain ⟨vb, hvb⟩ := Option.isSome_iff_exists.mp hlb
-  have hh32 : h < 2 ^ 32 := by simp only [Handle] at hdh ⊢; omega
-  have hty32 : ty < 2 ^ 32 := by simp only [Handle] at htw hh32 ⊢; omega
-  have hb32 : b < 2 ^ 32 := by simp only [Handle] at hbw hh32 ⊢; omega
-  have hd32 : d < 2 ^ 32 := by simp only [Handle] at hdh ⊢; omega
+  have hh32 : h < 2 ^ 32 := by simp only [Handle] at hdh ⊢; lia
+  have hty32 : ty < 2 ^ 32 := by simp only [Handle] at htw hh32 ⊢; lia
+  have hb32 : b < 2 ^ 32 := by simp only [Handle] at hbw hh32 ⊢; lia
+  have hd32 : d < 2 ^ 32 := by simp only [Handle] at hdh ⊢; lia
   have hspan : h + 3 ≤ x.x.img.us.length := viewE_span hrep.1 hv
   have hbspan : b + 3 ≤ x.x.img.us.length := viewE_span hrep.1 hvb
   have hB' : x.B = s.regs.r15.toBitVec := by rw [hsaved.2.2.2.2.2, h15]
@@ -110,15 +110,15 @@ theorem r_tspPi {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) 
   have hnew : (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat = b :=
     ldU hdi hpk.2 hb32
   have hdlt : s.regs.rdi.toBitVec.toNat < x.x.img.us.length := by
-    simp only [Handle] at hdi hspan ⊢; omega
+    simp only [Handle] at hdi hspan ⊢; lia
   have hdlt2 : s.regs.rdi.toBitVec.toNat + 2 < x.x.img.us.length := by
-    simp only [Handle] at hdi hspan ⊢; omega
+    simp only [Handle] at hdi hspan ⊢; lia
   have hblt : (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat <
       x.x.img.us.length := by
-    simp only [Handle] at hnew hbspan ⊢; omega
+    simp only [Handle] at hnew hbspan ⊢; lia
   have hblt2 : (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat + 2 <
       x.x.img.us.length := by
-    simp only [Handle] at hnew hbspan ⊢; omega
+    simp only [Handle] at hnew hbspan ⊢; lia
   have hgoal : Goal (KView.withEnv W) x = (typeSortPWGoLH x.fe root b (d + 1) >>= HK md) x.σ :=
     hinv.trans (ConLecheX86.F2.Prove.F7.PropPw.bind_congr (ConLecheX86.F2.Prove.F7.PropPw.ts_pi hv hbw))
   by_cases hbpi : ∃ ty' b', vb = .forallE ty' b'
@@ -126,7 +126,7 @@ theorem r_tspPi {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) 
     obtain ⟨ty', b', rfl⟩ := hbpi
     obtain ⟨htw', hbw', hlty', hlb'⟩ := forall_kids2 hrep.1.wf hvb
     obtain ⟨vb', hvb'⟩ := Option.isSome_iff_exists.mp hlb'
-    have hb'32 : b' < 2 ^ 32 := by simp only [Handle] at hbw' hb32 ⊢; omega
+    have hb'32 : b' < 2 ^ 32 := by simp only [Handle] at hbw' hb32 ⊢; lia
     have hb'span : b' + 3 ≤ x.x.img.us.length := viewE_span hrep.1 hvb'
     obtain ⟨-, hflb, -, -, -⟩ := live_facts2 hrep.1 hvb
     have hpkb : x.x.img.us.getD (b + 1) 0 = BitVec.ofNat 32 ty' ∧
@@ -137,10 +137,10 @@ theorem r_tspPi {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) 
     have hb'lt : (BitVec.setWidth 64 (x.x.img.us.getD
         ((BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat + 2) 0#32)).toNat <
         x.x.img.us.length := by
-      simp only [Handle] at hnew2 hb'span ⊢; omega
+      simp only [Handle] at hnew2 hb'span ⊢; lia
     have hgoal2 : Goal (KView.withEnv W) x = (typeSortPWGoLH x.fe root b' (d + 1 + 1) >>= HK md) x.σ :=
       hgoal.trans (ConLecheX86.F2.Prove.F7.PropPw.bind_congr (ConLecheX86.F2.Prove.F7.PropPw.ts_pi hvb hbw'))
-    have hd2 : d + 1 + 1 + b' < 2 ^ 32 := by simp only [Handle] at hdh hbw hbw' ⊢; omega
+    have hd2 : d + 1 + 1 + b' < 2 ^ 32 := by simp only [Handle] at hdh hbw hbw' ⊢; lia
     simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2]
     simp only [hS', hB']
     xrun hk
@@ -161,12 +161,12 @@ theorem r_tspPi {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) 
       xcut (.tspPi root b' (d + 1 + 1) md φc)
       · refine ⟨hhot, hnew2, hsi, ?_, hd2, ⟨ty'', b'', hvb'⟩, hout, hgoal2, hroot⟩
         simp only [BitVec.toNat_add, BitVec.toNat_ofNat, h11]
-        omega
+        lia
       · simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2,
           emp_sepConj]
         simp only [hS', hB']
         xsep hm
-      · simp only [ph]; simp only [Handle] at hbw hbw' ⊢; omega
+      · simp only [ph]; simp only [Handle] at hbw hbw' ⊢; lia
     ·
       have hne : (BitVec.setWidth 8 (x.x.img.us.getD (BitVec.setWidth 64 (x.x.img.us.getD
           ((BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat + 2) 0#32)).toNat
@@ -176,16 +176,16 @@ theorem r_tspPi {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) 
       xcut (.tspNpi root b' (d + 1 + 1) vb' md φc)
       · refine ⟨hhot, hnew2, hsi, ?_, hvb', ?_, hout, hgoal2, hroot⟩
         · simp only [BitVec.toNat_add, BitVec.toNat_ofNat, h11]
-          omega
+          lia
         · rintro ty3 b3 rfl
           exact hte (by simp [tagOf])
       · simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2,
           emp_sepConj]
         simp only [hS', hB']
         xsep hm
-      · simp only [ph]; simp only [Handle] at hbw hbw' ⊢; omega
+      · simp only [ph]; simp only [Handle] at hbw hbw' ⊢; lia
   ·
-    have hd1 : d + 1 + b < 2 ^ 32 := by simp only [Handle] at hdh hbw ⊢; omega
+    have hd1 : d + 1 + b < 2 ^ 32 := by simp only [Handle] at hdh hbw ⊢; lia
     simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2]
     simp only [hS', hB']
     xrun hk
@@ -203,14 +203,14 @@ theorem r_tspPi {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) 
     xcut (.tspNpi root b (d + 1) vb md φc)
     · refine ⟨hhot, hnew, hsi, ?_, hvb, ?_, hout, hgoal, hroot⟩
       · simp only [BitVec.toNat_add, BitVec.toNat_ofNat, h11]
-        omega
+        lia
       · rintro ty' b' rfl
         exact hte (by simp [tagOf])
     · simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2,
         emp_sepConj]
       simp only [hS', hB']
       xsep hm
-    · simp only [ph]; simp only [Handle] at hbw ⊢; omega
+    · simp only [ph]; simp only [Handle] at hbw ⊢; lia
 
 /-- **`prop_pw__tsp_npi`**: the tag after the ∀ walk; `3` (a sort) answers `some never`, `5` (an application)
 goes into the spine count, anything else to the type's head. -/
@@ -230,7 +230,7 @@ theorem r_tspNpi {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k)
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
     rw [← hB']; exact hacc.1.2.1
   have hdlt : s.regs.rdi.toBitVec.toNat < x.x.img.us.length := by
-    simp only [Handle] at hdi hspan ⊢; omega
+    simp only [Handle] at hdi hspan ⊢; lia
   have hrax : BitVec.setWidth 32 (BitVec.setWidth 8 (x.x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32)) =
       BitVec.ofNat 32 (tagOf (.e v)) := by
     rw [hdi]; exact tag_val hrep.1.arena hv
@@ -249,7 +249,7 @@ theorem r_tspNpi {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k)
         emp_sepConj]
       simp only [hS', hB']
       xsep hm
-    · simp only [ph]; omega
+    · simp only [ph]; lia
   ·
     have hne3 : (BitVec.setWidth 32 (BitVec.setWidth 8 (x.x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32)) == 3#32) = false := by assumption
     have hne5 : (BitVec.setWidth 32 (BitVec.setWidth 8 (x.x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32)) == 5#32) = false := by assumption
@@ -262,19 +262,19 @@ theorem r_tspNpi {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k)
     have hfn := ConLecheX86.Prove.F5.Spine.appFnS_other hv hna
     have hnum := ConLecheX86.Prove.F5.Spine.numArgsS_other hv hna 0
     xcut (.htp root h d 0 v md φc)
-    · exact ⟨hhot, hdi, hsi, h11, by rfl, by omega, hroot, hv, by first | exact hrax | (rw [p4_sw32_64]; exact hrax), hout,
+    · exact ⟨hhot, hdi, hsi, h11, by rfl, by lia, hroot, hv, by first | exact hrax | (rw [p4_sw32_64]; exact hrax), hout,
         hinv.trans (ConLecheX86.F2.Prove.F7.PropPw.bind_congr
           (ConLecheX86.F2.Prove.F7.PropPw.ts_other hv hnpi hns hfn hnum))⟩
     · simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2,
         emp_sepConj]
       simp only [hS', hB']
       xsep hm
-    · simp only [ph]; omega
+    · simp only [ph]; lia
   ·
     have heq5 : BitVec.setWidth 32 (BitVec.setWidth 8 (x.x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32)) = 5#32 := by assumption
     obtain ⟨f, a, rfl⟩ := (ConLecheX86.Prove.F5.Spine.tag_app_iff v).mp (tag_eq_of_al hrax (by decide) heq5)
     xcut (.tspApp root h d 0 md φc)
-    · refine ⟨hhot, hdi, hsi, h11, by rfl, by simp only [Handle] at hh32 ⊢; omega, ⟨f, a, hv⟩, hout, ?_,
+    · refine ⟨hhot, hdi, hsi, h11, by rfl, by simp only [Handle] at hh32 ⊢; lia, ⟨f, a, hv⟩, hout, ?_,
         hroot⟩
       intro hd' m hf' hn'
       exact hinv.trans (ConLecheX86.F2.Prove.F7.PropPw.bind_congr
@@ -283,7 +283,7 @@ theorem r_tspNpi {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k)
         emp_sepConj]
       simp only [hS', hB']
       xsep hm
-    · simp only [ph]; omega
+    · simp only [ph]; lia
 
 /-- **`prop_pw__tsp_app`**: one f-step of the spine (`rdi := appFn`, unit `h + 1`; `r10 := n + 1`); tag `5`
 loops, anything else goes to the type's head with the arguments counted. -/
@@ -297,8 +297,8 @@ theorem r_tspApp {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k)
   obtain ⟨hsp, hdf, hkept, hsaved, h14, h15, hal, hneed, harea, hlim, hφt, hrep, hacc, hφc⟩ := hhot'
   obtain ⟨hfw, haw, hlf, hla⟩ := ConLecheX86.Prove.F5.Spine.app_kids hrep.1.wf hv
   obtain ⟨vf, hvf⟩ := Option.isSome_iff_exists.mp hlf
-  have hh32 : h < 2 ^ 32 := by simp only [Handle] at hnh ⊢; omega
-  have hf32 : f < 2 ^ 32 := by simp only [Handle] at hfw hh32 ⊢; omega
+  have hh32 : h < 2 ^ 32 := by simp only [Handle] at hnh ⊢; lia
+  have hf32 : f < 2 ^ 32 := by simp only [Handle] at hfw hh32 ⊢; lia
   have hroot32 : root < 2 ^ 32 := hroot.lt32 hrep.1.wf
   have hspan : h + 3 ≤ x.x.img.us.length := viewE_span hrep.1 hv
   have hfspan : f + 3 ≤ x.x.img.us.length := viewE_span hrep.1 hvf
@@ -312,18 +312,18 @@ theorem r_tspApp {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k)
   have hnew : (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rdi.toBitVec.toNat + 1) 0#32)).toNat = f :=
     ldU hdi hpk.1 hf32
   have hdlt : s.regs.rdi.toBitVec.toNat < x.x.img.us.length := by
-    simp only [Handle] at hdi hspan ⊢; omega
+    simp only [Handle] at hdi hspan ⊢; lia
   have hdlt1 : s.regs.rdi.toBitVec.toNat + 1 < x.x.img.us.length := by
-    simp only [Handle] at hdi hspan ⊢; omega
+    simp only [Handle] at hdi hspan ⊢; lia
   have hflt : (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rdi.toBitVec.toNat + 1) 0#32)).toNat <
       x.x.img.us.length := by
-    simp only [Handle] at hnew hfspan ⊢; omega
+    simp only [Handle] at hnew hfspan ⊢; lia
   have hfnS := ConLecheX86.Prove.F5.Spine.appFnS_app hv hfw
   have hnumS := ConLecheX86.Prove.F5.Spine.numArgsS_app hv hfw n
   have hr10 : (s.regs.r10.toBitVec + 1#64).toNat = n + 1 := by
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat, h10]
-    have : n < 2 ^ 32 := by simp only [Handle] at hnh ⊢; omega
-    omega
+    have : n < 2 ^ 32 := by simp only [Handle] at hnh ⊢; lia
+    lia
   simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2]
   simp only [hS', hB']
   xrun hk
@@ -335,7 +335,7 @@ theorem r_tspApp {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k)
     have hte := tag_of_b hrep.1.arena hvf (by decide) heq
     obtain ⟨f', a', rfl⟩ := (ConLecheX86.Prove.F5.Spine.tag_app_iff vf).mp hte
     xcut (.tspApp root f d (n + 1) md φc)
-    · refine ⟨hhot, hnew, hsi, h11, hr10, by simp only [Handle] at hnh hfw ⊢; omega, ⟨f', a', hvf⟩, hout,
+    · refine ⟨hhot, hnew, hsi, h11, hr10, by simp only [Handle] at hnh hfw ⊢; lia, ⟨f', a', hvf⟩, hout,
         ?_, hroot⟩
       intro hd' m hf' hn'
       refine hinv hd' m ?_ ?_
@@ -345,7 +345,7 @@ theorem r_tspApp {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k)
         emp_sepConj]
       simp only [hS', hB']
       xsep hm
-    · simp only [ph]; simp only [Handle] at hfw ⊢; omega
+    · simp only [ph]; simp only [Handle] at hfw ⊢; lia
   ·
     have hne : (BitVec.setWidth 8 (x.x.img.us.getD
         (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rdi.toBitVec.toNat + 1) 0#32)).toNat 0#32) == 5#8)
@@ -356,7 +356,7 @@ theorem r_tspApp {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k)
       rintro f' a' rfl
       exact hte (by simp [tagOf])
     xcut (.htp root f d (n + 1) vf md φc)
-    · refine ⟨hhot, hnew, hsi, h11, hr10, by simp only [Handle] at hnh ⊢; omega, hroot, hvf, ?_, hout, ?_⟩
+    · refine ⟨hhot, hnew, hsi, h11, hr10, by simp only [Handle] at hnh ⊢; lia, hroot, hvf, ?_, hout, ?_⟩
       · rw [p4_sw32_64, hnew]
         exact tag_val hrep.1.arena hvf
       · refine hinv f (n + 1) ?_ ?_
@@ -366,6 +366,6 @@ theorem r_tspApp {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k)
         emp_sepConj]
       simp only [hS', hB']
       xsep hm
-    · simp only [ph]; omega
+    · simp only [ph]; lia
 
 end ConLecheX86.F2.Prove.F7.Pw164

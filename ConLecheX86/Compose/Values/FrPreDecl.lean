@@ -19,12 +19,12 @@ theorem wof_add (a : CallArgs) (c : Nat) :
     Wof a + BitVec.ofNat 64 c = a.work + BitVec.ofNat 64 ((padOf a.work).toNat + c) := by
   apply BitVec.eq_of_toNat_eq
   simp only [Wof, BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- `Wof a` as an offset of `a.work`. -/
 theorem wof_eq (a : CallArgs) : Wof a = a.work + BitVec.ofNat 64 (padOf a.work).toNat := by
   apply BitVec.eq_of_toNat_eq
   simp only [Wof, BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 end ConLecheX86.Compose.Values.FrPreDecl

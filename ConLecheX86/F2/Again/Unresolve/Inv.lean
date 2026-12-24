@@ -55,10 +55,10 @@ theorem mayIn {v : Node} {h j : Nat} (hm : FoldMay v h j) : h + 4 ≤ j ∧ j < 
   cases v with
   | e n =>
     rcases hm with ⟨hs, hj⟩ | ⟨⟨c, us, rfl⟩, hj⟩
-    · have := units_ge_six_e hs; omega
-    · have := units_const c us; omega
-  | l l => have := units_l l; have hj : j = h + 4 := hm; omega
-  | n n => have := units_name n; have hj : j = h + 4 := hm; omega
+    · have := units_ge_six_e hs; lia
+    · have := units_const c us; lia
+  | l l => have := units_l l; have hj : j = h + 4 := hm; lia
+  | n n => have := units_name n; have hj : j = h + 4 := hm; lia
   | ls us => exact hm.elim
   | s y => exact hm.elim
   | bs y => exact hm.elim
@@ -70,26 +70,26 @@ theorem Inv.start {x : UrArgs} (hx : Args x) (h2 : ∀ j, j < 2 → x.us.getD j 
   lo := h2
   hi := fun _ _ => rfl
   tiles := hx.tiled
-  below := fun q e he hq => by have := (hx.wf.span q e he).1; ((try simp only [Handle] at *); omega)
+  below := fun q e he hq => by have := (hx.wf.span q e he).1; ((try simp only [Handle] at *); lia)
   tab :=
     { len := List.length_replicate ..
       sound := fun i hi hne => by rw [List.getD_eq_getElem?_getD, List.getElem?_replicate] at hne; simp [hi] at hne
       complete := fun h i hlt hn => by
         obtain ⟨e, he, -⟩ := node?_eq_some hn
         have := (hx.wf.span h e he).1
-        ((try simp only [Handle] at *); omega) }
+        ((try simp only [Handle] at *); lia) }
 
 /-- Units 0 and 1 belong to no node, so the fold has not written them. -/
 theorem same01 {x : UrArgs} (hx : Args x) (j : Nat) (hj : j < 2) : x.us.getD j 0 = x.us0.getD j 0 := by
   have ht : 2 ≤ x.P := Tiles2.le hx.tiled
-  refine hx.same.rest j (by omega) (fun n hn => ?_) (fun h v hv hm => ?_)
+  refine hx.same.rest j (by lia) (fun n hn => ?_) (fun h v hv hm => ?_)
   · obtain ⟨e, he, -⟩ := node?_eq_some hn
     have := (hx.wf.span j e he).1
-    ((try simp only [Handle] at *); omega)
+    ((try simp only [Handle] at *); lia)
   · obtain ⟨e, he, -⟩ := node?_eq_some hv
     have := (hx.wf.span h e he).1
     have := (mayIn hm).1
-    ((try simp only [Handle] at *); omega)
+    ((try simp only [Handle] at *); lia)
 
 section Step
 variable {x : UrArgs} (hx : Args x) {a : Nat} {us bv : List (BitVec 32)} (hi : Inv x a us bv)
@@ -111,21 +111,21 @@ theorem Inv.own {v : Node} (hlt : a < x.P) (hv : x.st.node? a = some v) {j : Nat
   obtain ⟨hsp, -⟩ := hi.span hx hlt hv
   obtain ⟨e, he, hev⟩ := node?_eq_some hv
   rw [hi.hi j h1]
-  refine hx.same.rest j (by omega) (fun n hn => ?_) (fun h w hw hmw => ?_)
+  refine hx.same.rest j (by lia) (fun n hn => ?_) (fun h w hw hmw => ?_)
   · obtain ⟨e', he', hev'⟩ := node?_eq_some hn
     by_cases hj : j = a
     · subst hj
       rw [hv] at hn
       exact hE rfl n (Option.some.inj hn)
-    · have := hx.wf.apart a e j e' he he' (by ((try simp only [Handle] at *); omega))
+    · have := hx.wf.apart a e j e' he he' (by ((try simp only [Handle] at *); lia))
       rw [hev] at this
-      ((try simp only [Handle] at *); omega)
+      ((try simp only [Handle] at *); lia)
   · obtain ⟨e', he', hev'⟩ := node?_eq_some hw
     obtain ⟨m1, m2⟩ := mayIn hmw
     rcases Nat.lt_trichotomy h a with o | o | o
     · have := hi.below h e' he' o
       rw [hev'] at this
-      ((try simp only [Handle] at *); omega)
+      ((try simp only [Handle] at *); lia)
     · have : (h : Nat) = a := o
       rw [this, hv] at hw
       cases hw
@@ -133,7 +133,7 @@ theorem Inv.own {v : Node} (hlt : a < x.P) (hv : x.st.node? a = some v) {j : Nat
       exact hm hmw
     · have := hx.wf.apart a e h e' he he' o
       rw [hev] at this
-      ((try simp only [Handle] at *); omega)
+      ((try simp only [Handle] at *); lia)
 
 /-- The header at `a` keeps the bytes that the fold may not write. -/
 theorem Inv.mask {v : Node} (hlt : a < x.P) (hv : x.st.node? a = some v) : us.getD a 0 &&& 0xFFFF00FF#32 = x.us0.getD a 0 &&& 0xFFFF00FF#32 := by
@@ -141,7 +141,7 @@ theorem Inv.mask {v : Node} (hlt : a < x.P) (hv : x.st.node? a = some v) : us.ge
   | e n => rw [hi.hi a (Nat.le_refl a)]; exact hx.same.hdr a n hv hlt
   | _ =>
     rw [hi.own hx hlt hv (Nat.le_refl a) (by have := Node.units_pos; first | exact Nat.lt_add_of_pos_right (this _)) (fun _ n h => by cases h)
-      (fun h => by have := (mayIn h).1; omega)]
+      (fun h => by have := (mayIn h).1; lia)]
 
 /-- The tag byte at a node. -/
 theorem Inv.tag {v : Node} (hlt : a < x.P) (hv : x.st.node? a = some v) : (us.getD a 0).toNat % 256 = tagOf v := by
@@ -160,9 +160,9 @@ theorem Inv.tag_pad (hlt : a < x.P) (hn : x.st.nodes[a]? = none) : us.getD a 0 =
     · obtain ⟨e, he, -⟩ := node?_eq_some hv; rw [hn] at he; cases he
     · obtain ⟨e', he', hev'⟩ := node?_eq_some hw
       obtain ⟨m1, m2⟩ := mayIn hmw
-      have := hi.below h e' he' (by ((try simp only [Handle] at *); omega))
+      have := hi.below h e' he' (by ((try simp only [Handle] at *); lia))
       rw [hev'] at this
-      ((try simp only [Handle] at *); omega)
+      ((try simp only [Handle] at *); lia)
   exact ⟨h1, by rw [h1]; exact h0⟩
 
 /-- The fields of the node at `a`, read on the units behind the reading. -/
@@ -189,15 +189,15 @@ theorem Inv.tab_to {v : Node} (hlt : a < x.P) (hv : x.st.node? a = some v) (hb :
     exact absurd (Option.some.inj hn) (hb i)
   · have := hx.wf.apart a e h e' he he' o
     rw [hev] at this
-    ((try simp only [Handle] at *); omega)
+    ((try simp only [Handle] at *); lia)
 
 /-- The table with the bound variable at `a` entered. -/
 theorem Inv.tab_bvar {i : Nat} (hlt : a < x.P) (hv : x.st.node? a = some (.e (.bvar i))) (hi16 : i < 65536) : TabTo x.st (a + 6) (bv.set i (BitVec.ofNat 32 a)) := by
   obtain ⟨e, he, hev⟩ := node?_eq_some hv
-  have ha : a < 2 ^ 32 := by have := hx.top; have := hx.fits; have := hx.small; omega
+  have ha : a < 2 ^ 32 := by have := hx.top; have := hx.fits; have := hx.small; lia
   have hlen := hi.tab.len
   have hself : ((bv.set i (BitVec.ofNat 32 a)).getD i 0).toNat = a := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by omega), Option.getD_some, BitVec.toNat_ofNat]
+    rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by lia), Option.getD_some, BitVec.toNat_ofNat]
     exact Nat.mod_eq_of_lt ha
   have hne : ∀ j, j ≠ i → (bv.set i (BitVec.ofNat 32 a)).getD j 0 = bv.getD j 0 := fun j hj => by
     rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hj), ← List.getD_eq_getElem?_getD]
@@ -221,33 +221,33 @@ theorem Inv.tab_bvar {i : Nat} (hlt : a < x.P) (hv : x.st.node? a = some (.e (.b
         rw [hev] at this
         have h6 : (Node.e (.bvar i)).units = 6 := rfl
         rw [h6] at this
-        ((try simp only [Handle] at *); omega)
+        ((try simp only [Handle] at *); lia)
 
 theorem Inv.below_to {v : Node} (hv : x.st.node? a = some v) : ∀ (q : Handle) (e : Entry), x.st.nodes[q]? = some e → (q : Nat) < a + v.units → (q : Nat) + e.node.units ≤ a + v.units := by
   obtain ⟨e, he, hev⟩ := node?_eq_some hv
   intro q e' he' hq
   rcases Nat.lt_trichotomy q a with o | o | o
-  · have := hi.below q e' he' o; ((try simp only [Handle] at *); omega)
+  · have := hi.below q e' he' o; ((try simp only [Handle] at *); lia)
   · have o' : (q : Nat) = a := o
     rw [o', he] at he'
     cases he'
     rw [o', hev]; exact Nat.le_refl _
   · have := hx.wf.apart a e q e' he he' o
     rw [hev] at this
-    ((try simp only [Handle] at *); omega)
+    ((try simp only [Handle] at *); lia)
 
 /-- **An expression's node: the halves are zero, the table is entered**; the header still waits. -/
 theorem Inv.mid {n : NodeE} (hlt : a < x.P) (hv : x.st.node? a = some (.e n)) {us' bv' : List (BitVec 32)} (hlen : us'.length = us.length)
     (hkeep : ∀ j, ¬ FoldMay (.e n) a j → us'.getD j 0 = us.getD j 0) (hz : ∀ j, FoldMay (.e n) a j → us'.getD j 0 = 0)
     (htab : TabTo x.st (a + (Node.e n).units) bv') : Mid x a (Node.e n).units us' bv' where
   len := hlen.trans hi.len
-  lo := fun j hj => (hkeep j fun h => by have := (mayIn h).1; omega).trans (hi.lo j hj)
-  hdr := by rw [hkeep a fun h => by have := (mayIn h).1; omega]; exact hi.mask hx hlt hv
+  lo := fun j hj => (hkeep j fun h => by have := (mayIn h).1; lia).trans (hi.lo j hj)
+  hdr := by rw [hkeep a fun h => by have := (mayIn h).1; lia]; exact hi.mask hx hlt hv
   inn := fun j h1 h2 => by
     by_cases hm : FoldMay (.e n) a j
     · rw [hz j hm, hx.zero a _ hv j hm]
-    · rw [hkeep j hm]; exact hi.own hx hlt hv (by omega) h2 (fun h => by omega) hm
-  hi := fun j hj => (hkeep j fun h => by have := (mayIn h).2; omega).trans (hi.hi j (by omega))
+    · rw [hkeep j hm]; exact hi.own hx hlt hv (by lia) h2 (fun h => by lia) hm
+  hi := fun j hj => (hkeep j fun h => by have := (mayIn h).2; lia).trans (hi.hi j (by lia))
   tiles := (hi.span hx hlt hv).2
   below := hi.below_to hx hv
   tab := htab
@@ -263,8 +263,8 @@ theorem Inv.other {v : Node} (hlt : a < x.P) (hv : x.st.node? a = some v) (hE : 
     · rw [hkeep j hm]
       by_cases o : j < a
       · exact hi.lo j o
-      · exact hi.own hx hlt hv (by omega) hj (fun _ => hE) hm
-  hi := fun j hj => (hkeep j fun h => by have := (mayIn h).2; omega).trans (hi.hi j (by omega))
+      · exact hi.own hx hlt hv (by lia) hj (fun _ => hE) hm
+  hi := fun j hj => (hkeep j fun h => by have := (mayIn h).2; lia).trans (hi.hi j (by lia))
   tiles := (hi.span hx hlt hv).2
   below := hi.below_to hx hv
   tab := hi.tab_to hx hlt hv fun i => hE _
@@ -275,17 +275,17 @@ theorem Inv.pad (hlt : a < x.P) (hn : x.st.nodes[a]? = none) : Inv x (a + 1) us 
   lo := fun j hj => by
     by_cases o : j = a
     · rw [o]; exact (hi.tag_pad hx hlt hn).1
-    · exact hi.lo j (by omega)
-  hi := fun j hj => hi.hi j (by omega)
+    · exact hi.lo j (by lia)
+  hi := fun j hj => hi.hi j (by lia)
   tiles := (Tiles2.at_pad hi.tiles hlt hn).2.2
   below := fun q e he hq => by
     by_cases o : (q : Nat) = a
     · rw [o, hn] at he; cases he
-    · have := hi.below q e he (by ((try simp only [Handle] at *); omega)); ((try simp only [Handle] at *); omega)
+    · have := hi.below q e he (by ((try simp only [Handle] at *); lia)); ((try simp only [Handle] at *); lia)
   tab := ⟨hi.tab.len, hi.tab.sound, fun h i hh hv => by
     by_cases o : (h : Nat) = a
     · obtain ⟨e, he, -⟩ := node?_eq_some hv; rw [o, hn] at he; cases he
-    · exact hi.tab.complete h i (by ((try simp only [Handle] at *); omega)) hv⟩
+    · exact hi.tab.complete h i (by ((try simp only [Handle] at *); lia)) hv⟩
 
 end Step
 
@@ -301,10 +301,10 @@ theorem Mid.put {x : UrArgs} {a u : Nat} {us bv : List (BitVec 32)} (hm : Mid x 
     · rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm o), ← List.getD_eq_getElem?_getD]
       by_cases o' : j < a
       · exact hm.lo j o'
-      · exact hm.inn j (by omega) hj
+      · exact hm.inn j (by lia) hj
   hi := fun j hj => by
     have := hm.pos
-    rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), ← List.getD_eq_getElem?_getD]
+    rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia), ← List.getD_eq_getElem?_getD]
     exact hm.hi j hj
   tiles := hm.tiles
   below := hm.below
@@ -318,6 +318,6 @@ theorem Inv.done {x : UrArgs} (hx : Args x) {us bv : List (BitVec 32)} (hi : Inv
     have h1 := hx.wf.span h e he
     have h2 := Node.units_pos e.node
     have h3 := hx.top
-    ((try simp only [Handle] at *); omega)) hn⟩
+    ((try simp only [Handle] at *); lia)) hn⟩
 
 end ConLecheX86.F2.Again.Unresolve

@@ -257,7 +257,7 @@ theorem newAtW_trans {a b c : DG O} (hab : a.w.env.off <+: b.w.env.off) (hbc : b
       rw [← ht, List.getElem?_append_left hl]; exact ho
     rw [hc]; exact h1
   · have heq : a.w.env.off.length = b.w.env.off.length := Nat.le_antisymm hab.length_le hl
-    rw [List.getElem?_eq_none (by omega)] at h1
+    rw [List.getElem?_eq_none (by lia)] at h1
     rw [heq, h2]; exact h1
 
 theorem fireNewW_of_len_le {σ' : St L2} {g g' : DG O} (h : g'.w.env.off.length ≤ g.w.env.off.length) :

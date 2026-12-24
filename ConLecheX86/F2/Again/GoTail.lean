@@ -178,7 +178,7 @@ theorem fold_runs {code' ro : Program} {k0 k1 : Nat} [HostOf code' ro] {k : Nat}
     have h16 := H.al
     rw [hsp]
     have := (P.top x).isLt
-    rw [BitVec.toNat_sub, show (8#64 : BitVec 64).toNat = 8 from rfl]; omega
+    rw [BitVec.toNat_sub, show (8#64 : BitVec 64).toNat = 8 from rfl]; lia
   have h0 : WrOK (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) (0 + 8) := by rw [hsp]; simpa using H.cell
   refine Contract.Meets.use P.ct (x := P.ctx x) (R := P.CtF x ∗ (anyHeap ∗ (ConLecheX86.Prove.F9.PinsC.NatOpTblCells ∗ Fr))) (ra := Host.addrOf k) ⟨hal, hdf, ?_⟩
     (P.ct_args x s.noMem h14 h15 hsp H.el H.boot H.slice) (H.acc s.noMem h14 h15 hsp) ⟨RdOK.of_wr h0, h0⟩ ?_

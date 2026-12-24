@@ -46,7 +46,7 @@ theorem numArgsS_eq {st : Store} (hwf : st.WF) (h : Handle) (n : Nat) (hl : Live
     simp only [hv, lt3 hf3, ↓reduceIte]
     rw [numArgsS_eq hwf f (n + 1) hf, List.length_append, List.length_singleton]
     congr 1
-    omega
+    lia
   | _ =>
     rw [Red.numArgsS, appArgsP_not (by intro f a h; cases h.symm.trans hv)]
     simp only [hv, List.length_nil, Nat.add_zero]

@@ -102,7 +102,7 @@ theorem and4_eq_zero (X : BitVec 32) : (X &&& 4#32 = 0#32) ↔ X.getLsbD 2 = fal
     · subst hi2; rw [h]; rfl
     · have : (4#32).getLsbD i = false := by
         rw [BitVec.getLsbD_ofNat, show (4:Nat) = 2^2 from rfl, Nat.testBit_two_pow]
-        simp only [Bool.and_eq_false_iff, decide_eq_false_iff_not]; right; omega
+        simp only [Bool.and_eq_false_iff, decide_eq_false_iff_not]; right; lia
       rw [this, Bool.and_false]
 
 theorem sat_pure_front {φ : Prop} {X : SepProp} {m : Mem 64} (h : m ⊨ ⌜φ⌝ ∗ X) : φ ∧ m ⊨ X := by
@@ -152,25 +152,25 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Drv.CheckBlock
   have hhl : hdr.length = 9 := hG2hdr.1
   have hhdrIn : InRO (w.Rn ++ a.a.R) w.p1 hdr := hshin.hdrIn
   have hneed' : a.lo.toNat + (48 + nd) ≤ s.regs.rsp.toBitVec.toNat := hneed
-  have h40 : a.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have h40 : a.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat := by lia
   have hrl := s.regs.rsp.toBitVec.isLt
   have hr40 : (s.regs.rsp.toBitVec - 40#64).toNat = s.regs.rsp.toBitVec.toNat - 40 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have harea40 : StackArea a.lo (s.regs.rsp.toBitVec - 40#64) := by
-    have h := harea.below (n := 40) (by omega)
-    rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 40 = s.regs.rsp.toBitVec - 40#64 by bv_omega] at h
+    have h := harea.below (n := 40) (by lia)
+    rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 40 = s.regs.rsp.toBitVec - 40#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h
   have hr48 : (s.regs.rsp.toBitVec - 40#64 - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 48 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have harea48 : StackArea a.lo (s.regs.rsp.toBitVec - 40#64 - 8#64) := by
-    have h := harea.below (n := 48) (by omega)
-    rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 40#64 - 8#64 by bv_omega] at h
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 48) (by omega)
+    have h := harea.below (n := 48) (by lia)
+    rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 40#64 - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 48) (by lia)
   have hRacc' : ROAcc (w.Rn ++ a.a.R) := roAcc_append _ _ hRnAcc hRacc
   have hrdHdr : RdOK w.p1 (8 * hdr.length) := roAcc_rd hRacc' hhdrIn
   rw [hhl] at hrdHdr
   rw [← hsp]
   simp only [PW.rest, pointsToWords64_cons, pointsToWords64_nil, sepConj_emp]
-  rw [frame5 h40, ← ro_eq hhdrIn, ConLecheX86.WordArrays.wordsRO_split w.p1 hdr 3 (by omega), ← hdi]
+  rw [frame5 h40, ← ro_eq hhdrIn, ConLecheX86.WordArrays.wordsRO_split w.p1 hdr 3 (by lia), ← hdi]
   rw [← hdi] at hppRd
   xrun hk
   case ht =>
@@ -190,7 +190,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Drv.CheckBlock
     case pre =>
       refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ⟨s, hsp, hargs, hacc⟩, ?_, hwf, hgen, hrep,
         ?_, hka, Store.Ext.refl _, Nat.le_refl _, fun _ _ _ => rfl, Nat.le_refl _, hroom⟩, hdoneN, Nest.EnvPfxKeep.of_eq hxEx⟩
-      · dsimp only; rw [← hsp]; bv_omega
+      · dsimp only; rw [← hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       · exact hdi
       · rfl
       · exact hsi
@@ -206,7 +206,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Drv.CheckBlock
     case mem =>
       simp only [FrameM, PW.rest, pointsToWords64_cons, pointsToWords64_nil, sepConj_emp,
         Nat.sub_self, memRegion_zero]
-      rw [← ro_eq hhdrIn, ConLecheX86.WordArrays.wordsRO_split w.p1 hdr 3 (by omega)]
+      rw [← ro_eq hhdrIn, ConLecheX86.WordArrays.wordsRO_split w.p1 hdr 3 (by lia)]
       rw [hdi, hbx, hbp, h12, h13] at hm
       xnormt
       xsep hm
@@ -230,13 +230,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Drv.CheckBlock
   case hrep => exact hrep
   case htop => exact hphi
   case hlo => exact hslack
-  case hneed => show a.lo.toNat + 32 + 8 ≤ (s.regs.rsp.toBitVec - 40#64).toNat; omega
+  case hneed => show a.lo.toNat + 32 + 8 ≤ (s.regs.rsp.toBitVec - 40#64).toNat; lia
   case hroom => exact hroom
   case hacc => exact hka
   case hracc => exact hracc
   case hxacc => exact hRacc'
   case harea => exact harea48
-  case hal => show (s.regs.rsp.toBitVec - 40#64).toNat % 16 = 0; omega
+  case hal => show (s.regs.rsp.toBitVec - 40#64).toNat % 16 = 0; lia
   case hdf => first | rfl | exact hdf | assumption
   case hend =>
     intro ra' a' s' hg' hm'
@@ -257,10 +257,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Drv.CheckBlock
       simp only [ConLecheX86.F2.Prove.F11.Drv.BlockFlagsCheck.bfC, ConLecheX86.F2.Prove.F11.Drv.BlockFlagsCheck.Cells, tierE, ConLecheX86.F2.Prove.F7.KCells, ConLecheX86.F2.Prove.F7.KView.withEnv,
         KnotWords, LimitCell, FuelCell, TowerCell, memRegion_zero, G2.isRecSig]
       rw [split8 (lo := a.lo) (r := s.regs.rsp.toBitVec - 40#64)
-            (q := s.regs.rsp.toBitVec - 40#64 - 8#64) (by bv_omega) (by omega)]
+            (q := s.regs.rsp.toBitVec - 40#64 - 8#64) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by lia)]
       xnormt
       xent
-    case hal => show (s.regs.rsp.toBitVec - 40#64).toNat % 16 = 0; omega
+    case hal => show (s.regs.rsp.toBitVec - 40#64).toNat % 16 = 0; lia
     case hdf => first | rfl | exact hdf | assumption
     case hargs =>
       refine ⟨?_, ?_, ?_, ?_, ?_, ⟨?_, hrep1.1, hrep1.2.2.1.1, hshin, hRdMs, ?_, ?_, ?_⟩, ?_⟩
@@ -270,7 +270,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Drv.CheckBlock
       · have hr : s1.regs.rax.toBitVec.toNat = isRec.toNat := hres1
         simp only [callEntry, Reg64s.get64, Reg64s.set64]
         simp only [BitVec.toNat_setWidth]
-        omega
+        lia
       · rfl
       · first | exact (tierE W K I hI hN).store_eq sg1 | rfl
       · intro M hM
@@ -279,13 +279,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Drv.CheckBlock
       · exact ConLecheX86.Link.decodeL_ext hext1 hlv
       · show a.lo.toNat + 32 ≤ a.lim.toNat
         have hs' : a.lo.toNat + 331776 ≤ a.lim.toNat := hslack
-        omega
-      · show a.lo.toNat + 96 ≤ (s.regs.rsp.toBitVec - 40#64 - 8#64).toNat; omega
+        lia
+      · show a.lo.toNat + 96 ≤ (s.regs.rsp.toBitVec - 40#64 - 8#64).toNat; lia
     case hacc =>
-      exact ⟨hacc1.1, hacc1.2.2.1, RdOK.of_wr (hacc1.1.1.sub 56 8 (by omega)), hRacc', harea48⟩
+      exact ⟨hacc1.1, hacc1.2.2.1, RdOK.of_wr (hacc1.1.1.sub 56 8 (by lia)), hRacc', harea48⟩
     case hstk =>
       show StackAt 0 (s.regs.rsp.toBitVec - 40#64 - 8#64)
-      exact harea48.guard (slack := 0) (by omega)
+      exact harea48.guard (slack := 0) (by lia)
     case hend =>
       intro ra' a' s' hg' hm'
       refine Runs.done (Or.inl (ConLecheX86.F2.Prove.F11.ibEC.out_end_of (tierE W K I hI hN) hg' ?_ ?_ hkept ?_))
@@ -307,7 +307,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Drv.CheckBlock
         refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ⟨s, hsp, hargs, hacc⟩, ?_, hwf, hgen,
           hrep1, hgeo1, hacc1, hext1, hphi1, hext1_pk, hrt1, hroom1⟩, hdoneN,
           Nest.EnvPfxKeep.of_eq ((congrArg L.img hx1).trans hxEx)⟩
-        · dsimp only; rw [← hsp]; bv_omega
+        · dsimp only; rw [← hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
         · exact hdi
         · rfl
         · exact hsi
@@ -324,11 +324,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Drv.CheckBlock
           emp_sepConj, sepConj_emp] at hm
         simp only [FrameM, PW.rest, tierE, ConLecheX86.F2.Prove.F7.KCells, ConLecheX86.F2.Prove.F7.KView.withEnv, KnotWords, LimitCell, FuelCell,
           TowerCell, memRegion_zero, pointsToWords64_cons, pointsToWords64_nil, sepConj_emp]
-        rw [← ro_eq hhdrIn, ConLecheX86.WordArrays.wordsRO_split w.p1 hdr 3 (by omega)]
+        rw [← ro_eq hhdrIn, ConLecheX86.WordArrays.wordsRO_split w.p1 hdr 3 (by lia)]
         rw [← junk_join (a := a.lo) (b := s.regs.rsp.toBitVec - 40#64 - 8#64)
-              (c := s.regs.rsp.toBitVec - 40#64) (by omega) (by omega),
+              (c := s.regs.rsp.toBitVec - 40#64) (by lia) (by lia),
           show (s.regs.rsp.toBitVec - 40#64).toNat - (s.regs.rsp.toBitVec - 40#64 - 8#64).toNat = 8 by
-            omega]
+            lia]
         rw [hdi, hbx, hbp, h12, h13] at hm
         xnorm_at hm
         xnormt

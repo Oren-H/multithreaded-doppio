@@ -37,7 +37,7 @@ theorem r_ntab {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Na
   have hsp : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 24#64 := hsp0
   have hcont : ∀ r3 st3, c.st.mkApp2 f' a' = some (r3, st3) → st3.WF2 → Ext c.st st3 → GoDone x t r3 st3 := hcont0
   have hdd48 : 48 + (dm - 672) ≤ dd := G.dd48
-  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by have := G.r48; omega
+  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by have := G.r48; lia
   obtain ⟨ef, hef⟩ := Option.isSome_iff_exists.mp hf'
   obtain ⟨ea, hea⟩ := Option.isSome_iff_exists.mp ha'
   have hf32 : f' < 2 ^ 32 := handle_lt32 hc.ok.wf hef
@@ -49,7 +49,7 @@ theorem r_ntab {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Na
   have hB : RdOK s.regs.r15.toBitVec (4 * c.img.us.length) := by rw [h15]; exact hsa'.arena
   have hT := hsa'.tapp
   have hsa2 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec c.img := by rw [h14, h15]; exact hsa'
-  have hsl3 := MkApp.slot_facts2 hc.ok (by omega)
+  have hsl3 := MkApp.slot_facts2 hc.ok (by lia)
   have hws : c.img.us.length ≤ 2 ^ 32 := hc.ok.arena.len ▸ hc.ok.wf2.cap_le
   have hlen : c.img.tapp.slots.length = c.img.tapp.n := hc.ok.tapp.len
   have hpow : c.img.tapp.n ≤ 2 ^ 56 := Nat.pow_le_pow_right (by decide) hc.ok.tapp.lg_le
@@ -65,7 +65,7 @@ theorem r_ntab {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Na
       (BitVec.ofNat 64 c.img.tapp.limit).unsigned) >>> 64) = D at hdx ⊢
   have hidx : (D * 4#64).toNat / 4 = ConLecheX86.Hand.Prove.Store.HotSeq.slotSeq c.img.tapp (pack f' a') 0 := by
     rw [BitVec.toNat_mul, hdx]; simp only [BitVec.toNat_ofNat]
-    omega
+    lia
   have hv3 : (c.img.tapp.slots.getD ((D * 4#64).toNat / 4) 0#32).toNat + 3 ≤ c.img.us.length := by
     rw [hidx]; exact hsl3 _ hhome
   have hb4 : (D * 4#64).toNat / 4 < c.img.tapp.slots.length := by rw [hidx, hlen]; exact hhome
@@ -75,8 +75,8 @@ theorem r_ntab {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Na
   generalize hv : c.img.tapp.slots.getD ((D * 4#64).toNat / 4) 0#32 = v at hv3 hslot
   xstep 1
   rw [hv]
-  have hb64 : (BitVec.setWidth 64 v).toNat + 1 + 1 < c.img.us.length := by rw [MkApp.zext_toNat]; omega
-  have hb64' : (BitVec.setWidth 64 v).toNat + 2 < c.img.us.length := by rw [MkApp.zext_toNat]; omega
+  have hb64 : (BitVec.setWidth 64 v).toNat + 1 + 1 < c.img.us.length := by rw [MkApp.zext_toNat]; lia
+  have hb64' : (BitVec.setWidth 64 v).toNat + 2 < c.img.us.length := by rw [MkApp.zext_toNat]; lia
   xstep 2
   ·
     rename_i hz
@@ -102,11 +102,11 @@ theorem r_ntab {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Na
         (t.regs.rsp.toBitVec - 16#64) ↦₆₄ slotL x t ∗ s.regs.rsp.toBitVec ↦₆₄ t.regs.rbx.toBitVec ∗
         V.cells s.regs.r14.toBitVec c.vi ∗ GoN.WalkCellsM s.regs.r14.toBitVec x.toGoMArgs x.gen c.ws ∗
         Λ.cells s.regs.r15.toBitVec s.regs.r14.toBitVec c.li ∗ R)
-      cal.appSwk (by xtgt) (by omega) hdd ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_
+      cal.appSwk (by xtgt) (by lia) hdd ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_
     · simp only [StoreCells2, HotCellsApp2, HotCells, GoN.WalkCellsM, GoN.WalkCells, GoN.StateCells]
       xent
     · show s.regs.rsp.toBitVec.toNat % 16 = 0
-      rw [hsp]; bv_omega
+      rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     · refine ⟨hc.ok, hf', ha', hkey, rfl, ?_, ?_, ?_, fun _ => hna,
         fun e he => absurd he (Nat.not_lt_zero e), hnb⟩
       · show D.toNat = ConLecheX86.Hand.Prove.Store.HotSeq.slotSeq c.img.tapp (pack f' a') 0
@@ -115,7 +115,7 @@ theorem r_ntab {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Na
       · show (BitVec.setWidth 64 v).toNat = c.img.tapp.slot (ConLecheX86.Hand.Prove.Store.HotSeq.slotSeq c.img.tapp (pack f' a') 0)
         rw [hslot]
     · exact hsa2
-    · exact (stack_kid hstk (j := 32) (by omega) hdd (by rw [hsp]; bv_omega)).mono (by omega) (by omega)
+    · exact (stack_kid hstk (j := 32) (by lia) hdd (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))).mono (by lia) (by lia)
     · intro ra' a2 s' h1 h2 h3 h4 h5 hm'
       subst h1
       exact Runs.done (Or.inl (lr_exh ConLecheX86.Prove.Exit.GiveUp.exhausted (h2.trans h14) (h3.trans h15) h4

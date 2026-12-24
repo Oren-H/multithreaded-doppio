@@ -35,15 +35,15 @@ theorem r_let {k : Nat} (hk : XInfixAt code k) (N : Nat)
   have hix4 : x.e + 8 ≤ x.img.us.length := by
     have := (F2.Prove.F11.viewE_span himg.wf2 himg.arena hv).2
     first
-      | (simp only [Node.units, Node.small, Node.words, Handle] at this; omega)
-      | (simp [Node.units, Node.small, Node.words] at this; omega)
+      | (simp only [Node.units, Node.small, Node.words, Handle] at this; lia)
+      | (simp [Node.units, Node.small, Node.words] at this; lia)
   try simp only [Handle] at hix4
   simp only [AMem, GoMem, WalkCells]
   xrun hk
   refine call_go ih (c := ty) (by unfold AMem GoMem WalkCells; xent) (by xtgt) (by xstf) (by xstf) (by xstf)
-    (by xstf) ?_ (by xstf) (by xstf) (by xstf) (by arm_kept) hal' hlo' hSA' hmd (by omega) himg d1 hbok hl0 hwb hs0
+    (by xstf) ?_ (by xstf) (by xstf) (by xstf) (by arm_kept) hal' hlo' hSA' hmd (by lia) himg d1 hbok hl0 hwb hs0
     hd0 (hpi0.pre h1) hlim (by xn h10x) (by xn hG11) hB h56 h532 h928 hW hWs ?_
-  · uread (ConLecheX86.Prove.Store.u64At_pack hfld1 (by omega) (by omega)).1 8 2
+  · uread (ConLecheX86.Prove.Store.u64At_pack hfld1 (by lia) (by lia)).1 8 2
   intro σ1 b1 ws1 hq10 hq11 hp1
   have hq10 : σ1.regs.r10 = s.regs.r10 := hq10
   have hq11 : σ1.regs.r11 = s.regs.r11 := hq11
@@ -52,9 +52,9 @@ theorem r_let {k : Nat} (hk : XInfixAt code k) (N : Nat)
   simp only [AMem, GoMem, WalkCells]
   xrun hk
   refine call_go ih (c := w) (by unfold AMem GoMem WalkCells; xent) (by xtgt) (by xstf) (by xstf) (by xstf)
-    (by xstf) ?_ (by xstf) (by xstf) (by xstf) (by arm_kept) hal' hlo' hSA' hmd (by omega) himg d2 hb1 hl1 hwb hs1
+    (by xstf) ?_ (by xstf) (by xstf) (by xstf) (by arm_kept) hal' hlo' hSA' hmd (by lia) himg d2 hb1 hl1 hwb hs1
     hde1 (hpi1.pre h2) hlim (by xnormt; rw [hq10]; exact h10x) (by xnormt; rw [hq11]; exact hG11) hB h56 h532 h928 hW hWs ?_
-  · uread (show x.img.us.getD (x.e + 3) 0 = BitVec.ofNat 32 w from (ConLecheX86.Prove.Store.u64At_pack hfld1 (by omega) (by omega)).2) 12 3
+  · uread (show x.img.us.getD (x.e + 3) 0 = BitVec.ofNat 32 w from (ConLecheX86.Prove.Store.u64At_pack hfld1 (by lia) (by lia)).2) 12 3
   intro σ2 b2 ws2 hr10' hr11' hp2
   have hr10' : σ2.regs.r10 = σ1.regs.r10 := hr10'
   have hr11' : σ2.regs.r11 = σ1.regs.r11 := hr11'
@@ -73,7 +73,7 @@ theorem r_let {k : Nat} (hk : XInfixAt code k) (N : Nat)
       exact Done.append (Done.append (Done.mono hg3 (Done.mono hg2 hd1)) (Done.mono hg3 hd2)) hd3
   simp only [AMem, GoMem, WalkCells]
   xrun hk
-  refine tail_go ih (c := b) ?_ ?_ ?_ ?_ ?_ (by arm_kept) hal hSA hlo16 hmd (by omega) himg d3 hb2 hl2 hwb hs2
+  refine tail_go ih (c := b) ?_ ?_ ?_ ?_ ?_ (by arm_kept) hal hSA hlo16 hmd (by lia) himg d3 hb2 hl2 hwb hs2
     hde2 (hpi2.pre h3) hlim (by xn ((hr10'.trans hq10).trans h10)) (by xn ((hr11'.trans hq11).trans h11)) hr10 hr11 (by rw [← h15]; exact hB)
     (by rw [← h14]; exact h56) (by rw [← h14]; exact h532) (by rw [← h14]; exact h928) hW
     (by rw [← hbp]; exact hWs) hpost
@@ -82,14 +82,14 @@ theorem r_let {k : Nat} (hk : XInfixAt code k) (N : Nat)
     xent
   · xnormt; rw [hsp]
     first
-      | bv_omega
-      | (simp only [Kraken.X64.Width.bits]; bv_omega)
-      | (simp only [Width.bits]; bv_omega)
+      | ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+      | (simp only [Kraken.X64.Width.bits]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+      | (simp only [Width.bits]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
       | (apply BitVec.eq_of_toNat_eq
          simp only [Width.bits, BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-         omega)
+         lia)
   · exact ⟨by xnormt; rfl, by xn hbp, by xn h12, by xn h13, by xn h14, by xn h15⟩
-  · uread (ConLecheX86.Prove.Store.u64At_pack hfld3 (by omega) (by decide)).1 24 6
+  · uread (ConLecheX86.Prove.Store.u64At_pack hfld3 (by lia) (by decide)).1 24 6
   · first | (xnormt; rfl) | xn hdf
 
 theorem r_type {k : Nat} (hk : XInfixAt code k) (N : Nat)
@@ -106,7 +106,7 @@ theorem r_type {k : Nat} (hk : XInfixAt code k) (N : Nat)
     rw [ConLecheX86.Prove.Store.units_big rfl] at h1
     have h3 := ConLecheX86.Prove.F11.words_e_ge (.fvar i ty)
     simp only [Handle] at h1 h3 ⊢
-    omega
+    lia
   try simp only [Handle] at hix6
   have hpiG := hpi0.grow hg1
   simp only [AMem, GoMem, WalkCells]
@@ -120,7 +120,7 @@ theorem r_type {k : Nat} (hk : XInfixAt code k) (N : Nat)
     · rw [hLf]
       exact ConLecheX86.Prove.F7.IotaB.Leaf.Grows.trans (hg1.monoL fun l h => by simp at h; simp [h]) (hg2.monoL fun l h => by simp [h])
     · rw [hLf]; exact Done.cons (Done.mono hg2 hd1) hd2
-  refine tail_go ih (c := ty) ?_ ?_ ?_ ?_ ?_ (by arm_kept) hal hSA hlo16 hmd (by omega) himg hdt hb1 hl0 hwb hs0
+  refine tail_go ih (c := ty) ?_ ?_ ?_ ?_ ?_ (by arm_kept) hal hSA hlo16 hmd (by lia) himg hdt hb1 hl0 hwb hs0
     hd0 (hpiG.pre hty) hlim (by xn h10) (by xn h11) hr10 hr11 (by rw [← h15]; exact hB)
     (by rw [← h14]; exact h56) (by rw [← h14]; exact h532) (by rw [← h14]; exact h928) hW
     (by rw [← hbp]; exact hWs) hpost
@@ -129,14 +129,14 @@ theorem r_type {k : Nat} (hk : XInfixAt code k) (N : Nat)
     xent
   · xnormt; rw [hsp]
     first
-      | bv_omega
-      | (simp only [Kraken.X64.Width.bits]; bv_omega)
-      | (simp only [Width.bits]; bv_omega)
+      | ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+      | (simp only [Kraken.X64.Width.bits]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+      | (simp only [Width.bits]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
       | (apply BitVec.eq_of_toNat_eq
          simp only [Width.bits, BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-         omega)
+         lia)
   · exact ⟨by xnormt; rfl, by xn hbp, by xn h12, by xn h13, by xn h14, by xn h15⟩
-  · uread (show x.img.us.getD (x.e + 3) 0 = BitVec.ofNat 32 ty from (ConLecheX86.Prove.Store.u64At_pack hfld hi (by omega)).2) 12 3
+  · uread (show x.img.us.getD (x.e + 3) 0 = BitVec.ofNat 32 ty from (ConLecheX86.Prove.Store.u64At_pack hfld hi (by lia)).2) 12 3
   · first | (xnormt; rfl) | xn hdf
 
 end ConLecheX86.F2.Prove.F7.IotaB.LeafGoProof

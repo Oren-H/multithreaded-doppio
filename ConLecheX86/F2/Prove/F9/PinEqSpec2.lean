@@ -230,13 +230,13 @@ theorem go_first : ∀ (ks ns : List Name) (n : Name) (j : Nat) (hj : j < ks.len
       simp only [hkj, ite_true]
     | succ j =>
       have hk : k ≠ n := by
-        have := hlt 0 (by simp) (by omega)
+        have := hlt 0 (by simp) (by lia)
         simpa only [List.getElem_cons_zero] using this
       simp only [hk, ite_false]
       simp only [List.getElem_cons_succ] at hkj ⊢
       exact go_first ks ns n j (by simpa using hj) (by simpa using hjn) hkj
         (fun i hi hij => by
-          have := hlt (i + 1) (by simpa using hi) (by omega)
+          have := hlt (i + 1) (by simpa using hi) (by lia)
           simpa only [List.getElem_cons_succ] using this)
 
 omit [XHost] in
@@ -361,12 +361,12 @@ theorem sl_param_found (hwf : st.WF) {r p : Handle} {ur up : Level}
   obtain ⟨nB, rfl, -, hnB⟩ := decodeL_param_view hvp hp
   obtain ⟨hl1, hg1⟩ := mapM_get hnp
   obtain ⟨hl2, hg2⟩ := mapM_get hnr
-  have hjn : j < np.length := by omega
-  have hjr : j < nr.length := by omega
+  have hjn : j < np.length := by lia
+  have hjr : j < nr.length := by lia
   have hgo := go_first np nr nB j hjn hjr ((names_eq_iff hwf hnp hnB j hj hjn).2 hjb)
-    (fun i hi hij h => hlt i (by omega) hij ((names_eq_iff hwf hnp hnB i (by omega) hi).1 h))
+    (fun i hi hij h => hlt i (by lia) hij ((names_eq_iff hwf hnp hnB i (by lia) hi).1 h))
   simp only [subst_param, hgo, Level.param.injEq]
-  have h2 := hg2 j (by omega) hjr
+  have h2 := hg2 j (by lia) hjr
   constructor
   · intro h; rw [← h] at h2; exact decodeN_inj hwf hnA h2
   · intro h; rw [← h, hnA] at h2; exact Option.some.inj h2
@@ -383,7 +383,7 @@ theorem sl_param_none (hwf : st.WF) {r p : Handle} {ur up : Level}
   obtain ⟨nB, rfl, -, hnB⟩ := decodeL_param_view hvp hp
   obtain ⟨hl1, -⟩ := mapM_get hnp
   have hgo := go_none np nr nB
-    (fun i hi h => hnone i (by omega) ((names_eq_iff hwf hnp hnB i (by omega) hi).1 h))
+    (fun i hi h => hnone i (by lia) ((names_eq_iff hwf hnp hnB i (by lia) hi).1 h))
   simp only [subst_param, hgo, Level.param.injEq]
   constructor
   · intro h; rw [h] at hnA; exact decodeN_inj hwf hnA hnB

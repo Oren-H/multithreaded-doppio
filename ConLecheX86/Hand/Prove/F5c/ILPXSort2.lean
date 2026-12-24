@@ -118,14 +118,14 @@ omit [XHost] in
 theorem area_fold {Q Rest : SepProp} {lo r : BitVec 64} (h8 : lo.toNat + 8 ≤ r.toNat)
     (h : Q ⊢ (memRegion (r - 8#64) 8 ∗ StackCells lo (r - 8#64)) ∗ Rest) :
     Q ⊢ memRegion (r - BitVec.ofNat 64 (r.toNat - lo.toNat)) (r.toNat - lo.toNat) ∗ Rest := by
-  rw [← stackCells_split h8, stackCells_room lo r (by omega)] at h
+  rw [← stackCells_split h8, stackCells_room lo r (by lia)] at h
   exact h
 
 /-! ## Arithmetic of the text -/
 
 omit [XHost] in
 theorem zx32 {r : BitVec 64} (h : r.toNat < 2 ^ 32) : (BitVec.setWidth 64 (BitVec.setWidth 32 r)).toNat = r.toNat := by
-  simp only [BitVec.toNat_setWidth]; omega
+  simp only [BitVec.toNat_setWidth]; lia
 
 omit [XHost] in
 /-- A level handle that decodes is below `2^32`. -/
@@ -154,10 +154,10 @@ theorem sort_lvl {st : Store} (hwf : st.WF2) {h u : Handle} {E : Expr} (hv : st.
 /-- The stack area at a lower stack pointer, as a callee's reservation. -/
 theorem area_at {lo r : BitVec 64} {n d : Nat} (h : StackArea lo r) (hn : lo.toNat + n + d ≤ r.toNat) :
     StackAt d (r - BitVec.ofNat 64 n) := by
-  have h1 := h.below (n := n) (by omega)
+  have h1 := h.below (n := n) (by lia)
   refine h1.guard ?_
   have := r.isLt
-  rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 end ConLecheX86.Hand.Prove.F5c.ILPX.Sort
 
@@ -189,27 +189,27 @@ theorem r_sort {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prov
   have hwd2 : t.regs.rdi.toBitVec.toNat + 6 ≤ x.img.us.length := by
     first
       | exact hwd
-      | (simp only [Node.units, Node.small, Node.words, ite_true, Bool.false_eq_true, ite_false] at hwd; omega)
-  have hwd' : s.regs.r13.toBitVec.toNat + 2 < x.img.us.length := by rw [h13]; omega
+      | (simp only [Node.units, Node.small, Node.words, ite_true, Bool.false_eq_true, ite_false] at hwd; lia)
+  have hwd' : s.regs.r13.toBitVec.toNat + 2 < x.img.us.length := by rw [h13]; lia
   have hB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hsa.arena
   have hcs : cStackSlack = 331776 := rfl
   have hfit1 := hfit.1
-  have hs8 : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by bv_omega
+  have hs8 : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have harea8 : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := harea.below (n := 64) (by omega)
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; bv_omega] at this
-  have hsp' : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 56 := by rw [hsp]; bv_omega
-  have h8 : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by omega
+    have := harea.below (n := 64) (by lia)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
+  have hsp' : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 56 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have h8 : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by lia
   rw [mem7_eq, ← h15, ← h14, ← hsp, stackCells_split h8, ofArgs_eq]
   xrunH hk
   xcallRe H.callees.subst with (⟨x.st, x.img, x.vi, x.L, x.lim, x.lo⟩ : SubstArgs V)
   case room => exact 8
-  case hroom => omega
+  case hroom => lia
   case hD => decide
   case hmem =>
     simp only [lvlSubstC_pre_eq, ce_r15', ce_r14', ce_rsp', get_rsp]
     xent
-  case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; omega
+  case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; lia
   case hdf => exact hdf
   case hargs =>
     refine ⟨hok, hvok, ?_, ?_, ?_, ?_⟩
@@ -224,15 +224,15 @@ theorem r_sort {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prov
     · change (x.st.decodeL (BitVec.setWidth 64 (x.img.us.getD (s.regs.r13.toBitVec.toNat + 2) 0#32)).toNat).isSome
       rw [hfl']; exact hdl
     · change StackFit x.lo x.lim (s.regs.rsp.toBitVec - 8#64) 32
-      exact ⟨hfit1, by rw [hs8]; omega⟩
+      exact ⟨hfit1, by rw [hs8]; lia⟩
   case hacc =>
     change StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec x.img ∧ V.acc s.regs.r14.toBitVec x.vi ∧ x.L.acc ∧
       StackArea x.lo (s.regs.rsp.toBitVec - 8#64)
     rw [h15, h14]; exact ⟨hsa, hva, hla, harea8⟩
   case hstk =>
     show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
-    rw [hsp, show t.regs.rsp.toBitVec - 56#64 - 8#64 = t.regs.rsp.toBitVec - BitVec.ofNat 64 64 by bv_omega]
-    exact area_at harea (by omega)
+    rw [hsp, show t.regs.rsp.toBitVec - 56#64 - 8#64 = t.regs.rsp.toBitVec - BitVec.ofNat 64 64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+    exact area_at harea (by lia)
   case hend =>
     intro ra' a' s' hg hm'
     obtain ⟨hga, h14', h15', hdf', hk'⟩ := hg
@@ -254,13 +254,13 @@ theorem r_sort {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prov
     xrunH hk
     xcallRe H.callees.sort with (⟨st1, img1, vi1⟩ : MkArgs2 V)
     case room => exact s.regs.rsp.toBitVec.toNat - x.lo.toNat
-    case hroom => have := H.callees.dm_le; omega
-    case hD => omega
+    case hroom => have := H.callees.dm_le; lia
+    case hD => lia
     case hmem =>
       simp only [mkSort_pre_eq, ce_r15', ce_r14', get_rsp]
       refine entails_trans (area_fold h8 (by xent)) (sepConj_mono_right ?_)
       xent
-    case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; omega
+    case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; lia
     case hdf => rfl
     case hargs =>
       refine ⟨hok1, hvok1, ?_⟩
@@ -271,9 +271,9 @@ theorem r_sort {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prov
       rw [h15, h14]; exact ⟨hsa.of_grow hstep1.1, hva1, trivial⟩
     case hstk =>
       show StackAt dm (s.regs.rsp.toBitVec - 8#64)
-      rw [hsp, show t.regs.rsp.toBitVec - 56#64 - 8#64 = t.regs.rsp.toBitVec - BitVec.ofNat 64 64 by bv_omega]
+      rw [hsp, show t.regs.rsp.toBitVec - 56#64 - 8#64 = t.regs.rsp.toBitVec - BitVec.ofNat 64 64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       have := H.callees.dm_le
-      exact area_at harea (by omega)
+      exact area_at harea (by lia)
     case hend =>
       intro ra' a' s' hg hm'
       obtain ⟨rfl, -, h14', h15', hdf', hk'⟩ := hg
@@ -300,7 +300,7 @@ theorem r_sort {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prov
       xrunH hk
       xcut (.out s2.regs.rax.toBitVec.toNat ⟨st2, img2, vi2, x.tws⟩ w0 w1 w2 w3)
       · exact ⟨⟨hsp, hbx, hbp, h12, h14, h15, rfl, hkept, hF, hlimt⟩, hrun, rfl, hr2, hls2⟩
-      · rw [mem7_eq, ← h15, ← h14, ← hsp, stackCells_room x.lo _ (by omega)]
+      · rw [mem7_eq, ← h15, ← h14, ← hsp, stackCells_room x.lo _ (by lia)]
         xsep hm
 
 end ConLecheX86.Hand.Prove.F5c.ILPX

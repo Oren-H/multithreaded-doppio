@@ -46,7 +46,7 @@ theorem uc_go_below_meets {k : Nat} {ans : Handle → Option Bool} (hr : Regions
   induction n using Nat.strongRecOn with
   | _ n hih =>
     intro x R ra t hcall hargs hacc hstk
-    have hmem := sysv_call_heap (d := 0) (by omega) hcall
+    have hmem := sysv_call_heap (d := 0) (by lia) hcall
     obtain ⟨hal, hdf, _⟩ := hcall
     have hc : (ucGoBelow ans x.h).Meets 0 (Kraken.Labels.label! "uc_go") := hih x.h hargs.2
     exact (cuts ans x R ra t).runs_label (fun
@@ -59,7 +59,7 @@ theorem uc_go_below_meets {k : Nat} {ans : Handle → Option Bool} (hr : Regions
       | .c3 v => hr.c3 x R ra t v
       | .m3 v => hr.m3 x hc R ra t v)
       .entry rfl
-      ⟨rfl, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs.1, hacc, hal, hstk.ret (by omega)⟩ hmem
+      ⟨rfl, hdf, ⟨rfl, rfl, rfl, rfl⟩, hargs.1, hacc, hal, hstk.ret (by lia)⟩ hmem
 
 /-- **`uc_go` meets `ucGoC`** for every answer function that satisfies the one-level equations: from the
 restricted contract at `n = x.h + 1`. -/

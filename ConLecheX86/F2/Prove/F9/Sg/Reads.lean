@@ -51,7 +51,7 @@ theorem slots_rd {T : Tables2} (hP : PinsCIR A T) {S B : BitVec 64} {σ : DS A.C
   refine ⟨x.hs, hst ▸ hp, fun hA i n hi => ?_, fun P R i hi hPV => ?_⟩
   · have h := (hacc hA).2.2.2.1
     rw [hS] at h
-    have h2 := h.sub (4 * i) (4 * n) (by rw [hl]; omega)
+    have h2 := h.sub (4 * i) (4 * n) (by rw [hl]; lia)
     rwa [slotAddr_eq] at h2
   · have h1 : P ⊢ (ConLecheX86.Prove.F9.PinsB.HCells S x.hs) ∗ ((StoreCells2 x.B S x.img ∗ T.cells S x.tv ∗
         EnvCells S x.e ∗ FuelCell S x.f ∗ ConLecheX86.Prove.F9.PinsC.LimitCell S x.lim ∗
@@ -61,9 +61,9 @@ theorem slots_rd {T : Tables2} (hP : PinsCIR A T) {S B : BitVec 64} {σ : DS A.C
       show _ = _
       ac_rfl
     have h2 := MemRd.of_words32_ix (a := S + 8192#64) (idx := BitVec.ofNat 64 i) (c := 0) (j := i) rfl
-      rfl (by rw [BitVec.toNat_ofNat]; omega) rfl h1 (by rw [hl]; exact hi)
+      rfl (by rw [BitVec.toNat_ofNat]; lia) rfl h1 (by rw [hl]; exact hi)
     have e : S + 8192#64 + BitVec.ofNat 64 i * 4#64 + BitVec.ofNat 64 0 = slotAddr S i := by
-      rw [← slotAddr_eq]; bv_omega
+      rw [← slotAddr_eq]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     rwa [e] at h2
 
 section Stmt
@@ -153,7 +153,7 @@ theorem blkAddr_word (W : BitVec 64) (k f j : Nat) :
       W + BitVec.ofNat 64 (8 * (256 * k + 16 + 16 * f + j)) := by
   unfold ConLecheX86.Prove.F9.PinsC.C16.blkAddr
   rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]
-  congr 2; omega
+  congr 2; lia
 
 /-- **A parsed variant decodes** to its element of the pin list. -/
 theorem blk_dec {T : Tables2} {W : BitVec 64} (hV : PinsVIR A T W) {S B : BitVec 64} {σ : DS A.C} {g : A.G}
@@ -171,7 +171,7 @@ theorem blk_dec {T : Tables2} {W : BitVec 64} (hV : PinsVIR A T W) {S B : BitVec
   have hd := hdec k hk
   rw [he] at hd
   obtain ⟨ps, hps⟩ : ∃ ps, (Pins.pinsOfBuf σ.pst.buf)[k]? = some ps :=
-    ⟨_, List.getElem?_eq_getElem (by omega)⟩
+    ⟨_, List.getElem?_eq_getElem (by lia)⟩
   exact ⟨ps, by rw [hpb]; exact hps, by rw [hd]; exact hps⟩
 
 end

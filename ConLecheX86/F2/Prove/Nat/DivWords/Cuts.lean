@@ -204,7 +204,7 @@ theorem dw_ret {x : DivArgs} {R : SepProp} {ra : Int64} {t st : MachineData} (q'
     (hres : DivResult x st.regs.rax.toBitVec st.regs.rdx.toBitVec q' r') (hm : st.dmem ⊨ BMem x R ra t q' r') :
     natDivC.Outcome 8 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [natDivC_eq]
   refine SepProp.Satisfies.mono ?_ hm
   refine SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.sepConj_mono (SepProp.entails_refl _) ?_)

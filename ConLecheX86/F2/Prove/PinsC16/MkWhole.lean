@@ -60,7 +60,7 @@ theorem DeclWordOK.of_intern {st st' : Store} {img img' : StoreImg2} {v : Node} 
       have hlt := name_unit_lt_top2 hok.wf2 (ConLecheX86.Prove.PinsC16.node_of_viewN hw)
       have htop := hok.top
       rw [u64At_congr (fun m hm => hgr.old m (by
-        (try simp only [ConLecheX86.Model.Handle] at *); omega))]
+        (try simp only [ConLecheX86.Model.Handle] at *); lia))]
       exact hd g hg0
 
 theorem decodeN_padTop2 (st : Store) (v : Node) (g : Handle) : (st.padTop2 v).decodeN g = st.decodeN g := by

@@ -62,7 +62,7 @@ theorem obJ {a : CallArgs} (M : LMap) {ord : List (BitVec 32)}
   have hendB := hOK.endB_le
   have hle : M.order + 4 * ord.length ≤ Lof a := by
     simp only at hin
-    omega
+    lia
   show RdOK (Wof a + BitVec.ofNat 64 M.order) (4 * ord.length)
   exact RdOK.of_wr (ConLecheX86.Compose.Values.PartFrAcc.work_wr hb hw hle)
 

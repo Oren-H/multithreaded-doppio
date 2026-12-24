@@ -25,12 +25,12 @@ theorem roomAcc_up [XHost] {S rt rt' rl : BitVec 64} (h : IbRoomAcc S rt rl) (h1
     (h2 : rt'.toNat ≤ rl.toNat) : IbRoomAcc S rt' rl := by
   obtain ⟨a0, a1, a2, a3⟩ := h
   refine ⟨a0, a1, a2, ?_⟩
-  have := a3.sub (rt'.toNat - rt.toNat) (rl.toNat - rt'.toNat) (by omega)
+  have := a3.sub (rt'.toNat - rt.toNat) (rl.toNat - rt'.toNat) (by lia)
   rwa [show rt + BitVec.ofNat 64 (rt'.toNat - rt.toNat) = rt' by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
     have := rt'.isLt
-    omega] at this
+    lia] at this
 
 theorem pointsToWords64_append [XHost] : ∀ (a : BitVec 64) (xs ys : List (BitVec 64)),
     (a ↦₆₄* (xs ++ ys)) = ((a ↦₆₄* xs) ∗ ((a + BitVec.ofNat 64 (8 * xs.length)) ↦₆₄* ys))
@@ -43,7 +43,7 @@ theorem pointsToWords64_append [XHost] : ∀ (a : BitVec 64) (xs ys : List (BitV
     congr 3
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat, List.length_cons]
-    omega
+    lia
 
 theorem list8 {α : Type} {l : List α} (h : l.length = 8) :
     ∃ w0 w1 w2 w3 w4 w5 w6 w7, l = [w0, w1, w2, w3, w4, w5, w6, w7] := by
@@ -53,7 +53,7 @@ theorem list8 {α : Type} {l : List α} (h : l.length = 8) :
 theorem flatten_length_snoc {tms : List (List (BitVec 64))} {tm : List (BitVec 64)} {i : Nat}
     (h : tms.flatten.length = 8 * i) (h8 : tm.length = 8) : (tms ++ [tm]).flatten.length = 8 * (i + 1) := by
   simp only [List.flatten_append, List.flatten_cons, List.flatten_nil, List.append_nil, List.length_append, h, h8]
-  omega
+  lia
 
 /-- 8 words at `a`, one cell each. -/
 theorem words8 [XHost] (a w0 w1 w2 w3 w4 w5 w6 w7 : BitVec 64) :
@@ -70,16 +70,16 @@ theorem region8 [XHost] (d : BitVec 64) (k : Nat) (h : d.toNat + 64 + k ≤ 2 ^ 
         memRegion (d + 32#64) 8 ∗ memRegion (d + 40#64) 8 ∗ memRegion (d + 48#64) 8 ∗ memRegion (d + 56#64) 8) ∗
         memRegion (d + 64#64) k := by
   have hd := d.isLt
-  have e : 64 + k = 8 + (8 + (8 + (8 + (8 + (8 + (8 + (8 + k))))))) := by omega
+  have e : 64 + k = 8 + (8 + (8 + (8 + (8 + (8 + (8 + (8 + k))))))) := by lia
   rw [e]
-  rw [memRegion_split _ 8 (8 + (8 + (8 + (8 + (8 + (8 + (8 + k))))))) (by omega)]
-  rw [memRegion_split _ 8 (8 + (8 + (8 + (8 + (8 + (8 + k)))))) (by omega)]
-  rw [memRegion_split _ 8 (8 + (8 + (8 + (8 + (8 + k))))) (by omega)]
-  rw [memRegion_split _ 8 (8 + (8 + (8 + (8 + k)))) (by omega)]
-  rw [memRegion_split _ 8 (8 + (8 + (8 + k))) (by omega)]
-  rw [memRegion_split _ 8 (8 + (8 + k)) (by omega)]
-  rw [memRegion_split _ 8 (8 + k) (by omega)]
-  rw [memRegion_split _ 8 (k) (by omega)]
+  rw [memRegion_split _ 8 (8 + (8 + (8 + (8 + (8 + (8 + (8 + k))))))) (by lia)]
+  rw [memRegion_split _ 8 (8 + (8 + (8 + (8 + (8 + (8 + k)))))) (by lia)]
+  rw [memRegion_split _ 8 (8 + (8 + (8 + (8 + (8 + k))))) (by lia)]
+  rw [memRegion_split _ 8 (8 + (8 + (8 + (8 + k)))) (by lia)]
+  rw [memRegion_split _ 8 (8 + (8 + (8 + k))) (by lia)]
+  rw [memRegion_split _ 8 (8 + (8 + k)) (by lia)]
+  rw [memRegion_split _ 8 (8 + k) (by lia)]
+  rw [memRegion_split _ 8 (k) (by lia)]
   simp only [BitVec.add_assoc, BitVec.reduceAdd, sepConj_assoc]
 
 theorem wpS_sepEx [XHost] {α : Sort _} {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop}

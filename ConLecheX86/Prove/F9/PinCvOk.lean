@@ -134,19 +134,19 @@ theorem rec_cells (hb : BitVec 64) (hs : List (BitVec 32)) (b : Nat) (h : b + 4 
       ((hb + BitVec.ofNat 64 (4 * b) + 12#64) ↦₃₂ hs.getD (b + 3) 0#32) ∗
       ((hb ↦₃₂* hs.take (b + 1)) ∗ ((hb + BitVec.ofNat 64 (4 * (b + 1 + 3))) ↦₃₂* hs.drop (b + 1 + 3))) := by
   have e3 : (hs.drop (b + 1)).take 3 = [hs.getD (b + 1) 0#32, hs.getD (b + 2) 0#32, hs.getD (b + 3) 0#32] := by
-    rw [List.drop_eq_getElem_cons (by omega : b + 1 < hs.length),
-      List.drop_eq_getElem_cons (by omega : b + 1 + 1 < hs.length),
-      List.drop_eq_getElem_cons (by omega : b + 1 + 1 + 1 < hs.length)]
+    rw [List.drop_eq_getElem_cons (by lia : b + 1 < hs.length),
+      List.drop_eq_getElem_cons (by lia : b + 1 + 1 < hs.length),
+      List.drop_eq_getElem_cons (by lia : b + 1 + 1 + 1 < hs.length)]
     simp only [List.take_succ_cons, List.take_zero, List.getD_eq_getElem?_getD,
-      List.getElem?_eq_getElem (by omega : b + 1 < hs.length), List.getElem?_eq_getElem (by omega : b + 2 < hs.length),
-      List.getElem?_eq_getElem (by omega : b + 3 < hs.length), Option.getD_some]
+      List.getElem?_eq_getElem (by lia : b + 1 < hs.length), List.getElem?_eq_getElem (by lia : b + 2 < hs.length),
+      List.getElem?_eq_getElem (by lia : b + 3 < hs.length), Option.getD_some]
   have a1 : hb + BitVec.ofNat 64 (4 * (b + 1)) = hb + BitVec.ofNat 64 (4 * b) + 4#64 := by
     rw [BitVec.add_assoc]; congr 1; rw [BitVec.ofNat_add_ofNat]; congr 1
   have a2 : hb + BitVec.ofNat 64 (4 * b) + 4#64 + 4#64 = hb + BitVec.ofNat 64 (4 * b) + 8#64 := by
     rw [BitVec.add_assoc]; rfl
   have a3 : hb + BitVec.ofNat 64 (4 * b) + 8#64 + 4#64 = hb + BitVec.ofNat 64 (4 * b) + 12#64 := by
     rw [BitVec.add_assoc]; rfl
-  rw [words32_slice hb hs (b + 1) 3 (by omega), e3, pointsToWords32_cons, pointsToWords32_cons,
+  rw [words32_slice hb hs (b + 1) 3 (by lia), e3, pointsToWords32_cons, pointsToWords32_cons,
     pointsToWords32_cons, pointsToWords32_nil, a1, a2, a3, SepProp.sepConj_emp]
   ac_rfl
 
@@ -162,7 +162,7 @@ omit [XHost] in
 theorem pre_split (x : Args) {P Q : BitVec 64} (hP : P = x.hb + BitVec.ofNat 64 (4 * x.b))
     (hQ : Q = x.lb + BitVec.ofNat 64 (8 * x.o)) (h1 : x.b + 4 ≤ x.hs.length) (h2 : 2 * x.o < 2 * x.lw.length) :
     (x.hb ↦₃₂* x.hs) ∗ (x.lb ↦₆₄* x.lw) = splitMem x P Q := by
-  have ec : x.lb + BitVec.ofNat 64 (4 * (2 * x.o)) = Q := by rw [hQ]; congr 2; omega
+  have ec : x.lb + BitVec.ofNat 64 (4 * (2 * x.o)) = Q := by rw [hQ]; congr 2; lia
   rw [rec_cells x.hb x.hs x.b h1, ← hP, words64_halves,
     WordList.words32_cell x.lb (halves x.lw) (2 * x.o) (by rw [halves_length]; exact h2), ec]
   rfl
@@ -187,7 +187,7 @@ theorem cv_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData}
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (pinCvC.pre x t.noMem ∗ R)) :
     pinCvC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   rw [memRegion_zero, SepProp.emp_sepConj]
   exact SepProp.Satisfies.mono (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.entails_refl _)) hm
 
@@ -215,11 +215,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt codeV k) (hl : LpsEqRW.lpsEqRWC.Meets 0
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept, h9, h10, h11, hdi, hdx⟩, ⟨hcx, hsi, hk3, hcnt⟩, ⟨hrH, hrL⟩, hstk, hal⟩ := hpre
   have hrP : RdOK s.regs.rcx.toBitVec 16 := by
-    rw [hcx]; exact hrH.sub (4 * x.b) 16 (by omega)
+    rw [hcx]; exact hrH.sub (4 * x.b) 16 (by lia)
   have hrC : RdOK s.regs.rsi.toBitVec 4 := by
-    rw [hsi]; exact hrL.sub (8 * x.o) 4 (by omega)
+    rw [hsi]; exact hrL.sub (8 * x.o) 4 (by lia)
   have hrS : RdOK s.regs.rsp.toBitVec 8 := hstk.ret (by decide)
-  have esp := pre_split x hcx hsi (by omega) (by omega)
+  have esp := pre_split x hcx hsi (by lia) (by lia)
   rw [show pinCvC.pre x t.noMem = (x.hb ↦₃₂* x.hs) ∗ (x.lb ↦₆₄* x.lw) from rfl, esp]
   simp only [splitMem]
   have eL : (x.lb ↦₃₂* halves x.lw) ∗ (x.hb ↦₃₂* x.hs) = splitMem x s.regs.rcx.toBitVec s.regs.rsi.toBitVec := by
@@ -237,24 +237,24 @@ theorem r_entry {k : Nat} (hk : XInfixAt codeV k) (hl : LpsEqRW.lpsEqRWC.Meets 0
       have hp : kp x < 2 ^ 32 := (x.hs.getD (x.b + 3) 0#32).isLt
       refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
       · show s.regs.rsi.toBitVec + 4#64 = x.lb + BitVec.ofNat 64 (4 * (2 * x.o + 1))
-        rw [hsi, BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; omega
+        rw [hsi, BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; lia
       · show BitVec.setWidth 64 ((halves x.lw).getD (2 * x.o) 0#32) = BitVec.ofNat 64 (cnt x)
         apply BitVec.eq_of_toNat_eq
-        rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; simp only [cnt]; all_goals omega
+        rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; simp only [cnt]; all_goals lia
       · show s.regs.rcx.toBitVec + 16#64 = x.hb + BitVec.ofNat 64 (4 * (x.b + 4))
-        rw [hcx, BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; all_goals omega
+        rw [hcx, BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; all_goals lia
       · show BitVec.setWidth 64 (x.hs.getD (x.b + 3) 0#32) = BitVec.ofNat 64 (kp x)
         apply BitVec.eq_of_toNat_eq
-        rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; simp only [kp]; all_goals omega
+        rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; simp only [kp]; all_goals lia
       · show 2 * x.o + 1 + cnt x ≤ (halves x.lw).length
-        rw [halves_length]; omega
+        rw [halves_length]; lia
       · show x.b + 4 + kp x ≤ x.hs.length
-        omega
+        lia
       · show cnt x < 2 ^ 60
-        omega
+        lia
       · show kp x < 2 ^ 60
-        omega
-    · exact ⟨hrL.sub (4 * (2 * x.o + 1)) (4 * cnt x) (by omega), hrH.sub (4 * (x.b + 4)) (4 * kp x) (by omega)⟩
+        lia
+    · exact ⟨hrL.sub (4 * (2 * x.o + 1)) (4 * cnt x) (by lia), hrH.sub (4 * (x.b + 4)) (4 * kp x) (by lia)⟩
     · intro st ho
       apply Eventually.done
       refine Or.inl ?_
@@ -316,7 +316,7 @@ theorem pinCv_meets_code {k : Nat} (hk : XInfixAt codeV k)
     (hl : LpsEqRW.lpsEqRWC.Meets 0 (Kraken.Labels.label! "lps_eq")) :
     pinCvC.Meets 0 (Kraken.Labels.label! "pin_cv_ok") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk hl x R ra t) .entry rfl
     ⟨⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, rfl, rfl, rfl, rfl, rfl⟩, hargs, hacc, hstk,

@@ -27,21 +27,21 @@ theorem rec_img (x : CmE) (ar : Bool) (g : CmG) (hD : DescAtA ar x.b x.R x.W x.d
         Seg (crecImg x ar g ws o) (offA g o + 2 * nRul x) (fireOut g))) := by
   have hb := bounds_of x ar g hD hG
   have hlen := tailOut_length' x ar g o hb
-  have h6 : 6 ≤ szOf x ar g := by have := szOf_ge x ar g; omega
-  have hsz : o + szOf x ar g < 2 ^ 32 := by omega
+  have h6 : 6 ≤ szOf x ar g := by have := szOf_ge x ar g; lia
+  have hsz : o + szOf x ar g < 2 ^ 32 := by lia
   have hHl : (hdrOut x ar g o (szOf x ar g)).length = 6 := rfl
   obtain ⟨hL, hAg, hUp⟩ := img_frame ws _ _ o _ hHl hlen h6 hroom
   obtain ⟨hH, hW, hS⟩ := img_parts (ws.take o) (hdrOut x ar g o (szOf x ar g)) (ws.drop (o + szOf x ar g))
-    (tailOut x ar g o) o (by rw [List.length_take]; omega) hHl (by omega)
+    (tailOut x ar g o) o (by rw [List.length_take]; lia) hHl (by lia)
   unfold crecImg
   generalize ws.take o ++ hdrOut x ar g o (szOf x ar g) ++ join32 (tailOut x ar g o) ++
     ws.drop (o + szOf x ar g) = ws' at hL hAg hUp hH hW hS ⊢
   obtain ⟨h0, _, _, _, h4, _⟩ := hdr_words hH
   have hw0 : (dwW x 0).toNat % 2 ^ 32 < 2 ^ 32 := Nat.mod_lt _ (by decide)
   refine ⟨?_, ?_, fun hk => ?_⟩
-  · unfold kindOf kindB; rw [h0, fld_pack hw0 (by omega)]; omega
-  · unfold crecSize; rw [h0, fld_pack_hi hw0 (by omega)]
-  · have hk4 : ¬ kindB x = 4 := by omega
+  · unfold kindOf kindB; rw [h0, fld_pack hw0 (by lia)]; lia
+  · unfold crecSize; rw [h0, fld_pack_hi hw0 (by lia)]
+  · have hk4 : ¬ kindB x = 4 := by lia
     rw [ite_eq_right hk4, ite_eq_left hk] at h4
     unfold tailOut at hS hW
     rw [ite_eq_right hk4, ite_eq_left hk, List.append_assoc] at hS hW
@@ -49,23 +49,23 @@ theorem rec_img (x : CmE) (ar : Bool) (g : CmG) (hD : DescAtA ar x.b x.R x.W x.d
     have hszv : szOf x ar g = 6 + lw2 (cntW g.lw) + (2 * nRul x + (if hasFire x then
         (nLev g + 3) / 2 + (if fireKind g = 1 then lw2 (nPin g) else 0) else 0)) := by
       unfold szOf; rw [ite_eq_right hk4, ite_eq_left hk]
-    have hoA : offA g o = o + 6 + lw2 (cntW g.lw) := by unfold offA; rw [e1]; omega
+    have hoA : offA g o = o + 6 + lw2 (cntW g.lw) := by unfold offA; rw [e1]; lia
     have hSW1 : SegW ws' (offA g o)
         (join32 (rulesOut g (nRul x) (fireOff x g o) ++ (if hasFire x then fireOut g else []))) :=
-      SegJ.right hW (by rw [e1]; omega)
+      SegJ.right hW (by rw [e1]; lia)
     have hRL : SegW ws' (offA g o) ((List.range (nRul x)).flatMap fun i =>
         [g.rw.getD (2 * i) 0#64, pack ((g.rw.getD (2 * i + 1) 0#64).toNat % 2 ^ 32) (fireOff x g o)]) := by
-      have := SegJ.left hSW1 (by rw [rulesOut_length]; omega)
+      have := SegJ.left hSW1 (by rw [rulesOut_length]; lia)
       unfold rulesOut at this; rwa [join32_halves] at this
     refine ⟨h4, hoA, hszv, fun i hi => ?_, fun hFi => ?_⟩
     · obtain ⟨-, hw1'⟩ := fm2_getD (fun i => g.rw.getD (2 * i) 0#64)
         (fun i => pack ((g.rw.getD (2 * i + 1) 0#64).toNat % 2 ^ 32) (fireOff x g o)) (nRul x) i hi
-      rw [Nat.add_assoc, hRL (2 * i + 1) (by rw [fm2_length]; omega)]; exact hw1'
-    · have h1 := SegJ.right hSW1 (by rw [rulesOut_length]; omega)
-      have h2 := (hS.right (by rw [e1]; omega)).right (by rw [rulesOut_length]; omega)
+      rw [Nat.add_assoc, hRL (2 * i + 1) (by rw [fm2_length]; lia)]; exact hw1'
+    · have h1 := SegJ.right hSW1 (by rw [rulesOut_length]; lia)
+      have h2 := (hS.right (by rw [e1]; lia)).right (by rw [rulesOut_length]; lia)
       rw [rulesOut_length] at h1 h2
       simp only [hFi, ↓reduceIte] at h1 h2
-      rw [show 4 * nRul x / 2 = 2 * nRul x by omega] at h1 h2
+      rw [show 4 * nRul x / 2 = 2 * nRul x by lia] at h1 h2
       exact ⟨h1, h2⟩
 
 /-- The rules' count is a u32. -/
@@ -95,13 +95,13 @@ theorem crec_fireAt (x : CmE) (ar : Bool) (g : CmG) (hD : DescAtA ar x.b x.R x.W
   intro h6 i hi
   rw [hk] at h6
   obtain ⟨h4, hoA, hszv, hrule, -⟩ := hR h6
-  have hoA_lt : offA g o < 2 ^ 32 := by omega
-  have hfo_lt : fireOff x g o < 2 ^ 32 := by unfold fireOff; split <;> omega
+  have hoA_lt : offA g o < 2 ^ 32 := by lia
+  have hfo_lt : fireOff x g o < 2 ^ 32 := by unfold fireOff; split <;> lia
   obtain ⟨e, hfb⟩ := rec_ext h4 hoA_lt
   rw [e] at hi ⊢
   rw [ConLecheX86.Prove.Env.Laid.fireExtent_fst, hfb]
   dsimp only at hi ⊢
-  rw [hrule i (by omega), fld_pack_hi (Nat.mod_lt _ (by decide)) hfo_lt]
+  rw [hrule i (by lia), fld_pack_hi (Nat.mod_lt _ (by decide)) hfo_lt]
   unfold fireOff
   split
   · exact Or.inr rfl
@@ -120,20 +120,20 @@ theorem crec_fireNamed_core (x : CmE) (ar : Bool) (g : CmG) (hD : DescAtA ar x.b
   intro h6 hWk
   rw [hk] at h6
   obtain ⟨h4, hoA, hszv, hrule, -⟩ := hR h6
-  have hoA_lt : offA g o < 2 ^ 32 := by omega
-  have hfo_lt : fireOff x g o < 2 ^ 32 := by unfold fireOff; split <;> omega
+  have hoA_lt : offA g o < 2 ^ 32 := by lia
+  have hfo_lt : fireOff x g o < 2 ^ 32 := by unfold fireOff; split <;> lia
   obtain ⟨e, hfb⟩ := rec_ext h4 hoA_lt
   obtain ⟨-, hlt⟩ := hWk
   rw [hfb, hsz'] at hlt
   rw [hfb, e]
   dsimp only
   by_cases hnz : nRul x = 0
-  · exact Or.inr (by omega)
+  · exact Or.inr (by lia)
   · cases hF : hasFire x
     · simp only [hF, Bool.false_eq_true, ↓reduceIte] at hszv
-      omega
-    · refine Or.inl ⟨0, by omega, ?_⟩
-      rw [hrule 0 (by omega), fld_pack_hi (Nat.mod_lt _ (by decide)) hfo_lt]
+      lia
+    · refine Or.inl ⟨0, by lia, ?_⟩
+      rw [hrule 0 (by lia), fld_pack_hi (Nat.mod_lt _ (by decide)) hfo_lt]
       unfold fireOff
       rw [hF]
       rfl
@@ -155,14 +155,14 @@ theorem crec_fireCopy (x : CmE) (ar : Bool) (g : CmG) (hD : DescAtA ar x.b x.R x
   unfold GOK at hGr
   rw [hc] at hGr
   obtain ⟨-, -, hF⟩ := hGr
-  have hoA_lt : offA g o < 2 ^ 32 := by omega
+  have hoA_lt : offA g o < 2 ^ 32 := by lia
   obtain ⟨-, hfb⟩ := rec_ext h4 hoA_lt
   rw [hfb]
   obtain ⟨hFW, hall⟩ := hF ((hasFire_iff x).1 hFi)
   obtain ⟨hFW1, hFS1⟩ := hFseg hFi
   simp only [hFi, ↓reduceIte] at hszv
   exact ⟨hFW, hall,
-    fire_at g _ (o + szOf x ar g) (offA g o + 2 * nRul x) x.fv hFW (by omega) hFW1 hFS1 (by omega)⟩
+    fire_at g _ (o + szOf x ar g) (offA g o + 2 * nRul x) x.fv hFW (by lia) hFW1 hFS1 (by lia)⟩
 
 theorem crec_ktails_fire (x : CmE) (ar : Bool) (g : CmG) (hD : DescAtA ar x.b x.R x.W x.dw x.tb x.fv x.c)
     (hG : GOK x g) (ws : List (BitVec 64)) (o : Nat) (hroom : o + szOf x ar g ≤ ws.length)
@@ -188,8 +188,8 @@ theorem crec_ktails_fire (x : CmE) (ar : Bool) (g : CmG) (hD : DescAtA ar x.b x.
   obtain ⟨-, -, hF⟩ := hGr
   obtain ⟨_, _, _, _, _, _, _, _, hn, _, hfire⟩ := hDG
   have hnr : nRul x = rules.length := by unfold nRul; rw [← hn, fld_lo32]
-  have hoA_lt : offA g o < 2 ^ 32 := by omega
-  have hfo_lt : fireOff x g o < 2 ^ 32 := by unfold fireOff; split <;> omega
+  have hoA_lt : offA g o < 2 ^ 32 := by lia
+  have hfo_lt : fireOff x g o < 2 ^ 32 := by unfold fireOff; split <;> lia
   obtain ⟨-, hfb⟩ := rec_ext h4 hoA_lt
   generalize crecImg x ar g ws o = ws' at h4 hrule hFseg hsz' hfb ⊢
   have hAt : ∀ hFi : hasFire x = true, ∃ f, FireW g.fw f ∧ (∀ rl ∈ rules, rl.fire = f) ∧
@@ -199,10 +199,10 @@ theorem crec_ktails_fire (x : CmE) (ar : Bool) (g : CmG) (hD : DescAtA ar x.b x.
     obtain ⟨hFW1, hFS1⟩ := hFseg hFi
     have hszv' := hszv
     simp only [hFi, ↓reduceIte] at hszv'
-    exact ⟨x.fv, hFW, hall, fire_at g ws' (o + szOf x ar g) (offA g o + 2 * nRul x) x.fv hFW (by omega) hFW1 hFS1
-      (by omega)⟩
+    exact ⟨x.fv, hFW, hall, fire_at g ws' (o + szOf x ar g) (offA g o + 2 * nRul x) x.fv hFW (by lia) hFW1 hFS1
+      (by lia)⟩
   refine ⟨fun i hi => ?_, fun hWk => ?_⟩
-  · rw [h4, fld_pack_hi (nRul_lt x) hoA_lt, hrule i (by omega), fld_pack_hi (Nat.mod_lt _ (by decide)) hfo_lt]
+  · rw [h4, fld_pack_hi (nRul_lt x) hoA_lt, hrule i (by lia), fld_pack_hi (Nat.mod_lt _ (by decide)) hfo_lt]
     unfold ConLecheX86.Prove.Env.Laid.InTile
     rw [hsz']
     cases hFi : hasFire x
@@ -218,27 +218,27 @@ theorem crec_ktails_fire (x : CmE) (ar : Bool) (g : CmG) (hD : DescAtA ar x.b x.
       rw [hall _ (List.getElem_mem hi)]
       have hfo : fireOff x g o = offA g o + 2 * nRul x := by unfold fireOff; rw [hFi]; rfl
       rw [hfo]
-      refine Or.inr (Or.inr ⟨by omega, ?_⟩)
+      refine Or.inr (Or.inr ⟨by lia, ?_⟩)
       cases f with
       | plain => exact hFW.elim
       | levels lvls =>
         obtain ⟨_, hle, _⟩ := hFA
         simp only [ConLecheX86.Prove.Env.Laid.fireWords]
-        omega
+        lia
       | nested lvls pins =>
         obtain ⟨_, _, _, _, _, hLA⟩ := hFA
         have := hLA.1
         simp only [ConLecheX86.Prove.Env.Laid.fireWords]
-        omega
+        lia
   · obtain ⟨-, hlt⟩ := hWk
     rw [hfb, hsz'] at hlt
     unfold ConLecheX86.Prove.Env.Laid.InTile
     rw [ConLecheX86.Prove.Env.Laid.fireExtent_fst, hfb, hsz']
     cases hFi : hasFire x
     · simp only [hFi, Bool.false_eq_true, ↓reduceIte] at hszv
-      omega
+      lia
     · obtain ⟨f, hFW, -, hFA⟩ := hAt hFi
-      refine Or.inr (Or.inr ⟨by omega, ?_⟩)
+      refine Or.inr (Or.inr ⟨by lia, ?_⟩)
       cases f with
       | plain => exact hFW.elim
       | levels lvls =>
@@ -248,7 +248,7 @@ theorem crec_ktails_fire (x : CmE) (ar : Bool) (g : CmG) (hD : DescAtA ar x.b x.
         have hfl : ConLecheX86.Prove.Env.Laid.fireLv ws' o = lvls.length := by
           unfold ConLecheX86.Prove.Env.Laid.fireLv; rw [hfb]; exact hL
         rw [ConLecheX86.Prove.Env.Laid.fireExtent_two hfk, hfl]
-        omega
+        lia
       | nested lvls pins =>
         obtain ⟨_, _, hk1, hL, _, hLA⟩ := hFA
         have hfk : ConLecheX86.Prove.Env.Laid.fireKind ws' o = 1 := by
@@ -260,7 +260,7 @@ theorem crec_ktails_fire (x : CmE) (ar : Bool) (g : CmG) (hD : DescAtA ar x.b x.
         rw [ConLecheX86.Prove.Env.Laid.fireExtent_one hfk, hfp, hLA.2.1]
         have := hLA.1
         unfold listWords at this
-        omega
+        lia
 
 theorem crec_fireAt_fv (x : CmE) (ar : Bool) (g : CmG) (hD : DescAtA ar x.b x.R x.W x.dw x.tb x.fv x.c)
     (hG : GOK x g) (ws : List (BitVec 64)) (o : Nat) (hroom : o + szOf x ar g ≤ ws.length)
@@ -276,21 +276,21 @@ theorem crec_fireAt_fv (x : CmE) (ar : Bool) (g : CmG) (hD : DescAtA ar x.b x.R 
   cases hc : x.c with
   | recInfo cv mI rP isK rules =>
     cases hF : hasFire x
-    · have hoA_lt : offA g o < 2 ^ 32 := by omega
+    · have hoA_lt : offA g o < 2 ^ 32 := by lia
       obtain ⟨-, hfb⟩ := rec_ext h4 hoA_lt
       obtain ⟨-, hlt⟩ := hWk
       rw [hfb, hsz'] at hlt
       simp only [hF, Bool.false_eq_true, ↓reduceIte] at hszv
-      omega
+      lia
     · exact (crec_fireCopy x ar g hD hG ws o hroom hcap cv mI rP isK rules hc hF).2.2
   | indInfo cv caps =>
     rw [hc] at hDG
     have := kindB_ind hDG.2.1
-    omega
+    lia
   | ctorInfo cv nP nF T =>
     rw [hc] at hDG
     have := kindB_ctor hDG.2.1
-    omega
+    lia
   | axiomInfo cv => rw [hc] at hDG; exact hDG.elim
   | defnInfo cv v hn => rw [hc] at hDG; exact hDG.elim
   | thmInfo cv => rw [hc] at hDG; exact hDG.elim

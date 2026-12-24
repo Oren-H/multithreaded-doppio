@@ -62,7 +62,7 @@ theorem getU_xPut_mark (m : Nat) (s : RState) (pe : Handle) (e : Bool) (sl : Con
         · rfl
       · rfl
   cases e <;> cases sl <;> simp only [RState.getU, RState.xPut_t1, RState.xPut_t2] <;>
-    exact hb _ (fun _ => rfl) rfl
+    first | exact hb _ (fun _ => rfl) rfl | exact ConLecheX86.Link.RState.xGet_eq s pe key (fun _ => rfl) rfl
 
 /-- A mark's write keeps both memo sets. -/
 theorem memos_xPut_mark (m : Nat) (s : RState) (pe : Handle) (e : Bool) :
@@ -75,7 +75,7 @@ theorem memos_xPut_mark (m : Nat) (s : RState) (pe : Handle) (e : Bool) :
   simp only [RState.memos, h1, h2, h3, h4, h5]
 
 theorem KOK.xPut_mark (m : Nat) {s : RState} (h : KOK P env fe s) (pe : Handle) : KOK P env fe (s.xPut pe fun x => { x with seen := m }) :=
-  ConLecheX86.Link.KOK.tables h (by rw [RState.xPut_t1, RState.xPut_t2, RState.xPut_pair]; exact RState.xPut_eq s pe _)
+  ConLecheX86.Link.KOK.tables h (ConLecheX86.Link.RState.xPut_tables ..)
     (by rw [RState.plain, memos_xPut_mark, ← RState.plain]; exact h.plain)
     (by rw [RState.eagerM, memos_xPut_mark, ← RState.eagerM]; exact h.eagerM)
 

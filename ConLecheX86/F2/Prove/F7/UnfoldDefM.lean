@@ -108,7 +108,7 @@ theorem args_zero {st : Store} {e : Handle} (h : Red.numArgsS st e 0 = some 0) :
       split at h
       · rename_i hf
         have := numArgsS_ge (st := st) (h := f) (n := 1) h
-        omega
+        lia
       · cases h
     | _ => rfl
 where
@@ -127,7 +127,7 @@ where
           split at hh
           · rename_i hf
             have := ih f hf hh
-            omega
+            lia
           · cases hh
         | _ => simp only at hh; cases hh; exact Nat.le_refl _
 

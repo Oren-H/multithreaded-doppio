@@ -52,19 +52,19 @@ theorem r_entryX {k : Nat} (hk : XInfixAt code k) {d : Nat} (hd : d ≤ 2 ^ 64) 
   obtain ⟨hsp, hsaved, hdf, hkept, ⟨⟨h14, h15, hdi, hkn, hk32, hshape, hat, hlive, hlo, hroom⟩, -⟩, hacc, hal,
     hstk⟩ := hpre
   have hw : 4 * x.k < x.d.dw.length := by
-    obtain ⟨h1, h2, h3⟩ := hshape; omega
+    obtain ⟨h1, h2, h3⟩ := hshape; lia
   have hea : x.d.db + BitVec.ofNat 64 (8 * (4 * x.k)) =
       BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) <<< 5 + x.d.db := by
     rw [hdi, BitVec.add_comm]
     congr 1
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_shiftLeft, BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.shiftLeft_eq]
-    omega
+    lia
   obtain ⟨-, hwS, hwD, -⟩ := hacc.1.1
   have hr1080 : X86WP.RdOK (s.regs.r14.toBitVec + 1080#64) 8 := by
-    rw [h14]; exact X86WP.RdOK.of_wr (hwS.sub 1080 8 (by omega))
+    rw [h14]; exact X86WP.RdOK.of_wr (hwS.sub 1080 8 (by lia))
   have hrb : X86WP.RdOK (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) <<< 5 + x.d.db) 1 := by
-    rw [← hea]; exact hwD.sub _ 1 (by omega)
+    rw [← hea]; exact hwD.sub _ 1 (by lia)
   have htag := I.tag_byte x.d x.k x.r hat.1
   have hsplit := cells_split I x.S x.B x.d x.σ x.g (4 * x.k) hw _ hea
   rw [hsplit, ← h14]

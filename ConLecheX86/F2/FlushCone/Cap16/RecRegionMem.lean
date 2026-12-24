@@ -50,7 +50,7 @@ theorem read_out {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t 
         ((B + 32#64) ↦₃₂ (halves gh.e.ews).getD (2 * (gh.i + 4)) 0) ∗ Read0 x R ra t gh := by
   have hl := length_halves gh.e.ews
   simp only [Spat, Read0, Top.Mem]
-  rw [env_carve _ gh.e (2 * (gh.i + 4)) 2 (by omega), extract_two _ _ (by omega),
+  rw [env_carve _ gh.e (2 * (gh.i + 4)) 2 (by lia), extract_two _ _ (by lia),
     ConLecheX86.Prove.Store.pointsToWords32_cons, ConLecheX86.Prove.Store.pointsToWords32_cons,
     ConLecheX86.Prove.Store.pointsToWords32_nil, addr36, addr32, hB]
   xent
@@ -63,7 +63,7 @@ theorem read_in {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t :
       Spat x R ra t gh := by
   have hl := length_halves gh.e.ews
   simp only [Spat, Read0, Top.Mem]
-  rw [env_carve _ gh.e (2 * (gh.i + 4)) 2 (by omega), extract_two _ _ (by omega),
+  rw [env_carve _ gh.e (2 * (gh.i + 4)) 2 (by lia), extract_two _ _ (by lia),
     ConLecheX86.Prove.Store.pointsToWords32_cons, ConLecheX86.Prove.Store.pointsToWords32_cons,
     ConLecheX86.Prove.Store.pointsToWords32_nil, addr36, addr32, hB]
   xent
@@ -96,12 +96,12 @@ theorem call_memR {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t
         (((rA x gh).toGoArgs.cells t.regs.r15.toBitVec t.regs.r14.toBitVec gh.img gh.vi
             (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame - 8#64) ∗
           ((t.regs.r14.toBitVec + BitVec.ofNat 64 O_ENV_BASE) ↦₆₄ gh.e.eb) ∗ C) ∗ FrR x R ra t H) := by
-  have h40 := rsp40 t.regs.rsp.toBitVec (by omega)
-  have h48 := rsp48 t.regs.rsp.toBitVec (by omega)
+  have h40 := rsp40 t.regs.rsp.toBitVec (by lia)
+  have h48 := rsp48 t.regs.rsp.toBitVec (by lia)
   simp only [Spat, FrR, rA, GoArgs.cells, Top.Mem, ZoneCells, ConLecheX86.Prove.F5c.StackCells, hlim,
     show BitVec.ofNat 64 O_ENV_BASE = 1248#64 from rfl]
   rw [hE, memRegion_split_below (n := 8) (lo := x.lo) (r := t.regs.rsp.toBitVec - BitVec.ofNat 64 frame)
-      (by rw [h40]; omega), h48]
+      (by rw [h40]; lia), h48]
   xent
 
 /-- **The cells after the call**: the callee's post cells (with the ENV cells `C'`), its return cell and the
@@ -116,12 +116,12 @@ theorem ret_memR {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t 
             (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame - 8#64) ∗
           ((t.regs.r14.toBitVec + BitVec.ofNat 64 O_ENV_BASE) ↦₆₄ gh.e.eb) ∗ C') ∗ FrR x R ra t H) ⊢
       Spat x R ra t gh' := by
-  have h40 := rsp40 t.regs.rsp.toBitVec (by omega)
-  have h48 := rsp48 t.regs.rsp.toBitVec (by omega)
+  have h40 := rsp40 t.regs.rsp.toBitVec (by lia)
+  have h48 := rsp48 t.regs.rsp.toBitVec (by lia)
   simp only [Spat, FrR, rA, GoArgs.cells, Top.Mem, ZoneCells, ConLecheX86.Prove.F5c.StackCells, hlim,
     himg, hvi, show BitVec.ofNat 64 O_ENV_BASE = 1248#64 from rfl]
   rw [← hE', memRegion_split_below (n := 8) (lo := x.lo) (r := t.regs.rsp.toBitVec - BitVec.ofNat 64 frame)
-      (by rw [h40]; omega), h48]
+      (by rw [h40]; lia), h48]
   xent
 
 /-! ## The zero path's cells -/
@@ -140,11 +140,11 @@ theorem call_memZ {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t
     (hT : x.lo.toNat + 48 ≤ t.regs.rsp.toBitVec.toNat) :
     Spat x R ra t gh ⊢
       memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame - 8#64) 8 ∗ (SepProp.emp ∗ FrZ x R ra t gh) := by
-  have h40 := rsp40 t.regs.rsp.toBitVec (by omega)
-  have h48 := rsp48 t.regs.rsp.toBitVec (by omega)
+  have h40 := rsp40 t.regs.rsp.toBitVec (by lia)
+  have h48 := rsp48 t.regs.rsp.toBitVec (by lia)
   simp only [Spat, FrZ, Top.Mem, ConLecheX86.Prove.F5c.StackCells]
   rw [memRegion_split_below (n := 8) (lo := x.lo) (r := t.regs.rsp.toBitVec - BitVec.ofNat 64 frame)
-      (by rw [h40]; omega), h48]
+      (by rw [h40]; lia), h48]
   xent
 
 theorem ret_memZ {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t : MachineData) (gh gh' : Ghost V)
@@ -152,11 +152,11 @@ theorem ret_memZ {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t 
     (hT : x.lo.toNat + 48 ≤ t.regs.rsp.toBitVec.toNat) :
     memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame - 8#64) 8 ∗ (SepProp.emp ∗ FrZ x R ra t gh) ⊢
       Spat x R ra t gh' := by
-  have h40 := rsp40 t.regs.rsp.toBitVec (by omega)
-  have h48 := rsp48 t.regs.rsp.toBitVec (by omega)
+  have h40 := rsp40 t.regs.rsp.toBitVec (by lia)
+  have h48 := rsp48 t.regs.rsp.toBitVec (by lia)
   simp only [Spat, FrZ, Top.Mem, ConLecheX86.Prove.F5c.StackCells, himg, hvi, he]
   rw [memRegion_split_below (n := 8) (lo := x.lo) (r := t.regs.rsp.toBitVec - BitVec.ofNat 64 frame)
-      (by rw [h40]; omega), h48]
+      (by rw [h40]; lia), h48]
   xent
 
 /-! ## ENV's three splits -/

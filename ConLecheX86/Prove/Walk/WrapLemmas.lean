@@ -17,7 +17,7 @@ theorem clearPrefix_zero (ws : List (BitVec 64)) : clearPrefix 0 ws = ws := by
   apply List.ext_getElem (length_clearPrefix 0 ws)
   intro n h1 h2
   simp only [clearPrefix, List.getElem_mapIdx]
-  rw [if_neg (by omega)]
+  rw [if_neg (by lia)]
 
 /-- The word `2 i + 1` of `clearPrefix i ws` is still the original word. -/
 theorem clearPrefix_getD_odd (i : Nat) (ws : List (BitVec 64)) (h : 2 * i + 1 < ws.length) :
@@ -25,7 +25,7 @@ theorem clearPrefix_getD_odd (i : Nat) (ws : List (BitVec 64)) (h : 2 * i + 1 < 
   rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by rw [length_clearPrefix]; exact h),
     Option.getD_some]
   simp only [clearPrefix, List.getElem_mapIdx]
-  rw [if_neg (by omega)]
+  rw [if_neg (by lia)]
 
 /-- **One iteration of the loop is one 4-byte store**: the low half of word `2 i + 1` := 0. -/
 theorem clearPrefix_succ (i : Nat) (ws : List (BitVec 64)) (h : 2 * i + 1 < ws.length) :
@@ -37,11 +37,11 @@ theorem clearPrefix_succ (i : Nat) (ws : List (BitVec 64)) (h : 2 * i + 1 < ws.l
   by_cases e : 2 * i + 1 = n
   · subst e
     simp only [if_true, clearPrefix, List.getElem_mapIdx]
-    rw [if_pos (by omega)]
+    rw [if_pos (by lia)]
   · simp only [e, if_false, clearPrefix, List.getElem_mapIdx]
     by_cases o : n % 2 = 1 ∧ n < 2 * i
-    · rw [if_pos (by omega), if_pos o]
-    · rw [if_neg (by omega), if_neg o]
+    · rw [if_pos (by lia), if_pos o]
+    · rw [if_neg (by lia), if_neg o]
 
 /-- **The loop's end**: once `2 i` covers the list, every stamp is cleared. -/
 theorem clearPrefix_full (i : Nat) (ws : List (BitVec 64)) (h : ws.length ≤ 2 * i) :
@@ -51,7 +51,7 @@ theorem clearPrefix_full (i : Nat) (ws : List (BitVec 64)) (h : ws.length ≤ 2 
   rw [length_clearPrefix] at h1
   simp only [clearPrefix, clearStamps, List.getElem_mapIdx]
   by_cases o : n % 2 = 1
-  · rw [if_pos ⟨o, by omega⟩, if_pos o]
-  · rw [if_neg (by omega), if_neg o]
+  · rw [if_pos ⟨o, by lia⟩, if_pos o]
+  · rw [if_neg (by lia), if_neg o]
 
 end ConLecheX86.Prove.Walk

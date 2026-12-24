@@ -176,7 +176,7 @@ theorem split8 {lo r : BitVec 64} (h : lo.toNat + 8 ≤ r.toNat) :
     memRegion lo (r.toNat - lo.toNat) = memRegion (r - 8#64) 8 ∗ memRegion lo ((r - 8#64).toNat - lo.toNat) := by
   rw [memRegion_split_below (n := 8) h]
   have e : (r - 8#64).toNat = r.toNat - 8 := by
-    have := r.isLt; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    have := r.isLt; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e]
 
 omit [XHost] in
@@ -191,12 +191,12 @@ theorem frame5 {lo r : BitVec 64} (h : lo.toNat + 40 ≤ r.toNat) :
     show (24 : Nat) = 8 + 16 from rfl, memRegion_split _ 8 16 (by decide),
     show (16 : Nat) = 8 + 8 from rfl, memRegion_split _ 8 8 (by decide)]
   have e1 : r - BitVec.ofNat 64 (8 + (8 + (8 + (8 + 8)))) = r - 40#64 := rfl
-  have e2 : r - 40#64 + BitVec.ofNat 64 8 = r - 32#64 := by bv_omega
-  have e3 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by bv_omega
-  have e4 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by bv_omega
-  have e5 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by bv_omega
+  have e2 : r - 40#64 + BitVec.ofNat 64 8 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e6 : r.toNat - (8 + (8 + (8 + (8 + 8)))) - lo.toNat = (r - 40#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e1, e2, e3, e4, e5, e6]
   simp only [sepConj_assoc]
 
@@ -215,7 +215,7 @@ theorem roRd {R : RO} {a : BitVec 64} {rec : List (BitVec 64)} (hA : ROAcc R) (h
     obtain ⟨c', hc', o, rfl, hl, hr⟩ := h
     simp only [ROAcc] at hA
     rcases List.mem_cons.mp hc' with rfl | hc'
-    · exact hA.1.sub _ _ (by omega)
+    · exact hA.1.sub _ _ (by lia)
     · exact ih hA.2 ⟨c', hc', o, rfl, hl, hr⟩
 
 /-- A pure prefix stripped off a `wpS` goal's assertion. -/
@@ -275,14 +275,14 @@ variable (T : TierI)
 
 theorem levCells_length (us : List Handle) : (levCells us).length = 2 * ((us.length + 1) / 2) := by
   simp only [levCells, List.length_append, List.length_map]
-  split <;> rename_i h <;> simp only [List.length_cons, List.length_nil] <;> omega
+  split <;> rename_i h <;> simp only [List.length_cons, List.length_nil] <;> lia
 
 theorem csLev_length (y : IArgs T FireArgs) (j : Nat) (hj : j ≤ nL T y) :
     (csLev T y j).length = 2 + j := by
   have hj' : j ≤ (lvs T y).length := hj
   simp only [csLev, hd2, List.length_append, List.length_map, List.length_take, List.length_cons,
     List.length_nil]
-  omega
+  lia
 
 theorem csPad_length (y : IArgs T FireArgs) : (csPad T y).length = qOf T y := by
   simp only [csPad, hd2, List.length_append, List.length_cons, List.length_nil, levCells_length]
@@ -290,28 +290,28 @@ theorem csPad_length (y : IArgs T FireArgs) : (csPad T y).length = qOf T y := by
 theorem csPin_length (y : IArgs T FireArgs) (xs : List Handle) :
     (csPin T y xs).length = qOf T y + 1 + xs.length := by
   simp only [csPin, List.length_append, List.length_cons, List.length_map, csPad_length]
-  omega
+  lia
 
 /-- The pin part takes at least two cells (the count and the pad), so the level part ends well inside. -/
 theorem q4_lt (y : IArgs T FireArgs) : 4 * qOf T y + 8 ≤ nbOf T y := by
   show 4 * (2 + 2 * ((nL T y + 1) / 2)) + 8 ≤ 8 + 4 * (2 * ((nL T y + 1) / 2) + 2 * ((nP T y + 2) / 2))
-  have h1 : 1 ≤ (nP T y + 2) / 2 := Nat.one_le_div_iff (by decide) |>.2 (by omega)
-  omega
+  have h1 : 1 ≤ (nP T y + 2) / 2 := Nat.one_le_div_iff (by decide) |>.2 (by lia)
+  lia
 
 /-- The free bytes at the level part's end hold the count cell and more. -/
 theorem nb_q_split (L P : Nat) :
     8 + 4 * (2 * ((L + 1) / 2) + 2 * ((P + 2) / 2)) - 4 * (2 + 2 * ((L + 1) / 2)) =
       4 + (8 + 4 * (2 * ((L + 1) / 2) + 2 * ((P + 2) / 2)) - 4 * (2 + 2 * ((L + 1) / 2)) - 4) := by
-  have h1 : 1 ≤ (P + 2) / 2 := Nat.one_le_div_iff (by decide) |>.2 (by omega)
-  omega
+  have h1 : 1 ≤ (P + 2) / 2 := Nat.one_le_div_iff (by decide) |>.2 (by lia)
+  lia
 
-theorem nb_q_le (NB Q : Nat) (h : NB ≤ 2 ^ 64) : 4 + (NB - 4 * Q - 4) ≤ 2 ^ 64 := by omega
+theorem nb_q_le (NB Q : Nat) (h : NB ≤ 2 ^ 64) : 4 + (NB - 4 * Q - 4) ≤ 2 ^ 64 := by lia
 
-theorem sub_q1 (NB Q : Nat) : NB - 4 * (Q + 1 + 0) = NB - 4 * Q - 4 := by omega
+theorem sub_q1 (NB Q : Nat) : NB - 4 * (Q + 1 + 0) = NB - 4 * Q - 4 := by lia
 
-theorem mul4_succ (Q : Nat) : 4 * (Q + 1) = 4 * Q + 4 := by omega
+theorem mul4_succ (Q : Nat) : 4 * (Q + 1) = 4 * Q + 4 := by lia
 
-theorem q1_eq (Q : Nat) : 4 * (Q + 1 + 0) = 4 * Q + 4 := by omega
+theorem q1_eq (Q : Nat) : 4 * (Q + 1 + 0) = 4 * Q + 4 := by lia
 
 end Lengths
 

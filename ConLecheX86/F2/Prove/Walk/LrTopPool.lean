@@ -40,15 +40,15 @@ theorem r_npc (off i : Nat) : (cuts a).Region (post a) (.npc off i) := by
   rw [hn] at hob
   have hbump : bumpOf a.pws ≤ 16711680 := by
     rcases hpok.2.1 with h0 | ⟨_, h1, _⟩
-    · simp only [poolRec0] at hr0; omega
+    · simp only [poolRec0] at hr0; lia
     · simpa only [poolLimit] using h1
-  have hoff : off + 4 + 4 * a.n ≤ 16711680 := by omega
+  have hoff : off + 4 + 4 * a.n ≤ 16711680 := by lia
   have heaP : (s.regs.rbx.toBitVec + s.regs.rcx.toBitVec * 4#64 - poolBase a.lxb).toNat = 4 * (off / 4 + 1 + i) := by
-    rw [hrbx, npc_ea _ _ _ _ hcx (by omega)]; omega
+    rw [hrbx, npc_ea _ _ _ _ hcx (by lia)]; lia
   have hokP : RdOK (s.regs.rbx.toBitVec + s.regs.rcx.toBitVec * 4#64) 4 :=
-    RdOK.within hrdP (by rw [heaP]; simp only [poolBytes]; omega)
+    RdOK.within hrdP (by rw [heaP]; simp only [poolBytes]; lia)
   refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro (a := s.regs.rbx.toBitVec + s.regs.rcx.toBitVec * 4#64)
-    (w := .W32) (v := BitVec.ofNat 32 (u32Of a.pws (off / 4 + 1 + i))) (rdPool heaP (by omega)) (fun hrdP' => ?_)
+    (w := .W32) (v := BitVec.ofNat 32 (u32Of a.pws (off / 4 + 1 + i))) (rdPool heaP (by lia)) (fun hrdP' => ?_)
   have hokK : RdOK (s.regs.r9.toBitVec + s.regs.rcx.toBitVec * 4#64) 4 := by
     rw [hK.r9]; exact (hks emp i _ hi hcx).1
   refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro (a := s.regs.r9.toBitVec + s.regs.rcx.toBitVec * 4#64)
@@ -62,38 +62,38 @@ theorem r_npc (off i : Nat) : (cuts a).Region (post a) (.npc off i) := by
     · exact hm
     · show 0 < MW + (a.n - i)
       have : 0 < MW := Nat.two_pow_pos 33
-      omega
+      lia
   ·
     rename_i heqv hc
     have hc' := ult_t hc
     have heq := npc_eq32 heqv (Nat.mod_lt _ (by decide)) (hk32 i hi)
     have h' : (s.regs.rcx.toBitVec + 1#64).toNat = i + 1 := by
-      rw [BitVec.toNat_add, hcx]; simp only [BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_add, hcx]; simp only [BitVec.toNat_ofNat]; lia
     xcut (.npc off (i + 1))
     · refine ⟨hK.trans' ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hrec, hn, hrbx, h', ?_, ?_⟩
       · rw [h', h10s] at hc'; exact hc'
       · intro i' hi'
         by_cases h : i' < i
         · exact hpre i' h
-        · have : i' = i := by omega
+        · have : i' = i := by lia
           rw [this]; exact heq
     · exact hm
-    · show MW + (a.n - (i + 1)) < MW + (a.n - i); omega
+    · show MW + (a.n - (i + 1)) < MW + (a.n - i); lia
   ·
     rename_i heqv hc
     have hc' := ult_f hc
     have heq := npc_eq32 heqv (Nat.mod_lt _ (by decide)) (hk32 i hi)
     have h' : (s.regs.rcx.toBitVec + 1#64).toNat = i + 1 := by
-      rw [BitVec.toNat_add, hcx]; simp only [BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_add, hcx]; simp only [BitVec.toNat_ofNat]; lia
     rw [h', h10s] at hc'
     have hnm : ∀ i', i' < a.n → u32Of a.pws (off / 4 + 1 + i') = a.ks.getD i' 0 := by
       intro i' hi'
       by_cases h : i' < i
       · exact hpre i' h
-      · have : i' = i := by omega
+      · have : i' = i := by lia
         rw [this]; exact heq
     have hbv : s.regs.rbx.toBitVec = poolBase a.lxb + BitVec.ofNat 64 (4 * (off / 4 + 1)) := by
-      rw [hrbx, show 4 * (off / 4 + 1) = off + 4 by omega]
+      rw [hrbx, show 4 * (off / 4 + 1) = off + 4 by lia]
     obtain ⟨hnow, hgot⟩ := na_note hN hpok hkl hn1 (got_found hpok hrec hn hnm hkl)
     rw [← hbv] at hnow hgot
     clear hrdP' hrdK hokP hokK
@@ -109,13 +109,13 @@ theorem r_npc (off i : Nat) : (cuts a).Region (post a) (.npc off i) := by
     have hix := ix_lt a
     obtain ⟨e0, e8, -, -⟩ := na_cells hbs hlen
     have hwr := hN.wr
-    have w0 : WrOK (s.regs.r14.toBitVec + BitVec.ofNat 64 (16 * a.ix) + 335478784#64) 8 := WrOK.within hwr (by rw [e0]; simp only [poolBytes, naOff]; omega)
-    have w8 : WrOK (s.regs.r14.toBitVec + BitVec.ofNat 64 (16 * a.ix) + 335478792#64) 8 := WrOK.within hwr (by rw [e8]; simp only [poolBytes, naOff]; omega)
-    have s0 := wrWord (S := s.regs.r14.toBitVec) (F := a.F) (W := a.pws) (v := BitVec.setWidth 64 a.nm) e0 (by simp only [naOff]; omega)
+    have w0 : WrOK (s.regs.r14.toBitVec + BitVec.ofNat 64 (16 * a.ix) + 335478784#64) 8 := WrOK.within hwr (by rw [e0]; simp only [poolBytes, naOff]; lia)
+    have w8 : WrOK (s.regs.r14.toBitVec + BitVec.ofNat 64 (16 * a.ix) + 335478792#64) 8 := WrOK.within hwr (by rw [e8]; simp only [poolBytes, naOff]; lia)
+    have s0 := wrWord (S := s.regs.r14.toBitVec) (F := a.F) (W := a.pws) (v := BitVec.setWidth 64 a.nm) e0 (by simp only [naOff]; lia)
     xstep 1
     clear w0 s0
     have s8 := wrWord (S := s.regs.r14.toBitVec) (F := a.F) (W := a.pws.set (naOff + 2 * a.ix) (BitVec.setWidth 64 a.nm)) (v := s.regs.rbx.toBitVec) e8
-      (by rw [List.length_set]; simp only [naOff]; omega)
+      (by rw [List.length_set]; simp only [naOff]; lia)
     xrun hk stops ["inst_lr__pin"]
     xend
     refine ⟨rfl, hK.trans' ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, a.noted s.regs.rbx.toBitVec, hnow, ?_, Or.inr ⟨off / 4 + 1, hgot, hbv⟩⟩
@@ -139,10 +139,10 @@ theorem r_nh (i : Nat) : (cuts a).Region (post a) (.nh i) := by
     xcut (.nh (i + 1))
     · refine ⟨hK.trans' ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, ?_, ?_⟩
       · show (s.regs.rcx.toBitVec + 1#64).toNat = i + 1
-        rw [BitVec.toNat_add, hcx]; simp only [BitVec.toNat_ofNat]; omega
-      · rw [BitVec.toNat_add, hcx, h10s] at hc'; simp only [BitVec.toNat_ofNat] at hc'; omega
+        rw [BitVec.toNat_add, hcx]; simp only [BitVec.toNat_ofNat]; lia
+      · rw [BitVec.toNat_add, hcx, h10s] at hc'; simp only [BitVec.toNat_ofNat] at hc'; lia
     · exact hm
-    · show 2 * MW + (a.n - (i + 1)) < 2 * MW + (a.n - i); omega
+    · show 2 * MW + (a.n - (i + 1)) < 2 * MW + (a.n - i); lia
   ·
     rename_i hc _ _ _
     have hokS : RdOK (s.regs.r14.toBitVec + 3632#64) 8 := by rw [hK.r14]; exact hrdS
@@ -159,39 +159,39 @@ theorem r_nh (i : Nat) : (cuts a).Region (post a) (.nh i) := by
     have hlen : a.pws.length = 2097152 := hpok.1
     obtain ⟨hj0, hj1⟩ := hJ
     have heaI : (pb + j8 + 8#64 - poolBase a.lxb).toNat = 4 * (2 + j8.toNat / 4) := by
-      rw [hpb', BitVec.add_assoc, off_eq, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+      rw [hpb', BitVec.add_assoc, off_eq, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
     have hokI : RdOK (pb + j8 + 8#64) 4 :=
-      RdOK.within hrdP (by rw [heaI]; simp only [poolBytes]; omega)
-    have hcell := hpok.2.2 (j8.toNat / 4) (by simp only [poolIdxN]; omega)
+      RdOK.within hrdP (by rw [heaI]; simp only [poolBytes]; lia)
+    have hcell := hpok.2.2 (j8.toNat / 4) (by simp only [poolIdxN]; lia)
     unfold idxCell at hcell
     have hoff32 : u32Of a.pws (2 + j8.toNat / 4) < 2 ^ 32 := Nat.mod_lt _ (by decide)
-    have hrdI := rdPool (S := s.regs.r14.toBitVec) (F := a.F) (W := a.pws) heaI (by omega)
+    have hrdI := rdPool (S := s.regs.r14.toBitVec) (F := a.F) (W := a.pws) heaI (by lia)
     generalize hoffd : u32Of a.pws (2 + j8.toNat / 4) = off at hcell hoff32 hrdI
     have hoffA : off % 4 = 0 ∧ off + 4 ≤ 16777216 := by
       rcases hcell with h0 | ⟨_, h2, h3, _⟩
-      · omega
+      · lia
       · have hb := hpok.2.1
         simp only [poolRec0, poolLimit] at hb
-        omega
+        lia
     have hsw : (BitVec.setWidth 64 (BitVec.ofNat 32 off)).toNat = off := by
-      rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
     have heaR : (pb + BitVec.setWidth 64 (BitVec.ofNat 32 off) - poolBase a.lxb).toNat = 4 * (off / 4) := by
-      rw [hpb', off_eq, hsw]; omega
+      rw [hpb', off_eq, hsw]; lia
     have hokR : RdOK (pb + BitVec.setWidth 64 (BitVec.ofNat 32 off)) 4 :=
-      RdOK.within hrdP (by rw [heaR]; simp only [poolBytes]; omega)
-    have hrdR := rdPool (S := s.regs.r14.toBitVec) (F := a.F) (W := a.pws) heaR (by omega)
+      RdOK.within hrdP (by rw [heaR]; simp only [poolBytes]; lia)
+    have hrdR := rdPool (S := s.regs.r14.toBitVec) (F := a.F) (W := a.pws) heaR (by lia)
     have hMW : a.n < MW := Nat.lt_trans hn32 (by decide)
     xrun hk stops ["inst_lr__pin"]
     ·
       xcut .nopool
       · exact hK.trans' ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
       · exact hm
-      · omega
+      · lia
     ·
       xcut .nopool
       · exact hK.trans' ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
       · exact hm
-      · omega
+      · lia
     ·
       rename_i hz heq _
       have hoff0 : off ≠ 0 := by
@@ -204,19 +204,19 @@ theorem r_nh (i : Nat) : (cuts a).Region (post a) (.nh i) := by
         rw [BitVec.toNat_ofNat, BitVec.toNat_setWidth, h10s] at e
         have hu : u32Of a.pws (off / 4) < 2 ^ 32 := Nat.mod_lt _ (by decide)
         unfold recN
-        omega
+        lia
       have hrbx : pb + BitVec.setWidth 64 (BitVec.ofNat 32 off) + 4#64 =
           poolBase a.lxb + BitVec.ofNat 64 (off + 4) := by
         rw [hpb', BitVec.add_assoc]
         have e : BitVec.setWidth 64 (BitVec.ofNat 32 off) + 4#64 = BitVec.ofNat 64 (off + 4) := by
           apply BitVec.eq_of_toNat_eq
-          rw [ap_add_toNat hsw (ap_lit_toNat (c := 4) (by omega)) (by omega), ap_lit_toNat (by omega)]
+          rw [ap_add_toNat hsw (ap_lit_toNat (c := 4) (by lia)) (by lia), ap_lit_toNat (by lia)]
         rw [e]
       xcut (.npc off 0)
       · exact ⟨hK.trans' ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hrec, hrn, hrbx, trivial,
-          by omega, fun i' h => absurd h (Nat.not_lt_zero _)⟩
+          by lia, fun i' h => absurd h (Nat.not_lt_zero _)⟩
       · exact hm
-      · omega
+      · lia
 
 end regions
 

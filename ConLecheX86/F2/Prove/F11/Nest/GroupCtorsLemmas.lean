@@ -118,19 +118,19 @@ theorem CsRep.append {c1 c2 : List (CValH × Nat)} {w1 w2 : List (BitVec 64)} (h
     (h2 : CsRep c2 w2) : CsRep (c1 ++ c2) (w1 ++ w2) := by
   obtain ⟨hl1, hj1⟩ := h1
   obtain ⟨hl2, hj2⟩ := h2
-  refine ⟨by simp [hl1, hl2]; omega, fun j hj => ?_⟩
+  refine ⟨by simp [hl1, hl2]; lia, fun j hj => ?_⟩
   rcases Nat.lt_or_ge j c1.length with h | h
   · obtain ⟨a1, a2, a3⟩ := hj1 j h
     rw [List.getElem_append_left h]
     refine ⟨?_, ?_, ?_⟩
-    · show (lo32 (w1 ++ w2) (3 * j)).toNat = _; rw [lo32_append_left _ (by omega)]; exact a1
-    · show (hi32 (w1 ++ w2) (3 * j)).toNat = _; rw [hi32_append_left _ (by omega)]; exact a2
-    · rw [lo32_append_left _ (by omega)]; exact a3
-  · have hj' : j - c1.length < c2.length := by simp at hj; omega
+    · show (lo32 (w1 ++ w2) (3 * j)).toNat = _; rw [lo32_append_left _ (by lia)]; exact a1
+    · show (hi32 (w1 ++ w2) (3 * j)).toNat = _; rw [hi32_append_left _ (by lia)]; exact a2
+    · rw [lo32_append_left _ (by lia)]; exact a3
+  · have hj' : j - c1.length < c2.length := by simp at hj; lia
     obtain ⟨a1, a2, a3⟩ := hj2 (j - c1.length) hj'
     rw [List.getElem_append_right h]
-    have e0 : 3 * j = w1.length + 3 * (j - c1.length) := by omega
-    have e1 : 3 * j + 1 = w1.length + (3 * (j - c1.length) + 1) := by omega
+    have e0 : 3 * j = w1.length + 3 * (j - c1.length) := by lia
+    have e1 : 3 * j + 1 = w1.length + (3 * (j - c1.length) + 1) := by lia
     refine ⟨?_, ?_, ?_⟩
     · show (lo32 (w1 ++ w2) (3 * j)).toNat = _; rw [e0, lo32_append_right]; exact a1
     · show (hi32 (w1 ++ w2) (3 * j)).toNat = _; rw [e0, hi32_append_right]; exact a2
@@ -147,13 +147,13 @@ theorem CsLps.append {Loc : BitVec 64 → List Handle → Prop} {c1 c2 : List (C
   · rw [List.getElem_append_left h]
     have := h1 j h
     rwa [show csLps (w1 ++ w2) j = csLps w1 j from by
-      simp only [csLps]; rw [getD_append_left _ (by rw [hr1.1]; omega)]]
-  · have hj' : j - c1.length < c2.length := by simp at hj; omega
+      simp only [csLps]; rw [getD_append_left _ (by rw [hr1.1]; lia)]]
+  · have hj' : j - c1.length < c2.length := by simp at hj; lia
     rw [List.getElem_append_right h]
     have := h2 (j - c1.length) hj'
     rwa [show csLps (w1 ++ w2) j = csLps w2 (j - c1.length) from by
       simp only [csLps]
-      rw [show 3 * j + 2 = w1.length + (3 * (j - c1.length) + 2) by rw [hr1.1]; omega,
+      rw [show 3 * j + 2 = w1.length + (3 * (j - c1.length) + 2) by rw [hr1.1]; lia,
         getD_append_right]]
 
 /-! ## The containers' CTS records in the room: a chain -/
@@ -261,7 +261,7 @@ theorem chain_size {lo : BitVec 64} {rs : List Rc} (h : ChainOK Loc lo rs) :
     have := ih h.2
     have h1 := h.1.2.2
     simp only [cwAll, List.map_cons, List.flatten_cons, List.length_append, List.length_cons, ctop] at this ⊢
-    omega
+    lia
 
 theorem cwAll_length {lo : BitVec 64} {rs : List Rc} (h : ChainOK Loc lo rs) :
     (cwAll rs).length = 3 * (csAll rs).length := (chain_rep h).1
@@ -318,25 +318,25 @@ theorem rcCells_region {lo : BitVec 64} {r : Rc} (h : RcOK Loc lo r) :
   obtain ⟨-, -, h1, h2⟩ := h
   have hr := r.r1.isLt
   unfold RcCells
-  have hw := words_region r.c (BitVec.ofNat 64 r.cs.length :: r.cw) (by simp; omega)
+  have hw := words_region r.c (BitVec.ofNat 64 r.cs.length :: r.cw) (by simp; lia)
   refine entails_trans (sepConj_mono_right (sepConj_mono_left hw)) ?_
   have hc8 : (r.c + BitVec.ofNat 64 (8 + 8 * r.cw.length)).toNat = r.c.toNat + 8 + 8 * r.cw.length := by
     rw [BitVec.toNat_add, BitVec.toNat_ofNat]
-    rw [Nat.mod_eq_of_lt (a := 8 + 8 * r.cw.length) (by omega), Nat.mod_eq_of_lt (by omega)]; omega
+    rw [Nat.mod_eq_of_lt (a := 8 + 8 * r.cw.length) (by lia), Nat.mod_eq_of_lt (by lia)]; lia
   simp only [List.length_cons]
-  rw [show 8 * (r.cw.length + 1) = (r.c + BitVec.ofNat 64 (8 + 8 * r.cw.length)).toNat - r.c.toNat by omega,
+  rw [show 8 * (r.cw.length + 1) = (r.c + BitVec.ofNat 64 (8 + 8 * r.cw.length)).toNat - r.c.toNat by lia,
     show r.r1.toNat - (r.c.toNat + 8 + 8 * r.cw.length) =
-      r.r1.toNat - (r.c + BitVec.ofNat 64 (8 + 8 * r.cw.length)).toNat by omega,
-    junk_join' (by omega) (by omega), junk_join' (by omega) (by omega)]
+      r.r1.toNat - (r.c + BitVec.ofNat 64 (8 + 8 * r.cw.length)).toNat by lia,
+    junk_join' (by lia) (by lia), junk_join' (by lia) (by lia)]
   exact entails_refl _
 where
   junk_join' {a b c : BitVec 64} (h1 : a.toNat ≤ b.toNat) (h2 : b.toNat ≤ c.toNat) :
       (memRegion a (b.toNat - a.toNat) ∗ memRegion b (c.toNat - b.toNat)) = memRegion a (c.toNat - a.toNat) := by
     have := c.isLt
-    have e : c.toNat - a.toNat = (b.toNat - a.toNat) + (c.toNat - b.toNat) := by omega
-    rw [e, memRegion_split _ _ _ (by omega)]
+    have e : c.toNat - a.toNat = (b.toNat - a.toNat) + (c.toNat - b.toNat) := by lia
+    rw [e, memRegion_split _ _ _ (by lia)]
     congr 2
-    apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; have := b.isLt; omega
+    apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; have := b.isLt; lia
 
 /-- Two adjacent spans of the room are one. -/
 theorem junk_join {a b c : BitVec 64} (h1 : a.toNat ≤ b.toNat) (h2 : b.toNat ≤ c.toNat) :
@@ -344,7 +344,7 @@ theorem junk_join {a b c : BitVec 64} (h1 : a.toNat ≤ b.toNat) (h2 : b.toNat �
   rcCells_region.junk_join' h1 h2
 
 theorem chain_le {lo : BitVec 64} {rs : List Rc} (h : ChainOK Loc lo rs) : lo.toNat ≤ (ctop lo rs).toNat := by
-  have := chain_size h; omega
+  have := chain_size h; lia
 
 /-- The chain's bytes are any bytes. -/
 theorem chain_region {lo : BitVec 64} {rs : List Rc} (h : ChainOK Loc lo rs) :
@@ -354,7 +354,7 @@ theorem chain_region {lo : BitVec 64} {rs : List Rc} (h : ChainOK Loc lo rs) :
   | cons q rs ih =>
     simp only [Chain, ctop]
     have hq := h.1
-    have h1 : lo.toNat ≤ q.r1.toNat := by have := hq.2.2.2; have := hq.2.2.1; omega
+    have h1 : lo.toNat ≤ q.r1.toNat := by have := hq.2.2.2; have := hq.2.2.1; lia
     have h2 := chain_le h.2
     refine entails_trans (sepConj_mono (rcCells_region hq) (ih h.2)) ?_
     rw [junk_join h1 h2]
@@ -367,7 +367,7 @@ theorem wordsRO_cell (a : BitVec 64) (ws : List (BitVec 64)) (j : Nat) (hj : j <
 
 theorem addr_idx' {a ea : BitVec 64} {off : Nat} (hk : (ea - a).toNat = off) (hal : off % 8 = 0) :
     ea = a + BitVec.ofNat 64 (8 * (off / 8)) := by
-  rw [X86WP.eq_add_of_toNat hk]; congr 2; omega
+  rw [X86WP.eq_add_of_toNat hk]; congr 2; lia
 
 /-- A load of any width at the start of a word of a read-only word list (the value: the word's low bits). -/
 @[xside] theorem MemRd.of_words64RO_in_low {P F : SepProp} {a ea : BitVec 64} {ws : List (BitVec 64)} {off : Nat}
@@ -434,7 +434,7 @@ theorem cwAll_take_le (rs : List Rc) {i : Nat} (h : i < rs.length) :
     (cwAll (rs.take i)).length + (rcAt rs i).cw.length ≤ (cwAll rs).length := by
   have e := congrArg List.length (cwAll_take_drop rs (i + 1))
   rw [cwAll_take_succ h, List.length_append, List.length_append] at e
-  omega
+  lia
 
 /-! ## The answer given back -/
 
@@ -461,15 +461,15 @@ theorem ctsOut_intro {lo A8 Rt rt' : BitVec 64} {aw : List (BitVec 64)} {rs : Li
   have hle := chain_le hc
   rw [hRt] at hle
   refine Entails.sepExists_right (cwAll rs) ?_
-  refine entails_trans ?_ (pure_intro ⟨chain_rep hc, chain_lps hc, by omega, by omega⟩)
-  rw [show rt'.toNat - (Rt.toNat + 8 + 8 * (cwAll rs).length) = 0 by omega, memRegion_zero, sepConj_emp,
+  refine entails_trans ?_ (pure_intro ⟨chain_rep hc, chain_lps hc, by lia, by lia⟩)
+  rw [show rt'.toNat - (Rt.toNat + 8 + 8 * (cwAll rs).length) = 0 by lia, memRegion_zero, sepConj_emp,
     pointsToWords64_cons]
-  have h1 : lo.toNat ≤ A8.toNat := by omega
+  have h1 : lo.toNat ≤ A8.toNat := by lia
   have hw := words_region lo aw hAw
   have hch := chain_region hc
   rw [hRt] at hch
   refine entails_trans ?_ (sepConj_mono_left (Entails.of_eq (junk_join h1 hle)))
-  rw [show A8.toNat - lo.toNat = 8 * aw.length by omega] at *
+  rw [show A8.toNat - lo.toNat = 8 * aw.length by lia] at *
   rw [← sepConj_assoc]
   exact sepConj_mono_left (sepConj_mono hw hch)
 

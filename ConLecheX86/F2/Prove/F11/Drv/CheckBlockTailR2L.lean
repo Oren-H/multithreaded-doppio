@@ -48,7 +48,7 @@ theorem classRecTysOk_length {mode : ConLeche.CheckMode} {fe : EnvV} {g : ClassG
         obtain ⟨rfl, _⟩ := ConLecheX86.Prove.F11.Drv.CheckBlockTail.R2L.pure_ok h
         have := ih h2
         simp only [List.length_cons]
-        omega
+        lia
 
 /-! ## 2. `classRecsRulesOk` -/
 
@@ -78,7 +78,7 @@ theorem classRecsRulesOk_length {mode : ConLeche.CheckMode} {feR : EnvV} {pushed
       obtain ⟨rfl, _⟩ := ConLecheX86.Prove.F11.Drv.CheckBlockTail.R2L.pure_ok h
       have := ih h3
       simp only [List.length_cons]
-      omega
+      lia
 
 /-! ## 3. `genRecCheck` and `checkBlockRec` -/
 

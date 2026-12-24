@@ -32,18 +32,18 @@ theorem TEnv.fp_toNat {x : Flat.Args} {t : MachineData} (h : TEnv x t) : (fp t).
   have := h.room
   have := t.regs.rsp.toBitVec.isLt
   unfold fp
-  rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 theorem TEnv.wr {x : Flat.Args} {t : MachineData} (h : TEnv x t) : WrOK (fp t) 241136 := by
   have h1 := h.fp_toNat
   have h2 := h.room
   refine h.area.2.2.within ?_
-  rw [BitVec.toNat_sub_of_le (by rw [BitVec.le_def]; omega)]; omega
+  rw [BitVec.toNat_sub_of_le (by rw [BitVec.le_def]; lia)]; lia
 
 theorem TEnv.frame {x : Flat.Args} {t : MachineData} (h : TEnv x t) : FrameOK (fp t) := by
   have h1 := h.fp_toNat
   have h2 := h.area.2.1
-  exact ⟨by omega, h.wr.within (by rw [BitVec.sub_self]; decide)⟩
+  exact ⟨by lia, h.wr.within (by rw [BitVec.sub_self]; decide)⟩
 
 /-- The saved registers and the return cell, at the frame's end. -/
 def Sav (F : BitVec 64) (ra : Int64) (t : MachineData) : SepProp :=
@@ -264,15 +264,15 @@ theorem TEnv.parts {x : Flat.Args} {t : MachineData} (hE : TEnv x t) : memRegion
   have h : ∀ (o a n : Nat), a + n ≤ 2 ^ 64 → memRegion (F + BitVec.ofNat 64 o) (a + n) = memRegion (F + BitVec.ofNat 64 o) a ∗ memRegion (F + BitVec.ofNat 64 (o + a)) n := fun o a n hn => by
     rw [memRegion_split _ a n hn, BitVec.add_assoc, ← BitVec.ofNat_add]
   have h0 : memRegion F (241096 + 32) = memRegion F 241096 ∗ memRegion (F + 241096#64) 32 := memRegion_split F 241096 32 (by decide)
-  rw [show t.regs.rsp.toBitVec.toNat - x.lo.toNat = (F.toNat - x.lo.toNat) + (241096 + 32) by omega, memRegion_split x.lo _ _ (by omega),
-    show x.lo + BitVec.ofNat 64 (F.toNat - x.lo.toNat) = F by apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega, h0,
+  rw [show t.regs.rsp.toBitVec.toNat - x.lo.toNat = (F.toNat - x.lo.toNat) + (241096 + 32) by lia, memRegion_split x.lo _ _ (by lia),
+    show x.lo + BitVec.ofNat 64 (F.toNat - x.lo.toNat) = F by apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia, h0,
     show (32 : Nat) = 8 + (8 + (8 + 8)) from rfl, h 241096 8 24 (by decide), show (24 : Nat) = 8 + 16 from rfl, h 241104 8 16 (by decide), show (16 : Nat) = 8 + 8 from rfl, h 241112 8 8 (by decide)]
 
 /-- The memory at the return. -/
 theorem mem_back {x : Flat.Args} {t : MachineData} (hE : TEnv x t) (R : SepProp) (ra : Int64) :
     OM x (fp t) (Sav (fp t) ra t ∗ R) ⊢ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗ (Flat.Cells x t.regs.rsp.toBitVec ∗ R) := by
   unfold OM Sav Flat.Cells
-  rw [memRegion_zero, emp_sepConj, hE.parts, show fp t + 241128#64 = t.regs.rsp.toBitVec by unfold fp; bv_omega]
+  rw [memRegion_zero, emp_sepConj, hE.parts, show fp t + 241128#64 = t.regs.rsp.toBitVec by unfold fp; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   refine entails_trans (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pointsTo64_memRegion _ _)
     (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono_left (pointsTo64_memRegion _ _))))))))) ?_
   xent
@@ -293,9 +293,9 @@ theorem call_go {x : Flat.Args} {t : MachineData} (hE : TEnv x t) (hgo : goC.Mee
   have hroom := hE.room
   have hrs : s.regs.rsp.toBitVec.toNat = (fp t).toNat := by rw [hs.sp]
   have harb : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := hE.area.below (n := 241136) (by omega)
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 241136 = s.regs.rsp.toBitVec - 8#64 by rw [hs.sp]; unfold fp; bv_omega] at this
-  refine wpS_callP hgo (⟨⟨x.B, x.st, x.us⟩, fp t, f, 1000, σ, h, l⟩ : GoA) x.lo (F := Own (fp t) v a b ∗ K) ?_ hs.df harb (by show x.lo.toNat + goNeed 1000 + 8 ≤ _; unfold goNeed; omega)
+    have := hE.area.below (n := 241136) (by lia)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 241136 = s.regs.rsp.toBitVec - 8#64 by rw [hs.sp]; unfold fp; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
+  refine wpS_callP hgo (⟨⟨x.B, x.st, x.us⟩, fp t, f, 1000, σ, h, l⟩ : GoA) x.lo (F := Own (fp t) v a b ∗ K) ?_ hs.df harb (by show x.lo.toNat + goNeed 1000 + 8 ≤ _; unfold goNeed; lia)
     ⟨hE.frame, ⟨hE.wf, hE.ar, hE.rd⟩, hs.rbp, by show s.regs.r15.toBitVec = x.B; rw [hs.r15]; exact hE.r15, hdi, hdl, h12, h13, hst, hok⟩ ?_
   · rw [hs.sp, show goC.mem (⟨⟨x.B, x.st, x.us⟩, fp t, f, 1000, σ, h, l⟩ : GoA) = X86WP.Heap.pointsToWords32 x.B x.us ∗ FrM (fp t) f from rfl]
     unfold BM; xent
@@ -318,16 +318,16 @@ theorem call_below {x : Flat.Args} {t : MachineData} (hE : TEnv x t) (hbe : belo
   have hroom := hE.room
   have hFt := hE.frame.top
   have hrs : s.regs.rsp.toBitVec.toNat = (fp t).toNat := by rw [hs.sp]
-  have hPt : (fp t + 33096#64).toNat = (fp t).toNat + 33096 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have hPw : WrOK (fp t + 33096#64) 208000 := hE.frame.wr.within (by rw [show fp t + 33096#64 - fp t = 33096#64 by bv_omega]; decide)
+  have hPt : (fp t + 33096#64).toNat = (fp t).toNat + 33096 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  have hPw : WrOK (fp t + 33096#64) 208000 := hE.frame.wr.within (by rw [show fp t + 33096#64 - fp t = 33096#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]; decide)
   have harb : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := hE.area.below (n := 241136) (by omega)
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 241136 = s.regs.rsp.toBitVec - 8#64 by rw [hs.sp]; unfold fp; bv_omega] at this
+    have := hE.area.below (n := 241136) (by lia)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 241136 = s.regs.rsp.toBitVec - 8#64 by rw [hs.sp]; unfold fp; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
   refine wpS_callP hbe (⟨fp t + 33096#64, f.W, p.1, p.2 - p.1, q.1, q.2 - q.1, n⟩ : BelowA) x.lo
     (F := (Limits (fp t) ∗ Tab (fp t) f.bits f.tab ∗ ((fp t + 288#64) ↦₃₂ f.left) ∗ ((fp t + 292#64) ↦₃₂ f.dep) ∗ ((fp t + 296#64) ↦₃₂ f.np)) ∗ Own (fp t) v a b ∗ X86WP.Heap.pointsToWords32 x.B x.us ∗ K)
-    ?_ hs.df harb (by show x.lo.toNat + 8 + 8 ≤ _; omega)
-    ⟨⟨hl.W, by show 0 < (fp t + 33096#64).toNat; omega, by show (fp t + 33096#64).toNat + 208000 < 2 ^ 64; omega, hPw⟩, hdi, by show s.regs.rsi.toBitVec = At _ (p.1 + (p.2 - p.1)); rw [Nat.add_sub_cancel' hp]; exact hsi, hdx,
-      by show s.regs.rcx.toBitVec = At _ (q.1 + (q.2 - q.1)); rw [Nat.add_sub_cancel' hq]; exact hcx, by show p.1 + (p.2 - p.1) ≤ 5200; omega, by show q.1 + (q.2 - q.1) ≤ 5200; omega, h13⟩ ?_
+    ?_ hs.df harb (by show x.lo.toNat + 8 + 8 ≤ _; lia)
+    ⟨⟨hl.W, by show 0 < (fp t + 33096#64).toNat; lia, by show (fp t + 33096#64).toNat + 208000 < 2 ^ 64; lia, hPw⟩, hdi, by show s.regs.rsi.toBitVec = At _ (p.1 + (p.2 - p.1)); rw [Nat.add_sub_cancel' hp]; exact hsi, hdx,
+      by show s.regs.rcx.toBitVec = At _ (q.1 + (q.2 - q.1)); rw [Nat.add_sub_cancel' hq]; exact hcx, by show p.1 + (p.2 - p.1) ≤ 5200; lia, by show q.1 + (q.2 - q.1) ≤ 5200; lia, h13⟩ ?_
   · rw [hs.sp, show belowC.mem (⟨fp t + 33096#64, f.W, p.1, p.2 - p.1, q.1, q.2 - q.1, n⟩ : BelowA) = ((fp t + 33096#64) ↦₆₄* f.W) from rfl]
     unfold BM FrM; xent
   · intro y s' ⟨h12, hr⟩

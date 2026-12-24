@@ -141,7 +141,7 @@ theorem ExitPost.ret {v S : BitVec 64} {w : Saved} {ra : BitVec 64} {F : SepProp
   · exact u64_eq (h13.trans w13)
   · exact u64_eq (h14.trans w14)
   · exact u64_eq (h15.trans w15)
-  · apply sysv_ret_mem (by omega)
+  · apply sysv_ret_mem (by lia)
     rw [memRegion_zero, emp_sepConj]
     rw [wsp] at hm
     refine SepProp.Satisfies.mono ?_ hm

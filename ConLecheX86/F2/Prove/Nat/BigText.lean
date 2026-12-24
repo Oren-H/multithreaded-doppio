@@ -26,7 +26,7 @@ model's result of `op` on `n1` and `n2` (a made natural literal, the two bool wo
 itself, the store unchanged), con-leche refusing neither the operation nor the result; or it stops at one of the
 three give-ups (`cl_reject`, `cl_decline`, `cl_exhausted`) with the caller's frame kept. Stack room `dg + 48`
 whenever every function it calls meets its contract with room `dg`. -/
-theorem nat_big_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.nat_big k) (dg : Nat)
+theorem nat_big_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.nat_big k) (dg : Nat)
     (hdg : dg + 48 < 2 ^ 64)
     (hview : ConLecheX86.F2.Prove.Nat.View.viewC.Meets dg (Kraken.Labels.label! "nat_view"))
     (hadd : ConLecheX86.Pilot.natAddC.Meets dg (Kraken.Labels.label! "pilot_nat_add"))

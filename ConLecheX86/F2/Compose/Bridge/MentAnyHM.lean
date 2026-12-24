@@ -52,12 +52,12 @@ theorem mentionsAnyHIC_of_mentAnyCM {L2 : Lim2} (M : ConLecheX86.F2.Prove.F0.Lay
     rw [e, h14']
   have hhs : 24 < y.x.hs.length := by
     have := hsLen_of_hOKW (fe := y.fe) (st := y.σ.store) (hs := y.x.hs) hrep.2.2.2.1
-    omega
+    lia
   have hcell := ConLecheX86.Prove.Store.words32_cell (y.S + 8192#64) y.x.hs 24 hhs
-  rw [show y.S + 8192#64 + BitVec.ofNat 64 (4 * 24) = y.S + 8288#64 by bv_omega] at hcell
+  rw [show y.S + 8192#64 + BitVec.ofNat 64 (4 * 24) = y.S + 8288#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at hcell
   have hrd24 : RdOK (y.S + 8288#64) 4 := by
-    have := hka.2.2.2.1.sub 96 4 (by omega)
-    rwa [show y.S + 8192#64 + BitVec.ofNat 64 96 = y.S + 8288#64 by bv_omega] at this
+    have := hka.2.2.2.1.sub 96 4 (by lia)
+    rwa [show y.S + 8192#64 + BitVec.ofNat 64 96 = y.S + 8288#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
   obtain ⟨Rk, hR⟩ := kept_splitM M y.S y.B y.x.kept
   have hR0 : ConLecheX86.F2.Prove.View.WholeM.keptCellsW M y.S y.B y.x.kept = (Rk ∗ walkW y.S y.x.kept) := hR y.x.kept.gen y.x.kept.walk
   refine ⟨⟨⟨y.σ.store, y.x.img.us, y.lim, y.x.kept.gen, y.x.kept.wb, y.x.kept.walk, y.lo⟩,
@@ -86,24 +86,24 @@ theorem mentionsAnyHIC_of_mentAnyCM {L2 : Lim2} (M : ConLecheX86.F2.Prove.F0.Lay
     · show (y.σ.store.viewE? t.noMem.regs.rdx.toBitVec.toNat).isSome
       rw [hdx]; exact hlive
     · show y.lo.toNat + 48 ≤ y.lim.toNat
-      unfold cStackSlack at hslack; omega
+      unfold cStackSlack at hslack; lia
     · show t.noMem.regs.rsi.toBitVec = BitVec.ofNat 64 [y.x.hs.getD 24 0#32].length
       apply BitVec.eq_of_toNat_eq
       rw [hsi]; rfl
     · show 1 < 2 ^ 60
       decide
     · show y.lo.toNat + 32 ≤ t.noMem.regs.rsp.toBitVec.toNat
-      omega
+      lia
   ·
     refine ⟨⟨?_, ?_, ?_, ?_, ?_, harea⟩, ?_⟩
     · show RdOK t.noMem.regs.r15.toBitVec (4 * y.x.img.us.length)
       rw [h15]; exact hka.1.2.1
     · show RdOK (t.noMem.regs.r14.toBitVec + 56#64) 8
-      rw [h14]; exact RdOK.of_wr (hka.1.1.sub 56 8 (by omega))
+      rw [h14]; exact RdOK.of_wr (hka.1.1.sub 56 8 (by lia))
     · show WrOK (t.noMem.regs.r14.toBitVec + 532#64) 4
-      rw [h14]; exact hka.1.1.sub 532 4 (by omega)
+      rw [h14]; exact hka.1.1.sub 532 4 (by lia)
     · show RdOK (t.noMem.regs.r14.toBitVec + 928#64) 8
-      rw [h14]; exact RdOK.of_wr (hka.1.1.sub 928 8 (by omega))
+      rw [h14]; exact RdOK.of_wr (hka.1.1.sub 928 8 (by lia))
     · show WrOK y.x.kept.wb (8 * aWords)
       rw [← hwl]; first | exact hka.2.2.2.2.2.2.2.2.2 | exact hka.2.2.2.2.2.2.2.2.2.1
     · show RdOK t.noMem.regs.rdi.toBitVec (4 * [y.x.hs.getD 24 0#32].length)

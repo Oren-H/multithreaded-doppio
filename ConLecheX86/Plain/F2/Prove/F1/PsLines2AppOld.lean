@@ -34,7 +34,7 @@ omit [XHost] in
 /-- The counter's fact holds for a lower top and more room. -/
 theorem CntOK.mono {ls : List (List UInt8)} {k top limit room ne cap top' room' : Nat} {c : BitVec 64} (h : CntOK ls k top limit room ne cap c)
     (h1 : top' ≤ top) (h2 : room ≤ room') : CntOK ls k top' limit room' ne cap c :=
-  ⟨h.low, h.bytes, fun h0 => by have := h.arena h0; omega, fun h0 => by have := h.slots h0; omega, h.ids⟩
+  ⟨h.low, h.bytes, fun h0 => by have := h.arena h0; lia, fun h0 => by have := h.slots h0; lia, h.ids⟩
 
 /-- The maker's ghost for the application of the ids `f` and `a`: their handles as the map holds them. -/
 abbrev runX (p : PState) (q : PImg V (withTab W)) (a f : Nat) : ConLecheX86.F2.Prove.Store.MkApp.Args := ⟨p.st, q.img, (exAt q.ids f).toNat, (exAt q.ids a).toNat⟩
@@ -67,10 +67,10 @@ theorem RunF.ad (h : RunF LG room dc x t j p q g a f s) : (p.st.decodeE (exAt q.
   exact h.img.exDec _ (Array.getElem_mem h.a_lt)
 
 theorem RunF.di (h : RunF LG room dc x t j p q g a f s) : s.regs.rdi.toBitVec.toNat = (exAt q.ids f).toNat := by
-  rw [h.rdi, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (exAt q.ids f).isLt; omega)]
+  rw [h.rdi, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (exAt q.ids f).isLt; lia)]
 
 theorem RunF.si (h : RunF LG room dc x t j p q g a f s) : s.regs.rsi.toBitVec.toNat = (exAt q.ids a).toNat := by
-  rw [h.rsi, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (exAt q.ids a).isLt; omega)]
+  rw [h.rsi, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (exAt q.ids a).isLt; lia)]
 
 /-- **The node stands**: from the look-up's result to `ps_plain__run_made`. -/
 theorem RunF.made {T : MachineState → Prop} (hV : TablesKeep2 V) (hLG : LGKeep LG) (hrun : RunMadeH LG room dc x R ra t j p q T)
@@ -95,7 +95,7 @@ theorem RunF.made {T : MachineState → Prop} (hV : TablesKeep2 V) (hLG : LGKeep
   obtain ⟨ea, hea⟩ := Option.isSome_iff_exists.1 (hio.exDec _ (Array.getElem_mem ha))
   obtain ⟨-, hX, hdec⟩ := ConLecheX86.Link.mkApp2_spec hio.st.wf hef hea hmk
   have hentry : p.exprs.size < q.ids.cap → exprEntryF2 p p.exprs.size (.app f a) = .ok { p with st := st', exprs := p.exprs.push n } := fun hc =>
-    ConLecheX86.F2.Prove.F1.Apply.exprEntryF2_app rfl (by omega) hf ha hmk
+    ConLecheX86.F2.Prove.F1.Apply.exprEntryF2_app rfl (by lia) hf ha hmk
   have hM : MadeOK room x t.regs.r14.toBitVec j p q (.app f a) n { p with st := st', exprs := p.exprs.push n } ⟨img', q.vi, q.ids, q.wi⟩ :=
     { lt := h.lt, step := h.step, entry := hentry, exprs := rfl, names := rfl, levels := rfl, img := hok'
       vok := hV.app hmk hio.st hok' hgr hok.2.1, vacc := hacc.2.1, dec := by rw [hdec]; rfl, ids := rfl, wi := rfl, grow := hgr }
@@ -122,7 +122,7 @@ theorem low32_zext (v : BitVec 32) : BitVec.setWidth 32 (BitVec.setWidth 64 v) =
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth]
   have := v.isLt
-  omega
+  lia
 
 /-- What the probe's cuts keep: the key in `r9`, T_APP's base in `r8`, the slot in `rdx`, the `d`-th place of the key's path; the slots before it hold other nodes, and the
 application does not stand behind the younger child. The walker's two registers are beside it (`Walk`). -/
@@ -184,8 +184,8 @@ theorem or_old : (orcuts LG room dc x R ra t j p q g a f).Region (fun st => Runs
   have hkey := key_regs hF.di hF.si hf32 ha32
   have hws : q.img.us.length ≤ 2 ^ 32 := hok.arena.len ▸ hok.wf2.cap_le
   have hrd := Behind.behind_read hok hF.fd hF.ad hne
-  have hb64 : s.regs.rax.toBitVec.toNat + 1 + 1 < q.img.us.length := by rw [hax]; omega
-  have hb0 : s.regs.rax.toBitVec.toNat < q.img.us.length := by omega
+  have hb64 : s.regs.rax.toBitVec.toNat + 1 + 1 < q.img.us.length := by rw [hax]; lia
+  have hb0 : s.regs.rax.toBitVec.toNat < q.img.us.length := by lia
   simp only [LoopMem, PCells, toW, StoreCells2, HotCellsApp2]
   rw [← h14, ← h15]
   xstep 4
@@ -221,9 +221,9 @@ theorem or_beh : (orcuts LG room dc x R ra t j p q g a f).Region (fun st => Runs
   have hws : q.img.us.length ≤ 2 ^ 32 := hok.arena.len ▸ hok.wf2.cap_le
   have hrd := Behind.behind_read hok hF.fd hF.ad hne
   have hiM : (s.regs.rax.toBitVec * 4#64 - 12#64).toNat / 4 = max (exAt q.ids f).toNat (exAt q.ids a).toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_mul, BitVec.toNat_ofNat, hax]; omega
-  have hb0 : s.regs.rax.toBitVec.toNat < q.img.us.length := by omega
-  have hb3 : 3 ≤ s.regs.rax.toBitVec.toNat := by omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_mul, BitVec.toNat_ofNat, hax]; lia
+  have hb0 : s.regs.rax.toBitVec.toNat < q.img.us.length := by lia
+  have hb3 : 3 ≤ s.regs.rax.toBitVec.toNat := by lia
   simp only [LoopMem, PCells, toW, StoreCells2, HotCellsApp2]
   rw [← h14, ← h15]
   xrun hk stops ["ps_plain__run_made"]
@@ -279,7 +279,7 @@ theorem or_tab : (orcuts LG room dc x R ra t j p q g a f).Region (fun st => Runs
   have hlen : q.img.tapp.slots.length = q.img.tapp.n := hok.tapp.len
   have hidx : (r * 4#64).toNat / 4 = (runX p q a f).slotAt 0 := by
     rw [BitVec.toNat_mul, hdx]; simp only [BitVec.toNat_ofNat]
-    omega
+    lia
   generalize hv : q.img.tapp.slots.getD ((r * 4#64).toNat / 4) 0#32 = v
   have hslot : q.img.tapp.slot ((runX p q a f).slotAt 0) = (BitVec.setWidth 64 v).toNat := by
     rw [zext_toNat, ← hv, hidx]; rfl
@@ -289,18 +289,18 @@ theorem or_tab : (orcuts LG room dc x R ra t j p q g a f).Region (fun st => Runs
   ·
     rename_i hz
     xcut (.miss 0)
-    · exact ⟨hF.same, ⟨hr9, rfl, hdx, by unfold seqLen4; omega, fun e he => absurd he (Nat.not_lt_zero e), hnb⟩, by rw [hslot, hz]; rfl⟩
+    · exact ⟨hF.same, ⟨hr9, rfl, hdx, by unfold seqLen4; lia, fun e he => absurd he (Nat.not_lt_zero e), hnb⟩, by rw [hslot, hz]; rfl⟩
     · simp only [LoopMem, PCells, toW, StoreCells2, HotCellsApp2]; rw [← h14, ← h15]; xsep hm
   ·
     rename_i hnz
     xcut (.same 0)
-    · exact ⟨hF.same, ⟨hr9, rfl, hdx, by unfold seqLen4; omega, fun e he => absurd he (Nat.not_lt_zero e), hnb⟩,
+    · exact ⟨hF.same, ⟨hr9, rfl, hdx, by unfold seqLen4; lia, fun e he => absurd he (Nat.not_lt_zero e), hnb⟩,
         ⟨hr9, left4_zero.symm⟩, hslot.symm,
         by rw [hslot, zext_toNat]; exact slot_ne_of_beq hnz⟩
     · simp only [LoopMem, PCells, toW, StoreCells2, HotCellsApp2]; rw [← h14, ← h15]; xsep hm
     · show 3 * (seqLen4 q.img.tapp - 0) + 1 < 2 ^ 64 + 1
       have := hok.tapp.seqLen_lt
-      omega
+      lia
 
 set_option maxHeartbeats 4000000 in
 include hLG hV hrun in
@@ -316,7 +316,7 @@ theorem or_same (d : Nat) : (orcuts LG room dc x R ra t j p q g a f).Region (fun
   have hpow : q.img.tapp.n ≤ 2 ^ 56 := Nat.pow_le_pow_right (by decide) hok.tapp.lg_le
   have hws : q.img.us.length ≤ 2 ^ 32 := hok.arena.len ▸ hok.wf2.cap_le
   have hrdf := MkApp.kid_facts2 hok hF.fd
-  have hsl := MkApp.slot_facts2 hok (by omega)
+  have hsl := MkApp.slot_facts2 hok (by lia)
   have hwT : WrOK s.regs.r8.toBitVec (4 * q.img.tapp.n) := by rw [hr8]; exact hwA
   have h3 : s.regs.rax.toBitVec.toNat + 3 ≤ q.img.us.length := by rw [hax]; exact hsl _ (slotSeq_lt _ _ _)
   simp only [LoopMem, PCells, toW, StoreCells2, HotCellsApp2]
@@ -357,7 +357,7 @@ theorem or_same (d : Nat) : (orcuts LG room dc x R ra t j p q g a f).Region (fun
       · rw [hr8] at hm
         simp only [LoopMem, PCells, toW, StoreCells2, HotCellsApp2]; rw [← h14, ← h15]; xsep hm
       · show 3 * (seqLen4 q.img.tapp - d) < 3 * (seqLen4 q.img.tapp - d) + 1
-        omega
+        lia
     ·
       have h4 : (BitVec.setWidth 8 (left4 (d + 1)) &&& 3#8 == 0#8) = false := by with_reducible assumption
       obtain ⟨hX, hY⟩ := step_on hok.tapp (k := (runX p q a f).k) hdx0 h4
@@ -366,7 +366,7 @@ theorem or_same (d : Nat) : (orcuts LG room dc x R ra t j p q g a f).Region (fun
       · rw [hr8] at hm
         simp only [LoopMem, PCells, toW, StoreCells2, HotCellsApp2]; rw [← h14, ← h15]; xsep hm
       · show 3 * (seqLen4 q.img.tapp - (d + 1)) + 2 < 3 * (seqLen4 q.img.tapp - d) + 1
-        omega
+        lia
 
 set_option maxHeartbeats 4000000 in
 /-- Where a place ends: the key's next place, one of the places 1 to 3 or a further one, or behind the last one the ring. -/
@@ -378,7 +378,7 @@ theorem or_far (d : Nat) : (orcuts LG room dc x R ra t j p q g a f).Region (fun 
   have hok := hF.img.st
   obtain ⟨hwS, hwB, hwA, hwL, hwP⟩ := hF.acc
   have h32 := hok.tapp.seqLen_lt
-  have h1n : d + 1 < 2 ^ 32 := by omega
+  have h1n : d + 1 < 2 ^ 32 := by lia
   simp only [LoopMem, PCells, toW, StoreCells2, HotCellsApp2]
   rw [← h14, ← h15]
   xstep 2
@@ -395,7 +395,7 @@ theorem or_far (d : Nat) : (orcuts LG room dc x R ra t j p q g a f).Region (fun 
     · exact ⟨hF.same, ⟨hr9, hr8, hX, hd1, hb1, hnb⟩, h11.trans hY, hcx⟩
     · simp only [LoopMem, PCells, toW, StoreCells2, HotCellsApp2]; rw [← h14, ← h15]; xsep hm
     · show 3 * (seqLen4 q.img.tapp - (d + 1)) + 2 < 3 * (seqLen4 q.img.tapp - d)
-      omega
+      lia
   ·
     have ha : (256#32).ult (left4 (d + 1)) = false := by with_reducible assumption
     have hr := step_key (F ()).1 h1n h4 ha
@@ -415,7 +415,7 @@ theorem or_far (d : Nat) : (orcuts LG room dc x R ra t j p q g a f).Region (fun 
       · exact ⟨hF.same, ⟨hr9, hr8, hdx, hd1, hb1, hnb⟩, G (), hcx⟩
       · simp only [LoopMem, PCells, toW, StoreCells2, HotCellsApp2]; rw [← h14, ← h15]; xsep hm
       · show 3 * (seqLen4 q.img.tapp - (d + 1)) + 2 < 3 * (seqLen4 q.img.tapp - d)
-        omega
+        lia
     ·
       have hb' : (left4 (d + 1)).ult 248#32 = false := by rw [← (F ()).2.2.2]; with_reducible assumption
       have hdx := step_near hok.tapp hr h1n h4 ha hb'
@@ -427,7 +427,7 @@ theorem or_far (d : Nat) : (orcuts LG room dc x R ra t j p q g a f).Region (fun 
       · exact ⟨hF.same, ⟨hr9, hr8, hdx, hd1, hb1, hnb⟩, G (), hcx⟩
       · simp only [LoopMem, PCells, toW, StoreCells2, HotCellsApp2]; rw [← h14, ← h15]; xsep hm
       · show 3 * (seqLen4 q.img.tapp - (d + 1)) + 2 < 3 * (seqLen4 q.img.tapp - d)
-        omega
+        lia
 
 set_option maxHeartbeats 4000000 in
 /-- The look at the `d`-th place: a node there, or none. -/
@@ -444,7 +444,7 @@ theorem or_look (d : Nat) : (orcuts LG room dc x R ra t j p q g a f).Region (fun
   have hlen : q.img.tapp.slots.length = q.img.tapp.n := hok.tapp.len
   have hidx : (s.regs.rdx.toBitVec * 4#64).toNat / 4 = (runX p q a f).slotAt d := by
     rw [BitVec.toNat_mul, hdx]; simp only [BitVec.toNat_ofNat]
-    omega
+    lia
   simp only [LoopMem, PCells, toW, StoreCells2, HotCellsApp2]
   rw [← h14, ← h15, ← hr8]
   obtain ⟨v, hv⟩ : ∃ v, q.img.tapp.slots.getD ((s.regs.rdx.toBitVec * 4#64).toNat / 4) 0#32 = v := ⟨_, rfl⟩
@@ -459,7 +459,7 @@ theorem or_look (d : Nat) : (orcuts LG room dc x R ra t j p q g a f).Region (fun
     · rw [hr8] at hm
       simp only [LoopMem, PCells, toW, StoreCells2, HotCellsApp2]; rw [← h14, ← h15]; xsep hm
     · show 3 * (seqLen4 q.img.tapp - d) + 1 < 3 * (seqLen4 q.img.tapp - d) + 2
-      omega
+      lia
   ·
     rename_i hz
     xcut (.miss d)
@@ -467,7 +467,7 @@ theorem or_look (d : Nat) : (orcuts LG room dc x R ra t j p q g a f).Region (fun
     · rw [hr8] at hm
       simp only [LoopMem, PCells, toW, StoreCells2, HotCellsApp2]; rw [← h14, ← h15]; xsep hm
     · show 0 < 3 * (seqLen4 q.img.tapp - d) + 2
-      omega
+      lia
 
 set_option maxHeartbeats 4000000 in
 include hLG hV hrun in
@@ -491,16 +491,16 @@ theorem or_miss (d : Nat) : (orcuts LG room dc x R ra t j p q g a f).Region (fun
   have hpow : q.img.tapp.n ≤ 2 ^ 56 := Nat.pow_le_pow_right (by decide) hok.tapp.lg_le
   have hidx : (s.regs.rdx.toBitVec * 4#64).toNat / 4 = (runX p q a f).slotAt d := by
     rw [BitVec.toNat_mul, hdx]; simp only [BitVec.toNat_ofNat]
-    omega
+    lia
   have hl := hok.tapp.limit_lt
   have hlimw : q.img.limit = q.img.us.length := hok.limit.trans hok.arena.len.symm
-  have htop3 : q.img.top + 3 ≤ q.img.us.length := by omega
-  have htop2 : 2 ≤ q.img.top := by have h2 := hok.wf2.top_two; have ht := hok.top; omega
+  have htop3 : q.img.top + 3 ≤ q.img.us.length := by lia
+  have htop2 : 2 ≤ q.img.top := by have h2 := hok.wf2.top_two; have ht := hok.top; lia
   have htopN : (BitVec.ofNat 64 q.img.top).toNat = q.img.top := by
-    rw [BitVec.toNat_ofNat]; omega
-  have hTW : WrOK (s.regs.r15.toBitVec + BitVec.ofNat 64 q.img.top * 4#64) (4 * (q.img.us.length - q.img.top)) := hwP.2.unit htopN hok.floor (by omega) hws
-  have hTW4 : WrOK (s.regs.r15.toBitVec + BitVec.ofNat 64 q.img.top * 4#64 + 4#64) 8 := WrOK.sub hTW 4 8 (by omega)
-  have hTW0 : WrOK (s.regs.r15.toBitVec + BitVec.ofNat 64 q.img.top * 4#64) 4 := wr_less hTW (by omega)
+    rw [BitVec.toNat_ofNat]; lia
+  have hTW : WrOK (s.regs.r15.toBitVec + BitVec.ofNat 64 q.img.top * 4#64) (4 * (q.img.us.length - q.img.top)) := hwP.2.unit htopN hok.floor (by lia) hws
+  have hTW4 : WrOK (s.regs.r15.toBitVec + BitVec.ofNat 64 q.img.top * 4#64 + 4#64) 8 := WrOK.sub hTW 4 8 (by lia)
+  have hTW0 : WrOK (s.regs.r15.toBitVec + BitVec.ofNat 64 q.img.top * 4#64) 4 := wr_less hTW (by lia)
   simp only [LoopMem, PCells, toW, StoreCells2, HotCellsApp2]
   rw [← h14, ← h15, ← hr8]
   xrun hk stops ["ps_plain__run_made"]
@@ -510,11 +510,11 @@ theorem or_miss (d : Nat) : (orcuts LG room dc x R ra t j p q g a f).Region (fun
   obtain ⟨st', hmk, hok'⟩ := hok.miss_app hF.fd hF.ad hmiss hroom' hz (fun e he => (hprev e he).1) hlim
     (hdrApp5_ok hok.arena hF.fd hF.ad) (hdrApp5_fvr _ _ _)
   refine exit_end fun m hm => hF.made hV hLG hrun hmk hok' (Grow2.miss _ _ _ _ _) (Nat.le_refl _) rfl
-    (by show _ ≤ q.img.tapp.limit - (q.img.tapp.count + 1); omega) rfl rfl rfl rfl
+    (by show _ ≤ q.img.tapp.limit - (q.img.tapp.count + 1); lia) rfl rfl rfl rfl
     ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl (by show (BitVec.ofNat 64 q.img.top).toNat = _; rw [htopN, hok.top]) ?_
   show Satisfies (LoopMem dc x R ra t (⟨_, q.vi, q.ids, q.wi⟩ : PImg V (withTab W)) g s.regs.rsp.toBitVec) m
-  rw [hr9, pack_loU, pack_hiU hf32, hdi, hsi, htopN, hdr3_fold, hidx, sw32_ofNat (by omega),
-    ofNat_add_ofNat, hr8, room_sub1 hlim (by omega)] at hm
+  rw [hr9, pack_loU, pack_hiU hf32, hdi, hsi, htopN, hdr3_fold, hidx, sw32_ofNat (by lia),
+    ofNat_add_ofNat, hr8, room_sub1 hlim (by lia)] at hm
   simp only [LoopMem, PCells, toW, StoreCells2, HotCellsApp2, missImg2, HotImg.put_n, put_base, put_count,
     put_limit, put_near, put_slots]
   rw [← h14, ← h15]

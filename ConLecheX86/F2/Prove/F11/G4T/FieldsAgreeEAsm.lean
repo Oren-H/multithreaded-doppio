@@ -80,7 +80,7 @@ theorem fa_meets_text_of_LE {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_c
     (hna : (nodesAgreeEC T nn).Meets 0 (Kraken.Labels.label! "ib_class_nodes_agree")) :
     (fieldsAgreeEC T nd).Meets 0 (Kraken.Labels.label! "ib_class_fields_agree") :=
   have hk' : XInfixAt ConLecheX86.F2.Prove.F11.G4T.FieldsAgree.faCode k := XInfixAt.append_left (b := ConLecheX86.F2.Prove.F11.G4T.FieldsAgree.naCode) (ConLecheX86.F2.Prove.F11.G4T.FieldsAgree.code_split ▸ code_eq_text ▸ hk)
-  fa_meets_of_regionsE T hk' nd (by omega) hL (fr_stripE T hk' nd ndt ht hsp hta) (spine_regionE T hk' nd nn hn hna)
+  fa_meets_of_regionsE T hk' nd (by lia) hL (fr_stripE T hk' nd ndt ht hsp hta) (spine_regionE T hk' nd nn hn hna)
 
 theorem fa_meets_text_of_LE2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_class_fields_agree k)
     (nd nn ndt nd1 nd2 : Nat) (hn : 64 + nn ≤ nd) (ht : ndt + 112 ≤ nd) (hn1 : 64 + nd1 ≤ nn)

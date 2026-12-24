@@ -57,9 +57,9 @@ theorem getD_entry {k : Nat} (hk : XInfixAt code k) (nb : Nat)
   obtain ⟨h14, h15, ⟨hdi, hsi, hdx, hlive⟩, hrep, hφ, hlim, hneed, hroom⟩ := id hargs
   obtain ⟨hka, hra, -, harea⟩ := id hacc
   have hneed' : a.lo.toNat + (nb + 16) ≤ s.regs.rsp.toBitVec.toNat := hneed
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 16) (by omega)
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 16) (by lia)
   have hr8 : RdOK s.regs.rsp.toBitVec 8 := RdOK.within hsr (by
-    rw [show s.regs.rsp.toBitVec - (s.regs.rsp.toBitVec - 16#64) = 16#64 by bv_omega]; decide)
+    rw [show s.regs.rsp.toBitVec - (s.regs.rsp.toBitVec - 16#64) = 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]; decide)
   have hfacts : (∀ x ∈ a.a.xs, x < 2 ^ 32) ∧ RdOK a.a.L (4 * a.a.xs.length) := by
     simp only [getDC, getDSig] at hmem
     delta ibC MachineData.noMem at hmem
@@ -78,8 +78,8 @@ theorem getD_entry {k : Nat} (hk : XInfixAt code k) (nb : Nat)
   case h.hf =>
     rename_i hult
     have hiN : a.a.i < a.a.xs.length := by
-      simp only [BitVec.ult, decide_eq_true_eq] at hult; omega
-    have hsl : s.regs.rdx.toBitVec.toNat < (u32l a.a.xs).length := by simp only [u32l, List.length_map]; omega
+      simp only [BitVec.ult, decide_eq_true_eq] at hult; lia
+    have hsl : s.regs.rdx.toBitVec.toNat < (u32l a.a.xs).length := by simp only [u32l, List.length_map]; lia
     rw [words32RO_splitB _ _ _ hsl]
     have hrd : RdOK s.regs.rdi.toBitVec (4 * a.a.xs.length) := hdi ▸ hfacts.2
     xrun hk
@@ -105,16 +105,16 @@ theorem getD_entry {k : Nat} (hk : XInfixAt code k) (nb : Nat)
   case ht.h.h =>
     rename_i hge _
     have hge' : a.a.xs.length ≤ a.a.i := by
-      simp only [BitVec.ult, decide_eq_false_iff_not] at hge; omega
+      simp only [BitVec.ult, decide_eq_false_iff_not] at hge; lia
     have hsub : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
-      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
     have hsplit : memRegion a.lo (s.regs.rsp.toBitVec.toNat - a.lo.toNat) =
         memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗
           memRegion a.lo ((s.regs.rsp.toBitVec - 8#64).toNat - a.lo.toNat) := by
-      rw [memRegion_split_below (n := 8) (by omega), hsub]
+      rw [memRegion_split_below (n := 8) (by lia), hsub]
     have harea' : StackArea a.lo (s.regs.rsp.toBitVec - 8#64 - 8#64) := by
-      have := harea.below (n := 16) (by omega)
-      rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 8#64 - 8#64 by bv_omega] at this
+      have := harea.below (n := 16) (by lia)
+      rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 8#64 - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
     rw [← hsp, hsplit]
     xcallK hbv with (ConLecheX86.F2.Prove.F11.IArgs.k T a (⟨0⟩ : N1)) (frame := F1)
     case hmem =>
@@ -128,11 +128,11 @@ theorem getD_entry {k : Nat} (hk : XInfixAt code k) (nb : Nat)
     case hn => exact hφ
     case htop => exact hφ
     case hlo => exact hlim
-    case hneed => show a.lo.toNat + nb + 8 ≤ (s.regs.rsp.toBitVec - 8#64).toNat; omega
+    case hneed => show a.lo.toNat + nb + 8 ≤ (s.regs.rsp.toBitVec - 8#64).toNat; lia
     case hacc => exact hka
     case hxacc => trivial
     case harea => exact harea'
-    case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; omega
+    case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; lia
     case hdf => first | rfl | exact hdf
     case hend =>
       intro ra' a' s' hg' hm'
@@ -166,7 +166,7 @@ theorem getD_meets_code {k : Nat} (hk : XInfixAt code k) (nb : Nat)
     (hbv : (mkBVarK T nb).Meets 0 (Kraken.Labels.label! "st_mk_bvar")) :
     (getDC T nb).Meets 0 (Kraken.Labels.label! "ib_gen_get_d") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cutsD T nb x R ra t).runs_label (fun | .entry => getD_entry T hk nb hbv x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem

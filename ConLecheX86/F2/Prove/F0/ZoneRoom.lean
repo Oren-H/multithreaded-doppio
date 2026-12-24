@@ -15,6 +15,6 @@ theorem zone_room {M : LMap} {L z : Nat} (hz : z ≤ 2 ^ 28) (hM : M.Is L) (hL :
     have h3 : ConLecheX86.F2.Model.Layout.C_HOISTIX_SM = 268435456 := rfl
     show smArenaLimit L + z + 2 ≤ smArenaWords L
     rw [h3] at h1
-    omega
+    lia
 
 end ConLecheX86.F2.Prove.F0.ZoneRoom

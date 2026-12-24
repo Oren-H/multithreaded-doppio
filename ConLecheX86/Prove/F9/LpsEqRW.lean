@@ -26,7 +26,7 @@ structure Args where
 def sl (v : List (BitVec 32)) (i n : Nat) : List (BitVec 32) := (v.drop i).take n
 
 theorem sl_length {v : List (BitVec 32)} {i n : Nat} (h : i + n ≤ v.length) : (sl v i n).length = n := by
-  simp only [sl, List.length_take, List.length_drop]; omega
+  simp only [sl, List.length_take, List.length_drop]; lia
 
 variable [XHost]
 

@@ -111,12 +111,12 @@ omit [XHost] in
 /-- The test of the room, not taken: there is room. -/
 theorem again_room {lim top : BitVec 64} (h : lim.ult (top + 24880#64) = false) (h1 : top.toNat ≤ lim.toNat) (h2 : lim.toNat + 65536 ≤ 2 ^ 64) :
     top.toNat + 24880 ≤ lim.toNat := by
-  simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_add, BitVec.toNat_ofNat] at h; omega
+  simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_add, BitVec.toNat_ofNat] at h; lia
 
 omit [XHost] in
 theorem again_full {lim top : BitVec 64} (h : lim.ult (top + 24880#64) = true) (h1 : top.toNat ≤ lim.toNat) (h2 : lim.toNat + 65536 ≤ 2 ^ 64) :
     lim.toNat < top.toNat + 24880 := by
-  simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_add, BitVec.toNat_ofNat] at h; omega
+  simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_add, BitVec.toNat_ofNat] at h; lia
 
 omit [XHost] in
 theorem pure_sat {φ : Prop} {F : SepProp} {m : DataMem} (h : m ⊨ ⌜φ⌝ ∗ F) : φ := by
@@ -146,15 +146,15 @@ theorem r_contk_cheap {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K 
   refine wpS_exists (fun l => ?_)
   have hS : y.S = s.regs.r14.toBitVec := by rw [h14, h14t]
   have hB : y.B = s.regs.r15.toBitVec := by rw [h15, h15t]
-  have hfbn := fb_toNat (t := t) (by omega)
+  have hfbn := fb_toNat (t := t) (by lia)
   have hspf : s.regs.rbp = s.regs.rsp := UInt64.toBitVec_inj.mp (by rw [hsp, hbp, pk_nil])
   have hslk : cStackSlack = 331776 := rfl
   have hfb : fb t = s.regs.rsp.toBitVec := by rw [hsp, pk_nil]
   have ht : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 120#64 := by rw [← hfb]; exact ConLecheX86.Prove.F7.WhnfCore.R1Aux.rsp_of_fb t
-  have hbn : s.regs.rsp.toBitVec.toNat + 120 = t.regs.rsp.toBitVec.toNat := by rw [← hfb]; omega
+  have hbn : s.regs.rsp.toBitVec.toNat + 120 = t.regs.rsp.toBitVec.toNat := by rw [← hfb]; lia
   have hS4 : WrOK s.regs.r14.toBitVec 4096 := hS ▸ hacc.1.1
   have hBw : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hB ▸ hacc.1.2.1
-  have hFr : WrOK s.regs.rsp.toBitVec 128 := hfb ▸ wr_in harea (by omega) (by omega)
+  have hFr : WrOK s.regs.rsp.toBitVec 128 := hfb ▸ wr_in harea (by lia) (by lia)
   obtain ⟨-, hr3, hrlen, -, hr32⟩ := Whnf.live_facts hrep.1 hr
   obtain ⟨vr, hvr⟩ := Option.isSome_iff_exists.mp hr
   obtain ⟨hl1, hl2⟩ := nodeLbr hrep.1 hvr
@@ -180,7 +180,7 @@ theorem r_contk_cheap {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K 
     intro r' s' e0 e1 e2 e3 e4 e5 e6 e7
     exact ⟨f, Com.next W K hC (by rw [e1, hsp]) (by rw [e2, hspf]) (by rw [e3]; exact h12) e4 e5 e6 Kept.intro hal hlim hsppk hP120 (Nat.le_refl _) e0 hrep (KGeom.refl _)
       (Store.Ext.refl _) (fun _ _ _ => rfl) (fun _ h => absurd h (List.not_mem_nil)) (fun _ => rfl), by rw [e7]; exact Whnf.zext32 hax hr32, hr, hφm⟩
-  have hmeas : φ * 2 ^ 66 + 0 < φ * 2 ^ 66 + (2 ^ 64 + 3) := by omega
+  have hmeas : φ * 2 ^ 66 + 0 < φ * 2 ^ 66 + (2 ^ 64 + 3) := by lia
   have hrn : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec)).toNat = r := Whnf.zext32 hax hr32
   xstep 3
   rotate_left
@@ -191,7 +191,7 @@ theorem r_contk_cheap {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K 
   rotate_left
   xstep 1
   refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x.img.us) (by xent) hBw (fun hU => ?_)
-  obtain ⟨rdr, acr⟩ := hU.high (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec)) (by rw [hrn]; omega)
+  obtain ⟨rdr, acr⟩ := hU.high (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec)) (by rw [hrn]; lia)
   xstep 8
   rotate_left 2
   have hFrd := RdOK.of_wr hFr
@@ -214,18 +214,18 @@ theorem r_contk_cheap {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K 
     · show nextL (L.at q) y.fe y.e (K y.fe f y.e) y.a.d y.a.f mf (pushKey (!y.a.f) cur []) r σ = whnfCoreLoopWF2 L.lim L.C y.fe y.e (K y.fe f y.e) y.a.d y.a.f mf (q - 1) [] r σ
       rw [hf, cheap_nextL hq1]; rfl
     · rw [hs.kcells_word, region_half]
-      simp only [Fr, hf, cnt_cell (r := (L.at (q - 1)).r) (show 1 ≤ q - 1 ∧ q - 1 ≤ 4 by omega), pk_nil, PendAt, ConLecheX86.Prove.F7.WhnfCore.R1Aux.saved_rel, KView.Stk.kScr, KView.Stk.kRestW,
+      simp only [Fr, hf, cnt_cell (r := (L.at (q - 1)).r) (show 1 ≤ q - 1 ∧ q - 1 ≤ 4 by lia), pk_nil, PendAt, ConLecheX86.Prove.F7.WhnfCore.R1Aux.saved_rel, KView.Stk.kScr, KView.Stk.kRestW,
         StoreCells2, XStk.cells, KnotWords, LimitCell, LocCells, hS, hB, hfb]
       rw [show BitVec.ofNat 64 (4 - (L.at (q - 1)).r) = BitVec.ofNat 64 (4 - q) + 1#64 by
         apply BitVec.eq_of_toNat_eq
         show (BitVec.ofNat 64 (4 - (q - 1))).toNat = _
-        simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega]
+        simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia]
       xsep hm
   ·
     rename_i heq hop
     have hq1 : q = 1 := by
       have h1 := congrArg BitVec.toNat (by simpa using heq : BitVec.ofNat 64 (4 - q) + 1#64 = 4#64)
-      simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at h1; omega
+      simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at h1; lia
     subst hq1
     have hlb : σ.store.lbr r ≠ 0 := by
       intro h0
@@ -246,7 +246,7 @@ theorem r_contk_cheap {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K 
     rename_i heq hop hfull
     have hq1 : q = 1 := by
       have h1 := congrArg BitVec.toNat (by simpa using heq : BitVec.ofNat 64 (4 - q) + 1#64 = 4#64)
-      simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at h1; omega
+      simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at h1; lia
     subst hq1
     have hno := hroom (e := y.e) (k := K y.fe f y.e) hrep (again_full hfull hstop hslim) hstop
     refine exit_cut (C := cutsA W K L n y R ra t) (4, .loop σ x φ mf [] r) rfl fun m hm => ⟨hloop 4 _ ?_ rfl rfl rfl rfl rfl (by first | rfl | exact hdf) rfl, ⟨l, ?_⟩, hmeas⟩
@@ -264,7 +264,7 @@ theorem r_contk_cheap {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K 
     rename_i heq hop hfull af
     have hq1 : q = 1 := by
       have h1 := congrArg BitVec.toNat (by simpa using heq : BitVec.ofNat 64 (4 - q) + 1#64 = 4#64)
-      simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at h1; omega
+      simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at h1; lia
     subst hq1
     have hrm := again_room hfull hstop hslim
     have hlb : σ.store.lbr r = 0 := by
@@ -275,10 +275,10 @@ theorem r_contk_cheap {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K 
     subst hn
     have h120 : (s.regs.rsp.toBitVec + 120#64).toNat = s.regs.rsp.toBitVec.toNat + 120 := by rw [← ht, hbn]
     refine ConLecheX86.F2.Prove.F7.IotaB.ISpine.exitS_tail (hcore f hbelow) (x := ⟨y.S, y.B, y.fe, x, σ, φ, y.e, y.lo, y.lim, ⟨r, y.a.d, 2 ^ 64 - 1⟩⟩) (R := R) (ra := ra) (by decide) ?_ ?_ (by first | rfl | exact hdf)
-      ⟨⟨hS.symm, hB.symm, ⟨hrn, rfl, rfl, rfl, ?_, rfl, rfl⟩, hrep, (by show φ ≤ f; omega), (by show φ ≤ fuelTop; omega), hslack, ?_⟩, hr, hlb⟩ ⟨hacc, trivial, ?_⟩ ?_ ?_
+      ⟨⟨hS.symm, hB.symm, ⟨hrn, rfl, rfl, rfl, ?_, rfl, rfl⟩, hrep, (by show φ ≤ f; lia), (by show φ ≤ fuelTop; lia), hslack, ?_⟩, hr, hlb⟩ ⟨hacc, trivial, ?_⟩ ?_ ?_
     ·
       simp only [wmCore1C, wmCore1Q, ConLecheX86.F2.Prove.Head.rmCQ, KView.Stk.kScr, KView.Stk.kRestW, StoreCells2, XStk.cells, KnotWords, LimitCell, hS, hB, BitVec.sub_zero, memRegion_zero, emp_sepConj]
-      rw [ConLecheX86.Prove.F7.WhnfCore.R1Aux.area_frame (by omega) (by omega)]
+      rw [ConLecheX86.Prove.F7.WhnfCore.R1Aux.area_frame (by lia) (by lia)]
       rw [show BitVec.setWidth 32 s.regs.rax.toBitVec = BitVec.ofNat 32 r by
         apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_setWidth, hax, BitVec.toNat_ofNat]]
       xent
@@ -287,11 +287,11 @@ theorem r_contk_cheap {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K 
     · show (BitVec.ofNat 64 y.a.d).toNat = y.a.d
       rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt hd
     · show y.lo.toNat + 0 ≤ (s.regs.rsp.toBitVec + 120#64).toNat
-      omega
+      lia
     · show StackArea y.lo (s.regs.rsp.toBitVec + 120#64)
       rw [← ht]; exact harea
     · show StackOK 0 _
-      have h1 := harea.guard (slack := 0) (by omega)
+      have h1 := harea.guard (slack := 0) (by lia)
       rw [ht] at h1; exact h1
     · intro m1 st _ ho
       refine Or.inl ?_
@@ -315,7 +315,7 @@ theorem r_contk_cheap {k : Nat} (hk : XInfixAt code k) {N : Needs} (H : Hyp W K 
             rw [hf]; exact again_some g1'
           refine Entails.sepExists_right a (Entails.sepExists_right σ' (Entails.sepExists_right x' (Entails.sepExists_right φ' ?_)))
           refine Entails.trans ?_ (Entails.of_eq (sepConj_assoc _ _ _).symm)
-          refine Entails.pure_right ⟨hrun, g2, g3, hgeo.trans g4, hext.trans g5, by omega, ConLecheX86.F2.Prove.F7.KPadsKept.trans hext g5 hpk0 g7⟩ ?_
+          refine Entails.pure_right ⟨hrun, g2, g3, hgeo.trans g4, hext.trans g5, by lia, ConLecheX86.F2.Prove.F7.KPadsKept.trans hext g5 hpk0 g7⟩ ?_
           rw [ht]
           exact Entails.of_eq (by ac_rfl)
       ·

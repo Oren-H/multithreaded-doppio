@@ -27,7 +27,7 @@ theorem LsRel.step {σ : RState} {img img' : StoreImg2} {st' : Store} (hl : LsRe
     | some ent =>
       have hgl' := hgl.back hx he
       have hsp := IsL.span2 hok.wf2 hgl'
-      have hold : img'.us.getD (g + 4) 0 = img.us.getD (g + 4) 0 := hs.1.old (g + 4) (by rw [hok.top]; omega)
+      have hold : img'.us.getD (g + 4) 0 = img.us.getD (g + 4) 0 := hs.1.old (g + 4) (by rw [hok.top]; lia)
       have hold' : img'.us.getD (g + 4) 0#32 = img.us.getD (g + 4) 0#32 := hold
       rw [hold']
       exact hl.cell g hgl'
@@ -44,7 +44,7 @@ theorem LsRel.step {σ : RState} {img img' : StoreImg2} {st' : Store} (hl : LsRe
       have h0 : u64At img'.us (g + 2 * 2) = 0#64 := hs.2.1 g ent' he' he 2 hmem
       have hlo := WordsU.u64At_lo img'.us (g + 2 * 2)
       rw [h0] at hlo
-      have e4 : g + 2 * 2 = g + 4 := by omega
+      have e4 : g + 2 * 2 = g + 4 := by lia
       rw [e4] at hlo
       rw [hnone, ← hlo]; rfl
   · obtain ⟨lu, h1, h2⟩ := hl.back a b hab
@@ -70,7 +70,7 @@ theorem IsL.lt32 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : 
   have := IsL.span2 hok.wf2 hl
   have := hok.wf2.top_le
   have := hok.wf2.cap_le
-  omega
+  lia
 
 theorem decodeL_lt32 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat} {l : Level}
     (hd : st.decodeL h = some l) : h < 2 ^ 32 :=

@@ -23,6 +23,12 @@ def atXl (P : Nat → Prop) (V : Tables2) (W : RestView) (room : Room) : Contrac
 theorem atXl_of {P : Nat → Prop} {room : Room} {dc : Nat} {e : Int64} (h : (psLinesG V W room).Meets dc e) : (atXl P V W room).Meets dc e :=
   fun x R ra t hc ha hacc hstk => h x R ra t hc ha.1 hacc hstk
 
+def atNone (V : Tables2) (W : RestView) (room : Room) : Contract (LsArgsG V W) :=
+  { psLinesG V W room with args := fun x t => (psLinesG V W room).args x t ∧ x.q.ids.xl ≤ x.q.ids.ne }
+
+theorem atXl_none {room : Room} {dc : Nat} {e : Int64} (h : (atNone V W room).Meets dc e) : (atXl (· = 0) V W room).Meets dc e :=
+  fun x R ra t hc ha hacc hstk => h x R ra t hc ⟨ha.1, by rw [show x.q.ids.xl = 0 from ha.2]; exact Nat.zero_le _⟩ hacc hstk
+
 /-- `ps_pick`. -/
 def pickCode : Program := ⸨prog|
 ps_pick:
@@ -34,7 +40,7 @@ theorem word_zero {xl : Nat} (h : xl ≤ 2 ^ 28) : BitVec.ofNat 64 xl = 0#64 ↔
   constructor
   · intro e
     have := congrArg BitVec.toNat e
-    simp only [BitVec.toNat_ofNat] at this; omega
+    simp only [BitVec.toNat_ofNat] at this; lia
   · rintro rfl; rfl
 
 /-- The one place where a run is taken up: the entry. -/
@@ -70,7 +76,7 @@ theorem pick_to {P : Nat → Prop} {room : Room} {dc : Nat} {e : Int64} (hdc : d
   have h15 : s.regs.r15 = t.regs.r15 := by rw [hregs]
   refine ConLecheX86.F2.Prove.Walk.jmp_tail h (C := psLinesG V W room) (x := x) (y := x) (F := SepProp.emp) (R := R) (ra := ra) (t := t) (by rw [hregs])
     ⟨by rw [hregs], by rw [hregs], by rw [hregs], by rw [hregs], by rw [hregs], by rw [hregs]⟩
-    hkept hdf hal (by omega) (by rw [SepProp.emp_sepConj]; exact hm) ⟨hargs, hP⟩ hacc hstk (fun u => ?_) (fun _ _ => trivial) (fun a u he => ?_) hQ
+    hkept hdf hal (by lia) (by rw [SepProp.emp_sepConj]; exact hm) ⟨hargs, hP⟩ hacc hstk (fun u => ?_) (fun _ _ => trivial) (fun a u he => ?_) hQ
   · rw [SepProp.sepConj_emp]
     show (psLinesG V W room).post x s.noMem u ⊢ (psLinesG V W room).post x t.noMem u
     simp only [psLinesG, MachineData.noMem, h14, h15]
@@ -126,7 +132,7 @@ theorem ps_pick_meets_code {k : Nat} (hk : XInfixAt pickCode k) (room : Room) {d
     (hp : (atXl (· = 0) V W room).Meets dc (Kraken.Labels.label! "ps_plain")) :
     (psLinesG V W room).Meets dc (Kraken.Labels.label! "ps_pick") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (pickCuts room dc x R ra t).runs_label (fun | .entry => pick_entry hk room hdc hl hp x R ra t) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl⟩, hal, hdf, hargs, hacc, hstk⟩ hmem

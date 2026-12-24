@@ -114,7 +114,7 @@ theorem recs32_meets_of_loop {k : Nat} (hk : XInfixAt code k) (nd nr : Nat) (hnd
       (oldArgs T x) t.noMem ∗ (Dgen.ROCells32 x.a.R32 ∗ R))) ra t :=
     ⟨hal, hdf, Std.ExtHashMap.sep_mono (fun _ h => h) (fun _ h => Std.ExtHashMap.sep_mono (fun _ h => h)
       (fun _ h => SepProp.Satisfies.mono (entails_of_eq (pre_eq T FR32 nd x t.noMem R)) h) h) hm⟩
-  have hmem := sysv_call_heap (by omega) hcall'
+  have hmem := sysv_call_heap (by lia) hcall'
   have hargs' : (recsCheckIC T (FRat FR32 x.a.R32) nd).args (oldArgs T x) t.noMem := hargs
   have hacc' : (recsCheckIC T (FRat FR32 x.a.R32) nd).acc (oldArgs T x) t.noMem :=
     ⟨hacc.1, hacc.2.1, hacc.2.2.1.1, hacc.2.2.2⟩

@@ -81,7 +81,7 @@ theorem w_no {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : RArgs) (R : SepProp
   simp only [MachineData.noMem] at hstk
   have hR : RdOK s.regs.rdx.toBitVec 8 := by
     rw [hdx]
-    have := hstk.guard (slack := 0) (by have := hstk.1; omega)
+    have := hstk.guard (slack := 0) (by have := hstk.1; lia)
     simpa using this.1
   show wpS _ _ _ _ (Satisfies (OutMem x R ra t us))
   unfold OutMem
@@ -146,18 +146,18 @@ theorem w_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : RArgs) (R : SepP
   have hcap := hwf.cap_le
   have hw3 : 3 ≤ ent.node.units := by
     unfold Node.units; split
-    · omega
-    · have := ConLecheX86.Prove.Store.two_le_words ent.node; omega
+    · lia
+    · have := ConLecheX86.Prove.Store.two_le_words ent.node; lia
   have hB : RdOK s.regs.r15.toBitVec (4 * x.us.length) := by rw [hr]; exact hwB
   have hS : RdOK s.regs.r14.toBitVec 4096 := by rw [hr]; exact hrS
-  have hcap32 : x.us.length ≤ 2 ^ 32 := by omega
+  have hcap32 : x.us.length ≤ 2 ^ 32 := by lia
   have hdi' : s.regs.rdi.toBitVec.toNat = x.h := by rw [hr]; exact hdi
   have hR : RdOK s.regs.rsp.toBitVec 8 := by
     rw [hr]
-    have := hstk.guard (slack := 0) (by have := hstk.1; omega)
+    have := hstk.guard (slack := 0) (by have := hstk.1; lia)
     simpa using this.1
   try simp only [Handle] at hdi hdi' hs1 hs2
-  have hix : s.regs.rdi.toBitVec.toNat < x.us.length := by omega
+  have hix : s.regs.rdi.toBitVec.toNat < x.us.length := by lia
   show wpS _ _ _ _ (Satisfies (OutMem x R ra t x.us))
   unfold OutMem rwCells
   rw [← hr]
@@ -187,7 +187,7 @@ theorem w_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : RArgs) (R : SepP
 /-- **`res_walk` meets its contract**, over its code blocks. -/
 theorem resWalk_meets_code {k : Nat} (hk : XInfixAt code k) (n : Nat) : (resWalkXB n).Meets 0 (Kraken.Labels.label! "res_walk") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   rw [memRegion_zero, emp_sepConj] at hmem
   have hreg : ∀ i : WCut, (wcuts n x R ra t).Region ((resWalkXB n).Outcome 0 x R ra t) i := fun i =>

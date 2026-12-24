@@ -134,7 +134,7 @@ theorem ty_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {T : MachineSta
     obtain ⟨-, h3, -, -, h32⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.App.live_facts hok hl
     have hRd' : RdOK q.regs.r15.toBitVec (4 * img.us.length) := by rw [hs.r15]; exact hRd
     rw [← hs.r15] at hm0
-    have hdx' : q.regs.rdx.toBitVec.toNat + 3 ≤ img.us.length := by omega
+    have hdx' : q.regs.rdx.toBitVec.toNat + 3 ≤ img.us.length := by lia
     xgoto hk hm0
     xrun hk stops ["wm_run__stop", "wm_run__ctor_ok", "wm_run__ctor_ty"]
     case ht =>
@@ -155,14 +155,14 @@ theorem ty_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {T : MachineSta
       have hk0 : k ≠ 0 := by
         rintro rfl; rw [hcx] at hz; exact absurd hz (by decide)
       have hpe : Red.peelPisS st (k + 1) cur = Red.peelPisS st (k - 1 + 1) bd := by
-        rw [ConLecheX86.F2.Prove.F7.ReduceProj.peel_forall hv]; congr 1; omega
-      refine ExitS_congr rfl rfl (by rw [hs.r15]) (ih (k - 1) (by omega) bd _ (hs.trans ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩) ?_ ?_ (by omega) hlbd
+        rw [ConLecheX86.F2.Prove.F7.ReduceProj.peel_forall hv]; congr 1; lia
+      refine ExitS_congr rfl rfl (by rw [hs.r15]) (ih (k - 1) (by lia) bd _ (hs.trans ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩) ?_ ?_ (by lia) hlbd
         (fun h => hstop (hpe.trans h)) (fun h => hgo (by rw [hpe]; exact h)))
       · show (BitVec.setWidth 64 (img.us.getD (q.regs.rdx.toBitVec.toNat + 2) 0#32)).toNat = bd
-        rw [hdx, show img.us.getD (cur + 2) 0#32 = BitVec.ofNat 32 bd from hpk, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+        rw [hdx, show img.us.getD (cur + 2) 0#32 = BitVec.ofNat 32 bd from hpk, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
       · show q.regs.rcx.toBitVec - 4#64 = _
         rw [hcx]; apply BitVec.eq_of_toNat_eq
-        simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+        simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
     case ind.h.hf.h.h.hf =>
       rename_i h7 hz
       rw [hdx] at h7
@@ -170,7 +170,7 @@ theorem ty_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {T : MachineSta
       obtain ⟨ty, bd, rfl⟩ : ∃ ty bd, v = .forallE ty bd := by
         cases v <;> simp [tagOf] at ht7 <;> exact ⟨_, _, rfl⟩
       have hk0 : k = 0 := by
-        rw [hcx] at hz; have := congrArg BitVec.toNat hz; simp only [BitVec.toNat_ofNat] at this; omega
+        rw [hcx] at hz; have := congrArg BitVec.toNat hz; simp only [BitVec.toNat_ofNat] at this; lia
       subst hk0
       refine ExitS_congr rfl rfl (by rw [hs.r15]) (hgo ?_ _ (hs.trans ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩))
       rw [ConLecheX86.F2.Prove.F7.ReduceProj.peel_forall hv]; rfl

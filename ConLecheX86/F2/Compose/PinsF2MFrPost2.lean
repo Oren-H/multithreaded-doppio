@@ -45,7 +45,7 @@ theorem bytes8_none (p v x : BitVec 64) (h : 8 ≤ (x - p).toNat) :
   split
   · rename_i hc
     have hl : (x - p).toNat < 8 := hc
-    omega
+    lia
   · rfl
 
 /-- A cell of that heap is within eight bytes of the address. -/
@@ -125,7 +125,7 @@ end Fixed
 theorem apart_1408_520 (S : BitVec 64) :
     ∀ x : BitVec 64, (x - (S + 520#64)).toNat < 8 → 8 ≤ (x - (S + 1408#64)).toNat := by
   intro x hx
-  bv_omega
+  ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-- The read-write cells apart from the two `Fixed` words; a read-only cell is not constrained (a read-only cell
 can never sit where a word of `KeepCells` sits in the same heap: the two cells would differ). -/

@@ -67,7 +67,7 @@ public import Doppio.Bytes.Binary.Parts.Rodata30
 public import Doppio.Bytes.Binary.Parts.Rodata31
 public import Doppio.Bytes.Binary.Parts.Start00
 public import Doppio.Bytes.Binary.Parts.StartRodata00
-import all ConLecheX86Text.Version26
+import all ConLecheX86Text.Version29
 import all ConLecheX86Text.PinData_7dff9c53
 import all Doppio.Start.Text
 
@@ -77,228 +77,230 @@ import all Doppio.Start.Text
 The parts put together (`Laid.append`), in the shape in which the reader of the assembly puts its lists together:
 the code of every file from its segments, each text from its files.
 
-Written by `checker/maker/bytes_parts.lean`; not to be edited.
+Written by `bytes_parts.lean`; not to be edited.
 -/
 
 public section
 
 namespace Doppio.Bytes.Binary
 
-/-! ## `Doppio.Bytes.Binary.checkerCode`: 537 parts, 61364 directives, 223812 bytes -/
+/-! ## `Doppio.Bytes.Binary.checkerCode`: 545 parts, 61870 directives, 225877 bytes -/
 
-theorem codeT0 : Laid false labels text 394 ConLecheX86.Text.Version26.fn.abs_range 1811 :=
+theorem codeT0 : Laid false labels text 394 ConLecheX86.Text.Version29.fn.abs_range 1811 :=
   (.append code1 code2)
 
-theorem codeT1 : Laid false labels text 1811 ConLecheX86.Text.Version26.fn.ctx 3654 :=
+theorem codeT1 : Laid false labels text 1811 ConLecheX86.Text.Version29.fn.ctx 3654 :=
   (.append code3 (.append code4 code5))
 
-theorem codeT2 : Laid false labels text 7091 ConLecheX86.Text.Version26.fn.decl_arms 8423 :=
+theorem codeT2 : Laid false labels text 7091 ConLecheX86.Text.Version29.fn.decl_arms 8423 :=
   (.append code15 code16)
 
-theorem codeT3 : Laid false labels text 8558 ConLecheX86.Text.Version26.fn.defeq 10648 :=
+theorem codeT3 : Laid false labels text 8558 ConLecheX86.Text.Version29.fn.defeq 10648 :=
   (.append code19 (.append code20 code21))
 
-theorem codeT4 : Laid false labels text 14242 ConLecheX86.Text.Version26.fn.entry_layout 19892 :=
+theorem codeT4 : Laid false labels text 14242 ConLecheX86.Text.Version29.fn.entry_layout 19892 :=
   (.append (.append code36 code37) (.append code38 (.append code39 code40)))
 
-theorem codeT5 : Laid false labels text 30485 ConLecheX86.Text.Version26.fn.ib_class_gen_pieces 31251 :=
+theorem codeT5 : Laid false labels text 30485 ConLecheX86.Text.Version29.fn.ib_class_gen_pieces 31251 :=
   (.append code88 code89)
 
-theorem codeT6 : Laid false labels text 31518 ConLecheX86.Text.Version26.fn.ib_class_gen_rule 32467 :=
+theorem codeT6 : Laid false labels text 31518 ConLecheX86.Text.Version29.fn.ib_class_gen_rule 32467 :=
   (.append code91 code92)
 
-theorem codeT7 : Laid false labels text 37865 ConLecheX86.Text.Version26.fn.ib_crec_make 38698 :=
+theorem codeT7 : Laid false labels text 37865 ConLecheX86.Text.Version29.fn.ib_crec_make 38698 :=
   (.append code109 code110)
 
-theorem codeT8 : Laid false labels text 47142 ConLecheX86.Text.Version26.fn.ib_nest_pos 50097 :=
+theorem codeT8 : Laid false labels text 47142 ConLecheX86.Text.Version29.fn.ib_nest_pos 50097 :=
   (.append (.append code142 code143) (.append code144 code145))
 
-theorem codeT9 : Laid false labels text 51816 ConLecheX86.Text.Version26.fn.ib_read_block 52732 :=
+theorem codeT9 : Laid false labels text 51816 ConLecheX86.Text.Version29.fn.ib_read_block 52732 :=
   (.append code154 code155)
 
-theorem codeT10 : Laid false labels text 54545 ConLecheX86.Text.Version26.fn.ib_replace_fvars 55341 :=
+theorem codeT10 : Laid false labels text 54545 ConLecheX86.Text.Version29.fn.ib_replace_fvars 55341 :=
   (.append code162 code163)
 
-theorem codeT11 : Laid false labels text 60436 ConLecheX86.Text.Version26.fn.ib_target_pins 61706 :=
+theorem codeT11 : Laid false labels text 60436 ConLecheX86.Text.Version29.fn.ib_target_pins 61706 :=
   (.append code185 code186)
 
-theorem codeT12 : Laid false labels text 62256 ConLecheX86.Text.Version26.fn.infer 68423 :=
+theorem codeT12 : Laid false labels text 62256 ConLecheX86.Text.Version29.fn.infer 68423 :=
   (.append (.append code190 (.append code191 code192)) (.append (.append code193 code194) (.append code195 code196)))
 
-theorem codeT13 : Laid false labels text 68423 ConLecheX86.Text.Version26.fn.inst_lift 69653 :=
+theorem codeT13 : Laid false labels text 68423 ConLecheX86.Text.Version29.fn.inst_lift 69653 :=
   (.append code197 code198)
 
-theorem codeT14 : Laid false labels text 69658 ConLecheX86.Text.Version26.fn.inst_lparams 70624 :=
+theorem codeT14 : Laid false labels text 69658 ConLecheX86.Text.Version29.fn.inst_lparams 70624 :=
   (.append code200 code201)
 
-theorem codeT15 : Laid false labels text 71241 ConLecheX86.Text.Version26.fn.inst_rev_m 77692 :=
+theorem codeT15 : Laid false labels text 71241 ConLecheX86.Text.Version29.fn.inst_rev_m 77692 :=
   (.append (.append (.append code203 code204) (.append code205 code206)) (.append (.append code207 code208) (.append
   code209 code210)))
 
-theorem codeT16 : Laid false labels text 77692 ConLecheX86.Text.Version26.fn.inst_lr 81426 :=
+theorem codeT16 : Laid false labels text 77692 ConLecheX86.Text.Version29.fn.inst_lr 81426 :=
   (.append (.append code211 code212) (.append code213 code214))
 
-theorem codeT17 : Laid false labels text 82051 ConLecheX86.Text.Version26.fn.iota_rec 83501 :=
+theorem codeT17 : Laid false labels text 82051 ConLecheX86.Text.Version29.fn.iota_rec 83501 :=
   (.append code219 code220)
 
-theorem codeT18 : Laid false labels text 85868 ConLecheX86.Text.Version26.fn.lazy_delta 87846 :=
+theorem codeT18 : Laid false labels text 85868 ConLecheX86.Text.Version29.fn.lazy_delta 87846 :=
   (.append code236 code237)
 
-theorem codeT19 : Laid false labels text 88021 ConLecheX86.Text.Version26.fn.lazy_delta_step 88991 :=
+theorem codeT19 : Laid false labels text 88021 ConLecheX86.Text.Version29.fn.lazy_delta_step 88991 :=
   (.append code239 code240)
 
-theorem codeT20 : Laid false labels text 88991 ConLecheX86.Text.Version26.fn.proj_field 89920 :=
+theorem codeT20 : Laid false labels text 88991 ConLecheX86.Text.Version29.fn.proj_field 89920 :=
   (.append code241 code242)
 
-theorem codeT21 : Laid false labels text 89920 ConLecheX86.Text.Version26.fn.proj_mask 91601 :=
+theorem codeT21 : Laid false labels text 89920 ConLecheX86.Text.Version29.fn.proj_mask 91601 :=
   (.append code243 code244)
 
-theorem codeT22 : Laid false labels text 92584 ConLecheX86.Text.Version26.fn.lift_loose 93537 :=
+theorem codeT22 : Laid false labels text 92584 ConLecheX86.Text.Version29.fn.lift_loose 93537 :=
   (.append code248 code249)
 
-theorem codeT23 : Laid false labels text 96593 ConLecheX86.Text.Version26.fn.lvl_leq 97641 :=
+theorem codeT23 : Laid false labels text 96593 ConLecheX86.Text.Version29.fn.lvl_leq 97641 :=
   (.append code261 code262)
 
-theorem codeT24 : Laid false labels text 98047 ConLecheX86.Text.Version26.fn.lvl_nf 100374 :=
+theorem codeT24 : Laid false labels text 98047 ConLecheX86.Text.Version29.fn.lvl_nf 100374 :=
   (.append code264 (.append code265 code266))
 
-theorem codeT25 : Laid false labels text 105638 ConLecheX86.Text.Version26.fn.nat_big 106575 :=
+theorem codeT25 : Laid false labels text 105638 ConLecheX86.Text.Version29.fn.nat_big 106575 :=
   (.append code282 code283)
 
-theorem codeT26 : Laid false labels text 117335 ConLecheX86.Text.Version26.fn.pg_line 120959 :=
+theorem codeT26 : Laid false labels text 117335 ConLecheX86.Text.Version29.fn.pg_line 120959 :=
   (.append (.append code330 code331) (.append code332 code333))
 
-theorem codeT27 : Laid false labels text 120959 ConLecheX86.Text.Version26.fn.pg_meta 121915 :=
+theorem codeT27 : Laid false labels text 120959 ConLecheX86.Text.Version29.fn.pg_meta 121915 :=
   (.append code334 code335)
 
-theorem codeT28 : Laid false labels text 124405 ConLecheX86.Text.Version26.fn.pin_list_ok 125375 :=
+theorem codeT28 : Laid false labels text 124405 ConLecheX86.Text.Version29.fn.pin_list_ok 125375 :=
   (.append code347 code348)
 
-theorem codeT29 : Laid false labels text 127816 ConLecheX86.Text.Version26.fn.pn_entry 129495 :=
+theorem codeT29 : Laid false labels text 127816 ConLecheX86.Text.Version29.fn.pn_entry 129495 :=
   (.append code357 code358)
 
-theorem codeT30 : Laid false labels text 130914 ConLecheX86.Text.Version26.fn.pr_hoist 133630 :=
+theorem codeT30 : Laid false labels text 130914 ConLecheX86.Text.Version29.fn.pr_hoist 133630 :=
   (.append code367 (.append code368 code369))
 
-theorem codeT31 : Laid false labels text 134643 ConLecheX86.Text.Version26.fn.prop_pw 135848 :=
+theorem codeT31 : Laid false labels text 134643 ConLecheX86.Text.Version29.fn.prop_pw 135848 :=
   (.append code374 code375)
 
-theorem codeT32 : Laid false labels text 135848 ConLecheX86.Text.Version26.fn.ps_plain 155217 :=
+theorem codeT32 : Laid false labels text 135848 ConLecheX86.Text.Version29.fn.ps_plain 155217 :=
   (.append (.append (.append (.append code376 code377) (.append code378 code379)) (.append (.append code380 code381)
   (.append code382 code383))) (.append (.append (.append code384 code385) (.append code386 code387)) (.append
   (.append code388 code389) (.append code390 (.append code391 code392)))))
 
-theorem codeT33 : Laid false labels text 155563 ConLecheX86.Text.Version26.fn.ps_str 156800 :=
+theorem codeT33 : Laid false labels text 155563 ConLecheX86.Text.Version29.fn.ps_str 156800 :=
   (.append code395 code396)
 
-theorem codeT34 : Laid false labels text 160140 ConLecheX86.Text.Version26.fn.reduce_proj 161257 :=
+theorem codeT34 : Laid false labels text 160140 ConLecheX86.Text.Version29.fn.reduce_proj 161257 :=
   (.append code415 code416)
 
-theorem codeT35 : Laid false labels text 171800 ConLecheX86.Text.Version26.fn.unfold_def 173964 :=
+theorem codeT35 : Laid false labels text 171800 ConLecheX86.Text.Version29.fn.unfold_def 173964 :=
   (.append code457 (.append code458 code459))
 
-theorem codeT36 : Laid false labels text 175542 ConLecheX86.Text.Version26.fn.whnf_core 178155 :=
+theorem codeT36 : Laid false labels text 175542 ConLecheX86.Text.Version29.fn.whnf_core 178155 :=
   (.append code464 (.append code465 code466))
 
-theorem codeT37 : Laid false labels text 178155 ConLecheX86.Text.Version26.fn.wm_run 184863 :=
+theorem codeT37 : Laid false labels text 178155 ConLecheX86.Text.Version29.fn.wm_run 184863 :=
   (.append (.append (.append code467 code468) (.append code469 code470)) (.append (.append code471 code472) (.append
   code473 code474)))
 
-theorem codeT38 : Laid false labels text 184863 ConLecheX86.Text.Version26.fn.wm_iota 185867 :=
+theorem codeT38 : Laid false labels text 184863 ConLecheX86.Text.Version29.fn.wm_iota 185867 :=
   (.append code475 code476)
 
-theorem codeT39 : Laid false labels text 186443 ConLecheX86.Text.Version26.fn.cap_promote 188464 :=
+theorem codeT39 : Laid false labels text 186443 ConLecheX86.Text.Version29.fn.cap_promote 188464 :=
   (.append code480 (.append code481 code482))
 
-theorem codeT40 : Laid false labels text 188464 ConLecheX86.Text.Version26.fn.cap_rehash 190146 :=
+theorem codeT40 : Laid false labels text 188464 ConLecheX86.Text.Version29.fn.cap_rehash 190146 :=
   (.append code483 code484)
 
-theorem codeT41 : Laid false labels text 191847 ConLecheX86.Text.Version26.fn.sg_gates 192840 :=
+theorem codeT41 : Laid false labels text 191847 ConLecheX86.Text.Version29.fn.sg_gates 192840 :=
   (.append code495 code496)
 
-theorem codeT42 : Laid false labels text 195208 ConLecheX86.Text.Version26.fn.inst_lparams_x 196873 :=
+theorem codeT42 : Laid false labels text 195208 ConLecheX86.Text.Version29.fn.inst_lparams_x 196873 :=
   (.append code503 code504)
 
-theorem codeT43 : Laid false labels text 199724 ConLecheX86.Text.Version26.fn.cap_again 201410 :=
+theorem codeT43 : Laid false labels text 199724 ConLecheX86.Text.Version29.fn.cap_again 201410 :=
   (.append code512 code513)
 
-theorem codeT44 : Laid false labels text 202984 ConLecheX86.Text.Version26.fn.ps_lines 223602 :=
+theorem codeT44 : Laid false labels text 202984 ConLecheX86.Text.Version29.fn.ps_lines 223666 :=
   (.append (.append (.append (.append code517 code518) (.append code519 code520)) (.append (.append code521 code522)
   (.append code523 (.append code524 code525)))) (.append (.append (.append code526 code527) (.append code528
   code529)) (.append (.append code530 code531) (.append code532 (.append code533 code534)))))
 
-theorem codeT45 : Laid false labels text 0 ConLecheX86.Text.Version26.code 223812 :=
+theorem codeT45 : Laid false labels text 0 ConLecheX86.Text.Version29.code 225877 :=
   (.append (.append (.append (.append (.append (.append (.append (.append code0 (.append codeT0 codeT1)) (.append
   code6 (.append code7 code8))) (.append (.append code9 (.append code10 code11)) (.append (.append code12 code13)
-  (.append code14 codeT2)))) (.append (.append (.append code17 (.append code18 codeT3)) (.append code22 (.append
-  code23 code24))) (.append (.append code25 (.append code26 code27)) (.append (.append code28 code29) (.append
-  code30 code31))))) (.append (.append (.append (.append code32 (.append code33 code34)) (.append code35 (.append
-  codeT4 code41))) (.append (.append code42 (.append code43 code44)) (.append (.append code45 code46) (.append
-  code47 code48)))) (.append (.append (.append code49 (.append code50 code51)) (.append (.append code52 code53)
-  (.append code54 code55))) (.append (.append code56 (.append code57 code58)) (.append (.append code59 code60)
-  (.append code61 code62)))))) (.append (.append (.append (.append (.append code63 (.append code64 code65)) (.append
-  code66 (.append code67 code68))) (.append (.append code69 (.append code70 code71)) (.append (.append code72
-  code73) (.append code74 code75)))) (.append (.append (.append code76 (.append code77 code78)) (.append (.append
-  code79 code80) (.append code81 code82))) (.append (.append code83 (.append code84 code85)) (.append (.append
-  code86 code87) (.append codeT5 code90))))) (.append (.append (.append (.append codeT6 (.append code93 code94))
-  (.append code95 (.append code96 code97))) (.append (.append code98 (.append code99 code100)) (.append (.append
-  code101 code102) (.append code103 code104)))) (.append (.append (.append code105 (.append code106 code107))
-  (.append (.append code108 codeT7) (.append code111 code112))) (.append (.append code113 (.append code114 code115))
-  (.append (.append code116 code117) (.append code118 code119))))))) (.append (.append (.append (.append (.append
-  (.append code120 (.append code121 code122)) (.append code123 (.append code124 code125))) (.append (.append code126
-  (.append code127 code128)) (.append (.append code129 code130) (.append code131 code132)))) (.append (.append
-  (.append code133 (.append code134 code135)) (.append code136 (.append code137 code138))) (.append (.append code139
-  (.append code140 code141)) (.append (.append codeT8 code146) (.append code147 code148))))) (.append (.append
-  (.append (.append code149 (.append code150 code151)) (.append code152 (.append code153 codeT9))) (.append (.append
-  code156 (.append code157 code158)) (.append (.append code159 code160) (.append code161 codeT10)))) (.append
-  (.append (.append code164 (.append code165 code166)) (.append (.append code167 code168) (.append code169
-  code170))) (.append (.append code171 (.append code172 code173)) (.append (.append code174 code175) (.append
-  code176 code177)))))) (.append (.append (.append (.append (.append code178 (.append code179 code180)) (.append
-  code181 (.append code182 code183))) (.append (.append code184 (.append codeT11 code187)) (.append (.append code188
-  code189) (.append codeT12 codeT13)))) (.append (.append (.append code199 (.append codeT14 code202)) (.append
-  (.append codeT15 codeT16) (.append code215 code216))) (.append (.append code217 (.append code218 codeT17))
-  (.append (.append code221 code222) (.append code223 code224))))) (.append (.append (.append (.append code225
-  (.append code226 code227)) (.append code228 (.append code229 code230))) (.append (.append code231 (.append code232
-  code233)) (.append (.append code234 code235) (.append codeT18 code238)))) (.append (.append (.append codeT19
-  (.append codeT20 codeT21)) (.append (.append code245 code246) (.append code247 codeT22))) (.append (.append
-  code250 (.append code251 code252)) (.append (.append code253 code254) (.append code255 code256)))))))) (.append
-  (.append (.append (.append (.append (.append (.append code257 (.append code258 code259)) (.append code260 (.append
-  codeT23 code263))) (.append (.append codeT24 (.append code267 code268)) (.append (.append code269 code270)
-  (.append code271 code272)))) (.append (.append (.append code273 (.append code274 code275)) (.append code276
-  (.append code277 code278))) (.append (.append code279 (.append code280 code281)) (.append (.append codeT25
-  code284) (.append code285 code286))))) (.append (.append (.append (.append code287 (.append code288 code289))
-  (.append code290 (.append code291 code292))) (.append (.append code293 (.append code294 code295)) (.append
-  (.append code296 code297) (.append code298 code299)))) (.append (.append (.append code300 (.append code301
-  code302)) (.append (.append code303 code304) (.append code305 code306))) (.append (.append code307 (.append
-  code308 code309)) (.append (.append code310 code311) (.append code312 code313)))))) (.append (.append (.append
-  (.append (.append code314 (.append code315 code316)) (.append code317 (.append code318 code319))) (.append
-  (.append code320 (.append code321 code322)) (.append (.append code323 code324) (.append code325 code326))))
-  (.append (.append (.append code327 (.append code328 code329)) (.append (.append codeT26 codeT27) (.append code336
-  code337))) (.append (.append code338 (.append code339 code340)) (.append (.append code341 code342) (.append
-  code343 code344))))) (.append (.append (.append (.append code345 (.append code346 codeT28)) (.append code349
-  (.append code350 code351))) (.append (.append code352 (.append code353 code354)) (.append (.append code355
-  code356) (.append codeT29 code359)))) (.append (.append (.append code360 (.append code361 code362)) (.append
-  (.append code363 code364) (.append code365 code366))) (.append (.append codeT30 (.append code370 code371))
-  (.append (.append code372 code373) (.append codeT31 codeT32))))))) (.append (.append (.append (.append (.append
-  (.append code393 (.append code394 codeT33)) (.append code397 (.append code398 code399))) (.append (.append code400
-  (.append code401 code402)) (.append (.append code403 code404) (.append code405 code406)))) (.append (.append
-  (.append code407 (.append code408 code409)) (.append code410 (.append code411 code412))) (.append (.append code413
-  (.append code414 codeT34)) (.append (.append code417 code418) (.append code419 code420))))) (.append (.append
-  (.append (.append code421 (.append code422 code423)) (.append code424 (.append code425 code426))) (.append
-  (.append code427 (.append code428 code429)) (.append (.append code430 code431) (.append code432 code433))))
-  (.append (.append (.append code434 (.append code435 code436)) (.append (.append code437 code438) (.append code439
-  code440))) (.append (.append code441 (.append code442 code443)) (.append (.append code444 code445) (.append
-  code446 code447)))))) (.append (.append (.append (.append (.append code448 (.append code449 code450)) (.append
-  code451 (.append code452 code453))) (.append (.append code454 (.append code455 code456)) (.append (.append codeT35
-  code460) (.append code461 code462)))) (.append (.append (.append code463 (.append codeT36 codeT37)) (.append
-  (.append codeT38 code477) (.append code478 code479))) (.append (.append codeT39 (.append codeT40 code485))
-  (.append (.append code486 code487) (.append code488 code489))))) (.append (.append (.append (.append code490
-  (.append code491 code492)) (.append code493 (.append code494 codeT41))) (.append (.append code497 (.append code498
-  code499)) (.append (.append code500 code501) (.append code502 codeT42)))) (.append (.append (.append code505
-  (.append code506 code507)) (.append (.append code508 code509) (.append code510 code511))) (.append (.append
-  codeT43 (.append code514 code515)) (.append (.append code516 codeT44) (.append code535 code536)))))))))
+  (.append code14 codeT2)))) (.append (.append (.append code17 (.append code18 codeT3)) (.append (.append code22
+  code23) (.append code24 code25))) (.append (.append code26 (.append code27 code28)) (.append (.append code29
+  code30) (.append code31 code32))))) (.append (.append (.append (.append code33 (.append code34 code35)) (.append
+  codeT4 (.append code41 code42))) (.append (.append code43 (.append code44 code45)) (.append (.append code46
+  code47) (.append code48 code49)))) (.append (.append (.append code50 (.append code51 code52)) (.append (.append
+  code53 code54) (.append code55 code56))) (.append (.append code57 (.append code58 code59)) (.append (.append
+  code60 code61) (.append code62 code63)))))) (.append (.append (.append (.append (.append code64 (.append code65
+  code66)) (.append code67 (.append code68 code69))) (.append (.append code70 (.append code71 code72)) (.append
+  (.append code73 code74) (.append code75 code76)))) (.append (.append (.append code77 (.append code78 code79))
+  (.append (.append code80 code81) (.append code82 code83))) (.append (.append code84 (.append code85 code86))
+  (.append (.append code87 codeT5) (.append code90 codeT6))))) (.append (.append (.append (.append code93 (.append
+  code94 code95)) (.append (.append code96 code97) (.append code98 code99))) (.append (.append code100 (.append
+  code101 code102)) (.append (.append code103 code104) (.append code105 code106)))) (.append (.append (.append
+  code107 (.append code108 codeT7)) (.append (.append code111 code112) (.append code113 code114))) (.append (.append
+  code115 (.append code116 code117)) (.append (.append code118 code119) (.append code120 code121))))))) (.append
+  (.append (.append (.append (.append (.append code122 (.append code123 code124)) (.append code125 (.append code126
+  code127))) (.append (.append code128 (.append code129 code130)) (.append (.append code131 code132) (.append
+  code133 code134)))) (.append (.append (.append code135 (.append code136 code137)) (.append (.append code138
+  code139) (.append code140 code141))) (.append (.append codeT8 (.append code146 code147)) (.append (.append code148
+  code149) (.append code150 code151))))) (.append (.append (.append (.append code152 (.append code153 codeT9))
+  (.append code156 (.append code157 code158))) (.append (.append code159 (.append code160 code161)) (.append
+  (.append codeT10 code164) (.append code165 code166)))) (.append (.append (.append code167 (.append code168
+  code169)) (.append (.append code170 code171) (.append code172 code173))) (.append (.append code174 (.append
+  code175 code176)) (.append (.append code177 code178) (.append code179 code180)))))) (.append (.append (.append
+  (.append (.append code181 (.append code182 code183)) (.append code184 (.append codeT11 code187))) (.append
+  (.append code188 (.append code189 codeT12)) (.append (.append codeT13 code199) (.append codeT14 code202))))
+  (.append (.append (.append codeT15 (.append codeT16 code215)) (.append (.append code216 code217) (.append code218
+  codeT17))) (.append (.append code221 (.append code222 code223)) (.append (.append code224 code225) (.append
+  code226 code227))))) (.append (.append (.append (.append code228 (.append code229 code230)) (.append (.append
+  code231 code232) (.append code233 code234))) (.append (.append code235 (.append codeT18 code238)) (.append
+  (.append codeT19 codeT20) (.append codeT21 code245)))) (.append (.append (.append code246 (.append code247
+  codeT22)) (.append (.append code250 code251) (.append code252 code253))) (.append (.append code254 (.append
+  code255 code256)) (.append (.append code257 code258) (.append code259 code260)))))))) (.append (.append (.append
+  (.append (.append (.append (.append codeT23 (.append code263 codeT24)) (.append code267 (.append code268
+  code269))) (.append (.append code270 (.append code271 code272)) (.append (.append code273 code274) (.append
+  code275 code276)))) (.append (.append (.append code277 (.append code278 code279)) (.append (.append code280
+  code281) (.append codeT25 code284))) (.append (.append code285 (.append code286 code287)) (.append (.append
+  code288 code289) (.append code290 code291))))) (.append (.append (.append (.append code292 (.append code293
+  code294)) (.append code295 (.append code296 code297))) (.append (.append code298 (.append code299 code300))
+  (.append (.append code301 code302) (.append code303 code304)))) (.append (.append (.append code305 (.append
+  code306 code307)) (.append (.append code308 code309) (.append code310 code311))) (.append (.append code312
+  (.append code313 code314)) (.append (.append code315 code316) (.append code317 code318)))))) (.append (.append
+  (.append (.append (.append code319 (.append code320 code321)) (.append code322 (.append code323 code324)))
+  (.append (.append code325 (.append code326 code327)) (.append (.append code328 code329) (.append codeT26
+  codeT27)))) (.append (.append (.append code336 (.append code337 code338)) (.append (.append code339 code340)
+  (.append code341 code342))) (.append (.append code343 (.append code344 code345)) (.append (.append code346
+  codeT28) (.append code349 code350))))) (.append (.append (.append (.append code351 (.append code352 code353))
+  (.append (.append code354 code355) (.append code356 codeT29))) (.append (.append code359 (.append code360
+  code361)) (.append (.append code362 code363) (.append code364 code365)))) (.append (.append (.append code366
+  (.append codeT30 code370)) (.append (.append code371 code372) (.append code373 codeT31))) (.append (.append
+  codeT32 (.append code393 code394)) (.append (.append codeT33 code397) (.append code398 code399))))))) (.append
+  (.append (.append (.append (.append (.append code400 (.append code401 code402)) (.append code403 (.append code404
+  code405))) (.append (.append code406 (.append code407 code408)) (.append (.append code409 code410) (.append
+  code411 code412)))) (.append (.append (.append code413 (.append code414 codeT34)) (.append (.append code417
+  code418) (.append code419 code420))) (.append (.append code421 (.append code422 code423)) (.append (.append
+  code424 code425) (.append code426 code427))))) (.append (.append (.append (.append code428 (.append code429
+  code430)) (.append code431 (.append code432 code433))) (.append (.append code434 (.append code435 code436))
+  (.append (.append code437 code438) (.append code439 code440)))) (.append (.append (.append code441 (.append
+  code442 code443)) (.append (.append code444 code445) (.append code446 code447))) (.append (.append code448
+  (.append code449 code450)) (.append (.append code451 code452) (.append code453 code454)))))) (.append (.append
+  (.append (.append (.append code455 (.append code456 codeT35)) (.append code460 (.append code461 code462)))
+  (.append (.append code463 (.append codeT36 codeT37)) (.append (.append codeT38 code477) (.append code478
+  code479)))) (.append (.append (.append codeT39 (.append codeT40 code485)) (.append (.append code486 code487)
+  (.append code488 code489))) (.append (.append code490 (.append code491 code492)) (.append (.append code493
+  code494) (.append codeT41 code497))))) (.append (.append (.append (.append code498 (.append code499 code500))
+  (.append (.append code501 code502) (.append codeT42 code505))) (.append (.append code506 (.append code507
+  code508)) (.append (.append code509 code510) (.append code511 codeT43)))) (.append (.append (.append code514
+  (.append code515 code516)) (.append (.append codeT44 code535) (.append code536 code537))) (.append (.append
+  code538 (.append code539 code540)) (.append (.append code541 code542) (.append code543 code544)))))))))
 
-theorem codeT46 : Laid false labels text 0 Doppio.Bytes.Binary.checkerCode 223812 :=
+theorem codeT46 : Laid false labels text 0 Doppio.Bytes.Binary.checkerCode 225877 :=
   codeT45
 
 theorem checkerCode_laid : Laid false labels text 0 checkerCode textSegment.filesz :=
@@ -306,7 +308,7 @@ theorem checkerCode_laid : Laid false labels text 0 checkerCode textSegment.file
 
 /-! ## `Doppio.Bytes.Binary.checkerRodata`: 2178 parts, 557173 directives, 4442672 bytes -/
 
-theorem rodataT0 : Laid true labels rodata 0 ConLecheX86.Text.Version26.rodataOwn 29515 :=
+theorem rodataT0 : Laid true labels rodata 0 ConLecheX86.Text.Version29.rodataOwn 29515 :=
   (.append (.append (.append (.append rodata0 rodata1) (.append rodata2 (.append rodata3 rodata4))) (.append (.append
   rodata5 (.append rodata6 rodata7)) (.append rodata8 (.append rodata9 rodata10)))) (.append (.append (.append
   rodata11 rodata12) (.append rodata13 (.append rodata14 rodata15))) (.append (.append rodata16 (.append rodata17
@@ -716,7 +718,7 @@ theorem rodataT1 : Laid true labels rodata 29520 ConLecheX86.Text.PinData_7dff9c
   rodata2167 rodata2168))) (.append (.append (.append rodata2169 rodata2170) (.append rodata2171 rodata2172))
   (.append (.append rodata2173 rodata2174) (.append rodata2175 (.append rodata2176 rodata2177))))))))))))
 
-theorem rodataT2 : Laid true labels rodata 0 ConLecheX86.Text.Version26.rodata 4442672 :=
+theorem rodataT2 : Laid true labels rodata 0 ConLecheX86.Text.Version29.rodata 4442672 :=
   (.append rodataT0 (.append rodata22 rodataT1))
 
 theorem rodataT3 : Laid true labels rodata 0 Doppio.Bytes.Binary.checkerRodata 4442672 :=

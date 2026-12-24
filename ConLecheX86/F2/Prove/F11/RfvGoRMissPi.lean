@@ -55,7 +55,7 @@ private theorem kid_unit {us : List (BitVec 32)} {r : BitVec 64} {h j a : Nat} (
     (hf : us.getD (h + j) 0 = BitVec.ofNat 32 a) (ha : a < 2 ^ 32) :
     (BitVec.setWidth 64 (us.getD (r.toNat + j) 0#32)).toNat = a := by
   rw [hr, show (0#32 : BitVec 32) = 0 from rfl, hf, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 variable [XHost]
 
@@ -70,7 +70,7 @@ theorem r_miss_pi {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code
   have hroom := hE.room hge
   have hl48 := hE.lim48
   have hd64 := hE.dd64
-  have h48 : 48 + dm ≤ dd := by omega
+  have h48 : 48 + dm ≤ dd := by lia
   have hwf := hE.iok.wf
   have hal : BitVec.setWidth 8 s.regs.rax.toBitVec = 7#8 := by
     rw [hrax, BitVec.setWidth_setWidth_of_le _ (by decide)]; exact hdr_tag8 hE.iok hv
@@ -84,50 +84,50 @@ theorem r_miss_pi {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code
   have hw3 := words_e_ge (.forallE a b)
   have hrdi' : s.regs.rdi.toBitVec.toNat = t.regs.rdi.toBitVec.toNat := hrdi
   have hix2 : s.regs.rdi.toBitVec.toNat + 2 < x.img.us.length := by
-    have := (MkApp.kid_facts2 hE.iok hE.hdec).2.1; simp only [hOf] at this; omega
+    have := (MkApp.kid_facts2 hE.iok hE.hdec).2.1; simp only [hOf] at this; lia
   obtain ⟨hwS, hwB, -, -, -⟩ := id hE.sacc
   rw [← h14] at hwS
   rw [← h15] at hwB
-  obtain ⟨hrs, hws⟩ := stack_top hE.stk (n := 48) (by omega)
+  obtain ⟨hrs, hws⟩ := stack_top hE.stk (n := 48) (by lia)
   rw [← hsp] at hrs hws
   have hrcB : True ∧ s.regs.rcx.toBitVec = slotAddr x t := ⟨trivial, hrcx⟩
   have hrdB : True ∧ s.regs.rdx.toBitVec = keyOf t := ⟨trivial, hrdx⟩
   clear hrcx hrdx
   simp only [Mem0, GCells, RCells, StoreCells2, HotCells, WalkCells, ConLecheX86.F2.Prove.F11.Rfv.GoM.GS.ofA]
-  rw [split40 _ (by omega) hd64, split48 _ (by omega) hd64, ← hsp, ← h14, ← h15, ← hbx]
+  rw [split40 _ (by lia) hd64, split48 _ (by lia) hd64, ← hsp, ← h14, ← h15, ← hbx]
   xnormt
   as_aux_lemma =>
     xrun hk
     all_goals first | xtagno hal | skip
-    xcallHe ((hb (dd - 48) (by omega)).1) with x (frame := F1)
+    xcallHe ((hb (dd - 48) (by lia)).1) with x (frame := F1)
     case F1 =>
       exact ((s.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rdi.toBitVec) ∗
         ((s.regs.rsp.toBitVec - 16#64) ↦₆₄ s.regs.rcx.toBitVec) ∗
         ((s.regs.rsp.toBitVec - 24#64) ↦₆₄ s.regs.rdx.toBitVec) ∗
         ((s.regs.rsp.toBitVec - 32#64) ↦₆₄ s.regs.rbp.toBitVec) ∗
         ((s.regs.rsp.toBitVec - 40#64) ↦₆₄ s.regs.r13.toBitVec) ∗ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ R
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [goC, RCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, WalkCells, StoreCells2,
         HotCells]
       xnormt
       xent
-    case hal => have := hE.al; rw [hsp]; bv_omega
+    case hal => have := hE.al; rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => exact hdf
     case hargs =>
       simp only [goC, REntry, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       refine ⟨⟨hE.iok, hE.vok, hE.fok, by rw [h12]; exact hE.lvl, by rw [h12]; exact hE.r12, hE.wlen, hE.wnw,
         hE.memo, hE.stamps, hE.lim48, ?_⟩, by rw [hlo]; exact ha32, by rw [hlo]; exact hka⟩
       intro _
-      have : (s.regs.rsp.toBitVec - 40#64 - 8).toNat = t.regs.rsp.toBitVec.toNat - 48 := by rw [hsp]; bv_omega
-      omega
+      have : (s.regs.rsp.toBitVec - 40#64 - 8).toNat = t.regs.rsp.toBitVec.toNat - 48 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+      lia
     case hacc =>
       simp only [goC, RAcc, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       rw [h14, h15]
       exact ⟨hE.sacc, hE.vacc, hE.r56, hE.w532, hE.r928, hE.wA⟩
     case hstk =>
       show StackAt (dd - 48) (s.regs.rsp.toBitVec - 40#64 - 8)
-      exact stack_kid hE.stk (j := 48) (by omega) hd64 (by rw [hsp]; bv_omega)
+      exact stack_kid hE.stk (j := 48) (by lia) hd64 (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
     case hend =>
       intro ra' a' s' hends hm'
       exact Runs.done (Or.inl (go_end (GiveUpAt.trans hends h14 h15 hkept) hm' (by xaf)))
@@ -142,42 +142,42 @@ theorem r_miss_pi {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code
       obtain ⟨hG1, hx1, hd1⟩ := ConLecheX86.F2.Prove.F11.Rfv.GoM.GS.OK.after_go hE.gs (hE.fok_at (Ext.refl _)) hka hrun1 haft1
       have hlen1 : img1.us.length = x.img.us.length := hG1.grow.len
       have hfb1 : img1.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0 = BitVec.ofNat 32 b := by
-        rw [hrdi, word_kept hE.iok hG1.grow hv (by omega)]; exact hfb
+        rw [hrdi, word_kept hE.iok hG1.grow hv (by lia)]; exact hfb
       have hhi := kid_unit (us := img1.us) (r := s.regs.rdi.toBitVec) (j := 2) rfl hfb1 hb32
       have hkb1 := ConLecheX86.Link.isSome_decodeE_ext hx1 hkb
       have hr1 := (dec_bounds hG1.img hd1).2.1
       simp only [callEntry, afterCall, Reg64s.get64, Reg64s.set64, RCells, WalkCells, StoreCells2, HotCells]
       xnormt
       xrun hk
-      xcallHe ((hb (dd - 48) (by omega)).1) with (ConLecheX86.F2.Prove.F11.Rfv.GoM.RA.sub x ⟨st1, img1, vi1, ws1⟩) (frame := F2)
+      xcallHe ((hb (dd - 48) (by lia)).1) with (ConLecheX86.F2.Prove.F11.Rfv.GoM.RA.sub x ⟨st1, img1, vi1, ws1⟩) (frame := F2)
       case F2 =>
         exact ((s.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rdi.toBitVec) ∗
           ((s.regs.rsp.toBitVec - 16#64) ↦₆₄ s.regs.rcx.toBitVec) ∗
           ((s.regs.rsp.toBitVec - 24#64) ↦₆₄ s.regs.rdx.toBitVec) ∗
           ((s.regs.rsp.toBitVec - 32#64) ↦₆₄ s.regs.rbp.toBitVec) ∗
           ((s.regs.rsp.toBitVec - 40#64) ↦₆₄ s.regs.r13.toBitVec) ∗ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ R
-      case hd => omega
+      case hd => lia
       case hmem =>
         simp only [goC, ConLecheX86.F2.Prove.F11.Rfv.GoM.RA.sub, RCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, WalkCells,
           StoreCells2, HotCells]
         xnormt
         xent
-      case hal => have := hE.al; rw [hsp]; bv_omega
+      case hal => have := hE.al; rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       case hdf => rfl
       case hargs =>
         simp only [goC, REntry, ConLecheX86.F2.Prove.F11.Rfv.GoM.RA.sub, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
         refine ⟨⟨hG1.img, hG1.vok, hE.fok.mono hG1.ext, by rw [h12]; exact hE.lvl, by rw [h12]; exact hE.r12,
           hG1.len, hE.wnw, hG1.memo, hG1.stamps, hE.lim48, ?_⟩, by rw [hhi]; exact hb32, by rw [hhi]; exact hkb1⟩
         intro _
-        have : (s.regs.rsp.toBitVec - 40#64 - 8).toNat = t.regs.rsp.toBitVec.toNat - 48 := by rw [hsp]; bv_omega
-        omega
+        have : (s.regs.rsp.toBitVec - 40#64 - 8).toNat = t.regs.rsp.toBitVec.toNat - 48 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+        lia
       case hacc =>
         simp only [goC, RAcc, ConLecheX86.F2.Prove.F11.Rfv.GoM.RA.sub, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
         rw [h14, h15]
         exact ⟨StoreAcc2.of_geom hE.sacc hG1.grow.len hG1.grow.tabs hG1.grow.keep, hG1.vacc, hE.r56, hE.w532, hE.r928, hE.wA⟩
       case hstk =>
         show StackAt (dd - 48) (s.regs.rsp.toBitVec - 40#64 - 8)
-        exact stack_kid hE.stk (j := 48) (by omega) hd64 (by rw [hsp]; bv_omega)
+        exact stack_kid hE.stk (j := 48) (by lia) hd64 (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
       case hend =>
         intro ra' a' s' hends hm'
         exact Runs.done (Or.inl (go_end (GiveUpAt.trans hends h14 h15 hkept) hm' (by xaf)))
@@ -197,14 +197,14 @@ theorem r_miss_pi {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code
           rw [hrdi, hdr_kept hE.iok hG2.grow hv]; exact hdr_tag8 hE.iok hv
         have hal2' : BitVec.setWidth 8 (BitVec.setWidth 64 (img2.us.getD s.regs.rdi.toBitVec.toNat 0#32)) = 7#8 := by
           rw [BitVec.setWidth_setWidth_of_le _ (by decide)]; exact hal2
-        have hix0 : s.regs.rdi.toBitVec.toNat < img2.us.length := by omega
+        have hix0 : s.regs.rdi.toBitVec.toNat < img2.us.length := by lia
         simp only [ConLecheX86.F2.Prove.F11.Rfv.GoM.RA.sub, callEntry, afterCall, Reg64s.get64, Reg64s.set64, RCells, WalkCells, StoreCells2, HotCells]
         xnormt
         xrun hk
         all_goals first | xtagno hal2 | xtagno hal2' | skip
         have hr2' : (BitVec.setWidth 64 (BitVec.setWidth 32 s2.regs.rax.toBitVec)).toNat = s2.regs.rax.toBitVec.toNat := by
-          simp only [BitVec.toNat_setWidth]; omega
-        xcallHe (Contract.Meets.mono_room hc.pi (by omega : 0 ≤ dd - 48) (by omega))
+          simp only [BitVec.toNat_setWidth]; lia
+        xcallHe (Contract.Meets.mono_room hc.pi (by lia : 0 ≤ dd - 48) (by lia))
           with (⟨st2, img2, s1.regs.rax.toBitVec.toNat, s2.regs.rax.toBitVec.toNat⟩ : ConLecheX86.F2.Prove.Store.MkApp.Args) (frame := F3)
         case F3 =>
           exact V.cells s.regs.r14.toBitVec vi2 ∗ ((s.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim) ∗
@@ -215,25 +215,25 @@ theorem r_miss_pi {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code
             ((s.regs.rsp.toBitVec - 24#64) ↦₆₄ s.regs.rdx.toBitVec) ∗
             ((s.regs.rsp.toBitVec - 32#64) ↦₆₄ s.regs.rbp.toBitVec) ∗
             ((s.regs.rsp.toBitVec - 40#64) ↦₆₄ s.regs.r13.toBitVec) ∗ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ R
-        case hd => omega
+        case hd => lia
         case hmem =>
           simp only [ConLecheX86.F2.Prove.Store.mkPiC, ConLecheX86.F2.Prove.Store.binC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, StoreCells2, HotCells]
           xnormt
           xent
-        case hal => have := hE.al; rw [hsp]; bv_omega
+        case hal => have := hE.al; rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
         case hdf => rfl
         case hargs =>
           simp only [ConLecheX86.F2.Prove.Store.mkPiC, ConLecheX86.F2.Prove.Store.binC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
           refine ⟨hG2.img, hd1', hd2, ?_, ?_⟩
-          · simp only [BitVec.toNat_setWidth]; omega
-          · simp only [BitVec.toNat_setWidth]; omega
+          · simp only [BitVec.toNat_setWidth]; lia
+          · simp only [BitVec.toNat_setWidth]; lia
         case hacc =>
           simp only [ConLecheX86.F2.Prove.Store.mkPiC, ConLecheX86.F2.Prove.Store.binC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
           rw [h14, h15]
           exact StoreAcc2.of_geom hE.sacc hG2.grow.len hG2.grow.tabs hG2.grow.keep
         case hstk =>
           show StackAt (dd - 48) (s.regs.rsp.toBitVec - 40#64 - 8)
-          exact stack_kid hE.stk (j := 48) (by omega) hd64 (by rw [hsp]; bv_omega)
+          exact stack_kid hE.stk (j := 48) (by lia) hd64 (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
         case hend =>
           intro ra' a' s3 hends hm'
           obtain ⟨ha', -, h14', h15', hdf', hk'⟩ := hends
@@ -257,7 +257,7 @@ theorem r_miss_pi {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code
           xcut (.put s3.regs.rax.toBitVec.toNat ⟨st3, img3, vi2, ws2⟩)
           · exact ⟨⟨⟨by dsimp only; rw [hsp], hbx, h12, h14, h15, rfl, hkept⟩, hE, hge⟩, hrunT, rfl, hr3, hG3⟩
           · simp only [Mem5, Pushed5, GCells, RCells, StoreCells2, HotCells, WalkCells]
-            rw [split48 _ (by omega) hd64, ← hsp, ← hdi, ← hrcB.2, ← hrdB.2, ← hbp, ← h13, ← h14, ← h15, ← hbx]
+            rw [split48 _ (by lia) hd64, ← hsp, ← hdi, ← hrcB.2, ← hrdB.2, ← hbp, ← h13, ← h14, ← h15, ← hbx]
             xnormt
             xsep hm
 

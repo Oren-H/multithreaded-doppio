@@ -92,8 +92,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (hV : TablesKeep2
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, hal, ⟨hok, hvok, hdi, hrg⟩, ⟨hsa, hva, hia, hna⟩, hstk⟩ := hpre
   obtain ⟨n, bi, f, a, hx⟩ := ConLecheX86.Prove.F1.PaLam.regs_app hrg
-  have hrR : RdOK s.regs.rsp.toBitVec 8 := StackOK.ret (t := s) hstk (by omega)
-  have hwP : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := StackOK.wr (t := s) hstk (by omega) (j := 8) (n := 8) (by omega) (by omega)
+  have hrR : RdOK s.regs.rsp.toBitVec 8 := StackOK.ret (t := s) hstk (by lia)
+  have hwP : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := StackOK.wr (t := s) hstk (by lia) (j := 8) (n := 8) (by lia) (by lia)
   have hS := hsa.state
   obtain ⟨hNm, hLv, hEx, -⟩ := id hia
   have hXm : WrOK (x.ids.ex.base - 536868800#64) (4 * x.ids.xl) := hia.xm
@@ -103,7 +103,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (hV : TablesKeep2
   have hlen := hok.ex.len
   have hxl := hok.masks.xlen
   have hxle := hok.masks.lim
-  have hxv : (BitVec.ofNat 64 x.ids.xl).toNat = x.ids.xl := by rw [BitVec.toNat_ofNat]; omega
+  have hxv : (BitVec.ofNat 64 x.ids.xl).toNat = x.ids.xl := by rw [BitVec.toNat_ofNat]; lia
   have hcap := hok.cap
   rw [applyG_pre, ← h14, ← h15, ConLecheX86.Prove.F1.PaApp.grant_pad_call _ _ hdg]
   simp only [GCells, IdCells, MaskCells, ConLecheX86.Prove.F1.Apply.xmB, ConLecheX86.Prove.F1.Apply.lmB, MaskScr]
@@ -130,7 +130,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (hV : TablesKeep2
     rw [lmask_hi hxl h28]; rfl
   · have h28 : s.regs.rcx.toBitVec.toNat < x.ids.xl := by simpa only [BitVec.ult, hxv, decide_eq_true_eq] using hlt
     rw [lmask_lo hxl h28] at h'
-    refine under_look (b := x.ids.ex.base) (K := 536868800#64) (idx := s.regs.rcx.toBitVec) (vs := x.ids.exm) (n := x.ids.xl) (by xent) (by rw [hxl]; exact h28) hXm (by omega) h28 (fun hmr hok4 => ?_)
+    refine under_look (b := x.ids.ex.base) (K := 536868800#64) (idx := s.regs.rcx.toBitVec) (vs := x.ids.exm) (n := x.ids.xl) (by xent) (by rw [hxl]; exact h28) hXm (by lia) h28 (fun hmr hok4 => ?_)
     xrun hk stops ["pa_lam__xmask1"]
     exact h'
   refine exit_goto hk1 (label_head hk1 rfl) ?_
@@ -152,7 +152,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (hV : TablesKeep2
     rw [lmask_hi hxl h28]; rfl
   · have h28 : s.regs.r8.toBitVec.toNat < x.ids.xl := by simpa only [BitVec.ult, hxv, decide_eq_true_eq] using hlt
     rw [lmask_lo hxl h28] at h'
-    refine under_look (b := x.ids.ex.base) (K := 536868800#64) (idx := s.regs.r8.toBitVec) (vs := x.ids.exm) (n := x.ids.xl) (by xent) (by rw [hxl]; exact h28) hXm (by omega) h28 (fun hmr hok4 => ?_)
+    refine under_look (b := x.ids.ex.base) (K := 536868800#64) (idx := s.regs.r8.toBitVec) (vs := x.ids.exm) (n := x.ids.xl) (by xent) (by rw [hxl]; exact h28) hXm (by lia) h28 (fun hmr hok4 => ?_)
     xrun hk stops ["pa_lam__xmask2"]
     exact h'
   refine exit_goto hk2 (label_head hk2 rfl) ?_
@@ -161,25 +161,25 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (hV : TablesKeep2
   have w0 := (by assumption : x.ids.ex.cells.getD ((s.regs.rdi.toBitVec * 4#64).toNat / 4) 0#32 = 0#32)
   have w1 := word_ne (by assumption : (x.ids.ex.cells.getD ((s.regs.rcx.toBitVec * 4#64).toNat / 4) 0#32 == 0#32) = false)
   have w2 := word_ne (by assumption : (x.ids.ex.cells.getD ((s.regs.r8.toBitVec * 4#64).toNat / 4) 0#32 == 0#32) = false)
-  rw [idx_word (by omega), hdi] at w0
-  rw [idx_word (by omega), hsi] at w1
-  rw [idx_word (by omega), hdx] at w2
-  rw [idx_word (r := s.regs.rcx.toBitVec) (by omega), idx_word (r := s.regs.r8.toBitVec) (by omega), hsi, hdx]
+  rw [idx_word (by lia), hdi] at w0
+  rw [idx_word (by lia), hsi] at w1
+  rw [idx_word (by lia), hdx] at w2
+  rw [idx_word (r := s.regs.rcx.toBitVec) (by lia), idx_word (r := s.regs.r8.toBitVec) (by lia), hsi, hdx]
   have df := hok.exDec _ (hok.ex.look_mem w1)
   have da := hok.exDec _ (hok.ex.look_mem w2)
   · xcallHe hmk with (⟨x.p.st, x.img, (x.ids.ex.cells.getD f 0#32).toNat, (x.ids.ex.cells.getD a 0#32).toNat⟩ : ConLecheX86.F2.Prove.Store.MkApp.Args) (frame := F)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [ConLecheX86.F2.Prove.Store.mkLamC, ConLecheX86.F2.Prove.Store.binC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-      rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by bv_omega]
+      rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       xent
-    case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; bv_omega
+    case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => exact hdf
     case hacc => exact hsa
     case hstk =>
       show StackAt dg (s.regs.rsp.toBitVec - 8#64 - 8)
-      rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by bv_omega]
-      exact ConLecheX86.Prove.F1.Apply.StackAt.call16 hstk (by omega)
+      rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+      exact ConLecheX86.Prove.F1.Apply.StackAt.call16 hstk (by lia)
     case hargs => exact ⟨hok.st, df, da, word_reg _, word_reg _⟩
     case hend =>
       intro ra' a' s' hends hm'
@@ -196,7 +196,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (hV : TablesKeep2
       xstep 1
       show wpS (IdTail.tailExpr "pa_lam__xmask3") _ _ _ _
       refine wpS_conseq ?_ (term_tail hdg (IdTail.end_expr hgap hk3) (fun st h => Or.inl h) ?_ ?_ rfl ?_ (by rw [← hsp]; exact hal) (by rw [← hsp]; exact hstk) hok (by rw [← h14, ← h15]; exact hsa) hia (by rw [← h14]; exact hna)
-        ?_ (by omega) w0 rfl ?_ hX hok' (by rw [hdec]; rfl) (hV.lam hmk hok.st hok' hgr hvok) (by rw [← h14]; exact hva) hgr
+        ?_ (by lia) w0 rfl ?_ hX hok' (by rw [hdec]; rfl) (hV.lam hmk hok.st hok' hgr hvok) (by rw [← h14]; exact hva) hgr
         (k := lmask x.ids.exm f ||| lmask x.ids.exm a) (fun _ => covers_lam hok.st.wf df da hmk (hok.masks.ex.lmask w1) (hok.masks.ex.lmask w2)))
       · intro m hm
         rw [← hsp, ← h14, ← h15, ConLecheX86.Prove.F1.PaApp.grant_pad_call _ _ hdg]

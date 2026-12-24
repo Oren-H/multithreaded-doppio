@@ -57,10 +57,10 @@ theorem mk4_rd (h : P ⊢ MkC4 S a c mn ml ∗ F) : X86WP.MemRd (Satisfies P) (S
 /-- The store of the mask beside a number's text, the word at 4044 in use. -/
 theorem mk4_num_wr (h : P ⊢ MkC4 S a c mn ml ∗ F) (hl : mn.length = 4096) (hb : idx.toNat < 4096) :
     X86WP.MemWr (Satisfies P) (S + idx * 4#64 + 3112960#64) .W32 v (Satisfies (MkC4 S a c (mn.set idx.toNat v) ml ∗ F)) := by
-  have e4 : 4 * idx.toNat / 4 = idx.toNat := by omega
+  have e4 : 4 * idx.toNat / 4 = idx.toNat := by lia
   unfold MkC4 at h ⊢
   have := X86WP.Heap.MemWr.of_words32_in (a := S + 3112960#64) (vs := mn) (v := v) (F := ((S + 4032#64) ↦₃₂ a) ∗ memRegion (S + 4040#64) 4 ∗ ((S + 4044#64) ↦₃₂ c) ∗
-    X86WP.Heap.pointsToWords32 (S + 3129344#64) ml ∗ F) (entails_trans h (Entails.of_eq (by ac_rfl))) (mk_num_at S (idx := idx) (by omega)) (by omega) (by omega)
+    X86WP.Heap.pointsToWords32 (S + 3129344#64) ml ∗ F) (entails_trans h (Entails.of_eq (by ac_rfl))) (mk_num_at S (idx := idx) (by lia)) (by lia) (by lia)
   rw [e4] at this
   exact X86WP.Heap.MemWr.weaken this fun m hm => Satisfies.mono (Entails.of_eq (by ac_rfl)) hm
 

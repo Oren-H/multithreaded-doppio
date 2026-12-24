@@ -22,7 +22,7 @@ theorem lit_proj_meets_code [XHost] (V : KView) {k : Nat} (hk : XInfixAt code k)
     {nb : Nat} (hnb : nb ≤ nd) (hdat : (byteDataK V nb).Meets 0 (Kraken.Labels.label! "byte_lit_data"))
     (hview : LitView V) : (litProjK V nd).Meets 0 (Kraken.Labels.label! "lit_proj") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   simp only [litProjK, rmC, KnotWords, LimitCell, FuelCell, TowerCell, BitVec.sub_zero,
     memRegion_zero, emp_sepConj] at hmem

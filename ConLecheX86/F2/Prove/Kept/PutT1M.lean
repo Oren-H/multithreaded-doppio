@@ -16,7 +16,7 @@ namespace ConLecheX86.F2.Prove.Kept.InferPut
 /-- `infer__pt1m:` (3 instructions). -/
 def p0 : Program := ⸨prog|
 infer__pt1m:
-  leaq (,%rbx,4), %rdx
+  leaq 5120(,%rbx,4), %rdx
   andq 1544(%r14), %rdx
   movq 1536(%r14), %r8⸩
 
@@ -131,7 +131,7 @@ theorem r_t1m {k : Nat} (hk : XInfixAt code k) (s0 : MachineData) {T : SideImg} 
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, hbx, hax, hS, hrs, hra⟩ := hpre
   simp only [T1MCells, SideCells]
-  have hr0 := side_rax0 T hok.ord hbx hh hok.lg_pos hok.lg_le
+  have hr0 := side_rax0 T (D := 5120#64) hok.ord rfl (by decide) hbx hh hok.lg_pos hok.lg_le
   xrun hk
   xcut (.probe ((SX T).place h 0))
   · exact ⟨⟨hsp, hsaved, hdf, hkept, hbx, hax, hS, hrs, hra⟩, rfl, hr0, XImg.at_home _ _⟩
@@ -159,7 +159,7 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (s0 : MachineData) {T : SideImg
   have hwl' : p < (SX T).n := hat.lt
   have hlen : T.slots.length = (SX T).n := hok.len
   have hwl : p < T.slots.length := by rw [hlen]; exact hwl'
-  have hi : s.regs.rdx.toBitVec.toNat / 8 = p := by omega
+  have hi : s.regs.rdx.toBitVec.toNat / 8 = p := by lia
   have hpow : (SX T).n ≤ 2 ^ 31 := Nat.pow_le_pow_right (by decide) hok.lg_le
   have hmw : s.regs.r8.toBitVec.toNat + 8 * T.slots.length < 2 ^ 64 := by rw [hr8]; exact hok.wrap
   have hax2 : s.regs.rax.toBitVec.toNat % 2 ^ 32 = v := by rw [hax]; exact Nat.mod_eq_of_lt hv32
@@ -217,7 +217,7 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (s0 : MachineData) {T : SideImg
         · rw [hw]; exact hax
         · rw [hw]; exact hra0
       · simp only [T1MCells, SideCells, hbb]
-        rw [← hsp, room64, show s.regs.rsp.toBitVec - 8#64 - 56#64 = s.regs.rsp.toBitVec - 64#64 by bv_omega]
+        rw [← hsp, room64, show s.regs.rsp.toBitVec - 8#64 - 56#64 = s.regs.rsp.toBitVec - 64#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
         change m ⊨ _ ∗ _ ∗ (((s.regs.r14.toBitVec + 1544#64) ↦₆₄ BitVec.ofNat 64 ((T.n - 1) * 8)) ∗ ((s.regs.r14.toBitVec + 1536#64) ↦₆₄ T.base) ∗ (T.base ↦₆₄* T.slots)) ∗ _ at hm
         xsep hm
       · exact XImg.left_far hfree ho
@@ -226,15 +226,15 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (s0 : MachineData) {T : SideImg
     have hstop' : (SX T).stop h = p := XImg.at_stop hat (XImg.not_other.2 (Or.inl hz))
     have hc : (BitVec.ofNat 64 T.count).ult (BitVec.ofNat 64 T.limit) = false := by assumption
     have hpow : (SX T).n ≤ 2 ^ 31 := Nat.pow_le_pow_right (by decide) hok.lg_le
-    have hlt : T.limit < 2 ^ 64 := by have := hok.limit_lt; have : (SX T).n = T.n := rfl; omega
-    have hct : T.count < 2 ^ 64 := by have := hok.limit; omega
+    have hlt : T.limit < 2 ^ 64 := by have := hok.limit_lt; have : (SX T).n = T.n := rfl; lia
+    have hct : T.count < 2 ^ 64 := by have := hok.limit; lia
     rw [ConLecheX86.Prove.Kept.XPut.PL.ult_ofNat hct hlt] at hc
     have heq : sidePut T h v = T := SP.sidePut_full T (by rw [hstop']; exact hz)
       (fun hc' => by simp only [decide_eq_false_iff_not] at hc; exact hc hc')
     xend
     rw [heq]
     refine done_of hsp hsaved hdf hra0 ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
-    all_goals first | rfl | (show _ = _ + 16#64; bv_omega) | skip
+    all_goals first | rfl | (show _ = _ + 16#64; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) | skip
     rw [hr8] at hm
     simp only [T1MCells, SideCells, hbb]; xsep hm
   ·
@@ -242,8 +242,8 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (s0 : MachineData) {T : SideImg
     have hstop' : (SX T).stop h = p := XImg.at_stop hat (XImg.not_other.2 (Or.inl hz))
     have hc : (BitVec.ofNat 64 T.count).ult (BitVec.ofNat 64 T.limit) = true := by assumption
     have hpow : (SX T).n ≤ 2 ^ 31 := Nat.pow_le_pow_right (by decide) hok.lg_le
-    have hlt : T.limit < 2 ^ 64 := by have := hok.limit_lt; have : (SX T).n = T.n := rfl; omega
-    have hct : T.count < 2 ^ 64 := by have := hok.limit; omega
+    have hlt : T.limit < 2 ^ 64 := by have := hok.limit_lt; have : (SX T).n = T.n := rfl; lia
+    have hct : T.count < 2 ^ 64 := by have := hok.limit; lia
     rw [ConLecheX86.Prove.Kept.XPut.PL.ult_ofNat hct hlt, decide_eq_true_iff] at hc
     have heq := SP.sidePut_new T (v := v) (by rw [hstop']; exact hz) hc
     obtain ⟨H, hH, hH2⟩ := bit_cell (B := s.regs.r15.toBitVec) hbx hh hok.bitLen
@@ -253,7 +253,7 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (s0 : MachineData) {T : SideImg
     xend
     rw [heq]
     refine done_of hsp hsaved hdf hra0 ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
-    all_goals first | rfl | (show _ = _ + 16#64; bv_omega) | skip
+    all_goals first | rfl | (show _ = _ + 16#64; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) | skip
     rw [SP.word_val hbx hh hax2, hr8, hi, ← hstop', BitVec.ofNat_add_ofNat, bit_no hbx hh] at hm
     simp only [T1MCells, SideCells, SideImg.n, hbb, setBit] at hm ⊢
     rw [← hH2]
@@ -271,7 +271,7 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (s0 : MachineData) {T : SideImg
     xend
     rw [heq]
     refine done_of hsp hsaved hdf hra0 ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
-    all_goals first | rfl | (show _ = _ + 16#64; bv_omega) | skip
+    all_goals first | rfl | (show _ = _ + 16#64; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) | skip
     rw [SP.word_val hbx hh hax2, hr8, hi, ← hstop', bit_no hbx hh] at hm
     simp only [T1MCells, SideCells, SideImg.n, hbb, setBit] at hm ⊢
     rw [← hH2]

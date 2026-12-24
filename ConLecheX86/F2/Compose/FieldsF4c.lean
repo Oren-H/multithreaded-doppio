@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Lvl.SplitAll
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.Prove.Lvl.EquivN
 import ConLecheX86.F2.Prove.F5c.Contracts

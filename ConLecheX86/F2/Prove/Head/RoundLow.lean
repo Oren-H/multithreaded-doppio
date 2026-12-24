@@ -50,7 +50,7 @@ theorem round_low {k : Nat} (hk : XInfixAt code_wm_run k) (hend : EndsAt t R pos
     exact ConLecheX86.F2.Prove.F7.Infer.Body.App.end_any hm (by xent)
   · rename_i hlt
     have h3 : (BitVec.ofNat 64 g.φ).ult 262144#64 = true := by
-      have h1 : (BitVec.ofNat 64 g.φ).toNat < 262144 := by rw [BitVec.toNat_ofNat]; omega
+      have h1 : (BitVec.ofNat 64 g.φ).toNat < 262144 := by rw [BitVec.toNat_ofNat]; lia
       rw [BitVec.ult]; simpa using h1
     rw [h3] at hlt; cases hlt
 

@@ -59,12 +59,12 @@ include hj
 
 theorem lo_out (q : Nat) (hq : q ≠ o + d) : (setHalves ws (loJ o d) [w]).getD q 0 = ws.getD q 0 :=
   getD_setHalves_out ws (loJ o d) [w] (by simpa using hj) q
-    (by simp only [loJ, List.length_cons, List.length_nil]; omega)
+    (by simp only [loJ, List.length_cons, List.length_nil]; lia)
 
 theorem lo_hi : fld ((setHalves ws (loJ o d) [w]).getD (o + d) 0) 32 32 = fld (ws.getD (o + d) 0) 32 32 := by
   rw [getD_halves (setHalves ws (loJ o d) [w]), getD_halves ws, fld_hi, fld_hi,
     halves_getD_out ws (loJ o d) [w] (by simpa using hj) (2 * (o + d) + 1)
-      (by simp only [loJ, List.length_cons, List.length_nil]; omega)]
+      (by simp only [loJ, List.length_cons, List.length_nil]; lia)]
 
 theorem lo_lo : fld ((setHalves ws (loJ o d) [w]).getD (o + d) 0) 0 32 = w.toNat := by
   rw [getD_halves (setHalves ws (loJ o d) [w]), fld_lo]
@@ -79,30 +79,30 @@ theorem lo_len : (setHalves ws (loJ o d) [w]).length = ws.length :=
 theorem lo_kAgree {c : CInfoH} (ht : TailsIn ws o c) (hd : d = 1 ∨ d = 2) :
     KAgree ws (setHalves ws (loJ o d) [w]) o c := by
   have hw : ∀ e, e ≠ d → (setHalves ws (loJ o d) [w]).getD (o + e) 0 = ws.getD (o + e) 0 :=
-    fun e he => lo_out hj (o + e) (by omega)
-  have w0 := hw 0 (by omega)
+    fun e he => lo_out hj (o + e) (by lia)
+  have w0 := hw 0 (by lia)
   simp only [Nat.add_zero] at w0
-  refine KAgree.of_out w0 ?_ (hw 3 (by omega)) (hw 4 (by omega)) (hw 5 (by omega)) ?_
+  refine KAgree.of_out w0 ?_ (hw 3 (by lia)) (hw 4 (by lia)) (hw 5 (by lia)) ?_
   · rcases hd with rfl | rfl
-    · rw [hw 2 (by omega)]
+    · rw [hw 2 (by lia)]
     · exact lo_hi hj
   · intro q hq
     have := kRuns_out ht hq
-    exact lo_out hj q (by omega)
+    exact lo_out hj q (by lia)
 
 theorem lo_outside (h6 : 6 ≤ crecSize ws o) (hd : d = 1 ∨ d = 2) (q : Nat)
     (hq : q < o ∨ o + crecSize ws o ≤ q) : (setHalves ws (loJ o d) [w]).getD q 0 = ws.getD q 0 :=
-  lo_out hj q (by omega)
+  lo_out hj q (by lia)
 
 theorem lo_w0 (hd : d = 1 ∨ d = 2) : WAgree ws (setHalves ws (loJ o d) [w]) 0 1 :=
-  fun q h1 h2 => lo_out hj q (by omega)
+  fun q h1 h2 => lo_out hj q (by lia)
 
 /-- A run that lies in the tile (`InTile`) misses the header word `o + d`. -/
 theorem lo_run {p n : Nat} (ht : InTile ws o p n) (hd : d = 1 ∨ d = 2) :
     WAgree ws (setHalves ws (loJ o d) [w]) p (p + n) := by
   intro q h1 h2
   refine lo_out hj q ?_
-  rcases ht with h | ⟨hp, hn⟩ | ⟨hp, hn⟩ <;> omega
+  rcases ht with h | ⟨hp, hn⟩ | ⟨hp, hn⟩ <;> lia
 
 end Lo
 

@@ -35,17 +35,17 @@ theorem r_probe_r (o : G) (hrt : o.rt = true) (S : List (Level × Nat)) (y : Nam
   have hh32 : s.regs.rdi.toBitVec.toNat < 2 ^ 32 := by
     obtain ⟨ent, hent⟩ := ConLecheX86.Prove.Lvl.Zww.view_of_decodeL hdh
     have := (ConLecheX86.F2.Prove.Lvl.Zeroness.lnode hE.wf hE.ar hent).1
-    have := hE.wf.cap_le; have := hE.ar.len; omega
+    have := hE.wf.cap_le; have := hE.ar.len; lia
   have hw32 : (BitVec.setWidth 32 s.regs.rdi.toBitVec).toNat = s.regs.rdi.toBitVec.toNat := by rw [BitVec.toNat_setWidth]; exact Nat.mod_eq_of_lt hh32
   rw [← hsp] at hW
   obtain ⟨t1, t2⟩ := tab_at (sp := s.regs.rsp.toBitVec) hcx hi
   obtain ⟨e1, e2⟩ := set_at (sp := s.regs.rsp.toBitVec) hsi hn8 hr11 (by decide)
-  have w1 : WrOK (s.regs.rsp.toBitVec + s.regs.rcx.toBitVec * 4#64 + 8#64) 4 := hW.within (by rw [t2]; omega)
-  have w2 : WrOK (s.regs.r11.toBitVec + s.regs.rsi.toBitVec * 8#64) 8 := hW.within (by rw [e2]; omega)
+  have w1 : WrOK (s.regs.rsp.toBitVec + s.regs.rcx.toBitVec * 4#64 + 8#64) 4 := hW.within (by rw [t2]; lia)
+  have w2 : WrOK (s.regs.r11.toBitVec + s.regs.rsi.toBitVec * 8#64) 8 := hW.within (by rw [e2]; lia)
   have r1 := RdOK.of_wr w1
   have r2 := RdOK.of_wr w2
-  have hiT : place s.regs.rdi.toBitVec.toNat d < o.T.length := by omega
-  have hnE : n < o.B.length := by omega
+  have hiT : place s.regs.rdi.toBitVec.toNat d < o.T.length := by lia
+  have hnE : n < o.B.length := by lia
   simp only [Mem]
   rw [← hsp]
   rw [cell32 hiT t1, cell64 (a := s.regs.rsp.toBitVec + 328#64) hnE e1]
@@ -66,11 +66,11 @@ theorem r_probe_r (o : G) (hrt : o.rt = true) (S : List (Level × Nat)) (y : Nam
       · exact hseek j hj
       · exact ⟨hbit, fun e => by rw [BitVec.eq_of_toNat_eq (e.trans hw32.symm)] at h2; simp at h2⟩
     xcut (.probe o S y n (d + 1))
-    · exact ⟨{ hG with df := hG.df }, hcN, hdh, hsi, hn8, next_place hcx, by omega, hseek', hrun⟩
+    · exact ⟨{ hG with df := hG.df }, hcN, hdh, hsi, hn8, next_place hcx, by lia, hseek', hrun⟩
     · simp only [Mem]
       rw [← hsp, cell32 hiT t1, cell64 (a := s.regs.rsp.toBitVec + 328#64) hnE e1]
       xsep hm
-    · show base o + 100 * (4 * o.n + 2 * S.length) + 1 + (63 - d) < base o + 100 * (4 * o.n + 2 * S.length) + 1 + (64 - d); omega
+    · show base o + 100 * (4 * o.n + 2 * S.length) + 1 + (63 - d) < base o + 100 * (4 * o.n + 2 * S.length) + 1 + (64 - d); lia
   ·
     obtain ⟨t1, e1, hcx, hsi, hsh⟩ := K ()
     have h1 := ‹s.regs.r8.toBitVec &&& 1#64 <<< ((BitVec.extractLsb' 0 8 s.regs.rcx.toBitVec).toNat &&& 63) = 0#64›
@@ -84,7 +84,7 @@ theorem r_probe_r (o : G) (hrt : o.rt = true) (S : List (Level × Nat)) (y : Nam
     · simp only [Mem]
       rw [← hsp, cell32 hiT t1, cell64 (a := s.regs.rsp.toBitVec + 328#64) hnE e1]
       xsep hm
-    · show 1 < base o + 100 * (4 * o.n + 2 * S.length) + 1 + (64 - d); omega
+    · show 1 < base o + 100 * (4 * o.n + 2 * S.length) + 1 + (64 - d); lia
   ·
     obtain ⟨t1, e1, hcx, hsi, hsh⟩ := K ()
     have h1 := ‹s.regs.r8.toBitVec &&& 1#64 <<< ((BitVec.extractLsb' 0 8 s.regs.rcx.toBitVec).toNat &&& 63) = 0#64›
@@ -110,7 +110,7 @@ theorem r_probe_r (o : G) (hrt : o.rt = true) (S : List (Level × Nat)) (y : Nam
       rw [← hsp, cell32_set hiT t1, cell64_set (a := s.regs.rsp.toBitVec + 328#64) hnE e1]
       rw [hsh] at hm
       xsep hm
-    · show base o + 100 * (4 * o.n + 2 * S.length) < base o + 100 * (4 * o.n + 2 * S.length) + 1 + (64 - d); omega
+    · show base o + 100 * (4 * o.n + 2 * S.length) < base o + 100 * (4 * o.n + 2 * S.length) + 1 + (64 - d); lia
   ·
     obtain ⟨t1, e1, hcx, hsi, hsh⟩ := K ()
     have h1 := ‹(s.regs.r8.toBitVec &&& 1#64 <<< ((BitVec.extractLsb' 0 8 s.regs.rcx.toBitVec).toNat &&& 63) == 0#64) = false›
@@ -134,7 +134,7 @@ theorem r_probe_r (o : G) (hrt : o.rt = true) (S : List (Level × Nat)) (y : Nam
       rw [← hsp, cell32 hiT t1, cell64_set (a := s.regs.rsp.toBitVec + 328#64) hnE e1]
       rw [hsh] at hm
       xsep hm
-    · show base o + 100 * (4 * o.n + 2 * S.length) < base o + 100 * (4 * o.n + 2 * S.length) + 1 + (64 - d); omega
+    · show base o + 100 * (4 * o.n + 2 * S.length) < base o + 100 * (4 * o.n + 2 * S.length) + 1 + (64 - d); lia
 end
 
 end ConLecheX86.F2.Prove.Lvl.Flat

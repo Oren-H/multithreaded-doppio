@@ -56,20 +56,20 @@ theorem mk_exit_knotN13 (hV : TablesKeep2 V.T) {β : Type} {L : String} {rest : 
     ExitS (fun a s' => Runs a s' T) (Kraken.Labels.label! L) s M := by
   have hrl := s.regs.rsp.toBitVec.isLt
   have hsub : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hsplit : memRegion y.lo (s.regs.rsp.toBitVec.toNat - y.lo.toNat) =
       memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗
         (memRegion (s.regs.rsp.toBitVec - 8#64 - BitVec.ofNat 64 dg) dg ∗
           memRegion y.lo ((s.regs.rsp.toBitVec - 8#64).toNat - dg - y.lo.toNat)) := by
-    rw [memRegion_split_below (n := 8) (by omega), ← hsub,
-      memRegion_split_below (r := s.regs.rsp.toBitVec - 8#64) (n := dg) (by omega)]
+    rw [memRegion_split_below (n := 8) (by lia), ← hsub,
+      memRegion_split_below (r := s.regs.rsp.toBitVec - 8#64) (n := dg) (by lia)]
   have hcl : ((ws.drop i0).take n).length = n := by
-    simp only [List.length_take, List.length_drop]; omega
+    simp only [List.length_take, List.length_drop]; lia
   let ax : ConLecheX86.F2.Prove.F5.MkAppN.Args V.T := ⟨σ.store, x.img, x.tv, (ws.drop i0).take n⟩
   let Fm : SepProp := V.envCells y.S y.B x.env ∗ (ConLecheX86.Prove.Store.pointsToWords32 (y.S + 8192#64) x.hs) ∗ V.keptCells y.S y.B x.kept ∗
     ConLecheX86.Prove.F7.KnotWords y.S y.lim φ y.e ∗
     memRegion y.lo ((s.regs.rsp.toBitVec - 8#64).toNat - dg - y.lo.toNat) ∗ F
-  obtain ⟨hsr, hsw⟩ := StackArea.guard (slack := dg) harea (by omega)
+  obtain ⟨hsr, hsw⟩ := StackArea.guard (slack := dg) harea (by lia)
   refine mk_exit_atN13 (infix_append_left hb) V.T hV dg hdg hmk ax f0 i0 A ws Fm hal hdf
     (by rw [hcl]; exact hbx) (by rw [hcl]; exact hB) (by rw [hcl]; exact hn) (by rw [hcl])
     (by rw [hcl]; exact hwl) hwb hax

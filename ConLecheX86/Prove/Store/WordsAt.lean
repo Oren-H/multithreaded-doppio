@@ -26,7 +26,7 @@ theorem MemWr.weaken {M M' M'' : DataMem → Prop} {a : BitVec 64} {w : Width} {
 
 private theorem addr_idx {a ea : BitVec 64} {off : Nat} (hk : (ea - a).toNat = off) (hal : off % 8 = 0) :
     ea = a + BitVec.ofNat 64 (8 * (off / 8)) := by
-  rw [X86WP.eq_add_of_toNat hk]; congr 2; omega
+  rw [X86WP.eq_add_of_toNat hk]; congr 2; lia
 
 /-- A 64-bit load inside a word list. -/
 @[xside] theorem MemRd.of_words64_in {P F : SepProp} {a ea : BitVec 64} {ws : List (BitVec 64)} {off : Nat}
@@ -80,7 +80,7 @@ theorem addr4_succ (a : BitVec 64) (k : Nat) :
     a + 4#64 + BitVec.ofNat 64 (4 * k) = a + BitVec.ofNat 64 (4 * (k + 1)) := by
   rw [BitVec.add_assoc]; congr 1
   change BitVec.ofNat 64 4 + BitVec.ofNat 64 (4 * k) = BitVec.ofNat 64 (4 * (k + 1))
-  rw [BitVec.ofNat_add_ofNat]; congr 1; omega
+  rw [BitVec.ofNat_add_ofNat]; congr 1; lia
 
 theorem pointsToWords32_append (a : BitVec 64) (xs ys : List (BitVec 32)) :
     (a ↦₃₂* (xs ++ ys)) = (a ↦₃₂* xs) ∗ ((a + BitVec.ofNat 64 (4 * xs.length)) ↦₃₂* ys) := by
@@ -109,7 +109,7 @@ theorem words32_cell_set (a : BitVec 64) (vs : List (BitVec 32)) (j : Nat) (hj :
 
 private theorem addr_idx4 {a ea : BitVec 64} {off : Nat} (hk : (ea - a).toNat = off) (hal : off % 4 = 0) :
     ea = a + BitVec.ofNat 64 (4 * (off / 4)) := by
-  rw [X86WP.eq_add_of_toNat hk]; congr 2; omega
+  rw [X86WP.eq_add_of_toNat hk]; congr 2; lia
 
 /-- A 32-bit load inside a list of 32-bit cells. -/
 @[xside] theorem MemRd.of_words32_in {P F : SepProp} {a ea : BitVec 64} {vs : List (BitVec 32)} {off : Nat}

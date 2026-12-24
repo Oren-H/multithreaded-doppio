@@ -17,9 +17,9 @@ def fl (w : BitVec 32) : Nat := w.toNat / 256 % 16
 /-- The height class: bits 12 to 15 of the unit. -/
 def cl (w : BitVec 32) : Nat := w.toNat / 4096 % 16
 
-theorem b1_eq (w : BitVec 32) : b1 w = 16 * cl w + fl w := by unfold b1 fl cl; omega
-theorem fl_lt (w : BitVec 32) : fl w < 16 := by unfold fl; omega
-theorem cl_lt (w : BitVec 32) : cl w < 16 := by unfold cl; omega
+theorem b1_eq (w : BitVec 32) : b1 w = 16 * cl w + fl w := by unfold b1 fl cl; lia
+theorem fl_lt (w : BitVec 32) : fl w < 16 := by unfold fl; lia
+theorem cl_lt (w : BitVec 32) : cl w < 16 := by unfold cl; lia
 
 /-! ## The flags as four statements -/
 
@@ -35,7 +35,7 @@ theorem Fl.uniq {p q : Nat} {a b c d : Prop} (hp : p < 16) (hq : q < 16) (h : Fl
   have e1 := h.2.1.trans h'.2.1.symm
   have e2 := h.2.2.1.trans h'.2.2.1.symm
   have e3 := h.2.2.2.trans h'.2.2.2.symm
-  omega
+  lia
 
 set_option maxRecDepth 100000 in
 theorem or_bits : ∀ p, p < 16 → ∀ q, q < 16 → (p ||| q) < 16 ∧ ((p ||| q) % 2 = 1 ↔ (p % 2 = 1 ∨ q % 2 = 1)) ∧ ((p ||| q) / 2 % 2 = 1 ↔ (p / 2 % 2 = 1 ∨ q / 2 % 2 = 1)) ∧
@@ -66,10 +66,10 @@ theorem unit_fl {st : Store} {us : List (BitVec 32)} (hA : ArenaOK2 st us) {h : 
   generalize (us.getD h 0) = w at *
   unfold fl
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [← h0]; omega
-  · rw [← h1]; omega
-  · rw [← h2]; omega
-  · rw [hb]; omega
+  · rw [← h0]; lia
+  · rw [← h1]; lia
+  · rw [← h2]; lia
+  · rw [hb]; lia
 
 /-- **The four flags of a child's header**, with the header that the parent's maker reads (`hdrD`). -/
 theorem kid_fl {st : Store} {us : List (BitVec 32)} (hA : ArenaOK2 st us) {c : Handle} (hc : (st.nodes[c]?).isSome = true) :
@@ -165,11 +165,11 @@ theorem byte_fvar {a i ty : Handle} (hv : st.node? a = some (.e (.fvar i ty))) :
   obtain ⟨m1, m2⟩ := mid_bits _ (fl_lt (us.getD ty 0))
   have m3 : fl (us.getD ty 0) / 2 % 4 < 4 := Nat.mod_lt _ (by decide)
   have hfl : fl (us.getD a 0) = 1 + 2 * (fl (us.getD ty 0) / 2 % 4) + if 8 ≤ i then 8 else 0 := by
-    refine Fl.uniq (fl_lt _) (by split <;> omega) hF ⟨?_, ?_, ?_, ?_⟩
-    · simp only [hdrOf]; split <;> simp <;> omega
-    · simp only [hdrOf]; rw [← ke.2.1, ← m1]; clear m1 m2; generalize fl (us.getD ty 0) / 2 % 4 = m at m3 ⊢; split <;> omega
-    · simp only [freshBit]; rw [← ke.2.2.1, ← m2]; clear m1 m2; generalize fl (us.getD ty 0) / 2 % 4 = m at m3 ⊢; split <;> omega
-    · rw [hb, decide_eq_true_iff]; clear m1 m2; generalize fl (us.getD ty 0) / 2 % 4 = m at m3 ⊢; by_cases hh : 8 ≤ i <;> simp only [hh, ↓reduceIte, iff_true, iff_false] <;> omega
+    refine Fl.uniq (fl_lt _) (by split <;> lia) hF ⟨?_, ?_, ?_, ?_⟩
+    · simp only [hdrOf]; split <;> simp <;> lia
+    · simp only [hdrOf]; rw [← ke.2.1, ← m1]; clear m1 m2; generalize fl (us.getD ty 0) / 2 % 4 = m at m3 ⊢; split <;> lia
+    · simp only [freshBit]; rw [← ke.2.2.1, ← m2]; clear m1 m2; generalize fl (us.getD ty 0) / 2 % 4 = m at m3 ⊢; split <;> lia
+    · rw [hb, decide_eq_true_iff]; clear m1 m2; generalize fl (us.getD ty 0) / 2 % 4 = m at m3 ⊢; by_cases hh : 8 ≤ i <;> simp only [hh, ↓reduceIte, iff_true, iff_false] <;> lia
   have hcl : cl (us.getD a 0) = 1 := by simp only [cl_unit]; exact hC
   rw [b1_eq, hfl, hcl]
 
@@ -180,11 +180,11 @@ theorem byte_const {a n ls : Handle} (hv : st.node? a = some (.e (.const n ls)))
   have ke := kid_fl hA (hK ls (by simp [Node.kids]))
   have hb : bit11 us a = false := hB
   have hfl : fl (us.getD a 0) = 2 * (fl (us.getD ls 0) / 2 % 2) + 4 := by
-    refine Fl.uniq (fl_lt _) (by omega) hF ⟨?_, ?_, ?_, ?_⟩
-    · simp only [hdrOf]; simp <;> omega
-    · simp only [hdrOf]; rw [← ke.2.1]; omega
-    · simp only [freshBit]; simp <;> omega
-    · rw [hb]; simp <;> omega
+    refine Fl.uniq (fl_lt _) (by lia) hF ⟨?_, ?_, ?_, ?_⟩
+    · simp only [hdrOf]; simp <;> lia
+    · simp only [hdrOf]; rw [← ke.2.1]; lia
+    · simp only [freshBit]; simp <;> lia
+    · rw [hb]; simp <;> lia
   have hcl : cl (us.getD a 0) = 1 := by simp only [cl_unit]; exact hC
   rw [b1_eq, hfl, hcl]
 
@@ -195,11 +195,11 @@ theorem byte_sort {a u : Handle} (hv : st.node? a = some (.e (.sort u))) :
   have ke := kid_fl hA (hK u (by simp [Node.kids]))
   have hb : bit11 us a = false := hB
   have hfl : fl (us.getD a 0) = 2 * (fl (us.getD u 0) / 2 % 2) := by
-    refine Fl.uniq (fl_lt _) (by omega) hF ⟨?_, ?_, ?_, ?_⟩
+    refine Fl.uniq (fl_lt _) (by lia) hF ⟨?_, ?_, ?_, ?_⟩
     · simp only [hdrOf]; simp
-    · simp only [hdrOf]; rw [← ke.2.1]; omega
-    · simp only [freshBit]; simp <;> omega
-    · rw [hb]; simp <;> omega
+    · simp only [hdrOf]; rw [← ke.2.1]; lia
+    · simp only [freshBit]; simp <;> lia
+    · rw [hb]; simp <;> lia
   have hcl : cl (us.getD a 0) = 1 := by simp only [cl_unit]; exact hC
   rw [b1_eq, hfl, hcl]
 
@@ -208,7 +208,7 @@ theorem byte_bvar {a i : Handle} (hv : st.node? a = some (.e (.bvar i))) : b1 (u
   obtain ⟨hF, hB, hC, hK⟩ := node_fl hwf hA hM hv
   have hb : bit11 us a = false := hB
   have hfl : fl (us.getD a 0) = 0 := by
-    refine Fl.uniq (fl_lt _) (by omega) hF ⟨?_, ?_, ?_, ?_⟩
+    refine Fl.uniq (fl_lt _) (by lia) hF ⟨?_, ?_, ?_, ?_⟩
     · simp [hdrOf]
     · simp [hdrOf]
     · simp [freshBit]
@@ -221,7 +221,7 @@ theorem byte_str {a x : Handle} (hv : st.node? a = some (.e (.strLit x))) : b1 (
   obtain ⟨hF, hB, hC, hK⟩ := node_fl hwf hA hM hv
   have hb : bit11 us a = false := hB
   have hfl : fl (us.getD a 0) = 4 := by
-    refine Fl.uniq (fl_lt _) (by omega) hF ⟨?_, ?_, ?_, ?_⟩
+    refine Fl.uniq (fl_lt _) (by lia) hF ⟨?_, ?_, ?_, ?_⟩
     · simp [hdrOf]
     · simp [hdrOf]
     · simp [freshBit]
@@ -234,13 +234,13 @@ theorem byte_nat {a n : Nat} (hv : st.node? a = some (.e (.natLit n))) : b1 (us.
   obtain ⟨hF, hB, hC, hK⟩ := node_fl hwf hA hM hv
   have hb : bit11 us a = decide (2 ^ 64 ≤ n) := hB
   have hfl : fl (us.getD a 0) = 4 + if 2 ^ 64 ≤ n then 8 else 0 := by
-    refine Fl.uniq (fl_lt _) (by split <;> omega) hF ⟨?_, ?_, ?_, ?_⟩
+    refine Fl.uniq (fl_lt _) (by split <;> lia) hF ⟨?_, ?_, ?_, ?_⟩
     · simp only [hdrOf]; split <;> simp
     · simp only [hdrOf]; split <;> simp
     · simp only [freshBit]; split <;> simp
-    · rw [hb, decide_eq_true_iff]; split <;> omega
+    · rw [hb, decide_eq_true_iff]; split <;> lia
   have hcl : cl (us.getD a 0) = 1 := by simp only [cl_unit]; exact hC
-  rw [b1_eq, hfl, hcl]; omega
+  rw [b1_eq, hfl, hcl]; lia
 
 end Node
 
@@ -257,12 +257,12 @@ theorem and_shl (x m k : Nat) : x &&& (m <<< k) = ((x >>> k) &&& m) <<< k := by
 /-- The mask of the classes. -/
 theorem and_cl (w : BitVec 32) : (w &&& 61440#32).toNat = 4096 * cl w := by
   rw [BitVec.toNat_and, show (61440#32).toNat = 15 <<< 12 from rfl, and_shl, show (15 : Nat) = 2 ^ 4 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow]
-  unfold cl; omega
+  unfold cl; lia
 
 /-- The mask of the flags. -/
 theorem and_fl (w : BitVec 32) : (w &&& 3840#32).toNat = 256 * fl w := by
   rw [BitVec.toNat_and, show (3840#32).toNat = 15 <<< 8 from rfl, and_shl, show (15 : Nat) = 2 ^ 4 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow]
-  unfold fl; omega
+  unfold fl; lia
 
 theorem fl_or (x y : BitVec 32) : fl (x ||| y) = (fl x ||| fl y) := by
   unfold fl
@@ -281,15 +281,15 @@ theorem res_val (w : BitVec 32) : cl (w ||| 1024#32) = cl w ∧ fl (w ||| 1024#3
 
 /-- A class part and a flags part, put together by `or`. -/
 theorem or_parts {m p : BitVec 32} {c q : Nat} (hm : m.toNat = 4096 * c) (hp : p.toNat = 256 * q) (hq : q < 16) : (m ||| p).toNat = 4096 * c + 256 * q := by
-  rw [BitVec.toNat_or, hm, hp, show 4096 * c = c <<< 12 by rw [Nat.shiftLeft_eq]; omega, ← Nat.shiftLeft_add_eq_or_of_lt (by omega)]
+  rw [BitVec.toNat_or, hm, hp, show 4096 * c = c <<< 12 by rw [Nat.shiftLeft_eq]; lia, ← Nat.shiftLeft_add_eq_or_of_lt (by lia)]
 
 /-- The larger of two classes (`cmpl %edx, %eax; cmovbl %edx, %eax`). -/
 theorem max_val {x y : BitVec 32} {c d : Nat} (hx : x.toNat = 4096 * c) (hy : y.toNat = 4096 * d) : (if x.ult y = true then y else x).toNat = 4096 * max c d := by
   rw [BitVec.ult_eq_decide, hx, hy]
   simp only [decide_eq_true_eq]
   split
-  · rw [hy]; omega
-  · rw [hx]; omega
+  · rw [hy]; lia
+  · rw [hx]; lia
 
 /-- **Two headers joined**: the larger class, the flags of both; a header again for what reads classes and flags (the first step of a let). -/
 theorem join_val (x y : BitVec 32) :
@@ -300,15 +300,15 @@ theorem join_val (x y : BitVec 32) :
   have h2 := cl_lt y
   have h3 := (or_bits _ (fl_lt x) _ (fl_lt y)).1
   constructor
-  · rw [cl, hr]; omega
-  · rw [fl, hr]; omega
+  · rw [cl, hr]; lia
+  · rw [fl, hr]; lia
 
 /-- A unit widened and cut again. -/
 theorem w32 (w : BitVec 32) : BitVec.setWidth 32 (BitVec.setWidth 64 w) = w := by
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth]
   have := w.isLt
-  omega
+  lia
 
 /-- **What `cap_unresolve__two` computes** from two headers and `k` classes to be added. -/
 theorem two_val (x y c : BitVec 32) {k : Nat} (hc : c.toNat = 4096 * k) (hk : k ≤ 2) :
@@ -320,28 +320,28 @@ theorem two_val (x y c : BitVec 32) {k : Nat} (hc : c.toNat = 4096 * k) (hk : k 
   have h2 := cl_lt y
   have h3 := (or_bits _ (fl_lt x) _ (fl_lt y)).1
   have hm : m.toNat = 4096 * (max (cl x) (cl y) + k) := by
-    rw [BitVec.toNat_add, max_val (and_cl x) (and_cl y), hc]; omega
+    rw [BitVec.toNat_add, max_val (and_cl x) (and_cl y), hc]; lia
   have hs : (if (61440#32).ult m = true then 61440#32 else m).toNat = 4096 * min 15 (max (cl x) (cl y) + k) := by
     rw [BitVec.ult_eq_decide, hm]
     have h15 : (61440#32).toNat = 61440 := rfl
     simp only [decide_eq_true_eq, h15]
     split
-    · rw [h15]; omega
-    · rw [hm]; omega
+    · rw [h15]; lia
+    · rw [hm]; lia
   rw [BitVec.toNat_ushiftRight, or_parts hs ((and_fl (x ||| y)).trans (by rw [fl_or])) h3, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 theorem flag_val (w : BitVec 32) : w >>> 8 &&& 2#32 = BitVec.ofNat 32 (2 * (fl w / 2 % 2)) := by
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_and, BitVec.toNat_ushiftRight, show (2#32).toNat = 1 <<< 1 from rfl, BitVec.toNat_ofNat, and_shl, show (1 : Nat) = 2 ^ 1 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftLeft_eq,
     Nat.shiftRight_eq_div_pow, Nat.shiftRight_eq_div_pow]
-  unfold fl; omega
+  unfold fl; lia
 
 theorem flags_val (w : BitVec 32) : w >>> 8 &&& 6#32 = BitVec.ofNat 32 (2 * (fl w / 2 % 4)) := by
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_and, BitVec.toNat_ushiftRight, show (6#32).toNat = 3 <<< 1 from rfl, BitVec.toNat_ofNat, and_shl, show (3 : Nat) = 2 ^ 2 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftLeft_eq,
     Nat.shiftRight_eq_div_pow, Nat.shiftRight_eq_div_pow]
-  unfold fl; omega
+  unfold fl; lia
 
 /-- The byte of a sort. -/
 theorem sort_val (w : BitVec 32) : (BitVec.setWidth 8 (16#32 ||| w >>> 8 &&& 2#32)).toNat = 16 + 2 * (fl w / 2 % 2) := by
@@ -373,7 +373,7 @@ theorem mask_hi (w : BitVec 32) : (w &&& 0xFFFF00FF#32).toNat / 65536 = w.toNat 
   rw [BitVec.toNat_and, show (65536 : Nat) = 2 ^ 16 from rfl, h, Nat.shiftRight_and_distrib, show (0xFFFF00FF#32).toNat >>> 16 = 2 ^ 16 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod, h]
   have := w.isLt
   rw [Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 /-- Two units that agree but for byte 1 have the same tag byte ... -/
 theorem tag_of_mask {w w' : BitVec 32} (h : w &&& 0xFFFF00FF#32 = w' &&& 0xFFFF00FF#32) : w.toNat % 256 = w'.toNat % 256 := by
@@ -391,6 +391,6 @@ theorem byte_ext {w w' : BitVec 32} (h : w &&& 0xFFFF00FF#32 = w' &&& 0xFFFF00FF
   have hv' : (BitVec.toNat v) = w'.toNat / 256 % 256 := hv
   show w.toNat % 2 ^ (8 * 1) + BitVec.toNat v * 2 ^ (8 * 1) + w.toNat / 2 ^ (8 * (1 + 1)) * 2 ^ (8 * (1 + 1)) = _
   rw [hv']
-  omega
+  lia
 
 end ConLecheX86.F2.Again.Unresolve

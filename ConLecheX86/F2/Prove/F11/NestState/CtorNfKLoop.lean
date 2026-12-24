@@ -88,7 +88,7 @@ theorem r_loopK {k : Nat} (hk : XInfixAt nfCode k) {nd ndr : Nat} (hnd : 96 + nd
   case ht =>
     rename_i hge
     have hn : vs.length = x.a.fr.ds.length := by
-      simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hge; omega
+      simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hge; lia
     xcut (.ty vs σi xi φi [w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10] dsw)
     · exact ⟨⟨hsp, hbx, hbp, h12, h13, h14, h15, hdf, hkept⟩, hok, hfix, hn⟩
     · simp only [LoopMem, FrameOpen, CellMem, X86WP.Heap.pointsToWords64_cons, X86WP.Heap.pointsToWords64_nil,
@@ -96,44 +96,44 @@ theorem r_loopK {k : Nat} (hk : XInfixAt nfCode k) {nd ndr : Nat} (hnd : 96 + nd
       rw [← hbx]
       xnormt
       xsep hm
-    · omega
+    · lia
   case h.hf.h =>
     rename_i hlt0
     have hlt : vs.length < x.a.fr.ds.length := by
-      simp only [BitVec.ult, decide_eq_true_eq] at hlt0; omega
-    have hlt' : s.regs.r12.toBitVec.toNat < dsw.length := by omega
+      simp only [BitVec.ult, decide_eq_true_eq] at hlt0; lia
+    have hlt' : s.regs.r12.toBitVec.toNat < dsw.length := by lia
     have hrd4 : RdOK w4 (4 * dsw.length) := hfr.dsRd
     rw [words32RO_splitB w4 s.regs.r12.toBitVec dsw hlt']
     xrunH hk
     have hsrci : (dsw.getD s.regs.r12.toBitVec.toNat 0#32).toNat = x.a.fr.ds[vs.length] := by
-      have e1 : x.a.fr.ds[vs.length] = (dsw.map BitVec.toNat)[vs.length]'(by rw [List.length_map]; omega) := by
+      have e1 : x.a.fr.ds[vs.length] = (dsw.map BitVec.toNat)[vs.length]'(by rw [List.length_map]; lia) := by
         simp only [hfr.dsEq]
-      rw [e1, List.getElem_map, h12, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega),
+      rw [e1, List.getElem_map, h12, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia),
         Option.getD_some]
     obtain ⟨_, hregs0⟩ := hfix.regs
     have hlive : LiveE σi.store x.a.fr.ds[vs.length] :=
       (hregs0.2.2.2.2.2.2.2.2.1 _ (List.getElem_mem hlt)).ext hok.ext
     have hfvok : FvMapOK σi.store (fmap x.a) := fvMapOK_ext hok.ext hregs0.2.2.2.2.2.2.2.2.2
     have h88 : (t.regs.rsp.toBitVec - 88#64).toNat = t.regs.rsp.toBitVec.toNat - 88 := by
-      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
     have harea' : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-      have := hfix.area.below (n := 96) (by omega)
-      rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 96 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; bv_omega]
+      have := hfix.area.below (n := 96) (by lia)
+      rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 96 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
         at this
     have hr8 := le_round8 (40 + 4 * x.a.fr.ds.length)
     have hroom' := hfix.room'
     have e4 : s.regs.r12.toBitVec * 4#64 = BitVec.ofNat 64 (4 * s.regs.r12.toBitVec.toNat) := by
-      apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+      apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
     have ha : x.rt + 40#64 + BitVec.ofNat 64 (4 * vs.length) = x.rt + 40#64 + s.regs.r12.toBitVec * 4#64 := by
       rw [e4, h12]
     have hwr : WrOK (x.rt + 40#64 + s.regs.r12.toBitVec * 4#64) 4 := by
       rw [← ha]
-      have := hfix.racc.2.2.2.sub (40 + 4 * vs.length) 4 (by omega)
+      have := hfix.racc.2.2.2.sub (40 + 4 * vs.length) 4 (by lia)
       rwa [show x.rt + BitVec.ofNat 64 (40 + 4 * vs.length) = x.rt + 40#64 + BitVec.ofNat 64 (4 * vs.length) by
         rw [BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
-        simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega] at this
+        simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia] at this
     have hrd16 : RdOK (s.regs.rbp.toBitVec + 16#64) 8 := by
-      rw [hbp]; exact RdOK.of_wr (hfix.racc.2.2.2.sub 16 8 (by omega))
+      rw [hbp]; exact RdOK.of_wr (hfix.racc.2.2.2.sub 16 8 (by lia))
     xcallK hr with (⟨x.S, x.B, x.fe, xi, σi, φi, false, x.lo, x.lim,
         ⟨t.regs.rsp.toBitVec - 88#64, fmap x.a, x.a.fr.ds[vs.length]⟩⟩ : KArgs T.V RFA) (frame := F1)
     case hmem =>
@@ -151,11 +151,11 @@ theorem r_loopK {k : Nat} (hk : XInfixAt nfCode k) {nd ndr : Nat} (hnd : 96 + nd
     case hn => exact Nat.le_trans hok.φle hfix.top
     case htop => exact Nat.le_trans hok.φle hfix.top
     case hlo => exact hfix.slack
-    case hneed => show x.lo.toNat + ndr + 8 ≤ s.regs.rsp.toBitVec.toNat; rw [hsp, h88]; omega
+    case hneed => show x.lo.toNat + ndr + 8 ≤ s.regs.rsp.toBitVec.toNat; rw [hsp, h88]; lia
     case hacc => exact hfix.acc.of_geom hok.geo
     case hxacc => trivial
     case harea => exact harea'
-    case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; rw [hsp, h88]; have := hfix.al; omega
+    case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; rw [hsp, h88]; have := hfix.al; lia
     case hdf => first | rfl | exact hdf
     case hend =>
       intro ra' a' s' hg' hm'
@@ -174,7 +174,7 @@ theorem r_loopK {k : Nat} (hk : XInfixAt nfCode k) {nd ndr : Nat} (hnd : 96 + nd
           memRegion (x.rt + 40#64 + BitVec.ofNat 64 (4 * vs.length)) 4 ∗
             memRegion (x.rt + 40#64 + BitVec.ofNat 64 (4 * vs.length) + BitVec.ofNat 64 4)
               (4 * x.a.fr.ds.length - 4 * vs.length - 4) := by
-        rw [← memRegion_split _ 4 _ (by omega)]; congr 1; omega
+        rw [← memRegion_split _ 4 _ (by lia)]; congr 1; lia
       simp only [ConLecheX86.F2.Prove.F7.KAt]
       rw [hsplit, ha, show x.rt + 16#64 = s.regs.rbp.toBitVec + 16#64 by rw [hbp]]
       xrunH hk
@@ -188,10 +188,10 @@ theorem r_loopK {k : Nat} (hk : XInfixAt nfCode k) {nd ndr : Nat} (hnd : 96 + nd
           ⟨?_, ?_, hrep1, hok.geo.trans hgeo1', hok.ext.trans hext1', Nat.le_trans hφ1' hok.φle, (ConLecheX86.F2.Prove.F7.KPadsKept.trans (hok.ext) hext1' hok.ext_pk hext1'_pk), ?_⟩, hfix⟩
         · show (s.regs.r12.toBitVec + 1#64).toNat = _
           rw [BitVec.toNat_add, h12, List.length_append, List.length_singleton]
-          simp only [BitVec.toNat_ofNat]; omega
+          simp only [BitVec.toNat_ofNat]; lia
         · rw [List.length_append, List.length_singleton]
           exact mapM_take_succ _ _ _ hlt hok.run hm1'
-        · rw [List.length_append, List.length_singleton]; omega
+        · rw [List.length_append, List.length_singleton]; lia
         · intro h hh
           rcases List.mem_append.1 hh with hh | hh
           · exact (hok.live h hh).ext hext1'
@@ -201,14 +201,14 @@ theorem r_loopK {k : Nat} (hk : XInfixAt nfCode k) {nd ndr : Nat} (hnd : 96 + nd
         have hA : x.rt + 40#64 + BitVec.ofNat 64 (4 * (vs.length + 1)) =
             x.rt + 40#64 + BitVec.ofNat 64 (4 * vs.length) + 4#64 := by
           rw [BitVec.add_assoc (x.rt + 40#64)]; congr 1; apply BitVec.eq_of_toNat_eq
-          simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+          simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
         have hN : 4 * x.a.fr.ds.length - 4 * (vs.length + 1) = 4 * x.a.fr.ds.length - 4 * vs.length - 4 := by
-          omega
+          lia
         simp only [LoopMem, FrameOpen, CellMem, X86WP.Heap.pointsToWords64_cons, X86WP.Heap.pointsToWords64_nil,
           sepConj_emp, List.getD_cons_succ, List.getD_cons_zero, List.map_append, List.map_cons, List.map_nil,
           List.length_append, List.length_singleton]
         rw [ibList_snoc, List.length_map, hA, hN, ← hbx]
         xnormt
         xsep hm
-      · simp only [List.length_append, List.length_singleton]; omega
+      · simp only [List.length_append, List.length_singleton]; lia
 end ConLecheX86.F2.Prove.F11.NestSt.CtorNf

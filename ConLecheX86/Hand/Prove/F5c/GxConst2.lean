@@ -55,7 +55,7 @@ theorem r_const {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Pro
   have hfl' : u64At x.img.us (s.regs.r13.toBitVec.toNat + 2) = pack n vs := by rw [h13]; exact hfl
   have hu8 : (Node.e (.const n vs)).units = 8 := by simp [Node.units, Node.small, Node.words]
   have hwd2 : t.regs.rdi.toBitVec.toNat + 8 ≤ x.img.us.length := by rw [hu8] at hwd; exact hwd
-  have hwd' : s.regs.r13.toBitVec.toNat + 3 < x.img.us.length := by rw [h13]; omega
+  have hwd' : s.regs.r13.toBitVec.toNat + 3 < x.img.us.length := by rw [h13]; lia
   have hB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := by rw [h15]; exact hsa.arena
   obtain ⟨hdn, hdls⟩ := const_kids hok.wf hv
   have hn32 := name_lt32 hok.wf hdn
@@ -70,9 +70,9 @@ theorem r_const {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Pro
   have hT : (BitVec.setWidth 64 (x.img.us.getD (s.regs.r13.toBitVec.toNat + 3) 0#32)).toNat = vs := by
     rw [eT]; exact ofNat_toNat_of_lt hvs32
   have haw : (BitVec.setWidth 64 (x.img.us.getD (s.regs.r13.toBitVec.toNat + 3) 0#32)).toNat < x.img.us.length := by
-    rw [hT]; omega
-  have hsp' : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 56 := by rw [hsp]; bv_omega
-  have hfr : StackAt 56 t.regs.rsp.toBitVec := harea.guard (by omega)
+    rw [hT]; lia
+  have hsp' : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 56 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have hfr : StackAt 56 t.regs.rsp.toBitVec := harea.guard (by lia)
   have hfw : WrOK s.regs.rsp.toBitVec 64 := by rw [hsp]; exact hfr.2
   have hfr' : RdOK s.regs.rsp.toBitVec 64 := by rw [hsp]; exact hfr.1
   have hS : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hsa.1
@@ -119,9 +119,9 @@ theorem r_const {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Pro
     obtain ⟨o, ho⟩ : ∃ o, BitVec.ofNat 64 (16 * j) = o := ⟨_, rfl⟩
     rw [ho] at hea0 hea8 hea12 ⊢
     have hlxw : x.lxb.toNat + 8 * 4194304 ≤ 2 ^ 64 := hlxb
-    have hok0 : RdOK (s.regs.r14.toBitVec + o + 301989888#64) 8 := RdOK.within_wr hlxacc.1 (by rw [hea0]; simp only [lxWordsN]; omega)
+    have hok0 : RdOK (s.regs.r14.toBitVec + o + 301989888#64) 8 := RdOK.within_wr hlxacc.1 (by rw [hea0]; simp only [lxWordsN]; lia)
     refine wpS_rd_intro (a := s.regs.r14.toBitVec + o + 301989888#64) (w := .W64) (v := lxTag x.tws j)
-      (rdTag2 (F := ?_) (by xent) hea0 (by omega)) (fun hrdT => ?_)
+      (rdTag2 (F := ?_) (by xent) hea0 (by lia)) (fun hrdT => ?_)
     xstep 2
     all_goals clear hrdT hok0 hea0
     ·
@@ -135,9 +135,9 @@ theorem r_const {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Pro
         simp only [LxTCells, TblCells, oLxBase]
         rw [eL] at hm
         xsep hm
-    · have hok8 : RdOK (s.regs.r14.toBitVec + o + 301989896#64) 4 := RdOK.within_wr hlxacc.1 (by rw [hea8]; simp only [lxWordsN]; omega)
+    · have hok8 : RdOK (s.regs.r14.toBitVec + o + 301989896#64) 4 := RdOK.within_wr hlxacc.1 (by rw [hea8]; simp only [lxWordsN]; lia)
       refine wpS_rd_intro (a := s.regs.r14.toBitVec + o + 301989896#64) (w := .W32) (v := lxKS x.tws j)
-        (rdKS2 (F := ?_) (by xent) hea8 (by omega)) (fun hrdK => ?_)
+        (rdKS2 (F := ?_) (by xent) hea8 (by lia)) (fun hrdK => ?_)
       xstep 2
       all_goals clear hrdK hok8 hea8
       ·
@@ -152,9 +152,9 @@ theorem r_const {V : Tables2} {dm N k : Nat} (hk : XInfixAt ConLecheX86.Hand.Pro
           simp only [LxTCells, TblCells, oLxBase]
           rw [eL] at hm
           xsep hm
-      · have hok12 : RdOK (s.regs.r14.toBitVec + o + 301989900#64) 4 := RdOK.within_wr hlxacc.1 (by rw [hea12]; simp only [lxWordsN]; omega)
+      · have hok12 : RdOK (s.regs.r14.toBitVec + o + 301989900#64) 4 := RdOK.within_wr hlxacc.1 (by rw [hea12]; simp only [lxWordsN]; lia)
         refine wpS_rd_intro (a := s.regs.r14.toBitVec + o + 301989900#64) (w := .W32) (v := lxR x.tws j)
-          (rdR2 (F := ?_) (by xent) hea12 (by omega)) (fun hrdR => ?_)
+          (rdR2 (F := ?_) (by xent) hea12 (by lia)) (fun hrdR => ?_)
         xstep 1
         clear hrdR hok12 hea12
         xrunH hk

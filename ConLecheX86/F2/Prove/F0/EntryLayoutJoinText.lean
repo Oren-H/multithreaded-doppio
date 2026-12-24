@@ -18,7 +18,7 @@ namespace ConLecheX86.F2.Prove.F0.LayoutJoin
 
 variable [XHost]
 
-theorem entry_layout_join_meets : EntryLayoutJoinMeets := fun hk =>
+theorem entry_layout_join_meets : EntryLayoutBaseMeets := fun hk =>
   entryLayoutJoin_meets_code (code_eq_text ▸ hk)
 
 end ConLecheX86.F2.Prove.F0.LayoutJoin

@@ -48,8 +48,8 @@ theorem callAccFold_fold (a : CallArgs) (t : MachineData) :
   have h0 : ConLecheX86.Check.STACK_ROOM = 0 := rfl
   exact ⟨fun j hj => Or.inr (Or.inr (Or.inl ⟨j, hj, rfl⟩)), fun j hj => Or.inl (Or.inl ⟨j, hj, rfl⟩),
     fun j hj => Or.inl ⟨j, hj, rfl⟩,
-    fun j hj => Or.inl (Or.inr ⟨j, by rw [h0]; omega, by simp [h0]⟩),
-    fun j hj => Or.inr ⟨j, by rw [h0]; omega, by simp [h0]⟩,
+    fun j hj => Or.inl (Or.inr ⟨j, by rw [h0]; lia, by simp [h0]⟩),
+    fun j hj => Or.inr ⟨j, by rw [h0]; lia, by simp [h0]⟩,
     fun x hx => Or.inr (Or.inr (Or.inr hx))⟩
 
 theorem foldRun_of_goalFold {Inv : CallArgs → List (BitVec 8) → Prop}

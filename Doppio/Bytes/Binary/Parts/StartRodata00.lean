@@ -12,7 +12,7 @@ import all Doppio.Start.Text
 The parts from 0 on, before 2, of the 2 parts of `Doppio.Bytes.Binary.startTables`, laid over the section
 `startRodata`. Lean's kernel checks each theorem by evaluation.
 
-Written by `checker/maker/bytes_parts.lean`; not to be edited.
+Written by `bytes_parts.lean`; not to be edited.
 -/
 
 public section

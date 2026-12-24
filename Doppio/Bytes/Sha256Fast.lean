@@ -208,7 +208,7 @@ def columns (r : Nat) (chunks : List Nat) : List Nat := transpose 7 (rowOnes r) 
 /-- **The hash values before and after every chunk**: four numbers, whose lane `j` holds two words of the hash
 value after `j` chunks, the first word in the low half: `H0` and `H1` in `ab`, `H2` and `H3` in `cd`, and so on.
 Each number is given in pieces of 128 lanes, the lowest first, to keep the lines of a source file short.
-`checker/maker/sha_witness.py` writes it. -/
+`sha_witness.py`, a part of the generator of `Doppio/Bytes/Binary/`, writes it. -/
 structure Witness where
   (ab cd ef gh : List Nat)
 

@@ -31,7 +31,7 @@ theorem node_words {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h 
   have h5 := Node.units_pos ent.node
   rw [hev] at hhdr hf hspan h5
   obtain ⟨-, hs⟩ := hspan
-  refine ⟨⟨st.resBit h, by rw [hd]; exact hhdr⟩, hf, ?_, ?_⟩ <;> simp only [Handle] at hs h5 ⊢ <;> omega
+  refine ⟨⟨st.resBit h, by rw [hd]; exact hhdr⟩, hf, ?_, ?_⟩ <;> simp only [Handle] at hs h5 ⊢ <;> lia
 
 /-- The text's F_FVAR read (bit 8 of the header unit) is the header's `fv`. -/
 theorem fv_bit {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Handle} {v : NodeE}

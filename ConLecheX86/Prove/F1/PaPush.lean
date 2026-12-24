@@ -74,7 +74,7 @@ theorem push_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData}
         (pushed x.d t.regs.rdi.toBitVec t.regs.rsi.toBitVec t.regs.rdx.toBitVec t.regs.rcx.toBitVec) ∗ R)) :
     pushC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [pushC, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   refine SepProp.Satisfies.mono
     (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.sepConj_mono_left ?_)) hm
@@ -84,11 +84,11 @@ omit [XHost] in
 theorem idx_c {n : Nat} (h : n < 2 ^ 58) (c : Nat) (hc : c < 32) :
     (BitVec.ofNat 64 n <<< 5 + BitVec.ofNat 64 c).toNat / 8 = 4 * n + c / 8 := by
   rw [BitVec.toNat_add, BitVec.toNat_shiftLeft, BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.shiftLeft_eq]
-  omega
+  lia
 
 omit [XHost] in
 theorem slot_toNat {n : Nat} (h : n < 2 ^ 58) : (BitVec.ofNat 64 n <<< 5).toNat = 32 * n := by
-  rw [BitVec.toNat_shiftLeft, BitVec.toNat_ofNat, Nat.shiftLeft_eq]; omega
+  rw [BitVec.toNat_shiftLeft, BitVec.toNat_ofNat, Nat.shiftLeft_eq]; lia
 
 theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) :
     (cuts x R ra t).Region (pushC.Outcome 0 x R ra t) .entry := by
@@ -103,15 +103,15 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
     exact Or.inr ⟨⟨GiveUp.exhausted, h14, h15, hdf, hkept⟩, end_mem hm⟩
   · have hult : (BitVec.ofNat 64 x.d.n).ult (BitVec.ofNat 64 x.d.cap) = true := by assumption
     have hn : x.d.n < x.d.cap := by
-      simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at hult; omega
-    have hsl := slot_toNat (n := x.d.n) (by omega)
-    have hnl : 4 * x.d.n + 3 < x.d.dw.length := by omega
-    have hcap' : x.d.n < 2 ^ 58 := by omega
+      simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at hult; lia
+    have hsl := slot_toNat (n := x.d.n) (by lia)
+    have hnl : 4 * x.d.n + 3 < x.d.dw.length := by lia
+    have hcap' : x.d.n < 2 ^ 58 := by lia
     xrun hk
     xend
-    have h0 : (BitVec.ofNat 64 x.d.n <<< 5).toNat / 8 = 4 * x.d.n := by rw [hsl]; omega
-    rw [h0, idx_c hcap' 8 (by omega), idx_c hcap' 16 (by omega),
-      idx_c hcap' 24 (by omega)] at hm
+    have h0 : (BitVec.ofNat 64 x.d.n <<< 5).toNat / 8 = 4 * x.d.n := by rw [hsl]; lia
+    rw [h0, idx_c hcap' 8 (by lia), idx_c hcap' 16 (by lia),
+      idx_c hcap' 24 (by lia)] at hm
     have hset : (((x.d.dw.set (4 * x.d.n) s.regs.rdi.toBitVec).set (4 * x.d.n + 8 / 8)
         s.regs.rsi.toBitVec).set (4 * x.d.n + 16 / 8) s.regs.rdx.toBitVec).set (4 * x.d.n + 24 / 8)
         s.regs.rcx.toBitVec = setRec x.d.dw x.d.n t.regs.rdi.toBitVec t.regs.rsi.toBitVec
@@ -119,7 +119,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
       rw [hdi, hsi, hdx, hcx]; rfl
     rw [hset] at hm
     refine push_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept
-      ⟨by rw [BitVec.toNat_ofNat]; omega, hn⟩ ?_
+      ⟨by rw [BitVec.toNat_ofNat]; lia, hn⟩ ?_
     show m ⊨ _
     simp only [DeclCells, pushed]
     rw [hsp, h14] at hm
@@ -132,7 +132,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
 theorem pa_push_meets_code {k : Nat} (hk : XInfixAt code k) :
     pushC.Meets 0 (Kraken.Labels.label! "pa_push") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun | .entry => r_entry hk x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, rfl, rfl, rfl, rfl, hargs, hacc,

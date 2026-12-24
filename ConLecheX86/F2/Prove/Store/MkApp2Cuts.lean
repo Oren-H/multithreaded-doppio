@@ -143,7 +143,7 @@ theorem mk_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData} (st' :
       (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ R)) :
     mkAppRC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [mkAppRC, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   refine SepProp.Satisfies.mono
     (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.sepConj_mono_left ?_)) hm
@@ -154,33 +154,33 @@ theorem key_regs_add {x y : BitVec 64} {f a : Nat} (hx : x.toNat = f) (hy : y.to
     (ha : a < 2 ^ 32) : y <<< 32 + x = pack f a := by
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_add, BitVec.toNat_shiftLeft, hx, hy, pack_toNat hf ha, Nat.shiftLeft_eq,
-    Nat.mod_eq_of_lt (by omega : a * 2 ^ 32 < 2 ^ 64)]
-  omega
+    Nat.mod_eq_of_lt (by lia : a * 2 ^ 32 < 2 ^ 64)]
+  lia
 
 /-- The second child shifted up by 32 bits (`shlq $32, %rsi`). -/
 theorem shl32_toNat {y : BitVec 64} {a : Nat} (hy : y.toNat = a) (ha : a < 2 ^ 32) :
     (y <<< 32).toNat = a * 2 ^ 32 := by
-  rw [BitVec.toNat_shiftLeft, hy, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (by omega)]
+  rw [BitVec.toNat_shiftLeft, hy, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (by lia)]
 
 /-- The second child shifted back (`shrq $32, %rsi`). -/
 theorem shr32_toNat {y : BitVec 64} {a : Nat} (hy : y.toNat = a * 2 ^ 32) : (y >>> 32).toNat = a := by
   rw [BitVec.toNat_ushiftRight, hy, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 /-- The key's low half (`movl %r9d, %esi`) is its first child. -/
 theorem swk_key_lo {f a : Nat} (hf : f < 2 ^ 32) (ha : a < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (pack f a))).toNat = f := by
   have hp : (pack f a).toNat = f + a * 2 ^ 32 := by
-    unfold pack; rw [BitVec.toNat_ofNat]; apply Nat.mod_eq_of_lt; omega
+    unfold pack; rw [BitVec.toNat_ofNat]; apply Nat.mod_eq_of_lt; lia
   rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hp]
-  omega
+  lia
 
 /-- The key's high half (`movq %r9, %rdi; shrq $32, %rdi`) is its second child. -/
 theorem swk_key_hi {f a : Nat} (hf : f < 2 ^ 32) (ha : a < 2 ^ 32) : (pack f a >>> 32).toNat = a := by
   have hp : (pack f a).toNat = f + a * 2 ^ 32 := by
-    unfold pack; rw [BitVec.toNat_ofNat]; apply Nat.mod_eq_of_lt; omega
+    unfold pack; rw [BitVec.toNat_ofNat]; apply Nat.mod_eq_of_lt; lia
   rw [BitVec.toNat_ushiftRight, hp, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 omit [XHost] in
 /-- Units `h+1`, `h+2` read as ONE 64-bit word (a probe's `cmpq %r9, 4(..)`, `u64At`) are the key `pack f a`
@@ -192,7 +192,7 @@ theorem u64At_key_iff {us : List (BitVec 32)} {h f a : Nat} (hf : f < 2 ^ 32) :
   · intro he
     refine ⟨?_, ?_⟩
     · rw [← WordsU.u64At_lo us (h + 1), he, pack_loU]
-    · rw [show h + 2 = h + 1 + 1 by omega, ← WordsU.u64At_hi us (h + 1), he, pack_hiU hf]
+    · rw [show h + 2 = h + 1 + 1 by lia, ← WordsU.u64At_hi us (h + 1), he, pack_hiU hf]
   · rintro ⟨h1, h2⟩
     exact u64At_eq_packU h1 h2 hf
 
@@ -238,30 +238,30 @@ theorem hdrH3_eq (x y : BitVec 32) : hdrH3 x y = hdrC x y := by
   generalize (if BitVec.ult (x &&& 61440#32) (y &&& 61440#32) = true then y &&& 61440#32
     else x &&& 61440#32) = a at ej ⊢
   have e16 : (BitVec.setWidth 16 a).toNat = 4096 * j := by
-    rw [BitVec.toNat_setWidth, ej]; omega
+    rw [BitVec.toNat_setWidth, ej]; lia
   have ec : (a + 4096#32).toNat = 4096 * (j + 1) := by
-    rw [BitVec.toNat_add, ej]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_add, ej]; simp only [BitVec.toNat_ofNat]; lia
   rw [e16]
   by_cases h15 : j = 15
   · subst h15
     have : (61440#32).ult (a + 4096#32) = true := by
-      rw [BitVec.ult_eq_decide, decide_eq_true_eq, ec, hH]; omega
+      rw [BitVec.ult_eq_decide, decide_eq_true_eq, ec, hH]; lia
     simp [this]
   · have hd : decide (65536 ≤ 4096 + 4096 * j) = false := by
-      rw [decide_eq_false_iff_not]; omega
+      rw [decide_eq_false_iff_not]; lia
     have hn : (61440#32).ult (a + 4096#32) = false := by
-      rw [BitVec.ult_eq_decide, decide_eq_false_iff_not, ec, hH]; omega
+      rw [BitVec.ult_eq_decide, decide_eq_false_iff_not, ec, hH]; lia
     rw [hd, hn]
     simp only [Bool.false_eq_true, ite_false]
     apply BitVec.eq_of_toNat_eq
     rw [BitVec.toNat_setWidth, toNat_replaceLow _ _ (by decide), ec, BitVec.toNat_add, e16]
     simp only [BitVec.toNat_setWidth, ej, X86WP.Heap.fld, BitVec.toNat_ofNat]
-    have e1 : (4096 * j + 4096 % 2 ^ 16) % 2 ^ 16 = 4096 * (j + 1) := by omega
+    have e1 : (4096 * j + 4096 % 2 ^ 16) % 2 ^ 16 = 4096 * (j + 1) := by lia
     have e2 : 4096 * j % 2 ^ 64 / 2 ^ 16 % 2 ^ (64 - 16) = 0 := by
-      rw [Nat.mod_eq_of_lt (by omega : 4096 * j < 2 ^ 64)]
-      rw [Nat.div_eq_of_lt (by omega : 4096 * j < 2 ^ 16)]
+      rw [Nat.mod_eq_of_lt (by lia : 4096 * j < 2 ^ 64)]
+      rw [Nat.div_eq_of_lt (by lia : 4096 * j < 2 ^ 16)]
     rw [e1, e2]
-    omega
+    lia
 
 def hdrApp5 (x y : BitVec 32) : BitVec 32 :=
   (((x ||| y) &&& 3840#32 ||| hdrR x y) ||| hdrC x y) ||| 5#32
@@ -271,7 +271,7 @@ theorem hdrApp5_toNat (x y : BitVec 32) : ∃ k, k < 16 ∧
     ((hdrApp5 x y).setWidth 64).toNat = 5 + 256 * ((x.toNat ||| y.toNat) / 2 ^ 8 % 2 ^ 4) + 4096 * k +
       65536 * max (x.toNat / 65536 % 65536) (y.toNat / 65536 % 65536) := by
   have hm : max (x.toNat / 65536 % 65536) (y.toNat / 65536 % 65536) < 65536 := by
-    rw [Nat.max_def]; split <;> omega
+    rw [Nat.max_def]; split <;> lia
   obtain ⟨k, hk, ec⟩ := hdrC_toNat x y
   exact ⟨k, hk, ConLecheX86.Hand.F2.HdrMask5.word_toNat5 x y (hdrR x y) (hdrC x y) 5#32 (hdrR_toNat _ _) hm ec hk
     (by decide)⟩
@@ -280,13 +280,13 @@ theorem hdrApp3_eq (x y : BitVec 32) : hdrApp3 x y = hdrApp5 x y := by
   have hx := x.isLt
   have hy := y.isLt
   have hm : max (x.toNat / 65536 % 65536) (y.toNat / 65536 % 65536) < 65536 := by
-    rw [Nat.max_def]; split <;> omega
+    rw [Nat.max_def]; split <;> lia
   obtain ⟨k, hk, ec⟩ := hdrC_toNat x y
   have h2 : ((hdrApp5 x y).setWidth 64).toNat = (5#32).toNat + 256 * ((x.toNat ||| y.toNat) / 2 ^ 8 % 2 ^ 4) +
       4096 * k + 65536 * max (x.toNat / 65536 % 65536) (y.toNat / 65536 % 65536) :=
     ConLecheX86.Hand.F2.HdrMask5.word_toNat5 x y (hdrR x y) (hdrC x y) 5#32 (hdrR_toNat _ _) hm ec hk (by decide)
   have hl2 := (hdrApp5 x y).isLt
-  rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by omega)] at h2
+  rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by lia)] at h2
   apply BitVec.eq_of_toNat_eq
   rw [h2]
   unfold hdrApp3
@@ -298,28 +298,28 @@ theorem hdrApp3_eq (x y : BitVec 32) : hdrApp3 x y = hdrApp5 x y := by
     split
     · rename_i h
       rw [BitVec.ult_eq_decide, decide_eq_true_eq] at h
-      rw [Nat.max_def]; split <;> omega
+      rw [Nat.max_def]; split <;> lia
     · rename_i h
       rw [BitVec.ult_eq_decide, decide_eq_true_eq] at h
-      rw [Nat.max_def]; split <;> omega
+      rw [Nat.max_def]; split <;> lia
   have hPl := (if x.ult y = true then y else x).isLt
   generalize (x.toNat ||| y.toNat) / 2 ^ 8 % 2 ^ 4 = g at hF hg h2 ⊢
   have hS : (BitVec.setWidth 64 ((x ||| y) &&& 3840#32) + BitVec.setWidth 64 (hdrC x y) + 5#64).toNat =
       256 * g + 4096 * k + 5 := by
     simp only [BitVec.toNat_add, BitVec.toNat_setWidth, hF, ec, BitVec.toNat_ofNat]
-    omega
+    lia
   generalize (if x.ult y = true then y else x) = P at hP hPl ⊢
   rw [BitVec.toNat_setWidth, toNat_replaceLow _ _ (by decide), BitVec.toNat_setWidth, hS,
     BitVec.toNat_setWidth]
   simp only [X86WP.Heap.fld]
-  have e1 : (256 * g + 4096 * k + 5) % 2 ^ 16 = 256 * g + 4096 * k + 5 := Nat.mod_eq_of_lt (by omega)
+  have e1 : (256 * g + 4096 * k + 5) % 2 ^ 16 = 256 * g + 4096 * k + 5 := Nat.mod_eq_of_lt (by lia)
   have e2 : P.toNat % 2 ^ 64 / 2 ^ 16 % 2 ^ (64 - 16) = P.toNat / 65536 := by
-    rw [Nat.mod_eq_of_lt (by omega : P.toNat < 2 ^ 64)]
-    exact Nat.mod_eq_of_lt (by omega)
+    rw [Nat.mod_eq_of_lt (by lia : P.toNat < 2 ^ 64)]
+    exact Nat.mod_eq_of_lt (by lia)
   rw [e1, e2, hP]
   have h5 : (5#32).toNat = 5 := rfl
   rw [h5]
-  omega
+  lia
 
 /-- `hdrApp3` unfolded, in the form the symbolic run of the miss block leaves in memory. -/
 theorem hdr3_fold (x y : BitVec 32) :
@@ -340,13 +340,13 @@ theorem room_sub1 {L C : Nat} (h : C < L) (h2 : L < 2 ^ 64) :
     BitVec.ofNat 64 (L - C) - 1#64 = BitVec.ofNat 64 (L - (C + 1)) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The miss block's `jb` not taken: the room word `limit - count` is not zero, so `count < limit`. -/
 theorem room_pos {L C : Nat} (h : (BitVec.ofNat 64 (L - C)).ult 1#64 = false) (h2 : L < 2 ^ 64) : C < L := by
   simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at h
   have : (1#64).toNat = 1 := by decide
-  omega
+  lia
 
 theorem hdrApp5_ok {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {f a : Nat}
     (hf : (st.decodeE f).isSome) (ha : (st.decodeE a).isSome) :
@@ -364,9 +364,9 @@ theorem hdrApp5_ok {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {
   generalize us.getD f 0 = wx at HF ⊢
   generalize us.getD a 0 = wy at HA ⊢
   have sx : (wx.setWidth 64).toNat = wx.toNat := by
-    rw [BitVec.toNat_setWidth]; exact Nat.mod_eq_of_lt (by have := wx.isLt; omega)
+    rw [BitVec.toNat_setWidth]; exact Nat.mod_eq_of_lt (by have := wx.isLt; lia)
   have sy : (wy.setWidth 64).toNat = wy.toNat := by
-    rw [BitVec.toNat_setWidth]; exact Nat.mod_eq_of_lt (by have := wy.isLt; omega)
+    rw [BitVec.toNat_setWidth]; exact Nat.mod_eq_of_lt (by have := wy.isLt; lia)
   obtain ⟨k, hk, e⟩ := hdrApp5_toNat wx wy
   have bf8 : wx.toNat.testBit 8 = entf.hdr.fv := bool_eq_of (by rw [← sx, ← fld1_iff]; exact HF.fv)
   have ba8 : wy.toNat.testBit 8 = enta.hdr.fv := bool_eq_of (by rw [← sy, ← fld1_iff]; exact HA.fv)
@@ -379,7 +379,7 @@ theorem hdrApp5_ok {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {
   have hlf : wx.toNat / 65536 % 65536 = entf.hdr.lbr := by rw [← HF.lbr]; unfold ConLecheX86.Prove.Store.fld; rw [sx]
   have hla : wy.toNat / 65536 % 65536 = enta.hdr.lbr := by rw [← HA.lbr]; unfold ConLecheX86.Prove.Store.fld; rw [sy]
   have hmx : max entf.hdr.lbr enta.hdr.lbr < 65536 := by
-    rw [← hlf, ← hla, Nat.max_def]; split <;> omega
+    rw [← hlf, ← hla, Nat.max_def]; split <;> lia
   rw [hlf, hla] at e
   generalize hO : wx.toNat ||| wy.toNat = O at e
   have hOb : ∀ j, O.testBit j = (wx.toNat.testBit j || wy.toNat.testBit j) := by
@@ -398,19 +398,19 @@ theorem hdrApp5_ok {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {
   · show ConLecheX86.Prove.Store.fld _ 0 8 = 5
     unfold ConLecheX86.Prove.Store.fld
     rw [e]
-    omega
-  · rw [show ConLecheX86.Prove.Store.fld ((hdrApp5 wx wy).setWidth 64) 8 1 = O / 2 ^ 8 % 2 by unfold ConLecheX86.Prove.Store.fld; rw [e]; omega, bitO,
+    lia
+  · rw [show ConLecheX86.Prove.Store.fld ((hdrApp5 wx wy).setWidth 64) 8 1 = O / 2 ^ 8 % 2 by unfold ConLecheX86.Prove.Store.fld; rw [e]; lia, bitO,
       hOb 8, bf8, ba8]
-  · rw [show ConLecheX86.Prove.Store.fld ((hdrApp5 wx wy).setWidth 64) 9 1 = O / 2 ^ 9 % 2 by unfold ConLecheX86.Prove.Store.fld; rw [e]; omega, bitO,
+  · rw [show ConLecheX86.Prove.Store.fld ((hdrApp5 wx wy).setWidth 64) 9 1 = O / 2 ^ 9 % 2 by unfold ConLecheX86.Prove.Store.fld; rw [e]; lia, bitO,
       hOb 9, bf9, ba9]
-  · rw [show ConLecheX86.Prove.Store.fld ((hdrApp5 wx wy).setWidth 64) 10 1 = O / 2 ^ 10 % 2 by unfold ConLecheX86.Prove.Store.fld; rw [e]; omega, bitO,
+  · rw [show ConLecheX86.Prove.Store.fld ((hdrApp5 wx wy).setWidth 64) 10 1 = O / 2 ^ 10 % 2 by unfold ConLecheX86.Prove.Store.fld; rw [e]; lia, bitO,
       hOb 10, bf10, ba10]
     cases st.resBit f <;> cases st.resBit a <;> simp
   · show ConLecheX86.Prove.Store.fld _ 16 16 = max entf.hdr.lbr enta.hdr.lbr
     rw [hM]
     unfold ConLecheX86.Prove.Store.fld
     rw [e]
-    omega
+    lia
 
 omit [XHost] in
 /-- **Bit 11 (F_FVR) of the header unit of a new app node is the OR of its children's, its height class one more than the larger one's** (`FvrW` of the node,
@@ -418,7 +418,7 @@ the children read in the units `us` the miss block reads them from). -/
 theorem hdrApp5_fvr (us : List (BitVec 32)) (f a : Nat) :
     FvrW ((hdrApp5 (us.getD f 0) (us.getD a 0)).setWidth 64) us (.e (.app f a)) := by
   have hm : max ((us.getD f 0).toNat / 65536 % 65536) ((us.getD a 0).toNat / 65536 % 65536) < 65536 := by
-    rw [Nat.max_def]; split <;> omega
+    rw [Nat.max_def]; split <;> lia
   obtain ⟨k, hk, ec⟩ := hdrC_toNat (us.getD f 0) (us.getD a 0)
   refine ⟨?_, ?_⟩
   · show decide (ConLecheX86.Prove.Store.fld ((hdrApp5 (us.getD f 0) (us.getD a 0)).setWidth 64) 11 1 = 1) = (bit11 us f || bit11 us a)
@@ -428,6 +428,6 @@ theorem hdrApp5_fvr (us : List (BitVec 32)) (f a : Nat) :
   · show ConLecheX86.Prove.Store.fld ((hdrApp5 (us.getD f 0) (us.getD a 0)).setWidth 64) 12 4 = min 15 (max (cls us f) (cls us a) + 1)
     rw [cls_unit, cls_unit]
     exact ConLecheX86.Hand.F2.HdrMask5.fld12_word5 _ _ (hdrR _ _) (hdrC _ _) 5#32 (hdrR_toNat _ _) hm (ConLecheX86.Hand.F2.HdrMask5.hdrC_val _ _)
-      (by omega) (by decide)
+      (by lia) (by decide)
 
 end ConLecheX86.F2.Prove.Store.MkApp

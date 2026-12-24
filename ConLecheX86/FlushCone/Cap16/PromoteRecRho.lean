@@ -65,7 +65,7 @@ theorem length_ruleHs : ∀ rs : List Rule, (ruleHs rs).length = 2 * rs.length
   | r :: rs => by
     have ih := length_ruleHs rs
     simp only [ruleHs, List.flatMap_cons, List.length_append, Rule.hs, List.length_cons, List.length_nil] at ih ⊢
-    omega
+    lia
 
 theorem split_run {g : Handle → Handle} {rs rs' : List Rule} {fh fh' : List Handle}
     (h : (ruleHs rs ++ fh).map g = ruleHs rs' ++ fh') (hn : rs'.length = rs.length) :

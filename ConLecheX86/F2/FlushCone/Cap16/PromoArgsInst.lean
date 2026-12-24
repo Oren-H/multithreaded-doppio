@@ -82,7 +82,7 @@ theorem packed_cut {st : Store} {us us' : List (BitVec 32)} {P sb : Nat} (hT : T
       intro hb
       have hle := ConLecheX86.F2.Flush.Rehash.Tiles2.le ht
       have hu := Node.units_pos ent.node
-      have hlt : a < P := by omega
+      have hlt : a < P := by lia
       refine Tiles2.node a b ent ?_ (ih hb)
       unfold cutTo
       rw [ConLecheX86.Link.restrict_nodes, if_pos (by simp [hlt])]
@@ -90,7 +90,7 @@ theorem packed_cut {st : Store} {us us' : List (BitVec 32)} {P sb : Nat} (hT : T
     | pad a b hodd hn htag ht ih =>
       intro hb
       have hle := ConLecheX86.F2.Flush.Rehash.Tiles2.le ht
-      have hlt : a < P := by omega
+      have hlt : a < P := by lia
       refine Tiles2.pad a b hodd ?_ ?_ (ih hb)
       · unfold cutTo
         rw [ConLecheX86.Link.restrict_nodes]
@@ -163,8 +163,8 @@ theorem args_pv (D : PromoData (ICM M F11 Front Lw L)) (W : BvarView (ICM M F11 
   have hcap := hT'.sb_cap
   have hps' : g.o.2.promoTop.toNat ≤ g.o.2.scrBase.toNat := hps
   have hplsb : g.o.2.promoLimit.toNat = g.o.2.scrBase.toNat := hT'.pl_sb
-  have z_zone : RV.pt S B s g ≤ D.pl S B s g := by rw [hpt, hpl]; omega
-  have z_below : D.pl S B s g ≤ (W.scr S B s g).toNat := by rw [hpl, hsb]; omega
+  have z_zone : RV.pt S B s g ≤ D.pl S B s g := by rw [hpt, hpl]; lia
+  have z_below : D.pl S B s g ≤ (W.scr S B s g).toNat := by rw [hpl, hsb]; lia
   have hok := RV.ok S B s g hT hI
   have htl := RV.tiled S B s g hT hI
   have hle := RV.pt_le S B s g hT hI
@@ -172,7 +172,7 @@ theorem args_pv (D : PromoData (ICM M F11 Front Lw L)) (W : BvarView (ICM M F11 
   obtain ⟨htab, hcut, har, hpay, -, -⟩ := hM
   have hlit : LitResOK (W.store s) (D.lr S B s g) := by
     rw [hlr, hst s]; exact lit_of_inv M F11 Front Lw L s g hI
-  have hP1 : 1 ≤ RV.pt S B s g := by omega
+  have hP1 : 1 ≤ RV.pt S B s g := by lia
   have hroom : ConLecheX86.Prove.Store.RoomAt (W.store s) (RV.pt S B s g) (D.pl S B s g) := by
     rw [hst s, hpt, hpl, hplsb]; exact hT'.pt_room
   have hPsb : RV.pt S B s g ≤ (W.scr S B s g).toNat := by rw [hpt, hsb]; exact hps
@@ -249,7 +249,7 @@ theorem args_pv (D : PromoData (ICM M F11 Front Lw L)) (W : BvarView (ICM M F11 
     have hle1 : (D.e S B s g).et ≤ (D.e S B s g).ews.length := hrep.et_le
     have hfit : (D.e S B s g).eb.toNat + 8 * (D.e S B s g).ews.length < 2 ^ 64 := by
       rw [he]; exact hT'.env_fit
-    omega
+    lia
   have hn0 : (D.e S B s g).n = 0 := by rw [he]; exact ovl_of_inv M F11 Front Lw L s g hI
   have hname : ∀ (k : Nat) (c : CInfoH), (D.fe S B s g).base.consts[k]? = some c → c.cv.name < RV.pt S B s g :=
     fun k c hc => hsp.2 k c hc c.cv.name (ConLecheX86.Prove.Cap16.PartPromoArgs.name_mem_hs c)
@@ -265,7 +265,7 @@ theorem args_pv (D : PromoData (ICM M F11 Front Lw L)) (W : BvarView (ICM M F11 
       | none => simp [Store.node?, hx] at en'
       | some ent => exact (hwf.span n0 ent hx).1
     have hn0' : n0 < RV.pt S B s g := by rw [hpt]; exact hn0
-    have h3 : ∀ a b c : Nat, 2 ≤ a → a < b → b ≤ c → 3 ≤ c := by intro a b c h1 h2 h3; omega
+    have h3 : ∀ a b c : Nat, 2 ≤ a → a < b → b ≤ c → 3 ≤ c := by intro a b c h1 h2 h3; lia
     exact h3 n0 _ _ hn2 hn0' z_zone
   refine ⟨hBR, ⟨z_zone, z_below, hplcap, E.z_empty, hwf.toWF, hscan, hpl3⟩, ?_, ?_,
     ConLecheX86.F2.Prove.Cap16.PartPromoArgs.arena_uncut hok.1.wf2 hok.1.arena hcut.len hcut.high har,

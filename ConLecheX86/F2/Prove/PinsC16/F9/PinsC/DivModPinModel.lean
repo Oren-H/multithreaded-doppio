@@ -384,9 +384,9 @@ theorem decSet_op {st : Store} {q : Pins.PinSetH} {ps : NatOpPinSet} {f : Nat} {
     subst hm
     have hf8 : f < 8 := by
       have := (List.getElem?_eq_some_iff.mp hf).1; simpa [natDivModNames] using this
-    have ep := mapM_getD hp (i := f) 0 (.bvar 0) (by simp; omega)
-    have eq' := mapM_getD hq (i := f) [] [] (by simp; omega)
-    have et := mapM_getD ht' (i := f) [] [] (by simp; omega)
+    have ep := mapM_getD hp (i := f) 0 (.bvar 0) (by simp; lia)
+    have eq' := mapM_getD hq (i := f) [] [] (by simp; lia)
+    have et := mapM_getD ht' (i := f) [] [] (by simp; lia)
     match f, hf with
     | 0, hf => simp [natDivModNames] at hf; subst hf; exact ⟨ep, eq', et⟩
     | 1, hf => simp [natDivModNames] at hf; subst hf; exact ⟨ep, eq', et⟩
@@ -396,7 +396,7 @@ theorem decSet_op {st : Store} {q : Pins.PinSetH} {ps : NatOpPinSet} {f : Nat} {
     | 5, hf => simp [natDivModNames] at hf; subst hf; exact ⟨ep, eq', et⟩
     | 6, hf => simp [natDivModNames] at hf; subst hf; exact ⟨ep, eq', et⟩
     | 7, hf => simp [natDivModNames] at hf; subst hf; exact ⟨ep, eq', et⟩
-    | n + 8, _ => omega
+    | n + 8, _ => lia
   · cases hm
 
 variable {C : CoreI}

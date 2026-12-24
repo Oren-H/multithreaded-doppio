@@ -62,7 +62,7 @@ theorem closeLamsGo_eq (i : Nat) (bs : List Handle) (body : Handle) : ∀ k,
   | cons d bs ih =>
     intro k
     simp only [closeLamsGoF2, domsGo, lamsFold, ih (k + 1), bind_assoc, pure_bind, List.length_cons]
-    rw [show k + 1 + bs.length = k + (bs.length + 1) by omega]
+    rw [show k + 1 + bs.length = k + (bs.length + 1) by lia]
 
 variable [XHost]
 

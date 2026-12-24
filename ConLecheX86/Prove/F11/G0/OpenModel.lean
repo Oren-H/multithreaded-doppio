@@ -57,7 +57,7 @@ theorem lt32_of_view {st : Store} (hwf : st.WF) {h : Handle} (hv : (st.viewE? h)
   obtain ⟨-, h2⟩ := h1
   have h3 : @LE.le Nat instLENat (@HAdd.hAdd Nat Nat Nat instHAdd h (Node.e v).words) st.top := h2
   show @LT.lt Nat instLTNat h (2 ^ 32)
-  omega
+  lia
 
 /-- A handle that decodes in a well-formed store is an expression node. -/
 theorem view_of_decode {st : Store} {h : Handle} (hd : (st.decodeE h).isSome) : (st.viewE? h).isSome :=

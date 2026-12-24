@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Compose.FieldsF5
 import ConLecheX86.F2.Prove.F5c.CalleesC
 import ConLecheX86.F2.Compose.Fill.PartF5
@@ -122,9 +122,9 @@ namespace ConLecheX86.F2.Compose
 open_if_ns ConLecheX86.Compose
 
 theorem allF5_of (code ro : Program) (V : ConLecheX86.F2.Compose.Views)
-    (hmk : ConLecheX86.Text.Version26.fn.st_mk_app <:+: code) (hfar : ConLecheX86.Text.Version26.fn.st_app_far <:+: code)
+    (hmk : ConLecheX86.Text.Version29.fn.st_mk_app <:+: code) (hfar : ConLecheX86.Text.Version29.fn.st_app_far <:+: code) (hlow : ConLecheX86.Text.Version29.fn.inst_low <:+: code)
     (h_ilp : ∀ [XHost] {T : Tables2} {dm k : Nat},
-      XInfixAt ConLecheX86.Text.Version26.fn.inst_lparams k →
+      XInfixAt ConLecheX86.Text.Version29.fn.inst_lparams k →
       ConLecheX86.F2.Prove.F5c.Callees T dm →
       (ConLecheX86.F2.Prove.F5c.ilpC T).Meets 0 (Kraken.Labels.label! "inst_lparams"))
     (hres : ConLecheX86.F2.Prove.F5c.CtAt.Facts.ILPRes) :
@@ -136,7 +136,7 @@ theorem allF5_of (code ro : Program) (V : ConLecheX86.F2.Compose.Views)
   has_loose_bvar_in := fun hk => Fill.PartF5.f5_has_loose_bvar_in hk
   mk_app_n := fun hk hT hdg =>
     (HostOf.placed (ro := ro) hmk).elim fun _ hg =>
-      haveI := (HostOf.placed (ro := ro) hfar).elim fun _ hf => F2.Prove.Store.MkApp.farOK_of_place hf
+      haveI := (HostOf.placed (ro := ro) hfar).elim fun _ hf => (HostOf.placed (ro := ro) hlow).elim fun _ hl => F2.Prove.Store.MkApp.farOK_of_place hf hl
       Fill.PartF5.f5_mk_app_n hk hT hdg (F2.Prove.Store.MkApp.st_mk_app_meets_f2 hg)
   inst_lparams := fun hk cal => Fill.StepF5.fill_inst_lparams h_ilp hk cal
   const_ty_at := fun hk cal => Fill.StepF5.fill_const_ty_at hres hk cal
@@ -144,11 +144,11 @@ theorem allF5_of (code ro : Program) (V : ConLecheX86.F2.Compose.Views)
 
 theorem allF5_of_c3 (ro : Program) (V : ConLecheX86.F2.Compose.Views)
     (h_ilp : ∀ [XHost] {T : Tables2} {dm k : Nat},
-      XInfixAt ConLecheX86.Text.Version26.fn.inst_lparams k →
+      XInfixAt ConLecheX86.Text.Version29.fn.inst_lparams k →
       ConLecheX86.F2.Prove.F5c.Callees T dm →
       (ConLecheX86.F2.Prove.F5c.ilpC T).Meets 0 (Kraken.Labels.label! "inst_lparams"))
     (hres : ConLecheX86.F2.Prove.F5c.CtAt.Facts.ILPRes) :
-    ConLecheX86.F2.Compose.AllF5 ConLecheX86.Text.Version26.code ro V :=
-  allF5_of _ ro V ConLecheX86.F2.Compose.Values.Inf3.inf3_st_mk_app_ir3 ConLecheX86.F2.Compose.Placed3.inf3_st_app_far h_ilp hres
+    ConLecheX86.F2.Compose.AllF5 ConLecheX86.Text.Version29.code ro V :=
+  allF5_of _ ro V ConLecheX86.F2.Compose.Values.Inf3.inf3_st_mk_app_ir3 ConLecheX86.F2.Compose.Placed3.inf3_st_app_far ConLecheX86.F2.Compose.Placed3.inf3_inst_low h_ilp hres
 
 end ConLecheX86.F2.Compose

@@ -25,7 +25,7 @@ theorem rm_addr (rsi r12 : BitVec 64) (p c : Nat) (h : rsi = r12 + BitVec.ofNat 
     (rsi + BitVec.ofNat 64 c - r12).toNat = 8 * p + c := by
   rw [h]
   have e : r12 + BitVec.ofNat 64 (8 * p) + BitVec.ofNat 64 c - r12 = BitVec.ofNat 64 (8 * p + c) := by
-    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 (8 * p) = D; generalize BitVec.ofNat 64 c = C; bv_omega
+    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 (8 * p) = D; generalize BitVec.ofNat 64 c = C; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hp]
 
 omit [XHost] in
@@ -34,7 +34,7 @@ theorem rm_addr0 (rsi r12 : BitVec 64) (p : Nat) (h : rsi = r12 + BitVec.ofNat 6
     (rsi - r12).toNat = 8 * p := by
   rw [h]
   have e : r12 + BitVec.ofNat 64 (8 * p) - r12 = BitVec.ofNat 64 (8 * p) := by
-    generalize BitVec.ofNat 64 (8 * p) = D; bv_omega
+    generalize BitVec.ofNat 64 (8 * p) = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hp]
 
 omit [XHost] in
@@ -46,7 +46,7 @@ omit [XHost] in
 theorem rm_flagBits (f) : flagBits f % 256 = 0 := by
   cases f with
   | none => rfl
-  | some f => rw [rm_flagBits_some]; omega
+  | some f => rw [rm_flagBits_some]; lia
 
 omit [XHost] in
 theorem rm_mem_name {ws : List (BitVec 64)} {top p : Nat} {m : CInfoH} (h : MemberAt ws top p m) :
@@ -64,13 +64,13 @@ theorem rm_mem_words {ws : List (BitVec 64)} {top p : Nat} {m : CInfoH} (h : Mem
   cases m with
   | indInfo cvF2 capsF2 =>
     have h0 := h.1; have hf := rm_flagBits capsF2.flags
-    rw [if_neg (by omega)]; rfl
+    rw [if_neg (by lia)]; rfl
   | ctorInfo cvF2 nP nF T =>
     have h0 := h.1
-    rw [if_neg (by omega)]; rfl
+    rw [if_neg (by lia)]; rfl
   | recInfo cvF2 major pre isK rulesF2 =>
     have h0 := h.1; have h2 := h.2.2.1
-    rw [if_pos (by omega), h2]; rfl
+    rw [if_pos (by lia), h2]; rfl
   | _ => exact (h : False).elim
 
 omit [XHost] in
@@ -87,11 +87,11 @@ theorem rm_step_next (keys : List Handle) (ds : List DeclH) (cs : List (BitVec 3
     (hfl : ∀ k < 5, (F = k + 1 ↔ keys[k]? = some n))
     (hpk : ∀ k < 5, (cs.getD k 0#32).toNat = pickIn keys ds (r - 5) nm k) :
     ∀ k < 5, ((stepT cs F r).getD k 0#32).toNat = pickIn keys ds (r - 5) (nm ++ [n]) k := by
-  obtain ⟨i, rfl⟩ : ∃ i, r = 5 + i := ⟨r - 5, by omega⟩
-  have e1 : 5 + i - 5 = i := by omega
+  obtain ⟨i, rfl⟩ : ∃ i, r = 5 + i := ⟨r - 5, by lia⟩
+  have e1 : 5 + i - 5 = i := by lia
   rw [e1] at hpk ⊢
-  exact stepT_ok keys ds i nm n cs F hlen (by omega) hpk (fun k hk => by
-      rw [hfl k hk, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]
+  exact stepT_ok keys ds i nm n cs F hlen (by lia) hpk (fun k hk => by
+      rw [hfl k hk, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia)]
       simp)
 
 omit [XHost] in
@@ -102,7 +102,7 @@ theorem rm_done (keys : List Handle) (ds : List DeclH) (cs : List (BitVec 32)) (
     ∀ k < 5, (cs.getD k 0#32).toNat = pickAt keys ds (r + 1 - 5) k := by
   obtain ⟨hi, hdi⟩ := List.getElem?_eq_some_iff.mp hd0
   intro k hk
-  have e : r + 1 - 5 = r - 5 + 1 := by omega
+  have e : r + 1 - 5 = r - 5 + 1 := by lia
   rw [hpk k hk, e, ← pickIn_done _ _ _ _ hi, hdi, hnm]
   rfl
 
@@ -122,19 +122,19 @@ theorem rm_kind_ne (w : BitVec 64) (h : (BitVec.setWidth 8 w == 3#8) = false) : 
 omit [XHost] in
 theorem rm_rax (w2 : BitVec 64) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (w2 >>> 32)) * 2#64 + 4#64).toNat = 4 + 2 * (w2.toNat / 2 ^ 32) := by
-  have hq : w2.toNat / 2 ^ 32 < 2 ^ 32 := by have := w2.isLt; omega
+  have hq : w2.toNat / 2 ^ 32 < 2 ^ 32 := by have := w2.isLt; lia
   have t : (BitVec.setWidth 64 (BitVec.setWidth 32 (w2 >>> 32))).toNat = w2.toNat / 2 ^ 32 := by
     rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow,
-      Nat.mod_eq_of_lt hq, Nat.mod_eq_of_lt (by omega)]
-  rw [BitVec.toNat_add, BitVec.toNat_mul, t, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
+      Nat.mod_eq_of_lt hq, Nat.mod_eq_of_lt (by lia)]
+  rw [BitVec.toNat_add, BitVec.toNat_mul, t, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem rm_dec (r : BitVec 64) (h : r.toNat ≠ 0) : (r - 1#64).toNat = r.toNat - 1 := by
-  rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := r.isLt; omega
+  rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; have := r.isLt; lia
 
 omit [XHost] in
 theorem rm_sub (a b : BitVec 64) (h : b.toNat ≤ a.toNat) : (a - b).toNat = a.toNat - b.toNat := by
-  rw [BitVec.toNat_sub]; have := a.isLt; have := b.isLt; omega
+  rw [BitVec.toNat_sub]; have := a.isLt; have := b.isLt; lia
 
 omit [XHost] in
 theorem rm_rsi_next (rsi r12 bb rax : BitVec 64) (p W : Nat) (hrsi : rsi = r12 + BitVec.ofNat 64 (8 * p))
@@ -143,7 +143,7 @@ theorem rm_rsi_next (rsi r12 bb rax : BitVec 64) (p W : Nat) (hrsi : rsi = r12 +
   subst hrsi h12
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hax]
-  omega
+  lia
 
 omit [XHost] in
 theorem rm_rsi4 (rsi r12 bb : BitVec 64) (p : Nat) (hrsi : rsi = r12 + BitVec.ofNat 64 (8 * p))
@@ -152,7 +152,7 @@ theorem rm_rsi4 (rsi r12 bb : BitVec 64) (p : Nat) (hrsi : rsi = r12 + BitVec.of
   subst hrsi h12
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 set_option hygiene false in
 macro "rm_leaf " cs:term:max : tactic => `(tactic| (

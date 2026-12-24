@@ -65,23 +65,23 @@ theorem instListWC_of_rangeC_EM (T : TierI) (M : ConLecheX86.F2.Prove.F0.LayoutM
   obtain ⟨vE, hvE⟩ := Option.isSome_iff_exists.1 hview
   obtain ⟨E, hE⟩ := Option.isSome_iff_exists.1 (decodeE_isSome_of_view hwf.toWF hvE)
   have hp4 : (y.p + BitVec.ofNat 64 (4 * y.vs.length)).toNat = y.p.toNat + 4 * y.vs.length := by
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := 4 * y.vs.length) (by omega),
-      Nat.mod_eq_of_lt (by omega)]
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := 4 * y.vs.length) (by lia),
+      Nat.mod_eq_of_lt (by lia)]
   have hpb : t.noMem.regs.rsi.toBitVec - BitVec.ofNat 64 (4 * y.vs.length) = y.p := by
     rw [hrsi]; exact BitVec.add_sub_cancel _ _
-  have hrsi4 : 4 * y.vs.length ≤ t.noMem.regs.rsi.toBitVec.toNat := by rw [hrsi, hp4]; omega
+  have hrsi4 : 4 * y.vs.length ≤ t.noMem.regs.rsi.toBitVec.toNat := by rw [hrsi, hp4]; lia
   have hwl : (KeptW.walk y.wi.x.kept).length = ConLecheX86.Prove.Walk.aWords := hkept.1.walkLen
   have hwa' : WrOK (KeptW.wb y.wi.x.kept) (8 * ConLecheX86.Prove.Walk.aWords) := by
     rw [← hwl]; first | exact hwa.1 | exact hwa
   have hrd' : RdOK (t.noMem.regs.rsi.toBitVec - BitVec.ofNat 64 (4 * y.vs.length)) (4 * y.vs.length) := by
     rw [hpb]; exact hrd
-  have h48 : 4816 + dm ≤ lim.toNat := by omega
-  have h16dd : 32 ≤ t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat := by omega
-  have h16 : 32 ≤ t.noMem.regs.rsp.toBitVec.toNat := by omega
+  have h48 : 4816 + dm ≤ lim.toNat := by lia
+  have h16dd : 32 ≤ t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat := by lia
+  have h16 : 32 ≤ t.noMem.regs.rsp.toBitVec.toNat := by lia
   have hlimr : lim.toNat ≤ t.noMem.regs.rsp.toBitVec.toNat + 4096 → t.noMem.regs.rsp.toBitVec.toNat + 4816 + dm ≤
-      (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat) + lim.toNat := fun _ => by omega
+      (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat) + lim.toNat := fun _ => by lia
   have hlodd : y.lo.toNat + (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat) ≤ t.noMem.regs.rsp.toBitVec.toNat := by
-    omega
+    lia
   refine ⟨⟨(I.store y.s, y.wi.x.tv, y.wi.x.kept.mem, t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat),
       (⟨I.store y.s, y.wi.x.img, (y.wi.x.tv, y.wi.x.kept.mem), argsOf (I.store y.s) y.vs, y.vs, E,
         KeptW.walk y.wi.x.kept, KeptW.wb y.wi.x.kept, KeptW.gen y.wi.x.kept, lim,

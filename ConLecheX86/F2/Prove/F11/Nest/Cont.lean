@@ -98,18 +98,18 @@ theorem cont_meets_code_fuel {k : Nat} (hk : XInfixAt contCode k)
     (ncCf T nd f).Meets 0 (Kraken.Labels.label! "ib_nest_cont") := by
   intro x R ra t hcall hargsf hacc hstk
   obtain ⟨hargs, hfuel⟩ := hargsf
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts2 T nd x R ra t).runs_label
     (fun
-      | .entry => r_entry T hk nd ndc (by omega) L hct x R ra t
-      | .idx g i => r_idx T hk nd ndo (by omega) (nestOccKn_of_KR T hno) x R ra t g i
-      | .quot g => r_quot T hk nd (by omega) hq hpq x R ra t g
-      | .pc g j => r_pc T hk nd ndh (by omega) hhl x R ra t g j
-      | .fv g j => r_fv T hk nd ndf (by omega) hfr x R ra t g j
-      | .key g => r_key T hk nd nda (by omega) ha x R ra t g
-      | .copy g K m => r_copy T hk nd (by omega) x R ra t g K m
-      | .inst g K => r_inst T hk nd ndi ndk f (by omega) (by omega) hit hck x R ra t g K hfuel)
+      | .entry => r_entry T hk nd ndc (by lia) L hct x R ra t
+      | .idx g i => r_idx T hk nd ndo (by lia) (nestOccKn_of_KR T hno) x R ra t g i
+      | .quot g => r_quot T hk nd (by lia) hq hpq x R ra t g
+      | .pc g j => r_pc T hk nd ndh (by lia) hhl x R ra t g j
+      | .fv g j => r_fv T hk nd ndf (by lia) hfr x R ra t g j
+      | .key g => r_key T hk nd nda (by lia) ha x R ra t g
+      | .copy g K m => r_copy T hk nd (by lia) x R ra t g K m
+      | .inst g K => r_inst T hk nd ndi ndk f (by lia) (by lia) hit hck x R ra t g K hfuel)
     .entry rfl
       ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk,
         hargs.1.2.2.1⟩ hmem

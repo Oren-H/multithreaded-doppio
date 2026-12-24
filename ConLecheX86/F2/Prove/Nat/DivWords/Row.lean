@@ -34,8 +34,8 @@ theorem wordsRO_four (p : BitVec 64) (b : List (BitVec 64)) {k : Nat} (h : k + 4
     (p ↦₆₄ᵣ* b) = (p ↦₆₄ᵣ* b.take k) ∗ ((p + BitVec.ofNat 64 k * 8#64) ↦₆₄ᵣ b.getD k 0#64) ∗ ((p + BitVec.ofNat 64 k * 8#64 + 8#64) ↦₆₄ᵣ b.getD (k + 1) 0#64) ∗
       ((p + BitVec.ofNat 64 k * 8#64 + 16#64) ↦₆₄ᵣ b.getD (k + 2) 0#64) ∗ ((p + BitVec.ofNat 64 k * 8#64 + 24#64) ↦₆₄ᵣ b.getD (k + 3) 0#64) ∗
       ((p + BitVec.ofNat 64 k * 8#64 + 32#64) ↦₆₄ᵣ* b.drop (k + 4)) := by
-  rw [ConLecheX86.WordArrays.wordsRO_split p b k (by omega), drop_getD (n := k + 1) (by omega), drop_getD (n := k + 1 + 1) (by omega),
-    drop_getD (n := k + 1 + 1 + 1) (by omega), pointsToWords64RO_cons, pointsToWords64RO_cons, pointsToWords64RO_cons]
+  rw [ConLecheX86.WordArrays.wordsRO_split p b k (by lia), drop_getD (n := k + 1) (by lia), drop_getD (n := k + 1 + 1) (by lia),
+    drop_getD (n := k + 1 + 1 + 1) (by lia), pointsToWords64RO_cons, pointsToWords64RO_cons, pointsToWords64RO_cons]
   generalize p + BitVec.ofNat 64 k * 8#64 = q
   rw [show q + 8#64 + 8#64 = q + 16#64 by rw [BitVec.add_assoc]; rfl, show q + 16#64 + 8#64 = q + 24#64 by rw [BitVec.add_assoc]; rfl,
     show q + 24#64 + 8#64 = q + 32#64 by rw [BitVec.add_assoc]; rfl]
@@ -88,21 +88,21 @@ theorem idx_four (x : DivArgs) (k : Nat) : idx x k + 4#64 = idx x (k + 4) := by
   rw [BitVec.ofNat_add]
   generalize BitVec.ofNat 64 x.b.length = N
   generalize BitVec.ofNat 64 k = K
-  bv_omega
+  ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 variable [XHost]
 
 /-- Four cells of `b` may be read. -/
 theorem b_cells {x : DivArgs} (hF : Facts x) {k : Nat} (hk : k + 4 ≤ x.b.length) : X86WP.RdOK (x.pb + BitVec.ofNat 64 k * 8#64) 32 := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, hrb, -, -⟩ := hF
-  rw [ConLecheX86.WordArrays.ofNat_mul8]; exact hrb.sub (8 * k) 32 (by omega)
+  rw [ConLecheX86.WordArrays.ofNat_mul8]; exact hrb.sub (8 * k) 32 (by lia)
 
 /-- Four cells of the window may be read and written. -/
 theorem w_cells {x : DivArgs} (hF : Facts x) {j k : Nat} (hj : j < x.mw) (hba : x.b.length ≤ x.a.length) (hk : k + 4 ≤ x.b.length) :
     X86WP.WrOK (winA x j + BitVec.ofNat 64 k * 8#64) 32 := by
   obtain ⟨-, -, -, haq, -, -, -, -, -, -, -, hwq, -⟩ := hF
   unfold DivArgs.mw at hj
-  rw [ConLecheX86.WordArrays.ofNat_mul8, winA, BitVec.add_assoc, ← BitVec.ofNat_add]; exact hwq.sub (8 * j + 8 * k) 32 (by omega)
+  rw [ConLecheX86.WordArrays.ofNat_mul8, winA, BitVec.add_assoc, ← BitVec.ofNat_add]; exact hwq.sub (8 * j + 8 * k) 32 (by lia)
 
 /-- What a digit's cuts keep, at registers that a block did not touch. -/
 theorem At.same {x : DivArgs} {t : MachineData} {j : Nat} {Q Rl : List (BitVec 64)} {s q : MachineData} (h : At x t j Q Rl s) (h1 : Kraken.X64.SysV.SavedRegs t q)
@@ -139,7 +139,7 @@ theorem r_sub {k0 : Nat} (hk : XInfixAt code k0) (x : DivArgs) (R : SepProp) (ra
       have hlt : k + 1 < x.b.length := by
         rw [h9] at h
         have : k + 1 ≠ x.b.length := fun e => by rw [(idx_zero x hkn hb53).mpr e] at h; exact absurd h (by decide)
-        omega
+        lia
       xcut (.sub j Q Rl (k + 1))
       · exact ⟨hA.same hA.saved hA.df hA.kept rfl rfl rfl, hsp, hr10, hN, hlt, h9, hc⟩
       · rw [hv] at hm
@@ -147,7 +147,7 @@ theorem r_sub {k0 : Nat} (hk : XInfixAt code k0) (x : DivArgs) (R : SepProp) (ra
         rw [ConLecheX86.WordArrays.wordsRO_split x.pb x.b k hkn, passW_succ, words_one (winA x j) _ _ _ hWl, ← ab, ← aw]
         xsep hm
       · show 2 ^ 130 * (j + 1) + 2 ^ 129 + (x.b.length - (k + 1)) < 2 ^ 130 * (j + 1) + 2 ^ 129 + (x.b.length - k)
-        omega
+        lia
     case hf =>
       rename_i h
       have he : k + 1 = x.b.length := (idx_zero x hkn hb53).mp (h9.symm.trans h)
@@ -158,7 +158,7 @@ theorem r_sub {k0 : Nat} (hk : XInfixAt code k0) (x : DivArgs) (R : SepProp) (ra
         rw [ConLecheX86.WordArrays.wordsRO_split x.pb x.b k hkn, ← passW_end x j hRl, ← he, passW_succ, words_one (winA x j) _ _ _ hWl, ← ab, ← aw]
         xsep hm
       · show 2 ^ 130 * (j + 1) + 2 ^ 129 < 2 ^ 130 * (j + 1) + 2 ^ 129 + (x.b.length - k)
-        omega
+        lia
 
 /-- **Four columns.** -/
 theorem r_sub4 {k0 : Nat} (hk : XInfixAt code k0) (x : DivArgs) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (Q Rl : List (BitVec 64)) (k : Nat) :
@@ -175,8 +175,8 @@ theorem r_sub4 {k0 : Nat} (hk : XInfixAt code k0) (x : DivArgs) (R : SepProp) (r
   have ww := w_cells hF hA.lt hA.le h4
   have h9 : s.regs.r9.toBitVec + 4#64 = idx x (k + 4) := by rw [hr9, idx_four]
   simp only [DMem, Win]
-  rw [wordsRO_four x.pb x.b h4, passW_cell x j hRl _ (by omega), low_drop x j hRl (show k + 1 < _ by omega), low_drop x j hRl (show k + 1 + 1 < _ by omega),
-    low_drop x j hRl (show k + 1 + 1 + 1 < _ by omega), words_four (winA x j) _ _ _ _ _ _ hWl, ← ab, ← aw]
+  rw [wordsRO_four x.pb x.b h4, passW_cell x j hRl _ (by lia), low_drop x j hRl (show k + 1 < _ by lia), low_drop x j hRl (show k + 1 + 1 < _ by lia),
+    low_drop x j hRl (show k + 1 + 1 + 1 < _ by lia), words_four (winA x j) _ _ _ _ _ _ hWl, ← ab, ← aw]
   rw [← ab] at rb
   rw [← aw] at ww
   have c0 := passC s.regs.rcx.toBitVec (dvd x j Rl) x.b k
@@ -194,11 +194,11 @@ theorem r_sub4 {k0 : Nat} (hk : XInfixAt code k0) (x : DivArgs) (R : SepProp) (r
   have hz : (s.regs.r9.toBitVec + 4#64 == 0#64) = false → k + 4 < x.b.length := fun h => by
     rw [h9] at h
     have : k + 4 ≠ x.b.length := fun e => by rw [(idx_zero x h4 hb53).mpr e] at h; exact absurd h (by decide)
-    omega
+    lia
   have hq : k + 4 < x.b.length → (s.regs.r9.toBitVec + 4#64).toNat + (x.b.length - (k + 4)) = 2 ^ 64 := fun h => by
     rw [h9]
     simp only [idx, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   as_aux_lemma =>
     xrun hk
     ·
@@ -210,21 +210,21 @@ theorem r_sub4 {k0 : Nat} (hk : XInfixAt code k0) (x : DivArgs) (R : SepProp) (r
         rw [wordsRO_four x.pb x.b h4, ← passW_end x j hRl, ← he, passW_four, words_four (winA x j) _ _ _ _ _ _ hWl, ← ab, ← aw]
         xsep hm
       · show 2 ^ 130 * (j + 1) + 2 ^ 129 < 2 ^ 130 * (j + 1) + 2 ^ 129 + (x.b.length - k)
-        omega
+        lia
     ·
       rename_i h0 h
       have hlt := hz h0
       have hq' := hq hlt
       have h8 : k + 4 + 4 ≤ x.b.length := by
         simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at h
-        omega
+        lia
       xcut (.sub4 j Q Rl (k + 4))
       · exact ⟨hA.same hA.saved hA.df hA.kept rfl rfl rfl, hsp, hr10, hN, h8, h9, rfl⟩
       · simp only [DMem, Win]
         rw [wordsRO_four x.pb x.b h4, passW_four, words_four (winA x j) _ _ _ _ _ _ hWl, ← ab, ← aw]
         xsep hm
       · show 2 ^ 130 * (j + 1) + 2 ^ 129 + (x.b.length - (k + 4)) < 2 ^ 130 * (j + 1) + 2 ^ 129 + (x.b.length - k)
-        omega
+        lia
     ·
       rename_i h0 h
       have hlt := hz h0
@@ -234,7 +234,7 @@ theorem r_sub4 {k0 : Nat} (hk : XInfixAt code k0) (x : DivArgs) (R : SepProp) (r
         rw [wordsRO_four x.pb x.b h4, passW_four, words_four (winA x j) _ _ _ _ _ _ hWl, ← ab, ← aw]
         xsep hm
       · show 2 ^ 130 * (j + 1) + 2 ^ 129 + (x.b.length - (k + 4)) < 2 ^ 130 * (j + 1) + 2 ^ 129 + (x.b.length - k)
-        omega
+        lia
 
 /-- **Behind the pass**: the carry word from the word above. -/
 theorem r_top {k0 : Nat} (hk : XInfixAt code k0) (x : DivArgs) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) (Q Rl : List (BitVec 64)) :
@@ -245,7 +245,7 @@ theorem r_top {k0 : Nat} (hk : XInfixAt code k0) (x : DivArgs) (R : SepProp) (ra
   obtain ⟨-, hb53, hb1, -, hbr, -, -, -, hcb, -, -, -, hwr⟩ := id hF
   have hRl := hA.dig.len
   have rr : X86WP.RdOK s.regs.rsi.toBitVec 8 := by
-    rw [hA.rsi]; exact X86WP.RdOK.of_wr (by simpa using hwr.sub 0 8 (by omega))
+    rw [hA.rsi]; exact X86WP.RdOK.of_wr (by simpa using hwr.sub 0 8 (by lia))
   have hB : 0 < natOfWords x.b :=
     Nat.lt_of_lt_of_le (Nat.two_pow_pos _) (natOfWords_ge_of_canonical x.b hcb (List.length_pos_iff.mp hb1))
   obtain ⟨m, hM⟩ := Mid.start hB (by simp only [dvd, List.length_cons, hRl]) hN.1 hN.2
@@ -265,7 +265,7 @@ theorem r_top {k0 : Nat} (hk : XInfixAt code k0) (x : DivArgs) (R : SepProp) (ra
         rw [← hA.rsi]
         xsep hm
       · show 2 ^ 130 * (j + 1) < 2 ^ 130 * (j + 1) + 2 ^ 129
-        omega
+        lia
     ·
       rename_i h _
       have h0 : s.regs.r10.toBitVec - s.regs.r11.toBitVec ≠ 0#64 := fun e => by
@@ -283,6 +283,6 @@ theorem r_top {k0 : Nat} (hk : XInfixAt code k0) (x : DivArgs) (R : SepProp) (ra
         xsep hm
       · show 2 ^ 130 * (j + 1) + 2 ^ 60 * ((s.regs.rcx.toBitVec - 1#64).toNat + 1) + (x.b.length - 0) < 2 ^ 130 * (j + 1) + 2 ^ 129
         have := (s.regs.rcx.toBitVec - 1#64).isLt
-        omega
+        lia
 
 end ConLecheX86.F2.Prove.Nat.DivWords

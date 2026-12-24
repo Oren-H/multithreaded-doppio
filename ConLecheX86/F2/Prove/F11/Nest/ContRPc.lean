@@ -93,7 +93,7 @@ theorem fld16_eqU {us : List (BitVec 32)} {j v : Nat} (hv : v < 2 ^ 16)
     (h : BitVec.setWidth 32 (BitVec.setWidth 16 (us.getD j 0#32 >>> 16)) = BitVec.ofNat 32 v) :
     Store.fld (hdrAt us j) 16 16 = v := by
   rw [← rng32u us j, h, BitVec.toNat_ofNat]
-  omega
+  lia
 
 def KRestP (V : ConLecheX86.F2.Prove.F7.KView) (S B : BitVec 64) (x : ConLecheX86.F2.Prove.F7.KImg V) :
     SepProp :=
@@ -116,13 +116,13 @@ theorem live_factsP {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h
   obtain ⟨-, -, h2, h3, h4⟩ := ConLecheX86.Prove.Store.live_facts2 hok hv
   have hu : 3 ≤ (Node.e e).units := by
     unfold Node.units; split
-    · omega
+    · lia
     · have : 3 ≤ (Node.e e).words := by
-        cases e <;> simp only [Node.words] <;> (try split) <;> omega
-      omega
+        cases e <;> simp only [Node.words] <;> (try split) <;> lia
+      lia
   have := hok.wf2.cap_le
   have := hok.arena.len
-  refine ⟨by omega, by omega, by omega, by omega, h4⟩
+  refine ⟨by lia, by lia, by lia, by lia, h4⟩
 
 /-- A callee that answered `true` in `eax` cannot pass a `testl %eax, %eax` / `jz`.  `hre` carries the return
 state's `rax` to the register term the branch names (`rfl` at the call site: `afterCall` keeps `rax`). -/
@@ -133,7 +133,7 @@ theorem res_ne_zero {σ' : RState} {st : MachineData} {r : BitVec 64} (h1 : resB
   have h' := congrArg BitVec.toNat h0
   rw [BitVec.toNat_setWidth, hr] at h'
   simp only [BitVec.toNat_ofNat] at h'
-  omega
+  lia
 
 /-! ## `bvarB` when the range field is not saturated -/
 
@@ -167,25 +167,25 @@ theorem r_pc {k : Nat} (hk : XInfixAt contCode k) (nd ndh : Nat) (hnd : 112 + nd
   have hrl := t.regs.rsp.toBitVec.isLt
   have hstk : x.lo.toNat + nd ≤ t.regs.rsp.toBitVec.toNat := hfix.need
   have h104 : (t.regs.rsp.toBitVec - 104#64).toNat = t.regs.rsp.toBitVec.toNat - 104 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have hguard : StackAt 112 t.regs.rsp.toBitVec := hfix.area.guard (slack := 112) (by omega)
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have hguard : StackAt 112 t.regs.rsp.toBitVec := hfix.area.guard (slack := 112) (by lia)
   have hrd48 : RdOK (s.regs.rbp.toBitVec + 48#64) 8 := by
     refine hguard.1.within ?_
     rw [show s.regs.rbp.toBitVec + 48#64 - (t.regs.rsp.toBitVec - BitVec.ofNat 64 112) = 56#64 by
-      rw [hbp]; bv_omega]
+      rw [hbp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     decide
   have hrd32 : RdOK (s.regs.rbp.toBitVec + 32#64) 8 := by
     refine hguard.1.within ?_
     rw [show s.regs.rbp.toBitVec + 32#64 - (t.regs.rsp.toBitVec - BitVec.ofNat 64 112) = 40#64 by
-      rw [hbp]; bv_omega]
+      rw [hbp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     decide
   have harea' : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have hb := hfix.area.below (n := 112) (by omega)
+    have hb := hfix.area.below (n := 112) (by lia)
     rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 112 = s.regs.rsp.toBitVec - 8#64 by
-      rw [hsp]; bv_omega] at hb
+      rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at hb
   have hal' : s.regs.rsp.toBitVec.toNat % 16 = 0 := by
-    rw [hsp, h104]; have := hfix.al; omega
-  have hneed' : x.lo.toNat + ndh + 8 ≤ s.regs.rsp.toBitVec.toNat := by rw [hsp, h104]; omega
+    rw [hsp, h104]; have := hfix.al; lia
+  have hneed' : x.lo.toNat + ndh + 8 ≤ s.regs.rsp.toBitVec.toNat := by rw [hsp, h104]; lia
   have hB : x.B = s.regs.r15.toBitVec := by rw [h15]; exact hfix.B.symm
   have hBw : RdOK s.regs.r15.toBitVec (4 * g.xi.img.us.length) := by rw [← hB]; exact hok.acc.1.2.1
   have hBr : RdOK s.regs.r15.toBitVec (4 * g.xi.img.us.length) := hBw
@@ -230,7 +230,7 @@ theorem r_pc {k : Nat} (hk : XInfixAt contCode k) (nd ndh : Nat) (hnd : 112 + nd
         ((x.a.args.map (BitVec.ofNat 32)).getD s.regs.r12.toBitVec.toNat 0#32)).toNat =
         (x.a.args.take g.nPc).getD j 0 := by
       rw [h12, hmapj, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-      omega
+      lia
     have hrdiws : (BitVec.setWidth 64
         ((x.a.args.map (BitVec.ofNat 32)).getD s.regs.r12.toBitVec.toNat 0#32)).toNat <
         g.xi.img.us.length := by rw [hrdi]; exact hyws
@@ -242,7 +242,7 @@ theorem r_pc {k : Nat} (hk : XInfixAt contCode k) (nd ndh : Nat) (hnd : 112 + nd
       exfalso
       have hult : s.regs.r12.toBitVec.ult (BitVec.ofNat 64 g.nPc) = false := by assumption
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_ofNat, h12] at hult
-      omega
+      lia
     ·
       have hb0 : BitVec.setWidth 32 (BitVec.setWidth 16 (g.xi.img.us.getD (BitVec.setWidth 64
           ((x.a.args.map (BitVec.ofNat 32)).getD s.regs.r12.toBitVec.toNat 0#32)).toNat
@@ -260,7 +260,7 @@ theorem r_pc {k : Nat} (hk : XInfixAt contCode k) (nd ndh : Nat) (hnd : 112 + nd
         rw [show (X86WP.Heap.pointsToWords32 x.B g.xi.img.us) = (X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec g.xi.img.us) from by rw [hB]]
         simp only [X86WP.Heap.memRegion_zero, X86WP.Heap.SepProp.emp_sepConj]
         xsep hm
-      · omega
+      · lia
     ·
       xend
       exact Or.inr ⟨⟨GiveUp.reject, h14, h15, by first | rfl | exact hdf, hkept⟩,
@@ -355,12 +355,12 @@ theorem r_pc {k : Nat} (hk : XInfixAt contCode k) (nd ndh : Nat) (hnd : 112 + nd
             simp only [X86WP.Heap.memRegion_zero, X86WP.Heap.SepProp.emp_sepConj]
             rw [show s.regs.rsp.toBitVec = s.regs.rbp.toBitVec from hsp.trans hbp.symm] at hm
             xsep hm
-          · omega
+          · lia
   ·
     have hjeq : j = g.nPc := Nat.le_antisymm hpc.1 hjg
     have hkey : (x.a.args.take g.nPc).allM (pcStep T (hpOf T x)) g.σi = .ok (true, g.σi) := by
       have hp2 := hpc.2
-      rw [hjeq, List.take_take, show min g.nPc g.nPc = g.nPc from by omega] at hp2
+      rw [hjeq, List.take_take, show min g.nPc g.nPc = g.nPc from by lia] at hp2
       exact hp2
     simp only [BodyMem, Slots, Lent, ArgsOpen, KCells_eqP]
     rw [← hbp]
@@ -374,11 +374,11 @@ theorem r_pc {k : Nat} (hk : XInfixAt contCode k) (nd ndh : Nat) (hnd : 112 + nd
         rw [show (X86WP.Heap.pointsToWords32 x.B g.xi.img.us) = (X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec g.xi.img.us) from by rw [hB]]
         simp only [X86WP.Heap.memRegion_zero, X86WP.Heap.SepProp.emp_sepConj]
         xsep hm
-      · omega
+      · lia
     ·
       exfalso
       have hult : s.regs.r12.toBitVec.ult (BitVec.ofNat 64 g.nPc) = true := by assumption
       simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat, h12] at hult
-      omega
+      lia
 
 end ConLecheX86.F2.Prove.F11.Nest.Cont

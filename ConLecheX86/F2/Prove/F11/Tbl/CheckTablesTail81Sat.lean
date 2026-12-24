@@ -106,14 +106,14 @@ theorem at_sat {k : Nat} (hk : XInfixAt code k) (nd : Nat)
   have hesi := hent g.i hil
   rw [htb] at hesi
   obtain ⟨-, -, hnpe, o', hwo', -, hol, htab⟩ := hesi
-  have hlen : a.a.ws.length ≤ 2 ^ 61 := by omega
-  have h2w : 2 ≤ tabWords g.t.numFields := by unfold tabWords; omega
+  have hlen : a.a.ws.length ≤ 2 ^ 61 := by lia
+  have h2w : 2 ≤ tabWords g.t.numFields := by unfold tabWords; lia
   have hoo : o' = g.o := by
     rw [hwo] at hwo'
     have h := congrArg BitVec.toNat hwo'
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at h
     have := a.a.q.isLt
-    omega
+    lia
   subst hoo
   obtain ⟨htwl, -, -, htnp, -, -⟩ := htab
   have hneed' : a.lo.toNat + (64 + nd) ≤ t.regs.rsp.toBitVec.toNat := hneed
@@ -123,18 +123,18 @@ theorem at_sat {k : Nat} (hk : XInfixAt code k) (nd : Nat)
       rw [htsp, BitVec.toNat_add]; rfl
     have := t.regs.rsp.toBitVec.isLt
     have := harea.2.1
-    omega
+    lia
   have harea8 : StackArea a.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have h := harea.below (n := 64) (by omega)
+    have h := harea.below (n := 64) (by lia)
     rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 8#64 by
-      rw [htsp]; bv_omega] at h
+      rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h
   have hRt : RdOK s.regs.r13.toBitVec
       (4 * (halves ((a.a.ws.drop g.o).take (tabWords g.t.numFields))).length) := by
     rw [ConLecheX86.Prove.Env.Halves.length_halves, List.length_take, List.length_drop, hr13]
-    exact hrQ.sub (8 * g.o) _ (by omega)
+    exact hrQ.sub (8 * g.o) _ (by lia)
   have hhl : (halves ((a.a.ws.drop g.o).take (tabWords g.t.numFields))).length =
       4 + 2 * ((g.t.numFields + 1) / 2) := by
-    rw [ConLecheX86.Prove.Env.Halves.length_halves, htwl]; omega
+    rw [ConLecheX86.Prove.Env.Halves.length_halves, htwl]; lia
   have hnp32 : g.t.numParams < 2 ^ 32 := by rw [hnpe, ← hnP]; exact BitVec.isLt _
   have hv2 : ((halves ((a.a.ws.drop g.o).take (tabWords g.t.numFields))).getD 2 0#32).toNat =
       g.t.numParams := by
@@ -182,7 +182,7 @@ theorem at_sat {k : Nat} (hk : XInfixAt code k) (nd : Nat)
     rw [sat81w_inc, hv2] at h1
     exact h1
   obtain ⟨v0, hv0, hlbf⟩ := @CtModel.looseBVarsBoundedFast_ok_sat RState T.I (g.t.numParams + 1) σ2
-    g.t.bodies[g.j] hwfI hlbI hsatI (by omega) hsmall
+    g.t.bodies[g.j] hwfI hlbI hsatI (by lia) hsmall
   rw [T.store_eq] at hv0
   have hrun := hlb_run (σ := σ2) (w := 2 ^ 32 - 1) (by decide) hv0
   xcallK hhlb with (⟨a.S, a.B, a.fe, x2, σ2, φ2, false, a.lo, a.lim,
@@ -201,11 +201,11 @@ theorem at_sat {k : Nat} (hk : XInfixAt code k) (nd : Nat)
   case hn => exact Nat.le_trans hΦ2 (Nat.le_trans hφ hφt)
   case htop => exact Nat.le_trans hΦ2 (Nat.le_trans hφ hφt)
   case hlo => exact hlim
-  case hneed => show a.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show a.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hka.of_geom hG2
   case hxacc => trivial
   case harea => exact harea8
-  case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; omega
+  case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; lia
   case hdf => rfl
   case hend =>
     intro ra' a' s' hg' hm'

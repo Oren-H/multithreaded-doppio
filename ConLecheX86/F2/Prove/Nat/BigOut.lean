@@ -53,10 +53,10 @@ theorem view_low {B : BitVec 64} {x : Args} {pl : Bool} {n : Nat} {p r : BitVec 
   | false => exact ⟨h1, hv, hc⟩
   | true =>
     have hr := hroom rfl
-    have hle : i + 2 * r.toNat ≤ limb0 x.img := by unfold limb0; omega
+    have hle : i + 2 * r.toNat ≤ limb0 x.img := by unfold limb0; lia
     refine ⟨?_, ?_, ?_⟩
     · show _ ≤ (x.img.us.take (limb0 x.img)).length
-      rw [List.length_take_of_le (by omega)]; exact hle
+      rw [List.length_take_of_le (by lia)]; exact hle
     · show natOfWords (View.limbsAt (x.img.us.take (limb0 x.img)) i r.toNat) = n
       rw [View.limbsAt_take hle]; exact hv
     · show Canonical (View.limbsAt (x.img.us.take (limb0 x.img)) i r.toNat)
@@ -91,7 +91,7 @@ theorem op_placed (B S : BitVec 64) (x : Args) {W : List (BitVec 64)} (hroom : R
   have h := hroom rfl
   rw [store_tail]
   show _ = (((X86WP.Heap.pointsToWords32 B (putUs x.img.us (limb0 x.img) W) ∗ StTail S x.img) ∗ _) ∗ _) ∗ _
-  rw [arena_put B x.img.us (limb0 x.img) W (by omega), hW]
+  rw [arena_put B x.img.us (limb0 x.img) W (by lia), hW]
   simp only [OpCells, OutRest, lowUs, outPtr, ↓reduceIte, LimbCells]
   simp only [sepConj_assoc, sepConj_comm, sepConj_left_comm]
 
@@ -124,13 +124,13 @@ theorem out_wr {B : BitVec 64} {x : Args} {pl : Bool} (hroom : RoomP x pl) (hA :
   | false => exact hL
   | true =>
     have h := hroom rfl
-    have hw := hA.at (j := limb0 x.img) (o := 0) (n := 8 * x.lsp.length) (by unfold limb0; omega) (by omega) hus
+    have hw := hA.at (j := limb0 x.img) (o := 0) (n := 8 * x.lsp.length) (by unfold limb0; lia) (by lia) hus
     rwa [Nat.add_zero] at hw
 
 theorem low_wr {B : BitVec 64} {x : Args} (pl : Bool) (hB : RdOK B (4 * x.img.us.length)) : RdOK B (4 * (lowUs x pl).length) := by
   refine hB.within ?_
   have := lowUs_le x pl
   rw [BitVec.sub_self, BitVec.toNat_zero]
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.Nat.Big

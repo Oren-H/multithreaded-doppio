@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.F10.HoistRoomC16
 import ConLecheX86.F2.Compose.FrPost.FrSideTJEAt
 import ConLecheX86.F2.Compose.Supply.TwinModelAt
@@ -226,12 +226,12 @@ theorem hq_at (h64 : System.Platform.numBits = 64) {code ro : Program} {k0 k1 : 
 theorem hpostT_at (h64 : System.Platform.numBits = 64) {k0 k1 : Nat} {D : Nat}
     (E : ∀ a : CallArgs, (MMi a).I.G → Prop)
     (p1 : ∀ {L2 : ConLecheX86.Model.Lim2}, ConLecheX86.F2.Compose.FrPost.HqJ5.FrontPureMS (L2 := L2))
-    (p2 : ConLecheX86.F2.Compose.FrPost.HqJ5.AccWJS ConLecheX86.Text.Version26.code
-      ConLecheX86.Text.Version26.rodata k0 k1)
-    (p3 : ConLecheX86.F2.Compose.FrPost.HqJ5.LoJS ConLecheX86.Text.Version26.code
-      ConLecheX86.Text.Version26.rodata k0 k1)
-    (p4 : ConLecheX86.F2.Compose.FrPost.HqJ5.ObJS ConLecheX86.Text.Version26.code
-      ConLecheX86.Text.Version26.rodata k0 k1)
+    (p2 : ConLecheX86.F2.Compose.FrPost.HqJ5.AccWJS ConLecheX86.Text.Version29.code
+      ConLecheX86.Text.Version29.rodata k0 k1)
+    (p3 : ConLecheX86.F2.Compose.FrPost.HqJ5.LoJS ConLecheX86.Text.Version29.code
+      ConLecheX86.Text.Version29.rodata k0 k1)
+    (p4 : ConLecheX86.F2.Compose.FrPost.HqJ5.ObJS ConLecheX86.Text.Version29.code
+      ConLecheX86.Text.Version29.rodata k0 k1)
     (p6 : ConLecheX86.F2.Compose.FrPost.HqJ5.HdbJS)
     (p7 : ConLecheX86.F2.Compose.FrPost.HqJ5.Hord32JS)
     (p8 : ConLecheX86.F2.Compose.FrPost.HqJ5.Hlen32JS)
@@ -246,17 +246,17 @@ theorem hpostT_at (h64 : System.Platform.numBits = 64) {k0 k1 : Nat} {D : Nat}
         (ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5.xgJ5 a) g a
         (ConLecheX86.F2.Compose.FrPost.FrontTopJ5At.σTopJ5At
           (F2.Prove.F9.IfaceWholeAt.initOf (mapAtOf a).M) a g) (qOf a g))
-    (hlaid : ∀ (a : CallArgs) g, FrCallJ ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata k0 k1 a →
+    (hlaid : ∀ (a : CallArgs) g, FrCallJ ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata k0 k1 a →
       postFactsJ (fun _ _ => true) prelude3 (xgJ5 a) g (Wof a) (F2.Prove.F9.ClCheck.ELM.B a) →
       ConLecheX86.Model.Store.Laid (ConLecheX86.F2.Compose.FrPost.FrontTopJ5At.σTopJ5At (L2 := (mapAtOf a).M.lim2 a.b.size)
         (F2.Prove.F9.IfaceWholeAt.initOf (mapAtOf a).M) a g).rs.store
         ((qOf a g).g0 : F2.Prove.F9.IfaceWhole.DG (F2.Compose.ValueM.outerAt ((mapAtOf a).M.lim2 a.b.size) (mapAtOf a).M (mapAtOf a).Lw)).w.img.us)
     (hE : ∀ (a : CallArgs) g,
-      FrCallJ ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata k0 k1 a →
+      FrCallJ ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata k0 k1 a →
       postFactsJ (fun _ _ => true) prelude3 (xgJ5 a) g (Wof a)
         (F2.Prove.F9.ClCheck.ELM.B a) → E a (qOf a g).g0)
     (hcells : ∀ (a : CallArgs) g,
-      FrCallJ ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata k0 k1 a →
+      FrCallJ ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata k0 k1 a →
       postFactsJ (fun _ _ => true) prelude3 (xgJ5 a) g (Wof a)
         (F2.Prove.F9.ClCheck.ELM.B a) →
       postCellsN prelude3 (xgJ5 a) g (Wof a) (F2.Prove.F9.ClCheck.ELM.B a) ∗ FrFJ5 a ⊢
@@ -270,7 +270,7 @@ theorem hpostT_at (h64 : System.Platform.numBits = 64) {k0 k1 : Nat} {D : Nat}
       e.regs.rsp.toBitVec = F2.Prove.F9.ClCheck.ELM.top a - 8#64 →
       ElOK a → BootOK a → SliceOk a.inp a.b.size →
       a.pb.size < 2 ^ 64 → SliceOk a.work a.wlen → a.b.size < 2 ^ 64 → a.pb.size < 2 ^ 64 →
-      GrantAcc ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata k0 k1 a →
+      GrantAcc ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata k0 k1 a →
       (withArea (frMainCT (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT (mapOf a))
         (lineFc (mapOf a).cStrbuf) (fun _ _ => true) hoistV prelude3 hiKeep16) (D + 16)).res
           (xgJ5 a, ConLecheX86.F2.Compose.Bridge.StackMasks.loR a) e e' →

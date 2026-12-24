@@ -132,11 +132,11 @@ theorem eqnAt_of {H : Nat → Option BV} {b : Nat} {eqs : List (Expr × Expr)}
       | succ e =>
         simp only [List.getElem?_cons_succ] at hq
         have := ih (i + 2) (fun p hp => hi p (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hp))) e q hq
-        rw [show i + 2 * (e + 1) = i + 2 + 2 * e by omega, show i + 1 + 2 * (e + 1) = i + 2 + 1 + 2 * e by omega]
+        rw [show i + 2 * (e + 1) = i + 2 + 2 * e by lia, show i + 1 + 2 * (e + 1) = i + 2 + 1 + 2 * e by lia]
         exact this
   intro e q hq
   have := key eqs (b + 1) (fun p hp => h p (List.mem_cons_of_mem _ hp)) e q hq
-  rw [show b + 2 + 2 * e = b + 1 + 1 + 2 * e by omega]
+  rw [show b + 2 + 2 * e = b + 1 + 1 + 2 * e by lia]
   exact this
 
 theorem exprSlots_at {H : Nat → Option BV} : ∀ (l : List Expr) (i : Nat),
@@ -148,7 +148,7 @@ theorem exprSlots_at {H : Nat → Option BV} : ∀ (l : List Expr) (i : Nat),
     | zero => exact gE_of_rdS (h (i, .e x) List.mem_cons_self)
     | succ j =>
       have := exprSlots_at l (i + 1) (fun p hp => h p (List.mem_cons_of_mem _ hp)) j (by simpa using hj)
-      rw [show i + (j + 1) = i + 1 + j by omega, List.getElem?_cons_succ]
+      rw [show i + (j + 1) = i + 1 + j by lia, List.getElem?_cons_succ]
       exact this
 
 theorem stmtAt_of {H : Nat → Option BV} {i : Nat} {q : CStmt} (h : ∀ p ∈ stmtSlots i q, rdS H p.1 = some p.2) :
@@ -170,7 +170,7 @@ theorem stmtsAt_of {H : Nat → Option BV} : ∀ (l : List CStmt) (i : Nat),
       exact stmtAt_of fun p hp => h p (List.mem_append_left _ hp)
     | succ j =>
       have := stmtsAt_of l (i + 16) (fun p hp => h p (List.mem_append_right _ hp)) j q (by simpa using hq)
-      rw [show i + 16 * (j + 1) = i + 16 + 16 * j by omega]
+      rw [show i + 16 * (j + 1) = i + 16 + 16 * j by lia]
       exact this
 
 /-! ## What the slots hold -/

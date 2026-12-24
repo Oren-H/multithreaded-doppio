@@ -95,7 +95,7 @@ theorem genRecCheck_out_names {mode : CheckMode} {fe : FEnv} {p : ConLeche.Block
   intro o ho
   obtain ⟨i, hoi⟩ := List.getElem?_of_mem ho
   have hil : i < p.recs.length := by
-    have := (List.getElem?_eq_some_iff.mp hoi).1; rw [hlenO] at this; omega
+    have := (List.getElem?_eq_some_iff.mp hoi).1; rw [hlenO] at this; lia
   obtain ⟨c, cvG, hc, hG, ⟨T⟩⟩ := hallG i p.recs[i] (List.getElem?_eq_getElem hil)
   obtain ⟨rhss, hoi', -⟩ := hallO i cvG c hG hc
   rw [hoi] at hoi'

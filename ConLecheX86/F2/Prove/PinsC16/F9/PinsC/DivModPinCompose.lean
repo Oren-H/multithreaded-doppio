@@ -55,7 +55,7 @@ theorem divModPinX_meets_of_regions (T : Tables2) (W : BitVec 64)
       ∀ c, (cuts A T W x cv v hh (NatOpTblCells ∗ R) ra t).Region ((divModXCR A).Outcome 0 x R ra t) c) :
     (divModXCR A).Meets 0 (Kraken.Labels.label! "div_mod_pin") := by
   refine amXC_meets_ofR A (fun x R ra t hcall hargs hacc htr _ => ?_)
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   obtain ⟨cv, v, hh, hrec, -⟩ := hargs.2.2.1.2
   exact (cuts A T W x cv v hh (NatOpTblCells ∗ R) ra t).runs_label

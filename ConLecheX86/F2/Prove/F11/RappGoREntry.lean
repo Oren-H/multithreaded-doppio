@@ -129,7 +129,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code
   rw [← h14] at hwS1 hr56
   rw [← h15] at hwS2
   obtain ⟨-, hhl3, -⟩ := MkApp.kid_facts2 hiok hhd
-  have hhl : hOf t < x.img.us.length := by omega
+  have hhl : hOf t < x.img.us.length := by lia
   have hrdi : s.regs.rdi.toBitVec.toNat = hOf t := by rw [hdi]
   rw [← hrdi] at hhl
   obtain ⟨v, hv⟩ := view_of_isSome hhd

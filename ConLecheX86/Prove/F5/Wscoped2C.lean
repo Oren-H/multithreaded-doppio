@@ -45,7 +45,7 @@ theorem ws_mono {st : Store} : ∀ (h : Nat) {c0 c : Nat}, c0 ≤ c → wscopedB
             · rw [if_pos hn]
             · rw [if_neg hn] at hw ⊢
               by_cases h2 : i < c0
-              · rw [if_pos h2] at hw; rw [if_pos (by omega)]; exact hw
+              · rw [if_pos h2] at hw; rw [if_pos (by lia)]; exact hw
               · rw [if_neg h2] at hw; simp at hw
           · rw [dif_neg h1] at hw; simp at hw
         | app f a =>

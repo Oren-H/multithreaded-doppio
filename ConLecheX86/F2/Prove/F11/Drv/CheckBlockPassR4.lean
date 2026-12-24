@@ -225,10 +225,10 @@ theorem r4 {k : Nat} (hk : XInfixAt code k) (FA : FlagsView) (nd nk : Nat) (hnk 
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 56) % 2 ^ 64 := by
       rw [htsp, BitVec.toNat_add]; rfl
     have := t.regs.rsp.toBitVec.isLt
-    omega
+    lia
   have harea' : StackArea a.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := harea.below (n := 64) (by omega)
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 8#64 by rw [htsp]; bv_omega]
+    have := harea.below (n := 64) (by lia)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 64 = s.regs.rsp.toBitVec - 8#64 by rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       at this
   have e6 : G2.shMembers hdr1 = G2.shMembers hdrG := PassShape.copy_getD hcp (by decide) (by decide)
   have e8 : hdr1.getD 8 0#64 = hdrG.getD 8 0#64 := PassShape.copy_getD hcp (by decide) (by decide)
@@ -246,8 +246,8 @@ theorem r4 {k : Nat} (hk : XInfixAt code k) (FA : FlagsView) (nd nk : Nat) (hnk 
             (NctxBody C ctx holes cw ∗ Nest.NsCells C ({} : NestState) ∗ ((C + 120#64) ↦₆₄ 0#64))
             (memRegion (s.regs.rsp.toBitVec + 8#64) 8) (memRegion s.regs.rsp.toBitVec 8))) := by
     obtain ⟨hcl11, -, hnp, hpl, -, -, -, -, -, -, -, -, hrdC⟩ := id hf
-    have hcl4 : 4 < cw.length := by omega
-    have hcl0 : 0 < cw.length := by omega
+    have hcl4 : 4 < cw.length := by lia
+    have hcl0 : 0 < cw.length := by lia
     have hrd1 : RdOK r1 (8 * hdr1.length) := hroa.1
     have hl1 : hdr1.length = 9 := hcp.1
     have hcb : ∀ t' : MachineData, t'.regs.rdi.toBitVec = s.regs.rbx.toBitVec →
@@ -307,13 +307,13 @@ theorem r4 {k : Nat} (hk : XInfixAt code k) (FA : FlagsView) (nd nk : Nat) (hnk 
     case hrep => exact hrep
     case htop => exact Nat.le_trans hφ hφt
     case hlo => exact hlim
-    case hneed => show a.lo.toNat + (nk + 144) + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+    case hneed => show a.lo.toNat + (nk + 144) + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
     case hroom => exact hroom
     case hacc => exact hka
     case hracc => exact hra.mono hrt hroom.le2
     case hxacc => exact ⟨hrd1, roAcc_rd hRacc hmwIn, roAcc_rd hRacc hrwIn⟩
     case harea => exact harea'
-    case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; omega
+    case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; lia
     case hdf => first | rfl | exact hdf
     case hend =>
       intro ra' a' s' hg' hm'
@@ -331,7 +331,7 @@ theorem r4 {k : Nat} (hk : XInfixAt code k) (FA : FlagsView) (nd nk : Nat) (hnk 
       have hdx : (BitVec.ofNat 64 ctx.params.length).toNat = ctx.params.length := by
         rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt]
         have : ctx.params.length < 2 ^ 32 := by rw [hpl, ← hnp]; exact (hi32 cw 0).isLt
-        omega
+        lia
       refine h5 _ ⟨σ4, x4, φ4, rt4⟩ fe1 p1 σ1 σ2 g.σ s.regs.rbx.toBitVec hdrG hdr1 s.regs.rax.toBitVec ctx holes
         cw rt2 g.rt ⟨a.a.mode, p1, lv, s.regs.rbx.toBitVec, hdr1, mwG, rwG, cw.getD 4 0#64, ctx.params,
           L.img g.x.env⟩ rd ms (L.img x4.env) ?rc ?bx ?bp ?ok ?f4 hf ?cls ?lv ?cvF2 (Nest.EnvPfxKeep.refl _) m ?mem

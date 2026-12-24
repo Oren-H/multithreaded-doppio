@@ -68,7 +68,7 @@ theorem rng_retN {V : Tables2} {dm dd : Nat} {g : Gh} {x : Args V} {R : SepProp}
         Cells t.regs.r14.toBitVec t.regs.rsi.toBitVec x tp kk gen' ws' c') ∗ R)) :
     (rangeN V dm dd g).Outcome dd x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   refine Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _)
     (sepConj_mono_right (sepConj_mono_left ?_))) hm
   exact Entails.sepExists_right st' (Entails.sepExists_right img' (Entails.sepExists_right vi'
@@ -100,7 +100,7 @@ theorem rangeWC_ret {V : Tables2} {dm dd : Nat} {g : Gh} {x : Args V} {R : SepPr
         Cells t.regs.r14.toBitVec t.regs.rsi.toBitVec x tp kk gen' ws' c') ∗ lowCells t.regs.rsi.toBitVec g.lows x.vs ∗ NumCells t.regs.r14.toBitVec nst') ∗ R)) :
     (rangeWC V dm dd g.lows).Outcome dd (g.args x) R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   refine Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _)
     (sepConj_mono_right (sepConj_mono_left ?_))) hm
   exact Entails.sepExists_right st' (Entails.sepExists_right img' (Entails.sepExists_right vi'
@@ -159,9 +159,9 @@ omit [XHost] in
 /-- The number's word stepped: no carry. -/
 theorem numW_succ {N : Nat} (h : N + 1 < 2 ^ 16) : ConLecheX86.F2.Prove.Walk.Wn.numW N + 65536#32 = ConLecheX86.F2.Prove.Walk.Wn.numW (N + 1) := by
   apply BitVec.eq_of_toNat_eq
-  rw [BitVec.toNat_add, ConLecheX86.F2.Prove.Walk.Wn.numW_toNat (by omega), ConLecheX86.F2.Prove.Walk.Wn.numW_toNat h]
+  rw [BitVec.toNat_add, ConLecheX86.F2.Prove.Walk.Wn.numW_toNat (by lia), ConLecheX86.F2.Prove.Walk.Wn.numW_toNat h]
   simp only [BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- The number's word stepped from the last number: 0. -/
@@ -169,6 +169,6 @@ theorem numW_last {N : Nat} (h1 : N < 2 ^ 16) (h : ¬ N + 1 < 2 ^ 16) : ConLeche
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_add, ConLecheX86.F2.Prove.Walk.Wn.numW_toNat h1, ConLecheX86.F2.Prove.Walk.Wn.numW_toNat (by decide)]
   simp only [BitVec.toNat_ofNat]
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.Walk.Range

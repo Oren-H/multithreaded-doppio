@@ -22,7 +22,7 @@ theorem reduce_byte_meets_code [XHost] (V : KView) (K : EnvV → Nat → Bool �
     (f : Nat) (hKB : KnotBelow V K (f + 1)) :
     (reduceByteC V K f).Meets 0 (Kraken.Labels.label! "reduce_byte") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts V K f x R ra t).runs_label
     (fun

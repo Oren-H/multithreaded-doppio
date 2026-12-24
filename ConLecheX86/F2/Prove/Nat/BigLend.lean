@@ -52,14 +52,14 @@ theorem pointsTo64RO_halves (a v : BitVec 64) :
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
   · apply BitVec.eq_of_toNat_eq
     simp only [BitVec.extractLsb'_toNat, Nat.shiftRight_eq_div_pow]
-    omega
+    lia
 
 theorem addr8u (B : BitVec 64) (i : Nat) :
     B + BitVec.ofNat 64 (4 * i) + 8#64 = B + BitVec.ofNat 64 (4 * (i + 2)) := by
   rw [BitVec.add_assoc]
   congr 1
   show BitVec.ofNat 64 (4 * i) + BitVec.ofNat 64 8 = BitVec.ofNat 64 (4 * (i + 2))
-  rw [BitVec.ofNat_add_ofNat, show 4 * i + 8 = 4 * (i + 2) by omega]
+  rw [BitVec.ofNat_add_ofNat, show 4 * i + 8 = 4 * (i + 2) by lia]
 
 theorem words32RO_split (a : BitVec 64) (xs ys : List (BitVec 32)) :
     words32RO a (xs ++ ys) = words32RO a xs ∗ words32RO (a + BitVec.ofNat 64 (4 * xs.length)) ys := by
@@ -91,8 +91,8 @@ theorem slice32_from (B : BitVec 64) (us : List (BitVec 32)) :
     exact entails_anyHeap _
   | succ k ih =>
     intro i hik
-    have h0 : i < us.length := by omega
-    have h1 : i + 1 < us.length := by omega
+    have h0 : i < us.length := by lia
+    have h1 : i + 1 < us.length := by lia
     have hu : u64At us i = us[i + 1] ++ us[i] := by
       unfold u64At
       simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h0, List.getElem?_eq_getElem h1,
@@ -101,14 +101,14 @@ theorem slice32_from (B : BitVec 64) (us : List (BitVec 32)) :
       show ∀ (a : BitVec 64) (w : BitVec 64) (ws : List (BitVec 64)),
         (a ↦₆₄ᵣ* (w :: ws)) = ((a ↦₆₄ᵣ w) ∗ ((a + 8#64) ↦₆₄ᵣ* ws)) from fun _ _ _ => rfl,
       addr8u, show i + 1 + 1 = i + 2 from rfl]
-    refine entails_trans (sepConj_mono_right (ih (i + 2) (by omega))) ?_
+    refine entails_trans (sepConj_mono_right (ih (i + 2) (by lia))) ?_
     rw [sepConj_assoc]
     exact entails_refl _
 
 theorem slice32_out (B : BitVec 64) (us : List (BitVec 32)) (i k : Nat) (h : i + 2 * k ≤ us.length) :
     words32RO B us ⊢ ((B + BitVec.ofNat 64 (4 * i)) ↦₆₄ᵣ* View.limbsAt us i k) ∗ anyHeap := by
   have e := words32RO_split B (us.take i) (us.drop i)
-  rw [List.take_append_drop, List.length_take_of_le (by omega)] at e
+  rw [List.take_append_drop, List.length_take_of_le (by lia)] at e
   rw [e, sepConj_comm]
   refine entails_trans (sepConj_mono_left (slice32_from B us k i h)) ?_
   rw [sepConj_assoc]
@@ -128,7 +128,7 @@ theorem lends_two (B : BitVec 64) (us : List (BitVec 32)) (i k j l : Nat) (h1 : 
 /-- One limb slice of an owned arena of units, lent read-only. -/
 theorem lends_one (B : BitVec 64) (us : List (BitVec 32)) (i k : Nat) (h1 : i + 2 * k ≤ us.length) :
     Lends (X86WP.Heap.pointsToWords32 B us) ((B + BitVec.ofNat 64 (4 * i)) ↦₆₄ᵣ* View.limbsAt us i k) := by
-  refine Lends.mono (lends_two B us i k 0 0 h1 (by omega)) ?_
+  refine Lends.mono (lends_two B us i k 0 0 h1 (by lia)) ?_
   rw [show View.limbsAt us 0 0 = [] from rfl, pointsToWords64RO_nil, sepConj_emp]
   exact entails_refl _
 
@@ -336,6 +336,6 @@ omit [XHost] in
 theorem us_le {st : Store} {img : StoreImg2} (h : StoreImgOK2 st img) : img.us.length ≤ 2 ^ 32 := by
   have e : img.us.length = st.cap := h.arena.len
   have := h.wf2.cap_le
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.Nat.Big

@@ -1,5 +1,5 @@
 import ConLecheX86.Carry.Tie
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.F9.ClCheckJoinAssembleTE
 import ConLecheX86.F2.Flush.Tiers2Pin
 import ConLecheX86.F2.Compose.SketchC
@@ -7,6 +7,7 @@ import ConLecheX86.F2.Compose.FrPost.AreasJunction
 import ConLecheX86.Hand.Own.Claim
 import ConLecheX86.F2.Prove.F9.ClCheckJoinAssembleTEText
 import ConLecheX86.F2.Compose.SketchBText
+import ConLecheX86.F2.Prove.Kept.X2EndsText
 
 open Kraken.X64
 
@@ -27,8 +28,8 @@ open ConLecheX86.F2.Compose.C (PartsF2 KeepCells)
 namespace ConLecheX86.F2.Compose.Supply
 
 set_option maxRecDepth 100000 in
-theorem f2_entry_layout_infix : ConLecheX86.Text.Version26.fn.entry_layout <:+: ConLecheX86.Text.Version26.code := by
-  delta ConLecheX86.Text.Version26.code
+theorem f2_entry_layout_infix : ConLecheX86.Text.Version29.fn.entry_layout <:+: ConLecheX86.Text.Version29.code := by
+  delta ConLecheX86.Text.Version29.code
   infix_tree
 
 theorem ret_in_elm (a : CallArgs) (hB : BootOK a) (hE : ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElOK a)
@@ -41,10 +42,10 @@ theorem ret_in_elm (a : CallArgs) (hB : BootOK a) (hE : ConLecheX86.F2.Prove.F9.
   have hS' : a.work.toNat + a.wlen ≤ 2 ^ 64 := hS
   have hL : Lof a = a.wlen - (padOf a.work).toNat := rfl
   have hw := a.work.isLt
-  refine ⟨(padOf a.work).toNat + (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).stackHi - 8 + j, by omega, ?_⟩
+  refine ⟨(padOf a.work).toNat + (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).stackHi - 8 + j, by lia, ?_⟩
   unfold ConLecheX86.F2.Prove.F9.ClCheck.ELM.top
   simp only [Wof, BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 variable [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun]
 
@@ -95,8 +96,9 @@ noncomputable def partsF2 (hEL : ConLecheX86.F2.Prove.F0.LayoutJoinM.EntryLayout
     (hoff : ∀ a, F.side.FrF a ⊢ ((Wof a + 57741312#64) ↦₆₄ 0#64) ∗ anyHeap) :
     PartsF2 C R k0 k1 :=
   let hk := (HostOf.placed (code := C) (ro := R) f2_entry_layout_infix).choose_spec
+  let hk2 := (ConLecheX86.F2.Prove.Kept.X2Ends.entry_layout_x_placed (ro := R)).choose_spec
   let hct := ConLecheX86.F2.Flush.Tiers2Pin.cap_tiers_meets_f2 (ro := R)
-  { toPartsCE := ConLecheX86.F2.Prove.F9.ClCheckJoin.partsJ_ofTE hEL hk M L E fold Xt F tier TierOk acceptT
+  { toPartsCE := ConLecheX86.F2.Prove.F9.ClCheckJoin.partsJ_ofTE hEL hk hk2 M L E fold Xt F tier TierOk acceptT
       TI XtO AI hE hAcc TL hct hT hFp
     Q := Q
     Q_E := hQE

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Compose.Closed.InferBodyM
 import ConLecheX86.F2.Compose.Closed.InferBodyMDis
 import ConLecheX86.F2.Compose.Supply.SuppliesM

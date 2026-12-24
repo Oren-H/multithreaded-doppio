@@ -38,8 +38,8 @@ theorem x_nold {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → 
       Runs.done (Or.inr ⟨.nmade j p q g' t1 e h p' q', rfl, ⟨⟨b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13⟩, by
         show Satisfies (LoopMem dc x (LpCells t.regs.r14.toBitVec n ∗ R) ra t (qSt q' q'.ids.ne t1) g' s'.regs.rsp.toBitVec) s'.dmem
         rw [b2.ids]; exact hm'⟩, by
-        show (2 ^ 33 + 40) * (x.ls.length - j) - 2 ^ 33 - 2 < (2 ^ 33 + 40) * (x.ls.length - j) + 9; omega⟩))
-    (by omega) (fun p' q' g' s' h1 h2 hm' => Runs.done (Or.inl (hst p' q' g' s' h1 h2 (lp_mem h6 h8 hm'))))
+        show (2 ^ 33 + 40) * (x.ls.length - j) - 2 ^ 33 - 2 < (2 ^ 33 + 40) * (x.ls.length - j) + 9; lia⟩))
+    (by lia) (fun p' q' g' s' h1 h2 hm' => Runs.done (Or.inl (hst p' q' g' s' h1 h2 (lp_mem h6 h8 hm'))))
     g a f c0 t0 { s with dmem := m } hF.same hL.r9 hax hne hL.top hm
 
 /-- The younger child is no last node: the look-up. -/
@@ -57,8 +57,8 @@ theorem z_nold {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 → 
       Runs.done (Or.inr ⟨.nmade j p q g' t1 e h p' q', rfl, ⟨⟨b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13⟩, by
         show Satisfies (LoopMem dc x (LpWords t.regs.r14.toBitVec w v ∗ R) ra t (qSt q' q'.ids.ne t1) g' s'.regs.rsp.toBitVec) s'.dmem
         rw [b2.ids]; exact hm'⟩, by
-        show (2 ^ 33 + 40) * (x.ls.length - j) - 2 ^ 33 - 2 < (2 ^ 33 + 40) * (x.ls.length - j) + 9; omega⟩))
-    (by omega) (fun p' q' g' s' h1 h2 hm' => Runs.done (Or.inl (hst p' q' g' s' h1 h2 (lp_memw hwv hm'))))
+        show (2 ^ 33 + 40) * (x.ls.length - j) - 2 ^ 33 - 2 < (2 ^ 33 + 40) * (x.ls.length - j) + 9; lia⟩))
+    (by lia) (fun p' q' g' s' h1 h2 hm' => Runs.done (Or.inl (hst p' q' g' s' h1 h2 (lp_memw hwv hm'))))
     g a f c0 t0 { s with dmem := m } hF.same hL.r9 hax hne hL.top hm
 
 end ConLecheX86.F2.Prove.F1.PsLines2

@@ -42,10 +42,9 @@ theorem T11Rel.grow {s s' : RState} {ws ws' : List (BitVec 64)} (hr : T11Rel s w
   · intro h hs; rw [h1] at hs; exact IsLevelN.ext hext (hr.dom h hs)
   · intro h; rw [h2]; exact hr.lnz h
 
-/-- **A step that keeps `sideLog`, `ruleC` and `leqvC` keeps `SideRel` (same images).** -/
 theorem SideRel.congr {s s' : RState} {r q : DImg} (hr : SideRel s r q) (h0 : s'.sideLog = s.sideLog)
-    (h1 : s'.ruleC = s.ruleC) (h2 : s'.leqvC = s.leqvC) : SideRel s' r q := by
-  obtain ⟨a, b, c, d, e, f⟩ := hr
-  exact ⟨h0 ▸ a, h0 ▸ b, c, d, fun i => by rw [h1]; exact e i, fun i => by rw [h2]; exact f i⟩
+    (h1 : s'.ruleC = s.ruleC) (h2 : s'.leqvC = s.leqvC) (h3 : s'.spareC = s.spareC := by rfl) : SideRel s' r q := by
+  obtain ⟨a, b, c, d, e, f, g⟩ := hr
+  exact ⟨h0 ▸ a, h0 ▸ b, c, d, fun i => by rw [h1]; exact e i, fun i => by rw [h2]; exact f i, g.1, fun i hi => by rw [h3]; exact g.2 i hi⟩
 
 end ConLecheX86.Compose.LinkF8

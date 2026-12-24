@@ -68,7 +68,7 @@ theorem knot_of_eC (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLa
   refine ⟨(⟨exOf y, g y⟩ : EArgs β), (KV M L).T.cells y.S y.x.tv ∗ (KV M L).keptCells y.S y.B y.x.kept ∗
     ConLecheX86.Prove.F7.TowerCell y.S y.e, ?_, ?_, ?_, ?_, fun _ _ => trivial, fun _ _ he => he⟩
   · exact Entails.of_eq (cells_test M L y _ _ h14 h15 y.φ _)
-  · have hf64 : y.φ < 2 ^ 64 := Nat.lt_of_le_of_lt hφt (by simp only [ConLecheX86.Prove.F7.fuelTop]; omega)
+  · have hf64 : y.φ < 2 ^ 64 := Nat.lt_of_le_of_lt hφt (by simp only [ConLecheX86.Prove.F7.fuelTop]; lia)
     exact ⟨hregs y _ hrep hrg, ⟨hso, henv.rep, hlen, hf64, hslack⟩, Nat.le_trans (Nat.add_le_add_left hnd _) hroom⟩
   · show EAcc t.regs.r15.toBitVec t.regs.r14.toBitVec (exOf y) ∧ _
     rw [h14, h15]

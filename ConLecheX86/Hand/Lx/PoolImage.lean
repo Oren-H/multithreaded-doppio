@@ -16,7 +16,7 @@ theorem lxKS_of_ge {tws : List (BitVec 64)} {j : Nat} (hl : tws.length = lxTblWo
     lxKS tws j = 0#32 := by
   have hl' : tws.length = 2097152 := hl
   unfold lxKS lxW
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by rw [hl']; omega)]
+  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by rw [hl']; lia)]
   rfl
 
 /-- A slot's count is the count of its pool record. -/
@@ -24,7 +24,7 @@ theorem slotN_eq_recN (pb : BitVec 64) (tws pws : List (BitVec 64)) (j : Nat) :
     slotN pb tws pws j = recN pws (4 * (slotPa pb tws j - 1)) := by
   unfold slotN recN
   congr 1
-  omega
+  lia
 
 /-- A slot's names are the names of its pool record. -/
 theorem namesAt_slot_eq_recNames (pb : BitVec 64) (tws pws : List (BitVec 64)) (j : Nat)
@@ -33,7 +33,7 @@ theorem namesAt_slot_eq_recNames (pb : BitVec 64) (tws pws : List (BitVec 64)) (
   unfold recNames
   rw [slotN_eq_recN]
   congr 1
-  omega
+  lia
 
 theorem slot_poolExt {st : Store} {pb : BitVec 64} {tws pws pws' : List (BitVec 64)} {j : Nat}
     (hsh : LxShape st pb tws pws) (he : PoolExt pws pws') (hj : j < 2 ^ 20) (hks : lxKS tws j ≠ 0#32) :

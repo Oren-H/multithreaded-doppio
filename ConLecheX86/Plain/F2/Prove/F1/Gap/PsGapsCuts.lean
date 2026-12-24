@@ -31,7 +31,7 @@ structure Res (room : Room) (x : LsArgsG V (withTab W)) (t : MachineData) (pm : 
   acc : PAccG V (withTab W) t.regs.r15.toBitVec t.regs.r14.toBitVec q pm.2
   grow : Grow2 x.q.img q.img
   keep : W.keep x.q.wi q.wi
-  ids : ConLecheX86.Prove.Twin.IdKeep x.q.ids q.ids
+  ids : ConLecheX86.Prove.Twin.IdKeepW x.q.ids q.ids
   far : x.k.keep pm.2
 
 /-- What holds while the tables are emptied: the frame and the result; the reader's state is only memory now. -/
@@ -85,9 +85,9 @@ theorem gaps_ret {room : Room} {dc : Nat} (hdc : dc + 88 < 2 ^ 64) {x : LsArgsG 
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st) (hres : Res room x t pm q)
     (hm : st.dmem ⊨ LoopMem dc (gapArgs pm.2.g x) R ra t (gapImg pm.2.F q) g r) :
     (psLinesG V (withTab W) room).Outcome (dc + 80) x R ra t ⟨st, ra⟩ := by
-  refine Or.inl ⟨rfl, ⟨by rw [hrsp, hr]; bv_omega, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
-  rw [hr, grant_frame2 r dc (by omega)]
+  refine Or.inl ⟨rfl, ⟨by rw [hrsp, hr]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), hdf, hsaved, ?_⟩, hkept, trivial⟩
+  apply sysv_ret_mem (by lia)
+  rw [hr, grant_frame2 r dc (by lia)]
   simp only [psLinesG, MachineData.noMem]
   refine Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left
     (Entails.sepExists_right pm.1 (Entails.sepExists_right pm.2 (Entails.sepExists_right q

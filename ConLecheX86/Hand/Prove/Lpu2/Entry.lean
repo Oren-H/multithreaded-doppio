@@ -26,7 +26,7 @@ private theorem t_hit_claim {st : Store} {U : Handle → Option (List Handle)} {
     (hi : 2 * i + 1 < ws.length) (hkey : ws.getD (2 * i) 0#64 = r) (hr : r.toNat = h) (h2 : 2 ≤ h) :
     Claim D (U h) (ws.getD (2 * i + 1) 0#64) := by
   have g0 : ws.getD (2 * i) 0#64 = ws[2 * i] := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show 2 * i < ws.length by omega),
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show 2 * i < ws.length by lia),
       Option.getD_some]
   have g1 : ws.getD (2 * i + 1) 0#64 = ws[2 * i + 1] := by
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]
@@ -49,10 +49,10 @@ private theorem s_hit_claim {st : Store} {U : Handle → Option (List Handle)} {
     (hi : 4 * i + 2 < ws.length) (hkey : ws.getD (4 * i) 0#64 = r) (hr : r.toNat = h) (h2 : 2 ≤ h) :
     Claim2 D D2 (U h) (ws.getD (4 * i + 1) 0#64) (ws.getD (4 * i + 2) 0#64) := by
   have g0 : ws.getD (4 * i) 0#64 = ws[4 * i] := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show 4 * i < ws.length by omega),
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show 4 * i < ws.length by lia),
       Option.getD_some]
   have g1 : ws.getD (4 * i + 1) 0#64 = ws[4 * i + 1] := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show 4 * i + 1 < ws.length by omega),
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show 4 * i + 1 < ws.length by lia),
       Option.getD_some]
   have g2 : ws.getD (4 * i + 2) 0#64 = ws[4 * i + 2] := by
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]
@@ -98,15 +98,15 @@ theorem r_entry {k : Nat} (hk : XInfixAt codeGo k) (x : U2Args) (R : SepProp) (r
   have hdis : s.regs.rdi.toBitVec.toNat = x.h := by rw [hregs]; exact hdi
   obtain ⟨hl1, hl2, hl3, hl4⟩ := ConLecheX86.F2.Prove.F9.Lp.rd_live2 hwf har hv
   have hret : RdOK s.regs.rsp.toBitVec 8 := by rw [hsp]; exact hretT
-  have hh : s.regs.rdi.toBitVec.toNat < x.us.length := by rw [hdis]; simp only [Handle] at *; omega
+  have hh : s.regs.rdi.toBitVec.toNat < x.us.length := by rw [hdis]; simp only [Handle] at *; lia
   have hgf : s.regs.rsp.toBitVec.ult x.lim = false → x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat := by
     intro h; rw [← hsp]; simpa [BitVec.ult] using h
   have hu1 := uslot_lt s.regs.rdi.toBitVec
-  have hJ16 : (16 * uslot s.regs.rdi.toBitVec) % 16 = 0 := by omega
-  have hJl : 16 * uslot s.regs.rdi.toBitVec / 8 + 1 < x.ws.length := by rw [hwl]; unfold tWords; omega
+  have hJ16 : (16 * uslot s.regs.rdi.toBitVec) % 16 = 0 := by lia
+  have hJl : 16 * uslot s.regs.rdi.toBitVec / 8 + 1 < x.ws.length := by rw [hwl]; unfold tWords; lia
   have hTr : RdOK ((x.R + tOff) + BitVec.ofNat 64 (16 * uslot s.regs.rdi.toBitVec)) 16 :=
     RdOK.within hrT (by
-      rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; unfold tWords; omega)
+      rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]; unfold tWords; lia)
   have hKr : RdOK (x.R + uoff s.regs.rdi.toBitVec + tOff) 8 := by
     rw [uslot_key]
     exact hTr.within (by rw [BitVec.sub_self]; decide)
@@ -116,11 +116,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt codeGo k) (x : U2Args) (R : SepProp) (r
   have hslot : s.regs.rbx.toBitVec + uidx s.regs.rdi.toBitVec * 8#64 = x.R + uoff s.regs.rdi.toBitVec := by
     rw [hbxs]; rfl
   have hu2 := sslot_lt s.regs.rdi.toBitVec
-  have hJ32 : (32 * sslot s.regs.rdi.toBitVec) % 32 = 0 := by omega
-  have hJs : 32 * sslot s.regs.rdi.toBitVec / 8 + 2 < x.ws2.length := by rw [hwl2]; unfold sWords; omega
+  have hJ32 : (32 * sslot s.regs.rdi.toBitVec) % 32 = 0 := by lia
+  have hJs : 32 * sslot s.regs.rdi.toBitVec / 8 + 2 < x.ws2.length := by rw [hwl2]; unfold sWords; lia
   have hSr : RdOK ((x.R + sOff) + BitVec.ofNat 64 (32 * sslot s.regs.rdi.toBitVec)) 24 :=
     RdOK.within_wr hwS (by
-      rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; unfold sWords; omega)
+      rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]; unfold sWords; lia)
   have hK2r : RdOK (x.R + sidx2 s.regs.rdi.toBitVec * 8#64 + sOff) 8 := by
     rw [sslot_key]
     exact hSr.within (by rw [BitVec.sub_self]; decide)
@@ -158,7 +158,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt codeGo k) (x : U2Args) (R : SepProp) (r
       (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept
       ⟨List.prefix_refl _, hdict2, hwl2, hinv2, ?_⟩ ?_
     · show Claim2 x.D x.D2 (x.U x.h) (x.ws.getD (16 * uslot s.regs.rdi.toBitVec / 8 + 1) 0#64) 0#64
-      rw [show 16 * uslot s.regs.rdi.toBitVec / 8 = 2 * uslot s.regs.rdi.toBitVec by omega] at hkey hmsb ⊢
+      rw [show 16 * uslot s.regs.rdi.toBitVec / 8 = 2 * uslot s.regs.rdi.toBitVec by lia] at hkey hmsb ⊢
       exact Claim2.of_claim (t_hit_claim hinv (by rw [hwl]; exact uslot_words _) hkey hdis hl1) hmsb
     · refine SepProp.Satisfies.mono ?_ hm
       simp only [U2Cells, RCells, R2Cells]
@@ -214,7 +214,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt codeGo k) (x : U2Args) (R : SepProp) (r
         ⟨List.prefix_refl _, hdict2, hwl2, hinv2, ?_⟩ ?_
       · show Claim2 x.D x.D2 (x.U x.h) (x.ws2.getD (32 * sslot s.regs.rdi.toBitVec / 8 + 1) 0#64)
           (x.ws2.getD (32 * sslot s.regs.rdi.toBitVec / 8 + 2) 0#64)
-        rw [show 32 * sslot s.regs.rdi.toBitVec / 8 = 4 * sslot s.regs.rdi.toBitVec by omega] at hkey2 ⊢
+        rw [show 32 * sslot s.regs.rdi.toBitVec / 8 = 4 * sslot s.regs.rdi.toBitVec by lia] at hkey2 ⊢
         exact s_hit_claim hinv2 (by rw [hwl2]; exact sslot_words _) hkey2 hdis hl1
       · refine SepProp.Satisfies.mono ?_ hm
         simp only [U2Cells, RCells, R2Cells]
@@ -270,7 +270,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt codeGo k) (x : U2Args) (R : SepProp) (r
         ⟨List.prefix_refl _, hdict2, hwl2, hinv2, ?_⟩ ?_
       · show Claim2 x.D x.D2 (x.U x.h) (x.ws2.getD (32 * sslot s.regs.rdi.toBitVec / 8 + 1) 0#64)
           (x.ws2.getD (32 * sslot s.regs.rdi.toBitVec / 8 + 2) 0#64)
-        rw [show 32 * sslot s.regs.rdi.toBitVec / 8 = 4 * sslot s.regs.rdi.toBitVec by omega] at hkey2 ⊢
+        rw [show 32 * sslot s.regs.rdi.toBitVec / 8 = 4 * sslot s.regs.rdi.toBitVec by lia] at hkey2 ⊢
         exact s_hit_claim hinv2 (by rw [hwl2]; exact sslot_words _) hkey2 hdis hl1
       · refine SepProp.Satisfies.mono ?_ hm
         simp only [U2Cells, RCells, R2Cells]

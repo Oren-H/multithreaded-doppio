@@ -73,7 +73,7 @@ structure GoArgs (V : Tables2) where
 def DepthOK (st : Store) (h c : Nat) : Prop := c < satLbr ∨ c = satLbr ∧ ∃ j, st.viewE? h = some (.bvar j)
 
 theorem DepthOK.le {st : Store} {h c : Nat} (hd : DepthOK st h c) : c ≤ satLbr := by
-  rcases hd with h | ⟨h, -⟩ <;> omega
+  rcases hd with h | ⟨h, -⟩ <;> lia
 
 theorem DepthOK.lt {st : Store} {h c : Nat} (hd : DepthOK st h c) {v : NodeE} (hv : st.viewE? h = some v)
     (hn : tagOf (.e v) ≠ 1) : c < satLbr := by

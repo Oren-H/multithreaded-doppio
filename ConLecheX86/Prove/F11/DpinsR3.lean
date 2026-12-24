@@ -51,12 +51,12 @@ theorem rs_cells (a : PinsA) (w : W) (c : Nat) (h : 6 * c + 2 < w.rw.length) :
     W.cells a w ⊢ (((shRecs a.hdr + BitVec.ofNat 64 (48 * c)) ↦₆₄ᵣ w.rw.getD (6 * c) 0#64) ∗
       ((shRecs a.hdr + BitVec.ofNat 64 (48 * c) + 16#64) ↦₆₄ᵣ w.rw.getD (6 * c + 2) 0#64)) ∗ anyHeap := by
   have e1 : shRecs a.hdr + BitVec.ofNat 64 (8 * (6 * c)) = shRecs a.hdr + BitVec.ofNat 64 (48 * c) := by
-    rw [show 8 * (6 * c) = 48 * c by omega]
+    rw [show 8 * (6 * c) = 48 * c by lia]
   have e2 : shRecs a.hdr + BitVec.ofNat 64 (8 * (6 * c + 2)) =
       shRecs a.hdr + BitVec.ofNat 64 (48 * c) + 16#64 := by
     rw [BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have o1 := words64RO_one (shRecs a.hdr) w.rw (6 * c) (by omega)
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  have o1 := words64RO_one (shRecs a.hdr) w.rw (6 * c) (by lia)
   have o2 := words64RO_one (shRecs a.hdr) w.rw (6 * c + 2) h
   rw [e1] at o1; rw [e2] at o2
   refine ent_two (ROPlain.wcells a w) ?_ ?_ <;> unfold W.cells
@@ -77,12 +77,12 @@ theorem hdr_cells (a : PinsA) (w : W) (hl : a.hdr.length = shWords) (A : BitVec 
 theorem list_rd {rt L top lim : BitVec 64} {lv : List (BitVec 32)} (hw : WrOK rt (lim.toNat - rt.toNat))
     (hok : ListsOK rt L lv top) (htl : top.toNat ≤ lim.toNat) : RdOK L (4 * lv.length) := by
   obtain ⟨h1, h2, h3⟩ := hok
-  have := RdOK.of_wr (hw.sub (L.toNat - rt.toNat) (4 * lv.length) (by omega))
+  have := RdOK.of_wr (hw.sub (L.toNat - rt.toNat) (4 * lv.length) (by lia))
   have e : rt + BitVec.ofNat 64 (L.toNat - rt.toNat) = L := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
     have := L.isLt; have := rt.isLt
-    rw [Nat.mod_eq_of_lt (by omega : L.toNat - rt.toNat < 2 ^ 64), Nat.mod_eq_of_lt (by omega)]; omega
+    rw [Nat.mod_eq_of_lt (by lia : L.toNat - rt.toNat < 2 ^ 64), Nat.mod_eq_of_lt (by lia)]; lia
   rwa [e] at this
 
 end R3

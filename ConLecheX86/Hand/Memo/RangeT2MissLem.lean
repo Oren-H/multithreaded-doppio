@@ -24,11 +24,11 @@ theorem gset_eq {l : List (BitVec 64)} {j : Nat} (a : BitVec 64) (h : j < l.leng
 theorem kv_zero' {K : List Nat} {e d : Nat} {vs : List Nat} (hK : K = imKey2 e d vs) {i : Nat} (hi1 : 1 ≤ i)
     (hi : (vs.length + 1) / 2 + 1 ≤ i) (hi6 : i < 7) : kv K i = 0#64 := by
   subst hK
-  obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by omega⟩
+  obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by lia⟩
   unfold kv imKey2
   have hl := packW_length vs.reverse
   rw [List.length_reverse] at hl
-  rw [List.getD_cons_succ, List.getD_eq_getElem?_getD, List.getElem?_append_right (by omega),
+  rw [List.getD_cons_succ, List.getD_eq_getElem?_getD, List.getElem?_append_right (by lia),
     List.getElem?_replicate]
   split <;> rfl
 
@@ -36,54 +36,54 @@ theorem kv_zero' {K : List Nat} {e d : Nat} {vs : List Nat} (hK : K = imKey2 e d
 theorem miss2_5 {m : TblImg} {Y : BitVec 64} {K : List Nat} {ws : List (BitVec 64)} (hY : SlotIn2 m Y)
     (h : Miss2 m Y K 4 ws) {v : BitVec 64} (hv : v = kv K 4) : Miss2 m Y K 5 (ws.set (Y.toNat / 8 + 5) v) := by
   obtain ⟨hl, ho, h4, -, -, -⟩ := h
-  obtain ⟨h0, h1, h2, h3⟩ := h4 (by omega)
+  obtain ⟨h0, h1, h2, h3⟩ := h4 (by lia)
   unfold SlotIn2 at hY
-  have hlt : Y.toNat / 8 + 5 < ws.length := by rw [hl]; omega
+  have hlt : Y.toNat / 8 + 5 < ws.length := by rw [hl]; lia
   refine ⟨by rw [List.length_set, hl], fun n hn => ?_, fun _ => ⟨?_, ?_, ?_, ?_⟩, fun _ => ?_,
-    fun h => absurd h (by omega), fun h => absurd h (by omega)⟩
-  · rw [gset_ne _ (by omega)]; exact ho n hn
-  · rw [gset_ne _ (by omega)]; exact h0
-  · rw [gset_ne _ (by omega)]; exact h1
-  · rw [gset_ne _ (by omega)]; exact h2
-  · rw [gset_ne _ (by omega)]; exact h3
+    fun h => absurd h (by lia), fun h => absurd h (by lia)⟩
+  · rw [gset_ne _ (by lia)]; exact ho n hn
+  · rw [gset_ne _ (by lia)]; exact h0
+  · rw [gset_ne _ (by lia)]; exact h1
+  · rw [gset_ne _ (by lia)]; exact h2
+  · rw [gset_ne _ (by lia)]; exact h3
   · rw [gset_eq _ hlt, hv]
 
 /-- The slot's word 6 written with the key's word 5. -/
 theorem miss2_6 {m : TblImg} {Y : BitVec 64} {K : List Nat} {ws : List (BitVec 64)} (hY : SlotIn2 m Y)
     (h : Miss2 m Y K 5 ws) {v : BitVec 64} (hv : v = kv K 5) : Miss2 m Y K 6 (ws.set (Y.toNat / 8 + 6) v) := by
   obtain ⟨hl, ho, h4, h5, -, -⟩ := h
-  obtain ⟨h0, h1, h2, h3⟩ := h4 (by omega)
-  have h5' := h5 (by omega)
+  obtain ⟨h0, h1, h2, h3⟩ := h4 (by lia)
+  have h5' := h5 (by lia)
   unfold SlotIn2 at hY
-  have hlt : Y.toNat / 8 + 6 < ws.length := by rw [hl]; omega
+  have hlt : Y.toNat / 8 + 6 < ws.length := by rw [hl]; lia
   refine ⟨by rw [List.length_set, hl], fun n hn => ?_, fun _ => ⟨?_, ?_, ?_, ?_⟩, fun _ => ?_, fun _ => ?_,
-    fun h => absurd h (by omega)⟩
-  · rw [gset_ne _ (by omega)]; exact ho n hn
-  · rw [gset_ne _ (by omega)]; exact h0
-  · rw [gset_ne _ (by omega)]; exact h1
-  · rw [gset_ne _ (by omega)]; exact h2
-  · rw [gset_ne _ (by omega)]; exact h3
-  · rw [gset_ne _ (by omega)]; exact h5'
+    fun h => absurd h (by lia)⟩
+  · rw [gset_ne _ (by lia)]; exact ho n hn
+  · rw [gset_ne _ (by lia)]; exact h0
+  · rw [gset_ne _ (by lia)]; exact h1
+  · rw [gset_ne _ (by lia)]; exact h2
+  · rw [gset_ne _ (by lia)]; exact h3
+  · rw [gset_ne _ (by lia)]; exact h5'
   · rw [gset_eq _ hlt, hv]
 
 /-- The slot's word 7 written with the key's word 6. -/
 theorem miss2_7 {m : TblImg} {Y : BitVec 64} {K : List Nat} {ws : List (BitVec 64)} (hY : SlotIn2 m Y)
     (h : Miss2 m Y K 6 ws) {v : BitVec 64} (hv : v = kv K 6) : Miss2 m Y K 7 (ws.set (Y.toNat / 8 + 7) v) := by
   obtain ⟨hl, ho, h4, h5, h6, -⟩ := h
-  obtain ⟨h0, h1, h2, h3⟩ := h4 (by omega)
-  have h5' := h5 (by omega)
-  have h6' := h6 (by omega)
+  obtain ⟨h0, h1, h2, h3⟩ := h4 (by lia)
+  have h5' := h5 (by lia)
+  have h6' := h6 (by lia)
   unfold SlotIn2 at hY
-  have hlt : Y.toNat / 8 + 7 < ws.length := by rw [hl]; omega
+  have hlt : Y.toNat / 8 + 7 < ws.length := by rw [hl]; lia
   refine ⟨by rw [List.length_set, hl], fun n hn => ?_, fun _ => ⟨?_, ?_, ?_, ?_⟩, fun _ => ?_, fun _ => ?_,
     fun _ => ?_⟩
-  · rw [gset_ne _ (by omega)]; exact ho n hn
-  · rw [gset_ne _ (by omega)]; exact h0
-  · rw [gset_ne _ (by omega)]; exact h1
-  · rw [gset_ne _ (by omega)]; exact h2
-  · rw [gset_ne _ (by omega)]; exact h3
-  · rw [gset_ne _ (by omega)]; exact h5'
-  · rw [gset_ne _ (by omega)]; exact h6'
+  · rw [gset_ne _ (by lia)]; exact ho n hn
+  · rw [gset_ne _ (by lia)]; exact h0
+  · rw [gset_ne _ (by lia)]; exact h1
+  · rw [gset_ne _ (by lia)]; exact h2
+  · rw [gset_ne _ (by lia)]; exact h3
+  · rw [gset_ne _ (by lia)]; exact h5'
+  · rw [gset_ne _ (by lia)]; exact h6'
   · rw [gset_eq _ hlt, hv]
 
 /-- The key words written into the slot at `Y` of the table `ws2`. -/
@@ -96,44 +96,44 @@ theorem miss2_4 {m : TblImg} {Y : BitVec 64} {K : List Nat} (hY : SlotIn2 m Y) {
     Miss2 m Y K 4 (keyed4 m.ws2 Y a b c d) := by
   unfold SlotIn2 at hY
   unfold keyed4
-  have l0 : Y.toNat / 8 < m.ws2.length := by omega
+  have l0 : Y.toNat / 8 < m.ws2.length := by lia
   refine ⟨by simp only [List.length_set], fun n hn => ?_, fun _ => ⟨?_, ?_, ?_, ?_⟩,
-    fun h => absurd h (by omega), fun h => absurd h (by omega), fun h => absurd h (by omega)⟩
-  · rw [gset_ne _ (by omega), gset_ne _ (by omega), gset_ne _ (by omega), gset_ne _ (by omega)]
-  · rw [gset_ne _ (by omega), gset_ne _ (by omega), gset_ne _ (by omega), gset_eq _ l0, ha]
-  · rw [gset_ne _ (by omega), gset_ne _ (by omega), gset_eq _ (by simp only [List.length_set]; omega), hb]
-  · rw [gset_ne _ (by omega), gset_eq _ (by simp only [List.length_set]; omega), hc]
-  · rw [gset_eq _ (by simp only [List.length_set]; omega), hd]
+    fun h => absurd h (by lia), fun h => absurd h (by lia), fun h => absurd h (by lia)⟩
+  · rw [gset_ne _ (by lia), gset_ne _ (by lia), gset_ne _ (by lia), gset_ne _ (by lia)]
+  · rw [gset_ne _ (by lia), gset_ne _ (by lia), gset_ne _ (by lia), gset_eq _ l0, ha]
+  · rw [gset_ne _ (by lia), gset_ne _ (by lia), gset_eq _ (by simp only [List.length_set]; lia), hb]
+  · rw [gset_ne _ (by lia), gset_eq _ (by simp only [List.length_set]; lia), hc]
+  · rw [gset_eq _ (by simp only [List.length_set]; lia), hd]
 
 /-- The byte offset of `top - N` from the start `top - 4 k` of the entries, as the stepper writes it. -/
 theorem ofs_eq {k N : Nat} (hN : N ≤ 4 * k) (hk : 4 * k < 2 ^ 64) :
     (BitVec.ofNat 64 (4 * k) - BitVec.ofNat 64 N).toNat = 4 * k - N := by
   rw [BitVec.toNat_sub, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- A compare for equality that failed, against the register's known value. -/
 theorem rdx_ne {r : BitVec 64} {n : Nat} (h : (r == BitVec.ofNat 64 n) = false) (hr : r.toNat = n) : False := by
   have e : r = BitVec.ofNat 64 n := by
-    apply BitVec.eq_of_toNat_eq; rw [hr, BitVec.toNat_ofNat]; have := r.isLt; omega
+    apply BitVec.eq_of_toNat_eq; rw [hr, BitVec.toNat_ofNat]; have := r.isLt; lia
   simp [e] at h
 
 /-- A compare for equality that held: the register's value. -/
 theorem rdx_of_eq {r : BitVec 64} {n : Nat} (h : r = BitVec.ofNat 64 n) (hn : n < 2 ^ 64) : r.toNat = n := by
-  rw [h, BitVec.toNat_ofNat]; omega
+  rw [h, BitVec.toNat_ofNat]; lia
 
 /-- An unsigned compare `c < r` that failed: `r ≤ c`. -/
 theorem ult_false_le {r : BitVec 64} {c n : Nat} (h : (BitVec.ofNat 64 c).ult r = false) (hr : r.toNat = n)
     (hc : c < 2 ^ 64) : n ≤ c := by
   have h1 := ult_eq h
   simp only [decide_eq_false_iff_not, BitVec.toNat_ofNat] at h1
-  omega
+  lia
 
 /-- An unsigned compare `c < r` that held. -/
 theorem ult_true_lt {r : BitVec 64} {c n : Nat} (h : (BitVec.ofNat 64 c).ult r = true) (hr : r.toNat = n)
     (hc : c < 2 ^ 64) : c < n := by
   have h1 := ult_eq h
   simp only [decide_eq_true_eq, BitVec.toNat_ofNat] at h1
-  omega
+  lia
 
 variable [XHost]
 

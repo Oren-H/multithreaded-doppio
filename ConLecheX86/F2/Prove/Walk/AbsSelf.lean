@@ -52,8 +52,8 @@ theorem awr_self (d k : Nat) : ∀ (h : Handle) (c : Nat) (st : Store), st.WF �
       subst hE
       simp only [Expr.fvarRange, Store.withCtx_ctx] at hbE
       by_cases hi : idx < 2 ^ 29
-      · rw [numIn_nil hi] at hbE; omega
-      · simp only [numIn, hi, ite_false, List.idxOf?_nil, List.length_nil] at hbE; omega
+      · rw [numIn_nil hi] at hbE; lia
+      · simp only [numIn, hi, ite_false, List.idxOf?_nil, List.length_nil] at hbE; lia
     · cases hrun; exact ⟨rfl, rfl⟩
   | bvar _ => cases hrun; exact ⟨rfl, rfl⟩
   | sort _ => cases hrun; exact ⟨rfl, rfl⟩
@@ -75,7 +75,7 @@ theorem awr_self (d k : Nat) : ∀ (h : Handle) (c : Nat) (st : Store), st.WF �
         | none => rw [h1] at hrun; cases hrun
         | some p1 =>
           obtain ⟨f', st₁⟩ := p1
-          obtain ⟨e1, s1⟩ := henter f hf c st hwf (some_of hF) (fb_of hF (by omega)) f' st₁ h1
+          obtain ⟨e1, s1⟩ := henter f hf c st hwf (some_of hF) (fb_of hF (by lia)) f' st₁ h1
           rw [h1] at hrun
           simp only at hrun
           rw [e1, s1] at hrun
@@ -83,7 +83,7 @@ theorem awr_self (d k : Nat) : ∀ (h : Handle) (c : Nat) (st : Store), st.WF �
           | none => rw [h2] at hrun; cases hrun
           | some p2 =>
             obtain ⟨a', st₂⟩ := p2
-            obtain ⟨e2, s2⟩ := henter a ha c st hwf (some_of hA) (fb_of hA (by omega)) a' st₂ h2
+            obtain ⟨e2, s2⟩ := henter a ha c st hwf (some_of hA) (fb_of hA (by lia)) a' st₂ h2
             rw [h2] at hrun
             simp only at hrun
             rw [e2, s2] at hrun
@@ -107,7 +107,7 @@ theorem awr_self (d k : Nat) : ∀ (h : Handle) (c : Nat) (st : Store), st.WF �
           | none => rw [h1] at hrun; cases hrun
           | some p1 =>
             obtain ⟨t', st₁⟩ := p1
-            obtain ⟨e1, s1⟩ := henter t ht c st hwf (some_of hT) (fb_of hT (by omega)) t' st₁ h1
+            obtain ⟨e1, s1⟩ := henter t ht c st hwf (some_of hT) (fb_of hT (by lia)) t' st₁ h1
             rw [h1] at hrun
             simp only at hrun
             rw [e1, s1] at hrun
@@ -115,7 +115,7 @@ theorem awr_self (d k : Nat) : ∀ (h : Handle) (c : Nat) (st : Store), st.WF �
             | none => rw [h2] at hrun; cases hrun
             | some p2 =>
               obtain ⟨b', st₂⟩ := p2
-              obtain ⟨e2, s2⟩ := henter b hb' (c + 1) st hwf (some_of hB) (fb_of hB (by omega)) b' st₂ h2
+              obtain ⟨e2, s2⟩ := henter b hb' (c + 1) st hwf (some_of hB) (fb_of hB (by lia)) b' st₂ h2
               rw [h2] at hrun
               simp only at hrun
               rw [e2, s2] at hrun
@@ -140,7 +140,7 @@ theorem awr_self (d k : Nat) : ∀ (h : Handle) (c : Nat) (st : Store), st.WF �
           | none => rw [h1] at hrun; cases hrun
           | some p1 =>
             obtain ⟨t', st₁⟩ := p1
-            obtain ⟨e1, s1⟩ := henter t ht c st hwf (some_of hT) (fb_of hT (by omega)) t' st₁ h1
+            obtain ⟨e1, s1⟩ := henter t ht c st hwf (some_of hT) (fb_of hT (by lia)) t' st₁ h1
             rw [h1] at hrun
             simp only at hrun
             rw [e1, s1] at hrun
@@ -148,7 +148,7 @@ theorem awr_self (d k : Nat) : ∀ (h : Handle) (c : Nat) (st : Store), st.WF �
             | none => rw [h2] at hrun; cases hrun
             | some p2 =>
               obtain ⟨b', st₂⟩ := p2
-              obtain ⟨e2, s2⟩ := henter b hb' (c + 1) st hwf (some_of hB) (fb_of hB (by omega)) b' st₂ h2
+              obtain ⟨e2, s2⟩ := henter b hb' (c + 1) st hwf (some_of hB) (fb_of hB (by lia)) b' st₂ h2
               rw [h2] at hrun
               simp only at hrun
               rw [e2, s2] at hrun
@@ -175,7 +175,7 @@ theorem awr_self (d k : Nat) : ∀ (h : Handle) (c : Nat) (st : Store), st.WF �
             | none => rw [h1] at hrun; cases hrun
             | some p1 =>
               obtain ⟨t', st₁⟩ := p1
-              obtain ⟨e1, s1⟩ := henter t ht c st hwf (some_of hT) (fb_of hT (by omega)) t' st₁ h1
+              obtain ⟨e1, s1⟩ := henter t ht c st hwf (some_of hT) (fb_of hT (by lia)) t' st₁ h1
               rw [h1] at hrun
               simp only at hrun
               rw [e1, s1] at hrun
@@ -183,7 +183,7 @@ theorem awr_self (d k : Nat) : ∀ (h : Handle) (c : Nat) (st : Store), st.WF �
               | none => rw [h2] at hrun; cases hrun
               | some p2 =>
                 obtain ⟨x', st₂⟩ := p2
-                obtain ⟨e2, s2⟩ := henter x hx c st hwf (some_of hX) (fb_of hX (by omega)) x' st₂ h2
+                obtain ⟨e2, s2⟩ := henter x hx c st hwf (some_of hX) (fb_of hX (by lia)) x' st₂ h2
                 rw [h2] at hrun
                 simp only at hrun
                 rw [e2, s2] at hrun
@@ -191,7 +191,7 @@ theorem awr_self (d k : Nat) : ∀ (h : Handle) (c : Nat) (st : Store), st.WF �
                 | none => rw [h3] at hrun; cases hrun
                 | some p3 =>
                   obtain ⟨b', st₃⟩ := p3
-                  obtain ⟨e3, s3⟩ := henter b hb' (c + 1) st hwf (some_of hB) (fb_of hB (by omega)) b' st₃ h3
+                  obtain ⟨e3, s3⟩ := henter b hb' (c + 1) st hwf (some_of hB) (fb_of hB (by lia)) b' st₃ h3
                   rw [h3] at hrun
                   simp only at hrun
                   rw [e3, s3] at hrun
@@ -214,7 +214,7 @@ theorem awr_self (d k : Nat) : ∀ (h : Handle) (c : Nat) (st : Store), st.WF �
       | none => rw [h1] at hrun; cases hrun
       | some p1 =>
         obtain ⟨e', st₁⟩ := p1
-        obtain ⟨e1, s1⟩ := henter e he c st hwf (some_of hX) (fb_of hX (by omega)) e' st₁ h1
+        obtain ⟨e1, s1⟩ := henter e he c st hwf (some_of hX) (fb_of hX (by lia)) e' st₁ h1
         rw [h1] at hrun
         simp only at hrun
         rw [e1, s1] at hrun

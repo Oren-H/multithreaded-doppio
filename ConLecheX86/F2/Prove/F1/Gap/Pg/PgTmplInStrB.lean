@@ -65,9 +65,9 @@ theorem p2_tin {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
   have hlok : LOKc cap x.p (wiZ wi) := hzi.1.2.2.2
   have hlacc : LAccC cap t.regs.r14.toBitVec (wiZ wi) := hzi.2.1.2.2.2.1.2
   have hL64 : x.L.length < 2 ^ 64 := hlineat.2
-  have hwB : WrOK s.regs.rbp.toBitVec 96 := by rw [hbp, h14]; exact hlacc.1.sub 1280 96 (by omega)
+  have hwB : WrOK s.regs.rbp.toBitVec 96 := by rw [hbp, h14]; exact hlacc.1.sub 1280 96 (by lia)
   have hroom : b + 64 < x.L.length := room_tin hlineat hnl
-  have hrd0 : RdOK s.regs.rdx.toBitVec 8 := by rw [hdx]; exact hrL.sub b 8 (by omega)
+  have hrd0 : RdOK s.regs.rdx.toBitVec 8 := by rw [hdx]; exact hrL.sub b 8 (by lia)
   have hzi2 : ZImg V cap pre x t (lrw_tin 0#64 w1 s.regs.rax.toBitVec 0#64 0#64 (wiZ wi)) :=
     ⟨pok_lr_r3 (wi := wiZ wi) hzi.1 rfl, pacc_lr_r3 (wi := wiZ wi) hzi.2.1, hzi.2.2⟩
   unfold G_tin rest2_tin
@@ -76,7 +76,7 @@ theorem p2_tin {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
   dsimp only [ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.lrw_tin]
   xrun hk stops ["pg_line__end"]
   refine wpS_rd_r3 (a := x.base) (L := x.L) b .W64 (addr := s.regs.rdx.toBitVec) (by xent)
-    (by simp only [Width.bytes]; omega) hdx (fun r0 => ?_)
+    (by simp only [Width.bytes]; lia) hdx (fun r0 => ?_)
   xrun hk stops ["pg_line__end"]
   · xcut (.rz (lrw_tin 0#64 w1 s.regs.rax.toBitVec 0#64 0#64 (wiZ wi)) w16 w24)
     · exact ⟨⟨hsp, hal, h14, h15, hdf, hkept, hlineat, hrL, hstk, hdc⟩, hzi2, hfirst, hbx, h12⟩
@@ -86,7 +86,7 @@ theorem p2_tin {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
       xsep hm
   rename_i hcs
   have hws : Win (bytesU x.L) b [44, 34, 115, 116, 114, 34, 58, 34] :=
-    win_cmp (w := .W64) (o := b) (n := 8) (v := 2466321620914086444#64) (by omega) rfl rfl hcs (by decide)
+    win_cmp (w := .W64) (o := b) (n := 8) (v := 2466321620914086444#64) (by lia) rfl rfl hcs (by decide)
   have hq : x.L[b + 7]? = some 0x22#8 := win_byte_tin hws 7 rfl
   have hw3 : Win (bytesU x.L) b [44, 34, 115, 116, 114, 34, 58] := by
     have h := win_sub hws 0 [44, 34, 115, 116, 114, 34, 58] (by decide) (by decide)
@@ -96,10 +96,10 @@ theorem p2_tin {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
   have hnl8 : 0x0A#8 ∉ x.L.take (b + 8) := nolf_win_tin hnl hws (by decide)
   have hstrL := strL_r2 hstr
   simp only [ConLecheX86.F2.Prove.F1.PgView.RestFam.view_ro, lineFcB_ro cap, LRo_def]
-  rw [lend_split_r3 x.base x.L (j := b + 8) (by omega)]
+  rw [lend_split_r3 x.base x.L (j := b + 8) (by lia)]
   xcallHe hstrL with (⟨x.base + BitVec.ofNat 64 (b + 8), x.L.drop (b + 8), s.regs.rbp.toBitVec + 24#64,
     0#64, 0#64, s.regs.r14.toBitVec, (wiZ wi).sbase, (wiZ wi).sbuf, cap⟩ : PsStrC16.StrArgs) (frame := fr1)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [strLC_r2, lendC, strOwn_r2, strQ_r2, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64,
       pointsToWords64_cons, pointsToWords64_nil, sepConj_emp, BitVec.add_assoc, BitVec.reduceAdd]
@@ -107,7 +107,7 @@ theorem p2_tin {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
   case hal => exact hal
   case hdf => exact hdf
   case hargs =>
-    refine ⟨?_, rfl, rfl, ObjList.lineInv_drop ⟨by obtain ⟨⟨e, he, hlen⟩, h64⟩ := hlineat; exact ⟨e, he, by omega⟩,
+    refine ⟨?_, rfl, rfl, ObjList.lineInv_drop ⟨by obtain ⟨⟨e, he, hlen⟩, h64⟩ := hlineat; exact ⟨e, he, by lia⟩,
       hL64⟩ hnl8, hlok.sbuf, hlok.cap28⟩
     show s.regs.rdx.toBitVec + 8#64 = _
     rw [hdx, addr_add_r3]
@@ -117,10 +117,10 @@ theorem p2_tin {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
     have e24 : s.regs.rbp.toBitVec + 24#64 = s.regs.r14.toBitVec + 1304#64 := by
       rw [hbp, BitVec.add_assoc]; rfl
     refine ⟨?_, hlacc.2.2.2.2.2.2, ?_, ?_, hlacc.2.2.1, ?_⟩
-    · rw [List.length_drop]; exact hrL.sub (b + 8) (x.L.length - (b + 8)) (by omega)
-    · exact RdOK.of_wr (hW.sub 1616 8 (by omega))
-    · rw [e24]; exact hW.sub 1304 16 (by omega)
-    · exact RdOK.of_wr (hW.sub 2176 8 (by omega))
+    · rw [List.length_drop]; exact hrL.sub (b + 8) (x.L.length - (b + 8)) (by lia)
+    · exact RdOK.of_wr (hW.sub 1616 8 (by lia))
+    · rw [e24]; exact hW.sub 1304 16 (by lia)
+    · exact RdOK.of_wr (hW.sub 2176 8 (by lia))
   case hstk => exact stk_call_r3 hsp hstk hdc
   case hend =>
     intro ra' a' s' hends hm'
@@ -134,7 +134,7 @@ theorem p2_tin {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
     simp only [strLC_r2, lendC, strQ'_r2]
     refine wpS_open2o_r2 (fun ptr buf' hsr => ?_)
     obtain ⟨nS, str, hdxS, haxS, hn0, hnL, hnl2, hps, hpv, hsat⟩ :=
-      str_step_r2 (wi := wiS_tin wi 1#64 w1 s.regs.rax.toBitVec ptr 0#64 buf') (a := b + 7) rfl rfl (by omega) hq hnl7 hsr rfl rfl
+      str_step_r2 (wi := wiS_tin wi 1#64 w1 s.regs.rax.toBitVec ptr 0#64 buf') (a := b + 7) rfl rfl (by lia) hq hnl7 hsr rfl rfl
     have hsat' : StrAt x.base x.L (wiS_tin wi 1#64 w1 s.regs.rax.toBitVec ptr
         (BitVec.ofNat 64 str.utf8ByteSize) buf') ptr str := hsat
     have haxS' : s'.regs.rax.toBitVec = BitVec.ofNat 64 str.utf8ByteSize := haxS
@@ -146,12 +146,12 @@ theorem p2_tin {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
       · exact hb
     have hsz := strAt_size_r2 hsat hL64 hsb' hlok.cap28
     refine wpS_ent_tin ?_ (p3_tin hk room dc x R ra t hlend hend hcall wi w16 w24 ?_ hown hst hsz hsb' h0 ha6
-      hI hIs h1 h2 hab hP hPs hw3 hq (by omega) hpv hnl2 hsat' ?_)
+      hI hIs h1 h2 hab hP hPs hw3 hq (by lia) hpv hnl2 hsat' ?_)
     · tmem_tin (lr_wiS_tin wi 0#64 w1 s.regs.rax.toBitVec ptr (BitVec.ofNat 64 str.utf8ByteSize) buf')
       rw [xcap_wiS_tin]
       dsimp only [ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.wiS_tin]
       simp only [ConLecheX86.F2.Prove.F1.PgView.RestFam.view_ro, lineFcB_ro cap, LRo_def]
-      rw [lend_split_r3 x.base x.L (j := b + 8) (by omega)]
+      rw [lend_split_r3 x.base x.L (j := b + 8) (by lia)]
       simp only [strOwn_r2, pointsToWords64_cons, pointsToWords64_nil, sepConj_emp, BitVec.add_assoc,
         BitVec.reduceAdd, Reg64s.get64, afterCall, LImg.xcap]
       rw [haxS']
@@ -180,19 +180,19 @@ theorem r_tin {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
   have hlacc : LAccC cap t.regs.r14.toBitVec (wiZ wi) := hpacc.2.2.2.1.2
   have hroom : 0 + 64 < x.L.length := room_tin hlineat (by simp)
   have hwS : WrOK (s.regs.r14.toBitVec + 1280#64) 96 := by
-    rw [h14]; exact hlacc.1.sub 1280 96 (by omega)
+    rw [h14]; exact hlacc.1.sub 1280 96 (by lia)
   have hwB : WrOK s.regs.rbp.toBitVec 96 := by rw [hbp]; exact hwS
-  have hrd0 : RdOK (s.regs.rbx.toBitVec + 4#64) 2 := by rw [hbx]; exact hrL.sub 4 2 (by omega)
-  have hrd1 : RdOK (s.regs.rbx.toBitVec + 6#64) 1 := by rw [hbx]; exact hrL.sub 6 1 (by omega)
+  have hrd0 : RdOK (s.regs.rbx.toBitVec + 4#64) 2 := by rw [hbx]; exact hrL.sub 4 2 (by lia)
+  have hrd1 : RdOK (s.regs.rbx.toBitVec + 6#64) 1 := by rw [hbx]; exact hrL.sub 6 1 (by lia)
   simp only [FMem, pcells_r3, LCellsC_def, LCells_def]
   rw [lr_wiZ_tin, ← h14]
   simp only [pointsToWords64_cons, pointsToWords64_nil]
   xnormt
   rw [lrec_cells_r3 s.regs.r14.toBitVec, ← hbp]
   refine wpS_rd_r3 (a := x.base) (L := x.L) 4 .W16 (addr := s.regs.rbx.toBitVec + 4#64) (by xent)
-    (by simp only [Width.bytes]; omega) (by rw [hbx]) (fun r0 => ?_)
+    (by simp only [Width.bytes]; lia) (by rw [hbx]) (fun r0 => ?_)
   refine wpS_rd_r3 (a := x.base) (L := x.L) 6 .W8 (addr := s.regs.rbx.toBitVec + 6#64) (by xent)
-    (by simp only [Width.bytes]; omega) (by rw [hbx]) (fun r1 => ?_)
+    (by simp only [Width.bytes]; lia) (by rw [hbx]) (fun r1 => ?_)
   xrun hk stops ["pg_line__end"]
   · xcut (.gen wi w16 w24)
     · exact ⟨hfr, hzi, hbx, by rw [h12, hfirst]⟩
@@ -204,12 +204,12 @@ theorem r_tin {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
       xsep hm
   rename_i hc0 hc1
   have hw4 : Win (bytesU x.L) 4 [34, 58] :=
-    win_cmp (w := .W16) (o := 4) (n := 2) (by omega) rfl rfl hc0 (by decide)
+    win_cmp (w := .W16) (o := 4) (n := 2) (by lia) rfl rfl hc0 (by decide)
   have hnl4 : 0x0A#8 ∉ x.L.take (0 + 4) := nolf_win_tin (by simp) hwin (by decide)
   have hnl6 : 0x0A#8 ∉ x.L.take 6 := nolf_win_tin hnl4 hw4 (by decide)
   clear r0 r1
   refine wpS_own hown hend (fun _ _ h => Runs.done (Or.inl h)) (wi := wiZ wi) (w16 := w16) (w24 := w24)
-    ⟨hsp, hal, h14, h15, hdf, hkept, hlineat, hrL, hstk, hdc⟩ hzi (j := 6) (κ := 1) (by omega) hnl6 (by decide) (by decide)
+    ⟨hsp, hal, h14, h15, hdf, hkept, hlineat, hrL, hstk, hdc⟩ hzi (j := 6) (κ := 1) (by lia) hnl6 (by decide) (by decide)
     (by show s.regs.rbx.toBitVec + 6#64 = _; rw [hbx]) rfl (by intro P; xtgt) (by tmem_tin lr_wiZ_tin; xent) (fun s1 n I i hI hdx1 hs hz hon => ?_)
   have hzw : ZImg V cap pre x t (wiZ ⟨wi.toLImg, i⟩) := hz
   have hon' : ConLecheX86.Model.Renum.Own (farAt (⟨wi.toLImg, i⟩ : GImg).ids.fs 1) I s1.regs.rax.toBitVec.toNat ∨ (⟨wi.toLImg, i⟩ : GImg).ids.cap ≤ s1.regs.rax.toBitVec.toNat := hon
@@ -222,26 +222,26 @@ theorem r_tin {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
   have hn0 := hI.pos
   have hnl6n := hI.nolf
   have hroom1 : 6 + n + 64 < x.L.length := room_tin hlineat hnl6n
-  have hrd2 : RdOK s1.regs.rdx.toBitVec 8 := by rw [hdx1]; exact hrL.sub (6 + n) 8 (by omega)
-  have hrd3 : RdOK (s1.regs.rdx.toBitVec + 8#64) 4 := by rw [hdx1, addr_add_r3]; exact hrL.sub (6 + n + 8) 4 (by omega)
-  have hrd4 : RdOK (s1.regs.rdx.toBitVec + 12#64) 2 := by rw [hdx1, addr_add_r3]; exact hrL.sub (6 + n + 12) 2 (by omega)
-  have hrd5 : RdOK (s1.regs.rdx.toBitVec + 14#64) 1 := by rw [hdx1, addr_add_r3]; exact hrL.sub (6 + n + 14) 1 (by omega)
+  have hrd2 : RdOK s1.regs.rdx.toBitVec 8 := by rw [hdx1]; exact hrL.sub (6 + n) 8 (by lia)
+  have hrd3 : RdOK (s1.regs.rdx.toBitVec + 8#64) 4 := by rw [hdx1, addr_add_r3]; exact hrL.sub (6 + n + 8) 4 (by lia)
+  have hrd4 : RdOK (s1.regs.rdx.toBitVec + 12#64) 2 := by rw [hdx1, addr_add_r3]; exact hrL.sub (6 + n + 12) 2 (by lia)
+  have hrd5 : RdOK (s1.regs.rdx.toBitVec + 14#64) 1 := by rw [hdx1, addr_add_r3]; exact hrL.sub (6 + n + 14) 1 (by lia)
   have hziI : ZImg V cap pre x t (wiI wj q) :=
     ⟨pok_lr_r3 (wi := wiZ wj) (lr' := lr1 q) hzw.1 rfl, pacc_lr_r3 (wi := wiZ wj) (lr' := lr1 q) hzw.2.1, hzw.2.2⟩
   tmem_tin lr_wiZ_tin
   xrun hk
   refine wpS_rd_r3 (a := x.base) (L := x.L) (6 + n) .W64 (addr := s1.regs.rdx.toBitVec) (by xent)
-    (by simp only [Width.bytes]; omega) hdx1 (fun r2 => ?_)
+    (by simp only [Width.bytes]; lia) hdx1 (fun r2 => ?_)
   refine wpS_rd_r3 (a := x.base) (L := x.L) (6 + n + 8) .W32 (addr := s1.regs.rdx.toBitVec + 8#64)
-    (by xent) (by simp only [Width.bytes]; omega) (by rw [hdx1, addr_add_r3]) (fun r3 => ?_)
+    (by xent) (by simp only [Width.bytes]; lia) (by rw [hdx1, addr_add_r3]) (fun r3 => ?_)
   refine wpS_rd_r3 (a := x.base) (L := x.L) (6 + n + 12) .W16 (addr := s1.regs.rdx.toBitVec + 12#64)
-    (by xent) (by simp only [Width.bytes]; omega) (by rw [hdx1, addr_add_r3]) (fun r4 => ?_)
+    (by xent) (by simp only [Width.bytes]; lia) (by rw [hdx1, addr_add_r3]) (fun r4 => ?_)
   refine wpS_rd_r3 (a := x.base) (L := x.L) (6 + n + 14) .W8 (addr := s1.regs.rdx.toBitVec + 14#64)
-    (by xent) (by simp only [Width.bytes]; omega) (by rw [hdx1, addr_add_r3]) (fun r5 => ?_)
+    (by xent) (by simp only [Width.bytes]; lia) (by rw [hdx1, addr_add_r3]) (fun r5 => ?_)
   xrun hk stops ["pg_line__end"]
   · xcut (.tnum wj w16 w24 q n)
     · exact ⟨⟨⟨hsp, hal, h14, h15, rfl, hkept, hlineat, hrL, hstk, hdc⟩, hziI, hfirst, hbx, h12, h13, hbp⟩,
-        win_app hwin hw4, hdx1, hq64, hI.le, hnl6n, I, by rw [hI.number, line_drop_eq_pj (by simp only [List.length_drop]; have := hI.le; omega)
+        win_app hwin hw4, hdx1, hq64, hI.le, hnl6n, I, by rw [hI.number, line_drop_eq_pj (by simp only [List.length_drop]; have := hI.le; lia)
           (fun h => hnl6n (by rw [List.take_add]; exact List.mem_append_right _ h)), List.drop_drop], hon'⟩
     · tmem_tin lr_wiI_tin
       rw [hax1] at hm
@@ -258,11 +258,11 @@ theorem r_tin {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
       xsep hm)
   rename_i hc2 hc3 hc4 hc5
   have hwa : Win (bytesU x.L) (6 + n) [44, 34, 115, 116, 114, 34, 58, 123] :=
-    win_cmp (w := .W64) (n := 8) (v := 8879447490289672748#64) (by omega) rfl rfl hc2 (by decide)
+    win_cmp (w := .W64) (n := 8) (v := 8879447490289672748#64) (by lia) rfl rfl hc2 (by decide)
   have hwb : Win (bytesU x.L) (6 + n + 8) [34, 112, 114, 101] :=
-    win_cmp (w := .W32) (n := 4) (v := 1701998626#32) (by omega) rfl rfl hc3 (by decide)
+    win_cmp (w := .W32) (n := 4) (v := 1701998626#32) (by lia) rfl rfl hc3 (by decide)
   have hwc : Win (bytesU x.L) (6 + n + 8 + 4) [34, 58] :=
-    win_cmp (w := .W16) (n := 2) (v := 14882#16) (by omega) rfl rfl hc4 (by decide)
+    win_cmp (w := .W16) (n := 2) (v := 14882#16) (by lia) rfl rfl hc4 (by decide)
   have hnla : 0x0A#8 ∉ x.L.take (6 + n + 8) := nolf_win_tin hnl6n hwa (by decide)
   have hnlb : 0x0A#8 ∉ x.L.take (6 + n + 8 + 4) := nolf_win_tin hnla hwb (by decide)
   have hnl20 : 0x0A#8 ∉ x.L.take (6 + n + 14) := nolf_win_tin hnlb hwc (by decide)
@@ -270,15 +270,15 @@ theorem r_tin {k : Nat} (hk : XInfixAt code k) (room : Room) (dc : Nat)
   clear r2 r3 r4 r5
   refine wpS_op hid hend (fun _ _ h => Runs.done (Or.inl h)) (wi := lrw_tin 0#64 (BitVec.ofNat 64 q) 0#64 0#64 0#64 (wiZ wj)) (w16 := w16) (w24 := w24)
     ⟨hsp, hal, h14, h15, rfl, hkept, hlineat, hrL, hstk, hdc⟩
-    ⟨pok_lr_r3 (wi := wiZ wj) hzw.1 rfl, pacc_lr_r3 (wi := wiZ wj) hzw.2.1, hzw.2.2⟩ (j := 6 + n + 14) (κ := 1) (by omega) hnl20 (by decide) (by decide)
+    ⟨pok_lr_r3 (wi := wiZ wj) hzw.1 rfl, pacc_lr_r3 (wi := wiZ wj) hzw.2.1, hzw.2.2⟩ (j := 6 + n + 14) (κ := 1) (by lia) hnl20 (by decide) (by decide)
     (by show s1.regs.rdx.toBitVec + 14#64 = _; rw [hdx1, addr_add_r3]) rfl (by intro P; xtgt) (by
       tmem_tin (lrw_lr_tin 0#64 (BitVec.ofNat 64 q) 0#64 0#64 0#64 (wiZ wj))
       rw [xcap_lrw_tin, hax1]
       dsimp only [ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.lrw_tin]
       xent) (fun s2 n2 P hP hdx2 hst => ?_)
   have hn2 := hP.pos
-  refine p2_tin V cap pre hk room dc hstr x R ra t hlend hend hcall wj w16 w24 (w1 := BitVec.ofNat 64 q) ?_ ?_ ?_ (win_app hwin hw4) (by omega) hI.value hI.ws hwa
-    (win_app hwb hwc) (by omega) hP.value hP.ws hP.nolf ?_
+  refine p2_tin V cap pre hk room dc hstr x R ra t hlend hend hcall wj w16 w24 (w1 := BitVec.ofNat 64 q) ?_ ?_ ?_ (win_app hwin hw4) (by lia) hI.value hI.ws hwa
+    (win_app hwb hwc) (by lia) hP.value hP.ws hP.nolf ?_
   · exact ⟨⟨hsp, hal, h14, h15, rfl, hkept, hlineat, hrL, hstk, hdc⟩, hzw, hfirst, hbx, h12, hbp⟩
   · rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt hq64]; exact hon'
   · exact hst

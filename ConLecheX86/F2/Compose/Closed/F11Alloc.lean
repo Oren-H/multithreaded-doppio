@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Compose.F11Edges.Alloc
 import ConLecheX86.F2.Compose.Bridge.MakerK
 import ConLecheX86.F2.Prove.F7.Infer.Sig

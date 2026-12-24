@@ -101,12 +101,12 @@ theorem wpS_callIW_lend {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : M
   have hsp := F7.callEntry_rsp s 0
   have hrl := s.regs.rsp.toBitVec.isLt
   have hsub : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hsplit : memRegion y.lo (s.regs.rsp.toBitVec.toNat - y.lo.toNat) =
       memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗
         memRegion y.lo ((s.regs.rsp.toBitVec - 8#64).toNat - y.lo.toNat) := by
-    rw [memRegion_split_below (n := 8) (by omega), hsub]
-  refine wpS_callR' htgt (ibWC_lend T hout hc y Own Lent X hl hx) (x := y) (F := X ∗ F) (D := 8) (by omega)
+    rw [memRegion_split_below (n := 8) (by lia), hsub]
+  refine wpS_callR' htgt (ibWC_lend T hout hc y Own Lent X hl hx) (x := y) (F := X ∗ F) (D := 8) (by lia)
     (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
   ·
     refine SepProp.entails_trans hmem ?_
@@ -123,7 +123,7 @@ theorem wpS_callIW_lend {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : M
     refine ⟨⟨?_, ?_, hregs, hrep, htop, hlo, ?_, hroom⟩, hw⟩
     · rw [F7.callEntry_r14]; exact h14
     · rw [F7.callEntry_r15]; exact h15
-    · rw [hsp, hsub]; omega
+    · rw [hsp, hsub]; lia
   ·
     intro s' _
     intro mm hmm
@@ -151,7 +151,7 @@ theorem wpS_callIW_lend {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : M
     rw [hsp]; exact harea
   ·
     show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
-    exact StackArea.guard (slack := 0) harea (by have := harea.1; omega)
+    exact StackArea.guard (slack := 0) harea (by have := harea.1; lia)
 
 /-! ## `env_find` from the F11 form, through an `EnvLink` -/
 
@@ -185,11 +185,11 @@ theorem wpS_callEnvFindL {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : 
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (SepProp.Satisfies P) := by
   have hrl := s.regs.rsp.toBitVec.isLt
   have hsub : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hsplit : memRegion lo (s.regs.rsp.toBitVec.toNat - lo.toNat) =
       memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗
         memRegion lo ((s.regs.rsp.toBitVec - 8#64).toNat - lo.toNat) := by
-    rw [memRegion_split_below (n := 8) (by omega), hsub]
+    rw [memRegion_split_below (n := 8) (by lia), hsub]
   let fa : ConLecheX86.F2.Prove.Env.FindArgs := { st := σ.store, V := fe, img := x.img, e := L.img x.env, n := nm, f := φ }
   have e14 : (callEntry s 0).noMem.regs.r14.toBitVec = S := by rw [callEntry_r14]; exact h14
   have e15 : (callEntry s 0).noMem.regs.r15.toBitVec = B := by rw [callEntry_r15]; exact h15
@@ -199,7 +199,7 @@ theorem wpS_callEnvFindL {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : 
     (F := T.V.T.cells S x.tv ∗ ConLecheX86.Prove.Store.pointsToWords32 (S + 8192#64) x.hs ∗
       T.V.keptCells S B x.kept ∗ LimitCell S lim ∗ TowerCell S false ∗
       memRegion lo ((s.regs.rsp.toBitVec - 8#64).toNat - lo.toNat) ∗ F)
-    (D := 8) (by omega) (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
+    (D := 8) (by lia) (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
   ·
     refine SepProp.entails_trans hmem ?_
     show _ ⊢ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 8) 8 ∗ (ConLecheX86.F2.Prove.Env.envFindC.pre fa (callEntry s 0).noMem ∗ _)
@@ -234,6 +234,6 @@ theorem wpS_callEnvFindL {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : 
     · exact L.acc _ _ _ hacc.2.2.1
   ·
     show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
-    exact StackArea.guard (slack := 0) harea (by have := harea.1; omega)
+    exact StackArea.guard (slack := 0) harea (by have := harea.1; lia)
 
 end ConLecheX86.F2.Prove.F11.Dread.SlotsProof

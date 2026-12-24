@@ -35,9 +35,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {T : BiTabs} (x : Args T) (R : 
     rw [← hsp]; exact hal
   · have h16 : memRegion (s.regs.rsp.toBitVec - 48#64) 16 =
         memRegion (s.regs.rsp.toBitVec - 40#64) 8 ∗ memRegion (s.regs.rsp.toBitVec - 48#64) 8 := by
-      have h := memRegion_split_top (r := s.regs.rsp.toBitVec - 32#64) (n := 8) (d := 16) (by omega) (by omega)
-      have e1 : s.regs.rsp.toBitVec - 32#64 - BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 48#64 := by bv_omega
-      have e2 : s.regs.rsp.toBitVec - 32#64 - BitVec.ofNat 64 8 = s.regs.rsp.toBitVec - 40#64 := by bv_omega
+      have h := memRegion_split_top (r := s.regs.rsp.toBitVec - 32#64) (n := 8) (d := 16) (by lia) (by lia)
+      have e1 : s.regs.rsp.toBitVec - 32#64 - BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+      have e2 : s.regs.rsp.toBitVec - 32#64 - BitVec.ofNat 64 8 = s.regs.rsp.toBitVec - 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       rw [e1, e2] at h
       exact h
     rw [h16, hD, hC, hB, hA] at hm
@@ -45,6 +45,6 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) {T : BiTabs} (x : Args T) (R : 
     rw [hE, hF]
     xnormt
     xsep hm
-  · omega
+  · lia
 
 end ConLecheX86.F2.Prove.F10.BiInit

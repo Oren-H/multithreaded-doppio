@@ -90,7 +90,7 @@ theorem fill_exit_knotR {β : Type} {L : String} {rest : Program} {k e : Nat}
   intro m hm
   have hm1 := hmem m hm
   simp only [KAt] at hm1
-  rw [ConLecheX86.F2.Prove.F7.UnfoldDef.memRegion_words32 buf kk (by omega)] at hm1
+  rw [ConLecheX86.F2.Prove.F7.UnfoldDef.memRegion_words32 buf kk (by lia)] at hm1
   obtain ⟨h, hh, hk⟩ := hm1
   simp only [sepExists_sepConj, sepConj_sepExists] at hh
   obtain ⟨old, hh⟩ := hh

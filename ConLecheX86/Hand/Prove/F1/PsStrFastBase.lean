@@ -563,7 +563,7 @@ theorem ps_ret {x : StrArgs} {R : SepProp} {ra : Int64} {t st : MachineData} {pt
     psStrC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   obtain ⟨n, str, hout, hwhere⟩ := hres
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, ⟨n, str, hout⟩⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   apply ret_mem0
   simp only [psStrC]
   refine SepProp.Satisfies.mono (SepProp.sepConj_mono_right (SepProp.sepConj_mono_left ?_)) hm
@@ -585,7 +585,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : StrArgs) (R : SepProp) (ra
   · simp only [psStrC] at hm
     rw [slot_eq, ← h14, ← hsi] at hm
     xsep hm
-  · exact lex_lt_of_lt (by decide) (by omega)
+  · exact lex_lt_of_lt (by decide) (by lia)
 
 omit [XHost] in
 /-- No LF among the first `i` bytes, a LF at `e`, 7 bytes after it: 8 bytes from `i` on are there. -/
@@ -596,7 +596,7 @@ theorem lf_bound {L : List (BitVec 8)} {i : Nat} (hinv : LineInv L) (hno : 0x0A#
   · exfalso; apply hno
     rw [List.mem_iff_getElem?]
     exact ⟨e, by rw [List.getElem?_take]; simp [h, he]⟩
-  · omega
+  · lia
 
 /-! ## Bytes (as in `ConLecheX86.Prove.F1.KeyLemmas`, which this file does not import) -/
 
@@ -623,7 +623,7 @@ omit [XHost] in
 theorem sw64_sw32 (b : BitVec 8) : BitVec.setWidth 64 (BitVec.setWidth 32 b) = BitVec.ofNat 64 b.toNat := by
   apply BitVec.eq_of_toNat_eq
   have := b.isLt
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] <;> omega
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] <;> lia
 
 omit [XHost] in
 theorem byte_lt {L : List (BitVec 8)} {i : Nat} : (L.getD i 0#8).toNat < 256 := (L.getD i 0#8).isLt
@@ -639,7 +639,7 @@ theorem ld_byte {L : List (BitVec 8)} {i : Nat} (h : i < L.length) :
 theorem cls_rd {Q F : SepProp} (h : Q ⊢ (clsAddr ↦ᵣ clsBytes) ∗ F) {b : Nat} (hb : b < 256) {addr : BitVec 64}
     (haddr : addr = clsAddr + BitVec.ofNat 64 b) :
     X86WP.MemRd (SepProp.Satisfies Q) addr .W8 (BitVec.ofNat 8 (clsOfN b)) := by
-  have r := rd_at b .W8 h (by simp only [Width.bytes, clsBytes_length]; omega) haddr
+  have r := rd_at b .W8 h (by simp only [Width.bytes, clsBytes_length]; lia) haddr
   rwa [show Width.W8.bytes = 1 from rfl, cls_at hb, wob8_eq] at r
 
 omit [XHost] in
@@ -654,7 +654,7 @@ omit [XHost] in
 theorem ult_false {c i : Nat} (hc : c < 2 ^ 64) (h : (BitVec.ofNat 64 c).ult (BitVec.ofNat 64 i) = false) :
     i % 2 ^ 64 ≤ c := by
   simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not, Nat.not_lt] at h
-  omega
+  lia
 
 omit [XHost] in
 theorem nmem_succ {L : List (BitVec 8)} {i : Nat} {a : BitVec 8} (hi : i < L.length) (h1 : a ∉ L.take i)
@@ -669,11 +669,11 @@ theorem nmem_succ {L : List (BitVec 8)} {i : Nat} {a : BitVec 8} (hi : i < L.len
 
 omit [XHost] in
 theorem byte_ne {b : BitVec 8} {n : Nat} (hn : n < 256) (h : b.toNat ≠ n) : b ≠ BitVec.ofNat 8 n := by
-  intro e; apply h; rw [e, BitVec.toNat_ofNat]; omega
+  intro e; apply h; rw [e, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem byte_eq {b : BitVec 8} {n : Nat} (hn : n < 256) (h : b.toNat = n) : b = BitVec.ofNat 8 n := by
-  apply BitVec.eq_of_toNat_eq; rw [h, BitVec.toNat_ofNat]; omega
+  apply BitVec.eq_of_toNat_eq; rw [h, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem bytesU_one {L : List (BitVec 8)} {i : Nat} (hi : i < L.length) :
@@ -691,12 +691,12 @@ theorem fast_res {x : StrArgs} {i : Nat} (hiL : i < x.L.length)
     StrRes x (x.p + BitVec.ofNat 64 i - x.p) (x.p + BitVec.ofNat 64 i + 1#64) x.p x.buf := by
   obtain ⟨cs, hp, hb⟩ := hfast
   have hsize : (String.ofList cs).utf8ByteSize = i := by
-    rw [ofList_size, hb, bytesU_length, List.length_take]; omega
+    rw [ofList_size, hb, bytesU_length, List.length_take]; lia
   have hq' : x.L[i] = 0x22#8 := by
     rw [← hq, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hiL]; rfl
-  refine ⟨i + 1, String.ofList cs, ⟨str_end hiL hnolf hq' (hb ▸ ConLeche.Json.strChars_flatMap cs hp), by omega,
+  refine ⟨i + 1, String.ofList cs, ⟨str_end hiL hnolf hq' (hb ▸ ConLeche.Json.strChars_flatMap cs hp), by lia,
     nmem_succ hiL hnolf (by rw [hq]; decide), ?_, ?_⟩,
-    Or.inl ⟨rfl, rfl, by omega, nmem_succ hiL hnobs (by rw [hq]; decide), ?_⟩⟩
+    Or.inl ⟨rfl, rfl, by lia, nmem_succ hiL hnobs (by rw [hq]; decide), ?_⟩⟩
   · exact padd x.p i 1
   · rw [hsize, psub]
   · rw [hsize, ofList_toUTF8, hb]
@@ -715,23 +715,23 @@ theorem nmem_le {L : List (BitVec 8)} {a : BitVec 8} {i j : Nat} (h : a ∉ L.ta
 omit [XHost] in
 theorem win2 {L : List (BitVec 8)} {k : Nat} (hk : k + 2 ≤ L.length) :
     bytesU ((L.drop k).take 2) = [UInt8.ofNat (L.getD k 0#8).toNat, UInt8.ofNat (L.getD (k + 1) 0#8).toNat] := by
-  rw [take_succ_drop L k 1 (by omega), take_succ_drop L (k + 1) 0 (by omega), List.take_zero]
+  rw [take_succ_drop L k 1 (by lia), take_succ_drop L (k + 1) 0 (by lia), List.take_zero]
   simp only [bytesU, List.map_cons, List.map_nil, u8_eq]
 
 omit [XHost] in
 theorem win3 {L : List (BitVec 8)} {k : Nat} (hk : k + 3 ≤ L.length) :
     bytesU ((L.drop k).take 3) = [UInt8.ofNat (L.getD k 0#8).toNat, UInt8.ofNat (L.getD (k + 1) 0#8).toNat,
       UInt8.ofNat (L.getD (k + 2) 0#8).toNat] := by
-  rw [take_succ_drop L k 2 (by omega), take_succ_drop L (k + 1) 1 (by omega),
-    take_succ_drop L (k + 1 + 1) 0 (by omega), List.take_zero]
+  rw [take_succ_drop L k 2 (by lia), take_succ_drop L (k + 1) 1 (by lia),
+    take_succ_drop L (k + 1 + 1) 0 (by lia), List.take_zero]
   simp only [bytesU, List.map_cons, List.map_nil, u8_eq]
 
 omit [XHost] in
 theorem win4 {L : List (BitVec 8)} {k : Nat} (hk : k + 4 ≤ L.length) :
     bytesU ((L.drop k).take 4) = [UInt8.ofNat (L.getD k 0#8).toNat, UInt8.ofNat (L.getD (k + 1) 0#8).toNat,
       UInt8.ofNat (L.getD (k + 2) 0#8).toNat, UInt8.ofNat (L.getD (k + 3) 0#8).toNat] := by
-  rw [take_succ_drop L k 3 (by omega), take_succ_drop L (k + 1) 2 (by omega),
-    take_succ_drop L (k + 1 + 1) 1 (by omega), take_succ_drop L (k + 1 + 1 + 1) 0 (by omega), List.take_zero]
+  rw [take_succ_drop L k 3 (by lia), take_succ_drop L (k + 1) 2 (by lia),
+    take_succ_drop L (k + 1 + 1) 1 (by lia), take_succ_drop L (k + 1 + 1 + 1) 0 (by lia), List.take_zero]
   simp only [bytesU, List.map_cons, List.map_nil, u8_eq]
 
 /-- `n` bytes from `k` on: the UTF-8 of one plain character, every byte from `0x80` on. -/
@@ -746,9 +746,9 @@ theorem seq2 {L : List (BitVec 8)} {k : Nat} {b1 : BitVec 8} (hk : k + 2 ≤ L.l
   subst hb1
   obtain ⟨c, hc, he⟩ := utf8_2 h0 h0' h1 h1'
   refine ⟨hk, ⟨c, hc, by rw [win2 hk, he]⟩, fun j hj => ?_⟩
-  rcases (by omega : j = 0 ∨ j = 1) with rfl | rfl
-  · simp only [Nat.add_zero]; omega
-  · omega
+  rcases (by lia : j = 0 ∨ j = 1) with rfl | rfl
+  · simp only [Nat.add_zero]; lia
+  · lia
 
 omit [XHost] in
 theorem seq3 {L : List (BitVec 8)} {k : Nat} {b1 b2 : BitVec 8} (hk : k + 3 ≤ L.length)
@@ -759,10 +759,10 @@ theorem seq3 {L : List (BitVec 8)} {k : Nat} {b1 b2 : BitVec 8} (hk : k + 3 ≤ 
   subst hb1 hb2
   obtain ⟨c, hc, he⟩ := utf8_3 h0 h0' h1 h1' he0 hed h2 h2'
   refine ⟨hk, ⟨c, hc, by rw [win3 hk, he]⟩, fun j hj => ?_⟩
-  rcases (by omega : j = 0 ∨ j = 1 ∨ j = 2) with rfl | rfl | rfl
-  · simp only [Nat.add_zero]; omega
-  · omega
-  · omega
+  rcases (by lia : j = 0 ∨ j = 1 ∨ j = 2) with rfl | rfl | rfl
+  · simp only [Nat.add_zero]; lia
+  · lia
+  · lia
 
 omit [XHost] in
 theorem seq4 {L : List (BitVec 8)} {k : Nat} {b1 b2 b3 : BitVec 8} (hk : k + 4 ≤ L.length)
@@ -774,11 +774,11 @@ theorem seq4 {L : List (BitVec 8)} {k : Nat} {b1 b2 b3 : BitVec 8} (hk : k + 4 �
   subst hb1 hb2 hb3
   obtain ⟨c, hc, he⟩ := utf8_4 h0 h0' h1 h1' hf0 hf4 h2 h2' h3 h3'
   refine ⟨hk, ⟨c, hc, by rw [win4 hk, he]⟩, fun j hj => ?_⟩
-  rcases (by omega : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3) with rfl | rfl | rfl | rfl
-  · simp only [Nat.add_zero]; omega
-  · omega
-  · omega
-  · omega
+  rcases (by lia : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3) with rfl | rfl | rfl | rfl
+  · simp only [Nat.add_zero]; lia
+  · lia
+  · lia
+  · lia
 
 omit [XHost] in
 theorem nmem_seq {L : List (BitVec 8)} {k n : Nat} {a : BitVec 8} (ha : a.toNat < 0x80) (h : a ∉ L.take k)
@@ -788,9 +788,9 @@ theorem nmem_seq {L : List (BitVec 8)} {k n : Nat} {a : BitVec 8} (ha : a.toNat 
   | zero => simpa using h
   | succ n ih =>
     rw [← Nat.add_assoc]
-    refine nmem_succ (by omega) (ih (by omega) (fun j hj => hge j (by omega))) (fun e => ?_)
-    have := hge n (by omega)
-    rw [e] at this; omega
+    refine nmem_succ (by lia) (ih (by lia) (fun j hj => hge j (by lia))) (fun e => ?_)
+    have := hge n (by lia)
+    rw [e] at this; lia
 
 omit [XHost] in
 theorem fastOk_seq {L : List (BitVec 8)} {k n : Nat} (h : FastOk L k) (hs : Seq L k n) : FastOk L (k + n) := by
@@ -810,6 +810,6 @@ omit [XHost] in
 theorem room_ok {a n c : Nat} (hc : c ≤ 2 ^ 28) (ha : a ≤ c) (hn : n ≤ 16)
     (h : (BitVec.ofNat 64 c).ult (BitVec.ofNat 64 a + BitVec.ofNat 64 n) = false) : a + n ≤ c := by
   simp only [BitVec.ult, BitVec.toNat_add, BitVec.toNat_ofNat, decide_eq_false_iff_not, Nat.not_lt] at h
-  omega
+  lia
 
 end ConLecheX86.Hand.Prove.F1.PsStrFast

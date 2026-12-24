@@ -56,14 +56,14 @@ theorem peel [Host] {ro : Program} {k1 : Nat} (hro : Code ro k1) (hdata : ∀ d 
     rw [List.append_assoc, List.drop_left' hlen]
   have hb := backToBack_ro hro hdata i hs hlen.symm
   have hlab' := ConLecheX86.Compose.RoSplit.label_addr m hro hlab
-  have hmin : min m (ro.length - (i + 1)) = m := by omega
+  have hmin : min m (ro.length - (i + 1)) = m := by lia
   rw [hd, imageFrom_append, imageFrom_run _ _ _ hb]
   congr 1
   · rw [hlab']
     rfl
   · congr 1
     simp only [List.length_cons, List.length_take, List.length_drop, hmin]
-    omega
+    lia
 
 /-! ## The real `.rodata`: where its groups stand -/
 

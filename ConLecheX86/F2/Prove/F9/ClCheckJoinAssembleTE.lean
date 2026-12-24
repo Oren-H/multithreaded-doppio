@@ -44,7 +44,7 @@ theorem wof_4096 {a : CallArgs} (h : ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElOK a)
     (hW : WrOK (Wof a) (ConLecheX86.Prove.F9.ClCheck.Lof a)) : WrOK (Wof a) 4096 := by
   have hL : 4096 ≤ ConLecheX86.Prove.F9.ClCheck.Lof a :=
     Nat.le_trans (by decide : 4096 ≤ ConLecheX86.F2.Model.Layout.W_SMALL_MIN) h
-  have h0 := hW.sub 0 4096 (by omega)
+  have h0 := hW.sub 0 4096 (by lia)
   rwa [BitVec.add_zero] at h0
 
 end ConLecheX86.F2.Prove.F9.ClCheckJoin

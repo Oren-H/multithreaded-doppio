@@ -127,11 +127,11 @@ theorem frame19 {lo r : BitVec 64} (h : lo.toNat + 152 ≤ r.toNat) :
       memRegion lo ((r - 152#64).toNat - lo.toNat) := by
   have hr := r.isLt
   have hsub : (r - 152#64).toNat = r.toNat - 152 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [memRegion_split_below (n := 152) h, hsub]
   have st : ∀ k : Nat, k + 8 ≤ 152 → r - BitVec.ofNat 64 (k + 8) + BitVec.ofNat 64 8 = r - BitVec.ofNat 64 k := by
     intro k hk; apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [show r - BitVec.ofNat 64 152 = r - 152#64 from rfl,
     IbTargetMajorOf.region_cut (r - 152#64) (r - 144#64) 8 144 152 (st 144 (by decide)) rfl (by decide),
     IbTargetMajorOf.region_cut (r - 144#64) (r - 136#64) 8 136 144 (st 136 (by decide)) rfl (by decide),
@@ -205,16 +205,16 @@ theorem no_wrap' {m : Mem 64} {top lim x : BitVec 64} {r : Nat} {F1 F2 F3 : SepP
   · exact hok
   exfalso
   have ht' : (top + BitVec.ofNat 64 r).toNat = top.toNat + r - 2 ^ 64 := by
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   rcases Nat.lt_or_ge top.toNat lim.toNat with hlt | hge
   · refine region_share' h12 (x := top) ?_ ?_
-    · simp only [InRegion, BitVec.sub_self, BitVec.toNat_zero]; omega
-    · simp only [InRegion, BitVec.toNat_sub, ht']; omega
+    · simp only [InRegion, BitVec.sub_self, BitVec.toNat_zero]; lia
+    · simp only [InRegion, BitVec.toNat_sub, ht']; lia
   · by_cases hd : (x - top).toNat < r
-    · exact region_share' h13 hd (by simp only [InRegion, BitVec.sub_self, BitVec.toNat_zero]; omega)
-    · refine region_share' h23 ?_ (x := x) (by simp only [InRegion, BitVec.sub_self, BitVec.toNat_zero]; omega)
+    · exact region_share' h13 hd (by simp only [InRegion, BitVec.sub_self, BitVec.toNat_zero]; lia)
+    · refine region_share' h23 ?_ (x := x) (by simp only [InRegion, BitVec.sub_self, BitVec.toNat_zero]; lia)
       simp only [InRegion, BitVec.toNat_sub, ht'] at hd ⊢
-      omega
+      lia
 
 /-- **The strip's list fits without wrapping**, from the memory: the room at the new top, the list with its pad
 (G0's `IbOut`), and 8 other owned bytes at `x`. -/
@@ -224,15 +224,15 @@ theorem strip_nowrap' {m : Mem 64} {S base top lim x : BitVec 64} {tys : List Ha
         memRegion (top + BitVec.ofNat 64 (4 * tys.length)) (round8 (4 * tys.length) - 4 * tys.length)) ∗
         (memRegion x 8 ∗ F)) :
     top.toNat + round8 (4 * tys.length) < 2 ^ 64 := by
-  have h4 : 4 * tys.length ≤ round8 (4 * tys.length) := by unfold round8; omega
-  have hr : round8 (4 * tys.length) < 2 ^ 64 := by unfold round8; omega
+  have h4 : 4 * tys.length ≤ round8 (4 * tys.length) := by unfold round8; lia
+  have hr : round8 (4 * tys.length) < 2 ^ 64 := by unfold round8; lia
   have hlist : IbList top (G0.cells32 tys) ∗
       memRegion (top + BitVec.ofNat 64 (4 * tys.length)) (round8 (4 * tys.length) - 4 * tys.length) ⊢
       memRegion top (round8 (4 * tys.length)) := by
-    rw [show round8 (4 * tys.length) = 4 * tys.length + (round8 (4 * tys.length) - 4 * tys.length) by omega,
-      memRegion_split _ _ _ (by omega), Nat.add_sub_cancel_left]
+    rw [show round8 (4 * tys.length) = 4 * tys.length + (round8 (4 * tys.length) - 4 * tys.length) by lia,
+      memRegion_split _ _ _ (by lia), Nat.add_sub_cancel_left]
     have hl : (G0.cells32 tys).length = tys.length := by simp [G0.cells32]
-    have := IbTargetMajorOf.ibl_region top (G0.cells32 tys) (by rw [hl]; omega)
+    have := IbTargetMajorOf.ibl_region top (G0.cells32 tys) (by rw [hl]; lia)
     rw [hl] at this
     exact sepConj_mono_left this
   have hm2 : m ⊨ memRegion top (round8 (4 * tys.length)) ∗
@@ -276,7 +276,7 @@ theorem fr_addr (r : BitVec 64) :
     r - 152#64 + 136#64 = r - 16#64 ∧
     r - 152#64 + 144#64 = r - 8#64 ∧
     r - 152#64 + 152#64 = r := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> bv_omega
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 omit [XHost] in
 theorem k53_pre_eq [XHost] (nd : Nat) (x : IArgs T Args) (t : MachineData) :

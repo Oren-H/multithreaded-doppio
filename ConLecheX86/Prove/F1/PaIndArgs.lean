@@ -77,15 +77,15 @@ theorem args_of_lrec {p : PState} {m : IdImg} {ren : RenMap} {LR : List (BitVec 
   have hR1 := hRA.1
   have hR2 := hRA.2
   refine ⟨ot, oc, oR, hLR, hTp, cnt_eq hTn, hCp, cnt_eq hCn, hRp, cnt_eq hRn,
-    ⟨by show ot + 20 * ts.length ≤ c.IA.W.length; omega, fun i hi => (hT i hi).1⟩,
-    ⟨by show oc + 10 * cs.length ≤ c.IA.W.length; omega, fun i hi => (hC i hi).1⟩,
-    ⟨by show oR + 15 * rs.length ≤ c.IA.W.length; omega, fun i hi => (hR i hi).1⟩,
+    ⟨by show ot + 20 * ts.length ≤ c.IA.W.length; lia, fun i hi => (hT i hi).1⟩,
+    ⟨by show oc + 10 * cs.length ≤ c.IA.W.length; lia, fun i hi => (hC i hi).1⟩,
+    ⟨by show oR + 15 * rs.length ≤ c.IA.W.length; lia, fun i hi => (hR i hi).1⟩,
     fun r hr => ?_, layout_of_apart hA', hnm, hex, hcap,
-    by show 8 * c.IA.W.length < 2 ^ 64; omega, hLW, by show 8 * c.RA.W.length < 2 ^ 64; omega⟩
+    by show 8 * c.IA.W.length < 2 ^ 64; lia, hLW, by show 8 * c.RA.W.length < 2 ^ 64; lia⟩
   obtain ⟨_, _, _, orr, ⟨hp, hb⟩, hn, hu⟩ := hR r hr
   simp only [wn] at hn
   rw [hn] at hb
-  refine ⟨hn, orr, hp, by show orr + 4 * rs[r].rules.length ≤ c.RA.W.length; omega, fun u hu' => ?_⟩
+  refine ⟨hn, orr, hp, by show orr + 4 * rs[r].rules.length ≤ c.RA.W.length; lia, fun u hu' => ?_⟩
   obtain ⟨h1, h2, h3⟩ := hu u hu'
   exact ⟨congrArg some h1.symm, h2, congrArg some h3.symm⟩
 

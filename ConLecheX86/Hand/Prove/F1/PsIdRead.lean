@@ -36,7 +36,7 @@ structure Num (x : LineArgs) (t s : MachineData) (n v : Nat) : Prop where
   parse : ConLeche.Json.parseNumber (line x.L) = some ((v : Int), (line x.L).drop n)
 
 /-- The first `n` bytes are digits, the first of them no `0`. -/
-def Digits (x : LineArgs) (n : Nat) : Prop := ∃ h : n < x.L.length, (∀ i (hi : i < n), IsD (x.L[i]'(by omega))) ∧ x.L[0]'(by omega) ≠ 0x30#8
+def Digits (x : LineArgs) (n : Nat) : Prop := ∃ h : n < x.L.length, (∀ i (hi : i < n), IsD (x.L[i]'(by lia))) ∧ x.L[0]'(by lia) ≠ 0x30#8
 
 /-- The memory: the line, the rest. -/
 def Mem (x : LineArgs) (G : SepProp) : SepProp := (x.p ↦ᵣ x.L) ∗ G
@@ -51,23 +51,23 @@ inductive RCut | entry | lead0 | nodig | eight | test
 
 /-- At `ps_id__rd_zero`: the byte at `p` is `0`, the first non-digit is at `n`, `1 ≤ n < 8`, and `ecx = 8n`. -/
 def ZeroRegs (x : LineArgs) (t s : MachineData) : Prop :=
-  Frame x t s ∧ ∃ h8 : 8 ≤ x.L.length, x.L[0]'(by omega) = 0x30#8 ∧
-    ∃ n, ∃ hn : n < 8, 1 ≤ n ∧ (∀ i (hi : i < n), IsD (x.L[i]'(by omega))) ∧ ¬ IsD (x.L[n]'(by omega)) ∧
+  Frame x t s ∧ ∃ h8 : 8 ≤ x.L.length, x.L[0]'(by lia) = 0x30#8 ∧
+    ∃ n, ∃ hn : n < 8, 1 ≤ n ∧ (∀ i (hi : i < n), IsD (x.L[i]'(by lia))) ∧ ¬ IsD (x.L[n]'(by lia)) ∧
       (BitVec.setWidth 32 s.regs.rcx.toBitVec).toNat = 8 * n
 
 /-- At `ps_id__rd_long`: the first 8 bytes are digits, `rax` is their word xor `0x30..30`. -/
 def LongRegs (x : LineArgs) (t s : MachineData) : Prop :=
-  Frame x t s ∧ ∃ h8 : 8 ≤ x.L.length, s.regs.rax.toBitVec = xw x.L ∧ ∀ i (hi : i < 8), IsD (x.L[i]'(by omega))
+  Frame x t s ∧ ∃ h8 : 8 ≤ x.L.length, s.regs.rax.toBitVec = xw x.L ∧ ∀ i (hi : i < 8), IsD (x.L[i]'(by lia))
 
 /-- At `ps_id__rd_nodigit`: the byte at `p` is not a digit. -/
 def NoDigitRegs (x : LineArgs) (t s : MachineData) : Prop :=
-  Frame x t s ∧ ∃ h8 : 8 ≤ x.L.length, s.regs.rax.toBitVec = xw x.L ∧ ¬ IsD (x.L[0]'(by omega))
+  Frame x t s ∧ ∃ h8 : 8 ≤ x.L.length, s.regs.rax.toBitVec = xw x.L ∧ ¬ IsD (x.L[0]'(by lia))
 
 /-- At `ps_id__rd_test`: `rdx = p + j` with `j ≥ 8`, the first `j` bytes digits, the first not `0`, `rax` their value modulo `2^64`. -/
 def TestRegs (x : LineArgs) (t s : MachineData) : Prop :=
   Frame x t s ∧
     ∃ j, ∃ _ : j < x.L.length, 8 ≤ j ∧ s.regs.rdx.toBitVec = x.p + BitVec.ofNat 64 j ∧
-      (∀ i (hi : i < j), IsD (x.L[i]'(by omega))) ∧ x.L[0]'(by omega) ≠ 0x30#8 ∧
+      (∀ i (hi : i < j), IsD (x.L[i]'(by lia))) ∧ x.L[0]'(by lia) ≠ 0x30#8 ∧
       s.regs.rax.toBitVec = BitVec.ofNat 64 (val x.L j)
 
 /-- The loop's measure: the bytes of `L` from `rdx` on. -/
@@ -105,11 +105,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : LineArgs) (G : SepProp)
     rw [hregs]; exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
   have hinv' := hinv
   obtain ⟨⟨e, he, hlen⟩, hL64⟩ := hinv'
-  have h8 : 8 ≤ x.L.length := by omega
+  have h8 : 8 ≤ x.L.length := by lia
   have r0 := rd_at (Q := Mem x G)
     (addr := s.regs.rdi.toBitVec) 0 .W64 (by simp only [Mem]; xent)
-    (by simp only [Width.bytes]; omega) (by rw [hdi]; simp)
-  have hrd0 : X86WP.RdOK s.regs.rdi.toBitVec 8 := X86WP.RdOK.within hrL (by rw [hdi]; simp; omega)
+    (by simp only [Width.bytes]; lia) (by rw [hdi]; simp)
+  have hrd0 : X86WP.RdOK s.regs.rdi.toBitVec 8 := X86WP.RdOK.within hrL (by rw [hdi]; simp; lia)
   xstep 9
   rw [← xw.eq_1, ← mk.eq_1]
   xstep 9
@@ -146,7 +146,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : LineArgs) (G : SepProp)
       rcases Nat.eq_zero_or_pos n with h | h
       · rw [(pos_zero hp).2 h] at h7; exact absurd h7 (by decide)
       · exact h
-    have h0 : x.L[0]'(by omega) ≠ 0x30#8 := by
+    have h0 : x.L[0]'(by lia) ≠ 0x30#8 := by
       intro h
       rw [(low8_eq_zero_iff h8).2 h] at hz
       exact absurd hz (by decide)
@@ -156,11 +156,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : LineArgs) (G : SepProp)
     rw [shift_count8 hp hn1 hn]
     xstep 11
     rw [← fold.eq_1, fold_short h8 hn1 hn hd]
-    obtain ⟨hnolf, hparse⟩ := parse_pos (n := n) hn1 (by omega) hd hnd (Or.inl h0)
+    obtain ⟨hnolf, hparse⟩ := parse_pos (n := n) hn1 (by lia) hd hnd (Or.inl h0)
     have hlt : val x.L n < 10 ^ 19 :=
-      Nat.lt_of_lt_of_le (val_lt (by omega) hd) (Nat.pow_le_pow_right (by decide) (by omega))
+      Nat.lt_of_lt_of_le (val_lt (by lia) hd) (Nat.pow_le_pow_right (by decide) (by lia))
     xrun hk stops ["ps_id__val", "ps_id__long"]
-    refine exit_runs (fun m hm' => runs_trans (hT.short n (val x.L n) _ m ⟨⟨hsp, hsaved, hdf, hkept, hdi, hinv, hrL, hk6⟩, ?_, ?_, by omega, hnolf, hparse⟩ (by omega) hlt ?_) (fun st hst => Runs.done (Or.inl hst)))
+    refine exit_runs (fun m hm' => runs_trans (hT.short n (val x.L n) _ m ⟨⟨hsp, hsaved, hdf, hkept, hdi, hinv, hrL, hk6⟩, ?_, ?_, by lia, hnolf, hparse⟩ (by lia) hlt ?_) (fun st hst => Runs.done (Or.inl hst)))
     · show s.regs.rdi.toBitVec + BitVec.ofNat 64 n = x.p + BitVec.ofNat 64 n
       rw [hdi]
     · rfl
@@ -185,16 +185,16 @@ theorem r_lead0 {k : Nat} (hk : XInfixAt code k) (x : LineArgs) (G : SepProp)
       have h := congrArg BitVec.toNat h15
       rw [hc] at h
       simp only [BitVec.toNat_ofNat] at h
-      omega
+      lia
     subst hn1
-    obtain ⟨hnolf, hparse⟩ := parse_pos (n := 1) (Nat.le_refl 1) (by omega) hd hnd (Or.inr rfl)
+    obtain ⟨hnolf, hparse⟩ := parse_pos (n := 1) (Nat.le_refl 1) (by lia) hd hnd (Or.inr rfl)
     have hv : val x.L 1 = 0 := by
-      have h := val_succ (L := x.L) (n := 0) (by omega)
+      have h := val_succ (L := x.L) (n := 0) (by lia)
       simp only [Nat.zero_add] at h
       rw [h, hz]
       simp [val, ConLeche.Json.digitsValue]
     rw [hv] at hparse
-    refine exit_runs (fun m hm' => runs_trans (hT.short 1 0 _ m ⟨⟨hsp, hsaved, hdf, hkept, hdi, hinv, hrL, hk6⟩, ?_, ?_, by omega, hnolf, hparse⟩ (by omega) (by decide) ?_) (fun st hst => Runs.done (Or.inl hst)))
+    refine exit_runs (fun m hm' => runs_trans (hT.short 1 0 _ m ⟨⟨hsp, hsaved, hdf, hkept, hdi, hinv, hrL, hk6⟩, ?_, ?_, by lia, hnolf, hparse⟩ (by lia) (by decide) ?_) (fun st hst => Runs.done (Or.inl hst)))
     · show s.regs.rdi.toBitVec + 1#64 = x.p + BitVec.ofNat 64 1
       rw [hdi]
     · rfl
@@ -208,9 +208,9 @@ theorem r_nodig {k : Nat} (hk : XInfixAt code k) (x : LineArgs) (G : SepProp)
   have hinv' := hinv
   obtain ⟨⟨e, he, hlen⟩, hL64⟩ := hinv'
   have r2 := rd_at (Q := Mem x G)
-    (addr := s.regs.rdi.toBitVec + 2#64) 2 .W8 (by simp only [Mem]; xent) (by simp only [Width.bytes]; omega) (by rw [hdi])
+    (addr := s.regs.rdi.toBitVec + 2#64) 2 .W8 (by simp only [Mem]; xent) (by simp only [Width.bytes]; lia) (by rw [hdi])
   have hrd2 : X86WP.RdOK (s.regs.rdi.toBitVec + 2#64) 1 := X86WP.RdOK.within hrL (by
-    rw [hdi, show (2#64) = BitVec.ofNat 64 2 from rfl, off_toNat (by omega)]; omega)
+    rw [hdi, show (2#64) = BitVec.ofNat 64 2 from rfl, off_toNat (by lia)]; lia)
   xrun hk stops ["ps_id__val", "ps_id__long"]
   ·
     xend
@@ -221,9 +221,9 @@ theorem r_nodig {k : Nat} (hk : XInfixAt code k) (x : LineArgs) (G : SepProp)
   ·
     rename_i h29 hnd2 _
     obtain ⟨hm0, hz1⟩ := (low16_eq_iff h8).1 (by rw [← hax]; exact h29)
-    have hnd' : ¬ IsD (x.L[2]'(by omega)) := not_isD_of_ult (by omega) hnd2
-    obtain ⟨hnolf, hparse⟩ := parse_negzero (by omega) hm0 hz1 hnd'
-    refine exit_runs (fun m hm' => runs_trans (hT.short 2 0 _ m ⟨⟨hsp, hsaved, hdf, hkept, hdi, hinv, hrL, hk6⟩, ?_, ?_, by omega, hnolf, hparse⟩ (by omega) (by decide) ?_) (fun st hst => Runs.done (Or.inl hst)))
+    have hnd' : ¬ IsD (x.L[2]'(by lia)) := not_isD_of_ult (by lia) hnd2
+    obtain ⟨hnolf, hparse⟩ := parse_negzero (by lia) hm0 hz1 hnd'
+    refine exit_runs (fun m hm' => runs_trans (hT.short 2 0 _ m ⟨⟨hsp, hsaved, hdf, hkept, hdi, hinv, hrL, hk6⟩, ?_, ?_, by lia, hnolf, hparse⟩ (by lia) (by decide) ?_) (fun st hst => Runs.done (Or.inl hst)))
     · show s.regs.rdi.toBitVec + 2#64 = x.p + BitVec.ofNat 64 2
       rw [hdi]
     · rfl
@@ -245,7 +245,7 @@ theorem r_eight {k : Nat} (hk : XInfixAt code k) (x : LineArgs) (G : SepProp)
   ·
     xend
     exact hT.give _ _ (by first | exact Or.inl rfl | exact Or.inr (Or.inl rfl) | exact Or.inr (Or.inr rfl)) hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hdf hkept hm
-  · have h0 : x.L[0]'(by omega) ≠ 0x30#8 := by
+  · have h0 : x.L[0]'(by lia) ≠ 0x30#8 := by
       intro hz
       have h1 := (low8_eq_zero_iff h8).2 hz
       rw [← hax] at h1
@@ -254,12 +254,12 @@ theorem r_eight {k : Nat} (hk : XInfixAt code k) (x : LineArgs) (G : SepProp)
     have hbig : fold s.regs.rax.toBitVec = BitVec.ofNat 64 (val x.L 8) := by rw [hax]; exact fold_eight h8 hd
     rw [← fold.eq_1, hbig]
     xcut .test
-    · refine ⟨⟨hsp, hsaved, hdf, hkept, hdi, hinv, hrL, hk6⟩, 8, by omega, Nat.le_refl 8, ?_, hd, h0, rfl⟩
+    · refine ⟨⟨hsp, hsaved, hdf, hkept, hdi, hinv, hrL, hk6⟩, 8, by lia, Nat.le_refl 8, ?_, hd, h0, rfl⟩
       show s.regs.rdi.toBitVec + 8#64 = x.p + BitVec.ofNat 64 8
       rw [hdi]
     · exact hm
     · show x.L.length - _ < 2 ^ 64
-      omega
+      lia
 
 theorem r_test {k : Nat} (hk : XInfixAt code k) (x : LineArgs) (G : SepProp)
     (t : MachineData) (T : MachineState → Prop) (hT : Behind x t G T) :
@@ -269,10 +269,10 @@ theorem r_test {k : Nat} (hk : XInfixAt code k) (x : LineArgs) (G : SepProp)
   have hinv' := hinv
   obtain ⟨⟨e, he, hlen⟩, hL64⟩ := hinv'
   have r0 := rd_at (Q := Mem x G)
-    (addr := s.regs.rdx.toBitVec) j .W8 (by simp only [Mem]; xent) (by simp only [Width.bytes]; omega) hdx
-  have hdist : (s.regs.rdx.toBitVec - x.p).toNat = j := by rw [hdx]; exact off_toNat (by omega)
-  have hrd : X86WP.RdOK s.regs.rdx.toBitVec 1 := X86WP.RdOK.within hrL (by rw [hdist]; omega)
-  have he' : j ≤ e := digits_le_lf he (by omega) hd
+    (addr := s.regs.rdx.toBitVec) j .W8 (by simp only [Mem]; xent) (by simp only [Width.bytes]; lia) hdx
+  have hdist : (s.regs.rdx.toBitVec - x.p).toNat = j := by rw [hdx]; exact off_toNat (by lia)
+  have hrd : X86WP.RdOK s.regs.rdx.toBitVec 1 := X86WP.RdOK.within hrL (by rw [hdist]; lia)
+  have he' : j ≤ e := digits_le_lf he (by lia) hd
   xrun hk stops ["ps_id__val", "ps_id__long"]
   ·
     rename_i hnd19 hj19
@@ -281,8 +281,8 @@ theorem r_test {k : Nat} (hk : XInfixAt code k) (x : LineArgs) (G : SepProp)
       have hsub : (s.regs.rdx.toBitVec - s.regs.rdi.toBitVec).toNat = j := by rw [hdi]; exact hdist
       simp only [BitVec.ult, decide_eq_true_eq, hsub] at hj19
       exact hj19
-    obtain ⟨hnolf, hparse⟩ := parse_pos (n := j) (by omega) hj hd hnd (Or.inl h0)
-    exact exit_runs (fun m hm' => runs_trans (hT.long j _ m ⟨⟨hsp, hsaved, hdf, hkept, hdi, hinv, hrL, hk6⟩, hdx, hax, by omega, hnolf, hparse⟩ hj19' ⟨hj, hd, h0⟩ hm') (fun st hst => Runs.done (Or.inl hst)))
+    obtain ⟨hnolf, hparse⟩ := parse_pos (n := j) (by lia) hj hd hnd (Or.inl h0)
+    exact exit_runs (fun m hm' => runs_trans (hT.long j _ m ⟨⟨hsp, hsaved, hdf, hkept, hdi, hinv, hrL, hk6⟩, hdx, hax, by lia, hnolf, hparse⟩ hj19' ⟨hj, hd, h0⟩ hm') (fun st hst => Runs.done (Or.inl hst)))
   ·
     rename_i hnd19 hj19
     have hnd : ¬ IsD (x.L[j]) := not_isD_of_ult hj hnd19
@@ -290,20 +290,20 @@ theorem r_test {k : Nat} (hk : XInfixAt code k) (x : LineArgs) (G : SepProp)
       have hsub : (s.regs.rdx.toBitVec - s.regs.rdi.toBitVec).toNat = j := by rw [hdi]; exact hdist
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt, hsub] at hj19
       exact hj19
-    obtain ⟨hnolf, hparse⟩ := parse_pos (n := j) (by omega) hj hd hnd (Or.inl h0)
+    obtain ⟨hnolf, hparse⟩ := parse_pos (n := j) (by lia) hj hd hnd (Or.inl h0)
     have hlt : val x.L j < 10 ^ 19 :=
-      Nat.lt_of_lt_of_le (val_lt (by omega) hd) (Nat.pow_le_pow_right (by decide) hj19')
-    exact exit_runs (fun m hm' => runs_trans (hT.short j (val x.L j) _ m ⟨⟨hsp, hsaved, hdf, hkept, hdi, hinv, hrL, hk6⟩, hdx, hax, by omega, hnolf, hparse⟩ hj19' hlt hm') (fun st hst => Runs.done (Or.inl hst)))
+      Nat.lt_of_lt_of_le (val_lt (by lia) hd) (Nat.pow_le_pow_right (by decide) hj19')
+    exact exit_runs (fun m hm' => runs_trans (hT.short j (val x.L j) _ m ⟨⟨hsp, hsaved, hdf, hkept, hdi, hinv, hrL, hk6⟩, hdx, hax, by lia, hnolf, hparse⟩ hj19' hlt hm') (fun st hst => Runs.done (Or.inl hst)))
   ·
     rename_i hdig
     have hdj : IsD (x.L[j]) := isD_of_ult hj hdig
-    have hd' : ∀ i (hi : i < j + 1), IsD (x.L[i]'(by omega)) := by
+    have hd' : ∀ i (hi : i < j + 1), IsD (x.L[i]'(by lia)) := by
       intro i hi
       rcases Nat.lt_or_ge i j with h | h
       · exact hd i h
-      · have : i = j := by omega
+      · have : i = j := by lia
         subst this; exact hdj
-    have he'' : j + 1 ≤ e := digits_le_lf he (by omega) hd'
+    have he'' : j + 1 ≤ e := digits_le_lf he (by lia) hd'
     have hel : e < x.L.length := by
       rcases Nat.lt_or_ge e x.L.length with h | h
       · exact h
@@ -312,11 +312,11 @@ theorem r_test {k : Nat} (hk : XInfixAt code k) (x : LineArgs) (G : SepProp)
       rw [hdx, BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq; simp
     xcut .test
     · dsimp only [TestRegs, Frame]
-      refine ⟨⟨hsp, hsaved, hdf, hkept, hdi, hinv, hrL, hk6⟩, j + 1, by omega, by omega, h1, hd', h0, ?_⟩
+      refine ⟨⟨hsp, hsaved, hdf, hkept, hdi, hinv, hrL, hk6⟩, j + 1, by lia, by lia, h1, hd', h0, ?_⟩
       rw [digit_val hj hdj, hax, step_val, val_succ hj]
     · exact hm
     · show x.L.length - (s.regs.rdx.toBitVec + 1#64 - x.p).toNat < x.L.length - (s.regs.rdx.toBitVec - x.p).toNat
-      rw [h1, off_toNat (by omega), hdist]; omega
+      rw [h1, off_toNat (by lia), hdist]; lia
 
 /-- **The number is read**: from the entry to whatever stands behind `ps_id__val` and `ps_id__long`. -/
 theorem read {k : Nat} (hk : XInfixAt code k) (x : LineArgs) (G : SepProp) (t : MachineData) (T : MachineState → Prop) (hT : Behind x t G T)

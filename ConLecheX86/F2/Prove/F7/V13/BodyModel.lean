@@ -42,7 +42,7 @@ theorem body_lazy {σ : RState} (hab : a ≠ b) (he : e = false) (hf : σ.store.
 end Model
 
 /-- The stack pointer behind the frame of 40 bytes and the return cell. -/
-theorem sub40_ret (r : BitVec 64) : r + 8#64 = r - 40#64 + 48#64 := by bv_omega
+theorem sub40_ret (r : BitVec 64) : r + 8#64 = r - 40#64 + 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-- What the entry's tests leave for the copy of the shortcut that runs: the eager tower, or the plain tower and no free
 variable in either side. -/

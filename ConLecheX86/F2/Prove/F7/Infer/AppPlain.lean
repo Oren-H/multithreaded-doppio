@@ -55,7 +55,7 @@ theorem three_zero {e : Bool} {l : Nat} (hl : l < 2 ^ 16) (x : BitVec 32) :
       have h' := congrArg BitVec.toNat h
       rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h'
       have h'' : l % 2 ^ 64 % 2 ^ 16 = 0 := h'
-      omega
+      lia
     · rintro rfl; rfl
   · constructor
     · intro h; rw [h]; rfl
@@ -66,7 +66,7 @@ theorem three_zero {e : Bool} {l : Nat} (hl : l < 2 ^ 16) (x : BitVec 32) :
       have h3 := (BitVec.setWidth 16 (x >>> 16)).isLt
       apply BitVec.eq_of_toNat_eq
       show _ = 0
-      omega
+      lia
 
 /-- The parts of an arrow that names no variable from `k` on. -/
 theorem pi_bounded {st : Store} (hwf : st.WF) {ty dom body : Handle} (hv : st.viewE? ty = some (.forallE dom body)) {k : Nat}
@@ -110,7 +110,7 @@ theorem PlainArgs.cs {g : G W} (h : PlainArgs W y g) {i : Nat} (h32 : ∀ a ∈ 
 theorem PlainLoop.closed {g : G W} (h : PlainArgs W y g) (hwf : g.σ.store.WF) {ty : Handle} (h0 : g.σ.store.lbr ty = 0) (i : Nat) : PlainLoop W y g ty i :=
   ⟨h, fun E hE => by
     have h1 := Expr.looseBVarsBounded_iff.mp (ConLecheX86.Link.bounded_of_lbr hwf hE h0)
-    exact Expr.looseBVarsBounded_iff.mpr (by omega), fun _ => h0⟩
+    exact Expr.looseBVarsBounded_iff.mpr (by lia), fun _ => h0⟩
 
 /-- In a larger store, at any image and fuel. -/
 theorem PlainLoop.ext {g : G W} {ty : Handle} {i : Nat} (h : PlainLoop W y g ty i) (hwf : g.σ.store.WF) (hl : ArgsOK g.σ.store g.args) (ht : LiveE g.σ.store ty)
@@ -131,7 +131,7 @@ theorem PlainLoop.dom {g : G W} {ty dom body : Handle} {i : Nat} (h : PlainLoop 
     have h1 : g.σ.store.lbr ty = max (g.σ.store.lbr dom) (lbrPred (g.σ.store.lbr body)) := congrArg Hdr.lbr (ConLecheX86.Link.hdrD_of_viewE hwf hv)
     have h2 := h.start h0
     show g.σ.store.lbr dom = 0
-    omega⟩
+    lia⟩
 
 /-- **The body of the arrow, at the next argument.** -/
 theorem PlainLoop.next {g : G W} {ty dom body : Handle} {i : Nat} (h : PlainLoop W y g ty i) (hwf : g.σ.store.WF)

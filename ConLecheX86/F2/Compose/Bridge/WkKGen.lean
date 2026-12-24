@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.Prove.F11.Tier
 import ConLecheX86.Prove.F11.G0.Contracts
 import ConLecheX86.Prove.F11.G0.Contracts2
@@ -180,7 +180,7 @@ theorem inst1WC_wkK_of_inst1C (T : ConLecheX86.F2.Prove.F11.TierI) {nd nw : Nat}
 /-! ## The row's result -/
 
 theorem dropVarsK_meets (T : ConLecheX86.F2.Prove.F11.TierI) (G : TGen T.V) {nd nw : Nat} (hnd : 32 + nw ≤ nd)
-    {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.ib_drop_vars k)
+    {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.ib_drop_vars k)
     (hlz : ConLecheX86.F2.Prove.F10.Mk0.mkLZeroC.Meets 0 (Kraken.Labels.label! "st_mk_lzero"))
     (hso : ConLecheX86.F2.Prove.Store.MkSort.mkSortC.Meets 0 (Kraken.Labels.label! "st_mk_sort"))
     (hi1 : (ConLecheX86.F2.Prove.F11.Dread.inst1C T nw).Meets 0 (Kraken.Labels.label! "inst1_m")) :

@@ -83,7 +83,7 @@ theorem x15b_root_C1nK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : 
       have hm0 : ms = [] := by
         rcases hml with hml | hml
         · have := congrArg BitVec.toNat (h26.symm.trans hz)
-          rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)] at this
+          rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)] at this
           exact List.eq_nil_of_length_eq_zero (by simpa using this)
         · exact hml
       have hweq0 : WalkEq x w.k w.seen w.acc [] := by
@@ -98,17 +98,17 @@ theorem x15b_root_C1nK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : 
       have hq4 : q + 4 ≤ x.d.top := by
         rw [show im.fw.getD 29 0#64 = BitVec.ofNat 64 (x.d.top - q) from h29] at h4
         simp only [BitVec.ult_eq_decide, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_ofNat] at h4
-        omega
-      have a0 : (x.d.bb + BitVec.ofNat 64 (8 * q) - x.d.bb).toNat = 8 * q := x15b_offK _ _ (by omega)
+        lia
+      have a0 : (x.d.bb + BitVec.ofNat 64 (8 * q) - x.d.bb).toNat = 8 * q := x15b_offK _ _ (by lia)
       have a16 : (x.d.bb + BitVec.ofNat 64 (8 * q) + 16#64 - x.d.bb).toNat = 8 * q + 16 :=
-        x15b_off2K _ _ _ (by omega)
+        x15b_off2K _ _ _ (by lia)
       have a20 : (x.d.bb + BitVec.ofNat 64 (8 * q) + 20#64 - x.d.bb).toNat = 8 * q + 20 :=
-        x15b_off2K _ _ _ (by omega)
-      have a0' : (BitVec.ofNat 64 (8 * q)).toNat = 8 * q := by rw [BitVec.toNat_ofNat]; omega
+        x15b_off2K _ _ _ (by lia)
+      have a0' : (BitVec.ofNat 64 (8 * q)).toNat = 8 * q := by rw [BitVec.toNat_ofNat]; lia
       have a16' : (BitVec.ofNat 64 (8 * q) + 16#64).toNat = 8 * (q + 2) := by
-        simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+        simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
       have a20' : (BitVec.ofNat 64 (8 * q) + 20#64).toNat = 8 * (q + 2) + 4 := by
-        simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+        simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
       have e29' : im.fw.getD 29 0#64 = BitVec.ofNat 64 (x.d.top - q) := h29
       rw [e25]
       have E1 := fun (_ : Unit) => (⟨hsel, hws, hweq, hsp, h14, h15, hdf, hm6, hmn, hn28, ht30, hgi, hkM, hik, htgk,
@@ -137,15 +137,15 @@ theorem x15b_root_C1nK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : 
           exfalso
           simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
             true_and, and_true, ↓reduceIte] at hne
-          rw [e17', show R0Of x g - (dsCur x og w).length = 0 by omega] at hne
+          rw [e17', show R0Of x g - (dsCur x og w).length = 0 by lia] at hne
           exact absurd hne (by decide)
   · exfalso
     have z : im.fw.getD 27 0#64 = 0#64 := hsel.2
     have e : im.fw.getD 27 0#64 = BitVec.ofNat 64 j := h27
     rw [e] at z
     have := congrArg BitVec.toNat z
-    rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)] at this
+    rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)] at this
     simp at this
-    omega
+    lia
 
 end ConLecheX86.F2.Prove.F10.HoistC16

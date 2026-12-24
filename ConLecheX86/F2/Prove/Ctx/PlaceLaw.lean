@@ -134,19 +134,19 @@ theorem getD_set64_at (L : List (BitVec 64)) (i j : Nat) (v : BitVec 64) (h : i 
 /-- **A place that has no number gets the next one.** -/
 theorem PlaceTab.number (h : PlaceTab st l ser sers tab) {q : Nat} (hq : q < 65536) (hw : ser.toNat + 1 < 2 ^ 64) :
     PlaceTab st l (ser + 1#64) (sers.set q (ser + 1#64)) tab := by
-  have e : (ser + 1#64).toNat = ser.toNat + 1 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  have e : (ser + 1#64).toNat = ser.toNat + 1 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hl : q < sers.length := by rw [h.lenS]; exact hq
   refine ⟨by rw [List.length_set]; exact h.lenS, h.lenT, fun p hp => ?_, fun i hi hk => ?_, fun i hi hk hp hn => ?_⟩
   · rw [getD_set64_at _ _ _ _ hl]
     split
     · exact Nat.le_refl _
-    · rw [e]; have := h.serLe p hp; omega
+    · rw [e]; have := h.serLe p hp; lia
   · obtain ⟨h1, h2, h3⟩ := h.slot i hi hk
-    exact ⟨h1, h2, by rw [e]; omega⟩
+    exact ⟨h1, h2, by rw [e]; lia⟩
   · rw [getD_set64_at _ _ _ _ hl] at hn
     split at hn
     · obtain ⟨-, -, h3⟩ := h.slot i hi hk
-      rw [e] at hn; omega
+      rw [e] at hn; lia
     · exact h.claim i hi hk hp hn
 
 /-- **A slot is written** with the number that its place has. -/
@@ -155,23 +155,23 @@ theorem PlaceTab.put (h : PlaceTab st l ser sers tab) {i e q : Nat} {w : BitVec 
   have hl := h.lenT
   have g0 : ∀ j, ((tab.set (2 * i) w).set (2 * i + 1) (sers.getD q 0#64)).getD (2 * j) 0#64 = if j = i then w else tab.getD (2 * j) 0#64 := by
     intro j
-    rw [getD_set64_at _ _ _ _ (by rw [List.length_set]; omega), if_neg (by omega), getD_set64_at _ _ _ _ (by omega)]
+    rw [getD_set64_at _ _ _ _ (by rw [List.length_set]; lia), if_neg (by lia), getD_set64_at _ _ _ _ (by lia)]
     by_cases e : j = i
-    · rw [if_pos (by omega), if_pos e]
-    · rw [if_neg (by omega), if_neg e]
+    · rw [if_pos (by lia), if_pos e]
+    · rw [if_neg (by lia), if_neg e]
   have g1 : ∀ j, ((tab.set (2 * i) w).set (2 * i + 1) (sers.getD q 0#64)).getD (2 * j + 1) 0#64 = if j = i then sers.getD q 0#64 else tab.getD (2 * j + 1) 0#64 := by
     intro j
-    rw [getD_set64_at _ _ _ _ (by rw [List.length_set]; omega)]
+    rw [getD_set64_at _ _ _ _ (by rw [List.length_set]; lia)]
     by_cases e : j = i
-    · rw [if_pos (by omega), if_pos e]
-    · rw [if_neg (by omega), if_neg e, getD_set64_at _ _ _ _ (by omega), if_neg (by omega)]
+    · rw [if_pos (by lia), if_pos e]
+    · rw [if_neg (by lia), if_neg e, getD_set64_at _ _ _ _ (by lia), if_neg (by lia)]
   have k0 : ∀ j, pKey ((tab.set (2 * i) w).set (2 * i + 1) (sers.getD q 0#64)) j = if j = i then e else pKey tab j := by
     intro j; unfold pKey; rw [g0]; split
-    · rw [hw]; omega
+    · rw [hw]; lia
     · rfl
   have p0 : ∀ j, pPlc ((tab.set (2 * i) w).set (2 * i + 1) (sers.getD q 0#64)) j = if j = i then q else pPlc tab j := by
     intro j; unfold pPlc; rw [g0]; split
-    · rw [hw]; omega
+    · rw [hw]; lia
     · rfl
   have n0 : ∀ j, pNum ((tab.set (2 * i) w).set (2 * i + 1) (sers.getD q 0#64)) j = if j = i then (sers.getD q 0#64).toNat else pNum tab j := by
     intro j; unfold pNum; rw [g1]; split <;> rfl

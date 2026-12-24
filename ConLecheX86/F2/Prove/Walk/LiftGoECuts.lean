@@ -146,11 +146,11 @@ omit [XHost] in
 theorem room3 (r : BitVec 64) {dd : Nat} (h : 24 ≤ dd) (hd : dd < 2 ^ 64) :
     memRegion (r - BitVec.ofNat 64 dd) dd = memRegion (r - 8#64) 8 ∗ (memRegion (r - 16#64) 8 ∗
       (memRegion (r - 24#64) 8 ∗ memRegion (r - 24#64 - BitVec.ofNat 64 (dd - 24)) (dd - 24))) := by
-  rw [region_top_split (n := 8) (by omega) hd, show r - BitVec.ofNat 64 8 = r - 8#64 from rfl,
-    region_top_split (r := r - 8#64) (n := 8) (by omega) (by omega),
-    show r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 by bv_omega,
-    region_top_split (r := r - 16#64) (n := 8) (by omega) (by omega),
-    show r - 16#64 - BitVec.ofNat 64 8 = r - 24#64 by bv_omega, show dd - 8 - 8 - 8 = dd - 24 by omega]
+  rw [region_top_split (n := 8) (by lia) hd, show r - BitVec.ofNat 64 8 = r - 8#64 from rfl,
+    region_top_split (r := r - 8#64) (n := 8) (by lia) (by lia),
+    show r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    region_top_split (r := r - 16#64) (n := 8) (by lia) (by lia),
+    show r - 16#64 - BitVec.ofNat 64 8 = r - 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show dd - 8 - 8 - 8 = dd - 24 by lia]
 
 /-- The stack below a call made with the three words pushed. -/
 theorem stk32 {dd : Nat} {r r' : BitVec 64} (h : StackAt dd r) (h32 : 32 ≤ dd) (hd : dd < 2 ^ 64)
@@ -159,8 +159,8 @@ theorem stk32 {dd : Nat} {r r' : BitVec 64} (h : StackAt dd r) (h32 : 32 ≤ dd)
   have e : ((r - 32#64 - BitVec.ofNat 64 (dd - 32)) - (r - BitVec.ofNat 64 dd)).toNat = 0 := by
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
     have := r.isLt
-    omega
-  exact ⟨h.1.within (by rw [e]; omega), h.2.within (by rw [e]; omega)⟩
+    lia
+  exact ⟨h.1.within (by rw [e]; lia), h.2.within (by rw [e]; lia)⟩
 
 /-! ## The two ends -/
 
@@ -201,11 +201,11 @@ theorem edge_of_ne {x : LiftEArgs} (hok : StoreImgOK2 x.st x.img) {c : Nat} (hd 
       have e0 : (0 : BitVec 32) = 0#32 := rfl
       rw [e0] at he
       have := (x.img.us.getD c 0#32).isLt
-      omega
+      lia
     rw [h2] at h; exact absurd h (by decide)
   have h3 : x.st.lbr c < 65536 := by
     rw [← hr]; unfold ConLecheX86.Prove.Store.fld; exact Nat.mod_lt _ (by decide)
-  have h4 : x.st.lbr c < satLbr := by simp only [satLbr]; omega
+  have h4 : x.st.lbr c < satLbr := by simp only [satLbr]; lia
   have h5 : x.st.lbr c ≤ satLbr := Nat.le_of_lt h4
   simp [lbrCut, h4, h5]
 
@@ -245,23 +245,23 @@ theorem ask_kid {dd : Nat} (ih : Below dd) {aw : Width} {tgt : RelRegOrMem} {res
   have hge := h3.lim
   have hal := hx.al
   have hd := hx.d64
-  have h32 : 32 ≤ dd := by omega
+  have h32 : 32 ≤ dd := by lia
   have hc32 : c < 2 ^ 32 := (ConLecheX86.F2.Prove.Store.MkApp.kid_facts2 hx.img hdec).2.2
-  have hsp : s.regs.rsp.toBitVec - 8 = t.regs.rsp.toBitVec - 32#64 := by rw [h3.rsp]; bv_omega
+  have hsp : s.regs.rsp.toBitVec - 8 = t.regs.rsp.toBitVec - 32#64 := by rw [h3.rsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   refine wpS_callR' (x := x.kid ws) (D := dd - 24)
     (F := (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((t.regs.rsp.toBitVec - 8#64) ↦₆₄ keyE t) ∗
       ((t.regs.rsp.toBitVec - 16#64) ↦₆₄ addrE x t) ∗ ((t.regs.rsp.toBitVec - 24#64) ↦₆₄ t.regs.rbx.toBitVec) ∗ R)
-    htgt (ih (dd - 32) (by omega)) (by omega) (by omega) ?_ ?_ h3.df ?_ ?_ ?_ ?_ ?_
+    htgt (ih (dd - 32) (by lia)) (by lia) (by lia) ?_ ?_ h3.df ?_ ?_ ?_ ?_ ?_
   · refine entails_trans hmem ?_
     simp only [Mem3, Cells, liftGoEC, LiftEArgs.kid, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     rw [h3.rsp, h3.r14, h3.r15]
     xent
-  · rw [h3.rsp]; bv_omega
+  · rw [h3.rsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · simp only [liftGoEC, LiftEArgs.kid, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     refine ⟨hx.img, by rw [hdi]; exact hc32, by rw [hdi]; exact hdec, hw.len, hx.nw, hw.memo, hw.stamps, hx.lim, ?_⟩
     intro _
     rw [hsp]
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · intro s' _ m hm
     obtain ⟨ws', ⟨-, hst, hlen, hmemo, hstmp, hlive⟩, hm'⟩ := sat_open1 hm
     simp only [LiftEArgs.kid, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64] at hst hmemo hstmp hlive

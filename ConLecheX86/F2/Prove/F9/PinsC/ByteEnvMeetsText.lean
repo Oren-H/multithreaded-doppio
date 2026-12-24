@@ -12,7 +12,7 @@ namespace ConLecheX86.F2.Prove.F9.PinsC
 
 variable [XHost]
 variable (T : Tables2) {entry : Int64}
-open ConLecheX86.Text.Version26
+open ConLecheX86.Text.Version29
 variable {k ks kp kl ke ki kz : Nat}
 
 theorem nat_lit_ok_check (hk : XInfixAt fn.byte_env k) (hs : XInfixAt fn.nat_shape ks)

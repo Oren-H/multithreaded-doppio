@@ -42,7 +42,7 @@ theorem pinHit_false {st : Store} {k : QuotKind} {cv : CValH} (h : quotLiftedH s
 omit [XHost] in
 /-- The pinned record of `quotPin k` is at `S + 10112 + 128 k.slot`. -/
 theorem rec_off (k : QuotKind) : 8192 + 4 * recBase (11 + k.slot) = 10112 + 128 * k.slot := by
-  rw [recBase_eq]; omega
+  rw [recBase_eq]; lia
 
 /-! ## The stack frame: four pushes, a pad of 8 bytes, a call's return cell -/
 
@@ -57,16 +57,16 @@ theorem region48 (r : BitVec 64) :
     show (32 : Nat) = 8 + 24 from rfl, memRegion_split _ 8 24 (by decide),
     show (24 : Nat) = 8 + 16 from rfl, memRegion_split _ 8 16 (by decide),
     show (16 : Nat) = 8 + 8 from rfl, memRegion_split _ 8 8 (by decide)]
-  have e1 : r - BitVec.ofNat 64 (8 + (8 + (8 + (8 + (8 + 8))))) = r - 48#64 := by bv_omega
-  have e2 : r - BitVec.ofNat 64 (8 + (8 + (8 + (8 + (8 + 8))))) + BitVec.ofNat 64 8 = r - 40#64 := by bv_omega
+  have e1 : r - BitVec.ofNat 64 (8 + (8 + (8 + (8 + (8 + 8))))) = r - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : r - BitVec.ofNat 64 (8 + (8 + (8 + (8 + (8 + 8))))) + BitVec.ofNat 64 8 = r - 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e3 : r - BitVec.ofNat 64 (8 + (8 + (8 + (8 + (8 + 8))))) + BitVec.ofNat 64 8 + BitVec.ofNat 64 8 =
-      r - 32#64 := by bv_omega
+      r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e4 : r - BitVec.ofNat 64 (8 + (8 + (8 + (8 + (8 + 8))))) + BitVec.ofNat 64 8 + BitVec.ofNat 64 8 +
-      BitVec.ofNat 64 8 = r - 24#64 := by bv_omega
+      BitVec.ofNat 64 8 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e5 : r - BitVec.ofNat 64 (8 + (8 + (8 + (8 + (8 + 8))))) + BitVec.ofNat 64 8 + BitVec.ofNat 64 8 +
-      BitVec.ofNat 64 8 + BitVec.ofNat 64 8 = r - 16#64 := by bv_omega
+      BitVec.ofNat 64 8 + BitVec.ofNat 64 8 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e6 : r - BitVec.ofNat 64 (8 + (8 + (8 + (8 + (8 + 8))))) + BitVec.ofNat 64 8 + BitVec.ofNat 64 8 +
-      BitVec.ofNat 64 8 + BitVec.ofNat 64 8 + BitVec.ofNat 64 8 = r - 8#64 := by bv_omega
+      BitVec.ofNat 64 8 + BitVec.ofNat 64 8 + BitVec.ofNat 64 8 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e6, e5, e4, e3, e2, e1]
 
 omit [XHost] in

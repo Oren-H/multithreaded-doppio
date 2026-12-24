@@ -73,16 +73,16 @@ theorem r_out {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_ins
   obtain ⟨hsa, -, -, -, hwT⟩ := id hacc
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hlim, hrsp, -, -⟩ := id hargs
   simp only at hsa hwT hrsp
-  have hdd48 : 48 + dm ≤ dd := by have := hrsp hg; omega
+  have hdd48 : 48 + dm ≤ dd := by have := hrsp hg; lia
   have hr32 : r < 2 ^ 32 := run_lt32 (t := t.noMem) hc hargs hrun
   replace hwT : WrOK (s.regs.r14.toBitVec + oWn) (8 * wnWords) := by rw [h14]; exact hwT
   have hrd : RdOK s.regs.rsp.toBitVec 32 := by
-    have := StackOK.rd hstk hdd (j := 24) (n := 32) (by omega) (by omega)
+    have := StackOK.rd hstk hdd (j := 24) (n := 32) (by lia) (by lia)
     rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 24 = s.regs.rsp.toBitVec by rw [hsp]] at this
   have e24 : t.regs.rsp.toBitVec - 24#64 = s.regs.rsp.toBitVec := hsp.symm
-  have e16 : t.regs.rsp.toBitVec - 16#64 = s.regs.rsp.toBitVec + 8#64 := by rw [hsp]; bv_omega
-  have e8 : t.regs.rsp.toBitVec - 8#64 = s.regs.rsp.toBitVec + 16#64 := by rw [hsp]; bv_omega
-  have e0 : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 24#64 := by rw [hsp]; bv_omega
+  have e16 : t.regs.rsp.toBitVec - 16#64 = s.regs.rsp.toBitVec + 8#64 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e8 : t.regs.rsp.toBitVec - 8#64 = s.regs.rsp.toBitVec + 16#64 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e0 : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 24#64 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hsl := ConLecheX86.F2.Prove.Walk.Wn.slotN_lt (keyOf x t)
   have hwn : c.ws.nst.wn.length = wnWords := hc.memo.1.len
   have hres : (BitVec.setWidth 32 s.regs.rax.toBitVec).toNat = r := by
@@ -99,13 +99,13 @@ theorem r_out {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_ins
   refine go_ret (v := ra.toBitVec) hdd (St.put x t c (BitVec.setWidth 32 s.regs.rax.toBitVec)) ?_ hdf
     ⟨rfl, hbp, h12, h13, h14, h15⟩ hkept ?_ ?_ ?_
   · show s.regs.rsp.toBitVec + 32#64 = _
-    rw [e0]; bv_omega
+    rw [e0]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · show Run x t s.regs.rax.toBitVec.toNat c.st
     rw [hax]; exact hrun
   · exact StOK.put (t := t.noMem) hc hargs hrun hres
   · rw [← e0, ← e16, ← e8, ← e24, h14, h15] at hm
     refine Satisfies.mono (sepConj_mono_right (sepConj_mono_left
-      (fold3 (r0 := t.regs.rsp.toBitVec) (a := keyOf x t) (b := slotAddr x t) (c := t.regs.rbx.toBitVec) (by omega) hdd))) ?_
+      (fold3 (r0 := t.regs.rsp.toBitVec) (a := keyOf x t) (b := slotAddr x t) (c := t.regs.rbx.toBitVec) (by lia) hdd))) ?_
     simp only [cellsAt, WalkCellsM, WalkCells, OldPart, hpw]
     simp only [St.put, MemN.put]
     xsep hm
@@ -124,19 +124,19 @@ theorem r_out3 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
   obtain ⟨⟨hsp, h13, h14, h15, hdf, hkept⟩, hg, hax, hrun, hc⟩ := hpre
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hlim, hrsp, -⟩ := id hargs
   simp only at hrsp
-  have hdd48 : 48 + dm ≤ dd := by have := hrsp hg; omega
+  have hdd48 : 48 + dm ≤ dd := by have := hrsp hg; lia
   have hrd : RdOK s.regs.rsp.toBitVec 48 := by
-    have := StackOK.rd hstk hdd (j := 40) (n := 48) (by omega) (by omega)
+    have := StackOK.rd hstk hdd (j := 40) (n := 48) (by lia) (by lia)
     rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 40 = s.regs.rsp.toBitVec by rw [hsp]] at this
   have e40 : t.regs.rsp.toBitVec - 40#64 = s.regs.rsp.toBitVec := hsp.symm
-  have e32 : t.regs.rsp.toBitVec - 32#64 = s.regs.rsp.toBitVec + 8#64 := by rw [hsp]; bv_omega
+  have e32 : t.regs.rsp.toBitVec - 32#64 = s.regs.rsp.toBitVec + 8#64 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   simp only [frame5, cellsAt, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
   rw [e40, e32]
   xrun hk
   xcut (.out c r)
-  · exact ⟨⟨by rw [hsp]; bv_omega, rfl, rfl, h13, h14, h15, hdf, hkept⟩, hg, hax, hrun, hc⟩
+  · exact ⟨⟨by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), rfl, rfl, h13, h14, h15, hdf, hkept⟩, hg, hax, hrun, hc⟩
   · refine Satisfies.mono (sepConj_mono_left (frame5_frame3 (bp := t.regs.rbp.toBitVec) (r12 := t.regs.r12.toBitVec)
-      (by omega) hdd)) ?_
+      (by lia) hdd)) ?_
     simp only [frame5, cellsAt, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells] at hm ⊢
     rw [e40, e32]
     xsep hm

@@ -44,7 +44,7 @@ theorem meets_of_regions {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_nest
     (restrictC (ncsC T EL nd) (RootP T root Fb)).Meets 0 (Kraken.Labels.label! "ib_nest_ctors") := by
   obtain ⟨k2, hk2⟩ := ConLecheX86.F2.Prove.F11.Nest.PosFileCode.at_ib_nest_ctors hk
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal0, hdf, _⟩ := hcall
   simp only [BitVec.ofNat_eq_ofNat, BitVec.sub_zero, memRegion_zero, emp_sepConj] at hmem
   rw [restrict_outcome]

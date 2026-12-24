@@ -317,10 +317,10 @@ theorem stack_top {dd n : Nat} {r : BitVec 64} (h : StackAt dd r) (hn : n ≤ dd
     intro j _
     have := r.isLt
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   refine ⟨fun j hj => ?_, fun j hj => ?_⟩
-  · have := h.1 (dd - n + j) (by omega); rwa [key j hj] at this
-  · have := h.2 (dd - n + j) (by omega); rwa [key j hj] at this
+  · have := h.1 (dd - n + j) (by lia); rwa [key j hj] at this
+  · have := h.2 (dd - n + j) (by lia); rwa [key j hj] at this
 
 omit [XHost] in
 theorem addr_sub {r : BitVec 64} {a b : Nat} (hab : a ≤ b) (hb : b < 2 ^ 64) :
@@ -328,16 +328,16 @@ theorem addr_sub {r : BitVec 64} {a b : Nat} (hab : a ≤ b) (hb : b < 2 ^ 64) :
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
   have := r.isLt
-  rw [Nat.mod_eq_of_lt (by omega : a < 2 ^ 64), Nat.mod_eq_of_lt (by omega : b - a < 2 ^ 64),
+  rw [Nat.mod_eq_of_lt (by lia : a < 2 ^ 64), Nat.mod_eq_of_lt (by lia : b - a < 2 ^ 64),
     Nat.mod_eq_of_lt hb]
-  omega
+  lia
 
 /-- A callee's stack `j` bytes below the entry's return cell, inside the entry's reservation. -/
 theorem stack_kid {dd j : Nat} {r0 r' : BitVec 64} (h : StackAt dd r0) (hj : j ≤ dd) (hd : dd < 2 ^ 64)
     (he : r' = r0 - BitVec.ofNat 64 j) : StackAt (dd - j) r' := by
   subst he
   have e : r0 - BitVec.ofNat 64 j - BitVec.ofNat 64 (dd - j) = r0 - BitVec.ofNat 64 dd := addr_sub hj hd
-  refine ⟨h.1.within ?_, h.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> omega
+  refine ⟨h.1.within ?_, h.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> lia
 
 /-! ## The memo key and slot -/
 
@@ -352,13 +352,13 @@ theorem rfvKey_inj {e c e' c' : Nat} (he : e < 2 ^ 32) (hc : c < 2 ^ 32) (he' : 
     (h : rfvKey e c = rfvKey e' c') : e = e' ∧ c = c' := by
   have := congrArg BitVec.toNat h
   simp only [rfvKey, BitVec.toNat_ofNat] at this
-  rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at this
-  omega
+  rw [Nat.mod_eq_of_lt (by lia), Nat.mod_eq_of_lt (by lia)] at this
+  lia
 
 omit [XHost] in
 theorem slotIx_lt (t : MachineData) : 2 * slotIx t + 1 < aWords := by
   have := slotOf_lt (keyOf t)
-  unfold slotIx kslot rfvKind; simp only [kSlots, aWords, kWords] at *; omega
+  unfold slotIx kslot rfvKind; simp only [kSlots, aWords, kWords] at *; lia
 
 end ConLecheX86.F2.Prove.F11.Rfv.GoM
 
@@ -401,14 +401,14 @@ theorem wpS_pure [XHost] {φ : Prop} {p : Program} {Q : MachineData → Prop} {E
 theorem dec_bounds [XHost] {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {r : Nat} (hd : (st.decodeE r).isSome) :
     1 ≤ r ∧ r < 2 ^ 32 ∧ r < img.us.length := by
   have h2 := MkApp.kid_facts2 hok hd
-  exact ⟨by have := h2.1; omega, h2.2.2, by have := h2.2.1; omega⟩
+  exact ⟨by have := h2.1; lia, h2.2.2, by have := h2.2.1; lia⟩
 
 theorem split16 [XHost] (r : BitVec 64) {dd : Nat} (h16 : 16 ≤ dd) (hd : dd < 2 ^ 64) :
     memRegion (r - BitVec.ofNat 64 dd) dd =
       memRegion (r - 8#64) 8 ∗ (memRegion (r - 16#64) 8 ∗ memRegion (r - 16#64 - BitVec.ofNat 64 (dd - 16)) (dd - 16)) := by
-  rw [region_top_split (n := 8) (by omega) hd, show r - BitVec.ofNat 64 8 = r - 8#64 from rfl,
-    region_top_split (r := r - 8#64) (n := 8) (by omega) (by omega), show r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 by bv_omega,
-    show dd - 8 - 8 = dd - 16 by omega]
+  rw [region_top_split (n := 8) (by lia) hd, show r - BitVec.ofNat 64 8 = r - 8#64 from rfl,
+    region_top_split (r := r - 8#64) (n := 8) (by lia) (by lia), show r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show dd - 8 - 8 = dd - 16 by lia]
 
 /-- The slot address of a visit, as a number. -/
 theorem slotAddr_toNat {V : Tables2} (x : RA V) (t : MachineData) (hw : x.wbase.toNat + 8 * aWords ≤ 2 ^ 64) :
@@ -418,7 +418,7 @@ theorem slotAddr_toNat {V : Tables2} (x : RA V) (t : MachineData) (hw : x.wbase.
   simp only [kSlots, aWords, kWords] at *
   rw [BitVec.toNat_add, BitVec.toNat_ofNat]
   have := x.wbase.isLt
-  omega
+  lia
 
 /-- The key register of a visit. -/
 theorem key_of {s t : MachineData} (hdi : s.regs.rdi = t.regs.rdi) (h12 : s.regs.r12 = t.regs.r12)

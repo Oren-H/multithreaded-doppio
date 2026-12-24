@@ -36,7 +36,7 @@ theorem r_clong {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp)
   have hkpos := var_klen_pos hvar
   have hw33 := var_words_lt hvar hfit
   have hu := var_units hvar
-  have hci : x.img.top + 1 < x.img.us.length := by omega
+  have hci : x.img.top + 1 < x.img.us.length := by lia
   have htop := hok.top
   obtain ⟨us', hus⟩ : ∃ us', x.img.us.set (x.img.top + 1) (left d) = us' := ⟨_, rfl⟩
   have hU : Cnt x.img.us x.img.top (left d) us' := hus ▸ Cnt.of hci _
@@ -45,55 +45,55 @@ theorem r_clong {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp)
   have hcx : (s.regs.rcx.toBitVec + 4#64).toNat = genOff x.v + 1 + (j + 4) := by
     rw [BitVec.toNat_add, hrcx]
     simp only [BitVec.toNat_ofNat]
-    omega
+    lia
   have hdx : (s.regs.rcx.toBitVec + 8#64).toNat = genOff x.v + 1 + (j + 4) + 4 := by
     rw [BitVec.toNat_add, hrcx]
     simp only [BitVec.toNat_ofNat]
-    omega
-  have hcb0 := cmp_bound hg hok.wf2 hok.arena hp hcand hvar hfit hwl hs hlow htag (j := j + 0) (by omega) (Or.inr hw0)
-  have oA0 : (s.regs.r11.toBitVec + s.regs.rcx.toBitVec * 8#64 - s.regs.r15.toBitVec).toNat = 4 * (x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (j + 0))) := off_r9 hr11 hrcx (by omega)
-  have oB0 : (s.regs.r9.toBitVec + s.regs.rcx.toBitVec * 8#64 - s.regs.r15.toBitVec).toNat = 4 * (x.img.top + 2 * (genOff x.v + 1 + (j + 0))) := off_r9 hr9 hrcx (by omega)
+    lia
+  have hcb0 := cmp_bound hg hok.wf2 hok.arena hp hcand hvar hfit hwl hs hlow htag (j := j + 0) (by lia) (Or.inr hw0)
+  have oA0 : (s.regs.r11.toBitVec + s.regs.rcx.toBitVec * 8#64 - s.regs.r15.toBitVec).toNat = 4 * (x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (j + 0))) := off_r9 hr11 hrcx (by lia)
+  have oB0 : (s.regs.r9.toBitVec + s.regs.rcx.toBitVec * 8#64 - s.regs.r15.toBitVec).toNat = 4 * (x.img.top + 2 * (genOff x.v + 1 + (j + 0))) := off_r9 hr9 hrcx (by lia)
   have hA0 : u64At us' (x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (j + 0))) = u64At x.img.us (x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (j + 0))) :=
-    hU.u64 (by omega) (by omega)
+    hU.u64 (by lia) (by lia)
   have hB0 : u64At us' (x.img.top + 2 * (genOff x.v + 1 + (j + 0))) = u64At x.img.us (x.img.top + 2 * (genOff x.v + 1 + (j + 0))) :=
-    hU.u64 (by omega) (by omega)
-  have bA0 : x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (j + 0)) + 1 < us'.length := by omega
-  have bB0 : x.img.top + 2 * (genOff x.v + 1 + (j + 0)) + 1 < us'.length := by omega
-  have rA0 : RdOK (s.regs.r11.toBitVec + s.regs.rcx.toBitVec * 8#64) 8 := RdOK.within hB (by rw [oA0]; omega)
-  have rB0 : RdOK (s.regs.r9.toBitVec + s.regs.rcx.toBitVec * 8#64) 8 := RdOK.within hB (by rw [oB0]; omega)
-  have hcb1 := cmp_bound hg hok.wf2 hok.arena hp hcand hvar hfit hwl hs hlow htag (j := j + 1) (by omega) (Or.inr hw0)
-  have oA1 : (s.regs.r11.toBitVec + s.regs.rcx.toBitVec * 8#64 + 8#64 - s.regs.r15.toBitVec).toNat = 4 * (x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (j + 1))) := by have h := off_disp (m := 1) hr11 hrcx (by omega); rw [show (8#64 : BitVec 64) = BitVec.ofNat 64 (8 * 1) from rfl, h]; omega
-  have oB1 : (s.regs.r9.toBitVec + s.regs.rcx.toBitVec * 8#64 + 8#64 - s.regs.r15.toBitVec).toNat = 4 * (x.img.top + 2 * (genOff x.v + 1 + (j + 1))) := by have h := off_disp (m := 1) hr9 hrcx (by omega); rw [show (8#64 : BitVec 64) = BitVec.ofNat 64 (8 * 1) from rfl, h]; omega
+    hU.u64 (by lia) (by lia)
+  have bA0 : x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (j + 0)) + 1 < us'.length := by lia
+  have bB0 : x.img.top + 2 * (genOff x.v + 1 + (j + 0)) + 1 < us'.length := by lia
+  have rA0 : RdOK (s.regs.r11.toBitVec + s.regs.rcx.toBitVec * 8#64) 8 := RdOK.within hB (by rw [oA0]; lia)
+  have rB0 : RdOK (s.regs.r9.toBitVec + s.regs.rcx.toBitVec * 8#64) 8 := RdOK.within hB (by rw [oB0]; lia)
+  have hcb1 := cmp_bound hg hok.wf2 hok.arena hp hcand hvar hfit hwl hs hlow htag (j := j + 1) (by lia) (Or.inr hw0)
+  have oA1 : (s.regs.r11.toBitVec + s.regs.rcx.toBitVec * 8#64 + 8#64 - s.regs.r15.toBitVec).toNat = 4 * (x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (j + 1))) := by have h := off_disp (m := 1) hr11 hrcx (by lia); rw [show (8#64 : BitVec 64) = BitVec.ofNat 64 (8 * 1) from rfl, h]; lia
+  have oB1 : (s.regs.r9.toBitVec + s.regs.rcx.toBitVec * 8#64 + 8#64 - s.regs.r15.toBitVec).toNat = 4 * (x.img.top + 2 * (genOff x.v + 1 + (j + 1))) := by have h := off_disp (m := 1) hr9 hrcx (by lia); rw [show (8#64 : BitVec 64) = BitVec.ofNat 64 (8 * 1) from rfl, h]; lia
   have hA1 : u64At us' (x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (j + 1))) = u64At x.img.us (x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (j + 1))) :=
-    hU.u64 (by omega) (by omega)
+    hU.u64 (by lia) (by lia)
   have hB1 : u64At us' (x.img.top + 2 * (genOff x.v + 1 + (j + 1))) = u64At x.img.us (x.img.top + 2 * (genOff x.v + 1 + (j + 1))) :=
-    hU.u64 (by omega) (by omega)
-  have bA1 : x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (j + 1)) + 1 < us'.length := by omega
-  have bB1 : x.img.top + 2 * (genOff x.v + 1 + (j + 1)) + 1 < us'.length := by omega
-  have rA1 : RdOK (s.regs.r11.toBitVec + s.regs.rcx.toBitVec * 8#64 + 8#64) 8 := RdOK.within hB (by rw [oA1]; omega)
-  have rB1 : RdOK (s.regs.r9.toBitVec + s.regs.rcx.toBitVec * 8#64 + 8#64) 8 := RdOK.within hB (by rw [oB1]; omega)
-  have hcb2 := cmp_bound hg hok.wf2 hok.arena hp hcand hvar hfit hwl hs hlow htag (j := j + 2) (by omega) (Or.inr hw0)
-  have oA2 : (s.regs.r11.toBitVec + s.regs.rcx.toBitVec * 8#64 + 16#64 - s.regs.r15.toBitVec).toNat = 4 * (x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (j + 2))) := by have h := off_disp (m := 2) hr11 hrcx (by omega); rw [show (16#64 : BitVec 64) = BitVec.ofNat 64 (8 * 2) from rfl, h]; omega
-  have oB2 : (s.regs.r9.toBitVec + s.regs.rcx.toBitVec * 8#64 + 16#64 - s.regs.r15.toBitVec).toNat = 4 * (x.img.top + 2 * (genOff x.v + 1 + (j + 2))) := by have h := off_disp (m := 2) hr9 hrcx (by omega); rw [show (16#64 : BitVec 64) = BitVec.ofNat 64 (8 * 2) from rfl, h]; omega
+    hU.u64 (by lia) (by lia)
+  have bA1 : x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (j + 1)) + 1 < us'.length := by lia
+  have bB1 : x.img.top + 2 * (genOff x.v + 1 + (j + 1)) + 1 < us'.length := by lia
+  have rA1 : RdOK (s.regs.r11.toBitVec + s.regs.rcx.toBitVec * 8#64 + 8#64) 8 := RdOK.within hB (by rw [oA1]; lia)
+  have rB1 : RdOK (s.regs.r9.toBitVec + s.regs.rcx.toBitVec * 8#64 + 8#64) 8 := RdOK.within hB (by rw [oB1]; lia)
+  have hcb2 := cmp_bound hg hok.wf2 hok.arena hp hcand hvar hfit hwl hs hlow htag (j := j + 2) (by lia) (Or.inr hw0)
+  have oA2 : (s.regs.r11.toBitVec + s.regs.rcx.toBitVec * 8#64 + 16#64 - s.regs.r15.toBitVec).toNat = 4 * (x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (j + 2))) := by have h := off_disp (m := 2) hr11 hrcx (by lia); rw [show (16#64 : BitVec 64) = BitVec.ofNat 64 (8 * 2) from rfl, h]; lia
+  have oB2 : (s.regs.r9.toBitVec + s.regs.rcx.toBitVec * 8#64 + 16#64 - s.regs.r15.toBitVec).toNat = 4 * (x.img.top + 2 * (genOff x.v + 1 + (j + 2))) := by have h := off_disp (m := 2) hr9 hrcx (by lia); rw [show (16#64 : BitVec 64) = BitVec.ofNat 64 (8 * 2) from rfl, h]; lia
   have hA2 : u64At us' (x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (j + 2))) = u64At x.img.us (x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (j + 2))) :=
-    hU.u64 (by omega) (by omega)
+    hU.u64 (by lia) (by lia)
   have hB2 : u64At us' (x.img.top + 2 * (genOff x.v + 1 + (j + 2))) = u64At x.img.us (x.img.top + 2 * (genOff x.v + 1 + (j + 2))) :=
-    hU.u64 (by omega) (by omega)
-  have bA2 : x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (j + 2)) + 1 < us'.length := by omega
-  have bB2 : x.img.top + 2 * (genOff x.v + 1 + (j + 2)) + 1 < us'.length := by omega
-  have rA2 : RdOK (s.regs.r11.toBitVec + s.regs.rcx.toBitVec * 8#64 + 16#64) 8 := RdOK.within hB (by rw [oA2]; omega)
-  have rB2 : RdOK (s.regs.r9.toBitVec + s.regs.rcx.toBitVec * 8#64 + 16#64) 8 := RdOK.within hB (by rw [oB2]; omega)
-  have hcb3 := cmp_bound hg hok.wf2 hok.arena hp hcand hvar hfit hwl hs hlow htag (j := j + 3) (by omega) (Or.inr hw0)
-  have oA3 : (s.regs.r11.toBitVec + s.regs.rcx.toBitVec * 8#64 + 24#64 - s.regs.r15.toBitVec).toNat = 4 * (x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (j + 3))) := by have h := off_disp (m := 3) hr11 hrcx (by omega); rw [show (24#64 : BitVec 64) = BitVec.ofNat 64 (8 * 3) from rfl, h]; omega
-  have oB3 : (s.regs.r9.toBitVec + s.regs.rcx.toBitVec * 8#64 + 24#64 - s.regs.r15.toBitVec).toNat = 4 * (x.img.top + 2 * (genOff x.v + 1 + (j + 3))) := by have h := off_disp (m := 3) hr9 hrcx (by omega); rw [show (24#64 : BitVec 64) = BitVec.ofNat 64 (8 * 3) from rfl, h]; omega
+    hU.u64 (by lia) (by lia)
+  have bA2 : x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (j + 2)) + 1 < us'.length := by lia
+  have bB2 : x.img.top + 2 * (genOff x.v + 1 + (j + 2)) + 1 < us'.length := by lia
+  have rA2 : RdOK (s.regs.r11.toBitVec + s.regs.rcx.toBitVec * 8#64 + 16#64) 8 := RdOK.within hB (by rw [oA2]; lia)
+  have rB2 : RdOK (s.regs.r9.toBitVec + s.regs.rcx.toBitVec * 8#64 + 16#64) 8 := RdOK.within hB (by rw [oB2]; lia)
+  have hcb3 := cmp_bound hg hok.wf2 hok.arena hp hcand hvar hfit hwl hs hlow htag (j := j + 3) (by lia) (Or.inr hw0)
+  have oA3 : (s.regs.r11.toBitVec + s.regs.rcx.toBitVec * 8#64 + 24#64 - s.regs.r15.toBitVec).toNat = 4 * (x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (j + 3))) := by have h := off_disp (m := 3) hr11 hrcx (by lia); rw [show (24#64 : BitVec 64) = BitVec.ofNat 64 (8 * 3) from rfl, h]; lia
+  have oB3 : (s.regs.r9.toBitVec + s.regs.rcx.toBitVec * 8#64 + 24#64 - s.regs.r15.toBitVec).toNat = 4 * (x.img.top + 2 * (genOff x.v + 1 + (j + 3))) := by have h := off_disp (m := 3) hr9 hrcx (by lia); rw [show (24#64 : BitVec 64) = BitVec.ofNat 64 (8 * 3) from rfl, h]; lia
   have hA3 : u64At us' (x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (j + 3))) = u64At x.img.us (x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (j + 3))) :=
-    hU.u64 (by omega) (by omega)
+    hU.u64 (by lia) (by lia)
   have hB3 : u64At us' (x.img.top + 2 * (genOff x.v + 1 + (j + 3))) = u64At x.img.us (x.img.top + 2 * (genOff x.v + 1 + (j + 3))) :=
-    hU.u64 (by omega) (by omega)
-  have bA3 : x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (j + 3)) + 1 < us'.length := by omega
-  have bB3 : x.img.top + 2 * (genOff x.v + 1 + (j + 3)) + 1 < us'.length := by omega
-  have rA3 : RdOK (s.regs.r11.toBitVec + s.regs.rcx.toBitVec * 8#64 + 24#64) 8 := RdOK.within hB (by rw [oA3]; omega)
-  have rB3 : RdOK (s.regs.r9.toBitVec + s.regs.rcx.toBitVec * 8#64 + 24#64) 8 := RdOK.within hB (by rw [oB3]; omega)
+    hU.u64 (by lia) (by lia)
+  have bA3 : x.g.hdl (slotAt x d) + 2 * (genOff x.v + 1 + (j + 3)) + 1 < us'.length := by lia
+  have bB3 : x.img.top + 2 * (genOff x.v + 1 + (j + 3)) + 1 < us'.length := by lia
+  have rA3 : RdOK (s.regs.r11.toBitVec + s.regs.rcx.toBitVec * 8#64 + 24#64) 8 := RdOK.within hB (by rw [oA3]; lia)
+  have rB3 : RdOK (s.regs.r9.toBitVec + s.regs.rcx.toBitVec * 8#64 + 24#64) 8 := RdOK.within hB (by rw [oB3]; lia)
   rw [hus]
   refine FixRun.wpS_rdU (FixRun.rd_offU (by xent) oA0 bA0) (fun rdA0 => ?_)
   refine FixRun.wpS_rdU (FixRun.rd_offU (by xent) oB0 bB0) (fun rdB0 => ?_)
@@ -185,7 +185,7 @@ theorem r_clong {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp)
     have hne := hbr0.out
     rw [hA0, hB0] at hne
     have hnot : x.st.node? (x.g.hdl (slotAt x d)) ≠ some x.v :=
-      GenOKx.next_var hg hok.wf2 hok.arena hp hcand hvar hwl hs (Or.inr (Or.inr ⟨j + 0, by omega, by
+      GenOKx.next_var hg hok.wf2 hok.arena hp hcand hvar hwl hs (Or.inr (Or.inr ⟨j + 0, by lia, by
         intro he; rw [he] at hne; simp at hne⟩))
     clear hne
     xcut (.next d)
@@ -196,7 +196,7 @@ theorem r_clong {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp)
       simp only [CutMem, cimg, StoreCells2, HotCellsApp2, HotCells, GenCells]
       xsep hm
     · show 2 ^ 40 * (x.g.seqLen - d) + 2 ^ 35 < 2 ^ 40 * (x.g.seqLen - d) + 2 ^ 38 + (x.v.words - j)
-      omega
+      lia
   ·
     xstep 3
     all_goals (rename_i hbr1; replace hbr1 := Keep.mk hbr1)
@@ -213,7 +213,7 @@ theorem r_clong {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp)
       have hne := hbr1.out
       rw [hA1, hB1] at hne
       have hnot : x.st.node? (x.g.hdl (slotAt x d)) ≠ some x.v :=
-        GenOKx.next_var hg hok.wf2 hok.arena hp hcand hvar hwl hs (Or.inr (Or.inr ⟨j + 1, by omega, by
+        GenOKx.next_var hg hok.wf2 hok.arena hp hcand hvar hwl hs (Or.inr (Or.inr ⟨j + 1, by lia, by
           intro he; rw [he] at hne; simp at hne⟩))
       clear hne
       xcut (.next d)
@@ -224,7 +224,7 @@ theorem r_clong {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp)
         simp only [CutMem, cimg, StoreCells2, HotCellsApp2, HotCells, GenCells]
         xsep hm
       · show 2 ^ 40 * (x.g.seqLen - d) + 2 ^ 35 < 2 ^ 40 * (x.g.seqLen - d) + 2 ^ 38 + (x.v.words - j)
-        omega
+        lia
     ·
       xstep 3
       all_goals (rename_i hbr2; replace hbr2 := Keep.mk hbr2)
@@ -241,7 +241,7 @@ theorem r_clong {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp)
         have hne := hbr2.out
         rw [hA2, hB2] at hne
         have hnot : x.st.node? (x.g.hdl (slotAt x d)) ≠ some x.v :=
-          GenOKx.next_var hg hok.wf2 hok.arena hp hcand hvar hwl hs (Or.inr (Or.inr ⟨j + 2, by omega, by
+          GenOKx.next_var hg hok.wf2 hok.arena hp hcand hvar hwl hs (Or.inr (Or.inr ⟨j + 2, by lia, by
             intro he; rw [he] at hne; simp at hne⟩))
         clear hne
         xcut (.next d)
@@ -252,7 +252,7 @@ theorem r_clong {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp)
           simp only [CutMem, cimg, StoreCells2, HotCellsApp2, HotCells, GenCells]
           xsep hm
         · show 2 ^ 40 * (x.g.seqLen - d) + 2 ^ 35 < 2 ^ 40 * (x.g.seqLen - d) + 2 ^ 38 + (x.v.words - j)
-          omega
+          lia
       ·
         xstep 3
         all_goals (rename_i hbr3; replace hbr3 := Keep.mk hbr3)
@@ -269,7 +269,7 @@ theorem r_clong {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp)
           have hne := hbr3.out
           rw [hA3, hB3] at hne
           have hnot : x.st.node? (x.g.hdl (slotAt x d)) ≠ some x.v :=
-            GenOKx.next_var hg hok.wf2 hok.arena hp hcand hvar hwl hs (Or.inr (Or.inr ⟨j + 3, by omega, by
+            GenOKx.next_var hg hok.wf2 hok.arena hp hcand hvar hwl hs (Or.inr (Or.inr ⟨j + 3, by lia, by
               intro he; rw [he] at hne; simp at hne⟩))
           clear hne
           xcut (.next d)
@@ -280,7 +280,7 @@ theorem r_clong {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp)
             simp only [CutMem, cimg, StoreCells2, HotCellsApp2, HotCells, GenCells]
             xsep hm
           · show 2 ^ 40 * (x.g.seqLen - d) + 2 ^ 35 < 2 ^ 40 * (x.g.seqLen - d) + 2 ^ 38 + (x.v.words - j)
-            omega
+            lia
         ·
           xrun hk
           all_goals
@@ -306,7 +306,7 @@ theorem r_clong {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp)
               intro i hi
               rcases Nat.lt_or_ge i j with h | h
               · exact hkw i h
-              · rcases (by omega : i = j + 0 ∨ i = j + 1 ∨ i = j + 2 ∨ i = j + 3) with h | h | h | h <;> rw [h]
+              · rcases (by lia : i = j + 0 ∨ i = j + 1 ∨ i = j + 2 ∨ i = j + 3) with h | h | h | h <;> rw [h]
                 · exact q0.symm
                 · exact q1.symm
                 · exact q2.symm
@@ -316,22 +316,22 @@ theorem r_clong {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp)
             have hge : s.regs.rdi.toBitVec.ult (s.regs.rcx.toBitVec + 8#64) = false := by with_reducible assumption
             have hj8 : genOff x.v + 1 + (j + 4) + 4 ≤ x.v.words := by
               rw [BitVec.ult_eq_decide, decide_eq_false_iff_not, hdx, hrdi] at hge
-              omega
+              lia
             xcut (.clong d (j + 4))
             · exact ⟨⟨⟨⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept,
               ⟨hok, hg, hp, hkids, hvar, hfit, hroom, hev, hcand⟩, ⟨⟨hS, hB, hA, hL, hP⟩, hga⟩, hrs, hrdi, hrsi, hr9⟩,
-              hr8, hr10, hd, hprev⟩, hrax⟩, hs, hlow, htag, hr11, hcx, by omega, hkw'⟩,
-                by omega, hj8⟩
+              hr8, hr10, hd, hprev⟩, hrax⟩, hs, hlow, htag, hr11, hcx, by lia, hkw'⟩,
+                by lia, hj8⟩
             · rw [← hus, hsp, h14, h15, hr8] at hm
               simp only [CutMem, cimg, StoreCells2, HotCellsApp2, HotCells, GenCells]
               xsep hm
             · show 2 ^ 40 * (x.g.seqLen - d) + 2 ^ 38 + (x.v.words - (j + 4)) < 2 ^ 40 * (x.g.seqLen - d) + 2 ^ 38 + (x.v.words - j)
-              omega
+              lia
           ·
             have hlt : (s.regs.rcx.toBitVec + 4#64).ult s.regs.rdi.toBitVec = true := by with_reducible assumption
             have hj5 : genOff x.v + 1 + (j + 4) < x.v.words := by
               rw [BitVec.ult_eq_decide, decide_eq_true_eq, hcx, hrdi] at hlt
-              omega
+              lia
             xcut (.cmp d (j + 4))
             · exact ⟨⟨⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept,
               ⟨hok, hg, hp, hkids, hvar, hfit, hroom, hev, hcand⟩, ⟨⟨hS, hB, hA, hL, hP⟩, hga⟩, hrs, hrdi, hrsi, hr9⟩,
@@ -340,14 +340,14 @@ theorem r_clong {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp)
               simp only [CutMem, cimg, StoreCells2, HotCellsApp2, HotCells, GenCells]
               xsep hm
             · show 2 ^ 40 * (x.g.seqLen - d) + 2 ^ 37 + (x.v.words - (j + 4)) < 2 ^ 40 * (x.g.seqLen - d) + 2 ^ 38 + (x.v.words - j)
-              omega
+              lia
           ·
             have hlt : (s.regs.rcx.toBitVec + 4#64).ult s.regs.rdi.toBitVec = false := by with_reducible assumption
             have hjL : j + 4 = (genKeyWords x.v).length := by
               rw [BitVec.ult_eq_decide, decide_eq_false_iff_not, hcx, hrdi] at hlt
-              omega
+              lia
             have hv := GenOKx.hit_var hg hok.wf2 hok.arena hp hcand hvar hfit (varBounds_of_kids hok.wf hkids) hwl hs hlow htag
-              (fun i hi => hkw' i (by omega))
+              (fun i hi => hkw' i (by lia))
             xcut (.hit d)
             · exact ⟨⟨⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept,
               ⟨hok, hg, hp, hkids, hvar, hfit, hroom, hev, hcand⟩, ⟨⟨hS, hB, hA, hL, hP⟩, hga⟩, hrs, hrdi, hrsi, hr9⟩,
@@ -356,6 +356,6 @@ theorem r_clong {k : Nat} (hk : XInfixAt code k) (x : GenFix.Args) (R : SepProp)
               simp only [CutMem, cimg, StoreCells2, HotCellsApp2, HotCells, GenCells]
               xsep hm
             · show 2 ^ 40 * (x.g.seqLen - d) + 2 ^ 36 < 2 ^ 40 * (x.g.seqLen - d) + 2 ^ 38 + (x.v.words - j)
-              omega
+              lia
 
 end ConLecheX86.F2.Prove.Store.GenVar

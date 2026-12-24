@@ -46,14 +46,14 @@ theorem wcells_r7 (S : BitVec 64) (wi : LImg) :
 omit [XHost] in
 theorem stk_addr_r7 {dc : Nat} (r : BitVec 64) (hdc : dc + 88 < 2 ^ 64) :
     r + 72#64 - BitVec.ofNat 64 (dc + 80) + BitVec.ofNat 64 dc = r - 8#64 := by
-  rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; bv_omega
+  rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 theorem stk_acc_r7 {dc : Nat} {r tr : BitVec 64} (hsp : tr = r + 72#64) (hstk : StackAt (dc + 80) tr)
     (hdc : dc + 88 < 2 ^ 64) : RdOK (r - 8#64) 88 ∧ WrOK (r - 8#64) 88 := by
   subst hsp
   obtain ⟨h1, h2⟩ := hstk
-  have a1 := h1.sub dc 88 (by omega)
-  have a2 := h2.sub dc 88 (by omega)
+  have a1 := h1.sub dc 88 (by lia)
+  have a2 := h2.sub dc 88 (by lia)
   rw [stk_addr_r7 r hdc] at a1 a2
   exact ⟨a1, a2⟩
 
@@ -75,8 +75,8 @@ theorem wpS_lrec_wr_r7 {pr : Program} {Q : MachineData → Prop} {E : Int64 → 
     wpS pr Q E s (Satisfies M) := by
   apply h
   have h1 := ConLecheX86.Prove.Store.MemWr.of_words64_in (ea := addr) (off := 8 * w) (v := val) hM
-    (by rw [haddr, X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]; omega) (by omega) (by omega)
-  rwa [show 8 * w / 8 = w by omega] at h1
+    (by rw [haddr, X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]; lia) (by lia) (by lia)
+  rwa [show 8 * w / 8 = w by lia] at h1
 
 /-- `movq %rax, (%rsi,%rcx)` by a store fact at its address (the word list's index is symbolic). -/
 theorem wpS_stidx_r7 {rest : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop}
@@ -114,8 +114,8 @@ theorem stk_call_r7 {dc : Nat} {r tr : BitVec 64} (hsp : tr = r + 72#64) (hstk :
     StackAt dc (r - 8#64) := by
   subst hsp
   have e : r - 8#64 - BitVec.ofNat 64 dc = r + 72#64 - BitVec.ofNat 64 (dc + 80) := by
-    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; bv_omega
-  refine ⟨hstk.1.within ?_, hstk.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> omega
+    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dc = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  refine ⟨hstk.1.within ?_, hstk.2.within ?_⟩ <;> rw [e, BitVec.sub_self, BitVec.toNat_zero] <;> lia
 
 omit [XHost] in
 /-- The lend of the line, split at an offset. -/
@@ -134,8 +134,8 @@ omit [XHost] in
 theorem lend_drop_split_r7 (a : BitVec 64) (L : List (BitVec 8)) {i j : Nat} (hij : i ≤ j) (hj : j ≤ L.length) :
     ((a + BitVec.ofNat 64 i) ↦ᵣ L.drop i) =
       ((a + BitVec.ofNat 64 i) ↦ᵣ (L.drop i).take (j - i)) ∗ ((a + BitVec.ofNat 64 j) ↦ᵣ L.drop j) := by
-  rw [lend_split_r7 (a + BitVec.ofNat 64 i) (L.drop i) (j := j - i) (by simp only [List.length_drop]; omega),
-    List.drop_drop, addr_add_r7, show i + (j - i) = j by omega]
+  rw [lend_split_r7 (a + BitVec.ofNat 64 i) (L.drop i) (j := j - i) (by simp only [List.length_drop]; lia),
+    List.drop_drop, addr_add_r7, show i + (j - i) = j by lia]
 
 omit [XHost] in
 theorem lineInv_drop_r7 {L : List (BitVec 8)} {i : Nat} (h : LineAt L) (hno : 0x0A#8 ∉ L.take i) :
@@ -148,13 +148,13 @@ theorem lineInv_drop_r7 {L : List (BitVec 8)} {i : Nat} (h : LineAt L) (hno : 0x
       exact ⟨eL, by rw [List.getElem?_take, ite_eq_left_iff.mpr (fun h' => absurd h h'), heL]⟩
     · exact h
   refine ⟨⟨eL - i, ?_, ?_⟩, ?_⟩
-  · rw [List.getElem?_drop, show i + (eL - i) = eL by omega, heL]
-  · rw [List.length_drop]; omega
-  · rw [List.length_drop]; omega
+  · rw [List.getElem?_drop, show i + (eL - i) = eL by lia, heL]
+  · rw [List.length_drop]; lia
+  · rw [List.length_drop]; lia
 
 theorem rd_drop_r7 {p : BitVec 64} {L : List (BitVec 8)} {i : Nat} (h : RdOK p L.length) (hi : i ≤ L.length) :
     RdOK (p + BitVec.ofNat 64 i) (L.drop i).length := by
-  rw [List.length_drop]; exact h.sub i (L.length - i) (by omega)
+  rw [List.length_drop]; exact h.sub i (L.length - i) (by lia)
 
 /-- A load from read-only bytes inside the memory assertion of a WP goal. -/
 theorem wpS_rd_r7 {pr : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop}
@@ -171,7 +171,7 @@ theorem wob8_r7 (b : BitVec 8) : wordOfBytes .W8 [b] = b :=
 omit [XHost] in
 theorem byte_drop_r7 {L : List (BitVec 8)} {e kk : Nat} (h : e + kk < L.length) :
     wordOfBytes Width.W8 (List.take 1 (List.drop kk (List.drop e L))) = L[e + kk] := by
-  rw [take1_of_lt (by simp only [List.length_drop]; omega)]
+  rw [take1_of_lt (by simp only [List.length_drop]; lia)]
   rw [wob8_r7]
   simp only [List.getElem_drop]
 
@@ -308,13 +308,13 @@ theorem strAt_size_r7 {base : BitVec 64} {L : List (BitVec 8)} {wi : LImg} {ptr 
     (h : StrAt base L wi ptr s) (hL : L.length < 2 ^ 64) (hsb : wi.sbuf.length = cap) (hc : cap ≤ 2 ^ 28) :
     s.utf8ByteSize < 2 ^ 64 := by
   rcases h with ⟨o, -, ho, -⟩ | ⟨-, hb⟩
-  · omega
+  · lia
   · have h1 := congrArg List.length hb
     rw [bytes_toList_data_pj] at h1
     simp only [bytesU, List.length_map, List.length_take, hsb] at h1
     first
-      | omega
-      | (simp at h1; omega)
+      | lia
+      | (simp at h1; lia)
 
 omit [XHost] in
 /-- `ps_str` called at `sb` (a string's body, read once before): the same string, its UTF-8 where `StrAt` wants
@@ -334,7 +334,7 @@ theorem str_redo_r7 {base : BitVec 64} {L : List (BitVec 8)} {wi : LImg} {sb : N
   rcases hwh with ⟨hptr, -, hn', -, hby⟩ | ⟨hptr, -, hby, -⟩
   · left
     refine ⟨sb, by rw [hptr, hp], ?_, ?_⟩
-    · simp only [List.length_drop] at hn; omega
+    · simp only [List.length_drop] at hn; lia
     · rw [← hL]; exact hby
   · right
     exact ⟨by rw [hptr, hb], by rw [← hbuf]; exact hby⟩

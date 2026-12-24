@@ -138,7 +138,7 @@ omit [XHost] in
 theorem kc_r9 {a : BitVec 64} {n : Nat} {lr : List (BitVec 64)} (hax : a = wd lr 0) (h : a = BitVec.ofNat 64 n)
     (hn : n < 32) : ConLecheX86.Prove.F1.wn lr 0 = n := by
   show (wd lr 0).toNat = n
-  rw [← hax, h, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+  rw [← hax, h, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
 
 omit [XHost] in
 /-- A `je` not taken: LREC word 0 is not the compared code. -/
@@ -147,7 +147,7 @@ theorem nc_r9 {a : BitVec 64} {n : Nat} {lr : List (BitVec 64)} (hax : a = wd lr
   intro h0
   have e : a = BitVec.ofNat 64 n := by
     rw [hax]; apply BitVec.eq_of_toNat_eq
-    rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; exact h0
+    rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]; exact h0
   simp [e] at h
 
 end ConLecheX86.F2.Prove.F1.Gap.PgL

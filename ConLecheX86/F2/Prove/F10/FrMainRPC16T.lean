@@ -49,11 +49,11 @@ theorem r_parsed' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {preB
   obtain ⟨hba, hia0, hda0, hfa0, htr, htw, hnr, hpr, hplr, hinr, hoa, hha, hpnl, htab⟩ := hacc
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
   simp only [ConLecheX86.Prove.F10.FrMainC16.fr, body, BiCells, HCells, RoCells, Fixed]
-  rw [memRegion_split_top (r := s.regs.rsp.toBitVec - 8#64) (n := dq) hdq (by omega)]
+  rw [memRegion_split_top (r := s.regs.rsp.toBitVec - 8#64) (n := dq) hdq (by lia)]
   xrun hk
   xcallHe hpp with (⟨g.p3.st, g.img, g.p1.decls, g.p3.decls, g.keys, F.d g.wi, x.o, x.hi⟩ :
     F2.Prove.F10.Prep.Args H) (frame := F1)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [ConLecheX86.F2.Prove.F10.PrepTwinC16.prPrepCK, prPrepC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     xent
@@ -65,7 +65,7 @@ theorem r_parsed' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {preB
     exact ⟨hio.st, hdo.1, h6, hkeys, hkf, ⟨hcap ▸ h28.1, hcap ▸ h28.2.1⟩,
       hneeds.2 _ _ _ _ ⟨hio.st, hdo.1, hflo, hdec⟩ hcap hbcap⟩
   case hacc => exact ⟨hsa, hda, hoa, hha⟩
-  case hstk => exact StackAt.mono hstk hdq (by omega)
+  case hstk => exact StackAt.mono hstk hdq (by lia)
   case hend =>
     intro ra' a' s' hends hm'
     exact Runs.done (Or.inl (Or.inr ⟨ConLecheX86.Prove.Exit.GiveUpAt.trans hends h14 h15 hkept, by give_mem hm'⟩))
@@ -78,7 +78,7 @@ theorem r_parsed' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {preB
     xrun hk
     xcallHe hpn with (⟨x.pa, x.pl, x.c0, x.d0,
         (BitVec.ofNat 64 ConLecheX86.Hand.Own.PinConst.pnLen).toNat⟩ : ConLecheX86.Prove.Pins.Init.Args) (frame := F2)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [initC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, memRegion_zero, emp_sepConj]
       xent
@@ -86,7 +86,7 @@ theorem r_parsed' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {preB
     case hdf => rfl
     case hargs => rfl
     case hacc => exact ⟨by xacc, by xacc⟩
-    case hstk => exact StackAt.mono hstk (Nat.zero_le _) (by omega)
+    case hstk => exact StackAt.mono hstk (Nat.zero_le _) (by lia)
     case hend =>
       intro ra' a' s'' hends _
       exact hends.elim
@@ -102,8 +102,8 @@ theorem r_parsed' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {preB
       rw [epl] at hm
       refine Or.inl ⟨rfl, ⟨?_, rfl, ⟨hbx, hbp, h12, h13, h14, h15⟩, ?_⟩, hkept, trivial⟩
       · show s.regs.rsp.toBitVec + 16#64 = _
-        rw [hsp]; bv_omega
-      · apply sysv_ret_mem (by omega)
+        rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+      · apply sysv_ret_mem (by lia)
         simp only [frMainCT, frMainC, MachineData.noMem]
         refine Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left
           (Entails.sepExists_right (⟨g.rN, g.p0, g.p1, g.p2, g.p3, g.img, g.vi, g.ids, g.wi, g.hs, ord, hi', g.gp⟩ :
@@ -112,9 +112,9 @@ theorem r_parsed' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {preB
           exact ⟨hrun, hs0, hst0, hs2, hst2, hprep, hob, hio, ⟨hvo, hflo, he2o, hc3o, hdzo⟩, ⟨hdo, hfo⟩, hsa, hva, hia, ⟨hda, hfa⟩, hhr,
             hacc', hkp, hdec, hgeo, hidk, hkeep⟩
         · rw [hsp, ConLecheX86.Prove.F10.ResetIds.grantPad _ _ hD, ← h14, ← h15]
-          have e1 : s.regs.rsp.toBitVec + 8#64 - 8#64 = s.regs.rsp.toBitVec := by bv_omega
-          have e2 : s.regs.rsp.toBitVec + 8#64 - 16#64 = s.regs.rsp.toBitVec - 8#64 := by bv_omega
-          rw [e1, e2, memRegion_split_top (r := s.regs.rsp.toBitVec - 8#64) (n := dq) hdq (by omega)]
+          have e1 : s.regs.rsp.toBitVec + 8#64 - 8#64 = s.regs.rsp.toBitVec := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+          have e2 : s.regs.rsp.toBitVec + 8#64 - 16#64 = s.regs.rsp.toBitVec - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+          rw [e1, e2, memRegion_split_top (r := s.regs.rsp.toBitVec - 8#64) (n := dq) hdq (by lia)]
           refine Satisfies.mono (sepConj_mono_left (pointsTo64_memRegion _ ra.toBitVec)) ?_
           dsimp only [BiCells, HCells, RoCells, Fixed]
           xsep hm

@@ -28,13 +28,13 @@ theorem byte_rd {P F : SepProp} {B c r : BitVec 64} {us : List (BitVec 32)} {tn 
     (hc : c = B + BitVec.ofNat 64 (4 * tn + 16)) (hr : r = BitVec.ofNat 64 n) :
     ∃ v : BitVec 8, v.toNat = (bs[n]'hn).toNat ∧ MemRd (Satisfies P) (c + r) .W8 v := by
   have hrd := MemRd.of_words32_unitU (j := (4 * tn + 16 + n) / 4) (o := (4 * tn + 16 + n) % 4) (w := .W8) h
-    (by simp [Width.bytes]; omega) (by omega)
+    (by simp [Width.bytes]; lia) (by lia)
   have e : B + BitVec.ofNat 64 (4 * ((4 * tn + 16 + n) / 4)) + BitVec.ofNat 64 ((4 * tn + 16 + n) % 4) = c + r := by
-    rw [hc, hr, BitVec.add_assoc, BitVec.add_assoc, ← BitVec.ofNat_add, ← BitVec.ofNat_add]; congr 2; omega
+    rw [hc, hr, BitVec.add_assoc, BitVec.add_assoc, ← BitVec.ofNat_add, ← BitVec.ofNat_add]; congr 2; lia
   rw [e] at hrd
   refine ⟨_, ?_, hrd⟩
-  have e1 : (4 * tn + 16 + n) / 4 = tn + 4 + n / 4 := by omega
-  have e2 : (4 * tn + 16 + n) % 4 = n % 4 := by omega
+  have e1 : (4 * tn + 16 + n) / 4 = tn + 4 + n / 4 := by lia
+  have e2 : (4 * tn + 16 + n) % 4 = n % 4 := by lia
   rw [e1, e2]; exact hbyte n hn
 
 theorem byte_rdok {B c r : BitVec 64} {L tn n len : Nat} (hB : RdOK B (4 * L)) (hL : L ≤ 2 ^ 32)
@@ -42,8 +42,8 @@ theorem byte_rdok {B c r : BitVec 64} {L tn n len : Nat} (hB : RdOK B (4 * L)) (
     (hc : c = B + BitVec.ofNat 64 (4 * tn + 16)) (hr : r = BitVec.ofNat 64 n) : RdOK (c + r) 1 :=
   hB.within (by
     rw [hc, hr, BitVec.add_assoc, ← BitVec.ofNat_add, BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat,
-      Nat.mod_eq_of_lt (by omega)]
-    omega)
+      Nat.mod_eq_of_lt (by lia)]
+    lia)
 
 set_option maxHeartbeats 2000000 in
 theorem get_end {kk : Nat} (hk : XInfixAt code kk) {nc : Nat} (hnc : nc ≤ 65536)
@@ -71,7 +71,7 @@ theorem get_end {kk : Nat} (hk : XInfixAt code kk) {nc : Nat} (hnc : nc ≤ 6553
   have hrep := krep hpre
   obtain ⟨hlenw, hspan, hn32, hbyte⟩ := ByteLit.bytes_at hrep.1 (V.payload hrep.2.1) hb
   have hus : xc.img.us.length ≤ 2 ^ 32 := by rw [hrep.1.arena.len]; exact hrep.1.wf2.cap_le
-  have hbx4 : s.regs.rbx.toBitVec.toNat + 4 ≤ xc.img.us.length := by rw [hbx]; simp only [Handle] at *; omega
+  have hbx4 : s.regs.rbx.toBitVec.toNat + 4 ≤ xc.img.us.length := by rw [hbx]; simp only [Handle] at *; lia
   simp only [CMem, FrameC, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
   rw [← S_eq hpre, ← B_eq hpre]
   xrun hk
@@ -94,7 +94,7 @@ theorem get_end {kk : Nat} (hk : XInfixAt code kk) {nc : Nat} (hnc : nc ≤ 6553
         s.regs.r15.toBitVec + BitVec.ofNat 64 (4 * tb + 16) := by
       apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hbx]
-      omega
+      lia
     obtain ⟨v, hv, hrd⟩ := byte_rd (P := CMem V x R ra t xc φc) (B := s.regs.r15.toBitVec)
       (by rw [B_eq hpre]; simp only [CMem, KCells, StoreCells2]; xent) hspan hn hbyte hc hr
     have hrok := byte_rdok hBr hus hspan hn hc hr
@@ -106,7 +106,7 @@ theorem get_end {kk : Nat} (hk : XInfixAt code kk) {nc : Nat} (hnc : nc ≤ 6553
     · simp only [CMem, FrameC, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2]
       rw [← S_eq hpre, ← B_eq hpre]
       xent
-    · rw [get_lt hn, ← hv]; simp only [BitVec.toNat_setWidth]; have := v.isLt; omega
+    · rw [get_lt hn, ← hv]; simp only [BitVec.toNat_setWidth]; have := v.isLt; lia
   · have hlt : s.regs.rbp.toBitVec.ult (u64At xc.img.us (s.regs.rbx.toBitVec.toNat + 2)) = false := by assumption
     have hok := ok_true hax (by assumption)
     rw [hbx, hlenw] at hlt

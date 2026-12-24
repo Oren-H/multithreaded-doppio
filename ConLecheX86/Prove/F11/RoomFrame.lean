@@ -46,7 +46,7 @@ theorem inRegion_sub {b₁ b₂ : BitVec 64} {n₁ n₂ : Nat} (hnw : b₁.toNat
   have h2 := b₁.isLt
   have h3 := b₂.isLt
   simp only [InRegion, BitVec.toNat_sub] at h ⊢
-  omega
+  lia
 
 theorem restrictReg_sub {b₁ b₂ : BitVec 64} {n₁ n₂ : Nat} (F : SepProp)
     (hnw : b₁.toNat + n₁ ≤ 2 ^ 64) (hlo : b₁.toNat ≤ b₂.toNat) (hhi : b₂.toNat + n₂ ≤ b₁.toNat + n₁) :

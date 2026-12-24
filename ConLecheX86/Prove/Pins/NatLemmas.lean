@@ -26,7 +26,7 @@ theorem foldl_digits_ge (a : Nat) (ds : List UInt8) :
   | nil => exact Nat.le_refl _
   | cons d ds ih =>
     simp only [List.foldl_cons]
-    exact Nat.le_trans (by omega) (ih _)
+    exact Nat.le_trans (by lia) (ih _)
 
 /-- A digit run that `parseInt` accepts and that reads 0 is the single byte `0`. -/
 theorem parseInt_zero {r l' : List UInt8} (h : ConLeche.Json.parseInt r = some (0, l')) :
@@ -67,7 +67,7 @@ theorem parseInt_zero {r l' : List UInt8} (h : ConLeche.Json.parseInt r = some (
               UInt8.le_iff_toNat_le] at hx
             exact hx
           have hne : x.toNat ≠ 48 := fun e => h0 (UInt8.toNat_inj.mp e)
-          omega
+          lia
 
 /-- **con-leche's number reader and M6's `rdNat`**: a non-negative integer `v` that `parseNumber` reads is the
 natural `rdNat` reads, with the same rest. -/
@@ -80,8 +80,8 @@ theorem rdNat_of_parse {l l' : List UInt8} {v : Nat}
     · subst hm
       simp only [ConLeche.Json.parseNumber, Option.map_eq_some_iff, Prod.mk.injEq, Prod.exists] at h
       obtain ⟨n, r, hp, hn, hr⟩ := h
-      have hn0 : n = 0 := by omega
-      have hv0 : v = 0 := by omega
+      have hn0 : n = 0 := by lia
+      have hv0 : v = 0 := by lia
       subst hn0 hv0 hr
       obtain ⟨ys, rfl, rfl⟩ := parseInt_zero hp
       rfl

@@ -175,7 +175,7 @@ theorem kind_ret {tag : Nat} {x : ConLecheX86.Prove.F9.Decl.KArgs A.toIface} {R 
       ((ACellsR A x.S x.B x.d σ' g' ∗ memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat)) ∗ R)) :
     (armCR A tag).Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   refine Satisfies.mono ?_ hmem
   refine sepConj_mono (pointsTo64_memRegion _ _) ?_
   rw [show memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 = emp from memRegion_zero _, emp_sepConj]
@@ -305,8 +305,8 @@ theorem region24 (r : BitVec 64) :
       memRegion (r - 24#64) 8 ∗ memRegion (r - 16#64) 8 ∗ memRegion (r - 8#64) 8 := by
   rw [show (24 : Nat) = 8 + (8 + 8) from rfl, memRegion_split _ 8 _ (by decide),
     memRegion_split _ 8 8 (by decide)]
-  have e1 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by bv_omega
-  have e2 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by bv_omega
+  have e1 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1, e2]
 
 omit [XHost] in
@@ -318,9 +318,9 @@ theorem room_join (rb rt rl : BitVec 64) (h1 : rb.toNat ≤ rt.toNat) (h2 : rt.t
   have e : rb + BitVec.ofNat 64 (rt.toNat - rb.toNat) = rt := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-    have := rt.isLt; have := rb.isLt; omega
-  rw [show rl.toNat - rb.toNat = (rt.toNat - rb.toNat) + (rl.toNat - rt.toNat) by omega,
-    memRegion_split rb (rt.toNat - rb.toNat) (rl.toNat - rt.toNat) (by have := rl.isLt; omega), e]
+    have := rt.isLt; have := rb.isLt; lia
+  rw [show rl.toNat - rb.toNat = (rt.toNat - rb.toNat) + (rl.toNat - rt.toNat) by lia,
+    memRegion_split rb (rt.toNat - rb.toNat) (rl.toNat - rt.toNat) (by have := rl.isLt; lia), e]
 
 /-- The room's access facts carry to a higher top: a callee that made records in `[rt, rt')` leaves the rest of
 the room writable, and the three words are at fixed offsets. -/
@@ -331,15 +331,15 @@ theorem room_acc [XHost] {S rb rt rl : BitVec 64} (h1 : rb.toNat ≤ rt.toNat) (
   have e : rb + BitVec.ofNat 64 (rt.toNat - rb.toNat) = rt := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-    have := rt.isLt; have := rb.isLt; omega
-  have := hroom.sub (rt.toNat - rb.toNat) (rl.toNat - rt.toNat) (by omega)
+    have := rt.isLt; have := rb.isLt; lia
+  have := hroom.sub (rt.toNat - rb.toNat) (rl.toNat - rt.toNat) (by lia)
   rwa [e] at this
 
 theorem room_acc_up [XHost] {S rt rt' rl : BitVec 64} (h : IbRoomAcc S rt rl) (h1 : rt.toNat ≤ rt'.toNat)
     (h2 : rt'.toNat ≤ rl.toNat) : IbRoomAcc S rt' rl := by
   refine ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.within ?_⟩
   have := rt.isLt; have := rt'.isLt
-  rw [BitVec.toNat_sub]; omega
+  rw [BitVec.toNat_sub]; lia
 
 /-- **A chunk of the room is readable**: the room is writable from its base, and a record at `rt + o` of `len`
 bytes with `rt + o + len` below the limit lies inside it. -/
@@ -351,9 +351,9 @@ theorem chunk_rd [XHost] {rb rt rl a : BitVec 64} (hw : WrOK rb (rl.toNat - rb.t
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
     have := rt.isLt; have := rb.isLt; have := rl.isLt
-    omega
+    lia
   rw [e]
-  exact X86WP.RdOK.of_wr (hw.sub (rt.toNat - rb.toNat + o) len (by omega))
+  exact X86WP.RdOK.of_wr (hw.sub (rt.toNat - rb.toNat + o) len (by lia))
 
 theorem wpS_sepEx {α : Type} {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop}
     {s : MachineData} {P : α → SepProp} (h : ∀ y, wpS p Q E s (P y).Satisfies) :
@@ -682,7 +682,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
             memRegion (s.regs.rsp.toBitVec - 8#64) 8) ∗ R)))) ?_ ?_
   · simp only [ConLecheX86.F2.Prove.F9.Arms.armCR, ConLecheX86.Prove.F9.Decl.kindC, ConLecheX86.Prove.F9.Decl.Cells,
       ConLecheX86.Prove.F9.Decl.StackCells, ConLecheX86.F2.Prove.F9.Arms.ArmsIR.toIface, MachineData.noMem]
-    rw [← hsp,F2.Prove.F9.Arms.stack_split x.lo s.regs.rsp.toBitVec 24 (by omega),
+    rw [← hsp,F2.Prove.F9.Arms.stack_split x.lo s.regs.rsp.toBitVec 24 (by lia),
       show BitVec.ofNat 64 24 = 24#64 from rfl, region24, ← h14, ← h15, ← hr14, ← hr15]
     refine sepConj_mono_right (entails_trans (sepConj_mono_left (sepConj_mono_left
       (sepConj_mono_right hent))) ?_)
@@ -696,48 +696,48 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
   rw [← h14, ← hr14] at haccD
   obtain ⟨hwrS, hwrdb, hwrbb⟩ := id haccD
   obtain ⟨hdn, hdlen, hdcap, hdbw, hdtop, hdnwB, hdnwD⟩ := id hdsh
-  have hwlen : 4 * x.k + 3 < x.d.dw.length := by omega
+  have hwlen : 4 * x.k + 3 < x.d.dw.length := by lia
   have hr1080 : X86WP.RdOK (s.regs.r14.toBitVec + 1080#64) 8 :=
-    X86WP.RdOK.of_wr (hwrS.sub 1080 8 (by omega))
+    X86WP.RdOK.of_wr (hwrS.sub 1080 8 (by lia))
   have hrdik' : s.regs.rdi.toBitVec = BitVec.ofNat 64 (x.k + 2 ^ 32 * x.σ.cur) := by rw [hrdi]; exact hrdik
   have hS14 : s.regs.r14.toBitVec = x.S := by rw [hr14]; exact h14
   have hwsub : ∀ n : Nat, n ≤ s.regs.rsp.toBitVec.toNat + 8 - x.lo.toNat → X86WP.WrOK x.lo n := by
     intro n hn
     refine hwarea.within ?_
-    rw [show x.lo - x.lo = 0#64 from by bv_omega]
+    rw [show x.lo - x.lo = 0#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     simpa using hn
   have hsub32 : (s.regs.rsp.toBitVec - 24#64 - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 32 := by
     have := s.regs.rsp.toBitVec.isLt
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   have harea32 : StackArea x.lo (s.regs.rsp.toBitVec - 24#64 - 8#64) :=
-    ⟨by rw [hsub32]; omega, by rw [hsub32]; have := s.regs.rsp.toBitVec.isLt; omega,
-      by rw [hsub32]; exact hwsub _ (by omega)⟩
+    ⟨by rw [hsub32]; lia, by rw [hsub32]; have := s.regs.rsp.toBitVec.isLt; lia,
+      by rw [hsub32]; exact hwsub _ (by lia)⟩
   have hS15 : s.regs.r15.toBitVec = x.B := by rw [hr15]; exact h15
   have hea : x.d.db + BitVec.ofNat 64 (8 * (4 * x.k)) = x.d.db + BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) * 4#64 * 8#64 := by
     congr 1
     rw [hrdik']
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_mul, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-    omega
+    lia
   have hea3 : x.d.db + BitVec.ofNat 64 (8 * (4 * x.k + 3)) = x.d.db + BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) * 4#64 * 8#64 + 24#64 := by
     rw [← hea]
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
+    lia
   have hrec0 : X86WP.RdOK (x.d.db + BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) * 4#64 * 8#64) 8 := by
-    rw [← hea]; exact hwrdb.sub (8 * (4 * x.k)) 8 (by omega)
+    rw [← hea]; exact hwrdb.sub (8 * (4 * x.k)) 8 (by lia)
   have hrec3 : X86WP.RdOK (x.d.db + BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) * 4#64 * 8#64 + 24#64) 8 := by
-    rw [← hea3]; exact hwrdb.sub (8 * (4 * x.k + 3)) 8 (by omega)
+    rw [← hea3]; exact hwrdb.sub (8 * (4 * x.k + 3)) 8 (by lia)
   have htk : (x.d.dw.take (4 * x.k + 3)).getD (4 * x.k) 0#64 = x.d.dw.getD (4 * x.k) 0#64 := by
     rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD]
     first
-      | rw [List.getElem?_take (by omega)]
-      | rw [List.getElem?_take_of_lt (by omega)]
+      | rw [List.getElem?_take (by lia)]
+      | rw [List.getElem?_take_of_lt (by lia)]
       | simp [List.getElem?_take]
   rw [WordList.words_cell x.d.db x.d.dw (4 * x.k + 3) hwlen, hea3,
     WordList.words_cell x.d.db (x.d.dw.take (4 * x.k + 3)) (4 * x.k)
-      (by rw [List.length_take]; omega), hea, htk]
+      (by rw [List.length_take]; lia), hea, htk]
   xrun hk
   all_goals try xacc
   obtain ⟨blk, nP, hrind⟩ : ∃ bl n, x.r = .indDecl bl n := by
@@ -751,11 +751,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
   obtain ⟨hw0, hw2, hbat, -⟩ := id hdat
   have hnp32 : nP < 2 ^ 32 := by
     have := (x.d.dw.getD (4 * x.k) 0#64).isLt
-    omega
+    lia
   have hrbd := hS14 ▸ hrbl blk nP hrind hdsh hdatx hlive hinv
   have ho32 : (x.d.dw.getD (4 * x.k + 3) 0#64).toNat < 2 ^ 32 := by
     obtain ⟨nT, nC, nR, -, -, -, -, -, -, hoTop, -⟩ := hbat
-    omega
+    lia
   have hnPeq : ((x.d.dw.getD (4 * x.k) 0#64) >>> 32).toNat = nP := by
     have e : ((x.d.dw.getD (4 * x.k) 0#64) >>> 32).toNat
         = (x.d.dw.getD (4 * x.k) 0#64).toNat / 2 ^ 32 := by
@@ -764,7 +764,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
         | simp [BitVec.ushiftRight, Nat.shiftRight_eq_div_pow]
         | simp [BitVec.toNat_ushiftRight]
     rw [e, hw0]
-    omega
+    lia
   refine F2.Prove.F11.wpS_callI_lend _ (F := ?Fp) (fun _ _ _ _ _ => SepProp.NoRO.pure _)
       (by xtgt) hpo
       (⟨s.regs.r14.toBitVec, s.regs.r15.toBitVec, Arms.view x.σ, img, BR.toR x.σ.core, φ,
@@ -797,14 +797,14 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
     simp only [F2.Prove.F11.Iota.ParamsOkI.poSig32]
     have := s.regs.rsp.toBitVec.isLt
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   case hxacc =>
-    refine ⟨hwrbb, X86WP.RdOK.of_wr (hwrS.sub 1112 8 (by omega))⟩
+    refine ⟨hwrbb, X86WP.RdOK.of_wr (hwrS.sub 1112 8 (by lia))⟩
   case harea' => exact harea32
   case hal' =>
     have := s.regs.rsp.toBitVec.isLt
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   case hregs => exact ⟨⟨rfl, rfl, hnPeq, hnp32, hbat, hdtop, hdnwB, hrbd⟩, ho32⟩
   case hend =>
     intro ra' a' s' hg hm'
@@ -837,7 +837,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
         rw [show BitVec.setWidth 32 s1.regs.rax.toBitVec = 0#32 from by
           apply BitVec.eq_of_toNat_eq
           simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-          omega] at hne
+          lia] at hne
         simp at hne
     ·
       have hr1 : s1.regs.rax.toBitVec.toNat = 1 := hres
@@ -847,7 +847,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
         rename_i hz
         have hzz := congrArg BitVec.toNat hz
         simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at hzz
-        omega
+        lia
       ·
         simp only [IAt]
         xrun hk
@@ -882,14 +882,14 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
           simp only [rbSig]
           have := s.regs.rsp.toBitVec.isLt
           simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-          omega
+          lia
         case hxacc2 =>
-          refine ⟨hwrbb, X86WP.RdOK.of_wr (hwrS.sub 1112 8 (by omega))⟩
+          refine ⟨hwrbb, X86WP.RdOK.of_wr (hwrS.sub 1112 8 (by lia))⟩
         case harea2 => exact harea32
         case hal2 =>
           have := s.regs.rsp.toBitVec.isLt
           simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-          omega
+          lia
         case hregs2 =>
           have hrbd1 := ConLecheX86.F2.Prove.F11.Blk.RbLive.ext hext1 hrbd
           exact ⟨⟨rfl, rfl, hnPeq, hnp32, hbat, hdtop, hdnwB,
@@ -944,14 +944,14 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
             simp only [ConLecheX86.F2.Prove.F11.Blk.rbR, ROAcc, Blk.acc]
             refine ⟨⟨?_, ?_, ?_, ?_, ?_, trivial⟩, hwrbb⟩
             · exact chunk_rd hw h1 0 (8 * hdr.length)
-                (by simp only [show (BitVec.ofNat 64 0) = 0#64 from rfl, BitVec.add_zero]) (by omega)
-            · exact chunk_rd hw h1 72 (8 * mw.length) hms (by omega)
+                (by simp only [show (BitVec.ofNat 64 0) = 0#64 from rfl, BitVec.add_zero]) (by lia)
+            · exact chunk_rd hw h1 72 (8 * mw.length) hms (by lia)
             · exact chunk_rd hw h1 (72 + 40 * (⟨s.regs.r14.toBitVec, ⟨x.d.bb, x.d.bw, x.d.top⟩,
-                (x.d.dw.getD (4 * x.k + 3) 0#64).toNat, blk, nP, σ1⟩ : RbA).nT) (8 * cw.length) hcs (by omega)
+                (x.d.dw.getD (4 * x.k + 3) 0#64).toNat, blk, nP, σ1⟩ : RbA).nT) (8 * cw.length) hcs (by lia)
             · exact chunk_rd hw h1 (72 + 40 * (⟨s.regs.r14.toBitVec, ⟨x.d.bb, x.d.bw, x.d.top⟩,
                   (x.d.dw.getD (4 * x.k + 3) 0#64).toNat, blk, nP, σ1⟩ : RbA).nT +
                 24 * (⟨s.regs.r14.toBitVec, ⟨x.d.bb, x.d.bw, x.d.top⟩,
-                  (x.d.dw.getD (4 * x.k + 3) 0#64).toNat, blk, nP, σ1⟩ : RbA).nC) (8 * rw.length) hrs (by omega)
+                  (x.d.dw.getD (4 * x.k + 3) 0#64).toNat, blk, nP, σ1⟩ : RbA).nC) (8 * rw.length) hrs (by lia)
             · exact hwrbb
           refine wpS_callICPR _ (F := restrictReg rt2 (rl.toNat - rt2.toNat) ?Fr)
             (fun a v s' rt' h1 h2 =>
@@ -1001,12 +1001,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
           case hneed3 =>
             have := s.regs.rsp.toBitVec.isLt
             simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-            omega
+            lia
           case harea3 => exact harea32
           case hal3 =>
             have := s.regs.rsp.toBitVec.isLt
             simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-            omega
+            lia
           case hxacc3 => exact hROacc
           case hregs3 =>
             exact G.cb _ σ2 _ rt1 rt2 p hdr mw cw rw .verified hlay hsin hdsin hrstgt hsl hdsl hrcl hrax
@@ -1098,7 +1098,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
               show x.lo.toNat + _ + 8 ≤ (s.regs.rsp.toBitVec - 24#64).toNat
               have := s.regs.rsp.toBitVec.isLt
               simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-              omega
+              lia
             case t4racc =>
               dsimp only
               rw [hS14]
@@ -1108,7 +1108,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
               show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0
               have := s.regs.rsp.toBitVec.isLt
               simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-              omega
+              lia
             case t4end =>
               intro ra' a' s' hg hm'
               obtain ⟨hga, hg14, hg15, hgdf, hgk⟩ := hg
@@ -1136,12 +1136,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
                 show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0
                 have := s.regs.rsp.toBitVec.isLt
                 simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-                omega
+                lia
               case h5need =>
                 show x.lo.toNat + _ + 8 ≤ (s.regs.rsp.toBitVec - 24#64).toNat
                 have := s.regs.rsp.toBitVec.isLt
                 simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-                omega
+                lia
               case h5cnt => exact fun cs s0 σ5 x5 _ _ hrep5 => ovl_sub hrep3 hrep5
               case h5racc =>
                 intro rt' hrt'
@@ -1151,7 +1151,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
                 · exact room_acc_up hracc3 hrt' hle
                 · refine ⟨haccK2.1, haccK2.2.1, haccK2.2.2.1, ?_⟩
                   show X86WP.WrOK rt' (rl.toNat - rt'.toNat)
-                  rw [show rl.toNat - rt'.toNat = 0 from by omega]
+                  rw [show rl.toNat - rt'.toNat = 0 from by lia]
                   exact X86WP.WrOK.zero _
               case h5wbr =>
                 intro cs s0 σ5 x5 φ5 rt5 hM5 hσ5 hrep5 hext5 hφ5 hext5_pk hrt5 hroom5
@@ -1247,9 +1247,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
                 case hF =>
                   show _ ⊢ slotsAt (s.regs.rsp.toBitVec - 24#64) _ _ _ _ ∗ _
                   simp only [slotsAt]
-                  rw [show s.regs.rsp.toBitVec - 24#64 + 8#64 = s.regs.rsp.toBitVec - 16#64 from by bv_omega,
-                    show s.regs.rsp.toBitVec - 24#64 + 16#64 = s.regs.rsp.toBitVec - 8#64 from by bv_omega,
-                    show s.regs.rsp.toBitVec - 24#64 + 24#64 = s.regs.rsp.toBitVec from by bv_omega]
+                  rw [show s.regs.rsp.toBitVec - 24#64 + 8#64 = s.regs.rsp.toBitVec - 16#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+                    show s.regs.rsp.toBitVec - 24#64 + 16#64 = s.regs.rsp.toBitVec - 8#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+                    show s.regs.rsp.toBitVec - 24#64 + 24#64 = s.regs.rsp.toBitVec from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
                   refine entails_trans (sepConj_mono_right
                     (restrictReg_peel8 _ _ _ _ _ _ _ _ _ _ _)) ?_
                   xent
@@ -1276,7 +1276,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
                   refine X86WP.RdOK.within_wr hwarea ?_
                   have := s.regs.rsp.toBitVec.isLt
                   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-                  omega
+                  lia
                 case h14z => rfl
                 case h15z => rfl
                 case htopφ =>
@@ -1286,7 +1286,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
                   show x.lo.toNat + _ + 8 ≤ (s.regs.rsp.toBitVec - 24#64).toNat
                   have := s.regs.rsp.toBitVec.isLt
                   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-                  omega
+                  lia
                 case hracc6 =>
                   intro rt' hrt'
                   dsimp only
@@ -1295,24 +1295,24 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
                   · exact room_acc_up hracc3 (Nat.le_trans hrt5 hrt') hle
                   · refine ⟨haccK2.1, haccK2.2.1, haccK2.2.2.1, ?_⟩
                     show X86WP.WrOK rt' (rl.toNat - rt'.toNat)
-                    rw [show rl.toNat - rt'.toNat = 0 from by omega]
+                    rw [show rl.toNat - rt'.toNat = 0 from by lia]
                     exact X86WP.WrOK.zero _
                 case harea6 => exact harea32
                 case hal6 =>
                   show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0
                   have := s.regs.rsp.toBitVec.isLt
                   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-                  omega
+                  lia
                 case hslo =>
                   show x.lo.toNat ≤ (s.regs.rsp.toBitVec - 24#64).toNat
                   have := s.regs.rsp.toBitVec.isLt
                   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-                  omega
+                  lia
                 case hsfit =>
                   show (s.regs.rsp.toBitVec - 24#64).toNat + 24 < 2 ^ 64
                   have := s.regs.rsp.toBitVec.isLt
                   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-                  omega
+                  lia
                 case hgive =>
                   refine fun c h14c h15c hkc ra' a' s'' hg hm =>
                     hop2_giveup A (fun _ hp => Or.inl hp) hr14 hr15 hkept
@@ -1405,7 +1405,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
                     rw [hspt, hcsp,
                       show t.regs.rsp.toBitVec = s.regs.rsp.toBitVec from by rw [hsp]]
                     show s.regs.rsp.toBitVec - 24#64 + 32#64 = s.regs.rsp.toBitVec + 8#64
-                    bv_omega
+                    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
                   case hsaved =>
                     refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
                     · rw [UInt64.toBitVec_inj.mp hbxt]; exact hbx
@@ -1424,14 +1424,14 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
                     simp only [DeclCells]
                     rw [← hS14, WordList.words_cell x.d.db x.d.dw (4 * x.k + 3) hwlen, hea3,
                       WordList.words_cell x.d.db (x.d.dw.take (4 * x.k + 3)) (4 * x.k)
-                        (by rw [List.length_take]; omega), hea, htk]
+                        (by rw [List.length_take]; lia), hea, htk]
                     obtain ⟨hdl6, W', rws, hW6, hlay6, htot6⟩ := hspan
                     simp only [ghost6] at hmemt
                     rw [hW6, wrCells_append, wrCells_one] at hmemt
                     have hqb : r2.toNat - r1.toNat = 8 * qws.length := by
                       have h1 := congrArg BitVec.toNat hQV.2.1
                       have h2 := hQV.2.2
-                      omega
+                      lia
                     have hrb1 : rt1 = rb := by
                       have h := hmemt
                       simp only [ConLecheX86.F2.Prove.F11.Iota.ParamsOkI.poSig32] at h
@@ -1442,10 +1442,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
                       (by
                         rw [hdl6] at htot6
                         simp only [brGhost] at htot6
-                        omega)
+                        lia)
                       hroom5.le2
-                      (by have := rl.isLt; have := rt2.isLt; omega)
-                      (pay_q_span r1 r2 qws hqb (by have := r2.isLt; omega))
+                      (by have := rl.isLt; have := rt2.isLt; lia)
+                      (pay_q_span r1 r2 qws hqb (by have := r2.isLt; lia))
                       (by
                         rw [← hdl6]
                         refine pay_install_span hlay6 ?_
@@ -1475,14 +1475,14 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k)
                       simpa only [instGhost] using h
                     rw [hR6] at hup
                     have hbelow := ConLecheX86.F2.Prove.F11.Blk.Part77.regain_below (b := ⟨x.d.bb, x.d.bw, x.d.top⟩) hlay
-                      (by have := hlay.clen; omega) hrb1
+                      (by have := hlay.clen; lia) hrb1
                       (by
                         have h6 : rt3.toNat ≤ rt5.toNat := by
-                          rw [hdl6] at htot6; simp only [brGhost] at htot6; omega
+                          rw [hdl6] at htot6; simp only [brGhost] at htot6; lia
                         have h1 : rt2.toNat ≤ r1.toNat := hbound.1
                         have h2 : r1.toNat ≤ r2.toNat := hbound.2.1
                         have h3 : r2.toNat ≤ rt3.toNat := hbound.2.2
-                        omega)
+                        lia)
                       hrt3eq hup
                     have hcr : c.regs.rsp.toBitVec = s.regs.rsp.toBitVec - 24#64 := by
                       rw [hcsp]; simp only [rsp_afterCall, atInstall]

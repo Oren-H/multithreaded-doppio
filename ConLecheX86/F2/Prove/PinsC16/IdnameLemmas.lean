@@ -43,14 +43,14 @@ def chr (b : UInt8) : Char := Char.ofNat b.toNat
 
 theorem chr_val {b : UInt8} (h : b.toNat < 128) : (chr b).val.toNat = b.toNat := by
   unfold chr Char.ofNat
-  rw [dite_eq_left_of_eq_true (eq_true (Or.inl (by omega)))]
+  rw [dite_eq_left_of_eq_true (eq_true (Or.inl (by lia)))]
   simp [Char.ofNatAux]
 
 theorem chr_size {b : UInt8} (h : b.toNat < 128) : (chr b).utf8Size = 1 := by
   unfold Char.utf8Size
   have := chr_val h
   have h1 : (chr b).val ≤ 0x7f := by
-    rw [UInt32.le_iff_toNat_le]; simp only [UInt32.toNat_ofNat]; omega
+    rw [UInt32.le_iff_toNat_le]; simp only [UInt32.toNat_ofNat]; lia
   simp [h1]
 
 theorem enc_chr {b : UInt8} (h : b.toNat < 128) : String.utf8EncodeChar (chr b) = [b] := by
@@ -58,7 +58,7 @@ theorem enc_chr {b : UInt8} (h : b.toNat < 128) : String.utf8EncodeChar (chr b) 
   congr 1
   apply UInt8.toNat_inj.mp
   rw [UInt32.toNat_toUInt8, chr_val h]
-  omega
+  lia
 
 theorem flat_enc (d : List UInt8) (h : ∀ b ∈ d, b.toNat < 128) :
     (d.map chr).flatMap String.utf8EncodeChar = d := by
@@ -127,11 +127,11 @@ theorem utf8GetAux_of_valid (cs cs' : List Char) {i p : Nat} (hp : i + utf8Len c
     rw [ite_eq_right]
     case hnc =>
       simp only [← hp, utf8Len_cons, Pos.Raw.ext_iff]
-      have := Char.utf8Size_pos c; omega
+      have := Char.utf8Size_pos c; lia
     refine utf8GetAux_of_valid cs cs' ?_
     simp only [utf8Len_cons] at hp
     dsimp only
-    omega
+    lia
 
 theorem get_of_valid (cs cs' : List Char) :
     Pos.Raw.get (ofList (cs ++ cs')) ⟨utf8Len cs⟩ = cs'.headD default := by
@@ -150,27 +150,27 @@ theorem go₂_append_left : ∀ (s t : List Char) (i e : Nat),
   | [], t, i, _, rfl => by cases t <;> simp [Pos.Raw.extract.go₂]
   | c :: cs, t, i, _, rfl => by
     have hne : (⟨i⟩ : Pos.Raw) ≠ ⟨utf8Len (c :: cs) + i⟩ := by
-      simp only [ne_eq, Pos.Raw.mk.injEq, utf8Len_cons]; have := Char.utf8Size_pos c; omega
+      simp only [ne_eq, Pos.Raw.mk.injEq, utf8Len_cons]; have := Char.utf8Size_pos c; lia
     simp only [List.cons_append, Pos.Raw.extract.go₂, hne, ↓reduceIte, List.cons.injEq, true_and]
     apply go₂_append_left
-    simp only [utf8Len_cons]; omega
+    simp only [utf8Len_cons]; lia
 
 theorem go₁_append_right : ∀ (s t : List Char) (i b : Nat) (e : Pos.Raw),
     b = utf8Len s + i → Pos.Raw.extract.go₁ (s ++ t) ⟨i⟩ ⟨b⟩ e = Pos.Raw.extract.go₂ t ⟨b⟩ e
   | [], t, i, _, e, rfl => by cases t <;> simp [Pos.Raw.extract.go₁, Pos.Raw.extract.go₂]
   | c :: cs, t, i, _, e, rfl => by
     have hne : (⟨i⟩ : Pos.Raw) ≠ ⟨utf8Len (c :: cs) + i⟩ := by
-      simp only [ne_eq, Pos.Raw.mk.injEq, utf8Len_cons]; have := Char.utf8Size_pos c; omega
+      simp only [ne_eq, Pos.Raw.mk.injEq, utf8Len_cons]; have := Char.utf8Size_pos c; lia
     simp only [Pos.Raw.extract.go₁, List.cons_append, hne, ↓reduceIte]
     apply go₁_append_right
-    simp only [utf8Len_cons]; omega
+    simp only [utf8Len_cons]; lia
 
 theorem extract_of_valid (l m r : List Char) :
     Pos.Raw.extract (ofList (l ++ m ++ r)) ⟨utf8Len l⟩ ⟨utf8Len l + utf8Len m⟩ = ofList m := by
   simp only [Pos.Raw.extract]
   split
   · next h =>
-    have : utf8Len m = 0 := by simp at h; omega
+    have : utf8Len m = 0 := by simp at h; lia
     rw [utf8Len_eq_zero.1 this]
   · congr
     rw [List.append_assoc, String.toList_ofList, go₁_append_right _ _ _ _ _ (by rfl)]
@@ -197,7 +197,7 @@ theorem splitOnAux_one (c : Char) : ∀ (r l m : List Char) (acc : List String),
       rw [atEnd_iff, rawEndPos_ofList, Pos.Raw.mk_le_mk]
       simp only [utf8Len_append, utf8Len_cons]
       have := Char.utf8Size_pos c'
-      omega
+      lia
     rw [ite_eq_right hne]
     have hg : Pos.Raw.get (ofList (l ++ m ++ c' :: r)) ⟨utf8Len l + utf8Len m⟩ = c' := by
       have := get_of_valid (l ++ m) (c' :: r)
@@ -227,7 +227,7 @@ theorem splitOnAux_one (c : Char) : ∀ (r l m : List Char) (acc : List String),
       have := ih (l ++ m ++ [c']) [] (ofList m :: acc)
       simp only [List.append_nil, List.append_assoc, List.cons_append, List.nil_append,
         utf8Len_append, utf8Len_cons, utf8Len_nil, Nat.add_zero, Nat.zero_add, List.reverse_nil] at this ⊢
-      rw [show utf8Len l + (utf8Len m + c'.utf8Size) = utf8Len l + utf8Len m + c'.utf8Size by omega] at this
+      rw [show utf8Len l + (utf8Len m + c'.utf8Size) = utf8Len l + utf8Len m + c'.utf8Size by lia] at this
       rw [this, List.splitOnPPrepend_nil_right]
       simp
     · have hb : (c' == c) = false := by simpa using hc
@@ -239,7 +239,7 @@ theorem splitOnAux_one (c : Char) : ∀ (r l m : List Char) (acc : List String),
       simp only [List.append_assoc, List.cons_append, List.nil_append,
         utf8Len_append, utf8Len_cons, utf8Len_nil, Nat.zero_add, List.reverse_append,
         List.reverse_cons, List.reverse_nil] at this ⊢
-      rw [show utf8Len l + (utf8Len m + c'.utf8Size) = utf8Len l + utf8Len m + c'.utf8Size by omega] at this
+      rw [show utf8Len l + (utf8Len m + c'.utf8Size) = utf8Len l + utf8Len m + c'.utf8Size by lia] at this
       rw [this]
 
 /-- **`splitOn` at a one-character separator** is the list split. -/
@@ -396,13 +396,13 @@ theorem declWordOK_of_intern {st st' : Store} {v : Node} {h : Handle} (hwf : st.
       have hle := top_le_place st.top v
       have htop := hok.top
       have h0 : u64At img'.us (placeU st.top v + 2 * 2) = 0 := hfr ⟨p, hp⟩ (by
-        (try simp only [ConLecheX86.Model.Handle] at *); omega)
+        (try simp only [ConLecheX86.Model.Handle] at *); lia)
       rw [h0]
       have hz : st.declOf (placeU st.top v) = 0 := by
         rcases Nat.eq_zero_or_pos (st.declOf (placeU st.top v)) with h0 | hpos
         · exact h0
         · have := hdl _ (Nat.pos_iff_ne_zero.mp hpos)
-          (try simp only [ConLecheX86.Model.Handle] at *); omega
+          (try simp only [ConLecheX86.Model.Handle] at *); lia
       simp [hz]
     · exact old g (ConLecheX86.F2.Prove.PinsC16.Dump.decodeN_old hw1 hgt hg)
 

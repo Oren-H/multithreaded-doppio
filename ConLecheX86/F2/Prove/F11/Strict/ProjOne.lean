@@ -40,8 +40,8 @@ theorem st_twoWalksH (L : Lim2) (fe : EnvV) (eager : Bool) (sn : Handle) (i : Na
   split
   · exact st_pure _
   · refine st_bind (rd_Red_appArgsArr _) (fun _ => st_ite ?_ ?_)
-    · exact st_bind (ConLecheX86.F2.Prove.F11.Strict.M3c.st_Red_instRevRange _ _ _ _ _) (fun _ => st_pure _)
-    · exact st_bind (ConLecheX86.F2.Prove.F11.Strict.M3c.st_Red_instRevRange _ _ _ _ _)
+    · exact st_bind (ConLecheX86.F2.Prove.F11.Strict.M3a.st_askRangeH _ _ _ _) (fun _ => st_pure _)
+    · exact st_bind (ConLecheX86.F2.Prove.F11.Strict.M3a.st_askRangeH _ _ _ _)
         (fun _ => st_bind (Knot.st_putUM _ _ _ _ _ _)
           (fun _ => ConLecheX86.F2.Prove.F11.Strict.M3a.st_reduceProjCoreH _ _ _ _))
 
@@ -115,10 +115,11 @@ theorem st_projLazyAtOH (L : Lim2) {LR : Handle → Handle → Array Handle → 
     | with_reducible exact st_twoWalksH _ _ _ _ _ _ _ _ _ _ _
     | with_reducible exact st_peelLamsH _ _
     | with_reducible exact ConLecheX86.F2.Prove.F11.Strict.M3a.st_reduceProjCoreH _ _ _ _
-    | with_reducible exact ConLecheX86.F2.Prove.F11.Strict.M3c.st_Red_instRevRange _ _ _ _ _
-    | with_reducible exact st_xSeenH _
+    | with_reducible exact ConLecheX86.F2.Prove.F11.Strict.M3a.st_askRangeH _ _ _ _
+    | with_reducible exact st_askSeenH _
     | with_reducible exact Knot.st_putUM _ _ _ _ _ _
     | with_reducible refine st_ite ?_ ?_
+    | with_reducible refine st_asks ?_
     | with_reducible refine st_bind ?_ (fun _ => ?_)
     | split)
 

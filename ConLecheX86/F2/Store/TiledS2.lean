@@ -24,8 +24,8 @@ def PadsZero2 (st : Store) (us : List (BitVec 32)) : Prop :=
 theorem TilesS2.le {st : Store} {a b : Nat} (h : TilesS2 st a b) : a ≤ b := by
   induction h with
   | refl => exact Nat.le_refl _
-  | node a b ent _ _ ih => omega
-  | pad a b _ _ _ ih => omega
+  | node a b ent _ _ ih => lia
+  | pad a b _ _ _ ih => lia
 
 /-- `intern2` keeps every old node. -/
 theorem intern2_sub {st st' : Store} {v : Node} {h : Handle} (hwf : st.WF2) (hi : st.intern2 v = some (h, st')) :
@@ -39,7 +39,7 @@ theorem intern2_sub {st st' : Store} {v : Node} {h : Handle} (hwf : st.WF2) (hi 
       have hspan := hwf.span g ent he
       have hpl := top_le_place st.top v
       have hup := Node.units_pos ent.node
-      have hne : placeU st.top v ≠ g := by ((try simp only [Handle] at *); omega)
+      have hne : placeU st.top v ≠ g := by ((try simp only [Handle] at *); lia)
       simp only [Std.HashMap.getElem?_insert, beq_iff_eq, hne, ite_false]
       exact he
     · cases hi

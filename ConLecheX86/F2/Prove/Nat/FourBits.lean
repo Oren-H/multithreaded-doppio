@@ -24,7 +24,7 @@ theorem opW_tail {op : BitVec 64 → BitVec 64 → BitVec 64} (h0 : ∀ u, op u 
 
 /-- The loop's words in front of the old buffer: as long as the buffer. -/
 theorem front_length (op : BitVec 64 → BitVec 64 → BitVec 64) (A B o : List (BitVec 64)) {i : Nat} (h : i ≤ o.length) : (opLoop op A B i ++ o.drop i).length = o.length := by
-  rw [List.length_append, List.length_drop, opLoop_length]; omega
+  rw [List.length_append, List.length_drop, opLoop_length]; lia
 
 /-! ## Comparisons and counters -/
 
@@ -32,11 +32,11 @@ theorem ult_lt {a b : BitVec 64} (h : a.ult b = true) : a.toNat < b.toNat := by 
 
 theorem ult_ge {a b : BitVec 64} (h : a.ult b = false) : b.toNat ≤ a.toNat := by simpa [BitVec.ult] using h
 
-theorem sub3 {v : BitVec 64} (h : 3 ≤ v.toNat) : (v - 3#64).toNat = v.toNat - 3 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+theorem sub3 {v : BitVec 64} (h : 3 ≤ v.toNat) : (v - 3#64).toNat = v.toNat - 3 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
-theorem inc4 {v : BitVec 64} (h : v.toNat < 2 ^ 60) : (v + 4#64).toNat = v.toNat + 4 := by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+theorem inc4 {v : BitVec 64} (h : v.toNat < 2 ^ 60) : (v + 4#64).toNat = v.toNat + 4 := by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
 
-theorem inc1 {v : BitVec 64} (h : v.toNat < 2 ^ 60) : (v + 1#64).toNat = v.toNat + 1 := by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+theorem inc1 {v : BitVec 64} (h : v.toNat < 2 ^ 60) : (v + 1#64).toNat = v.toNat + 1 := by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
 
 theorem ofNat_lt {n : Nat} (h : n < 2 ^ 64) : (BitVec.ofNat 64 n).toNat = n := by rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt h
 

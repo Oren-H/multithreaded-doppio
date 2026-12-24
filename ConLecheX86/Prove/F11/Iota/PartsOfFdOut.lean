@@ -32,13 +32,13 @@ see a `Handle`-typed bound on the same atom as the goal's. -/
 theorem sw32_id {d : Nat} (h32 : d < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.ofNat 64 d))).toNat = d := by
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem acc_mono [XHost] {S rt rt' rl : BitVec 64} (h : IbRoomAcc S rt rl) (h1 : rt.toNat ≤ rt'.toNat)
     (h2 : rt'.toNat ≤ rl.toNat) : IbRoomAcc S rt' rl := by
   refine ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.within ?_⟩
   have := rt.isLt; have := rt'.isLt
-  rw [BitVec.toNat_sub]; omega
+  rw [BitVec.toNat_sub]; lia
 
 /-- The `j`-th u32 cell of a W_IB list of handles. -/
 theorem cells32_getD {hs : List Handle} {j : Nat} (hj : j < hs.length) :
@@ -54,14 +54,14 @@ theorem cell_setWidth {hs : List Handle} {j d : Nat} (hj : j < hs.length) (hd : 
     (h32 : d < 2 ^ 32) {b : BitVec 64} (hb : b.toNat = j) :
     (BitVec.setWidth 64 ((cells32 hs).getD b.toNat 0#32)).toNat = d := by
   rw [hb, cells32_getD hj, hd, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- A 64-bit register's low half widened back, with the value's bound in the SAME statement (`sw32_id`'s
 reason): `movl %edx, %edi` keeps a handle. -/
 theorem sw32_reg {r : BitVec 64} {d : Nat} (hr : r.toNat = d) (h32 : d < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 r)).toNat = d := by
   simp only [BitVec.toNat_setWidth, hr]
-  omega
+  lia
 
 /-- A pure factor of the memory assertion is a fact. -/
 theorem sat_pure [XHost] {Q F : SepProp} {m : Mem 64} {p : Prop} (hq : Q ⊢ ⌜p⌝ ∗ F) (hm : m ⊨ Q) : p := by
@@ -103,12 +103,12 @@ theorem numArgsS_le {st : ConLecheX86.Model.Store} : ∀ (N : Nat) {h : Handle} 
       · obtain ⟨f, b, rfl⟩ := hna
         by_cases hf : f < h
         · rw [ConLecheX86.Prove.F5.Spine.numArgsS_app hv hf] at hk
-          have := numArgsS_le N (h := f) (by simp only [Handle] at *; omega) hk
-          simp only [Handle] at *; omega
+          have := numArgsS_le N (h := f) (by simp only [Handle] at *; lia) hk
+          simp only [Handle] at *; lia
         · rw [ConLecheX86.Model.Red.numArgsS, hv] at hk; simp [hf] at hk
       · have hna' : ∀ f b, v ≠ .app f b := fun f b he => hna ⟨f, b, he⟩
         rw [ConLecheX86.Prove.F5.Spine.numArgsS_other hv hna'] at hk
-        cases hk; simp only [Handle] at *; omega
+        cases hk; simp only [Handle] at *; lia
 
 theorem appArgsAccS_live {st : ConLecheX86.Model.Store} (hwf : st.WF) :
     ∀ (N : Nat) {h : Handle} {acc r : List Handle}, h < N → (∀ b ∈ acc, LiveE st b) →
@@ -122,7 +122,7 @@ theorem appArgsAccS_live {st : ConLecheX86.Model.Store} (hwf : st.WF) :
       · obtain ⟨f, b, rfl⟩ := hna
         obtain ⟨hf, -, -, hb⟩ := ConLecheX86.Prove.F5.Spine.app_kids hwf hv
         rw [ConLecheX86.Prove.F5.Spine.appArgsAccS_app hv hf] at hr
-        refine appArgsAccS_live hwf N (h := f) (by simp only [Handle] at *; omega) ?_ hr
+        refine appArgsAccS_live hwf N (h := f) (by simp only [Handle] at *; lia) ?_ hr
         intro x hx
         rcases List.mem_cons.mp hx with rfl | hx
         · exact hb
@@ -135,7 +135,7 @@ theorem appArgsAccS_live {st : ConLecheX86.Model.Store} (hwf : st.WF) :
 theorem round8_fit {rt rl n : Nat} (h8 : rt % 8 = 0) (hl8 : rl % 8 = 0) (h : rt + n ≤ rl) :
     rt + round8 n ≤ rl := by
   unfold round8
-  omega
+  lia
 
 end Fd2
 

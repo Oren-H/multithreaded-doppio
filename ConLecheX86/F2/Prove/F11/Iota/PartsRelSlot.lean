@@ -53,7 +53,7 @@ private theorem bv32_eq_zero (v : BitVec 32) : v = 0#32 ↔ v.toNat = 0 := by
 private theorem setWidth64_toNat (v : BitVec 32) : (BitVec.setWidth 64 v).toNat = v.toNat := by
   rw [BitVec.toNat_setWidth]
   have := v.isLt
-  omega
+  lia
 
 /-- The high u32 of a word, as the load gives it. -/
 private theorem u32hi_toNat (w : BitVec 64) : ((w >>> 32).setWidth 32).toNat = fld w 32 32 := by
@@ -63,11 +63,11 @@ private theorem u32hi_toNat (w : BitVec 64) : ((w >>> 32).setWidth 32).toNat = f
 
 /-- The low u32 of a word, as the load gives it. -/
 private theorem u32lo_toNat (w : BitVec 64) : ((w >>> 0).setWidth 32).toNat = fld w 0 32 := by
-  have h : (w >>> 0) = w := by bv_omega
+  have h : (w >>> 0) = w := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [h]
   simp only [ConLecheX86.Prove.Store.fld, BitVec.toNat_setWidth, Nat.pow_zero, Nat.div_one]
 
-private theorem sub_base (a x c : BitVec 64) : a + x + c - a = x + c := by bv_omega
+private theorem sub_base (a x c : BitVec 64) : a + x + c - a = x + c := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-! ## The side facts of the image's two CREC areas -/
 
@@ -139,11 +139,11 @@ theorem fireAt_zero {ws : List (BitVec 64)} {lim f : Nat} {fi : RecRuleFireH}
   | plain => simp only [ConLecheX86.Prove.Env.FireAt] at h; simp [h]
   | levels lvls =>
     simp only [ConLecheX86.Prove.Env.FireAt] at h
-    have hne : f ≠ 0 := by omega
+    have hne : f ≠ 0 := by lia
     simp [hne]
   | nested lvls pins =>
     simp only [ConLecheX86.Prove.Env.FireAt] at h
-    have hne : f ≠ 0 := by omega
+    have hne : f ≠ 0 := by lia
     simp [hne]
 
 /-! ## Obligation A: `cmpl $0, 12(%r13)`, the rule's fire kind -/
@@ -165,10 +165,10 @@ theorem fire_off_at {P F : SepProp} {S : BitVec 64} {e : EnvImg} {r rb rla ea : 
     subst hea
     rw [hrla, sub_base]
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
-  have hrd := MemRd.u32_of_words (off := 8 * rr + 12) hP' hk (by omega) (by omega)
-  have e1 : (8 * rr + 12) / 8 = rr + 1 := by omega
-  have e2 : 8 * ((8 * rr + 12) % 8) = 32 := by omega
+    lia
+  have hrd := MemRd.u32_of_words (off := 8 * rr + 12) hP' hk (by lia) (by lia)
+  have e1 : (8 * rr + 12) / 8 = rr + 1 := by lia
+  have e2 : 8 * ((8 * rr + 12) % 8) = 32 := by lia
   rw [e1, e2] at hrd
   refine ⟨_, hrd, ?_⟩
   rw [bv32_eq_zero, u32hi_toNat]
@@ -198,10 +198,10 @@ theorem type_off_at {P F : SepProp} {S : BitVec 64} {e : EnvImg} {r rb rla ea : 
     subst hea
     rw [hr, sub_base]
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
-  have hrd := MemRd.u32_of_words (off := 8 * o + 16) hP' hk (by omega) (by omega)
-  have e1 : (8 * o + 16) / 8 = o + 2 := by omega
-  have e2 : 8 * ((8 * o + 16) % 8) = 0 := by omega
+    lia
+  have hrd := MemRd.u32_of_words (off := 8 * o + 16) hP' hk (by lia) (by lia)
+  have e1 : (8 * o + 16) / 8 = o + 2 := by lia
+  have e2 : 8 * ((8 * o + 16) % 8) = 0 := by lia
   rw [e1, e2] at hrd
   refine ⟨_, hrd, ?_, ?_⟩
   · rw [u32lo_toNat]; exact hcrec.2.2.2.1

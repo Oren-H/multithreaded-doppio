@@ -235,7 +235,7 @@ theorem ArgsR.keep (hG : GdInst Gd) (hL : LvExt Lv) (k : Keep Gd Lv st A lo P st
     (h : ArgsR Gd Lv st A lo bt hi sb a S) : ArgsR Gd Lv st' A' lo bt hi sb a S := by
   induction h with
   | nil => exact .nil
-  | cons hlt hs _ ih => exact .cons hlt (hs.keep hG hL k (hP _ (Nat.le_refl _) hlt)) (ih (fun i h1 h2 => hP i (by omega) h2))
+  | cons hlt hs _ ih => exact .cons hlt (hs.keep hG hL k (hP _ (Nat.le_refl _) hlt)) (ih (fun i h1 h2 => hP i (by lia) h2))
 
 end
 
@@ -275,7 +275,7 @@ theorem ArgsR.monoBt {bt' : Nat} (hl : bt' ≤ bt) {sb a : Nat} {S : List Expr} 
 theorem SlotR.monoHi {hi' : Nat} (hl : hi ≤ hi') {i : Nat} {X : Expr} (h : SlotR Gd Lv st A lo bt hi i X) : SlotR Gd Lv st A lo bt hi' i X := by
   cases h with
   | node hn h0 h1 hg => exact .node hn h0 h1 hg
-  | rcd hn h0 hq hp hr => exact .rcd hn h0 hq (by omega) hr
+  | rcd hn h0 hq hp hr => exact .rcd hn h0 hq (by lia) hr
 
 theorem EnvR.monoHi {hi' : Nat} (hl : hi ≤ hi') {V : List Expr} : ∀ {e : Nat}, EnvR Gd Lv st A lo bt hi e V → EnvR Gd Lv st A lo bt hi' e V := by
   induction V with
@@ -305,8 +305,8 @@ theorem EnvR.get {V : List Expr} : ∀ {e j : Nat} {X : Expr}, EnvR Gd Lv st A l
         simp only [List.getElem?_cons_succ] at hj
         obtain ⟨h1, h2, h3⟩ := ih hE hj
         rename_i e
-        exact ⟨by omega, by rw [show e + 1 - 1 - (j + 1) = e - 1 - j by omega]; exact h2,
-          by rw [show e + 1 - 1 - (j + 1) = e - 1 - j by omega]; exact h3⟩
+        exact ⟨by lia, by rw [show e + 1 - 1 - (j + 1) = e - 1 - j by lia]; exact h2,
+          by rw [show e + 1 - 1 - (j + 1) = e - 1 - j by lia]; exact h3⟩
 
 theorem EnvR.take {V : List Expr} : ∀ {e : Nat} (n : Nat), EnvR Gd Lv st A lo bt hi e V → EnvR Gd Lv st A lo bt hi e (V.take n) := by
   induction V with
@@ -328,12 +328,12 @@ theorem EnvR.length_le {V : List Expr} : ∀ {e : Nat}, EnvR Gd Lv st A lo bt hi
     cases h with
     | cons he hl hs hE =>
       rcases V with _ | ⟨Z, V⟩
-      · simp only [List.length_cons, List.length_nil]; omega
-      · have := ih hE (by simp); simp only [List.length_cons] at this ⊢; omega
+      · simp only [List.length_cons, List.length_nil]; lia
+      · have := ih hE (by simp); simp only [List.length_cons] at this ⊢; lia
 
 /-! ## The words after a write -/
 
-theorem Area.ix_off (e : Nat) : Area.ix (Area.off e) = e := by simp only [Area.ix, Area.off]; omega
+theorem Area.ix_off (e : Nat) : Area.ix (Area.off e) = e := by simp only [Area.ix, Area.off]; lia
 
 theorem getD_set_u32 (l : List (BitVec 32)) (i j : Nat) (v : BitVec 32) :
     (l.set i v).getD j 0#32 = if i = j ∧ i < l.length then v else l.getD j 0#32 := by
@@ -346,20 +346,20 @@ theorem getD_set_u32 (l : List (BitVec 32)) (i j : Nat) (v : BitVec 32) :
   · simp [h]
 
 theorem Area.h_setH (hw : A.Wf) {i j v : Nat} (hi : i < Area.nSlots) (hv : v < 2 ^ 32) : (A.setH i v).h j = if i = j then v else A.h j := by
-  have hl : i < A.hp.length := by rw [hw.hp]; simp only [Area.nSlots] at hi; omega
+  have hl : i < A.hp.length := by rw [hw.hp]; simp only [Area.nSlots] at hi; lia
   simp only [Area.h, Area.setH, getD_set_u32, hl, and_true]
   by_cases h : i = j <;> simp [h, Nat.mod_eq_of_lt hv]
 
 theorem Area.p_setH {i j v : Nat} (hi : i < Area.nSlots) : (A.setH i v).p j = A.p j := by
   simp only [Area.p, Area.setH, getD_set_u32]
-  rw [ite_eq_right (by omega)]
+  rw [ite_eq_right (by lia)]
 
 theorem Area.h_setP {i j v : Nat} (hj : j < Area.nSlots) : (A.setP i v).h j = A.h j := by
   simp only [Area.h, Area.setP, getD_set_u32]
-  rw [ite_eq_right (by omega)]
+  rw [ite_eq_right (by lia)]
 
 theorem Area.p_setP (hw : A.Wf) {i j v : Nat} (hi : i < Area.nSlots) (hv : v < 2 ^ 32) : (A.setP i v).p j = if i = j then v else A.p j := by
-  have hl : Area.nSlots + i < A.hp.length := by rw [hw.hp]; simp only [Area.nSlots] at hi ⊢; omega
+  have hl : Area.nSlots + i < A.hp.length := by rw [hw.hp]; simp only [Area.nSlots] at hi ⊢; lia
   simp only [Area.p, Area.setP, getD_set_u32, hl, and_true, Nat.add_left_cancel_iff]
   by_cases h : i = j <;> simp [h, Nat.mod_eq_of_lt hv]
 
@@ -371,9 +371,9 @@ theorem Area.Wf.setR (hw : A.Wf) (o k v : Nat) : (A.setR o k v).Wf := ⟨hw.hp, 
 
 theorem Area.r_setR (hw : A.Wf) {o o' k k' v : Nat} (ho : Area.recLo ≤ o) (hh : o ≤ Area.recHi) (ha : o % 16 = 0) (ho' : Area.recLo ≤ o') (ha' : o' % 16 = 0)
     (hk : k < 4) (hk' : k' < 4) (hv : v < 2 ^ 32) : (A.setR o k v).r o' k' = if o = o' ∧ k = k' then v else A.r o' k' := by
-  have hl : (o - Area.recLo) / 4 + k < A.rc.length := by rw [hw.rc]; simp only [Area.recLo, Area.recHi] at ho hh ⊢; omega
+  have hl : (o - Area.recLo) / 4 + k < A.rc.length := by rw [hw.rc]; simp only [Area.recLo, Area.recHi] at ho hh ⊢; lia
   have hq : (o - Area.recLo) / 4 + k = (o' - Area.recLo) / 4 + k' ↔ o = o' ∧ k = k' := by
-    simp only [Area.recLo] at ho ho' ⊢; omega
+    simp only [Area.recLo] at ho ho' ⊢; lia
   simp only [Area.r, Area.setR, getD_set_u32, hl, and_true, hq]
   by_cases h : o = o' ∧ k = k' <;> simp [h, Nat.mod_eq_of_lt hv]
 
@@ -381,7 +381,7 @@ theorem ne_of_below {i j : Nat} {P : Nat → Prop} (hj : lo ≤ j ∨ P j) (hi :
   intro h
   subst h
   rcases hj with h | h
-  · omega
+  · lia
   · exact hP _ h rfl
 
 /-- A slot below the bound may be written. -/
@@ -408,19 +408,19 @@ theorem Keep.setP (hw : A.Wf) {i v : Nat} {P : Nat → Prop} (hi : i < lo) (hin 
   p := fun {_ _ j _} hj _ _ _ => by rw [Area.p_setP hw hin hv, ite_eq_right (ne_of_below hj hi hP)]
 
 /-- The next place is not one of a record that has been made. -/
-theorem Area.Made.lt {o : Nat} (h : A.Made o) : o < A.nx := by have := h.hi; omega
+theorem Area.Made.lt {o : Nat} (h : A.Made o) : o < A.nx := by have := h.hi; lia
 
 /-- The words of a record that has been made, after a new one. -/
 theorem Area.r_newRec (hw : A.Wf) (hr : A.room = true) {t e L : Nat} {o k : Nat} (ho : A.Made o) (hk : k < 4) (ht : t < 2 ^ 32) (he : Area.off e < 2 ^ 32)
     (hL : L < 2 ^ 32) : (A.newRec t e L).r o k = A.r o k := by
   have hh : A.nx ≤ Area.recHi := by simpa [Area.room] using hr
-  have hne : ¬ A.nx = o := by have := ho.lt; omega
+  have hne : ¬ A.nx = o := by have := ho.lt; lia
   show (((((A.setR A.nx 0 t).setR A.nx 1 (Area.off e)).setR A.nx 2 0).setR A.nx 3 L)).r o k = _
   have w1 := hw.setR A.nx 0 t
   have w2 := w1.setR A.nx 1 (Area.off e)
   have w3 := w2.setR A.nx 2 0
-  rw [Area.r_setR w3 hw.lo hh hw.al ho.lo ho.al (by omega) hk hL, Area.r_setR w2 hw.lo hh hw.al ho.lo ho.al (by omega) hk (by omega),
-    Area.r_setR w1 hw.lo hh hw.al ho.lo ho.al (by omega) hk he, Area.r_setR hw hw.lo hh hw.al ho.lo ho.al (by omega) hk ht]
+  rw [Area.r_setR w3 hw.lo hh hw.al ho.lo ho.al (by lia) hk hL, Area.r_setR w2 hw.lo hh hw.al ho.lo ho.al (by lia) hk (by lia),
+    Area.r_setR w1 hw.lo hh hw.al ho.lo ho.al (by lia) hk he, Area.r_setR hw hw.lo hh hw.al ho.lo ho.al (by lia) hk ht]
   simp only [hne, false_and, ite_false]
 
 /-- The words of the new record. -/
@@ -433,28 +433,28 @@ theorem Area.r_newRec_nx (hw : A.Wf) (hr : A.room = true) {t e L : Nat} (ht : t 
   have key : ∀ k, k < 4 → (A.newRec t e L).r A.nx k = if 3 = k then L else if 2 = k then 0 else if 1 = k then Area.off e else if 0 = k then t else A.r A.nx k := by
     intro k hk
     show (((((A.setR A.nx 0 t).setR A.nx 1 (Area.off e)).setR A.nx 2 0).setR A.nx 3 L)).r A.nx k = _
-    rw [Area.r_setR w3 hw.lo hh hw.al hw.lo hw.al (by omega) hk hL, Area.r_setR w2 hw.lo hh hw.al hw.lo hw.al (by omega) hk (by omega),
-      Area.r_setR w1 hw.lo hh hw.al hw.lo hw.al (by omega) hk he, Area.r_setR hw hw.lo hh hw.al hw.lo hw.al (by omega) hk ht]
+    rw [Area.r_setR w3 hw.lo hh hw.al hw.lo hw.al (by lia) hk hL, Area.r_setR w2 hw.lo hh hw.al hw.lo hw.al (by lia) hk (by lia),
+      Area.r_setR w1 hw.lo hh hw.al hw.lo hw.al (by lia) hk he, Area.r_setR hw hw.lo hh hw.al hw.lo hw.al (by lia) hk ht]
     simp only [true_and]
-  exact ⟨by rw [Area.rt, key 0 (by omega)]; rfl, by rw [Area.rtop, key 1 (by omega)]; rfl, by rw [Area.rh, key 2 (by omega)]; rfl,
-    by rw [Area.rl, key 3 (by omega)]; rfl⟩
+  exact ⟨by rw [Area.rt, key 0 (by lia)]; rfl, by rw [Area.rtop, key 1 (by lia)]; rfl, by rw [Area.rh, key 2 (by lia)]; rfl,
+    by rw [Area.rl, key 3 (by lia)]; rfl⟩
 
 theorem Area.Wf.newRec (hw : A.Wf) (hr : A.room = true) (t e L : Nat) : (A.newRec t e L).Wf := by
   have hh : A.nx ≤ Area.recHi := by simpa [Area.room] using hr
   have w := (((hw.setR A.nx 0 t).setR A.nx 1 (Area.off e)).setR A.nx 2 0).setR A.nx 3 L
   have hl := hw.lo; have ha := hw.al
-  exact ⟨w.hp, w.rc, by show _ ≤ A.nx + 16; omega, by show A.nx + 16 ≤ _; omega, by show (A.nx + 16) % 16 = 0; omega⟩
+  exact ⟨w.hp, w.rc, by show _ ≤ A.nx + 16; lia, by show A.nx + 16 ≤ _; lia, by show (A.nx + 16) % 16 = 0; lia⟩
 
 theorem Area.made_newRec (hw : A.Wf) (t e L : Nat) : (A.newRec t e L).Made A.nx := ⟨hw.lo, Nat.le_refl _, hw.al⟩
 
 theorem Keep.newRec (hw : A.Wf) (hr : A.room = true) {t e L : Nat} (ht : t < 2 ^ 32) (he : Area.off e < 2 ^ 32) (hL : L < 2 ^ 32) (P : Nat → Prop) :
     Keep Gd Lv st A lo P st (A.newRec t e L) where
   ext := Store.Ext.refl _
-  made := fun h => ⟨h.lo, by have := h.hi; show _ ≤ A.nx + 16; omega, h.al⟩
-  rt := fun h => Area.r_newRec hw hr h (by omega) ht he hL
-  rtop := fun h => Area.r_newRec hw hr h (by omega) ht he hL
-  rl := fun h => Area.r_newRec hw hr h (by omega) ht he hL
-  rh := fun h => .inl (Area.r_newRec hw hr (by cases h; assumption) (by omega) ht he hL)
+  made := fun h => ⟨h.lo, by have := h.hi; show _ ≤ A.nx + 16; lia, h.al⟩
+  rt := fun h => Area.r_newRec hw hr h (by lia) ht he hL
+  rtop := fun h => Area.r_newRec hw hr h (by lia) ht he hL
+  rl := fun h => Area.r_newRec hw hr h (by lia) ht he hL
+  rh := fun h => .inl (Area.r_newRec hw hr (by cases h; assumption) (by lia) ht he hL)
   h := fun _ _ => .inl rfl
   p := fun _ _ _ _ => rfl
 
@@ -473,14 +473,14 @@ theorem Keep.force (hG : GdInst Gd) (hw : A.Wf) {o r : Nat} {X : Expr} (hm : A.M
   ext := Store.Ext.refl _
   made := fun h => ⟨h.lo, h.hi, h.al⟩
   rt := fun h => by
-    rw [Area.rt, Area.r_setR hw hm.lo (by have := hm.hi; have := hw.hi; omega) hm.al h.lo h.al (by omega) (by omega) hr, ite_eq_right (by omega)]; rfl
+    rw [Area.rt, Area.r_setR hw hm.lo (by have := hm.hi; have := hw.hi; lia) hm.al h.lo h.al (by lia) (by lia) hr, ite_eq_right (by lia)]; rfl
   rtop := fun h => by
-    rw [Area.rtop, Area.r_setR hw hm.lo (by have := hm.hi; have := hw.hi; omega) hm.al h.lo h.al (by omega) (by omega) hr, ite_eq_right (by omega)]; rfl
+    rw [Area.rtop, Area.r_setR hw hm.lo (by have := hm.hi; have := hw.hi; lia) hm.al h.lo h.al (by lia) (by lia) hr, ite_eq_right (by lia)]; rfl
   rl := fun h => by
-    rw [Area.rl, Area.r_setR hw hm.lo (by have := hm.hi; have := hw.hi; omega) hm.al h.lo h.al (by omega) (by omega) hr, ite_eq_right (by omega)]; rfl
+    rw [Area.rl, Area.r_setR hw hm.lo (by have := hm.hi; have := hw.hi; lia) hm.al h.lo h.al (by lia) (by lia) hr, ite_eq_right (by lia)]; rfl
   rh := fun {_ o' Y} h => by
     have h' : A.Made o' := by cases h; assumption
-    rw [Area.rh, Area.r_setR hw hm.lo (by have := hm.hi; have := hw.hi; omega) hm.al h'.lo h'.al (by omega) (by omega) hr]
+    rw [Area.rh, Area.r_setR hw hm.lo (by have := hm.hi; have := hw.hi; lia) hm.al h'.lo h'.al (by lia) (by lia) hr]
     by_cases ho : o = o'
     · subst ho
       rw [ite_eq_left ⟨rfl, rfl⟩, hu _ _ h]; exact .inr hX
@@ -557,11 +557,11 @@ theorem Keep.ofExt {st' : Store} (hx : st.Ext st') (P : Nat → Prop) : Keep Gd 
 /-- Values behind those that a term's range covers do not matter. -/
 theorem inst_take {T : Expr} {V : List Expr} {n : Nat} (hb : T.looseBVarsBounded n = true) : T.instantiateList (V.take n) = T.instantiateList V := by
   by_cases hn : n ≤ V.length
-  · have h := Expr.instantiateList_append_of_bounded (vs := V.take n) (ws := V.drop n) (L := n) (by rw [List.length_take]; omega) T 0
+  · have h := Expr.instantiateList_append_of_bounded (vs := V.take n) (ws := V.drop n) (L := n) (by rw [List.length_take]; lia) T 0
       (by rw [Nat.zero_add]; exact hb)
     rw [List.take_append_drop] at h
     exact h.symm
-  · rw [List.take_of_length_le (by omega)]
+  · rw [List.take_of_length_le (by lia)]
 
 theorem inst_prefix {T : Expr} {V W : List Expr} (hV : T.looseBVarsBounded V.length = true) (hW : T.looseBVarsBounded W.length = true)
     (h : ∀ (j : Nat) (X Y : Expr), V[j]? = some X → W[j]? = some Y → X = Y) : T.instantiateList V = T.instantiateList W := by
@@ -571,9 +571,9 @@ theorem inst_prefix {T : Expr} {V W : List Expr} (hV : T.looseBVarsBounded V.len
     intro j
     rw [List.getElem?_take]
     by_cases hj : j < V.length
-    · rw [ite_eq_left hj, List.getElem?_eq_getElem hj, List.getElem?_eq_getElem (by omega)]
-      exact congrArg some (h j _ _ (List.getElem?_eq_getElem hj) (List.getElem?_eq_getElem (by omega)))
-    · rw [ite_eq_right hj, List.getElem?_eq_none (by omega)]
+    · rw [ite_eq_left hj, List.getElem?_eq_getElem hj, List.getElem?_eq_getElem (by lia)]
+      exact congrArg some (h j _ _ (List.getElem?_eq_getElem hj) (List.getElem?_eq_getElem (by lia)))
+    · rw [ite_eq_right hj, List.getElem?_eq_none (by lia)]
   rcases Nat.le_total V.length W.length with hl | hl
   · rw [key V W hl h, inst_take hV]
   · rw [key W V hl (fun j X Y h1 h2 => (h j Y X h2 h1).symm), inst_take hW]
@@ -602,7 +602,7 @@ theorem SlotR.det (hR : RelOK Gd Lv) {i : Nat} {X Y : Expr} {lo' bt' hi' : Nat} 
       cases h with
       | nil => simp at hj'
       | @cons _ _ e2 X2 V2 he2 _ hs2 hE2 =>
-        obtain rfl : e2 = e := by omega
+        obtain rfl : e2 = e := by lia
         cases j with
         | zero =>
           simp only [List.getElem?_cons_zero, Option.some.injEq] at hj hj'

@@ -180,14 +180,14 @@ theorem r2_aLit {kk : Nat} (hk : XInfixAt codeTwo kk) (hV : RnView V) (nd : Nat)
   have hl1 : (σc.store.viewE? h1).isSome = true := by rw [hvh1]; rfl
   have hh1 : h1 < 2 ^ 32 := ConLecheX86.F2.Prove.F7.LiveE.lt32 hok.wf2 (show LiveE σc.store h1 from hl1)
   have hb32 : b < 2 ^ 32 := ConLecheX86.F2.Prove.F7.LiveE.lt32 hok.wf2 (show LiveE σc.store b from hbl)
-  have hop : op.ctorIdx < 2 ^ 32 := by have := ctorIdx_le op; omega
-  have h32 : 32 ≤ t.regs.rsp.toBitVec.toNat := by have : cStackSlack = 331776 := rfl; omega
-  have h24t : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat := by have : cStackSlack = 331776 := rfl; omega
+  have hop : op.ctorIdx < 2 ^ 32 := by have := ctorIdx_le op; lia
+  have h32 : 32 ≤ t.regs.rsp.toBitVec.toNat := by have : cStackSlack = 331776 := rfl; lia
+  have h24t : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat := by have : cStackSlack = 331776 := rfl; lia
   have hareaC : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-    rw [hsp24, sub24_8 _ h32]; exact harea.below (by have : cStackSlack = 331776 := rfl; omega)
-  have halC : s.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [hsp24]; exact sub24_al _ (by omega) hal
+    rw [hsp24, sub24_8 _ h32]; exact harea.below (by have : cStackSlack = 331776 := rfl; lia)
+  have halC : s.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [hsp24]; exact sub24_al _ (by lia) hal
   have hneedC : x.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat := by
-    rw [hsp24, sub24_nat _ (by omega)]; have : cStackSlack = 331776 := rfl; omega
+    rw [hsp24, sub24_nat _ (by lia)]; have : cStackSlack = 331776 := rfl; lia
   have hfr : StackAt 24 t.regs.rsp.toBitVec := harea.guard h24t
   obtain ⟨hfrR0, hfrW0⟩ := hfr
   have hfrR : RdOK s.regs.rsp.toBitVec (24 + 8) := by rw [hsp24]; exact hfrR0
@@ -211,7 +211,7 @@ theorem r2_aLit {kk : Nat} (hk : XInfixAt codeTwo kk) (hV : RnView V) (nd : Nat)
   case hlo => exact hlo
   case hneed =>
     show x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat
-    have := hneedC; omega
+    have := hneedC; lia
   case hacc => exact hacc
   case hxacc => trivial
   case harea => exact hareaC
@@ -239,11 +239,11 @@ theorem r2_aLit {kk : Nat} (hk : XInfixAt codeTwo kk) (hV : RnView V) (nd : Nat)
     have hH2 : RdOK (s.regs.r14.toBitVec + 8192#64) (4 * x2.hs.length) := by
       rw [h14']; exact hacc2.2.2.2.1
     have hax2' : s2.regs.rax.toBitVec.toNat < x2.img.us.length := by
-      simp only [Handle] at hw3 hax2 ⊢; omega
+      simp only [Handle] at hw3 hax2 ⊢; lia
     have hF2 := hV x.fe x2 σ2 hrep2
     obtain ⟨us0', hz70', hl0'⟩ := hF2.2.1
     have h70' : 70 < x2.hs.length := slot70 hok2.wf hz70'
-    have hR70 : RdOK (s.regs.r14.toBitVec + 8472#64) 4 := RdOK.within hH2 (by rw [hs_off70]; omega)
+    have hR70 : RdOK (s.regs.r14.toBitVec + 8472#64) 4 := RdOK.within hH2 (by rw [hs_off70]; lia)
     have hX2 : x.σ.store.Ext σ2.store := hX.trans hext2
     have hX2_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX hext2 hX_pk hext2_pk)
     have hΦ2 : φ2 ≤ x.φ := Nat.le_trans hφ2 hΦ
@@ -345,14 +345,14 @@ theorem r2_bLit {kk : Nat} (hk : XInfixAt codeTwo kk) (nd : Nat) (hnd : nd ≤ 6
   have hh2 : h2 < 2 ^ 32 := (show LiveE σc.store h2 from hl2).lt32 hok.wf
   have hn1 : σc.store.node? h1 = some (.e (.natLit n1)) := ConLecheX86.Prove.F5.Spine.node_of_viewE hvh1
   have hn2 : σc.store.node? h2 = some (.e (.natLit n2)) := ConLecheX86.Prove.F5.Spine.node_of_viewE hvh2
-  have hop : op.ctorIdx < 2 ^ 32 := by have := ctorIdx_le op; omega
-  have h32 : 32 ≤ t.regs.rsp.toBitVec.toNat := by have : cStackSlack = 331776 := rfl; omega
-  have h24t : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat := by have : cStackSlack = 331776 := rfl; omega
+  have hop : op.ctorIdx < 2 ^ 32 := by have := ctorIdx_le op; lia
+  have h32 : 32 ≤ t.regs.rsp.toBitVec.toNat := by have : cStackSlack = 331776 := rfl; lia
+  have h24t : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat := by have : cStackSlack = 331776 := rfl; lia
   have hareaC : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-    rw [hsp24, sub24_8 _ h32]; exact harea.below (by have : cStackSlack = 331776 := rfl; omega)
-  have halC : s.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [hsp24]; exact sub24_al _ (by omega) hal
+    rw [hsp24, sub24_8 _ h32]; exact harea.below (by have : cStackSlack = 331776 := rfl; lia)
+  have halC : s.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [hsp24]; exact sub24_al _ (by lia) hal
   have hneedC : x.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat := by
-    rw [hsp24, sub24_nat _ (by omega)]; have : cStackSlack = 331776 := rfl; omega
+    rw [hsp24, sub24_nat _ (by lia)]; have : cStackSlack = 331776 := rfl; lia
   have hfr : StackAt 24 t.regs.rsp.toBitVec := harea.guard h24t
   obtain ⟨hfrR0, hfrW0⟩ := hfr
   have hfrR : RdOK s.regs.rsp.toBitVec (24 + 8) := by rw [hsp24]; exact hfrR0
@@ -416,16 +416,16 @@ theorem r2_two {kk : Nat} (hk : XInfixAt codeTwo kk) (hV : RnView V) (nd : Nat) 
   have hwf := hok.wf
   obtain ⟨htag2, hfl2, hf21, hf22, hf232⟩ := live_facts2 hok hv2
   have hu2 := Node.units_pos (Node.e (NodeE.const cn usv))
-  have hrcx' : s.regs.rcx.toBitVec.toNat < x.x.img.us.length := by omega
+  have hrcx' : s.regs.rcx.toBitVec.toNat < x.x.img.us.length := by lia
   have haa32 : x.a.a < 2 ^ 32 := (show LiveE x.σ.store x.a.a from haal).lt32 hwf
   have hsl : cStackSlack = 331776 := rfl
-  have h32 : 32 ≤ t.regs.rsp.toBitVec.toNat := by omega
-  have h24t : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have h32 : 32 ≤ t.regs.rsp.toBitVec.toNat := by lia
+  have h24t : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat := by lia
   have hareaC : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-    rw [hsp24, sub24_8 _ h32]; exact harea.below (by omega)
-  have halC : s.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [hsp24]; exact sub24_al _ (by omega) hal
+    rw [hsp24, sub24_8 _ h32]; exact harea.below (by lia)
+  have halC : s.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [hsp24]; exact sub24_al _ (by lia) hal
   have hneedC : x.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat := by
-    rw [hsp24, sub24_nat _ (by omega)]; omega
+    rw [hsp24, sub24_nat _ (by lia)]; lia
   obtain ⟨hfrR0, hfrW0⟩ : StackAt 24 t.regs.rsp.toBitVec := harea.guard h24t
   have hfrR : RdOK s.regs.rsp.toBitVec (24 + 8) := by rw [hsp24]; exact hfrR0
   have hfrW : WrOK s.regs.rsp.toBitVec (24 + 8) := by rw [hsp24]; exact hfrW0
@@ -443,12 +443,12 @@ theorem r2_two {kk : Nat} (hk : XInfixAt codeTwo kk) (hV : RnView V) (nd : Nat) 
   have h8u : (Node.e (NodeE.const cn usv)).units = 8 := by
     first | rfl | simp [Node.units, Node.small, Node.words]
   rw [h8u] at hf22
-  have hrcx8 : s.regs.rcx.toBitVec.toNat + 8 ≤ x.x.img.us.length := by omega
+  have hrcx8 : s.regs.rcx.toBitVec.toNat + 8 ≤ x.x.img.us.length := by lia
   xrun hk
   have hrdx : (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rcx.toBitVec.toNat + 3) 0#32)).toNat = usv := by
     rw [hrcx]; exact unit_val hu3c hus32
   generalize BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rcx.toBitVec.toNat + 3) 0#32) = rU at hrdx ⊢
-  have hrU4 : rU.toNat + 4 ≤ x.x.img.us.length := by omega
+  have hrU4 : rU.toNat + 4 ≤ x.x.img.us.length := by lia
   xstep
   ·
     rename_i hz0
@@ -474,7 +474,7 @@ theorem r2_two {kk : Nat} (hk : XInfixAt codeTwo kk) (hV : RnView V) (nd : Nat) 
     have hrC : (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rcx.toBitVec.toNat + 2) 0#32)).toNat = cn := by
       rw [hrcx]; exact unit_val hu2c hcn32
     generalize BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rcx.toBitVec.toNat + 2) 0#32) = rC at hrC ⊢
-    have hrC6 : rC.toNat + 6 ≤ x.x.img.us.length := by omega
+    have hrC6 : rC.toNat + 6 ≤ x.x.img.us.length := by lia
     have hz64 := be_flag_eq (us := x.x.img.us) hrC
     have hF32r : (u64At x.x.img.us (rC.toNat + 4) >>> 32).toNat % 32 < 32 := Nat.mod_lt _ (by decide)
     xrun hk
@@ -486,7 +486,7 @@ theorem r2_two {kk : Nat} (hk : XInfixAt codeTwo kk) (hV : RnView V) (nd : Nat) 
       have h9 : 9 ≤ (u64At x.x.img.us (cn + 4) >>> 32).toNat % 32 := by rw [← hz64]; exact h9r
       have h22 : (u64At x.x.img.us (cn + 4) >>> 32).toNat % 32 ≤ 22 := by rw [← hz64]; exact h22r
       obtain ⟨op, hop, hopi⟩ := op_of_flag hF hcn
-        (j := (u64At x.x.img.us (cn + 4) >>> 32).toNat % 32 - 9) (by omega) (by omega)
+        (j := (u64At x.x.img.us (cn + 4) >>> 32).toNat % 32 - 9) (by lia) (by lia)
       have hcode9 : (BitVec.setWidth 64 (BitVec.ofNat 32
           ((u64At x.x.img.us (rC.toNat + 4) >>> 32).toNat % 32) - 9#32)).toNat = op.ctorIdx := by
         rw [flag_code9 hF32r h9r, hopi, hz64]
@@ -507,7 +507,7 @@ theorem r2_two {kk : Nat} (hk : XInfixAt codeTwo kk) (hV : RnView V) (nd : Nat) 
       case hlo => exact hlo
       case hneed =>
         show x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat
-        have := hneedC; omega
+        have := hneedC; lia
       case hacc => exact hacc
       case hxacc => trivial
       case harea => exact hareaC
@@ -533,11 +533,11 @@ theorem r2_two {kk : Nat} (hk : XInfixAt codeTwo kk) (hV : RnView V) (nd : Nat) 
           rw [h15']; exact hacc2.1.2.1
         have hH2 : RdOK (s.regs.r14.toBitVec + 8192#64) (4 * x2.hs.length) := by
           rw [h14']; exact hacc2.2.2.2.1
-        have hax2' : s2.regs.rax.toBitVec.toNat < x2.img.us.length := by omega
+        have hax2' : s2.regs.rax.toBitVec.toNat < x2.img.us.length := by lia
         have hF2 := hV x.fe x2 σ2 hrep2
         obtain ⟨us0', hz70', hl0'⟩ := hF2.2.1
         have h70' : 70 < x2.hs.length := slot70 hok2.wf hz70'
-        have hR70 : RdOK (s.regs.r14.toBitVec + 8472#64) 4 := RdOK.within hH2 (by rw [hs_off70]; omega)
+        have hR70 : RdOK (s.regs.r14.toBitVec + 8472#64) 4 := RdOK.within hH2 (by rw [hs_off70]; lia)
         obtain ⟨vb, hvb⟩ := Option.isSome_iff_exists.mp hbl
         have hbl2 : (σ2.store.viewE? x.a.b).isSome = true := by rw [hext2.viewE? hvb]; rfl
         simp only [KAt, KCells, KnotWords, LimitCell, FuelCell, TowerCell, StoreCells2, re]
@@ -630,7 +630,7 @@ theorem r2_two {kk : Nat} (hk : XInfixAt codeTwo kk) (hV : RnView V) (nd : Nat) 
       have h8 := fl_le8 hF32r hjbe
       rw [hz64] at h8
       have := (hF.2.2.1 cn nv hcn op0).1 hop0
-      omega
+      lia
     ·
       exfalso
       rename_i _ hjbe hja
@@ -639,7 +639,7 @@ theorem r2_two {kk : Nat} (hk : XInfixAt codeTwo kk) (hV : RnView V) (nd : Nat) 
       rw [hz64] at h22
       have := (hF.2.2.1 cn nv hcn op0).1 hop0
       have := ctorIdx_le op0
-      omega
+      lia
 
 set_option maxHeartbeats 8000000 in
 /-- The prologue. -/
@@ -661,7 +661,7 @@ theorem r2_entry {kk : Nat} (hk : XInfixAt codeTwo kk) (f : Nat) (x : KArgs V Na
     have hlim : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hguard; exact hguard
     have h24 : x.lo.toNat + 24 ≤ s.regs.rsp.toBitVec.toNat := by
-      have : cStackSlack = 331776 := rfl; omega
+      have : cStackSlack = 331776 := rfl; lia
     obtain ⟨hfrR, hfrW⟩ : StackAt 24 s.regs.rsp.toBitVec := harea.guard h24
     obtain ⟨hdi, hsi, hdx, hcx, hlc, hla, hlb⟩ := (hregs : NatTwo.regs x.σ x.a s)
     have hwf := hrep.1.wf
@@ -687,7 +687,7 @@ theorem reduce_nat2_meets {k : Nat} (hk : XInfixAt code k) (hV : RnView V) (nd :
     (f : Nat) (hKB : KnotBelow V K (f + 1)) : (natTwoC V K nr f).Meets 0 (Kraken.Labels.label! "reduce_nat2") := by
   obtain ⟨k', hk⟩ := codeTwo_at hk
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts2 V K nr f x R ra t).runs_label
     (fun

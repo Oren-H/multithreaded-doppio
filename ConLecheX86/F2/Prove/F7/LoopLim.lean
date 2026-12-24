@@ -32,15 +32,15 @@ theorem coded_test {fe : EnvV} {st : Store} {us : List (BitVec 32)} (hF : NameFl
       toNat_u64AtU us (n + 4)
     have h4 := (us.getD (n + 4) 0#32).isLt
     unfold ConLecheX86.Prove.F7.flagNumW
-    rw [hu]; omega
+    rw [hu]; lia
   rw [hw] at h1 h2 h3 h4
   have hc : codedH fe n = true ↔ 8 ≤ (us.getD (n + 5) 0#32).toNat % 32 := by
     rw [codedH_eq]
     simp only [natOpNameH, Bool.or_eq_true, h1, h2, h3, h4]
-    omega
+    lia
   have hb : BitVec.setWidth 8 (us.getD (n + 5) 0#32) = BitVec.ofNat 8 ((us.getD (n + 5) 0#32).toNat % 256) := by
     apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
   have ht := and24 ((us.getD (n + 5) 0#32).toNat % 256) (Nat.mod_lt _ (by decide))
   rw [hb]
   cases hx : codedH fe n with
@@ -48,10 +48,10 @@ theorem coded_test {fe : EnvV} {st : Store} {us : List (BitVec 32)} (hF : NameFl
     have := hc.mp hx
     cases hy : (BitVec.ofNat 8 ((us.getD (n + 5) 0#32).toNat % 256) &&& 24#8 == 0#8) with
     | false => rfl
-    | true => have := ht.mp hy; omega
+    | true => have := ht.mp hy; lia
   | false =>
     have h8 : ¬ 8 ≤ (us.getD (n + 5) 0#32).toNat % 32 := fun h => by rw [hc.mpr h] at hx; cases hx
-    exact ht.mpr (by omega)
+    exact ht.mpr (by lia)
 
 section Limit
 

@@ -29,7 +29,7 @@ theorem rgo_meets_code [XHost] {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11
   rcases Nat.lt_or_ge dd (2 ^ 64) with hdd | hdd
   · have cal := Callees.of hc hph hcs hb hdd
     intro x R ra t hcall hargs hacc hstk
-    have hmem := sysv_call_heap (by omega) hcall
+    have hmem := sysv_call_heap (by lia) hcall
     obtain ⟨hal, hdf, _⟩ := hcall
     exact (cuts V dm dd x R ra t).runs_label (fun
       | .entry => r_entry hk V dm dd x R ra t

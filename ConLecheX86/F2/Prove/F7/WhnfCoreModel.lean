@@ -109,7 +109,7 @@ variable {L : WcL} {fe : EnvV} {e : Bool} {k : KnotH} {d : Nat} {c : Bool} {m : 
 theorem step_ns {f a h : Handle} {hv : NodeE} (hv1 : σ.store.viewE? cur = some (.app f a))
     (hv2 : σ.store.viewE? h = some hv) (hs : Red.isStuckHeadN hv = false) :
     whnfCoreStepWF2 L.lim L.C fe e k d c h cur σ =
-      (do let args ← Red.appArgsArr cur; let v ← k.whnfCore c d h; whnfAppHF2 fe e k d v args 0) σ := by
+      (do let args ← Red.appArgsArr cur; let v ← k.whnfCore c d h; whnfAppHF2 fe e k d cur v args 0) σ := by
   rw [whnfCoreStepWF2, ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.view_run hv1)]
   simp only []
   rw [ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.isStuckHead_run hv2), hs]
@@ -151,7 +151,7 @@ theorem loop_ns {f a h : Handle} {hv : NodeE} (hv1 : σ.store.viewE? cur = some 
         | none => do
           let args ← Red.appArgsArr cur
           let v ← k.whnfCore c d h
-          let st ← whnfAppHF2 fe e k d v args 0
+          let st ← whnfAppHF2 fe e k d cur v args 0
           contK L fe e k d c m P cur true st) σ := by
   rw [loopW_succ, ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.view_run hv1)]
   simp only [easyN, Bool.false_eq_true, ↓reduceIte]
@@ -173,14 +173,14 @@ theorem loop_ns {f a h : Handle} {hv : NodeE} (hv1 : σ.store.viewE? cur = some 
       (do
           let args ← Red.appArgsArr cur
           let v ← k.whnfCore c d h
-          let st ← whnfAppHF2 fe e k d v args 0
+          let st ← whnfAppHF2 fe e k d cur v args 0
           contK L fe e k d c m P cur true st) σ') := by
     intro σ' hσ
     have hv1' : σ'.store.viewE? cur = some (.app f a) := hσ ▸ hv1
     have hv2' : σ'.store.viewE? h = some hv := hσ ▸ hv2
-    rw [show ((Red.appArgsArr cur >>= fun args => k.whnfCore c d h >>= fun v => whnfAppHF2 fe e k d v args 0 >>=
+    rw [show ((Red.appArgsArr cur >>= fun args => k.whnfCore c d h >>= fun v => whnfAppHF2 fe e k d cur v args 0 >>=
           fun st => contK L fe e k d c m P cur true st) : RM Handle) =
-        ((Red.appArgsArr cur >>= fun args => k.whnfCore c d h >>= fun v => whnfAppHF2 fe e k d v args 0) >>=
+        ((Red.appArgsArr cur >>= fun args => k.whnfCore c d h >>= fun v => whnfAppHF2 fe e k d cur v args 0) >>=
           contK L fe e k d c m P cur true) from by simp only [bind_assoc]]
     refine ConLecheX86.Prove.F7.WhnfCore.bind_congr_run (step_ns hv1' hv2' hs) ?_
     intro st
@@ -281,7 +281,7 @@ theorem loop_let {t v b : Handle} (hv1 : σ.store.viewE? cur = some (.letE t v b
         match ← (if !c then probeU fe e .whnfCore cur else pure none) with
         | some r => finH L fe e c P r
         | none => do
-          let e' ← Red.inst1F2 b v
+          let e' ← asks (Red.inst1F2 b v)
           contK L fe e k d c m P cur false (.cont e')) σ := by
   rw [loopW_succ, ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.view_run hv1)]
   simp only [easyN, Bool.false_eq_true, ↓reduceIte]
@@ -300,11 +300,11 @@ theorem loop_let {t v b : Handle} (hv1 : σ.store.viewE? cur = some (.letE t v b
                 | none => whnfCoreLoopWF2 L.lim L.C fe e k d c m 4 (pushKey (!c && true) cur P) e'
             else whnfCoreLoopWF2 L.lim L.C fe e k d c m (L.r - 1) (pushKey (!c && true) cur P) e'
           else whnfCoreLoopWF2 L.lim L.C fe e k d c m L.r (pushKey (!c && true) cur P) e') σ' =
-      (Red.inst1F2 b v >>= fun e' => contK L fe e k d c m P cur false (.cont e')) σ') := by
+      (asks (Red.inst1F2 b v) >>= fun e' => contK L fe e k d c m P cur false (.cont e')) σ') := by
     intro σ' hσ
     have hv1' : σ'.store.viewE? cur = some (.letE t v b) := hσ ▸ hv1
     have hstep : whnfCoreStepWF2 L.lim L.C fe e k d c cur cur σ' =
-        (Red.inst1F2 b v >>= fun e' => pure (WhnfStepH.cont e')) σ' := by
+        (asks (Red.inst1F2 b v) >>= fun e' => pure (WhnfStepH.cont e')) σ' := by
       rw [whnfCoreStepWF2, ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.view_run hv1')]
     refine (ConLecheX86.Prove.F7.WhnfCore.bind_congr_run hstep (fun _ => rfl)).trans ?_
     simp only [bind_assoc]
@@ -379,30 +379,30 @@ theorem core_lam {K : EnvV → Nat → Bool → KnotH}
   rfl
 
 /-- A λ head normal form starts the β peel. -/
-theorem whnfApp_lam {v ty body : Handle} {args : Array Handle} {σ : RState}
+theorem whnfApp_lam {ap : Handle} {v ty body : Handle} {args : Array Handle} {σ : RState}
     (hv : σ.store.viewE? v = some (.lam ty body)) (hs : 0 < args.size) :
-    whnfAppHF2 fe e k d v args 0 σ = betaPeelHF2 body 0 args 1 σ := by
+    whnfAppHF2 fe e k d ap v args 0 σ = betaPeelHF2 ap body 0 args 1 σ := by
   rw [whnfAppHF2, dite_eq_left hs, ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.view_run hv)]
 
-theorem peel_step {t ty body : Handle} {s i : Nat} {args : Array Handle} {σ : RState} (hi : i < args.size)
+theorem peel_step {ap : Handle} {t ty body : Handle} {s i : Nat} {args : Array Handle} {σ : RState} (hi : i < args.size)
     (hv : σ.store.viewE? t = some (.lam ty body)) :
-    betaPeelHF2 t s args i σ = betaPeelHF2 body s args (i + 1) σ := by
+    betaPeelHF2 ap t s args i σ = betaPeelHF2 ap body s args (i + 1) σ := by
   rw [betaPeelHF2, dite_eq_left hi, ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.view_run hv)]
 
-theorem peel_stop {t : Handle} {s i : Nat} {args : Array Handle} {σ : RState} {tv : NodeE} (hi : i < args.size)
+theorem peel_stop {ap : Handle} {t : Handle} {s i : Nat} {args : Array Handle} {σ : RState} {tv : NodeE} (hi : i < args.size)
     (hv : σ.store.viewE? t = some tv) (hnl : ∀ ty b, tv ≠ .lam ty b) :
-    betaPeelHF2 t s args i σ =
-      (do let e' ← Red.instRevRangeF2 t args s i; pure (WhnfStepH.cont (← Red.mkAppRangeF2 e' args i args.size))) σ := by
+    betaPeelHF2 ap t s args i σ =
+      (do let e' ← askBetaHF2 ap t args s i; pure (WhnfStepH.cont (← Red.mkAppRangeF2 e' args i args.size))) σ := by
   rw [betaPeelHF2, dite_eq_left hi, ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.view_run hv)]
   cases tv <;> first | rfl | exact absurd rfl (hnl _ _)
 
-theorem peel_end {t : Handle} {s i : Nat} {args : Array Handle} {σ : RState} (hi : i = args.size) :
-    betaPeelHF2 t s args i σ = (do let e' ← Red.instRevRangeF2 t args s i; pure (WhnfStepH.cont e')) σ := by
-  rw [betaPeelHF2, dite_eq_right (by omega)]
+theorem peel_end {ap : Handle} {t : Handle} {s i : Nat} {args : Array Handle} {σ : RState} (hi : i = args.size) :
+    betaPeelHF2 ap t s args i σ = (do let e' ← askBetaHF2 ap t args s i; pure (WhnfStepH.cont e')) σ := by
+  rw [betaPeelHF2, dite_eq_right (by lia)]
 
 /-- The range walk reads `args` only below `n`: two arrays that agree there give the same walk. -/
 theorem go_congr (useMemo : MemoPolicy) {A B : Array Handle} {n : Nat} (hA : n ≤ A.size) (hB : n ≤ B.size)
-    (hAB : ∀ x (hx : x < n), A[x]'(by omega) = B[x]'(by omega)) :
+    (hAB : ∀ x (hx : x < n), A[x]'(by lia) = B[x]'(by lia)) :
     ∀ k h d s, instRevGoF2 useMemo A n k h d s = instRevGoF2 useMemo B n k h d s := by
   intro k
   induction k using Nat.strongRecOn with
@@ -423,7 +423,7 @@ theorem go_congr (useMemo : MemoPolicy) {A B : Array Handle} {n : Nat} (hA : n �
     by_cases hj : i - d < k
     · rw [dite_eq_left hj, dite_eq_left hj]
       by_cases hjn : i - d < n
-      · rw [dite_eq_left ⟨hjn, hA⟩, dite_eq_left ⟨hjn, hB⟩, hAB (n - 1 - (i - d)) (by omega), ihk (i - d) hj]
+      · rw [dite_eq_left ⟨hjn, hA⟩, dite_eq_left ⟨hjn, hB⟩, hAB (n - 1 - (i - d)) (by lia), ihk (i - d) hj]
       · rw [dite_eq_right (fun h' => hjn h'.1), dite_eq_right (fun h' => hjn h'.1)]
     · rw [dite_eq_right hj, dite_eq_right hj]
   | app f a =>
@@ -469,11 +469,11 @@ theorem instRevRange_take {t : Handle} {L : List Handle} {i : Nat} (hi : i ≤ L
   have hw : (fun st => instRevRangeWF2 memoNever st t (L.take i).toArray 0 i 0) =
       (fun st => instRevRangeWF2 memoNever st t L.toArray 0 i 0) := by
     funext st
-    have hsA : (L.take i).toArray.size = i := by simp; omega
+    have hsA : (L.take i).toArray.size = i := by simp; lia
     have hsB : L.toArray.size = L.length := by simp
     unfold instRevRangeWF2
     simp only [hsA, hsB, Nat.min_self, Nat.min_eq_left hi]
-    rw [go_congr memoNever (A := (L.take i).toArray) (B := L.toArray) (n := i) (by omega) (by simp; omega)
+    rw [go_congr memoNever (A := (L.take i).toArray) (B := L.toArray) (n := i) (by lia) (by simp; lia)
       (fun x hx => by simp)]
   unfold Red.instRevRangeF2
   rw [hw]
@@ -563,15 +563,15 @@ theorem mkApp_ok {σ σ1 : RState} {v a fa : Handle} (hwf : σ.store.WF2) (hdv :
     · rfl
     · rfl
 
-theorem app_err {v : Handle} {vv : NodeE} {args : Array Handle} {i : Nat} {σ : RState} {s : Stop}
+theorem app_err {ap : Handle} {v : Handle} {vv : NodeE} {args : Array Handle} {i : Nat} {σ : RState} {s : Stop}
     (hi : i < args.size) (hv : σ.store.viewE? v = some vv) (hnl : ∀ ty b, vv ≠ .lam ty b)
-    (hm : Red.mkAppF2 v args[i] σ = .error s) : whnfAppHF2 fe e k d v args i σ = .error s := by
+    (hm : Red.mkAppF2 v args[i] σ = .error s) : whnfAppHF2 fe e k d ap v args i σ = .error s := by
   rw [whnfAppHF2, dite_eq_left hi, ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.view_run hv)]
   cases vv with
   | lam ty b => exact absurd rfl (hnl ty b)
   | _ => exact ConLecheX86.Prove.F7.WhnfCore.NL.bind_err hm
 
-theorem app_fail {v fa H : Handle} {vv hv : NodeE} {args : Array Handle} {i : Nat} {σ σ1 : RState}
+theorem app_fail {ap : Handle} {v fa H : Handle} {vv hv : NodeE} {args : Array Handle} {i : Nat} {σ σ1 : RState}
     (hi : i < args.size) (hv1 : σ.store.viewE? v = some vv) (hnl : ∀ ty b, vv ≠ .lam ty b)
     (hm : Red.mkAppF2 v args[i] σ = .ok (fa, σ1)) (hA : Red.appFnS σ1.store fa = some H)
     (hHv : σ1.store.viewE? H = some hv)
@@ -579,7 +579,7 @@ theorem app_fail {v fa H : Handle} {vv hv : NodeE} {args : Array Handle} {i : Na
       fe.findV σ1.store cn = some (.recInfo cvF2 mI rP isK rulesF2) →
       ∃ na nus, Red.numArgsS σ1.store fa 0 = some na ∧ σ1.store.lsLen? us = some nus ∧
         ¬ (na = mI + 1 ∧ nus = cvF2.lps.length)) :
-    whnfAppHF2 fe e k d v args i σ = whnfAppHF2 fe e k d fa args (i + 1) σ1 := by
+    whnfAppHF2 fe e k d ap v args i σ = whnfAppHF2 fe e k d ap fa args (i + 1) σ1 := by
   rw [whnfAppHF2, dite_eq_left hi, ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.view_run hv1)]
   cases vv with
   | lam ty b => exact absurd rfl (hnl ty b)
@@ -601,18 +601,18 @@ theorem app_fail {v fa H : Handle} {vv hv : NodeE} {args : Array Handle} {i : Na
         | _ => rfl
     | _ => rfl
 
-theorem app_iota {v fa H cn us : Handle} {vv : NodeE} {cvF2 : CValH} {mI rP : Nat} {isK : Bool}
+theorem app_iota {ap : Handle} {v fa H cn us : Handle} {vv : NodeE} {cvF2 : CValH} {mI rP : Nat} {isK : Bool}
     {rulesF2 : List RecRuleH} {args : Array Handle} {i : Nat} {σ σ1 : RState}
     (hi : i < args.size) (hv1 : σ.store.viewE? v = some vv) (hnl : ∀ ty b, vv ≠ .lam ty b)
     (hm : Red.mkAppF2 v args[i] σ = .ok (fa, σ1)) (hA : Red.appFnS σ1.store fa = some H)
     (hHv : σ1.store.viewE? H = some (.const cn us))
     (hf : fe.findV σ1.store cn = some (.recInfo cvF2 mI rP isK rulesF2))
     (hna : Red.numArgsS σ1.store fa 0 = some (mI + 1)) (hus : σ1.store.lsLen? us = some cvF2.lps.length) :
-    whnfAppHF2 fe e k d v args i σ =
+    whnfAppHF2 fe e k d ap v args i σ =
       (do
         match ← iotaRecHF2 fe e k d cn us cvF2 mI rP isK rulesF2 (← Red.appArgsArr fa) with
         | some e'' => pure (WhnfStepH.cont (← Red.mkAppRangeF2 e'' args (i + 1) args.size))
-        | none => whnfAppHF2 fe e k d fa args (i + 1)) σ1 := by
+        | none => whnfAppHF2 fe e k d ap fa args (i + 1)) σ1 := by
   rw [whnfAppHF2, dite_eq_left hi, ConLecheX86.Prove.F7.WhnfCore.bind_ok (ConLecheX86.Prove.F7.WhnfCore.view_run hv1)]
   cases vv with
   | lam ty b => exact absurd rfl (hnl ty b)
@@ -652,42 +652,42 @@ theorem step_inv {σ0 σ' σ1 : RState} {H : Handle} {c : Nat} {v' fa : Handle} 
   · rw [ConLecheX86.Prove.F7.WhnfCore.NL.appFnS_app hvfa hlt]; exact ConLecheX86.Prove.F7.WhnfCore.NL.appFnS_ext hX _ _ hA
   · rw [ConLecheX86.Prove.F7.WhnfCore.NL.numArgsS_app hvfa hlt, ConLecheX86.Prove.F7.WhnfCore.NL.numArgsS_ext hX _ _ _ hN]; rfl
 
-theorem acc_gen {σ0 : RState} {H : Handle} {hvH : NodeE} {args : Array Handle}
+theorem acc_gen {ap : Handle} {σ0 : RState} {H : Handle} {hvH : NodeE} {args : Array Handle}
     (hS : ConLecheX86.Prove.F7.WhnfCore.NL.SHead σ0 H hvH) :
     ∀ n i (σ' : RState) (v' : Handle) (c : Nat), args.size - i = n → σ'.store.WF2 →
       (∀ a ∈ args.toList, ConLecheX86.Prove.F7.WhnfCore.LiveE' σ'.store a) → ConLecheX86.Prove.F7.WhnfCore.NL.DE σ'.store v' →
       (∀ ty b, σ'.store.viewE? v' ≠ some (.lam ty b)) → ConLecheX86.Prove.F7.WhnfCore.NL.SInv σ0 H σ' v' c →
       (∀ c', c ≤ c' → c' < c + n → ConLecheX86.Prove.F7.WhnfCore.NL.SFail fe σ0 hvH c') →
-      whnfAppHF2 fe e k d v' args i σ' =
+      whnfAppHF2 fe e k d ap v' args i σ' =
         (do let r ← Red.mkAppRangeF2 v' args i args.size; pure (WhnfStepH.done r)) σ' := by
   intro n
   induction n with
   | zero =>
     intro i σ' v' c hn _ _ _ _ _ _
-    rw [whnfAppHF2, dite_eq_right (by omega), mar_stop (by omega), pure_bind]
+    rw [whnfAppHF2, dite_eq_right (by lia), mar_stop (by lia), pure_bind]
   | succ n ih =>
     intro i σ' v' c hn hwf hlive hdv hnl hI hF
-    have hi : i < args.size := by omega
+    have hi : i < args.size := by lia
     obtain ⟨w, hw⟩ := ConLecheX86.Prove.F7.WhnfCore.NL.viewE_of_DE hdv
     have hnlw : ∀ ty b, w ≠ .lam ty b := fun ty b h => hnl ty b (h ▸ hw)
     cases hm : Red.mkAppF2 v' args[i] σ' with
     | error s =>
-      rw [app_err hi hw hnlw hm, mar_err (by omega) hi hm]
+      rw [app_err hi hw hnlw hm, mar_err (by lia) hi hm]
     | ok p =>
       obtain ⟨fa, σ1⟩ := p
       obtain ⟨hwf1, hlive1, hdfa, hvfa, hI1⟩ := step_inv hi hwf hlive hdv hI hm
       obtain ⟨hX0, hd0, hA, hN⟩ := hI1
       have hHv1 : σ1.store.viewE? H = some hvH := ConLecheX86.Prove.F7.WhnfCore.NL.viewE_ext hX0 hS.view
-      rw [app_fail hi hw hnlw hm hA hHv1 ?_, mar_ok (by omega) hi hm]
-      · exact ih (i + 1) σ1 fa (c + 1) (by omega) hwf1 hlive1 hdfa (by intro ty b; rw [hvfa]; simp)
-          ⟨hX0, hd0, hA, hN⟩ (fun c' hc1 hc2 => hF c' (by omega) (by omega))
+      rw [app_fail hi hw hnlw hm hA hHv1 ?_, mar_ok (by lia) hi hm]
+      · exact ih (i + 1) σ1 fa (c + 1) (by lia) hwf1 hlive1 hdfa (by intro ty b; rw [hvfa]; simp)
+          ⟨hX0, hd0, hA, hN⟩ (fun c' hc1 hc2 => hF c' (by lia) (by lia))
       · intro cn us hc cvF2 mI rP isK rulesF2 hf
         obtain ⟨m, hm0⟩ := hS.ls cn us hc
         refine ⟨c + 1, m, hN, ConLecheX86.Prove.F7.WhnfCore.NL.lsLen_ext hX0 hm0, ?_⟩
         rw [ConLecheX86.Prove.F7.WhnfCore.NL.findV_decl hd0] at hf
-        exact hF c (Nat.le_refl _) (by omega) cn us hc cvF2 mI rP isK rulesF2 hf m hm0
+        exact hF c (Nat.le_refl _) (by lia) cn us hc cvF2 mI rP isK rulesF2 hf m hm0
 
-theorem pre_gen {σ0 : RState} {H cn us : Handle} {cvF2 : CValH} {mI rP : Nat} {isK : Bool}
+theorem pre_gen {ap : Handle} {σ0 : RState} {H cn us : Handle} {cvF2 : CValH} {mI rP : Nat} {isK : Bool}
     {rulesF2 : List RecRuleH} {args : Array Handle} {J : Nat} (hJ : J < args.size)
     (hHv0 : σ0.store.viewE? H = some (.const cn us))
     (hf0 : fe.findV σ0.store cn = some (.recInfo cvF2 mI rP isK rulesF2))
@@ -695,49 +695,49 @@ theorem pre_gen {σ0 : RState} {H cn us : Handle} {cvF2 : CValH} {mI rP : Nat} {
     ∀ n i (σ' : RState) (v' : Handle) (c : Nat), J - i = n → i ≤ J → σ'.store.WF2 →
       (∀ a ∈ args.toList, ConLecheX86.Prove.F7.WhnfCore.LiveE' σ'.store a) → ConLecheX86.Prove.F7.WhnfCore.NL.DE σ'.store v' →
       (∀ ty b, σ'.store.viewE? v' ≠ some (.lam ty b)) → ConLecheX86.Prove.F7.WhnfCore.NL.SInv σ0 H σ' v' c → c + (J - i) = mI →
-      whnfAppHF2 fe e k d v' args i σ' =
+      whnfAppHF2 fe e k d ap v' args i σ' =
         (do
           let fa ← Red.mkAppRangeF2 v' args i (J + 1)
           let fargs ← Red.appArgsArr fa
           match ← iotaRecHF2 fe e k d cn us cvF2 mI rP isK rulesF2 fargs with
           | some e'' => pure (WhnfStepH.cont (← Red.mkAppRangeF2 e'' args (J + 1) args.size))
-          | none => whnfAppHF2 fe e k d fa args (J + 1)) σ' := by
+          | none => whnfAppHF2 fe e k d ap fa args (J + 1)) σ' := by
   intro n
   induction n with
   | zero =>
     intro i σ' v' c hn hiJ hwf hlive hdv hnl hI hc
-    have hiJ' : i = J := by omega
+    have hiJ' : i = J := by lia
     subst hiJ'
     have hi : i < args.size := hJ
     obtain ⟨w, hw⟩ := ConLecheX86.Prove.F7.WhnfCore.NL.viewE_of_DE hdv
     have hnlw : ∀ ty b, w ≠ .lam ty b := fun ty b h => hnl ty b (h ▸ hw)
     cases hm : Red.mkAppF2 v' args[i] σ' with
     | error s =>
-      rw [app_err hi hw hnlw hm, mar_err (by omega) hi hm]
+      rw [app_err hi hw hnlw hm, mar_err (by lia) hi hm]
     | ok p =>
       obtain ⟨fa, σ1⟩ := p
       obtain ⟨hwf1, hlive1, hdfa, hvfa, hI1⟩ := step_inv hi hwf hlive hdv hI hm
       obtain ⟨hX0, hd0, hA, hN⟩ := hI1
-      have hc' : c = mI := by omega
+      have hc' : c = mI := by lia
       subst hc'
       rw [app_iota hi hw hnlw hm hA (ConLecheX86.Prove.F7.WhnfCore.NL.viewE_ext hX0 hHv0) (by rw [ConLecheX86.Prove.F7.WhnfCore.NL.findV_decl hd0]; exact hf0) hN
-        (ConLecheX86.Prove.F7.WhnfCore.NL.lsLen_ext hX0 hus0), mar_ok (by omega) hi hm, mar_stop (by omega), pure_bind]
+        (ConLecheX86.Prove.F7.WhnfCore.NL.lsLen_ext hX0 hus0), mar_ok (by lia) hi hm, mar_stop (by lia), pure_bind]
   | succ n ih =>
     intro i σ' v' c hn hiJ hwf hlive hdv hnl hI hc
-    have hi : i < args.size := by omega
+    have hi : i < args.size := by lia
     obtain ⟨w, hw⟩ := ConLecheX86.Prove.F7.WhnfCore.NL.viewE_of_DE hdv
     have hnlw : ∀ ty b, w ≠ .lam ty b := fun ty b h => hnl ty b (h ▸ hw)
     cases hm : Red.mkAppF2 v' args[i] σ' with
     | error s =>
-      rw [app_err hi hw hnlw hm, mar_err (by omega) hi hm]
+      rw [app_err hi hw hnlw hm, mar_err (by lia) hi hm]
     | ok p =>
       obtain ⟨fa, σ1⟩ := p
       obtain ⟨hwf1, hlive1, hdfa, hvfa, hI1⟩ := step_inv hi hwf hlive hdv hI hm
       obtain ⟨hX0, hd0, hA, hN⟩ := hI1
       have hHv1 : σ1.store.viewE? H = some (.const cn us) := ConLecheX86.Prove.F7.WhnfCore.NL.viewE_ext hX0 hHv0
-      rw [app_fail hi hw hnlw hm hA hHv1 ?_, mar_ok (by omega) hi hm]
-      · exact ih (i + 1) σ1 fa (c + 1) (by omega) (by omega) hwf1 hlive1 hdfa
-          (by intro ty b; rw [hvfa]; simp) ⟨hX0, hd0, hA, hN⟩ (by omega)
+      rw [app_fail hi hw hnlw hm hA hHv1 ?_, mar_ok (by lia) hi hm]
+      · exact ih (i + 1) σ1 fa (c + 1) (by lia) (by lia) hwf1 hlive1 hdfa
+          (by intro ty b; rw [hvfa]; simp) ⟨hX0, hd0, hA, hN⟩ (by lia)
       · intro cn' us' hc cv' mI' rP' isK' rules' hf
         injection hc with h1 h2
         subst h1 h2
@@ -745,18 +745,18 @@ theorem pre_gen {σ0 : RState} {H cn us : Handle} {cvF2 : CValH} {mI rP : Nat} {
         injection hf with hf
         injection hf with h1 h2 _ _ _
         subst h1 h2
-        exact ⟨c + 1, cvF2.lps.length, hN, ConLecheX86.Prove.F7.WhnfCore.NL.lsLen_ext hX0 hus0, by omega⟩
+        exact ⟨c + 1, cvF2.lps.length, hN, ConLecheX86.Prove.F7.WhnfCore.NL.lsLen_ext hX0 hus0, by lia⟩
 
 end NL
 
 /-- **The non-λ spine with no ι test that holds** (`whnf_core__acc`): one application at a time, done. -/
-theorem nl_acc {v : Handle} {vv : NodeE} {args : Array Handle} {σ : RState} (hwf : σ.store.WF2)
+theorem nl_acc {ap : Handle} {v : Handle} {vv : NodeE} {args : Array Handle} {σ : RState} (hwf : σ.store.WF2)
     (hv : σ.store.viewE? v = some vv) (hnl : ∀ ty b, vv ≠ .lam ty b) (hlive : ∀ a ∈ args.toList, ConLecheX86.Prove.F7.WhnfCore.LiveE' σ.store a)
     (hno : ∀ H cn us cvF2 mI rP isK rulesF2 nv, Red.appFnS σ.store v = some H →
       σ.store.viewE? H = some (.const cn us) → fe.findV σ.store cn = some (.recInfo cvF2 mI rP isK rulesF2) →
       σ.store.lsLen? us = some cvF2.lps.length → Red.numArgsS σ.store v 0 = some nv → nv ≤ mI →
       mI - nv < args.size → False) :
-    whnfAppHF2 fe e k d v args 0 σ = (do let r ← Red.mkAppRangeF2 v args 0 args.size; pure (WhnfStepH.done r)) σ := by
+    whnfAppHF2 fe e k d ap v args 0 σ = (do let r ← Red.mkAppRangeF2 v args 0 args.size; pure (WhnfStepH.done r)) σ := by
   have hdv : ConLecheX86.Prove.F7.WhnfCore.NL.DE σ.store v := ConLecheX86.Prove.F7.WhnfCore.NL.DE_of_live hwf.toWF (by simp [ConLecheX86.Prove.F7.WhnfCore.LiveE', hv])
   obtain ⟨H, hA, hdH⟩ := ConLecheX86.Prove.F7.WhnfCore.NL.appFnS_DE v hdv
   obtain ⟨hvH, hHv⟩ := ConLecheX86.Prove.F7.WhnfCore.NL.viewE_of_DE hdH
@@ -766,35 +766,35 @@ theorem nl_acc {v : Handle} {vv : NodeE} {args : Array Handle} {σ : RState} (hw
     (fun ty b h => hnl ty b (by rw [hv] at h; exact Option.some.inj h)) ⟨Store.Ext.refl _, rfl, hA, hnv⟩ ?_
   intro c' hc1 hc2 cn us hc cvF2 mI rP isK rulesF2 hf nus hus ⟨h1, h2⟩
   subst h2
-  exact hno H cn us cvF2 mI rP isK rulesF2 nv hA (hc ▸ hHv) hf hus hnv (by omega) (by omega)
+  exact hno H cn us cvF2 mI rP isK rulesF2 nv hA (hc ▸ hHv) hf hus hnv (by lia) (by lia)
 
 /-- **The non-λ spine whose ι test holds at step `j = mI - nv`** (`whnf_core__nl`): the first `j + 1`
 applications (the earlier tests fail: too few arguments), ι once on their spine; ι's answer gets the rest of the
 spine, or the loop goes on from step `j + 1` (`nl_post`). -/
-theorem nl_pre {v H cn us : Handle} {vv : NodeE} {cvF2 : CValH} {mI rP nv : Nat}
+theorem nl_pre {ap : Handle} {v H cn us : Handle} {vv : NodeE} {cvF2 : CValH} {mI rP nv : Nat}
     {isK : Bool} {rulesF2 : List RecRuleH} {args : Array Handle} {σ : RState} (hwf : σ.store.WF2)
     (hv : σ.store.viewE? v = some vv) (hnl : ∀ ty b, vv ≠ .lam ty b) (hlive : ∀ a ∈ args.toList, ConLecheX86.Prove.F7.WhnfCore.LiveE' σ.store a)
     (hH : Red.appFnS σ.store v = some H) (hHv : σ.store.viewE? H = some (.const cn us))
     (hf : fe.findV σ.store cn = some (.recInfo cvF2 mI rP isK rulesF2)) (hus : σ.store.lsLen? us = some cvF2.lps.length)
     (hnv : Red.numArgsS σ.store v 0 = some nv) (hle : nv ≤ mI) (hj : mI - nv < args.size) :
-    whnfAppHF2 fe e k d v args 0 σ =
+    whnfAppHF2 fe e k d ap v args 0 σ =
       (do
         let fa ← Red.mkAppRangeF2 v args 0 (mI - nv + 1)
         let fargs ← Red.appArgsArr fa
         match ← iotaRecHF2 fe e k d cn us cvF2 mI rP isK rulesF2 fargs with
         | some e'' => pure (WhnfStepH.cont (← Red.mkAppRangeF2 e'' args (mI - nv + 1) args.size))
-        | none => whnfAppHF2 fe e k d fa args (mI - nv + 1)) σ := by
+        | none => whnfAppHF2 fe e k d ap fa args (mI - nv + 1)) σ := by
   have hdv : ConLecheX86.Prove.F7.WhnfCore.NL.DE σ.store v := ConLecheX86.Prove.F7.WhnfCore.NL.DE_of_live hwf.toWF (by simp [ConLecheX86.Prove.F7.WhnfCore.LiveE', hv])
   exact NL.pre_gen hj hHv hf hus (mI - nv - 0) 0 σ v nv rfl (Nat.zero_le _) hwf hlive hdv
     (fun ty b h => hnl ty b (by rw [hv] at h; exact Option.some.inj h)) ⟨Store.Ext.refl _, rfl, hH, hnv⟩
-    (by omega)
+    (by lia)
 
-theorem nl_post {fa H cn us : Handle} {cvF2 : CValH} {mI rP : Nat} {isK : Bool} {rulesF2 : List RecRuleH}
+theorem nl_post {ap : Handle} {fa H cn us : Handle} {cvF2 : CValH} {mI rP : Nat} {isK : Bool} {rulesF2 : List RecRuleH}
     {args : Array Handle} {i : Nat} {σ : RState} (hwf : σ.store.WF2) (hlive : ∀ a ∈ args.toList, ConLecheX86.Prove.F7.WhnfCore.LiveE' σ.store a)
     (hfa : ConLecheX86.Prove.F7.WhnfCore.LiveE' σ.store fa) (hH : Red.appFnS σ.store fa = some H) (hHv : σ.store.viewE? H = some (.const cn us))
     (hf : fe.findV σ.store cn = some (.recInfo cvF2 mI rP isK rulesF2)) (hna : Red.numArgsS σ.store fa 0 = some (mI + 1))
     (hnl : ∀ ty b, σ.store.viewE? fa ≠ some (.lam ty b)) :
-    whnfAppHF2 fe e k d fa args i σ = (do let r ← Red.mkAppRangeF2 fa args i args.size; pure (WhnfStepH.done r)) σ := by
+    whnfAppHF2 fe e k d ap fa args i σ = (do let r ← Red.mkAppRangeF2 fa args i args.size; pure (WhnfStepH.done r)) σ := by
   have hdH : ConLecheX86.Prove.F7.WhnfCore.NL.DE σ.store H := ConLecheX86.Prove.F7.WhnfCore.NL.DE_of_live hwf.toWF (by simp [ConLecheX86.Prove.F7.WhnfCore.LiveE', hHv])
   have hS : ConLecheX86.Prove.F7.WhnfCore.NL.SHead σ H (.const cn us) := ⟨hHv, fun cn' us' hc => ConLecheX86.Prove.F7.WhnfCore.NL.DE_const_lsLen (hc ▸ hHv) hdH⟩
   refine NL.acc_gen hS (args.size - i) i σ fa (mI + 1) rfl hwf hlive (ConLecheX86.Prove.F7.WhnfCore.NL.DE_of_live hwf.toWF hfa) hnl
@@ -806,7 +806,7 @@ theorem nl_post {fa H cn us : Handle} {cvF2 : CValH} {mI rP : Nat} {isK : Bool} 
   injection hf' with hf'
   injection hf' with _ e3 _ _ _
   subst e3
-  omega
+  lia
 
 end More
 

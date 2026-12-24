@@ -15,7 +15,7 @@ theorem litByte_lt (us : List (BitVec 32)) (hs : List (BitVec 32)) : litByte us 
   have h1 : (natB us hs).toNat ≤ 1 := by cases natB us hs <;> simp
   have h2 : (strB us hs).toNat ≤ 1 := by cases strB us hs <;> simp
   have h3 : (byteB us hs).toNat ≤ 1 := by cases byteB us hs <;> simp
-  omega
+  lia
 
 /-- **The low byte after the write IS the byte stored**: `env_lit_res`'s store is a `W8` store at offset 0, so
 `fld_putW_in` reads it back. -/
@@ -27,7 +27,7 @@ theorem putW_litByte_hi (lr : BitVec 64) (us : List (BitVec 32)) (hs : List (Bit
   simp only [Nat.pow_zero, Nat.div_one, Nat.mul_zero, Nat.add_zero] at e
   rw [e, BitVec.toNat_ofNat, show Width.W8.bits = 8 from rfl]
   have := litByte_lt us hs
-  omega
+  lia
 
 /-- **The high five bits of `S_LIT_RES` are zero after the call**: in the arm
 that writes, the byte stored is `litByte < 8`; in the arm that does not, the word is the old one. -/

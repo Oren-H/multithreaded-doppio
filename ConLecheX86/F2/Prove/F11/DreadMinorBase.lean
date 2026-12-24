@@ -59,11 +59,11 @@ theorem live_facts {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h 
   obtain ⟨-, -, h2, hu, h32⟩ := ConLecheX86.Prove.Store.live_facts2 hok hv
   have h3 : 3 ≤ (Node.e e).units := by
     unfold Node.units; split
-    · omega
-    · have := words_e_ge e; omega
+    · lia
+    · have := words_e_ge e; lia
   have := hok.wf2.cap_le
   have := hok.arena.len
-  refine ⟨by omega, by omega, by omega, by omega, h32⟩
+  refine ⟨by lia, by lia, by lia, by lia, h32⟩
 
 /-- The tag byte of a live expression node, as `movzbl` and `cmpl` see it. -/
 theorem tag_val {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat} {e : NodeE}
@@ -86,10 +86,10 @@ theorem words32_region (a : BitVec 64) (vs : List (BitVec 32)) (h : 4 * vs.lengt
   induction vs generalizing a with
   | nil => simp only [pointsToWords32_nil, List.length_nil, Nat.mul_zero, memRegion_zero]; exact entails_refl _
   | cons v vs ih =>
-    rw [pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by omega,
-      memRegion_split a 4 (4 * vs.length) (by simp at h; omega)]
+    rw [pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by lia,
+      memRegion_split a 4 (4 * vs.length) (by simp at h; lia)]
     exact sepConj_mono (pts32_region a v) (by
-      have := ih (a + 4#64) (by simp at h; omega)
+      have := ih (a + 4#64) (by simp at h; lia)
       rwa [show (a + 4#64) = a + BitVec.ofNat 64 4 from rfl] at this)
 
 /-- Opening a pure fact of the memory assertion. -/

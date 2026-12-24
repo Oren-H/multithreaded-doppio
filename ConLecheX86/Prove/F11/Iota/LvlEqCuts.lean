@@ -66,13 +66,13 @@ theorem split24 {lo T : BitVec 64} (h : lo.toNat + 24 ≤ T.toNat) :
     intro r h
     rw [memRegion_split_below (n := 8) h]
     have e : (r - 8#64).toNat = r.toNat - 8 := by
-      have := r.isLt; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+      have := r.isLt; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
     rw [e]
-  have e8 : (T - 8#64).toNat = T.toNat - 8 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have e16 : (T - 16#64).toNat = T.toNat - 16 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have e1 : T - 8#64 - 8#64 = T - 16#64 := by bv_omega
-  have e2 : T - 16#64 - 8#64 = T - 24#64 := by bv_omega
-  rw [split8 (by omega), split8 (r := T - 8#64) (by omega), e1, split8 (r := T - 16#64) (by omega), e2]
+  have e8 : (T - 8#64).toNat = T.toNat - 8 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have e16 : (T - 16#64).toNat = T.toNat - 16 := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have e1 : T - 8#64 - 8#64 = T - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : T - 16#64 - 8#64 = T - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [split8 (by lia), split8 (r := T - 8#64) (by lia), e1, split8 (r := T - 16#64) (by lia), e2]
 
 omit [XHost] in
 theorem tagNe {X : BitVec 32} {c : Nat} (hX : X = BitVec.ofNat 32 c) (d : Nat)
@@ -80,7 +80,7 @@ theorem tagNe {X : BitVec 32} {c : Nat} (hX : X = BitVec.ofNat 32 c) (d : Nat)
   rw [hX]; intro he
   have := congrArg BitVec.toNat he
   simp only [BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 omit [XHost] in
 theorem proj_i {st : Store} (hwf : st.WF) {h sn i e : Handle} (hv : st.viewE? h = some (.proj sn i e)) :

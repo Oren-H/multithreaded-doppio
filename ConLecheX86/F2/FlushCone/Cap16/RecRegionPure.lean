@@ -59,7 +59,7 @@ theorem rec_facts {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V} (hinv : AtArm 
   unfold InTile at h1
   have ep : pOf gh.e.ews gh.i = fld (gh.e.ews.getD (gh.i + 4) 0) 32 32 := rfl
   rw [ep]
-  omega
+  lia
 
 /-! ## The guard -/
 

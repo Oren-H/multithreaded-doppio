@@ -54,7 +54,7 @@ theorem slow_fld_lt (v : BitVec 64) (k n : Nat) : Store.fld v k n < 2 ^ n :=
   Nat.mod_lt _ (Nat.two_pow_pos n)
 
 theorem slow_zx32 {v : Nat} (h : v < 2 ^ 32) : (BitVec.setWidth 64 (BitVec.ofNat 32 v)).toNat = v := by
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
 
 theorem slow_bv_of_toNat {r : BitVec 64} {c : Nat} (hr : r.toNat = c) : r = BitVec.ofNat 64 c := by
   apply BitVec.eq_of_toNat_eq
@@ -94,7 +94,7 @@ theorem slow_rd_fld0 {P F : SepProp} {a r : BitVec 64} {ws : List (BitVec 64)} {
     (h : P ⊢ (a ↦₆₄* ws) ∗ F) (hr : r = a + BitVec.ofNat 64 (8 * o)) (hj : o < ws.length)
     (hw : w.bytes ≤ 8) :
     MemRd (Satisfies P) r w (BitVec.ofNat w.bits (Store.fld (ws.getD o 0#64) 0 w.bits)) := by
-  have hm := slow_rd_fld (j := 0) (b := 0) (c := 0) (w := w) h hr rfl (by omega) (by omega)
+  have hm := slow_rd_fld (j := 0) (b := 0) (c := 0) (w := w) h hr rfl (by lia) (by lia)
   simp only [BitVec.add_zero, Nat.add_zero, Nat.mul_zero] at hm
   exact hm
 
@@ -103,10 +103,10 @@ theorem slow_rdok_fld [XHost] {a r : BitVec 64} {N o c n : Nat} (hw : WrOK a N)
     RdOK (r + BitVec.ofNat 64 c) n := by
   refine RdOK.within_wr hw ?_
   have e : r + BitVec.ofNat 64 c - a = BitVec.ofNat 64 (8 * o + c) := by
-    rw [hr, BitVec.ofNat_add]; bv_omega
+    rw [hr, BitVec.ofNat_add]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e, BitVec.toNat_ofNat]
   have := Nat.mod_le (8 * o + c) (2 ^ 64)
-  omega
+  lia
 
 theorem slow_rdok_fld0 [XHost] {a r : BitVec 64} {N o n : Nat} (hw : WrOK a N)
     (hr : r = a + BitVec.ofNat 64 (8 * o)) (hb : 8 * o + n ≤ N) (hN : N ≤ 2 ^ 64) : RdOK r n := by
@@ -155,7 +155,7 @@ theorem slow_peel8 {lo r : BitVec 64} (h : lo.toNat + 8 ≤ r.toNat) :
     memRegion lo (r.toNat - lo.toNat) = memRegion (r - 8#64) 8 ∗ memRegion lo ((r - 8#64).toNat - lo.toNat) := by
   rw [memRegion_split_below (n := 8) h]
   have e4 : r.toNat - 8 - lo.toNat = (r - 8#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e4]
 
 theorem slow_ls_word {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Handle} {l : List Handle}
@@ -171,9 +171,9 @@ theorem slow_ls_word {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {
   rw [hen] at hf
   refine ⟨?_, hf.1, hlt⟩
   have hu : 4 ≤ (Node.ls l).units := by
-    simp only [Node.units, Node.small, Bool.false_eq_true, ite_false, Node.words]; omega
+    simp only [Node.units, Node.small, Bool.false_eq_true, ite_false, Node.words]; lia
   simp only [handle_eq] at hspan ⊢
-  omega
+  lia
 
 /-! ## The region -/
 
@@ -216,8 +216,8 @@ theorem r_constSlow {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code
   have hh1 : 1 ≤ h := Nat.le_of_succ_le hlf.2.2.1
   have hspan : h + 4 ≤ x.x.img.us.length :=
     viewE_span_w hrep.1 hv (by simp [Node.units, Node.small, Node.words])
-  have hc32 : c < 2 ^ 32 := by simp only [handle_eq] at hcl hh32 ⊢; omega
-  have hus32 : us < 2 ^ 32 := by simp only [handle_eq] at husl hh32 ⊢; omega
+  have hc32 : c < 2 ^ 32 := by simp only [handle_eq] at hcl hh32 ⊢; lia
+  have hus32 : us < 2 ^ 32 := by simp only [handle_eq] at husl hh32 ⊢; lia
   obtain ⟨husw, huspk, hus32'⟩ := slow_ls_word hrep.1 hlus
   have hB' : x.B = s.regs.r15.toBitVec := by rw [hsaved.2.2.2.2.2, h15]
   have hS' : x.S = s.regs.r14.toBitVec := by rw [hsaved.2.2.2.2.1, h14]
@@ -228,29 +228,29 @@ theorem r_constSlow {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by
     rw [← hB']; exact hacc.1.2.1
   have hsprsp : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec := by rw [hsp]
-  have h8 : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by rw [hsprsp]; omega
-  have h16 : x.lo.toNat + 16 ≤ s.regs.rsp.toBitVec.toNat := by rw [hsprsp]; omega
+  have h8 : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by rw [hsprsp]; lia
+  have h16 : x.lo.toNat + 16 ≤ s.regs.rsp.toBitVec.toNat := by rw [hsprsp]; lia
   have halt : s.regs.rsp.toBitVec.toNat % 16 = 8 := by rw [hsprsp]; exact hal
   have hareas : StackArea x.lo s.regs.rsp.toBitVec := by rw [hsprsp]; exact harea
-  obtain ⟨hsr, hsw⟩ := hareas.guard (slack := 8) (by omega)
+  obtain ⟨hsr, hsw⟩ := hareas.guard (slack := 8) (by lia)
   have hr8 : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
     have := s.regs.rsp.toBitVec.isLt
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hareac : StackArea x.lo (s.regs.rsp.toBitVec - 8#64 - 8#64) := by
     have hb := hareas.below (n := 16) h16
-    rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 8#64 - 8#64 by bv_omega] at hb
-  have halc : (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0 := by rw [hr8]; omega
-  have hlo8 : x.lo.toNat + 8 ≤ (s.regs.rsp.toBitVec - 8#64).toNat := by rw [hr8]; omega
+    rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 8#64 - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at hb
+  have halc : (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0 := by rw [hr8]; lia
+  have hlo8 : x.lo.toNat + 8 ≤ (s.regs.rsp.toBitVec - 8#64).toNat := by rw [hr8]; lia
   have hφ64 : φc < 2 ^ 64 := by
     have hft := hφt
     unfold fuelTop at hft
-    omega
+    lia
   simp only [handle_eq] at hdi hh32 hspan husw hc32 hus32
-  have hdlt3 : s.regs.rdi.toBitVec.toNat + 3 < x.x.img.us.length := by omega
+  have hdlt3 : s.regs.rdi.toBitVec.toNat + 3 < x.x.img.us.length := by lia
   have hsi : (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rdi.toBitVec.toNat + 3) 0#32)).toNat = us :=
     ldPkHiU hdi hpk hc32 hus32
   have hcrd : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rcx.toBitVec)).toNat = c := by
-    rw [hcx]; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+    rw [hcx]; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
   simp only [HotMem, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell, StoreCells2]
   simp only [hS', hB']
   rw [← hsp, slow_peel8 h8]
@@ -295,7 +295,7 @@ theorem r_constSlow {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code
           = EnvCells s.regs.r14.toBitVec x.x.env from rfl]
       rw [← hsp, slow_peel8 h8]
       xsep hm
-    · simp only [ph]; omega
+    · simp only [ph]; lia
   | some ciF2 =>
     simp only [FindAns, hfc, afterCall] at hans
     have hraz := F2.Prove.Env.CRecAt.rax_ne_zero hrep.2.2.1.1 hans
@@ -308,7 +308,7 @@ theorem r_constSlow {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code
     have hpo : Store.fld (ws1.getD (o1 + 1) 0#64) 32 32 < ws1.length := by
       have h1 := hlist'.1
       simp only [listWords] at h1
-      omega
+      lia
     have hlpsn : Store.fld (ws1.getD (Store.fld (ws1.getD (o1 + 1) 0#64) 32 32) 0#64) 0 32
         = ciF2.cv.lps.length := by simpa [u32At] using hlist'.2.1
     have hlpsl : ciF2.cv.lps.length < 2 ^ 32 := hlpsn ▸ slow_fld_lt _ _ _
@@ -320,30 +320,30 @@ theorem r_constSlow {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code
       apply BitVec.eq_of_toNat_eq
       have := slow_fld_lt (ws1.getD (o1 + 1) 0#64) 32 32
       simp only [Nat.reduceMul, BitVec.toNat_mul, BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-      omega
+      lia
     have hrd1 : RdOK (s1.regs.rax.toBitVec + BitVec.ofNat 64 12) 4 :=
-      slow_rdok_fld hw1 hR1 (by omega) (by omega)
+      slow_rdok_fld hw1 hR1 (by lia) (by lia)
     have hrd2 : RdOK (s1.regs.rdx.toBitVec + BitVec.setWidth 64 (BitVec.ofNat 32
         (Store.fld (ws1.getD (o1 + 1) 0#64) (8 * 4) 32)) * 8#64) 4 :=
-      slow_rdok_fld0 (o := Store.fld (ws1.getD (o1 + 1) 0#64) 32 32) hw1 haddr2 (by omega) (by omega)
+      slow_rdok_fld0 (o := Store.fld (ws1.getD (o1 + 1) 0#64) 32 32) hw1 haddr2 (by lia) (by lia)
     have hrd5 : RdOK (s1.regs.rax.toBitVec + BitVec.ofNat 64 16) 4 :=
-      slow_rdok_fld hw1 hR1 (by omega) (by omega)
+      slow_rdok_fld hw1 hR1 (by lia) (by lia)
     xrun hk
     refine slow_wpS_rd (slow_rd_fld (j := 1) (b := 4) (c := 12) (w := .W32)
-      (slow_env_words (S := s.regs.r14.toBitVec) (by xent) (hE1 _)) hR1 rfl (by decide) (by omega))
+      (slow_env_words (S := s.regs.r14.toBitVec) (by xent) (hE1 _)) hR1 rfl (by decide) (by lia))
       (fun hm1 => ?_)
     refine slow_wpS_rd (slow_rd_fld0 (w := .W32)
       (slow_env_words (S := s.regs.r14.toBitVec) (by xent) (hE1 _)) haddr2 hpo (by decide))
       (fun hm2 => ?_)
     refine slow_wpS_rd (slow_rd_fld (j := 2) (b := 0) (c := 16) (w := .W32)
-      (slow_env_words (S := s.regs.r14.toBitVec) (by xent) (hE1 _)) hR1 rfl (by decide) (by omega))
+      (slow_env_words (S := s.regs.r14.toBitVec) (by xent) (hE1 _)) hR1 rfl (by decide) (by lia))
       (fun hm5 => ?_)
     have hrcx : BitVec.setWidth 64 (BitVec.ofNat 32
         (Store.fld (ws1.getD (Store.fld (ws1.getD (o1 + 1) 0#64) 32 32) 0#64) 0 32))
           = BitVec.ofNat 64 ciF2.cv.lps.length := by
       rw [hlpsn]; exact slow_bv_of_toNat (slow_zx32 hlpsl)
-    have hus64 : (BitVec.ofNat 64 us).toNat = us := slow_toNat_ofNat (by omega)
-    have hlsb : (BitVec.ofNat 64 us).toNat + 2 + 1 < x.x.img.us.length := by rw [hus64]; omega
+    have hus64 : (BitVec.ofNat 64 us).toNat = us := slow_toNat_ofNat (by lia)
+    have hlsb : (BitVec.ofNat 64 us).toNat + 2 + 1 < x.x.img.us.length := by rw [hus64]; lia
     have hHot : ∀ s' : MachineData, s'.regs.rsp = t.regs.rsp → s'.df = false → Kept t s' →
         Kraken.X64.SysV.SavedRegs t s' → Hot W nd x t φ1 s' := fun s' e1 e2 e3 e4 =>
       ⟨e1, e2, e3, e4, h14, h15, hal, hneed, harea, hlim, hφt, hrep, hacc, hφ1'⟩
@@ -358,7 +358,7 @@ theorem r_constSlow {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code
         assumption
       rw [hrcx, hsi, huspk] at hne0
       have hne : lus.length ≠ ciF2.cv.lps.length :=
-        fun he => (slow_ofNat_ne hne0 (by omega) (by omega)) he.symm
+        fun he => (slow_ofNat_ne hne0 (by lia) (by lia)) he.symm
       xcut (.r0 φ1)
       · exact ⟨⟨hHot _ hsp (by first | rfl | exact hdf) (by first | exact hkept | assumption)
           (by first | exact hsaved | assumption),
@@ -370,7 +370,7 @@ theorem r_constSlow {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code
             = EnvCells s.regs.r14.toBitVec x.x.env from rfl]
         rw [← hsp, slow_peel8 h8]
         xsep hm
-      · simp only [ph]; omega
+      · simp only [ph]; lia
     have heq0 : BitVec.setWidth 64 (BitVec.ofNat 32
         (Store.fld (ws1.getD (Store.fld (ws1.getD (o1 + 1) 0#64) 32 32) 0#64) 0 32))
         = u64At x.x.img.us ((BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rdi.toBitVec.toNat + 3) 0#32)).toNat
@@ -378,7 +378,7 @@ theorem r_constSlow {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code
       assumption
     rw [hrcx, hsi, huspk] at heq0
     have hlen : lus.length = ciF2.cv.lps.length :=
-      (slow_ofNat_eq heq0 (by omega) (by omega)).symm
+      (slow_ofNat_eq heq0 (by lia) (by lia)).symm
     have hlsn' : x.σ.store.lsLen? us = some ciF2.cv.lps.length := hlen ▸ hlsn
     have hlive : LiveE x.σ.store ciF2.cv.type := hrep.2.2.1.types.live hfc
     have hdiT : (BitVec.setWidth 64 (BitVec.ofNat 32
@@ -400,7 +400,7 @@ theorem r_constSlow {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code
           = EnvCells s.regs.r14.toBitVec x.x.env from rfl]
       rw [← hsp, slow_peel8 h8]
       xsep hm
-    · simp only [ph]; omega
+    · simp only [ph]; lia
 
 end Region
 

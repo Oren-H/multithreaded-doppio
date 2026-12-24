@@ -122,7 +122,7 @@ theorem ne_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData}
     (hres : (st.regs.rax.toBitVec = 1#64 ∧ NamesEq x) ∨ (st.regs.rax.toBitVec = 0#64 ∧ ¬NamesEq x))
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (((x.lb ↦₆₄* x.LW) ∗ (x.ib ↦₆₄* x.IW)) ∗ R)) :
     pvNamesEqC.Outcome 0 x R ra t ⟨st, ra⟩ :=
-  Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, sysv_ret_mem (by omega) (ret_mem0 hm)⟩, hkept, hres⟩
+  Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, sysv_ret_mem (by lia) (ret_mem0 hm)⟩, hkept, hres⟩
 
 theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : Int64)
     (t : MachineData) :
@@ -133,20 +133,20 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
   ·
     have heq : s.regs.rsi.toBitVec = s.regs.rcx.toBitVec := by assumption
     rw [hsi, hcx] at heq
-    have hmn : x.m = x.n := ofNat_inj_lt (by omega) (by omega) heq
+    have hmn : x.m = x.n := ofNat_inj_lt (by lia) (by lia) heq
     xcut .loop
     · refine ⟨hsp, hsaved, hdf, hkept, rfl, hll, hil, hl64, hi64, hmn, hdi, hsi, hrs, ?_, 0, Nat.zero_le _, rfl,
         by simpa using hdx, ?_, fun j hj => absurd hj (Nat.not_lt_zero _)⟩
       · show X86WP.RdOK s.regs.rdi.toBitVec (8 * x.m)
         rw [hdi]
-        exact hal.within (by rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]; omega)
+        exact hal.within (by rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]; lia)
       · show X86WP.RdOK s.regs.rdx.toBitVec (8 * (x.IW.length - (x.o + 20 * 0)))
         rw [hdx]
-        exact hai.within (by rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]; omega)
+        exact hai.within (by rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]; lia)
     · simpa [pvNamesEqC] using hm
     · show s.regs.rsi.toBitVec.toNat - (0#64 : BitVec 64).toNat < 2 ^ 64 + 1
       have := s.regs.rsi.toBitVec.isLt
-      omega
+      lia
   ·
     have hne : (s.regs.rsi.toBitVec == s.regs.rcx.toBitVec) = false := by assumption
     xend
@@ -162,25 +162,25 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, hax, hll, hil, hl64, hi64, hmn, hdi, hsi, hrs, hrdl, i, hi, h8, hdx, hrdi,
     hdone⟩ := hpre
-  have hm64 : x.m < 2 ^ 64 := by omega
-  have hi64' : i < 2 ^ 64 := by omega
+  have hm64 : x.m < 2 ^ 64 := by lia
+  have hi64' : i < 2 ^ 64 := by lia
   xrun hk
   ·
     have hlt' : s.regs.r8.toBitVec.ult s.regs.rsi.toBitVec = true := by assumption
     have hlt : i < x.n := by
       have := ult_true hlt'
       rw [h8, hsi, ofNat_toNat_lt hi64', ofNat_toNat_lt hm64] at this
-      omega
+      lia
     have hacc1 : X86WP.RdOK (s.regs.rdi.toBitVec + s.regs.r8.toBitVec * 8#64) 8 :=
-      hrdl.word (by rw [h8, ofNat_toNat_lt hi64']; omega)
+      hrdl.word (by rw [h8, ofNat_toNat_lt hi64']; lia)
     have r0 := rd_word (Q := s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec ∗ (x.lb ↦₆₄* x.LW ∗ x.ib ↦₆₄* x.IW) ∗ R)
-      (a := x.lb) (ws := x.LW) (by xent) (x.ol + i) (by omega) (addr := s.regs.rdi.toBitVec + s.regs.r8.toBitVec * 8#64)
+      (a := x.lb) (ws := x.LW) (by xent) (x.ol + i) (by lia) (addr := s.regs.rdi.toBitVec + s.regs.r8.toBitVec * 8#64)
       (by rw [hdi, h8, ConLecheX86.WordArrays.ofNat_mul8, addr_add,
-        show 8 * x.ol + 8 * i = 8 * (x.ol + i) by omega])
+        show 8 * x.ol + 8 * i = 8 * (x.ol + i) by lia])
     have r1 := rd_word (Q := s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec ∗ (x.lb ↦₆₄* x.LW ∗ x.ib ↦₆₄* x.IW) ∗ R)
-      (a := x.ib) (ws := x.IW) (by xent) (x.o + 20 * i + 10) (by omega) (addr := s.regs.rdx.toBitVec + 80#64)
+      (a := x.ib) (ws := x.IW) (by xent) (x.o + 20 * i + 10) (by lia) (addr := s.regs.rdx.toBitVec + 80#64)
       (by rw [hdx, show (80#64 : BitVec 64) = BitVec.ofNat 64 80 from rfl, addr_add,
-        show 8 * (x.o + 20 * i) + 80 = 8 * (x.o + 20 * i + 10) by omega])
+        show 8 * (x.o + 20 * i) + 80 = 8 * (x.o + 20 * i + 10) by lia])
     have hr8 : s.regs.r8.toBitVec + 1#64 = BitVec.ofNat 64 (i + 1) := by rw [h8, BitVec.ofNat_add]
     xrun hk
     ·
@@ -190,19 +190,19 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
           ?_, ?_, ?_⟩
         · show s.regs.rdx.toBitVec + 160#64 = _
           rw [hdx, show (160#64 : BitVec 64) = BitVec.ofNat 64 160 from rfl, addr_add,
-            show 8 * (x.o + 20 * i) + 160 = 8 * (x.o + 20 * (i + 1)) by omega]
+            show 8 * (x.o + 20 * i) + 160 = 8 * (x.o + 20 * (i + 1)) by lia]
         · exact hrdi.within (by
-            rw [X86WP.bv_add_sub_cancel_left, show (160#64 : BitVec 64).toNat = 160 from rfl]; omega)
+            rw [X86WP.bv_add_sub_cancel_left, show (160#64 : BitVec 64).toNat = 160 from rfl]; lia)
         · intro j hj
           rcases Nat.lt_or_ge j i with h | h
           · exact hdone j h
-          · have e : j = i := by omega
+          · have e : j = i := by lia
             subst e; exact heqw
       · exact hm
       · show s.regs.rsi.toBitVec.toNat - (s.regs.r8.toBitVec + 1#64).toNat <
           s.regs.rsi.toBitVec.toNat - s.regs.r8.toBitVec.toNat
-        rw [hr8, h8, hsi, ofNat_toNat_lt hm64, ofNat_toNat_lt hi64', ofNat_toNat_lt (show i + 1 < 2 ^ 64 by omega)]
-        omega
+        rw [hr8, h8, hsi, ofNat_toNat_lt hm64, ofNat_toNat_lt hi64', ofNat_toNat_lt (show i + 1 < 2 ^ 64 by lia)]
+        lia
     ·
       have hne : (x.LW.getD (x.ol + i) 0#64 == x.IW.getD (x.o + 20 * i + 10) 0#64) = false := by assumption
       xend
@@ -216,16 +216,16 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : I
     have hin : i = x.n := by
       have := ult_false hge'
       rw [h8, hsi, ofNat_toNat_lt hi64', ofNat_toNat_lt hm64] at this
-      omega
+      lia
     xend
     refine ne_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept
-      (Or.inl ⟨rfl, hmn, fun j hj => hdone j (by omega)⟩) (by rw [← hsp]; exact hm)
+      (Or.inl ⟨rfl, hmn, fun j hj => hdone j (by lia)⟩) (by rw [← hsp]; exact hm)
 
 /-- **`pv_names_eq` meets its contract** on every host that holds its code, at every placement `k`. -/
 theorem pvNamesEq_meets_code {k : Nat} (hk : XInfixAt code k) :
     pvNamesEqC.Meets 0 (Kraken.Labels.label! "pv_names_eq") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label
     (fun | .entry => r_entry hk x R ra t | .loop => r_loop hk x R ra t)

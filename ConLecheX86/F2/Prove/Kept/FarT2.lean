@@ -19,7 +19,7 @@ def left (X : XImg) (far : Bool) (p : Nat) : Nat := if far then 1 else X.n - p +
 
 variable {X : XImg} {h p : Nat} {far : Bool}
 
-theorem left_pos : 0 < left X far p := by unfold left; split <;> omega
+theorem left_pos : 0 < left X far p := by unfold left; split <;> lia
 
 theorem At.lt (ha : At X h far p) : p < X.n := by
   cases far with
@@ -41,32 +41,32 @@ theorem At.near (hfree : X.Free) (ha : At X h far p) (ho : X.Other h p) : far = 
   | false => exact ⟨rfl, ha⟩
 
 /-- **One place on.** -/
-theorem At.next (hfree : X.Free) (hord : X.ord = true) (h4 : 4 ≤ X.lg) (ha : At X h far p) (ho : X.Other h p) (hp : (p + 1) % 16 ≠ 0) :
+theorem At.next (hfree : X.Free) {c : Nat} (hord : X.ord = some c) (h4 : 4 ≤ X.lg) (ha : At X h far p) (ho : X.Other h p) (hp : (p + 1) % 16 ≠ 0) :
     At X h false (p + 1) ∧ left X false (p + 1) < left X far p := by
   obtain ⟨rfl, hf⟩ := ha.near hfree ho
   have hlt := hf.lt
-  exact ⟨XImg.front_next hord h4 hf ho hp, by simp only [left, Bool.false_eq_true, ↓reduceIte]; omega⟩
+  exact ⟨XImg.front_next hord h4 hf ho hp, by simp only [left, Bool.false_eq_true, ↓reduceIte]; lia⟩
 
 /-- **The end of the group.** -/
-theorem At.behind (hfree : X.Free) (hord : X.ord = true) (h4 : 4 ≤ X.lg) (ha : At X h far p) (ho : X.Other h p) (hp : (p + 1) % 16 = 0) :
+theorem At.behind (hfree : X.Free) {c : Nat} (hord : X.ord = some c) (h4 : 4 ≤ X.lg) (ha : At X h far p) (ho : X.Other h p) (hp : (p + 1) % 16 = 0) :
     X.Behind h ∧ left X true (X.stop h) < left X far p := by
   obtain ⟨rfl, hf⟩ := ha.near hfree ho
-  exact ⟨XImg.front_end hord h4 hf ho hp, by simp only [left, Bool.false_eq_true, ↓reduceIte]; omega⟩
+  exact ⟨XImg.front_end hord h4 hf ho hp, by simp only [left, Bool.false_eq_true, ↓reduceIte]; lia⟩
 
 /-- One place on in bytes. -/
 theorem step8 {r : BitVec 64} (hr : r.toNat = 8 * p) (hp : p < X.n) (hlg : X.lg ≤ 31) : (r + 8#64).toNat = 8 * (p + 1) := by
   have : X.n ≤ 2 ^ 31 := Nat.pow_le_pow_right (by decide) hlg
   rw [BitVec.toNat_add, hr, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The text's 12-byte test (`movzbl`, `subl $5`, `cmpl $2`, `jbe`): the jump is not taken exactly when the tag is not 5, 6 or 7. -/
 theorem tag_ult (us : List (BitVec 32)) (j : Nat) : (2#32).ult (BitVec.setWidth 32 (BitVec.setWidth 8 (us.getD j 0#32)) - 5#32) = !smallU us j := by
   unfold smallU
   generalize us.getD j 0#32 = u
-  have hb : (BitVec.setWidth 32 (BitVec.setWidth 8 u)).toNat = u.toNat % 256 := by simp only [BitVec.toNat_setWidth]; omega
+  have hb : (BitVec.setWidth 32 (BitVec.setWidth 8 u)).toNat = u.toNat % 256 := by simp only [BitVec.toNat_setWidth]; lia
   rw [BitVec.ult, BitVec.toNat_sub, hb]
   have := Nat.mod_lt u.toNat (show 0 < 256 by decide)
-  by_cases h1 : 5 ≤ u.toNat % 256 <;> by_cases h2 : u.toNat % 256 ≤ 7 <;> simp [h1, h2] <;> omega
+  by_cases h1 : 5 ≤ u.toNat % 256 <;> by_cases h2 : u.toNat % 256 ≤ 7 <;> simp [h1, h2] <;> lia
 
 variable [XHost]
 
@@ -75,7 +75,7 @@ abbrev farT2C : Contract KrFarX.FarArgs := KrFarX.farC 1496#64 1504#64
 
 omit [XHost] in
 /-- T2M has what the walk needs. -/
-theorem far_ok {T : SideImg} (h : T2OK T) : KrFarX.FarOK (SX T) := ⟨h.ord, h.lg_pos, h.lg_le, h.len, fun i hi hz => by rw [SideGet.lo32_key]; exact h.key_pos i hi hz, SP.free h.toSideOK⟩
+theorem far_ok {T : SideImg} (h : T2OK T) : KrFarX.FarOK (SX T) := ⟨⟨_, h.ord⟩, h.lg_pos, h.lg_le, h.len, fun i hi hz => by rw [SideGet.lo32_key]; exact h.key_pos i hi hz, SP.free h.toSideOK⟩
 
 omit [XHost] in
 /-- The cells of the leaf's call. -/

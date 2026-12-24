@@ -36,8 +36,8 @@ abbrev IotaFlat (nd : Nat) : Prop :=
 abbrev IotaRanked (n : Nat) : Prop :=
   (ConLecheX86.F2.Prove.F7.IotaB.defeqListK (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n).Meets 0
       (Kraken.Labels.label! "defeq_list") ∧
-    (ConLecheX86.F2.Prove.F7.IotaB.iotaCaseAtK (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n).Meets 0
-      (Kraken.Labels.label! "iota_case_at") ∧
+    (ConLecheX86.F2.Prove.F7.IotaB.asksCaseAtK (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n).Meets 0
+      (Kraken.Labels.label! "asks_case_at") ∧
     (ConLecheX86.F2.Prove.F7.IotaB.iotaCertsFullK (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n).Meets 0
       (Kraken.Labels.label! "iota_certs_full") ∧
     (ConLecheX86.F2.Prove.F7.IotaB.iotaIndexOkK (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n).Meets 0

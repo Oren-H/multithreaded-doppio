@@ -61,7 +61,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) {nd : Nat} (hnd : nd 
   obtain ⟨-, -, -, hcu, -⟩ := live_facts2 hok hev
   have hu3 := ConLecheX86.F2.Prove.F5.Spine.three_le_units (Node.e ev)
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
-  have hdxl : s.regs.rdx.toBitVec.toNat + 3 ≤ x.x.img.us.length := by omega
+  have hdxl : s.regs.rdx.toBitVec.toNat + 3 ≤ x.x.img.us.length := by lia
   simp only [KCells, StoreCells2, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
   rw [← h14, ← h15, ← hsp]
   xrun hk
@@ -99,7 +99,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat) {nd : Nat} (hnd : nd 
     rw [← h14, ← h15]
     xsep hmm
   · refine ⟨h14, h15, ⟨hdi, hsi, hdx, hdn, hev⟩, hrep, hφt, hφt, hlim, ?_⟩
-    show x.lo.toNat + nd ≤ s.regs.rsp.toBitVec.toNat; omega
+    show x.lo.toNat + nd ≤ s.regs.rsp.toBitVec.toNat; lia
 
 set_option maxHeartbeats 8000000 in
 /-- The join region: the walk's start at `e'` (`r9`, the count 0 in `r10`), then `e'`'s tag: an application goes to
@@ -127,7 +127,7 @@ theorem r_join {k : Nat} (hk : XInfixAt code k) (n : Nat)
     rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, h13, Nat.mod_eq_of_lt hv32,
       Nat.mod_eq_of_lt (Nat.lt_trans hv32 (by decide))]
   have hzi : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec)).toNat + 3 ≤ x1.img.us.length := by
-    rw [hzx]; omega
+    rw [hzx]; lia
   simp only [BodyMem, KCells, StoreCells2]
   rw [← h15]
   xrun hk
@@ -146,7 +146,7 @@ theorem r_join {k : Nat} (hk : XInfixAt code k) (n : Nat)
       xsep hm
     · have : @LT.lt Nat _ e' (2 ^ 32) := hv32
       show @LT.lt Nat _ (2 ^ 42 + (e' : Nat)) (2 ^ 63)
-      omega
+      lia
   ·
     have h5 := ‹BitVec.setWidth 8 (x1.img.us.getD _ 0#32) = 5#8›
     rw [hzx] at h5
@@ -159,7 +159,7 @@ theorem r_join {k : Nat} (hk : XInfixAt code k) (n : Nat)
       xsep hm
     · have : @LT.lt Nat _ e' (2 ^ 32) := hv32
       show @LT.lt Nat _ (2 ^ 42 + (e' : Nat)) (2 ^ 63)
-      omega
+      lia
 
 end Region
 

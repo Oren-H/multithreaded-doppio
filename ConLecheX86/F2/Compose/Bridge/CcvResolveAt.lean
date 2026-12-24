@@ -78,7 +78,7 @@ theorem resolveW_of_cvResolveDC_at (K : ColdI T.core) (hlb : Store → Handle �
     refine ⟨⟨h14, h15, ⟨hrdi, ConLecheX86.Prove.F11.liveE_of_decodeE hlive.2⟩, hrep, hφ, hφ, hlo, ?_⟩, hsorry _ _ _ hrep⟩
     show y.lo.toNat + nd ≤ t.noMem.regs.rsp.toBitVec.toNat
     have : y.lo.toNat + ConLecheX86.F2.Prove.F9.Arms.calleeNeed ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
-    omega
+    lia
   · exact ⟨hkacc, trivial, harea⟩
   · intro s
     refine ConLecheX86.Prove.F11.exists4_frame fun v σ' x' φ' => ?_

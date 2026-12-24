@@ -47,10 +47,10 @@ theorem size_bounds (hr : EnvRep st V img e) {k i : Nat} (hk : e.off[k]? = some 
     have hm := List.pairwise_iff_getElem.mp hr.off_mono k (k + 1) hkl hk1 (Nat.lt_succ_self k)
     obtain ⟨c1, hc1⟩ := consts_of_off hr h1
     have h61 := (hr.crec (k + 1) c1 _ hc1 h1).1
-    omega
-  · have h1 : e.off[k + 1]? = none := List.getElem?_eq_none_iff.mpr (by omega)
+    lia
+  · have h1 : e.off[k + 1]? = none := List.getElem?_eq_none_iff.mpr (by lia)
     rw [h1, Option.getD_none] at ht
-    omega
+    lia
 
 theorem off_after (hr : EnvRep st V img e) {k k' i o : Nat} (hk : e.off[k]? = some i)
     (hk' : e.off[k']? = some o) (hlt : i < o) : i + crecSize e.ews i ≤ o := by
@@ -63,10 +63,10 @@ theorem off_after (hr : EnvRep st V img e) {k k' i o : Nat} (hk : e.off[k]? = so
     · subst h
       rw [hk] at hk'
       cases hk'
-      omega
+      lia
     · have := hm k' k hkl' hkl h
-      omega
-  have hk1 : k + 1 < e.off.length := by omega
+      lia
+  have hk1 : k + 1 < e.off.length := by lia
   have ht := hr.tile k i hk
   have h1 : e.off[k + 1]? = some (e.off[k + 1]'hk1) := List.getElem?_eq_getElem hk1
   rw [h1, Option.getD_some] at ht
@@ -74,9 +74,9 @@ theorem off_after (hr : EnvRep st V img e) {k k' i o : Nat} (hk : e.off[k]? = so
   · have h2 : e.off[k + 1]? = some o := by rw [show k + 1 = k' from h]; exact hk'
     rw [h1] at h2
     cases h2
-    omega
+    lia
   · have := hm (k + 1) k' hk1 hkl' h
-    omega
+    lia
 
 /-- **The next record starts where this one ends**, when that is still inside ENV. -/
 theorem next_off (hr : EnvRep st V img e) {k i : Nat} (hk : e.off[k]? = some i)
@@ -86,9 +86,9 @@ theorem next_off (hr : EnvRep st V img e) {k i : Nat} (hk : e.off[k]? = some i)
   · have h1 : e.off[k + 1]? = some (e.off[k + 1]'hk1) := List.getElem?_eq_getElem hk1
     rw [h1, Option.getD_some] at ht
     rw [h1, ht]
-  · have h1 : e.off[k + 1]? = none := List.getElem?_eq_none_iff.mpr (by omega)
+  · have h1 : e.off[k + 1]? = none := List.getElem?_eq_none_iff.mpr (by lia)
     rw [h1, Option.getD_none] at ht
-    omega
+    lia
 
 end Tile
 
@@ -114,8 +114,8 @@ theorem next_inv {x : PromoArgs2 V} {gh : Ghost V} (h : AtDone x gh) {k : Nat} (
     boundary := fun hlt => ⟨k + 1, by
       rw [← h.off]
       exact next_off h.rep hk' (by rw [h.et]; exact hlt)⟩
-    fire_at_cur := fun k' o ho hio => h.fire_at_cur k' o ho (by simp only [stepGhost] at hio; omega)
-    fire_cur := fun k' o ho hio => h.fire_cur k' o ho (by simp only [stepGhost] at hio; omega)
+    fire_at_cur := fun k' o ho hio => h.fire_at_cur k' o ho (by simp only [stepGhost] at hio; lia)
+    fire_cur := fun k' o ho hio => h.fire_cur k' o ho (by simp only [stepGhost] at hio; lia)
     tab_below := fun k' c o hc ho hlt hk4 hc5 => by
       rcases Nat.lt_or_ge o gh.i with h1 | h1
       · exact h.tab_below k' c o hc ho h1 hk4 hc5
@@ -123,12 +123,12 @@ theorem next_inv {x : PromoArgs2 V} {gh : Ghost V} (h : AtDone x gh) {k : Nat} (
         · exact (h.tab_cur k' c o hc ho h2.symm hk4 hc5).1 isMapH_mapH
         · have := hbtw k' o ho h2
           simp only [stepGhost] at hlt
-          omega
+          lia
     tab_cur := fun k' c o hc ho he hk4 hc5 =>
       ⟨fun hm => absurd hm not_isMapH_id,
-       fun _ => h.tab_above k' c o hc ho (by simp only [stepGhost] at he; omega) hk4 hc5⟩
+       fun _ => h.tab_above k' c o hc ho (by simp only [stepGhost] at he; lia) hk4 hc5⟩
     tab_above := fun k' c o hc ho hlt hk4 hc5 =>
-      h.tab_above k' c o hc ho (by simp only [stepGhost] at hlt; omega) hk4 hc5
+      h.tab_above k' c o hc ho (by simp only [stepGhost] at hlt; lia) hk4 hc5
     tab_ren := fun k' c o hc ho hor hk4 hc5 => by
       rcases hor with hlt | ⟨-, hm⟩
       · rcases Nat.lt_or_ge o gh.i with h1 | h1
@@ -137,7 +137,7 @@ theorem next_inv {x : PromoArgs2 V} {gh : Ghost V} (h : AtDone x gh) {k : Nat} (
           · exact h.tab_ren k' c o hc ho (Or.inr ⟨h2.symm, isMapH_mapH⟩) hk4 hc5
           · have := hbtw k' o ho h2
             simp only [stepGhost] at hlt
-            omega
+            lia
       · exact absurd hm not_isMapH_id
     renamed_below := ?_
     renamed_cur := ?_
@@ -151,7 +151,7 @@ theorem next_inv {x : PromoArgs2 V} {gh : Ghost V} (h : AtDone x gh) {k : Nat} (
       · exact h.renamed_cur k' c o hc ho h2.symm hh hmem
       · have := hbtw k' o ho h2
         simp only [stepGhost] at hlt
-        omega
+        lia
   · intro k' c o hc ho he hh hmem
     simp at hmem
   · intro k' o ho hlt
@@ -161,15 +161,15 @@ theorem next_inv {x : PromoArgs2 V} {gh : Ghost V} (h : AtDone x gh) {k : Nat} (
       · exact h.view_cur k' o ho h2.symm
       · have := hbtw k' o ho h2
         simp only [stepGhost] at hlt
-        omega
+        lia
   · intro k' o ho he
     simp only [stepGhost] at he
     show gh.V.consts[k']? = Option.map (fun c => c) x.fe.base.consts[k']?
-    rw [h.view_above k' o ho (by omega)]
+    rw [h.view_above k' o ho (by lia)]
     cases x.fe.base.consts[k']? <;> rfl
   · intro k' o ho hlt
     simp only [stepGhost] at hlt
-    exact h.view_above k' o ho (by omega)
+    exact h.view_above k' o ho (by lia)
 
 /-! ## Part 3. The memory at `crec` -/
 
@@ -223,7 +223,7 @@ theorem next_region {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_shiftLeft, BitVec.toNat_setWidth, Nat.shiftLeft_eq,
       BitVec.toNat_ofNat, hbp]
-    omega
+    lia
   · obtain ⟨gh, hscan, harm, heb, hpos, hle⟩ := next_facts hm
     have hw : x.e.eb.toNat + 8 * x.e.et < 2 ^ 64 := hpre.args.2.2.2.1.env_fits
     have hbp := harm.2.1
@@ -231,14 +231,14 @@ theorem next_region {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.
     have hscan' : s.regs.r12.toBitVec = gh.e.eb + BitVec.ofNat 64 (8 * gh.i) := hscan
     have h12 : s.regs.r12.toBitVec.toNat = x.e.eb.toNat + 8 * gh.i := by
       rw [hscan', heb, BitVec.toNat_add, BitVec.toNat_ofNat]
-      omega
+      lia
     have h12' : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rbp.toBitVec) <<< 3 +
         s.regs.r12.toBitVec).toNat = x.e.eb.toNat + 8 * (gh.i + crecSize gh.e.ews gh.i) := by
       simp only [BitVec.toNat_add, BitVec.toNat_shiftLeft, BitVec.toNat_setWidth, Nat.shiftLeft_eq, hbp, h12]
-      omega
+      lia
     show 4 * (x.e.eb.toNat + 8 * x.e.et - (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rbp.toBitVec) <<< 3 +
         s.regs.r12.toBitVec).toNat) + 3 < 4 * (x.e.eb.toNat + 8 * x.e.et - s.regs.r12.toBitVec.toNat) + 1
     rw [h12', h12]
-    omega
+    lia
 
 end ConLecheX86.F2.Prove.Cap16.TopNext

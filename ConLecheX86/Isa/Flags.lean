@@ -24,12 +24,12 @@ theorem sbb_cf_64 (x y : BitVec 64) (c : Bool) :
   have hx := x.isLt; have hy := y.isLt
   have hc : c.toNat ≤ 1 := by cases c <;> decide
   have e : (x - y - BitVec.ofNat 64 c.toNat).toNat = (x.toNat + 2 ^ 64 * 2 - y.toNat - c.toNat) % 2 ^ 64 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   show ((((x - y - BitVec.ofNat 64 c.toNat).toNat : Nat) : Int) != (x.toNat : Int) - (y.toNat : Int) -
     (c.toNat : Int)) = _
   rw [e]
   by_cases h : x.toNat < y.toNat + c.toNat
-  · simp only [h, decide_true, bne_iff_ne, ne_eq]; omega
-  · simp only [h, decide_false, bne_eq_false_iff_eq]; omega
+  · simp only [h, decide_true, bne_iff_ne, ne_eq]; lia
+  · simp only [h, decide_false, bne_eq_false_iff_eq]; lia
 
 end ConLecheX86.Isa

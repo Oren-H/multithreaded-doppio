@@ -146,7 +146,7 @@ theorem str_in {p : Nat × Name} (hp : p ∈ strSlots) : p ∈ slotsOf 2 :=
 /-- `rdi` after `movl 4i(H), %edi`: the slot's handle. -/
 theorem setw_slot (hs : List (BitVec 32)) (i : Nat) : (BitVec.setWidth 64 (hs.getD i 0#32)).toNat = slotH hs i := by
   show (BitVec.setWidth 64 (hs.getD i 0#32)).toNat = (hs.getD i 0#32).toNat
-  rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (hs.getD i 0#32).isLt; omega)]
+  rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (hs.getD i 0#32).isLt; lia)]
 
 /-- One slot not found: the answer is `false`. -/
 theorem found_false {st : Store} {V : EnvV} {hs : List (BitVec 32)} {sl : List (Nat × Name)} {p : Nat × Name}
@@ -191,7 +191,7 @@ variable [XHost]
 theorem rdok_at {base ea : BitVec 64} {N : Nat} (h : RdOK base N) (o n : Nat)
     (hea : ea = base + BitVec.ofNat 64 o) (hon : o + n ≤ N) (hN : N < 2 ^ 64) : RdOK ea n :=
   h.within (by
-    rw [hea, BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; omega)
+    rw [hea, BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]; lia)
 
 omit [XHost] in
 theorem node_of_decodeN {st : Store} {h : Handle} {n : Name} (hd : st.decodeN h = some n) :
@@ -217,7 +217,7 @@ theorem and_pow_eq_zero (x i : Nat) : x &&& 2 ^ i = 0 ↔ x / 2 ^ i % 2 = 0 := b
     rw [Nat.testBit_and, Nat.testBit_two_pow_self, Bool.and_true, Nat.zero_testBit,
       Nat.testBit_eq_decide_div_mod_eq] at this
     simp only [decide_eq_false_iff_not] at this
-    omega
+    lia
   · intro h
     apply Nat.eq_of_testBit_eq; intro j
     simp only [Nat.testBit_and, Nat.testBit_two_pow, Nat.zero_testBit]
@@ -232,9 +232,9 @@ theorem bit_test (lr r : BitVec 64) (mask : Nat) (hm : MaskOK mask) (hr : r.toNa
   rw [← BitVec.toNat_inj, ← BitVec.testBit_toNat, Nat.testBit_eq_decide_div_mod_eq]
   simp only [BitVec.toNat_and, BitVec.toNat_setWidth, BitVec.toNat_ofNat, hr, Nat.zero_mod, decide_eq_false_iff_not]
   rcases hm with rfl | rfl | rfl
-  · rw [show (1 : Nat) = 2 ^ 0 from rfl, and_pow_eq_zero]; simp <;> omega
-  · rw [show (2 : Nat) = 2 ^ 1 from rfl, and_pow_eq_zero]; simp <;> omega
-  · rw [show (4 : Nat) = 2 ^ 2 from rfl, and_pow_eq_zero]; simp <;> omega
+  · rw [show (1 : Nat) = 2 ^ 0 from rfl, and_pow_eq_zero]; simp <;> lia
+  · rw [show (2 : Nat) = 2 ^ 1 from rfl, and_pow_eq_zero]; simp <;> lia
+  · rw [show (4 : Nat) = 2 ^ 2 from rfl, and_pow_eq_zero]; simp <;> lia
 
 /-- `testl $1, %ebx` with `ebx = mask`: zero iff the mask is not that of a `Nat` literal. -/
 theorem mask_test1 (r : BitVec 64) {mask : Nat} (hm : MaskOK mask) (hr : r.toNat % 2 ^ 32 = mask) :
@@ -262,8 +262,8 @@ theorem basis_mask {st : Store} {V : EnvV} {lr : BitVec 64} {hs : List (BitVec 3
 
 theorem frame16 (r : BitVec 64) :
     memRegion (r - BitVec.ofNat 64 16) 16 = memRegion (r - 8#64) 8 ∗ memRegion (r - 16#64) 8 := by
-  rw [region_top_split (n := 8) (by omega) (by omega), show 16 - 8 = 8 by omega,
-    show r - BitVec.ofNat 64 8 - BitVec.ofNat 64 8 = r - 16#64 by bv_omega]
+  rw [region_top_split (n := 8) (by lia) (by lia), show 16 - 8 = 8 by lia,
+    show r - BitVec.ofNat 64 8 - BitVec.ofNat 64 8 = r - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
 
 theorem mem_plain {r w : BitVec 64} {C : SepProp} {m : DataMem}
     (hm : m ⊨ (r ↦₆₄ w) ∗ memRegion (r - 16#64) 16 ∗ C) :
@@ -345,8 +345,8 @@ theorem midP_eq {μ : Nat} {x : Args} {R : SepProp} {ra : Int64} {t u : MachineD
     MidP x R ra t u f = LoP x R ra t f := by
   obtain ⟨hsp, h14, h15, -⟩ := h
   unfold MidP LoP
-  rw [h14, h15, hsp, show t.regs.rsp.toBitVec - 8#64 - 8#64 = t.regs.rsp.toBitVec - 16#64 by bv_omega,
-    show t.regs.rsp.toBitVec - 8#64 + 8#64 = t.regs.rsp.toBitVec by bv_omega]
+  rw [h14, h15, hsp, show t.regs.rsp.toBitVec - 8#64 - 8#64 = t.regs.rsp.toBitVec - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show t.regs.rsp.toBitVec - 8#64 + 8#64 = t.regs.rsp.toBitVec by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
 
 /-- The facts of the entry that every segment uses. -/
 structure Env (μ : Nat) (x : Args) (t : MachineData) : Prop where
@@ -380,18 +380,18 @@ theorem lo_call {μ : Nat} {x : Args} {R P : SepProp} {ra : Int64} {t s : Machin
   have hal := he.al
   have hstk := he.stk
   have hsa := he.sa
-  have e1 : s.regs.rsp.toBitVec - 8 = t.regs.rsp.toBitVec - 16#64 := by rw [hsp]; bv_omega
+  have e1 : s.regs.rsp.toBitVec - 8 = t.regs.rsp.toBitVec - 16#64 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   refine X86WP.wpS_callHe (x := (⟨x.st, x.V, x.img, x.e, slotH x.hs p.1, 0, f⟩ : ConLecheX86.F2.Prove.Env.FindArgs))
     (F := ((t.regs.rsp.toBitVec - 8#64) ↦₆₄ t.regs.rbx.toBitVec) ∗ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       ((LitCell t.regs.r14.toBitVec x.lr ∗ X86WP.Heap.pointsToWords32 (t.regs.r14.toBitVec + 8192#64) x.hs) ∗ R))
-    htgt he.find (by omega) ?hmem ?hal ?hdf ?hargs ?hret ?hend ?hacc ?hstk
+    htgt he.find (by lia) ?hmem ?hal ?hdf ?hargs ?hret ?hend ?hacc ?hstk
   case hmem =>
     rw [find_pre, get64_rsp, memRegion_zero, emp_sepConj, e1, h14, h15, hP]
     simp only [LoP, Cells]
     exact X86WP.Heap.Entails.of_eq (by ac_rfl)
   case hal =>
     have := t.regs.rsp.toBitVec.isLt
-    rw [hsp, BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    rw [hsp, BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   case hdf => exact hdf
   case hargs => exact ⟨⟨he.ok, he.rep, node_of_decodeN (he.names p hp), hdi⟩, Nat.lt_of_le_of_lt hf he.f64⟩
   case hacc =>
@@ -400,7 +400,7 @@ theorem lo_call {μ : Nat} {x : Args} {R P : SepProp} {ra : Int64} {t s : Machin
   case hstk =>
     have e : s.regs.get64 .rsp - 8 - BitVec.ofNat 64 0 = t.regs.rsp.toBitVec - BitVec.ofNat 64 16 := by
       show s.regs.rsp.toBitVec - 8 - BitVec.ofNat 64 0 = _
-      rw [hsp]; bv_omega
+      rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     refine ⟨?_, ?_⟩ <;> rw [e]
     · exact hstk.rd (by decide) (by decide) (by decide)
     · exact hstk.wr (by decide) (by decide) (by decide)
@@ -445,7 +445,7 @@ theorem lo_ret {μ : Nat} {x : Args} {R : SepProp} {ra : Int64} {t st : MachineD
       (Cells t.regs.r15.toBitVec t.regs.r14.toBitVec x f' ∗ R)) :
     (litOkX μ).Outcome 16 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   refine Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left ?_))) hm
   exact Entails.sepExists_right f' (SepProp.pure_intro hf')
 
@@ -460,7 +460,7 @@ theorem lo_back {μ : Nat} {x : Args} {R : SepProp} {ra : Int64} {t u st : Machi
     (hm : st.dmem ⊨ MidP x R ra t u f') : (litOkX μ).Outcome 16 x R ra t ⟨st, ra⟩ := by
   rw [midP_eq hmid] at hm
   obtain ⟨gsp, g14, g15, -, gk, gbp, g12, g13, -⟩ := hmid
-  refine lo_ret (f' := f') (by rw [hrsp, gsp]; bv_omega) hdf
+  refine lo_ret (f' := f') (by rw [hrsp, gsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) hdf
     ⟨hbx, hbp.trans gbp, h12.trans g12, h13.trans g13, h14.trans g14, h15.trans g15⟩
     ⟨hkept.1.trans gk.1, hkept.2.1.trans gk.2.1, hkept.2.2.1.trans gk.2.2.1, hkept.2.2.2.trans gk.2.2.2⟩ hf' ?_
     (mem_pushed (by unfold LoP at hm; exact hm))
@@ -477,15 +477,15 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (μ : Nat) (x : Args) (R : SepP
   obtain ⟨⟨hok, hrep, hf, hlen, hbasis⟩, hmask, hdi, hnames⟩ := hargs
   obtain ⟨hsa, hea, hba⟩ := hacc
   have h704 : RdOK (s.regs.r14.toBitVec + 704#64) 4 :=
-    rdok_at (N := 4096) (RdOK.of_wr hsa.1) 704 4 rfl (by omega) (by omega)
+    rdok_at (N := 4096) (RdOK.of_wr hsa.1) 704 4 rfl (by lia) (by lia)
   have h536 : RdOK (s.regs.r14.toBitVec + 536#64) 8 :=
-    rdok_at (N := 4096) (RdOK.of_wr hsa.1) 536 8 rfl (by omega) (by omega)
+    rdok_at (N := 4096) (RdOK.of_wr hsa.1) 536 8 rfl (by lia) (by lia)
   have hr0 : RdOK s.regs.rsp.toBitVec 8 := by
     simpa using hstk.rd (j := 0) (n := 8) (by decide) (by decide) (by decide)
   have hr8 : RdOK (s.regs.rsp.toBitVec - 8#64) 8 := hstk.rd (j := 8) (n := 8) (by decide) (by decide) (by decide)
   have hw8 : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := hstk.wr (j := 8) (n := 8) (by decide) (by decide) (by decide)
   have hh8204 : RdOK (s.regs.r14.toBitVec + 8204#64) 4 :=
-    rdok_at hba 12 4 (by rw [BitVec.add_assoc]; rfl) (by omega) (by omega)
+    rdok_at hba 12 4 (by rw [BitVec.add_assoc]; rfl) (by lia) (by lia)
   have hE : ∀ a' s', ConLecheX86.Prove.Exit.GiveUpAt s a' s' → a' = Kraken.Labels.label! "cl_exhausted" → s'.dmem ⊨ anyHeap ∗ R →
       Runs a' s' ((cuts x R ra s).Tgt ((litOkX μ).Outcome 16 x R ra s) 0) :=
     fun a' s' hg hx hm => Runs.done (Or.inl (Or.inr ⟨⟨hg, hx⟩, hm⟩))
@@ -498,7 +498,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (μ : Nat) (x : Args) (R : SepP
     have hn : x.e.n = 0 := by
       have h1 := congrArg BitVec.toNat hn0
       have h2 := hrep.n_le
-      rw [BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by unfold COVL at h2; omega)] at h1
+      rw [BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by unfold COVL at h2; lia)] at h1
       exact h1
     have hov : x.V.ovl = [] := List.eq_nil_of_length_eq_zero (hrep.ovl_len.trans hn)
     have hb0 : x.lr.getLsbD (bitOf μ) = false := (bit_test x.lr s.regs.rdi.toBitVec μ hmask hdi).1 hbit
@@ -528,7 +528,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (μ : Nat) (x : Args) (R : SepP
       (setw_slot x.hs 3) hE ?_
     · show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat % 2 ^ 32 = μ
       have hd : s.regs.rdi.toBitVec.toNat % 2 ^ 32 = μ := hdi
-      rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth]; omega
+      rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth]; lia
     clear hal hstk hok hrep hf hlen hmask hdi hnames hsa hea hba hdf
     intro u f hmid hfu hz
     obtain ⟨hsp, h14, h15, hdf, hkept, hbp, h12, h13, hbx⟩ := id hmid
@@ -538,12 +538,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (μ : Nat) (x : Args) (R : SepP
     have hr8 : RdOK (u.regs.rsp.toBitVec + 8#64) 8 := by
       rw [hsp, BitVec.sub_add_cancel]; simpa using he.stk.rd (j := 0) (n := 8) (by decide) (by decide) (by decide)
     have hh : RdOK (u.regs.r14.toBitVec + 8208#64) 4 := by
-      rw [h14]; exact rdok_at he.ha 16 4 (by rw [BitVec.add_assoc]; rfl) (by omega) (by omega)
+      rw [h14]; exact rdok_at he.ha 16 4 (by rw [BitVec.add_assoc]; rfl) (by lia) (by lia)
     simp only [MidP, Cells]
     delta EnvCells LitCell
     xnorm
     refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_hslotH (S := u.regs.r14.toBitVec) (hs := x.hs)
-      4 8208 (by xent) (by omega) rfl (by decide)) (fun rdS => ?_)
+      4 8208 (by xent) (by lia) rfl (by decide)) (fun rdS => ?_)
     xrun hk
     all_goals clear rdS
     all_goals first
@@ -562,12 +562,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (μ : Nat) (x : Args) (R : SepP
     have hr8 : RdOK (u.regs.rsp.toBitVec + 8#64) 8 := by
       rw [hsp, BitVec.sub_add_cancel]; simpa using he.stk.rd (j := 0) (n := 8) (by decide) (by decide) (by decide)
     have hh : RdOK (u.regs.r14.toBitVec + 8212#64) 4 := by
-      rw [h14]; exact rdok_at he.ha 20 4 (by rw [BitVec.add_assoc]; rfl) (by omega) (by omega)
+      rw [h14]; exact rdok_at he.ha 20 4 (by rw [BitVec.add_assoc]; rfl) (by lia) (by lia)
     simp only [MidP, Cells]
     delta EnvCells LitCell
     xnorm
     refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_hslotH (S := u.regs.r14.toBitVec) (hs := x.hs)
-      5 8212 (by xent) (by omega) rfl (by decide)) (fun rdS => ?_)
+      5 8212 (by xent) (by lia) rfl (by decide)) (fun rdS => ?_)
     xrun hk
     all_goals clear rdS
     all_goals first
@@ -586,12 +586,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (μ : Nat) (x : Args) (R : SepP
     have hr8 : RdOK (u.regs.rsp.toBitVec + 8#64) 8 := by
       rw [hsp, BitVec.sub_add_cancel]; simpa using he.stk.rd (j := 0) (n := 8) (by decide) (by decide) (by decide)
     have hh : RdOK (u.regs.r14.toBitVec + 8568#64) 4 := by
-      rw [h14]; exact rdok_at he.ha 376 4 (by rw [BitVec.add_assoc]; rfl) (by omega) (by omega)
+      rw [h14]; exact rdok_at he.ha 376 4 (by rw [BitVec.add_assoc]; rfl) (by lia) (by lia)
     simp only [MidP, Cells]
     delta EnvCells LitCell
     xnorm
     refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_hslotH (S := u.regs.r14.toBitVec) (hs := x.hs)
-      94 8568 (by xent) (by omega) rfl (by decide)) (fun rdS => ?_)
+      94 8568 (by xent) (by lia) rfl (by decide)) (fun rdS => ?_)
     xrun hk
     all_goals clear rdS
     all_goals first
@@ -616,12 +616,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (μ : Nat) (x : Args) (R : SepP
     have hr8 : RdOK (u.regs.rsp.toBitVec + 8#64) 8 := by
       rw [hsp, BitVec.sub_add_cancel]; simpa using he.stk.rd (j := 0) (n := 8) (by decide) (by decide) (by decide)
     have hh : RdOK (u.regs.r14.toBitVec + 8572#64) 4 := by
-      rw [h14]; exact rdok_at he.ha 380 4 (by rw [BitVec.add_assoc]; rfl) (by omega) (by omega)
+      rw [h14]; exact rdok_at he.ha 380 4 (by rw [BitVec.add_assoc]; rfl) (by lia) (by lia)
     simp only [MidP, Cells]
     delta EnvCells LitCell
     xnorm
     refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_hslotH (S := u.regs.r14.toBitVec) (hs := x.hs)
-      95 8572 (by xent) (by omega) rfl (by decide)) (fun rdS => ?_)
+      95 8572 (by xent) (by lia) rfl (by decide)) (fun rdS => ?_)
     xrun hk
     all_goals clear rdS
     all_goals first
@@ -640,12 +640,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (μ : Nat) (x : Args) (R : SepP
     have hr8 : RdOK (u.regs.rsp.toBitVec + 8#64) 8 := by
       rw [hsp, BitVec.sub_add_cancel]; simpa using he.stk.rd (j := 0) (n := 8) (by decide) (by decide) (by decide)
     have hh : RdOK (u.regs.r14.toBitVec + 8576#64) 4 := by
-      rw [h14]; exact rdok_at he.ha 384 4 (by rw [BitVec.add_assoc]; rfl) (by omega) (by omega)
+      rw [h14]; exact rdok_at he.ha 384 4 (by rw [BitVec.add_assoc]; rfl) (by lia) (by lia)
     simp only [MidP, Cells]
     delta EnvCells LitCell
     xnorm
     refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_hslotH (S := u.regs.r14.toBitVec) (hs := x.hs)
-      96 8576 (by xent) (by omega) rfl (by decide)) (fun rdS => ?_)
+      96 8576 (by xent) (by lia) rfl (by decide)) (fun rdS => ?_)
     xrun hk
     all_goals clear rdS
     all_goals first
@@ -664,12 +664,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (μ : Nat) (x : Args) (R : SepP
     have hr8 : RdOK (u.regs.rsp.toBitVec + 8#64) 8 := by
       rw [hsp, BitVec.sub_add_cancel]; simpa using he.stk.rd (j := 0) (n := 8) (by decide) (by decide) (by decide)
     have hh : RdOK (u.regs.r14.toBitVec + 8580#64) 4 := by
-      rw [h14]; exact rdok_at he.ha 388 4 (by rw [BitVec.add_assoc]; rfl) (by omega) (by omega)
+      rw [h14]; exact rdok_at he.ha 388 4 (by rw [BitVec.add_assoc]; rfl) (by lia) (by lia)
     simp only [MidP, Cells]
     delta EnvCells LitCell
     xnorm
     refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_hslotH (S := u.regs.r14.toBitVec) (hs := x.hs)
-      97 8580 (by xent) (by omega) rfl (by decide)) (fun rdS => ?_)
+      97 8580 (by xent) (by lia) rfl (by decide)) (fun rdS => ?_)
     xrun hk
     all_goals clear rdS
     all_goals first
@@ -688,12 +688,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (μ : Nat) (x : Args) (R : SepP
     have hr8 : RdOK (u.regs.rsp.toBitVec + 8#64) 8 := by
       rw [hsp, BitVec.sub_add_cancel]; simpa using he.stk.rd (j := 0) (n := 8) (by decide) (by decide) (by decide)
     have hh : RdOK (u.regs.r14.toBitVec + 8584#64) 4 := by
-      rw [h14]; exact rdok_at he.ha 392 4 (by rw [BitVec.add_assoc]; rfl) (by omega) (by omega)
+      rw [h14]; exact rdok_at he.ha 392 4 (by rw [BitVec.add_assoc]; rfl) (by lia) (by lia)
     simp only [MidP, Cells]
     delta EnvCells LitCell
     xnorm
     refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_hslotH (S := u.regs.r14.toBitVec) (hs := x.hs)
-      98 8584 (by xent) (by omega) rfl (by decide)) (fun rdS => ?_)
+      98 8584 (by xent) (by lia) rfl (by decide)) (fun rdS => ?_)
     xrun hk
     all_goals clear rdS
     all_goals first
@@ -712,12 +712,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (μ : Nat) (x : Args) (R : SepP
     have hr8 : RdOK (u.regs.rsp.toBitVec + 8#64) 8 := by
       rw [hsp, BitVec.sub_add_cancel]; simpa using he.stk.rd (j := 0) (n := 8) (by decide) (by decide) (by decide)
     have hh : RdOK (u.regs.r14.toBitVec + 8588#64) 4 := by
-      rw [h14]; exact rdok_at he.ha 396 4 (by rw [BitVec.add_assoc]; rfl) (by omega) (by omega)
+      rw [h14]; exact rdok_at he.ha 396 4 (by rw [BitVec.add_assoc]; rfl) (by lia) (by lia)
     simp only [MidP, Cells]
     delta EnvCells LitCell
     xnorm
     refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_hslotH (S := u.regs.r14.toBitVec) (hs := x.hs)
-      99 8588 (by xent) (by omega) rfl (by decide)) (fun rdS => ?_)
+      99 8588 (by xent) (by lia) rfl (by decide)) (fun rdS => ?_)
     xrun hk
     all_goals clear rdS
     all_goals first
@@ -736,12 +736,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (μ : Nat) (x : Args) (R : SepP
     have hr8 : RdOK (u.regs.rsp.toBitVec + 8#64) 8 := by
       rw [hsp, BitVec.sub_add_cancel]; simpa using he.stk.rd (j := 0) (n := 8) (by decide) (by decide) (by decide)
     have hh : RdOK (u.regs.r14.toBitVec + 8264#64) 4 := by
-      rw [h14]; exact rdok_at he.ha 72 4 (by rw [BitVec.add_assoc]; rfl) (by omega) (by omega)
+      rw [h14]; exact rdok_at he.ha 72 4 (by rw [BitVec.add_assoc]; rfl) (by lia) (by lia)
     simp only [MidP, Cells]
     delta EnvCells LitCell
     xnorm
     refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_hslotH (S := u.regs.r14.toBitVec) (hs := x.hs)
-      18 8264 (by xent) (by omega) rfl (by decide)) (fun rdS => ?_)
+      18 8264 (by xent) (by lia) rfl (by decide)) (fun rdS => ?_)
     xrun hk
     all_goals clear rdS
     all_goals first
@@ -760,12 +760,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (μ : Nat) (x : Args) (R : SepP
     have hr8 : RdOK (u.regs.rsp.toBitVec + 8#64) 8 := by
       rw [hsp, BitVec.sub_add_cancel]; simpa using he.stk.rd (j := 0) (n := 8) (by decide) (by decide) (by decide)
     have hh : RdOK (u.regs.r14.toBitVec + 8268#64) 4 := by
-      rw [h14]; exact rdok_at he.ha 76 4 (by rw [BitVec.add_assoc]; rfl) (by omega) (by omega)
+      rw [h14]; exact rdok_at he.ha 76 4 (by rw [BitVec.add_assoc]; rfl) (by lia) (by lia)
     simp only [MidP, Cells]
     delta EnvCells LitCell
     xnorm
     refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_hslotH (S := u.regs.r14.toBitVec) (hs := x.hs)
-      19 8268 (by xent) (by omega) rfl (by decide)) (fun rdS => ?_)
+      19 8268 (by xent) (by lia) rfl (by decide)) (fun rdS => ?_)
     xrun hk
     all_goals clear rdS
     all_goals first
@@ -784,12 +784,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (μ : Nat) (x : Args) (R : SepP
     have hr8 : RdOK (u.regs.rsp.toBitVec + 8#64) 8 := by
       rw [hsp, BitVec.sub_add_cancel]; simpa using he.stk.rd (j := 0) (n := 8) (by decide) (by decide) (by decide)
     have hh : RdOK (u.regs.r14.toBitVec + 8272#64) 4 := by
-      rw [h14]; exact rdok_at he.ha 80 4 (by rw [BitVec.add_assoc]; rfl) (by omega) (by omega)
+      rw [h14]; exact rdok_at he.ha 80 4 (by rw [BitVec.add_assoc]; rfl) (by lia) (by lia)
     simp only [MidP, Cells]
     delta EnvCells LitCell
     xnorm
     refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_hslotH (S := u.regs.r14.toBitVec) (hs := x.hs)
-      20 8272 (by xent) (by omega) rfl (by decide)) (fun rdS => ?_)
+      20 8272 (by xent) (by lia) rfl (by decide)) (fun rdS => ?_)
     xrun hk
     all_goals clear rdS
     all_goals first
@@ -808,12 +808,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (μ : Nat) (x : Args) (R : SepP
     have hr8 : RdOK (u.regs.rsp.toBitVec + 8#64) 8 := by
       rw [hsp, BitVec.sub_add_cancel]; simpa using he.stk.rd (j := 0) (n := 8) (by decide) (by decide) (by decide)
     have hh : RdOK (u.regs.r14.toBitVec + 8256#64) 4 := by
-      rw [h14]; exact rdok_at he.ha 64 4 (by rw [BitVec.add_assoc]; rfl) (by omega) (by omega)
+      rw [h14]; exact rdok_at he.ha 64 4 (by rw [BitVec.add_assoc]; rfl) (by lia) (by lia)
     simp only [MidP, Cells]
     delta EnvCells LitCell
     xnorm
     refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_hslotH (S := u.regs.r14.toBitVec) (hs := x.hs)
-      16 8256 (by xent) (by omega) rfl (by decide)) (fun rdS => ?_)
+      16 8256 (by xent) (by lia) rfl (by decide)) (fun rdS => ?_)
     xrun hk
     all_goals clear rdS
     all_goals first
@@ -840,12 +840,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (μ : Nat) (x : Args) (R : SepP
     have hr8 : RdOK (u.regs.rsp.toBitVec + 8#64) 8 := by
       rw [hsp, BitVec.sub_add_cancel]; simpa using he.stk.rd (j := 0) (n := 8) (by decide) (by decide) (by decide)
     have hh : RdOK (u.regs.r14.toBitVec + 8592#64) 4 := by
-      rw [h14]; exact rdok_at he.ha 400 4 (by rw [BitVec.add_assoc]; rfl) (by omega) (by omega)
+      rw [h14]; exact rdok_at he.ha 400 4 (by rw [BitVec.add_assoc]; rfl) (by lia) (by lia)
     simp only [MidP, Cells]
     delta EnvCells LitCell
     xnorm
     refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_hslotH (S := u.regs.r14.toBitVec) (hs := x.hs)
-      100 8592 (by xent) (by omega) rfl (by decide)) (fun rdS => ?_)
+      100 8592 (by xent) (by lia) rfl (by decide)) (fun rdS => ?_)
     xrun hk
     all_goals clear rdS
     all_goals first
@@ -864,12 +864,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (μ : Nat) (x : Args) (R : SepP
     have hr8 : RdOK (u.regs.rsp.toBitVec + 8#64) 8 := by
       rw [hsp, BitVec.sub_add_cancel]; simpa using he.stk.rd (j := 0) (n := 8) (by decide) (by decide) (by decide)
     have hh : RdOK (u.regs.r14.toBitVec + 8280#64) 4 := by
-      rw [h14]; exact rdok_at he.ha 88 4 (by rw [BitVec.add_assoc]; rfl) (by omega) (by omega)
+      rw [h14]; exact rdok_at he.ha 88 4 (by rw [BitVec.add_assoc]; rfl) (by lia) (by lia)
     simp only [MidP, Cells]
     delta EnvCells LitCell
     xnorm
     refine ConLecheX86.F2.Prove.Store.FixRun.wpS_rdU (ConLecheX86.F2.Prove.Store.WordRd.rd_hslotH (S := u.regs.r14.toBitVec) (hs := x.hs)
-      22 8280 (by xent) (by omega) rfl (by decide)) (fun rdS => ?_)
+      22 8280 (by xent) (by lia) rfl (by decide)) (fun rdS => ?_)
     xrun hk
     all_goals clear rdS
     all_goals first
@@ -905,7 +905,7 @@ theorem litOk_meets_code {k : Nat} (hk : XInfixAt code k) (μ : Nat)
     (hfind : ConLecheX86.F2.Prove.Env.envFindX.Meets 0 (Kraken.Labels.label! "env_find")) :
     (litOkX μ).Meets 16 (Kraken.Labels.label! "lit_ok") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun
     | .entry => r_entry hk μ x R ra t hal hstk hdf hargs hacc hfind)

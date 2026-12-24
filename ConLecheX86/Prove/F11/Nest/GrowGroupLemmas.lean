@@ -28,7 +28,7 @@ theorem IbRoomAcc.mono' {S rt rt' rl : BitVec 64} (h : IbRoomAcc S rt rl) (h1 : 
     (h2 : rt'.toNat ≤ rl.toNat) : IbRoomAcc S rt' rl := by
   refine ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.within ?_⟩
   have := rt.isLt; have := rt'.isLt
-  rw [BitVec.toNat_sub]; omega
+  rw [BitVec.toNat_sub]; lia
 
 /-- The memory assertion of a `wpS` goal, weakened by an entailment. -/
 theorem wpS_sat_mono {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop}
@@ -49,11 +49,11 @@ theorem roomOK_alloc {b t l : BitVec 64} {n : Nat} (h : IbRoomOK b t l) (hn : n 
   have ht : (t + BitVec.ofNat 64 n).toNat = t.toNat + n := by
     rw [BitVec.toNat_add, BitVec.toNat_ofNat]
     have := h.le2
-    rw [Nat.mod_eq_of_lt (a := n) (by omega), Nat.mod_eq_of_lt (by omega)]
+    rw [Nat.mod_eq_of_lt (a := n) (by lia), Nat.mod_eq_of_lt (by lia)]
   refine ⟨⟨?_, ?_, ?_, h.al_lim⟩, ht⟩ <;> rw [ht]
-  · have := h.le1; omega
-  · have := h.le2; omega
-  · have := h.al_top; omega
+  · have := h.le1; lia
+  · have := h.le2; lia
+  · have := h.al_top; lia
 
 end Copied
 
@@ -66,9 +66,9 @@ theorem words64_memRegion : ∀ (a : BitVec 64) (ws : List (BitVec 64)), ws.leng
     (a ↦₆₄* ws) ⊢ memRegion a (8 * ws.length)
   | a, [], _ => by rw [pointsToWords64_nil, List.length_nil, Nat.mul_zero, memRegion_zero]; exact entails_refl _
   | a, w :: ws, hl => by
-    rw [pointsToWords64_cons, List.length_cons, show 8 * (ws.length + 1) = 8 + 8 * ws.length by omega,
-      memRegion_split a 8 _ (by simp only [List.length_cons] at hl; omega)]
-    exact sepConj_mono (pointsTo64_memRegion _ _) (words64_memRegion _ ws (by simp only [List.length_cons] at hl; omega))
+    rw [pointsToWords64_cons, List.length_cons, show 8 * (ws.length + 1) = 8 + 8 * ws.length by lia,
+      memRegion_split a 8 _ (by simp only [List.length_cons] at hl; lia)]
+    exact sepConj_mono (pointsTo64_memRegion _ _) (words64_memRegion _ ws (by simp only [List.length_cons] at hl; lia))
 
 /-- An owned region with `n` bytes taken from its bottom, the rest at `c`. -/
 theorem region_peel (b c : BitVec 64) (n k m : Nat) (hm : n + k = m) (hc : b + BitVec.ofNat 64 n = c)

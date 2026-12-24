@@ -18,12 +18,12 @@ theorem fix_facts {v : Node} (h11 : tagOf v ≤ 11) (h1 : tagOf v ≠ 1) (h4 : t
     (h5 : tagOf v ≠ 5) (h6 : tagOf v ≠ 6) (h7 : tagOf v ≠ 7) (h8 : tagOf v ≠ 8) (h9 : tagOf v ≠ 9)
     (h11' : tagOf v ≠ 11) : genFixed v = true ∧ genW3 v = 0#64 ∧ v.words = 3 := by
   cases v with
-  | e e => cases e <;> simp only [tagOf] at * <;> first | omega | exact ⟨rfl, rfl, rfl⟩
-  | l l => cases l <;> simp only [tagOf] at h11 <;> omega
-  | ls us => simp only [tagOf] at h11; omega
-  | n n => cases n <;> simp only [tagOf] at h11 <;> omega
-  | s y => simp only [tagOf] at h11; omega
-  | bs y => simp only [tagOf] at h11; omega
+  | e e => cases e <;> simp only [tagOf] at * <;> first | lia | exact ⟨rfl, rfl, rfl⟩
+  | l l => cases l <;> simp only [tagOf] at h11 <;> lia
+  | ls us => simp only [tagOf] at h11; lia
+  | n n => cases n <;> simp only [tagOf] at h11 <;> lia
+  | s y => simp only [tagOf] at h11; lia
+  | bs y => simp only [tagOf] at h11; lia
 
 omit [XHost] in
 /-- A tag the dispatch's `je` did not take is not that tag. -/

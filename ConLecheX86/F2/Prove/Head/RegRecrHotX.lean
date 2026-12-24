@@ -45,7 +45,7 @@ theorem r_x {k : Nat} (hc : XInfixAt code_wm_run k) (hWh : HotNote hs wm) {post 
   have ea1 : s.regs.r13.toBitVec + s.regs.rax.toBitVec * BitVec.ofNat 64 _root_.Kraken.X64.Width.W8.bytes + (-4 : Int64).toBitVec =
       s.regs.rbp.toBitVec + 128#64 + BitVec.ofNat 64 (4 * (g.s.a + r.mI)) := by
     rw [show BitVec.ofNat 64 _root_.Kraken.X64.Width.W8.bytes = 1#64 from rfl, BitVec.mul_one, neg4, ← BitVec.sub_eq_add_neg]
-    exact slot_down hS.r13 hax (by omega) (by decide)
+    exact slot_down hS.r13 hax (by lia) (by decide)
   have hmem1 : Mem y R ra t s.regs.rbp.toBitVec g' = Mem y R ra t s.regs.rbp.toBitVec g' := rfl
   conv at hmem1 =>
     lhs
@@ -61,14 +61,14 @@ theorem r_x {k : Nat} (hc : XInfixAt code_wm_run k) (hWh : HotNote hs wm) {post 
     exit_cut (C := rcuts L K C wm n y R ra t s.regs.rbp.toBitVec g r) (.y g2) rfl fun m hm =>
       ⟨⟨{ h1 with way := h1.way.upd _ _ rfl rfl rfl rfl rfl h1.way.note }, by show q.regs.r12.toBitVec = _; rw [h2]; exact h12, by show q.regs.rax.toBitVec = _; rw [h3]; exact hax, h4⟩,
         hP m hm, by show 9500 < 14000; decide⟩
-  obtain ⟨X, hX⟩ := hS.slots (g.s.a + r.mI) (by omega) (by omega)
+  obtain ⟨X, hX⟩ := hS.slots (g.s.a + r.mI) (by lia) (by lia)
   rw [← hmem1]
   xstep 1
   refine X86WP.wpS_mov (X86WP.OpRdM.of_rm (X86WP.RdM.mem (ea := s.regs.rbp.toBitVec + 128#64 + BitVec.ofNat 64 (4 * (g.s.a + r.mI)))
     (ea1 ▸ X86WP.AddrEq.base_idx_disp)
     (X86WP.Heap.MemRd.of_words32_in (vs := g'.s.A.hp) (off := 4 * (g.s.a + r.mI)) (by xent)
-      (by rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]; omega) (by omega) (by omega)) (by xacc))) X86WP.WrM.reg32 ?_
-  rw [show 4 * (g.s.a + r.mI) / 4 = g.s.a + r.mI by omega, ed0]
+      (by rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]; lia) (by lia) (by lia)) (by xacc))) X86WP.WrM.reg32 ?_
+  rw [show 4 * (g.s.a + r.mI) / 4 = g.s.a + r.mI by lia, ed0]
   obtain ⟨d, hdd⟩ : ∃ d, d = g'.s.A.h (g.s.a + r.mI) := ⟨_, rfl⟩
   have hda : g'.s.A.h (g'.s.a + r.mI) = d := by rw [ea]; exact hdd.symm
   rw [← hdd] at hd32 ed0 ⊢

@@ -77,8 +77,8 @@ theorem r_pr {k : Nat} (hk : XInfixAt code k) {nd nm : Nat}
   obtain ⟨hd0, -, -, hdw, hd32⟩ := sl_live hok.rep.1 hdl
   have hneed := hfix.need
   have htl := t.regs.rsp.toBitVec.isLt
-  obtain ⟨hsr0, hsw0⟩ := hfix.area.guard (slack := 144) (by omega)
-  have e8 : s.regs.rsp.toBitVec - (t.regs.rsp.toBitVec - 144#64) = 8#64 := by rw [hsp]; bv_omega
+  obtain ⟨hsr0, hsw0⟩ := hfix.area.guard (slack := 144) (by lia)
+  have e8 : s.regs.rsp.toBitVec - (t.regs.rsp.toBitVec - 144#64) = 8#64 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hsr : RdOK s.regs.rsp.toBitVec 136 := hsr0.within (by rw [e8]; simp)
   have hsw : WrOK s.regs.rsp.toBitVec 136 := hsw0.within (by rw [e8]; simp)
   simp only [MemI, Core, Fr, ConLecheX86.Prove.F11.Dread.SlotsProof.Vars]
@@ -106,7 +106,7 @@ theorem r_pr {k : Nat} (hk : XInfixAt code k) {nd nm : Nat}
     · simp only [MemI, Core, Fr, ConLecheX86.Prove.F11.Dread.SlotsProof.Vars]
       rw [KCells_arena, hB, ← hsp]
       xsep hm
-    · simp only [ConLecheX86.Prove.F11.Dread.SlotsProof.wK, ConLecheX86.Prove.F11.Dread.SlotsProof.wW]; omega
+    · simp only [ConLecheX86.Prove.F11.Dread.SlotsProof.wK, ConLecheX86.Prove.F11.Dread.SlotsProof.wW]; lia
   ·
     have ht3 : BitVec.setWidth 32 (BitVec.setWidth 8 (i.x.img.us.getD s.regs.rcx.toBitVec.toNat 0#32)) = 3#32 := by
       assumption
@@ -132,19 +132,19 @@ theorem r_pr {k : Nat} (hk : XInfixAt code k) {nd nm : Nat}
     have hn32 := hfix.n32
     have hrl := a.rl.isLt
     have hr2 := hfix.room2
-    have hM : (sM T a).toNat = (sA T a).toNat + 24 * a.a.n := ConLecheX86.Prove.F11.Dread.SlotsProof.ofNat_toNat_add (by omega)
+    have hM : (sM T a).toNat = (sA T a).toNat + 24 * a.a.n := ConLecheX86.Prove.F11.Dread.SlotsProof.ofNat_toNat_add (by lia)
     have htop := hok.top
     have hsA : (sA T a).toNat = a.rt.toNat := rfl
     have hPs : i.Ps.length = i.sls.length := hok.plen.trans hok.len.symm
     xcut (.none i.σ i.x i.φ i.top g)
     · exact ⟨hsp, by first | rfl | exact hdf, hkept, h14, h15, hfix, hrun, hok.rep, hok.geo, hok.acc, hok.ext,
-        hok.φle, hok.ext_pk, hok.room, by omega⟩
+        hok.φle, hok.ext_pk, hok.room, by lia⟩
     · have hm' := SepProp.Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right
-        (sepConj_mono_left (ConLecheX86.Prove.F11.Dread.SlotsProof.roomS_region hPs hok.len (Nat.le_of_lt hjn) hM (by omega)))))) hm
+        (sepConj_mono_left (ConLecheX86.Prove.F11.Dread.SlotsProof.roomS_region hPs hok.len (Nat.le_of_lt hjn) hM (by lia)))))) hm
       simp only [MemN, Fr, ConLecheX86.Prove.F11.Dread.SlotsProof.Vars, Core]
       rw [KCells_arena, hB, ← hsp]
       xsep hm'
-    · simp only [ConLecheX86.Prove.F11.Dread.SlotsProof.wK, ConLecheX86.Prove.F11.Dread.SlotsProof.wW]; omega
+    · simp only [ConLecheX86.Prove.F11.Dread.SlotsProof.wK, ConLecheX86.Prove.F11.Dread.SlotsProof.wW]; lia
   ·
     have ht3 : BitVec.setWidth 32 (BitVec.setWidth 8 (i.x.img.us.getD s.regs.rcx.toBitVec.toNat 0#32)) = 3#32 := by
       assumption
@@ -165,7 +165,7 @@ theorem r_pr {k : Nat} (hk : XInfixAt code k) {nd nm : Nat}
     · simp only [MemI, Core, Fr, ConLecheX86.Prove.F11.Dread.SlotsProof.Vars]
       rw [KCells_arena, hB, ← hsp]
       xsep hm
-    · simp only [ConLecheX86.Prove.F11.Dread.SlotsProof.wK, ConLecheX86.Prove.F11.Dread.SlotsProof.wW]; omega
+    · simp only [ConLecheX86.Prove.F11.Dread.SlotsProof.wK, ConLecheX86.Prove.F11.Dread.SlotsProof.wW]; lia
   ·
     have hn7 : (BitVec.setWidth 32 (BitVec.setWidth 8 (i.x.img.us.getD s.regs.rcx.toBitVec.toNat 0#32)) == 7#32)
         = false := by assumption
@@ -190,16 +190,16 @@ theorem r_pr {k : Nat} (hk : XInfixAt code k) {nd nm : Nat}
     have hlen := hok.len
     have hmpl : (motPosOf i.sls).length ≤ i.j := hlen ▸ motPosOf_length_le _
     have hposOf : posOf (ConLecheX86.Prove.F11.Dread.SlotsProof.mpWords i.sls) = motPosOf i.sls :=
-      posOf_u32s (fun x hx => by have := motPosOf_lt hx; omega)
-    have hM : (sM T a).toNat = (sA T a).toNat + 24 * a.a.n := ConLecheX86.Prove.F11.Dread.SlotsProof.ofNat_toNat_add (by omega)
+      posOf_u32s (fun x hx => by have := motPosOf_lt hx; lia)
+    have hM : (sM T a).toNat = (sA T a).toNat + 24 * a.a.n := ConLecheX86.Prove.F11.Dread.SlotsProof.ofNat_toNat_add (by lia)
     have htop := hok.top
     have hroom := hok.room
     have hsA : (sA T a).toNat = a.rt.toNat := rfl
     have hPs : i.Ps.length = i.sls.length := hok.plen.trans hok.len.symm
     have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 136 := by
-      rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+      rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
     have hal := hfix.al
-    rw [ConLecheX86.Prove.F11.Dread.SlotsProof.roomS_hole hjn (by omega)]
+    rw [ConLecheX86.Prove.F11.Dread.SlotsProof.roomS_hole hjn (by lia)]
     refine ConLecheX86.F2.Prove.F11.Dread.SlotsProof.wpS_callIW_lend _ (F := ?F1)
       (fun x v _ rt rt' => ConLecheX86.Prove.F11.Dread.SlotsProof.minorOut_noRO x.out v rt rt') (by xtgt) hmi
       (⟨a.S, a.B, a.fe, i.x, i.σ, i.φ, a.lo, a.lim, a.rb, i.top, a.rl,
@@ -219,42 +219,42 @@ theorem r_pr {k : Nat} (hk : XInfixAt code k) {nd nm : Nat}
     case h14 => exact hS.symm
     case h15 => exact hB.symm
     case hregs =>
-      refine ⟨?_, rfl, ?_, ?_, ?_, ?_, hdl, (show a.a.p.nP < 2 ^ 32 by omega), (show a.a.p.nP + i.j < 2 ^ 32 by omega), ?_⟩
+      refine ⟨?_, rfl, ?_, ?_, ?_, ?_, hdl, (show a.a.p.nP < 2 ^ 32 by lia), (show a.a.p.nP + i.j < 2 ^ 32 by lia), ?_⟩
       · show (BitVec.ofNat 64 a.a.p.nP).toNat = a.a.p.nP
-        rw [BitVec.toNat_ofNat]; omega
+        rw [BitVec.toNat_ofNat]; lia
       · show s.regs.r12.toBitVec = BitVec.ofNat 64 (ConLecheX86.Prove.F11.Dread.SlotsProof.mpWords i.sls).length
         apply BitVec.eq_of_toNat_eq
         rw [h12, BitVec.toNat_ofNat]
         simp only [ConLecheX86.Prove.F11.Dread.SlotsProof.mpWords, u32s, List.length_map]
-        omega
+        lia
       · show (BitVec.ofNat 64 a.a.p.nP + s.regs.rbx.toBitVec).toNat = a.a.p.nP + i.j
-        rw [BitVec.toNat_add, BitVec.toNat_ofNat, hbx]; omega
+        rw [BitVec.toNat_add, BitVec.toNat_ofNat, hbx]; lia
       · show g.c48.toNat = dom
-        rw [hg48, BitVec.toNat_ofNat]; omega
+        rw [hg48, BitVec.toNat_ofNat]; lia
       · show s.regs.r13.toBitVec = sA T a + BitVec.ofNat 64 (24 * i.j)
         exact h13
       · show (ConLecheX86.Prove.F11.Dread.SlotsProof.mpWords i.sls).length < 2 ^ 32
         simp only [ConLecheX86.Prove.F11.Dread.SlotsProof.mpWords, u32s, List.length_map]
-        omega
+        lia
     case hrep => exact hok.rep
     case htop => exact Nat.le_trans hok.φle hfix.top
     case hlo => exact hfix.slack
-    case hneed => show a.lo.toNat + nm + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+    case hneed => show a.lo.toNat + nm + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
     case hroom => exact hok.room
     case hw => trivial
     case hacc => exact hok.acc
-    case hracc => exact ConLecheX86.Prove.F11.Dread.SlotsProof.racc_mono hfix.racc (show a.rt.toNat ≤ i.top.toNat by omega) hroom.le2
+    case hracc => exact ConLecheX86.Prove.F11.Dread.SlotsProof.racc_mono hfix.racc (show a.rt.toNat ≤ i.top.toNat by lia) hroom.le2
     case hxacc =>
       refine ⟨RdOK.of_wr (hfix.racc.2.2.2.sub (24 * a.a.n) _ ?_), hfix.racc.2.2.2.sub (24 * i.j) 24 ?_⟩
       · simp only [ConLecheX86.Prove.F11.Dread.SlotsProof.mpWords, u32s, List.length_map]
         have := ConLecheX86.Prove.F11.Dread.SlotsProof.le_round8 (4 * a.a.n)
-        omega
-      · omega
+        lia
+      · lia
     case harea =>
-      have := hfix.area.below (n := 144) (by omega)
-      rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 144 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; bv_omega]
+      have := hfix.area.below (n := 144) (by lia)
+      rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 144 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
         at this
-    case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; omega
+    case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; lia
     case hdf => first | rfl | exact hdf
     case hend =>
       intro ra' a' s' hg hm'
@@ -291,14 +291,14 @@ theorem r_pr {k : Nat} (hk : XInfixAt code k) {nd nm : Nat}
         ·
           xcut (.none σ1 x1 φ1 rt1 g)
           · exact ⟨hsp, by first | rfl | exact hdf, hkept, h14, h15, hfix, hrun, hrep1', IGeom.trans' T hok.geo hgeo1,
-              hka1, hext', Nat.le_trans hφ1' hok.φle, hpk', hroom1, by omega⟩
+              hka1, hext', Nat.le_trans hφ1' hok.φle, hpk', hroom1, by lia⟩
           · simp only [MemN]
             refine SepProp.Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right
-              (sepConj_mono_left (ConLecheX86.Prove.F11.Dread.SlotsProof.roomH_none hPs hlen hjn hM (by omega) hrt1'))))) ?_
+              (sepConj_mono_left (ConLecheX86.Prove.F11.Dread.SlotsProof.roomH_none hPs hlen hjn hM (by lia) hrt1'))))) ?_
             simp only [Fr, ConLecheX86.Prove.F11.Dread.SlotsProof.Vars, Core]
             rw [KCells_arena, hB, ← hsp]
             xsep hm
-          · simp only [ConLecheX86.Prove.F11.Dread.SlotsProof.wK, ConLecheX86.Prove.F11.Dread.SlotsProof.wW]; omega
+          · simp only [ConLecheX86.Prove.F11.Dread.SlotsProof.wK, ConLecheX86.Prove.F11.Dread.SlotsProof.wW]; lia
       · obtain ⟨c, cn, ihs, rfl⟩ := @ConLecheX86.F2.Prove.F11.Dread.SlotsModel.minor_is_minor RState T.I a.a.p.nP (motPosOf i.sls) (a.a.p.nP + i.j) dom i.σ σ1 sl
           hM1'
         simp only [minorOut, sepExists_sepConj_left, sepExists_sepConj_right]
@@ -329,7 +329,7 @@ theorem r_pr {k : Nat} (hk : XInfixAt code k) {nd nm : Nat}
             · show (i.Ps ++ [P]).length = i.j + 1
               rw [List.length_append, hok.plen]; rfl
             · show a.rt.toNat + 24 * a.a.n + round8 (4 * a.a.n) ≤ rt1.toNat
-              omega
+              lia
             · intro fv b22 σ2 σ3 h2 h3
               have h2' : (@internFVarEF2 RState T.I (a.a.p.nP + i.j) dom).run σ1 = .ok (fv, σ2) := by
                 have e : a.a.p.nP + (i.j + 1 - 1) = a.a.p.nP + i.j := by rw [Nat.add_sub_cancel]
@@ -344,6 +344,6 @@ theorem r_pr {k : Nat} (hk : XInfixAt code k) {nd nm : Nat}
             xsep hm
           · show (a.a.n - (i.j + 1 - 1)) * ConLecheX86.Prove.F11.Dread.SlotsProof.wK + ConLecheX86.Prove.F11.Dread.SlotsProof.wW < (a.a.n - i.j) * ConLecheX86.Prove.F11.Dread.SlotsProof.wK + 6 * ConLecheX86.Prove.F11.Dread.SlotsProof.wW + h
             rw [Nat.add_sub_cancel]
-            simp only [ConLecheX86.Prove.F11.Dread.SlotsProof.wK, ConLecheX86.Prove.F11.Dread.SlotsProof.wW]; omega
+            simp only [ConLecheX86.Prove.F11.Dread.SlotsProof.wK, ConLecheX86.Prove.F11.Dread.SlotsProof.wW]; lia
 
 end ConLecheX86.F2.Prove.F11.Dread.SlotsProof

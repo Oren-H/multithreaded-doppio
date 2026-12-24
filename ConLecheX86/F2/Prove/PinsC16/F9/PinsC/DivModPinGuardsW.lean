@@ -69,13 +69,13 @@ theorem gw_halves (a v : BitVec 64) :
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
   · apply BitVec.eq_of_toNat_eq
     simp only [BitVec.extractLsb'_toNat, Nat.shiftRight_eq_div_pow]
-    omega
+    lia
 
 abbrev gw_blkW (k f : Nat) : Nat := 256 * k + 16 + 16 * f
 
 omit [XHost] in
 theorem gw_blkAddr_eq (W : BitVec 64) (k f : Nat) : ConLecheX86.Prove.F9.PinsC.C16.blkAddr W k f = W + BitVec.ofNat 64 (8 * gw_blkW k f) := by
-  unfold ConLecheX86.Prove.F9.PinsC.C16.blkAddr gw_blkW; congr 2; omega
+  unfold ConLecheX86.Prove.F9.PinsC.C16.blkAddr gw_blkW; congr 2; lia
 
 omit [XHost] in
 /-- PNSET's records around word `b` (the cell at `E`, the op block's word 0). -/
@@ -83,7 +83,7 @@ theorem gw_recs_cell (W : BitVec 64) (recs : List (BitVec 64)) (b : Nat) (hb : b
     (E : BitVec 64) (hE : E = W + BitVec.ofNat 64 (8 * b)) :
     (W ↦₆₄* recs) = (W ↦₆₄* recs.take b) ∗ (E ↦₆₄ recs.getD b 0#64) ∗ ((E + 8#64) ↦₆₄* recs.drop (b + 1)) := by
   rw [ConLecheX86.WordArrays.words_split W recs b hb]
-  have e1 : W + BitVec.ofNat 64 b * 8#64 = E := by rw [hE]; bv_omega
+  have e1 : W + BitVec.ofNat 64 b * 8#64 = E := by rw [hE]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1]
 
 /-! ## The model's facts of the op block -/
@@ -140,7 +140,7 @@ omit [XHost] in
 theorem gw_lo32 {n : Nat} (h : n < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.extractLsb' 0 32 (BitVec.ofNat 64 n))).toNat = n := by
   simp only [BitVec.toNat_setWidth, BitVec.extractLsb'_toNat, BitVec.toNat_ofNat, Nat.shiftRight_zero]
-  omega
+  lia
 
 omit [XHost] in
 theorem gw_pinN {a b : Nat} (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) : pinN (pack a b) = a := by
@@ -162,11 +162,11 @@ theorem gw_dtPins {recs : List (BitVec 64)} {b pin : Nat} {prf : List Handle} {t
     dtPins ⟨Aa, tps.length, (recs.drop (b + 12)).take tps.length⟩ = tps := by
   unfold dtPins
   apply List.ext_getElem
-  · simp only [List.length_map, List.length_take, List.length_drop]; omega
+  · simp only [List.length_map, List.length_take, List.length_drop]; lia
   · intro i h1 h2
     simp only [List.getElem_map, List.getElem_take, List.getElem_drop]
     have hw := hob.2.2.2.2.2.2 i h2
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some] at hw
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia), Option.getD_some] at hw
     rw [hw]
     have hb := h32 tps[i] (List.getElem_mem h2)
     rw [gw_pinN hb.1 hb.2, gw_pinT hb.1 hb.2]
@@ -238,7 +238,7 @@ theorem gw_dec {σ : DS A.C} {kr f : Nat} {q : Pins.PinSetH} {N : Name} (hds : P
   have h1 := hdec kr hk
   rw [he] at h1
   obtain ⟨ps, hps⟩ : ∃ ps, (Pins.pinsOfBuf σ.pst.buf)[kr]? = some ps :=
-    ⟨_, List.getElem?_eq_getElem (by omega)⟩
+    ⟨_, List.getElem?_eq_getElem (by lia)⟩
   rw [hps] at h1
   obtain ⟨d1, -, d3⟩ := DivModPinModel.decSet_op h1 hfN
   exact ⟨ps, d1, d3⟩
@@ -253,12 +253,12 @@ theorem gw_min {a b : Nat} (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) :
     simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at h
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-    omega
+    lia
   · next h =>
     simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at h
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-    omega
+    lia
 
 section Regions
 
@@ -293,8 +293,8 @@ theorem r_guards (hTG : (termGuardC T).Meets 0 (Kraken.Labels.label! "pin_term_g
     hV.splitR x.S x.B σ g x.lo hkp.lo hH
   refine DivModPin.wpS_weaken (sepConj_mono_right (sepConj_mono_left (sepConj_mono_right hsplit))) ?_
   have hf8 := hkp.f8
-  have hbw : gw_blkW kr f ≤ 1920 := by unfold gw_blkW; omega
-  have hb : gw_blkW kr f < recs.length := by rw [hRok.1]; omega
+  have hbw : gw_blkW kr f ≤ 1920 := by unfold gw_blkW; lia
+  have hb : gw_blkW kr f < recs.length := by rw [hRok.1]; lia
   have hE : s.regs.rbp.toBitVec = W + BitVec.ofNat 64 (8 * gw_blkW kr f) := by
     rw [hbp]; exact gw_blkAddr_eq W kr f
   have hob := gw_opblk hRok hq (Nat.lt_of_lt_of_le hf8 (by decide))
@@ -320,7 +320,7 @@ theorem r_guards (hTG : (termGuardC T).Meets 0 (Kraken.Labels.label! "pin_term_g
   have hrdp : RdOK s.regs.rbp.toBitVec 8 := by
     refine RdOK.within_wr hWa ?_
     rw [hE, BitVec.add_comm W, BitVec.add_sub_cancel, BitVec.toNat_ofNat]
-    omega
+    lia
   xrun hk
   xcallHe hTG with (⟨x0, q.pins.getD f 0⟩ : QArgs T Handle) (frame := F1)
   case hd => decide
@@ -331,14 +331,14 @@ theorem r_guards (hTG : (termGuardC T).Meets 0 (Kraken.Labels.label! "pin_term_g
     xent
   case hal =>
     show s.regs.rsp.toBitVec.toNat % 16 = 0
-    have := hal; rw [fp_eq hsp] at this; bv_omega
+    have := hal; rw [fp_eq hsp] at this; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   case hdf => exact hdf
   case hargs =>
     simp only [termGuardC, qC, sigE, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     refine ⟨by rw [h14, hxS]; exact h14t, by rw [h15, hxB]; exact h15t, ⟨?_, hpinE⟩, hrep, ?_⟩
     · rw [show recs.getD (gw_blkW kr f) 0#64 = BitVec.ofNat 64 (q.pins.getD f 0) from hob.1]
       exact gw_lo32 hpin32
-    · rw [hxlo]; show x.lo.toNat + 32 ≤ (s.regs.rsp.toBitVec - 8#64).toNat; omega
+    · rw [hxlo]; show x.lo.toNat + 32 ≤ (s.regs.rsp.toBitVec - 8#64).toNat; lia
   case hacc =>
     simp only [termGuardC, qC, sigE, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     exact ⟨hqacc hA, trivial, by rw [hxlo]; exact hsa8⟩
@@ -380,7 +380,7 @@ theorem r_guards (hTG : (termGuardC T).Meets 0 (Kraken.Labels.label! "pin_term_g
       refine gw_close (Rest := ?Rest) hm ?h1 hent1 ?h2
       case h1 => xent
       case h2 => xent
-    · simp only [rb]; omega
+    · simp only [rb]; lia
   ·
     have hnz : (BitVec.setWidth 32 s2.regs.rax.toBitVec == 0#32) = false := by assumption
     have hb1t : b1 = true := by
@@ -391,11 +391,11 @@ theorem r_guards (hTG : (termGuardC T).Meets 0 (Kraken.Labels.label! "pin_term_g
     rw [← gw_halves s.regs.rbp.toBitVec (recs.getD (gw_blkW kr f) 0#64),
       ← gw_recs_cell W recs _ hb s.regs.rbp.toBitVec hE]
     have htl : (ConLecheX86.Prove.F9.PinsC.C16.tpsOf q f).length ≤ 4 := hob.2.2.2.2.1
-    have hlenR : gw_blkW kr f + 12 + (ConLecheX86.Prove.F9.PinsC.C16.tpsOf q f).length ≤ recs.length := by rw [hRok.1]; omega
+    have hlenR : gw_blkW kr f + 12 + (ConLecheX86.Prove.F9.PinsC.C16.tpsOf q f).length ≤ recs.length := by rw [hRok.1]; lia
     obtain ⟨a0, ha0⟩ : ∃ a0 : DTArgs, a0 = ⟨W + BitVec.ofNat 64 (8 * gw_blkW kr f), (ConLecheX86.Prove.F9.PinsC.C16.tpsOf q f).length,
         (recs.drop (gw_blkW kr f + 12)).take (ConLecheX86.Prove.F9.PinsC.C16.tpsOf q f).length⟩ := ⟨_, rfl⟩
     have hpsl : a0.ps.length = (ConLecheX86.Prove.F9.PinsC.C16.tpsOf q f).length := by
-      rw [ha0]; simp only [List.length_take, List.length_drop]; omega
+      rw [ha0]; simp only [List.length_take, List.length_drop]; lia
     have hlend0 : Lends (W ↦₆₄* recs) (DTCells a0) := by
       have e : a0.ps = (recs.drop (gw_blkW kr f + 12)).take a0.ps.length := by rw [hpsl, ha0]
       have h := lends_dt W recs (gw_blkW kr f) (ConLecheX86.Prove.F9.PinsC.C16.tpsOf q f).length a0.ps (by rw [hpsl]; exact hlenR)
@@ -414,14 +414,14 @@ theorem r_guards (hTG : (termGuardC T).Meets 0 (Kraken.Labels.label! "pin_term_g
       xent
     case hal =>
       show s.regs.rsp.toBitVec.toNat % 16 = 0
-      have := hal; rw [fp_eq hsp] at this; bv_omega
+      have := hal; rw [fp_eq hsp] at this; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => rfl
     case hargs =>
       simp only [qLC, lendC, qC, sigDT, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       refine ⟨by rw [h14, hck1.1, hxS]; exact h14t, by rw [h15, hck1.2.1, hxB]; exact h15t, ⟨?_, ?_, ?_, ?_, ?_⟩,
-        hrep1, by rw [hlo1x]; show x.lo.toNat + 64 ≤ (s.regs.rsp.toBitVec - 8#64).toNat; omega⟩
+        hrep1, by rw [hlo1x]; show x.lo.toNat + 64 ≤ (s.regs.rsp.toBitVec - 8#64).toNat; lia⟩
       · rw [hE, ha0]
-      · rw [ha0]; dsimp only; omega
+      · rw [ha0]; dsimp only; lia
       · intro _; rw [hpsl, ha0]
       · rw [hpsl]; exact htl
       · intro w hw
@@ -436,11 +436,11 @@ theorem r_guards (hTG : (termGuardC T).Meets 0 (Kraken.Labels.label! "pin_term_g
       · refine RdOK.within_wr hWa ?_
         rw [ha0]; dsimp only
         rw [BitVec.add_assoc, BitVec.add_comm W, BitVec.add_sub_cancel]
-        bv_omega
+        ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       · refine RdOK.within_wr hWa ?_
         rw [hpsl, ha0]; dsimp only
         rw [BitVec.add_assoc, BitVec.add_comm W, BitVec.add_sub_cancel]
-        bv_omega
+        ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hstk => simp only [Reg64s.get64]; exact hstk8
     case hend =>
       intro ra' a' s' hends hm'
@@ -476,7 +476,7 @@ theorem r_guards (hTG : (termGuardC T).Meets 0 (Kraken.Labels.label! "pin_term_g
         refine gw_close (Rest := ?Rest) hm ?h1 hent2 ?h2
         case h1 => xent
         case h2 => xent
-      · simp only [rb]; omega
+      · simp only [rb]; lia
     ·
       have hnz : (BitVec.setWidth 32 s3.regs.rax.toBitVec == 0#32) = false := by assumption
       have hb2t : b2 = true := by
@@ -487,7 +487,7 @@ theorem r_guards (hTG : (termGuardC T).Meets 0 (Kraken.Labels.label! "pin_term_g
       xcut (.cg N f σ g2 stS kr q sps stw spw 0)
       · refine ⟨⟨hsp, h14, h15, rfl, hkept, hbx⟩, gw_keep hkp hgr2 hlo2 hfv2, ⟨hk8, hq, hbp, hst, hspo, hnp⟩, hlen,
           trivial, ?_, Nat.zero_le _, ?_, hEx⟩
-        · exact gw_min (by have := hst.2.1; omega) (by have := hspo.2.1; omega)
+        · exact gw_min (by have := hst.2.1; lia) (by have := hspo.2.1; lia)
         · rw [hW]
           exact DivModPinModel.guards_tp_true _ _ sps hT1 hTP
       · simp only [MemC, StackCells, FrameCells, ACellsR]
@@ -495,7 +495,7 @@ theorem r_guards (hTG : (termGuardC T).Meets 0 (Kraken.Labels.label! "pin_term_g
         refine gw_close (Rest := ?Rest) hm ?h1 hent2 ?h2
         case h1 => xent
         case h2 => xent
-      · simp only [rb]; omega
+      · simp only [rb]; lia
 
 end Regions
 

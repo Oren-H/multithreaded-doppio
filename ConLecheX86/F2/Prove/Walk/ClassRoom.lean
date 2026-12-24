@@ -21,13 +21,13 @@ theorem cls_of_byte {us : List (BitVec 32)} {h : Nat} (hh : (BitVec.setWidth 8 (
   show (us.getD h 0#32).toNat / 4096 % 16 < 15
   simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow] at hh
   have : (240#8).toNat = 240 := rfl
-  omega
+  lia
 
 /-- The room of every class below 15. -/
 def classRoom (m : Nat) : Nat := 672 + m
 
 theorem ClassRoom.of_entry {m dd r : Nat} {us : List (BitVec 32)} {h : Nat} (hc : cls us h < 15) (hd : classRoom m ≤ dd) (hs : classRoom m ≤ r) :
-    ClassRoom m dd r us h := by unfold classRoom at hd hs; exact ⟨hc, by omega, by omega⟩
+    ClassRoom m dd r us h := by unfold classRoom at hd hs; exact ⟨hc, by lia, by lia⟩
 
 /-- The same node under another name of its number. -/
 theorem ClassRoom.at {m dd r : Nat} {us : List (BitVec 32)} {h n : Nat} (hr : ClassRoom m dd r us h) (e : n = h) : ClassRoom m dd r us n := e ▸ hr
@@ -52,7 +52,7 @@ theorem ClassRoom.kid {m dd dd' r r' : Nat} {st : Store} {img img' : StoreImg2} 
   rw [cls_grow hg htop]
   have h1 := hr.1
   have h2 := hr.2
-  exact ⟨by omega, by omega, by omega⟩
+  exact ⟨by lia, by lia, by lia⟩
 
 /-- A walk's visit has 48 bytes and `m` more. -/
 theorem ClassRoom.floor {m dd r : Nat} {st : Store} {img : StoreImg2} {h : Nat} {E : Expr} (hr : ClassRoom m dd r img.us h)
@@ -63,7 +63,7 @@ theorem ClassRoom.floor {m dd r : Nat} {st : Store} {img : StoreImg2} {h : Nat} 
   rw [he] at h1
   have h2 : 1 ≤ cls img.us h := h1.cls.pos
   have h3 := hr.2
-  exact ⟨by omega, by omega⟩
+  exact ⟨by lia, by lia⟩
 
 section Kids
 variable {m dd dd' r r' : Nat} {st : Store} {img img' : StoreImg2} {h : Nat} (hr : ClassRoom m dd r img.us h) (hok : StoreImgOK2 st img) (hg : Grow2 img img')

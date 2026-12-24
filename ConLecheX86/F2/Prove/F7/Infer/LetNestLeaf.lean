@@ -30,17 +30,17 @@ theorem lf_buf {r q : BitVec 64} {nm c : Nat} {v0 v1 v2 v3 : BitVec 64} {fw : Li
     (hq : q = r + 32#64) (hfw : fw.length = nm) (hc : 32 + 4 * nm ≤ c) (hc' : c ≤ 2 ^ 64) :
     (r ↦₆₄ v0) ∗ ((r + 8#64) ↦₆₄ v1) ∗ ((r + 16#64) ↦₆₄ v2) ∗ ((r + 24#64) ↦₆₄ v3) ∗ X86WP.Heap.pointsToWords32 q fw ∗
       memRegion (q + BitVec.ofNat 64 (4 * nm)) (c - 32 - 4 * nm) ⊢ memRegion r c := by
-  have hf := dn_words32 fw q (by omega)
+  have hf := dn_words32 fw q (by lia)
   rw [hfw] at hf
   have j2 : memRegion q (4 * nm) ∗ memRegion (q + BitVec.ofNat 64 (4 * nm)) (c - 32 - 4 * nm) ⊢
-      memRegion q (4 * nm + (c - 32 - 4 * nm)) := dn_join rfl (by omega)
-  have c3 := cell_region (r + 24#64) q v3 (4 * nm + (c - 32 - 4 * nm)) (by rw [hq, BitVec.add_assoc]; rfl) (by omega)
+      memRegion q (4 * nm + (c - 32 - 4 * nm)) := dn_join rfl (by lia)
+  have c3 := cell_region (r + 24#64) q v3 (4 * nm + (c - 32 - 4 * nm)) (by rw [hq, BitVec.add_assoc]; rfl) (by lia)
   have c2 := cell_region (r + 16#64) (r + 24#64) v2 (8 + (4 * nm + (c - 32 - 4 * nm)))
-    (by rw [BitVec.add_assoc]; rfl) (by omega)
+    (by rw [BitVec.add_assoc]; rfl) (by lia)
   have c1 := cell_region (r + 8#64) (r + 16#64) v1 (8 + (8 + (4 * nm + (c - 32 - 4 * nm))))
-    (by rw [BitVec.add_assoc]; rfl) (by omega)
-  have c0 := cell_region r (r + 8#64) v0 (8 + (8 + (8 + (4 * nm + (c - 32 - 4 * nm))))) rfl (by omega)
-  rw [show 8 + (8 + (8 + (8 + (4 * nm + (c - 32 - 4 * nm))))) = c by omega] at c0
+    (by rw [BitVec.add_assoc]; rfl) (by lia)
+  have c0 := cell_region r (r + 8#64) v0 (8 + (8 + (8 + (4 * nm + (c - 32 - 4 * nm))))) rfl (by lia)
+  rw [show 8 + (8 + (8 + (8 + (4 * nm + (c - 32 - 4 * nm))))) = c by lia] at c0
   refine SepProp.entails_trans ?_ c0
   refine sepConj_mono_right (SepProp.entails_trans ?_ c1)
   refine sepConj_mono_right (SepProp.entails_trans ?_ c2)
@@ -58,16 +58,16 @@ theorem lmem_ret {y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD} {R : 
     (hlo : y.lo.toNat ≤ r.toNat) (hfw : fw.length = nm) (hc : 32 + 4 * nm ≤ nOf nm) :
     NFMem W y R ra t xc φc r q nm fw w16 w8 ⊢ RetMem W y R ra t xc φc := by
   have ht := t.regs.rsp.toBitVec.isLt
-  have hb := lf_buf (v0 := BitVec.ofNat 64 (nOf nm)) (v1 := BitVec.ofNat 64 nm) (v2 := w16) (v3 := w8) hq hfw hc (by omega)
+  have hb := lf_buf (v0 := BitVec.ofNat 64 (nOf nm)) (v1 := BitVec.ofNat 64 nm) (v2 := w16) (v3 := w8) hq hfw hc (by lia)
   have hj : memRegion y.lo (r.toNat - y.lo.toNat) ∗ memRegion r (nOf nm) ⊢
       memRegion y.lo ((t.regs.rsp.toBitVec - 88#64).toNat - y.lo.toNat) := by
     have e : (t.regs.rsp.toBitVec - 88#64).toNat - y.lo.toNat = r.toNat - y.lo.toNat + nOf nm := by
-      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
     rw [e]
-    refine dn_join ?_ (by omega)
+    refine dn_join ?_ (by lia)
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
+    lia
   refine dn_frame (F := ?f1) hb ?e1 ?_
   case e1 =>
     simp only [NFMem]
@@ -104,32 +104,32 @@ theorem r_end {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k)
   obtain ⟨hS, hB, hal, hlimt, harea, hslack, hφn, hφt, hd64, hi32⟩ := hent
   have hBs : s.regs.r15.toBitVec = y.B := by rw [h15]; exact hB
   have hSs : s.regs.r14.toBitVec = y.S := by rw [h14]; exact hS
-  have hnB : nm ≤ 16777217 := by rw [peelFuel_val] at hnF; omega
+  have hnB : nm ≤ 16777217 := by rw [peelFuel_val] at hnF; lia
   have hv1 : v1 < 2 ^ 32 := hl1.lt32 hrep1.1.wf
   have hrspL := s.regs.rsp.toBitVec.isLt
   have htrL := t.regs.rsp.toBitVec.isLt
-  have hcO : nOf nm % 16 = 0 := by unfold nOf; omega
-  have hc48 : 32 + 4 * nm ≤ nOf nm := by unfold nOf; omega
+  have hcO : nOf nm % 16 = 0 := by unfold nOf; lia
+  have hc48 : 32 + 4 * nm ≤ nOf nm := by unfold nOf; lia
   have hbpN : s.regs.rbp.toBitVec.toNat = s.regs.rsp.toBitVec.toNat + 32 := by
-    rw [hbp, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have hlo1 : y.lo.toNat + cStackSlack ≤ s.regs.rsp.toBitVec.toNat := by omega
+    rw [hbp, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  have hlo1 : y.lo.toNat + cStackSlack ≤ s.regs.rsp.toBitVec.toNat := by lia
   have hw1 : WrOK (s.regs.rbp.toBitVec - 32#64) 32 := harea.2.2.within (by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; unfold cStackSlack at hlo1; omega)
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; unfold cStackSlack at hlo1; lia)
   have hw2 : WrOK s.regs.rbp.toBitVec (4 * nm) := harea.2.2.within (by
-    simp only [BitVec.toNat_sub]; unfold cStackSlack at hlo1; omega)
+    simp only [BitVec.toNat_sub]; unfold cStackSlack at hlo1; lia)
   have harea8 : StackArea y.lo (s.regs.rsp.toBitVec - 8#64) := by
     refine ⟨?_, ?_, harea.2.2.within ?_⟩
-    · simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; unfold cStackSlack at hlo1; omega
-    · simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-    · simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; unfold cStackSlack at hlo1; omega
-  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by omega
-  have hlo0 : y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo1; omega
+    · simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; unfold cStackSlack at hlo1; lia
+    · simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+    · simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; unfold cStackSlack at hlo1; lia
+  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by lia
+  have hlo0 : y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo1; lia
   have hfold := fun (x : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φ : Nat) =>
-    lmem_ret W (y := y) (R := R) (ra := ra) (xc := x) (φc := φ) (w16 := w16) (w8 := w8) hsz hbp (by omega) hfw hc48
+    lmem_ret W (y := y) (R := R) (ra := ra) (xc := x) (φc := φ) (w16 := w16) (w8 := w8) hsz hbp (by lia) hfw hc48
   have e0 : s.regs.rsp.toBitVec = s.regs.rbp.toBitVec - 32#64 := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat, hbpN]
-    omega
+    lia
   simp only [NFMem, KnotWords] at hfold ⊢
   rw [← hBs]
   xrun hk
@@ -168,7 +168,7 @@ theorem r_end {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k)
     rw [← hBs]
     xrun hk stops ["infer_body__ret"]
     have h0 : (s.regs.rbp.toBitVec - 32#64 - s.regs.rsp.toBitVec).toNat = 0 := by
-      rw [e0]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+      rw [e0]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
     refine exit_runs (fun m hm' => runs_trans (hret v2 σ2 x2 φ2 _ ?_ m (SepProp.Satisfies.mono (hfold x2 φ2) ?_))
       (fun st hst => Runs.done (Or.inl hst)))
     · refine ⟨?_, by first | rfl | exact hdf, hkept, h14, h15, hr2, ⟨hS, hB, hal, hlimt, harea, hslack, hφn, hφt, hd64,
@@ -180,7 +180,7 @@ theorem r_end {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k)
       | (show BitVec.ofNat 64 (nOf nm) + s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 88#64)
       apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-      omega
+      lia
     · rw [← hBs]
       xsep hm'
 
@@ -203,31 +203,31 @@ theorem r_leaf {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
   obtain ⟨hS, hB, hal, hlimt, harea, hslack, hφn, hφt, hd64, hi32⟩ := hent
   have hBs : s.regs.r15.toBitVec = y.B := by rw [h15]; exact hB
   have hSs : s.regs.r14.toBitVec = y.S := by rw [h14]; exact hS
-  have hnB : nm ≤ 16777217 := by rw [peelFuel_val] at hnF; omega
+  have hnB : nm ≤ 16777217 := by rw [peelFuel_val] at hnF; lia
   have hwf := hrep.1.wf
   have htp32 : tp < 2 ^ 32 := htp.lt32 hwf
   have h32 : ∀ a ∈ vs, a < 2 ^ 32 := fun a ha => (hvs a ha).lt32 hwf
   have hrspL := s.regs.rsp.toBitVec.isLt
   have htrL := t.regs.rsp.toBitVec.isLt
-  have hcO : nOf nm % 16 = 0 := by unfold nOf; omega
-  have hc48 : 32 + 4 * nm ≤ nOf nm := by unfold nOf; omega
+  have hcO : nOf nm % 16 = 0 := by unfold nOf; lia
+  have hc48 : 32 + 4 * nm ≤ nOf nm := by unfold nOf; lia
   have hbpN : s.regs.rbp.toBitVec.toNat = s.regs.rsp.toBitVec.toNat + 32 := by
-    rw [hbp, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have hlo1 : y.lo.toNat + cStackSlack ≤ s.regs.rsp.toBitVec.toNat := by omega
+    rw [hbp, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  have hlo1 : y.lo.toNat + cStackSlack ≤ s.regs.rsp.toBitVec.toNat := by lia
   have hw1 : WrOK (s.regs.rbp.toBitVec - 32#64) 32 := harea.2.2.within (by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; unfold cStackSlack at hlo1; omega)
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; unfold cStackSlack at hlo1; lia)
   have hw2 : WrOK s.regs.rbp.toBitVec (4 * nm) := harea.2.2.within (by
-    simp only [BitVec.toNat_sub]; unfold cStackSlack at hlo1; omega)
+    simp only [BitVec.toNat_sub]; unfold cStackSlack at hlo1; lia)
   have harea8 : StackArea y.lo (s.regs.rsp.toBitVec - 8#64) := by
     refine ⟨?_, ?_, harea.2.2.within ?_⟩
-    · simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; unfold cStackSlack at hlo1; omega
-    · simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-    · simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; unfold cStackSlack at hlo1; omega
-  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by omega
-  have hlo0 : y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo1; omega
+    · simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; unfold cStackSlack at hlo1; lia
+    · simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+    · simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; unfold cStackSlack at hlo1; lia
+  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by lia
+  have hlo0 : y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo1; lia
   have hlenm : (vs.map (BitVec.ofNat 32)).length = nm := by rw [List.length_map, hvl]
   have hxc := range_cells tp s.regs.rbp.toBitVec s.regs.r13.toBitVec (vs.map (BitVec.ofNat 32)) 0
-    (by rw [hlenm, h13]) (by rw [hlenm]; omega)
+    (by rw [hlenm, h13]) (by rw [hlenm]; lia)
   have hcl : w8 = 0#64 → ∀ q ∈ vs.map (BitVec.ofNat 32), σc.store.lbr q.toNat = 0 := by
     intro h q hq
     obtain ⟨a, ha, rfl⟩ := List.mem_map.1 hq
@@ -247,7 +247,7 @@ theorem r_leaf {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
   have e24 : s.regs.rsp.toBitVec + 24#64 = s.regs.rbp.toBitVec - 8#64 := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat, hbpN]
-    omega
+    lia
   simp only [NFMem, KnotWords]
   rw [← hBs, hxc, e24]
   xrun hk
@@ -270,19 +270,19 @@ theorem r_leaf {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
       · show 4 * (vs.map (BitVec.ofNat 32)).length ≤ (s.regs.rbp.toBitVec + s.regs.r13.toBitVec * 4#64).toNat
         rw [hlenm]
         simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, h13, hbpN]
-        omega
+        lia
     case hrep => exact hrep
     case hn => show φc ≤ fuelTop; exact Nat.le_trans hφ hφt
     case htop => show φc ≤ fuelTop; exact Nat.le_trans hφ hφt
     case hlo => exact hslack
-    case hneed => show y.lo.toNat + nrc + 8 ≤ s.regs.rsp.toBitVec.toNat; unfold cStackSlack at hlo1 hnrc; omega
+    case hneed => show y.lo.toNat + nrc + 8 ≤ s.regs.rsp.toBitVec.toNat; unfold cStackSlack at hlo1 hnrc; lia
     case hacc => exact hacc.of_geom hG
     case hxacc =>
       show RdOK _ (4 * (vs.map (BitVec.ofNat 32)).length)
       refine RdOK.within_wr hw2 ?_
       rw [hlenm]
       simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_mul, BitVec.toNat_ofNat, h13, hbpN]
-      omega
+      lia
     case harea => exact harea8
     case hal => exact hal0
     case hdf => first | rfl | exact hdf
@@ -325,19 +325,19 @@ theorem r_leaf {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
       · show 4 * (vs.map (BitVec.ofNat 32)).length ≤ (s.regs.rbp.toBitVec + s.regs.r13.toBitVec * 4#64).toNat
         rw [hlenm]
         simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, h13, hbpN]
-        omega
+        lia
     case hrep => exact hrep
     case hn => show φc ≤ fuelTop; exact Nat.le_trans hφ hφt
     case htop => show φc ≤ fuelTop; exact Nat.le_trans hφ hφt
     case hlo => exact hslack
-    case hneed => show y.lo.toNat + nir + 8 ≤ s.regs.rsp.toBitVec.toNat; unfold cStackSlack at hlo1 hnir; omega
+    case hneed => show y.lo.toNat + nir + 8 ≤ s.regs.rsp.toBitVec.toNat; unfold cStackSlack at hlo1 hnir; lia
     case hacc => exact hacc.of_geom hG
     case hxacc =>
       show RdOK _ (4 * (vs.map (BitVec.ofNat 32)).length)
       refine RdOK.within_wr hw2 ?_
       rw [hlenm]
       simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_mul, BitVec.toNat_ofNat, h13, hbpN]
-      omega
+      lia
     case harea => exact harea8
     case hal => exact hal0
     case hdf => first | rfl | exact hdf

@@ -23,8 +23,8 @@ theorem noLooseH_ok {s₀ s' : RState} {a b : H} {r : Bool} (h : noLooseH a b s�
 /-- A handle whose header says 'no loose variable' decodes to a term without one. -/
 theorem bounded_of_lbr {st : Store} (hwf : st.WF) {h : H} {e : Expr} (hd : st.decodeE h = some e) (h0 : st.lbr h = 0) :
     e.looseBVarsBounded 0 = true := by
-  have := (lbr_spec hwf hd).2 (by rw [h0]; unfold satLbr; omega)
-  exact Expr.looseBVarsBounded_iff.mpr (by omega)
+  have := (lbr_spec hwf hd).2 (by rw [h0]; unfold satLbr; lia)
+  exact Expr.looseBVarsBounded_iff.mpr (by lia)
 
 /-- **The walk over the wanted type's arrows**: it leaves the state as it is, and when it answers, the wanted type is the nest of arrows over
 the answer whose domains are the binders' types. -/
@@ -85,11 +85,11 @@ theorem domMatchCallH_ok {s₀ s' : RState} (hwf : s₀.store.WF) {e t : H} {E :
     subst h
     have hV : Vs = [] := List.eq_nil_of_length_eq_zero (by
       have := RML.length_of_map hvs
-      simp at this; omega)
+      simp at this; lia)
     subst hV
     simpa [Expr.instantiateList_nil] using he
   · have ha := RML.argsDec_of_map hvs
-    have h := domMatchGo_sound hwf ha (Nat.le_refl _) (Nat.le_refl _) e 0 t E (by unfold satLbr; omega) he hm
+    have h := domMatchGo_sound hwf ha (Nat.le_refl _) (Nat.le_refl _) e 0 t E (by unfold satLbr; lia) he hm
     have hs : vsOf Vs.toArray vs.size vs.size = Vs.reverse := by
       simp only [vsOf, Nat.sub_self]
       rw [ha.1, Array.extract_size]
@@ -154,7 +154,7 @@ theorem lamCloseWH_runs (hI : IfaceOK P env fe) {d : Nat} {n : Nat} {fvs : Array
   have hl : fvs.toList.length = n := by
     have := congrArg List.length hfv
     simp only [List.length_map] at this
-    omega
+    lia
   have hcl := Runs.closeH hs hN hbt
   rw [hl] at hcl
   refine Runs.bind hcl ?_
@@ -192,7 +192,7 @@ theorem lamLeafTailWH_runs (hI : IfaceOK P env fe) (hk : RecSpec P env fe k (pur
   obtain ⟨AS, hAS, hP⟩ := hstk.raws
   have hlen : AS.length = n := by
     have := congrArg List.length hAS
-    simp at this; omega
+    simp at this; lia
   have hrev : stk.reverse.map s₀.store.decodeE = AS.reverse.map some := by rw [List.map_reverse, hAS, List.map_reverse]
   refine Runs.bind_read (fun a s' h => (lamWalkH_ok _ _ _ _ _ _ _ hs.wf h hWE hrev).1) (fun o ho => ?_)
   cases o with
@@ -237,9 +237,9 @@ theorem lamLeafTailWH_runs (hI : IfaceOK P env fe) (hk : RecSpec P env fe k (pur
           obtain ⟨ty, rfl, hwt, -, -⟩ := hT m x hm
           have hlt := (List.getElem?_eq_some_iff.mp hm).1
           simp only [Expr.WScoped]
-          exact ⟨by omega, hwt⟩
+          exact ⟨by lia, hwt⟩
         have hwp : Expr.WScoped (d + n) (PE.instantiateList FV.reverse) :=
-          wscoped_instantiateList (Expr.WScoped.mono (by omega) hPw) _ 0 hFw
+          wscoped_instantiateList (Expr.WScoped.mono (by lia) hPw) _ 0 hFw
         refine Runs.bind (hk.defeq s₁ (d + n) bt p' BT _ hs₁ (decodeE_ext hx₁ hbt) hp' hwbt hwp) ?_
         rintro b s₂ - hs₂ hx₂ hdef
         refine Runs.ite (fun hb => ?_) (fun _ => close s₂ hs₂ (hx₁.trans hx₂))
@@ -361,7 +361,7 @@ theorem inferLamsWH_loop (henv : EnvWF env) (hI : IfaceOK P env fe) (hk : RecSpe
         have hl : fvs.toList.length = n := by
           have := congrArg List.length hfv
           simp only [List.length_map] at this
-          omega
+          lia
         have hsz : STK.length = n := by
           obtain ⟨AS, hAS, hP⟩ := hstk.raws
           have := congrArg List.length hAS
@@ -374,7 +374,7 @@ theorem inferLamsWH_loop (henv : EnvWF env) (hI : IfaceOK P env fe) (hk : RecSpe
           have hwv : Expr.WScoped d v := inferLams_scoped henv hFV hstk hn (by rw [hl0]; simp only [Expr.WScoped]; exact hw) h1
           exact ⟨v, h1, h2.keep hwv (Nat.le_add_right d n) hkeep⟩
         have hs₄ := hO.ok
-        have hD : d + FV.length ≤ d + n := by omega
+        have hD : d + FV.length ≤ d + n := by lia
         have hwT : Expr.WScoped (d + n) TY ∧ Expr.WScoped (d + n) BODY :=
           ⟨wscoped_of_instantiateList _ _ _ hw.1, wscoped_of_instantiateList _ _ _ hw.2⟩
         have hrev : (FV ++ [Expr.fvar (d + n) (TY.instantiateList FV.reverse)]).reverse
@@ -399,10 +399,10 @@ theorem inferLamsWH_loop (henv : EnvWF env) (hI : IfaceOK P env fe) (hk : RecSpe
           rcases Nat.lt_or_ge m FV.length with h | h
           · obtain ⟨ty', hty', hwt'⟩ := hFV m h
             exact ⟨ty', by rw [List.getElem_append_left h]; exact hty', hwt'⟩
-          · have hm' : m = FV.length := by omega
+          · have hm' : m = FV.length := by lia
             subst hm'
             exact ⟨TY.instantiateList FV.reverse, by simp [hFVn], by rw [hFVn]; exact hwty⟩
-        · refine ⟨⟨TY, hO.keep hs₃.wf (decodeE_ext hx hTY) hwT.1, ?_⟩, ?_, RawStk.append (by omega) (RawStk.keep hO hs₃.wf hFV hD (RawStk.ext hx hstk))⟩
+        · refine ⟨⟨TY, hO.keep hs₃.wf (decodeE_ext hx hTY) hwT.1, ?_⟩, ?_, RawStk.append (by lia) (RawStk.keep hO hs₃.wf hFV hD (RawStk.ext hx hstk))⟩
           · rw [hn, ← hFVn]; simp
           · rw [hn, ← hFVn]; simp
         · rw [hrev]; exact hwbody

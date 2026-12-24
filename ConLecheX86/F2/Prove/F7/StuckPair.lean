@@ -100,8 +100,8 @@ theorem ls_units {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {us :
   have h3 := hok.wf2.top_le
   have h5 := hok.arena.len
   rw [hev] at hF h1
-  have hu : 4 + L.length ≤ (Node.ls L).units := by simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, if_false]; omega
-  exact ⟨hF.1, by simp only [Handle] at h1 ⊢; omega, ConLecheX86.F2.Prove.Env.ws_cap_nat hok⟩
+  have hu : 4 + L.length ≤ (Node.ls L).units := by simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, if_false]; lia
+  exact ⟨hF.1, by simp only [Handle] at h1 ⊢; lia, ConLecheX86.F2.Prove.Env.ws_cap_nat hok⟩
 
 /-! ## A constant's record by its name's link -/
 
@@ -140,14 +140,14 @@ theorem tag8 {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h : Na
   have h2 := (BitVec.setWidth 8 (us.getD h 0#32)).isLt
   rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h1
   rw [BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- A load of at most four bytes at unit `j` of the arena, the address as the text computes it. -/
 theorem unit_rd {P F : SepProp} {B idx ea : BitVec 64} {us : List (BitVec 32)} {j : Nat} {w : Width} (h : P ⊢ (X86WP.Heap.pointsToWords32 B us) ∗ F) (c : Nat)
     (hea : ea = B + idx * 4#64 + BitVec.ofNat 64 (4 * c)) (hj : idx.toNat + c = j) (hb : j < us.length) (hw : w.bytes ≤ 4) :
     X86WP.MemRd (Satisfies P) ea w ((us.getD j 0#32).setWidth w.bits) := by
   subst hea
-  rw [WordList.ix4_addr B idx (4 * c) (by omega), show idx.toNat + 4 * c / 4 = j by omega]
+  rw [WordList.ix4_addr B idx (4 * c) (by lia), show idx.toNat + 4 * c / 4 = j by lia]
   rw [WordList.words32_cell B us _ hb, sepConj_assoc] at h
   exact MemRd.of_pts32_low h hw
 
@@ -156,14 +156,14 @@ theorem pair_rd {P F : SepProp} {B idx ea : BitVec 64} {us : List (BitVec 32)} {
     (hea : ea = B + idx * 4#64 + BitVec.ofNat 64 (4 * c)) (hj : idx.toNat + c = j) (hb : j + 1 < us.length) :
     X86WP.MemRd (Satisfies P) ea .W64 (u64At us j) := by
   subst hea
-  rw [WordList.ix4_addr B idx (4 * c) (by omega), show idx.toNat + 4 * c / 4 = j by omega]
+  rw [WordList.ix4_addr B idx (4 * c) (by lia), show idx.toNat + 4 * c / 4 = j by lia]
   rw [ConLecheX86.F2.Flush.Rehash.words32_pair B us j hb, sepConj_assoc] at h
   exact MemRd.of_pts64 h
 
 theorem unit_ok [XHost] {B idx ea : BitVec 64} {N j : Nat} (h : RdOK B (4 * N)) (c m : Nat) (hea : ea = B + idx * 4#64 + BitVec.ofNat 64 (4 * c)) (hj : idx.toNat + c = j)
     (hb : 4 * j + m ≤ 4 * N) : RdOK ea m := by
   subst hea
-  rw [WordList.ix4_addr B idx (4 * c) (by omega), show idx.toNat + 4 * c / 4 = j by omega]
+  rw [WordList.ix4_addr B idx (4 * c) (by lia), show idx.toNat + 4 * c / 4 = j by lia]
   exact h.sub (4 * j) m hb
 
 /-- The low half (or its bytes) of word `o` of the environment. -/
@@ -175,9 +175,9 @@ theorem word_lo {P F : SepProp} {E idx ea : BitVec 64} {ws : List (BitVec 64)} {
     subst hea
     rw [BitVec.add_assoc, BitVec.add_comm, BitVec.add_sub_cancel]
     simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-    omega
-  have h1 := ConLecheX86.Prove.Store.MemRd.of_words64_in_low (w := w) h hk (by omega) (by omega)
-  rwa [show 8 * o / 8 = o by omega] at h1
+    lia
+  have h1 := ConLecheX86.Prove.Store.MemRd.of_words64_in_low (w := w) h hk (by lia) (by lia)
+  rwa [show 8 * o / 8 = o by lia] at h1
 
 /-- The high half of word `o` of the environment. -/
 theorem word_hi {P F : SepProp} {E idx ea : BitVec 64} {ws : List (BitVec 64)} {o : Nat} (h : P ⊢ (E ↦₆₄* ws) ∗ F) (c : Nat)
@@ -188,9 +188,9 @@ theorem word_hi {P F : SepProp} {E idx ea : BitVec 64} {ws : List (BitVec 64)} {
     subst hea
     rw [BitVec.add_assoc, BitVec.add_comm, BitVec.add_sub_cancel]
     simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-    omega
-  have h1 := ConLecheX86.Prove.Store.MemRd.of_words64_in_at (w := .W32) h hk (by omega) (by simp only [Width.bytes]; omega) (by omega)
-  rwa [show (8 * o + 4) / 8 = o by omega, show 8 * ((8 * o + 4) % 8) = 32 by omega] at h1
+    lia
+  have h1 := ConLecheX86.Prove.Store.MemRd.of_words64_in_at (w := .W32) h hk (by lia) (by simp only [Width.bytes]; lia) (by lia)
+  rwa [show (8 * o + 4) / 8 = o by lia, show 8 * ((8 * o + 4) % 8) = 32 by lia] at h1
 
 theorem word_ok [XHost] {E idx ea : BitVec 64} {N : Nat} (h : WrOK E (8 * N)) (d m : Nat) (hea : ea = E + idx * 8#64 + BitVec.ofNat 64 d)
     (hb : 8 * idx.toNat + d + m ≤ 8 * N) : RdOK ea m := by
@@ -200,14 +200,14 @@ theorem word_ok [XHost] {E idx ea : BitVec 64} {N : Nat} (h : WrOK E (8 * N)) (d
     congr 1
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [e1]
   exact RdOK.of_wr (h.sub _ m hb)
 
 /-- A mask, byte by byte. -/
 theorem land_step {a b x y : Nat} (ha : a < 256) (hb : b < 256) : (a + 256 * x) &&& (b + 256 * y) = (a &&& b) + 256 * (x &&& y) := by
   have h1 : ∀ {c z : Nat}, c < 256 → c + 256 * z = z <<< 8 ||| c := fun {c z} hc => by
-    rw [← Nat.shiftLeft_add_eq_or_of_lt (show c < 2 ^ 8 from hc), Nat.shiftLeft_eq]; omega
+    rw [← Nat.shiftLeft_add_eq_or_of_lt (show c < 2 ^ 8 from hc), Nat.shiftLeft_eq]; lia
   have hab : a &&& b < 256 := Nat.lt_of_le_of_lt Nat.and_le_left ha
   rw [h1 ha, h1 hb, h1 hab]
   apply Nat.eq_of_testBit_eq
@@ -223,13 +223,13 @@ theorem land_step {a b x y : Nat} (ha : a < 256) (hb : b < 256) : (a + 256 * x) 
 theorem mask_word (w : BitVec 64) : (BitVec.setWidth 32 w &&& 196863#32 = 131076#32) ↔ fld w 0 8 = 4 ∧ fld w 16 1 = 0 ∧ fld w 17 1 = 1 := by
   rw [← BitVec.toNat_inj, BitVec.toNat_and, BitVec.toNat_setWidth, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
   obtain ⟨n, hn⟩ : ∃ n, n = w.toNat := ⟨_, rfl⟩
-  have e1 : n % 2 ^ 32 = n % 256 + 256 * (n / 256 % 256 + 256 * (n / 65536 % 256 + 256 * (n / 16777216 % 256))) := by omega
+  have e1 : n % 2 ^ 32 = n % 256 + 256 * (n / 256 % 256 + 256 * (n / 65536 % 256 + 256 * (n / 16777216 % 256))) := by lia
   have e2 : (196863 % 2 ^ 32 : Nat) = 255 + 256 * (0 + 256 * (3 + 256 * 0)) := by decide
-  have e3 : n % 256 &&& 255 = n % 256 := by rw [show (255 : Nat) = 2 ^ 8 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod]; omega
-  have e4 : n / 65536 % 256 &&& 3 = n / 65536 % 4 := by rw [show (3 : Nat) = 2 ^ 2 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod]; omega
-  rw [← hn, e1, e2, land_step (by omega) (by decide), land_step (by omega) (by decide), land_step (by omega) (by decide), e3, e4, Nat.and_zero, Nat.and_zero]
+  have e3 : n % 256 &&& 255 = n % 256 := by rw [show (255 : Nat) = 2 ^ 8 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod]; lia
+  have e4 : n / 65536 % 256 &&& 3 = n / 65536 % 4 := by rw [show (3 : Nat) = 2 ^ 2 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod]; lia
+  rw [← hn, e1, e2, land_step (by lia) (by decide), land_step (by lia) (by decide), land_step (by lia) (by decide), e3, e4, Nat.and_zero, Nat.and_zero]
   simp only [ConLecheX86.Prove.Store.fld, ← hn]
-  omega
+  lia
 
 /-- The family's word: the kind's byte 'inductive' with the bits 'never a proposition' set and 'structure law' clear. -/
 theorem fam_word {ws : List (BitVec 64)} {lim o : Nat} {c : CInfoH} (hc : CRecOK ws lim o c) :

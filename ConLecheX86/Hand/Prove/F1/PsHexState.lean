@@ -93,8 +93,8 @@ theorem HInv.next {x : StrArgs} {h : Hx} (hi : HInv x h) (hlt : h.v.length < h.m
     · refine Or.inr ⟨h1, h2, fun j hj hj2 => ?_⟩
       rw [hlen] at hj
       show ((h.buf.take h.v.length ++ BitVec.ofNat 8 (16 * a + b) :: h.buf.drop (h.v.length + 1))[j]?).map _ = _
-      rw [store_get _ hkb (by omega)]
-      exact h3 j (by omega) hj2
+      rw [store_get _ hkb (by lia)]
+      exact h3 j (by lia) hj2
 
 theorem HInv.done {x : StrArgs} {h : Hx} (hi : HInv x h) (heq : h.v.length = h.m) :
     HexRes x (BitVec.ofNat 64 h.m) (x.p + BitVec.ofNat 64 h.n) h.buf := by
@@ -120,25 +120,25 @@ theorem HInv.start {x : StrArgs} {rax rdx ptr : BitVec 64} {buf' : List (BitVec 
   have hL := hinv.2
   have hN : str.utf8ByteSize < 2 ^ 64 := by
     rcases hw with ⟨-, -, hn, -⟩ | ⟨-, hl, hb, -⟩
-    · omega
+    · lia
     · have := congrArg List.length hb
       rw [bytesU_length, List.length_take, toList_data, sbytes_length] at this
-      omega
+      lia
   have hmod : str.utf8ByteSize % 2 = 0 := by
     have := congrArg BitVec.toNat heven
     rw [h5] at this
     simp only [BitVec.toNat_and, BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this
     rw [show (1 % 2 ^ 32 : Nat) = 2 ^ 1 - 1 by rfl, Nat.and_two_pow_sub_one_eq_mod] at this
-    omega
+    lia
   have hshr : rax >>> 1 = BitVec.ofNat 64 (str.utf8ByteSize / 2) := by
     apply BitVec.eq_of_toNat_eq
     rw [h5, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]
-    omega
+    lia
   have hm : str.utf8ByteSize / 2 ≤ x.cap := by
     rw [hshr] at hroom
     simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at hroom
-    omega
-  have h2N : (sbytes str).length = 2 * (str.utf8ByteSize / 2) := by rw [sbytes_length]; omega
+    lia
+  have h2N : (sbytes str).length = 2 * (str.utf8ByteSize / 2) := by rw [sbytes_length]; lia
   refine ⟨⟨n, str, ptr, str.utf8ByteSize / 2, buf', []⟩, ⟨h1, h2, h3, h2N, hm, rfl, Nat.zero_le _, ?_, rfl, ?_, hL, hcap⟩,
     rfl, rfl, rfl, hshr, h4⟩
   · rcases hw with ⟨-, he, -⟩ | ⟨-, hl, -⟩
@@ -153,11 +153,11 @@ theorem HInv.start {x : StrArgs} {rax rdx ptr : BitVec 64} {buf' : List (BitVec 
       rw [← hl]
       simp only [bytesU, List.getElem?_map, List.getElem?_take, hj, ite_true]
     rcases hw with ⟨hp, -, hn, -, hb⟩ | ⟨hp, hl, hb, -⟩
-    · exact Or.inl ⟨hp, by rw [sbytes_length]; show str.utf8ByteSize ≤ _; omega, key _ hb⟩
+    · exact Or.inl ⟨hp, by rw [sbytes_length]; show str.utf8ByteSize ≤ _; lia, key _ hb⟩
     · refine Or.inr ⟨hp, ?_, fun j _ hj => key _ hb j hj⟩
       have := congrArg List.length hb
       rw [bytesU_length, List.length_take, toList_data, sbytes_length] at this
-      rw [sbytes_length]; show str.utf8ByteSize ≤ _; omega
+      rw [sbytes_length]; show str.utf8ByteSize ≤ _; lia
 
 variable [XHost]
 
@@ -172,17 +172,17 @@ theorem HInv.byte {x : StrArgs} {h : Hx} (hi : HInv x h) {j : Nat} (hj : 2 * h.v
   have hwob : ∀ b : BitVec 8, wordOfBytes .W8 [b] = b := fun b => BitVec.eq_of_toNat_eq (wob8_toNat b)
   rw [← hi.two] at hj2
   rcases hi.src with ⟨e, hl, hb⟩ | ⟨e, hl, hb⟩
-  · have hjL : j < x.L.length := by omega
+  · have hjL : j < x.L.length := by lia
     refine ⟨x.L[j], ?_, ?_, ?_⟩
-    · have := rd_at j .W8 h1 (by simp only [Width.bytes]; omega) (addr := h.src + BitVec.ofNat 64 j) (by rw [e])
+    · have := rd_at j .W8 h1 (by simp only [Width.bytes]; lia) (addr := h.src + BitVec.ofNat 64 j) (by rw [e])
       rwa [take1_of_lt hjL, hwob] at this
-    · rw [e]; exact hrL.sub j 1 (by omega)
+    · rw [e]; exact hrL.sub j 1 (by lia)
     · rw [← hb j hj2, List.getElem?_eq_getElem hjL]; rfl
-  · have hjb : j < h.buf.length := by rw [hi.blen]; omega
+  · have hjb : j < h.buf.length := by rw [hi.blen]; lia
     refine ⟨h.buf[j], ?_, ?_, ?_⟩
-    · have := MemRd.of_bytes_at (off := j) (w := .W8) h2 (by simp only [Width.bytes]; omega)
+    · have := MemRd.of_bytes_at (off := j) (w := .W8) h2 (by simp only [Width.bytes]; lia)
       rwa [take1_of_lt hjb, hwob, ← e] at this
-    · rw [e]; exact X86WP.RdOK.of_wr (hwB.sub j 1 (by omega))
+    · rw [e]; exact X86WP.RdOK.of_wr (hwB.sub j 1 (by lia))
     · rw [← hb j hj hj2, List.getElem?_eq_getElem hjb]; rfl
 
 end ConLecheX86.Hand.Prove.F1.PsHex

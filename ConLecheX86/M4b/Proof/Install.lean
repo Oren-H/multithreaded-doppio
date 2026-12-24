@@ -702,7 +702,7 @@ theorem memberNeverZero_run {s s' : σ} {p : Ind.BlockShape} {pP : ConLeche.Bloc
         have h1 := List.getElem?_eq_none_iff.mp hg
         obtain ⟨h2, -⟩ := List.getElem?_eq_some_iff.mp hmi
         have hl := ConLeche.option_mapM_length hms
-        omega
+        lia
       | some mP => exact ⟨mP, rfl⟩
     rw [hmP] at hg
     rw [hg]
@@ -747,7 +747,7 @@ theorem blockCapsAtP_denote {st : Store} {p : Ind.BlockShape} {pP : ConLeche.Blo
         have h1 := List.getElem?_eq_none_iff.mp hg
         obtain ⟨h2, -⟩ := List.getElem?_eq_some_iff.mp hmi
         have hl := ConLeche.option_mapM_length hms
-        omega
+        lia
       | some mP => exact ⟨mP, rfl⟩
     rw [hmP] at hg
     rw [hg]
@@ -1462,7 +1462,7 @@ theorem blockTables_run {p : Ind.BlockShape} {pP : ConLeche.BlockShape} :
           have hsz := (ConLeche.structProjBodies_spec hbP).1
           have hl := ConLeche.option_mapM_length hbodies
           simp only [Array.length_toList] at hl
-          omega
+          lia
         cases Q' with
         | none =>
           obtain ⟨rfl, rfl⟩ := AM.pure_ok z2

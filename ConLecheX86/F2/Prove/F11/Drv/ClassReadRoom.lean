@@ -68,7 +68,7 @@ theorem classReadSlots_spine_run (p : Ind.BlockShape) (fe : EnvV) (np : Nat) :
       have ho2 := ih _ (d + 1) b2 _ _ _ _ (by
         cases slot with
         | motive k => exact ConLecheX86.F2.Prove.F11.G4.Part144.EntryModel.motPos_low_w90 hm hnd hd29
-        | minor c n ihs => exact hm) (by omega) p8.p.ok hb2 h10
+        | minor c n ihs => exact hm) (by lia) p8.p.ok hb2 h10
       cases o2 with
       | none =>
         obtain ⟨rfl, rfl⟩ := AM.pure_ok h11
@@ -80,7 +80,7 @@ theorem classReadSlots_spine_run (p : Ind.BlockShape) (fe : EnvV) (np : Nat) :
       have h12 := ho2 rest rfl
       rw [ConLecheX86.Prove.F11.Dgen.piSpine_inst_fvar] at h12
       simp only [ConLecheX86.Prove.F11.Dgen.piSpine]
-      omega
+      lia
     · rw [ite_eq_right htg] at h1
       obtain ⟨rfl, rfl⟩ := AM.pure_ok h1
       intro slots hs
@@ -108,7 +108,7 @@ theorem classRead_spine_run {p : Ind.BlockShape} {fe : EnvV} {nP : Nat} {rc0 : I
     | some slots =>
       have := classReadSlots_spine_run p fe nP (rc0.rP - nP) [] nP body x s1 s2 (some slots) (fun _ h => nomatch h) (Nat.le_refl _) p0.p.ok hbx h2
         slots rfl
-      omega
+      lia
 
 /-- **Form 2: `PassSlotsQ`'s body** (`∃ D₀, nP + |rd.slots| ≤ D₀ ∧ 3 * D₀ < 2^32`) from `classRead`'s run alone,
 with no numeric hypothesis: `D₀` is the first recursor type's `∀` spine. -/
@@ -121,7 +121,7 @@ theorem classRead_slots_room_free {p : Ind.BlockShape} {fe : EnvV} {nP : Nat} {r
   have h1 := classRead_spine_run ⟨hwf, hctx⟩ hE hrun
   have h2 := ConLecheX86.Prove.F11.Dgen.three_piSpine_lt hwf hE
   have h3 := ConLecheX86.F2.Prove.F11.Dgen.classRead_slots_le (recs := rc0 :: rest) rfl hrun
-  exact ⟨ConLecheX86.Prove.F11.Dgen.piSpine E, by omega, h2⟩
+  exact ⟨ConLecheX86.Prove.F11.Dgen.piSpine E, by lia, h2⟩
 
 theorem classRead_slots_room_free' {p : Ind.BlockShape} {fe : EnvV} {nP : Nat} {rc0 : Ind.RecShape}
     {recs : List Ind.RecShape} {rd : Ind.ClassRead} {s s' : σ} (hwf : (IndCtx.store s).WF) (hctx : (IndCtx.store s).ctx = [])

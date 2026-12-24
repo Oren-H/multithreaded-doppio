@@ -67,7 +67,7 @@ theorem coreMS (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
     obtain ⟨rfl, rfl, rfl, rfl⟩ := hif
     have h1 : 1 < ctyRead a.x.img.us a.a.k := Nat.lt_of_not_le fun hle => h0 (ctyHeld_none hle)
     have hget : a.σ.constTy.get? a.a.k = some (ctyHeld a.x.img.us a.a.k) := by
-      rw [hty, ConLecheX86.Prove.Kept.dec32_def, if_neg (by omega), ctyHeld_some h1]
+      rw [hty, ConLecheX86.Prove.Kept.dec32_def, if_neg (by lia), ctyHeld_some h1]
     rw [← ctyHeld_some h1] at h1
     refine ⟨a.σ, constTyAtFH_hit hget h1, hk.2.liveT89 _ _ (Or.inl ⟨hget, Nat.ne_of_gt h1⟩), ⟨hok, htok, henvW, hh, ?_⟩,
       ⟨⟨rfl, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩, ⟨rfl, rfl, rfl⟩, rfl, rfl, hkg _ _ hwl⟩, Store.Ext.refl _,
@@ -110,7 +110,7 @@ theorem coreMS (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
         rw [hgr.strRes]; exact hl1
       · show a.lo.toNat + 16 ≤ a.lim.toNat
         have : cStackSlack = 331776 := rfl
-        omega
+        lia
     obtain ⟨s1, hfr, hst1, h89⟩ := ConLecheX86.F2.Compose.LinkF8.Ct.link_ctty_put_t89 (s := { a.σ with store := st1 })
       hk1.1.t89 rfl hfok rfl ⟨n, us, hnode1⟩ (k3_lt hok1 hnode1) (Nat.pos_iff_ne_zero.mp hr0) hr32 hput
     obtain ⟨hok', ⟨r, hr⟩, hws, himg'⟩ :=
@@ -207,7 +207,7 @@ theorem ctyKXL_of_nativeGM (M : LMap) {L2 : Lim2} (L : WholeLaws L2)
   ·
     have hf : a.φ < 2 ^ 64 := by
       have : fuelTop = 4611686018427387904 := rfl
-      omega
+      lia
     refine ⟨⟨⟨hok, hF.enter htok henvW.decls, henv, hv, ConLecheX86.Link.decodeE_isSome_of_view hok.wf hv, hf, hl0,
       hl1, fun hb => nameOK_of_rep henv hb, hk.1.walkLen, hk.2.wfit, hk.1.stamps⟩, ⟨hlxOK, FrLx.OK.na hfx htie⟩,
       ConLecheX86.F2.Prove.F5c.Lift.Ilp.LX2.lxb_fit hxA.2⟩, hrdi, ?_, hlim, hneed⟩

@@ -53,9 +53,9 @@ theorem arena_room {L : Nat} (h : W_SMALL_MIN ≤ L) : 2097152 ≤ (ofL L).arena
   split
   · rename_i hE
     simp only [W_ARENA, W_END] at hE ⊢
-    omega
+    lia
   · simp only [W_ARENA_SM, W_SMALL_MIN] at h ⊢
-    omega
+    lia
 
 theorem zword32 (c : BitVec 64) : zbytes c 4 = (c ↦₃₂ 0#32) := by
   unfold zbytes; rw [pointsTo32_eq_pointsToBytes]; rfl
@@ -63,13 +63,13 @@ theorem zword32 (c : BitVec 64) : zbytes c 4 = (c ↦₃₂ 0#32) := by
 theorem addr_cell (W : BitVec 64) (A : Nat) (h : 2097152 ≤ A) :
     W + 2097152#64 + BitVec.ofNat 64 (A + OFF_B1 - 2097152) = W + BitVec.ofNat 64 A + BitVec.ofNat 64 OFF_B1 := by
   rw [BitVec.add_assoc, BitVec.add_assoc, ← BitVec.ofNat_add, ← BitVec.ofNat_add]
-  exact congrArg (fun n : Nat => W + BitVec.ofNat 64 n) (by simp only [OFF_B1]; omega)
+  exact congrArg (fun n : Nat => W + BitVec.ofNat 64 n) (by simp only [OFF_B1]; lia)
 
 theorem addr_after (W : BitVec 64) (A : Nat) (h : 2097152 ≤ A) :
     W + 2097152#64 + BitVec.ofNat 64 (A + OFF_B1 - 2097152) + BitVec.ofNat 64 4 =
       W + BitVec.ofNat 64 (A + OFF_B1 + 4) := by
   rw [BitVec.add_assoc, BitVec.add_assoc, ← BitVec.ofNat_add, ← BitVec.ofNat_add]
-  exact congrArg (fun n : Nat => W + BitVec.ofNat 64 n) (by simp only [OFF_B1]; omega)
+  exact congrArg (fun n : Nat => W + BitVec.ofNat 64 n) (by simp only [OFF_B1]; lia)
 
 /-- The cells the layout call takes from the zero bytes past `W' + 2 MiB`: the u32 at `B + OFF_B1`, on a return. -/
 def ArenaZ (a : CallArgs) : SepProp := b1Cell (ConLecheX86.F2.Prove.F9.ClCheck.ELM.elx a) 0#32
@@ -98,7 +98,7 @@ theorem arena_split : ∀ a, BootOK a →
     obtain ⟨h1, h2⟩ := arena_room hL
     have e1 : Lof a - 2097152 = ((ofL (Lof a)).arena + OFF_B1 - 2097152) +
         (4 + (Lof a - ((ofL (Lof a)).arena + OFF_B1 + 4))) := by
-      simp only [OFF_B1]; omega
+      simp only [OFF_B1]; lia
     rw [e1, zbytes_split, zbytes_split, addr_after _ _ h1, addr_cell _ _ h1, zword32]
     exact sepConj_left_comm _ _ _
   · rw [if_neg hL, if_neg hL, emp_sepConj]
@@ -142,11 +142,11 @@ theorem el_acc : ∀ a (e : MachineData), e.regs.r14.toBitVec = Wof a → BootOK
   have hb' : (ConLecheX86.Prove.F9.ClCheck.padOf a.work).toNat + 2097152 ≤ a.wlen := hb
   refine ⟨?_, fun hL => ?_⟩
   · rw [h14]
-    exact wr_at hw 0 4096 (by show 0 + 4096 ≤ a.wlen - _; omega) (addr_zero _)
+    exact wr_at hw 0 4096 (by show 0 + 4096 ≤ a.wlen - _; lia) (addr_zero _)
   · have hL' : W_SMALL_MIN ≤ Lof a := hL
     obtain ⟨-, h2⟩ := arena_room hL'
     show WrOK (Wof a + BitVec.ofNat 64 (ofL (Lof a)).arena + BitVec.ofNat 64 OFF_B1) 4
-    exact wr_at hw ((ofL (Lof a)).arena + OFF_B1) 4 (by simp only [OFF_B1]; omega)
+    exact wr_at hw ((ofL (Lof a)).arena + OFF_B1) 4 (by simp only [OFF_B1]; lia)
       (by rw [BitVec.add_assoc, ← BitVec.ofNat_add])
 
 theorem el_ends : ∀ a (e : MachineData) a' s,

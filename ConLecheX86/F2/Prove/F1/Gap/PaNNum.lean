@@ -67,7 +67,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dg : Nat) (hdg :
     (cuts V dg x R ra t).Region ((paNNumG V).Outcome (dg + 16) x R ra t) .entry := by
   xenter hk
   obtain ⟨hsp, hdr, hsaved, hdf, hkept, hal, ⟨hok, hvok, hdi, hrg⟩, ⟨hsa, hva, hia, hnam⟩, hstk⟩ := hpre
-  have hrR : RdOK s.regs.rsp.toBitVec 8 := StackOK.ret (t := s) hstk (by omega)
+  have hrR : RdOK s.regs.rsp.toBitVec 8 := StackOK.ret (t := s) hstk (by lia)
   have hS := hsa.state
   have hNm := hia.1
   have hLv := hia.2.1
@@ -102,19 +102,19 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dg : Nat) (hdg :
       have hlk := hok.nm.look hne
       have hdu := hok.nmDec _ (hok.nm.look_mem hne)
       xcallHe hmk with (⟨x.p.st, x.img, x.vi⟩ : MkArgs2 V) (frame := F)
-      case hd => omega
+      case hd => lia
       case hmem =>
         simp only [ConLecheX86.F2.Prove.Store.mkNNumVC, mkVC2, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-        have e1 : s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 := by bv_omega
+        have e1 : s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
         rw [e1]
         xent
-      case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; bv_omega
+      case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       case hdf => exact hdf
       case hacc => exact ⟨hsa, hva, trivial⟩
       case hstk =>
         show StackAt dg (s.regs.rsp.toBitVec - 8#64 - 8)
-        rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by bv_omega]
-        exact StackAt.call16 hstk (by omega)
+        rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+        exact StackAt.call16 hstk (by lia)
       case hargs =>
         refine ⟨hok.st, hvok, ?_⟩
         simp only [callEntry, Reg64s.get64, Reg64s.set64]

@@ -3,6 +3,7 @@ module
 
 public import ConLeche.Cached.StateC
 public import ConLecheX86.M3a.Shared
+public import ConLecheX86.M3a.Asks
 public import ConLecheX86.M3a.SubstL
 public import ConLecheX86.M3c.PropPW
 
@@ -229,7 +230,7 @@ def majorIsProofH (fe : EnvV) (eager : Bool) (k : KnotH) (d : Nat) (rules : List
     if M3c.notPWO pw then pure false
     else if M3c.isPWO pw then pure true
     else do
-      let t ← k.inferIO d m
+      let t ← asks (k.inferIO d m)
       isPropTypeH fe eager k d t
 
 def formerNeverZeroH (_fe : EnvV) (_eager : Bool) (k : KnotH) (d : Nat) (cvT : CValH) (caps : IndCapsH)
@@ -284,7 +285,7 @@ def majorToCtorH (fe : EnvV) (eager : Bool) (k : KnotH) (d : Nat) (_recName : Ha
       match ← Red.findC fe T with
       | some (.indInfo cvT caps) =>
         if isK = true then do
-          let tmaj₀ ← k.inferIO d major
+          let tmaj₀ ← asks (k.inferIO d major)
           let tmaj ← k.whnf d tmaj₀
           match ← view (← appFn tmaj) with
           | .const T' ust => do
@@ -308,7 +309,7 @@ def majorToCtorH (fe : EnvV) (eager : Bool) (k : KnotH) (d : Nat) (_recName : Ha
           let tbl? ← findTable fe T
           match etaRescueTableH tbl? rl.ctor cvj cvT caps with
           | some tbl => do
-            let tmaj₀ ← k.inferIO d major
+            let tmaj₀ ← asks (k.inferIO d major)
             let tmaj ← k.whnf d tmaj₀
             match ← view (← appFn tmaj) with
             | .const T' ust => do
@@ -367,7 +368,7 @@ def iotaRecH (fe : EnvV) (eager : Bool) (k : KnotH) (d : Nat) (c us : Handle) (c
                 | .nested lvls _ => substLsH cv.lps usL lvls
                 | .plain => do substLsH cv.lps usL (← paramLs cvj.lps)
                 | .levels lvls => substLsH cv.lps usL lvls
-              if ← iotaCase3H fe eager k d isK induct cmpLvls then do
+              if ← asks (iotaCase3H fe eager k d isK induct cmpLvls) then do
                 let oL ← isEquivListLH (← lsView usj) cmpLvls
                 if ← fueled oL then do
                   let argsL := args.toList.take (mI + 1)

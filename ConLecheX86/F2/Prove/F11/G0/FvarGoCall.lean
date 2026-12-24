@@ -62,7 +62,7 @@ theorem call_go {n : Nat} (ih : (fvrGoC n).Meets 0 (Kraken.Labels.label! "ib_fvr
       (Satisfies (CallMem S P12 Pbp B T x R ra mws)) := by
   have hS8' : σ.regs.rsp.toBitVec - 8 = S - 8#64 := by rw [hS]; rfl
   have hS8 : σ.regs.get64 .rsp - 8 = S - 8#64 := hS8'
-  have hcN : (BitVec.ofNat 64 c).toNat = c := by rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+  have hcN : (BitVec.ofNat 64 c).toNat = c := by rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
   refine X86WP.wpS_callHe htgt ih (x := { x with mws := mws })
     (F := ((S + 24#64) ↦₆₄ ra.toBitVec) ∗ ((S + 16#64) ↦₆₄ Pbp) ∗ ((S + 8#64) ↦₆₄ P12) ∗ memRegion S 8 ∗ R)
     (by decide) ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_
@@ -101,6 +101,6 @@ theorem call_go {n : Nat} (ih : (fvrGoC n).Meets 0 (Kraken.Labels.label! "ib_fvr
     exact ⟨hBr, h56, h532, h928, hW, hSA⟩
   ·
     rw [hS8]
-    exact hSA.guard (by have := hSA.1; omega)
+    exact hSA.guard (by have := hSA.1; lia)
 
 end ConLecheX86.F2.Prove.F11.G0.FvarGo

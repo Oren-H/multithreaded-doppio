@@ -61,7 +61,7 @@ theorem r1_ofNat32_ne {a b : Nat} (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) (h : a ≠
   intro e
   have := congrArg BitVec.toNat e
   simp only [BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 omit [XHost] in
 theorem r1_pack_ne {a b c d : Nat} (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) (hc : c < 2 ^ 32) (hd : d < 2 ^ 32)
@@ -69,19 +69,19 @@ theorem r1_pack_ne {a b c d : Nat} (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) (hc : c <
   intro e
   have := congrArg BitVec.toNat e
   simp only [pack, BitVec.toNat_ofNat] at this
-  rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at this
-  omega
+  rw [Nat.mod_eq_of_lt (by lia), Nat.mod_eq_of_lt (by lia)] at this
+  lia
 
 omit [XHost] in
 theorem r1_msb_false {r : BitVec 64} (h : 0 ≤ r.toInt) : r.msb = false := by
   cases hm : r.msb
   · rfl
-  · exact absurd (BitVec.toInt_neg_of_msb_true hm) (by omega)
+  · exact absurd (BitVec.toInt_neg_of_msb_true hm) (by lia)
 
 omit [XHost] in
 theorem r1_msb_true {r : BitVec 64} (h : r.toInt < 0) : r.msb = true := by
   cases hm : r.msb
-  · exact absurd (BitVec.toInt_nonneg_of_msb_false hm) (by omega)
+  · exact absurd (BitVec.toInt_nonneg_of_msb_false hm) (by lia)
   · rfl
 
 omit [XHost] in
@@ -89,14 +89,14 @@ theorem r1_sub1 {r : BitVec 64} (h : r.toInt.natAbs + 1 < 2 ^ 63) : (r - 1#64).t
   rw [BitVec.toInt_sub]
   have e : (1#64).toInt = 1 := by decide
   rw [e]
-  apply Int.bmod_eq_of_le <;> omega
+  apply Int.bmod_eq_of_le <;> lia
 
 omit [XHost] in
 theorem r1_add1 {r : BitVec 64} (h : r.toInt.natAbs + 1 < 2 ^ 63) : (r + 1#64).toInt = r.toInt + 1 := by
   rw [BitVec.toInt_add]
   have e : (1#64).toInt = 1 := by decide
   rw [e]
-  apply Int.bmod_eq_of_le <;> omega
+  apply Int.bmod_eq_of_le <;> lia
 
 /-! ## The shapes of the arms -/
 

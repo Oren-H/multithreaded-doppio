@@ -54,7 +54,7 @@ theorem Fit.kidS {V : Tables2} {x : GoMArgs V} {d h c : Nat} {v : NodeE} {E Ec :
 theorem Fit.kid {V : Tables2} {x : GoMArgs V} {d h c : Nat} {v : NodeE} {E Ec : Expr} (hf : Fit x d E) (hd : x.st.decodeE h = some E)
     (hv : x.st.viewE? h = some v) (hk : GoM.Kid v c) (hc : x.st.decodeE c = some Ec) : Fit x (d + 1) Ec := by
   obtain ⟨b, hb, hE, hs⟩ := hf
-  exact ⟨b, hb, by rw [show d + 1 + b = d + b + 1 by omega]; exact GoN.kid_bound hd hv hk hc hE, hs⟩
+  exact ⟨b, hb, by rw [show d + 1 + b = d + b + 1 by lia]; exact GoN.kid_bound hd hv hk hc hE, hs⟩
 
 /-! ## The state between children -/
 
@@ -359,7 +359,7 @@ theorem ret_out {V : Tables2} {dm dd : Nat} (hdd : dd < 2 ^ 64) {x : GoMArgs V} 
       (MidCells t.regs.r15.toBitVec t.regs.r14.toBitVec x y ∗ R)) :
     (goPC V dm dd).Outcome dd x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   refine Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono_right
     (sepConj_mono_left ?_))) hm
   rw [goPC_post]

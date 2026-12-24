@@ -59,10 +59,10 @@ theorem linesAt_nil (L : List (BitVec 8)) : LinesAt L 0 [] :=
 theorem linesAt_one {L : List (BitVec 8)} {k : Nat} (hk : k < L.length) (hlf : L[k] = 0x0A#8)
     (hno : 0x0A#8 ∉ L.take k) :
     LinesAt L (k + 1) [F1.line L] ∧ F1.line L = F1.bytesU (L.take k) := by
-  have hne : ∀ j (hj : j < k), L[j]'(by omega) ≠ 0x0A#8 := by
+  have hne : ∀ j (hj : j < k), L[j]'(by lia) ≠ 0x0A#8 := by
     intro j hj he
     apply hno
-    have hm : (L.take k)[j]'(by simp; omega) ∈ L.take k := List.getElem_mem _
+    have hm : (L.take k)[j]'(by simp; lia) ∈ L.take k := List.getElem_mem _
     rw [List.getElem_take] at hm
     rw [he] at hm
     exact hm
@@ -80,7 +80,7 @@ theorem linesAt_append {L : List (BitVec 8)} {n n' : Nat} {ls0 ls1 : Lines} (h0 
   obtain ⟨hn, hb0, hl0⟩ := h0
   obtain ⟨hn', hb1, hl1⟩ := h1
   rw [List.length_drop] at hn'
-  refine ⟨by omega, ?_, noLF_append.2 ⟨hl0, hl1⟩⟩
+  refine ⟨by lia, ?_, noLF_append.2 ⟨hl0, hl1⟩⟩
   rw [List.take_add, bytesU_append, hb0, hb1, flat_append]
 
 /-- The bytes of the lines a reader read are the front of `L`. -/
@@ -367,7 +367,7 @@ theorem rdProofs_nil {fuel : Nat} : rdProofs fuel [] = none := by
 theorem rdProofs_last {lsb : Lines} {b : PBlob} (hb : Reads rdBlob lsb b) :
     ReadsF rdProofs (lsb ++ [lit "],\"typePins\":["]) [b] := by
   intro fuel hf ls'
-  obtain ⟨n, rfl⟩ : ∃ n, fuel = n + 1 := ⟨fuel - 1, by simp at hf; omega⟩
+  obtain ⟨n, rfl⟩ : ∃ n, fuel = n + 1 := ⟨fuel - 1, by simp at hf; lia⟩
   simp only [rdProofs, Option.bind_eq_bind]
   rw [List.append_assoc, List.singleton_append, hb]
   simp only [Option.bind_some, lit_tp_ne_comma, Bool.false_eq_true, ite_false, beq_self_eq_true, ite_true]
@@ -376,11 +376,11 @@ theorem rdProofs_last {lsb : Lines} {b : PBlob} (hb : Reads rdBlob lsb b) :
 theorem rdProofs_more {lsb rest : Lines} {b : PBlob} {bs : List PBlob} (hb : Reads rdBlob lsb b)
     (hr : ReadsF rdProofs rest bs) : ReadsF rdProofs (lsb ++ lit "," :: rest) (b :: bs) := by
   intro fuel hf ls'
-  obtain ⟨n, rfl⟩ : ∃ n, fuel = n + 1 := ⟨fuel - 1, by simp at hf; omega⟩
+  obtain ⟨n, rfl⟩ : ∃ n, fuel = n + 1 := ⟨fuel - 1, by simp at hf; lia⟩
   simp only [rdProofs, Option.bind_eq_bind]
   rw [List.append_assoc, List.cons_append, hb]
   simp only [Option.bind_some, beq_self_eq_true, ite_true]
-  rw [hr n (by simp at hf; omega) ls']
+  rw [hr n (by simp at hf; lia) ls']
   rfl
 
 def ProofsPre : Lines → List PBlob → Prop
@@ -448,7 +448,7 @@ theorem rdTypePins_last {l : List UInt8} {s : String} {lsb : Lines} {b : PBlob}
     (hl : rdStrLine "\x7b\"name\":" ",\"type\":" l = some s) (hb : Reads rdBlob lsb b) :
     ReadsF rdTypePins (l :: lsb ++ [lit "}", lit "]"]) [(s, b)] := by
   intro fuel hf ls'
-  obtain ⟨n, rfl⟩ : ∃ n, fuel = n + 1 := ⟨fuel - 1, by simp at hf; omega⟩
+  obtain ⟨n, rfl⟩ : ∃ n, fuel = n + 1 := ⟨fuel - 1, by simp at hf; lia⟩
   simp only [List.cons_append, rdTypePins, Option.bind_eq_bind, hl, Option.bind_some]
   rw [List.append_assoc, show [lit "}", lit "]"] ++ ls' = lit "}" :: lit "]" :: ls' from rfl, hb]
   simp only [Option.bind_some, lit_close1_ne, Bool.false_eq_true, ite_false, beq_self_eq_true, ite_true]
@@ -459,11 +459,11 @@ theorem rdTypePins_more {l : List UInt8} {s : String} {lsb rest : Lines} {b : PB
     (hb : Reads rdBlob lsb b) (hr : ReadsF rdTypePins rest ps) :
     ReadsF rdTypePins (l :: lsb ++ lit "}," :: rest) ((s, b) :: ps) := by
   intro fuel hf ls'
-  obtain ⟨n, rfl⟩ : ∃ n, fuel = n + 1 := ⟨fuel - 1, by simp at hf; omega⟩
+  obtain ⟨n, rfl⟩ : ∃ n, fuel = n + 1 := ⟨fuel - 1, by simp at hf; lia⟩
   simp only [List.cons_append, rdTypePins, Option.bind_eq_bind, hl, Option.bind_some]
   rw [List.append_assoc, List.cons_append, hb]
   simp only [Option.bind_some, beq_self_eq_true, ite_true]
-  rw [hr n (by simp at hf; omega) ls']
+  rw [hr n (by simp at hf; lia) ls']
   rfl
 
 def TypePinsPre : Lines → List (String × PBlob) → Prop
@@ -516,7 +516,7 @@ theorem proofsLines_cases {ls : Lines} {bs : List PBlob} (h : ProofsLines ls bs)
   rcases h with h0 | ⟨pre, lsb, b, bs0, rfl, hp, hb, rfl⟩
   · exact Or.inl h0
   · right
-    have hR := proofs_reads hb hp fuel (by simp at hf ⊢; omega) rest
+    have hR := proofs_reads hb hp fuel (by simp at hf ⊢; lia) rest
     generalize hX : pre ++ lsb ++ [lit "],\"typePins\":["] ++ rest = X at hR
     cases X with
     | nil => simp [rdProofs_nil] at hR
@@ -554,9 +554,9 @@ theorem rdOp_reads {l1 l2 l3 : List UInt8} {op s2 s3 : String} {lsPin lsPr lsTp 
     Option.bind_some, h1, h2, h3]
   rw [hpin]
   simp only [Option.bind_some]
-  rcases proofsLines_cases hpr (fuel := fuel) (by omega) (lsTp ++ ls') with ⟨rfl, rfl⟩ | ⟨l', Y, hY, hl', hR⟩
+  rcases proofsLines_cases hpr (fuel := fuel) (by lia) (lsTp ++ ls') with ⟨rfl, rfl⟩ | ⟨l', Y, hY, hl', hR⟩
   · simp only [List.cons_append, List.nil_append, beq_self_eq_true, ite_true]
-    rcases tpsLines_cases htp (fuel := fuel) (by omega) ls' with ⟨rfl, rfl⟩ | ⟨l'', Z, hZ, hl'', hT⟩
+    rcases tpsLines_cases htp (fuel := fuel) (by lia) ls' with ⟨rfl, rfl⟩ | ⟨l'', Z, hZ, hl'', hT⟩
     · simp only [List.cons_append, List.nil_append, beq_self_eq_true, ite_true]
     · rw [hZ]
       simp only [hl'', Bool.false_eq_true, ite_false]
@@ -566,7 +566,7 @@ theorem rdOp_reads {l1 l2 l3 : List UInt8} {op s2 s3 : String} {lsPin lsPr lsTp 
     simp only [beq_self_eq_true, ite_true, hl', Bool.false_eq_true, ite_false]
     rw [hR]
     simp only [Option.bind_some]
-    rcases tpsLines_cases htp (fuel := fuel) (by omega) ls' with ⟨rfl, rfl⟩ | ⟨l'', Z, hZ, hl'', hT⟩
+    rcases tpsLines_cases htp (fuel := fuel) (by lia) ls' with ⟨rfl, rfl⟩ | ⟨l'', Z, hZ, hl'', hT⟩
     · simp only [List.cons_append, List.nil_append, beq_self_eq_true, ite_true]
     · rw [hZ]
       simp only [hl'', Bool.false_eq_true, ite_false]
@@ -582,20 +582,20 @@ def ReadsOps (ls : Lines) (os : List POp) : Prop := ∀ fuel, ls.length ≤ fuel
 theorem rdOps_last {lso : Lines} {o : POp} (ho : ReadsF rdOp lso o) :
     ReadsOps (lso ++ [lit "}", lit "]", lit "}"]) [o] := by
   intro fuel hf
-  obtain ⟨n, rfl⟩ : ∃ n, fuel = n + 1 := ⟨fuel - 1, by simp at hf; omega⟩
+  obtain ⟨n, rfl⟩ : ∃ n, fuel = n + 1 := ⟨fuel - 1, by simp at hf; lia⟩
   simp only [rdOps, Option.bind_eq_bind]
-  rw [ho (n + 1) (by simp at hf; omega)]
+  rw [ho (n + 1) (by simp at hf; lia)]
   simp only [Option.bind_some, lit_close1_ne, Bool.false_eq_true, ite_false, beq_self_eq_true, ite_true]
 
 /-- An op object, then `},`, then more op objects. -/
 theorem rdOps_more {lso rest : Lines} {o : POp} {os : List POp} (ho : ReadsF rdOp lso o)
     (hr : ReadsOps rest os) : ReadsOps (lso ++ lit "}," :: rest) (o :: os) := by
   intro fuel hf
-  obtain ⟨n, rfl⟩ : ∃ n, fuel = n + 1 := ⟨fuel - 1, by simp at hf; omega⟩
+  obtain ⟨n, rfl⟩ : ∃ n, fuel = n + 1 := ⟨fuel - 1, by simp at hf; lia⟩
   simp only [rdOps, Option.bind_eq_bind]
-  rw [ho (n + 1) (by simp at hf; omega)]
+  rw [ho (n + 1) (by simp at hf; lia)]
   simp only [Option.bind_some, beq_self_eq_true, ite_true]
-  rw [hr n (by simp at hf; omega)]
+  rw [hr n (by simp at hf; lia)]
   rfl
 
 def OpsPre : Lines → List POp → Prop
@@ -661,7 +661,7 @@ theorem dumpOfLines_eq {hdr ops : Lines} (hh : ∀ l ∈ hdr, (l == lit "\"ops\"
     Option.bind_eq_bind]
   rw [rdHeader_eq ops hh]
   simp only [Option.bind_some, htc]
-  rw [hos (ops.length + 1) (by omega)]
+  rw [hos (ops.length + 1) (by lia)]
   rfl
 
 /-- **`pn_dump`'s scan, from the lines it read**: the slice's bytes `D` are whole lines of the dump's form,

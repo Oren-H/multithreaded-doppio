@@ -115,7 +115,7 @@ theorem segU32_set_lo_other {ws : List (BitVec 64)} {k m : Nat} (hk : k % 2 = 0)
     segU32 (ws.set (k / 2) (setLo (ws.getD (k / 2) 0#64) v)) m = segU32 ws m := by
   rw [segU32_eq, segU32_eq]
   by_cases he : m / 2 = k / 2
-  · have hm1 : m % 2 = 1 := by omega
+  · have hm1 : m % 2 = 1 := by lia
     rw [he, getD_set_self' _ hlen, hm1, Nat.mul_one, hi_setLo, ← he]
   · rw [getD_set_ne' _ (fun h => he h.symm)]
 
@@ -125,7 +125,7 @@ theorem segU32_set_hi_other {ws : List (BitVec 64)} {k m : Nat} (hk : k % 2 = 1)
     segU32 (ws.set (k / 2) (setHi (ws.getD (k / 2) 0#64) v)) m = segU32 ws m := by
   rw [segU32_eq, segU32_eq]
   by_cases he : m / 2 = k / 2
-  · have hm1 : m % 2 = 0 := by omega
+  · have hm1 : m % 2 = 0 := by lia
     rw [he, getD_set_self' _ hlen, hm1, Nat.mul_zero, lo_setHi, ← he]
   · rw [getD_set_ne' _ (fun h => he h.symm)]
 
@@ -139,11 +139,11 @@ theorem rd_u32' {P F : SepProp} {a ea : BitVec 64} {ws : List (BitVec 64)} {off 
     (hoff : off / 8 < ws.length) :
     X86WP.MemRd (SepProp.Satisfies P) ea .W32
       (((ws.getD (off / 8) 0#64) >>> (8 * (off % 8))).setWidth 32) := by
-  rcases (by omega : off % 8 = 0 ∨ off % 8 = 4) with h0 | h4
+  rcases (by lia : off % 8 = 0 ∨ off % 8 = 4) with h0 | h4
   · rw [h0]
     simp only [Nat.mul_zero, BitVec.ushiftRight_zero]
     exact Store.MemRd.of_words64_in_low h hk h0 hoff
-  · exact Store.MemRd.of_words64_in_at h hk (by omega) (by rw [h4]; decide) hoff
+  · exact Store.MemRd.of_words64_in_at h hk (by lia) (by rw [h4]; decide) hoff
 
 /-- **A 32-bit write to the cell at a 4-aligned offset**: the word list it leaves, with the four facts the
 invariant's step needs. -/
@@ -155,27 +155,27 @@ theorem wr_u32' {P F : SepProp} {a ea : BitVec 64} {ws : List (BitVec 64)} {off 
         ws'.length = ws.length ∧ segU32 ws' (off / 4) = v.toNat ∧
         (∀ m, m ≠ off / 4 → segU32 ws' m = segU32 ws m) ∧
         (∀ i, i ≠ off / 8 → ws'.getD i 0#64 = ws.getD i 0#64) := by
-  have hc2 : (off / 4) / 2 = off / 8 := by omega
-  rcases (by omega : off % 8 = 0 ∨ off % 8 = 4) with h0 | h4
-  · have hp : (off / 4) % 2 = 0 := by omega
+  have hc2 : (off / 4) / 2 = off / 8 := by lia
+  rcases (by lia : off % 8 = 0 ∨ off % 8 = 4) with h0 | h4
+  · have hp : (off / 4) % 2 = 0 := by lia
     refine ⟨ws.set (off / 8) (setLo (ws.getD (off / 8) 0#64) v),
       Store.MemWr.of_words64_in_lo32 h hk h0 hoff, List.length_set .., ?_, ?_, ?_⟩
-    · rw [← hc2]; exact segU32_set_lo_same hp (by omega) v
-    · intro m hm; rw [← hc2]; exact segU32_set_lo_other hp hm (by omega) v
+    · rw [← hc2]; exact segU32_set_lo_same hp (by lia) v
+    · intro m hm; rw [← hc2]; exact segU32_set_lo_other hp hm (by lia) v
     · intro i hi; exact getD_set_ne' _ (fun e => hi e.symm)
-  · have hp : (off / 4) % 2 = 1 := by omega
+  · have hp : (off / 4) % 2 = 1 := by lia
     refine ⟨ws.set (off / 8) (setHi (ws.getD (off / 8) 0#64) v),
       Store.MemWr.of_words64_in_hi32 h hk h4 hoff, List.length_set .., ?_, ?_, ?_⟩
-    · rw [← hc2]; exact segU32_set_hi_same hp (by omega) v
-    · intro m hm; rw [← hc2]; exact segU32_set_hi_other hp hm (by omega) v
+    · rw [← hc2]; exact segU32_set_hi_same hp (by lia) v
+    · intro m hm; rw [← hc2]; exact segU32_set_hi_other hp hm (by lia) v
     · intro i hi; exact getD_set_ne' _ (fun e => hi e.symm)
 
 /-- **The cell at a 4-aligned byte offset**: the `segU32` of the cell number is the word the stepper's
 32-bit read answers at that offset (`rd_u32'`'s value). -/
 theorem segU32_off (ws : List (BitVec 64)) {off : Nat} (hal : off % 4 = 0) :
     segU32 ws (off / 4) = (((ws.getD (off / 8) 0#64) >>> (8 * (off % 8))).setWidth 32).toNat := by
-  have e1 : off / 4 / 2 = off / 8 := by omega
-  have e2 : 32 * (off / 4 % 2) = 8 * (off % 8) := by omega
+  have e1 : off / 4 / 2 = off / 8 := by lia
+  have e2 : 32 * (off / 4 % 2) = 8 * (off % 8) := by lia
   rw [segU32_eq, e1, e2]
 
 /-- The 32-bit read of a cell, staged for the stepper (as `wpS_rdl'`, with `rd_u32'`). -/
@@ -215,7 +215,7 @@ theorem cell_off {rt : BitVec 64} {ws : List (BitVec 64)} {R n j : Nat}
     (rt + BitVec.ofNat 64 (segW rt ws (R + 40) - rt.toNat + 4 * j) - rt).toNat
       = segW rt ws (R + 40) - rt.toNat + 4 * j := by
   rw [BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem Disj_step {rt : BitVec 64} {ws ws' : List (BitVec 64)} {R k : Nat} {pre : List Handle}
     {minors : List Nat} {us : Handle} {args ps : List Handle} {nIdx j : Nat}
@@ -225,20 +225,20 @@ theorem Disj_step {rt : BitVec 64} {ws ws' : List (BitVec 64)} {R k : Nat} {pre 
     (hd : Disj rt ws R pre minors) : Disj rt ws' R pre minors := by
   obtain ⟨⟨hR1, hR2, hR3⟩, -, -, -, -, -, -, hPr, hP4, hPb, -, -⟩ := h
   obtain ⟨h1, h2, h3⟩ := hd
-  have hkge : (segW rt ws (R + 40) - rt.toNat) / 8 ≤ k / 2 := by omega
+  have hkge : (segW rt ws (R + 40) - rt.toNat) / 8 ≤ k / 2 := by lia
   have hwne : ∀ c : Nat, c ≤ 48 → (R + c - rt.toNat) / 8 ≠ k / 2 := by
     intro c hc
-    have h8 : (R + c - rt.toNat) / 8 ≤ (R + 48 - rt.toNat) / 8 := by omega
-    omega
+    have h8 : (R + c - rt.toNat) / 8 ≤ (R + 48 - rt.toNat) / 8 := by lia
+    lia
   have hsegW : ∀ c : Nat, c ≤ 48 → segW rt ws' (R + c) = segW rt ws (R + c) := by
     intro c hc
     rw [segW, segW, hwords _ (hwne c hc)]
   have hR0 : segW rt ws' R = segW rt ws R := by
-    have h0 := hwne 0 (by omega)
+    have h0 := hwne 0 (by lia)
     rw [segW, segW, hwords _ (by simpa using h0)]
-  exact ⟨by rw [hsegW 40 (by omega)]; exact h1,
-    by rw [hsegW 40 (by omega), hR0]; exact h2,
-    by rw [hsegW 40 (by omega), hsegW 16 (by omega)]; exact h3⟩
+  exact ⟨by rw [hsegW 40 (by lia)]; exact h1,
+    by rw [hsegW 40 (by lia), hR0]; exact h2,
+    by rw [hsegW 40 (by lia), hsegW 16 (by lia)]; exact h3⟩
 
 theorem getD_append_lt {ws ws2 : List (BitVec 64)} {i : Nat} (h : i < ws.length) :
     (ws ++ ws2).getD i 0#64 = ws.getD i 0#64 := by
@@ -259,7 +259,7 @@ theorem Done.at_end [XHost] {T : TierI} {a : IArgs T IR} {g : G T} (hd : Done T 
     (@iotaRecOfF2 RState T.I a.a.ci.cv (IR.mI a.a.ci) (IR.rP a.a.ci) : AM RState (Option IotaRec)) a.σ =
       .ok (some ⟨g.pre, g.minors, g.us, g.ps⟩, g.σ) := by
   refine hd g.ps g.σ ?_
-  rwa [List.take_of_length_le (by simp only [List.length_take]; omega)] at hm
+  rwa [List.take_of_length_le (by simp only [List.length_take]; lia)] at hm
 
 section Staging
 
@@ -311,59 +311,59 @@ theorem LoopRec_step {rt : BitVec 64} {ws ws' : List (BitVec 64)} {R k : Nat} {p
   obtain ⟨⟨hR1, hR2, hR3⟩, hn1, ⟨hpb, hp4⟩, hn2, ⟨hmb, hm4⟩, hus, hnp, hPr, hP4, hPb,
     hdone, hrest⟩ := h
   have hPAR : rt.toNat ≤ segW rt ws (R + 40) := hPr
-  have hkge : (segW rt ws (R + 40) - rt.toNat) / 8 ≤ k / 2 := by omega
+  have hkge : (segW rt ws (R + 40) - rt.toNat) / 8 ≤ k / 2 := by lia
   have hwne : ∀ c : Nat, c ≤ 48 → (R + c - rt.toNat) / 8 ≠ k / 2 := by
     intro c hc
-    have h8 : (R + c - rt.toNat) / 8 ≤ (R + 48 - rt.toNat) / 8 := by omega
-    omega
+    have h8 : (R + c - rt.toNat) / 8 ≤ (R + 48 - rt.toNat) / 8 := by lia
+    lia
   have hsegW : ∀ c : Nat, c ≤ 48 → segW rt ws' (R + c) = segW rt ws (R + c) := by
     intro c hc; rw [segW, segW, hwords _ (hwne c hc)]
-  have hPAR' : segW rt ws' (R + 40) = segW rt ws (R + 40) := hsegW 40 (by omega)
+  have hPAR' : segW rt ws' (R + 40) = segW rt ws (R + 40) := hsegW 40 (by lia)
   have hR0 : segW rt ws' R = segW rt ws R := by
     have : (R - rt.toNat) / 8 ≠ k / 2 := by
-      have := hwne 0 (by omega); simpa using this
+      have := hwne 0 (by lia); simpa using this
     rw [segW, segW, hwords _ this]
-  have hR16 : segW rt ws' (R + 16) = segW rt ws (R + 16) := hsegW 16 (by omega)
+  have hR16 : segW rt ws' (R + 16) = segW rt ws (R + 16) := hsegW 16 (by lia)
   have hcellne : ∀ (b len i : Nat), rt.toNat ≤ b → b % 4 = 0 → b + 4 * len ≤ segW rt ws (R + 40) →
       i < len → (b - rt.toNat) / 4 + i ≠ k := by
     intro b len i hb hb4 hble hi
-    have : (b - rt.toNat) / 4 + i < (segW rt ws (R + 40) - rt.toNat) / 4 := by omega
-    omega
-  refine ⟨⟨hR1, hR2, by omega⟩, by rw [hsegW 8 (by omega)]; exact hn1, ?_, by rw [hsegW 24 (by omega)]; exact hn2,
-    ?_, by rw [hsegW 32 (by omega)]; exact hus, by rw [hsegW 48 (by omega)]; exact hnp,
-    by rw [hPAR']; exact hPr, by rw [hPAR']; exact hP4, by rw [hPAR']; omega, ?_, ?_⟩
+    have : (b - rt.toNat) / 4 + i < (segW rt ws (R + 40) - rt.toNat) / 4 := by lia
+    lia
+  refine ⟨⟨hR1, hR2, by lia⟩, by rw [hsegW 8 (by lia)]; exact hn1, ?_, by rw [hsegW 24 (by lia)]; exact hn2,
+    ?_, by rw [hsegW 32 (by lia)]; exact hus, by rw [hsegW 48 (by lia)]; exact hnp,
+    by rw [hPAR']; exact hPr, by rw [hPAR']; exact hP4, by rw [hPAR']; lia, ?_, ?_⟩
   · refine ⟨fun hne => ?_, ?_⟩
     · have hb := hpb hne
-      exact ⟨by rw [hR0]; exact hb.1, by rw [hR0]; exact hb.2.1, by rw [hR0, hlength]; omega⟩
+      exact ⟨by rw [hR0]; exact hb.1, by rw [hR0]; exact hb.2.1, by rw [hR0, hlength]; lia⟩
     · intro i hi
       have hne : pre ≠ [] := fun h => by rw [h] at hi; simp at hi
       have hb := hpb hne
-      rw [hR0, hother _ (hcellne _ _ _ hb.1 hb.2.1 (by omega) hi)]
+      rw [hR0, hother _ (hcellne _ _ _ hb.1 hb.2.1 (by lia) hi)]
       exact hp4 i hi
   · refine ⟨fun hne => ?_, ?_⟩
     · have hb := hmb hne
-      exact ⟨by rw [hR16]; exact hb.1, by rw [hR16]; exact hb.2.1, by rw [hR16, hlength]; omega⟩
+      exact ⟨by rw [hR16]; exact hb.1, by rw [hR16]; exact hb.2.1, by rw [hR16, hlength]; lia⟩
     · intro i hi
       have hne : minors ≠ [] := fun h => by rw [h] at hi; simp at hi
       have hb := hmb hne
-      rw [hR16, hother _ (hcellne _ _ _ hb.1 hb.2.1 (by omega) hi)]
+      rw [hR16, hother _ (hcellne _ _ _ hb.1 hb.2.1 (by lia) hi)]
       exact hm4 i hi
   ·
     intro i hi
     rw [List.length_append, List.length_singleton, hps] at hi
     rw [hPAR']
     rcases Nat.lt_or_ge i j with hij | hij
-    · have hne : (segW rt ws (R + 40) - rt.toNat) / 4 + i ≠ k := by omega
-      rw [hother _ hne, hdone i (by omega)]
-      rw [List.getElem_append_left (by omega)]
-    · have hij' : i = j := by omega
+    · have hne : (segW rt ws (R + 40) - rt.toNat) / 4 + i ≠ k := by lia
+      rw [hother _ hne, hdone i (by lia)]
+      rw [List.getElem_append_left (by lia)]
+    · have hij' : i = j := by lia
       subst hij'
       rw [← hk, hsame]
-      rw [List.getElem_append_right (by omega)]
+      rw [List.getElem_append_right (by lia)]
       simp [hps]
   ·
     intro i hi hji
-    rw [hPAR', hother _ (by omega)]
-    exact hrest i hi (by omega)
+    rw [hPAR', hother _ (by lia)]
+    exact hrest i hi (by lia)
 
 end ConLecheX86.F2.Prove.F11.Iota.RecOfC

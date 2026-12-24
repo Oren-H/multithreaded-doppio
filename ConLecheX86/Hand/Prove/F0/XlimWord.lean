@@ -33,7 +33,7 @@ theorem xlimM_ok (M : LMap) (inl : Nat) : XlOK M (xlimM M inl) := by
     · exact .inl rfl
   · exact .inl rfl
 
-theorem XlOK.le {M : LMap} {xl : Nat} (h : XlOK M xl) : xl ≤ 134217200 ∧ xl ≤ M.cIdmap := by rcases h with rfl | ⟨rfl, h⟩ <;> omega
+theorem XlOK.le {M : LMap} {xl : Nat} (h : XlOK M xl) : xl ≤ 134217200 ∧ xl ≤ M.cIdmap := by rcases h with rfl | ⟨rfl, h⟩ <;> lia
 
 /-- The word that `entry_layout` writes. -/
 def xlWordsM (M : LMap) (inl : Nat) : List (Nat × BitVec 64) := [(S_XMLIM, nb (xlimM M inl))]
@@ -47,12 +47,12 @@ theorem test_eq {inl : Nat} (h : inl < 2 ^ 64) : (nb inl - 16777216#64) >>> 33 =
   · intro h0
     rw [h0] at e
     have e' : (2 ^ 64 - 16777216 + inl) % 2 ^ 64 / 2 ^ 33 = 0 := e.symm
-    omega
+    lia
   · intro hc
     apply BitVec.eq_of_toNat_eq
     rw [e]
     show _ = 0
-    omega
+    lia
 
 /-- The bound as the text computes it, `c` the places of an id map: bit 29 of `c` times the number, where the length is between the two ends. -/
 theorem xlim_text {c inl : Nat} (h : inl < 2 ^ 64) (hc : c = 536870912 ∨ c = 134217728) :

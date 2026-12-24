@@ -57,10 +57,10 @@ theorem locals_split (sp : BitVec 64) :
     show (32 : Nat) = 8 + 24 from rfl, memRegion_split _ 8 24 (by decide),
     show (24 : Nat) = 8 + 16 from rfl, memRegion_split _ 8 16 (by decide)]
   have e1 : sp + BitVec.ofNat 64 8 = sp + 8#64 := rfl
-  have e2 : sp + 8#64 + BitVec.ofNat 64 8 = sp + 16#64 := by bv_omega
-  have e3 : sp + 16#64 + BitVec.ofNat 64 8 = sp + 24#64 := by bv_omega
-  have e4 : sp + 24#64 + BitVec.ofNat 64 8 = sp + 32#64 := by bv_omega
-  have e5 : sp + 32#64 + BitVec.ofNat 64 8 = sp + 40#64 := by bv_omega
+  have e2 : sp + 8#64 + BitVec.ofNat 64 8 = sp + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : sp + 16#64 + BitVec.ofNat 64 8 = sp + 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : sp + 24#64 + BitVec.ofNat 64 8 = sp + 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : sp + 32#64 + BitVec.ofNat 64 8 = sp + 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1, e2, e3, e4, e5]
 
 theorem end_any {m : DataMem} {P R X : SepProp} (hm : m ⊨ P) (he : P ⊢ R ∗ X) : m ⊨ anyHeap ∗ R :=
@@ -92,10 +92,10 @@ theorem stack_facts [XHost] {t s : MachineData} {lo lim : BitVec 64}
       StackArea lo (s.regs.rsp.toBitVec - 8#64) ∧ s.regs.rsp.toBitVec.toNat % 16 = 0 := by
   have hcs : cStackSlack = 331776 := rfl
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 88 := by
-    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  refine ⟨hsn, by omega, ?_, by omega⟩
-  have h := harea.below (n := 96) (by omega)
-  rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 96 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; bv_omega] at h
+    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  refine ⟨hsn, by lia, ?_, by lia⟩
+  have h := harea.below (n := 96) (by lia)
+  rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 96 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h
 
 /-- A handle that decodes as a name is a name node. -/
 theorem name_node {st : Store} {h : Handle} {n : ConLeche.Name} (hd : st.decodeN h = some n) :
@@ -139,7 +139,7 @@ theorem slot_split (lo sp : BitVec 64) (h : lo.toNat + 8 ≤ sp.toNat) :
     memRegion lo (sp.toNat - lo.toNat) =
       memRegion (sp - 8#64) 8 ∗ memRegion lo ((sp - 8#64).toNat - lo.toNat) := by
   have hsub : (sp - 8#64).toNat = sp.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [memRegion_split_below (n := 8) h, hsub]
 
 /-! ## Native calls (`d = 0`): `spine_len`, `spine_fill`, the three lookups -/
@@ -184,7 +184,7 @@ theorem base_off_ne0 {eb : BitVec 64} {p : Nat} (h0 : 0 < eb.toNat) (hb : eb.toN
   intro h
   have := congrArg BitVec.toNat h
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 theorem findTable_mem {st : Store} {V : EnvV} {T : Handle} {tb : ProjTableH} (h : V.findTableV st T = some tb) :
     tb.structName = T ∧ tb ∈ V.base.tables.toList := by
@@ -199,13 +199,13 @@ theorem hi32_fld (w : BitVec 64) :
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]
   delta fld
-  omega
+  lia
 
 theorem lo32_fld (w : BitVec 64) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 w)).toNat = fld w 0 32 := by
   simp only [BitVec.toNat_setWidth]
   delta fld
-  omega
+  lia
 
 theorem const_of_tag {v : NodeE} (h : BitVec.ofNat 32 (tagOf (.e v)) = 4#32) : ∃ c us, v = .const c us := by
   cases v <;> simp [tagOf] at h ⊢

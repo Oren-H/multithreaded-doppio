@@ -190,7 +190,7 @@ omit [XHost] in
 theorem ult_ofNat_false {a b : Nat} (ha : a < 2 ^ 64) (hb : b < 2 ^ 64)
     (h : (BitVec.ofNat 64 a).ult (BitVec.ofNat 64 b) = false) : b ≤ a := by
   simp only [BitVec.ult, BitVec.toNat_ofNat, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb, decide_eq_false_iff_not] at h
-  omega
+  lia
 
 omit [XHost] in
 theorem zero5_length (cs : List (BitVec 32)) : (zero5 cs).length = cs.length := by simp [zero5]
@@ -198,12 +198,12 @@ theorem zero5_length (cs : List (BitVec 32)) : (zero5 cs).length = cs.length := 
 omit [XHost] in
 theorem zero5_drop (cs : List (BitVec 32)) : (zero5 cs).drop 5 = cs.drop 5 := by
   simp only [zero5]
-  repeat rw [List.drop_set_of_lt (by omega)]
+  repeat rw [List.drop_set_of_lt (by lia)]
 
 omit [XHost] in
 theorem zero5_getD (cs : List (BitVec 32)) (k : Nat) (hk : k < 5) : (zero5 cs).getD k 0#32 = 0#32 := by
   simp only [zero5, List.getD_eq_getElem?_getD, List.getElem?_set]
-  have : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 := by omega
+  have : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 := by lia
   rcases this with h | h | h | h | h <;> subst h <;> simp <;> split <;> rfl
 
 omit [XHost] in
@@ -211,13 +211,13 @@ omit [XHost] in
 theorem grantPad (r : BitVec 64) (dg : Nat) (hd : dg + 16 < 2 ^ 64) :
     memRegion (r - BitVec.ofNat 64 (dg + 16)) (dg + 16) =
       memRegion (r - 8#64) 8 ∗ (memRegion (r - 16#64) 8 ∗ memRegion (r - 16#64 - BitVec.ofNat 64 dg) dg) := by
-  rw [memRegion_split_top (n := 8) (by omega) hd, show dg + 16 - 8 = dg + 8 by omega]
+  rw [memRegion_split_top (n := 8) (by lia) hd, show dg + 16 - 8 = dg + 8 by lia]
   have ha : r - BitVec.ofNat 64 (dg + 16) = (r - 8#64) - BitVec.ofNat 64 (dg + 8) := by
-    rw [BitVec.ofNat_add, BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; bv_omega
-  rw [ha, memRegion_split_top (r := r - 8#64) (n := 8) (by omega) (by omega), show dg + 8 - 8 = dg by omega]
-  have hb : r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 := by bv_omega
+    rw [BitVec.ofNat_add, BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [ha, memRegion_split_top (r := r - 8#64) (n := 8) (by lia) (by lia), show dg + 8 - 8 = dg by lia]
+  have hb : r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hc : r - 8#64 - BitVec.ofNat 64 (dg + 8) = r - 16#64 - BitVec.ofNat 64 dg := by
-    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; bv_omega
+    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [hb, hc]
 
 theorem prPrepC_pre {H : HoistSpec} (x : Args H) (t : MachineData) :

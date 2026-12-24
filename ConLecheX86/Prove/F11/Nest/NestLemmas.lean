@@ -22,7 +22,7 @@ variable [XHost]
 
 theorem getD_set_eq (l : List (BitVec 64)) (i : Nat) (w : BitVec 64) (h : i < l.length) :
     (l.set i w).getD i 0#64 = w := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by omega), Option.getD_some]
+  rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by lia), Option.getD_some]
 
 theorem getD_set_ne (l : List (BitVec 64)) (i j : Nat) (w : BitVec 64) (h : j ≠ i) :
     (l.set i w).getD j 0#64 = l.getD j 0#64 := by
@@ -41,7 +41,7 @@ theorem slot8_word (a : BitVec 64) : memRegion a 8 ⊢ ∃∗ w : BitVec 64, (a 
   refine ⟨w, ?_⟩
   show (a ↦₆₄ w).holds _
   rw [pointsTo64_eq, ← bytesW_W64, hw]
-  exact pointsToBytes_holds.mpr ⟨by omega, rfl⟩
+  exact pointsToBytes_holds.mpr ⟨by lia, rfl⟩
 
 /-- `8 n` owned bytes are `n` words. -/
 theorem slot_words (a : BitVec 64) (n : Nat) (hn : 8 * n ≤ 2 ^ 64) :
@@ -57,11 +57,11 @@ theorem slot_words (a : BitVec 64) (n : Nat) (hn : 8 * n ≤ 2 ^ 64) :
     rw [Nat.mul_zero, memRegion_zero] at hh
     exact hh
   | succ n ih =>
-    rw [show 8 * (n + 1) = 8 + 8 * n by omega, memRegion_split a 8 _ (by omega)]
+    rw [show 8 * (n + 1) = 8 + 8 * n by lia, memRegion_split a 8 _ (by lia)]
     intro h hh
     obtain ⟨h1, h2, hd, rfl, h1p, h2p⟩ := hh
     obtain ⟨w, hw⟩ := slot8_word a h1 h1p
-    obtain ⟨ws, hws⟩ := ih (a + BitVec.ofNat 64 8) (by omega) h2 h2p
+    obtain ⟨ws, hws⟩ := ih (a + BitVec.ofNat 64 8) (by lia) h2 h2p
     dsimp only at hws
     rw [pure_sepConj] at hws
     refine ⟨w :: ws, ?_⟩
@@ -117,9 +117,9 @@ theorem blkLw_lpsAt {b : Blk} {l : Nat} {ks : List Handle}
   refine ⟨?_, ?_, fun j hj => ?_⟩
   · rw [blkLw, List.length_take, List.length_drop]
     unfold ConLecheX86.Prove.F1.Decl.lpsWords
-    omega
-  · rw [blkLw_u32At b l ks (by unfold ConLecheX86.Prove.F1.Decl.lpsWords; omega)]; exact h0
-  · rw [blkLw_u32At b l ks (by unfold ConLecheX86.Prove.F1.Decl.lpsWords; omega)]; exact hi j hj
+    lia
+  · rw [blkLw_u32At b l ks (by unfold ConLecheX86.Prove.F1.Decl.lpsWords; lia)]; exact h0
+  · rw [blkLw_u32At b l ks (by unfold ConLecheX86.Prove.F1.Decl.lpsWords; lia)]; exact hi j hj
 
 /-- A read-only word list splits at word `l` into the words before, `n` words, and the rest. -/
 theorem wordsRO_split3 (A : BitVec 64) (ws : List (BitVec 64)) (l n : Nat) (hle : l ≤ ws.length) :
@@ -168,8 +168,8 @@ theorem blk_lpsRO {b : Blk} {A : BitVec 64} {ks : List Handle}
   unfold ConLecheX86.Prove.F1.Decl.lpsWords at hb
   have hlpsAt := blkLw_lpsAt hlps htop
   have hrd : RdOK (b.bb + BitVec.ofNat 64 (8 * l)) (4 * (ks.length + 1)) :=
-    hacc.sub (8 * l) (4 * (ks.length + 1)) (by omega)
-  rw [blk_cells_split b l ks (by omega)]
+    hacc.sub (8 * l) (4 * (ks.length + 1)) (by lia)
+  rw [blk_cells_split b l ks (by lia)]
   exact dup_middle (roPlain_LpsRO _ _)
     (ConLecheX86.Compose.Bridge.B14.lps_split hlpsAt hrd)
     (ConLecheX86.Compose.Bridge.B14.lps_join hlpsAt)

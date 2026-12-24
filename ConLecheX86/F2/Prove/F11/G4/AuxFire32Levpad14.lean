@@ -88,17 +88,17 @@ theorem r_levpad32 {k : Nat} (hk : XInfixAt code k) (nd : Nat) (h48 : 48 ≤ nd)
   have hrl := y.rl.isLt
   have htl := t.regs.rsp.toBitVec.isLt
   have hlo := y.lo.isLt
-  have hsp48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have hsp48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by lia
   have hspN : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 40 := by
-    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have hstk : StackAt 40 t.regs.rsp.toBitVec := StackArea.guard harea (by omega)
+    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have hstk : StackAt 40 t.regs.rsp.toBitVec := StackArea.guard harea (by lia)
   have hrsp8 : RdOK s.regs.rsp.toBitVec 8 := by
     rw [hsp]
     exact hstk.1.within (by rw [BitVec.sub_self]; decide)
   have hw4 : WrOK s.regs.r8.toBitVec 4 := by
-    rw [hr8]; exact hracc.2.2.2.sub _ _ (by omega)
+    rw [hr8]; exact hracc.2.2.2.sub _ _ (by lia)
   have hr4 : RdOK s.regs.r8.toBitVec 4 := RdOK.of_wr hw4
-  have hnb64 : nbOf T (drop32 T y) ≤ 2 ^ 64 := Nat.le_trans hnb (by omega)
+  have hnb64 : nbOf T (drop32 T y) ≤ 2 ^ 64 := Nat.le_trans hnb (by lia)
   have hrt : (drop32 T y).rt = y.rt := rfl
   simp only [FrameS, Rec, hql, hrt]
   rw [show nbOf T (drop32 T y) - 4 * qOf T (drop32 T y) =
@@ -125,7 +125,7 @@ theorem r_levpad32 {k : Nat} (hk : XInfixAt code k) (nd : Nat) (h48 : 48 ≤ nd)
     xsep hm
   · show nP T (drop32 T y) - 0 < 2 ^ 64
     have := nP32_lt32 T hFR
-    omega
+    lia
 
 end Regions
 

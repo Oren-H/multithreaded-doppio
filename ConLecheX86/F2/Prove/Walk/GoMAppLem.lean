@@ -29,8 +29,8 @@ theorem key_lea {x y : BitVec 64} {f a : Nat} (hx : x.toNat = f) (hy : y.toNat =
     (ha : a < 2 ^ 32) : y <<< 32 + x = pack f a := by
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_add, BitVec.toNat_shiftLeft, hx, hy, pack_toNat hf ha, Nat.shiftLeft_eq,
-    Nat.mod_eq_of_lt (by omega : a * 2 ^ 32 < 2 ^ 64)]
-  omega
+    Nat.mod_eq_of_lt (by lia : a * 2 ^ 32 < 2 ^ 64)]
+  lia
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Walk.GoM
 
 variable [XHost]
@@ -43,7 +43,7 @@ theorem af_sw8 (u : BitVec 32) : (BitVec.setWidth 64 u).setWidth 8 = BitVec.setW
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth]
   have := u.isLt
-  rw [Nat.mod_eq_of_lt (by omega : u.toNat < 2 ^ 64)]
+  rw [Nat.mod_eq_of_lt (by lia : u.toNat < 2 ^ 64)]
 
 omit [XHost] in
 /-- A node whose header unit has the low byte 1 (`cmpb $1, 0(%r15,%r,4); je` taken) is a bound variable. -/
@@ -106,7 +106,7 @@ theorem swk_call3 {e : Int64} (hc : MkApp.mkAppSwkC2.Meets 0 e) {dd : Nat}
         (StoreCells2 s.regs.r15.toBitVec s.regs.r14.toBitVec img' ∗ F)))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q Ex s (Satisfies P) := by
   refine wpS_callR' (x := ({ st := st, img := img, f := f, a := a, d := d } : MkApp.SwkArgs)) (D := dd - 24)
-    (F := F) htgt hc (by omega) (by omega) hmem hal hdf hargs ?_ ?_ hacc hstk
+    (F := F) htgt hc (by lia) (by lia) hmem hal hdf hargs ?_ ?_ hacc hstk
   · intro s' _
     refine wpS_open2' (fun st' img' hφ => ?_)
     obtain ⟨hrun, hok', hgr⟩ := hφ
@@ -146,7 +146,7 @@ theorem app_neg_zero {i : Nat} {r : BitVec 64} (hrc : (BitVec.ofNat 64 i - r).to
   rw [hrc] at hl
   have e := congrArg BitVec.toNat h
   rw [BitVec.toNat_neg, hrc, BitVec.toNat_ofNat] at e
-  omega
+  lia
 
 omit [XHost] in
 /-- The zero flag of `negq` on `i - d` (not taken): `i - d ≠ 0`. -/

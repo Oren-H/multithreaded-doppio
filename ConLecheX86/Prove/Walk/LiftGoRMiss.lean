@@ -68,14 +68,14 @@ omit [XHost] in
 theorem rMiss_split (r : BitVec 64) {dd : Nat} (h16 : 16 ≤ dd) (hd : dd < 2 ^ 64) :
     memRegion (r - BitVec.ofNat 64 dd) dd =
       memRegion (r - 8#64) 8 ∗ (memRegion (r - 16#64) 8 ∗ memRegion (r - BitVec.ofNat 64 dd) (dd - 16)) := by
-  rw [region_top_split (n := 8) (by omega) hd, show r - BitVec.ofNat 64 8 = r - 8#64 from rfl,
-    region_top_split (r := r - 8#64) (n := 8) (by omega) (by omega), show r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 by bv_omega]
+  rw [region_top_split (n := 8) (by lia) hd, show r - BitVec.ofNat 64 8 = r - 8#64 from rfl,
+    region_top_split (r := r - 8#64) (n := 8) (by lia) (by lia), show r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   have e : r - 16#64 - BitVec.ofNat 64 (dd - 8 - 8) = r - BitVec.ofNat 64 dd := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
     have := r.isLt
-    omega
-  rw [e, show dd - 8 - 8 = dd - 16 by omega]
+    lia
+  rw [e, show dd - 8 - 8 = dd - 16 by lia]
 
 omit [XHost] in
 /-- The rest below the two words of `lift_go__miss` (`r` = the entry's `rsp`): the three words of the arm, the
@@ -88,12 +88,12 @@ theorem rMiss_rest (r : BitVec 64) {dd : Nat} (h48 : 48 ≤ dd) (hd : dd < 2 ^ 6
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
     have := r.isLt
-    omega
-  rw [ea, region_top_split (n := 8) (by omega) (by omega), show r - 16#64 - BitVec.ofNat 64 8 = r - 24#64 by bv_omega,
-    region_top_split (r := r - 24#64) (n := 8) (by omega) (by omega), show r - 24#64 - BitVec.ofNat 64 8 = r - 32#64 by bv_omega,
-    region_top_split (r := r - 32#64) (n := 8) (by omega) (by omega), show r - 32#64 - BitVec.ofNat 64 8 = r - 40#64 by bv_omega,
-    region_top_split (r := r - 40#64) (n := 8) (by omega) (by omega), show r - 40#64 - BitVec.ofNat 64 8 = r - 48#64 by bv_omega,
-    show dd - 16 - 8 - 8 - 8 - 8 = dd - 48 by omega]
+    lia
+  rw [ea, region_top_split (n := 8) (by lia) (by lia), show r - 16#64 - BitVec.ofNat 64 8 = r - 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    region_top_split (r := r - 24#64) (n := 8) (by lia) (by lia), show r - 24#64 - BitVec.ofNat 64 8 = r - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    region_top_split (r := r - 32#64) (n := 8) (by lia) (by lia), show r - 32#64 - BitVec.ofNat 64 8 = r - 40#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    region_top_split (r := r - 40#64) (n := 8) (by lia) (by lia), show r - 40#64 - BitVec.ofNat 64 8 = r - 48#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show dd - 16 - 8 - 8 - 8 - 8 = dd - 48 by lia]
 
 omit [XHost] in
 /-- The rest of a compound arm's reservation (`r` = the entry's `rsp`) as the callee's return cell and reservation. -/
@@ -104,9 +104,9 @@ theorem rMiss_split48 (r : BitVec 64) {dd : Nat} (h48 : 48 ≤ dd) (hd : dd < 2 
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
     have := r.isLt
-    omega
-  rw [ea, region_top_split (n := 8) (by omega) (by omega), show r - 40#64 - BitVec.ofNat 64 8 = r - 48#64 by bv_omega,
-    show dd - 40 - 8 = dd - 48 by omega]
+    lia
+  rw [ea, region_top_split (n := 8) (by lia) (by lia), show r - 40#64 - BitVec.ofNat 64 8 = r - 48#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show dd - 40 - 8 = dd - 48 by lia]
 
 /-- The callee's stack 48 bytes below the entry's (`48 + D ≤ dd`). -/
 theorem rMiss_stk {dd D : Nat} {r : BitVec 64} (h : StackAt dd r) (hD : 48 + D ≤ dd) :
@@ -116,9 +116,9 @@ theorem rMiss_stk {dd D : Nat} {r : BitVec 64} (h : StackAt dd r) (hD : 48 + D �
       ((r - 48#64 - BitVec.ofNat 64 D).toNat + j) % 2 ^ 64 := by
     intro j _
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   refine ⟨fun j hj => ?_, fun j hj => ?_⟩
-  · have := h.1 (dd - 48 - D + j) (by omega); rwa [key j hj] at this
-  · have := h.2 (dd - 48 - D + j) (by omega); rwa [key j hj] at this
+  · have := h.1 (dd - 48 - D + j) (by lia); rwa [key j hj] at this
+  · have := h.2 (dd - 48 - D + j) (by lia); rwa [key j hj] at this
 
 end ConLecheX86.Prove.Walk.LiftGo

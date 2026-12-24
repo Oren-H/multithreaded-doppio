@@ -20,7 +20,7 @@ variable [XHost] (T : CcvI)
 theorem namesFirstW_ofR (A : ArmsIR) (hFL : FvLiftR A) {d : Nat} {l : Int64} (h : (namesFirstCR A).Meets d l) :
     (CcvI.namesFirstWR (A.toCcv hFL)).Meets d l := fun x R ra t => h (ofWR A hFL x) R ra t
 
-theorem check_constant_val_meetsK {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.check_constant_val k)
+theorem check_constant_val_meetsK {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.check_constant_val k)
     (hF : T.envFindW.Meets 0 (Kraken.Labels.label! "env_find"))
     (hLS : T.litShapeW.Meets 0 (Kraken.Labels.label! "lit_shape_ok"))
     (hND : T.lpsNodupW.Meets 0 (Kraken.Labels.label! "lps_nodup"))
@@ -34,7 +34,7 @@ theorem check_constant_val_meetsK {k : Nat} (hk : XInfixAt ConLecheX86.Text.Vers
     (ccvWK T).Meets 0 (Kraken.Labels.label! "check_constant_val") :=
   ccvW_meets_code T (Code.ccv_infix hk) hF hLS hND hH hFi hN hA hR hI hE
 
-theorem check_constant_val_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.check_constant_val k)
+theorem check_constant_val_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.check_constant_val k)
     (hF : T.envFindW.Meets 0 (Kraken.Labels.label! "env_find"))
     (hLS : T.litShapeW.Meets 0 (Kraken.Labels.label! "lit_shape_ok"))
     (hND : T.lpsNodupW.Meets 0 (Kraken.Labels.label! "lps_nodup"))
@@ -49,7 +49,7 @@ theorem check_constant_val_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Versi
   ccvWR_ofK T (check_constant_val_meetsK T hk hF hLS hND hH hFi hN hA hR hI hE)
 
 theorem ccv_meets_decl (A : ArmsIR) (hFL : FvLiftR A) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version26.fn.check_constant_val k)
+    (hk : XInfixAt ConLecheX86.Text.Version29.fn.check_constant_val k)
     (hF : (envFindCR A).Meets 0 (Kraken.Labels.label! "env_find"))
     (hLS : (litShapeCR A).Meets 0 (Kraken.Labels.label! "lit_shape_ok"))
     (hND : (lpsNodupCR A).Meets 0 (Kraken.Labels.label! "lps_nodup"))
@@ -66,7 +66,7 @@ theorem ccv_meets_decl (A : ArmsIR) (hFL : FvLiftR A) {k : Nat}
     (ensureSortW_ofR A hFL hE))
 
 theorem ccv_meets_declK (A : ArmsIR) (hFL : FvLiftR A) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version26.fn.check_constant_val k)
+    (hk : XInfixAt ConLecheX86.Text.Version29.fn.check_constant_val k)
     (hF : (envFindCR A).Meets 0 (Kraken.Labels.label! "env_find"))
     (hLS : (litShapeCR A).Meets 0 (Kraken.Labels.label! "lit_shape_ok"))
     (hND : (lpsNodupCR A).Meets 0 (Kraken.Labels.label! "lps_nodup"))

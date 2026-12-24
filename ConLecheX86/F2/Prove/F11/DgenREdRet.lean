@@ -97,10 +97,10 @@ theorem edF_mem (sp lo : BitVec 64) (fw : List (BitVec 64)) (hfwl : fw.length = 
     K ∗ KW ∗ IB ∗ XC ∗ OM ∗ memRegion lo (sp.toNat - lo.toNat) ∗ (sp ↦₆₄* fw) ∗ edSaved sp ra t ∗ R ⊢
       memRegion (sp + 120#64) 8 ∗ ((K ∗ KW ∗ IB ∗ XC ∗ OUT ∗ memRegion lo ((sp + 120#64).toNat - lo.toNat)) ∗ R) := by
   have h120 : (sp + 120#64).toNat = sp.toNat + 120 := by
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  rw [memRegion_split_below (n := 120) (lo := lo) (r := sp + 120#64) (by rw [h120]; omega)]
-  have e1 : sp + 120#64 - BitVec.ofNat 64 120 = sp := by bv_omega
-  have e2 : (sp + 120#64).toNat - 120 - lo.toNat = sp.toNat - lo.toNat := by rw [h120]; omega
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  rw [memRegion_split_below (n := 120) (lo := lo) (r := sp + 120#64) (by rw [h120]; lia)]
+  have e1 : sp + 120#64 - BitVec.ofNat 64 120 = sp := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : (sp + 120#64).toNat - 120 - lo.toNat = sp.toNat - lo.toNat := by rw [h120]; lia
   rw [e1, e2]
   simp only [edSaved]
   refine entails_trans ?_ (sepConj_mono (pointsTo64_memRegion (sp + 120#64) ra.toBitVec) (sepConj_mono_left
@@ -146,7 +146,7 @@ theorem stage_F {k : Nat} (hk : XInfixAt code k) (P : Ph T) (a : IArgs T GA) (R 
   case hrep => exact hrep3
   case htop => exact Nat.le_trans hφ3 I.φtop
   case hlo => exact I.lolim
-  case hneed => show a.lo.toNat + nd.pop + 8 ≤ st.regs.rsp.toBitVec.toNat; omega
+  case hneed => show a.lo.toNat + nd.pop + 8 ≤ st.regs.rsp.toBitVec.toNat; lia
   case hroom => exact hroom3
   case hw =>
     show G2.LookupOK σ6.store (feV.popOvlTo a.fe.ovl.length)
@@ -158,7 +158,7 @@ theorem stage_F {k : Nat} (hk : XInfixAt code k) (P : Ph T) (a : IArgs T GA) (R 
     refine ⟨h1, h2, h3, h4.within ?_⟩
     have := hroom3.le2
     rw [BitVec.toNat_sub]
-    have := a.rt.isLt; have := rt3.isLt; have := hrt3; omega
+    have := a.rt.isLt; have := rt3.isLt; have := hrt3; lia
   case hxacc => trivial
   case harea => exact I.below
   case hal => show st.regs.rsp.toBitVec.toNat % 16 = 0; exact I.al
@@ -193,7 +193,7 @@ theorem stage_F {k : Nat} (hk : XInfixAt code k) (P : Ph T) (a : IArgs T GA) (R 
         Nat.le_trans hφ' hφ3, (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext3 hext' hext3_pk hext'_pk), hrt3, hroom'⟩ ?_
     ·
       show st.regs.rsp.toBitVec + 128#64 = t.regs.rsp.toBitVec + 8#64
-      rw [I.tsp]; bv_omega
+      rw [I.tsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     ·
       first | rfl | exact hdf
     ·
@@ -212,7 +212,7 @@ theorem stage_F {k : Nat} (hk : XInfixAt code k) (P : Ph T) (a : IArgs T GA) (R 
       · simp only [edSaved]
         xent
       · dsimp only; exact hax
-      · omega
-      · omega
+      · lia
+      · lia
 
 end ConLecheX86.F2.Prove.F11.DgenREdRet

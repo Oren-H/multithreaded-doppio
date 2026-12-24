@@ -46,7 +46,7 @@ theorem lazyDelta2_of_lazyLC {n : Nat} (hld : (Loop.lazyLC V K UW n).Meets 0 (Kr
       (Kraken.Labels.label! "lazy_delta") := by
   intro x R ra t hcall hargs hacc hstk
   obtain ⟨h14, h15, hregs, hrep, hn, htop, hrest⟩ := hargs
-  have hpos : 1 ≤ fuelTop := by delta fuelTop; omega
-  exact hld x R ra t hcall ⟨⟨h14, h15, hregs, hrep, Nat.le_trans hn (Nat.min_le_left _ _), htop, hrest⟩, by omega⟩ hacc hstk
+  have hpos : 1 ≤ fuelTop := by delta fuelTop; lia
+  exact hld x R ra t hcall ⟨⟨h14, h15, hregs, hrep, Nat.le_trans hn (Nat.min_le_left _ _), htop, hrest⟩, by lia⟩ hacc hstk
 
 end ConLecheX86.F2.Prove.F7.DefeqStated

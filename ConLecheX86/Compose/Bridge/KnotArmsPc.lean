@@ -38,15 +38,15 @@ theorem res012_of_ocode {s : MachineData} {o : Option Bool}
   cases o with
   | none =>
     simp only [ConLecheX86.Prove.Lvl.LvlC.ocode] at h
-    refine ⟨fun hw => ?_, fun hw => ?_⟩ <;> exfalso <;> bv_omega
+    refine ⟨fun hw => ?_, fun hw => ?_⟩ <;> exfalso <;> ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   | some b =>
     cases b with
     | false =>
       simp only [ConLecheX86.Prove.Lvl.LvlC.ocode] at h
-      exact ⟨fun hw => by exfalso; bv_omega, fun _ => rfl⟩
+      exact ⟨fun hw => by exfalso; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), fun _ => rfl⟩
     | true =>
       simp only [ConLecheX86.Prove.Lvl.LvlC.ocode] at h
-      exact ⟨fun _ => rfl, fun hw => by exfalso; bv_omega⟩
+      exact ⟨fun _ => rfl, fun hw => by exfalso; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)⟩
 
 /-! ## 2. `st_mk_lzero` -/
 

@@ -83,7 +83,7 @@ theorem r_csz_rnd (n : Nat) (hn : n < 2 ^ 32) :
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_shiftLeft, BitVec.toNat_ushiftRight, BitVec.toNat_add, BitVec.toNat_ofNat,
     Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 /-- The `ctors` list's words after the last word zeroed and the count written: their number. -/
 theorem r_csz_len (ws : List (BitVec 64)) (i : Nat) (v : BitVec 32) :

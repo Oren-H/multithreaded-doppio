@@ -69,7 +69,7 @@ theorem envRep_congr {V : EnvV} {img img' : ConLecheX86.Prove.Store.StoreImg2} {
       rw [hd] at hdk
       exact hr.name h v k c hv hdk hk
     own := fun k c o hk ho => by
-      obtain ⟨v, hv⟩ := hr.decl_name c.cv.name (by rw [hr.own_decl k c hk]; omega)
+      obtain ⟨v, hv⟩ := hr.decl_name c.cv.name (by rw [hr.own_decl k c hk]; lia)
       rw [hnw _ v hv]
       exact hr.own k c o hk ho
     fresh := fun j hj => by

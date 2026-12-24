@@ -150,16 +150,16 @@ omit [XHost] in
 /-- A smaller counter is safe too. -/
 theorem CntOK.less {ls : List (List UInt8)} {k top limit room ne cap : Nat} {c c' : BitVec 64} (h : CntOK ls k top limit room ne cap c)
     (h0 : 0 ≤ c'.toInt) (h1 : c'.toInt ≤ c.toInt) : CntOK ls k top limit room ne cap c' :=
-  ⟨by omega, fun h2 => by have := h.bytes (by omega); omega, fun h2 => by have := h.arena (by omega); omega,
-    fun h2 => by have := h.slots (by omega); omega, fun h2 => by have := h.ids (by omega); omega⟩
+  ⟨by lia, fun h2 => by have := h.bytes (by lia); lia, fun h2 => by have := h.arena (by lia); lia,
+    fun h2 => by have := h.slots (by lia); lia, fun h2 => by have := h.ids (by lia); lia⟩
 
 omit [XHost] in
 theorem lpCnt_toInt {g : Rd} {N : Nat} (h0 : 0 ≤ g.cnt.toInt) (h1 : g.cnt.toInt + 20 < 2 ^ 63) :
     (lpCnt g N).toInt = g.cnt.toInt + ((2 * (10 - N % 10) : Nat) : Int) := by
   have e : (BitVec.ofNat 64 (2 * (10 - N % 10))).toInt = ((2 * (10 - N % 10) : Nat) : Int) := by
-    rw [BitVec.toInt_ofNat', Int.bmod_eq_of_le] <;> omega
+    rw [BitVec.toInt_ofNat', Int.bmod_eq_of_le] <;> lia
   unfold lpCnt
-  rw [BitVec.toInt_add, e, Int.bmod_eq_of_le] <;> omega
+  rw [BitVec.toInt_add, e, Int.bmod_eq_of_le] <;> lia
 
 section
 variable {kw : List UInt8} {LG : LGT} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)} {t : MachineData} {n j : Nat} {p : PState} {q : PImg V (withTab W)} {g : Rd}
@@ -172,7 +172,7 @@ theorem LpCov.right {k : BitVec 32} (h : LpCov p q k a) (k' : BitVec 32) : LpCov
 /-- The word laid at the next number's place is the one that is read there. -/
 theorem lpM_ahead (hl : q.ids.exm.length = q.ids.xl ∧ q.ids.xl ≤ 2 ^ 28) (hN : p.exprs.size < q.ids.xl) (m : BitVec 32) : lpM p (q.ahead p.exprs.size m) = m := by
   show (q.ids.exm.set p.exprs.size m).getD p.exprs.size 0#32 = m
-  rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by omega)]; rfl
+  rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by lia)]; rfl
 
 theorem LoopCore.pok (h : LoopCore LG room dc x t j p q g s) : ImgOK p q.img q.ids := h.2.2.2.2.2.2.2.2.2.1.1
 
@@ -184,18 +184,18 @@ theorem LpStW.lt28 (h : LpStW kw LG room dc x t n j p q g s) : p.exprs.size + 2 
   have hx := (xlen2 h.core.pok).2
   have e := lpCnt_toInt (N := p.exprs.size) h.low.1 h.low.2
   have h0 := h.low.1
-  have h1 := h.cnt.ids (by rw [e]; omega)
+  have h1 := h.cnt.ids (by rw [e]; lia)
   have h2 := h.core.pok.ex.size
-  rw [e] at h1; omega
+  rw [e] at h1; lia
 
-theorem LpStW.big (h : LpStW kw LG room dc x t n j p q g s) : p.exprs.size < 2 ^ 28 := by have := h.lt28; omega
+theorem LpStW.big (h : LpStW kw LG room dc x t n j p q g s) : p.exprs.size < 2 ^ 28 := by have := h.lt28; lia
 
-theorem LpStW.bigx (h : LpStW kw LG room dc x t n j p q g s) : p.exprs.size < q.ids.xl := by have := h.lt28; omega
+theorem LpStW.bigx (h : LpStW kw LG room dc x t n j p q g s) : p.exprs.size < q.ids.xl := by have := h.lt28; lia
 
 /-- **The mask of a number below the count covers its expression.** -/
 theorem LpStW.cov_at (h : LpStW kw LG room dc x t n j p q g s) (ha : a < p.exprs.size) : LpCov p q (q.ids.exm.getD a 0#32) a := by
   have h1 := mcov_at h.core.pok ha
-  rwa [maskAt_lt h.core.pok (by have := h.lt28; omega)] at h1
+  rwa [maskAt_lt h.core.pok (by have := h.lt28; lia)] at h1
 
 /-- **The mask of a line's children is laid at the next number's place**: the state is as before. -/
 theorem LpStW.ahead (h : LpStW kw LG room dc x t n j p q g s) (m : BitVec 32) : LpStW kw LG room dc x t n j p (q.ahead p.exprs.size m) g s :=

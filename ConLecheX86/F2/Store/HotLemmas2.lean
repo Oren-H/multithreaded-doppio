@@ -67,7 +67,7 @@ theorem HotOKs.miss_app2 (hwf : st.WF) (har : ArenaOK2 st us) (ht : HotOKs keyAp
     rw [hsl]; exact hF
   · subst heq
     rw [hsl] at hz
-    omega
+    lia
   · exact hpre d0 hgt hz
 
 /-! ## The whole image, both outcomes -/
@@ -92,9 +92,9 @@ theorem Grow2.miss (img : StoreImg2) (f a j : Nat) (w : BitVec 32) : Grow2 img (
   · intro m hm
     show (((img.us.set img.top w).set (img.top + 1) (BitVec.ofNat 32 f)).set (img.top + 2)
       (BitVec.ofNat 32 a)).getD m 0 = img.us.getD m 0
-    rw [getD_set_ne2 (by omega), getD_set_ne2 (by omega), getD_set_ne2 (by omega)]
+    rw [getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia)]
   · show img.top ≤ img.top + 3
-    omega
+    lia
 
 /-- The image after the miss path stands for the store `mkApp2` returns. -/
 theorem StoreImgOK2.miss_app {img : StoreImg2} (hok : StoreImgOK2 st img) {f a : Nat}
@@ -141,13 +141,13 @@ theorem StoreImgOK2.miss_app {img : StoreImg2} (hok : StoreImgOK2 st img) {f a :
     exact hok.limit
   · show HotOKs keyApp (BehindEx placeApp) _ (img.tapp.put _ img.top)
     rw [htopimg]
-    exact HotOKs.put hwf hok.tapp (v := .e (.app f a)) (k := pack f a) rfl hnode' (by omega)
+    exact HotOKs.put hwf hok.tapp (v := .e (.app f a)) (k := pack f a) rfl hnode' (by lia)
       (slotSeq_lt _ _ _) hz hlim (Or.inr ⟨d0, rfl, hnz⟩) (fun _ _ _ hx => hx)
   · exact hok.tlam.add_other hold (hnew keyLam rfl)
   · exact hok.tpi.add_other hold (hnew keyPi rfl)
   · have hpl : placeU st.top (.e (.app f a)) = st.top := rfl
     refine BehindOK.add hok.wf2 hok.behind (v0 := .e (.app f a)) (by rw [hpl]; exact hnode') (by rw [hpl]; exact htop')
-      (by rw [hpl, hok.arena.len]; exact hroom) (Grow2.miss img f a _ w).len ?_ (by rw [hpl]; omega)
+      (by rw [hpl, hok.arena.len]; exact hroom) (Grow2.miss img f a _ w).len ?_ (by rw [hpl]; lia)
     intro m hm
     exact (Grow2.miss img f a _ w).old m (by rw [htopimg]; exact hm)
 
@@ -171,7 +171,7 @@ theorem app_none_of_top (hwf : st.WF2) {f a : Nat} (htop : max f a + 3 = st.top)
   obtain ⟨-, hf', -, ha'⟩ := app_kids_lt hwf.toWF hv
   have hcap := hwf.cap_le
   have htl := hwf.top_le
-  obtain ⟨rfl, rfl⟩ := pack_inj hf' ha' (by omega) (by omega) hk'
+  obtain ⟨rfl, rfl⟩ := pack_inj hf' ha' (by lia) (by lia) hk'
   obtain ⟨ent, he, hen⟩ := node?_eq_some hv
   have hs := hwf.span h ent he
   have hu : ent.node.units = 3 := by rw [hen]; rfl
@@ -194,7 +194,7 @@ theorem app_none_of_top (hwf : st.WF2) {f a : Nat} (htop : max f a + 3 = st.top)
       have h3 := Store.two_le_units ef.node
       have h4 := Store.two_le_units ea.node
       simp only [Handle] at *
-      omega
+      lia
     · rw [dite_eq_left hfh, dite_eq_right hah] at hd; simp at hd
   · rw [dite_eq_right hfh] at hd; simp at hd
 
@@ -241,7 +241,7 @@ theorem StoreImgOK2.new_app {img : StoreImg2} (hok : StoreImgOK2 st img) {f a : 
   · exact hok.tpi.add_other hold (hnew keyPi rfl)
   · have hpl : placeU st.top (.e (.app f a)) = st.top := rfl
     refine BehindOK.add hok.wf2 hok.behind (v0 := .e (.app f a)) (by rw [hpl]; exact hnode') (by rw [hpl]; exact htop')
-      (by rw [hpl, hok.arena.len]; exact hroom) (Grow2.new img f a w).len ?_ (by rw [hpl]; omega)
+      (by rw [hpl, hok.arena.len]; exact hroom) (Grow2.new img f a w).len ?_ (by rw [hpl]; lia)
     intro m hm
     exact (Grow2.new img f a w).old m (by rw [htopimg]; exact hm)
 

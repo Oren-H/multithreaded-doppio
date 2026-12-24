@@ -258,26 +258,26 @@ theorem mem_shape (A Sl : SepProp) (B : BitVec 64) (ws hd : List (BitVec 64)) (o
       ((B + BitVec.ofNat 64 (8 * o) + 48#64 + BitVec.ofNat 64 (4 * b)) ↦₃₂*
         ((out.drop b).take j ++ (halves (ws.drop (o + 6))).drop (b + j))) ∗ A) =
     (Sl ∗ (B ↦₆₄* (ws.take o ++ hd ++ join32 out ++ ws.drop (o + sz))) ∗ A) := by
-  have hev : out.length % 2 = 0 := by omega
+  have hev : out.length % 2 = 0 := by lia
   have hrest : (out.drop b).take j = out.drop b := by
-    apply List.take_of_length_le; simp only [List.length_drop]; omega
+    apply List.take_of_length_le; simp only [List.length_drop]; lia
   have hfr : (halves (ws.drop (o + 6))).drop (b + j) = halves (ws.drop (o + sz)) := by
-    rw [hbj, hlen, ConLecheX86.Prove.Env.Halves.halves_drop, List.drop_drop]; congr 2; omega
-  have hlo : (ws.take o).length = o := by simp only [List.length_take]; omega
+    rw [hbj, hlen, ConLecheX86.Prove.Env.Halves.halves_drop, List.drop_drop]; congr 2; lia
+  have hlo : (ws.take o).length = o := by simp only [List.length_take]; lia
   have hlj : (join32 out).length = sz - 6 := by
-    rw [ConLecheX86.Prove.Env.Halves.length_join32 _ hev]; omega
+    rw [ConLecheX86.Prove.Env.Halves.length_join32 _ hev]; lia
   have e2 : BitVec.ofNat 64 (8 * 6) = 48#64 := rfl
   have e3 : B + BitVec.ofNat 64 (8 * o) + 48#64 + BitVec.ofNat 64 (4 * b) +
       BitVec.ofNat 64 (4 * (out.drop b).length) =
       B + BitVec.ofNat 64 (8 * o) + 48#64 + BitVec.ofNat 64 (8 * (sz - 6)) := by
     rw [BitVec.add_assoc _ (BitVec.ofNat 64 (4 * b)), BitVec.ofNat_add_ofNat]
-    congr 2; simp only [List.length_drop]; omega
+    congr 2; simp only [List.length_drop]; lia
   have hsplit : ((B + BitVec.ofNat 64 (8 * o) + 48#64) ↦₃₂* out) =
       ((B + BitVec.ofNat 64 (8 * o) + 48#64) ↦₃₂* out.take b) ∗
       ((B + BitVec.ofNat 64 (8 * o) + 48#64 + BitVec.ofNat 64 (4 * b)) ↦₃₂* out.drop b) := by
     have := WordList.words32_append (B + BitVec.ofNat 64 (8 * o) + 48#64) (out.take b) (out.drop b)
     rw [List.take_append_drop] at this
-    rw [this, List.length_take, Nat.min_eq_left (by omega)]
+    rw [this, List.length_take, Nat.min_eq_left (by lia)]
   rw [hrest, hfr, WordList.words32_append, e3]
   simp only [List.append_assoc]
   rw [WordList.words_append, WordList.words_append, WordList.words_append, hlo, hhd, hlj, e2,
@@ -294,15 +294,15 @@ theorem areaM_ret (x : CmE) (ar : Bool) (g : CmG) (b j : Nat) (st : MachineData)
     (hr9 : st.regs.r9.toBitVec = topA x ar + 48#64 + BitVec.ofNat 64 (4 * b)) :
     areaM x ar g (hFin x ar g) b j st =
       EnvCells x.S (aSet x.e ar (crecImg x ar g (wsA x ar) (oA x ar)) (oA x ar + szA x ar g)) ∗ x.src := by
-  have hev : (outA x ar g).length % 2 = 0 := by omega
+  have hev : (outA x ar g).length % 2 = 0 := by lia
   have hlW : (crecImg x ar g (wsA x ar) (oA x ar)).length = (aWords x.e ar).length := by
     have hj := ConLecheX86.Prove.Env.Halves.length_join32 _ hev
     simp only [crecImg, List.length_append, List.length_take, List.length_drop, hdrOut, List.length_cons,
       List.length_nil, hj]
-    simp only [wsA, oA, szA, outA] at hfit hlen h6 hj ⊢; omega
+    simp only [wsA, oA, szA, outA] at hfit hlen h6 hj ⊢; lia
   have htop : topA x ar + BitVec.ofNat 64 (8 * szA x ar g) =
       aBase x.e ar + BitVec.ofNat 64 (8 * (aTop x.e ar + szA x ar g)) := by
-    rw [topA, BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; omega
+    rw [topA, BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; lia
   rw [envCells_aSet _ _ _ _ _ hlW]
   unfold areaM restA
   rw [hrax, hr9, hFin_eq, htop]
@@ -323,7 +323,7 @@ theorem ret_out {x : CmE} {ar : Bool} {g : CmG} {Rf : SepProp} {ra : Int64} {t s
   have hroom := hargs.2.2.2.2.1
   have hcap : (wsA x ar).length < 2 ^ 32 := by
     cases ar
-    · have := hroom.2.1; simp only [wsA, aWords, cOvlRecW] at this ⊢; omega
+    · have := hroom.2.1; simp only [wsA, aWords, cOvlRecW] at this ⊢; lia
     · exact hroom.2.1
   have hb : cntW g.lw + 1 ≤ 2 * g.lw.length ∧
       (kindB x = 4 → cntW g.aw + 1 ≤ 2 * g.aw.length ∧ cntW g.cw + 1 ≤ 2 * g.cw.length ∧
@@ -334,11 +334,11 @@ theorem ret_out {x : CmE} {ar : Bool} {g : CmG} {Rf : SepProp} {ra : Int64} {t s
         fun ht => ((hsrc.2.2.2.2.1 h4).2.2.2.2 ht).2⟩,
       fun h6 hf => ⟨((hsrc.2.2.2.2.2 h6).2 hf).2.1, ((hsrc.2.2.2.2.2 h6).2 hf).2.2⟩⟩
   have hlen : (outA x ar g).length = 2 * (szA x ar g - 6) := tailOut_length' x ar g _ hb
-  have h6 : 6 ≤ szA x ar g := by simp only [szA, szOf]; omega
+  have h6 : 6 ≤ szA x ar g := by simp only [szA, szOf]; lia
   have hmade := made_of_spec_laid x ar g hD hgok (wsA x ar) (oA x ar) hfit hcap
   have heq := areaM_ret x ar g b j st hfit hlen h6 hbj hrax hr9
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hrax, hrsi⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   rw [BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   refine SepProp.Satisfies.mono (SepProp.sepConj_mono (pointsTo64_memRegion _ _)
     (SepProp.sepConj_mono_left ?_)) hm
@@ -352,9 +352,9 @@ theorem areaM_next (x : CmE) (ar : Bool) (g : CmG) (H : List (BitVec 64)) (b j :
     (hax : s'.regs.rax = s.regs.rax) (hr9 : s.regs.r9.toBitVec = s.regs.rax.toBitVec + 48#64 + BitVec.ofNat 64 (4 * b))
     (hr9' : s'.regs.r9.toBitVec = s.regs.r9.toBitVec + BitVec.ofNat 64 (4 * j)) :
     areaM x ar g H b j s = areaM x ar g H (b + j) 0 s' := by
-  have hl1 : ((outA x ar g).take b).length = b := by simp only [List.length_take]; omega
+  have hl1 : ((outA x ar g).take b).length = b := by simp only [List.length_take]; lia
   have hl2 : (((outA x ar g).drop b).take j).length = j := by
-    simp only [List.length_take, List.length_drop]; omega
+    simp only [List.length_take, List.length_drop]; lia
   have hR : restA x ar g (b + j) 0 = (frA x ar).drop (b + j) := by simp [restA]
   have hL : restA x ar g b j = ((outA x ar g).drop b).take j ++ (frA x ar).drop (b + j) := rfl
   unfold areaM

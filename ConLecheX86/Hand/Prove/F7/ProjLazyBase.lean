@@ -1,5 +1,6 @@
 import ConLecheX86.Hand.Prove.F7.ProjLazyC
 import ConLecheX86.Hand.Prove.F7.ProjLazySeenC
+import ConLecheX86.Hand.Prove.F7.AsksC
 import ConLecheX86.Hand.Prove.F7.ProjLazyCode
 import ConLecheX86.F2.Prove.F7.WhnfCoreBase
 import ConLecheX86.F2.Prove.F7.Whnf
@@ -37,10 +38,10 @@ variable (L : Lim2) (fe : EnvV) (eager : Bool) (sn : Handle) (i : Nat) (pe : Han
 body `b` instantiated (`e'`), put into the `whnf` memo at `pe`, then `reduceProjCoreH` on `e'`. -/
 def plWalk (na : Nat) (b f a : Nat) (args : Array Handle) : RM (Option Handle) :=
   if a = 0 then do
-    let r ← Red.instRevRangeF2 f args 0 na
+    let r ← askRangeHF2 f args 0 na
     pure (some r)
   else do
-    let e' ← Red.instRevRangeF2 b args 0 na
+    let e' ← askRangeHF2 b args 0 na
     putUMF2 L fe eager .whnf pe e'
     reduceProjCoreHF2 fe sn i e'
 
@@ -76,7 +77,7 @@ def plClosed (h f : Nat) : RM (Option Handle) := do
 
 /-- The one walk on the arguments `args`: `inst_lr` gives the field `f` at the levels of the constant `h` with the arguments put in. -/
 def plOneW (h f : Nat) (args : Array Handle) : RM (Option Handle) := do
-  let r ← lrH fe h f args
+  let r ← asks (lrH fe h f args)
   pure (some r)
 
 /-- The arguments of `pe`, then the one walk. -/
@@ -97,11 +98,11 @@ def plArgsO (na : Nat) (b f a w : Nat) : RM (Option Handle) := do
 arguments and the walk. -/
 def plLvf (h na : Nat) (b f : Nat) : RM (Option Handle) := do
   if ← oneWalkH fe h f then plOne fe pe h f
-  else constInstHF2 fe h f >>= fun f1 => plArgs L fe eager sn i pe na b f1 0
+  else asks (constInstHF2 fe h f) >>= fun f1 => plArgs L fe eager sn i pe na b f1 0
 
 /-- From `kr_x_seen` on: an answer above 1 gives none. -/
 def plSeen (h na : Nat) (b f : Nat) : RM (Option Handle) := do
-  let a ← xSeenH pe
+  let a ← askSeenH pe
   if 1 < a then pure none
   else if a = 0 && (← oneWalkH fe h f) then plOne fe pe h f
   else plParts L fe eager sn i pe h na b f a
@@ -176,7 +177,7 @@ theorem fr_ans_weaken (b : BitVec 64) (v : BitVec 32) :
   rw [← ptsW_eq] at h
   simp only [bytesW_length, Width.bytes] at h
   have e := memRegion_split (b + 32#64) 4 4 (by decide)
-  rw [show b + 32#64 + BitVec.ofNat 64 4 = b + 36#64 by bv_omega] at e
+  rw [show b + 32#64 + BitVec.ofNat 64 4 = b + 36#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at e
   rw [show (8 : Nat) = 4 + 4 from rfl, e]
   exact sepConj_mono_left h
 
@@ -418,11 +419,11 @@ def cuts (npl f : Nat) (x : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) PL) 
     | .lvtwo g h na b f' => fun s => Base W K L npl f x t g s ∧ HdK x.fe g.σ1 h s ∧
         s.regs.r12.toBitVec.toNat = na ∧ s.regs.r13.toBitVec.toNat = f' ∧ LiveE g.σ1.store f' ∧
         LiveE g.σ1.store b ∧ 1 ≤ na ∧ Red.numArgsS g.σ1.store x.a.pe 0 = some na ∧
-        Tie W K L f x (constInstHF2 x.fe h f' >>= fun f1 => plArgs L x.fe x.e x.a.sn x.a.i x.a.pe na b f1 0) g.σ1
+        Tie W K L f x (asks (constInstHF2 x.fe h f') >>= fun f1 => plArgs L x.fe x.e x.a.sn x.a.i x.a.pe na b f1 0) g.σ1
     | .whole g h na b f' => fun s => Base W K L npl f x t g s ∧ HdK x.fe g.σ1 h s ∧
         s.regs.r12.toBitVec.toNat = na ∧ s.regs.r13.toBitVec.toNat = f' ∧ LiveE g.σ1.store f' ∧
         1 ≤ na ∧ Red.numArgsS g.σ1.store x.a.pe 0 = some na ∧
-        Tie W K L f x (M3c.constValHF2 x.fe h >>= fun v => plPeel2 L x.fe x.e x.a.sn x.a.i x.a.pe na na f' v) g.σ1
+        Tie W K L f x (asks (M3c.constValHF2 x.fe h) >>= fun v => plPeel2 L x.fe x.e x.a.sn x.a.i x.a.pe na na f' v) g.σ1
     | .peel2 g na b f' j tt => fun s => Base W K L npl f x t g s ∧
         s.regs.r12.toBitVec.toNat = na ∧ s.regs.r13.toBitVec.toNat = f' ∧ LiveE g.σ1.store f' ∧
         Red.numArgsS g.σ1.store x.a.pe 0 = some na ∧ s.regs.rsi.toBitVec.toNat = na - j ∧

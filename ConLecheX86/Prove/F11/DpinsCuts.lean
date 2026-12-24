@@ -68,17 +68,17 @@ theorem frame72 {lo r : BitVec 64} (h : lo.toNat + 72 ≤ r.toNat) :
   have hr := r.isLt
   rw [memRegion_split_below (n := 72) h]
   have e0 : r.toNat - 72 - lo.toNat = (r - 72#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have e72 : r - BitVec.ofNat 64 72 = r - 72#64 := rfl
   rw [e0, e72]
-  have a1 : r - 72#64 + BitVec.ofNat 64 16 = r - 56#64 := by bv_omega
-  have a2 : r - 56#64 + BitVec.ofNat 64 8 = r - 48#64 := by bv_omega
-  have a3 : r - 48#64 + BitVec.ofNat 64 8 = r - 40#64 := by bv_omega
-  have a4 : r - 40#64 + BitVec.ofNat 64 4 = r - 36#64 := by bv_omega
-  have a5 : r - 36#64 + BitVec.ofNat 64 4 = r - 32#64 := by bv_omega
-  have a6 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by bv_omega
-  have a7 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by bv_omega
-  have a8 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by bv_omega
+  have a1 : r - 72#64 + BitVec.ofNat 64 16 = r - 56#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a2 : r - 56#64 + BitVec.ofNat 64 8 = r - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a3 : r - 48#64 + BitVec.ofNat 64 8 = r - 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a4 : r - 40#64 + BitVec.ofNat 64 4 = r - 36#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a5 : r - 36#64 + BitVec.ofNat 64 4 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a6 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a7 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a8 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have s1 : memRegion (r - 72#64) 72 = memRegion (r - 72#64) 16 ∗ memRegion (r - 56#64) 56 := by
     have := memRegion_split (r - 72#64) 16 56 (by decide); rw [a1] at this; exact this
   have s2 : memRegion (r - 56#64) 56 = memRegion (r - 56#64) 8 ∗ memRegion (r - 48#64) 48 := by

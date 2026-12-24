@@ -34,7 +34,7 @@ theorem lam_go (hv : ∃ ty bd, g.σ.store.viewE? g.s.t = some (.lam ty bd)) (ha
   obtain ⟨ty, bd, hv⟩ := hv
   rw [step_disp hv]
   show rLam g.s g.σ = _
-  rw [rLam_go (by omega) hc, lamStep_go (s := { g.s with c := g.s.c - 1 }) hna hp]
+  rw [rLam_go (by lia) hc, lamStep_go (s := { g.s with c := g.s.c - 1 }) hna hp]
 
 set_option maxHeartbeats 8000000 in
 /-- One lambda peeled; the last one: what is left of the arguments. -/
@@ -61,7 +61,7 @@ theorem r_peel (hk : XInfixAt code i) (hkp : StepKeeps L (runP K C n y)) (hfl : 
   have hb64 := ofNat64_toNat hb32
   have h12' : s.regs.r12.toBitVec + 4#64 = slotAt s.regs.rbp.toBitVec (e' + 1) := by rw [h12, slotAt_succ]
   have hpe1 : peelTo (g.s.sb - g.s.a) g.s.t g.s.a g.σ = peelTo (g.s.sb - (e' + 1)) bd (e' + 1) g.σ := by
-    rw [hpeel, show g.s.sb - e' = (g.s.sb - (e' + 1)) + 1 by omega, peelTo_lam hv]
+    rw [hpeel, show g.s.sb - e' = (g.s.sb - (e' + 1)) + 1 by lia, peelTo_lam hv]
   simp only [Mem, G.put, KCells, StoreCells2, HwC, wc] at hmem ⊢
   rw [← h15s] at hmem ⊢
   xstep 2
@@ -77,11 +77,11 @@ theorem r_peel (hk : XInfixAt code i) (hkp : StepKeeps L (runP K C n y)) (hfl : 
     rw [hb64, tag8 (by decide), htgb] at htag
     obtain ⟨ty', bd', rfl⟩ := isLam htag
     xcut (.peel bd (e' + 1))
-    · exact ⟨⟨rfl, hr.rsp, hr.df, hr.r14, hr.r15⟩, rfl, h13, hdi, h10, h12', hna, by omega, by omega, hc, ⟨ty', bd', hvb⟩, hpe1, hv0⟩
+    · exact ⟨⟨rfl, hr.rsp, hr.df, hr.r14, hr.r15⟩, rfl, h13, hdi, h10, h12', hna, by lia, by lia, hc, ⟨ty', bd', hvb⟩, hpe1, hv0⟩
     · simp only [Mem, G.put, KCells, StoreCells2, HwC, wc]
       rw [← h15s]
       xsep hm
-    all_goals omega
+    all_goals lia
   ·
     rename_i hne htag hroom
     have hne' : e' + 1 ≠ g.s.sb := by
@@ -93,28 +93,28 @@ theorem r_peel (hk : XInfixAt code i) (hkp : StepKeeps L (runP K C n y)) (hfl : 
       have : BitVec.setWidth 8 (g.x.img.us.getD (BitVec.ofNat 64 bd).toNat 0#32) = 6#8 := by rw [hb64]; exact (tag8 (by decide)).mpr htgb
       rw [this] at htag
       simp at htag
-    rw [h12', hdi, h10, slotAt_shift _ (by omega), slot_room hac.2 hlow (by omega) (by omega)] at hroom
+    rw [h12', hdi, h10, slotAt_shift _ (by lia), slot_room hac.2 hlow (by lia) (by lia)] at hroom
     simp only [decide_eq_false_iff_not] at hroom
-    have hst := lam_go (L := L) (K := K) (C := C) (n := n) (y := y) hv0 (by omega) hc hna (hpe1.trans (peelTo_other hvb hnl))
+    have hst := lam_go (L := L) (K := K) (C := C) (n := n) (y := y) hv0 (by lia) hc hna (hpe1.trans (peelTo_other hvb hnl))
     rw [ite_eq_right hne', ite_eq_right hroom] at hst
     xcut (.rest (g.s.A.copyDown g.s.a g.s.e (rng g)) { wc g with sb := s.regs.r10.toBitVec } bd (e' + 1) (g.s.a - rng g) 0)
-    · exact ⟨⟨rfl, hr.rsp, hr.df, hr.r14, hr.r15⟩, rfl, h12', hdi, h10, by omega, by omega, by omega, hlb, Area.wf_copyDown h.safe.wf _ _ _, by omega,
-        ⟨fun i h1 h2 => Area.h_copyDown _ (by omega) hna h2, rfl⟩, hst,
+    · exact ⟨⟨rfl, hr.rsp, hr.df, hr.r14, hr.r15⟩, rfl, h12', hdi, h10, by lia, by lia, by lia, hlb, Area.wf_copyDown h.safe.wf _ _ _, by lia,
+        ⟨fun i h1 h2 => Area.h_copyDown _ (by lia) hna h2, rfl⟩, hst,
         h.hw.next (.inl rfl) rfl h10 ((h.hw.nx (by intro h; cases h)).trans (by simp only [Area.copyDown_nx])) rfl (.inl rfl) (by intro h; cases h)⟩
     · simp only [Mem, G.put, KCells, StoreCells2, HwC, wc, Area.copyDown]
       rw [← h15s]
       xsep hm
-    all_goals omega
+    all_goals lia
   ·
     rename_i heq
-    have heq' : e' + 1 = g.s.sb := (slotAt_inj hac.2 (by omega) (by omega)).mp (by rw [← h12', heq, hdi])
-    have hst := lam_go (L := L) (K := K) (C := C) (n := n) (y := y) hv0 (by omega) hc hna
-      (hpe1.trans (by rw [show g.s.sb - (e' + 1) = 0 by omega]; exact peelTo_zero bd (e' + 1)))
+    have heq' : e' + 1 = g.s.sb := (slotAt_inj hac.2 (by lia) (by lia)).mp (by rw [← h12', heq, hdi])
+    have hst := lam_go (L := L) (K := K) (C := C) (n := n) (y := y) hv0 (by lia) hc hna
+      (hpe1.trans (by rw [show g.s.sb - (e' + 1) = 0 by lia]; exact peelTo_zero bd (e' + 1)))
     rw [ite_eq_left heq'] at hst
     refine exit_out (exit_lab hkp hfl h hms .disp rfl (fun m' hm' => ?_))
     refine ⟨⟨_, g.σ, g.x, g.φ, { wc g with sb := s.regs.r10.toBitVec }⟩, Did.same (.inl rfl) h ⟨rfl, hr.rsp, hr.df, hr.r14, hr.r15⟩ hst ⟨rfl, h10, h12', trivial⟩
       (h.hw.next (.inl rfl) rfl h10 ((h.hw.nx (by intro h; cases h)).trans (by simp only [Area.copyDown_nx])) rfl (.inl rfl) (by intro h; cases h)) hlb
-      (fun i h1 h2 => Area.h_copyDown _ (by omega) hna h2) (by first | exact Nat.le_refl _ | (show g.s.a - rng g ≤ g.s.sb; omega)) rfl, ?_⟩
+      (fun i h1 h2 => Area.h_copyDown _ (by lia) hna h2) (by first | exact Nat.le_refl _ | (show g.s.a - rng g ≤ g.s.sb; lia)) rfl, ?_⟩
     simp only [Mem, KCells, StoreCells2, HwC, wc]
     rw [← h15s]
     xsep hm'
@@ -129,14 +129,14 @@ theorem r_peel (hk : XInfixAt code i) (hkp : StepKeeps L (runP K C n y)) (hfl : 
       have : BitVec.setWidth 8 (g.x.img.us.getD (BitVec.ofNat 64 bd).toNat 0#32) = 6#8 := by rw [hb64]; exact (tag8 (by decide)).mpr htgb
       rw [this] at htag
       simp at htag
-    rw [h12', hdi, h10, slotAt_shift _ (by omega), slot_room hac.2 hlow (by omega) (by omega)] at hroom
+    rw [h12', hdi, h10, slotAt_shift _ (by lia), slot_room hac.2 hlow (by lia) (by lia)] at hroom
     simp only [decide_eq_true_eq] at hroom
-    have hst := lam_go (L := L) (K := K) (C := C) (n := n) (y := y) hv0 (by omega) hc hna (hpe1.trans (peelTo_other hvb hnl))
+    have hst := lam_go (L := L) (K := K) (C := C) (n := n) (y := y) hv0 (by lia) hc hna (hpe1.trans (peelTo_other hvb hnl))
     rw [ite_eq_right hne', ite_eq_left hroom] at hst
     refine exit_out (exit_lab hkp hfl h hms .hand rfl (fun m' hm' => ?_))
     refine ⟨⟨_, g.σ, g.x, g.φ, wc g⟩, Did.same (.inl rfl) h ⟨rfl, hr.rsp, hr.df, hr.r14, hr.r15⟩ hst ⟨rfl, h12', h12', trivial⟩
       (h.hw.next (.inl rfl) rfl (h.hw.sb (by intro h; cases h)) ((h.hw.nx (by intro h; cases h)).trans (by simp only [Area.copyDown_nx])) rfl (.inl rfl) (by intro h; cases h)) hlb
-      (fun i h1 h2 => Area.h_copyDown _ (by omega) hna h2) (by first | exact Nat.le_refl _ | (show g.s.a - rng g ≤ g.s.sb; omega)) rfl, ?_⟩
+      (fun i h1 h2 => Area.h_copyDown _ (by lia) hna h2) (by first | exact Nat.le_refl _ | (show g.s.a - rng g ≤ g.s.sb; lia)) rfl, ?_⟩
     simp only [Mem, KCells, StoreCells2, HwC, wc]
     rw [← h15s]
     xsep hm'

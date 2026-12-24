@@ -12,7 +12,7 @@ open ConLecheX86.F2.Prove.Kept.MemoTable
 /-- At its place the first table has at least one word. -/
 theorem geom_len_pos {m : TblImg} (hg : TblGeom m) : 1 ≤ m.ws.length := by
   obtain ⟨-, -, -, -, -, -, hl2, -, ⟨n, hn, hn8⟩, -⟩ := hg
-  omega
+  lia
 
 /-- **The second table's base is the first's end**, as a word. -/
 theorem geom_base2_eq {m : TblImg} (hg : TblGeom m) :
@@ -22,7 +22,7 @@ theorem geom_base2_eq {m : TblImg} (hg : TblGeom m) :
   apply BitVec.eq_of_toNat_eq
   rw [hb2, BitVec.toNat_add, BitVec.toNat_ofNat]
   have := m.base.isLt
-  rw [Nat.mod_eq_of_lt (show 8 * m.ws.length < 2 ^ 64 by omega), Nat.mod_eq_of_lt (by omega)]
+  rw [Nat.mod_eq_of_lt (show 8 * m.ws.length < 2 ^ 64 by lia), Nat.mod_eq_of_lt (by lia)]
 
 /-- **The two tables' words are the one area's words.** -/
 theorem tblArea_join {m : TblImg} (hg : TblGeom m) :
@@ -65,11 +65,11 @@ theorem acc_join {m : TblImg} {S : BitVec 64} (ha : TblAcc S m) (hg : TblGeom m)
   intro j hj
   by_cases hjn : j < 8 * m.ws.length
   · exact h1 j hjn
-  · have e := h2 (j - 8 * m.ws.length) (by omega)
+  · have e := h2 (j - 8 * m.ws.length) (by lia)
     have hb := m.base.isLt
     have q : ((m.base + BitVec.ofNat 64 (8 * m.ws.length)).toNat + (j - 8 * m.ws.length)) % 2 ^ 64 =
         (m.base.toNat + j) % 2 ^ 64 := by
-      simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+      simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
     rw [q] at e
     exact e
 

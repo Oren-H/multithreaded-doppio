@@ -108,14 +108,14 @@ theorem kExtKeep_Red_mkAppRangeF (args : Array Handle) :
     intro i j f hn
     unfold Red.mkAppRange
     split
-    · rename_i h; exact absurd h.1 (by omega)
+    · rename_i h; exact absurd h.1 (by lia)
     · exact kExtKeep_pure _
   | succ n ih =>
     intro i j f hn
     unfold Red.mkAppRange
     split
     · rename_i h
-      exact kExtKeep_bind (kExtKeep_Red_mkApp _ _) (fun _ => ih (i + 1) j _ (by omega))
+      exact kExtKeep_bind (kExtKeep_Red_mkApp _ _) (fun _ => ih (i + 1) j _ (by lia))
     · exact kExtKeep_pure _
 
 theorem kExtKeep_Red_mkAppRange (f : Handle) (args : Array Handle) (i j : Nat) :

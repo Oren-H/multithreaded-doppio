@@ -26,13 +26,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 16 < 2 ^
   obtain ⟨hsp, hsaved, hdf, hkept, hal, hargs, hacc, hstk⟩ := hpre
   obtain ⟨hdi, hsi, h14, hinv, hbuf, hcap⟩ := hargs
   obtain ⟨hrL, hrC, hrS, hwS, hwB, hrK⟩ := hacc
-  have hrR : X86WP.RdOK s.regs.rsp.toBitVec 8 := StackOK.ret (t := s) hstk (by omega)
+  have hrR : X86WP.RdOK s.regs.rsp.toBitVec 8 := StackOK.ret (t := s) hstk (by lia)
   have hwP : X86WP.WrOK (s.regs.rsp.toBitVec - 8#64) 8 := by
     refine hstk.2.within ?_
     have e : s.regs.rsp.toBitVec - 8#64 - (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dg + 16)) =
         BitVec.ofNat 64 (dg + 8) := by
-      rw [BitVec.ofNat_add, BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; bv_omega
-    rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; omega
+      rw [BitVec.ofNat_add, BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]; lia
   have hrP := X86WP.RdOK.of_wr hwP
   simp only [psHexC, psStrC]
   rw [slot_eq, ← h14, ← hsi, grant_pad _ _ hdg]
@@ -41,13 +41,13 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 16 < 2 ^
   have hrS0 := X86WP.RdOK.of_wr hwS
   xrun hk
   xcallHe hstr with (x : StrArgs) (frame := F)
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [psStrC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    have e1 : s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 := by bv_omega
+    have e1 : s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     rw [e1, slot_eq, ← h14, ← hsi]
     xent
-  case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; bv_omega
+  case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   case hdf => exact hdf
   case hargs => exact ⟨hdi, hsi, h14, hinv, hbuf, hcap⟩
   case hacc =>
@@ -56,7 +56,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 16 < 2 ^
     exact ⟨hrL, hrC, hrS, hwS, hwB, hrK⟩
   case hstk =>
     show StackAt dg (s.regs.rsp.toBitVec - 8#64 - 8)
-    rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by bv_omega]
+    rw [show s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     exact stackAt_call16 hstk hdg
   case hend =>
     intro ra' a' s' hends hm'
@@ -91,6 +91,6 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (dg : Nat) (hdg : dg + 16 < 2 ^
           (pointsTo64_memRegion _ s.regs.rsi.toBitVec)))) ?_
         xsep hm
       · show (hx.m - hx.v.length) * 3 + 2 < 2 ^ 64 * 3
-        have := hi.room; have := hi.c28; omega
+        have := hi.room; have := hi.c28; lia
 
 end ConLecheX86.Hand.Prove.F1.PsHex

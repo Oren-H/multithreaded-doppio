@@ -30,7 +30,7 @@ theorem first_of_r12_r8 {V : Tables2} {cap : Nat} {pre : Array DeclH} {x : RArgs
     x.first = true := by
   subst h
   unfold RArgs.fl at hne
-  have hc' : c = 0 ∨ c = 1 ∨ c = 2 ∨ c = 3 := by omega
+  have hc' : c = 0 ∨ c = 1 ∨ c = 2 ∨ c = 3 := by lia
   revert hne
   rcases hc' with rfl | rfl | rfl | rfl <;> cases x.first <;> decide
 
@@ -40,7 +40,7 @@ theorem nfirst_of_r12_r8 {V : Tables2} {cap : Nat} {pre : Array DeclH} {x : RArg
     x.first = false := by
   subst h
   unfold RArgs.fl at he
-  have hc' : c = 0 ∨ c = 1 ∨ c = 2 ∨ c = 3 := by omega
+  have hc' : c = 0 ∨ c = 1 ∨ c = 2 ∨ c = 3 := by lia
   revert he
   rcases hc' with rfl | rfl | rfl | rfl <;> cases x.first <;> decide
 
@@ -55,10 +55,10 @@ omit [XHost] in
 theorem idx_cls_r8 {f c d : Nat} (hc : c < 4) (hd : d < 4) (hf : f < 4)
     (h : BitVec.setWidth 32 (BitVec.ofNat 64 (c + 256 * f)) &&& 3#32 = BitVec.setWidth 32 (BitVec.ofNat 64 d)) :
     c = d := by
-  have hc' : c = 0 ∨ c = 1 ∨ c = 2 ∨ c = 3 := by omega
-  have hd' : d = 0 ∨ d = 1 ∨ d = 2 ∨ d = 3 := by omega
+  have hc' : c = 0 ∨ c = 1 ∨ c = 2 ∨ c = 3 := by lia
+  have hd' : d = 0 ∨ d = 1 ∨ d = 2 ∨ d = 3 := by lia
   revert h
   rcases hc' with rfl | rfl | rfl | rfl <;> rcases hd' with rfl | rfl | rfl | rfl <;>
-    rcases (by omega : f = 0 ∨ f = 1 ∨ f = 2 ∨ f = 3) with rfl | rfl | rfl | rfl <;> decide
+    rcases (by lia : f = 0 ∨ f = 1 ∨ f = 2 ∨ f = 3) with rfl | rfl | rfl | rfl <;> decide
 
 end ConLecheX86.F2.Prove.F1.Gap.PgL

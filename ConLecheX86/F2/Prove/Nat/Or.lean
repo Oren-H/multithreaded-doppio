@@ -11,7 +11,7 @@ namespace ConLecheX86.F2.Prove.Nat.Or
 variable [XHost]
 
 /-- **`nat_or` meets its contract at the text.** -/
-theorem nat_or_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.nat_or k) :
+theorem nat_or_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.nat_or k) :
     ConLecheX86.Prove.Nat.Or.natOrC.Meets 0 (Kraken.Labels.label! "nat_or") :=
   OrRun.nat_or_meets_code (OrRun.code_eq_text ▸ hk)
 

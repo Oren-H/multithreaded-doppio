@@ -29,7 +29,7 @@ theorem lo32_read {w : BitVec 64} {v : Nat} (h : ConLecheX86.Prove.Store.fld w 0
   simp only [ConLecheX86.Prove.Store.fld] at h
   simp only [BitVec.toNat_setWidth]
   have := w.isLt
-  omega
+  lia
 
 inductive Cut where
   | entry

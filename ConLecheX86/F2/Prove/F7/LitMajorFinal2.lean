@@ -38,7 +38,7 @@ theorem lit_major_to_ctor_meets_code {k : Nat} (hk : XInfixAt code k) (n : Nat) 
     (hT : TFree V) (hS : NatSlotRuns V) :
     (ConLecheX86.F2.Prove.F7.litMajorC V K n).Meets 0 (Kraken.Labels.label! "lit_major_to_ctor") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   simp only [ConLecheX86.F2.Prove.F7.litMajorC, ConLecheX86.F2.Prove.F7.rmC, KnotWords, LimitCell, FuelCell,
     TowerCell, BitVec.sub_zero, memRegion_zero, emp_sepConj] at hmem

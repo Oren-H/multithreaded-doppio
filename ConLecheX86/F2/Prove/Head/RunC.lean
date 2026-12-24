@@ -92,7 +92,7 @@ theorem wm_run_entry {k : Nat} (hk : XInfixAt code_wm_run k) {n m m1 : Nat} (hmn
     (nr : Nat) :
     (wmRunC L W K C nr n m1).Meets 0 (Kraken.Labels.label! "wm_run") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   obtain ⟨h14, h15, ⟨hdi, hsi, hdx, hl, h0, hwant⟩, hrep, hφ, hφt, hslack, hneed⟩ := hargs
   obtain ⟨hka, -, harea⟩ := hacc
@@ -138,7 +138,7 @@ theorem wm_run_entry {k : Nat} (hk : XInfixAt code_wm_run k) {n m m1 : Nat} (hmn
   have hg' : t.regs.rsp.toBitVec.ult x.lim = false := Bool.eq_false_iff.mpr hg
   by_cases hrm : (hs.stk x.x).top.toNat + 24880 ≤ (hs.stk x.x).lim.toNat
   case neg =>
-    have hno := hroom.no (e := x.e) (k := K x.fe n x.e) hrep (by omega) hstop
+    have hno := hroom.no (e := x.e) (k := K x.fe n x.e) hrep (by lia) hstop
     refine (eCuts (fun q => q.regs = t.regs ∧ q.df = false) (SepProp.Satisfies ((t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       (hs.kRest x.S x.B x.x ∗ (((t.regs.r14.toBitVec + 680#64) ↦₆₄ (hs.stk x.x).top) ∗ ((t.regs.r14.toBitVec + 688#64) ↦₆₄ (hs.stk x.x).lim) ∗
         memRegion (hs.stk x.x).top ((hs.stk x.x).lim.toNat - (hs.stk x.x).top.toNat))) ∗
@@ -163,7 +163,7 @@ theorem wm_run_entry {k : Nat} (hk : XInfixAt code_wm_run k) {n m m1 : Nat} (hmn
     case ht => rename_i h1; exact absurd (h1.symm.trans hold.h) (by decide)
     · rename_i h1 h2
       rw [BitVec.ult_eq_decide, decide_eq_false_iff_not, Nat.not_lt] at h2
-      have h3 : ((hs.stk x.x).top + 24880#64).toNat = (hs.stk x.x).top.toNat + 24880 := by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+      have h3 : ((hs.stk x.x).top + 24880#64).toNat = (hs.stk x.x).top.toNat + 24880 := by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
       exact absurd (h3 ▸ h2) hrm
     · refine exit_end fun mm hm => wmRunC.out_ret none x.σ x.x x.φ rfl (by first | rfl | exact hdf) ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ Kept.intro
         ⟨⟨?_, rfl, hrep, KGeom.refl _, Store.Ext.refl _, Nat.le_refl _, KPadsKept.refl _ _⟩, fun _ _ _ h => by cases h⟩ ?_
@@ -183,7 +183,7 @@ theorem wm_run_entry {k : Nat} (hk : XInfixAt code_wm_run k) {n m m1 : Nat} (hmn
     have hal8' : b.toNat % 8 = 0 := by rw [hb]; exact hal8
     have hlimN : b.toNat + 24880 < 2 ^ 64 := Nat.lt_of_le_of_lt hrm (hs.stk x.x).lim.isLt
     have hlimb := (hs.stk x.x).lim.isLt
-    have hbN : (b + 24880#64).toNat = b.toNat + 24880 := by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    have hbN : (b + 24880#64).toNat = b.toNat + 24880 := by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
     obtain ⟨w, A, l1, l2, l3, hmem2⟩ : ∃ (w : HW) (A : Area), A.hp.length = 2048 ∧ A.rc.length = 4140 ∧ A.nx = Area.recLo ∧
         (t.dmem ⊨ (HwC b w ∗ AreaC b A) ∗ ((t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ hs.kRest x.S x.B x.x ∗ ((t.regs.r14.toBitVec + 680#64) ↦₆₄ b) ∗
           ((t.regs.r14.toBitVec + 688#64) ↦₆₄ (hs.stk x.x).lim) ∗ memRegion (b + 24880#64) ((hs.stk x.x).lim.toNat - (b + 24880#64).toNat) ∗
@@ -237,8 +237,8 @@ theorem wm_run_entry {k : Nat} (hk : XInfixAt code_wm_run k) {n m m1 : Nat} (hmn
       intro v f σ' x' φ' q h
       obtain ⟨hgeo, hstk'⟩ := hs.kgeom_setTop h.geom
       rw [← hb] at hgeo
-      obtain ⟨σ2, hlv, hst2, hrep2⟩ := hroom.back (e := x.e) (k := K x.fe n x.e) (b := b) h.rep (by rw [hstk']) (by omega)
-        (by rw [hstk']; show (b + 24880#64).toNat ≤ (hs.stk x.x).lim.toNat; omega)
+      obtain ⟨σ2, hlv, hst2, hrep2⟩ := hroom.back (e := x.e) (k := K x.fe n x.e) (b := b) h.rep (by rw [hstk']) (by lia)
+        (by rw [hstk']; show (b + 24880#64).toNat ≤ (hs.stk x.x).lim.toNat; lia)
       have hrunH : wmRunHF2 L (runPA K C n x.fe x.e x.a.toRunA) x.a.t x.σ = .ok (some (v, f), σ2) := by
         unfold wmRunHF2 wmRunGF2
         rw [runBind (show (runPA K C n x.fe x.e x.a.toRunA).C.enter x.σ = _ from hen)]
@@ -266,14 +266,14 @@ theorem wm_run_entry {k : Nat} (hk : XInfixAt code_wm_run k) {n m m1 : Nat} (hmn
       (((t.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim) ∗ ((t.regs.r14.toBitVec + 64#64) ↦₆₄ BitVec.ofNat 64 x.φ) ∗
         ((t.regs.r14.toBitVec + 1240#64) ↦₆₄ BitVec.ofNat 64 x.e.toNat)) ∗ (memRegion x.lo (t.regs.rsp.toBitVec.toNat - 40 - x.lo.toNat) ∗
         memRegion (t.regs.rsp.toBitVec - 40#64) 40) ∗ R)))).runs_label (fun _ => ?_) () rfl
-      ⟨rfl, hdf⟩ (by have h1 := hmem2; rw [memRegion_split_below (n := 40) (show x.lo.toNat + 40 ≤ t.regs.rsp.toBitVec.toNat by omega), sepConj_comm (memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 40) 40)] at h1; exact h1)
+      ⟨rfl, hdf⟩ (by have h1 := hmem2; rw [memRegion_split_below (n := 40) (show x.lo.toNat + 40 ≤ t.regs.rsp.toBitVec.toNat by lia), sepConj_comm (memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 40) 40)] at h1; exact h1)
     xenter hk
     obtain ⟨rg, z, st, df, dm⟩ := s
     obtain ⟨hr, hd⟩ := hpre
     dsimp only at hr hd
     subst hr; subst hd
     simp only [HwC] at hmem ⊢
-    obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by show x.lo.toNat + 40 ≤ t.regs.rsp.toBitVec.toNat; omega)
+    obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by show x.lo.toNat + 40 ≤ t.regs.rsp.toBitVec.toNat; lia)
     have hold : Held (x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat ∧ t.regs.rsp.toBitVec.ult x.lim = false) := ⟨hge, hg'⟩
     have holdN : Held ((b + 24880#64).toNat ≤ (hs.stk x.x).lim.toNat) := ⟨by rw [hbN]; exact hrm⟩
     clear hl63 hslow hal8 hal8' hlimN hlimb hbN hge hg hg'
@@ -286,10 +286,10 @@ theorem wm_run_entry {k : Nat} (hk : XInfixAt code_wm_run k) {n m m1 : Nat} (hmn
         have h1 := (live_facts hrep.1 hl).2.2.2.2
         have h2 : t.regs.rdi.toBitVec.toNat = x.a.t := hdi
         simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat, h2]
-        omega
+        lia
       · show mm ⊨ Mem y R ra t b g
         have h40 : (t.regs.rsp.toBitVec - 40#64).toNat = t.regs.rsp.toBitVec.toNat - 40 := by
-          have := hold.h.1; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+          have := hold.h.1; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
         simp only [Mem, HwC, WFrame, y, g, w1, wmStart]
         rw [h40]
         rw [hs.kcells_raised, hkw]
@@ -298,7 +298,7 @@ theorem wm_run_entry {k : Nat} (hk : XInfixAt code_wm_run k) {n m m1 : Nat} (hmn
         xent
     · have h2 : (hs.stk x.x).lim.ult (b + 24880#64) = true := by assumption
       rw [BitVec.ult_eq_decide, decide_eq_true_eq] at h2
-      exact absurd holdN.h (by omega)
+      exact absurd holdN.h (by lia)
 
 /-- **`wm_run` meets its contract.** -/
 theorem wm_run_meets {k : Nat} (hk : XInfixAt code_wm_run k) {n m : Nat} (hmn : m ≤ n) (hreg : Regions L hs K C wm n m) (hroom : RoomOK hs C)

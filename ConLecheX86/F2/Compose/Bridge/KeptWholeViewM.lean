@@ -48,6 +48,22 @@ def keptTailWM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S : BitVec 64) (k :
     ConLecheX86.Prove.Nat.Node.BoolCells S k.bt k.bf ∗ k.lbvI.cells S ∗ ((S + 3840#64) ↦₆₄ k.irK48) ∗
     ConLecheX86.F2.Prove.Kept.MemoTable.tblNoHome S k.mem
 
+def keptTailWML (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S : BitVec 64) (k : ConLecheX86.F2.Prove.View.KeptW) :
+    SepProp :=
+  LitCell S k.lr ∗ DCells S oRuleB oRuleM oRuleS k.rule ∗ DCells S oLeqvB oLeqvM oLeqvS k.leqv ∗
+    ((S + 928#64) ↦₆₄ k.wb) ∗ ((S + 532#64) ↦₃₂ k.gen) ∗ (k.wb ↦₆₄* k.walk) ∗
+    ((S + 448#64) ↦₆₄ k.irTop) ∗ ((S + 456#64) ↦₆₄ k.irK) ∗ ((S + 464#64) ↦₃₂ k.irOne) ∗
+    ((S + 472#64) ↦₆₄ k.ilTop) ∗ ((S + 480#64) ↦₆₄ k.ilK) ∗
+    ConLecheX86.Prove.Nat.Node.LimbCells S (ConLecheX86.Prove.View.WholeM.limbW M.toLMap S) k.lsp ∗
+    ConLecheX86.Prove.Nat.Node.BoolCells S k.bt k.bf ∗ k.lbvI.cells S ∗ ((S + 3840#64) ↦₆₄ k.irK48) ∗
+    ConLecheX86.F2.Prove.Kept.MemoTable.tblNoLen S k.mem
+
+omit [XHost] in
+theorem keptTailWM_len (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S : BitVec 64) (k : ConLecheX86.F2.Prove.View.KeptW) :
+    keptTailWM M S k = (((S + 3888#64) ↦₃₂ k.mem.fr.len) ∗ keptTailWML M S k) := by
+  unfold keptTailWM keptTailWML ConLecheX86.F2.Prove.Kept.MemoTable.tblNoHome
+  ac_rfl
+
 omit [XHost] in
 theorem keptCellsW_krelM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S B : BitVec 64)
     (k : ConLecheX86.F2.Prove.View.KeptW) :
@@ -70,7 +86,7 @@ theorem keptMore_putStepM {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {fe : Env
   have eLs : σ'.lsimp = σ.lsimp := by rw [hσ]
   have eTy : σ'.constTy = σ.constTy := by rw [hσ]
   have eVal : σ'.constVal = σ.constVal := by rw [hσ]
-  have eRB : σ'.ruleBody = σ.ruleBody := by rw [hσ]; rfl
+  have eRB : σ'.RuleHas = σ.RuleHas := by rw [hσ]; rfl
   have eMax : σ'.maxNatSize = σ.maxNatSize := by rw [hσ]
   exact
     { live := hl
@@ -107,7 +123,7 @@ theorem keptOKW_bumpM {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {L2 : Lim2} {
     (hk : ConLecheX86.F2.Prove.View.WholeM.keptOKW M L2 fe img k σ) (hb : fe'.base = fe.base) (hw : fe'.wk = fe.wk)
     (hlb : k.l.gen + 1 + fe'.ovl.length ≤ LM_GEN_LIMIT + C_OVL)
     (hnb : k.mem.fr.home.num + 1 + fe'.ovl.length ≤ ConLecheX86.Hand.Kept.FrHome.NUM_LIMIT + C_OVL) (ho : fe'.ovl.length ≤ C_OVL) :
-    ConLecheX86.F2.Prove.View.WholeM.keptOKW M L2 fe' img { k with l := { k.l with gen := k.l.gen + 1 }, mem := k.mem.setHome (riseH k.mem.fr.home) }
+    ConLecheX86.F2.Prove.View.WholeM.keptOKW M L2 fe' img { k with l := { k.l with gen := k.l.gen + 1 }, mem := (k.mem.setHome (riseH k.mem.fr.home)).setLen (BitVec.ofNat 32 fe'.ovl.length) }
       { σ with lgen := σ.lgen + 1 } := by
   obtain ⟨h1, h2⟩ := hk
   have hlt : σ.lgen + 1 < 2 ^ LM_GEN_BITS := by
@@ -115,12 +131,12 @@ theorem keptOKW_bumpM {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {L2 : Lim2} {
     have hg : k.l.gen = σ.lgen := h1.lrel.gen
     simp only [LM_GEN_LIMIT, C_OVL] at h
     simp only [LM_GEN_BITS]
-    omega
+    lia
   have hm := h2.of_view hb hw
   exact
     ⟨{ krel := ⟨ConLecheX86.F2.Prove.Kept.T12Rel.grow h1.krel.t12 rfl rfl rfl rfl (Store.Ext.refl _)
           (fun _ _ _ => ⟨rfl, rfl⟩) (fun _ h h' => absurd h h'), ConLecheX86.Prove.Kept.XRel.congr h1.krel.x rfl rfl rfl,
-          ConLecheX86.Prove.Kept.PairRel.bump h1.krel.pair (by simp only [ConLecheX86.Hand.Kept.FrHome.NUM_LIMIT, C_OVL] at hnb; omega)⟩
+          ConLecheX86.Prove.Kept.PairRel.bump h1.krel.pair (by simp only [ConLecheX86.Hand.Kept.FrHome.NUM_LIMIT, C_OVL] at hnb; lia)⟩
        t89 := ⟨h1.t89.ty, h1.t89.val, h1.t89.tydom, h1.t89.valdom⟩
        t11 := ⟨h1.t11.simp, h1.t11.dom, h1.t11.lnz⟩
        side := SideRel.congr h1.side rfl rfl rfl
@@ -130,7 +146,7 @@ theorem keptOKW_bumpM {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {L2 : Lim2} {
        stamps := h1.stamps
        lrel := LocRel.bumpImg h1.lrel rfl rfl rfl hlt
        lbound := hlb
-       hbound := ⟨hnb, ho⟩
+       hbound := ⟨hnb, ho, rfl⟩
        lbvLen := h1.lbvLen
        lbvFit := h1.lbvFit
        lbvOK := h1.lbvOK
@@ -139,51 +155,53 @@ theorem keptOKW_bumpM {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {L2 : Lim2} {
      { live := hm.live, llive := LocLive.of_loc hm.llive rfl (Store.Ext.refl _), wfit := hm.wfit,
        lsBack := hm.lsBack, liveT89 := hm.liveT89, liveRB := hm.liveRB,
        maxNat := hm.maxNat, limbLen := hm.limbLen, bools := hm.bools, lit := hm.lit, res := hm.res,
-       lrHi := hm.lrHi, mem := hm.mem.bumpLgen.setHome _ }⟩
+       lrHi := hm.lrHi, mem := (hm.mem.bumpLgen.setHome _).setLen _ }⟩
 
 omit [XHost] in
 /-- A bump keeps the kept tables' places. -/
-theorem keptGeomW_rise (k : ConLecheX86.F2.Prove.View.KeptW) {g : Nat} :
-    ConLecheX86.F2.Prove.View.keptGeomW k { k with l := { k.l with gen := g }, mem := k.mem.setHome (riseH k.mem.fr.home) } :=
+theorem keptGeomW_rise (k : ConLecheX86.F2.Prove.View.KeptW) {g : Nat} {w : BitVec 32} :
+    ConLecheX86.F2.Prove.View.keptGeomW k { k with l := { k.l with gen := g }, mem := (k.mem.setHome (riseH k.mem.fr.home)).setLen w } :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
-    ConLecheX86.F2.Prove.Kept.MemoTable.MemSame.setHome _ rfl rfl⟩
+    (ConLecheX86.F2.Prove.Kept.MemoTable.MemSame.setHome _ rfl rfl).trans (ConLecheX86.F2.Prove.Kept.MemoTable.MemSame.setLen _ _)⟩
 
 theorem keptOKW_pushBumpM {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {L2 : Lim2} {fe : EnvV} {img : StoreImg2}
     {k : ConLecheX86.F2.Prove.View.KeptW} {σ : RState} (c : CInfoH)
     (hk : ConLecheX86.F2.Prove.View.WholeM.keptOKW M L2 fe img k σ) (hg : k.l.gen < LM_GEN_LIMIT)
     (hnl : k.mem.fr.home.num < ConLecheX86.Hand.Kept.FrHome.NUM_LIMIT)
     (hn : fe.ovl.length < C_OVL) :
-    ConLecheX86.F2.Prove.View.WholeM.keptOKW M L2 (fe.pushOvl c) img { k with l := { k.l with gen := k.l.gen + 1 }, mem := k.mem.setHome (riseH k.mem.fr.home) }
+    ConLecheX86.F2.Prove.View.WholeM.keptOKW M L2 (fe.pushOvl c) img
+      { k with l := { k.l with gen := k.l.gen + 1 }, mem := (k.mem.setHome (riseH k.mem.fr.home)).setLen (BitVec.ofNat 32 (fe.pushOvl c).ovl.length) }
       { σ with lgen := σ.lgen + 1 } :=
   keptOKW_bumpM hk rfl rfl (by
     show k.l.gen + 1 + (c :: fe.ovl).length ≤ LM_GEN_LIMIT + C_OVL
     simp only [List.length_cons]
-    omega) (by
+    lia) (by
     show k.mem.fr.home.num + 1 + (c :: fe.ovl).length ≤ ConLecheX86.Hand.Kept.FrHome.NUM_LIMIT + C_OVL
     simp only [List.length_cons]
-    omega) (by
+    lia) (by
     show (c :: fe.ovl).length ≤ C_OVL
     simp only [List.length_cons]
-    omega)
+    lia)
 
 theorem keptOKW_popBumpM {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {L2 : Lim2} {fe : EnvV} {img : StoreImg2}
     {k : ConLecheX86.F2.Prove.View.KeptW} {σ : RState} (v : Nat)
     (hk : ConLecheX86.F2.Prove.View.WholeM.keptOKW M L2 fe img k σ) (hv : v < fe.ovl.length) :
-    ConLecheX86.F2.Prove.View.WholeM.keptOKW M L2 (fe.popOvlTo v) img { k with l := { k.l with gen := k.l.gen + 1 }, mem := k.mem.setHome (riseH k.mem.fr.home) }
+    ConLecheX86.F2.Prove.View.WholeM.keptOKW M L2 (fe.popOvlTo v) img
+      { k with l := { k.l with gen := k.l.gen + 1 }, mem := (k.mem.setHome (riseH k.mem.fr.home)).setLen (BitVec.ofNat 32 (fe.popOvlTo v).ovl.length) }
       { σ with lgen := σ.lgen + 1 } :=
   keptOKW_bumpM hk rfl rfl (by
     have hb := hk.1.lbound
     show k.l.gen + 1 + (fe.ovl.drop (fe.ovl.length - v)).length ≤ LM_GEN_LIMIT + C_OVL
     simp only [List.length_drop]
-    omega) (by
+    lia) (by
     have hb := hk.1.hbound.1
     show k.mem.fr.home.num + 1 + (fe.ovl.drop (fe.ovl.length - v)).length ≤ ConLecheX86.Hand.Kept.FrHome.NUM_LIMIT + C_OVL
     simp only [List.length_drop]
-    omega) (by
-    have hb := hk.1.hbound.2
+    lia) (by
+    have hb := hk.1.hbound.2.1
     show (fe.ovl.drop (fe.ovl.length - v)).length ≤ C_OVL
     simp only [List.length_drop]
-    omega)
+    lia)
 
 def wholeKeptKRelM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
     (L : ConLecheX86.F2.Prove.View.WholeLaws L2) :
@@ -199,7 +217,11 @@ def wholeKeptKRelM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
   krel hk := hk.1.krel
   lrel hk := hk.1.lrel
   lbound hk := hk.1.lbound
-  hbound hk := hk.1.hbound
+  lenW k := k.mem.fr.len
+  lenRest S _ k := keptTailWML M S k
+  lenCells S _ k := keptTailWM_len M S k
+  lenOK hk := hk.1.hbound.2.2
+  hbound hk := ⟨hk.1.hbound.1, hk.1.hbound.2.1⟩
   live hk := hk.2.live
   llive hk := hk.2.llive
   acc ha := ⟨ha.1, ha.2.1, ha.2.2.1, ha.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, ha.2.2.2.2.2.2.2.2.2.1, ha.2.2.2.2.2.2.2.2.2.2.2.1, ha.2.2.2.2.2.2.2.2.2.2.2.2.1⟩

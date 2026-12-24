@@ -26,17 +26,6 @@ structure IdKeep (a b : IdImg) : Prop where
   tab : a.tab.Le b.tab
   xl : b.xl = a.xl
 
-/-- A call that returns the image it was given keeps it. -/
-theorem IdKeep.refl' (a : IdImg) : IdKeep a a := ⟨rfl, rfl, rfl, rfl, .refl _, rfl⟩
-
-theorem IdKeep.trans' {a b c : IdImg} (h1 : IdKeep a b) (h2 : IdKeep b c) : IdKeep a c where
-  nm := h2.nm.trans h1.nm
-  lv := h2.lv.trans h1.lv
-  ex := h2.ex.trans h1.ex
-  cap := h2.cap.trans h1.cap
-  tab := h1.tab.trans h2.tab
-  xl := h2.xl.trans h1.xl
-
 /-- **The id maps' places kept over a part of the reading in which the expressions' masks may be taken away**: the arrays stay at their addresses, the table of the level names only grows, and
 the two words are what they were or the masks are gone (`XlKeep`). What calls no `ps_id` keeps more: `IdKeep`. -/
 structure IdKeepW (a b : IdImg) : Prop where

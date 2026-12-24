@@ -78,11 +78,11 @@ theorem ls_facts {st : Store} {us : List (BitVec 32)} (hwf : st.WF2) (har : Aren
     have h1 := congrArg BitVec.toNat hf.1
     rw [ConLecheX86.Prove.Store.toNat_u64AtU, BitVec.toNat_ofNat] at h1
     have h0 := (us.getD (h + 2) 0).isLt
-    refine ⟨by omega, ?_, hfit⟩
+    refine ⟨by lia, ?_, hfit⟩
     apply BitVec.eq_of_toNat_eq
     rw [BitVec.toNat_ofNat, show (0#32 : BitVec 32) = 0 from rfl]
-    have : vs.length % 2 ^ 64 = vs.length := Nat.mod_eq_of_lt (by omega)
-    omega
+    have : vs.length % 2 ^ 64 = vs.length := Nat.mod_eq_of_lt (by lia)
+    lia
 
 section Records
 
@@ -112,6 +112,6 @@ theorem addr_ls4 (B I : BitVec 64) (n : Nat) (hI : I.toNat = n) :
     B + I * 4#64 + 16#64 = B + BitVec.ofNat 64 (4 * n + 16) := by
   rw [BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hI]
-  have := I.isLt; omega
+  have := I.isLt; lia
 
 end ConLecheX86.F2.Prove.F11.G4T.CtorAt

@@ -67,7 +67,7 @@ theorem field0A_of_eC {T : Tables2} {l : Int64} (hP : PinsCIR A T) (h : fieldC.M
     · show t.regs.rdi.toBitVec.toNat % 2 ^ 32 = a.T
       rw [h1]; exact Nat.mod_eq_of_lt hT
     · show t.regs.rsi.toBitVec.toNat % 2 ^ 32 = a.p
-      rw [h3, BitVec.toNat_ofNat]; omega
+      rw [h3, BitVec.toNat_ofNat]; lia
     · show t.regs.rdx.toBitVec.toNat % 2 ^ 32 = a.b
       rw [h5]; exact Nat.mod_eq_of_lt hb
     · show t.regs.rcx.toBitVec.toNat % 2 ^ 32 = (fldA a).k

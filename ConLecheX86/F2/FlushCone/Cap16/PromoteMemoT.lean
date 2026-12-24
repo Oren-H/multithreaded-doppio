@@ -30,7 +30,7 @@ theorem nodesAgree_internC2 {st st' : Store} {v : Node} {h : Handle} (hi : st.in
       rw [he] at hp
       exact absurd hk (Nat.not_lt.mpr hp)
     · show st.top ≤ ConLecheX86.Model.placeU st.top v + v.units
-      omega
+      lia
 
 /-- **An entry is a promotion that changes nothing**: what `cap_promote_go` owes for the key, at the same store. -/
 theorem PromoEnt.promoted {src st : Store} {sb : Handle} {k : BitVec 64} {r : BitVec 32} (hwf : st.WF2)
@@ -103,7 +103,7 @@ theorem memT_ok_put {V : Tables2} {src : Store} {gen : BitVec 32} {wb : BitVec 6
     rw [hlen]
     show 2 * (14 * kSlots + i) + 1 < 16 * kWords
     simp only [kSlots, kWords] at *
-    omega
+    lia
   exact ⟨h1, (length_wPut ..).trans hlen, stamps_put hs _ hj _ _, memo_put hm hlen (by decide) hi he⟩
 
 end ConLecheX86.F2.Prove.Cap16

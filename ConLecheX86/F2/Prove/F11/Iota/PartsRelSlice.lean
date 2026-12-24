@@ -46,10 +46,10 @@ u32 halves. -/
 theorem segU32_halves (ws : List (BitVec 64)) (k : Nat) :
     segU32 ws k = ((halves ws).getD k 0#32).toNat := by
   have h := halves_getD ws (k / 2) (k % 2)
-  rw [show 2 * (k / 2) + k % 2 = k from by omega] at h
+  rw [show 2 * (k / 2) + k % 2 = k from by lia] at h
   rw [h, show ConLecheX86.Prove.F1.Decl.u32At ws (k / 2) (k % 2) =
       (ws.getD (k / 2 + (k % 2) / 2) 0#64).toNat / 2 ^ (32 * ((k % 2) % 2)) % 2 ^ 32 from rfl,
-    show (k % 2) / 2 = 0 from by omega, show (k % 2) % 2 = k % 2 from by omega, Nat.add_zero]
+    show (k % 2) / 2 = 0 from by lia, show (k % 2) % 2 = k % 2 from by lia, Nat.add_zero]
   simp only [segU32, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]
 
 /-! ## The slice a `SegList` occupies -/
@@ -57,7 +57,7 @@ theorem segU32_halves (ws : List (BitVec 64)) (k : Nat) :
 theorem seg_bound {base : BitVec 64} {ws : List (BitVec 64)} {a : Nat} {hs : List Handle}
     (hseg : SegList base ws a hs) (hne : hs ≠ []) : (a - base.toNat) / 4 + hs.length ≤ 2 * ws.length := by
   obtain ⟨hba, -, hin⟩ := hseg.1 hne
-  omega
+  lia
 
 /-- **The slice a `SegList` occupies IS its handles as u32 cells.** -/
 theorem slice_eq_cells {base : BitVec 64} {ws : List (BitVec 64)} {a : Nat} {hs : List Handle}
@@ -69,11 +69,11 @@ theorem slice_eq_cells {base : BitVec 64} {ws : List (BitVec 64)} {a : Nat} {hs 
   have hbd : (a - base.toNat) / 4 + hs.length ≤ 2 * ws.length := seg_bound hseg hne
   apply List.ext_getElem
   · simp only [cells32, List.length_map, List.length_take, List.length_drop, halves_length]
-    omega
+    lia
   · intro j h1 h2
     have hj : j < hs.length := by simpa [cells32] using h2
     have hlt : (a - base.toNat) / 4 + j < (halves ws).length := by
-      rw [halves_length]; omega
+      rw [halves_length]; lia
     have hb : hs[j] < 2 ^ 32 := seg_lt hseg hj
     refine BitVec.eq_of_toNat_eq ?_
     have hg : (((halves ws).drop ((a - base.toNat) / 4)).take hs.length)[j]'h1
@@ -133,7 +133,7 @@ theorem seg_addr {base : BitVec 64} {ws : List (BitVec 64)} {a : Nat} {hs : List
   have hbl := base.isLt
   refine BitVec.eq_of_toNat_eq ?_
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat, hr]
-  rw [Nat.mod_eq_of_lt (show 4 * ((a - base.toNat) / 4) < 2 ^ 64 by omega)]
-  omega
+  rw [Nat.mod_eq_of_lt (show 4 * ((a - base.toNat) / 4) < 2 ^ 64 by lia)]
+  lia
 
 end ConLecheX86.F2.Prove.F11.Iota.PartsRelSlice

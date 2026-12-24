@@ -56,7 +56,7 @@ def InRun (R : SepProp) (ra : Int64) (t : MachineData) : Prop :=
 omit [XHost] in
 theorem low_split (T : BitVec 64) : memRegion (T - 80#64) 40 = memRegion (T - 80#64) 32 ∗ memRegion (T - 48#64) 8 := by
   have h := memRegion_split (T - 80#64) 32 8 (by decide)
-  rw [show T - 80#64 + BitVec.ofNat 64 32 = T - 48#64 by bv_omega] at h
+  rw [show T - 80#64 + BitVec.ofNat 64 32 = T - 48#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h
   exact h
 
 /-- The facts of the call behind the switch. -/
@@ -67,7 +67,7 @@ theorem base_off {y : IdA} {t s : MachineData} {n : Nat} (B : Base y t s n) (ho 
   rw [hg] at a6
   have hF := a6.off_ids hO.room
   have hl : ∀ κ, 1 ≤ κ → κ ≤ 3 → cntAt y.ids κ ≤ y.ids.cap + y.ids.xl := hF.le
-  exact ⟨⟨a1, a2, a3, a4, a5, gap hF ⟨hl 1 (by omega) (by omega), Nat.le_refl _⟩ ⟨hl 2 (by omega) (by omega), Nat.le_refl _⟩ ⟨hl 3 (by omega) (by omega), Nat.le_refl _⟩ (fun _ => ⟨rfl, rfl, rfl⟩),
+  exact ⟨⟨a1, a2, a3, a4, a5, gap hF ⟨hl 1 (by lia) (by lia), Nat.le_refl _⟩ ⟨hl 2 (by lia) (by lia), Nat.le_refl _⟩ ⟨hl 3 (by lia) (by lia), Nat.le_refl _⟩ (fun _ => ⟨rfl, rfl, rfl⟩),
       fun _ => ⟨.inl rfl, rfl, hO.room, fun h => absurd rfl h, fun h => absurd rfl h⟩, a8⟩,
     ⟨c1, c2, c3, c4, fun _ => WrOK.zero _⟩, B.stk, B.saved, B.df, B.kept, B.rsi, B.rdi, B.rdx, B.le, B.nolf, B.parse⟩
 
@@ -80,11 +80,11 @@ theorem r_far {k : Nat} (hk : XInfixAt code k) (hsw : mskOffC.Meets 32 (Kraken.L
   have hok := B.args.2.2.2.2.2.1
   have hcap := hok.cap
   rw [← hsp] at hstk
-  have w1 := (hstk 8 (by omega) (by omega)).2
-  have w2 := (hstk 16 (by omega) (by omega)).2
-  have w3 := (hstk 24 (by omega) (by omega)).2
-  have w4 := (hstk 32 (by omega) (by omega)).2
-  have w5 := (hstk 40 (by omega) (by omega)).2
+  have w1 := (hstk 8 (by lia) (by lia)).2
+  have w2 := (hstk 16 (by lia) (by lia)).2
+  have w3 := (hstk 24 (by lia) (by lia)).2
+  have w4 := (hstk 32 (by lia) (by lia)).2
+  have w5 := (hstk 40 (by lia) (by lia)).2
   clear hstk
   rw [← h14] at hS
   have hrS := RdOK.of_wr hS
@@ -113,13 +113,13 @@ theorem r_far {k : Nat} (hk : XInfixAt code k) (hsw : mskOffC.Meets 32 (Kraken.L
     have B' := base_off B ho hg
     rw [hg] at hok
     xcallHe hsw with (y.ids : IdImg) (frame := f)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [mskOffC, IdCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       rw [low_split, ← hsp]
       xnormt
       xent
-    case hal => rw [← hsp] at hal; bv_omega
+    case hal => rw [← hsp] at hal; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => exact B.df
     case hargs => exact hO
     case hacc => exact ⟨hS, hxm⟩
@@ -127,7 +127,7 @@ theorem r_far {k : Nat} (hk : XInfixAt code k) (hsw : mskOffC.Meets 32 (Kraken.L
       obtain ⟨hr, hw⟩ := hs80
       rw [← hsp] at hr hw
       show StackAt 32 (s.regs.rsp.toBitVec - 40#64 - 8#64)
-      exact ⟨hr.within (by bv_omega), hw.within (by bv_omega)⟩
+      exact ⟨hr.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)), hw.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))⟩
     case hend => intro ra' a' s' hends _; exact hends.elim
     case hret =>
       intro s' hres
@@ -145,8 +145,8 @@ theorem r_far {k : Nat} (hk : XInfixAt code k) (hsw : mskOffC.Meets 32 (Kraken.L
         have h0 := offIds_zero hx hO.xlen
         rw [hx, Nat.add_zero] at e8 e9 e10
         xcut (.inn lng n (y.F.setBounds (BitVec.ofNat 64 y.ids.cap) (BitVec.ofNat 64 y.ids.cap) (BitVec.ofNat 64 y.ids.cap)) (gapFars y.ids.cap y.ids.cap y.ids.cap))
-        · refine ⟨⟨⟨B.args, B.acc, B.stk, B.saved, rfl, B.kept, esi.trans B.rsi, edi.trans B.rdi, ?_, B.le, B.nolf, B.parse⟩, hrsp _ rfl, ⟨gap hok ⟨hc 1 (by omega) (by omega), Nat.le_refl _⟩
-            ⟨hc 2 (by omega) (by omega), Nat.le_refl _⟩ ⟨hc 3 (by omega) (by omega), Nat.le_refl _⟩ (fun _ => ⟨rfl, rfl, rfl⟩), rfl, rfl, fun h => by rw [ho] at h; cases h⟩⟩, ?_, hkind⟩
+        · refine ⟨⟨⟨B.args, B.acc, B.stk, B.saved, rfl, B.kept, esi.trans B.rsi, edi.trans B.rdi, ?_, B.le, B.nolf, B.parse⟩, hrsp _ rfl, ⟨gap hok ⟨hc 1 (by lia) (by lia), Nat.le_refl _⟩
+            ⟨hc 2 (by lia) (by lia), Nat.le_refl _⟩ ⟨hc 3 (by lia) (by lia), Nat.le_refl _⟩ (fun _ => ⟨rfl, rfl, rfl⟩), rfl, rfl, fun h => by rw [ho] at h; cases h⟩⟩, ?_, hkind⟩
           · show s'.regs.rdx.toBitVec = _; rw [edx]; exact B.rdx
           · unfold Key at hkey ⊢; dsimp only; rw [eax]; exact hkey
         · simp only [mskOffC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64] at hm
@@ -174,7 +174,7 @@ theorem r_far {k : Nat} (hk : XInfixAt code k) (hsw : mskOffC.Meets 32 (Kraken.L
     obtain ⟨ho, -⟩ := hown hg
     rw [hg] at hok
     xcut (.inn lng n (y.F.setBounds (BitVec.ofNat 64 y.ids.nn) (BitVec.ofNat 64 y.ids.nl) (BitVec.ofNat 64 y.ids.ne)) (gapFars y.ids.nn y.ids.nl y.ids.ne))
-    · exact ⟨⟨⟨B.args, B.acc, B.stk, B.saved, by first | rfl | exact B.df, B.kept, B.rsi, B.rdi, B.rdx, B.le, B.nolf, B.parse⟩, hrsp _ rfl, ⟨gap hok ⟨Nat.le_refl _, hc 1 (by omega) (by omega)⟩ ⟨Nat.le_refl _, hc 2 (by omega) (by omega)⟩ ⟨Nat.le_refl _, hc 3 (by omega) (by omega)⟩
+    · exact ⟨⟨⟨B.args, B.acc, B.stk, B.saved, by first | rfl | exact B.df, B.kept, B.rsi, B.rdi, B.rdx, B.le, B.nolf, B.parse⟩, hrsp _ rfl, ⟨gap hok ⟨Nat.le_refl _, hc 1 (by lia) (by lia)⟩ ⟨Nat.le_refl _, hc 2 (by lia) (by lia)⟩ ⟨Nat.le_refl _, hc 3 (by lia) (by lia)⟩
         (fun e => by rw [e] at hmask; exact absurd hmask (by decide)), rfl, rfl, fun h => by rw [ho] at h; cases h⟩⟩, hkey, hkind⟩
     · simp only [M2, Core, GCells, IdCells, FarCells, ConLecheX86.Hand.Prove.F1.Far.FarImg.words, ConLecheX86.Hand.Prove.F1.Far.FarImg.setBounds, show gapWord true = 1#32 from rfl]
       rw [← hsp, ← h14, ← h8, ← h9, ← h10, ← h11]
@@ -186,14 +186,14 @@ theorem r_out {k : Nat} (hk : XInfixAt code k) (y : IdA) (R : SepProp) (ra : Int
   xenter hk
   obtain ⟨B, hsp, hgood, hax⟩ := hpre
   obtain ⟨hstk, hrT, hS, h14⟩ := accs B
-  have hT : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 32#64 := by rw [hsp]; bv_omega
-  have e8 : t.regs.rsp.toBitVec - 8#64 = s.regs.rsp.toBitVec + 24#64 := by rw [hsp]; bv_omega
-  have e16 : t.regs.rsp.toBitVec - 16#64 = s.regs.rsp.toBitVec + 16#64 := by rw [hsp]; bv_omega
-  have e24 : t.regs.rsp.toBitVec - 24#64 = s.regs.rsp.toBitVec + 8#64 := by rw [hsp]; bv_omega
-  have r1 := (hstk 8 (by omega) (by omega)).1
-  have r2 := (hstk 16 (by omega) (by omega)).1
-  have r3 := (hstk 24 (by omega) (by omega)).1
-  have r4 := (hstk 32 (by omega) (by omega)).1
+  have hT : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 32#64 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e8 : t.regs.rsp.toBitVec - 8#64 = s.regs.rsp.toBitVec + 24#64 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e16 : t.regs.rsp.toBitVec - 16#64 = s.regs.rsp.toBitVec + 16#64 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e24 : t.regs.rsp.toBitVec - 24#64 = s.regs.rsp.toBitVec + 8#64 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have r1 := (hstk 8 (by lia) (by lia)).1
+  have r2 := (hstk 16 (by lia) (by lia)).1
+  have r3 := (hstk 24 (by lia) (by lia)).1
+  have r4 := (hstk 32 (by lia) (by lia)).1
   clear hstk
   rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 8 = _ from e8] at r1
   rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 16 = _ from e16] at r2
@@ -202,12 +202,12 @@ theorem r_out {k : Nat} (hk : XInfixAt code k) (y : IdA) (R : SepProp) (ra : Int
   rw [hT] at hrT
   simp only [M2]
   rw [e8, e16, e24, ← hsp]
-  have e40 : t.regs.rsp.toBitVec - 40#64 = s.regs.rsp.toBitVec - 8#64 := by rw [hsp]; bv_omega
+  have e40 : t.regs.rsp.toBitVec - 40#64 = s.regs.rsp.toBitVec - 8#64 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e40, hT]
   xrun hk
   xend
   refine back (g' := true) (F' := F) (fs' := fs) (p := p) ⟨B.args, B.acc, B.stk, B.saved, by first | rfl | exact B.df, B.kept, B.rsi, B.rdi, B.rdx, B.le, B.nolf, B.parse⟩ ?_ ⟨rfl, rfl, rfl, rfl⟩ hax hgood ?_
-  · show s.regs.rsp.toBitVec + 40#64 = _; rw [hT]; bv_omega
+  · show s.regs.rsp.toBitVec + 40#64 = _; rw [hT]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · refine Satisfies.mono M2_M1 ?_
     simp only [M2]
     rw [e8, e16, e24, ← hsp, e40, hT]

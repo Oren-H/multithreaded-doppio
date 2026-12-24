@@ -23,9 +23,9 @@ theorem region_of_words64 : ∀ (ws : List (BitVec 64)) (a : BitVec 64), 8 * ws.
   | w :: ws, a, hle => by
     rw [List.length_cons] at hle
     rw [pointsToWords64_cons, List.length_cons,
-      show 8 * (ws.length + 1) = 8 + 8 * ws.length by omega,
-      memRegion_split a 8 (8 * ws.length) (by omega)]
-    exact sepConj_mono (region_of_word64 a w) (region_of_words64 ws (a + 8#64) (by omega))
+      show 8 * (ws.length + 1) = 8 + 8 * ws.length by lia,
+      memRegion_split a 8 (8 * ws.length) (by lia)]
+    exact sepConj_mono (region_of_word64 a w) (region_of_words64 ws (a + 8#64) (by lia))
 
 /-- The same between two addresses, which is how a chain meets it. -/
 theorem region_of_words64_span (a b : BitVec 64) (ws : List (BitVec 64))
@@ -85,7 +85,7 @@ theorem arm_regain_restrict {rb rt1 rt2 r1 r2 rt3' rt3 rl : BitVec 64}
   arm_regain h1 h2 h3 h4 h5 h6 hP1 hP2 hP3 hP4 hP5 hP6
     (fun g => AvoidRW.sepConj (AvoidRW.of_noRO hG0)
       (AvoidRW.mono
-        (restrictReg_sub F hnw (Nat.le_refl _) (by omega))
+        (restrictReg_sub F hnw (Nat.le_refl _) (by lia))
         (avoidRW_restrictReg rb (rt3.toNat - rb.toNat) F g)))
     h
 

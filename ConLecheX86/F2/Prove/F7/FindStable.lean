@@ -10,7 +10,7 @@ namespace ConLecheX86.F2.Prove.Env
 theorem EnvRep.lt_of_decl {st : Store} {V : EnvV} {img : StoreImg2} {e : ConLecheX86.Prove.Env.EnvImg}
     (hr : ConLecheX86.F2.Prove.Env.EnvRep st V img e)
     {h : Handle} {k : Nat} (hk : st.declOf h = k + 1) : ∃ c, V.base.consts[k]? = some c ∧ c.cv.name = h := by
-  obtain ⟨v, hv⟩ := hr.decl_name h (by omega)
+  obtain ⟨v, hv⟩ := hr.decl_name h (by lia)
   have ho := (hr.word h v hv).2 k hk
   have hlt : k < e.off.length := by
     rcases hx : e.off[k]? with _ | o

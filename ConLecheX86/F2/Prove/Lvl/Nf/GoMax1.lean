@@ -32,13 +32,13 @@ theorem new_of_keys {σ σ' : St} {l : Level} {n : Nat} (h : σ.get l = none) (h
   rintro rfl
   rcases hk q hq with hq | hq
   · exact get_no h q hq rfl
-  · omega
+  · lia
 
 /-- The locals below the spine's node, for both loops. -/
 theorem locals_split (r : BitVec 64) : memRegion (r + 4#64) 60 = memRegion (r + 4#64) 4 ∗ memRegion (r + 8#64) 8 ∗ memRegion (r + 16#64) 48 := by
   have h1 := memRegion_split (r + 4#64) 4 56 (by decide)
   have h2 := memRegion_split (r + 8#64) 8 48 (by decide)
-  rw [show (60 : Nat) = 4 + 56 from rfl, h1, show r + 4#64 + BitVec.ofNat 64 4 = r + 8#64 by bv_omega, show (56 : Nat) = 8 + 48 from rfl, h2, show r + 8#64 + BitVec.ofNat 64 8 = r + 16#64 by bv_omega]
+  rw [show (60 : Nat) = 4 + 56 from rfl, h1, show r + 4#64 + BitVec.ofNat 64 4 = r + 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show (56 : Nat) = 8 + 48 from rfl, h2, show r + 8#64 + BitVec.ofNat 64 8 = r + 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
 
 /-- The locals of both loops are the 64 bytes. -/
 theorem fst_any (r : BitVec 64) (v : BitVec 32) : (r ↦₃₂ v) ∗ memRegion (r + 4#64) 4 ∗ memRegion (r + 8#64) 8 ∗ memRegion (r + 16#64) 48 ⊢ anyL r := by
@@ -57,16 +57,16 @@ variable [XHost]
 
 omit [XHost] in
 theorem pool_ne' {F : BitVec 64} (hF : F.toNat + 241096 < 2 ^ 64) {i : Nat} (hi : i ≤ 5200) : At (F + 33096#64) i ≠ 0#64 := by
-  have h : (F + 33096#64).toNat = F.toNat + 33096 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  exact At_ne_zero (by omega) (by omega) hi
+  have h : (F + 33096#64).toNat = F.toNat + 33096 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  exact At_ne_zero (by lia) (by lia) hi
 
 /-- A place of the pool is not address 0. -/
 theorem pool_ne {F : BitVec 64} (hF : FrameOK F) {i : Nat} (hi : i ≤ 5200) : At (F + 33096#64) i ≠ 0#64 := pool_ne' hF.top hi
 
 theorem Env.below {x : GoA} {d : Nat} {lo : BitVec 64} {t : MachineData} (h : Env x d lo t) : StackArea lo (Nf.bas t - 8#64) := by
   have h2 := h.room
-  have := h.area.below (n := 80) (by omega)
-  rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 80 = Nf.bas t - 8#64 by unfold Nf.bas; bv_omega] at this
+  have := h.area.below (n := 80) (by lia)
+  rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 80 = Nf.bas t - 8#64 by unfold Nf.bas; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
 
 section
 variable {k : Nat} (hk : XInfixAt Go.code k) (x : GoA) (d : Nat) (lo : BitVec 64) (R : SepProp) (ra : Int64) (t : MachineData)
@@ -94,7 +94,7 @@ theorem r_mfirst (hside : sideC.Meets (Kraken.Labels.label! "lvl_nf_side")) (hgo
   refine wpS_callP hside (⟨x.toAr, v.toNat, a, c⟩ : SideA) lo
     (F := ((s.regs.rsp.toBitVec + 72#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 64#64) ↦₆₄ t.regs.rbx.toBitVec) ∗ (s.regs.rsp.toBitVec ↦₃₂ v) ∗ memRegion (s.regs.rsp.toBitVec + 4#64) 4 ∗
       memRegion (s.regs.rsp.toBitVec + 8#64) 8 ∗ memRegion (s.regs.rsp.toBitVec + 16#64) 48 ∗ FrM x.F f ∗ R)
-    ?_ hdf hsa (by show lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; omega) ⟨har, h15, wide32 v, hv⟩ ?_
+    ?_ hdf hsa (by show lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; lia) ⟨har, h15, wide32 v, hv⟩ ?_
   · show _ ⊢ _ ∗ (X86WP.Heap.pointsToWords32 x.B x.us ∗ _)
     xent
   rintro - s1 ⟨g12, g13, gp, gq⟩
@@ -110,7 +110,7 @@ theorem r_mfirst (hside : sideC.Meets (Kraken.Labels.label! "lvl_nf_side")) (hgo
   refine wpS_callP hgo (⟨x.toAr, x.F, f, d, σ, s1.regs.rax.toBitVec.toNat, (side a c).1⟩ : GoA) lo
     (F := ((s.regs.rsp.toBitVec + 72#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 64#64) ↦₆₄ t.regs.rbx.toBitVec) ∗ (s.regs.rsp.toBitVec ↦₃₂ BitVec.setWidth 32 s1.regs.rdx.toBitVec) ∗
       memRegion (s.regs.rsp.toBitVec + 4#64) 4 ∗ memRegion (s.regs.rsp.toBitVec + 8#64) 8 ∗ memRegion (s.regs.rsp.toBitVec + 16#64) 48 ∗ R)
-    ?_ rfl hsa (by show lo.toNat + (80 * d + 64) + 8 ≤ s.regs.rsp.toBitVec.toNat; omega) ⟨⟨hE.fr, har, hbpF, h15, narrow_wide hp32, gp', r12', r13', hG.st, hG.ok⟩, rfl⟩ ?_
+    ?_ rfl hsa (by show lo.toNat + (80 * d + 64) + 8 ≤ s.regs.rsp.toBitVec.toNat; lia) ⟨⟨hE.fr, har, hbpF, h15, narrow_wide hp32, gp', r12', r13', hG.st, hG.ok⟩, rfl⟩ ?_
   · show _ ⊢ _ ∗ ((X86WP.Heap.pointsToWords32 x.B x.us ∗ FrM x.F f) ∗ _)
     xent
   rintro f1 s2 ⟨hL1, hres1⟩
@@ -118,7 +118,7 @@ theorem r_mfirst (hside : sideC.Meets (Kraken.Labels.label! "lvl_nf_side")) (hgo
   have hlt2 := side_lt a c
   have hdq : x.st.decodeL (BitVec.setWidth 64 (BitVec.setWidth 32 s1.regs.rdx.toBitVec)).toNat = some (side a c).2 := by rw [narrow_wide hq32]; exact gq'
   obtain ⟨hlen, htg⟩ := lv_tag har.wf har.ar hdq
-  have hj : (BitVec.setWidth 64 (BitVec.setWidth 32 s1.regs.rdx.toBitVec)).toNat < x.us.length := by omega
+  have hj : (BitVec.setWidth 64 (BitVec.setWidth 32 s1.regs.rdx.toBitVec)).toNat < x.us.length := by lia
   rw [← h15] at hrB
   show wpS _ _ _ _ (Satisfies (_ ∗ ((X86WP.Heap.pointsToWords32 x.B x.us ∗ FrM x.F f1) ∗ _)))
   rw [← h15]
@@ -136,7 +136,7 @@ theorem r_mfirst (hside : sideC.Meets (Kraken.Labels.label! "lvl_nf_side")) (hgo
       unfold BM fstL
       rw [← hsp, locals_split, ← h15]
       xsep hm
-    · show 0 < 50000 + sizeOf x.l + sizeOf (Level.max a c); omega
+    · show 0 < 50000 + sizeOf x.l + sizeOf (Level.max a c); lia
   | some q =>
     obtain ⟨r1, σ1⟩ := q
     rw [hg] at hres
@@ -151,7 +151,7 @@ theorem r_mfirst (hside : sideC.Meets (Kraken.Labels.label! "lvl_nf_side")) (hgo
       have hm2 := (tag_max _).mp h1
       obtain ⟨a', c', hac⟩ := isMax_eq hm2
       xcut (.mFirst f1 σ1 (BitVec.setWidth 32 s1.regs.rdx.toBitVec) a' c')
-      · refine ⟨hE, ⟨⟨hsp, hG.rbp, hG.r15, hG.r14, rfl⟩, hG.rbx, h12a, h13a, W1.ok.steps, hst1, W1.ok, new_of_keys hG.new W1.keys (by omega)⟩, ?_, by rw [← hac]; omega, hmx, ?_⟩
+      · refine ⟨hE, ⟨⟨hsp, hG.rbp, hG.r15, hG.r14, rfl⟩, hG.rbx, h12a, h13a, W1.ok.steps, hst1, W1.ok, new_of_keys hG.new W1.keys (by lia)⟩, ?_, by rw [← hac]; lia, hmx, ?_⟩
         · rw [narrow32 hq32, gq', hac]
         · rw [hrun, first_max, hg]
           dsimp only
@@ -161,7 +161,7 @@ theorem r_mfirst (hside : sideC.Meets (Kraken.Labels.label! "lvl_nf_side")) (hgo
         rw [← hsp, locals_split, ← h15]
         xsep hm
       · show 50000 + sizeOf x.l + sizeOf (Level.max a' c') < 50000 + sizeOf x.l + sizeOf (Level.max a c)
-        rw [← hac]; omega
+        rw [← hac]; lia
     ·
       rename_i h1
       rw [htg] at h1
@@ -169,7 +169,7 @@ theorem r_mfirst (hside : sideC.Meets (Kraken.Labels.label! "lvl_nf_side")) (hgo
       refine wpS_callP hgo (⟨x.toAr, x.F, f1, d, σ1, (BitVec.setWidth 64 (BitVec.setWidth 32 s1.regs.rdx.toBitVec)).toNat, (side a c).2⟩ : GoA) lo
         (F := ((s.regs.rsp.toBitVec + 72#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 64#64) ↦₆₄ t.regs.rbx.toBitVec) ∗ (s.regs.rsp.toBitVec ↦₃₂ BitVec.setWidth 32 s1.regs.rdx.toBitVec) ∗
           memRegion (s.regs.rsp.toBitVec + 4#64) 4 ∗ memRegion (s.regs.rsp.toBitVec + 8#64) 8 ∗ memRegion (s.regs.rsp.toBitVec + 16#64) 48 ∗ R)
-        ?_ rfl hsa (by show lo.toNat + (80 * d + 64) + 8 ≤ s.regs.rsp.toBitVec.toNat; omega) ⟨⟨hE.fr, har, hbpF, h15, rfl, hdq, h12a, h13a, hst1, W1.ok⟩, rfl⟩ ?_
+        ?_ rfl hsa (by show lo.toNat + (80 * d + 64) + 8 ≤ s.regs.rsp.toBitVec.toNat; lia) ⟨⟨hE.fr, har, hbpF, h15, rfl, hdq, h12a, h13a, hst1, W1.ok⟩, rfl⟩ ?_
       · show _ ⊢ _ ∗ ((X86WP.Heap.pointsToWords32 x.B x.us ∗ FrM x.F f1) ∗ _)
         rw [← h15]
         xent
@@ -190,7 +190,7 @@ theorem r_mfirst (hside : sideC.Meets (Kraken.Labels.label! "lvl_nf_side")) (hgo
           unfold BM fstL
           rw [← hsp, locals_split, ← h15]
           xsep hm
-        · show 0 < 50000 + sizeOf x.l + sizeOf (Level.max a c); omega
+        · show 0 < 50000 + sizeOf x.l + sizeOf (Level.max a c); lia
       | some q =>
         obtain ⟨r2, σ2⟩ := q
         rw [hg2] at hres'
@@ -204,7 +204,7 @@ theorem r_mfirst (hside : sideC.Meets (Kraken.Labels.label! "lvl_nf_side")) (hgo
         xrun hk
         xcut (.mSecond f2 σ2 (BitVec.setWidth 32 s.regs.rbx.toBitVec) a0 c0 [] σ2.b)
         · refine ⟨hE, ⟨⟨hsp, hG.rbp, hG.r15, hG.r14, rfl⟩, hG.rbx, h12b, h13b, W2.ok.steps, hst2, W2.ok,
-            new_of_keys (new_of_keys hG.new W1.keys (by omega)) W2.keys (by omega)⟩, ?_, by rw [hl]; exact Nat.le_refl _, W2.ok.pool, rfl, ?_⟩
+            new_of_keys (new_of_keys hG.new W1.keys (by lia)) W2.keys (by lia)⟩, ?_, by rw [hl]; exact Nat.le_refl _, W2.ok.pool, rfl, ?_⟩
           · rw [narrow32 (by rw [hbx]; exact hh32), hbx, ← hl]; exact hE.dl
           · rw [hrun, first_max, hg]
             dsimp only
@@ -214,7 +214,7 @@ theorem r_mfirst (hside : sideC.Meets (Kraken.Labels.label! "lvl_nf_side")) (hgo
           rw [← hsp, ← h15, ← h12b]
           xsep hm
         · show 40000 + sizeOf (Level.max a0 c0) < 50000 + sizeOf x.l + sizeOf (Level.max a c)
-          rw [← hl]; omega
+          rw [← hl]; lia
 end
 
 end ConLecheX86.F2.Prove.Lvl.Nf

@@ -14,7 +14,7 @@ theorem ScanInv2.step_bvar {st : Store} {sb i sz b : Nat} {ent : Entry} {img0 im
     (hs : ScanInv2 st sb i (i + sz) img0 img g0 g) (hwf : st.WF2) (hA : ArenaOK2 st img0.us)
     (hP : st.nodes[i]? = some ent) (hsz : ent.node.units = sz) (hb : ent.node = .e (.bvar b)) :
     ScanInv2 st sb (i + sz) (i + sz) img0 img g0 g := by
-  have hsz1 : 1 ≤ sz := by have := Node.units_pos ent.node; omega
+  have hsz1 : 1 ≤ sz := by have := Node.units_pos ent.node; lia
   have hnone : (cutTo st i).node? i = none := by
     simp [cutTo, ConLecheX86.Link.restrict_node?]
   have hagree : ∀ q : Nat, q ≠ i → (cutTo st (i + sz)).node? q = (cutTo st i).node? q :=
@@ -58,21 +58,21 @@ theorem ScanInv2.step_bvar {st : Store} {sb i sz b : Nat} {ent : Entry} {img0 im
 
 theorem bvar_of_tag {v : Node} (h : tagOf v = 1) : ∃ b, v = .e (.bvar b) := by
   cases v with
-  | e e => cases e <;> simp only [tagOf] at h <;> first | omega | exact ⟨_, rfl⟩
-  | l l => cases l <;> simp only [tagOf] at h <;> omega
-  | ls us => simp only [tagOf] at h; omega
-  | n n => cases n <;> simp only [tagOf] at h <;> omega
-  | s y => simp only [tagOf] at h; omega
-  | bs y => simp only [tagOf] at h; omega
+  | e e => cases e <;> simp only [tagOf] at h <;> first | lia | exact ⟨_, rfl⟩
+  | l l => cases l <;> simp only [tagOf] at h <;> lia
+  | ls us => simp only [tagOf] at h; lia
+  | n n => cases n <;> simp only [tagOf] at h <;> lia
+  | s y => simp only [tagOf] at h; lia
+  | bs y => simp only [tagOf] at h; lia
 
 theorem key3_of_tag {v : Node} (h : tagOf v = 8 ∨ tagOf v = 11) : genKey3 v = true := by
   cases v with
-  | e e => cases e <;> simp only [tagOf] at h <;> first | omega | rfl
-  | l l => cases l <;> simp only [tagOf] at h <;> omega
-  | ls us => simp only [tagOf] at h; omega
-  | n n => cases n <;> simp only [tagOf] at h <;> omega
-  | s y => simp only [tagOf] at h; omega
-  | bs y => simp only [tagOf] at h; omega
+  | e e => cases e <;> simp only [tagOf] at h <;> first | lia | rfl
+  | l l => cases l <;> simp only [tagOf] at h <;> lia
+  | ls us => simp only [tagOf] at h; lia
+  | n n => cases n <;> simp only [tagOf] at h <;> lia
+  | s y => simp only [tagOf] at h; lia
+  | bs y => simp only [tagOf] at h; lia
 
 variable [XHost]
 
@@ -109,7 +109,7 @@ theorem r_edisp {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra 
         ScanInv2.step_bvar hinv hok.1.wf2 hok.1.arena hentv hsz (by rw [hnodev]; exact hb), ht6,
         (by decide), (by first | rfl | decide | simp), hlt⟩
     · exact hm
-    · exact next_lt_room (by omega) hspan
+    · exact next_lt_room (by lia) hspan
   ·
     rename_i hu
     have h9 : tagOf v = 9 := by
@@ -120,7 +120,7 @@ theorem r_edisp {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra 
         hinv, hv, hlt, ⟨hnra, hnrc⟩, (by first | rfl | decide | simp),
         (by first | rfl | decide | simp), h9⟩
     · exact hm
-    · exact room_lt (by omega)
+    · exact room_lt (by lia)
   ·
     rename_i hu
     have h4 : tagOf v = 4 := by
@@ -130,7 +130,7 @@ theorem r_edisp {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra 
     · exact ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
         hinv, hv, hlt, ⟨hnra, hnrc⟩, (by first | rfl | decide | simp), h4⟩
     · exact hm
-    · exact room_lt (by omega)
+    · exact room_lt (by lia)
   ·
     rename_i hu
     have h8 : tagOf v = 8 := by
@@ -140,7 +140,7 @@ theorem r_edisp {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra 
     · exact ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
         hinv, hv, hlt, ⟨hnra, hnrc⟩, isLet_of_tag h8⟩
     · exact hm
-    · exact room_lt (by omega)
+    · exact room_lt (by lia)
   ·
     rename_i hu
     have h11 : tagOf v = 11 := by
@@ -148,22 +148,22 @@ theorem r_edisp {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (ra 
       decide
     xcut (Cut2.w3key img g h v)
     · exact ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
-        hinv, hv, hlt, ⟨hnra, hnrc⟩, key3_of_tag (Or.inr h11), notLet_of_tag (by omega)⟩
+        hinv, hv, hlt, ⟨hnra, hnrc⟩, key3_of_tag (Or.inr h11), notLet_of_tag (by lia)⟩
     · exact hm
-    · exact room_lt (by omega)
+    · exact room_lt (by lia)
   ·
     rename_i n1 _af n9 n4 n8 n11
-    obtain ⟨hfixed, hw3, hwords⟩ := fix_facts htle (tag_ne_of htag n1 (by omega))
-      (tag_ne_of htag n4 (by omega)) hn5 hn6 hn7
-      (tag_ne_of htag n8 (by omega)) (tag_ne_of htag n9 (by omega))
-      (tag_ne_of htag n11 (by omega))
+    obtain ⟨hfixed, hw3, hwords⟩ := fix_facts htle (tag_ne_of htag n1 (by lia))
+      (tag_ne_of htag n4 (by lia)) hn5 hn6 hn7
+      (tag_ne_of htag n8 (by lia)) (tag_ne_of htag n9 (by lia))
+      (tag_ne_of htag n11 (by lia))
     have hu6 : v.units = 6 := by rw [units_not_small hns, hwords]
     xcut (Cut2.fix img g h 6 v)
     · refine ⟨⟨⟨hrsp, hsaved, hdf, hkept, haccF, hretok, hargsF⟩, hrdi, hr8, hr9, hle, htiles⟩,
-        hinv, ⟨hv, letBehindB_tag (tag_ne_of htag n8 (by omega))⟩, hu6, hlt, ?_, hnrc, ?_, hfixed⟩
+        hinv, ⟨hv, letBehindB_tag (tag_ne_of htag n8 (by lia))⟩, hu6, hlt, ?_, hnrc, ?_, hfixed⟩
       · rw [hw3]
       · first | rfl | decide | simp
     · exact hm
-    · exact room_lt (by omega)
+    · exact room_lt (by lia)
 
 end ConLecheX86.F2.Flush.Rehash

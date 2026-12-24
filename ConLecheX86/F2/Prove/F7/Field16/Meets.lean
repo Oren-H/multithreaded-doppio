@@ -31,7 +31,7 @@ theorem field_meets (W : KView) {nm na nk : Nat} (hnm : nm + 48 ≤ cStackSlack)
     (hwc : (whnfCoreC (KView.withEnv W) K n).Meets 0 (Kraken.Labels.label! "whnf_core")) (hdq : (defeqC (KView.withEnv W) K n).Meets 0 (Kraken.Labels.label! "defeq")) :
     (fieldC (KView.withEnv W) K n).Meets 0 (Kraken.Labels.label! "proj_field") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   obtain ⟨h14, h15, hregs, hrep, hφn, hφt, hlim, hneed⟩ := hargs
   obtain ⟨hka, -, harea⟩ := hacc
@@ -69,7 +69,7 @@ theorem field_meets (W : KView) {nm na nk : Nat} (hnm : nm + 48 ≤ cStackSlack)
   exact hmem
 
 /-- **`proj_field` at the text**: the file's code, placed anywhere, meets the contract from the contracts of `st_mk_app`, `st_mk_proj`, `proj_mask`, `whnf_core` and `defeq`. -/
-theorem proj_field_meets (W : KView) (nm na nk : Nat) {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.proj_field k) (n : Nat) (hnm : nm + 48 ≤ cStackSlack)
+theorem proj_field_meets (W : KView) (nm na nk : Nat) {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.proj_field k) (n : Nat) (hnm : nm + 48 ≤ cStackSlack)
     (hna : na + 184 ≤ cStackSlack) (hnk : nk + 56 ≤ cStackSlack) (hmk : MaskMeets (KView.withEnv W) nk)
     (hmp : (mkProjK (KView.withEnv W) nm).Meets 0 (Kraken.Labels.label! "st_mk_proj"))
     (hma : (mkAppK (KView.withEnv W) na).Meets 0 (Kraken.Labels.label! "st_mk_app"))

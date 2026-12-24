@@ -60,15 +60,15 @@ theorem s_same (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat}
   obtain ⟨hctx, h13, hslh, ⟨hsp, hdf, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp, ⟨hint, hval⟩,
     hM, ⟨hrep, hgeo, hext, hφ, hext_pk, hacc⟩, hua, hub⟩ := hpre
   have hsl : cStackSlack = 331776 := rfl
-  have ht104 : 104 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have ht104 : 104 ≤ t.regs.rsp.toBitVec.toNat := by lia
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 104 := by
-    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have h15s : s.regs.r15.toBitVec = y.B := by rw [h15]; exact hB15
   have h14s : s.regs.r14.toBitVec = y.S := by rw [h14]; exact hS
   have harea' : StackArea y.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := harea.below (n := 112) (by omega)
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 112 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; bv_omega] at this
-  obtain ⟨hsr, hsw⟩ : StackAt 104 t.regs.rsp.toBitVec := harea.guard (by omega)
+    have := harea.below (n := 112) (by lia)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 112 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
+  obtain ⟨hsr, hsw⟩ : StackAt 104 t.regs.rsp.toBitVec := harea.guard (by lia)
   rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 104 = s.regs.rsp.toBitVec by rw [hsp]] at hsr hsw
   obtain ⟨ga, gb, hfa, hlga, hs0, hfb, hlgb, hs1⟩ := id hslh
   have hfa' := ConLecheX86.F2.Prove.F7.Arm.appFnS_extH hext _ hfa
@@ -107,7 +107,7 @@ theorem s_same (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat}
       intro he
       rw [beq_eq_false_iff_ne] at h0
       exact h0 (BitVec.eq_of_toNat_eq (by rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hi0, hi1, he]))
-    xcut (.s y g w u (.sameU sl σc xc φc)) <;> try (show (_ : Nat) < _; simp only [sMeas]; omega)
+    xcut (.s y g w u (.sameU sl σc xc φc)) <;> try (show (_ : Nat) < _; simp only [sMeas]; lia)
     · exact ⟨hctx, h13, hslh, ⟨hsp, (by first | rfl | exact hdf), hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp,
         hM.trans (contS_ne hfa' hfb' hne), ⟨hrep, hgeo, hext, hφ, hext_pk, hacc⟩, hua, hub⟩
     · simp only [CutMemL, FrameL, KCells, StoreCells2]
@@ -129,7 +129,7 @@ theorem s_same (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat}
       have h2 : val % 2 ^ 32 = val := Nat.mod_eq_of_lt hv32
       rw [h2]
       exact Nat.mod_eq_of_lt (Nat.lt_trans (show (val : Nat) < 2 ^ 32 from hv32) (by decide))
-    have hiV : (BitVec.setWidth 64 (BitVec.ofNat 32 val)).toNat < xc.img.us.length := by rw [hrV]; omega
+    have hiV : (BitVec.setWidth 64 (BitVec.ofNat 32 val)).toNat < xc.img.us.length := by rw [hrV]; lia
     have hmark := hBr
     xrun hk
     ·
@@ -138,7 +138,7 @@ theorem s_same (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat}
       have hnl : ∀ ty bd, vv ≠ .lam ty bd := by
         rintro ty bd rfl
         exact absurd h6 (by simp [tagOf])
-      xcut (.s y g w u (.sameU sl σc xc φc)) <;> try (show (_ : Nat) < _; simp only [sMeas]; omega)
+      xcut (.s y g w u (.sameU sl σc xc φc)) <;> try (show (_ : Nat) < _; simp only [sMeas]; lia)
       · exact ⟨hctx, h13, hslh, ⟨hsp, (by first | rfl | exact hdf), hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp,
           hM.trans (contS_nolam hfa' hfb' (lamValue_none hvn hfn hvv hnl)), ⟨hrep, hgeo, hext, hφ, hext_pk, hacc⟩, hua, hub⟩
       · simp only [CutMemL, FrameL, KCells, StoreCells2]
@@ -167,11 +167,11 @@ theorem s_same (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat}
       case hn => exact Nat.le_trans hφ hφn
       case htop => exact Nat.le_trans hφ hφt
       case hlo => exact hlo
-      case hneed => show y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+      case hneed => show y.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
       case hacc => exact hacc
       case hxacc => trivial
       case harea => exact harea'
-      case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; omega
+      case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; lia
       case hdf => exact hdf
       case hend =>
         intro ra' a' s' hg' hm'
@@ -188,7 +188,7 @@ theorem s_same (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat}
         ·
           have ho : o = some true := ob_one hr (by assumption)
           subst ho
-          xcut (.s y g w u (.out sl σ1 x1 φ1 (.done true 1))) <;> try (show (_ : Nat) < _; simp only [sMeas]; omega)
+          xcut (.s y g w u (.out sl σ1 x1 φ1 (.done true 1))) <;> try (show (_ : Nat) < _; simp only [sMeas]; lia)
           · exact ⟨hctx, h13, ⟨hsp, rfl, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hM1,
               (Nat.succ_le_succ (Nat.le_trans hφ1 hφ)), hLat1⟩
           · simp only [CutMemL, FrameL]; rw [← hsp]; xsep hm
@@ -199,10 +199,10 @@ theorem s_same (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat}
             apply BitVec.eq_of_toNat_eq
             have h1 : (1#32 : BitVec 32).toNat = 1 := rfl
             have h2 : (0#32 : BitVec 32).toNat = 0 := rfl
-            omega
+            lia
           have ho : o = some false := ob_zero hr hz
           subst ho
-          xcut (.s y g w u (.out sl σ1 x1 φ1 (.done false 1))) <;> try (show (_ : Nat) < _; simp only [sMeas]; omega)
+          xcut (.s y g w u (.out sl σ1 x1 φ1 (.done false 1))) <;> try (show (_ : Nat) < _; simp only [sMeas]; lia)
           · exact ⟨hctx, h13, ⟨hsp, rfl, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hM1,
               (Nat.succ_le_succ (Nat.le_trans hφ1 hφ)), hLat1⟩
           · simp only [CutMemL, FrameL]; rw [← hsp]; xsep hm
@@ -213,7 +213,7 @@ theorem s_same (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n : Nat}
             intro h; rw [h] at hu1; exact absurd hu1 (by decide)
           have ho : o = none := ob_two hr (by assumption) hz
           subst ho
-          xcut (.s y g w u (.sameU sl σ1 x1 φ1)) <;> try (show (_ : Nat) < _; simp only [sMeas]; omega)
+          xcut (.s y g w u (.sameU sl σ1 x1 φ1)) <;> try (show (_ : Nat) < _; simp only [sMeas]; lia)
           · exact ⟨hctx, h13, hslh, ⟨hsp, rfl, hkept, h14, h15, h12, hS, hB15, hal, hlo1, harea, hlo, hφn, hφt, hla, hlb⟩, hlen, hbx, hbp, hM1, hLat1,
               ConLecheX86.Hand.Prove.F10.UnfoldWhnfHC.unfoldable_ext hext1 (hfv hrep.2.2.1 hrep1.2.2.1) hua,
               ConLecheX86.Hand.Prove.F10.UnfoldWhnfHC.unfoldable_ext hext1 (hfv hrep.2.2.1 hrep1.2.2.1) hub⟩

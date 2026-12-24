@@ -22,9 +22,9 @@ theorem getElem_v (hvl : v.length = p.members.length)
     (hv : ∀ i (h : i < p.members.length),
       v[i]? = some { p.members[i] with cvT := { p.members[i].cvT with type := (v.getD i default).cvT.type } })
     (i : Nat) (h : i < p.members.length) :
-    v[i]'(by omega) = { p.members[i] with cvT := { p.members[i].cvT with type := (v.getD i default).cvT.type } } := by
+    v[i]'(by lia) = { p.members[i] with cvT := { p.members[i].cvT with type := (v.getD i default).cvT.type } } := by
   have := hv i h
-  rw [List.getElem?_eq_getElem (by omega)] at this
+  rw [List.getElem?_eq_getElem (by lia)] at this
   exact Option.some.inj this
 
 /-- The constructor groups are kept. -/
@@ -140,9 +140,9 @@ theorem gShape_reduce {R R1 : RO} {b : Blk} {pa rt : BitVec 64} {p : BlockShape}
         intro t ht
         have ht' : t < p.members.length := by simpa [hvl] using ht
         have m := hG.mem t ht'
-        have e1 : mw'.getD (5 * t + 1) 0#64 = mw.getD (5 * t + 1) 0#64 := hmj _ (by omega)
-        have e2 : mw'.getD (5 * t + 2) 0#64 = mw.getD (5 * t + 2) 0#64 := hmj _ (by omega)
-        have e3 : mw'.getD (5 * t + 3) 0#64 = mw.getD (5 * t + 3) 0#64 := hmj _ (by omega)
+        have e1 : mw'.getD (5 * t + 1) 0#64 = mw.getD (5 * t + 1) 0#64 := hmj _ (by lia)
+        have e2 : mw'.getD (5 * t + 2) 0#64 = mw.getD (5 * t + 2) 0#64 := hmj _ (by lia)
+        have e3 : mw'.getD (5 * t + 3) 0#64 = mw.getD (5 * t + 3) 0#64 := hmj _ (by lia)
         show Dgen.GMember _ b { p with members := v } mw' t (v[t]'ht)
         rw [getElem_v hvl hv t ht']
         exact
@@ -235,14 +235,14 @@ theorem faReduce_faView : FAReduce Iota.FlagsAt.Forms.faView := by
         nidx := by
           refine ⟨hlen', fun t ht => ?_⟩
           have ht' : t < p.members.length := by simpa [hvl] using ht
-          have e1 : mw'.getD (5 * t + 1) 0#64 = mw.getD (5 * t + 1) 0#64 := hmj _ (by omega)
+          have e1 : mw'.getD (5 * t + 1) 0#64 = mw.getD (5 * t + 1) 0#64 := hmj _ (by lia)
           show (hi32 mw' (5 * t + 1)).toNat = (v[t]'ht).nIdx
           rw [getElem_v hvl hv t ht']
           simp only [hi32, e1]; exact hF.nidx.2 t ht'
         nctors := by
           refine ⟨hlen', fun t ht => ?_⟩
           have ht' : t < p.members.length := by simpa [hvl] using ht
-          have e2 : mw'.getD (5 * t + 2) 0#64 = mw.getD (5 * t + 2) 0#64 := hmj _ (by omega)
+          have e2 : mw'.getD (5 * t + 2) 0#64 = mw.getD (5 * t + 2) 0#64 := hmj _ (by lia)
           show (hi32 mw' (5 * t + 2)).toNat = (v[t]'ht).ctors.length
           rw [getElem_v hvl hv t ht']
           simp only [hi32, e2]; exact hF.nctors.2 t ht'
@@ -257,15 +257,15 @@ theorem faReduce_faView : FAReduce Iota.FlagsAt.Forms.faView := by
             show fl.length = v.length ∧ ∀ t, t < v.length →
               msFlags mw' t &&& 15872#32 = BitVec.ofNat 32 (cifBits (fl.getD t default))
             refine ⟨h1.trans hvl.symm, fun t ht => ?_⟩
-            have e4 : mw'.getD (5 * t + 4) 0#64 = mw.getD (5 * t + 4) 0#64 := hmj _ (by omega)
+            have e4 : mw'.getD (5 * t + 4) 0#64 = mw.getD (5 * t + 4) 0#64 := hmj _ (by lia)
             simp only [msFlags, lo32, e4]
-            exact h2 t (by omega)
+            exact h2 t (by lia)
         nf := by
           intro t ht j hjc
           have ht' : t < p.members.length := by simpa [hvl] using ht
           have hct : (v[t]'ht).ctors = (p.members[t]'ht').ctors := by rw [getElem_v hvl hv t ht']
           have hj' : j < (p.members[t]'ht').ctors.length := by rw [← hct]; exact hjc
-          have e2 : mw'.getD (5 * t + 2) 0#64 = mw.getD (5 * t + 2) 0#64 := hmj _ (by omega)
+          have e2 : mw'.getD (5 * t + 2) 0#64 = mw.getD (5 * t + 2) 0#64 := hmj _ (by lia)
           have c0 : msCtor0 mw' t = msCtor0 mw t := by simp only [msCtor0, lo32, e2]
           obtain ⟨h1, h2⟩ := hF.nf t ht' j hj'
           refine ⟨by rw [c0]; exact h1, ?_⟩
@@ -291,7 +291,7 @@ theorem psTransfer_passPS {FA : FlagsView} (hFA : FAReduce FA) : CheckBlock.PSTr
   · intro ms hms
     have hms' : ms ∈ v := hms
     obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hms'
-    have hi' : i < p.members.length := by omega
+    have hi' : i < p.members.length := by lia
     rw [getElem_v hvl hv i hi']
     exact hnr (p.members[i]'hi') (List.getElem_mem hi')
   · show v.length < 2 ^ 16

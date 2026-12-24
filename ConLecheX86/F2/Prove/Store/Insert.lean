@@ -33,8 +33,8 @@ theorem ArenaOK2.addNode {us us' : List (BitVec 32)} (hwf : st.WF2) (har : Arena
   have h2 := hwf.top_two
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rw [hlen, har.len]; rfl
-  · rw [hold 0 (by omega)]; exact har.unit0
-  · rw [hold 1 (by omega)]; exact har.unit1
+  · rw [hold 0 (by lia)]; exact har.unit0
+  · rw [hold 1 (by lia)]; exact har.unit1
   · intro h ent hent
     rw [ConLecheX86.Link.addNode2_nodes] at hent
     by_cases hh : placeU st.top v = h
@@ -51,9 +51,9 @@ theorem ArenaOK2.addNode {us us' : List (BitVec 32)} (hwf : st.WF2) (har : Arena
       obtain ⟨hH, hF⟩ := har.node h ent hent
       refine ⟨?_, ?_⟩
       · unfold hdrAt at hH ⊢
-        rw [hold h (by omega), addNode2_resBit, if_neg (Ne.symm hh)]
+        rw [hold h (by lia), addNode2_resBit, if_neg (Ne.symm hh)]
         exact hH
-      · exact fieldsOK2_of_eq (fun m hm => hold m (by omega)) hF
+      · exact fieldsOK2_of_eq (fun m hm => hold m (by lia)) hF
   · intro h ent hent
     rw [ConLecheX86.Link.addNode2_nodes] at hent
     by_cases hh : placeU st.top v = h

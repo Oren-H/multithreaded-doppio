@@ -32,7 +32,7 @@ theorem recr_region (hH : HotCallees W K C n y) (hF : HotFree hs wm) (hG : Chain
     | .m g' x => r_m hc hk hf hcal hpost h hm hx g' x
     | .old g' => rec_old hc h hx g'
     | .l g' i vs => r_l hc hcal hpost h hx g' i vs
-    | .n g' i vs => r_n hc hk hf hcal hpost (by have := h.run.al8; omega) h hm hx g' i vs
+    | .n g' i vs => r_n hc hk hf hcal hpost (by have := h.run.al8; lia) h hm hx g' i vs
     | .full g' => r_full hc hk hf h hm hx g'
 
 end ConLecheX86.F2.Prove.Head

@@ -54,7 +54,7 @@ theorem kpads_up {st st' : Store} {x : KImg V} {us1 : List (BitVec 32)} {img' : 
 /-- The image with the words `ws` at the place of the next big number's limbs. -/
 def KImg.putAt (x : KImg V) (ws : List (BitVec 64)) : KImg V := x.up (putUs x.img.us (limb0 x.img) ws)
 
-theorem top_le_limb0 (img : StoreImg2) : img.top ≤ limb0 img := by unfold limb0; omega
+theorem top_le_limb0 (img : StoreImg2) : img.top ≤ limb0 img := by unfold limb0; lia
 
 theorem krep_put [XHost] (hT : TFree V) {fe : EnvV} {x : KImg V} {σ : RState} (h : KRep V fe x σ) {ws : List (BitVec 64)}
     (hl : limb0 x.img + 2 * ws.length ≤ x.img.us.length) : KRep V fe (x.putAt ws) σ :=

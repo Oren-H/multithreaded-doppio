@@ -35,20 +35,20 @@ theorem take_succ_drop (L : List (BitVec 8)) (j n : Nat) (hj : j < L.length) :
 theorem take_six_drop (L : List (BitVec 8)) (j : Nat) (hj : j + 6 ≤ L.length) :
     (L.drop j).take 6 = [L.getD j 0#8, L.getD (j + 1) 0#8, L.getD (j + 2) 0#8, L.getD (j + 3) 0#8,
       L.getD (j + 4) 0#8, L.getD (j + 5) 0#8] := by
-  rw [take_succ_drop L j 5 (by omega), take_succ_drop L (j + 1) 4 (by omega),
-    take_succ_drop L (j + 1 + 1) 3 (by omega), take_succ_drop L (j + 1 + 1 + 1) 2 (by omega),
-    take_succ_drop L (j + 1 + 1 + 1 + 1) 1 (by omega), take_succ_drop L (j + 1 + 1 + 1 + 1 + 1) 0 (by omega)]
+  rw [take_succ_drop L j 5 (by lia), take_succ_drop L (j + 1) 4 (by lia),
+    take_succ_drop L (j + 1 + 1) 3 (by lia), take_succ_drop L (j + 1 + 1 + 1) 2 (by lia),
+    take_succ_drop L (j + 1 + 1 + 1 + 1) 1 (by lia), take_succ_drop L (j + 1 + 1 + 1 + 1 + 1) 0 (by lia)]
   simp only [List.take_zero]
 
 theorem sw64_sw32 (b : BitVec 8) : BitVec.setWidth 64 (BitVec.setWidth 32 b) = BitVec.ofNat 64 b.toNat := by
   apply BitVec.eq_of_toNat_eq
   have := b.isLt
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] <;> omega
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] <;> lia
 
 theorem sw32_ofNat64 (v : Nat) (_hv : v < 2 ^ 32) : BitVec.setWidth 32 (BitVec.ofNat 64 v) = BitVec.ofNat 32 v := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem u8_eq (b : BitVec 8) : UInt8.ofBitVec b = UInt8.ofNat b.toNat := by
   apply UInt8.toBitVec_inj.mp
@@ -85,7 +85,7 @@ theorem ascii_toNat_all : ∀ v, v < 128 → (Char.ofNat v).toNat = v := by deci
 theorem sw32_eq_ofNat (b : BitVec 8) : BitVec.setWidth 32 b = BitVec.ofNat 32 b.toNat := by
   apply BitVec.eq_of_toNat_eq
   have := b.isLt
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] <;> omega
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] <;> lia
 
 /-- A key character: an ASCII letter. -/
 def IsLetter (c : Char) : Prop := (65 ≤ c.toNat ∧ c.toNat ≤ 90) ∨ (97 ≤ c.toNat ∧ c.toNat ≤ 122)
@@ -106,7 +106,7 @@ theorem e_sw32 (b : BitVec 8) {c : Nat} (hc : c < 256) (h : BitVec.setWidth 32 b
     b.toNat = c := by
   have := congrArg BitVec.toNat h
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this
-  have := b.isLt; omega
+  have := b.isLt; lia
 
 /-- The high digit of `\u00XY`. -/
 theorem hex_hi (b : BitVec 8) (h : (7#32).ult (BitVec.setWidth 32 b - 48#32) = false) :
@@ -154,27 +154,27 @@ theorem inc32 (n : Nat) (hn : n < 2 ^ 31) :
     BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.ofNat 64 n) + 1#32) = BitVec.ofNat 64 (n + 1) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem inc32' (a : BitVec 64) (hn : a.toNat < 2 ^ 31) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 a + 1#32)).toNat = a.toNat + 1 := by
   simp only [BitVec.toNat_setWidth, BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem sw64_sw32' (a : BitVec 64) (h : a.toNat < 2 ^ 32) :
     BitVec.setWidth 64 (BitVec.setWidth 32 a) = BitVec.ofNat 64 a.toNat := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The decoded value of a `\u00XY` escape: `shll $4, hi; orl lo, hi`. -/
 theorem hex_join (a b : Nat) (ha : a < 8) (hb : b < 16) :
     (BitVec.ofNat 32 a <<< 4 ||| BitVec.ofNat 32 b).toNat = a * 16 + b := by
   simp only [BitVec.toNat_or, BitVec.toNat_shiftLeft, BitVec.toNat_ofNat, Nat.shiftLeft_eq]
   have e1 : a % 2 ^ 32 * 2 ^ 4 % 2 ^ 32 = a * 16 := by
-    rw [Nat.mod_eq_of_lt (show a < 2 ^ 32 by omega)]; omega
-  have e2 : b % 2 ^ 32 = b := Nat.mod_eq_of_lt (by omega)
-  rw [e1, e2, or_disjoint (k := 4) (by omega) ⟨a, by omega⟩]
+    rw [Nat.mod_eq_of_lt (show a < 2 ^ 32 by lia)]; lia
+  have e2 : b % 2 ^ 32 = b := Nat.mod_eq_of_lt (by lia)
+  rw [e1, e2, or_disjoint (k := 4) (by lia) ⟨a, by lia⟩]
 
 /-- `r9` after `shll $4, %r9d; orl %r11d, %r9d`. -/
 theorem hex_r9 (a d : Nat) (ha : a < 8) (hd : d < 16) :
@@ -190,7 +190,7 @@ theorem letter_char (b : BitVec 8) (h : IsLetterN b.toNat) :
     simp only [List.mem_singleton] at hm
     have := congrArg BitVec.toNat hm
     simp only [BitVec.toNat_ofNat] at this
-    unfold IsLetterN at h; omega
+    unfold IsLetterN at h; lia
   · have hb : bytesU [b] = String.utf8EncodeChar (Char.ofNat b.toNat) := by
       rw [hE]; simp only [bytesU, List.map_cons, List.map_nil, u8_eq]
     rw [hb]
@@ -208,10 +208,10 @@ theorem esc_char (b0 b1 b2 b3 b4 b5 : BitVec 8) (h0 : b0.toNat = 92) (h1 : b1 = 
   · intro hm
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
     rcases hm with h | h | h | h | h | h <;>
-      (have := congrArg BitVec.toNat h; simp only [BitVec.toNat_ofNat] at this; omega)
+      (have := congrArg BitVec.toNat h; simp only [BitVec.toNat_ofNat] at this; lia)
   · have hc : (Char.ofNat (a * 16 + d)).val.toNat = ((0 * 16 + 0) * 16 + a) * 16 + d := by
-      have := ascii_toNat_all (a * 16 + d) (by omega)
-      simp only [Char.toNat] at this; omega
+      have := ascii_toNat_all (a * 16 + d) (by lia)
+      simp only [Char.toNat] at this; lia
     have hx : ConLeche.Json.Hex4 [0x30, 0x30, UInt8.ofBitVec b4, UInt8.ofBitVec b5]
         (Char.ofNat (a * 16 + d)).val.toNat := by
       rw [hc]; exact ConLeche.Json.Hex4.mk (by decide) (by decide) va vd
@@ -240,7 +240,7 @@ theorem foldl_pack_lt (cs : List Char) (h : ∀ c ∈ cs, c.toNat < 256) (a : Na
     have hc := h c (List.mem_cons_self ..)
     have := ih (fun d hd => h d (List.mem_cons_of_mem _ hd)) (a * 256 + c.toNat)
     calc _ < (a * 256 + c.toNat + 1) * 256 ^ cs.length := this
-      _ ≤ (a + 1) * 256 * 256 ^ cs.length := Nat.mul_le_mul_right _ (by omega)
+      _ ≤ (a + 1) * 256 * 256 ^ cs.length := Nat.mul_le_mul_right _ (by lia)
       _ = (a + 1) * 256 ^ (cs.length + 1) := by rw [Nat.pow_succ]; ac_rfl
 
 theorem packNat_lt (cs : List Char) (h : ∀ c ∈ cs, c.toNat < 256) : packNat cs < 256 ^ cs.length := by
@@ -254,29 +254,29 @@ theorem pack_step (hi lo : BitVec 64) (v : Nat) (hv : v < 256) (hhi : hi.toNat <
   simp only [BitVec.toNat_or, BitVec.toNat_shiftLeft, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat,
     Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow]
   have hlo := lo.isLt
-  have e1 : hi.toNat * 2 ^ 8 % 2 ^ 64 = hi.toNat * 2 ^ 8 := Nat.mod_eq_of_lt (by omega)
-  have hq : lo.toNat / 2 ^ 56 < 2 ^ 8 := by omega
+  have e1 : hi.toNat * 2 ^ 8 % 2 ^ 64 = hi.toNat * 2 ^ 8 := Nat.mod_eq_of_lt (by lia)
+  have hq : lo.toNat / 2 ^ 56 < 2 ^ 8 := by lia
   rw [e1, or_disjoint hq ⟨hi.toNat, by rw [Nat.mul_comm]⟩]
-  have hv' : v % 2 ^ 64 = v := Nat.mod_eq_of_lt (by omega)
+  have hv' : v % 2 ^ 64 = v := Nat.mod_eq_of_lt (by lia)
   rw [hv']
-  have hv8 : v < 2 ^ 8 := by omega
+  have hv8 : v < 2 ^ 8 := by lia
   have hd : 2 ^ 8 ∣ lo.toNat * 2 ^ 8 % 2 ^ 64 := by
     rw [Nat.dvd_mod_iff (by decide)]; exact Nat.dvd_mul_left _ _
   rw [or_disjoint hv8 hd]
-  omega
+  lia
 
 /-- The end of the decode loop: `hi |= n << 56`. -/
 theorem hi_lt {hi lo : BitVec 64} {cs : List Char} (hpk : hi.toNat * 2 ^ 64 + lo.toNat = packNat cs)
     (hcs : cs.length ≤ 15) (hlet : ∀ c ∈ cs, IsLetter c) : hi.toNat < 2 ^ 56 := by
-  have h1 := packNat_lt cs (fun c hc => by have := hlet c hc; unfold IsLetter at this; omega)
+  have h1 := packNat_lt cs (fun c hc => by have := hlet c hc; unfold IsLetter at this; lia)
   have h2 : 256 ^ cs.length ≤ 256 ^ 15 := Nat.pow_le_pow_right (by decide) hcs
   have h3 : (256 : Nat) ^ 15 = 2 ^ 120 := by rfl
-  omega
+  lia
 
 theorem pack_end (hi n : BitVec 64) (hhi : hi.toNat < 2 ^ 56) (hn : n.toNat < 256) :
     (hi ||| n <<< 56).toNat = n.toNat * 2 ^ 56 + hi.toNat := by
   simp only [BitVec.toNat_or, BitVec.toNat_shiftLeft, Nat.shiftLeft_eq]
-  have e1 : n.toNat * 2 ^ 56 % 2 ^ 64 = n.toNat * 2 ^ 56 := Nat.mod_eq_of_lt (by omega)
+  have e1 : n.toNat * 2 ^ 56 % 2 ^ 64 = n.toNat * 2 ^ 56 := Nat.mod_eq_of_lt (by lia)
   rw [e1, Nat.or_comm, or_disjoint hhi ⟨n.toNat, by rw [Nat.mul_comm]⟩]
 
 /-! ## The JSON string -/
@@ -293,13 +293,13 @@ theorem strChars_snoc {s t : List UInt8} {cs : List Char} {c : Char}
 /-- The body of the key after one more raw character `[i, j)`. -/
 theorem body_snoc (L : List (BitVec 8)) {i j : Nat} (hi : 1 ≤ i) (hij : i ≤ j) :
     (L.drop 1).take (j - 1) = (L.drop 1).take (i - 1) ++ (L.drop i).take (j - i) := by
-  have e : j - 1 = (i - 1) + (j - i) := by omega
+  have e : j - 1 = (i - 1) + (j - i) := by lia
   rw [e, List.take_add, List.drop_drop]
-  congr 3; omega
+  congr 3; lia
 
 theorem take_snoc (L : List (BitVec 8)) {i j : Nat} (hij : i ≤ j) :
     L.take j = L.take i ++ (L.drop i).take (j - i) := by
-  have e : j = i + (j - i) := by omega
+  have e : j = i + (j - i) := by lia
   conv => lhs; rw [e]
   rw [List.take_add]
 
@@ -318,8 +318,8 @@ theorem key_text (L : List (BitVec 8)) (i : Nat) (cs : List Char) (hi1 : 1 ≤ i
     (hsc : ConLeche.Json.StrChars (bytesU ((L.drop 1).take (i - 1))) cs) :
     ConLeche.Json.StringText (bytesU (L.take (i + 1))) (String.ofList cs) := by
   have e1 : L.take (i + 1) = L.take i ++ (L.drop i).take 1 := by
-    have := take_snoc L (show i ≤ i + 1 by omega)
-    rwa [show i + 1 - i = 1 by omega] at this
+    have := take_snoc L (show i ≤ i + 1 by lia)
+    rwa [show i + 1 - i = 1 by lia] at this
   have e2 : L.take i = L.take 1 ++ (L.drop 1).take (i - 1) := take_snoc L hi1
   have hb' : L.getD i 0#8 = 0x22#8 := BitVec.eq_of_toNat_eq (by rw [hb]; rfl)
   rw [e1, e2, hq, take_one_drop _ _ hiL, hb', bytesU_append, bytesU_append]
@@ -329,20 +329,20 @@ theorem key_text (L : List (BitVec 8)) (i : Nat) (cs : List Char) (hi1 : 1 ≤ i
 
 theorem nolf_quote (L : List (BitVec 8)) (i : Nat) (hiL : i < L.length) (hnolf : 0x0A#8 ∉ L.take i)
     (hb : (L.getD i 0#8).toNat = 34) : 0x0A#8 ∉ L.take (i + 1) := by
-  refine nolf_app L (show i ≤ i + 1 by omega) hnolf ?_
-  rw [show i + 1 - i = 1 by omega, take_one_drop _ _ hiL]
+  refine nolf_app L (show i ≤ i + 1 by lia) hnolf ?_
+  rw [show i + 1 - i = 1 by lia, take_one_drop _ _ hiL]
   intro h
   simp only [List.mem_singleton] at h
   have := congrArg BitVec.toNat h
   simp only [BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 /-- A row's packed spelling equals the two registers only if both words do. -/
 theorem row_split {lo hi a b : BitVec 64} (h : a.toNat + 2 ^ 64 * b.toNat = hi.toNat * 2 ^ 64 + lo.toNat) :
     a = lo ∧ b = hi := by
   have ha := a.isLt; have hl := lo.isLt
   constructor
-  · apply BitVec.eq_of_toNat_eq; omega
-  · apply BitVec.eq_of_toNat_eq; omega
+  · apply BitVec.eq_of_toNat_eq; lia
+  · apply BitVec.eq_of_toNat_eq; lia
 
 end ConLecheX86.Prove.F1.Key

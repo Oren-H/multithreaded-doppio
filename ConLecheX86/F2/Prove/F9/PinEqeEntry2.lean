@@ -32,7 +32,7 @@ private theorem rd_lpu {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st u
     simp only [BitVec.toNat_setWidth, ConLecheX86.Prove.Store.u64At]
     rw [BitVec.toNat_append_eq_mul_add]
     show ((us.getD (h + 1) 0).toNat * 2 ^ 32 + (us.getD h 0).toNat) % 2 ^ 32 = (us.getD h 0).toNat
-    omega
+    lia
   rw [← e]; exact rd_lp2 har hv
 
 /-- `tag_eq_of` at any width of the loaded value. -/
@@ -43,7 +43,7 @@ private theorem tag_eq_ofu {n : Nat} {w : BitVec n} {v : ConLecheX86.Model.Node}
   have := congrArg BitVec.toNat h
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this
   have h1 := ConLecheX86.Prove.F10.B3.rd_tagOf_lt v
-  omega
+  lia
 
 /-- A field unit read by `movl c(%r15,%reg,4)`, zero-extended: the unit `J = j` holds `a`. -/
 private theorem unit_at {us : List (BitVec 32)} {J j a : Nat} (hJ : J = j) (hf : us.getD j 0 = BitVec.ofNat 32 a)
@@ -60,7 +60,7 @@ private theorem units_eq_iff {us : List (BitVec 32)} {I J i j a b : Nat} (hI : I
   · intro h
     have := congrArg BitVec.toNat h
     simp only [BitVec.toNat_ofNat] at this
-    omega
+    lia
   · rintro rfl; rfl
 
 /-- A field unit below `2 ^ 29` by the machine's compare: its field is. -/
@@ -69,7 +69,7 @@ private theorem unit_low {us : List (BitVec 32)} {I i a : Nat} (hI : I = i) (hi 
   subst hI
   rw [show (0#32 : BitVec 32) = 0 from rfl, hi] at h
   simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at h
-  omega
+  lia
 
 /-- A `cmpl` of two field units that fell to `jne`: the fields differ. -/
 private theorem units_ne_of {us : List (BitVec 32)} {I J i j a b : Nat} (hI : I = i) (hJ : J = j)
@@ -89,9 +89,9 @@ private theorem live_big {st : Store} {us : List (BitVec 32)} (hwf : st.WF2) (ha
   have h6 : 6 ≤ ent.node.units := by
     rw [hev]; have := words_e3 v; unfold ConLecheX86.Model.Node.units; split
     · rename_i hsm; rw [hs] at hsm; exact absurd hsm (by decide)
-    · omega
+    · lia
   simp only [Handle] at *
-  omega
+  lia
 
 variable [XHost]
 
@@ -139,7 +139,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat)
     · rw [hsp] at hm; simp only [pcells_def]; rw [← hS, ← hB, ← hM]; exact hm
   ·
     rename_i hult _ _ heqt h5
-    have hge : x.lo.toNat + 48 ≤ s.regs.rsp.toBitVec.toNat := by have := not_ult hult; omega
+    have hge : x.lo.toNat + 48 ≤ s.regs.rsp.toBitVec.toNat := by have := not_ult hult; lia
     rw [hsi] at h5
     rw [hsi, hdi, rd_tag2 har hnr, rd_tag2 har hnp, tag32_eq_iff] at heqt
     have tp : tagOf (.e vp) = 5 := tag_eq_ofu (rd_tag2 har hnp) h5 (by decide)
@@ -156,7 +156,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat)
     · simp only [pinC_pre, pcells_def]; rw [← hS, ← hB, ← hM]; exact hm
   ·
     rename_i hult _ _ heqt _ h7
-    have hge : x.lo.toNat + 48 ≤ s.regs.rsp.toBitVec.toNat := by have := not_ult hult; omega
+    have hge : x.lo.toNat + 48 ≤ s.regs.rsp.toBitVec.toNat := by have := not_ult hult; lia
     rw [hsi] at h7
     rw [hsi, hdi, rd_tag2 har hnr, rd_tag2 har hnp, tag32_eq_iff] at heqt
     have tp : tagOf (.e vp) = 7 := tag_eq_ofu (rd_tag2 har hnp) h7 (by decide)
@@ -173,7 +173,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (n : Nat)
     · simp only [pinC_pre, pcells_def]; rw [← hS, ← hB, ← hM]; exact hm
   ·
     rename_i hult _ _ heqt _ _ h6
-    have hge : x.lo.toNat + 48 ≤ s.regs.rsp.toBitVec.toNat := by have := not_ult hult; omega
+    have hge : x.lo.toNat + 48 ≤ s.regs.rsp.toBitVec.toNat := by have := not_ult hult; lia
     rw [hsi] at h6
     rw [hsi, hdi, rd_tag2 har hnr, rd_tag2 har hnp, tag32_eq_iff] at heqt
     have tp : tagOf (.e vp) = 6 := tag_eq_ofu (rd_tag2 har hnp) h6 (by decide)

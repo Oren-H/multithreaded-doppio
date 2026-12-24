@@ -24,7 +24,7 @@ theorem acc_unit {a idx : BitVec 64} {len n c : Nat} (hB : WrOK a (4 * len))
     rw [BitVec.add_assoc]; exact X86WP.bv_add_sub_cancel_left _ _
   rw [e]
   simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The same at the unit's first byte. -/
 theorem acc_unit0 {a idx : BitVec 64} {len n : Nat} (hB : WrOK a (4 * len))
@@ -41,7 +41,7 @@ theorem rd_unit {a idx : BitVec 64} {len n c : Nat} (hB : RdOK a (4 * len))
     rw [BitVec.add_assoc]; exact X86WP.bv_add_sub_cancel_left _ _
   rw [e]
   simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem rd_unit0 {a idx : BitVec 64} {len n : Nat} (hB : RdOK a (4 * len))
     (h : 4 * idx.toNat + n ≤ 4 * len) : RdOK (a + idx * 4#64) n := by
@@ -56,9 +56,9 @@ theorem free_later {a i j : BitVec 64} {len : Nat} (h : WrOK (a + i * 4#64) (4 *
     apply BitVec.eq_of_toNat_eq
     have := a.isLt
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [e, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- The tag byte of the node at unit `idx`. -/
@@ -72,14 +72,14 @@ omit [XHost] in
 theorem rd_w1U {P F : SepProp} {a idx : BitVec 64} {us : List (BitVec 32)}
     (h : P ⊢ X86WP.Heap.pointsToWords32 a us ∗ F) (hb : idx.toNat + 3 < us.length) :
     X86WP.MemRd (Satisfies P) (a + idx * 4#64 + 8#64) .W64 (u64At us (idx.toNat + 2)) :=
-  MemRd.of_words32_ix_u64U (c := 8) rfl rfl rfl rfl h (by omega)
+  MemRd.of_words32_ix_u64U (c := 8) rfl rfl rfl rfl h (by lia)
 
 omit [XHost] in
 /-- Word 3 of the node at unit `idx`. -/
 theorem rd_w3U {P F : SepProp} {a idx : BitVec 64} {us : List (BitVec 32)}
     (h : P ⊢ X86WP.Heap.pointsToWords32 a us ∗ F) (hb : idx.toNat + 7 < us.length) :
     X86WP.MemRd (Satisfies P) (a + idx * 4#64 + 24#64) .W64 (u64At us (idx.toNat + 6)) :=
-  MemRd.of_words32_ix_u64U (c := 24) rfl rfl rfl rfl h (by omega)
+  MemRd.of_words32_ix_u64U (c := 24) rfl rfl rfl rfl h (by lia)
 
 omit [XHost] in
 /-- A 64-bit read whose offset from the list's start is four times a unit number: the word at that unit, no quotient in
@@ -88,7 +88,7 @@ theorem rd_offU {P F : SepProp} {a ea : BitVec 64} {us : List (BitVec 32)} {i : 
     (h : P ⊢ X86WP.Heap.pointsToWords32 a us ∗ F) (hk : (ea - a).toNat = 4 * i) (hi : i + 1 < us.length) :
     X86WP.MemRd (Satisfies P) ea .W64 (u64At us i) := by
   have e : 4 * i / 4 = i := Nat.mul_div_cancel_left _ (by decide)
-  have r := MemRd.of_words32_in_u64U h hk (by omega) (by omega)
+  have r := MemRd.of_words32_in_u64U h hk (by lia) (by lia)
   rwa [e] at r
 
 /-- A read of a run stated before it. -/
@@ -141,8 +141,8 @@ theorem wpS_fixPut {rest : Program} {Q : MachineData → Prop} {E : Int64 → Ma
   refine wpS_conseq (fun _ hm => Satisfies.mono h hm) ?_
   simp only [List.cons_append, List.nil_append]
   have hle : u.regs.r9.toBitVec.toNat ≤ pb.toNat := by
-    rw [← hpb, GenChunkMk.and_m2_toNat, BitVec.toNat_add, show (1#64).toNat = 1 from rfl]; omega
-  have hB' := free_later hB hle (by omega) hl
+    rw [← hpb, GenChunkMk.and_m2_toNat, BitVec.toNat_add, show (1#64).toNat = 1 from rfl]; lia
+  have hB' := free_later hB hle (by lia) hl
   xstep 3
   rw [hpb]
   xstep 11

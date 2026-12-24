@@ -61,26 +61,26 @@ theorem ret_out {V : Tables2} {n : Nat} {x : GoArgs V} {R : SepProp} {ra : Int64
   obtain ⟨⟨hio, hvok, hwf, hsb, hlit, hscr, hagree, hlimsb, hdi32, hsbdi, hditop, hnode, hfit, hpads⟩, hdin⟩ :=
     id hargs
   have hslack : x.lo.toNat + 331776 ≤ x.lim.toNat := hfit.1
-  have h8 : x.lo.toNat + 8 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have h8 : x.lo.toNat + 8 ≤ t.regs.rsp.toBitVec.toNat := by lia
   have hres : st.regs.rax.toBitVec.toNat < 2 ^ 32 := by rw [e0]; exact hres0
   have hrsp' : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 8#64 := by
     rw [hrsp]
     apply BitVec.eq_of_toNat_eq
     have := t.regs.rsp.toBitVec.isLt
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   have e8 : s.regs.rsp.toBitVec + 8#64 - 8#64 = s.regs.rsp.toBitVec := by
     apply BitVec.eq_of_toNat_eq
     have := s.regs.rsp.toBitVec.isLt
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   simp only [OutMem, hrsp', e8] at hm
   simp only [GoDone, sepExists_sepConj_left, sepExists_sepConj_right] at hm
   obtain ⟨st', hm⟩ := satisfies_sepExists hm
   obtain ⟨img', hm⟩ := satisfies_sepExists hm
   obtain ⟨vi', hm⟩ := satisfies_sepExists hm
   refine Or.inl ⟨rfl, ⟨e1, e8f, ⟨e2, e3.trans hbp, e4.trans h12, e5.trans h13, e6.trans h14, e7.trans h15⟩, ?_⟩, ek, hres⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [goBelow, goC, e0, memRegion_zero, SepProp.emp_sepConj, sepExists_sepConj_left,
     sepExists_sepConj_right]
   refine SepProp.Satisfies.mono ?_ hm
@@ -89,16 +89,16 @@ theorem ret_out {V : Tables2} {n : Nat} {x : GoArgs V} {R : SepProp} {ra : Int64
     rw [hrsp]
     have := t.regs.rsp.toBitVec.isLt
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   have hsn : (s.regs.rsp.toBitVec + 8#64).toNat = s.regs.rsp.toBitVec.toNat + 8 := by
     rw [hrsp]
     have := t.regs.rsp.toBitVec.isLt
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   have hjoin : memRegion x.lo ((s.regs.rsp.toBitVec + 8#64).toNat - x.lo.toNat)
       = memRegion s.regs.rsp.toBitVec 8 ∗ memRegion x.lo (s.regs.rsp.toBitVec.toNat - x.lo.toNat) := by
-    rw [memRegion_split_below (lo := x.lo) (r := s.regs.rsp.toBitVec + 8#64) (n := 8) (by omega), e8,
-      show (s.regs.rsp.toBitVec + 8#64).toNat - 8 = s.regs.rsp.toBitVec.toNat by omega]
+    rw [memRegion_split_below (lo := x.lo) (r := s.regs.rsp.toBitVec + 8#64) (n := 8) (by lia), e8,
+      show (s.regs.rsp.toBitVec + 8#64).toNat - 8 = s.regs.rsp.toBitVec.toNat by lia]
   rw [hrsp', e8]
   refine Entails.trans (sepConj_mono (pointsTo64_memRegion _ _)
     (sepConj_mono_left (pointsTo64_memRegion _ _))) ?_
@@ -116,7 +116,7 @@ theorem r_ret (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfix
   obtain ⟨⟨hio, hvok, hwf, hsb, hlit, hscr, hagree, hlimsb, hdi32, hsbdi, hditop, hnode, hfit, hpads⟩, hdin⟩ :=
     id hargs
   have hslack : x.lo.toNat + 331776 ≤ x.lim.toNat := hfit.1
-  have h8 : x.lo.toNat + 8 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have h8 : x.lo.toNat + 8 ≤ t.regs.rsp.toBitVec.toNat := by lia
   have hat : StackAt 8 t.regs.rsp.toBitVec := harea.guard h8
   have hrd1 : RdOK s.regs.rsp.toBitVec 16 := by rw [hrsp]; exact hat.1
   have hrsp' : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 8#64 := by
@@ -124,12 +124,12 @@ theorem r_ret (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfix
     apply BitVec.eq_of_toNat_eq
     have := t.regs.rsp.toBitVec.isLt
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   have e8 : s.regs.rsp.toBitVec + 8#64 - 8#64 = s.regs.rsp.toBitVec := by
     apply BitVec.eq_of_toNat_eq
     have := s.regs.rsp.toBitVec.isLt
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   have e16 : s.regs.rsp.toBitVec + 16#64 = t.regs.rsp.toBitVec + 8#64 := by rw [hrsp', BitVec.add_assoc]; rfl
   simp only [OutMem, hrsp', e8]
   xrun hk
@@ -158,7 +158,7 @@ theorem r_out_mem (W : Tables2) (src : Store) (gen : BitVec 32) (wb : BitVec 64)
   obtain ⟨⟨hio, hvok, hwf, hsb, hlit, hscr, hagree, hlimsb, hdi32, hsbdi, hditop, hnode, hfit, hpads⟩, hdin⟩ :=
     id hargs
   have hslack : x.lo.toNat + 331776 ≤ x.lim.toNat := hfit.1
-  have h8 : x.lo.toNat + 8 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have h8 : x.lo.toNat + 8 ≤ t.regs.rsp.toBitVec.toNat := by lia
   have hat : StackAt 8 t.regs.rsp.toBitVec := harea.guard h8
   have hrd1 : RdOK s.regs.rsp.toBitVec 16 := by rw [hrsp]; exact hat.1
   have hrsp' : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 8#64 := by
@@ -166,12 +166,12 @@ theorem r_out_mem (W : Tables2) (src : Store) (gen : BitVec 32) (wb : BitVec 64)
     apply BitVec.eq_of_toNat_eq
     have := t.regs.rsp.toBitVec.isLt
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   have e8 : s.regs.rsp.toBitVec + 8#64 - 8#64 = s.regs.rsp.toBitVec := by
     apply BitVec.eq_of_toNat_eq
     have := s.regs.rsp.toBitVec.isLt
     simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   have e16 : s.regs.rsp.toBitVec + 16#64 = t.regs.rsp.toBitVec + 8#64 := by rw [hrsp', BitVec.add_assoc]; rfl
   have hS : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hsa.1
   have hA := promoSlot_addr wb s.regs.rbx.toBitVec

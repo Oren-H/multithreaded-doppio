@@ -81,8 +81,8 @@ structure SubT (K : Handle → Bool) (s s' : RState) : Prop where
       (a = b → ∀ G h E, (s.store.withCtx G).decodeE h = some E → (s'.store.withCtx G).decodeE h = some E)
   constTy : ∀ k i, s'.constTy.get? k = some i → s.constTy.get? k = some i ∧ K k = true ∧ (i = 1 ∨ K i = true)
   constVal : ∀ k i, s'.constVal.get? k = some i → s.constVal.get? k = some i ∧ K k = true ∧ K i = true
-  ruleBody : ∀ c j ls i, s'.ruleBody.get? (c, j, ls) = some i →
-    s.ruleBody.get? (c, j, ls) = some i ∧ K c = true ∧ K j = true ∧ K ls = true ∧ K i = true
+  ruleBody : ∀ c j ls i, s'.RuleHas (c, j, ls) i →
+    s.RuleHas (c, j, ls) i ∧ K c = true ∧ K j = true ∧ K ls = true ∧ K i = true
   lsimp : ∀ u v, s'.lsimp.get? u = some v → s.lsimp.get? u = some v ∧ K u = true ∧ K v = true
   lnz : ∀ u b, s'.lnz.get? u = some b → s.lnz.get? u = some b ∧ K u = true
   eqv : ∀ u v b, s'.eqv.get? (u, v) = some b → s.eqv.get? (u, v) = some b ∧ K u = true ∧ K v = true
@@ -209,11 +209,14 @@ theorem _root_.ConLecheX86.Model.Memo.get?_keep {K V : Type} [BEq K] [Hashable K
     t1 := s.t1.keep fun k v => K k && K v
     t2 := s.t2.keep fun k v => K k && K v
     xrec := {}
+    xrec2 := {}
+    x2Off := false
     pair := {}
     pair2 := {}
     constTy := s.constTy.keep fun k v => K k && (v == 1 || K v)
     constVal := s.constVal.keep fun k v => K k && K v
     ruleC := {}
+    spareC := {}
     lsimp := s.lsimp.keep fun k v => K k && K v
     lnz := s.lnz.keep fun k _ => K k
     leqvC := {}
@@ -226,10 +229,10 @@ theorem _root_.ConLecheX86.Model.Memo.get?_keep {K V : Type} [BEq K] [Hashable K
 theorem SubT.flushT (K : Handle → Bool) (st' : Store) (s : RState) : SubT K s (s.flushT K st') := by
   refine ⟨fun eager sl k v h => ?_, fun eager a b r h => ?_, fun k i h => ?_, fun k i h => ?_,
     fun c j ls i h => ?_, fun u v h => ?_, fun u b h => ?_, fun u v b h => ?_, fun k vs d r h => ?_, fun _ h => List.eq_of_mem_replicate h,
-    (fun i => by show ({} : Std.HashMap Nat AskSlot).get? i = none; simp), (fun k W h => by simp [RState.getW, RState.flushT] at h),
+    (fun i => by show ({} : Std.HashMap Nat AskSlot).get? i = none; simp), (fun k W h => by simp [RState.getW, RState.xGet, FormSets.look_empty, RState.flushT] at h),
     (fun i => by show ({} : Std.HashMap Nat RkSlot).get? i = none; simp), (fun _ _ _ _ _ _ hx => by simp [RState.wayAt, RState.flushT] at hx), fun _ _ _ _ hx => by simp [RState.flushT] at hx⟩
   · cases eager <;> cases sl <;>
-      simp only [RState.getU, RState.flushT, Std.HashMap.getElem?_empty, Option.bind_none,
+      simp only [RState.getU, RState.xGet, FormSets.look_empty, RState.flushT, Std.HashMap.getElem?_empty, Option.bind_none, Option.or_none,
         reduceCtorEq] at h ⊢
     · obtain ⟨h0, hp⟩ := Memo.get?_keep h
       simp only [Bool.and_eq_true] at hp
@@ -248,11 +251,7 @@ theorem SubT.flushT (K : Handle → Bool) (st' : Store) (s : RState) : SubT K s 
   · obtain ⟨h0, hp⟩ := Memo.get?_keep (t := s.constVal) h
     simp only [Bool.and_eq_true] at hp
     exact ⟨h0, hp⟩
-  · have hz : ∀ t : RState, t.ruleC = {} → t.ruleBody.get? (c, j, ls) = none := by
-      intro t ht
-      simp only [RState.ruleBody, ht, Std.HashMap.getElem?_empty]
-    rw [hz (s.flushT K st') rfl] at h
-    cases h
+  · exact absurd h (ConLecheX86.Model.RState.no_rule rfl rfl)
   · obtain ⟨h0, hp⟩ := Memo.get?_keep (t := s.lsimp) h
     simp only [Bool.and_eq_true] at hp
     exact ⟨h0, hp⟩

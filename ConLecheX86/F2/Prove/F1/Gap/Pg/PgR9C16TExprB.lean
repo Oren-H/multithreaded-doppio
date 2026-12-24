@@ -47,28 +47,28 @@ theorem r_expr' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
   have hlacc : LAccC cap t.regs.r14.toBitVec g.wi := hpacc.2.2.2.1.2
   have hl12 : g.wi.lr.length = 12 := hlok.lr
   have hLR0 : RdOK (s.regs.r14.toBitVec + 1280#64) 96 := by
-    rw [h14]; exact RdOK.of_wr (hlacc.1.sub 1280 96 (by omega))
+    rw [h14]; exact RdOK.of_wr (hlacc.1.sub 1280 96 (by lia))
   have hLR : RdOK s.regs.rsi.toBitVec 96 := by rw [hsi]; exact hLR0
   simp only [FMem, PCells, qw, wcells_r9, LCellsC_def, LCells_def] at hmem ⊢
   rw [← h14, ← h15] at hmem ⊢
   refine wpS_rdw_r9 (a := s.regs.r14.toBitVec + 1280#64) (ws := g.wi.lr) (addr := s.regs.rsi.toBitVec + 8#64) 1
-    (by xent) (by omega) (by rw [hsi]; try rfl) (fun r1 => ?_)
+    (by xent) (by lia) (by rw [hsi]; try rfl) (fun r1 => ?_)
   refine wpS_rdw_r9 (a := s.regs.r14.toBitVec + 1280#64) (ws := g.wi.lr) (addr := s.regs.rsi.toBitVec + 24#64) 3
-    (by xent) (by omega) (by rw [hsi]; try rfl) (fun r3 => ?_)
+    (by xent) (by lia) (by rw [hsi]; try rfl) (fun r3 => ?_)
   refine wpS_rdw_r9 (a := s.regs.r14.toBitVec + 1280#64) (ws := g.wi.lr) (addr := s.regs.rsi.toBitVec + 32#64) 4
-    (by xent) (by omega) (by rw [hsi]; try rfl) (fun r4 => ?_)
+    (by xent) (by lia) (by rw [hsi]; try rfl) (fun r4 => ?_)
   refine wpS_rdw_r9 (a := s.regs.r14.toBitVec + 1280#64) (ws := g.wi.lr) (addr := s.regs.rsi.toBitVec + 40#64) 5
-    (by xent) (by omega) (by rw [hsi]; try rfl) (fun r5 => ?_)
+    (by xent) (by lia) (by rw [hsi]; try rfl) (fun r5 => ?_)
   refine wpS_rdw_r9 (a := s.regs.r14.toBitVec + 1280#64) (ws := g.wi.lr) (addr := s.regs.rsi.toBitVec + 48#64) 6
-    (by xent) (by omega) (by rw [hsi]; try rfl) (fun r6 => ?_)
+    (by xent) (by lia) (by rw [hsi]; try rfl) (fun r6 => ?_)
   refine wpS_rdw_r9 (a := s.regs.r14.toBitVec + 1280#64) (ws := g.wi.lr) (addr := s.regs.rsi.toBitVec + 16#64) 2
-    (by xent) (by omega) (by rw [hsi]; try rfl) (fun r2 => ?_)
-  have k1 : RdOK (s.regs.rsi.toBitVec + 8#64) 8 := hLR.sub 8 8 (by omega)
-  have k2 : RdOK (s.regs.rsi.toBitVec + 16#64) 8 := hLR.sub 16 8 (by omega)
-  have k3 : RdOK (s.regs.rsi.toBitVec + 24#64) 8 := hLR.sub 24 8 (by omega)
-  have k4 : RdOK (s.regs.rsi.toBitVec + 32#64) 8 := hLR.sub 32 8 (by omega)
-  have k5 : RdOK (s.regs.rsi.toBitVec + 40#64) 8 := hLR.sub 40 8 (by omega)
-  have k6 : RdOK (s.regs.rsi.toBitVec + 48#64) 8 := hLR.sub 48 8 (by omega)
+    (by xent) (by lia) (by rw [hsi]; try rfl) (fun r2 => ?_)
+  have k1 : RdOK (s.regs.rsi.toBitVec + 8#64) 8 := hLR.sub 8 8 (by lia)
+  have k2 : RdOK (s.regs.rsi.toBitVec + 16#64) 8 := hLR.sub 16 8 (by lia)
+  have k3 : RdOK (s.regs.rsi.toBitVec + 24#64) 8 := hLR.sub 24 8 (by lia)
+  have k4 : RdOK (s.regs.rsi.toBitVec + 32#64) 8 := hLR.sub 32 8 (by lia)
+  have k5 : RdOK (s.regs.rsi.toBitVec + 40#64) 8 := hLR.sub 40 8 (by lia)
+  have k6 : RdOK (s.regs.rsi.toBitVec + 48#64) 8 := hLR.sub 48 8 (by lia)
   xrunH hk stops ["pg_line__a_app", "pg_line__a_pi", "pg_line__a_lam", "pg_line__a_const", "pg_line__a_nstr",
     "pg_line__a_nnum", "pg_line__a_lsucc", "pg_line__a_lmax", "pg_line__a_limax", "pg_line__a_lparam",
     "pg_line__a_bvar", "pg_line__a_sort", "pg_line__a_let", "pg_line__a_proj", "pg_line__a_natval", "pg_line__a_byteval"]
@@ -92,7 +92,7 @@ theorem r_expr' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
     · simp only [FMem, PCells, qw, wcells_r9, LCellsC_def, LCells_def]
       rw [← h14, ← h15]
       first | exact hm | xsep hm
-    all_goals omega
+    all_goals lia
   rename_i b10 b12 b11 b9 b1 b2 b3 b4 b5 b6 b7 b8 b13 b14 b15 b24
   obtain ⟨⟨M, hrec, hsame⟩, hs16, hne0, hcls⟩ := hdone
   have h0 : ConLecheX86.Prove.F1.wn g.wi.lr 0 ≠ 0 := by rw [plAt_code_r9 hpl]; exact hne0
@@ -103,7 +103,7 @@ theorem r_expr' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
     have := nc_r9 hax b6 (by decide); have := nc_r9 hax b7 (by decide); have := nc_r9 hax b8 (by decide)
     have := nc_r9 hax b13 (by decide); have := nc_r9 hax b14 (by decide); have := nc_r9 hax b15 (by decide)
     have := nc_r9 hax b24 (by decide)
-    omega
+    lia
   have hcode : plCode g.pl = 16 := by rw [← plAt_code_r9 hpl]; exact h16
   obtain ⟨str, hplE⟩ := pl_c16_r9 hcode
   have hsome : g.idx.isSome = true := idx_some_r9 (by rw [hcls, hcode]; decide)
@@ -121,7 +121,7 @@ theorem r_expr' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
     rw [line_str_r9 x.base x.L hon hb, ← ho']
     xcallHe (hstrval g.wi.lit) with
       (⟨x.p, x.q.img, x.q.vi, g.wi.ids, idxVal g.idx, .strVal str, M⟩ : Args V ExprRec) (frame := Fz)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [paStrValCT, applyBICT, PaStrVal.buf, utf8Bytes_r9, callEntry, MachineData.noMem,
         Reg64s.get64, Reg64s.set64]
@@ -141,7 +141,7 @@ theorem r_expr' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
       · show V.acc s.regs.r14.toBitVec x.q.vi
         rw [h14]; exact hpacc.2.1
       · show RdOK (g.wi.lr.getD 2 0#64) ((utf8Bytes str).map UInt8.toBitVec).length
-        rw [ho', hlen']; exact hrL.sub o _ (by omega)
+        rw [ho', hlen']; exact hrL.sub o _ (by lia)
     case hstk => exact stk_call_r9 hsp hstk hdc
     case hend =>
       intro ra' a' s' hends hm'
@@ -166,7 +166,7 @@ theorem r_expr' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
     rw [sbuf_str_r9 g.wi.sbase g.wi.sbuf (n := str.utf8ByteSize) (by rw [hlok.sbuf]; exact hn28) hb, ← ho']
     xcallHe (hsv_r9' g.wi.lit (hstrval g.wi.lit)) with
       (⟨x.p, x.q.img, x.q.vi, g.wi.ids, idxVal g.idx, .strVal str, M⟩ : Args V ExprRec) (frame := Fy)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [lendC, aQ_r9, svO_r9, svE_r9, utf8Bytes_r9, callEntry, MachineData.noMem, Reg64s.get64,
         Reg64s.set64]
@@ -187,7 +187,7 @@ theorem r_expr' {k : Nat} (hk : XInfixAt tail k) (room : Room) (dc : Nat)
         rw [h14]; exact hpacc.2.1
       · show RdOK (g.wi.lr.getD 2 0#64) ((utf8Bytes str).map UInt8.toBitVec).length
         rw [ho', hlen']
-        exact RdOK.within_wr hlacc.2.2.1 (by rw [BitVec.sub_self, BitVec.toNat_zero]; omega)
+        exact RdOK.within_wr hlacc.2.2.1 (by rw [BitVec.sub_self, BitVec.toNat_zero]; lia)
     case hstk => exact stk_call_r9 hsp hstk hdc
     case hend =>
       intro ra' a' s' hends hm'

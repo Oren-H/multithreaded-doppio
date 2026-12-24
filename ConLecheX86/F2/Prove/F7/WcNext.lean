@@ -41,7 +41,7 @@ theorem Com.next {n f : Nat} {y : KArgs (KView.withEnv W) HFD} {t : MachineData}
   obtain ⟨h14t, h15t, hal8, harea, hslack, hlimt, hφtop, -, hbp0, -, h140, h150, -, -, -, -, -, -, hn, hyn, hφy, hpk0,
     hmod0, -, hgeo0, hext0, hacc0, -, -⟩ := hC
   exact ⟨h14t, h15t, hal8, harea, hslack, hlimt, hφtop, hsp, by rw [hbp]; exact hbp0, h12, by rw [h14, h140],
-    by rw [h15, h150], hdf, hkept, hal, hlim, hsppk, hP, hn, hyn, by omega,
+    by rw [h15, h150], hdf, hkept, hal, hlim, hsppk, hP, hn, hyn, by lia,
     ConLecheX86.F2.Prove.F7.KPadsKept.trans hext0 hext hpk0 hext_pk, hmod0.trans hmod, hrep, hgeo0.trans hgeo,
     hext0.trans hext, hacc0.of_geom hgeo, hlive, hcheap⟩
 
@@ -79,7 +79,7 @@ omit [XHost] in
 theorem room16L {r v lim : BitVec 64} (h16 : 16 ≤ r.toNat) (hv : v.toNat = r.toNat - 16) (h : v.ult lim = false) :
     lim.toNat + 16 ≤ r.toNat := by
   simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at h
-  omega
+  lia
 
 /-- In the full mode the loop goes on as it is. -/
 theorem NL_full {f : Nat} {y : KArgs (KView.withEnv W) HFD} (hf : y.a.f = false) (m : Nat) (P : List Handle) (r : Handle) :

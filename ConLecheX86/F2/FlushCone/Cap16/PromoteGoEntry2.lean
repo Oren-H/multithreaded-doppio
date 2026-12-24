@@ -38,10 +38,10 @@ theorem rdOK_join {B : BitVec 64} {a b : Nat} (h1 : RdOK B (4 * a))
   intro j hj
   by_cases hja : j < 4 * a
   · exact h1 j hja
-  · have h := h2 (j - 4 * a) (by omega)
+  · have h := h2 (j - 4 * a) (by lia)
     have e : ((B + BitVec.ofNat 64 (4 * a)).toNat + (j - 4 * a)) % 2 ^ 64 = (B.toNat + j) % 2 ^ 64 := by
       rw [BitVec.toNat_add, BitVec.toNat_ofNat]
-      omega
+      lia
     rwa [e] at h
 
 theorem joinAcc {B S : BitVec 64} {st : Store} {img : StoreImg2} {sus : List (BitVec 32)}
@@ -105,7 +105,7 @@ theorem tag_eq32 {u : BitVec 32} {c d : Nat} (ht : u.toNat % 256 = c) (hd : d < 
   have h1 := congrArg BitVec.toNat h
   simp only [BitVec.toNat_and, BitVec.toNat_ofNat,
     show (255#32 : BitVec 32).toNat = 2 ^ 8 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod] at h1
-  omega
+  lia
 
 omit [XHost] in
 theorem tag_bv32 {u : BitVec 32} {c : Nat} (ht : u.toNat % 256 = c) :
@@ -113,7 +113,7 @@ theorem tag_bv32 {u : BitVec 32} {c : Nat} (ht : u.toNat % 256 = c) :
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_and, BitVec.toNat_ofNat,
     show (255#32 : BitVec 32).toNat = 2 ^ 8 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod]
-  omega
+  lia
 
 omit [XHost] in
 theorem tag_ne32 {u : BitVec 32} {c d : Nat} (ht : u.toNat % 256 = c)
@@ -187,12 +187,12 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
   rw [← h14, ← h15, ← hsp]
   ·
     have hg : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by rw [hsp]; exact hlimT
-    have h8 : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by omega
+    have h8 : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by lia
     have hat : StackAt 8 s.regs.rsp.toBitVec := harea.guard h8
     have hs8 : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
       have := s.regs.rsp.toBitVec.isLt
       simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-      omega
+      lia
     rw [memRegion_split_below (n := 8) h8]
     xrun hk
     ·
@@ -208,7 +208,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
         rw [← h14, ← h15, ← hsp, ← hbx, hs8]
         exact Satisfies.mono (by xentU) hm
       · show nw + 2 < nw + 4
-        omega
+        lia
     ·
       rename_i hT
       xcut (GoCut.arm 6)
@@ -222,7 +222,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
         rw [← h14, ← h15, ← hsp, ← hbx, hs8]
         exact Satisfies.mono (by xentU) hm
       · show nw + 2 < nw + 4
-        omega
+        lia
     ·
       rename_i hT
       xcut (GoCut.arm 7)
@@ -236,7 +236,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
         rw [← h14, ← h15, ← hsp, ← hbx, hs8]
         exact Satisfies.mono (by xentU) hm
       · show nw + 2 < nw + 4
-        omega
+        lia
     ·
       rename_i hT
       xcut (GoCut.arm 4)
@@ -250,7 +250,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
         rw [← h14, ← h15, ← hsp, ← hbx, hs8]
         exact Satisfies.mono (by xentU) hm
       · show nw + 2 < nw + 4
-        omega
+        lia
     ·
       rename_i hT
       xcut (GoCut.arm 3)
@@ -264,7 +264,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
         rw [← h14, ← h15, ← hsp, ← hbx, hs8]
         exact Satisfies.mono (by xentU) hm
       · show nw + 2 < nw + 4
-        omega
+        lia
     ·
       rename_i hT
       xcut (GoCut.arm 1)
@@ -278,7 +278,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
         rw [← h14, ← h15, ← hsp, ← hbx, hs8]
         exact Satisfies.mono (by xentU) hm
       · show nw + 2 < nw + 4
-        omega
+        lia
     ·
       rename_i hT
       xcut (GoCut.arm 2)
@@ -292,7 +292,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
         rw [← h14, ← h15, ← hsp, ← hbx, hs8]
         exact Satisfies.mono (by xentU) hm
       · show nw + 2 < nw + 4
-        omega
+        lia
     ·
       rename_i hT
       xcut (GoCut.arm 8)
@@ -306,7 +306,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
         rw [← h14, ← h15, ← hsp, ← hbx, hs8]
         exact Satisfies.mono (by xentU) hm
       · show nw + 2 < nw + 4
-        omega
+        lia
     ·
       rename_i hT
       xcut (GoCut.arm 11)
@@ -320,7 +320,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
         rw [← h14, ← h15, ← hsp, ← hbx, hs8]
         exact Satisfies.mono (by xentU) hm
       · show nw + 2 < nw + 4
-        omega
+        lia
     ·
       rename_i hT
       xcut (GoCut.arm 9)
@@ -334,7 +334,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
         rw [← h14, ← h15, ← hsp, ← hbx, hs8]
         exact Satisfies.mono (by xentU) hm
       · show nw + 3 < nw + 4
-        omega
+        lia
     ·
       rename_i hT
       xcut (GoCut.arm 10)
@@ -348,7 +348,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
         rw [← h14, ← h15, ← hsp, ← hbx, hs8]
         exact Satisfies.mono (by xentU) hm
       · show nw + 2 < nw + 4
-        omega
+        lia
     ·
       rename_i hT
       xcut (GoCut.arm 16)
@@ -362,7 +362,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
         rw [← h14, ← h15, ← hsp, ← hbx, hs8]
         exact Satisfies.mono (by xentU) hm
       · show nw + 2 < nw + 4
-        omega
+        lia
     ·
       rename_i hT
       xcut (GoCut.arm 17)
@@ -376,7 +376,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
         rw [← h14, ← h15, ← hsp, ← hbx, hs8]
         exact Satisfies.mono (by xentU) hm
       · show nw + 2 < nw + 4
-        omega
+        lia
     ·
       rename_i hT
       xcut (GoCut.arm 18)
@@ -390,7 +390,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
         rw [← h14, ← h15, ← hsp, ← hbx, hs8]
         exact Satisfies.mono (by xentU) hm
       · show nw + 2 < nw + 4
-        omega
+        lia
     ·
       rename_i hT
       xcut (GoCut.arm 19)
@@ -404,7 +404,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
         rw [← h14, ← h15, ← hsp, ← hbx, hs8]
         exact Satisfies.mono (by xentU) hm
       · show nw + 2 < nw + 4
-        omega
+        lia
     ·
       rename_i hT
       xcut (GoCut.arm 20)
@@ -418,7 +418,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
         rw [← h14, ← h15, ← hsp, ← hbx, hs8]
         exact Satisfies.mono (by xentU) hm
       · show nw + 2 < nw + 4
-        omega
+        lia
     ·
       rename_i hT
       xcut (GoCut.arm 21)
@@ -432,7 +432,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
         rw [← h14, ← h15, ← hsp, ← hbx, hs8]
         exact Satisfies.mono (by xentU) hm
       · show nw + 2 < nw + 4
-        omega
+        lia
     ·
       rename_i hT
       xcut (GoCut.arm 24)
@@ -446,7 +446,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
         rw [← h14, ← h15, ← hsp, ← hbx, hs8]
         exact Satisfies.mono (by xentU) hm
       · show nw + 2 < nw + 4
-        omega
+        lia
     ·
       rename_i hT
       xcut (GoCut.arm 25)
@@ -460,7 +460,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
         rw [← h14, ← h15, ← hsp, ← hbx, hs8]
         exact Satisfies.mono (by xentU) hm
       · show nw + 2 < nw + 4
-        omega
+        lia
     ·
       rename_i hT
       xcut (GoCut.arm 26)
@@ -474,7 +474,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
         rw [← h14, ← h15, ← hsp, ← hbx, hs8]
         exact Satisfies.mono (by xentU) hm
       · show nw + 2 < nw + 4
-        omega
+        lia
     ·
       rename_i hT
       xcut (GoCut.arm 28)
@@ -488,7 +488,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
         rw [← h14, ← h15, ← hsp, ← hbx, hs8]
         exact Satisfies.mono (by xentU) hm
       · show nw + 2 < nw + 4
-        omega
+        lia
     ·
       exfalso
       have e1 : tagOf v ≠ 1 := tag_ne32 htag (by assumption)
@@ -512,7 +512,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
       have e25 : tagOf v ≠ 25 := tag_ne32 htag (by assumption)
       have e26 : tagOf v ≠ 26 := tag_ne32 htag (by assumption)
       have e28 : tagOf v ≠ 28 := tag_ne32 htag (by assumption)
-      rcases tag_cases v with h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h <;> omega
+      rcases tag_cases v with h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h <;> lia
     ·
       refine hat.2.within ?_
       show ((s.regs.rsp.toBitVec - 8#64) - (s.regs.rsp.toBitVec - 8#64)).toNat + 8 ≤ 8 + 8

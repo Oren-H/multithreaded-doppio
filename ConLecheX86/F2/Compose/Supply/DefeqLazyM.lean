@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Compose.Supply.DefeqArmsM
 import ConLecheX86.F2.Prove.F7.DefeqStated
 import ConLecheX86.F2.Compose.Bridge.KnotArmsM
@@ -23,7 +23,7 @@ variable [XHost] (K : EnvV → Nat → Bool → KnotH) (UW : ConLecheX86.F2.Prov
 
 /-- **`defeq_lazy` at `KV M L`, at one rank.** -/
 theorem defeqLazy_ofM {L2 : Lim2} (M : LMap) (L : WholeLaws L2) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version26.fn.defeq k) (f : Nat) (hf1 : 1 ≤ f)
+    (hk : XInfixAt ConLecheX86.Text.Version29.fn.defeq k) {k2 : Nat} (hk2 : XInfixAt ConLecheX86.Text.Version29.fn.defeq_two_types k2) (f : Nat) (hf1 : 1 ≤ f)
     (hKC : ConLecheX86.F2.Prove.F7.DefeqLazy.WcSlot K)
     (hb : KnotBelow (Bridge.KnotArmsM.KV M L) K (f + 1))
     (oA : DefeqArmsAt K UW M L f)
@@ -37,7 +37,7 @@ theorem defeqLazy_ofM {L2 : Lim2} (M : LMap) (L : WholeLaws L2) {k : Nat}
       (Kraken.Labels.label! "defeq_lazy") := by
   obtain ⟨hq, hld, hpp, hst, hqne⟩ := oA
   exact ConLecheX86.F2.Prove.F7.DefeqStated.defeq_lazy_meets
-    (Bridge.KnotArmsM.KV M L) K UW hk f hf1 (hb f (Nat.lt_succ_self f))
+    (Bridge.KnotArmsM.KV M L) K UW hk hk2 f hf1 (hb f (Nat.lt_succ_self f))
     (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) rfl hKC
     hqne hq hpw hnd hpiA hld hpp hst
 

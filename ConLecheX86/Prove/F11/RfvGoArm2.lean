@@ -11,7 +11,7 @@ namespace ConLecheX86.Prove.F11.Rfv.GoM
 theorem zext_id {w : BitVec 64} (h : w.toNat < 2 ^ 32) : BitVec.setWidth 64 (BitVec.setWidth 32 w) = w := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth]
-  omega
+  lia
 
 open ConLecheX86.Link in
 /-- The index of a `proj` node fits a word. -/

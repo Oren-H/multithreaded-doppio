@@ -70,7 +70,7 @@ theorem r_kba : r_kba_stmt := by
     rw [heb]
     have := htacc.2.2.2.2.1
     rw [← h14] at this
-    exact this.sub _ 1 (by omega)
+    exact this.sub _ 1 (by lia)
   have hrT := RdOK.of_wr hwT
   have hedi : BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.r10.toBitVec) = s.regs.rdi.toBitVec := by
     rw [hr10, kv_w0]
@@ -78,16 +78,16 @@ theorem r_kba : r_kba_stmt := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
     rw [hdi]
-    omega
-  have hY8 : (J <<< 6 + 8#64).toNat = (J <<< 6).toNat + 8 := toNat_add_c (by omega)
-  have hY16 : (J <<< 6 + 16#64).toNat = (J <<< 6).toNat + 16 := toNat_add_c (by omega)
-  have hY24 : (J <<< 6 + 24#64).toNat = (J <<< 6).toNat + 24 := toNat_add_c (by omega)
-  have hY40 : (J <<< 6 + 40#64).toNat = (J <<< 6).toNat + 40 := toNat_add_c (by omega)
-  have hr0 : RdOK (x.vi.snd.base2 + J <<< 6) 8 := RdOK.of_wr (slot_wr0 htacc2 (by omega))
-  have hr8' : RdOK (x.vi.snd.base2 + J <<< 6 + 8#64) 8 := RdOK.of_wr (slot_wr htacc2 8 (by omega))
-  have hr16 : RdOK (x.vi.snd.base2 + J <<< 6 + 16#64) 8 := RdOK.of_wr (slot_wr htacc2 16 (by omega))
-  have hr24 : RdOK (x.vi.snd.base2 + J <<< 6 + 24#64) 8 := RdOK.of_wr (slot_wr htacc2 24 (by omega))
-  have hr40 : RdOK (x.vi.snd.base2 + J <<< 6 + 40#64) 8 := RdOK.of_wr (slot_wr htacc2 40 (by omega))
+    lia
+  have hY8 : (J <<< 6 + 8#64).toNat = (J <<< 6).toNat + 8 := toNat_add_c (by lia)
+  have hY16 : (J <<< 6 + 16#64).toNat = (J <<< 6).toNat + 16 := toNat_add_c (by lia)
+  have hY24 : (J <<< 6 + 24#64).toNat = (J <<< 6).toNat + 24 := toNat_add_c (by lia)
+  have hY40 : (J <<< 6 + 40#64).toNat = (J <<< 6).toNat + 40 := toNat_add_c (by lia)
+  have hr0 : RdOK (x.vi.snd.base2 + J <<< 6) 8 := RdOK.of_wr (slot_wr0 htacc2 (by lia))
+  have hr8' : RdOK (x.vi.snd.base2 + J <<< 6 + 8#64) 8 := RdOK.of_wr (slot_wr htacc2 8 (by lia))
+  have hr16 : RdOK (x.vi.snd.base2 + J <<< 6 + 16#64) 8 := RdOK.of_wr (slot_wr htacc2 16 (by lia))
+  have hr24 : RdOK (x.vi.snd.base2 + J <<< 6 + 24#64) 8 := RdOK.of_wr (slot_wr htacc2 24 (by lia))
+  have hr40 : RdOK (x.vi.snd.base2 + J <<< 6 + 40#64) 8 := RdOK.of_wr (slot_wr htacc2 40 (by lia))
   have hrd : (⟨BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.r10.toBitVec)⟩ : UInt64) = s.regs.rdi := by rw [hedi]
   refine TagByte.wpS_byte (F := ?fb) hJ (by decide) heb ?hb ?_
   case hb => xent
@@ -120,47 +120,47 @@ theorem r_kba : r_kba_stmt := by
   ·
     rename_i e0 e1 e2 e3 hu
     rw [getD0] at e0
-    rw [rd_word _ (by omega) (show 8 = 8 * 1 from rfl)] at e1
-    rw [rd_word _ (by omega) (show 16 = 8 * 2 from rfl)] at e2
-    rw [rd_word _ (by omega) (show 24 = 8 * 3 from rfl)] at e3
+    rw [rd_word _ (by lia) (show 8 = 8 * 1 from rfl)] at e1
+    rw [rd_word _ (by lia) (show 16 = 8 * 2 from rfl)] at e2
+    rw [rd_word _ (by lia) (show 24 = 8 * 3 from rfl)] at e3
     have h7 := ult_true hu
     rw [BitVec.toNat_ofNat, hdxS] at h7
     xcutp (.kc (J <<< 6))
-    · exact ⟨⟨hsp, hrd.trans hdi, hsi, hdx, hcx, ⟨hbx, hbp, h12', h13, h14, h15⟩, hdf, Kept.intro, hF, hL, hcxs⟩, ⟨h5, h12⟩, by omega, ⟨hY64, hYlen⟩, rfl,
-        e0.trans hr10, e1.trans hr11, e2.trans hrax, e3.trans hr8, fun h => absurd h (by omega),
-        fun h => absurd h (by omega)⟩
+    · exact ⟨⟨hsp, hrd.trans hdi, hsi, hdx, hcx, ⟨hbx, hbp, h12', h13, h14, h15⟩, hdf, Kept.intro, hF, hL, hcxs⟩, ⟨h5, h12⟩, by lia, ⟨hY64, hYlen⟩, rfl,
+        e0.trans hr10, e1.trans hr11, e2.trans hrax, e3.trans hr8, fun h => absurd h (by lia),
+        fun h => absurd h (by lia)⟩
     · have hm := TagByte.sat_back hm hJ (by decide) heb (by xent)
       simp only [tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
   ·
     rename_i e0 e1 e2 e3 hu _
     rw [getD0] at e0
-    rw [rd_word _ (by omega) (show 8 = 8 * 1 from rfl)] at e1
-    rw [rd_word _ (by omega) (show 16 = 8 * 2 from rfl)] at e2
-    rw [rd_word _ (by omega) (show 24 = 8 * 3 from rfl)] at e3
+    rw [rd_word _ (by lia) (show 8 = 8 * 1 from rfl)] at e1
+    rw [rd_word _ (by lia) (show 16 = 8 * 2 from rfl)] at e2
+    rw [rd_word _ (by lia) (show 24 = 8 * 3 from rfl)] at e3
     have h6 := ult_false hu
     rw [BitVec.toNat_ofNat, hdxS] at h6
     xcutp (.kzm4 (J <<< 6) x.vi.snd.ws2)
-    · exact ⟨⟨hsp, hrd.trans hdi, hsi, hdx, hcx, ⟨hbx, hbp, h12', h13, h14, h15⟩, hdf, Kept.intro, hF, hL, hcxs⟩, ⟨h5, h12⟩, by omega, ⟨hY64, hYlen⟩, rfl,
+    · exact ⟨⟨hsp, hrd.trans hdi, hsi, hdx, hcx, ⟨hbx, hbp, h12', h13, h14, h15⟩, hdf, Kept.intro, hF, hL, hcxs⟩, ⟨h5, h12⟩, by lia, ⟨hY64, hYlen⟩, rfl,
         rfl, fun _ _ => rfl, fun _ => ⟨e0.trans hr10, e1.trans hr11, e2.trans hrax, e3.trans hr8⟩,
-        fun h => absurd h (by omega), fun h => absurd h (by omega), fun h => absurd h (by omega)⟩
+        fun h => absurd h (by lia), fun h => absurd h (by lia), fun h => absurd h (by lia)⟩
     · have hm := TagByte.sat_back hm hJ (by decide) heb (by xent)
       simp only [tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
   ·
     rename_i e0 e1 e2 e3 hu e5
     rw [getD0] at e0
-    rw [rd_word _ (by omega) (show 8 = 8 * 1 from rfl)] at e1
-    rw [rd_word _ (by omega) (show 16 = 8 * 2 from rfl)] at e2
-    rw [rd_word _ (by omega) (show 24 = 8 * 3 from rfl)] at e3
-    rw [rd_word _ (by omega) (show 40 = 8 * 5 from rfl)] at e5
+    rw [rd_word _ (by lia) (show 8 = 8 * 1 from rfl)] at e1
+    rw [rd_word _ (by lia) (show 16 = 8 * 2 from rfl)] at e2
+    rw [rd_word _ (by lia) (show 24 = 8 * 3 from rfl)] at e3
+    rw [rd_word _ (by lia) (show 40 = 8 * 5 from rfl)] at e5
     have h6 := ult_false hu
     rw [BitVec.toNat_ofNat, hdxS] at h6
     xcutp (.kz5 (J <<< 6))
-    · exact ⟨⟨hsp, hrd.trans hdi, hsi, hdx, hcx, ⟨hbx, hbp, h12', h13, h14, h15⟩, hdf, Kept.intro, hF, hL, hcxs⟩, ⟨h5, h12⟩, by omega, ⟨hY64, hYlen⟩, rfl,
+    · exact ⟨⟨hsp, hrd.trans hdi, hsi, hdx, hcx, ⟨hbx, hbp, h12', h13, h14, h15⟩, hdf, Kept.intro, hF, hL, hcxs⟩, ⟨h5, h12⟩, by lia, ⟨hY64, hYlen⟩, rfl,
         e0.trans hr10, e1.trans hr11, e2.trans hrax, e3.trans hr8,
-        fun _ => e5.trans (kv_zero x t (n := 4) (by omega) (by omega) (by omega) (by omega)).symm,
-        fun h => absurd h (by omega)⟩
+        fun _ => e5.trans (kv_zero x t (n := 4) (by lia) (by lia) (by lia) (by lia)).symm,
+        fun h => absurd h (by lia)⟩
     · have hm := TagByte.sat_back hm hJ (by decide) heb (by xent)
       simp only [tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm

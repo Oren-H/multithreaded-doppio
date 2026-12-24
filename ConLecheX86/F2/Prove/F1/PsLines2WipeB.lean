@@ -26,7 +26,7 @@ theorem words_append (a : BitVec 64) : ∀ (xs ys : List (BitVec 64)),
   | cons w xs ih =>
     intro ys
     rw [List.cons_append, pointsToWords64_cons, pointsToWords64_cons, ih, sepConj_assoc, List.length_cons,
-      show 8 * (xs.length + 1) = 8 + 8 * xs.length by omega, BitVec.ofNat_add, ← BitVec.add_assoc]
+      show 8 * (xs.length + 1) = 8 + 8 * xs.length by lia, BitVec.ofNat_add, ← BitVec.add_assoc]
 
 /-- A block of eight words at `c`, the words before it and behind it. -/
 theorem words_block (b c : BitVec 64) (j : Nat) (hc : c = b + BitVec.ofNat 64 (64 * j)) (a0 a1 a2 a3 a4 a5 a6 a7 : BitVec 64)
@@ -35,14 +35,14 @@ theorem words_block (b c : BitVec 64) (j : Nat) (hc : c = b + BitVec.ofNat 64 (6
       ((b ↦₆₄* List.replicate (8 * j) 0#64) ∗ (c ↦₆₄ a0) ∗ ((c + 8#64) ↦₆₄ a1) ∗ ((c + 16#64) ↦₆₄ a2) ∗ ((c + 24#64) ↦₆₄ a3) ∗
         ((c + 32#64) ↦₆₄ a4) ∗ ((c + 40#64) ↦₆₄ a5) ∗ ((c + 48#64) ↦₆₄ a6) ∗ ((c + 56#64) ↦₆₄ a7) ∗ ((c + 64#64) ↦₆₄* r')) := by
   subst hc
-  rw [words_append, List.length_replicate, show 8 * (8 * j) = 64 * j by omega]
+  rw [words_append, List.length_replicate, show 8 * (8 * j) = 64 * j by lia]
   generalize b + BitVec.ofNat 64 (64 * j) = c
   simp only [pointsToWords64_cons, BitVec.add_assoc]
   rfl
 
 theorem rep_block (j : Nat) (r' : List (BitVec 64)) : List.replicate (8 * j) 0#64 ++ 0#64 :: 0#64 :: 0#64 :: 0#64 :: 0#64 :: 0#64 ::
     0#64 :: 0#64 :: r' = List.replicate (8 * (j + 1)) 0#64 ++ r' := by
-  rw [show 8 * (j + 1) = 8 * j + 8 by omega, ← List.replicate_append_replicate, List.append_assoc]; rfl
+  rw [show 8 * (j + 1) = 8 * j + 8 by lia, ← List.replicate_append_replicate, List.append_assoc]; rfl
 
 /-- The last block: the table is empty. -/
 theorem zeros_last (j n tot : Nat) (h : j + 1 = n) (ht : 8 * n = tot) : List.replicate (8 * j) 0#64 ++ 0#64 :: 0#64 :: 0#64 :: 0#64 ::

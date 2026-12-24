@@ -29,7 +29,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) 
   have hlo' : x.lo.toNat ≤ t.regs.rsp.toBitVec.toNat := b6.1
   have hR0 : RdOK t.regs.rsp.toBitVec 8 := by
     obtain ⟨_, _, hw⟩ := b6
-    exact RdOK.of_wr (hw.within (by have := x.lo.isLt; rw [BitVec.toNat_sub]; omega))
+    exact RdOK.of_wr (hw.within (by have := x.lo.isLt; rw [BitVec.toNat_sub]; lia))
   have htab : TabOK x [] x.aws := ⟨⟨hal, hst, fun k _ _ => LiveFrom.refl k _ _⟩, fun i hi hg => absurd hg (hfr i hi)⟩
   show wpS _ _ _ _ (Satisfies ((t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (LpCells x x.aws t.regs.rsp.toBitVec ∗ R)))
   unfold LpCells
@@ -43,22 +43,22 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) 
   · have hlim : x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat := by
       have h : t.regs.rsp.toBitVec.ult x.lim = false := by assumption
       simpa [BitVec.ult] using h
-    have e8 : (t.regs.rsp.toBitVec - 8#64).toNat = t.regs.rsp.toBitVec.toNat - 8 := by rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    have e8 : (t.regs.rsp.toBitVec - 8#64).toNat = t.regs.rsp.toBitVec.toNat - 8 := by rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
     have hS : Stat ans x t := ⟨hargs, hacc, hlim⟩
-    have hw : WrOK (t.regs.rsp.toBitVec - 8#64) 8 := hS.wr (by rw [e8]; omega) (by rw [e8]; omega)
-    rw [free_split (lo := x.lo) (p := t.regs.rsp.toBitVec) (by omega)]
+    have hw : WrOK (t.regs.rsp.toBitVec - 8#64) 8 := hS.wr (by rw [e8]; lia) (by rw [e8]; lia)
+    rw [free_split (lo := x.lo) (p := t.regs.rsp.toBitVec) (by lia)]
     xrun hk
     xcut (.node ⟨[], [], x.aws, t.regs.rsp.toBitVec - 8#64⟩ x.h)
     · refine ⟨⟨hS, ⟨rfl, ?_, ?_, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hdf⟩, htab, fun k h => by cases h⟩, a5, Inv.start hvk⟩
       · show (t.regs.rsp.toBitVec - 8#64).toNat + 8 * 0 + 8 = _
-        omega
+        lia
       · show x.lo.toNat ≤ (t.regs.rsp.toBitVec - 8#64).toNat
-        omega
+        lia
     · unfold WMem
       rw [List.map_nil, X86WP.Heap.pointsToWords64_nil, emp_sepConj, ← a1]
       xsep hm
     · show 16 * t.regs.r10.toBitVec.toNat + 4 * 0 + 4 < 16 * t.regs.r10.toBitVec.toNat + 5
-      omega
+      lia
 
 /-- **`no`** from the entry: nothing was pushed. -/
 theorem r_out {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) (x : LArgs) (R : SepProp) (ra : Int64) (t : MachineData) :
@@ -82,7 +82,7 @@ theorem r_node {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) (
   xenter hk
   obtain ⟨hC, hdi, hI⟩ := hpre
   have hc2 : (BitVec.setWidth 32 (s.regs.rdi.toBitVec + s.regs.rdi.toBitVec)).toNat = 2 * c % 2 ^ 32 := by
-    rw [BitVec.toNat_setWidth, BitVec.toNat_add, hdi]; omega
+    rw [BitVec.toNat_setWidth, BitVec.toNat_add, hdi]; lia
   have hgen : BitVec.setWidth 32 s.regs.r8.toBitVec = x.gen := by rw [hC.rk.r8]; exact BitVec.setWidth_setWidth_of_le _ (by decide) |>.trans (BitVec.setWidth_eq _)
   show wpS _ _ _ _ (Satisfies (WMem x R ra t g))
   xstep 3
@@ -101,13 +101,13 @@ theorem r_node {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) (
     · exact ⟨hC.to ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hdi, hI, hcx, he.trans hgen⟩
     · exact hm
     · show turns g s + 3 < turns g s + 4
-      omega
+      lia
   · subst hP
     xcut (.new g c)
     · exact ⟨hC.to ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hdi, hI, hcx⟩
     · exact hm
     · show turns g s + 2 < turns g s + 4
-      omega
+      lia
 
 /-- **`same`**: is it this node's? -/
 theorem r_same {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) (x : LArgs) (R : SepProp) (ra : Int64) (t : MachineData) (g : G) (c : Handle) :
@@ -128,7 +128,7 @@ theorem r_same {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) (
     · exact ⟨hC.to ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hdi, hI, hcx⟩
     · exact hm
     · show turns g s + 2 < turns g s + 3
-      omega
+      lia
   · subst hP
     have he : wRes g.aws (slot c) = BitVec.setWidth 32 s.regs.rdi.toBitVec := by assumption
     have hin : (c : Nat) ∈ g.V := by
@@ -139,7 +139,7 @@ theorem r_same {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) (
     · exact ⟨hC.to ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hI.again hin⟩
     · exact hm
     · show turns g s + 1 < turns g s + 3
-      omega
+      lia
 
 /-- **`new`**: the node gets its stamp. -/
 theorem r_new {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) (x : LArgs) (R : SepProp) (ra : Int64) (t : MachineData) (g : G) (c : Handle) :
@@ -177,7 +177,7 @@ theorem r_new {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) (x
     refine wpS_given (slot_wr4 (A := x.A) (c := c) (by xent) (by rw [List.length_set]; exact hla) e3 hcx (BitVec.setWidth 32 s.regs.rdi.toBitVec)) fun hw2 => ?_
     xstep 1
     clear hw2
-    have hput := wPut_key (ws := g.aws) (j := slot c) (by rw [hla]; have := slot_lt c; omega) x.gen (BitVec.setWidth 32 s.regs.rdi.toBitVec)
+    have hput := wPut_key (ws := g.aws) (j := slot c) (by rw [hla]; have := slot_lt c; lia) x.gen (BitVec.setWidth 32 s.regs.rdi.toBitVec)
     rw [hgen]
     rw [← hput]
     have htab := hC.tab.put (c := c) (key := wKey g.aws (slot c)) hres
@@ -185,20 +185,20 @@ theorem r_new {k : Nat} (hk : XInfixAt code k) (ans : Handle → Option Bool) (x
     rw [ha'] at htab ⊢
     have e10 : (s.regs.r10.toBitVec - 1#64).toNat = s.regs.r10.toBitVec.toNat - 1 := by
       have := s.regs.r10.toBitVec.isLt
-      rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
     xrun hk
     ·
       xcut (.t { g with aws := aws' } c v)
       · exact ⟨hC.stamp ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ htab, hdi', hI, hv, hkd⟩
       · unfold WMem; rw [← e15]; xsep hm
       · show 16 * (s.regs.r10.toBitVec - 1#64).toNat + 4 * g.W.length + 17 < 16 * s.regs.r10.toBitVec.toNat + 4 * g.W.length + 2
-        rw [e10]; omega
+        rw [e10]; lia
     · obtain ⟨a, b, rfl⟩ := shape5 (tag8_of htg (by decide) (by assumption))
       obtain ⟨hf, hlt⟩ := two_flds (a := a) (b := b) hC hle hv trivial rfl rfl
       xcut (.two { g with V := c :: g.V, aws := aws' } c a b)
       · exact ⟨(hC.stamp ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ htab).met ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hdi', kids_in hI hwf.toWF hv hkd trivial (ks := [a, b]) rfl, hf, hlt⟩
       · unfold WMem; rw [← e15]; xsep hm
       · show 16 * (s.regs.r10.toBitVec - 1#64).toNat + 4 * g.W.length + 11 < 16 * s.regs.r10.toBitVec.toNat + 4 * g.W.length + 2
-        rw [e10]; omega
+        rw [e10]; lia
 
 end ConLecheX86.Hand.F2.Prove.Kept.LpMark

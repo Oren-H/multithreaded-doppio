@@ -46,19 +46,19 @@ theorem allocKW_of_ibAllocC [XHost] (T : ConLecheX86.F2.Prove.F11.TierI) (nd : N
     rw [hrdi, h14] at *
     have hrl := y.rl.isLt
     have hr8 : round8 y.a.n ≤ y.rl.toNat - y.rt.toNat :=
-      round8_le hle (by have := hroom.al_top; have := hroom.al_lim; have := hroom.le2; omega)
+      round8_le hle (by have := hroom.al_top; have := hroom.al_lim; have := hroom.le2; lia)
     have hm8 := round8_mod y.a.n
     have hrt' : (y.rt + BitVec.ofNat 64 (round8 y.a.n)).toNat = y.rt.toNat + round8 y.a.n := by
-      rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega : round8 y.a.n < 2 ^ 64),
-        Nat.mod_eq_of_lt (by have := hroom.le2; omega)]
+      rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia : round8 y.a.n < 2 ^ 64),
+        Nat.mod_eq_of_lt (by have := hroom.le2; lia)]
     have hroom' : IbRoomOK y.rb (y.rt + BitVec.ofNat 64 (round8 y.a.n)) y.rl :=
-      ⟨by rw [hrt']; have := hroom.le1; omega, by rw [hrt']; have := hroom.le2; omega,
-        by rw [hrt']; have := hroom.al_top; omega, hroom.al_lim⟩
+      ⟨by rw [hrt']; have := hroom.le1; lia, by rw [hrt']; have := hroom.le2; lia,
+        by rw [hrt']; have := hroom.al_top; lia, hroom.al_lim⟩
     refine Entails.sepExists_right () (Entails.sepExists_right y.σ (Entails.sepExists_right y.x
       (Entails.sepExists_right y.φ (Entails.sepExists_right (y.rt + BitVec.ofNat 64 (round8 y.a.n)) ?_))))
     refine entails_trans ?_ (SepProp.pure_intro ⟨⟨rfl, trivial, hrep,
       ⟨Geom.refl _, T.V.tGeom_refl _, rfl, T.V.keptGeom_refl _, T.V.envG_refl _⟩, hka, Store.Ext.refl _,
-      Nat.le_refl _, ConLecheX86.F2.Prove.F7.KPadsKept.refl _ _, by rw [hrt']; omega, hroom'⟩, rfl⟩)
+      Nat.le_refl _, ConLecheX86.F2.Prove.F7.KPadsKept.refl _ _, by rw [hrt']; lia, hroom'⟩, rfl⟩)
     show _ ⊢ KCells T.V y.S y.B y.x ∗ KnotWords y.S y.lim y.φ false ∗
       IbRoom y.S y.rb (y.rt + BitVec.ofNat 64 (round8 y.a.n)) y.rl ∗ emp ∗
       (⌜s.regs.rax.toBitVec = y.rt ∧ (y.rt + BitVec.ofNat 64 (round8 y.a.n)).toNat = y.rt.toNat + round8 y.a.n⌝ ∗

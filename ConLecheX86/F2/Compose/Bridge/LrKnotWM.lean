@@ -28,7 +28,7 @@ namespace ConLecheX86.F2.Compose.Bridge.LrKnot
 
 /-- The field's rest without LX. -/
 def frRest (S : BitVec 64) (m : TblImg) : SepProp :=
-  ((S + 640#64) ↦₆₄ m.zmask) ∗ (FrLpu.cells S m.fr.lpu ∗ (FrWsc.cells S m.fr.wsc ∗ (FrLlq.cells S m.fr.llq ∗ (FrPwm.cells S m.fr.pwm ∗ FrXs.cells S m.fr.xs ∗ FrCtx.cells S m.fr.ctx ∗ FrAsk.cells S m.fr.ask ∗ FrHome.cells S m.fr.home ∗ FrLater.cells S m.fr.later))))
+  ((S + 640#64) ↦₆₄ m.zmask) ∗ (FrLpu.cells S m.fr.lpu ∗ (FrWsc.cells S m.fr.wsc ∗ (FrLlq.cells S m.fr.llq ∗ (FrPwm.cells S m.fr.pwm ∗ FrXs.cells S m.fr.xs ∗ FrCtx.cells S m.fr.ctx ∗ FrAsk.cells S m.fr.ask ∗ FrHome.cells S m.fr.home ∗ FrLater.cells S m.fr.later ∗ ((S + 3888#64) ↦₃₂ m.fr.len)))))
 
 theorem memRest_lx {S : BitVec 64} {m : TblImg} (h : FrLx.Tie S m.fr.lx) :
     KeptTblB.memRest S m = (LxCells S (FrLx.lxBase S) m.fr.lx.lxws ∗ frRest S m) := by
@@ -97,7 +97,7 @@ theorem link_named {st : Store} {fe : EnvV} {img : StoreImg2} {e : ConLecheX86.P
       simp only [Array.getElem_toList, beq_iff_eq, Bool.not_eq_eq_eq_not, Bool.not_true, beq_eq_false_iff_ne]
       intro he
       rw [he, hk] at hd
-      omega
+      lia
   · cases hf
 
 open ConLecheX86.F2.Prove.Env in
@@ -235,7 +235,7 @@ theorem fixLr_of (M : LMap) {L2 : Lim2} (L : WholeLaws L2) {dm dd : Nat} {entry 
       intro h1; rw [h1] at this; exact absurd this (by decide)
     · show y.x.env.n < 2 ^ 64
       have h2 : y.x.env.n ≤ 1048576 := henvR.n_le
-      omega
+      lia
     · show ConLecheX86.Prove.F5c.LvOK c.cv.lps usL' y.σ.store = true
       unfold ConLecheX86.Prove.F5c.LvOK
       rw [List.all_eq_true]
@@ -245,14 +245,14 @@ theorem fixLr_of (M : LMap) {L2 : Lim2} (L : WholeLaws L2) {dm dd : Nat} {entry 
     · rw [hdi]; exact hE
     · rw [hdi]; exact hopen
     · show 232 ≤ dd
-      omega
-    · omega
+      lia
+    · lia
     · show t.noMem.regs.rsp.toBitVec.toNat + 48 + dm ≤ dd + y.lim.toNat
-      omega
+      lia
     · show c.cv.lps.length < 2 ^ 32
       rw [← hlen]; exact hus32
     · show y.lo.toNat + dd ≤ t.noMem.regs.rsp.toBitVec.toNat
-      omega
+      lia
   ·
     refine ⟨⟨?_, ⟨hta, by rw [h14]; exact KeptTblB.keptAccWM_mem hka'⟩, ?_, ?_, ?_, hea⟩, harea⟩
     · show ConLecheX86.Prove.Store.StoreAcc2 t.noMem.regs.r15.toBitVec t.noMem.regs.r14.toBitVec y.x.img
@@ -336,7 +336,7 @@ theorem instLrK_of_topCM (M : LMap) {L2 : Lim2} (L : WholeLaws L2) {dm : Nat} {e
   exact fixLr_of M L a.σ.store a.x.tv a.x.kept.mem a.fe hdm
     (ConLecheX86.Compose.Bridge.meets_area (h a.σ.store a.x.tv a.x.kept.mem a.fe (t.regs.rsp.toBitVec.toNat - a.lo.toNat)))
     a R ra t hcall
-    ⟨hargs, show t.regs.rsp.toBitVec.toNat = a.lo.toNat + (t.regs.rsp.toBitVec.toNat - a.lo.toNat) by omega, rfl, rfl, rfl, rfl⟩
+    ⟨hargs, show t.regs.rsp.toBitVec.toNat = a.lo.toNat + (t.regs.rsp.toBitVec.toNat - a.lo.toNat) by lia, rfl, rfl, rfl, rfl⟩
     hacc hstk
 
 end ConLecheX86.F2.Compose.Bridge.LrKnot

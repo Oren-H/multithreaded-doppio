@@ -228,8 +228,8 @@ theorem resolve_preM (WL : ConLecheX86.F2.Prove.View.WholeLaws L2)
     unfold ConLecheX86.F2.Prove.F9.Uc.TopArgs
     exact ⟨h14, h15, hdi, himg, henv'.rep, node_e_of_dec hd', ConLecheX86.F2.Prove.F9.Uc.hnames_of_hOKW hH hM.lit.1,
       ConLecheX86.F2.Prove.F9.Uc.hwk_of_hOKW hH, hsorry_of hH, ConLecheX86.Prove.View.sorryLive_of_wkOK hwf hH.wkOK, hK.walkLen, hK.stamps,
-      (show lo.toNat + 64 ≤ g.lim.toNat by omega),
-      (show lo.toNat + 96 ≤ t.noMem.regs.rsp.toBitVec.toNat by omega), hM.wfit,
+      (show lo.toNat + 64 ≤ g.lim.toNat by lia),
+      (show lo.toNat + 96 ≤ t.noMem.regs.rsp.toBitVec.toNat by lia), hM.wfit,
       Nat.lt_of_le_of_lt hphi ConLecheX86.Prove.F9.IfaceWhole.fuelTop_lt⟩
   · obtain ⟨hsa, -, hea, hka⟩ := hAW hA'
     obtain ⟨-, -, -, -, -, k6, -⟩ := hka
@@ -238,8 +238,8 @@ theorem resolve_preM (WL : ConLecheX86.F2.Prove.View.WholeLaws L2)
     have hbig : 8192 ≤ M.endB := Nat.le_trans (Nat.le_add_right 8192 _) hH8
     show ConLecheX86.F2.Prove.F9.Uc.TopAcc (gx O S B σ g lo h) t.noMem
     unfold ConLecheX86.F2.Prove.F9.Uc.TopAcc
-    refine ⟨hsa, hea, hW.sub 8192 _ hH8, hW.sub 56 8 (by omega),
-      hWs.sub 532 4 (by omega), hW.sub 928 8 (by omega), ?_, hSA⟩
+    refine ⟨hsa, hea, hW.sub 8192 _ hH8, hW.sub 56 8 (by lia),
+      hWs.sub 532 4 (by lia), hW.sub 928 8 (by lia), ?_, hSA⟩
     show WrOK g.w.kept.wb (8 * ConLecheX86.Prove.Walk.aWords)
     rw [← hK.walkLen]
     exact k6

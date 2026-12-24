@@ -281,7 +281,7 @@ theorem words64_zero_halves (a : BitVec 64) (n : Nat) :
   | succ n ih =>
     have e3 : a + 4#64 + 4#64 = a + 8#64 := by rw [BitVec.add_assoc]; rfl
     rw [List.replicate_succ, pointsToWords64_cons, ih, pointsTo64_halves,
-      show 2 * (n + 1) = 2 * n + 1 + 1 by omega, List.replicate_succ, List.replicate_succ,
+      show 2 * (n + 1) = 2 * n + 1 + 1 by lia, List.replicate_succ, List.replicate_succ,
       pointsToWords32_cons, pointsToWords32_cons, ← sepConj_assoc, e3]
     rfl
 
@@ -404,7 +404,7 @@ theorem tblArea_OK {S : BitVec 64} {f : Img} (hw : f.ws.length = tblWords) (hS :
     show 8 * f.ws.length = 8 * tblWords
     rw [hw]
   refine ⟨?_, ⟨262144, by decide, ?_⟩, ?_⟩
-  · rw [hp]; unfold tblOff; omega
+  · rw [hp]; unfold tblOff; lia
   · show f.ws.length = 8 * 262144
     rw [hw]; rfl
   · rw [hp, hn]; exact hb
@@ -423,7 +423,7 @@ theorem tbl2Area_OK {S : BitVec 64} {f : Img} (hw : f.ws2.length = tbl2Words) (h
     show 8 * f.ws2.length = 8 * tbl2Words
     rw [hw]
   refine ⟨?_, ⟨65536, by decide, ?_⟩, ?_⟩
-  · rw [hp]; unfold tbl2Off; omega
+  · rw [hp]; unfold tbl2Off; lia
   · show f.ws2.length = 8 * 65536
     rw [hw]; rfl
   · rw [hp, hn]; exact hb

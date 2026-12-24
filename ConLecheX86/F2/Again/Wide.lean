@@ -16,14 +16,14 @@ def WideAcc [XHost] (B S : BitVec 64) (img : StoreImg2) : Prop :=
 theorem WideAcc.acc [XHost] {B S : BitVec 64} {img : StoreImg2} (h : WideAcc B S img) (hf : img.fl ≤ img.us.length)
     (ho : ∀ (g : Handle) (v : Node), img.old.node? g = some v → g + v.units ≤ img.us.length) : StoreAcc2 B S img := by
   obtain ⟨h1, h2, h3, h4, h5⟩ := h
-  refine ⟨h1, RdOK.of_wr h2, h3, h4, h5, h2.sub _ _ (by omega), fun q v hv => ?_⟩
+  refine ⟨h1, RdOK.of_wr h2, h3, h4, h5, h2.sub _ _ (by lia), fun q v hv => ?_⟩
   have hs := ho q v hv
   have hu := units_long v
-  have w : ∀ o n, o + n ≤ 4 * v.units → WrOK (B + BitVec.ofNat 64 (4 * q + o)) n := fun o n ho => h2.sub _ _ (by simp only [Handle] at *; omega)
+  have w : ∀ o n, o + n ≤ 4 * v.units → WrOK (B + BitVec.ofNat 64 (4 * q + o)) n := fun o n ho => h2.sub _ _ (by simp only [Handle] at *; lia)
   cases v with
-  | e x => cases x <;> first | exact w 1 1 (by simp only at hu; omega) | exact ⟨w 1 1 (by simp only at hu; omega), w 16 _ (by simp only at hu; omega)⟩
-  | l x => exact w 16 4 (by simp only at hu; omega)
-  | n x => exact w 16 4 (by simp only at hu; omega)
+  | e x => cases x <;> first | exact w 1 1 (by simp only at hu; lia) | exact ⟨w 1 1 (by simp only at hu; lia), w 16 _ (by simp only at hu; lia)⟩
+  | l x => exact w 16 4 (by simp only at hu; lia)
+  | n x => exact w 16 4 (by simp only at hu; lia)
   | _ => trivial
 
 variable {st : Store} {img img0 : StoreImg2} {g g0 : GenImg}
@@ -43,7 +43,7 @@ theorem wide_acc [XHost] {B S : BitVec 64} (h : WideAcc B S img) (hok : StoreImg
     have hl := hok.arena.len
     show q + ent.node.units ≤ img.us.length
     simp only [Handle] at *
-    omega
+    lia
 
 theorem wide_img (h : StoreImgOK2 st img) : StoreImgOK2 st (wide st img) :=
   { wf2 := h.wf2, arena := h.arena, top := h.top, limit := h.limit, tapp := h.tapp, tlam := h.tlam, tpi := h.tpi, behind := h.behind, floor := Nat.zero_le _,

@@ -22,14 +22,14 @@ theorem cc_addr64 (a : BitVec 64) (c : Nat) :
   congr 1
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- No wrap: `(a + n).toNat = a.toNat + n` when the sum is below `2^64`. -/
 theorem cc_toNat_add {a : BitVec 64} {n : Nat} (h : a.toNat + n < 2 ^ 64) :
     (a + BitVec.ofNat 64 n).toNat = a.toNat + n := by
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! ## The MS split at a class, `Cc.cells` opened -/
 
@@ -75,12 +75,12 @@ omit [XHost] in
 theorem cc_region_join {a m b : BitVec 64} (h1 : a.toNat ≤ m.toNat) (h2 : m.toNat ≤ b.toNat) :
     memRegion a (m.toNat - a.toNat) ∗ memRegion m (b.toNat - m.toNat) = memRegion a (b.toNat - a.toNat) := by
   have hb := b.isLt
-  have e : b.toNat - a.toNat = (m.toNat - a.toNat) + (b.toNat - m.toNat) := by omega
+  have e : b.toNat - a.toNat = (m.toNat - a.toNat) + (b.toNat - m.toNat) := by lia
   have ea : a + BitVec.ofNat 64 (m.toNat - a.toNat) = m := by
     apply BitVec.eq_of_toNat_eq
-    rw [cc_toNat_add (by omega)]
-    omega
-  rw [e, memRegion_split a _ _ (by omega), ea]
+    rw [cc_toNat_add (by lia)]
+    lia
+  rw [e, memRegion_split a _ _ (by lia), ea]
 
 omit [XHost] in
 /-- **Two adjacent `RoomRecs` are one**: the records `rs1` in `[a, m)` and `rs2` in `[m, b)` are `rs1 ++ rs2` in
@@ -96,7 +96,7 @@ theorem roomRecs_append : ∀ (rs1 rs2 : Recs) {a m b : BitVec 64}, a.toNat ≤ 
       rw [sepConj_left_comm]
       apply pure_elim
       intro hp
-      refine entails_trans ?_ (pure_intro ⟨by omega, hp.2⟩)
+      refine entails_trans ?_ (pure_intro ⟨by lia, hp.2⟩)
       rw [← sepConj_assoc, cc_region_join h1 hp.1]
       exact entails_refl _
   | r :: rs1, rs2, a, m, b, h1, h2 => by
@@ -104,12 +104,12 @@ theorem roomRecs_append : ∀ (rs1 rs2 : Recs) {a m b : BitVec 64}, a.toNat ≤ 
       rw [sepConj_assoc]
       apply pure_elim
       intro hp
-      refine entails_trans ?_ (pure_intro ⟨hp.1, by omega⟩)
+      refine entails_trans ?_ (pure_intro ⟨hp.1, by lia⟩)
       simp only [sepConj_assoc]
       apply sepConj_mono_right
       apply sepConj_mono_right
       have hm := m.isLt
-      exact roomRecs_append rs1 rs2 (by rw [cc_toNat_add (by omega)]; omega) h2
+      exact roomRecs_append rs1 rs2 (by rw [cc_toNat_add (by lia)]; lia) h2
 
 /-! ## Growing the records -/
 
@@ -156,7 +156,7 @@ theorem CtorsDone.snoc {rs : Recs} {yss : List (List ClassCtor)} {cw : List (Bit
         simp only [List.getD_eq_getElem?_getD, List.getElem?_append_left (hlen ▸ hlt)]
       rw [e]; exact h1
     · simp only [List.getElem_append_left hlt]; exact h2
-  · have e1 : c = yss.length := by simp at hc'; omega
+  · have e1 : c = yss.length := by simp at hc'; lia
     subst e1
     refine ⟨lw, ?_, ?_⟩
     · have e : (cw ++ [L]).getD yss.length 0#64 = L := by
@@ -191,7 +191,7 @@ theorem roomRecs_holds_ge {B : BitVec 64} : ∀ {rs : Recs} {A : BitVec 64} {h :
     · exact hge
     · have h1 := roomRecs_holds_ge hrr r' hm
       rw [cc_toNat_add (Nat.lt_of_le_of_lt hle B.isLt)] at h1
-      omega
+      lia
 
 omit [XHost] in
 theorem CtorsDone.rt_not_mem {rs : Recs} {yss : List (List ClassCtor)} {cw : List (BitVec 64)} {rt e : BitVec 64}
@@ -205,7 +205,7 @@ theorem CtorsDone.rt_not_mem {rs : Recs} {yss : List (List ClassCtor)} {cw : Lis
   have h2 : (rt + BitVec.ofNat 64 (8 * n)).toNat ≤ rt.toNat := by
     have := hge _ hm; rw [e1] at this; exact this
   rw [cc_toNat_add (Nat.lt_of_le_of_lt hle e.isLt)] at h2
-  omega
+  lia
 
 omit [XHost] in
 /-- **A word at or above the end of every record is none of the CTORS words**: each CTORS word is a CCTL record of
@@ -220,7 +220,7 @@ theorem CtorsDone.not_mem {rs : Recs} {yss : List (List ClassCtor)} {cw : List (
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hc, Option.getD_some, hcL]
   have hle : L.toNat + 8 * lw.length ≤ L.toNat := by
     have := hb _ hm; rw [e] at this; exact this
-  omega
+  lia
 
 omit [XHost] in
 /-- **One more CCT written**: its three words `w` stand for `y`, its KIND words a record. -/
@@ -229,18 +229,18 @@ theorem CctlPart.snoc {rs : Recs} {ys : List ClassCtor} {nc : Nat} {lw w : List 
     (hn : y.kinds.length = y.nF) (hK : KindsOK y.kinds) : CctlPart rs (ys ++ [y]) nc (lw ++ w) := by
   obtain ⟨hl, h0, hj⟩ := h
   have hw3 : w.length = 3 := hw.1
-  refine ⟨by simp [hl, hw3]; omega, ?_, fun j hj' => ?_⟩
-  · rw [List.getD_eq_getElem?_getD, List.getElem?_append_left (by omega)]
+  refine ⟨by simp [hl, hw3]; lia, ?_, fun j hj' => ?_⟩
+  · rw [List.getD_eq_getElem?_getD, List.getElem?_append_left (by lia)]
     rwa [List.getD_eq_getElem?_getD] at h0
   · by_cases hlt : j < ys.length
     · obtain ⟨ka', h1, h2, h3, h4⟩ := hj j hlt
       have e : ((lw ++ w).drop (1 + 3 * j)).take 3 = (lw.drop (1 + 3 * j)).take 3 := by
-        rw [List.drop_append_of_le_length (by omega), List.take_append_of_le_length (by simp; omega)]
+        rw [List.drop_append_of_le_length (by lia), List.take_append_of_le_length (by simp; lia)]
       refine ⟨ka', ?_, ?_, ?_, ?_⟩ <;> simp only [List.getElem_append_left hlt, e] <;> assumption
-    · have e1 : j = ys.length := by simp at hj'; omega
+    · have e1 : j = ys.length := by simp at hj'; lia
       subst e1
       have e : ((lw ++ w).drop (1 + 3 * ys.length)).take 3 = w := by
-        rw [← hl, List.drop_left, List.take_of_length_le (by omega)]
+        rw [← hl, List.drop_left, List.take_of_length_le (by lia)]
       refine ⟨ka, ?_, ?_, ?_, ?_⟩ <;> simp only [List.getElem_concat_length, e] <;> assumption
 
 /-! ## `tyD` liveness (`TyDsLive`, the last conjunct of `ClsRegs` and `CtorFacts`) -/

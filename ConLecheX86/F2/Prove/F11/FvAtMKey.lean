@@ -82,7 +82,7 @@ theorem r_key {k : Nat} (hk : XInfixAt fvCode k) (V : Tables2) (dm dd : Nat) (x 
     have e2 : [1#64, a1, a2, a3, a4].getD 2 0#64 = a2 := rfl
     simp only [e1, e2] at hlt ⊢
     have hj : s.regs.rdi.toBitVec.toNat < dv.length := by
-      simp only [BitVec.ult, decide_eq_true_eq] at hlt; omega
+      simp only [BitVec.ult, decide_eq_true_eq] at hlt; lia
     rw [words32RO_splitB a1 s.regs.rdi.toBitVec dv hj]
     xrun hk
     xend
@@ -90,12 +90,12 @@ theorem r_key {k : Nat} (hk : XInfixAt fvCode k) (V : Tables2) (dm dd : Nat) (x 
     refine fv_ret hd64 (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsav hkept
       (o := ds[t.regs.rdi.toBitVec.toNat]?) (st' := x.st) ?_ ?_ (rafter_same hent hva)
       (Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left hcl))) hm)
-    · have c : t.regs.rdi.toBitVec.toNat < ds.length := by rw [← hdi]; omega
+    · have c : t.regs.rdi.toBitVec.toNat < ds.length := by rw [← hdi]; lia
       simp only [hlv, fvAt_key, nestKeyMap, c, ↓reduceIte]
     · show (BitVec.setWidth 64 (dv.getD s.regs.rdi.toBitVec.toNat 0#32)).toNat = _
       rw [← hdi, getElem?_of_map hd1 hj]
       simp only [optH, BitVec.toNat_setWidth]
-      exact Nat.mod_eq_of_lt (by have := (dv.getD s.regs.rdi.toBitVec.toNat 0#32).isLt; omega)
+      exact Nat.mod_eq_of_lt (by have := (dv.getD s.regs.rdi.toBitVec.toNat 0#32).isLt; lia)
   ·
     rename_i hge hlt
     have e2 : [1#64, a1, a2, a3, a4].getD 2 0#64 = a2 := rfl
@@ -105,9 +105,9 @@ theorem r_key {k : Nat} (hk : XInfixAt fvCode k) (V : Tables2) (dm dd : Nat) (x 
     have hge' : a2.toNat ≤ s.regs.rdi.toBitVec.toNat := by
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hge; exact hge
     have hsub : (s.regs.rdi.toBitVec - a2).toNat = s.regs.rdi.toBitVec.toNat - a2.toNat := by
-      rw [BitVec.toNat_sub]; omega
+      rw [BitVec.toNat_sub]; lia
     have hj : (s.regs.rdi.toBitVec - a2).toNat < hv.length := by
-      simp only [BitVec.ult, decide_eq_true_eq] at hlt; omega
+      simp only [BitVec.ult, decide_eq_true_eq] at hlt; lia
     rw [words32RO_splitB a3 (s.regs.rdi.toBitVec - a2) hv hj]
     xrun hk
     xend
@@ -115,12 +115,12 @@ theorem r_key {k : Nat} (hk : XInfixAt fvCode k) (V : Tables2) (dm dd : Nat) (x 
     refine fv_ret hd64 (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsav hkept
       (o := holes[t.regs.rdi.toBitVec.toNat - ds.length]?) (st' := x.st) ?_ ?_ (rafter_same hent hva)
       (Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left hcl))) hm)
-    · have c : ¬ t.regs.rdi.toBitVec.toNat < ds.length := by rw [← hdi]; omega
+    · have c : ¬ t.regs.rdi.toBitVec.toNat < ds.length := by rw [← hdi]; lia
       simp only [hlv, fvAt_key, nestKeyMap, c, ↓reduceIte]
     · show (BitVec.setWidth 64 (hv.getD (s.regs.rdi.toBitVec - a2).toNat 0#32)).toNat = _
       rw [← hdi, ← h2, ← hsub, getElem?_of_map hh1 hj]
       simp only [optH, BitVec.toNat_setWidth]
-      exact Nat.mod_eq_of_lt (by have := (hv.getD (s.regs.rdi.toBitVec - a2).toNat 0#32).isLt; omega)
+      exact Nat.mod_eq_of_lt (by have := (hv.getD (s.regs.rdi.toBitVec - a2).toNat 0#32).isLt; lia)
   ·
     rename_i hge hge2 _
     have e2 : [1#64, a1, a2, a3, a4].getD 2 0#64 = a2 := rfl
@@ -129,16 +129,16 @@ theorem r_key {k : Nat} (hk : XInfixAt fvCode k) (V : Tables2) (dm dd : Nat) (x 
     have hge' : a2.toNat ≤ s.regs.rdi.toBitVec.toNat := by
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hge; exact hge
     have hsub : (s.regs.rdi.toBitVec - a2).toNat = s.regs.rdi.toBitVec.toNat - a2.toNat := by
-      rw [BitVec.toNat_sub]; omega
+      rw [BitVec.toNat_sub]; lia
     have hj : hv.length ≤ (s.regs.rdi.toBitVec - a2).toNat := by
-      simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hge2; omega
+      simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hge2; lia
     xend
     rw [h14, h15, hbx, hsp] at hm
     refine fv_ret hd64 (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsav hkept
       (o := none) (st' := x.st) ?_ rfl (rafter_same hent hva)
       (Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left hcl))) hm)
-    have c : ¬ t.regs.rdi.toBitVec.toNat < ds.length := by rw [← hdi]; omega
-    have c2 : holes.length ≤ t.regs.rdi.toBitVec.toNat - ds.length := by rw [← hdi]; omega
+    have c : ¬ t.regs.rdi.toBitVec.toNat < ds.length := by rw [← hdi]; lia
+    have c2 : holes.length ≤ t.regs.rdi.toBitVec.toNat - ds.length := by rw [← hdi]; lia
     simp only [hlv, fvAt_key, nestKeyMap, c, ↓reduceIte, List.getElem?_eq_none c2]
 
 set_option maxHeartbeats 4000000 in
@@ -177,7 +177,7 @@ theorem r_canon {k : Nat} (hk : XInfixAt fvCode k) (V : Tables2) (dm dd : Nat) (
     have e2 : [3#64, a1, a2, a3, a4].getD 2 0#64 = a2 := rfl
     simp only [e1, e2] at hlt ⊢
     have hj : s.regs.rdi.toBitVec.toNat < pv.length := by
-      simp only [BitVec.ult, decide_eq_true_eq] at hlt; omega
+      simp only [BitVec.ult, decide_eq_true_eq] at hlt; lia
     rw [words32RO_splitB a1 s.regs.rdi.toBitVec pv hj]
     xrun hk
     xend
@@ -189,13 +189,13 @@ theorem r_canon {k : Nat} (hk : XInfixAt fvCode k) (V : Tables2) (dm dd : Nat) (
     · show (BitVec.setWidth 64 (pv.getD s.regs.rdi.toBitVec.toNat 0#32)).toNat = _
       rw [← hdi, getElem?_of_map hp1 hj]
       simp only [optH, BitVec.toNat_setWidth]
-      exact Nat.mod_eq_of_lt (by have := (pv.getD s.regs.rdi.toBitVec.toNat 0#32).isLt; omega)
+      exact Nat.mod_eq_of_lt (by have := (pv.getD s.regs.rdi.toBitVec.toNat 0#32).isLt; lia)
   ·
     rename_i hge _
     have e2 : [3#64, a1, a2, a3, a4].getD 2 0#64 = a2 := rfl
     simp only [e2] at hge ⊢
     have hge' : pfvs.length ≤ t.regs.rdi.toBitVec.toNat := by
-      simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hge; rw [← hdi]; omega
+      simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hge; rw [← hdi]; lia
     xend
     rw [h14, h15, hbx, hsp] at hm
     refine fv_ret hd64 (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsav hkept

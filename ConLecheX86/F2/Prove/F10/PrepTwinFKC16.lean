@@ -35,19 +35,19 @@ theorem r_fKT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : XIn
   have hdn := hds.size
   have hncs : x.d.n ≤ x.o.cells.length := Nat.le_trans hds.nle hcap.1
   have hFl : (cellsF x cs s.regs.rcx.toBitVec.toNat).length = x.o.cells.length := by
-    rw [cellsF_length x cs _ hk6 hkl (by omega), hlen]
+    rw [cellsF_length x cs _ hk6 hkl (by lia), hlen]
   have hOw : WrOK x.o.ob (4 * x.o.cells.length) := hoa
   have hOw' : WrOK s.regs.r11.toBitVec (4 * x.o.cells.length) := h11 ▸ hOw
   simp only [fr, body, StoreCells2, DeclCells, OrderCells]
   rw [← h11]
   have e4 : (s.regs.rcx.toBitVec * 4#64).toNat / 4 = s.regs.rcx.toBitVec.toNat := by
-    rw [BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
   have e1 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rcx.toBitVec + 1#32)).toNat =
       s.regs.rcx.toBitVec.toNat + 1 := by
-    simp only [BitVec.toNat_setWidth, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_setWidth, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have ew : BitVec.setWidth 32 s.regs.rcx.toBitVec = BitVec.ofNat 32 s.regs.rcx.toBitVec.toNat := by
     apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  have hc6 : 5 ≤ cs.length := by omega
+  have hc6 : 5 ≤ cs.length := by lia
   xrun hk
   ·
     rename_i hne6
@@ -55,8 +55,8 @@ theorem r_fKT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : XIn
       rw [ew] at hne6
       have : s.regs.rcx.toBitVec.toNat ≠ 5 := by
         intro h; rw [h] at hne6; simp at hne6
-      omega
-    have hrc : s.regs.rcx.toBitVec.toNat < x.o.cells.length := by omega
+      lia
+    have hrc : s.regs.rcx.toBitVec.toNat < x.o.cells.length := by lia
     xrun hk
     ·
       rename_i _ hnz
@@ -64,19 +64,19 @@ theorem r_fKT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : XIn
       have hnz' : cs.getD s.regs.rcx.toBitVec.toNat 0#32 ≠ 0#32 := by simpa using hnz
       xcut (.fK cs)
       · exact ⟨⟨hsp, hal, h14, h15, hdf, hkept, hsr, hsw, ⟨hok, hds, hpre5, hkeys, hkf, hcap, hneeds⟩,
-          ⟨hsa, hda, hoa, hha⟩, hn6, hn28, ht30, hdh⟩, h11, ⟨hlen, hdrop⟩, hpick, hcol, by rw [e1]; omega⟩
+          ⟨hsa, hda, hoa, hha⟩, hn6, hn28, ht30, hdh⟩, h11, ⟨hlen, hdrop⟩, hpick, hcol, by rw [e1]; lia⟩
       · rw [e4, cellsF_getD x cs _ hk' hkl hc6, front_val_nz x cs hpick _ hk' hkl hnz',
           cellsF_set x cs _ hk' hkl hc6] at hm
         simp only [fr, body, StoreCells2, DeclCells, OrderCells]
         rw [e1, ← h11]
         xsep hm
-      · rw [e1]; omega
+      · rw [e1]; lia
     ·
       rename_i _ hz
       rw [e4, cellsF_getD x cs _ hk' hkl hc6] at hz
       xcut (.fK cs)
       · exact ⟨⟨hsp, hal, h14, h15, hdf, hkept, hsr, hsw, ⟨hok, hds, hpre5, hkeys, hkf, hcap, hneeds⟩,
-          ⟨hsa, hda, hoa, hha⟩, hn6, hn28, ht30, hdh⟩, h11, ⟨hlen, hdrop⟩, hpick, hcol, by rw [e1]; omega⟩
+          ⟨hsa, hda, hoa, hha⟩, hn6, hn28, ht30, hdh⟩, h11, ⟨hlen, hdrop⟩, hpick, hcol, by rw [e1]; lia⟩
       · rw [e4, ew] at hm
         have hv : BitVec.ofNat 32 s.regs.rcx.toBitVec.toNat =
             BitVec.ofNat 32 ((frontIdx (picks x) 0).getD s.regs.rcx.toBitVec.toNat 0) :=
@@ -86,20 +86,20 @@ theorem r_fKT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : XIn
         simp only [fr, body, StoreCells2, DeclCells, OrderCells]
         rw [e1, ← h11]
         xsep hm
-      · rw [e1]; omega
+      · rw [e1]; lia
   ·
     rename_i h6
     have hr6 : s.regs.rcx.toBitVec.toNat = 5 := by
       rw [ew] at h6
       have := congrArg BitVec.toNat h6
       simp only [BitVec.toNat_ofNat] at this
-      omega
+      lia
     rw [hr6, h11]
     have hsz : 5 + x.ds.size ≤ 2 ^ 28 := by
-      have := hds.size; simp only [Array.size_append, hpre5] at this; omega
+      have := hds.size; simp only [Array.size_append, hpre5] at this; lia
     xcallHe hh with (⟨x.st, x.img, x.pre ++ x.ds, x.d, ⟨x.o.ob, mOf x, cellsF x cs 5⟩, x.hi⟩ : HArgs H)
       (frame := F)
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [F2.Prove.F10.PrepTwinC16.hoistCK, hoistC, callEntry, MachineData.noMem,
         Reg64s.get64, Reg64s.set64, StoreCells2, DeclCells, OrderCells]
@@ -109,15 +109,15 @@ theorem r_fKT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : XIn
     case hacc =>
       refine ⟨hsa, hda, ?_, hha⟩
       show WrOK x.o.ob (4 * (cellsF x cs 5).length)
-      rw [cellsF_length x cs 5 (by omega) hkl (by omega), hlen]; exact hoa
+      rw [cellsF_length x cs 5 (by lia) hkl (by lia), hlen]; exact hoa
     case hstk =>
       show StackAt dh (s.regs.rsp.toBitVec - 8#64)
-      exact ⟨hsr.within (by simp only [BitVec.sub_self, BitVec.toNat_zero, Nat.zero_add]; omega),
-        hsw.within (by simp only [BitVec.sub_self, BitVec.toNat_zero, Nat.zero_add]; omega)⟩
+      exact ⟨hsr.within (by simp only [BitVec.sub_self, BitVec.toNat_zero, Nat.zero_add]; lia),
+        hsw.within (by simp only [BitVec.sub_self, BitVec.toNat_zero, Nat.zero_add]; lia)⟩
     case hargs =>
       refine ⟨hok, hds, hneeds, ?_, cellsF_bnd x cs hkl hpre5⟩
       show mOf x ≤ (cellsF x cs 5).length
-      rw [cellsF_length x cs 5 (by omega) hkl (by omega)]; omega
+      rw [cellsF_length x cs 5 (by lia) hkl (by lia)]; lia
     case hend =>
       intro ra' a' s' hends hm'
       obtain ⟨ha, h14', h15', hdf', hk'⟩ := hends
@@ -135,8 +135,8 @@ theorem r_fKT {H : HoistSpec} (K : H.Img → H.Img → Prop) {k : Nat} (hk : XIn
       have hacc'' : H.acc t.regs.r14.toBitVec hi' := by rw [← h14]; exact hacc'
       refine Or.inl ⟨rfl, ⟨?_, rfl, ⟨rfl, rfl, rfl, rfl, h14, h15⟩, ?_⟩, hkept, trivial⟩
       · show s.regs.rsp.toBitVec + 48#64 = t.regs.rsp.toBitVec + 8
-        rw [hsp]; bv_omega
-      · apply sysv_ret_mem (by omega)
+        rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+      · apply sysv_ret_mem (by lia)
         simp only [F2.Prove.F10.PrepTwinC16.prPrepCK, ConLecheX86.F2.Prove.F10.PrepC16.prPrepC, MachineData.noMem]
         refine Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left
           (Entails.sepExists_right ord (Entails.sepExists_right hi'

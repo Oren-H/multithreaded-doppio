@@ -220,7 +220,7 @@ theorem frontList_dec {st : Store} {ds : List DeclH} {D : List Declaration}
         rw [List.getElem?_eq_getElem hi, List.getElem?_eq_getElem hi']
         exact mapM_getElem hd hi
       · have hi' : ¬ i < D.length := mapM_length hd ▸ hi
-        rw [List.getElem?_eq_none (by omega), List.getElem?_eq_none (by omega)]
+        rw [List.getElem?_eq_none (by lia), List.getElem?_eq_none (by lia)]
         simpa using hPp
 
 theorem dropIdx_dec {st : Store} (S : List Nat) :
@@ -260,7 +260,7 @@ theorem dropIdx_congr {α : Type} {S S' : List Nat} :
   | [], n, _ => rfl
   | d :: l, n, h => by
     simp only [dropIdx, h n (Nat.le_refl n),
-      dropIdx_congr (l := l) (n := n + 1) (fun m hm => h m (by omega))]
+      dropIdx_congr (l := l) (n := n + 1) (fun m hm => h m (by lia))]
 
 theorem dropIdx_nil {α : Type} : ∀ (l : List α) (n : Nat), dropIdx [] l n = l
   | [], _ => rfl
@@ -268,7 +268,7 @@ theorem dropIdx_nil {α : Type} : ∀ (l : List α) (n : Nat), dropIdx [] l n = 
 
 theorem pickSpec_dropIdx {k : Name} {S : List Nat} :
     ∀ {D : List Declaration} {n i : Nat} (hi : i < D.length), declares k D[i] = true →
-    (∀ j (hj : j < i), declares k (D[j]'(by omega)) = false) → S.contains (n + i) = false →
+    (∀ j (hj : j < i), declares k (D[j]'(by lia)) = false) → S.contains (n + i) = false →
     pickSpec k (dropIdx S D n) = (some D[i], dropIdx (S ++ [n + i]) D n)
   | [], n, i, hi, _, _, _ => by simp at hi
   | d :: D, n, 0, hi, hk, _, hS => by
@@ -279,14 +279,14 @@ theorem pickSpec_dropIdx {k : Name} {S : List Nat} :
     congr 1
     apply dropIdx_congr
     intro m hm
-    have hmn : m ≠ n := by omega
+    have hmn : m ≠ n := by lia
     simp [hmn]
   | d :: D, n, i + 1, hi, hk, hj, hS => by
-    have hd : declares k d = false := hj 0 (by omega)
+    have hd : declares k d = false := hj 0 (by lia)
     have ih := pickSpec_dropIdx (S := S) (D := D) (n := n + 1) (i := i) (by simpa using hi)
-      (by simpa using hk) (fun j hj' => by simpa using hj (j + 1) (by omega))
-      (by rw [show n + 1 + i = n + (i + 1) by omega]; exact hS)
-    rw [show n + 1 + i = n + (i + 1) by omega] at ih
+      (by simpa using hk) (fun j hj' => by simpa using hj (j + 1) (by lia))
+      (by rw [show n + 1 + i = n + (i + 1) by lia]; exact hS)
+    rw [show n + 1 + i = n + (i + 1) by lia] at ih
     simp only [List.getElem_cons_succ]
     by_cases hn : S.contains n = true
     · have hn' : (S ++ [n + (i + 1)]).contains n = true := by rw [List.contains_append, hn, Bool.true_or]

@@ -54,7 +54,7 @@ omit [XHost] in
 theorem room_tin {L : List (BitVec 8)} {c : Nat} (hL : LineAt L) (hno : 0x0A#8 ∉ L.take c) : c + 64 < L.length := by
   obtain ⟨⟨eL, heL, hlen⟩, -⟩ := hL
   have := cur_le_r3 heL hno
-  omega
+  lia
 
 omit [XHost] in
 /-- LREC's words of `wiI wi i`. -/

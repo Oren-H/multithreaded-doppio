@@ -23,18 +23,18 @@ def z45 (us : List (BitVec 32)) (a : Nat) : List (BitVec 32) := z2 us (a + 4)
 
 theorem z45_len (us : List (BitVec 32)) (a : Nat) : (z45 us a).length = us.length := z2_len _ _
 /-- A unit that is no kept half is read as before. -/
-theorem z45_ne (us : List (BitVec 32)) {a j : Nat} (h0 : j ≠ a + 4) (h1 : j ≠ a + 5) : (z45 us a).getD j 0#32 = us.getD j 0 := z2_ne us h0 (by omega)
+theorem z45_ne (us : List (BitVec 32)) {a j : Nat} (h0 : j ≠ a + 4) (h1 : j ≠ a + 5) : (z45 us a).getD j 0#32 = us.getD j 0 := z2_ne us h0 (by lia)
 
 /-- **The two kept halves are zero**: what is left of an expression that is no constant is its header. -/
 theorem z45_mid {x : UrArgs} (hx : Args x) {a : Nat} {us bv bv' : List (BitVec 32)} (hi : Inv x a us bv) (hlt : a < x.P) {n : NodeE} (hv : x.st.node? a = some (.e n))
     (hs : (Node.e n).small = false) (hc : ∀ c ls, n ≠ .const c ls) (htab : TabTo x.st (a + (Node.e n).units) bv') : Mid x a (Node.e n).units (z45 us a) bv' := by
   have hsp := (hi.span hx hlt hv).1
   have h6 := ConLecheX86.F2.Flush.Rehash.units_ge_six_e hs
-  have hl : a + 5 < us.length := by rw [hi.len]; have := hx.top; have := hx.fits; omega
+  have hl : a + 5 < us.length := by rw [hi.len]; have := hx.top; have := hx.fits; lia
   refine hi.mid hx hlt hv (z45_len us a) (fun j hj => z45_ne us (fun h => hj (Or.inl ⟨hs, Or.inl h⟩)) (fun h => hj (Or.inl ⟨hs, Or.inr h⟩))) (fun j hj => ?_) htab
   rcases hj with ⟨-, rfl | rfl⟩ | ⟨⟨c, ls, h⟩, -⟩
-  · exact z2_lo us (by omega)
-  · exact z2_hi us (by omega)
+  · exact z2_lo us (by lia)
+  · exact z2_hi us (by lia)
   · exact absurd h (hc c ls)
 
 /-- **The four kept halves of a constant are zero.** -/
@@ -42,14 +42,14 @@ theorem z67_mid {x : UrArgs} (hx : Args x) {a : Nat} {us bv : List (BitVec 32)} 
     Mid x a 8 (z2 (z45 us a) (a + 6)) bv := by
   have hsp := (hi.span hx hlt hv).1
   have h8 : (Node.e (.const c ls)).units = 8 := rfl
-  have hl : a + 7 < us.length := by rw [hi.len]; have := hx.top; have := hx.fits; omega
+  have hl : a + 7 < us.length := by rw [hi.len]; have := hx.top; have := hx.fits; lia
   have hl' : a + 6 + 1 < (z45 us a).length := by rw [z45_len]; exact hl
   refine hi.mid hx hlt hv ((z2_len _ _).trans (z45_len us a)) (fun j hj => ?_) (fun j hj => ?_) (hi.tab_to hx hlt hv fun i h => by cases h)
   · rw [z2_ne _ (fun h => hj (Or.inr ⟨⟨c, ls, rfl⟩, Or.inl h⟩)) (fun h => hj (Or.inr ⟨⟨c, ls, rfl⟩, Or.inr h⟩))]
     exact z45_ne us (fun h => hj (Or.inl ⟨rfl, Or.inl h⟩)) (fun h => hj (Or.inl ⟨rfl, Or.inr h⟩))
   · rcases hj with ⟨-, rfl | rfl⟩ | ⟨-, rfl | rfl⟩
-    · rw [z2_ne _ (by omega) (by omega)]; exact z2_lo us (by omega)
-    · rw [z2_ne _ (by omega) (by omega)]; exact z2_hi us (by omega)
+    · rw [z2_ne _ (by lia) (by lia)]; exact z2_lo us (by lia)
+    · rw [z2_ne _ (by lia) (by lia)]; exact z2_hi us (by lia)
     · exact z2_lo _ hl'
     · exact z2_hi _ hl'
 
@@ -170,7 +170,7 @@ theorem ur_ret {x : UrArgs} {R : SepProp} {ra : Int64} {t s : MachineData} {us b
         ((t.regs.r14.toBitVec + 384#64) ↦₆₄ x.tb) ∗ (ConLecheX86.Prove.Store.pointsToWords32 x.tb bv)) ∗ R)) :
     capUnresolveC.Outcome 0 x R ra t ⟨s, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   refine SepProp.Satisfies.mono ?_ hm
   refine SepProp.sepConj_mono (pointsTo64_memRegion _ _) ?_

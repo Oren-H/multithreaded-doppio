@@ -27,11 +27,11 @@ theorem blk_small : ∀ q ∈ blockParts, q.1 + q.2 < 2 ^ 63 := by decide
 theorem sub_in {x S : BitVec 64} {o n o' n' : Nat} (hx : (x - (S + BitVec.ofNat 64 o)).toNat < n) (h1 : o' ≤ o) (h2 : o + n ≤ o' + n') (h3 : o' + n' < 2 ^ 63) :
     InRegion (S + BitVec.ofNat 64 o') n' x := by
   show (x - (S + BitVec.ofNat 64 o')).toNat < n'
-  have e1 : (BitVec.ofNat 64 o).toNat = o := by rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (by omega)
-  have e2 : (BitVec.ofNat 64 o').toNat = o' := by rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (by omega)
+  have e1 : (BitVec.ofNat 64 o).toNat = o := by rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (by lia)
+  have e2 : (BitVec.ofNat 64 o').toNat = o' := by rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (by lia)
   generalize BitVec.ofNat 64 o = u at *
   generalize BitVec.ofNat 64 o' = v at *
-  bv_omega
+  ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-- A byte of the state block away from the count words. -/
 theorem blk_out {p : Places} {o n : Nat} (h : inBlk o n = true) : ∀ x b, (x - (p.S + BitVec.ofNat 64 o)).toNat < n → Kq p x (.rw b) := by
@@ -65,22 +65,22 @@ theorem wd32 (o : Nat) (v : BitVec 32) (h : inBlk o 4 = true) : Supp (Kq p) ((p.
 
 /-- Words in an area that is zero again. -/
 theorem ar (o n : Nat) (ws : List (BitVec 64)) (h : inZero o n = true) (hn : n < 2 ^ 63) (hl : 8 * ws.length ≤ n) : Supp (Kq p) ((p.S + BitVec.ofNat 64 o) ↦₆₄* ws) :=
-  supp_words64 ws _ (by omega) fun x b hx => zero_out h x b (by omega)
+  supp_words64 ws _ (by lia) fun x b hx => zero_out h x b (by lia)
 
 theorem ar32 (o n : Nat) (ws : List (BitVec 32)) (h : inZero o n = true) (hn : n < 2 ^ 63) (hl : 4 * ws.length ≤ n) :
     Supp (Kq p) (X86WP.Heap.pointsToWords32 (p.S + BitVec.ofNat 64 o) ws) :=
-  supp_words32T ws _ (by omega) fun x b hx => zero_out h x b (by omega)
+  supp_words32T ws _ (by lia) fun x b hx => zero_out h x b (by lia)
 
 theorem arReg (o n : Nat) (h : inZero o n = true) : Supp (Kq p) (memRegion (p.S + BitVec.ofNat 64 o) n) := supp_memRegion _ _ (zero_out h)
 
 /-- Words in one of the six stretches. -/
 theorem pt64 {b : BitVec 64} {n : Nat} (h : (b, n) ∈ [(p.S + 8192#64, 4 * p.nh), (p.ib, p.n), (p.db, p.dl), (p.bb, p.bl), (p.ob, p.ol), (p.B, 4 * p.top)]) (ws : List (BitVec 64))
     (hn : n ≤ 2 ^ 64) (hl : 8 * ws.length ≤ n) : Supp (Kq p) (b ↦₆₄* ws) :=
-  supp_words64 ws _ (by omega) fun x c hx => part_out h x c (by omega)
+  supp_words64 ws _ (by lia) fun x c hx => part_out h x c (by lia)
 
 theorem pt32 {b : BitVec 64} {n : Nat} (h : (b, n) ∈ [(p.S + 8192#64, 4 * p.nh), (p.ib, p.n), (p.db, p.dl), (p.bb, p.bl), (p.ob, p.ol), (p.B, 4 * p.top)]) (ws : List (BitVec 32))
     (hn : n ≤ 2 ^ 64) (hl : 4 * ws.length ≤ n) : Supp (Kq p) (X86WP.Heap.pointsToWords32 b ws) :=
-  supp_words32T ws _ (by omega) fun x c hx => part_out h x c (by omega)
+  supp_words32T ws _ (by lia) fun x c hx => part_out h x c (by lia)
 
 end Cells
 

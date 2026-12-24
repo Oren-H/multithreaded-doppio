@@ -161,12 +161,12 @@ variable (fe : EnvV) (e : Bool) (k : KnotH) (d : Nat) (c : Bool)
 
 /-- The run of a β peel to its end, then the loop. -/
 def peelRest (m : Nat) (P : List Handle) (cur t : Handle) (args : Array Handle) (i : Nat) : RM Handle := do
-  let st ← betaPeelH t 0 args i
+  let st ← betaPeelH cur t 0 args i
   contK fe e k d c m P cur true st
 
 /-- The run of the spine `args` against a non-λ head normal form `v`, then the loop. -/
 def nlRest (m : Nat) (P : List Handle) (cur v : Handle) (args : Array Handle) : RM Handle := do
-  let st ← whnfAppH fe e k d v args 0
+  let st ← whnfAppH fe e k d cur v args 0
   contK fe e k d c m P cur true st
 
 end Model

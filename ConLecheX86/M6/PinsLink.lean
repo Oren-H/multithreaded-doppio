@@ -736,7 +736,7 @@ theorem pnVariant_spec {anonH lzH k : Nat} {st st' : Store} {ps ps' : PinSt} {p 
               obtain ⟨hget, hdrop, hlt⟩ := drop_eq_cons hcons
               refine ⟨w, x, ⟨?_, ?_, ?_⟩, rfl, xv, hget, hdec⟩
               · simp only [Array.size_push]; exact hdrop.symm
-              · simp only [Array.size_push]; omega
+              · simp only [Array.size_push]; lia
               · intro i hi
                 simp only [Array.size_push] at hi
                 rcases Nat.lt_or_ge i ps.parsed.size with hi' | hi'
@@ -745,7 +745,7 @@ theorem pnVariant_spec {anonH lzH k : Nat} {st st' : Store} {ps ps' : PinSt} {p 
                   have hdi := hd i hi'
                   rw [List.getElem?_eq_getElem hlt'] at hdi ⊢
                   exact decSet_ext x hdi
-                · have hiN : i = ps.parsed.size := by omega
+                · have hiN : i = ps.parsed.size := by lia
                   subst hiN
                   rw [Array.getElem_push_eq, hget]
                   exact hdec

@@ -532,7 +532,7 @@ theorem allA_true {ans : Handle → Option Bool} :
   | u :: us, h => by
     have h0 : ans u = some true := h 0 (by simp)
     have ht : allA ans us = some true :=
-      allA_true fun i hi => h (i + 1) (by simp; omega)
+      allA_true fun i hi => h (i + 1) (by simp; lia)
     simp only [allA, h0, ht]
     rfl
 
@@ -546,10 +546,10 @@ theorem allA_false {ans : Handle → Option Bool} :
     simp only [allA, h0]
     rfl
   | u :: us, j + 1, hj, hpre, hf => by
-    have h0 : ans u = some true := by simpa using hpre 0 (by omega)
-    have hj' : j < us.length := by simp at hj; omega
+    have h0 : ans u = some true := by simpa using hpre 0 (by lia)
+    have hj' : j < us.length := by simp at hj; lia
     have ht : allA ans us = some false :=
-      allA_false hj' (fun i hi => by simpa using hpre (i + 1) (by omega)) (by simpa using hf)
+      allA_false hj' (fun i hi => by simpa using hpre (i + 1) (by lia)) (by simpa using hf)
     simp only [allA, h0, ht]
     rfl
 

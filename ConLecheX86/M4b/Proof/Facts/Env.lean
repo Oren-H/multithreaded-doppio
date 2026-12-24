@@ -453,7 +453,7 @@ theorem IFEnvOK.tblHit {env : Env} {fe : EnvV} {s : σ} (h : IFEnvOK env fe s) (
       have hmem : b ∈ env.tables := by rw [hbt]; exact List.mem_of_find?_eq_some h3
       have hsz : b.bodies.size = b.numFields := (henv.tables b hmem).2.1
       obtain ⟨-, hnf, hbs⟩ := EnvAux.decPT_inv h2
-      omega
+      lia
   · cases hf
 
 /-- con-ron `IFEnvOK.tblCover`: every table the environment finds is found by a handle of its name. -/

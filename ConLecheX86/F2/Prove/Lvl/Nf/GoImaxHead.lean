@@ -18,7 +18,7 @@ def locL (r v : BitVec 64) : SepProp := memRegion r 8 ∗ memRegion (r + 8#64) 8
 theorem loc8 (r : BitVec 64) : anyL r = memRegion r 8 ∗ memRegion (r + 8#64) 8 ∗ memRegion (r + 16#64) 8 ∗ memRegion (r + 24#64) 8 ∗ memRegion (r + 32#64) 8 ∗ memRegion (r + 40#64) 8 ∗
     memRegion (r + 48#64) 8 ∗ memRegion (r + 56#64) 8 := by
   have st : ∀ o n, n ≤ 64 → memRegion (r + BitVec.ofNat 64 o) (8 + n) = memRegion (r + BitVec.ofNat 64 o) 8 ∗ memRegion (r + BitVec.ofNat 64 (o + 8)) n := fun o n h => by
-    rw [memRegion_split (r + BitVec.ofNat 64 o) 8 n (by omega), BitVec.add_assoc, ← BitVec.ofNat_add]
+    rw [memRegion_split (r + BitVec.ofNat 64 o) 8 n (by lia), BitVec.add_assoc, ← BitVec.ofNat_add]
   have z : r = r + BitVec.ofNat 64 0 := (BitVec.add_zero r).symm
   unfold anyL
   rw [show memRegion r 64 = memRegion (r + BitVec.ofNat 64 0) 64 by rw [← z], st 0 56 (by decide), st 8 48 (by decide), st 16 40 (by decide), st 24 32 (by decide), st 32 24 (by decide),
@@ -80,11 +80,11 @@ theorem r_imax (hgo : (goAt d).Meets (Kraken.Labels.label! "lvl_nf_go")) (f : Fr
   obtain ⟨hlen, htag, hfo⟩ := lnode hwf har hv
   replace hfo : u64At x.us (s.regs.rbx.toBitVec.toNat + 2) = pack ha hc := by rw [hrbx]; exact hfo
   obtain ⟨hka, hkc⟩ := kids_units hfo (decodeL_lt32 hwf.toWF hda) (decodeL_lt32 hwf.toWF hdc)
-  have hj : s.regs.rbx.toBitVec.toNat + 6 ≤ x.us.length := by omega
+  have hj : s.regs.rbx.toBitVec.toNat + 6 ≤ x.us.length := by lia
   have har1 : StackArea lo (s.regs.rsp.toBitVec - 8#64) := by rw [← hsp]; exact hE.under
-  have hneed : lo.toNat + goNeed d + 8 ≤ s.regs.rsp.toBitVec.toNat := by rw [← hsp]; unfold goNeed; omega
-  have hsa : sizeOf a < sizeOf x.l := by rw [hl]; simp only [Level.imax.sizeOf_spec]; omega
-  have hsc : sizeOf c < sizeOf x.l := by rw [hl]; simp only [Level.imax.sizeOf_spec]; omega
+  have hneed : lo.toNat + goNeed d + 8 ≤ s.regs.rsp.toBitVec.toNat := by rw [← hsp]; unfold goNeed; lia
+  have hsa : sizeOf a < sizeOf x.l := by rw [hl]; simp only [Level.imax.sizeOf_spec]; lia
+  have hsc : sizeOf c < sizeOf x.l := by rw [hl]; simp only [Level.imax.sizeOf_spec]; lia
   simp only [cutMem]
   refine wpS_loc (fun re => ?_)
   unfold BM locL
@@ -123,7 +123,7 @@ theorem r_imax (hgo : (goAt d).Meets (Kraken.Labels.label! "lvl_nf_go")) (f : Fr
           memRegion (s.regs.rsp.toBitVec + 40#64) 8 ∗ memRegion (s.regs.rsp.toBitVec + 56#64) 8) ∗ R)))) (by xent) (entails_trans (sepConj_mono_left (pointsTo64_memRegion _ _)) ?_)
         xent
       · show cutMeas x _ < cutMeas x _
-        simp only [cutMeas]; omega
+        simp only [cutMeas]; lia
     | some q =>
       obtain ⟨rc, σ₁⟩ := q
       rw [hgo1] at hres hgs
@@ -135,8 +135,8 @@ theorem r_imax (hgo : (goAt d).Meets (Kraken.Labels.label! "lvl_nf_go")) (f : Fr
       have wi := w.inn
       have wp := w.ok.pool
       have wn := go_new hL.ok hgo1 hL.new hsc
-      have hne : s'.regs.rax.toBitVec ≠ 0#64 := by rw [h1]; exact At_ne_zero hPO.1 hPO.2 (by omega)
-      have heq : s'.regs.rax.toBitVec = s'.regs.rdx.toBitVec ↔ rc.1 = rc.2 := by rw [h1, h2]; exact At_inj hPO.2 (by omega) (by omega)
+      have hne : s'.regs.rax.toBitVec ≠ 0#64 := by rw [h1]; exact At_ne_zero hPO.1 hPO.2 (by lia)
+      have heq : s'.regs.rax.toBitVec = s'.regs.rdx.toBitVec ↔ rc.1 = rc.2 := by rw [h1, h2]; exact At_inj hPO.2 (by lia) (by lia)
       xrun hk
       ·
         rename_i h0
@@ -150,7 +150,7 @@ theorem r_imax (hgo : (goAt d).Meets (Kraken.Labels.label! "lvl_nf_go")) (f : Fr
           rw [hsp, hbp, hB]
           xsep hm
         · show cutMeas x _ < cutMeas x _
-          simp only [cutMeas]; omega
+          simp only [cutMeas]; lia
       rename_i h0
       have hrr : ¬ rc.1 = rc.2 := fun h => by rw [heq.mpr h] at h0; simp at h0
       have hgs1 : go x.d x.l x.σ = kLeft x.l rc (go d a σ₁) := by rw [hgs]; exact ite_eq_right hrr
@@ -182,7 +182,7 @@ theorem r_imax (hgo : (goAt d).Meets (Kraken.Labels.label! "lvl_nf_go")) (f : Fr
             rw [hsp, hbp, hB]
             xsep hm
           · show cutMeas x _ < cutMeas x _
-            simp only [cutMeas]; omega
+            simp only [cutMeas]; lia
         | some q =>
           obtain ⟨rl, σ₂⟩ := q
           rw [hgo2] at hres2 hgs1
@@ -195,9 +195,9 @@ theorem r_imax (hgo : (goAt d).Meets (Kraken.Labels.label! "lvl_nf_go")) (f : Fr
           have vp := v.ok.pool
           have vx := v.ext.pool.length_le
           have vn := go_new w.ok hgo2 wn hsa
-          have hne2 : s2.regs.rax.toBitVec ≠ 0#64 := by rw [g1]; exact At_ne_zero hPO.1 hPO.2 (by omega)
-          have heq2 : s2.regs.rax.toBitVec = s2.regs.rdx.toBitVec ↔ rl.1 = rl.2 := by rw [g1, g2]; exact At_inj hPO.2 (by omega) (by omega)
-          have heq3 : s'.regs.rax.toBitVec = s2.regs.rax.toBitVec ↔ rl.1 = rc.1 := by rw [g1, h1]; exact (At_inj hPO.2 (by omega) (by omega)).trans eq_comm
+          have hne2 : s2.regs.rax.toBitVec ≠ 0#64 := by rw [g1]; exact At_ne_zero hPO.1 hPO.2 (by lia)
+          have heq2 : s2.regs.rax.toBitVec = s2.regs.rdx.toBitVec ↔ rl.1 = rl.2 := by rw [g1, g2]; exact At_inj hPO.2 (by lia) (by lia)
+          have heq3 : s'.regs.rax.toBitVec = s2.regs.rax.toBitVec ↔ rl.1 = rc.1 := by rw [g1, h1]; exact (At_inj hPO.2 (by lia) (by lia)).trans eq_comm
           have hkeep : rl.1 = rl.2 ∨ rl.1 = rc.1 → go x.d x.l x.σ = St.keep σ₂ x.l rc := fun h => by rw [hgs1]; exact ite_eq_left h
           xrun hk
           ·
@@ -207,7 +207,7 @@ theorem r_imax (hgo : (goAt d).Meets (Kraken.Labels.label! "lvl_nf_go")) (f : Fr
               · rw [heq2.mpr h] at h5; simp at h5
               · rw [heq3.mpr h] at h6; simp at h6
             xcut (.iCond y2 σ₂ rc rl [] 0 σ₂.b re)
-            · refine ⟨hE, ⟨⟨hL.sp, hL.rbp, hL.r15, hL.r14, rfl⟩, hL.rbx, g3, g4, v.ok.steps, hS2, v.ok, vn⟩, ⟨by omega, Nat.le_trans wi vx, vl, vi⟩, wl, Or.inr (by omega), vp, rfl, ?_⟩
+            · refine ⟨hE, ⟨⟨hL.sp, hL.rbp, hL.r15, hL.r14, rfl⟩, hL.rbx, g3, g4, v.ok.steps, hS2, v.ok, vn⟩, ⟨by lia, Nat.le_trans wi vx, vl, vi⟩, wl, Or.inr (by lia), vp, rfl, ?_⟩
               rw [hgs1]; exact ite_eq_right n1
             · simp only [cutMem, List.length_nil, Nat.add_zero]
               rw [← h1, ← h2, ← g1, ← g2, ← g3]
@@ -215,7 +215,7 @@ theorem r_imax (hgo : (goAt d).Meets (Kraken.Labels.label! "lvl_nf_go")) (f : Fr
               rw [hsp, hbp, hB]
               xsep hm
             · show cutMeas x _ < cutMeas x _
-              simp only [cutMeas]; omega
+              simp only [cutMeas]; lia
           ·
             rename_i h0
             xcut (.keep y2 σ₂ rc)
@@ -226,7 +226,7 @@ theorem r_imax (hgo : (goAt d).Meets (Kraken.Labels.label! "lvl_nf_go")) (f : Fr
               rw [hsp, hbp, hB]
               xsep hm
             · show cutMeas x _ < cutMeas x _
-              simp only [cutMeas]; omega
+              simp only [cutMeas]; lia
           ·
             rename_i h0
             xcut (.keep y2 σ₂ rc)
@@ -237,7 +237,7 @@ theorem r_imax (hgo : (goAt d).Meets (Kraken.Labels.label! "lvl_nf_go")) (f : Fr
               rw [hsp, hbp, hB]
               xsep hm
             · show cutMeas x _ < cutMeas x _
-              simp only [cutMeas]; omega
+              simp only [cutMeas]; lia
 
 end
 

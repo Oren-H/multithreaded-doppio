@@ -82,41 +82,41 @@ theorem r_idx_pf {k : Nat} (hk : XInfixAt code k) (nd : Nat)
       rw [htsp, BitVec.toNat_add]; rfl
     have := t.regs.rsp.toBitVec.isLt
     have := harea.2.1
-    omega
+    lia
   have hts : t.regs.rsp.toBitVec - 88#64 = s.regs.rsp.toBitVec := by rw [htsp]; exact BitVec.add_sub_cancel _ _
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 88) (by omega)
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 88) (by lia)
   rw [hts] at hsr hsw
   have hinE' : InRO a.a.R s.regs.rbp.toBitVec g.st.e := by rw [hrbp]; exact hinE
   have hinC' : InRO a.a.R s.regs.r12.toBitVec g.st.cw := by rw [hr12]; exact hinC
   have hrdE : RdOK s.regs.rbp.toBitVec (8 * g.st.e.length) := roAcc_rd hRacc hinE'
   have hrdC : RdOK s.regs.r12.toBitVec (8 * g.st.cw.length) := roAcc_rd hRacc hinC'
-  have hel1 : 1 < g.st.e.length := by omega
-  have hcl1 : 1 < g.st.cw.length := by omega
+  have hel1 : 1 < g.st.e.length := by lia
+  have hcl1 : 1 < g.st.cw.length := by lia
   delta LoopMem at hmem ⊢
   refine r_idx_wpS_take2 hinE' hinC' (by xent) ?_
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hxl, hcql, hxql, hbnd⟩ := id hPM
-  have hnPl : a.a.p.nP ≤ g.st.xargs.length := by omega
+  have hnPl : a.a.p.nP ≤ g.st.xargs.length := by lia
   have hnP32 : a.a.p.nP < 2 ^ 32 := by rw [← hsh.2.2.1]; exact (hi32 g.st.hdr 1).isLt
   have hnI32 : (sms a.a).nIdx < 2 ^ 32 := by rw [← hnI]; exact (hi32 g.st.e 1).isLt
   have hnF32 : (sc a.a).2 < 2 ^ 32 := by rw [← hnF]; exact (lo32 g.st.cw 1).isLt
   have hA4 : g.st.A + BitVec.ofNat 64 (4 * a.a.p.nP) = g.st.A + s.regs.r13.toBitVec * 4#64 := by
     congr 1; apply BitVec.eq_of_toNat_eq
-    rw [BitVec.toNat_mul, hr13, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
-  have hdl : (g.st.xargs.drop a.a.p.nP).length = (sms a.a).nIdx := by rw [List.length_drop]; omega
+    rw [BitVec.toNat_mul, hr13, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia
+  have hdl : (g.st.xargs.drop a.a.p.nP).length = (sms a.a).nIdx := by rw [List.length_drop]; lia
   have hdl' : (u32s (g.st.xargs.drop a.a.p.nP)).length = (sms a.a).nIdx := by rw [List.length_map]; exact hdl
   have hrdX : RdOK (g.st.A + s.regs.r13.toBitVec * 4#64) (4 * (sms a.a).nIdx) := by
     rw [← hA4]
     refine RdOK.within_wr hra.2.2.2 ?_
     have := hroom.le2; have := g.st.A.isLt; have := g.st.rtN.isLt; have := a.rt.isLt; have := a.rl.isLt
-    rw [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hrdF : RdOK g.st.xqL (4 * (sc a.a).2) := by
     refine RdOK.within_wr hra.2.2.2 ?_
     have := hroom.le2; have := g.st.A.isLt; have := g.st.rtN.isLt; have := a.rt.isLt; have := a.rl.isLt
-    rw [BitVec.toNat_sub]; omega
+    rw [BitVec.toNat_sub]; lia
   have harea' : StackArea a.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := harea.below (n := 96) (by omega)
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 96 = s.regs.rsp.toBitVec - 8#64 by rw [htsp]; bv_omega] at this
-  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by omega
+    have := harea.below (n := 96) (by lia)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 96 = s.regs.rsp.toBitVec - 8#64 by rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
+  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by lia
   have hφa : g.φ ≤ fuelTop := Nat.le_trans hφ hφt
   rw [r_idx_split g.st.A g.st.xargs a.a.p.nP hnPl, hA4]
   xrun hk
@@ -148,15 +148,15 @@ theorem r_idx_pf {k : Nat} (hk : XInfixAt code k) (nd : Nat)
       · show (BitVec.setWidth 32 (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.ofNat 64 a.a.p.resSort)))).toNat =
           a.a.p.resSort
         simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-        omega
+        lia
       · show (BitVec.setWidth 64 (BitVec.setWidth 32 (g.st.e.getD 1 0#64 >>> 32)) <<< 32 |||
           BitVec.ofNat 64 (a.a.isProp.toNat + 2 * a.a.p.large.toNat)).toNat =
           a.a.isProp.toNat + 2 * a.a.p.large.toNat + (g.st.xargs.drop a.a.p.nP).length * 2 ^ 32
-        rw [r_idx_r8 _ _ (by rw [zx]; exact BitVec.isLt _) (by rw [BitVec.toNat_ofNat]; omega), zx, hnI',
+        rw [r_idx_r8 _ _ (by rw [zx]; exact BitVec.isLt _) (by rw [BitVec.toNat_ofNat]; lia), zx, hnI',
           BitVec.toNat_ofNat, hdl]
-        omega
+        lia
       · show (sc a.a).2 ≤ g.st.xq.1.length
-        omega
+        lia
       · intro h hh
         obtain ⟨i, ty, hv, -⟩ := hxqv h hh
         exact LiveE.ext hext9g (by unfold LiveE; rw [hv]; rfl)
@@ -166,13 +166,13 @@ theorem r_idx_pf {k : Nat} (hk : XInfixAt code k) (nd : Nat)
       · intro h hh
         exact ConLecheX86.Prove.F7.LiveE.lt32 hrep.1.wf (LiveE.ext hext9g (hxav h (List.mem_of_mem_drop hh)))
       · show a.a.p.nP + (sc a.a).2 < 2 ^ 62
-        omega
+        lia
     case hxa => rfl
     case hrep => exact hrep
     case hn => exact hφa
     case htop => exact hφa
     case hlo => exact hlim
-    case hneed => show a.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+    case hneed => show a.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
     case hacc => exact hka
     case hxacc =>
       refine ⟨?_, ?_⟩
@@ -202,16 +202,16 @@ theorem r_idx_pf {k : Nat} (hk : XInfixAt code k) (nd : Nat)
       refine ibXC.out_ret T () σ1 x1 φ1 g.st.rtN ?_ (by first | rfl | exact hdf) ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept
         ⟨by letI : IndCtx RState := T.I; exact model_of_pre hPM hpins h13 h14' hM1, trivial, hrep1,
           IGeom.trans T hgeo (ConLecheX86.F2.Prove.F11.IGeom.of_kgeom T hgeo1), hka.of_geom hgeo1, ConLecheX86.Model.Store.Ext.trans hext hext1,
-          Nat.le_trans hφ1 hφ, (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext1 hext_pk hext1_pk), by omega, hroom⟩ ⟨hbnd, hgeo1.2.2.1.trans henvB⟩ ?_
+          Nat.le_trans hφ1 hφ, (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext hext1 hext_pk hext1_pk), by lia, hroom⟩ ⟨hbnd, hgeo1.2.2.1.trans henvB⟩ ?_
       · show s.regs.rsp.toBitVec + 96#64 = t.regs.rsp.toBitVec + 8#64
-        rw [htsp]; bv_omega
+        rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       · show m ⊨ _
         simp only [sumSig]
         refine Satisfies.mono (sepConj_mono_right (sepConj_mono_left (sepConj_mono_right (sepConj_mono_right
           (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left
             (r_idx_room hq1 hq2 hq3 hq4 hcql hxql hxl hA4)))))))) ?_
         have htl := t.regs.rsp.toBitVec.isLt
-        rw [htsp, r_idx_frame11 (lo := a.lo) (x := s.regs.rsp.toBitVec) (by omega) (by omega)]
+        rw [htsp, r_idx_frame11 (lo := a.lo) (x := s.regs.rsp.toBitVec) (by lia) (by lia)]
         have hm2 := r_idx_give2' hinE' hinC' (by xent) hm
         xsep hm2
   have hne : (s.regs.rbx.toBitVec == BitVec.setWidth 64 (BitVec.setWidth 32 (g.st.e.getD 1 0#64 >>> 32))) = false := by
@@ -221,8 +221,8 @@ theorem r_idx_pf {k : Nat} (hk : XInfixAt code k) (nd : Nat)
     have hz : (BitVec.setWidth 64 (BitVec.setWidth 32 (g.st.e.getD 1 0#64 >>> 32))).toNat = (sms a.a).nIdx := by
       rw [zx]; exact hnI
     have : s.regs.rbx.toBitVec.toNat ≠ (sms a.a).nIdx := fun h => h0 (BitVec.eq_of_toNat_eq (by rw [h, hz]))
-    omega
-  have hjd : g.j < (g.st.xargs.drop a.a.p.nP).length := by omega
+    lia
+  have hjd : g.j < (g.st.xargs.drop a.a.p.nP).length := by lia
   xrun hk
   have hlv : LiveE g.σ.store (g.st.xargs.drop a.a.p.nP)[g.j] :=
     LiveE.ext hext9g (hxav _ (List.mem_of_mem_drop (List.getElem_mem hjd)))
@@ -244,7 +244,7 @@ theorem r_idx_pf {k : Nat} (hk : XInfixAt code k) (nd : Nat)
   case hn => exact hφa
   case htop => exact hφa
   case hlo => exact hlim
-  case hneed => show a.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show a.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hka
   case hxacc => trivial
   case harea => exact harea'
@@ -283,16 +283,16 @@ theorem r_idx_pf {k : Nat} (hk : XInfixAt code k) (nd : Nat)
           rw [BitVec.toNat_add, hrbx]
           have := s.regs.rbx.toBitVec.isLt
           simp only [BitVec.toNat_ofNat]
-          omega
+          lia
         · show g.j + 1 ≤ (sms a.a).nIdx
-          omega
+          lia
       · delta LoopMem
         dsimp only
         rw [r_idx_split g.st.A g.st.xargs a.a.p.nP hnPl, hA4]
         have hm2 := r_idx_give2' hinE' hinC' (by xent) hm
         xsep hm2
       · show (sms a.a).nIdx - (g.j + 1) < (sms a.a).nIdx - g.j
-        omega
+        lia
     xend
     have hm' := any_frame hm
     exact ibXC.out_end T GiveUp.reject h14 h15 (by first | rfl | exact hdf) hkept (by xdropR hm')

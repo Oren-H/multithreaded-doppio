@@ -108,7 +108,7 @@ def code : Program := b0 ++ b1 ++ b1s ++ b1o ++ b2 ++ b3 ++ b4 ++ b5 ++ b6
 theorem stamp_eq (v : BitVec 64) {n : Nat} (hn : n < 2 ^ 32) : BitVec.setWidth 32 (v >>> 32) = BitVec.ofNat 32 n ↔ stamp v = n := by
   have hv := v.isLt
   rw [BitVec.toNat_eq, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow, stamp]
-  omega
+  lia
 
 /-- A value word written in two halves. -/
 theorem putW_two (w : BitVec 64) (a b : BitVec 32) : putW (putW w 0 .W32 a) 4 .W32 b = BitVec.ofNat 64 (a.toNat + 2 ^ 32 * b.toNat) := by
@@ -118,9 +118,9 @@ theorem putW_two (w : BitVec 64) (a b : BitVec 32) : putW (putW w 0 .W32 a) 4 .W
   have hb := b.isLt
   have h1 : (BitVec.extractLsb' 0 32 (BitVec.extractLsb' 32 32 w ++ a)).toNat = a.toNat := by
     rw [BitVec.extractLsb'_toNat, BitVec.toNat_append, Nat.shiftRight_zero, Nat.shiftLeft_eq, Nat.mul_comm, ← Nat.two_pow_add_eq_or_of_lt ha]
-    omega
+    lia
   rw [BitVec.toNat_append, h1, Nat.shiftLeft_eq, Nat.mul_comm, ← Nat.two_pow_add_eq_or_of_lt ha, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The tag's two bits that a phase entry has more, as `r11` brings them. -/
 def TagOf (u : Nat) (w : BitVec 64) : Prop := (u = 0 ∧ BitVec.setWidth 32 w = 0#32) ∨ (u = 2 ∧ BitVec.setWidth 32 w = 512#32)
@@ -132,7 +132,7 @@ theorem low_eq {rdx r11 : BitVec 64} {e r : Bool} {u : Nat} (hdx : rdx.toNat % 2
     apply BitVec.eq_of_toNat_eq
     rw [BitVec.toNat_and, BitVec.toNat_setWidth, BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.and_one_is_mod]
     have := Bool.toNat_le r
-    omega
+    lia
   rw [h1]
   rcases hu with ⟨rfl, h2⟩ | ⟨rfl, h2⟩ <;> rw [h2] <;> cases e <;> cases r <;> decide
 
@@ -148,19 +148,19 @@ theorem old_ok {ws : List (BitVec 64)} {j : Nat} (h : LowOK (ws.getD (j + 3) 0#6
   · rw [ite_eq_right hm]
     have hkw : keyW ((ws.getD (j + 2) 0#64).toNat % 2 ^ 32) ((ws.getD (j + 2) 0#64).toNat / 2 ^ 32) = ws.getD (j + 2) 0#64 := by
       apply BitVec.eq_of_toNat_eq
-      unfold keyW; rw [BitVec.toNat_ofNat]; omega
-    refine ⟨⟨by show _ % _ < _; omega, by show _ / _ < _; omega, by show (ws.getD (j + 3) 0#64).toNat / 2 ^ 8 % 2 ^ 8 < 256; omega⟩, ?_, hkw.symm, ?_⟩
+      unfold keyW; rw [BitVec.toNat_ofNat]; lia
+    refine ⟨⟨by show _ % _ < _; lia, by show _ / _ < _; lia, by show (ws.getD (j + 3) 0#64).toNat / 2 ^ 8 % 2 ^ 8 < 256; lia⟩, ?_, hkw.symm, ?_⟩
     · show keyW _ _ ≠ _
       rw [hkw]; exact hm
     · unfold lowW
       show _ = (decide ((ws.getD (j + 3) 0#64).toNat % 2 ^ 8 = 1)).toNat + 2 ^ 8 * ((ws.getD (j + 3) 0#64).toNat / 2 ^ 8 % 2 ^ 8)
       rw [hv]
       cases r
-      · have h1 : (ws.getD (j + 3) 0#64).toNat % 2 ^ 8 = 0 := by simp only [Bool.toNat_false] at hv; omega
-        have h2 : (ws.getD (j + 3) 0#64).toNat / 2 ^ 8 % 2 ^ 8 = tag := by simp only [Bool.toNat_false] at hv; omega
+      · have h1 : (ws.getD (j + 3) 0#64).toNat % 2 ^ 8 = 0 := by simp only [Bool.toNat_false] at hv; lia
+        have h2 : (ws.getD (j + 3) 0#64).toNat / 2 ^ 8 % 2 ^ 8 = tag := by simp only [Bool.toNat_false] at hv; lia
         rw [h1, h2]; rfl
-      · have h1 : (ws.getD (j + 3) 0#64).toNat % 2 ^ 8 = 1 := by simp only [Bool.toNat_true] at hv; omega
-        have h2 : (ws.getD (j + 3) 0#64).toNat / 2 ^ 8 % 2 ^ 8 = tag := by simp only [Bool.toNat_true] at hv; omega
+      · have h1 : (ws.getD (j + 3) 0#64).toNat % 2 ^ 8 = 1 := by simp only [Bool.toNat_true] at hv; lia
+        have h2 : (ws.getD (j + 3) 0#64).toNat / 2 ^ 8 % 2 ^ 8 = tag := by simp only [Bool.toNat_true] at hv; lia
         rw [h1, h2]; rfl
 
 /-- The four stores of the shift and of the new pair, the value word in two halves. -/
@@ -168,7 +168,7 @@ theorem put_words {ws : List (BitVec 64)} {j : Nat} (hj : j + 3 < ws.length) (A 
     ((((ws.set (j + 2) A).set (j + 3) B).set j K).set (j + 1) (putW ((((ws.set (j + 2) A).set (j + 3) B).set j K).getD (j + 1) 0#64) 0 .W32 lw)).set (j + 1)
       (putW (((((ws.set (j + 2) A).set (j + 3) B).set j K).set (j + 1) (putW ((((ws.set (j + 2) A).set (j + 3) B).set j K).getD (j + 1) 0#64) 0 .W32 lw)).getD (j + 1) 0#64) 4 .W32 c) =
     (((ws.set (j + 2) A).set (j + 3) B).set j K).set (j + 1) (BitVec.ofNat 64 (lw.toNat + 2 ^ 32 * c.toNat)) := by
-  have hl : j + 1 < (((ws.set (j + 2) A).set (j + 3) B).set j K).length := by simp only [List.length_set]; omega
+  have hl : j + 1 < (((ws.set (j + 2) A).set (j + 3) B).set j K).length := by simp only [List.length_set]; lia
   generalize ((ws.set (j + 2) A).set (j + 3) B).set j K = W at hl ⊢
   have h1 : ∀ v, (W.set (j + 1) v).getD (j + 1) 0#64 = v := fun v => by rw [List.getD_eq_getElem?_getD, List.getElem?_set_self hl]; rfl
   rw [h1, List.set_set, putW_two]
@@ -294,23 +294,23 @@ theorem r_store {k : Nat} (hk : XInfixAt code k) (s0 : MachineData) (x : Two) (P
   have hwrap := hpk.wrap
   have hg := hok.rel.num_lt
   have hset := set_lt x.p a b hlg
-  have hj : 4 * x.p.set a b + 3 < x.p.ws.length := by rw [hlen]; unfold PairImg.n; omega
+  have hj : 4 * x.p.set a b + 3 < x.p.ws.length := by rw [hlen]; unfold PairImg.n; lia
   rw [pmem_eq, ← h14, ← hsp]
   xrun hk
   rw [key_eq hdi ha hsi]
-  obtain ⟨o, hO, hr⟩ := adr_ex x.p a b hlg (by omega)
+  obtain ⟨o, hO, hr⟩ := adr_ex x.p a b hlg (by lia)
   rw [hO]; clear hO
   generalize x.p.base + o = rr at hr ⊢
-  have hw32 : x.p.base.toNat + 32 * x.p.set a b + 32 < 2 ^ 64 := by omega
-  have i0 : (rr - x.p.base).toNat / 8 = 4 * x.p.set a b := by rw [ConLecheX86.Prove.Kept.PmGet.idx0 hr hw32]; omega
-  have i8 : (rr + 8#64 - x.p.base).toNat / 8 = 4 * x.p.set a b + 1 := by rw [idxc 8 (by decide) hr hw32]; omega
-  have i8m : (rr + 8#64 - x.p.base).toNat % 8 = 0 := by rw [idxc 8 (by decide) hr hw32]; omega
-  have i12 : (rr + 12#64 - x.p.base).toNat / 8 = 4 * x.p.set a b + 1 := by rw [idxc 12 (by decide) hr hw32]; omega
-  have i12m : (rr + 12#64 - x.p.base).toNat % 8 = 4 := by rw [idxc 12 (by decide) hr hw32]; omega
-  have i16 : (rr + 16#64 - x.p.base).toNat / 8 = 4 * x.p.set a b + 2 := by rw [idxc 16 (by decide) hr hw32]; omega
-  have i24 : (rr + 24#64 - x.p.base).toNat / 8 = 4 * x.p.set a b + 3 := by rw [idxc 24 (by decide) hr hw32]; omega
-  have i28 : (rr + 28#64 - x.p.base).toNat / 8 = 4 * x.p.set a b + 3 := by rw [idxc 28 (by decide) hr hw32]; omega
-  have i28m : (rr + 28#64 - x.p.base).toNat % 8 = 4 := by rw [idxc 28 (by decide) hr hw32]; omega
+  have hw32 : x.p.base.toNat + 32 * x.p.set a b + 32 < 2 ^ 64 := by lia
+  have i0 : (rr - x.p.base).toNat / 8 = 4 * x.p.set a b := by rw [ConLecheX86.Prove.Kept.PmGet.idx0 hr hw32]; lia
+  have i8 : (rr + 8#64 - x.p.base).toNat / 8 = 4 * x.p.set a b + 1 := by rw [idxc 8 (by decide) hr hw32]; lia
+  have i8m : (rr + 8#64 - x.p.base).toNat % 8 = 0 := by rw [idxc 8 (by decide) hr hw32]; lia
+  have i12 : (rr + 12#64 - x.p.base).toNat / 8 = 4 * x.p.set a b + 1 := by rw [idxc 12 (by decide) hr hw32]; lia
+  have i12m : (rr + 12#64 - x.p.base).toNat % 8 = 4 := by rw [idxc 12 (by decide) hr hw32]; lia
+  have i16 : (rr + 16#64 - x.p.base).toNat / 8 = 4 * x.p.set a b + 2 := by rw [idxc 16 (by decide) hr hw32]; lia
+  have i24 : (rr + 24#64 - x.p.base).toNat / 8 = 4 * x.p.set a b + 3 := by rw [idxc 24 (by decide) hr hw32]; lia
+  have i28 : (rr + 28#64 - x.p.base).toNat / 8 = 4 * x.p.set a b + 3 := by rw [idxc 28 (by decide) hr hw32]; lia
+  have i28m : (rr + 28#64 - x.p.base).toNat % 8 = 4 := by rw [idxc 28 (by decide) hr hw32]; lia
   have hlow := low_eq (e := e) hdx hu
   generalize (BitVec.setWidth 32 s.regs.rdx.toBitVec &&& 1#32 ||| BitVec.setWidth 32 (BitVec.setWidth 8 (BitVec.ofNat 64 e.toNat)) <<< 8 ||| BitVec.setWidth 32 s.regs.r11.toBitVec) = lw at hlow ⊢
   xrun hk
@@ -346,13 +346,13 @@ theorem r_over {k : Nat} (hk : XInfixAt code k) (ho : overC.Meets 64 (Kraken.Lab
   have hlen := hpk.len
   have hwrap := hpk.wrap
   have hset := set_lt x.p a b hpk.lg_le
-  have hj : 4 * x.p.set a b + 3 < x.p.ws.length := by rw [hlen]; unfold PairImg.n; omega
-  have hway := hok.ways (2 * x.p.set a b + 1) (by unfold PairImg.n; omega)
-  rw [show 2 * (2 * x.p.set a b + 1) + 1 = x.at a b + 3 by unfold Two.at; omega] at hway
+  have hj : 4 * x.p.set a b + 3 < x.p.ws.length := by rw [hlen]; unfold PairImg.n; lia
+  have hway := hok.ways (2 * x.p.set a b + 1) (by unfold PairImg.n; lia)
+  rw [show 2 * (2 * x.p.set a b + 1) + 1 = x.at a b + 3 by unfold Two.at; lia] at hway
   have hold : OldOK x.p.ws (x.at a b) (oldWay (x.p.word (x.at a b + 2)) (x.p.word (x.at a b + 3))) := old_ok hway
   have hr10 : s.regs.rax.toBitVec = x.p.base + BitVec.ofNat 64 (8 * x.at a b) := by
     apply BitVec.eq_of_toNat_eq
-    rw [hax, BitVec.toNat_add, BitVec.toNat_ofNat]; unfold Two.at; omega
+    rw [hax, BitVec.toNat_add, BitVec.toNat_ofNat]; unfold Two.at; lia
   xrun hk stops ["pm_over"]
   refine exit_runs (fun m hm => ?_)
   have hm' : m ⊨ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 64) 64 ∗
@@ -363,7 +363,7 @@ theorem r_over {k : Nat} (hk : XInfixAt code k) (ho : overC.Meets 64 (Kraken.Lab
     rw [hsp, h14]; ac_rfl
   refine runs_trans (ho ⟨x.h, x.m, ((a, b), u + e.toNat), r, x.p.base, x.p.ws, x.at a b, oldWay (x.p.word (x.at a b + 2)) (x.p.word (x.at a b + 3))⟩ _ ra _
     (ConLecheX86.Prove.Kept.Tail.call_of_heap (by exact hal) (by exact hdf) (by decide) hm')
-    ⟨hok.rel, ⟨ha, hb, by show u + e.toNat < 256; have := e.toNat_le; omega⟩, h8, hdx, hr10, hj, hwrap, hold⟩ hacc hstk) (fun st hout => Runs.done (Or.inl ?_))
+    ⟨hok.rel, ⟨ha, hb, by show u + e.toNat < 256; have := e.toNat_le; lia⟩, h8, hdx, hr10, hj, hwrap, hold⟩ hacc hstk) (fun st hout => Runs.done (Or.inl ?_))
   rcases hout with ⟨hpc, ⟨hrsp', hdf', hsv, hmr⟩, hk', -⟩ | ⟨he, -⟩
   · obtain ⟨g1, g2, g3, g4, g5, g6⟩ := hsv
     obtain ⟨j1, j2, j3, j4⟩ := hk'

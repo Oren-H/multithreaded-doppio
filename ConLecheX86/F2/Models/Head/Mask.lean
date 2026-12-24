@@ -46,7 +46,7 @@ theorem fill_scoped : ∀ {t : Expr}, t.WScoped d → fill d f t = t := by
     intro h
     simp only [Expr.WScoped] at h
     unfold fill
-    rw [ite_eq_right (fun hh => by omega)]
+    rw [ite_eq_right (fun hh => by lia)]
   | app a b iha ihb => intro h; simp only [Expr.WScoped] at h; simp only [fill, iha h.1, ihb h.2]
   | lam t b iht ihb => intro h; simp only [Expr.WScoped] at h; simp only [fill, iht h.1, ihb h.2]
   | forallE t b iht ihb => intro h; simp only [Expr.WScoped] at h; simp only [fill, iht h.1, ihb h.2]

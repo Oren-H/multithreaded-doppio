@@ -143,9 +143,9 @@ theorem cg_top_add {base top lim : BitVec 64} {n : Nat} (h : IbRoomOK base top l
   have h3 := h.al_top
   have h4 := h.al_lim
   have hl := lim.isLt
-  have hr : round8 (4 * n) ≤ lim.toNat - top.toNat := by simp only [round8]; omega
-  rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := round8 (4 * n)) (by omega)]
-  exact Nat.mod_eq_of_lt (by omega)
+  have hr : round8 (4 * n) ≤ lim.toNat - top.toNat := by simp only [round8]; lia
+  rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (a := round8 (4 * n)) (by lia)]
+  exact Nat.mod_eq_of_lt (by lia)
 
 end ZExit
 

@@ -134,12 +134,12 @@ theorem stack_split (lo r : BitVec 64) (n : Nat) (h : lo.toNat + n ≤ r.toNat) 
       memRegion lo ((r - BitVec.ofNat 64 n).toNat - lo.toNat) ∗ memRegion (r - BitVec.ofNat 64 n) n := by
   have hr := r.isLt
   have e1 : (r - BitVec.ofNat 64 n).toNat = r.toNat - n := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have e2 : lo + BitVec.ofNat 64 ((r - BitVec.ofNat 64 n).toNat - lo.toNat) = r - BitVec.ofNat 64 n := by
     apply BitVec.eq_of_toNat_eq
-    rw [e1]; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have hk : r.toNat - lo.toNat = ((r - BitVec.ofNat 64 n).toNat - lo.toNat) + n := by rw [e1]; omega
-  rw [hk, memRegion_split _ _ _ (by omega), e2]
+    rw [e1]; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  have hk : r.toNat - lo.toNat = ((r - BitVec.ofNat 64 n).toNat - lo.toNat) + n := by rw [e1]; lia
+  rw [hk, memRegion_split _ _ _ (by lia), e2]
 
 /-- Four 8-byte cells below `r` as one 32-byte region (three pushes and a call's return cell). -/
 theorem region32 (r : BitVec 64) :
@@ -148,11 +148,11 @@ theorem region32 (r : BitVec 64) :
   rw [show (32 : Nat) = 8 + 24 from rfl, memRegion_split _ 8 24 (by decide),
     show (24 : Nat) = 8 + 16 from rfl, memRegion_split _ 8 16 (by decide),
     show (16 : Nat) = 8 + 8 from rfl, memRegion_split _ 8 8 (by decide)]
-  have e1 : r - BitVec.ofNat 64 (8 + 24) = r - 32#64 := by bv_omega
-  have e2 : r - BitVec.ofNat 64 (8 + 24) + BitVec.ofNat 64 8 = r - 24#64 := by bv_omega
-  have e3 : r - BitVec.ofNat 64 (8 + 24) + BitVec.ofNat 64 8 + BitVec.ofNat 64 8 = r - 16#64 := by bv_omega
+  have e1 : r - BitVec.ofNat 64 (8 + 24) = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : r - BitVec.ofNat 64 (8 + 24) + BitVec.ofNat 64 8 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : r - BitVec.ofNat 64 (8 + 24) + BitVec.ofNat 64 8 + BitVec.ofNat 64 8 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e4 : r - BitVec.ofNat 64 (8 + 24) + BitVec.ofNat 64 8 + BitVec.ofNat 64 8 + BitVec.ofNat 64 8 =
-      r - 8#64 := by bv_omega
+      r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e4, e3, e2, e1]
 
 /-! ## Lean-level bridges -/

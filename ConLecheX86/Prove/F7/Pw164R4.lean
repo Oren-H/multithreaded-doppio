@@ -17,7 +17,7 @@ theorem p4_sw32_64 (v : BitVec 32) : BitVec.setWidth 32 (BitVec.setWidth 64 v) =
   apply BitVec.eq_of_toNat_eq
   have := v.isLt
   simp only [BitVec.toNat_setWidth]
-  omega
+  lia
 
 /-- Tag 7 is `forallE`. -/
 theorem p4_tag_pi_iff (v : NodeE) : tagOf (.e v) = 7 ↔ ∃ ty b, v = .forallE ty b := by
@@ -56,7 +56,7 @@ variable [XHost] (W : KView)
 omit [XHost] in
 /-- The fuel of a cut is a 64-bit number. -/
 theorem p4_fuel64 {a b : Nat} (h1 : a ≤ b) (h2 : b ≤ fuelTop) : a < 2 ^ 64 := by
-  unfold fuelTop at h2; omega
+  unfold fuelTop at h2; lia
 
 /-- Three stack words peeled off the top of the area below `r`, **at the folded offsets** (`r - 16#64`, not
 `r - 8#64 - 8#64`): the stepper folds a chain of `pushq`s to one offset and `xsep` does not fold, so a cell
@@ -67,23 +67,23 @@ theorem p4_peel24 {lo r : BitVec 64} (h : lo.toNat + 24 ≤ r.toNat) :
         memRegion lo ((r - 24#64).toNat - lo.toNat) := by
   have hb := r.isLt
   have e1 : (r - 8#64).toNat = r.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have e2 : (r - 16#64).toNat = r.toNat - 16 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have e3 : (r - 24#64).toNat = r.toNat - 24 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have f2 : r - 8#64 - 8#64 = r - 16#64 := by
     apply BitVec.eq_of_toNat_eq
-    rw [rsp_sub8_toNat (r - 8#64) (by omega), e1, e2]; omega
+    rw [rsp_sub8_toNat (r - 8#64) (by lia), e1, e2]; lia
   have f3 : r - 16#64 - 8#64 = r - 24#64 := by
     apply BitVec.eq_of_toNat_eq
-    rw [rsp_sub8_toNat (r - 16#64) (by omega), e2, e3]; omega
-  rw [memRegion_split_below (n := 8) (show lo.toNat + 8 ≤ r.toNat by omega),
+    rw [rsp_sub8_toNat (r - 16#64) (by lia), e2, e3]; lia
+  rw [memRegion_split_below (n := 8) (show lo.toNat + 8 ≤ r.toNat by lia),
     show r.toNat - 8 - lo.toNat = (r - 8#64).toNat - lo.toNat by rw [e1],
-    memRegion_split_below (n := 8) (show lo.toNat + 8 ≤ (r - 8#64).toNat by omega), f2,
-    show (r - 8#64).toNat - 8 - lo.toNat = (r - 16#64).toNat - lo.toNat by rw [e1, e2]; omega,
-    memRegion_split_below (n := 8) (show lo.toNat + 8 ≤ (r - 16#64).toNat by omega), f3,
-    show (r - 16#64).toNat - 8 - lo.toNat = (r - 24#64).toNat - lo.toNat by rw [e2, e3]; omega]
+    memRegion_split_below (n := 8) (show lo.toNat + 8 ≤ (r - 8#64).toNat by lia), f2,
+    show (r - 8#64).toNat - 8 - lo.toNat = (r - 16#64).toNat - lo.toNat by rw [e1, e2]; lia,
+    memRegion_split_below (n := 8) (show lo.toNat + 8 ≤ (r - 16#64).toNat by lia), f3,
+    show (r - 16#64).toNat - 8 - lo.toNat = (r - 24#64).toNat - lo.toNat by rw [e2, e3]; lia]
 
 theorem p4_push3 {lo r : BitVec 64} (harea : StackArea lo r) (hneed : lo.toNat + 256 ≤ r.toNat)
     (hal : r.toNat % 16 = 8) :
@@ -95,22 +95,22 @@ theorem p4_push3 {lo r : BitVec 64} (harea : StackArea lo r) (hneed : lo.toNat +
       (r - 24#64).toNat % 16 = 0 := by
   have hb := r.isLt
   have e1 : (r - 8#64).toNat = r.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have e2 : (r - 16#64).toNat = r.toNat - 16 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have e3 : (r - 24#64).toNat = r.toNat - 24 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have e4 : (r - 32#64).toNat = r.toNat - 32 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have hb32 : StackArea lo (r - BitVec.ofNat 64 32) := harea.below (n := 32) (by omega)
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have hb32 : StackArea lo (r - BitVec.ofNat 64 32) := harea.below (n := 32) (by lia)
   have f4 : r - 24#64 - 8#64 = r - 32#64 := by
     apply BitVec.eq_of_toNat_eq
-    rw [rsp_sub8_toNat (r - 24#64) (by omega), e3, e4]; omega
+    rw [rsp_sub8_toNat (r - 24#64) (by lia), e3, e4]; lia
   have hb32' : StackArea lo (r - 32#64) := by
     have e : r - BitVec.ofNat 64 32 = r - 32#64 := rfl
     rwa [e] at hb32
-  exact ⟨e1, e2, e3, e4, harea.guard (by omega), harea.guard (by omega), harea.guard (by omega),
-    f4 ▸ hb32', hb32', by omega, by omega, by omega⟩
+  exact ⟨e1, e2, e3, e4, harea.guard (by lia), harea.guard (by lia), harea.guard (by lia),
+    f4 ▸ hb32', hb32', by lia, by lia, by lia⟩
 
 omit [XHost] in
 /-- A field of a word is below `2 ^ n`. -/
@@ -164,10 +164,10 @@ theorem p4_rdokFld {a r : BitVec 64} {N o c n : Nat} (hw : WrOK a N) (hr : r = a
     (hb : 8 * o + c + n ≤ N) (hN : N ≤ 2 ^ 64) : RdOK (r + BitVec.ofNat 64 c) n := by
   refine RdOK.within_wr hw ?_
   have e : r + BitVec.ofNat 64 c - a = BitVec.ofNat 64 (8 * o + c) := by
-    rw [hr, BitVec.ofNat_add]; bv_omega
+    rw [hr, BitVec.ofNat_add]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e, BitVec.toNat_ofNat]
   have := Nat.mod_le (8 * o + c) (2 ^ 64)
-  omega
+  lia
 
 omit [XHost] in
 theorem p4_anyHere {X B : SepProp} : X ∗ B ⊢ X ∗ anyHeap := sepConj_mono_right (entails_anyHeap _)
@@ -194,7 +194,7 @@ theorem p4_rdFld0 {P F : SepProp} {a r : BitVec 64} {ws : List (BitVec 64)} {o :
     (h : P ⊢ (a ↦₆₄* ws) ∗ F) (hr : r = a + BitVec.ofNat 64 (8 * o)) (hj : o < ws.length)
     (hw : w.bytes ≤ 8) :
     MemRd (Satisfies P) r w (BitVec.ofNat w.bits (fld (ws.getD o 0#64) 0 w.bits)) := by
-  have hm := p4_rdFld (j := 0) (b := 0) (c := 0) (w := w) h hr rfl (by omega) (by omega)
+  have hm := p4_rdFld (j := 0) (b := 0) (c := 0) (w := w) h hr rfl (by lia) (by lia)
   simp only [BitVec.add_zero, Nat.add_zero, Nat.mul_zero] at hm
   exact hm
 
@@ -212,7 +212,7 @@ theorem p4_envWordsE {P F A : SepProp} {S : BitVec 64} {e : EnvImg} (hP : P ⊢ 
 omit [XHost] in
 /-- A 32-bit literal written to a 32-bit register, read back as 64 bits. -/
 theorem p4_zxOfNat32 {v : Nat} (hv : v < 2 ^ 32) : (BitVec.setWidth 64 (BitVec.ofNat 32 v)).toNat = v := by
-  rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hv, Nat.mod_eq_of_lt (by omega)]
+  rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hv, Nat.mod_eq_of_lt (by lia)]
 
 /-- A load the proof states itself, handed to the stepper as an assumption. -/
 theorem p4_wpSRd {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}

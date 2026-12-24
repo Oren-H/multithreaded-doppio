@@ -63,16 +63,16 @@ theorem r_entryK {k : Nat} (hk : XInfixAt code k)
     have hge : a.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
       have h : s.regs.rsp.toBitVec.ult a.lim = false := by assumption
       simp only [BitVec.ult, decide_eq_false_iff_not] at h
-      omega
+      lia
     have hslack : cStackSlack = 331776 := rfl
-    have h24 : a.lo.toNat + 24 ≤ s.regs.rsp.toBitVec.toNat := by omega
+    have h24 : a.lo.toNat + 24 ≤ s.regs.rsp.toBitVec.toNat := by lia
     obtain ⟨hsr, hsw⟩ := harea.guard (slack := 24) h24
     have hs24 : (s.regs.rsp.toBitVec - 24#64).toNat = s.regs.rsp.toBitVec.toNat - 24 := by
       have := s.regs.rsp.toBitVec.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
     have harea' : StackArea a.lo (s.regs.rsp.toBitVec - 24#64 - 8#64) := by
-      have := harea.below (n := 32) (by omega)
-      rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 32 = s.regs.rsp.toBitVec - 24#64 - 8#64 by bv_omega] at this
+      have := harea.below (n := 32) (by lia)
+      rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 32 = s.regs.rsp.toBitVec - 24#64 - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
     rw [frame3 h24]
     xrun hk
     refine wpS_callIE T (F := ?F1) (by xtgt) hdc (⟨a.S, a.B, a.fe, a.x, a.σ, a.φ, a.lo, a.lim, a.rb, a.rt, a.rl,
@@ -90,13 +90,13 @@ theorem r_entryK {k : Nat} (hk : XInfixAt code k)
     case hrep => exact hrep
     case htop => exact hφt
     case hlo => exact hlim
-    case hneed => show a.lo.toNat + 0 + 8 ≤ (s.regs.rsp.toBitVec - 24#64).toNat; omega
+    case hneed => show a.lo.toNat + 0 + 8 ≤ (s.regs.rsp.toBitVec - 24#64).toNat; lia
     case hroom => exact hroom
     case hacc => exact hka
     case hracc => exact hra
     case hxacc => trivial
     case harea => exact harea'
-    case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; omega
+    case hal => show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0; lia
     case hdf => exact hdf
     case hend =>
       intro ra' a' s' hg' hm'

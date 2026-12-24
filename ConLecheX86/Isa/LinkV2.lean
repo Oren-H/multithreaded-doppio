@@ -89,11 +89,11 @@ theorem xinfix_of_code (hc : Code code k0) : @XInfixAt (xhostOf code ro k0 k1 a 
     Kraken.Executable.sizeBefore_succ Host.exe hex
   have hmono1 := Kraken.Executable.sizeBefore_mono Host.exe (Nat.le_add_right k0 j)
   have hmono2 := Kraken.Executable.sizeBefore_mono Host.exe
-    (show k0 + j + 1 ≤ k0 + code.length by omega)
+    (show k0 + j + 1 ≤ k0 + code.length by lia)
   refine ⟨Host.exe.sizeBefore (k0 + j) - Host.exe.sizeBefore k0, Host.layout.size (k0 + j), ?_, ?_, ?_, ?_⟩
   · show _ ≤ Host.exe.sizeBefore (k0 + code.length) - Host.exe.sizeBefore k0
-    omega
-  · omega
+    lia
+  · lia
   · show Host.addrOf (k0 + j) = Host.addrOf k0 + Int64.ofNat _
     unfold Host.addrOf Kraken.Executable.addrOf
     rw [Int64.add_assoc, ← Int64.ofNat_add, Nat.add_sub_cancel' hmono1]

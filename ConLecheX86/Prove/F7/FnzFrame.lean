@@ -14,7 +14,7 @@ namespace ConLecheX86.Prove.F7.FnzFrame
 
 /-- `(r - 40).toNat` is `r.toNat - 40` (the analogue of `FormerSortLoop.sub24_toNat`). -/
 theorem sub40_toNat {r : BitVec 64} (h : 40 ≤ r.toNat) : (r - 40#64).toNat = r.toNat - 40 := by
-  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 /-- **The stack area at a frame of five words** (`[r - 40, r)`, `r` the entry's `rsp`): the analogue of
 `KFacts.frame3`, right-nested in the same way, lowest address first. -/
@@ -23,11 +23,11 @@ theorem frame40 {lo r : BitVec 64} (h : lo.toNat + 40 ≤ r.toNat) :
       (memRegion (r - 24#64) 8 ∗ (memRegion (r - 16#64) 8 ∗
         (memRegion (r - 8#64) 8 ∗ memRegion lo ((r - 40#64).toNat - lo.toNat))))) := by
   have hr := r.isLt
-  have e40 : (r - 40#64).toNat = r.toNat - 40 := sub40_toNat (by omega)
-  have a1 : r - 40#64 + BitVec.ofNat 64 8 = r - 32#64 := by bv_omega
-  have a2 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by bv_omega
-  have a3 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by bv_omega
-  have a4 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by bv_omega
+  have e40 : (r - 40#64).toNat = r.toNat - 40 := sub40_toNat (by lia)
+  have a1 : r - 40#64 + BitVec.ofNat 64 8 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a2 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a3 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a4 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have s1 : memRegion (r - 40#64) 40 = memRegion (r - 40#64) 8 ∗ memRegion (r - 32#64) 32 := by
     rw [← a1]; exact memRegion_split _ 8 32 (by decide)
   have s2 : memRegion (r - 32#64) 32 = memRegion (r - 32#64) 8 ∗ memRegion (r - 24#64) 24 := by
@@ -42,7 +42,7 @@ theorem frame40 {lo r : BitVec 64} (h : lo.toNat + 40 ≤ r.toNat) :
 
 /-- The entry's stack pointer from the body's (the analogue of `FormerSortLoop.t_of_s`). -/
 theorem t_of_s40 {s t : BitVec 64} (h : s = t - 40#64) : t = s + 40#64 := by
-  rw [h]; bv_omega
+  rw [h]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-- **The memory at the return** (the analogue of `FormerSortLoop.ret_mem`): the return cell, the four saved
 words and the 8 bytes of padding given back to the stack area, the post's parts `A B C`, the caller's frame. -/
@@ -53,11 +53,11 @@ theorem ret_mem40 {m : DataMem} {b lo ra v1 v2 v3 v4 : BitVec 64} {A B C R : Sep
       memRegion lo (b.toNat - lo.toNat) ∗ A ∗ B ∗ C ∗ R) :
     m ⊨ memRegion (b + 40#64) 8 ∗ ((A ∗ B ∗ C ∗ memRegion lo ((b + 40#64).toNat - lo.toNat)) ∗ R) := by
   rw [frame40 h40]
-  have e1 : b + 40#64 - 40#64 = b := by bv_omega
-  have e2 : b + 40#64 - 32#64 = b + 8#64 := by bv_omega
-  have e3 : b + 40#64 - 24#64 = b + 16#64 := by bv_omega
-  have e4 : b + 40#64 - 16#64 = b + 24#64 := by bv_omega
-  have e5 : b + 40#64 - 8#64 = b + 32#64 := by bv_omega
+  have e1 : b + 40#64 - 40#64 = b := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : b + 40#64 - 32#64 = b + 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : b + 40#64 - 24#64 = b + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : b + 40#64 - 16#64 = b + 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : b + 40#64 - 8#64 = b + 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1, e2, e3, e4, e5]
   refine SepProp.Satisfies.mono ?_ hm
   refine SepProp.entails_trans (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pointsTo64_memRegion _ _)
@@ -69,14 +69,14 @@ theorem ret_mem40 {m : DataMem} {b lo ra v1 v2 v3 v4 : BitVec 64} {A B C R : Sep
 theorem lo32_val (w : BitVec 64) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 w)).toNat = ConLecheX86.Prove.Store.fld w 0 32 := by
   simp only [BitVec.toNat_setWidth, ConLecheX86.Prove.Store.fld, Nat.pow_zero, Nat.div_one]
-  omega
+  lia
 
 /-- A 32-bit load at byte 4 of a word (its high half), zero-extended by `movl`. -/
 theorem hi32_val (w : BitVec 64) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (w >>> 32))).toNat = ConLecheX86.Prove.Store.fld w 32 32 := by
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, ConLecheX86.Prove.Store.fld,
     Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 /-- The word offset of the `lps` list of the CREC at word `o` (c1's high half). -/
 def lpsOff (ws : List (BitVec 64)) (o : Nat) : Nat := ConLecheX86.Prove.Store.fld (ws.getD (o + 1) 0) 32 32
@@ -86,7 +86,7 @@ theorem crec_off {base : BitVec 64} {o c : Nat} (h : 8 * o + c < 2 ^ 64) :
   have e : base + BitVec.ofNat 64 (8 * o) + BitVec.ofNat 64 c - base = BitVec.ofNat 64 (8 * o + c) := by
     rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]
     generalize BitVec.ofNat 64 (8 * o + c) = v
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt h]
 
 section Crec
@@ -141,8 +141,8 @@ end Nz
 list at word `q0` is u32 cell `2 q0 + 1 + i` of the area. -/
 theorem u32W_eq_u32At (ws : List (BitVec 64)) (q0 i : Nat) :
     u32W ws (2 * q0 + 1 + i) = u32At ws q0 (i + 1) := by
-  have h1 : (2 * q0 + 1 + i) / 2 = q0 + (i + 1) / 2 := by omega
-  have h2 : (2 * q0 + 1 + i) % 2 = (i + 1) % 2 := by omega
+  have h1 : (2 * q0 + 1 + i) / 2 = q0 + (i + 1) / 2 := by lia
+  have h2 : (2 * q0 + 1 + i) % 2 = (i + 1) % 2 := by lia
   unfold u32W u32At ConLecheX86.Prove.Store.fld
   rw [h1, h2]
   rfl
@@ -151,7 +151,7 @@ theorem u32W_eq_u32At (ws : List (BitVec 64)) (q0 i : Nat) :
 place does not use `B`). -/
 theorem lps_addr (base : BitVec 64) (q0 : Nat) (B : BitVec 64) :
     base + BitVec.ofNat 64 (8 * q0) + 4#64 = (KLoc.env base (2 * q0 + 1)).addr B := by
-  have e : (4 : Nat) * (2 * q0 + 1) = 8 * q0 + 4 := by omega
+  have e : (4 : Nat) * (2 * q0 + 1) = 8 * q0 + 4 := by lia
   show _ = base + BitVec.ofNat 64 (4 * (2 * q0 + 1))
   rw [e, BitVec.add_assoc, BitVec.ofNat_add_ofNat]
 
@@ -162,7 +162,7 @@ theorem lps_addr_reg {base r : BitVec 64} {q0 : Nat} (hr : r.toNat = q0) (B : Bi
   have e : r * 8#64 = BitVec.ofNat 64 (8 * q0) := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_mul, BitVec.toNat_ofNat, hr]
-    omega
+    lia
   rw [e, lps_addr]
 
 /-- **`movl (%rdi), %r8d`**: the u32 count at word `q0` is the list's length. -/

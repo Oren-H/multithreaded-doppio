@@ -83,10 +83,10 @@ theorem x15b_root_ABK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : S
     · exact x15b_dfs_measK hkM htgk
   ·
     generalize hcdef : (x.o.cells.getD w.k 0).toNat = c at h25 hu hcall
-    have hcc : c < x.d.cap := by omega
-    obtain rfl | rfl | rfl : j = 0 ∨ j = 1 ∨ j = 2 := by omega
-    · have e25 : im.fw.getD 25 0#64 = x.d.db + BitVec.ofNat 64 (32 * c + 16) := h25.trans (by congr 2; omega)
-      have aD : (x.d.db + BitVec.ofNat 64 (32 * c + 16) - x.d.db).toNat = 32 * c + 16 := x15b_offK _ _ (by omega)
+    have hcc : c < x.d.cap := by lia
+    obtain rfl | rfl | rfl : j = 0 ∨ j = 1 ∨ j = 2 := by lia
+    · have e25 : im.fw.getD 25 0#64 = x.d.db + BitVec.ofNat 64 (32 * c + 16) := h25.trans (by congr 2; lia)
+      have aD : (x.d.db + BitVec.ofNat 64 (32 * c + 16) - x.d.db).toNat = 32 * c + 16 := x15b_offK _ _ (by lia)
       have E1 := fun (_ : Unit) => (⟨hsel, hws, hweq, hsp, h14, h15, hdf, hm6, hmn, hn28, ht30, hgi, hkM, hik, htgk,
           h21, h22, h17, hr12, hr13, h23, hvc, hrbx, hrbp, hcs, hdl, hnc, hbl, htb, hb32, hc58, hdsz, hR0, hsklen, hroom,
           hzero, e17', e22', hl2, hcdef, hcall, hcc, hj, hrest, h26, h25, e25, aD⟩ :
@@ -106,7 +106,7 @@ theorem x15b_root_ABK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : S
         rename_i hz
         have hlz : (rootsH (xsOf x)[w.k]!).length = 0 := by
           have := congrArg BitVec.toNat (h26.symm.trans hz)
-          rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)] at this
+          rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)] at this
           simpa using this
         have hweq0 : WalkEq x w.k w.seen w.acc [] := by
           rw [hrest, List.drop_zero, List.eq_nil_of_length_eq_zero hlz] at hweq; exact hweq
@@ -121,14 +121,14 @@ theorem x15b_root_ABK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : S
         have e26' : im.fw.getD 26 0#64 = BitVec.ofNat 64 ((rootsH (xsOf x)[w.k]!).length - 0) := h26
         have hL0 : 0 < (rootsH (xsOf x)[w.k]!).length := by
           rw [e26'] at hnz
-          have := x15b_ne0K (by omega) hnz
-          omega
+          have := x15b_ne0K (by lia) hnz
+          lia
         have hA0 : (BitVec.ofNat 64 (32 * c + 16)).toNat = 8 * (4 * c + 2) := by
-          rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; omega
+          rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]; lia
         have hr : w.rest = (rootsH (xsOf x)[w.k]!).getD 0 0 :: (rootsH (xsOf x)[w.k]!).drop (0 + 1) :=
           hrest.trans (x15b_drop_consK _ 0 0 hL0)
         by_cases hR1 : 1 ≤ R0Of x g - (dsCur x og w).length
-        · obtain ⟨a13, w13⟩ := x15b_stk_storeK hgeo hHw (by omega) hr13
+        · obtain ⟨a13, w13⟩ := x15b_stk_storeK hgeo hHw (by lia) hr13
           have E2 := fun (_ : Unit) => (⟨hsel, hws, hweq, hsp, h14, h15, hdf, hm6, hmn, hn28, ht30, hgi, hkM, hik,
               htgk, h21, h22, h17, hr12, hr13, h23, hvc, hrbx, hrbp, hcs, hnc, hbl, htb, hb32, hdsz, hroom, hzero, e17',
               e22', h24, hl2, hcdef, hcall, hj, hrest, h26, h25, e25, hnz, e26', hL0, hA0, hr⟩ :
@@ -156,28 +156,28 @@ theorem x15b_root_ABK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : S
                 sk := im.sk.set (R0Of x g - 1) (BitVec.ofNat 32 ((rootsH (xsOf x)[w.k]!).getD 0 0)) } og
               { w with ws := [(rootsH (xsOf x)[w.k]!).getD 0 0], rest := (rootsH (xsOf x)[w.k]!).drop (0 + 1) })
             · exact x15b_wl_preK hcom hfix hgeo hlen hh2 hwk hws hweq hr
-                (by repeat (first | exact x15b_Ag_reflK _ | refine x15b_Ag_setK ?_ _ (by omega)))
-                (by omega) (x15b_v32K hok hweq hr)
-                (x15b_rs_flatK (j := 0) hl2 (by omega)
+                (by repeat (first | exact x15b_Ag_reflK _ | refine x15b_Ag_setK ?_ _ (by lia)))
+                (by lia) (x15b_v32K hok hweq hr)
+                (x15b_rs_flatK (j := 0) hl2 (by lia)
                 (by simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
                     true_and, and_true, ↓reduceIte] <;> exact h24)
                   (by simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
-                      true_and, and_true, ↓reduceIte] <;> (rw [hcdef]; exact x15b_addN'K _ _ _ _ (by omega) (by omega)))
+                      true_and, and_true, ↓reduceIte] <;> (rw [hcdef]; exact x15b_addN'K _ _ _ _ (by lia) (by lia)))
                   (by simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
-                      true_and, and_true, ↓reduceIte] <;> (rw [e26']; exact x15b_pred64'K _ _ (by omega) (by omega) (by omega)))
+                      true_and, and_true, ↓reduceIte] <;> (rw [e26']; exact x15b_pred64'K _ _ (by lia) (by lia) (by lia)))
                   (by rw [hcdef]; exact hu))
                 (by simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
                     true_and, and_true, ↓reduceIte] <;> rw [e22', x15b_inc0K])
                 (by simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
-                    true_and, and_true, ↓reduceIte] <;> (rw [e17']; exact x15b_pred64'K _ _ (by omega) (by omega) (by omega)))
-                rfl (by show s.regs.r13.toBitVec - 4#64 = _; rw [hr13]; exact x15b_sub4K _ _ (by omega) (by omega))
+                    true_and, and_true, ↓reduceIte] <;> (rw [e17']; exact x15b_pred64'K _ _ (by lia) (by lia) (by lia)))
+                rfl (by show s.regs.r13.toBitVec - 4#64 = _; rw [hr13]; exact x15b_sub4K _ _ (by lia) (by lia))
                 rfl rfl
             · simp only [fr, bodyC, areaC, DeclCells, OrderCells]
               simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
                 true_and, and_true, ↓reduceIte] at hm
               rw [x15b_set_congrK im.sk (i' := R0Of x g - 1)
                 (v' := BitVec.ofNat 32 ((rootsH (xsOf x)[w.k]!).getD 0 0)) ?skI ?skV] at hm
-              case skI => rw [a13]; omega
+              case skI => rw [a13]; lia
               case skV => rw [x15b_rdlo32K hA0]; exact x15b_lo_u32K (hu 0 hL0)
               xsep hm
             · exact x15b_wl_measK _ _ hws hr
@@ -208,10 +208,10 @@ theorem x15b_root_ABK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : S
               exfalso
               simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
                 true_and, and_true, ↓reduceIte] at hne
-              rw [e17', show R0Of x g - (dsCur x og w).length = 0 by omega] at hne
+              rw [e17', show R0Of x g - (dsCur x og w).length = 0 by lia] at hne
               exact absurd hne (by decide)
-    · have e25 : im.fw.getD 25 0#64 = x.d.db + BitVec.ofNat 64 (32 * c + 20) := h25.trans (by congr 2; omega)
-      have aD : (x.d.db + BitVec.ofNat 64 (32 * c + 20) - x.d.db).toNat = 32 * c + 20 := x15b_offK _ _ (by omega)
+    · have e25 : im.fw.getD 25 0#64 = x.d.db + BitVec.ofNat 64 (32 * c + 20) := h25.trans (by congr 2; lia)
+      have aD : (x.d.db + BitVec.ofNat 64 (32 * c + 20) - x.d.db).toNat = 32 * c + 20 := x15b_offK _ _ (by lia)
       have E4 := fun (_ : Unit) => (⟨hsel, hws, hweq, hsp, h14, h15, hdf, hm6, hmn, hn28, ht30, hgi, hkM, hik, htgk,
           h21, h22, h17, hr12, hr13, h23, hvc, hrbx, hrbp, hcs, hdl, hnc, hbl, htb, hb32, hc58, hdsz, hR0, hsklen, hroom,
           hzero, e17', e22', hl2, hcdef, hcall, hcc, hj, hrest, h26, h25, e25, aD⟩ :
@@ -230,10 +230,10 @@ theorem x15b_root_ABK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : S
       · rename_i hz
         have hlz : (rootsH (xsOf x)[w.k]!).length - 1 = 0 := by
           have := congrArg BitVec.toNat (h26.symm.trans hz)
-          rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)] at this
+          rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)] at this
           simpa using this
         have hweq0 : WalkEq x w.k w.seen w.acc [] := by
-          rw [hrest, List.drop_eq_nil_of_le (by omega)] at hweq; exact hweq
+          rw [hrest, List.drop_eq_nil_of_le (by lia)] at hweq; exact hweq
         xcut (.dfs g im { og with tg := og.tg.insert w.k (opI x og.o) } (dsCur x og w))
         · exact x15b_dfs_preK ⟨hcom, hfix, hgeo, hlen⟩ hh2 hwk hws hweq0 rfl rfl
         · simp only [fr, bodyC, areaC, DeclCells, OrderCells]
@@ -245,14 +245,14 @@ theorem x15b_root_ABK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : S
         have e26' : im.fw.getD 26 0#64 = BitVec.ofNat 64 ((rootsH (xsOf x)[w.k]!).length - 1) := h26
         have hL1 : 1 < (rootsH (xsOf x)[w.k]!).length := by
           rw [e26'] at hnz
-          have := x15b_ne0K (by omega) hnz
-          omega
+          have := x15b_ne0K (by lia) hnz
+          lia
         have hA1 : (BitVec.ofNat 64 (32 * c + 20)).toNat = 8 * (4 * c + 2) + 4 := by
-          rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; omega
+          rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]; lia
         have hr : w.rest = (rootsH (xsOf x)[w.k]!).getD 1 0 :: (rootsH (xsOf x)[w.k]!).drop (1 + 1) :=
           hrest.trans (x15b_drop_consK _ 0 1 hL1)
         by_cases hR1 : 1 ≤ R0Of x g - (dsCur x og w).length
-        · obtain ⟨a13, w13⟩ := x15b_stk_storeK hgeo hHw (by omega) hr13
+        · obtain ⟨a13, w13⟩ := x15b_stk_storeK hgeo hHw (by lia) hr13
           have E5 := fun (_ : Unit) => (⟨hsel, hws, hweq, hsp, h14, h15, hdf, hm6, hmn, hn28, ht30, hgi, hkM, hik,
               htgk, h21, h22, h17, hr12, hr13, h23, hvc, hrbx, hrbp, hcs, hnc, hbl, htb, hb32, hdsz, hroom, hzero, e17',
               e22', h24, hl2, hcdef, hcall, hj, hrest, h26, h25, e25, hnz, e26', hL1, hA1, hr⟩ :
@@ -280,28 +280,28 @@ theorem x15b_root_ABK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : S
                 sk := im.sk.set (R0Of x g - 1) (BitVec.ofNat 32 ((rootsH (xsOf x)[w.k]!).getD 1 0)) } og
               { w with ws := [(rootsH (xsOf x)[w.k]!).getD 1 0], rest := (rootsH (xsOf x)[w.k]!).drop (1 + 1) })
             · exact x15b_wl_preK hcom hfix hgeo hlen hh2 hwk hws hweq hr
-                (by repeat (first | exact x15b_Ag_reflK _ | refine x15b_Ag_setK ?_ _ (by omega)))
-                (by omega) (x15b_v32K hok hweq hr)
-                (x15b_rs_flatK (j := 1) hl2 (by omega)
+                (by repeat (first | exact x15b_Ag_reflK _ | refine x15b_Ag_setK ?_ _ (by lia)))
+                (by lia) (x15b_v32K hok hweq hr)
+                (x15b_rs_flatK (j := 1) hl2 (by lia)
                 (by simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
                     true_and, and_true, ↓reduceIte] <;> exact h24)
                   (by simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
-                      true_and, and_true, ↓reduceIte] <;> (rw [hcdef]; exact x15b_addN'K _ _ _ _ (by omega) (by omega)))
+                      true_and, and_true, ↓reduceIte] <;> (rw [hcdef]; exact x15b_addN'K _ _ _ _ (by lia) (by lia)))
                   (by simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
-                      true_and, and_true, ↓reduceIte] <;> (rw [e26']; exact x15b_pred64'K _ _ (by omega) (by omega) (by omega)))
+                      true_and, and_true, ↓reduceIte] <;> (rw [e26']; exact x15b_pred64'K _ _ (by lia) (by lia) (by lia)))
                   (by rw [hcdef]; exact hu))
                 (by simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
                     true_and, and_true, ↓reduceIte] <;> rw [e22', x15b_inc0K])
                 (by simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
-                    true_and, and_true, ↓reduceIte] <;> (rw [e17']; exact x15b_pred64'K _ _ (by omega) (by omega) (by omega)))
-                rfl (by show s.regs.r13.toBitVec - 4#64 = _; rw [hr13]; exact x15b_sub4K _ _ (by omega) (by omega))
+                    true_and, and_true, ↓reduceIte] <;> (rw [e17']; exact x15b_pred64'K _ _ (by lia) (by lia) (by lia)))
+                rfl (by show s.regs.r13.toBitVec - 4#64 = _; rw [hr13]; exact x15b_sub4K _ _ (by lia) (by lia))
                 rfl rfl
             · simp only [fr, bodyC, areaC, DeclCells, OrderCells]
               simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
                 true_and, and_true, ↓reduceIte] at hm
               rw [x15b_set_congrK im.sk (i' := R0Of x g - 1)
                 (v' := BitVec.ofNat 32 ((rootsH (xsOf x)[w.k]!).getD 1 0)) ?skI ?skV] at hm
-              case skI => rw [a13]; omega
+              case skI => rw [a13]; lia
               case skV => rw [x15b_rdhi32K hA1]; exact x15b_hi_u32K (hu 1 hL1)
               xsep hm
             · exact x15b_wl_measK _ _ hws hr
@@ -332,11 +332,11 @@ theorem x15b_root_ABK {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : S
               exfalso
               simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
                 true_and, and_true, ↓reduceIte] at hne
-              rw [e17', show R0Of x g - (dsCur x og w).length = 0 by omega] at hne
+              rw [e17', show R0Of x g - (dsCur x og w).length = 0 by lia] at hne
               exact absurd hne (by decide)
-    · have z26 : im.fw.getD 26 0#64 = 0#64 := h26.trans (by congr 1; omega)
+    · have z26 : im.fw.getD 26 0#64 = 0#64 := h26.trans (by congr 1; lia)
       have hweq0 : WalkEq x w.k w.seen w.acc [] := by
-        rw [hrest, List.drop_eq_nil_of_le (by omega)] at hweq; exact hweq
+        rw [hrest, List.drop_eq_nil_of_le (by lia)] at hweq; exact hweq
       have E7 := fun (_ : Unit) => (⟨hsel, hws, hweq, hsp, h14, h15, hdf, hm6, hmn, hn28, ht30, hgi, hkM, hik, htgk,
           h21, h22, h17, hr12, hr13, h23, hvc, hrbx, hrbp, hcs, hdl, hnc, hbl, htb, hb32, hc58, hdsz, hR0, hsklen, hroom,
           hzero, e17', e22', hl2, hcdef, hcall, hcc, hj, hrest, h26, h25, hweq0⟩ :

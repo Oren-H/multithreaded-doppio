@@ -92,7 +92,7 @@ theorem succM_run {x : ConLecheX86.Prove.F7.ReduceNat.HN} {fe : EnvV} {e : Bool}
     ConLecheX86.F2.Prove.F7.ReduceNat.succM x fe e σ = .ok (h, { σ with store := st' }) := by
   show (maxNatSizeH >>= _) σ = _
   rw [ConLecheX86.Prove.F7.RM.bind_ok (ConLecheX86.Compose.Bridge.NatK.maxNatSizeH_run σ)]
-  have hn : ¬ ConLeche.Cached.natSizeBytes (x.n + 1) > σ.maxNatSize := by rw [hmax]; omega
+  have hn : ¬ ConLeche.Cached.natSizeBytes (x.n + 1) > σ.maxNatSize := by rw [hmax]; lia
   simp only [hn, ↓reduceIte]
   exact mkEMk_run hm
 

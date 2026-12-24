@@ -79,7 +79,7 @@ theorem fields_agree_meets_textE {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn
     (hk53 : (ConLecheX86.F2.Prove.F11.G4T.K53.k53EC T nd2).Meets 0 (Kraken.Labels.label! "ib_target_k53")) :
     (fieldsAgreeEC T nd).Meets 0 (Kraken.Labels.label! "ib_class_fields_agree") :=
   have hk' : XInfixAt ConLecheX86.F2.Prove.F11.G4T.FieldsAgree.faCode k := XInfixAt.append_left (b := ConLecheX86.F2.Prove.F11.G4T.FieldsAgree.naCode) (ConLecheX86.F2.Prove.F11.G4T.FieldsAgree.code_split ▸ code_eq_text ▸ hk)
-  fa_meets_text_of_LE2 T hk nd nn ndt nd1 nd2 hn ht hn1 hn2 (loop_region_closedE T hk' nd (by omega)) hsp hta hpd
+  fa_meets_text_of_LE2 T hk nd nn ndt nd1 nd2 hn ht hn1 hn2 (loop_region_closedE T hk' nd (by lia)) hsp hta hpd
     hk53
 
 end ConLecheX86.F2.Prove.F11.G4T.FieldsAgree

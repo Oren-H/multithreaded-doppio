@@ -66,7 +66,7 @@ theorem goB_meets_at {V : Tables2} {dm dd : Nat} (cal : CalleesM V dm) (old : Ol
     (goBC V dm dd).Meets dd (Kraken.Labels.label! "inst_rev_go_b") := by
   rcases Nat.lt_or_ge dd (2 ^ 64) with hdd | hdd
   · intro x R ra t hcall hargs hacc hstk
-    have hmem := sysv_call_heap (by omega) hcall
+    have hmem := sysv_call_heap (by lia) hcall
     obtain ⟨hal, hdf, _⟩ := hcall
     exact (cuts V dd x R ra t).runs_label (goB_regions cal old ih hk x R ra t hargs.1 hacc hstk hdd hal hargs.2) .entry rfl
       ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, rfl, rfl⟩ hmem

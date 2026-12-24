@@ -342,7 +342,7 @@ theorem left_le (M : HSet) (k : Handle) (n : Nat) : left (M.insert k) n ≤ left
     have : (if (M.insert k).contains n then 0 else 1) ≤ (if M.contains n then 0 else 1) := by
       rw [Std.HashSet.contains_insert]
       cases M.contains n <;> cases (k == n) <;> decide
-    omega
+    lia
 
 /-- A new mark is one less. -/
 theorem left_insert {n : Nat} (hk : k < n) (hn : M.contains k = false) : left (M.insert k) n + 1 ≤ left M n := by
@@ -355,12 +355,12 @@ theorem left_insert {n : Nat} (hk : k < n) (hn : M.contains k = false) : left (M
       have : (if (M.insert k).contains n then 0 else 1) ≤ (if M.contains n then 0 else 1) := by
         rw [Std.HashSet.contains_insert]
         cases M.contains n <;> cases (k == n) <;> decide
-      omega
+      lia
     · subst h
       have h1 := left_le M k k
       have h2 : (M.insert k).contains k = true := Std.HashSet.contains_insert_self
       rw [h2, hn]
       simp only [ite_true, Bool.false_eq_true, ite_false]
-      omega
+      lia
 
 end ConLecheX86.Hand.F2.Prove.Kept.ResMark

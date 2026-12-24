@@ -40,7 +40,7 @@ theorem kn_zeros {dc : Nat} {x : LsArgs V (withTab W)} {R : SepProp} {ra : Int64
   have h := ConLecheX86.Prove.Store.MemRd.of_words64_in (P := LoopMem dc x (LpWords t.regs.r14.toBitVec w v ∗ R) ra t q g r)
     (a := t.regs.r14.toBitVec + 2425184#64) (ea := t.regs.r14.toBitVec + 2425232#64) (ws := [tailW 2, tailW 3, tailW 4, tailW 5, tailW 6, tailW 7, tailW 8]) (off := 48)
     (by simp only [LoopMem, LpWords]; xent) (by
-      rw [show t.regs.r14.toBitVec + 2425232#64 - (t.regs.r14.toBitVec + 2425184#64) = 48#64 by generalize t.regs.r14.toBitVec = y; bv_omega]; rfl) (by decide) (by decide)
+      rw [show t.regs.r14.toBitVec + 2425232#64 - (t.regs.r14.toBitVec + 2425184#64) = 48#64 by generalize t.regs.r14.toBitVec = y; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]; rfl) (by decide) (by decide)
   have e : [tailW 2, tailW 3, tailW 4, tailW 5, tailW 6, tailW 7, tailW 8][48 / 8]'(by decide) = 3472328296227680304#64 := tailW8
   first
     | (rw [e] at h; exact h)
@@ -76,9 +76,9 @@ theorem kn_len_wr (hS : S = t.regs.r14.toBitVec) (hl : ns.length = 4096) (hi : i
       (Satisfies (LoopKn dc x A R ra t q g r ks (ns.set idx.toNat v))) := by
   subst hS
   have h := MemWr.of_words32_in (P := LoopKn dc x A R ra t q g r ks ns) (v := v) (a := t.regs.r14.toBitVec + 2461696#64) (vs := ns)
-    (by simp only [LoopKn, LoopMem, KnOpen]; xent) (kn_ix4 _ idx hi) (by omega) (by omega)
+    (by simp only [LoopKn, LoopMem, KnOpen]; xent) (kn_ix4 _ idx hi) (by lia) (by lia)
   refine X86WP.Heap.MemWr.weaken h fun m hm => ?_
-  rw [show 4 * idx.toNat / 4 = idx.toNat by omega] at hm
+  rw [show 4 * idx.toNat / 4 = idx.toNat by lia] at hm
   simp only [LoopKn, LoopMem, KnOpen]
   xsep hm
 end

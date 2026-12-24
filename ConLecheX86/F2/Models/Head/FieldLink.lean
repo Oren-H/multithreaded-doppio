@@ -115,7 +115,7 @@ variable {P env : Env} {fe : EnvV} {eager : Bool} {k : KnotH} {s₀ : RState}
 
 /-- A term of stored range 0 is closed. -/
 theorem closed_of_range {st : Store} (hwf : st.WF) {t : H} {T : Expr} (hd : st.decodeE t = some T) (h : st.lbr t = 0) : T.looseBVarsBounded 0 = true :=
-  bounded_iff.mpr (by rw [← (lbr_spec hwf hd).2 (by rw [h]; decide)]; omega)
+  bounded_iff.mpr (by rw [← (lbr_spec hwf hd).2 (by rw [h]; decide)]; lia)
 
 theorem bounded_mkAppN {n : Nat} : ∀ {xs : List Expr} {f : Expr}, (Expr.mkAppN f xs).looseBVarsBounded n = true →
     f.looseBVarsBounded n = true ∧ ∀ x ∈ xs, x.looseBVarsBounded n = true
@@ -140,7 +140,7 @@ theorem projFnGo_runs : ∀ (fuel n : Nat) {s₀ : RState} {v : H} {V : Expr}, K
       obtain ⟨T, B, -, hb, rfl⟩ := sX
       refine (projFnGo_runs fuel (n + 1) hs hb).mono fun st r _ h m sn i hr => ?_
       obtain ⟨ts, SN, rfl, hm, hsn⟩ := h m sn i hr
-      exact ⟨T :: ts, SN, rfl, by simp; omega, hsn⟩
+      exact ⟨T :: ts, SN, rfl, by simp; lia, hsn⟩
     | proj sn i e =>
       obtain ⟨SN, E, hSN, hE, rfl⟩ := sX
       obtain ⟨Y, hY⟩ := rd_view_some hE
@@ -422,9 +422,9 @@ theorem appArgs_split {st : Store} {as : List H} {A : Expr} (h : st.decodeList a
   rw [hd] at hdr
   obtain ⟨F, XS, hF, hXS, he⟩ := certs_mapM_cons hdr
   have hlen : n < as.length := by
-    have := congrArg List.length hd; simp only [List.length_drop, List.length_cons] at this; omega
+    have := congrArg List.length hd; simp only [List.length_drop, List.length_cons] at this; lia
   have hl := rd_mapM_length (show as.mapM st.decodeE = some _ from h)
-  exact ⟨A.getAppArgs.take n, F, XS, by rw [← he, List.take_append_drop], by simp; omega, hF, hXS⟩
+  exact ⟨A.getAppArgs.take n, F, XS, by rw [← he, List.take_append_drop], by simp; lia, hF, hXS⟩
 
 /-- **`proj_field`: where it answers, its answer is the loop's**, yes and no. -/
 theorem projFieldH_runs (hk : KnotSpec P env fe eager k) (henv : EnvWF env) (hwalk : WalkOK P fe) (hpt : ConLecheX86.Link.Head.TabCtor env) {d : Nat} {a b v : H} {A B V : Expr} {K : Name} {us : List Level}
@@ -444,7 +444,7 @@ theorem projFieldH_runs (hk : KnotSpec P env fe eager k) (henv : EnvWF env) (hwa
     obtain ⟨n, sn, i⟩ := nsi
     obtain ⟨ts, SN, rfl, hn, hsn⟩ := ho n sn i rfl
     have hts : ts ≠ [] := by rintro rfl; obtain ⟨t, c, h⟩ := hvl; exact nomatch h
-    have hn1 : ts.length = (n - 1) + 1 := by have := List.length_pos_iff.mpr hts; omega
+    have hn1 : ts.length = (n - 1) + 1 := by have := List.length_pos_iff.mpr hts; lia
     have ha₁ := decodeE_ext x₁ ha
     have hb₁ := decodeE_ext x₁ hb
     refine rd_bind_appFn ha₁ fun ga hga => ?_
@@ -469,8 +469,8 @@ theorem projFieldH_runs (hk : KnotSpec P env fe eager k) (henv : EnvWF env) (hwa
       by_cases hrb : s₁.store.lbr b ≠ 0
       · rw [ite_eq_left hrb]; exact hno hs₁
       rw [ite_eq_right hrb]
-      have hcA := closed_of_range hs₁.wf ha₁ (by omega)
-      have hcB := closed_of_range hs₁.wf hb₁ (by omega)
+      have hcA := closed_of_range hs₁.wf ha₁ (by lia)
+      have hcB := closed_of_range hs₁.wf hb₁ (by lia)
       have hB : B.getAppFn = .const K us := by rw [hA] at hga; rw [hga] at hgb; exact (Option.some.inj hgb).symm
       cases hda : as.drop (n - 1) with
       | nil => exact hno hs₁
@@ -494,21 +494,21 @@ theorem projFieldH_runs (hk : KnotSpec P env fe eager k) (henv : EnvWF env) (hwa
           have hwY : ∀ y ∈ YS, Expr.WScoped d y := fun y h => hwBs y (by simp [h])
           have hxy : xs.length = ys.length := by
             have h1 := congrArg List.length hda; have h2 := congrArg List.length hdb
-            simp only [List.length_drop, List.length_cons] at h1 h2; omega
+            simp only [List.length_drop, List.length_cons] at h1 h2; lia
           have hXl : XS.length = xs.length := rd_mapM_length (show xs.mapM _ = some _ from hXS)
           have hYl : YS.length = ys.length := rd_mapM_length (show ys.mapM _ = some _ from hYS)
           have hxn : xs.length ≠ 0 := by
             have h1 := congrArg List.length hda
-            simp only [List.length_drop, List.length_cons] at h1; omega
+            simp only [List.length_drop, List.length_cons] at h1; lia
           have hx16 : xs.length ≤ 16 := by
             have h1 := congrArg List.length hda
-            simp only [List.length_drop, List.length_cons] at h1; omega
+            simp only [List.length_drop, List.length_cons] at h1; lia
           have hX0 : XS ≠ [] := fun h => hxn (by rw [← hXl, h]; rfl)
           have hY0 : YS ≠ [] := fun h => hxn (by rw [hxy, ← hYl, h]; rfl)
           subst eA; subst eB
           have hvv := lams_instantiateLevelParams cv.levelParams us (.proj SN i (.bvar 0)) ts
-          have hp : (ts.map (·.instantiateLevelParams cv.levelParams us)).length = PS.length + 1 := by rw [List.length_map]; omega
-          have hq : (ts.map (·.instantiateLevelParams cv.levelParams us)).length = QS.length + 1 := by rw [List.length_map]; omega
+          have hp : (ts.map (·.instantiateLevelParams cv.levelParams us)).length = PS.length + 1 := by rw [List.length_map]; lia
+          have hq : (ts.map (·.instantiateLevelParams cv.levelParams us)).length = QS.length + 1 := by rw [List.length_map]; lia
           have hv' : (lams ts (.proj SN i (.bvar 0))).instantiateLevelParams cv.levelParams us =
               lams (ts.map (·.instantiateLevelParams cv.levelParams us)) (.proj SN i (.bvar 0)) := hvv
           have hcheap : ∀ {S : Expr}, (∃ K us zs cv v h, S = Expr.mkAppN (.const K us) zs ∧ env.find? K = some (.defnInfo cv v h)) →
@@ -553,7 +553,7 @@ theorem projFieldH_runs (hk : KnotSpec P env fe eager k) (henv : EnvWF env) (hwa
                     exact rest_noField hK hl hq0 hv' hp hq hF1 hF2 hW (hr rfl)
                 | some w =>
                   obtain ⟨hne, hdw⟩ := hwfW
-                  refine Runs.bind (projFieldMaskH_runs hk henv hwalk hs₂ hdw (certs_decodeList_ext x₂ hXS) (certs_decodeList_ext x₂ hYS) hxy (by omega) hx16 hwW hwX hwY hcX hcY)
+                  refine Runs.bind (projFieldMaskH_runs hk henv hwalk hs₂ hdw (certs_decodeList_ext x₂ hXS) (certs_decodeList_ext x₂ hYS) hxy (by lia) hx16 hwW hwX hwY hcX hcY)
                     fun r s₃ _ hs₃ _ hr => ?_
                   refine Runs.pure' hs₃ fun x h n => ?_
                   cases h
@@ -582,7 +582,7 @@ theorem projFieldH_runs (hk : KnotSpec P env fe eager k) (henv : EnvWF env) (hwa
                         obtain ⟨rfl, -⟩ := hww
                         have h1 := decodeE_ext x₃ hdw
                         rw [hdw'] at h1; cases h1
-                        exact projFieldMaskH_runs hk henv hwalk hs₃ hdw' (certs_decodeList_ext x₂₃ hXS) (certs_decodeList_ext x₂₃ hYS) hxy (by omega) hx16 hwW hwX hwY hcX hcY
+                        exact projFieldMaskH_runs hk henv hwalk hs₃ hdw' (certs_decodeList_ext x₂₃ hXS) (certs_decodeList_ext x₂₃ hYS) hxy (by lia) hx16 hwW hwX hwY hcX hcY
                       · exact projFieldTwoH_runs hk hs₃ (decodeE_ext x₃ hdw) hdw' (certs_decodeList_ext x₂₃ hXS) (certs_decodeList_ext x₂₃ hYS) hxy hwW hwW' hwX hwY
                     refine Runs.bind htwo fun r s₄ _ hs₄ _ hr => ?_
                     refine Runs.pure' hs₄ fun x h n => ?_

@@ -31,7 +31,7 @@ theorem node_of_viewE {st : Store} {h : Handle} {v : NodeE} (hv : st.viewE? h = 
 
 /-- An expression node has 3 words or more (R0's footprint). -/
 theorem words_e_ge (v : NodeE) : 3 ≤ (Node.e v).words := by
-  cases v <;> simp only [Node.words] <;> (try split) <;> omega
+  cases v <;> simp only [Node.words] <;> (try split) <;> lia
 
 /-- A child the walks enter is an expression node at least 3 words below its parent. -/
 theorem viewE_child {st : Store} (hwf : st.WF) {h : Handle} {v : NodeE} (hv : st.viewE? h = some v)
@@ -106,7 +106,7 @@ theorem and_m16_toNat' (y : BitVec 64) : (y &&& 18446744073709551600#64).toNat =
   have hm : (18446744073709551600#64).toNat = (2 ^ 60 - 1) <<< 4 := by decide
   rw [hm, ConLecheX86.Prove.Store.and_mask]
   have := y.isLt
-  omega
+  lia
 
 /-- **The text's slot offset** `((key * HC) >> 44) & -16` is `16 * slotOf key`. -/
 theorem slot_off (key : BitVec 64) :
@@ -120,6 +120,6 @@ theorem slot_off (key : BitVec 64) :
   unfold ConLecheX86.Prove.Walk.slotOf ConLecheX86.Prove.Walk.WHC at hs
   rw [BitVec.mul_comm] at hs
   simp only [ConLecheX86.Prove.Walk.kSlots] at hs
-  omega
+  lia
 
 end ConLecheX86.Prove.F11

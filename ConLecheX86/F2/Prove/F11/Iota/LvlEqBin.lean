@@ -62,19 +62,19 @@ theorem r_bin [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfixAt ConLech
   have hacc' : KAcc V x.S x.B xc := hacc.of_geom hgeo
   have hBw : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := by rw [hB]; exact hacc'.1.2.1
   have hBr : RdOK s.regs.r15.toBitVec (4 * xc.img.us.length) := hBw
-  have h24 : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat := by have e : cStackSlack = 331776 := rfl; omega
+  have h24 : x.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat := by have e : cStackSlack = 331776 := rfl; lia
   obtain ⟨hsr, hsw⟩ := harea.guard (slack := 24) h24
-  rw [hsp, show s.regs.rsp.toBitVec + 24#64 - BitVec.ofNat 64 24 = s.regs.rsp.toBitVec by bv_omega] at hsr hsw
+  rw [hsp, show s.regs.rsp.toBitVec + 24#64 - BitVec.ofNat 64 24 = s.regs.rsp.toBitVec by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at hsr hsw
   have hwf := hrep.1.wf
-  have ha32 : a < 2 ^ 32 := by have := hwf.cap_le; have := hrep.1.arena.len; omega
-  have hb32 : b < 2 ^ 32 := by have := hwf.cap_le; have := hrep.1.arena.len; omega
+  have ha32 : a < 2 ^ 32 := by have := hwf.cap_le; have := hrep.1.arena.len; lia
+  have hb32 : b < 2 ^ 32 := by have := hwf.cap_le; have := hrep.1.arena.len; lia
   have hf32 : f < 2 ^ 32 := hlf.lt32 hwf
   have hy32 : y < 2 ^ 32 := hly.lt32 hwf
   have hg32 : g < 2 ^ 32 := hlg.lt32 hwf
   have hy'32 : y' < 2 ^ 32 := hly'.lt32 hwf
-  have hcap : xc.img.us.length ≤ 2 ^ 32 := by have := hwf.cap_le; have := hrep.1.arena.len; omega
-  have hja : s.regs.rbx.toBitVec.toNat + 3 ≤ xc.img.us.length := by omega
-  have hjb : s.regs.rbp.toBitVec.toNat + 3 ≤ xc.img.us.length := by omega
+  have hcap : xc.img.us.length ≤ 2 ^ 32 := by have := hwf.cap_le; have := hrep.1.arena.len; lia
+  have hja : s.regs.rbx.toBitVec.toNat + 3 ≤ xc.img.us.length := by lia
+  have hjb : s.regs.rbp.toBitVec.toNat + 3 ≤ xc.img.us.length := by lia
   simp only [LoopMem, ConLecheX86.F2.Prove.F7.KCells, StoreCells2]
   rw [← hS, ← hB]
   xrun hk
@@ -89,10 +89,10 @@ theorem r_bin [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfixAt ConLech
   have hsN : s.regs.rsp.toBitVec.toNat + 24 = t.regs.rsp.toBitVec.toNat := by
     have := s.regs.rsp.toBitVec.isLt
     have e : cStackSlack = 331776 := rfl
-    rw [hsp] at hge ⊢; simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at hge ⊢; omega
+    rw [hsp] at hge ⊢; simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at hge ⊢; lia
   have harea' : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have h32 := StackArea.below (n := 32) harea (by have e : cStackSlack = 331776 := rfl; omega)
-    rw [hsp, show s.regs.rsp.toBitVec + 24#64 - BitVec.ofNat 64 32 = s.regs.rsp.toBitVec - 8#64 by bv_omega] at h32
+    have h32 := StackArea.below (n := 32) harea (by have e : cStackSlack = 331776 := rfl; lia)
+    rw [hsp, show s.regs.rsp.toBitVec + 24#64 - BitVec.ofNat 64 32 = s.regs.rsp.toBitVec - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h32
     exact h32
   xcallK hrec with ({ x with x := xc, σ := σc, φ := φc, a := ⟨f, g, F⟩ } : KArgs V LE) (frame := F1)
   case hmem =>
@@ -103,12 +103,12 @@ theorem r_bin [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfixAt ConLech
   case h15 => exact hB
   case hregs =>
     simp only [ConLecheX86.Prove.F11.Iota.sigLEB, LE.regs, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    exact ⟨⟨hrdi, hrsi, hlf, hlg, by omega⟩, by omega⟩
+    exact ⟨⟨hrdi, hrsi, hlf, hlg, by lia⟩, by lia⟩
   case hrep => exact hrep
   case hn => exact Nat.le_trans hφ hφn
   case htop => exact Nat.le_trans hφ hφt
   case hlo => exact hlim
-  case hneed => show _ ≤ _; simp only; have e : cStackSlack = 331776 := rfl; omega
+  case hneed => show _ ≤ _; simp only; have e : cStackSlack = 331776 := rfl; lia
   case hacc => exact hacc'
   case hxacc => trivial
   case harea => exact harea'
@@ -134,10 +134,10 @@ theorem r_bin [I : IndCtx RState] (hI : ILaw I) {k : Nat} (hk : XInfixAt ConLech
       xcut (Cut.top y y' F σ1 x1 φ1)
       case pre =>
         exact ⟨⟨hsp, hal, h12, h13, h14, h15, by first | rfl | exact hdf, hkept, hS, hB, hlim, hge, hφn, hφt, hacc,
-          harea, hN, hrbx, hrbp, hrep1, hG1, hX1, hΦ1, hX1_pk⟩, hly.ext hext1, hly'.ext hext1, by omega, by omega,
+          harea, hN, hrbx, hrbp, hrep1, hG1, hX1, hΦ1, hX1_pk⟩, hly.ext hext1, hly'.ext hext1, by lia, by lia,
           hM.trans (cont_true hm1')⟩
       case mem => simp only [LoopMem]; xsep hm
-      case meas => simp only [hrbx]; omega
+      case meas => simp only [hrbx]; lia
     ·
       rename_i hb _
       have hv := resB_false hres1 hb

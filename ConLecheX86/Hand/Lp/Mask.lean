@@ -22,13 +22,13 @@ theorem testBit_maskOf : ∀ (D N : List Handle) (j : Nat),
   | d :: D, N, 0 => by
     rw [maskOf_cons, Nat.testBit_zero]
     have : ((if d ∈ N then 1 else 0) + 2 * maskOf D N) % 2 = if d ∈ N then 1 else 0 := by
-      split <;> omega
+      split <;> lia
     rw [this]
     by_cases hd : d ∈ N <;> simp [hd]
   | d :: D, N, j + 1 => by
     rw [maskOf_cons, Nat.testBit_succ]
     have : ((if d ∈ N then 1 else 0) + 2 * maskOf D N) / 2 = maskOf D N := by
-      split <;> omega
+      split <;> lia
     rw [this, testBit_maskOf D N j]
     simp
 
@@ -75,7 +75,7 @@ theorem maskOf_new : ∀ {D : List Handle} {n : Handle}, n ∉ D → maskOf (D +
     rw [List.cons_append, maskOf_cons, maskOf_new (fun h => hn (by simp [h])), List.length_cons,
       Nat.pow_succ]
     simp only [List.mem_singleton, hdn, ite_false]
-    omega
+    lia
 
 /-- In an injective dictionary, the mask of the name `D[j]` is bit `j`. -/
 theorem maskOf_single : ∀ {D : List Handle} {j : Nat} {p : Handle}, D.Nodup → (hj : j < D.length) →
@@ -93,7 +93,7 @@ theorem maskOf_single : ∀ {D : List Handle} {j : Nat} {p : Handle}, D.Nodup �
     have hdp : d ≠ p := fun h => hnot (by rw [h, ← hp]; exact List.getElem_mem _)
     rw [maskOf_cons, maskOf_single (List.nodup_cons.mp hnd).2 (by simpa using hj) hp, Nat.pow_succ]
     simp only [List.mem_singleton, hdp, ite_false]
-    omega
+    lia
 
 /-! ## 5. The subset test on masks -/
 

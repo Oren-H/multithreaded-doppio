@@ -23,7 +23,7 @@ theorem addr24_succ (A : BitVec 64) (j : Nat) :
   change BitVec.ofNat 64 24 + BitVec.ofNat 64 (24 * j) = BitVec.ofNat 64 (24 * (j + 1))
   rw [BitVec.ofNat_add_ofNat]
   congr 1
-  omega
+  lia
 
 /-- The array splits at slot `j`: the slots before it, the slot itself at `A + 24 j`, the slots after. -/
 theorem slotArr_split (A : BitVec 64) (sls : List ClassSlot) (Ps : List (BitVec 64)) (j : Nat)
@@ -41,7 +41,7 @@ theorem slotArr_split (A : BitVec 64) (sls : List ClassSlot) (Ps : List (BitVec 
     match sls, Ps, hP with
     | sl :: sls, P :: Ps, hP =>
       simp only [List.length_cons, Nat.add_right_cancel_iff] at hP hj
-      have := ih (A + 24#64) sls Ps (by omega) hP
+      have := ih (A + 24#64) sls Ps (by lia) hP
       simp only [Dread.slotArr, List.take_succ_cons, List.drop_succ_cons, List.getElem_cons_succ,
         List.getD_cons_succ]
       rw [this, addr24_succ, sepConj_assoc]
@@ -113,7 +113,7 @@ theorem words64_snoc : ∀ (a : BitVec 64) (ws : List (BitVec 64)) (w : BitVec 6
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
     have := a.isLt
-    omega
+    lia
   | cons v ws ih =>
     intro w
     have haddr : a + 8#64 + BitVec.ofNat 64 (8 * ws.length)
@@ -121,7 +121,7 @@ theorem words64_snoc : ∀ (a : BitVec 64) (ws : List (BitVec 64)) (w : BitVec 6
       apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
       have := a.isLt
-      omega
+      lia
     simp only [List.cons_append, pointsToWords64_cons, List.length_cons]
     rw [ih (a + 8#64) w, haddr, sepConj_assoc]
 
@@ -130,7 +130,7 @@ theorem key_word_lo (ind lvls : Nat) :
     (BitVec.ofNat 64 ind ||| BitVec.ofNat 64 lvls <<< 32).extractLsb' 0 32 = BitVec.ofNat 32 ind := by
   apply BitVec.eq_of_getLsbD_eq
   intro i hi
-  have h2 : i < 64 := by omega
+  have h2 : i < 64 := by lia
   simp only [BitVec.getLsbD_extractLsb', BitVec.getLsbD_or, BitVec.getLsbD_shiftLeft,
     BitVec.getLsbD_ofNat, Nat.zero_add,
     show (decide (i < 32)) = true from decide_eq_true hi,
@@ -143,22 +143,22 @@ theorem key_word_hi (ind lvls : Nat) (h : ind < 2 ^ 32) :
   apply BitVec.eq_of_getLsbD_eq
   intro i hi
   have h2 : ind < 2 ^ (32 + i) :=
-    Nat.lt_of_lt_of_le h (Nat.pow_le_pow_right (by omega) (by omega))
+    Nat.lt_of_lt_of_le h (Nat.pow_le_pow_right (by lia) (by lia))
   have hlo : ind.testBit (32 + i) = false := by
     first
       | exact Nat.testBit_lt_two_pow h2
       | simp [Nat.testBit_to_div_mod, Nat.div_eq_of_lt h2]
       | simp [Nat.testBit, Nat.shiftRight_eq_div_pow, Nat.div_eq_of_lt h2]
-  have h4 : 32 + i < 64 := by omega
-  have h5 : i < 64 := by omega
-  have h6 : ¬ (32 + i < 32) := by omega
+  have h4 : 32 + i < 64 := by lia
+  have h5 : i < 64 := by lia
+  have h6 : ¬ (32 + i < 32) := by lia
   simp only [BitVec.getLsbD_extractLsb', BitVec.getLsbD_or, BitVec.getLsbD_shiftLeft,
     BitVec.getLsbD_ofNat, hlo,
     show (decide (i < 32)) = true from decide_eq_true hi,
     show (decide (i < 64)) = true from decide_eq_true h5,
     show (decide (32 + i < 64)) = true from decide_eq_true h4,
     show (decide (32 + i < 32)) = false from decide_eq_false h6,
-    show 32 + i - 32 = i from by omega,
+    show 32 + i - 32 = i from by lia,
     Bool.true_and, Bool.and_true, Bool.not_false, Bool.false_and, Bool.and_false, Bool.false_or,
     Bool.or_false]
 
@@ -167,7 +167,7 @@ theorem nds_word_lo (n : Nat) :
     (BitVec.ofNat 64 n).extractLsb' 0 32 = BitVec.ofNat 32 n := by
   apply BitVec.eq_of_getLsbD_eq
   intro i hi
-  have h2 : i < 64 := by omega
+  have h2 : i < 64 := by lia
   simp only [BitVec.getLsbD_extractLsb', BitVec.getLsbD_ofNat, Nat.zero_add,
     show (decide (i < 32)) = true from decide_eq_true hi,
     show (decide (i < 64)) = true from decide_eq_true h2,
@@ -179,7 +179,7 @@ theorem nds_word_hi (n : Nat) (h : n < 2 ^ 32) :
   apply BitVec.eq_of_getLsbD_eq
   intro i hi
   have h2 : n < 2 ^ (32 + i) :=
-    Nat.lt_of_lt_of_le h (Nat.pow_le_pow_right (by omega) (by omega))
+    Nat.lt_of_lt_of_le h (Nat.pow_le_pow_right (by lia) (by lia))
   have hlo : n.testBit (32 + i) = false := by
     first
       | exact Nat.testBit_lt_two_pow h2
@@ -197,25 +197,25 @@ theorem addr_add (A : BitVec 64) (i j : Nat) :
   congr 1
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem region_peel (a b : BitVec 64) (i n : Nat) (hi : i ≤ n) (hn : n ≤ 2 ^ 64)
     (hb : b = a + BitVec.ofNat 64 i) : memRegion a n = memRegion a i ∗ memRegion b (n - i) := by
   subst hb
-  rw [← memRegion_split a i (n - i) (by omega), show i + (n - i) = n by omega]
+  rw [← memRegion_split a i (n - i) (by lia), show i + (n - i) = n by lia]
 
 theorem region_split_key (a : BitVec 64) (n : Nat) (h24 : 24 ≤ n) (hn : n ≤ 2 ^ 64) :
     memRegion a n = memRegion a 4 ∗ memRegion (a + 4#64) 4 ∗ memRegion (a + 8#64) 8 ∗
       memRegion (a + 16#64) 4 ∗ memRegion (a + 20#64) 4 ∗ memRegion (a + 24#64) (n - 24) := by
-  have e1 := region_peel a (a + 4#64) 4 n (by omega) hn rfl
-  have e2 := region_peel (a + 4#64) (a + 8#64) 4 (n - 4) (by omega) (by omega) (by rw [addr_add])
-  have e3 := region_peel (a + 8#64) (a + 16#64) 8 (n - 8) (by omega) (by omega) (by rw [addr_add])
-  have e4 := region_peel (a + 16#64) (a + 20#64) 4 (n - 16) (by omega) (by omega) (by rw [addr_add])
-  have e5 := region_peel (a + 20#64) (a + 24#64) 4 (n - 20) (by omega) (by omega) (by rw [addr_add])
-  rw [show n - 4 - 4 = n - 8 by omega] at e2
-  rw [show n - 8 - 8 = n - 16 by omega] at e3
-  rw [show n - 16 - 4 = n - 20 by omega] at e4
-  rw [show n - 20 - 4 = n - 24 by omega] at e5
+  have e1 := region_peel a (a + 4#64) 4 n (by lia) hn rfl
+  have e2 := region_peel (a + 4#64) (a + 8#64) 4 (n - 4) (by lia) (by lia) (by rw [addr_add])
+  have e3 := region_peel (a + 8#64) (a + 16#64) 8 (n - 8) (by lia) (by lia) (by rw [addr_add])
+  have e4 := region_peel (a + 16#64) (a + 20#64) 4 (n - 16) (by lia) (by lia) (by rw [addr_add])
+  have e5 := region_peel (a + 20#64) (a + 24#64) 4 (n - 20) (by lia) (by lia) (by rw [addr_add])
+  rw [show n - 4 - 4 = n - 8 by lia] at e2
+  rw [show n - 8 - 8 = n - 16 by lia] at e3
+  rw [show n - 16 - 4 = n - 20 by lia] at e4
+  rw [show n - 20 - 4 = n - 24 by lia] at e5
   rw [e1, e2, e3, e4, e5]
 
 theorem key_word0_close (A : BitVec 64) (ind lvls : Nat) (h : ind < 2 ^ 32) :
@@ -236,25 +236,25 @@ theorem key_record_close (K : BitVec 64) (kw : List (BitVec 64)) (w0 w1 w2 : Bit
   have hre : kw ++ [w0, w1, w2] = ((kw ++ [w0]) ++ [w1]) ++ [w2] := by simp
   rw [hre, words64_snoc, words64_snoc, words64_snoc]
   simp only [List.length_append, List.length_cons, List.length_nil]
-  rw [show 8 * (kw.length + 1) = 8 * kw.length + 8 by omega,
-    show 8 * (kw.length + 1 + 1) = 8 * kw.length + 16 by omega, sepConj_assoc, sepConj_assoc]
+  rw [show 8 * (kw.length + 1) = 8 * kw.length + 8 by lia,
+    show 8 * (kw.length + 1 + 1) = 8 * kw.length + 16 by lia, sepConj_assoc, sepConj_assoc]
 
 /-! ## The allocator's rounding, and the classes of a prefix of the slots -/
 
 /-- `round8` lands on a multiple of eight. -/
 theorem round8_mod8 (n : Nat) : round8 n % 8 = 0 := by
   show (n + 7) / 8 * 8 % 8 = 0
-  omega
+  lia
 
 /-- `round8` only grows. -/
 theorem round8_ge (n : Nat) : n ≤ round8 n := by
   show n ≤ (n + 7) / 8 * 8
-  omega
+  lia
 
 /-- Room for `n` bytes up to a multiple of eight is room for `round8 n`. -/
 theorem round8_le_of_le (n m : Nat) (h : n ≤ m) (hm : m % 8 = 0) : round8 n ≤ m := by
   show (n + 7) / 8 * 8 ≤ m
-  omega
+  lia
 
 /-- The classes of a prefix of the slots are no more than all of them. -/
 theorem classes_take_le (sls : List ClassSlot) (n : Nat) :
@@ -265,7 +265,7 @@ theorem classes_take_le (sls : List ClassSlot) (n : Nat) :
     unfold ClassRead.classes
     rw [← List.filterMap_append, hsplit]
   rw [h, List.length_append]
-  omega
+  lia
 
 /-- A pure fact in front of the frame. -/
 theorem wpS_pure_front [XHost] {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop}
@@ -352,14 +352,14 @@ theorem keySegs_split [XHost] : ∀ (kw : List (BitVec 64)) (ks : List ClassKey)
       show keySegs [] [] _ _ ⊢ dsOwn [] [] ∗ keyPads [] [] [] _ _
       simp only [keySegs, dsOwn, keyPads, emp_sepConj]
       exact entails_refl _
-  | [], _ :: _, _, _, h => by simp only [List.length_cons, List.length_nil] at h; omega
-  | _ :: _, [], _, _, h => by simp only [List.length_cons, List.length_nil] at h; omega
-  | [_], _ :: _, _, _, h => by simp only [List.length_cons, List.length_nil] at h; omega
-  | [_, _], _ :: _, _, _, h => by simp only [List.length_cons, List.length_nil] at h; omega
+  | [], _ :: _, _, _, h => by simp only [List.length_cons, List.length_nil] at h; lia
+  | _ :: _, [], _, _, h => by simp only [List.length_cons, List.length_nil] at h; lia
+  | [_], _ :: _, _, _, h => by simp only [List.length_cons, List.length_nil] at h; lia
+  | [_, _], _ :: _, _, _, h => by simp only [List.length_cons, List.length_nil] at h; lia
   | w1 :: a1 :: n1 :: kw, k1 :: ks, q, q', h => by
       have ih := keySegs_split kw ks
       simp only [List.length_cons, Nat.mul_add, Nat.mul_one] at h
-      have h' : kw.length = 3 * ks.length := by omega
+      have h' : kw.length = 3 * ks.length := by lia
       rw [keySegs_cons]
       refine sepExists_elim fun q2 => ?_
       refine pure_elim fun hp => ?_
@@ -382,10 +382,10 @@ theorem keySegs_join [XHost] : ∀ (kw : List (BitVec 64)) (ks : List ClassKey)
       show dsOwn [] [] ∗ keyPads [] [] _ _ _ ⊢ keySegs [] [] _ _
       simp only [keySegs, dsOwn, keyPads, emp_sepConj]
       exact entails_refl _
-  | [], _ :: _, _, _, _, h => by simp only [List.length_cons, List.length_nil] at h; omega
-  | _ :: _, [], _, _, _, h => by simp only [List.length_cons, List.length_nil] at h; omega
-  | [_], _ :: _, _, _, _, h => by simp only [List.length_cons, List.length_nil] at h; omega
-  | [_, _], _ :: _, _, _, _, h => by simp only [List.length_cons, List.length_nil] at h; omega
+  | [], _ :: _, _, _, _, h => by simp only [List.length_cons, List.length_nil] at h; lia
+  | _ :: _, [], _, _, _, h => by simp only [List.length_cons, List.length_nil] at h; lia
+  | [_], _ :: _, _, _, _, h => by simp only [List.length_cons, List.length_nil] at h; lia
+  | [_, _], _ :: _, _, _, _, h => by simp only [List.length_cons, List.length_nil] at h; lia
   | _ :: _ :: _ :: _, _ :: _, [], _, _, _ => by
       show _ ∗ keyPads _ _ [] _ _ ⊢ _
       simp only [keyPads, sepConj_pure_false]
@@ -393,7 +393,7 @@ theorem keySegs_join [XHost] : ∀ (kw : List (BitVec 64)) (ks : List ClassKey)
   | w1 :: a1 :: n1 :: kw, k1 :: ks, q2 :: qs, q, q', h => by
       have ih := keySegs_join kw ks qs
       simp only [List.length_cons, Nat.mul_add, Nat.mul_one] at h
-      have h' : kw.length = 3 * ks.length := by omega
+      have h' : kw.length = 3 * ks.length := by lia
       show dsOwn (w1 :: a1 :: n1 :: kw) (k1 :: ks) ∗ keyPads (w1 :: a1 :: n1 :: kw) (k1 :: ks)
         (q2 :: qs) q q' ⊢ _
       simp only [dsOwn, keyPads]
@@ -541,7 +541,7 @@ theorem tmOK_of_majSegs [XHost] (x : MjA) : ∀ (vs : List TargetMajor) (tms : L
 /-- `round8` of a multiple of eight is itself (the MS array's `64 * nCls` bytes need no rounding). -/
 theorem round8_of_mod8 (n : Nat) (h : n % 8 = 0) : round8 n = n := by
   unfold round8
-  omega
+  lia
 
 /-- A cons of the motive positions: position 0 when the head is a motive, then the tail's shifted by one. -/
 theorem motPosOf_cons (a : ClassSlot) (sls : List ClassSlot) :

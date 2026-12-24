@@ -38,8 +38,8 @@ theorem Seen.last : Seen F (fs ++ [i]) i := .inr (by simp)
 /-- The places in use end at `F + fs.length`. -/
 theorem place_lt (h : Seen F fs i) : place F fs i < F + fs.length := by
   rcases Nat.lt_or_ge i F with hi | hi
-  · rw [place_near hi]; omega
-  · rw [place_far hi]; have := List.idxOf_lt_length_of_mem (h.resolve_left (Nat.not_lt.mpr hi)); omega
+  · rw [place_near hi]; lia
+  · rw [place_far hi]; have := List.idxOf_lt_length_of_mem (h.resolve_left (Nat.not_lt.mpr hi)); lia
 
 /-- **SAME PLACE, SAME NUMBER**, for a number that has a place of its own. -/
 theorem place_inj (h : Seen F fs i) (he : place F fs j = place F fs i) : j = i := by
@@ -47,14 +47,14 @@ theorem place_inj (h : Seen F fs i) (he : place F fs j = place F fs i) : j = i :
   · rw [place_near hi] at he
     rcases Nat.lt_or_ge j F with hj | hj
     · rwa [place_near hj] at he
-    · rw [place_far hj] at he; omega
+    · rw [place_far hj] at he; lia
   · have hm := h.resolve_left (Nat.not_lt.mpr hi)
     have hl := List.idxOf_lt_length_of_mem hm
     rw [place_far hi] at he
     rcases Nat.lt_or_ge j F with hj | hj
-    · rw [place_near hj] at he; omega
+    · rw [place_near hj] at he; lia
     · rw [place_far hj] at he
-      have e : fs.idxOf j = fs.idxOf i := by omega
+      have e : fs.idxOf j = fs.idxOf i := by lia
       have hjl : fs.idxOf j < fs.length := by rw [e]; exact hl
       have h1 := List.getElem_idxOf hjl
       have h2 := List.getElem_idxOf hl
@@ -104,8 +104,8 @@ theorem Placed.see (h : Placed F fs r q) (hF : F ≤ i) (hn : i ∉ fs) : Placed
       rw [h.unseen hjF hjn]
       by_cases e : j = i
       · subst e; rw [place_last hF hn]; exact h.free _ (Nat.le_refl _)
-      · rw [place_new hjF (by simp [hjn, e])]; exact h.free _ (by rw [List.length_append]; omega)
-  free := fun p hp => h.free p (by rw [List.length_append] at hp; omega)
+      · rw [place_new hjF (by simp [hjn, e])]; exact h.free _ (by rw [List.length_append]; lia)
+  free := fun p hp => h.free p (by rw [List.length_append] at hp; lia)
 
 /-- **A number bound**, by its place. -/
 theorem Placed.bind (h : Placed F fs r q) (hs : Seen F fs i) : Placed F fs (r.bind i) (q.bind (place F fs i)) where
@@ -119,7 +119,7 @@ theorem Placed.bind (h : Placed F fs r q) (hs : Seen F fs i) : Placed F fs (r.bi
     · rw [ite_eq_right e, ite_eq_right fun he => e (place_inj hs he)]; exact h.get j
   free := fun p hp => by
     show (if p = place F fs i then some q.next else q.get p) = none
-    rw [ite_eq_right (by have := place_lt hs; omega)]; exact h.free p hp
+    rw [ite_eq_right (by have := place_lt hs; lia)]; exact h.free p hp
 
 theorem Placed.free_eq (h : Placed F fs r q) (i : Nat) : q.free (place F fs i) = r.free i := by unfold IdRen.free; rw [h.get, h.next]
 

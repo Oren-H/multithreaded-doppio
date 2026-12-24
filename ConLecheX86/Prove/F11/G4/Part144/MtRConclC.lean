@@ -22,7 +22,7 @@ open ConLecheX86.Prove.F11.G4.Part144.ConclB
 variable (T : TierI) [XHost]
 
 /-- **The exit's measure drops**: `cp1` at `j = 0` against the region's own measure. -/
-theorem cp1_meas_lt (nF l : Nat) : (nF - 0) + l + 2 < nF + l + 3 := by omega
+theorem cp1_meas_lt (nF l : Nat) : (nF - 0) + l + 2 < nF + l + 3 := by lia
 
 theorem cc_recsUpto_length_le (x : ClassCtor) (n : Nat) : (recsUpto x n).length ≤ n := by
   have h : (recsUpto x n).length ≤ (List.range n).length := by
@@ -60,9 +60,9 @@ theorem slots4 (r : BitVec 64) :
       (memRegion (r + 56#64) 8 ∗ (memRegion (r + 56#64 + 8#64) 8 ∗
         (memRegion (r + 56#64 + 8#64 + 8#64) 8 ∗
           (memRegion (r + 56#64 + 8#64 + 8#64 + 8#64) 8 ∗ SepProp.emp)))) := rfl
-  rw [h, show r + 56#64 + 8#64 = r + 64#64 from by bv_omega,
-    show r + 64#64 + 8#64 = r + 72#64 from by bv_omega,
-    show r + 72#64 + 8#64 = r + 80#64 from by bv_omega, sepConj_emp]
+  rw [h, show r + 56#64 + 8#64 = r + 64#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show r + 64#64 + 8#64 = r + 72#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show r + 72#64 + 8#64 = r + 80#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), sepConj_emp]
 
 /-- The read-only CCT record, OPENED at its three words with word 0 split into halves, as the two reads of
 `4(%r12)` (call 6's `rcx` and call 10's `rdi`) need it. -/
@@ -86,7 +86,7 @@ theorem cb_ibList_split' (L : BitVec 64) (hs : List Handle) (n : Nat) :
     rw [← List.map_append, List.take_append_drop, List.length_map, List.length_take,
       Nat.min_eq_left hn] at e
     exact e
-  · have hge : hs.length ≤ n := by omega
+  · have hge : hs.length ≤ n := by lia
     have hd : hs.drop n = [] := by
       first
         | exact List.drop_eq_nil_of_le hge
@@ -121,7 +121,7 @@ theorem cc_gro_tmaj_split {A : BitVec 64} {g : ClassGen} {q : GGhost} {c : Nat}
         gMS q.gw + BitVec.ofNat 64 (64 * (c + 1)) from by
       apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-      omega]
+      lia]
   ac_rfl
 
 /-- **An empty argument list owns no bytes.** Out of range the caller hands call 5 the ghost argument list
@@ -146,11 +146,11 @@ theorem cc_region_join (buf rt5 : BitVec 64) (n m : Nat)
   have haddr : buf + BitVec.ofNat 64 m = buf + BitVec.ofNat 64 n + BitVec.ofNat 64 (m - n) := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at hbn hbm ⊢
-    omega
+    lia
   have hlt := rt5.isLt
   rw [hbm, haddr,
-    show rt5.toNat - (buf.toNat + n) = (m - n) + (rt5.toNat - (buf.toNat + m)) from by omega,
-    memRegion_split (buf + BitVec.ofNat 64 n) (m - n) (rt5.toNat - (buf.toNat + m)) (by omega)]
+    show rt5.toNat - (buf.toNat + n) = (m - n) + (rt5.toNat - (buf.toNat + m)) from by lia,
+    memRegion_split (buf + BitVec.ofNat 64 n) (m - n) (rt5.toNat - (buf.toNat + m)) (by lia)]
 
 theorem cct_fold (X : BitVec 64) (x : ClassCtor) (w0 w1 w2 : BitVec 64)
     (hcok : CctOK x [w0, w1, w2]) (hrdX : RdOK X 24)

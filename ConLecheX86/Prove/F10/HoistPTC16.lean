@@ -62,7 +62,7 @@ theorem dfsW_pos (i : Nat) (edgeF : Nat → Array (Option Nat)) (t : Std.HashMap
     simp only [Id.run]
     rw [loop_forIn_id]
   simp only [hs, dite_true]
-  have hb : s.back! = s[s.size - 1] := getElem!_pos s (s.size - 1) (by omega)
+  have hb : s.back! = s[s.size - 1] := getElem!_pos s (s.size - 1) (by lia)
   rw [hb, forIn_pushAll i (s[s.size - 1])]
   · cases ht : t[s[s.size - 1]]? with
     | none => rfl
@@ -90,7 +90,7 @@ theorem dfsR_dfsW {i : Nat} {edgeF : Nat → Array (Option Nat)} {t : Std.HashMa
     cases htk : t[s.back!]? with
     | none => exact ih
     | some tk =>
-      have : ¬ tk ≤ i := by have := ht tk htk; omega
+      have : ¬ tk ≤ i := by have := ht tk htk; lia
       simp only [this, ite_false]
       exact ih
 
@@ -184,7 +184,7 @@ theorem depStep_skip (i : Nat) (gndF : Name → Option Nat) (edgeF : Nat → Arr
   | none => rfl
   | some j =>
     have := h j hg
-    have : ¬ j > i := by omega
+    have : ¬ j > i := by lia
     simp only [this, ite_false]
 
 theorem depStep_dfs (i : Nat) (gndF : Name → Option Nat) (edgeF : Nat → Array (Option Nat))

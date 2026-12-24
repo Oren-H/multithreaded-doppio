@@ -59,10 +59,10 @@ theorem supp_pt8 {Q : BitVec 64 → HeapCell → Prop} (p : BitVec 64) (v : BitV
 theorem supp_pt64 {Q : BitVec 64 → HeapCell → Prop} (p v : BitVec 64)
     (hq : ∀ j, j < 8 → ∀ b, Q (p + BitVec.ofNat 64 j) (.rw b)) : Supp Q (p ↦₆₄ v) := by
   unfold pointsTo64
-  exact supp_sepConj (supp_pt8 _ _ (hq 0 (by omega))) <| supp_sepConj (supp_pt8 _ _ (hq 1 (by omega))) <|
-    supp_sepConj (supp_pt8 _ _ (hq 2 (by omega))) <| supp_sepConj (supp_pt8 _ _ (hq 3 (by omega))) <|
-    supp_sepConj (supp_pt8 _ _ (hq 4 (by omega))) <| supp_sepConj (supp_pt8 _ _ (hq 5 (by omega))) <|
-    supp_sepConj (supp_pt8 _ _ (hq 6 (by omega))) (supp_pt8 _ _ (hq 7 (by omega)))
+  exact supp_sepConj (supp_pt8 _ _ (hq 0 (by lia))) <| supp_sepConj (supp_pt8 _ _ (hq 1 (by lia))) <|
+    supp_sepConj (supp_pt8 _ _ (hq 2 (by lia))) <| supp_sepConj (supp_pt8 _ _ (hq 3 (by lia))) <|
+    supp_sepConj (supp_pt8 _ _ (hq 4 (by lia))) <| supp_sepConj (supp_pt8 _ _ (hq 5 (by lia))) <|
+    supp_sepConj (supp_pt8 _ _ (hq 6 (by lia))) (supp_pt8 _ _ (hq 7 (by lia)))
 
 theorem supp_memRegion {Q : BitVec 64 → HeapCell → Prop} (base : BitVec 64) (len : Nat)
     (hq : ∀ x b, (x - base).toNat < len → Q x (.rw b)) : Supp Q (memRegion base len) := by
@@ -81,17 +81,17 @@ theorem supp_memRegion {Q : BitVec 64 → HeapCell → Prop} (base : BitVec 64) 
 /-- An address as its base plus its distance. -/
 theorem toNat_eq_add_sub (x q : BitVec 64) : x.toNat = (q.toNat + (x - q).toNat) % 2 ^ 64 := by
   have := x.isLt; have := q.isLt
-  rw [BitVec.toNat_sub]; omega
+  rw [BitVec.toNat_sub]; lia
 
 /-- A byte of the state block lies in the work region. -/
 theorem inBlock_S {a : CallArgs} (hB : BootOK a) (x : BitVec 64) (i : Nat) (hi : i < 4096)
     (hx : x.toNat = ((Wof a).toNat + i) % 2 ^ 64) : InBlock a.work a.wlen x.toNat := by
   have hp := ConLecheX86.Prove.F9.ClCheck.padOf_lt a.work
   have hB' : (padOf a.work).toNat + 2097152 ≤ a.wlen := hB
-  refine ⟨(padOf a.work).toNat + i, by omega, ?_⟩
+  refine ⟨(padOf a.work).toNat + i, by lia, ?_⟩
   rw [hx]
   show ((a.work + padOf a.work).toNat + i) % 2 ^ 64 = _
-  rw [BitVec.toNat_add]; omega
+  rw [BitVec.toNat_add]; lia
 
 /-- The bytes of a word of the state block lie in the work region. -/
 theorem word_in [Host] {code ro : Program} {k0 k1 : Nat} {a : CallArgs} (hB : BootOK a) (o : Nat)
@@ -99,16 +99,16 @@ theorem word_in [Host] {code ro : Program} {k0 k1 : Nat} {a : CallArgs} (hB : Bo
       RegionCell code ro k0 k1 a (Wof a + BitVec.ofNat 64 o + BitVec.ofNat 64 j) (.rw b) := by
   intro j hj b
   show InBlock a.work a.wlen _
-  refine inBlock_S hB _ (o + j) (by omega) ?_
+  refine inBlock_S hB _ (o + j) (by lia) ?_
   rw [BitVec.toNat_add, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The 56 bytes of saves lie in the work region. -/
 theorem saves_in [Host] {code ro : Program} {k0 k1 : Nat} {a : CallArgs} (hB : BootOK a) :
     ∀ x b, (x - Wof a).toNat < 56 → RegionCell code ro k0 k1 a x (.rw b) := by
   intro x b hx
   show InBlock a.work a.wlen _
-  exact inBlock_S hB x _ (by omega) (toNat_eq_add_sub x (Wof a))
+  exact inBlock_S hB x _ (by lia) (toNat_eq_add_sub x (Wof a))
 
 /-- The cells of `ExtraCells` lie in the work region (the return cell by the hypothesis `hret`, the form of
 `PartsF2.ret_in`). -/

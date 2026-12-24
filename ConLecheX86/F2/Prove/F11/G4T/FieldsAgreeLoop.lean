@@ -115,7 +115,7 @@ theorem getAppFn_hit {σ : RState} (hwf : σ.store.WF) : ∀ (fuel : Nat) {h r :
       · obtain ⟨f, a, rfl⟩ := hap
         by_cases hf : f < h
         · rw [appFnS_app hv hf] at hr
-          have ih := getAppFn_hit hwf fuel (h := f) (by have := app_fn_gap hwf hv; simp only [Handle] at *; omega) hr
+          have ih := getAppFn_hit hwf fuel (h := f) (by have := app_fn_gap hwf hv; simp only [Handle] at *; lia) hr
           rw [show fuel + 1 = fuel.succ from rfl, @getAppFn.eq_2 RState T.I]
           refine (RM.bind_ok (tagOf_app T hv)).trans ?_
           simp only [beq_self_eq_true, ↓reduceIte]
@@ -156,7 +156,7 @@ theorem classLeafAt_true {σ : RState} {M : TargetMajor} {lf hd nm us : Handle} 
     (hlf : lf < 2 ^ 32) (hf : Red.appFnS σ.store lf = some hd) (hv : σ.store.viewE? hd = some (.const nm us))
     (hn : nm = M.ind) : @classLeafAt RState T.I M lf σ = .ok (true, σ) := by
   unfold classLeafAt
-  rw [RM.bind_ok (getAppFn_hit T hwf coreWalkFuel (by have := hlf; unfold coreWalkFuel; simp only [Handle] at *; omega) hf)]
+  rw [RM.bind_ok (getAppFn_hit T hwf coreWalkFuel (by have := hlf; unfold coreWalkFuel; simp only [Handle] at *; lia) hf)]
   rw [RM.bind_ok (tagOf_const T hv)]
   simp only [beq_self_eq_true, ↓reduceIte]
   rw [RM.bind_ok (viewConst_const T hv)]

@@ -77,7 +77,7 @@ theorem hdr_of (S B : BitVec 64) (σ : St) (g : DG O) (h : Handle)
   have htl := hI.wf.top_le
   have hlen : h < g.w.img.ws.length := by
     rw [hI.arena.len]
-    exact (fun (a b c d : Nat) (h1 : a + b ≤ c) (h2 : c ≤ d) (h3 : 0 < b) => (by omega : a < d)) _ _ _ _ hsp htl hwd
+    exact (fun (a b c d : Nat) (h1 : a + b ≤ c) (h2 : c ≤ d) (h3 : 0 < b) => (by lia : a < d)) _ _ _ _ hsp htl hwd
   have hH := (hI.arena.node h ent hent).1
   have hlbr : σ.rs.store.lbr h = ent.hdr.lbr := by simp [Store.lbr, Store.hdrD, Store.hdr?, hent]
   have hfv : σ.rs.store.hasFV h = ent.hdr.fv := by simp [Store.hasFV, Store.hdrD, Store.hdr?, hent]
@@ -104,9 +104,9 @@ theorem hdr_of (S B : BitVec 64) (σ : St) (g : DG O) (h : Handle)
     show closedH σ.rs.store h = some false
     unfold closedH
     rw [hlbr, ← hrange]
-    have : rangeOf (g.w.img.ws.getD h 0#64) < satLbr := by simp only [satLbr]; omega
+    have : rangeOf (g.w.img.ws.getD h 0#64) < satLbr := by simp only [satLbr]; lia
     simp only [this, ite_true, Option.some.injEq, beq_eq_false_iff_ne, ne_eq]
-    omega
+    lia
   · intro h3
     exact hsat (by rw [hlbr, ← hrange, h3]; simp [satLbr])
   · show σ.rs.store.hasFV h = true ↔ _
@@ -122,7 +122,7 @@ theorem hdr_of (S B : BitVec 64) (σ : St) (g : DG O) (h : Handle)
     rw [e, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
     simp only [W_ARENA, W_END]
     exact (fun (x : Nat) (hx : x < 4294967296) =>
-      (by omega : (137438953472 % 2 ^ 64 + 8 * x % 2 ^ 64) % 2 ^ 64 + 8 ≤ 283467841536)) h hl32'
+      (by lia : (137438953472 % 2 ^ 64 + 8 * x % 2 ^ 64) % 2 ^ 64 + 8 ≤ 283467841536)) h hl32'
 
 /-! ## Word 2 of a live name node -/
 
@@ -144,8 +144,8 @@ theorem nflag_of (S B : BitVec 64) (σ : St) (g : DG O) (n : Handle)
   have hn32' : n < 4294967296 := hn32
   have hlen : n + 2 < g.w.img.ws.length := by
     rw [hI.arena.len]
-    exact (fun (a b c d : Nat) (h1 : a + b ≤ c) (h2 : c ≤ d) (h3 : 3 ≤ b) => (by omega : a + 2 < d)) _ _ _ _ hsp htl hw3
-  have e8 : 8 * (n + 2) = 8 * n + 16 := (fun (x : Nat) => (by omega : 8 * (x + 2) = 8 * x + 16)) n
+    exact (fun (a b c d : Nat) (h1 : a + b ≤ c) (h2 : c ≤ d) (h3 : 3 ≤ b) => (by lia : a + 2 < d)) _ _ _ _ hsp htl hw3
+  have e8 : 8 * (n + 2) = 8 * n + 16 := (fun (x : Nat) => (by lia : 8 * (x + 2) = 8 * x + 16)) n
   refine ⟨g.w.img.ws.getD (n + 2) 0#64,
     (((B ↦₆₄* g.w.img.ws.take (n + 2)) ∗
         ((B + BitVec.ofNat 64 (8 * n + 16) + 8#64) ↦₆₄* g.w.img.ws.drop (n + 2 + 1))) ∗
@@ -166,7 +166,7 @@ theorem nflag_of (S B : BitVec 64) (σ : St) (g : DG O) (n : Handle)
     rw [e, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
     simp only [W_ARENA, W_END]
     exact (fun (x : Nat) (hx : x < 4294967296) =>
-      (by omega : (137438953472 % 2 ^ 64 + (8 * x + 16) % 2 ^ 64) % 2 ^ 64 + 8 ≤ 283467841536)) n hn32'
+      (by lia : (137438953472 % 2 ^ 64 + (8 * x + 16) % 2 ^ 64) % 2 ^ 64 + 8 ≤ 283467841536)) n hn32'
 
 /-! ## In the fields' own terms: from a memory that holds the view -/
 

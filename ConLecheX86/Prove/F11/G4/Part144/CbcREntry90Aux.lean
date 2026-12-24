@@ -26,7 +26,7 @@ theorem peel8 {lo x : BitVec 64} (h : lo.toNat + 8 ≤ x.toNat) :
   have hx := x.isLt
   rw [memRegion_split_below (n := 8) h]
   congr 2
-  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 /-- The `n` words below `r`, with the rest of the area innermost. -/
 def FrameCells (lo : BitVec 64) : BitVec 64 → Nat → SepProp
@@ -39,8 +39,8 @@ theorem frameCells_eq (lo : BitVec 64) : ∀ (r : BitVec 64) (n : Nat), lo.toNat
   | r, n + 1, h => by
     have hx := r.isLt
     have h8 : (r - 8#64).toNat = r.toNat - 8 := by
-      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-    rw [peel8 (by omega), frameCells_eq lo (r - 8#64) n (by omega)]
+      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+    rw [peel8 (by lia), frameCells_eq lo (r - 8#64) n (by lia)]
     rfl
 
 theorem frame17 {lo r : BitVec 64} (h : lo.toNat + 136 ≤ r.toNat) :
@@ -52,7 +52,7 @@ theorem frame17 {lo r : BitVec 64} (h : lo.toNat + 136 ≤ r.toNat) :
       (memRegion (r - 104#64) 8 ∗ (memRegion (r - 112#64) 8 ∗ (memRegion (r - 120#64) 8 ∗
       (memRegion (r - 128#64) 8 ∗ (memRegion (r - 136#64) 8 ∗
         memRegion lo ((r - 136#64).toNat - lo.toNat))))))))))))))))) := by
-  rw [frameCells_eq lo r 17 (by omega)]
+  rw [frameCells_eq lo r 17 (by lia)]
   have a2 : r - 8#64 - 8#64 = r - 16#64 := by rw [BitVec.sub_sub]; rfl
   have a3 : r - 16#64 - 8#64 = r - 24#64 := by rw [BitVec.sub_sub]; rfl
   have a4 : r - 24#64 - 8#64 = r - 32#64 := by rw [BitVec.sub_sub]; rfl
@@ -74,7 +74,7 @@ theorem frame17 {lo r : BitVec 64} (h : lo.toNat + 136 ≤ r.toNat) :
 /-- The RD's 32 bytes: the 24 `ib_class_read` writes and the `RD_MS` word the caller keeps. -/
 theorem region32 (b : BitVec 64) :
     memRegion b 32 = memRegion b 24 ∗ memRegion (b + BitVec.ofNat 64 24) 8 :=
-  memRegion_split b 24 8 (by omega)
+  memRegion_split b 24 8 (by lia)
 
 /-- A cons of the motive positions: position 0 when the head is a motive, then the tail's shifted by one. -/
 theorem motPosOf_cons (a : ClassSlot) (sls : List ClassSlot) :
@@ -170,15 +170,15 @@ theorem keyArr_size_w90 {n : Nat} (h : n < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.ofNat 32 n) * 24#64).toNat = 24 * n := by
   rw [BitVec.toNat_mul, BitVec.toNat_setWidth, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
   have e1 : n % 2 ^ 32 = n := Nat.mod_eq_of_lt h
-  have e2 : n % 2 ^ 64 = n := Nat.mod_eq_of_lt (by omega)
+  have e2 : n % 2 ^ 64 = n := Nat.mod_eq_of_lt (by lia)
   have e3 : (24 : Nat) % 2 ^ 64 = 24 := by decide
   rw [e1, e2, e3]
-  have e4 : n * 24 % 2 ^ 64 = n * 24 := Nat.mod_eq_of_lt (by omega)
+  have e4 : n * 24 % 2 ^ 64 = n * 24 := Nat.mod_eq_of_lt (by lia)
   rw [e4, Nat.mul_comm]
 
 /-- A u32 zero-extended to 64 bits, as a number (`movl`'s result). -/
 theorem u32_toNat_w90 {n : Nat} (h : n < 2 ^ 32) : (BitVec.setWidth 64 (BitVec.ofNat 32 n)).toNat = n := by
-  rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.mod_eq_of_lt h, Nat.mod_eq_of_lt (by omega)]
+  rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.mod_eq_of_lt h, Nat.mod_eq_of_lt (by lia)]
 
 /-- A u32 word zero-extended (P4Majors' `word_u32`, which this module does not import). -/
 theorem word_u32_w90 {w : BitVec 32} {n : Nat} (h : w.toNat = n) : BitVec.setWidth 64 w = BitVec.ofNat 64 n := by

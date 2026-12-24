@@ -30,7 +30,7 @@ theorem TiledS2.of_ext {st st' : Store} {PT : Nat} (hx : Store.Ext st st')
   TilesS2.mono hx.nodes hT (fun h hlt hnone => by
     cases h' : st'.nodes[h]? with
     | none => rfl
-    | some e => have := hfresh h e h' hnone; simp only [Handle] at *; omega)
+    | some e => have := hfresh h e h' hnone; simp only [Handle] at *; lia)
 
 /-- From any node inside a tiled range, the rest of the range is tiled. -/
 theorem TilesS2.from_node {st : Store} (hwf : st.WF2) {a b : Nat} (ht : TilesS2 st a b) {h : Handle}

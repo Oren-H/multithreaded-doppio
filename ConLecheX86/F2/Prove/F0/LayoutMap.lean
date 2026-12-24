@@ -3,6 +3,7 @@ import ConLecheX86.Hand.Prove.F0.PwmLayout
 import ConLecheX86.Hand.Prove.F0.AskLayout
 import ConLecheX86.Hand.Prove.F0.FarLayout
 import ConLecheX86.Hand.Prove.F0.Pair2Layout
+import ConLecheX86.Hand.Prove.F0.X2Layout
 import ConLecheX86.Hand.Prove.F0.IdmapLayout
 import ConLecheX86.Prove.F0.LayoutMap
 import ConLecheX86.F2.Model.Layout
@@ -32,6 +33,7 @@ structure LMap extends ConLecheX86.Prove.F0.LayoutMap.LMap where
   farMaxLog : Nat
   /-- The place of the second home of the pairs' table (`S_PAIR2_BASE` - W'): `W_PAIR2_FULL` on the full map, `W_PAIR2_SM` on the small one -/
   pair2 : Nat
+  x2 : Nat
   /-- The bytes `pr_hoist` may use from HOISTIX's place on (`S_HOISTIX_BYTES`), at most `cHoistix` -/
   hoistBytes : Nat
 
@@ -106,6 +108,7 @@ def full : LMap where
   far := ConLecheX86.Hand.Prove.F0.FarLayout.W_FAR_FULL
   farMaxLog := ConLecheX86.Hand.Prove.F0.FarLayout.C_FAR_LOG
   pair2 := ConLecheX86.Hand.Prove.F0.Pair2Layout.W_PAIR2_FULL
+  x2 := ConLecheX86.Hand.Prove.F0.X2Layout.W_X2_FULL
   hoistBytes := C_HOISTIX
 
 /-- The small map's arena units: `min((L - W_ARENA_SM) >> EL_UNIT_SHIFT, C_ARENA_WORDS)` rounded down to an even
@@ -196,6 +199,7 @@ def small (L : Nat) : LMap where
   far := ConLecheX86.Hand.Prove.F0.FarLayout.W_FAR_SM
   farMaxLog := ConLecheX86.Hand.Prove.F0.FarLayout.C_FAR_LOG_SM
   pair2 := ConLecheX86.Hand.Prove.F0.Pair2Layout.W_PAIR2_SM
+  x2 := ConLecheX86.Hand.Prove.F0.X2Layout.W_X2_SM
   hoistBytes := C_HOISTIX_SM
 
 /-! ## The regions and the map's facts -/
@@ -214,7 +218,8 @@ def fixedAreas (M : LMap) : List (Nat × Nat) :=
    (M.tapp, 4 * 2 ^ M.tappMaxLog), (M.tlam, 4 * 2 ^ M.tlamMaxLog), (M.tpi, 4 * 2 ^ M.tpiMaxLog),
    (M.tgen, 8 * 2 ^ M.tgenMaxLog), (M.pwm, ConLecheX86.Hand.Prove.F0.PwmLayout.C_PWM_BYTES),
    (M.ask, ConLecheX86.Hand.Prove.F0.AskLayout.C_ASK_BYTES), (M.far, 16 * 2 ^ M.farMaxLog),
-   (M.pair2, ConLecheX86.Hand.Prove.F0.Pair2Layout.C_PAIR2_BYTES)]
+   (M.pair2, ConLecheX86.Hand.Prove.F0.Pair2Layout.C_PAIR2_BYTES),
+   (M.x2, ConLecheX86.Hand.Prove.F0.X2Layout.C_X2_BYTES)]
 
 /-- The arena up to the parse's room (4-byte units), the three id maps and HOISTIX. -/
 def topAreas (M : LMap) : List (Nat × Nat) :=
@@ -259,7 +264,7 @@ theorem small_fixed_below (L : Nat) : ∀ a ∈ fixedAreas (small L), a.1 + a.2 
 /-- The small map's top regions, laid end to end from the arena's base. -/
 theorem small_top_adj (L : Nat) : Adj (topAreas (small L)) := by
   simp only [Adj, topAreas, small, EL_UNIT_SHIFT, and_true]
-  omega
+  lia
 
 /-- The three cases of the sizes that depend on the arena's units: the whole arena; one of `C_IDMAP_BIG_MIN` units or more; a smaller one. -/
 theorem smIdmap_cases (L : Nat) :
@@ -269,7 +274,7 @@ theorem smIdmap_cases (L : Nat) :
       (smArenaWords L < 2936012800 ∧ smIdmap L = 134217728 ∧ smTopBytes L = 1879048192 ∧
         smRoomMax L = 1258291200) := by
   have hW : smArenaWords L ≤ 4294967296 := by
-    simp only [smArenaWords, C_ARENA_WORDS]; omega
+    simp only [smArenaWords, C_ARENA_WORDS]; lia
   by_cases h : smArenaWords L = C_ARENA_WORDS
   · refine Or.inl ⟨h, ?_⟩
     have hb : ConLecheX86.Hand.Prove.F0.IdmapLayout.C_IDMAP_BIG_MIN ≤ smArenaWords L := by rw [h]; decide
@@ -277,24 +282,24 @@ theorem smIdmap_cases (L : Nat) :
     exact ⟨hi, by unfold smTopBytes; rw [hi]; rfl, by unfold smRoomMax; rw [if_pos h]; rfl⟩
   · have h' : smArenaWords L ≠ 4294967296 := h
     by_cases hb : 2936012800 ≤ smArenaWords L
-    · refine Or.inr (Or.inl ⟨⟨hb, by omega⟩, ?_⟩)
+    · refine Or.inr (Or.inl ⟨⟨hb, by lia⟩, ?_⟩)
       have hi : smIdmap L = 536870912 := by unfold smIdmap; rw [if_pos (show ConLecheX86.Hand.Prove.F0.IdmapLayout.C_IDMAP_BIG_MIN ≤ _ from hb)]; rfl
       exact ⟨hi, by unfold smTopBytes; rw [hi]; rfl, by unfold smRoomMax; rw [if_neg h]; rfl⟩
-    · refine Or.inr (Or.inr ⟨by omega, ?_⟩)
+    · refine Or.inr (Or.inr ⟨by lia, ?_⟩)
       have hi : smIdmap L = 134217728 := by unfold smIdmap; rw [if_neg (show ¬ ConLecheX86.Hand.Prove.F0.IdmapLayout.C_IDMAP_BIG_MIN ≤ _ from hb)]; rfl
       exact ⟨hi, by unfold smTopBytes; rw [hi]; rfl, by unfold smRoomMax; rw [if_neg h]; rfl⟩
 
 /-- At `W_SMALL_MIN ≤ L` the arena has at least 973,078,528 units. -/
 theorem smArenaWords_ge {L : Nat} (hL : W_SMALL_MIN ≤ L) : 973078528 ≤ smArenaWords L := by
   simp only [smArenaWords, W_SMALL_MIN, W_ARENA_SM, EL_UNIT_SHIFT, C_ARENA_WORDS] at hL ⊢
-  omega
+  lia
 
 /-- At `W_SMALL_MIN ≤ L` the arena has room for its top end: `R >> EL_UNIT_SHIFT ≤ A`. -/
 theorem smTop_le_words {L : Nat} (hL : W_SMALL_MIN ≤ L) :
     smTopBytes L / 2 ^ EL_UNIT_SHIFT ≤ smArenaWords L := by
   have hA := smArenaWords_ge hL
   simp only [EL_UNIT_SHIFT]
-  rcases smIdmap_cases L with ⟨h1, -, h3, -⟩ | ⟨h1, -, h3, -⟩ | ⟨h1, -, h3, -⟩ <;> rw [h3] <;> omega
+  rcases smIdmap_cases L with ⟨h1, -, h3, -⟩ | ⟨h1, -, h3, -⟩ | ⟨h1, -, h3, -⟩ <;> rw [h3] <;> lia
 
 /-- The parse's room and the top end fit in the arena: `4 limit + 12 I + C_HOISTIX_SM ≤ 4 A`, and the room is not
 empty. -/
@@ -303,24 +308,24 @@ theorem smTop_fits {L : Nat} (hL : W_SMALL_MIN ≤ L) :
   have hA := smArenaWords_ge hL
   unfold smArenaLimit
   simp only [EL_UNIT_SHIFT]
-  rcases smIdmap_cases L with ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3, h4⟩ <;> rw [h2, h3, h4] <;> omega
+  rcases smIdmap_cases L with ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3, h4⟩ <;> rw [h2, h3, h4] <;> lia
 
 /-- HOISTIX's area ends at the arena's end, and `pr_hoist`'s bytes lie in it. -/
 theorem smHoist_end {L : Nat} (hL : W_SMALL_MIN ≤ L) :
     4 * smArenaLimit L + 12 * smIdmap L + smHoistRoom L = 4 * smArenaWords L ∧ C_HOISTIX_SM ≤ smHoistRoom L := by
   have h := (smTop_fits hL).1
   simp only [smHoistRoom, EL_UNIT_SHIFT, C_HOISTIX_SM]
-  omega
+  lia
 
 /-- The small map's facts, at every `L ≥ W_SMALL_MIN`. -/
 theorem small_OK {L : Nat} (hL : W_SMALL_MIN ≤ L) : (small L).OK L := by
   have hE := (smHoist_end hL).1
   have hW : smArenaWords L ≤ C_ARENA_WORDS := by
-    simp only [smArenaWords]; omega
-  have hR : smArenaLimit L ≤ smArenaWords L := by omega
+    simp only [smArenaWords]; lia
+  have hR : smArenaLimit L ≤ smArenaWords L := by lia
   have hA : W_ARENA_SM + 2 ^ EL_UNIT_SHIFT * smArenaWords L ≤ L := by
     simp only [smArenaWords, W_SMALL_MIN, W_ARENA_SM, EL_UNIT_SHIFT] at hL ⊢
-    omega
+    lia
   have hfix := small_fixed_below L
   refine ⟨?_, hA, ?_, hR, hW⟩
   · intro a ha
@@ -328,17 +333,17 @@ theorem small_OK {L : Nat} (hL : W_SMALL_MIN ≤ L) : (small L).OK L := by
     rcases ha with ha | ha
     · have := hfix a ha
       show a.1 + a.2 ≤ W_ARENA_SM + 2 ^ EL_UNIT_SHIFT * smArenaWords L
-      omega
+      lia
     · simp only [topAreas, small, List.mem_cons, List.not_mem_nil, or_false] at ha
       simp only [EL_UNIT_SHIFT] at ha ⊢
-      rcases ha with rfl | rfl | rfl | rfl | rfl <;> simp only [small, EL_UNIT_SHIFT] <;> omega
+      rcases ha with rfl | rfl | rfl | rfl | rfl <;> simp only [small, EL_UNIT_SHIFT] <;> lia
   · simp only [areas, List.pairwise_append]
     refine ⟨small_fixed_apart L, pairwise_of_adj (small_top_adj L), ?_⟩
     · intro a ha b hb
       have := hfix a ha
       simp only [topAreas, small, List.mem_cons, List.not_mem_nil, or_false] at hb
       unfold Apart
-      rcases hb with rfl | rfl | rfl | rfl | rfl <;> simp only [] <;> omega
+      rcases hb with rfl | rfl | rfl | rfl | rfl <;> simp only [] <;> lia
 
 /-! ## The map `entry_layout` chooses at L -/
 
@@ -354,7 +359,7 @@ theorem ofL_is {L : Nat} (hL : W_SMALL_MIN ≤ L) : (ofL L).Is L := by
   unfold ofL LMap.Is
   by_cases h : W_END ≤ L
   · rw [ite_eq_left h]; exact Or.inl ⟨rfl, h⟩
-  · rw [ite_eq_right h]; exact Or.inr ⟨rfl, hL, by omega⟩
+  · rw [ite_eq_right h]; exact Or.inr ⟨rfl, hL, by lia⟩
 
 theorem LMap.Is.ok {M : LMap} {L : Nat} (h : M.Is L) : M.OK L := by
   rcases h with ⟨rfl, hL⟩ | ⟨rfl, hL, -⟩
@@ -371,7 +376,7 @@ theorem LMap.Is.small_le_endB {M : LMap} {L : Nat} (h : M.Is L) : W_SMALL_MIN �
   · decide
   · show W_SMALL_MIN ≤ W_ARENA_SM + 2 ^ EL_UNIT_SHIFT * smArenaWords L
     simp only [smArenaWords, W_ARENA_SM, EL_UNIT_SHIFT, W_SMALL_MIN, C_ARENA_WORDS] at hL ⊢
-    omega
+    lia
 
 /-- PWM's area ends below `W_SMALL_MIN`, so below both maps' ends. -/
 theorem LMap.Is.pwm_lt_endB {M : LMap} {L : Nat} (h : M.Is L) :
@@ -386,7 +391,7 @@ theorem LMap.Is.pwm_lt_endB {M : LMap} {L : Nat} (h : M.Is L) :
         10703863808
       decide
   have c : W_SMALL_MIN = 14159970304 := rfl
-  omega
+  lia
 
 /-- The table of the states met before ends below `W_SMALL_MIN`, so below both maps' ends. -/
 theorem LMap.Is.ask_lt_endB {M : LMap} {L : Nat} (h : M.Is L) :
@@ -401,7 +406,7 @@ theorem LMap.Is.ask_lt_endB {M : LMap} {L : Nat} (h : M.Is L) :
         10737418240
       decide
   have c : W_SMALL_MIN = 14159970304 := rfl
-  omega
+  lia
 
 /-- The table of the states met before is 64-aligned on both maps: a place is one line. -/
 theorem LMap.Is.ask_mod64 {M : LMap} {L : Nat} (h : M.Is L) : M.ask % 64 = 0 := by
@@ -420,7 +425,17 @@ theorem LMap.Is.far_lt_endB {M : LMap} {L : Nat} (h : M.Is L) : M.far + 16 * 2 ^
       show ConLecheX86.Hand.Prove.F0.FarLayout.W_FAR_SM + 16 * 2 ^ ConLecheX86.Hand.Prove.F0.FarLayout.C_FAR_LOG_SM = 8589934592
       decide
     have c : W_SMALL_MIN = 14159970304 := rfl
-    omega
+    lia
+
+theorem LMap.Is.x2_lt_endB {M : LMap} {L : Nat} (h : M.Is L) : M.x2 + ConLecheX86.Hand.Prove.F0.X2Layout.C_X2_BYTES < M.endB := by
+  have he := h.small_le_endB
+  rcases h with ⟨rfl, -⟩ | ⟨rfl, -, -⟩
+  · decide
+  · have hp : (small L).x2 + ConLecheX86.Hand.Prove.F0.X2Layout.C_X2_BYTES = 7113543680 := by
+      show ConLecheX86.Hand.Prove.F0.X2Layout.W_X2_SM + ConLecheX86.Hand.Prove.F0.X2Layout.C_X2_BYTES = 7113543680
+      decide
+    have c : W_SMALL_MIN = 14159970304 := rfl
+    lia
 
 /-- The second home of the pairs' table ends inside both maps. -/
 theorem LMap.Is.pair2_lt_endB {M : LMap} {L : Nat} (h : M.Is L) : M.pair2 + ConLecheX86.Hand.Prove.F0.Pair2Layout.C_PAIR2_BYTES < M.endB := by
@@ -431,7 +446,7 @@ theorem LMap.Is.pair2_lt_endB {M : LMap} {L : Nat} (h : M.Is L) : M.pair2 + ConL
       show ConLecheX86.Hand.Prove.F0.Pair2Layout.W_PAIR2_SM + ConLecheX86.Hand.Prove.F0.Pair2Layout.C_PAIR2_BYTES = 7851737088
       decide
     have c : W_SMALL_MIN = 14159970304 := rfl
-    omega
+    lia
 
 /-- PWM's place is 8-aligned on both maps. -/
 theorem LMap.Is.pwm_mod8 {M : LMap} {L : Nat} (h : M.Is L) : M.pwm % 8 = 0 := by

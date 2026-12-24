@@ -25,11 +25,11 @@ theorem LocRel.of_eq {s s' : RState} {l : LImg} (h : LocRel s l) (e1 : s'.loc = 
 
 theorem LocRel.bump {s s' : RState} {l : LImg} (h : LocRel s l) (e1 : s'.loc = s.loc) (e2 : s'.lgen = s.lgen + 1)
     (e3 : s'.localLog = s.localLog) (hlt : s'.lgen < 2 ^ LM_GEN_BITS) : LocRel s' { l with gen := s'.lgen } where
-  ok := ⟨h.ok.lg_le, h.ok.len, by show s'.lgen < 2 ^ 32; simp only [LM_GEN_BITS] at hlt; omega, h.ok.wrap⟩
+  ok := ⟨h.ok.lg_le, h.ok.len, by show s'.lgen < 2 ^ 32; simp only [LM_GEN_BITS] at hlt; lia, h.ok.wrap⟩
   lg := h.lg.trans e3.symm
   gen := rfl
   gen_lt := hlt
-  gen_pos := by rw [e2]; omega
+  gen_pos := by rw [e2]; lia
   sets j hj := by rw [e1]; exact h.sets j hj
   big j hj := by rw [e1]; exact h.big j hj
 
@@ -42,11 +42,11 @@ theorem LocRel.bumpImg {s s' : RState} {l : LImg} (h : LocRel s l) (e1 : s'.loc 
     show l.gen + 1 < 2 ^ 32
     have hg := h.gen
     simp only [LM_GEN_BITS] at hlt
-    omega, h.ok.wrap⟩
+    lia, h.ok.wrap⟩
   lg := h.lg.trans e3.symm
   gen := by show l.gen + 1 = s'.lgen; rw [e2, h.gen]
   gen_lt := hlt
-  gen_pos := by rw [e2]; omega
+  gen_pos := by rw [e2]; lia
   sets j hj := by rw [e1]; exact h.sets j hj
   big j hj := by rw [e1]; exact h.big j hj
 

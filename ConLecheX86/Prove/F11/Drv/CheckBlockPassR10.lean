@@ -35,11 +35,11 @@ theorem mem56 (P : BitVec 64) :
     show (24 : Nat) = 8 + 16 from rfl, memRegion_split _ 8 16 (by decide),
     show (16 : Nat) = 8 + 8 from rfl, memRegion_split _ 8 8 (by decide)]
   have e2 : P + BitVec.ofNat 64 8 = P + 8#64 := rfl
-  have e3 : P + 8#64 + BitVec.ofNat 64 8 = P + 16#64 := by bv_omega
-  have e4 : P + 16#64 + BitVec.ofNat 64 8 = P + 24#64 := by bv_omega
-  have e5 : P + 24#64 + BitVec.ofNat 64 8 = P + 32#64 := by bv_omega
-  have e6 : P + 32#64 + BitVec.ofNat 64 8 = P + 40#64 := by bv_omega
-  have e7 : P + 40#64 + BitVec.ofNat 64 8 = P + 48#64 := by bv_omega
+  have e3 : P + 8#64 + BitVec.ofNat 64 8 = P + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : P + 16#64 + BitVec.ofNat 64 8 = P + 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : P + 24#64 + BitVec.ofNat 64 8 = P + 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e6 : P + 32#64 + BitVec.ofNat 64 8 = P + 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e7 : P + 40#64 + BitVec.ofNat 64 8 = P + 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e2, e3, e4, e5, e6, e7]
 
 omit [XHost] in
@@ -47,11 +47,11 @@ theorem words7 (P w0 w1 w2 w3 w4 w5 w6 : BitVec 64) :
     (P ↦₆₄* [w0, w1, w2, w3, w4, w5, w6]) = ((P ↦₆₄ w0) ∗ ((P + 8#64) ↦₆₄ w1) ∗ ((P + 16#64) ↦₆₄ w2) ∗
       ((P + 24#64) ↦₆₄ w3) ∗ ((P + 32#64) ↦₆₄ w4) ∗ ((P + 40#64) ↦₆₄ w5) ∗ ((P + 48#64) ↦₆₄ w6)) := by
   simp only [pointsToWords64_cons, pointsToWords64_nil, sepConj_emp]
-  have e3 : P + 8#64 + 8#64 = P + 16#64 := by bv_omega
-  have e4 : P + 8#64 + 8#64 + 8#64 = P + 24#64 := by bv_omega
-  have e5 : P + 8#64 + 8#64 + 8#64 + 8#64 = P + 32#64 := by bv_omega
-  have e6 : P + 8#64 + 8#64 + 8#64 + 8#64 + 8#64 = P + 40#64 := by bv_omega
-  have e7 : P + 8#64 + 8#64 + 8#64 + 8#64 + 8#64 + 8#64 = P + 48#64 := by bv_omega
+  have e3 : P + 8#64 + 8#64 = P + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : P + 8#64 + 8#64 + 8#64 = P + 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : P + 8#64 + 8#64 + 8#64 + 8#64 = P + 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e6 : P + 8#64 + 8#64 + 8#64 + 8#64 + 8#64 = P + 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e7 : P + 8#64 + 8#64 + 8#64 + 8#64 + 8#64 + 8#64 = P + 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e7, e6, e5, e4, e3]
 
 /-- **The pass's answer**: the environment of the formers, the new
@@ -73,13 +73,13 @@ theorem rdok_room {lo hi a : BitVec 64} {n : Nat} (hwr : WrOK lo (hi.toNat - lo.
     (h1 : lo.toNat ≤ a.toNat) (h2 : a.toNat + n ≤ hi.toNat) : RdOK a n := by
   refine RdOK.within_wr hwr ?_
   rw [BitVec.toNat_sub_of_le (BitVec.le_def.mpr h1)]
-  omega
+  lia
 
 omit [XHost] in
 /-- One owned word is the span of its 8 bytes. -/
 theorem word_span {a b v : BitVec 64} (hb : b.toNat = a.toNat + 8) :
     (a ↦₆₄ v) ⊢ RoomBytes a (b.toNat - a.toNat) := by
-  rw [show b.toNat - a.toNat = 8 by omega]
+  rw [show b.toNat - a.toNat = 8 by lia]
   exact entails_trans (pointsTo64_memRegion a v) (memRegion_entails_roomBytes a 8)
 
 omit [XHost] in
@@ -90,20 +90,20 @@ theorem regroup4 (A B C D E : SepProp) : A ∗ (B ∗ (C ∗ (D ∗ E))) ⊢ (A 
 chains they head are read-only copies, given up. -/
 theorem nsWords_fill (C : BitVec 64) (ns : NestState) (hC : C.toNat + 120 < 2 ^ 64) :
     Nest.NsCells C ns ⊢ RoomBytes (C + 88#64) ((C + 120#64).toNat - (C + 88#64).toNat) ∗ anyHeap := by
-  have e88 : (C + 88#64).toNat = C.toNat + 88 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have e96 : (C + 96#64).toNat = C.toNat + 96 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have e104 : (C + 104#64).toNat = C.toNat + 104 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have e112 : (C + 112#64).toNat = C.toNat + 112 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  have e120 : (C + 120#64).toNat = C.toNat + 120 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  have e88 : (C + 88#64).toNat = C.toNat + 88 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  have e96 : (C + 96#64).toNat = C.toNat + 96 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  have e104 : (C + 104#64).toNat = C.toNat + 104 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  have e112 : (C + 112#64).toNat = C.toNat + 112 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  have e120 : (C + 120#64).toNat = C.toNat + 120 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   unfold Nest.NsCells
   refine sepExists_elim fun kh => sepExists_elim fun ah => sepExists_elim fun nh => sepExists_elim fun nn =>
     pure_elim fun _ => ?_
-  refine entails_trans (sepConj_mono (word_span (b := C + 96#64) (by omega))
-    (sepConj_mono (word_span (b := C + 104#64) (by omega))
-      (sepConj_mono (word_span (b := C + 112#64) (by omega))
-        (sepConj_mono (word_span (b := C + 120#64) (by omega)) (entails_anyHeap _))))) ?_
+  refine entails_trans (sepConj_mono (word_span (b := C + 96#64) (by lia))
+    (sepConj_mono (word_span (b := C + 104#64) (by lia))
+      (sepConj_mono (word_span (b := C + 112#64) (by lia))
+        (sepConj_mono (word_span (b := C + 120#64) (by lia)) (entails_anyHeap _))))) ?_
   refine entails_trans (regroup4 _ _ _ _ _) (sepConj_mono_left ?_)
-  exact roomBytes_seq4 (by omega) (by omega) (by omega) (by omega)
+  exact roomBytes_seq4 (by lia) (by lia) (by lia) (by lia)
 
 omit [XHost] in
 theorem pull_any3 (A B C D E : SepProp) :

@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.F7.StepBase2
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 
 open Kraken.X64
 
@@ -22,7 +22,7 @@ noncomputable section
 
 set_option maxRecDepth 100000 in
 /-- The blocks are the text. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version26.fn.lazy_delta_step := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version29.fn.lazy_delta_step := by rfl
 
 end
 

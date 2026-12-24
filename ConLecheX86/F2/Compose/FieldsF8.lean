@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.Prove.Kept.PutClosed
 import ConLecheX86.F2.Prove.Kept.TypeGet
@@ -81,21 +81,21 @@ open_if_ns ConLecheX86.F2.Prove.Kept
 
 /-- **F8's fields**: each function's contract at its pinned text. -/
 structure AllF8 (code ro : Program) (V : Views) : Prop where
-  kr_fresh : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.kr_fresh k →
+  kr_fresh : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.kr_fresh k →
     ConLecheX86.F2.Prove.Kept.Fresh.freshC.Meets 16 (Kraken.Labels.label! "kr_fresh")
-  res_walk : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.res_walk k →
+  res_walk : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.res_walk k →
     ConLecheX86.F2.Prove.Kept.Fresh.resWalkC.Meets 0 (Kraken.Labels.label! "res_walk")
-  kr_type_get : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.kr_type_get k →
+  kr_type_get : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.kr_type_get k →
     ConLecheX86.F2.Prove.Kept.TypeGet.typeGetC.Meets 72 (Kraken.Labels.label! "kr_type_get")
-  kr_type_put : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.kr_type_put k →
+  kr_type_put : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.kr_type_put k →
     ConLecheX86.F2.Prove.Kept.TypePut.typePutCJ.Meets 72 (Kraken.Labels.label! "kr_type_put")
-  kr_x_get : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.kr_x_get k →
+  kr_x_get : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.kr_x_get k →
     XGet.xGetC.Meets 72 (Kraken.Labels.label! "kr_x_get")
-  kr_x_put : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.kr_x_put k →
+  kr_x_put : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.kr_x_put k →
     ConLecheX86.F2.Prove.Kept.XPut.xPutC.Meets 72 (Kraken.Labels.label! "kr_x_put")
-  kr_wcore_get : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.kr_wcore_get k →
+  kr_wcore_get : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.kr_wcore_get k →
     ConLecheX86.F2.Prove.Kept.WcoreGet.wcoreGetC.Meets 88 (Kraken.Labels.label! "kr_wcore_get")
-  kr_wcore_put : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.kr_wcore_put k →
+  kr_wcore_put : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.kr_wcore_put k →
     ConLecheX86.F2.Prove.Kept.WcorePut.wcorePutC.Meets 72 (Kraken.Labels.label! "kr_wcore_put")
   lm_get : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.lm_get k →
     LmGet.lmGetC.Meets 0 (Kraken.Labels.label! "lm_get")
@@ -113,9 +113,9 @@ structure AllF8 (code ro : Program) (V : Views) : Prop where
     leqvGetC.Meets 0 (Kraken.Labels.label! "leqv_get")
   leqv_put : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.leqv_put k →
     leqvPutC.Meets 0 (Kraken.Labels.label! "leqv_put")
-  rule_get : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.rule_get k →
+  rule_get : ∀ [XHost] [HostOf code ro] {k k2 : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.rule_get k → XInfixAt ConLecheX86.Text.Version29.fn.rule_spare k2 →
     ruleGetC.Meets 0 (Kraken.Labels.label! "rule_get")
-  rule_put : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.rule_put k →
+  rule_put : ∀ [XHost] [HostOf code ro] {k k2 : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.rule_put k → XInfixAt ConLecheX86.Text.Version29.fn.rule_spare k2 →
     ConLecheX86.F2.Prove.Kept.rulePutC.Meets 0 (Kraken.Labels.label! "rule_put")
   walk_wrap : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.walk_wrap k →
     ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")

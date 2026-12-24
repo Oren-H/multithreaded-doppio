@@ -104,7 +104,7 @@ theorem placeR_ne {y : BitVec 64} {p : MF} (h : placeR y p) (h0 : (y == 0#64) = 
 
 theorem code_ult {r : BitVec 64} {c : Nat} (hr : r.toNat = c) (hc : c ≤ 2) :
     (BitVec.setWidth 32 r).ult 1#32 = decide (c < 1) ∧ (1#32).ult (BitVec.setWidth 32 r) = decide (1 < c) := by
-  have h : (BitVec.setWidth 32 r).toNat = c := by rw [BitVec.toNat_setWidth, hr]; omega
+  have h : (BitVec.setWidth 32 r).toNat = c := by rw [BitVec.toNat_setWidth, hr]; lia
   constructor <;> (unfold BitVec.ult; rw [h]; rfl)
 
 /-- The proof record that a code says. -/
@@ -119,34 +119,34 @@ theorem code_map (o : Option ConLeche.PropWhen) : (pwCode o < 1 ∧ o.map (·.is
 
 /-- The open bits of the arguments from the first one on, one more. -/
 theorem anyOpen_args {L : List MV} {j : Nat} (h1 : 1 ≤ j) (hj : j ≤ L.length) :
-    anyOpen (L.take (L.length - (j - 1))) = (anyOpen (L.take (L.length - j)) || (L[L.length - j]'(by omega)).isOpen) := by
-  rw [show L.length - (j - 1) = L.length - j + 1 by omega]
-  exact anyOpen_take_succ (by omega)
+    anyOpen (L.take (L.length - (j - 1))) = (anyOpen (L.take (L.length - j)) || (L[L.length - j]'(by lia)).isOpen) := by
+  rw [show L.length - (j - 1) = L.length - j + 1 by lia]
+  exact anyOpen_take_succ (by lia)
 
 section
 variable {V : KView} {x : KArgs V WA} {lv : Nat} {g : St V} {w : MW} {L : List MV} {p : MF} {s : MachineData}
 
 /-- **The word of the argument `j` words up from the frame's beginning, less one**: its open bit. -/
 theorem ArgS.bit (H : ArgS x lv g w L p s) (hwf : ∀ t, LiveE g.σ.store t → t < 2 ^ 32) {j : Nat} (h1 : 1 ≤ j) (hj : j ≤ L.length) :
-    (g.ws.getD (frameAt lv + (j - 1)) 0#64).getLsbD 63 = (L[L.length - j]'(by omega)).isOpen := by
-  have h := H.args.2 (L.length - j) (by omega)
-  rw [show L.length - 1 - (L.length - j) = j - 1 by omega] at h
+    (g.ws.getD (frameAt lv + (j - 1)) 0#64).getLsbD 63 = (L[L.length - j]'(by lia)).isOpen := by
+  have h := H.args.2 (L.length - j) (by lia)
+  rw [show L.length - 1 - (L.length - j) = j - 1 by lia] at h
   have h2 := H.area.nx.2
   have hc : maskEnvCap = 1787 := rfl
-  exact h.bit H.area.row.2.2 (by omega) hwf
+  exact h.bit H.area.row.2.2 (by lia) hwf
 
 /-- `orl -4(%r11,%rcx,8), %eax`: the high half of that word. -/
 theorem arg_at (A : BitVec 64) {lv j : Nat} {r11 rcx : BitVec 64} (hl : lv ≤ maskLevels) (h11 : r11 = frameP A lv) (hcx : rcx.toNat = j) (h1 : 1 ≤ j) (hj : j ≤ 31) :
     AtW A (r11 + rcx * 8#64 - 4#64) (frameAt lv + (j - 1)) 4 := by
   have hc : maskLevels = 7 := rfl
-  refine ⟨?_, by unfold frameAt; omega, by decide⟩
+  refine ⟨?_, by unfold frameAt; lia, by decide⟩
   subst h11
-  have hr : rcx = BitVec.ofNat 64 j := BitVec.eq_of_toNat_eq (by rw [hcx, BitVec.toNat_ofNat]; omega)
+  have hr : rcx = BitVec.ofNat 64 j := BitVec.eq_of_toNat_eq (by rw [hcx, BitVec.toNat_ofNat]; lia)
   subst hr
   unfold frameP
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- `248(%r11)`: the place. -/
 theorem place_at (A : BitVec 64) {lv : Nat} {r11 : BitVec 64} (hl : lv ≤ maskLevels) (h11 : r11 = frameP A lv) : AtW A (r11 + 248#64) (frameAt lv + 31) 0 := by
@@ -178,7 +178,7 @@ theorem r_other (g : St (KView.withEnv W)) (w : MW) (h : Handle) (E L : List MV)
   have hsp := viewE_span hok hv
   simp only [Handle] at hsp
   have hU := hF.units
-  have hix : s.regs.rbx.toBitVec.toNat < g.xi.img.us.length := by rw [hH.rbx]; omega
+  have hix : s.regs.rbx.toBitVec.toNat < g.xi.img.us.length := by rw [hH.rbx]; lia
   have h4 := word4_at hF.rbp
   have hr4 := h4.rd (n := 8) hF.rd (by decide)
   have hws := hF.len
@@ -187,7 +187,7 @@ theorem r_other (g : St (KView.withEnv W)) (w : MW) (h : Handle) (E L : List MV)
   have hl : g.σ.store.lbr h < 65536 := by
     rw [← hrng, BitVec.toNat_setWidth]
     have := (BitVec.setWidth 16 (g.xi.img.us.getD s.regs.rbx.toBitVec.toNat 0#32 >>> 16)).isLt
-    omega
+    lia
   have hdf := hF.df
   have hkept := hF.kept
   simp only [Cut.mem]
@@ -201,20 +201,20 @@ theorem r_other (g : St (KView.withEnv W)) (w : MW) (h : Handle) (E L : List MV)
     · show m ⊨ MemF _ x R ra t g s.regs.rsp.toBitVec
       rw [memF_split, ← hF.r15]; exact hm
     · show _ * _ + _ < _ * _ + _
-      omega
+      lia
   · rename_i hz
     have h0 : g.σ.store.lbr h ≠ 0 := by
       intro h0
       rw [h0] at hrng
       exact Bool.false_ne_true (hz.symm.trans (beq_iff_eq.mpr (BitVec.eq_of_toNat_eq hrng)))
     xcut (.othere g w h E L p 0)
-    · refine ⟨hF.same, hH.regs, hH.frame, by omega, ?_, by simp, by rw [List.take_zero]; exact openBit_zero, hS⟩
+    · refine ⟨hF.same, hH.regs, hH.frame, by lia, ?_, by simp, by rw [List.take_zero]; exact openBit_zero, hS⟩
       show (BitVec.setWidth 64 _).toNat = _
-      rw [BitVec.toNat_setWidth, hrng]; omega
+      rw [BitVec.toNat_setWidth, hrng]; lia
     · show m ⊨ MemF _ x R ra t g s.regs.rsp.toBitVec
       rw [memF_split, ← hF.r15]; exact hm
     · show _ * _ + _ < _ * _ + _
-      omega
+      lia
 
 set_option maxHeartbeats 4000000 in
 include hk in
@@ -224,20 +224,20 @@ theorem r_othere (g : St (KView.withEnv W)) (w : MW) (h : Handle) (E L : List MV
   obtain ⟨hF, hH, h11, hj, hcx, hsi, hbit, hS⟩ := hpre
   have hjE : j < E.length := Nat.lt_of_lt_of_le hj hH.lbr
   obtain ⟨top, hr12, htop, h5, h1792, hV⟩ := hH.env.get hjE hH.area.nx.2
-  have hat := (env_at hr12 (i := j) (by omega) h1792).2
+  have hat := (env_at hr12 (i := j) (by lia) h1792).2
   have he : s.regs.rsi.toBitVec - 4#64 = s.regs.r12.toBitVec - BitVec.ofNat 64 (8 * j + 4) := by
     rw [hsi]; apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [← he] at hat
   have hrd := hat.rd (n := 4) hF.rd (by decide)
-  have hb := hV.bit hH.area.row.2.2 (by omega) hF.lt32
+  have hb := hV.bit hH.area.row.2.2 (by lia) hF.lt32
   have hws := hF.len
   have hcx1 : (s.regs.rcx.toBitVec - 1#64).toNat = g.σ.store.lbr h - (j + 1) := by
     have := s.regs.rcx.toBitVec.isLt
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hsi1 : s.regs.rsi.toBitVec - 8#64 = s.regs.r12.toBitVec - BitVec.ofNat 64 (8 * (j + 1)) := by
     rw [hsi]; apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hdf := hF.df
   have hkept := hF.kept
   simp only [Cut.mem, MemF]
@@ -246,25 +246,25 @@ theorem r_othere (g : St (KView.withEnv W)) (w : MW) (h : Handle) (E L : List MV
     rename_i hz
     have hne := F11.StreamClosed.toNat_ne_of_beq (by decide) hz
     xcut (.othere g w h E L p (j + 1))
-    · refine ⟨hF.same, hH.regs, h11, by omega, hcx1, hsi1, ?_, hS⟩
+    · refine ⟨hF.same, hH.regs, h11, by lia, hcx1, hsi1, ?_, hS⟩
       rw [anyOpen_take_succ hjE, ← hbit, ← hb]
       exact openBit_or _ _
     · exact hm
     · show _ * _ + (_ + _) < _ * _ + (_ + _)
-      omega
+      lia
   · rename_i hz
     have h1 : g.σ.store.lbr h = j + 1 := by
       have := congrArg BitVec.toNat hz
       rw [hcx] at this
       have e : (1#64).toNat = 1 := rfl
-      omega
+      lia
     xcut (.othera g w h E L p)
     · refine ⟨hF.same, hH.regs, h11, ?_, hS⟩
       rw [h1, anyOpen_take_succ hjE, ← hbit, ← hb]
       exact openBit_or _ _
     · exact hm
     · show _ * _ + _ < _ * _ + (_ + _)
-      omega
+      lia
 
 set_option maxHeartbeats 4000000 in
 include hk in
@@ -286,15 +286,15 @@ theorem r_othera (g : St (KView.withEnv W)) (w : MW) (h : Handle) (E L : List MV
       rw [h0, anyOpen_nil, Bool.or_false]; exact hbit
     · exact hm
     · show _ * _ + _ < _ * _ + _
-      omega
+      lia
   · rename_i hz
     have hne := F11.StreamClosed.toNat_ne_of_beq (by decide) hz
     xcut (.otherl g w h E L p L.length)
-    · refine ⟨hF.same, hH.regs, h11, h13, by omega, Nat.le_refl _, ?_, hS⟩
+    · refine ⟨hF.same, hH.regs, h11, h13, by lia, Nat.le_refl _, ?_, hS⟩
       rw [Nat.sub_self, List.take_zero, anyOpen_nil, Bool.or_false]; exact hbit
     · exact hm
     · show _ * _ + (_ + _) < _ * _ + _
-      omega
+      lia
 
 set_option maxHeartbeats 4000000 in
 include hk in
@@ -303,12 +303,12 @@ theorem r_otherl (g : St (KView.withEnv W)) (w : MW) (h : Handle) (E L : List MV
   xenter hk
   obtain ⟨hF, hH, h11, hcx, h1, hj, hbit, hS⟩ := hpre
   have h31 := hH.args.1
-  have hat := arg_at x.a.A hH.area.lv h11 hcx h1 (by omega)
+  have hat := arg_at x.a.A hH.area.lv h11 hcx h1 (by lia)
   have hrd := hat.rd (n := 4) hF.rd (by decide)
   have hb := hH.bit hF.lt32 h1 hj
   have hlt : frameAt lv + (j - 1) < g.ws.length := by rw [hF.len]; exact hat.lt
   have hcx1 : (s.regs.rcx.toBitVec - 1#64).toNat = j - 1 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hdf := hF.df
   have hkept := hF.kept
   simp only [Cut.mem, MemF]
@@ -317,12 +317,12 @@ theorem r_otherl (g : St (KView.withEnv W)) (w : MW) (h : Handle) (E L : List MV
     rename_i hz
     have hne := F11.StreamClosed.toNat_ne_of_beq (by decide) hz
     xcut (.otherl g w h E L p (j - 1))
-    · refine ⟨hF.same, hH.regs, h11, hcx1, by omega, by omega, ?_, hS⟩
+    · refine ⟨hF.same, hH.regs, h11, hcx1, by lia, by lia, ?_, hS⟩
       rw [anyOpen_args h1 hj, ← Bool.or_assoc, ← hbit, ← hb]
       exact openBit_or _ _
     · exact hm
     · show _ * _ + (_ + _) < _ * _ + (_ + _)
-      omega
+      lia
   · rename_i hz
     have hj1 : j = 1 := by rw [← hcx, hz]; rfl
     subst hj1
@@ -334,7 +334,7 @@ theorem r_otherl (g : St (KView.withEnv W)) (w : MW) (h : Handle) (E L : List MV
       exact openBit_or _ _
     · exact hm
     · show _ * _ + _ < _ * _ + (_ + _)
-      omega
+      lia
 
 set_option maxHeartbeats 4000000 in
 include hk in
@@ -355,7 +355,7 @@ theorem r_othert (g : St (KView.withEnv W)) (w : MW) (h : Handle) (E L : List MV
     · exact ⟨hF.same, hH.toWalkS, hS.ends hr⟩
     · exact hm
     · show 2 < _ * _ + _
-      omega
+      lia
   · rename_i hz
     rw [openBit_msb, hbit] at hz
     rw [hz] at hr
@@ -363,7 +363,7 @@ theorem r_othert (g : St (KView.withEnv W)) (w : MW) (h : Handle) (E L : List MV
     · exact ⟨hF.same, hH.toWalkS.wait_no, hS.ends hr⟩
     · exact hm
     · show 2 < _ * _ + _
-      omega
+      lia
 
 set_option maxHeartbeats 4000000 in
 include hk in
@@ -387,15 +387,15 @@ theorem r_stuck (g : St (KView.withEnv W)) (w : MW) (h : Handle) (L : List MV) (
     · exact ⟨hF.same, hH.toWalkS, hS.ends (stuck_shut (by rw [h0]; rfl))⟩
     · exact hm
     · show 2 < _ * _ + _
-      omega
+      lia
   · rename_i hz
     have hne := F11.StreamClosed.toNat_ne_of_beq (by decide) hz
     xcut (.stuckl g w h L p L.length)
-    · refine ⟨hF.same, hH.regs, hH.frame, h13, by omega, Nat.le_refl _, ?_, hS⟩
+    · refine ⟨hF.same, hH.regs, hH.frame, h13, by lia, Nat.le_refl _, ?_, hS⟩
       rw [Nat.sub_self, List.take_zero]; exact openBit_zero
     · exact hm
     · show _ * _ + (_ + _) < _ * _ + _
-      omega
+      lia
 
 set_option maxHeartbeats 4000000 in
 include hk in
@@ -405,7 +405,7 @@ theorem r_stuckl (g : St (KView.withEnv W)) (w : MW) (h : Handle) (L : List MV) 
   xenter hk
   obtain ⟨hF, hH, h11, hcx, h1, hj, hbit, hS⟩ := hpre
   have h31 := hH.args.1
-  have hat := arg_at x.a.A hH.area.lv h11 hcx h1 (by omega)
+  have hat := arg_at x.a.A hH.area.lv h11 hcx h1 (by lia)
   have hrd := hat.rd (n := 4) hF.rd (by decide)
   have hpl := place_at x.a.A hH.area.lv h11
   have hrp := hpl.rd (n := 8) hF.rd (by decide)
@@ -413,7 +413,7 @@ theorem r_stuckl (g : St (KView.withEnv W)) (w : MW) (h : Handle) (L : List MV) 
   have hb := hH.bit hF.lt32 h1 hj
   have hlt : frameAt lv + (j - 1) < g.ws.length := by rw [hF.len]; exact hat.lt
   have hcx1 : (s.regs.rcx.toBitVec - 1#64).toNat = j - 1 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hdf := hF.df
   have hkept := hF.kept
   simp only [Cut.mem, MemF]
@@ -422,12 +422,12 @@ theorem r_stuckl (g : St (KView.withEnv W)) (w : MW) (h : Handle) (L : List MV) 
     rename_i hz
     have hne := F11.StreamClosed.toNat_ne_of_beq (by decide) hz
     xcut (.stuckl g w h L p (j - 1))
-    · refine ⟨hF.same, hH.regs, h11, hcx1, by omega, by omega, ?_, hS⟩
+    · refine ⟨hF.same, hH.regs, h11, hcx1, by lia, by lia, ?_, hS⟩
       rw [anyOpen_args h1 hj, ← hbit, ← hb]
       exact openBit_or _ _
     · exact hm
     · show _ * _ + (_ + _) < _ * _ + (_ + _)
-      omega
+      lia
   all_goals
     have hj1 : j = 1 := by
       have e : (1#64).toNat = 1 := rfl
@@ -441,7 +441,7 @@ theorem r_stuckl (g : St (KView.withEnv W)) (w : MW) (h : Handle) (L : List MV) 
     · exact ⟨hF.same, hH.toWalkS, hS.ends (stuck_shut (ha.trans hz))⟩
     · exact hm
     · show 2 < _ * _ + _
-      omega
+      lia
   ·
     rename_i h0 hz
     obtain rfl := placeR_zero hH.place h0
@@ -449,7 +449,7 @@ theorem r_stuckl (g : St (KView.withEnv W)) (w : MW) (h : Handle) (L : List MV) 
     · exact ⟨hF.same, hH.toArgS.regs, hS.asks (stuck_loop (ha.trans hz))⟩
     · exact hm
     · show 100 < _ * _ + _
-      omega
+      lia
   ·
     rename_i h0 hz
     have hp := placeR_ne hH.place h0
@@ -485,7 +485,7 @@ theorem r_stuckl (g : St (KView.withEnv W)) (w : MW) (h : Handle) (L : List MV) 
         rename_i hz
         rw [hc1] at hz
         have hz' := of_decide_eq_true hz
-        rcases code_map o with ⟨-, h⟩ | ⟨h, -⟩ | ⟨h, -⟩ <;> try omega
+        rcases code_map o with ⟨-, h⟩ | ⟨h, -⟩ | ⟨h, -⟩ <;> try lia
         rw [h] at hr
         xcut (.no { g with σ := σ1, xi := x1, φ := φ1 } w)
         · exact ⟨hF1.same (hdf := hdf.symm), hH1.toWalkS.wait_no, hS.ends hr⟩
@@ -493,12 +493,12 @@ theorem r_stuckl (g : St (KView.withEnv W)) (w : MW) (h : Handle) (L : List MV) 
           simp only [MemF]
           xsep hm
         · show 2 < _ * _ + _
-          omega
+          lia
       ·
         rename_i hz
         rw [hc2] at hz
         have hz' := of_decide_eq_true hz
-        rcases code_map o with ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, h⟩ <;> try omega
+        rcases code_map o with ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, h⟩ <;> try lia
         rw [h] at hr
         xcut (.proof { g with σ := σ1, xi := x1, φ := φ1 } w L p)
         · exact ⟨hF1.same (hdf := hdf.symm), hH1.toArgS.regs, by rintro rfl; exact hS.ends hr, by rintro rfl; exact hS.ends hr, hp⟩
@@ -506,14 +506,14 @@ theorem r_stuckl (g : St (KView.withEnv W)) (w : MW) (h : Handle) (L : List MV) 
           simp only [MemF]
           xsep hm
         · show 3 < _ * _ + _
-          omega
+          lia
       ·
         rename_i hz1 hz2
         rw [hc1] at hz1
         rw [hc2] at hz2
         have hz1' := of_decide_eq_false hz1
         have hz2' := of_decide_eq_false hz2
-        rcases code_map o with ⟨h, -⟩ | ⟨-, h⟩ | ⟨h, -⟩ <;> try omega
+        rcases code_map o with ⟨h, -⟩ | ⟨-, h⟩ | ⟨h, -⟩ <;> try lia
         rw [h] at hr
         xcut (.q { g with σ := σ1, xi := x1, φ := φ1 } w L p)
         · exact ⟨hF1.same (hdf := hdf.symm), hH1.toArgS.regs, hS.asks hr⟩
@@ -521,7 +521,7 @@ theorem r_stuckl (g : St (KView.withEnv W)) (w : MW) (h : Handle) (L : List MV) 
           simp only [MemF]
           xsep hm
         · show 100 < _ * _ + _
-          omega
+          lia
 
 end Regions
 

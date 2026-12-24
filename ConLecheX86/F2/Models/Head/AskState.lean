@@ -38,6 +38,6 @@ def askFar (x : BitVec 64) (c : Nat) : Bool := decide (2097152 < x.toNat / 2 ^ 2
 /-- The number of its place. -/
 def askPlace (x : BitVec 64) : Nat := x.toNat / 2 ^ 45
 
-theorem askPlace_lt (x : BitVec 64) : askPlace x < 524288 := by unfold askPlace; have := x.isLt; omega
+theorem askPlace_lt (x : BitVec 64) : askPlace x < 524288 := by unfold askPlace; have := x.isLt; lia
 
 end ConLecheX86.Link.Head

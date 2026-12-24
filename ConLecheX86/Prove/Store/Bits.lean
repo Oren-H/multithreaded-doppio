@@ -16,7 +16,7 @@ theorem and_mask (z lo k : Nat) : z &&& ((2 ^ k - 1) <<< lo) = z / 2 ^ lo % 2 ^ 
   simp only [Nat.testBit_and, Nat.testBit_shiftLeft, Nat.testBit_two_pow_sub_one,
     Nat.testBit_mod_two_pow, Nat.testBit_shiftRight]
   by_cases h : lo ≤ i
-  · have e : lo + (i - lo) = i := by omega
+  · have e : lo + (i - lo) = i := by lia
     simp only [ge_iff_le, h, decide_true, Bool.true_and, e]
     exact Bool.and_comm _ _
   · simp only [ge_iff_le, h, decide_false, Bool.false_and, Bool.and_false]
@@ -26,9 +26,9 @@ theorem key_regs {x y : BitVec 64} {f a : Nat} (hx : x.toNat = f) (hy : y.toNat 
     (ha : a < 2 ^ 32) : y <<< 32 ||| x = pack f a := by
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, hx, hy, pack_toNat hf ha, Nat.shiftLeft_eq,
-    Nat.mod_eq_of_lt (by omega : a * 2 ^ 32 < 2 ^ 64), Nat.mul_comm a (2 ^ 32),
+    Nat.mod_eq_of_lt (by lia : a * 2 ^ 32 < 2 ^ 64), Nat.mul_comm a (2 ^ 32),
     ← Nat.two_pow_add_eq_or_of_lt hf]
-  omega
+  lia
 
 /-- The shift count `movzbl 144(%r14), %ecx; shrq %cl, %rax` reads from the cell `62 - lg`. -/
 theorem shamt {lg : Nat} (h1 : 1 ≤ lg) (h2 : lg ≤ 56) :
@@ -36,7 +36,7 @@ theorem shamt {lg : Nat} (h1 : 1 ≤ lg) (h2 : lg ≤ 56) :
       (BitVec.ofNat 64 (62 - lg)))))).toNat &&& 63 = 62 - lg := by
   simp only [BitVec.extractLsb'_toNat, BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.shiftRight_zero]
   rw [show (63 : Nat) = 2 ^ 6 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod]
-  omega
+  lia
 
 /-- `andq $-4`. -/
 theorem and_m4_toNat (y : BitVec 64) : (y &&& 18446744073709551612#64).toNat = 4 * (y.toNat / 4) := by
@@ -44,7 +44,7 @@ theorem and_m4_toNat (y : BitVec 64) : (y &&& 18446744073709551612#64).toNat = 4
   have hm : (18446744073709551612#64).toNat = (2 ^ 62 - 1) <<< 2 := by decide
   rw [hm, and_mask]
   have := y.isLt
-  omega
+  lia
 
 /-- The home slot's byte offset. -/
 theorem home_rax (t : HotImg) (k : BitVec 64) (h1 : 1 ≤ t.lg) (h2 : t.lg ≤ 56) :
@@ -54,7 +54,7 @@ theorem home_rax (t : HotImg) (k : BitVec 64) (h1 : 1 ≤ t.lg) (h2 : t.lg ≤ 5
   have e : 2 ^ (62 - t.lg) * 4 = 2 ^ (64 - t.lg) := by
     rw [show (4 : Nat) = 2 ^ 2 from rfl, ← Nat.pow_add]
     congr 1
-    omega
+    lia
   rw [e]
   rfl
 
@@ -67,18 +67,18 @@ theorem wrap_toNat (t : HotImg) {r : BitVec 64} {i : Nat} (hr : r.toNat = 4 * i)
   have hpos : 1 ≤ 2 ^ t.lg := Nat.one_le_two_pow
   rw [hn] at hi ⊢
   rw [BitVec.toNat_and, BitVec.toNat_add, hr, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  have e1 : (4 * i + 4 % 2 ^ 64) % 2 ^ 64 = 4 * (i + 1) := by omega
+  have e1 : (4 * i + 4 % 2 ^ 64) % 2 ^ 64 = 4 * (i + 1) := by lia
   have e2 : (2 ^ t.lg - 1) * 4 % 2 ^ 64 = (2 ^ t.lg - 1) <<< 2 := by
     rw [Nat.shiftLeft_eq]
-    omega
+    lia
   rw [e1, e2, and_mask]
-  have e3 : 4 * (i + 1) / 2 ^ 2 = i + 1 := by omega
+  have e3 : 4 * (i + 1) / 2 ^ 2 = i + 1 := by lia
   rw [e3, Nat.mul_comm]
 
 /-- The word index of `8*r(%r15)`. -/
 theorem idx8 {r : BitVec 64} {f : Nat} (hr : r.toNat = f) (hf : f < 2 ^ 32) : (r * 8#64).toNat / 8 = f := by
   rw [BitVec.toNat_mul, hr, BitVec.toNat_ofNat]
-  omega
+  lia
 
 def hdrR (x y : BitVec 32) : BitVec 32 :=
   if BitVec.ult (x &&& 4294901760#32) (y &&& 4294901760#32) = true then y &&& 4294901760#32
@@ -93,13 +93,13 @@ def hdrC (x y : BitVec 32) : BitVec 32 :=
 theorem and_M (z : Nat) : z &&& 4294901760 = 65536 * (z / 65536 % 65536) := by
   have h : (4294901760 : Nat) = (2 ^ 16 - 1) <<< 16 := by decide
   rw [h, and_mask]
-  omega
+  lia
 
 /-- The height field mask `0xF000` (bits 12-15). -/
 theorem and_H (z : Nat) : z &&& 61440 = 4096 * (z / 4096 % 16) := by
   have h : (61440 : Nat) = (2 ^ 4 - 1) <<< 12 := by decide
   rw [h, and_mask]
-  omega
+  lia
 
 theorem hdrR_toNat (x y : BitVec 32) :
     (hdrR x y).toNat = 65536 * max (x.toNat / 65536 % 65536) (y.toNat / 65536 % 65536) := by
@@ -113,11 +113,11 @@ theorem hdrR_toNat (x y : BitVec 32) :
   · rename_i h
     rw [BitVec.ult_eq_decide, decide_eq_true_eq, ex, ey] at h
     rw [ey, Nat.max_def]
-    split <;> omega
+    split <;> lia
   · rename_i h
     rw [BitVec.ult_eq_decide, decide_eq_true_eq, ex, ey] at h
     rw [ex, Nat.max_def]
-    split <;> omega
+    split <;> lia
 
 /-- The height class: a multiple of `0x1000` up to `0xF000`. -/
 theorem hdrC_toNat (x y : BitVec 32) : ∃ k, k < 16 ∧ (hdrC x y).toNat = 4096 * k := by
@@ -139,12 +139,12 @@ theorem hdrC_toNat (x y : BitVec 32) : ∃ k, k < 16 ∧ (hdrC x y).toNat = 4096
   generalize (if BitVec.ult (x &&& 61440#32) (y &&& 61440#32) = true then y &&& 61440#32
     else x &&& 61440#32) = a at ej
   have ec : (a + 4096#32).toNat = 4096 * (j + 1) := by
-    rw [BitVec.toNat_add, ej, h4]; omega
+    rw [BitVec.toNat_add, ej, h4]; lia
   split
   · exact ⟨15, by decide, by rw [hH]⟩
   · rename_i h
     rw [BitVec.ult_eq_decide, decide_eq_true_eq, hH, ec] at h
-    exact ⟨j + 1, by omega, ec⟩
+    exact ⟨j + 1, by lia, ec⟩
 
 theorem fld1_iff (w : BitVec 64) (i : Nat) : (fld w i 1 = 1) = (w.toNat.testBit i = true) := by
   unfold fld

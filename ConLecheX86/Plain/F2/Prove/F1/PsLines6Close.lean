@@ -46,19 +46,19 @@ theorem nextx_all {k : Nat} (hk : XInfixAt lcode k) (hLG : LGKeep LG) (hV : Tabl
   have h : ∀ m j, x.ls.length - j ≤ m → j0 < j → j < x.ls.length → NextX LG room dc x (KtCells t.regs.r14.toBitVec ∗ R) ra t j T n := by
     intro m
     induction m with
-    | zero => intro j h1 h2 h3; omega
+    | zero => intro j h1 h2 h3; lia
     | succ m ih =>
       intro j h1 h2 h3
       have hN : ∀ j', j < j' → j' < x.ls.length → NextX LG room dc x (KtCells t.regs.r14.toBitVec ∗ R) ra t j' T n :=
-        fun j' h4 h5 => ih j' (by omega) (Nat.lt_trans h2 h4) h5
+        fun j' h4 h5 => ih j' (by lia) (Nat.lt_trans h2 h4) h5
       have hle := Nat.le_of_lt h2
       have hcar := x_carry_runs hk hLG hV hA.1 hA.2.1 hO n h6 h8 j h2 hN
       have hlam := hl n h6 h8 j hle fun h => hN _ (Nat.lt_succ_self _) h
       have hpi := hp n h6 h8 j hle fun h => hN _ (Nat.lt_succ_self _) h
       have hnx := fun p q => hO.next j p q h2 (Nat.le_of_lt h3)
       exact ⟨x_head_runs hk hLG hV hA.1 hA.2.1 hO n h6 h8 j hle hN, x_wrap_runs hk hLG hV hA.1 hA.2.1 hO n h6 h8 j h2 hN,
-        hlam, kl_wrap hk LG room dc x _ ra t n (by omega) (by omega) (BitVec.ofInt 32 ((n : Int) - 8)) (tailW n) (Or.inr ⟨n, h6, h8, rfl, rfl⟩) hA.1 j hlam hcar hnx,
-        hpi, kp_wrap hk LG room dc x _ ra t n (by omega) (by omega) (BitVec.ofInt 32 ((n : Int) - 8)) (tailW n) (Or.inr ⟨n, h6, h8, rfl, rfl⟩) hA.1 j hpi hcar hnx⟩
+        hlam, kl_wrap hk LG room dc x _ ra t n (by lia) (by lia) (BitVec.ofInt 32 ((n : Int) - 8)) (tailW n) (Or.inr ⟨n, h6, h8, rfl, rfl⟩) hA.1 j hlam hcar hnx,
+        hpi, kp_wrap hk LG room dc x _ ra t n (by lia) (by lia) (BitVec.ofInt 32 ((n : Int) - 8)) (tailW n) (Or.inr ⟨n, h6, h8, rfl, rfl⟩) hA.1 j hpi hcar hnx⟩
   exact fun j h1 h2 => h _ j (Nat.le_refl _) h1 h2
 
 /-- Behind the entry's line every kind of next line stands, for nine. -/
@@ -69,19 +69,19 @@ theorem nextz_all {k : Nat} (hk : XInfixAt lcode k) (hLG : LGKeep LG) (hV : Tabl
   have h : ∀ m j, x.ls.length - j ≤ m → j0 < j → j < x.ls.length → NextZ LG room dc x (KtCells t.regs.r14.toBitVec ∗ R) ra t j T w v := by
     intro m
     induction m with
-    | zero => intro j h1 h2 h3; omega
+    | zero => intro j h1 h2 h3; lia
     | succ m ih =>
       intro j h1 h2 h3
       have hN : ∀ j', j < j' → j' < x.ls.length → NextZ LG room dc x (KtCells t.regs.r14.toBitVec ∗ R) ra t j' T w v :=
-        fun j' h4 h5 => ih j' (by omega) (Nat.lt_trans h2 h4) h5
+        fun j' h4 h5 => ih j' (by lia) (Nat.lt_trans h2 h4) h5
       have hle := Nat.le_of_lt h2
       have hcar := z_carry_runs hk hLG hV hA.1 hA.2.1 hO w v hwv j h2 hN
       have hlam := hl w v hwv j hle fun h => hN _ (Nat.lt_succ_self _) h
       have hpi := hp w v hwv j hle fun h => hN _ (Nat.lt_succ_self _) h
       have hnx := fun p q => hO.next j p q h2 (Nat.le_of_lt h3)
       exact ⟨z_head_runs hk hLG hV hA.1 hA.2.1 hO w v hwv j hle hN, z_wrap_runs hk hLG hV hA.1 hA.2.1 hO w v hwv j h2 hN,
-        hlam, ql_wrap hk LG room dc x _ ra t 9 (by omega) (by omega) w v hwv hA.1 j hlam hcar hnx,
-        hpi, qp_wrap hk LG room dc x _ ra t 9 (by omega) (by omega) w v hwv hA.1 j hpi hcar hnx⟩
+        hlam, ql_wrap hk LG room dc x _ ra t 9 (by lia) (by lia) w v hwv hA.1 j hlam hcar hnx,
+        hpi, qp_wrap hk LG room dc x _ ra t 9 (by lia) (by lia) w v hwv hA.1 j hpi hcar hnx⟩
   exact fun j h1 h2 => h _ j (Nat.le_refl _) h1 h2
 
 /-- **THE LOOPS STAND WHEN THEIR LINES DO.** -/

@@ -103,7 +103,7 @@ theorem sim_words3 (v : NodeE) : 3 ≤ Node.words (.e v) := by
   cases v with
   | natLit w =>
     show 3 ≤ (if w < 2 ^ 64 then 3 else 5 + limbs w)
-    split <;> omega
+    split <;> lia
   | _ => first | exact Nat.le_refl 3 | exact Nat.le_succ 3
 
 /-- A live expression node that is not a 12-byte node lies inside the arena (its first six units: three words) and
@@ -114,11 +114,11 @@ theorem sim_span {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {i : 
   have hs := hok.wf2.span i ent he
   have hs2 : (i : Nat) + ent.node.units ≤ st.top := hs.2
   have h3 : 6 ≤ ent.node.units := by
-    rw [hnode]; unfold Node.units; rw [hsm]; have := sim_words3 v; simp only [Bool.false_eq_true, ↓reduceIte]; omega
+    rw [hnode]; unfold Node.units; rw [hsm]; have := sim_words3 v; simp only [Bool.false_eq_true, ↓reduceIte]; lia
   have := hok.wf2.top_le
   have := hok.wf2.cap_le
   rw [hok.arena.len]
-  constructor <;> omega
+  constructor <;> lia
 
 theorem sim_liveL_lt32 {st : Store} {h : Nat} (hwf : st.WF) (hl : LiveL st h) : h < 2 ^ 32 := by
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.1 hl
@@ -151,14 +151,14 @@ theorem sim_u64_pack {us : List (BitVec 32)} {j a b : Nat} (h : u64At us j = pac
   have h0 := (us.getD j 0).isLt
   have h1 := (us.getD (j + 1) 0).isLt
   constructor
-  · apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_ofNat]; omega
-  · apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_ofNat]; omega
+  · apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_ofNat]; lia
+  · apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_ofNat]; lia
 
 /-- A field half read as a unit (`movl c(%r15,%rbx,4), %eax`), zero-extended into the 64-bit register. -/
 theorem sim_unit_val {us : List (BitVec 32)} {j a : Nat} (hf : us.getD j 0 = BitVec.ofNat 32 a) (ha : a < 2 ^ 32) :
     (BitVec.setWidth 64 (us.getD j 0#32)).toNat = a := by
   rw [BitVec.toNat_setWidth, show (0#32 : BitVec 32) = 0 from rfl, hf, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! ## The size of a natural literal: the F_BIGNAT bit, the limb count -/
 
@@ -175,7 +175,7 @@ theorem sim_bit11 (w : BitVec 64) : (BitVec.setWidth 32 w &&& 2048#32 = 0#32) �
     rw [e1, e2] at h'
     simp only [Nat.testBit_eq_decide_div_mod_eq] at h'
     simp at h'
-    omega
+    lia
   · intro h
     apply BitVec.eq_of_toNat_eq
     apply Nat.eq_of_testBit_eq
@@ -185,10 +185,10 @@ theorem sim_bit11 (w : BitVec 64) : (BitVec.setWidth 32 w &&& 2048#32 = 0#32) �
     by_cases hi : i = 11
     · subst hi
       have : w.toNat.testBit 11 = false := by
-        rw [Nat.testBit_eq_decide_div_mod_eq]; simp; omega
+        rw [Nat.testBit_eq_decide_div_mod_eq]; simp; lia
       simp [this]
     · have : (2048 % 2 ^ 32).testBit i = false := by
-        rw [show (2048 % 2 ^ 32) = 2 ^ 11 by decide, Nat.testBit_two_pow]; simp; omega
+        rw [show (2048 % 2 ^ 32) = 2 ^ 11 by decide, Nat.testBit_two_pow]; simp; lia
       simp [this]
 
 /-- The F_BIGNAT test on the header UNIT (`testl $2048, 0(%r15,%rbx,4)`), as a field of `hdrAt`. -/
@@ -201,10 +201,10 @@ theorem sim_small_size {v : Nat} (h : v < 2 ^ 64) : ConLeche.Cached.natSizeBytes
   by_cases h0 : v = 0
   · subst h0; simp [Nat.log2_zero]
   · have := (Nat.log2_lt h0).2 h
-    omega
+    lia
 
 theorem sim_big_size {v : Nat} (h : 2 ^ 64 ≤ v) : ConLeche.Cached.natSizeBytes v = 8 * limbs v := by
-  have h0 : v ≠ 0 := by omega
+  have h0 : v ≠ 0 := by lia
   show 8 * (v.log2 / 64 + 1) = 8 * (if v = 0 then 0 else Nat.log2 v / 64 + 1)
   rw [ite_cond_eq_false _ _ (eq_false h0)]
 
@@ -365,11 +365,11 @@ theorem arm_facts {n : Nat} {y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W)
   obtain ⟨hsp, -, -, h14, h15, -, -, -, -, hentry, -⟩ := hpre
   obtain ⟨hS14, hB15, hal, hlim, harea, hlo, -⟩ := hentry
   have hb := bret_t_of_s hsp
-  have ht88 : 88 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; omega
+  have ht88 : 88 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo; lia
   have hsn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 88 := by rw [hsp]; exact bret_sub88 ht88
-  refine ⟨hb, ht88, hsn, by omega, by omega, ?_, by rw [h14, hS14], by rw [h15, hB15]⟩
-  have := harea.below (n := 96) (by unfold cStackSlack at hlo; omega)
-  rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 96 = s.regs.rsp.toBitVec - 8#64 by rw [hb]; bv_omega] at this
+  refine ⟨hb, ht88, hsn, by lia, by lia, ?_, by rw [h14, hS14], by rw [h15, hB15]⟩
+  have := harea.below (n := 96) (by unfold cStackSlack at hlo; lia)
+  rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 96 = s.regs.rsp.toBitVec - 8#64 by rw [hb]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
 
 theorem sim_end_any {m : DataMem} {P R X : SepProp} (hm : m ⊨ P) (he : P ⊢ R ∗ X) : m ⊨ anyHeap ∗ R :=
   SepProp.Satisfies.mono (SepProp.entails_trans he (by
@@ -423,7 +423,7 @@ theorem sort_region {k : Nat} (hk : XInfixAt InferBody.code k) {nd1 nd2 : Nat}
   case hn => exact hφt
   case htop => exact hφt
   case hlo => exact hlo
-  case hneed => show y.lo.toNat + nd1 + 8 ≤ s.regs.rsp.toBitVec.toNat; unfold cStackSlack at hn1 hlo'; omega
+  case hneed => show y.lo.toNat + nd1 + 8 ≤ s.regs.rsp.toBitVec.toNat; unfold cStackSlack at hn1 hlo'; lia
   case hacc => exact hacc
   case hxacc => trivial
   case harea => exact harea8
@@ -449,10 +449,10 @@ theorem sort_region {k : Nat} (hk : XInfixAt InferBody.code k) {nd1 nd2 : Nat}
     case h15 => exact hB.symm
     case hregs => exact ⟨zx32 hr1 hv132, hl1⟩
     case hrep => exact hrep1
-    case hn => show φ1 ≤ fuelTop; omega
-    case htop => show φ1 ≤ fuelTop; omega
+    case hn => show φ1 ≤ fuelTop; lia
+    case htop => show φ1 ≤ fuelTop; lia
     case hlo => exact hlo
-    case hneed => show y.lo.toNat + nd2 + 8 ≤ s.regs.rsp.toBitVec.toNat; unfold cStackSlack at hn2 hlo'; omega
+    case hneed => show y.lo.toNat + nd2 + 8 ≤ s.regs.rsp.toBitVec.toNat; unfold cStackSlack at hn2 hlo'; lia
     case hacc => exact hacc.of_geom hgeo1
     case hxacc => trivial
     case harea => exact harea8
@@ -470,7 +470,7 @@ theorem sort_region {k : Nat} (hk : XInfixAt InferBody.code k) {nd1 nd2 : Nat}
       xrun hk stops ["infer_body__ret"]
       refine to_ret L W K hk (fun _ h => Or.inl h) v2 σ2 x2 φ2
         ⟨hsp, rfl, hkept, h14, h15, hr2, hentry, (bm_sort L K hview).trans ((RM.bind_ok hm1').trans hm2'), hl2,
-          hrep2, hgeo1.trans hgeo2, hext1.trans hext2, by omega, (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext1 hext2 hext1_pk hext2_pk)⟩ ?_
+          hrep2, hgeo1.trans hgeo2, hext1.trans hext2, by lia, (ConLecheX86.F2.Prove.F7.KPadsKept.trans hext1 hext2 hext1_pk hext2_pk)⟩ ?_
       intro m hm
       simp only [RetMem]
       rw [bret_frame_rel hb, ← hsp]
@@ -592,7 +592,7 @@ theorem strlit_region {k : Nat} (hk : XInfixAt InferBody.code k) {nd : Nat}
   case hn => exact hφt
   case htop => exact hφt
   case hlo => exact hlo
-  case hneed => show y.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat; unfold cStackSlack at hnd hlo'; omega
+  case hneed => show y.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat; unfold cStackSlack at hnd hlo'; lia
   case hacc => exact hacc
   case hxacc => trivial
   case harea => exact harea8
@@ -637,15 +637,15 @@ theorem sim_span_big {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {
     rw [hnode]
     have hw : 5 ≤ Node.words (.e (.natLit v)) := by
       show 5 ≤ (if v < 2 ^ 64 then 3 else 5 + limbs v)
-      rw [ite_cond_eq_false _ _ (eq_false (by omega))]
-      omega
+      rw [ite_cond_eq_false _ _ (eq_false (by lia))]
+      lia
     unfold Node.units
     rw [show Node.small (.e (.natLit v)) = false from rfl]
     simp only [Bool.false_eq_true, ↓reduceIte]
-    omega
+    lia
   have := hok.wf2.top_le
   rw [hok.arena.len]
-  omega
+  lia
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 16000000 in
@@ -677,7 +677,7 @@ theorem natlit_region {k : Nat} (hk : XInfixAt InferBody.code k) {nd : Nat}
   case hn => exact hφt
   case htop => exact hφt
   case hlo => exact hlo
-  case hneed => show y.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat; unfold cStackSlack at hnd hlo'; omega
+  case hneed => show y.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat; unfold cStackSlack at hnd hlo'; lia
   case hacc => exact hacc
   case hxacc => trivial
   case harea => exact harea8
@@ -709,7 +709,7 @@ theorem natlit_region {k : Nat} (hk : XInfixAt InferBody.code k) {nd : Nat}
     rw [hS, hB]
     xnormt
     refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x1.img.us) (by xent) hBw (fun hUl => ?_)
-    obtain ⟨rl0, al0⟩ := hUl.unit0 s.regs.rbx.toBitVec (by rw [hbx]; omega)
+    obtain ⟨rl0, al0⟩ := hUl.unit0 s.regs.rbx.toBitVec (by rw [hbx]; lia)
     by_cases hbig : 2 ^ 64 ≤ v
     ·
       have hi5 := sim_span_big hrep1.1 hview1 hbig
@@ -718,7 +718,7 @@ theorem natlit_region {k : Nat} (hk : XInfixAt InferBody.code k) {nd : Nat}
         intro he
         have h0 := (sim_bit11u _).1 he
         have := hnb ▸ hbig
-        omega
+        lia
       have hgv : genVar (.e (.natLit v)) = true := decide_eq_true hbig
       have hck := hpay.key2 _ _ hnode1 hgv
       have hk4 : u64At x1.img.us (y.a.i + 8) = BitVec.ofNat 64 (limbs v) := hck 0 (Nat.succ_pos _)
@@ -728,7 +728,7 @@ theorem natlit_region {k : Nat} (hk : XInfixAt InferBody.code k) {nd : Nat}
       rotate_left 1
       · exact absurd (by assumption) hbit1
       clear rl0 al0
-      obtain ⟨rl8, al8⟩ := hUl.pair s.regs.rbx.toBitVec 32 8 rfl (by rw [hbx]; omega)
+      obtain ⟨rl8, al8⟩ := hUl.pair s.regs.rbx.toBitVec 32 8 rfl (by rw [hbx]; lia)
       xstep 4
       rotate_left 1
       clear rl8 al8 hUl
@@ -750,13 +750,13 @@ theorem natlit_region {k : Nat} (hk : XInfixAt InferBody.code k) {nd : Nat}
         have hle : 8 * limbs v ≤ 134217728 := by
           simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_shiftLeft, BitVec.toNat_ofNat,
             Nat.shiftLeft_eq] at hc
-          omega
+          lia
         have hsz : ¬ ConLeche.Cached.natSizeBytes v > σ1.maxNatSize := by
           rw [sim_big_size hbig, hmx1]
           show ¬ 8 * limbs v > 134217728
-          omega
+          lia
         refine to_ret L W K hk (fun _ h => Or.inl h) (x1.hs.getD 69 0).toNat σ1 x1 φ1
-          ⟨hsp, rfl, hkept, h14, h15, sim_h82 (by omega), hentry,
+          ⟨hsp, rfl, hkept, h14, h15, sim_h82 (by lia), hentry,
             bm_simple L K hview (by simp [tagOf]) (fun _ => io_natLit hview) (fun _ k => ib_natLitS k hview hm1' hsz (hIH.nat σ1 rfl))
               (fun k => ib_natLit k hview hm1' hsz (hIH.nat σ1 rfl)),
             hIH.liveNat, hrep1, hgeo1, hext1, hφ1', hext1_pk⟩ ?_
@@ -767,12 +767,12 @@ theorem natlit_region {k : Nat} (hk : XInfixAt InferBody.code k) {nd : Nat}
         rw [hS, hB]
         xsep hm
     ·
-      have hsmall : v < 2 ^ 64 := by omega
+      have hsmall : v < 2 ^ 64 := by lia
       have hbit0 : x1.img.us.getD s.regs.rbx.toBitVec.toNat 0#32 &&& 2048#32 = 0#32 := by
         rw [hbx]
         apply (sim_bit11u _).2
         have : ¬ (fld ((x1.img.us.getD y.a.i 0#32).setWidth 64) 11 1 = 1) := fun h => hbig (hnb ▸ h)
-        omega
+        lia
       clear hm1 hm1' hview hview1 hmx1 hpay hnode1 hnb hmx hH hHl hlq hlo_
       xstep 4
       rotate_left 2
@@ -789,7 +789,7 @@ theorem natlit_region {k : Nat} (hk : XInfixAt InferBody.code k) {nd : Nat}
         have hsz : ¬ ConLeche.Cached.natSizeBytes v > σ1.maxNatSize := by
           rw [sim_small_size hsmall, hmx1]; decide
         refine to_ret L W K hk (fun _ h => Or.inl h) (x1.hs.getD 69 0).toNat σ1 x1 φ1
-          ⟨hsp, rfl, hkept, h14, h15, sim_h82 (by omega), hentry,
+          ⟨hsp, rfl, hkept, h14, h15, sim_h82 (by lia), hentry,
             bm_simple L K hview (by simp [tagOf]) (fun _ => io_natLit hview) (fun _ k => ib_natLitS k hview hm1' hsz (hIH.nat σ1 rfl))
               (fun k => ib_natLit k hview hm1' hsz (hIH.nat σ1 rfl)),
             hIH.liveNat, hrep1, hgeo1, hext1, hφ1', hext1_pk⟩ ?_

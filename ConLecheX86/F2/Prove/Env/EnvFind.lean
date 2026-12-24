@@ -88,7 +88,7 @@ theorem ef_ret {x : FindArgs} {R : SepProp} {ra : Int64} {t st : MachineData} (f
         FuelCell t.regs.r14.toBitVec f') ∗ R)) :
     envFindC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [envFindC, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   refine SepProp.Satisfies.mono
     (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.sepConj_mono_left ?_)) hm
@@ -117,7 +117,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : FindArgs) (R : SepProp) (r
   have hnw := name_word_lt_nat hok hnv
   have hn0 := name_pos_nat hok hnv
   have hcap := ws_cap_nat hok
-  have hdi4 : s.regs.rdi.toBitVec.toNat + 4 < x.img.us.length := by omega
+  have hdi4 : s.regs.rdi.toBitVec.toNat + 4 < x.img.us.length := by lia
   xrun hk
   ·
     have hne : (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 4) 0#32 == 0#32) = false := by assumption
@@ -140,7 +140,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : FindArgs) (R : SepProp) (r
     have hz' := hz
     rw [hdi] at hz'
     have hw : nw x.img.us x.n = 0 := by rw [nw_toNat]; exact u32_eq_zero hz'
-    have hN0 : x.e.n = 0 := ofNat_eq_zero hN (by have := hrep.n_le; simp only [COVL] at this; omega)
+    have hN0 : x.e.n = 0 := ofNat_eq_zero hN (by have := hrep.n_le; simp only [COVL] at this; lia)
     have hfv := findV_Z hrep hnv hw hN0
     xend
     refine ef_ret x.f (Nat.le_refl _) (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf
@@ -184,7 +184,7 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (x : FindArgs) (R : SepProp) (r
   have hn32 := name_lt32_nat hok hnv
   have hnz0 := name_ne_zero_nat hok hnv
   have hidx : (s.regs.rcx.toBitVec * 8#64).toNat / 8 = chain x.n d :=
-    idx0 hcx (by have := chain_lt x.n d; simp only [SLOTS] at this; omega)
+    idx0 hcx (by have := chain_lt x.n d; simp only [SLOTS] at this; lia)
   have h14 := hsaved.2.2.2.2.1
   have h15 := hsaved.2.2.2.2.2
   xrun hk
@@ -207,17 +207,17 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (x : FindArgs) (R : SepProp) (r
       intro h; rw [(low_eq_iff hdi hn32).mpr h] at hne; simp at hne
     have hf1 : 1 ≤ f := by
       refine Nat.le_of_not_lt fun h => ?_
-      have h0 : f = 0 := by omega
+      have h0 : f = 0 := by lia
       subst h0; exact absurd hcf (by decide)
     xcut (.probe (d + 1) (f - 1))
     · exact ⟨⟨hsp, hsaved, hdf, hkept, hdit, h9, h10, h11, hdi, hsi, slot_succ_toNat hcx, hax, hdx,
-        hvis.succ h1 h2, by omega⟩, ⟨hok, hrep, ⟨v, hnv⟩, hw, hf64⟩,
+        hvis.succ h1 h2, by lia⟩, ⟨hok, hrep, ⟨v, hnv⟩, hw, hf64⟩,
         ⟨hwS, hwB, hwA, hwL, hwP⟩, ⟨hwE, hwO, hwM, hwR⟩, hrS⟩
-    · rw [fuel_dec hf1 (by omega), hsi] at hm
+    · rw [fuel_dec hf1 (by lia), hsi] at hm
       simp only [StoreCells2, HotCellsApp2, HotCells, EnvCells, FuelCell]
       xsep hm
     · show f - 1 < f
-      omega
+      lia
   ·
     have hz : x.e.mws.getD (BitVec.toNat (s.regs.rcx.toBitVec * 8#64) / 8) 0#64 = 0#64 := by assumption
     rw [hidx] at hz
@@ -253,7 +253,7 @@ the two regions. -/
 theorem envFind_meets_code {k : Nat} (hk : XInfixAt code k) :
     envFindC.Meets 0 (Kraken.Labels.label! "env_find") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label
     (fun | .entry => r_entry hk x R ra t | .probe d f => r_probe hk x R ra t d f)

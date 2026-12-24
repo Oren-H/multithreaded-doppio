@@ -21,7 +21,7 @@ theorem subk_add {T : BitVec 64} {a k b : Nat} (h : b + k = a) (ha : a < 2 ^ 64)
   apply BitVec.eq_of_toNat_eq
   have hT := T.isLt
   simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- The 56 bytes below `T`: the 24-byte frame (8, 8, 4, 4), the four pushed words, the area below. -/
@@ -31,22 +31,22 @@ theorem stack56 {lo T : BitVec 64} (h : lo.toNat + 56 ≤ T.toNat) :
       memRegion (T - 32#64) 8 ∗ memRegion (T - 24#64) 8 ∗ memRegion (T - 16#64) 8 ∗ memRegion (T - 8#64) 8 ∗
       memRegion lo ((T - 56#64).toNat - lo.toNat) := by
   have hT := T.isLt
-  have e56 : (T - 56#64).toNat = T.toNat - 56 := toNat_subk (a := 56) (by omega)
+  have e56 : (T - 56#64).toNat = T.toNat - 56 := toNat_subk (a := 56) (by lia)
   rw [memRegion_split_below (n := 56) h, e56]
   have s1 : memRegion (T - 56#64) 56 = memRegion (T - 56#64) 8 ∗ memRegion (T - 56#64 + BitVec.ofNat 64 8) 48 :=
-    memRegion_split _ 8 48 (by omega)
+    memRegion_split _ 8 48 (by lia)
   have s2 : memRegion (T - 48#64) 48 = memRegion (T - 48#64) 8 ∗ memRegion (T - 48#64 + BitVec.ofNat 64 8) 40 :=
-    memRegion_split _ 8 40 (by omega)
+    memRegion_split _ 8 40 (by lia)
   have s3 : memRegion (T - 40#64) 40 = memRegion (T - 40#64) 4 ∗ memRegion (T - 40#64 + BitVec.ofNat 64 4) 36 :=
-    memRegion_split _ 4 36 (by omega)
+    memRegion_split _ 4 36 (by lia)
   have s4 : memRegion (T - 36#64) 36 = memRegion (T - 36#64) 4 ∗ memRegion (T - 36#64 + BitVec.ofNat 64 4) 32 :=
-    memRegion_split _ 4 32 (by omega)
+    memRegion_split _ 4 32 (by lia)
   have s5 : memRegion (T - 32#64) 32 = memRegion (T - 32#64) 8 ∗ memRegion (T - 32#64 + BitVec.ofNat 64 8) 24 :=
-    memRegion_split _ 8 24 (by omega)
+    memRegion_split _ 8 24 (by lia)
   have s6 : memRegion (T - 24#64) 24 = memRegion (T - 24#64) 8 ∗ memRegion (T - 24#64 + BitVec.ofNat 64 8) 16 :=
-    memRegion_split _ 8 16 (by omega)
+    memRegion_split _ 8 16 (by lia)
   have s7 : memRegion (T - 16#64) 16 = memRegion (T - 16#64) 8 ∗ memRegion (T - 16#64 + BitVec.ofNat 64 8) 8 :=
-    memRegion_split _ 8 8 (by omega)
+    memRegion_split _ 8 8 (by lia)
   rw [subk_add (a := 56) (k := 8) (b := 48) rfl (by decide)] at s1
   rw [subk_add (a := 48) (k := 8) (b := 40) rfl (by decide)] at s2
   rw [subk_add (a := 40) (k := 4) (b := 36) rfl (by decide)] at s3

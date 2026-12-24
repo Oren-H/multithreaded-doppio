@@ -20,7 +20,7 @@ open ConLecheX86.F2.Prove.F7.Mask (maskC MaskMeets YBelow)
 /-- A small count less one, in a 32-bit register. -/
 theorem count32 {r : BitVec 64} {i : Nat} (h : r.toNat = i + 1) (hi : i < 2 ^ 31) : (BitVec.setWidth 64 (BitVec.setWidth 32 r - 1#32)).toNat = i := by
   rw [BitVec.toNat_setWidth, BitVec.toNat_sub, BitVec.toNat_setWidth, h, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- A row of at most six numbers below 16 and its stop bit take 25 bits. -/
 theorem packR_lt {r : List Nat} (hl : r.length ≤ 6) (hr : ∀ j ∈ r, j < 16) : packR r < 2 ^ 32 := by
@@ -32,23 +32,23 @@ theorem packR_lt {r : List Nat} (hl : r.length ≤ 6) (hr : ∀ j ∈ r, j < 16)
       intro hr
       have h1 := hr j (by simp)
       have h2 := ih fun j hj => hr j (by simp [hj])
-      rw [packR_cons, List.length_cons, Nat.pow_succ]; omega
+      rw [packR_cons, List.length_cons, Nat.pow_succ]; lia
   have h1 := h r hr
   have h2 : 16 ^ r.length ≤ 16 ^ 6 := Nat.pow_le_pow_right (by decide) hl
   have h3 : (16 : Nat) ^ 6 = 2 ^ 24 := by decide
-  omega
+  lia
 
 /-- **The stop bit over the row's 24 bits**, as the text puts it: `C` is the count, `A` the row's number. -/
 theorem stop_bits {A C : BitVec 32} {y c : Nat} (hA : A.toNat = y) (hC : C.toNat = c) (hc : c ≤ 6) (hz : y % 2 ^ 24 < 2 ^ (4 * c)) :
     (BitVec.setWidth 64 (1#32 <<< ((BitVec.extractLsb' 0 8 (BitVec.setWidth 64 (C <<< 2))).toNat &&& 31) ||| (A &&& 16777215#32))).toNat = y % 2 ^ 24 + 2 ^ (4 * c) := by
   have h1 : (BitVec.extractLsb' 0 8 (BitVec.setWidth 64 (C <<< 2))).toNat = 4 * c := by
-    rw [BitVec.extractLsb'_toNat, Nat.shiftRight_zero, BitVec.toNat_setWidth, BitVec.toNat_shiftLeft, hC, Nat.shiftLeft_eq]; omega
+    rw [BitVec.extractLsb'_toNat, Nat.shiftRight_zero, BitVec.toNat_setWidth, BitVec.toNat_shiftLeft, hC, Nat.shiftLeft_eq]; lia
   have h2 : 4 * c &&& 31 = 4 * c := by
-    rw [show (31 : Nat) = 2 ^ 5 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod]; omega
+    rw [show (31 : Nat) = 2 ^ 5 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod]; lia
   have h3 : (1#32 <<< (4 * c)).toNat = 2 ^ (4 * c) := by
-    have : 2 ^ (4 * c) ≤ 2 ^ 24 := Nat.pow_le_pow_right (by decide) (by omega)
+    have : 2 ^ (4 * c) ≤ 2 ^ 24 := Nat.pow_le_pow_right (by decide) (by lia)
     rw [BitVec.toNat_shiftLeft, Nat.shiftLeft_eq, show (1#32 : BitVec 32).toNat = 1 from rfl, Nat.one_mul]
-    exact Nat.mod_eq_of_lt (by omega)
+    exact Nat.mod_eq_of_lt (by lia)
   have h4 : (A &&& 16777215#32).toNat = y % 2 ^ 24 := by
     rw [BitVec.toNat_and, hA, show (16777215#32 : BitVec 32).toNat = 2 ^ 24 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod]
   have h5 := Nat.two_pow_add_eq_or_of_lt hz 1
@@ -72,16 +72,16 @@ theorem r_bitw (hwf : x.σ.store.WF) (q : Pf) (g : Sf V) (w j i a b : Nat) (r : 
   obtain ⟨hrsp, hdf, hkept, hr14, hr15, h14, h15, h12, hal, hlim, harea, hrr, hww, hlo, hφn, hφt, hφx, hrep, hacc, hG, hX, hpk⟩ := hP0
   have hok := hrep.1
   have hcap : g.xi.img.us.length ≤ 2 ^ 32 := by rw [hok.arena.len]; exact hok.wf2.cap_le
-  obtain ⟨i, rfl⟩ : ∃ i', i = i' + 1 := ⟨i - 1, by omega⟩
-  obtain ⟨f1, a1, hDa', -, hca, hza, -⟩ := hDa.units (m := q.m + j + 1 + i) hwf (by omega) hX hok
-  obtain ⟨f2, a2, hDb', -, hcb, hzb, -⟩ := hDb.units (m := q.m + j + 1 + i) hwf (by have := hc.2.1; omega) hX hok
+  obtain ⟨i, rfl⟩ : ∃ i', i = i' + 1 := ⟨i - 1, by lia⟩
+  obtain ⟨f1, a1, hDa', -, hca, hza, -⟩ := hDa.units (m := q.m + j + 1 + i) hwf (by lia) hX hok
+  obtain ⟨f2, a2, hDb', -, hcb, hzb, -⟩ := hDb.units (m := q.m + j + 1 + i) hwf (by have := hc.2.1; lia) hX hok
   have hB : RdOK s.regs.r15.toBitVec (4 * g.xi.img.us.length) := by rw [h15]; exact hP.kacc.1.2.1
-  have hi1 : s.regs.rcx.toBitVec.toNat + 1 < g.xi.img.us.length := by omega
-  have hi2 : s.regs.rdx.toBitVec.toNat + 1 < g.xi.img.us.length := by omega
+  have hi1 : s.regs.rcx.toBitVec.toNat + 1 < g.xi.img.us.length := by lia
+  have hi2 : s.regs.rdx.toBitVec.toNat + 1 < g.xi.img.us.length := by lia
   rw [← hcx] at hza
   rw [← hdx] at hzb
   have hc4 := hc.2.2.2
-  have hax1 := count32 hax (by omega)
+  have hax1 := count32 hax (by lia)
   simp only [MemS]
   rw [kc_split, ← h15]
   xrun hk
@@ -93,7 +93,7 @@ theorem r_bitw (hwf : x.σ.store.WF) (q : Pf) (g : Sf V) (w j i a b : Nat) (r : 
         cases h1
       · exact h
     xcut (.bitw q g w j i f1 f2 r)
-    · exact ⟨⟨hP.same, hc, hfw, hbx⟩, h13, hl, hbp, by omega, hrow, hj, hi0, hax1, hza, hzb, by omega, hDa', hDb', hM⟩
+    · exact ⟨⟨hP.same, hc, hfw, hbx⟩, h13, hl, hbp, by lia, hrow, hj, hi0, hax1, hza, hzb, by lia, hDa', hDb', hM⟩
     · simp only [MemS]; rw [kc_split, ← h15]; xsep hm
     · exact Nat.lt_succ_self _
   ·
@@ -102,10 +102,10 @@ theorem r_bitw (hwf : x.σ.store.WF) (q : Pf) (g : Sf V) (w j i a b : Nat) (r : 
       have := congrArg BitVec.toNat h1
       rw [BitVec.toNat_setWidth, hax] at this
       simp only [BitVec.toNat_ofNat] at this
-      omega
+      lia
     subst hi0
     xcut (.bitat q g w j f1 f2 r)
-    · exact ⟨⟨hP.same, hc, hfw, hbx⟩, h13, hl, hbp, by omega, hrow, hj, hza, hzb, hDa', hDb', hM⟩
+    · exact ⟨⟨hP.same, hc, hfw, hbx⟩, h13, hl, hbp, by lia, hrow, hj, hza, hzb, hDa', hDb', hM⟩
     · simp only [MemS]; rw [kc_split, ← h15]; xsep hm
     · exact Nat.lt_succ_of_le (Nat.le_refl _)
 
@@ -121,7 +121,7 @@ theorem r_bit (q : Pf) (g : Sf V) (w : Nat) (r : List Nat) (hla : LiveE x.σ.sto
   have ha32 : x.a.a < 2 ^ 32 := hla.lt32 hwf
   have hc2 := hc.2.1
   have hc4 := hc.2.2.2
-  have hpl : packR r < 2 ^ 32 := packR_lt hr6 fun j hj => by have := hrow j hj; omega
+  have hpl : packR r < 2 ^ 32 := packR_lt hr6 fun j hj => by have := hrow j hj; lia
   simp only [MemS, Fr]
   xstep 3
   ·
@@ -145,14 +145,14 @@ theorem r_bit (q : Pf) (g : Sf V) (w : Nat) (r : List Nat) (hla : LiveE x.σ.sto
     | cons j r' => exact ⟨j, r', rfl⟩
   have hj : j < as.length - q.m := hrow j (by simp)
   have hr6' : r.length + 1 ≤ 6 := hr6
-  obtain ⟨hp1, hp2⟩ := packR_step (r := r) (show j < 16 by omega)
+  obtain ⟨hp1, hp2⟩ := packR_step (r := r) (show j < 16 by lia)
   have hTa : Down V x as (q.m + j + 1 + (as.length - q.m - 1 - j)) x.a.a :=
-    ⟨hla, by rw [show q.m + j + 1 + (as.length - q.m - 1 - j) = as.length by omega, List.take_length]; exact haa⟩
+    ⟨hla, by rw [show q.m + j + 1 + (as.length - q.m - 1 - j) = as.length by lia, List.take_length]; exact haa⟩
   have hTb : Down V x bs (q.m + j + 1 + (as.length - q.m - 1 - j)) x.a.b :=
-    ⟨hlb, by rw [show q.m + j + 1 + (as.length - q.m - 1 - j) = bs.length by omega, List.take_length]; exact hab⟩
+    ⟨hlb, by rw [show q.m + j + 1 + (as.length - q.m - 1 - j) = bs.length by lia, List.take_length]; exact hab⟩
   have hf15 : (BitVec.setWidth 32 s.regs.rbp.toBitVec &&& 15#32).toNat = j := (first_bits hbp hpl).trans hp1
   have hE : (BitVec.setWidth 32 g.fw - 1#32 - (BitVec.setWidth 32 s.regs.rbp.toBitVec &&& 15#32)).toNat = as.length - q.m - 1 - j := by
-    rw [BitVec.toNat_sub, BitVec.toNat_sub, hf15, hfw.1, BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_sub, BitVec.toNat_sub, hf15, hfw.1, BitVec.toNat_ofNat]; lia
   have hE64 : (BitVec.setWidth 64 (BitVec.setWidth 32 g.fw - 1#32 - (BitVec.setWidth 32 s.regs.rbp.toBitVec &&& 15#32))).toNat = as.length - q.m - 1 - j := (ProjField.zx32 _).trans hE
   have hR : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rbp.toBitVec >>> 4)).toNat = packR r := by
     rw [ProjField.zx32, BitVec.toNat_ushiftRight, BitVec.toNat_setWidth, hbp, Nat.mod_eq_of_lt hpl, Nat.shiftRight_eq_div_pow]; exact hp2
@@ -166,10 +166,10 @@ theorem r_bit (q : Pf) (g : Sf V) (w : Nat) (r : List Nat) (hla : LiveE x.σ.sto
     have h3 : as.length - q.m - 1 - j = 0 := by rw [← hE, h2]; rfl
     rw [h3] at hTa hTb
     xcut (.bitat q g w j x.a.a x.a.b r)
-    · exact ⟨⟨hP.same, hc, hfw, hbx⟩, h13, hl, hR, by omega, hrow', hj, hcx, hdx, hTa, hTb, hM⟩
+    · exact ⟨⟨hP.same, hc, hfw, hbx⟩, h13, hl, hR, by lia, hrow', hj, hcx, hdx, hTa, hTb, hM⟩
     · simp only [MemS, Fr]; xsep hm
     · show 2 ^ 18 + 64 * r.length + 2 < 2 ^ 18 + 64 * (r.length + 1)
-      omega
+      lia
   ·
     rename_i h2
     have h3 : 1 ≤ as.length - q.m - 1 - j := by
@@ -178,10 +178,10 @@ theorem r_bit (q : Pf) (g : Sf V) (w : Nat) (r : List Nat) (hla : LiveE x.σ.sto
         cases h2
       · exact h
     xcut (.bitw q g w j (as.length - q.m - 1 - j) x.a.a x.a.b r)
-    · exact ⟨⟨hP.same, hc, hfw, hbx⟩, h13, hl, hR, by omega, hrow', hj, h3, hE64, hcx, hdx, by omega, hTa, hTb, hM⟩
+    · exact ⟨⟨hP.same, hc, hfw, hbx⟩, h13, hl, hR, by lia, hrow', hj, h3, hE64, hcx, hdx, by lia, hTa, hTb, hM⟩
     · simp only [MemS, Fr]; xsep hm
     · show 2 ^ 18 + 64 * r.length + 2 + (as.length - q.m - 1 - j) < 2 ^ 18 + 64 * (r.length + 1)
-      omega
+      lia
 
 set_option maxHeartbeats 8000000 in
 theorem r_bitat (hdq : (defeqC V K n).Meets 0 (Kraken.Labels.label! "defeq")) (hwf : x.σ.store.WF) (q : Pf) (g : Sf V) (w j a b : Nat) (r : List Nat) :
@@ -194,12 +194,12 @@ theorem r_bitat (hdq : (defeqC V K n).Meets 0 (Kraken.Labels.label! "defeq")) (h
   have hok := hrep.1
   have hcap : g.xi.img.us.length ≤ 2 ^ 32 := by rw [hok.arena.len]; exact hok.wf2.cap_le
   have hc2 := hc.2.1
-  obtain ⟨f1, u, -, hua, hca, -, hz1, hy1, hlu, hu32⟩ := hDa.units (m := q.m + j) hwf (by omega) hX hok
-  obtain ⟨f2, v, -, hvb, hcb, -, hz2, hy2, hlv, hv32⟩ := hDb.units (m := q.m + j) hwf (by omega) hX hok
+  obtain ⟨f1, u, -, hua, hca, -, hz1, hy1, hlu, hu32⟩ := hDa.units (m := q.m + j) hwf (by lia) hX hok
+  obtain ⟨f2, v, -, hvb, hcb, -, hz2, hy2, hlv, hv32⟩ := hDb.units (m := q.m + j) hwf (by lia) hX hok
   have hzip := pair_get hua hvb
   have hB : RdOK s.regs.r15.toBitVec (4 * g.xi.img.us.length) := by rw [h15]; exact hP.kacc.1.2.1
-  have hi1 : s.regs.rcx.toBitVec.toNat + 2 < g.xi.img.us.length := by omega
-  have hi2 : s.regs.rdx.toBitVec.toNat + 2 < g.xi.img.us.length := by omega
+  have hi1 : s.regs.rcx.toBitVec.toNat + 2 < g.xi.img.us.length := by lia
+  have hi2 : s.regs.rdx.toBitVec.toNat + 2 < g.xi.img.us.length := by lia
   have hw32 : w < 2 ^ 32 := hl.lt32 hok.wf
   rw [← hcx] at hz1 hy1
   rw [← hdx] at hz2 hy2
@@ -211,10 +211,10 @@ theorem r_bitat (hdq : (defeqC V K n).Meets 0 (Kraken.Labels.label! "defeq")) (h
     have huv : u = v := by rw [← hy1, ← hy2, h1]
     subst huv
     xcut (.bit q g w r)
-    · exact ⟨⟨hP.same, hc, hfw, hbx⟩, h13, hl, hbp, by omega, hrow, by rw [hM]; exact bit_eq hzip⟩
+    · exact ⟨⟨hP.same, hc, hfw, hbx⟩, h13, hl, hbp, by lia, hrow, by rw [hM]; exact bit_eq hzip⟩
     · simp only [MemS]; rw [kc_split, ← h15]; xsep hm
     · show 2 ^ 18 + 64 * r.length < 2 ^ 18 + 64 * r.length + 2
-      omega
+      lia
   rename_i h1
   have hne : u ≠ v := by
     rintro rfl
@@ -232,7 +232,7 @@ theorem r_bitat (hdq : (defeqC V K n).Meets 0 (Kraken.Labels.label! "defeq")) (h
   case hn => exact hφn
   case htop => exact hφt
   case hlo => exact hlo
-  case hneed => show x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; have : cStackSlack = 331776 := rfl; omega
+  case hneed => show x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; have : cStackSlack = 331776 := rfl; lia
   case hacc => exact hP.kacc
   case hxacc => trivial
   case harea => exact harea
@@ -257,10 +257,10 @@ theorem r_bitat (hdq : (defeqC V K n).Meets 0 (Kraken.Labels.label! "defeq")) (h
         exact absurd hz (by decide)
     subst hr
     xcut (.bit q { g with σ := σ1, xi := x1, φ := φ1 } w r)
-    · exact ⟨⟨hP1.same, hc, hfw, hbx⟩, h13, hl.ext hext1, hbp, by omega, hrow, by rw [hM]; exact bit_yes hzip hne hm1⟩
+    · exact ⟨⟨hP1.same, hc, hfw, hbx⟩, h13, hl.ext hext1, hbp, by lia, hrow, by rw [hM]; exact bit_yes hzip hne hm1⟩
     · simp only [MemS]; xsep hm
     · show 2 ^ 18 + 64 * r.length < 2 ^ 18 + 64 * r.length + 2
-      omega
+      lia
   ·
     rename_i hz
     have hr : v1 = false := by
@@ -275,7 +275,7 @@ theorem r_bitat (hdq : (defeqC V K n).Meets 0 (Kraken.Labels.label! "defeq")) (h
     · exact ⟨⟨hP1.same, hc, hfw, hbx⟩, zx h13 hw32, h13, hl.ext hext1, hl.ext hext1, by rw [hM]; exact bit_no hzip hne hm1⟩
     · simp only [MemS]; xsep hm
     · show 2 ^ 17 < 2 ^ 18 + 64 * r.length + 2
-      omega
+      lia
 
 set_option maxHeartbeats 8000000 in
 omit V x in
@@ -347,7 +347,7 @@ theorem r_mask (W : KView) (x : KArgs (KView.withEnv W) PA) {nk : Nat} (hnk : nk
       rwa [BitVec.toNat_ofNat, Nat.mod_eq_of_lt h4] at h3
     rw [he, List.eq_nil_of_length_eq_zero (hovl.trans h2)]; rfl
   clear h0 h1
-  xcallK (hmk (as.length - q.m) (by omega) (by omega)) with (ConLecheX86.F2.Prove.F7.KArgs.next (KView.withEnv W) x g.xi g.σ g.φ (w : Handle)) (frame := F1)
+  xcallK (hmk (as.length - q.m) (by lia) (by lia)) with (ConLecheX86.F2.Prove.F7.KArgs.next (KView.withEnv W) x g.xi g.σ g.φ (w : Handle)) (frame := F1)
   case hmem =>
     simp only [KAt, KCells, StoreCells2, KnotWords, LimitCell, FuelCell, TowerCell]
     rw [show (KView.withEnv W).envCells x.S x.B g.xi.env = Env.EnvCells x.S g.xi.env from rfl]
@@ -361,7 +361,7 @@ theorem r_mask (W : KView) (x : KArgs (KView.withEnv W) PA) {nk : Nat} (hnk : nk
   case hn => exact hφt
   case htop => exact hφt
   case hlo => exact hlo
-  case hneed => show x.lo.toNat + nk + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show x.lo.toNat + nk + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hP.kacc
   case hxacc => trivial
   case harea => exact harea
@@ -404,7 +404,7 @@ theorem r_mask (W : KView) (x : KArgs (KView.withEnv W) PA) {nk : Nat} (hnk : nk
     · exact ⟨⟨hP2.same, hc, hfw, hbx⟩, h13, hl.ext hext1, hst, hl6, hlM, by rw [hM]; exact mask_some hon (by rw [hlen]; exact hm1) hr⟩
     · simp only [MemS, Fr]; xsep hm
     · show 2 ^ 18 + 64 * r.length < 2 ^ 19
-      omega
+      lia
 
 end Regions
 

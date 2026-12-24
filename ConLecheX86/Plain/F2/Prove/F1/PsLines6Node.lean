@@ -29,10 +29,10 @@ theorem kid_top {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : N
   have h2 := hok.top
   have h5 : 3 ≤ ent.node.units := by
     unfold Node.units; split
-    · omega
-    · have := two_le_words ent.node; omega
+    · lia
+    · have := two_le_words ent.node; lia
   simp only [Handle] at h1
-  omega
+  lia
 
 /-- The stores of an application behind `r11`. -/
 def c_mk : Program := ⸨prog|
@@ -74,9 +74,9 @@ theorem mk_wpS {rest : Program} {Q : MachineData → Prop} {E : Int64 → Machin
   have hlimw : img.limit = img.us.length := hok.limit.trans hok.arena.len.symm
   have hpow : img.tapp.n ≤ 2 ^ 56 := Nat.pow_le_pow_right (by decide) hok.tapp.lg_le
   have hl := hok.tapp.limit_lt
-  have htop3 : img.top + 3 ≤ img.us.length := by omega
+  have htop3 : img.top + 3 ≤ img.us.length := by lia
   have hTa : ∀ o, 12 ≤ o → o + 4 ≤ 24 → WrOK (s.regs.r15.toBitVec + s.regs.r11.toBitVec * 4#64 + BitVec.ofNat 64 o) 4 := fun o h1 h2 => by
-    rw [unit_adr (g := s.regs.r11.toBitVec.toNat) rfl]; exact hwP.2.at (by have := hok.floor; omega) (by omega) hws
+    rw [unit_adr (g := s.regs.r11.toBitVec.toNat) rfl]; exact hwP.2.at (by have := hok.floor; lia) (by lia) hws
   have hT12 := hTa 12 (by decide) (by decide)
   have hT16 := hTa 16 (by decide) (by decide)
   have hT20 := hTa 20 (by decide) (by decide)
@@ -87,13 +87,13 @@ theorem mk_wpS {rest : Program} {Q : MachineData → Prop} {E : Int64 → Machin
   simp only [List.cons_append, List.nil_append]
   simp only [StoreCells2, HotCellsApp2]
   obtain ⟨T, hT⟩ : ∃ T, s.regs.r11.toBitVec.toNat = T := ⟨_, rfl⟩
-  have hT3 : img.top = T + 3 := by omega
+  have hT3 : img.top = T + 3 := by lia
   have hg : ∀ (y : Nat) (u v : BitVec 32), y < img.top → ((img.us.set (T + 4) u).set (T + 5) v).getD y 0#32 = img.us.getD y 0#32 := by
     intro y u v hy
-    rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), List.getElem?_set_ne (by omega), ← List.getD_eq_getElem?_getD]
+    rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia), List.getElem?_set_ne (by lia), ← List.getD_eq_getElem?_getD]
   xstep 5
   rw [hT, hdi, hsi]
-  simp only [hg _ _ _ (show f < img.top by omega), hg _ _ _ (show a < img.top by omega)]
+  simp only [hg _ _ _ (show f < img.top by lia), hg _ _ _ (show a < img.top by lia)]
   have hfw32 : BitVec.setWidth 32 s.regs.rdi.toBitVec = BitVec.ofNat 32 f := by
     apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_setWidth, hdi, BitVec.toNat_ofNat]
   have haw32 : BitVec.setWidth 32 s.regs.rsi.toBitVec = BitVec.ofNat 32 a := by
@@ -106,7 +106,7 @@ theorem mk_wpS {rest : Program} {Q : MachineData → Prop} {E : Int64 → Machin
   rw [hdr3_fold] at hm
   have hus : ((img.us.set (T + 4) (BitVec.ofNat 32 f)).set (T + 5) (BitVec.ofNat 32 a)).set (T + 3) (hdrApp5 (img.us.getD f 0#32) (img.us.getD a 0#32)) =
       ((img.us.set img.top (hdrApp5 (img.us.getD f 0#32) (img.us.getD a 0#32))).set (img.top + 1) (BitVec.ofNat 32 f)).set (img.top + 2) (BitVec.ofNat 32 a) := by
-    rw [hT3, List.set_comm _ _ (by omega : T + 5 ≠ T + 3), List.set_comm _ _ (by omega : T + 4 ≠ T + 3)]
+    rw [hT3, List.set_comm _ _ (by lia : T + 5 ≠ T + 3), List.set_comm _ _ (by lia : T + 4 ≠ T + 3)]
   rw [hus] at hm
   simp only [StoreCells2, HotCellsApp2, newImg2]
   xsep hm
@@ -150,26 +150,26 @@ theorem lmL_wpS {rest : Program} {Q : MachineData → Prop} {E : Int64 → Machi
   obtain ⟨ha2, haw, ha32⟩ := kid_facts2 hok had
   have hws : img.us.length ≤ 2 ^ 32 := hok.arena.len ▸ hok.wf2.cap_le
   have hlimw : img.limit = img.us.length := hok.limit.trans hok.arena.len.symm
-  have htop3 : img.top + 3 ≤ img.us.length := by omega
+  have htop3 : img.top + 3 ≤ img.us.length := by lia
   have hTa : ∀ o, 12 ≤ o → o + 4 ≤ 24 → WrOK (s.regs.r15.toBitVec + s.regs.r11.toBitVec * 4#64 + BitVec.ofNat 64 o) 4 := fun o h1 h2 => by
-    rw [unit_adr (g := s.regs.r11.toBitVec.toNat) rfl]; exact hwP.2.at (by have := hok.floor; omega) (by omega) hws
+    rw [unit_adr (g := s.regs.r11.toBitVec.toNat) rfl]; exact hwP.2.at (by have := hok.floor; lia) (by lia) hws
   have hT12 := hTa 12 (by decide) (by decide)
   have hT16 := hTa 16 (by decide) (by decide)
   have hT20 := hTa 20 (by decide) (by decide)
   clear hTa
   have hroom' : st.top + 3 ≤ st.cap := by rw [← hok.top, ← hok.arena.len]; exact htop3
-  have hfa : f ≤ a := by have := kid_top hok hfd; omega
-  obtain ⟨st', hmk, hok'⟩ := StoreImgOK2.new_bin .lam (by decide) hok hfd had (by omega) hroom' (ConLecheX86.Hand.F2.HdrBin5.hdrLam5_ok hok.arena hfd had)
+  have hfa : f ≤ a := by have := kid_top hok hfd; lia
+  obtain ⟨st', hmk, hok'⟩ := StoreImgOK2.new_bin .lam (by decide) hok hfd had (by lia) hroom' (ConLecheX86.Hand.F2.HdrBin5.hdrLam5_ok hok.arena hfd had)
     (ConLecheX86.Hand.F2.HdrBin5.hdrLam5_fvr _ _ _)
   unfold c_lmL
   simp only [List.cons_append, List.nil_append]
   simp only [StoreCells2, HotCellsApp2]
   have hg : ∀ (y : Nat) (u v : BitVec 32), y < img.top → ((img.us.set (a + 4) u).set (a + 5) v).getD y 0#32 = img.us.getD y 0#32 := by
     intro y u v hy
-    rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), List.getElem?_set_ne (by omega), ← List.getD_eq_getElem?_getD]
+    rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia), List.getElem?_set_ne (by lia), ← List.getD_eq_getElem?_getD]
   xstep 4
   rw [h11, hdi]
-  simp only [hg _ _ _ (show f < img.top by omega), hg _ _ _ (show a < img.top by omega)]
+  simp only [hg _ _ _ (show f < img.top by lia), hg _ _ _ (show a < img.top by lia)]
   have hfw32 : BitVec.setWidth 32 s.regs.rdi.toBitVec = BitVec.ofNat 32 f := by
     apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_setWidth, hdi, BitVec.toNat_ofNat]
   have haw32 : BitVec.setWidth 32 s.regs.r11.toBitVec = BitVec.ofNat 32 a := by
@@ -185,7 +185,7 @@ theorem lmL_wpS {rest : Program} {Q : MachineData → Prop} {E : Int64 → Machi
   subst hHf; subst hHa
   have hus : ∀ w : BitVec 32, ((img.us.set (a + 4) (BitVec.ofNat 32 f)).set (a + 5) (BitVec.ofNat 32 a)).set (a + 3) w =
       ((img.us.set img.top w).set (img.top + 1) (BitVec.ofNat 32 f)).set (img.top + 2) (BitVec.ofNat 32 a) := fun w => by
-    rw [← htop, List.set_comm _ _ (by omega : a + 5 ≠ a + 3), List.set_comm _ _ (by omega : a + 4 ≠ a + 3)]
+    rw [← htop, List.set_comm _ _ (by lia : a + 5 ≠ a + 3), List.set_comm _ _ (by lia : a + 4 ≠ a + 3)]
   rw [hus] at hm
   simp only [StoreCells2, HotCellsApp2, newImgBin2, Bin.setTbl2, Bin.tbl2]
   xsep hm
@@ -229,26 +229,26 @@ theorem lmP_wpS {rest : Program} {Q : MachineData → Prop} {E : Int64 → Machi
   obtain ⟨ha2, haw, ha32⟩ := kid_facts2 hok had
   have hws : img.us.length ≤ 2 ^ 32 := hok.arena.len ▸ hok.wf2.cap_le
   have hlimw : img.limit = img.us.length := hok.limit.trans hok.arena.len.symm
-  have htop3 : img.top + 3 ≤ img.us.length := by omega
+  have htop3 : img.top + 3 ≤ img.us.length := by lia
   have hTa : ∀ o, 12 ≤ o → o + 4 ≤ 24 → WrOK (s.regs.r15.toBitVec + s.regs.r11.toBitVec * 4#64 + BitVec.ofNat 64 o) 4 := fun o h1 h2 => by
-    rw [unit_adr (g := s.regs.r11.toBitVec.toNat) rfl]; exact hwP.2.at (by have := hok.floor; omega) (by omega) hws
+    rw [unit_adr (g := s.regs.r11.toBitVec.toNat) rfl]; exact hwP.2.at (by have := hok.floor; lia) (by lia) hws
   have hT12 := hTa 12 (by decide) (by decide)
   have hT16 := hTa 16 (by decide) (by decide)
   have hT20 := hTa 20 (by decide) (by decide)
   clear hTa
   have hroom' : st.top + 3 ≤ st.cap := by rw [← hok.top, ← hok.arena.len]; exact htop3
-  have hfa : f ≤ a := by have := kid_top hok hfd; omega
-  obtain ⟨st', hmk, hok'⟩ := StoreImgOK2.new_bin .pi (by decide) hok hfd had (by omega) hroom' (ConLecheX86.Hand.F2.HdrBin5.hdrPi5_ok hok.arena hfd had)
+  have hfa : f ≤ a := by have := kid_top hok hfd; lia
+  obtain ⟨st', hmk, hok'⟩ := StoreImgOK2.new_bin .pi (by decide) hok hfd had (by lia) hroom' (ConLecheX86.Hand.F2.HdrBin5.hdrPi5_ok hok.arena hfd had)
     (ConLecheX86.Hand.F2.HdrBin5.hdrPi5_fvr _ _ _)
   unfold c_lmP
   simp only [List.cons_append, List.nil_append]
   simp only [StoreCells2, HotCellsApp2]
   have hg : ∀ (y : Nat) (u v : BitVec 32), y < img.top → ((img.us.set (a + 4) u).set (a + 5) v).getD y 0#32 = img.us.getD y 0#32 := by
     intro y u v hy
-    rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), List.getElem?_set_ne (by omega), ← List.getD_eq_getElem?_getD]
+    rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia), List.getElem?_set_ne (by lia), ← List.getD_eq_getElem?_getD]
   xstep 4
   rw [h11, hdi]
-  simp only [hg _ _ _ (show f < img.top by omega), hg _ _ _ (show a < img.top by omega)]
+  simp only [hg _ _ _ (show f < img.top by lia), hg _ _ _ (show a < img.top by lia)]
   have hfw32 : BitVec.setWidth 32 s.regs.rdi.toBitVec = BitVec.ofNat 32 f := by
     apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_setWidth, hdi, BitVec.toNat_ofNat]
   have haw32 : BitVec.setWidth 32 s.regs.r11.toBitVec = BitVec.ofNat 32 a := by
@@ -264,7 +264,7 @@ theorem lmP_wpS {rest : Program} {Q : MachineData → Prop} {E : Int64 → Machi
   subst hHf; subst hHa
   have hus : ∀ w : BitVec 32, ((img.us.set (a + 4) (BitVec.ofNat 32 f)).set (a + 5) (BitVec.ofNat 32 a)).set (a + 3) w =
       ((img.us.set img.top w).set (img.top + 1) (BitVec.ofNat 32 f)).set (img.top + 2) (BitVec.ofNat 32 a) := fun w => by
-    rw [← htop, List.set_comm _ _ (by omega : a + 5 ≠ a + 3), List.set_comm _ _ (by omega : a + 4 ≠ a + 3)]
+    rw [← htop, List.set_comm _ _ (by lia : a + 5 ≠ a + 3), List.set_comm _ _ (by lia : a + 4 ≠ a + 3)]
   rw [hus] at hm
   simp only [StoreCells2, HotCellsApp2, newImgBin2, Bin.setTbl2, Bin.tbl2]
   xsep hm

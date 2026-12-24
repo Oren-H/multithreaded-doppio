@@ -64,7 +64,7 @@ theorem block_reads_meets_code {k : Nat} (hk : XInfixAt BlockReads.code k) (L : 
     (hrr : (ruleReadsC T L nd2).Meets 0 (Kraken.Labels.label! "ib_rule_reads")) :
     (blockReadsC T (crecV T L) nd).Meets 0 (Kraken.Labels.label! "ib_block_reads") := by
   intro a R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   obtain ⟨-, hw⟩ := id hargs
   obtain ⟨-, -, -, -⟩ := id hacc

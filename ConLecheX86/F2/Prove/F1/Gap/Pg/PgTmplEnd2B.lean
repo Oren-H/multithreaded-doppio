@@ -65,7 +65,7 @@ theorem tconst_end_tc {dc : Nat} {x : RArgs V cap pre} {t s : MachineData} {wi :
       rw [show wi.ids.r.names.word N = _ from hstN.word, show us.map wi.ids.r.levels.word = _ from ConLecheX86.Model.Renum.StandsL.words hstU]
       rfl⟩
   have hw32 : wi.c.LA.W.length < 2 ^ 32 := hpok.2.2.2.lw32
-  have hWl : (NatList.put wi.c.LA.W 0 us).length = wi.c.LA.W.length := put_len_te _ 0 us (by omega)
+  have hWl : (NatList.put wi.c.LA.W 0 us).length = wi.c.LA.W.length := put_len_te _ 0 us (by lia)
   refine ⟨⟨hfr, ⟨?_, ?_, hdecG, ⟨fun _ _ => ?_, fun h => by simp at h⟩, hlt, hnl, ?_⟩, ?_, ?_⟩,
     hcont, hws, Nat.le_refl _, hlt, hnl, hbx⟩
   · show POK V (W cap pre) x.p (qw V cap pre x (wiConst wi N I us f))
@@ -75,7 +75,7 @@ theorem tconst_end_tc {dc : Nat} {x : RArgs V cap pre} {t s : MachineData} {wi :
   · show (BitVec.ofNat 64 I).toNat = I
     exact ofNat_toNat_te hI64
   · exact ⟨⟨⟨⟨hkc.1.1.1.1, hkc.1.1.1.2.1, Nat.le_trans hf hkc.1.1.1.2.2⟩, hkc.1.1.2.1, hkc.1.1.2.2⟩, hkc.1.2⟩, hkc.2⟩
-  · exact plat_const_te x.base x.L wi.toLImg N I us f hN64 hus64 (by omega)
+  · exact plat_const_te x.base x.L wi.toLImg N I us f hN64 hus64 (by lia)
   · show s.regs.r12.toBitVec = BitVec.ofNat 64 (idxCode (some (.ie, I)) + 256 * x.fl)
     rw [h12, hfirst]
     rfl

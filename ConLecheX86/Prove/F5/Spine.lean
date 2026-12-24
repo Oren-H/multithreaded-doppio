@@ -91,7 +91,7 @@ theorem appArgsAccS_other {st : Store} {h : Handle} {v : NodeE} (hv : st.viewE? 
 /-! ## Word indices and values in the forms the stepper leaves -/
 
 theorem idx0 {r : BitVec 64} {c : Nat} (hr : r.toNat = c) (hc : c < 2 ^ 32) : (r * 8#64).toNat / 8 = c := by
-  rw [BitVec.toNat_mul, hr, BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_mul, hr, BitVec.toNat_ofNat]; lia
 
 theorem tag_byte (w : BitVec 64) : (BitVec.setWidth 8 w).toNat = ConLecheX86.Prove.Store.fld w 0 8 := by
   simp [ConLecheX86.Prove.Store.fld, BitVec.toNat_setWidth]
@@ -116,7 +116,7 @@ theorem numArgsS_shift {st : Store} : ∀ (h n : Nat),
           congr 1
           funext y
           simp only [Function.comp]
-          omega
+          lia
         · have e : ∀ m, Red.numArgsS st h m = none := fun m => by rw [Red.numArgsS, hv]; simp [hf]
           rw [e, e]; rfl
       · have hna : ∀ f a, v ≠ .app f a := fun f a he => hav ⟨f, a, he⟩
@@ -134,10 +134,10 @@ theorem numArgsS_cases {st : Store} {h j : Nat} (hj : Red.numArgsS st h 0 = some
       by_cases hf : f < h
       · rw [numArgsS_app hv hf, numArgsS_shift] at hj
         obtain ⟨j', hj', hjj⟩ := Option.map_eq_some_iff.mp hj
-        refine Or.inr ⟨f, a, rfl, hf, by omega, ?_⟩
+        refine Or.inr ⟨f, a, rfl, hf, by lia, ?_⟩
         rw [hj']
         congr 1
-        omega
+        lia
       · rw [Red.numArgsS, hv] at hj
         simp [hf] at hj
     · have hna : ∀ f a, v ≠ .app f a := fun f a he => hav ⟨f, a, he⟩
@@ -152,7 +152,7 @@ theorem set_mid {α : Type} (l sufm : List α) (y v : α) : (l ++ y :: sufm).set
 theorem sub1_toNat {r : BitVec 64} {j : Nat} (hr : r.toNat = j) (h1 : 1 ≤ j) : (r - 1#64).toNat = j - 1 := by
   rw [BitVec.toNat_sub, hr, BitVec.toNat_ofNat]
   have := r.isLt
-  omega
+  lia
 
 /-! ## `spine_len`: the cut table -/
 

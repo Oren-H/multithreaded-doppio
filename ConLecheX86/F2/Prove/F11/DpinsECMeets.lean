@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.F11.DpinsECR1
 import ConLecheX86.F2.Prove.F11.DpinsECR1c
 import ConLecheX86.F2.Prove.F11.DpinsECR2
@@ -59,7 +59,7 @@ variable [XHost] (T : TierI)
 theorem pins_meets_codeE {k : Nat} (hk : XInfixAt code k) {nd : Nat} (H : Hyps T nd) :
     (pinsEC T nd).Meets 0 (Kraken.Labels.label! "ib_target_pins") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cutsE T nd x R ra t).runs_label
     (fun
@@ -88,7 +88,7 @@ area holds the 36 reserved names in their slots; the code at `lps_eq`, `ib_alloc
 meets the same contracts): `pinsC T nd`'s outcome, and at the return the new image's environment words are the
 entry's (`x'.env = a.x.env`). -/
 theorem ib_target_pins_meets_env {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version26.fn.ib_target_pins k)
+    (hk : XInfixAt ConLecheX86.Text.Version29.fn.ib_target_pins k)
     (nd : Nat) (hnd : 16 ≤ nd) (hres : ResSlots T.V)
     (hlps : ConLecheX86.Prove.F9.LpsEq.lpsEqC.Meets 0 (Kraken.Labels.label! "lps_eq"))
     (hal : ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc"))

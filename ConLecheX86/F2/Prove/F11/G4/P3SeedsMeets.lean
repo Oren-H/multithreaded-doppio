@@ -74,7 +74,7 @@ theorem seeds_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.G4.P3.Cl
     (hrf : (replaceFVarsEC T nd).Meets 0 (Kraken.Labels.label! "ib_replace_fvars")) :
     (seedsEqC T nd).Meets 0 (Kraken.Labels.label! "ib_class_seeds") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts2 T nd x R ra t).runs_label
     (fun

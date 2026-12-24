@@ -120,7 +120,7 @@ theorem sort_level {st : Store} (hwf : st.WF2) {h u : Nat} (hv : st.viewE? h = s
 /-- The halves of a packed word. -/
 theorem pack_lo {x y : Nat} (hx : x < 2 ^ 32) (hy : y < 2 ^ 32) : (pack x y).toNat % 2 ^ 32 = x := by
   simp only [pack, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! ## The fvar index `mkE` accepted is below `2^32` -/
 
@@ -396,7 +396,7 @@ theorem and_m16_toNat (y : BitVec 64) : (y &&& 18446744073709551600#64).toNat = 
   have hm : (18446744073709551600#64).toNat = (2 ^ 60 - 1) <<< 4 := by decide
   rw [hm, and_mask]
   have := y.isLt
-  omega
+  lia
 
 end
 

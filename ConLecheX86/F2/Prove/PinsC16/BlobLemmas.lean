@@ -44,10 +44,10 @@ theorem take_of_prefix {T X : List (BitVec 8)} {d : Nat} (h : T <+: X.take d) :
     T.length ≤ d ∧ X.take T.length = T := by
   have hl := h.length_le
   rw [List.length_take] at hl
-  refine ⟨by omega, ?_⟩
+  refine ⟨by lia, ?_⟩
   have := List.prefix_iff_eq_take.mp h
   rw [List.take_take] at this
-  rw [Nat.min_eq_left (by omega)] at this
+  rw [Nat.min_eq_left (by lia)] at this
   exact this.symm
 
 /-- The byte `j` of a list whose first bytes are `T`. -/
@@ -56,9 +56,9 @@ theorem get_of_take {X T : List (BitVec 8)} (h : X.take T.length = T) {j : Nat} 
   have hl : T.length ≤ X.length := by
     have := congrArg List.length h
     rw [List.length_take] at this
-    omega
-  refine ⟨by omega, ?_⟩
-  have e : (X.take T.length)[j]'(by rw [List.length_take]; omega) = X[j] := List.getElem_take ..
+    lia
+  refine ⟨by lia, ?_⟩
+  have e : (X.take T.length)[j]'(by rw [List.length_take]; lia) = X[j] := List.getElem_take ..
   rw [← e]
   simp only [h]
 
@@ -73,18 +73,18 @@ theorem le_of_lf {X : List (BitVec 8)} {n e : Nat} (he : X[e]? = some 0x0A#8) (h
 
 /-- No LF among the first `n` bytes, as a fact about each of them. -/
 theorem noLF_get {L : List (BitVec 8)} {n : Nat} (h : 0x0A#8 ∉ L.take n) (hn : n ≤ L.length) :
-    ∀ j (hj : j < n), L[j]'(by omega) ≠ 0x0A#8 := by
+    ∀ j (hj : j < n), L[j]'(by lia) ≠ 0x0A#8 := by
   intro j hj he
   apply h
   rw [List.mem_iff_getElem]
-  exact ⟨j, by rw [List.length_take]; omega, by rw [List.getElem_take]; exact he⟩
+  exact ⟨j, by rw [List.length_take]; lia, by rw [List.getElem_take]; exact he⟩
 
 /-- The line after `n` bytes without a LF. -/
 theorem line_drop_eq {L : List (BitVec 8)} {n : Nat} (h : 0x0A#8 ∉ L.take n) (hn : n ≤ L.length) :
     (line L).drop n = line (L.drop n) := by
   rw [line_drop hn (noLF_get h hn), List.drop_append]
-  have hlen : (bytesU (L.take n)).length = n := by rw [bytesU_length, List.length_take]; omega
-  rw [hlen, Nat.sub_self, List.drop_zero, List.drop_eq_nil_of_le (by omega), List.nil_append]
+  have hlen : (bytesU (L.take n)).length = n := by rw [bytesU_length, List.length_take]; lia
+  rw [hlen, Nat.sub_self, List.drop_zero, List.drop_eq_nil_of_le (by lia), List.nil_append]
 
 /-- The line from the front, when the first bytes are `T` (none of them a LF). -/
 theorem line_of_take {X T : List (BitVec 8)} (h : X.take T.length = T) (hT : 0x0A#8 ∉ T) :
@@ -92,7 +92,7 @@ theorem line_of_take {X T : List (BitVec 8)} (h : X.take T.length = T) (hT : 0x0
   have hl : T.length ≤ X.length := by
     have := congrArg List.length h
     rw [List.length_take] at this
-    omega
+    lia
   rw [line_drop hl (noLF_get (by rw [h]; exact hT) hl), h]
 
 /-- The first `a` bytes, then `b` more, hold no LF. -/
@@ -109,22 +109,22 @@ theorem noLF_add {L : List (BitVec 8)} {a b : Nat} (h1 : 0x0A#8 ∉ L.take a) (h
 /-- The line invariant of the window from a cursor `c ≤ m` on. -/
 theorem lineInv_win {B : List (BitVec 8)} {m c : Nat} (hB : B.length = m + 16) (hlf : B[m]? = some 0x0A#8)
     (hB64 : B.length < 2 ^ 64) (hc : c ≤ m) : LineInv (B.drop c) := by
-  refine ⟨⟨m - c, ?_, by rw [List.length_drop]; omega⟩, by rw [List.length_drop]; omega⟩
-  rw [List.getElem?_drop, show c + (m - c) = m by omega, hlf]
+  refine ⟨⟨m - c, ?_, by rw [List.length_drop]; lia⟩, by rw [List.length_drop]; lia⟩
+  rw [List.getElem?_drop, show c + (m - c) = m by lia, hlf]
 
 /-- The sentinel LF bounds a run without LF from the cursor. -/
 theorem le_m_of_noLF {B : List (BitVec 8)} {m c n : Nat} (hlf : B[m]? = some 0x0A#8) (hc : c ≤ m)
     (hn : 0x0A#8 ∉ (B.drop c).take n) : c + n ≤ m := by
   have : (B.drop c)[m - c]? = some 0x0A#8 := by
-    rw [List.getElem?_drop, show c + (m - c) = m by omega, hlf]
+    rw [List.getElem?_drop, show c + (m - c) = m by lia, hlf]
   have := le_of_lf this hn
-  omega
+  lia
 
 /-- The window's lines are the slice's. -/
 theorem linesAt_of_win {L : List (BitVec 8)} {k n : Nat} {ls : Lines} (h : LinesAt (L.take k) n ls)
     (hn : n ≤ k) (hk : k ≤ L.length) : LinesAt L n ls := by
   obtain ⟨h1, h2, h3⟩ := h
-  refine ⟨by omega, ?_, h3⟩
+  refine ⟨by lia, ?_, h3⟩
   rw [List.take_take, Nat.min_eq_left hn] at h2
   exact h2
 
@@ -186,7 +186,7 @@ theorem hdr_ok {B : List (BitVec 8)} {n v : Nat} (h0 : B.take 8 = lit0) (hnL : n
   have hline1 : line (B.drop (8 + n)) = lit ",\"entries\":[" := by
     rw [line_of_take h1' lf_not_lit1, bytesU_lit1]
     have e : (lit1.take 12).length = 12 := rfl
-    rw [e, List.drop_drop, line_of_lf (L := B) (k := 8 + n + 12) (by rw [List.length_drop] at hx13; omega)
+    rw [e, List.drop_drop, line_of_lf (L := B) (k := 8 + n + 12) (by rw [List.length_drop] at hx13; lia)
       (by rw [← hlf12, List.getElem_drop]), List.append_nil]
   have hnat : rdNat (line (B.drop 8)) = some (v, line (B.drop (8 + n))) := by
     rw [rdNat_of_parse hp, hrest]
@@ -194,7 +194,7 @@ theorem hdr_ok {B : List (BitVec 8)} {n v : Nat} (h0 : B.take 8 = lit0) (hnL : n
   · rw [hline, bytesU_lit0]; exact Ref.strip_app _ _
   · rw [hline1]; simpa using Ref.strip_app (lit ",\"entries\":[") []
   ·
-    have hk : 8 + n + 12 < B.length := by rw [List.length_drop] at hx13; omega
+    have hk : 8 + n + 12 < B.length := by rw [List.length_drop] at hx13; lia
     have hlfk : B[8 + n + 12] = 0x0A#8 := by rw [← hlf12, List.getElem_drop]
     have hno : 0x0A#8 ∉ B.take (8 + n + 12) := by
       refine noLF_add (noLF_add (by rw [h0]; exact lf_not_lit0) hlf) ?_
@@ -218,15 +218,15 @@ theorem entry_comma {X : List (BitVec 8)} {n : Nat} {en : PEnt}
   have hb1' : X[n + 1] = 0x0A#8 := by
     have := hb1; rw [List.getElem_drop] at this; simpa [lit2] using this
   have hrest : (line X).drop n = [44] := by
-    rw [line_drop_eq hlf hn, line_of_ne (by omega) (by rw [hb0']; decide), line_of_lf (by omega) hb1', hb0']
+    rw [line_drop_eq hlf hn, line_of_ne (by lia) (by rw [hb0']; decide), line_of_lf (by lia) hb1', hb0']
     rfl
   refine ⟨?_, ?_⟩
   · rw [rdEntryLine_eq, hr, hrest]; rfl
   · have hno : 0x0A#8 ∉ X.take (n + 1) := by
-      rw [List.take_add_one, List.getElem?_eq_getElem (by omega), hb0']
+      rw [List.take_add_one, List.getElem?_eq_getElem (by lia), hb0']
       simp only [Option.toList_some, List.mem_append, List.mem_singleton, not_or]
       exact ⟨hlf, by decide⟩
-    exact (linesAt_one (by omega) hb1' hno).1
+    exact (linesAt_one (by lia) hb1' hno).1
 
 /-- **The last entry line**: the entry `en` in `n` bytes, then the LF, then the closing line `]}`. -/
 theorem entry_last {X : List (BitVec 8)} {n : Nat} {en : PEnt}
@@ -237,32 +237,32 @@ theorem entry_last {X : List (BitVec 8)} {n : Nat} {en : PEnt}
     intro j hj
     obtain ⟨hx, hb⟩ := get_of_take (X := X.drop n) (T := lit3) h3 (j := j) hj
     rw [List.length_drop] at hx
-    exact ⟨by omega, by rw [List.getElem_drop] at hb; exact hb⟩
+    exact ⟨by lia, by rw [List.getElem_drop] at hb; exact hb⟩
   obtain ⟨hx0, hb0⟩ := g 0 (by decide)
   obtain ⟨hx1, hb1⟩ := g 1 (by decide)
   obtain ⟨hx2, hb2⟩ := g 2 (by decide)
   obtain ⟨hx3, hb3⟩ := g 3 (by decide)
   have hb0' : X[n] = 0x0A#8 := hb0
-  have hrest : (line X).drop n = [] := by rw [line_drop_eq hlf hn, line_of_lf (by omega) hb0']
+  have hrest : (line X).drop n = [] := by rw [line_drop_eq hlf hn, line_of_lf (by lia) hb0']
   refine ⟨?_, ?_⟩
   · rw [rdEntryLine_eq, hr, hrest]; rfl
-  · have hA : LinesAt X (n + 1) [line X] := (linesAt_one (by omega) hb0' hlf).1
-    have hY1 : (X.drop (n + 1))[0]'(by rw [List.length_drop]; omega) = 93#8 := by
+  · have hA : LinesAt X (n + 1) [line X] := (linesAt_one (by lia) hb0' hlf).1
+    have hY1 : (X.drop (n + 1))[0]'(by rw [List.length_drop]; lia) = 93#8 := by
       rw [List.getElem_drop]; exact hb1
-    have hY2 : (X.drop (n + 1))[1]'(by rw [List.length_drop]; omega) = 125#8 := by
+    have hY2 : (X.drop (n + 1))[1]'(by rw [List.length_drop]; lia) = 125#8 := by
       simp only [List.getElem_drop]; exact hb2
-    have hY3 : (X.drop (n + 1))[2]'(by rw [List.length_drop]; omega) = 0x0A#8 := by
+    have hY3 : (X.drop (n + 1))[2]'(by rw [List.length_drop]; lia) = 0x0A#8 := by
       simp only [List.getElem_drop]; exact hb3
     have htk : (X.drop (n + 1)).take 2 = [93#8, 125#8] := by
-      rw [List.take_add_one, List.take_add_one, List.take_zero, List.getElem?_eq_getElem (by rw [List.length_drop]; omega),
-        List.getElem?_eq_getElem (by rw [List.length_drop]; omega), hY1, hY2]
+      rw [List.take_add_one, List.take_add_one, List.take_zero, List.getElem?_eq_getElem (by rw [List.length_drop]; lia),
+        List.getElem?_eq_getElem (by rw [List.length_drop]; lia), hY1, hY2]
       rfl
     have hno : 0x0A#8 ∉ (X.drop (n + 1)).take 2 := by rw [htk]; decide
-    obtain ⟨hB, hl⟩ := linesAt_one (L := X.drop (n + 1)) (k := 2) (by rw [List.length_drop]; omega) hY3 hno
+    obtain ⟨hB, hl⟩ := linesAt_one (L := X.drop (n + 1)) (k := 2) (by rw [List.length_drop]; lia) hY3 hno
     have hl' : line (X.drop (n + 1)) = lit "]}" := by rw [hl, htk, lit_close]; rfl
     rw [hl'] at hB
     have := linesAt_append hA hB
-    simpa [show n + 1 + (2 + 1) = n + 4 by omega] using this
+    simpa [show n + 1 + (2 + 1) = n + 4 by lia] using this
 
 /-! ## The entry slots -/
 
@@ -270,16 +270,16 @@ theorem entry_last {X : List (BitVec 8)} {n : Nat} {en : PEnt}
 theorem TmpOK.push {tmp : List (BitVec 64)} {tab : Array HVal} {v : HVal} (h : TmpOK tmp tab)
     (hlt : tab.size < 131072) (hlen : tmp.length = 131072) (hv : hdlOf v < 2 ^ 32) :
     TmpOK (tmp.set tab.size (slotOf v)) (tab.push v) := by
-  refine ⟨by rw [Array.size_push]; omega, ?_⟩
+  refine ⟨by rw [Array.size_push]; lia, ?_⟩
   intro j hj
   rw [Array.size_push] at hj
   rcases Nat.lt_or_ge j tab.size with h1 | h1
-  · rw [Array.getElem_push_lt h1, List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega),
+  · rw [Array.getElem_push_lt h1, List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia),
       ← List.getD_eq_getElem?_getD]
     exact h.2 j h1
-  · have e : j = tab.size := by omega
+  · have e : j = tab.size := by lia
     subst e
-    rw [Array.getElem_push_eq, List.getD_eq_getElem?_getD, List.getElem?_set_self (by omega)]
+    rw [Array.getElem_push_eq, List.getD_eq_getElem?_getD, List.getElem?_set_self (by lia)]
     exact ⟨rfl, hv⟩
 
 /-- The root: an entry of sort 3 is an expression entry, and M6's lookup gives its handle. -/

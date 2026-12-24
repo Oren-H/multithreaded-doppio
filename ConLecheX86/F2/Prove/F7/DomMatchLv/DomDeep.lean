@@ -50,12 +50,12 @@ theorem rd_lvl {k : Nat} (hk : XInfixAt codeM k) (n : Nat) (x : LvA) (R : SepPro
   have h66 := hok.arena.len
   have hu32 := lv32 hok hdu
   have hv32 := lv32 hok hdv
-  obtain ⟨hoa, hga⟩ := unit_at hdi (by omega) hua
-  obtain ⟨hob, hgb⟩ := unit_at hsi (by omega) hvb
-  have hlaL : (s.regs.rdi.toBitVec - s.regs.r15.toBitVec).toNat / 4 < x.img.us.length := by rw [hoa]; omega
-  have hlbL : (s.regs.rsi.toBitVec - s.regs.r15.toBitVec).toNat / 4 < x.img.us.length := by rw [hob]; omega
-  have hra4 : RdOK s.regs.rdi.toBitVec 4 := hrB.within (by rw [hoa]; omega)
-  have hrb4 : RdOK s.regs.rsi.toBitVec 4 := hrB.within (by rw [hob]; omega)
+  obtain ⟨hoa, hga⟩ := unit_at hdi (by lia) hua
+  obtain ⟨hob, hgb⟩ := unit_at hsi (by lia) hvb
+  have hlaL : (s.regs.rdi.toBitVec - s.regs.r15.toBitVec).toNat / 4 < x.img.us.length := by rw [hoa]; lia
+  have hlbL : (s.regs.rsi.toBitVec - s.regs.r15.toBitVec).toNat / 4 < x.img.us.length := by rw [hob]; lia
+  have hra4 : RdOK s.regs.rdi.toBitVec 4 := hrB.within (by rw [hoa]; lia)
+  have hrb4 : RdOK s.regs.rsi.toBitVec 4 := hrB.within (by rw [hob]; lia)
   simp only [DMem, dmBelow, dmLvC, GoCells, MachineData.noMem]
   rw [← h14, ← h15]
   have F := fun (_ : Unit) => (⟨hga, hgb⟩ : _ ∧ _)
@@ -65,13 +65,13 @@ theorem rd_lvl {k : Nat} (hk : XInfixAt codeM k) (n : Nat) (x : LvA) (R : SepPro
   clear hra4 hrb4 hoa hob hlaL hlbL F
   obtain ⟨U, hU⟩ : ∃ U : BitVec 64, BitVec.setWidth 64 (BitVec.ofNat 32 u) = U := ⟨_, rfl⟩
   obtain ⟨V, hV⟩ : ∃ V : BitVec 64, BitVec.setWidth 64 (BitVec.ofNat 32 v) = V := ⟨_, rfl⟩
-  have hUn : U.toNat = u := by rw [← hU, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
-  have hVn : V.toNat = v := by rw [← hV, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  have hUn : U.toNat = u := by rw [← hU, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
+  have hVn : V.toNat = v := by rw [← hV, BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
   rw [hU, hV]
   obtain ⟨a, hva, hka⟩ := lv_view hok.wf hdu
   rw [← hUn] at hva
   obtain ⟨hlu, h32u, htu, -, hfu⟩ := hdr_facts hok hva
-  have hju : U.toNat < x.img.us.length := by omega
+  have hju : U.toNat < x.img.us.length := by lia
   xrun hk stops ["dom_match_lv__deep", "dom_match_lv__look"]
   ·
     xcut (.deep u v A B)
@@ -80,7 +80,7 @@ theorem rd_lvl {k : Nat} (hk : XInfixAt codeM k) (n : Nat) (x : LvA) (R : SepPro
       simp only [DCells]
       xsep hm
     · show (A.length + 1) * 2 ^ 40 - 1 < (A.length + 1) * 2 ^ 40
-      omega
+      lia
   ·
     have h20 := ‹BitVec.setWidth 8 (x.img.us.getD U.toNat 0#32) = 20#8›
     have ha20 : tagOf (.l a) = 20 := by
@@ -105,7 +105,7 @@ theorem rd_lvl {k : Nat} (hk : XInfixAt codeM k) (n : Nat) (x : LvA) (R : SepPro
       simp only [DCells]
       xsep hm
     · show (A.length + 1) * 2 ^ 40 - 1 - 0 < (A.length + 1) * 2 ^ 40
-      omega
+      lia
 
 set_option maxHeartbeats 16000000 in
 /-- Two levels of a constant, compared by `lvl_match`. -/
@@ -123,8 +123,8 @@ theorem rd_deep {k : Nat} (hk : XInfixAt codeM k) (hlv : lvlC.Meets 0 (Kraken.La
   obtain ⟨-, -, hdv⟩ := hB.head
   have hu32 := lv32 hok hdu
   have hv32 := lv32 hok hdv
-  have ec : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec)).toNat = u := by simp only [BitVec.toNat_setWidth, hax]; omega
-  have e8 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rcx.toBitVec)).toNat = v := by simp only [BitVec.toNat_setWidth, hcx]; omega
+  have ec : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec)).toNat = u := by simp only [BitVec.toNat_setWidth, hax]; lia
+  have e8 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rcx.toBitVec)).toNat = v := by simp only [BitVec.toNat_setWidth, hcx]; lia
   have hmdl : lvlsMatch x.st x.L.ksL x.L.vsL (u :: A) (v :: B) = (lvlMatch x.st x.L.ksL x.L.vsL u v && lvlsMatch x.st x.L.ksL x.L.vsL A B) := rfl
   obtain ⟨hlo, hsa32, hst0, e32, hal', hr24, hw24⟩ := room32 hlim hg hal hsa
   have hr8 : RdOK s.regs.rsp.toBitVec 8 := by have := hstk.1; simpa using this
@@ -172,7 +172,7 @@ theorem rd_deep {k : Nat} (hk : XInfixAt codeM k) (hlv : lvlC.Meets 0 (Kraken.La
         try simp only [(E ()).2.2.1] at hm
         xsep hm
       · show A.length * 2 ^ 40 + 1 < (A.length + 1) * 2 ^ 40 - 1
-        omega
+        lia
     ·
       have hbf := bin_b_of_z hres ‹BitVec.setWidth 32 s'.regs.rax.toBitVec = 0#32›
       xend

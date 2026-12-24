@@ -108,7 +108,7 @@ theorem ROAcc.rd {R : RO} {a : BitVec 64} {rec : List (BitVec 64)} (hA : ROAcc R
     obtain ⟨c', hc', o, rfl, hl, hr⟩ := h
     obtain ⟨h1, h2⟩ := hA
     rcases List.mem_cons.mp hc' with rfl | hc'
-    · exact h1.sub _ _ (by omega)
+    · exact h1.sub _ _ (by lia)
     · exact ih h2 ⟨c', hc', o, rfl, hl, hr⟩
 
 theorem frame5 {lo r : BitVec 64} (h : lo.toNat + 40 ≤ r.toNat) :
@@ -121,12 +121,12 @@ theorem frame5 {lo r : BitVec 64} (h : lo.toNat + 40 ≤ r.toNat) :
     show (24 : Nat) = 8 + 16 from rfl, memRegion_split _ 8 16 (by decide),
     show (16 : Nat) = 8 + 8 from rfl, memRegion_split _ 8 8 (by decide)]
   have e1 : r - BitVec.ofNat 64 (8 + (8 + (8 + (8 + 8)))) = r - 40#64 := rfl
-  have e2 : r - 40#64 + BitVec.ofNat 64 8 = r - 32#64 := by bv_omega
-  have e3 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by bv_omega
-  have e4 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by bv_omega
-  have e5 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by bv_omega
+  have e2 : r - 40#64 + BitVec.ofNat 64 8 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e6 : r.toNat - (8 + (8 + (8 + (8 + 8)))) - lo.toNat = (r - 40#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e1, e2, e3, e4, e5, e6]
   simp only [sepConj_assoc]
 
@@ -143,8 +143,8 @@ theorem ibList_memRegion (L : BitVec 64) (vs : List (BitVec 32)) (h : 4 * vs.len
   | nil => simp only [IbList, X86WP.Heap.pointsToWords32_nil, List.length_nil, Nat.mul_zero, memRegion_zero]; exact fun _ h => h
   | cons v vs ih =>
     simp only [IbList, X86WP.Heap.pointsToWords32_cons, List.length_cons] at h ⊢
-    rw [show 4 * (vs.length + 1) = 4 + 4 * vs.length by omega, memRegion_split _ 4 _ (by omega)]
-    exact sepConj_mono (pointsTo32_memRegion _ _) (ih (L + 4#64) (by omega))
+    rw [show 4 * (vs.length + 1) = 4 + 4 * vs.length by lia, memRegion_split _ 4 _ (by lia)]
+    exact sepConj_mono (pointsTo32_memRegion _ _) (ih (L + 4#64) (by lia))
 
 /-- Two adjacent owned regions are one. -/
 theorem memRegion_join (a : BitVec 64) (i j : Nat) (b : BitVec 64) (hb : b = a + BitVec.ofNat 64 i)
@@ -160,16 +160,16 @@ theorem room_fold {art rt rt1 r : BitVec 64} (vs : List (BitVec 32)) (h1 : art.t
       memRegion art (rt1.toNat - art.toNat) := by
   have hl := rt1.isLt
   refine SepProp.entails_trans (sepConj_mono_right (sepConj_mono_right
-    (sepConj_mono_left (ibList_memRegion r vs (by omega))))) ?_
+    (sepConj_mono_left (ibList_memRegion r vs (by lia))))) ?_
   have j1 := memRegion_join r (4 * vs.length) (rt1.toNat - (r.toNat + 4 * vs.length)) (r + BitVec.ofNat 64 (4 * vs.length))
-    rfl (by omega)
+    rfl (by lia)
   have j2 := memRegion_join rt (r.toNat - rt.toNat) (4 * vs.length + (rt1.toNat - (r.toNat + 4 * vs.length))) r
-    (by apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega) (by omega)
+    (by apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia) (by lia)
   have j3 := memRegion_join art (rt.toNat - art.toNat)
     (r.toNat - rt.toNat + (4 * vs.length + (rt1.toNat - (r.toNat + 4 * vs.length)))) rt
-    (by apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega) (by omega)
+    (by apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia) (by lia)
   rw [j1, j2, j3, show rt.toNat - art.toNat + (r.toNat - rt.toNat + (4 * vs.length + (rt1.toNat -
-    (r.toNat + 4 * vs.length)))) = rt1.toNat - art.toNat by omega]
+    (r.toNat + 4 * vs.length)))) = rt1.toNat - art.toNat by lia]
   exact fun _ h => h
 
 /-- A copy of a record of the chunks, in the memory. -/

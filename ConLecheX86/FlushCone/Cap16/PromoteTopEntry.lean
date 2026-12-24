@@ -34,7 +34,7 @@ theorem area_frame40 {lo r : BitVec 64} (h : lo.toNat + 40 ≤ r.toNat) :
   have e : ∀ n : Nat, n ≤ 40 → (r - BitVec.ofNat 64 n).toNat = r.toNat - n := by
     intro n hn
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   show memRegion lo (r.toNat - lo.toNat) = _
   rw [memRegion_split_below (n := 40) h]
   refine congr (congrArg _ ?_) ?_
@@ -48,24 +48,24 @@ theorem area_frame40 {lo r : BitVec 64} (h : lo.toNat + 40 ≤ r.toNat) :
     have a1 : r - BitVec.ofNat 64 40 + BitVec.ofNat 64 8 = r - 32#64 := by
       apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-      omega
+      lia
     have a2 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by
       apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-      omega
+      lia
     have a3 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by
       apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-      omega
+      lia
     have a4 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by
       apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-      omega
+      lia
     rw [a1, a2, a3, a4]
     · ac_rfl
-    all_goals omega
+    all_goals lia
   · show memRegion lo (r.toNat - 40 - lo.toNat) = memRegion lo ((r - BitVec.ofNat 64 40).toNat - lo.toNat)
-    rw [e 40 (by omega)]
+    rw [e 40 (by lia)]
 
 /-! ## The model side, as one premised obligation -/
 

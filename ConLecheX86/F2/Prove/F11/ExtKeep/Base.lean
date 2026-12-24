@@ -147,6 +147,20 @@ theorem kExtKeep_memoU (L : Lim2) (fe : EnvV) (e : Bool) (sl : Slot) {body : Nat
       exact kExtKeep_bind (kExtKeep_putUM L fe e sl i r) (fun _ => kExtKeep_pure _)
   · exact hb d i
 
+theorem kExtKeep_memoW (L : Lim2) (fe : EnvV) (e : Bool) {body : Nat → Handle → RM Handle} (hb : ∀ d i, KExtKeep (body d i)) (d : Nat) (i : Handle) :
+    KExtKeep (memoWF2 L fe e body d i) := by
+  unfold memoWF2
+  refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_probeU fe e .whnf i)) (fun o => ?_)
+  split
+  · exact kExtKeep_pure _
+  · refine kExtKeep_bind (kExtKeep_of_stateSame kStateSame_get) (fun _ => kExtKeep_bind (hb d i) (fun r => ?_))
+    refine kExtKeep_bind ?_ (fun _ => kExtKeep_pure _)
+    unfold putWMF2
+    refine kExtKeep_bind (kExtKeep_of_stateSame kStateSame_get) (fun _ => ?_)
+    split
+    · exact kExtKeep_putUM L fe e .whnf i r
+    · exact kExtKeep_modify (fun s => extTop_of_eq (ConLecheX86.Link.RState.xPutW_store ..))
+
 /-! ## The knot: the level recursion, with the five bodies as its only obligation -/
 
 /-- **The knot extends the store, at every level and in both towers, given its bodies.** -/
@@ -166,7 +180,7 @@ theorem knotH_keepsX (L : Lim2) (fe : EnvV) {B : Bodies} (hB : BodiesKeepX B) :
     refine kExtKeep_bind (kExtKeep_of_stateSame kStateSame_get) (fun _ => ?_)
     split
     · exact kExtKeep_pure _
-    · exact kExtKeep_memoU L fe e .whnf (fun d i => hB.whnf e _ (knotH_keepsX L fe hB f e) d i) d i
+    · exact kExtKeep_memoW L fe e (fun d i => hB.whnf e _ (knotH_keepsX L fe hB f e) d i) d i
 
 end Knot
 

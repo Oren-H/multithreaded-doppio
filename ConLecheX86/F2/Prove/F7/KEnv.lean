@@ -48,11 +48,11 @@ theorem wpS_callEnvFind {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : M
       (s'.dmem ⊨ SepProp.anyHeap ∗ F) → E a' s') :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (SepProp.Satisfies P) := by
   have hrl := s.regs.rsp.toBitVec.isLt
-  have hsub := ConLecheX86.Prove.F7.rsp_sub8_toNat s.regs.rsp.toBitVec (by omega)
+  have hsub := ConLecheX86.Prove.F7.rsp_sub8_toNat s.regs.rsp.toBitVec (by lia)
   have hsplit : memRegion y.lo (s.regs.rsp.toBitVec.toNat - y.lo.toNat) =
       memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗
         memRegion y.lo ((s.regs.rsp.toBitVec - 8#64).toNat - y.lo.toNat) := by
-    rw [memRegion_split_below (n := 8) (by omega), hsub]
+    rw [memRegion_split_below (n := 8) (by lia), hsub]
   let fa : FindArgs := { st := σ.store, V := y.fe, img := x.img, e := x.env, n := nm, f := φ }
   have e14 : (callEntry s 0).noMem.regs.r14.toBitVec = y.S := by rw [callEntry_r14]; exact h14
   have e15 : (callEntry s 0).noMem.regs.r15.toBitVec = y.B := by rw [callEntry_r15]; exact h15
@@ -62,7 +62,7 @@ theorem wpS_callEnvFind {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : M
     (F := (ConLecheX86.F2.Prove.F7.KView.withEnv W).T.cells y.S x.tv ∗ (ConLecheX86.Prove.Store.pointsToWords32 (y.S + 8192#64) x.hs) ∗
       (ConLecheX86.F2.Prove.F7.KView.withEnv W).keptCells y.S y.B x.kept ∗ LimitCell y.S y.lim ∗
       TowerCell y.S y.e ∗ xc ∗ memRegion y.lo ((s.regs.rsp.toBitVec - 8#64).toNat - y.lo.toNat) ∗ F)
-    (D := 8) (by omega) (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
+    (D := 8) (by lia) (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
   ·
     refine SepProp.entails_trans hmem ?_
     show _ ⊢ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 8) 8 ∗ (envFindC.pre fa (callEntry s 0).noMem ∗ _)
@@ -111,7 +111,7 @@ theorem wpS_callEnvFind {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : M
     · exact hacc.2.2.1
   ·
     show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
-    exact StackArea.guard (slack := 0) harea (by have := harea.1; omega)
+    exact StackArea.guard (slack := 0) harea (by have := harea.1; lia)
 
 /-- **`env_find_table` called from a function in the knot form**. -/
 theorem wpS_callEnvFindTable {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineData → Prop}
@@ -133,11 +133,11 @@ theorem wpS_callEnvFindTable {aw : Width} {tgt : RelRegOrMem} {rest : Program} {
  :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (SepProp.Satisfies P) := by
   have hrl := s.regs.rsp.toBitVec.isLt
-  have hsub := ConLecheX86.Prove.F7.rsp_sub8_toNat s.regs.rsp.toBitVec (by omega)
+  have hsub := ConLecheX86.Prove.F7.rsp_sub8_toNat s.regs.rsp.toBitVec (by lia)
   have hsplit : memRegion y.lo (s.regs.rsp.toBitVec.toNat - y.lo.toNat) =
       memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗
         memRegion y.lo ((s.regs.rsp.toBitVec - 8#64).toNat - y.lo.toNat) := by
-    rw [memRegion_split_below (n := 8) (by omega), hsub]
+    rw [memRegion_split_below (n := 8) (by lia), hsub]
   let fa : FindArgs := { st := σ.store, V := y.fe, img := x.img, e := x.env, n := nm }
   have e14 : (callEntry s 0).noMem.regs.r14.toBitVec = y.S := by rw [callEntry_r14]; exact h14
   have e15 : (callEntry s 0).noMem.regs.r15.toBitVec = y.B := by rw [callEntry_r15]; exact h15
@@ -147,7 +147,7 @@ theorem wpS_callEnvFindTable {aw : Width} {tgt : RelRegOrMem} {rest : Program} {
     (F := (ConLecheX86.F2.Prove.F7.KView.withEnv W).T.cells y.S x.tv ∗ (ConLecheX86.Prove.Store.pointsToWords32 (y.S + 8192#64) x.hs) ∗
       (ConLecheX86.F2.Prove.F7.KView.withEnv W).keptCells y.S y.B x.kept ∗ LimitCell y.S y.lim ∗
       FuelCell y.S φ ∗ TowerCell y.S y.e ∗ xc ∗ memRegion y.lo ((s.regs.rsp.toBitVec - 8#64).toNat - y.lo.toNat) ∗ F)
-    (D := 8) (by omega) (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
+    (D := 8) (by lia) (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
   ·
     refine SepProp.entails_trans hmem ?_
     show _ ⊢ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 8) 8 ∗ (envFindTableC.pre fa (callEntry s 0).noMem ∗ _)
@@ -177,6 +177,6 @@ theorem wpS_callEnvFindTable {aw : Width} {tgt : RelRegOrMem} {rest : Program} {
     · exact hacc.2.2.1
   ·
     show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
-    exact StackArea.guard (slack := 0) harea (by have := harea.1; omega)
+    exact StackArea.guard (slack := 0) harea (by have := harea.1; lia)
 
 end ConLecheX86.F2.Prove.F7

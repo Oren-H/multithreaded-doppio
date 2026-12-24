@@ -21,10 +21,10 @@ omit [XHost]
 header, three words in (`genOff`). -/
 theorem genOff_zero_of_tag {v : Node} (h : tagOf v = 21 ∨ tagOf v = 28) : genOff v = 0 := by
   cases v with
-  | e e => cases e <;> first | rfl | (simp only [tagOf] at h <;> omega)
-  | l l => cases l <;> simp only [tagOf] at h <;> omega
+  | e e => cases e <;> first | rfl | (simp only [tagOf] at h <;> lia)
+  | l l => cases l <;> simp only [tagOf] at h <;> lia
   | ls us => rfl
-  | n n => cases n <;> simp only [tagOf] at h <;> omega
+  | n n => cases n <;> simp only [tagOf] at h <;> lia
   | s y => rfl
   | bs y => rfl
 
@@ -108,33 +108,33 @@ omit [XHost]
 /-- A step's room, written out once: the measure of the step at `h` is the room of every cut inside it plus
 the room of every step after it. -/
 theorem step_room {P h : Nat} (hlt : h < P) : ∃ k, P - h - 1 = k ∧ (P - h) * MW = k * MW + MW := by
-  obtain ⟨k, hk⟩ : ∃ k, P - h = k + 1 := ⟨P - h - 1, by omega⟩
-  exact ⟨k, by omega, by rw [hk, Nat.add_mul, Nat.one_mul]⟩
+  obtain ⟨k, hk⟩ : ∃ k, P - h = k + 1 := ⟨P - h - 1, by lia⟩
+  exact ⟨k, by lia, by rw [hk, Nat.add_mul, Nat.one_mul]⟩
 
 /-- The slot computation is below the arm it is reached from. -/
 theorem gen_lt_arm {P h : Nat} : (P - h - 1) * MW + (MH - 1) < (P - h - 1) * MW + MF := by
-  have h2 : MH - 1 < MF := by unfold MF MH; omega
-  omega
+  have h2 : MH - 1 < MF := by unfold MF MH; lia
+  lia
 
 theorem room_lt_step {P h c : Nat} (hc : c < MW) (hlt : h < P) :
     (P - h - 1) * MW + c < (P - h) * MW := by
   obtain ⟨k, hk, hr⟩ := step_room (P := P) (h := h) hlt
   rw [hk, hr]
-  omega
+  lia
 
 /-- Inside one step, the smaller room is the smaller measure. -/
 theorem room_lt {P h c₁ c₂ : Nat} (h12 : c₁ < c₂) :
-    (P - h - 1) * MW + c₁ < (P - h - 1) * MW + c₂ := by omega
+    (P - h - 1) * MW + c₁ < (P - h - 1) * MW + c₂ := by lia
 
 /-- The dispatch's rooms fit in a step. -/
-theorem dispatch_room : MF + 5 < MW := by unfold MF MH MW; omega
+theorem dispatch_room : MF + 5 < MW := by unfold MF MH MW; lia
 
 /-- The first scan step is below the entry. -/
 theorem step_lt_entry {P h : Nat} (hP : P ≤ 2 ^ 32) : (P - h) * MW < ME := by
-  have h2 : P - h ≤ 2 ^ 32 := by omega
+  have h2 : P - h ≤ 2 ^ 32 := by lia
   have h3 : (P - h) * MW ≤ 2 ^ 32 * MW := Nat.mul_le_mul_right MW h2
   unfold MW ME at *
-  omega
+  lia
 
 end Measure
 

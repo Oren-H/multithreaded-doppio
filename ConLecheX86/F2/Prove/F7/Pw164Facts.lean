@@ -28,7 +28,7 @@ theorem tag_of {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h : 
   have := congrArg BitVec.toNat ht
   simp only [BitVec.toNat_ofNat] at this
   have hlt : tagOf (.e e) < 256 := by cases e <;> simp [tagOf]
-  omega
+  lia
 
 /-- The machine's tag test, not taken. -/
 theorem tag_ne {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h : Nat} {e : NodeE}
@@ -47,7 +47,7 @@ theorem tag_of_b {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h 
   rw [ht]
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The machine's byte tag test `cmpb $c, 0(%r15,%r_,4)`, not taken: the node's tag is not `c`. -/
 theorem tag_ne_b {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h : Nat} {e : NodeE}
@@ -60,7 +60,7 @@ theorem tag_ne_b {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h 
   have h8 : BitVec.setWidth 8 (us.getD h 0#32) = BitVec.ofNat 8 c := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h1 ⊢
-    omega
+    lia
   rw [h8] at ht
   simp at ht
 
@@ -72,7 +72,7 @@ theorem tag_eq_of_al {v : NodeE} {r : BitVec 8} {c : Nat}
   have h2 := congrArg BitVec.toNat ht
   have hlt : tagOf (.e v) < 256 := by cases v <;> simp [tagOf]
   simp only [BitVec.toNat_ofNat] at h2
-  omega
+  lia
 
 /-- A tag byte loaded into `eax` in the same block (`movzbl`) against a literal: not taken. -/
 theorem tag_ne_of_al {v : NodeE} {r : BitVec 8} {c : Nat}
@@ -86,7 +86,7 @@ theorem viewE_span_w {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {
     (hv : st.viewE? h = some v) {n : Nat} (hw : n ≤ (Node.e v).units) : h + n ≤ img.us.length := by
   have := (live_facts2 hok hv).2.2.2.1
   simp only [Handle] at this ⊢
-  omega
+  lia
 
 theorem p4_node_span {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Handle} {v : Node}
     (hv : st.node? h = some v) : h + v.units ≤ img.us.length := by
@@ -97,7 +97,7 @@ theorem p4_node_span {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {
   have h5 := hok.arena.len
   rw [hn] at h1
   simp only [Handle] at h1 ⊢
-  omega
+  lia
 
 /-- `cmpb $7, 0(%r15,%r_,4)`, taken: the node is a `forallE`. -/
 theorem pi_of_tagb {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Handle} {v : NodeE}
@@ -107,7 +107,7 @@ theorem pi_of_tagb {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h 
     ConLecheX86.F2.Prove.F7.viewE_tag8 hok hv
   rw [hb] at h1
   have h2 : tagOf (.e v) = 7 := h1.symm
-  cases v <;> simp only [tagOf] at h2 <;> first | exact ⟨_, _, rfl⟩ | omega
+  cases v <;> simp only [tagOf] at h2 <;> first | exact ⟨_, _, rfl⟩ | lia
 
 /-- `cmpb $7, 0(%r15,%r_,4)`, not taken: the node is not a `forallE`. -/
 theorem not_pi_of_tagb {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Handle} {v : NodeE}
@@ -128,7 +128,7 @@ theorem sort_of_tagb {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {
     ConLecheX86.F2.Prove.F7.viewE_tag8 hok hv
   rw [hb] at h1
   have h2 : tagOf (.e v) = 3 := h1.symm
-  cases v <;> simp only [tagOf] at h2 <;> first | exact ⟨_, rfl⟩ | omega
+  cases v <;> simp only [tagOf] at h2 <;> first | exact ⟨_, rfl⟩ | lia
 
 /-- `cmpb $3, 0(%r15,%r_,4)`, not taken: the node is not a `sort`. -/
 theorem not_sort_of_tagb {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Handle} {v : NodeE}

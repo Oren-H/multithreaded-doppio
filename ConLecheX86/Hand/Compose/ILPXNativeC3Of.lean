@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.Hand.Prove.F5c.ILPXCode2
 import ConLecheX86.Hand.Compose.PlacedIlpx
@@ -26,17 +26,17 @@ theorem ilpx_native_c3_of
       (ConLecheX86.F2.Prove.F5c.ilpC V).Meets 0 (Kraken.Labels.label! "inst_lparams") →
       (ConLecheX86.Hand.Lx.ilpAskC V).Meets 0 (Kraken.Labels.label! "inst_lparams_ask") →
       (ConLecheX86.Hand.Lx.ilpXC V).Meets 0 (Kraken.Labels.label! "inst_lparams_x"))
-    [XHost] [HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata] :
+    [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata] :
     ∀ i0 : ConLecheX86.Prove.Store.StoreTImg, (ConLecheX86.Hand.Lx.ilpXC
       (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg i0))).Meets 0
         (Kraken.Labels.label! "inst_lparams_x") := by
   intro i0
   obtain ⟨_, hk⟩ := ConLecheX86.Hand.Compose.PlacedIlpx.ilpx_placed
   have cal := ConLecheX86.F2.Compose.Closed.PartC3.ilp_callees_c3
-    ConLecheX86.F2.Compose.Closed.NestKeepInst.part108Callees_closed (ro := ConLecheX86.Text.Version26.rodata) i0
+    ConLecheX86.F2.Compose.Closed.NestKeepInst.part108Callees_closed (ro := ConLecheX86.Text.Version29.rodata) i0
   exact ilpx2_meets_of hk
     (ConLecheX86.F2.Compose.Closed.PartC3.inst_lparams_c3
-      ConLecheX86.F2.Compose.Closed.NestKeepInst.part108Callees_closed (ro := ConLecheX86.Text.Version26.rodata) i0)
+      ConLecheX86.F2.Compose.Closed.NestKeepInst.part108Callees_closed (ro := ConLecheX86.Text.Version29.rodata) i0)
     (ConLecheX86.Hand.Prove.F5c.ILPX.ilpAsk_meets_code hk cal)
 
 end ConLecheX86.F2.Compose.Supply.ILPXNativeC3

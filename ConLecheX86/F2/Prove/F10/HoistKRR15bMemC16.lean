@@ -83,7 +83,7 @@ theorem x15b_root_C1K {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : S
       have hm0 : ms = [] := by
         rcases hml with hml | hml
         · have := congrArg BitVec.toNat (h26.symm.trans hz)
-          rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)] at this
+          rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)] at this
           exact List.eq_nil_of_length_eq_zero (by simpa using this)
         · exact hml
       have hweq0 : WalkEq x w.k w.seen w.acc [] := by
@@ -98,20 +98,20 @@ theorem x15b_root_C1K {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : S
       have hq4 : q + 4 ≤ x.d.top := by
         rw [show im.fw.getD 29 0#64 = BitVec.ofNat 64 (x.d.top - q) from h29] at h4
         simp only [BitVec.ult_eq_decide, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_ofNat] at h4
-        omega
-      have a0 : (x.d.bb + BitVec.ofNat 64 (8 * q) - x.d.bb).toNat = 8 * q := x15b_offK _ _ (by omega)
+        lia
+      have a0 : (x.d.bb + BitVec.ofNat 64 (8 * q) - x.d.bb).toNat = 8 * q := x15b_offK _ _ (by lia)
       have a16 : (x.d.bb + BitVec.ofNat 64 (8 * q) + 16#64 - x.d.bb).toNat = 8 * q + 16 :=
-        x15b_off2K _ _ _ (by omega)
+        x15b_off2K _ _ _ (by lia)
       have a20 : (x.d.bb + BitVec.ofNat 64 (8 * q) + 20#64 - x.d.bb).toNat = 8 * q + 20 :=
-        x15b_off2K _ _ _ (by omega)
-      have a0' : (BitVec.ofNat 64 (8 * q)).toNat = 8 * q := by rw [BitVec.toNat_ofNat]; omega
+        x15b_off2K _ _ _ (by lia)
+      have a0' : (BitVec.ofNat 64 (8 * q)).toNat = 8 * q := by rw [BitVec.toNat_ofNat]; lia
       have a16' : (BitVec.ofNat 64 (8 * q) + 16#64).toNat = 8 * (q + 2) := by
-        simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+        simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
       have a20' : (BitVec.ofNat 64 (8 * q) + 20#64).toNat = 8 * (q + 2) + 4 := by
-        simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+        simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
       have e29' : im.fw.getD 29 0#64 = BitVec.ofNat 64 (x.d.top - q) := h29
       rw [e25]
-      obtain ⟨a13, w13⟩ := x15b_stk_storeK hgeo hHw (by omega) hr13
+      obtain ⟨a13, w13⟩ := x15b_stk_storeK hgeo hHw (by lia) hr13
       rcases ms with _ | ⟨mb, ms''⟩
       · exfalso
         have e0 : im.fw.getD 26 0#64 = 0#64 := h26
@@ -158,31 +158,31 @@ theorem x15b_root_C1K {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : S
             sk := im.sk.set (R0Of x g - 1) (BitVec.ofNat 32 mb.cv.type) } og
           { w with ws := [mb.cv.type], rest := ms''.flatMap rootsCI })
         · exact x15b_wl_preK hcom hfix hgeo hlen hh2 hwk hws hweq hr
-            (by repeat (first | exact x15b_Ag_reflK _ | refine x15b_Ag_setK ?_ _ (by omega)))
-            (by omega) (x15b_v32K hok hweq hr)
-            (x15b_rs_nextK (q' := q + 4) (ms' := ms'') (by omega)
+            (by repeat (first | exact x15b_Ag_reflK _ | refine x15b_Ag_setK ?_ _ (by lia)))
+            (by lia) (x15b_v32K hok hweq hr)
+            (x15b_rs_nextK (q' := q + 4) (ms' := ms'') (by lia)
             (by simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
                 true_and, and_true, ↓reduceIte] <;> exact h24)
               (by simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
-                  true_and, and_true, ↓reduceIte] <;> exact x15b_addN'K _ _ _ _ (by omega) (by omega))
+                  true_and, and_true, ↓reduceIte] <;> exact x15b_addN'K _ _ _ _ (by lia) (by lia))
               (by simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
-                  true_and, and_true, ↓reduceIte] <;> (rw [e29']; exact x15b_subN'K _ _ _ (by omega) (by omega) (by omega)))
+                  true_and, and_true, ↓reduceIte] <;> (rw [e29']; exact x15b_subN'K _ _ _ (by lia) (by lia) (by lia)))
               (x15b_mems_shiftK hmB (by rw [hcw]))
               (by simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
-                  true_and, and_true, ↓reduceIte] <;> (rw [e26']; exact x15b_pred64'K _ _ (by simp) (by simp at hml ⊢; omega) (by simp)))
+                  true_and, and_true, ↓reduceIte] <;> (rw [e26']; exact x15b_pred64'K _ _ (by simp) (by simp at hml ⊢; lia) (by simp)))
               (by simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
                   true_and, and_true, ↓reduceIte] <;> exact h27))
             (by simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
                 true_and, and_true, ↓reduceIte] <;> rw [e22', x15b_inc0K])
             (by simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
-                true_and, and_true, ↓reduceIte] <;> (rw [e17']; exact x15b_pred64'K _ _ (by omega) (by omega) (by omega)))
-            rfl (by show s.regs.r13.toBitVec - 4#64 = _; rw [hr13]; exact x15b_sub4K _ _ (by omega) (by omega))
+                true_and, and_true, ↓reduceIte] <;> (rw [e17']; exact x15b_pred64'K _ _ (by lia) (by lia) (by lia)))
+            rfl (by show s.regs.r13.toBitVec - 4#64 = _; rw [hr13]; exact x15b_sub4K _ _ (by lia) (by lia))
             rfl rfl
         · simp only [fr, bodyC, areaC, DeclCells, OrderCells]
           simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
             true_and, and_true, ↓reduceIte] at hm
           rw [x15b_set_congrK im.sk (i' := R0Of x g - 1) (v' := BitVec.ofNat 32 mb.cv.type) ?skI1 ?skV1] at hm
-          case skI1 => rw [a13]; omega
+          case skI1 => rw [a13]; lia
           case skV1 => rw [x15b_rdlo32K a16']; exact x15b_mem_typeK hmA
           xsep hm
         · exact x15b_wl_measK _ _ hws hr
@@ -195,7 +195,7 @@ theorem x15b_root_C1K {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : S
           have h1 := hmA.2.2.1
           have h2 := (x.d.bw.getD (q + 2) 0#64).isLt
           rw [← h1]
-          exact Nat.div_lt_of_lt_mul (by omega)
+          exact Nat.div_lt_of_lt_mul (by lia)
         have hnz' : (BitVec.setWidth 64 (BitVec.setWidth 32 (x.d.bw.getD ((BitVec.ofNat 64 (8 * q) + 20#64).toNat / 8) 0#64 >>> (8 * ((BitVec.ofNat 64 (8 * q) + 20#64).toNat % 8)))) ==
             0#64) = false := by assumption
         have hrb : (im.fw.getD 29 0#64).ult (BitVec.setWidth 64 (BitVec.setWidth 32 (x.d.bw.getD
@@ -204,7 +204,7 @@ theorem x15b_root_C1K {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : S
           assumption
         rw [hN] at hnz' hrb
         rw [e29'] at hrb
-        have hroom : 4 + 2 * rules.length ≤ x.d.top - q := x15b_ult_roomK (by omega) hnl hrb
+        have hroom : 4 + 2 * rules.length ≤ x.d.top - q := x15b_ult_roomK (by lia) hnl hrb
         have hn0 : 1 ≤ rules.length := by
           rcases Nat.eq_zero_or_pos rules.length with h | h
           · rw [h] at hnz'; exact absurd hnz' (by decide)
@@ -217,9 +217,9 @@ theorem x15b_root_C1K {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : S
             sk := im.sk.set (R0Of x g - 1) (BitVec.ofNat 32 cv.type) } og
           { w with ws := [cv.type], rest := (rules.drop (1 - 1)).map (·.rhs) ++ ms''.flatMap rootsCI })
         · exact x15b_wl_preK hcom hfix hgeo hlen hh2 hwk hws hweq hr
-            (by repeat (first | exact x15b_Ag_reflK _ | refine x15b_Ag_setK ?_ _ (by omega)))
-            (by omega) (x15b_v32K hok hweq hr)
-            (x15b_rs_ruleK (j := 1) (by omega)
+            (by repeat (first | exact x15b_Ag_reflK _ | refine x15b_Ag_setK ?_ _ (by lia)))
+            (by lia) (x15b_v32K hok hweq hr)
+            (x15b_rs_ruleK (j := 1) (by lia)
             (by simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
                 true_and, and_true, ↓reduceIte] <;> exact h24)
             (by simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
@@ -227,7 +227,7 @@ theorem x15b_root_C1K {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : S
               (by simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
                   true_and, and_true, ↓reduceIte] <;> exact h29) hms
               (by simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
-                  true_and, and_true, ↓reduceIte] <;> exact h26) (Nat.le_refl 1) hn0 (by omega)
+                  true_and, and_true, ↓reduceIte] <;> exact h26) (Nat.le_refl 1) hn0 (by lia)
               (by simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
                   true_and, and_true, ↓reduceIte] <;> rfl)
               (by simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
@@ -235,15 +235,15 @@ theorem x15b_root_C1K {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : S
             (by simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
                 true_and, and_true, ↓reduceIte] <;> rw [e22', x15b_inc0K])
             (by simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
-                true_and, and_true, ↓reduceIte] <;> (rw [e17']; exact x15b_pred64'K _ _ (by omega) (by omega) (by omega)))
-            rfl (by show s.regs.r13.toBitVec - 4#64 = _; rw [hr13]; exact x15b_sub4K _ _ (by omega) (by omega))
+                true_and, and_true, ↓reduceIte] <;> (rw [e17']; exact x15b_pred64'K _ _ (by lia) (by lia) (by lia)))
+            rfl (by show s.regs.r13.toBitVec - 4#64 = _; rw [hr13]; exact x15b_sub4K _ _ (by lia) (by lia))
             rfl rfl
         · simp only [fr, bodyC, areaC, DeclCells, OrderCells]
           simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
             true_and, and_true, ↓reduceIte] at hm
           rw [hN] at hm
           rw [x15b_set_congrK im.sk (i' := R0Of x g - 1) (v' := BitVec.ofNat 32 cv.type) ?skI2 ?skV2] at hm
-          case skI2 => rw [a13]; omega
+          case skI2 => rw [a13]; lia
           case skV2 => rw [x15b_rdlo32K a16']; exact x15b_mem_typeK hmA
           xsep hm
         · exact x15b_wl_measK _ _ hws hr
@@ -257,7 +257,7 @@ theorem x15b_root_C1K {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : S
           have h1 := hmA.2.2.1
           have h2 := (x.d.bw.getD (q + 2) 0#64).isLt
           rw [← h1]
-          exact Nat.div_lt_of_lt_mul (by omega)
+          exact Nat.div_lt_of_lt_mul (by lia)
         have hz' : BitVec.setWidth 64 (BitVec.setWidth 32 (x.d.bw.getD ((BitVec.ofNat 64 (8 * q) + 20#64).toNat / 8) 0#64 >>> (8 * ((BitVec.ofNat 64 (8 * q) + 20#64).toNat % 8)))) =
             0#64 := by assumption
         have hrb : (im.fw.getD 29 0#64).ult (BitVec.setWidth 64 (BitVec.setWidth 32 (x.d.bw.getD
@@ -266,10 +266,10 @@ theorem x15b_root_C1K {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : S
           assumption
         rw [hN] at hz' hrb
         rw [e29'] at hrb
-        have hroom : 4 + 2 * rules.length ≤ x.d.top - q := x15b_ult_roomK (by omega) hnl hrb
+        have hroom : 4 + 2 * rules.length ≤ x.d.top - q := x15b_ult_roomK (by lia) hnl hrb
         have hl0 : rules.length = 0 := by
           have := congrArg BitVec.toNat hz'
-          rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)] at this
+          rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)] at this
           simpa using this
         have hr0 : rules = [] := List.eq_nil_of_length_eq_zero hl0
         have hr : w.rest = cv.type :: ms''.flatMap rootsCI := by
@@ -282,32 +282,32 @@ theorem x15b_root_C1K {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : S
             sk := im.sk.set (R0Of x g - 1) (BitVec.ofNat 32 cv.type) } og
           { w with ws := [cv.type], rest := ms''.flatMap rootsCI })
         · exact x15b_wl_preK hcom hfix hgeo hlen hh2 hwk hws hweq hr
-            (by repeat (first | exact x15b_Ag_reflK _ | refine x15b_Ag_setK ?_ _ (by omega)))
-            (by omega) (x15b_v32K hok hweq hr)
-            (x15b_rs_nextK (q' := q + 4 + 2 * rules.length) (ms' := ms'') (by omega)
+            (by repeat (first | exact x15b_Ag_reflK _ | refine x15b_Ag_setK ?_ _ (by lia)))
+            (by lia) (x15b_v32K hok hweq hr)
+            (x15b_rs_nextK (q' := q + 4 + 2 * rules.length) (ms' := ms'') (by lia)
             (by simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
                 true_and, and_true, ↓reduceIte] <;> exact h24)
               (by simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
-                  true_and, and_true, ↓reduceIte] <;> exact x15b_advK _ _ _ (by omega))
+                  true_and, and_true, ↓reduceIte] <;> exact x15b_advK _ _ _ (by lia))
               (by simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
-                  true_and, and_true, ↓reduceIte] <;> (rw [e29']; exact x15b_sub_roomK _ _ _ (by omega) (by omega)))
-              (x15b_mems_shiftK hmB (by simp only [ciWords]; omega))
+                  true_and, and_true, ↓reduceIte] <;> (rw [e29']; exact x15b_sub_roomK _ _ _ (by lia) (by lia)))
+              (x15b_mems_shiftK hmB (by simp only [ciWords]; lia))
               (by simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
-                  true_and, and_true, ↓reduceIte] <;> (rw [e26']; exact x15b_pred64'K _ _ (by simp) (by simp at hml ⊢; omega) (by simp)))
+                  true_and, and_true, ↓reduceIte] <;> (rw [e26']; exact x15b_pred64'K _ _ (by simp) (by simp at hml ⊢; lia) (by simp)))
               (by simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
                   true_and, and_true, ↓reduceIte] <;> exact h27))
             (by simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
                 true_and, and_true, ↓reduceIte] <;> rw [e22', x15b_inc0K])
             (by simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
-                true_and, and_true, ↓reduceIte] <;> (rw [e17']; exact x15b_pred64'K _ _ (by omega) (by omega) (by omega)))
-            rfl (by show s.regs.r13.toBitVec - 4#64 = _; rw [hr13]; exact x15b_sub4K _ _ (by omega) (by omega))
+                true_and, and_true, ↓reduceIte] <;> (rw [e17']; exact x15b_pred64'K _ _ (by lia) (by lia) (by lia)))
+            rfl (by show s.regs.r13.toBitVec - 4#64 = _; rw [hr13]; exact x15b_sub4K _ _ (by lia) (by lia))
             rfl rfl
         · simp only [fr, bodyC, areaC, DeclCells, OrderCells]
           simp only [x15b_gsK, List.length_set, hfl79, Nat.reduceEqDiff, Nat.reduceLT, false_and, and_false,
             true_and, and_true, ↓reduceIte] at hm
           rw [hN] at hm
           rw [x15b_set_congrK im.sk (i' := R0Of x g - 1) (v' := BitVec.ofNat 32 cv.type) ?skI3 ?skV3] at hm
-          case skI3 => rw [a13]; omega
+          case skI3 => rw [a13]; lia
           case skV3 => rw [x15b_rdlo32K a16']; exact x15b_mem_typeK hmA
           xsep hm
         · exact x15b_wl_measK _ _ hws hr
@@ -316,8 +316,8 @@ theorem x15b_root_C1K {k : Nat} (hk : XInfixAt code k) (x : HArgs hoistV) (R : S
     have e : im.fw.getD 27 0#64 = BitVec.ofNat 64 j := h27
     rw [e] at z
     have := congrArg BitVec.toNat z
-    rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)] at this
+    rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)] at this
     simp at this
-    omega
+    lia
 
 end ConLecheX86.F2.Prove.F10.HoistC16

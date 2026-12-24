@@ -26,8 +26,8 @@ theorem let_units {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h t
   rw [e0] at u2 u3
   rw [hr]
   refine ⟨?_, ?_, hlen⟩
-  · rw [u2]; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
-  · rw [show h + 3 = h + 2 + 1 from rfl, u3]; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  · rw [u2]; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
+  · rw [show h + 3 = h + 2 + 1 from rfl, u3]; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
 
 variable [XHost]
 
@@ -44,9 +44,9 @@ theorem r_lett {k : Nat} (hk : XInfixAt code k) {dd : Nat} (x : LiftEArgs) (R : 
   obtain ⟨hdt, -, -⟩ := ConLecheX86.F2.Prove.Walk.kids_letE hx.img.wf hv
   have hkf := (ConLecheX86.F2.Prove.Store.MkApp.kid_facts2 hx.img hdt).2.1
   obtain ⟨hty, -, hspan⟩ := let_units hx.img hv (r := s.regs.rbx.toBitVec) (by rw [h3.rbx])
-  have hwj : s.regs.rbx.toBitVec.toNat + 2 < x.img.us.length := by omega
+  have hwj : s.regs.rbx.toBitVec.toNat + 2 < x.img.us.length := by lia
   have hfw : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat < x.img.us.length := by
-    rw [hty]; omega
+    rw [hty]; lia
   simp only [Mem3, Cells, LiftCells, StoreCells2, HotCellsApp2, HotCells]
   rw [← h3.r14, ← h3.r15]
   as_aux_lemma =>
@@ -86,7 +86,7 @@ theorem r_letV {k : Nat} (hk : XInfixAt code k) {dd : Nat} (x : LiftEArgs) (R : 
   rw [← h3.r15] at hwB
   obtain ⟨-, hdv, -⟩ := ConLecheX86.F2.Prove.Walk.kids_letE hx.img.wf hv
   obtain ⟨-, hvv, hspan⟩ := let_units hx.img hv (r := s.regs.rbx.toBitVec) (by rw [h3.rbx])
-  have hwj : s.regs.rbx.toBitVec.toNat + 3 < x.img.us.length := by omega
+  have hwj : s.regs.rbx.toBitVec.toNat + 3 < x.img.us.length := by lia
   simp only [Mem3, Cells, LiftCells, StoreCells2, HotCellsApp2, HotCells]
   rw [← h3.r14, ← h3.r15]
   as_aux_lemma =>

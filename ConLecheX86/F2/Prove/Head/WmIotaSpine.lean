@@ -16,9 +16,9 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7
 open_if_ns ConLecheX86.F2.Prove.F7
 open ConLecheX86.Prove.F7.IotaRec (rulesOff)
 
-theorem meas_hav {h : Nat} (hh : 0 < h) : 2 ^ 66 < 2 ^ 66 + h := by omega
+theorem meas_hav {h : Nat} (hh : 0 < h) : 2 ^ 66 < 2 ^ 66 + h := by lia
 
-theorem meas_rule {a l i h : Nat} (hl : l < 2 ^ 32) (ha : 2 ^ 66 ≤ a) : 2 ^ 65 + (l - i) < a + h := by omega
+theorem meas_rule {a l i h : Nat} (hl : l < 2 ^ 32) (ha : 2 ^ 66 ≤ a) : 2 ^ 65 + (l - i) < a + h := by lia
 
 section Regions
 
@@ -37,7 +37,7 @@ theorem r_v {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : A W) (R : SepProp) (
   have hB : RdOK s.regs.r15.toBitVec (4 * g.x₁.img.us.length) := hB15 ▸ hacc.1.2.1
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.1 hlive
   obtain ⟨htag, hfl1, hh1, hh2, hh32⟩ := F2.Prove.F5.Spine.live_facts hok hv
-  have hrb : s.regs.rdx.toBitVec.toNat + 2 < g.x₁.img.us.length := by omega
+  have hrb : s.regs.rdx.toBitVec.toNat + 2 < g.x₁.img.us.length := by lia
   simp only [FMem0, FMem, KCells, StoreCells2]
   rw [← hB15]
   have hg' := fun s' => GP.keep W K (n := n) (x := x) (g := g) (s := s) (s' := s') hg
@@ -75,7 +75,7 @@ theorem r_v {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : A W) (R : SepProp) (
       · show (s.regs.rax.toBitVec + 1#64).toNat = i + 1
         rw [BitVec.toNat_add, hax]; simp only [BitVec.toNat_ofNat]
         have hle : i < 2 ^ 32 := numArgs_bound hok.wf hlive hna (hg.live.lt32 hok.wf)
-        omega
+        lia
       · rw [hna, F5.Spine.numArgsS_app hv hflt]
       · rw [hfn, F5.Spine.appFnS_app hv hflt]
     · simp only [FMem0, FMem, KCells, StoreCells2]
@@ -97,8 +97,8 @@ theorem r_hav {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : A W) (R : SepProp)
   have hrl32 := ConLecheX86.Prove.F7.IotaRec.recAt_rules_len_lt hcr
   have hq32 : ConLecheX86.Prove.Store.fld (ws.getD (o + 4) 0#64) 32 32 < 2 ^ 32 := Nat.mod_lt _ (by decide)
   simp only [FMem0, FMem]
-  refine wpS_crec W 4 0 32 .W32 (S := x.S) (B := x.B) (xc := g.x₁) (by xent) hE1 hwr (by omega) hbx rfl (by decide) (by omega) fun hrd1 hok1 => ?_
-  refine wpS_crec W 4 4 36 .W32 (S := x.S) (B := x.B) (xc := g.x₁) (by xent) hE1 hwr (by omega) hbx rfl (by decide) (by omega) fun hrd2 hok2 => ?_
+  refine wpS_crec W 4 0 32 .W32 (S := x.S) (B := x.B) (xc := g.x₁) (by xent) hE1 hwr (by lia) hbx rfl (by decide) (by lia) fun hrd1 hok1 => ?_
+  refine wpS_crec W 4 4 36 .W32 (S := x.S) (B := x.B) (xc := g.x₁) (by xent) hE1 hwr (by lia) hbx rfl (by decide) (by lia) fun hrd2 hok2 => ?_
   simp only [Nat.mul_zero] at hrd1
   xrun hk
   xcut (.rule g 0)

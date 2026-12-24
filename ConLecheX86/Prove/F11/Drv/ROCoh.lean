@@ -57,7 +57,7 @@ theorem cellAt_ro64 (a v : BitVec 64) (k : Nat) (hk : k < 8) :
       (CellAt.left (cellAt_ro8 _ _)))))))
   | 7, _ => exact CellAt.right (CellAt.right (CellAt.right (CellAt.right (CellAt.right (CellAt.right
       (CellAt.right (cellAt_ro8 _ _)))))))
-  | k + 8, h => exact absurd h (by omega)
+  | k + 8, h => exact absurd h (by lia)
 
 /-- Byte `k` of word `j` of a read-only word list is a read-only cell at `a + 8 j + k`. -/
 theorem cellAt_words (ws : List (BitVec 64)) (a : BitVec 64) (j : Nat) (hj : j < ws.length) (k : Nat)
@@ -75,9 +75,9 @@ theorem cellAt_words (ws : List (BitVec 64)) (a : BitVec 64) (j : Nat) (hj : j <
       have e : a + BitVec.ofNat 64 (8 * (j + 1) + k) = (a + 8#64) + BitVec.ofNat 64 (8 * j + k) := by
         rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]
         congr 2
-        omega
+        lia
       rw [e]
-      exact CellAt.right (ih (a + 8#64) j (by simp at hj; omega))
+      exact CellAt.right (ih (a + 8#64) j (by simp at hj; lia))
 
 /-- Every byte of every chunk is a read-only cell of every heap of `ROCells R`. -/
 theorem cellAt_cells {R : RO} {c : BitVec 64 × List (BitVec 64)} (hc : c ∈ R) (j : Nat) (hj : j < c.2.length)
@@ -96,27 +96,27 @@ theorem cellAt_run {R : RO} {a : BitVec 64} {x : List (BitVec 64)} (hx : InRO R 
     (hj : j < x.length) (k : Nat) (hk : k < 8) :
     CellAt (ROCells R) (a + BitVec.ofNat 64 (8 * j + k)) (.ro (x[j].extractLsb' (8 * k) 8)) := by
   obtain ⟨c, hc, o, rfl, hl, hr⟩ := hx
-  have hxj : x[j] = c.2[o + j]'(by omega) := by
+  have hxj : x[j] = c.2[o + j]'(by lia) := by
     rw [List.getElem_of_eq hr hj]
     simp only [List.getElem_take, List.getElem_drop]
   have e : c.1 + BitVec.ofNat 64 (8 * o) + BitVec.ofNat 64 (8 * j + k) =
       c.1 + BitVec.ofNat 64 (8 * (o + j) + k) := by
     rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]
     congr 2
-    omega
+    lia
   rw [e, hxj]
-  exact cellAt_cells hc (o + j) (by omega) k hk
+  exact cellAt_cells hc (o + j) (by lia) k hk
 
 /-- A word is its 8 little-endian bytes. -/
 theorem word_of_bytes {v w : BitVec 64}
     (h : ∀ k, k < 8 → v.extractLsb' (8 * k) 8 = w.extractLsb' (8 * k) 8) : v = w := by
   apply BitVec.eq_of_getLsbD_eq
   intro i hi
-  have h1 := congrArg (fun u => u.getLsbD (i % 8)) (h (i / 8) (by omega))
+  have h1 := congrArg (fun u => u.getLsbD (i % 8)) (h (i / 8) (by lia))
   simp only [BitVec.getLsbD_extractLsb'] at h1
-  have e : 8 * (i / 8) + i % 8 = i := by omega
+  have e : 8 * (i / 8) + i % 8 = i := by lia
   rw [e] at h1
-  simpa [show i % 8 < 8 by omega] using h1
+  simpa [show i % 8 < 8 by lia] using h1
 
 end ROCohProof
 

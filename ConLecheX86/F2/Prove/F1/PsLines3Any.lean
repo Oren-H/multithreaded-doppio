@@ -24,9 +24,9 @@ theorem lp_rdok {S r : BitVec 64} {o : Nat} (hWd : X86WP.RdOK (S + 2425088#64) 1
   subst hr
   refine hWd.within ?_
   have e : (r + BitVec.ofNat 64 o - (r + 2425088#64)).toNat = o - 2425088 := by
-    rw [show r + BitVec.ofNat 64 o - (r + 2425088#64) = BitVec.ofNat 64 o - 2425088#64 by generalize BitVec.ofNat 64 o = y; bv_omega,
-      BitVec.toNat_sub, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
-  rw [e]; omega
+    rw [show r + BitVec.ofNat 64 o - (r + 2425088#64) = BitVec.ofNat 64 o - 2425088#64 by generalize BitVec.ofNat 64 o = y; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+      BitVec.toNat_sub, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia
+  rw [e]; lia
 
 set_option maxHeartbeats 4000000 in
 /-- The node goes behind the arena's last one, the younger of its children. -/
@@ -43,7 +43,7 @@ theorem x_mk {k : Nat} (hk : XInfixAt lcode k) (LG : LGT) (hLG : LGKeep LG)
   have w2 := lp_rdok (o := 2425104) hWd (congrArg _ h14) (by decide) (by decide)
   change wpS (_ :: (c_mk ++ (c_lnext ++ (_ :: _ :: [])))) _ _ _ _
   refine X86WP.wpS_label ?_
-  refine lnode_wpS (nd := n) hLG hV hF.same (by omega) hL.r8 hL.r9 hL.top (by rw [hmx]; exact hL.top) w1 ?_
+  refine lnode_wpS (nd := n) hLG hV hF.same (by lia) hL.r8 hL.r9 hL.top (by rw [hmx]; exact hL.top) w1 ?_
   clear w1
   intro s' p' q' hrsp hr14 hon hwr
   rw [← hr14] at w2
@@ -63,14 +63,14 @@ theorem x_mk {k : Nat} (hk : XInfixAt lcode k) (LG : LGT) (hLG : LGKeep LG)
     · exact hon.same
     · exact hmem' _ _ (by show s'.regs.rsp.toBitVec = _; rw [hrsp]) hm
     · show (2 ^ 33 + 40) * (x.ls.length - (j + 1)) + 20 < (2 ^ 33 + 40) * (x.ls.length - j) + 10
-      omega
+      lia
   · rename_i hu
     obtain ⟨⟨a1, a2⟩, b1⟩ := hwr hu
     xcut (.wrap (j + 1) p' q' g c0 t0)
     · exact ⟨⟨a1.same rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, a2⟩, b1⟩
     · exact hmem' _ _ (by show s'.regs.rsp.toBitVec = _; rw [hrsp]) hm
     · show (2 ^ 33 + 40) * (x.ls.length - (j + 1)) + 22 < (2 ^ 33 + 40) * (x.ls.length - j) + 10
-      omega
+      lia
 
 set_option maxHeartbeats 4000000 in
 /-- The younger child by one compare: is it the arena's last node? -/
@@ -82,16 +82,16 @@ theorem x_any {k : Nat} (hk : XInfixAt lcode k) (LG : LGT)
   have hL := hpre
   have hF := hL.lnF
   have hF32 : BitVec.setWidth 32 s.regs.rdi.toBitVec = exAt q.ids f := by
-    rw [hF.rdi]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; omega
+    rw [hF.rdi]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; lia
   have hA32 : BitVec.setWidth 32 s.regs.rsi.toBitVec = exAt q.ids a := by
-    rw [hF.rsi]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; omega
+    rw [hF.rsi]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; lia
   have hR32 : (BitVec.setWidth 32 s.regs.r11.toBitVec).toNat = s.regs.r11.toBitVec.toNat := by
-    rw [hL.r11.2]; simp only [BitVec.toNat_setWidth]; omega
+    rw [hL.r11.2]; simp only [BitVec.toNat_setWidth]; lia
   have hmx := max_eax (F := exAt q.ids f) (A := exAt q.ids a)
   generalize hE : (if (exAt q.ids f).ult (exAt q.ids a) = true then exAt q.ids a else exAt q.ids f) = E at hmx
   have hmx' : max (exAt q.ids f).toNat (exAt q.ids a).toNat = E.toNat := by
     rw [BitVec.toNat_add, BitVec.toNat_setWidth, BitVec.toNat_ofNat] at hmx
-    have := E.isLt; omega
+    have := E.isLt; lia
   have htop := hL.top
   xrun hk stops ["ps_lines__x_mk", "ps_lines__x_nold"]
   · rename_i hz
@@ -115,7 +115,7 @@ theorem x_any {k : Nat} (hk : XInfixAt lcode k) (LG : LGT)
         apply BitVec.eq_of_toNat_eq
         rw [hR32, ← hmx']
         have h' : (BitVec.setWidth 64 E + 3#64).toNat = q.img.top := h
-        omega
+        lia
     · exact hm
     · exact Nat.add_lt_add_left (by decide) _
 
@@ -134,7 +134,7 @@ theorem z_mk {k : Nat} (hk : XInfixAt lcode k) (LG : LGT) (hLG : LGKeep LG)
   have w2 := lp_rdok (o := 2425104) hWd (congrArg _ h14) (by decide) (by decide)
   change wpS (_ :: (c_mk ++ (c_lnext ++ (_ :: _ :: [])))) _ _ _ _
   refine X86WP.wpS_label ?_
-  refine lnode_wpS (nd := 9) hLG hV hF.same (by omega) hL.r8 hL.r9 hL.top (by rw [hmx]; exact hL.top) w1 ?_
+  refine lnode_wpS (nd := 9) hLG hV hF.same (by lia) hL.r8 hL.r9 hL.top (by rw [hmx]; exact hL.top) w1 ?_
   clear w1
   intro s' p' q' hrsp hr14 hon hwr
   rw [← hr14] at w2
@@ -154,14 +154,14 @@ theorem z_mk {k : Nat} (hk : XInfixAt lcode k) (LG : LGT) (hLG : LGKeep LG)
     · exact hon.same
     · exact hmem' _ _ (by show s'.regs.rsp.toBitVec = _; rw [hrsp]) hm
     · show (2 ^ 33 + 40) * (x.ls.length - (j + 1)) + 20 < (2 ^ 33 + 40) * (x.ls.length - j) + 10
-      omega
+      lia
   · rename_i hu
     obtain ⟨⟨a1, a2⟩, b1⟩ := hwr hu
     xcut (.wrap (j + 1) p' q' g c0 t0)
     · exact ⟨⟨a1.same rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, a2⟩, b1⟩
     · exact hmem' _ _ (by show s'.regs.rsp.toBitVec = _; rw [hrsp]) hm
     · show (2 ^ 33 + 40) * (x.ls.length - (j + 1)) + 22 < (2 ^ 33 + 40) * (x.ls.length - j) + 10
-      omega
+      lia
 
 set_option maxHeartbeats 4000000 in
 /-- The younger child by one compare: is it the arena's last node? -/
@@ -173,16 +173,16 @@ theorem z_any {k : Nat} (hk : XInfixAt lcode k) (LG : LGT)
   have hL := hpre
   have hF := hL.lnF
   have hF32 : BitVec.setWidth 32 s.regs.rdi.toBitVec = exAt q.ids f := by
-    rw [hF.rdi]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; omega
+    rw [hF.rdi]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; lia
   have hA32 : BitVec.setWidth 32 s.regs.rsi.toBitVec = exAt q.ids a := by
-    rw [hF.rsi]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; omega
+    rw [hF.rsi]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; lia
   have hR32 : (BitVec.setWidth 32 s.regs.r11.toBitVec).toNat = s.regs.r11.toBitVec.toNat := by
-    rw [hL.r11.2]; simp only [BitVec.toNat_setWidth]; omega
+    rw [hL.r11.2]; simp only [BitVec.toNat_setWidth]; lia
   have hmx := max_eax (F := exAt q.ids f) (A := exAt q.ids a)
   generalize hE : (if (exAt q.ids f).ult (exAt q.ids a) = true then exAt q.ids a else exAt q.ids f) = E at hmx
   have hmx' : max (exAt q.ids f).toNat (exAt q.ids a).toNat = E.toNat := by
     rw [BitVec.toNat_add, BitVec.toNat_setWidth, BitVec.toNat_ofNat] at hmx
-    have := E.isLt; omega
+    have := E.isLt; lia
   have htop := hL.top
   xrun hk stops ["ps_lines__z_mk", "ps_lines__z_nold"]
   · rename_i hz
@@ -206,7 +206,7 @@ theorem z_any {k : Nat} (hk : XInfixAt lcode k) (LG : LGT)
         apply BitVec.eq_of_toNat_eq
         rw [hR32, ← hmx']
         have h' : (BitVec.setWidth 64 E + 3#64).toNat = q.img.top := h
-        omega
+        lia
     · exact hm
     · exact Nat.add_lt_add_left (by decide) _
 

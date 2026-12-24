@@ -103,9 +103,9 @@ theorem ArenaWr.at {B : BitVec 64} {img : StoreImg2} (h : ArenaWr B img) {j o n 
     apply BitVec.eq_of_toNat_eq
     have := B.isLt
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [e, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem StoreAcc2.at {B S : BitVec 64} {img : StoreImg2} (h : StoreAcc2 B S img) {j o n : Nat} (hj : 4 * img.fl ≤ 4 * j + o) (hn : 4 * j + o + n ≤ 4 * img.us.length)
     (hc : img.us.length ≤ 2 ^ 32) : WrOK (B + BitVec.ofNat 64 (4 * j + o)) n := h.wr.at hj hn hc
@@ -113,7 +113,7 @@ theorem StoreAcc2.at {B S : BitVec 64} {img : StoreImg2} (h : StoreAcc2 B S img)
 /-- The same for a place known by its distance from the arena's base. -/
 theorem ArenaWr.off {B ea : BitVec 64} {img : StoreImg2} (h : ArenaWr B img) {n : Nat} (hj : 4 * img.fl ≤ (ea - B).toNat) (hn : (ea - B).toNat + n ≤ 4 * img.us.length)
     (hc : img.us.length ≤ 2 ^ 32) : WrOK ea n := by
-  have := h.at (j := 0) (o := (ea - B).toNat) (n := n) (by omega) (by omega) hc
+  have := h.at (j := 0) (o := (ea - B).toNat) (n := n) (by lia) (by lia) hc
   rwa [Nat.mul_zero, Nat.zero_add, BitVec.ofNat_toNat, BitVec.setWidth_eq, BitVec.add_comm, BitVec.sub_add_cancel] at this
 
 /-- An expression's node that is no application, lambda or arrow has at least 6 units, a constant 8. -/
@@ -125,7 +125,7 @@ theorem units_long : ∀ (v : Node), (match v with
     | _ => True) := by
   intro v
   cases v with
-  | e x => cases x <;> simp [Node.units, Node.words, Node.small] <;> (try split) <;> omega
+  | e x => cases x <;> simp [Node.units, Node.words, Node.small] <;> (try split) <;> lia
   | l x => cases x <;> simp [Node.units, Node.words, Node.small]
   | n x => cases x <;> simp [Node.units, Node.words, Node.small]
   | _ => trivial
@@ -139,12 +139,12 @@ theorem StoreAcc2.node {B S : BitVec 64} {st : Store} {img : StoreImg2} (h : Sto
   have ht := hok.wf2.top_le
   have hc := hok.wf2.cap_le
   have hu := units_long ent.node
-  have w : ∀ o n, o + n ≤ 4 * ent.node.units → WrOK (B + BitVec.ofNat 64 (4 * g + o)) n := fun o n ho => h.at (by omega) (by omega) (by omega)
+  have w : ∀ o n, o + n ≤ 4 * ent.node.units → WrOK (B + BitVec.ofNat 64 (4 * g + o)) n := fun o n ho => h.at (by lia) (by lia) (by lia)
   generalize ent.node = v at hu w
   cases v with
-  | e x => cases x <;> first | exact w 1 1 (by simp only at hu; omega) | exact ⟨w 1 1 (by simp only at hu; omega), w 16 _ (by simp only at hu; omega)⟩
-  | l x => exact w 16 4 (by simp only at hu; omega)
-  | n x => exact w 16 4 (by simp only at hu; omega)
+  | e x => cases x <;> first | exact w 1 1 (by simp only at hu; lia) | exact ⟨w 1 1 (by simp only at hu; lia), w 16 _ (by simp only at hu; lia)⟩
+  | l x => exact w 16 4 (by simp only at hu; lia)
+  | n x => exact w 16 4 (by simp only at hu; lia)
   | _ => trivial
 
 /-- The same for all of them: what a routine asks that knows the store and not the image's floor. -/
@@ -159,7 +159,7 @@ omit [XHost] in
 theorem unit_adr (hi : i.toNat = g) (o : Nat) : B + i * 4#64 + BitVec.ofNat 64 o = B + BitVec.ofNat 64 (4 * g + o) := by
   rw [BitVec.add_assoc]; congr 1
   apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem unit_adr0 (hi : i.toNat = g) : B + i * 4#64 = B + BitVec.ofNat 64 (4 * g) := by
@@ -167,12 +167,12 @@ theorem unit_adr0 (hi : i.toNat = g) : B + i * 4#64 = B + BitVec.ofNat 64 (4 * g
   rwa [show BitVec.ofNat 64 0 = 0#64 from rfl, BitVec.add_zero, Nat.add_zero] at this
 
 theorem wr_part {a : BitVec 64} {N : Nat} (h : WrOK a N) (hN : N < 2 ^ 63) (o n : Nat) (ho : o + n ≤ N) : WrOK (a + BitVec.ofNat 64 o) n :=
-  h.within (by rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]; omega)
+  h.within (by rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]; lia)
 
 /-- **The free part of the arena** from unit `j` on, as the code addresses it: what a maker's stores at the top ask for. -/
 theorem ArenaWr.unit {img : StoreImg2} (h : ArenaWr B img) (hi : i.toNat = g) (hf : img.fl ≤ g) (hl : g ≤ img.us.length) (hc : img.us.length ≤ 2 ^ 32) :
     WrOK (B + i * 4#64) (4 * (img.us.length - g)) := by
-  have := h.at (j := g) (o := 0) (n := 4 * (img.us.length - g)) (by omega) (by omega) hc
+  have := h.at (j := g) (o := 0) (n := 4 * (img.us.length - g)) (by lia) (by lia) hc
   rwa [Nat.add_zero, ← unit_adr0 hi] at this
 
 theorem KeptWr.mark (h : KeptWr B st) {v : NodeE} (hn : st.node? g = some (.e v)) (hi : i.toNat = g) : WrOK (B + i * 4#64 + 1#64) 1 := by
@@ -195,15 +195,15 @@ theorem KeptWr.t1 (h : KeptWr B st) {v : NodeE} (hn : st.node? g = some (.e v)) 
 
 theorem KeptWr.t2 (h : KeptWr B st) {v : NodeE} (hn : st.node? g = some (.e v)) (hs : (Node.e v).small = false) (hi : i.toNat = g) : WrOK (B + i * 4#64 + 20#64) 4 := by
   have := wr_part (h.half hn hs) (by decide) 4 4 (by decide)
-  rwa [BitVec.add_assoc, BitVec.ofNat_add_ofNat, show 4 * g + 16 + 4 = 4 * g + 20 by omega, ← unit_adr hi] at this
+  rwa [BitVec.add_assoc, BitVec.ofNat_add_ofNat, show 4 * g + 16 + 4 = 4 * g + 20 by lia, ← unit_adr hi] at this
 
 /-- A constant's two words more, as `24(%r15,h,4)` and `28(%r15,h,4)`. -/
 theorem KeptWr.c3 (h : KeptWr B st) {n us : Handle} (hn : st.node? g = some (.e (.const n us))) (hi : i.toNat = g) : WrOK (B + i * 4#64 + 24#64) 4 ∧ WrOK (B + i * 4#64 + 28#64) 4 := by
   have h1 := wr_part (h g _ hn).2 (by decide) 8 4 (by decide)
   have h2 := wr_part (h g _ hn).2 (by decide) 12 4 (by decide)
   rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat] at h1 h2
-  rw [show 4 * g + 16 + 8 = 4 * g + 24 by omega, ← unit_adr hi] at h1
-  rw [show 4 * g + 16 + 12 = 4 * g + 28 by omega, ← unit_adr hi] at h2
+  rw [show 4 * g + 16 + 8 = 4 * g + 24 by lia, ← unit_adr hi] at h1
+  rw [show 4 * g + 16 + 12 = 4 * g + 28 by lia, ← unit_adr hi] at h2
   exact ⟨h1, h2⟩
 
 /-- A level's kept word, as `16(%r15,h,4)`. -/

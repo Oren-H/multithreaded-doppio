@@ -54,7 +54,7 @@ theorem app_fn_gap {st : Store} (hwf : st.WF) {h f a : Handle} (hv : st.viewE? h
   have := hwf.apart f e1 h e2 he1 he2 hf
   have := ConLecheX86.Prove.Store.two_le_words e1.node
   simp only [Handle] at *
-  omega
+  lia
 
 /-- `spine_len`'s count is the length of `spine_fill`'s list. -/
 theorem numArgsS_len {st : Store} : ∀ (N : Nat) {h : Handle} {n k : Nat} {acc r : List Handle}, h < N →
@@ -71,7 +71,7 @@ theorem numArgsS_len {st : Store} : ∀ (N : Nat) {h : Handle} {n k : Nat} {acc 
           rw [appArgsAccS_app hv hf] at hr
           have := numArgsS_len N (Nat.lt_of_lt_of_le hf (Nat.le_of_lt_succ hh)) hk hr
           simp only [List.length_cons] at this
-          omega
+          lia
         · rw [Red.numArgsS, hv] at hk; simp [hf] at hk
       · have hna : ∀ f a, v ≠ .app f a := fun f a e => hap ⟨f, a, e⟩
         rw [numArgsS_other hv hna] at hk

@@ -65,6 +65,7 @@ noncomputable def wholeFreshEnvM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L
   krest := fun S _ k => krestWM M S k
   litCells := fun _ _ _ => rfl
   ok := ConLecheX86.F2.Prove.View.whole_fresh_ok
+  len := ConLecheX86.F2.Prove.View.whole_fresh_len
   litOK := fun _ hk => (ConLecheX86.F2.Prove.View.litResOK_iff _ _).mp hk.2.lit.2
 
 end ConLecheX86.F2.Prove.View.InstancesM

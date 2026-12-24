@@ -36,8 +36,8 @@ theorem nr_num {k : Nat} (hk : XInfixAt code k) (LG : LGT) (room : Room)
   have hroom := wK.room hLA hj
   have r8 : X86WP.MemRd (Satisfies (LoopMem dc x R ra t q g s.regs.rsp.toBitVec)) (s.regs.rdx.toBitVec + 8#64) .W32
       (wordOfBytes .W32 ((x.L.drop (off x.ls j + J + 8)).take Width.W32.bytes)) :=
-    rd_at (off x.ls j + J + 8) .W32 (by simp only [LoopMem]; xent) (by simp only [Width.bytes]; omega) (adr hdx 8)
-  have k8 : RdOK (s.regs.rdx.toBitVec + 8#64) 4 := RdOK.within hrL (by rw [adr hdx 8, off_toNat (by omega)]; omega)
+    rd_at (off x.ls j + J + 8) .W32 (by simp only [LoopMem]; xent) (by simp only [Width.bytes]; lia) (adr hdx 8)
+  have k8 : RdOK (s.regs.rdx.toBitVec + 8#64) 4 := RdOK.within hrL (by rw [adr hdx 8, off_toNat (by lia)]; lia)
   xstep 4
   · exact exit_end fun m hm => hgen g _ (NmIn.same hI rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl rfl).1 hj hm
   · rename_i c1
@@ -45,13 +45,13 @@ theorem nr_num {k : Nat} (hk : XInfixAt code k) (LG : LGT) (room : Room)
     · exact exit_end fun m hm => hgen g _ (NmIn.same hI rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl rfl).1 hj hm
     · rename_i c2
       rw [hax] at c1
-      have w1 : Win (bytesU x.L) (off x.ls j + J) (kNumI.take 8) := win_cmp (w := .W64) (n := 8) (by omega) rfl rfl c1 (by decide)
-      have w2 : Win (bytesU x.L) (off x.ls j + J + 8) (kNumI.drop 8) := win_cmp (w := .W32) (n := 4) (by omega) rfl rfl c2 (by decide)
+      have w1 : Win (bytesU x.L) (off x.ls j + J) (kNumI.take 8) := win_cmp (w := .W64) (n := 8) (by lia) rfl rfl c1 (by decide)
+      have w2 : Win (bytesU x.L) (off x.ls j + J + 8) (kNumI.drop 8) := win_cmp (w := .W32) (n := 4) (by lia) rfl rfl c2 (by decide)
       have g1 : Pre x j (J + 12) (kIn ++ sI ++ kNumI) := wK.add (win_join kNumI 8 (by decide) w1 w2) (by decide)
       have h6 := g1.le hLA hj
-      have hb := in_bytes hLA hj h6 (show 8 ≤ 64 by omega)
+      have hb := in_bytes hLA hj h6 (show 8 ≤ 64 by lia)
       have hinv : LineInv (fldA x j (J + 12)).L := lineInv_in hLA hj h6
-      have hrA : X86WP.RdOK (fldA x j (J + 12)).p (fldA x j (J + 12)).L.length := rd_sub hrL (by omega) hLlt
+      have hrA : X86WP.RdOK (fldA x j (J + 12)).p (fldA x j (J + 12)).L.length := rd_sub hrL (by lia) hLlt
       have hdi : s.regs.rdx.toBitVec + 12#64 = (fldA x j (J + 12)).p := (adr hdx 12).trans (by rw [Nat.add_assoc]; rfl)
       have H : ReadH (.of "nn_i") (fldA x j (J + 12)) (fun s => NmIn LG room dc x t j p q g r10 sI s) (LoopMem dc x R ra t q g)
           ((ncuts LG room dc x R ra t j p q g0).Tgt (fun st => Runs st.pc st.data T) (2 ^ 64 + 6)) :=
@@ -93,22 +93,22 @@ theorem nr_ival {k : Nat} (hk : XInfixAt code k) (LG : LGT) (room : Room)
   have hJle := wK.le hLA hj
   have hat : ∀ o : Nat, s.regs.rdx.toBitVec + BitVec.ofNat 64 o = x.base + BitVec.ofNat 64 (off x.ls j + (J + o)) := fun o => by
     rw [← Nat.add_assoc]; exact adr hdx o
-  have hin : ∀ o n : Nat, o + n ≤ 64 → off x.ls j + (J + o) + n ≤ x.L.length := fun o n h => by omega
+  have hin : ∀ o n : Nat, o + n ≤ 64 → off x.ls j + (J + o) + n ≤ x.L.length := fun o n h => by lia
   have rd : ∀ (o : Nat) (w : Width) (addr : BitVec 64), o + w.bytes ≤ 64 → addr = x.base + BitVec.ofNat 64 (off x.ls j + (J + o)) →
       X86WP.MemRd (Satisfies (LoopMem dc x R ra t q g s.regs.rsp.toBitVec)) addr w
         (wordOfBytes w ((x.L.drop (off x.ls j + (J + o))).take w.bytes)) := fun o w addr h ha =>
     rd_at (off x.ls j + (J + o)) w (by simp only [LoopMem]; xent) (hin o _ h) ha
   have rk : ∀ (o n : Nat) (addr : BitVec 64), o + n ≤ 64 → addr = x.base + BitVec.ofNat 64 (off x.ls j + (J + o)) →
-      RdOK addr n := fun o n addr h ha => RdOK.within hrL (by rw [ha, off_toNat (by omega)]; omega)
+      RdOK addr n := fun o n addr h ha => RdOK.within hrL (by rw [ha, off_toNat (by lia)]; lia)
   have r0 := rd 0 .W32 s.regs.rdx.toBitVec (by decide) (by rw [hdx]; rfl)
   have k0 := rk 0 4 s.regs.rdx.toBitVec (by decide) (by rw [hdx]; rfl)
   have r6 := rd 3 .W32 (s.regs.rdx.toBitVec + 3#64) (by decide) (hat 3)
   have k6 := rk 3 4 (s.regs.rdx.toBitVec + 3#64) (by decide) (hat 3)
   have hA : s.regs.rdx.toBitVec + 7#64 + s.regs.r10.toBitVec = x.base + BitVec.ofNat 64 (off x.ls j + (J + (7 + n - 8))) := by
-    rw [h10, hr10, adr_win (o := off x.ls j + (J + 7)) (a := x.base) (hat 7) (by omega) hn8 (by omega)]
-    congr 2; omega
-  have rw' := rd (7 + n - 8) .W64 _ (by simp only [Width.bytes]; omega) hA
-  have kw := rk (7 + n - 8) 8 _ (by omega) hA
+    rw [h10, hr10, adr_win (o := off x.ls j + (J + 7)) (a := x.base) (hat 7) (by lia) hn8 (by lia)]
+    congr 2; lia
+  have rw' := rd (7 + n - 8) .W64 _ (by simp only [Width.bytes]; lia) hA
+  have kw := rk (7 + n - 8) 8 _ (by lia) hA
   have hwT : RdTabAcc s.regs.r14.toBitVec := by rw [h14]; exact PAcc_tab hacc
   have t1 : RdOK (s.regs.r14.toBitVec + 2424856#64) 4 := rdTab_rd hwT 2424856 4 (by decide) (by decide)
   have t3 : RdOK (s.regs.r14.toBitVec + 2424840#64) 8 := rdTab_rd hwT 2424840 8 (by decide) (by decide)
@@ -122,29 +122,29 @@ theorem nr_ival {k : Nat} (hk : XInfixAt code k) (LG : LGT) (room : Room)
       (by simp only [LoopMem, RdCells]; rw [← h14]; exact hm)
   ·
     rename_i c1 c2 _
-    have wP : Win (bytesU x.L) (off x.ls j + J) kPre := win_two32 (m := 7) kPre rfl (by decide) (by decide) (by omega) c1 c2 (by decide) (by decide)
+    have wP : Win (bytesU x.L) (off x.ls j + J) kPre := win_two32 (m := 7) kPre rfl (by decide) (by decide) (by lia) c1 c2 (by decide) (by decide)
     have g1 := wK.add wP (by decide)
     xcut (.tab (some (sK, K)) g r10 (J + 7) sI)
     · exact ⟨NmIn.same hI0 rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl rfl, ⟨hsK, hK19, hax⟩, g1, hat 7⟩
     · simp only [LoopMem, RdCells]; rw [← h14]; exact hm
   ·
     rename_i c1 c2 c3
-    have wP : Win (bytesU x.L) (off x.ls j + J) kPre := win_two32 (m := 7) kPre rfl (by decide) (by decide) (by omega) c1 c2 (by decide) (by decide)
+    have wP : Win (bytesU x.L) (off x.ls j + J) kPre := win_two32 (m := 7) kPre rfl (by decide) (by decide) (by lia) c1 c2 (by decide) (by decide)
     have g1 := wK.add wP (by decide)
-    have hc : x.L[off x.ls j + J + 7 - 1]'(by omega) = 0x3A#8 := win_byte (i := 6) wP (by decide) (by omega)
-    have hz : x.L[off x.ls j + J + 7 - 6]'(by omega) ≠ 0#8 := by
-      have := win_byte (i := 1) wP (by decide) (by omega)
-      rw [show x.L[off x.ls j + J + 7 - 6]'(by omega) = x.L[off x.ls j + J + 1]'(by omega) by congr 1, this]; decide
-    obtain ⟨hM, hhit, hpn⟩ := hlast (off x.ls j + J + 7) (by omega) (by omega) hc hz (by
-      rw [show off x.ls j + J + 7 + n - 8 = off x.ls j + (J + (7 + n - 8)) by omega]; exact c3)
+    have hc : x.L[off x.ls j + J + 7 - 1]'(by lia) = 0x3A#8 := win_byte (i := 6) wP (by decide) (by lia)
+    have hz : x.L[off x.ls j + J + 7 - 6]'(by lia) ≠ 0#8 := by
+      have := win_byte (i := 1) wP (by decide) (by lia)
+      rw [show x.L[off x.ls j + J + 7 - 6]'(by lia) = x.L[off x.ls j + J + 1]'(by lia) by congr 1, this]; decide
+    obtain ⟨hM, hhit, hpn⟩ := hlast (off x.ls j + J + 7) (by lia) (by lia) hc hz (by
+      rw [show off x.ls j + J + 7 + n - 8 = off x.ls j + (J + (7 + n - 8)) by lia]; exact c3)
     obtain ⟨sP, g2, g3, g4⟩ := Pre.num (J := J + 7) g1 (n := n) (v := p.names.size - 1) (by
-      rw [← Nat.add_assoc]; exact hhit.numAt) (by omega)
+      rw [← Nat.add_assoc]; exact hhit.numAt) (by lia)
     xcut (.pre (some (sK, K)) g r10 (J + 7 + n) sI sP (p.names.size - 1))
-    · refine ⟨NmIn.same hI0 rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl rfl, ⟨hsK, hK19, hax⟩, g2, g4, by omega, ?_, ?_⟩
+    · refine ⟨NmIn.same hI0 rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl rfl, ⟨hsK, hK19, hax⟩, g2, g4, by lia, ?_, ?_⟩
       · show s.regs.rdx.toBitVec + 7#64 + s.regs.r10.toBitVec + 8#64 = _
         rw [hA]
         refine (adr rfl 8).trans ?_
-        congr 2; omega
+        congr 2; lia
       · show BitVec.setWidth 64 g.pnam = _
         rw [hpn]
     · simp only [LoopMem, RdCells]; rw [← h14]; exact hm

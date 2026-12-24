@@ -84,7 +84,7 @@ theorem iotaRecMajor_us_lt
     rr.us < 2 ^ 32 := by
   simp only [iotaRecMajorF2] at h
   obtain ⟨minors, s1, h1, h2⟩ := am_bind_ok_inv h
-  obtain ⟨e1, -⟩ := minorsFrom_inv pre.length (by omega) h1
+  obtain ⟨e1, -⟩ := minorsFrom_inv pre.length (by lia) h1
   subst s1
   obtain ⟨dom, s2, h3, h4⟩ := am_bind_ok_inv h2
   have e2 : s2 = σ := by
@@ -148,7 +148,7 @@ theorem iotaRecOf_us_lt' (hstore : ∀ s : RState, IndCtx.store s = s.store)
       subst s4
       split at h8
       · cases h8
-      · exact iotaRecMajor_us_lt hwf' (by omega) h8
+      · exact iotaRecMajor_us_lt hwf' (by lia) h8
     · cases h6
 
 end Read

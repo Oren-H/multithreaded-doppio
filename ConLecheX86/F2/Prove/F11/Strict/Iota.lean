@@ -163,7 +163,7 @@ theorem st_majorIsProofH {K : KnotH} (hK : StKnot K) (fe : EnvV) (eager : Bool) 
   · refine st_bind (PropPW.st_proofPWLH fe m) (fun pw => ?_)
     refine st_ite (st_pure _) ?_
     refine st_ite (st_pure _) ?_
-    exact st_bind (hK.inferIO d m) (fun t => M3aShared.st_isPropTypeH hK fe eager d t)
+    exact st_bind (st_asks (hK.inferIO d m)) (fun t => M3aShared.st_isPropTypeH hK fe eager d t)
 
 theorem st_formerNeverZeroH {K : KnotH} (hK : StKnot K) (fe : EnvV) (eager : Bool)
     (d : Nat) (cvT : CValH) (caps : IndCapsH) (us : List Handle) :
@@ -234,7 +234,7 @@ theorem st_majorToCtorH {K : KnotH} (hK : StKnot K) (fe : EnvV) (eager : Bool) (
     · refine st_bind (rd_Red_findC fe _) (fun ci2 => ?_)
       split
       · refine st_ite ?_ ?_
-        · refine st_bind (hK.inferIO d major) (fun t0 => ?_)
+        · refine st_bind (st_asks (hK.inferIO d major)) (fun t0 => ?_)
           refine st_bind (hK.whnf d t0) (fun tmaj => ?_)
           refine st_bind (rd_Red_appFn tmaj) (fun hd => ?_)
           refine st_bind (rd_Red_view hd) (fun hv => ?_)
@@ -262,7 +262,7 @@ theorem st_majorToCtorH {K : KnotH} (hK : StKnot K) (fe : EnvV) (eager : Bool) (
         · refine st_bind (rd_Red_findTable fe _)
             (fun tbl => ?_)
           split
-          · refine st_bind (hK.inferIO d major) (fun t0 => ?_)
+          · refine st_bind (st_asks (hK.inferIO d major)) (fun t0 => ?_)
             refine st_bind (hK.whnf d t0) (fun tmaj => ?_)
             refine st_bind (rd_Red_appFn tmaj)
               (fun hd => ?_)
@@ -354,7 +354,7 @@ theorem st_iotaRecH {K : KnotH} (hK : StKnot K) (fe : EnvV) (eager : Bool) (d : 
         cases hfire : rl.fire with
         | nested lvls pins =>
           refine st_bind (M3aShared.st_Red_substLsH _ _ _) (fun _ => ?_)
-          refine st_bind (st_iotaCase3H hK _ _ _ _ _ _) (fun _ => ?_)
+          refine st_bind (st_asks (st_iotaCase3H hK _ _ _ _ _ _)) (fun _ => ?_)
           refine st_ite ?_ (st_pure _)
           refine st_bind (rd_Red_lsView _) (fun _ => ?_)
           refine st_bind (st_isEquivListLH _ _) (fun _ => ?_)
@@ -372,7 +372,7 @@ theorem st_iotaRecH {K : KnotH} (hK : StKnot K) (fe : EnvV) (eager : Bool) (d : 
         | plain =>
           refine st_bind (st_paramLs _) (fun _ => ?_)
           refine st_bind (M3aShared.st_Red_substLsH _ _ _) (fun _ => ?_)
-          refine st_bind (st_iotaCase3H hK _ _ _ _ _ _) (fun _ => ?_)
+          refine st_bind (st_asks (st_iotaCase3H hK _ _ _ _ _ _)) (fun _ => ?_)
           refine st_ite ?_ (st_pure _)
           refine st_bind (rd_Red_lsView _) (fun _ => ?_)
           refine st_bind (st_isEquivListLH _ _) (fun _ => ?_)
@@ -389,7 +389,7 @@ theorem st_iotaRecH {K : KnotH} (hK : StKnot K) (fe : EnvV) (eager : Bool) (d : 
           exact st_iotaIndexOkH hK _ _ _ _ _ _ _ _ _
         | levels lvls =>
           refine st_bind (M3aShared.st_Red_substLsH _ _ _) (fun _ => ?_)
-          refine st_bind (st_iotaCase3H hK _ _ _ _ _ _) (fun _ => ?_)
+          refine st_bind (st_asks (st_iotaCase3H hK _ _ _ _ _ _)) (fun _ => ?_)
           refine st_ite ?_ (st_pure _)
           refine st_bind (rd_Red_lsView _) (fun _ => ?_)
           refine st_bind (st_isEquivListLH _ _) (fun _ => ?_)

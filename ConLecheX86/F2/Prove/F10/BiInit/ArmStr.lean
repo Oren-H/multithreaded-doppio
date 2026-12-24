@@ -96,8 +96,8 @@ theorem r_str {k0 : Nat} (hk : XInfixAt code k0) {T : BiTabs} (hmk : BiMakers T)
   simp only [rg] at hbp hdi hsi
   xrun hk
   · obtain ⟨xs, hab, hu, hmod⟩ := ConLecheX86.F2.Prove.F10.BiInit.str_model hinv hkN hop
-    have ha20 : (decStep (x.mws.getD k 0)).a < 2 ^ 20 := by simp only [decStep]; omega
-    have hb20 : (decStep (x.mws.getD k 0)).b < 2 ^ 20 := by simp only [decStep]; omega
+    have ha20 : (decStep (x.mws.getD k 0)).a < 2 ^ 20 := by simp only [decStep]; lia
+    have hb20 : (decStep (x.mws.getD k 0)).b < 2 ^ 20 := by simp only [decStep]; lia
     have hbl : (decStep (x.mws.getD k 0)).a + (decStep (x.mws.getD k 0)).b ≤
         (List.map UInt8.toBitVec x.bs).length := by
       rw [List.length_map]; exact hab
@@ -105,7 +105,7 @@ theorem r_str {k0 : Nat} (hk : XInfixAt code k0) {T : BiTabs} (hmk : BiMakers T)
         (Kraken.Labels.label! "bi_init__strs").toBitVec + BitVec.ofNat 64 (decStep (x.mws.getD k 0)).a := by
       congr 1
       apply BitVec.eq_of_toNat_eq
-      rw [hdi, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+      rw [hdi, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
     have he := str_window _ _ (List.map UInt8.toBitVec x.bs) _ _ hbl hX
     clear hX
     xcallHe (hmk.str xs (((List.map UInt8.toBitVec x.bs).drop (decStep (x.mws.getD k 0)).a).take
@@ -116,7 +116,7 @@ theorem r_str {k0 : Nat} (hk : XInfixAt code k0) {T : BiTabs} (hmk : BiMakers T)
         (((Kraken.Labels.label! "bi_init__strs").toBitVec + s.regs.rdi.toBitVec +
           BitVec.ofNat 64 (decStep (x.mws.getD k 0)).b) ↦ᵣ
           (List.map UInt8.toBitVec x.bs).drop ((decStep (x.mws.getD k 0)).a + (decStep (x.mws.getD k 0)).b))) ∗ ?G
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [mkVC2]
       refine str_hmem he ?_
@@ -126,25 +126,25 @@ theorem r_str {k0 : Nat} (hk : XInfixAt code k0) {T : BiTabs} (hmk : BiMakers T)
       xent
     case hal =>
       show s.regs.rsp.toBitVec.toNat % 16 = 0
-      rw [hsp]; bv_omega
+      rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => exact hdf
     case hargs =>
       refine ⟨hinv.img, hinv.vok, ?_, ?_⟩
       · rw [hu, List.map_take, List.map_drop]
       · show s.regs.rsi.toBitVec.toNat = _
         rw [hsi, List.length_take, List.length_drop, List.length_map]
-        omega
+        lia
     case hacc =>
       refine ⟨hA1, hA2, ?_⟩
       show RdOK ((Kraken.Labels.label! "bi_init__strs").toBitVec + s.regs.rdi.toBitVec) _
       refine RdOK.within hA7 ?_
       rw [X86WP.bv_add_sub_cancel_left, hdi, List.length_take, List.length_drop, List.length_map]
-      omega
+      lia
     case hstk =>
       show StackAt 0 (s.regs.rsp.toBitVec - 8)
       have hs := hstk
       unfold StackOK StackAt at hs
-      refine ⟨hs.1.within ?_, hs.2.within ?_⟩ <;> (rw [hsp]; bv_omega)
+      refine ⟨hs.1.within ?_, hs.2.within ?_⟩ <;> (rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
     case hend =>
       intro ra' a' s' hends hm'
       obtain ⟨ha, -, h14', h15', hdf', hkp⟩ := hends
@@ -181,11 +181,11 @@ theorem r_str {k0 : Nat} (hk : XInfixAt code k0) {T : BiTabs} (hmk : BiMakers T)
         · obtain ⟨hB1, -, hB3, hB4, hB5, hB6, hB7, hB8⟩ := hacc0
           refine ⟨StoreAcc2.of_grow hB1 hgr, ?_, hB3, hB4, hB5, hB6, hB7, hB8⟩
           rw [← h14]; exact hvacc'
-      · have hb20 : s.regs.rbp.toBitVec.toNat < 2 ^ 62 := by omega
+      · have hb20 : s.regs.rbp.toBitVec.toNat < 2 ^ 62 := by lia
         rw [idx4_eq _ _ hb20, hbp] at hm
         simp only [LoopMem, StackCells, BiCells, HCells, RoCells, stepsA, nstepsA, strlenA, strsA]
         xsep hm
-      · omega
+      · lia
   all_goals (xend; exact bi_exh h14 h15 hdf hkept hm)
 
 end ConLecheX86.F2.Prove.F10.BiInit

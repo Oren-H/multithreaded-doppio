@@ -24,7 +24,7 @@ theorem PredSt.last_of {n N : Nat} {r12 r13 : BitVec 64} {g : Rd} (h : PredSt N 
   | live m d1 d2 m3 m9 ho hi hf hd h1 hN hl h1' =>
     have e : m = n := by
       have h := congrArg BitVec.toInt (ho.symm.trans b1)
-      rw [BitVec.toInt_ofInt, BitVec.toInt_ofInt, Int.bmod_eq_of_le, Int.bmod_eq_of_le] at h <;> omega
+      rw [BitVec.toInt_ofInt, BitVec.toInt_ofInt, Int.bmod_eq_of_le, Int.bmod_eq_of_le] at h <;> lia
     subst e
     exact ⟨hN, hl, fun hn => ⟨d1, hi, h1' hn⟩⟩
 
@@ -58,7 +58,7 @@ theorem top_of_cmp {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {r 
   have h5 := congrArg BitVec.toNat hc
   rw [h] at h5 ⊢
   simp only [BitVec.toNat_add, BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h5 ⊢
-  omega
+  lia
 
 theorem lpAt_zero {x : LsArgs V (withTab W)} {j : Nat} {b : BitVec 64} (h : b = x.base + BitVec.ofNat 64 (off x.ls j)) : b = lpAt x j 0 := h
 
@@ -107,13 +107,13 @@ theorem ri_go (g : Rd) (n : Nat) (hgen : GenH LG room dc x (LpInv t.regs.r14.toB
   obtain ⟨hF, h6, h8, hlive⟩ := hpre
   have hC := hF.regs.1
   have hbx := hF.regs.2.1
-  obtain ⟨hpos, hdue, hdue9⟩ := hF.regs.2.2.2.last_of hlive (by omega) (by omega)
-  have hr11 := hF.regs.2.2.1 (fun h => by have h1 := (hdue.top (by omega)).1; rw [h] at h1; exact absurd h1 (by decide))
+  obtain ⟨hpos, hdue, hdue9⟩ := hF.regs.2.2.2.last_of hlive (by lia) (by lia)
+  have hr11 := hF.regs.2.2.1 (fun h => by have h1 := (hdue.top (by lia)).1; rw [h] at h1; exact absurd h1 (by decide))
   obtain ⟨hsp, -, h14, h15, -, -, -, -, -, hok, hacc, -, -, -, -, -, -, hstk, -, -⟩ := id hC
   have hsz := hok.1.ex.size
   have hS := hacc.1.state
   rw [← h14] at hS
-  have hrm := hF.inb (c := 64) (by omega)
+  have hrm := hF.inb (c := 64) (by lia)
   have hB : s.regs.rbx.toBitVec + 6#64 = x.base + BitVec.ofNat 64 (off x.ls j + kApp6.length) := by
     rw [hbx, BitVec.add_assoc, BitVec.ofNat_add_ofNat]; rfl
   have r0 := hF.rd (R := LpCells t.regs.r14.toBitVec n ∗ R) (ra := ra) (g' := g) s.regs.rsp.toBitVec 0 .W64 (by decide) hB
@@ -122,7 +122,7 @@ theorem ri_go (g : Rd) (n : Nat) (hgen : GenH LG room dc x (LpInv t.regs.r14.toB
   rw [hsp] at hsr hsw
   have wB : wordOfBytes Width.W64 (List.take 8 (List.drop (off x.ls j + kApp6.length + 0) x.L)) = 4189024344361564986#64 →
       Win (bytesU x.L) (off x.ls j + kApp6.length) (kApp0.drop 6) := fun h =>
-    win_cmp (w := .W64) (n := 8) (by omega) rfl rfl h (by decide)
+    win_cmp (w := .W64) (n := 8) (by lia) rfl rfl h (by decide)
   have hF0 : Win (bytesU x.L) (off x.ls j + kApp6.length) (kApp0.drop 6) → Ln LG room dc x t j p q g kApp0 s := fun h =>
     hF.app h (by decide)
   have htop := top_of_cmp hok.1.st hr11.2
@@ -147,7 +147,7 @@ theorem ri_go (g : Rd) (n : Nat) (hgen : GenH LG room dc x (LpInv t.regs.r14.toB
     have h20 : 20 ≤ g.cnt.toInt := by
       have h : ¬ g.cnt.toInt < (20#64 : BitVec 64).toInt := by
         intro hc; rw [BitVec.slt_iff_toInt_lt.2 hc] at c2; exact Bool.noConfusion c2
-      rw [show (20#64 : BitVec 64).toInt = 20 from rfl] at h; omega
+      rw [show (20#64 : BitVec 64).toInt = 20 from rfl] at h; lia
     refine exit_end fun m hm => hx h6 h8 { g with cnt := g.cnt - 20#64 } q.ids.ne q.img.top _ ⟨LpStW.enter (hC.cnt _ rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl) hF.lt
       (hF0 (wB hc)).win (lpAt_zero hbx) rfl (congrArg (BitVec.ofNat 64) hsz) hF.r10 ⟨hpos, hr11.2⟩ (htop c1) hlive hdue hdue9 hF.cnt h20, ?_⟩
     simp only [xcuts, LoopMem, PCells, IdCells, toW, StoreCells2, rdCells_loc]
@@ -164,13 +164,13 @@ theorem ri_zgo (g : Rd) (w : BitVec 32) (v : BitVec 64) (hgen : GenH LG room dc 
   obtain ⟨hF, hwv, hlive⟩ := hpre
   have hC := hF.regs.1
   have hbx := hF.regs.2.1
-  obtain ⟨hpos, hdue, hdue9⟩ := hF.regs.2.2.2.last_of hlive (by omega) (by omega)
-  have hr11 := hF.regs.2.2.1 (fun h => by have h1 := (hdue.top (by omega)).1; rw [h] at h1; exact absurd h1 (by decide))
+  obtain ⟨hpos, hdue, hdue9⟩ := hF.regs.2.2.2.last_of hlive (by lia) (by lia)
+  have hr11 := hF.regs.2.2.1 (fun h => by have h1 := (hdue.top (by lia)).1; rw [h] at h1; exact absurd h1 (by decide))
   obtain ⟨hsp, -, h14, h15, -, -, -, -, -, hok, hacc, -, -, -, -, -, -, hstk, -, -⟩ := id hC
   have hsz := hok.1.ex.size
   have hS := hacc.1.state
   rw [← h14] at hS
-  have hrm := hF.inb (c := 64) (by omega)
+  have hrm := hF.inb (c := 64) (by lia)
   have hB : s.regs.rbx.toBitVec + 6#64 = x.base + BitVec.ofNat 64 (off x.ls j + kApp6.length) := by
     rw [hbx, BitVec.add_assoc, BitVec.ofNat_add_ofNat]; rfl
   have r0 := hF.rd (R := LpWords t.regs.r14.toBitVec w v ∗ R) (ra := ra) (g' := g) s.regs.rsp.toBitVec 0 .W64 (by decide) hB
@@ -179,7 +179,7 @@ theorem ri_zgo (g : Rd) (w : BitVec 32) (v : BitVec 64) (hgen : GenH LG room dc 
   rw [hsp] at hsr hsw
   have wB : wordOfBytes Width.W64 (List.take 8 (List.drop (off x.ls j + kApp6.length + 0) x.L)) = 4189024344361564986#64 →
       Win (bytesU x.L) (off x.ls j + kApp6.length) (kApp0.drop 6) := fun h =>
-    win_cmp (w := .W64) (n := 8) (by omega) rfl rfl h (by decide)
+    win_cmp (w := .W64) (n := 8) (by lia) rfl rfl h (by decide)
   have hF0 : Win (bytesU x.L) (off x.ls j + kApp6.length) (kApp0.drop 6) → Ln LG room dc x t j p q g kApp0 s := fun h =>
     hF.app h (by decide)
   have htop := top_of_cmp hok.1.st hr11.2
@@ -204,7 +204,7 @@ theorem ri_zgo (g : Rd) (w : BitVec 32) (v : BitVec 64) (hgen : GenH LG room dc 
     have h20 : 20 ≤ g.cnt.toInt := by
       have h : ¬ g.cnt.toInt < (20#64 : BitVec 64).toInt := by
         intro hc; rw [BitVec.slt_iff_toInt_lt.2 hc] at c2; exact Bool.noConfusion c2
-      rw [show (20#64 : BitVec 64).toInt = 20 from rfl] at h; omega
+      rw [show (20#64 : BitVec 64).toInt = 20 from rfl] at h; lia
     refine exit_end fun m hm => hx hwv { g with cnt := g.cnt - 20#64 } q.ids.ne q.img.top _ ⟨LpStW.enter (hC.cnt _ rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl) hF.lt
       (hF0 (wB hc)).win (lpAt_zero hbx) rfl (congrArg (BitVec.ofNat 64) hsz) hF.r10 ⟨hpos, hr11.2⟩ (htop c1) hlive hdue hdue9 hF.cnt h20, ?_⟩
     simp only [zcuts, LoopMem, PCells, IdCells, toW, StoreCells2, rdCells_loc]
@@ -226,7 +226,7 @@ theorem ri_re (g : Rd) (w : BitVec 32) (v : BitVec 64) (hLP : WrOK (t.regs.r14.t
   clear hacc
   have hw32 : BitVec.setWidth 32 s.regs.r10.toBitVec = BitVec.ofInt 32 ((n : Int) - 8) := by
     rw [h10]
-    obtain rfl | rfl | rfl | rfl | rfl | rfl | rfl : n = 3 ∨ n = 4 ∨ n = 5 ∨ n = 6 ∨ n = 7 ∨ n = 8 ∨ n = 9 := by omega
+    obtain rfl | rfl | rfl | rfl | rfl | rfl | rfl : n = 3 ∨ n = 4 ∨ n = 5 ∨ n = 6 ∨ n = 7 ∨ n = 8 ∨ n = 9 := by lia
     all_goals decide
   simp only [LoopMem, LpWords]
   rw [← h14]
@@ -238,11 +238,11 @@ theorem ri_re (g : Rd) (w : BitVec 32) (v : BitVec 64) (hLP : WrOK (t.regs.r14.t
       rcases hwv with h | ⟨m, m6, m8, hm, hv⟩
       · exfalso
         rw [h] at hw
-        obtain rfl | rfl | rfl | rfl | rfl | rfl | rfl : n = 3 ∨ n = 4 ∨ n = 5 ∨ n = 6 ∨ n = 7 ∨ n = 8 ∨ n = 9 := by omega
+        obtain rfl | rfl | rfl | rfl | rfl | rfl | rfl : n = 3 ∨ n = 4 ∨ n = 5 ∨ n = 6 ∨ n = 7 ∨ n = 8 ∨ n = 9 := by lia
         all_goals exact absurd hw (by decide)
       · have e : m = n := by
           have h := congrArg BitVec.toInt (hm.symm.trans hw)
-          rw [BitVec.toInt_ofInt, BitVec.toInt_ofInt, Int.bmod_eq_of_le, Int.bmod_eq_of_le] at h <;> omega
+          rw [BitVec.toInt_ofInt, BitVec.toInt_ofInt, Int.bmod_eq_of_le, Int.bmod_eq_of_le] at h <;> lia
         subst e; exact ⟨m6, m8, hv⟩
     xcut (.go g n)
     · exact ⟨hF.same, hn.1, hn.2.1, hlive⟩
@@ -270,7 +270,7 @@ theorem ri_set (g : Rd) (w : BitVec 32) (v : BitVec 64) (hLP : WrOK (t.regs.r14.
     rw [hF.r10, h1, sext_off h3 h9]
   have k1 : WrOK (s.regs.r14.toBitVec + 2425088#64) 4 := lp_wr hLP 2425088 4 (by decide) (by decide)
   have k2 : WrOK (s.regs.r14.toBitVec + 2425120#64) 8 := lp_wr hLP 2425120 8 (by decide) (by decide)
-  have hn7 : n = 3 ∨ n = 4 ∨ n = 5 ∨ n = 6 ∨ n = 7 ∨ n = 8 ∨ n = 9 := by omega
+  have hn7 : n = 3 ∨ n = 4 ∨ n = 5 ∨ n = 6 ∨ n = 7 ∨ n = 8 ∨ n = 9 := by lia
   have hw32 : BitVec.setWidth 32 s.regs.r10.toBitVec = BitVec.ofInt 32 ((n : Int) - 8) := by
     rw [h10]
     obtain rfl | rfl | rfl | rfl | rfl | rfl | rfl := hn7
@@ -312,7 +312,7 @@ theorem ri_set (g : Rd) (w : BitVec 32) (v : BitVec 64) (hLP : WrOK (t.regs.r14.
     all_goals first | exact ⟨by decide, by decide⟩ | exact absurd c1 (by decide) | exact absurd c2 (by decide)
   have k3 : RdOK (s.regs.r14.toBitVec + s.regs.r10.toBitVec * 8#64 + 2425232#64) 8 := by rw [eT]; exact lp_tailok hLP hn.2
   have r3 := lp_tails (dc := dc) (x := x) (R := R) (ra := ra) (t := t) (q := q) (g := g) (r := s.regs.rsp.toBitVec)
-    (w := BitVec.ofInt 32 ((n : Int) - 8)) (v := v) (congrArg _ h14) (show 2 ≤ n by omega) hn.2
+    (w := BitVec.ofInt 32 ((n : Int) - 8)) (v := v) (congrArg _ h14) (show 2 ≤ n by lia) hn.2
   rw [← eT] at r3
   xstep 1
   rw [hw32]

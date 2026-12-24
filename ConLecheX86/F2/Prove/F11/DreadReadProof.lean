@@ -54,15 +54,15 @@ theorem read_meets_code {k : Nat} (hk : XInfixAt code k) {no ns nd : Nat} (hno :
       (Kraken.Labels.label! "ib_class_of_motive_var")) :
     (readC T nd).Meets 0 (Kraken.Labels.label! "ib_class_read") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal', hdf, _⟩ := hcall
   exact (cuts T nd x R ra t).runs_label
     (fun
       | .entry => r_entry T hk hno hop x R ra t
       | .n rc0 rs σ1 x1 φ1 rt1 fvs body => r_n T hk hns hsl hal x R ra t rc0 rs σ1 x1 φ1 rt1 fvs body
       | .loop L cs σj xj φj rtj => r_loop T hk hno hop x R ra t L cs σj xj φj rtj
-      | .hd L cs σj xj φj rtj h => r_hd T hk (by omega) hcv x R ra t L cs σj xj φj rtj h
-      | .none σn xn φn rn => r_none T hk (by omega) x R ra t σn xn φn rn)
+      | .hd L cs σj xj φj rtj h => r_hd T hk (by lia) hcv x R ra t L cs σj xj φj rtj h
+      | .none σn xn φn rn => r_none T hk (by lia) x R ra t σn xn φn rn)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal', hargs, hacc, hargs⟩ hmem
 
 /-- **`ib_class_read` meets its contract (THE RESULT; the type of `DreadStated.read_meets`).** The code the reader

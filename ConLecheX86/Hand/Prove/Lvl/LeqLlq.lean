@@ -74,7 +74,7 @@ theorem slot_off (X : BitVec 64) :
       ((X >>> 40) &&& 18446744073709551584#64).toNat < 2 ^ 24 := by
   rw [BitVec.toNat_and, BitVec.toNat_ushiftRight]
   have hX := X.isLt
-  have h1 : X.toNat >>> 40 < 2 ^ 24 := by rw [Nat.shiftRight_eq_div_pow]; omega
+  have h1 : X.toNat >>> 40 < 2 ^ 24 := by rw [Nat.shiftRight_eq_div_pow]; lia
   refine ⟨?_, Nat.lt_of_le_of_lt Nat.and_le_left h1⟩
   have e : (18446744073709551584#64).toNat = 18446744073709551584 := rfl
   rw [e, show (32 : Nat) = 2 ^ 5 from rfl, ← Nat.and_two_pow_sub_one_eq_mod, Nat.and_assoc]
@@ -93,32 +93,32 @@ theorem split88 {lo T : BitVec 64} (h : lo.toNat + 88 ≤ T.toNat) :
       memRegion (T - 24#64) 8 ∗ memRegion (T - 32#64) 8 ∗ memRegion (T - 40#64) 8 ∗ memRegion (T - 48#64) 8 ∗
       memRegion (T - 56#64) 8 ∗ memRegion (T - 64#64) 8 ∗ memRegion (T - 88#64) 24 ∗
       memRegion lo ((T - 88#64).toNat - lo.toNat) := by
-  have e8 : (T - 8#64).toNat = T.toNat - 8 := toNat_sub_k (by omega)
-  have e16 : (T - 16#64).toNat = T.toNat - 16 := toNat_sub_k (by omega)
-  have e24 : (T - 24#64).toNat = T.toNat - 24 := toNat_sub_k (by omega)
-  have e32 : (T - 32#64).toNat = T.toNat - 32 := toNat_sub_k (by omega)
-  have e40 : (T - 40#64).toNat = T.toNat - 40 := toNat_sub_k (by omega)
-  have e48 : (T - 48#64).toNat = T.toNat - 48 := toNat_sub_k (by omega)
-  have e56 : (T - 56#64).toNat = T.toNat - 56 := toNat_sub_k (by omega)
-  have e64 : (T - 64#64).toNat = T.toNat - 64 := toNat_sub_k (by omega)
-  have e88 : (T - 88#64).toNat = T.toNat - 88 := toNat_sub_k (by omega)
-  rw [msplit (a := T - 8#64) (n := 8) (m := (T - 8#64).toNat - lo.toNat) (by omega) e8 (by omega),
-    msplit (r := T - 8#64) (a := T - 16#64) (n := 8) (m := (T - 16#64).toNat - lo.toNat) (by omega)
-      (by omega) (by omega),
-    msplit (r := T - 16#64) (a := T - 24#64) (n := 8) (m := (T - 24#64).toNat - lo.toNat) (by omega)
-      (by omega) (by omega),
-    msplit (r := T - 24#64) (a := T - 32#64) (n := 8) (m := (T - 32#64).toNat - lo.toNat) (by omega)
-      (by omega) (by omega),
-    msplit (r := T - 32#64) (a := T - 40#64) (n := 8) (m := (T - 40#64).toNat - lo.toNat) (by omega)
-      (by omega) (by omega),
-    msplit (r := T - 40#64) (a := T - 48#64) (n := 8) (m := (T - 48#64).toNat - lo.toNat) (by omega)
-      (by omega) (by omega),
-    msplit (r := T - 48#64) (a := T - 56#64) (n := 8) (m := (T - 56#64).toNat - lo.toNat) (by omega)
-      (by omega) (by omega),
-    msplit (r := T - 56#64) (a := T - 64#64) (n := 8) (m := (T - 64#64).toNat - lo.toNat) (by omega)
-      (by omega) (by omega),
-    msplit (r := T - 64#64) (a := T - 88#64) (n := 24) (m := (T - 88#64).toNat - lo.toNat) (by omega)
-      (by omega) (by omega)]
+  have e8 : (T - 8#64).toNat = T.toNat - 8 := toNat_sub_k (by lia)
+  have e16 : (T - 16#64).toNat = T.toNat - 16 := toNat_sub_k (by lia)
+  have e24 : (T - 24#64).toNat = T.toNat - 24 := toNat_sub_k (by lia)
+  have e32 : (T - 32#64).toNat = T.toNat - 32 := toNat_sub_k (by lia)
+  have e40 : (T - 40#64).toNat = T.toNat - 40 := toNat_sub_k (by lia)
+  have e48 : (T - 48#64).toNat = T.toNat - 48 := toNat_sub_k (by lia)
+  have e56 : (T - 56#64).toNat = T.toNat - 56 := toNat_sub_k (by lia)
+  have e64 : (T - 64#64).toNat = T.toNat - 64 := toNat_sub_k (by lia)
+  have e88 : (T - 88#64).toNat = T.toNat - 88 := toNat_sub_k (by lia)
+  rw [msplit (a := T - 8#64) (n := 8) (m := (T - 8#64).toNat - lo.toNat) (by lia) e8 (by lia),
+    msplit (r := T - 8#64) (a := T - 16#64) (n := 8) (m := (T - 16#64).toNat - lo.toNat) (by lia)
+      (by lia) (by lia),
+    msplit (r := T - 16#64) (a := T - 24#64) (n := 8) (m := (T - 24#64).toNat - lo.toNat) (by lia)
+      (by lia) (by lia),
+    msplit (r := T - 24#64) (a := T - 32#64) (n := 8) (m := (T - 32#64).toNat - lo.toNat) (by lia)
+      (by lia) (by lia),
+    msplit (r := T - 32#64) (a := T - 40#64) (n := 8) (m := (T - 40#64).toNat - lo.toNat) (by lia)
+      (by lia) (by lia),
+    msplit (r := T - 40#64) (a := T - 48#64) (n := 8) (m := (T - 48#64).toNat - lo.toNat) (by lia)
+      (by lia) (by lia),
+    msplit (r := T - 48#64) (a := T - 56#64) (n := 8) (m := (T - 56#64).toNat - lo.toNat) (by lia)
+      (by lia) (by lia),
+    msplit (r := T - 56#64) (a := T - 64#64) (n := 8) (m := (T - 64#64).toNat - lo.toNat) (by lia)
+      (by lia) (by lia),
+    msplit (r := T - 64#64) (a := T - 88#64) (n := 24) (m := (T - 88#64).toNat - lo.toNat) (by lia)
+      (by lia) (by lia)]
 
 omit [XHost] in
 set_option maxHeartbeats 2000000 in
@@ -129,29 +129,29 @@ theorem frame88 {lo r : BitVec 64} (h : lo.toNat + 88 ≤ (r + 88#64).toNat) (hr
       memRegion (r + 32#64) 8 ∗ memRegion (r + 24#64) 8 ∗ memRegion r 24 ∗
       memRegion lo (r.toNat - lo.toNat) := by
   have e88 : (r + 88#64).toNat = r.toNat + 88 := toNat_add_k hr
-  have e80 : (r + 80#64).toNat = r.toNat + 80 := toNat_add_k (by omega)
-  have e72 : (r + 72#64).toNat = r.toNat + 72 := toNat_add_k (by omega)
-  have e64 : (r + 64#64).toNat = r.toNat + 64 := toNat_add_k (by omega)
-  have e56 : (r + 56#64).toNat = r.toNat + 56 := toNat_add_k (by omega)
-  have e48 : (r + 48#64).toNat = r.toNat + 48 := toNat_add_k (by omega)
-  have e40 : (r + 40#64).toNat = r.toNat + 40 := toNat_add_k (by omega)
-  have e32 : (r + 32#64).toNat = r.toNat + 32 := toNat_add_k (by omega)
-  have e24 : (r + 24#64).toNat = r.toNat + 24 := toNat_add_k (by omega)
-  rw [msplit (a := r + 80#64) (n := 8) (m := (r + 80#64).toNat - lo.toNat) (by omega) (by omega) (by omega),
-    msplit (r := r + 80#64) (a := r + 72#64) (n := 8) (m := (r + 72#64).toNat - lo.toNat) (by omega)
-      (by omega) (by omega),
-    msplit (r := r + 72#64) (a := r + 64#64) (n := 8) (m := (r + 64#64).toNat - lo.toNat) (by omega)
-      (by omega) (by omega),
-    msplit (r := r + 64#64) (a := r + 56#64) (n := 8) (m := (r + 56#64).toNat - lo.toNat) (by omega)
-      (by omega) (by omega),
-    msplit (r := r + 56#64) (a := r + 48#64) (n := 8) (m := (r + 48#64).toNat - lo.toNat) (by omega)
-      (by omega) (by omega),
-    msplit (r := r + 48#64) (a := r + 40#64) (n := 8) (m := (r + 40#64).toNat - lo.toNat) (by omega)
-      (by omega) (by omega),
-    msplit (r := r + 40#64) (a := r + 32#64) (n := 8) (m := (r + 32#64).toNat - lo.toNat) (by omega)
-      (by omega) (by omega),
-    msplit (r := r + 32#64) (a := r + 24#64) (n := 8) (m := (r + 24#64).toNat - lo.toNat) (by omega)
-      (by omega) (by omega),
-    msplit (r := r + 24#64) (a := r) (n := 24) (m := r.toNat - lo.toNat) (by omega) (by omega) (by omega)]
+  have e80 : (r + 80#64).toNat = r.toNat + 80 := toNat_add_k (by lia)
+  have e72 : (r + 72#64).toNat = r.toNat + 72 := toNat_add_k (by lia)
+  have e64 : (r + 64#64).toNat = r.toNat + 64 := toNat_add_k (by lia)
+  have e56 : (r + 56#64).toNat = r.toNat + 56 := toNat_add_k (by lia)
+  have e48 : (r + 48#64).toNat = r.toNat + 48 := toNat_add_k (by lia)
+  have e40 : (r + 40#64).toNat = r.toNat + 40 := toNat_add_k (by lia)
+  have e32 : (r + 32#64).toNat = r.toNat + 32 := toNat_add_k (by lia)
+  have e24 : (r + 24#64).toNat = r.toNat + 24 := toNat_add_k (by lia)
+  rw [msplit (a := r + 80#64) (n := 8) (m := (r + 80#64).toNat - lo.toNat) (by lia) (by lia) (by lia),
+    msplit (r := r + 80#64) (a := r + 72#64) (n := 8) (m := (r + 72#64).toNat - lo.toNat) (by lia)
+      (by lia) (by lia),
+    msplit (r := r + 72#64) (a := r + 64#64) (n := 8) (m := (r + 64#64).toNat - lo.toNat) (by lia)
+      (by lia) (by lia),
+    msplit (r := r + 64#64) (a := r + 56#64) (n := 8) (m := (r + 56#64).toNat - lo.toNat) (by lia)
+      (by lia) (by lia),
+    msplit (r := r + 56#64) (a := r + 48#64) (n := 8) (m := (r + 48#64).toNat - lo.toNat) (by lia)
+      (by lia) (by lia),
+    msplit (r := r + 48#64) (a := r + 40#64) (n := 8) (m := (r + 40#64).toNat - lo.toNat) (by lia)
+      (by lia) (by lia),
+    msplit (r := r + 40#64) (a := r + 32#64) (n := 8) (m := (r + 32#64).toNat - lo.toNat) (by lia)
+      (by lia) (by lia),
+    msplit (r := r + 32#64) (a := r + 24#64) (n := 8) (m := (r + 24#64).toNat - lo.toNat) (by lia)
+      (by lia) (by lia),
+    msplit (r := r + 24#64) (a := r) (n := 24) (m := r.toNat - lo.toNat) (by lia) (by lia) (by lia)]
 
 end ConLecheX86.Hand.Prove.Lvl.LeqLlq

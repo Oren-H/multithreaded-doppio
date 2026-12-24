@@ -19,7 +19,7 @@ theorem lx_off (t : BitVec 64) :
   unfold lxSlot at hs ⊢
   generalize (t * LHK).toNat = x at hs ⊢
   rw [hm, ConLecheX86.Prove.Store.and_mask, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 /-- A byte of slot `j`, from the address as the text names it (`K` = `301989888 + d` from `%r14 + %rcx`). -/
 theorem lx_eaK {S lxb : BitVec 64} (h : lxb = S + oLxTab) {j : Nat} (hj : j < 2 ^ 20) {K : BitVec 64} (d : BitVec 64) (hK : K = oLxTab + d) (hd : d.toNat < 16) :
@@ -28,9 +28,9 @@ theorem lx_eaK {S lxb : BitVec 64} (h : lxb = S + oLxTab) {j : Nat} (hj : j < 2 
   generalize oLxTab = c
   have e : S + BitVec.ofNat 64 (16 * j) + (c + d) - (S + c) = BitVec.ofNat 64 (16 * j) + d := by
     generalize BitVec.ofNat 64 (16 * j) = a
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e, BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem lx_ea0 {S lxb : BitVec 64} (h : lxb = S + oLxTab) {j : Nat} (hj : j < 2 ^ 20) :
     (S + BitVec.ofNat 64 (16 * j) + 301989888#64 - lxb).toNat = 16 * j := lx_eaK h hj 0#64 (by decide) (by decide)
@@ -48,7 +48,7 @@ theorem lx_ad {S lxb : BitVec 64} (h : lxb = S + oLxTab) (o : BitVec 64) (d : Na
   show S + o + (oLxTab + _) = _
   generalize oLxTab = c
   generalize BitVec.ofNat 64 d = b
-  bv_omega
+  ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 theorem lx_ad0 {S lxb : BitVec 64} (h : lxb = S + oLxTab) (o : BitVec 64) : S + o + 301989888#64 = lxb + o :=
   (lx_ad h o 0).trans (BitVec.add_zero _)
@@ -59,7 +59,7 @@ theorem lx_ad12 {S lxb : BitVec 64} (h : lxb = S + oLxTab) (o : BitVec 64) : S +
 
 /-! ## The key word -/
 
-theorem pack_lt {a b : Nat} (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) : 2 ^ 32 * a + b < 2 ^ 64 := by omega
+theorem pack_lt {a b : Nat} (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) : 2 ^ 32 * a + b < 2 ^ 64 := by lia
 
 /-- The low half of the key word is the count (`r12d`). -/
 theorem keyW_lo {us n : Nat} (hus : us < 2 ^ 32) (hn : n < 2 ^ 32) :
@@ -67,7 +67,7 @@ theorem keyW_lo {us n : Nat} (hus : us < 2 ^ 32) (hn : n < 2 ^ 32) :
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_setWidth, keyW, BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (pack_lt hus hn),
     Nat.mod_eq_of_lt hn]
-  omega
+  lia
 
 /-! ## The name loop -/
 

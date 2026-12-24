@@ -19,7 +19,7 @@ def rkKey (r c : Nat) : Nat := r + c * 2 ^ 32
 /-- The place of a key. -/
 def rkPlace (x : Nat) : Nat := (BitVec.ofNat 64 x * rkMul).toNat / 2 ^ 48
 
-theorem rkPlace_lt (x : Nat) : rkPlace x < 65536 := by unfold rkPlace; have := (BitVec.ofNat 64 x * rkMul).isLt; omega
+theorem rkPlace_lt (x : Nat) : rkPlace x < 65536 := by unfold rkPlace; have := (BitVec.ofNat 64 x * rkMul).isLt; lia
 
 /-- **Is the rule of `r` for the constructor `c` over `n` arguments kept?** Its body and its number of fields. -/
 def rkRule (σ : RState) (r c n : Nat) : Option (Handle × Nat) :=

@@ -27,7 +27,7 @@ theorem pt_ieread {k : Nat} (hk : XInfixAt code k) (LG : LGT)
   obtain ⟨k', hk'⟩ := pi_ierd_at hk
   xenter hk
   obtain ⟨hF, hT, hv1, hv3, hk1, hk3, hsi, hdi, hdx, hw⟩ := hpre
-  have hrm := hF.inb (c := 64) (by omega)
+  have hrm := hF.inb (c := 64) (by lia)
   have r0 := hF.rd (R := R) (ra := ra) (g' := g') s.regs.rsp.toBitVec 0 .W32 (by decide) hdx
   have k0 := hF.rdok 0 4 (by decide) hdx
   have hA3 : s.regs.rdx.toBitVec + 3#64 = x.base + BitVec.ofNat 64 (off x.ls j + P.length + 3) := by
@@ -48,7 +48,7 @@ theorem pt_ieread {k : Nat} (hk : XInfixAt code k) (LG : LGT)
     rw [hg] at hF0 hm'
     refine runs_cut (C := ptcuts LG room dc x tk R ra t j p q g) (.redo P0 bi v1 d g'.macc) rfl ⟨⟨hF0, hN0, hv1, hk1, by rw [hr]; exact hsi⟩, h1, h8, ?_⟩ hm' (show 10 < 11 by decide)
     rw [hr, hdx, hPl, ← Nat.add_assoc]
-  have hk7 := fun h => kIe_w (L := x.L) (o := off x.ls j + P.length) (by omega) h
+  have hk7 := fun h => kIe_w (L := x.L) (o := off x.ls j + P.length) (by lia) h
   have hμ : 3 < (ptcuts LG room dc x tk R ra t j p q g).meas (.ieread b g' P bi v1 v3) s := by
     cases b
     · exact (by decide : 3 < 11)
@@ -62,7 +62,7 @@ theorem pt_ieread {k : Nat} (hk : XInfixAt code k) (LG : LGT)
     refine exit_runs fun m hm => hbk _ (fun h => ?_) rfl _ rfl rfl hm
     rw [(hk7 h).2] at hne; exact absurd hne (by decide)
   rename_i hc1 hc2
-  have hF1 := hF.app (kIe_of (L := x.L) (o := off x.ls j + P.length) (by omega) hc1 hc2) (by decide)
+  have hF1 := hF.app (kIe_of (L := x.L) (o := off x.ls j + P.length) (by lia) hc1 hc2) (by decide)
   have H : ReadH (.of "pi_ierd") (fldA x j (P ++ kIe).length) (fun s' => Ln LG room dc x t j p q g' (P ++ kIe) s' tk ∧
       s'.regs.rsi.toBitVec = (exAt q.ids v1).setWidth 64 ∧ s'.regs.r8.toBitVec = (exAt q.ids v3).setWidth 64 ∧
       s'.regs.rdi.toBitVec = (fldA x j (P ++ kIe).length).p) (LoopMem dc x R ra t q g')
@@ -83,7 +83,7 @@ theorem pt_ieread {k : Nat} (hk : XInfixAt code k) (LG : LGT)
   xstep 2
   refine read_head (rest := []) (.of "pi_ierd") _ H hC ⟨hF1.same, hsi, ?_, hdi'⟩ hdi' hF1.fld.1 hF1.fld.2 ?_
   · show BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) = _
-    rw [hdi]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; omega
+    rw [hdi]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; lia
   intro s' hf hB hN
   xrun hk stops ["ps_lines__gen"]
   xcut (.ierdv g' P bi v1 v3)

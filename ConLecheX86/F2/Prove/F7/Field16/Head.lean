@@ -79,8 +79,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (ri rd : UInt64) (n : Nat) (x :
   simp only [Handle] at hf32 hsf
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
   have hzx : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat = x.a.f := by
-    rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hdi]; omega
-  have hix : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat < x.x.img.us.length := by omega
+    rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hdi]; lia
+  have hix : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat < x.x.img.us.length := by lia
   simp only [Mem0]
   rw [kc_split, ← h15]
   xrun hk
@@ -119,11 +119,11 @@ theorem r_walk {k : Nat} (hk : XInfixAt code k) (ri rd : UInt64) (n : Nat) (x : 
   have hsf := viewE_span hok hvf
   simp only [Handle] at hsf
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
-  have hax' : s.regs.rax.toBitVec.toNat + 1 < x.x.img.us.length := by omega
+  have hax' : s.regs.rax.toBitVec.toNat + 1 < x.x.img.us.length := by lia
   have hu1' : x.x.img.us.getD (h + 1) 0#32 = BitVec.ofNat 32 f1 := hu1
   have hfv : (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rax.toBitVec.toNat + 1) 0#32)).toNat = f1 := by
-    rw [hax, hu1']; exact ConLecheX86.F2.Prove.F5.Spine.unit_zext (by omega)
-  have hb1 : (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rax.toBitVec.toNat + 1) 0#32)).toNat < x.x.img.us.length := by omega
+    rw [hax, hu1']; exact ConLecheX86.F2.Prove.F5.Spine.unit_zext (by lia)
+  have hb1 : (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rax.toBitVec.toNat + 1) 0#32)).toNat < x.x.img.us.length := by lia
   simp only [Mem0]
   rw [kc_split, ← h15]
   xrun hk
@@ -157,7 +157,7 @@ theorem r_no {k : Nat} (hk : XInfixAt code k) (ri rd : UInt64) (n : Nat) (x : KA
   have hp0 := hp
   obtain ⟨hsp, hsv, hdf, hkept, hal, h14, h15, -, hrep, hφn, hφt, hlim, hacc, harea⟩ := hp0.1
   have hrr : RdOK s.regs.rsp.toBitVec 8 := by
-    have := (StackArea.guard (slack := 0) harea (by have := harea.1; omega)).1
+    have := (StackArea.guard (slack := 0) harea (by have := harea.1; lia)).1
     simpa using this
   simp only [Mem0]
   xrun hk
@@ -180,8 +180,8 @@ theorem r_head {k : Nat} (hk : XInfixAt code k) (W : KView) (ri rd : UInt64) (n 
   have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
   have hS1 : RdOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact RdOK.of_wr hacc.1.1
   have hE1 : RdOK x.x.env.eb (8 * x.x.env.ews.length) := RdOK.of_wr hacc.2.2.1.1
-  have hb0 : s.regs.rax.toBitVec.toNat < x.x.img.us.length := by omega
-  have hb2 : s.regs.rax.toBitVec.toNat + 2 < x.x.img.us.length := by omega
+  have hb0 : s.regs.rax.toBitVec.toNat < x.x.img.us.length := by lia
+  have hb2 : s.regs.rax.toBitVec.toNat + 2 < x.x.img.us.length := by lia
   obtain ⟨P, hP⟩ : ∃ P, P = Mem0 (KView.withEnv W) x R ra s.regs.rsp.toBitVec := ⟨_, rfl⟩
   have hP2 := hP
   simp only [Mem0] at hP2
@@ -208,7 +208,7 @@ theorem r_head {k : Nat} (hk : XInfixAt code k) (W : KView) (ri rd : UInt64) (n 
   have hcnv : (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rax.toBitVec.toNat + 2) 0#32)).toNat = cn := by
     rw [hax, hcnu]; exact ConLecheX86.F2.Prove.F5.Spine.unit_zext hcn32
   have hnwl := ConLecheX86.F2.Prove.Env.name_word_lt_nat hok hvn
-  have hbn : (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rax.toBitVec.toNat + 2) 0#32)).toNat + 4 < x.x.img.us.length := by omega
+  have hbn : (BitVec.setWidth 64 (x.x.img.us.getD (s.regs.rax.toBitVec.toNat + 2) 0#32)).toNat + 4 < x.x.img.us.length := by lia
   have hER := hrep.2.2.1.1
   have hnwv := ConLecheX86.F2.Prove.Env.nw_toNat x.x.img.us cn
   xstep 4
@@ -230,16 +230,16 @@ theorem r_head {k : Nat} (hk : XInfixAt code k) (W : KView) (ri rd : UInt64) (n 
   have hgeo := hER.eb_geom
   have hu32 := (x.x.img.us.getD (cn + 4) 0#32).isLt
   have hob : (BitVec.setWidth 64 (x.x.img.us.getD (cn + 4) 0#32)).toNat = ConLecheX86.F2.Prove.Env.nw x.x.img.us cn := by
-    rw [hnwv, BitVec.toNat_setWidth]; omega
+    rw [hnwv, BitVec.toNat_setWidth]; lia
   have hix : (BitVec.setWidth 64 (x.x.img.us.getD (cn + 4) 0#32) * 8#64).toNat / 8 = ConLecheX86.F2.Prove.Env.nw x.x.img.us cn := by
-    rw [ConLecheX86.F2.Prove.Env.sw64_u32_mul8, BitVec.toNat_ofNat, hnwv]; omega
+    rw [ConLecheX86.F2.Prove.Env.sw64_u32_mul8, BitVec.toNat_ofNat, hnwv]; lia
   have hrr : RdOK s.regs.rsp.toBitVec 8 := by
-    have := (StackArea.guard (slack := 0) harea (by have := harea.1; omega)).1
+    have := (StackArea.guard (slack := 0) harea (by have := harea.1; lia)).1
     simpa using this
   xrun hk
   ·
     rename_i hkd
-    have hck := ConLecheX86.Prove.F7.UnfoldDef.ck_ne hob (by omega) hcrec hkd (by decide)
+    have hck := ConLecheX86.Prove.F7.UnfoldDef.ck_ne hob (by lia) hcrec hkd (by decide)
     xcut .no
     · refine ⟨hp, def_nodef hfn hvh hd0 ?_⟩
       intro cv a b hc
@@ -248,7 +248,7 @@ theorem r_head {k : Nat} (hk : XInfixAt code k) (W : KView) (ri rd : UInt64) (n 
     · show m ⊨ Mem0 (KView.withEnv W) x R ra s.regs.rsp.toBitVec
       rw [← hP, hP2]; exact hm
   rename_i hkd
-  have hck := ConLecheX86.Prove.F7.UnfoldDef.ck_eq (k := 2) hob (by omega) hcrec hkd (by decide)
+  have hck := ConLecheX86.Prove.F7.UnfoldDef.ck_eq (k := 2) hob (by lia) hcrec hkd (by decide)
   obtain ⟨cv, av, bv, rfl⟩ := ConLecheX86.Prove.Env.ckOf_eq_defn.mp hck
   xend
   refine ret0 (KView.withEnv W) hp (v := true) (def_yes hfn hvh hd0 hfind) rfl hdf hsv hkept rfl hp.2.1 hp.2.2 ?_
@@ -257,7 +257,7 @@ theorem r_head {k : Nat} (hk : XInfixAt code k) (W : KView) (ri rd : UInt64) (n 
 /-- **`proj_field_def` keeps `rdi` and `rdx` and answers its question**, whatever code calls it. -/
 theorem def_meets (W : KView) {k : Nat} (hk : XInfixAt code k) (ri rd : UInt64) (n : Nat) : (defC (KView.withEnv W) ri rd n).Meets 0 (Kraken.Labels.label! "proj_field_def") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   obtain ⟨h14, h15, hregs, hrep, hφn, hφt, hlim, -⟩ := hargs
   obtain ⟨hka, -, harea⟩ := hacc

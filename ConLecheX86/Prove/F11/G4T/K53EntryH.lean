@@ -71,14 +71,14 @@ theorem e_join3 {a b c d : BitVec 64} {u v w : List (BitVec 32)} {n1 n2 : Nat} (
       memRegion a (d.toNat - a.toNat) := by
   subst hv hw
   have hdl := d.isLt
-  have eb : nx a u.length = b := BitVec.eq_of_toNat_eq (by rw [nx_toNat (by omega)]; omega)
-  have ec : nx b v.length = c := BitVec.eq_of_toNat_eq (by rw [nx_toNat (by omega)]; omega)
-  have ed : nx c w.length = d := BitVec.eq_of_toNat_eq (by rw [nx_toNat (by omega)]; omega)
-  have j1 := lst_join a a u (Nat.le_refl _) (by omega)
+  have eb : nx a u.length = b := BitVec.eq_of_toNat_eq (by rw [nx_toNat (by lia)]; lia)
+  have ec : nx b v.length = c := BitVec.eq_of_toNat_eq (by rw [nx_toNat (by lia)]; lia)
+  have ed : nx c w.length = d := BitVec.eq_of_toNat_eq (by rw [nx_toNat (by lia)]; lia)
+  have j1 := lst_join a a u (Nat.le_refl _) (by lia)
   rw [Nat.sub_self, memRegion_zero, emp_sepConj, eb] at j1
-  have j2 := lst_join a b v (by omega) (by omega)
+  have j2 := lst_join a b v (by lia) (by lia)
   rw [ec] at j2
-  have j3 := lst_join a c w (by omega) (by omega)
+  have j3 := lst_join a c w (by lia) (by lia)
   rw [ed] at j3
   show Lst a u ∗ Lst b v ∗ Lst c w ⊢ _
   refine SepProp.entails_trans (sepConj_mono_left j1) ?_

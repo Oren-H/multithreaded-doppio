@@ -41,11 +41,11 @@ theorem r_bvar {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hd6
   have hspan' : s.regs.rdi.toBitVec.toNat + 6 ≤ x.img.us.length := hspan
   have hge' : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by rw [hsp]; exact hge
   have hdd' := hdd hge'
-  have hmk : mk ≤ dd := by omega
+  have hmk : mk ≤ dd := by lia
   have hbv := Contract.Meets.mono_room hc.bvar hmk hd64
   have hix : (s.regs.r13.toBitVec + u64At x.img.us (s.regs.rdi.toBitVec.toNat + 2)).toNat = i + x.amount := by
-    rw [hfo', BitVec.toNat_add, BitVec.toNat_ofNat, h13, Nat.mod_eq_of_lt (by omega : i < 2 ^ 64)]
-    omega
+    rw [hfo', BitVec.toNat_add, BitVec.toNat_ofNat, h13, Nat.mod_eq_of_lt (by lia : i < 2 ^ 64)]
+    lia
   have hvacc' : V.acc t.regs.r14.toBitVec x.vi := by rw [← h14]; exact hvacc
   have hE : LS.OK x t.regs.r14.toBitVec (LS.ofArgs x) := LS.OK.ofArgs hok hvok hvacc' hlen hmemo hst
   have hlw : lw x.amount (hOf t) (cOf t) x.st = x.st.mkBVar2 (i + x.amount) := by
@@ -68,7 +68,7 @@ theorem r_bvar {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hd6
     case hkp => exact hkept
     case hdf => exact hdf
     case hal => exact hal
-    case hd => omega
+    case hd => lia
     case hargs => exact ⟨hok, hvok, trivial⟩
     case hacc => exact ⟨hacc, hvacc, trivial⟩
     case hstk => exact hstk
@@ -112,7 +112,7 @@ theorem rMiss_tag {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h :
   rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (rMiss_tag_lt v),
     show (0#32 : BitVec 32) = 0 from rfl]
   have hl := (img.us.getD h 0).isLt
-  omega
+  lia
 
 set_option maxHeartbeats 4000000 in
 /-- **The region of `lift_go__miss`**: the key and the slot address pushed; a node that is not an application goes
@@ -133,7 +133,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hd6
   have hrsi : s.regs.rsi.toBitVec.toNat = cOf t := by rw [hsi]
   have hge' : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by rw [hsp]; exact hge
   have hdd' := hdd hge'
-  have h48 : 48 ≤ dd := by omega
+  have h48 : 48 ≤ dd := by lia
   have hvacc' : V.acc t.regs.r14.toBitVec x.vi := by rw [← h14]; exact hvacc
   have hE : LS.OK x t.regs.r14.toBitVec (LS.ofArgs x) := LS.OK.ofArgs hok hvok hvacc' hlen hmemo hst
   have hal_t : t.regs.rsp.toBitVec.toNat % 16 = 8 := by rw [← hsp]; exact hal
@@ -148,10 +148,10 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hd6
   have hstk_t : StackOK dd t := by show StackAt dd t.regs.rsp.toBitVec; rw [← hsp]; exact hstk
   obtain ⟨v, hv⟩ := view_of_isSome hhd_t
   have htag := rMiss_tag hok hv
-  obtain ⟨hrs, hws⟩ := stack_top hstk (n := 40) (by omega)
+  obtain ⟨hrs, hws⟩ := stack_top hstk (n := 40) (by lia)
   rw [liftGoC_pre]
   simp only [LiftCells, StoreCells2, HotCellsApp2, HotCells]
-  rw [← h14, ← h15, rMiss_split _ (by omega) hd64, rMiss_rest _ h48 hd64]
+  rw [← h14, ← h15, rMiss_split _ (by lia) hd64, rMiss_rest _ h48 hd64]
   xnormt
   have hax : BitVec.setWidth 8 s.regs.rax.toBitVec = BitVec.ofNat 8 (tagOf (.e v)) := hal8.trans htag
   by_cases h5 : tagOf (.e v) = 5
@@ -211,7 +211,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hd6
             ((s.regs.rsp.toBitVec - 24#64) ↦₆₄ s.regs.rbx.toBitVec) ∗
             ((s.regs.rsp.toBitVec - 16#64) ↦₆₄ s.regs.rcx.toBitVec) ∗
             ((s.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rdx.toBitVec) ∗ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ R
-        case hd => omega
+        case hd => lia
         case hmem =>
           simp only [liftGoC, LiftArgs.sub, LS.ofArgs, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64,
             LiftCells, StoreCells2, HotCellsApp2, HotCells]
@@ -219,23 +219,23 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hd6
           xent
         case hal =>
           show (s.regs.rsp.toBitVec - 40#64).toNat % 16 = 0
-          bv_omega
+          ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
         case hdf => exact hdf
         case hargs =>
           simp only [liftGoC, LiftArgs.sub, LS.ofArgs, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
           refine ⟨hok, hvok, h13, ham, by rw [hlo]; exact hf32, by rw [hlo]; exact hka.1, hc0, by rw [hlo]; exact hcF,
             hlen, hnw, hmemo, hst, hlim, ?_⟩
           intro _
-          have e : (s.regs.rsp.toBitVec - 40#64 - 8).toNat = s.regs.rsp.toBitVec.toNat - 48 := by bv_omega
+          have e : (s.regs.rsp.toBitVec - 40#64 - 8).toNat = s.regs.rsp.toBitVec.toNat - 48 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
           rw [e]
-          omega
+          lia
         case hacc =>
           simp only [liftGoC, LiftArgs.sub, LS.ofArgs, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
           exact ⟨hacc, hvacc, hwA⟩
         case hstk =>
           show StackAt (dd - 48) (s.regs.rsp.toBitVec - 40#64 - 8)
-          rw [show s.regs.rsp.toBitVec - 40#64 - 8 = s.regs.rsp.toBitVec - 48#64 by bv_omega]
-          exact rMiss_stk hstk (by omega)
+          rw [show s.regs.rsp.toBitVec - 40#64 - 8 = s.regs.rsp.toBitVec - 48#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+          exact rMiss_stk hstk (by lia)
         case hend =>
           intro ra' a' s2 hends hm'
           exact Runs.done (Or.inl (go_end (GiveUpAt.trans hends h14 h15 hkept) hm' (by xaf)))
@@ -255,8 +255,8 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hd6
           · refine ⟨⟨hFr _ rfl rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩, hrdi, hrsi⟩, hv, ?_, ?_, hOK⟩
             · rw [lwE_go hcF', ← hrsi, hrun]
               simp only [BitVec.toNat_setWidth]
-              rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)]
-            · simp only [BitVec.toNat_setWidth]; omega
+              rw [Nat.mod_eq_of_lt (by lia), Nat.mod_eq_of_lt (by lia)]
+            · simp only [BitVec.toNat_setWidth]; lia
           · simp only [Mem5, Pushed5, LSCells, LiftCells]
             rw [← hsp, rMiss_split48 _ h48 hd64, ← hrdx, ← hrcx, ← hbx, ← hbp, ← h12, ← h14, ← h15]
             xnormt

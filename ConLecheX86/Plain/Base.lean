@@ -9,7 +9,7 @@ open ConLecheX86.Prove.F1 (line bytesU)
 open ConLecheX86.Prove.F1.Lines (enc)
 open ConLecheX86.Prove.F1.PsView (LineAt LinesAt nilBytes)
 open ConLecheX86.Prove.F1.RenumLines (linesR)
-open ConLecheX86.Prove.Twin (IdKeep IdKeepW)
+open ConLecheX86.Prove.Twin (IdKeepW)
 open ConLecheX86.Prove.F1.Apply (IdImg)
 open_if_ns ConLecheX86.F2.Prove.Store
 open ConLecheX86.F2.Prove.F1.PsView (RestView PImg PCells POK PAcc)
@@ -18,14 +18,15 @@ open ConLecheX86.Hand.Prove.F1.Far (FarImg FarCells)
 
 namespace ConLecheX86.Plain.ConLecheX86.F2.Prove.F1.PsLines2
 
-/-- The ghost values of a call of the loops for ids without a gap, in an image whose expressions have no masks. -/
 structure LsArgs (V : Tables2) (W : RestView) where
   p : PState
   q : PImg V W
   base : BitVec 64
   ls : List (List UInt8)
   L : List (BitVec 8)
-  x0 : q.ids.xl = 0
+
+structure IdKeepX (a b : IdImg) (n : Nat) : Prop extends IdKeepW a b where
+  x0 : a.xl ≤ n
 
 end ConLecheX86.Plain.ConLecheX86.F2.Prove.F1.PsLines2
 
@@ -37,7 +38,6 @@ export ConLecheX86.Plain.ConLecheX86.F2.Prove.F1.PsLines2 (LsArgs)
 def PCellsG (V : Tables2) (W : RestView) (B S : BitVec 64) (q : PImg V W) (k : FarS) : SepProp :=
   PCells V W B S q ∗ ((S + 3696#64) ↦₃₂ gapWord k.g) ∗ FarCells S k.F ∗ chunkCells k.cs
 
-/-- The ghost values of a call of the loops, in an image whose expressions have no masks. -/
 structure LsArgsG (V : Tables2) (W : RestView) where
   p : PState
   k : FarS
@@ -45,19 +45,13 @@ structure LsArgsG (V : Tables2) (W : RestView) where
   base : BitVec 64
   ls : List (List UInt8)
   L : List (BitVec 8)
-  x0 : q.ids.xl = 0
+  x0 : k.g = false → q.ids.xl ≤ p.exprs.size
 
 variable [XHost]
 
 /-- Its access facts: the parse state's, the list's, and each piece of the input may be read. -/
 def PAccG (V : Tables2) (W : RestView) (B S : BitVec 64) (q : PImg V W) (k : FarS) : Prop :=
   PAcc V W B S q ∧ (∀ c ∈ k.cs, RdOK c.1 c.2.length) ∧ k.F.acc
-
-/-- Where no expression has a mask, a line that gives them up (`IdKeepW`) leaves the maps' room as it was. -/
-theorem keep0 {a b : IdImg} (h : IdKeepW a b) (h0 : a.xl = 0) : IdKeep a b := by
-  have hr := h.room
-  unfold ConLecheX86.Prove.F1.Apply.XlKeep at hr
-  exact ⟨h.nm, h.lv, h.ex, by omega, h.tab, by omega⟩
 
 /-- **The contract of `pg_line`** as the loops use it. -/
 def pgLineG (V : Tables2) (W : RestView) (room : Room) : Contract (PgArgsG V W) where
@@ -77,7 +71,7 @@ def psLinesG (V : Tables2) (W : RestView) (room : Room) : Contract (LsArgsG V W)
   args x t := t.regs.rdi.toBitVec = x.base ∧ t.regs.rsi.toBitVec = x.base + BitVec.ofNat 64 (enc x.ls).length ∧ LinesAt x.ls x.L ∧ POKG V W x.p x.k x.q ∧ LineIn x.k.cs x.base x.L
   post x t _ := ∃∗ p' : PState, ∃∗ k' : FarS, ∃∗ q' : PImg V W,
     ⌜linesR (applyLineMF2 room) (x.p, x.k.m) x.ls = .ok (p', k'.m) ∧ POKG V W p' k' q' ∧
-      PAccG V W t.regs.r15.toBitVec t.regs.r14.toBitVec q' k' ∧ Grow2 x.q.img q'.img ∧ W.keep x.q.wi q'.wi ∧ IdKeep x.q.ids q'.ids ∧ x.k.keep k'⌝ ∗
+      PAccG V W t.regs.r15.toBitVec t.regs.r14.toBitVec q' k' ∧ Grow2 x.q.img q'.img ∧ W.keep x.q.wi q'.wi ∧ IdKeepW x.q.ids q'.ids ∧ x.k.keep k'⌝ ∗
     ((x.base ↦ᵣ x.L) ∗ (_root_.ConLecheX86.Prove.F1.PfNat.nilAddr ↦ᵣ nilBytes) ∗ W.ro ∗ PCellsG V W t.regs.r15.toBitVec t.regs.r14.toBitVec q' k')
   ends _ t a s := GiveUpAt t a s
   acc x t := RdOK x.base x.L.length ∧ RdOK _root_.ConLecheX86.Prove.F1.PfNat.nilAddr 16 ∧ PAccG V W t.regs.r15.toBitVec t.regs.r14.toBitVec x.q x.k
@@ -97,7 +91,7 @@ def psLinesCT (V : Tables2) (W : RestView) (room : Room) : Contract (ConLecheX86
   post x t _ := ∃∗ p' : PState, ∃∗ q' : PImg V W,
     ⌜_root_.ConLecheX86.F2.Prove.F1.Lines.linesM room x.p x.ls = .ok p' ∧ POK V W p' q' ∧
       PAcc V W t.regs.r15.toBitVec t.regs.r14.toBitVec q' ∧ Grow2 x.q.img q'.img ∧ W.keep x.q.wi q'.wi ∧
-      IdKeep x.q.ids q'.ids⌝ ∗
+      IdKeepW x.q.ids q'.ids⌝ ∗
     ((x.base ↦ᵣ x.L) ∗ (_root_.ConLecheX86.Prove.F1.PfNat.nilAddr ↦ᵣ nilBytes) ∗ W.ro ∗
       PCells V W t.regs.r15.toBitVec t.regs.r14.toBitVec q')
   ends _ t a s := GiveUpAt t a s
@@ -113,10 +107,9 @@ namespace ConLecheX86.Plain.ConLecheX86.F2.Prove.F1.PsLines2
 open _root_.ConLecheX86.F2.Prove.F1.Apply (ImgOK)
 open _root_.ConLecheX86.F2.Prove.F1.Masks (MasksOK)
 
-/-- **The masks behind a line that made an expression**, where no expression has one: they stay as they are. -/
-theorem masks0 {p : PState} {img : StoreImg2} {m : IdImg} (hok : ImgOK p img m) (h0 : m.xl = 0) {st' : Store} (hX : Store.Ext p.st st') (v : BitVec 32) :
+theorem masks0 {p : PState} {img : StoreImg2} {m : IdImg} (hok : ImgOK p img m) (h0 : m.xl ≤ m.ne) {st' : Store} (hX : Store.Ext p.st st') (v : BitVec 32) :
     MasksOK m.tab st' (m.ex.cells.set m.ne v) m.lv.cells m.exm m.lvm m.xl := by
-  have h := (_root_.ConLecheX86.F2.Prove.F1.PsLines2.masks_grow hok hX).expr (i := m.ne) v 0#32 (fun hi => by omega)
-  rwa [List.set_eq_of_length_le (l := m.exm) (by rw [hok.masks.xlen, h0]; exact Nat.zero_le _)] at h
+  have h := (_root_.ConLecheX86.F2.Prove.F1.PsLines2.masks_grow hok hX).expr (i := m.ne) v 0#32 (fun hi => by lia)
+  rwa [List.set_eq_of_length_le (l := m.exm) (by rw [hok.masks.xlen]; exact h0)] at h
 
 end ConLecheX86.Plain.ConLecheX86.F2.Prove.F1.PsLines2

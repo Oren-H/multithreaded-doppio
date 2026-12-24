@@ -18,19 +18,19 @@ namespace ConLecheX86.Prove.F9.ClEnvGeomM
 theorem area_geom {W : BitVec 64} {E off n : Nat} (hW : W.toNat + E ≤ 2 ^ 64) (h0 : 0 < off)
     (hn : off + 8 * n < E) :
     0 < (W + BitVec.ofNat 64 off).toNat ∧ (W + BitVec.ofNat 64 off).toNat + 8 * n < 2 ^ 64 := by
-  have hoff : off < 2 ^ 64 := by omega
+  have hoff : off < 2 ^ 64 := by lia
   have e : (W + BitVec.ofNat 64 off).toNat = W.toNat + off := by
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hoff, Nat.mod_eq_of_lt (by omega)]
-  rw [e]; omega
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hoff, Nat.mod_eq_of_lt (by lia)]
+  rw [e]; lia
 
 /-- The same with the area ending at most at `W + E` (non-strict). -/
 theorem area_geom_le {W : BitVec 64} {E off n : Nat} (hW : W.toNat + E ≤ 2 ^ 64) (h0 : 0 < off)
     (h1 : off < E) (hn : off + 8 * n ≤ E) :
     0 < (W + BitVec.ofNat 64 off).toNat ∧ (W + BitVec.ofNat 64 off).toNat + 8 * n ≤ 2 ^ 64 := by
-  have hoff : off < 2 ^ 64 := by omega
+  have hoff : off < 2 ^ 64 := by lia
   have e : (W + BitVec.ofNat 64 off).toNat = W.toNat + off := by
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hoff, Nat.mod_eq_of_lt (by omega)]
-  rw [e]; omega
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hoff, Nat.mod_eq_of_lt (by lia)]
+  rw [e]; lia
 
 end ConLecheX86.Prove.F9.ClEnvGeomM
 

@@ -18,7 +18,7 @@ theorem rd_lo {P F : SepProp} {a ea : BitVec 64} {ws : List (BitVec 64)} {i : Na
     have h1 := ea.isLt; have h2 := a.isLt
     rw [BitVec.toNat_sub] at hk
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
+    lia
   have hw : 0 + w.bytes ≤ 8 := by cases w <;> decide
   have r := MemRd.of_words64_word (w := w) (o := 0) h hw hi
   rw [e]
@@ -33,7 +33,7 @@ theorem rd_hi {P F : SepProp} {a ea : BitVec 64} {ws : List (BitVec 64)} {i : Na
     have h1 := ea.isLt; have h2 := a.isLt
     rw [BitVec.toNat_sub] at hk
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [e]
   exact MemRd.of_words64_word (w := .W32) (o := 4) h (by decide) hi
 
@@ -63,7 +63,7 @@ theorem acc_unitR [XHost] {a idx : BitVec 64} {len n c : Nat} (hB : RdOK a (4 * 
     rw [BitVec.add_assoc]; exact X86WP.bv_add_sub_cancel_left _ _
   rw [e]
   simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The same at the unit's first byte. -/
 theorem acc_unitR0 [XHost] {a idx : BitVec 64} {len n : Nat} (hB : RdOK a (4 * len))
@@ -89,10 +89,10 @@ theorem rd_u8back {P F : SepProp} {a idx : BitVec 64} {us : List (BitVec 32)} {j
     X86WP.MemRd (Satisfies P) (a + idx * 4#64 - 12#64) .W8 ((us.getD j 0#32).setWidth 8) := by
   have e : a + idx * 4#64 - 12#64 = a + BitVec.ofNat 64 j * 4#64 := by
     have h1 : idx = BitVec.ofNat 64 j + 3#64 := by
-      apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+      apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
     rw [h1]; apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
-  have hn : (BitVec.ofNat 64 j).toNat = j := by rw [BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
+  have hn : (BitVec.ofNat 64 j).toNat = j := by rw [BitVec.toNat_ofNat]; lia
   have r := FixRun.rd_tagU (idx := BitVec.ofNat 64 j) h (by rw [hn]; exact hb)
   rw [hn] at r
   rw [e]; exact r
@@ -109,8 +109,8 @@ theorem rd_hslot {P F : SepProp} {S : BitVec 64} {hs : List (BitVec 32)} (i c : 
   subst hc
   rw [HotRun.slots_eq] at h
   have r := X86WP.Heap.MemRd.of_words32_in (P := P) (a := S + 8192#64) (vs := hs) (ea := S + BitVec.ofNat 64 (8192 + 4 * i))
-    (off := 4 * i) h (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega) (by omega) (by omega)
-  rwa [show 4 * i / 4 = i by omega] at r
+    (off := 4 * i) h (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia) (by lia) (by lia)
+  rwa [show 4 * i / 4 = i by lia] at r
 
 /-- The same where the area is written with the rule library's list of cells. -/
 theorem rd_hslotH {P F : SepProp} {S : BitVec 64} {hs : List (BitVec 32)} (i c : Nat)

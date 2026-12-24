@@ -45,7 +45,7 @@ theorem installQuot_bridge_DM
     obtain ⟨-, -, -, -, hn⟩ := hargs
     have hn' : y.lo.toNat + 2048 ≤ t.regs.rsp.toBitVec.toNat := hn
     show y.lo.toNat + 96 ≤ _
-    omega
+    lia
   · intro y t hacc
     exact hacc.2
   intro y t m R hargs hacc hsat
@@ -72,7 +72,7 @@ theorem installQuot_bridge_DM
         rcd := hrec
         kind := hkind
         hit := hpin
-        jlt := by show 4 * y.a.k + 4 ≤ y.d.dw.length; omega
+        jlt := by show 4 * y.a.k + 4 ≤ y.d.dw.length; lia
         dgeom := hN'
         top_le := htop
         bw_cap := hbw }

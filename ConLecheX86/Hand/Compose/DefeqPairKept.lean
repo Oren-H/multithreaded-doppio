@@ -43,8 +43,8 @@ def pairOfKept (K : ConLecheX86.F2.Compose.Bridge.Kept.KeptKRel L2 V) : PairKVie
     obtain ⟨hane, ha3, hcap, -, -⟩ := ConLecheX86.F2.Prove.F7.Infer.Entry.live_facts h.1 hla
     obtain ⟨-, -, -, -, hb32⟩ := ConLecheX86.F2.Prove.F7.Infer.Entry.live_facts h.1 hlb
     have hp := (K.krel h.2.2.2.2).pair
-    have hval := hp.get (Nat.pos_of_ne_zero hane) (by omega) hb32 e
+    have hval := hp.get (Nat.pos_of_ne_zero hane) (by lia) hb32 e
     rw [show ConLecheX86.F2.Prove.F7.DefeqC.last _ e a b = _ from hval.symm]
-    exact (pgCode_bdec (hp.get_le (Nat.pos_of_ne_zero hane) (by omega) hb32 e)).symm
+    exact (pgCode_bdec (hp.get_le (Nat.pos_of_ne_zero hane) (by lia) hb32 e)).symm
 
 end ConLecheX86.Hand.Compose.DefeqPairKept

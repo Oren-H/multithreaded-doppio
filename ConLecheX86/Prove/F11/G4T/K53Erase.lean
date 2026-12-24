@@ -28,7 +28,7 @@ namespace ConLecheX86.Prove.F11.G4T.K53Erase
 
 /-! ## Lists in the room -/
 
-theorem le_round8 (a : Nat) : a ≤ round8 a := by unfold round8; omega
+theorem le_round8 (a : Nat) : a ≤ round8 a := by unfold round8; lia
 
 /-! ## The frame: 72 bytes below the entry's `rsp` -/
 

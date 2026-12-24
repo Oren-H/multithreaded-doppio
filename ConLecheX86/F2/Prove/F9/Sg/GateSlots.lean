@@ -65,11 +65,11 @@ theorem gateSlots : GateSlots := by
     eValid := gate (by decide)
     nU32 := gateN (by decide)
     eU32 := gate (by decide)
-    strS := fun j h => stmtG_of (by have h6 : strStmts.length = 6 := rfl; omega) (strStmts_le _ (List.getElem_mem h))
+    strS := fun j h => stmtG_of (by have h6 : strStmts.length = 6 := rfl; lia) (strStmts_le _ (List.getElem_mem h))
       (by rw [hH]; exact strStmt_at hg (List.getElem?_eq_getElem h))
-    ofListS := fun j h => stmtG_of (by have h6 : ofListStmts.length = 6 := rfl; omega)
+    ofListS := fun j h => stmtG_of (by have h6 : ofListStmts.length = 6 := rfl; lia)
       (ofListStmts_le _ (List.getElem_mem h)) (by rw [hH]; exact ofListStmt_at hg (List.getElem?_eq_getElem h))
-    charS := fun j h => stmtG_of (by have h2 : charStmts.length = 2 := rfl; omega) (charStmts_le _ (List.getElem_mem h))
+    charS := fun j h => stmtG_of (by have h2 : charStmts.length = 2 := rfl; lia) (charStmts_le _ (List.getElem_mem h))
       (by rw [hH]; exact charStmt_at hg (List.getElem?_eq_getElem h)) }
 
 /-! ## The fields of a variant's record -/

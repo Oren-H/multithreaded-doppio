@@ -69,7 +69,7 @@ theorem t1PutInline_of (K : KeptKRel L2 V) (F : FreshEnv L2 V K) (L : PutLaws V)
   have hE := live_isE hla
   have hsm := ConLecheX86.F2.Prove.Kept.smallU_eq hsok hE
   have hsacc : T1Wr B (K.t1m x.kept) := hsa1.wr hkr.t12.side1.ok
-  refine ⟨x.img.us, K.t1m x.kept, putFrameI K S B x lim φ M, pre_putI K S B x lim φ M, by omega,
+  refine ⟨x.img.us, K.t1m x.kept, putFrameI K S B x lim φ M, pre_putI K S B x lim φ M, by lia,
     fun hs => ConLecheX86.F2.Prove.Kept.len5_of_isE hsok hE (by rw [← hsm]; exact hs), hcap,
     hkr.t12.t1ok, hB, fun hs i hi => (ConLecheX86.F2.Prove.Kept.WcorePut.half_wr hsa hsok
       (ConLecheX86.Link.decodeE_isSome_of_view hsok.wf2.toWF (Option.get_mem hla)) hs hi).1, hsacc, ?_⟩

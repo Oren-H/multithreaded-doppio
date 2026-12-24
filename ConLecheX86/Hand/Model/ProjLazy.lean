@@ -29,6 +29,18 @@ def xSeenH (pe : Handle) : RM Nat := do
   set (seenPut s pe)
   pure (seenAns s pe)
 
+def markMoves (s : RState) (pe : Handle) : Bool :=
+  if s.store.resBit pe then
+    match s.xrec[pe]? with
+    | some x => decide (x.seen ≠ 1)
+    | none => decide (s.xrec.size < 2 ^ s.xLog / 2 ∧ s.xrec.size + 1 < s.xRecLim)
+  else false
+
+def askSeenH (pe : Handle) : RM Nat := do
+  let s ← get
+  let a ← xSeenH pe
+  if markMoves s pe then asks (pure a) else pure a
+
 /-- `xSeenH` as a state function. -/
 theorem xSeenH_run (pe : Handle) (s : RState) : xSeenH pe s = .ok (seenAns s pe, seenPut s pe) := rfl
 
@@ -62,7 +74,7 @@ def constInstH (h e : Handle) : RM Handle := do
 def atLevelsH (h t : Handle) : RM Handle := do
   match ← probeConstVal h with
   | some _ => pure t
-  | none => constInstH fe h t
+  | none => asks (constInstH fe h t)
 
 /-- The body `b` and the field `f` at the constant's levels, as the mark's answer `a` wants them: both as they are where the constant
 cache holds the value; else at `a = 0` the field alone (`constInstH`), and otherwise the body under the `na` lambdas of the value
@@ -72,10 +84,10 @@ def partsAtH (h : Handle) (na a : Nat) (b f : Handle) : RM (Option (Handle × Ha
   | some _ => pure (some (b, f))
   | none =>
     if a = 0 then do
-      let f' ← constInstH fe h f
+      let f' ← asks (constInstH fe h f)
       pure (some (b, f'))
     else do
-      let v ← M3c.constValH fe h
+      let v ← asks (M3c.constValH fe h)
       match ← peelLamsH na v with
       | some b' => pure (some (b', f))
       | none => pure none
@@ -105,7 +117,7 @@ def projLazyAtH (sn : Handle) (i : Nat) (pe h : Handle) (na : Nat) : RM (Option 
                   let f' ← atLevelsH fe h f
                   pure (some f')
                 else do
-                  let a ← xSeenH pe
+                  let a ← askSeenH pe
                   if 1 < a then pure none
                   else
                     match ← partsAtH fe h na a b f with
@@ -113,10 +125,10 @@ def projLazyAtH (sn : Handle) (i : Nat) (pe h : Handle) (na : Nat) : RM (Option 
                     | some (b', f') => do
                       let args ← Red.appArgsArr pe
                       if a = 0 then do
-                        let r ← Red.instRevRange f' args 0 na
+                        let r ← askRangeH f' args 0 na
                         pure (some r)
                       else do
-                        let e' ← Red.instRevRange b' args 0 na
+                        let e' ← askRangeH b' args 0 na
                         putUM fe eager .whnf pe e'
                         reduceProjCoreH fe sn i e'
               | _ => pure none
@@ -152,7 +164,7 @@ def whnfCoreStepP (cheap : Bool) (h e : Handle) : RM WhnfStepH := do
     else do
       let args ← Red.appArgsArr e
       let v ← k.whnfCore cheap d h
-      whnfAppH fe eager k d v args 0
+      whnfAppH fe eager k d e v args 0
   | .proj sn i pe => do
     match ← (if cheap then pure none else projLazyH fe eager sn i pe) with
     | some f => pure (.cont f)
@@ -162,7 +174,7 @@ def whnfCoreStepP (cheap : Bool) (h e : Handle) : RM WhnfStepH := do
       | some m' => pure (.cont m')
       | none => pure (.done e)
   | .letE _ v b => do
-    let e' ← Red.inst1 b v
+    let e' ← asks (Red.inst1 b v)
     pure (.cont e')
   | .bvar _ => throw .decline
 

@@ -59,7 +59,7 @@ theorem pmGetLK_of_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) {nd : Nat} (h
   obtain ⟨⟨⟨hS, -, -, -, -⟩, -, -, -, hka⟩, -, hstk⟩ := hacc
   obtain ⟨-, -, hpb, hhb, -⟩ := K.acc hka
   have hkr := K.krel hkept
-  have ha1 : y.a.a < 2 ^ 32 - 1 := show @LT.lt Nat instLTNat y.a.a (2 ^ 32 - 1) from by omega
+  have ha1 : y.a.a < 2 ^ 32 - 1 := show @LT.lt Nat instLTNat y.a.a (2 ^ 32 - 1) from by lia
   have hneed' : y.lo.toNat + nd ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
   have hval : ConLecheX86.Prove.Kept.bdec (plArgs K F y.x y.σ y.e y.a.a y.a.b).ans =
       (if y.fe.ovl.isEmpty then none else y.σ.getP y.e (y.a.a, y.a.b)) := by
@@ -69,14 +69,14 @@ theorem pmGetLK_of_meets (K : KeptKRel L2 V) (F : FreshEnv L2 V K) {nd : Nat} (h
       simp only [h0, h1, ↓reduceIte]; rfl
     · have h1 : ¬ y.fe.ovl.isEmpty = true := fun h2 => h0 (BitVec.eq_of_toNat_eq (hn.mpr h2))
       simp only [h0, h1, ↓reduceIte, Bool.false_eq_true]
-      exact hkr.pair.getP (by omega) ha1 hb32 y.e
+      exact hkr.pair.getP (by lia) ha1 hb32 y.e
   have hle : (plArgs K F y.x y.σ y.e y.a.a y.a.b).ans ≤ 2 := by
     unfold GetLArgs.ans
     split
     · exact Nat.zero_le _
-    · exact hkr.pair.getP_le (by omega) ha1 hb32 y.e
+    · exact hkr.pair.getP_le (by lia) ha1 hb32 y.e
   refine ⟨(plArgs K F y.x y.σ y.e y.a.a y.a.b, y.lo), plFrame K F y.S y.B y.x y.lim y.φ, ?_,
-    ⟨⟨hkr.pair.ok, hdi, Nat.pos_of_ne_zero hane, ha1, hsi2, hb32⟩, by show y.lo.toNat + 48 ≤ _; omega⟩,
+    ⟨⟨hkr.pair.ok, hdi, Nat.pos_of_ne_zero hane, ha1, hsi2, hb32⟩, by show y.lo.toNat + 48 ≤ _; lia⟩,
     ⟨⟨⟨by rw [h14]; exact hS, hhb⟩, hpb⟩, hstk⟩, ?_, fun _ h => h, fun _ _ h => False.elim h⟩
   · show (ConLecheX86.F2.Prove.F7.KCells V y.S y.B y.x ∗ ConLecheX86.Prove.F7.KnotWords y.S y.lim y.φ y.e ∗ emp ∗
         memRegion y.lo (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat)) ⊢

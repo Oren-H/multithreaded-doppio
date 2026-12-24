@@ -7,7 +7,7 @@ open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLech
 /-- The first place of a handle: the high six bits of the product. -/
 def start (h : Nat) : Nat := h * 11400714819323198485 % 2 ^ 64 / 2 ^ 58
 
-theorem start_lt (h : Nat) : start h < 64 := by unfold start; omega
+theorem start_lt (h : Nat) : start h < 64 := by unfold start; lia
 
 /-- The `j`-th place at which a handle is looked up. -/
 def place (h j : Nat) : Nat := (start h + j) % 64
@@ -36,13 +36,13 @@ theorem free_or {g : BitVec 64} {i : Nat} (hi : i < 64) (hg : g.getLsbD i = fals
         rw [BitVec.getLsbD_shiftLeft]
         by_cases h1 : j < i
         · simp [h1]
-        · have : j - i ≠ 0 := by omega
+        · have : j - i ≠ 0 := by lia
           simp [BitVec.getLsbD_one, this]
       simp [this, hji]
   have hm : i ∈ free g := mem_free.2 ⟨hi, hg⟩
   rw [e, List.length_erase_of_mem hm]
   have := List.length_pos_of_mem hm
-  omega
+  lia
 
 theorem bit_or (g : BitVec 64) {i j : Nat} (hi : i < 64) (hj : j < 64) : (g ||| 1#64 <<< i).getLsbD j = (g.getLsbD j || decide (j = i)) := by
   rw [BitVec.getLsbD_or, BitVec.getLsbD_shiftLeft]
@@ -50,7 +50,7 @@ theorem bit_or (g : BitVec 64) {i j : Nat} (hi : i < 64) (hj : j < 64) : (g ||| 
   · subst hji; simp [hj]
   · by_cases h1 : j < i
     · simp [h1, hji]
-    · have : j - i ≠ 0 := by omega
+    · have : j - i ≠ 0 := by lia
       simp [BitVec.getLsbD_one, this, hji]
 
 /-- A word with no place free is all ones, and only that. -/
@@ -101,14 +101,14 @@ theorem TabOK.seek_lt {st : Store} {T : List (BitVec 32)} {g : BitVec 64} {P : L
     refine List.eq_nil_iff_forall_not_mem.2 fun i hi => ?_
     obtain ⟨hi, hg⟩ := mem_free.1 hi
     have := (hs ((i + 64 - start h) % 64) (Nat.mod_lt _ (by decide))).1
-    have e : place h ((i + 64 - start h) % 64) = i := by have := start_lt h; unfold place; omega
+    have e : place h ((i + 64 - start h) % 64) = i := by have := start_lt h; unfold place; lia
     rw [e, hg] at this
     exact absurd this (by decide)
   have := hT.cnt
   have := hT.room
   rw [hn] at *
   simp at *
-  omega
+  lia
 
 /-- The handle stands at the place reached: its parameter was met. -/
 theorem TabOK.found {st : Store} {T : List (BitVec 32)} {g : BitVec 64} {P : List Name} (hT : TabOK st T g P) {h i : Nat} {x : Name} (hi : i < 64)
@@ -144,13 +144,13 @@ theorem TabOK.add {st : Store} (hwf : st.WF) {T : List (BitVec 32)} {g : BitVec 
   have hne : ∀ j < 64, g.getLsbD j = true → place h d ≠ j := fun j _ hj e => by rw [← e, hg] at hj; cases hj
   have hmono : ∀ j < 64, g.getLsbD j = true → (g ||| 1#64 <<< place h d).getLsbD j = true := fun j hj h1 => by rw [bit_or g hi hj, h1]; rfl
   have hold : ∀ j < 64, g.getLsbD j = true → (T.set (place h d) w).getD j 0#32 = T.getD j 0#32 := fun j hj h1 => getD_set_ne (hne j hj h1)
-  have hnew : (T.set (place h d) w).getD (place h d) 0#32 = w := getD_set_self (by omega)
+  have hnew : (T.set (place h d) w).getD (place h d) 0#32 = w := getD_set_self (by lia)
   have hcase : ∀ j < 64, (g ||| 1#64 <<< place h d).getLsbD j = true → g.getLsbD j = true ∨ j = place h d := fun j hj h1 => by
     rw [bit_or g hi hj] at h1; simpa using h1
   have hx := hT.not_mem hwf hs hd hg
   have hfresh : ∀ j < 64, g.getLsbD j = true → T.getD j 0#32 ≠ w := fun j hj h1 e => by
     refine hx (hT.found hj hd h1 ?_); rw [e, hw]
-  refine ⟨by rw [List.length_set]; exact hl, fun j hj h1 => ?_, fun y hy => ?_, fun j hj k hk h1 h2 he => ?_, ?_, by simp only [List.length_cons]; omega⟩
+  refine ⟨by rw [List.length_set]; exact hl, fun j hj h1 => ?_, fun y hy => ?_, fun j hj k hk h1 h2 he => ?_, ?_, by simp only [List.length_cons]; lia⟩
   · rcases hcase j hj h1 with h1 | rfl
     · obtain ⟨y, hy, e⟩ := hT.dec j hj h1
       exact ⟨y, List.mem_cons_of_mem _ hy, by rw [hold j hj h1]; exact e⟩
@@ -166,7 +166,7 @@ theorem TabOK.add {st : Store} (hwf : st.WF) {T : List (BitVec 32)} {g : BitVec 
     · rw [e1, e2]
   · have := free_or hi hg
     have := hT.cnt
-    simp only [List.length_cons]; omega
+    simp only [List.length_cons]; lia
 
 /-- **The word is all ones exactly at the 64th parameter.** -/
 theorem TabOK.full {st : Store} {T : List (BitVec 32)} {g : BitVec 64} {P : List Name} (hT : TabOK st T g P) {i : Nat} (hi : i < 64) (hg : g.getLsbD i = false) :
@@ -174,7 +174,7 @@ theorem TabOK.full {st : Store} {T : List (BitVec 32)} {g : BitVec 64} {P : List
   rw [← free_nil, ← List.length_eq_zero_iff]
   have := free_or hi hg
   have := hT.cnt
-  omega
+  lia
 
 /-! ## The sets by offset -/
 
@@ -212,7 +212,7 @@ theorem EOK.add {st : Store} {T : List (BitVec 32)} {g : BitVec 64} {N : List (O
     rw [h.bit k hk j hj, bit_or g hi hj]
     by_cases hji : j = i
     · subst hji
-      rw [getD_set_self (by omega), hw]
+      rw [getD_set_self (by lia), hw]
       constructor
       · rintro ⟨h1, -⟩; rw [hg] at h1; cases h1
       · rintro ⟨-, y, h1, h2⟩; cases h1; exact absurd (h.sub _ _ h2) hx
@@ -235,7 +235,7 @@ theorem EOK.note {st : Store} (hwf : st.WF) {T : List (BitVec 32)} {g : BitVec 6
     have hl := h.len
     by_cases hks : s = k
     · subst hks
-      rw [getD_set_self (by omega), bit_or _ hi hj, Bool.or_eq_true, h.bit s hk j hj, decide_eq_true_iff]
+      rw [getD_set_self (by lia), bit_or _ hi hj, Bool.or_eq_true, h.bit s hk j hj, decide_eq_true_iff]
       constructor
       · rintro (⟨h1, y, h2, h3⟩ | rfl)
         · exact ⟨h1, y, h2, List.mem_cons_of_mem _ h3⟩
@@ -267,24 +267,24 @@ theorem COK.note {c : Nat} {N : List (Option Name × Nat)} (h : COK c N) (o : Op
     · exact Nat.le_max_right _ _
     · exact Nat.le_trans (h.1 p hp) (Nat.le_max_left _ _)
   · by_cases hle : c ≤ s
-    · exact .inr ⟨_, List.mem_cons_self, by simp only; omega⟩
+    · exact .inr ⟨_, List.mem_cons_self, by simp only; lia⟩
     · rcases h.2 with h0 | ⟨p, hp, e⟩
-      · omega
-      · exact .inr ⟨p, List.mem_cons_of_mem _ hp, by omega⟩
+      · lia
+      · exact .inr ⟨p, List.mem_cons_of_mem _ hp, by lia⟩
 
 theorem COK.constLe {a b : Nat} {L R : List (Option Name × Nat)} (hL : COK a L) (hR : COK b R) (hne : R ≠ []) : ConstLe L R ↔ a ≤ b := by
   constructor
   · intro h
     rcases hL.2 with h0 | ⟨p, hp, e⟩
-    · omega
+    · lia
     · obtain ⟨q, hq, hle⟩ := h p hp
-      have := hR.1 q hq; omega
+      have := hR.1 q hq; lia
   · intro hab p hp
     have h1 := hL.1 p hp
     rcases hR.2 with h0 | ⟨q, hq, e⟩
     · obtain ⟨q, hq⟩ := List.exists_mem_of_ne_nil _ hne
-      exact ⟨q, hq, by omega⟩
-    · exact ⟨q, hq, by omega⟩
+      exact ⟨q, hq, by lia⟩
+    · exact ⟨q, hq, by lia⟩
 
 /-! ## The end's loop -/
 
@@ -296,17 +296,17 @@ def wor (E : List (BitVec 64)) (m : Nat) : Nat → BitVec 64
 theorem wor_bit (E : List (BitVec 64)) (m i : Nat) : ∀ {c : Nat}, c ≤ m → ((wor E m c).getLsbD i = true ↔ ∃ k, m - c ≤ k ∧ k < m ∧ (E.getD k 0#64).getLsbD i = true)
   | 0, _ => by simp only [wor]; constructor
                · intro h; simp at h
-               · rintro ⟨k, h1, h2, -⟩; omega
+               · rintro ⟨k, h1, h2, -⟩; lia
   | c + 1, hc => by
-    rw [wor, BitVec.getLsbD_or, Bool.or_eq_true, wor_bit E m i (by omega)]
+    rw [wor, BitVec.getLsbD_or, Bool.or_eq_true, wor_bit E m i (by lia)]
     constructor
     · rintro (⟨k, h1, h2, h3⟩ | h)
-      · exact ⟨k, by omega, h2, h3⟩
-      · exact ⟨_, Nat.le_refl _, by omega, h⟩
+      · exact ⟨k, by lia, h2, h3⟩
+      · exact ⟨_, Nat.le_refl _, by lia, h⟩
     · rintro ⟨k, h1, h2, h3⟩
       by_cases hk : k = m - (c + 1)
       · subst hk; exact .inr h3
-      · exact .inl ⟨k, by omega, h2, h3⟩
+      · exact .inl ⟨k, by lia, h2, h3⟩
 
 /-- What of the first sets is not in the second, all rounds or-ed. -/
 def dif (A B : List (BitVec 64)) (m : Nat) : Nat → BitVec 64
@@ -324,8 +324,8 @@ theorem dif_bit (A B : List (BitVec 64)) (m : Nat) {i : Nat} (hi : i < 64) : ∀
       · exact h1 c' h h3
       · rw [h3] at h2; simpa [hi] using h2
     · intro h
-      refine ⟨fun c' hc' => h c' (by omega), ?_⟩
-      have := h c (by omega)
+      refine ⟨fun c' hc' => h c' (by lia), ?_⟩
+      have := h c (by lia)
       cases h1 : (wor A m (c + 1)).getLsbD i
       · rfl
       · rw [this h1]; simp
@@ -337,10 +337,10 @@ theorem dif_zero {st : Store} {T : List (BitVec 32)} {g : BitVec 64} {L R : List
   have key : ∀ (N : List (Option Name × Nat)) (E : List (BitVec 64)), EOK st T g N P E → (∀ x s, (some x, s) ∈ N → s < m) → ∀ c < m, ∀ i < 64,
       ((wor E m (c + 1)).getLsbD i = true ↔ g.getLsbD i = true ∧ ∃ x, st.decodeL (T.getD i 0#32).toNat = some (.param x) ∧ Has N x (m - (c + 1))) := by
     intro N E hE hN c hc i hi
-    rw [wor_bit E m i (by omega)]
+    rw [wor_bit E m i (by lia)]
     constructor
     · rintro ⟨k, h1, h2, h3⟩
-      obtain ⟨h4, x, h5, h6⟩ := (hE.bit k (by omega) i hi).1 h3
+      obtain ⟨h4, x, h5, h6⟩ := (hE.bit k (by lia) i hi).1 h3
       exact ⟨h4, x, h5, k, h6, h1⟩
     · rintro ⟨h4, x, h5, k, h6, h1⟩
       exact ⟨k, h1, hN x k h6, (hE.bit k (Nat.lt_of_lt_of_le (hN x k h6) hm) i hi).2 ⟨h4, x, h5, h6⟩⟩
@@ -355,9 +355,9 @@ theorem dif_zero {st : Store} {T : List (BitVec 32)} {g : BitVec 64} {L R : List
     obtain ⟨s, hs, -⟩ := id hk
     obtain ⟨h', d, -, hd, hg, he, -⟩ := hT.has x (hA.sub x s hs)
     have hi := place_lt h' d
-    have h1 := (dif_bit A B m hi).1 (h _ hi) (m - (k + 1)) (by omega)
-    rw [key L A hA hL _ (by omega) _ hi, key R B hB hR _ (by omega) _ hi] at h1
-    rw [show m - (m - (k + 1) + 1) = k by omega, he] at h1
+    have h1 := (dif_bit A B m hi).1 (h _ hi) (m - (k + 1)) (by lia)
+    rw [key L A hA hL _ (by lia) _ hi, key R B hB hR _ (by lia) _ hi] at h1
+    rw [show m - (m - (k + 1) + 1) = k by lia, he] at h1
     obtain ⟨-, y, h2, h3⟩ := h1 ⟨hg, x, hd, hk⟩
     rw [hd] at h2; cases h2; exact h3
   · intro h i hi

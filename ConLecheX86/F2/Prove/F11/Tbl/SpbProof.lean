@@ -55,7 +55,7 @@ theorem ib_struct_proj_bodies_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2
     (hproj : (mkProjK T nd).Meets 0 (Kraken.Labels.label! "st_mk_proj")) :
     (spbKC T nd).Meets 0 (Kraken.Labels.label! "ib_struct_proj_bodies") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   simp only [spbKC, ibKWC, ibWC, ibC, spbSig, MachineData.noMem, BitVec.sub_zero, memRegion_zero, emp_sepConj] at hmem
   exact (cuts2 T nd x R ra t).runs_label

@@ -64,7 +64,7 @@ theorem lrGoB_meets_at {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm
     (lrGoBC V Λ dm dd).Meets dd (Kraken.Labels.label! "inst_lr_go_b") := by
   rcases Nat.lt_or_ge dd (2 ^ 64) with hdd | hdd
   · intro x R ra t hcall hargs hacc hstk
-    have hmem := sysv_call_heap (by omega) hcall
+    have hmem := sysv_call_heap (by lia) hcall
     obtain ⟨hal, hdf, _⟩ := hcall
     exact (cuts V Λ dd x R ra t).runs_label (lrGoB_regions hk cal ih x R ra t ⟨hargs, hacc, hstk, hdd, hal, hsl⟩) .entry rfl
       ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, rfl⟩ hmem
@@ -84,7 +84,7 @@ theorem lrGoB_from_miss {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {d
     (hm : (Lr.cuts V Λ dd x R ra t).mem .miss s s.dmem) :
     Runs (Kraken.Labels.label! "inst_lr_go_b__miss") s (Lr.PostL V Λ dm dd x R ra t) := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, -⟩ := id G.args
-  have hr2 : x.lim.toNat + 48 * cls x.img.us t.regs.rdi.toBitVec.toNat ≤ t.regs.rsp.toBitVec.toNat + 720 := by omega
+  have hr2 : x.lim.toNat + 48 * cls x.img.us t.regs.rdi.toBitVec.toNat ≤ t.regs.rsp.toBitVec.toNat + 720 := by lia
   have G' : Given V Λ dm dd x t := ⟨⟨h1, h2, h3, h4, h5, h6, h7, h8, hc, hr2, hr⟩, G.acc, G.stk, G.dd64, G.al, G.slack⟩
   exact (cuts V Λ dd x R ra t).runs_label (lrGoB_regions hk cal (fun dd' _ => lrGoB_meets hk cal G.slack dd') x R ra t G') .miss rfl hpre hm
 

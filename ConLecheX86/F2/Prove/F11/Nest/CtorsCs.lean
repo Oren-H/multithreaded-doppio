@@ -50,11 +50,11 @@ theorem ro_append (a : BitVec 64) (xs ys : List (BitVec 64)) :
   induction xs generalizing a with
   | nil =>
     have e : a + BitVec.ofNat 64 (8 * 0) = a := by
-      apply BitVec.eq_of_toNat_eq; have := a.isLt; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+      apply BitVec.eq_of_toNat_eq; have := a.isLt; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
     rw [List.nil_append, pointsToWords64RO_nil, emp_sepConj, List.length_nil, e]
   | cons w ws ih =>
     have e : a + 8#64 + BitVec.ofNat 64 (8 * ws.length) = a + BitVec.ofNat 64 (8 * (w :: ws).length) := by
-      apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat, List.length_cons]; omega
+      apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat, List.length_cons]; lia
     rw [List.cons_append, pointsToWords64RO_cons, pointsToWords64RO_cons, ih, sepConj_assoc, e]
 
 /-- The three words of CS entry `j` out of the array (an equality: the rest stays). -/
@@ -64,9 +64,9 @@ theorem cs_entry (C : BitVec 64) (cw : List (BitVec 64)) (j : Nat) (hj : 3 * j +
         ((C + BitVec.ofNat 64 (24 * j) + 8#64) ↦₆₄ᵣ cw.getD (3 * j + 1) 0#64) ∗
         ((C + BitVec.ofNat 64 (24 * j) + 16#64) ↦₆₄ᵣ cw.getD (3 * j + 2) 0#64)) ∗
       ((C + BitVec.ofNat 64 (24 * j + 24)) ↦₆₄ᵣ* cw.drop (3 * j + 3)) := by
-  have h0 : 3 * j < cw.length := by omega
-  have h1 : 3 * j + 1 < cw.length := by omega
-  have h2 : 3 * j + 2 < cw.length := by omega
+  have h0 : 3 * j < cw.length := by lia
+  have h1 : 3 * j + 1 < cw.length := by lia
+  have h2 : 3 * j + 2 < cw.length := by lia
   have d0 : cw.drop (3 * j) = cw[3 * j] :: cw.drop (3 * j + 1) := List.drop_eq_getElem_cons h0
   have d1 : cw.drop (3 * j + 1) = cw[3 * j + 1] :: cw.drop (3 * j + 2) := List.drop_eq_getElem_cons h1
   have d2 : cw.drop (3 * j + 2) = cw[3 * j + 2] :: cw.drop (3 * j + 3) := List.drop_eq_getElem_cons h2
@@ -79,14 +79,14 @@ theorem cs_entry (C : BitVec 64) (cw : List (BitVec 64)) (j : Nat) (hj : 3 * j +
           List.getElem?_eq_getElem h2, Option.getD_some, List.cons_append, List.nil_append]
   refine (congrArg (fun l => C ↦₆₄ᵣ* l) hsplit).trans ?_
   rw [ro_append, ro_append, pointsToWords64RO_cons, pointsToWords64RO_cons, pointsToWords64RO_cons,
-    pointsToWords64RO_nil, sepConj_emp, List.length_take, Nat.min_eq_left (by omega)]
+    pointsToWords64RO_nil, sepConj_emp, List.length_take, Nat.min_eq_left (by lia)]
   have e1 : C + BitVec.ofNat 64 (8 * (3 * j)) = C + BitVec.ofNat 64 (24 * j) := by
-    congr 2; omega
-  have e2 : C + BitVec.ofNat 64 (24 * j) + 8#64 + 8#64 = C + BitVec.ofNat 64 (24 * j) + 16#64 := by bv_omega
+    congr 2; lia
+  have e2 : C + BitVec.ofNat 64 (24 * j) + 8#64 + 8#64 = C + BitVec.ofNat 64 (24 * j) + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e3 : C + BitVec.ofNat 64 (8 * (3 * j)) + BitVec.ofNat 64 (8 * [cw.getD (3 * j) 0#64, cw.getD (3 * j + 1) 0#64,
       cw.getD (3 * j + 2) 0#64].length) = C + BitVec.ofNat 64 (24 * j + 24) := by
     apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_ofNat, List.length_cons, List.length_nil]
-    omega
+    lia
   rw [e3, e1, e2]
 
 /-! ## The CS array in one shape whatever the LPS lists' place -/
@@ -124,19 +124,19 @@ def FrameCb (ra : Int64) (t : MachineData) (sl : List (BitVec 64)) (b : BitVec 6
 /-- `FrameC` is `FrameCb` at `b = t.rsp - 104`. -/
 theorem FrameC_rel {ra : Int64} {t : MachineData} {sl : List (BitVec 64)} {b : BitVec 64}
     (hb : t.regs.rsp.toBitVec = b + 104#64) : FrameC ra t sl = FrameCb ra t sl b := by
-  have e1 : b + 104#64 - 8#64 = b + 96#64 := by bv_omega
-  have e2 : b + 104#64 - 16#64 = b + 88#64 := by bv_omega
-  have e3 : b + 104#64 - 24#64 = b + 80#64 := by bv_omega
-  have e4 : b + 104#64 - 32#64 = b + 72#64 := by bv_omega
-  have e5 : b + 104#64 - 104#64 = b := by bv_omega
-  have e6 : b + 104#64 - 96#64 = b + 8#64 := by bv_omega
-  have e7 : b + 104#64 - 88#64 = b + 16#64 := by bv_omega
-  have e8 : b + 104#64 - 80#64 = b + 24#64 := by bv_omega
-  have e9 : b + 104#64 - 72#64 = b + 32#64 := by bv_omega
-  have e10 : b + 104#64 - 64#64 = b + 40#64 := by bv_omega
-  have e11 : b + 104#64 - 56#64 = b + 48#64 := by bv_omega
-  have e12 : b + 104#64 - 48#64 = b + 56#64 := by bv_omega
-  have e13 : b + 104#64 - 40#64 = b + 64#64 := by bv_omega
+  have e1 : b + 104#64 - 8#64 = b + 96#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : b + 104#64 - 16#64 = b + 88#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : b + 104#64 - 24#64 = b + 80#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : b + 104#64 - 32#64 = b + 72#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : b + 104#64 - 104#64 = b := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e6 : b + 104#64 - 96#64 = b + 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e7 : b + 104#64 - 88#64 = b + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e8 : b + 104#64 - 80#64 = b + 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e9 : b + 104#64 - 72#64 = b + 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e10 : b + 104#64 - 64#64 = b + 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e11 : b + 104#64 - 56#64 = b + 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e12 : b + 104#64 - 48#64 = b + 56#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e13 : b + 104#64 - 40#64 = b + 64#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   simp only [FrameC, FrameCb, hb, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13]
 
 /-! ## Calling a fuel-indexed contract -/
@@ -213,7 +213,7 @@ theorem nestFields_len {σ : Type} [IndCtx σ] (mode : ConLeche.CheckMode) (fe :
         obtain ⟨b2, s5, _, h⟩ := am_bind_inv h
         have := ih _ _ _ _ _ _ _ _ h
         simp only [List.length_append, List.length_cons, List.length_nil] at this
-        omega
+        lia
     · exact absurd h (fail_not_ok _ _ _ _)
 
 /-- From field `0` with empty lists (the call of `ib_nest_ctors`): both lists have `nF` entries. -/
@@ -250,7 +250,7 @@ theorem words11 (F : BitVec 64) (fw : List (BitVec 64)) (h : fw.length = 11) :
       ((F + 72#64) ↦₆₄ fw.getD 9 0#64) ∗ ((F + 80#64) ↦₆₄ fw.getD 10 0#64)) := by
   rcases fw with _ | ⟨f0, _ | ⟨f1, _ | ⟨f2, _ | ⟨f3, _ | ⟨f4, _ | ⟨f5, _ | ⟨f6, _ | ⟨f7, _ | ⟨f8, _ | ⟨f9,
     _ | ⟨f10, _ | ⟨_, _⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩
-  all_goals (try (simp only [List.length_cons, List.length_nil] at h <;> omega))
+  all_goals (try (simp only [List.length_cons, List.length_nil] at h <;> lia))
   simp [BitVec.add_assoc]
 
 /-- The FRAME's cells other than `FR_HI` (`F + 16`, holding `w`). -/

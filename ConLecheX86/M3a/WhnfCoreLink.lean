@@ -248,16 +248,16 @@ theorem reduceProjCoreH_runs (henv : EnvWF env) {s₀ : RState} {d : Nat} {sn c 
       have hnus' := lsLen_of_decodeLs hUS (Red.lsLen_ok.mp hnus).1
       have hbeq : (kk == entry.ctor) = (K == E.ctor) := (beq_decodeN hs₁.wf hK hD.ctor).symm
       have hlp : entry.levelParams.length = E.levelParams.length := by
-        have := ProjH.decNs_length hD.levelParams; omega
+        have := ProjH.decNs_length hD.levelParams; lia
       by_cases hg : K = E.ctor ∧ i < E.numFields ∧
           C.getAppArgs.length = E.numParams + E.numFields ∧ US.length = E.levelParams.length
       · have hg' : (kk == entry.ctor) = true ∧ i < entry.numFields ∧
             args.length = entry.numParams + entry.numFields ∧ nus = entry.levelParams.length := by
           refine ⟨by rw [hbeq, beq_iff_eq]; exact hg.1, by rw [hD.numFields]; exact hg.2.1,
-            by rw [hD.numParams, hD.numFields, hlen]; exact hg.2.2.1, by omega⟩
+            by rw [hD.numParams, hD.numFields, hlen]; exact hg.2.2.1, by lia⟩
         rw [if_pos hg, if_pos hg']
         have hidx : entry.numParams + i < args.length := by
-          rw [hD.numParams, hlen]; omega
+          rw [hD.numParams, hlen]; lia
         have hidx' : E.numParams + i < C.getAppArgs.length := by
           rw [← hlen, ← hD.numParams]; exact hidx
         have hget : args[entry.numParams + i]? = some args[entry.numParams + i] :=
@@ -282,7 +282,7 @@ theorem reduceProjCoreH_runs (henv : EnvWF env) {s₀ : RState} {d : Nat} {sn c 
             args.length = entry.numParams + entry.numFields ∧ nus = entry.levelParams.length) := by
           rintro ⟨h1, h2, h3, h4⟩
           refine hg ⟨by rw [hbeq, beq_iff_eq] at h1; exact h1, by rw [← hD.numFields]; exact h2,
-            by rw [← hD.numParams, ← hD.numFields, ← hlen]; exact h3, by omega⟩
+            by rw [← hD.numParams, ← hD.numFields, ← hlen]; exact h3, by lia⟩
         rw [if_neg hg, if_neg hg']
         exact RunsA.pure' hs₁ ⟨none, rfl, trivial⟩
     all_goals
@@ -297,13 +297,13 @@ theorem extract_succ_push {α : Type} (args : Array α) {s i : Nat} (hs : s ≤ 
     (hi : i < args.size) :
     args.extract s (i + 1) = (args.extract s i).push args[i] := by
   apply Array.ext
-  · simp only [Array.size_extract, Array.size_push]; omega
+  · simp only [Array.size_extract, Array.size_push]; lia
   · intro j h1 h2
     simp only [Array.size_extract] at h1
     rw [Array.getElem_extract, Array.getElem_push]
     split
     · rw [Array.getElem_extract]
-    · rename_i h; simp only [Array.size_extract] at h; congr 1; omega
+    · rename_i h; simp only [Array.size_extract] at h; congr 1; lia
 
 /-- The peeled arguments, innermost first, after one more binder. -/
 theorem extract_rev_succ {As : Array Expr} {s i : Nat} (hs : s ≤ i) (hi : i < As.size) :
@@ -321,7 +321,7 @@ theorem drop_cons_of_lt {As : Array Expr} {i : Nat} (hi : i < As.size) :
   rw [List.drop_eq_getElem_cons (by simpa using hi)]; simp
 
 theorem drop_nil_of_ge {As : Array Expr} {i : Nat} (hi : ¬ i < As.size) : As.toList.drop i = [] := by
-  simp; omega
+  simp; lia
 
 /-- A decode that is not a λ, by the node's kind. -/
 theorem not_lam_of_view {st : Store} {t : Handle} {v : NodeE} {T : Expr} (hv : st.viewE? t = some v)
@@ -333,27 +333,27 @@ theorem not_lam_of_view {st : Store} {t : Handle} {v : NodeE} {T : Expr} (hv : s
   cases hv
   exact hnl _ _ rfl
 
-theorem betaPeelH_runs {d : Nat} {args : Array Handle} {As : Array Expr} :
+theorem betaPeelH_runs {e : Handle} {d : Nat} {args : Array Handle} {As : Array Expr} :
     ∀ (n : Nat) {s i : Nat} {s₀ : RState} {t : Handle} {T : Expr}, args.size - i = n →
       s ≤ i → i ≤ args.size → KOKL P env fe s₀ → s₀.store.decodeE t = some T →
       Expr.WScoped d T → ArgsDec s₀.store args As → (∀ x ∈ As.toList, Expr.WScoped d x) →
-      RunsA P env fe s₀ (betaPeelH t s args i)
+      RunsA P env fe s₀ (betaPeelH e t s args i)
         (StepAns d (betaPeelW .verified (pureFns .verified eager env) env d T
           ((As.extract s i).toList.reverse) (As.toList.drop i))) := by
   intro n
   induction n with
   | zero =>
     intro s i s₀ t T hn hsi hi hs ht hwT ha hwA
-    have hge : ¬ i < args.size := by omega
+    have hge : ¬ i < args.size := by lia
     have hge' : ¬ i < As.size := by rw [← ha.1]; exact hge
     rw [betaPeelH, dif_neg hge, drop_nil_of_ge hge', betaPeelW_nil]
-    refine RunsA.bind (Red.instRevRange_runs hs ht ha) ?_
+    refine RunsA.bind (askBetaH_runs hs ht ha) ?_
     intro e' s₁ _ hs₁ _ hd'
     exact RunsA.pure' hs₁ ⟨_, rfl, hd', Expr.WScoped.instantiateList
       (fun x hx => hwA x (mem_of_mem_extract_rev hx)) 0 hwT⟩
   | succ n ih =>
     intro s i s₀ t T hn hsi hi hs ht hwT ha hwA
-    have hlt : i < args.size := by omega
+    have hlt : i < args.size := by lia
     have hlt' : i < As.size := ha.1 ▸ hlt
     rw [betaPeelH, dif_pos hlt, drop_cons_of_lt hlt']
     refine RunsA.bind_read (fun a s₁ h => (Red.view_ok.mp h).2) ?_
@@ -361,13 +361,13 @@ theorem betaPeelH_runs {d : Nat} {args : Array Handle} {As : Array Expr} :
     have hv := (Red.view_ok.mp hvr).1
     have hwAi : Expr.WScoped d As[i] := hwA _ (by simp)
     have hnonlam : (∀ ty b, T ≠ .lam ty b) → RunsA P env fe s₀
-        (Red.instRevRange t args s i >>= fun e' =>
+        (askBetaH e t args s i >>= fun e' =>
           Red.mkAppRange e' args i args.size >>= fun r => pure (WhnfStepH.cont r))
         (StepAns d (betaPeelW .verified (pureFns .verified eager env) env d T
           ((As.extract s i).toList.reverse) (As[i] :: As.toList.drop (i + 1)))) := by
       intro hnl
       rw [betaPeelW_ne_lam _ _ _ hnl]
-      refine RunsA.bind (Red.instRevRange_runs hs ht ha) ?_
+      refine RunsA.bind (askBetaH_runs hs ht ha) ?_
       intro e' s₁ _ hs₁ hx₁ hd'
       refine RunsA.bind (Red.mkAppRange_runs _ rfl hs₁ hd' (ha.ext hx₁)) ?_
       intro r s₂ _ hs₂ _ hr
@@ -386,7 +386,7 @@ theorem betaPeelH_runs {d : Nat} {args : Array Handle} {As : Array Expr} :
       have hwB : Expr.WScoped d B := by
         have : Expr.WScoped d TT ∧ Expr.WScoped d B := by simpa [Expr.WScoped] using hwT
         exact this.2
-      have := ih (s := s) (i := i + 1) (by omega) (by omega) (by omega) hs hB hwB ha hwA
+      have := ih (s := s) (i := i + 1) (by lia) (by lia) (by lia) hs hB hwB ha hwA
       rw [extract_rev_succ hsi hlt'] at this
       exact this
     | _ => exact hnonlam (not_lam_of_view hv ht (fun _ _ h => nomatch h))
@@ -470,24 +470,24 @@ theorem appArgsArr_dec {e : Handle} {E : Expr} {s s' : RState} {a : Array Handle
   rw [List.append_nil]
   exact ⟨rfl, E.getAppArgs.toArray, argsDec_of_decEs hdec, by simp⟩
 
-theorem whnfAppH_runs (hι : IotaOK P env fe eager k) {d : Nat} {args : Array Handle}
+theorem whnfAppH_runs (hι : IotaOK P env fe eager k) {e : Handle} {d : Nat} {args : Array Handle}
     {As : Array Expr} :
     ∀ (n : Nat) {i : Nat} {s₀ : RState} {v : Handle} {V : Expr}, args.size - i = n →
       i ≤ args.size → KOKL P env fe s₀ → s₀.store.decodeE v = some V → Expr.WScoped d V →
       ArgsDec s₀.store args As → (∀ x ∈ As.toList, Expr.WScoped d x) →
-      RunsA P env fe s₀ (whnfAppH fe eager k d v args i)
+      RunsA P env fe s₀ (whnfAppH fe eager k d e v args i)
         (StepAns d (whnfAppW .verified (pureFns .verified eager env) env d V (As.toList.drop i))) := by
   intro n
   induction n with
   | zero =>
     intro i s₀ v V hn hi hs hV hwV ha hwA
-    have hge : ¬ i < args.size := by omega
+    have hge : ¬ i < args.size := by lia
     have hge' : ¬ i < As.size := by rw [← ha.1]; exact hge
     rw [whnfAppH, dif_neg hge, drop_nil_of_ge hge', whnfAppW_nil]
     exact RunsA.pure' hs ⟨.done V, rfl, hV, hwV⟩
   | succ n ih =>
     intro i s₀ v V hn hi hs hV hwV ha hwA
-    have hlt : i < args.size := by omega
+    have hlt : i < args.size := by lia
     have hlt' : i < As.size := ha.1 ▸ hlt
     have hwAi : Expr.WScoped d As[i] := hwA _ (by simp)
     have hwrest : ∀ x ∈ As.toList.drop (i + 1), Expr.WScoped d x :=
@@ -503,8 +503,8 @@ theorem whnfAppH_runs (hι : IotaOK P env fe eager k) {d : Nat} {args : Array Ha
       have hwB : Expr.WScoped d B := by
         have : Expr.WScoped d TT ∧ Expr.WScoped d B := by simpa [Expr.WScoped] using hwV
         exact this.2
-      have := betaPeelH_runs (eager := eager) (P := P) (fe := fe) (As := As) _ (s := i) (i := i + 1)
-        rfl (by omega) (by omega) hs hB hwB ha hwA
+      have := betaPeelH_runs (e := e) (eager := eager) (P := P) (fe := fe) (As := As) _ (s := i) (i := i + 1)
+        rfl (by lia) (by lia) hs hB hwB ha hwA
       rw [extract_rev_succ (Nat.le_refl i) hlt'] at this
       simpa using this
     all_goals
@@ -517,7 +517,7 @@ theorem whnfAppH_runs (hι : IotaOK P env fe eager k) {d : Nat} {args : Array Ha
         simp only [Expr.WScoped]; exact ⟨hwV, hwAi⟩
       have hfall : ∀ (hn0 : iotaRec .verified (pureFns .verified eager env) env d
             (.app V As[i]) = pure none),
-          RunsA P env fe s₁ (whnfAppH fe eager k d fa args (i + 1))
+          RunsA P env fe s₁ (whnfAppH fe eager k d e fa args (i + 1))
             (StepAns d (do
               match ← iotaRec .verified (pureFns .verified eager env) env d (.app V As[i]) with
               | some e'' => pure (WhnfStep.cont (Expr.mkAppN e'' (As.toList.drop (i + 1))))
@@ -525,7 +525,7 @@ theorem whnfAppH_runs (hι : IotaOK P env fe eager k) {d : Nat} {args : Array Ha
                   (As.toList.drop (i + 1))))) := by
         intro hn0
         rw [hn0]
-        exact ih (i := i + 1) (by omega) (by omega) hs₁ hfa hwfa ha₁ hwA
+        exact ih (i := i + 1) (by lia) (by lia) hs₁ hfa hwfa ha₁ hwA
       refine RunsA.bind_read (fun a s h => (Red.appFn_ok.mp h).2) ?_
       intro hd hhd
       have hH := appFnS_decode hfa (Red.appFn_ok.mp hhd).1
@@ -561,17 +561,17 @@ theorem whnfAppH_runs (hι : IotaOK P env fe eager k) {d : Nat} {args : Array Ha
               refine RunsA.bind_read (fun a s h => (appArgsArr_dec h hfa).1) ?_
               intro fargs hfargs
               obtain ⟨-, As', hAs', hAs'L⟩ := appArgsArr_dec hfargs hfa
-              have hlen : (Expr.app V As[i]).getAppArgs.length = mI + 1 := by omega
+              have hlen : (Expr.app V As[i]).getAppArgs.length = mI + 1 := by lia
               have hwA' : ∀ x ∈ As'.toList, Expr.WScoped d x := by
                 rw [hAs'L]; exact Expr.WScoped.getAppArgs hwfa
               have hn' : mI + 1 ≤ As'.size := by
-                have := congrArg List.length hAs'L; simp at this; omega
-              have hlvl : US.length = cv.lps.length := by omega
+                have := congrArg List.length hAs'L; simp at this; lia
+              have hlvl : US.length = cv.lps.length := by lia
               refine RunsA.bind (hι s₁ d c us cv mI rP isK rules fargs C US As' hs₁ hC hUS hfv hlvl
                 hAs' hwA' hn') ?_
               intro o s₂ _ hs₂ hx₂ ⟨O, hO, hrel⟩
               have hx : Expr.mkAppN (.const C US) (As'.toList.take (mI + 1)) = .app V As[i] := by
-                rw [hAs'L, List.take_of_length_le (by omega), ← hCeq]; exact Expr.mkAppN_getApp _
+                rw [hAs'L, List.take_of_length_le (by lia), ← hCeq]; exact Expr.mkAppN_getApp _
               rw [hx] at hO
               rw [hO]
               cases o with
@@ -579,7 +579,7 @@ theorem whnfAppH_runs (hι : IotaOK P env fe eager k) {d : Nat} {args : Array Ha
                 cases O with
                 | some _ => exact absurd hrel id
                 | none =>
-                  exact ih (i := i + 1) (by omega) (by omega) hs₂ (decodeE_ext hx₂ hfa) hwfa
+                  exact ih (i := i + 1) (by lia) (by lia) hs₂ (decodeE_ext hx₂ hfa) hwfa
                     (ha₁.ext hx₂) hwA
               | some e'' =>
                 cases O with
@@ -597,7 +597,7 @@ theorem whnfAppH_runs (hι : IotaOK P env fe eager k) {d : Nat} {args : Array Ha
               rw [hfv] at hfind; simp only [Option.bind_some] at hfind; rw [← hfind] at h2
               obtain ⟨cv0, rules0, hh, hlen⟩ := decCI_recInfo_inv h2
               cases hh
-              exact hg ⟨by omega, by omega⟩
+              exact hg ⟨by lia, by lia⟩
           | _ =>
             subst hci
             refine hfall (iotaRec_none fun c' us' cv' mI' rP' isK' rules' h1 h2 _ _ => ?_)
@@ -678,17 +678,17 @@ theorem whnfStuckH_runs (hι : IotaOK P env fe eager k) {s₀ : RState} {d : Nat
           split
           ·
             rename_i hg
-            have htk := Cached.iotaTarget_rec hCeq hfc (show US.length = cv'.levelParams.length by omega)
-            have hk : mI + 1 ≤ E.getAppArgs.length := by omega
+            have htk := Cached.iotaTarget_rec hCeq hfc (show US.length = cv'.levelParams.length by lia)
+            have hk : mI + 1 ≤ E.getAppArgs.length := by lia
             rw [hfire htk hk]
             refine RunsA.bind_read (fun a s h => (appArgsArr_dec h he).1) ?_
             intro fargs hfargs
             obtain ⟨-, As', hAs', hAs'L⟩ := appArgsArr_dec hfargs he
             have hwA' : ∀ x ∈ As'.toList, Expr.WScoped d x := by rw [hAs'L]; exact hwL
             have hn' : mI + 1 ≤ As'.size := by
-              have := congrArg List.length hAs'L; simp at this; omega
+              have := congrArg List.length hAs'L; simp at this; lia
             refine RunsA.bind (hι s₀ d c us cv mI rP isK rules fargs C US As' hs hC hUS hfv
-              (by omega) hAs' hwA' hn') ?_
+              (by lia) hAs' hwA' hn') ?_
             intro o s₂ _ hs₂ hx₂ ⟨O, hO, hrel⟩
             rw [hAs'L, ← hCeq] at hO
             rw [hO]
@@ -717,7 +717,7 @@ theorem whnfStuckH_runs (hι : IotaOK P env fe eager k) {s₀ : RState} {d : Nat
             rename_i hg
             by_cases hl : US.length = cv'.levelParams.length
             · have htk := Cached.iotaTarget_rec hCeq hfc hl
-              rw [hbig htk (by omega)]; exact RunsA.pure' hs ⟨_, rfl, he, hw⟩
+              rw [hbig htk (by lia)]; exact RunsA.pure' hs ⟨_, rfl, he, hw⟩
             · exact hdone (Cached.iotaTarget_lvl hCeq hfc hl)
         ·
           have hnr' : ∀ cv mI rP isK rules,
@@ -730,9 +730,9 @@ theorem whnfStuckH_runs (hι : IotaOK P env fe eager k) {s₀ : RState} {d : Nat
             obtain ⟨-, As', hAs', hAs'L⟩ := appArgsArr_dec hfargs he
             have hwA' : ∀ x ∈ As'.toList, Expr.WScoped d x := by rw [hAs'L]; exact hwL
             have hn' : mI + 1 ≤ As'.size := by
-              have := congrArg List.length hAs'L; simp at this; omega
+              have := congrArg List.length hAs'L; simp at this; lia
             refine RunsA.bind (hι s₀ d c us cv mI rP isK rules fargs C US As' hs hC hUS hfv
-              (by omega) hAs' hwA' hn') ?_
+              (by lia) hAs' hwA' hn') ?_
             intro o s₂ _ hs₂ hx₂ ⟨O, hO, hrel⟩
             rw [iotaRec_none (fun c' us' cv' mI' rP' isK' rules' h1 h2 _ _ => by
               rw [Expr.getAppFn_mkAppN] at h1; cases h1; exact hnr' _ _ _ _ _ h2)] at hO
@@ -878,7 +878,7 @@ theorem whnfCoreStepH_runs (henv : EnvWF env) (hk : KnotSpec P env fe eager k)
     obtain ⟨T, V, B, rfl, hT, hV, hB⟩ := decodeE_letE_of_view hv he
     have hw' : Expr.WScoped d T ∧ Expr.WScoped d V ∧ Expr.WScoped d B := by
       simpa [Expr.WScoped] using hw
-    refine RunsA.bind (Red.inst1_runs hs hB hV) ?_
+    refine RunsA.bind (RunsA.asks (Red.inst1_runs hs.asked hB hV)) ?_
     intro e' s₁ _ hs₁ _ hd'
     exact RunsA.pure' hs₁ ⟨.cont (B.instantiate1 V), rfl, hd',
       Expr.WScoped.instantiate1_gen hw'.2.1 0 hw'.2.2⟩

@@ -36,7 +36,7 @@ theorem u32At_take_drop {bw : List (BitVec 64)} {l k j : Nat} (hj : j / 2 < k) (
   · rename_i hm
     simp only [lo32, hg, BitVec.toNat_setWidth, hm, Nat.mul_zero, Nat.pow_zero, Nat.div_one]
   · rename_i hm
-    have h1 : j % 2 = 1 := by omega
+    have h1 : j % 2 = 1 := by lia
     simp only [hi32, hg, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, h1, Nat.mul_one,
       Nat.shiftRight_eq_div_pow]
 
@@ -47,14 +47,14 @@ theorem lpsIn_of_lpsL {b : Blk} {L : BitVec 64} {lps : List Handle} (htop : b.to
   obtain ⟨l, hL, hle, h0, hi⟩ := h
   have hle' : l + (lps.length + 2) / 2 ≤ b.bw.length := by
     have : l + ConLecheX86.Prove.F1.Decl.lpsWords lps.length ≤ b.top := hle
-    simp only [ConLecheX86.Prove.F1.Decl.lpsWords] at this; omega
+    simp only [ConLecheX86.Prove.F1.Decl.lpsWords] at this; lia
   have hlen : ((b.bw.drop l).take ((lps.length + 2) / 2)).length = (lps.length + 2) / 2 := by
-    rw [List.length_take, List.length_drop]; omega
+    rw [List.length_take, List.length_drop]; lia
   refine ⟨(b.bw.drop l).take ((lps.length + 2) / 2),
     ⟨(b.bb, b.bw), List.mem_singleton_self _, l, hL, by rw [hlen]; exact hle', by rw [hlen]⟩, hlen, ?_, ?_⟩
-  · rw [u32At_take_drop (by omega) hle']; exact h0
+  · rw [u32At_take_drop (by lia) hle']; exact h0
   · intro j hj
-    rw [u32At_take_drop (by omega) hle']; exact hi j hj
+    rw [u32At_take_drop (by lia) hle']; exact hi j hj
 
 variable (T : TierI) [XHost]
 

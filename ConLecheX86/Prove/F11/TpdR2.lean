@@ -22,7 +22,7 @@ namespace R2
 
 theorem zx_toNat {u : BitVec 32} : (BitVec.setWidth 64 u).toNat = u.toNat := by
   have := u.isLt
-  simp only [BitVec.toNat_setWidth]; omega
+  simp only [BitVec.toNat_setWidth]; lia
 
 theorem getD_toNat {vs : List (BitVec 32)} {ds : List Nat} (h : vs.map BitVec.toNat = ds) (i : Nat) :
     (vs.getD i 0#32).toNat = ds.getD i 0 := by

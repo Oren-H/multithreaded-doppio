@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Supply.Abs
 import ConLecheX86.F2.Compose.Supply.ZeroWords
@@ -16,12 +16,12 @@ namespace ConLecheX86.F2.Compose.Supply.StepWalk
 variable [XHost]
 
 theorem calleesM_wk [ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK] [ConLecheX86.F2.Prove.Store.MkApp.FarOK] {ka kl kp kb ke kj kw : Nat}
-    (hka : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_app ka)
-    (hkl : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lam kl)
-    (hkp : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_pi kp)
+    (hka : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_app ka)
+    (hkl : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lam kl)
+    (hkp : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_pi kp)
     (hkb : XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar kb)
-    (hke : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_let ke)
-    (hkj : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_proj kj)
+    (hke : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_let ke)
+    (hkj : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_proj kj)
     (hkw : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap kw) (i0 : StoreTImg) (st0 : Store) :
     ConLecheX86.F2.Prove.Walk.CalleesM (ConLecheX86.F2.Compose.Bridge.AbsKnot.viewA i0 st0) 16 :=
   have cal := ConLecheX86.F2.Compose.Supply.Abs.callees i0 st0 hka hkl hkp hkb hke hkj hkw

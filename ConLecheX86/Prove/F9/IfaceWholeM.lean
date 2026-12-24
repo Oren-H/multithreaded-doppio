@@ -29,8 +29,8 @@ def AccW (M : LMap) (S B : BitVec 64) : Prop :=
 /-- From a region that may be written whole. -/
 theorem AccW.of_wr {M : LMap} {S B : BitVec 64} (h : WrOK S M.endB) (hib : M.ib + M.cIb ≤ M.endB) (hr : 58720272 ≤ M.endB)
     (hl : M.arenaLimit ≤ M.arenaWords) (ha : M.arena + 4 * M.arenaWords ≤ M.endB) (hB : B = S + BitVec.ofNat 64 M.arena) : AccW M S B :=
-  ⟨⟨RdOK.of_wr h, fun j hj => h j (by omega), h.sub _ _ hib, h.sub 56623104 (8 * 135168) (by omega), h.sub 58265664 16 (by omega),
-    h.sub _ _ (by omega)⟩, hB⟩
+  ⟨⟨RdOK.of_wr h, fun j hj => h j (by lia), h.sub _ _ hib, h.sub 56623104 (8 * 135168) (by lia), h.sub 58265664 16 (by lia),
+    h.sub _ _ (by lia)⟩, hB⟩
 
 def PureW (M : LMap) (S B : BitVec 64) (σ : St) (g : DG O) : Prop :=
   ConLecheX86.Prove.View.WholeM.WholeRep M (fvW σ) g.w σ.rs ∧

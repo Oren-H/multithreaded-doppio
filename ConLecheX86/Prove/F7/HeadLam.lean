@@ -53,8 +53,8 @@ theorem HeadLam.putW {σ : RState} (h : HeadLam σ) {p q : Handle} (hp : LiveE �
   have hs : (σ.putWRaw p q).store = σ.store := ConLecheX86.Link.RState.xPut_store _ _ _
   intro p' q' hq'
   rw [hs]
-  rcases ConLecheX86.Link.RState.xPut_bind_same (p := fun x => x.want) (v := q)
-    (show ((σ.xPut p fun x => { x with want := some q }).xrec[p']?).bind (fun x => x.want) = some q' from hq') (fun _ => rfl) with ⟨rfl, rfl⟩ | h0
+  rcases ConLecheX86.Link.RState.xGet_same (p := fun x => x.want) (v := q)
+    (show (σ.xPut p fun x => { x with want := some q }).xGet p' (fun x => x.want) = some q' from hq') (fun _ => rfl) with ⟨rfl, rfl⟩ | h0
   · exact ⟨hp, hq⟩
   · exact h p' q' h0
 

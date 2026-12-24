@@ -40,17 +40,17 @@ theorem end_any {m : DataMem} {P R X : SepProp} (hm : m ⊨ P) (he : P ⊢ R ∗
 the heap layer's `memRegion_cells`; the addresses are those `pointsToWords64_cons` gives. -/
 theorem region24_words (a : BitVec 64) :
     memRegion a 24 = ∃∗ w0 : BitVec 64, ∃∗ w1 : BitVec 64, ∃∗ w2 : BitVec 64, (a ↦₆₄* [w0, w1, w2]) := by
-  rw [show (24 : Nat) = 8 * 3 from rfl, memRegion_cells a 3 (by omega)]
+  rw [show (24 : Nat) = 8 * 3 from rfl, memRegion_cells a 3 (by lia)]
   simp only [cells_succ, cells_zero, pointsToWords64_cons, pointsToWords64_nil, sepConj_emp,
     sepExists_sepConj_right]
 
 private theorem addr_idx' {a ea : BitVec 64} {off : Nat} (hk : (ea - a).toNat = off) (hal : off % 8 = 0) :
     ea = a + BitVec.ofNat 64 (8 * (off / 8)) := by
-  rw [X86WP.eq_add_of_toNat hk]; congr 2; omega
+  rw [X86WP.eq_add_of_toNat hk]; congr 2; lia
 
 private theorem addr_at' {a ea : BitVec 64} {off : Nat} (hk : (ea - a).toNat = off) :
     ea = a + BitVec.ofNat 64 (8 * (off / 8)) + BitVec.ofNat 64 (off % 8) := by
-  rw [X86WP.eq_add_of_toNat hk, BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; omega
+  rw [X86WP.eq_add_of_toNat hk, BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; lia
 
 theorem wordsRO_cell (a : BitVec 64) (ws : List (BitVec 64)) (j : Nat) (hj : j < ws.length) :
     (a ↦₆₄ᵣ* ws) = ((a + BitVec.ofNat 64 (8 * j)) ↦₆₄ᵣ ws.getD j 0#64) ∗

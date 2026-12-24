@@ -17,12 +17,12 @@ variable [XHost] {V : KView} {n : Nat} {x : KArgs V PA} {t s : MachineData} {q :
 
 omit [XHost] in
 theorem zx {r : BitVec 64} {v : Nat} (h : r.toNat = v) (hv : v < 2 ^ 32) : (BitVec.setWidth 64 (BitVec.setWidth 32 r)).toNat = v := by
-  rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, h]; omega
+  rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, h]; lia
 
 omit [XHost] in
 theorem zx32 (w : BitVec 32) : (BitVec.setWidth 64 w).toNat = w.toNat := by
   have := w.isLt
-  rw [BitVec.toNat_setWidth]; omega
+  rw [BitVec.toNat_setWidth]; lia
 
 omit [XHost] in
 /-- An argument of the list is live. -/

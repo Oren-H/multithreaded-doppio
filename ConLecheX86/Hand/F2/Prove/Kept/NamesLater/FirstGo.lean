@@ -116,28 +116,28 @@ theorem f_go {k : Nat} (hk : XInfixAt firstCode k) (hlp : ∀ ans, (LpMark.lpMar
   obtain ⟨hrB, hrP, hrL, hwG, hr928, hwA, hsa⟩ := id haccN
   have hrsp := t.regs.rsp.toBitVec.isLt
   have hsN : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 24 := by
-    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hs8 : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have e0 : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 24#64 := by rw [hsp]; bv_omega
-  have e1 : t.regs.rsp.toBitVec - 8#64 = s.regs.rsp.toBitVec + 16#64 := by rw [hsp]; bv_omega
-  have e2 : t.regs.rsp.toBitVec - 16#64 = s.regs.rsp.toBitVec + 8#64 := by rw [hsp]; bv_omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have e0 : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 24#64 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e1 : t.regs.rsp.toBitVec - 8#64 = s.regs.rsp.toBitVec + 16#64 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : t.regs.rsp.toBitVec - 16#64 = s.regs.rsp.toBitVec + 8#64 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hsa8 : StackArea x.n.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := hsa.below (n := 32) (by omega)
-    rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 32 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; bv_omega] at this
+    have := hsa.below (n := 32) (by lia)
+    rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 32 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
     exact this
   have hRd : RdOK s.regs.rsp.toBitVec 32 := by
-    have := (StackArea.guard (slack := 24) hsa (by omega)).1
+    have := (StackArea.guard (slack := 24) hsa (by lia)).1
     rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 24 = s.regs.rsp.toBitVec by rw [hsp]] at this
     exact this
-  have hR0 : RdOK s.regs.rsp.toBitVec 8 := hRd.within (by bv_omega)
-  have hR8 : RdOK (s.regs.rsp.toBitVec + 8#64) 8 := hRd.within (by bv_omega)
-  have hR16 : RdOK (s.regs.rsp.toBitVec + 16#64) 8 := hRd.within (by bv_omega)
+  have hR0 : RdOK s.regs.rsp.toBitVec 8 := hRd.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  have hR8 : RdOK (s.regs.rsp.toBitVec + 8#64) 8 := hRd.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  have hR16 : RdOK (s.regs.rsp.toBitVec + 16#64) 8 := hRd.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
   have hR24 : RdOK (s.regs.rsp.toBitVec + 24#64) 8 := by rw [← e0]; exact hretT
   obtain ⟨hl, hsg, hlive⟩ := id hwk
   obtain ⟨ve, hvE⟩ := Option.isSome_iff_exists.mp hve
   have hkind := ConLecheX86.Prove.F9.Lp.kind_of_viewE ⟨ve, hvE⟩
-  have hsumW : Unit → WrOK (s.regs.r14.toBitVec + 58265672#64) 8 := fun _ => by rw [h14]; exact hqa.1.within (by bv_omega)
+  have hsumW : Unit → WrOK (s.regs.r14.toBitVec + 58265672#64) 8 := fun _ => by rw [h14]; exact hqa.1.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
   have hsumR : Unit → RdOK (s.regs.r14.toBitVec + 58265672#64) 8 := fun u => RdOK.of_wr (hsumW u)
   simp only [FMem, FrLater.cells, acct]
   rw [← hsp, e1, e2, e0, ← h14, ← h15]
@@ -166,11 +166,11 @@ theorem f_go {k : Nat} (hk : XInfixAt firstCode k) (hlp : ∀ ans, (LpMark.lpMar
   · xnormt <;> exact congrArg _ hr12
   · xnormt <;> rfl
   · xnormt
-    omega
+    lia
   · xnormt
     exact hsa8
   · xnormt
-    omega
+    lia
   · xnormt <;> exact hdf
   ·
     intro s2 aws' hans hl' hs' hlive'

@@ -171,9 +171,9 @@ theorem outs_room : ∀ (L : List (List NestFieldKind × Handle)) (O : BitVec 64
     rw [outsCells_nil, List.length_nil, Nat.mul_zero, roomBytes_zero, emp_sepConj]
     exact entails_anyHeap _
   | (ks, cl) :: rest, O, hl => by
-    have hl' : 16 * rest.length ≤ 2 ^ 64 := by simp only [List.length_cons] at hl; omega
-    rw [outsCells_cons, List.length_cons, show 16 * (rest.length + 1) = 16 + 16 * rest.length by omega,
-      roomBytes_split O 16 (16 * rest.length) (by simp only [List.length_cons] at hl; omega)]
+    have hl' : 16 * rest.length ≤ 2 ^ 64 := by simp only [List.length_cons] at hl; lia
+    rw [outsCells_cons, List.length_cons, show 16 * (rest.length + 1) = 16 + 16 * rest.length by lia,
+      roomBytes_split O 16 (16 * rest.length) (by simp only [List.length_cons] at hl; lia)]
     refine sepExists_elim fun w0 => sepExists_elim fun kp => ?_
     refine SepProp.entails_trans (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right
       (outs_room rest (O + 16#64) hl')))) ?_
@@ -184,7 +184,7 @@ theorem room_join (b c : BitVec 64) (k : Nat) (h : b.toNat + k ≤ c.toNat) :
     RoomBytes b k ∗ RoomBytes (b + BitVec.ofNat 64 k) (c.toNat - (b.toNat + k)) ⊢
       RoomBytes b (c.toNat - b.toNat) := by
   have hc := c.isLt
-  rw [show c.toNat - b.toNat = k + (c.toNat - (b.toNat + k)) by omega, roomBytes_split b _ _ (by omega)]
+  rw [show c.toNat - b.toNat = k + (c.toNat - (b.toNat + k)) by lia, roomBytes_split b _ _ (by lia)]
   exact SepProp.entails_refl _
 
 /-- **The OUTS array and root's span after it as the room `[rt0, rt')`**, the kinds arrays in `anyHeap`. -/
@@ -195,7 +195,7 @@ theorem outs_span_room (O rt0 rt' : BitVec 64) (L : List (List NestFieldKind × 
   subst hO hl
   have hc := rt'.isLt
   have e : ∀ A J S : SepProp, (A ∗ J) ∗ S ∗ Z = (A ∗ S) ∗ J ∗ Z := fun A J S => by ac_rfl
-  refine SepProp.entails_trans (sepConj_mono_left (outs_room L O (by omega))) ?_
+  refine SepProp.entails_trans (sepConj_mono_left (outs_room L O (by lia))) ?_
   rw [e]
   exact sepConj_mono_left (room_join O rt' (16 * L.length) h)
 
@@ -211,7 +211,7 @@ theorem outs_span_room3 (O rt0 rt' : BitVec 64) (L : List (List NestFieldKind ×
   rw [e1]
   refine SepProp.entails_trans (sepConj_mono_right (outs_span_room O O rt' L n rfl hl h Z)) ?_
   rw [← sepConj_assoc]
-  exact sepConj_mono_left (Nest.roomSpan_join hb (by omega))
+  exact sepConj_mono_left (Nest.roomSpan_join hb (by lia))
 
 /-! ## The return -/
 

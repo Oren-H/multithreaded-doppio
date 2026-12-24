@@ -35,7 +35,7 @@ omit [XHost] in
 /-- The kind's offset on a key's slot. -/
 theorem slotA (wbase : BitVec 64) (e : Nat) :
     wbase + BitVec.ofNat 64 (16 * ConLecheX86.Prove.Walk.slotOf (BitVec.ofNat 64 e)) + 12582912#64 = wbase + BitVec.ofNat 64 (16 * slotJ e) := by
-  have h0 : 16 * ConLecheX86.Prove.Walk.slotOf (BitVec.ofNat 64 e) + 12582912 = 16 * slotJ e := by simp only [slotJ, kslot, leafKind, kSlots]; omega
+  have h0 : 16 * ConLecheX86.Prove.Walk.slotOf (BitVec.ofNat 64 e) + 12582912 = 16 * slotJ e := by simp only [slotJ, kslot, leafKind, kSlots]; lia
   rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat, h0]
 
 omit [XHost] in
@@ -64,10 +64,10 @@ theorem r_run1 {k : Nat} (hk : XInfixAt code k) (x : GuardArgs) (R : SepProp) (r
   have h532 := RdOK.of_wr h532
   xrun hk stops ["leaf_guard__put"]
   xcut (.put gen ws F t.regs.rsi.toBitVec.toNat 0 0 0)
-  · refine ⟨⟨hcom.regs rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl, hbp, hF, hd.ar hl, hd.marks _ _, rfl, by show BitVec.setWidth 32 (BitVec.setWidth 64 gen) = gen; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; have := gen.isLt; omega, rfl, rfl, rfl, Nat.le_refl _, by decide,
+  · refine ⟨⟨hcom.regs rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl, hbp, hF, hd.ar hl, hd.marks _ _, rfl, by show BitVec.setWidth 32 (BitVec.setWidth 64 gen) = gen; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; have := gen.isLt; lia, rfl, rfl, rfl, Nat.le_refl _, by decide,
       fun j h => absurd h (Nat.not_lt_zero _)⟩, ⟨rfl, .inl rfl⟩, ?_, hgd⟩
     show (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rbx.toBitVec)).toNat = _
-    rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hbx]; omega
+    rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hbx]; lia
   · simp only [GMem, WalkCells]
     rw [← h14]
     xsep hm
@@ -81,10 +81,10 @@ theorem r_second {k : Nat} (hk : XInfixAt code k) (x : GuardArgs) (R : SepProp) 
   have himg := hL.1.2.2.2.2.2.2.2.2.2.2.1.1
   have hq32 : q < 2 ^ 32 := by
     rcases hq with h | h
-    · omega
+    · lia
     · exact (h.at himg).1
   have e8 : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat = q := by
-    rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hdi]; omega
+    rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hdi]; lia
   xrun hk stops ["leaf_guard__put", "leaf_guard__look"]
   · rename_i hz
     have hq0 : q ≠ 0 := by
@@ -94,11 +94,11 @@ theorem r_second {k : Nat} (hk : XInfixAt code k) (x : GuardArgs) (R : SepProp) 
     · exact ⟨hL.regs rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl, ⟨rfl, .inl rfl⟩, e8, hq.resolve_left hq0⟩
     · exact hm
     · show 100 * (16 - i) + left 0 + 3 < 100 * (16 - i) + left q + 1
-      rw [left, ite_eq_left rfl, left, ite_eq_right hq0]; omega
+      rw [left, ite_eq_left rfl, left, ite_eq_right hq0]; lia
   · xcut (.look gen ws F i n)
     · exact ⟨hL.regs rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl, trivial⟩
     · exact hm
     · show 100 * (16 - i) + 5 < 100 * (16 - i) + left q + 1
-      unfold left; split <;> omega
+      unfold left; split <;> lia
 
 end ConLecheX86.F2.Prove.F7.IotaB.Leaf.Guard

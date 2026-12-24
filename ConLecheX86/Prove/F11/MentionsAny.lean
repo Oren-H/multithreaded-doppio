@@ -37,7 +37,7 @@ def ARegs (t s : MachineData) : Prop :=
 omit [XHost] in
 theorem nc_of {g : BitVec 32} (h : decide (4294967296 ≤ 1 + g.toNat) = false) : g.toNat + 1 < 2 ^ 32 := by
   simp only [decide_eq_false_iff_not] at h
-  omega
+  lia
 
 theorem StackArea.eq' {lo r r' : BitVec 64} (h : StackArea lo r) (e : r = r') : StackArea lo r' := e ▸ h
 

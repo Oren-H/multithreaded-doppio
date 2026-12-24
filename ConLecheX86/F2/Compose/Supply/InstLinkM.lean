@@ -97,7 +97,7 @@ theorem args_field (K : ConLecheX86.Prove.Env.InstallW.Kind) (tag : Nat)
   · show 4 * x.a.k + 4 ≤ x.d.dw.length
     have h1 := hshape.1
     have h2 := hshape.2.1
-    omega
+    lia
 
 /-- **The post field at the map**: the arms' post of the installed state, from the wrapper's post, the frame and
 the model. -/

@@ -47,7 +47,7 @@ theorem rb_picks_len {H : HoistSpec} (x : Args H) (hpre5 : x.pre.size = 5)
 omit [XHost] in
 theorem rb_cellsB_length {H : HoistSpec} (x : Args H) (cs : List (BitVec 32)) (n : Nat)
     (h : 5 + (restIdx (sel x) n).length ≤ cs.length) : (cellsB x cs n).length = cs.length := by
-  simp only [cellsB, restC, List.length_append, List.length_take, List.length_map, List.length_drop]; omega
+  simp only [cellsB, restC, List.length_append, List.length_take, List.length_map, List.length_drop]; lia
 
 omit [XHost] in
 theorem rb_cellsB_skip {H : HoistSpec} (x : Args H) (cs : List (BitVec 32)) (n : Nat)
@@ -62,7 +62,7 @@ theorem rb_cellsB_add {H : HoistSpec} (x : Args H) (cs : List (BitVec 32)) (n : 
   have hd : cs.drop (5 + (restIdx (sel x) n).length) =
       cs[5 + (restIdx (sel x) n).length] :: cs.drop (5 + (restIdx (sel x) n).length + 1) :=
     List.drop_eq_getElem_cons hl
-  have h6 : (cs.take 5).length = 5 := by rw [List.length_take]; omega
+  have h6 : (cs.take 5).length = 5 := by rw [List.length_take]; lia
   have hA : (cs.take 5 ++ (restIdx (sel x) n).map (BitVec.ofNat 32)).length =
       5 + (restIdx (sel x) n).length := by
     simp only [List.length_append, h6, List.length_map]
@@ -84,7 +84,7 @@ theorem rb_picked {H : HoistSpec} (x : Args H) (cs : List (BitVec 32)) (hpk : Pi
     | some i =>
       rw [hp] at e
       simp only [Option.getD_some, enc] at e
-      have hi : i = q - 5 := by omega
+      have hi : i = q - 5 := by lia
       subst hi
       have hm : some (q - 5) ∈ picks x := List.mem_of_getElem? hp
       simp only [sel, List.contains_iff_mem, List.mem_filterMap, id]
@@ -102,10 +102,10 @@ theorem rb_notpicked {H : HoistSpec} (x : Args H) (cs : List (BitVec 32)) (hpk :
     obtain ⟨a, ha, hae⟩ := hc
     subst hae
     obtain ⟨k, hk, hkv⟩ := List.getElem_of_mem ha
-    have e := hpk k (by omega)
+    have e := hpk k (by lia)
     rw [List.getElem?_eq_getElem hk, hkv] at e
     simp only [Option.getD_some, enc] at e
-    exact hall k (by omega) (by omega)
+    exact hall k (by lia) (by lia)
 
 /-! ## Machine words -/
 
@@ -115,7 +115,7 @@ theorem rb_eq32 {r a : BitVec 64} {v : BitVec 32} (hr : r.toNat = v.toNat) (ha :
   have := congrArg BitVec.toNat h
   simp only [BitVec.toNat_setWidth, BitVec.toNat_add, BitVec.toNat_ofNat, hr] at this
   have := v.isLt
-  omega
+  lia
 
 omit [XHost] in
 theorem rb_ne32 {r a : BitVec 64} {v : BitVec 32} (hr : r.toNat = v.toNat)
@@ -125,12 +125,12 @@ theorem rb_ne32 {r a : BitVec 64} {v : BitVec 32} (hr : r.toNat = v.toNat)
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_setWidth, BitVec.toNat_add, BitVec.toNat_ofNat, hr]
     have := v.isLt
-    omega
+    lia
   rw [this] at h; simp at h
 
 omit [XHost] in
 theorem rb_idx4 (r : BitVec 64) (h : r.toNat < 2 ^ 62) : (r * 4#64).toNat / 4 = r.toNat := by
-  simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem rb_cellsF_zero {H : HoistSpec} (x : Args H) (cs : List (BitVec 32)) :
@@ -145,7 +145,7 @@ theorem rb_neN {a r : BitVec 64} {n : Nat} (hr : r = BitVec.ofNat 64 n) (hn : n 
 
 omit [XHost] in
 theorem rb_succ64 (r : BitVec 64) (h : r.toNat < 2 ^ 62) : (r + 1#64).toNat = r.toNat + 1 := by
-  rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem rb_rest_skip {H : HoistSpec} (x : Args H) (n : Nat) (h : (sel x).contains n = true) :

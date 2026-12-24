@@ -88,7 +88,7 @@ def eC {α : Type} (sig : ESig α) (m : EX → α → Bool) : Contract (EArgs α
 omit [XHost] in
 theorem sub_toNat {r : BitVec 64} {n : Nat} (h : n ≤ r.toNat) : (r - BitVec.ofNat 64 n).toNat = r.toNat - n := by
   have := r.isLt
-  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 /-- The stack area with its top 8 bytes apart. -/
@@ -97,7 +97,7 @@ theorem area8 {lo r : BitVec 64} (h : lo.toNat + 8 ≤ r.toNat) :
   stack_split (n := 8) h
 
 omit [XHost] in
-theorem sub8_8 (r : BitVec 64) : r - 8#64 - 8#64 = r - 16#64 := by bv_omega
+theorem sub8_8 (r : BitVec 64) : r - 8#64 - 8#64 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 omit [XHost] in
 theorem sat_open {α : Type} {A F : SepProp} {φ : α → Prop} {C : α → SepProp} {m : DataMem}
@@ -134,7 +134,7 @@ theorem ret_eC {α : Type} {sig : ESig α} {m : EX → α → Bool} {c : EArgs �
     (hres : resB (m c.x c.a) st) (hm : st.dmem ⊨ Body c.x R ra t f') :
     (eC sig m).Outcome 0 c R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [eC, MachineData.noMem, BitVec.sub_zero, memRegion_zero, emp_sepConj]
   refine Satisfies.mono ?_ hm
   unfold Body
@@ -186,26 +186,26 @@ theorem call_eC {α : Type} {sig : ESig α} {m : EX → α → Bool} {l : Kraken
       wpS rest Q E (afterCall s s') (Satisfies (Body x R ra t f'))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (Satisfies P) := by
   have hr := t.regs.rsp.toBitVec.isLt
-  have h8 : (t.regs.rsp.toBitVec - 8#64).toNat = t.regs.rsp.toBitVec.toNat - 8 := sub_toNat (n := 8) (by omega)
-  have h16 : (t.regs.rsp.toBitVec - 16#64).toNat = t.regs.rsp.toBitVec.toNat - 16 := sub_toNat (n := 16) (by omega)
+  have h8 : (t.regs.rsp.toBitVec - 8#64).toNat = t.regs.rsp.toBitVec.toNat - 8 := sub_toNat (n := 8) (by lia)
+  have h16 : (t.regs.rsp.toBitVec - 16#64).toNat = t.regs.rsp.toBitVec.toNat - 16 := sub_toNat (n := 16) (by lia)
   have hsp16 : s.regs.rsp.toBitVec - 8#64 = t.regs.rsp.toBitVec - 16#64 := by rw [hsp, sub8_8]
-  have hsplit := area8 (lo := x.lo) (r := t.regs.rsp.toBitVec - 8#64) (by omega)
+  have hsplit := area8 (lo := x.lo) (r := t.regs.rsp.toBitVec - 8#64) (by lia)
   rw [sub8_8] at hsplit
-  have harea16 : StackArea x.lo (t.regs.rsp.toBitVec - 16#64) := harea.below (n := 16) (by omega)
+  have harea16 : StackArea x.lo (t.regs.rsp.toBitVec - 16#64) := harea.below (n := 16) (by lia)
   refine wpS_callHe (x := (⟨x.fu f, a⟩ : EArgs α))
     (F := (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (t.regs.rsp.toBitVec - 8#64) 8 ∗ R)
-    htgt hc (by omega) ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_
+    htgt hc (by lia) ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_
   ·
     refine Entails.trans hmem ?_
     simp only [eC, MachineData.noMem, callEntry_rsp, Reg64s.get64, BitVec.sub_zero, memRegion_zero, Body, emp_sepConj]
     rw [show (s.regs.rsp.toBitVec - 8 : BitVec 64) = s.regs.rsp.toBitVec - 8#64 from rfl, hsp16, hsplit]
     simp only [callEntry, Reg64s.set64, h14, h15]
     exact Entails.of_eq (by ac_rfl)
-  · rw [hsp, h8]; omega
+  · rw [hsp, h8]; lia
   ·
     refine ⟨hregs, hrep.fu hf, ?_⟩
     show x.lo.toNat + sig.need ≤ (callEntry s 0).regs.rsp.toBitVec.toNat
-    rw [callEntry_rsp, hsp16, h16]; omega
+    rw [callEntry_rsp, hsp16, h16]; lia
   ·
     intro s' hres mm hm
     simp only [eC, MachineData.noMem, callEntry_rsp, Reg64s.get64, BitVec.sub_zero, memRegion_zero, emp_sepConj] at hm
@@ -228,7 +228,7 @@ theorem call_eC {α : Type} {sig : ESig α} {m : EX → α → Bool} {l : Kraken
       rw [callEntry_rsp, hsp16]; exact harea16
   · show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
     rw [hsp16]
-    exact harea16.guard (slack := 0) (by rw [h16]; omega)
+    exact harea16.guard (slack := 0) (by rw [h16]; lia)
 
 /-- **A call of `env_find` from the body of a test** (`rdi` = the name handle `n`). -/
 theorem call_find {aw : Width} {tgt : RelRegOrMem}
@@ -253,17 +253,17 @@ theorem call_find {aw : Width} {tgt : RelRegOrMem}
       wpS rest Q E (afterCall s s') (Satisfies (Body x R ra t f'))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (Satisfies P) := by
   have hr := t.regs.rsp.toBitVec.isLt
-  have h8 : (t.regs.rsp.toBitVec - 8#64).toNat = t.regs.rsp.toBitVec.toNat - 8 := sub_toNat (n := 8) (by omega)
-  have h16 : (t.regs.rsp.toBitVec - 16#64).toNat = t.regs.rsp.toBitVec.toNat - 16 := sub_toNat (n := 16) (by omega)
+  have h8 : (t.regs.rsp.toBitVec - 8#64).toNat = t.regs.rsp.toBitVec.toNat - 8 := sub_toNat (n := 8) (by lia)
+  have h16 : (t.regs.rsp.toBitVec - 16#64).toNat = t.regs.rsp.toBitVec.toNat - 16 := sub_toNat (n := 16) (by lia)
   have hsp16 : s.regs.rsp.toBitVec - 8#64 = t.regs.rsp.toBitVec - 16#64 := by rw [hsp, sub8_8]
-  have hsplit := area8 (lo := x.lo) (r := t.regs.rsp.toBitVec - 8#64) (by omega)
+  have hsplit := area8 (lo := x.lo) (r := t.regs.rsp.toBitVec - 8#64) (by lia)
   rw [sub8_8] at hsplit
-  have harea16 : StackArea x.lo (t.regs.rsp.toBitVec - 16#64) := harea.below (n := 16) (by omega)
+  have harea16 : StackArea x.lo (t.regs.rsp.toBitVec - 16#64) := harea.below (n := 16) (by lia)
   refine wpS_callHe (x := (⟨x.st, x.V, x.img, x.e, n, 0, f⟩ : ConLecheX86.F2.Prove.Env.FindArgs))
     (F := (LimitCell t.regs.r14.toBitVec x.lim ∗ HCells t.regs.r14.toBitVec x.hs ∗
         memRegion x.lo ((t.regs.rsp.toBitVec - 16#64).toNat - x.lo.toNat) ∗
         (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (t.regs.rsp.toBitVec - 8#64) 8) ∗ R)
-    htgt hc (by omega) ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_
+    htgt hc (by lia) ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_
   ·
     refine Entails.trans hmem ?_
     simp only [ConLecheX86.F2.Prove.Env.envFindC, MachineData.noMem, Reg64s.get64, BitVec.sub_zero, memRegion_zero, Body,
@@ -271,7 +271,7 @@ theorem call_find {aw : Width} {tgt : RelRegOrMem}
     rw [show (s.regs.rsp.toBitVec - 8 : BitVec 64) = s.regs.rsp.toBitVec - 8#64 from rfl, hsp16, hsplit]
     simp only [callEntry, Reg64s.set64, h14, h15]
     exact Entails.of_eq (by ac_rfl)
-  · rw [hsp, h8]; omega
+  · rw [hsp, h8]; lia
   · exact ⟨⟨hrep.img, hrep.env, hn, hdi⟩, Nat.lt_of_le_of_lt hf hrep.fuel⟩
   ·
     intro s' hres mm hm
@@ -294,7 +294,7 @@ theorem call_find {aw : Width} {tgt : RelRegOrMem}
     rw [e14, e15, h14, h15]; exact ⟨hacc.1, hacc.2.1⟩
   · show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
     rw [hsp16]
-    exact harea16.guard (slack := 0) (by rw [h16]; omega)
+    exact harea16.guard (slack := 0) (by rw [h16]; lia)
 
 /-! ## A tail jump of a test to a test -/
 
@@ -321,13 +321,13 @@ theorem tail_eC {α β : Type} {sig : ESig α} {m : EX → α → Bool} {sig' : 
     exact Entails.of_eq (by simp only [ECells]; ac_rfl)
   have hal' : s.regs.rsp.toBitVec.toNat % 16 = 8 := by rw [hsp]; exact hal
   refine hc.use (x := (⟨x.fu f, a⟩ : EArgs α)) (R := R) (ra := ra) (t := { s with dmem := mm })
-    ⟨hal', hdf, Std.ExtHashMap.sep_mono (fun _ h => h) (fun _ h => X86WP.Heap.sat_split_region (by omega) h)
+    ⟨hal', hdf, Std.ExtHashMap.sep_mono (fun _ h => h) (fun _ h => X86WP.Heap.sat_split_region (by lia) h)
       (X86WP.Heap.sat_split_retCell h1)⟩
     ⟨hregs, hrep.fu hf, by show _ ≤ s.regs.rsp.toBitVec.toNat; rw [hsp]; exact hroom⟩ ?_ ?_ ?_
   · show EAcc s.regs.r15.toBitVec s.regs.r14.toBitVec x ∧ StackArea x.lo s.regs.rsp.toBitVec
     rw [h14, h15, hsp]; exact ⟨hacc, harea⟩
   · show StackAt 0 s.regs.rsp.toBitVec
-    rw [hsp]; exact harea.guard (slack := 0) (by omega)
+    rw [hsp]; exact harea.guard (slack := 0) (by lia)
   · intro st ho
     refine Runs.done (hE st ?_)
     rcases ho with ⟨hpc, ⟨h1, h2, ⟨g1, g2, g3, g4, g5, g6⟩, h3⟩, hk, hr⟩ | ⟨hends, hany⟩
@@ -356,7 +356,7 @@ abbrev sl (x : EX) (i : Nat) : Nat := (x.hs.getD i 0#32).toNat
 omit [XHost] in
 /-- A slot after `movl`: its handle. -/
 theorem sw_slot (hs : List (BitVec 32)) (i : Nat) : (BitVec.setWidth 64 (hs.getD i 0#32)).toNat = (hs.getD i 0#32).toNat := by
-  rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (hs.getD i 0#32).isLt; omega)]
+  rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (hs.getD i 0#32).isLt; lia)]
 
 omit [XHost] in
 theorem sw_ofNat (v : BitVec 32) : BitVec.setWidth 64 v = BitVec.ofNat 64 v.toNat := (BitVec.ofNat_toNat _ _).symm
@@ -364,7 +364,7 @@ theorem sw_ofNat (v : BitVec 32) : BitVec.setWidth 64 v = BitVec.ofNat 64 v.toNa
 /-- A slot at a literal byte offset `c` from `S` may be read. -/
 theorem slot_rd {S : BitVec 64} (hH : RdOK (S + 8192#64) 16384) (c : Nat) (h1 : 8192 ≤ c) (h2 : c + 4 ≤ 24576) :
     RdOK (S + BitVec.ofNat 64 c) 4 := by
-  have := hH.sub (c - 8192) 4 (by omega)
+  have := hH.sub (c - 8192) 4 (by lia)
   rwa [BitVec.add_assoc, show (8192#64 : BitVec 64) = BitVec.ofNat 64 8192 from rfl, BitVec.ofNat_add_ofNat,
     Nat.add_sub_cancel' h1] at this
 

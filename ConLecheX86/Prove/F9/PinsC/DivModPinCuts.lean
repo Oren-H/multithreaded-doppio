@@ -126,7 +126,7 @@ theorem ExOK.snoc_stmt {st : Store} {stS : List (List Handle × Handle)} {sps : 
   rcases Nat.lt_or_ge j stS.length with hlt | hge
   · rw [List.getD_eq_getElem?_getD, List.getElem?_append_left hlt, ← List.getD_eq_getElem?_getD]
     exact h.1 j hlt
-  · have hj' : j = stS.length := by omega
+  · have hj' : j = stS.length := by lia
     subst hj'
     rw [List.getD_eq_getElem?_getD, List.getElem?_append_right (Nat.le_refl _), Nat.sub_self]
     exact ⟨hh, he⟩
@@ -139,7 +139,7 @@ theorem ExOK.snoc_sps {st : Store} {stS : List (List Handle × Handle)} {sps : L
   rcases Nat.lt_or_ge j sps.length with hlt | hge
   · rw [List.getD_eq_getElem?_getD, List.getElem?_append_left hlt, ← List.getD_eq_getElem?_getD]
     exact h.2 j hlt
-  · have hj' : j = sps.length := by omega
+  · have hj' : j = sps.length := by lia
     subst hj'
     rw [List.getD_eq_getElem?_getD, List.getElem?_append_right (Nat.le_refl _), Nat.sub_self]
     exact he

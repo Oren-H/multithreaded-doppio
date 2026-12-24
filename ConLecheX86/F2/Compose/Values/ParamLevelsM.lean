@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Compose.Placed3C16.Part2
 import ConLecheX86.F2.Compose.CutTieC3
 import ConLecheX86.F2.Compose.CutTieC16
@@ -213,9 +213,9 @@ theorem paramLevels_of_maker_textsM {code ro : Program}
         ConLecheX86.F2.Prove.Store.MkLParam.mkLParamC.Meets 0 (Kraken.Labels.label! "st_mk_lparam"))
     (p_st_mk_lparam : ConLecheX86.Text.F2.fn.st_mk_lparam <:+: code)
     (f_st_mk_llist : ∀ [XHost] [HostOf code ro] {k : Nat},
-      XInfixAt ConLecheX86.Text.Version26.fn.st_mk_llist k →
+      XInfixAt ConLecheX86.Text.Version29.fn.st_mk_llist k →
         ConLecheX86.F2.Prove.Store.MkLList.mkLListC.Meets 0 (Kraken.Labels.label! "st_mk_llist"))
-    (p_st_mk_llist : ConLecheX86.Text.Version26.fn.st_mk_llist <:+: code) :
+    (p_st_mk_llist : ConLecheX86.Text.Version29.fn.st_mk_llist <:+: code) :
     ∀ [XHost] [HostOf code ro] (T : ConLecheX86.F2.Prove.F11.TierI) {k : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.ib_param_levels k →
         ∀ {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {L2 : ConLecheX86.Model.Lim2}
@@ -234,20 +234,20 @@ theorem paramLevels_of_maker_textsM {code ro : Program}
       (f_st_mk_llist hll) 0)
 
 theorem inf3t_F11Leaf1_ib_param_levels_c16 :
-    ConLecheX86.Text.F2.fn.ib_param_levels <:+: ConLecheX86.Text.Version26.code := by
+    ConLecheX86.Text.F2.fn.ib_param_levels <:+: ConLecheX86.Text.Version29.code := by
   rw [← ConLecheX86.F2.Compose.CutTieC3.F11Leaf1_ib_param_levels_c3,
     ← ConLecheX86.F2.Compose.CutTieC16.ib_param_levels_c16c3]
   exact ConLecheX86.F2.Compose.Placed3C16.inf3_ib_param_levels
 
 theorem paramLevels_c16 {ro : Program} :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version26.code ro] (T : ConLecheX86.F2.Prove.F11.TierI) {k : Nat},
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version29.code ro] (T : ConLecheX86.F2.Prove.F11.TierI) {k : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.ib_param_levels k →
         ∀ {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {L2 : ConLecheX86.Model.Lim2}
           {Lw : ConLecheX86.F2.Prove.View.WholeLaws L2}, T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M Lw →
           ∀ nd : Nat, 24 ≤ nd →
             (ConLecheX86.F2.Prove.F11.Leaf.paramLevelsG T nd).Meets 0
               (Kraken.Labels.label! "ib_param_levels") :=
-  paramLevels_of_maker_textsM (code := ConLecheX86.Text.Version26.code) (ro := ro)
+  paramLevels_of_maker_textsM (code := ConLecheX86.Text.Version29.code) (ro := ro)
     (fun hk => by
       obtain ⟨_, hkf⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3t_Pa1_st_gen_fix
       exact ConLecheX86.F2.Prove.Store.MkLParam.st_mk_lparam_meets_full hk hkf)
@@ -261,7 +261,7 @@ theorem theTierM_V_whole [XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L
     (ConLecheX86.F2.Compose.TierM.theTierMR M L).V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L :=
   ConLecheX86.F2.Compose.TierM.theTierM_V_wholeR M L
 
-theorem paramLevels_theTierM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
+theorem paramLevels_theTierM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version29.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : ConLecheX86.Model.Lim2}
     (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (nd : Nat) (hnd : 24 ≤ nd) :
     (ConLecheX86.F2.Prove.F11.Leaf.paramLevelsG (ConLecheX86.F2.Compose.TierM.theTierMR M L) nd).Meets 0
@@ -269,7 +269,7 @@ theorem paramLevels_theTierM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Ver
   obtain ⟨_, hk⟩ := HostOf.placed (ro := ro) inf3t_F11Leaf1_ib_param_levels_c16
   exact paramLevels_c16 (ro := ro) (ConLecheX86.F2.Compose.TierM.theTierMR M L) hk (theTierM_V_whole M L) nd hnd
 
-theorem paramLevels_tierOfM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version26.code ro]
+theorem paramLevels_tierOfM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version29.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views) (nd : Nat) (hnd : 24 ≤ nd) :
     (ConLecheX86.F2.Prove.F11.Leaf.paramLevelsG (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nd).Meets 0
       (Kraken.Labels.label! "ib_param_levels") :=

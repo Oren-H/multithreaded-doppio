@@ -121,7 +121,7 @@ theorem kid_unit {V : Tables2} {x : GoMArgs V} {S : BitVec 64} {c : GoM.St V} (h
     exact GoP.kid_val hu hch
   · have h1 := GoM.node_span hok hv
     have h2 := hc.grow.len
-    omega
+    lia
 
 /-- The range field that `movzwl 2(c), %eax` leaves, compared with 65,535. -/
 theorem rng_eq {u : BitVec 32} (h : BitVec.setWidth 32 (BitVec.setWidth 16 (u >>> 16)) = 65535#32) :
@@ -129,7 +129,7 @@ theorem rng_eq {u : BitVec 32} (h : BitVec.setWidth 32 (BitVec.setWidth 16 (u >>
   have h1 := congrArg BitVec.toNat h
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, BitVec.toNat_ofNat] at h1
   have := u.isLt
-  omega
+  lia
 
 theorem rng_ne {u : BitVec 32} (h : (BitVec.setWidth 32 (BitVec.setWidth 16 (u >>> 16)) == 65535#32) = false) :
     u.toNat / 2 ^ 16 % 2 ^ 16 ≠ 65535 := by
@@ -138,7 +138,7 @@ theorem rng_ne {u : BitVec 32} (h : (BitVec.setWidth 32 (BitVec.setWidth 16 (u >
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, BitVec.toNat_ofNat]
     have := u.isLt
-    omega
+    lia
   rw [h1] at h; exact absurd h (by decide)
 
 end ConLecheX86.F2.Prove.Walk.GoE

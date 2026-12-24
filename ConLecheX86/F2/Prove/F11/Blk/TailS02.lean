@@ -64,17 +64,17 @@ theorem s0_region {k : Nat} (hk : XInfixAt RbCode.code k) (nd : Nat) (hnd : 64 �
   have hhl : g.hdr.length = 9 := hpre.hdr.len
   have hwbx : WrOK s.regs.rbx.toBitVec 72 := by
     rw [hpre.rbx]
-    exact hwr.within (by rw [BitVec.sub_self, BitVec.toNat_zero]; omega)
+    exact hwr.within (by rw [BitVec.sub_self, BitVec.toNat_zero]; lia)
   have hmod : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 72) % 2 ^ 64 := by
     rw [hpre.sp]; simp only [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.reducePow, Nat.reduceMod]
   have hsn : t.regs.rsp.toBitVec.toNat = s.regs.rsp.toBitVec.toNat + 72 := by
     have := s.regs.rsp.toBitVec.isLt
     have := a.lo.isLt
-    omega
+    lia
   have h8 : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
     have := s.regs.rsp.toBitVec.isLt
-    omega
+    lia
   obtain ⟨hσe, hrte⟩ := hpre.same
   simp only [TMem, Frm, Core]
   xrun hk
@@ -91,7 +91,7 @@ theorem s0_region {k : Nat} (hk : XInfixAt RbCode.code k) (nd : Nat) (hnd : 64 �
   case htop => show g.φ ≤ fuelTop; exact Nat.le_trans hpre.φleG hargs.2.2.2.2.1
   case hlo => exact hargs.2.2.2.2.2.1
   case hneed => show a.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat
-                omega
+                lia
   case hacc => exact hpre.kaccG
   case hxacc => trivial
   case harea => exact (stk_area hpre.toFx).1
@@ -142,7 +142,7 @@ theorem s0_region {k : Nat} (hk : XInfixAt RbCode.code k) (nd : Nat) (hnd : 64 �
         cs := hpre.cs
         sort := by
           show (hi32 (g.hdr.set 2 _) 2).toNat = sv
-          rw [hi32, ConLecheX86.Prove.Walk.getD_set_same _ _ _ (by omega),
+          rw [hi32, ConLecheX86.Prove.Walk.getD_set_same _ _ _ (by lia),
             ConLecheX86.Prove.Walk.hi_putW4, BitVec.toNat_setWidth, hrax, Nat.mod_eq_of_lt hsv32]
         run := fun cv hcv => hpre.nosort cv hcv sv σ3 hmodel
         live := hsvl

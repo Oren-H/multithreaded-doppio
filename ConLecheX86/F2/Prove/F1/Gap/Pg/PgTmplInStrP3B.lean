@@ -43,9 +43,9 @@ theorem p3_tin : P3_tin V cap pre := by
   have hfr' := hfr
   obtain ⟨hsp, hal, h14, h15, hdf, hkept, hLA, hrL, hstk, hdc⟩ := hfr'
   have hlacc : LAccC cap t.regs.r14.toBitVec (wiZ wi) := hzi.2.1.2.2.2.1.2
-  have hwB : WrOK s.regs.rbp.toBitVec 96 := by rw [hbp, h14]; exact hlacc.1.sub 1280 96 (by omega)
+  have hwB : WrOK s.regs.rbp.toBitVec 96 := by rw [hbp, h14]; exact hlacc.1.sub 1280 96 (by lia)
   have h64 := room_tin hLA hnl
-  have hrd0 : RdOK s.regs.rdx.toBitVec 2 := by rw [hdx]; exact hrL.sub c 2 (by omega)
+  have hrd0 : RdOK s.regs.rdx.toBitVec 2 := by rw [hdx]; exact hrL.sub c 2 (by lia)
   have hzs : ZImg V cap pre x t (wiS_tin wi 0#64 w1 w2 ptr
       (BitVec.ofNat 64 S.utf8ByteSize) buf) := zimg_s_tin hzi hbuf
   have hzs1 : ZImg V cap pre x t (wiS_tin wi 1#64 w1 w2 ptr
@@ -58,7 +58,7 @@ theorem p3_tin : P3_tin V cap pre := by
   rw [xcap_wiS_tin]
   dsimp only [ConLecheX86.F2.Prove.F1.PgLineC16BTmpl.wiS_tin]
   refine wpS_rd_r3 (a := x.base) (L := x.L) c .W16 (addr := s.regs.rdx.toBitVec) (by xent)
-    (by simp only [Width.bytes]; omega) hdx (fun r0 => ?_)
+    (by simp only [Width.bytes]; lia) hdx (fun r0 => ?_)
   xrun hk stops ["pg_line__end"]
   · xcut (.rz (wiS_tin wi 0#64 w1 w2 ptr (BitVec.ofNat 64 S.utf8ByteSize) buf)
       w16 w24)
@@ -70,16 +70,16 @@ theorem p3_tin : P3_tin V cap pre := by
       xsep hm
   · rename_i hcmp _
     have hw4 : Win (bytesU x.L) c [125, 125] :=
-      win_cmp (w := .W16) (o := c) (n := 2) (by omega) rfl rfl hcmp (by decide)
+      win_cmp (w := .W16) (o := c) (n := 2) (by lia) rfl rfl hcmp (by decide)
     obtain ⟨hla, hnl2, hlt2, hsk1⟩ := tin_json_j hLA h0 ha6 hI hIs h1 h2 hab hP hPs h3 hq hbc hS hw4 hnl
-    have hnl1 : 0x0A#8 ∉ x.L.take (c + 1) := nolf_le_tin (by omega) hnl2
+    have hnl1 : 0x0A#8 ∉ x.L.take (c + 1) := nolf_le_tin (by lia) hnl2
     have hw4' : (BitVec.ofNat 64 S.utf8ByteSize).toNat = S.utf8ByteSize := by
       rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt hS64
     have hb7 : x.L[c + 1]? = some 0x7D#8 := win_byte_tin hw4 1 rfl
     have hrdlf : RdOK (s.regs.rdx.toBitVec + 2#64) 1 := by
-      rw [hdx, addr_add_r3]; exact hrL.sub (c + 2) 1 (by omega)
+      rw [hdx, addr_add_r3]; exact hrL.sub (c + 2) 1 (by lia)
     refine wpS_rd_r3 (a := x.base) (L := x.L) (c + 2) .W8 (addr := s.regs.rdx.toBitVec + 2#64) (by xent)
-      (by simp only [Width.bytes]; omega) (by rw [hdx, addr_add_r3]) (fun r7 => ?_)
+      (by simp only [Width.bytes]; lia) (by rw [hdx, addr_add_r3]) (fun r7 => ?_)
     xrun hk stops ["pg_line__end"]
     · refine exit_end (fun m hm => ?_)
       refine hlend ⟨c + 1, [("in", .num (I : Int)), ("str", .obj [("pre", .num (P : Int)), ("str", .str S)])],
@@ -87,9 +87,9 @@ theorem p3_tin : P3_tin V cap pre := by
           wiS_tin wi 1#64 w1 w2 ptr (BitVec.ofNat 64 S.utf8ByteSize) buf, w16, w24⟩
         (c + 1) _
         ⟨⟨⟨hsp, hal, h14, h15, hdf, hkept, hLA, hrL, hstk, hdc⟩,
-          ⟨hzs1.1, hzs1.2.1, hdecG, ⟨fun _ _ => rfl, fun h => by simp at h⟩, show c + 1 < x.L.length by omega, hnl1,
+          ⟨hzs1.1, hzs1.2.1, hdecG, ⟨fun _ _ => rfl, fun h => by simp at h⟩, show c + 1 < x.L.length by lia, hnl1,
             hzs1.2.2⟩,
-          ⟨rfl, rfl, hw4', hstr⟩, ?_⟩, hla, hsk1, Nat.le_refl _, by omega, hnl1, ?_⟩ ?_
+          ⟨rfl, rfl, hw4', hstr⟩, ?_⟩, hla, hsk1, Nat.le_refl _, by lia, hnl1, ?_⟩ ?_
       · show BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.r12.toBitVec ||| 1#32) = _
         rw [h12, hfirst]
         show BitVec.setWidth 64 (BitVec.setWidth 32 0#64 ||| 1#32) = BitVec.ofNat 64 (1 + 256 * 0)
@@ -107,10 +107,10 @@ theorem p3_tin : P3_tin V cap pre := by
       obtain ⟨hsr, hsw⟩ := hstk'
       rw [hsp] at hsr hsw
       xrun hk stops ["pg_line__end"]
-      have hlf : x.L[c + 1 + 1]'(by omega) = 0x0A#8 := lf_of_cmp0 (o := c + 2) (by omega) (by omega) hlf0
+      have hlf : x.L[c + 1 + 1]'(by lia) = 0x0A#8 := lf_of_cmp0 (o := c + 2) (by lia) (by lia) hlf0
       have hdone := done_tail V cap pre (x := x)
         (g := ⟨c + 1, [("in", .num (I : Int)), ("str", .obj [("pre", .num (P : Int)), ("str", .str S)])], some (.in, w1.toNat), .name (.str w2.toNat S), wiS_tin wi 1#64 w1 w2 ptr (BitVec.ofNat 64 S.utf8ByteSize) buf, w16, w24⟩)
-        (c1 := c + 1) hla hsk1 hb7 hnl1 (by omega) hlf hdecG
+        (c1 := c + 1) hla hsk1 hb7 hnl1 (by lia) hlf hdecG
         (show (1 : Nat) ≠ 0 by decide) (show (1 : Nat) = clsOf 1 by decide)
         (s16 := s.regs.rdx.toBitVec + 3#64) (by rw [hdx, addr_add_r3])
       refine wpS_mono (fun _ h => h) (fun a s' h => Runs.done (Or.inl h)) ?_
@@ -124,7 +124,7 @@ theorem p3_tin : P3_tin V cap pre := by
       · refine hcall ⟨c + 1, [("in", .num (I : Int)), ("str", .obj [("pre", .num (P : Int)), ("str", .str S)])], some (.in, w1.toNat), .name (.str w2.toNat S), wiS_tin wi 1#64 w1 w2 ptr (BitVec.ofNat 64 S.utf8ByteSize) buf, s.regs.rdx.toBitVec + 3#64, w24⟩ _ _
           ⟨⟨⟨⟨hsp, hal, h14, h15, hdf, hkept, hLA, hrL, hstk, hdc⟩,
             ⟨hzs1.1, hzs1.2.1, hdecG, ⟨fun _ _ => rfl, fun h => by simp at h⟩,
-              show c + 1 < x.L.length by omega, hnl1, hzs1.2.2⟩,
+              show c + 1 < x.L.length by lia, hnl1, hzs1.2.2⟩,
             ⟨rfl, rfl, hw4', hstr⟩, ?r12⟩, hdone, rfl, by decide, hfirst, rfl, rfl, rfl⟩, rfl⟩
         case r12 =>
           show BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.r12.toBitVec ||| 1#32) = _

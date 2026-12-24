@@ -113,21 +113,21 @@ theorem mem_wt {k : Nat} (hk : XInfixAt code k) (nd nw ns nq : Nat) (hle : nw �
   have hs0t : s0.regs.rsp.toBitVec = u.regs.rsp.toBitVec + 56#64 := by rw [hs0, htsp]
   have hsN : s0.regs.rsp.toBitVec.toNat = u.regs.rsp.toBitVec.toNat + 56 := by
     have h1 := congrArg BitVec.toNat hs0t
-    rw [BitVec.toNat_add] at h1; simp only [BitVec.toNat_ofNat] at h1; omega
+    rw [BitVec.toNat_add] at h1; simp only [BitVec.toNat_ofNat] at h1; lia
   have harea' : StackArea a.lo (u.regs.rsp.toBitVec - 8#64) := by
-    have := harea.below (n := 64) (by omega)
-    rwa [show s0.regs.rsp.toBitVec - BitVec.ofNat 64 64 = u.regs.rsp.toBitVec - 8#64 by rw [hs0t]; bv_omega]
+    have := harea.below (n := 64) (by lia)
+    rwa [show s0.regs.rsp.toBitVec - BitVec.ofNat 64 64 = u.regs.rsp.toBitVec - 8#64 by rw [hs0t]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       at this
-  have hal' : u.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [← hs0] at hal16; omega
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 56) (show a.lo.toNat + 56 ≤ s0.regs.rsp.toBitVec.toNat by omega)
-  rw [show s0.regs.rsp.toBitVec - BitVec.ofNat 64 56 = u.regs.rsp.toBitVec by rw [hs0t]; bv_omega] at hsr hsw
+  have hal' : u.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [← hs0] at hal16; lia
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 56) (show a.lo.toNat + 56 ≤ s0.regs.rsp.toBitVec.toNat by lia)
+  rw [show s0.regs.rsp.toBitVec - BitVec.ofNat 64 56 = u.regs.rsp.toBitVec by rw [hs0t]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at hsr hsw
   have hrl := a.rl.isLt
   have hlty2 : LiveE σ2.store a.a.p.members[g.i].cvT.type :=
     (((hlive.1 _ hmemb).1.1).ext (hext.trans hext2)).2
   have hnP32 : a.a.p.nP < 2 ^ 32 := by rw [← hNP]; exact (hi32 a.a.hdr 1).isLt
   have hnI32 : a.a.p.members[g.i].nIdx < 2 ^ 32 := by
     rw [← hnI]; exact (hi32 a.a.mw (5 * g.i + 1)).isLt
-  have hrt1acc : IbRoomAcc a.S rt1 a.rl := hra.mono (by omega) hroom1.le2
+  have hrt1acc : IbRoomAcc a.S rt1 a.rl := hra.mono (by lia) hroom1.le2
   xcallKx hwt with (⟨a.S, a.B, a.fe, x2, σ2, φ2, false, a.lo, a.lim,
       ⟨a.a.mode, a.a.p.members[g.i].cvT.type, a.a.p.nP + a.a.p.members[g.i].nIdx, 0, a.S, a.rb, rt1, a.rl⟩⟩ :
       KArgs T.V Leaf.WtA) (frame := F1)
@@ -139,7 +139,7 @@ theorem mem_wt {k : Nat} (hk : XInfixAt code k) (nd nw ns nq : Nat) (hle : nw �
   case hregs =>
     refine ⟨hdi, hsi, hdx, hlty2, ?_, ?_, hroom1⟩
     · show (0 : Nat) + (a.a.p.nP + a.a.p.members[g.i].nIdx) < 2 ^ 62
-      omega
+      lia
     · show (callEntry u 0).noMem.regs.r14.toBitVec = a.S
       rw [F7.callEntry_r14, h14]; exact hS
   case hp => rfl
@@ -147,7 +147,7 @@ theorem mem_wt {k : Nat} (hk : XInfixAt code k) (nd nw ns nq : Nat) (hle : nw �
   case hn => exact Nat.le_trans hφ2 hφt
   case htop => exact Nat.le_trans hφ2 hφt
   case hlo => exact hlim
-  case hneed => show a.lo.toNat + nw + 8 ≤ u.regs.rsp.toBitVec.toNat; omega
+  case hneed => show a.lo.toNat + nw + 8 ≤ u.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hka2
   case hxacc => trivial
   case hiacc => exact hrt1acc
@@ -171,11 +171,11 @@ theorem mem_wt {k : Nat} (hk : XInfixAt code k) (nd nw ns nq : Nat) (hle : nw �
     have hsv32 : sv < 2 ^ 32 := liveL_lt32 hrep3.1.wf2 hsv
     have hrt3N : (rt1 + BitVec.ofNat 64 (round8 (4 * (a.a.p.nP + a.a.p.members[g.i].nIdx)))).toNat =
         rt1.toNat + round8 (4 * (a.a.p.nP + a.a.p.members[g.i].nIdx)) := by
-      rw [BitVec.toNat_add]; simp only [BitVec.toNat_ofNat]; omega
-    have hr8 : round8 (4 * (a.a.p.nP + a.a.p.members[g.i].nIdx)) % 8 = 0 := by unfold round8; omega
+      rw [BitVec.toNat_add]; simp only [BitVec.toNat_ofNat]; lia
+    have hr8 : round8 (4 * (a.a.p.nP + a.a.p.members[g.i].nIdx)) % 8 = 0 := by unfold round8; lia
     have hroom3 : IbRoomOK a.rb (rt1 + BitVec.ofNat 64 (round8 (4 * (a.a.p.nP + a.a.p.members[g.i].nIdx)))) a.rl :=
-      ⟨by rw [hrt3N]; have := hroom1.le1; omega, by rw [hrt3N]; omega,
-        by rw [hrt3N]; have := hroom1.al_top; omega, hroom1.al_lim⟩
+      ⟨by rw [hrt3N]; have := hroom1.le1; lia, by rw [hrt3N]; lia,
+        by rw [hrt3N]; have := hroom1.al_top; lia, hroom1.al_lim⟩
     have hrax3' : s3.regs.rax.toBitVec.toNat = sv := hrax3
     have hrdx' : s3.regs.rdx.toBitVec = rt1 := hrdx
     xnorm

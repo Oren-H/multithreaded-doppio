@@ -43,11 +43,11 @@ theorem supp_bytesRO {Q : BitVec 64 → HeapCell → Prop} (p : BitVec 64) (bs :
 /-- The step of `supp_words32`'s induction, over atoms. -/
 theorem words32_step (x p : BitVec 64) (n : Nat) (hn : 4 * (n + 1) ≤ 2 ^ 64)
     (hx : (x - (p + 4#64)).toNat < 4 * n) : (x - p).toNat < 4 * (n + 1) := by
-  bv_omega
+  ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-- The head of `supp_words32`'s induction, over atoms. -/
 theorem words32_head (x p : BitVec 64) (n : Nat) (hx : (x - p).toNat < 4) : (x - p).toNat < 4 * (n + 1) := by
-  omega
+  lia
 
 /-- **A u32 array's support**. -/
 theorem supp_words32 {Q : BitVec 64 → HeapCell → Prop} :
@@ -59,7 +59,7 @@ theorem supp_words32 {Q : BitVec 64 → HeapCell → Prop} :
     exact supp_bytes p [] (fun _ _ hx => absurd hx (Nat.not_lt_zero _))
   | v :: vs, p, hl, hq => by
     show Supp Q ((p ↦₃₂ v) ∗ ConLecheX86.Prove.Store.pointsToWords32 (p + 4#64) vs)
-    refine supp_sepConj ?_ (supp_words32 vs (p + 4#64) (by simp at hl; omega) fun x b hx =>
+    refine supp_sepConj ?_ (supp_words32 vs (p + 4#64) (by simp at hl; lia) fun x b hx =>
       hq x b (words32_step x p vs.length (by simpa using hl) hx))
     rw [pointsTo32_eq]
     exact supp_bytes p _ fun x b hx => hq x b (by simpa using words32_head x p vs.length (by simpa using hx))
@@ -68,7 +68,7 @@ theorem supp_words32 {Q : BitVec 64 → HeapCell → Prop} :
 theorem apart_word (S : BitVec 64) (o j : Nat) (ho : 1416 ≤ o) (ho2 : o + 8 ≤ 4096) (hj : j < 8) :
     8 ≤ (S + BitVec.ofNat 64 o + BitVec.ofNat 64 j - (S + 1408#64)).toNat ∧
       8 ≤ (S + BitVec.ofNat 64 o + BitVec.ofNat 64 j - (S + 520#64)).toNat := by
-  constructor <;> bv_omega
+  constructor <;> ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-- A word of the state block at `o ≥ 1416` is in `RgKw`. -/
 theorem word_rgKw [Host] {code ro : Program} {k0 k1 : Nat} {a : CallArgs} (hB : BootOK a) (o : Nat)

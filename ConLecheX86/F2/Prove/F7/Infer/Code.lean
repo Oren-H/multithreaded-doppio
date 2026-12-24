@@ -37,7 +37,7 @@ infer__t1m:
   shrl %cl, %eax
   testb $1, %al
   je infer__t1no
-  leaq (,%rdi,4), %rax
+  leaq 5120(,%rdi,4), %rax
   andq 1544(%r14), %rax
   movq 1536(%r14), %rcx⸩
 
@@ -70,7 +70,7 @@ infer__t1hit:
 /-- `infer__t1no:` (4 instructions). -/
 def b3n : Program := ⸨prog|
 infer__t1no:
-  leaq (,%rdi,4), %rax
+  leaq 5120(,%rdi,4), %rax
   andq 1544(%r14), %rax
   movq 1536(%r14), %rcx
   prefetcht0 (%rcx,%rax)⸩
@@ -102,7 +102,7 @@ infer__miss:
 /-- `infer__pt1m:` (3 instructions). -/
 def b4p0 : Program := ⸨prog|
 infer__pt1m:
-  leaq (,%rbx,4), %rdx
+  leaq 5120(,%rbx,4), %rdx
   andq 1544(%r14), %rdx
   movq 1536(%r14), %r8⸩
 
@@ -259,7 +259,7 @@ infer_nio__t1m:
   shrl %cl, %eax
   testb $1, %al
   je infer_nio__t1no
-  leaq (,%rdi,4), %rax
+  leaq 5120(,%rdi,4), %rax
   andq 1544(%r14), %rax
   movq 1536(%r14), %rcx⸩
 
@@ -292,7 +292,7 @@ infer_nio__t1hit:
 /-- `infer_nio__t1no:` (4 instructions). -/
 def b3n : Program := ⸨prog|
 infer_nio__t1no:
-  leaq (,%rdi,4), %rax
+  leaq 5120(,%rdi,4), %rax
   andq 1544(%r14), %rax
   movq 1536(%r14), %rcx
   prefetcht0 (%rcx,%rax)⸩
@@ -1109,7 +1109,7 @@ infer_body__sstep:
   shrl %cl, %eax
   testb $1, %al
   je infer_body__ni_no
-  leaq (,%rdi,4), %rax
+  leaq 5120(,%rdi,4), %rax
   andq 1544(%r14), %rax
   movq 1536(%r14), %rcx⸩
 
@@ -1199,7 +1199,7 @@ infer_body__send:
 /-- `infer_body__ni_no:` (5 instructions). -/
 def b32x : Program := ⸨prog|
 infer_body__ni_no:
-  leaq (,%rdi,4), %rax
+  leaq 5120(,%rdi,4), %rax
   andq 1544(%r14), %rax
   movq 1536(%r14), %rcx
   prefetcht0 (%rcx,%rax)

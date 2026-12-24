@@ -27,29 +27,29 @@ theorem grow_comp {a b c : StoreImg} (h1 : Grow a b) (h2 : Grow b c) : Grow a c 
 
 /-- A node's cache words lie inside its footprint. -/
 theorem cacheWords_lt : ∀ (v : Node) (w : Nat), w ∈ cacheWords v → w < v.words
-  | .e (.bvar _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; omega
-  | .e (.fvar _ _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; omega
-  | .e (.sort _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; omega
-  | .e (.const _ _), w, hw => by have h : w ∈ [2, 3] := hw; show w < 4; simp at h; omega
-  | .e (.app _ _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; omega
-  | .e (.lam _ _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; omega
-  | .e (.forallE _ _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; omega
-  | .e (.letE _ _ _), w, hw => by have h : w ∈ [2] := hw; show w < 4; simp at h; omega
+  | .e (.bvar _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; lia
+  | .e (.fvar _ _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; lia
+  | .e (.sort _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; lia
+  | .e (.const _ _), w, hw => by have h : w ∈ [2, 3] := hw; show w < 4; simp at h; lia
+  | .e (.app _ _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; lia
+  | .e (.lam _ _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; lia
+  | .e (.forallE _ _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; lia
+  | .e (.letE _ _ _), w, hw => by have h : w ∈ [2] := hw; show w < 4; simp at h; lia
   | .e (.natLit v), w, hw => by
     have h : w ∈ [2] := hw
     show w < (if v < 2 ^ 64 then 3 else 5 + limbs v)
-    simp at h; split <;> omega
-  | .e (.strLit _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; omega
-  | .e (.proj _ _ _), w, hw => by have h : w ∈ [2] := hw; show w < 4; simp at h; omega
-  | .l .zero, w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; omega
-  | .l (.succ _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; omega
-  | .l (.max _ _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; omega
-  | .l (.imax _ _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; omega
-  | .l (.param _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; omega
+    simp at h; split <;> lia
+  | .e (.strLit _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; lia
+  | .e (.proj _ _ _), w, hw => by have h : w ∈ [2] := hw; show w < 4; simp at h; lia
+  | .l .zero, w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; lia
+  | .l (.succ _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; lia
+  | .l (.max _ _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; lia
+  | .l (.imax _ _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; lia
+  | .l (.param _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; lia
   | .ls _, w, hw => by have h : w ∈ ([] : List Nat) := hw; simp at h
-  | .n .anonymous, w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; omega
-  | .n (.str _ _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; omega
-  | .n (.num _ _), w, hw => by have h : w ∈ [2] := hw; show w < 4; simp at h; omega
+  | .n .anonymous, w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; lia
+  | .n (.str _ _), w, hw => by have h : w ∈ [2] := hw; show w < 3; simp at h; lia
+  | .n (.num _ _), w, hw => by have h : w ∈ [2] := hw; show w < 4; simp at h; lia
   | .s _, w, hw => by have h : w ∈ ([] : List Nat) := hw; simp at h
 
 end Facts
@@ -98,7 +98,7 @@ theorem stackCells_room (lo r : BitVec 64) (h : lo.toNat ≤ r.toNat) :
   have := r.isLt
   have := lo.isLt
   rw [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The return slot of a call from the top of the area. -/
 theorem stackCells_split {lo r : BitVec 64} (h : lo.toNat + 8 ≤ r.toNat) :
@@ -107,7 +107,7 @@ theorem stackCells_split {lo r : BitVec 64} (h : lo.toNat + 8 ≤ r.toNat) :
   have e : (r - 8#64).toNat = r.toNat - 8 := by
     have := r.isLt
     rw [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [memRegion_split_below (n := 8) h, e]
 
 /-- The area from `lo` to `r` is the area to `r - n` and the `n` bytes below `r`. -/
@@ -118,7 +118,7 @@ theorem stackCells_below {lo r : BitVec 64} {n : Nat} (h : lo.toNat + n ≤ r.to
   have e : (r - BitVec.ofNat 64 n).toNat = r.toNat - n := by
     have := r.isLt
     rw [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [memRegion_split_below h, sepConj_comm, e]
 
 end ConLecheX86.Prove.F5c.ILPGo

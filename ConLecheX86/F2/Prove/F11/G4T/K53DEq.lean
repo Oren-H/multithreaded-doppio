@@ -94,14 +94,14 @@ theorem dq_three (a b c e : BitVec 64) (va vb vc : List (BitVec 32)) (hb : b = n
     (hfit : a.toNat + round8 (4 * va.length) + round8 (4 * vb.length) + round8 (4 * vc.length) < 2 ^ 64) :
     Lst a va ∗ Lst b vb ∗ Lst c vc ⊢ memRegion a (e.toNat - a.toNat) := by
   have hra := ConLecheX86.F2.Prove.F11.G4T.K53Erase.le_round8 (4 * va.length)
-  have hb' : b.toNat = a.toNat + round8 (4 * va.length) := by rw [hb]; exact nx_toNat (by omega)
-  have hc' : c.toNat = b.toNat + round8 (4 * vb.length) := by rw [hc]; exact nx_toNat (by omega)
+  have hb' : b.toNat = a.toNat + round8 (4 * va.length) := by rw [hb]; exact nx_toNat (by lia)
+  have hc' : c.toNat = b.toNat + round8 (4 * vb.length) := by rw [hc]; exact nx_toNat (by lia)
   have h1 : Lst a va ⊢ memRegion a (b.toNat - a.toNat) := by
-    have := lst_region a va (by omega)
-    rwa [show round8 (4 * va.length) = b.toNat - a.toNat by omega] at this
-  have h2 := lst_join a b vb (by omega) (by omega)
+    have := lst_region a va (by lia)
+    rwa [show round8 (4 * va.length) = b.toNat - a.toNat by lia] at this
+  have h2 := lst_join a b vb (by lia) (by lia)
   rw [← hc] at h2
-  have h3 := lst_join a c vc (by omega) (by omega)
+  have h3 := lst_join a c vc (by lia) (by lia)
   rw [← he] at h3
   refine SepProp.entails_trans (sepConj_mono_left h1) ?_
   rw [← sepConj_assoc]

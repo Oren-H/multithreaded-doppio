@@ -53,7 +53,7 @@ theorem r_entry_x2s1 : r_entry_X2_1 := by
     exfalso
     have hz := congrArg BitVec.toNat h0
     rw [hraxN6, BitVec.toNat_ofNat] at hz
-    omega
+    lia
   ·
     rename_i hz
     rw [iD] at hz
@@ -97,7 +97,7 @@ theorem r_entry_x2s1 : r_entry_X2_1 := by
       intro hpe
       refine ne_of_beqF hne ?_
       rw [lo_val hnpT.symm, hax5']
-      omega
+      lia
     xcut (.fls σ4 x4 φ4)
     case pre =>
       refine ⟨?_, rfl, hkept, h14r, h15r, h14t, h15t, hget, hareat, hlim,

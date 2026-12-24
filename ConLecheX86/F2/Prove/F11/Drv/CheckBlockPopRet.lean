@@ -63,13 +63,13 @@ theorem frame7s {lo r : BitVec 64} (h : lo.toNat + 56 ≤ (r + 56#64).toNat) :
       (memRegion (r + 16#64) 8 ∗ (memRegion (r + 24#64) 8 ∗ (memRegion (r + 32#64) 8 ∗
         (memRegion (r + 40#64) 8 ∗ (memRegion (r + 48#64) 8 ∗ memRegion lo (r.toNat - lo.toNat))))))) := by
   rw [frame7 h]
-  have e1 : r + 56#64 - 56#64 = r := by bv_omega
-  have e2 : r + 56#64 - 48#64 = r + 8#64 := by bv_omega
-  have e3 : r + 56#64 - 40#64 = r + 16#64 := by bv_omega
-  have e4 : r + 56#64 - 32#64 = r + 24#64 := by bv_omega
-  have e5 : r + 56#64 - 24#64 = r + 32#64 := by bv_omega
-  have e6 : r + 56#64 - 16#64 = r + 40#64 := by bv_omega
-  have e7 : r + 56#64 - 8#64 = r + 48#64 := by bv_omega
+  have e1 : r + 56#64 - 56#64 = r := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : r + 56#64 - 48#64 = r + 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : r + 56#64 - 40#64 = r + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : r + 56#64 - 32#64 = r + 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : r + 56#64 - 24#64 = r + 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e6 : r + 56#64 - 16#64 = r + 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e7 : r + 56#64 - 8#64 = r + 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1, e2, e3, e4, e5, e6, e7]
 
 /-- The room around the tables, with the two ends named: `xsep` cancels factors, it does not guess a witness,
@@ -210,7 +210,7 @@ theorem r_pop_ret {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.Drv.CheckBlockC
   case hrep => exact hrep
   case htop => exact Nat.le_trans hphi hfuel
   case hlo => exact hlim
-  case hneed => show a.lo.toNat + no + 8 ≤ w.regs.rsp.toBitVec.toNat; omega
+  case hneed => show a.lo.toNat + no + 8 ≤ w.regs.rsp.toBitVec.toNat; lia
   case hroom => exact hroom
   case hwarg => exact hlookup
   case hacc => exact hkacc
@@ -235,9 +235,9 @@ theorem r_pop_ret {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.Drv.CheckBlockC
       simp only [EnvV.popOvlTo, List.length_drop]
       by_cases hc : n0.toNat < fe5.ovl.length
       · rw [if_pos hc,
-          if_pos (show fe5.ovl.length - (fe5.ovl.length - n0.toNat) < fe5.ovl.length by omega)]
+          if_pos (show fe5.ovl.length - (fe5.ovl.length - n0.toNat) < fe5.ovl.length by lia)]
       · rw [if_neg hc,
-          if_neg (show ¬ (fe5.ovl.length - (fe5.ovl.length - n0.toNat) < fe5.ovl.length) by omega)]
+          if_neg (show ¬ (fe5.ovl.length - (fe5.ovl.length - n0.toNat) < fe5.ovl.length) by lia)]
     have hM6' : (@bumpLGenN RState I (if a.fe.ovl.length < fe5.ovl.length then 1 else 0)) σ5
         = .ok (v6, σ6) := by
       rw [← hn, ← G2.ite_bumpLGen_eq_bumpLGenN]
@@ -284,13 +284,13 @@ theorem r_pop_ret {k : Nat} (hk : XInfixAt ConLecheX86.Prove.F11.Drv.CheckBlockC
         Nat.le_trans hφ6 hphi, hpk6, hrr, hroom6⟩ ?hm)
     case hrep => first | exact hQview ▸ hrep6 | exact hQview.symm ▸ hrep6 | rw [← hQview]; exact hrep6
     case hdf => first | rfl | exact hdf | assumption
-    case hrsp => bv_omega
+    case hrsp => ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hm =>
-      have htsp' : t.regs.rsp.toBitVec = w.regs.rsp.toBitVec + 56#64 := by bv_omega
-      rw [htsp', frame7s (lo := a.lo) (r := w.regs.rsp.toBitVec) (by bv_omega)]
+      have htsp' : t.regs.rsp.toBitVec = w.regs.rsp.toBitVec + 56#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+      rw [htsp', frame7s (lo := a.lo) (r := w.regs.rsp.toBitVec) (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))]
       refine SepProp.Satisfies.mono (sepConj_mono_right (sepConj_mono_left (sepConj_mono_right
         (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left
-          (room_ex a.rt _ q1 q2 _ hqlo hq12 (by omega))))))))) ?_
+          (room_ex a.rt _ q1 q2 _ hqlo hq12 (by lia))))))))) ?_
       xsep hmm
 
 end PopRet

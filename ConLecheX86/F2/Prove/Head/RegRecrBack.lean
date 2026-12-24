@@ -36,12 +36,12 @@ theorem r_y {k : Nat} (hc : XInfixAt code_wm_run k) (hcal : Callees W K C lr wm 
   have hma := hx.args
   have ea : g'.s.a = g.s.a := by rw [hS.s]
   have esb : g'.s.sb = g.s.sb := by rw [hS.s]
-  obtain ⟨hsp, hwo, hdl⟩ := hp_at (b := s.regs.rbp.toBitVec) hS.awf (show g.s.a + r.mI < 1024 by omega) (r := slotAt s.regs.rbp.toBitVec (g.s.a + r.mI)) rfl hacb
+  obtain ⟨hsp, hwo, hdl⟩ := hp_at (b := s.regs.rbp.toBitVec) hS.awf (show g.s.a + r.mI < 1024 by lia) (r := slotAt s.regs.rbp.toBitVec (g.s.a + r.mI)) rfl hacb
   have hro := RdOK.of_wr hwo
-  have g0 : 0 < (g'.s.A.hp.drop (g.s.a + r.mI)).length := by omega
+  have g0 : 0 < (g'.s.A.hp.drop (g.s.a + r.mI)).length := by lia
   have edi : s.regs.r13.toBitVec + s.regs.rax.toBitVec - 4#64 = slotAt s.regs.rbp.toBitVec (g.s.a + r.mI) := by
     rw [hS.r13, hax]; unfold slotAt Area.off
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hmem1 : Mem y R ra t s.regs.rbp.toBitVec g' = Mem y R ra t s.regs.rbp.toBitVec g' := rfl
   conv at hmem1 =>
     lhs
@@ -50,7 +50,7 @@ theorem r_y {k : Nat} (hc : XInfixAt code_wm_run k) (hcal : Callees W K C lr wm 
   have ed0 : (g'.s.A.hp.drop (g.s.a + r.mI)).getD 0 0#32 = BitVec.ofNat 32 (g'.s.A.h (g.s.a + r.mI)) := by
     rw [getD_drop, Nat.add_zero, Area.h, BitVec.ofNat_toNat, BitVec.setWidth_eq]
   have hh32 : g'.s.A.h (g.s.a + r.mI) < 2 ^ 32 := (g'.s.A.hp.getD (g.s.a + r.mI) 0#32).isLt
-  obtain ⟨X, hX⟩ := hS.slots (g.s.a + r.mI) (by omega) (by omega)
+  obtain ⟨X, hX⟩ := hS.slots (g.s.a + r.mI) (by lia) (by lia)
   rw [← hmem1]
   xstep 2
   rw [edi]

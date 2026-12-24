@@ -20,17 +20,17 @@ theorem tile_end {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} (hR : En
   have ht := hR.tile k o ho
   have hl : k < e.off.length := (List.getElem?_eq_some_iff.mp ho).1
   cases hn : e.off[k + 1]? with
-  | none => rw [hn] at ht; simp only [Option.getD_none] at ht; omega
+  | none => rw [hn] at ht; simp only [Option.getD_none] at ht; lia
   | some o' =>
     rw [hn] at ht
     simp only [Option.getD_some] at ht
     have hl' : k + 1 < e.off.length := (List.getElem?_eq_some_iff.mp hn).1
     have hc : ∃ c, V.base.consts[k + 1]? = some c := by
       have := hR.off_len
-      exact ⟨V.base.consts[k + 1]'(by omega), Array.getElem?_eq_getElem (by omega)⟩
+      exact ⟨V.base.consts[k + 1]'(by lia), Array.getElem?_eq_getElem (by lia)⟩
     obtain ⟨c, hc⟩ := hc
     have := (hR.crec (k + 1) c o' hc hn).1
-    omega
+    lia
 
 /-- **Every word below the old top kept: every prefix record stays laid out** (the old records of an install). -/
 theorem laid_frame {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} (hR : EnvRep st V img e)

@@ -26,6 +26,6 @@ omit [Host] in
 theorem not_mem_At_nil {r p : BitVec 64} {bs : List UInt8} (hl : bs.length = 0) : ¬ p ∈ bs.At r := by
   rw [mem_At_iff]
   rintro ⟨i, hi, _⟩
-  omega
+  lia
 
 end ConLecheX86.Engine

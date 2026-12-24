@@ -18,11 +18,11 @@ theorem restrict_WF2 {st : Store} (hwf : st.WF2) {K : Handle → Bool} (hcl : st
     split at he
     · rename_i hK; exact ⟨hK, he⟩
     · cases he
-  have W := restrict_WF hwf.toWF hcl (t := t) (c := c) (by omega) htc hc (fun h ent he hK => by
+  have W := restrict_WF hwf.toWF hcl (t := t) (c := c) (by lia) htc hc (fun h ent he hK => by
     have h1 := hend h ent he hK
     have h3 := Node.words_le_units ent.node
     simp only [Handle] at *
-    omega)
+    lia)
   exact
     { top_two := ht2
       top_le := htc

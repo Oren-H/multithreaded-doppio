@@ -24,17 +24,17 @@ theorem tabOf_ctor (ws : List (BitVec 64)) (p : Nat) : (tabOf ws p).ctor.toNat =
 
 theorem tabOf_nparams (ws : List (BitVec 64)) (p : Nat) :
     (tabOf ws p).nparams.toNat = u32At ws (p + 1) 0 := by
-  rw [TopCrec.u32At_halves, show 2 * (p + 1) + 0 = 2 * p + 2 by omega]
+  rw [TopCrec.u32At_halves, show 2 * (p + 1) + 0 = 2 * p + 2 by lia]
   all_goals rfl
 
 theorem tabOf_body (ws : List (BitVec 64)) (p : Nat) (h : 2 * p + 4 + tabNF ws p ≤ 2 * ws.length) (i : Nat)
     (hi : i < (tabOf ws p).bodies.length) : (tabOf ws p).bodies[i].toNat = u32At ws (p + 2) i := by
   have hl := length_halves ws
   have hlen := tabOf_length ws p h
-  have e2 : (tabOf ws p).bodies[i] = (halves ws)[2 * p + 4 + i]'(by omega) := by
+  have e2 : (tabOf ws p).bodies[i] = (halves ws)[2 * p + 4 + i]'(by lia) := by
     simp only [tabOf, List.extract_eq_take_drop, List.getElem_take, List.getElem_drop]
-  rw [e2, TopCrec.u32At_halves, show 2 * (p + 2) + i = 2 * p + 4 + i by omega, List.getD_eq_getElem?_getD,
-    List.getElem?_eq_getElem (by omega), Option.getD_some]
+  rw [e2, TopCrec.u32At_halves, show 2 * (p + 2) + i = 2 * p + 4 + i by lia, List.getD_eq_getElem?_getD,
+    List.getElem?_eq_getElem (by lia), Option.getD_some]
 
 theorem tableAt_hs_mem (ws : List (BitVec 64)) (p : Nat) (c : CInfoH) (h : 2 * p + 4 + tabNF ws p ≤ 2 * ws.length)
     (u : Handle) (hu : u ∈ ProjTableH.hs (tableAt ws p c)) :
@@ -64,19 +64,19 @@ theorem tableAt_written (ws : List (BitVec 64)) (p : Nat) (tab' : ProjTab) (ρ :
       (halves (setHalves ws (2 * p) (projHalves tab'))).getD (2 * p + d) 0 = (projHalves tab').getD d 0 :=
     fun d hd => halves_getD_in ws (2 * p) _ hj' d (by rw [projHalves_length]; exact hd)
   have u0 : u32At (setHalves ws (2 * p) (projHalves tab')) p 0 = tab'.ctor.toNat := by
-    rw [TopCrec.u32At_halves, hH 0 (by omega)]
+    rw [TopCrec.u32At_halves, hH 0 (by lia)]
     all_goals rfl
   have u1 : u32At (setHalves ws (2 * p) (projHalves tab')) p 1 = u32At ws p 1 := by
-    rw [TopCrec.u32At_halves, hH 1 (by omega), ← hbl]
+    rw [TopCrec.u32At_halves, hH 1 (by lia), ← hbl]
     show (BitVec.ofNat 32 tab'.bodies.length).toNat = _
     rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by rw [hbl]; exact u32At_lt ws p 1)]
   have u2 : u32At (setHalves ws (2 * p) (projHalves tab')) (p + 1) 0 = u32At ws (p + 1) 0 := by
-    rw [TopCrec.u32At_halves, show 2 * (p + 1) + 0 = 2 * p + 2 by omega, hH 2 (by omega), ← hnp]
+    rw [TopCrec.u32At_halves, show 2 * (p + 1) + 0 = 2 * p + 2 by lia, hH 2 (by lia), ← hnp]
     all_goals rfl
   have ub : ∀ i, i < tab'.bodies.length →
       u32At (setHalves ws (2 * p) (projHalves tab')) (p + 2) i = ρ (u32At ws (p + 2) i) := by
     intro i hi
-    rw [TopCrec.u32At_halves, show 2 * (p + 2) + i = 2 * p + (i + 1 + 1 + 1 + 1) by omega, hH _ (by omega)]
+    rw [TopCrec.u32At_halves, show 2 * (p + 2) + i = 2 * p + (i + 1 + 1 + 1 + 1) by lia, hH _ (by lia)]
     unfold projHalves
     rw [List.getD_cons_succ, List.getD_cons_succ, List.getD_cons_succ, List.getD_cons_succ,
       List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]
@@ -107,7 +107,7 @@ theorem tableAt_written (ws : List (BitVec 64)) (p : Nat) (tab' : ProjTab) (ρ :
     intro i h1 h2
     simp only [Array.getElem_ofFn, Array.getElem_map]
     simp only [Array.size_ofFn] at h1
-    exact ub i (by rw [u1] at h1; omega)
+    exact ub i (by rw [u1] at h1; lia)
 
 /-! ## The step -/
 

@@ -88,12 +88,12 @@ theorem kind_defn {ws : List (BitVec 64)} {top : Nat} {rw : List (BitVec 64)} {r
     have hc : ConLecheX86.Prove.F1.Decl.hintCode h ≤ 2 := by
       cases h <;> simp [ConLecheX86.Prove.F1.Decl.hintCode]
     have hb : InstallW.hintB rw = ConLecheX86.Prove.F1.Decl.hintCode h := by
-      unfold InstallW.hintB; have h0 := h0.sub; omega
+      unfold InstallW.hintB; have h0 := h0.sub; lia
     refine ⟨?_, ?_, ?_, ?_⟩
     · show (2 + 256 * InstallW.hintB rw) % 256 = 2
-      omega
+      lia
     · show (2 + 256 * InstallW.hintB rw) / 256 % 256 = hintCode h
-      rw [hb, ← hintCode_eq]; omega
+      rw [hb, ← hintCode_eq]; lia
     · exact h2
     · intro n hn
       subst hn
@@ -114,15 +114,15 @@ theorem halves_getD : ∀ (ws : List (BitVec 64)) (m : Nat), m / 2 < ws.length �
   | w :: ws, 0, _ => rfl
   | w :: ws, 1, _ => rfl
   | w :: ws, m + 2, h => by
-    have e : (m + 2) / 2 = m / 2 + 1 := by omega
+    have e : (m + 2) / 2 = m / 2 + 1 := by lia
     simp only [List.length_cons] at h
-    rw [e, show (m + 2) % 2 = m % 2 by omega]
+    rw [e, show (m + 2) % 2 = m % 2 by lia]
     show (halves ws).getD m 0#32 = (ws.getD (m / 2) 0#64).extractLsb' (32 * (m % 2)) 32
-    exact halves_getD ws m (by omega)
+    exact halves_getD ws m (by lia)
 
 theorem halves_drop_u32 (bw : List (BitVec 64)) (o m : Nat) (h : o + m / 2 < bw.length) :
     ((halves (bw.drop o)).getD m 0#32).toNat = ConLecheX86.Prove.F1.Decl.u32At bw o m := by
-  rw [halves_getD _ m (by rw [List.length_drop]; omega), BitVec.extractLsb'_toNat, Nat.shiftRight_eq_div_pow]
+  rw [halves_getD _ m (by rw [List.length_drop]; lia), BitVec.extractLsb'_toNat, Nat.shiftRight_eq_div_pow]
   unfold ConLecheX86.Prove.F1.Decl.u32At
   simp only [List.getD_eq_getElem?_getD, List.getElem?_drop]
 
@@ -131,9 +131,9 @@ theorem lsOK_of_lpsAt {bw : List (BitVec 64)} {top o : Nat} {lps : List Handle} 
   obtain ⟨hb, h0, hi⟩ := hl
   unfold ConLecheX86.Prove.F1.Decl.lpsWords at hb
   refine ⟨?_, ?_, fun i hi' => ?_⟩
-  · rw [halves_drop_u32 _ _ _ (by omega)]; exact h0
-  · rw [Halves.length_halves, List.length_drop]; omega
-  · rw [halves_drop_u32 _ _ _ (by omega)]; exact hi i hi'
+  · rw [halves_drop_u32 _ _ _ (by lia)]; exact h0
+  · rw [Halves.length_halves, List.length_drop]; lia
+  · rw [halves_drop_u32 _ _ _ (by lia)]; exact hi i hi'
 
 /-! ## The ghost values and the contract -/
 
@@ -154,9 +154,9 @@ omit [XHost] in
 theorem dw_split (db : BitVec 64) (dw : List (BitVec 64)) (k : Nat) (h : 4 * k + 4 ≤ dw.length) :
     (db ↦₆₄* dw) = (db ↦₆₄* dw.take (4 * k)) ∗ ((db + BitVec.ofNat 64 (32 * k)) ↦₆₄* (dw.drop (4 * k)).take 4) ∗
       ((db + BitVec.ofNat 64 (8 * (4 * k + 4))) ↦₆₄* dw.drop (4 * k + 4)) := by
-  rw [eb_split db dw (4 * k) (by omega),
-    eb_split (db + BitVec.ofNat 64 (8 * (4 * k))) (dw.drop (4 * k)) 4 (by rw [List.length_drop]; omega), lim_eq,
-    List.drop_drop, show (BitVec.ofNat 64 (8 * (4 * k)) : BitVec 64) = BitVec.ofNat 64 (32 * k) by congr 1; omega]
+  rw [eb_split db dw (4 * k) (by lia),
+    eb_split (db + BitVec.ofNat 64 (8 * (4 * k))) (dw.drop (4 * k)) 4 (by rw [List.length_drop]; lia), lim_eq,
+    List.drop_drop, show (BitVec.ofNat 64 (8 * (4 * k)) : BitVec 64) = BitVec.ofNat 64 (32 * k) by congr 1; lia]
 
 /-! ## The contract is met -/
 
@@ -174,10 +174,10 @@ omit [XHost] in
 theorem kDefn_lt (rw : List (BitVec 64)) : InstallW.kDefn.c0 rw < 2 ^ 32 ∧ InstallW.kDefn.val rw < 2 ^ 32 := by
   refine ⟨?_, ?_⟩
   · show 2 + 256 * InstallW.hintB rw < 2 ^ 32
-    unfold InstallW.hintB; omega
+    unfold InstallW.hintB; lia
   · show (rw.getD 2 0#64).toNat / 2 ^ 32 < 2 ^ 32
     have := (rw.getD 2 0#64).isLt
-    omega
+    lia
 
 /-! ## The four wrappers -/
 

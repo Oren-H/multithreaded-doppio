@@ -24,15 +24,15 @@ theorem or_count {c m : Nat} (hc : c < 2 ^ 27) (hm : m ≤ 16) : BitVec.ofNat 64
   apply BitVec.eq_of_toNat_eq
   have h := Nat.shiftLeft_add_eq_or_of_lt hc m
   rw [Nat.shiftLeft_eq] at h
-  rw [BitVec.toNat_or, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (show c < 2 ^ 64 by omega), Nat.mod_eq_of_lt (show m * 2 ^ 27 < 2 ^ 64 by omega),
-    Nat.mod_eq_of_lt (show c + m * 2 ^ 27 < 2 ^ 64 by omega), Nat.or_comm, ← h, Nat.add_comm]
+  rw [BitVec.toNat_or, BitVec.toNat_ofNat, BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (show c < 2 ^ 64 by lia), Nat.mod_eq_of_lt (show m * 2 ^ 27 < 2 ^ 64 by lia),
+    Nat.mod_eq_of_lt (show c + m * 2 ^ 27 < 2 ^ 64 by lia), Nat.or_comm, ← h, Nat.add_comm]
 
 /-- `shlq $32, %rcx; orq %rbx, %rcx`: the word that is put. -/
 theorem or_key {y W : Nat} {r : BitVec 64} (hy : y < 2 ^ 32) (hr : r.toNat = W) (hW : W < 2 ^ 32) : BitVec.ofNat 64 y <<< 32 ||| r = BitVec.ofNat 64 (y * 2 ^ 32 + W) := by
   apply BitVec.eq_of_toNat_eq
   have h := Nat.shiftLeft_add_eq_or_of_lt hW y
-  rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, BitVec.toNat_ofNat, BitVec.toNat_ofNat, hr, Nat.mod_eq_of_lt (show y < 2 ^ 64 by omega),
-    Nat.mod_eq_of_lt (show y <<< 32 < 2 ^ 64 by rw [Nat.shiftLeft_eq]; omega), Nat.mod_eq_of_lt (show y * 2 ^ 32 + W < 2 ^ 64 by omega), ← h, Nat.shiftLeft_eq]
+  rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, BitVec.toNat_ofNat, BitVec.toNat_ofNat, hr, Nat.mod_eq_of_lt (show y < 2 ^ 64 by lia),
+    Nat.mod_eq_of_lt (show y <<< 32 < 2 ^ 64 by rw [Nat.shiftLeft_eq]; lia), Nat.mod_eq_of_lt (show y * 2 ^ 32 + W < 2 ^ 64 by lia), ← h, Nat.shiftLeft_eq]
 
 /-- `testl $1024`: the bit of a node that stays only in this declaration. -/
 theorem bit10 {w : BitVec 32} : w &&& 1024#32 = 0#32 ↔ w.toNat / 1024 % 2 = 0 := by
@@ -41,7 +41,7 @@ theorem bit10 {w : BitVec 32} : w &&& 1024#32 = 0#32 ↔ w.toNat / 1024 % 2 = 0 
   · rw [ite_eq_left (decide_eq_true h)]
     exact ⟨fun h1 => absurd h1 (by decide), fun h1 => absurd h (by rw [show (2 ^ 10 : Nat) = 1024 from rfl, h1]; decide)⟩
   · rw [ite_eq_right (by simpa using h)]
-    exact ⟨fun _ => by have := Nat.mod_lt (w.toNat / 1024) (show 2 > 0 by decide); rw [show (2 ^ 10 : Nat) = 1024 from rfl] at h; omega, fun _ => rfl⟩
+    exact ⟨fun _ => by have := Nat.mod_lt (w.toNat / 1024) (show 2 > 0 by decide); rw [show (2 ^ 10 : Nat) = 1024 from rfl] at h; lia, fun _ => rfl⟩
 
 /-- The bit is the model's. -/
 theorem bit_res {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat} (hl : LiveE st h) {r : BitVec 64} (hr : r.toNat = h) {c : Bool}
@@ -58,7 +58,7 @@ theorem bit_res {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : N
   | false =>
     have h2 : ¬ (img.us.getD h 0#32).toNat / 1024 % 2 = 0 := fun h3 => by
       rw [beq_eq_false_iff_ne] at hc; exact hc (bit10.mpr h3)
-    rw [show (img.us.getD h 0#32).toNat / 1024 % 2 = 1 by omega] at h1
+    rw [show (img.us.getD h 0#32).toNat / 1024 % 2 = 1 by lia] at h1
     cases hb : st.resBit h
     · rfl
     · rw [hb] at h1; exact absurd h1 (by decide)
@@ -89,11 +89,11 @@ theorem area_back {x : KArgs (KView.withEnv W) Handle} {g : G (KView.withEnv W)}
     memRegion (hs.stk x.x).top ((hs.stk x.x).lim.toNat - (hs.stk x.x).top.toNat)
   have hlt := (hs.stk x.x).lim.isLt
   have hr' : (areaAt hs x).toNat + 16384 ≤ (hs.stk x.x).lim.toNat := hr
-  have e1 : (areaAt hs x + 16384#64).toNat = (areaAt hs x).toNat + 16384 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+  have e1 : (areaAt hs x + 16384#64).toNat = (areaAt hs x).toNat + 16384 := by rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have e2 : memRegion (hs.stk x.x).top ((hs.stk x.x).lim.toNat - (hs.stk x.x).top.toNat) = memRegion (areaAt hs x) 16384 ∗
       memRegion (areaAt hs x + 16384#64) ((hs.stk x.x).lim.toNat - (areaAt hs x + 16384#64).toNat) := by
-    rw [e1, ← memRegion_split (areaAt hs x) 16384 _ (by omega)]
-    exact congrArg (memRegion (areaAt hs x)) (by show (hs.stk x.x).lim.toNat - (areaAt hs x).toNat = _; omega)
+    rw [e1, ← memRegion_split (areaAt hs x) 16384 _ (by lia)]
+    exact congrArg (memRegion (areaAt hs x)) (by show (hs.stk x.x).lim.toNat - (areaAt hs x).toNat = _; lia)
   rw [e2]
   xent
 
@@ -131,7 +131,7 @@ theorem kept_done {nk m : Nat} {x : KArgs (KView.withEnv W) Handle} {t : Machine
     unfold Room at h2
     rw [h1]
     show ¬ (hs.stk x.x).lim.toNat - (areaAt hs x).toNat < maskArea
-    unfold maskArea; omega
+    unfold maskArea; lia
   have hrun := m_walk (fe := x.fe) h.miss h.closed hr0 h.run hq
   obtain ⟨hmk, hml, hmb⟩ := hs.krep_masks hrep
   obtain ⟨-, hrb⟩ := put_word (y := yOf b w m) (W := x.a) (m := m) hy hW hy27 hbel
@@ -173,7 +173,7 @@ theorem r_keep (g : G (KView.withEnv W)) (b : Bool) (w : MW) :
   obtain ⟨hrep, hgeo, hst⟩ := lowered hs hS.rep hW
   obtain ⟨-, hml, -⟩ := hs.krep_masks hrep
   obtain ⟨-, hml0, -⟩ := hs.krep_masks hS.rep
-  have hix : maskIx x.a M < 32768 := (mask_place (rs := BitVec.ofNat 64 M) (rd := BitVec.ofNat 64 x.a) (by have := hS.m16; rw [BitVec.toNat_ofNat]; omega)
+  have hix : maskIx x.a M < 32768 := (mask_place (rs := BitVec.ofNat 64 M) (rd := BitVec.ofNat 64 x.a) (by have := hS.m16; rw [BitVec.toNat_ofNat]; lia)
     (by rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (Nat.lt_trans hW32 (by decide))) hW32 hS.m16).2
   have hj : maskIx x.a M < (hs.masks (hs.setTop g.xi (areaAt hs x))).length := by rw [hml]; exact hix
   obtain ⟨y, hy⟩ : ∃ y, y = yOf b w M := ⟨_, rfl⟩
@@ -187,7 +187,7 @@ theorem r_keep (g : G (KView.withEnv W)) (b : Bool) (w : MW) :
   have hrow : x.a < g.xi.img.us.length := by
     obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hlive
     have := viewE_span hok hv
-    exact Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (by simp only [Handle] at this ⊢; omega)
+    exact Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (by simp only [Handle] at this ⊢; lia)
   have hi0 : s.regs.rbx.toBitVec.toNat < g.xi.img.us.length := by rw [hbx]; exact hrow
   have hcp : g.xi.img.us.length ≤ 2 ^ 32 := by rw [hok.arena.len]; exact hok.wf2.cap_le
   have hacc : KAcc (KView.withEnv W) x.S x.B (hs.setTop g.xi (areaAt hs x)) := hS.acc.of_geom hgeo
@@ -202,7 +202,7 @@ theorem r_keep (g : G (KView.withEnv W)) (b : Bool) (w : MW) :
     generalize maskAt x.S = a
     rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat]
     clear hwt
-    omega
+    lia
   have hbit : ∀ {c : Bool}, (g.xi.img.us.getD s.regs.rbx.toBitVec.toNat 0#32 &&& 1024#32 == 0#32) = c → g.σ.store.resBit x.a = c := fun h => bit_res hok hlive hbx h
   have hlim : (hs.stk g.xi).lim = (hs.stk x.x).lim := by rw [hst]
   have htop : (hs.stk g.xi).top = areaAt hs x + 16384#64 := by rw [hst]

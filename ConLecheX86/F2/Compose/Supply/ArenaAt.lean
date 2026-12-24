@@ -70,7 +70,7 @@ noncomputable def arenaOf (a : CallArgs) (TI : TierI (MMi a).I)
     rw [hP S B σ g]
     have hz := ConLecheX86.F2.Flush.Tiers.zoneU_ge
     simp only [scrBase, ConLecheX86.F2.Flush.Tiers.R0CAP16.C_PROMO_Z] at hfit hz
-    omega
+    lia
   v_back := fun S B (σ : StAt a) (g : DGAt a) wt hfr hn hres => by
     refine entails_trans (v_backC (f11At a) ConLecheX86.F2.Compose.OuterFront.outer (mapAtOf a).M (mapAtOf a).Lw (mapAtOf a).M
       S B σ g wt (cap_at a hfr) (fun hC hs => ?_) hn _ (fun hC => ?_)) (sepExists_elim (fun g1 : DGAt a => ?_))
@@ -80,7 +80,7 @@ noncomputable def arenaOf (a : CallArgs) (TI : TierI (MMi a).I)
       · rw [hP S B σ g, hA S B σ g, hend] at hfit
         have hz := ConLecheX86.F2.Flush.Tiers.zoneU_ge
         simp only [scrBase, ConLecheX86.F2.Flush.Tiers.R0CAP16.C_PROMO_Z] at hfit hz
-        omega
+        lia
     · have e := hsm S B σ g hC.2
       unfold outUnits argsZ
       by_cases h0 : g.o.2.small = 0#64

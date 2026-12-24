@@ -159,8 +159,8 @@ theorem words_region : ∀ (ws : List (BitVec 64)) (p : BitVec 64), 8 * ws.lengt
     rw [memRegion_zero]; exact entails_refl _
   | w :: ws, p, h => by
     rw [List.length_cons] at h
-    rw [pointsToWords64_cons, List.length_cons, show 8 * (ws.length + 1) = 8 + 8 * ws.length by omega, memRegion_split p 8 (8 * ws.length) (by omega)]
-    exact sepConj_mono (pointsTo64_memRegion _ _) (words_region ws _ (by omega))
+    rw [pointsToWords64_cons, List.length_cons, show 8 * (ws.length + 1) = 8 + 8 * ws.length by lia, memRegion_split p 8 (8 * ws.length) (by lia)]
+    exact sepConj_mono (pointsTo64_memRegion _ _) (words_region ws _ (by lia))
 
 omit [XHost] in
 /-- The stack given back. -/
@@ -172,15 +172,15 @@ theorem wmem_back {x : RArgs} {R : SepProp} {ra : Int64} {t : MachineData} {us :
   have hrt := r.isLt
   have hlen : (W.map (BitVec.ofNat 64)).length = W.length := List.length_map _
   have e1 : memRegion x.lo (r.toNat - x.lo.toNat) = memRegion (r - 8#64) 8 ∗ memRegion x.lo ((r.toNat - 8) - x.lo.toNat) := by
-    rw [memRegion_split_below (n := 8) (by omega)]
+    rw [memRegion_split_below (n := 8) (by lia)]
   have e2 : memRegion x.lo ((r.toNat - 8) - x.lo.toNat) = memRegion x.lo (p.toNat - x.lo.toNat) ∗ memRegion p (8 * W.length) := by
-    rw [show (r.toNat - 8) - x.lo.toNat = (p.toNat - x.lo.toNat) + 8 * W.length by omega, memRegion_split _ _ _ (by omega)]
+    rw [show (r.toNat - 8) - x.lo.toNat = (p.toNat - x.lo.toNat) + 8 * W.length by lia, memRegion_split _ _ _ (by lia)]
     congr 2
     apply BitVec.eq_of_toNat_eq
     rw [BitVec.toNat_add, BitVec.toNat_ofNat]
-    have := p.isLt; omega
+    have := p.isLt; lia
   rw [e1, e2]
-  have h1 := words_region (W.map (BitVec.ofNat 64)) p (by omega)
+  have h1 := words_region (W.map (BitVec.ofNat 64)) p (by lia)
   rw [hlen] at h1
   refine entails_trans (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono h1 (sepConj_mono_left (pointsTo64_memRegion _ _)))))))) ?_
   exact Entails.of_eq (by ac_rfl)
@@ -192,7 +192,7 @@ theorem free_split {lo p : BitVec 64} (h : lo.toNat + 8 ≤ p.toNat) :
   rw [memRegion_split_below (n := 8) h]
   have e8 : (p - 8#64).toNat = p.toNat - 8 := by
     have := p.isLt
-    rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e8]
 
 /-- The stack's words may be read and written. -/
@@ -200,7 +200,7 @@ theorem Stat.wr {x : RArgs} {t : MachineData} (h : Stat x t) {q : BitVec 64} (h1
   obtain ⟨_, _, hw⟩ := h.stk
   refine hw.within ?_
   have := q.isLt; have := x.lo.isLt
-  rw [BitVec.toNat_sub]; omega
+  rw [BitVec.toNat_sub]; lia
 
 /-! ## Facts of a node -/
 
@@ -210,7 +210,7 @@ variable {x : RArgs} {t : MachineData} {M : HSet} {us : List (BitVec 32)} {c : H
 theorem units_of (hst : Stat x t) (h : Marks x M us) : us.length = x.us.length ∧ us.length ≤ 2 ^ 32 := by
   have h1 : us.length = x.st.cap := h.1.len
   have h2 := hst.wf.cap_le
-  exact ⟨h.2.1, by omega⟩
+  exact ⟨h.2.1, by lia⟩
 
 /-- A node lies inside the arena. -/
 theorem room (hst : Stat x t) (h : Marks x M us) (hv : x.st.viewE? c = some v) : c + 3 ≤ us.length ∧ c + (Node.e v).units ≤ us.length := by
@@ -220,11 +220,11 @@ theorem room (hst : Stat x t) (h : Marks x M us) (hv : x.st.viewE? c = some v) :
   have htop := hst.wf.top_le
   have hw3 : 3 ≤ ent.node.units := by
     unfold Node.units; split
-    · omega
-    · have := ConLecheX86.Prove.Store.two_le_words ent.node; omega
+    · lia
+    · have := ConLecheX86.Prove.Store.two_le_words ent.node; lia
   rw [hentv] at hw3 hs2
   simp only [Handle] at *
-  omega
+  lia
 
 omit [XHost] in
 /-- A node's bit is its mark. -/

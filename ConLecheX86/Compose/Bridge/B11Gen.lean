@@ -15,7 +15,7 @@ variable [XHost]
 theorem meets_any {α : Type} {c : Contract α} {e : Int64} (h : c.Meets 0 e) (d : Nat) : c.Meets d e := by
   by_cases hd : d < 2 ^ 64
   · exact h.mono_room (Nat.zero_le d) hd
-  · exact Contract.Meets.of_large (by omega) e
+  · exact Contract.Meets.of_large (by lia) e
 
 omit [XHost] in
 /-- The pre's cells reordered: the store's cells, T_GEN's cells and the extra cells first, the frame last. -/

@@ -23,19 +23,19 @@ theorem len_mid (ws : List (BitVec 64)) (j : Nat) (vs : List (BitVec 32))
     (hj : j + vs.length ≤ 2 * ws.length) :
     ((halves ws).take j ++ vs ++ (halves ws).drop (j + vs.length)).length = 2 * ws.length := by
   simp only [List.length_append, List.length_take, List.length_drop, length_halves]
-  omega
+  lia
 
 theorem halves_setHalves (ws : List (BitVec 64)) (j : Nat) (vs : List (BitVec 32))
     (hj : j + vs.length ≤ 2 * ws.length) :
     halves (setHalves ws j vs) = (halves ws).take j ++ vs ++ (halves ws).drop (j + vs.length) := by
   unfold setHalves
-  rw [halves_join _ (by rw [len_mid ws j vs hj]; omega)]
+  rw [halves_join _ (by rw [len_mid ws j vs hj]; lia)]
 
 theorem length_setHalves (ws : List (BitVec 64)) (j : Nat) (vs : List (BitVec 32))
     (hj : j + vs.length ≤ 2 * ws.length) : (setHalves ws j vs).length = ws.length := by
   unfold setHalves
-  rw [length_join32 _ (by rw [len_mid ws j vs hj]; omega), len_mid ws j vs hj]
-  omega
+  rw [length_join32 _ (by rw [len_mid ws j vs hj]; lia), len_mid ws j vs hj]
+  lia
 
 /-- A word is its two halves (high ++ low), also past the end (both 0). -/
 theorem getD_halves : ∀ (ws : List (BitVec 64)) (q : Nat),
@@ -47,9 +47,9 @@ theorem getD_halves : ∀ (ws : List (BitVec 64)) (q : Nat),
     rw [append_toNat, BitVec.extractLsb'_toNat, BitVec.extractLsb'_toNat, Nat.shiftRight_zero,
       Nat.shiftRight_eq_div_pow]
     have := w.isLt
-    omega
+    lia
   | w :: ws, q + 1 => by
-    rw [show 2 * (q + 1) + 1 = (2 * q + 1) + 2 by omega, show 2 * (q + 1) = 2 * q + 2 by omega]
+    rw [show 2 * (q + 1) + 1 = (2 * q + 1) + 2 by lia, show 2 * (q + 1) = 2 * q + 2 by lia]
     simp only [halves, List.getD_cons_succ]
     exact getD_halves ws q
 
@@ -58,29 +58,29 @@ theorem halves_getD_out (ws : List (BitVec 64)) (j : Nat) (vs : List (BitVec 32)
     (halves (setHalves ws j vs)).getD i 0 = (halves ws).getD i 0 := by
   rw [halves_setHalves ws j vs hj]
   have hl := length_halves ws
-  have ht : ((halves ws).take j).length = j := by rw [List.length_take]; omega
+  have ht : ((halves ws).take j).length = j := by rw [List.length_take]; lia
   rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD]
   rcases hi with hi | hi
-  · rw [List.append_assoc, List.getElem?_append_left (by omega), List.getElem?_take_of_lt hi]
-  · rw [List.getElem?_append_right (by simp only [List.length_append]; omega), List.getElem?_drop]
+  · rw [List.append_assoc, List.getElem?_append_left (by lia), List.getElem?_take_of_lt hi]
+  · rw [List.getElem?_append_right (by simp only [List.length_append]; lia), List.getElem?_drop]
     simp only [List.length_append, ht]
     congr 2
-    omega
+    lia
 
 theorem halves_getD_in (ws : List (BitVec 64)) (j : Nat) (vs : List (BitVec 32))
     (hj : j + vs.length ≤ 2 * ws.length) (m : Nat) (hm : m < vs.length) :
     (halves (setHalves ws j vs)).getD (j + m) 0 = vs.getD m 0 := by
   rw [halves_setHalves ws j vs hj]
   have hl := length_halves ws
-  have ht : ((halves ws).take j).length = j := by rw [List.length_take]; omega
+  have ht : ((halves ws).take j).length = j := by rw [List.length_take]; lia
   rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.append_assoc,
-    List.getElem?_append_right (by omega), ht, Nat.add_sub_cancel_left, List.getElem?_append_left hm]
+    List.getElem?_append_right (by lia), ht, Nat.add_sub_cancel_left, List.getElem?_append_left hm]
 
 theorem getD_setHalves_out (ws : List (BitVec 64)) (j : Nat) (vs : List (BitVec 32))
     (hj : j + vs.length ≤ 2 * ws.length) (q : Nat) (hq : 2 * q + 1 < j ∨ j + vs.length ≤ 2 * q) :
     (setHalves ws j vs).getD q 0 = ws.getD q 0 := by
   rw [getD_halves (setHalves ws j vs) q, getD_halves ws q,
-    halves_getD_out ws j vs hj (2 * q + 1) (by omega), halves_getD_out ws j vs hj (2 * q) (by omega)]
+    halves_getD_out ws j vs hj (2 * q + 1) (by lia), halves_getD_out ws j vs hj (2 * q) (by lia)]
 
 /-- Word agreement on `[lo, hi)`. -/
 def WAgree (ws ws' : List (BitVec 64)) (lo hi : Nat) : Prop := ∀ q, lo ≤ q → q < hi → ws'.getD q 0 = ws.getD q 0
@@ -126,9 +126,9 @@ theorem words32_three (a : BitVec 64) (l : List (BitVec 32)) (j n : Nat) (hjn : 
     congr 1
     conv => lhs; rw [← List.take_append_drop n (l.drop j)]
     rw [List.drop_drop]
-  have hlt : (l.take j).length = j := by rw [List.length_take]; omega
+  have hlt : (l.take j).length = j := by rw [List.length_take]; lia
   have hlm : (l.extract j (j + n)).length = n := by
-    rw [List.extract_eq_take_drop, List.length_take, List.length_drop]; omega
+    rw [List.extract_eq_take_drop, List.length_take, List.length_drop]; lia
   conv => lhs; rw [e1]
   rw [WordList.words32_append, WordList.words32_append, hlt, hlm, addr4_add, sepConj_left_comm]
 
@@ -155,12 +155,12 @@ theorem envHole_setHalves (S : BitVec 64) (e : EnvImg) (j : Nat) (vs : List (Bit
   have hh : halves (e.setHalves j vs).ews = (halves e.ews).take j ++ vs ++ (halves e.ews).drop (j + vs.length) :=
     halves_setHalves e.ews j vs hj
   have hl := length_halves e.ews
-  have ht : ((halves e.ews).take j).length = j := by rw [List.length_take]; omega
+  have ht : ((halves e.ews).take j).length = j := by rw [List.length_take]; lia
   have e1 : (halves (e.setHalves j vs).ews).take j = (halves e.ews).take j := by
-    rw [hh, List.append_assoc, List.take_append_of_le_length (by omega), List.take_of_length_le (by omega)]
+    rw [hh, List.append_assoc, List.take_append_of_le_length (by lia), List.take_of_length_le (by lia)]
   have e2 : (halves (e.setHalves j vs).ews).drop (j + vs.length) = (halves e.ews).drop (j + vs.length) := by
-    rw [hh, List.drop_append_of_le_length (by simp only [List.length_append, ht]; omega),
-      List.drop_eq_nil_of_le (by simp only [List.length_append, ht]; omega), List.nil_append]
+    rw [hh, List.drop_append_of_le_length (by simp only [List.length_append, ht]; lia),
+      List.drop_eq_nil_of_le (by simp only [List.length_append, ht]; lia), List.nil_append]
   have eb : (e.setHalves j vs).eb = e.eb := rfl
   rw [e1, e2, eb]
 
@@ -177,8 +177,8 @@ theorem env_fill (S : BitVec 64) (e : EnvImg) (j : Nat) (vs : List (BitVec 32))
     show (halves (EnvFrame.setHalves e.ews j vs)).extract j (j + vs.length) = vs
     rw [halves_setHalves e.ews j vs hj, List.extract_eq_take_drop]
     have hl := length_halves e.ews
-    have ht : ((halves e.ews).take j).length = j := by rw [List.length_take]; omega
-    rw [List.append_assoc, List.drop_append_of_le_length (by omega), List.drop_eq_nil_of_le (by omega),
+    have ht : ((halves e.ews).take j).length = j := by rw [List.length_take]; lia
+    rw [List.append_assoc, List.drop_append_of_le_length (by lia), List.drop_eq_nil_of_le (by lia),
       List.nil_append, Nat.add_sub_cancel_left, List.take_append_of_le_length (Nat.le_refl _),
       List.take_of_length_le (Nat.le_refl _)]
   rw [hmid]
@@ -191,32 +191,32 @@ theorem words32_one (a : BitVec 64) (v : BitVec 32) : ConLecheX86.Prove.Store.po
 /-- **Carve ONE half** (`cap_promote_field`'s cell). -/
 theorem env_carve1 (S : BitVec 64) (e : EnvImg) (j : Nat) (hj : j < 2 * e.ews.length) :
     EnvCells S e = (((e.eb + BitVec.ofNat 64 (4 * j)) ↦₃₂ (halves e.ews).getD j 0) ∗ EnvHole S e j 1) := by
-  rw [env_carve S e j 1 (by omega)]
+  rw [env_carve S e j 1 (by lia)]
   have hl := length_halves e.ews
   have hx : (halves e.ews).extract j (j + 1) = [(halves e.ews).getD j 0] := by
-    rw [List.extract_eq_take_drop, Nat.add_sub_cancel_left, List.drop_eq_getElem_cons (by omega),
-      List.take_succ_cons, List.take_zero, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega),
+    rw [List.extract_eq_take_drop, Nat.add_sub_cancel_left, List.drop_eq_getElem_cons (by lia),
+      List.take_succ_cons, List.take_zero, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia),
       Option.getD_some]
   rw [hx, words32_one]
 
 /-- **Put ONE half back.** -/
 theorem env_fill1 (S : BitVec 64) (e : EnvImg) (j : Nat) (v : BitVec 32) (hj : j < 2 * e.ews.length) :
     (EnvHole S e j 1 ∗ ((e.eb + BitVec.ofNat 64 (4 * j)) ↦₃₂ v)) = EnvCells S (e.setHalves j [v]) := by
-  rw [← env_fill S e j [v] (by simp only [List.length_cons, List.length_nil]; omega), words32_one]
+  rw [← env_fill S e j [v] (by simp only [List.length_cons, List.length_nil]; lia), words32_one]
   rfl
 
 /-! ## The frames of the CREC decode -/
 
 theorem u32At_frame {ws ws' : List (BitVec 64)} {p k m : Nat} (h : WAgree ws ws' p (p + k)) (hm : m / 2 < k) :
     u32At ws' p m = u32At ws p m := by
-  unfold u32At; rw [h (p + m / 2) (by omega) (by omega)]
+  unfold u32At; rw [h (p + m / 2) (by lia) (by lia)]
 
 theorem ListAt.frame {ws ws' : List (BitVec 64)} {lim p : Nat} {hs : List Nat}
     (hl : ListAt ws lim p hs) (h : WAgree ws ws' p (p + listWords hs.length)) : ListAt ws' lim p hs := by
   obtain ⟨h1, h2, h3⟩ := hl
   refine ⟨h1, ?_, fun i hi => ?_⟩
-  · rw [u32At_frame h (by unfold listWords; omega)]; exact h2
-  · rw [u32At_frame h (by unfold listWords; omega)]; exact h3 i hi
+  · rw [u32At_frame h (by unfold listWords; lia)]; exact h2
+  · rw [u32At_frame h (by unfold listWords; lia)]; exact h3 i hi
 
 /-- The words a fire record occupies. -/
 def fireWords : RecRuleFireH → Nat
@@ -230,27 +230,27 @@ theorem FireAt.frame {ws ws' : List (BitVec 64)} {lim f : Nat} {fr : RecRuleFire
   | plain => exact hf
   | levels lv =>
     obtain ⟨h0, h1, h2, h3, h4⟩ := hf
-    have hw : ws'.getD f 0 = ws.getD f 0 := h f (Nat.le_refl _) (by simp only [fireWords]; omega)
+    have hw : ws'.getD f 0 = ws.getD f 0 := h f (Nat.le_refl _) (by simp only [fireWords]; lia)
     have hr : WAgree ws ws' (f + 1) (f + 1 + (lv.length + 1) / 2) :=
-      fun q h1 h2 => h q (by omega) (by simp only [fireWords]; omega)
+      fun q h1 h2 => h q (by lia) (by simp only [fireWords]; lia)
     refine ⟨h0, h1, by rw [hw]; exact h2, by rw [hw]; exact h3, fun i hi => ?_⟩
-    rw [u32At_frame hr (by omega)]; exact h4 i hi
+    rw [u32At_frame hr (by lia)]; exact h4 i hi
   | nested lv ps =>
     obtain ⟨h0, h1, h2, h3, h4, h5⟩ := hf
-    have hw : ws'.getD f 0 = ws.getD f 0 := h f (Nat.le_refl _) (by simp only [fireWords]; unfold listWords; omega)
+    have hw : ws'.getD f 0 = ws.getD f 0 := h f (Nat.le_refl _) (by simp only [fireWords]; unfold listWords; lia)
     have hr : WAgree ws ws' (f + 1) (f + 1 + (lv.length + 1) / 2) :=
-      fun q h1 h2 => h q (by omega) (by simp only [fireWords]; unfold listWords; omega)
+      fun q h1 h2 => h q (by lia) (by simp only [fireWords]; unfold listWords; lia)
     refine ⟨h0, h1, by rw [hw]; exact h2, by rw [hw]; exact h3, fun i hi => ?_, ?_⟩
-    · rw [u32At_frame hr (by omega)]; exact h4 i hi
-    · exact ListAt.frame h5 (fun q h1 h2 => h q (by omega) (by simp only [fireWords]; omega))
+    · rw [u32At_frame hr (by lia)]; exact h4 i hi
+    · exact ListAt.frame h5 (fun q h1 h2 => h q (by lia) (by simp only [fireWords]; lia))
 
 theorem RuleAt.frame {ws ws' : List (BitVec 64)} {lim r : Nat} {rl : RecRuleH}
     (hr : RuleAt ws lim r rl) (h : WAgree ws ws' r (r + 2))
     (hf : WAgree ws ws' (fld (ws.getD (r + 1) 0) 32 32) (fld (ws.getD (r + 1) 0) 32 32 + fireWords rl.fire)) :
     RuleAt ws' lim r rl := by
   obtain ⟨h1, h2, h3, h4, h5⟩ := hr
-  have w0 : ws'.getD r 0 = ws.getD r 0 := h r (Nat.le_refl _) (by omega)
-  have w1 : ws'.getD (r + 1) 0 = ws.getD (r + 1) 0 := h (r + 1) (by omega) (by omega)
+  have w0 : ws'.getD r 0 = ws.getD r 0 := h r (Nat.le_refl _) (by lia)
+  have w1 : ws'.getD (r + 1) 0 = ws.getD (r + 1) 0 := h (r + 1) (by lia) (by lia)
   refine ⟨h1, by rw [w0]; exact h2, by rw [w0]; exact h3, by rw [w1]; exact h4, ?_⟩
   rw [w1]; exact FireAt.frame h5 hf
 
@@ -289,14 +289,14 @@ theorem fireExtent_one {ews : List (BitVec 64)} {o : Nat} (h : fireKind ews o = 
 theorem fireExtent_two {ews : List (BitVec 64)} {o : Nat} (h : fireKind ews o = 2) :
     (fireExtent ews o).2 = 1 + (fireLv ews o + 1) / 2 := by
   show (if fireKind ews o = 1 then _ else if fireKind ews o = 2 then _ else _) = _
-  rw [if_neg (show fireKind ews o ≠ 1 by omega), if_pos h]
+  rw [if_neg (show fireKind ews o ≠ 1 by lia), if_pos h]
 
 /-- The extent holds the kind word. -/
 theorem fireExtent_pos (ews : List (BitVec 64)) (o : Nat) : 1 ≤ (fireExtent ews o).2 := by
   by_cases h1 : fireKind ews o = 1
-  · rw [fireExtent_one h1]; simp only [firePin]; omega
+  · rw [fireExtent_one h1]; simp only [firePin]; lia
   · by_cases h2 : fireKind ews o = 2
-    · rw [fireExtent_two h2]; omega
+    · rw [fireExtent_two h2]; lia
     · show 1 ≤ (if fireKind ews o = 1 then _ else if fireKind ews o = 2 then _ else _)
       rw [if_neg h1, if_neg h2]; exact Nat.le_refl 1
 
@@ -304,8 +304,8 @@ theorem fireExtent_pos (ews : List (BitVec 64)) (o : Nat) : 1 ≤ (fireExtent ew
 theorem fireExtent_lv {ews : List (BitVec 64)} {o : Nat} (h : fireKind ews o = 1 ∨ fireKind ews o = 2) :
     firePin ews o ≤ fireBase ews o + (fireExtent ews o).2 := by
   rcases h with h | h
-  · rw [fireExtent_one h]; simp only [firePin]; omega
-  · rw [fireExtent_two h]; simp only [firePin]; omega
+  · rw [fireExtent_one h]; simp only [firePin]; lia
+  · rw [fireExtent_two h]; simp only [firePin]; lia
 
 def FireWalked (ws : List (BitVec 64)) (o : Nat) : Prop :=
   fld (ws.getD (o + 4) 0) 32 32 ≠ 0 ∧ fireBase ws o < o + crecSize ws o
@@ -366,21 +366,21 @@ theorem InTile.agree {ws ws' : List (BitVec 64)} {o p n : Nat} (ht : InTile ws o
     WAgree ws ws' p (p + n) := by
   intro q h1 h2
   rcases ht with h | ⟨hp, hn⟩ | ⟨hp, hn⟩
-  · omega
-  · exact ha.2 q (by omega) (by omega)
-  · exact ha.1 q (by omega) (by omega)
+  · lia
+  · exact ha.2 q (by lia) (by lia)
+  · exact ha.1 q (by lia) (by lia)
 
 theorem TileAgree.hdr {ws ws' : List (BitVec 64)} {o : Nat} (ha : TileAgree ws ws' o) (h6 : 6 ≤ crecSize ws o)
     (d : Nat) (hd : d < 6) : ws'.getD (o + d) 0 = ws.getD (o + d) 0 :=
-  ha.1 (o + d) (by omega) (by omega)
+  ha.1 (o + d) (by lia) (by lia)
 
 theorem KindAt.frame {ws ws' : List (BitVec 64)} {lim o : Nat} {c : CInfoH} (hk : KindAt ws lim o c)
     (ht : TailsIn ws o c) (ha : TileAgree ws ws' o) : KindAt ws' lim o c := by
   have h6 := ht.1
-  have w0 := ha.hdr h6 0 (by omega)
-  have w2 := ha.hdr h6 2 (by omega)
-  have w3 := ha.hdr h6 3 (by omega)
-  have w4 := ha.hdr h6 4 (by omega)
+  have w0 := ha.hdr h6 0 (by lia)
+  have w2 := ha.hdr h6 2 (by lia)
+  have w3 := ha.hdr h6 3 (by lia)
+  have w4 := ha.hdr h6 4 (by lia)
   simp only [Nat.add_zero] at w0
   have kt := ht.2.2.1
   cases c with
@@ -408,7 +408,7 @@ theorem KindAt.frame {ws ws' : List (BitVec 64)} {lim o : Nat} {c : CInfoH} (hk 
     refine ⟨h1, h2, h3, h4, h5, fun i hi => ?_⟩
     have hrun := kt.1.agree ha
     have hrr : WAgree ws ws' (fld (ws.getD (o + 4) 0) 32 32 + 2 * i) (fld (ws.getD (o + 4) 0) 32 32 + 2 * i + 2) :=
-      fun q q1 q2 => hrun q (by omega) (by omega)
+      fun q q1 q2 => hrun q (by lia) (by lia)
     exact RuleAt.frame (h6' i hi) hrr (by
       have := (kt.2.1 i hi).agree ha
       exact this)
@@ -417,14 +417,14 @@ theorem CRecOK.frame {ws ws' : List (BitVec 64)} {lim o : Nat} {c : CInfoH} (hc 
     (ht : TailsIn ws o c) (ha : TileAgree ws ws' o) : CRecOK ws' lim o c := by
   obtain ⟨h0, h1, h2, h3, h4⟩ := hc
   have h6 := ht.1
-  have w1 := ha.hdr h6 1 (by omega)
-  have w2 := ha.hdr h6 2 (by omega)
+  have w1 := ha.hdr h6 1 (by lia)
+  have w2 := ha.hdr h6 2 (by lia)
   refine ⟨h0, by rw [w1]; exact h1, ?_, by rw [w2]; exact h3, KindAt.frame h4 ht ha⟩
   rw [w1]; exact ListAt.frame h2 (ht.2.1.agree ha)
 
 theorem crecSize_frame {ws ws' : List (BitVec 64)} {o : Nat} (ha : TileAgree ws ws' o) (h6 : 6 ≤ crecSize ws o) :
     crecSize ws' o = crecSize ws o := by
-  unfold crecSize; have := ha.hdr h6 0 (by omega); simp only [Nat.add_zero] at this; rw [this]
+  unfold crecSize; have := ha.hdr h6 0 (by lia); simp only [Nat.add_zero] at this; rw [this]
 
 theorem fire_parts_of {ws ws' : List (BitVec 64)} {o : Nat} (hb : fireBase ws' o = fireBase ws o)
     (key : ∀ q, (fireExtent ws o).1 ≤ q → q < (fireExtent ws o).1 + (fireExtent ws o).2 →
@@ -433,16 +433,16 @@ theorem fire_parts_of {ws ws' : List (BitVec 64)} {o : Nat} (hb : fireBase ws' o
       (fireKind ws o = 1 → u32At ws' (firePin ws o) 0 = u32At ws (firePin ws o) 0) := by
   have he1 : (fireExtent ws o).1 = fireBase ws o := rfl
   have hpos := fireExtent_pos ws o
-  have h0 : ws'.getD (fireBase ws o) 0 = ws.getD (fireBase ws o) 0 := key (fireBase ws o) (by omega) (by omega)
+  have h0 : ws'.getD (fireBase ws o) 0 = ws.getD (fireBase ws o) 0 := key (fireBase ws o) (by lia) (by lia)
   have hl : fireLv ws' o = fireLv ws o := by unfold fireLv; rw [hb, h0]
   have hp : firePin ws' o = firePin ws o := by unfold firePin; rw [hb, hl]
   have hk : fireKind ws' o = fireKind ws o := by unfold fireKind; rw [hb, h0]
   refine ⟨hl, hp, hk, fun h1 => ?_⟩
   have hext := fireExtent_one h1
-  have hpq : fireBase ws o < firePin ws o := by simp only [firePin]; omega
+  have hpq : fireBase ws o < firePin ws o := by simp only [firePin]; lia
   unfold u32At
   simp only [Nat.zero_div, Nat.add_zero, Nat.zero_mod, Nat.mul_zero]
-  rw [key (firePin ws o) (by omega) (by omega)]
+  rw [key (firePin ws o) (by lia) (by lia)]
 
 theorem fireExtent_of {ws ws' : List (BitVec 64)} {o : Nat} (hb : fireBase ws' o = fireBase ws o)
     (key : ∀ q, (fireExtent ws o).1 ≤ q → q < (fireExtent ws o).1 + (fireExtent ws o).2 →
@@ -462,13 +462,13 @@ theorem fire_words {ws ws' : List (BitVec 64)} {o : Nat} (ha : TileAgree ws ws' 
       ws'.getD q 0 = ws.getD q 0 := by
   intro q h1 h2
   rcases hin with h | ⟨hp, hn⟩ | ⟨hp, hn⟩
-  · omega
-  · exact ha.2 q (by omega) (by omega)
-  · exact ha.1 q (by omega) (by omega)
+  · lia
+  · exact ha.2 q (by lia) (by lia)
+  · exact ha.1 q (by lia) (by lia)
 
 theorem fireBase_frame {ws ws' : List (BitVec 64)} {o : Nat} (ha : TileAgree ws ws' o)
     (h6 : 6 ≤ crecSize ws o) : fireBase ws' o = fireBase ws o := by
-  have w4 := ha.hdr h6 4 (by omega)
+  have w4 := ha.hdr h6 4 (by lia)
   simp only [fireBase, rulesExtent, w4]
 
 theorem fire_parts_frame {ws ws' : List (BitVec 64)} {o : Nat} (ha : TileAgree ws ws' o)
@@ -485,7 +485,7 @@ theorem fireExtent_frame {ws ws' : List (BitVec 64)} {o : Nat} (ha : TileAgree w
 /-- **Whether the text walks the fire record is read in the header** (word 4 and the size word). -/
 theorem fireWalked_frame {ws ws' : List (BitVec 64)} {o : Nat} (ha : TileAgree ws ws' o)
     (h6 : 6 ≤ crecSize ws o) : FireWalked ws' o ↔ FireWalked ws o := by
-  have w4 := ha.hdr h6 4 (by omega)
+  have w4 := ha.hdr h6 4 (by lia)
   unfold FireWalked
   rw [w4, fireBase_frame ha h6, crecSize_frame ha h6]
 
@@ -494,9 +494,9 @@ tail before them, and their lengths are the view's or words in the tile. -/
 theorem tailRuns_frame {ws ws' : List (BitVec 64)} {o : Nat} {c : CInfoH} (ht : TailsIn ws o c)
     (ha : TileAgree ws ws' o) : tailRuns ws' o c = tailRuns ws o c := by
   have h6 := ht.1
-  have w1 := ha.hdr h6 1 (by omega)
-  have w4 := ha.hdr h6 4 (by omega)
-  have w5 := ha.hdr h6 5 (by omega)
+  have w1 := ha.hdr h6 1 (by lia)
+  have w4 := ha.hdr h6 4 (by lia)
+  have w5 := ha.hdr h6 5 (by lia)
   have hc5 : c5Of ws' o = c5Of ws o := by unfold c5Of; rw [w5]
   have kt := ht.2.2.1
   cases c with
@@ -508,9 +508,9 @@ theorem tailRuns_frame {ws ws' : List (BitVec 64)} {o : Nat} {c : CInfoH} (ht : 
       · rw [if_pos h5, if_pos h5]
       · rw [if_neg h5, if_neg h5]
         rcases kt.2.2 h5 with h | ⟨hp, _⟩ | ⟨hp, hn⟩
-        · unfold tableWords at h; omega
+        · unfold tableWords at h; lia
         · exact absurd hp h5
-        · rw [ha.1 (c5Of ws o) (by omega) (by unfold tableWords at hn; omega)]
+        · rw [ha.1 (c5Of ws o) (by lia) (by unfold tableWords at hn; lia)]
     unfold tailRuns
     rw [w1, w4, hc5, wt]
   | recInfo v mI rP isK rules =>
@@ -535,9 +535,9 @@ theorem TailsIn.frame {ws ws' : List (BitVec 64)} {o : Nat} {c : CInfoH} (ht : T
     (ha : TileAgree ws ws' o) : TailsIn ws' o c := by
   have h6 := ht.1
   have hs := crecSize_frame ha h6
-  have w1 := ha.hdr h6 1 (by omega)
-  have w4 := ha.hdr h6 4 (by omega)
-  have w5 := ha.hdr h6 5 (by omega)
+  have w1 := ha.hdr h6 1 (by lia)
+  have w4 := ha.hdr h6 4 (by lia)
+  have w5 := ha.hdr h6 5 (by lia)
   have hc5 : c5Of ws' o = c5Of ws o := by unfold c5Of; rw [w5]
   have iT : ∀ p n, InTile ws o p n → InTile ws' o p n := fun p n h => by unfold InTile at h ⊢; rw [hs]; exact h
   refine ⟨by rw [hs]; exact h6, by rw [w1]; exact iT _ _ ht.2.1, ?_,
@@ -550,9 +550,9 @@ theorem TailsIn.frame {ws ws' : List (BitVec 64)} {o : Nat} {c : CInfoH} (ht : T
     refine ⟨iT _ _ kt.1, iT _ _ kt.2.1, fun hne => ?_⟩
     have hin := kt.2.2 hne
     rcases hin with h | ⟨hp, _⟩ | ⟨hp, hn⟩
-    · unfold tableWords at h; omega
+    · unfold tableWords at h; lia
     · exact absurd hp hne
-    · have wc := ha.1 (c5Of ws o) (by omega) (by unfold tableWords at hn; omega)
+    · have wc := ha.1 (c5Of ws o) (by lia) (by unfold tableWords at hn; lia)
       rw [wc]; exact iT _ _ (Or.inr (Or.inr ⟨hp, hn⟩))
   | recInfo v mI rP isK rules =>
     have hfw := fireWalked_frame ha h6
@@ -560,7 +560,7 @@ theorem TailsIn.frame {ws ws' : List (BitVec 64)} {o : Nat} {c : CInfoH} (ht : T
     rw [w4, hfw]
     refine ⟨iT _ _ kt.1, fun i hi => ?_, fun hne => ?_, fun hp => ?_⟩
     · have hrun := kt.1.agree ha
-      have wr := hrun (fld (ws.getD (o + 4) 0) 32 32 + 2 * i + 1) (by omega) (by omega)
+      have wr := hrun (fld (ws.getD (o + 4) 0) 32 32 + 2 * i + 1) (by lia) (by lia)
       rw [wr]; exact iT _ _ (kt.2.1 i hi)
     · rw [fireExtent_frame ha h6 (kt.2.2.1 hne)]
       exact iT _ _ (kt.2.2.1 hne)
@@ -579,16 +579,16 @@ theorem off_lt {off : List Nat} (hm : off.Pairwise (· < ·)) {i j a b : Nat} (h
 
 theorem tableAt_frame {ws ws' : List (BitVec 64)} {p : Nat} {c : CInfoH}
     (h : WAgree ws ws' p (p + tableWords (fld (ws.getD p 0) 32 32))) : tableAt ws' p c = tableAt ws p c := by
-  have w0 : ws'.getD p 0 = ws.getD p 0 := h p (Nat.le_refl _) (by unfold tableWords; omega)
-  have w1 : ws'.getD (p + 1) 0 = ws.getD (p + 1) 0 := h (p + 1) (by omega) (by unfold tableWords; omega)
+  have w0 : ws'.getD p 0 = ws.getD p 0 := h p (Nat.le_refl _) (by unfold tableWords; lia)
+  have w1 : ws'.getD (p + 1) 0 = ws.getD (p + 1) 0 := h (p + 1) (by lia) (by unfold tableWords; lia)
   have hb : WAgree ws ws' (p + 2) (p + 2 + (fld (ws.getD p 0) 32 32 + 1) / 2) :=
-    fun q q1 q2 => h q (by omega) (by unfold tableWords; omega)
+    fun q q1 q2 => h q (by lia) (by unfold tableWords; lia)
   unfold tableAt
   rw [w0, w1]
   congr 1
   apply Array.ext (by simp) (fun i h1 h2 => ?_)
   simp only [Array.getElem_ofFn]
-  rw [u32At_frame hb (by simp only [Array.size_ofFn] at h1; omega)]
+  rw [u32At_frame hb (by simp only [Array.size_ofFn] at h1; lia)]
 
 /-- A record whose kind byte is 4 is an IND. -/
 theorem ind_of_kind {ws : List (BitVec 64)} {lim o : Nat} {c : CInfoH} (hk : KindAt ws lim o c)
@@ -596,11 +596,11 @@ theorem ind_of_kind {ws : List (BitVec 64)} {lim o : Nat} {c : CInfoH} (hk : Kin
   unfold kindOf at h4
   cases c with
   | indInfo v caps => exact ⟨v, caps, rfl⟩
-  | axiomInfo v => simp only [KindAt] at hk; omega
-  | defnInfo v x hint => simp only [KindAt] at hk; omega
-  | thmInfo v => simp only [KindAt] at hk; omega
-  | ctorInfo v nP nF T => simp only [KindAt] at hk; omega
-  | recInfo v mI rP isK rules => simp only [KindAt] at hk; omega
+  | axiomInfo v => simp only [KindAt] at hk; lia
+  | defnInfo v x hint => simp only [KindAt] at hk; lia
+  | thmInfo v => simp only [KindAt] at hk; lia
+  | ctorInfo v nP nF T => simp only [KindAt] at hk; lia
+  | recInfo v mI rP isK rules => simp only [KindAt] at hk; lia
 
 /-- The words an IND's table reads lie in its tile. -/
 theorem table_agree {ws ws' : List (BitVec 64)} {lim o : Nat} {c : CInfoH} (hc : CRecOK ws lim o c)
@@ -613,8 +613,8 @@ theorem table_agree {ws ws' : List (BitVec 64)} {lim o : Nat} {c : CInfoH} (hc :
 
 theorem kind_c5_frame {ws ws' : List (BitVec 64)} {o : Nat} (ha : TileAgree ws ws' o) (h6 : 6 ≤ crecSize ws o) :
     kindOf ws' o = kindOf ws o ∧ c5Of ws' o = c5Of ws o := by
-  have w0 := ha.hdr h6 0 (by omega)
-  have w5 := ha.hdr h6 5 (by omega)
+  have w0 := ha.hdr h6 0 (by lia)
+  have w5 := ha.hdr h6 5 (by lia)
   simp only [Nat.add_zero] at w0
   exact ⟨by unfold kindOf; rw [w0], by unfold c5Of; rw [w5]⟩
 

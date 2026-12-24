@@ -38,8 +38,8 @@ theorem rd_sort {k : Nat} (hk : XInfixAt codeM k) (hlv : lvlC.Meets 0 (Kraken.La
   have hl2 := (hdrE hok hvt).1
   obtain ⟨hdu, hu⟩ := sort_kid hok hv
   obtain ⟨hdv, hv'⟩ := sort_kid hok hvt
-  have hj : s.regs.rdi.toBitVec.toNat + 2 < x.img.us.length := by omega
-  have hjt : s.regs.rsi.toBitVec.toNat + 2 < x.img.us.length := by omega
+  have hj : s.regs.rdi.toBitVec.toNat + 2 < x.img.us.length := by lia
+  have hjt : s.regs.rsi.toBitVec.toNat + 2 < x.img.us.length := by lia
   have hsv := hsaved
   obtain ⟨h_bx, h_bp, h12, h13, h14, h15⟩ := hsaved
   simp only [DMem, dmBelow, dmLvC, GoCells, MachineData.noMem]
@@ -92,8 +92,8 @@ theorem rd_f {k : Nat} (hk : XInfixAt codeM k) (n : Nat) (x : LvA) (R : SepProp)
   have hl2 := (hdrE hok hvt).1
   obtain ⟨hf, -, hdf1, -, ef, -⟩ := app_kids hok hv
   obtain ⟨-, -, hdf1', -, ef', -⟩ := app_kids hok hvt
-  have hj : s.regs.rdi.toBitVec.toNat + 1 < x.img.us.length := by omega
-  have hjt : s.regs.rsi.toBitVec.toNat + 1 < x.img.us.length := by omega
+  have hj : s.regs.rdi.toBitVec.toNat + 1 < x.img.us.length := by lia
+  have hjt : s.regs.rsi.toBitVec.toNat + 1 < x.img.us.length := by lia
   obtain ⟨h_bx, h_bp, h12, h13, h14, h15⟩ := hsaved
   simp only [DMem, dmBelow, dmLvC, GoCells, MachineData.noMem]
   rw [← h14, ← h15]
@@ -133,7 +133,7 @@ theorem rd_cut {k : Nat} (hk : XInfixAt codeM k) (n : Nat) (x : LvA) (R : SepPro
     constructor
     · intro h
       have := congrArg BitVec.toNat h
-      simp only [BitVec.toNat_setWidth] at this; omega
+      simp only [BitVec.toNat_setWidth] at this; lia
     · intro h; exact BitVec.eq_of_toNat_eq (by simp only [BitVec.toNat_setWidth, h])
   xrun hk
   ·

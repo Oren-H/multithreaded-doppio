@@ -29,7 +29,7 @@ theorem rbc_splitRecs : ∀ l : List CInfoH, (∀ i (hi : i < l.length), ciKind 
   | m :: l, h => by
     have h0 := h 0 (by simp)
     obtain ⟨rs, hrs⟩ := rbc_splitRecs l (fun i hi => by
-      have := h (i + 1) (by simp; omega); simpa using this)
+      have := h (i + 1) (by simp; lia); simpa using this)
     cases m <;> simp [ciKind] at h0
     simp only [blockSplitRecs, hrs]
     exact ⟨_, rfl⟩
@@ -46,7 +46,7 @@ theorem rbc_splitCtors : ∀ (l : List CInfoH) (c : Nat),
   | m :: l, c + 1, h => by
     have h0 := h 0 (by simp)
     obtain ⟨rs, hrs⟩ := rbc_splitCtors l c (fun i hi => by
-      have := h (i + 1) (by simp; omega); simpa using this)
+      have := h (i + 1) (by simp; lia); simpa using this)
     cases m <;> simp [ciKind] at h0
     exact ⟨rs, by simp [blockSplitCtors, hrs, ctorOf]⟩
 
@@ -59,19 +59,19 @@ theorem rbc_split : ∀ (l : List CInfoH) (t c : Nat),
     have h0 := h 0 (by simp)
     cases m <;> simp [ciKind] at h0 <;>
       first
-        | (exfalso; split at h0 <;> omega)
+        | (exfalso; split at h0 <;> lia)
         | exact ⟨[], rs, by simp [blockSplit, hrs]⟩
   | m :: l, t + 1, c, h => by
     have h0 := h 0 (by simp)
     obtain ⟨ts, rs, hrs⟩ := rbc_split l t c (fun i hi => by
-      have := h (i + 1) (by simp; omega)
+      have := h (i + 1) (by simp; lia)
       simp only [List.getElem_cons_succ] at this
       rw [this]
       by_cases h1 : i < t
       · simp [h1]
       · by_cases h2 : i < t + c
-        · simp [h1, h2]; omega
-        · simp [h1, h2]; omega)
+        · simp [h1, h2]; lia
+        · simp [h1, h2]; lia)
     cases m <;> simp [ciKind] at h0
     simp only [blockSplit, hrs]
     exact ⟨_, rs, rfl⟩
@@ -80,17 +80,17 @@ theorem rbc_ciWords {c : CInfoH} (h : ciKind c ≠ 3) : ciWords c = 4 := by
   cases c <;> simp_all [ciKind, ciWords]
 
 theorem rbc_memberAt {ws : List (BitVec 64)} {top : Nat} : ∀ (l : List CInfoH) (p i : Nat) (hi : i < l.length),
-    MembersAt ws top p l → (∀ i' (h' : i' < i), ciWords (l[i']'(by omega)) = 4) →
+    MembersAt ws top p l → (∀ i' (h' : i' < i), ciWords (l[i']'(by lia)) = 4) →
     MemberAt ws top (p + 4 * i) l[i]
   | [], _, _, hi, _, _ => by simp at hi
   | m :: l, p, 0, _, hm, _ => by simpa using hm.1
   | m :: l, p, i + 1, hi, hm, hw => by
-    have h0 : ciWords m = 4 := by simpa using hw 0 (by omega)
+    have h0 : ciWords m = 4 := by simpa using hw 0 (by lia)
     have hm2 := hm.2
     rw [h0] at hm2
-    have := rbc_memberAt l (p + 4) i (by simp at hi; omega) hm2 (fun i' h' => by
-      simpa using hw (i' + 1) (by omega))
-    rw [show p + 4 * (i + 1) = p + 4 + 4 * i by omega]
+    have := rbc_memberAt l (p + 4) i (by simp at hi; lia) hm2 (fun i' h' => by
+      simpa using hw (i' + 1) (by lia))
+    rw [show p + 4 * (i + 1) = p + 4 + 4 * i by lia]
     simpa using this
 
 theorem rbc_membersWords_ge : ∀ l : List CInfoH, 4 * l.length ≤ membersWords l
@@ -98,7 +98,7 @@ theorem rbc_membersWords_ge : ∀ l : List CInfoH, 4 * l.length ≤ membersWords
   | m :: l => by
     have := rbc_membersWords_ge l
     have : 4 ≤ ciWords m := by cases m <;> simp [ciWords]
-    simp only [membersWords, List.length_cons]; omega
+    simp only [membersWords, List.length_cons]; lia
 
 /-- **CTOR record `j` of a block entry** (word `o + 1 + 4 nT + 4 j`, `nT nC` the header's counts): the constructor
 `(parts block).2.1` lists at `j`, its four words below `top`. -/
@@ -108,24 +108,24 @@ theorem rbc_ctor {bw : List (BitVec 64)} {top o : Nat} {block : List CInfoH} (h 
       MemberAt bw top (o + 1 + 4 * ((bw.getD o 0#64).toNat % 2 ^ 16) + 4 * j) (.ctorInfo cv nP nF T') ∧
       o + 1 + 4 * ((bw.getD o 0#64).toNat % 2 ^ 16) + 4 * j + 4 ≤ top := by
   obtain ⟨nT, nC, nR, hT, hC, hR, hlen, hhdr, hkind, htop, hmem⟩ := h
-  have eT : (bw.getD o 0#64).toNat % 2 ^ 16 = nT := by rw [hhdr]; omega
-  have eC : (bw.getD o 0#64).toNat / 2 ^ 16 % 2 ^ 16 = nC := by rw [hhdr]; omega
+  have eT : (bw.getD o 0#64).toNat % 2 ^ 16 = nT := by rw [hhdr]; lia
+  have eC : (bw.getD o 0#64).toNat / 2 ^ 16 % 2 ^ 16 = nC := by rw [hhdr]; lia
   rw [eC] at hj
   rw [eT]
   obtain ⟨ts, rs, hsp⟩ := rbc_split block nT nC hkind
-  have hi : nT + j < block.length := by omega
+  have hi : nT + j < block.length := by lia
   have hg : (parts block).2.1.getD j default = ctorOf block[nT + j] := by
     simp only [parts, hsp, Option.getD_some]
     rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_take_of_lt hj, List.getElem?_drop,
       List.getElem?_eq_getElem hi]
     rfl
   have hkd : ciKind block[nT + j] = 2 := by
-    rw [hkind (nT + j) hi]; split <;> (try split) <;> omega
-  have hw : ∀ i' (h' : i' < nT + j), ciWords (block[i']'(by omega)) = 4 := by
+    rw [hkind (nT + j) hi]; split <;> (try split) <;> lia
+  have hw : ∀ i' (h' : i' < nT + j), ciWords (block[i']'(by lia)) = 4 := by
     intro i' h'
     apply rbc_ciWords
-    rw [hkind i' (by omega)]
-    split <;> (try split) <;> omega
+    rw [hkind i' (by lia)]
+    split <;> (try split) <;> lia
   have hma := rbc_memberAt block (o + 1) (nT + j) hi hmem hw
   have hwl := rbc_membersWords_ge block
   revert hg hkd hma
@@ -133,8 +133,8 @@ theorem rbc_ctor {bw : List (BitVec 64)} {top o : Nat} {block : List CInfoH} (h 
   intro hg hkd hma
   cases c with
   | ctorInfo cv nP nF T' =>
-    refine ⟨cv, nP, nF, T', hg, ?_, by omega⟩
-    rw [show o + 1 + 4 * nT + 4 * j = o + 1 + 4 * (nT + j) by omega]
+    refine ⟨cv, nP, nF, T', hg, ?_, by lia⟩
+    rw [show o + 1 + 4 * nT + 4 * j = o + 1 + 4 * (nT + j) by lia]
     exact hma
   | _ => simp [ciKind] at hkd
 
@@ -149,17 +149,17 @@ theorem rbc_ctorX (x : RbA) (h : BlockAt x.b.bw x.b.top x.o x.block) {j : Nat} (
 theorem rbc_ctors_len {bw : List (BitVec 64)} {top o : Nat} {block : List CInfoH} (h : BlockAt bw top o block) :
     (parts block).2.1.length = (bw.getD o 0#64).toNat / 2 ^ 16 % 2 ^ 16 := by
   obtain ⟨nT, nC, nR, hT, hC, hR, hlen, hhdr, hkind, htop, hmem⟩ := h
-  have eC : (bw.getD o 0#64).toNat / 2 ^ 16 % 2 ^ 16 = nC := by rw [hhdr]; omega
+  have eC : (bw.getD o 0#64).toNat / 2 ^ 16 % 2 ^ 16 = nC := by rw [hhdr]; lia
   rw [eC]
   obtain ⟨ts, rs, hsp⟩ := rbc_split block nT nC hkind
   simp only [parts, hsp, Option.getD_some, List.length_map, List.length_take, List.length_drop]
-  omega
+  lia
 
 /-- The header word sits below `top`. -/
 theorem rbc_hdr_lt {bw : List (BitVec 64)} {top o : Nat} {block : List CInfoH} (h : BlockAt bw top o block) :
     o < top := by
   obtain ⟨nT, nC, nR, hT, hC, hR, hlen, hhdr, hkind, htop, hmem⟩ := h
-  omega
+  lia
 
 /-- `take (j + 1)` of a list, by its element at `j`. -/
 theorem take_succ_getD {α : Type} [Inhabited α] (l : List α) {j : Nat} (hj : j < l.length) :
@@ -172,7 +172,7 @@ theorem ctorA_eq {T : TierI} (a : IArgs T RbA) (j : Nat) :
   simp only [ctorA, RbA.a]
   rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]
   congr 2
-  omega
+  lia
 
 /-! ## The counter `ebp` (the records left) -/
 
@@ -183,7 +183,7 @@ theorem cnt_zero_iff {r : BitVec 64} {n : Nat} (hr : r = BitVec.ofNat 64 n) (hn 
   · intro h
     have := congrArg BitVec.toNat h
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this
-    omega
+    lia
   · intro h; subst h; rfl
 
 theorem cnt_ne_of {r : BitVec 64} {n : Nat} (hr : r = BitVec.ofNat 64 n) (hn : n < 2 ^ 32)
@@ -198,7 +198,7 @@ theorem cnt_dec {r : BitVec 64} {n : Nat} (hr : r = BitVec.ofNat 64 n) (hn : n <
   subst hr
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! ## Words, addresses, memory -/
 
@@ -209,7 +209,7 @@ theorem getD_drop64 (l : List (BitVec 64)) (n i : Nat) : (l.drop n).getD i 0#64 
 theorem lo32_load {v : BitVec 64} {n f : Nat} (hv : v.toNat = n + 2 ^ 32 * f) (hn : n < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (v >>> 0))).toNat = n := by
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_zero]
-  rw [hv]; omega
+  rw [hv]; lia
 
 /-- The next CTOR record. -/
 theorem ctorA_succ {T : TierI} (a : IArgs T RbA) (j : Nat) : ctorA a j + 32#64 = ctorA a (j + 1) := by
@@ -218,7 +218,7 @@ theorem ctorA_succ {T : TierI} (a : IArgs T RbA) (j : Nat) : ctorA a j + 32#64 =
   change a.a.a + (BitVec.ofNat 64 _ + BitVec.ofNat 64 32) = _
   rw [BitVec.ofNat_add_ofNat]
   congr 2
-  all_goals omega
+  all_goals lia
 
 /-- A give-up's memory: the caller's frame `R` after the cut's three parts. -/
 theorem end_mem3 {m : DataMem} {A B C R : SepProp} (hm : m ⊨ A ∗ B ∗ C ∗ R) : m ⊨ anyHeap ∗ R := by
@@ -242,21 +242,21 @@ theorem r_cp {k : Nat} (hk : XInfixAt RbCode.code k) (a : IArgs T RbA) (R : SepP
   obtain ⟨-, -, ⟨⟨-, -, -, hnPd, hblk, htop, hbbw, -⟩, -⟩, -, -, -, hneed, -⟩ := hargs
   obtain ⟨-, -, ⟨hBr, hSr⟩, hsa⟩ := hacc
   have hTn := t.regs.rsp.toBitVec.isLt
-  have hspT : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 72#64 := by rw [hpre.sp]; bv_omega
-  have ⟨hr72, hw72⟩ := StackArea.guard (slack := 72) hsa (by omega)
+  have hspT : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 72#64 := by rw [hpre.sp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have ⟨hr72, hw72⟩ := StackArea.guard (slack := 72) hsa (by lia)
   rw [← hspT, show 72 + 8 = 80 from rfl] at hr72 hw72
   have hnCl : a.a.nC < 2 ^ 16 := Nat.mod_lt _ (by decide)
-  have hcl : a.a.nC - j < 2 ^ 32 := by omega
+  have hcl : a.a.nC - j < 2 ^ 32 := by lia
   have hph : 0 < ph := by decide
   simp only [memR, MemL, Frm, Core, RecsR, rbSig, Blk.cells]
   by_cases hjn : j < a.a.nC
   · obtain ⟨cv, nP, nF, T', hg, hma, hp4⟩ := rbc_ctorX a.a hblk hjn
     have hlt : (a.a.b.bw.take (a.a.o + 1 + 4 * a.a.nT + 4 * j)).length = a.a.o + 1 + 4 * a.a.nT + 4 * j := by
-      rw [List.length_take]; omega
+      rw [List.length_take]; lia
     have hdl : 3 < (List.drop (a.a.o + 1 + 4 * a.a.nT + 4 * j) a.a.b.bw).length := by
-      rw [List.length_drop]; omega
+      rw [List.length_drop]; lia
     have hr12 : RdOK s.regs.r12.toBitVec (8 * (List.drop (a.a.o + 1 + 4 * a.a.nT + 4 * j) a.a.b.bw).length) := by
-      rw [h12, ctorA_eq, List.length_drop]; exact hBr.sub _ _ (by omega)
+      rw [h12, ctorA_eq, List.length_drop]; exact hBr.sub _ _ (by lia)
     simp only [MemberAt] at hma
     obtain ⟨-, -, -, h3, hnP⟩ := hma
     have hld := lo32_load (v := (List.drop (a.a.o + 1 + 4 * a.a.nT + 4 * j) a.a.b.bw).getD 3 0#64)
@@ -264,7 +264,7 @@ theorem r_cp {k : Nat} (hk : XInfixAt RbCode.code k) (a : IArgs T RbA) (R : SepP
     rw [wordsRO_split a.a.b.bb a.a.b.bw (a.a.o + 1 + 4 * a.a.nT + 4 * j), hlt, ← ctorA_eq, ← h12]
     xrun hk
     all_goals first
-      | (exfalso; have := (cnt_zero_iff hbp hcl).mp ‹_›; omega)
+      | (exfalso; have := (cnt_zero_iff hbp hcl).mp ‹_›; lia)
       | skip
     ·
       xend
@@ -273,16 +273,16 @@ theorem r_cp {k : Nat} (hk : XInfixAt RbCode.code k) (a : IArgs T RbA) (R : SepP
       rename_i heq0
       have heq : nP = a.a.nPd := by
         have := congrArg BitVec.toNat heq0
-        rw [hld, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)] at this
+        rw [hld, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)] at this
         exact this
       xcut (.cp (j + 1) ns w)
       · have hcp := hpre.cp
         unfold CpUpTo at hcp
         have hcl' : j < (ctors a).length := by rw [rbc_ctors_len hblk]; exact hjn
-        refine { hpre with le := by omega, rbp := ?_, r12 := ?_, cp := ?_ }
+        refine { hpre with le := by lia, rbp := ?_, r12 := ?_, cp := ?_ }
         · show BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rbp.toBitVec - 1#32) = _
-          rw [cnt_dec hbp hcl (by omega)]
-          congr 1; all_goals omega
+          rw [cnt_dec hbp hcl (by lia)]
+          congr 1; all_goals lia
         · show s.regs.r12.toBitVec + 32#64 = _
           rw [h12, ctorA_succ]
         · unfold CpUpTo
@@ -291,17 +291,17 @@ theorem r_cp {k : Nat} (hk : XInfixAt RbCode.code k) (a : IArgs T RbA) (R : SepP
       · simp only [memR, MemL, Frm, Core, RecsR, rbSig, Blk.cells]
         rw [wordsRO_split a.a.b.bb a.a.b.bw (a.a.o + 1 + 4 * a.a.nT + 4 * j), hlt, ← ctorA_eq, ← h12]
         xsep hm
-      · omega
-  · have hjq : j = a.a.nC := by omega
+      · lia
+  · have hjq : j = a.a.nC := by lia
     xrun hk
     all_goals first
-      | (exfalso; exact (cnt_ne_of hbp hcl ‹_›) (by omega))
+      | (exfalso; exact (cnt_ne_of hbp hcl ‹_›) (by lia))
       | skip
     xcut (.cpEnd ns w)
     · subst hjq
       exact { hpre with }
     · exact hm
-    · omega
+    · lia
 end Region
 
 end ConLecheX86.F2.Prove.F11.Blk.RbCut

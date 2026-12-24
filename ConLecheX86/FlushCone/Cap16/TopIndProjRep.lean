@@ -28,7 +28,7 @@ variable {ws : List (BitVec 64)} {lim o p nf : Nat} {vs : List (BitVec 32)}
 theorem tab_out (hj : 2 * p + vs.length ≤ 2 * ws.length) (hv : vs.length ≤ 2 * tableWords nf)
     (q : Nat) (hq : q < p ∨ p + tableWords nf ≤ q) :
     (setHalves ws (2 * p) vs).getD q 0 = ws.getD q 0 :=
-  getD_setHalves_out ws (2 * p) vs hj q (by omega)
+  getD_setHalves_out ws (2 * p) vs hj q (by lia)
 
 /-- `RunsApart` against a written table run, as the bounds the words need. -/
 theorem apart_bounds {a : TRun} (h : RunsApart a ⟨p, tableWords nf, true⟩) :
@@ -49,17 +49,17 @@ theorem run_agree (hj : 2 * p + vs.length ≤ 2 * ws.length) (hv : vs.length ≤
     (hap : n = 0 ∨ tableWords nf = 0 ∨ q = 0 ∨ p = 0 ∨ q + n ≤ p ∨ p + tableWords nf ≤ q) :
     WAgree ws (setHalves ws (2 * p) vs) q (q + n) := by
   intro r hr1 hr2
-  have h2 : 0 < tableWords nf := by unfold tableWords; omega
+  have h2 : 0 < tableWords nf := by unfold tableWords; lia
   rcases hap with h | h | h | h | h | h
-  · omega
-  · omega
+  · lia
+  · lia
   · rcases hit with h' | ⟨_, hn⟩ | ⟨hge, _⟩
-    · omega
-    · exact tab_out hj hv r (Or.inl (by omega))
-    · omega
+    · lia
+    · exact tab_out hj hv r (Or.inl (by lia))
+    · lia
   · exact absurd h hz
-  · exact tab_out hj hv r (Or.inl (by omega))
-  · exact tab_out hj hv r (Or.inr (by omega))
+  · exact tab_out hj hv r (Or.inl (by lia))
+  · exact tab_out hj hv r (Or.inr (by lia))
 
 theorem crecOK_tab {v' : CValH} {caps' : IndCapsH}
     (hj : 2 * p + vs.length ≤ 2 * ws.length) (hv : vs.length ≤ 2 * tableWords nf)
@@ -71,20 +71,20 @@ theorem crecOK_tab {v' : CValH} {caps' : IndCapsH}
     have := ht.2.2.1.2.2 hzc
     rw [← hp, ← hnf] at this
     exact this
-  have h2 : 0 < tableWords nf := by unfold tableWords; omega
+  have h2 : 0 < tableWords nf := by unfold tableWords; lia
   have h6 : o + 6 ≤ p := by
     rcases hIT with h | ⟨hp0, _⟩ | ⟨h, _⟩
-    · omega
+    · lia
     · exact absurd hp0 hz
     · exact h
   have hwd : ∀ d, d < 6 → (setHalves ws (2 * p) vs).getD (o + d) 0 = ws.getD (o + d) 0 :=
-    fun d hd => tab_out hj hv (o + d) (Or.inl (by omega))
+    fun d hd => tab_out hj hv (o + d) (Or.inl (by lia))
   have w0 : (setHalves ws (2 * p) vs).getD o 0 = ws.getD o 0 := by
-    have := hwd 0 (by omega); simpa using this
-  have w1 := hwd 1 (by omega)
-  have w2 := hwd 2 (by omega)
-  have w3 := hwd 3 (by omega)
-  have w4 := hwd 4 (by omega)
+    have := hwd 0 (by lia); simpa using this
+  have w1 := hwd 1 (by lia)
+  have w2 := hwd 2 (by lia)
+  have w3 := hwd 3 (by lia)
+  have w4 := hwd 4 (by lia)
   have hpw : (tailRuns ws o (CInfoH.indInfo v' caps')).Pairwise RunsApart := ht.2.2.2
   simp only [tailRuns] at hpw
   obtain ⟨hlpsR, hpw⟩ := List.pairwise_cons.mp hpw

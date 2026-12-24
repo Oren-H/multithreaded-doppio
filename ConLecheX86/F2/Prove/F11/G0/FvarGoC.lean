@@ -168,10 +168,10 @@ theorem frameMem_at {x : WalkArgs} {R : SepProp} {ra : Int64} {t : MachineData} 
       ((r + 8#64) ↦₆₄ t.regs.r12.toBitVec) ∗ memRegion r 8 ∗
       ((X86WP.Heap.pointsToWords32 t.regs.r15.toBitVec x.ws ∗ WalkCells t.regs.r14.toBitVec x.lim x.gen x.wbase mws' ∗
         memRegion (r - 8#64) 8 ∗ memRegion x.lo ((r - 8#64).toNat - x.lo.toNat)) ∗ R)) := by
-  have e1 : r + 8#64 = t.regs.rsp.toBitVec - 16#64 := by subst hr; bv_omega
-  have e2 : r + 16#64 = t.regs.rsp.toBitVec - 8#64 := by subst hr; bv_omega
-  have e3 : r + 24#64 = t.regs.rsp.toBitVec := by subst hr; bv_omega
-  have e4 : r - 8#64 = t.regs.rsp.toBitVec - 32#64 := by subst hr; bv_omega
+  have e1 : r + 8#64 = t.regs.rsp.toBitVec - 16#64 := by subst hr; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : r + 16#64 = t.regs.rsp.toBitVec - 8#64 := by subst hr; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : r + 24#64 = t.regs.rsp.toBitVec := by subst hr; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : r - 8#64 = t.regs.rsp.toBitVec - 32#64 := by subst hr; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1, e2, e3, e4, hr]; rfl
 
 omit [XHost] in
@@ -202,7 +202,7 @@ theorem area_put {x : WalkArgs} {m : List (BitVec 64)} (h : AreaOK x m) {i : Nat
     {key : BitVec 64} {res : BitVec 32} (hp : FvSlot x.st key res) :
     AreaOK x (wPut m (kslot fvKind i) key x.gen res) := by
   obtain ⟨hl, hm, hs, hlv⟩ := h
-  have hj : 2 * kslot fvKind i + 1 < m.length := by rw [hl]; simp only [kslot, kSlots, aWords, kWords, fvKind] at *; omega
+  have hj : 2 * kslot fvKind i + 1 < m.length := by rw [hl]; simp only [kslot, kSlots, aWords, kWords, fvKind] at *; lia
   refine ⟨by rw [length_wPut]; exact hl, memo_put hm hl (by decide) hi hp, stamps_put hs _ hj key res, ?_⟩
   intro j hj16 hjk
   exact LiveFrom.put_ne (hlv j hj16 hjk) hjk hi key x.gen res

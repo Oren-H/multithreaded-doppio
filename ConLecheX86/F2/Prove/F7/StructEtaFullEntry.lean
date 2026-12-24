@@ -44,7 +44,7 @@ theorem structEtaFull_front_pf {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.
     (hB : BackRuns W K n) :
     (structEtaFullC (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n).Meets 0 (Kraken.Labels.label! "struct_eta_full") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts W K n x R ra t).runs_label
     (fun

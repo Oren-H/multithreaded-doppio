@@ -57,7 +57,7 @@ theorem words_e (n : NodeE) : 3 ≤ (Node.e n).words := by
   all_goals first
     | exact Nat.le_refl 3
     | exact Nat.le_succ 3
-    | (show 3 ≤ (if _ < 2 ^ 64 then 3 else 5 + limbs _); split <;> omega)
+    | (show 3 ≤ (if _ < 2 ^ 64 then 3 else 5 + limbs _); split <;> lia)
 
 /-- A live expression node is a node. -/
 theorem node_of_liveE {st : Store} {v : Nat} (h : ConLecheX86.Prove.F7.LiveE st v) :
@@ -87,7 +87,7 @@ theorem live_split {st : Store} {P sb v : Nat}
   · exact Or.inl h1
   · by_cases h2 : sb ≤ v
     · exact Or.inr h2
-    · have hn := hz v (by omega) (by omega)
+    · have hn := hz v (by lia) (by lia)
       simp [Store.node?, hn] at hv
 
 theorem isE_congr (st st' : Store) (h : Nat) (e : st.node? h = st'.node? h) : IsE st h ↔ IsE st' h := by

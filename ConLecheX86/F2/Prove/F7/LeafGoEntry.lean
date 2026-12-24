@@ -30,7 +30,7 @@ theorem sw64 (u : BitVec 32) : BitVec.setWidth 32 (BitVec.setWidth 64 u) = u := 
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth]
   have := u.isLt
-  omega
+  lia
 
 omit [XHost] in
 /-- The header unit's low 32 bits are the unit. -/
@@ -62,23 +62,23 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (N : Nat) (x : GoArgs) (R : Sep
   have hRB : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hB
   have hcap := hwf.cap_le
   try simp only [Handle] at hdi heN
-  have he32 : x.e < 2 ^ 32 := by simp only [Handle]; omega
-  have hix : x.e + 3 ≤ x.img.us.length := by simp only [Handle]; omega
-  have hdi' : s.regs.rdi.toBitVec.toNat < 2 ^ 32 := by omega
+  have he32 : x.e < 2 ^ 32 := by simp only [Handle]; lia
+  have hix : x.e + 3 ≤ x.img.us.length := by simp only [Handle]; lia
+  have hdi' : s.regs.rdi.toBitVec.toNat < 2 ^ 32 := by lia
   have hz : BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) = s.regs.rdi.toBitVec := by
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; omega
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; lia
   xrun hk
   all_goals first
-    | (have h1 := hSA.guard (slack := 0) (by have := hSA.1; omega)
+    | (have h1 := hSA.guard (slack := 0) (by have := hSA.1; lia)
        first
          | simpa using h1.1
          | (simp only [Reg64s.get64]; simpa using h1.1))
     | (have hidxW : BitVec.toNat (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) * 4#64) / 4 = x.e := by
          rw [hz, BitVec.toNat_mul, hdi]
          simp only [BitVec.toNat_ofNat]
-         omega
+         lia
        have hidx4 : (s.regs.rdi.toBitVec * 4#64).toNat / 4 = x.e := by
-         rw [BitVec.toNat_mul, hdi]; simp only [BitVec.toNat_ofNat]; omega
+         rw [BitVec.toNat_mul, hdi]; simp only [BitVec.toNat_ofNat]; lia
        have hfv : x.img.us.getD x.e 0#32 &&& 256#32 = 0#32 := by
          first
            | simpa only [hz, hdi] using
@@ -122,12 +122,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (N : Nat) (x : GoArgs) (R : Sep
          xsep hm)
     | skip
   have hrR : RdOK s.regs.rsp.toBitVec 8 := by
-    have := hSA.guard (slack := 0) (by have := hSA.1; omega)
+    have := hSA.guard (slack := 0) (by have := hSA.1; lia)
     simpa using this.1
   have hidx : (s.regs.rdi.toBitVec * 4#64).toNat / 4 = x.e := by
-    rw [BitVec.toNat_mul, hdi]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_mul, hdi]; simp only [BitVec.toNat_ofNat]; lia
   have hrdiB : s.regs.rdi.toBitVec = BitVec.ofNat 64 x.e := by
-    apply BitVec.eq_of_toNat_eq; rw [hdi, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+    apply BitVec.eq_of_toNat_eq; rw [hdi, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
   try simp only [hz]
   xrun hk
   ·
@@ -168,14 +168,14 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (N : Nat) (x : GoArgs) (R : Sep
     have hA : s.regs.r10.toBitVec + slotO x + 12582912#64 = x.wbase + BitVec.ofNat 64 (16 * slotJ x.e) := by
       rw [hr10]; exact slotA_off x
     have hAw : WrOK (x.wbase + BitVec.ofNat 64 (16 * slotJ x.e)) 16 :=
-      hW.within (by rw [off_eq' _ (by simp only [aWords, kWords] at hJ16; omega)]; omega)
+      hW.within (by rw [off_eq' _ (by simp only [aWords, kWords] at hJ16; lia)]; lia)
     rw [← hA] at hAw
     have hAr := RdOK.of_wr hAw
     have hAr8 : RdOK (s.regs.r10.toBitVec + slotO x + 12582920#64) 4 :=
       RdOK.within hAr (by
         rw [show s.regs.r10.toBitVec + slotO x + 12582920#64 - (s.regs.r10.toBitVec + slotO x + 12582912#64) =
-          8#64 by bv_omega]; decide)
-    rw [slot_cells_at x.wbase (s.regs.r10.toBitVec + slotO x) x.mws (slotJ x.e) hA (by omega)]
+          8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]; decide)
+    rw [slot_cells_at x.wbase (s.regs.r10.toBitVec + slotO x) x.mws (slotJ x.e) hA (by lia)]
     have hstatic : Static0 N x t :=
       ⟨⟨by rw [← hdit]; exact hdi, heN, himg, hdec, hbok, hml, hwb, hst, hdead, hmemo, hlim,
           by rw [← h10]; exact hr10, by rw [← h11]; exact hr11, hmd⟩,
@@ -189,21 +189,21 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (N : Nat) (x : GoArgs) (R : Sep
       rename_i hkey hgen
       xend
       have hdone : Done x.A x.m x.b (Lf x.st x.e) :=
-        memo_hit_done hmemo (slotOf_lt _) (hkey.trans hrdiB) (by omega) (hgen.trans hr11)
+        memo_hit_done hmemo (slotOf_lt _) (hkey.trans hrdiB) (by lia) (hgen.trans hr11)
       refine go_ret x.b x.mws ?_ ?_ ?_ ?_ (by xn h10) (by xn h11) ⟨hbok, ConLecheX86.Prove.F7.IotaB.Leaf.Grows.refl _ _ _, hdone, hml, hst, hdead, hmemo,
         KeepAbove.refl _ _ _⟩ ?_
       · xnormt; rw [hsp]
       · xn hdf
       · exact ⟨by xn hbx, by xn hbp, by xn h12, by xn h13, by xn h14, by xn h15⟩
       · exact ⟨by xn hkept.1, by xn hkept.2.1, by xn hkept.2.2.1, by xn hkept.2.2.2⟩
-      · rw [← slot_cells_at x.wbase _ x.mws (slotJ x.e) hA (by omega)] at hm
+      · rw [← slot_cells_at x.wbase _ x.mws (slotJ x.e) hA (by lia)] at hm
         simp only [GoMem, WalkCells]
         rw [← h14, ← h15, ← hsp]
         xsep hm
     all_goals
       xcut Cut2.enter
       · exact ⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hsit, hdf, hkept, hstatic, hdi, rfl, hJ.symm, h10, h11⟩
-      · rw [← slot_cells_at x.wbase _ x.mws (slotJ x.e) hA (by omega)] at hm
+      · rw [← slot_cells_at x.wbase _ x.mws (slotJ x.e) hA (by lia)] at hm
         simp only [GoMem, WalkCells]
         rw [← h14, ← h15, ← hsp]
         xsep hm

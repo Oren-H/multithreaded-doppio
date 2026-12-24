@@ -28,12 +28,12 @@ theorem area_top2 (lo r : BitVec 64) (h : lo.toNat + 16 ≤ r.toNat) :
       memRegion (r - 8#64) 8 ∗ (memRegion (r - 16#64) 8 ∗ memRegion lo ((r - 16#64).toNat - lo.toNat)) := by
   have hr := r.isLt
   have e : r.toNat - lo.toNat = ((r - 16#64).toNat - lo.toNat) + 8 + 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  rw [e, memRegion_split lo _ 8 (by omega), memRegion_split lo _ 8 (by omega)]
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  rw [e, memRegion_split lo _ 8 (by lia), memRegion_split lo _ 8 (by lia)]
   have a1 : lo + BitVec.ofNat 64 ((r - 16#64).toNat - lo.toNat) = r - 16#64 := by
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have a2 : lo + BitVec.ofNat 64 ((r - 16#64).toNat - lo.toNat + 8) = r - 8#64 := by
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [a1, a2]
   simp only [sepConj_assoc]
   rw [sepConj_comm (memRegion lo ((r - 16#64).toNat - lo.toNat))]
@@ -121,15 +121,15 @@ theorem t_entry {k : Nat} (hk : XInfixAt code k) (hwrap : wrapC.Meets 0 (Kraken.
   rw [← h14] at h56 h532 h928
   rw [← h15] at hB
   rw [← hsp] at hSA hlo hal
-  have hsp16' : s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 := by bv_omega
+  have hsp16' : s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have h16n : (s.regs.rsp.toBitVec - 16#64).toNat = s.regs.rsp.toBitVec.toNat - 16 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   simp only [depthC, WalkCells]
   rw [← h14, ← h15, ← hsp]
   xrun hk
   ·
     rename_i hc
-    have hnc : x.gen.toNat + 1 < 2 ^ 32 := by simp only [decide_eq_false_iff_not] at hc; omega
+    have hnc : x.gen.toNat + 1 < 2 ^ 32 := by simp only [decide_eq_false_iff_not] at hc; lia
     have hb := memo_bump hst hnc
     xcut (.run (x.gen + 1#32) x.mws)
     · exact ⟨hsp, hrdi, hsaved, hdf, hkept, by rw [← hsp]; exact hal, hargs, hacc, hrR, hml,
@@ -139,18 +139,18 @@ theorem t_entry {k : Nat} (hk : XInfixAt code k) (hwrap : wrapC.Meets 0 (Kraken.
       xsep hm
   ·
     have hwr := memo_wrap hml
-    rw [area_top2 x.lo s.regs.rsp.toBitVec (by omega)]
+    rw [area_top2 x.lo s.regs.rsp.toBitVec (by lia)]
     xcallHe hwrap with (⟨x.mws, x.wbase, x.gen + 1#32⟩ : WrapArgs) (frame := Fw)
     case Fw =>
       exact (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗
         memRegion x.lo ((s.regs.rsp.toBitVec - 16#64).toNat - x.lo.toNat) ∗
         (X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec x.ws) ∗ ((s.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim) ∗ R
-    case hd => omega
+    case hd => lia
     case hmem =>
       simp only [wrapC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       rw [hsp16', memRegion_zero, SepProp.emp_sepConj]
       xent
-    case hal => xnormt; bv_omega
+    case hal => xnormt; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => xn hdf
     case hargs => exact ⟨hml, hwb⟩
     case hacc =>
@@ -159,7 +159,7 @@ theorem t_entry {k : Nat} (hk : XInfixAt code k) (hwrap : wrapC.Meets 0 (Kraken.
     case hstk =>
       simp only [Reg64s.get64]
       rw [hsp16']
-      exact (hSA.below (n := 16) (by omega)).guard (by rw [h16n]; omega)
+      exact (hSA.below (n := 16) (by lia)).guard (by rw [h16n]; lia)
     case hend => intro _ _ _ h; exact h.elim
     case hret =>
       intro s' hres
@@ -173,7 +173,7 @@ theorem t_entry {k : Nat} (hk : XInfixAt code k) (hwrap : wrapC.Meets 0 (Kraken.
           hacc, hrR, (length_clearStamps _).trans hml, hwr.1 _ _ (by decide), hwr.2.1,
           fun j hj _ => LiveFrom.wrap hj hml⟩
       · simp only [WalkCells]
-        rw [← h14, ← h15, ← hsp, area_top2 x.lo s.regs.rsp.toBitVec (by omega)]
+        rw [← h14, ← h15, ← hsp, area_top2 x.lo s.regs.rsp.toBitVec (by lia)]
         xsep hm
 
 set_option maxHeartbeats 1000000 in
@@ -189,20 +189,20 @@ theorem t_run {k : Nat} (hk : XInfixAt code k) (x : WalkArgs) (R : SepProp) (ra 
   rw [← h15] at hB
   rw [← hsp] at hSA hlo hal hrR
   rw [← hrdi] at h32 hve
-  have hsp16' : s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 := by bv_omega
+  have hsp16' : s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have h16n : (s.regs.rsp.toBitVec - 16#64).toNat = s.regs.rsp.toBitVec.toNat - 16 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   simp only [WalkCells]
-  rw [← h14, ← h15, ← hsp, area_top2 x.lo s.regs.rsp.toBitVec (by omega)]
+  rw [← h14, ← h15, ← hsp, area_top2 x.lo s.regs.rsp.toBitVec (by lia)]
   xrun hk
   xcallHe (depthGo_meets hk (2 ^ 32)) with ({ x with gen := g, mws := ws } : WalkArgs) (frame := F)
   case F => exact (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ R
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [depthGoC, WalkCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     rw [hsp16', memRegion_zero, SepProp.emp_sepConj]
     xent
-  case hal => xnormt; bv_omega
+  case hal => xnormt; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   case hdf => xn hdf
   case hargs =>
     simp only [depthGoC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
@@ -210,11 +210,11 @@ theorem t_run {k : Nat} (hk : XInfixAt code k) (x : WalkArgs) (R : SepProp) (ra 
   case hacc =>
     simp only [depthGoC, WalkAcc, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     rw [hsp16']
-    exact ⟨hB, h56, h532, h928, hW, hSA.below (by omega)⟩
+    exact ⟨hB, h56, h532, h928, hW, hSA.below (by lia)⟩
   case hstk =>
     simp only [Reg64s.get64]
     rw [hsp16']
-    exact (hSA.below (n := 16) (by omega)).guard (by rw [h16n]; omega)
+    exact (hSA.below (n := 16) (by lia)).guard (by rw [h16n]; lia)
   case hend =>
     intro ra' a' s'' hends hm'
     have hg := GiveUpAt.trans (t := t) hends (by xn h14) (by xn h15)
@@ -237,7 +237,7 @@ theorem t_run {k : Nat} (hk : XInfixAt code k) (x : WalkArgs) (R : SepProp) (ra 
       ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept
       ⟨hφ.1, hφ.2.2.1, fun j hj hne => (hlive j hj hne).trans (hφ.2.2.2 j hj hne)⟩ hres' ?_
     simp only [WalkCells]
-    rw [← h14, ← h15, ← hsp, area_top2 x.lo s.regs.rsp.toBitVec (by omega)]
+    rw [← h14, ← h15, ← hsp, area_top2 x.lo s.regs.rsp.toBitVec (by lia)]
     xsep hm
 
 /-- **`ib_depth` meets its contract** on every host that holds the text at `k`, when `walk_wrap` meets `wrapC`. -/
@@ -245,7 +245,7 @@ theorem depth_meets {k : Nat} (hk : XInfixAt code k)
     (hwrap : wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :
     depthC.Meets 0 (Kraken.Labels.label! "ib_depth") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (topCuts x R ra t).runs_label (fun
     | .entry => t_entry hk hwrap x R ra t
@@ -304,33 +304,33 @@ theorem f_entry {k : Nat} (hk : XInfixAt code k) (hd : depthC.Meets 0 (Kraken.La
   rw [← hrdi] at h32 hve
   have hdle : depthP x.st t.regs.rdi.toBitVec.toNat ≤ t.regs.rdi.toBitVec.toNat := by
     rw [← hrdi]; exact depthP_le hwf.toWF hve
-  have hsp16' : s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 := by bv_omega
+  have hsp16' : s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have h16n : (s.regs.rsp.toBitVec - 16#64).toNat = s.regs.rsp.toBitVec.toNat - 16 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   simp only [walkFuelC, WalkCells]
-  rw [← h14, ← h15, ← hsp, area_top2 x.lo s.regs.rsp.toBitVec (by omega)]
+  rw [← h14, ← h15, ← hsp, area_top2 x.lo s.regs.rsp.toBitVec (by lia)]
   xrun hk
   xcallHe hd with x (frame := F)
   case F => exact (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ R
-  case hd => omega
+  case hd => lia
   case hmem =>
     simp only [depthC, WalkCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     rw [hsp16', memRegion_zero, SepProp.emp_sepConj]
     xent
-  case hal => xnormt; bv_omega
+  case hal => xnormt; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   case hdf => xn hdf
   case hargs =>
     simp only [depthC, TopArgs, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     rw [hsp16', h16n]
-    exact ⟨hwf, har, h32, hve, hml, hst, hslack, hwb, by omega⟩
+    exact ⟨hwf, har, h32, hve, hml, hst, hslack, hwb, by lia⟩
   case hacc =>
     simp only [depthC, WalkAcc, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     rw [hsp16']
-    exact ⟨hB, h56, h532, h928, hW, hSA.below (by omega)⟩
+    exact ⟨hB, h56, h532, h928, hW, hSA.below (by lia)⟩
   case hstk =>
     simp only [Reg64s.get64]
     rw [hsp16']
-    exact (hSA.below (n := 16) (by omega)).guard (by rw [h16n]; omega)
+    exact (hSA.below (n := 16) (by lia)).guard (by rw [h16n]; lia)
   case hend =>
     intro ra' a' s'' hends hm'
     have hg := GiveUpAt.trans (t := t) hends (by xn h14) (by xn h15)
@@ -355,9 +355,9 @@ theorem f_entry {k : Nat} (hk : XInfixAt code k) (hd : depthC.Meets 0 (Kraken.La
       xnormt
       simp only [BitVec.toNat_add, BitVec.toNat_setWidth, BitVec.toNat_ofNat, ConLecheX86.Model.Ind.fuelSlack]
       rw [hres']
-      omega
+      lia
     · simp only [WalkCells]
-      rw [← h14, ← h15, ← hsp, area_top2 x.lo s.regs.rsp.toBitVec (by omega)]
+      rw [← h14, ← h15, ← hsp, area_top2 x.lo s.regs.rsp.toBitVec (by lia)]
       xsep hm
 
 /-- **`ib_walk_fuel` meets its contract** on every host that holds the text at `k`, when `walk_wrap` meets
@@ -366,7 +366,7 @@ theorem walkFuel_meets {k : Nat} (hk : XInfixAt code k)
     (hwrap : wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :
     walkFuelC.Meets 0 (Kraken.Labels.label! "ib_walk_fuel") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (fuelCuts x R ra t).runs_label (fun
     | .entry => f_entry hk (depth_meets hk hwrap) x R ra t)

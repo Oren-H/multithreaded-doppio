@@ -32,7 +32,7 @@ image. -/
 structure NmCtx (L : List (BitVec 8)) (M : Nat) (m : IdImg) (nimg pimg : BitVec 64) (noff pnam : BitVec 32) (r10 : BitVec 64) : Prop where
   /-- a window equal to the last name's image: the last name's id stands there, and the kept handle is its handle -/
   last : ∃ n : Nat, 2 ≤ n ∧ n ≤ 8 ∧ r10 = BitVec.ofNat 64 n - 8#64 ∧ ∀ (o : Nat) (_ : 6 ≤ o) (hL : o + 9 ≤ L.length),
-    L[o - 1]'(by omega) = 0x3A#8 → L[o - 6]'(by omega) ≠ 0#8 → win L (o + n - 8) = pimg →
+    L[o - 1]'(by lia) = 0x3A#8 → L[o - 6]'(by lia) ≠ 0#8 → win L (o + n - 8) = pimg →
       1 ≤ M ∧ HitN (L.drop o) n (M - 1) ∧ pnam = nmAt m (M - 1)
   /-- the next pair of images -/
   next : ∀ r', nextName nimg = some r' → NameSt (M + 1) r' nimg noff
@@ -41,7 +41,7 @@ theorem sext_name {n : Nat} (h2 : 2 ≤ n) (h8 : n ≤ 8) :
     BitVec.signExtend 64 (BitVec.ofInt 32 ((n : Int) - 8)) = BitVec.ofNat 64 n - 8#64 := by
   have h : ∀ n : Nat, n < 9 → 2 ≤ n → BitVec.signExtend 64 (BitVec.ofInt 32 ((n : Int) - 8)) = BitVec.ofNat 64 n - 8#64 := by
     decide
-  exact h n (by omega) h2
+  exact h n (by lia) h2
 
 /-- Between two lines. -/
 theorem NmCtx.of_state {L : List (BitVec 8)} {M : Nat} {m : IdImg} {nimg pimg : BitVec 64} {noff pnam : BitVec 32}
@@ -52,7 +52,7 @@ theorem NmCtx.of_state {L : List (BitVec 8)} {M : Nat} {m : IdImg} {nimg pimg : 
     refine ⟨n, h2, h8, by rw [ho, sext_name h2 h8], ?_⟩
     intro o h6 hL hc hz hw
     obtain ⟨h1, hhit⟩ := (hs L o h6 hL hc hz).2 hw
-    exact ⟨h1, hhit, (hp (hw ▸ HitN_win_ne hhit (by omega) hL)).2⟩
+    exact ⟨h1, hhit, (hp (hw ▸ HitN_win_ne hhit (by lia) hL)).2⟩
   next := by
     intro r' hr
     cases h with
@@ -62,13 +62,13 @@ theorem NmCtx.of_state {L : List (BitVec 8)} {M : Nat} {m : IdImg} {nimg pimg : 
 /-- Without an image of the last name and with the offset -6: the window would begin with a byte that is not 0. -/
 theorem NmCtx.last_none {L : List (BitVec 8)} {M : Nat} {m : IdImg} {pnam : BitVec 32} :
     ∃ n : Nat, 2 ≤ n ∧ n ≤ 8 ∧ (-6#64 : BitVec 64) = BitVec.ofNat 64 n - 8#64 ∧ ∀ (o : Nat) (_ : 6 ≤ o) (hL : o + 9 ≤ L.length),
-      L[o - 1]'(by omega) = 0x3A#8 → L[o - 6]'(by omega) ≠ 0#8 → win L (o + n - 8) = 0#64 →
+      L[o - 1]'(by lia) = 0x3A#8 → L[o - 6]'(by lia) ≠ 0#8 → win L (o + n - 8) = 0#64 →
         1 ≤ M ∧ HitN (L.drop o) n (M - 1) ∧ pnam = nmAt m (M - 1) := by
   refine ⟨2, by decide, by decide, by decide, ?_⟩
   intro o h6 hL _ hz hw
   exfalso
-  have h0 : byteAt (win L (o + 2 - 8)) 0 = (L[o + 2 - 8 + 0]'(by omega)).toNat := byteAt_win (by decide) (by omega)
-  have e : L[o + 2 - 8 + 0]'(by omega) = L[o - 6]'(by omega) := by congr 1
+  have h0 : byteAt (win L (o + 2 - 8)) 0 = (L[o + 2 - 8 + 0]'(by lia)).toNat := byteAt_win (by decide) (by lia)
+  have e : L[o + 2 - 8 + 0]'(by lia) = L[o - 6]'(by lia) := by congr 1
   rw [hw, e] at h0
   exact hz (BitVec.eq_of_toNat_eq (h0.symm.trans (by decide)))
 

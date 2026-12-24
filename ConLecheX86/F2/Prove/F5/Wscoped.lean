@@ -14,7 +14,7 @@ theorem lo32_hdrAt (us : List (BitVec 32)) (h : Nat) : BitVec.setWidth 32 (hdrAt
   simp only [hdrAt, BitVec.toNat_setWidth]
   have := (us.getD h 0#32).isLt
   show (us.getD h 0#32).toNat % 2 ^ 64 % 2 ^ 32 = (us.getD h 0#32).toNat
-  omega
+  lia
 
 /-- **The F_FVAR bit (bit 8 of the header unit) is the store's `hasFV`** (`HdrOK.fv` on `hdrAt`). -/
 theorem rd_fv {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h : Handle} {v : Node}
@@ -61,7 +61,7 @@ theorem node_len {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : 
   have h3 := hok.wf2.top_le
   have h5 := hok.arena.len
   simp only [Handle] at *
-  omega
+  lia
 
 /-- A handle that decodes lies inside the arena units with its header and the next two units. -/
 theorem kid_len {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat} (hd : (st.decodeE h).isSome) :
@@ -69,6 +69,6 @@ theorem kid_len {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : N
   obtain ⟨v, hv⟩ := ConLecheX86.Prove.Store.live_of_decodeE hd
   have h1 := node_len hok hv
   have h2 := ConLecheX86.F2.Prove.F5.Spine.three_le_units (.e v)
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.F5.Wscoped

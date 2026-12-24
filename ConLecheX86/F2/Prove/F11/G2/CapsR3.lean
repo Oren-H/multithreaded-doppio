@@ -72,20 +72,20 @@ theorem r_ctd_pf {k : Nat} (hk : XInfixAt code k) (FA : RO → BitVec 64 → Blo
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 40) % 2 ^ 64 := by
       rw [htsp, BitVec.toNat_add]; rfl
     have := s.regs.rsp.toBitVec.isLt
-    omega
+    lia
   have hts : t.regs.rsp.toBitVec - 40#64 = s.regs.rsp.toBitVec := by rw [htsp]; exact BitVec.add_sub_cancel _ _
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by omega)
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by lia)
   rw [hts] at hsr hsw
   rw [← hr13] at hWD hWD24
   have h40x : WrOK (s.regs.r13.toBitVec + 40#64) 8 := by
-    have := hWD24.sub 16 8 (by omega)
-    rwa [show s.regs.r13.toBitVec + 24#64 + BitVec.ofNat 64 16 = s.regs.r13.toBitVec + 40#64 by bv_omega] at this
+    have := hWD24.sub 16 8 (by lia)
+    rwa [show s.regs.r13.toBitVec + 24#64 + BitVec.ofNat 64 16 = s.regs.r13.toBitVec + 40#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
   have h48x : WrOK (s.regs.r13.toBitVec + 48#64) 8 := by
-    have := hWD24.sub 24 8 (by omega)
-    rwa [show s.regs.r13.toBitVec + 24#64 + BitVec.ofNat 64 24 = s.regs.r13.toBitVec + 48#64 by bv_omega] at this
+    have := hWD24.sub 24 8 (by lia)
+    rwa [show s.regs.r13.toBitVec + 24#64 + BitVec.ofNat 64 24 = s.regs.r13.toBitVec + 48#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
   have h56x : WrOK (s.regs.r13.toBitVec + 56#64) 8 := by
-    have := hWD24.sub 32 8 (by omega)
-    rwa [show s.regs.r13.toBitVec + 24#64 + BitVec.ofNat 64 32 = s.regs.r13.toBitVec + 56#64 by bv_omega] at this
+    have := hWD24.sub 32 8 (by lia)
+    rwa [show s.regs.r13.toBitVec + 24#64 + BitVec.ofNat 64 32 = s.regs.r13.toBitVec + 56#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
   have hnz := ConLecheX86.Prove.F11.G2.Caps.r_ctd_nz a.a.p a.a.i a.a.isRec g.nz
   have hdoneM : Mdl T a g := ⟨hin, hH, hmod, hrep, hgeo, hka, hext, hφ, hext_pk, hrt, hroom⟩
   have hdoneR : Regs T FA nd a t s := ⟨htsp, hrbx, hrbp, hr12, hr13, h14, h15, hdf, hkept, hS, hB,
@@ -101,7 +101,7 @@ theorem r_ctd_pf {k : Nat} (hk : XInfixAt code k) (FA : RO → BitVec 64 → Blo
     · rw [ConLecheX86.Prove.F11.G2.Caps.r_ctd_w0f heta hnz, hrax] at hm
       xsep hm
     · show MB < 2 * MB
-      unfold MB; omega
+      unfold MB; lia
   ·
     rename_i hn1 _ hrec
     have hrec' : a.a.isRec = true := by
@@ -119,12 +119,12 @@ theorem r_ctd_pf {k : Nat} (hk : XInfixAt code k) (FA : RO → BitVec 64 → Blo
     · rw [ConLecheX86.Prove.F11.G2.Caps.r_ctd_w0f heta hnz, hrax] at hm
       xsep hm
     · show MB < 2 * MB
-      unfold MB; omega
+      unfold MB; lia
   rename_i hn1 _ hrec0 _ _ _ _
   have hn1' : g.n = 1 := by
     have := congrArg BitVec.toNat hn1
     simp only [BitVec.toNat_ofNat] at this
-    rw [Nat.mod_eq_of_lt (by omega)] at this
+    rw [Nat.mod_eq_of_lt (by lia)] at this
     exact this
   have hlen1 : (capsA T a g.nz).ctors.length = 1 := by rw [← hn]; exact hn1'
   have hi : a.a.i < a.a.p.members.length := ConLecheX86.Prove.F11.G2.Caps.r_ctd_lt hlen1
@@ -143,7 +143,7 @@ theorem r_ctd_pf {k : Nat} (hk : XInfixAt code k) (FA : RO → BitVec 64 → Blo
   have hma : g.hdr.getD 6 0#64 + s.regs.rbp.toBitVec * 40#64 =
       ConLecheX86.Prove.F11.G2.shMembers g.hdr + BitVec.ofNat 64 (40 * a.a.i) := by
     unfold ConLecheX86.Prove.F11.G2.shMembers; congr 1; apply BitVec.eq_of_toNat_eq
-    rw [BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_ofNat, hrbp]; congr 1; omega
+    rw [BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_ofNat, hrbp]; congr 1; lia
   have heIn' : InRO a.a.R (g.hdr.getD 6 0#64 + s.regs.rbp.toBitVec * 40#64) e := by rw [hma]; exact heIn
   have hre : RdOK (g.hdr.getD 6 0#64 + s.regs.rbp.toBitVec * 40#64) (8 * e.length) := ro_acc hRacc heIn'
   have hel4 : 4 < e.length := by rw [hel]; decide
@@ -168,7 +168,7 @@ theorem r_ctd_pf {k : Nat} (hk : XInfixAt code k) (FA : RO → BitVec 64 → Blo
     · rw [ConLecheX86.Prove.F11.G2.Caps.r_ctd_w0f heta hnz, hrax] at hm
       xsep hm
     · show MB < 2 * MB
-      unfold MB; omega
+      unfold MB; lia
   rename_i hidx0
   have hnidx0 : (a.a.p.members[a.a.i]).nIdx = 0 := by
     rw [← hnidx]; show (BitVec.setWidth 32 (e.getD 1 0#64 >>> 32)).toNat = 0; rw [hidx0]; rfl
@@ -179,10 +179,10 @@ theorem r_ctd_pf {k : Nat} (hk : XInfixAt code k) (FA : RO → BitVec 64 → Blo
     rw [hrec']; exact ConLecheX86.Prove.F11.G2.Caps.r_ctd_eta_yes hi hc1 hnidx0
   obtain ⟨⟨-, -, ⟨-, -, -, -, hFA⟩, -⟩, -⟩ := id hargs
   have harea' : StackArea a.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have := harea.below (n := 48) (by omega)
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 8#64 by rw [htsp]; bv_omega]
+    have := harea.below (n := 48) (by lia)
+    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 8#64 by rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       at this
-  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by omega
+  have hal0 : s.regs.rsp.toBitVec.toNat % 16 = 0 := by lia
   have hφa : g.φ ≤ fuelTop := Nat.le_trans hφ hφt
   xcallK hfl with (⟨a.S, a.B, a.fe, g.x, g.σ, g.φ, false, a.lo, a.lim, ⟨a.a.R, a.a.pa, a.a.p, a.a.i⟩⟩ :
       KArgs T.V FlA) (frame := F1)
@@ -200,7 +200,7 @@ theorem r_ctd_pf {k : Nat} (hk : XInfixAt code k) (FA : RO → BitVec 64 → Blo
   case hn => exact hφa
   case htop => exact hφa
   case hlo => exact hlim
-  case hneed => show a.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show a.lo.toNat + nd + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hacc => exact hka
   case hxacc => exact hRacc
   case harea => exact harea'
@@ -239,7 +239,7 @@ theorem r_ctd_pf {k : Nat} (hk : XInfixAt code k) (FA : RO → BitVec 64 → Blo
       · rw [ConLecheX86.Prove.F11.G2.Caps.r_ctd_w0f heta hnz, hrax] at hm
         xsep hm
       · show MB < 2 * MB
-        unfold MB; omega
+        unfold MB; lia
     ·
       rename_i hne _
       have hne' : ¬(BitVec.setWidth 32 s1.regs.rax.toBitVec &&& 4096#32 = 0#32) := by
@@ -251,7 +251,7 @@ theorem r_ctd_pf {k : Nat} (hk : XInfixAt code k) (FA : RO → BitVec 64 → Blo
       · rw [ConLecheX86.Prove.F11.G2.Caps.r_ctd_w0t heta hnz, hrax] at hm
         xsep hm
       · show MB < 2 * MB
-        unfold MB; omega
+        unfold MB; lia
 
 end Regions
 

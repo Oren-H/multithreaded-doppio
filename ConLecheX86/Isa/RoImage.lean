@@ -38,7 +38,7 @@ theorem BackToBack.tail [Kraken.Labels] {addr : Nat → Int64} {d : Directive} {
     (h : BackToBack addr (d :: ds) j) : BackToBack addr ds (j + 1) := by
   intro i d' hi
   have := h (i + 1) d' (by simpa using hi)
-  rw [show j + 1 + i = j + (i + 1) by omega]
+  rw [show j + 1 + i = j + (i + 1) by lia]
   simpa [Nat.add_assoc] using this
 
 theorem BackToBack.head [Kraken.Labels] {addr : Nat → Int64} {d : Directive} {ds : List Directive} {j : Nat}
@@ -55,7 +55,7 @@ theorem imageFrom_append [Kraken.Labels] (addr : Nat → Int64) :
   | [], ys, j => by rw [List.nil_append, imageFrom_nil, emp_sepConj, List.length_nil, Nat.add_zero]
   | x :: xs, ys, j => by
     rw [List.cons_append, imageFrom_cons, imageFrom_cons, imageFrom_append addr xs ys (j + 1), sepConj_assoc,
-      List.length_cons, show j + 1 + xs.length = j + (xs.length + 1) by omega]
+      List.length_cons, show j + 1 + xs.length = j + (xs.length + 1) by lia]
 
 /-- Directives that sit back to back have one byte list as their image. -/
 theorem imageFrom_run [Kraken.Labels] (addr : Nat → Int64) :
@@ -159,12 +159,12 @@ theorem runBytes_cover [Kraken.Labels] (addr : Nat → Int64) :
     by_cases h0 : m < (dirImage d (addr j)).length
     · exact ⟨0, d, rfl, m, by simpa using h0, by simp⟩
     · obtain ⟨i, d', hi, i', hi', he⟩ :=
-        runBytes_cover addr ds (j + 1) h.tail (m - (dirImage d (addr j)).length) (by omega)
+        runBytes_cover addr ds (j + 1) h.tail (m - (dirImage d (addr j)).length) (by lia)
       refine ⟨i + 1, d', by simpa using hi, i', ?_, ?_⟩
-      · rw [show j + (i + 1) = j + 1 + i by omega]; exact hi'
-      · rw [show j + (i + 1) = j + 1 + i by omega, ← he, h.head, BitVec.toNat_add, BitVec.toNat_ofNat,
+      · rw [show j + (i + 1) = j + 1 + i by lia]; exact hi'
+      · rw [show j + (i + 1) = j + 1 + i by lia, ← he, h.head, BitVec.toNat_add, BitVec.toNat_ofNat,
           Nat.mod_add_mod]
-        omega
+        lia
 
 /-- The first `n` bytes of a run of the `.rodata` are readable. -/
 theorem rdOK_run [Host] {code ro : Program} {k0 k1 : Nat} {a : CallArgs} {t : MachineData} (hro : Code ro k1)
@@ -173,7 +173,7 @@ theorem rdOK_run [Host] {code ro : Program} {k0 k1 : Nat} {a : CallArgs} {t : Ma
     @RdOK (xhostOf code ro k0 k1 a t) (Host.addrOf (k1 + pre.length)).toBitVec n := by
   intro m hm
   have hb := backToBack_ro hro hdata pre.length hsplit rfl
-  obtain ⟨i, d, hi, i', hi', he⟩ := runBytes_cover _ run pre.length hb m (by omega)
+  obtain ⟨i, d, hi, i', hi', he⟩ := runBytes_cover _ run pre.length hb m (by lia)
   have hro' : ro[pre.length + i]? = some d := by
     rw [hsplit, List.append_assoc, List.getElem?_append_right (Nat.le_add_right _ _), Nat.add_sub_cancel_left,
       List.getElem?_append_left (by

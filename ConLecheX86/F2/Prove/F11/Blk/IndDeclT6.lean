@@ -79,16 +79,16 @@ theorem slotsBack {lo r : BitVec 64} {a b c : BitVec 64} (hlo : lo.toNat ≤ r.t
   have hrl := r.isLt
   have h24 : (r + 24#64).toNat = r.toNat + 24 := by
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
+    lia
   have hsplit : memRegion lo (r.toNat + 24 - lo.toNat)
       = memRegion lo (r.toNat - lo.toNat) ∗ memRegion r 24 := by
-    rw [show r.toNat + 24 - lo.toNat = (r.toNat - lo.toNat) + 24 from by omega,
-      memRegion_split lo (r.toNat - lo.toNat) 24 (by omega),
-      show lo + BitVec.ofNat 64 (r.toNat - lo.toNat) = r from by bv_omega]
+    rw [show r.toNat + 24 - lo.toNat = (r.toNat - lo.toNat) + 24 from by lia,
+      memRegion_split lo (r.toNat - lo.toNat) 24 (by lia),
+      show lo + BitVec.ofNat 64 (r.toNat - lo.toNat) = r from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   rw [h24, hsplit, show (24 : Nat) = 8 + (8 + 8) from rfl, memRegion_split _ 8 _ (by decide),
     memRegion_split _ 8 8 (by decide),
     show r + BitVec.ofNat 64 8 = r + 8#64 from rfl,
-    show r + 8#64 + BitVec.ofNat 64 8 = r + 16#64 from by bv_omega]
+    show r + 8#64 + BitVec.ofNat 64 8 = r + 16#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   refine entails_trans (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono
     (pointsTo64_memRegion _ _) (sepConj_mono_left (pointsTo64_memRegion _ _)))) ?_
   xent

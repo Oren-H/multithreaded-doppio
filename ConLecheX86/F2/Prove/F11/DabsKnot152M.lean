@@ -151,7 +151,7 @@ theorem fixTa_ofM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (L : 
       rw [hdi]; exact he32
     · exact hhl
     · show y.lo.toNat + 48 + dm ≤ y.lim.toNat
-      omega
+      lia
     · show y.lo.toNat + 64 ≤ t.noMem.regs.rsp.toBitVec.toNat
       exact hneed
   ·

@@ -144,16 +144,16 @@ theorem region48 (r : BitVec 64) :
     show (32 : Nat) = 8 + 24 from rfl, memRegion_split _ 8 24 (by decide),
     show (24 : Nat) = 8 + 16 from rfl, memRegion_split _ 8 16 (by decide),
     show (16 : Nat) = 8 + 8 from rfl, memRegion_split _ 8 8 (by decide)]
-  have e1 : r - BitVec.ofNat 64 (8 + (8 + (8 + (8 + (8 + 8))))) = r - 48#64 := by bv_omega
-  have e2 : r - BitVec.ofNat 64 (8 + (8 + (8 + (8 + (8 + 8))))) + BitVec.ofNat 64 8 = r - 40#64 := by bv_omega
+  have e1 : r - BitVec.ofNat 64 (8 + (8 + (8 + (8 + (8 + 8))))) = r - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e2 : r - BitVec.ofNat 64 (8 + (8 + (8 + (8 + (8 + 8))))) + BitVec.ofNat 64 8 = r - 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e3 : r - BitVec.ofNat 64 (8 + (8 + (8 + (8 + (8 + 8))))) + BitVec.ofNat 64 8 + BitVec.ofNat 64 8 =
-      r - 32#64 := by bv_omega
+      r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e4 : r - BitVec.ofNat 64 (8 + (8 + (8 + (8 + (8 + 8))))) + BitVec.ofNat 64 8 + BitVec.ofNat 64 8 +
-      BitVec.ofNat 64 8 = r - 24#64 := by bv_omega
+      BitVec.ofNat 64 8 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e5 : r - BitVec.ofNat 64 (8 + (8 + (8 + (8 + (8 + 8))))) + BitVec.ofNat 64 8 + BitVec.ofNat 64 8 +
-      BitVec.ofNat 64 8 + BitVec.ofNat 64 8 = r - 16#64 := by bv_omega
+      BitVec.ofNat 64 8 + BitVec.ofNat 64 8 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e6 : r - BitVec.ofNat 64 (8 + (8 + (8 + (8 + (8 + 8))))) + BitVec.ofNat 64 8 + BitVec.ofNat 64 8 +
-      BitVec.ofNat 64 8 + BitVec.ofNat 64 8 + BitVec.ofNat 64 8 = r - 8#64 := by bv_omega
+      BitVec.ofNat 64 8 + BitVec.ofNat 64 8 + BitVec.ofNat 64 8 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e6, e5, e4, e3, e2, e1]
 
 /-- The frame of four pushes, the pad and a return cell, given back to the stack area. -/
@@ -173,7 +173,7 @@ inductive Cut | entry
 /-- An H slot `i < 4096` may be read (4 bytes at `S + 8192 + 4 i`). -/
 theorem hslot {r : BitVec 64} (h : RdOK (r + 8192#64) (4 * 4096)) (i : Nat) (hi : i < 4096) :
     RdOK (r + BitVec.ofNat 64 (8192 + 4 * i)) 4 := by
-  have := h.sub (4 * i) 4 (by omega)
+  have := h.sub (4 * i) 4 (by lia)
   rwa [show r + 8192#64 + BitVec.ofNat 64 (4 * i) = r + BitVec.ofNat 64 (8192 + 4 * i) by
     rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]] at this
 

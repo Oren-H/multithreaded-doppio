@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Compose.Bridge.RfvKCallees
 import ConLecheX86.F2.Compose.Bridge.WTgParts
 import ConLecheX86.F2.Compose.Bridge.B11Makers
@@ -68,18 +68,18 @@ variable [XHost]
 /-- **The cycle's callee bundle at its own view**, from the makers' routine theorems at their placements. -/
 theorem rfv_cycle_callees [ConLecheX86.F2.Prove.Store.MkApp.FarOK]
     {k_app k_lam k_pi k_let k_proj k_sort k_const k_fvar k_lzero k_appn k_wrap k_gf : Nat}
-    (p_st_mk_app : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_app k_app)
-    (p_st_mk_lam : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lam k_lam)
-    (p_st_mk_pi : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_pi k_pi)
-    (p_st_mk_let : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_let k_let)
-    (p_st_mk_proj : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_proj k_proj)
-    (p_st_mk_sort : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_sort k_sort)
-    (p_st_mk_const : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_const k_const)
-    (p_st_mk_fvar : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_fvar k_fvar)
-    (p_st_mk_lzero : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lzero k_lzero)
-    (p_mk_app_n : XInfixAt ConLecheX86.Text.Version26.fn.mk_app_n k_appn)
+    (p_st_mk_app : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_app k_app)
+    (p_st_mk_lam : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lam k_lam)
+    (p_st_mk_pi : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_pi k_pi)
+    (p_st_mk_let : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_let k_let)
+    (p_st_mk_proj : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_proj k_proj)
+    (p_st_mk_sort : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_sort k_sort)
+    (p_st_mk_const : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_const k_const)
+    (p_st_mk_fvar : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_fvar k_fvar)
+    (p_st_mk_lzero : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lzero k_lzero)
+    (p_mk_app_n : XInfixAt ConLecheX86.Text.Version29.fn.mk_app_n k_appn)
     (p_walk_wrap : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap k_wrap)
-    (p_st_gen_fix : XInfixAt ConLecheX86.Text.Version26.fn.st_gen_fix k_gf)
+    (p_st_gen_fix : XInfixAt ConLecheX86.Text.Version29.fn.st_gen_fix k_gf)
     (i0 : ConLecheX86.Prove.Store.StoreTImg) (st0 : Store) (dg : Nat)
     (hdg64 : dg + 32 < 2 ^ 64) (hdg32 : dg + 32 < 2 ^ 32) :
     ConLecheX86.F2.Prove.F11.Rfv.RfvCallees (ConLecheX86.F2.Compose.Bridge.RfvK.rfvV i0 st0) (dg + 32) := by
@@ -108,20 +108,20 @@ theorem rfv_cycle_callees [ConLecheX86.F2.Prove.Store.MkApp.FarOK]
     (ConLecheX86.F2.Prove.Walk.Wrap.walk_wrap_meets_f2 p_walk_wrap) hdg32
 
 theorem ib_replace_fvars_closed_of [ConLecheX86.F2.Prove.Store.MkApp.FarOK]
-    {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.ib_replace_fvars k)
+    {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.ib_replace_fvars k)
     {k_app k_lam k_pi k_let k_proj k_sort k_const k_fvar k_lzero k_appn k_wrap k_gf : Nat}
-    (p_st_mk_app : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_app k_app)
-    (p_st_mk_lam : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lam k_lam)
-    (p_st_mk_pi : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_pi k_pi)
-    (p_st_mk_let : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_let k_let)
-    (p_st_mk_proj : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_proj k_proj)
-    (p_st_mk_sort : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_sort k_sort)
-    (p_st_mk_const : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_const k_const)
-    (p_st_mk_fvar : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_fvar k_fvar)
-    (p_st_mk_lzero : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lzero k_lzero)
-    (p_mk_app_n : XInfixAt ConLecheX86.Text.Version26.fn.mk_app_n k_appn)
+    (p_st_mk_app : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_app k_app)
+    (p_st_mk_lam : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lam k_lam)
+    (p_st_mk_pi : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_pi k_pi)
+    (p_st_mk_let : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_let k_let)
+    (p_st_mk_proj : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_proj k_proj)
+    (p_st_mk_sort : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_sort k_sort)
+    (p_st_mk_const : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_const k_const)
+    (p_st_mk_fvar : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_fvar k_fvar)
+    (p_st_mk_lzero : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lzero k_lzero)
+    (p_mk_app_n : XInfixAt ConLecheX86.Text.Version29.fn.mk_app_n k_appn)
     (p_walk_wrap : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap k_wrap)
-    (p_st_gen_fix : XInfixAt ConLecheX86.Text.Version26.fn.st_gen_fix k_gf)
+    (p_st_gen_fix : XInfixAt ConLecheX86.Text.Version29.fn.st_gen_fix k_gf)
     (i0 : ConLecheX86.Prove.Store.StoreTImg) (st0 : Store) (dg : Nat)
     (hdg64 : dg + 32 < 2 ^ 64) (hdg32 : dg + 32 < 2 ^ 32) (dd : Nat) :
     (ConLecheX86.F2.Prove.F11.Rfv.rfvTopC (ConLecheX86.F2.Compose.Bridge.RfvK.rfvV i0 st0) (dg + 32) dd).Meets

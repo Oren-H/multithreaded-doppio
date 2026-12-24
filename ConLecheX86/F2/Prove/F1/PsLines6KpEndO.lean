@@ -31,7 +31,7 @@ theorem wob_low16 {bs : List (BitVec 8)} : BitVec.setWidth 16 (wordOfBytes .W64 
   simp only [Width.bits, BitVec.ofInt_natCast]
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 set_option maxHeartbeats 4000000 in
 /-- **A line of another kind follows**, or none: the way out by `ps_lines__step`. -/
@@ -44,8 +44,8 @@ theorem kp_oth {k : Nat} (hk : XInfixAt lcode k) (LG : LGT) (hLG : LGKeep LG)
   obtain ⟨h0, hT, ⟨hwP, hnl, hdx⟩, hv3, hdi, ⟨hwD, hax⟩, hcT, hcB⟩ := hpre
   have h14 : s.regs.r14 = t.regs.r14 := h0.core.2.2.1
   have hLA : LinesAt x.ls x.L := h0.core.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  have h10 := h0.r10n (by omega) (by omega)
-  have hrm := in_bytes hLA h0.lt (win_prefix hLA h0.lt hnl hwP) (show 64 ≤ 64 by omega)
+  have h10 := h0.r10n (by lia) (by lia)
+  have hrm := in_bytes hLA h0.lt (win_prefix hLA h0.lt hnl hwP) (show 64 ≤ 64 by lia)
   clear hmem
   dsimp only [KpCut.g, KpCut.q]
   xstep 3
@@ -55,18 +55,18 @@ theorem kp_oth {k : Nat} (hk : XInfixAt lcode k) (LG : LGT) (hLG : LGKeep LG)
     · exact hm
   rename_i hc
   have hw2 : Win (bytesU x.L) (off x.ls j + P.length + 7 + n) (kEnd1 ++ [10]) := by
-    refine win_cmp (w := .W16) (n := 2) (v := 2685#16) (by omega) rfl rfl ?_ (by decide)
+    refine win_cmp (w := .W16) (n := 2) (v := 2685#16) (by lia) rfl rfl ?_ (by decide)
     rw [← hc, hax, wob_low16, List.take_take]
     rfl
-  obtain ⟨hoff, hl, nm, hL⟩ := pi_whole h0 (by omega) (by omega) hT hnl hwP hwD hw2 hv3 (h0.cov hcT) (h0.cov hcB)
+  obtain ⟨hoff, hl, nm, hL⟩ := pi_whole h0 (by lia) (by lia) hT hnl hwP hwD hw2 hv3 (h0.cov hcT) (h0.cov hcB)
   have hbx : s.regs.rdx.toBitVec + s.regs.r10.toBitVec + 41#64 = lpAt x j (P.length + n + 9) :=
-    (end_adr (c := 41) hdx h10 (by omega)).trans (lpAt_eq (by omega))
+    (end_adr (c := 41) hdx h10 (by lia)).trans (lpAt_eq (by lia))
   xstep 1
   refine lmP_made hLG hV (hL _ hdi hbx rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl rfl) fun s1 p' q' e1 e2 hM => ?_
   have e1' : s1.regs.rsp = s.regs.rsp := e1
   show wpS _ _ _ s1 (Satisfies (LoopMem dc x _ ra t _ g s.regs.rsp.toBitVec))
   rw [← e1']
-  refine lmStep hM (by omega) (by omega) fun s2 q2 e3 e4 hR hC => ?_
+  refine lmStep hM (by lia) (by lia) fun s2 q2 e3 e4 hR hC => ?_
   rw [← e3]
   xrun hk stops ["ps_lines__step"]
   exact exit_end fun m hm => hS p' q2 g _ hR hC (lp_mem h6 h8 hm)

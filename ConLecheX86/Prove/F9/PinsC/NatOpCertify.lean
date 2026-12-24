@@ -101,9 +101,9 @@ theorem words_region (a : BitVec 64) (ws : List (BitVec 64)) (h : 8 * ws.length 
   | nil => rw [pointsToWords64_nil, List.length_nil, Nat.mul_zero, memRegion_zero]; exact entails_refl _
   | cons w ws ih =>
     simp only [List.length_cons] at h ⊢
-    rw [pointsToWords64_cons, show 8 * (ws.length + 1) = 8 + 8 * ws.length by omega,
-      memRegion_split a 8 (8 * ws.length) (by omega)]
-    exact sepConj_mono (pointsTo64_memRegion _ _) (ih _ (by omega))
+    rw [pointsToWords64_cons, show 8 * (ws.length + 1) = 8 + 8 * ws.length by lia,
+      memRegion_split a 8 (8 * ws.length) (by lia)]
+    exact sepConj_mono (pointsTo64_memRegion _ _) (ih _ (by lia))
 
 theorem cells_words (a : BitVec 64) (k : Nat) :
     cells a k ⊢ ∃∗ ws : List (BitVec 64), ⌜ws.length = k⌝ ∗ (a ↦₆₄* ws) := by
@@ -152,13 +152,13 @@ theorem core_trans {C : CoreI} {σ0 σ σ' : DS C} (h1 : σ = { σ0 with core :=
 
 omit [XHost] in
 theorem lo_half (w : BitVec 64) : (BitVec.setWidth 64 (w.setWidth 32)).toNat = w.toNat % 2 ^ 32 := by
-  simp only [BitVec.toNat_setWidth]; omega
+  simp only [BitVec.toNat_setWidth]; lia
 
 omit [XHost] in
 theorem hi_half (w : BitVec 64) : (BitVec.setWidth 64 ((w >>> 32).setWidth 32)).toNat = w.toNat / 2 ^ 32 := by
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight]
   have := w.isLt
-  rw [Nat.shiftRight_eq_div_pow]; omega
+  rw [Nat.shiftRight_eq_div_pow]; lia
 
 omit [XHost] in
 theorem getD_mem {ps : List (Handle × Handle)} {e : Nat} (he : e < ps.length) : ps.getD e (0, 0) ∈ ps := by
@@ -179,7 +179,7 @@ theorem putW_pair (w0 : BitVec 64) (u0 u1 : BitVec 32) :
   have hw := w0.isLt
   simp only [Nat.mul_zero, Nat.pow_zero, Nat.mod_one, Nat.mul_one, Nat.zero_add] at h1 h2
   simp only [Nat.reduceMul, Nat.reduceAdd, Nat.reducePow] at h1 h2 hP h0 h1' hw ⊢
-  constructor <;> omega
+  constructor <;> lia
 
 omit [XHost] in
 /-- The frame after the pair `(a, b)` is stored at index `ps.length`. -/
@@ -190,15 +190,15 @@ theorem frameOK_snoc {fw : List (BitVec 64)} {ps : List (Handle × Handle)} (h :
   refine ⟨by rw [List.length_set, hl], fun i hi => ?_⟩
   rw [List.length_append, List.length_singleton] at hi
   rcases Nat.lt_or_ge i ps.length with hlt | hge
-  · have hne : ps.length ≠ i := by omega
+  · have hne : ps.length ≠ i := by lia
     have := hf i hlt
     simp only [List.getD_eq_getElem?_getD] at this ⊢
     rw [List.getElem?_set_ne hne, List.getElem?_append_left hlt]
     exact this
-  · have he : i = ps.length := by omega
+  · have he : i = ps.length := by lia
     subst he
     simp only [List.getD_eq_getElem?_getD]
-    rw [List.getElem?_set_self (by omega), Option.getD_some, List.getElem?_append_right (Nat.le_refl _),
+    rw [List.getElem?_set_self (by lia), Option.getD_some, List.getElem?_append_right (Nat.le_refl _),
       Nat.sub_self]
     simp only [List.getElem?_cons_zero, Option.getD_some]
     obtain ⟨h1, h2⟩ := putW_pair (fw.getD ps.length 0#64) u0 u1
@@ -217,7 +217,7 @@ theorem pack_lo (u0 u1 : BitVec 32) :
   apply BitVec.eq_of_toNat_eq
   have h0 := u0.isLt; have h1 := u1.isLt
   rw [BitVec.extractLsb'_toNat, BitVec.toNat_ofNat, Nat.shiftRight_zero]
-  have e : (u0.toNat + u1.toNat * 2 ^ 32) % 2 ^ 64 = u0.toNat + u1.toNat * 2 ^ 32 := Nat.mod_eq_of_lt (by omega)
+  have e : (u0.toNat + u1.toNat * 2 ^ 32) % 2 ^ 64 = u0.toNat + u1.toNat * 2 ^ 32 := Nat.mod_eq_of_lt (by lia)
   rw [e, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt h0]
 
 omit [XHost] in
@@ -226,7 +226,7 @@ theorem pack_hi (u0 u1 : BitVec 32) :
   apply BitVec.eq_of_toNat_eq
   have h0 := u0.isLt; have h1 := u1.isLt
   rw [BitVec.extractLsb'_toNat, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]
-  have e : (u0.toNat + u1.toNat * 2 ^ 32) % 2 ^ 64 = u0.toNat + u1.toNat * 2 ^ 32 := Nat.mod_eq_of_lt (by omega)
+  have e : (u0.toNat + u1.toNat * 2 ^ 32) % 2 ^ 64 = u0.toNat + u1.toNat * 2 ^ 32 := Nat.mod_eq_of_lt (by lia)
   rw [e, Nat.add_mul_div_right _ _ (by decide), Nat.div_eq_of_lt h0, Nat.zero_add, Nat.mod_eq_of_lt h1]
 
 omit [XHost] in
@@ -236,9 +236,9 @@ theorem words32_pack (a : BitVec 64) (us : List (BitVec 32)) (h : us.length % 2 
   | case1 u0 u1 rest ih =>
     simp only [List.length_cons] at h
     rw [X86WP.Heap.pointsToWords32_cons, X86WP.Heap.pointsToWords32_cons, pack, pointsToWords64_cons,
-      pointsTo64_halves, pack_lo, pack_hi, ← ih (a + 8#64) (by omega), sepConj_assoc]
+      pointsTo64_halves, pack_lo, pack_hi, ← ih (a + 8#64) (by lia), sepConj_assoc]
     congr 3
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   | case2 us hne =>
     cases us with
     | nil => rfl
@@ -250,7 +250,7 @@ theorem words32_pack (a : BitVec 64) (us : List (BitVec 32)) (h : us.length % 2 
 omit [XHost] in
 theorem pack_length (us : List (BitVec 32)) : (pack us).length = us.length / 2 := by
   induction us using pack.induct with
-  | case1 u0 u1 rest ih => simp only [pack, List.length_cons, ih]; omega
+  | case1 u0 u1 rest ih => simp only [pack, List.length_cons, ih]; lia
   | case2 us hne =>
     cases us with
     | nil => rfl
@@ -268,12 +268,12 @@ theorem pack_getD (us : List (BitVec 32)) (m : Nat) (hm : 2 * m + 1 < us.length)
     | zero =>
       have := u0.isLt; have := u1.isLt
       simp only [pack, List.getD_cons_zero, Nat.mul_zero, Nat.zero_add, List.getD_cons_succ, BitVec.toNat_ofNat]
-      omega
+      lia
     | succ m =>
       simp only [List.length_cons] at hm
-      rw [show 2 * (m + 1) = 2 * m + 1 + 1 by omega]
+      rw [show 2 * (m + 1) = 2 * m + 1 + 1 by lia]
       simp only [pack, List.getD_cons_succ]
-      exact ih m (by omega)
+      exact ih m (by lia)
   | case2 us hne =>
     cases us with
     | nil => simp at hm
@@ -292,9 +292,9 @@ theorem words32_window (a : BitVec 64) (hs : List (BitVec 32)) (b n : Nat) (h : 
     rw [← List.drop_drop, List.take_append_drop, List.take_append_drop]
   conv => lhs; rw [hsplit]
   rw [X86WP.Heap.WordList.words32_append, X86WP.Heap.WordList.words32_append,
-    List.length_take_of_le (by omega), List.length_take_of_le (by rw [List.length_drop]; omega), hw,
-    words32_pack w ((hs.drop b).take (2 * n)) (by rw [List.length_take_of_le (by rw [List.length_drop]; omega)]; omega),
-    show 4 * (2 * n) = 8 * n by omega]
+    List.length_take_of_le (by lia), List.length_take_of_le (by rw [List.length_drop]; lia), hw,
+    words32_pack w ((hs.drop b).take (2 * n)) (by rw [List.length_take_of_le (by rw [List.length_drop]; lia)]; lia),
+    show 4 * (2 * n) = 8 * n by lia]
 
 omit [XHost] in
 theorem words64_window (a : BitVec 64) (ws : List (BitVec 64)) (i n : Nat) (h : i + n ≤ ws.length)
@@ -304,8 +304,8 @@ theorem words64_window (a : BitVec 64) (ws : List (BitVec 64)) (i n : Nat) (h : 
   have hsplit : ws = ws.take i ++ ((ws.drop i).take n ++ ws.drop (i + n)) := by
     rw [← List.drop_drop, List.take_append_drop, List.take_append_drop]
   conv => lhs; rw [hsplit]
-  rw [WordList.words_append, WordList.words_append, List.length_take_of_le (by omega),
-    List.length_take_of_le (by rw [List.length_drop]; omega), hw]
+  rw [WordList.words_append, WordList.words_append, List.length_take_of_le (by lia),
+    List.length_take_of_le (by rw [List.length_drop]; lia), hw]
 
 omit [XHost] in
 theorem nodeE_of_decodeE {st : Store} {h : Handle} {e : Expr} (hd : st.decodeE h = some e) :

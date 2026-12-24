@@ -52,7 +52,7 @@ theorem r_msecond (hside : sideC.Meets (Kraken.Labels.label! "lvl_nf_side")) (hh
   refine wpS_callP hside (⟨x.toAr, v.toNat, a, c⟩ : SideA) lo
     (F := ((s.regs.rsp.toBitVec + 72#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 64#64) ↦₆₄ t.regs.rbx.toBitVec) ∗ (s.regs.rsp.toBitVec ↦₃₂ v) ∗ memRegion (s.regs.rsp.toBitVec + 4#64) 4 ∗
       ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ At (x.F + 33096#64) (σ.pool.length + acc.length)) ∗ memRegion (s.regs.rsp.toBitVec + 16#64) 48 ∗ FrM x.F f ∗ R)
-    ?_ hdf hsa (by show lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; omega) ⟨har, h15, wide32 v, hv⟩ ?_
+    ?_ hdf hsa (by show lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; lia) ⟨har, h15, wide32 v, hv⟩ ?_
   · show _ ⊢ _ ∗ (X86WP.Heap.pointsToWords32 x.B x.us ∗ _)
     unfold FrM
     xent
@@ -71,7 +71,7 @@ theorem r_msecond (hside : sideC.Meets (Kraken.Labels.label! "lvl_nf_side")) (hh
   have hlt2 := side_lt a c
   have hdq : x.st.decodeL (BitVec.setWidth 64 (BitVec.setWidth 32 s1.regs.rdx.toBitVec)).toNat = some (side a c).2 := by rw [narrow_wide hq32]; exact gq'
   obtain ⟨hlen, htg⟩ := lv_tag har.wf har.ar hdq
-  have hj : (BitVec.setWidth 64 (BitVec.setWidth 32 s1.regs.rdx.toBitVec)).toNat < x.us.length := by omega
+  have hj : (BitVec.setWidth 64 (BitVec.setWidth 32 s1.regs.rdx.toBitVec)).toNat < x.us.length := by lia
   have hst := hG.st
   have hok := hG.ok
   have hpl := hok.pool
@@ -79,7 +79,7 @@ theorem r_msecond (hside : sideC.Meets (Kraken.Labels.label! "lvl_nf_side")) (hh
   refine wpS_callP hhave ({ toGetA := ⟨x.F, x.st, f.bits, f.tab, σ.memo, s1.regs.rax.toBitVec.toNat, (side a c).1⟩, B := x.B, us := x.us, p := σ.pool.length } : HaveA) lo
     (F := ((s.regs.rsp.toBitVec + 72#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 64#64) ↦₆₄ t.regs.rbx.toBitVec) ∗ (s.regs.rsp.toBitVec ↦₃₂ BitVec.setWidth 32 s1.regs.rdx.toBitVec) ∗
       memRegion (s.regs.rsp.toBitVec + 4#64) 4 ∗ ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ At (x.F + 33096#64) (σ.pool.length + acc.length)) ∗ memRegion (s.regs.rsp.toBitVec + 16#64) 48 ∗ Limits x.F ∗ ((x.F + 288#64) ↦₃₂ f.left) ∗ ((x.F + 292#64) ↦₃₂ f.dep) ∗ ((x.F + 296#64) ↦₃₂ f.np) ∗ ((x.F + 33096#64) ↦₆₄* f.W) ∗ R)
-    ?_ rfl hsa (by show lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; omega) ⟨⟨hE.fr, hbpF, narrow_wide hp32, har.wf, gp', hst.tab⟩, har, h15, r12'⟩ ?_
+    ?_ rfl hsa (by show lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; lia) ⟨⟨hE.fr, hbpF, narrow_wide hp32, har.wf, gp', hst.tab⟩, har, h15, r12'⟩ ?_
   · show _ ⊢ _ ∗ ((X86WP.Heap.pointsToWords32 x.B x.us ∗ Tab x.F f.bits f.tab) ∗ _)
     xent
   rintro - s2 ⟨k12, k13, hfd⟩
@@ -101,7 +101,7 @@ theorem r_msecond (hside : sideC.Meets (Kraken.Labels.label! "lvl_nf_side")) (hh
       unfold BM sndL FrM
       rw [← hsp]
       xsep hm
-    · show 0 < 40000 + sizeOf (Level.max a c); omega
+    · show 0 < 40000 + sizeOf (Level.max a c); lia
   | some r =>
     rw [hlk] at hfd' hh
     have hin := have_in hok hlk
@@ -112,7 +112,7 @@ theorem r_msecond (hside : sideC.Meets (Kraken.Labels.label! "lvl_nf_side")) (hh
     refine wpS_callP hadd (⟨x.F, f.W, σ.pool.length, acc.length, r.1, r.2, none, b⟩ : AddA) lo
       (F := ((s.regs.rsp.toBitVec + 72#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 64#64) ↦₆₄ t.regs.rbx.toBitVec) ∗ (s.regs.rsp.toBitVec ↦₃₂ BitVec.setWidth 32 s1.regs.rdx.toBitVec) ∗
       memRegion (s.regs.rsp.toBitVec + 4#64) 4 ∗ ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ At (x.F + 33096#64) (σ.pool.length + acc.length)) ∗ memRegion (s.regs.rsp.toBitVec + 16#64) 48 ∗ Tab x.F f.bits f.tab ∗ ((x.F + 288#64) ↦₃₂ f.left) ∗ ((x.F + 292#64) ↦₃₂ f.dep) ∗ ((x.F + 296#64) ↦₃₂ f.np) ∗ X86WP.Heap.pointsToWords32 x.B x.us ∗ R)
-      ?_ rfl hsa (by show lo.toNat + 56 + 8 ≤ s.regs.rsp.toBitVec.toNat; omega)
+      ?_ rfl hsa (by show lo.toNat + 56 + 8 ≤ s.regs.rsp.toBitVec.toNat; lia)
       ⟨hE.fr, hL.W, hbpF, q12, rfl, hfd'.1, hfd'.2, hbpF, hroom, hin.1, hin.2, fun i h => (by cases h), q13⟩ ?_
     · show _ ⊢ _ ∗ ((Limits x.F ∗ ((x.F + 33096#64) ↦₆₄* f.W)) ∗ _)
       xent
@@ -136,7 +136,7 @@ theorem r_msecond (hside : sideC.Meets (Kraken.Labels.label! "lvl_nf_side")) (hh
         unfold BM sndL FrM
         rw [← hsp]
         xsep hm
-      · show 0 < 40000 + sizeOf (Level.max a c); omega
+      · show 0 < 40000 + sizeOf (Level.max a c); lia
     | some q =>
       obtain ⟨M, bM⟩ := q
       rw [ha] at hans
@@ -154,7 +154,7 @@ theorem r_msecond (hside : sideC.Meets (Kraken.Labels.label! "lvl_nf_side")) (hh
         have hm2 := (tag_max _).mp h1
         obtain ⟨a', c', hac⟩ := isMax_eq hm2
         xcut (.mSecond { f with W := W1 } σ (BitVec.setWidth 32 s1.regs.rdx.toBitVec) a' c' M bM)
-        · refine ⟨hE, ⟨⟨hsp, hG.rbp, hG.r15, hG.r14, rfl⟩, hG.rbx, p12, p13, Nat.le_trans hbM hble, hst1, hok, hG.new⟩, ?_, by rw [← hac]; omega, Nat.le_of_lt hMl, hMp, ?_⟩
+        · refine ⟨hE, ⟨⟨hsp, hG.rbp, hG.r15, hG.r14, rfl⟩, hG.rbx, p12, p13, Nat.le_trans hbM hble, hst1, hok, hG.new⟩, ?_, by rw [← hac]; lia, Nat.le_of_lt hMl, hMp, ?_⟩
           · rw [narrow32 hq32, gq', hac]
           · rw [hrun, second_max, hh']
             dsimp only
@@ -165,7 +165,7 @@ theorem r_msecond (hside : sideC.Meets (Kraken.Labels.label! "lvl_nf_side")) (hh
           rw [← hsp, ← h15, ← hax]
           xsep hm
         · show 40000 + sizeOf (Level.max a' c') < 40000 + sizeOf (Level.max a c)
-          rw [← hac]; omega
+          rw [← hac]; lia
       ·
         rename_i h1
         rw [htg] at h1
@@ -174,7 +174,7 @@ theorem r_msecond (hside : sideC.Meets (Kraken.Labels.label! "lvl_nf_side")) (hh
         refine wpS_callP hhave ({ toGetA := ⟨x.F, x.st, f.bits, f.tab, σ.memo, (BitVec.setWidth 64 (BitVec.setWidth 32 s1.regs.rdx.toBitVec)).toNat, (side a c).2⟩, B := x.B, us := x.us, p := σ.pool.length } : HaveA) lo
           (F := ((s.regs.rsp.toBitVec + 72#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 64#64) ↦₆₄ t.regs.rbx.toBitVec) ∗ (s.regs.rsp.toBitVec ↦₃₂ BitVec.setWidth 32 s1.regs.rdx.toBitVec) ∗
       memRegion (s.regs.rsp.toBitVec + 4#64) 4 ∗ ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ s3.regs.rax.toBitVec) ∗ memRegion (s.regs.rsp.toBitVec + 16#64) 48 ∗ Limits x.F ∗ ((x.F + 288#64) ↦₃₂ f.left) ∗ ((x.F + 292#64) ↦₃₂ f.dep) ∗ ((x.F + 296#64) ↦₃₂ f.np) ∗ ((x.F + 33096#64) ↦₆₄* W1) ∗ R)
-          ?_ rfl hsa (by show lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; omega) ⟨⟨hE.fr, hbpF, rfl, har.wf, hdq, hst.tab⟩, har, h15, p12⟩ ?_
+          ?_ rfl hsa (by show lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; lia) ⟨⟨hE.fr, hbpF, rfl, har.wf, hdq, hst.tab⟩, har, h15, p12⟩ ?_
         · show _ ⊢ _ ∗ ((X86WP.Heap.pointsToWords32 x.B x.us ∗ Tab x.F f.bits f.tab) ∗ _)
           xent
         rintro - s4 ⟨k12, k13, hfd⟩
@@ -196,7 +196,7 @@ theorem r_msecond (hside : sideC.Meets (Kraken.Labels.label! "lvl_nf_side")) (hh
             unfold BM sndL FrM
             rw [← hsp]
             xsep hm
-          · show 0 < 40000 + sizeOf (Level.max a c); omega
+          · show 0 < 40000 + sizeOf (Level.max a c); lia
         | some r' =>
           rw [hlkb] at hfd' hhb
           have hinb := have_in hok hlkb
@@ -207,7 +207,7 @@ theorem r_msecond (hside : sideC.Meets (Kraken.Labels.label! "lvl_nf_side")) (hh
           refine wpS_callP hadd (⟨x.F, W1, σ.pool.length, M.length, r'.1, r'.2, none, bM⟩ : AddA) lo
             (F := ((s.regs.rsp.toBitVec + 72#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 64#64) ↦₆₄ t.regs.rbx.toBitVec) ∗ (s.regs.rsp.toBitVec ↦₃₂ BitVec.setWidth 32 s1.regs.rdx.toBitVec) ∗
       memRegion (s.regs.rsp.toBitVec + 4#64) 4 ∗ ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ s3.regs.rax.toBitVec) ∗ memRegion (s.regs.rsp.toBitVec + 16#64) 48 ∗ Tab x.F f.bits f.tab ∗ ((x.F + 288#64) ↦₃₂ f.left) ∗ ((x.F + 292#64) ↦₃₂ f.dep) ∗ ((x.F + 296#64) ↦₃₂ f.np) ∗ X86WP.Heap.pointsToWords32 x.B x.us ∗ R)
-            ?_ rfl hsa (by show lo.toNat + 56 + 8 ≤ s.regs.rsp.toBitVec.toNat; omega)
+            ?_ rfl hsa (by show lo.toNat + 56 + 8 ≤ s.regs.rsp.toBitVec.toNat; lia)
             ⟨hE.fr, hW1.W, hbpF, q12b, hax, hfd'.1, hfd'.2, hbpF, (Nat.le_of_lt hMl), hinb.1, hinb.2, fun i h => (by cases h), q13b⟩ ?_
           · show _ ⊢ _ ∗ ((Limits x.F ∗ ((x.F + 33096#64) ↦₆₄* W1)) ∗ _)
             xent
@@ -231,7 +231,7 @@ theorem r_msecond (hside : sideC.Meets (Kraken.Labels.label! "lvl_nf_side")) (hh
               unfold BM sndL FrM
               rw [← hsp]
               xsep hm
-            · show 0 < 40000 + sizeOf (Level.max a c); omega
+            · show 0 < 40000 + sizeOf (Level.max a c); lia
           | some q =>
             obtain ⟨M2, b2'⟩ := q
             rw [hb2] at hans2
@@ -258,7 +258,7 @@ theorem r_msecond (hside : sideC.Meets (Kraken.Labels.label! "lvl_nf_side")) (hh
               unfold BM sndL FrM
               rw [← hsp]
               xsep hm
-            · show 5000 < 40000 + sizeOf (Level.max a c); omega
+            · show 5000 < 40000 + sizeOf (Level.max a c); lia
 end
 
 end ConLecheX86.F2.Prove.Lvl.Nf

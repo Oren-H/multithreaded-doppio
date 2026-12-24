@@ -57,8 +57,8 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaCv.r_cv {k0 : Nat}
   have hv32 : v < 2 ^ 32 := hlv.lt32 hwf
   have hkk : kk ≤ y.a.i := ConLecheX86.F2.Prove.F7.UnfoldDef.numArgs_le y.a.i hnum
   have hk32 : kk < 2 ^ 32 := Nat.lt_of_le_of_lt hkk he32
-  have hlo : y.lo.toNat + 120 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslk; omega
-  have ht120 : 120 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have hlo : y.lo.toNat + 120 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslk; lia
+  have ht120 : 120 ≤ t.regs.rsp.toBitVec.toNat := by lia
   have hfb := R1Aux.fb_toNat ht120
   rw [pk_nil] at hsp
   have hS' : y.S = s.regs.r14.toBitVec := by rw [h14, hS]
@@ -69,8 +69,8 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaCv.r_cv {k0 : Nat}
   rw [← hbp] at hsr hsw
   have hSw : WrOK s.regs.r14.toBitVec 4096 := hS' ▸ hacc.1.1
   have hbz : s.regs.r12.toBitVec * 4#64 + 15#64 &&& 18446744073709551600#64 = BitVec.ofNat 64 (bufSz kk) := by
-    have := bufSz_bv (k := kk) (r := s.regs.r12.toBitVec) (by omega)
-      (by rw [hr12, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)])
+    have := bufSz_bv (k := kk) (r := s.regs.r12.toBitVec) (by lia)
+      (by rw [hr12, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)])
     rwa [show BitVec.ofInt 64 (-16) = 18446744073709551600#64 by decide] at this
   simp only [ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.Mem0]
   refine wpS_sepExists (fun l => ?_)
@@ -88,13 +88,13 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaCv.r_cv {k0 : Nat}
     have hkk0 : kk = 0 := by
       have h1 : BitVec.ofNat 64 kk = 0#64 := hr12 ▸ h0
       have h2 := congrArg BitVec.toNat h1
-      rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)] at h2
+      rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)] at h2
       exact h2
     subst hkk0
     xcut (.k0 σ1 x1 φ1 v)
     · exact ⟨hEnt, ⟨by rw [pk_nil]; exact hsp, hbp, h14, h15, hdf, hkept⟩,
         ⟨hHK [] v σ1 (ConLecheX86.F2.Prove.F7.UnfoldDef.args_zero hnum)
-          (ConLecheX86.F2.Prove.F7.UnfoldWhnf.fusedTermHF2_nil v σ1), hStp⟩, hacc, hax, hlv⟩
+          (ConLecheX86.F2.Prove.F7.UnfoldWhnf.fusedTermHF2_nil _ v σ1), hStp⟩, hacc, hax, hlv⟩
     · simp only [ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.Mem0]
       refine sat_sepExists.2 ⟨l, ?_⟩
       simp only [ConLecheX86.Prove.F7.WhnfCore.Fr, LocCells, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
@@ -108,16 +108,16 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaCv.r_cv {k0 : Nat}
       rcases Nat.eq_zero_or_pos kk with h | h
       · subst h; rw [hr12] at hz; exact absurd hz (by decide)
       · exact h
-    have hB64 : bufSz kk < 2 ^ 64 := by have := bufSz_lt kk; omega
+    have hB64 : bufSz kk < 2 ^ 64 := by have := bufSz_lt kk; lia
     have h4 := bufSz_ge kk
     have hroom : y.lim.toNat + bufSz kk ≤ (pk t []).toNat := by
       rw [pk_nil, ← hsp]
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_sub, BitVec.toNat_ofNat] at hr1 hr2
       have := s.regs.rsp.toBitVec.isLt; have := y.lim.isLt
       rw [Nat.mod_eq_of_lt hB64] at hr2
-      omega
+      lia
     have hrk : s.regs.r12.toBitVec.toNat = kk := by
-      rw [hr12, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+      rw [hr12, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
     have hbb : s.regs.rsp.toBitVec - BitVec.ofNat 64 (bufSz kk) =
         ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb t kk := by
       show _ = pk t [] - _
@@ -129,14 +129,14 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.WhnfCoreUaCv.r_cv {k0 : Nat}
         { l with w16 := s.regs.r12.toBitVec, w24 := BitVec.ofNat 64 (bufSz kk), w32 := s.regs.rax.toBitVec }
         ⟨hrk, by rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt hB64], hax⟩ ?_
       rw [ConLecheX86.Hand.Prove.F7.WhnfCoreUaCv.buf_nil]
-      have hlolim : y.lo.toNat ≤ y.lim.toNat := by unfold cStackSlack at hslk; omega
+      have hlolim : y.lo.toNat ≤ y.lim.toNat := by unfold cStackSlack at hslk; lia
       rw [ConLecheX86.Hand.Prove.F7.WcFill.alloc_split (lo := y.lo)
-        (r := pk t []) (B := bufSz kk) (k := kk) (by omega) h4] at hm
+        (r := pk t []) (B := bufSz kk) (k := kk) (by lia) h4] at hm
       simp only [ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.bb]
       simp only [ConLecheX86.Prove.F7.WhnfCore.Fr, LocCells, KCells, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
       rw [← hbp]
       simp only [hS', hB']
       xsep hm
-    · omega
+    · lia
 
 end ConLecheX86.F2.Prove.F7.WhnfCore

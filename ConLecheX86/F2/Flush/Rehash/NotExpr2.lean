@@ -28,11 +28,11 @@ theorem ArenaCut2.widen_bigH {st : Store} {sb h : Nat} {us0 us us' : List (BitVe
   have hk : ∀ j, h ≤ j → us.getD j 0 = us0.getD j 0 := hA.high
   have hk' : ∀ j, h ≤ j → j ≠ h + 4 → j ≠ h + 5 → us'.getD j 0 = us0.getD j 0 := fun j h1 h2 h3 =>
     (hkeep j h2 h3).trans (hk j h1)
-  have hl4 : ∀ j, j < h + 4 → us'.getD j 0 = us.getD j 0 := fun j hj => hkeep j (by omega) (by omega)
+  have hl4 : ∀ j, j < h + 4 → us'.getD j 0 = us.getD j 0 := fun j hj => hkeep j (by lia) (by lia)
   have hu4 : ∀ j, j + 1 < h + 4 → u64At us' j = u64At us j := fun j hj =>
-    u64At_congr (hl4 j (by omega)) (hl4 (j + 1) hj)
+    u64At_congr (hl4 j (by lia)) (hl4 (j + 1) hj)
   have huk : ∀ j, h ≤ j → j + 1 < h + 4 ∨ h + 6 ≤ j → u64At us' j = u64At us0 j := fun j h1 h2 =>
-    u64At_congr (hk' j h1 (by omega) (by omega)) (hk' (j + 1) (by omega) (by omega) (by omega))
+    u64At_congr (hk' j h1 (by lia) (by lia)) (hk' (j + 1) (by lia) (by lia) (by lia))
   have hnone : ∀ q : Nat, h < q → q < h + 6 → st.nodes[q]? = none := by
     intro q h1 h2
     cases hq : st.nodes[q]? with
@@ -69,10 +69,10 @@ theorem ArenaCut2.widen_bigH {st : Store} {sb h : Nat} {us0 us us' : List (BitVe
       hdrHi := ?_
       kids := ?_
       nodes := ?_ }
-  · intro j hj; exact hk' j (by omega) (by omega) (by omega)
+  · intro j hj; exact hk' j (by lia) (by lia) (by lia)
   · intro j hj
     rcases Nat.lt_or_ge j h with h1 | h1
-    · rw [hl4 j (by omega)]; exact hA.low j h1
+    · rw [hl4 j (by lia)]; exact hA.low j h1
     · by_cases e4 : j = h + 4
       · rw [e4]; exact hf4
       · by_cases e5 : j = h + 5
@@ -81,17 +81,17 @@ theorem ArenaCut2.widen_bigH {st : Store} {sb h : Nat} {us0 us us' : List (BitVe
   · intro q v hv
     rcases hsplit q v hv with ⟨h1, hn, -⟩ | ⟨h1, -⟩
     · rw [hl4 q (by hom)]; exact hA.hdr q v hn
-    · rw [h1]; exact hk' h (Nat.le_refl _) (by omega) (by omega)
+    · rw [h1]; exact hk' h (Nat.le_refl _) (by lia) (by lia)
   · intro q v hv hs
     rcases hsplit q v hv with ⟨h1, hn, -⟩ | ⟨h1, -⟩
     · rw [hu4 _ (by hom)]; exact hA.w1 q v hn hs
-    · rw [h1]; exact huk _ (by omega) (Or.inl (by omega))
+    · rw [h1]; exact huk _ (by lia) (Or.inl (by lia))
   · intro q v hv hs
     rcases hsplit q v hv with ⟨h1, hn, e, -, hen, hsp⟩ | ⟨h1, -⟩
     · have h8 := units_of_key3 hs
       rw [hen] at hsp
       rw [hu4 _ (by hom)]; exact hA.w3 q v hn hs
-    · rw [h1]; exact huk _ (by omega) (Or.inr (by omega))
+    · rw [h1]; exact huk _ (by lia) (Or.inr (by lia))
   · intro q v hv hs j hj
     rcases hsplit q v hv with ⟨h1, hn, e, -, hen, hsp⟩ | ⟨h1, hve⟩
     · have hc := chunk_in hs hj
@@ -100,7 +100,7 @@ theorem ArenaCut2.widen_bigH {st : Store} {sb h : Nat} {us0 us us' : List (BitVe
     · rw [h1]
       have h2 := hvar (by rw [← hve]; exact hs)
       rw [← hve] at h2
-      exact huk _ (by omega) (Or.inr (by omega))
+      exact huk _ (by lia) (Or.inr (by lia))
   · intro q nm hv
     rcases hsplit q _ hv with ⟨h1, hn, e, -, hen, hsp⟩ | ⟨h1, hve⟩
     · have h6 := units_name nm
@@ -112,13 +112,13 @@ theorem ArenaCut2.widen_bigH {st : Store} {sb h : Nat} {us0 us us' : List (BitVe
     · have h8 := units_big hn
       rw [hen] at hsp
       rw [hu4 _ (by hom)]; exact hA.big q n hn' hn
-    · rw [h1]; exact huk _ (by omega) (Or.inr (by omega))
+    · rw [h1]; exact huk _ (by lia) (Or.inr (by lia))
   · intro q v hv hs
     rcases hsplit q v hv with ⟨h1, hn, e, -, hen, hsp⟩ | ⟨h1, -⟩
     · have h4 := units_ge_four hs
       rw [hen] at hsp
       rw [hl4 _ (by hom)]; exact hA.hdrHi q v hn hs
-    · rw [h1]; exact hk' _ (by omega) (by omega) (by omega)
+    · rw [h1]; exact hk' _ (by lia) (by lia) (by lia)
   · intro q v hv hs
     rcases hsplit q v hv with ⟨h1, hn, -⟩ | ⟨h1, hve⟩
     · rw [hl4 _ (by hom), hl4 _ (by hom)]; exact hA.kids q v hn hs
@@ -172,7 +172,7 @@ theorem ScanInv2.write_bigH {st : Store} {sb h : Nat} {img0 img : StoreImg2} {g0
     (hvar : genVar ent.node = true → 2 ≤ genOff ent.node)
     (hat : NodeCutF2 (cutTo st (h + 6)) (h + 6) sb img0.us us' h) :
     ScanInv2 st sb h (h + 6) img0 { img with us := us' } g0 g := by
-  have hl4 : ∀ j, j < h + 4 → us'.getD j 0 = img.us.getD j 0 := fun j hj => hkeep j (by omega) (by omega)
+  have hl4 : ∀ j, j < h + 4 → us'.getD j 0 = img.us.getD j 0 := fun j hj => hkeep j (by lia) (by lia)
   have hnm : ∀ nm, ent.node ≠ .n nm := by
     intro nm he
     rcases hkind with ⟨n, hn⟩ | ⟨l, hl⟩
@@ -219,9 +219,9 @@ theorem ScanInv2.write_bigH {st : Store} {sb h : Nat} {img0 img : StoreImg2} {g0
                    top5_of_getD (hl4 c (Nat.lt_of_lt_of_le (Nat.lt_trans hc.1 hq) (Nat.le_add_right _ _))))
                  (hs.arena_ok.fvr q e he) }
     · show us'.getD 0 0 = 0
-      rw [hl4 0 (by omega)]; exact hs.arena_ok.unit0
+      rw [hl4 0 (by lia)]; exact hs.arena_ok.unit0
     · show us'.getD 1 0 = 0
-      rw [hl4 1 (by omega)]; exact hs.arena_ok.unit1
+      rw [hl4 1 (by lia)]; exact hs.arena_ok.unit1
     · intro q e he
       have hq : (q : Nat) < h := by
         rcases Nat.lt_or_ge q h with h1 | h1
@@ -282,20 +282,20 @@ theorem ScanInv2.write_bigH {st : Store} {sb h : Nat} {img0 img : StoreImg2} {g0
     rw [hent] at he; cases he
     refine ⟨?_, FieldsOK2.congr_off45 hkind hkeep hfo⟩
     show HdrOK (hdrAt us' h) _ _ _
-    rw [hdrAt_congr (hkeep h (by omega) (by omega))]; exact hhd
+    rw [hdrAt_congr (hkeep h (by lia) (by lia))]; exact hhd
 
 theorem level_of_tag {v : Node} (h1 : 16 ≤ tagOf v) (h2 : tagOf v ≤ 20) : ∃ l, v = .l l := by
   cases v with
-  | e e => cases e <;> simp only [tagOf] at h1 <;> omega
+  | e e => cases e <;> simp only [tagOf] at h1 <;> lia
   | l l => exact ⟨l, rfl⟩
-  | ls us => simp only [tagOf] at h2; omega
-  | n n => cases n <;> simp only [tagOf] at h2 <;> omega
-  | s y => simp only [tagOf] at h2; omega
-  | bs y => simp only [tagOf] at h2; omega
+  | ls us => simp only [tagOf] at h2; lia
+  | n n => cases n <;> simp only [tagOf] at h2 <;> lia
+  | s y => simp only [tagOf] at h2; lia
+  | bs y => simp only [tagOf] at h2; lia
 
 /-- No node has a tag from 12 to 15. -/
 theorem tag_gap {v : Node} (h : 11 < tagOf v) : 16 ≤ tagOf v := by
-  rcases v with ((_|_|_|_|_|_|_|_|_|_|_)|(_|_|_|_|_)|_|(_|_|_)|_|_) <;> simp only [tagOf] at h ⊢ <;> omega
+  rcases v with ((_|_|_|_|_|_|_|_|_|_|_)|(_|_|_|_|_)|_|(_|_|_)|_|_) <;> simp only [tagOf] at h ⊢ <;> lia
 
 variable [XHost]
 
@@ -328,7 +328,7 @@ theorem r_notexpr {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (r
     have h1 : (BitVec.setWidth 32 s.regs.rcx.toBitVec).toNat < 16 := by simpa [BitVec.ult] using hu1
     rw [htag] at h1
     have := tag_gap h11
-    omega
+    lia
   ·
     rename_i hu1 hu2
     xcut (Cut2.notlevel img g h v)
@@ -337,27 +337,27 @@ theorem r_notexpr {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (r
     · first
         | exact hm
         | (simp only [cutCells2, StoreCells2]; xsep hm)
-    · exact room_lt (by omega)
+    · exact room_lt (by lia)
   ·
     rename_i hu1 hu2
     have h16 : 16 ≤ tagOf v := by
       have h1 : ¬ ((BitVec.setWidth 32 s.regs.rcx.toBitVec).toNat < 16) := by
         simpa [BitVec.ult] using hu1
       rw [htag] at h1
-      omega
+      lia
     have h20 : tagOf v ≤ 20 := by
       have h1 : ¬ (20 < (BitVec.setWidth 32 s.regs.rcx.toBitVec).toNat) := by
         simpa [BitVec.ult] using hu2
       rw [htag] at h1
-      omega
+      lia
     obtain ⟨l, hl⟩ := level_of_tag h16 h20
-    have hns' : entv.node.small = false := by rw [hnodev]; exact not_small_of_tag (by omega)
+    have hns' : entv.node.small = false := by rw [hnodev]; exact not_small_of_tag (by lia)
     have hu6 : 6 ≤ entv.node.units := by rw [hnodev, hl, units_l]; exact Nat.le_refl 6
     have hspan : h + entv.node.units ≤ x.P := Tiles2.le (Tiles2.at_node htiles hlt hentv)
-    have hj4 : s.regs.rdi.toBitVec.toNat + 4 < img.us.length := by rw [hrdi]; omega
+    have hj4 : s.regs.rdi.toBitVec.toNat + 4 < img.us.length := by rw [hrdi]; lia
     have hh2 : 2 ≤ h := (hok.1.wf2.span h entv hentv).1
-    have hhigh4 : img.us.getD (h + 4) 0#32 = x.img.us.getD (h + 4) 0#32 := hinv.arena.high _ (by omega)
-    have hhigh5 : img.us.getD (h + 5) 0#32 = x.img.us.getD (h + 5) 0#32 := hinv.arena.high _ (by omega)
+    have hhigh4 : img.us.getD (h + 4) 0#32 = x.img.us.getD (h + 4) 0#32 := hinv.arena.high _ (by lia)
+    have hhigh5 : img.us.getD (h + 5) 0#32 = x.img.us.getD (h + 5) 0#32 := hinv.arena.high _ (by lia)
     have hhigh4o : img.us.getD (h + 4) 0 = x.img.us.getD (h + 4) 0 := hhigh4
     have hhigh5o : img.us.getD (h + 5) 0 = x.img.us.getD (h + 5) 0 := hhigh5
     have hvar : genVar entv.node = true → 2 ≤ genOff entv.node := fun hg => by
@@ -371,7 +371,7 @@ theorem r_notexpr {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (r
         have hc := c4
         simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_setWidth, hr9, hrdi, hhigh4] at hc
         have hb := (x.img.us.getD (h + 4) 0#32).isLt
-        omega
+        lia
       have e4 : (img.us).getD (h + 4) 0 = x.img.us.getD (h + 4) 0 := hhigh4o
       have hf4 : HalfCut x.sb (x.img.us.getD (h + 4) 0).toNat ((img.us).getD (h + 4) 0).toNat :=
         Or.inl (by rw [e4])
@@ -402,7 +402,7 @@ theorem r_notexpr {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (r
         first
           | exact hm
           | xsep hm
-      · exact room_lt (by omega)
+      · exact room_lt (by lia)
     ·
       rename_i c4
       have hc4 : x.sb ≤ (x.img.us.getD (h + 4) 0#32).toNat := by
@@ -410,15 +410,15 @@ theorem r_notexpr {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (r
         simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_setWidth, hr9, hrdi,
           hhigh4] at hc
         have hb := (x.img.us.getD (h + 4) 0#32).isLt
-        omega
-      have e4 : (img.us.set (h + 4) 0#32).getD (h + 4) 0 = 0 := getD_set_self32 (by omega)
+        lia
+      have e4 : (img.us.set (h + 4) 0#32).getD (h + 4) 0 = 0 := getD_set_self32 (by lia)
       have hf4 : HalfCut x.sb (x.img.us.getD (h + 4) 0).toNat ((img.us.set (h + 4) 0#32).getD (h + 4) 0).toNat :=
         Or.inr ⟨by rw [e4]; rfl, hc4⟩
       have hlo : HalfCutF x.sb (x.img.us.getD (h + 4) 0).toNat
           ((img.us.set (h + 4) 0#32).getD (h + 4) 0).toNat := by
         rw [e4]; exact halfF_zero hc4
       have e5 : (img.us.set (h + 4) 0#32).getD (h + 5) 0 = x.img.us.getD (h + 5) 0 :=
-        (getD_set_ne32 (by omega)).trans hhigh5
+        (getD_set_ne32 (by lia)).trans hhigh5
       have hlen' : (img.us.set (h + 4) 0#32).length = img.us.length := List.length_set
       have hkeep : ∀ j, j ≠ h + 4 → j ≠ h + 5 → (img.us.set (h + 4) 0#32).getD j 0 = img.us.getD j 0 :=
         fun j h4 _ => getD_set_ne32 (Ne.symm h4)
@@ -444,6 +444,6 @@ theorem r_notexpr {k : Nat} (hk : XInfixAt code2 k) (x : Args2) (R : SepProp) (r
         first
           | exact hm
           | xsep hm
-      · exact room_lt (by omega)
+      · exact room_lt (by lia)
 
 end ConLecheX86.F2.Flush.Rehash

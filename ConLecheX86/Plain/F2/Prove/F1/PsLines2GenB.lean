@@ -26,7 +26,7 @@ variable {V : Tables2} {W : RestView} [XHost] {LG : PState → BitVec 64 → Bit
 theorem region28 (S : BitVec 64) : memRegion (S + 2424860#64) 28 =
     (memRegion (S + 2424860#64) 4 ∗ memRegion (S + 2424864#64) 8 ∗ memRegion (S + 2424872#64) 16) := by
   have h (a : BitVec 64) (i j n : Nat) (hn : n = i + j) (hj : n ≤ 1000) : memRegion a n = memRegion a i ∗ memRegion (a + BitVec.ofNat 64 i) j := by
-    subst hn; exact memRegion_split a i j (by omega)
+    subst hn; exact memRegion_split a i j (by lia)
   rw [h _ 4 24 28 rfl (by decide), h _ 8 16 24 rfl (by decide)]
   simp only [BitVec.add_assoc]
   rfl
@@ -54,7 +54,7 @@ structure GenOK (room : Room) (x : LsArgs V (withTab W)) (t : MachineData) (j : 
   acc : PAcc V (withTab W) t.regs.r15.toBitVec t.regs.r14.toBitVec q'
   grow : Grow2 q.img q'.img
   keep : W.keep q.wi q'.wi
-  ids : ConLecheX86.Prove.Twin.IdKeep q.ids q'.ids
+  ids : ConLecheX86.Prove.Twin.IdKeepW q.ids q'.ids
 
 /-- The state behind the general reader's line, for each of the two ways the names' images may stand. -/
 theorem GenOK.core (hLG : LGKeep LG) {room : Room} {dc : Nat} {x : LsArgs V (withTab W)} {t : MachineData} {j : Nat} {p p' : PState}
@@ -78,7 +78,7 @@ theorem GenOK.core (hLG : LGKeep LG) {room : Room} {dc : Nat} {x : LsArgs V (wit
   rw [e.2.1, e.2.2.1, e.2.2.2, show (gNorm g).lim = g.lim by unfold gNorm; split <;> rfl] at hbare
   refine ⟨by rw [hrsp]; exact h1, by rw [hrsp]; exact h2, h14.trans h3, h15.trans h4, hdf, Kept.trans' h6 hk, by rw [hbp, h7]; exact e.1,
     hG.lt, ConLecheX86.F2.Prove.F1.PsLines.linesM_take_succ hG.lt h9 hs, hG.ok, hG.acc, Grow2.trans' h12 hG.grow, W.keep_trans h13 hG.keep,
-    ConLecheX86.Prove.Twin.IdKeep.trans' h14' hG.ids, h15', h16, h17, h18, h19, ?_, ?_, t1', t2', t3', hlim, hbare⟩
+    ⟨ConLecheX86.Prove.Twin.IdKeepW.trans' h14'.toIdKeepW hG.ids, h14'.x0⟩, h15', h16, h17, h18, h19, ?_, ?_, t1', t2', t3', hlim, hbare⟩
   · rcases hn with ⟨rfl, rfl, rfl⟩ | ⟨hnn, h0, rfl, rfl, rfl⟩
     · exact NameSt.reset _
     · have hsz : p'.names.size = p.names.size := by rw [← hG.ok.1.nm.size, ← h10.1.nm.size, hnn]
@@ -97,7 +97,7 @@ theorem GenOK.core (hLG : LGKeep LG) {room : Room} {dc : Nat} {x : LsArgs V (wit
       obtain ⟨a1, a2⟩ := this h0
       show 0 < p'.names.size ∧ g.pnam = nmAt q'.ids (p'.names.size - 1)
       rw [hsz]
-      exact ⟨a1, a2.trans (MapOK.keep h10.1.nm hG.ok.1.nm hext (by omega)).symm⟩
+      exact ⟨a1, a2.trans (MapOK.keep h10.1.nm hG.ok.1.nm hext (by lia)).symm⟩
 
 end ConLecheX86.F2.Prove.F1.PsLines2
 

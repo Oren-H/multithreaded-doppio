@@ -21,12 +21,12 @@ theorem place_addr (S c : BitVec 64) (o : Nat) : S + c * 8#64 + BitVec.ofNat 64 
 /-- A hash of 32 bits is a place. -/
 theorem hash_lt (v : BitVec 32) : (BitVec.setWidth 64 (v >>> 24)).toNat < 256 := by
   have := v.isLt
-  rw [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]; omega
+  rw [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]; lia
 
 /-- The next place. -/
 theorem step_place (c : BitVec 64) : (BitVec.setWidth 64 ((BitVec.setWidth 32 c + 1#32) &&& 255#32)).toNat = (c.toNat + 1) % 256 := by
   rw [BitVec.toNat_setWidth, BitVec.toNat_and, show (255#32 : BitVec 32).toNat = 2 ^ 8 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod, BitVec.toNat_add, BitVec.toNat_setWidth]
-  simp only [BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_ofNat]; lia
 
 variable [XHost]
 
@@ -38,7 +38,7 @@ theorem packs_lo_shift {lo hi : List (BitVec 32)} (h : lo.length = hi.length) (i
 theorem tab_ok {S : BitVec 64} (h : RdOK (S + 3133440#64) 2048) {c : BitVec 64} (hc : c.toNat < 256) : RdOK (S + c * 8#64 + 3133440#64) 4 ∧ RdOK (S + c * 8#64 + 3133444#64) 4 := by
   have key : ∀ o, o ≤ 4 → RdOK (S + c * 8#64 + BitVec.ofNat 64 (3133440 + o)) 4 := fun o ho => by
     rw [place_addr, BitVec.add_assoc, BitVec.ofNat_add_ofNat]
-    exact h.sub _ _ (by omega)
+    exact h.sub _ _ (by lia)
   exact ⟨key 0 (by decide), key 4 (by decide)⟩
 
 variable {T : NTab} {P F : SepProp} {S c : BitVec 64}
@@ -77,7 +77,7 @@ theorem tab_put_bit {ks bs : List (BitVec 32)} (h1 : ks.length = 256) (h2 : bs.l
 theorem tab_wok (h : WrOK (S + 3133440#64) 2048) (hc : c.toNat < 256) : WrOK (S + c * 8#64 + 3133440#64) 4 ∧ WrOK (S + c * 8#64 + 3133444#64) 4 := by
   have key : ∀ o, o ≤ 4 → WrOK (S + c * 8#64 + BitVec.ofNat 64 (3133440 + o)) 4 := fun o ho => by
     rw [place_addr, BitVec.add_assoc, BitVec.ofNat_add_ofNat]
-    exact h.sub _ _ (by omega)
+    exact h.sub _ _ (by lia)
   exact ⟨key 0 (by decide), key 4 (by decide)⟩
 
 end ConLecheX86.F2.Prove.F1.Masks

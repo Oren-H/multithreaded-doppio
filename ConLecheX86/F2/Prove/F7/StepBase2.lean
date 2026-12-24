@@ -421,14 +421,14 @@ theorem lt_char (x y : ReducibilityHint) :
   cases x <;> cases y <;>
     (first | rw [lt_opaque_r] | rw [lt_abbrev_l] | rw [lt_opaque_regular] | rw [lt_opaque_abbrev]
            | rw [lt_regular_abbrev] | rw [lt_regular]) <;>
-    simp only [hrank, hht, Bool.false_eq_true, false_iff, true_iff, decide_eq_true_eq, true_and] <;> omega
+    simp only [hrank, hht, Bool.false_eq_true, false_iff, true_iff, decide_eq_true_eq, true_and] <;> lia
 
 theorem sameRegular_char (x y : ReducibilityHint) :
     ReducibilityHint.sameRegular x y = true ↔ (hrank x = 1 ∧ hrank y = 1 ∧ hht x = hht y) := by
   cases x <;> cases y
   all_goals first
     | (show false = true ↔ _
-       simp only [hrank, hht, Bool.false_eq_true, false_iff]; omega)
+       simp only [hrank, hht, Bool.false_eq_true, false_iff]; lia)
     | (show (_ == _) = true ↔ _
        simp only [hrank, hht, beq_iff_eq, true_and])
 
@@ -948,9 +948,9 @@ theorem words_region (a : BitVec 64) (ws : List (BitVec 64)) (h : 8 * ws.length 
     rw [pointsToWords64_nil, List.length_nil, Nat.mul_zero, memRegion_zero]
     exact SepProp.entails_refl _
   | cons w ws ih =>
-    have hl : 8 * (w :: ws).length = 8 + 8 * ws.length := by simp only [List.length_cons]; omega
-    have h' : 8 * ws.length ≤ 2 ^ 64 := by rw [hl] at h; omega
-    rw [pointsToWords64_cons, hl, memRegion_split a 8 _ (by omega)]
+    have hl : 8 * (w :: ws).length = 8 + 8 * ws.length := by simp only [List.length_cons]; lia
+    have h' : 8 * ws.length ≤ 2 ^ 64 := by rw [hl] at h; lia
+    rw [pointsToWords64_cons, hl, memRegion_split a 8 _ (by lia)]
     exact sepConj_mono (pointsTo64_memRegion _ _) (ih _ h')
 
 /-- The stack area below the return cell at `b + 104`: the frame of 104 bytes (eight slots, the unused slot, the four
@@ -960,20 +960,20 @@ theorem frame_region {lo b : BitVec 64} (h1 : lo.toNat ≤ b.toNat) (h2 : b.toNa
       (memRegion (b + 72#64) 8 ∗ (memRegion (b + 80#64) 8 ∗ (memRegion (b + 88#64) 8 ∗
         (memRegion (b + 96#64) 8 ∗ memRegion lo (b.toNat - lo.toNat)))))) := by
   have hb : (b + 104#64).toNat = b.toNat + 104 := by
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  rw [memRegion_split_below (n := 104) (by omega)]
-  have e0 : b + 104#64 - BitVec.ofNat 64 104 = b := by bv_omega
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  rw [memRegion_split_below (n := 104) (by lia)]
+  have e0 : b + 104#64 - BitVec.ofNat 64 104 = b := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e0, show (104 : Nat) = 64 + 40 from rfl, memRegion_split _ 64 40 (by decide),
     show (40 : Nat) = 8 + 32 from rfl, memRegion_split _ 8 32 (by decide),
     show (32 : Nat) = 8 + 24 from rfl, memRegion_split _ 8 24 (by decide),
     show (24 : Nat) = 8 + 16 from rfl, memRegion_split _ 8 16 (by decide),
     show (16 : Nat) = 8 + 8 from rfl, memRegion_split _ 8 8 (by decide)]
   have e1 : b + BitVec.ofNat 64 64 = b + 64#64 := rfl
-  have e2 : b + 64#64 + BitVec.ofNat 64 8 = b + 72#64 := by bv_omega
-  have e3 : b + 72#64 + BitVec.ofNat 64 8 = b + 80#64 := by bv_omega
-  have e4 : b + 80#64 + BitVec.ofNat 64 8 = b + 88#64 := by bv_omega
-  have e5 : b + 88#64 + BitVec.ofNat 64 8 = b + 96#64 := by bv_omega
-  have e6 : (b + 104#64).toNat - (64 + (8 + (8 + (8 + (8 + 8))))) - lo.toNat = b.toNat - lo.toNat := by omega
+  have e2 : b + 64#64 + BitVec.ofNat 64 8 = b + 72#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : b + 72#64 + BitVec.ofNat 64 8 = b + 80#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : b + 80#64 + BitVec.ofNat 64 8 = b + 88#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : b + 88#64 + BitVec.ofNat 64 8 = b + 96#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e6 : (b + 104#64).toNat - (64 + (8 + (8 + (8 + (8 + 8))))) - lo.toNat = b.toNat - lo.toNat := by lia
   rw [e1, e2, e3, e4, e5, e6]
   simp only [sepConj_assoc]
 
@@ -985,7 +985,7 @@ theorem ret_mem {m : DataMem} {b lo ra v1 v2 v3 v4 : BitVec 64} {sl : List (BitV
       ((A ∗ B ∗ memRegion lo (b.toNat - lo.toNat)) ∗ R)) :
     m ⊨ memRegion (b + 104#64) 8 ∗ ((A ∗ B ∗ emp ∗ memRegion lo ((b + 104#64).toNat - lo.toNat)) ∗ R) := by
   rw [frame_region h1 h2]
-  have hw := words_region b sl (by omega)
+  have hw := words_region b sl (by lia)
   rw [hl] at hw
   refine SepProp.Satisfies.mono ?_ hm
   refine SepProp.entails_trans (sepConj_mono (sepConj_mono (pointsTo64_memRegion _ _)
@@ -1006,10 +1006,10 @@ macro_rules
 
 theorem toNat_shl_or {A B : BitVec 64} (ha : A.toNat < 2 ^ 32) (hb : B.toNat < 2 ^ 32) :
     (B <<< 32 ||| A).toNat = A.toNat + B.toNat * 2 ^ 32 := by
-  rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (by omega)]
+  rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (by lia)]
   have e := Nat.shiftLeft_add_eq_or_of_lt ha B.toNat
   rw [Nat.shiftLeft_eq] at e
-  rw [← e]; omega
+  rw [← e]; lia
 
 theorem ob_one {r : BitVec 64} {o : Option Bool} (h : r.toNat = ConLecheX86.Prove.F7.obCode o) (h1 : BitVec.setWidth 32 r = 1#32) :
     o = some true := by
@@ -1036,7 +1036,7 @@ theorem ob_two {r : BitVec 64} {o : Option Bool} (h : r.toNat = ConLecheX86.Prov
 theorem LiveE.ne0 {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat} (hl : LiveE st h) : h ≠ 0 := by
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hl
   have := span_of_viewE hok hv
-  omega
+  lia
 
 theorem resOHs_zero {v : Option Handle} {σ : RState} {s : MachineData} {img : StoreImg2}
     (hok : StoreImgOK2 σ.store img) (h : resOH v σ s) (h0 : s.regs.rax.toBitVec = 0#64) : v = none := by
@@ -1059,7 +1059,7 @@ theorem resOHs_zero32 {v : Option Handle} {σ : RState} {s : MachineData} {img :
     have h32 : @LT.lt Nat instLTNat w (2 ^ 32) := h2.lt32 hok.wf
     have := congrArg BitVec.toNat h0
     simp only [BitVec.toNat_setWidth, h1, BitVec.toNat_ofNat] at this
-    exact LiveE.ne0 hok h2 (by omega)
+    exact LiveE.ne0 hok h2 (by lia)
 
 /-- An optional handle answer that `testl %eax, %eax` finds nonzero is a live handle. -/
 theorem resOHs_ne32 {v : Option Handle} {σ : RState} {s : MachineData}
@@ -1119,8 +1119,8 @@ theorem lo32_eq_iff {x y : BitVec 64} {a b : Nat} (hx : x.toNat = a) (hy : y.toN
     (hb : b < 2 ^ 32) : BitVec.setWidth 32 x = BitVec.setWidth 32 y ↔ a = b := by
   constructor
   · intro h; have := congrArg BitVec.toNat h
-    simp only [BitVec.toNat_setWidth] at this; omega
-  · intro h; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; omega
+    simp only [BitVec.toNat_setWidth] at this; lia
+  · intro h; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; lia
 
 /-- An unfoldable head is a constant. -/
 theorem head_const_of_unf {fe : EnvV} {σ : RState} {a hd : Handle} {v : NodeE}
@@ -1224,14 +1224,14 @@ theorem tag8 {st : Store} {ws : List (BitVec 32)} (har : ArenaOK2 st ws) {h : Na
   apply BitVec.eq_of_toNat_eq
   have := congrArg BitVec.toNat h32
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at this ⊢
-  omega
+  lia
 
 /-- Two 8-bit tags agree iff the tags do (both below 32). -/
 theorem tag8_eq_iff (v : Node) (c : Nat) (hc : c < 32) :
     BitVec.ofNat 8 (tagOf v) = BitVec.ofNat 8 c ↔ tagOf v = c := by
   have := ConLecheX86.F2.Prove.F7.QuickDefeq.tagOf_lt v
   constructor
-  · intro h; have := congrArg BitVec.toNat h; simp only [BitVec.toNat_ofNat] at this; omega
+  · intro h; have := congrArg BitVec.toNat h; simp only [BitVec.toNat_ofNat] at this; lia
   · intro h; rw [h]
 
 /-- A tag byte equal to `c` (below 32): the node's tag is `c`. -/
@@ -1242,7 +1242,7 @@ theorem tag8_eq {st : Store} {ws : List (BitVec 32)} (har : ArenaOK2 st ws) {h :
   rw [tag8 har hv] at hb
   have := congrArg BitVec.toNat hb
   simp only [BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 /-- A tag byte other than `c`: the node's tag is not `c`. -/
 theorem tag8_ne {st : Store} {ws : List (BitVec 32)} (har : ArenaOK2 st ws) {h : Nat} {v : NodeE}
@@ -1257,7 +1257,7 @@ theorem isApp_of_tag8 {st : Store} {ws : List (BitVec 32)} (har : ArenaOK2 st ws
     (hb : BitVec.setWidth 8 (ws.getD h 0#32) = 5#8) : ∃ f x, st.viewE? h = some (.app f x) := by
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hl
   have h5 := tag8_eq har hv (by decide : 5 < 32) hb
-  cases v <;> first | exact ⟨_, _, hv⟩ | (exfalso; simp only [tagOf] at h5 <;> omega)
+  cases v <;> first | exact ⟨_, _, hv⟩ | (exfalso; simp only [tagOf] at h5 <;> lia)
 
 /-- A live node whose tag byte is not 5 is not an application. -/
 theorem notApp_of_tag8 {st : Store} {ws : List (BitVec 32)} (har : ArenaOK2 st ws) {h : Nat} (hl : LiveE st h)
@@ -1273,7 +1273,7 @@ theorem notApp_of_tag8 {st : Store} {ws : List (BitVec 32)} (har : ArenaOK2 st w
 theorem byte8 (w : BitVec 64) : BitVec.setWidth 8 w = BitVec.ofNat 8 (fld w 0 8) := by
   apply BitVec.eq_of_toNat_eq
   simp only [Store.fld, BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.pow_zero, Nat.div_one]
-  omega
+  lia
 
 /-- The slots of a side whose `u` slot is 0. -/
 theorem slots_false {V : KView} {env : V.Env} {sl : List (BitVec 64)} {i : Nat} {hint : ReducibilityHint} {hd : Handle}

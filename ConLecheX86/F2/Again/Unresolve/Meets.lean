@@ -14,7 +14,7 @@ variable [XHost]
 /-- **`cap_unresolve` meets `capUnresolveC`** at every placement of its text, with reservation 0. -/
 theorem unresolve_meets_code {k : Nat} (hk : XInfixAt codeUnresolve k) : capUnresolveC.Meets 0 (Kraken.Labels.label! "cap_unresolve") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ := hargs
   exact (cuts x R ra t).runs_label

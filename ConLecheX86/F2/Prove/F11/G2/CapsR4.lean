@@ -42,9 +42,9 @@ theorem r_done_pf {k : Nat} (hk : XInfixAt code k) (FA : RO → BitVec 64 → Bl
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 40) % 2 ^ 64 := by
       rw [htsp, BitVec.toNat_add]; rfl
     have := harea.2.1
-    omega
+    lia
   have hts : t.regs.rsp.toBitVec - 40#64 = s.regs.rsp.toBitVec := by rw [htsp]; exact BitVec.add_sub_cancel _ _
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by omega)
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by lia)
   rw [hts] at hsr hsw
   xrun hk
   xend
@@ -52,7 +52,7 @@ theorem r_done_pf {k : Nat} (hk : XInfixAt code k) (FA : RO → BitVec 64 → Bl
   refine ibC.out_ret T (capsA T a g.nz) g.σ g.x g.φ g.rt ?_ hdf ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept
     ⟨hrun, trivial, hrep, hgeo, hka, hext, hφ, hext_pk, hrt, hroom⟩ ?_
   · show s.regs.rsp.toBitVec + 48#64 = t.regs.rsp.toBitVec + 8#64
-    rw [htsp]; bv_omega
+    rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hA' : LpsAt (capsA T a g.nz).all g.aw := by rw [r_done_all]; exact hA
   rw [hr13] at hm
   have hout := r_done_out (D := a.a.D) (rt := a.rt) (rt' := g.rt) (Rest :=
@@ -63,11 +63,11 @@ theorem r_done_pf {k : Nat} (hk : XInfixAt code k) (FA : RO → BitVec 64 → Bl
   have hm1 := Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pointsTo64_memRegion _ _)
     (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pointsTo64_memRegion _ _)
       (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pointsTo64_memRegion _ _) hin4)))))) hm
-  have hfr := r_done_frame5 (lo := a.lo) (r := t.regs.rsp.toBitVec) (by omega)
-  have e2 : t.regs.rsp.toBitVec - 32#64 = s.regs.rsp.toBitVec + 8#64 := by rw [htsp]; bv_omega
-  have e3 : t.regs.rsp.toBitVec - 24#64 = s.regs.rsp.toBitVec + 16#64 := by rw [htsp]; bv_omega
-  have e4 : t.regs.rsp.toBitVec - 16#64 = s.regs.rsp.toBitVec + 24#64 := by rw [htsp]; bv_omega
-  have e5 : t.regs.rsp.toBitVec - 8#64 = s.regs.rsp.toBitVec + 32#64 := by rw [htsp]; bv_omega
+  have hfr := r_done_frame5 (lo := a.lo) (r := t.regs.rsp.toBitVec) (by lia)
+  have e2 : t.regs.rsp.toBitVec - 32#64 = s.regs.rsp.toBitVec + 8#64 := by rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : t.regs.rsp.toBitVec - 24#64 = s.regs.rsp.toBitVec + 16#64 := by rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : t.regs.rsp.toBitVec - 16#64 = s.regs.rsp.toBitVec + 24#64 := by rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : t.regs.rsp.toBitVec - 8#64 = s.regs.rsp.toBitVec + 32#64 := by rw [htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [hts, e2, e3, e4, e5] at hfr
   rw [hfr, htsp]
   simp only [capsSig]

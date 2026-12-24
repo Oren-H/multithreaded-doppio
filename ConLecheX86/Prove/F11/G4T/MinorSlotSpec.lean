@@ -156,6 +156,6 @@ def minorSlotC [XHost] : Contract Args where
 theorem low32_ofNat {r : BitVec 64} {n : Nat} (h : r = BitVec.ofNat 64 n) :
     BitVec.setWidth 32 r = BitVec.ofNat 32 n := by
   subst h; apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
 
 end ConLecheX86.Prove.F11.G4T.MinorSlot

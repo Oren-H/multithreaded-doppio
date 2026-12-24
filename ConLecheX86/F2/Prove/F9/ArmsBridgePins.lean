@@ -94,8 +94,8 @@ theorem bp_find?_some_rev {α : Type} : ∀ (l : List α) (p : α → Bool) (i :
         simpa using hc.symm
       subst hca
       simp [hp]
-    · have hit' : i < t.length := by omega
-      have hpa : p a = false := hgt t.length a (by omega)
+    · have hit' : i < t.length := by lia
+      have hpa : p a = false := hgt t.length a (by lia)
         (by rw [hrev, List.getElem?_append_right (by simp)]; simp)
       rw [List.find?_cons, hpa]
       refine bp_find?_some_rev t p i c ?_ hp ?_
@@ -125,7 +125,7 @@ theorem bp_mapM_pos' {α β : Type} {f : α → Option β} {l : List α} {r : Li
 
 theorem bp_lt_of_decl {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} (hr : EnvRep st V img e)
     {h : Handle} {k : Nat} (hk : st.declOf h = k + 1) : ∃ c, V.base.consts[k]? = some c ∧ c.cv.name = h := by
-  obtain ⟨v, hv⟩ := hr.decl_name h (by omega)
+  obtain ⟨v, hv⟩ := hr.decl_name h (by lia)
   have ho := (hr.word h v hv).2 k hk
   have hlt : k < e.off.length := by
     rcases hx : e.off[k]? with _ | o
@@ -186,7 +186,7 @@ theorem envOKV_ofT {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : EnvI
         have h2 : c0.cv.name = n := ConLecheX86.Link.decodeN_inj hwf h1 hN
         have h3 := hr.own_decl i c0 (by rw [← Array.getElem?_toList]; exact hc0)
         rw [h2, hk] at h3
-        omega
+        lia
     · obtain ⟨c, hc, hcn⟩ := bp_lt_of_decl hr hk
       have hc' : E.consts[k]? = some c := hc
       rw [bp_findH_succ hk, hc']
@@ -213,7 +213,7 @@ theorem envOKV_ofT {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : EnvI
           have h2 : c0.cv.name = n := ConLecheX86.Link.decodeN_inj hwf h1 hN
           have h3 := hr.own_decl i' c0 (by rw [← Array.getElem?_toList]; exact hc0)
           rw [h2, hk] at h3
-          omega
+          lia
 
 /-! ## 3. The view's cells in the checks' order -/
 

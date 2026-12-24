@@ -24,7 +24,7 @@ theorem wr_ofs_add (o : BitVec 64) (c d : Nat) :
   congr 1
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- **The cells of an append are the two runs.** -/
 theorem words64_append (a : BitVec 64) : ∀ (xs ys : List (BitVec 64)),
@@ -38,7 +38,7 @@ theorem words64_append (a : BitVec 64) : ∀ (xs ys : List (BitVec 64)),
     have e : a + 8#64 + BitVec.ofNat 64 (8 * xs.length)
         = a + BitVec.ofNat 64 (8 * (x :: xs).length) := by
       rw [show (8#64 : BitVec 64) = BitVec.ofNat 64 8 from rfl, wr_ofs_add,
-        show 8 + 8 * xs.length = 8 * (x :: xs).length from by simp only [List.length_cons]; omega]
+        show 8 + 8 * xs.length = 8 * (x :: xs).length from by simp only [List.length_cons]; lia]
     rw [e]
 
 theorem wrLay_cells : ∀ (W : WR) (base : BitVec 64) (ws : List (BitVec 64)),

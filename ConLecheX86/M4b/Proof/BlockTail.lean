@@ -829,7 +829,7 @@ private theorem consBlockCtors_zero_bt' (nP : Nat) :
     simp only [List.foldl_cons] at h
     have hge := foldl_ctorCount_le_bt' rest (a + cs.length)
     rw [h] at hge
-    have hz : cs = [] := List.eq_nil_of_length_eq_zero (by omega)
+    have hz : cs = [] := List.eq_nil_of_length_eq_zero (by lia)
     subst hz
     simp only [Ind.consBlockCtors, Ind.consSumCtors]
     exact consBlockCtors_zero_bt' nP rest a fe (by simpa using h)
@@ -842,7 +842,7 @@ private theorem consSumCtors_ovl_le_bt' (nP : Nat) (T : Handle) :
     simp only [Ind.consSumCtors]
     refine Nat.le_trans ?_ (consSumCtors_ovl_le_bt' nP T cs _)
     simp only [EnvV.push, EnvV.pushOvl, List.length_cons]
-    omega
+    lia
 
 private theorem consBlockCtors_ovl_le_bt' (nP : Nat) :
     ∀ (css : List (Handle × List (CValH × Nat))) (fe : EnvV),
@@ -862,7 +862,7 @@ private theorem consBlockRecsBareTemp_prevs_bt' (p : Ind.BlockShape) :
     simp only [Ind.consBlockRecsBareTemp]
     rw [consBlockRecsBareTemp_prevs_bt' p (m + 1) rest _ (prevs ++ [(cv.name, none)])]
     simp only [List.length_append, List.length_cons, List.length_nil]
-    omega
+    lia
 
 private theorem consBlockRecsBareTemp_nil_bt' {p : Ind.BlockShape} {m : Nat}
     {out : List (CValH × Ind.TargetMajor × List Handle)} {fe : EnvV}
@@ -1260,7 +1260,7 @@ theorem checkBlockPass_of {env : Env} {fe : EnvV} {p₀ : Ind.BlockShape} {p₀P
   obtain ⟨c4, ⟨ctxP, holesP⟩, ⟨hctx, hholes, hctxOk, hhw, hpar, hlen, hnh, hnP, hlow⟩, hF4⟩ :=
     blockNestCtx_spec fe₁ henv₁ p₁ p₁P hT s₃ s₄ _ c3.ok (dShape_ext (x2.trans x3) _ _ hsh1) h7
   dsimp only at h8 hctx hholes hctxOk hhw hpar hlen hnh hnP hlow hF4
-  have h29 : ctxP.nP ≤ 2 ^ 29 := by unfold ConLeche.NestCtx.hiAt at hlow; omega
+  have h29 : ctxP.nP ≤ 2 ^ 29 := by unfold ConLeche.NestCtx.hiAt at hlow; lia
   have hparN := blockNestCtx_params_scoped hT hF4
   dsimp only at hparN
   have x4 := c4.ext
@@ -1323,7 +1323,7 @@ theorem checkBlockPass_of {env : Env} {fe : EnvV} {p₀ : Ind.BlockShape} {p₀P
       obtain ⟨ovs, hvs, hpos, -⟩ := hovl1
       show fe.ovl.length < fe₁.ovl.length
       rw [hvs, List.length_append]
-      omega, hres1, by rw [← checkBlockInds_members hF1']; exact hres3, checkBlockInds_members hF1', ?_, ?_⟩
+      lia, hres1, by rw [← checkBlockInds_members hF1']; exact hres3, checkBlockInds_members hF1', ?_, ?_⟩
   rotate_left
   · obtain ⟨_, _, _, _, _, -, hq, -⟩ := ConLeche.checkBlockInds_shape hF1'
     show p₁P.recs = p₀P.recs

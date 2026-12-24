@@ -35,7 +35,7 @@ theorem x_wrap {k : Nat} (hk : XInfixAt lcode k) (LG : LGT)
   have k1 : WrOK (s.regs.r14.toBitVec + 2425112#64) 8 := lp_wr hLP 2425112 8 (by decide) (by decide)
   have h6b := byte6_one s.regs.r12.toBitVec
   rw [← h13] at h6b
-  obtain ⟨N, hN⟩ : ∃ N, p.exprs.size = N + 1 := ⟨p.exprs.size - 1, by omega⟩
+  obtain ⟨N, hN⟩ : ∃ N, p.exprs.size = N + 1 := ⟨p.exprs.size - 1, by lia⟩
   clear hLP hacc
   simp only [LoopMem, PCells, IdCells, toW, LpWords, StoreCells2]
   rw [← h14, ← h15]
@@ -49,12 +49,12 @@ theorem x_wrap {k : Nat} (hk : XInfixAt lcode k) (LG : LGT)
   ·
     rename_i c1 c2
     have h6' : byteAt s.regs.r12.toBitVec 6 ≠ 57 := by rw [← h6b]; exact byte_ne57 (k := 6) rfl c1
-    have hlv := hlive.next (by omega) (nextImg_wrap h57 h6')
+    have hlv := hlive.next (by lia) (nextImg_wrap h57 h6')
     rw [← h13, Nat.sub_add_cancel hpos] at hlv
     have h10 : 20 ≤ g.cnt.toInt := by
       have h : ¬ g.cnt.toInt < (20#64 : BitVec 64).toInt := by
         intro hc; rw [BitVec.slt_iff_toInt_lt.2 hc] at c2; exact Bool.noConfusion c2
-      rw [show (20#64 : BitVec 64).toInt = 20 from rfl] at h; omega
+      rw [show (20#64 : BitVec 64).toInt = 20 from rfl] at h; lia
     xcut (.on j p q { g with cnt := g.cnt - 20#64 } c0 t0)
     · refine LpStW.enter (hcore.cnt _ rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl) hj hw hbx hr8 hr9 hr10 ⟨hpos, hr11⟩ htop ?_ ?_ ?_ hcnt h10
       · exact hlv
@@ -66,10 +66,10 @@ theorem x_wrap {k : Nat} (hk : XInfixAt lcode k) (LG : LGT)
   ·
     rename_i c1 c2
     have h6' : byteAt s.regs.r12.toBitVec 6 ≠ 57 := by rw [← h6b]; exact byte_ne57 (k := 6) rfl c1
-    have hlv := hlive.next (by omega) (nextImg_wrap h57 h6')
+    have hlv := hlive.next (by lia) (nextImg_wrap h57 h6')
     rw [← h13, Nat.sub_add_cancel hpos] at hlv
     xcut (.noroom j p q { g with cnt := g.cnt - 20#64 })
-    · exact ⟨⟨hcore.cnt _ rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hbx, fun _ => ⟨hpos, hr11⟩, hlv.pred (by omega) (by omega) hpos hlive⟩, hj, hw, hr10⟩
+    · exact ⟨⟨hcore.cnt _ rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hbx, fun _ => ⟨hpos, hr11⟩, hlv.pred (by lia) (by lia) hpos hlive⟩, hj, hw, hr10⟩
     · rw [h9, htw] at hm
       simp only [LoopMem, PCells, IdCells, toW, LpWords, StoreCells2, rdCells_loc]
       rw [← h14, ← h15]; xsep hm

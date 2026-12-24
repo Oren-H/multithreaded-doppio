@@ -166,11 +166,11 @@ theorem defnX_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q
   subst hqP; subst hqE
   have hR := relOK_link q.env w.d
   have copy : ∀ {σ₁ : RState}, KOKL q.P q.env w.fe σ₁ → σ.store.Ext σ₁.store → Goes w q σ₁ (do
-      let v ← constValH w.fe s.t
+      let v ← asks (constValH w.fe s.t)
       rDefnV s v) := fun {σ₁} hk hx₁ => by
-    have hr : Runs q.P q.env w.fe σ₁ (constValH w.fe s.t) (fun st r => ∃ cv val hint,
+    have hr : Runs q.P q.env w.fe σ₁ (asks (constValH w.fe s.t)) (fun st r => ∃ cv val hint,
         q.env.find? N = some (.defnInfo cv val hint) ∧ st.decodeE r = some (val.instantiateLevelParams cv.levelParams US)) :=
-      triple_iff_run.mp (constValAtFH_step rd_constValMiss σ₁ s.t N US hk (decodeE_ext hx₁ ht) fun _ _ _ hf' => by
+      Runs.asks <| triple_iff_run.mp (constValAtFH_step rd_constValMiss σ₁.asked s.t N US hk.asked (decodeE_ext hx₁ ht) fun _ _ _ hf' => by
         rw [hf] at hf'; cases hf'; exact hl)
     refine Goes.bind hr fun v σ₂ hk₂ hx₂ hv => ?_
     obtain ⟨cv', val', hint', hf', hv⟩ := hv
@@ -207,7 +207,7 @@ theorem Prog.mode0 {env : Env} {eager : Bool} {d r : Nat} {cc : Bool} {X0 : Expr
     (h : Prog env eager d r cc X0 st A 0 b n m X) : cc = false ∧ ∃ k, LUp .verified eager env d k X X0 ∧ k + n + m ≤ ownRounds ∧ m ≤ hitRounds := by
   cases h with
   | whnf h0 h1 h2 h3 => exact ⟨h0, _, h1, h2, h3⟩
-  | frame h1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ => exact absurd h1 (by omega)
+  | frame h1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ => exact absurd h1 (by lia)
 
 theorem Prog.core1 {env : Env} {eager : Bool} {d r : Nat} {cc : Bool} {X0 : Expr} {st : Store} {A : Area} {b n m : Nat} {X : Expr}
     (h : Prog env eager d r cc X0 st A 1 b n m X) : ∃ j, cc = true ∧ CUp eager env d r j X X0 ∧ 8 * j + m ≤ 32777 := by
@@ -216,8 +216,8 @@ theorem Prog.core1 {env : Env} {eager : Bool} {d r : Nat} {cc : Bool} {X0 : Expr
   | frame h1 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ => exact absurd h1 (Nat.lt_irrefl _)
 
 /-- One unfolding is paid. -/
-theorem paid_u {s : MS} (hu : s.u ≠ 0) : s.paid = ({ s with u := s.u - 1 } : MS).paid + 1 := by unfold MS.paid; dsimp only; omega
-theorem paid_c {s : MS} (hc : s.c ≠ 0) : s.paid = ({ s with c := s.c - 1 } : MS).paid + 8 := by unfold MS.paid; dsimp only; omega
+theorem paid_u {s : MS} (hu : s.u ≠ 0) : s.paid = ({ s with u := s.u - 1 } : MS).paid + 1 := by unfold MS.paid; dsimp only; lia
+theorem paid_c {s : MS} (hc : s.c ≠ 0) : s.paid = ({ s with c := s.c - 1 } : MS).paid + 8 := by unfold MS.paid; dsimp only; lia
 
 /-- The record of a linked name. -/
 theorem link_rec {P env : Env} (hF : FnsLink P env w) {n : Handle} {N : Name} {c : CInfoH} (hk : KOKL P env w.fe σ) (hn : σ.store.decodeN n = some N)

@@ -25,10 +25,10 @@ theorem Spans.drop {cs : Chunks} {p : BitVec 64} {L : List (BitVec 8)} (h : Span
   intro d n hd
   rw [List.length_drop] at hd
   rw [BitVec.add_assoc, ← BitVec.ofNat_add, List.drop_drop]
-  exact h (c + d) n (by omega)
+  exact h (c + d) n (by lia)
 
 theorem Spans.here {cs : Chunks} {p : BitVec 64} {L : List (BitVec 8)} (h : Spans cs p L) (n : Nat) (hn : n ≤ L.length) : readAt cs p n = some (L.take n) := by
-  simpa using h 0 n (by omega)
+  simpa using h 0 n (by lia)
 
 /-! ## Two lists, element by element -/
 

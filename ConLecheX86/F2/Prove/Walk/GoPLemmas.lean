@@ -34,8 +34,8 @@ theorem tag_of_eq {us : List (BitVec 32)} {j : Nat} {v : NodeE} {n : Nat} (hn : 
   rw [show (0#32 : BitVec 32) = 0 from rfl] at e
   have hl := (us.getD j 0).isLt
   have hlt : tagOf (.e v) < 256 := by cases v <;> simp [tagOf]
-  rw [Nat.mod_eq_of_lt (by omega : (us.getD j 0).toNat < 2 ^ 64)] at e ht
-  omega
+  rw [Nat.mod_eq_of_lt (by lia : (us.getD j 0).toNat < 2 ^ 64)] at e ht
+  lia
 
 theorem tag_of_ne {us : List (BitVec 32)} {j : Nat} {v : NodeE} {n : Nat} (hn : n < 256)
     (ht : fld (hdrAt us j) 0 8 = tagOf (.e v))
@@ -48,8 +48,8 @@ theorem tag_of_ne {us : List (BitVec 32)} {j : Nat} {v : NodeE} {n : Nat} (hn : 
     rw [show (0#32 : BitVec 32) = 0 from rfl]
     have hl := (us.getD j 0).isLt
     have hlt : tagOf (.e v) < 256 := by cases v <;> simp [tagOf]
-    rw [Nat.mod_eq_of_lt (by omega : (us.getD j 0).toNat < 2 ^ 64)] at ht ⊢
-    omega
+    rw [Nat.mod_eq_of_lt (by lia : (us.getD j 0).toNat < 2 ^ 64)] at ht ⊢
+    lia
   rw [this] at h
   simp at h
 
@@ -63,7 +63,7 @@ theorem hdr_lbr {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {c : H
   simp only [fld, hdrAt, BitVec.toNat_setWidth] at hh
   rw [show (0#32 : BitVec 32) = 0 from rfl]
   have hl := (img.us.getD c 0).isLt
-  rw [Nat.mod_eq_of_lt (by omega : (img.us.getD c 0).toNat < 2 ^ 64)] at hh
+  rw [Nat.mod_eq_of_lt (by lia : (img.us.getD c 0).toNat < 2 ^ 64)] at hh
   rw [hh]
   simp only [Store.lbr, Store.hdrD, Store.hdr?, hent, Option.map_some, Option.getD_some]
 
@@ -77,7 +77,7 @@ theorem bp16_toNat {r : BitVec 64} {d : Nat} (hr : r.toNat = d) (hdl : d < satLb
     (r.setWidth 16).toNat = d := by
   simp only [satLbr] at hdl
   rw [BitVec.toNat_setWidth, hr]
-  omega
+  lia
 
 /-- The cutoff compare taken (`range16 ≤ bp16`: `bp16.ult range16 = false`): the child is cut. -/
 theorem cut_of_jbe {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {c : Handle} {E : Expr}
@@ -87,7 +87,7 @@ theorem cut_of_jbe {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {c 
   rw [lbrCut_of_lt hdl, ← hdr_lbr hok hd]
   simp only [BitVec.ult, decide_eq_false_iff_not, rng16_toNat, bp16_toNat hr hdl] at h
   simp only [decide_eq_true_eq]
-  omega
+  lia
 
 /-- Not taken (`range16 > bp16`): the child is walked. -/
 theorem nocut_of_jbe {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {c : Handle} {E : Expr}
@@ -97,7 +97,7 @@ theorem nocut_of_jbe {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {
   rw [lbrCut_of_lt hdl, ← hdr_lbr hok hd]
   simp only [BitVec.ult, decide_eq_true_eq, rng16_toNat, bp16_toNat hr hdl] at h
   simp only [decide_eq_false_iff_not]
-  omega
+  lia
 
 /-! ## The children of a node, read as units -/
 
@@ -127,7 +127,7 @@ theorem home_hit {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {i : 
     rw [h0, Nat.zero_add, hok.arena.unit1] at hk1
     have e := congrArg BitVec.toNat hk1
     simp at e
-    omega
+    lia
   exact mkApp2_hit hok.wf (HotOKs.hit_app2 hok.wf hok.arena hok.tapp hi hs hf ha hk1 hk2)
 
 /-! ## The walk memo along a store extension -/

@@ -71,13 +71,13 @@ omit [XHost] in
 /-- The units paid. -/
 theorem fuel_ge {φ : Nat} (h : φ ≤ fuelTop) (h2 : (BitVec.ofNat 64 φ).ult 262144#64 = false) : 262144 ≤ φ := by
   have : fuelTop = 4611686018427387904 := rfl
-  simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat] at h2; omega
+  simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat] at h2; lia
 
 omit [XHost] in
 theorem fuel_sub {φ φ1 : Nat} (h : φ1 = φ - 262144) (h2 : 262144 ≤ φ) (h3 : φ ≤ fuelTop) : BitVec.ofNat 64 φ - 262144#64 = BitVec.ofNat 64 φ1 := by
   have : fuelTop = 4611686018427387904 := rfl
   apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 /-- A pointer behind `i` arguments, as the text computes it. -/
@@ -85,24 +85,24 @@ theorem ptr_mul {p v w : BitVec 64} {i : Nat} (hp : p = w) (h : v.toNat = i) : p
   subst hp; subst h
   congr 1
   apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem zext_num {v : BitVec 64} {n : Nat} (h : v.toNat = n) (hn : n < 2 ^ 32) : BitVec.setWidth 64 (BitVec.setWidth 32 v) = BitVec.ofNat 64 n := by
   subst h
   apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 /-- The count's test, not taken. -/
 theorem count_le {v : BitVec 64} {n : Nat} (h : v.toNat = n) (h2 : (512#64).ult v = false) : n ≤ 512 := by
-  simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat] at h2; omega
+  simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat] at h2; lia
 
 omit [XHost] in
 /-- The test of the room, not taken. -/
 theorem room_le {lim top : BitVec 64} (h : lim.ult (top + 24880#64) = false) (h1 : top.toNat ≤ lim.toNat) (h2 : lim.toNat + 65536 ≤ 2 ^ 64) :
     top.toNat + 24880 ≤ lim.toNat := by
-  simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_add, BitVec.toNat_ofNat] at h; omega
+  simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_add, BitVec.toNat_ofNat] at h; lia
 
 /-- **A return** in the knot form with a fact at the return. -/
 theorem rmCQ.out_ret {V : KView} {α β : Type} {sig : KSig α β} {pf : EnvV → RState → KImg V → α → Prop}
@@ -194,7 +194,7 @@ theorem wm_core_gen {kc kr : Nat} (hk : XInfixAt code_wm_core kc) (hkr : XInfixA
       Runs (Kraken.Labels.label! "wm_run__noroom") q0 post := by
     intro hrun hB q0 hq hsv hqd hqm
     rw [← hq] at hqm
-    refine noroom_runs hkr hqd (by rw [hq]; exact RdOK.of_wr (harea.guard (slack := 0) (by omega)).ret_below) hqm fun q g1 g2 g3 => ?_
+    refine noroom_runs hkr hqd (by rw [hq]; exact RdOK.of_wr (harea.guard (slack := 0) (by lia)).ret_below) hqm fun q g1 g2 g3 => ?_
     rw [hq] at g3
     refine hnone hrun hB q (by rw [g1, hq]) (by rw [g1]; rfl) ⟨by rw [g1]; exact hsv.1, by rw [g1]; exact hsv.2.1, by rw [g1]; exact hsv.2.2.1,
         by rw [g1]; exact hsv.2.2.2.1, by rw [g1]; exact hsv.2.2.2.2.1, by rw [g1]; exact hsv.2.2.2.2.2⟩ g2 ?_
@@ -214,7 +214,7 @@ theorem wm_core_gen {kc kr : Nat} (hk : XInfixAt code_wm_core kc) (hkr : XInfixA
     rw [hdi32] at h3
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, h1, BitVec.toNat_ofNat] at h3
     have : satLbr = 65535 := rfl
-    omega
+    lia
   by_cases hB : x.a.args.length ≤ 512 ∧ (hs.stk x.x).top.toNat + 24880 ≤ (hs.stk x.x).lim.toNat
   case neg =>
     have hrun : wmCoreHF2 L (coreP K C n x.fe x.e x.a) x.a.b x.a.L x.a.args x.a.i x.σ = .ok (none, x.σ) := by
@@ -224,7 +224,7 @@ theorem wm_core_gen {kc kr : Nat} (hk : XInfixAt code_wm_core kc) (hkr : XInfixA
       · rw [ite_eq_left h5]; rfl
       · rw [ite_eq_right h5]
         rw [runBind (show lbrM x.a.b x.σ = .ok (x.σ.store.lbr x.a.b, x.σ) from rfl), ite_eq_right (Nat.ne_of_lt hsat)]
-        have hen := hroom.no (e := x.e) (k := K x.fe n x.e) hrep (by omega) hstop
+        have hen := hroom.no (e := x.e) (k := K x.fe n x.e) hrep (by lia) hstop
         rw [runBind (show (coreP K C n x.fe x.e x.a).C.enter x.σ = _ from hen)]; rfl
     have hno := hno hrun hB
     refine (nCuts "wm_core" (fun q => q.regs = t.regs ∧ q.df = false) (SepProp.Satisfies ((t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
@@ -269,7 +269,7 @@ theorem wm_core_gen {kc kr : Nat} (hk : XInfixAt code_wm_core kc) (hkr : XInfixA
     obtain ⟨b, hb⟩ : ∃ b, b = (hs.stk x.x).top := ⟨_, rfl⟩
     rw [← hb] at hrm hrep1
     have hbl : 266240 ≤ b.toNat := by rw [hb]; exact hlo2
-    have hbN : (b + 24880#64).toNat = b.toNat + 24880 := by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    have hbN : (b + 24880#64).toNat = b.toNat + 24880 := by simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
     obtain ⟨w, A, l1, l2, l3, hmem2⟩ : ∃ (w : HW) (A : Area), A.hp.length = 2048 ∧ A.rc.length = 4140 ∧ A.nx = Area.recLo ∧
         (t.dmem ⊨ (HwC b w ∗ AreaC b A) ∗ ((t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (StoreCells2 x.B x.S x.x.img ∗ KR) ∗ ((t.regs.r14.toBitVec + 680#64) ↦₆₄ b) ∗
           ((t.regs.r14.toBitVec + 688#64) ↦₆₄ (hs.stk x.x).lim) ∗ memRegion (b + 24880#64) ((hs.stk x.x).lim.toNat - (b + 24880#64).toNat) ∗
@@ -319,9 +319,9 @@ theorem wm_core_gen {kc kr : Nat} (hk : XInfixAt code_wm_core kc) (hkr : XInfixA
       have hlab : coreLab x.a.L = .disp ∨ coreLab x.a.L = .ldisp := by unfold coreLab; split <;> simp
       have hlr : coreLab x.a.L ≠ .round := by rcases hlab with h | h <;> rw [h] <;> intro h' <;> cases h'
       exact {
-        run := { h14 := h14, h15 := h15, al := hal2, lim := q9, area := harea, slack := hslack, top := by show φ1 ≤ fuelTop; omega,
+        run := { h14 := h14, h15 := h15, al := hal2, lim := q9, area := harea, slack := hslack, top := by show φ1 ≤ fuelTop; lia,
                  d := num_lt h8
-                 acc := ⟨hwb, by omega⟩, low := hbl, al8 := (by rw [hb]; exact hal8), stk := by show (hs.stk (hs.setTop x.x (b + 24880#64))).top = _; rw [hs.stk_setTop] }
+                 acc := ⟨hwb, by lia⟩, low := hbl, al8 := (by rw [hb]; exact hal8), stk := by show (hs.stk (hs.setTop x.x (b + 24880#64))).top = _; rw [hs.stk_setTop] }
         rbp := q1, rsp := q2, df := q3, kept := Kept.intro, r14 := q4, r15 := q5
         head := by rcases hlab with h | h <;> rw [h] <;> exact ⟨q6, q7, q8, trivial⟩
         hw := { d := num_eq h8
@@ -331,25 +331,25 @@ theorem wm_core_gen {kc kr : Nat} (hk : XInfixAt code_wm_core kc) (hkr : XInfixA
                 l := fun _ => num_lo h11 }
         rep := hrep1, geom := KGeom.refl _, ext := Store.Ext.refl _, fuel := Nat.le_refl _
         rank := by rw [ite_eq_right hlr]; exact Nat.le_refl _
-        mn := by show φ1 ≤ n; omega
-        units := by show φ1 ≤ 2 * ConLecheX86.Link.RoundBudget.ownRounds; rw [← fuel_own]; omega
+        mn := by show φ1 ≤ n; lia
+        units := by show φ1 ≤ 2 * ConLecheX86.Link.RoundBudget.ownRounds; rw [← fuel_own]; lia
         pads := KPadsKept.refl _ _, acc := hka1, safe := hsafe
         note := by rcases hlab with h | h <;> rw [h] <;> exact NoteOK.zero
         eq := .start_core hlr hAw hrep1.1.wf hcnt hpf1.args (Safe.live hsafe) (hst1 ▸ hlbi) hik }
     have hends2 : EndsAt t (CA ∗ R) post := by
       intro a s hg hm
       exact hends a s hg (any_absorb hm)
-    have h32k : ∀ {φ' : Nat}, φ' ≤ φ1 → 262144 ≤ x.φ → φ' + 262144 ≤ x.φ := by intro φ' h1 h2; omega
+    have h32k : ∀ {φ' : Nat}, φ' ≤ φ1 → 262144 ≤ x.φ → φ' + 262144 ≤ x.φ := by intro φ' h1 h2; lia
     have hret : 262144 ≤ x.φ → ∀ v f σ' x' φ' q, Retd hs y t b (wmLoopF2 L (runP K C n y) (coreLab x.a.L) (wmCoreStart Area.zero x.a.b x.a.L x.a.args x.a.i) g.σ) (CA ∗ R) ra v f σ' x' φ' q →
         post ⟨q, ra⟩ := by
       intro hf32 v f σ' x' φ' q h
       obtain ⟨hgeo, hstk'⟩ := hs.kgeom_setTop h.geom
       rw [← hb] at hgeo
-      obtain ⟨σ2, hlv, hst2, hrep2⟩ := hroom.back (e := x.e) (k := K x.fe n x.e) (b := b) h.rep (by rw [hstk']) (by omega)
-        (by rw [hstk']; show (b + 24880#64).toNat ≤ (hs.stk x.x).lim.toNat; omega)
+      obtain ⟨σ2, hlv, hst2, hrep2⟩ := hroom.back (e := x.e) (k := K x.fe n x.e) (b := b) h.rep (by rw [hstk']) (by lia)
+        (by rw [hstk']; show (b + 24880#64).toNat ≤ (hs.stk x.x).lim.toNat; lia)
       have hrunH : wmCoreHF2 L (coreP K C n x.fe x.e x.a) x.a.b x.a.L x.a.args x.a.i x.σ = .ok (some v, σ2) := by
         unfold wmCoreHF2 wmCoreGF2
-        rw [ite_eq_right (by omega : ¬ 512 < x.a.args.length), runBind (show lbrM x.a.b x.σ = .ok (x.σ.store.lbr x.a.b, x.σ) from rfl),
+        rw [ite_eq_right (by lia : ¬ 512 < x.a.args.length), runBind (show lbrM x.a.b x.σ = .ok (x.σ.store.lbr x.a.b, x.σ) from rfl),
           ite_eq_right (Nat.ne_of_lt hsat), runBind (show (coreP K C n x.fe x.e x.a).C.enter x.σ = _ from hen)]
         simp only [Bool.not_true, Bool.false_eq_true, ite_false]
         have hr := h.run
@@ -375,9 +375,9 @@ theorem wm_core_gen {kc kr : Nat} (hk : XInfixAt code_wm_core kc) (hkr : XInfixA
     rw [← h14, ← h15] at hmem ⊢
     have hcx' : (512#64).ult t.regs.rcx.toBitVec = false := by
       simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat]
-      rw [show t.regs.rcx.toBitVec.toNat = x.a.args.length from hcx]; omega
+      rw [show t.regs.rcx.toBitVec.toNat = x.a.args.length from hcx]; lia
     have hrm' : (hs.stk x.x).lim.ult (b + 24880#64) = false := by
-      simp only [BitVec.ult, decide_eq_false_iff_not, hbN]; omega
+      simp only [BitVec.ult, decide_eq_false_iff_not, hbN]; lia
     xrun hk stops ["wm_core__env"]
     ·
       xend
@@ -387,9 +387,9 @@ theorem wm_core_gen {kc kr : Nat} (hk : XInfixAt code_wm_core kc) (hkr : XInfixA
     rename_i hgd _ _ _
     have hge : x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat := by
       rw [BitVec.ult_eq_decide, decide_eq_false_iff_not, Nat.not_lt] at hgd; exact hgd
-    have h40 : x.lo.toNat + 40 ≤ t.regs.rsp.toBitVec.toNat := by omega
+    have h40 : x.lo.toNat + 40 ≤ t.regs.rsp.toBitVec.toNat := by lia
     rw [memRegion_split_below (n := 40) h40]
-    obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by omega)
+    obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by lia)
     xrun hk stops ["wm_core__env"]
     ·
       xend
@@ -405,7 +405,7 @@ theorem wm_core_gen {kc kr : Nat} (hk : XInfixAt code_wm_core kc) (hkr : XInfixA
     refine CoreL.core_runs (a := a0) (F := (StoreCells2 x.B x.S x.x.img ∗ KR) ∗ (((x.S + 680#64) ↦₆₄ (b + 24880#64)) ∗ ((x.S + 688#64) ↦₆₄ (hs.stk x.x).lim) ∗
           memRegion (b + 24880#64) ((hs.stk x.x).lim.toNat - (b + 24880#64).toNat)) ∗ KnotWords x.S x.lim φ1 x.e ∗
         memRegion x.lo ((t.regs.rsp.toBitVec - 40#64).toNat - x.lo.toNat) ∗ (WFrame ra t ∗ R)) hk
-      { wf := hAw, acc := ⟨hwb, by show b.toNat + 24880 < 2 ^ 64; omega⟩, i1 := hi1, ik := hik, k := hcnt, rd := hxa, rbp := rfl, rsi := hsi, r10 := ptr_mul hsi hdx
+      { wf := hAw, acc := ⟨hwb, by show b.toNat + 24880 < 2 ^ 64; lia⟩, i1 := hi1, ik := hik, k := hcnt, rd := hxa, rbp := rfl, rsi := hsi, r10 := ptr_mul hsi hdx
         l := num_eq h11, l32 := hb32' } rfl ?_ ?_ ?_ ?_ ?_
     · intro s' hr h13 hms
       refine (cuts L hs K C wm n y (CA ∗ R) ra t b (wmLoopF2 L (runP K C n y) (coreLab x.a.L) (wmCoreStart Area.zero x.a.b x.a.L x.a.args x.a.i) g.σ)).runs_label
@@ -435,7 +435,7 @@ theorem wm_core_gen {kc kr : Nat} (hk : XInfixAt code_wm_core kc) (hkr : XInfixA
       rw [hkw]
       rw [fuel_sub hφ1 hf32 hφt] at hm
       have hr40 : (t.regs.rsp.toBitVec - 40#64).toNat = t.regs.rsp.toBitVec.toNat - 40 := by
-        simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+        simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
       rw [hr40]
       simp only [StoreCells2, HwC, WFrame]
       rw [← h14, ← h15]
@@ -446,7 +446,7 @@ theorem wm_core_meets {kc kr : Nat} (hk : XInfixAt code_wm_core kc) (hkr : XInfi
     (hreg : ∀ m', m' ≤ m → Regions L hs K C wm n m') (hroom : RoomOK hs C)
     (nc : Nat) : (wmCoreC L W K C nc n m).Meets 0 (Kraken.Labels.label! "wm_core") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   refine wm_core_gen hk hkr hmn hreg hroom (nc := nc) x (R := R) (ra := ra) (CA := CoA.cells x.a)
     (KR := W.T.cells x.S x.x.tv ∗ ConLecheX86.Prove.Env.EnvCells x.S x.x.env ∗ ConLecheX86.Prove.Store.pointsToWords32 (x.S + 8192#64) x.x.hs ∗ hs.rest x.S x.B x.x.kept)
@@ -466,7 +466,7 @@ theorem wm_core_meets {kc kr : Nat} (hk : XInfixAt code_wm_core kc) (hkr : XInfi
       memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat)) ∗ R)
     xent
   · intro v σ2 x2 φ2 q hrun g1 g2 g3 g4 g5 g6 g7 g8 g9 g10 g11
-    refine rmCQ.out_ret (some v) σ2 x2 φ2 g8 g10 g9 Kept.intro ⟨⟨hrun, ⟨g1, g2⟩, g3, g4, g5, by omega, g7⟩, fun _ => g6⟩ ?_
+    refine rmCQ.out_ret (some v) σ2 x2 φ2 g8 g10 g9 Kept.intro ⟨⟨hrun, ⟨g1, g2⟩, g3, g4, g5, by lia, g7⟩, fun _ => g6⟩ ?_
     refine SepProp.Satisfies.mono ?_ g11
     show _ ⊢ memRegion t.regs.rsp.toBitVec 8 ∗ ((KCells (KView.withEnv W) x.S x.B x2 ∗ KnotWords x.S x.lim φ2 x.e ∗ CoA.cells x.a ∗
       memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat)) ∗ R)
@@ -477,7 +477,7 @@ theorem wm_core1_meets {kc kr : Nat} (hk : XInfixAt code_wm_core kc) (hkr : XInf
     (hreg : ∀ m', m' ≤ m → Regions L hs K C wm n m') (hroom : RoomOK hs C)
     (nc : Nat) : (wmCore1C L W K C hs nc n m).Meets 0 (Kraken.Labels.label! "wm_core") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   obtain ⟨⟨h14, h15, ⟨hdi, hsi, hdx, hcx, h8, h10, h11⟩, hrep, hφ, hφt, hslack, hneed⟩, hlive, hlb⟩ := hargs
   obtain ⟨hka, -, harea⟩ := hacc
@@ -486,7 +486,7 @@ theorem wm_core1_meets {kc kr : Nat} (hk : XInfixAt code_wm_core kc) (hkr : XInf
   have hcl : Clo x.σ.store x.a.b := Clo.ofRange hrep.1.wf hlive hlb
   have hbd : ∃ T T', x.σ.store.decodeE x.a.b = some T ∧ LvS x.fe x.σ.store 0 T T' ∧ GdS 1 T' := by
     obtain ⟨T, hT, hg⟩ := hcl.dec
-    exact ⟨T, T, hT, .inl ⟨rfl, rfl⟩, (gdS_iff hrep.1.wf hT (by rw [hlb]; decide)).mpr (by rw [hlb]; omega)⟩
+    exact ⟨T, T, hT, .inl ⟨rfl, rfl⟩, (gdS_iff hrep.1.wf hT (by rw [hlb]; decide)).mpr (by rw [hlb]; lia)⟩
   have hq : coreP K C n x.fe x.e (x.a.co 0#64) = coreP K C n x.fe x.e (x.a.co (x.S + 3712#64)) := by simp only [coreP, Co1.co]
   have hword : CoA.cells y.a = ((x.S + 3712#64) ↦₃₂ BitVec.ofNat 32 x.a.b) := by
     show X86WP.Heap.pointsToWords32 (x.S + 3712#64) [BitVec.ofNat 32 x.a.b] = _
@@ -501,7 +501,7 @@ theorem wm_core1_meets {kc kr : Nat} (hk : XInfixAt code_wm_core kc) (hkr : XInf
       fun h hh => by rw [List.mem_singleton.mp hh]; exact hcl, hbd⟩ ⟨hka, ?_, harea⟩ ?_ ?_ ?_ ?_ ?_
   · show RdOK (x.S + 3712#64) 4
     have hw : RdOK x.S 4096 := RdOK.of_wr (h14' ▸ hka.1.1)
-    exact hw.sub 3712 4 (by omega)
+    exact hw.sub 3712 4 (by lia)
   · rw [hword, hs.kRest_word, KView.Stk.kRestW, sepConj_emp]
     generalize memRegion (x.S + 3716#64) 4 = G4 at hreg8 ⊢
     generalize ((x.S + 3712#64) ↦₃₂ BitVec.ofNat 32 x.a.b) = G5 at hreg8 ⊢

@@ -25,7 +25,7 @@ theorem lmask_of_lt {l : List (BitVec 32)} {u : BitVec 64} (hl : l.length = 2 ^ 
 theorem lmask_of_ge {l : List (BitVec 32)} {u : BitVec 64} (hl : l.length = 2 ^ 17) (h : u.ult 131072#64 = false) : beyond = lmask l u.toNat := by
   have hu : 131072 ≤ u.toNat := by
     simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat] at h
-    omega
+    lia
   rw [lmask, ite_eq_right (by rw [hl]; exact Nat.not_lt.mpr hu)]
 
 /-- A give-up behind the push: what lay before the caller's cells is anything. -/

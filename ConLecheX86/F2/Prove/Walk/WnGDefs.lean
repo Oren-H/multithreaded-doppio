@@ -72,7 +72,7 @@ theorem memoInv_put {rq : Rest} {q : Nat} {As : Array Expr} {args : Array Handle
     (hrun : instRevGoF2 memoNever args n n e d { st := st0 } = some (r, { st := st' })) (hwf' : st'.WF)
     (hx : Ext st0 st') : MemoInv rq q args n st' gen (ws.put e d res) := by
   obtain ⟨h1, h2, h3, h4, h5⟩ := hm
-  have hd16 : d < 2 ^ 16 := by have : satLbr = 65535 := rfl; omega
+  have hd16 : d < 2 ^ 16 := by have : satLbr = 65535 := rfl; lia
   refine ⟨h1.put he hd16 res, h2, h3, ?_, h5⟩
   rw [← h2] at h4 ⊢
   exact h4.put hn h1.len h1.num he hdl hcut hwf0 ha0 hdE hb hres hrun hwf' hx

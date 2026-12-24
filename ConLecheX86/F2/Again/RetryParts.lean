@@ -109,7 +109,7 @@ theorem owns_blockWords (x : CallArgs) (w : Saved) (top B : BitVec 64) : Owns (B
       owns_sepConj (owns_word64 _ _) (owns_word64 _ _)).congr fun y => ⟨?_, fun h => sub_of_seven h⟩
     generalize Wof x = S
     unfold InRegion
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   unfold BlockWords
   exact owns_sepConj h7 <| owns_sepConj (owns_word64 _ _) <| owns_sepConj (owns_word64 _ _) <| owns_sepConj (owns_word64 _ _) <| owns_sepConj (owns_word64 _ _) <| owns_sepConj (owns_word64 _ _) <|
     owns_sepConj (owns_word64 _ _) (owns_word64 _ _)

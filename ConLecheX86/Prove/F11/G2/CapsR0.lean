@@ -28,12 +28,12 @@ theorem frame5' {lo r : BitVec 64} (h : lo.toNat + 40 ≤ r.toNat) :
     show (24 : Nat) = 8 + 16 from rfl, memRegion_split _ 8 16 (by decide),
     show (16 : Nat) = 8 + 8 from rfl, memRegion_split _ 8 8 (by decide)]
   have e1 : r - BitVec.ofNat 64 (8 + (8 + (8 + (8 + 8)))) = r - 40#64 := rfl
-  have e2 : r - 40#64 + BitVec.ofNat 64 8 = r - 32#64 := by bv_omega
-  have e3 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by bv_omega
-  have e4 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by bv_omega
-  have e5 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by bv_omega
+  have e2 : r - 40#64 + BitVec.ofNat 64 8 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e6 : r.toNat - (8 + (8 + (8 + (8 + 8)))) - lo.toNat = (r - 40#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e1, e2, e3, e4, e5, e6]
   simp only [sepConj_assoc]
 
@@ -42,11 +42,11 @@ theorem or_w3 (A B : BitVec 32) :
   apply BitVec.eq_of_toNat_eq
   have hA := A.isLt; have hB := B.isLt
   rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, BitVec.toNat_setWidth, BitVec.toNat_setWidth, BitVec.toNat_ofNat,
-    Nat.mod_eq_of_lt (a := A.toNat) (by omega), Nat.mod_eq_of_lt (a := B.toNat) (by omega)]
+    Nat.mod_eq_of_lt (a := A.toNat) (by lia), Nat.mod_eq_of_lt (a := B.toNat) (by lia)]
   have e1 : A.toNat <<< 32 % 2 ^ 64 = A.toNat <<< 32 := by
-    rw [Nat.shiftLeft_eq]; exact Nat.mod_eq_of_lt (by omega)
+    rw [Nat.shiftLeft_eq]; exact Nat.mod_eq_of_lt (by lia)
   rw [e1, ← Nat.shiftLeft_add_eq_or_of_lt hB, Nat.shiftLeft_eq]
-  omega
+  lia
 
 theorem sw32 (x : BitVec 64) :
     BitVec.setWidth 32 (BitVec.setWidth 64 (BitVec.setWidth 32 x)) = BitVec.setWidth 32 x := by
@@ -54,14 +54,14 @@ theorem sw32 (x : BitVec 64) :
 
 theorem sub40' {r : BitVec 64} (h : 40 ≤ r.toNat) : (r - 40#64).toNat = r.toNat - 40 := by
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- A give-up's memory: the caller's frame `R` out of anything. -/
 theorem end_any' {m : DataMem} {P R X : SepProp} (hm : m ⊨ P) (he : P ⊢ R ∗ X) : m ⊨ anyHeap ∗ R :=
   SepProp.Satisfies.mono (SepProp.entails_trans he (by
     rw [sepConj_comm]; exact sepConj_mono_left (entails_anyHeap _))) hm
 
-theorem round8_8 (m : Nat) : round8 (8 * m) = 8 * m := by unfold round8; omega
+theorem round8_8 (m : Nat) : round8 (8 * m) = 8 * m := by unfold round8; lia
 
 /-- A pure fact out of the memory of a WP goal. -/
 theorem k0_wpure [XHost] {φ : Prop} {P P' : SepProp} {p : Program} {Qp : MachineData → Prop}
@@ -105,7 +105,7 @@ theorem shl_eq (x : BitVec 32) :
   have hx := x.isLt
   simp only [BitVec.toNat_shiftLeft, BitVec.toNat_ushiftRight, BitVec.toNat_add, BitVec.toNat_setWidth,
     BitVec.toNat_ofNat, Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 section Proof
 

@@ -96,7 +96,7 @@ theorem meets_of_regionsA (nd : Nat)
       ∀ c : Cut T, (cuts T L nd a R ra t).Region ((iotaPartsAtLL T L nd).Outcome 0 a R ra t) c) :
     (iotaPartsAtLL T L nd).Meets 0 (Kraken.Labels.label! "ib_iota_parts_at") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts T L nd x R ra t).runs_label (hR x R ra t hargs) .entry rfl
     ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
@@ -125,11 +125,11 @@ theorem meets_of_nine {k : Nat} (hk : XInfixAt code k) (nd n0 n1 n3 n4 n5 n6 n7 
   | lv g lvls => exact r_lv T L hk nd n0 h0 hal a R ra t g lvls
   | nbv g lvls => exact r_nbv T L hk nd n0 h0 hal a R ra t g lvls
   | bv g lvls bvs => exact r_bv T L hk nd n3 h3 hbv a R ra t g lvls bvs
-  | pcp g lvls pins i A => exact r_pcp T L hk nd (by omega) a R ra t g lvls pins i A
-  | pd g lvls params => exact r_pd T L hk nd (by omega) a R ra t g lvls params
+  | pcp g lvls pins i A => exact r_pcp T L hk nd (by lia) a R ra t g lvls pins i A
+  | pd g lvls params => exact r_pd T L hk nd (by lia) a R ra t g lvls params
   | nlp g lvls params vs =>
     exact r_nlp T L hk nd n0 n4 n5 n6 n7 n8 h0 h4 h5 h6 h7 h8 hal hilp hsp hil hsl hsf a R ra t g lvls params vs
-  | dd g lvls params pd fd args => exact r_dd T L hk nd (by omega) a hpos R ra t g lvls params pd fd args
-  | none g => exact r_none T L hk nd (by omega) a R ra t g
+  | dd g lvls params pd fd args => exact r_dd T L hk nd (by lia) a hpos R ra t g lvls params pd fd args
+  | none g => exact r_none T L hk nd (by lia) a R ra t g
 
 end ConLecheX86.F2.Prove.F11.Iota.PA

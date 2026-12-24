@@ -18,13 +18,13 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7
 open_if_ns ConLecheX86.F2.Prove.F7
 open ConLecheX86.Prove.F7.IotaRec (rulesOff)
 
-theorem meas_entry {h : Nat} (hh : h < 2 ^ 32) : 2 ^ 71 + h < 2 ^ 72 := by omega
+theorem meas_entry {h : Nat} (hh : h < 2 ^ 32) : 2 ^ 71 + h < 2 ^ 72 := by lia
 
-theorem word1 (r : BitVec 64) : r - 72#64 + 8#64 = r - 64#64 := by bv_omega
+theorem word1 (r : BitVec 64) : r - 72#64 + 8#64 = r - 64#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
-theorem word3 (r : BitVec 64) : r - 72#64 + 24#64 = r - 48#64 := by bv_omega
+theorem word3 (r : BitVec 64) : r - 72#64 + 24#64 = r - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
-theorem meas_go {j : Nat} (hj : j < 2 ^ 32) : 2 ^ 69 + (j + 1) < 2 ^ 70 := by omega
+theorem meas_go {j : Nat} (hj : j < 2 ^ 32) : 2 ^ 69 + (j + 1) < 2 ^ 70 := by lia
 
 section Regions
 
@@ -92,7 +92,7 @@ theorem r_go (hs : W.Stk) {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : A W) (
     have hlo1 : x.lo.toNat + cStackSlack ≤ s.regs.rsp.toBitVec.toNat := by
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hguard; exact Nat.le_trans hEA.hlo hguard
     have h0 : E0 W n x t := ⟨hEA, by rw [← hrs]; exact hlo1⟩
-    have h72 : x.lo.toNat + 72 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo1; omega
+    have h72 : x.lo.toNat + 72 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlo1; lia
     obtain ⟨hsr, hsw⟩ : StackAt 72 s.regs.rsp.toBitVec := (hrs ▸ hEA.harea : StackArea x.lo s.regs.rsp.toBitVec).guard h72
     rw [frame9 h72]
     obtain ⟨ws, lim, o, hR, hcr, hlim, hwr, hbN, hE⟩ := IotaRecA.crec_split hEA.hxi hrep.2.2.1.1 hacc.2.2.1
@@ -107,7 +107,7 @@ theorem r_go (hs : W.Stk) {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : A W) (
     have hr32 : x.a.r < 2 ^ 32 := hrb.2
     have hr0 : 0 < x.a.r := Nat.pos_of_ne_zero fun e => by have h1 := hrb.1; rw [e] at h1; exact absurd h1 (by decide)
     have hmI32 : x.a.mI < 2 ^ 32 := by rw [← hcm]; exact Nat.mod_lt _ (by decide)
-    have hbl : 8 * ws.length ≤ 2 ^ 64 := by omega
+    have hbl : 8 * ws.length ≤ 2 ^ 64 := by lia
     have htab := hs.krep_rks hrep
     obtain ⟨hw1, hw2⟩ := rk_wr hs (S := s.regs.r14.toBitVec) hrep (h14 ▸ hacc) x.a.r
     obtain ⟨o', ho⟩ : ∃ o', BitVec.ofNat 64 (16 * rkPlace x.a.r) = o' := ⟨_, rfl⟩
@@ -156,9 +156,9 @@ theorem r_go (hs : W.Stk) {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : A W) (
         have hrunP : Run W K n x x.σ = peeled x.a.cv x.a.mI (y.rest W K n x) x.σ := by
           rw [hrun', prep_miss (short_no htab hr0 hr32 hk1), hy]; rfl
         refine wpS_crec W 2 0 16 .W32 (S := s.regs.r14.toBitVec) (B := x.B) (xc := x.x) (by rw [kcells_at hs hrep s.regs.r14.toBitVec x.B x.a.r, ho]; xent) hE hwr hbl hbx rfl
-          (by decide) (by omega) fun hrd1 hok1 => ?_
+          (by decide) (by lia) fun hrd1 hok1 => ?_
         refine wpS_crec W 3 0 24 .W32 (S := s.regs.r14.toBitVec) (B := x.B) (xc := x.x) (by rw [kcells_at hs hrep s.regs.r14.toBitVec x.B x.a.r, ho]; xent) hE hwr hbl hbx rfl
-          (by decide) (by omega) fun hrd2 hok2 => ?_
+          (by decide) (by lia) fun hrd2 hok2 => ?_
         simp only [Nat.mul_zero] at hrd1 hrd2
         xrun hk
         xcut (.peel y (x.a.mI + 1) x.a.cv.type)
@@ -167,7 +167,7 @@ theorem r_go (hs : W.Stk) {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : A W) (
           · show (BitVec.setWidth 64 (BitVec.ofNat 32 (ConLecheX86.Prove.Store.fld (ws.getD (o + 3) 0#64) 0 32)) + 1#64).toNat = x.a.mI + 1
             have e : (BitVec.setWidth 64 (BitVec.ofNat 32 (ConLecheX86.Prove.Store.fld (ws.getD (o + 3) 0#64) 0 32))).toNat = x.a.mI :=
               (congrArg (fun v => (BitVec.setWidth 64 (BitVec.ofNat 32 v)).toNat) hcm).trans (zx32 hmI32)
-            rw [BitVec.toNat_add, e]; simp only [BitVec.toNat_ofNat]; omega
+            rw [BitVec.toNat_add, e]; simp only [BitVec.toNat_ofNat]; lia
           · first | trivial | exact Nat.succ_le_succ (Nat.zero_le _)
         · exact hmem _ hm
         · exact meas_go hmI32
@@ -178,9 +178,9 @@ theorem r_go (hs : W.Stk) {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : A W) (
         | prep => exact absurd rfl hy
         | _ => exact hrun
       refine wpS_crec W 2 0 16 .W32 (S := s.regs.r14.toBitVec) (B := x.B) (xc := x.x) (by rw [kcells_at hs hrep s.regs.r14.toBitVec x.B x.a.r, ho]; xent) hE hwr hbl hbx rfl
-        (by decide) (by omega) fun hrd1 hok1 => ?_
+        (by decide) (by lia) fun hrd1 hok1 => ?_
       refine wpS_crec W 3 0 24 .W32 (S := s.regs.r14.toBitVec) (B := x.B) (xc := x.x) (by rw [kcells_at hs hrep s.regs.r14.toBitVec x.B x.a.r, ho]; xent) hE hwr hbl hbx rfl
-        (by decide) (by omega) fun hrd2 hok2 => ?_
+        (by decide) (by lia) fun hrd2 hok2 => ?_
       simp only [Nat.mul_zero] at hrd1 hrd2
       xrun hk
       xcut (.peel y (x.a.mI + 1) x.a.cv.type)
@@ -189,7 +189,7 @@ theorem r_go (hs : W.Stk) {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : A W) (
         · show (BitVec.setWidth 64 (BitVec.ofNat 32 (ConLecheX86.Prove.Store.fld (ws.getD (o + 3) 0#64) 0 32)) + 1#64).toNat = x.a.mI + 1
           have e : (BitVec.setWidth 64 (BitVec.ofNat 32 (ConLecheX86.Prove.Store.fld (ws.getD (o + 3) 0#64) 0 32))).toNat = x.a.mI :=
             (congrArg (fun v => (BitVec.setWidth 64 (BitVec.ofNat 32 v)).toNat) hcm).trans (zx32 hmI32)
-          rw [BitVec.toNat_add, e]; simp only [BitVec.toNat_ofNat]; omega
+          rw [BitVec.toNat_add, e]; simp only [BitVec.toNat_ofNat]; lia
         · first | trivial | exact Nat.succ_le_succ (Nat.zero_le _)
       · exact hmem _ hm
       · exact meas_go hmI32

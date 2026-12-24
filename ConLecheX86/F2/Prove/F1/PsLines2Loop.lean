@@ -2,9 +2,6 @@ import ConLecheX86.F2.Prove.F1.PsLines2Next
 import ConLecheX86.F2.Prove.F1.PsLines2GenN
 import ConLecheX86.F2.Prove.F1.PsLines2Step
 import ConLecheX86.F2.Prove.F1.PsLines2Made
-import ConLecheX86.F2.Prove.F1.PsLines2Wipe0
-import ConLecheX86.F2.Prove.F1.PsLines2Wipe1
-import ConLecheX86.F2.Prove.F1.PsLines2Wipe2
 import ConLecheX86.F2.Prove.F1.PsLines2LamAll
 import ConLecheX86.F2.Prove.F1.PsLines2PiAll
 import ConLecheX86.F2.Prove.F1.PsLines2Nm
@@ -38,7 +35,7 @@ variable {LG : LGT} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)} {R : Sep
 theorem gen_at (hj : j < x.ls.length) (post : MachineState → Prop) :
     GenH LG room dc x R ra t j p q ((cuts LG room dc x R ra t).Tgt post (10 * (x.ls.length - j) + 1008)) := fun g s hL hm =>
   Runs.done (Or.inr ⟨.gen j p q g, rfl, ⟨⟨hL.norm, hj⟩, hm⟩, by
-    show 10 * (x.ls.length - j) + 1006 < 10 * (x.ls.length - j) + 1008; omega⟩)
+    show 10 * (x.ls.length - j) + 1006 < 10 * (x.ls.length - j) + 1008; lia⟩)
 
 /-- A give-up as an outcome of the call. -/
 theorem give_at (C : Cuts (Cut V W)) (d n : Nat) :
@@ -50,7 +47,7 @@ theorem made_at (post : MachineState → Prop) :
     MadeH LG room dc x R ra t j p q ((cuts LG room dc x R ra t).Tgt post (10 * (x.ls.length - j) + 1008)) :=
   fun g e h p' q' s hC hM hcv hb ha hP hcnt hm =>
   Runs.done (Or.inr ⟨.made j p q g e h p' q', rfl, ⟨⟨hC, hM, hcv, hb, ha, hP, hcnt⟩, hm⟩, by
-    show 10 * (x.ls.length - j) + 1005 < 10 * (x.ls.length - j) + 1008; omega⟩)
+    show 10 * (x.ls.length - j) + 1005 < 10 * (x.ls.length - j) + 1008; lia⟩)
 
 end
 

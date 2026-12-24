@@ -35,7 +35,7 @@ theorem val_nine {L : List (BitVec 8)} (hL : 9 ≤ L.length) : val L 9 = (L[0].t
   | b :: L', hL =>
     have h := ConLecheX86.Hand.Prove.F1.PsLinesPredict.foldl_digitsValue ((L'.take 8).map UInt8.ofBitVec) (10 * 0 + ((UInt8.ofBitVec b).toNat - 0x30))
     have hl : ((L'.take 8).map UInt8.ofBitVec).length = 8 := by
-      rw [List.length_map, List.length_take]; simp only [List.length_cons] at hL; omega
+      rw [List.length_map, List.length_take]; simp only [List.length_cons] at hL; lia
     rw [hl] at h
     simp only [val, List.take_succ_cons, List.map_cons, ConLeche.Json.digitsValue, List.foldl_cons, List.drop_succ_cons, List.drop_zero, List.getElem_cons_zero] at h ⊢
     rw [h]
@@ -52,7 +52,7 @@ theorem nine_first {L : List (BitVec 8)} {o : Nat} (hL : o < L.length) {c : BitV
   simp only [BitVec.ult, decide_eq_false_iff_not] at h
   have h3 : c.toNat = (2 ^ 32 - 49 + L[o].toNat) % 2 ^ 32 := by rw [hc, BitVec.toNat_sub, h1]; rfl
   rw [show (8#32 : BitVec 32).toNat = 8 from rfl] at h
-  omega
+  lia
 
 omit [XHost] in
 /-- **The number of nine digits**, as the code sums it. -/
@@ -61,37 +61,37 @@ theorem nine_num {L : List (BitVec 8)} {o : Nat} (hL : o + 9 ≤ L.length) {c : 
     (hz : ConLecheX86.Prove.F1.Swar.mk (padB 8 (L.drop (o + 1))) = 0#64) :
     ∃ u, NumAt (L.drop o) 9 u ∧ (∀ X, X = ConLecheX86.Prove.F1.Swar.fold (xw (padB 8 (L.drop (o + 1)))) →
       X.toNat < 10 ^ 8 ∧ u = (c.toNat + 1) * 10 ^ 8 + X.toNat) := by
-  obtain ⟨h1, h2, h3⟩ := nine_first (by omega) hc h
-  have hD : 8 ≤ (L.drop (o + 1)).length := by rw [List.length_drop]; omega
-  have hD9 : 9 ≤ (L.drop o).length := by rw [List.length_drop]; omega
+  obtain ⟨h1, h2, h3⟩ := nine_first (by lia) hc h
+  have hD : 8 ≤ (L.drop (o + 1)).length := by rw [List.length_drop]; lia
+  have hD9 : 9 ≤ (L.drop o).length := by rw [List.length_drop]; lia
   have l3 := padB_length (D := L.drop (o + 1)) (Nat.le_refl 8) hD
-  have hall := (mk_eq_zero_iff (by omega)).1 hz
-  have hd : ∀ i (hi : i < 8), IsD ((L.drop (o + 1))[i]'(by omega)) := by
+  have hall := (mk_eq_zero_iff (by lia)).1 hz
+  have hd : ∀ i (hi : i < 8), IsD ((L.drop (o + 1))[i]'(by lia)) := by
     intro i hi
     have h := hall i hi
-    rw [padB_get (Nat.le_refl 8) hD hi, dite_eq_right (by omega)] at h
+    rw [padB_get (Nat.le_refl 8) hD hi, dite_eq_right (by lia)] at h
     exact h
   have hf : ConLecheX86.Prove.F1.Swar.fold (xw (padB 8 (L.drop (o + 1)))) = BitVec.ofNat 64 (val (L.drop (o + 1)) 8) := by
-    rw [fold_eight (by omega) hall, val_pad (Nat.le_refl 8) hD hd]
+    rw [fold_eight (by lia) hall, val_pad (Nat.le_refl 8) hD hd]
   have hlt := ConLecheX86.Prove.F1.PsNat.val_lt hD hd
-  have h9 : ∀ i (hi : i < 9), IsD ((L.drop o)[i]'(by omega)) := by
+  have h9 : ∀ i (hi : i < 9), IsD ((L.drop o)[i]'(by lia)) := by
     intro i hi
     rw [List.getElem_drop]
     by_cases h0 : i = 0
-    · subst h0; exact ⟨show 48 ≤ L[o].toNat by omega, show L[o].toNat ≤ 57 by omega⟩
-    · have h := hd (i - 1) (by omega)
+    · subst h0; exact ⟨show 48 ≤ L[o].toNat by lia, show L[o].toNat ≤ 57 by lia⟩
+    · have h := hd (i - 1) (by lia)
       rw [List.getElem_drop] at h
-      have e : o + 1 + (i - 1) = o + i := by omega
+      have e : o + 1 + (i - 1) = o + i := by lia
       simpa only [e] using h
-  have hb0 : (L.drop o)[0]'(by omega) = L[o] := by rw [List.getElem_drop]; rfl
+  have hb0 : (L.drop o)[0]'(by lia) = L[o] := by rw [List.getElem_drop]; rfl
   have hv := val_nine hD9
   rw [List.drop_drop, hb0] at hv
-  refine ⟨val (L.drop o) 9, NumAt.of_isD (by omega) hD9 h9 (Or.inl fun e => ?_), ?_⟩
+  refine ⟨val (L.drop o) 9, NumAt.of_isD (by lia) hD9 h9 (Or.inl fun e => ?_), ?_⟩
   · rw [hb0] at e; rw [e] at h1; exact absurd h1 (by decide)
   · intro X hX
-    have e : X.toNat = val (L.drop (o + 1)) 8 := by rw [hX, hf, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+    have e : X.toNat = val (L.drop (o + 1)) 8 := by rw [hX, hf, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
     rw [e]
-    exact ⟨hlt, by rw [hv, h3]; omega⟩
+    exact ⟨hlt, by rw [hv, h3]; lia⟩
 
 omit [XHost] in
 theorem nine_sum {C : BitVec 32} {F : BitVec 64} {u : Nat} (hC : (8#32).ult C = false) (hF : F.toNat < 10 ^ 8) (hu : u = (C.toNat + 1) * 10 ^ 8 + F.toNat) :
@@ -99,11 +99,11 @@ theorem nine_sum {C : BitVec 32} {F : BitVec 64} {u : Nat} (hC : (8#32).ult C = 
   simp only [BitVec.ult, decide_eq_false_iff_not] at hC
   rw [show (8#32 : BitVec 32).toNat = 8 from rfl] at hC
   have h1 : (C * 100000000#32).toNat = C.toNat * 100000000 := by
-    rw [BitVec.toNat_mul, show (100000000#32 : BitVec 32).toNat = 100000000 from rfl]; omega
+    rw [BitVec.toNat_mul, show (100000000#32 : BitVec 32).toNat = 100000000 from rfl]; lia
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, BitVec.toNat_add, BitVec.toNat_add, BitVec.toNat_setWidth, h1,
     show (100000000#64 : BitVec 64).toNat = 100000000 from rfl, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! ## The loop's words behind any `w`, `v`; the word for eight digits stands in the list too -/
 

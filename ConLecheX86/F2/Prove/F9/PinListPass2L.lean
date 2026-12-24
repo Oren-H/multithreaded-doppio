@@ -50,26 +50,26 @@ theorem l_blk {x : LArgs} {t s : MachineData} (h : Facts2 x t s) :
       (∀ i, i < x.n → memb x i + 4 ≤ x.d.top) := by
   obtain ⟨nT, nC, nR, hT16, hC16, hR16, hlen, hhdr, hkind, htop, hms⟩ := h.blockAt
   have eC : ntcv x = nT + nC := by
-    simp only [ntcv, hw, cntT, cntC, hdrW]; rw [hhdr]; omega
+    simp only [ntcv, hw, cntT, cntC, hdrW]; rw [hhdr]; lia
   have eR : cntR (hw x) = nR := by
-    simp only [cntR, hw, hdrW]; rw [hhdr]; omega
+    simp only [cntR, hw, hdrW]; rw [hhdr]; lia
   have hcnt := h.cnt
   rw [eC, eR] at hcnt
-  have hlen' : x.block.length = x.n := by omega
+  have hlen' : x.block.length = x.n := by lia
   have hmw : ∀ i, i ≤ x.block.length → memb x i = x.o + 1 + membersWords (x.block.take i) := by
     intro i hi
     simp only [memb, eC]
-    exact memW_eq (by omega) hms (fun i hi => hkind i hi) i hi
-  refine ⟨hlen', fun i hi => hmw i (by omega), fun i hi => ?_, fun i hi => ?_⟩
+    exact memW_eq (by lia) hms (fun i hi => hkind i hi) i hi
+  refine ⟨hlen', fun i hi => hmw i (by lia), fun i hi => ?_, fun i hi => ?_⟩
   · have hg := MembersAt.get hms i hi
     rw [← hmw i (Nat.le_of_lt hi)] at hg
     exact hg
-  · have hib : i < x.block.length := by omega
-    rw [hmw i (by omega)]
+  · have hib : i < x.block.length := by lia
+    rw [hmw i (by lia)]
     have h1 := membersWords_take_succ hib
     have h2 := ConLecheX86.Prove.F9.PinList.l_mw_take_le x.block (i + 1)
     have h3 := ConLecheX86.Prove.F9.PinList.l_ciWords_ge x.block[i]
-    omega
+    lia
 
 /-! ## A member's level-parameter list, inside BLOCK -/
 
@@ -77,7 +77,7 @@ theorem l_blk {x : LArgs} {t s : MachineData} (h : Facts2 x t s) :
 theorem l_lps_rd {x : LArgs} {t s : MachineData} (h : Facts2 x t s) {i : Nat} (hi : i < x.n) :
     2 * Lv x i + 1 + u32At x.d.bw (Lv x i) 0 ≤ 2 * x.d.bw.length := by
   obtain ⟨hlen, -, hmem, -⟩ := l_blk h
-  have hib : i < x.block.length := by omega
+  have hib : i < x.block.length := by lia
   have hl := ConLecheX86.Prove.F9.PinList.l_lps_of_member (hmem i hib)
   obtain ⟨h1, h2, -⟩ := hl
   have htle := h.tle
@@ -85,7 +85,7 @@ theorem l_lps_rd {x : LArgs} {t s : MachineData} (h : Facts2 x t s) {i : Nat} (h
     u32At x.d.bw (hi32 x.d.bw (memb x i + 1)) 0 ≤ 2 * x.d.bw.length
   rw [h2]
   simp only [lpsWords] at h1
-  omega
+  lia
 
 /-! ## The existentials of the cuts' memory, inside a `wpS` -/
 
@@ -113,7 +113,7 @@ theorem l_wrF {x : LArgs} {t s : MachineData} (h : Facts2 x t s) :
     X86WP.WrOK s.regs.rsp.toBitVec 128 := by
   refine (h.area.guard (slack := 128) h.stk).2.within ?_
   rw [h.rsp]
-  bv_omega
+  ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 theorem l_rdF {x : LArgs} {t s : MachineData} (h : Facts2 x t s) :
     X86WP.RdOK s.regs.rsp.toBitVec 128 := X86WP.RdOK.of_wr (l_wrF h)
@@ -136,7 +136,7 @@ theorem l_memb_lt {x : LArgs} {t s : MachineData} (h : Facts2 x t s) {i : Nat} (
     memb x i + 4 ≤ x.d.bw.length := by
   have h4 := (l_blk h).2.2.2 i hi
   have := h.tle
-  omega
+  lia
 
 /-- **The end of the function in the X form** (`pl_ret` through `l_outX`). -/
 theorem l_pl_retX {x : LArgs} {R : SepProp} {ra : Int64} {t st : MachineData} {j lp0 tt : BitVec 64}
@@ -148,7 +148,7 @@ theorem l_pl_retX {x : LArgs} {R : SepProp} {ra : Int64} {t st : MachineData} {j
       Frame x (t.regs.rsp.toBitVec - 120#64) t j lp0 tt ∗ (LCells x (t.regs.rsp.toBitVec - 120#64) ∗ R)) :
     pinListX.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine ConLecheX86.Prove.F9.PinList.l_outX ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [pinListC, BitVec.sub_zero] at hm ⊢
   have hm' : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion t.regs.rsp.toBitVec 0 ∗
       ((Frame x (t.regs.rsp.toBitVec - 120#64) t j lp0 tt ∗ LCells x (t.regs.rsp.toBitVec - 120#64)) ∗ R) := by

@@ -54,13 +54,13 @@ theorem live_of_decodeLs {st : Store} {h : Handle} (hd : (st.decodeLs h).isSome)
 
 theorem toNat_sw32 {v : BitVec 64} (h : v.toNat < 2 ^ 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 v)).toNat = v.toNat := by
-  rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, Nat.mod_eq_of_lt h, Nat.mod_eq_of_lt (by omega)]
+  rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, Nat.mod_eq_of_lt h, Nat.mod_eq_of_lt (by lia)]
 
 theorem toNat_sw32' (c : BitVec 32) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.setWidth 64 c))).toNat = c.toNat := by
   have := c.isLt
-  rw [toNat_sw32 (by rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by omega)]; exact this),
-    BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by omega)]
+  rw [toNat_sw32 (by rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by lia)]; exact this),
+    BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by lia)]
 
 variable [XHost]
 
@@ -69,10 +69,10 @@ omit [XHost] in
 theorem grant_call (r : BitVec 64) (dg : Nat) (hd : dg + 8 < 2 ^ 64) :
     memRegion (r - BitVec.ofNat 64 (dg + 8)) (dg + 8) =
       memRegion (r - 8#64) 8 ∗ memRegion (r - 8#64 - BitVec.ofNat 64 dg) dg := by
-  rw [memRegion_split_top (n := 8) (by omega) hd, show dg + 8 - 8 = dg by omega]
+  rw [memRegion_split_top (n := 8) (by lia) hd, show dg + 8 - 8 = dg by lia]
   have hb : r - BitVec.ofNat 64 8 = r - 8#64 := rfl
   have hc : r - BitVec.ofNat 64 (dg + 8) = r - 8#64 - BitVec.ofNat 64 dg := by
-    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; bv_omega
+    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [hb, hc]
 
 /-- The caller's buffer: the level ids as 64-bit words at `rdx`. -/
@@ -105,8 +105,8 @@ omit [XHost] in
 /-- A 32-bit load of cell `j` of a list of 32-bit cells, its value as the cell. -/
 theorem rd32_at {P F : SepProp} {a ea : BitVec 64} {vs : List (BitVec 32)} {j : Nat} (h : P ⊢ (a ↦₃₂* vs) ∗ F)
     (hk : (ea - a).toNat = 4 * j) (hj : j < vs.length) : MemRd (Satisfies P) ea .W32 (vs.getD j 0#32) := by
-  have := MemRd.of_words32_in h hk (by omega) (by omega : 4 * j / 4 < vs.length)
-  rwa [show 4 * j / 4 = j by omega] at this
+  have := MemRd.of_words32_in h hk (by lia) (by lia : 4 * j / 4 < vs.length)
+  rwa [show 4 * j / 4 = j by lia] at this
 
 /-- A store the proof states itself, given to the stepper as an assumption. -/
 theorem wpS_wr {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}

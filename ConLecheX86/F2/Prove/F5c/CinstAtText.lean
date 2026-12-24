@@ -23,7 +23,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F5c
 variable [XHost]
 
 /-- **`const_inst_at` meets `cinstAtCX V`**: placed anywhere in the text, given the callees' contracts (`CtCalleesX`). -/
-theorem const_inst_at_meets {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.const_val_at k)
+theorem const_inst_at_meets {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.const_val_at k)
     (cal : CtCalleesX V) : (Cinst.cinstAtCX V).Meets 0 (Kraken.Labels.label! "const_inst_at") :=
   Cinst.cinst_meets_code (ConLecheX86.F2.Prove.F5c.CvalCode.cinst_infix hk) cal.find cal.ilp Facts.ilp_res
 

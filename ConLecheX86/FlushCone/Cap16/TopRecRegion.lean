@@ -61,14 +61,14 @@ theorem fireFrom_lens : ∀ l : List (BitVec 32),
     · rw [fireFrom_one r k1]
       simp only [fireFromOne, List.length_take]
       have h2 := (r.getD (b.toNat + padLen b.toNat) 0).isLt
-      omega
+      lia
     · by_cases k2 : a.toNat % 256 = 2
       · rw [fireFrom_two r k2]
         simp only [fireFromTwo, List.length_take, List.length_nil]
-        omega
+        lia
       · rw [fireFrom_other r k1 k2]
         simp only [List.length_replicate, List.length_nil]
-        omega
+        lia
   | [] => by simp [fireFrom]
   | [_] => by simp [fireFrom]
 
@@ -80,12 +80,12 @@ theorem span_le_run (f : Fire) (pad : List (BitVec 32)) (hp : pad.length = padK 
     rw [padK_lev12 (Or.inl h1)] at hp
     simp only [Fire.pinOff]
     unfold padLen at hp
-    omega
+    lia
   · by_cases h2 : f.kind.toNat % 256 = 2
     · rw [Fire.span_two h2, if_neg h1, if_pos h2]
-      omega
+      lia
     · rw [Fire.span_other h1 h2, if_neg h1, if_neg h2]
-      omega
+      lia
 
 omit [XHost] in
 theorem toNat_zext (v : BitVec 32) : (v.setWidth 64).toNat = v.toNat := by
@@ -104,7 +104,7 @@ theorem rdx_end (rbp rbx eb : BitVec 64) (i n : Nat) (hbp : rbp.toNat = n) (hn :
   have he := eb.isLt
   simp only [BitVec.toNat_add, BitVec.toNat_shiftLeft, BitVec.toNat_setWidth, BitVec.toNat_ofNat,
     Nat.shiftLeft_eq, hbp]
-  omega
+  lia
 
 theorem size_kind_out (ws : List (BitVec 64)) (o j : Nat) (vs : List (BitVec 32))
     (hj : j + vs.length ≤ 2 * ws.length) (ho : 2 * o + 1 < j) :

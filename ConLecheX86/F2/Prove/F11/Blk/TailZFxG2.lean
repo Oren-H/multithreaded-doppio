@@ -29,10 +29,10 @@ theorem hdrN_cgHdr {a : IArgs T RbA} {hdr : List (BitVec 64)} {nc : Nat} (h : Hd
     (X : CGArgs σ) (hXhdr : X.hdr = hdr) (hXtot : X.total < 2 ^ 32) :
     HdrN a (cgHdr X) X.total := by
   have hlen : hdr.length = 9 := h.len
-  have h0 : 0 < hdr.length := by omega
+  have h0 : 0 < hdr.length := by lia
   have eno : ∀ j, j ≠ 0 → (cgHdr X).getD j 0#64 = hdr.getD j 0#64 := by
     intro j hj
-    rw [cgHdr, hXhdr, List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega),
+    rw [cgHdr, hXhdr, List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia),
       ← List.getD_eq_getElem?_getD]
   have e0 : (cgHdr X).getD 0 0#64 = cgSetHi32 (hdr.getD 0 0#64) X.total := by
     simp [cgHdr, hXhdr, List.getD_eq_getElem?_getD, List.getElem?_set_self, h0]
@@ -42,13 +42,13 @@ theorem hdrN_cgHdr {a : IArgs T RbA} {hdr : List (BitVec 64)} {nc : Nat} (h : Hd
     exact h.k
   · simp only [hi32, e0]
     exact hi_cgSetHi32 _ _ hXtot
-  · simpa only [lo32, eno 1 (by omega)] using h.nr
-  · simpa only [hi32, eno 1 (by omega)] using h.np
-  · simpa only [eno 5 (by omega)] using h.blk
-  · simpa only [eno 6 (by omega)] using h.ms
-  · simpa only [eno 7 (by omega)] using h.cs
-  · simpa only [eno 8 (by omega)] using h.rs
-  · simpa only [eno 4 (by omega)] using h.lps
+  · simpa only [lo32, eno 1 (by lia)] using h.nr
+  · simpa only [hi32, eno 1 (by lia)] using h.np
+  · simpa only [eno 5 (by lia)] using h.blk
+  · simpa only [eno 6 (by lia)] using h.ms
+  · simpa only [eno 7 (by lia)] using h.cs
+  · simpa only [eno 8 (by lia)] using h.rs
+  · simpa only [eno 4 (by lia)] using h.lps
 
 /-- **The MS array after `ib_ctor_groups`**: only word `5 m + 2` of each entry changes, and `MsW` does not read
 it. -/
@@ -60,13 +60,13 @@ theorem msUpTo_cgMs {a : IArgs T RbA} {mw : List (BitVec 64)} {m : Nat} (h : MsU
   · intro m' cv hm' hcv
     have hw := h.2 m' cv hm' hcv
     have e0 : (cgMs X).getD (5 * m') 0#64 = mw.getD (5 * m') 0#64 := by
-      rw [cgMs_getD X (5 * m') (by omega), hXms]
+      rw [cgMs_getD X (5 * m') (by lia), hXms]
     have e1 : (cgMs X).getD (5 * m' + 1) 0#64 = mw.getD (5 * m' + 1) 0#64 := by
-      rw [cgMs_getD X (5 * m' + 1) (by omega), hXms]
+      rw [cgMs_getD X (5 * m' + 1) (by lia), hXms]
     have e3 : (cgMs X).getD (5 * m' + 3) 0#64 = mw.getD (5 * m' + 3) 0#64 := by
-      rw [cgMs_getD X (5 * m' + 3) (by omega), hXms]
+      rw [cgMs_getD X (5 * m' + 3) (by lia), hXms]
     have e4 : (cgMs X).getD (5 * m' + 4) 0#64 = mw.getD (5 * m' + 4) 0#64 := by
-      rw [cgMs_getD X (5 * m' + 4) (by omega), hXms]
+      rw [cgMs_getD X (5 * m' + 4) (by lia), hXms]
     exact ⟨by simpa only [lo32, e0] using hw.name, by simpa only [hi32, e0] using hw.type,
       by simpa only [lo32, e1] using hw.dtype, by rw [e3]; exact hw.lps,
       by rw [e4]; exact hw.flags⟩
@@ -77,14 +77,14 @@ theorem msNIdx_cgMs {a : IArgs T RbA} {mw : List (BitVec 64)} {ns : List Nat}
     RbCut.MsNIdx a (cgMs X) ns := by
   intro m' hm'
   have e1 : (cgMs X).getD (5 * m' + 1) 0#64 = mw.getD (5 * m' + 1) 0#64 := by
-    rw [cgMs_getD X (5 * m' + 1) (by omega), hXms]
+    rw [cgMs_getD X (5 * m' + 1) (by lia), hXms]
   simpa only [hi32, e1] using h m' hm'
 
 /-- `cgHdr` rewrites word 0 and nothing else. (`hdrN_cgHdr` proves this inline for its own ten fields; this is
 the same step as a lemma, for a reader who wants one word.) -/
 theorem cgHdr_getD_ne (X : CGArgs σ) (j : Nat) (hj : j ≠ 0) :
     (cgHdr X).getD j 0#64 = X.hdr.getD j 0#64 := by
-  rw [cgHdr, List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega),
+  rw [cgHdr, List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia),
     ← List.getD_eq_getElem?_getD]
 
 /-- The high half of any header word but word 0 survives the call. -/
@@ -96,8 +96,8 @@ theorem csOut_cw (X : CGArgs σ) {cw : List (BitVec 64)} (hcw : cw = cgCsWords X
       memRegion (X.csA + BitVec.ofNat 64 (8 * cw.length)) (24 * X.nC - 8 * cw.length) := by
   subst hcw
   have hlen : (cgCsWords X).length = 3 * X.total := cgCsWords_length X
-  have e1 : 8 * (cgCsWords X).length = 24 * X.total := by rw [hlen]; omega
-  have e2 : 24 * X.nC - 24 * X.total = 24 * (X.nC - X.total) := by omega
+  have e1 : 8 * (cgCsWords X).length = 24 * X.total := by rw [hlen]; lia
+  have e2 : 24 * X.nC - 24 * X.total = 24 * (X.nC - X.total) := by lia
   rw [CSOut, e1, e2]
 
 end Cg
@@ -132,11 +132,11 @@ theorem nm_names {a : IArgs T RbA} {nw : List (BitVec 32)} (h : NmUpTo a nw a.a.
   · intro i hi1 hi2
     have hin : i < a.a.nT := by
       simpa only [List.length_map, hlen] using hi1
-    have hiT : i < (cvTs a).length := by omega
+    have hiT : i < (cvTs a).length := by lia
     have hsome : (cvTs a)[i]? = some (cvTs a)[i] := List.getElem?_eq_getElem hiT
     have hval := h.2 i (cvTs a)[i] hin hsome
-    have hnw : nw.getD i 0#32 = nw[i]'(by omega) := by
-      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]
+    have hnw : nw.getD i 0#32 = nw[i]'(by lia) := by
+      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia)]
       rfl
     rw [hnw] at hval
     simpa only [names, List.getElem_map] using hval

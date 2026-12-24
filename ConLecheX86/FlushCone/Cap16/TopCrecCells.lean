@@ -41,9 +41,9 @@ theorem envRest_top (S : BitVec 64) (e : EnvImg) :
 
 theorem extract_two (l : List (BitVec 32)) (j : Nat) (h : j + 2 ≤ l.length) :
     l.extract j (j + 2) = [l.getD j 0, l.getD (j + 1) 0] := by
-  rw [List.extract_eq_take_drop, Nat.add_sub_cancel_left, List.drop_eq_getElem_cons (by omega),
-    List.drop_eq_getElem_cons (by omega), List.take_succ_cons,
-    List.take_succ_cons, List.take_zero, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega),
-    Option.getD_some, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some]
+  rw [List.extract_eq_take_drop, Nat.add_sub_cancel_left, List.drop_eq_getElem_cons (by lia),
+    List.drop_eq_getElem_cons (by lia), List.take_succ_cons,
+    List.take_succ_cons, List.take_zero, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia),
+    Option.getD_some, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia), Option.getD_some]
 
 end ConLecheX86.Prove.Cap16.TopCrec

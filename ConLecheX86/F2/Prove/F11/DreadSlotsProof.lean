@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.F11.DreadSlotsEntry
 import ConLecheX86.F2.Prove.F11.DreadSlotsLoop
 import ConLecheX86.F2.Prove.F11.DreadSlotsPr
@@ -55,7 +55,7 @@ variable (T : TierI) [XHost]
 /-- **`ib_class_read_slots` meets `slotsC T nd`**, when its callees meet their contracts: the code the reader
 reads from the pinned text of `ib_class_read_minor.s`, placed anywhere in any host program. -/
 theorem ib_class_read_slots_meets {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version26.fn.ib_class_read_slots k)
+    (hk : XInfixAt ConLecheX86.Text.Version29.fn.ib_class_read_slots k)
     (L : F2.Prove.F11.Leaf.EnvLink T.V)
     {nm ni nf nd : Nat} (hnm : nm + 144 ≤ nd) (hni : ni + 144 ≤ nd) (hnf : nf + 144 ≤ nd)
     (hmi : (minorC T nm).Meets 0 (Kraken.Labels.label! "ib_class_read_minor"))
@@ -67,9 +67,9 @@ theorem ib_class_read_slots_meets {k : Nat}
     (hal : ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc")) :
     (slotsC T nd).Meets 0 (Kraken.Labels.label! "ib_class_read_slots") := by
   have hc := F2.Prove.F11.Code.IbClassReadSlots.code_eq_text ▸ hk
-  have hnd : 144 ≤ nd := by omega
+  have hnd : 144 ≤ nd := by lia
   intro a R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨h16, hdf, _⟩ := hcall
   exact (cuts T nd a R ra t).runs_label
     (fun

@@ -17,7 +17,7 @@ theorem il_tag_hdr (us : List (BitVec 32)) (j : Nat) :
   apply BitVec.eq_of_toNat_eq
   rw [show (0#32 : BitVec 32) = 0 from rfl]
   simp only [hdrAt, BitVec.toNat_setWidth]
-  omega
+  lia
 
 /-- A tag byte `n` of a viewed node is its tag. -/
 theorem il_tag_is {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Handle} {v : NodeE}
@@ -55,50 +55,50 @@ theorem r_notapp {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.c
     hstk, hiok, hd64, htop, hcs, hracc, hargs, hacc0⟩ := id hF
   obtain ⟨-, hvok, -, -, -, -, -, -, hwl, -, hmo, hsl, -, -⟩ := id hargs
   obtain ⟨-, hvacc, -, -⟩ := id hacc0
-  obtain ⟨hrs, hws⟩ := il_stack_top hstk (n := 16) (by omega)
+  obtain ⟨hrs, hws⟩ := il_stack_top hstk (n := 16) (by lia)
   rw [← hsp] at hrs hws
   have ht : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 16#64 := by
     rw [hsp]; exact (BitVec.sub_add_cancel _ _).symm
   as_aux_lemma =>
     xrun hk
     ·
-      have h6 := il_tag_is hiok hv (n := 6) (by omega) (by rw [← il_tag_hdr, ← hrax]; assumption)
+      have h6 := il_tag_is hiok hv (n := 6) (by lia) (by rw [← il_tag_hdr, ← hrax]; assumption)
       obtain ⟨ty, b, rfl⟩ : ∃ ty b, v = .lam ty b := by cases v <;> simp [tagOf] at h6 ⊢
       xcut (.bin ty b)
       · exact ⟨hF, hdi, hsi, hbx, hbp, h12, Or.inl hv⟩
       · exact hm
     ·
-      have h7 := il_tag_is hiok hv (n := 7) (by omega) (by rw [← il_tag_hdr, ← hrax]; assumption)
+      have h7 := il_tag_is hiok hv (n := 7) (by lia) (by rw [← il_tag_hdr, ← hrax]; assumption)
       obtain ⟨ty, b, rfl⟩ : ∃ ty b, v = .forallE ty b := by cases v <;> simp [tagOf] at h7 ⊢
       xcut (.bin ty b)
       · exact ⟨hF, hdi, hsi, hbx, hbp, h12, Or.inr hv⟩
       · exact hm
     ·
-      have h8 := il_tag_is hiok hv (n := 8) (by omega) (by rw [← il_tag_hdr, ← hrax]; assumption)
+      have h8 := il_tag_is hiok hv (n := 8) (by lia) (by rw [← il_tag_hdr, ← hrax]; assumption)
       obtain ⟨ty, w, b, rfl⟩ : ∃ ty w b, v = .letE ty w b := by cases v <;> simp [tagOf] at h8 ⊢
       xcut (.lett ty w b)
       · exact ⟨hF, hdi, hsi, hbx, hbp, h12, hv⟩
       · exact hm
     ·
-      have h11 := il_tag_is hiok hv (n := 11) (by omega) (by rw [← il_tag_hdr, ← hrax]; assumption)
+      have h11 := il_tag_is hiok hv (n := 11) (by lia) (by rw [← il_tag_hdr, ← hrax]; assumption)
       obtain ⟨sn, i, e, rfl⟩ : ∃ sn i e, v = .proj sn i e := by cases v <;> simp [tagOf] at h11 ⊢
       xcut .proj
       · exact ⟨hF, hdi, hsi, hbx, hbp, h12, sn, i, e, hv⟩
       · exact hm
     ·
-      have h6 := il_tag_not hiok hv (n := 6) (by omega) (by rw [← il_tag_hdr, ← hrax]; assumption)
-      have h7 := il_tag_not hiok hv (n := 7) (by omega) (by rw [← il_tag_hdr, ← hrax]; assumption)
-      have h8 := il_tag_not hiok hv (n := 8) (by omega) (by rw [← il_tag_hdr, ← hrax]; assumption)
-      have h11 := il_tag_not hiok hv (n := 11) (by omega) (by rw [← il_tag_hdr, ← hrax]; assumption)
+      have h6 := il_tag_not hiok hv (n := 6) (by lia) (by rw [← il_tag_hdr, ← hrax]; assumption)
+      have h7 := il_tag_not hiok hv (n := 7) (by lia) (by rw [← il_tag_hdr, ← hrax]; assumption)
+      have h8 := il_tag_not hiok hv (n := 8) (by lia) (by rw [← il_tag_hdr, ← hrax]; assumption)
+      have h11 := il_tag_not hiok hv (n := 11) (by lia) (by rw [← il_tag_hdr, ← hrax]; assumption)
       have hleaf := il_leaf (vs := x.vs) (c := cOf t) hv hn1 hn5 h6 h7 h8 h11
       simp only [Mem2, Pushed2, LSCells, LS.ofArgs, ILCells, ILRange, StoreCells2, HotCellsApp2, HotCells]
       rw [ht]
       xnormt
       xrun hk
       xend
-      refine il_go_ret (by show s.regs.rsp.toBitVec + 24#64 = t.regs.rsp.toBitVec + 8#64; rw [ht]; bv_omega)
-        hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept (by omega) ?_
-      rw [ht, il_region2' _ (by omega) hd64]
+      refine il_go_ret (by show s.regs.rsp.toBitVec + 24#64 = t.regs.rsp.toBitVec + 8#64; rw [ht]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+        hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept (by lia) ?_
+      rw [ht, il_region2' _ (by lia) hd64]
       refine SepProp.Satisfies.mono (SepProp.sepConj_mono_right (SepProp.sepConj_mono_right
         (SepProp.sepConj_mono_left (il_post_of x.st x.img x.vi x.gen x.ws
           ⟨?_, hiok, hvok, hvacc, Grow2.refl _, hwl, hmo, hsl, fun k _ _ _ => LiveFrom.refl k x.gen.walk x.ws⟩)))) ?_
@@ -106,7 +106,7 @@ theorem r_notapp {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.c
           some ((BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat, x.st)
         rw [hdi]
         simp only [BitVec.toNat_setWidth]
-        rw [Nat.mod_eq_of_lt hh32, Nat.mod_eq_of_lt (by omega)]
+        rw [Nat.mod_eq_of_lt hh32, Nat.mod_eq_of_lt (by lia)]
         exact hleaf
       · simp only [StoreCells2, HotCellsApp2, HotCells, ILCells, ILRange]
         xsep hm

@@ -37,7 +37,7 @@ theorem ib_iota_parts_at_meets_of {k : Nat}
     (iotaPartsAtL T L (112 + max n0 (max n1 (max n2 (max n3 (max n4 (max n5 (max n6 (max n7 n8))))))))).Meets 0
       (Kraken.Labels.label! "ib_iota_parts_at") :=
   meets_of_nine T L (F2.Prove.F11.Iota.IotaPartsAtB.code_eq_text ▸ hk) _ n0 n1 n3 n4 n5 n6 n7 n8
-    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+    (by lia) (by lia) (by lia) (by lia) (by lia) (by lia) (by lia) (by lia)
     hal hll hbv hilp hsp hil hsl hsf hPlp
 
 end ConLecheX86.F2.Prove.F11.Iota.PA

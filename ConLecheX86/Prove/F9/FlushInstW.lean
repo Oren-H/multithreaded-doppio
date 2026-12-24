@@ -232,18 +232,18 @@ theorem ScanBelow.step {σ σ' : St} {e e' : ConLecheX86.Prove.Env.EnvImg} {ss s
     obtain ⟨a1, a2, a3⟩ := hn4 k hk c o hc0 ho0
     have hw : ConLecheX86.Prove.Env.AgreeBelow e.ews e'.ews e.et := fun j hj => hews j hj
     have hkind : ConLecheX86.Prove.Env.kindOf e'.ews o = ConLecheX86.Prove.Env.kindOf e.ews o := by
-      unfold ConLecheX86.Prove.Env.kindOf; rw [hw o (by omega)]
+      unfold ConLecheX86.Prove.Env.kindOf; rw [hw o (by lia)]
     have hc5 : ConLecheX86.Prove.Env.c5Of e'.ews o = ConLecheX86.Prove.Env.c5Of e.ews o := by
-      unfold ConLecheX86.Prove.Env.c5Of; rw [hw (o + 5) (by omega)]
-    refine ⟨a1, by omega, fun h4 h5 => ?_⟩
+      unfold ConLecheX86.Prove.Env.c5Of; rw [hw (o + 5) (by lia)]
+    refine ⟨a1, by lia, fun h4 h5 => ?_⟩
     rw [hkind] at h4
     rw [hc5] at h5 ⊢
     obtain ⟨b1, b2⟩ := a3 h4 h5
     have hhead : e'.ews.getD (ConLecheX86.Prove.Env.c5Of e.ews o) 0 =
         e.ews.getD (ConLecheX86.Prove.Env.c5Of e.ews o) 0 :=
-      hw _ (by unfold ConLecheX86.Prove.Env.tableWords at b1; omega)
+      hw _ (by unfold ConLecheX86.Prove.Env.tableWords at b1; lia)
     rw [hhead, ConLecheX86.Prove.Env.tableAt_frame c b1 hw]
-    exact ⟨by omega, b2⟩
+    exact ⟨by lia, b2⟩
 
 structure TiledW (σ : St) (g : DG O) : Prop where
   tiled : σ.rs.store.TiledTo (C.pt g.o)

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.Compose.Bridge.AbsKnot
 import ConLecheX86.F2.Compose.Bridge.WalkWk
@@ -30,17 +30,17 @@ variable [XHost]
 
 omit [XHost] in
 /-- The text of the field is the text of the proofs. -/
-theorem code_eq_f2 : ConLecheX86.F2.Prove.Walk.AbsCode.code = ConLecheX86.Text.Version26.fn.abs_range :=
+theorem code_eq_f2 : ConLecheX86.F2.Prove.Walk.AbsCode.code = ConLecheX86.Text.Version29.fn.abs_range :=
   ConLecheX86.F2.Prove.Walk.AbsCode.code_eq_text
 
 /-- The walks' callees at the bridge's view, from the callees' theorems at their placements. -/
 theorem callees [ConLecheX86.F2.Prove.Store.MkApp.FarOK] {kap kla kpi kbv kle kpr kwr : Nat} (vi0 : StoreTImg) (st0 : Store)
-    (hap : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_app kap)
-    (hla : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lam kla)
-    (hpi : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_pi kpi)
+    (hap : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_app kap)
+    (hla : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lam kla)
+    (hpi : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_pi kpi)
     (hbv : XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar kbv)
-    (hle : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_let kle)
-    (hpr : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_proj kpr)
+    (hle : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_let kle)
+    (hpr : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_proj kpr)
     (hwr : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap kwr) :
     ConLecheX86.F2.Prove.Walk.Callees (ConLecheX86.F2.Compose.Bridge.AbsKnot.viewA vi0 st0) 0 :=
   ConLecheX86.F2.Compose.Bridge.walkCallees_wk vi0 st0
@@ -53,14 +53,14 @@ theorem callees [ConLecheX86.F2.Prove.Store.MkApp.FarOK] {kap kla kpi kbv kle kp
     (ConLecheX86.F2.Prove.Walk.Wrap.walk_wrap_meets_fn hwr) (Nat.two_pow_pos 32)
 
 /-- The native of `abs_range` at the bridge's view, from the callees. -/
-theorem absRange_native [ConLecheX86.F2.Prove.Store.MkApp.FarOK] {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.abs_range k)
+theorem absRange_native [ConLecheX86.F2.Prove.Store.MkApp.FarOK] {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.abs_range k)
     {kap kla kpi kbv kle kpr kwr : Nat}
-    (hap : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_app kap)
-    (hla : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lam kla)
-    (hpi : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_pi kpi)
+    (hap : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_app kap)
+    (hla : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lam kla)
+    (hpi : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_pi kpi)
     (hbv : XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar kbv)
-    (hle : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_let kle)
-    (hpr : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_proj kpr)
+    (hle : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_let kle)
+    (hpr : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_proj kpr)
     (hwr : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap kwr) (st0 : Store) (vi0 : StoreTImg) (dd : Nat) :
     (ConLecheX86.F2.Prove.Walk.walkAbsRangeC (ConLecheX86.F2.Compose.Bridge.AbsKnot.viewA vi0 st0) 0 dd).Meets
       (dd + 16) (Kraken.Labels.label! "abs_range") :=
@@ -72,6 +72,6 @@ theorem absRange_native [ConLecheX86.F2.Prove.Store.MkApp.FarOK] {k : Nat} (hk :
 omit [XHost] in
 /-- The walk-depth bound at `dm = 0` that both bridges take. -/
 theorem dm0_slack48 : 48 + 0 ≤ ConLecheX86.Prove.F7.cStackSlack := by
-  unfold ConLecheX86.Prove.F7.cStackSlack; omega
+  unfold ConLecheX86.Prove.F7.cStackSlack; lia
 
 end ConLecheX86.F2.Compose.Supply.Abs

@@ -90,15 +90,15 @@ theorem r_look {k : Nat} (hk : XInfixAt code k) (x : GuardArgs) (R : SepProp) (r
   obtain ⟨hsp, hdf, hkept, h13, h14, h15, hbx, hal8, hroom, harea, hargs, hacc⟩ := id hcom
   have hrl := t.regs.rsp.toBitVec.isLt
   have hsbn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 4152 := by
-    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hwlo := harea.2.2
   have hlole := harea.1
   obtain ⟨hwf0, hvfab, hvbase, hmwslen, hmwstamps, hwb, holim⟩ := id hargs
   obtain ⟨haccB, -, -, -, -, -⟩ := id hacc
   rw [← h15] at haccB
   have hi4 : (s.regs.rsi.toBitVec * 4#64).toNat = 4 * i := by
-    rw [BitVec.toNat_mul, hsi]; simp only [BitVec.toNat_ofNat]; omega
-  have hi4' : (s.regs.rsi.toBitVec * 4#64).toNat / 4 = i := by omega
+    rw [BitVec.toNat_mul, hsi]; simp only [BitVec.toNat_ofNat]; lia
+  have hi4' : (s.regs.rsi.toBitVec * 4#64).toNat / 4 = i := by lia
   simp only [GMem, BlkCells]
   rw [← h15]
   xstep 3
@@ -108,7 +108,7 @@ theorem r_look {k : Nat} (hk : XInfixAt code k) (x : GuardArgs) (R : SepProp) (r
     · simp only [GMem, BlkCells]
       rw [h15] at hm
       xsep hm
-    · omega
+    · lia
   rename_i hlt0
   have hlt : i < n := by
     have h := hlt0
@@ -118,61 +118,61 @@ theorem r_look {k : Nat} (hk : XInfixAt code k) (x : GuardArgs) (R : SepProp) (r
   obtain ⟨-, hix, h32⟩ := kid_facts2 hwf0 hG.1
   obtain ⟨T, hT, hT256, hkids⟩ := look_node hwf0 hG hfv
   have hi1 : (s.regs.rsi.toBitVec + 1#64).toNat = i + 1 := by
-    rw [BitVec.toNat_add, hsi]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_add, hsi]; simp only [BitVec.toNat_ofNat]; lia
   xstep 2
   generalize hh : (F.getD i 0#32).toNat = h at hG hfv hix h32 hT hkids
   rw [hi4']
   have hrc : (BitVec.setWidth 64 (F.getD i 0#32)).toNat = h := by
-    rw [BitVec.toNat_setWidth, hh]; omega
+    rw [BitVec.toNat_setWidth, hh]; lia
   generalize BitVec.setWidth 64 (F.getD i 0#32) = rc at hrc ⊢
   have hc4 : (rc * 4#64).toNat = 4 * h := by
-    rw [BitVec.toNat_mul, hrc]; simp only [BitVec.toNat_ofNat]; omega
-  have hidx : (rc * 4#64).toNat / 4 = h := by omega
+    rw [BitVec.toNat_mul, hrc]; simp only [BitVec.toNat_ofNat]; lia
+  have hidx : (rc * 4#64).toNat / 4 = h := by lia
   have hidx1 : (rc * 4#64 + 4#64).toNat / 4 = h + 1 := by
-    rw [BitVec.toNat_add, hc4]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_add, hc4]; simp only [BitVec.toNat_ofNat]; lia
   have hidx2 : (rc * 4#64 + 8#64).toNat / 4 = h + 2 := by
-    rw [BitVec.toNat_add, hc4]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_add, hc4]; simp only [BitVec.toNat_ofNat]; lia
   xrun hk
   ·
     rename_i hc
     rw [hrc, hT] at hc
     have hTn : T < 5 := by
       simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at hc
-      omega
+      lia
     rcases hkids with ⟨h5, -⟩ | ⟨hl4, ⟨c, hcu, hcG⟩, -⟩
-    · omega
+    · lia
     xcut (.fvar gen ws F h c 0 (i + 1) n)
     · exact ⟨hlk.next hlt _ hi1 rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl hkept, ⟨hdi, Or.inl rfl⟩, hrc, h32, hl4, hcu, hcG⟩
     · simp only [GMem, BlkCells]
       rw [h15] at hm
       xsep hm
-    · omega
+    · lia
   ·
     rename_i hc5 hc7
     rw [hrc, hT] at hc7
     have hTn : 7 < T := by
       simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at hc7
-      omega
+      lia
     rcases hkids with ⟨-, h7, -⟩ | ⟨hl4, hcc, hTT⟩
-    · omega
+    · lia
     xcut (.more gen ws F h T (i + 1) n)
     · refine ⟨hlk.next hlt _ hi1 rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl hkept, hdi, hrc, h32, ?_, hl4, hcc, ?_⟩
       · show BitVec.setWidth 32 (BitVec.setWidth 8 (x.img.us.getD rc.toNat 0#32)) = BitVec.ofNat 32 T
         rw [hrc, hT]
       · rcases hTT with h2 | h11 | h8
-        · omega
+        · lia
         · exact Or.inl h11
         · exact Or.inr h8
     · simp only [GMem, BlkCells]
       rw [h15] at hm
       xsep hm
-    · omega
+    · lia
   ·
     rename_i hc5 hc7
     rw [hrc, hT] at hc5 hc7
     have hTn : 5 ≤ T ∧ T ≤ 7 := by
       simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat] at hc5 hc7
-      omega
+      lia
     rcases hkids with ⟨-, -, f, a, hfu, hau, hfG, haG⟩ | ⟨-, -, hTT⟩
     · xcut (.put gen ws F a f (i + 1) n)
       · refine ⟨hlk.next hlt _ hi1 rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl hkept, ⟨?_, Or.inr hfG⟩, ?_, haG⟩
@@ -183,8 +183,8 @@ theorem r_look {k : Nat} (hk : XInfixAt code k) (x : GuardArgs) (R : SepProp) (r
       · simp only [GMem, BlkCells]
         rw [h15] at hm
         xsep hm
-      · simp only [left]; split <;> omega
-    · rcases hTT with h | h | ⟨h, -⟩ <;> omega
+      · simp only [left]; split <;> lia
+    · rcases hTT with h | h | ⟨h, -⟩ <;> lia
 
 set_option maxHeartbeats 2000000 in
 theorem r_more {k : Nat} (hk : XInfixAt code k) (x : GuardArgs) (R : SepProp) (ra : Int64) (t : MachineData)
@@ -198,9 +198,9 @@ theorem r_more {k : Nat} (hk : XInfixAt code k) (x : GuardArgs) (R : SepProp) (r
   obtain ⟨haccB, -, -, -, -, -⟩ := id hacc
   rw [← h15] at haccB
   have hc4 : (s.regs.rcx.toBitVec * 4#64).toNat = 4 * h := by
-    rw [BitVec.toNat_mul, hrc]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_mul, hrc]; simp only [BitVec.toNat_ofNat]; lia
   have hidx6 : (s.regs.rcx.toBitVec * 4#64 + 24#64).toNat / 4 = h + 6 := by
-    rw [BitVec.toNat_add, hc4]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_add, hc4]; simp only [BitVec.toNat_ofNat]; lia
   simp only [GMem, BlkCells]
   rw [← h15]
   xstep 3
@@ -210,7 +210,7 @@ theorem r_more {k : Nat} (hk : XInfixAt code k) (x : GuardArgs) (R : SepProp) (r
     · simp only [GMem, BlkCells]
       rw [h15] at hm
       xsep hm
-    · omega
+    · lia
   ·
     rename_i hc
     rw [hrax] at hc
@@ -224,7 +224,7 @@ theorem r_more {k : Nat} (hk : XInfixAt code k) (x : GuardArgs) (R : SepProp) (r
     · simp only [GMem, BlkCells]
       rw [h15] at hm
       xsep hm
-    · omega
+    · lia
 
 set_option maxHeartbeats 2000000 in
 theorem r_fvar {k : Nat} (hk : XInfixAt code k) (x : GuardArgs) (R : SepProp) (ra : Int64) (t : MachineData)
@@ -238,9 +238,9 @@ theorem r_fvar {k : Nat} (hk : XInfixAt code k) (x : GuardArgs) (R : SepProp) (r
   obtain ⟨haccB, -, -, -, -, -⟩ := id hacc
   rw [← h15] at haccB
   have hc4 : (s.regs.rcx.toBitVec * 4#64).toNat = 4 * h := by
-    rw [BitVec.toNat_mul, hrc]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_mul, hrc]; simp only [BitVec.toNat_ofNat]; lia
   have hidx3 : (s.regs.rcx.toBitVec * 4#64 + 12#64).toNat / 4 = h + 3 := by
-    rw [BitVec.toNat_add, hc4]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_add, hc4]; simp only [BitVec.toNat_ofNat]; lia
   simp only [GMem, BlkCells]
   rw [← h15]
   xrun hk
@@ -251,6 +251,6 @@ theorem r_fvar {k : Nat} (hk : XInfixAt code k) (x : GuardArgs) (R : SepProp) (r
   · simp only [GMem, BlkCells]
     rw [h15] at hm
     xsep hm
-  · simp only [left]; split <;> omega
+  · simp only [left]; split <;> lia
 
 end ConLecheX86.F2.Prove.F7.IotaB.Leaf.Guard

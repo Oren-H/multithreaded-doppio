@@ -173,18 +173,18 @@ theorem words32_region (a : BitVec 64) : ∀ (vs : List (BitVec 32)), 4 * vs.len
     exact entails_refl _
   | v :: vs, hl => by
     simp only [List.length_cons] at hl
-    rw [X86WP.Heap.pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by omega,
-      memRegion_split a 4 _ (by omega)]
-    exact sepConj_mono (pts32_region a v) (words32_region _ vs (by omega))
+    rw [X86WP.Heap.pointsToWords32_cons, List.length_cons, show 4 * (vs.length + 1) = 4 + 4 * vs.length by lia,
+      memRegion_split a 4 _ (by lia)]
+    exact sepConj_mono (pts32_region a v) (words32_region _ vs (by lia))
 
 /-! ## Two u32 values in one word -/
 
 theorem or_shl32 {x y : BitVec 64} (hx : x.toNat < 2 ^ 32) (hy : y.toNat < 2 ^ 32) :
     (x ||| y <<< 32).toNat = x.toNat + y.toNat * 2 ^ 32 := by
   rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, Nat.shiftLeft_eq,
-    Nat.mod_eq_of_lt (by omega : y.toNat * 2 ^ 32 < 2 ^ 64), Nat.or_comm, Nat.mul_comm,
+    Nat.mod_eq_of_lt (by lia : y.toNat * 2 ^ 32 < 2 ^ 64), Nat.or_comm, Nat.mul_comm,
     ← Nat.two_pow_add_eq_or_of_lt hx]
-  omega
+  lia
 
 /-! ## The stack frame of four pushed words and 24 bytes -/
 
@@ -196,12 +196,12 @@ theorem pack_lo_hi {d lf : Nat} {pk : BitVec 64} (hd : d < 2 ^ 32) (hpk : pk.toN
       ((BitVec.setWidth 64 (BitVec.ofNat 32 d) <<< 32 ||| pk >>> 32) >>> 32).toNat = d := by
   have hx : (pk >>> 32).toNat = lf := by rw [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]; exact hpk
   have hy : (BitVec.setWidth 64 (BitVec.ofNat 32 d)).toNat = d := by
-    rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hd, Nat.mod_eq_of_lt (by omega)]
-  have e := or_shl32 (x := pk >>> 32) (y := BitVec.setWidth 64 (BitVec.ofNat 32 d)) (by omega) (by omega)
+    rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hd, Nat.mod_eq_of_lt (by lia)]
+  have e := or_shl32 (x := pk >>> 32) (y := BitVec.setWidth 64 (BitVec.ofNat 32 d)) (by lia) (by lia)
   rw [BitVec.or_comm, hx, hy] at e
   constructor
-  · rw [BitVec.toNat_setWidth, e]; omega
-  · rw [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, e]; omega
+  · rw [BitVec.toNat_setWidth, e]; lia
+  · rw [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, e]; lia
 
 /-- The room's bytes up to the top `rt1` after a list of `n` bytes at `grt` and its rounding. -/
 theorem room_join {art grt rt1 : BitVec 64} {n r : Nat} (h1 : art.toNat ≤ grt.toNat)
@@ -209,8 +209,8 @@ theorem room_join {art grt rt1 : BitVec 64} {n r : Nat} (h1 : art.toNat ≤ grt.
     memRegion art (grt.toNat - art.toNat) ∗ (memRegion grt n ∗ memRegion (grt + BitVec.ofNat 64 n) (r - n)) =
       memRegion art (rt1.toNat - art.toNat) := by
   have := rt1.isLt
-  rw [← memRegion_split _ _ _ (by omega), Nat.add_sub_cancel' hn, show r = rt1.toNat - grt.toNat by omega,
-    junk_join h1 (by omega)]
+  rw [← memRegion_split _ _ _ (by lia), Nat.add_sub_cancel' hn, show r = rt1.toNat - grt.toNat by lia,
+    junk_join h1 (by lia)]
 
 theorem frame7 {lo r : BitVec 64} (h : lo.toNat + 56 ≤ r.toNat) :
     memRegion lo (r.toNat - lo.toNat) = memRegion (r - 56#64) 8 ∗ (memRegion (r - 48#64) 8 ∗
@@ -224,14 +224,14 @@ theorem frame7 {lo r : BitVec 64} (h : lo.toNat + 56 ≤ r.toNat) :
     show (24 : Nat) = 8 + 16 from rfl, memRegion_split _ 8 16 (by decide),
     show (16 : Nat) = 8 + 8 from rfl, memRegion_split _ 8 8 (by decide)]
   have e1 : r - BitVec.ofNat 64 (8 + (8 + (8 + (8 + (8 + (8 + 8)))))) = r - 56#64 := rfl
-  have e2 : r - 56#64 + BitVec.ofNat 64 8 = r - 48#64 := by bv_omega
-  have e3 : r - 48#64 + BitVec.ofNat 64 8 = r - 40#64 := by bv_omega
-  have e4 : r - 40#64 + BitVec.ofNat 64 8 = r - 32#64 := by bv_omega
-  have e5 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by bv_omega
-  have e6 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by bv_omega
-  have e7 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by bv_omega
+  have e2 : r - 56#64 + BitVec.ofNat 64 8 = r - 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e3 : r - 48#64 + BitVec.ofNat 64 8 = r - 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e4 : r - 40#64 + BitVec.ofNat 64 8 = r - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : r - 32#64 + BitVec.ofNat 64 8 = r - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e6 : r - 24#64 + BitVec.ofNat 64 8 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e7 : r - 16#64 + BitVec.ofNat 64 8 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e8 : r.toNat - (8 + (8 + (8 + (8 + (8 + (8 + 8)))))) - lo.toNat = (r - 56#64).toNat - lo.toNat := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [e1, e2, e3, e4, e5, e6, e7, e8]
   simp only [sepConj_assoc]
 

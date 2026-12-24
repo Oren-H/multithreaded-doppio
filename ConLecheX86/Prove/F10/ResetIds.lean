@@ -32,13 +32,13 @@ omit [XHost] in
 theorem grantPad (r : BitVec 64) (dg : Nat) (hd : dg + 16 < 2 ^ 64) :
     memRegion (r - BitVec.ofNat 64 (dg + 16)) (dg + 16) =
       memRegion (r - 8#64) 8 ∗ (memRegion (r - 16#64) 8 ∗ memRegion (r - 16#64 - BitVec.ofNat 64 dg) dg) := by
-  rw [memRegion_split_top (n := 8) (by omega) hd, show dg + 16 - 8 = dg + 8 by omega]
+  rw [memRegion_split_top (n := 8) (by lia) hd, show dg + 16 - 8 = dg + 8 by lia]
   have ha : r - BitVec.ofNat 64 (dg + 16) = (r - 8#64) - BitVec.ofNat 64 (dg + 8) := by
-    rw [BitVec.ofNat_add, BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; bv_omega
-  rw [ha, memRegion_split_top (r := r - 8#64) (n := 8) (by omega) (by omega), show dg + 8 - 8 = dg by omega]
-  have hb : r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 := by bv_omega
+    rw [BitVec.ofNat_add, BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [ha, memRegion_split_top (r := r - 8#64) (n := 8) (by lia) (by lia), show dg + 8 - 8 = dg by lia]
+  have hb : r - 8#64 - BitVec.ofNat 64 8 = r - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hc : r - 8#64 - BitVec.ofNat 64 (dg + 8) = r - 16#64 - BitVec.ofNat 64 dg := by
-    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; bv_omega
+    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 dg = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [hb, hc]
 
 omit [XHost] in
@@ -65,10 +65,10 @@ theorem mapOK_one {m : MapImg} {cap : Nat} (hlen : cap ≤ m.cells.length) (hz :
     {a : Handle} (hv : v.toNat = a) (ha : a < 2 ^ 32) :
     MapOK #[a] ⟨m.base, m.cells.set 0 (BitVec.setWidth 32 v)⟩ 1 cap := by
   refine ⟨rfl, by simp only [List.length_set]; exact hlen, hpos, fun k hk => ?_, fun k hk => by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), ← List.getD_eq_getElem?_getD]; exact hz k⟩
-  have hk0 : k = 0 := by simp at hk; omega
+    rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia), ← List.getD_eq_getElem?_getD]; exact hz k⟩
+  have hk0 : k = 0 := by simp at hk; lia
   subst hk0
-  rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by omega)]
+  rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by lia)]
   simp only [Option.getD_some, BitVec.toNat_setWidth, hv, List.getElem_toArray, List.getElem_singleton]
   exact Nat.mod_eq_of_lt ha
 

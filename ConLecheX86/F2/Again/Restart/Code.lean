@@ -63,7 +63,7 @@ def z8 : Program := ⸨prog|
 def z9 : Program := ⸨prog|
   leaq 56623104(%r14), %rdi
   movl $1081344, %esi
-  callq cap_zero_seen⸩
+  callq cap_zero_again⸩
 
 def z10 : Program := ⸨prog|
   leaq 67108864(%r14), %rdi

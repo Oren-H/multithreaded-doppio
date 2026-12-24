@@ -13,6 +13,6 @@ theorem setWidth_hdrAt (us : List (BitVec 32)) (j : Nat) :
   unfold hdrAt
   simp only [BitVec.toNat_setWidth]
   have := (us.getD j 0).isLt
-  omega
+  lia
 
 end ConLecheX86.Prove.Store

@@ -5,7 +5,7 @@ module
 
 The routines of `checker/start/os.s` follow the start code in the section `.text`.
 
-Written by `checker/maker/bytes_layer.py`; not to be edited.
+Written by `bytes_layer.py`; not to be edited.
 -/
 
 @[expose] public section

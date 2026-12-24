@@ -166,7 +166,7 @@ theorem tag_const_of_rcx {v : NodeE} {r : BitVec 64} (hcx : r.toNat = tagOf (.e 
   rw [BitVec.toNat_setWidth, hcx] at h'
   have hlt := tagOfE_lt v
   simp only [BitVec.toNat_ofNat] at h'
-  omega
+  lia
 
 /-- `cmpl $4, %ecx` taken: `b` is not a constant. -/
 theorem tag_ne_const_of_rcx {v : NodeE} {r : BitVec 64} (hcx : r.toNat = tagOf (.e v))
@@ -226,9 +226,9 @@ theorem r_const {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code
   have hroom : x.lo.toNat + cStackSlack ≤ t.regs.rsp.toBitVec.toNat := hst.2.2.2.2.2.2.2
   have hrlt := t.regs.rsp.toBitVec.isLt
   have h144 : x.lo.toNat + 144 ≤ t.regs.rsp.toBitVec.toNat := by
-    have h := hroom; unfold cStackSlack at h; omega
+    have h := hroom; unfold cStackSlack at h; lia
   have hspn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 40 := by
-    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have h14s : s.regs.r14.toBitVec = x.S := by rw [h14]; exact hS
   have h15s : s.regs.r15.toBitVec = x.B := by rw [h15]; exact hB
   obtain ⟨na, usa, rfl⟩ := tag_const hta
@@ -241,20 +241,20 @@ theorem r_const {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code
   have hBr : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := hBw
   have hwa8 : x.a.a + 8 ≤ x.x.img.us.length := span_const hrep0.1 hva
   simp only [handle_eq] at ha32 hb32 hwa hwb hbx hbp hwa8
-  have hbxl2 : s.regs.rbx.toBitVec.toNat + 2 < x.x.img.us.length := by omega
-  have hbxl3 : s.regs.rbx.toBitVec.toNat + 3 < x.x.img.us.length := by omega
-  have hbpl2 : s.regs.rbp.toBitVec.toNat + 2 < x.x.img.us.length := by omega
+  have hbxl2 : s.regs.rbx.toBitVec.toNat + 2 < x.x.img.us.length := by lia
+  have hbxl3 : s.regs.rbx.toBitVec.toNat + 3 < x.x.img.us.length := by lia
+  have hbpl2 : s.regs.rbp.toBitVec.toNat + 2 < x.x.img.us.length := by lia
   have hwusa' : (BitVec.setWidth 64
       (x.x.img.us.getD (s.regs.rbx.toBitVec.toNat + 3) 0#32)).toNat = usa := by
     rw [hbx]; exact unit_val hwusa husa32
   have hneed' : x.lo.toNat + ConLecheX86.Prove.Lvl.Equiv.sigEqL.need + 8 ≤
       s.regs.rsp.toBitVec.toNat := by
     show x.lo.toNat + 96 + 8 ≤ _
-    omega
+    lia
   have harea' : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have hbel := harea.below (n := 48) (by omega)
+    have hbel := harea.below (n := 48) (by lia)
     rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 8#64 by
-      rw [hsp]; bv_omega] at hbel
+      rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at hbel
   simp only [DsMem, KCells, StoreCells2, KnotWords, LimitCell, FuelCell, TowerCell] at hm0
   rw [← h14s, ← h15s] at hm0
   refine X86WP.Loop.region_enter_at (b5_at hk) (X86WP.Loop.label_head (b5_at hk) rfl)
@@ -309,7 +309,7 @@ theorem r_const {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code
        subst hnab
        have hwb8 : x.a.b + 8 ≤ x.x.img.us.length := span_const hrep0.1 hvb
        simp only [handle_eq] at hwb8
-       have hbpl3 : s.regs.rbp.toBitVec.toNat + 3 < x.x.img.us.length := by omega
+       have hbpl3 : s.regs.rbp.toBitVec.toNat + 3 < x.x.img.us.length := by lia
        xrun hk
        xcallK2 hle with (ConLecheX86.F2.Prove.F7.KArgs.next V x x.x x.σ x.φ
          (⟨usa, usb⟩ : ConLecheX86.Prove.Lvl.Equiv.HH)) (frame := F1)

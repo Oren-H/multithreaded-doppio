@@ -30,6 +30,6 @@ def TableAns (fe : EnvV) (st : Store) (e : EnvImg) (nm : Handle) (s : MachineDat
 
 omit [XHost] in
 theorem rsp_sub8_toNat (r : BitVec 64) (h : 8 ≤ r.toNat) : (r - 8#64).toNat = r.toNat - 8 := by
-  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
 
 end ConLecheX86.Prove.F7

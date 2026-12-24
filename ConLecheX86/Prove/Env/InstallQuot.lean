@@ -91,7 +91,7 @@ theorem PushOK.fireDead_new {img1 : StoreImg} {e : EnvImg} {c : CInfoH} {img2 : 
       ∀ (ws : List (BitVec 64)) (s : Store), (∀ j, j < e2.et → ws.getD j 0#64 = e2.ews.getD j 0#64) →
         Laid.FireDead ws s o := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, het, -, -, -, hL, -, hrz⟩ := h
-  exact Laid.FireDead.push_new hrz (by have := hL.1.1; omega)
+  exact Laid.FireDead.push_new hrz (by have := hL.1.1; lia)
 
 variable [XHost]
 

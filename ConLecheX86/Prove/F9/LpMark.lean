@@ -23,12 +23,12 @@ theorem slot_split2 (a : BitVec 64) (ws : List (BitVec 64)) {J : Nat} (h16 : J %
     (hJ : J / 8 + 1 < ws.length) :
     (a ↦₆₄* ws) = ((a + BitVec.ofNat 64 J) ↦₆₄ ws.getD (J / 8) 0#64) ∗
       (((a + BitVec.ofNat 64 J + 8#64) ↦₆₄ ws.getD (J / 8 + 1) 0#64) ∗ MarkRest a ws J) := by
-  rw [words_cell a ws (J / 8) (by omega)]
-  have e8 : 8 * (J / 8) = J := by omega
+  rw [words_cell a ws (J / 8) (by lia)]
+  have e8 : 8 * (J / 8) = J := by lia
   rw [e8, drop_cons' (show J / 8 + 1 < ws.length from hJ), pointsToWords64_cons]
   have e16 : a + BitVec.ofNat 64 J + 8#64 + 8#64 = a + BitVec.ofNat 64 J + 16#64 := by
     rw [BitVec.add_assoc]; rfl
-  rw [e16, show J / 8 + 1 + 1 = J / 8 + 2 by omega]
+  rw [e16, show J / 8 + 1 + 1 = J / 8 + 2 by lia]
   unfold MarkRest
   congr 1
   rw [sepConj_left_comm]

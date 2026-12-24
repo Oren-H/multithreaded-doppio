@@ -106,14 +106,14 @@ theorem fixA_ofM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : ConLecheX86.F
       rw [hdi]; exact (MkApp.kid_facts2 hso hde).2.2
     · exact hdi'
     · show 48 + mk ≤ y.lim.toNat
-      omega
+      lia
     · show 16 ≤ t.noMem.regs.rsp.toBitVec.toNat
-      omega
+      lia
     · intro _
       show t.noMem.regs.rsp.toBitVec.toNat + 32 + mk ≤ dd + y.lim.toNat
-      omega
+      lia
     · show y.lo.toNat + (dd + 16) ≤ t.noMem.regs.rsp.toBitVec.toNat
-      omega
+      lia
   ·
     refine ⟨⟨?_, hta, ?_⟩, harea⟩
     · show StoreAcc2 t.noMem.regs.r15.toBitVec t.noMem.regs.r14.toBitVec y.x.img
@@ -184,6 +184,6 @@ theorem leafAbsRangeK_of_absRangeCM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
   exact fixA_ofM M L T hV hD (ConLecheX86.F2.Compose.Bridge.WalkFitM.hwfit_wholeM M L) h hnd hmk
     (t.noMem.regs.rsp.toBitVec.toNat - a.lo.toNat - 16)
     a.σ.store a.x.tv
-    a R ra t hcall ⟨hargs, by omega, rfl, rfl⟩ hacc hstk
+    a R ra t hcall ⟨hargs, by lia, rfl, rfl⟩ hacc hstk
 
 end ConLecheX86.F2.Compose.Bridge.LeafAbsMapM

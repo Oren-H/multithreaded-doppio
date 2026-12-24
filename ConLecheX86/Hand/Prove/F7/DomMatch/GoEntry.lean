@@ -41,7 +41,7 @@ theorem r_go {k : Nat} (hk : XInfixAt codeG k) (n : Nat) (x : GoA) (R : SepProp)
     · simp only [AtMem, goBelow, goC, GoCells, MachineData.noMem]
       rw [memRegion_zero, ← h14, ← h15]
       xsep hm
-    · omega
+    · lia
 
 set_option maxHeartbeats 4000000 in
 theorem r_top {k : Nat} (hk : XInfixAt codeG k) (n : Nat) (x : GoA) (R : SepProp) (ra : Int64)
@@ -62,8 +62,8 @@ theorem r_top {k : Nat} (hk : XInfixAt codeG k) (n : Nat) (x : GoA) (R : SepProp
   have hct := cut_test hok hv s.regs.rdx.toBitVec hd
   obtain ⟨htag, hfl, h1, h2, h32⟩ := live_facts2 hok hv
   obtain ⟨htagt, hflt, h1t, h2t, h32t⟩ := live_facts2 hok hvt
-  have hj : s.regs.rdi.toBitVec.toNat < x.img.us.length := by have := Node.units_pos (Node.e v); omega
-  have hjt : s.regs.rsi.toBitVec.toNat < x.img.us.length := by have := Node.units_pos (Node.e vt); omega
+  have hj : s.regs.rdi.toBitVec.toNat < x.img.us.length := by have := Node.units_pos (Node.e v); lia
+  have hjt : s.regs.rsi.toBitVec.toNat < x.img.us.length := by have := Node.units_pos (Node.e vt); lia
   have hkid := kids_of_decodeE hde hv
   have htag32 := tag32u x.img.us s.regs.rdi.toBitVec.toNat
   rw [htag] at htag32
@@ -106,7 +106,7 @@ theorem r_top {k : Nat} (hk : XInfixAt codeG k) (n : Nat) (x : GoA) (R : SepProp
     xcut .app
     · exact ⟨hAt, ⟨hg, hc⟩, f, a, g, b, hv, hvt⟩
     · exact hmem_at hm
-    · omega
+    · lia
   ·
     have hcut : lbrCut x.st s.regs.rdi.toBitVec.toNat s.regs.rdx.toBitVec.toNat = true := by
       have h := ‹s.regs.rdx.toBitVec.ult _ = false›; rw [hct] at h; simpa using h
@@ -121,7 +121,7 @@ theorem r_top {k : Nat} (hk : XInfixAt codeG k) (n : Nat) (x : GoA) (R : SepProp
     xcut .bvar
     · exact ⟨hAt, ⟨hg, hc⟩, i, hv⟩
     · exact hmem_at hm
-    · omega
+    · lia
   ·
     have hc := hc_of ‹_›
     have hne := tags_ne htag htagt ‹(BitVec.setWidth 8 (x.img.us.getD s.regs.rsi.toBitVec.toNat 0#32) == _) = false›
@@ -136,7 +136,7 @@ theorem r_top {k : Nat} (hk : XInfixAt codeG k) (n : Nat) (x : GoA) (R : SepProp
     xcut .bvar
     · exact ⟨hAt, ⟨hg, hc⟩, i, hv⟩
     · exact hmem_at hm
-    · omega
+    · lia
   ·
     have hc := hc_of ‹_›
     have hte := tags_eq htag htagt ‹BitVec.setWidth 8 (x.img.us.getD s.regs.rsi.toBitVec.toNat 0#32) = _›
@@ -146,7 +146,7 @@ theorem r_top {k : Nat} (hk : XInfixAt codeG k) (n : Nat) (x : GoA) (R : SepProp
     xcut .bin
     · exact ⟨hAt, ⟨hg, hc⟩, ty, b, ty', b', Or.inr ⟨hv, hvt⟩⟩
     · exact hmem_at hm
-    · omega
+    · lia
   ·
     have hc := hc_of ‹_›
     have hte := tags_eq htag htagt ‹BitVec.setWidth 8 (x.img.us.getD s.regs.rsi.toBitVec.toNat 0#32) = _›
@@ -156,7 +156,7 @@ theorem r_top {k : Nat} (hk : XInfixAt codeG k) (n : Nat) (x : GoA) (R : SepProp
     xcut .bin
     · exact ⟨hAt, ⟨hg, hc⟩, ty, b, ty', b', Or.inl ⟨hv, hvt⟩⟩
     · exact hmem_at hm
-    · omega
+    · lia
   ·
     have hc := hc_of ‹_›
     have hte := tags_eq htag htagt ‹BitVec.setWidth 8 (x.img.us.getD s.regs.rsi.toBitVec.toNat 0#32) = _›
@@ -166,7 +166,7 @@ theorem r_top {k : Nat} (hk : XInfixAt codeG k) (n : Nat) (x : GoA) (R : SepProp
     xcut .lett
     · exact ⟨hAt, ⟨hg, hc⟩, ty, w, b, ty', w', b', hv, hvt⟩
     · exact hmem_at hm
-    · omega
+    · lia
   ·
     have hc := hc_of ‹_›
     have hte := tags_eq htag htagt ‹BitVec.setWidth 8 (x.img.us.getD s.regs.rsi.toBitVec.toNat 0#32) = _›
@@ -176,7 +176,7 @@ theorem r_top {k : Nat} (hk : XInfixAt codeG k) (n : Nat) (x : GoA) (R : SepProp
     xcut .proj
     · exact ⟨hAt, ⟨hg, hc⟩, sn, i, e, sn', i', e', hv, hvt⟩
     · exact hmem_at hm
-    · omega
+    · lia
   ·
     have hc := hc_of ‹_›
     have n5 := tag_ne htag32 ‹(BitVec.setWidth 32 (BitVec.setWidth 8 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32)) == 5#32) = false›

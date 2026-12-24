@@ -158,7 +158,7 @@ theorem cvRng_toNat {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h
   have h1 := ConLecheX86.F2.Prove.F7.Infer.Body.App.rng_lbr hok hv
   rw [← h1, BitVec.toNat_setWidth (x := BitVec.setWidth 16 _)]
   have := (BitVec.setWidth 16 (img.us.getD h 0#32 >>> 16)).isLt
-  omega
+  lia
 
 omit [XHost] in
 theorem cvRng_zero {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Handle} {v : NodeE} (hv : st.viewE? h = some v)
@@ -193,12 +193,12 @@ theorem r_cval {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (runP K
   have hlen : g.s.t + 8 ≤ g.x.img.us.length := by simpa [Node.units, Node.small, Node.words] using hend
   obtain ⟨-, -, -, hu32, hc32, ⟨nv, hcn⟩⟩ := ConLecheX86.F2.Prove.F7.IotaRecD.const_facts h.rep.1 hv
   have hcl := ConLecheX86.F2.Prove.Env.name_word_lt h.rep.1 hcn
-  have hbx : s.regs.rbx.toBitVec.toNat = g.s.t := by rw [hr.rbx, BitVec.toNat_ofNat]; omega
-  have hcx : s.regs.rdx.toBitVec.toNat = c := by rw [hr.rdx, BitVec.toNat_ofNat]; omega
+  have hbx : s.regs.rbx.toBitVec.toNat = g.s.t := by rw [hr.rbx, BitVec.toNat_ofNat]; lia
+  have hcx : s.regs.rdx.toBitVec.toNat = c := by rw [hr.rdx, BitVec.toNat_ofNat]; lia
   have hb8 : s.regs.rbx.toBitVec.toNat + 8 ≤ g.x.img.us.length := by rw [hbx]; exact hlen
   have hb5 : s.regs.rdx.toBitVec.toNat + 5 < g.x.img.us.length := by rw [hcx]; exact hcl
-  have hb7 : s.regs.rbx.toBitVec.toNat + 7 < g.x.img.us.length := by omega
-  have hb4 : s.regs.rdx.toBitVec.toNat + 4 < g.x.img.us.length := by omega
+  have hb7 : s.regs.rbx.toBitVec.toNat + 7 < g.x.img.us.length := by lia
+  have hb4 : s.regs.rdx.toBitVec.toNat + 4 < g.x.img.us.length := by lia
   obtain ⟨hkv, hkl⟩ := hcal.kept h.rep hv
   have hlnk := link_zero h.rep.2.2.1.1 hcn
   have hstep := (step_const (L := L) (P := runP K C n y) hv).trans (const_low h8)
@@ -257,7 +257,7 @@ theorem r_cval {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (runP K
       apply BitVec.eq_of_toNat_eq
       rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, hV]
     have hVn : (BitVec.ofNat 64 V).toNat = V := by
-      rw [BitVec.toNat_ofNat, hV]; have := (g.x.img.us.getD (s.regs.rbx.toBitVec.toNat + 7) 0#32).isLt; omega
+      rw [BitVec.toNat_ofNat, hV]; have := (g.x.img.us.getD (s.regs.rbx.toBitVec.toNat + 7) 0#32).isLt; lia
     have hVl : (BitVec.ofNat 64 V).toNat < g.x.img.us.length := by
       rw [hVn]; exact Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right (Node.units_pos _)) hVend
     have hwu : g.w.u = BitVec.ofNat 64 g.s.u := (h.hw.u (by decide)).resolve_right (fun x => absurd x.1 (by decide))
@@ -292,7 +292,7 @@ theorem r_cval {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (runP K
         have hz : g.w.c.ult 4089#64 = true := by assumption
         rw [(h.hw.c (by decide)).resolve_right (fun x => x.1)] at hz
         have h1 := h.safe.c
-        simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at hz; omega
+        simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at hz; lia
       refine ExitS_mono (fun m hm' => ?_) (exit_lift (ask_first hc hk hf hcal hwA hpost h hm hv (hkl V hg) hc4 (fun hon => ⟨hv, h8, hg, hls, hlb, hon⟩) (fun hon => hstep'.trans (ite_eq_right (by rw [hon]; decide)))
         (hRV _ ?_ ?_ ?_ ?_) (hW _ ?_ ?_ ?_ ?_ ?_)))
       · show SepProp.Satisfies (Mem y R ra t s.regs.rbp.toBitVec g) m
@@ -307,7 +307,7 @@ theorem r_cval {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (runP K
         have h1 := h.safe.c
         simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat] at hz
         unfold askOn
-        rw [show decide (g.s.c < 4089 ∧ 0 < g.s.sb - g.s.a ∧ g.s.sb - g.s.a ≤ 14 ∧ g.s.mode ≠ 1) = false from decide_eq_false (fun h => by have := h.1; omega), Bool.and_false]
+        rw [show decide (g.s.c < 4089 ∧ 0 < g.s.sb - g.s.a ∧ g.s.sb - g.s.a ≤ 14 ∧ g.s.mode ≠ 1) = false from decide_eq_false (fun h => by have := h.1; lia), Bool.and_false]
       rw [hon, ite_eq_right (by decide), rKept_eq] at hstep'
       refine ExitS_mono (fun m hm' => ?_) (exit_lift (asked_runs hc hk hf h hm (hW _ ?_ ?_ ?_ ?_ ?_) h.hw h.safe.u hv (hkl V hg) hstep' (hRV _ ?_ ?_ ?_ ?_)))
       · show SepProp.Satisfies (Mem y R ra t s.regs.rbp.toBitVec g) m

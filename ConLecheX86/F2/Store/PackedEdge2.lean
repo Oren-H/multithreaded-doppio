@@ -12,7 +12,7 @@ theorem tiles2_pad_zero {st : Store} {us : List (BitVec 32)} (hwf : st.WF2) {a b
     ∀ u, a ≤ u → u < b → (∀ (q : Handle) (e : Entry), st.nodes[q]? = some e → ¬ (q ≤ u ∧ u < q + e.node.units)) →
       (us.getD u 0).toNat % 256 = 0 := by
   induction ht with
-  | refl a => intro _ u h1 h2; omega
+  | refl a => intro _ u h1 h2; lia
   | node a b ent hn _ ih =>
     intro hbelow u hau hub hcov
     rcases Nat.lt_or_ge u (a + ent.node.units) with hlt | hge
@@ -20,9 +20,9 @@ theorem tiles2_pad_zero {st : Store} {us : List (BitVec 32)} (hwf : st.WF2) {a b
     · refine ih ?_ u hge hub hcov
       intro q e hq hlt
       rcases Nat.lt_trichotomy q a with hqa | hqa | hqa
-      · have := hbelow q e hq hqa; ((try simp only [Handle] at *); omega)
-      · subst hqa; rw [hn] at hq; cases hq; ((try simp only [Handle] at *); omega)
-      · have := hwf.apart a ent q e hn hq hqa; ((try simp only [Handle] at *); omega)
+      · have := hbelow q e hq hqa; ((try simp only [Handle] at *); lia)
+      · subst hqa; rw [hn] at hq; cases hq; ((try simp only [Handle] at *); lia)
+      · have := hwf.apart a ent q e hn hq hqa; ((try simp only [Handle] at *); lia)
   | pad a b _ hnone htag _ ih =>
     intro hbelow u hau hub hcov
     rcases Nat.eq_or_lt_of_le hau with heq | hlt
@@ -30,8 +30,8 @@ theorem tiles2_pad_zero {st : Store} {us : List (BitVec 32)} (hwf : st.WF2) {a b
     · refine ih ?_ u hlt hub hcov
       intro q e hq hlt'
       rcases Nat.lt_or_ge q a with hqa | hqa
-      · have := hbelow q e hq hqa; ((try simp only [Handle] at *); omega)
-      · have : q = a := by ((try simp only [Handle] at *); omega)
+      · have := hbelow q e hq hqa; ((try simp only [Handle] at *); lia)
+      · have : q = a := by ((try simp only [Handle] at *); lia)
         subst this; rw [hnone] at hq; cases hq
 
 /-- **A store packed to its top has the top edge**: the unit below the top after a node's end has tag byte 0. -/
@@ -41,21 +41,21 @@ theorem topEdgeZ2_of_tiled {st : Store} {us : List (BitVec 32)} (hwf : st.WF2) (
   have hsp := hwf.span h e he
   have h2u := two_le_units e.node
   refine tiles2_pad_zero hwf ht
-    (fun q e' hq hlt => by have := (hwf.span q e' hq).1; ((try simp only [Handle] at *); omega))
-    (st.top - 1) (by ((try simp only [Handle] at *); omega)) (by ((try simp only [Handle] at *); omega)) ?_
+    (fun q e' hq hlt => by have := (hwf.span q e' hq).1; ((try simp only [Handle] at *); lia))
+    (st.top - 1) (by ((try simp only [Handle] at *); lia)) (by ((try simp only [Handle] at *); lia)) ?_
   intro q e' hq ⟨hle, hlt⟩
   have hsq := hwf.span q e' hq
   have h2q := two_le_units e'.node
   rcases Nat.lt_trichotomy q h with hqh | hqh | hqh
-  · have := hwf.apart q e' h e hq he hqh; ((try simp only [Handle] at *); omega)
-  · subst hqh; rw [he] at hq; cases hq; ((try simp only [Handle] at *); omega)
-  · have := hwf.apart h e q e' he hq hqh; ((try simp only [Handle] at *); omega)
+  · have := hwf.apart q e' h e hq he hqh; ((try simp only [Handle] at *); lia)
+  · subst hqh; rw [he] at hq; cases hq; ((try simp only [Handle] at *); lia)
+  · have := hwf.apart h e q e' he hq hqh; ((try simp only [Handle] at *); lia)
 
 /-- **A node that starts inside a walk ends inside it** (the walk's tiles and the store's nodes do not overlap). -/
 theorem TilesS2.node_end_le {st : Store} (hwf : st.WF2) {a b : Nat} (ht : TilesS2 st a b) :
     ∀ (x : Handle) (e : Entry), st.nodes[x]? = some e → a ≤ x → x < b → x + e.node.units ≤ b := by
   induction ht with
-  | refl a => intro x e _ h1 h2; ((try simp only [Handle] at *); omega)
+  | refl a => intro x e _ h1 h2; ((try simp only [Handle] at *); lia)
   | node a b ent hn hrest ih =>
     intro x e hx hax hxb
     have hle := hrest.le
@@ -73,12 +73,12 @@ theorem TilesS2.cover_or_odd {st : Store} {a b : Nat} (ht : TilesS2 st a b) :
     ∀ u, a ≤ u → u < b →
       (∃ (x : Handle) (e : Entry), st.nodes[x]? = some e ∧ x ≤ u ∧ u < x + e.node.units) ∨ u % 2 = 1 := by
   induction ht with
-  | refl a => intro u h1 h2; omega
+  | refl a => intro u h1 h2; lia
   | node a b ent hn _ ih =>
     intro u hau hub
     by_cases hin : u < a + ent.node.units
     · exact Or.inl ⟨a, ent, hn, hau, hin⟩
-    · exact ih u (by omega) hub
+    · exact ih u (by lia) hub
   | pad a b hodd _ _ ih =>
     intro u hau hub
     rcases Nat.eq_or_lt_of_le hau with heq | hlt
@@ -97,15 +97,15 @@ theorem TiledS2.padAt_edge {st : Store} (hwf : st.WF2) {PT : Nat} (ht : TiledS2 
     intro q e' hq ⟨hle, hlt⟩
     have h2q := two_le_units e'.node
     rcases Nat.lt_trichotomy q h with hqh | hqh | hqh
-    · have := hwf.apart q e' h e hq he hqh; ((try simp only [Handle] at *); omega)
-    · subst hqh; rw [he] at hq; cases hq; ((try simp only [Handle] at *); omega)
+    · have := hwf.apart q e' h e hq he hqh; ((try simp only [Handle] at *); lia)
+    · subst hqh; rw [he] at hq; cases hq; ((try simp only [Handle] at *); lia)
     · have := hwf.apart h e q e' he hq hqh
-      have := TilesS2.node_end_le hwf ht q e' hq (by have := (hwf.span q e' hq).1; omega)
-        (by ((try simp only [Handle] at *); omega))
-      ((try simp only [Handle] at *); omega)
+      have := TilesS2.node_end_le hwf ht q e' hq (by have := (hwf.span q e' hq).1; lia)
+        (by ((try simp only [Handle] at *); lia))
+      ((try simp only [Handle] at *); lia)
   refine ⟨?_, hnc⟩
-  rcases TilesS2.cover_or_odd ht (PT - 1) (by ((try simp only [Handle] at *); omega))
-      (by ((try simp only [Handle] at *); omega)) with ⟨x, ex, hx, h1, h2⟩ | hodd
+  rcases TilesS2.cover_or_odd ht (PT - 1) (by ((try simp only [Handle] at *); lia))
+      (by ((try simp only [Handle] at *); lia)) with ⟨x, ex, hx, h1, h2⟩ | hodd
   · exact absurd ⟨h1, h2⟩ (hnc x ex hx)
   · exact hodd
 

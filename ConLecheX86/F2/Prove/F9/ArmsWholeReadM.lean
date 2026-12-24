@@ -79,7 +79,7 @@ theorem hdr_of (M : LMap) (S B : BitVec 64) (σ : St L2) (g : DG O) (h : Handle)
   have htl := hI.wf2.top_le
   have hlen : h < g.w.img.us.length := by
     rw [hI.arena.len]
-    exact (fun (a b c d : Nat) (h1 : a + b ≤ c) (h2 : c ≤ d) (h3 : 0 < b) => (by omega : a < d)) _ _ _ _ hsp htl hwd
+    exact (fun (a b c d : Nat) (h1 : a + b ≤ c) (h2 : c ≤ d) (h3 : 0 < b) => (by lia : a < d)) _ _ _ _ hsp htl hwd
   have hH := (hI.arena.node h ent hent).1
   have hlbr : σ.rs.store.lbr h = ent.hdr.lbr := by simp [Store.lbr, Store.hdrD, Store.hdr?, hent]
   have hfv : σ.rs.store.hasFV h = ent.hdr.fv := by simp [Store.hasFV, Store.hdrD, Store.hdr?, hent]
@@ -106,9 +106,9 @@ theorem hdr_of (M : LMap) (S B : BitVec 64) (σ : St L2) (g : DG O) (h : Handle)
     show closedH σ.rs.store h = some false
     unfold closedH
     rw [hlbr, ← hrange]
-    have : rangeOf ((g.w.img.us.getD h 0#32).setWidth 64) < satLbr := by simp only [satLbr]; omega
+    have : rangeOf ((g.w.img.us.getD h 0#32).setWidth 64) < satLbr := by simp only [satLbr]; lia
     simp only [this, ite_true, Option.some.injEq, beq_eq_false_iff_ne, ne_eq]
-    omega
+    lia
   · intro h3
     exact hsat (by rw [hlbr, ← hrange, h3]; simp [satLbr])
   · show σ.rs.store.hasFV h = true ↔ _
@@ -119,7 +119,7 @@ theorem hdr_of (M : LMap) (S B : BitVec 64) (σ : St L2) (g : DG O) (h : Handle)
     simp [ConLecheX86.Prove.Store.hdrAt]
   · intro hA
     exact ((hacc hA).1.2.1).sub (4 * h) 4
-      ((fun (x y : Nat) (hx : x < y) => (by omega : 4 * x + 4 ≤ 4 * y)) h g.w.img.us.length hlen)
+      ((fun (x y : Nat) (hx : x < y) => (by lia : 4 * x + 4 ≤ 4 * y)) h g.w.img.us.length hlen)
 
 /-! ## Word 2 of a live name node -/
 
@@ -140,8 +140,8 @@ theorem nflag_of (M : LMap) (S B : BitVec 64) (σ : St L2) (g : DG O) (n : Handl
   have htl := hI.wf2.top_le
   have hlen : n + 4 + 1 < g.w.img.us.length := by
     rw [hI.arena.len]
-    exact (fun (a b c d : Nat) (h1 : a + b ≤ c) (h2 : c ≤ d) (h3 : 6 ≤ b) => (by omega : a + 4 + 1 < d)) _ _ _ _ hsp htl hw6
-  have e4 : 4 * (n + 4) = 4 * n + 16 := (fun (x : Nat) => (by omega : 4 * (x + 4) = 4 * x + 16)) n
+    exact (fun (a b c d : Nat) (h1 : a + b ≤ c) (h2 : c ≤ d) (h3 : 6 ≤ b) => (by lia : a + 4 + 1 < d)) _ _ _ _ hsp htl hw6
+  have e4 : 4 * (n + 4) = 4 * n + 16 := (fun (x : Nat) => (by lia : 4 * (x + 4) = 4 * x + 16)) n
   refine ⟨ConLecheX86.Prove.Store.u64At g.w.img.us (n + 4),
     (((B ↦₃₂* g.w.img.us.take (n + 4)) ∗
         ((B + BitVec.ofNat 64 (4 * n + 16) + 8#64) ↦₃₂* g.w.img.us.drop (n + 4 + 2))) ∗
@@ -157,7 +157,7 @@ theorem nflag_of (M : LMap) (S B : BitVec 64) (σ : St L2) (g : DG O) (n : Handl
     ac_rfl
   · intro hA
     exact ((hacc hA).1.2.1).sub (4 * n + 16) 8
-      ((fun (x y : Nat) (hx : x + 4 + 1 < y) => (by omega : 4 * x + 16 + 8 ≤ 4 * y)) n g.w.img.us.length hlen)
+      ((fun (x y : Nat) (hx : x + 4 + 1 < y) => (by lia : 4 * x + 16 + 8 ≤ 4 * y)) n g.w.img.us.length hlen)
 
 /-! ## In the fields' own terms: from a memory that holds the view -/
 

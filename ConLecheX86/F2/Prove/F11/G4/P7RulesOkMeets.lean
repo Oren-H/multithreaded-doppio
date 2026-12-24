@@ -57,7 +57,7 @@ theorem rulesOk_meets_of_regions (mode : ConLeche.CheckMode) (nd : Nat)
       (cuts T mode nd a R ra t).Region ((rulesOkC T mode nd).Outcome 0 a R ra t) (.loop g)) :
     (rulesOkC T mode nd).Meets 0 (Kraken.Labels.label! "ib_class_rules_ok") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts T mode nd x R ra t).runs_label (fun
       | .entry => hentry x R ra t

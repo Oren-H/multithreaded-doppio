@@ -36,11 +36,11 @@ theorem wordsRO_cell (a : BitVec 64) (ws : List (BitVec 64)) (j : Nat) (hj : j <
 
 private theorem addr_idx {a ea : BitVec 64} {off : Nat} (hk : (ea - a).toNat = off) (hal : off % 8 = 0) :
     ea = a + BitVec.ofNat 64 (8 * (off / 8)) := by
-  rw [X86WP.eq_add_of_toNat hk]; congr 2; omega
+  rw [X86WP.eq_add_of_toNat hk]; congr 2; lia
 
 private theorem addr_at {a ea : BitVec 64} {off : Nat} (hk : (ea - a).toNat = off) :
     ea = a + BitVec.ofNat 64 (8 * (off / 8)) + BitVec.ofNat 64 (off % 8) := by
-  rw [X86WP.eq_add_of_toNat hk, BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; omega
+  rw [X86WP.eq_add_of_toNat hk, BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; lia
 
 /-- A 64-bit load inside a read-only word list. -/
 @[xside] theorem MemRd.of_words64RO_in {P F : SepProp} {a ea : BitVec 64} {ws : List (BitVec 64)} {off : Nat}
@@ -120,7 +120,7 @@ theorem r_hocc80 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Nest.PosFileC
   obtain ⟨hregs, hwok, hspok, hhdf, hhole, hhocc, hslot, hspslot, hnidx, hfix⟩ := hpre
   have hlen := hslot.len
   have h104 : x.lo.toNat + 104 ≤ t.regs.rsp.toBitVec.toNat := by
-    have hn := hfix.need; have hc' := hfix.ndc; omega
+    have hn := hfix.need; have hc' := hfix.ndc; lia
   obtain ⟨hsr, hsw⟩ : StackAt 104 t.regs.rsp.toBitVec := hfix.area.guard h104
   rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 104 = s.regs.rbp.toBitVec by rw [hregs.rbp]] at hsr hsw
   simp only [PosMem, SlotW, ← hregs.rbp]
@@ -128,7 +128,7 @@ theorem r_hocc80 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Nest.PosFileC
   have hcwl : q.args.length ≤ coreWalkFuel := hspok.len
   have hcwv : coreWalkFuel = 4000000000 := rfl
   have hj64 : (BitVec.ofNat 64 j).toNat = j := by
-    rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (by omega)
+    rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (by lia)
   have hnargs : (fw.getD 5 0#64).toNat = q.args.length := hspslot.nargs
   xrun hk
   · rename_i hge
@@ -143,7 +143,7 @@ theorem r_hocc80 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Nest.PosFileC
     · refine SepProp.Satisfies.mono ?_ hm
       simp only [PosMem, SlotW, ← hregs.rbp, memRegion_zero, emp_sepConj]
       xent
-    · simp only [posMeas, lex, mW]; omega
+    · simp only [posMeas, lex, mW]; lia
   · rename_i hlt
     have hlt' : j < q.args.length := by
       simp only [BitVec.ult, decide_eq_true_eq, hregs.r12, hj64, hnargs] at hlt
@@ -153,30 +153,30 @@ theorem r_hocc80 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Nest.PosFileC
     have h4j : BitVec.ofNat 64 (4 * j) = s.regs.r12.toBitVec * 4#64 := by
       apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_mul, BitVec.toNat_ofNat, hr12]
-      omega
+      lia
     have hbs : 4 * q.args.length ≤ q.bs := by rw [hspok.bs]; exact le_round16 _
     have hroom := hspok.room
     have hslack := hfix.slack
     have hcs := hfix.cslack
     have hrsp104 : (t.regs.rsp.toBitVec - 104#64).toNat = t.regs.rsp.toBitVec.toNat - 104 := by
-      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-    have hbuf : x.lo.toNat + (104 + q.bs) ≤ t.regs.rsp.toBitVec.toNat := by omega
+      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+    have hbuf : x.lo.toNat + (104 + q.bs) ≤ t.regs.rsp.toBitVec.toNat := by lia
     obtain ⟨hbr, _⟩ : StackAt (104 + q.bs) t.regs.rsp.toBitVec := hfix.area.guard hbuf
     have hspe : t.regs.rsp.toBitVec - BitVec.ofNat 64 (104 + q.bs) = s.regs.rsp.toBitVec := by
       rw [hregs.rsp, hspok.sp]
       apply BitVec.eq_of_toNat_eq
       have := t.regs.rsp.toBitVec.isLt
       simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-      omega
+      lia
     rw [hspe] at hbr
     have hrdc : RdOK (s.regs.rsp.toBitVec + s.regs.r12.toBitVec * 4#64) 4 := by
       refine RdOK.within hbr ?_
       have : (s.regs.rsp.toBitVec + s.regs.r12.toBitVec * 4#64 - s.regs.rsp.toBitVec).toNat = 4 * j := by
         rw [show s.regs.rsp.toBitVec + s.regs.r12.toBitVec * 4#64 - s.regs.rsp.toBitVec =
-          s.regs.r12.toBitVec * 4#64 by bv_omega]
+          s.regs.r12.toBitVec * 4#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
         simp only [BitVec.toNat_mul, BitVec.toNat_ofNat, hr12]
-        omega
-      omega
+        lia
+      lia
     simp only [PosRecs, NctxFix, SpineBuf]
     rw [X86WP.Heap.WordList.words32_cell q.sp _ j hvl, ← hregs.rsp, h4j]
     simp only [sepExists_sepConj_left, sepExists_sepConj_right]
@@ -198,16 +198,16 @@ theorem r_hocc80 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Nest.PosFileC
       rw [← hspe]
       have := t.regs.rsp.toBitVec.isLt
       simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-      omega
+      lia
     have hbs16 : q.bs % 16 = 0 := by rw [hspok.bs]; exact round16_mod _
     have hal8 := hfix.al
     have harea8 : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-      have h := hfix.area.below (n := 104 + q.bs + 8) (by omega)
+      have h := hfix.area.below (n := 104 + q.bs + 8) (by lia)
       rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 (104 + q.bs + 8) = s.regs.rsp.toBitVec - 8#64 by
         rw [← hspe]; apply BitVec.eq_of_toNat_eq
         have := t.regs.rsp.toBitVec.isLt
         simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-        omega] at h
+        lia] at h
     xcallK hno with (⟨x.S, x.B, x.fe, u.x, u.σ, u.φ, false, x.lo, x.lim,
         ⟨cw.getD 1 0#64, x.a.ctx.names, x.a.ctx.nP, x.a.ctx.hiAt x.a.prog.length, q.args[j]⟩⟩ :
         ConLecheX86.F2.Prove.F7.KArgs T.V ConLecheX86.Prove.F11.NestN.NOA) (frame := F1)
@@ -221,21 +221,21 @@ theorem r_hocc80 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Nest.PosFileC
       · show (BitVec.setWidth 64 (BitVec.setWidth 32 (cw.getD 0 0#64 >>> 0))).toNat = x.a.ctx.names.length
         rw [← hcw.2.1]
         simp only [lo32, BitVec.toNat_setWidth, BitVec.ushiftRight_zero]
-        omega
+        lia
       · show (BitVec.setWidth 64 (BitVec.setWidth 32 (cw.getD 0 0#64 >>> 32))).toNat = x.a.ctx.nP
         rw [← hcw.2.2.1]
         simp only [hi32, BitVec.toNat_setWidth]
-        omega
+        lia
       · exact hslot.hi
     case hrep => exact hwok.rep
     case hn => exact Nat.le_trans hwok.φle hfix.top
     case htop => exact Nat.le_trans hwok.φle hfix.top
     case hlo => exact hfix.slack
-    case hneed => show x.lo.toNat + c + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+    case hneed => show x.lo.toNat + c + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
     case hacc => exact hwok.acc
     case hxacc => trivial
     case harea => exact harea8
-    case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; omega
+    case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; lia
     case hdf => first | rfl | exact hregs.df
     case hend =>
       intro ra' a' s' hg' hm'
@@ -288,7 +288,7 @@ theorem r_hocc80 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Nest.PosFileC
               hspok.sp, hspok.room⟩, hhdf, hhole, hnone, hslot, hspslot, hnidx, hfix⟩
           apply BitVec.eq_of_toNat_eq
           simp only [BitVec.toNat_add, BitVec.toNat_ofNat, hr12]
-          all_goals omega
+          all_goals lia
         · refine SepProp.Satisfies.mono ?_ hm
           simp only [PosMem, PosRecs, NctxFix, SlotW, SpineBuf, memRegion_zero, emp_sepConj]
           simp only [sepExists_sepConj_left, sepExists_sepConj_right]
@@ -297,6 +297,6 @@ theorem r_hocc80 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Nest.PosFileC
           refine Entails.pure_right hcw ?_
           rw [X86WP.Heap.WordList.words32_cell q.sp _ j hvl, ← hregs.rsp, h4j, ← hregs.rbx, ← hregs.rbp]
           xent
-        · simp only [posMeas, lex, mW]; omega
+        · simp only [posMeas, lex, mW]; lia
 
 end ConLecheX86.F2.Prove.F11.Nest.Pos

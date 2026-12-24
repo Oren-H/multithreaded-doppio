@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.F9.FlushInstComp
 import ConLecheX86.F2.FlushCone.Cap16.PartPromoteWalk
 import ConLecheX86.F2.FlushCone.Cap16.FlushZero
@@ -76,7 +76,8 @@ noncomputable def partsCM (RV : RehashView2 (ICM M F11 Front Lw L) (theFlushCM M
 
 /-! ## 3. The four contracts -/
 
-theorem calleesCM {ro : _root_.Kraken.X64.Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ro]
+theorem calleesCM {ro : _root_.Kraken.X64.Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
+    (hclr : ConLecheX86.F2.Prove.Kept.SecondX.zrC.Meets 32 (Kraken.Labels.label! "cap_zero_rules"))
     (RV : RehashView2 (ICM M F11 Front Lw L) (theFlushCM M F11 Front Lw L DF) (bvarViewCM M F11 Front Lw L))
     (scan : BitVec 64 → BitVec 64 → St L2 → DG (theOuterCM F11 Front M Lw) → Nat)
     (hpl : ConLecheX86.F2.Prove.Cap16.Part119.PromoLaws (theFlushCM M F11 Front Lw L DF)
@@ -94,11 +95,12 @@ theorem calleesCM {ro : _root_.Kraken.X64.Program} [ConLecheX86.Compose.HostOf C
   rehash := ConLecheX86.F2.Flush.Rehash.capRehashClaim2_f2 (ro := ro) RV
   promote := ConLecheX86.F2.Prove.Cap16.Part119.callees_promote_M2W hpl hwk rfl rfl hcp
   zero := ConLecheX86.F2.Prove.Cap16.PartZero.callees_zero hzl
-    (ConLecheX86.F2.Flush.ZeroSidePin.zero_side_meets_pw (ro := ro) rfl)
+    (ConLecheX86.F2.Flush.ZeroSidePin.zero_side_meets_pw (ro := ro) rfl hclr)
 
 /-! ## 4. The row's result -/
 
-theorem capFlush_meets_cm {ro : _root_.Kraken.X64.Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ro]
+theorem capFlush_meets_cm {ro : _root_.Kraken.X64.Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
+    (hclr : ConLecheX86.F2.Prove.Kept.SecondX.zrC.Meets 32 (Kraken.Labels.label! "cap_zero_rules"))
     (RV : RehashView2 (ICM M F11 Front Lw L) (theFlushCM M F11 Front Lw L DF) (bvarViewCM M F11 Front Lw L))
     (scan : BitVec 64 → BitVec 64 → St L2 → DG (theOuterCM F11 Front M Lw) → Nat)
     (hpl : ConLecheX86.F2.Prove.Cap16.Part119.PromoLaws (theFlushCM M F11 Front Lw L DF)
@@ -114,7 +116,7 @@ theorem capFlush_meets_cm {ro : _root_.Kraken.X64.Program} [ConLecheX86.Compose.
   obtain ⟨kf, hkf⟩ := ConLecheX86.Compose.HostOf.placed (ro := ro) ConLecheX86.F2.Flush.Placed.inf_cap_flush
   exact ConLecheX86.F2.Prove.F9.Carried.capFlush_meets_f2 (ICM M F11 Front Lw L)
     (theFlushCM M F11 Front Lw L DF) hkf (partsCM M F11 Front Lw L DF RV scan)
-    (calleesCM M F11 Front Lw L DF (ro := ro) RV scan hpl hwk hcp hzl)
+    (calleesCM M F11 Front Lw L DF (ro := ro) hclr RV scan hpl hwk hcp hzl)
 
 end
 

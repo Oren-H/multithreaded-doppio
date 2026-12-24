@@ -63,9 +63,9 @@ open X86WP.Heap.SepProp
 theorem or_shl_pack {a b : BitVec 64} {x y : Nat} (ha : a.toNat = y) (hb : b.toNat = x) (hx : x < 2 ^ 32)
     (hy : y < 2 ^ 32) : (a <<< 32 ||| b) = pack x y := by
   apply BitVec.eq_of_toNat_eq
-  rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, ha, hb, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (by omega),
+  rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, ha, hb, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (by lia),
     mul_two_pow_lor _ hx]
-  rw [show pack x y = BitVec.ofNat 64 (x + y * 2 ^ 32) from rfl, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+  rw [show pack x y = BitVec.ofNat 64 (x + y * 2 ^ 32) from rfl, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
 
 theorem or_shl_pack' {a b : BitVec 64} {x y : Nat} (ha : a.toNat % 2 ^ 32 = y) (hb : b.toNat = x) (hx : x < 2 ^ 32) :
     (b ||| a <<< 32) = pack x y := by
@@ -75,7 +75,7 @@ theorem or_shl_pack' {a b : BitVec 64} {x y : Nat} (ha : a.toNat % 2 ^ 32 = y) (
     rw [show (2:Nat) ^ 64 = 2 ^ 32 * 2 ^ 32 by rfl, Nat.mul_mod_mul_right]
   rw [this, ha, lor_mul_two_pow _ hx]
   rw [show pack x y = BitVec.ofNat 64 (x + y * 2 ^ 32) from rfl, BitVec.toNat_ofNat,
-    Nat.mod_eq_of_lt (by have := Nat.mod_lt a.toNat (show 0 < 2^32 by decide); omega)]
+    Nat.mod_eq_of_lt (by have := Nat.mod_lt a.toNat (show 0 < 2^32 by decide); lia)]
 
 theorem sw32_ofNat (e : Nat) : BitVec.setWidth 32 (BitVec.ofNat 64 e) = BitVec.ofNat 32 e := by
   apply BitVec.eq_of_toNat_eq
@@ -95,12 +95,12 @@ theorem cells0 (ls : List (BitVec 32)) (X : List (BitVec 32)) : ls.take 0 ++ X.d
 
 theorem low_bit (v : BitVec 64) : (BitVec.setWidth 8 v &&& 1#8).toNat = v.toNat % 2 := by
   rw [BitVec.toNat_and, BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.and_one_is_mod]
-  omega
+  lia
 
 theorem bit_odd {v : BitVec 64} (h : (BitVec.setWidth 8 v &&& 1#8 == 0#8) = false) : v.toNat % 2 = 1 := by
   rw [beq_eq_false_iff_ne] at h
   have : (BitVec.setWidth 8 v &&& 1#8).toNat ≠ 0 := fun h0 => h (BitVec.eq_of_toNat_eq (by rw [h0]; rfl))
-  rw [low_bit] at this; omega
+  rw [low_bit] at this; lia
 
 theorem bit_even {v : BitVec 64} (h : BitVec.setWidth 8 v &&& 1#8 = 0#8) : v.toNat % 2 = 0 := by
   have := congrArg BitVec.toNat h
@@ -111,20 +111,20 @@ theorem rdx_last {a b : BitVec 64} {c : Nat} (h : a + 1#64 = b) (hb : b.toNat = 
   have := congrArg BitVec.toNat h
   rw [BitVec.toNat_add, hb] at this
   simp only [BitVec.toNat_ofNat] at this
-  omega
+  lia
 
 theorem rdx_next {a b : BitVec 64} {c : Nat} (h : (a + 1#64 == b) = false) (hb : b.toNat = c + 1)
     (ha : a.toNat < c + 1) : (a + 1#64).toNat = a.toNat + 1 ∧ a.toNat + 1 < c + 1 := by
   rw [beq_eq_false_iff_ne] at h
   have e : (a + 1#64).toNat = a.toNat + 1 := by
-    rw [BitVec.toNat_add]; simp only [BitVec.toNat_ofNat]; have := b.isLt; omega
+    rw [BitVec.toNat_add]; simp only [BitVec.toNat_ofNat]; have := b.isLt; lia
   refine ⟨e, ?_⟩
   have : a.toNat + 1 ≠ c + 1 := fun h' => h (BitVec.eq_of_toNat_eq (by rw [e, hb, h']))
-  omega
+  lia
 
 theorem set_step {α : Type} (ls X : List α) (j : Nat) (d : α) (h1 : j < ls.length) (h2 : j < X.length) :
     (ls.take j ++ X.drop j).set j (ls.getD j d) = ls.take (j + 1) ++ X.drop (j + 1) := by
-  rw [List.set_append_right _ _ (by simp; omega)]
+  rw [List.set_append_right _ _ (by simp; lia)]
   simp only [List.length_take, Nat.min_eq_left (Nat.le_of_lt h1), Nat.sub_self]
   rw [List.take_add_one, List.append_assoc, List.drop_eq_getElem_cons h2, List.set_cons_zero,
     List.getElem?_eq_getElem h1, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h1]
@@ -132,7 +132,7 @@ theorem set_step {α : Type} (ls X : List α) (j : Nat) (d : α) (h1 : j < ls.le
 
 theorem pad_step {α : Type} (A X : List α) (v : α) (h : A.length < A.length + X.length) :
     (A ++ X).set A.length v = A ++ [v] ++ X.drop 1 := by
-  rw [List.set_append_right _ _ (by omega), Nat.sub_self]
+  rw [List.set_append_right _ _ (by lia), Nat.sub_self]
   cases X with
   | nil => simp at h
   | cons y X => simp
@@ -146,10 +146,10 @@ theorem tail_words (a : BitVec 64) (hd : List (BitVec 64)) (hhd : hd.length = 6)
 
 theorem idx4 (a b : BitVec 64) (h : b.toNat < 2 ^ 62) :
     (a + b * 4#64 + 48#64 - (a + 48#64)).toNat / 4 = b.toNat := by
-  have e : a + b * 4#64 + 48#64 - (a + 48#64) = b * 4#64 := by bv_omega
+  have e : a + b * 4#64 + 48#64 - (a + 48#64) = b * 4#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e, BitVec.toNat_mul]
   simp only [BitVec.toNat_ofNat]
-  omega
+  lia
 
 inductive Cut | entry | copy
 

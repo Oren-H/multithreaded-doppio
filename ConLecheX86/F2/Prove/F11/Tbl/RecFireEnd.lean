@@ -69,18 +69,18 @@ theorem fin_ret {nd : Nat} {a : IArgs T RfA} {R : SepProp} {ra : Int64} {t st : 
       KnotWords a.S a.lim φ' false ∗ IbRoom a.S a.rb rt' a.rl ∗ memRegion a.lo (r.toNat - a.lo.toNat) ∗ R) :
     (recFireC T nd).Outcome 0 a R ra t ⟨st, ra⟩ := by
   refine ConLecheX86.F2.Prove.F11.ibC.out_ret T v σ' x' φ' rt' ?_ hdf hsaved hkept hres ?_
-  · rw [hrsp, htsp]; bv_omega
+  · rw [hrsp, htsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · show st.dmem ⊨ memRegion t.regs.rsp.toBitVec 8 ∗ ((KCells T.V a.S a.B x' ∗ KnotWords a.S a.lim φ' false ∗
       IbRoom a.S a.rb rt' a.rl ∗ ROCells a.a.R ∗ rfOut a.a v st.noMem a.rt rt' ∗
       memRegion a.lo (t.regs.rsp.toBitVec.toNat - a.lo.toNat)) ∗ R)
     have hm2 := Satisfies.mono (sepConj_mono_right (sepConj_mono push_weak (sepConj_mono_right
       (sepConj_mono_left hO)))) hm
     rw [frame9 hlo, htsp]
-    have e1 : r + 72#64 - 72#64 = r := by bv_omega
-    have e2 : r + 72#64 - 32#64 = r + 40#64 := by bv_omega
-    have e3 : r + 72#64 - 24#64 = r + 48#64 := by bv_omega
-    have e4 : r + 72#64 - 16#64 = r + 56#64 := by bv_omega
-    have e5 : r + 72#64 - 8#64 = r + 64#64 := by bv_omega
+    have e1 : r + 72#64 - 72#64 = r := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    have e2 : r + 72#64 - 32#64 = r + 40#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    have e3 : r + 72#64 - 24#64 = r + 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    have e4 : r + 72#64 - 16#64 = r + 56#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    have e5 : r + 72#64 - 8#64 = r + 64#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     rw [e1, e2, e3, e4, e5]
     xsep hm2
 
@@ -99,15 +99,15 @@ theorem r_plain {k : Nat} (hk : XInfixAt code k) (nd : Nat) (a : IArgs T RfA) (R
     have h1 : t.regs.rsp.toBitVec.toNat = (s.regs.rsp.toBitVec.toNat + 72) % 2 ^ 64 := by
       rw [htsp, BitVec.toNat_add]; rfl
     have := s.regs.rsp.toBitVec.isLt
-    omega
+    lia
   have hts : t.regs.rsp.toBitVec - 72#64 = s.regs.rsp.toBitVec := by rw [htsp]; exact BitVec.add_sub_cancel _ _
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 72) (by omega)
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 72) (by lia)
   rw [hts] at hsr hsw
   delta Saved Rest
   xrun hk
   xend
   refine fin_ret T .plain g.σ g.x g.φ g.rt (r := s.regs.rsp.toBitVec) htsp rfl hdf ⟨rfl, rfl, rfl, rfl, h14, h15⟩
-    hkept ⟨hM, ⟨fun _ => rfl, fun _ _ h => nomatch h⟩, hrep, hgeo, hka, hext, hφ, hext_pk, hrt, hroom⟩ (by omega)
+    hkept ⟨hM, ⟨fun _ => rfl, fun _ _ h => nomatch h⟩, hrep, hgeo, hka, hext, hφ, hext_pk, hrt, hroom⟩ (by lia)
     (by simp only [rfOut]; exact entails_refl _) hm
 
 end ConLecheX86.F2.Prove.F11.Tbl.RecFire

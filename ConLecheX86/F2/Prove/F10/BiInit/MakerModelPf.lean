@@ -23,7 +23,7 @@ theorem bi_name_units (nv : NodeN) : 6 ≤ (Node.n nv).units := by
   have h := bi_name_words nv
   unfold Node.units
   simp only [Node.small, Bool.false_eq_true, ite_false]
-  omega
+  lia
 
 /-- A 64-bit word of the unit list is 0 iff both its units are. -/
 theorem u64At_eq_zero {us : List (BitVec 32)} {j : Nat} (h : u64At us j = 0) :
@@ -140,7 +140,7 @@ theorem stoimg_set2_pf {st : Store} {img : StoreImg2} {h : Handle} {j : Nat} (w 
         · exact Or.inr (hwf2.apart h enth g ent henth hent hlt)
       refine ⟨?_, ?_⟩
       · unfold hdrAt at hH ⊢
-        have hgu : 1 ≤ ent.node.units := by unfold Node.units; split <;> (have := two_le_words ent.node; omega)
+        have hgu : 1 ≤ ent.node.units := by unfold Node.units; split <;> (have := two_le_words ent.node; lia)
         rw [getD_set_ne2 (by bomega)]; exact hH
       · exact bi_fieldsOK_range (fun m hm1 hm2 => getD_set_ne2 (by bomega)) hF
 
@@ -154,22 +154,22 @@ theorem w2_flag_pf {st : Store} {us : List (BitVec 32)} {fl : List (Handle × Na
   by_cases hgh : g = h
   · subst hgh
     have hft : flagT ((g, b) :: fl) g = b := by simp [flagT]
-    rw [hft, getD_set_ne2 (i := g + 5) (j := g + 4) (by omega), getD_set_self2 hlen]
+    rw [hft, getD_set_ne2 (i := g + 5) (j := g + 4) (by lia), getD_set_self2 hlen]
     refine ⟨(hw2 g hn).1, ?_⟩
     have h5 := (hw2 g hn).2
     have hlt := bi_flagT_lt hfl g
     apply BitVec.eq_of_toNat_eq
     rw [toNat_putU _ 0 .W8 _ (by decide), show (0#32) = (0 : BitVec 32) from rfl, h5]
     have hv : (BitVec.ofNat 32 (flagT fl g)).toNat = flagT fl g := by
-      rw [BitVec.toNat_ofNat]; apply Nat.mod_eq_of_lt; omega
+      rw [BitVec.toNat_ofNat]; apply Nat.mod_eq_of_lt; lia
     have hb8 : (BitVec.ofNat 8 b).toNat = b := by
-      rw [BitVec.toNat_ofNat]; apply Nat.mod_eq_of_lt; omega
+      rw [BitVec.toNat_ofNat]; apply Nat.mod_eq_of_lt; lia
     have hbn : (BitVec.ofNat 32 b).toNat = b := by
-      rw [BitVec.toNat_ofNat]; apply Nat.mod_eq_of_lt; omega
+      rw [BitVec.toNat_ofNat]; apply Nat.mod_eq_of_lt; lia
     rw [hv, hbn]
     simp only [Width.bytes]
     rw [hb8]
-    omega
+    lia
   · have hft : flagT ((h, b) :: fl) g = flagT fl g := by
       simp [flagT, Ne.symm hgh]
     rw [hft]

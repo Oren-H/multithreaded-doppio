@@ -42,10 +42,10 @@ theorem win_hints_td {L : List (BitVec 8)} {na : Nat} (hl : 14 + na + 9 ≤ L.le
     (h8 : wordOfBytes Width.W8 (List.take 1 (List.drop (na + 8) (List.drop 14 L))) = 58#8) :
     Win (bytesU L) (14 + na) [44, 34, 104, 105, 110, 116, 115, 34, 58] := by
   have w0 : Win (bytesU (L.drop 14)) na [44, 34, 104, 105, 110, 116, 115, 34] :=
-    win_cmp (w := .W64) (o := na) (n := 8) (by simp only [List.length_drop]; omega) rfl rfl h0 (by decide)
+    win_cmp (w := .W64) (o := na) (n := 8) (by simp only [List.length_drop]; lia) rfl rfl h0 (by decide)
   have w8 : Win (bytesU (L.drop 14)) (na + 8) [58] :=
-    win_cmp (w := .W8) (o := na + 8) (n := 1) (by simp only [List.length_drop]; omega) rfl rfl h8 (by decide)
-  exact win_drop_th (win_app_at_th w0 w8 (by simp only [List.length_cons, List.length_nil] <;> omega))
+    win_cmp (w := .W8) (o := na + 8) (n := 1) (by simp only [List.length_drop]; lia) rfl rfl h8 (by decide)
+  exact win_drop_th (win_app_at_th w0 w8 (by simp only [List.length_cons, List.length_nil] <;> lia))
 
 /-- The bytes of a hints string (`"opaque"`, `"abbrev"`) at `14 + na + 9`, from the compare of the block `hTDef`. -/
 theorem win_hstr_td {L : List (BitVec 8)} {na : Nat} {v : BitVec 64} {c : List UInt8} (hl : 14 + na + 17 ≤ L.length)
@@ -53,7 +53,7 @@ theorem win_hstr_td {L : List (BitVec 8)} {na : Nat} {v : BitVec 64} {c : List U
     (h9 : wordOfBytes Width.W64 (List.take 8 (List.drop (na + 9) (List.drop 14 L))) = v) :
     Win (bytesU L) (14 + na + 9) c := by
   have w9 : Win (bytesU (L.drop 14)) (na + 9) c :=
-    win_cmp (w := .W64) (o := na + 9) (n := 8) (by simp only [List.length_drop]; omega) rfl hc h9 hv
+    win_cmp (w := .W64) (o := na + 9) (n := 8) (by simp only [List.length_drop]; lia) rfl hc h9 hv
   have := win_drop_th w9
   rwa [← Nat.add_assoc] at this
 
@@ -63,11 +63,11 @@ theorem win_hreg_td {L : List (BitVec 8)} {na : Nat} (hl : 14 + na + 20 ≤ L.le
     (h16 : wordOfBytes Width.W32 (List.take 4 (List.drop (na + 16) (List.drop 14 L))) = 975336033#32) :
     Win (bytesU L) (14 + na + 9) [123, 34, 114, 101, 103, 117, 108, 97, 114, 34, 58] := by
   have w9 : Win (bytesU (L.drop 14)) (na + 9) [123, 34, 114, 101, 103, 117, 108, 97] :=
-    win_cmp (w := .W64) (o := na + 9) (n := 8) (by simp only [List.length_drop]; omega) rfl rfl h9 (by decide)
+    win_cmp (w := .W64) (o := na + 9) (n := 8) (by simp only [List.length_drop]; lia) rfl rfl h9 (by decide)
   have w16 : Win (bytesU (L.drop 14)) (na + 16) [97, 114, 34, 58] :=
-    win_cmp (w := .W32) (o := na + 16) (n := 4) (by simp only [List.length_drop]; omega) rfl rfl h16 (by decide)
+    win_cmp (w := .W32) (o := na + 16) (n := 4) (by simp only [List.length_drop]; lia) rfl rfl h16 (by decide)
   have w17 : Win (bytesU (L.drop 14)) (na + 16 + 1) [114, 34, 58] := win_sub w16 1 _ rfl (by decide)
-  have := win_drop_th (win_app_at_th w9 w17 (by simp only [List.length_cons, List.length_nil] <;> omega))
+  have := win_drop_th (win_app_at_th w9 w17 (by simp only [List.length_cons, List.length_nil] <;> lia))
   rwa [← Nat.add_assoc] at this
 
 omit [XHost] in

@@ -63,7 +63,7 @@ include htie
 theorem hn_of_tie : pnLen ≤ (wordBytes ws).length := by
   have h1 := congrArg List.length htie.bytes
   rw [bytesU_length, List.length_take, htie.size] at h1
-  omega
+  lia
 
 /-- At a tied block the text's pin bytes are the tie's bytes. -/
 theorem blockBuf_eq : blockBuf ws = ⟨buf.toArray⟩ :=

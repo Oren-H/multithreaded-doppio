@@ -23,7 +23,7 @@ variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
 
 omit [XHost] in
 theorem ix4s8 {c : Nat} (hc : c < 2 ^ 32) : (BitVec.ofNat 64 c * 4#64 + 8#64).toNat / 4 = c + 2 := by
-  rw [BitVec.toNat_add, BitVec.toNat_mul]; simp only [BitVec.toNat_ofNat]; omega
+  rw [BitVec.toNat_add, BitVec.toNat_mul]; simp only [BitVec.toNat_ofNat]; lia
 
 set_option maxHeartbeats 4000000 in
 theorem r_domcmp {k : Nat} (hk : XInfixAt code k) (n : Nat) (hc : Callees V K n) (x : KArgs V HHD) (R : SepProp)
@@ -44,9 +44,9 @@ theorem r_domcmp {k : Nat} (hk : XInfixAt code k) (n : Nat) (hc : Callees V K n)
   have hspb : s.regs.rsp.toBitVec = s.regs.rbx.toBitVec := by rw [hsp]
   obtain ⟨vd, hvd⟩ := view_of_live hl2
   have hd2 := span_of_viewE hrep.1 hvd
-  have hn2 : (BitVec.ofNat 64 dom2).toNat = dom2 := by rw [BitVec.toNat_ofNat]; omega
+  have hn2 : (BitVec.ofNat 64 dom2).toNat = dom2 := by rw [BitVec.toNat_ofNat]; lia
   have hdx : (s.regs.r13.toBitVec + BitVec.ofNat 64 x.a.d).toNat = x.a.d + lg.i := by
-    rw [BitVec.toNat_add, h13]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_add, h13]; simp only [BitVec.toNat_ofNat]; lia
   have hZ := szOf_ge lg.L
   simp only [LoopMem, Frame, Pushed, kc_split, kw_split]
   rw [← hS', ← hB']
@@ -61,10 +61,10 @@ theorem r_domcmp {k : Nat} (hk : XInfixAt code k) (n : Nat) (hc : Callees V K n)
   case h15 => exact hB'
   case hregs => exact (show _ ∧ _ ∧ _ ∧ _ ∧ _ from ⟨hdi, hn2, hdx, hl1, hl2⟩)
   case hrep => exact hrep
-  case hn => show lg.φ ≤ n; omega
-  case htop => show lg.φ ≤ fuelTop; omega
+  case hn => show lg.φ ≤ n; lia
+  case htop => show lg.φ ≤ fuelTop; lia
   case hlo => exact hlim
-  case hneed => show x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; rw [hspb]; omega
+  case hneed => show x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; rw [hspb]; lia
   case hacc => exact hacc1
   case hxacc => trivial
   case harea => show StackArea x.lo (s.regs.rsp.toBitVec - 8#64); rw [hspb]; exact harea'
@@ -76,7 +76,7 @@ theorem r_domcmp {k : Nat} (hk : XInfixAt code k) (n : Nat) (hc : Callees V K n)
   case hret =>
     intro s1 v1 σ1 x1 φ1 hq1 hres1 hrep1 hgeo1 hext1 hφ1 hext1_pk
     dsimp only at hq1 hres1 hrep1 hgeo1 hext1 hφ1 hext1_pk
-    have hφ1' : φ1 + lg.i ≤ x.φ := by omega
+    have hφ1' : φ1 + lg.i ≤ x.φ := by lia
     have hrv : s1.regs.rax.toBitVec = BitVec.ofNat 64 v1.toNat := (bvn hres1).symm
     simp only [kat_unf, kc_split, kw_split]
     rw [← hS', ← hB']
@@ -90,19 +90,19 @@ theorem r_domcmp {k : Nat} (hk : XInfixAt code k) (n : Nat) (hc : Callees V K n)
       xrun hk
       · rename_i hne; simp [hrv] at hne
       · xcut (.out false (putCtx σ1 x.σ.store.ctx) x1 φ1)
-        · refine ⟨hfix1 _ rfl rfl rfl rfl hkept, rfl, ?_, hc.free.rep _ hrep1, hgeo.trans hgeo1, (hext.snoc hext1).back, by omega, (show KPadsKept x.σ.store σ1.store x.x.img x1.img from KPadsKept.transC hext (.of_ext hext1) hext_pk hext1_pk)⟩
+        · refine ⟨hfix1 _ rfl rfl rfl rfl hkept, rfl, ?_, hc.free.rep _ hrep1, hgeo.trans hgeo1, (hext.snoc hext1).back, by lia, (show KPadsKept x.σ.store σ1.store x.x.img x1.img from KPadsKept.transC hext (.of_ext hext1) hext_pk hext1_pk)⟩
           obtain ⟨-, -, -, hfull⟩ := hat
           exact hfull.done (dbH_false hq0 (hdom.trans hq1)) (hσl.trans hext1)
         · show m ⊨ OutMem V x R ra t x1 φ1 _
           refine loop_out V (g := g) (lg := ⟨lg.L, lg.i, lg.c1, lg.c2, σ1, x1, φ1, lg.cs⟩)
             (w := (s.regs.rbp.toBitVec + 32#64) ↦₆₄ BitVec.ofNat 64 dom2) (pointsTo64_memRegion _ _) hbz
-            (by show 4 * lg.cs.length ≤ szOf lg.L; omega) (by show x.lo.toNat ≤ s.regs.rbx.toBitVec.toNat; omega) ?_
+            (by show 4 * lg.cs.length ≤ szOf lg.L; lia) (by show x.lo.toNat ≤ s.regs.rbx.toBitVec.toNat; lia) ?_
           simp only [LoopMem, Frame, Pushed, kc_split, kw_split]
           rw [← hS', ← hB']
           rw [hspb] at hm
           xsep hm
         · show 0 < 8 * (lg.L - lg.i) + 3
-          omega
+          lia
     ·
       xrun hk
       · xcut (.mkfv ⟨lg.L, lg.i, lg.c1, lg.c2, σ1, x1, φ1, lg.cs⟩ dom2)
@@ -115,7 +115,7 @@ theorem r_domcmp {k : Nat} (hk : XInfixAt code k) (n : Nat) (hc : Callees V K n)
           rw [hspb] at hm
           xsep hm
         · show 8 * (lg.L - lg.i) + 2 < 8 * (lg.L - lg.i) + 3
-          omega
+          lia
       · rename_i heq _; simp [hrv] at heq
 
 set_option maxHeartbeats 4000000 in
@@ -137,15 +137,15 @@ theorem r_mkfv {k : Nat} (hk : XInfixAt code k) (n : Nat) (hc : Callees V K n) (
   have hspb : s.regs.rsp.toBitVec = s.regs.rbx.toBitVec := by rw [hsp]
   obtain ⟨vd, hvd⟩ := view_of_live hl2
   have hd2 := span_of_viewE hrep.1 hvd
-  have hn2 : (BitVec.ofNat 64 dom2).toNat = dom2 := by rw [BitVec.toNat_ofNat]; omega
+  have hn2 : (BitVec.ofNat 64 dom2).toNat = dom2 := by rw [BitVec.toNat_ofNat]; lia
   have hdx : (s.regs.r13.toBitVec + BitVec.ofNat 64 x.a.d).toNat = x.a.d + lg.i := by
-    rw [BitVec.toNat_add, h13]; simp only [BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_add, h13]; simp only [BitVec.toNat_ofNat]; lia
   have hZ := szOf_ge lg.L
   have hrb := s.regs.rbp.toBitVec.isLt
-  have hbuf := buf_split s.regs.rbx.toBitVec lg.cs.length lg.L (by omega) (by omega)
+  have hbuf := buf_split s.regs.rbx.toBitVec lg.cs.length lg.L (by lia) (by lia)
   have hcell : s.regs.rbx.toBitVec + BitVec.ofNat 64 (4 * lg.cs.length) =
       s.regs.rbx.toBitVec + s.regs.r13.toBitVec * 4#64 := by
-    congr 1; apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_mul, h13, hcs]; simp only [BitVec.toNat_ofNat]; omega
+    congr 1; apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_mul, h13, hcs]; simp only [BitVec.toNat_ofNat]; lia
   simp only [LoopMem, Frame, Pushed, kc_split, kw_split]
   rw [← hS', ← hB', hbuf, hcell]
   xrun hk
@@ -161,8 +161,8 @@ theorem r_mkfv {k : Nat} (hk : XInfixAt code k) (n : Nat) (hc : Callees V K n) (
   case hxi => trivial
   case hxf => exact AfterOne.first _ _
   case hrep => exact hrep
-  case hn => show lg.φ ≤ fuelTop; omega
-  case htop => show lg.φ ≤ fuelTop; omega
+  case hn => show lg.φ ≤ fuelTop; lia
+  case htop => show lg.φ ≤ fuelTop; lia
   case hlo => exact hlim
   case hneed => show x.lo.toNat + calleeNeed + 8 ≤ s.regs.rsp.toBitVec.toNat; rw [hspb]; exact hneed
   case hacc => exact hacc1
@@ -182,12 +182,12 @@ theorem r_mkfv {k : Nat} (hk : XInfixAt code k) (n : Nat) (hc : Callees V K n) (
     have hrv : s1.regs.rax.toBitVec = BitVec.ofNat 64 v1 := (bvn hrax1).symm
     have hacc2 : KAcc V x.S x.B x1 := hacc.of_geom (hgeo.trans hgeo1)
     have hSw : WrOK s.regs.r14.toBitVec 4096 := by rw [hS']; exact hacc2.1.1
-    have hw64 : WrOK (s.regs.r14.toBitVec + 64#64) 8 := hSw.sub 64 8 (by omega)
+    have hw64 : WrOK (s.regs.r14.toBitVec + 64#64) 8 := hSw.sub 64 8 (by lia)
     have hφ64 : (BitVec.ofNat 64 φ1).toNat = φ1 := by
       have : fuelTop < 2 ^ 64 := by decide
-      rw [BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_ofNat]; lia
     have hwb : WrOK (s.regs.rbx.toBitVec + s.regs.r13.toBitVec * 4#64) 4 := by
-      rw [← hcell]; exact hwz.sub _ 4 (by omega)
+      rw [← hcell]; exact hwz.sub _ 4 (by lia)
     obtain ⟨hv1, hv2, hRest, hfull⟩ := id hat
     have hX : σl.store.Ext σ1.store := hσl.trans hext1
     have hXo : ExtC σl.store (putCtx σ1 (ctxAt (x.a.d + lg.i) v1 lg.σ.store.ctx)).store := (ExtC.of_ext hX).withCtx _
@@ -199,10 +199,10 @@ theorem r_mkfv {k : Nat} (hk : XInfixAt code k) (n : Nat) (hc : Callees V K n) (
     have hc2 := span_of_viewE hrep1.1 hv2'
     have hk1 := bv_kids hrep1.1.wf hv1'
     have hk2 := bv_kids hrep1.1.wf hv2'
-    have hT1 : T1 < 2 ^ 32 := by omega
-    have hT2 : T2 < 2 ^ 32 := by omega
-    have hB1 : B1 < 2 ^ 32 := by omega
-    have hB2 : B2 < 2 ^ 32 := by omega
+    have hT1 : T1 < 2 ^ 32 := by lia
+    have hT2 : T2 < 2 ^ 32 := by lia
+    have hB1 : B1 < 2 ^ 32 := by lia
+    have hB2 : B2 < 2 ^ 32 := by lia
     have e1 : x1.img.us.getD ((BitVec.ofNat 64 lg.c1 * 4#64 + 8#64).toNat / 4) 0#32 = BitVec.ofNat 32 B1 := by
       rw [ix4s8 hc1.2.2.2]; exact (bv_word hrep1.1.arena hv1').2
     have e2 : x1.img.us.getD ((BitVec.ofNat 64 lg.c2 * 4#64 + 8#64).toNat / 4) 0#32 = BitVec.ofNat 32 B2 := by
@@ -228,11 +228,11 @@ theorem r_mkfv {k : Nat} (hk : XInfixAt code k) (n : Nat) (hc : Callees V K n) (
       rw [List.length_append, hcs]; rfl
     have hfvs : fvsOf (lg.cs ++ [BitVec.ofNat 32 v1]) = (fvsOf lg.cs).push v1 := by
       rw [fvsOf_push, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hf32]
-    have h13' : s.regs.r13.toBitVec.toNat + 1 < 2 ^ 64 := by omega
+    have h13' : s.regs.r13.toBitVec.toNat + 1 < 2 ^ 64 := by lia
     have hr1 : (s.regs.r13.toBitVec + 1#64).toNat = lg.i + 1 := by
-      rw [BitVec.toNat_add, h13]; simp only [BitVec.toNat_ofNat]; omega
-    have hn1 : (BitVec.ofNat 64 lg.c1).toNat = lg.c1 := by rw [BitVec.toNat_ofNat]; omega
-    have hn2' : (BitVec.ofNat 64 lg.c2).toNat = lg.c2 := by rw [BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_add, h13]; simp only [BitVec.toNat_ofNat]; lia
+    have hn1 : (BitVec.ofNat 64 lg.c1).toNat = lg.c1 := by rw [BitVec.toNat_ofNat]; lia
+    have hn2' : (BitVec.ofNat 64 lg.c2).toNat = lg.c2 := by rw [BitVec.toNat_ofNat]; lia
     have f1 : x1.img.us.getD ((BitVec.ofNat 64 lg.c1).toNat + 2) 0#32 = BitVec.ofNat 32 B1 := by
       rw [hn1]; exact (bv_word hrep1.1.arena hv1').2
     have f2 : x1.img.us.getD ((BitVec.ofNat 64 lg.c2).toNat + 2) 0#32 = BitVec.ofNat 32 B2 := by
@@ -254,20 +254,20 @@ theorem r_mkfv {k : Nat} (hk : XInfixAt code k) (n : Nat) (hc : Callees V K n) (
       have hsub : BitVec.ofNat 64 φ1 - 1#64 = BitVec.ofNat 64 (φ1 - 1) := by
         apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_sub, hφ64]; simp only [BitVec.toNat_ofNat]
         have : fuelTop < 2 ^ 64 := by decide
-        omega
+        lia
       xcut (.inner ⟨lg.L, lg.L, lg.c1, lg.c2, putCtx σ1 (ctxAt (x.a.d + lg.i) v1 lg.σ.store.ctx), x1, φ1 - 1, lg.cs ++ [BitVec.ofNat 32 v1]⟩)
       · refine ⟨⟨hfix1 _ rfl rfl rfl rfl hkept, hsp, hbz, hlb, h12, by rw [hlen, hiL'], hL, hrepo, hgeo.trans hgeo1,
-          (hext.snoc hext1).withCtx _, by show φ1 - 1 + lg.L ≤ x.φ; omega, (show KPadsKept x.σ.store σ1.store x.x.img x1.img from KPadsKept.transC hext (.of_ext hext1) hext_pk hext1_pk), hlive', by show x.a.d + lg.L < 2 ^ 64; omega⟩,
-          ?_, rfl, by omega, T1, B1, T2, B2, hv1', hv2', ?_⟩
+          (hext.snoc hext1).withCtx _, by show φ1 - 1 + lg.L ≤ x.φ; lia, (show KPadsKept x.σ.store σ1.store x.x.img x1.img from KPadsKept.transC hext (.of_ext hext1) hext_pk hext1_pk), hlive', by show x.a.d + lg.L < 2 ^ 64; lia⟩,
+          ?_, rfl, by lia, T1, B1, T2, B2, hv1', hv2', ?_⟩
         · show (s.regs.r13.toBitVec + 1#64).toNat = lg.L
-          rw [BitVec.toNat_add, h13]; simp only [BitVec.toNat_ofNat]; omega
-        · rw [show lg.L - 1 - lg.i = 0 by omega] at hRest
+          rw [BitVec.toNat_add, h13]; simp only [BitVec.toNat_ofNat]; lia
+        · rw [show lg.L - 1 - lg.i = 0 by lia] at hRest
           obtain ⟨w1, w2, hw1, hw2, hnone⟩ := hRest
           have h4 := bpH_ok (lam := g.lam) (hXo.viewE? hw1) (hXo.viewE? hw2)
           rw [hnone] at h4
           show RunsTo _ (full V K n x) (Red.instRevF2 B1 (fvsOf (lg.cs ++ [BitVec.ofNat 32 v1])) >>= fun b₁ =>
             Red.instRevF2 B2 (fvsOf (lg.cs ++ [BitVec.ofNat 32 v1])) >>= fun b₂ => defeqBindersInnerH (K x.fe n x.e) g.lam (x.a.d + (lg.L - 1)) b₁ b₂) _
-          rw [hfvs, show lg.L - 1 = lg.i by omega]
+          rw [hfvs, show lg.L - 1 = lg.i by lia]
           exact hrun.go (level_none h4) (Store.Ext.refl _)
       · show m ⊨ LoopMem V x R ra t g _ _ _
         refine mkfv_mem V (u := BitVec.ofNat 64 dom2) ?_
@@ -276,7 +276,7 @@ theorem r_mkfv {k : Nat} (hk : XInfixAt code k) (n : Nat) (hc : Callees V K n) (
         rw [hspb, ← hcell, hrv, sw32, hsub] at hm
         xsep hm
       · show 1 < 8 * (lg.L - lg.i) + 2
-        omega
+        lia
     ·
       rename_i hfu hlast
       have hφ1 : 1 ≤ φ1 := by
@@ -289,20 +289,20 @@ theorem r_mkfv {k : Nat} (hk : XInfixAt code k) (n : Nat) (hc : Callees V K n) (
       have hsub : BitVec.ofNat 64 φ1 - 1#64 = BitVec.ofNat 64 (φ1 - 1) := by
         apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_sub, hφ64]; simp only [BitVec.toNat_ofNat]
         have : fuelTop < 2 ^ 64 := by decide
-        omega
-      rw [show lg.L - 1 - lg.i = (lg.L - 1 - (lg.i + 1)) + 1 by omega] at hRest
+        lia
+      rw [show lg.L - 1 - lg.i = (lg.L - 1 - (lg.i + 1)) + 1 by lia] at hRest
       obtain ⟨t1, b1, t2, b2, hw1, hw2, hR'⟩ := hRest
       xcut (.level ⟨lg.L, lg.i + 1, B1, B2, putCtx σ1 (ctxAt (x.a.d + lg.i) v1 lg.σ.store.ctx), x1, φ1 - 1, lg.cs ++ [BitVec.ofNat 32 v1]⟩)
       · refine ⟨⟨hfix1 _ rfl rfl rfl rfl hkept, hsp, hbz, hlb, h12, hlen, hL, hrepo, hgeo.trans hgeo1,
-          (hext.snoc hext1).withCtx _, by show φ1 - 1 + (lg.i + 1) ≤ x.φ; omega, (show KPadsKept x.σ.store σ1.store x.x.img x1.img from KPadsKept.transC hext (.of_ext hext1) hext_pk hext1_pk), hlive', by show x.a.d + (lg.i + 1) < 2 ^ 64; omega⟩,
-          ?_, by first | trivial | omega, by show lg.i + 1 < lg.L; omega, t1, b1, t2, b2, hX.viewE? hw1, hX.viewE? hw2, Rest.ext hXo hR', ?_⟩
+          (hext.snoc hext1).withCtx _, by show φ1 - 1 + (lg.i + 1) ≤ x.φ; lia, (show KPadsKept x.σ.store σ1.store x.x.img x1.img from KPadsKept.transC hext (.of_ext hext1) hext_pk hext1_pk), hlive', by show x.a.d + (lg.i + 1) < 2 ^ 64; lia⟩,
+          ?_, by first | trivial | lia, by show lg.i + 1 < lg.L; lia, t1, b1, t2, b2, hX.viewE? hw1, hX.viewE? hw2, Rest.ext hXo hR', ?_⟩
         · show (s.regs.r13.toBitVec + 1#64).toNat = lg.i + 1
-          rw [BitVec.toNat_add, h13]; simp only [BitVec.toNat_ofNat]; omega
+          rw [BitVec.toNat_add, h13]; simp only [BitVec.toNat_ofNat]; lia
         · have h4 := bpH_ok (lam := g.lam) (hXo.viewE? hw1) (hXo.viewE? hw2)
           rw [bpN_bv] at h4
           show RunsTo _ (full V K n x) (defeqBindersHF2 (K x.fe n x.e) g.lam (bindersFuel - (lg.i + 1)) (x.a.d + (lg.i + 1))
             (fvsOf (lg.cs ++ [BitVec.ofNat 32 v1])) t1 b1 t2 b2) _
-          rw [show bindersFuel - lg.i = (bindersFuel - (lg.i + 1)) + 1 by rw [bindersFuel_val]; omega] at hrun
+          rw [show bindersFuel - lg.i = (bindersFuel - (lg.i + 1)) + 1 by rw [bindersFuel_val]; lia] at hrun
           rw [hfvs, ← Nat.add_assoc]
           exact hrun.go (level_some h4) (Store.Ext.refl _)
       · show m ⊨ LoopMem V x R ra t g _ _ _
@@ -312,6 +312,6 @@ theorem r_mkfv {k : Nat} (hk : XInfixAt code k) (n : Nat) (hc : Callees V K n) (
         rw [hspb, ← hcell, hrv, sw32, hsub, f1, f2, sw64 hB1, sw64 hB2] at hm
         xsep hm
       · show 8 * (lg.L - (lg.i + 1)) + 4 < 8 * (lg.L - lg.i) + 2
-        omega
+        lia
 
 end ConLecheX86.F2.Prove.F7.Binders

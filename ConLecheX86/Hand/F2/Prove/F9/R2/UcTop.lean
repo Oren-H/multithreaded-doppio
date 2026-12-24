@@ -71,7 +71,7 @@ theorem r_str {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
       xsep hm
   ·
     rename_i hc
-    have hnc : x.gen.toNat + 1 < 2 ^ 32 := by simp only [decide_eq_false_iff_not] at hc; omega
+    have hnc : x.gen.toNat + 1 < 2 ^ 32 := by simp only [decide_eq_false_iff_not] at hc; lia
     have hb := memo_bump hstlx hnc
     xcut (.go1 (x.gen + 1#32) x.aws f)
     · exact ⟨hfr, hent, hns, halx, hb.1 _ _ (by decide), hb.2.1, hfl⟩
@@ -119,7 +119,7 @@ theorem r_men {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
       xsep hm
   ·
     rename_i hc
-    have hnc : gen.toNat + 1 < 2 ^ 32 := by simp only [decide_eq_false_iff_not] at hc; omega
+    have hnc : gen.toNat + 1 < 2 ^ 32 := by simp only [decide_eq_false_iff_not] at hc; lia
     have hb := memo_bump hst hnc
     xcut (.go2 (gen + 1#32) aws f)
     · exact ⟨hfr, hent, hcls, hlen, hb.1 _ _ (by decide), hb.2.1, hfl⟩
@@ -159,7 +159,7 @@ theorem unres_class_meets_of {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.Uc
     :
     ucTopC.Meets 0 (Kraken.Labels.label! "unres_class") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, -⟩ := hcall
   exact (cuts x R ra t).runs_label (fun
     | .entry => r_entry hk hL x R ra t

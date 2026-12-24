@@ -35,7 +35,7 @@ theorem u64At_low (us : List (BitVec 32)) (j : Nat) : (u64At us j).toNat % 2 ^ 3
   unfold u64At
   rw [BitVec.toNat_append, ← Nat.shiftLeft_add_eq_or_of_lt (us.getD j 0).isLt, Nat.shiftLeft_eq]
   have h1 := (us.getD j 0).isLt
-  omega
+  lia
 
 /-- `DeclWordOK2` read on the unit itself. -/
 theorem DeclWordOK2.unit {st : Store} {us : List (BitVec 32)} (hd : DeclWordOK2 st us) {h : Handle}

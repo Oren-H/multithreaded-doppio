@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.F5c.CvalAt
 import ConLecheX86.F2.Prove.F5c.ILPGoMeets
 import ConLecheX86.F2.Compose.Bridge.WTgParts
@@ -51,8 +51,8 @@ theorem ctCalleesX_dwT_of_texts
     (p_vg : XInfixAt ConLecheX86.Text.F2.fn.kr_ctval_get kvg)
     (p_cp : XInfixAt ConLecheX86.Text.F2.fn.kr_ctty_put kcp)
     (p_vp : XInfixAt ConLecheX86.Text.F2.fn.kr_ctval_put kvp)
-    (p_fr : XInfixAt ConLecheX86.Text.Version26.fn.kr_fresh kfr)
-    (p_rw : XInfixAt ConLecheX86.Text.Version26.fn.res_walk krw) (i0 : StoreTImg)
+    (p_fr : XInfixAt ConLecheX86.Text.Version29.fn.kr_fresh kfr)
+    (p_rw : XInfixAt ConLecheX86.Text.Version29.fn.res_walk krw) (i0 : StoreTImg)
     (h_ilpx : (ConLecheX86.Hand.Lx.ilpXC (dwT (wTg i0))).Meets 0 (Kraken.Labels.label! "inst_lparams_x")) :
     ConLecheX86.Hand.Lx.CtAtX.CtCalleesX (dwT (wTg i0)) where
   ctyGet := ConLecheX86.F2.Prove.Kept.kr_ctty_get_meets_f2 p_cg
@@ -64,14 +64,14 @@ theorem ctCalleesX_dwT_of_texts
 
 theorem cval_native_dw
     {kcv kef kcg kvg kcp kvp kfr krw : Nat}
-    (p_cv : XInfixAt ConLecheX86.Text.Version26.fn.const_val_at kcv)
+    (p_cv : XInfixAt ConLecheX86.Text.Version29.fn.const_val_at kcv)
     (p_ef : XInfixAt ConLecheX86.Text.F2.fn.env_find kef)
     (p_cg : XInfixAt ConLecheX86.Text.F2.fn.kr_ctty_get kcg)
     (p_vg : XInfixAt ConLecheX86.Text.F2.fn.kr_ctval_get kvg)
     (p_cp : XInfixAt ConLecheX86.Text.F2.fn.kr_ctty_put kcp)
     (p_vp : XInfixAt ConLecheX86.Text.F2.fn.kr_ctval_put kvp)
-    (p_fr : XInfixAt ConLecheX86.Text.Version26.fn.kr_fresh kfr)
-    (p_rw : XInfixAt ConLecheX86.Text.Version26.fn.res_walk krw)
+    (p_fr : XInfixAt ConLecheX86.Text.Version29.fn.kr_fresh kfr)
+    (p_rw : XInfixAt ConLecheX86.Text.Version29.fn.res_walk krw)
     (h_ilpx : ∀ i0, (ConLecheX86.Hand.Lx.ilpXC (dwT (wTg i0))).Meets 0 (Kraken.Labels.label! "inst_lparams_x")) :
     ∀ i0, (ConLecheX86.Hand.Lx.CtAtX.cvalAtCX (dwT (wTg i0))).Meets 0 (Kraken.Labels.label! "const_val_at") :=
   fun i0 => ConLecheX86.F2.Prove.F5c.CtAt.const_val_at_meets p_cv

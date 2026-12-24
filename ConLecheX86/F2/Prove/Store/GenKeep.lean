@@ -21,8 +21,8 @@ theorem gen_inside_ne2 {st : Store} (hwf : st.WF2) {a b : Nat} {v w : Node} (ha 
     (hb : st.node? b = some w) (hne : a ≠ b) {i j : Nat} (hi : i < v.units) (hj : j < w.units) :
     a + i ≠ b + j := by
   rcases Nat.lt_or_gt_of_ne hne with h | h
-  · have := gen_apart2 hwf ha hb h; omega
-  · have := gen_apart2 hwf hb ha h; omega
+  · have := gen_apart2 hwf ha hb h; lia
+  · have := gen_apart2 hwf hb ha h; lia
 
 /-- A node that is not 12 bytes takes twice its word count in units. -/
 theorem units_of_not_small2 {v : Node} (hs : v.small = false) : v.units = 2 * v.words := by
@@ -41,17 +41,17 @@ theorem PayloadOK2.set_free_unit {st : Store} {us : List (BitVec 32)} (hwf : st.
     intro b u i hb hi hbi
     apply getD_set_ne2
     by_cases hbh : b = h
-    · subst hbh; have := hbi rfl; omega
-    · have hne := gen_inside_ne2 hwf hv hb (Ne.symm hbh) (i := m - h) (j := i) (by omega) hi
-      omega
+    · subst hbh; have := hbi rfl; lia
+    · have hne := gen_inside_ne2 hwf hv hb (Ne.symm hbh) (i := m - h) (j := i) (by lia) hi
+      lia
   have key64 : ∀ (b : Nat) (u : Node) (k p : Nat), st.node? b = some u → p = b + 2 * k →
       2 * k + 1 < u.units → (b = h → k ≠ j) → u64At (us.set m x) p = u64At us p := by
     intro b u k p hb hpk hk hbk
     subst hpk
     unfold u64At
-    have e1 : b + 2 * k + 1 = b + (2 * k + 1) := by omega
-    rw [e1, key b u (2 * k + 1) hb hk (fun e => by have := hbk e; omega),
-      key b u (2 * k) hb (by omega) (fun e => by have := hbk e; omega)]
+    have e1 : b + 2 * k + 1 = b + (2 * k + 1) := by lia
+    rw [e1, key b u (2 * k + 1) hb hk (fun e => by have := hbk e; lia),
+      key b u (2 * k) hb (by lia) (fun e => by have := hbk e; lia)]
   have hw2 := gen_two_le_words
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro b u hb hf
@@ -64,10 +64,10 @@ theorem PayloadOK2.set_free_unit {st : Store} {us : List (BitVec 32)} (hwf : st.
       rw [this]; rfl
     obtain ⟨h1, h3⟩ := hp.fixW2 b u hb hf
     refine ⟨?_, fun hk => ?_⟩
-    · rw [key64 b u 1 (b + 2) hb (by omega) (by have := hw2 u; omega)
+    · rw [key64 b u 1 (b + 2) hb (by lia) (by have := hw2 u; lia)
         (fun e => by subst e; rw [hv] at hb; cases hb; exact (hj.fix hf).1.symm)]
       exact h1
-    · rw [key64 b u 3 (b + 6) hb (by omega) (by rw [hus, gen_key3_words hk]; decide)
+    · rw [key64 b u 3 (b + 6) hb (by lia) (by rw [hus, gen_key3_words hk]; decide)
         (fun e => by subst e; rw [hv] at hb; cases hb; exact ((hj.fix hf).2 hk).symm)]
       exact h3 hk
   · intro b u hb hvar i hi
@@ -78,20 +78,20 @@ theorem PayloadOK2.set_free_unit {st : Store} {us : List (BitVec 32)} (hwf : st.
         rcases u with ((_|_|_|_|_|_|_|_|_|_|_)|(_|_|_|_|_)|_|(_|_|_)|_) <;>
           simp_all [genVar, Node.small]
       rw [this]; rfl
-    rw [key64 b u (genOff u + 1 + i) _ hb rfl (by omega)
-      (fun e => by subst e; rw [hv] at hb; cases hb; have := hj.var hvar; omega)]
+    rw [key64 b u (genOff u + 1 + i) _ hb rfl (by lia)
+      (fun e => by subst e; rw [hv] at hb; cases hb; have := hj.var hvar; lia)]
     exact hp.key2 b u hb hvar i hi
   · intro b k hb hk
     have hw : 5 ≤ (Node.e (.natLit k)).words := by
-      simp only [Node.words]; split <;> omega
+      simp only [Node.words]; split <;> lia
     have hus : (Node.e (.natLit k)).units = 2 * (Node.e (.natLit k)).words := rfl
     obtain ⟨h1, h3⟩ := hp.bigLink2 b k hb hk
     exact ⟨by
-        rw [key64 b _ 1 (b + 2) hb (by omega) (by omega) (fun e => by
+        rw [key64 b _ 1 (b + 2) hb (by lia) (by lia) (fun e => by
           subst e; rw [hv] at hb; cases hb; exact (hj.big k rfl hk).1.symm)]
         exact h1,
       by
-        rw [key64 b _ 3 (b + 6) hb (by omega) (by omega) (fun e => by
+        rw [key64 b _ 3 (b + 6) hb (by lia) (by lia) (fun e => by
           subst e; rw [hv] at hb; cases hb; exact (hj.big k rfl hk).2.symm)]
         exact h3⟩
   · intro b u hb
@@ -99,7 +99,7 @@ theorem PayloadOK2.set_free_unit {st : Store} {us : List (BitVec 32)} (hwf : st.
     have e : hdrAt (us.set m x) b = hdrAt us b := by
       unfold hdrAt
       have := key b u 0 hb (Node.units_pos u)
-        (fun e => by subst e; have := hj.ne0; omega)
+        (fun e => by subst e; have := hj.ne0; lia)
       rw [Nat.add_zero] at this
       rw [this]
     rw [e]; exact this
@@ -109,6 +109,6 @@ theorem PayloadOK2.set_name2_unit {st : Store} {us : List (BitVec 32)} (hwf : st
     {h : Handle} {n : NodeN} (hv : st.node? h = some (.n n)) {m : Nat} (hm : m = h + 4 ∨ m = h + 5)
     (x : BitVec 32) :
     PayloadOK2 st (us.set m x) :=
-  hp.set_free_unit hwf hv rfl (freeWord_two (Or.inl ⟨n, rfl⟩)) (by omega) x
+  hp.set_free_unit hwf hv rfl (freeWord_two (Or.inl ⟨n, rfl⟩)) (by lia) x
 
 end ConLecheX86.Prove.Store

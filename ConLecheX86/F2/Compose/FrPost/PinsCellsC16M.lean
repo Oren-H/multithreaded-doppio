@@ -49,7 +49,7 @@ theorem pins_entry_cells {M : LMap} {L : Nat} (hM : M.Is L)
   have e2 : ConLecheX86.F2.Model.Layout.W_SMALL_MIN = 14159970304 := rfl
   have hsm := hM.small_le_endB
   have hWn : (at' W W_PN).toNat + 8388608 < 2 ^ 64 := by
-    rw [at', BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [at', BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hpure : PinsPure σ (ConLecheX86.Compose.FrPost.C16.pinsEntry W pins sbase sbuf M.cStrbuf) := by
     refine ⟨⟨List.length_replicate .., ?_, ?_, ?_, ?_⟩, List.length_replicate .., hWn,
       ⟨⟨List.length_replicate .., List.length_replicate ..⟩, rfl, hsb, hcap0, hcap⟩, ?_, ?_, ?_, ?_⟩

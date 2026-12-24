@@ -30,7 +30,7 @@ theorem absGo_meets_at {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : N
     (absGoC V mk dd).Meets dd (Kraken.Labels.label! "abs_go") := by
   rcases Nat.lt_or_ge dd (2 ^ 64) with hdd | hdd
   · intro x R ra t hcall hargs hacc hstk
-    have hmem := sysv_call_heap (by omega) hcall
+    have hmem := sysv_call_heap (by lia) hcall
     obtain ⟨hal, hdf, _⟩ := hcall
     obtain ⟨hok, hvok, -, -, -, -, -, -, -, hlen, -, hmemo, hst, -, -⟩ := id hargs
     obtain ⟨-, hvacc, -⟩ := id hacc
@@ -70,7 +70,7 @@ theorem absGo_meets {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk : Nat)
   intro dd
   induction dd using Nat.strongRecOn with
   | _ dd ih =>
-    exact absGo_meets_at hk V mk dd ⟨keep, decl, fun h48 => ih (dd - 48) (by omega), fun h32 => ih (dd - 32) (by omega),
+    exact absGo_meets_at hk V mk dd ⟨keep, decl, fun h48 => ih (dd - 48) (by lia), fun h32 => ih (dd - 32) (by lia),
       absMeets_of_zero app mk, absMeets_of_zero lam mk, absMeets_of_zero pi mk, bvar, lett, proj⟩
 
 theorem absRange_meets {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat)

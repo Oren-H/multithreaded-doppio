@@ -29,7 +29,7 @@ private theorem sw64_ofNat32 {u : Nat} (hu : u < 2 ^ 32) :
     BitVec.setWidth 64 (BitVec.ofNat 32 u) = BitVec.ofNat 64 u := by
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 set_option maxHeartbeats 4000000 in
 theorem r_entry {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : Hyps T dm) (N : Nat)
@@ -61,10 +61,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : 
   have hcap := hwf2.cap_le
   have hwp := Node.units_pos ent.node
   have hsp2 : (x.a.e : Nat) + ent.node.units ≤ x.x.st.top := hspan.2
-  have hex : s.regs.rdx.toBitVec.toNat < x.x.img.us.length := by omega
+  have hex : s.regs.rdx.toBitVec.toNat < x.x.img.us.length := by lia
   have he32 : x.a.e < 2 ^ 32 := lt32_of_ent hwf hent
   have hv := node_of_ent hent
-  have hst0 : StackAt 0 s.regs.rsp.toBitVec := harea.guard (slack := 0) (by omega)
+  have hst0 : StackAt 0 s.regs.rsp.toBitVec := harea.guard (slack := 0) (by lia)
   have hrR : RdOK s.regs.rsp.toBitVec 8 := by simpa using hst0.1
   xrunH hk
   ·
@@ -74,12 +74,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : 
     rename_i hc
     have hg : s.regs.rsp.toBitVec.ult x.x.lim = false := by assumption
     have hlim : x.x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
-      simp only [BitVec.ult, decide_eq_false_iff_not] at hg; omega
+      simp only [BitVec.ult, decide_eq_false_iff_not] at hg; lia
     rw [hdx, tag_rd hq.img.arena hv] at hc
     have htc := tag_eq' hc (by decide)
     xcut .comp
     · exact ⟨rfl, hsaved, hdf, hkept, rfl, rfl, rfl, ⟨hal, hargs0, hacc0, hlim⟩,
-        isComp_of_tag hv (by omega)⟩
+        isComp_of_tag hv (by lia)⟩
     · rw [pre_eq]
       simp only [QCells, StoreCells2, ConLecheX86.Prove.F9.PinsC.LimitCell, ConLecheX86.Prove.F9.PinsB.LimitCell,
         MachineData.noMem]
@@ -89,12 +89,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : 
     rename_i hc
     have hg : s.regs.rsp.toBitVec.ult x.x.lim = false := by assumption
     have hlim : x.x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
-      simp only [BitVec.ult, decide_eq_false_iff_not] at hg; omega
+      simp only [BitVec.ult, decide_eq_false_iff_not] at hg; lia
     rw [hdx, tag_rd hq.img.arena hv] at hc
     have htc := tag_eq' hc (by decide)
     xcut .comp
     · exact ⟨rfl, hsaved, hdf, hkept, rfl, rfl, rfl, ⟨hal, hargs0, hacc0, hlim⟩,
-        isComp_of_tag hv (by omega)⟩
+        isComp_of_tag hv (by lia)⟩
     · rw [pre_eq]
       simp only [QCells, StoreCells2, ConLecheX86.Prove.F9.PinsC.LimitCell, ConLecheX86.Prove.F9.PinsB.LimitCell,
         MachineData.noMem]
@@ -104,12 +104,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : 
     rename_i hc
     have hg : s.regs.rsp.toBitVec.ult x.x.lim = false := by assumption
     have hlim : x.x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
-      simp only [BitVec.ult, decide_eq_false_iff_not] at hg; omega
+      simp only [BitVec.ult, decide_eq_false_iff_not] at hg; lia
     rw [hdx, tag_rd hq.img.arena hv] at hc
     have htc := tag_eq' hc (by decide)
     xcut .comp
     · exact ⟨rfl, hsaved, hdf, hkept, rfl, rfl, rfl, ⟨hal, hargs0, hacc0, hlim⟩,
-        isComp_of_tag hv (by omega)⟩
+        isComp_of_tag hv (by lia)⟩
     · rw [pre_eq]
       simp only [QCells, StoreCells2, ConLecheX86.Prove.F9.PinsC.LimitCell, ConLecheX86.Prove.F9.PinsB.LimitCell,
         MachineData.noMem]
@@ -119,12 +119,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : 
     rename_i hc
     have hg : s.regs.rsp.toBitVec.ult x.x.lim = false := by assumption
     have hlim : x.x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
-      simp only [BitVec.ult, decide_eq_false_iff_not] at hg; omega
+      simp only [BitVec.ult, decide_eq_false_iff_not] at hg; lia
     rw [hdx, tag_rd hq.img.arena hv] at hc
     have htc := tag_eq' hc (by decide)
     xcut .comp
     · exact ⟨rfl, hsaved, hdf, hkept, rfl, rfl, rfl, ⟨hal, hargs0, hacc0, hlim⟩,
-        isComp_of_tag hv (by omega)⟩
+        isComp_of_tag hv (by lia)⟩
     · rw [pre_eq]
       simp only [QCells, StoreCells2, ConLecheX86.Prove.F9.PinsC.LimitCell, ConLecheX86.Prove.F9.PinsB.LimitCell,
         MachineData.noMem]
@@ -134,12 +134,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : 
     rename_i hc
     have hg : s.regs.rsp.toBitVec.ult x.x.lim = false := by assumption
     have hlim : x.x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
-      simp only [BitVec.ult, decide_eq_false_iff_not] at hg; omega
+      simp only [BitVec.ult, decide_eq_false_iff_not] at hg; lia
     rw [hdx, tag_rd hq.img.arena hv] at hc
     have htc := tag_eq' hc (by decide)
     xcut .comp
     · exact ⟨rfl, hsaved, hdf, hkept, rfl, rfl, rfl, ⟨hal, hargs0, hacc0, hlim⟩,
-        isComp_of_tag hv (by omega)⟩
+        isComp_of_tag hv (by lia)⟩
     · rw [pre_eq]
       simp only [QCells, StoreCells2, ConLecheX86.Prove.F9.PinsC.LimitCell, ConLecheX86.Prove.F9.PinsB.LimitCell,
         MachineData.noMem]
@@ -169,9 +169,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : 
       have := (hq.img.arena.node _ ent' hent').2
       rw [he'] at this; exact this
     have hw8 : Node.units (.e (.const c us)) = 8 := rfl
-    have hex3 : s.regs.rdx.toBitVec.toNat + 3 < x.x.img.us.length := by omega
-    have hc32 : c < 2 ^ 32 := by omega
-    have hu32 : us < 2 ^ 32 := by omega
+    have hex3 : s.regs.rdx.toBitVec.toNat + 3 < x.x.img.us.length := by lia
+    have hc32 : c < 2 ^ 32 := by lia
+    have hu32 : us < 2 ^ 32 := by lia
     obtain ⟨hu2, hu3⟩ := u64At_pack hf2 hc32 hu32
     have hc2 : x.x.img.us.getD (x.a.e + 2) 0#32 = BitVec.ofNat 32 c := hu2
     have hu3' : x.x.img.us.getD (x.a.e + 3) 0#32 = BitVec.ofNat 32 us := hu3
@@ -184,9 +184,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : 
       have hwl0 : 2 ≤ Node.words (.ls l) := by simp [Node.words]
       have hwl : Node.units (.ls l) = 2 * Node.words (.ls l) := rfl
       have hul : (BitVec.ofNat 64 us).toNat < x.x.img.us.length := by
-        rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; omega
+        rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]; lia
       have hul3 : (BitVec.ofNat 64 us).toNat + 3 < x.x.img.us.length := by
-        rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]; omega
+        rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]; lia
       rw [hdx, hu3', sw64_ofNat32 hu32]
       rename_i hcn
       rw [hdx, hc2, sw32_of hdi hn32] at hcn
@@ -199,7 +199,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : 
         rw [hu64, hcnt] at hz
         have hl0 : l.length = 0 := by
           have := congrArg BitVec.toNat hz
-          simp only [BitVec.toNat_ofNat] at this; omega
+          simp only [BitVec.toNat_ofNat] at this; lia
         xend
         refine sc_ret x.x rfl hdf hsaved hkept (MakeStep.refl _) hq hta rfl hmemo ?_ ?_
         · rw [scaM_const' hv, isNil_of hl, List.length_eq_zero_iff.1 hl0]
@@ -263,7 +263,7 @@ theorem r_comp {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : H
   rw [← h15'] at h15
   rw [← hsp] at harea hlim hal
   have hsl : x.x.lo.toNat + 331776 ≤ x.x.lim.toNat := hq.slack
-  have h56 : x.x.lo.toNat + 56 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have h56 : x.x.lo.toNat + 56 ≤ s.regs.rsp.toBitVec.toNat := by lia
   obtain ⟨hfR, hfW⟩ := harea.guard (slack := 56) h56
   rw [pre_eq]
   simp only [QCells, StoreCells2, ConLecheX86.Prove.F9.PinsC.LimitCell, ConLecheX86.Prove.F9.PinsB.LimitCell,
@@ -279,11 +279,11 @@ theorem r_comp {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : H
   have hi := ConLecheX86.Prove.Walk.slotOf_lt (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec))
   have hi' : slotOf (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec)) < 65536 := hi
   have hj : 2 * kslot kSall (slotOf (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec))) + 1 < x.x.ws.length := by
-    rw [hwlen, kslot15]; show _ < 2097152; omega
+    rw [hwlen, kslot15]; show _ < 2097152; lia
   have hA := slot_addr15 x.x.wb (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec))
   have hrA : WrOK (x.x.wb + ((11400714819323198485#64 * BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec)) >>> 44 &&&
       18446744073709551600#64) + 15728640#64) 16 := by
-    rw [hA]; refine hwa.sub _ _ ?_; rw [kslot15]; show _ ≤ 8 * 2097152; omega
+    rw [hA]; refine hwa.sub _ _ ?_; rw [kslot15]; show _ ≤ 8 * 2097152; lia
   have hrA' := RdOK.of_wr hrA
   generalize hAg : (x.x.wb + ((11400714819323198485#64 * BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec)) >>> 44 &&&
       18446744073709551600#64) + 15728640#64) = Ag at hrA hrA' hA ⊢

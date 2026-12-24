@@ -14,7 +14,7 @@ open ConLecheX86.Hand.Link.ProjLazy
 variable {w : WmP} {q : LkP} {σ : RState}
 
 theorem made_lower {A : Area} {o p : Nat} (h : A.Made p) (hlt : p < o) (hal : o % 16 = 0) : ({ A with nx := o } : Area).Made p :=
-  ⟨h.lo, by have := h.al; show p + 16 ≤ o; omega, h.al⟩
+  ⟨h.lo, by have := h.al; show p + 16 ≤ o; lia, h.al⟩
 
 /-- Readings that name places below `o` alone. -/
 theorem SlotR.lower {env : Env} {d : Nat} {st : Store} {A : Area} {o : Nat} (hal : o % 16 = 0) {lo bt hi i : Nat} {X : Expr}
@@ -46,7 +46,7 @@ section Popped
 variable {s : MS} {X : Expr} {S x : Handle} {i : Nat} {SN : Name} {Sx : Expr} {Xs : List Expr} {k : Nat}
 
 theorem Wait.wf {st : Store} (h : Wait w q st s S x i SN Sx Xs) (hw : s.A.Wf) (t : Handle) : (unframe s t).A.Wf :=
-  ⟨hw.hp, hw.rc, h.made.lo, by have := h.made.hi; have := hw.hi; show s.mode ≤ _; omega, h.made.al⟩
+  ⟨hw.hp, hw.rc, h.made.lo, by have := h.made.hi; have := hw.hi; show s.mode ≤ _; lia, h.made.al⟩
 
 /-- The arguments that wait, once the records made since are free. -/
 theorem Wait.args' {st : Store} (h : Wait w q st s S x i SN Sx Xs) (t : Handle) :
@@ -64,11 +64,11 @@ theorem Wait.prog' {st : Store} (h : Wait w q st s S x i SN Sx Xs) (t : Handle) 
 theorem Wait.keep {st st' : Store} {A' : Area} (h : Wait w q st s S x i SN Sx Xs) (h1 : 1 < s.mode) (hk : Kp q.env w.d st s.A 0 (placeLo s.mode) st' A') :
     Wait w q st' { s with A := A' } S x i SN Sx Xs := by
   have hx := hk.ext
-  have hw : ∀ k, k < 4 → A'.r s.mode k = s.A.r s.mode k := fun j hj => hk.low _ j h.made (by unfold placeLo; split <;> omega) hj
-  have eK : A'.fK s.mode = s.A.fK s.mode := hw 1 (by omega)
-  have eM : A'.fMode s.mode = s.A.fMode s.mode := hw 0 (by omega)
-  have eA : A'.fA s.mode = s.A.fA s.mode := by unfold Area.fA; rw [hw 2 (by omega)]
-  have eS : A'.fSB s.mode = s.A.fSB s.mode := by unfold Area.fSB; rw [hw 3 (by omega)]
+  have hw : ∀ k, k < 4 → A'.r s.mode k = s.A.r s.mode k := fun j hj => hk.low _ j h.made (by unfold placeLo; split <;> lia) hj
+  have eK : A'.fK s.mode = s.A.fK s.mode := hw 1 (by lia)
+  have eM : A'.fMode s.mode = s.A.fMode s.mode := hw 0 (by lia)
+  have eA : A'.fA s.mode = s.A.fA s.mode := by unfold Area.fA; rw [hw 2 (by lia)]
+  have eS : A'.fSB s.mode = s.A.fSB s.mode := by unfold Area.fSB; rw [hw 3 (by lia)]
   exact {
     view := by dsimp only; rw [eK]; exact viewE_grow hx h.view
     dec := by dsimp only; rw [eK]; exact decodeE_ext hx h.dec
@@ -237,11 +237,11 @@ theorem frField_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE :
         have he1 : Area.off (Area.ix (s.A.rtop o)) < 2 ^ 32 := by rw [b3, Area.ix_off, ← b3]; exact (s.A.rc.getD _ 0#32).isLt
         have hle := h.args.le
         have hargs := h.a
-        obtain ⟨c1, k1⟩ := copyArgs h0.wf (ArgsR.of_slots Xs h.args.slots.1 (fun k hk => (h.args.slots.2 k hk).mono (lo' := s.sb) (by omega))) h.sb (b := s.sb) h.a hroom
+        obtain ⟨c1, k1⟩ := copyArgs h0.wf (ArgsR.of_slots Xs h.args.slots.1 (fun k hk => (h.args.slots.2 k hk).mono (lo' := s.sb) (by lia))) h.sb (b := s.sb) h.a hroom
           (Nat.le_refl _) (placeLo s.mode)
         have hbt : placeLo (s.A.fMode s.mode) ≤ placeLo s.mode := placeLo_le (Nat.le_of_lt h.lt)
         have hc : cM (s.A.fMode s.mode) = false := by unfold cM; exact decide_eq_false h.mode1
-        have hP := ((h.prog.keep (k1.mono (Nat.le_refl _) hbt) (by omega)).up (by rw [hc]; exact hu.mkAppN Xs)).bound (b' := s.sb) (by omega)
+        have hP := ((h.prog.keep (k1.mono (Nat.le_refl _) hbt) (by lia)).up (by rw [hc]; exact hu.mkAppN Xs)).bound (b' := s.sb) (by lia)
         have hE := (k1.envs (Nat.le_refl _) (b4.monoHi (Nat.le_of_lt hm.lt))).monoHi k1.nx
         have hH : HeadAt q.env w.d σ.store s.sb (s.A.rl o) { s with A := s.A.copyDown s.sb (s.A.fSB s.mode) (s.A.fSB s.mode - s.A.fA s.mode), mode := s.A.fMode s.mode, t := s.A.rt o, L := s.A.rl o, e := Area.ix (s.A.rtop o), a := s.sb - (s.A.fSB s.mode - s.A.fA s.mode) } (Expr.mkAppN (T1'.instantiateList W) Xs) :=
           ⟨T1, ⟨T1', W, Xs⟩, b1, bs, b2, b5, by dsimp only; rw [b3, Area.ix_off]; exact hE.monoBt hbt, c1.monoHi (Nat.le_trans (Nat.le_of_lt h.made.lt) k1.nx), rfl⟩
@@ -272,8 +272,8 @@ theorem ctor_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.
       ((s.mode = 0 ∧ SN = q.SN ∧ i = w.i) ∨ (1 < s.mode ∧ ∃ S' x Sx Xs k, Popped w q σ.store s X S' x i SN Sx Xs k)) := by
     by_cases h0 : s.mode = 0
     · exact ⟨w.sn, w.i, q.SN, by rw [ite_eq_left h0]; rfl, h.sn (hwant h0), .inl ⟨h0, rfl, rfl⟩⟩
-    · obtain ⟨S, x, i, SN, Sx, Xs, k, hp⟩ := hPr.pop (by omega)
-      refine ⟨S, i, SN, ?_, hp.sn, .inr ⟨by omega, S, x, Sx, Xs, k, hp⟩⟩
+    · obtain ⟨S, x, i, SN, Sx, Xs, k, hp⟩ := hPr.pop (by lia)
+      refine ⟨S, i, SN, ?_, hp.sn, .inr ⟨by lia, S, x, Sx, Xs, k, hp⟩⟩
       rw [ite_eq_right h0, runBind (frameK_run hp.view)]; rfl
   refine Goes.run hSi ?_
   dsimp only
@@ -286,8 +286,8 @@ theorem ctor_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.
     exact fin_const (not_rec hfc (by intros; intro h; cases h)) (fun _ _ _ h' => by rw [hfc] at h'; cases h') (by rw [← hX]; exact hNat _ _ ht hsucc)
   | some j =>
     obtain ⟨E, hE⟩ := o2 j rfl
-    have hj : j < As.length := by have := hE.lt'; omega
-    have hred := hE.reduce (As := As) (by omega) hj
+    have hj : j < As.length := by have := hE.lt'; lia
+    have hred := hE.reduce (As := As) (by lia) hj
     have hends := hE.ends hF As
     rw [← hX] at hred hends
     have hsj := hA.slots.2 j hj
@@ -298,8 +298,8 @@ theorem ctor_goes {P env : Env} (hF : FnsLink P env w) (hqP : q.P = P) (hqE : q.
       refine Goes.bind (hF.force h.kok h.wf hsj) fun v σ₁ hk₁ hx₁ ⟨v1, _, _, k₁⟩ => Goes.pure ?_
       rw [h0] at hPr
       obtain ⟨hcc, k, g1, g2, -⟩ := hPr.mode0
-      exact h.next hk₁ hx₁ k₁.wf h.sb h.a h.e ⟨hcc, hwant h0, X, As[j], whnf_of_lup g1 (by have := paid_pos s; have := own_le_fuel; omega) hends, hred, v1, (hsj.good (gdInst_link w.d)).1.scope⟩
-    · rw [ite_eq_right (by omega)]
+      exact h.next hk₁ hx₁ k₁.wf h.sb h.a h.e ⟨hcc, hwant h0, X, As[j], whnf_of_lup g1 (by have := paid_pos s; have := own_le_fuel; lia) hends, hred, v1, (hsj.good (gdInst_link w.d)).1.scope⟩
+    · rw [ite_eq_right (by lia)]
       exact frField_goes hF rfl rfl hh h1 hp.toWait (hp.whnf (paid_pos s) hends) hred hsj
 
 end ConLecheX86.Link.Head

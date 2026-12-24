@@ -38,7 +38,7 @@ theorem rChain_none (h : chainNext P s.t σ = .ok (none, σ)) : rChain P (c + 1)
 /-- One more link. -/
 theorem rChain_link (h1 : s.sb - s.a = 1) (h2 : 1 < s.a) (h3 : s.A.room = true) (h : chainNext P s.t σ = .ok (some (q, x), σ))
     (hp : chainPush s q x σ = .ok (s', σ)) : rChain P (c + 1) s σ = rChain P c s' σ := by
-  rw [rChain, ite_eq_right (by rw [h3]; simp; omega), runBind h]
+  rw [rChain, ite_eq_right (by rw [h3]; simp; lia), runBind h]
   dsimp only
   rw [runBind hp]
 

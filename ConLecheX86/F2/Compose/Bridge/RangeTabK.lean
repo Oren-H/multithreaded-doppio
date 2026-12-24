@@ -58,7 +58,7 @@ def wmW [XHost] (M : LMap) {L2 : Lim2} (L : WholeLaws L2) : WMem (ConLecheX86.F2
     exact sepNum2 _ _ _ _ _ _ _ _
 
 theorem numOf_numW {N : Nat} (h : N < 2 ^ 16) : numOf (numW N) = N := by
-  unfold numOf; rw [numW_toNat h]; omega
+  unfold numOf; rw [numW_toNat h]; lia
 
 variable [XHost]
 
@@ -190,12 +190,12 @@ theorem tabK_of (M : LMap) {L2 : Lim2} (L : WholeLaws L2) {dm nd dd : Nat} {entr
     · rw [hdi]; exact (ConLecheX86.F2.Prove.Store.MkApp.kid_facts2 hso hde).2.2
     · rw [hdi]; exact hE
     · show 4816 + dm ≤ y.lim.toNat
-      omega
-    · omega
-    · omega
+      lia
+    · lia
+    · lia
     · intro _
       show t.noMem.regs.rsp.toBitVec.toNat + 4816 + dm ≤ dd + y.lim.toNat
-      omega
+      lia
     · exact ConLecheX86.Link.Head.bounded_iff.mpr (Nat.le_trans (ConLecheX86.Link.Head.bounded_iff.mp (hcov E hE)) (Nat.le_add_left _ _))
     · show y.a.cs.length ≤ y.a.all.length
       rw [hall, List.length_append]; exact Nat.le_add_left _ _
@@ -212,10 +212,10 @@ theorem tabK_of (M : LMap) {L2 : Lim2} (L : WholeLaws L2) {dm nd dd : Nat} {entr
         · rw [hsi]; exact hx
     · show ConLecheX86.F2.Prove.Walk.Wn.NumGeom t.noMem.regs.r14.toBitVec
       rw [h14]; exact hta'.num.2
-    · omega
-    · omega
+    · lia
+    · lia
     · show y.lo.toNat + dd ≤ t.noMem.regs.rsp.toBitVec.toNat
-      omega
+      lia
   ·
     refine ⟨⟨⟨?_, ⟨hta, by
       show ConLecheX86.F2.Prove.Kept.MemoTable.TblAcc t.noMem.regs.r14.toBitVec _
@@ -230,11 +230,11 @@ theorem tabK_of (M : LMap) {L2 : Lim2} (L : WholeLaws L2) {dm nd dd : Nat} {entr
       have hx : y.a.xacc := hxacc
       unfold ShA.xacc at hx
       rw [hall] at hx
-      have h2 := hx.sub (4 * lows.length) (4 * y.a.cs.length) (by simp only [List.length_append]; omega)
+      have h2 := hx.sub (4 * lows.length) (4 * y.a.cs.length) (by simp only [List.length_append]; lia)
       have e2 : y.a.top - BitVec.ofNat 64 (4 * (lows ++ y.a.cs).length) + BitVec.ofNat 64 (4 * lows.length) = y.a.top - BitVec.ofNat 64 (4 * y.a.cs.length) := by
         apply BitVec.eq_of_toNat_eq
         simp only [List.length_append, BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-        omega
+        lia
       rwa [e2] at h2
     · show WrOK (t.noMem.regs.r14.toBitVec + oWn) (8 * wnWords)
       rw [h14]; exact hta'.num.1
@@ -315,7 +315,7 @@ omit [XHost] in
 /-- The next number is another one, from 1 to 65,535. -/
 theorem nextNum_facts {N : Nat} (h : N < 2 ^ 16) : nextNum N ≠ N ∧ 1 ≤ nextNum N ∧ nextNum N < 2 ^ 16 := by
   unfold nextNum
-  split <;> omega
+  split <;> lia
 
 /-- `rangeNK` with the reservation, the entry store and the tables image fixed. -/
 def fixN (M : LMap) {L2 : Lim2} (L : WholeLaws L2) (nd dd : Nat) (st0 : Store) (vi0 : ConLecheX86.Prove.Store.StoreTImg) (g0 : ConLecheX86.F2.Prove.Kept.MemoTable.TblImg) :
@@ -365,7 +365,7 @@ theorem rangeNK_of_tab (M : LMap) {L2 : Lim2} (L : WholeLaws L2) {dm : Nat} {ent
           · show numW (numI x').num ≠ numW (numI y.x).num
             rw [h3]; exact fun e => n1 (numW_inj n3 hn.num e)
           · show numW (numI x').num ≠ 0#32
-            rw [h3, ← numW_zero]; exact fun e => by have := numW_inj n3 (by decide) e; omega
+            rw [h3, ← numW_zero]; exact fun e => by have := numW_inj n3 (by decide) e; lia
           · show NInv _ _ _ _ (numOf (numW (numI x').num)) _
             rw [h3, numOf_numW n3]; exact h4
       · intro hs
@@ -373,7 +373,7 @@ theorem rangeNK_of_tab (M : LMap) {L2 : Lim2} (L : WholeLaws L2) {dm : Nat} {ent
         · exact ⟨congrArg numW h3, h2⟩
         · exact absurd h1 (Nat.not_le.mpr hs)
   exact hF a R ra t hcall
-    ⟨hargs, show t.regs.rsp.toBitVec.toNat = a.lo.toNat + (t.regs.rsp.toBitVec.toNat - a.lo.toNat) by omega, rfl, rfl, rfl⟩ hacc hstk
+    ⟨hargs, show t.regs.rsp.toBitVec.toNat = a.lo.toNat + (t.regs.rsp.toBitVec.toNat - a.lo.toNat) by lia, rfl, rfl, rfl⟩ hacc hstk
 
 /-- `rangeShK` with the reservation, the array in front, the entry store and the tables image fixed. -/
 def fixS (M : LMap) {L2 : Lim2} (L : WholeLaws L2) (nd dd : Nat) (lows : List (BitVec 32)) (st0 : Store) (vi0 : ConLecheX86.Prove.Store.StoreTImg)
@@ -422,7 +422,7 @@ theorem rangeShK_of_tab (M : LMap) {L2 : Lim2} (L : WholeLaws L2) {dm : Nat} {en
             show nextNum ((numI y.x).num - 1) = _
             have := hn.num
             unfold nextNum
-            rw [ite_eq_left (by omega)]; omega
+            rw [ite_eq_left (by lia)]; lia
           exact ⟨u3.trans e, e ▸ u4⟩
       refine Entails.sepExists_right v (Entails.sepExists_right σ' (Entails.sepExists_right x' (Entails.sepExists_right (numW c'.num) (Entails.sepExists_right φ'
         (entails_trans ?_ (pure_intro ⟨q1, q2, q3, q4, q5, q6, q7, congrArg numW hN.1, ?_⟩))))))
@@ -432,6 +432,6 @@ theorem rangeShK_of_tab (M : LMap) {L2 : Lim2} (L : WholeLaws L2) {dm : Nat} {en
       · show NInv _ _ _ _ (numOf (numW (numI x').num)) _
         rw [hN.1, numOf_numW hn.num]; exact hN.2
   exact hF a R ra t hcall
-    ⟨hargs, show t.regs.rsp.toBitVec.toNat = a.lo.toNat + (t.regs.rsp.toBitVec.toNat - a.lo.toNat) by omega, rfl, rfl, rfl, rfl⟩ hacc hstk
+    ⟨hargs, show t.regs.rsp.toBitVec.toNat = a.lo.toNat + (t.regs.rsp.toBitVec.toNat - a.lo.toNat) by lia, rfl, rfl, rfl, rfl⟩ hacc hstk
 
 end ConLecheX86.F2.Compose.Bridge.RangeTabK

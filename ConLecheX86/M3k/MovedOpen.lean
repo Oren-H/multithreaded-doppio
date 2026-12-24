@@ -20,7 +20,7 @@ theorem first_below {l : List Handle} (hO : OpenedOK st l) {p q : Nat} {x x' T :
   rw [vx'] at h1
   simp only [Option.some.injEq, NodeE.fvar.injEq] at h1
   obtain ⟨h1, rfl⟩ := h1
-  have h0 : nameCount st l q T = 0 := by omega
+  have h0 : nameCount st l q T = 0 := by lia
   rcases Nat.lt_trichotomy q p with h | h | h
   · exact h
   · subst h
@@ -30,7 +30,7 @@ theorem first_below {l : List Handle} (hO : OpenedOK st l) {p q : Nat} {x x' T :
     cases vx'
     exact absurd rfl hi
   · have := nameCount_lt h hx (varTy_of_view vx)
-    omega
+    lia
 
 /-! ## A term's variables are nodes -/
 
@@ -242,7 +242,7 @@ theorem decode_first (hwf : st.WF) (hO : OpenedOK st O) (hG : CtxOK (st.withCtx 
   rw [vx'] at h1
   simp only [Option.some.injEq, NodeE.fvar.injEq] at h1
   obtain ⟨h1, rfl⟩ := h1
-  have h2 : nameCount st O q T = 0 := by omega
+  have h2 : nameCount st O q T = 0 := by lia
   have hTx : T < x' := by
     obtain ⟨n, hn⟩ := Option.isSome_iff_exists.mp (decodeE_isSome_of_view hwf vx')
     rw [decodeE.eq_def, vx'] at hn
@@ -256,10 +256,10 @@ theorem decode_first (hwf : st.WF) (hO : OpenedOK st O) (hG : CtxOK (st.withCtx 
     have hjl : j < G.length := Nat.lt_trans hj hql
     have h3 : G[j]? = some x' := by
       rw [List.getElem?_eq_getElem hjl]
-      rw [List.getElem_set_ne (by omega)] at he
+      rw [List.getElem_set_ne (by lia)] at he
       exact congrArg some (by simpa using he)
     have h4 := nameCount_lt hj (hG.entry j x' h3 h0).2 (varTy_of_view vx')
-    omega
+    lia
   rw [decodeE.eq_def, show (st.withCtx (G.set q x')).viewE? x' = st.viewE? x' from rfl, vx']
   dsimp only
   rw [dite_eq_left hTx, decode_closed hwf hT hc, Option.map_some]
@@ -278,7 +278,7 @@ theorem leaf_beside (hwf : st.WF) (hG : CtxOK (st.withCtx G) O) (hq : O[q]? = so
   have hwv : w = v := by
     rw [hm1] at hw1
     by_cases hj : j < 2 ^ 29
-    · rw [numIn_nil hj] at hw1; omega
+    · rw [numIn_nil hj] at hw1; lia
     · have e : numIn [] w j = 2 ^ 29 + 2 * w := by simp only [numIn, hj, ite_false, List.idxOf?_nil, List.length_nil, Nat.zero_add]
       rw [e] at hw1; exact (Nat.eq_of_mul_eq_mul_left (by decide : 0 < 2) (Nat.add_left_cancel hw1)).symm
   subst hwv
@@ -293,7 +293,7 @@ theorem leaf_beside (hwf : st.WF) (hG : CtxOK (st.withCtx G) O) (hq : O[q]? = so
       rcases getD_of_ctx hG hq with h5 | h5
       · rw [h4] at h5; exact absurd h5 (Nat.ne_of_gt h0)
       · rw [h5, Option.getD_some] at h4; exact hv h4.symm
-    · rw [h2] at hq1; omega
+    · rw [h2] at hq1; lia
   · rw [e1] at hp
     have hxl := (List.idxOf?_eq_some_iff.mp hx).1
     have hwx : w = x := by
@@ -305,7 +305,7 @@ theorem leaf_beside (hwf : st.WF) (hG : CtxOK (st.withCtx G) O) (hq : O[q]? = so
         rw [← h4]; simpa using h5
       · have := hG.len
         have h6 : G.length ≤ 2 ^ 29 := this
-        rw [h2] at hp; omega
+        rw [h2] at hp; lia
     subst hwx
     rw [vx] at vw
     cases vw

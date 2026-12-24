@@ -50,8 +50,8 @@ theorem area_ok {M : LMap} {L : Nat} (hM : M.Is L) (W : BitVec 64) (w : Nat) (h 
     (areaOf M W w).OK := by
   refine ⟨Nat.zero_le _, ?_⟩
   show (at' W w).toNat + 8 * (List.replicate (M.cPbuf / 8) 0#64).length < 2 ^ 64
-  rw [List.length_replicate, pbuf8 hM, toNat_at (by omega)]
-  omega
+  rw [List.length_replicate, pbuf8 hM, toNat_at (by lia)]
+  lia
 
 omit [XHost] in
 theorem pbuf_lt {M : LMap} {L : Nat} (hM : M.Is L) :
@@ -65,7 +65,7 @@ theorem pbuf_lt {M : LMap} {L : Nat} (hM : M.Is L) :
     have h1 : W_LISTBUF_SM + C_PBUF_SM < W_SMALL_MIN := by decide
     have h2 : W_INDBUF_SM + C_PBUF_SM < W_SMALL_MIN := by decide
     have h3 : W_RULEBUF_SM + C_PBUF_SM < W_SMALL_MIN := by decide
-    exact ⟨by omega, by omega, by omega⟩
+    exact ⟨by lia, by lia, by lia⟩
 
 omit [XHost] in
 theorem pbuf32 {M : LMap} {L : Nat} (hM : M.Is L) : M.cPbuf / 8 < 2 ^ 32 := by
@@ -85,20 +85,20 @@ theorem lok_wiOfC {M : LMap} {L : Nat} (hM : M.Is L) (W : BitVec 64) (d : DeclIm
   lr := rfl
   areas := by
     have ⟨h1, h2, h3⟩ := pbuf_lt hM
-    exact ⟨area_ok hM W M.listbuf (by omega), area_ok hM W M.indbuf (by omega),
-      area_ok hM W M.rulebuf (by omega)⟩
+    exact ⟨area_ok hM W M.listbuf (by lia), area_ok hM W M.indbuf (by lia),
+      area_ok hM W M.rulebuf (by lia)⟩
   sbuf := by
     show (List.replicate M.cStrbuf 0#8).length = M.cStrbuf
     rw [List.length_replicate]
   cap28 := c_str_le hM
   xle := by
     have h1 := c_xstk hM
-    rw [wiOf_xlim, wiOf_xB, toNat_at (by omega), toNat_at (by omega)]
-    omega
+    rw [wiOf_xlim, wiOf_xB, toNat_at (by lia), toNat_at (by lia)]
+    lia
   ord := by
     have h1 := c_ord hM
-    rw [wiOf_ob, wiOf_ow_length, ord8 hM, toNat_at (by omega)]
-    omega
+    rw [wiOf_ob, wiOf_ow_length, ord8 hM, toNat_at (by lia)]
+    lia
   lw32 := by
     show (List.replicate (M.cPbuf / 8) 0#64).length < 2 ^ 32
     rw [List.length_replicate]
@@ -107,8 +107,8 @@ theorem lok_wiOfC {M : LMap} {L : Nat} (hM : M.Is L) (W : BitVec 64) (d : DeclIm
   ib0 := by
     have h1 := c_ind hM
     have h0 := c_ind0 hM
-    rw [wiOf_IAb, toNat_at (by omega)]
-    omega
+    rw [wiOf_IAb, toNat_at (by lia)]
+    lia
   bb64 := hbb
   db64 := hdb
   dcap32 := hdcap

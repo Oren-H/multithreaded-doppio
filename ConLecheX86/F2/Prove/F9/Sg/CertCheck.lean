@@ -112,15 +112,15 @@ theorem r_app (σ : DS A.C) (g : A.G) (a : Handle) :
   have hsw := hst.wr
   have hn8 := hq.2.1
   have hbx := hat.rbx
-  have hi32 : s.regs.r12.toBitVec.toNat < 2 ^ 32 := by omega
+  have hi32 : s.regs.r12.toBitVec.toNat < 2 ^ 32 := by lia
   have ha32 := A.live_lt hla.1
   refine wpS_words (d := x.d) hP hat.lo hA.1 hq (by xent) (fun w hw0 hw1 _ hty hwf hrdQ hrd => ?_)
   rw [← hbx] at hrdQ
-  refine wpS_rd (a := s.regs.rbx.toBitVec) (hrd 0 _ (by omega) (by rw [hbx]; exact (BitVec.add_zero _).symm))
+  refine wpS_rd (a := s.regs.rbx.toBitVec) (hrd 0 _ (by lia) (by rw [hbx]; exact (BitVec.add_zero _).symm))
     (fun hr0 => ?_)
   refine wpS_rd (a := s.regs.rbx.toBitVec + s.regs.r12.toBitVec * 4#64 + 16#64)
-    (hrd (4 + s.regs.r12.toBitVec.toNat) _ (by omega) (by rw [hbx]; bv_omega)) (fun hr1 => ?_)
-  refine wpS_rd (a := s.regs.rbx.toBitVec + 4#64) (hrd 1 _ (by omega) (by rw [hbx])) (fun hr2 => ?_)
+    (hrd (4 + s.regs.r12.toBitVec.toNat) _ (by lia) (by rw [hbx]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))) (fun hr1 => ?_)
+  refine wpS_rd (a := s.regs.rbx.toBitVec + 4#64) (hrd 1 _ (by lia) (by rw [hbx])) (fun hr2 => ?_)
   simp only [CheckFr]
   xrun hk
   ·
@@ -162,7 +162,7 @@ theorem r_app (σ : DS A.C) (g : A.G) (a : Handle) :
         exact check_app e1' e2 e3
     · simp only [CheckFr]
       xsep hm
-    · rw [hinc]; omega
+    · rw [hinc]; lia
   ·
     rename_i hge _
     rw [ult_nat hi32, hw0, decide_eq_false_iff_not] at hge
@@ -179,7 +179,7 @@ theorem r_app (σ : DS A.C) (g : A.G) (a : Handle) :
     rw [hcell]
     refine wpS_words (d := x.d) hP hat1.lo hA.1 hq (by xent) (fun w1 _ _ hc1 _ hwf1 _ hrd1 => ?_)
     obtain ⟨hdc, hlc⟩ := hc1
-    refine wpS_rd (a := s.regs.rbx.toBitVec + 8#64) (hrd1 2 _ (by omega) (by rw [hbx])) (fun hr3 => ?_)
+    refine wpS_rd (a := s.regs.rbx.toBitVec + 8#64) (hrd1 2 _ (by lia) (by rw [hbx])) (fun hr3 => ?_)
     xrun hk
     refine cert_call hSS X86WP.tgt_label (x.a.s, (w1 2).toNat)
       (CheckFr ra t s.regs.rsp.toBitVec tp) (by simp only [CheckFr]; xent) hst rfl hat.r14 hat.r15 h14t h15t
@@ -192,7 +192,7 @@ theorem r_app (σ : DS A.C) (g : A.G) (a : Handle) :
     have e2' := (st_hit (s := x.a.s) hL hwf1 hdc).trans e2
     simp only [CheckFr]
     refine wpS_words (d := x.d) hP hat2.lo hA.1 hq (by xent) (fun w2 _ hw2 _ _ _ _ hrd2 => ?_)
-    refine wpS_rd (a := s.regs.rbx.toBitVec + 4#64) (hrd2 1 _ (by omega) (by rw [hbx])) (fun hr4 => ?_)
+    refine wpS_rd (a := s.regs.rbx.toBitVec + 4#64) (hrd2 1 _ (by lia) (by rw [hbx])) (fun hr4 => ?_)
     xrun hk
     refine cert_call hDQ X86WP.tgt_label ⟨x.a.q.d, tp, h⟩
       (CheckFr ra t s.regs.rsp.toBitVec tp) (by simp only [CheckFr]; xent) hst rfl hat.r14 hat.r15 h14t h15t
@@ -223,7 +223,7 @@ theorem r_entry : (cuts x R ra t).Region ((certCheckA A).Outcome 0 x R ra t) .en
   obtain ⟨hregs, hdf⟩ := hpre
   obtain ⟨h14t, h15t, ⟨hdi, hlp, hsi, hq, hsb, -⟩, hlo, hneed⟩ := hargs
   obtain ⟨hA, hsa⟩ := hacc
-  have hsp : s.regs.rsp.toBitVec - 40#64 + 40#64 = t.regs.rsp.toBitVec := by rw [hregs]; bv_omega
+  have hsp : s.regs.rsp.toBitVec - 40#64 + 40#64 = t.regs.rsp.toBitVec := by rw [hregs]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hst := cert_stk hsp hal hsa hneed
   have hrd := hst.rd
   have hwr := hst.wr
@@ -235,11 +235,11 @@ theorem r_entry : (cuts x R ra t).Region ((certCheckA A).Outcome 0 x R ra t) .en
   xcut (.app x.σ x.g x.a.p)
   · exact ⟨CertAt.entry hregs hdf hsi hsb hlo rfl rfl rfl rfl rfl rfl, Nat.zero_le _, hlp, check_start _⟩
   · simp only [CheckFr]
-    rw [cert_fr hregs, show s.regs.rsp.toBitVec - 40#64 + 4#64 = s.regs.rsp.toBitVec - 36#64 by bv_omega]
+    rw [cert_fr hregs, show s.regs.rsp.toBitVec - 40#64 + 4#64 = s.regs.rsp.toBitVec - 36#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     xsep hm
   · have := hq.2.1
     show x.a.q.tys.length - 0 < 9
-    omega
+    lia
 
 end Regions
 
@@ -258,7 +258,7 @@ theorem sg_cert_check_meets {T : Tables2} {k : Nat} (hk : XInfixAt Cert.codeChec
     (hDQ : (defeqDCR A).Meets 0 (Kraken.Labels.label! "defeq")) :
     (certCheckA A).Meets 0 (Kraken.Labels.label! "sg_cert_check") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (CertK.cuts x R ra t).runs_label
     (fun | .entry => CertK.r_entry hk x R ra t hargs hacc hal

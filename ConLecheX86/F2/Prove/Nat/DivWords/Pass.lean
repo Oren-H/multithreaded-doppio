@@ -36,13 +36,13 @@ theorem passLoop_succ_snd (g : BitVec 64) (U b : List (BitVec 64)) (j : Nat) :
 theorem term_split (x g c u : BitVec 64) :
     (x.toNat * g.toNat + c.toNat) / 2 ^ 64 + (decide (u.toNat < (x.toNat * g.toNat + c.toNat) % 2 ^ 64)).toNat < 2 ^ 64 := by
   have hx := x.isLt; have hg := g.isLt; have hc := c.isLt; have hu := u.isLt
-  have hP : x.toNat * g.toNat ≤ (2 ^ 64 - 1) * (2 ^ 64 - 1) := Nat.mul_le_mul (by omega) (by omega)
+  have hP : x.toNat * g.toNat ≤ (2 ^ 64 - 1) * (2 ^ 64 - 1) := Nat.mul_le_mul (by lia) (by lia)
   have h2 : (2 ^ 64 - 1) * (2 ^ 64 - 1) = 2 ^ 128 - 2 ^ 65 + 1 := by decide
   rw [h2] at hP
   generalize x.toNat * g.toNat = P at hP ⊢
   by_cases h : u.toNat < (P + c.toNat) % 2 ^ 64
-  · simp only [h, decide_true, Bool.toNat_true]; omega
-  · simp only [h, decide_false, Bool.toNat_false]; omega
+  · simp only [h, decide_true, Bool.toNat_true]; lia
+  · simp only [h, decide_false, Bool.toNat_false]; lia
 
 /-- One column, in numbers. -/
 theorem pass_word (u : BitVec 64) (t : Nat) (ht : t / 2 ^ 64 + (decide (u.toNat < t % 2 ^ 64)).toNat < 2 ^ 64) :
@@ -50,8 +50,8 @@ theorem pass_word (u : BitVec 64) (t : Nat) (ht : t / 2 ^ 64 + (decide (u.toNat 
   have hu := u.isLt
   rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt ht, BitVec.toNat_sub, BitVec.toNat_ofNat]
   by_cases h : u.toNat < t % 2 ^ 64
-  · simp only [h, decide_true, Bool.toNat_true]; omega
-  · simp only [h, decide_false, Bool.toNat_false]; omega
+  · simp only [h, decide_true, Bool.toNat_true]; lia
+  · simp only [h, decide_false, Bool.toNat_false]; lia
 
 /-- A column at its place `P`. -/
 theorem pass_place {P W G T d x g c u c' : Nat} (ih : W + g * G = T + c * P) (hw : d + (x * g + c) = u + c' * 2 ^ 64) :
@@ -78,7 +78,7 @@ theorem pass_end (g : BitVec 64) (U b : List (BitVec 64)) {n : Nat} (hb : b.leng
   have hlt := natOfWords_lt (passLoop g U b n).1
   rw [hl] at hlt
   have hv := passLoop_value g U b n
-  rw [natOfWords_take_of_le b (by omega)] at hv
+  rw [natOfWords_take_of_le b (by lia)] at hv
   exact ⟨hl, hlt, hv, by rw [natOfWords_top U hU, Nat.mul_comm (2 ^ (64 * n))]⟩
 
 /-- The word above, as `subq` leaves it: 0 less the digits by which the guess is too large. -/
@@ -86,7 +86,7 @@ theorem pass_top {x c : BitVec 64} (h : x.toNat ≤ c.toNat) : x - c = -BitVec.o
   have hx := x.isLt; have hc := c.isLt
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_sub, BitVec.toNat_neg, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- **THE ADD-BACK WHOLE**: the words and the carry of `W + b`, as `Left.back` asks. -/
 theorem back_end (W b : List (BitVec 64)) {n : Nat} (hb : b.length = n) (hW : W.length = n) :
@@ -96,7 +96,7 @@ theorem back_end (W b : List (BitVec 64)) {n : Nat} (hb : b.length = n) (hW : W.
   have hlt := natOfWords_lt (addLoop W b n).1
   rw [hl] at hlt
   have hv := addLoop_value W b n
-  rw [natOfWords_take_of_le W (by omega), natOfWords_take_of_le b (by omega)] at hv
+  rw [natOfWords_take_of_le W (by lia), natOfWords_take_of_le b (by lia)] at hv
   exact ⟨hl, hlt, Bool.toNat_le _, hv⟩
 
 /-! ## One digit: the state between the pass and the add-backs -/
@@ -125,16 +125,16 @@ theorem Mid.back {U b W : List (BitVec 64)} {g x : BitVec 64} {m : Nat} (hB : 0 
   obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := by
     refine ⟨m - 1, ?_⟩
     have : m ≠ 0 := fun h0 => hx (h.top.trans ((short_word h.two).mpr h0))
-    omega
+    lia
   have hov := h.left.over hB
   have hg0 : 0 < g.toNat := Nat.lt_of_le_of_lt (Nat.zero_le _) hov
   have hnear := h.near
   obtain ⟨hl, hlt, hk, hv⟩ := back_end W b rfl h.len
   have hg1 : (g - 1#64).toNat = g.toNat - 1 := by
     have := g.isLt
-    rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have hL := h.left.back (by omega) hlt hk hv
-  refine ⟨⟨hl, by rw [hg1]; omega, by rw [hg1]; omega, ?_, Nat.le_trans (Nat.sub_le _ _) h.two, by rw [hg1]; exact hL⟩, by omega⟩
+    rw [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have hL := h.left.back (by lia) hlt hk hv
+  refine ⟨⟨hl, by rw [hg1]; lia, by rw [hg1]; lia, ?_, Nat.le_trans (Nat.sub_le _ _) h.two, by rw [hg1]; exact hL⟩, by lia⟩
   rw [h.top]; exact short_back hk
 
 /-! ## A column in the machine's words -/
@@ -144,7 +144,7 @@ theorem pass_lo (bj g c u : BitVec 64) : u - (c + bj * g) = u - BitVec.ofNat 64 
   congr 1
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The next carry word: the product's high word, the carry of `addq`, the borrow of `subq`. -/
 theorem pass_hi (bj g c u : BitVec 64) :
@@ -153,11 +153,11 @@ theorem pass_hi (bj g c u : BitVec 64) :
       BitVec.ofNat 64 ((bj.toNat * g.toNat + c.toNat) / 2 ^ 64 + (decide (u.toNat < (bj.toNat * g.toNat + c.toNat) % 2 ^ 64)).toNat) := by
   rw [X86WP.mul_hi_eq]
   have hx := bj.isLt; have hy := g.isLt; have hc := c.isLt
-  have hP : bj.toNat * g.toNat ≤ (2 ^ 64 - 1) * (2 ^ 64 - 1) := Nat.mul_le_mul (by omega) (by omega)
+  have hP : bj.toNat * g.toNat ≤ (2 ^ 64 - 1) * (2 ^ 64 - 1) := Nat.mul_le_mul (by lia) (by lia)
   have h2 : (2 ^ 64 - 1) * (2 ^ 64 - 1) = 2 ^ 128 - 2 ^ 65 + 1 := by decide
   rw [h2] at hP
   have hm : (bj * g).toNat = bj.toNat * g.toNat % 2 ^ 64 := BitVec.toNat_mul bj g
-  have hs : (c + bj * g).toNat = (bj.toNat * g.toNat + c.toNat) % 2 ^ 64 := by rw [BitVec.toNat_add, hm]; omega
+  have hs : (c + bj * g).toNat = (bj.toNat * g.toNat + c.toNat) % 2 ^ 64 := by rw [BitVec.toNat_add, hm]; lia
   rw [BitVec.ult_eq_decide, hs, hm]
   generalize (decide (u.toNat < (bj.toNat * g.toNat + c.toNat) % 2 ^ 64)).toNat = β
   generalize bj.toNat * g.toNat = P at hP ⊢
@@ -165,6 +165,6 @@ theorem pass_hi (bj g c u : BitVec 64) :
   have hdm := Nat.div_add_mod P (2 ^ 64)
   by_cases c1 : 18446744073709551616 ≤ c.toNat + P % 2 ^ 64 <;>
   simp only [c1, decide_true, decide_false, Bool.toNat_true, Bool.toNat_false, BitVec.toNat_add, BitVec.toNat_ofNat] <;>
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.Nat.DivWords

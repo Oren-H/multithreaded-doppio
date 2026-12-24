@@ -609,11 +609,11 @@ def cuts (G : Nat) (x : EntArgs) (R : SepProp) (ra : Int64) (t : MachineData) : 
 omit [XHost] in
 /-- No LF among the first `n` bytes, as a fact about each of them. -/
 theorem noLF_get {L : List (BitVec 8)} {n : Nat} (h : 0x0A#8 ∉ L.take n) (hn : n ≤ L.length) :
-    ∀ j (hj : j < n), L[j]'(by omega) ≠ 0x0A#8 := by
+    ∀ j (hj : j < n), L[j]'(by lia) ≠ 0x0A#8 := by
   intro j hj he
   apply h
   rw [List.mem_iff_getElem]
-  exact ⟨j, by rw [List.length_take]; omega, by rw [List.getElem_take]; exact he⟩
+  exact ⟨j, by rw [List.length_take]; lia, by rw [List.getElem_take]; exact he⟩
 
 omit [XHost] in
 /-- The line from the front is the first `n` bytes and the line after them, when none of them is a LF. -/
@@ -626,19 +626,19 @@ omit [XHost] in
 theorem lineInv_drop {L : List (BitVec 8)} {n : Nat} (hL : LineInv L) (h : 0x0A#8 ∉ L.take n) :
     LineInv (L.drop n) := by
   obtain ⟨⟨e, he, he8⟩, hlen⟩ := hL
-  have hel : e < L.length := by omega
+  have hel : e < L.length := by lia
   have hne : n ≤ e := by
     rcases Nat.lt_or_ge e n with h1 | h1
     · exfalso
       apply h
       rw [List.mem_iff_getElem]
-      refine ⟨e, by rw [List.length_take]; omega, ?_⟩
+      refine ⟨e, by rw [List.length_take]; lia, ?_⟩
       rw [List.getElem_take]
       rw [List.getElem?_eq_getElem hel] at he
       exact Option.some.inj he
     · exact h1
-  refine ⟨⟨e - n, ?_, by rw [List.length_drop]; omega⟩, by rw [List.length_drop]; omega⟩
-  rw [List.getElem?_drop, show n + (e - n) = e by omega]
+  refine ⟨⟨e - n, ?_, by rw [List.length_drop]; lia⟩, by rw [List.length_drop]; lia⟩
+  rw [List.getElem?_drop, show n + (e - n) = e by lia]
   exact he
 
 omit [XHost] in
@@ -647,14 +647,14 @@ theorem TagAt.rest {L : List (BitVec 8)} {tag : String} {n : Nat} (h : TagAt L t
     (line L).drop (n - 1) = 44 :: line (L.drop n) := by
   obtain ⟨hl, hlf, hc, -⟩ := h
   rw [line_take_drop hlf hl, List.drop_append]
-  have hlen : (bytesU (L.take n)).length = n := by rw [bytesU_length, List.length_take]; omega
-  rw [hlen, show n - 1 - n = 0 by omega, List.drop_zero]
-  have hlt : n - 1 < L.length := by omega
+  have hlen : (bytesU (L.take n)).length = n := by rw [bytesU_length, List.length_take]; lia
+  rw [hlen, show n - 1 - n = 0 by lia, List.drop_zero]
+  have hlt : n - 1 < L.length := by lia
   have e1 : (bytesU (L.take n)).drop (n - 1) = [UInt8.ofBitVec L[n - 1]] := by
-    have hl2 : n - 1 < (bytesU (L.take n)).length := by omega
+    have hl2 : n - 1 < (bytesU (L.take n)).length := by lia
     rw [List.drop_eq_getElem_cons hl2]
     have : (bytesU (L.take n)).drop (n - 1 + 1) = [] := by
-      rw [List.drop_eq_nil_iff]; omega
+      rw [List.drop_eq_nil_iff]; lia
     rw [this]
     simp [bytesU]
   rw [e1]
@@ -682,9 +682,9 @@ theorem grant_frame (r : BitVec 64) (G : Nat) (hG : G + 56 < 2 ^ 64) :
         (memRegion (r + 24#64) 8 ∗ (memRegion (r + 32#64) 8 ∗ (memRegion (r + 40#64) 8 ∗
           memRegion (r + 48#64) 8))))) := by
   have e0 : r + 56#64 - BitVec.ofNat 64 (G + 56) = r - BitVec.ofNat 64 G := by
-    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 G = g; bv_omega
-  rw [e0, memRegion_split _ G 56 (by omega),
-    show r - BitVec.ofNat 64 G + BitVec.ofNat 64 G = r by bv_omega]
+    rw [BitVec.ofNat_add]; generalize BitVec.ofNat 64 G = g; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [e0, memRegion_split _ G 56 (by lia),
+    show r - BitVec.ofNat 64 G + BitVec.ofNat 64 G = r by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
   congr 1
   rw [show (56 : Nat) = 8 + 48 from rfl, memRegion_split r 8 48 (by decide),
     show (48 : Nat) = 16 + 32 from rfl, memRegion_split (r + BitVec.ofNat 64 8) 16 32 (by decide),
@@ -695,12 +695,12 @@ theorem grant_frame (r : BitVec 64) (G : Nat) (hG : G + 56 < 2 ^ 64) :
     memRegion_split (r + BitVec.ofNat 64 8 + BitVec.ofNat 64 16 + BitVec.ofNat 64 8 + BitVec.ofNat 64 8) 8 8
       (by decide)]
   have a1 : r + BitVec.ofNat 64 8 = r + 8#64 := rfl
-  have a2 : r + BitVec.ofNat 64 8 + BitVec.ofNat 64 16 = r + 24#64 := by bv_omega
-  have a3 : r + BitVec.ofNat 64 8 + BitVec.ofNat 64 16 + BitVec.ofNat 64 8 = r + 32#64 := by bv_omega
+  have a2 : r + BitVec.ofNat 64 8 + BitVec.ofNat 64 16 = r + 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have a3 : r + BitVec.ofNat 64 8 + BitVec.ofNat 64 16 + BitVec.ofNat 64 8 = r + 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have a4 : r + BitVec.ofNat 64 8 + BitVec.ofNat 64 16 + BitVec.ofNat 64 8 + BitVec.ofNat 64 8 = r + 40#64 := by
-    bv_omega
+    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have a5 : r + BitVec.ofNat 64 8 + BitVec.ofNat 64 16 + BitVec.ofNat 64 8 + BitVec.ofNat 64 8 +
-      BitVec.ofNat 64 8 = r + 48#64 := by bv_omega
+      BitVec.ofNat 64 8 = r + 48#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [a5, a4, a3, a2, a1]
 
 theorem ent_ret {G : Nat} {x : EntArgs} {R : SepProp} {ra : Int64} {t st : MachineData} {r : BitVec 64}
@@ -719,7 +719,7 @@ theorem ent_ret {G : Nat} {x : EntArgs} {R : SepProp} {ra : Int64} {t st : Machi
         (((x.p ↦ᵣ x.L) ∗ WholeCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec w' ∗
           EnvCells t.regs.r14.toBitVec e') ∗ R)) :
     pnEntryC.Outcome (G + 56) x R ra t ⟨st, ra⟩ := by
-  refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, sysv_ret_mem (by omega) ?_⟩, hkept, trivial⟩
+  refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, sysv_ret_mem (by lia) ?_⟩, hkept, trivial⟩
   rw [hr, grant_frame r G hG]
   have hpost : ((x.p ↦ᵣ x.L) ∗ WholeCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec w' ∗
       EnvCells t.regs.r14.toBitVec e') ⊢ pnEntryC.post x t.noMem st.noMem := by

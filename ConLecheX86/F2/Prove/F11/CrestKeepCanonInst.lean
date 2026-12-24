@@ -116,7 +116,7 @@ theorem r_instK {k : Nat} (hk : XInfixAt CrestCode.code k) (nd : Nat) (hnd : 72 
   case hrep => exact hrep
   case htop => exact Nat.le_trans hφ fφt
   case hlo => exact flim
-  case hneed => show a.lo.toNat + (ndi + 48) + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+  case hneed => show a.lo.toNat + (ndi + 48) + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
   case hroom => exact hroom
   case hacc => exact hka
   case hracc => exact hracc
@@ -179,9 +179,9 @@ theorem r_instK {k : Nat} (hk : XInfixAt CrestCode.code k) (nd : Nat) (hnd : 72 
         case h142 => show s.regs.r14.toBitVec = a.S; rw [h14]; exact hS
         case h152 => show s.regs.r15.toBitVec = a.B; rw [h15]; exact hB
         case hregs2 =>
-          refine ⟨rfl, ?_, ?_, hus, ?_, show a.a.n + a.a.names.length ≤ 2 ^ 64 by omega, ?_, hlc⟩
+          refine ⟨rfl, ?_, ?_, hus, ?_, show a.a.n + a.a.names.length ≤ 2 ^ 64 by lia, ?_, hlc⟩
           · show (BitVec.ofNat 64 a.a.names.length).toNat = a.a.names.length
-            rw [BitVec.toNat_ofNat]; omega
+            rw [BitVec.toNat_ofNat]; lia
           · show (BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.ofNat 64 a.a.us))).toNat = a.a.us
             simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hus,
               Nat.mod_eq_of_lt (Nat.lt_trans hus (by decide : (2:Nat) ^ 32 < 2 ^ 64))]
@@ -193,7 +193,7 @@ theorem r_instK {k : Nat} (hk : XInfixAt CrestCode.code k) (nd : Nat) (hnd : 72 
         case hn2 => exact Nat.le_trans hφ1 (Nat.le_trans hφ fφt)
         case htop2 => exact Nat.le_trans hφ1 (Nat.le_trans hφ fφt)
         case hlo2 => exact flim
-        case hneed2 => show a.lo.toNat + nda + 8 ≤ s.regs.rsp.toBitVec.toNat; omega
+        case hneed2 => show a.lo.toNat + nda + 8 ≤ s.regs.rsp.toBitVec.toNat; lia
         case hacc2 => exact hka1
         case hxacc2 => trivial
         case harea2 => exact farea

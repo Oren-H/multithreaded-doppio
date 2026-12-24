@@ -30,10 +30,10 @@ theorem stack_top {dd n : Nat} {r : BitVec 64} (h : StackAt dd r) (hn : n ≤ dd
     intro j _
     have := r.isLt
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-    omega
+    lia
   refine ⟨fun j hj => ?_, fun j hj => ?_⟩
-  · have := h.1 (dd - n + j) (by omega); rwa [key j hj] at this
-  · have := h.2 (dd - n + j) (by omega); rwa [key j hj] at this
+  · have := h.1 (dd - n + j) (by lia); rwa [key j hj] at this
+  · have := h.2 (dd - n + j) (by lia); rwa [key j hj] at this
 
 /-- The top eight bytes of a region below `q`. -/
 theorem top8 {q : BitVec 64} {D : Nat} (h : 8 ≤ D) (hD : D < 2 ^ 64) :
@@ -53,11 +53,11 @@ theorem area_put (ws : List (BitVec 64)) (rc wbase : BitVec 64) (j : Nat) (key :
           ((rc + 8#64 - wbase).toNat % 8) Width.W32 g)).getD ((rc + 12#64 - wbase).toNat / 8) 0#64)
         ((rc + 12#64 - wbase).toNat % 8) Width.W32 res) = wPut ws j key g res := by
   rw [h0, h8, h12]
-  have e1 : 16 * j / 8 = 2 * j := by omega
-  have e2 : (16 * j + 8) / 8 = 2 * j + 1 := by omega
-  have e3 : (16 * j + 8) % 8 = 0 := by omega
-  have e4 : (16 * j + 12) / 8 = 2 * j + 1 := by omega
-  have e5 : (16 * j + 12) % 8 = 4 := by omega
+  have e1 : 16 * j / 8 = 2 * j := by lia
+  have e2 : (16 * j + 8) / 8 = 2 * j + 1 := by lia
+  have e3 : (16 * j + 8) % 8 = 0 := by lia
+  have e4 : (16 * j + 12) / 8 = 2 * j + 1 := by lia
+  have e5 : (16 * j + 12) % 8 = 4 := by lia
   rw [e1, e2, e3, e4, e5]
   rfl
 
@@ -68,6 +68,6 @@ theorem slot_offs {rc wbase : BitVec 64} {j : Nat} (hr : rc.toNat = wbase.toNat 
       (rc + 12#64 - wbase).toNat = 16 * j + 12 := by
   simp only [aWords, kWords] at *
   have := wbase.isLt
-  refine ⟨?_, ?_, ?_⟩ <;> simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat] <;> omega
+  refine ⟨?_, ?_, ?_⟩ <;> simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat] <;> lia
 
 end ConLecheX86.Prove.Walk.AbsGo

@@ -74,7 +74,7 @@ omit [XHost] in
 theorem toNat_add_ofNat_of_lt (a : BitVec 64) (k : Nat) (h : a.toNat + k < 2 ^ 64) :
     (a + BitVec.ofNat 64 k).toNat = a.toNat + k := by
   rw [BitVec.toNat_add, BitVec.toNat_ofNat]
-  have hk : k < 2 ^ 64 := by omega
+  have hk : k < 2 ^ 64 := by lia
   rw [Nat.mod_eq_of_lt hk]
   exact Nat.mod_eq_of_lt h
 
@@ -92,24 +92,24 @@ theorem ctx_span (C rt0 grt rdx rt1 H rt4 : BitVec 64) (n np nh : Nat)
       memRegion rt1 (H.toNat - rt1.toNat) ∗ RoomBytes H (4 * nh) ∗
       memRegion (H + BitVec.ofNat 64 (4 * nh)) (rt4.toNat - (H.toNat + 4 * nh))
     ⊢ RoomBytes rt0 (C.toNat - rt0.toNat) ∗ RoomBytes (C + 128#64) (rt4.toNat - (C.toNat + 128)) := by
-  have hr8 : 128 + 12 * n ≤ round8 (128 + 12 * n) := by unfold round8; omega
+  have hr8 : 128 + 12 * n ≤ round8 (128 + 12 * n) := by unfold round8; lia
   have hglt := grt.isLt
   have hrt4 := rt4.isLt
-  have hN : C.toNat + round8 (128 + 12 * n) < 2 ^ 64 := by omega
-  have e0 : (C + 128#64).toNat = C.toNat + 128 := toNat_add_ofNat_of_lt C 128 (by omega)
+  have hN : C.toNat + round8 (128 + 12 * n) < 2 ^ 64 := by lia
+  have e0 : (C + 128#64).toNat = C.toNat + 128 := toNat_add_ofNat_of_lt C 128 (by lia)
   have e1 : (aIx C n).toNat = C.toNat + 128 + 4 * n := by
     show (C + BitVec.ofNat 64 128 + BitVec.ofNat 64 (4 * n)).toNat = _
-    rw [toNat_add_ofNat_of_lt _ _ (by rw [toNat_add_ofNat_of_lt C 128 (by omega)]; omega),
-      toNat_add_ofNat_of_lt C 128 (by omega)]
+    rw [toNat_add_ofNat_of_lt _ _ (by rw [toNat_add_ofNat_of_lt C 128 (by lia)]; lia),
+      toNat_add_ofNat_of_lt C 128 (by lia)]
   have e2 : (aFm C n).toNat = C.toNat + 128 + 8 * n := by
     show (aIx C n + BitVec.ofNat 64 (4 * n)).toNat = _
-    rw [toNat_add_ofNat_of_lt _ _ (by rw [e1]; omega), e1]; omega
+    rw [toNat_add_ofNat_of_lt _ _ (by rw [e1]; lia), e1]; lia
   have e3 : (C + BitVec.ofNat 64 (128 + 12 * n)).toNat = C.toNat + (128 + 12 * n) :=
-    toNat_add_ofNat_of_lt C _ (by omega)
+    toNat_add_ofNat_of_lt C _ (by lia)
   have e6 : (rdx + BitVec.ofNat 64 (4 * np)).toNat = rdx.toNat + 4 * np :=
-    toNat_add_ofNat_of_lt rdx _ (by have := rt1.isLt; omega)
+    toNat_add_ofNat_of_lt rdx _ (by have := rt1.isLt; lia)
   have e9 : (H + BitVec.ofNat 64 (4 * nh)).toNat = H.toNat + 4 * nh :=
-    toNat_add_ofNat_of_lt H _ (by omega)
+    toNat_add_ofNat_of_lt H _ (by lia)
   have eNm : aNm C = C + 128#64 := rfl
   have hempty : RoomBytes rt0 (C.toNat - rt0.toNat) = emp := by rw [hX0, Nat.sub_self, roomBytes_zero]
   rw [hempty, emp_sepConj]
@@ -118,18 +118,18 @@ theorem ctx_span (C rt0 grt rdx rt1 H rt4 : BitVec 64) (n np nh : Nat)
       rdx + BitVec.ofNat 64 (4 * np), rt1, H, H + BitVec.ofNat 64 (4 * nh)]) (rt := rt4)
     (by
       simp only [AddrChain, e0, e1, e2, e3, e6, e9]
-      refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> omega)
+      refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> lia)
   have hrt : rt4.toNat - (C + 128#64).toNat = rt4.toNat - (C.toNat + 128) := by rw [e0]
   rw [hrt] at htile
   refine entails_trans ?_ htile
   simp only [roomChain_cons, roomChain_nil]
   rw [eNm]
-  refine sepConj_mono (rb_ptr (by rw [e0, e1]; omega)) (sepConj_mono (rb_ptr (by rw [e1, e2]; omega))
-    (sepConj_mono (rb_ptr (by rw [e2, e3]; omega)) (sepConj_mono ?_ (sepConj_mono (mr_ptr rfl)
-      (sepConj_mono (rb_ptr (by rw [e6]; omega)) (sepConj_mono (mr_ptr (by rw [e6]))
-        (sepConj_mono (mr_ptr rfl) (sepConj_mono (rb_ptr (by rw [e9]; omega)) (mr_ptr (by rw [e9]))))))))))
+  refine sepConj_mono (rb_ptr (by rw [e0, e1]; lia)) (sepConj_mono (rb_ptr (by rw [e1, e2]; lia))
+    (sepConj_mono (rb_ptr (by rw [e2, e3]; lia)) (sepConj_mono ?_ (sepConj_mono (mr_ptr rfl)
+      (sepConj_mono (rb_ptr (by rw [e6]; lia)) (sepConj_mono (mr_ptr (by rw [e6]))
+        (sepConj_mono (mr_ptr rfl) (sepConj_mono (rb_ptr (by rw [e9]; lia)) (mr_ptr (by rw [e9]))))))))))
   unfold Pad
-  exact mr_ptr (by rw [e3]; omega)
+  exact mr_ptr (by rw [e3]; lia)
 
 omit [XHost] in
 /-- The pieces of `ctx_span` in the order the region holds them (the four arrays as one `ArrRoom`). -/
@@ -242,7 +242,7 @@ theorem close_mem_room {m : Mem 64} {C : BitVec 64} {ctx : NestCtx} {hs : List H
   obtain ⟨⟨hlo, hhi, hlt⟩, h4⟩ := sat_pure131 h3
   have hrd' : RdOK H (4 * (hs.map (BitVec.ofNat 32)).length) := by
     rw [List.length_map]; exact hrd H hlo hhi
-  have hb : 4 * hs.length ≤ 2 ^ 64 := by have := rt4.isLt; omega
+  have hb : 4 * hs.length ≤ 2 ^ 64 := by have := rt4.isLt; lia
   have h5 := ConLecheX86.F2.Prove.F11.NestN.Nctx.Freezes.sat (nctxFix_freezes_room C H ctx hs hlen hlt hrd' hb) h4
   refine sat_drop131 (X := Lps ∗ Hd) (Satisfies.mono (entails_trans (by xent :
     (NctxFix C ctx hs ∗ RoomBytes H (4 * hs.length)) ∗

@@ -170,16 +170,16 @@ theorem rc_t1 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (x : Args V) (R : S
   have hjl := hst.jlt
   have hdg := hst.dgeom
   have h12N : u.regs.r12.toBitVec.toNat = x.d.db.toNat + 32 * x.j := by
-    rw [h12, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [h12, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   delta StoreCells2 EnvCells F1.Decl.DeclCells
   have hi1 : (u.regs.r12.toBitVec + 8#64 - x.d.db).toNat / 8 = 4 * x.j + 1 := by
-    rw [h12]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [h12]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   simp only [Handle] at hname hnwl
-  have hnm32 : @LT.lt Nat _ x.cv.name (2 ^ 32) := by omega
+  have hnm32 : @LT.lt Nat _ x.cv.name (2 ^ 32) := by lia
   have hA : BitVec.setWidth 64 (BitVec.setWidth 32 (x.d.dw.getD (4 * x.j + 1) 0#64)) =
       BitVec.ofNat 64 x.cv.name := by
     apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
   refine rc_wpS_append (a := (⸨prog|
       movl 8(%r12), %eax
       cmpl $0, 16(%r15,%rax,4)
@@ -208,27 +208,27 @@ theorem rc_t1 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (x : Args V) (R : S
   have hnw0 : nw img'.us x.cv.name = 0 := rc_nw0 hnm32 (by assumption)
   have hdecl : x.E.declared st' x.cv.name = false := rc_undeclared hen2 hvn' hnw0
   have hi12a : (u.regs.r12.toBitVec + 12#64 - x.d.db).toNat / 8 = 4 * x.j + 1 := by
-    rw [h12]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [h12]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hi12b : (u.regs.r12.toBitVec + 12#64 - x.d.db).toNat % 8 = 4 := by
-    rw [h12]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    rw [h12]; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   have hlo32 : lpsOff V x < 2 ^ 32 := by
     have := (x.d.dw.getD (4 * x.j + 1) 0#64).isLt
     unfold lpsOff
-    omega
+    lia
   have hloE : BitVec.setWidth 64 (BitVec.setWidth 32 (x.d.dw.getD (4 * x.j + 1) 0#64 >>> 32)) =
       BitVec.ofNat 64 (lpsOff V x) := by
     apply BitVec.eq_of_toNat_eq
     unfold lpsOff
     simp only [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]
-    omega
+    lia
   have hrsi : x.d.bb + BitVec.ofNat 64 (lpsOff V x) * 8#64 = x.d.bb + BitVec.ofNat 64 (8 * lpsOff V x) := by
-    congr 1; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+    congr 1; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
   have hlob : lpsOff V x + (x.cv.lps.length + 2) / 2 ≤ x.d.bw.length := by
     have h1 := hlps.1
     have h2 := hst.top_le
     unfold F1.Decl.lpsWords at h1
     unfold lpsOff
-    omega
+    lia
   xstep 2
   simp only [hi12a, hi12b, hloE]
   xstep 1
@@ -238,13 +238,13 @@ theorem rc_t1 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (x : Args V) (R : S
     unfold F1.Decl.u32At at h1
     unfold lpsOff
     simpa using h1
-  have hp32 : x.cv.lps.length < 2 ^ 32 := by omega
+  have hp32 : x.cv.lps.length < 2 ^ 32 := by lia
   have hcnt := rc_cnt hlo32 hcnt0
   have hr11 := rc_half hp32
   have hetl := hen2.et_le
   have hcap := (Nat.le_of_lt hen2.ews_cap)
   have hebg := hen2.eb_geom
-  have hr10 := rc_room hetl (by omega)
+  have hr10 := rc_room hetl (by lia)
   xrun hk
   ·
     xend
@@ -253,16 +253,16 @@ theorem rc_t1 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (x : Args V) (R : S
   have hroom0 : ((BitVec.ofNat 64 (8 * x.e.ews.length) - BitVec.ofNat 64 (8 * x.e.et)) >>> 3).ult
       ((BitVec.setWidth 64 (BitVec.setWidth 32 (x.d.bw.getD ((BitVec.ofNat 64 (8 * lpsOff V x)).toNat / 8) 0#64)) +
         2#64) >>> 1 + 10#64) = false := by assumption
-  rw [hcnt, hr11, hr10, BitVec.ofNat_add_ofNat, ult_ofNat_iff (by omega) (by omega)] at hroom0
+  rw [hcnt, hr11, hr10, BitVec.ofNat_add_ofNat, ult_ofNat_iff (by lia) (by lia)] at hroom0
   have hroom : (x.cv.lps.length + 2) / 2 + 10 ≤ x.e.ews.length - x.e.et := by
-    have := of_decide_eq_false hroom0; omega
+    have := of_decide_eq_false hroom0; lia
   have hwl2 : BitVec.ofNat 64 (x.cv.lps.length + 2) >>> 1 = BitVec.ofNat 64 ((x.cv.lps.length + 2) / 2) :=
-    rc_shr1 (by omega)
+    rc_shr1 (by lia)
   have hty32 : @LT.lt Nat _ x.cv.type (2 ^ 32) := (MkApp.kid_facts2 hst.img (by rw [hdt]; rfl)).2.2
   have hB : BitVec.setWidth 64 (BitVec.setWidth 32 (x.d.dw.getD (4 * x.j + 2) 0#64)) =
       BitVec.ofNat 64 x.cv.type := by
     apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
   simp only [hcnt, hr10, BitVec.ofNat_add_ofNat, hwl2]
   refine wpS_nil (fun m hm => ?_)
   exact hBo ⟨hdecl, hroom, hp32, hnm32, hA, hB, hnwl, hcnt, hlob, hlo32⟩ _ _ _ _ _ _ m m

@@ -181,8 +181,8 @@ theorem kExtKeep_rDefnV (s : MS) (v : H) : KExtKeep (rDefnV s v) := by
 
 theorem kExtKeep_rDefnX (hC : FnsKeepX P.C) (s : MS) (x : H) : KExtKeep (rDefnXF2 P s x) := by
   unfold rDefnXF2; dsimp only
-  have hc : KExtKeep (constValHF2 P.fe s.t >>= fun v => rDefnV s v) :=
-    kExtKeep_bind (M3c.kExtKeep_constValH P.fe PropPW.kExtKeep_instLevelParamsH s.t) (fun _ => kExtKeep_rDefnV s _)
+  have hc : KExtKeep (asks (constValHF2 P.fe s.t) >>= fun v => rDefnV s v) :=
+    kExtKeep_bind (kExtKeep_asks (M3c.kExtKeep_constValH P.fe PropPW.kExtKeep_instLevelParamsH s.t)) (fun _ => kExtKeep_rDefnV s _)
   refine kExtKeep_bind (kExtKeep_hasLPM _) (fun _ => ?_)
   refine kExtKeep_bind (kExtKeep_lbrM _) (fun _ => ?_)
   exact kExtKeep_ite (kExtKeep_bind (hC.askRaw _) (fun _ => kExtKeep_ite (kExtKeep_pure _) hc)) hc
@@ -520,7 +520,7 @@ theorem kExtKeep_rOld (hK : KnotKeepsX P.k) (s : MS) : KExtKeep (rOldF2 P s) := 
   refine kExtKeep_bind (M3c.kExtKeep_reduceNatH hK _ _ _) (fun o => ?_)
   split
   · exact kExtKeep_bind kExtKeep_takeM fun _ => kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_isLitH _)) (fun _ => kExtKeep_ite (kExtKeep_pure _) (kExtKeep_pure _))
-  · refine kExtKeep_bind (M3c.kExtKeep_unfoldDefinitionH _ PropPW.kExtKeep_instLevelParamsH _) (fun o => ?_)
+  · refine kExtKeep_bind (kExtKeep_asks (M3c.kExtKeep_unfoldDefinitionH _ PropPW.kExtKeep_instLevelParamsH _)) (fun o => ?_)
     split
     · exact kExtKeep_bind kExtKeep_takeM fun _ => kExtKeep_pure _
     · exact kExtKeep_bind kExtKeep_takeM fun _ => kExtKeep_pure _
@@ -728,7 +728,7 @@ theorem kExtKeep_whnfCoreStepW (d : Nat) (cheap : Bool) (h e : H) : KExtKeep (wh
     refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_Red_isStuckHead _)) (fun _ => ?_)
     refine kExtKeep_ite (WhnfCore.kExtKeep_whnfStuckH hK _ _ _ _ _) ?_
     refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_Red_appArgsArr _)) (fun _ => ?_)
-    exact kExtKeep_bind (hK.whnfCore _ _ _) (fun _ => WhnfCore.kExtKeep_whnfAppH hK _ _ _ _ _ _)
+    exact kExtKeep_bind (hK.whnfCore _ _ _) (fun _ => WhnfCore.kExtKeep_whnfAppH hK _ _ _ _ _ _ _)
   | proj sn i pe =>
     refine kExtKeep_bind (kExtKeep_ite (kExtKeep_pure _) (kExtKeep_wmProjH Lm (P := wmPm C fe eager K d) hC hK _ _ _)) (fun o => ?_)
     split
@@ -738,7 +738,7 @@ theorem kExtKeep_whnfCoreStepW (d : Nat) (cheap : Bool) (h e : H) : KExtKeep (wh
           | none => pure (.done e)) :=
         fun c => kExtKeep_bind (M3a.kExtKeep_reduceProjCoreH _ _ _ _) (fun o => by split <;> exact kExtKeep_pure _)
       exact kExtKeep_ite (kExtKeep_bind (hK.whnfCore _ _ _) hc) (kExtKeep_bind (hK.whnf _ _) hc)
-  | letE _ _ _ => exact kExtKeep_bind (M3c.kExtKeep_Red_inst1 _ _ _) (fun _ => kExtKeep_pure _)
+  | letE _ _ _ => exact kExtKeep_bind (kExtKeep_asks (M3c.kExtKeep_Red_inst1 _ _ _)) (fun _ => kExtKeep_pure _)
   | bvar _ => exact kExtKeep_throw _
   | _ => exact kExtKeep_pure _
 

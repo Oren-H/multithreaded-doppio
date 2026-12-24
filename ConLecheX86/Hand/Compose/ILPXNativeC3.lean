@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.Hand.Compose.ILPXNativeC3Of
 import ConLecheX86.Hand.Prove.F5c.ILPXTop2
 
@@ -11,7 +11,7 @@ open ConLecheX86.Compose (HostOf)
 namespace ConLecheX86.F2.Compose.Supply.ILPXNativeC3
 
 /-- **The native meets of `inst_lparams_x` at the host**, at every entry image `dwT (wTg i0)`. -/
-theorem ilpx_native_c3 [XHost] [HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata] :
+theorem ilpx_native_c3 [XHost] [HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata] :
     ∀ i0 : ConLecheX86.Prove.Store.StoreTImg, (ConLecheX86.Hand.Lx.ilpXC
       (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg i0))).Meets 0
         (Kraken.Labels.label! "inst_lparams_x") :=

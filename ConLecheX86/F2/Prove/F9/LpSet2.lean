@@ -119,7 +119,7 @@ theorem r_set {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.LpCode.codeWalk k
     have h4 := hwf.cap_le
     have h5 := har.len
     simp only [Handle] at h1 h2 h3 h4 h5 ⊢
-    omega
+    lia
   have hdi : s.regs.rdi.toBitVec.toNat < x.us.length := by rw [edi]; exact hlen
   have hret : RdOK s.regs.rsp.toBitVec 8 := hstk.ret (by decide)
   xrun hk stops ["lp_go__c3", "lp_go__t1"]
@@ -165,7 +165,7 @@ theorem r_set {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.LpCode.codeWalk k
       exact Eventually.done _ (Or.inl (tail_out (Rq := fun x t => AtT1 x t ∧ Q x) hsp hsaved hkept hst))
   · xend
     refine Or.inl ⟨rfl, ⟨congrArg (· + 8#64) hsp', hdf, hsaved, ?_⟩, hkept, .inr ⟨rfl, rfl⟩⟩
-    apply sysv_ret_mem (by omega)
+    apply sysv_ret_mem (by lia)
     refine SepProp.Satisfies.mono ?_ hm
     rw [← hsp']
     refine SepProp.sepConj_mono (pointsTo64_memRegion _ _) ?_
@@ -181,7 +181,7 @@ theorem lp_go_set_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.Lp
     (hc3 : (c3Q ans Q).Meets 0 (Kraken.Labels.label! "lp_go__c3")) :
     (lpGoSetQ ans Q).Meets 0 (Kraken.Labels.label! "lp_go_set") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts ans Q x R ra t).runs_label (fun | .entry => r_set hk ans Q ht1 hc3 x R ra t)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem

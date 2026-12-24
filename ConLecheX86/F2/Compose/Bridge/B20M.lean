@@ -128,16 +128,16 @@ theorem liftLooseK_of_liftLooseC'M (T : ConLecheX86.F2.Prove.F11.TierI) (hV : T.
     · show (y.σ.store.decodeE t.noMem.regs.rdi.toBitVec.toNat).isSome
       rw [hdi]; exact ConLecheX86.F2.Compose.Bridge.RfvK.decode_of_live hwf2 hlive
     · show 48 + mk ≤ y.lim.toNat
-      omega
+      lia
     · intro hle
       change y.lim.toNat ≤ t.noMem.regs.rsp.toBitVec.toNat at hle
       show t.noMem.regs.rsp.toBitVec.toNat + 32 + mk ≤
         (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat - 16) + y.lim.toNat
-      omega
+      lia
     · show 16 ≤ t.noMem.regs.rsp.toBitVec.toNat
-      omega
+      lia
     · show y.lo.toNat + (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat - 16 + 16) ≤ t.noMem.regs.rsp.toBitVec.toNat
-      omega
+      lia
   ·
     refine ⟨⟨?_, ?_, ?_⟩, harea⟩
     · show StoreAcc2 t.noMem.regs.r15.toBitVec t.noMem.regs.r14.toBitVec y.x.img

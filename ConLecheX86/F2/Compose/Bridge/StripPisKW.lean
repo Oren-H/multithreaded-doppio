@@ -190,7 +190,7 @@ theorem stripPisKW_of_stripPisC {T : ConLecheX86.F2.Prove.F11.TierI} {d nd : Nat
     · show ((T.I.store y.σ).viewE? t.noMem.regs.rsi.toBitVec.toNat).isSome
       rw [hst, hrsi]; exact hlive
     · show y.lo.toNat + d ≤ t.noMem.regs.rsp.toBitVec.toNat
-      omega
+      lia
   ·
     refine ⟨⟨?_, ?_⟩, harea⟩
     · show RdOK t.noMem.regs.r15.toBitVec (4 * y.x.img.us.length)
@@ -244,7 +244,7 @@ theorem stripPisKW_of_stripPisC {T : ConLecheX86.F2.Prove.F11.TierI} {d nd : Nat
         have h1 := hgrow.nowrap
         have h2 : y.rl.toNat < 2 ^ 64 := y.rl.isLt
         simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-        omega
+        lia
       exact entails_trans
         (post_join_some h14 h15 y.x y.lim y.φ y.rb
           (y.rt + BitVec.ofNat 64 (ConLecheX86.Prove.F11.round8 (4 * tys.length))) y.rl _ _ _
@@ -258,7 +258,7 @@ theorem stripPisKW_of_stripPisC {T : ConLecheX86.F2.Prove.F11.TierI} {d nd : Nat
               (SepProp.pure_intro ⟨⟨hrun', ⟨hax, hbl, hds⟩, hrep,
                 ConLecheX86.F2.Prove.F11.IGeom.of_kgeom T
                   (ConLecheX86.F2.Prove.F11.StreamClosedK.kgeom_refl T.V y.x), hka, Store.Ext.refl _,
-                Nat.le_refl _, fun _ _ _ => rfl, by omega, hgrow.toIbRoomOK⟩, rfl⟩))))))
+                Nat.le_refl _, fun _ _ _ => rfl, by lia, hgrow.toIbRoomOK⟩, rfl⟩))))))
   ·
     intro _ _; trivial
   ·

@@ -37,22 +37,22 @@ theorem frame_en (R0 : BitVec 64) (dc : Nat) (hdc : dc + 88 < 2 ^ 64) :
       (memRegion (R0 - 72#64 + 32#64) 8 ∗ memRegion (R0 - 72#64 + 24#64) 8 ∗ memRegion (R0 - 72#64 + 16#64) 8 ∗
         memRegion (R0 - 72#64) 16 ∗ memRegion (R0 - 72#64 - 8#64) 8 ∗
         memRegion (R0 - 72#64 - 8#64 - BitVec.ofNat 64 dc) dc) := by
-  rw [show dc + 48 = dc + (8 + (16 + (8 + (8 + 8)))) by omega,
-    memRegion_split _ dc _ (by omega), memRegion_split _ 8 _ (by omega), memRegion_split _ 16 _ (by omega),
-    memRegion_split _ 8 _ (by omega), memRegion_split _ 8 _ (by omega)]
+  rw [show dc + 48 = dc + (8 + (16 + (8 + (8 + 8)))) by lia,
+    memRegion_split _ dc _ (by lia), memRegion_split _ 8 _ (by lia), memRegion_split _ 16 _ (by lia),
+    memRegion_split _ 8 _ (by lia), memRegion_split _ 8 _ (by lia)]
   have e0 : R0 - 32#64 - BitVec.ofNat 64 (dc + (8 + (16 + (8 + (8 + 8))))) =
       R0 - 72#64 - 8#64 - BitVec.ofNat 64 dc := by
-    rw [show dc + (8 + (16 + (8 + (8 + 8)))) = dc + 48 by omega, BitVec.ofNat_add]
-    generalize BitVec.ofNat 64 dc = D; bv_omega
+    rw [show dc + (8 + (16 + (8 + (8 + 8)))) = dc + 48 by lia, BitVec.ofNat_add]
+    generalize BitVec.ofNat 64 dc = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e0]
   have e1 : R0 - 72#64 - 8#64 - BitVec.ofNat 64 dc + BitVec.ofNat 64 dc = R0 - 72#64 - 8#64 := by
-    generalize BitVec.ofNat 64 dc = D; bv_omega
+    generalize BitVec.ofNat 64 dc = D; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e1]
-  have e2 : R0 - 72#64 - 8#64 + BitVec.ofNat 64 8 = R0 - 72#64 := by bv_omega
+  have e2 : R0 - 72#64 - 8#64 + BitVec.ofNat 64 8 = R0 - 72#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e2]
   have e3 : R0 - 72#64 + BitVec.ofNat 64 16 = R0 - 72#64 + 16#64 := rfl
-  have e4 : R0 - 72#64 + 16#64 + BitVec.ofNat 64 8 = R0 - 72#64 + 24#64 := by bv_omega
-  have e5 : R0 - 72#64 + 24#64 + BitVec.ofNat 64 8 = R0 - 72#64 + 32#64 := by bv_omega
+  have e4 : R0 - 72#64 + 16#64 + BitVec.ofNat 64 8 = R0 - 72#64 + 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e5 : R0 - 72#64 + 24#64 + BitVec.ofNat 64 8 = R0 - 72#64 + 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   rw [e3, e4, e5]
   ac_rfl
 
@@ -63,9 +63,9 @@ theorem frame_en' (R0 : BitVec 64) (dc : Nat) (hdc : dc + 88 < 2 ^ 64) :
       (memRegion (R0 - 40#64) 8 ∗ memRegion (R0 - 48#64) 8 ∗ memRegion (R0 - 56#64) 8 ∗
         memRegion (R0 - 72#64) 16 ∗ memRegion (R0 - 80#64) 8 ∗
         memRegion (R0 - 80#64 - BitVec.ofNat 64 dc) dc) := by
-  rw [frame_en R0 dc hdc, show R0 - 72#64 + 32#64 = R0 - 40#64 by bv_omega,
-    show R0 - 72#64 + 24#64 = R0 - 48#64 by bv_omega, show R0 - 72#64 + 16#64 = R0 - 56#64 by bv_omega,
-    show R0 - 72#64 - 8#64 = R0 - 80#64 by bv_omega]
+  rw [frame_en R0 dc hdc, show R0 - 72#64 + 32#64 = R0 - 40#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show R0 - 72#64 + 24#64 = R0 - 48#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show R0 - 72#64 + 16#64 = R0 - 56#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show R0 - 72#64 - 8#64 = R0 - 80#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
 
 end ConLecheX86.F2.Prove.F1.PgLineC16BTmpl
 

@@ -113,13 +113,13 @@ theorem wpS_callIW_lendR {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : 
   have hsp := F7.callEntry_rsp s 0
   have hrl := s.regs.rsp.toBitVec.isLt
   have hsub : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have hsplit : memRegion y.lo (s.regs.rsp.toBitVec.toNat - y.lo.toNat) =
       memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗
         memRegion y.lo ((s.regs.rsp.toBitVec - 8#64).toNat - y.lo.toNat) := by
-    rw [memRegion_split_below (n := 8) (by omega), hsub]
+    rw [memRegion_split_below (n := 8) (by lia), hsub]
   refine wpS_callR' htgt (ibWC_lendR T hc y Own Lent X hout hl hx) (x := y) (F := X ∗ F) (D := 8)
-    (by omega) (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
+    (by lia) (by decide) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
   · refine SepProp.entails_trans hmem ?_
     show _ ⊢ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 8) 8 ∗
       ((Own ∗ (⌜y = y⌝ ∗ (KCells T.V y.S y.B y.x ∗ KnotWords y.S y.lim y.φ false ∗ IbRoom y.S y.rb y.rt y.rl ∗
@@ -133,7 +133,7 @@ theorem wpS_callIW_lendR {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : 
   · refine ⟨⟨?_, ?_, hregs, hrep, htop, hlo, ?_, hroom⟩, hw⟩
     · rw [F7.callEntry_r14]; exact h14
     · rw [F7.callEntry_r15]; exact h15
-    · rw [hsp, hsub]; omega
+    · rw [hsp, hsub]; lia
   · intro s' _
     intro mm hmm
     obtain ⟨hh, hh1, hh2⟩ := hmm
@@ -157,7 +157,7 @@ theorem wpS_callIW_lendR {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : 
   · refine ⟨hacc, hracc, hxacc, ?_⟩
     rw [hsp]; exact harea
   · show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
-    exact StackArea.guard (slack := 0) harea (by have := harea.1; omega)
+    exact StackArea.guard (slack := 0) harea (by have := harea.1; lia)
 
 /-- `xcallIWLR2 hout hc with y Own Lent X (frame := f)`: a call to an `ibWC` F11 function with lending
 whose post keeps read-only cells inside a room (`wpS_callIW_lendR`). -/

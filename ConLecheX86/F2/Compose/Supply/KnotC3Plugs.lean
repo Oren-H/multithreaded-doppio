@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Compose.Supply.KnotC3
 import ConLecheX86.F2.Compose.Supply.KnotC3Kept
 import ConLecheX86.F2.Compose.Supply.KnotC3Wc
@@ -14,7 +14,7 @@ open ConLecheX86.F2.Compose.Supply.KnotC3
 
 /-- **`hc3` relative to the seven routine plugs** (every other callee contract paid). -/
 theorem knotFns_c3_plugs [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
     (oWR : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
       ∀ V : ConLecheX86.F2.Compose.Views, WmRunAt M V)
     (hwp : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →

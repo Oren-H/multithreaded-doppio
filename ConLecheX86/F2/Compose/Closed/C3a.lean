@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Gen.OpenIf
@@ -104,7 +104,7 @@ open_if_ns ConLecheX86.F2.Prove.F11.G2
 namespace ConLecheX86.F2.Compose.Closed
 
 theorem ib_crec_make_closed_c3 {ro : Program} : ∀ [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ro]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ro]
     (W : ConLecheX86.F2.Prove.F7.KView) (K : EnvV → Nat → Bool → KnotH) (I : IndCtx RState)
     (hI : I = ConLecheX86.F2.Prove.F11.indCtxK K I.checkConstantVal false)
     (hN : ∀ S B x, SepProp.NoRO (KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) S B x)) (nd : Nat),

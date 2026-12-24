@@ -16,13 +16,12 @@ rule_get:
     andq 608(%r14), %rdx
     addq 904(%r14), %rdx
     cmpq (%rdx), %rax
-    jne rule_get__miss
-    movq 8(%rdx), %rax
-    cmpl %esi, %eax
-    jne rule_get__miss
-    shrq $32, %rax
+    jne rule_get__spare
+    cmpl %esi, 8(%rdx)
+    jne rule_get__spare
+    movl 12(%rdx), %eax
     retq
-rule_get__miss:
+rule_get__spare:
+    jmp rule_get_spare
     xorl %eax, %eax
-    retq
 .size rule_get, .-rule_get

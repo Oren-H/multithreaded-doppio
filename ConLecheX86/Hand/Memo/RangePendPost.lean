@@ -40,7 +40,7 @@ theorem pend_post_t1 {V : Tables2} {G : TblImg} (x : Args (imT0 V G)) (t : Machi
       TblAcc t.regs.r14.toBitVec ((Pend.t1 Y ws1).fin x.vi.2 w) := by
   obtain ⟨-, htok, hsame⟩ := hvok
   obtain ⟨⟨hY32, hYlen⟩, hl1, hout, hkey⟩ := hpend
-  have hl3 : Y.toNat / 8 + 3 < ws1.length := by omega
+  have hl3 : Y.toNat / 8 + 3 < ws1.length := by lia
   have hget := MB.getD_ans1 (ws1 := ws1) (Y := Y) w hl3
   have hl' : (ws1.set (Y.toNat / 8 + 3) w).length = x.vi.2.ws.length := by rw [List.length_set, hl1]
   have hx : Ext x.st st' := range_ext hwf hdec hargs hq
@@ -49,21 +49,21 @@ theorem pend_post_t1 {V : Tables2} {G : TblImg} (x : Args (imT0 V G)) (t : Machi
       (ws1.getD (Y.toNat / 8 + c) 0).toNat := by
     intro c hc
     unfold slotW
-    rw [hget, if_neg (by omega), show 4 * (Y.toNat / 32) + c = Y.toNat / 8 + c by omega]
+    rw [hget, if_neg (by lia), show 4 * (Y.toNat / 32) + c = Y.toNat / 8 + c by lia]
   have hk : imKeyN t.regs.rdi.toBitVec.toNat t.regs.rcx.toBitVec.toNat (vsN x) =
       some (slotW (ws1.set (Y.toNat / 8 + 3) w) (Y.toNat / 32) 0,
         slotW (ws1.set (Y.toNat / 8 + 3) w) (Y.toNat / 32) 1,
         slotW (ws1.set (Y.toNat / 8 + 3) w) (Y.toNat / 32) 2) := by
-    rw [hs0 0 (by omega), hs0 1 (by omega), hs0 2 (by omega), Nat.add_zero]
+    rw [hs0 0 (by lia), hs0 1 (by lia), hs0 2 (by lia), Nat.add_zero]
     exact hkey
   have hr : slotW (ws1.set (Y.toNat / 8 + 3) w) (Y.toNat / 32) 3 = w.toNat := by
     unfold slotW
-    rw [hget, if_pos (by omega)]
+    rw [hget, if_pos (by lia)]
   have hother : ∀ j, j ≠ Y.toNat / 32 → ∀ c, c < 4 →
       slotW (ws1.set (Y.toNat / 8 + 3) w) j c = slotW x.vi.2.ws j c := by
     intro j hj c hc
     unfold slotW
-    rw [hget, if_neg (by omega), hout _ (by omega)]
+    rw [hget, if_neg (by lia), hout _ (by lia)]
   have hrun : instRevRangeWF2 memoNever x.st t.regs.rdi.toBitVec.toNat (vsN x).toArray 0 (vsN x).length
       t.regs.rcx.toBitVec.toNat = some (w.toNat, st') := by
     rw [T2.vsN_length]; exact hq

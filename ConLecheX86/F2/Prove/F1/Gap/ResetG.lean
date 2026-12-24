@@ -44,7 +44,7 @@ theorem ResetOK.zero_ids {ids : IdImg} {n l : Nat} (hr : IdsRoom ids) (h1 : ids.
     (h3 : ids.ex.cells = List.replicate n 0#32) (c1 : ids.nn = 0) (c2 : ids.nl = 0) (c3 : ids.ne = 0) (hT : ids.tab.OK) : ResetOK ids false := by
   have hz : ∀ {n : Nat} i, (List.replicate n 0#32).getD i 0#32 = 0#32 := fun i => by
     rw [List.getD_eq_getElem?_getD, List.getElem?_replicate]; split <;> rfl
-  exact ⟨hr, by omega, by omega, by omega, hT, fun _ => ⟨fun i _ => h1 ▸ hz i, fun i _ => h2 ▸ hz i, fun i _ => h3 ▸ hz i⟩⟩
+  exact ⟨hr, by lia, by lia, by lia, hT, fun _ => ⟨fun i _ => h1 ▸ hz i, fun i _ => h2 ▸ hz i, fun i _ => h3 ▸ hz i⟩⟩
 
 variable [XHost]
 

@@ -21,9 +21,9 @@ theorem ovl_crecV (T : ConLecheX86.F2.Prove.F11.TierI) (L : ConLecheX86.F2.Prove
   have h := L.ok _ _ _ _ h2.2.2.1
   have hl := h.ovl_len
   rw [ConLecheX86.Prove.F11.Blk.iovl_pushAll_ovl, List.length_append, List.length_reverse] at hl
-  refine ⟨by omega, fun j hj => h.ovl _ _ ?_⟩
+  refine ⟨by lia, fun j hj => h.ovl _ _ ?_⟩
   rw [ConLecheX86.Prove.F11.Blk.iovl_pushAll_ovl, List.reverse_append, List.reverse_reverse,
-    List.getElem?_append_right (by rw [List.length_reverse]; omega), List.length_reverse,
+    List.getElem?_append_right (by rw [List.length_reverse]; lia), List.length_reverse,
     Nat.add_sub_cancel_left, List.getElem?_eq_getElem hj]
 
 /-- **`IndOut.ovl` at `IndOut`'s tier**, the field's text with `CV := crecV (Drv.tierE ..) L`. -/

@@ -149,7 +149,7 @@ theorem fr_entryE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.FieldsAg
   obtain ⟨h14, h15, ⟨hdi, hok, hlive⟩, hrep, hφ, hlim, hneed, hroom⟩ := id hargs
   obtain ⟨hka, hra, -, harea⟩ := id hacc
   have hneed' : a.lo.toNat + nd ≤ s.regs.rsp.toBitVec.toNat := hneed
-  have h56 : a.lo.toNat + 56 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have h56 : a.lo.toNat + 56 ≤ s.regs.rsp.toBitVec.toNat := by lia
   simp only [fieldsAgreeC, faSig]
   delta ibC MachineData.noMem
   dsimp only
@@ -182,17 +182,17 @@ theorem fr_entryE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.FieldsAg
   · rw [hbx, hbp, h12, h13, hdi] at hm
     rw [Nat.sub_self, memRegion_zero]
     simp only [Frame, Copies]
-    have e1 : s.regs.rsp.toBitVec - 56#64 + 56#64 = s.regs.rsp.toBitVec := by bv_omega
-    have e2 : s.regs.rsp.toBitVec - 56#64 + 48#64 = s.regs.rsp.toBitVec - 8#64 := by bv_omega
-    have e3 : s.regs.rsp.toBitVec - 56#64 + 40#64 = s.regs.rsp.toBitVec - 16#64 := by bv_omega
-    have e4 : s.regs.rsp.toBitVec - 56#64 + 32#64 = s.regs.rsp.toBitVec - 24#64 := by bv_omega
-    have e5 : s.regs.rsp.toBitVec - 56#64 + 24#64 = s.regs.rsp.toBitVec - 32#64 := by bv_omega
+    have e1 : s.regs.rsp.toBitVec - 56#64 + 56#64 = s.regs.rsp.toBitVec := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    have e2 : s.regs.rsp.toBitVec - 56#64 + 48#64 = s.regs.rsp.toBitVec - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    have e3 : s.regs.rsp.toBitVec - 56#64 + 40#64 = s.regs.rsp.toBitVec - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    have e4 : s.regs.rsp.toBitVec - 56#64 + 32#64 = s.regs.rsp.toBitVec - 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    have e5 : s.regs.rsp.toBitVec - 56#64 + 24#64 = s.regs.rsp.toBitVec - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     rw [e1, e2, e3, e4, e5]
     xsep hm
   · have := hok.nf
     have := (cxNF a.a.cw).isLt
     show a.a.fvs.length * 2 ^ 34 < 2 ^ 128
-    omega
+    lia
 
 /-! ## The regions (one Prop per segment between cuts) and the assembly -/
 
@@ -217,7 +217,7 @@ theorem fa_meets_of_regionsE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G
     (hL : LoopRegionE T nd) (hS : StripRegionE T nd) (hP : SpineRegionE T nd) :
     (fieldsAgreeEC T nd).Meets 0 (Kraken.Labels.label! "ib_class_fields_agree") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (fcutsE T nd x R ra t).runs_label
     (fun | .entry => fr_entryE T hk nd hnd x R ra t

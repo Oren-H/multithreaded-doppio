@@ -61,12 +61,12 @@ theorem hexSk_step {L : List (BitVec 8)} {a j v d : Nat} {b : BitVec 8} (h : Hex
   refine ⟨?_, ?_⟩
   · rw [take_snoc_sk L hj hb, Key.bytesU_append, show bytesU [b] = [UInt8.ofBitVec b] from rfl, hexv_snoc_sk, h1]
     simp [hx]
-  · rw [Nat.pow_succ]; omega
+  · rw [Nat.pow_succ]; lia
 
 theorem hexSk_four {L : List (BitVec 8)} {a w : Nat} (h : HexSk L a 4 w) (ha : a + 4 ≤ L.length) :
     Hex4 (bytesU ((L.drop a).take 4)) w ∧ w < 0x10000 := by
-  refine ⟨hex4_sk h.1 ?_, by have := h.2; omega⟩
-  rw [bytesU_length, List.length_take, List.length_drop]; omega
+  refine ⟨hex4_sk h.1 ?_, by have := h.2; lia⟩
+  rw [bytesU_length, List.length_take, List.length_drop]; lia
 
 /-- No LF among the bytes of a list whose bytes are all not 10. -/
 theorem nolf_sk {l : List (BitVec 8)} (h : ∀ b ∈ l, b.toNat ≠ 10) : 0x0A#8 ∉ l := by
@@ -76,7 +76,7 @@ theorem nolf_sk {l : List (BitVec 8)} (h : ∀ b ∈ l, b.toNat ≠ 10) : 0x0A#8
 
 theorem nolf1_sk {L : List (BitVec 8)} {p : Nat} {b : BitVec 8} (h : 0x0A#8 ∉ L.take p) (hp : p < L.length)
     (hb : L.getD p 0#8 = b) (h10 : b.toNat ≠ 10) : 0x0A#8 ∉ L.take (p + 1) := by
-  have e := take_snoc_sk L (a := 0) (j := p) (b := b) (by omega) (by rw [Nat.zero_add]; exact hb)
+  have e := take_snoc_sk L (a := 0) (j := p) (b := b) (by lia) (by rw [Nat.zero_add]; exact hb)
   rw [List.drop_zero] at e
   rw [e]
   simp only [List.mem_append, List.mem_singleton, not_or]
@@ -89,7 +89,7 @@ theorem lf_bound_sk {L : List (BitVec 8)} {i : Nat} (hinv : LineInv L) (hno : 0x
   · exfalso; apply hno
     rw [List.mem_iff_getElem?]
     exact ⟨e, by rw [List.getElem?_take, ite_eq_left h, he]⟩
-  · omega
+  · lia
 
 theorem invSk_zero (L : List (BitVec 8)) : InvSk L 0 :=
   ⟨by simp, [], by simpa [bytesU] using StrChars.nil⟩
@@ -107,24 +107,24 @@ theorem invSk_step {L : List (BitVec 8)} {i n : Nat} {bs : List (BitVec 8)} (h :
 
 theorem take1_sk {L : List (BitVec 8)} {i : Nat} {b0 : BitVec 8} (h : i + 1 ≤ L.length)
     (h0 : L.getD i 0#8 = b0) : (L.drop i).take 1 = [b0] := by
-  rw [Key.take_succ_drop L i 0 (by omega), h0, List.take_zero]
+  rw [Key.take_succ_drop L i 0 (by lia), h0, List.take_zero]
 
 theorem take2_sk {L : List (BitVec 8)} {i : Nat} {b0 b1 : BitVec 8} (h : i + 2 ≤ L.length)
     (h0 : L.getD i 0#8 = b0) (h1 : L.getD (i + 1) 0#8 = b1) : (L.drop i).take 2 = [b0, b1] := by
-  rw [Key.take_succ_drop L i 1 (by omega), Key.take_succ_drop L (i + 1) 0 (by omega), h0, h1, List.take_zero]
+  rw [Key.take_succ_drop L i 1 (by lia), Key.take_succ_drop L (i + 1) 0 (by lia), h0, h1, List.take_zero]
 
 theorem take3_sk {L : List (BitVec 8)} {i : Nat} {b0 b1 b2 : BitVec 8} (h : i + 3 ≤ L.length)
     (h0 : L.getD i 0#8 = b0) (h1 : L.getD (i + 1) 0#8 = b1) (h2 : L.getD (i + 2) 0#8 = b2) :
     (L.drop i).take 3 = [b0, b1, b2] := by
-  rw [Key.take_succ_drop L i 2 (by omega), Key.take_succ_drop L (i + 1) 1 (by omega),
-    Key.take_succ_drop L (i + 1 + 1) 0 (by omega), h0, h1, show i + 1 + 1 = i + 2 by omega, h2, List.take_zero]
+  rw [Key.take_succ_drop L i 2 (by lia), Key.take_succ_drop L (i + 1) 1 (by lia),
+    Key.take_succ_drop L (i + 1 + 1) 0 (by lia), h0, h1, show i + 1 + 1 = i + 2 by lia, h2, List.take_zero]
 
 theorem take4_sk {L : List (BitVec 8)} {i : Nat} {b0 b1 b2 b3 : BitVec 8} (h : i + 4 ≤ L.length)
     (h0 : L.getD i 0#8 = b0) (h1 : L.getD (i + 1) 0#8 = b1) (h2 : L.getD (i + 2) 0#8 = b2)
     (h3 : L.getD (i + 3) 0#8 = b3) : (L.drop i).take 4 = [b0, b1, b2, b3] := by
-  rw [Key.take_succ_drop L i 3 (by omega), Key.take_succ_drop L (i + 1) 2 (by omega),
-    Key.take_succ_drop L (i + 1 + 1) 1 (by omega), Key.take_succ_drop L (i + 1 + 1 + 1) 0 (by omega), h0, h1,
-    show i + 1 + 1 = i + 2 by omega, h2, show i + 2 + 1 = i + 3 by omega, h3, List.take_zero]
+  rw [Key.take_succ_drop L i 3 (by lia), Key.take_succ_drop L (i + 1) 2 (by lia),
+    Key.take_succ_drop L (i + 1 + 1) 1 (by lia), Key.take_succ_drop L (i + 1 + 1 + 1) 0 (by lia), h0, h1,
+    show i + 1 + 1 = i + 2 by lia, h2, show i + 2 + 1 = i + 3 by lia, h3, List.take_zero]
 
 theorem bytesU2_sk (b0 b1 : BitVec 8) : bytesU [b0, b1] = [UInt8.ofNat b0.toNat, UInt8.ofNat b1.toNat] := by
   simp only [bytesU, List.map_cons, List.map_nil, Key.u8_eq]
@@ -133,7 +133,7 @@ theorem bytesU2_sk (b0 b1 : BitVec 8) : bytesU [b0, b1] = [UInt8.ofNat b0.toNat,
 theorem plain_sk {b0 : BitVec 8} (h20 : 32 ≤ b0.toNat) (h80 : b0.toNat < 128) (hq : b0.toNat ≠ 34)
     (hbs : b0.toNat ≠ 92) : 0x0A#8 ∉ [b0] ∧ ∃ c, StrChar (bytesU [b0]) c := by
   obtain ⟨c, hc, he⟩ := PsStr.ascii_plain h20 h80 hq hbs
-  refine ⟨nolf_sk (by simp only [List.mem_singleton]; rintro b rfl; omega), c, ?_⟩
+  refine ⟨nolf_sk (by simp only [List.mem_singleton]; rintro b rfl; lia), c, ?_⟩
   have e : bytesU [b0] = String.utf8EncodeChar c := by
     rw [he]; simp only [bytesU, List.map_cons, List.map_nil, Key.u8_eq]
   rw [e]; exact .unescaped hc.1 hc.2.1 hc.2.2
@@ -143,7 +143,7 @@ theorem short_sk {b0 b1 : BitVec 8} (h0 : b0.toNat = 92)
     (h1 : b1.toNat = 34 ∨ b1.toNat = 92 ∨ b1.toNat = 47 ∨ b1.toNat = 98 ∨ b1.toNat = 102 ∨ b1.toNat = 110 ∨
       b1.toNat = 114 ∨ b1.toNat = 116) :
     0x0A#8 ∉ [b0, b1] ∧ ∃ c, StrChar (bytesU [b0, b1]) c := by
-  refine ⟨nolf_sk (by simp only [List.mem_cons, List.not_mem_nil, or_false]; rintro b (rfl | rfl) <;> omega), ?_⟩
+  refine ⟨nolf_sk (by simp only [List.mem_cons, List.not_mem_nil, or_false]; rintro b (rfl | rfl) <;> lia), ?_⟩
   have hs : ∃ w, PsStr.ShortEsc b1.toNat w := by
     unfold PsStr.ShortEsc
     rcases h1 with h | h | h | h | h | h | h | h
@@ -163,7 +163,7 @@ theorem short_sk {b0 b1 : BitVec 8} (h0 : b0.toNat = 92)
 /-- A UTF-8 sequence of two bytes. -/
 theorem u2_sk {b0 b1 : BitVec 8} (h0 : 0xC2 ≤ b0.toNat) (h0' : b0.toNat ≤ 0xDF) (h1 : 0x80 ≤ b1.toNat)
     (h1' : b1.toNat ≤ 0xBF) : 0x0A#8 ∉ [b0, b1] ∧ ∃ c, StrChar (bytesU [b0, b1]) c := by
-  refine ⟨nolf_sk (by simp only [List.mem_cons, List.not_mem_nil, or_false]; rintro b (rfl | rfl) <;> omega), ?_⟩
+  refine ⟨nolf_sk (by simp only [List.mem_cons, List.not_mem_nil, or_false]; rintro b (rfl | rfl) <;> lia), ?_⟩
   obtain ⟨c, hc, he⟩ := PsStr.utf8_2 h0 h0' h1 h1'
   refine ⟨c, ?_⟩
   rw [bytesU2_sk, ← he]; exact .unescaped hc.1 hc.2.1 hc.2.2
@@ -173,7 +173,7 @@ theorem u3_sk {b0 b1 b2 : BitVec 8} (h0 : 0xE0 ≤ b0.toNat) (h0' : b0.toNat ≤
     (h1' : b1.toNat ≤ 0xBF) (he0 : b0.toNat = 0xE0 → 0xA0 ≤ b1.toNat) (hed : b0.toNat = 0xED → b1.toNat ≤ 0x9F)
     (h2 : 0x80 ≤ b2.toNat) (h2' : b2.toNat ≤ 0xBF) :
     0x0A#8 ∉ [b0, b1, b2] ∧ ∃ c, StrChar (bytesU [b0, b1, b2]) c := by
-  refine ⟨nolf_sk (by simp only [List.mem_cons, List.not_mem_nil, or_false]; rintro b (rfl | rfl | rfl) <;> omega),
+  refine ⟨nolf_sk (by simp only [List.mem_cons, List.not_mem_nil, or_false]; rintro b (rfl | rfl | rfl) <;> lia),
     ?_⟩
   obtain ⟨c, hc, he⟩ := PsStr.utf8_3 h0 h0' h1 h1' he0 hed h2 h2'
   refine ⟨c, ?_⟩
@@ -187,7 +187,7 @@ theorem u4_sk {b0 b1 b2 b3 : BitVec 8} (h0 : 0xF0 ≤ b0.toNat) (h0' : b0.toNat 
     (h2 : 0x80 ≤ b2.toNat) (h2' : b2.toNat ≤ 0xBF) (h3 : 0x80 ≤ b3.toNat) (h3' : b3.toNat ≤ 0xBF) :
     0x0A#8 ∉ [b0, b1, b2, b3] ∧ ∃ c, StrChar (bytesU [b0, b1, b2, b3]) c := by
   refine ⟨nolf_sk (by
-    simp only [List.mem_cons, List.not_mem_nil, or_false]; rintro b (rfl | rfl | rfl | rfl) <;> omega), ?_⟩
+    simp only [List.mem_cons, List.not_mem_nil, or_false]; rintro b (rfl | rfl | rfl | rfl) <;> lia), ?_⟩
   obtain ⟨c, hc, he⟩ := PsStr.utf8_4 h0 h0' h1 h1' hf0 hf4 h2 h2' h3 h3'
   refine ⟨c, ?_⟩
   have e : bytesU [b0, b1, b2, b3] =
@@ -198,15 +198,15 @@ theorem u4_sk {b0 b1 b2 b3 : BitVec 8} (h0 : 0xF0 ≤ b0.toNat) (h0' : b0.toNat 
 /-- The bytes of a `\uXXXX` escape: `\`, `u`, the four digits. -/
 theorem esc6_sk {L : List (BitVec 8)} {i : Nat} (he : EscSk L i) (hl : i + 6 ≤ L.length) :
     bytesU ((L.drop i).take 6) = 0x5C :: 0x75 :: bytesU ((L.drop (i + 2)).take 4) := by
-  rw [Key.take_succ_drop L i 5 (by omega), Key.take_succ_drop L (i + 1) 4 (by omega), he.1, he.2]
+  rw [Key.take_succ_drop L i 5 (by lia), Key.take_succ_drop L (i + 1) 4 (by lia), he.1, he.2]
   rfl
 
 /-- `\uXXXX` of a character that is no surrogate. -/
 theorem bmp_char_sk {L : List (BitVec 8)} {i w : Nat} (he : EscSk L i) (hx : HexSk L (i + 2) 4 w)
     (hs : w < 0xD800 ∨ 0xE000 ≤ w) (hl : i + 6 ≤ L.length) :
     ∃ c, StrChar (bytesU ((L.drop i).take 6)) c := by
-  obtain ⟨h4, hw⟩ := hexSk_four hx (by omega)
-  have hv : (Char.ofNat w).val.toNat = w := PsStr.val_ofNat (PsStr.valid_of (by omega))
+  obtain ⟨h4, hw⟩ := hexSk_four hx (by lia)
+  have hv : (Char.ofNat w).val.toNat = w := PsStr.val_ofNat (PsStr.valid_of (by lia))
   refine ⟨Char.ofNat w, ?_⟩
   rw [esc6_sk he hl]
   exact .unicode (by rw [hv]; exact h4)
@@ -216,14 +216,14 @@ theorem pair_char_sk {L : List (BitVec 8)} {i hi lo : Nat} (he : EscSk L i) (hx 
     (a1 : 0xD800 ≤ hi) (a2 : hi < 0xDC00) (he2 : EscSk L (i + 6)) (hx2 : HexSk L (i + 8) 4 lo)
     (a3 : 0xDC00 ≤ lo) (a4 : lo < 0xE000) (hl : i + 12 ≤ L.length) :
     ∃ c, StrChar (bytesU ((L.drop i).take 12)) c := by
-  obtain ⟨h4, -⟩ := hexSk_four hx (by omega)
-  obtain ⟨h4', -⟩ := hexSk_four hx2 (by omega)
+  obtain ⟨h4, -⟩ := hexSk_four hx (by lia)
+  obtain ⟨h4', -⟩ := hexSk_four hx2 (by lia)
   have hv : (Char.ofNat (PsStr.pairN hi lo)).val.toNat = 0x10000 + (hi - 0xD800) * 0x400 + (lo - 0xDC00) :=
-    PsStr.val_ofNat (PsStr.valid_of (by unfold PsStr.pairN; omega))
+    PsStr.val_ofNat (PsStr.valid_of (by unfold PsStr.pairN; lia))
   refine ⟨Char.ofNat (PsStr.pairN hi lo), ?_⟩
   have e : (L.drop i).take 12 = (L.drop i).take 6 ++ (L.drop (i + 6)).take 6 := by
     rw [show (12 : Nat) = 6 + 6 from rfl, List.take_add, List.drop_drop]
-  rw [e, Key.bytesU_append, esc6_sk he (by omega), esc6_sk he2 (by omega), show i + 6 + 2 = i + 8 by omega]
+  rw [e, Key.bytesU_append, esc6_sk he (by lia), esc6_sk he2 (by lia), show i + 6 + 2 = i + 8 by lia]
   exact .surrogatePair h4 h4' a1 a2 a3 a4 hv
 
 /-- A return: `parseStringRest` of the line reads the string, `n = i + 1` bytes. -/
@@ -234,8 +234,8 @@ theorem res_sk {x : LineArgs} {i : Nat} {b0 : BitVec 8} {rdi : BitVec 64} (h : I
   have hq : x.L[i] = 0x22#8 := by
     rw [← Option.getD_some (a := x.L[i]) (b := 0#8), ← List.getElem?_eq_getElem, ← List.getD_eq_getElem?_getD, hb]; exact BitVec.eq_of_toNat_eq (by rw [h34]; rfl)
   refine ⟨i + 1, String.ofList cs, by rw [hdi]; exact addr_add _ _ _, hl,
-    Key.nolf_quote x.L i (by omega) hno (by rw [hb, h34]), ?_⟩
-  exact PsStr.str_end (by omega) hno hq hcs
+    Key.nolf_quote x.L i (by lia) hno (by rw [hb, h34]), ?_⟩
+  exact PsStr.str_end (by lia) hno hq hcs
 
 /-- One more element of the string, with the no-LF fact for the whole prefix. -/
 theorem invSk_step' {L : List (BitVec 8)} {i n : Nat} (h : InvSk L i) (hno : 0x0A#8 ∉ L.take (i + n))
@@ -246,7 +246,7 @@ theorem invSk_step' {L : List (BitVec 8)} {i n : Nat} (h : InvSk L i) (hno : 0x0
 /-! ## Branch conditions on numbers -/
 
 theorem eq8_sk {b : BitVec 8} {n : Nat} (h : b.toNat = n) (_hn : n < 256) : b = BitVec.ofNat 8 n :=
-  BitVec.eq_of_toNat_eq (by rw [h, BitVec.toNat_ofNat]; omega)
+  BitVec.eq_of_toNat_eq (by rw [h, BitVec.toNat_ofNat]; lia)
 
 theorem hexd_sk (b : BitVec 8) (h : (9#32).ult (BitVec.setWidth 32 b - 48#32) = false) :
     ∃ d, BitVec.setWidth 32 b - 48#32 = BitVec.ofNat 32 d ∧ hexValue? (UInt8.ofBitVec b) = some d ∧ d < 16 ∧
@@ -274,16 +274,16 @@ theorem acc_sk (v d : Nat) (hv : v < 4096) (hd : d < 16) :
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_or, BitVec.toNat_shiftLeft, BitVec.toNat_ofNat, Nat.shiftLeft_eq]
   have e1 : v % 2 ^ 32 * 2 ^ 4 % 2 ^ 32 = v * 16 := by
-    rw [Nat.mod_eq_of_lt (show v < 2 ^ 32 by omega)]; omega
-  have e2 : d % 2 ^ 32 = d := Nat.mod_eq_of_lt (by omega)
-  rw [e1, e2, Key.or_disjoint (k := 4) (by omega) ⟨v, by omega⟩]
-  omega
+    rw [Nat.mod_eq_of_lt (show v < 2 ^ 32 by lia)]; lia
+  have e2 : d % 2 ^ 32 = d := Nat.mod_eq_of_lt (by lia)
+  rw [e1, e2, Key.or_disjoint (k := 4) (by lia) ⟨v, by lia⟩]
+  lia
 
 theorem sw64_ofNat_sk (n : Nat) (hn : n < 2 ^ 32) :
     BitVec.setWidth 64 (BitVec.ofNat 32 n) = BitVec.ofNat 64 n := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! ## A tactic: the branch conditions on bytes and numbers, as facts on numbers -/
 
@@ -349,7 +349,7 @@ theorem dec3_sk (j : Nat) (hj : j < 3) :
     BitVec.setWidth 64 (BitVec.ofNat 32 (4 - j) - 1#32) = BitVec.ofNat 64 (3 - j) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! ## The code's two labels at one address -/
 
@@ -417,7 +417,7 @@ theorem rd_from_sk {p a : BitVec 64} {N j : Nat} (h : X86WP.RdOK p N) (ha : a = 
     (hj : j ≤ N) (hj64 : j < 2 ^ 64) : X86WP.RdOK a (N - j) := by
   subst ha
   apply h.within
-  rw [off_toNat hj64]; omega
+  rw [off_toNat hj64]; lia
 
 /-- A give-up. -/
 theorem rej_sk {x : LineArgs} {R : SepProp} {ra : Int64} {t st : MachineData} {a : Int64} {A : SepProp}
@@ -440,7 +440,7 @@ theorem ret_sk {x : LineArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (x.p ↦ᵣ x.L) ∗ R) :
     skC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   exact ret_mem0 hm
 
 /-! ## The regions -/
@@ -456,17 +456,17 @@ theorem r_next_sk {k : Nat} (hk : XInfixAt skipCode k) (x : LineArgs) (R : SepPr
   have hi8 : i + 8 ≤ x.L.length := lf_bound_sk hli hinv.1
   have hL64 : x.L.length < 2 ^ 64 := hli.2
   have r0 := rd_at (Q := s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec ∗ x.p ↦ᵣ x.L ∗ R) (addr := s.regs.rdi.toBitVec) i .W8
-    (by xent) (by simp only [Width.bytes]; omega) hdi
+    (by xent) (by simp only [Width.bytes]; lia) hdi
   have r1 := rd_at (Q := s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec ∗ x.p ↦ᵣ x.L ∗ R) (addr := s.regs.rdi.toBitVec + 1#64)
-    (i + 1) .W8 (by xent) (by simp only [Width.bytes]; omega) (by rw [hdi]; exact addr_add _ _ 1)
+    (i + 1) .W8 (by xent) (by simp only [Width.bytes]; lia) (by rw [hdi]; exact addr_add _ _ 1)
   have r2 := rd_at (Q := s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec ∗ x.p ↦ᵣ x.L ∗ R) (addr := s.regs.rdi.toBitVec + 2#64)
-    (i + 2) .W8 (by xent) (by simp only [Width.bytes]; omega) (by rw [hdi]; exact addr_add _ _ 2)
+    (i + 2) .W8 (by xent) (by simp only [Width.bytes]; lia) (by rw [hdi]; exact addr_add _ _ 2)
   have r3 := rd_at (Q := s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec ∗ x.p ↦ᵣ x.L ∗ R) (addr := s.regs.rdi.toBitVec + 3#64)
-    (i + 3) .W8 (by xent) (by simp only [Width.bytes]; omega) (by rw [hdi]; exact addr_add _ _ 3)
-  rw [show Width.W8.bytes = 1 from rfl, Key.load8 x.L i (by omega)] at r0
-  rw [show Width.W8.bytes = 1 from rfl, Key.load8 x.L (i + 1) (by omega)] at r1
-  rw [show Width.W8.bytes = 1 from rfl, Key.load8 x.L (i + 2) (by omega)] at r2
-  rw [show Width.W8.bytes = 1 from rfl, Key.load8 x.L (i + 3) (by omega)] at r3
+    (i + 3) .W8 (by xent) (by simp only [Width.bytes]; lia) (by rw [hdi]; exact addr_add _ _ 3)
+  rw [show Width.W8.bytes = 1 from rfl, Key.load8 x.L i (by lia)] at r0
+  rw [show Width.W8.bytes = 1 from rfl, Key.load8 x.L (i + 1) (by lia)] at r1
+  rw [show Width.W8.bytes = 1 from rfl, Key.load8 x.L (i + 2) (by lia)] at r2
+  rw [show Width.W8.bytes = 1 from rfl, Key.load8 x.L (i + 3) (by lia)] at r3
   generalize hb0 : x.L.getD i 0#8 = b0 at r0
   generalize hb1 : x.L.getD (i + 1) 0#8 = b1 at r1
   generalize hb2 : x.L.getD (i + 2) 0#8 = b2 at r2
@@ -475,136 +475,136 @@ theorem r_next_sk {k : Nat} (hk : XInfixAt skipCode k) (x : LineArgs) (R : SepPr
   have l1 : b1.toNat < 256 := b1.isLt
   have l2 : b2.toNat < 256 := b2.isLt
   have l3 : b3.toNat < 256 := b3.isLt
-  have hrd : X86WP.RdOK s.regs.rdi.toBitVec (x.L.length - i) := rd_from_sk hrL hdi (by omega) (by omega)
+  have hrd : X86WP.RdOK s.regs.rdi.toBitVec (x.L.length - i) := rd_from_sk hrL hdi (by lia) (by lia)
   xrun hk
   all_goals try (xend; exact rej_sk hm hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hdf hkept)
   all_goals bvn_sk
   ·
     rw [next_lab_sk hk]
     xcut (.next (i + 1))
-    · exact ⟨hc, invSk_step hinv (take1_sk (by omega) hb0) (plain_sk (by omega) (by omega) (by omega) (by omega)),
+    · exact ⟨hc, invSk_step hinv (take1_sk (by lia) hb0) (plain_sk (by lia) (by lia) (by lia) (by lia)),
         by rw [hdi]; exact addr_add _ _ _⟩
     · exact hm
-    · omega
+    · lia
   ·
     xend
     rw [hsp] at hm
     exact ret_sk (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept
-      (res_sk hinv (by omega) hb0 (by omega) hdi) hm
+      (res_sk hinv (by lia) hb0 (by lia) hdi) hm
   ·
     xcut (.h1 i 0 0)
-    · refine ⟨hc, hinv, ?_, by first | omega | trivial, ⟨by rw [hb0]; exact eq8_sk (by omega) (by omega),
-        by rw [hb1]; exact eq8_sk (by omega) (by omega)⟩, hexSk_zero _ _, ?_, by first | rfl | trivial,
+    · refine ⟨hc, hinv, ?_, by first | lia | trivial, ⟨by rw [hb0]; exact eq8_sk (by lia) (by lia),
+        by rw [hb1]; exact eq8_sk (by lia) (by lia)⟩, hexSk_zero _ _, ?_, by first | rfl | trivial,
         by first | rfl | trivial⟩
-      · exact nolf1_sk (nolf1_sk hinv.1 (by omega) hb0 (by omega)) (by omega) hb1 (by omega)
+      · exact nolf1_sk (nolf1_sk hinv.1 (by lia) hb0 (by lia)) (by lia) hb1 (by lia)
       · rw [hdi]; exact addr_add _ _ _
     · exact hm
-    · omega
+    · lia
   ·
     rw [next_lab_sk hk]
     xcut (.next (i + 2))
-    · exact ⟨hc, invSk_step hinv (take2_sk (by omega) hb0 hb1) (short_sk (by omega) (by omega)),
+    · exact ⟨hc, invSk_step hinv (take2_sk (by lia) hb0 hb1) (short_sk (by lia) (by lia)),
         by rw [hdi]; exact addr_add _ _ _⟩
     · exact hm
-    · omega
+    · lia
   ·
     rw [next_lab_sk hk]
     xcut (.next (i + 2))
-    · exact ⟨hc, invSk_step hinv (take2_sk (by omega) hb0 hb1) (short_sk (by omega) (by omega)),
+    · exact ⟨hc, invSk_step hinv (take2_sk (by lia) hb0 hb1) (short_sk (by lia) (by lia)),
         by rw [hdi]; exact addr_add _ _ _⟩
     · exact hm
-    · omega
+    · lia
   ·
     rw [next_lab_sk hk]
     xcut (.next (i + 2))
-    · exact ⟨hc, invSk_step hinv (take2_sk (by omega) hb0 hb1) (short_sk (by omega) (by omega)),
+    · exact ⟨hc, invSk_step hinv (take2_sk (by lia) hb0 hb1) (short_sk (by lia) (by lia)),
         by rw [hdi]; exact addr_add _ _ _⟩
     · exact hm
-    · omega
+    · lia
   ·
     rw [next_lab_sk hk]
     xcut (.next (i + 2))
-    · exact ⟨hc, invSk_step hinv (take2_sk (by omega) hb0 hb1) (short_sk (by omega) (by omega)),
+    · exact ⟨hc, invSk_step hinv (take2_sk (by lia) hb0 hb1) (short_sk (by lia) (by lia)),
         by rw [hdi]; exact addr_add _ _ _⟩
     · exact hm
-    · omega
+    · lia
   ·
     rw [next_lab_sk hk]
     xcut (.next (i + 2))
-    · exact ⟨hc, invSk_step hinv (take2_sk (by omega) hb0 hb1) (short_sk (by omega) (by omega)),
+    · exact ⟨hc, invSk_step hinv (take2_sk (by lia) hb0 hb1) (short_sk (by lia) (by lia)),
         by rw [hdi]; exact addr_add _ _ _⟩
     · exact hm
-    · omega
+    · lia
   ·
     rw [next_lab_sk hk]
     xcut (.next (i + 2))
-    · exact ⟨hc, invSk_step hinv (take2_sk (by omega) hb0 hb1) (short_sk (by omega) (by omega)),
+    · exact ⟨hc, invSk_step hinv (take2_sk (by lia) hb0 hb1) (short_sk (by lia) (by lia)),
         by rw [hdi]; exact addr_add _ _ _⟩
     · exact hm
-    · omega
+    · lia
   ·
     rw [next_lab_sk hk]
     xcut (.next (i + 2))
-    · exact ⟨hc, invSk_step hinv (take2_sk (by omega) hb0 hb1) (short_sk (by omega) (by omega)),
+    · exact ⟨hc, invSk_step hinv (take2_sk (by lia) hb0 hb1) (short_sk (by lia) (by lia)),
         by rw [hdi]; exact addr_add _ _ _⟩
     · exact hm
-    · omega
+    · lia
   ·
     rw [next_lab_sk hk]
     xcut (.next (i + 2))
-    · exact ⟨hc, invSk_step hinv (take2_sk (by omega) hb0 hb1) (short_sk (by omega) (by omega)),
+    · exact ⟨hc, invSk_step hinv (take2_sk (by lia) hb0 hb1) (short_sk (by lia) (by lia)),
         by rw [hdi]; exact addr_add _ _ _⟩
     · exact hm
-    · omega
+    · lia
   ·
     rw [next_lab_sk hk]
     xcut (.next (i + 2))
-    · exact ⟨hc, invSk_step hinv (take2_sk (by omega) hb0 hb1) (u2_sk (by omega) (by omega) (by omega) (by omega)),
+    · exact ⟨hc, invSk_step hinv (take2_sk (by lia) hb0 hb1) (u2_sk (by lia) (by lia) (by lia) (by lia)),
         by rw [hdi]; exact addr_add _ _ _⟩
     · exact hm
-    · omega
+    · lia
   ·
     rw [next_lab_sk hk]
     xcut (.next (i + 3))
-    · exact ⟨hc, invSk_step hinv (take3_sk (by omega) hb0 hb1 hb2) (u3_sk (by omega) (by omega) (by omega) (by omega) (fun _ => by omega) (fun _ => by omega) (by omega) (by omega)),
+    · exact ⟨hc, invSk_step hinv (take3_sk (by lia) hb0 hb1 hb2) (u3_sk (by lia) (by lia) (by lia) (by lia) (fun _ => by lia) (fun _ => by lia) (by lia) (by lia)),
         by rw [hdi]; exact addr_add _ _ _⟩
     · exact hm
-    · omega
+    · lia
   ·
     rw [next_lab_sk hk]
     xcut (.next (i + 4))
-    · exact ⟨hc, invSk_step hinv (take4_sk (by omega) hb0 hb1 hb2 hb3) (u4_sk (by omega) (by omega) (by omega) (by omega) (fun _ => by omega) (fun _ => by omega) (by omega) (by omega) (by omega) (by omega)),
+    · exact ⟨hc, invSk_step hinv (take4_sk (by lia) hb0 hb1 hb2 hb3) (u4_sk (by lia) (by lia) (by lia) (by lia) (fun _ => by lia) (fun _ => by lia) (by lia) (by lia) (by lia) (by lia)),
         by rw [hdi]; exact addr_add _ _ _⟩
     · exact hm
-    · omega
+    · lia
   ·
     rw [next_lab_sk hk]
     xcut (.next (i + 4))
-    · exact ⟨hc, invSk_step hinv (take4_sk (by omega) hb0 hb1 hb2 hb3) (u4_sk (by omega) (by omega) (by omega) (by omega) (fun _ => by omega) (fun _ => by omega) (by omega) (by omega) (by omega) (by omega)),
+    · exact ⟨hc, invSk_step hinv (take4_sk (by lia) hb0 hb1 hb2 hb3) (u4_sk (by lia) (by lia) (by lia) (by lia) (fun _ => by lia) (fun _ => by lia) (by lia) (by lia) (by lia) (by lia)),
         by rw [hdi]; exact addr_add _ _ _⟩
     · exact hm
-    · omega
+    · lia
   ·
     rw [next_lab_sk hk]
     xcut (.next (i + 4))
-    · exact ⟨hc, invSk_step hinv (take4_sk (by omega) hb0 hb1 hb2 hb3) (u4_sk (by omega) (by omega) (by omega) (by omega) (fun _ => by omega) (fun _ => by omega) (by omega) (by omega) (by omega) (by omega)),
+    · exact ⟨hc, invSk_step hinv (take4_sk (by lia) hb0 hb1 hb2 hb3) (u4_sk (by lia) (by lia) (by lia) (by lia) (fun _ => by lia) (fun _ => by lia) (by lia) (by lia) (by lia) (by lia)),
         by rw [hdi]; exact addr_add _ _ _⟩
     · exact hm
-    · omega
+    · lia
   ·
     rw [next_lab_sk hk]
     xcut (.next (i + 3))
-    · exact ⟨hc, invSk_step hinv (take3_sk (by omega) hb0 hb1 hb2) (u3_sk (by omega) (by omega) (by omega) (by omega) (fun _ => by omega) (fun _ => by omega) (by omega) (by omega)),
+    · exact ⟨hc, invSk_step hinv (take3_sk (by lia) hb0 hb1 hb2) (u3_sk (by lia) (by lia) (by lia) (by lia) (fun _ => by lia) (fun _ => by lia) (by lia) (by lia)),
         by rw [hdi]; exact addr_add _ _ _⟩
     · exact hm
-    · omega
+    · lia
   ·
     rw [next_lab_sk hk]
     xcut (.next (i + 3))
-    · exact ⟨hc, invSk_step hinv (take3_sk (by omega) hb0 hb1 hb2) (u3_sk (by omega) (by omega) (by omega) (by omega) (fun _ => by omega) (fun _ => by omega) (by omega) (by omega)),
+    · exact ⟨hc, invSk_step hinv (take3_sk (by lia) hb0 hb1 hb2) (u3_sk (by lia) (by lia) (by lia) (by lia) (fun _ => by lia) (fun _ => by lia) (by lia) (by lia)),
         by rw [hdi]; exact addr_add _ _ _⟩
     · exact hm
-    · omega
+    · lia
 
 set_option maxHeartbeats 4000000 in
 theorem r_h1_sk {k : Nat} (hk : XInfixAt skipCode k) (x : LineArgs) (R : SepProp) (ra : Int64)
@@ -618,18 +618,18 @@ theorem r_h1_sk {k : Nat} (hk : XInfixAt skipCode k) (x : LineArgs) (R : SepProp
   have hL64 : x.L.length < 2 ^ 64 := hli.2
   have hv : v < 4096 := by
     have h1 := hx.2
-    have h2 : 16 ^ j ≤ 16 ^ 3 := Nat.pow_le_pow_right (by decide) (by omega)
+    have h2 : 16 ^ j ≤ 16 ^ 3 := Nat.pow_le_pow_right (by decide) (by lia)
     have h3 : (16 : Nat) ^ 3 = 4096 := rfl
-    omega
+    lia
   have r0 := rd_at (Q := s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec ∗ x.p ↦ᵣ x.L ∗ R) (addr := s.regs.rdi.toBitVec)
-    (i + 2 + j) .W8 (by xent) (by simp only [Width.bytes]; omega) hdi
+    (i + 2 + j) .W8 (by xent) (by simp only [Width.bytes]; lia) hdi
   have r1 := rd_at (Q := s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec ∗ x.p ↦ᵣ x.L ∗ R) (addr := (s.regs.rdi.toBitVec + 1#64))
-    (i + 2 + j + 1) .W8 (by xent) (by simp only [Width.bytes]; omega) (by rw [hdi]; exact addr_add _ _ 1)
+    (i + 2 + j + 1) .W8 (by xent) (by simp only [Width.bytes]; lia) (by rw [hdi]; exact addr_add _ _ 1)
   have r2 := rd_at (Q := s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec ∗ x.p ↦ᵣ x.L ∗ R) (addr := (s.regs.rdi.toBitVec + 2#64))
-    (i + 2 + j + 2) .W8 (by xent) (by simp only [Width.bytes]; omega) (by rw [hdi]; exact addr_add _ _ 2)
-  rw [show Width.W8.bytes = 1 from rfl, Key.load8 x.L (i + 2 + j) (by omega)] at r0
-  rw [show Width.W8.bytes = 1 from rfl, Key.load8 x.L (i + 2 + j + 1) (by omega)] at r1
-  rw [show Width.W8.bytes = 1 from rfl, Key.load8 x.L (i + 2 + j + 2) (by omega)] at r2
+    (i + 2 + j + 2) .W8 (by xent) (by simp only [Width.bytes]; lia) (by rw [hdi]; exact addr_add _ _ 2)
+  rw [show Width.W8.bytes = 1 from rfl, Key.load8 x.L (i + 2 + j) (by lia)] at r0
+  rw [show Width.W8.bytes = 1 from rfl, Key.load8 x.L (i + 2 + j + 1) (by lia)] at r1
+  rw [show Width.W8.bytes = 1 from rfl, Key.load8 x.L (i + 2 + j + 2) (by lia)] at r2
   generalize hb0 : x.L.getD (i + 2 + j) 0#8 = b0 at r0
   generalize hb1 : x.L.getD (i + 2 + j + 1) 0#8 = b1 at r1
   generalize hb2 : x.L.getD (i + 2 + j + 2) 0#8 = b2 at r2
@@ -637,7 +637,7 @@ theorem r_h1_sk {k : Nat} (hk : XInfixAt skipCode k) (x : LineArgs) (R : SepProp
   have l1 : b1.toNat < 256 := b1.isLt
   have l2 : b2.toNat < 256 := b2.isLt
   have hrd : X86WP.RdOK s.regs.rdi.toBitVec (x.L.length - (i + 2 + j)) :=
-    rd_from_sk hrL hdi (by omega) (by omega)
+    rd_from_sk hrL hdi (by lia) (by lia)
   xrun hk
   all_goals try (xend; exact rej_sk hm hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hdf hkept)
   all_goals
@@ -646,100 +646,100 @@ theorem r_h1_sk {k : Nat} (hk : XInfixAt skipCode k) (x : LineArgs) (R : SepProp
          obtain ⟨d, hdE, hdx, hd16, hd10⟩ := hexd_sk b0 hD)
       | (have hD : (5#32).ult ((BitVec.setWidth 32 b0 ||| 32#32) - 97#32) = false := by assumption
          obtain ⟨d, hdE, hdx, hd16, hd10⟩ := hexl_sk b0 hD)
-    have e1 := Key.sw32_ofNat64 v (by omega)
-    have e2 := Key.sw32_ofNat64 (4 - j) (by omega)
+    have e1 := Key.sw32_ofNat64 v (by lia)
+    have e2 := Key.sw32_ofNat64 (4 - j) (by lia)
     have e3 := acc_sk v d hv hd16
     cnd_sk [hdE, hcx, hr8, e1, e2, e3]
   ·
     xcut (.h1 i (j + 1) (v * 16 + d))
-    · refine ⟨hc, hinv, ?_, by omega, hesc, hexSk_step hx (show i + 2 + j < x.L.length by omega) hb0 hdx, ?_,
-        sw64_ofNat_sk _ (by omega), dec3_sk j (by omega)⟩
-      · exact nolf1_sk (p := i + 2 + j) hnolf (by omega) hb0 hd10
+    · refine ⟨hc, hinv, ?_, by lia, hesc, hexSk_step hx (show i + 2 + j < x.L.length by lia) hb0 hdx, ?_,
+        sw64_ofNat_sk _ (by lia), dec3_sk j (by lia)⟩
+      · exact nolf1_sk (p := i + 2 + j) hnolf (by lia) hb0 hd10
       · rw [hdi, addr_add, Nat.add_assoc (i + 2) j 1]
     · exact hm
-    · omega
+    · lia
   ·
-    obtain rfl : j = 3 := by omega
+    obtain rfl : j = 3 := by lia
     rw [next_lab_sk hk]
     xcut (.next (i + 6))
-    · refine ⟨hc, invSk_step' hinv ?_ (bmp_char_sk hesc (hexSk_step hx (by omega) hb0 hdx) (by omega) (by omega)),
+    · refine ⟨hc, invSk_step' hinv ?_ (bmp_char_sk hesc (hexSk_step hx (by lia) hb0 hdx) (by lia) (by lia)),
         ?_⟩
-      · have h := nolf1_sk hnolf (by omega) hb0 hd10
-        rwa [show i + 2 + 3 + 1 = i + 6 by omega] at h
+      · have h := nolf1_sk hnolf (by lia) hb0 hd10
+        rwa [show i + 2 + 3 + 1 = i + 6 by lia] at h
       · rw [hdi, addr_add]
     · exact hm
-    · omega
+    · lia
   ·
-    obtain rfl : j = 3 := by omega
+    obtain rfl : j = 3 := by lia
     rw [next_lab_sk hk]
     xcut (.next (i + 6))
-    · refine ⟨hc, invSk_step' hinv ?_ (bmp_char_sk hesc (hexSk_step hx (by omega) hb0 hdx) (by omega) (by omega)),
+    · refine ⟨hc, invSk_step' hinv ?_ (bmp_char_sk hesc (hexSk_step hx (by lia) hb0 hdx) (by lia) (by lia)),
         ?_⟩
-      · have h := nolf1_sk hnolf (by omega) hb0 hd10
-        rwa [show i + 2 + 3 + 1 = i + 6 by omega] at h
+      · have h := nolf1_sk hnolf (by lia) hb0 hd10
+        rwa [show i + 2 + 3 + 1 = i + 6 by lia] at h
       · rw [hdi, addr_add]
     · exact hm
-    · omega
+    · lia
   ·
-    obtain rfl : j = 3 := by omega
+    obtain rfl : j = 3 := by lia
     xcut (.h2 i (v * 16 + d) 0 0)
-    · refine ⟨hc, hinv, ?_, by first | omega | trivial, hesc, hexSk_step hx (by omega) hb0 hdx, by omega, by omega,
+    · refine ⟨hc, hinv, ?_, by first | lia | trivial, hesc, hexSk_step hx (by lia) hb0 hdx, by lia, by lia,
         ⟨?_, ?_⟩, hexSk_zero _ _, ?_, by first | rfl | trivial, by first | rfl | trivial⟩
-      · have h1 := nolf1_sk hnolf (by omega) hb0 hd10
-        have h2 := nolf1_sk h1 (by omega) hb1 (by omega)
-        have h3 := nolf1_sk h2 (b := b2) (by omega)
-          (by rw [show i + 2 + 3 + 1 + 1 = i + 2 + 3 + 2 by omega]; exact hb2) (by omega)
-        rwa [show i + 2 + 3 + 1 + 1 + 1 = i + 8 + 0 by omega] at h3
-      · rw [show i + 6 = i + 2 + 3 + 1 by omega, hb1]; exact eq8_sk (by omega) (by omega)
-      · rw [show i + 6 + 1 = i + 2 + 3 + 2 by omega, hb2]; exact eq8_sk (by omega) (by omega)
+      · have h1 := nolf1_sk hnolf (by lia) hb0 hd10
+        have h2 := nolf1_sk h1 (by lia) hb1 (by lia)
+        have h3 := nolf1_sk h2 (b := b2) (by lia)
+          (by rw [show i + 2 + 3 + 1 + 1 = i + 2 + 3 + 2 by lia]; exact hb2) (by lia)
+        rwa [show i + 2 + 3 + 1 + 1 + 1 = i + 8 + 0 by lia] at h3
+      · rw [show i + 6 = i + 2 + 3 + 1 by lia, hb1]; exact eq8_sk (by lia) (by lia)
+      · rw [show i + 6 + 1 = i + 2 + 3 + 2 by lia, hb2]; exact eq8_sk (by lia) (by lia)
       · rw [hdi, addr_add]
     · exact hm
-    · omega
+    · lia
   ·
     xcut (.h1 i (j + 1) (v * 16 + d))
-    · refine ⟨hc, hinv, ?_, by omega, hesc, hexSk_step hx (show i + 2 + j < x.L.length by omega) hb0 hdx, ?_,
-        sw64_ofNat_sk _ (by omega), dec3_sk j (by omega)⟩
-      · exact nolf1_sk (p := i + 2 + j) hnolf (by omega) hb0 hd10
+    · refine ⟨hc, hinv, ?_, by lia, hesc, hexSk_step hx (show i + 2 + j < x.L.length by lia) hb0 hdx, ?_,
+        sw64_ofNat_sk _ (by lia), dec3_sk j (by lia)⟩
+      · exact nolf1_sk (p := i + 2 + j) hnolf (by lia) hb0 hd10
       · rw [hdi, addr_add, Nat.add_assoc (i + 2) j 1]
     · exact hm
-    · omega
+    · lia
   ·
-    obtain rfl : j = 3 := by omega
+    obtain rfl : j = 3 := by lia
     rw [next_lab_sk hk]
     xcut (.next (i + 6))
-    · refine ⟨hc, invSk_step' hinv ?_ (bmp_char_sk hesc (hexSk_step hx (by omega) hb0 hdx) (by omega) (by omega)),
+    · refine ⟨hc, invSk_step' hinv ?_ (bmp_char_sk hesc (hexSk_step hx (by lia) hb0 hdx) (by lia) (by lia)),
         ?_⟩
-      · have h := nolf1_sk hnolf (by omega) hb0 hd10
-        rwa [show i + 2 + 3 + 1 = i + 6 by omega] at h
+      · have h := nolf1_sk hnolf (by lia) hb0 hd10
+        rwa [show i + 2 + 3 + 1 = i + 6 by lia] at h
       · rw [hdi, addr_add]
     · exact hm
-    · omega
+    · lia
   ·
-    obtain rfl : j = 3 := by omega
+    obtain rfl : j = 3 := by lia
     rw [next_lab_sk hk]
     xcut (.next (i + 6))
-    · refine ⟨hc, invSk_step' hinv ?_ (bmp_char_sk hesc (hexSk_step hx (by omega) hb0 hdx) (by omega) (by omega)),
+    · refine ⟨hc, invSk_step' hinv ?_ (bmp_char_sk hesc (hexSk_step hx (by lia) hb0 hdx) (by lia) (by lia)),
         ?_⟩
-      · have h := nolf1_sk hnolf (by omega) hb0 hd10
-        rwa [show i + 2 + 3 + 1 = i + 6 by omega] at h
+      · have h := nolf1_sk hnolf (by lia) hb0 hd10
+        rwa [show i + 2 + 3 + 1 = i + 6 by lia] at h
       · rw [hdi, addr_add]
     · exact hm
-    · omega
+    · lia
   ·
-    obtain rfl : j = 3 := by omega
+    obtain rfl : j = 3 := by lia
     xcut (.h2 i (v * 16 + d) 0 0)
-    · refine ⟨hc, hinv, ?_, by first | omega | trivial, hesc, hexSk_step hx (by omega) hb0 hdx, by omega, by omega,
+    · refine ⟨hc, hinv, ?_, by first | lia | trivial, hesc, hexSk_step hx (by lia) hb0 hdx, by lia, by lia,
         ⟨?_, ?_⟩, hexSk_zero _ _, ?_, by first | rfl | trivial, by first | rfl | trivial⟩
-      · have h1 := nolf1_sk hnolf (by omega) hb0 hd10
-        have h2 := nolf1_sk h1 (by omega) hb1 (by omega)
-        have h3 := nolf1_sk h2 (b := b2) (by omega)
-          (by rw [show i + 2 + 3 + 1 + 1 = i + 2 + 3 + 2 by omega]; exact hb2) (by omega)
-        rwa [show i + 2 + 3 + 1 + 1 + 1 = i + 8 + 0 by omega] at h3
-      · rw [show i + 6 = i + 2 + 3 + 1 by omega, hb1]; exact eq8_sk (by omega) (by omega)
-      · rw [show i + 6 + 1 = i + 2 + 3 + 2 by omega, hb2]; exact eq8_sk (by omega) (by omega)
+      · have h1 := nolf1_sk hnolf (by lia) hb0 hd10
+        have h2 := nolf1_sk h1 (by lia) hb1 (by lia)
+        have h3 := nolf1_sk h2 (b := b2) (by lia)
+          (by rw [show i + 2 + 3 + 1 + 1 = i + 2 + 3 + 2 by lia]; exact hb2) (by lia)
+        rwa [show i + 2 + 3 + 1 + 1 + 1 = i + 8 + 0 by lia] at h3
+      · rw [show i + 6 = i + 2 + 3 + 1 by lia, hb1]; exact eq8_sk (by lia) (by lia)
+      · rw [show i + 6 + 1 = i + 2 + 3 + 2 by lia, hb2]; exact eq8_sk (by lia) (by lia)
       · rw [hdi, addr_add]
     · exact hm
-    · omega
+    · lia
 
 set_option maxHeartbeats 4000000 in
 theorem r_h2_sk {k : Nat} (hk : XInfixAt skipCode k) (x : LineArgs) (R : SepProp) (ra : Int64)
@@ -753,16 +753,16 @@ theorem r_h2_sk {k : Nat} (hk : XInfixAt skipCode k) (x : LineArgs) (R : SepProp
   have hL64 : x.L.length < 2 ^ 64 := hli.2
   have hv : v < 4096 := by
     have h1 := hx2.2
-    have h2 : 16 ^ j ≤ 16 ^ 3 := Nat.pow_le_pow_right (by decide) (by omega)
+    have h2 : 16 ^ j ≤ 16 ^ 3 := Nat.pow_le_pow_right (by decide) (by lia)
     have h3 : (16 : Nat) ^ 3 = 4096 := rfl
-    omega
+    lia
   have r0 := rd_at (Q := s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec ∗ x.p ↦ᵣ x.L ∗ R) (addr := s.regs.rdi.toBitVec)
-    (i + 8 + j) .W8 (by xent) (by simp only [Width.bytes]; omega) hdi
-  rw [show Width.W8.bytes = 1 from rfl, Key.load8 x.L (i + 8 + j) (by omega)] at r0
+    (i + 8 + j) .W8 (by xent) (by simp only [Width.bytes]; lia) hdi
+  rw [show Width.W8.bytes = 1 from rfl, Key.load8 x.L (i + 8 + j) (by lia)] at r0
   generalize hb0 : x.L.getD (i + 8 + j) 0#8 = b0 at r0
   have l0 : b0.toNat < 256 := b0.isLt
   have hrd : X86WP.RdOK s.regs.rdi.toBitVec (x.L.length - (i + 8 + j)) :=
-    rd_from_sk hrL hdi (by omega) (by omega)
+    rd_from_sk hrL hdi (by lia) (by lia)
   xrun hk
   all_goals try (xend; exact rej_sk hm hsaved.2.2.2.2.1 hsaved.2.2.2.2.2 hdf hkept)
   all_goals
@@ -771,56 +771,56 @@ theorem r_h2_sk {k : Nat} (hk : XInfixAt skipCode k) (x : LineArgs) (R : SepProp
          obtain ⟨d, hdE, hdx, hd16, hd10⟩ := hexd_sk b0 hD)
       | (have hD : (5#32).ult ((BitVec.setWidth 32 b0 ||| 32#32) - 97#32) = false := by assumption
          obtain ⟨d, hdE, hdx, hd16, hd10⟩ := hexl_sk b0 hD)
-    have e1 := Key.sw32_ofNat64 v (by omega)
-    have e2 := Key.sw32_ofNat64 (4 - j) (by omega)
+    have e1 := Key.sw32_ofNat64 v (by lia)
+    have e2 := Key.sw32_ofNat64 (4 - j) (by lia)
     have e3 := acc_sk v d hv hd16
     cnd_sk [hdE, hcx, hr8, e1, e2, e3]
   ·
     xcut (.h2 i hi (j + 1) (v * 16 + d))
-    · refine ⟨hc, hinv, ?_, by omega, hesc, hx, a1, a2, hesc2,
-        hexSk_step hx2 (show i + 8 + j < x.L.length by omega) hb0 hdx, ?_,
-        sw64_ofNat_sk _ (by omega), dec3_sk j (by omega)⟩
-      · exact nolf1_sk (p := i + 8 + j) hnolf (by omega) hb0 hd10
+    · refine ⟨hc, hinv, ?_, by lia, hesc, hx, a1, a2, hesc2,
+        hexSk_step hx2 (show i + 8 + j < x.L.length by lia) hb0 hdx, ?_,
+        sw64_ofNat_sk _ (by lia), dec3_sk j (by lia)⟩
+      · exact nolf1_sk (p := i + 8 + j) hnolf (by lia) hb0 hd10
       · rw [hdi, addr_add, Nat.add_assoc (i + 8) j 1]
     · exact hm
-    · omega
+    · lia
   ·
-    obtain rfl : j = 3 := by omega
+    obtain rfl : j = 3 := by lia
     rw [next_lab_sk hk]
     xcut (.next (i + 12))
-    · refine ⟨hc, invSk_step' hinv ?_ (pair_char_sk hesc hx a1 a2 hesc2 (hexSk_step hx2 (by omega) hb0 hdx)
-        (by omega) (by omega) (by omega)), ?_⟩
-      · have h := nolf1_sk hnolf (by omega) hb0 hd10
-        rwa [show i + 8 + 3 + 1 = i + 12 by omega] at h
+    · refine ⟨hc, invSk_step' hinv ?_ (pair_char_sk hesc hx a1 a2 hesc2 (hexSk_step hx2 (by lia) hb0 hdx)
+        (by lia) (by lia) (by lia)), ?_⟩
+      · have h := nolf1_sk hnolf (by lia) hb0 hd10
+        rwa [show i + 8 + 3 + 1 = i + 12 by lia] at h
       · rw [hdi, addr_add]
     · exact hm
-    · omega
+    · lia
   ·
     xcut (.h2 i hi (j + 1) (v * 16 + d))
-    · refine ⟨hc, hinv, ?_, by omega, hesc, hx, a1, a2, hesc2,
-        hexSk_step hx2 (show i + 8 + j < x.L.length by omega) hb0 hdx, ?_,
-        sw64_ofNat_sk _ (by omega), dec3_sk j (by omega)⟩
-      · exact nolf1_sk (p := i + 8 + j) hnolf (by omega) hb0 hd10
+    · refine ⟨hc, hinv, ?_, by lia, hesc, hx, a1, a2, hesc2,
+        hexSk_step hx2 (show i + 8 + j < x.L.length by lia) hb0 hdx, ?_,
+        sw64_ofNat_sk _ (by lia), dec3_sk j (by lia)⟩
+      · exact nolf1_sk (p := i + 8 + j) hnolf (by lia) hb0 hd10
       · rw [hdi, addr_add, Nat.add_assoc (i + 8) j 1]
     · exact hm
-    · omega
+    · lia
   ·
-    obtain rfl : j = 3 := by omega
+    obtain rfl : j = 3 := by lia
     rw [next_lab_sk hk]
     xcut (.next (i + 12))
-    · refine ⟨hc, invSk_step' hinv ?_ (pair_char_sk hesc hx a1 a2 hesc2 (hexSk_step hx2 (by omega) hb0 hdx)
-        (by omega) (by omega) (by omega)), ?_⟩
-      · have h := nolf1_sk hnolf (by omega) hb0 hd10
-        rwa [show i + 8 + 3 + 1 = i + 12 by omega] at h
+    · refine ⟨hc, invSk_step' hinv ?_ (pair_char_sk hesc hx a1 a2 hesc2 (hexSk_step hx2 (by lia) hb0 hdx)
+        (by lia) (by lia) (by lia)), ?_⟩
+      · have h := nolf1_sk hnolf (by lia) hb0 hd10
+        rwa [show i + 8 + 3 + 1 = i + 12 by lia] at h
       · rw [hdi, addr_add]
     · exact hm
-    · omega
+    · lia
 
 /-- **`pg_skip_str` meets its contract** on every host that holds its code, at every placement `k`. -/
 theorem pgSkipStr_meets_code {k : Nat} (hk : XInfixAt skipCode k) :
     skC.Meets 0 (Kraken.Labels.label! "pg_skip_str") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cutsSk x R ra t).runs_label (fun
       | .next i => r_next_sk hk x R ra t i

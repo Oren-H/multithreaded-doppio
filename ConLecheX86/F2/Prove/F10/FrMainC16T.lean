@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.F10.FrMainTextC16
 import ConLecheX86.F2.Prove.F10.FrMainTwinC16
 import ConLecheX86.F2.Prove.F10.PartTwinC
@@ -54,7 +54,7 @@ theorem frMain_meets_code' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSp
     (hstream : StreamInOK room) (hrestart : FRestart F) :
     (ConLecheX86.F2.Prove.F10.FrMainC16.Twin.frMainCT T F room H preB HK).Meets (D + 16) (Kraken.Labels.label! "fr_main") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (ConLecheX86.F2.Prove.F10.FrMainC16.Twin.cutsT room preB D x R ra t).runs_label (fun
       | .entry => ConLecheX86.F2.Prove.F10.FrMainC16.Twin.r_entry' hk D dr dp hD h48 hdr hdp hbi hrs (hpa #[]) hstream x R ra t
@@ -64,7 +64,7 @@ theorem frMain_meets_code' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSp
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk⟩ hmem
 
 theorem fr_main_meets' {T : BiTabs} {F : RestFam} {room : Room} {H : HoistSpec} {HK : H.Img → H.Img → Prop} {preB : List (BitVec 8)}
-    {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.fr_main k) {D dr dp dq : Nat} (hD : D + 16 < 2 ^ 64)
+    {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.fr_main k) {D dr dp dq : Nat} (hD : D + 16 < 2 ^ 64)
     (h48 : 48 ≤ D) (hdr : dr ≤ D) (hdp : dp ≤ D) (hdq : dq ≤ D)
     (hbi : ∀ lr, (ConLecheX86.F2.Prove.F10.BiInit.biInitLitC T lr).Meets 48 (Kraken.Labels.label! "bi_init"))
     (hrs : (ConLecheX86.F2.Prove.F1.Gap.frResetG (frV T)).Meets dr (Kraken.Labels.label! "fr_reset_ids"))

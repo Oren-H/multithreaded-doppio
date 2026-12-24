@@ -68,7 +68,7 @@ theorem pb_meets_of_regions {k : Nat} (hk : XInfixAt code k) (nd : Nat)
       (cuts T nd a R ra t).Region ((pbC T nd).Outcome 0 a R ra t) (.ty y)) :
     (pbC T nd).Meets 0 (Kraken.Labels.label! "ib_class_prefix_binders") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts T nd x R ra t).runs_label (fun
       | .entry => r_entry T hk nd hal0 x R ra t

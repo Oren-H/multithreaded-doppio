@@ -19,7 +19,7 @@ theorem u64At_lo32 (us : List (BitVec 32)) (j : Nat) : BitVec.setWidth 32 (u64At
   simp only [BitVec.toNat_setWidth, u64At]
   rw [BitVec.toNat_append_eq_mul_add]
   show ((us.getD (j + 1) 0).toNat * 2 ^ 32 + (us.getD j 0).toNat) % 2 ^ 32 = (us.getD j 0).toNat
-  omega
+  lia
 
 theorem rd_live (hwf : st.WF) (har : ArenaOK2 st ws) {h : Handle} {v : Node} (hv : st.node? h = some v) :
     1 ≤ h ∧ h + v.words ≤ ws.length ∧ ws.length ≤ 2 ^ 32 := by
@@ -29,7 +29,7 @@ theorem rd_live (hwf : st.WF) (har : ArenaOK2 st ws) {h : Handle} {v : Node} (hv
   have h4 := hwf.cap_le
   have h5 := har.len
   simp only [Handle] at *
-  omega
+  lia
 
 theorem rd_liveU (hwf : st.WF2) (har : ArenaOK2 st ws) {h : Handle} {v : Node} (hv : st.node? h = some v) :
     2 ≤ h ∧ h + v.units ≤ ws.length ∧ ws.length ≤ 2 ^ 32 := by
@@ -39,6 +39,6 @@ theorem rd_liveU (hwf : st.WF2) (har : ArenaOK2 st ws) {h : Handle} {v : Node} (
   have h4 := hwf.cap_le
   have h5 := har.len
   simp only [Handle] at *
-  omega
+  lia
 
 end ConLecheX86.F2.Prove.F10.B3

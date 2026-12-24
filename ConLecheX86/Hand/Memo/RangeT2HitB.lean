@@ -21,7 +21,7 @@ the key's (`p ≤ 6`) holds them for the miss side too. -/
 theorem miss_of_hit {m : TblImg} {Y : BitVec 64} {K : List Nat} {p : Nat} (h : Hit2 m Y K p) (hp : p ≤ 6) :
     Miss2 m Y K p m.ws2 := by
   obtain ⟨h0, h1, h2, h3, h5, h6⟩ := h
-  exact ⟨rfl, fun _ _ => rfl, fun _ => ⟨h0, h1, h2, h3⟩, h5, h6, fun h7 => absurd h7 (by omega)⟩
+  exact ⟨rfl, fun _ _ => rfl, fun _ => ⟨h0, h1, h2, h3⟩, h5, h6, fun h7 => absurd h7 (by lia)⟩
 
 omit [XHost] in
 /-- The hit side with one more key word equal. -/
@@ -31,9 +31,9 @@ theorem hit_next {m : TblImg} {Y : BitVec 64} {K : List Nat} {p : Nat} (h : Hit2
   refine ⟨h0, h1, h2, h3, fun h5' => ?_, fun h6' => ?_⟩
   · rcases hp with rfl | rfl
     · exact hw
-    · exact h5 (by omega)
+    · exact h5 (by lia)
   · rcases hp with rfl | rfl
-    · omega
+    · lia
     · exact hw
 
 end MBH
@@ -50,29 +50,29 @@ theorem r_kz6 : r_kz6_stmt := by
   have hY' := hY
   obtain ⟨hY64, hYlen⟩ := hY'
   have hw2 : WrOK x.vi.2.base2 (8 * x.vi.2.ws2.length) := htacc.2.1
-  have hY32 : (Y + 32#64).toNat = Y.toNat + 32 := T2.toNat_add_c (by omega)
-  have hY56 : (Y + 56#64).toNat = Y.toNat + 56 := T2.toNat_add_c (by omega)
-  have hr32 : RdOK (x.vi.2.base2 + Y + 32#64) 8 := RdOK.of_wr (T2.slot_wr hw2 32 (by omega))
-  have hr56 : RdOK (x.vi.2.base2 + Y + 56#64) 8 := RdOK.of_wr (T2.slot_wr hw2 56 (by omega))
+  have hY32 : (Y + 32#64).toNat = Y.toNat + 32 := T2.toNat_add_c (by lia)
+  have hY56 : (Y + 56#64).toNat = Y.toNat + 56 := T2.toNat_add_c (by lia)
+  have hr32 : RdOK (x.vi.2.base2 + Y + 32#64) 8 := RdOK.of_wr (T2.slot_wr hw2 32 (by lia))
+  have hr56 : RdOK (x.vi.2.base2 + Y + 56#64) 8 := RdOK.of_wr (T2.slot_wr hw2 56 (by lia))
   have hrR : RdOK s.regs.rsp.toBitVec 8 := by rw [hsp]; exact hrS
-  have i32 : (Y.toNat + 32) / 8 = Y.toNat / 8 + 4 := by omega
-  have i56 : (Y.toNat + 56) / 8 = Y.toNat / 8 + 7 := by omega
+  have i32 : (Y.toNat + 32) / 8 = Y.toNat / 8 + 4 := by lia
+  have i56 : (Y.toNat + 56) / 8 = Y.toNat / 8 + 7 := by lia
   refine T2.wpS_r9 hr9 ?_
   simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
   xrun hk
   ·
     xcut (.kzm6 Y x.vi.2.ws2)
     · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hk10, hY, rfl,
-        MBH.miss_of_hit hh (by omega)⟩
+        MBH.miss_of_hit hh (by lia)⟩
     · simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
   ·
     rename_i h7
     xend
-    have e32 : (Y.toNat + 32) % 8 = 0 := by omega
-    have e56 : (Y.toNat + 56) % 8 = 0 := by omega
+    have e32 : (Y.toNat + 32) % 8 = 0 := by lia
+    have e56 : (Y.toNat + 56) % 8 = 0 := by lia
     rw [e56, i56, Nat.mul_zero, BitVec.ushiftRight_zero, T2.getD0,
-      ← T2.kv_zero x t (n := 6) (by omega) (by omega) (by omega) (by omega)] at h7
+      ← T2.kv_zero x t (n := 6) (by lia) (by lia) (by lia) (by lia)] at h7
     have hres := T2.hit_res x t htok hok.wf hrdi hsat hT hY hh h7
     obtain ⟨hbx, hbp, h12', h13, h14, h15⟩ := id hsaved
     refine rng_retN x.st x.img x.vi x.top0 x.k0 x.gen x.ws x.c0 hdd ?_ hdf hsaved hkept
@@ -97,25 +97,25 @@ theorem r_kz5 : r_kz5_stmt := by
   have hY' := hY
   obtain ⟨hY64, hYlen⟩ := hY'
   have hw2 : WrOK x.vi.2.base2 (8 * x.vi.2.ws2.length) := htacc.2.1
-  have hY48 : (Y + 48#64).toNat = Y.toNat + 48 := T2.toNat_add_c (by omega)
-  have hr48 : RdOK (x.vi.2.base2 + Y + 48#64) 8 := RdOK.of_wr (T2.slot_wr hw2 48 (by omega))
-  have i48 : (Y.toNat + 48) / 8 = Y.toNat / 8 + 6 := by omega
+  have hY48 : (Y + 48#64).toNat = Y.toNat + 48 := T2.toNat_add_c (by lia)
+  have hr48 : RdOK (x.vi.2.base2 + Y + 48#64) 8 := RdOK.of_wr (T2.slot_wr hw2 48 (by lia))
+  have i48 : (Y.toNat + 48) / 8 = Y.toNat / 8 + 6 := by lia
   refine T2.wpS_r9 hr9 ?_
   simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
   xrun hk
   ·
     xcut (.kzm5 Y x.vi.2.ws2)
     · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hk8, hY, rfl,
-        MBH.miss_of_hit hh (by omega)⟩
+        MBH.miss_of_hit hh (by lia)⟩
     · simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
   ·
     rename_i h6
-    have e48 : (Y.toNat + 48) % 8 = 0 := by omega
+    have e48 : (Y.toNat + 48) % 8 = 0 := by lia
     rw [e48, i48, Nat.mul_zero, BitVec.ushiftRight_zero, T2.getD0,
-      ← T2.kv_zero x t (n := 5) (by omega) (by omega) (by omega) (by omega)] at h6
+      ← T2.kv_zero x t (n := 5) (by lia) (by lia) (by lia) (by lia)] at h6
     xcut (.kz6 Y)
-    · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, by omega, hY, rfl,
+    · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, by lia, hY, rfl,
         MBH.hit_next hh (Or.inr rfl) h6⟩
     · simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
@@ -138,22 +138,22 @@ theorem r_kc : r_kc_stmt := by
   xrun hk
   ·
     have h7 : x.vs.length = 7 := by
-      have := T2.toNat_of_eq (by assumption : s.regs.rdx.toBitVec = 7#64) (by omega)
-      omega
+      have := T2.toNat_of_eq (by assumption : s.regs.rdx.toBitVec = 7#64) (by lia)
+      lia
     xcut (.kc4 Y)
     · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hk7, hY, hr9, hh, ?_⟩
-      exact T2.one_kv x t (n := 4) (by omega) (by omega) (by omega) hT.2 (by omega)
+      exact T2.one_kv x t (n := 4) (by lia) (by lia) (by lia) hT.2 (by lia)
     · simp only [MemF, Cells, ← words32_eq]
       rw [← hsiv]
       xsep hm
   ·
     have h8 : x.vs.length ≠ 7 := by
-      have := T2.ne_of_beq (by assumption : (s.regs.rdx.toBitVec == 7#64) = false) (by omega)
-      omega
+      have := T2.ne_of_beq (by assumption : (s.regs.rdx.toBitVec == 7#64) = false) (by lia)
+      lia
     xrun hk
     xcut (.kc4 Y)
     · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hk7, hY, hr9, hh, ?_⟩
-      exact T2.u64_kv x t (n := 4) rfl (by omega) (by omega) hT.2 (by omega)
+      exact T2.u64_kv x t (n := 4) rfl (by lia) (by lia) hT.2 (by lia)
     · simp only [MemF, Cells, ← words32_eq]
       rw [← hsiv]
       xsep hm

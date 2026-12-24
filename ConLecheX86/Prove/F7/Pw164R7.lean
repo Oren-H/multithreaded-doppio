@@ -67,7 +67,7 @@ theorem lsDecodes {st : Store} (hwf : st.WF) {us : Handle} {vs : List Handle}
 theorem shr32_zero {v : BitVec 64} (h : v.toNat < 2 ^ 32) : v >>> 32 = 0#64 := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! ## The regions -/
 
@@ -80,7 +80,7 @@ set_option maxHeartbeats 4000000
 /-- The return cell may be read and written at the hot path's stack pointer. -/
 theorem ret_cell7 {lo r r' : BitVec 64} (harea : StackArea lo r) (hsp : r' = r) :
     X86WP.RdOK r' 8 ∧ X86WP.WrOK r' 8 := by
-  obtain ⟨h1, h2⟩ := harea.guard (slack := 0) (by have := harea.1; omega)
+  obtain ⟨h1, h2⟩ := harea.guard (slack := 0) (by have := harea.1; lia)
   subst hsp
   constructor
   · simpa using h1
@@ -108,7 +108,7 @@ theorem constOK_low_ne {fe : EnvV} {σ : RState} {lps : List Handle} {us h : Han
   have h0 := congrArg BitVec.toNat he
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat] at h0
   simp only [handle_eq] at hh hpos hlt
-  omega
+  lia
 
 end Regions
 

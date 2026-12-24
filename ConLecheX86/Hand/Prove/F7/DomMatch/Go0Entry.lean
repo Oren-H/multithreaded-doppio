@@ -34,8 +34,8 @@ theorem r0_go {k : Nat} (hk : XInfixAt code0 k) (hc : goC.Meets 0 (Kraken.Labels
   have hc0 := cut0_beq hok hv
   obtain ⟨htag, hfl, h1, h2, h32⟩ := live_facts2 hok hv
   obtain ⟨htagt, hflt, h1t, h2t, h32t⟩ := live_facts2 hok hvt
-  have hj : s.regs.rdi.toBitVec.toNat < x.img.us.length := by have := Node.units_pos (Node.e v); omega
-  have hjt : s.regs.rsi.toBitVec.toNat < x.img.us.length := by have := Node.units_pos (Node.e vt); omega
+  have hj : s.regs.rdi.toBitVec.toNat < x.img.us.length := by have := Node.units_pos (Node.e v); lia
+  have hjt : s.regs.rsi.toBitVec.toNat < x.img.us.length := by have := Node.units_pos (Node.e vt); lia
   have hsv : Kraken.X64.SysV.SavedRegs t s := ⟨h_bx, h_bp, h12, h13, h14, h15⟩
   have hret : ∀ {st : MachineData}, st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64 → st.df = false →
       Kraken.X64.SysV.SavedRegs t st → st.regs.r10 = t.regs.r10 → st.regs.r11 = t.regs.r11 →
@@ -103,7 +103,7 @@ theorem r0_go {k : Nat} (hk : XInfixAt code0 k) (hc : goC.Meets 0 (Kraken.Labels
        xcut .app
        · exact ⟨hAt, hd0, hft, by rw [hd0]; exact hnc, f, a, g, b, hv, hvt⟩
        · exact hmem_at hm
-       · omega)
+       · lia)
     | (
        have h5n : (BitVec.setWidth 8 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32) == 5#8) = false := by
          assumption

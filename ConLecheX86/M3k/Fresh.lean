@@ -190,6 +190,56 @@ theorem memoU_not_kept (fe : EnvV) (eager : Bool) (sl : Slot) (body : Nat → Ha
   simp only [memoU, hk]
   rfl
 
+theorem putWM_run (fe : EnvV) (eager : Bool) (c : BitVec 64) (k v : Handle) (s₀ : RState) :
+    putWM fe eager c k v s₀ =
+      if (eager || !s₀.store.resBit k) = true then
+        match s₀.freshFor fe k with
+        | some s' => .ok ((), s'.putU fe eager .whnf k v)
+        | none => .error .exhausted
+      else .ok ((), s₀.xPutW (quietAt fe c k s₀) k fun x => { x with whnfP := some v }) := by
+  show (if (eager || !s₀.store.resBit k) = true then putUM fe eager .whnf k v
+    else modify fun s => s.xPutW (quietAt fe c k s) k fun x => { x with whnfP := some v } : RM Unit) s₀ = _
+  cases h : (eager || !s₀.store.resBit k)
+  · rfl
+  · exact putUM_run fe eager .whnf k v s₀
+
+theorem memoW_run (fe : EnvV) (eager : Bool) (body : Nat → Handle → RM Handle) (d : Nat) (i : Handle) (s₀ : RState) :
+    memoW fe eager body d i s₀ =
+      match probeVal fe eager .whnf i s₀ with
+      | some r => .ok (r, s₀)
+      | none =>
+        match body d i s₀ with
+        | .ok (r, s₁) =>
+          if (eager || !s₁.store.resBit i) = true then
+            match s₁.freshFor fe i with
+            | some s₂ => .ok (r, s₂.putU fe eager .whnf i r)
+            | none => .error .exhausted
+          else .ok (r, s₁.xPutW (quietAt fe s₀.hm.w.deepSeen i s₁) i fun x => { x with whnfP := some r })
+        | .error e => .error e := by
+  show StateT.bind (probeU fe eager .whnf i) (fun o => match o with
+        | some r => pure r
+        | none => StateT.bind get fun s => StateT.bind (body d i) fun r =>
+            StateT.bind (putWM fe eager s.hm.w.deepSeen i r) fun _ => pure r) s₀ = _
+  unfold StateT.bind
+  rw [probeU_run]
+  dsimp only
+  cases probeVal fe eager .whnf i s₀ with
+  | some r => rfl
+  | none =>
+    show StateT.bind (body d i) (fun r => StateT.bind (putWM fe eager s₀.hm.w.deepSeen i r) fun _ => pure r) s₀ = _
+    unfold StateT.bind
+    cases body d i s₀ with
+    | error e => rfl
+    | ok p =>
+      obtain ⟨r, s₁⟩ := p
+      show StateT.bind (putWM fe eager s₀.hm.w.deepSeen i r) (fun _ => pure r) s₁ = _
+      unfold StateT.bind
+      rw [putWM_run]
+      by_cases hc : (eager || !s₁.store.resBit i) = true
+      · rw [ite_eq_left hc]; dsimp only; rw [ite_eq_left hc]
+        cases s₁.freshFor fe i <;> rfl
+      · rw [ite_eq_right hc]; dsimp only; rw [ite_eq_right hc]; rfl
+
 /-- **The defeq probe's answer** at a state: the lasting entries; on a miss in a phase, unless both keys' R bits are
 set, the entries of the current generation. -/
 @[expose] def probeBVal (fe : EnvV) (eager : Bool) (a b : Handle) (s : RState) : Option Bool :=
@@ -336,6 +386,44 @@ theorem memoU_stepS (henv : EnvWF env) {eager : Bool} {sl : Slot}
         · rw [RState.store_putU]; exact hx₁.trans hx₂
         · rw [RState.store_putU]; exact ⟨v, hv₂, hwv, hrun⟩
 
+theorem memoW_stepS (henv : EnvWF env) {eager : Bool} {body : Nat → Handle → RM Handle} (hbody : BodySpecS P env fe eager .whnf body) :
+    BodySpec P env fe (memoW fe eager body) (Slot.whnf.op eager env) := by
+  intro s₀ d i e hs hi hw
+  have hU := memoU_stepS henv hbody s₀ d i e hs hi hw
+  refine triple_iff_run.mpr fun r s' hr => ?_
+  have hk : Slot.whnf.kept eager = true := by cases eager <;> rfl
+  rw [memoW_run fe eager body d i s₀] at hr
+  have hU' := triple_iff_run.mp hU r s'
+  rw [memoU_run fe eager .whnf body d i s₀ hk] at hU'
+  cases hp : probeVal fe eager .whnf i s₀ with
+  | some r₀ =>
+    rw [hp] at hr hU'
+    exact hU' hr
+  | none =>
+    rw [hp] at hr hU'
+    dsimp only at hr hU'
+    cases hb₁ : body d i s₀ with
+    | error x => rw [hb₁] at hr; cases hr
+    | ok p =>
+      obtain ⟨r₁, s₁⟩ := p
+      rw [hb₁] at hr hU'
+      dsimp only at hr hU'
+      by_cases hc : (eager || !s₁.store.resBit i) = true
+      · rw [ite_eq_left hc] at hr
+        exact hU' hr
+      ·
+        rw [ite_eq_right hc] at hr
+        simp only [Except.ok.injEq, Prod.mk.injEq] at hr
+        obtain ⟨rfl, rfl⟩ := hr
+        have hc' : eager = false ∧ s₁.store.resBit i = true := by revert hc; cases eager <;> cases s₁.store.resBit i <;> simp
+        obtain ⟨rfl, hbit⟩ := hc'
+        obtain ⟨hs₁, hx₁, ⟨v, hv, hwv, hrun⟩, hct⟩ := triple_iff_run.mp (hbody s₀ d i e hs hi hw) r₁ s₁ hb₁
+        have hi₁ : s₁.store.decodeE i = some e := decodeE_ext hx₁ hi
+        refine ⟨hs₁.xPutW henv _ hbit hi₁ hv hw (fun d' hd' => ?_) hct, ?_, ?_⟩
+        · rw [Slot.depth_inv henv .whnf hd' hw.to_wscopedB]; exact hrun
+        · rw [RState.xPutW_store]; exact hx₁
+        · rw [RState.xPutW_store]; exact ⟨v, hv, hwv, hrun⟩
+
 /-- The same at a slot that asks nothing beside the answer. -/
 theorem memoU_step (henv : EnvWF env) {eager : Bool} {sl : Slot} {body : Nat → Handle → RM Handle} (hbody : BodySpec P env fe body (sl.op eager env))
     (hsl : sl ≠ .whnf := by decide) : BodySpec P env fe (memoU fe eager sl body) (sl.op eager env) := memoU_stepS henv (hbody.slot hsl)
@@ -432,7 +520,7 @@ theorem whnfSlot_step (henv : EnvWF env) {eager : Bool} {body : Nat → Handle �
     (hbody : BodySpecS P env fe eager .whnf body) :
     BodySpec P env fe (fun d i => do
         if (← get).store.isWhnfEasy i then pure i
-        else memoU fe eager .whnf body d i) (whnf .verified eager env) := by
+        else memoW fe eager body d i) (whnf .verified eager env) := by
   intro s₀ d i e hs hi hw
   refine triple_iff_run.mpr fun r s' hr => ?_
   simp only [bind, StateT.bind, get, getThe, MonadStateOf.get, StateT.get, pure, Except.pure,
@@ -444,7 +532,7 @@ theorem whnfSlot_step (henv : EnvWF env) {eager : Bool} {body : Nat → Handle �
     have heasy := Store.isWhnfEasy_decodeE hi he
     exact ⟨hs, Store.Ext.refl _, e, hi, hw, Cached.whnf_easy (mode := .verified) (eager := eager)
       (env := env) (d := d) heasy⟩
-  · exact triple_iff_run.mp (memoU_stepS henv (sl := .whnf) hbody s₀ d i e hs hi hw) r s' hr
+  · exact triple_iff_run.mp (memoW_stepS henv hbody s₀ d i e hs hi hw) r s' hr
 
 /-! ## The chain store with the refresh (the machine's `kr_wcore_put` per key) -/
 

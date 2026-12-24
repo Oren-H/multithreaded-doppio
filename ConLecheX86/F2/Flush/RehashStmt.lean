@@ -149,12 +149,12 @@ theorem NodesImgOK2.kept [XHost] {B S : BitVec 64} {st : Store} {img : StoreImg2
   have ht := hok.wf2.top_le
   have hc := hok.wf2.cap_le
   have hu := units_long ent.node
-  have w : ∀ o n, o + n ≤ 4 * ent.node.units → WrOK (B + BitVec.ofNat 64 (4 * g + o)) n := fun o n ho => h.at (by omega) (by omega) (by omega)
+  have w : ∀ o n, o + n ≤ 4 * ent.node.units → WrOK (B + BitVec.ofNat 64 (4 * g + o)) n := fun o n ho => h.at (by lia) (by lia) (by lia)
   generalize ent.node = v at hu w
   cases v with
-  | e x => cases x <;> first | exact w 1 1 (by simp only at hu; omega) | exact ⟨w 1 1 (by simp only at hu; omega), w 16 _ (by simp only at hu; omega)⟩
-  | l x => exact w 16 4 (by simp only at hu; omega)
-  | n x => exact w 16 4 (by simp only at hu; omega)
+  | e x => cases x <;> first | exact w 1 1 (by simp only at hu; lia) | exact ⟨w 1 1 (by simp only at hu; lia), w 16 _ (by simp only at hu; lia)⟩
+  | l x => exact w 16 4 (by simp only at hu; lia)
+  | n x => exact w 16 4 (by simp only at hu; lia)
   | _ => trivial
 
 /-- **What `cap_rehash` needs of the store and its tables**: the nodes are right (the arena and the units that T_GEN

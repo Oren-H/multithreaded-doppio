@@ -60,7 +60,7 @@ theorem rf_meets_code {k : Nat} (hk : XInfixAt code k) (nd : Nat)
     (hdv : (dropVarsIC T nd).Meets 0 (Kraken.Labels.label! "ib_drop_vars")) :
     (recFireC T nd).Meets 0 (Kraken.Labels.label! "ib_rec_fire") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts T nd x R ra t).runs_label
     (fun

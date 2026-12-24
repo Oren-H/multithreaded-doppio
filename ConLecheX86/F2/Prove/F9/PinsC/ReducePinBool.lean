@@ -37,7 +37,7 @@ theorem region24 (r : BitVec 64) :
   rw [show (24 : Nat) = 8 + (8 + 8) from rfl, memRegion_split _ 8 _ (by decide),
     memRegion_split _ 8 _ (by decide)]
   congr 2 <;> try congr 1
-  all_goals first | rfl | bv_omega | (congr 1; bv_omega) | (congr 2; bv_omega)
+  all_goals first | rfl | ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia) | (congr 1; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) | (congr 2; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
 
 theorem pm_true_of {hs : List (BitVec 32)} {p : Nat} {cv : CValH} {n t : BitVec 32} {as : List (BitVec 32)}
     (hn : n.toNat = cv.name) (ht : t.toNat = cv.type) (hlen : as.length = cv.lps.length)
@@ -46,7 +46,7 @@ theorem pm_true_of {hs : List (BitVec 32)} {p : Nat} {cv : CValH} {n t : BitVec 
     pinMatchesM hs p cv.name cv.type cv.lps = true := by
   obtain ⟨e1, e2, e3⟩ := h
   subst e3
-  have hl : cv.lps = [] := List.eq_nil_of_length_eq_zero (by simp at hlen; omega)
+  have hl : cv.lps = [] := List.eq_nil_of_length_eq_zero (by simp at hlen; lia)
   simp only [pinMatchesM, hslots, hcnt, List.range_zero, List.map_nil, hl, and_true, decide_eq_true_eq]
   exact ⟨by rw [← hn, e1]; rfl, by rw [← ht, e2]; rfl⟩
 
@@ -75,7 +75,7 @@ theorem rp_b_true {b : Bool} {r : BitVec 64} (h : r = if b then 1#64 else 0#64)
 theorem rp_zext_v {v : Nat} (hv : v < 2 ^ 32) :
     BitVec.setWidth 64 (BitVec.setWidth 32 (BitVec.ofNat 64 v)) = BitVec.ofNat 64 v := by
   apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
 
 theorem rp_node_of_decodeE {st : Store} {h : Handle} {e : Expr} (hd : st.decodeE h = some e) :
     ∃ v, st.node? h = some (.e v) := by
@@ -146,7 +146,7 @@ theorem rp_lps_addr (w : BitVec 64) :
   have hlt := w.isLt
   simp only [BitVec.toNat_shiftLeft, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, fld,
     Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow]
-  omega
+  lia
 
 section Regions
 

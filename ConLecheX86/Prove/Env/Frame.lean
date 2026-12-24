@@ -10,7 +10,7 @@ namespace ConLecheX86.Prove.Env
 def AgreeBelow (ws ws' : List (BitVec 64)) (lim : Nat) : Prop := ∀ j, j < lim → ws'.getD j 0 = ws.getD j 0
 
 theorem AgreeBelow.mono {ws ws' : List (BitVec 64)} {lim lim' : Nat} (h : AgreeBelow ws ws' lim')
-    (hl : lim ≤ lim') : AgreeBelow ws ws' lim := fun j hj => h j (by omega)
+    (hl : lim ≤ lim') : AgreeBelow ws ws' lim := fun j hj => h j (by lia)
 
 theorem u32At_frame {ws ws' : List (BitVec 64)} {lim p m : Nat} (h : AgreeBelow ws ws' lim)
     (hb : p + m / 2 < lim) : u32At ws' p m = u32At ws p m := by
@@ -20,9 +20,9 @@ theorem ListAt.frame {ws ws' : List (BitVec 64)} {lim p : Nat} {hs : List Nat} (
     (h : AgreeBelow ws ws' lim) : ListAt ws' lim p hs := by
   obtain ⟨hb, hc, he⟩ := hl
   refine ⟨hb, ?_, ?_⟩
-  · rw [u32At_frame h (by unfold listWords at hb; omega)]; exact hc
+  · rw [u32At_frame h (by unfold listWords at hb; lia)]; exact hc
   · intro i hi
-    rw [u32At_frame h (by unfold listWords at hb; omega)]; exact he i hi
+    rw [u32At_frame h (by unfold listWords at hb; lia)]; exact he i hi
 
 theorem FireAt.frame {ws ws' : List (BitVec 64)} {lim f : Nat} {fi : RecRuleFireH} (hf : FireAt ws lim f fi)
     (h : AgreeBelow ws ws' lim) : FireAt ws' lim f fi := by
@@ -31,29 +31,29 @@ theorem FireAt.frame {ws ws' : List (BitVec 64)} {lim f : Nat} {fi : RecRuleFire
   | levels lvls =>
     obtain ⟨h0, hb, hk, hn, hl⟩ := hf
     refine ⟨h0, hb, ?_, ?_, ?_⟩
-    · rw [h f (by omega)]; exact hk
-    · rw [h f (by omega)]; exact hn
-    · intro i hi; rw [u32At_frame h (by omega)]; exact hl i hi
+    · rw [h f (by lia)]; exact hk
+    · rw [h f (by lia)]; exact hn
+    · intro i hi; rw [u32At_frame h (by lia)]; exact hl i hi
   | nested lvls pins =>
     obtain ⟨h0, hb, hk, hn, hl, hp⟩ := hf
     refine ⟨h0, hb, ?_, ?_, ?_, hp.frame h⟩
-    · rw [h f (by omega)]; exact hk
-    · rw [h f (by omega)]; exact hn
-    · intro i hi; rw [u32At_frame h (by omega)]; exact hl i hi
+    · rw [h f (by lia)]; exact hk
+    · rw [h f (by lia)]; exact hn
+    · intro i hi; rw [u32At_frame h (by lia)]; exact hl i hi
 
 theorem RuleAt.frame {ws ws' : List (BitVec 64)} {lim r : Nat} {rl : RecRuleH} (hr : RuleAt ws lim r rl)
     (h : AgreeBelow ws ws' lim) : RuleAt ws' lim r rl := by
   obtain ⟨hb, h1, h2, h3, h4⟩ := hr
-  have e0 := h r (by omega)
-  have e1 := h (r + 1) (by omega)
+  have e0 := h r (by lia)
+  have e1 := h (r + 1) (by lia)
   exact ⟨hb, e0 ▸ h1, e0 ▸ h2, e1 ▸ h3, e1 ▸ h4.frame h⟩
 
 theorem KindAt.frame {ws ws' : List (BitVec 64)} {lim o : Nat} {c : CInfoH} (hk : KindAt ws lim o c)
     (hb : o + 6 ≤ lim) (h : AgreeBelow ws ws' lim) : KindAt ws' lim o c := by
-  have e0 := h o (by omega)
-  have e2 := h (o + 2) (by omega)
-  have e3 := h (o + 3) (by omega)
-  have e4 := h (o + 4) (by omega)
+  have e0 := h o (by lia)
+  have e2 := h (o + 2) (by lia)
+  have e3 := h (o + 3) (by lia)
+  have e4 := h (o + 4) (by lia)
   cases c with
   | axiomInfo v => unfold KindAt at hk ⊢; rw [e0]; exact hk
   | thmInfo v => unfold KindAt at hk ⊢; rw [e0]; exact hk
@@ -76,26 +76,26 @@ theorem KindAt.frame {ws ws' : List (BitVec 64)} {lim o : Nat} {c : CInfoH} (hk 
 theorem CRecOK.frame {ws ws' : List (BitVec 64)} {lim o : Nat} {c : CInfoH} (hc : CRecOK ws lim o c)
     (h : AgreeBelow ws ws' lim) : CRecOK ws' lim o c := by
   obtain ⟨hb, h1, h2, h3, h4⟩ := hc
-  have e1 := h (o + 1) (by omega)
-  have e2 := h (o + 2) (by omega)
+  have e1 := h (o + 1) (by lia)
+  have e2 := h (o + 2) (by lia)
   exact ⟨hb, e1 ▸ h1, e1 ▸ h2.frame h, e2 ▸ h3, h4.frame hb h⟩
 
 /-- A CREC stays one under a larger bound (the area's top only grows). -/
 theorem ListAt.mono {ws : List (BitVec 64)} {lim lim' p : Nat} {hs : List Nat} (hl : ListAt ws lim p hs)
-    (hle : lim ≤ lim') : ListAt ws lim' p hs := ⟨by have := hl.1; omega, hl.2.1, hl.2.2⟩
+    (hle : lim ≤ lim') : ListAt ws lim' p hs := ⟨by have := hl.1; lia, hl.2.1, hl.2.2⟩
 
 theorem FireAt.mono {ws : List (BitVec 64)} {lim lim' f : Nat} {fi : RecRuleFireH} (hf : FireAt ws lim f fi)
     (hle : lim ≤ lim') : FireAt ws lim' f fi := by
   cases fi with
   | plain => exact hf
-  | levels lvls => exact ⟨hf.1, by have := hf.2.1; omega, hf.2.2⟩
+  | levels lvls => exact ⟨hf.1, by have := hf.2.1; lia, hf.2.2⟩
   | nested lvls pins =>
     obtain ⟨h0, hb, hk, hn, hl, hp⟩ := hf
-    exact ⟨h0, by omega, hk, hn, hl, hp.mono hle⟩
+    exact ⟨h0, by lia, hk, hn, hl, hp.mono hle⟩
 
 theorem RuleAt.mono {ws : List (BitVec 64)} {lim lim' r : Nat} {rl : RecRuleH} (hr : RuleAt ws lim r rl)
     (hle : lim ≤ lim') : RuleAt ws lim' r rl :=
-  ⟨by have := hr.1; omega, hr.2.1, hr.2.2.1, hr.2.2.2.1, hr.2.2.2.2.mono hle⟩
+  ⟨by have := hr.1; lia, hr.2.1, hr.2.2.1, hr.2.2.2.1, hr.2.2.2.2.mono hle⟩
 
 theorem KindAt.mono {ws : List (BitVec 64)} {lim lim' o : Nat} {c : CInfoH} (hk : KindAt ws lim o c)
     (hle : lim ≤ lim') : KindAt ws lim' o c := by
@@ -113,15 +113,15 @@ theorem KindAt.mono {ws : List (BitVec 64)} {lim lim' o : Nat} {c : CInfoH} (hk 
 
 theorem CRecOK.mono {ws : List (BitVec 64)} {lim lim' o : Nat} {c : CInfoH} (hc : CRecOK ws lim o c)
     (hle : lim ≤ lim') : CRecOK ws lim' o c :=
-  ⟨by have := hc.1; omega, hc.2.1, hc.2.2.1.mono hle, hc.2.2.2.1, hc.2.2.2.2.mono hle⟩
+  ⟨by have := hc.1; lia, hc.2.1, hc.2.2.1.mono hle, hc.2.2.2.1, hc.2.2.2.2.mono hle⟩
 
 /-- **A projection table is kept by any change of words at or above its end.** -/
 theorem tableAt_frame {ws ws' : List (BitVec 64)} {lim p : Nat} (c : CInfoH)
     (hb : p + tableWords (fld (ws.getD p 0) 32 32) ≤ lim) (h : AgreeBelow ws ws' lim) :
     tableAt ws' p c = tableAt ws p c := by
   unfold tableWords at hb
-  have e0 := h p (by omega)
-  have e1 := h (p + 1) (by omega)
+  have e0 := h p (by lia)
+  have e1 := h (p + 1) (by lia)
   unfold tableAt
   rw [e0, e1]
   congr 1
@@ -130,6 +130,6 @@ theorem tableAt_frame {ws ws' : List (BitVec 64)} {lim p : Nat} (c : CInfoH)
   · intro i hi _
     simp only [Array.getElem_ofFn]
     simp only [Array.size_ofFn] at hi
-    exact u32At_frame h (by omega)
+    exact u32At_frame h (by lia)
 
 end ConLecheX86.Prove.Env

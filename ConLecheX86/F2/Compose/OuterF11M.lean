@@ -64,8 +64,8 @@ def outer (M : LMap) : F2.Prove.F9.IfaceWhole.Outer L2 where
 
 theorem ibRoomAcc_of_wr {M : LMap} {S : BitVec 64} {o : IbG}
     (h : WrOK S 4096) (hR : WrOK (S + BitVec.ofNat 64 M.ib) M.cIb) (ha : IbAt M S o) (hp : IbPure M o) : IbRoomAcc S o.rb o.rl := by
-  refine ⟨RdOK.of_wr (h.sub 936 8 (by omega)), h.sub 944 8 (by omega),
-    RdOK.of_wr (h.sub 952 8 (by omega)), ?_⟩
+  refine ⟨RdOK.of_wr (h.sub 936 8 (by lia)), h.sub 944 8 (by lia),
+    RdOK.of_wr (h.sub 952 8 (by lia)), ?_⟩
   rw [hp.2.2.2, ha]
   exact hR
 

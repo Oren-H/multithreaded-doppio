@@ -43,7 +43,7 @@ theorem tag8 {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h : Na
   have hlt : tagOf (.e e) < 256 := by cases e <;> simp [tagOf]
   apply BitVec.eq_of_toNat_eq
   rw [ConLecheX86.F2.Prove.F5.Spine.tag_byte, ht, BitVec.toNat_ofNat]
-  omega
+  lia
 
 theorem not_strLit_of_tag {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h : Nat} {e : NodeE}
     (hv : st.viewE? h = some e) (ht : (BitVec.setWidth 8 (us.getD h 0#32) == 10#8) = false) :

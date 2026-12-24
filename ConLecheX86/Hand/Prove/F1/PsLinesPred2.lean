@@ -27,7 +27,7 @@ theorem bytesU_map_toBitVec (l : List UInt8) : bytesU (l.map UInt8.toBitVec) = l
 /-- `win8 pre n v` has eight bytes when `pre` has `8 - n`. -/
 theorem win8_length {pre : List UInt8} {n v : Nat} (hpre : pre.length = 8 - n) : (win8 pre n v).length = 8 := by
   simp only [win8, List.length_drop, List.length_append, PsLinesPredict.digitsN_length, hpre]
-  omega
+  lia
 
 /-- A number con-leche reads at the field `L` (`n` bytes, no LF among them, a value of at least `1`): its bytes are
 the `n` digits of `v`, and `v` has `n` digits. -/
@@ -38,24 +38,24 @@ theorem parse_digitsN {L : List (BitVec 8)} {n v : Nat}
   obtain ⟨s, hs, hst, _⟩ := ConLeche.Json.parseNumber_sound hp
   have hsplit := ConLecheX86.Prove.F1.line_drop hn (PsLinesPredict.ne_lf_of_not_mem_take hn hno)
   have hnl : n ≤ (line L).length := by
-    rw [hsplit, List.length_append, ConLecheX86.Prove.F1.bytesU_length, List.length_take]; omega
+    rw [hsplit, List.length_append, ConLecheX86.Prove.F1.bytesU_length, List.length_take]; lia
   have hsl : s.length = n := by
     have := congrArg List.length hs
     simp only [List.length_append, List.length_drop] at this
-    omega
+    lia
   have htake : s = bytesU (L.take n) := by
     have e1 : (line L).take n = s := by rw [hs, List.take_left' hsl]
     have e2 : (line L).take n = bytesU (L.take n) := by
-      rw [hsplit, List.take_left' (by rw [ConLecheX86.Prove.F1.bytesU_length, List.length_take]; omega)]
+      rw [hsplit, List.take_left' (by rw [ConLecheX86.Prove.F1.bytesU_length, List.length_take]; lia)]
     rw [← e1, e2]
   generalize hz : (v : Int) = z at hst
   cases hst with
-  | neg hi => omega
+  | neg hi => lia
   | @nonneg _ m hi =>
-    have hm : m = v := by omega
+    have hm : m = v := by lia
     subst hm
     cases hi with
-    | zero => omega
+    | zero => lia
     | @digits d ds hd1 hd2 hds =>
       have hall : ∀ c ∈ d :: ds, ConLeche.Json.IsDigit c := by
         intro c hc
@@ -66,8 +66,8 @@ theorem parse_digitsN {L : List (BitVec 8)} {n v : Nat}
       have hge := PsLinesPredict.digitsValue_ge (ds := ds) hd1
       have hdn := PsLinesPredict.digitsN_digitsValue _ (d :: ds) rfl hall
       rw [hsl] at hlt hdn
-      have hn1 : n - 1 = ds.length := by simp at hsl; omega
-      refine ⟨?_, ?_, hlt, by simp at hsl; omega⟩
+      have hn1 : n - 1 = ds.length := by simp at hsl; lia
+      refine ⟨?_, ?_, hlt, by simp at hsl; lia⟩
       · rw [← htake, hdn]
       · rw [hn1]; exact hge
 

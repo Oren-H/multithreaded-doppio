@@ -32,9 +32,9 @@ theorem roomBytes_of_words32RO :
   | v :: vs, a, hw => by
     simp only [List.length_cons] at hw
     have hlen : 4 * (v :: vs).length = 4 + 4 * vs.length := by
-      simp only [List.length_cons]; omega
-    rw [pointsToWords32RO_cons, hlen, roomBytes_split a 4 (4 * vs.length) (by omega)]
-    exact sepConj_mono (roomBytes_of_word32RO a v) (roomBytes_of_words32RO vs (a + 4#64) (by omega))
+      simp only [List.length_cons]; lia
+    rw [pointsToWords32RO_cons, hlen, roomBytes_split a 4 (4 * vs.length) (by lia)]
+    exact sepConj_mono (roomBytes_of_word32RO a v) (roomBytes_of_words32RO vs (a + 4#64) (by lia))
 
 /-- A read-only u32 list is plain read-only. -/
 theorem roPlain_words32RO : ∀ (a : BitVec 64) (vs : List (BitVec 32)), ROPlain (a ↦₃₂ᵣ* vs)

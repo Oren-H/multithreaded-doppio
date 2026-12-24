@@ -77,7 +77,7 @@ theorem meets_of_loops {k : Nat} (hk : XInfixAt PartsOfT.code k) (nd : Nat)
         (.idx tys inner fds tt args kk outI σk xk φk)) :
     (iotaPartsOfC T nd).Meets 0 (Kraken.Labels.label! "ib_iota_parts_of") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal16, hdf, _⟩ := hcall
   exact (cuts2 T nd x R ra t).runs_label
     (fun

@@ -63,12 +63,12 @@ theorem cend_r3' {room : Room} {dc : Nat} {x : RArgs V cap pre} {R : SepProp} {r
 theorem pm_lt_r3 {x : RArgs V cap pre} {p1 p2 rk1 rk2 : Nat} (hp : p1 < p2) (hp2 : p2 ≤ x.L.length)
     (hrk : rk2 < x.L.length + 2 ^ 29) : pm V cap pre x p2 rk2 < pm V cap pre x p1 rk1 := by
   unfold pm
-  have h1 : x.L.length + 1 - p1 ≥ (x.L.length + 1 - p2) + 1 := by omega
+  have h1 : x.L.length + 1 - p1 ≥ (x.L.length + 1 - p2) + 1 := by lia
   have h2 : (x.L.length + 1 - p1) * K V cap pre x ≥ ((x.L.length + 1 - p2) + 1) * K V cap pre x :=
     Nat.mul_le_mul_right _ h1
   have h3 : K V cap pre x = x.L.length + 2 ^ 29 := rfl
   rw [Nat.add_mul, Nat.one_mul] at h2
-  omega
+  lia
 
 /-- LREC's words replaced (12 of them): the image's facts kept. -/
 theorem pok_lr_r3 {x : RArgs V cap pre} {p : PState} {wi : GImg} {lr' : List (BitVec 64)}

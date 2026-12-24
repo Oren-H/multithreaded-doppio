@@ -33,12 +33,12 @@ theorem tile_le_et {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg}
     (hr : ConLecheX86.F2.Prove.Env.EnvRep st V img e) {k o : Nat} (ho : e.off[k]? = some o) : o + crecSize e.ews o ≤ e.et := by
   have ht := hr.tile k o ho
   cases h1 : e.off[k + 1]? with
-  | none => rw [h1, Option.getD_none] at ht; omega
+  | none => rw [h1, Option.getD_none] at ht; lia
   | some o' =>
     rw [h1, Option.getD_some] at ht
     have hkz : k + 1 < V.base.consts.size := by rw [← hr.off_len]; exact (List.getElem?_eq_some_iff.mp h1).1
     have hc := hr.crec (k + 1) _ o' (Array.getElem?_eq_getElem hkz) h1
     have := hc.1
-    omega
+    lia
 
 end ConLecheX86.F2.Prove.Cap16.RecInv

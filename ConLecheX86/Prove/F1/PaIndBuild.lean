@@ -53,7 +53,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
       simp only [Fr, buildC, DeclCells, IdCells, Bufs]
       rw [← h14, ← hdi]
       xsep hm
-    · show 2 ^ 60 + (x.rcs.length - 0) < 2 ^ 64; omega
+    · show 2 ^ 60 + (x.rcs.length - 0) < 2 ^ 64; lia
 
 /-- **`pa_ind_build`, the code blocks.** Placed anywhere, with `pa_lps` and `pa_push` meeting their contracts. -/
 theorem pa_ind_build_meets_code {k : Nat} (hk : XInfixAt code k)
@@ -61,7 +61,7 @@ theorem pa_ind_build_meets_code {k : Nat} (hk : XInfixAt code k)
     (hpush : PaPush.pushC.Meets 0 (Kraken.Labels.label! "pa_push")) :
     buildC.Meets 48 (Kraken.Labels.label! "pa_ind_build") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts x R ra t).runs_label (fun
       | .entry => r_entry hk x R ra t

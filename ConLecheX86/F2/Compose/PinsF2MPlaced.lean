@@ -15,11 +15,11 @@ open ConLecheX86.Prove.F9.ClCheck (Wof)
 
 namespace ConLecheX86.F2.Compose.PinsM
 
-theorem placed_qAt [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata] (k0 k1 : Nat) (a : CallArgs)
+theorem placed_qAt [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata] (k0 k1 : Nat) (a : CallArgs)
     (g : ConLecheX86.F2.Prove.F10.FrMainC16.Out
       (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a))
       (ConLecheX86.F2.Prove.F1.PgView.lineFc (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a).cStrbuf) ConLecheX86.F2.Prove.F10.HoistRoom.hoistV)
-    (hc : ConLecheX86.F2.Compose.FrPost.PostJ.FrCallJ ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata k0 k1 a)
+    (hc : ConLecheX86.F2.Compose.FrPost.PostJ.FrCallJ ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata k0 k1 a)
     (hf : ConLecheX86.F2.Compose.Supply.PostFactsT.postFactsJT (fun _ _ => true) ConLecheX86.F2.Compose.Value.prelude3 ConLecheX86.F2.Prove.F10.PrepTwinC16.hiKeep16
         (ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5.xgJ5 a) g (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a))
     (hb : ConLecheX86.F2.Prove.F10.FrMainC16.Keep.geoP (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a) (ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5.xgJ5 a).bi.vi g.vi ∧
@@ -48,11 +48,11 @@ theorem placed_qAt [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version2
   have hol : (g.ord.map (BitVec.ofNat 32)).length = g.ord.length := List.length_map _
   refine ⟨⟨hbase.1, ?_, hbase.2.1, ?_, rfl, ?_, ?_, ?_⟩, hent, hread⟩
   · show 8 * (g.wi : ConLecheX86.Prove.F1.PgView.LImg).d.dw.length ≤ _
-    rw [hdl]; omega
+    rw [hdl]; lia
   · show 8 * (g.wi : ConLecheX86.Prove.F1.PgView.LImg).d.bw.length ≤ _
     rw [hbl]; exact Nat.le_refl _
   · show 4 * (g.ord.map (BitVec.ofNat 32)).length ≤ _
-    rw [hol]; omega
+    rw [hol]; lia
   · show 4 * g.img.us.length ≤ _
     rw [hus]; exact Nat.le_refl _
   · show 8192 + 4 * g.hs.length ≤ _

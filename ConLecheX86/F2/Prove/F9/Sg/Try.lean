@@ -35,7 +35,7 @@ theorem sg_try_meets {k : Nat} (hk : XInfixAt Try.code k) (W S : BitVec 64) {T :
     (hD : (defeqDCR A).Meets 0 (Kraken.Labels.label! "defeq")) :
     (tryA A W S).Meets 0 (Kraken.Labels.label! "sg_try") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   have ha : ArgOK A W S x t := argOK A W S hargs hacc hal
   exact (cuts A W S x R ra t).runs_label

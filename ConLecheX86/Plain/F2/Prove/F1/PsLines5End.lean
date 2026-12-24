@@ -47,21 +47,21 @@ theorem z_finold {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 �
   have h9 := h0.r9
   rw [← hsz] at h9
   have htw := top_w h0.top
-  have h10 := h0.r10n (by omega) (by omega)
-  have hln := h0.ln (by omega) (by omega) hwP hFn.nlf
+  have h10 := h0.r10n (by lia) (by lia)
+  have hln := h0.ln (by lia) (by lia) hwP hFn.nlf
   obtain ⟨d1, d2, -, -, -, -, -, hdue, -⟩ := h0.due
   have hlow : 10 ^ (9 - 1) ≤ p.exprs.size ∧ p.exprs.size < 10 ^ 9 := by
     cases hdue with
     | img _ _ h1 h2 _ => exact ⟨h1, h2⟩
-    | dead h => omega
-  have hI := digitsN_tx (n := 9) (v := p.exprs.size) (by omega) (by omega) hlow.1 hlow.2
+    | dead h => lia
+  have hI := digitsN_tx (n := 9) (v := p.exprs.size) (by lia) (by lia) hlow.1 hlow.2
   have hl := digitsN_length 9 p.exprs.size
-  have hrm := in_bytes hLA h0.lt (win_prefix hLA h0.lt hFn.nlf hwP) (show 64 ≤ 64 by omega)
-  have hA : s.regs.rdx.toBitVec + s.regs.r10.toBitVec * 2#64 + 29#64 = lpAt x j (P.length + (9 + 29 - 22)) := ie_adr (c := 29) hdx h10 (by omega) (by omega)
-  have hB : s.regs.rdx.toBitVec + s.regs.r10.toBitVec * 2#64 + 31#64 = lpAt x j (P.length + (9 + 31 - 22)) := ie_adr (c := 31) hdx h10 (by omega) (by omega)
+  have hrm := in_bytes hLA h0.lt (win_prefix hLA h0.lt hFn.nlf hwP) (show 64 ≤ 64 by lia)
+  have hA : s.regs.rdx.toBitVec + s.regs.r10.toBitVec * 2#64 + 29#64 = lpAt x j (P.length + (9 + 29 - 22)) := ie_adr (c := 29) hdx h10 (by lia) (by lia)
+  have hB : s.regs.rdx.toBitVec + s.regs.r10.toBitVec * 2#64 + 31#64 = lpAt x j (P.length + (9 + 31 - 22)) := ie_adr (c := 31) hdx h10 (by lia) (by lia)
   have rA := rd_at (Q := LoopMem dc x (LpWords t.regs.r14.toBitVec w v ∗ R) ra t (qSt q c0 t0) g s.regs.rsp.toBitVec)
-    (off x.ls j + (P.length + (9 + 29 - 22))) .W16 (by simp only [LoopMem]; xent) (by simp only [Width.bytes]; omega) hA
-  have kA := rd_at_off (n := 2) hrL (o := off x.ls j + (P.length + (9 + 29 - 22))) (by omega) hLA.2.2.2 hA
+    (off x.ls j + (P.length + (9 + 29 - 22))) .W16 (by simp only [LoopMem]; xent) (by simp only [Width.bytes]; lia) hA
+  have kA := rd_at_off (n := 2) hrL (o := off x.ls j + (P.length + (9 + 29 - 22))) (by lia) hLA.2.2.2 hA
   xstep 2
   clear rA kA
   xstep 1
@@ -76,10 +76,10 @@ theorem z_finold {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 �
   have hPl : (P ++ kIe ++ digitsN 9 p.exprs.size).length = P.length + (9 + 29 - 22) := by
     rw [List.length_append, List.length_append, hl, show kIe.length = 7 from rfl]
   have hw2 : Win (bytesU x.L) (off x.ls j + (P ++ kIe ++ digitsN 9 p.exprs.size).length) (kEnd1 ++ [10]) := by
-    rw [hPl]; exact win_cmp (w := .W16) (n := 2) (by omega) rfl rfl h3 (by decide)
+    rw [hPl]; exact win_cmp (w := .W16) (n := 2) (by lia) rfl rfl h3 (by decide)
   have hwE : Win (bytesU x.L) (off x.ls j) ((P ++ kIe ++ digitsN 9 p.exprs.size ++ kEnd1) ++ [10]) := by
     rw [List.append_assoc (P ++ kIe ++ digitsN 9 p.exprs.size)]; exact win_app' hwI hw2 rfl
-  obtain ⟨hst, hoffn, hl12, hl192, -⟩ := appStep (room := room) hLA h0.lt hFn hFn.nlf (by omega) (by omega) hI hwE
+  obtain ⟨hst, hoffn, hl12, hl192, -⟩ := appStep (room := room) hLA h0.lt hFn hFn.nlf (by lia) (by lia) hI hwE
   simp only [LoopMem, PCells, IdCells, toW, StoreCells2]
   rw [← h14, ← h15]
   xrun hk stops ["ps_plain__app_mk"]

@@ -112,7 +112,7 @@ theorem ki_ret {x : KIArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
       ((KChain x.c x.ks ∗ KeyRO x.K x.k) ∗ R)) :
     keyInC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [keyInC, BitVec.sub_zero]
   refine SepProp.Satisfies.mono ?_ hm
   exact SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.entails_refl _)

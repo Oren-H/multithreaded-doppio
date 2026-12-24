@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Compose.FrPost.HEPay
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.F10.HoistRoomC16
 import ConLecheX86.F2.Compose.SketchC
 import ConLecheX86.F2.Compose.PinsF2MPay
@@ -28,18 +28,18 @@ theorem qOf154_pinAreaM (a : CallArgs) g :
 end Main
 
 theorem pay_hpostT_rec2M (h64 : System.Platform.numBits = 64)
-    (hE : ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
+    (hE : ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
       (k0 k1 : Nat), ∀ (a : CallArgs) g,
-      ConLecheX86.F2.Compose.FrPost.PostJ.FrCallJ ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata
+      ConLecheX86.F2.Compose.FrPost.PostJ.FrCallJ ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata
         k0 k1 a →
       ConLecheX86.F2.Compose.FrPost.PostJ.postFactsJ (fun _ _ => true) ConLecheX86.F2.Compose.Value.prelude3
         (ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5.xgJ5 a) g (Wof a)
         (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) →
       ConLecheX86.F2.Compose.FrPost.HpostTAtE.Etwin a
         (ConLecheX86.F2.Compose.FrPost.HpostTAtQ.qOf154 a g).g0)
-    (hcells : ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
+    (hcells : ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
       (k0 k1 : Nat), ∀ (a : CallArgs) g,
-      ConLecheX86.F2.Compose.FrPost.PostJ.FrCallJ ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata
+      ConLecheX86.F2.Compose.FrPost.PostJ.FrCallJ ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata
         k0 k1 a →
       ConLecheX86.F2.Compose.FrPost.PostJ.postFactsJ (fun _ _ => true) ConLecheX86.F2.Compose.Value.prelude3
         (ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5.xgJ5 a) g (Wof a)
@@ -59,7 +59,7 @@ theorem pay_hpostT_rec2M (h64 : System.Platform.numBits = 64)
             ConLecheX86.F2.Compose.FrPostM.HalfMT.XT ConLecheX86.F2.Prove.F10.HoistRoom.hoistV (Wof a)
               g.ids g.hi) ∗
           anyHeap) :
-    ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata]
+    ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata]
       (k0 k1 : Nat),
       ∀ a (e e' : MachineData), e.regs.r14.toBitVec = Wof a →
         e.regs.r15.toBitVec = ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a →
@@ -68,7 +68,7 @@ theorem pay_hpostT_rec2M (h64 : System.Platform.numBits = 64)
         ConLecheX86.Check.SliceOk a.inp a.b.size →
         a.pb.size < 2 ^ 64 → ConLecheX86.Check.SliceOk a.work a.wlen →
         a.b.size < 2 ^ 64 → a.pb.size < 2 ^ 64 →
-        ConLecheX86.Prove.F9.ClCheck.GrantAcc ConLecheX86.Text.Version26.code ConLecheX86.Text.Version26.rodata
+        ConLecheX86.Prove.F9.ClCheck.GrantAcc ConLecheX86.Text.Version29.code ConLecheX86.Text.Version29.rodata
           k0 k1 a →
         (ConLecheX86.Compose.Bridge.withArea (ConLecheX86.F2.Prove.F10.FrMainC16.Twin.frMainCT
           (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT (ConLecheX86.F2.Prove.F9.ClCheck.ELM.mapOf a))

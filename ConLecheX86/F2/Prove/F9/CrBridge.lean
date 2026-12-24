@@ -42,11 +42,11 @@ theorem args_of_cr (L : UcLink T.V) {nd : Nat} (hnd : 32 ≤ nd) (a : KArgs T.V 
   · obtain ⟨w, hw'⟩ := Option.isSome_iff_exists.1 hlive
     exact ⟨w, ConLecheX86.Link.node?_of_viewE hw'⟩
   · show a.lo.toNat + 64 ≤ a.lim.toNat
-    simp only [cStackSlack] at hslack; omega
+    simp only [cStackSlack] at hslack; lia
   · show a.lo.toNat + 32 ≤ t.regs.rsp.toBitVec.toNat
-    omega
+    lia
   · show a.φ < 2 ^ 64
-    simp only [fuelTop] at hφ; omega
+    simp only [fuelTop] at hφ; lia
 
 /-- **`consts_resolve`'s post, re-packed.** The generation, the memo and the fuel word the cells form left become
 the knot's new image (`cPut`); the answer `b` is the cells form's, the model state the one at the call. -/

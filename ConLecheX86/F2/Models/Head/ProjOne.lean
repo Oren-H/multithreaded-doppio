@@ -31,10 +31,10 @@ def twoWalksH (sn : Handle) (i : Nat) (pe h : Handle) (na a : Nat) (b f : Handle
   | some (b', f') => do
     let args ← Red.appArgsArr pe
     if a = 0 then do
-      let r ← Red.instRevRange f' args 0 na
+      let r ← askRangeH f' args 0 na
       pure (some r)
     else do
-      let e' ← Red.instRevRange b' args 0 na
+      let e' ← askRangeH b' args 0 na
       putUM fe eager .whnf pe e'
       reduceProjCoreH fe sn i e'
 
@@ -63,11 +63,11 @@ def projLazyAtOH (sn : Handle) (i : Nat) (pe h : Handle) (na : Nat) : RM (Option
                   let f' ← atLevelsH fe h f
                   pure (some f')
                 else do
-                  let a ← xSeenH pe
+                  let a ← askSeenH pe
                   if 1 < a then pure none
                   else if a = 0 && (← oneWalkH fe h f) then do
                     let args ← Red.appArgsArr pe
-                    let r ← LR h f args
+                    let r ← asks (LR h f args)
                     pure (some r)
                   else twoWalksH fe eager sn i pe h na a b f
               | _ => pure none

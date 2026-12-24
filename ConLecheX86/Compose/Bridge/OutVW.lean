@@ -29,8 +29,8 @@ theorem tmOK_clear7 {M : TargetMajor} {w : List (BitVec 64)} (h : TmOK M w) :
       apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_setWidth, BitVec.toNat_shiftLeft, BitVec.toNat_ofNat]
       have := x.isLt
-      rw [Nat.shiftLeft_eq, Nat.mod_eq_of_lt (a := x.toNat) (by omega)]
-      omega
+      rw [Nat.shiftLeft_eq, Nat.mod_eq_of_lt (a := x.toNat) (by lia)]
+      lia
     rw [this]; rfl
   · show (hi32 (OutAll.clear7 w) 7).toNat = M.nfs.length
     simp only [OutAll.clear7, hi32, List.getD_cons_succ, List.getD_cons_zero]
@@ -39,8 +39,8 @@ theorem tmOK_clear7 {M : TargetMajor} {w : List (BitVec 64)} (h : TmOK M w) :
       apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_setWidth, BitVec.toNat_shiftLeft, BitVec.toNat_ushiftRight]
       have := x.isLt
-      rw [Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow, Nat.mod_eq_of_lt (a := x.toNat) (by omega)]
-      omega
+      rw [Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow, Nat.mod_eq_of_lt (a := x.toNat) (by lia)]
+      lia
     rw [e]
     exact hnnfs
 
@@ -70,23 +70,23 @@ theorem gout_entry {R : RO} {R32 : Dgen.RO32} {o : BitVec 64} {ow : List (BitVec
       (BitVec.setWidth 32 (ow.getD (1 + 4 * j) 0#64 >>> 32)).toNat = g.1.type ∧
       g.2.2.length = g.2.1.ctors.length ∧
       ∃ tm, InRO R (ow.getD (3 + 4 * j) 0#64) tm ∧ TmOK g.2.1 tm := by
-  have hl4 : 1 + 4 * j + 4 ≤ ow.length := by omega
+  have hl4 : 1 + 4 * j + 4 ≤ ow.length := by lia
   have hsub : InRO R (o + BitVec.ofNat 64 (8 + 32 * j)) ((ow.drop (1 + 4 * j)).take 4) := by
     have := Drv.InRO.sub hin (1 + 4 * j) 4 hl4
-    rwa [show 8 * (1 + 4 * j) = 8 + 32 * j by omega] at this
+    rwa [show 8 * (1 + 4 * j) = 8 + 32 * j by lia] at this
   have hslen : ((ow.drop (1 + 4 * j)).take 4).length = 4 := by
-    simp only [List.length_take, List.length_drop]; omega
+    simp only [List.length_take, List.length_drop]; lia
   obtain ⟨e, hein, helen, hname, tm, htin, htok, -⟩ := he
   have hee : e = (ow.drop (1 + 4 * j)).take 4 := hc _ _ _ hein hsub (by rw [helen, hslen])
   obtain ⟨e', rw', hein', helen', htype, -, -, -, -, hrl⟩ := hoe
   have hee' : e' = (ow.drop (1 + 4 * j)).take 4 :=
     hc _ _ _ hein' hsub (by rw [hslen]; exact helen')
   have w0 : e.getD 0 0#64 = ow.getD (1 + 4 * j) 0#64 := by
-    rw [hee, getD_take_drop (by omega) hl4, Nat.add_zero]
+    rw [hee, getD_take_drop (by lia) hl4, Nat.add_zero]
   have w0' : e'.getD 0 0#64 = ow.getD (1 + 4 * j) 0#64 := by
-    rw [hee', getD_take_drop (by omega) hl4, Nat.add_zero]
+    rw [hee', getD_take_drop (by lia) hl4, Nat.add_zero]
   have w2 : e.getD 2 0#64 = ow.getD (3 + 4 * j) 0#64 := by
-    rw [hee, getD_take_drop (by omega) hl4]; congr 1; omega
+    rw [hee, getD_take_drop (by lia) hl4]; congr 1; lia
   refine ⟨?_, ?_, hrl, tm, ?_, htok⟩
   · rw [← w0]; exact hname
   · rw [← w0']; exact htype

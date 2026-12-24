@@ -60,7 +60,7 @@ theorem ofNat64_toNat {k : Nat} (h : k < 2 ^ 64) : (BitVec.ofNat 64 k).toNat = k
 theorem ofNat64_succ (k : Nat) : BitVec.ofNat 64 (k + 1) = BitVec.ofNat 64 k + 1#64 := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The value `b` written at the next index of the value buffer (the cells `cv` after the values `vs`). -/
 theorem set_u32s (vs : List Handle) (cv : List (BitVec 32)) (hc : 0 < cv.length) (w : BitVec 32) (b : Handle)
@@ -71,7 +71,7 @@ theorem set_u32s (vs : List Handle) (cv : List (BitVec 32)) (hc : 0 < cv.length)
   | cons c cs =>
     subst hw
     have hl : (u32s vs).length = vs.length := by simp [u32s]
-    rw [List.set_append_right _ _ (by omega), hl, Nat.sub_self]
+    rw [List.set_append_right _ _ (by lia), hl, Nat.sub_self]
     simp [u32s]
 
 /-- The low 32 bits of a register that holds a handle `b`. -/
@@ -110,7 +110,7 @@ theorem frame_offs (r : BitVec 64) :
     r - 56#64 + 56#64 = r ∧ r - 56#64 + 48#64 = r - 8#64 ∧ r - 56#64 + 40#64 = r - 16#64 ∧
       r - 56#64 + 32#64 = r - 24#64 ∧ r - 56#64 + 24#64 = r - 32#64 ∧ r - 56#64 + 16#64 = r - 40#64 ∧
       r - 56#64 + 8#64 = r - 48#64 := by
-  refine ⟨BitVec.sub_add_cancel _ _, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> bv_omega
+  refine ⟨BitVec.sub_add_cancel _ _, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-- `m ⊨ anyHeap ∗ R` from `h : m ⊨ A₁ ∗ (A₂ ∗ (… ∗ R))`: the factors associated to the left, the frame `R`
 last, then `any_frame` (no search over the positions). -/

@@ -102,44 +102,44 @@ theorem r_lev32 {k : Nat} (hk : XInfixAt code k) (nd : Nat) (h48 : 48 ≤ nd) (y
       = 8 + 4 * (2 * ((nL T (drop32 T y) + 1) / 2) + 2 * ((nP T (drop32 T y) + 2) / 2)) := rfl
   have hrl := y.rl.isLt
   have hrtlt := y.rt.isLt
-  have hnb64 : nbOf T (drop32 T y) ≤ 2 ^ 64 := by omega
+  have hnb64 : nbOf T (drop32 T y) ≤ 2 ^ 64 := by lia
   have hrt8 : y.rt.toNat % 8 = 0 := hroom.al_top
   by_cases hz : s.regs.rcx.toBitVec = 0#64
   ·
     have hcx0 : s.regs.rcx.toBitVec.toNat = 0 := by rw [hz]; rfl
-    have hjn : nL T (drop32 T y) - s.regs.rcx.toBitVec.toNat = nL T (drop32 T y) := by omega
+    have hjn : nL T (drop32 T y) - s.regs.rcx.toBitVec.toNat = nL T (drop32 T y) := by lia
     rw [hjn] at hr8 ⊢
     have hr8n : s.regs.r8.toBitVec.toNat = y.rt.toNat + (8 + 4 * nL T (drop32 T y)) := by
       rw [hr8]
       simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-      omega
-    rcases (show nL T (drop32 T y) % 2 = 0 ∨ nL T (drop32 T y) % 2 = 1 from by omega) with hpar | hpar
+      lia
+    rcases (show nL T (drop32 T y) % 2 = 0 ∨ nL T (drop32 T y) % 2 = 1 from by lia) with hpar | hpar
     · have hand : s.regs.r8.toBitVec &&& 4#64 = 0#64 := by
         apply BitVec.eq_of_toNat_eq
         rw [and4_toNat, BitVec.toNat_ofNat]
-        omega
+        lia
       xrun hk
       xcut .levpad
       · refine ⟨⟨hdf, hkept, h14, h15, hsp, hal, h12, hbp, hS, hB, hdi, hrsi, hFR, hrep, hφt, hslack,
           hnd', hroom, hkacc, hracc, hroacc, harea, hnb, hroacc32⟩, ?_, hbx⟩
         show s.regs.r8.toBitVec = y.rt + BitVec.ofNat 64 (4 * qOf T (drop32 T y))
         rw [hr8, hqdef, show 4 * (2 + 2 * ((nL T (drop32 T y) + 1) / 2))
-          = 8 + 4 * nL T (drop32 T y) from by omega]
+          = 8 + 4 * nL T (drop32 T y) from by lia]
       · rw [csPad_even T (drop32 T y) hpar]
         xsep hm
       · show (2 : Nat) ^ 64 < 2 ^ 65 + s.regs.rcx.toBitVec.toNat
-        omega
+        lia
     · have hand : s.regs.r8.toBitVec &&& 4#64 = 4#64 := by
         apply BitVec.eq_of_toNat_eq
         rw [and4_toNat, BitVec.toNat_ofNat]
-        omega
+        lia
       have hw4 : WrOK s.regs.r8.toBitVec 4 := by
-        rw [hr8]; exact hracc.2.2.2.sub _ _ (by omega)
+        rw [hr8]; exact hracc.2.2.2.sub _ _ (by lia)
       simp only [Rec, drop32_rt, csLev_length T (drop32 T y) (nL T (drop32 T y)) (Nat.le_refl _)]
-      rw [show (4 : Nat) * (2 + nL T (drop32 T y)) = 8 + 4 * nL T (drop32 T y) from by omega,
+      rw [show (4 : Nat) * (2 + nL T (drop32 T y)) = 8 + 4 * nL T (drop32 T y) from by lia,
         show nbOf T (drop32 T y) - (8 + 4 * nL T (drop32 T y))
-          = 4 + (nbOf T (drop32 T y) - (8 + 4 * nL T (drop32 T y)) - 4) from by omega,
-        memRegion_split _ 4 _ (by omega), ← hr8]
+          = 4 + (nbOf T (drop32 T y) - (8 + 4 * nL T (drop32 T y)) - 4) from by lia,
+        memRegion_split _ 4 _ (by lia), ← hr8]
       xrun hk
       · exfalso
         have hcon : s.regs.r8.toBitVec &&& 4#64 = 0#64 := by assumption
@@ -151,75 +151,75 @@ theorem r_lev32 {k : Nat} (hk : XInfixAt code k) (nd : Nat) (h48 : 48 ≤ nd) (y
           show s.regs.r8.toBitVec + 4#64 = y.rt + BitVec.ofNat 64 (4 * qOf T (drop32 T y))
           rw [hr8, show (4#64 : BitVec 64) = BitVec.ofNat 64 4 from rfl, addr_norm, hqdef,
             show 4 * (2 + 2 * ((nL T (drop32 T y) + 1) / 2))
-              = 8 + 4 * nL T (drop32 T y) + 4 from by omega]
+              = 8 + 4 * nL T (drop32 T y) + 4 from by lia]
         · simp only [Rec, drop32_rt, csPad_length]
           rw [csPad_odd T (drop32 T y) hpar, WordList.words32_append,
             csLev_length T (drop32 T y) (nL T (drop32 T y)) (Nat.le_refl _), hqdef,
             show 4 * (2 + 2 * ((nL T (drop32 T y) + 1) / 2))
-              = 8 + 4 * nL T (drop32 T y) + 4 from by omega,
-            show (4 : Nat) * (2 + nL T (drop32 T y)) = 8 + 4 * nL T (drop32 T y) from by omega,
+              = 8 + 4 * nL T (drop32 T y) + 4 from by lia,
+            show (4 : Nat) * (2 + nL T (drop32 T y)) = 8 + 4 * nL T (drop32 T y) from by lia,
             show nbOf T (drop32 T y) - (8 + 4 * nL T (drop32 T y) + 4)
-              = nbOf T (drop32 T y) - (8 + 4 * nL T (drop32 T y)) - 4 from by omega,
+              = nbOf T (drop32 T y) - (8 + 4 * nL T (drop32 T y)) - 4 from by lia,
             show y.rt + BitVec.ofNat 64 (8 + 4 * nL T (drop32 T y) + 4)
               = s.regs.r8.toBitVec + 4#64 from by
               rw [hr8, show (4#64 : BitVec 64) = BitVec.ofNat 64 4 from rfl, addr_norm], ← hr8]
           simp only [X86WP.Heap.pointsToWords32_cons, X86WP.Heap.pointsToWords32_nil, sepConj_emp]
           xsep hm
         · show (2 : Nat) ^ 64 < 2 ^ 65 + s.regs.rcx.toBitVec.toNat
-          omega
+          lia
   ·
     have hpos : 0 < s.regs.rcx.toBitVec.toNat := by
       rcases Nat.eq_zero_or_pos s.regs.rcx.toBitVec.toNat with h | h
       · exact absurd (BitVec.eq_of_toNat_eq (by simpa using h)) hz
       · exact h
     generalize hjj : nL T (drop32 T y) - s.regs.rcx.toBitVec.toNat = j at hrdx hr8 ⊢
-    have hjlt : j < nL T (drop32 T y) := by omega
-    have hjle : j ≤ nL T (drop32 T y) := by omega
-    have hwlt : L + 4 + j < y.x.img.us.length := by omega
+    have hjlt : j < nL T (drop32 T y) := by lia
+    have hjle : j ≤ nL T (drop32 T y) := by lia
+    have hwlt : L + 4 + j < y.x.img.us.length := by lia
     have heqa : s.regs.rdx.toBitVec = y.B + BitVec.ofNat 64 (4 * (L + 4 + j)) := by
-      rw [hrdx, show 4 * (L + 4 + j) = 4 * L + 16 + 4 * j from by omega]
+      rw [hrdx, show 4 * (L + 4 + j) = 4 * L + 16 + 4 * j from by lia]
     obtain ⟨F, hF⟩ := arena_u32 (B := y.B) (us := y.x.img.us) (j := L + 4 + j) hwlt heqa (hu32 j hjlt)
     have hw4 : WrOK s.regs.r8.toBitVec 4 := by
-      rw [hr8]; exact hracc.2.2.2.sub _ _ (by omega)
+      rw [hr8]; exact hracc.2.2.2.sub _ _ (by lia)
     have hrd4 : RdOK s.regs.rdx.toBitVec 4 := by
-      rw [hrdx]; exact hkacc.1.2.1.sub _ _ (by omega)
+      rw [hrdx]; exact hkacc.1.2.1.sub _ _ (by lia)
     simp only [Cells32, ConLecheX86.F2.Prove.F7.KCells, StoreCells2, Rec, drop32_rt, csLev_length T (drop32 T y) j hjle]
-    rw [show (4 : Nat) * (2 + j) = 8 + 4 * j from by omega,
+    rw [show (4 : Nat) * (2 + j) = 8 + 4 * j from by lia,
       show nbOf T (drop32 T y) - (8 + 4 * j)
-        = 4 + (nbOf T (drop32 T y) - (8 + 4 * j) - 4) from by omega,
-      memRegion_split _ 4 _ (by omega), ← hr8, hF]
+        = 4 + (nbOf T (drop32 T y) - (8 + 4 * j) - 4) from by lia,
+      memRegion_split _ 4 _ (by lia), ← hr8, hF]
     xrun hk
     have hcx1 : (s.regs.rcx.toBitVec - 1#64).toNat = s.regs.rcx.toBitVec.toNat - 1 := by
       have := s.regs.rcx.toBitVec.isLt
-      rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
-    have hj1 : nL T (drop32 T y) - (s.regs.rcx.toBitVec.toNat - 1) = j + 1 := by omega
+      rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; lia
+    have hj1 : nL T (drop32 T y) - (s.regs.rcx.toBitVec.toNat - 1) = j + 1 := by lia
     xcut .lev
     · refine ⟨⟨hdf, hkept, h14, h15, hsp, hal, h12, hbp, hS, hB, hdi, hrsi, hFR, hrep, hφt, hslack, hnd',
         hroom, hkacc, hracc, hroacc, harea, hnb, hroacc32⟩, ?_, ?_, ?_, hbx⟩
       · show (s.regs.rcx.toBitVec - 1#64).toNat ≤ nL T (drop32 T y)
-        omega
+        lia
       · show s.regs.rdx.toBitVec + 4#64 = y.B + BitVec.ofNat 64
           (4 * y.a.M.lvls + 16 + 4 * (nL T (drop32 T y) - (s.regs.rcx.toBitVec - 1#64).toNat))
         rw [hcx1, hj1, hL, hrdx, show (4#64 : BitVec 64) = BitVec.ofNat 64 4 from rfl, addr_norm,
-          show 4 * L + 16 + 4 * j + 4 = 4 * L + 16 + 4 * (j + 1) from by omega]
+          show 4 * L + 16 + 4 * j + 4 = 4 * L + 16 + 4 * (j + 1) from by lia]
       · show s.regs.r8.toBitVec + 4#64 = y.rt + BitVec.ofNat 64
           (8 + 4 * (nL T (drop32 T y) - (s.regs.rcx.toBitVec - 1#64).toNat))
         rw [hcx1, hj1, hr8, show (4#64 : BitVec 64) = BitVec.ofNat 64 4 from rfl, addr_norm,
-          show 8 + 4 * j + 4 = 8 + 4 * (j + 1) from by omega]
+          show 8 + 4 * j + 4 = 8 + 4 * (j + 1) from by lia]
     · rw [hcx1, hj1]
-      simp only [Cells32, ConLecheX86.F2.Prove.F7.KCells, StoreCells2, Rec, drop32_rt, csLev_length T (drop32 T y) (j + 1) (by omega)]
+      simp only [Cells32, ConLecheX86.F2.Prove.F7.KCells, StoreCells2, Rec, drop32_rt, csLev_length T (drop32 T y) (j + 1) (by lia)]
       rw [csLev_succ T (drop32 T y) j hjlt, WordList.words32_append,
         csLev_length T (drop32 T y) j hjle,
-        show (4 : Nat) * (2 + (j + 1)) = 8 + 4 * j + 4 from by omega,
-        show (4 : Nat) * (2 + j) = 8 + 4 * j from by omega,
+        show (4 : Nat) * (2 + (j + 1)) = 8 + 4 * j + 4 from by lia,
+        show (4 : Nat) * (2 + j) = 8 + 4 * j from by lia,
         show nbOf T (drop32 T y) - (8 + 4 * j + 4)
-          = nbOf T (drop32 T y) - (8 + 4 * j) - 4 from by omega,
+          = nbOf T (drop32 T y) - (8 + 4 * j) - 4 from by lia,
         show y.rt + BitVec.ofNat 64 (8 + 4 * j + 4) = s.regs.r8.toBitVec + 4#64 from by
           rw [hr8, show (4#64 : BitVec 64) = BitVec.ofNat 64 4 from rfl, addr_norm], ← hr8]
       simp only [X86WP.Heap.pointsToWords32_cons, X86WP.Heap.pointsToWords32_nil, sepConj_emp]
       rw [hF]
       xsep hm
     · show 2 ^ 65 + (s.regs.rcx.toBitVec - 1#64).toNat < 2 ^ 65 + s.regs.rcx.toBitVec.toNat
-      omega
+      lia
 
 end ConLecheX86.F2.Prove.F11.G4.LevFire32293

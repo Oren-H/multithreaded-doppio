@@ -36,7 +36,7 @@ theorem uc_ret0 {ans : Handle → Option Bool} {x : UArgs} {R : SepProp} {ra : I
       (UcCells x aws t.regs.rsp.toBitVec ∗ R)) :
     (ucGoC ans).Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, ⟨b, hans, hres⟩⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   refine SepProp.Satisfies.mono ?_ hm
   exact SepProp.sepConj_mono (pointsTo64_memRegion _ _)
     (SepProp.sepConj_mono (SepProp.entails_refl _) (SepProp.sepConj_mono_left (post_intro hok)))
@@ -47,7 +47,7 @@ theorem frame1_merge {lo r : BitVec 64} (hlo : lo.toNat + 8 ≤ r.toNat) (a : Bi
     ((r - 8#64) ↦₆₄ a) ∗ memRegion lo ((r - 8#64).toNat - lo.toNat) ⊢ memRegion lo (r.toNat - lo.toNat) := by
   have hr := r.isLt
   have e8 : (r - 8#64).toNat = r.toNat - 8 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   rw [memRegion_split_below (n := 8) hlo, e8]
   have e0 : r - BitVec.ofNat 64 8 = r - 8#64 := rfl
   rw [e0]

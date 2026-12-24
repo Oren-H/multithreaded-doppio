@@ -43,7 +43,7 @@ theorem seg8 (b : BitVec 64) (k n : Nat) (h : 8 + n ≤ 2 ^ 64) :
   congr 2
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- `seg8` at a size `m = 8 + n` named as it stands. -/
 theorem seg8' (b : BitVec 64) (k m n : Nat) (hm : m = 8 + n) (h : m ≤ 2 ^ 64) :
@@ -62,26 +62,26 @@ theorem frameUp15 {lo b : BitVec 64} (hlo : lo.toNat ≤ b.toNat) (hb : b.toNat 
         memRegion (b + 104#64) 8 ∗ memRegion (b + 112#64) 8 ∗
         memRegion lo (b.toNat - lo.toNat) := by
   have e120 : (b + 120#64).toNat = b.toNat + 120 := by
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  rw [e120, show b.toNat + 120 - lo.toNat = (b.toNat - lo.toNat) + 120 by omega,
-    memRegion_split _ _ _ (by omega)]
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  rw [e120, show b.toNat + 120 - lo.toNat = (b.toNat - lo.toNat) + 120 by lia,
+    memRegion_split _ _ _ (by lia)]
   have eb : lo + BitVec.ofNat 64 (b.toNat - lo.toNat) = b + BitVec.ofNat 64 0 := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
+    lia
   rw [eb]
-  rw [seg8' b 0 120 112 rfl (by omega), seg8' b (0 + 8) 112 104 rfl (by omega),
-    seg8' b (0 + 8 + 8) 104 96 rfl (by omega), seg8' b (0 + 8 + 8 + 8) 96 88 rfl (by omega),
-    seg8' b (0 + 8 + 8 + 8 + 8) 88 80 rfl (by omega),
-    seg8' b (0 + 8 + 8 + 8 + 8 + 8) 80 72 rfl (by omega),
-    seg8' b (0 + 8 + 8 + 8 + 8 + 8 + 8) 72 64 rfl (by omega),
-    seg8' b (0 + 8 + 8 + 8 + 8 + 8 + 8 + 8) 64 56 rfl (by omega),
-    seg8' b (0 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8) 56 48 rfl (by omega),
-    seg8' b (0 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8) 48 40 rfl (by omega),
-    seg8' b (0 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8) 40 32 rfl (by omega),
-    seg8' b (0 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8) 32 24 rfl (by omega),
-    seg8' b (0 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8) 24 16 rfl (by omega),
-    seg8' b (0 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8) 16 8 rfl (by omega)]
+  rw [seg8' b 0 120 112 rfl (by lia), seg8' b (0 + 8) 112 104 rfl (by lia),
+    seg8' b (0 + 8 + 8) 104 96 rfl (by lia), seg8' b (0 + 8 + 8 + 8) 96 88 rfl (by lia),
+    seg8' b (0 + 8 + 8 + 8 + 8) 88 80 rfl (by lia),
+    seg8' b (0 + 8 + 8 + 8 + 8 + 8) 80 72 rfl (by lia),
+    seg8' b (0 + 8 + 8 + 8 + 8 + 8 + 8) 72 64 rfl (by lia),
+    seg8' b (0 + 8 + 8 + 8 + 8 + 8 + 8 + 8) 64 56 rfl (by lia),
+    seg8' b (0 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8) 56 48 rfl (by lia),
+    seg8' b (0 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8) 48 40 rfl (by lia),
+    seg8' b (0 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8) 40 32 rfl (by lia),
+    seg8' b (0 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8) 32 24 rfl (by lia),
+    seg8' b (0 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8) 24 16 rfl (by lia),
+    seg8' b (0 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8 + 8) 16 8 rfl (by lia)]
   simp only [Nat.reduceAdd]
   have z : b + BitVec.ofNat 64 0 = b := by simp
   rw [z, sepConj_comm]
@@ -98,24 +98,24 @@ theorem frameDown15 {lo r : BitVec 64} (hlo : lo.toNat + 120 ≤ r.toNat) :
         memRegion lo ((r - 120#64).toNat - lo.toNat) := by
   have hr := r.isLt
   have hb : (r - 120#64).toNat = r.toNat - 120 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  have he : r - 120#64 + 120#64 = r := by bv_omega
-  have := frameUp15 (lo := lo) (b := r - 120#64) (by omega) (by omega)
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  have he : r - 120#64 + 120#64 = r := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have := frameUp15 (lo := lo) (b := r - 120#64) (by lia) (by lia)
   rw [he] at this
-  rw [this, show r - 120#64 + 8#64 = r - 112#64 from by bv_omega,
-    show r - 120#64 + 16#64 = r - 104#64 from by bv_omega,
-    show r - 120#64 + 24#64 = r - 96#64 from by bv_omega,
-    show r - 120#64 + 32#64 = r - 88#64 from by bv_omega,
-    show r - 120#64 + 40#64 = r - 80#64 from by bv_omega,
-    show r - 120#64 + 48#64 = r - 72#64 from by bv_omega,
-    show r - 120#64 + 56#64 = r - 64#64 from by bv_omega,
-    show r - 120#64 + 64#64 = r - 56#64 from by bv_omega,
-    show r - 120#64 + 72#64 = r - 48#64 from by bv_omega,
-    show r - 120#64 + 80#64 = r - 40#64 from by bv_omega,
-    show r - 120#64 + 88#64 = r - 32#64 from by bv_omega,
-    show r - 120#64 + 96#64 = r - 24#64 from by bv_omega,
-    show r - 120#64 + 104#64 = r - 16#64 from by bv_omega,
-    show r - 120#64 + 112#64 = r - 8#64 from by bv_omega]
+  rw [this, show r - 120#64 + 8#64 = r - 112#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show r - 120#64 + 16#64 = r - 104#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show r - 120#64 + 24#64 = r - 96#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show r - 120#64 + 32#64 = r - 88#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show r - 120#64 + 40#64 = r - 80#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show r - 120#64 + 48#64 = r - 72#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show r - 120#64 + 56#64 = r - 64#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show r - 120#64 + 64#64 = r - 56#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show r - 120#64 + 72#64 = r - 48#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show r - 120#64 + 80#64 = r - 40#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show r - 120#64 + 88#64 = r - 32#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show r - 120#64 + 96#64 = r - 24#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show r - 120#64 + 104#64 = r - 16#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show r - 120#64 + 112#64 = r - 8#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
 
 /-! ## The cuts -/
 

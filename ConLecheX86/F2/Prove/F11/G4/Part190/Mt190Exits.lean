@@ -74,13 +74,13 @@ theorem tm_give {a : IArgs T MtA} {M : TargetMajor} {ciA rt1 : BitVec 64} :
   by_cases hc : a.a.c < a.a.g.cls.length
   · simp only [TmBlob, if_pos hc]
     refine Entails.pure_left_only (fun h => ?_)
-    rw [h.2, show a.rt.toNat - a.rt.toNat = 0 by omega, memRegion_zero]
+    rw [h.2, show a.rt.toNat - a.rt.toNat = 0 by lia, memRegion_zero]
     exact Entails.refl _
   · simp only [TmBlob, if_neg hc]
     refine Entails.pure_left (fun h => ?_)
     have hlen : (P1.tmDefaultWords M.ind M.lvls).length = 8 := rfl
-    rw [h.2.1, show a.rt.toNat + 64 - a.rt.toNat = 8 * 8 by omega, ← hlen]
-    exact ConLecheX86.Prove.F11.G4.Part144.MinorTy.words64_memRegion _ _ (by rw [hlen]; omega)
+    rw [h.2.1, show a.rt.toNat + 64 - a.rt.toNat = 8 * 8 by lia, ← hlen]
+    exact ConLecheX86.Prove.F11.G4.Part144.MinorTy.words64_memRegion _ _ (by rw [hlen]; lia)
 
 /-! ## The exit after call 2 (`ib_open_pis` answered `none`) -/
 
@@ -193,11 +193,11 @@ theorem exit_mem_open_none {a : IArgs T MtA} {R : SepProp} {ra : Int64} {t s s1 
       (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left hroom))))))) ?_
   refine Satisfies.mono ?_ hm
   simp only [ConLecheX86.Prove.F11.G4.Part144.MinorTy.SavedSlots]
-  rw [show s.regs.rsp.toBitVec - 136#64 + 104#64 = s.regs.rsp.toBitVec - 32#64 by bv_omega,
-    show s.regs.rsp.toBitVec - 136#64 + 112#64 = s.regs.rsp.toBitVec - 24#64 by bv_omega,
-    show s.regs.rsp.toBitVec - 136#64 + 120#64 = s.regs.rsp.toBitVec - 16#64 by bv_omega,
-    show s.regs.rsp.toBitVec - 136#64 + 128#64 = s.regs.rsp.toBitVec - 8#64 by bv_omega,
-    show s.regs.rsp.toBitVec - 136#64 + 136#64 = s.regs.rsp.toBitVec by bv_omega,
+  rw [show s.regs.rsp.toBitVec - 136#64 + 104#64 = s.regs.rsp.toBitVec - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show s.regs.rsp.toBitVec - 136#64 + 112#64 = s.regs.rsp.toBitVec - 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show s.regs.rsp.toBitVec - 136#64 + 120#64 = s.regs.rsp.toBitVec - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show s.regs.rsp.toBitVec - 136#64 + 128#64 = s.regs.rsp.toBitVec - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show s.regs.rsp.toBitVec - 136#64 + 136#64 = s.regs.rsp.toBitVec by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
     ← hsaved.1, ← hsaved.2.1, ← hsaved.2.2.1, ← hsaved.2.2.2.1, ConLecheX86.Prove.F11.G4.Part190.MtExits.cellsDown13]
   simp only [cctRO_eq, sepExists_sepConj_left, sepExists_sepConj_right]
   refine Entails.sepExists_right cw ?_
@@ -209,10 +209,10 @@ theorem exit_mem_open_none {a : IArgs T MtA} {R : SepProp} {ra : Int64} {t s s1 
   have hcpure : CctOK a.a.x cw ∧ RdOK a.a.X 24 ∧ RdOK (cctKinds cw) (8 * a.a.x.kinds.length) :=
     ⟨hcok, hcrd, hkrd⟩
   rw [pure_sepConj_of_true hgpure, pure_sepConj_of_true hcpure,
-    ConLecheX86.WordArrays.wordsRO_split a.a.G a.a.q.gw 0 (by omega),
-    ConLecheX86.WordArrays.wordsRO_split _ (a.a.q.gw.drop 1) 1 (by rw [List.length_drop, hgl8]; omega),
-    ConLecheX86.WordArrays.wordsRO_split a.a.X cw 0 (by omega),
-    ConLecheX86.WordArrays.wordsRO_split _ (cw.drop 1) 0 (by rw [List.length_drop, hcl3]; omega),
+    ConLecheX86.WordArrays.wordsRO_split a.a.G a.a.q.gw 0 (by lia),
+    ConLecheX86.WordArrays.wordsRO_split _ (a.a.q.gw.drop 1) 1 (by rw [List.length_drop, hgl8]; lia),
+    ConLecheX86.WordArrays.wordsRO_split a.a.X cw 0 (by lia),
+    ConLecheX86.WordArrays.wordsRO_split _ (cw.drop 1) 0 (by rw [List.length_drop, hcl3]; lia),
     ← hdi, ← hdx]
   simp only [getD_drop']
   xnormt
@@ -337,7 +337,7 @@ theorem exit_mem_pidoms_none {a : IArgs T MtA} {R : SepProp} {ra : Int64} {t s s
   have hE : (s2.regs.rdx.toBitVec + BitVec.ofNat 64 (4 * fvs.length)).toNat =
       s2.regs.rdx.toBitVec.toNat + 4 * fvs.length := by
     have := rt2.isLt
-    exact ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by omega)
+    exact ConLecheX86.Prove.F11.G4.Part144.MinorTy.toNat_add_ofNat (by lia)
   have hroom :
       (IbList s2.regs.rdx.toBitVec (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s fvs) ∗ emp) ∗ ⌜rt3 = rt2⌝ ∗
           (memRegion rt1 (s2.regs.rdx.toBitVec.toNat - rt1.toNat) ∗
@@ -353,8 +353,8 @@ theorem exit_mem_pidoms_none {a : IArgs T MtA} {R : SepProp} {ra : Int64} {t s s
           ((s2.regs.rdx.toBitVec + BitVec.ofNat 64 (4 * fvs.length)).toNat -
             s2.regs.rdx.toBitVec.toNat) := by
       rw [hE, show s2.regs.rdx.toBitVec.toNat + 4 * fvs.length - s2.regs.rdx.toBitVec.toNat =
-        4 * (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s fvs).length by rw [lf]; omega]
-      exact ConLecheX86.Prove.F11.G4.Part144.MinorTy.ibList_memRegion _ _ (by rw [lf]; omega)
+        4 * (ConLecheX86.Prove.F11.G4.Part144.MinorTy.u32s fvs).length by rw [lf]; lia]
+      exact ConLecheX86.Prove.F11.G4.Part144.MinorTy.ibList_memRegion _ _ (by rw [lf]; lia)
     refine Entails.trans (sepConj_mono cf (sepConj_mono_right (sepConj_mono_right (tm_give T)))) ?_
     rw [show rt2.toNat - (s2.regs.rdx.toBitVec.toNat + 4 * fvs.length) =
         rt2.toNat - (s2.regs.rdx.toBitVec + BitVec.ofNat 64 (4 * fvs.length)).toNat by rw [hE]]
@@ -374,9 +374,9 @@ theorem exit_mem_pidoms_none {a : IArgs T MtA} {R : SepProp} {ra : Int64} {t s s
                 (rt2.toNat - (s2.regs.rdx.toBitVec + BitVec.ofNat 64 (4 * fvs.length)).toNat))) by
       ac_rfl]
     refine Entails.trans (ConLecheX86.Prove.F11.G4.Part144.MinorTy.regions_join_left hrt1 hrwlo) ?_
-    refine Entails.trans (ConLecheX86.Prove.F11.G4.Part144.MinorTy.regions_join_left (by omega) (by omega)) ?_
-    rw [ConLecheX86.Prove.F11.G4.Part144.MinorTy.memRegion_join (by omega : a.rt.toNat ≤ (s2.regs.rdx.toBitVec +
-        BitVec.ofNat 64 (4 * fvs.length)).toNat) (by omega : (s2.regs.rdx.toBitVec +
+    refine Entails.trans (ConLecheX86.Prove.F11.G4.Part144.MinorTy.regions_join_left (by lia) (by lia)) ?_
+    rw [ConLecheX86.Prove.F11.G4.Part144.MinorTy.memRegion_join (by lia : a.rt.toNat ≤ (s2.regs.rdx.toBitVec +
+        BitVec.ofNat 64 (4 * fvs.length)).toNat) (by lia : (s2.regs.rdx.toBitVec +
         BitVec.ofNat 64 (4 * fvs.length)).toNat ≤ rt2.toNat)]
     exact Entails.refl _
   refine Satisfies.mono
@@ -384,11 +384,11 @@ theorem exit_mem_pidoms_none {a : IArgs T MtA} {R : SepProp} {ra : Int64} {t s s
       (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left hroom))))))) ?_
   refine Satisfies.mono ?_ hm
   simp only [ConLecheX86.Prove.F11.G4.Part144.MinorTy.SavedSlots]
-  rw [show s.regs.rsp.toBitVec - 136#64 + 104#64 = s.regs.rsp.toBitVec - 32#64 by bv_omega,
-    show s.regs.rsp.toBitVec - 136#64 + 112#64 = s.regs.rsp.toBitVec - 24#64 by bv_omega,
-    show s.regs.rsp.toBitVec - 136#64 + 120#64 = s.regs.rsp.toBitVec - 16#64 by bv_omega,
-    show s.regs.rsp.toBitVec - 136#64 + 128#64 = s.regs.rsp.toBitVec - 8#64 by bv_omega,
-    show s.regs.rsp.toBitVec - 136#64 + 136#64 = s.regs.rsp.toBitVec by bv_omega,
+  rw [show s.regs.rsp.toBitVec - 136#64 + 104#64 = s.regs.rsp.toBitVec - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show s.regs.rsp.toBitVec - 136#64 + 112#64 = s.regs.rsp.toBitVec - 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show s.regs.rsp.toBitVec - 136#64 + 120#64 = s.regs.rsp.toBitVec - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show s.regs.rsp.toBitVec - 136#64 + 128#64 = s.regs.rsp.toBitVec - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show s.regs.rsp.toBitVec - 136#64 + 136#64 = s.regs.rsp.toBitVec by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
     ← hsaved.1, ← hsaved.2.1, ← hsaved.2.2.1, ← hsaved.2.2.2.1, ConLecheX86.Prove.F11.G4.Part190.MtExits.cellsDown13]
   simp only [cctRO_eq, sepExists_sepConj_left, sepExists_sepConj_right]
   refine Entails.sepExists_right cw ?_
@@ -400,10 +400,10 @@ theorem exit_mem_pidoms_none {a : IArgs T MtA} {R : SepProp} {ra : Int64} {t s s
   have hcpure : CctOK a.a.x cw ∧ RdOK a.a.X 24 ∧ RdOK (cctKinds cw) (8 * a.a.x.kinds.length) :=
     ⟨hcok, hcrd, hkrd⟩
   rw [pure_sepConj_of_true hgpure, pure_sepConj_of_true hcpure,
-    ConLecheX86.WordArrays.wordsRO_split a.a.G a.a.q.gw 0 (by omega),
-    ConLecheX86.WordArrays.wordsRO_split _ (a.a.q.gw.drop 1) 1 (by rw [List.length_drop, hgl8]; omega),
-    ConLecheX86.WordArrays.wordsRO_split a.a.X cw 0 (by omega),
-    ConLecheX86.WordArrays.wordsRO_split _ (cw.drop 1) 0 (by rw [List.length_drop, hcl3]; omega),
+    ConLecheX86.WordArrays.wordsRO_split a.a.G a.a.q.gw 0 (by lia),
+    ConLecheX86.WordArrays.wordsRO_split _ (a.a.q.gw.drop 1) 1 (by rw [List.length_drop, hgl8]; lia),
+    ConLecheX86.WordArrays.wordsRO_split a.a.X cw 0 (by lia),
+    ConLecheX86.WordArrays.wordsRO_split _ (cw.drop 1) 0 (by rw [List.length_drop, hcl3]; lia),
     ← hdi, ← hdx]
   simp only [getD_drop']
   xnormt

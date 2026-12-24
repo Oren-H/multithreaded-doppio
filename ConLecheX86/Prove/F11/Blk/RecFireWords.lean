@@ -22,7 +22,7 @@ theorem region8_word (a : BitVec 64) : memRegion a 8 ⊢ ∃∗ w : BitVec 64, (
   refine ⟨w, ?_⟩
   show (a ↦₆₄ w).holds _
   rw [pointsTo64_eq, ← bytesW_W64, hw]
-  exact pointsToBytes_holds.mpr ⟨by omega, rfl⟩
+  exact pointsToBytes_holds.mpr ⟨by lia, rfl⟩
 
 /-- `8 n` owned bytes are `n` words. -/
 theorem region_words (a : BitVec 64) (n : Nat) (hn : 8 * n ≤ 2 ^ 64) :
@@ -38,11 +38,11 @@ theorem region_words (a : BitVec 64) (n : Nat) (hn : 8 * n ≤ 2 ^ 64) :
     rw [Nat.mul_zero, memRegion_zero] at hh
     exact hh
   | succ n ih =>
-    rw [show 8 * (n + 1) = 8 + 8 * n by omega, memRegion_split a 8 _ (by omega)]
+    rw [show 8 * (n + 1) = 8 + 8 * n by lia, memRegion_split a 8 _ (by lia)]
     intro h hh
     obtain ⟨h1, h2, hd, rfl, h1p, h2p⟩ := hh
     obtain ⟨w, hw⟩ := region8_word a h1 h1p
-    obtain ⟨ws, hws⟩ := ih (a + BitVec.ofNat 64 8) (by omega) h2 h2p
+    obtain ⟨ws, hws⟩ := ih (a + BitVec.ofNat 64 8) (by lia) h2 h2p
     dsimp only at hws
     rw [pure_sepConj] at hws
     refine ⟨w :: ws, ?_⟩
@@ -66,12 +66,12 @@ theorem u32At_env (ws : List (BitVec 64)) (p m i : Nat) (hi : i = 2 * p + m) :
     (ConLecheX86.Prove.F11.u32At ws i).toNat = ConLecheX86.Prove.Env.u32At ws p m := by
   subst hi
   unfold ConLecheX86.Prove.F11.u32At ConLecheX86.Prove.Env.u32At
-  have e1 : (2 * p + m) / 2 = p + m / 2 := by omega
+  have e1 : (2 * p + m) / 2 = p + m / 2 := by lia
   rcases Nat.mod_two_eq_zero_or_one m with h | h
-  · have e2 : (2 * p + m) % 2 = 0 := by omega
+  · have e2 : (2 * p + m) % 2 = 0 := by lia
     rw [if_pos e2, lo32_fld, e1, h]
     all_goals rfl
-  · have e2 : ¬ (2 * p + m) % 2 = 0 := by omega
+  · have e2 : ¬ (2 * p + m) % 2 = 0 := by lia
     rw [if_neg e2, hi32_fld, e1, h]
     all_goals rfl
 
@@ -82,22 +82,22 @@ theorem fireIn_of_fireAt {b : Blk} {R : RO} {W : WR} {F : BitVec 64} {lv ps : Li
   simp only [FireAt] at h
   obtain ⟨h0, h1, hl, hpc, hp, hlen⟩ := h
   refine ⟨fw, hrun, ?_, ?_, ?_, ?_, ?_⟩
-  · simp only [ConLecheX86.Prove.Env.listWords]; omega
+  · simp only [ConLecheX86.Prove.Env.listWords]; lia
   · have e := lo32_fld fw 0
     rw [h0] at e
     simp only [Store.fld, BitVec.toNat_ofNat, Nat.reducePow, Nat.reduceMod, Nat.div_one, Nat.pow_zero] at e ⊢
-    omega
+    lia
   · rw [← hi32_fld]; exact h1
   · intro i hi
-    rw [← u32At_env fw 1 i (2 + i) (by omega)]
+    rw [← u32At_env fw 1 i (2 + i) (by lia)]
     exact hl i hi
   · refine ⟨?_, ?_, ?_⟩
-    · simp only [ConLecheX86.Prove.Env.listWords]; omega
-    · rw [← u32At_env fw (1 + (lv.length + 1) / 2) 0 (2 + 2 * ((lv.length + 1) / 2)) (by omega)]
+    · simp only [ConLecheX86.Prove.Env.listWords]; lia
+    · rw [← u32At_env fw (1 + (lv.length + 1) / 2) 0 (2 + 2 * ((lv.length + 1) / 2)) (by lia)]
       exact hpc
     · intro i hi
       rw [← u32At_env fw (1 + (lv.length + 1) / 2) (i + 1) (2 + 2 * ((lv.length + 1) / 2) + 1 + i)
-        (by omega)]
+        (by lia)]
       exact hp i hi
 
 variable [XHost]
@@ -115,15 +115,15 @@ theorem rfOut_words {x : Tbl.RfA} {fv : RecRuleFireH} {st : MachineData} {rt rt1
   cases fv with
   | plain =>
     simp only [Tbl.rfOut]
-    have hk : rt1.toNat - rt.toNat = 8 * ((rt1.toNat - rt.toNat) / 8) := by omega
+    have hk : rt1.toNat - rt.toNat = 8 * ((rt1.toNat - rt.toNat) / 8) := by lia
     rw [hk]
-    refine entails_trans (region_words rt _ (by omega)) (sepExists_elim (fun ws => pure_elim (fun hl => ?_)))
+    refine entails_trans (region_words rt _ (by lia)) (sepExists_elim (fun ws => pure_elim (fun hl => ?_)))
     have hlay : WRLay rt [(rt, ws)] ws := by
       show rt = rt ∧ ∃ tl, ws = ws ++ tl ∧ WRLay (rt + BitVec.ofNat 64 (8 * ws.length)) [] tl
       exact ⟨rfl, [], by simp, rfl⟩
     refine entails_trans ?_ (sepExists_intro ws)
     refine entails_trans ?_ (sepExists_intro [(rt, ws)])
-    exact pure_intro ⟨hlay, by omega, Or.inl ⟨hres rfl, trivial⟩⟩
+    exact pure_intro ⟨hlay, by lia, Or.inl ⟨hres rfl, trivial⟩⟩
   | levels lv => exact absurd rfl (hnl lv)
   | nested lv ps =>
     have ha8 := hal8 lv ps rfl
@@ -132,13 +132,13 @@ theorem rfOut_words {x : Tbl.RfA} {fv : RecRuleFireH} {st : MachineData} {rt rt1
     refine pure_elim (fun hroom => ?_)
     obtain ⟨h1, h2⟩ := hroom
     have hk1 : st.regs.rax.toBitVec.toNat - rt.toNat =
-        8 * ((st.regs.rax.toBitVec.toNat - rt.toNat) / 8) := by omega
-    have hfb : fireBytes (.nested lv ps) % 8 = 0 := by simp only [fireBytes]; omega
+        8 * ((st.regs.rax.toBitVec.toNat - rt.toNat) / 8) := by lia
+    have hfb : fireBytes (.nested lv ps) % 8 = 0 := by simp only [fireBytes]; lia
     have hk2 : rt1.toNat - (st.regs.rax.toBitVec.toNat + fireBytes (.nested lv ps)) =
-        8 * ((rt1.toNat - (st.regs.rax.toBitVec.toNat + fireBytes (.nested lv ps))) / 8) := by omega
+        8 * ((rt1.toNat - (st.regs.rax.toBitVec.toNat + fireBytes (.nested lv ps))) / 8) := by lia
     rw [hk1, hk2]
-    refine entails_trans (sepConj_mono (region_words _ _ (by omega))
-      (sepConj_mono_right (region_words _ _ (by omega)))) ?_
+    refine entails_trans (sepConj_mono (region_words _ _ (by lia))
+      (sepConj_mono_right (region_words _ _ (by lia)))) ?_
     intro h hh
     obtain ⟨m1, m23, hd, rfl, ⟨ws1, hws1⟩, hbc⟩ := hh
     obtain ⟨m2, m3, hd2, rfl, ⟨fw, hfw⟩, ⟨ws2, hws2⟩⟩ := hbc
@@ -151,11 +151,11 @@ theorem rfOut_words {x : Tbl.RfA} {fv : RecRuleFireH} {st : MachineData} {rt rt1
       have hfa' := hfa
       simp only [FireAt] at hfa'
       simp only [fireBytes]
-      omega
+      lia
     have e1 : rt + BitVec.ofNat 64 (8 * ws1.length) = st.regs.rax.toBitVec := by
       apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-      omega
+      lia
     have e2 : st.regs.rax.toBitVec + BitVec.ofNat 64 (8 * fw.length) =
         st.regs.rax.toBitVec + BitVec.ofNat 64 (fireBytes (.nested lv ps)) := by rw [hfl]
     have hlay : WRLay rt [(rt, ws1), (st.regs.rax.toBitVec, fw),
@@ -178,12 +178,12 @@ theorem rfOut_words {x : Tbl.RfA} {fv : RecRuleFireH} {st : MachineData} {rt rt1
       intro h0
       have := congrArg BitVec.toNat h0
       simp only [BitVec.toNat_ofNat] at this
-      omega
+      lia
     refine ⟨ws1 ++ (fw ++ ws2), [(rt, ws1), (st.regs.rax.toBitVec, fw),
       (st.regs.rax.toBitVec + BitVec.ofNat 64 (fireBytes (.nested lv ps)), ws2)], ?_⟩
     dsimp only
     rw [pure_sepConj]
-    refine ⟨⟨hlay, by simp only [List.length_append]; omega, Or.inr ⟨hne, fireIn_of_fireAt hrun hfa⟩⟩, ?_⟩
+    refine ⟨⟨hlay, by simp only [List.length_append]; lia, Or.inr ⟨hne, fireIn_of_fireAt hrun hfa⟩⟩, ?_⟩
     rw [IIns.words64_append, IIns.words64_append, e1, e2]
     exact ⟨m1, m2.union m3, hd, rfl, hws1, m2, m3, hd2, rfl, hfw, hws2⟩
 

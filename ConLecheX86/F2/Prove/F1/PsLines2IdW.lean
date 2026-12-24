@@ -21,28 +21,28 @@ variable {V : Tables2} {W : RestView} [XHost]
 
 omit [XHost] in
 theorem ofNat_sub8 {b : BitVec 64} {K : Nat} (h : 8 ≤ K) : b + BitVec.ofNat 64 K - 8#64 = b + BitVec.ofNat 64 (K - 8) := by
-  obtain ⟨c, rfl⟩ : ∃ c, K = c + 8 := ⟨K - 8, by omega⟩
+  obtain ⟨c, rfl⟩ : ∃ c, K = c + 8 := ⟨K - 8, by lia⟩
   rw [Nat.add_sub_cancel, ← BitVec.ofNat_add_ofNat, ← BitVec.add_assoc]; exact BitVec.add_sub_cancel _ _
 
 omit [XHost] in
 theorem off_of (n : Nat) (h3 : 3 ≤ n) (h9 : n ≤ 9) :
     BitVec.setWidth 32 (BitVec.ofNat 64 n - 8#64) = BitVec.ofInt 32 ((n : Int) - 8) := by
   have h : ∀ n : Nat, n < 10 → 3 ≤ n → BitVec.setWidth 32 (BitVec.ofNat 64 n - 8#64) = BitVec.ofInt 32 ((n : Int) - 8) := by decide
-  exact h n (by omega) h3
+  exact h n (by lia) h3
 
 omit [XHost] in
 theorem word16_two {L : List (BitVec 8)} {o : Nat} (h : o + 1 < L.length) :
     wordOfBytes Width.W16 (List.take 2 (List.drop o L)) =
-      BitVec.ofNat 16 ((L[o]'(by omega)).toNat + 256 * (L[o + 1]'h).toNat) := by
-  have e : List.take 2 (List.drop o L) = [L[o]'(by omega), L[o + 1]'h] := by
-    rw [List.drop_eq_getElem_cons (by omega : o < L.length), List.take_succ_cons, List.drop_eq_getElem_cons h, List.take_succ_cons, List.take_zero]
-  have hu : bytesW .W16 (BitVec.ofNat 16 ((L[o]'(by omega)).toNat + 256 * (L[o + 1]'h).toNat)) = [L[o]'(by omega), L[o + 1]'h] := by
+      BitVec.ofNat 16 ((L[o]'(by lia)).toNat + 256 * (L[o + 1]'h).toNat) := by
+  have e : List.take 2 (List.drop o L) = [L[o]'(by lia), L[o + 1]'h] := by
+    rw [List.drop_eq_getElem_cons (by lia : o < L.length), List.take_succ_cons, List.drop_eq_getElem_cons h, List.take_succ_cons, List.take_zero]
+  have hu : bytesW .W16 (BitVec.ofNat 16 ((L[o]'(by lia)).toNat + 256 * (L[o + 1]'h).toNat)) = [L[o]'(by lia), L[o + 1]'h] := by
     rw [bytesW_W16]
-    have h1 := (L[o]'(by omega)).isLt
+    have h1 := (L[o]'(by lia)).isLt
     have h2 := (L[o + 1]'h).isLt
     simp only [List.cons.injEq, and_true]
     constructor <;> apply BitVec.eq_of_toNat_eq <;>
-      rw [BitVec.extractLsb'_toNat, Nat.shiftRight_eq_div_pow, BitVec.toNat_ofNat] <;> omega
+      rw [BitVec.extractLsb'_toNat, Nat.shiftRight_eq_div_pow, BitVec.toNat_ofNat] <;> lia
   rw [e, ← hu, wordOfBytes_bytesW]
 
 /-- New images of the ids: the frame of the loop stays. -/

@@ -23,19 +23,19 @@ theorem grantO_lt (r : Nat) (q : BitVec 64) (hd : dObj r < 2 ^ 64) :
   have hdo : dObj r = 136 + 96 * r := rfl
   have e0 : q - BitVec.ofNat 64 (dObj r) = q - BitVec.ofNat 64 0 - BitVec.ofNat 64 (dObj r) := by
     rw [addr_sub, Nat.zero_add]
-  rw [e0, split8 q 0 (dObj r) (by omega) hd, split8 q (0 + 8) (dObj r - 8) (by omega) (by omega),
-    split8 q (0 + 8 + 8) (dObj r - 8 - 8) (by omega) (by omega),
-    split8 q (0 + 8 + 8 + 8) (dObj r - 8 - 8 - 8) (by omega) (by omega),
-    split8 q (0 + 8 + 8 + 8 + 8) (dObj r - 8 - 8 - 8 - 8) (by omega) (by omega),
-    split8 q (0 + 8 + 8 + 8 + 8 + 8) (dObj r - 8 - 8 - 8 - 8 - 8) (by omega) (by omega),
-    show dObj r - 8 - 8 - 8 - 8 - 8 - 8 = dIn r by simp only [hdo, dIn]; omega]
+  rw [e0, split8 q 0 (dObj r) (by lia) hd, split8 q (0 + 8) (dObj r - 8) (by lia) (by lia),
+    split8 q (0 + 8 + 8) (dObj r - 8 - 8) (by lia) (by lia),
+    split8 q (0 + 8 + 8 + 8) (dObj r - 8 - 8 - 8) (by lia) (by lia),
+    split8 q (0 + 8 + 8 + 8 + 8) (dObj r - 8 - 8 - 8 - 8) (by lia) (by lia),
+    split8 q (0 + 8 + 8 + 8 + 8 + 8) (dObj r - 8 - 8 - 8 - 8 - 8) (by lia) (by lia),
+    show dObj r - 8 - 8 - 8 - 8 - 8 - 8 = dIn r by simp only [hdo, dIn]; lia]
 
 theorem grantNl_lt (r : Nat) (q : BitVec 64) (hd : dIn r < 2 ^ 64) :
     memRegion (q - 8#64 - BitVec.ofNat 64 (dIn r)) (dIn r) =
       memRegion (q - 8#64 - BitVec.ofNat 64 88) 88 ∗
         memRegion (q - 8#64 - BitVec.ofNat 64 88 - BitVec.ofNat 64 (96 * r)) (96 * r) := by
   have hdi : dIn r = 88 + 96 * r := rfl
-  rw [X86WP.region_top_split (r := q - 8#64) (n := 88) (by omega) hd, show dIn r - 88 = 96 * r by omega]
+  rw [X86WP.region_top_split (r := q - 8#64) (n := 88) (by lia) hd, show dIn r - 88 = 96 * r by lia]
 
 variable [XHost]
 
@@ -87,6 +87,6 @@ theorem ob_ret {r : Nat} {x : OArgs} {Q : Rd} {R : SepProp} {ra : Int64} {t st :
       (SepProp.sepConj_mono (SepProp.entails_refl _) (SepProp.sepConj_mono_left ?_))
     simp only [objC]
     exact X86WP.Heap.Entails.sepExists_right cf (SepProp.pure_intro hres)
-  · exact (region_big_false (by omega) hm).elim
+  · exact (region_big_false (by lia) hm).elim
 
 end ConLecheX86.Prove.F1.PlacedObj

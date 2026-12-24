@@ -69,14 +69,14 @@ theorem r_xl {k : Nat} (hc : XInfixAt code_wm_run k) {T : MachineState → Prop}
   have hdx : g'.w.sb - s.regs.r13.toBitVec - g'.w.w88 = BitVec.ofNat 64 (4 * (g.s.sb - (g.s.a + (r.mI + 1)))) := by
     rw [hwsb, hS.r13, hS.w88]
     unfold slotAt Area.off
-    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   simp only [Mem, HwC] at hmem ⊢
   xrun hc stops ["wm_run__rec_xi"]
   xcut (.xi g' Q Q (g.s.sb - (g.s.a + (r.mI + 1))))
-  · refine ⟨hS.regs rfl rfl rfl rfl rfl rfl, h12, hax, hwt, hmo, hv, hlb, hrc, hlQ, hdx, by omega, by rw [es], hst⟩
+  · refine ⟨hS.regs rfl rfl rfl rfl rfl rfl, h12, hax, hwt, hmo, hv, hlb, hrc, hlQ, hdx, by lia, by rw [es], hst⟩
   · simp only [Mem, HwC]
     xsep hm
-  · show 9800 + (g.s.sb - (g.s.a + (r.mI + 1))) < 11800; omega
+  · show 9800 + (g.s.sb - (g.s.a + (r.mI + 1))) < 11800; lia
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
@@ -93,8 +93,8 @@ theorem r_xi {k : Nat} (hc : XInfixAt code_wm_run k) {T : MachineState → Prop}
   have hrB : RdOK s.regs.r15.toBitVec (4 * g'.x.img.us.length) := by rw [hr15]; exact (KAcc.of_geom h.acc hS.way.geom).1.2.1
   obtain ⟨v, hvq⟩ := Option.isSome_iff_exists.mp hlq
   obtain ⟨-, hq3, hlen, hqL, hq32⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.Bind.blive_facts hok hlq
-  have hcn : s.regs.rcx.toBitVec.toNat = q := by rw [hcx, BitVec.toNat_ofNat]; omega
-  have hcl : s.regs.rcx.toBitVec.toNat + 2 < g'.x.img.us.length := by omega
+  have hcn : s.regs.rcx.toBitVec.toNat = q := by rw [hcx, BitVec.toNat_ofNat]; lia
+  have hcl : s.regs.rcx.toBitVec.toNat + 2 < g'.x.img.us.length := by lia
   have htg : (g'.x.img.us.getD s.regs.rcx.toBitVec.toNat 0#32).toNat % 256 = tagOf (.e v) := by rw [hcn]; exact ConLecheX86.F2.Prove.F7.Infer.Body.Bind.tag_word hok.arena hvq
   have hv1 := viewE_grow hS.way.ext hx.view
   obtain ⟨-, -, -, hend, h32⟩ := ConLecheX86.F2.Prove.F5.HLB.live_facts2 hok hv1
@@ -102,7 +102,7 @@ theorem r_xi {k : Nat} (hc : XInfixAt code_wm_run k) {T : MachineState → Prop}
   obtain ⟨-, -, hc32, hu32, hpk⟩ := ConLecheX86.Hand.Prove.F7.ProjLazy.UW.viewE_const2 hok hv1
   obtain ⟨-, hu3⟩ := u64At_pack hpk hc32 hu32
   have hbn : (BitVec.ofNat 64 g.s.t).toNat = g.s.t := by rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (Nat.lt_trans h32 (by decide))
-  have hb3 : (BitVec.ofNat 64 g.s.t).toNat + 3 < g'.x.img.us.length := by rw [hbn]; exact Nat.lt_of_lt_of_le (by omega) hgt
+  have hb3 : (BitVec.ofNat 64 g.s.t).toNat + 3 < g'.x.img.us.length := by rw [hbn]; exact Nat.lt_of_lt_of_le (by lia) hgt
   have hedx : BitVec.setWidth 64 (g'.x.img.us.getD ((BitVec.ofNat 64 g.s.t).toNat + 3) 0#32) = BitVec.ofNat 64 r.us := by
     have h0 : g'.x.img.us.getD (g.s.t + 3) 0#32 = BitVec.ofNat 32 r.us := hu3
     rw [hbn, h0]; exact zx32_nat hu32
@@ -113,7 +113,7 @@ theorem r_xi {k : Nat} (hc : XInfixAt code_wm_run k) {T : MachineState → Prop}
   ·
     rename_i hne
     refine exit_cut (C := rcuts L K C wm n y R ra t s.regs.rbp.toBitVec g r) (.xt g' Q) rfl fun m hm =>
-      ⟨⟨hS.regs rfl rfl rfl rfl rfl rfl, h12, hax, hwt, hmo, hv, hlb, hst.trans (rcLams_yes (hle.trans (lamsLe_other hvq fun ty bd he => ?_)))⟩, ?_, by show 9700 < 9800 + cnt; omega⟩
+      ⟨⟨hS.regs rfl rfl rfl rfl rfl rfl, h12, hax, hwt, hmo, hv, hlb, hst.trans (rcLams_yes (hle.trans (lamsLe_other hvq fun ty bd he => ?_)))⟩, ?_, by show 9700 < 9800 + cnt; lia⟩
     · subst he
       rw [show BitVec.setWidth 8 (g'.x.img.us.getD s.regs.rcx.toBitVec.toNat 0#32) = 6#8 from BitVec.eq_of_toNat_eq hwd] at hne
       exact absurd hne (by decide)
@@ -126,17 +126,17 @@ theorem r_xi {k : Nat} (hc : XInfixAt code_wm_run k) {T : MachineState → Prop}
     obtain ⟨ty, bd, rfl⟩ := lam_of_tag hwd hte
     have hcn1 : 1 ≤ cnt := by
       rw [hdx] at hge
-      simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat] at hge; omega
+      simp only [BitVec.ult, decide_eq_false_iff_not, BitVec.toNat_ofNat] at hge; lia
     obtain ⟨-, hlb', -, hbi⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.Bind.kids_mkB hok.wf2 (show g'.σ.store.viewE? q = some (ConLecheX86.F2.Prove.F7.Infer.Body.Bind.mkB false ty bd) from hvq)
     have hu2 := (ConLecheX86.F2.Prove.F7.Infer.Body.Bind.word1_mkB hok.arena (show g'.σ.store.viewE? q = some (ConLecheX86.F2.Prove.F7.Infer.Body.Bind.mkB false ty bd) from hvq)).2
     have hbd32 : bd < 2 ^ 32 := Nat.lt_trans hbi hq32
     refine exit_cut (C := rcuts L K C wm n y R ra t s.regs.rbp.toBitVec g r) (.xi g' Q bd (cnt - 1)) rfl fun m hm =>
-      ⟨⟨hS.regs rfl rfl rfl rfl rfl rfl, h12, hax, hwt, hmo, hv, hlb, ?_, hlb', ?_, by omega, hle.trans ?_, hst⟩, ?_, by show 9800 + (cnt - 1) < 9800 + cnt; omega⟩
+      ⟨⟨hS.regs rfl rfl rfl rfl rfl rfl, h12, hax, hwt, hmo, hv, hlb, ?_, hlb', ?_, by lia, hle.trans ?_, hst⟩, ?_, by show 9800 + (cnt - 1) < 9800 + cnt; lia⟩
     · show BitVec.setWidth 64 (g'.x.img.us.getD (s.regs.rcx.toBitVec.toNat + 2) 0#32) = _
       rw [hcn, show g'.x.img.us.getD (q + 2) 0#32 = BitVec.ofNat 32 bd from hu2]; exact zx32_nat hbd32
     · show s.regs.rdx.toBitVec - 4#64 = _
-      rw [hdx]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-    · obtain ⟨c, rfl⟩ : ∃ c, cnt = c + 1 := ⟨cnt - 1, by omega⟩
+      rw [hdx]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+    · obtain ⟨c, rfl⟩ : ∃ c, cnt = c + 1 := ⟨cnt - 1, by lia⟩
       rw [lamsLe_lam hvq]; rfl
     · show m ⊨ Mem y R ra t s.regs.rbp.toBitVec g'
       simp only [Mem, HwC, KCells, StoreCells2]
@@ -147,7 +147,7 @@ theorem r_xi {k : Nat} (hc : XInfixAt code_wm_run k) {T : MachineState → Prop}
     obtain ⟨ty, bd, rfl⟩ := lam_of_tag hwd hte
     have hcn0 : cnt = 0 := by
       rw [hdx] at hlt
-      simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at hlt; omega
+      simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at hlt; lia
     subst hcn0
     refine exit_cut (C := rcuts L K C wm n y R ra t s.regs.rbp.toBitVec g r) (.y g') rfl fun m hm =>
       ⟨⟨hS.regs rfl rfl rfl rfl rfl rfl, h12, hS.w88, hst.trans (rcLams_no (hle.trans (lamsLe_lam hvq)))⟩, ?_, by show 9500 < 9800 + 0; decide⟩

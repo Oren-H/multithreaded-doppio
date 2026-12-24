@@ -124,26 +124,26 @@ theorem r_idl (i : Nat) : (cuts a).Region (post a) (.idl i) := by
       rename_i heq hc
       have hc' := ult_t hc
       have h' : (s.regs.r8.toBitVec + 1#64).toNat = i + 1 := by
-        rw [BitVec.toNat_add, h8]; simp only [BitVec.toNat_ofNat]; omega
+        rw [BitVec.toNat_add, h8]; simp only [BitVec.toNat_ofNat]; lia
       rw [h', h10s] at hc'
       xcut (.idl (i + 1))
       · refine ⟨hkept _ ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, h', hc', fun j hj => ?_⟩
         by_cases h : j < i
         · exact hself j h
-        · have : j = i := by omega
+        · have : j = i := by lia
           rw [this]; exact ⟨ht, heq⟩
       · exact hm
-      · show a.n - (i + 1) < a.n - i; omega
+      · show a.n - (i + 1) < a.n - i; lia
     ·
       rename_i heq hc
       have hc' := ult_f hc
       have h' : (s.regs.r8.toBitVec + 1#64).toNat = i + 1 := by
-        rw [BitVec.toNat_add, h8]; simp only [BitVec.toNat_ofNat]; omega
+        rw [BitVec.toNat_add, h8]; simp only [BitVec.toNat_ofNat]; lia
       rw [h', h10s] at hc'
       have hall : ∀ j, j < a.n → Self a j := fun j hj => by
         by_cases h : j < i
         · exact hself j h
-        · have : j = i := by omega
+        · have : j = i := by lia
           rw [this]; exact ⟨ht, heq⟩
       obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16⟩ := hK
       xend

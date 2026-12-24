@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts
 import ConLecheX86.Hand.Prove.F7.WhnfCoreUaCode
 import ConLecheX86.Hand.Prove.F7.WhnfCoreUaCv
@@ -32,7 +32,7 @@ abbrev Rg (nua n : Nat) (y : KArgs (KView.withEnv W) HD) (R : SepProp) (ra : Int
     (j : ConLecheX86.Hand.Prove.F7.WhnfCoreUaCuts.Cut (KView.withEnv W)) : Prop :=
   (cuts W K nua n y R ra t).Region ((uaC (KView.withEnv W) K nua n).Outcome 0 y R ra t) j
 
-theorem wc_code {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.whnf_core k) :
+theorem wc_code {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.whnf_core k) :
     XInfixAt ConLecheX86.F2.Prove.F7.WhnfCore.code k := by
   rw [ConLecheX86.F2.Prove.F7.WhnfCore.code_eq_text]
   exact hk
@@ -43,10 +43,10 @@ theorem meets_of_regions (nua n : Nat)
     (hr : ∀ (y : KArgs (KView.withEnv W) HD) (R : SepProp) (ra : Int64) (t : MachineData) j, Rg W K nua n y R ra t j) :
     (uaC (KView.withEnv W) K nua n).Meets 0 (Kraken.Labels.label! "whnf_core_ua") := by
   intro y R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts W K nua n y R ra t).runs_label (hr y R ra t) .entry rfl
-    ⟨rfl, rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk.ret (by omega)⟩ hmem
+    ⟨rfl, rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc, hstk.ret (by lia)⟩ hmem
 
 open ConLecheX86.Hand.Prove.F7.WhnfCoreUaCode in
 /-- The groups of `whnf_core_ua`'s blocks inside them. -/
@@ -56,15 +56,12 @@ theorem groups_of {k : Nat} (hk : XInfixAt codeUA k) :
   exact ⟨⟨_, hk.append_left.append_left.append_left⟩, ⟨_, hk.append_left.append_left.append_right⟩,
     ⟨_, hk.append_left.append_right⟩⟩
 
-/-- **`whnf_core_ua` meets `uaC`** at rank `n`: on the block fact of its code and `whnf_core`'s, the knot's
-hypotheses `H` below `n` (`inst_rev_range_c`, `inst_rev_range_m` and `mk_app_n` among them), and the contracts of its callees `env_find`
-and `const_val_at`. -/
 theorem whnf_core_ua_meets_code {k k0 : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F7.WhnfCoreUaCode.codeUA k)
-    (hk0 : XInfixAt ConLecheX86.Text.Version26.fn.whnf_core k0)
+    (hk0 : XInfixAt ConLecheX86.Text.Version29.fn.whnf_core k0)
     {N : ConLecheX86.Prove.F7.WhnfCore.Needs} (H : ConLecheX86.F2.Prove.F7.WhnfCore.Hyp W K L N) (nua n : Nat)
     (hbelow : ConLecheX86.F2.Prove.F7.KnotBelow (KView.withEnv W) K n)
     (hEF : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
-    (hCV : (ConLecheX86.F2.Prove.F5c.constValAtK (KView.withEnv W)).Meets 0 (Kraken.Labels.label! "const_val_at"))
+    (hCV : (ConLecheX86.F2.Prove.F7.asksConstValK (KView.withEnv W)).Meets 0 (Kraken.Labels.label! "asks_const_val"))
     (hW : ConLecheX86.Hand.Prove.F7.CvHit.CvT9 W) :
     (uaC (KView.withEnv W) K nua n).Meets 0 (Kraken.Labels.label! "whnf_core_ua") := by
   obtain ⟨⟨kp, hkp⟩, ⟨kl, hkl⟩, ⟨kx, hkx⟩⟩ := groups_of hk

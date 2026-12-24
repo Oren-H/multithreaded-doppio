@@ -76,9 +76,9 @@ theorem ds_rd32 (y : IArgs T FireArgs32) (b : BitVec 64) (i : Nat) (h : DsAt32 T
   have e : (tmDs tm + BitVec.ofNat 64 (4 * i) - tmDs tm).toNat = (4 * i) % 2 ^ 64 := by
     simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
     have := (tmDs tm).isLt
-    omega
-  rw [e, Nat.mod_eq_of_lt (by omega)]
-  omega
+    lia
+  rw [e, Nat.mod_eq_of_lt (by lia)]
+  lia
 
 omit [XHost] in
 /-- A handle of the `ds` list is below `2 ^ 32`: it is a u32 cell of a chunk. -/
@@ -87,7 +87,7 @@ theorem ds_handle_lt32 (y : IArgs T FireArgs32) (b : BitVec 64) (i : Nat) (h : D
   obtain ⟨tm, -, -, ⟨ws, -, hmap⟩, -⟩ := h
   have hlen : ws.length = y.a.M.ds.length := by
     have e := congrArg List.length hmap; simpa using e
-  have hiw : i < ws.length := by omega
+  have hiw : i < ws.length := by lia
   have e : y.a.M.ds.getD i 0 = (ws[i]'hiw).toNat := by
     rw [← hmap, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by simpa using hiw),
       Option.getD_some, List.getElem_map]

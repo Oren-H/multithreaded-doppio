@@ -49,27 +49,27 @@ theorem r_cert (σ1 σ : DS A.C) (g : A.G) (ps : List (Handle × Handle)) (e : N
   have h14S : s.regs.r14.toBitVec = x.S := by rw [h14]; exact h14t
   have h15B : s.regs.r15.toBitVec = x.B := by rw [h15]; exact h15t
   have hrt := t.regs.rsp.toBitVec.isLt
-  have hrsp8 : s.regs.rsp.toBitVec - 8#64 = t.regs.rsp.toBitVec - BitVec.ofNat 64 112 := by rw [← hsp]; bv_omega
-  have hroom : x.lo.toNat + 112 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have hrsp8 : s.regs.rsp.toBitVec - 8#64 = t.regs.rsp.toBitVec - BitVec.ofNat 64 112 := by rw [← hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have hroom : x.lo.toNat + 112 ≤ t.regs.rsp.toBitVec.toNat := by lia
   have hsa8 : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by rw [hrsp8]; exact hsa.below hroom
-  have hstk8 : StackAt 0 (s.regs.rsp.toBitVec - 8#64) := hsa8.guard (by have := hsa8.1; omega)
+  have hstk8 : StackAt 0 (s.regs.rsp.toBitVec - 8#64) := hsa8.guard (by have := hsa8.1; lia)
   have hsr : X86WP.RdOK s.regs.rsp.toBitVec 112 := by
     have h := (hsa.guard (slack := 112) hroom).1
     refine h.within ?_
-    rw [show s.regs.rsp.toBitVec - (t.regs.rsp.toBitVec - BitVec.ofNat 64 112) = 8#64 by rw [← hsp]; bv_omega]
+    rw [show s.regs.rsp.toBitVec - (t.regs.rsp.toBitVec - BitVec.ofNat 64 112) = 8#64 by rw [← hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
     decide
   have hfl := hfw.1
-  have he9 : e < 2 ^ 32 := by omega
-  have hbpn : s.regs.rbp.toBitVec.toNat = e := by rw [hbp, BitVec.toNat_ofNat]; omega
+  have he9 : e < 2 ^ 32 := by lia
+  have hbpn : s.regs.rbp.toBitVec.toNat = e := by rw [hbp, BitVec.toNat_ofNat]; lia
   xrunH hk
   ·
     rename_i hlt
     have hlt' : e < ps.length := by
       rw [h13, hbp] at hlt
       simp only [BitVec.ult, BitVec.toNat_setWidth, BitVec.toNat_ofNat, decide_eq_true_eq] at hlt
-      omega
+      lia
     have hidx : BitVec.toNat (s.regs.rbp.toBitVec * 8#64) / 8 = s.regs.rbp.toBitVec.toNat := by
-      rw [BitVec.toNat_mul, hbpn]; simp only [BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_mul, hbpn]; simp only [BitVec.toNat_ofNat]; lia
     obtain ⟨hfa, hfb⟩ := hfw.2 e hlt'
     have hla := (hlive _ (ConLecheX86.Prove.F9.PinsC.NatOpCertify.getD_mem hlt')).1
     have hlb := (hlive _ (ConLecheX86.Prove.F9.PinsC.NatOpCertify.getD_mem hlt')).2
@@ -82,7 +82,7 @@ theorem r_cert (σ1 σ : DS A.C) (g : A.G) (ps : List (Handle × Handle)) (e : N
       xent
     case hal =>
       show s.regs.rsp.toBitVec.toNat % 16 = 0
-      have := hal; rw [← hsp] at this; bv_omega
+      have := hal; rw [← hsp] at this; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => exact hdf
     case hargs =>
       simp only [defeqDCR, amCR, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
@@ -119,7 +119,7 @@ theorem r_cert (σ1 σ : DS A.C) (g : A.G) (ps : List (Handle × Handle)) (e : N
       have hfv1 := hFL σ g p.1.core p.2 hg1'
       xcut (.cert σ1 p.1 p.2 ps (e + 1) fw)
       · refine ⟨⟨hsp, h14, h15, rfl, hkept, hbx, h12⟩, ⟨hkp.o3, hkp.nN, hkp.wf, hkp.dN, hkp.envs, hkp.lps, hkp.ty, core_trans hkp.core hp1,
-          A.grows_trans hkp.grows hg1, A.lo_grows _ _ _ _ _ hg1 hkp.lo, ?_⟩, ?_, h13, by omega, h7, hsub,
+          A.grows_trans hkp.grows hg1, A.lo_grows _ _ _ _ _ hg1 hkp.lo, ?_⟩, ?_, h13, by lia, h7, hsub,
           certInvD_step hcert hlt' hd2,
           fun q hq => ⟨⟨A.live_grows hg1 (hlive q hq).1.1, A.dec_grows hg1 (hlive q hq).1.2⟩,
             ⟨A.live_grows hg1 (hlive q hq).2.1, A.dec_grows hg1 (hlive q hq).2.2⟩⟩, hfw⟩
@@ -127,16 +127,16 @@ theorem r_cert (σ1 σ : DS A.C) (g : A.G) (ps : List (Handle × Handle)) (e : N
         · show BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rbp.toBitVec + 1#32) = _
           apply BitVec.eq_of_toNat_eq
           simp only [BitVec.toNat_setWidth, BitVec.toNat_add, BitVec.toNat_ofNat, hbpn]
-          omega
+          lia
       · xnorm_at hm
         xsep hm
-      · omega
+      · lia
   ·
     rename_i hge
     have hge' : ps.length ≤ e := by
       rw [h13, hbp] at hge
       simp only [BitVec.ult, BitVec.toNat_setWidth, BitVec.toNat_ofNat, decide_eq_false_iff_not] at hge
-      omega
+      lia
     xend
     have hc := certInvD_stop hcert hge'
     obtain ⟨env, hdec, hT⟩ := hkp.envs
@@ -145,7 +145,7 @@ theorem r_cert (σ1 σ : DS A.C) (g : A.G) (ps : List (Handle × Handle)) (e : N
     refine amC_retR A (v := ()) (σ' := σ) (g' := g) ?_ hdf ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept ?_ trivial
       hkp.grows ?_
     · show s.regs.rsp.toBitVec + 112#64 = _
-      rw [← hsp]; bv_omega
+      rw [← hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     · unfold byteOpMR
       simp only [hrec, defnCI]
       rw [hK]
@@ -155,7 +155,7 @@ theorem r_cert (σ1 σ : DS A.C) (g : A.G) (ps : List (Handle × Handle)) (e : N
     · rw [ConLecheX86.F2.Prove.F9.PinsC.NatOpCertify.stack_layout x.lo t.regs.rsp.toBitVec hroom, ← hsp]
       have hm' := Satisfies.mono (sepConj_mono_right (sepConj_mono (pointsTo64_memRegion _ _)
         (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pointsTo64_memRegion _ _)
-        (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono_left (words_region _ fw (by omega)))))))) hm
+        (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono_left (words_region _ fw (by lia)))))))) hm
       rw [hfl] at hm'
       xnormt
       xsep hm'

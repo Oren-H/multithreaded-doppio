@@ -77,8 +77,8 @@ theorem holds_uloc {st : Store} {fe : EnvV} {img : StoreImg2} {e : EnvImg} (hr :
     show base.toNat + 8 * (F7.areaWs e base).length ≤ 2 ^ 64
     unfold F7.areaWs
     by_cases he : base = e.eb
-    · rw [ite_eq_left he, he]; have := hr.eb_geom.2; omega
-    · rw [ite_eq_right he, hb.resolve_left he]; have := hr.rb_geom.2; omega
+    · rw [ite_eq_left he, he]; have := hr.eb_geom.2; lia
+    · rw [ite_eq_right he, hb.resolve_left he]; have := hr.rb_geom.2; lia
   | buf a cs => exact h
 
 /-! ## Lending: the environment's areas and the buffers -/

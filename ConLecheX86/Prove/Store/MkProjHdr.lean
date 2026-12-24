@@ -15,13 +15,13 @@ theorem hcProj_toNat (y : BitVec 32) : ∃ k, k < 16 ∧ (hcProj y).toNat = 4096
   have ey : (y &&& 61440#32).toNat = 4096 * (y.toNat / 4096 % 16) := by rw [BitVec.toNat_and, hH, and_H]
   have hq : y.toNat / 4096 % 16 < 16 := Nat.mod_lt _ (by decide)
   have ec : ((y &&& 61440#32) + 4096#32).toNat = 4096 * (y.toNat / 4096 % 16 + 1) := by
-    rw [BitVec.toNat_add, ey, h4]; omega
+    rw [BitVec.toNat_add, ey, h4]; lia
   unfold hcProj
   split
   · exact ⟨15, by decide, by rw [hH]⟩
   · rename_i h
     rw [BitVec.ult_eq_decide, decide_eq_true_eq, hH, ec] at h
-    exact ⟨_, by omega, ec⟩
+    exact ⟨_, by lia, ec⟩
 
 /-- The F_NRES contribution of the declaration word (`cmpl $0, 16(%r15,%rdi,8); sete %al; movzbl %al, %eax;
 shll $10, %eax`), as the stepper writes it. -/

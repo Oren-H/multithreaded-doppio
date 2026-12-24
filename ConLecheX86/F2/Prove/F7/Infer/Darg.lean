@@ -131,7 +131,7 @@ theorem tail_exit {α α' β : Type} {sig : KSig α β} {sig' : KSig α' β}
     rw [hx0, emp_sepConj]
     exact h
   · have harea := hacc.2.2
-    exact StackArea.guard (slack := 0) harea (by have := harea.1; omega)
+    exact StackArea.guard (slack := 0) harea (by have := harea.1; lia)
   · intro st ho
     refine Eventually.done _ (hT st ?_)
     have hpost : (rmC V sig' m' n').post (reArg V a b) ({ s with dmem := mm } : MachineData).noMem st.data.noMem =
@@ -164,12 +164,12 @@ theorem live_facts {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h 
   have hs2 : (h : Nat) + ent.node.units ≤ st.top := hs.2
   have h3 : 3 ≤ ent.node.units := by
     unfold Node.units; split
-    · omega
-    · have := two_le_words ent.node; omega
+    · lia
+    · have := two_le_words ent.node; lia
   have := hok.wf2.top_le
   have := hok.wf2.cap_le
   rw [hok.arena.len]
-  exact ⟨by omega, by omega, by omega, by omega, by omega⟩
+  exact ⟨by lia, by lia, by lia, by lia, by lia⟩
 
 /-- The low byte of a live expression node's header unit is its tag. -/
 theorem tag_fld {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h : Nat} {e : NodeE}
@@ -232,14 +232,14 @@ theorem lo32_unit {f : Nat} (hf : f < 2 ^ 32) :
     BitVec.setWidth 64 (BitVec.ofNat 32 f) = BitVec.ofNat 64 f := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.reducePow]
-  omega
+  lia
 
 /-- The 4 bytes of H slot 45 (`BI_N_EAGER_REDUCE`, `8372(%r14)`) may be read. -/
 theorem rd_h45 [XHost] {r : BitVec 64} {L : Nat} (hL : 46 ≤ L) (h : RdOK (r + 8192#64) (4 * L)) :
     RdOK (r + 8372#64) 4 := by
   have e : r + 8372#64 = r + 8192#64 + BitVec.ofNat 64 180 := by rw [BitVec.add_assoc]; rfl
   rw [e]
-  exact h.sub 180 4 (by omega)
+  exact h.sub 180 4 (by lia)
 
 /-- The name compare `cmpl 8372(%r14), %eax` on a name handle `c` below `2^32`: equal words are equal handles. -/
 theorem name_eq {c : Nat} {w : BitVec 32} (hc : c < 2 ^ 32) (h : BitVec.setWidth 32 (BitVec.ofNat 64 c) = w) :
@@ -247,7 +247,7 @@ theorem name_eq {c : Nat} {w : BitVec 32} (hc : c < 2 ^ 32) (h : BitVec.setWidth
   have := congrArg BitVec.toNat h
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.reducePow] at this
   simp only [beq_iff_eq]
-  omega
+  lia
 
 theorem name_ne {c : Nat} {w : BitVec 32} (hc : c < 2 ^ 32)
     (h : (BitVec.setWidth 32 (BitVec.ofNat 64 c) == w) = false) : (c == w.toNat) = false := by
@@ -256,7 +256,7 @@ theorem name_ne {c : Nat} {w : BitVec 32} (hc : c < 2 ^ 32)
   apply h
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.reducePow]
-  omega
+  lia
 
 /-- A byte compare of a header unit's low byte (`cmpb $c, 0(%r15,%rcx,4)`) that fails: the tag is not `c`. -/
 theorem tag8_ne {w : BitVec 32} {t : Nat} {c : BitVec 8} (ht : w.toNat % 256 = t)
@@ -265,7 +265,7 @@ theorem tag8_ne {w : BitVec 32} {t : Nat} {c : BitVec 8} (ht : w.toNat % 256 = t
   have e' : BitVec.setWidth 8 w = c := by
     apply BitVec.eq_of_toNat_eq
     simp only [BitVec.toNat_setWidth, Nat.reducePow]
-    omega
+    lia
   rw [e'] at h
   simp at h
 
@@ -274,7 +274,7 @@ theorem tag8_eq {w : BitVec 32} {t : Nat} {c : BitVec 8} (ht : w.toNat % 256 = t
     (h : BitVec.setWidth 8 w = c) : t = c.toNat := by
   have := congrArg BitVec.toNat h
   simp only [BitVec.toNat_setWidth, Nat.reducePow] at this
-  omega
+  lia
 
 /-! ## The region -/
 
@@ -347,7 +347,7 @@ theorem darg_jmp {n : Nat} {mf : HHD → EnvV → Bool → RM Bool} {f : Int64}
   · refine ⟨?_, ?_, ⟨hdi', hsi', hdx', hlta, hlty⟩, hrep, hφn, hφt, hlim, ?_⟩
     · show s'.regs.r14.toBitVec = x.S; rw [b5]; exact h14
     · show s'.regs.r15.toBitVec = x.B; rw [b6]; exact h15
-    · show x.lo.toNat + 0 ≤ s'.regs.rsp.toBitVec.toNat; rw [hrsp]; have := harea.1; omega
+    · show x.lo.toNat + 0 ≤ s'.regs.rsp.toBitVec.toNat; rw [hrsp]; have := harea.1; lia
   · refine ⟨hacc, trivial, ?_⟩
     show StackArea x.lo s'.regs.rsp.toBitVec; rw [hrsp]; exact harea
 
@@ -385,9 +385,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferDarg.code 
   have hw1 : x.x.img.us.getD (x.a.a + 1) 0#32 = BitVec.ofNat 32 f := (fields_of hok.arena hva).1
   obtain ⟨hf0, hf2, -, hfl, hf32⟩ := live_facts hok hlf
   xstep 1
-  rw [hcx, hw1, lo32_unit (f := f) (by omega)]
+  rw [hcx, hw1, lo32_unit (f := f) (by lia)]
   have hidxf : (BitVec.ofNat 64 f).toNat = f := by
-    simp only [BitVec.toNat_ofNat, Nat.reducePow]; omega
+    simp only [BitVec.toNat_ofNat, Nat.reducePow]; lia
   obtain ⟨vf, hvf⟩ := Option.isSome_iff_exists.1 hlf
   have htagf := tag_fld hok.arena hvf
   xstep 1
@@ -404,9 +404,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferDarg.code 
   have hw1f : x.x.img.us.getD (f + 1) 0#32 = BitVec.ofNat 32 g := (fields_of hok.arena hvf).1
   obtain ⟨hg0, hg2, -, hgl, hg32⟩ := live_facts hok hlg
   xstep 1
-  rw [hidxf, hw1f, lo32_unit (f := g) (by omega)]
+  rw [hidxf, hw1f, lo32_unit (f := g) (by lia)]
   have hidxg : (BitVec.ofNat 64 g).toNat = g := by
-    simp only [BitVec.toNat_ofNat, Nat.reducePow]; omega
+    simp only [BitVec.toNat_ofNat, Nat.reducePow]; lia
   obtain ⟨vg, hvg⟩ := Option.isSome_iff_exists.1 hlg
   have htagg := tag_fld hok.arena hvg
   xstep 1
@@ -421,10 +421,10 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferDarg.code 
   obtain ⟨c, us, rfl⟩ := const_of_tag (tag8_eq htagg heqg)
   obtain ⟨hcg, husg⟩ := const_kids hok.wf2 hvg
   have hw1g : x.x.img.us.getD (g + 2) 0#32 = BitVec.ofNat 32 c :=
-    (u64At_pack (fields_of hok.arena hvg) (by omega) (by omega)).1
+    (u64At_pack (fields_of hok.arena hvg) (by lia) (by lia)).1
   xstep 1
-  rw [hidxg, hw1g, lo32_unit (f := c) (by omega)]
-  have hc32 : @LT.lt Nat _ c (2 ^ 32) := by omega
+  rw [hidxg, hw1g, lo32_unit (f := c) (by lia)]
+  have hc32 : @LT.lt Nat _ c (2 ^ 32) := by lia
   have her : (x.x.hs.getD 45 0#32).toNat = x.fe.wk.get .eagerReduceName := hHx.eagerReduce
   xstep 2
   ·
@@ -458,7 +458,7 @@ theorem darg_meets_code [XHost] {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7
     (hL : ∀ fe x σ, KRep V fe x σ → 46 ≤ x.hs.length) (n : Nat) (hKM : KnotMeets V K n) :
     (dargC V K n).Meets 0 (Kraken.Labels.label! "infer_darg") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   rw [memRegion_zero, emp_sepConj] at hmem
   have hm2 : t.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((KCells V x.S x.B x.x ∗

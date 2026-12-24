@@ -16,7 +16,7 @@ theorem ix_tab (S idx : BitVec 64) (A c : Nat) :
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
   have := idx.isLt
-  omega
+  lia
 
 section
 variable {P F : SepProp} {S idx ea e : BitVec 64}
@@ -44,7 +44,7 @@ theorem tab_rd32 {vs : List (BitVec 32)} (A c : Nat) (hk : ea = e) (hf : IxForm 
     (h : P ⊢ ((S + BitVec.ofNat 64 A) ↦₃₂* vs) ∗ F) (hb : 2 * idx.toNat + c < vs.length) :
     X86WP.MemRd (Satisfies P) ea .W32 (vs.getD (2 * idx.toNat + c) 0#32) := by
   subst hk; simp only [IxForm] at hf; subst hf
-  rw [ix_tab, show 8 * idx.toNat + 4 * c = 4 * (2 * idx.toNat + c) by omega]
+  rw [ix_tab, show 8 * idx.toNat + 4 * c = 4 * (2 * idx.toNat + c) by lia]
   rw [WordList.words32_cell _ vs _ hb, sepConj_assoc] at h
   exact MemRd.of_pts32 h
 
@@ -52,7 +52,7 @@ theorem tab_wr32 {vs : List (BitVec 32)} {v : BitVec 32} (A c : Nat) (hk : ea = 
     (h : P ⊢ ((S + BitVec.ofNat 64 A) ↦₃₂* vs) ∗ F) (hb : 2 * idx.toNat + c < vs.length) :
     X86WP.MemWr (Satisfies P) ea .W32 v (Satisfies (((S + BitVec.ofNat 64 A) ↦₃₂* vs.set (2 * idx.toNat + c) v) ∗ F)) := by
   subst hk; simp only [IxForm] at hf; subst hf
-  rw [ix_tab, show 8 * idx.toNat + 4 * c = 4 * (2 * idx.toNat + c) by omega]
+  rw [ix_tab, show 8 * idx.toNat + 4 * c = 4 * (2 * idx.toNat + c) by lia]
   rw [WordList.words32_cell _ vs _ hb, sepConj_assoc] at h
   refine MemWr.weaken (MemWr.of_pts32 (v := v) h) ?_
   intro m hm
@@ -91,7 +91,7 @@ theorem tab_wrok [XHost] {S idx : BitVec 64} (h : RdTabAcc S) (A n : Nat) (h1 : 
   have e := ix_tab S idx A 0
   rw [Nat.add_zero, Nat.add_zero] at e
   rw [show (8#64) = BitVec.ofNat 64 8 from rfl, e, BitVec.add_assoc, BitVec.ofNat_add_ofNat]
-  exact rdTab_wr h _ n (by omega) h2
+  exact rdTab_wr h _ n (by lia) h2
 
 /-! ## The three stores of a number put into its table, over the loop's memory -/
 

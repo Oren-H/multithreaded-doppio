@@ -34,11 +34,11 @@ variable [XHost]
 omit [XHost] in
 /-- The room of the walks behind the doors of `inst_rev_range_m` and `inst_rev_range_c` (4,096 bytes that their look lets pass, 720 for a walk without a look), inside the knot's slack. -/
 theorem dm16_slack : 4816 + 16 ≤ ConLecheX86.Prove.F7.cStackSlack := by
-  unfold ConLecheX86.Prove.F7.cStackSlack; omega
+  unfold ConLecheX86.Prove.F7.cStackSlack; lia
 
 omit [XHost] in
 /-- The room of the walks behind `inst1_m`'s look, inside the knot's slack. -/
 theorem dm16_slack1 : 720 + 16 ≤ ConLecheX86.Prove.F7.cStackSlack := by
-  unfold ConLecheX86.Prove.F7.cStackSlack; omega
+  unfold ConLecheX86.Prove.F7.cStackSlack; lia
 
 end ConLecheX86.F2.Compose.Supply.StepWalk

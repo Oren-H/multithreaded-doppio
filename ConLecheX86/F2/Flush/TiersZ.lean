@@ -86,7 +86,7 @@ theorem ct_ret {x : ArgsZ} {R : SepProp} {ra : Int64} {t st : MachineData}
         ((X86WP.Heap.pointsToWords32 t.regs.r15.toBitVec (outUnits x)) ∗ R)))) :
     capTiersZC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   rw [post_eq, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   show st.dmem ⊨ memRegion t.regs.rsp.toBitVec 8 ∗
     ((reads t.regs.r14.toBitVec x.toArgs ∗ cellsAt t.regs.r14.toBitVec (outWords x.toArgs)) ∗
@@ -196,25 +196,25 @@ theorem capU_on (h : SecondRun.on = true) : nb capU = 4194304#64 := by simp [cap
 omit [XHost] [SecondRun] in
 theorem top_num {P A : Nat} (hPA : P ≤ A) (hAc : A ≤ C_ARENA_WORDS) : (nb P).toNat = P := by
   have h64 : P < 2 ^ 64 := lt_bound (Nat.le_trans hPA hAc)
-  simp only [nb, BitVec.toNat_ofNat]; omega
+  simp only [nb, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 theorem three_le {P A : Nat} (hfit : scrBase P ≤ A) : 3 ≤ A := by
   have hge := zoneU_ge
-  simp only [scrBase, R0CAP16.C_PROMO_Z] at *; omega
+  simp only [scrBase, R0CAP16.C_PROMO_Z] at *; lia
 
 omit [XHost] in
 /-- The old top is a unit's number. -/
 theorem top_lt {P A : Nat} (hfit : scrBase P ≤ A) (hAc : A ≤ C_ARENA_WORDS) : (nb P).toNat < 2 ^ 32 := by
   have hP : P ≤ A := Nat.le_trans (Nat.le_add_right _ _) hfit
   have hge := zoneU_ge
-  rw [top_num hP hAc]; simp only [C_ARENA_WORDS, scrBase, R0CAP16.C_PROMO_Z] at *; omega
+  rw [top_num hP hAc]; simp only [C_ARENA_WORDS, scrBase, R0CAP16.C_PROMO_Z] at *; lia
 
 omit [XHost] [SecondRun] in
 theorem top_off {P A : Nat} (hPA : P ≤ A) (hAc : A ≤ C_ARENA_WORDS) : nb P * 4#64 = BitVec.ofNat 64 (4 * P) := by
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_mul, top_num hPA hAc, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [SecondRun] in
 /-- The first of the two zero units may be written. -/
@@ -259,7 +259,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (hrun : SecondRun.on = false) (
     have hne : x.small ≠ 0 := small_ne_zero hnz
     have hfit : scrBase x.P ≤ x.A := ja_cond' hPA hAc hja
     have hl2 : x.P + 1 < x.ws.length := hlen hne hfit
-    have hlt : (nb x.P).toNat < x.ws.length := by rw [hPn]; omega
+    have hlt : (nb x.P).toNat < x.ws.length := by rw [hPn]; lia
     have hlt1 : (nb x.P).toNat + 1 < (x.ws.set (nb x.P).toNat 0#32).length := by
       rw [List.length_set, hPn]; exact hl2
     have hr4 := top_lt hfit hAc
@@ -296,7 +296,7 @@ theorem cap_tiers_meets_code {k : Nat} (hk : XInfixAt code k) (hrun : SecondRun.
   unfold CapTiersZMeets tiersLab
   rw [hrun]
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts "cap_tiers" "cap_tiers__ret" x R ra t).runs_label (fun | .entry => r_entry hk hrun x R ra t | .ret => r_ret hk x R ra t)
     .entry rfl
@@ -335,7 +335,7 @@ theorem r_entry2 {k : Nat} (hk : XInfixAt code2 k) (hrun : SecondRun.on = true) 
     have hne : x.small ≠ 0 := small_ne_zero hnz
     have hfit : scrBase x.P ≤ x.A := ja_cond' hPA hAc hja
     have hl2 : x.P + 1 < x.ws.length := hlen hne hfit
-    have hlt : (nb x.P).toNat < x.ws.length := by rw [hPn]; omega
+    have hlt : (nb x.P).toNat < x.ws.length := by rw [hPn]; lia
     have hlt1 : (nb x.P).toNat + 1 < (x.ws.set (nb x.P).toNat 0#32).length := by
       rw [List.length_set, hPn]; exact hl2
     have hr4 := top_lt hfit hAc
@@ -372,7 +372,7 @@ theorem cap_tiers_2_meets_code {k : Nat} (hk : XInfixAt code2 k) (hrun : SecondR
   unfold CapTiersZMeets tiersLab
   rw [hrun]
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   exact (cuts "cap_tiers_2" "cap_tiers_2__ret" x R ra t).runs_label (fun | .entry => r_entry2 hk hrun x R ra t | .ret => r_ret2 hk x R ra t)
     .entry rfl

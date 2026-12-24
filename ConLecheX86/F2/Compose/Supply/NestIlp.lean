@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Prove.F11.NestN.Forms
 import ConLecheX86.F2.Prove.F11.FamForm
 import ConLecheX86.F2.Prove.F11.Leaf.FamKeyModel2
@@ -56,13 +56,13 @@ theorem lpsAt_carve {bw : List (BitVec 64)} {top l : Nat} {ks : List Handle}
   obtain ⟨hle, h0, hj⟩ := hat
   have hlw : l + (ks.length + 2) / 2 ≤ bw.length := by
     have : l + (ks.length + 2) / 2 ≤ top := hle
-    omega
+    lia
   refine ⟨?_, ?_, ?_⟩
-  · rw [List.length_take, List.length_drop]; omega
-  · rw [u32At_nat, getD_carve _ _ _ _ (by omega)]
+  · rw [List.length_take, List.length_drop]; lia
+  · rw [u32At_nat, getD_carve _ _ _ _ (by lia)]
     exact h0
   · intro j hjj
-    rw [u32At_nat, getD_carve _ _ _ _ (by omega)]
+    rw [u32At_nat, getD_carve _ _ _ _ (by lia)]
     exact hj j hjj
 
 /-! ## The frame: everything of BLOCK that is not the list -/
@@ -139,14 +139,14 @@ theorem instLPK_of_instLPXK {T : ConLecheX86.F2.Prove.F11.TierI} {L : ConLecheX8
   obtain ⟨hka, hbacc, harea⟩ := hacc
   obtain ⟨l, hLa, hat⟩ := hlps
   have hle : l + (y.a.ks.length + 2) / 2 ≤ y.a.b.top := hat.1
-  have hlw : l + (y.a.ks.length + 2) / 2 ≤ y.a.b.bw.length := by omega
-  have hl : l ≤ y.a.b.bw.length := by omega
+  have hlw : l + (y.a.ks.length + 2) / 2 ≤ y.a.b.bw.length := by lia
+  have hl : l ≤ y.a.b.bw.length := by lia
   have hcarve : ConLecheX86.Prove.F11.LpsAt y.a.ks
       ((y.a.b.bw.drop l).take ((y.a.ks.length + 2) / 2)) := lpsAt_carve hat htop
   have hdl : (y.a.ks.length + 2) / 2 ≤ (y.a.b.bw.drop l).length := by
-    rw [List.length_drop]; omega
+    rw [List.length_drop]; lia
   have hrd : RdOK y.a.L (4 * (y.a.ks.length + 1)) := by
-    have h1 := hbacc.1.sub (8 * l) (4 * (y.a.ks.length + 1)) (by omega)
+    have h1 := hbacc.1.sub (8 * l) (4 * (y.a.ks.length + 1)) (by lia)
     rw [← hLa] at h1
     exact h1
   refine ⟨{ y with a := ⟨y.a.ks, y.a.us, usL, y.a.e, .ro y.a.L⟩ },
@@ -172,10 +172,10 @@ theorem instLPK_of_instLPXK {T : ConLecheX86.F2.Prove.F11.TierI} {L : ConLecheX8
     · exact hrdx
     ·
       show y.a.L.toNat + 4 * (y.a.ks.length + 1) ≤ 2 ^ 64
-      have h8l : 8 * l < 2 ^ 64 := by omega
-      have hsum : y.a.b.bb.toNat + 8 * l < 2 ^ 64 := by omega
+      have h8l : 8 * l < 2 ^ 64 := by lia
+      have hsum : y.a.b.bb.toNat + 8 * l < 2 ^ 64 := by lia
       rw [hLa, BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt h8l, Nat.mod_eq_of_lt hsum]
-      omega
+      lia
   ·
     exact ⟨hka, trivial, harea⟩
   ·

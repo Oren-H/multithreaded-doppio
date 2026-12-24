@@ -41,14 +41,14 @@ theorem length_fire_old (ws : List (BitVec 64)) (p n : Nat) (h2 : 2 * p + 4 * n 
   rw [List.extract_eq_take_drop, Nat.add_sub_cancel_left, List.length_take, List.length_drop,
     List.length_append, length_rules, hn0] at hxl
   have hrl : recLen ws p n = 4 * n + (fireOf ws p n).2.2 := rfl
-  omega
+  lia
 
 /-- The kind byte is the low byte of the kind cell. -/
 theorem kind_byte (w : BitVec 64) : fld w 0 32 % 256 = fld w 0 8 := by
   have e32 : (2 : Nat) ^ 32 = 4294967296 := rfl
   have e8 : (2 : Nat) ^ 8 = 256 := rfl
   simp only [fld, Nat.pow_zero, Nat.div_one, e32, e8]
-  omega
+  lia
 
 theorem fireAt_ext (ws : List (BitVec 64)) (f : Nat) (h : 2 * f + 2 ≤ (halves ws).length) :
     (fireAt ws f).2.2 =
@@ -59,8 +59,8 @@ theorem fireAt_ext (ws : List (BitVec 64)) (f : Nat) (h : 2 * f + 2 ≤ (halves 
   have hP : ((((halves ws).drop (2 * f)).drop 2).getD (fireLev ws f + padLen (fireLev ws f)) 0).toNat =
       u32At ws (firePinW ws f) 0 := by
     rw [drop_drop', getD_drop', show 2 * f + 2 + (fireLev ws f + padLen (fireLev ws f)) =
-      2 * firePinW ws f + 0 by rw [pad_add]; unfold firePinW; omega, toNat_half_u32At]
-  rw [fireAt, fireFrom_cons _ (by rw [List.length_drop]; omega)]
+      2 * firePinW ws f + 0 by rw [pad_add]; unfold firePinW; lia, toNat_half_u32At]
+  rw [fireAt, fireFrom_cons _ (by rw [List.length_drop]; lia)]
   by_cases h1 : fld (ws.getD f 0) 0 8 = 1
   · rw [if_pos h1]
     rw [← kb_half ws f] at h1
@@ -85,7 +85,7 @@ theorem fireAt_ext_one (ws : List (BitVec 64)) (f : Nat) (h : 2 * f + 2 ≤ (hal
 theorem fireAt_ext_two (ws : List (BitVec 64)) (f : Nat) (h : 2 * f + 2 ≤ (halves ws).length)
     (hk : fld (ws.getD f 0) 0 8 = 2) :
     (fireAt ws f).2.2 = 2 + (fireLev ws f + padLen (fireLev ws f)) := by
-  rw [fireAt_ext ws f h, if_neg (by omega), if_pos hk]
+  rw [fireAt_ext ws f h, if_neg (by lia), if_pos hk]
 
 theorem fireAt_ext_other (ws : List (BitVec 64)) (f : Nat) (h : 2 * f + 2 ≤ (halves ws).length)
     (h1 : fld (ws.getD f 0) 0 8 ≠ 1) (h2 : fld (ws.getD f 0) 0 8 ≠ 2) : (fireAt ws f).2.2 = 2 := by
@@ -94,8 +94,8 @@ theorem fireAt_ext_other (ws : List (BitVec 64)) (f : Nat) (h : 2 * f + 2 ≤ (h
 /-- Every kind's run holds its kind and count cells. -/
 theorem two_le_length_fireU32 (f : Fire) (pad : List (BitVec 32)) : 2 ≤ (fireU32 f pad).length := by
   rw [length_fireU32]; split
-  · omega
-  · split <;> omega
+  · lia
+  · split <;> lia
 
 /-! ## The handle lists, position by position -/
 
@@ -122,7 +122,7 @@ theorem map_toNat_getD {g : Nat → Nat} {l l' : List (BitVec 32)} (h : l'.map (
     (j : Nat) (hj : j < l.length) : (l'.getD j 0).toNat = g (l.getD j 0).toNat := by
   have hl : l'.length = l.length := by
     have := congrArg List.length h; simp only [List.length_map] at this; exact this
-  have hj' : j < l'.length := by omega
+  have hj' : j < l'.length := by lia
   have e := congrArg (fun x => x[j]?) h
   simp only [List.getElem?_map, List.getElem?_eq_getElem hj, List.getElem?_eq_getElem hj', Option.map_some] at e
   rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj,
@@ -144,8 +144,8 @@ theorem u32_new (h2 : 2 * p + 4 * n + 2 ≤ 2 * ws.length) (hlen : 2 * p + recLe
     (q m k : Nat) (he : 2 * q + m = 2 * p + k) (hk : k < recLen ws p n) :
     u32At (setHalves ws (2 * p) (recRun ws p n rs' fi')) q m = ((recRun ws p n rs' fi').getD k 0).toNat := by
   have hl := length_recRun ws p n h2 hlen rs' fi' hn hlv hpn hkd
-  rw [u32At_in ws (2 * p) (recRun ws p n rs' fi') (by rw [hl]; exact hlen) q m (by omega) (by rw [hl]; omega),
-    show 2 * q + m - 2 * p = k by omega]
+  rw [u32At_in ws (2 * p) (recRun ws p n rs' fi') (by rw [hl]; exact hlen) q m (by lia) (by rw [hl]; lia),
+    show 2 * q + m - 2 * p = k by lia]
 
 theorem word_out (h2 : 2 * p + 4 * n + 2 ≤ 2 * ws.length) (hlen : 2 * p + recLen ws p n ≤ 2 * ws.length)
     (hn : rs'.length = n) (hlv : fi'.lev.length = (fireOf ws p n).1.lev.length)
@@ -153,7 +153,7 @@ theorem word_out (h2 : 2 * p + 4 * n + 2 ≤ 2 * ws.length) (hlen : 2 * p + recL
     (q : Nat) (hq : q + 1 ≤ p) :
     (setHalves ws (2 * p) (recRun ws p n rs' fi')).getD q 0 = ws.getD q 0 := by
   have hl := length_recRun ws p n h2 hlen rs' fi' hn hlv hpn hkd
-  exact getD_setHalves_out ws (2 * p) (recRun ws p n rs' fi') (by rw [hl]; exact hlen) q (Or.inl (by omega))
+  exact getD_setHalves_out ws (2 * p) (recRun ws p n rs' fi') (by rw [hl]; exact hlen) q (Or.inl (by lia))
 
 /-- Old rule `i`'s four `u32`. -/
 theorem rule_old (h2 : 2 * p + 4 * n + 2 ≤ 2 * ws.length) (hlen : 2 * p + recLen ws p n ≤ 2 * ws.length)
@@ -162,8 +162,8 @@ theorem rule_old (h2 : 2 * p + 4 * n + 2 ≤ 2 * ws.length) (hlen : 2 * p + recL
     u32At ws q m = ((ruleU32 r).getD k 0).toNat := by
   obtain ⟨-, hn0, -⟩ := run_eq ws p n h2 hlen
   have hi : i < n := by rw [← hn0]; exact (List.getElem?_eq_some_iff.mp hr).1
-  rw [u32_old ws p n h2 hlen q m (4 * i + k) he (by show 4 * i + k < 4 * n + (fireOf ws p n).2.2; omega), oldRun,
-    recRun_getD_rules ws p n _ _ hn0 (4 * i + k) (by omega), flatMap_ruleU32_getD _ i k r hr hk]
+  rw [u32_old ws p n h2 hlen q m (4 * i + k) he (by show 4 * i + k < 4 * n + (fireOf ws p n).2.2; lia), oldRun,
+    recRun_getD_rules ws p n _ _ hn0 (4 * i + k) (by lia), flatMap_ruleU32_getD _ i k r hr hk]
 
 /-- Old fire half `j`. -/
 theorem fire_old (h2 : 2 * p + 4 * n + 2 ≤ 2 * ws.length) (hlen : 2 * p + recLen ws p n ≤ 2 * ws.length)
@@ -172,7 +172,7 @@ theorem fire_old (h2 : 2 * p + 4 * n + 2 ≤ 2 * ws.length) (hlen : 2 * p + recL
     u32At ws q m = ((fireU32 (fireOf ws p n).1 (fireOf ws p n).2.1).getD j 0).toNat := by
   obtain ⟨-, hn0, -⟩ := run_eq ws p n h2 hlen
   have hf := length_fire_old ws p n h2 hlen
-  rw [u32_old ws p n h2 hlen q m (4 * n + j) (by omega) (by show 4 * n + j < 4 * n + (fireOf ws p n).2.2; omega), oldRun,
+  rw [u32_old ws p n h2 hlen q m (4 * n + j) (by lia) (by show 4 * n + j < 4 * n + (fireOf ws p n).2.2; lia), oldRun,
     recRun_getD_fire ws p n _ _ hn0]
 
 /-- New fire half `j`. -/
@@ -183,7 +183,7 @@ theorem fire_new' (h2 : 2 * p + 4 * n + 2 ≤ 2 * ws.length) (hlen : 2 * p + rec
     (hj : j < (fireU32 (fireOf ws p n).1 (fireOf ws p n).2.1).length) :
     u32At (setHalves ws (2 * p) (recRun ws p n rs' fi')) q m = ((fireU32 fi' (fireOf ws p n).2.1).getD j 0).toNat := by
   have hf := length_fire_old ws p n h2 hlen
-  rw [u32_new ws p n rs' fi' h2 hlen hn hlv hpn hkd q m (4 * n + j) (by omega) (by show 4 * n + j < 4 * n + (fireOf ws p n).2.2; omega),
+  rw [u32_new ws p n rs' fi' h2 hlen hn hlv hpn hkd q m (4 * n + j) (by lia) (by show 4 * n + j < 4 * n + (fireOf ws p n).2.2; lia),
     recRun_getD_fire ws p n _ _ hn]
 
 /-- A fire half the callee left as it was is the same `u32`. -/
@@ -207,7 +207,7 @@ theorem fire_hs_lev {g : Nat → Nat} {fi fi' : Fire} (hkd : fi'.kind = fi.kind)
   · rw [if_pos hk, if_pos hk] at hfh
     simp only [List.map_append] at hfh
     exact (List.append_inj hfh (by simp only [List.length_map]; exact hlv)).1
-  · have h1 : ¬ (fi.kind.toNat % 256 = 1) := by omega
+  · have h1 : ¬ (fi.kind.toNat % 256 = 1) := by lia
     rw [if_neg h1, if_neg h1, if_pos hk, if_pos hk] at hfh
     exact hfh
 
@@ -236,9 +236,9 @@ theorem lev_new (ws : List (BitVec 64)) (p n : Nat) (rs' : List Rule) (fi' : Fir
   intro i hi
   have hFl := length_fireU32_lev12 (fireOf ws p n).2.1 hk12
   have hi' : i < lv.length := by rw [List.length_map] at hi; exact hi
-  have hiL : i < (fireOf ws p n).1.lev.length := by omega
-  rw [List.getElem_map, fire_new' ws p n rs' fi' h2 hlen hn hlv hpn hkd (p + 2 * n + 1) i (2 + i) (by omega) (by omega),
-    fireU32_lev fi' _ i (by omega) (by rw [hkd]; exact hk12), map_toNat_getD hlevs i hiL, hL.2 i (by omega), hv i hi']
+  have hiL : i < (fireOf ws p n).1.lev.length := by lia
+  rw [List.getElem_map, fire_new' ws p n rs' fi' h2 hlen hn hlv hpn hkd (p + 2 * n + 1) i (2 + i) (by lia) (by lia),
+    fireU32_lev fi' _ i (by lia) (by rw [hkd]; exact hk12), map_toNat_getD hlevs i hiL, hL.2 i (by lia), hv i hi']
 
 theorem fire_at_new (ws : List (BitVec 64)) (lim p n : Nat) (rs' : List Rule) (fi' : Fire) {g : Nat → Nat}
     (h2 : 2 * p + 4 * n + 2 ≤ 2 * ws.length) (hlen : 2 * p + recLen ws p n ≤ 2 * ws.length)
@@ -251,16 +251,16 @@ theorem fire_at_new (ws : List (BitVec 64)) (lim p n : Nat) (rs' : List Rule) (f
   rcases hf with rfl | rfl
   · cases fr with
     | plain => exact rfl
-    | levels lv => obtain ⟨h0, -⟩ := h; omega
-    | nested lv ps => obtain ⟨h0, -⟩ := h; omega
+    | levels lv => obtain ⟨h0, -⟩ := h; lia
+    | nested lv ps => obtain ⟨h0, -⟩ := h; lia
   obtain ⟨-, hn0, hpad⟩ := run_eq ws p n h2 hlen
   have hH := length_halves ws
   have hF2 := two_le_length_fireU32 (fireOf ws p n).1 (fireOf ws p n).2.1
   have hF : (fireU32 (fireOf ws p n).1 (fireOf ws p n).2.1).length = (fireAt ws (p + 2 * n)).2.2 :=
     length_fire_old ws p n h2 hlen
   have hlen' : 2 * p + (4 * n + (fireAt ws (p + 2 * n)).2.2) ≤ 2 * ws.length := hlen
-  have hA : 2 * (p + 2 * n) + 2 ≤ (halves ws).length := by rw [hH]; omega
-  have hX : 2 * (p + 2 * n) + (fireAt ws (p + 2 * n)).2.2 ≤ (halves ws).length := by rw [hH]; omega
+  have hA : 2 * (p + 2 * n) + 2 ≤ (halves ws).length := by rw [hH]; lia
+  have hX : 2 * (p + 2 * n) + (fireAt ws (p + 2 * n)).2.2 ≤ (halves ws).length := by rw [hH]; lia
   have hpl := pad_add (fireLev ws (p + 2 * n))
   have hL : ∀ (hk : fld (ws.getD (p + 2 * n) 0) 0 8 = 1 ∨ fld (ws.getD (p + 2 * n) 0) 0 8 = 2),
       (fireOf ws p n).1.lev.length = u32At ws (p + 2 * n) 1 ∧
@@ -269,20 +269,20 @@ theorem fire_at_new (ws : List (BitVec 64)) (lim p n : Nat) (rs' : List Rule) (f
     have hB : 2 * (p + 2 * n) + 2 + fireLev ws (p + 2 * n) ≤ (halves ws).length := by
       rcases hk with hk | hk
       · have hext := fireAt_ext_one ws (p + 2 * n) hA hk
-        rw [hH]; omega
+        rw [hH]; lia
       · have hext := fireAt_ext_two ws (p + 2 * n) hA hk
-        rw [hH]; omega
+        rw [hH]; lia
     exact fireAt_lev ws (p + 2 * n) hA hB hk
   have hK : (fireOf ws p n).1.kind.toNat = u32At ws (p + 2 * n) 0 := fireAt_kind ws (p + 2 * n) hA
   have hkn : fld ((setHalves ws (2 * p) (recRun ws p n rs' fi')).getD (p + 2 * n) 0) 0 32 =
       fld (ws.getD (p + 2 * n) 0) 0 32 := by
     rw [fld_lo, fld_lo]
-    exact fire_same ws p n rs' fi' h2 hlen hn hlv hpn hkd (p + 2 * n) 0 0 (by omega) (by omega)
+    exact fire_same ws p n rs' fi' h2 hlen hn hlv hpn hkd (p + 2 * n) 0 0 (by lia) (by lia)
       (by rw [fireU32_kind, fireU32_kind, hkd])
   have hcn : fld ((setHalves ws (2 * p) (recRun ws p n rs' fi')).getD (p + 2 * n) 0) 32 32 =
       fld (ws.getD (p + 2 * n) 0) 32 32 := by
     rw [fld_hi, fld_hi]
-    exact fire_same ws p n rs' fi' h2 hlen hn hlv hpn hkd (p + 2 * n) 1 1 (by omega) (by omega)
+    exact fire_same ws p n rs' fi' h2 hlen hn hlv hpn hkd (p + 2 * n) 1 1 (by lia) (by lia)
       (by rw [fireU32_count, fireU32_count, hlv])
   cases fr with
   | plain => show p + 2 * n = 0; exact h
@@ -329,15 +329,15 @@ theorem fire_at_new (ws : List (BitVec 64)) (lim p n : Nat) (rs' : List Rule) (f
       rw [hlv, hpn] at e1
       rw [List.length_map, ← hl0]
       exact fire_same ws p n rs' fi' h2 hlen hn hlv hpn hkd (p + 2 * n + 1 + (lv.length + 1) / 2) 0
-        (2 + (fireOf ws p n).1.lev.length + (fireOf ws p n).2.1.length) (by omega) (by omega) (by rw [e1, e2])
+        (2 + (fireOf ws p n).1.lev.length + (fireOf ws p n).2.1.length) (by lia) (by lia) (by rw [e1, e2])
     · have hi' : i < ps.length := by rw [List.length_map] at hi; exact hi
       have hP1 := hPin.1
-      have hip : i < (fireOf ws p n).1.pins.length := by omega
-      have e3 := fireU32_pin fi' (fireOf ws p n).2.1 i (by omega) hkf'
+      have hip : i < (fireOf ws p n).1.pins.length := by lia
+      have e3 := fireU32_pin fi' (fireOf ws p n).2.1 i (by lia) hkf'
       rw [hlv] at e3
       rw [List.getElem_map, fire_new' ws p n rs' fi' h2 hlen hn hlv hpn hkd (p + 2 * n + 1 + (lv.length + 1) / 2) (i + 1)
-        (3 + (fireOf ws p n).1.lev.length + (fireOf ws p n).2.1.length + i) (by omega) (by omega),
-        e3, map_toNat_getD hpins i hip, hPin.2 i (by omega), hlp i hi']
+        (3 + (fireOf ws p n).1.lev.length + (fireOf ws p n).2.1.length + i) (by lia) (by lia),
+        e3, map_toNat_getD hpins i hip, hPin.2 i (by lia), hlp i hi']
 
 theorem rule_at_new (ws : List (BitVec 64)) (lim p n : Nat) (rs' : List Rule) (fi' : Fire) {g : Nat → Nat}
     (h2 : 2 * p + 4 * n + 2 ≤ 2 * ws.length) (hlen : 2 * p + recLen ws p n ≤ 2 * ws.length)
@@ -352,18 +352,18 @@ theorem rule_at_new (ws : List (BitVec 64)) (lim p n : Nat) (rs' : List Rule) (f
     (hf : u32At ws (p + 2 * i + 1) 1 = 0 ∨ u32At ws (p + 2 * i + 1) 1 = p + 2 * n) :
     RuleAt (setHalves ws (2 * p) (recRun ws p n rs' fi')) lim (p + 2 * i) (rl.mapH g) := by
   obtain ⟨-, hn0, -⟩ := run_eq ws p n h2 hlen
-  obtain ⟨r, hr0⟩ : ∃ r, (rulesAt ws p n)[i]? = some r := ⟨_, List.getElem?_eq_getElem (by omega)⟩
-  obtain ⟨r', hr1⟩ : ∃ r', rs'[i]? = some r' := ⟨_, List.getElem?_eq_getElem (by omega)⟩
+  obtain ⟨r, hr0⟩ : ∃ r, (rulesAt ws p n)[i]? = some r := ⟨_, List.getElem?_eq_getElem (by lia)⟩
+  obtain ⟨r', hr1⟩ : ∃ r', rs'[i]? = some r' := ⟨_, List.getElem?_eq_getElem (by lia)⟩
   have hl := length_recRun ws p n h2 hlen rs' fi' hn hlv hpn hkd
   obtain ⟨n0, n1, n2, n3⟩ := rule_new ws p n rs' fi' (by rw [hl]; exact hlen) hn i r' hr1
   have o0 : u32At ws (p + 2 * i) 0 = r.ctor.toNat :=
-    rule_old ws p n h2 hlen i r hr0 0 (by omega) (p + 2 * i) 0 (by omega)
+    rule_old ws p n h2 hlen i r hr0 0 (by lia) (p + 2 * i) 0 (by lia)
   have o1 : u32At ws (p + 2 * i) 1 = r.nfields.toNat :=
-    rule_old ws p n h2 hlen i r hr0 1 (by omega) (p + 2 * i) 1 (by omega)
+    rule_old ws p n h2 hlen i r hr0 1 (by lia) (p + 2 * i) 1 (by lia)
   have o2 : u32At ws (p + 2 * i + 1) 0 = r.rhs.toNat :=
-    rule_old ws p n h2 hlen i r hr0 2 (by omega) (p + 2 * i + 1) 0 (by omega)
+    rule_old ws p n h2 hlen i r hr0 2 (by lia) (p + 2 * i + 1) 0 (by lia)
   have o3 : u32At ws (p + 2 * i + 1) 1 = r.fire.toNat :=
-    rule_old ws p n h2 hlen i r hr0 3 (by omega) (p + 2 * i + 1) 1 (by omega)
+    rule_old ws p n h2 hlen i r hr0 3 (by lia) (p + 2 * i + 1) 1 (by lia)
   obtain ⟨hc, hh⟩ := ruleHs_map _ _ hg i r r' hr0 hr1
   have hnf' : r'.nfields = r.nfields := by
     have := congrArg (·[i]?) hnf
@@ -403,14 +403,14 @@ theorem kind_rec_new (ws : List (BitVec 64)) (lim o p n : Nat) (rs' : List Rule)
       (.recInfo v' mI rP isK (rules.map (RecRuleH.mapH g))) := by
   have hw := fun q (hq : q + 1 ≤ p) => word_out ws p n rs' fi' h2 hlen hn hlv hpn hkd q hq
   obtain ⟨k0, k1, k2, k3, k4, k5⟩ := hk
-  refine ⟨by rw [hw o (by omega)]; exact k0, by rw [hw o (by omega)]; exact k1,
-    by rw [hw (o + 3) (by omega)]; exact k2, by rw [hw (o + 3) (by omega)]; exact k3,
-    by rw [hw (o + 4) (by omega), List.length_map]; exact k4, fun i hi => ?_⟩
+  refine ⟨by rw [hw o (by lia)]; exact k0, by rw [hw o (by lia)]; exact k1,
+    by rw [hw (o + 3) (by lia)]; exact k2, by rw [hw (o + 3) (by lia)]; exact k3,
+    by rw [hw (o + 4) (by lia), List.length_map]; exact k4, fun i hi => ?_⟩
   have hi' : i < rules.length := by rw [List.length_map] at hi; exact hi
   have hR := k5 i hi'
   rw [fld_hi, hp] at hR
-  rw [hw (o + 4) (by omega), fld_hi, hp, List.getElem_map]
-  exact rule_at_new ws lim p n rs' fi' h2 hlen hn hkd hlv hpn hfh hg hnf hfo i (by omega) rules[i] hR
-    (hfa i (by omega))
+  rw [hw (o + 4) (by lia), fld_hi, hp, List.getElem_map]
+  exact rule_at_new ws lim p n rs' fi' h2 hlen hn hkd hlv hpn hfh hg hnf hfo i (by lia) rules[i] hR
+    (hfa i (by lia))
 
 end ConLecheX86.Prove.Cap16.RecMem

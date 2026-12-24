@@ -16,15 +16,15 @@ namespace Main
 
 theorem addr_half {a ea : BitVec 64} {off : Nat} (hk : (ea - a).toNat = off) :
     ea = a + BitVec.ofNat 64 (8 * (off / 8)) + BitVec.ofNat 64 (off % 8) := by
-  rw [X86WP.eq_add_of_toNat hk, BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; omega
+  rw [X86WP.eq_add_of_toNat hk, BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2; lia
 
 /-- A u32 load at byte `8 q + 4 i` of a word list is `u32At ws q i` (either half of word `q + i / 2`). -/
 theorem rd_u32 [XHost] {P F : SepProp} {a : BitVec 64} {ws : List (BitVec 64)} {q i : Nat}
     (h : P ⊢ (a ↦₆₄* ws) ∗ F) (hlen : q + i / 2 < ws.length) {ea : BitVec 64}
     (hea : (ea - a).toNat = 8 * q + 4 * i) :
     X86WP.MemRd (Satisfies P) ea .W32 (BitVec.ofNat 32 (u32At ws q i)) := by
-  have e8 : (8 * q + 4 * i) / 8 = q + i / 2 := by omega
-  have hw : (8 * q + 4 * i) % 8 + Width.W32.bytes ≤ 8 := by show _ + 4 ≤ 8; omega
+  have e8 : (8 * q + 4 * i) / 8 = q + i / 2 := by lia
+  have hw : (8 * q + 4 * i) % 8 + Width.W32.bytes ≤ 8 := by show _ + 4 ≤ 8; lia
   have hoff : (8 * q + 4 * i) / 8 < ws.length := by rw [e8]; exact hlen
   have hm : X86WP.MemRd (Satisfies P) ea .W32 (((ws.getD ((8 * q + 4 * i) / 8) 0#64) >>>
       (8 * ((8 * q + 4 * i) % 8))).setWidth Width.W32.bits) := by
@@ -34,7 +34,7 @@ theorem rd_u32 [XHost] {P F : SepProp} {a : BitVec 64} {ws : List (BitVec 64)} {
     exact MemRd.of_pts64_at h hw
   have hv : ((ws.getD ((8 * q + 4 * i) / 8) 0#64) >>> (8 * ((8 * q + 4 * i) % 8))).setWidth Width.W32.bits =
       BitVec.ofNat 32 (u32At ws q i) := by
-    rw [e8, show 8 * ((8 * q + 4 * i) % 8) = 32 * (i % 2) by omega]
+    rw [e8, show 8 * ((8 * q + 4 * i) % 8) = 32 * (i % 2) by lia]
     apply BitVec.eq_of_toNat_eq
     rw [BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Nat.shiftRight_eq_div_pow]
     delta u32At fld
@@ -86,27 +86,27 @@ theorem add_8_4 (a : BitVec 64) {L : Nat} (_hL : L < 2 ^ 32) :
     a + BitVec.ofNat 64 L * 8#64 + 4#64 = a + BitVec.ofNat 64 (4 * (2 * L + 1)) := by
   rw [BitVec.add_assoc]; congr 1
   apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+  simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
 
 theorem cnt_val {ews : List (BitVec 64)} {L : Nat} {lps : List Handle} (hL : L < 2 ^ 32)
     (hLc : u32At ews L 0 = lps.length) :
     (BitVec.setWidth 64 (BitVec.setWidth 32 (ews.getD ((BitVec.ofNat 64 L * 8#64).toNat / 8) 0#64))).toNat =
       lps.length := by
   have e1 : (BitVec.ofNat 64 L * 8#64).toNat / 8 = L := by
-    simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_mul, BitVec.toNat_ofNat]; lia
   rw [e1]
   have hl : u32At ews L 0 = (ews.getD L 0#64).toNat % 2 ^ 32 := by
     delta u32At fld
     simp only [Nat.zero_div, Nat.add_zero, Nat.zero_mod, Nat.mul_zero, Nat.pow_zero, Nat.div_one]
     rfl
   simp only [BitVec.toNat_setWidth]
-  omega
+  lia
 
 theorem u32At_val (ws : List (BitVec 64)) (q i : Nat) :
     (BitVec.setWidth 64 (BitVec.ofNat 32 (u32At ws q i))).toNat = u32At ws q i := by
   simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
   have : u32At ws q i < 2 ^ 32 := by delta u32At fld; exact Nat.mod_lt _ (by decide)
-  omega
+  lia
 
 theorem locals_dead [XHost] (sp a b c d e : BitVec 64) (X : SepProp) :
     ((sp + 32#64) ↦₆₄ a ∗ (sp + 24#64) ↦₆₄ b ∗ (sp + 16#64) ↦₆₄ c ∗ (sp + 8#64) ↦₆₄ d ∗ sp ↦₆₄ e ∗ X) ⊢

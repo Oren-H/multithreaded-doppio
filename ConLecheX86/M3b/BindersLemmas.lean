@@ -268,8 +268,8 @@ theorem StkWS.all {d : Nat} : ∀ {STK : List Expr} {j m : Nat}, StkWS d j STK �
   | [], _, _, _, _, x, hx => absurd hx (by simp)
   | T :: rest, j, m, h, hj, x, hx => by
     rcases List.mem_cons.mp hx with rfl | h1
-    · exact h.1.mono (by omega)
-    · exact StkWS.all h.2 (by omega) x h1
+    · exact h.1.mono (by lia)
+    · exact StkWS.all h.2 (by lia) x h1
 
 /-- `inferLamsOutH` is con-leche's pure `inferLamsOut`. -/
 theorem inferLamsOutH_runs (hI : IfaceOK P env fe) {d : Nat} {vs : List H} :
@@ -289,13 +289,13 @@ theorem inferLamsOutH_runs (hI : IfaceOK P env fe) {d : Nat} {vs : List H} :
       simp only [List.map_cons, List.cons.injEq] at hstk
       rw [inferLamsOutH]
       have hcl := Runs.closeH hs (hN.take j) hstk.1
-      rw [show (vs.take j).length = j by rw [List.length_take]; omega] at hcl
+      rw [show (vs.take j).length = j by rw [List.length_take]; lia] at hcl
       refine Runs.bind hcl ?_
       rintro ta s₁ - hs₁ hx₁ hta
       refine Runs.bind (mkE_forallE_runs hI hs₁ hta (decodeE_ext hx₁ hc)) ?_
       rintro node s₂ - hs₂ hx₂ hnode
       exact inferLamsOutH_runs hI rest (j := j - 1) (STK := REST)
-        (CUR := .forallE (TYO.abstractRange d j) CUR) hs₂ (hN.ext (hx₁.trans hx₂)) (by omega) (map_decodeE_ext (hx₁.trans hx₂) hstk.2)
+        (CUR := .forallE (TYO.abstractRange d j) CUR) hs₂ (hN.ext (hx₁.trans hx₂)) (by lia) (map_decodeE_ext (hx₁.trans hx₂) hstk.2)
         hnode hws.2 (by rw [Expr.WScoped]; exact ⟨wscoped_abstractRange 0 hws.1, hwc⟩)
 
 /-- `inferLamsLeafH` is con-leche's pure `inferLamsLeaf`. -/
@@ -316,7 +316,7 @@ theorem inferLamsLeafH_runs (hI : IfaceOK P env fe) (hk : RecSpec P env fe k r) 
   rw [hn] at hcl
   refine Runs.bind hcl ?_
   rintro cur s₃ - hs₃ hx₃ hcur
-  refine (inferLamsOutH_runs hI stk hs₃ (hN.ext (hx₁.trans (hx₂.trans hx₃))) (by omega) (map_decodeE_ext (hx₁.trans (hx₂.trans hx₃)) hstk)
+  refine (inferLamsOutH_runs hI stk hs₃ (hN.ext (hx₁.trans (hx₂.trans hx₃))) (by lia) (map_decodeE_ext (hx₁.trans (hx₂.trans hx₃)) hstk)
     hcur hws (wscoped_abstractRange 0 hwbt)).mono ?_
   rintro st res - ⟨v, hv, hwv, hp⟩
   refine ⟨v, hv, hwv, ?_⟩
@@ -380,7 +380,7 @@ theorem inferLamsH_loop (henv : EnvWF env) (hI : IfaceOK P env fe) (hk : RecSpec
           · rw [Array.toList_push, List.map_append, List.map_append, hO.keepMap hs₃.wf (map_decodeE_ext hx hfv) hwFV]
             simp [hO.var]
           · simp only [List.map_cons, List.cons.injEq]
-            exact ⟨hO.keep hs₃.wf (decodeE_ext hx₁₃ htyo) hwty, hO.keepMap hs₃.wf (map_decodeE_ext hx hstk) (hws.all (by omega))⟩
+            exact ⟨hO.keep hs₃.wf (decodeE_ext hx₁₃ htyo) hwty, hO.keepMap hs₃.wf (map_decodeE_ext hx hstk) (hws.all (by lia))⟩
           · rw [hrev]; exact hwbody
           · intro x hx'
             rcases List.mem_append.mp hx' with h1 | h1

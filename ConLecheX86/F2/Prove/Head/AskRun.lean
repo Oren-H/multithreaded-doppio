@@ -76,14 +76,14 @@ theorem asked_runs {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (ru
   have hrB : RdOK q.regs.r15.toBitVec (4 * g1.x.img.us.length) := by rw [hr15]; exact (KAcc.of_geom h.acc w.geom).1.2.1
   obtain rfl := w.rbp
   have hacb : WrOK q.regs.rbp.toBitVec 24880 := h.run.acc.1
-  have hVn : (BitVec.ofNat 64 V).toNat = V := by rw [BitVec.toNat_ofNat]; omega
+  have hVn : (BitVec.ofNat 64 V).toNat = V := by rw [BitVec.toNat_ofNat]; lia
   have eV : BitVec.setWidth 64 (BitVec.setWidth 32 q.regs.rax.toBitVec) = BitVec.ofNat 64 V := by
     rw [hr.rax]; apply BitVec.eq_of_toNat_eq
-    rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hVn]; omega
+    rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, hVn]; lia
   have hVl : (BitVec.setWidth 64 (BitVec.setWidth 32 q.regs.rax.toBitVec)).toNat < g1.x.img.us.length := by
     rw [eV, hVn]; exact Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right (Node.units_pos _)) hVend
   have hwu : g1.w.u = BitVec.ofNat 64 g1.s.u := (hh.u (by decide)).resolve_right (fun x => absurd x.1 (by decide))
-  have hun : (BitVec.ofNat 64 g1.s.u).toNat = g1.s.u := by rw [BitVec.toNat_ofNat]; omega
+  have hun : (BitVec.ofNat 64 g1.s.u).toNat = g1.s.u := by rw [BitVec.toNat_ofNat]; lia
   have hlt : LiveE g1.σ.store g1.s.t := by unfold ConLecheX86.Prove.F7.LiveE; rw [hvt]; rfl
   have hdid : ∀ (l' : Lab) (s' : MS) (w' : HW) (q' : MachineData), q'.regs.rbp = q.regs.rbp → q'.regs.rsp = q.regs.rsp → q'.df = q.df → q'.regs.r14 = q.regs.r14 →
       q'.regs.r15 = q.regs.r15 → wmStepF2 L (runP K C n y) .disp g.s g.σ = .ok ((l', s'), g1.σ) → LiveE g1.σ.store s'.t →
@@ -101,7 +101,7 @@ theorem asked_runs {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (ru
     have hu1 : g1.s.u = 0 := by
       simp only [BitVec.ult, decide_eq_true_eq, hun] at hz
       have e1 : (1#64).toNat = 1 := rfl
-      omega
+      lia
     rw [ite_eq_left hu1] at hstep
     refine exit_lab hk hf h hm .lim rfl (fun m hmm => ⟨{ g1 with s := g1.s, w := { g1.w with u := -1#64 } }, ?_, ?_⟩)
     · refine hdid .lim _ _ _ rfl rfl rfl rfl rfl hstep hlt ⟨hr.rbx, hr.r13, hr.r12, trivial⟩ ?_ rfl rfl rfl
@@ -119,11 +119,11 @@ theorem asked_runs {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (ru
       rw [hwu] at hz
       simp only [BitVec.ult, decide_eq_false_iff_not, hun, Nat.not_lt] at hz
       have e1 : (1#64).toNat = 1 := rfl
-      omega
-    rw [ite_eq_right (by omega)] at hstep
+      lia
+    rw [ite_eq_right (by lia)] at hstep
     have eu : g1.w.u - 1#64 = BitVec.ofNat 64 (g1.s.u - 1) := by
       rw [hwu]; apply BitVec.eq_of_toNat_eq
-      rw [BitVec.toNat_sub, hun]; simp only [BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_sub, hun]; simp only [BitVec.toNat_ofNat]; lia
     have hhw : HwOK (runP K C n y) q.regs.rbp.toBitVec .disp { g1.s with t := V, u := g1.s.u - 1 } { g1.w with u := BitVec.ofNat 64 (g1.s.u - 1) } :=
       { d := hh.d, want := hh.want, sn := hh.sn, i := hh.i, mode := hh.mode, rk := hh.rk, sb := hh.sb, nx := hh.nx,
         c := hh.c, u := fun _ => .inl rfl, l := fun e => absurd e (by decide) }
@@ -156,7 +156,7 @@ theorem args_bytes (b : BitVec 64) {a sb : Nat} (h : a ≤ sb) (hb : sb ≤ 1024
   apply BitVec.eq_of_toNat_eq
   have := b.isLt
   simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! ## What the loops want -/
 
@@ -165,7 +165,7 @@ omit [XHost] in
 theorem slots_of {fe : EnvV} {st : Store} {A : Area} {lo bt a sb : Nat} {Xs : List ConLeche.Expr} (hA : A.Wf)
     (h : ArgsR GdS (LvS fe) st A lo bt A.nx sb a Xs) : Ask.Slots st A a (sb - a) := by
   obtain ⟨h1, h2⟩ := h.slots
-  have key : ∀ i, i < sb - a → ∃ X, SlotR GdS (LvS fe) st A lo bt A.nx (a + i) X := fun i hi => ⟨_, h2 i (by omega)⟩
+  have key : ∀ i, i < sb - a → ∃ X, SlotR GdS (LvS fe) st A lo bt A.nx (a + i) X := fun i hi => ⟨_, h2 i (by lia)⟩
   constructor
   · intro i hi h0
     obtain ⟨X, hX⟩ := key i hi
@@ -194,10 +194,10 @@ theorem term_at {g : G W} {q₀ : MachineData} (h : Facts L hs K C wm n y t b M 
     · rw [he]
     · obtain ⟨-, -, -, -, h32⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.App.live_facts h.rep.1 (h.safe.run0 he)
       exact Nat.mod_eq_of_lt h32
-  · obtain ⟨k1, -, ⟨S, i, x, hv⟩, -⟩ := h.safe.fr.inv (show 1 < g.s.mode by omega)
+  · obtain ⟨k1, -, ⟨S, i, x, hv⟩, -⟩ := h.safe.fr.inv (show 1 < g.s.mode by lia)
     obtain ⟨h8, -, hu3, -, -, hx32, -⟩ := proj_words h.rep.1 hv
     obtain ⟨-, -, hxl⟩ := ConLecheX86.Prove.F7.WhnfCore.proj_kids h.rep.1.wf hv
-    have hlt : g.s.mode < 2 ^ 64 := by have := k1.hi; have := h.safe.wf.hi; simp only [Area.recHi] at this; omega
+    have hlt : g.s.mode < 2 ^ 64 := by have := k1.hi; have := h.safe.wf.hi; simp only [Area.recHi] at this; lia
     refine ⟨x, ?_, ⟨fun hz => ?_, fun _ => ⟨g.s.mode, hmw, RecIn.of_made h.safe.wf k1, ?_, ?_⟩⟩, fun _ => hxl⟩
     · have hK : frameK g.s g.σ = .ok ((S, i, x), g.σ) := by unfold frameK; rw [runBind (ConLecheX86.Link.Red.view_ok.2 ⟨hv, rfl⟩)]; rfl
       unfold askTerm
@@ -220,8 +220,8 @@ omit [XHost] in
 /-- A frame's place is a small number. -/
 theorem mode_small {fe : EnvV} {st : Store} {A : Area} {k m : Nat} (hA : A.Wf) (h : FrR fe st A k m) : m < 2 ^ 32 := by
   cases h with
-  | none h => omega
-  | frame _ h _ _ _ _ _ _ _ _ _ _ _ => have := h.hi; have := hA.hi; unfold Area.recHi at *; omega
+  | none h => lia
+  | frame _ h _ _ _ _ _ _ _ _ _ _ _ => have := h.hi; have := hA.hi; unfold Area.recHi at *; lia
 
 set_option maxHeartbeats 16000000 in
 /-- **From `wm_run__ask`**, the value `V` kept at the constant at the head in `rax`. -/
@@ -243,7 +243,7 @@ theorem ask_first {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (run
   have hsb : g.s.sb ≤ 1024 := h.safe.sb
   have hab : g.w.sb - q.regs.r13.toBitVec = BitVec.ofNat 64 (4 * (g.s.sb - g.s.a)) := by
     rw [h.hw.sb (by decide), hr.r13]; exact args_bytes _ hsa hsb
-  have habn : (BitVec.ofNat 64 (4 * (g.s.sb - g.s.a))).toNat = 4 * (g.s.sb - g.s.a) := by rw [BitVec.toNat_ofNat]; omega
+  have habn : (BitVec.ofNat 64 (4 * (g.s.sb - g.s.a))).toNat = 4 * (g.s.sb - g.s.a) := by rw [BitVec.toNat_ofNat]; lia
   have hmw := h.hw.mode
   have hm1 := hm0
   simp only [Mem, HwC, KnotWords, ConLecheX86.Prove.F7.TowerCell, hR] at hm1
@@ -284,7 +284,7 @@ theorem ask_first {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (run
       rw [habn] at this
       have h0 : (0#64).toNat = 0 := rfl
       have := hn.2.2.1
-      omega
+      lia
   case ht =>
     rename_i hz
     refine ExitS_mono (fun m hm' => ?_) (hno _ rfl rfl rfl rfl rfl rfl rfl rfl rfl (hoff' fun hn => ?_))
@@ -292,7 +292,7 @@ theorem ask_first {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (run
     · rw [hab, BitVec.ult, habn] at hz
       have hz : 56 < 4 * (g.s.sb - g.s.a) := of_decide_eq_true hz
       have := hn.2.2.2.1
-      omega
+      lia
   case ht =>
     rename_i hz
     refine ExitS_mono (fun m hm' => ?_) (hno _ rfl rfl rfl rfl rfl rfl rfl rfl rfl (hoff' fun hn => ?_))
@@ -315,7 +315,7 @@ theorem ask_first {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (run
   have hk14 : g.s.sb - g.s.a ≤ 14 := by
     rw [hab, BitVec.ult, habn] at hz4
     have hz : ¬ 56 < 4 * (g.s.sb - g.s.a) := of_decide_eq_false hz4
-    omega
+    lia
   have hmne : g.s.mode ≠ 1 := fun e => by rw [hmw, e] at hz5; exact absurd hz5 (by decide)
   have hye : y.e = false := by
     cases he : y.e
@@ -331,7 +331,7 @@ theorem ask_first {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (run
   obtain ⟨Xs, hargs⟩ := (h.safe.at'.hd h.rep.1.wf).2.argsR rfl
   have hcw : g.w.c = BitVec.ofNat 64 g.s.c := (h.hw.c (by decide)).resolve_right (fun x => x.1)
   have harea := fun (A' : Area) (o : Option (BitVec 64)) (hh : askHash g.σ.store g.s.A g.s.a (g.s.sb - g.s.a) (BitVec.ofNat 64 g.s.t) = (A', o)) => by
-    have := askHash_area g.σ.store g.s.a (g.s.sb - g.s.a) (BitVec.ofNat 64 g.s.t) h.safe.wf (by show _ ≤ 1024; omega)
+    have := askHash_area g.σ.store g.s.a (g.s.sb - g.s.a) (BitVec.ofNat 64 g.s.t) h.safe.wf (by show _ ≤ 1024; lia)
     rw [hh] at this; exact this
   have het' : ∀ A' o, askHash g.σ.store g.s.A g.s.a (g.s.sb - g.s.a) (BitVec.ofNat 64 g.s.t) = (A', o) → askTerm { g.s with A := A' } g.σ = .ok (e, g.σ) :=
     fun A' o hh => (askTerm_area (harea A' o hh).2.1 g.σ).trans het
@@ -352,12 +352,12 @@ theorem ask_first {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (run
     simp only [Mem, HwC, KnotWords, ConLecheX86.Prove.F7.TowerCell, hR]; rw [← h15, ← h14]; exact hm'
   obtain ⟨-, -, -, -, ht32⟩ := ConLecheX86.F2.Prove.F5.HLB.live_facts2 h.rep.1 hv
   have hbz : BitVec.setWidth 64 (BitVec.setWidth 32 q.regs.rbx.toBitVec) = BitVec.ofNat 64 g.s.t := by
-    rw [hr.rbx]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+    rw [hr.rbx]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
   have hlt : LiveE g.σ.store g.s.t := by unfold ConLecheX86.Prove.F7.LiveE; rw [hv]; rfl
-  refine Ask.ask_runs (g := g) (hs := hs) (ng := 72) hka (by decide) hcal.get (fun a s h1 h2 => Or.inl (hpost a s h1 h2))
+  refine Ask.ask_runs (g := g) (hs := hs) (ng := 88) hka (by decide) hcal.get (fun a s h1 h2 => Or.inl (hpost a s h1 h2))
     ⟨h.run, rfl, w.rsp, w.df, w.r14, w.r15, h.rep, h.acc, h.fuel⟩
-    ⟨h.safe.wf, h.run.acc, hk1, hk14, by omega, slots_of h.safe.wf hargs, hr.r13, hab, hab, hbz, rfl, rfl⟩ hT hcw h.safe.c hr.rbx hlt hel
-    (fun A' o hh ho q' hq hmm => ?_) (fun A' x hh hf0 h0 hrb hg q' hq hmm => ?_) (fun A' x e₀ r hh hf0 h0 hrb hg hne hp hlr q' hq h1 h2 hmm => ?_)
+    ⟨h.safe.wf, h.run.acc, hk1, hk14, by lia, slots_of h.safe.wf hargs, hr.r13, hab, hab, hbz, rfl, rfl⟩ hT hcw h.safe.c hr.rbx hlt hel
+    (fun A' o hh ho q' hq hmm => ?_) (fun A' x hh hf0 h0 hrb hg q' hq hmm => ?_) (fun A' x e₀ r x' hh hf0 h0 hrb hg hne hp hlr hcn' q' hq h1 h2 hmm => ?_)
     (fun A' x us hh hf0 h0 hrb hg hl hrep q' hq hmm => ?_) hm2
   ·
     exact hgo A' o g.σ g.x hh rfl h.rep (KGeom.refl _) (KPadsKept.refl _ _) rfl rfl (rAsk_no hh (het' A' o hh) ho) q'
@@ -366,11 +366,11 @@ theorem ask_first {k : Nat} (hc : XInfixAt code_wm_run k) (hk : StepKeeps L (run
     exact hgo A' (some x) g.σ g.x hh rfl h.rep (KGeom.refl _) (KPadsKept.refl _ _) rfl rfl (rAsk_self hh (het' A' _ hh) hf0 h0 hrb hg) q'
       ⟨⟨hq.rbp, hq.rsp, hq.r12, hq.r14, hq.r15, hq.df⟩, hq.rax, hq.rbx, hq.r13⟩ hmm
   ·
-    have hw := ask_way (φ' := g.φ) (σ' := g.σ) (x' := g.x) (q := q') h hh rfl (by rw [hq.rbp]) (by rw [hq.rsp]; exact w.rsp) (hq.df.trans w.df) (hq.r14.trans w.r14)
-      (hq.r15.trans w.r15) h.rep (KGeom.refl _) (Nat.le_refl _) (KPadsKept.refl _ _) rfl rfl
+    have hw := ask_way (φ' := g.φ) (σ' := g.σ.asked) (x' := x') (q := q') h hh rfl (by rw [hq.rbp]) (by rw [hq.rsp]; exact w.rsp) (hq.df.trans w.df) (hq.r14.trans w.r14)
+      (hq.r15.trans w.r15) hcn'.rep hcn'.geom (Nat.le_refl _) hcn'.pads hcn'.gen hcn'.walk
     have hd := hit_did h hAt hh (het' A' _ hh) hf0 h0 hrb hg hne hp hlr hw h1 h2 (by rw [hq.r12]; exact hr.r12)
-    exact exit_lab hk hf h hm .stopT rfl (q := q') (A := SepProp.Satisfies (Mem y R ra t q.regs.rbp.toBitVec (Ask.withA g A'))) 
-      (fun m hmm => ⟨{ s := { g.s with A := A', t := r, a := g.s.sb }, σ := g.σ, x := g.x, φ := g.φ, w := g.w }, hd.mem m, hmm⟩) q'.dmem hmm
+    exact exit_lab hk hf h hm .stopT rfl (q := q') (A := SepProp.Satisfies (Mem y R ra t q.regs.rbp.toBitVec { Ask.withA g A' with x := x', σ := g.σ.asked })) 
+      (fun m hmm => ⟨{ s := { g.s with A := A', t := r, a := g.s.sb }, σ := g.σ.asked, x := x', φ := g.φ, w := g.w }, hd.mem m, hmm⟩) q'.dmem hmm
   ·
     exact hgo A' (some x) (Ask.putA g.σ (askPlace x) ⟨g.s.t, e, A'.nodesUp g.s.a (g.s.sb - g.s.a)⟩) (hs.setAsks g.x us) hh rfl hrep ⟨Geom.refl _, W.tGeom_refl _, rfl, rfl, hs.geomA_set hl⟩ (KPadsKept.refl _ _) (hwA _ _).1 (hwA _ _).2
       (rAsk_new hh (het' A' _ hh) hf0 h0 hrb hg) q' ⟨⟨hq.rbp, hq.rsp, hq.r12, hq.r14, hq.r15, hq.df⟩, hq.rax, hq.rbx, hq.r13⟩ hmm

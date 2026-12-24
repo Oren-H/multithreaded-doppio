@@ -63,9 +63,9 @@ theorem r_idl_aa {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   xstep 1
   ·
     have hieq : i = x.n := by
-      have := congrArg BitVec.toNat ‹s.regs.r8.toBitVec = s.regs.rdx.toBitVec›; omega
+      have := congrArg BitVec.toNat ‹s.regs.r8.toBitVec = s.regs.rdx.toBitVec›; lia
     obtain ⟨hsr, -⟩ := harea.guard (slack := 48) hfit
-    have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; bv_omega)
+    have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
@@ -85,29 +85,29 @@ theorem r_idl_aa {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
       have h := ‹(s.regs.r8.toBitVec == s.regs.rdx.toBitVec) = false›
       have : s.regs.r8.toBitVec.toNat ≠ s.regs.rdx.toBitVec.toNat := by
         intro he; simp [BitVec.eq_of_toNat_eq he] at h
-      omega
+      lia
     have hklt : x.L.ksL.getD i 0 < 2 ^ 32 := by
       rw [← hkv i hilt]; first | exact u32Of_lt _ _ | exact BitVec.isLt _
     have hvlt : x.L.vsL.getD i 0 < 2 ^ 32 := by
       rw [← hvv i hilt]; first | exact u32Of_lt _ _ | exact BitVec.isLt _
-    obtain ⟨lv, hview, htag, hv3, hv32, hpar⟩ := lvl_fact hok (hdec _ (getD_mem_take hilt (by omega)))
+    obtain ⟨lv, hview, htag, hv3, hv32, hpar⟩ := lvl_fact hok (hdec _ (getD_mem_take hilt (by lia)))
     ldv_a
     xstep 1
     clear hrdV hokV
     try clear heaV
     rw [setW64 hvlt]
     generalize hw : BitVec.ofNat 64 (x.L.vsL.getD i 0) = w9
-    have hw9 : w9.toNat = x.L.vsL.getD i 0 := by rw [← hw, BitVec.toNat_ofNat]; omega
+    have hw9 : w9.toNat = x.L.vsL.getD i 0 := by rw [← hw, BitVec.toNat_ofNat]; lia
     have hX : BitVec.setWidth 32 (BitVec.setWidth 8 (x.img.us.getD w9.toNat 0#32)) =
         BitVec.ofNat 32 (tagOf (.l lv)) := by
       rw [hw9]; exact tagXu ((fld_hdrAt_tag _ _).trans htag) (by cases lv <;> simp [tagOf])
     have heaT : (s.regs.r15.toBitVec + w9 * 4#64 - s.regs.r15.toBitVec).toNat = 4 * x.L.vsL.getD i 0 := by
       have := s.regs.r15.toBitVec.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; omega
-    have hokT : RdOK (s.regs.r15.toBitVec + w9 * 4#64) 1 := hrb.within (by rw [heaT]; omega)
+      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; lia
+    have hokT : RdOK (s.regs.r15.toBitVec + w9 * 4#64) 1 := hrb.within (by rw [heaT]; lia)
     refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro
       (a := s.regs.r15.toBitVec + w9 * 4#64) (w := .W8) (v := BitVec.setWidth 8 (x.img.us.getD w9.toNat 0#32))
-      (rdTagU (F := ?_) (by xent) hw9 (by omega) (by omega)) (fun hrdT => ?_)
+      (rdTagU (F := ?_) (by xent) hw9 (by lia) (by lia)) (fun hrdT => ?_)
     xstep 1
     clear hrdT hokT heaT
     xstep 1
@@ -127,7 +127,7 @@ theorem r_idl_aa {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         rw [← h15, ← hsp]
         idl_join
         xsep hm
-      · omega
+      · lia
     ·
       rename_i hb
       rw [hX] at hb
@@ -137,11 +137,11 @@ theorem r_idl_aa {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
       have heaN : (s.regs.r15.toBitVec + w9 * 4#64 + 8#64 - s.regs.r15.toBitVec).toNat =
           4 * x.L.vsL.getD i 0 + 8 := by
         have := s.regs.r15.toBitVec.isLt
-        simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; omega
-      have hokN : RdOK (s.regs.r15.toBitVec + w9 * 4#64 + 8#64) 4 := hrb.within (by rw [heaN]; omega)
+        simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; lia
+      have hokN : RdOK (s.regs.r15.toBitVec + w9 * 4#64 + 8#64) 4 := hrb.within (by rw [heaN]; lia)
       refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro
         (a := s.regs.r15.toBitVec + w9 * 4#64 + 8#64) (w := .W32) (v := BitVec.ofNat 32 nm)
-        (rdNameU (F := ?_) (by xent) hw9 (by omega) (by omega) hu2') (fun hrdN => ?_)
+        (rdNameU (F := ?_) (by xent) hw9 (by lia) (by lia) hu2') (fun hrdN => ?_)
       xstep 1
       clear hrdN hokN heaN
       ldk_a
@@ -163,7 +163,7 @@ theorem r_idl_aa {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
           rw [← h15, ← hsp]
           idl_join
           xsep hm
-        · omega
+        · lia
       ·
         rename_i hc
         have heq : nm = x.L.ksL.getD i 0 :=
@@ -173,7 +173,7 @@ theorem r_idl_aa {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         xcut (.idl (i + 1))
         · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, ?_, hilt, ?_⟩
           · show (s.regs.r8.toBitVec + 1#64).toNat = i + 1
-            rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+            rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
           · intro j hj
             rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hj | hj
             · exact hall j hj
@@ -183,7 +183,7 @@ theorem r_idl_aa {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
           rw [← h15, ← hsp]
           idl_join
           xsep hm
-        · omega
+        · lia
 
 set_option maxHeartbeats 4000000 in
 /-- The region `idl i` with `ks` in the arena and `vs` in the caller's extra word list. -/
@@ -227,9 +227,9 @@ theorem r_idl_ae {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   xstep 1
   ·
     have hieq : i = x.n := by
-      have := congrArg BitVec.toNat ‹s.regs.r8.toBitVec = s.regs.rdx.toBitVec›; omega
+      have := congrArg BitVec.toNat ‹s.regs.r8.toBitVec = s.regs.rdx.toBitVec›; lia
     obtain ⟨hsr, -⟩ := harea.guard (slack := 48) hfit
-    have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; bv_omega)
+    have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
@@ -249,29 +249,29 @@ theorem r_idl_ae {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
       have h := ‹(s.regs.r8.toBitVec == s.regs.rdx.toBitVec) = false›
       have : s.regs.r8.toBitVec.toNat ≠ s.regs.rdx.toBitVec.toNat := by
         intro he; simp [BitVec.eq_of_toNat_eq he] at h
-      omega
+      lia
     have hklt : x.L.ksL.getD i 0 < 2 ^ 32 := by
       rw [← hkv i hilt]; first | exact u32Of_lt _ _ | exact BitVec.isLt _
     have hvlt : x.L.vsL.getD i 0 < 2 ^ 32 := by
       rw [← hvv i hilt]; first | exact u32Of_lt _ _ | exact BitVec.isLt _
-    obtain ⟨lv, hview, htag, hv3, hv32, hpar⟩ := lvl_fact hok (hdec _ (getD_mem_take hilt (by omega)))
+    obtain ⟨lv, hview, htag, hv3, hv32, hpar⟩ := lvl_fact hok (hdec _ (getD_mem_take hilt (by lia)))
     ldv_e
     xstep 1
     clear hrdV hokV
     try clear heaV
     rw [setW64 hvlt]
     generalize hw : BitVec.ofNat 64 (x.L.vsL.getD i 0) = w9
-    have hw9 : w9.toNat = x.L.vsL.getD i 0 := by rw [← hw, BitVec.toNat_ofNat]; omega
+    have hw9 : w9.toNat = x.L.vsL.getD i 0 := by rw [← hw, BitVec.toNat_ofNat]; lia
     have hX : BitVec.setWidth 32 (BitVec.setWidth 8 (x.img.us.getD w9.toNat 0#32)) =
         BitVec.ofNat 32 (tagOf (.l lv)) := by
       rw [hw9]; exact tagXu ((fld_hdrAt_tag _ _).trans htag) (by cases lv <;> simp [tagOf])
     have heaT : (s.regs.r15.toBitVec + w9 * 4#64 - s.regs.r15.toBitVec).toNat = 4 * x.L.vsL.getD i 0 := by
       have := s.regs.r15.toBitVec.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; omega
-    have hokT : RdOK (s.regs.r15.toBitVec + w9 * 4#64) 1 := hrb.within (by rw [heaT]; omega)
+      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; lia
+    have hokT : RdOK (s.regs.r15.toBitVec + w9 * 4#64) 1 := hrb.within (by rw [heaT]; lia)
     refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro
       (a := s.regs.r15.toBitVec + w9 * 4#64) (w := .W8) (v := BitVec.setWidth 8 (x.img.us.getD w9.toNat 0#32))
-      (rdTagU (F := ?_) (by xent) hw9 (by omega) (by omega)) (fun hrdT => ?_)
+      (rdTagU (F := ?_) (by xent) hw9 (by lia) (by lia)) (fun hrdT => ?_)
     xstep 1
     clear hrdT hokT heaT
     xstep 1
@@ -291,7 +291,7 @@ theorem r_idl_ae {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         rw [← h15, ← hsp]
         idl_join
         xsep hm
-      · omega
+      · lia
     ·
       rename_i hb
       rw [hX] at hb
@@ -301,11 +301,11 @@ theorem r_idl_ae {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
       have heaN : (s.regs.r15.toBitVec + w9 * 4#64 + 8#64 - s.regs.r15.toBitVec).toNat =
           4 * x.L.vsL.getD i 0 + 8 := by
         have := s.regs.r15.toBitVec.isLt
-        simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; omega
-      have hokN : RdOK (s.regs.r15.toBitVec + w9 * 4#64 + 8#64) 4 := hrb.within (by rw [heaN]; omega)
+        simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; lia
+      have hokN : RdOK (s.regs.r15.toBitVec + w9 * 4#64 + 8#64) 4 := hrb.within (by rw [heaN]; lia)
       refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro
         (a := s.regs.r15.toBitVec + w9 * 4#64 + 8#64) (w := .W32) (v := BitVec.ofNat 32 nm)
-        (rdNameU (F := ?_) (by xent) hw9 (by omega) (by omega) hu2') (fun hrdN => ?_)
+        (rdNameU (F := ?_) (by xent) hw9 (by lia) (by lia) hu2') (fun hrdN => ?_)
       xstep 1
       clear hrdN hokN heaN
       ldk_a
@@ -327,7 +327,7 @@ theorem r_idl_ae {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
           rw [← h15, ← hsp]
           idl_join
           xsep hm
-        · omega
+        · lia
       ·
         rename_i hc
         have heq : nm = x.L.ksL.getD i 0 :=
@@ -337,7 +337,7 @@ theorem r_idl_ae {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         xcut (.idl (i + 1))
         · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, ?_, hilt, ?_⟩
           · show (s.regs.r8.toBitVec + 1#64).toNat = i + 1
-            rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+            rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
           · intro j hj
             rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hj | hj
             · exact hall j hj
@@ -347,7 +347,7 @@ theorem r_idl_ae {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
           rw [← h15, ← hsp]
           idl_join
           xsep hm
-        · omega
+        · lia
 
 set_option maxHeartbeats 4000000 in
 /-- The region `idl i` with `ks` in the arena and `vs` in a read-only word list of its own. -/
@@ -392,9 +392,9 @@ theorem r_idl_ar {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   xstep 1
   ·
     have hieq : i = x.n := by
-      have := congrArg BitVec.toNat ‹s.regs.r8.toBitVec = s.regs.rdx.toBitVec›; omega
+      have := congrArg BitVec.toNat ‹s.regs.r8.toBitVec = s.regs.rdx.toBitVec›; lia
     obtain ⟨hsr, -⟩ := harea.guard (slack := 48) hfit
-    have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; bv_omega)
+    have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
@@ -414,29 +414,29 @@ theorem r_idl_ar {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
       have h := ‹(s.regs.r8.toBitVec == s.regs.rdx.toBitVec) = false›
       have : s.regs.r8.toBitVec.toNat ≠ s.regs.rdx.toBitVec.toNat := by
         intro he; simp [BitVec.eq_of_toNat_eq he] at h
-      omega
+      lia
     have hklt : x.L.ksL.getD i 0 < 2 ^ 32 := by
       rw [← hkv i hilt]; first | exact u32Of_lt _ _ | exact BitVec.isLt _
     have hvlt : x.L.vsL.getD i 0 < 2 ^ 32 := by
       rw [← hvv i hilt]; first | exact u32Of_lt _ _ | exact BitVec.isLt _
-    obtain ⟨lv, hview, htag, hv3, hv32, hpar⟩ := lvl_fact hok (hdec _ (getD_mem_take hilt (by omega)))
+    obtain ⟨lv, hview, htag, hv3, hv32, hpar⟩ := lvl_fact hok (hdec _ (getD_mem_take hilt (by lia)))
     ldv_r
     xstep 1
     clear hrdV hokV
     try clear heaV
     rw [setW64 hvlt]
     generalize hw : BitVec.ofNat 64 (x.L.vsL.getD i 0) = w9
-    have hw9 : w9.toNat = x.L.vsL.getD i 0 := by rw [← hw, BitVec.toNat_ofNat]; omega
+    have hw9 : w9.toNat = x.L.vsL.getD i 0 := by rw [← hw, BitVec.toNat_ofNat]; lia
     have hX : BitVec.setWidth 32 (BitVec.setWidth 8 (x.img.us.getD w9.toNat 0#32)) =
         BitVec.ofNat 32 (tagOf (.l lv)) := by
       rw [hw9]; exact tagXu ((fld_hdrAt_tag _ _).trans htag) (by cases lv <;> simp [tagOf])
     have heaT : (s.regs.r15.toBitVec + w9 * 4#64 - s.regs.r15.toBitVec).toNat = 4 * x.L.vsL.getD i 0 := by
       have := s.regs.r15.toBitVec.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; omega
-    have hokT : RdOK (s.regs.r15.toBitVec + w9 * 4#64) 1 := hrb.within (by rw [heaT]; omega)
+      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; lia
+    have hokT : RdOK (s.regs.r15.toBitVec + w9 * 4#64) 1 := hrb.within (by rw [heaT]; lia)
     refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro
       (a := s.regs.r15.toBitVec + w9 * 4#64) (w := .W8) (v := BitVec.setWidth 8 (x.img.us.getD w9.toNat 0#32))
-      (rdTagU (F := ?_) (by xent) hw9 (by omega) (by omega)) (fun hrdT => ?_)
+      (rdTagU (F := ?_) (by xent) hw9 (by lia) (by lia)) (fun hrdT => ?_)
     xstep 1
     clear hrdT hokT heaT
     xstep 1
@@ -456,7 +456,7 @@ theorem r_idl_ar {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         rw [← h15, ← hsp]
         idl_join
         xsep hm
-      · omega
+      · lia
     ·
       rename_i hb
       rw [hX] at hb
@@ -466,11 +466,11 @@ theorem r_idl_ar {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
       have heaN : (s.regs.r15.toBitVec + w9 * 4#64 + 8#64 - s.regs.r15.toBitVec).toNat =
           4 * x.L.vsL.getD i 0 + 8 := by
         have := s.regs.r15.toBitVec.isLt
-        simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; omega
-      have hokN : RdOK (s.regs.r15.toBitVec + w9 * 4#64 + 8#64) 4 := hrb.within (by rw [heaN]; omega)
+        simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; lia
+      have hokN : RdOK (s.regs.r15.toBitVec + w9 * 4#64 + 8#64) 4 := hrb.within (by rw [heaN]; lia)
       refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro
         (a := s.regs.r15.toBitVec + w9 * 4#64 + 8#64) (w := .W32) (v := BitVec.ofNat 32 nm)
-        (rdNameU (F := ?_) (by xent) hw9 (by omega) (by omega) hu2') (fun hrdN => ?_)
+        (rdNameU (F := ?_) (by xent) hw9 (by lia) (by lia) hu2') (fun hrdN => ?_)
       xstep 1
       clear hrdN hokN heaN
       ldk_a
@@ -492,7 +492,7 @@ theorem r_idl_ar {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
           rw [← h15, ← hsp]
           idl_join
           xsep hm
-        · omega
+        · lia
       ·
         rename_i hc
         have heq : nm = x.L.ksL.getD i 0 :=
@@ -502,7 +502,7 @@ theorem r_idl_ar {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         xcut (.idl (i + 1))
         · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, ?_, hilt, ?_⟩
           · show (s.regs.r8.toBitVec + 1#64).toNat = i + 1
-            rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+            rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
           · intro j hj
             rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hj | hj
             · exact hall j hj
@@ -512,7 +512,7 @@ theorem r_idl_ar {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
           rw [← h15, ← hsp]
           idl_join
           xsep hm
-        · omega
+        · lia
 
 set_option maxHeartbeats 4000000 in
 /-- The region `idl i` with `ks` in the arena and `vs` in a caller's buffer of u32 cells. -/
@@ -557,9 +557,9 @@ theorem r_idl_ab {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   xstep 1
   ·
     have hieq : i = x.n := by
-      have := congrArg BitVec.toNat ‹s.regs.r8.toBitVec = s.regs.rdx.toBitVec›; omega
+      have := congrArg BitVec.toNat ‹s.regs.r8.toBitVec = s.regs.rdx.toBitVec›; lia
     obtain ⟨hsr, -⟩ := harea.guard (slack := 48) hfit
-    have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; bv_omega)
+    have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
@@ -579,29 +579,29 @@ theorem r_idl_ab {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
       have h := ‹(s.regs.r8.toBitVec == s.regs.rdx.toBitVec) = false›
       have : s.regs.r8.toBitVec.toNat ≠ s.regs.rdx.toBitVec.toNat := by
         intro he; simp [BitVec.eq_of_toNat_eq he] at h
-      omega
+      lia
     have hklt : x.L.ksL.getD i 0 < 2 ^ 32 := by
       rw [← hkv i hilt]; first | exact u32Of_lt _ _ | exact BitVec.isLt _
     have hvlt : x.L.vsL.getD i 0 < 2 ^ 32 := by
       rw [← hvv i hilt]; first | exact u32Of_lt _ _ | exact BitVec.isLt _
-    obtain ⟨lv, hview, htag, hv3, hv32, hpar⟩ := lvl_fact hok (hdec _ (getD_mem_take hilt (by omega)))
+    obtain ⟨lv, hview, htag, hv3, hv32, hpar⟩ := lvl_fact hok (hdec _ (getD_mem_take hilt (by lia)))
     ldv_b
     xstep 1
     clear hrdV hokV
     try clear heaV
     rw [setW64 hvlt]
     generalize hw : BitVec.ofNat 64 (x.L.vsL.getD i 0) = w9
-    have hw9 : w9.toNat = x.L.vsL.getD i 0 := by rw [← hw, BitVec.toNat_ofNat]; omega
+    have hw9 : w9.toNat = x.L.vsL.getD i 0 := by rw [← hw, BitVec.toNat_ofNat]; lia
     have hX : BitVec.setWidth 32 (BitVec.setWidth 8 (x.img.us.getD w9.toNat 0#32)) =
         BitVec.ofNat 32 (tagOf (.l lv)) := by
       rw [hw9]; exact tagXu ((fld_hdrAt_tag _ _).trans htag) (by cases lv <;> simp [tagOf])
     have heaT : (s.regs.r15.toBitVec + w9 * 4#64 - s.regs.r15.toBitVec).toNat = 4 * x.L.vsL.getD i 0 := by
       have := s.regs.r15.toBitVec.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; omega
-    have hokT : RdOK (s.regs.r15.toBitVec + w9 * 4#64) 1 := hrb.within (by rw [heaT]; omega)
+      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; lia
+    have hokT : RdOK (s.regs.r15.toBitVec + w9 * 4#64) 1 := hrb.within (by rw [heaT]; lia)
     refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro
       (a := s.regs.r15.toBitVec + w9 * 4#64) (w := .W8) (v := BitVec.setWidth 8 (x.img.us.getD w9.toNat 0#32))
-      (rdTagU (F := ?_) (by xent) hw9 (by omega) (by omega)) (fun hrdT => ?_)
+      (rdTagU (F := ?_) (by xent) hw9 (by lia) (by lia)) (fun hrdT => ?_)
     xstep 1
     clear hrdT hokT heaT
     xstep 1
@@ -621,7 +621,7 @@ theorem r_idl_ab {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         rw [← h15, ← hsp]
         idl_join
         xsep hm
-      · omega
+      · lia
     ·
       rename_i hb
       rw [hX] at hb
@@ -631,11 +631,11 @@ theorem r_idl_ab {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
       have heaN : (s.regs.r15.toBitVec + w9 * 4#64 + 8#64 - s.regs.r15.toBitVec).toNat =
           4 * x.L.vsL.getD i 0 + 8 := by
         have := s.regs.r15.toBitVec.isLt
-        simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; omega
-      have hokN : RdOK (s.regs.r15.toBitVec + w9 * 4#64 + 8#64) 4 := hrb.within (by rw [heaN]; omega)
+        simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; lia
+      have hokN : RdOK (s.regs.r15.toBitVec + w9 * 4#64 + 8#64) 4 := hrb.within (by rw [heaN]; lia)
       refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro
         (a := s.regs.r15.toBitVec + w9 * 4#64 + 8#64) (w := .W32) (v := BitVec.ofNat 32 nm)
-        (rdNameU (F := ?_) (by xent) hw9 (by omega) (by omega) hu2') (fun hrdN => ?_)
+        (rdNameU (F := ?_) (by xent) hw9 (by lia) (by lia) hu2') (fun hrdN => ?_)
       xstep 1
       clear hrdN hokN heaN
       ldk_a
@@ -657,7 +657,7 @@ theorem r_idl_ab {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
           rw [← h15, ← hsp]
           idl_join
           xsep hm
-        · omega
+        · lia
       ·
         rename_i hc
         have heq : nm = x.L.ksL.getD i 0 :=
@@ -667,7 +667,7 @@ theorem r_idl_ab {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         xcut (.idl (i + 1))
         · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, ?_, hilt, ?_⟩
           · show (s.regs.r8.toBitVec + 1#64).toNat = i + 1
-            rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+            rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
           · intro j hj
             rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hj | hj
             · exact hall j hj
@@ -677,7 +677,7 @@ theorem r_idl_ab {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
           rw [← h15, ← hsp]
           idl_join
           xsep hm
-        · omega
+        · lia
 
 set_option maxHeartbeats 4000000 in
 /-- The region `idl i` with `ks` in the caller's extra word list and `vs` in the arena. -/
@@ -721,9 +721,9 @@ theorem r_idl_ea {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   xstep 1
   ·
     have hieq : i = x.n := by
-      have := congrArg BitVec.toNat ‹s.regs.r8.toBitVec = s.regs.rdx.toBitVec›; omega
+      have := congrArg BitVec.toNat ‹s.regs.r8.toBitVec = s.regs.rdx.toBitVec›; lia
     obtain ⟨hsr, -⟩ := harea.guard (slack := 48) hfit
-    have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; bv_omega)
+    have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
@@ -743,29 +743,29 @@ theorem r_idl_ea {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
       have h := ‹(s.regs.r8.toBitVec == s.regs.rdx.toBitVec) = false›
       have : s.regs.r8.toBitVec.toNat ≠ s.regs.rdx.toBitVec.toNat := by
         intro he; simp [BitVec.eq_of_toNat_eq he] at h
-      omega
+      lia
     have hklt : x.L.ksL.getD i 0 < 2 ^ 32 := by
       rw [← hkv i hilt]; first | exact u32Of_lt _ _ | exact BitVec.isLt _
     have hvlt : x.L.vsL.getD i 0 < 2 ^ 32 := by
       rw [← hvv i hilt]; first | exact u32Of_lt _ _ | exact BitVec.isLt _
-    obtain ⟨lv, hview, htag, hv3, hv32, hpar⟩ := lvl_fact hok (hdec _ (getD_mem_take hilt (by omega)))
+    obtain ⟨lv, hview, htag, hv3, hv32, hpar⟩ := lvl_fact hok (hdec _ (getD_mem_take hilt (by lia)))
     ldv_a
     xstep 1
     clear hrdV hokV
     try clear heaV
     rw [setW64 hvlt]
     generalize hw : BitVec.ofNat 64 (x.L.vsL.getD i 0) = w9
-    have hw9 : w9.toNat = x.L.vsL.getD i 0 := by rw [← hw, BitVec.toNat_ofNat]; omega
+    have hw9 : w9.toNat = x.L.vsL.getD i 0 := by rw [← hw, BitVec.toNat_ofNat]; lia
     have hX : BitVec.setWidth 32 (BitVec.setWidth 8 (x.img.us.getD w9.toNat 0#32)) =
         BitVec.ofNat 32 (tagOf (.l lv)) := by
       rw [hw9]; exact tagXu ((fld_hdrAt_tag _ _).trans htag) (by cases lv <;> simp [tagOf])
     have heaT : (s.regs.r15.toBitVec + w9 * 4#64 - s.regs.r15.toBitVec).toNat = 4 * x.L.vsL.getD i 0 := by
       have := s.regs.r15.toBitVec.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; omega
-    have hokT : RdOK (s.regs.r15.toBitVec + w9 * 4#64) 1 := hrb.within (by rw [heaT]; omega)
+      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; lia
+    have hokT : RdOK (s.regs.r15.toBitVec + w9 * 4#64) 1 := hrb.within (by rw [heaT]; lia)
     refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro
       (a := s.regs.r15.toBitVec + w9 * 4#64) (w := .W8) (v := BitVec.setWidth 8 (x.img.us.getD w9.toNat 0#32))
-      (rdTagU (F := ?_) (by xent) hw9 (by omega) (by omega)) (fun hrdT => ?_)
+      (rdTagU (F := ?_) (by xent) hw9 (by lia) (by lia)) (fun hrdT => ?_)
     xstep 1
     clear hrdT hokT heaT
     xstep 1
@@ -785,7 +785,7 @@ theorem r_idl_ea {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         rw [← h15, ← hsp]
         idl_join
         xsep hm
-      · omega
+      · lia
     ·
       rename_i hb
       rw [hX] at hb
@@ -795,11 +795,11 @@ theorem r_idl_ea {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
       have heaN : (s.regs.r15.toBitVec + w9 * 4#64 + 8#64 - s.regs.r15.toBitVec).toNat =
           4 * x.L.vsL.getD i 0 + 8 := by
         have := s.regs.r15.toBitVec.isLt
-        simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; omega
-      have hokN : RdOK (s.regs.r15.toBitVec + w9 * 4#64 + 8#64) 4 := hrb.within (by rw [heaN]; omega)
+        simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; lia
+      have hokN : RdOK (s.regs.r15.toBitVec + w9 * 4#64 + 8#64) 4 := hrb.within (by rw [heaN]; lia)
       refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro
         (a := s.regs.r15.toBitVec + w9 * 4#64 + 8#64) (w := .W32) (v := BitVec.ofNat 32 nm)
-        (rdNameU (F := ?_) (by xent) hw9 (by omega) (by omega) hu2') (fun hrdN => ?_)
+        (rdNameU (F := ?_) (by xent) hw9 (by lia) (by lia) hu2') (fun hrdN => ?_)
       xstep 1
       clear hrdN hokN heaN
       ldk_e
@@ -821,7 +821,7 @@ theorem r_idl_ea {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
           rw [← h15, ← hsp]
           idl_join
           xsep hm
-        · omega
+        · lia
       ·
         rename_i hc
         have heq : nm = x.L.ksL.getD i 0 :=
@@ -831,7 +831,7 @@ theorem r_idl_ea {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         xcut (.idl (i + 1))
         · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, ?_, hilt, ?_⟩
           · show (s.regs.r8.toBitVec + 1#64).toNat = i + 1
-            rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+            rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
           · intro j hj
             rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hj | hj
             · exact hall j hj
@@ -841,7 +841,7 @@ theorem r_idl_ea {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
           rw [← h15, ← hsp]
           idl_join
           xsep hm
-        · omega
+        · lia
 
 set_option maxHeartbeats 4000000 in
 /-- The region `idl i` with `ks` in the caller's extra word list and `vs` in the caller's extra word list. -/
@@ -885,9 +885,9 @@ theorem r_idl_ee {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   xstep 1
   ·
     have hieq : i = x.n := by
-      have := congrArg BitVec.toNat ‹s.regs.r8.toBitVec = s.regs.rdx.toBitVec›; omega
+      have := congrArg BitVec.toNat ‹s.regs.r8.toBitVec = s.regs.rdx.toBitVec›; lia
     obtain ⟨hsr, -⟩ := harea.guard (slack := 48) hfit
-    have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; bv_omega)
+    have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
@@ -907,29 +907,29 @@ theorem r_idl_ee {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
       have h := ‹(s.regs.r8.toBitVec == s.regs.rdx.toBitVec) = false›
       have : s.regs.r8.toBitVec.toNat ≠ s.regs.rdx.toBitVec.toNat := by
         intro he; simp [BitVec.eq_of_toNat_eq he] at h
-      omega
+      lia
     have hklt : x.L.ksL.getD i 0 < 2 ^ 32 := by
       rw [← hkv i hilt]; first | exact u32Of_lt _ _ | exact BitVec.isLt _
     have hvlt : x.L.vsL.getD i 0 < 2 ^ 32 := by
       rw [← hvv i hilt]; first | exact u32Of_lt _ _ | exact BitVec.isLt _
-    obtain ⟨lv, hview, htag, hv3, hv32, hpar⟩ := lvl_fact hok (hdec _ (getD_mem_take hilt (by omega)))
+    obtain ⟨lv, hview, htag, hv3, hv32, hpar⟩ := lvl_fact hok (hdec _ (getD_mem_take hilt (by lia)))
     ldv_e
     xstep 1
     clear hrdV hokV
     try clear heaV
     rw [setW64 hvlt]
     generalize hw : BitVec.ofNat 64 (x.L.vsL.getD i 0) = w9
-    have hw9 : w9.toNat = x.L.vsL.getD i 0 := by rw [← hw, BitVec.toNat_ofNat]; omega
+    have hw9 : w9.toNat = x.L.vsL.getD i 0 := by rw [← hw, BitVec.toNat_ofNat]; lia
     have hX : BitVec.setWidth 32 (BitVec.setWidth 8 (x.img.us.getD w9.toNat 0#32)) =
         BitVec.ofNat 32 (tagOf (.l lv)) := by
       rw [hw9]; exact tagXu ((fld_hdrAt_tag _ _).trans htag) (by cases lv <;> simp [tagOf])
     have heaT : (s.regs.r15.toBitVec + w9 * 4#64 - s.regs.r15.toBitVec).toNat = 4 * x.L.vsL.getD i 0 := by
       have := s.regs.r15.toBitVec.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; omega
-    have hokT : RdOK (s.regs.r15.toBitVec + w9 * 4#64) 1 := hrb.within (by rw [heaT]; omega)
+      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; lia
+    have hokT : RdOK (s.regs.r15.toBitVec + w9 * 4#64) 1 := hrb.within (by rw [heaT]; lia)
     refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro
       (a := s.regs.r15.toBitVec + w9 * 4#64) (w := .W8) (v := BitVec.setWidth 8 (x.img.us.getD w9.toNat 0#32))
-      (rdTagU (F := ?_) (by xent) hw9 (by omega) (by omega)) (fun hrdT => ?_)
+      (rdTagU (F := ?_) (by xent) hw9 (by lia) (by lia)) (fun hrdT => ?_)
     xstep 1
     clear hrdT hokT heaT
     xstep 1
@@ -949,7 +949,7 @@ theorem r_idl_ee {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         rw [← h15, ← hsp]
         idl_join
         xsep hm
-      · omega
+      · lia
     ·
       rename_i hb
       rw [hX] at hb
@@ -959,11 +959,11 @@ theorem r_idl_ee {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
       have heaN : (s.regs.r15.toBitVec + w9 * 4#64 + 8#64 - s.regs.r15.toBitVec).toNat =
           4 * x.L.vsL.getD i 0 + 8 := by
         have := s.regs.r15.toBitVec.isLt
-        simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; omega
-      have hokN : RdOK (s.regs.r15.toBitVec + w9 * 4#64 + 8#64) 4 := hrb.within (by rw [heaN]; omega)
+        simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; lia
+      have hokN : RdOK (s.regs.r15.toBitVec + w9 * 4#64 + 8#64) 4 := hrb.within (by rw [heaN]; lia)
       refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro
         (a := s.regs.r15.toBitVec + w9 * 4#64 + 8#64) (w := .W32) (v := BitVec.ofNat 32 nm)
-        (rdNameU (F := ?_) (by xent) hw9 (by omega) (by omega) hu2') (fun hrdN => ?_)
+        (rdNameU (F := ?_) (by xent) hw9 (by lia) (by lia) hu2') (fun hrdN => ?_)
       xstep 1
       clear hrdN hokN heaN
       ldk_e
@@ -985,7 +985,7 @@ theorem r_idl_ee {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
           rw [← h15, ← hsp]
           idl_join
           xsep hm
-        · omega
+        · lia
       ·
         rename_i hc
         have heq : nm = x.L.ksL.getD i 0 :=
@@ -995,7 +995,7 @@ theorem r_idl_ee {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         xcut (.idl (i + 1))
         · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, ?_, hilt, ?_⟩
           · show (s.regs.r8.toBitVec + 1#64).toNat = i + 1
-            rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+            rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
           · intro j hj
             rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hj | hj
             · exact hall j hj
@@ -1005,7 +1005,7 @@ theorem r_idl_ee {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
           rw [← h15, ← hsp]
           idl_join
           xsep hm
-        · omega
+        · lia
 
 set_option maxHeartbeats 4000000 in
 /-- The region `idl i` with `ks` in the caller's extra word list and `vs` in a read-only word list of its own. -/
@@ -1050,9 +1050,9 @@ theorem r_idl_er {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   xstep 1
   ·
     have hieq : i = x.n := by
-      have := congrArg BitVec.toNat ‹s.regs.r8.toBitVec = s.regs.rdx.toBitVec›; omega
+      have := congrArg BitVec.toNat ‹s.regs.r8.toBitVec = s.regs.rdx.toBitVec›; lia
     obtain ⟨hsr, -⟩ := harea.guard (slack := 48) hfit
-    have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; bv_omega)
+    have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
@@ -1072,29 +1072,29 @@ theorem r_idl_er {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
       have h := ‹(s.regs.r8.toBitVec == s.regs.rdx.toBitVec) = false›
       have : s.regs.r8.toBitVec.toNat ≠ s.regs.rdx.toBitVec.toNat := by
         intro he; simp [BitVec.eq_of_toNat_eq he] at h
-      omega
+      lia
     have hklt : x.L.ksL.getD i 0 < 2 ^ 32 := by
       rw [← hkv i hilt]; first | exact u32Of_lt _ _ | exact BitVec.isLt _
     have hvlt : x.L.vsL.getD i 0 < 2 ^ 32 := by
       rw [← hvv i hilt]; first | exact u32Of_lt _ _ | exact BitVec.isLt _
-    obtain ⟨lv, hview, htag, hv3, hv32, hpar⟩ := lvl_fact hok (hdec _ (getD_mem_take hilt (by omega)))
+    obtain ⟨lv, hview, htag, hv3, hv32, hpar⟩ := lvl_fact hok (hdec _ (getD_mem_take hilt (by lia)))
     ldv_r
     xstep 1
     clear hrdV hokV
     try clear heaV
     rw [setW64 hvlt]
     generalize hw : BitVec.ofNat 64 (x.L.vsL.getD i 0) = w9
-    have hw9 : w9.toNat = x.L.vsL.getD i 0 := by rw [← hw, BitVec.toNat_ofNat]; omega
+    have hw9 : w9.toNat = x.L.vsL.getD i 0 := by rw [← hw, BitVec.toNat_ofNat]; lia
     have hX : BitVec.setWidth 32 (BitVec.setWidth 8 (x.img.us.getD w9.toNat 0#32)) =
         BitVec.ofNat 32 (tagOf (.l lv)) := by
       rw [hw9]; exact tagXu ((fld_hdrAt_tag _ _).trans htag) (by cases lv <;> simp [tagOf])
     have heaT : (s.regs.r15.toBitVec + w9 * 4#64 - s.regs.r15.toBitVec).toNat = 4 * x.L.vsL.getD i 0 := by
       have := s.regs.r15.toBitVec.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; omega
-    have hokT : RdOK (s.regs.r15.toBitVec + w9 * 4#64) 1 := hrb.within (by rw [heaT]; omega)
+      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; lia
+    have hokT : RdOK (s.regs.r15.toBitVec + w9 * 4#64) 1 := hrb.within (by rw [heaT]; lia)
     refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro
       (a := s.regs.r15.toBitVec + w9 * 4#64) (w := .W8) (v := BitVec.setWidth 8 (x.img.us.getD w9.toNat 0#32))
-      (rdTagU (F := ?_) (by xent) hw9 (by omega) (by omega)) (fun hrdT => ?_)
+      (rdTagU (F := ?_) (by xent) hw9 (by lia) (by lia)) (fun hrdT => ?_)
     xstep 1
     clear hrdT hokT heaT
     xstep 1
@@ -1114,7 +1114,7 @@ theorem r_idl_er {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         rw [← h15, ← hsp]
         idl_join
         xsep hm
-      · omega
+      · lia
     ·
       rename_i hb
       rw [hX] at hb
@@ -1124,11 +1124,11 @@ theorem r_idl_er {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
       have heaN : (s.regs.r15.toBitVec + w9 * 4#64 + 8#64 - s.regs.r15.toBitVec).toNat =
           4 * x.L.vsL.getD i 0 + 8 := by
         have := s.regs.r15.toBitVec.isLt
-        simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; omega
-      have hokN : RdOK (s.regs.r15.toBitVec + w9 * 4#64 + 8#64) 4 := hrb.within (by rw [heaN]; omega)
+        simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; lia
+      have hokN : RdOK (s.regs.r15.toBitVec + w9 * 4#64 + 8#64) 4 := hrb.within (by rw [heaN]; lia)
       refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro
         (a := s.regs.r15.toBitVec + w9 * 4#64 + 8#64) (w := .W32) (v := BitVec.ofNat 32 nm)
-        (rdNameU (F := ?_) (by xent) hw9 (by omega) (by omega) hu2') (fun hrdN => ?_)
+        (rdNameU (F := ?_) (by xent) hw9 (by lia) (by lia) hu2') (fun hrdN => ?_)
       xstep 1
       clear hrdN hokN heaN
       ldk_e
@@ -1150,7 +1150,7 @@ theorem r_idl_er {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
           rw [← h15, ← hsp]
           idl_join
           xsep hm
-        · omega
+        · lia
       ·
         rename_i hc
         have heq : nm = x.L.ksL.getD i 0 :=
@@ -1160,7 +1160,7 @@ theorem r_idl_er {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         xcut (.idl (i + 1))
         · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, ?_, hilt, ?_⟩
           · show (s.regs.r8.toBitVec + 1#64).toNat = i + 1
-            rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+            rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
           · intro j hj
             rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hj | hj
             · exact hall j hj
@@ -1170,7 +1170,7 @@ theorem r_idl_er {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
           rw [← h15, ← hsp]
           idl_join
           xsep hm
-        · omega
+        · lia
 
 set_option maxHeartbeats 4000000 in
 /-- The region `idl i` with `ks` in the caller's extra word list and `vs` in a caller's buffer of u32 cells. -/
@@ -1215,9 +1215,9 @@ theorem r_idl_eb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   xstep 1
   ·
     have hieq : i = x.n := by
-      have := congrArg BitVec.toNat ‹s.regs.r8.toBitVec = s.regs.rdx.toBitVec›; omega
+      have := congrArg BitVec.toNat ‹s.regs.r8.toBitVec = s.regs.rdx.toBitVec›; lia
     obtain ⟨hsr, -⟩ := harea.guard (slack := 48) hfit
-    have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; bv_omega)
+    have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
@@ -1237,29 +1237,29 @@ theorem r_idl_eb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
       have h := ‹(s.regs.r8.toBitVec == s.regs.rdx.toBitVec) = false›
       have : s.regs.r8.toBitVec.toNat ≠ s.regs.rdx.toBitVec.toNat := by
         intro he; simp [BitVec.eq_of_toNat_eq he] at h
-      omega
+      lia
     have hklt : x.L.ksL.getD i 0 < 2 ^ 32 := by
       rw [← hkv i hilt]; first | exact u32Of_lt _ _ | exact BitVec.isLt _
     have hvlt : x.L.vsL.getD i 0 < 2 ^ 32 := by
       rw [← hvv i hilt]; first | exact u32Of_lt _ _ | exact BitVec.isLt _
-    obtain ⟨lv, hview, htag, hv3, hv32, hpar⟩ := lvl_fact hok (hdec _ (getD_mem_take hilt (by omega)))
+    obtain ⟨lv, hview, htag, hv3, hv32, hpar⟩ := lvl_fact hok (hdec _ (getD_mem_take hilt (by lia)))
     ldv_b
     xstep 1
     clear hrdV hokV
     try clear heaV
     rw [setW64 hvlt]
     generalize hw : BitVec.ofNat 64 (x.L.vsL.getD i 0) = w9
-    have hw9 : w9.toNat = x.L.vsL.getD i 0 := by rw [← hw, BitVec.toNat_ofNat]; omega
+    have hw9 : w9.toNat = x.L.vsL.getD i 0 := by rw [← hw, BitVec.toNat_ofNat]; lia
     have hX : BitVec.setWidth 32 (BitVec.setWidth 8 (x.img.us.getD w9.toNat 0#32)) =
         BitVec.ofNat 32 (tagOf (.l lv)) := by
       rw [hw9]; exact tagXu ((fld_hdrAt_tag _ _).trans htag) (by cases lv <;> simp [tagOf])
     have heaT : (s.regs.r15.toBitVec + w9 * 4#64 - s.regs.r15.toBitVec).toNat = 4 * x.L.vsL.getD i 0 := by
       have := s.regs.r15.toBitVec.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; omega
-    have hokT : RdOK (s.regs.r15.toBitVec + w9 * 4#64) 1 := hrb.within (by rw [heaT]; omega)
+      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; lia
+    have hokT : RdOK (s.regs.r15.toBitVec + w9 * 4#64) 1 := hrb.within (by rw [heaT]; lia)
     refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro
       (a := s.regs.r15.toBitVec + w9 * 4#64) (w := .W8) (v := BitVec.setWidth 8 (x.img.us.getD w9.toNat 0#32))
-      (rdTagU (F := ?_) (by xent) hw9 (by omega) (by omega)) (fun hrdT => ?_)
+      (rdTagU (F := ?_) (by xent) hw9 (by lia) (by lia)) (fun hrdT => ?_)
     xstep 1
     clear hrdT hokT heaT
     xstep 1
@@ -1279,7 +1279,7 @@ theorem r_idl_eb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         rw [← h15, ← hsp]
         idl_join
         xsep hm
-      · omega
+      · lia
     ·
       rename_i hb
       rw [hX] at hb
@@ -1289,11 +1289,11 @@ theorem r_idl_eb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
       have heaN : (s.regs.r15.toBitVec + w9 * 4#64 + 8#64 - s.regs.r15.toBitVec).toNat =
           4 * x.L.vsL.getD i 0 + 8 := by
         have := s.regs.r15.toBitVec.isLt
-        simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; omega
-      have hokN : RdOK (s.regs.r15.toBitVec + w9 * 4#64 + 8#64) 4 := hrb.within (by rw [heaN]; omega)
+        simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; lia
+      have hokN : RdOK (s.regs.r15.toBitVec + w9 * 4#64 + 8#64) 4 := hrb.within (by rw [heaN]; lia)
       refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro
         (a := s.regs.r15.toBitVec + w9 * 4#64 + 8#64) (w := .W32) (v := BitVec.ofNat 32 nm)
-        (rdNameU (F := ?_) (by xent) hw9 (by omega) (by omega) hu2') (fun hrdN => ?_)
+        (rdNameU (F := ?_) (by xent) hw9 (by lia) (by lia) hu2') (fun hrdN => ?_)
       xstep 1
       clear hrdN hokN heaN
       ldk_e
@@ -1315,7 +1315,7 @@ theorem r_idl_eb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
           rw [← h15, ← hsp]
           idl_join
           xsep hm
-        · omega
+        · lia
       ·
         rename_i hc
         have heq : nm = x.L.ksL.getD i 0 :=
@@ -1325,7 +1325,7 @@ theorem r_idl_eb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         xcut (.idl (i + 1))
         · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, ?_, hilt, ?_⟩
           · show (s.regs.r8.toBitVec + 1#64).toNat = i + 1
-            rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+            rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
           · intro j hj
             rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hj | hj
             · exact hall j hj
@@ -1335,7 +1335,7 @@ theorem r_idl_eb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
           rw [← h15, ← hsp]
           idl_join
           xsep hm
-        · omega
+        · lia
 
 set_option maxHeartbeats 4000000 in
 /-- The region `idl i` with `ks` in a read-only word list of its own and `vs` in the arena. -/
@@ -1380,9 +1380,9 @@ theorem r_idl_ra {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   xstep 1
   ·
     have hieq : i = x.n := by
-      have := congrArg BitVec.toNat ‹s.regs.r8.toBitVec = s.regs.rdx.toBitVec›; omega
+      have := congrArg BitVec.toNat ‹s.regs.r8.toBitVec = s.regs.rdx.toBitVec›; lia
     obtain ⟨hsr, -⟩ := harea.guard (slack := 48) hfit
-    have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; bv_omega)
+    have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
@@ -1402,29 +1402,29 @@ theorem r_idl_ra {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
       have h := ‹(s.regs.r8.toBitVec == s.regs.rdx.toBitVec) = false›
       have : s.regs.r8.toBitVec.toNat ≠ s.regs.rdx.toBitVec.toNat := by
         intro he; simp [BitVec.eq_of_toNat_eq he] at h
-      omega
+      lia
     have hklt : x.L.ksL.getD i 0 < 2 ^ 32 := by
       rw [← hkv i hilt]; first | exact u32Of_lt _ _ | exact BitVec.isLt _
     have hvlt : x.L.vsL.getD i 0 < 2 ^ 32 := by
       rw [← hvv i hilt]; first | exact u32Of_lt _ _ | exact BitVec.isLt _
-    obtain ⟨lv, hview, htag, hv3, hv32, hpar⟩ := lvl_fact hok (hdec _ (getD_mem_take hilt (by omega)))
+    obtain ⟨lv, hview, htag, hv3, hv32, hpar⟩ := lvl_fact hok (hdec _ (getD_mem_take hilt (by lia)))
     ldv_a
     xstep 1
     clear hrdV hokV
     try clear heaV
     rw [setW64 hvlt]
     generalize hw : BitVec.ofNat 64 (x.L.vsL.getD i 0) = w9
-    have hw9 : w9.toNat = x.L.vsL.getD i 0 := by rw [← hw, BitVec.toNat_ofNat]; omega
+    have hw9 : w9.toNat = x.L.vsL.getD i 0 := by rw [← hw, BitVec.toNat_ofNat]; lia
     have hX : BitVec.setWidth 32 (BitVec.setWidth 8 (x.img.us.getD w9.toNat 0#32)) =
         BitVec.ofNat 32 (tagOf (.l lv)) := by
       rw [hw9]; exact tagXu ((fld_hdrAt_tag _ _).trans htag) (by cases lv <;> simp [tagOf])
     have heaT : (s.regs.r15.toBitVec + w9 * 4#64 - s.regs.r15.toBitVec).toNat = 4 * x.L.vsL.getD i 0 := by
       have := s.regs.r15.toBitVec.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; omega
-    have hokT : RdOK (s.regs.r15.toBitVec + w9 * 4#64) 1 := hrb.within (by rw [heaT]; omega)
+      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; lia
+    have hokT : RdOK (s.regs.r15.toBitVec + w9 * 4#64) 1 := hrb.within (by rw [heaT]; lia)
     refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro
       (a := s.regs.r15.toBitVec + w9 * 4#64) (w := .W8) (v := BitVec.setWidth 8 (x.img.us.getD w9.toNat 0#32))
-      (rdTagU (F := ?_) (by xent) hw9 (by omega) (by omega)) (fun hrdT => ?_)
+      (rdTagU (F := ?_) (by xent) hw9 (by lia) (by lia)) (fun hrdT => ?_)
     xstep 1
     clear hrdT hokT heaT
     xstep 1
@@ -1444,7 +1444,7 @@ theorem r_idl_ra {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         rw [← h15, ← hsp]
         idl_join
         xsep hm
-      · omega
+      · lia
     ·
       rename_i hb
       rw [hX] at hb
@@ -1454,11 +1454,11 @@ theorem r_idl_ra {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
       have heaN : (s.regs.r15.toBitVec + w9 * 4#64 + 8#64 - s.regs.r15.toBitVec).toNat =
           4 * x.L.vsL.getD i 0 + 8 := by
         have := s.regs.r15.toBitVec.isLt
-        simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; omega
-      have hokN : RdOK (s.regs.r15.toBitVec + w9 * 4#64 + 8#64) 4 := hrb.within (by rw [heaN]; omega)
+        simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; lia
+      have hokN : RdOK (s.regs.r15.toBitVec + w9 * 4#64 + 8#64) 4 := hrb.within (by rw [heaN]; lia)
       refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro
         (a := s.regs.r15.toBitVec + w9 * 4#64 + 8#64) (w := .W32) (v := BitVec.ofNat 32 nm)
-        (rdNameU (F := ?_) (by xent) hw9 (by omega) (by omega) hu2') (fun hrdN => ?_)
+        (rdNameU (F := ?_) (by xent) hw9 (by lia) (by lia) hu2') (fun hrdN => ?_)
       xstep 1
       clear hrdN hokN heaN
       ldk_r
@@ -1480,7 +1480,7 @@ theorem r_idl_ra {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
           rw [← h15, ← hsp]
           idl_join
           xsep hm
-        · omega
+        · lia
       ·
         rename_i hc
         have heq : nm = x.L.ksL.getD i 0 :=
@@ -1490,7 +1490,7 @@ theorem r_idl_ra {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         xcut (.idl (i + 1))
         · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, ?_, hilt, ?_⟩
           · show (s.regs.r8.toBitVec + 1#64).toNat = i + 1
-            rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+            rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
           · intro j hj
             rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hj | hj
             · exact hall j hj
@@ -1500,7 +1500,7 @@ theorem r_idl_ra {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
           rw [← h15, ← hsp]
           idl_join
           xsep hm
-        · omega
+        · lia
 
 set_option maxHeartbeats 4000000 in
 /-- The region `idl i` with `ks` in a read-only word list of its own and `vs` in the caller's extra word list. -/
@@ -1545,9 +1545,9 @@ theorem r_idl_re {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   xstep 1
   ·
     have hieq : i = x.n := by
-      have := congrArg BitVec.toNat ‹s.regs.r8.toBitVec = s.regs.rdx.toBitVec›; omega
+      have := congrArg BitVec.toNat ‹s.regs.r8.toBitVec = s.regs.rdx.toBitVec›; lia
     obtain ⟨hsr, -⟩ := harea.guard (slack := 48) hfit
-    have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; bv_omega)
+    have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
@@ -1567,29 +1567,29 @@ theorem r_idl_re {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
       have h := ‹(s.regs.r8.toBitVec == s.regs.rdx.toBitVec) = false›
       have : s.regs.r8.toBitVec.toNat ≠ s.regs.rdx.toBitVec.toNat := by
         intro he; simp [BitVec.eq_of_toNat_eq he] at h
-      omega
+      lia
     have hklt : x.L.ksL.getD i 0 < 2 ^ 32 := by
       rw [← hkv i hilt]; first | exact u32Of_lt _ _ | exact BitVec.isLt _
     have hvlt : x.L.vsL.getD i 0 < 2 ^ 32 := by
       rw [← hvv i hilt]; first | exact u32Of_lt _ _ | exact BitVec.isLt _
-    obtain ⟨lv, hview, htag, hv3, hv32, hpar⟩ := lvl_fact hok (hdec _ (getD_mem_take hilt (by omega)))
+    obtain ⟨lv, hview, htag, hv3, hv32, hpar⟩ := lvl_fact hok (hdec _ (getD_mem_take hilt (by lia)))
     ldv_e
     xstep 1
     clear hrdV hokV
     try clear heaV
     rw [setW64 hvlt]
     generalize hw : BitVec.ofNat 64 (x.L.vsL.getD i 0) = w9
-    have hw9 : w9.toNat = x.L.vsL.getD i 0 := by rw [← hw, BitVec.toNat_ofNat]; omega
+    have hw9 : w9.toNat = x.L.vsL.getD i 0 := by rw [← hw, BitVec.toNat_ofNat]; lia
     have hX : BitVec.setWidth 32 (BitVec.setWidth 8 (x.img.us.getD w9.toNat 0#32)) =
         BitVec.ofNat 32 (tagOf (.l lv)) := by
       rw [hw9]; exact tagXu ((fld_hdrAt_tag _ _).trans htag) (by cases lv <;> simp [tagOf])
     have heaT : (s.regs.r15.toBitVec + w9 * 4#64 - s.regs.r15.toBitVec).toNat = 4 * x.L.vsL.getD i 0 := by
       have := s.regs.r15.toBitVec.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; omega
-    have hokT : RdOK (s.regs.r15.toBitVec + w9 * 4#64) 1 := hrb.within (by rw [heaT]; omega)
+      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; lia
+    have hokT : RdOK (s.regs.r15.toBitVec + w9 * 4#64) 1 := hrb.within (by rw [heaT]; lia)
     refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro
       (a := s.regs.r15.toBitVec + w9 * 4#64) (w := .W8) (v := BitVec.setWidth 8 (x.img.us.getD w9.toNat 0#32))
-      (rdTagU (F := ?_) (by xent) hw9 (by omega) (by omega)) (fun hrdT => ?_)
+      (rdTagU (F := ?_) (by xent) hw9 (by lia) (by lia)) (fun hrdT => ?_)
     xstep 1
     clear hrdT hokT heaT
     xstep 1
@@ -1609,7 +1609,7 @@ theorem r_idl_re {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         rw [← h15, ← hsp]
         idl_join
         xsep hm
-      · omega
+      · lia
     ·
       rename_i hb
       rw [hX] at hb
@@ -1619,11 +1619,11 @@ theorem r_idl_re {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
       have heaN : (s.regs.r15.toBitVec + w9 * 4#64 + 8#64 - s.regs.r15.toBitVec).toNat =
           4 * x.L.vsL.getD i 0 + 8 := by
         have := s.regs.r15.toBitVec.isLt
-        simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; omega
-      have hokN : RdOK (s.regs.r15.toBitVec + w9 * 4#64 + 8#64) 4 := hrb.within (by rw [heaN]; omega)
+        simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; lia
+      have hokN : RdOK (s.regs.r15.toBitVec + w9 * 4#64 + 8#64) 4 := hrb.within (by rw [heaN]; lia)
       refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro
         (a := s.regs.r15.toBitVec + w9 * 4#64 + 8#64) (w := .W32) (v := BitVec.ofNat 32 nm)
-        (rdNameU (F := ?_) (by xent) hw9 (by omega) (by omega) hu2') (fun hrdN => ?_)
+        (rdNameU (F := ?_) (by xent) hw9 (by lia) (by lia) hu2') (fun hrdN => ?_)
       xstep 1
       clear hrdN hokN heaN
       ldk_r
@@ -1645,7 +1645,7 @@ theorem r_idl_re {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
           rw [← h15, ← hsp]
           idl_join
           xsep hm
-        · omega
+        · lia
       ·
         rename_i hc
         have heq : nm = x.L.ksL.getD i 0 :=
@@ -1655,7 +1655,7 @@ theorem r_idl_re {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         xcut (.idl (i + 1))
         · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, ?_, hilt, ?_⟩
           · show (s.regs.r8.toBitVec + 1#64).toNat = i + 1
-            rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+            rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
           · intro j hj
             rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hj | hj
             · exact hall j hj
@@ -1665,7 +1665,7 @@ theorem r_idl_re {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
           rw [← h15, ← hsp]
           idl_join
           xsep hm
-        · omega
+        · lia
 
 set_option maxHeartbeats 4000000 in
 /-- The region `idl i` with `ks` in a read-only word list of its own and `vs` in a read-only word list of its own. -/
@@ -1710,9 +1710,9 @@ theorem r_idl_rr {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   xstep 1
   ·
     have hieq : i = x.n := by
-      have := congrArg BitVec.toNat ‹s.regs.r8.toBitVec = s.regs.rdx.toBitVec›; omega
+      have := congrArg BitVec.toNat ‹s.regs.r8.toBitVec = s.regs.rdx.toBitVec›; lia
     obtain ⟨hsr, -⟩ := harea.guard (slack := 48) hfit
-    have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; bv_omega)
+    have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
@@ -1732,29 +1732,29 @@ theorem r_idl_rr {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
       have h := ‹(s.regs.r8.toBitVec == s.regs.rdx.toBitVec) = false›
       have : s.regs.r8.toBitVec.toNat ≠ s.regs.rdx.toBitVec.toNat := by
         intro he; simp [BitVec.eq_of_toNat_eq he] at h
-      omega
+      lia
     have hklt : x.L.ksL.getD i 0 < 2 ^ 32 := by
       rw [← hkv i hilt]; first | exact u32Of_lt _ _ | exact BitVec.isLt _
     have hvlt : x.L.vsL.getD i 0 < 2 ^ 32 := by
       rw [← hvv i hilt]; first | exact u32Of_lt _ _ | exact BitVec.isLt _
-    obtain ⟨lv, hview, htag, hv3, hv32, hpar⟩ := lvl_fact hok (hdec _ (getD_mem_take hilt (by omega)))
+    obtain ⟨lv, hview, htag, hv3, hv32, hpar⟩ := lvl_fact hok (hdec _ (getD_mem_take hilt (by lia)))
     ldv_r
     xstep 1
     clear hrdV hokV
     try clear heaV
     rw [setW64 hvlt]
     generalize hw : BitVec.ofNat 64 (x.L.vsL.getD i 0) = w9
-    have hw9 : w9.toNat = x.L.vsL.getD i 0 := by rw [← hw, BitVec.toNat_ofNat]; omega
+    have hw9 : w9.toNat = x.L.vsL.getD i 0 := by rw [← hw, BitVec.toNat_ofNat]; lia
     have hX : BitVec.setWidth 32 (BitVec.setWidth 8 (x.img.us.getD w9.toNat 0#32)) =
         BitVec.ofNat 32 (tagOf (.l lv)) := by
       rw [hw9]; exact tagXu ((fld_hdrAt_tag _ _).trans htag) (by cases lv <;> simp [tagOf])
     have heaT : (s.regs.r15.toBitVec + w9 * 4#64 - s.regs.r15.toBitVec).toNat = 4 * x.L.vsL.getD i 0 := by
       have := s.regs.r15.toBitVec.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; omega
-    have hokT : RdOK (s.regs.r15.toBitVec + w9 * 4#64) 1 := hrb.within (by rw [heaT]; omega)
+      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; lia
+    have hokT : RdOK (s.regs.r15.toBitVec + w9 * 4#64) 1 := hrb.within (by rw [heaT]; lia)
     refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro
       (a := s.regs.r15.toBitVec + w9 * 4#64) (w := .W8) (v := BitVec.setWidth 8 (x.img.us.getD w9.toNat 0#32))
-      (rdTagU (F := ?_) (by xent) hw9 (by omega) (by omega)) (fun hrdT => ?_)
+      (rdTagU (F := ?_) (by xent) hw9 (by lia) (by lia)) (fun hrdT => ?_)
     xstep 1
     clear hrdT hokT heaT
     xstep 1
@@ -1774,7 +1774,7 @@ theorem r_idl_rr {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         rw [← h15, ← hsp]
         idl_join
         xsep hm
-      · omega
+      · lia
     ·
       rename_i hb
       rw [hX] at hb
@@ -1784,11 +1784,11 @@ theorem r_idl_rr {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
       have heaN : (s.regs.r15.toBitVec + w9 * 4#64 + 8#64 - s.regs.r15.toBitVec).toNat =
           4 * x.L.vsL.getD i 0 + 8 := by
         have := s.regs.r15.toBitVec.isLt
-        simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; omega
-      have hokN : RdOK (s.regs.r15.toBitVec + w9 * 4#64 + 8#64) 4 := hrb.within (by rw [heaN]; omega)
+        simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; lia
+      have hokN : RdOK (s.regs.r15.toBitVec + w9 * 4#64 + 8#64) 4 := hrb.within (by rw [heaN]; lia)
       refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro
         (a := s.regs.r15.toBitVec + w9 * 4#64 + 8#64) (w := .W32) (v := BitVec.ofNat 32 nm)
-        (rdNameU (F := ?_) (by xent) hw9 (by omega) (by omega) hu2') (fun hrdN => ?_)
+        (rdNameU (F := ?_) (by xent) hw9 (by lia) (by lia) hu2') (fun hrdN => ?_)
       xstep 1
       clear hrdN hokN heaN
       ldk_r
@@ -1810,7 +1810,7 @@ theorem r_idl_rr {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
           rw [← h15, ← hsp]
           idl_join
           xsep hm
-        · omega
+        · lia
       ·
         rename_i hc
         have heq : nm = x.L.ksL.getD i 0 :=
@@ -1820,7 +1820,7 @@ theorem r_idl_rr {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         xcut (.idl (i + 1))
         · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, ?_, hilt, ?_⟩
           · show (s.regs.r8.toBitVec + 1#64).toNat = i + 1
-            rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+            rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
           · intro j hj
             rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hj | hj
             · exact hall j hj
@@ -1830,7 +1830,7 @@ theorem r_idl_rr {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
           rw [← h15, ← hsp]
           idl_join
           xsep hm
-        · omega
+        · lia
 
 set_option maxHeartbeats 4000000 in
 /-- The region `idl i` with `ks` in a read-only word list of its own and `vs` in a caller's buffer of u32 cells. -/
@@ -1875,9 +1875,9 @@ theorem r_idl_rb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   xstep 1
   ·
     have hieq : i = x.n := by
-      have := congrArg BitVec.toNat ‹s.regs.r8.toBitVec = s.regs.rdx.toBitVec›; omega
+      have := congrArg BitVec.toNat ‹s.regs.r8.toBitVec = s.regs.rdx.toBitVec›; lia
     obtain ⟨hsr, -⟩ := harea.guard (slack := 48) hfit
-    have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; bv_omega)
+    have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
@@ -1897,29 +1897,29 @@ theorem r_idl_rb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
       have h := ‹(s.regs.r8.toBitVec == s.regs.rdx.toBitVec) = false›
       have : s.regs.r8.toBitVec.toNat ≠ s.regs.rdx.toBitVec.toNat := by
         intro he; simp [BitVec.eq_of_toNat_eq he] at h
-      omega
+      lia
     have hklt : x.L.ksL.getD i 0 < 2 ^ 32 := by
       rw [← hkv i hilt]; first | exact u32Of_lt _ _ | exact BitVec.isLt _
     have hvlt : x.L.vsL.getD i 0 < 2 ^ 32 := by
       rw [← hvv i hilt]; first | exact u32Of_lt _ _ | exact BitVec.isLt _
-    obtain ⟨lv, hview, htag, hv3, hv32, hpar⟩ := lvl_fact hok (hdec _ (getD_mem_take hilt (by omega)))
+    obtain ⟨lv, hview, htag, hv3, hv32, hpar⟩ := lvl_fact hok (hdec _ (getD_mem_take hilt (by lia)))
     ldv_b
     xstep 1
     clear hrdV hokV
     try clear heaV
     rw [setW64 hvlt]
     generalize hw : BitVec.ofNat 64 (x.L.vsL.getD i 0) = w9
-    have hw9 : w9.toNat = x.L.vsL.getD i 0 := by rw [← hw, BitVec.toNat_ofNat]; omega
+    have hw9 : w9.toNat = x.L.vsL.getD i 0 := by rw [← hw, BitVec.toNat_ofNat]; lia
     have hX : BitVec.setWidth 32 (BitVec.setWidth 8 (x.img.us.getD w9.toNat 0#32)) =
         BitVec.ofNat 32 (tagOf (.l lv)) := by
       rw [hw9]; exact tagXu ((fld_hdrAt_tag _ _).trans htag) (by cases lv <;> simp [tagOf])
     have heaT : (s.regs.r15.toBitVec + w9 * 4#64 - s.regs.r15.toBitVec).toNat = 4 * x.L.vsL.getD i 0 := by
       have := s.regs.r15.toBitVec.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; omega
-    have hokT : RdOK (s.regs.r15.toBitVec + w9 * 4#64) 1 := hrb.within (by rw [heaT]; omega)
+      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; lia
+    have hokT : RdOK (s.regs.r15.toBitVec + w9 * 4#64) 1 := hrb.within (by rw [heaT]; lia)
     refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro
       (a := s.regs.r15.toBitVec + w9 * 4#64) (w := .W8) (v := BitVec.setWidth 8 (x.img.us.getD w9.toNat 0#32))
-      (rdTagU (F := ?_) (by xent) hw9 (by omega) (by omega)) (fun hrdT => ?_)
+      (rdTagU (F := ?_) (by xent) hw9 (by lia) (by lia)) (fun hrdT => ?_)
     xstep 1
     clear hrdT hokT heaT
     xstep 1
@@ -1939,7 +1939,7 @@ theorem r_idl_rb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         rw [← h15, ← hsp]
         idl_join
         xsep hm
-      · omega
+      · lia
     ·
       rename_i hb
       rw [hX] at hb
@@ -1949,11 +1949,11 @@ theorem r_idl_rb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
       have heaN : (s.regs.r15.toBitVec + w9 * 4#64 + 8#64 - s.regs.r15.toBitVec).toNat =
           4 * x.L.vsL.getD i 0 + 8 := by
         have := s.regs.r15.toBitVec.isLt
-        simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; omega
-      have hokN : RdOK (s.regs.r15.toBitVec + w9 * 4#64 + 8#64) 4 := hrb.within (by rw [heaN]; omega)
+        simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; lia
+      have hokN : RdOK (s.regs.r15.toBitVec + w9 * 4#64 + 8#64) 4 := hrb.within (by rw [heaN]; lia)
       refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro
         (a := s.regs.r15.toBitVec + w9 * 4#64 + 8#64) (w := .W32) (v := BitVec.ofNat 32 nm)
-        (rdNameU (F := ?_) (by xent) hw9 (by omega) (by omega) hu2') (fun hrdN => ?_)
+        (rdNameU (F := ?_) (by xent) hw9 (by lia) (by lia) hu2') (fun hrdN => ?_)
       xstep 1
       clear hrdN hokN heaN
       ldk_r
@@ -1975,7 +1975,7 @@ theorem r_idl_rb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
           rw [← h15, ← hsp]
           idl_join
           xsep hm
-        · omega
+        · lia
       ·
         rename_i hc
         have heq : nm = x.L.ksL.getD i 0 :=
@@ -1985,7 +1985,7 @@ theorem r_idl_rb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         xcut (.idl (i + 1))
         · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, ?_, hilt, ?_⟩
           · show (s.regs.r8.toBitVec + 1#64).toNat = i + 1
-            rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+            rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
           · intro j hj
             rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hj | hj
             · exact hall j hj
@@ -1995,7 +1995,7 @@ theorem r_idl_rb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
           rw [← h15, ← hsp]
           idl_join
           xsep hm
-        · omega
+        · lia
 
 set_option maxHeartbeats 4000000 in
 /-- The region `idl i` with `ks` in a caller's buffer of u32 cells and `vs` in the arena. -/
@@ -2040,9 +2040,9 @@ theorem r_idl_ba {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   xstep 1
   ·
     have hieq : i = x.n := by
-      have := congrArg BitVec.toNat ‹s.regs.r8.toBitVec = s.regs.rdx.toBitVec›; omega
+      have := congrArg BitVec.toNat ‹s.regs.r8.toBitVec = s.regs.rdx.toBitVec›; lia
     obtain ⟨hsr, -⟩ := harea.guard (slack := 48) hfit
-    have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; bv_omega)
+    have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
@@ -2062,29 +2062,29 @@ theorem r_idl_ba {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
       have h := ‹(s.regs.r8.toBitVec == s.regs.rdx.toBitVec) = false›
       have : s.regs.r8.toBitVec.toNat ≠ s.regs.rdx.toBitVec.toNat := by
         intro he; simp [BitVec.eq_of_toNat_eq he] at h
-      omega
+      lia
     have hklt : x.L.ksL.getD i 0 < 2 ^ 32 := by
       rw [← hkv i hilt]; first | exact u32Of_lt _ _ | exact BitVec.isLt _
     have hvlt : x.L.vsL.getD i 0 < 2 ^ 32 := by
       rw [← hvv i hilt]; first | exact u32Of_lt _ _ | exact BitVec.isLt _
-    obtain ⟨lv, hview, htag, hv3, hv32, hpar⟩ := lvl_fact hok (hdec _ (getD_mem_take hilt (by omega)))
+    obtain ⟨lv, hview, htag, hv3, hv32, hpar⟩ := lvl_fact hok (hdec _ (getD_mem_take hilt (by lia)))
     ldv_a
     xstep 1
     clear hrdV hokV
     try clear heaV
     rw [setW64 hvlt]
     generalize hw : BitVec.ofNat 64 (x.L.vsL.getD i 0) = w9
-    have hw9 : w9.toNat = x.L.vsL.getD i 0 := by rw [← hw, BitVec.toNat_ofNat]; omega
+    have hw9 : w9.toNat = x.L.vsL.getD i 0 := by rw [← hw, BitVec.toNat_ofNat]; lia
     have hX : BitVec.setWidth 32 (BitVec.setWidth 8 (x.img.us.getD w9.toNat 0#32)) =
         BitVec.ofNat 32 (tagOf (.l lv)) := by
       rw [hw9]; exact tagXu ((fld_hdrAt_tag _ _).trans htag) (by cases lv <;> simp [tagOf])
     have heaT : (s.regs.r15.toBitVec + w9 * 4#64 - s.regs.r15.toBitVec).toNat = 4 * x.L.vsL.getD i 0 := by
       have := s.regs.r15.toBitVec.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; omega
-    have hokT : RdOK (s.regs.r15.toBitVec + w9 * 4#64) 1 := hrb.within (by rw [heaT]; omega)
+      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; lia
+    have hokT : RdOK (s.regs.r15.toBitVec + w9 * 4#64) 1 := hrb.within (by rw [heaT]; lia)
     refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro
       (a := s.regs.r15.toBitVec + w9 * 4#64) (w := .W8) (v := BitVec.setWidth 8 (x.img.us.getD w9.toNat 0#32))
-      (rdTagU (F := ?_) (by xent) hw9 (by omega) (by omega)) (fun hrdT => ?_)
+      (rdTagU (F := ?_) (by xent) hw9 (by lia) (by lia)) (fun hrdT => ?_)
     xstep 1
     clear hrdT hokT heaT
     xstep 1
@@ -2104,7 +2104,7 @@ theorem r_idl_ba {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         rw [← h15, ← hsp]
         idl_join
         xsep hm
-      · omega
+      · lia
     ·
       rename_i hb
       rw [hX] at hb
@@ -2114,11 +2114,11 @@ theorem r_idl_ba {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
       have heaN : (s.regs.r15.toBitVec + w9 * 4#64 + 8#64 - s.regs.r15.toBitVec).toNat =
           4 * x.L.vsL.getD i 0 + 8 := by
         have := s.regs.r15.toBitVec.isLt
-        simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; omega
-      have hokN : RdOK (s.regs.r15.toBitVec + w9 * 4#64 + 8#64) 4 := hrb.within (by rw [heaN]; omega)
+        simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; lia
+      have hokN : RdOK (s.regs.r15.toBitVec + w9 * 4#64 + 8#64) 4 := hrb.within (by rw [heaN]; lia)
       refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro
         (a := s.regs.r15.toBitVec + w9 * 4#64 + 8#64) (w := .W32) (v := BitVec.ofNat 32 nm)
-        (rdNameU (F := ?_) (by xent) hw9 (by omega) (by omega) hu2') (fun hrdN => ?_)
+        (rdNameU (F := ?_) (by xent) hw9 (by lia) (by lia) hu2') (fun hrdN => ?_)
       xstep 1
       clear hrdN hokN heaN
       ldk_b
@@ -2140,7 +2140,7 @@ theorem r_idl_ba {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
           rw [← h15, ← hsp]
           idl_join
           xsep hm
-        · omega
+        · lia
       ·
         rename_i hc
         have heq : nm = x.L.ksL.getD i 0 :=
@@ -2150,7 +2150,7 @@ theorem r_idl_ba {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         xcut (.idl (i + 1))
         · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, ?_, hilt, ?_⟩
           · show (s.regs.r8.toBitVec + 1#64).toNat = i + 1
-            rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+            rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
           · intro j hj
             rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hj | hj
             · exact hall j hj
@@ -2160,7 +2160,7 @@ theorem r_idl_ba {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
           rw [← h15, ← hsp]
           idl_join
           xsep hm
-        · omega
+        · lia
 
 set_option maxHeartbeats 4000000 in
 /-- The region `idl i` with `ks` in a caller's buffer of u32 cells and `vs` in the caller's extra word list. -/
@@ -2205,9 +2205,9 @@ theorem r_idl_be {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   xstep 1
   ·
     have hieq : i = x.n := by
-      have := congrArg BitVec.toNat ‹s.regs.r8.toBitVec = s.regs.rdx.toBitVec›; omega
+      have := congrArg BitVec.toNat ‹s.regs.r8.toBitVec = s.regs.rdx.toBitVec›; lia
     obtain ⟨hsr, -⟩ := harea.guard (slack := 48) hfit
-    have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; bv_omega)
+    have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
@@ -2227,29 +2227,29 @@ theorem r_idl_be {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
       have h := ‹(s.regs.r8.toBitVec == s.regs.rdx.toBitVec) = false›
       have : s.regs.r8.toBitVec.toNat ≠ s.regs.rdx.toBitVec.toNat := by
         intro he; simp [BitVec.eq_of_toNat_eq he] at h
-      omega
+      lia
     have hklt : x.L.ksL.getD i 0 < 2 ^ 32 := by
       rw [← hkv i hilt]; first | exact u32Of_lt _ _ | exact BitVec.isLt _
     have hvlt : x.L.vsL.getD i 0 < 2 ^ 32 := by
       rw [← hvv i hilt]; first | exact u32Of_lt _ _ | exact BitVec.isLt _
-    obtain ⟨lv, hview, htag, hv3, hv32, hpar⟩ := lvl_fact hok (hdec _ (getD_mem_take hilt (by omega)))
+    obtain ⟨lv, hview, htag, hv3, hv32, hpar⟩ := lvl_fact hok (hdec _ (getD_mem_take hilt (by lia)))
     ldv_e
     xstep 1
     clear hrdV hokV
     try clear heaV
     rw [setW64 hvlt]
     generalize hw : BitVec.ofNat 64 (x.L.vsL.getD i 0) = w9
-    have hw9 : w9.toNat = x.L.vsL.getD i 0 := by rw [← hw, BitVec.toNat_ofNat]; omega
+    have hw9 : w9.toNat = x.L.vsL.getD i 0 := by rw [← hw, BitVec.toNat_ofNat]; lia
     have hX : BitVec.setWidth 32 (BitVec.setWidth 8 (x.img.us.getD w9.toNat 0#32)) =
         BitVec.ofNat 32 (tagOf (.l lv)) := by
       rw [hw9]; exact tagXu ((fld_hdrAt_tag _ _).trans htag) (by cases lv <;> simp [tagOf])
     have heaT : (s.regs.r15.toBitVec + w9 * 4#64 - s.regs.r15.toBitVec).toNat = 4 * x.L.vsL.getD i 0 := by
       have := s.regs.r15.toBitVec.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; omega
-    have hokT : RdOK (s.regs.r15.toBitVec + w9 * 4#64) 1 := hrb.within (by rw [heaT]; omega)
+      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; lia
+    have hokT : RdOK (s.regs.r15.toBitVec + w9 * 4#64) 1 := hrb.within (by rw [heaT]; lia)
     refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro
       (a := s.regs.r15.toBitVec + w9 * 4#64) (w := .W8) (v := BitVec.setWidth 8 (x.img.us.getD w9.toNat 0#32))
-      (rdTagU (F := ?_) (by xent) hw9 (by omega) (by omega)) (fun hrdT => ?_)
+      (rdTagU (F := ?_) (by xent) hw9 (by lia) (by lia)) (fun hrdT => ?_)
     xstep 1
     clear hrdT hokT heaT
     xstep 1
@@ -2269,7 +2269,7 @@ theorem r_idl_be {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         rw [← h15, ← hsp]
         idl_join
         xsep hm
-      · omega
+      · lia
     ·
       rename_i hb
       rw [hX] at hb
@@ -2279,11 +2279,11 @@ theorem r_idl_be {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
       have heaN : (s.regs.r15.toBitVec + w9 * 4#64 + 8#64 - s.regs.r15.toBitVec).toNat =
           4 * x.L.vsL.getD i 0 + 8 := by
         have := s.regs.r15.toBitVec.isLt
-        simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; omega
-      have hokN : RdOK (s.regs.r15.toBitVec + w9 * 4#64 + 8#64) 4 := hrb.within (by rw [heaN]; omega)
+        simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; lia
+      have hokN : RdOK (s.regs.r15.toBitVec + w9 * 4#64 + 8#64) 4 := hrb.within (by rw [heaN]; lia)
       refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro
         (a := s.regs.r15.toBitVec + w9 * 4#64 + 8#64) (w := .W32) (v := BitVec.ofNat 32 nm)
-        (rdNameU (F := ?_) (by xent) hw9 (by omega) (by omega) hu2') (fun hrdN => ?_)
+        (rdNameU (F := ?_) (by xent) hw9 (by lia) (by lia) hu2') (fun hrdN => ?_)
       xstep 1
       clear hrdN hokN heaN
       ldk_b
@@ -2305,7 +2305,7 @@ theorem r_idl_be {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
           rw [← h15, ← hsp]
           idl_join
           xsep hm
-        · omega
+        · lia
       ·
         rename_i hc
         have heq : nm = x.L.ksL.getD i 0 :=
@@ -2315,7 +2315,7 @@ theorem r_idl_be {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         xcut (.idl (i + 1))
         · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, ?_, hilt, ?_⟩
           · show (s.regs.r8.toBitVec + 1#64).toNat = i + 1
-            rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+            rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
           · intro j hj
             rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hj | hj
             · exact hall j hj
@@ -2325,7 +2325,7 @@ theorem r_idl_be {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
           rw [← h15, ← hsp]
           idl_join
           xsep hm
-        · omega
+        · lia
 
 set_option maxHeartbeats 4000000 in
 /-- The region `idl i` with `ks` in a caller's buffer of u32 cells and `vs` in a read-only word list of its own. -/
@@ -2370,9 +2370,9 @@ theorem r_idl_br {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   xstep 1
   ·
     have hieq : i = x.n := by
-      have := congrArg BitVec.toNat ‹s.regs.r8.toBitVec = s.regs.rdx.toBitVec›; omega
+      have := congrArg BitVec.toNat ‹s.regs.r8.toBitVec = s.regs.rdx.toBitVec›; lia
     obtain ⟨hsr, -⟩ := harea.guard (slack := 48) hfit
-    have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; bv_omega)
+    have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
@@ -2392,29 +2392,29 @@ theorem r_idl_br {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
       have h := ‹(s.regs.r8.toBitVec == s.regs.rdx.toBitVec) = false›
       have : s.regs.r8.toBitVec.toNat ≠ s.regs.rdx.toBitVec.toNat := by
         intro he; simp [BitVec.eq_of_toNat_eq he] at h
-      omega
+      lia
     have hklt : x.L.ksL.getD i 0 < 2 ^ 32 := by
       rw [← hkv i hilt]; first | exact u32Of_lt _ _ | exact BitVec.isLt _
     have hvlt : x.L.vsL.getD i 0 < 2 ^ 32 := by
       rw [← hvv i hilt]; first | exact u32Of_lt _ _ | exact BitVec.isLt _
-    obtain ⟨lv, hview, htag, hv3, hv32, hpar⟩ := lvl_fact hok (hdec _ (getD_mem_take hilt (by omega)))
+    obtain ⟨lv, hview, htag, hv3, hv32, hpar⟩ := lvl_fact hok (hdec _ (getD_mem_take hilt (by lia)))
     ldv_r
     xstep 1
     clear hrdV hokV
     try clear heaV
     rw [setW64 hvlt]
     generalize hw : BitVec.ofNat 64 (x.L.vsL.getD i 0) = w9
-    have hw9 : w9.toNat = x.L.vsL.getD i 0 := by rw [← hw, BitVec.toNat_ofNat]; omega
+    have hw9 : w9.toNat = x.L.vsL.getD i 0 := by rw [← hw, BitVec.toNat_ofNat]; lia
     have hX : BitVec.setWidth 32 (BitVec.setWidth 8 (x.img.us.getD w9.toNat 0#32)) =
         BitVec.ofNat 32 (tagOf (.l lv)) := by
       rw [hw9]; exact tagXu ((fld_hdrAt_tag _ _).trans htag) (by cases lv <;> simp [tagOf])
     have heaT : (s.regs.r15.toBitVec + w9 * 4#64 - s.regs.r15.toBitVec).toNat = 4 * x.L.vsL.getD i 0 := by
       have := s.regs.r15.toBitVec.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; omega
-    have hokT : RdOK (s.regs.r15.toBitVec + w9 * 4#64) 1 := hrb.within (by rw [heaT]; omega)
+      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; lia
+    have hokT : RdOK (s.regs.r15.toBitVec + w9 * 4#64) 1 := hrb.within (by rw [heaT]; lia)
     refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro
       (a := s.regs.r15.toBitVec + w9 * 4#64) (w := .W8) (v := BitVec.setWidth 8 (x.img.us.getD w9.toNat 0#32))
-      (rdTagU (F := ?_) (by xent) hw9 (by omega) (by omega)) (fun hrdT => ?_)
+      (rdTagU (F := ?_) (by xent) hw9 (by lia) (by lia)) (fun hrdT => ?_)
     xstep 1
     clear hrdT hokT heaT
     xstep 1
@@ -2434,7 +2434,7 @@ theorem r_idl_br {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         rw [← h15, ← hsp]
         idl_join
         xsep hm
-      · omega
+      · lia
     ·
       rename_i hb
       rw [hX] at hb
@@ -2444,11 +2444,11 @@ theorem r_idl_br {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
       have heaN : (s.regs.r15.toBitVec + w9 * 4#64 + 8#64 - s.regs.r15.toBitVec).toNat =
           4 * x.L.vsL.getD i 0 + 8 := by
         have := s.regs.r15.toBitVec.isLt
-        simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; omega
-      have hokN : RdOK (s.regs.r15.toBitVec + w9 * 4#64 + 8#64) 4 := hrb.within (by rw [heaN]; omega)
+        simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; lia
+      have hokN : RdOK (s.regs.r15.toBitVec + w9 * 4#64 + 8#64) 4 := hrb.within (by rw [heaN]; lia)
       refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro
         (a := s.regs.r15.toBitVec + w9 * 4#64 + 8#64) (w := .W32) (v := BitVec.ofNat 32 nm)
-        (rdNameU (F := ?_) (by xent) hw9 (by omega) (by omega) hu2') (fun hrdN => ?_)
+        (rdNameU (F := ?_) (by xent) hw9 (by lia) (by lia) hu2') (fun hrdN => ?_)
       xstep 1
       clear hrdN hokN heaN
       ldk_b
@@ -2470,7 +2470,7 @@ theorem r_idl_br {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
           rw [← h15, ← hsp]
           idl_join
           xsep hm
-        · omega
+        · lia
       ·
         rename_i hc
         have heq : nm = x.L.ksL.getD i 0 :=
@@ -2480,7 +2480,7 @@ theorem r_idl_br {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         xcut (.idl (i + 1))
         · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, ?_, hilt, ?_⟩
           · show (s.regs.r8.toBitVec + 1#64).toNat = i + 1
-            rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+            rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
           · intro j hj
             rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hj | hj
             · exact hall j hj
@@ -2490,7 +2490,7 @@ theorem r_idl_br {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
           rw [← h15, ← hsp]
           idl_join
           xsep hm
-        · omega
+        · lia
 
 set_option maxHeartbeats 4000000 in
 /-- The region `idl i` with `ks` in a caller's buffer of u32 cells and `vs` in a caller's buffer of u32 cells. -/
@@ -2535,9 +2535,9 @@ theorem r_idl_bb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
   xstep 1
   ·
     have hieq : i = x.n := by
-      have := congrArg BitVec.toNat ‹s.regs.r8.toBitVec = s.regs.rdx.toBitVec›; omega
+      have := congrArg BitVec.toNat ‹s.regs.r8.toBitVec = s.regs.rdx.toBitVec›; lia
     obtain ⟨hsr, -⟩ := harea.guard (slack := 48) hfit
-    have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; bv_omega)
+    have hr0 : RdOK s.regs.rsp.toBitVec 8 := hsr.within (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
     xrun hk
     xend
     refine top_retX x.st x.img x.vi x.gen x.ws x.lxws ?_ (by first | rfl | exact hdf) hsaved hkept
@@ -2557,29 +2557,29 @@ theorem r_idl_bb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
       have h := ‹(s.regs.r8.toBitVec == s.regs.rdx.toBitVec) = false›
       have : s.regs.r8.toBitVec.toNat ≠ s.regs.rdx.toBitVec.toNat := by
         intro he; simp [BitVec.eq_of_toNat_eq he] at h
-      omega
+      lia
     have hklt : x.L.ksL.getD i 0 < 2 ^ 32 := by
       rw [← hkv i hilt]; first | exact u32Of_lt _ _ | exact BitVec.isLt _
     have hvlt : x.L.vsL.getD i 0 < 2 ^ 32 := by
       rw [← hvv i hilt]; first | exact u32Of_lt _ _ | exact BitVec.isLt _
-    obtain ⟨lv, hview, htag, hv3, hv32, hpar⟩ := lvl_fact hok (hdec _ (getD_mem_take hilt (by omega)))
+    obtain ⟨lv, hview, htag, hv3, hv32, hpar⟩ := lvl_fact hok (hdec _ (getD_mem_take hilt (by lia)))
     ldv_b
     xstep 1
     clear hrdV hokV
     try clear heaV
     rw [setW64 hvlt]
     generalize hw : BitVec.ofNat 64 (x.L.vsL.getD i 0) = w9
-    have hw9 : w9.toNat = x.L.vsL.getD i 0 := by rw [← hw, BitVec.toNat_ofNat]; omega
+    have hw9 : w9.toNat = x.L.vsL.getD i 0 := by rw [← hw, BitVec.toNat_ofNat]; lia
     have hX : BitVec.setWidth 32 (BitVec.setWidth 8 (x.img.us.getD w9.toNat 0#32)) =
         BitVec.ofNat 32 (tagOf (.l lv)) := by
       rw [hw9]; exact tagXu ((fld_hdrAt_tag _ _).trans htag) (by cases lv <;> simp [tagOf])
     have heaT : (s.regs.r15.toBitVec + w9 * 4#64 - s.regs.r15.toBitVec).toNat = 4 * x.L.vsL.getD i 0 := by
       have := s.regs.r15.toBitVec.isLt
-      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; omega
-    have hokT : RdOK (s.regs.r15.toBitVec + w9 * 4#64) 1 := hrb.within (by rw [heaT]; omega)
+      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; lia
+    have hokT : RdOK (s.regs.r15.toBitVec + w9 * 4#64) 1 := hrb.within (by rw [heaT]; lia)
     refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro
       (a := s.regs.r15.toBitVec + w9 * 4#64) (w := .W8) (v := BitVec.setWidth 8 (x.img.us.getD w9.toNat 0#32))
-      (rdTagU (F := ?_) (by xent) hw9 (by omega) (by omega)) (fun hrdT => ?_)
+      (rdTagU (F := ?_) (by xent) hw9 (by lia) (by lia)) (fun hrdT => ?_)
     xstep 1
     clear hrdT hokT heaT
     xstep 1
@@ -2599,7 +2599,7 @@ theorem r_idl_bb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         rw [← h15, ← hsp]
         idl_join
         xsep hm
-      · omega
+      · lia
     ·
       rename_i hb
       rw [hX] at hb
@@ -2609,11 +2609,11 @@ theorem r_idl_bb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
       have heaN : (s.regs.r15.toBitVec + w9 * 4#64 + 8#64 - s.regs.r15.toBitVec).toNat =
           4 * x.L.vsL.getD i 0 + 8 := by
         have := s.regs.r15.toBitVec.isLt
-        simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; omega
-      have hokN : RdOK (s.regs.r15.toBitVec + w9 * 4#64 + 8#64) 4 := hrb.within (by rw [heaN]; omega)
+        simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hw9]; lia
+      have hokN : RdOK (s.regs.r15.toBitVec + w9 * 4#64 + 8#64) 4 := hrb.within (by rw [heaN]; lia)
       refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro
         (a := s.regs.r15.toBitVec + w9 * 4#64 + 8#64) (w := .W32) (v := BitVec.ofNat 32 nm)
-        (rdNameU (F := ?_) (by xent) hw9 (by omega) (by omega) hu2') (fun hrdN => ?_)
+        (rdNameU (F := ?_) (by xent) hw9 (by lia) (by lia) hu2') (fun hrdN => ?_)
       xstep 1
       clear hrdN hokN heaN
       ldk_b
@@ -2635,7 +2635,7 @@ theorem r_idl_bb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
           rw [← h15, ← hsp]
           idl_join
           xsep hm
-        · omega
+        · lia
       ·
         rename_i hc
         have heq : nm = x.L.ksL.getD i 0 :=
@@ -2645,7 +2645,7 @@ theorem r_idl_bb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
         xcut (.idl (i + 1))
         · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hax, hl, hov0, hr11⟩, ?_, hilt, ?_⟩
           · show (s.regs.r8.toBitVec + 1#64).toNat = i + 1
-            rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+            rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
           · intro j hj
             rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hj | hj
             · exact hall j hj
@@ -2655,7 +2655,7 @@ theorem r_idl_bb {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.H
           rw [← h15, ← hsp]
           idl_join
           xsep hm
-        · omega
+        · lia
 
 /-- `inst_lparams_x__idl` meets its cut, wherever the two lists lie. -/
 theorem r_idl {V : Tables2} {p : Prop} {k : Nat} (hk : XInfixAt ConLecheX86.Hand.Prove.F5c.ILPXCode2.code k)

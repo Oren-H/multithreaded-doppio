@@ -31,7 +31,7 @@ theorem piStep {x : LsArgs V (withTab W)} {j : Nat} (hLA : LinesAt x.ls x.L) (hj
   have hline := win_line hLA hj hnL hw
   have hoff : off x.ls (j + 1) = off x.ls j + P.length + 7 + sI.length + 2 := by
     rw [off_succ hj, hline]
-    simp only [List.length_append, show kIe.length = 7 from rfl, show kEnd1.length = 1 from rfl]; omega
+    simp only [List.length_append, show kIe.length = 7 from rfl, show kEnd1.length = 1 from rfl]; lia
   obtain ⟨P2, sT, ⟨P1, sN, v2, ⟨P0, sB, hP0, rfl, hB⟩, rfl, hN⟩, rfl, hTT⟩ := hT
   refine ⟨⟨v2, fun hj => ?_⟩, hoff, hj, ?_⟩
   rotate_left
@@ -45,7 +45,7 @@ theorem piStep {x : LsArgs V (withTab W)} {j : Nat} (hLA : LinesAt x.ls x.L) (hj
     rw [hline]
     simp only [List.length_append, hP0', show (kBody.drop 1).length = 8 from rfl, show kName.length = 8 from rfl,
       show kType.length = 8 from rfl, show kIe.length = 7 from rfl, show kEnd1.length = 1 from rfl]
-    omega
+    lia
   have e : P0 ++ kBody.drop 1 ++ sB ++ kName ++ sN ++ kType ++ sT ++ kIe ++ sI ++ kEnd1 = piLine bi sB sN sT sI := by
     rw [hP0]; simp only [piLine, kBody, List.append_assoc, List.drop_succ_cons, List.drop_zero, List.cons_append, List.nil_append]
   rw [hline, e]

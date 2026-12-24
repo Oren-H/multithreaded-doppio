@@ -27,7 +27,7 @@ theorem name_unit {us : List (BitVec 32)} {c nm l : Nat} (hpk : u64At us (c + 2)
   rw [hpk] at h1
   rw [BitVec.toNat_setWidth, show (0#32 : BitVec 32) = 0 from rfl, ← h1]
   simp only [pack, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! ## The model -/
 
@@ -88,20 +88,20 @@ omit [XHost] in
 /-- The flag byte's bits 3 and 4 are 0: the name's number is below 8. -/
 theorem num_small {u : BitVec 32} {m : Nat} (hm : 8 ≤ u.toNat % 32 ↔ 8 ≤ m) : (BitVec.setWidth 8 u &&& 24#8 = 0#8) ↔ m < 8 := by
   rw [byte24, BitVec.toNat_setWidth]
-  constructor <;> intro h <;> omega
+  constructor <;> intro h <;> lia
 
 omit [XHost] in
 /-- The words of a record that the text reads lie in the table. -/
 theorem rec_idx {ob : BitVec 64} {o lim len : Nat} (hob : ob.toNat = o) (h6 : o + 6 ≤ lim) (hl : lim ≤ len) (hcap : len < 2 ^ 32) :
     (ob * 8#64).toNat / 8 < len ∧ (ob * 8#64 + 1#64).toNat / 8 < len ∧ (ob * 8#64 + 24#64).toNat / 8 < len ∧ (ob * 8#64 + 24#64).toNat / 8 = o + 3 ∧
       ob * 8#64 = BitVec.ofNat 64 (8 * o) ∧ 8 * o < 2 ^ 64 ∧ o + 6 ≤ len := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, by omega, by omega⟩
-  · rw [BitVec.toNat_mul, hob, BitVec.toNat_ofNat]; omega
-  · rw [BitVec.toNat_add, BitVec.toNat_mul, hob, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
-  · rw [BitVec.toNat_add, BitVec.toNat_mul, hob, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
-  · rw [BitVec.toNat_add, BitVec.toNat_mul, hob, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
+  refine ⟨?_, ?_, ?_, ?_, ?_, by lia, by lia⟩
+  · rw [BitVec.toNat_mul, hob, BitVec.toNat_ofNat]; lia
+  · rw [BitVec.toNat_add, BitVec.toNat_mul, hob, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia
+  · rw [BitVec.toNat_add, BitVec.toNat_mul, hob, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia
+  · rw [BitVec.toNat_add, BitVec.toNat_mul, hob, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia
   · apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_mul, BitVec.toNat_ofNat, hob]; omega
+    simp only [BitVec.toNat_mul, BitVec.toNat_ofNat, hob]; lia
 
 omit [XHost] in
 theorem byte8 (w : BitVec 64) : (BitVec.setWidth 32 (BitVec.setWidth 8 (w >>> 8))).toNat = fld w 8 8 := by
@@ -114,7 +114,7 @@ theorem rank_word (w : BitVec 64) : w + 4294967296#64 = BitVec.ofNat 64 (rankOf 
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
   show (w.toNat + 4294967296 % 18446744073709551616) % 18446744073709551616 = (4294967296 + w.toNat) % 18446744073709551616 % 18446744073709551616
-  omega
+  lia
 
 omit [XHost] in
 theorem hint_rank {w0 w3 : BitVec 64} {hint : ConLeche.ReducibilityHint} (h : ConLecheX86.Prove.Env.HintAt w0 w3 hint) :
@@ -146,12 +146,12 @@ theorem slot_inj {b : BitVec 64} {i j : Nat} (hi : i ≤ Area.nSlots) (hj : j �
   have := congrArg BitVec.toNat h
   simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at this
   have := b.isLt
-  omega
+  lia
 
 omit [XHost] in
 theorem mode_one {m : Nat} (h : m < 2 ^ 16) (e : BitVec.ofNat 64 m = 1#64) : m = 1 := by
   have := congrArg BitVec.toNat e
-  simp only [BitVec.toNat_ofNat] at this; omega
+  simp only [BitVec.toNat_ofNat] at this; lia
 
 omit [XHost] in
 /-- The word of the unfoldings is written 0. -/
@@ -182,11 +182,11 @@ theorem r_lim {k : Nat} (hk : XInfixAt codeD k) (hK : StepKeeps L (runP K C n y)
   have hB : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
   have hu8 : (Node.e (NodeE.const nm us)).units = 8 := by simp [Node.units, Node.small, Node.words]
   have hbxN : s.regs.rbx.toBitVec.toNat = g.s.t := by rw [hbx, BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (Nat.lt_trans ht32 (by decide))
-  have hbx2 : s.regs.rbx.toBitVec.toNat + 2 < g.x.img.us.length := by omega
+  have hbx2 : s.regs.rbx.toBitVec.toNat + 2 < g.x.img.us.length := by lia
   have hdxN : (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat = nm := by
     rw [hbxN]; exact name_unit hpk hn32
-  have hdl : (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat + 5 < g.x.img.us.length := by rw [hdxN]; omega
-  have hdl4 : (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat + 4 < g.x.img.us.length := by rw [hdxN]; omega
+  have hdl : (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat + 5 < g.x.img.us.length := by rw [hdxN]; lia
+  have hdl4 : (BitVec.setWidth 64 (g.x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat + 4 < g.x.img.us.length := by rw [hdxN]; lia
   have henv := @id (ConLecheX86.F2.Prove.Env.EnvRep g.σ.store y.fe g.x.img g.x.env) h.rep.2.2.1.rep
   obtain ⟨hl0, hl1⟩ := link_found henv hvN
   have hSt : RdOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact RdOK.of_wr hacc.1.1
@@ -194,7 +194,7 @@ theorem r_lim {k : Nat} (hk : XInfixAt codeD k) (hK : StepKeeps L (runP K C n y)
   have hw0 := h.hw
   have hrdEb : RdOK (s.regs.r14.toBitVec + 1248#64) 8 := by
     refine RdOK.within hSt ?_
-    rw [X86WP.bv_add_sub_cancel_left]; simp only [BitVec.toNat_ofNat]; omega
+    rw [X86WP.bv_add_sub_cancel_left]; simp only [BitVec.toNat_ofNat]; lia
   have hrdE : RdOK g.x.env.eb (8 * g.x.env.ews.length) := RdOK.of_wr hacc.2.2.1.1
   obtain ⟨-, -, hnum⟩ := hNm h.rep
   simp only [Mem, HwC, KCells, StoreCells2] at hmem ⊢

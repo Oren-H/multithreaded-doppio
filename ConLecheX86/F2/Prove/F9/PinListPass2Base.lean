@@ -53,7 +53,7 @@ theorem pass2_false {x : LArgs} {i : Nat} (hi : i < x.n)
   rw [pass2M_def]
   have h0 : (x.n == 0) = false := by
     simp only [beq_eq_false_iff_ne, ne_eq]
-    omega
+    lia
   cases hA : (List.range x.n).all (linkOkM x.st x.d.bw x.o x.hs x.r0 x.n (nTv x) (ntcv x)) with
   | false => rw [h0]; rfl
   | true =>

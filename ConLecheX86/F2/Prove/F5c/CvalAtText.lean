@@ -23,12 +23,12 @@ namespace ConLecheX86.F2.Prove.F5c.CtAt
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F5c
 variable [XHost]
 
-theorem const_val_at_meets_of_res {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.const_val_at k)
+theorem const_val_at_meets_of_res {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.const_val_at k)
     (cal : CtCalleesX V) (hres : Facts.ILPRes) (hLR : LxRes) :
     (cvalAtCX V).Meets 0 (Kraken.Labels.label! "const_val_at") :=
   Cval.cval_meets_code (ConLecheX86.F2.Prove.F5c.CvalCode.cval_infix hk) cal hres hLR
 
-theorem const_val_at_meets {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.const_val_at k)
+theorem const_val_at_meets {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.const_val_at k)
     (cal : CtCalleesX V) (hLR : LxRes) : (cvalAtCX V).Meets 0 (Kraken.Labels.label! "const_val_at") :=
   const_val_at_meets_of_res hk cal Facts.ilp_res hLR
 

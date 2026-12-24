@@ -35,11 +35,11 @@ theorem kp_type {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 →
   obtain ⟨h0, hNm, ⟨hwP0, hnl0, hdx0⟩, hd1, hd9, hNum, hv3, hdi, hcx⟩ := hpre
   have h14 : s.regs.r14 = t.regs.r14 := h0.core.2.2.1
   have hLA : LinesAt x.ls x.L := h0.core.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  have h10 := h0.r10n (by omega) (by omega)
+  have h10 := h0.r10n (by lia) (by lia)
   obtain ⟨-, -, -, -, -, -, hbp, -, -, -, -, -, -, -, -, hrL, -, -, -, -⟩ := h0.core
-  have hrm0 := in_bytes hLA h0.lt (win_prefix hLA h0.lt hnl0 hwP0) (show 64 ≤ 64 by omega)
-  have hDl : d ≤ (x.L.drop (off x.ls j + P.length)).length := by rw [List.length_drop]; omega
-  have hTx := hNum.text hDl (by omega)
+  have hrm0 := in_bytes hLA h0.lt (win_prefix hLA h0.lt hnl0 hwP0) (show 64 ≤ 64 by lia)
+  have hDl : d ≤ (x.L.drop (off x.ls j + P.length)).length := by rw [List.length_drop]; lia
+  have hTx := hNum.text hDl (by lia)
   have hlT := bytesU_take_length hDl
   have hwP : Win (bytesU x.L) (off x.ls j) (P ++ bytesU ((x.L.drop (off x.ls j + P.length)).take d)) := win_app' hwP0 (win_lend hDl) rfl
   have hPl : (P ++ bytesU ((x.L.drop (off x.ls j + P.length)).take d)).length = P.length + d := by rw [List.length_append, hlT]
@@ -51,17 +51,17 @@ theorem kp_type {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 →
     exact lpAt_add hdx0
   generalize P ++ bytesU ((x.L.drop (off x.ls j + P.length)).take d) = P' at hwP hPl hT hnl hdx
   clear hNum hNm hwP0 hnl0 hdx0 hDl hTx hlT hcx hd1 hd9
-  have hrm := in_bytes hLA h0.lt (win_prefix hLA h0.lt hnl hwP) (show 64 ≤ 64 by omega)
+  have hrm := in_bytes hLA h0.lt (win_prefix hLA h0.lt hnl hwP) (show 64 ≤ 64 by lia)
   have rd := fun (a : Nat) (addr : BitVec 64) (ha : addr = lpAt x j (P'.length + a)) (hb : a + 8 ≤ 64) =>
     rd_at (Q := LoopMem dc x (LpCells t.regs.r14.toBitVec n ∗ (KtCells t.regs.r14.toBitVec ∗ R)) ra t (qSt q c0 t0) g s.regs.rsp.toBitVec)
-      (off x.ls j + (P'.length + a)) .W64 (by simp only [LoopMem]; xent) (by simp only [Width.bytes]; omega) ha
+      (off x.ls j + (P'.length + a)) .W64 (by simp only [LoopMem]; xent) (by simp only [Width.bytes]; lia) ha
   have rk := fun (a : Nat) (addr : BitVec 64) (ha : addr = lpAt x j (P'.length + a)) (hb : a + 8 ≤ 64) =>
-    rd_at_off (n := 8) hrL (o := off x.ls j + (P'.length + a)) (by omega) hLA.2.2.2 ha
+    rd_at_off (n := 8) hrL (o := off x.ls j + (P'.length + a)) (by lia) hLA.2.2.2 ha
   clear hmem
   dsimp only [KpCut.g]
   xstep 2
-  have r1 := rd 0 _ hdx (by omega)
-  have k1 := rk 0 _ hdx (by omega)
+  have r1 := rd 0 _ hdx (by lia)
+  have k1 := rk 0 _ hdx (by lia)
   rw [Nat.add_zero] at r1
   xstep 1
   clear r1 k1
@@ -71,9 +71,9 @@ theorem kp_type {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 →
     · exact hm
   rename_i hc1
   have hA1 : s.regs.rcx.toBitVec + s.regs.rdx.toBitVec + s.regs.r10.toBitVec + 31#64 = lpAt x j (P'.length + (n - 1)) :=
-    (end_adr (c := 31) hdx h10 (by omega)).trans (lpAt_eq (by omega))
-  have r2 := rd (n - 1) _ hA1 (by omega)
-  have k2 := rk (n - 1) _ hA1 (by omega)
+    (end_adr (c := 31) hdx h10 (by lia)).trans (lpAt_eq (by lia))
+  have r2 := rd (n - 1) _ hA1 (by lia)
+  have k2 := rk (n - 1) _ hA1 (by lia)
   xstep 1
   clear r2 k2
   xstep 1
@@ -81,12 +81,12 @@ theorem kp_type {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 →
     · exact h0.same
     · exact hm
   rename_i hc2
-  have hwD := h0.due_at (o := off x.ls j + P'.length) (by omega) (by omega) hrm (hc1.trans hbp) (by
-    rw [show off x.ls j + P'.length + (n - 1) = off x.ls j + (P'.length + (n - 1)) by omega]; exact hc2)
+  have hwD := h0.due_at (o := off x.ls j + P'.length) (by lia) (by lia) hrm (hc1.trans hbp) (by
+    rw [show off x.ls j + P'.length + (n - 1) = off x.ls j + (P'.length + (n - 1)) by lia]; exact hc2)
   have hA2 : s.regs.rcx.toBitVec + s.regs.rdx.toBitVec + s.regs.r10.toBitVec + 39#64 = lpAt x j (P'.length + (7 + n)) :=
-    (end_adr (c := 39) hdx h10 (by omega)).trans (lpAt_eq (by omega))
-  have r3 := rd (7 + n) _ hA2 (by omega)
-  have k3 := rk (7 + n) _ hA2 (by omega)
+    (end_adr (c := 39) hdx h10 (by lia)).trans (lpAt_eq (by lia))
+  have r3 := rd (7 + n) _ hA2 (by lia)
+  have k3 := rk (7 + n) _ hA2 (by lia)
   xstep 1
   clear r3 k3
   have m4 := kt_rd (dc := dc) (x := x) (R := R) (ra := ra) (t := t) (q := qSt q c0 t0) (g := g) (r := s.regs.rsp.toBitVec)
@@ -96,7 +96,7 @@ theorem kp_type {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 →
   xstep 1
   clear m4 k4
   have e8 : wordOfBytes Width.W64 (List.take 8 (List.drop (off x.ls j + (P'.length + (7 + n))) x.L)) = win x.L (off x.ls j + P'.length + 7 + n) := by
-    rw [show off x.ls j + (P'.length + (7 + n)) = off x.ls j + P'.length + 7 + n by omega]
+    rw [show off x.ls j + (P'.length + (7 + n)) = off x.ls j + P'.length + 7 + n by lia]
   xstep 1
   ·
     xcut (.app g bi P' v3)
@@ -105,17 +105,17 @@ theorem kp_type {k : Nat} (hk : XInfixAt lcode k) (LG : PState → BitVec 64 →
   rename_i hc
   rw [e8] at hc
   have hw8 : Win (bytesU x.L) (off x.ls j + P'.length + 7 + n) ((kEnd1 ++ [10]) ++ kPiW) :=
-    win_cmp (w := .W64) (n := 8) (by omega) rfl rfl hc (by decide)
-  obtain ⟨hoff, hl, nm, hL⟩ := pi_whole h0 (by omega) (by omega) hT hnl hwP hwD (win_pre hw8) hv3
+    win_cmp (w := .W64) (n := 8) (by lia) rfl rfl hc (by decide)
+  obtain ⟨hoff, hl, nm, hL⟩ := pi_whole h0 (by lia) (by lia) hT hnl hwP hwD (win_pre hw8) hv3
   have hnx : j + 1 < x.ls.length ∧ Win (bytesU x.L) (off x.ls (j + 1)) kPiW := by
     refine ⟨h0.goes_on hoff hl, ?_⟩
     have h := win_drop2 hw8
     rwa [show off x.ls j + P'.length + 7 + n + (kEnd1 ++ [(10 : UInt8)]).length = off x.ls (j + 1) by
-      rw [hoff, show (kEnd1 ++ [(10 : UInt8)]).length = 2 from rfl]; omega] at h
+      rw [hoff, show (kEnd1 ++ [(10 : UInt8)]).length = 2 from rfl]; lia] at h
   have hbx : s.regs.rcx.toBitVec + s.regs.rdx.toBitVec + s.regs.r10.toBitVec + 41#64 = lpAt x j (P'.length + n + 9) :=
-    (end_adr (c := 41) hdx h10 (by omega)).trans (lpAt_eq (by omega))
+    (end_adr (c := 41) hdx h10 (by lia)).trans (lpAt_eq (by lia))
   xstep 1
-  refine lmP_next hLG hV (hL _ hdi hbx rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl rfl) (by omega) hnx hA.1 fun s' p' q2 e1 e2 hon hwr => ?_
+  refine lmP_next hLG hV (hL _ hdi hbx rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl rfl) (by lia) hnx hA.1 fun s' p' q2 e1 e2 hon hwr => ?_
   have m2 := ends_rd (dc := dc) (x := x) (R := KtCells t.regs.r14.toBitVec ∗ R) (ra := ra) (t := t) (q := qSt q2 c0 t0) (g := g) (r := s.regs.rsp.toBitVec)
     (w := BitVec.ofInt 32 ((n : Int) - 8)) (v := tailW n) (S := s'.regs.r14.toBitVec) (congrArg _ e2)
   have k2 := lp_rd hA.1 2425104 8 (by decide) (by decide)

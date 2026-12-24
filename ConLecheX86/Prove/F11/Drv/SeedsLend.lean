@@ -61,7 +61,7 @@ theorem addr64_succ (a : BitVec 64) (k : Nat) :
   change BitVec.ofNat 64 64 + BitVec.ofNat 64 (64 * k) = BitVec.ofNat 64 (64 * (k + 1))
   rw [BitVec.ofNat_add_ofNat]
   congr 1
-  omega
+  lia
 
 variable [XHost]
 
@@ -72,7 +72,7 @@ theorem ctsOut_le {Loc rt rt' c cs} {h : Heap} (hh : (Nest.CtsOut Loc rt rt' c c
   obtain ⟨cw, hcw⟩ := hh
   obtain ⟨ha, hb, hd, he, hpure, hrest⟩ := hcw
   obtain ⟨hemp, hcs, hloc, hrtc, hle⟩ := hpure
-  omega
+  lia
 
 /-- **The segments of `majSegs` end above where they begin.** -/
 theorem majSegs_le (y : G4.P4.MjA) : ∀ (ms : List TargetMajor) (tms : List (List (BitVec 64)))
@@ -93,7 +93,7 @@ theorem majSegs_le (y : G4.P4.MjA) : ∀ (ms : List TargetMajor) (tms : List (Li
     obtain ⟨ha2, hb2, hd2, he2, hw2, hrest⟩ := hrest
     obtain ⟨ha3, hb3, hd3, he3, hw3, hseg⟩ := hrest
     have ih := majSegs_le y ms tms q2 r' _ hseg
-    omega
+    lia
 
 /-! ## One `ds` list lends the read-only handle list -/
 
@@ -157,11 +157,11 @@ theorem lends_msSeed (y : G4.P4.MjA) :
     have h1' : ∀ i, i < ms.length → RdOK (O + 64#64 + BitVec.ofNat 64 (64 * i)) 64 := by
       intro i hi
       rw [addr64_succ]
-      exact h1 (i + 1) (by simp only [List.length_cons]; omega)
+      exact h1 (i + 1) (by simp only [List.length_cons]; lia)
     have h2' : ∀ (a : BitVec 64) (n : Nat), q2.toNat ≤ a.toNat → a.toNat + n ≤ r'.toNat → RdOK a n :=
-      fun a n ha hn => h2 a n (by omega) hn
+      fun a n ha hn => h2 a n (by lia) hn
     have hr64 : (r + 64#64).toNat = r.toNat + 64 := by
-      have hlt : r.toNat + 64 < 2 ^ 64 := by have := q.isLt; omega
+      have hlt : r.toNat + 64 < 2 ^ 64 := by have := q.isLt; lia
       rw [BitVec.toNat_add, show ((64#64 : BitVec 64)).toNat = 64 from rfl, Nat.mod_eq_of_lt hlt]
     rw [ConLecheX86.WordArrays.pointsToWords64_append, htm.len,
       show 8 * ConLecheX86.Prove.F11.tmWords = 64 from rfl]
@@ -183,10 +183,10 @@ theorem lends_msSeed (y : G4.P4.MjA) :
         obtain ⟨a1, b1, d1, e1, w1, hO⟩ := hO
         obtain ⟨a2, b2, d2, e2, w2, hO⟩ := hO
         exact ctsOut_le hO
-      have hlen : (avs.take M.nPc).length ≤ avs.length := by simp only [List.length_take]; omega
+      have hlen : (avs.take M.nPc).length ≤ avs.length := by simp only [List.length_take]; lia
       have hrd : RdOK (r + 64#64) (4 * (avs.take M.nPc).length) := by
-        refine h2 _ _ (by omega) ?_
-        omega
+        refine h2 _ _ (by lia) ?_
+        lia
       refine Lends.mono (Lends.sepConj (Lends.pointsToWords64 O tm)
         (Lends.sepConj (lends_hsRO (r + 64#64) avs M.nPc hrd) (Lends.keep _))) ?_
       rw [sepConj_emp]

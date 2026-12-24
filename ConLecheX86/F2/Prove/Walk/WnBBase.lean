@@ -42,8 +42,8 @@ theorem kid_call [XHost] {V : Tables2} {dm dd : Nat} (ih : GoBBelow V dm dd)
       wpS rest Q Ex (afterCall s s') (Satisfies (memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - 40)) (dd - 40) ∗
         (cellsAt x s.regs.r15.toBitVec s.regs.r14.toBitVec ⟨st', img', vi', gen', ws'⟩ ∗ F)))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q Ex s (Satisfies P) := by
-  refine wpS_callR' (x := kidArgs x c E) (D := dd - 40) (F := F) htgt (ih (dd - 48) (by omega)) (by omega)
-    (by omega) hmem hal hdf ⟨hargs, hcl⟩ ?_ ?_ hacc hstk
+  refine wpS_callR' (x := kidArgs x c E) (D := dd - 40) (F := F) htgt (ih (dd - 48) (by lia)) (by lia)
+    (by lia) hmem hal hdf ⟨hargs, hcl⟩ ?_ ?_ hacc hstk
   · intro s' _
     refine wpS_open4 (fun st' img' vi' ws' hφ => ?_)
     obtain ⟨hrun, hok', hvok', hva', hgr, hwl', hm', hsl'⟩ := hφ
@@ -80,8 +80,8 @@ theorem kid_call3 [XHost] {V : Tables2} {dm dd : Nat} (ih : GoBBelow V dm dd)
       wpS rest Q Ex (afterCall s s') (Satisfies (memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - 24)) (dd - 24) ∗
         (cellsAt x s.regs.r15.toBitVec s.regs.r14.toBitVec ⟨st', img', vi', gen', ws'⟩ ∗ F)))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q Ex s (Satisfies P) := by
-  refine wpS_callR' (x := kidArgs x c E) (D := dd - 24) (F := F) htgt (ih (dd - 32) (by omega)) (by omega)
-    (by omega) hmem hal hdf ⟨hargs, hcl⟩ ?_ ?_ hacc hstk
+  refine wpS_callR' (x := kidArgs x c E) (D := dd - 24) (F := F) htgt (ih (dd - 32) (by lia)) (by lia)
+    (by lia) hmem hal hdf ⟨hargs, hcl⟩ ?_ ?_ hacc hstk
   · intro s' _
     refine wpS_open4 (fun st' img' vi' ws' hφ => ?_)
     obtain ⟨hrun, hok', hvok', hva', hgr, hwl', hm', hsl'⟩ := hφ
@@ -117,8 +117,8 @@ theorem kid_callB [XHost] {V : Tables2} {dm dd : Nat} (ih : GoBBelow V dm dd)
       wpS rest Q Ex (afterCall s s') (Satisfies (memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - 40)) (dd - 40) ∗
         (cellsAtW x s.regs.r15.toBitVec s.regs.r14.toBitVec ⟨st', img', vi', gen', ws'⟩ cw ∗ F)))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q Ex s (Satisfies P) := by
-  refine wpS_callR' (x := kidArgsW x c E cw) (D := dd - 40) (F := F) htgt (ih (dd - 48) (by omega)) (by omega)
-    (by omega) hmem hal hdf ⟨hargs, hcl⟩ ?_ ?_ hacc hstk
+  refine wpS_callR' (x := kidArgsW x c E cw) (D := dd - 40) (F := F) htgt (ih (dd - 48) (by lia)) (by lia)
+    (by lia) hmem hal hdf ⟨hargs, hcl⟩ ?_ ?_ hacc hstk
   · intro s' _
     refine wpS_open4 (fun st' img' vi' ws' hφ => ?_)
     obtain ⟨hrun, hok', hvok', hva', hgr, hwl', hm', hsl'⟩ := hφ
@@ -146,12 +146,12 @@ theorem wpS_two [XHost] {rest : Program} {Q : MachineData → Prop} {E : Int64 �
   obtain ⟨hsp, hsaved, hdf, hkept, hdi, hsi, hdx, hcx⟩ := hh
   have hsw : WrOK (s.regs.rsp.toBitVec - BitVec.ofNat 64 dd) (dd + 8) := by rw [hsp]; exact hstk.2
   have hdd48 : 48 + dm ≤ dd := hfr.1
-  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by have := hfr.2; omega
+  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by have := hfr.2; lia
   rw [← hsp]
   show wpS (_ :: _ :: rest) Q E s (Satisfies _)
   xstep 2
   refine wpS_conseq (fun m' hm' => ?_) (h _ ⟨by rw [hsp], hsaved, hdf, hkept, hdi, hsi, hr48⟩)
-  rw [hdx, hcx, hsp, show dd - 8 - 8 = dd - 16 by omega] at hm'
+  rw [hdx, hcx, hsp, show dd - 8 - 8 = dd - 16 by lia] at hm'
   simp only [GoM.frame2]
   xsep hm'
 

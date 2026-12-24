@@ -38,15 +38,15 @@ theorem arena_node {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {e 
   have hfld := (hok.arena.node e ent hent).2
   rw [hnode] at hspan htag hfld
   have hu3 : 3 ≤ (Node.e v).units := by
-    cases v <;> simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ↓reduceIte] <;> (try split) <;> (try split) <;> omega
+    cases v <;> simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ↓reduceIte] <;> (try split) <;> (try split) <;> lia
   have hu6 : tagOf (.e v) ≠ 5 ∧ tagOf (.e v) ≠ 6 ∧ tagOf (.e v) ≠ 7 → 6 ≤ (Node.e v).units := by
     intro ht
     cases v <;> simp only [tagOf, Node.units, Node.small, Node.words, Bool.false_eq_true, ↓reduceIte] at ht ⊢ <;> (try split) <;>
-      (try split) <;> omega
+      (try split) <;> lia
   have hu8 : tagOf (.e v) = 4 ∨ tagOf (.e v) = 8 ∨ tagOf (.e v) = 11 → 8 ≤ (Node.e v).units := by
     intro ht
     cases v <;> simp only [tagOf, Node.units, Node.small, Node.words, Bool.false_eq_true, ↓reduceIte] at ht ⊢ <;> (try split) <;>
-      (try split) <;> omega
+      (try split) <;> lia
   have hle : st.top ≤ img.us.length := Nat.le_trans htop (Nat.le_of_eq hlen.symm)
   have hs : e + (Node.e v).units ≤ img.us.length := Nat.le_trans hspan.2 hle
   refine ⟨Nat.le_trans (Nat.add_le_add_left hu3 e) hs,

@@ -892,7 +892,7 @@ theorem decEs_getElem {st : Store} :
         refine ⟨by simp [hsz], fun i h1 h2 => ?_⟩
         cases i with
         | zero => exact ha
-        | succ j => exact hel j (by simp at h1; omega) (by simp at h2; omega)
+        | succ j => exact hel j (by simp at h1; lia) (by simp at h2; lia)
 
 /-- The decodes of a list of handles as `ArgsDec` of the arrays. -/
 theorem argsDec_of_decEs {st : Store} {hs : List Handle} {Es : List Expr}

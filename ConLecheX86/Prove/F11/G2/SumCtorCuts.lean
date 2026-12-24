@@ -367,7 +367,7 @@ theorem roAcc_rd {R : RO} {a : BitVec 64} {rec : List (BitVec 64)} (hacc : ROAcc
   | cons c R ih =>
     obtain ⟨c', hc', o, rfl, hl, hr⟩ := h
     rcases List.mem_cons.mp hc' with rfl | hc'
-    · exact hacc.1.sub (8 * o) (8 * rec.length) (by omega)
+    · exact hacc.1.sub (8 * o) (8 * rec.length) (by lia)
     · exact ih hacc.2 ⟨c', hc', o, rfl, hl, hr⟩
 
 omit [XHost] in
@@ -380,16 +380,16 @@ theorem ro_agree {R : RO} {a : BitVec 64} {e e' : List (BitVec 64)} {m : Mem 64}
       (by xent)
   have hm2 := SepProp.Satisfies.mono (SepProp.entails_trans he e1) hm
   have hk8 : ((a + BitVec.ofNat 64 (8 * k)) - a).toNat = 8 * k := by
-    rw [BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat]; omega
+    rw [BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat]; lia
   have r1 := MemRd.of_words64RO_in (P := (a ↦₆₄ᵣ* e) ∗ ((a ↦₆₄ᵣ* e') ∗ (ROCells R ∗ Q))) (SepProp.entails_refl _)
-    hk8 (by omega) (by omega)
+    hk8 (by lia) (by lia)
   have r2 := MemRd.of_words64RO_in (P := (a ↦₆₄ᵣ* e) ∗ ((a ↦₆₄ᵣ* e') ∗ (ROCells R ∗ Q)))
-    (ws := e') (F := (a ↦₆₄ᵣ* e) ∗ (ROCells R ∗ Q)) (by xent) hk8 (by omega) (by omega)
+    (ws := e') (F := (a ↦₆₄ᵣ* e) ∗ (ROCells R ∗ Q)) (by xent) hk8 (by lia) (by lia)
   obtain ⟨i1, h1, v1⟩ := r1 m hm2
   obtain ⟨i2, h2, v2⟩ := r2 m hm2
   rw [h1] at h2
   cases h2
-  have e8 : 8 * k / 8 = k := by omega
+  have e8 : 8 * k / 8 = k := by lia
   rw [e8] at v1 v2
   rw [← v1, ← v2]
 

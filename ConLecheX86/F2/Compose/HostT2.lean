@@ -30,14 +30,14 @@ theorem wrOK_wof_off {X : XHost} (hX : FoldHostOK X code ro k0 k1 a) {off n : Na
   have e : ((Wof a + BitVec.ofNat 64 off).toNat + j) % 2 ^ 64 = ((Wof a).toNat + (off + j)) % 2 ^ 64 := by
     rw [toNat_add_ofNat, Nat.mod_add_mod, Nat.add_assoc]
   rw [e]
-  exact inBlock_wof a (by omega)
+  exact inBlock_wof a (by lia)
 
 /-- A block of the work region at a host that writes the part `Q`, where the block lies in the part. -/
 theorem wrOK_wof_offQ {Q : Nat → Prop} {X : XHost} (hX : FoldHostQ X Q code ro k0 k1 a) {off n : Nat} (hn : off + n ≤ Lof a) (hq : ∀ j, j < n → Q (((Wof a).toNat + (off + j)) % 2 ^ 64)) :
     @WrOK X (Wof a + BitVec.ofNat 64 off) n := by
   have e : ∀ j, ((Wof a + BitVec.ofNat 64 off).toNat + j) % 2 ^ 64 = ((Wof a).toNat + (off + j)) % 2 ^ 64 := fun j => by
     rw [toNat_add_ofNat, Nat.mod_add_mod, Nat.add_assoc]
-  exact wrOK_of_inQ hX (fun j hj => by rw [e]; exact inBlock_wof a (by omega)) (fun j hj => by rw [e]; exact hq j hj)
+  exact wrOK_of_inQ hX (fun j hj => by rw [e]; exact inBlock_wof a (by lia)) (fun j hj => by rw [e]; exact hq j hj)
 
 theorem rdOK_wof_offQ {Q : Nat → Prop} {X : XHost} (hX : FoldHostQ X Q code ro k0 k1 a) {off n : Nat} (hn : off + n ≤ Lof a) :
     @RdOK X (Wof a + BitVec.ofNat 64 off) n := by
@@ -46,7 +46,7 @@ theorem rdOK_wof_offQ {Q : Nat → Prop} {X : XHost} (hX : FoldHostQ X Q code ro
   have e : ((Wof a + BitVec.ofNat 64 off).toNat + j) % 2 ^ 64 = ((Wof a).toNat + (off + j)) % 2 ^ 64 := by
     rw [toNat_add_ofNat, Nat.mod_add_mod, Nat.add_assoc]
   rw [e]
-  exact Or.inl (inBlock_wof a (by omega))
+  exact Or.inl (inBlock_wof a (by lia))
 
 end Off
 
@@ -91,7 +91,7 @@ theorem limb_bound {a : CallArgs} (hok : ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElO
   have h1 := hM.inside _ hin
   have h2 := hM.endB_le
   simp only at h1
-  omega
+  lia
 
 /-- The arena's room above the reading's limit lies in the work region. -/
 theorem room_bound {a : CallArgs} (hok : ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElOK a) :
@@ -101,7 +101,7 @@ theorem room_bound {a : CallArgs} (hok : ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElO
   have h1 := ConLecheX86.F2.Prove.F9.ClCheckCap.arena_words_endB hI
   have h2 := hI.ok.limit_le
   have h3 := hI.ok.endB_le
-  omega
+  lia
 
 /-- The block's room lies in the work region. -/
 theorem ib_bound {a : CallArgs} (hok : ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElOK a) : (mapAtOf a).M.ib + (mapAtOf a).M.cIb ≤ Lof a := by
@@ -126,7 +126,7 @@ theorem coversAt_bytes (p : BitVec 64) : ∀ (bs : List (BitVec 8)) (k : Nat),
   | [], _ => by
     intro _ _ j ⟨h1, h2⟩
     simp at h2
-    omega
+    lia
   | b :: bs, k => by
     have e0 : ((p + BitVec.ofNat 64 k) ↦ₛ (b :: bs)) =
         (((p + BitVec.ofNat 64 k) ↦₈ b) ∗ ((p + BitVec.ofNat 64 k + 1#64) ↦ₛ bs)) := rfl
@@ -134,21 +134,21 @@ theorem coversAt_bytes (p : BitVec 64) : ∀ (bs : List (BitVec 8)) (k : Nat),
     refine coversAt_mono ?_ (coversAt_sep (coversAt_pointsTo8 (p := p) (k := k) rfl b) (coversAt_bytes p bs (k + 1)))
     intro j ⟨h1, h2⟩
     simp only [List.length_cons] at h2
-    omega
+    lia
 
 theorem coversAt_bytes_base (q : BitVec 64) (bs : List (BitVec 8)) :
     CoversAt (q ↦ₛ bs) q (fun j => j < bs.length) := by
   have h := coversAt_bytes q bs 0
   have e : q + BitVec.ofNat 64 0 = q := by simp
   rw [e] at h
-  exact coversAt_mono (fun j hj => ⟨Nat.zero_le _, by omega⟩) h
+  exact coversAt_mono (fun j hj => ⟨Nat.zero_le _, by lia⟩) h
 
 theorem coversAt_words32_base (q : BitVec 64) (vs : List (BitVec 32)) :
     CoversAt (q ↦₃₂* vs) q (fun j => j < 4 * vs.length) := by
   have h := coversAt_words32 q vs 0
   have e : q + BitVec.ofNat 64 0 = q := by simp
   rw [e] at h
-  exact coversAt_mono (fun j hj => ⟨Nat.zero_le _, by omega⟩) h
+  exact coversAt_mono (fun j hj => ⟨Nat.zero_le _, by lia⟩) h
 
 theorem bitsOf_length (b : ByteArray) : (ConLecheX86.Prove.Pins.bitsOf b).length = b.size := by
   show (b.data.toList.map UInt8.toBitVec).length = b.data.size
@@ -174,8 +174,8 @@ theorem coversAt_memRegion_base (q : BitVec 64) (n : Nat) (hn : n ≤ 2 ^ 64) :
   have hj' : j < n := hj
   refine ⟨f (q + BitVec.ofNat 64 j), ?_⟩
   have e : (q + BitVec.ofNat 64 j - q).toNat < n := by
-    have h1 : q + BitVec.ofNat 64 j - q = BitVec.ofNat 64 j := by bv_omega
-    rw [h1, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+    have h1 : q + BitVec.ofNat 64 j - q = BitVec.ofNat 64 j := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    rw [h1, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
     exact hj'
   show (if InRegion q n (q + BitVec.ofNat 64 j) then some (HeapCell.rw (f (q + BitVec.ofNat 64 j))) else none) = _
   exact ite_eq_left e
@@ -184,7 +184,7 @@ theorem coversAt_pointsTo64_base (q v : BitVec 64) : CoversAt (q ↦₆₄ v) q 
   have h := coversAt_pointsTo64 q 0 v
   have e : q + BitVec.ofNat 64 0 = q := by simp
   rw [e] at h
-  exact coversAt_mono (fun j hj => ⟨Nat.zero_le _, by omega⟩) h
+  exact coversAt_mono (fun j hj => ⟨Nat.zero_le _, by lia⟩) h
 
 /-- **The block search** (a tactic): a goal `CoversAt P p (fun j => j < n)` is closed by walking `P`'s `∗` left
 and right to the block of cells at `p` whose length is `n` (64-bit words, 32-bit words of either library, bytes,
@@ -327,6 +327,24 @@ theorem storeTAcc_transfer (X2 : XHost) (hX2 : FoldHostQ X2 Q code ro k0 k1 a) {
     exact wrOK_of_coversAtQ hX2 hC hs hq (coversAt_sep_right (coversAt_sep_right (coversAt_sep_right
       (coversAt_sep_right (coversAt_sep_right (coversAt_sep_right (coversAt_sep_right (coversAt_words64_base _ _))))))))
 
+omit [Host] in
+theorem coversAt_x2Held (S b : BitVec 64) (off : Bool) (m : ConLecheX86.Model.FormSets.Sets) :
+    CoversAt (ConLecheX86.F2.Prove.Kept.SecondX.X2HeldIs S b off m) b (fun j => j < ConLecheX86.Hand.Prove.F0.X2Layout.C_X2_BYTES) := by
+  intro h hh
+  obtain ⟨i, hi⟩ := hh
+  change (⌜ConLecheX86.F2.Prove.Kept.SecondX.X2Is off i m ∧ i.base = b⌝ ∗ ConLecheX86.F2.Prove.Kept.SecondX.X2Cells S i).holds h at hi
+  rw [pure_sepConj] at hi
+  obtain ⟨⟨hr, rfl⟩, hc⟩ := hi
+  obtain ⟨m', hr, -⟩ := hr.core
+  have l1 : 8 * i.ws.length = ConLecheX86.Hand.Prove.F0.X2Layout.C_X2_BYTES := by rw [hr.len]; decide
+  revert h
+  show CoversAt (ConLecheX86.F2.Prove.Kept.SecondX.X2Cells S i) i.base _
+  unfold ConLecheX86.F2.Prove.Kept.SecondX.X2Cells
+  refine coversAt_sep_right (coversAt_sep_right (coversAt_sep_right (coversAt_mono ?_ (coversAt_words64_base i.base i.ws))))
+  intro j hj
+  show j < 8 * i.ws.length
+  rw [l1]; exact hj
+
 theorem keptAccW_transfer (X1 X2 : XHost) (hX2 : FoldHostQ X2 Q code ro k0 k1 a) (hfr : FreeQ a Q)
     (hok : ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElOK a) {B : BitVec 64} {k : ConLecheX86.F2.Prove.View.KeptW}
     {h : Heap}
@@ -335,7 +353,7 @@ theorem keptAccW_transfer (X1 X2 : XHost) (hX2 : FoldHostQ X2 Q code ro k0 k1 a)
     (hA1 : @ConLecheX86.F2.Prove.View.WholeM.keptAccW X1 (mapAtOf a).M (Wof a) B k)
     (hlbv : k.lbv.length = ConLecheX86.Prove.F5.Read.lbvWords)
     (h1m : k.t1m.slots.length = k.t1m.n) (h1n : k.t1m.bits.length = ConLecheX86.Prove.Store.bitWords)
-    (h2m : k.t2m.slots.length = k.t2m.n) :
+    (h2m : k.t2m.slots.length = k.t2m.n) (hsp : k.rule.spare.length = 65536) :
     @ConLecheX86.F2.Prove.View.WholeM.keptAccW X2 (mapAtOf a).M (Wof a) B k := by
   obtain ⟨-, -, -, -, -, -, hw, -, hS, -, -, ⟨-, h1b, -⟩, -, hM1⟩ := hA1
   unfold ConLecheX86.F2.Prove.View.WholeM.keptCellsW ConLecheX86.Prove.Kept.XCells ConLecheX86.Prove.Kept.PairCells
@@ -352,8 +370,12 @@ theorem keptAccW_transfer (X1 X2 : XHost) (hX2 : FoldHostQ X2 Q code ro k0 k1 a)
     ConLecheX86.Hand.Kept.FrXs.maskCells ConLecheX86.Hand.Kept.HmW.cells ConLecheX86.Hand.Kept.FrXs.stkCells ConLecheX86.Hand.Kept.FrCtx.cells
     ConLecheX86.Hand.Kept.FrCtx.tabCells ConLecheX86.Hand.Kept.FrAsk.cells ConLecheX86.Hand.Kept.FrAsk.rkCells ConLecheX86.Hand.Kept.FrAsk.hotCells
     ConLecheX86.Hand.Kept.FrHome.cells ConLecheX86.F2.Prove.Kept.PairHome.HCells ConLecheX86.Hand.Kept.FrLater.cells at hC
-  refine ⟨wrOK_of_coversAtQ hX2 hC hs hq (by covers_rw), wrOK_of_coversAtQ hX2 hC hs hq (by covers_rw),
-    wrOK_of_coversAtQ hX2 hC hs hq (by covers_rw), wrOK_of_coversAtQ hX2 hC hs hq (by covers_rw),
+  refine ⟨wrOK_of_coversAtQ hX2 hC hs hq (by covers_rw), ⟨wrOK_of_coversAtQ hX2 hC hs hq (by covers_rw),
+      wrOK_of_coversAtQ hX2 hC hs hq (coversAt_sep_left (by
+        repeat with_reducible refine coversAt_sep_right ?_
+        exact coversAt_x2Held _ _ _ _))⟩,
+    wrOK_of_coversAtQ hX2 hC hs hq (by covers_rw), ⟨wrOK_of_coversAtQ hX2 hC hs hq (by covers_rw),
+      by rw [show (524288 : Nat) = 8 * k.rule.spare.length by rw [hsp]]; exact wrOK_of_coversAtQ hX2 hC hs hq (by covers_rw)⟩,
     wrOK_of_coversAtQ hX2 hC hs hq (by covers_rw), wrOK_of_coversAtQ hX2 hC hs hq (by covers_rw), hw,
     limb_wrOK hX2 hfr hok, hS, wrOK_of_coversAtQ hX2 hC hs hq (by covers_rw), ⟨rdOK_of_coversAtQ hX2 hC hs ?_, ?_, ?_⟩,
     ?_, ?_, ?_⟩
@@ -399,7 +421,7 @@ theorem keptAccW_transfer (X1 X2 : XHost) (hX2 : FoldHostQ X2 Q code ro k0 k1 a)
       ⟨⟨hM1.2.2.2.2.2.2.1.1.1, wrOK_of_coversAtQ hX2 hC hs hq (by
           repeat (first
             | with_reducible exact coversAt_sep_left (coversAt_sep_right (coversAt_sep_right (coversAt_sep_right
-                (coversAt_memRegion_base _ _ (by have := k.mem.fr.xs.lim.isLt; omega)))))
+                (coversAt_memRegion_base _ _ (by have := k.mem.fr.xs.lim.isLt; lia)))))
             | with_reducible refine coversAt_sep_right ?_)), hM1.2.2.2.2.2.2.1.1.2.2⟩,
         wrOK_of_coversAtQ hX2 hC hs hq (by covers_rw), wrOK_of_coversAtQ hX2 hC hs hq (by covers_rw)⟩,
       ⟨wrOK_of_coversAtQ hX2 hC hs hq (by covers_rw), hM1.2.2.2.2.2.2.2.1.2.1,
@@ -445,7 +467,7 @@ theorem not_inList_right {P : SepProp} {h1 h2 : Heap} (hd : h1.Disjoint h2) (hP 
 omit [Host] in
 /-- A block inside a block that an assertion holds. -/
 theorem coversAt_within {P : SepProp} {p : BitVec 64} {N o n : Nat} (h : CoversAt P p fun j => j < N) (hn : o + n ≤ N) : CoversAt P (p + BitVec.ofNat 64 o) fun j => j < n := fun hh hP j hj => by
-  have := h hh hP (o + j) (by omega)
+  have := h hh hP (o + j) (by lia)
   rwa [← BitVec.ofNat_add_ofNat, ← BitVec.add_assoc] at this
 
 theorem storeAcc_part (X2 : XHost) (hX2 : FoldHostQ X2 Q code ro k0 k1 a) (hfr : FreeQ a Q) (h4096 : 4096 ≤ Lof a)
@@ -475,7 +497,7 @@ theorem storeAcc_part (X2 : XHost) (hX2 : FoldHostQ X2 Q code ro k0 k1 a) (hfr :
   have hq2 : ∀ x c, h2.phys x = some c → Q x.toNat := fun x c hx => (hq x c (union_phys_right_of hd hx)).resolve_right (not_inList hd hU (coversAt_words32_base _ _) hx)
   unfold ConLecheX86.Prove.Store.HotCellsApp2 ConLecheX86.Prove.Store.HotCellsLam2 ConLecheX86.Prove.Store.HotCellsPi2 at hT
   refine ⟨?_, hrd, ?_, ?_, ?_, ?_, ?_⟩
-  · have := wrOK_wof_offQ hX2 (off := 0) (n := 4096) (by omega) (hfr (0, 4096) (by simp [freeRanges]))
+  · have := wrOK_wof_offQ hX2 (off := 0) (n := 4096) (by lia) (hfr (0, 4096) (by simp [freeRanges]))
     rwa [show BitVec.ofNat 64 0 = 0#64 from rfl, BitVec.add_zero] at this
   · show @WrOK X2 img.tapp.base (4 * img.tapp.n)
     rw [← l1]
@@ -488,13 +510,13 @@ theorem storeAcc_part (X2 : XHost) (hX2 : FoldHostQ X2 Q code ro k0 k1 a) (hfr :
     exact wrOK_of_coversAtQ hX2 hT hs2 hq2 (by covers_rw)
   · show @WrOK X2 (B + BitVec.ofNat 64 (4 * fl)) (4 * (img.us.length - fl))
     by_cases hl : fl ≤ img.us.length
-    · exact arena (by omega) fun j hj => hQf _ (Nat.le_add_right _ _) (by omega)
-    · intro j hj; exact absurd hj (by omega)
+    · exact arena (by lia) fun j hj => hQf _ (Nat.le_add_right _ _) (by lia)
+    · intro j hj; exact absurd hj (by lia)
   · intro g v hv
     have hgu := hin g v hv
     exact @ConLecheX86.Prove.Store.nodeWr_of X2 _ _ _ fun r hr => by
       have hu := @ConLecheX86.Prove.Store.keptOf_units X2 v r hr
-      exact arena (by omega) fun j hj => hQk _ ⟨g, v, hv, r, hr, j, hj, rfl⟩
+      exact arena (by lia) fun j hj => hQk _ ⟨g, v, hv, r, hr, j, hj, rfl⟩
 
 def reImg (w : ConLecheX86.F2.Prove.View.WholeImg) (fl : Nat) (old : ConLecheX86.Model.Store) : ConLecheX86.F2.Prove.View.WholeImg := { w with img := { w.img with fl := fl, old := old } }
 
@@ -573,7 +595,7 @@ theorem wholeAcc_transfer (X1 X2 : XHost) (hX2 : FoldHostQ X2 Q code ro k0 k1 a)
   exact ⟨storeAcc_part X2 hX2 hfr (state_bound hok) hSt hs1 hq1 rImg.tapp.len rImg.tlam.len rImg.tpi.len hr.inside hQf hQk,
     storeTAcc_transfer X2 hX2 hTb hs3 hq3 rT.1.len rT.2.1.len, envAcc_transfer X2 hX2 hEnv hs5 hq5,
     keptAccW_transfer X1 X2 hX2 hfr hok hK hs9 hq9 hA1.2.2.2 rK.1.lbvLen rK.1.krel.t12.side1.ok.len
-      rK.1.krel.t12.t1ok.bitLen rK.1.krel.t12.side2.ok.len⟩
+      rK.1.krel.t12.t1ok.bitLen rK.1.krel.t12.side2.ok.len rK.1.side.spare.1⟩
 
 theorem pinsCells_transfer (X1 X2 : XHost) (hX1 : FoldHostOK X1 code ro k0 k1 a)
     (hX2 : FoldHostQ X2 Q code ro k0 k1 a) (hfr : FreeQ a Q) (hok : ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElOK a) {S B : BitVec 64}

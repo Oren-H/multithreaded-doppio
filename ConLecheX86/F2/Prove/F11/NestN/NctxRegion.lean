@@ -51,9 +51,9 @@ theorem memRegion_words64 : ∀ (n : Nat) (a : BitVec 64), 8 * n ≤ 2 ^ 64 →
     rw [pointsToWords64_nil, sepConj_emp]
     exact Entails.pure_right_only rfl (SepProp.entails_refl _)
   | n + 1, a, h => by
-    rw [show 8 * (n + 1) = 8 + 8 * n by omega, memRegion_split a 8 (8 * n) (by omega), memRegion_eight]
+    rw [show 8 * (n + 1) = 8 + 8 * n by lia, memRegion_split a 8 (8 * n) (by lia), memRegion_eight]
     refine SepProp.entails_trans
-      (sepConj_mono_right (memRegion_words64 n (a + BitVec.ofNat 64 8) (by omega))) ?_
+      (sepConj_mono_right (memRegion_words64 n (a + BitVec.ofNat 64 8) (by lia))) ?_
     rw [sepExists_sepConj]
     refine sepExists_elim fun v => ?_
     rw [sepConj_sepExists]
@@ -80,18 +80,18 @@ theorem nctx_room_split_folded (X : BitVec 64) (n r : Nat) (hm : 128 + 12 * n + 
         ((∃∗ fm : List (BitVec 32), ⌜fm.length = n⌝ ∗
           X86WP.Heap.pointsToWords32 (X + BitVec.ofNat 64 (128 + 8 * n)) fm) ∗
          memRegion (X + BitVec.ofNat 64 (128 + 12 * n)) r))) := by
-  rw [show 128 + 12 * n + r = 128 + (4 * n + (4 * n + (4 * n + r))) by omega,
-    memRegion_split X 128 (4 * n + (4 * n + (4 * n + r))) (by omega)]
-  refine sepConj_mono (memRegion_words64 16 X (by omega)) ?_
-  rw [memRegion_split (X + BitVec.ofNat 64 128) (4 * n) (4 * n + (4 * n + r)) (by omega),
+  rw [show 128 + 12 * n + r = 128 + (4 * n + (4 * n + (4 * n + r))) by lia,
+    memRegion_split X 128 (4 * n + (4 * n + (4 * n + r))) (by lia)]
+  refine sepConj_mono (memRegion_words64 16 X (by lia)) ?_
+  rw [memRegion_split (X + BitVec.ofNat 64 128) (4 * n) (4 * n + (4 * n + r)) (by lia),
     fold_addr X 128 (4 * n)]
-  refine sepConj_mono (memRegion_words32 n _ (by omega)) ?_
-  rw [memRegion_split (X + BitVec.ofNat 64 (128 + 4 * n)) (4 * n) (4 * n + r) (by omega),
-    fold_addr X (128 + 4 * n) (4 * n), show 128 + 4 * n + 4 * n = 128 + 8 * n by omega]
-  refine sepConj_mono (memRegion_words32 n _ (by omega)) ?_
-  rw [memRegion_split (X + BitVec.ofNat 64 (128 + 8 * n)) (4 * n) r (by omega),
-    fold_addr X (128 + 8 * n) (4 * n), show 128 + 8 * n + 4 * n = 128 + 12 * n by omega]
-  exact sepConj_mono (memRegion_words32 n _ (by omega)) (SepProp.entails_refl _)
+  refine sepConj_mono (memRegion_words32 n _ (by lia)) ?_
+  rw [memRegion_split (X + BitVec.ofNat 64 (128 + 4 * n)) (4 * n) (4 * n + r) (by lia),
+    fold_addr X (128 + 4 * n) (4 * n), show 128 + 4 * n + 4 * n = 128 + 8 * n by lia]
+  refine sepConj_mono (memRegion_words32 n _ (by lia)) ?_
+  rw [memRegion_split (X + BitVec.ofNat 64 (128 + 8 * n)) (4 * n) r (by lia),
+    fold_addr X (128 + 8 * n) (4 * n), show 128 + 8 * n + 4 * n = 128 + 12 * n by lia]
+  exact sepConj_mono (memRegion_words32 n _ (by lia)) (SepProp.entails_refl _)
 
 /-- The same cut at the exact size `ib_alloc` hands back for an NCTX of `n` members. -/
 theorem nctx_room_split_round8 (X : BitVec 64) (n : Nat) (hn : 128 + 12 * n + 7 ≤ 2 ^ 64) :
@@ -105,8 +105,8 @@ theorem nctx_room_split_round8 (X : BitVec 64) (n : Nat) (hn : 128 + 12 * n + 7 
           X86WP.Heap.pointsToWords32 (X + BitVec.ofNat 64 (128 + 8 * n)) fm) ∗
          memRegion (X + BitVec.ofNat 64 (128 + 12 * n)) (round8 (128 + 12 * n) - (128 + 12 * n))))) := by
   obtain ⟨r, hr, hr7⟩ : ∃ r, round8 (128 + 12 * n) = 128 + 12 * n + r ∧ r ≤ 7 :=
-    ⟨round8 (128 + 12 * n) - (128 + 12 * n), by unfold round8; omega, by unfold round8; omega⟩
-  rw [hr, show 128 + 12 * n + r - (128 + 12 * n) = r by omega]
-  exact nctx_room_split_folded X n r (by omega)
+    ⟨round8 (128 + 12 * n) - (128 + 12 * n), by unfold round8; lia, by unfold round8; lia⟩
+  rw [hr, show 128 + 12 * n + r - (128 + 12 * n) = r by lia]
+  exact nctx_room_split_folded X n r (by lia)
 
 end ConLecheX86.F2.Prove.F11.NestN.Nctx

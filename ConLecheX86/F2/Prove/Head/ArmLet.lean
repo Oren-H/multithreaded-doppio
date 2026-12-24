@@ -30,18 +30,18 @@ theorem r_letEnv (hk : XInfixAt code i) {q₀ : MachineData} (h : Facts L hs K C
   have hac := h.run.acc
   have hsb := h.safe.sb
   have hab := h.safe.a
-  obtain ⟨hge, he⟩ : rng g + g.s.sb ≤ g.s.e ∧ g.s.e ≤ 1024 := (h.safe.range h.rep.1.wf (.inl rfl)).2 (by show rng g ≠ 0; omega)
+  obtain ⟨hge, he⟩ : rng g + g.s.sb ≤ g.s.e ∧ g.s.e ≤ 1024 := (h.safe.range h.rep.1.wf (.inl rfl)).2 (by show rng g ≠ 0; lia)
   have hwA : (A0.copyDown (g.s.a - 1) g.s.e k).Wf := Area.wf_copyDown hwA0 _ _ _
   simp only [Area.nSlots] at hsb
   have hp1 : PtrAt s.regs.r10.toBitVec b (g.s.a - 1 - k) := ⟨h10⟩
   have hp2 : PtrSum s.regs.r10.toBitVec s.regs.r11.toBitVec b (g.s.e - k) := ⟨h11⟩
-  have ha1 := slot_wr hac (by omega) (IsSlot.pred hp1 (by omega))
-  have ha2 := slot2_wr hac (by omega) (IsSlot2.pred hp1 (by omega))
-  have ha3 := RdOK.of_wr (slot_wr hac (by omega) (IsSlot.predSum hp2 (by omega)))
-  have ha4 := RdOK.of_wr (slot2_wr hac (by omega) (IsSlot2.predSum hp2 (by omega)))
-  have h10' : s.regs.r10.toBitVec - 4#64 = slotAt b (g.s.a - 1 - (k + 1)) := by rw [h10, slotAt_pred (by omega)]; congr 1
+  have ha1 := slot_wr hac (by lia) (IsSlot.pred hp1 (by lia))
+  have ha2 := slot2_wr hac (by lia) (IsSlot2.pred hp1 (by lia))
+  have ha3 := RdOK.of_wr (slot_wr hac (by lia) (IsSlot.predSum hp2 (by lia)))
+  have ha4 := RdOK.of_wr (slot2_wr hac (by lia) (IsSlot2.predSum hp2 (by lia)))
+  have h10' : s.regs.r10.toBitVec - 4#64 = slotAt b (g.s.a - 1 - (k + 1)) := by rw [h10, slotAt_pred (by lia)]; congr 1
   have h11' : s.regs.r10.toBitVec - 4#64 + s.regs.r11.toBitVec = slotAt b (g.s.e - (k + 1)) := by
-    rw [(IsSlot.predSum hp2 (by omega)).eq]; congr 1
+    rw [(IsSlot.predSum hp2 (by lia)).eq]; congr 1
   simp only [Mem, G.put] at hmem ⊢
   xrun hk
   ·
@@ -51,26 +51,26 @@ theorem r_letEnv (hk : XInfixAt code i) {q₀ : MachineData} (h : Facts L hs K C
       rw [h10', hdx, ← he'] at hne
       simp at hne
     xcut (.letEnv A0 w1 bd (k + 1))
-    · exact ⟨⟨hr.rbp, hr.rsp, hr.df, hr.r14, hr.r15⟩, hbx, h13, hdi, hdx, h10', h11', by omega, hroom, hwA0, hlw, hv, hst, hhw⟩
+    · exact ⟨⟨hr.rbp, hr.rsp, hr.df, hr.r14, hr.r15⟩, hbx, h13, hdi, hdx, h10', h11', by lia, hroom, hwA0, hlw, hv, hst, hhw⟩
     · rw [Area.h_val, Area.p_val, Area.copy_eq] at hm
       simp only [Mem, G.put]
       rw [Area.copyDown_snoc]
       xsep hm
-    all_goals omega
+    all_goals lia
   ·
     rename_i heq
     have heq' : k + 1 = rng g := by
       rw [h10', hdx] at heq
-      have := (slotAt_inj hac.2 (by omega) (by omega)).mp heq
-      omega
+      have := (slotAt_inj hac.2 (by lia) (by lia)).mp heq
+      lia
     xcut (.letBody (A0.copyDown (g.s.a - 1) g.s.e (rng g)) w1 bd)
     · exact ⟨⟨hr.rbp, hr.rsp, hr.df, hr.r14, hr.r15⟩, hbx, h13, hdi, by rw [← heq']; exact h10', hroom, Area.wf_copyDown hwA0 _ _ _,
-        ⟨fun i h1 h2 => (Area.h_copyDown _ (by omega) (by omega) h2).trans (hlw.1 i h1 h2), hlw.2⟩, hv, A0, rfl, hst, hhw⟩
+        ⟨fun i h1 h2 => (Area.h_copyDown _ (by lia) (by lia) h2).trans (hlw.1 i h1 h2), hlw.2⟩, hv, A0, rfl, hst, hhw⟩
     · rw [Area.h_val, Area.p_val, Area.copy_eq] at hm
       simp only [Mem, G.put]
       rw [← heq', Area.copyDown_snoc]
       xsep hm
-    all_goals omega
+    all_goals lia
 
 set_option maxHeartbeats 8000000 in
 theorem r_letBody (hk : XInfixAt code i) (hkp : StepKeeps L (runP K C n y)) (hfl : StepFalls L (runP K C n y)) {q₀ : MachineData}
@@ -102,12 +102,12 @@ theorem r_letBody (hk : XInfixAt code i) (hkp : StepKeeps L (runP K C n y)) (hfl
   xrun hk
   ·
     rename_i heq
-    have heq' : g.s.sb = g.s.a := (slotAt_inj hac.2 (by omega) (by omega)).mp (by rw [← hdi, heq, h13])
-    rw [show g.s.sb - g.s.a = 0 by omega] at hst
+    have heq' : g.s.sb = g.s.a := (slotAt_inj hac.2 (by lia) (by lia)).mp (by rw [← hdi, heq, h13])
+    rw [show g.s.sb - g.s.a = 0 by lia] at hst
     refine exit_out (exit_lab hkp hfl h hms .disp rfl (fun m' hm' => ?_))
     refine ⟨⟨_, g.σ, g.x, g.φ, { w1 with sb := s.regs.r10.toBitVec }⟩, Did.same (.inl rfl) h ⟨rfl, hr.rsp, hr.df, hr.r14, hr.r15⟩ hst ⟨rfl, h10, h13, trivial⟩
       (hhw.next (.inl rfl) rfl h10 (hnx.trans (by simp only [Area.copyDown_nx])) rfl (.inl hcc) (by intro h; cases h)) hlb hlw.1
-      (by show g.s.a - 1 - rng g ≤ g.s.sb; omega) hlw.2, ?_⟩
+      (by show g.s.a - 1 - rng g ≤ g.s.sb; lia) hlw.2, ?_⟩
     simp only [Mem, KCells, StoreCells2, HwC, Area.copyDown]
     rw [← h15s]
     xsep hm'
@@ -118,14 +118,14 @@ theorem r_letBody (hk : XInfixAt code i) (hkp : StepKeeps L (runP K C n y)) (hfl
       rw [hdi, h13, he'] at hne
       simp at hne
     xcut (.rest (A0.copyDown (g.s.a - 1) g.s.e (rng g)) { w1 with sb := s.regs.r10.toBitVec } bd g.s.a (g.s.a - 1 - rng g) 0)
-    · exact ⟨⟨rfl, hr.rsp, hr.df, hr.r14, hr.r15⟩, rfl, h13, hdi, h10, by omega, by omega, by omega, hlb, hwA1, by omega, hlw, hst,
+    · exact ⟨⟨rfl, hr.rsp, hr.df, hr.r14, hr.r15⟩, rfl, h13, hdi, h10, by lia, by lia, by lia, hlb, hwA1, by lia, hlw, hst,
         hhw.next (.inl rfl) rfl h10 (hnx.trans (by simp only [Area.copyDown_nx])) rfl (.inl hcc) (by intro h; cases h)⟩
     · simp only [Mem, G.put, KCells, StoreCells2, HwC]
       rw [← h15s]
       show SepProp.Satisfies _ _
       simp only [Area.copyDown]
       xsep hm
-    all_goals omega
+    all_goals lia
 
 end
 

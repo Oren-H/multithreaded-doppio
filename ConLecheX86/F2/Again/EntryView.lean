@@ -26,6 +26,7 @@ noncomputable abbrev kE (M : LMap) (S : BitVec 64) (inl : Nat) (st : ConLecheX86
   keptEntry M S (ConLecheX86.F2.Prove.F0.LayoutMap.initAt M st inl).xLog (ConLecheX86.F2.Prove.F0.LayoutMap.initAt M st inl).pairLog
     (ConLecheX86.F2.Prove.F0.LayoutMap.initAt M st inl).sideLog (ConLecheX86.F2.Prove.F0.LayoutM.lgT1M M inl) (ConLecheX86.F2.Prove.F0.LayoutM.lgT2M M inl)
     (ConLecheX86.Prove.F10.BiInit.boolW hs 67) (ConLecheX86.Prove.F10.BiInit.boolW hs 68) lsp (lZ M a) (liZ M a) (mE M S inl lw)
+    (ConLecheX86.Hand.Prove.F0.X2Words.xmapWordM M inl)
 
 /-- The view's image at the entry. -/
 noncomputable abbrev gE (M : LMap) (Lw : Nat) (S : BitVec 64) (inl : Nat) (st : ConLecheX86.Model.Store) (img : StoreImg2) (tv : StoreTImg) (lsp : List (BitVec 64)) (lw : List (BitVec 32)) (hs : List (BitVec 32))

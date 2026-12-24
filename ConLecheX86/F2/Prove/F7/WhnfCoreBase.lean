@@ -115,12 +115,12 @@ variable (L : WcL) (fe : EnvV) (e : Bool) (k : KnotH) (d : Nat) (c : Bool)
 
 /-- The run of a β peel to its end, then the loop. -/
 noncomputable def peelRest (m : Nat) (P : List Handle) (cur t : Handle) (args : Array Handle) (i : Nat) : RM Handle := do
-  let st ← betaPeelHF2 t 0 args i
+  let st ← betaPeelHF2 cur t 0 args i
   contK L fe e k d c m P cur true st
 
 /-- The run of the spine `args` against a non-λ head normal form `v`, then the loop. -/
 noncomputable def nlRest (m : Nat) (P : List Handle) (cur v : Handle) (args : Array Handle) : RM Handle := do
-  let st ← whnfAppHF2 fe e k d v args 0
+  let st ← whnfAppHF2 fe e k d cur v args 0
   contK L fe e k d c m P cur true st
 
 end Model
@@ -143,9 +143,9 @@ theorem args_shut {st : Store} (hwf : st.WF) : ∀ (cur : Handle) (acc args : Li
       rw [h0] at hm
       split at h
       · rename_i hlt
-        exact ih f hlt (a :: acc) args h (by omega) (fun v hv' => by
+        exact ih f hlt (a :: acc) args h (by lia) (fun v hv' => by
           rcases List.mem_cons.mp hv' with rfl | hv'
-          · omega
+          · lia
           · exact ha v hv')
       · cases h
     · cases h; exact ha

@@ -33,10 +33,10 @@ theorem ListAt_keep {ws ws' : List (BitVec 64)} {lim lim' p : Nat} {hs : List Na
     unfold Env.u32At
     rw [hw _ hm]
   unfold Env.listWords at h1
-  refine ⟨by unfold Env.listWords; omega, ?_, fun i hi => ?_⟩
-  · rw [hu 0 (by omega)]
+  refine ⟨by unfold Env.listWords; lia, ?_, fun i hi => ?_⟩
+  · rw [hu 0 (by lia)]
     exact h2
-  · rw [hu (i + 1) (by omega)]
+  · rw [hu (i + 1) (by lia)]
     exact h3 i hi
 
 /-- **The place of a level-parameter list is kept** along `EnvPfxKeep` (both disjuncts of `LpsEnv`). -/

@@ -23,8 +23,8 @@ theorem halves_getD_toNat (ws : List (BitVec 64)) (j : Nat) :
     rcases j with _ | _ | j
     · simp [halves, BitVec.extractLsb'_toNat]
     · simp [halves, BitVec.extractLsb'_toNat, Nat.shiftRight_eq_div_pow]
-    · have e1 : (j + 1 + 1) / 2 = j / 2 + 1 := by omega
-      have e2 : (j + 1 + 1) % 2 = j % 2 := by omega
+    · have e1 : (j + 1 + 1) / 2 = j / 2 + 1 := by lia
+      have e2 : (j + 1 + 1) % 2 = j % 2 := by lia
       simp only [halves, List.getD_cons_succ, e1, e2]
       exact ih j
 
@@ -35,7 +35,7 @@ theorem u32At_toNat (ws : List (BitVec 64)) (j : Nat) :
   split
   · next h => simp [h, lo32, BitVec.toNat_setWidth]
   · next h =>
-    have h1 : j % 2 = 1 := by omega
+    have h1 : j % 2 = 1 := by lia
     simp [h1, hi32, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]
 
 /-- Cell `j` of `halves ws` is KCallees' `u32At ws j`. -/
@@ -46,8 +46,8 @@ theorem halves_getD_u32At (ws : List (BitVec 64)) (j : Nat) : (halves ws).getD j
 theorem halves_getD_envU32 (ws : List (BitVec 64)) (p m : Nat) :
     ((halves ws).getD (2 * p + m) 0#32).toNat = ConLecheX86.Prove.Env.u32At ws p m := by
   rw [halves_getD_toNat]
-  have e1 : (2 * p + m) / 2 = p + m / 2 := by omega
-  have e2 : (2 * p + m) % 2 = m % 2 := by omega
+  have e1 : (2 * p + m) / 2 = p + m / 2 := by lia
+  have e2 : (2 * p + m) % 2 = m % 2 := by lia
   rw [e1, e2]
   rfl
 
@@ -70,7 +70,7 @@ theorem list_part (x : CmE) {L : BitVec 64} {hs : List Handle} (h : ListIn x.b x
   obtain ⟨lw, hS, hL⟩ := srcWords_list x h ht hacc
   refine ⟨lw, hS, ?_, hL⟩
   rw [cntW_of_lpsAt hL, hL.1]
-  omega
+  lia
 
 /-- **A `TableIn` table**: its words, read in `x.src`, with the copy's bound and `TabW`. -/
 theorem tab_part (x : CmE) {T : BitVec 64} {c : CInfoH} {t : ProjTableH} (h : TableIn x.b x.R x.W T c t)
@@ -82,14 +82,14 @@ theorem tab_part (x : CmE) {T : BitVec 64} {c : CInfoH} {t : ProjTableH} (h : Ta
     rw [halves_getD_envU32]; exact h1
   rw [show (1 : Nat) = 2 * 0 + 1 from rfl, e, hl]
   unfold tableWords
-  omega
+  lia
 
 /-- **A `RulesIn` run**: its words, read in `x.src`, with the copy's bound and `RulesW`. -/
 theorem rules_part (x : CmE) {A : BitVec 64} {rules : List RecRuleH} (h : RulesIn x.b x.R x.W A rules)
     (hacc : x.b.acc ∧ ROAcc x.R ∧ WRAcc x.W) :
     ∃ rw, SrcWords x.src A rw ∧ 2 * rules.length ≤ rw.length ∧ RulesW rw rules := by
   obtain ⟨rw, hR, hl, hi⟩ := h
-  exact ⟨rw, srcWords_run x hR hacc, by omega, hl, hi⟩
+  exact ⟨rw, srcWords_run x hR hacc, by lia, hl, hi⟩
 
 /-- **A `FireIn` record**: its words, read in `x.src`, with the copy's bounds and `FireW`. -/
 theorem fire_part (x : CmE) {F : BitVec 64} {f : RecRuleFireH} (h : FireIn x.b x.R x.W F f)
@@ -106,26 +106,26 @@ theorem fire_part (x : CmE) {F : BitVec 64} {f : RecRuleFireH} (h : FireIn x.b x
     have e : ((halves fw).getD 1 0#32).toNat = lvls.length := by
       rw [show (1 : Nat) = 2 * 0 + 1 from rfl, halves_getD_envU32]; exact hn
     refine ⟨fw, srcWords_run x hR hacc, ?_, ?_, hl, hk, hn, hv⟩
-    · rw [e, hl]; omega
+    · rw [e, hl]; lia
     · intro h1
       have : (fw.getD 0 0#64).toNat % 256 = 2 := by
         simpa [ConLecheX86.Prove.Store.fld] using hk
-      omega
+      lia
   | nested lvls pins =>
     obtain ⟨fw, hR, hl, hk, hn, hv, hP⟩ := h
     have e : ((halves fw).getD 1 0#32).toNat = lvls.length := by
       rw [show (1 : Nat) = 2 * 0 + 1 from rfl, halves_getD_envU32]; exact hn
     refine ⟨fw, srcWords_run x hR hacc, ?_, ?_, hl, hk, hn, hv, hP⟩
-    · rw [e, hl]; omega
+    · rw [e, hl]; lia
     · intro _
       rw [e]
-      have e2 : 2 + rnd2 lvls.length = 2 * (1 + (lvls.length + 1) / 2) + 0 := by unfold rnd2; omega
+      have e2 : 2 + rnd2 lvls.length = 2 * (1 + (lvls.length + 1) / 2) + 0 := by unfold rnd2; lia
       have ep : ((halves fw).getD (2 * (1 + (lvls.length + 1) / 2) + 0) 0#32).toNat = pins.length := by
         rw [halves_getD_envU32]; exact hP.2.1
       rw [e2, ep, hl]
       have := hP.1
       unfold listWords at this ⊢
-      omega
+      lia
 
 end Parts
 
@@ -134,7 +134,7 @@ end Parts
 theorem indFlagBits_mod (fl : Option ConLeche.IndFlags) : indFlagBits fl % 256 = 0 := by
   cases fl with
   | none => rfl
-  | some f => simp only [indFlagBits]; omega
+  | some f => simp only [indFlagBits]; lia
 
 /-! ## The theorem -/
 
@@ -161,7 +161,7 @@ theorem src_of_desc' [XHost] (x : CmE) (ar : Bool) (hD : DescAtA ar x.b x.R x.W 
       unfold kindB dwW
       rw [h0]
       have := indFlagBits_mod caps.flags
-      omega
+      lia
     have htab : ∃ tw : List (BitVec 64),
         (hasTab x ar = true → SrcWords x.src (dwW x 6) tw ∧ 4 + ((halves tw).getD 1 0#32).toNat ≤ 2 * tw.length) ∧
         (match x.tb with
@@ -220,7 +220,7 @@ theorem src_of_desc' [XHost] (x : CmE) (ar : Bool) (hD : DescAtA ar x.b x.R x.W 
     have hk : kindB x = 6 := by
       unfold kindB dwW
       rw [h0]
-      omega
+      lia
     have hn : nRul x = rules.length := by
       unfold nRul dwW
       simpa [ConLecheX86.Prove.Store.fld] using h5

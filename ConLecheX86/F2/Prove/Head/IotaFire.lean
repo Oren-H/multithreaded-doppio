@@ -18,6 +18,6 @@ theorem app_of_args {st : Store} (hwf : st.WF) {m : Handle} (hl : LiveE st m) {L
   cases hl1
   rw [List.append_nil] at hl2
   have hlen := ConLecheX86.Link.M3c.PropRdL.decodeList_length hl2
-  exact ⟨E.getAppFn, E.getAppArgs, by rw [ConLeche.Expr.mkAppN_getApp]; exact hE, by omega⟩
+  exact ⟨E.getAppFn, E.getAppArgs, by rw [ConLeche.Expr.mkAppN_getApp]; exact hE, by lia⟩
 
 end ConLecheX86.F2.Prove.Head

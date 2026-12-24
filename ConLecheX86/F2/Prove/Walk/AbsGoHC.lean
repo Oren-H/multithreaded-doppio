@@ -25,7 +25,7 @@ theorem absCut_of_absTCut {st : Store} {d : Nat} {h : Handle} (hc : absTCut st d
 
 /-- Below `d = 8` the text's cut is `fvCut`. -/
 theorem absTCut_lt {st : Store} {d : Nat} {h : Handle} (h8 : d < 8) : absTCut st d h = fvCut st h := by
-  unfold absTCut; rw [ite_eq_right (by omega)]
+  unfold absTCut; rw [ite_eq_right (by lia)]
 
 /-- From `d = 8` the text's cut is the F_FVR bit clear. -/
 theorem absTCut_ge {st : Store} {d : Nat} {h : Handle} (h8 : 8 ≤ d) : absTCut st d h = !fvrOf st h := by

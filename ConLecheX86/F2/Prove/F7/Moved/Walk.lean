@@ -84,7 +84,7 @@ theorem wres_ok {w : MqW} {x n : Nat} {r8 r9 : BitVec 64} (h : w = ⟨true, x, n
 theorem wres_no {w : MqW} {x n : Nat} {r8 r9 : BitVec 64} (h : w = ⟨false, x, n⟩) (h9 : r9.toNat = n) (hn : n < 2 ^ 63) : WRes w 1#64 r8 r9 := by
   subst h
   refine ⟨rfl, (fun h => nomatch h), fun _ => ?_⟩
-  have h0 : r9.msb = false := by rw [BitVec.msb_eq_decide, decide_eq_false_iff_not]; omega
+  have h0 : r9.msb = false := by rw [BitVec.msb_eq_decide, decide_eq_false_iff_not]; lia
   rw [h0]; exact h9
 
 theorem wres_out {w : MqW} {x : Nat} {r8 : BitVec 64} (h : w = ⟨false, x, 0⟩) : WRes w 1#64 r8 (0#64 - 1#64) := by
@@ -126,11 +126,11 @@ theorem WRes.one {w : MqW} {ax r8 r9 : BitVec 64} (h : WRes w ax r8 r9) (ha : (B
 /-- The room of `n0` nodes: the word that is pushed, the return address of the call, the room of the `n` nodes that the call may take, the rest. -/
 theorem room_split {S : BitVec 64} {n n0 : Nat} (h : n + 1 ≤ n0) (h0 : n0 ≤ 2 ^ 20) : memRegion (S - BitVec.ofNat 64 (16 * n0)) (16 * n0) =
     memRegion (S - 8#64) 8 ∗ (memRegion (S - 16#64) 8 ∗ (memRegion (S - 16#64 - BitVec.ofNat 64 (16 * n)) (16 * n) ∗ memRegion (S - BitVec.ofNat 64 (16 * n0)) (16 * n0 - 8 - 8 - 16 * n))) := by
-  rw [memRegion_split_top (n := 8) (r := S) (d := 16 * n0) (by omega) (by omega),
-    show S - BitVec.ofNat 64 (16 * n0) = S - 8#64 - BitVec.ofNat 64 (16 * n0 - 8) by bv_omega,
-    memRegion_split_top (n := 8) (r := S - 8#64) (d := 16 * n0 - 8) (by omega) (by omega), show S - 8#64 - BitVec.ofNat 64 8 = S - 16#64 by bv_omega,
-    show S - 8#64 - BitVec.ofNat 64 (16 * n0 - 8) = S - 16#64 - BitVec.ofNat 64 (16 * n0 - 8 - 8) by bv_omega,
-    memRegion_split_top (n := 16 * n) (r := S - 16#64) (d := 16 * n0 - 8 - 8) (by omega) (by omega)]
+  rw [memRegion_split_top (n := 8) (r := S) (d := 16 * n0) (by lia) (by lia),
+    show S - BitVec.ofNat 64 (16 * n0) = S - 8#64 - BitVec.ofNat 64 (16 * n0 - 8) by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    memRegion_split_top (n := 8) (r := S - 8#64) (d := 16 * n0 - 8) (by lia) (by lia), show S - 8#64 - BitVec.ofNat 64 8 = S - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show S - 8#64 - BitVec.ofNat 64 (16 * n0 - 8) = S - 16#64 - BitVec.ofNat 64 (16 * n0 - 8 - 8) by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    memRegion_split_top (n := 16 * n) (r := S - 16#64) (d := 16 * n0 - 8 - 8) (by lia) (by lia)]
 
 variable [XHost]
 
@@ -200,8 +200,8 @@ theorem r_top (e x n : Nat) : (walkCuts st img y e0 x0 n0 t ra F).Region T (.top
   have less : r9.ult 1#64 = false → (r9 - 1#64).toNat + 1 = r9.toNat := fun h => by
     rw [BitVec.ult_eq_decide, decide_eq_false_iff_not] at h
     have h1 : ¬ r9.toNat < 1 := h
-    rw [BitVec.toNat_sub_of_le (by show 1 ≤ r9.toNat; omega)]
-    show r9.toNat - 1 + 1 = _; omega
+    rw [BitVec.toNat_sub_of_le (by show 1 ≤ r9.toNat; lia)]
+    show r9.toNat - 1 + 1 = _; lia
   simp only [WMem, mqOut]
   xrun hk
   ·
@@ -214,10 +214,10 @@ theorem r_top (e x n : Nat) : (walkCuts st img y e0 x0 n0 t ra F).Region T (.top
     obtain ⟨hub, hua⟩ := hfld
     xcut (.two di.toNat a b r8.toNat (r9 - 1#64).toNat)
     case pre =>
-      refine ⟨_, _, _, _, _, _, rfl, unit64 hua (Nat.lt_trans ha hc32), unit64 hub (Nat.lt_trans hb hc32), rfl, rfl, hla, hlb, ha, hb, he, hx, by omega, ?_⟩
+      refine ⟨_, _, _, _, _, _, rfl, unit64 hua (Nat.lt_trans ha hc32), unit64 hub (Nat.lt_trans hb hc32), rfl, rfl, hla, hlb, ha, hb, he, hx, by lia, ?_⟩
       rw [hq, ← hle]; exact (wk_two hok.wf hf hv (.inl rfl)).1
     case mem => exact hm
-    case meas => omega
+    case meas => lia
   ·
     rename_i h1 _
     refine exit_end fun m hm => hT _ _ _ _ _ m (wres_ok (hq.trans (wk_off (hfv.1 h1))) rfl rfl) hm
@@ -225,7 +225,7 @@ theorem r_top (e x n : Nat) : (walkCuts st img y e0 x0 n0 t ra F).Region T (.top
     rename_i h1 h2
     have h3 : r9 = 0#64 := by
       rw [BitVec.ult_eq_decide, decide_eq_true_eq] at h2
-      exact BitVec.eq_of_toNat_eq (by have : r9.toNat < 1 := h2; show r9.toNat = 0; omega)
+      exact BitVec.eq_of_toNat_eq (by have : r9.toNat < 1 := h2; show r9.toNat = 0; lia)
     subst h3
     exact exit_end fun m hm => hT _ _ _ _ _ m (wres_out (hq.trans (wk_zero (on h1)))) hm
   ·
@@ -234,18 +234,18 @@ theorem r_top (e x n : Nat) : (walkCuts st img y e0 x0 n0 t ra F).Region T (.top
     have hle := less h2
     cases v <;> first | (simp [tagOf] at h5; done) | skip
     xcut (.fv di.toNat r8.toNat (r9 - 1#64).toNat)
-    case pre => exact ⟨_, _, _, _, _, _, rfl, rfl, rfl, rfl, hl, he, hx, by omega, by rw [hle]; exact hq, on h1, _, _, hv⟩
+    case pre => exact ⟨_, _, _, _, _, _, rfl, rfl, rfl, rfl, hl, he, hx, by lia, by rw [hle]; exact hq, on h1, _, _, hv⟩
     case mem => exact hm
-    case meas => omega
+    case meas => lia
   ·
     rename_i h1 h2 h3 h4 h6 h7
     have h5 := tag_is htag h7 (by decide)
     have hle := less h2
     cases v <;> first | (simp [tagOf] at h5; done) | skip
     xcut (.lt di.toNat r8.toNat (r9 - 1#64).toNat)
-    case pre => exact ⟨_, _, _, _, _, _, rfl, rfl, rfl, rfl, hl, he, hx, by omega, by rw [hle]; exact hq, on h1, _, _, _, hv⟩
+    case pre => exact ⟨_, _, _, _, _, _, rfl, rfl, rfl, rfl, hl, he, hx, by lia, by rw [hle]; exact hq, on h1, _, _, _, hv⟩
     case mem => exact hm
-    case meas => omega
+    case meas => lia
   ·
     rename_i h1 h2 h3 h4 h6 h7
     have n5 := tag_not htag h3; have n2 := tag_not htag h4; have n11 := tag_not htag h6; have n8 := tag_not htag h7
@@ -264,10 +264,10 @@ theorem r_top (e x n : Nat) : (walkCuts st img y e0 x0 n0 t ra F).Region T (.top
     obtain ⟨a, b, hvv, ⟨ha, hla⟩, ⟨hb, hlb⟩, hua, hub⟩ := hbin
     xcut (.two di.toNat a b r8.toNat (r9 - 1#64).toNat)
     case pre =>
-      refine ⟨_, _, _, _, _, _, rfl, unit64 hua (Nat.lt_trans ha hc32), unit64 hub (Nat.lt_trans hb hc32), rfl, rfl, hla, hlb, ha, hb, he, hx, by omega, ?_⟩
+      refine ⟨_, _, _, _, _, _, rfl, unit64 hua (Nat.lt_trans ha hc32), unit64 hub (Nat.lt_trans hb hc32), rfl, rfl, hla, hlb, ha, hb, he, hx, by lia, ?_⟩
       rw [hq, ← hle]; exact (wk_two hok.wf hf hv (.inr hvv)).1
     case mem => exact hm
-    case meas => omega
+    case meas => lia
   ·
     rename_i h1 h2 h3 h4 h6
     have h5 := tag_is htag h6 (by decide)
@@ -281,7 +281,7 @@ theorem r_top (e x n : Nat) : (walkCuts st img y e0 x0 n0 t ra F).Region T (.top
     xrun hk
     xcut (.top a r8.toNat (r9 - 1#64).toNat)
     case pre =>
-      refine ⟨_, _, _, _, _, _, rfl, unit64 hua (Nat.lt_trans ha hc32), rfl, rfl, hla, Nat.le_trans (Nat.le_of_lt ha) he, hx, by omega, ?_⟩
+      refine ⟨_, _, _, _, _, _, rfl, unit64 hua (Nat.lt_trans ha hc32), rfl, rfl, hla, Nat.le_trans (Nat.le_of_lt ha) he, hx, by lia, ?_⟩
       rw [hq, ← hle]; exact wk_proj hok.wf hf hv
     case mem => exact hm
     case meas => exact Nat.add_lt_add_right (Nat.mul_lt_mul_of_pos_left ha (by decide)) 3
@@ -296,23 +296,23 @@ theorem r_two {N : Nat} (ih : WalkRuns N (Kraken.Labels.label! "mq_walk")) (hN :
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.1 hla
   have hfv := fv_bit hok.arena hv
   have hS := t.regs.rsp.toBitVec.isLt
-  have e16 : t.regs.rsp.toBitVec - 8#64 - 8#64 = t.regs.rsp.toBitVec - 16#64 := by bv_omega
-  have hw8 : WrOK (t.regs.rsp.toBitVec - 8#64) 8 := hW.within (by bv_omega)
-  have hw16 : WrOK (t.regs.rsp.toBitVec - 16#64) 8 := hW.within (by bv_omega)
-  have hwn : WrOK (t.regs.rsp.toBitVec - 16#64 - BitVec.ofNat 64 (16 * r9.toNat)) (16 * r9.toNat) := hW.within (by bv_omega)
+  have e16 : t.regs.rsp.toBitVec - 8#64 - 8#64 = t.regs.rsp.toBitVec - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have hw8 : WrOK (t.regs.rsp.toBitVec - 8#64) 8 := hW.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  have hw16 : WrOK (t.regs.rsp.toBitVec - 16#64) 8 := hW.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  have hwn : WrOK (t.regs.rsp.toBitVec - 16#64 - BitVec.ofNat 64 (16 * r9.toNat)) (16 * r9.toNat) := hW.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
   simp only [WMem, mqOut]
   rw [room_split hn hn0]
   xrun hk
   · rename_i h1
     xcut (.top di.toNat r8.toNat r9.toNat)
     case pre =>
-      refine ⟨_, _, _, _, _, _, rfl, rfl, rfl, rfl, hlb, by omega, hx, by omega, ?_⟩
+      refine ⟨_, _, _, _, _, _, rfl, rfl, rfl, rfl, hlb, by lia, hx, by lia, ?_⟩
       rw [hq, andW, wk_off (hfv.1 h1)]; rfl
     case mem => show SepProp.Satisfies (WMem t ra img n0 F) _; unfold WMem; rw [room_split hn hn0]; xsep hm
-    case meas => omega
-  refine wpS_walk (st := st) (img := img) (y := y) (e := ax.toNat) (x := r8.toNat) (n := r9.toNat) ih (by xtgt) (by rw [e16]; xent) hok hla (by omega) ?_ hsi rfl rfl hy hx (by omega) ?_ hB (by rw [e16]; exact hw16) (by rw [e16]; exact hwn) ?_
+    case meas => lia
+  refine wpS_walk (st := st) (img := img) (y := y) (e := ax.toNat) (x := r8.toNat) (n := r9.toNat) ih (by xtgt) (by rw [e16]; xent) hok hla (by lia) ?_ hsi rfl rfl hy hx (by lia) ?_ hB (by rw [e16]; exact hw16) (by rw [e16]; exact hwn) ?_
   · xnormt; rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, Nat.mod_eq_of_lt hc32, Nat.mod_eq_of_lt (Nat.lt_trans hc32 (by decide))]
-  · xnormt; bv_omega
+  · xnormt; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   intro ax1 di1 r81 r91 fl1 hr
   simp only [mqOut]
   rw [e16]
@@ -324,10 +324,10 @@ theorem r_two {N : Nat} (ih : WalkRuns N (Kraken.Labels.label! "mq_walk")) (hN :
     obtain ⟨hle, hlt⟩ := wk_le (y := y) hok.wf ax.toNat r8.toNat r9.toNat hla hx
     xcut (.top di.toNat (wk st y ax.toNat r8.toNat r9.toNat).x (wk st y ax.toNat r8.toNat r9.toNat).left)
     case pre =>
-      refine ⟨_, _, _, _, _, _, rfl, rfl, h8, h9, hlb, by omega, hlt, by omega, ?_⟩
+      refine ⟨_, _, _, _, _, _, rfl, rfl, h8, h9, hlb, by lia, hlt, by lia, ?_⟩
       rw [hq, andW, ite_eq_left hw]
     case mem => exact SepProp.Satisfies.mono (room_back hn hn0) (by xsep hm)
-    case meas => omega
+    case meas => lia
   · rename_i h1
     have hw := hr.one h1
     refine exit_end fun m hm => hT _ _ _ _ _ m (wres_keep hr hw ?_) (SepProp.Satisfies.mono (room_back hn hn0) (by xsep hm))
@@ -362,7 +362,7 @@ theorem r_fv (hsi : t.regs.rsi.toBitVec.toNat = y) (hy : y < 2 ^ 32) (hn0 : n0 �
     rcases h with h | h | h
     · exact h1 (hsi.trans h.symm)
     · rw [h2] at h; exact nomatch h
-    · omega
+    · lia
   simp only [WMem, mqOut]
   xrun hk
   ·
@@ -371,11 +371,11 @@ theorem r_fv (hsi : t.regs.rsi.toBitVec.toNat = y) (hy : y < 2 ^ 32) (hn0 : n0 �
     rw [hw, ite_eq_right (hno (lo_ne h1) (hty h2) (Nat.not_lt.1 (hge (c := nameBase) (by decide) h4))), ite_eq_left (hle (c := mqName) (by decide) h3)]
   ·
     rename_i h1
-    refine exit_end fun m hm => hT _ _ _ _ _ m (wres_no (x := r8.toNat) (n := r9.toNat) ?_ rfl (by omega)) hm
-    rw [hw, ite_eq_left (.inl ((lo_eq (by omega) hc32 h1).symm.trans hsi))]
+    refine exit_end fun m hm => hT _ _ _ _ _ m (wres_no (x := r8.toNat) (n := r9.toNat) ?_ rfl (by lia)) hm
+    rw [hw, ite_eq_left (.inl ((lo_eq (by lia) hc32 h1).symm.trans hsi))]
   ·
     rename_i h1 _ h2
-    refine exit_end fun m hm => hT _ _ _ _ _ m (wres_no (x := r8.toNat) (n := r9.toNat) ?_ rfl (by omega)) hm
+    refine exit_end fun m hm => hT _ _ _ _ _ m (wres_no (x := r8.toNat) (n := r9.toNat) ?_ rfl (by lia)) hm
     rw [hw, ite_eq_left (.inr (.inl (by
       cases hh : st.hasFV a with
       | true => rfl
@@ -393,11 +393,11 @@ theorem r_fv (hsi : t.regs.rsi.toBitVec.toNat = y) (hy : y < 2 ^ 32) (hn0 : n0 �
     · rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth, Nat.mod_eq_of_lt hc32, Nat.mod_eq_of_lt (Nat.lt_trans hc32 (by decide))]
   ·
     rename_i h1 _ h2 h3 _ h4 h5
-    refine exit_end fun m hm => hT _ _ _ _ _ m (wres_no (x := r8.toNat) (n := r9.toNat) ?_ rfl (by omega)) hm
+    refine exit_end fun m hm => hT _ _ _ _ _ m (wres_no (x := r8.toNat) (n := r9.toNat) ?_ rfl (by lia)) hm
     rw [hw, ite_eq_right (hno (lo_ne h1) (hty h2) (Nat.le_trans (by decide) (Nat.not_lt.1 (hge (c := mqName) (by decide) h3)))), ite_eq_right (hge (c := mqName) (by decide) h3), ite_eq_right (not_or.2 ⟨show r8.toNat ≠ 0 from lo_ne (v := 0#64) h4, lo_ne h5⟩)]
   ·
     rename_i h1 _ h2 h3 h4
-    refine exit_end fun m hm => hT _ _ _ _ _ m (wres_no (x := r8.toNat) (n := r9.toNat) ?_ rfl (by omega)) hm
+    refine exit_end fun m hm => hT _ _ _ _ _ m (wres_no (x := r8.toNat) (n := r9.toNat) ?_ rfl (by lia)) hm
     rw [hw, ite_eq_left (.inr (.inr (hle (c := nameBase) (by decide) h4)))]
 
 include hn0 hroom hW in
@@ -414,17 +414,17 @@ theorem r_lt {N : Nat} (ih : WalkRuns N (Kraken.Labels.label! "mq_walk")) (hN : 
   obtain ⟨huc, -⟩ := unpack hfld.2 (Nat.lt_trans hc hc32) (by decide)
   have hw := hq.trans (wk_let hok.wf hf hv)
   have hS := t.regs.rsp.toBitVec.isLt
-  have e16 : t.regs.rsp.toBitVec - 8#64 - 8#64 = t.regs.rsp.toBitVec - 16#64 := by bv_omega
-  have hw8 : WrOK (t.regs.rsp.toBitVec - 8#64) 8 := hW.within (by bv_omega)
-  have hw16 : WrOK (t.regs.rsp.toBitVec - 16#64) 8 := hW.within (by bv_omega)
-  have hwn : WrOK (t.regs.rsp.toBitVec - 16#64 - BitVec.ofNat 64 (16 * r9.toNat)) (16 * r9.toNat) := hW.within (by bv_omega)
+  have e16 : t.regs.rsp.toBitVec - 8#64 - 8#64 = t.regs.rsp.toBitVec - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have hw8 : WrOK (t.regs.rsp.toBitVec - 8#64) 8 := hW.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  have hw16 : WrOK (t.regs.rsp.toBitVec - 16#64) 8 := hW.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  have hwn : WrOK (t.regs.rsp.toBitVec - 16#64 - BitVec.ofNat 64 (16 * r9.toNat)) (16 * r9.toNat) := hW.within (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
   simp only [WMem, mqOut]
   rw [room_split hn hn0]
   xrun hk
-  refine wpS_walk (st := st) (img := img) (y := y) (e := a) (x := r8.toNat) (n := r9.toNat) ih (by xtgt) (by rw [e16]; xent) hok hla (Nat.lt_of_lt_of_le ha (Nat.le_trans he hN)) ?_ hsi rfl rfl hy hx (by omega) ?_ hB
+  refine wpS_walk (st := st) (img := img) (y := y) (e := a) (x := r8.toNat) (n := r9.toNat) ih (by xtgt) (by rw [e16]; xent) hok hla (Nat.lt_of_lt_of_le ha (Nat.le_trans he hN)) ?_ hsi rfl rfl hy hx (by lia) ?_ hB
     (by rw [e16]; exact hw16) (by rw [e16]; exact hwn) ?_
   · xnormt; exact unit64 hua (Nat.lt_trans ha hc32)
-  · xnormt; bv_omega
+  · xnormt; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   intro ax1 di1 r81 r91 fl1 hr
   simp only [mqOut]
   rw [e16]
@@ -435,10 +435,10 @@ theorem r_lt {N : Nat} (ih : WalkRuns N (Kraken.Labels.label! "mq_walk")) (hN : 
     obtain ⟨hle, hlt⟩ := wk_le (y := y) hok.wf a r8.toNat r9.toNat hla hx
     xcut (.two di.toNat b c (wk st y a r8.toNat r9.toNat).x (wk st y a r8.toNat r9.toNat).left)
     case pre =>
-      refine ⟨_, _, _, _, _, _, rfl, unit64 hub (Nat.lt_trans hb hc32), unit64 huc (Nat.lt_trans hc hc32), h8, h9, hlb, hlc, hb, hc, he, hlt, by omega, ?_⟩
+      refine ⟨_, _, _, _, _, _, rfl, unit64 hub (Nat.lt_trans hb hc32), unit64 huc (Nat.lt_trans hc hc32), h8, h9, hlb, hlc, hb, hc, he, hlt, by lia, ?_⟩
       rw [hw, andW, ite_eq_left hwo]
     case mem => exact SepProp.Satisfies.mono (room_back hn hn0) (by xsep hm)
-    case meas => omega
+    case meas => lia
   ·
     rename_i h1
     have hwo := hr.one h1

@@ -25,7 +25,7 @@ theorem small_of_not_inGen {v : Node} (hvg : inGen v = false) (hv : ∀ i, v ≠
   all_goals first
     | rfl
     | (exfalso; simp [inGen, genFixed, genVar] at hvg; done)
-    | (exfalso; simp [inGen, genFixed, genVar] at hvg; omega)
+    | (exfalso; simp [inGen, genFixed, genVar] at hvg; lia)
 
 /-! ## The forms a lift uses: from the native post's facts (`StoreImgOK2` of the entry, `Grow2`, `Pad02`) -/
 

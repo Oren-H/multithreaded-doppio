@@ -36,13 +36,13 @@ open_if_ns ConLecheX86.F2.Prove.F11
 theorem ws_len_le_of_room {rb rl base : BitVec 64} {ws : List (BitVec 64)}
     (hsz : rl.toNat - rb.toNat ≤ 2 ^ 30) (hlo : rb.toNat ≤ base.toNat)
     (hhi : base.toNat + 8 * ws.length ≤ rl.toNat) : ws.length ≤ 2 ^ 27 := by
-  omega
+  lia
 
 /-- The form `PR.regsA` and `ruleReadsC`'s own clause ask for: `2 ^ 27 ≤ 2 ^ 32`, so the same hypotheses give
 the contract's bound. -/
 theorem ws_len_of_room {rb rl base : BitVec 64} {ws : List (BitVec 64)}
     (hsz : rl.toNat - rb.toNat ≤ 2 ^ 30) (hlo : rb.toNat ≤ base.toNat)
     (hhi : base.toNat + 8 * ws.length ≤ rl.toNat) : ws.length ≤ 2 ^ 32 :=
-  Nat.le_trans (ws_len_le_of_room hsz hlo hhi) (Nat.pow_le_pow_right (by omega) (by omega))
+  Nat.le_trans (ws_len_le_of_room hsz hlo hhi) (Nat.pow_le_pow_right (by lia) (by lia))
 
 end ConLecheX86.F2.Prove.F11.Iota.RuleReadsRoom

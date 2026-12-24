@@ -45,7 +45,7 @@ theorem r_lazy {k : Nat} (hk : XInfixAt DefeqBody.code k) (n : Nat)
   case hn => exact Nat.le_trans hΦ hφn
   case htop => exact Nat.le_trans hΦ hφt
   case hlo => exact hlim
-  case hneed => show x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; unfold cStackSlack at hslk; omega
+  case hneed => show x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; unfold cStackSlack at hslk; lia
   case hacc => exact hacc'
   case hxacc => trivial
   case harea => exact harea
@@ -60,7 +60,7 @@ theorem r_lazy {k : Nat} (hk : XInfixAt DefeqBody.code k) (n : Nat)
   have hr1 : s1.regs.rax.toBitVec.toNat = v1.toNat := hres1
   xrun hk
   xend
-  refine mid_ret V K PI LDS LR v1 σ1 x1 φ1 hrsp hcn (by unfold cStackSlack at hslk; omega) (by first | rfl | bv_omega)
+  refine mid_ret V K PI LDS LR v1 σ1 x1 φ1 hrsp hcn (by unfold cStackSlack at hslk; lia) (by first | rfl | ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
     (by first | rfl | exact hdf) ⟨rfl, rfl, rfl, rfl, hs14, hs15⟩ hkept (hM.trans hm1) hr1 hrep1 (hG.trans hgeo1)
     (hX.trans hext1) (Nat.le_trans hφ1 hΦ) (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX hext1 hX_pk hext1_pk) ?_
   simp only [MidMem]
@@ -94,7 +94,7 @@ theorem r_second {k : Nat} (hk : XInfixAt DefeqBody.code k) (n : Nat) (hK : Knot
   case htop => exact Nat.le_trans hΦ hφt
   case hlo => exact hlim
   case hneed =>
-    show x.lo.toNat + nt + 8 ≤ s.regs.rsp.toBitVec.toNat; unfold cStackSlack at hslk hnt; omega
+    show x.lo.toNat + nt + 8 ≤ s.regs.rsp.toBitVec.toNat; unfold cStackSlack at hslk hnt; lia
   case hacc => exact hacc.of_geom hG
   case hxacc => trivial
   case harea => exact harea
@@ -135,7 +135,7 @@ theorem r_second {k : Nat} (hk : XInfixAt DefeqBody.code k) (n : Nat) (hK : Knot
   case hn => exact Nat.le_trans hΦ1 (Nat.le_trans hφn (Nat.min_le_left _ _))
   case htop => exact Nat.le_trans hΦ1 hφt
   case hlo => exact hlim
-  case hneed => show x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; unfold cStackSlack at hslk; omega
+  case hneed => show x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; unfold cStackSlack at hslk; lia
   case hacc => exact hacc.of_geom hG1
   case hxacc => trivial
   case harea => exact harea
@@ -171,7 +171,7 @@ theorem r_second {k : Nat} (hk : XInfixAt DefeqBody.code k) (n : Nat) (hK : Knot
   case htop => exact Nat.le_trans hΦ2 hφt
   case hlo => exact hlim
   case hneed =>
-    show x.lo.toNat + na + 8 ≤ s.regs.rsp.toBitVec.toNat; unfold cStackSlack at hslk hna; omega
+    show x.lo.toNat + na + 8 ≤ s.regs.rsp.toBitVec.toNat; unfold cStackSlack at hslk hna; lia
   case hacc => exact hacc.of_geom hG2
   case hxacc => trivial
   case harea => exact harea
@@ -220,7 +220,7 @@ theorem r_second {k : Nat} (hk : XInfixAt DefeqBody.code k) (n : Nat) (hK : Knot
     have hbb := resB_false hrb h0
     subst hbb
     xend
-    refine mid_ret V K PI LDS LR false σ3 x3 φ3 hrsp hcn (by unfold cStackSlack at hslk; omega) (by first | rfl | bv_omega)
+    refine mid_ret V K PI LDS LR false σ3 x3 φ3 hrsp hcn (by unfold cStackSlack at hslk; lia) (by first | rfl | ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
       (by first | rfl | exact hdf) ⟨rfl, rfl, rfl, rfl, hs14, hs15⟩ hkept
       (hM.trans ((t2_some hct1).trans (hitB_false hw2 hca3))) hrb hrep3 hG3 hX3 hΦ3 hX3_pk ?_
     simp only [MidMem]
@@ -233,7 +233,7 @@ theorem r_second {k : Nat} (hk : XInfixAt DefeqBody.code k) (n : Nat) (hK : Knot
     have hwa : x.a.a = w := eq32 hbx hrw ha32 hw32 heq
     subst hwa
     xend
-    refine mid_ret V K PI LDS LR true σ3 x3 φ3 hrsp hcn (by unfold cStackSlack at hslk; omega) (by first | rfl | bv_omega)
+    refine mid_ret V K PI LDS LR true σ3 x3 φ3 hrsp hcn (by unfold cStackSlack at hslk; lia) (by first | rfl | ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
       (by first | rfl | exact hdf) ⟨rfl, rfl, rfl, rfl, hs14, hs15⟩ hkept
       (hM.trans ((t2_some hct1).trans ((hitB_true hw2 hca3).trans (lazy_refl σ3)))) (by first | rfl | decide) hrep3 hG3 hX3 hΦ3
       hX3_pk ?_
@@ -266,10 +266,10 @@ theorem r_full {k : Nat} (hk : XInfixAt DefeqBody.code k) (n : Nat) (hK : KnotMe
     rename_i hg
     have hge : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hg; exact hg
-    have h40 : x.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlim; omega
-    have h48 : x.lo.toNat + 48 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlim; omega
+    have h40 : x.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlim; lia
+    have h48 : x.lo.toNat + 48 ≤ s.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hlim; lia
     rw [memRegion_split_below (n := 40) h40]
-    obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by omega)
+    obtain ⟨hsr, hsw⟩ := harea.guard (slack := 40) (by lia)
     have hB : RdOK s.regs.r15.toBitVec (4 * x.x.img.us.length) := by rw [h15]; exact hacc.1.2.1
     obtain ⟨nva, hnva⟩ := Option.isSome_iff_exists.mp hla
     have hwa := viewE_span hrep.1 hnva
@@ -279,15 +279,15 @@ theorem r_full {k : Nat} (hk : XInfixAt DefeqBody.code k) (n : Nat) (hK : KnotMe
     have hza' := hza
     have hzb : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rsi.toBitVec)).toNat = x.a.b := zx32 hsi hb32
     have hr40 : (s.regs.rsp.toBitVec - 40#64).toNat = s.regs.rsp.toBitVec.toNat - 40 := by
-      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
     have harea' : StackArea x.lo (s.regs.rsp.toBitVec - 40#64 - 8#64) := by
       have := harea.below (n := 48) h48
-      rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 40#64 - 8#64 by bv_omega] at this
-    have hrsp40 : s.regs.rsp.toBitVec - 40#64 + 40#64 = t.regs.rsp.toBitVec := by rw [← hsp]; bv_omega
+      rwa [show s.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 40#64 - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
+    have hrsp40 : s.regs.rsp.toBitVec - 40#64 + 40#64 = t.regs.rsp.toBitVec := by rw [← hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     have hn40 : (s.regs.rsp.toBitVec - 40#64).toNat + 40 = t.regs.rsp.toBitVec.toNat := by
-      rw [hr40, ← hsp]; omega
-    have hslk : x.lo.toNat + cStackSlack ≤ t.regs.rsp.toBitVec.toNat := by rw [← hsp]; omega
-    have hal40 : (s.regs.rsp.toBitVec - 40#64).toNat % 16 = 0 := by rw [hr40]; omega
+      rw [hr40, ← hsp]; lia
+    have hslk : x.lo.toNat + cStackSlack ≤ t.regs.rsp.toBitVec.toNat := by rw [← hsp]; lia
+    have hal40 : (s.regs.rsp.toBitVec - 40#64).toNat % 16 = 0 := by rw [hr40]; lia
     obtain ⟨hbx, hbp, h12, h13, hs14, hs15⟩ := hsaved
     have hM : M3c.defeqBodyLH x.e (K x.fe n x.e) x.fe (M3c.defeqLazyLHF2 x.e (K x.fe n x.e) x.fe (PI (K x.fe n x.e) x.fe) (LDS x.e (K x.fe n x.e) x.fe) (LR x.e (K x.fe n x.e) x.fe)) x.a.d x.a.a
         x.a.b x.σ = t1T x.e (K x.fe n x.e) x.fe (PI (K x.fe n x.e) x.fe) (LDS x.e (K x.fe n x.e) x.fe) (LR x.e (K x.fe n x.e) x.fe) x.a.d x.a.a x.a.b x.σ :=
@@ -307,7 +307,7 @@ theorem r_full {k : Nat} (hk : XInfixAt DefeqBody.code k) (n : Nat) (hK : KnotMe
     case htop => exact hφt
     case hlo => exact hlim
     case hneed =>
-      show x.lo.toNat + nt + 8 ≤ (s.regs.rsp.toBitVec - 40#64).toNat; rw [hr40]; unfold cStackSlack at hlim hnt; omega
+      show x.lo.toNat + nt + 8 ≤ (s.regs.rsp.toBitVec - 40#64).toNat; rw [hr40]; unfold cStackSlack at hlim hnt; lia
     case hacc => exact hacc
     case hxacc => trivial
     case harea => exact harea'
@@ -351,7 +351,7 @@ theorem r_full {k : Nat} (hk : XInfixAt DefeqBody.code k) (n : Nat) (hK : KnotMe
     case hn => exact Nat.le_trans hΦ1 (Nat.le_trans hφn (Nat.min_le_left _ _))
     case htop => exact Nat.le_trans hΦ1 hφt
     case hlo => exact hlim
-    case hneed => show x.lo.toNat + 0 + 8 ≤ (s.regs.rsp.toBitVec - 40#64).toNat; rw [hr40]; unfold cStackSlack at hlim; omega
+    case hneed => show x.lo.toNat + 0 + 8 ≤ (s.regs.rsp.toBitVec - 40#64).toNat; rw [hr40]; unfold cStackSlack at hlim; lia
     case hacc => exact hacc.of_geom hG1
     case hxacc => trivial
     case harea => exact harea'
@@ -389,7 +389,7 @@ theorem r_full {k : Nat} (hk : XInfixAt DefeqBody.code k) (n : Nat) (hK : KnotMe
     case htop => exact Nat.le_trans hΦ2 hφt
     case hlo => exact hlim
     case hneed =>
-      show x.lo.toNat + na + 8 ≤ (s.regs.rsp.toBitVec - 40#64).toNat; rw [hr40]; unfold cStackSlack at hlim hna; omega
+      show x.lo.toNat + na + 8 ≤ (s.regs.rsp.toBitVec - 40#64).toNat; rw [hr40]; unfold cStackSlack at hlim hna; lia
     case hacc => exact hacc.of_geom hG2
     case hxacc => trivial
     case harea => exact harea'
@@ -439,7 +439,7 @@ theorem r_full {k : Nat} (hk : XInfixAt DefeqBody.code k) (n : Nat) (hK : KnotMe
       have hbb := resB_false hrb h0
       subst hbb
       xend
-      refine mid_ret V K PI LDS LR false σ3 x3 φ3 hrsp40 hn40 (by unfold cStackSlack at hslk; omega)
+      refine mid_ret V K PI LDS LR false σ3 x3 φ3 hrsp40 hn40 (by unfold cStackSlack at hslk; lia)
         (by first | rfl | exact sub40_ret _)
         (by first | rfl | exact hdf) ⟨hbx, hbp, h12, h13, hs14, hs15⟩ hkept
         (hM.trans ((t1_some hct1).trans (hitA_false hw2 hca3))) hrb hrep3 hG3 hX3 hΦ3 hX3_pk ?_
@@ -454,7 +454,7 @@ theorem r_full {k : Nat} (hk : XInfixAt DefeqBody.code k) (n : Nat) (hK : KnotMe
       have hwb : w = x.a.b := eq32 hrw hsi hw32 hb32 heq
       subst hwb
       xend
-      refine mid_ret V K PI LDS LR true σ3 x3 φ3 hrsp40 hn40 (by unfold cStackSlack at hslk; omega)
+      refine mid_ret V K PI LDS LR true σ3 x3 φ3 hrsp40 hn40 (by unfold cStackSlack at hslk; lia)
         (by first | rfl | exact sub40_ret _)
         (by first | rfl | exact hdf) ⟨hbx, hbp, h12, h13, hs14, hs15⟩ hkept
         (hM.trans ((t1_some hct1).trans ((hitA_true hw2 hca3).trans (lazy_refl σ3)))) (by first | rfl | decide) hrep3 hG3 hX3 hΦ3

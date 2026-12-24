@@ -2,6 +2,7 @@
 module
 public import ConLecheX86.M3a.Iota
 public import ConLecheX86.M3k.Spec
+public import ConLecheX86.M3k.Grow
 public import ConLeche.Verify.EnvWF
 
 @[expose] public section
@@ -13,6 +14,16 @@ open ConLeche ConLecheX86.Model
 def RunsA {α : Type} (P env : Env) (fe : EnvV) (s₀ : RState) (c : RM α) (Q : Store → α → Prop) :
     Prop :=
   ∀ r s', c s₀ = .ok (r, s') → KOKL P env fe s' ∧ s₀.store.Ext s'.store ∧ Q s'.store r
+
+theorem _root_.ConLecheX86.Link.KOKL.asked {P env : Env} {fe : EnvV} {σ : RState} (h : KOKL P env fe σ) : KOKL P env fe σ.asked := h.hm _ rfl rfl
+
+theorem RunsA.asks {α : Type} {P env : Env} {fe : EnvV} {s₀ : RState} {m : RM α} {Q : Store → α → Prop} (h : RunsA P env fe s₀.asked m Q) : RunsA P env fe s₀ (Model.asks m) Q := h
+
+theorem RunsA.asksIf {α : Type} {P env : Env} {fe : EnvV} {s₀ : RState} {b : Bool} {m : RM α} {Q : Store → α → Prop} (h1 : RunsA P env fe s₀.asked m Q) (h2 : RunsA P env fe s₀ m Q) :
+    RunsA P env fe s₀ (Model.asksIf b m) Q := by
+  cases b
+  · exact h2
+  · exact h1
 
 /-! ## Answer relations of the cone -/
 

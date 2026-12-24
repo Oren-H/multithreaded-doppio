@@ -77,15 +77,15 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.PiTele.co
   xcut (.loop 0 a.a.e coreWalkFuel)
   case pre =>
     refine ⟨hsp, ⟨hbx, hbp, h12, h13, h14', h15'⟩, hdf, hkept, ?_, ?_, hrep, hka, hroom, trivial, zx32 hdi he32, hle,
-      ConLecheX86.Prove.F11.WalkPureAux.lt_fuel he32, by omega, ?_, ?_⟩
+      ConLecheX86.Prove.F11.WalkPureAux.lt_fuel he32, by lia, ?_, ?_⟩
     · rw [← h14']; exact h14
     · rw [← h15']; exact h15
     · intro v σ' h; simpa using h
-    · rw [← hsp]; exact harea.guard (by omega)
+    · rw [← hsp]; exact harea.guard (by lia)
   case mem => exact hm
   case meas =>
     have := (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).isLt
-    omega
+    lia
 
 set_option maxHeartbeats 4000000 in
 theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.PiTele.code k) (a : IArgs T PT) (R : SepProp) (ra : Int64)
@@ -103,7 +103,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.PiTele.cod
   have hc32 : cur < 2 ^ 32 := ConLecheX86.F2.Prove.F7.LiveE.lt32 hwf2 hlc
   obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hlc
   have h1 := ConLecheX86.Prove.F11.WalkPureAux.one_le hwf hv
-  obtain ⟨F1, rfl⟩ : ∃ F1, F = F1 + 1 := ⟨F - 1, by omega⟩
+  obtain ⟨F1, rfl⟩ : ∃ F1, F = F1 + 1 := ⟨F - 1, by lia⟩
   have hT8 := tag8n (us := a.x.img.us) hdx (tag_v har hv)
   have hB' : s.regs.r15.toBitVec = a.B := by rw [hsaved.2.2.2.2.2, hB]
   have hBw : RdOK s.regs.r15.toBitVec (4 * a.x.img.us.length) := by rw [hB']; exact hka.1.2.1
@@ -111,7 +111,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.PiTele.cod
   have hlen := har.len
   have hj : s.regs.rdx.toBitVec.toNat + 3 ≤ a.x.img.us.length := by
     have h3 : cur + 3 ≤ a.x.img.us.length := ConLecheX86.F2.Prove.F7.viewE_span hrep.1 hv
-    omega
+    lia
   rw [show (piTeleC T).pre a t.noMem = KCells T.V a.S a.B a.x ∗ KnotWords a.S a.lim a.φ false ∗
     IbRoom a.S a.rb a.rt a.rl ∗ (emp ∗ emp) ∗ memRegion a.lo (t.regs.rsp.toBitVec.toNat - a.lo.toNat) from rfl]
   simp only [ConLecheX86.F2.Prove.F7.KCells, StoreCells2, emp_sepConj]
@@ -124,25 +124,25 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.PiTele.cod
     obtain ⟨⟨hlt, ht3⟩, hlb, hb3⟩ := ConLecheX86.Prove.F11.WalkPureAux.kids hwf hv
     have ht32 : t1 < 2 ^ 32 := ConLecheX86.F2.Prove.F7.LiveE.lt32 hwf2 hlt
     have hb32 : b < 2 ^ 32 := ConLecheX86.F2.Prove.F7.LiveE.lt32 hwf2 hlb
-    have hn64 : n + 1 < 2 ^ 64 := by unfold coreWalkFuel at hnF; omega
+    have hn64 : n + 1 < 2 ^ 64 := by unfold coreWalkFuel at hnF; lia
     have hb3' := hb3
     simp only [Handle] at hb3'
-    have hbF : @LT.lt Nat _ b (3 * F1) := by omega
-    have hbc : @LT.lt Nat _ b cur := by omega
+    have hbF : @LT.lt Nat _ b (3 * F1) := by lia
+    have hbc : @LT.lt Nat _ b cur := by lia
     xrun hk
     obtain ⟨hbx, hbp, h12, h13, h14', h15'⟩ := hsaved
     xcut (.loop (n + 1) b F1)
     case pre =>
       refine ⟨hsp, ⟨hbx, hbp, h12, h13, h14', h15'⟩, hdf, hkept, hS, hB, hrep, hka, hroom, ?_, ?_, hlb,
-        hbF, by omega, ?_, hstk⟩
+        hbF, by lia, ?_, hstk⟩
       · show (s.regs.rax.toBitVec + 1#64).toNat = n + 1
-        rw [BitVec.toNat_add, hax]; simp only [BitVec.toNat_ofNat]; omega
+        rw [BitVec.toNat_add, hax]; simp only [BitVec.toNat_ofNat]; lia
       · exact unit32n 2 hdx hf hb32
       · intro w σ' h
         have h2 := hdone (w.1 + 1, w.2) σ' (by
           rw [piTele_pi (I := T.I) hI hv]
           rw [RM.bind_ok h]; rfl)
-        rw [h2]; congr 3; omega
+        rw [h2]; congr 3; lia
     case mem =>
       rw [show (piTeleC T).pre a t.noMem = KCells T.V a.S a.B a.x ∗ KnotWords a.S a.lim a.φ false ∗
         IbRoom a.S a.rb a.rt a.rl ∗ (emp ∗ emp) ∗ memRegion a.lo (t.regs.rsp.toBitVec.toNat - a.lo.toNat) from rfl]
@@ -153,7 +153,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.PiTele.cod
   · have hne : Store.tagOf (.e v) ≠ 7 := by
       intro h; apply hpi; cases v <;> simp [Store.tagOf] at h ⊢
     have hT : BitVec.setWidth 8 (a.x.img.us.getD s.regs.rdx.toBitVec.toNat 0#32) ≠ 7#8 :=
-      ne8 hT8 7 ⟨hne, by cases v <;> simp only [Store.tagOf] <;> omega, by decide⟩
+      ne8 hT8 7 ⟨hne, by cases v <;> simp only [Store.tagOf] <;> lia, by decide⟩
     xrun hk
     case ht.h =>
       xend
@@ -173,7 +173,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.PiTele.cod
 theorem pt_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.PiTele.code k) :
     (piTeleC T).Meets 0 (Kraken.Labels.label! "ib_pi_tele") := by
   intro x R ra t hcall hargs hacc _
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cuts T x R ra t).runs_label
     (fun | .entry => r_entry T hk x R ra t | .loop n cur F => r_loop T hk x R ra t n cur F)

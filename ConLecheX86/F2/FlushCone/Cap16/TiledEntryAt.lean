@@ -47,10 +47,10 @@ theorem tiled_entry_cmAt (hrd : ConLecheX86.Link.Renum.ReaderLinks rd) (h1 : 1 �
   have hAW2 : M.arenaWords ≤ ConLecheX86.F2.Model.Layout.C_ARENA_WORDS := hR.words
   have hC2 : ConLecheX86.F2.Model.Layout.C_ARENA_WORDS = 2 ^ 32 := rfl
   have hC : ConLecheX86.Model.Layout.C_ARENA_WORDS = 2 ^ 32 := rfl
-  have hAW : M.arenaWords ≤ ConLecheX86.Model.Layout.C_ARENA_WORDS := by omega
+  have hAW : M.arenaWords ≤ ConLecheX86.Model.Layout.C_ARENA_WORDS := by lia
   have hle : σ.core.store.top ≤ scrBase σ.core.store.top := Nat.le_add_right _ _
-  have hlt : σ.core.store.top < 2 ^ 64 := by omega
-  have hslt : scrBase σ.core.store.top < 2 ^ 64 := by omega
+  have hlt : σ.core.store.top < 2 ^ 64 := by lia
+  have hslt : scrBase σ.core.store.top < 2 ^ 64 := by lia
   have hpt : (capViewCM F11 Front M Ln).pt (movedG F11 Front M Ln g wt).o = σ.core.store.top := by
     show (BitVec.ofNat 64 g.w.img.top).toNat = _
     rw [htop, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hlt]
@@ -73,15 +73,15 @@ theorem tiled_entry_cmAt (hrd : ConLecheX86.Link.Renum.ReaderLinks rd) (h1 : 1 �
     unfold ConLecheX86.F2.Prove.F9.FlushInst.scanW
     rw [hes, BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hetb]
     first
-      | omega
-      | exact Nat.mul_div_cancel_left _ (by omega)
+      | lia
+      | exact Nat.mul_div_cancel_left _ (by lia)
   have hEnv := hR.rep.2.2.1
-  have hA32 : M.arenaWords ≤ 2 ^ 32 := by omega
+  have hA32 : M.arenaWords ≤ 2 ^ 32 := by lia
   refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, rfl, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩
   · rw [hpt]; exact tiles_of_node_below (fun h _ => hnode h) hT0
   · rw [hpt]; exact hwf.top_pos
   · rw [hpt, hsb]; exact hle
-  · rw [hsb]; omega
+  · rw [hsb]; lia
   · rw [hsb]
     show scrBase σ.core.store.top ≤ M.arenaWords
     exact hok
@@ -102,8 +102,8 @@ theorem tiled_entry_cmAt (hrd : ConLecheX86.Link.Renum.ReaderLinks rd) (h1 : 1 �
   ·
     rw [hes, BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hetb]
     first
-      | omega
-      | exact Nat.le_of_eq (Nat.mul_div_cancel_left _ (by omega))
+      | lia
+      | exact Nat.le_of_eq (Nat.mul_div_cancel_left _ (by lia))
   ·
     exact hfit
   ·
@@ -133,7 +133,7 @@ theorem tiled_entry_cmAt (hrd : ConLecheX86.Link.Renum.ReaderLinks rd) (h1 : 1 �
       rw [ConLecheX86.F2.Prove.Cap16.StepFront.frontH_env_empty (C := knotCoreF2 L2 (knotBodiesF2 L2))
         (prep := Prep.prepH) (init := ini) hfr]
       rfl
-    rw [List.getElem?_eq_none (by omega)] at hoff
+    rw [List.getElem?_eq_none (by lia)] at hoff
     exact nomatch hoff
   ·
     have hae : (capViewCM F11 Front M Ln).ae (movedG F11 Front M Ln g wt).o
@@ -180,7 +180,7 @@ theorem tiled_entry_cmAt (hrd : ConLecheX86.Link.Renum.ReaderLinks rd) (h1 : 1 �
     show ConLecheX86.Model.Store.EdgeZAt _ (g.w.img.us ++ wt) _
     refine ConLecheX86.F2.Prove.F9.FlushInst.edgeZAt_of_below
       (ConLecheX86.Model.Store.TopEdgeZ2.edgeZAt hfp.2) (fun h _ => hnode h) ?_
-    rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_append_left (by omega)]
+    rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_append_left (by lia)]
   ·
     rw [hpt]
     have hfp : ConLecheX86.Model.Store.PadsOK2 σ.core.store g.w.img.us := hR.pads
@@ -192,7 +192,7 @@ theorem tiled_entry_cmAt (hrd : ConLecheX86.Link.Renum.ReaderLinks rd) (h1 : 1 �
       (ConLecheX86.Model.Store.PadsBelow.of_padsZero2N hfp.1 (Nat.le_refl _))
       (ConLecheX86.Model.Store.TopEdgeZ2.edgeZAt hfp.2) (fun h _ => hnode h) ?_
     intro u hu
-    rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_append_left (by omega)]
+    rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_append_left (by lia)]
   ·
     rw [hpt, hsb]
     refine ConLecheX86.Prove.Store.RoomAt.of_room ?_
@@ -207,7 +207,7 @@ theorem tiled_entry_cmAt (hrd : ConLecheX86.Link.Renum.ReaderLinks rd) (h1 : 1 �
       exact htie.arenaEnd_toNat hAW
     rw [hae]
     show σ.core.store.top + zoneU + 2 ≤ M.arenaWords
-    omega
+    lia
   ·
     rw [hpt]
     show g.w.img.fl ≤ _

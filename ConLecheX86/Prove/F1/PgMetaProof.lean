@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.Prove.F1.PgMetaRun
 import ConLecheX86.Prove.F1.PgSkipStr
 import ConLecheX86.Prove.F1.PgMetaText
@@ -15,7 +15,7 @@ variable [XHost]
 in any host program, meets `metaC` with reservation 48 whenever `ps_skip_ws` meets its contract: a return gives
 `rdx` = the byte after a JSON OBJECT that con-leche's `parseValue` reads from the cursor (no LF), the explicit
 stack's cells back; the other end is a give-up. -/
-theorem pg_meta_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version26.fn.pg_meta k)
+theorem pg_meta_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version29.fn.pg_meta k)
     (hws : SkipWs.skipWsC.Meets 0 (Kraken.Labels.label! "ps_skip_ws")) :
     metaC.Meets 48 (Kraken.Labels.label! "pg_meta") := by
   rw [← code_eq_text] at hk

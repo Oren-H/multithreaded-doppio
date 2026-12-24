@@ -42,15 +42,15 @@ theorem InRO.run {R : RO} {a : BitVec 64} {rec : List (BitVec 64)} (h : InRO R a
   obtain ⟨c, hc, o, rfl, hl, hr⟩ := h
   refine ⟨c, hc, o + i, ?_, ?_, ?_⟩
   · rw [BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  · simp only [List.length_take, List.length_drop]; omega
-  · have hmin : min L (rec.length - i) = L := by omega
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  · simp only [List.length_take, List.length_drop]; lia
+  · have hmin : min L (rec.length - i) = L := by lia
     simp only [List.length_take, List.length_drop, hmin]
     apply List.ext_getElem?
     intro k
     simp only [List.getElem?_take, List.getElem?_drop]
     by_cases hk : k < L
-    · have hk2 : i + k < rec.length := by omega
+    · have hk2 : i + k < rec.length := by lia
       have e : rec[i + k]? = c.2[o + (i + k)]? := by
         conv => lhs; rw [hr]
         simp only [List.getElem?_take, List.getElem?_drop, hk2, ↓reduceIte]
@@ -66,7 +66,7 @@ theorem ROAcc.rd {R : RO} (hR : ROAcc R) {a : BitVec 64} {rec : List (BitVec 64)
     obtain ⟨c', hc', o, rfl, hl, hr⟩ := h
     simp only [ROAcc] at hR
     rcases List.mem_cons.mp hc' with rfl | hc'
-    · exact hR.1.sub (8 * o) (8 * rec.length) (by omega)
+    · exact hR.1.sub (8 * o) (8 * rec.length) (by lia)
     · exact ih hR.2 ⟨c', hc', o, rfl, hl, hr⟩
 
 omit [XHost] in
@@ -88,7 +88,7 @@ theorem and4_eq_zero (X : BitVec 32) : (X &&& 4#32 = 0#32) ↔ X.getLsbD 2 = fal
     · subst hi2; rw [h]; rfl
     · have : (4#32).getLsbD i = false := by
         rw [BitVec.getLsbD_ofNat, show (4:Nat) = 2^2 from rfl, Nat.testBit_two_pow]
-        simp only [Bool.and_eq_false_iff, decide_eq_false_iff_not]; right; omega
+        simp only [Bool.and_eq_false_iff, decide_eq_false_iff_not]; right; lia
       rw [this, Bool.and_false]
 
 omit [XHost] in
@@ -105,23 +105,23 @@ theorem and1_eq_zero (X : BitVec 32) : (X &&& 1#32 = 0#32) ↔ X.getLsbD 0 = fal
     · subst hi0; rw [h]; rfl
     · have : (1#32).getLsbD i = false := by
         rw [BitVec.getLsbD_ofNat, show (1:Nat) = 2^0 from rfl, Nat.testBit_two_pow]
-        simp only [Bool.and_eq_false_iff, decide_eq_false_iff_not]; right; omega
+        simp only [Bool.and_eq_false_iff, decide_eq_false_iff_not]; right; lia
       rw [this, Bool.and_false]
 
 omit [XHost] in
 theorem subN {T : BitVec 64} {n : Nat} (h : n ≤ T.toNat) : (T - BitVec.ofNat 64 n).toNat = T.toNat - n := by
   have := T.isLt
-  rw [BitVec.toNat_sub, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega : n < 2 ^ 64)]; omega
+  rw [BitVec.toNat_sub, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia : n < 2 ^ 64)]; lia
 
 omit [XHost] in
 theorem subsub {T : BitVec 64} {a b : Nat} (h : a + b ≤ T.toNat) :
     T - BitVec.ofNat 64 a - BitVec.ofNat 64 b = T - BitVec.ofNat 64 (a + b) := by
   apply BitVec.eq_of_toNat_eq
-  rw [subN (by rw [subN (by omega)]; omega), subN (by omega), subN h]; omega
+  rw [subN (by rw [subN (by lia)]; lia), subN (by lia), subN h]; lia
 
 omit [XHost] in
 theorem addN {r : BitVec 64} {n : Nat} (h : r.toNat + n < 2 ^ 64) : (r + BitVec.ofNat 64 n).toNat = r.toNat + n := by
-  rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega : n < 2 ^ 64)]; omega
+  rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia : n < 2 ^ 64)]; lia
 
 omit [XHost] in
 /-- The function's five frame words at the top of the stack area. -/
@@ -129,15 +129,15 @@ theorem split40 {lo T : BitVec 64} (h : lo.toNat + 40 ≤ T.toNat) :
     memRegion lo (T.toNat - lo.toNat) = memRegion (T - 8#64) 8 ∗ memRegion (T - 16#64) 8 ∗
       memRegion (T - 24#64) 8 ∗ memRegion (T - 32#64) 8 ∗ memRegion (T - 40#64) 8 ∗
       memRegion lo ((T - 40#64).toNat - lo.toNat) := by
-  have e1 : T - 8#64 - 8#64 = T - 16#64 := subsub (a := 8) (b := 8) (by omega)
-  have e2 : T - 16#64 - 8#64 = T - 24#64 := subsub (a := 16) (b := 8) (by omega)
-  have e3 : T - 24#64 - 8#64 = T - 32#64 := subsub (a := 24) (b := 8) (by omega)
-  have e4 : T - 32#64 - 8#64 = T - 40#64 := subsub (a := 32) (b := 8) (by omega)
-  rw [ConLecheX86.Prove.Lvl.Zeroness.split8 (by omega),
-    ConLecheX86.Prove.Lvl.Zeroness.split8 (r := T - 8#64) (by rw [subN (by omega)]; omega), e1,
-    ConLecheX86.Prove.Lvl.Zeroness.split8 (r := T - 16#64) (by rw [subN (by omega)]; omega), e2,
-    ConLecheX86.Prove.Lvl.Zeroness.split8 (r := T - 24#64) (by rw [subN (by omega)]; omega), e3,
-    ConLecheX86.Prove.Lvl.Zeroness.split8 (r := T - 32#64) (by rw [subN (by omega)]; omega), e4]
+  have e1 : T - 8#64 - 8#64 = T - 16#64 := subsub (a := 8) (b := 8) (by lia)
+  have e2 : T - 16#64 - 8#64 = T - 24#64 := subsub (a := 16) (b := 8) (by lia)
+  have e3 : T - 24#64 - 8#64 = T - 32#64 := subsub (a := 24) (b := 8) (by lia)
+  have e4 : T - 32#64 - 8#64 = T - 40#64 := subsub (a := 32) (b := 8) (by lia)
+  rw [ConLecheX86.Prove.Lvl.Zeroness.split8 (by lia),
+    ConLecheX86.Prove.Lvl.Zeroness.split8 (r := T - 8#64) (by rw [subN (by lia)]; lia), e1,
+    ConLecheX86.Prove.Lvl.Zeroness.split8 (r := T - 16#64) (by rw [subN (by lia)]; lia), e2,
+    ConLecheX86.Prove.Lvl.Zeroness.split8 (r := T - 24#64) (by rw [subN (by lia)]; lia), e3,
+    ConLecheX86.Prove.Lvl.Zeroness.split8 (r := T - 32#64) (by rw [subN (by lia)]; lia), e4]
 
 /-! ## The cuts -/
 
@@ -237,9 +237,9 @@ theorem frame_eqs {r T : BitVec 64} (h : r.toNat + 40 = T.toNat) :
   have hT := T.isLt
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> apply BitVec.eq_of_toNat_eq <;>
     first
-    | (rw [subN (by omega), addN (by omega)]; omega)
-    | (rw [subN (by omega)]; omega)
-    | (rw [addN (by omega)]; omega)
+    | (rw [subN (by lia), addN (by lia)]; lia)
+    | (rw [subN (by lia)]; lia)
+    | (rw [addN (by lia)]; lia)
 
 /-- A return of `ib_stream_k_check` (after the epilogue at `r = T - 40`): what the contract's outcome asks. -/
 theorem kc_ret {V : ShapeV} {x : KcArgs} {shw ow : List (BitVec 64)} {R : SepProp} {ra : Int64}
@@ -303,7 +303,7 @@ theorem nr_mem {x : KcArgs} {shw ow : List (BitVec 64)} {R : SepProp} {ra : Int6
                   ((s.regs.rdi.toBitVec ↦₆₄ᵣ* shw) ∗ (x.o ↦₆₄ᵣ* ow)) ∗ (ROCells x.R ∗ R)) :
     KMem x shw ow R ra t s2 m := by
   obtain ⟨e8, e16, e24, e32, -, eT⟩ := frame_eqs (r := s.regs.rsp.toBitVec - 40#64) (T := s.regs.rsp.toBitVec)
-    (by rw [subN h40]; omega)
+    (by rw [subN h40]; lia)
   obtain ⟨hbx, hbp, h12, h13, -, -⟩ := hsaved
   unfold KMem
   rw [hr, ← e8, ← e16, ← e24, ← e32, ← eT]
@@ -356,7 +356,7 @@ theorem good_succ {x : KcArgs} {j : Nat} (hg : Good x j) (hj1 : j < x.rcs.length
 
 omit [XHost] in
 theorem dec_toNat {v : BitVec 64} (h : 0 < v.toNat) : (v - 1#64).toNat = v.toNat - 1 := by
-  have := v.isLt; rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
+  have := v.isLt; rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; lia
 
 /-- The loop's registers after one more pair. -/
 theorem loop_next {V : ShapeV} {x : KcArgs} {shw ow : List (BitVec 64)} {t s s3 : MachineData}
@@ -374,12 +374,12 @@ theorem loop_next {V : ShapeV} {x : KcArgs} {shw ow : List (BitVec 64)} {t s s3 
     rcases Nat.eq_zero_or_pos (s.regs.r12.toBitVec - 1#64).toNat with h | h
     · exact absurd (BitVec.eq_of_toNat_eq (by simpa using h)) this
     · exact h
-  have hj3 : jOf x s3 = jOf x s + 1 := by simp only [jOf, h12, hr1]; omega
-  refine ⟨hB, h13, by rw [h12]; exact hpos1, by rw [h12, hr1]; omega, ?_, ?_, by rw [hj3]; exact hg⟩
+  have hj3 : jOf x s3 = jOf x s + 1 := by simp only [jOf, h12, hr1]; lia
+  refine ⟨hB, h13, by rw [h12]; exact hpos1, by rw [h12, hr1]; lia, ?_, ?_, by rw [hj3]; exact hg⟩
   · rw [hbx3, hj3, hbx, BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
   · rw [hbp3, hj3, hbp, BitVec.add_assoc]; congr 1; apply BitVec.eq_of_toNat_eq
-    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
 
 omit [XHost] in
 /-- The last pair passed: the model returns `()`. -/
@@ -388,10 +388,10 @@ theorem done_kok {x : KcArgs} {s : MachineData} (hz : s.regs.r12.toBitVec - 1#64
     ∀ i (h1 : i < x.rcs.length) (h2 : i < x.gs.length), PairOK x.p x.rcs[i] x.gs[i] := by
   have hr1 := dec_toNat hpos
   rw [hz] at hr1
-  have h1 : s.regs.r12.toBitVec.toNat = 1 := by simp only [BitVec.toNat_zero] at hr1; omega
+  have h1 : s.regs.r12.toBitVec.toNat = 1 := by simp only [BitVec.toNat_zero] at hr1; lia
   intro i h1' h2'
   refine hg i h1' h2' ?_
-  simp only [jOf, nOf] at *; omega
+  simp only [jOf, nOf] at *; lia
 
 /-! ## The regions -/
 
@@ -404,7 +404,7 @@ theorem r_done {k : Nat} (hk : XInfixAt StreamKCheckCode.code k) (V : ShapeV) (x
   unfold KMem at hmem ⊢
   xrun hk
   xend
-  exact kc_ret (r := s.regs.rsp.toBitVec) hT (by omega) rfl hdf ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept hkin hres hm
+  exact kc_ret (r := s.regs.rsp.toBitVec) hT (by lia) rfl hdf ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept hkin hres hm
 
 set_option maxHeartbeats 4000000 in
 theorem r_entry {k : Nat} (hk : XInfixAt StreamKCheckCode.code k) (V : ShapeV) (x : KcArgs)
@@ -415,8 +415,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt StreamKCheckCode.code k) (V : ShapeV) (
   have hkin' := hkin
   obtain ⟨hsh, hshl, hnr, hnoR, hrs, ho, hol, hon, htm⟩ := hkin'
   have hT := s.regs.rsp.toBitVec.isLt
-  have h40 : x.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat := by omega
-  have ⟨hr40, hw40⟩ := StackArea.guard (slack := 40) hsa (by omega)
+  have h40 : x.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat := by lia
+  have ⟨hr40, hw40⟩ := StackArea.guard (slack := 40) hsa (by lia)
   have hrsh : RdOK x.sh (8 * shw.length) := ROAcc.rd hroa hsh
   have hro : RdOK x.o (8 * ow.length) := ROAcc.rd hroa ho
   have hrdi : RdOK s.regs.rdi.toBitVec (8 * shw.length) := by rw [hdi]; exact hrsh
@@ -443,27 +443,27 @@ theorem r_entry {k : Nat} (hk : XInfixAt StreamKCheckCode.code k) (V : ShapeV) (
     · refine ⟨?_, hdi, hsi, by rw [hv]; rfl⟩
       unfold Base
       exact ⟨hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, hdf, hkept, hkin, hok, hvin, by rw [hsp']; exact hlo,
-        by rw [hsp']; exact hal, hroa, hva, by rw [hsp']; exact hsa, by rw [hsp', subN (by omega)]; omega, hr40,
+        by rw [hsp']; exact hal, hroa, hva, by rw [hsp']; exact hsa, by rw [hsp', subN (by lia)]; lia, hr40,
         hrsh, hro⟩
-    · exact nr_mem hsaved hdi (by omega) rfl hm
+    · exact nr_mem hsaved hdi (by lia) rfl hm
   ·
     have hv : x.p.noRules = false := nr_v1 hnoR (by assumption) (by assumption)
     xcut .nr
     · refine ⟨?_, hdi, hsi, by rw [hv]; rfl⟩
       unfold Base
       exact ⟨hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, hdf, hkept, hkin, hok, hvin, by rw [hsp']; exact hlo,
-        by rw [hsp']; exact hal, hroa, hva, by rw [hsp']; exact hsa, by rw [hsp', subN (by omega)]; omega, hr40,
+        by rw [hsp']; exact hal, hroa, hva, by rw [hsp']; exact hsa, by rw [hsp', subN (by lia)]; lia, hr40,
         hrsh, hro⟩
-    · exact nr_mem hsaved hdi (by omega) rfl hm
+    · exact nr_mem hsaved hdi (by lia) rfl hm
   ·
     have hv : x.p.noRules = true := nr_v2 hnoR (by assumption) (by assumption)
     xcut .nr
     · refine ⟨?_, hdi, hsi, by rw [hv]; rfl⟩
       unfold Base
       exact ⟨hsaved.2.2.2.2.1, hsaved.2.2.2.2.2, hdf, hkept, hkin, hok, hvin, by rw [hsp']; exact hlo,
-        by rw [hsp']; exact hal, hroa, hva, by rw [hsp']; exact hsa, by rw [hsp', subN (by omega)]; omega, hr40,
+        by rw [hsp']; exact hal, hroa, hva, by rw [hsp']; exact hsa, by rw [hsp', subN (by lia)]; lia, hr40,
         hrsh, hro⟩
-    · exact nr_mem hsaved hdi (by omega) rfl hm
+    · exact nr_mem hsaved hdi (by lia) rfl hm
 
 set_option maxHeartbeats 4000000 in
 theorem r_nr {k : Nat} (hk : XInfixAt StreamKCheckCode.code k) (V : ShapeV) (x : KcArgs)
@@ -480,24 +480,24 @@ theorem r_nr {k : Nat} (hk : XInfixAt StreamKCheckCode.code k) (V : ShapeV) (x :
     ⟨h14, h15, hdf, hkept, hkin, hok, hvin, hlo, hal, hroa, hva, hsa, hT, hrS, hrsh, hro⟩
   have hrdi : RdOK s.regs.rdi.toBitVec (8 * shw.length) := by rw [hdi]; exact hrsh
   have hrsi : RdOK s.regs.rsi.toBitVec (8 * ow.length) := by rw [hsi]; exact hro
-  have hol1 : 0 < ow.length := by omega
+  have hol1 : 0 < ow.length := by lia
   have hn32 : x.rcs.length < 2 ^ 32 := by rw [← hnr]; exact BitVec.isLt _
   have hr12 : (BitVec.setWidth 64 (BitVec.setWidth 32 (shw.getD 1 0#64 >>> 0))).toNat = x.rcs.length := by
-    rw [BitVec.ushiftRight_zero, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by omega)]; exact hnr
+    rw [BitVec.ushiftRight_zero, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by lia)]; exact hnr
   have hon' : (ow.getD 0 0#64).toNat = x.gs.length := hon
   xrun hk
   ·
     have hle := ‹(ow.getD 0 0#64).ult (BitVec.setWidth 64 (BitVec.setWidth 32 (shw.getD 1 0#64 >>> 0))) = false›
     simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt, hr12, hon'] at hle
     xcut .min
-    · exact ⟨hB.mono rfl rfl hdf ⟨rfl, rfl, rfl, rfl⟩ rfl, h13, by rw [hr12]; simp only [nOf]; omega, rfl,
+    · exact ⟨hB.mono rfl rfl hdf ⟨rfl, rfl, rfl, rfl⟩ rfl, h13, by rw [hr12]; simp only [nOf]; lia, rfl,
         by rw [hsi]⟩
     · unfold KMem; rw [hdi, hsi] at hm; exact hm
   ·
     have hlt := ‹(ow.getD 0 0#64).ult (BitVec.setWidth 64 (BitVec.setWidth 32 (shw.getD 1 0#64 >>> 0))) = true›
     simp only [BitVec.ult, decide_eq_true_eq, hr12, hon'] at hlt
     xcut .min
-    · exact ⟨hB.mono rfl rfl hdf ⟨rfl, rfl, rfl, rfl⟩ rfl, h13, by rw [hon']; simp only [nOf]; omega, rfl,
+    · exact ⟨hB.mono rfl rfl hdf ⟨rfl, rfl, rfl, rfl⟩ rfl, h13, by rw [hon']; simp only [nOf]; lia, rfl,
         by rw [hsi]⟩
     · unfold KMem; rw [hdi, hsi] at hm; exact hm
 
@@ -515,7 +515,7 @@ theorem r_min {k : Nat} (hk : XInfixAt StreamKCheckCode.code k) (V : ShapeV) (x 
     have hn : nOf x = 0 := by rw [← hr12, hz]; rfl
     xcut .done
     · refine ⟨hB.mono rfl rfl hdf ⟨rfl, rfl, rfl, rfl⟩ rfl, kok_of (fun i h1 h2 => ?_)⟩
-      simp only [nOf] at hn; omega
+      simp only [nOf] at hn; lia
     · unfold KMem; exact hm
   ·
     have hne : (s.regs.r12.toBitVec == 0#64) = false := by assumption
@@ -524,16 +524,16 @@ theorem r_min {k : Nat} (hk : XInfixAt StreamKCheckCode.code k) (V : ShapeV) (x 
       rcases Nat.eq_zero_or_pos s.regs.r12.toBitVec.toNat with h | h
       · exact absurd (BitVec.eq_of_toNat_eq (by simpa using h)) this
       · exact h
-    have hj : jOf x s = 0 := by simp only [jOf]; omega
+    have hj : jOf x s = 0 := by simp only [jOf]; lia
     xcut .loop
     · unfold LoopRegs
       refine ⟨hB.mono rfl rfl hdf ⟨rfl, rfl, rfl, rfl⟩ rfl, h13, hpos,
-        by show s.regs.r12.toBitVec.toNat ≤ _; omega, ?_, ?_, ?_⟩
+        by show s.regs.r12.toBitVec.toNat ≤ _; lia, ?_, ?_, ?_⟩
       · show s.regs.rbx.toBitVec = _; rw [hj, hbx]; simp
       · show s.regs.rbp.toBitVec = _; rw [hj, hbp]
-      · intro i _ _ h; rw [hj] at h; omega
+      · intro i _ _ h; rw [hj] at h; lia
     · unfold KMem; exact hm
-    · have := s.regs.r12.toBitVec.isLt; omega
+    · have := s.regs.r12.toBitVec.isLt; lia
 
 set_option maxHeartbeats 4000000 in
 theorem r_loop {k : Nat} (hk : XInfixAt StreamKCheckCode.code k) (V : ShapeV) (x : KcArgs)
@@ -545,7 +545,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt StreamKCheckCode.code k) (V : ShapeV) (x
   obtain ⟨h14, h15, hdf, hkept, hkin, hok, hvin, hlo, hal, hroa, hva, hsa, hT, hrS, hrsh, hro⟩ := hB'
   have hkin' := hkin
   obtain ⟨hsh, hshl, hnr, hnoR, hrs, ho, hol, hon, htm⟩ := hkin'
-  have hj : jOf x s < x.rcs.length := by simp only [jOf, nOf] at *; omega
+  have hj : jOf x s < x.rcs.length := by simp only [jOf, nOf] at *; lia
   obtain ⟨e, he, hel, hnru, hisk⟩ := hrs _ hj
   rw [← hbx] at he
   have hre : RdOK s.regs.rbx.toBitVec (8 * e.length) := ROAcc.rd hroa he
@@ -575,7 +575,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt StreamKCheckCode.code k) (V : ShapeV) (x
       refine SepProp.Satisfies.mono (sw (G := ?G) ?a (ro_give he) ?b) hm
       case a => xent
       case b => xent
-    · omega
+    · lia
   ·
     xend
     exact Or.inr ⟨⟨GiveUp.reject, h14, h15, hdf, hkept⟩, ConLecheX86.Prove.Lvl.Zeroness.any_of (by xent) hm⟩
@@ -594,7 +594,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt StreamKCheckCode.code k) (V : ShapeV) (x
       refine SepProp.Satisfies.mono (sw (G := ?G) ?a (ro_give he) ?b) hm
       case a => xent
       case b => xent
-    · omega
+    · lia
 
 set_option maxHeartbeats 8000000 in
 theorem r_k {k : Nat} (hk : XInfixAt StreamKCheckCode.code k) (V : ShapeV)
@@ -607,17 +607,17 @@ theorem r_k {k : Nat} (hk : XInfixAt StreamKCheckCode.code k) (V : ShapeV)
   obtain ⟨h14, h15, hdf, hkept, hkin, hok, hvin, hlo, hal, hroa, hva, hsa, hT, hrS, hrsh, hro⟩ := hB'
   have hkin' := hkin
   obtain ⟨hsh, hshl, hnr, hnoR, hrs, ho, hol, hon, htm⟩ := hkin'
-  have hj : jOf x s < x.rcs.length := by simp only [jOf, nOf] at *; omega
-  have hjg : jOf x s < x.gs.length := by simp only [jOf, nOf] at *; omega
+  have hj : jOf x s < x.rcs.length := by simp only [jOf, nOf] at *; lia
+  have hjg : jOf x s < x.gs.length := by simp only [jOf, nOf] at *; lia
   obtain ⟨e, he, hel, hnru, hisk⟩ := hrs _ hj
   rw [← hbx] at he
   have hre : RdOK s.regs.rbx.toBitVec (8 * e.length) := ROAcc.rd hroa he
   simp only [rsWords] at hel
   have hoe : InRO x.R s.regs.rbp.toBitVec ((ow.drop (1 + 4 * jOf x s)).take 4) := by
-    rw [hbp, show 8 + 32 * jOf x s = 8 * (1 + 4 * jOf x s) by omega]
-    exact InRO.run ho _ _ (by omega)
+    rw [hbp, show 8 + 32 * jOf x s = 8 * (1 + 4 * jOf x s) by lia]
+    exact InRO.run ho _ _ (by lia)
   have hoel : ((ow.drop (1 + 4 * jOf x s)).take 4).length = 4 := by
-    simp only [List.length_take, List.length_drop]; omega
+    simp only [List.length_take, List.length_drop]; lia
   have hrbp : RdOK s.regs.rbp.toBitVec (8 * ((ow.drop (1 + 4 * jOf x s)).take 4).length) := ROAcc.rd hroa hoe
   unfold KMem at hmem ⊢
   refine X86WP.wpS_conseq (M' := SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ x.sh) ∗
@@ -642,12 +642,12 @@ theorem r_k {k : Nat} (hk : XInfixAt StreamKCheckCode.code k) (V : ShapeV)
     refine ⟨?_, ?_, hvin.1, hvin.2⟩
     · exact entails_trans (ro_take htw) (entails_trans (sepConj_mono_left (ro_take hcw)) (by xent))
     · exact entails_trans (by xent) (entails_trans (sepConj_mono_left (ro_give htw)) (ro_give hcw))
-  have hT8 : 8 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have hT8 : 8 ≤ s.regs.rsp.toBitVec.toNat := by lia
   have hsub8 : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := subN hT8
   have hsa8 : StackArea x.lo (s.regs.rsp.toBitVec - 8#64) := by
-    have h48 := StackArea.below (n := 48) hsa (by omega)
+    have h48 := StackArea.below (n := 48) hsa (by lia)
     have e48 : t.regs.rsp.toBitVec - BitVec.ofNat 64 48 = s.regs.rsp.toBitVec - 8#64 := by
-      apply BitVec.eq_of_toNat_eq; rw [subN (by omega), subN hT8]; omega
+      apply BitVec.eq_of_toNat_eq; rw [subN (by lia), subN hT8]; lia
     rwa [e48] at h48
   xrun hk
   xcallHe hrk with (⟨x.p, (x.gs[jOf x s]).2.1, x.sh, ow.getD (1 + 4 * jOf x s + 2) 0#64, tw, cw,
@@ -655,22 +655,22 @@ theorem r_k {k : Nat} (hk : XInfixAt StreamKCheckCode.code k) (V : ShapeV)
   case hd => decide
   case hmem =>
     simp only [rkC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    rw [memRegion_zero, ConLecheX86.Prove.Lvl.Zeroness.split8 (r := s.regs.rsp.toBitVec) (by omega)]
+    rw [memRegion_zero, ConLecheX86.Prove.Lvl.Zeroness.split8 (r := s.regs.rsp.toBitVec) (by lia)]
     rw [show (s.regs.rsp.toBitVec - 8 : BitVec 64) = s.regs.rsp.toBitVec - 8#64 from rfl]
     xent
-  case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; omega
+  case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; lia
   case hdf => exact hdf
   case hargs =>
     simp only [rkC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     refine ⟨trivial, oe_getD _ _, htwl, htmm, htmn, hcsnf, hok, hspl, ?_⟩
     show x.lo.toNat + 16 + V.need ≤ (s.regs.rsp.toBitVec - 8#64).toNat
-    rw [hsub8]; omega
+    rw [hsub8]; lia
   case hacc =>
     simp only [rkC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     exact ⟨hva, hrtw, hrcw, hsa8⟩
   case hstk =>
     show StackAt 0 (s.regs.rsp.toBitVec - 8#64)
-    exact StackArea.guard (slack := 0) hsa8 (by omega)
+    exact StackArea.guard (slack := 0) hsa8 (by lia)
   case hend =>
     intro ra' a' s' hends hm'
     exact Runs.done (Or.inl (Or.inr ⟨GiveUpAt.trans hends h14 h15 hkept,
@@ -679,7 +679,7 @@ theorem r_k {k : Nat} (hk : XInfixAt StreamKCheckCode.code k) (V : ShapeV)
     intro s' hres
     simp only [rkC, afterCall, MachineData.noMem] at hres
     simp only [rkC, MachineData.noMem]
-    have hTk : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by omega
+    have hTk : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by lia
     xrun hk
     ·
       xend
@@ -693,7 +693,7 @@ theorem r_k {k : Nat} (hk : XInfixAt StreamKCheckCode.code k) (V : ShapeV)
       · exact loop_next (hB.mono rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl) h13 rfl rfl rfl hpos hne hle hbx hbp hg1
       · unfold KMem; dsimp only; exact k_back he hoe hTk hm
       · show 2 * (s.regs.r12.toBitVec - 1#64).toNat + 1 < _
-        rw [dec_toNat hpos]; omega
+        rw [dec_toNat hpos]; lia
     ·
       have heq := ‹BitVec.setWidth 32 s'.regs.rax.toBitVec = BitVec.setWidth 32 (e.getD 5 0#64 >>> 0)›
       have hz := ‹s.regs.r12.toBitVec - 1#64 = 0#64›
@@ -702,7 +702,7 @@ theorem r_k {k : Nat} (hk : XInfixAt StreamKCheckCode.code k) (V : ShapeV)
       xcut .done
       · exact ⟨hB.mono rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, kok_of (done_kok hz hpos hle hg1)⟩
       · unfold KMem; dsimp only; exact k_back he hoe hTk hm
-      · omega
+      · lia
 
 /-! ## The theorems -/
 

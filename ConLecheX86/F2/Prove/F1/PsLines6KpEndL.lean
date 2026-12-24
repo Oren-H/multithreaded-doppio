@@ -36,8 +36,8 @@ theorem kp_lam {k : Nat} (hk : XInfixAt lcode k) (LG : LGT) (hLG : LGKeep LG)
   obtain ⟨h0, hT, ⟨hwP, hnl, hdx⟩, hv3, hdi, ⟨hwD, hax⟩, hcT, hcB⟩ := hpre
   have h14 : s.regs.r14 = t.regs.r14 := h0.core.2.2.1
   have hLA : LinesAt x.ls x.L := h0.core.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  have h10 := h0.r10n (by omega) (by omega)
-  have hrm := in_bytes hLA h0.lt (win_prefix hLA h0.lt hnl hwP) (show 64 ≤ 64 by omega)
+  have h10 := h0.r10n (by lia) (by lia)
+  have hrm := in_bytes hLA h0.lt (win_prefix hLA h0.lt hnl hwP) (show 64 ≤ 64 by lia)
   have m1 := kt_rd (dc := dc) (x := x) (R := R) (ra := ra) (t := t) (q := qSt (q.ahead p.exprs.size mk) c0 t0) (g := g) (r := s.regs.rsp.toBitVec)
     (w := BitVec.ofInt 32 ((n : Int) - 8)) (v := tailW n) (congrArg _ h14) 2425240 4189022105632443005#64
   have k1 := kt_ok hA.2.1 2425240
@@ -54,17 +54,17 @@ theorem kp_lam {k : Nat} (hk : XInfixAt lcode k) (LG : LGT) (hLG : LGKeep LG)
   rename_i hc
   rw [hax] at hc
   have hw8 : Win (bytesU x.L) (off x.ls j + P.length + 7 + n) ((kEnd1 ++ [10]) ++ kLamW) :=
-    win_cmp (w := .W64) (n := 8) (by omega) rfl rfl hc (by decide)
-  obtain ⟨hoff, hl, nm, hL⟩ := pi_whole h0 (by omega) (by omega) hT hnl hwP hwD (win_pre hw8) hv3 (h0.cov hcT) (h0.cov hcB)
+    win_cmp (w := .W64) (n := 8) (by lia) rfl rfl hc (by decide)
+  obtain ⟨hoff, hl, nm, hL⟩ := pi_whole h0 (by lia) (by lia) hT hnl hwP hwD (win_pre hw8) hv3 (h0.cov hcT) (h0.cov hcB)
   have hnx : j + 1 < x.ls.length ∧ Win (bytesU x.L) (off x.ls (j + 1)) kLamW := by
     refine ⟨h0.goes_on hoff hl, ?_⟩
     have h := win_drop2 hw8
     rwa [show off x.ls j + P.length + 7 + n + (kEnd1 ++ [(10 : UInt8)]).length = off x.ls (j + 1) by
-      rw [hoff, show (kEnd1 ++ [(10 : UInt8)]).length = 2 from rfl]; omega] at h
+      rw [hoff, show (kEnd1 ++ [(10 : UInt8)]).length = 2 from rfl]; lia] at h
   have hbx : s.regs.rdx.toBitVec + s.regs.r10.toBitVec + 41#64 = lpAt x j (P.length + n + 9) :=
-    (end_adr (c := 41) hdx h10 (by omega)).trans (lpAt_eq (by omega))
+    (end_adr (c := 41) hdx h10 (by lia)).trans (lpAt_eq (by lia))
   xstep 1
-  refine lmP_next hLG hV (hL _ hdi hbx rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl rfl) (by omega) hnx hA.1 fun s' p' q2 e1 e2 hon hwr => ?_
+  refine lmP_next hLG hV (hL _ hdi hbx rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl rfl rfl rfl rfl rfl) (by lia) hnx hA.1 fun s' p' q2 e1 e2 hon hwr => ?_
   have m2 := ends_rd (dc := dc) (x := x) (R := KtCells t.regs.r14.toBitVec ∗ R) (ra := ra) (t := t) (q := qSt q2 c0 t0) (g := g) (r := s.regs.rsp.toBitVec)
     (w := BitVec.ofInt 32 ((n : Int) - 8)) (v := tailW n) (S := s'.regs.r14.toBitVec) (congrArg _ e2)
   have k2 := lp_rd hA.1 2425104 8 (by decide) (by decide)

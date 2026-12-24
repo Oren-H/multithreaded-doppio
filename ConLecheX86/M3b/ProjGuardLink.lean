@@ -178,7 +178,7 @@ theorem pg_inP_bvar {w d j : Nat} :
   · next hc =>
     rw [Expr.bvarB_eq] at hc
     simp only [Expr.bvarBound] at hc
-    have : ¬ d ≤ j := by omega
+    have : ¬ d ≤ j := by lia
     simp [this]
   · rfl
 
@@ -206,7 +206,7 @@ theorem pg_inP_lam {w d : Nat} {T B : Expr} :
     simp only [Expr.bvarBound] at hc
     have h1 := Nat.max_le.mp hc
     rw [Expr.hasLooseBVarInP_cut (by rw [Expr.bvarB_eq]; exact h1.1),
-      Expr.hasLooseBVarInP_cut (by rw [Expr.bvarB_eq]; omega)]
+      Expr.hasLooseBVarInP_cut (by rw [Expr.bvarB_eq]; lia)]
     rfl
   · rfl
 
@@ -220,7 +220,7 @@ theorem pg_inP_forallE {w d : Nat} {T B : Expr} :
     simp only [Expr.bvarBound] at hc
     have h1 := Nat.max_le.mp hc
     rw [Expr.hasLooseBVarInP_cut (by rw [Expr.bvarB_eq]; exact h1.1),
-      Expr.hasLooseBVarInP_cut (by rw [Expr.bvarB_eq]; omega)]
+      Expr.hasLooseBVarInP_cut (by rw [Expr.bvarB_eq]; lia)]
     rfl
   · rfl
 
@@ -237,7 +237,7 @@ theorem pg_inP_letE {w d : Nat} {T V B : Expr} :
     have h2 := Nat.max_le.mp h1.1
     rw [Expr.hasLooseBVarInP_cut (by rw [Expr.bvarB_eq]; exact h2.1),
       Expr.hasLooseBVarInP_cut (by rw [Expr.bvarB_eq]; exact h2.2),
-      Expr.hasLooseBVarInP_cut (by rw [Expr.bvarB_eq]; omega)]
+      Expr.hasLooseBVarInP_cut (by rw [Expr.bvarB_eq]; lia)]
     rfl
   · rfl
 
@@ -447,7 +447,7 @@ theorem pg_openPisH_runs (henv : EnvWF env) {Q : Prop} {cont : List H → H → 
       · rcases List.mem_cons.1 hx with rfl | hx
         · simp only [Expr.WScoped]; exact ⟨Nat.lt_succ_self d, hwt⟩
         · exact (hA x hx).mono (Nat.le_succ d)
-      · rw [show d + 1 + n = d + (n + 1) by omega] at h3 h5
+      · rw [show d + 1 + n = d + (n + 1) by lia] at h3 h5
         refine hc s acc' ACC' r R (.fvar d (Expr.instantiateListC DOM ACC 0) :: FVS) h1 h2 h3 h4 h5 ?_
         simp only [openPisRawGoC, h6]
     · exact Runs.failE'
@@ -547,14 +547,14 @@ theorem pg_guardRowsH_runs (henv : EnvWF env) {Q : Prop} {cont : List H → RM U
         refine pg_guardRowsH_runs henv k hs₂ (ProjH.mapDecE_ext hx₂ (hO.keepMap hs.wf hr' hR')) (fun x hx => (hR' x hx).mono (Nat.le_succ d)) hb'
           (Expr.WScoped.instantiate1 hE.1 0 hE.2) (fun s l L h1 h2 h3 h4 => ?_)
         obtain ⟨G, h5, h6⟩ := h4
-        rw [show d + 1 + k = d + (k + 1) by omega] at h3
+        rw [show d + 1 + k = d + (k + 1) by lia] at h3
         refine hc s l L h1 h2 h3 ⟨(d, DOM) :: G, ?_, ?_⟩
         · simp only [projGuardRowsGoC, hu, ite_true, Expr.instantiate1C_spec, h5]
         · rw [h6, List.reverse_cons, List.append_assoc, List.map_cons]; rfl
       · next hu =>
         refine pg_guardRowsH_runs henv k hs hr (fun x hx => (hR x hx).mono (Nat.le_succ d)) hbody (hE.2.mono (Nat.le_succ d)) (fun s l L h1 h2 h3 h4 => ?_)
         obtain ⟨G, h5, h6⟩ := h4
-        rw [show d + 1 + k = d + (k + 1) by omega] at h3
+        rw [show d + 1 + k = d + (k + 1) by lia] at h3
         refine hc s l L h1 h2 h3 ⟨G, ?_, h6⟩
         simp only [projGuardRowsGoC, hu, h5]
         rfl

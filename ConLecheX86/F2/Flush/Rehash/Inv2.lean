@@ -14,10 +14,10 @@ theorem units_not_small {v : Node} (hs : v.small = false) : v.units = 2 * v.word
   unfold Node.units; rw [hs]; rfl
 
 theorem words_ge_three_e (n : NodeE) : 3 ≤ (Node.e n).words := by
-  cases n <;> simp only [Node.words] <;> (try split) <;> omega
+  cases n <;> simp only [Node.words] <;> (try split) <;> lia
 
 theorem units_ge_six_e {n : NodeE} (hs : (Node.e n).small = false) : 6 ≤ (Node.e n).units := by
-  rw [units_not_small hs]; have := words_ge_three_e n; omega
+  rw [units_not_small hs]; have := words_ge_three_e n; lia
 
 theorem units_l (l : NodeL) : (Node.l l).units = 6 := by
   cases l <;> rfl
@@ -38,10 +38,10 @@ theorem cutTo_widen_nodes {st : Store} {a b : Nat} (hab : a ≤ b)
     (hgap : ∀ q : Nat, a ≤ q → q < b → st.nodes[q]? = none) (q : Nat) :
     (cutTo st b).nodes[q]? = (cutTo st a).nodes[q]? := by
   by_cases h1 : q < a
-  · have h2 : q < b := by omega
+  · have h2 : q < b := by lia
     simp [cutTo, ConLecheX86.Link.restrict_nodes, h1, h2]
   · by_cases h2 : q < b
-    · simp [cutTo, ConLecheX86.Link.restrict_nodes, h1, h2, hgap q (by omega) h2]
+    · simp [cutTo, ConLecheX86.Link.restrict_nodes, h1, h2, hgap q (by lia) h2]
     · simp [cutTo, ConLecheX86.Link.restrict_nodes, h1, h2]
 
 theorem cutTo_widen_node? {st : Store} {a b : Nat} (hab : a ≤ b)
@@ -89,8 +89,8 @@ theorem TablesCut2.congr {A B : Store} {img0 img : StoreImg2} {g0 g : GenImg}
 theorem Tiles2.le {st : Store} {us : List (BitVec 32)} {a b : Nat} (h : Tiles2 st us a b) : a ≤ b := by
   induction h with
   | refl => exact Nat.le_refl _
-  | node a b ent _ _ ih => have := Node.units_pos ent.node; omega
-  | pad a b _ _ _ _ ih => omega
+  | node a b ent _ _ ih => have := Node.units_pos ent.node; lia
+  | pad a b _ _ _ _ ih => lia
 
 theorem Tiles2.snoc_pad {st : Store} {us : List (BitVec 32)} {a b : Nat} (ht : Tiles2 st us a b)
     (hodd : b % 2 = 1) (hn : st.nodes[b]? = none) (htag : (us.getD b 0).toNat % 256 = 0) :
@@ -113,7 +113,7 @@ theorem Tiles2.snoc_node {st : Store} {us : List (BitVec 32)} {a b : Nat} {ent :
 theorem Tiles2.at_pad {st : Store} {us : List (BitVec 32)} {a b : Nat} (ht : Tiles2 st us a b) (hlt : a < b)
     (hn : st.nodes[a]? = none) : a % 2 = 1 ∧ (us.getD a 0).toNat % 256 = 0 ∧ Tiles2 st us (a + 1) b := by
   cases ht with
-  | refl => omega
+  | refl => lia
   | node _ _ e he _ => rw [hn] at he; cases he
   | pad _ _ h1 _ h3 hr => exact ⟨h1, h3, hr⟩
 
@@ -121,7 +121,7 @@ theorem Tiles2.at_pad {st : Store} {us : List (BitVec 32)} {a b : Nat} (ht : Til
 theorem Tiles2.at_node {st : Store} {us : List (BitVec 32)} {a b : Nat} {ent : Entry} (ht : Tiles2 st us a b)
     (hlt : a < b) (hn : st.nodes[a]? = some ent) : Tiles2 st us (a + ent.node.units) b := by
   cases ht with
-  | refl => omega
+  | refl => lia
   | node _ _ e he hr =>
     rw [hn] at he
     obtain rfl := Option.some.inj he
@@ -142,8 +142,8 @@ theorem hdrAt_congr {us us' : List (BitVec 32)} {j : Nat} (h0 : us'.getD j 0 = u
 theorem FieldsOK2.congr_ge {us us' : List (BitVec 32)} {h : Nat} {v : Node}
     (heq : ∀ j, h ≤ j → us'.getD j 0 = us.getD j 0) (hf : FieldsOK2 us h v) : FieldsOK2 us' h v := by
   have hu : ∀ c, u64At us' (h + c) = u64At us (h + c) := fun c =>
-    u64At_congr (heq _ (by omega)) (heq _ (by omega))
-  have hg : ∀ c, us'.getD (h + c) 0 = us.getD (h + c) 0 := fun c => heq _ (by omega)
+    u64At_congr (heq _ (by lia)) (heq _ (by lia))
+  have hg : ∀ c, us'.getD (h + c) 0 = us.getD (h + c) 0 := fun c => heq _ (by lia)
   cases v with
   | e e => cases e <;> simp only [FieldsOK2, hu, hg, Nat.add_assoc] at hf ⊢ <;> exact hf
   | l l => cases l <;> simp only [FieldsOK2, hu, hg, Nat.add_assoc] at hf ⊢ <;> exact hf
@@ -161,7 +161,7 @@ theorem ArenaCut2.extend {st : Store} {a b sb : Nat} {us us' : List (BitVec 32)}
     ArenaCut2 (cutTo st b) b sb us us' := by
   have hk : ∀ j, a ≤ j → us'.getD j 0 = us.getD j 0 := hA.high
   have hku : ∀ j, a ≤ j → u64At us' j = u64At us j := fun j hj =>
-    u64At_congr (hk j hj) (hk (j + 1) (by omega))
+    u64At_congr (hk j hj) (hk (j + 1) (by lia))
   have hnar : ∀ (q : Handle) (v : Node), (cutTo st b).node? q = some v → q < a →
       (cutTo st a).node? q = some v := fun q v hv hq => cut_narrow hq hv
   refine
@@ -177,7 +177,7 @@ theorem ArenaCut2.extend {st : Store} {a b sb : Nat} {us us' : List (BitVec 32)}
       hdrHi := ?_
       kids := ?_
       nodes := ?_ }
-  · intro j hj; exact hk j (by omega)
+  · intro j hj; exact hk j (by lia)
   · intro j hj
     rcases Nat.lt_or_ge j a with h1 | h1
     · exact hA.low j h1
@@ -189,31 +189,31 @@ theorem ArenaCut2.extend {st : Store} {a b sb : Nat} {us us' : List (BitVec 32)}
   · intro q v hv hs
     rcases Nat.lt_or_ge q a with h1 | h1
     · exact hA.w1 q v (hnar q v hv h1) hs
-    · exact hku _ (by omega)
+    · exact hku _ (by lia)
   · intro q v hv hs
     rcases Nat.lt_or_ge q a with h1 | h1
     · exact hA.w3 q v (hnar q v hv h1) hs
-    · exact hku _ (by omega)
+    · exact hku _ (by lia)
   · intro q v hv hs j hj
     rcases Nat.lt_or_ge q a with h1 | h1
     · exact hA.chunk q v (hnar q v hv h1) hs j hj
-    · exact hku _ (by omega)
+    · exact hku _ (by lia)
   · intro q nm hv
     rcases Nat.lt_or_ge q a with h1 | h1
     · exact hA.decl q nm (hnar q _ hv h1)
-    · exact hku _ (by omega)
+    · exact hku _ (by lia)
   · intro q n hv hn
     rcases Nat.lt_or_ge q a with h1 | h1
     · exact hA.big q n (hnar q _ hv h1) hn
-    · exact hku _ (by omega)
+    · exact hku _ (by lia)
   · intro q v hv hs
     rcases Nat.lt_or_ge q a with h1 | h1
     · exact hA.hdrHi q v (hnar q v hv h1) hs
-    · exact hk _ (by omega)
+    · exact hk _ (by lia)
   · intro q v hv hs
     rcases Nat.lt_or_ge q a with h1 | h1
     · exact hA.kids q v (hnar q v hv h1) hs
-    · exact ⟨hk _ (by omega), hk _ (by omega)⟩
+    · exact ⟨hk _ (by lia), hk _ (by lia)⟩
   · intro q
     refine { cache2 := ?_, cache2lo := ?_, cache3 := ?_ }
     · intro n hv hs hlt
@@ -221,7 +221,7 @@ theorem ArenaCut2.extend {st : Store} {a b sb : Nat} {us us' : List (BitVec 32)}
       rcases Nat.lt_or_ge q a with h1 | h1
       · have hb := hbelow q e he h1
         have h6 : 6 ≤ e.node.units := by rw [hen]; exact units_ge_six_e hs
-        exact (hA.nodes q).cache2 n (hnar q _ hv h1) hs (by ((try simp only [Handle] at *); omega))
+        exact (hA.nodes q).cache2 n (hnar q _ hv h1) hs (by ((try simp only [Handle] at *); lia))
       · have hsm := hgap q e he h1 (cut_lt hv)
         rw [hen, hs] at hsm; cases hsm
     · intro l hv hlt
@@ -229,7 +229,7 @@ theorem ArenaCut2.extend {st : Store} {a b sb : Nat} {us us' : List (BitVec 32)}
       rcases Nat.lt_or_ge q a with h1 | h1
       · have hb := hbelow q e he h1
         have h6 : e.node.units = 6 := by rw [hen]; exact units_l l
-        exact (hA.nodes q).cache2lo l (hnar q _ hv h1) (by ((try simp only [Handle] at *); omega))
+        exact (hA.nodes q).cache2lo l (hnar q _ hv h1) (by ((try simp only [Handle] at *); lia))
       · have hsm := hgap q e he h1 (cut_lt hv)
         rw [hen] at hsm; cases hsm
     · intro nm us0 hv hlt
@@ -237,7 +237,7 @@ theorem ArenaCut2.extend {st : Store} {a b sb : Nat} {us us' : List (BitVec 32)}
       rcases Nat.lt_or_ge q a with h1 | h1
       · have hb := hbelow q e he h1
         have h8 : e.node.units = 8 := by rw [hen]; exact units_const nm us0
-        exact (hA.nodes q).cache3 nm us0 (hnar q _ hv h1) (by ((try simp only [Handle] at *); omega))
+        exact (hA.nodes q).cache3 nm us0 (hnar q _ hv h1) (by ((try simp only [Handle] at *); lia))
       · have hsm := hgap q e he h1 (cut_lt hv)
         rw [hen] at hsm; cases hsm
 
@@ -250,11 +250,11 @@ theorem ScanInv2.step_pad {st : Store} {sb h : Nat} {img0 img : StoreImg2} {g0 g
     ScanInv2 st sb (h + 1) (h + 1) img0 img g0 g := by
   have hgap : ∀ q : Nat, h ≤ q → q < h + 1 → st.nodes[q]? = none := by
     intro q h1 h2
-    have : q = h := by omega
+    have : q = h := by lia
     rw [this]; exact hn
   have hn' := cutTo_widen_nodes (Nat.le_succ h) hgap
   have he := cutTo_widen_node? (Nat.le_succ h) hgap
-  have hhigh : ∀ j, h + 1 ≤ j → img.us.getD j 0 = img0.us.getD j 0 := fun j hj => hs.arena.high j (by omega)
+  have hhigh : ∀ j, h + 1 ≤ j → img.us.getD j 0 = img0.us.getD j 0 := fun j hj => hs.arena.high j (by lia)
   refine
     { tables := hs.tables.congr (fun q => (he q).symm)
       room := ?_
@@ -271,8 +271,8 @@ theorem ScanInv2.step_pad {st : Store} {sb h : Nat} {img0 img : StoreImg2} {g0 g
       by rw [c3]; exact (enterCount_pad hn _).symm, by rw [c4]; exact (genEnterCount_pad hn).symm, l1, l2, l3, l4⟩
   · intro q e hq hlt
     rcases Nat.lt_or_ge q h with h1 | h1
-    · have := hs.below q e hq h1; ((try simp only [Handle] at *); omega)
-    · have : q = h := by ((try simp only [Handle] at *); omega)
+    · have := hs.below q e hq h1; ((try simp only [Handle] at *); lia)
+    · have : q = h := by ((try simp only [Handle] at *); lia)
       rw [this, hn] at hq; cases hq
   · refine hs.arena.extend (Nat.le_succ h) hs.below ?_
     intro q e hq h1 h2
@@ -290,7 +290,7 @@ theorem ScanInv2.step_pad {st : Store} {sb h : Nat} {img0 img : StoreImg2} {g0 g
       apply hq
       rw [hqh, cutTo_widen_nodes (Nat.le_succ h) hgap h]
       simp [cutTo, ConLecheX86.Link.restrict_nodes]
-    rw [cutTo_resBit_lt hlt, cutTo_resBit_lt (show q < h by ((try simp only [Handle] at *); omega))]
+    rw [cutTo_resBit_lt hlt, cutTo_resBit_lt (show q < h by ((try simp only [Handle] at *); lia))]
   · intro ent hent
     obtain ⟨hh, hf⟩ := hA0.node (h + 1) ent hent
     refine ⟨?_, FieldsOK2.congr_ge (fun j hj => hhigh j hj) hf⟩
@@ -309,8 +309,8 @@ theorem ScanInv2.widen_small {st : Store} {sb h : Nat} {img0 img : StoreImg2} {g
       rcases Nat.lt_or_ge h q with h3 | h3
       · have hap := hwf.apart h ent q e hP hq h3
         have hu : ent.node.units = 3 := by unfold Node.units; rw [hsm]; rfl
-        ((try simp only [Handle] at *); omega)
-      · have : q = h := by ((try simp only [Handle] at *); omega)
+        ((try simp only [Handle] at *); lia)
+      · have : q = h := by ((try simp only [Handle] at *); lia)
         rw [this, hP] at hq
         obtain rfl := Option.some.inj hq
         exact hsm }

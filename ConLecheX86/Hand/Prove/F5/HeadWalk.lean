@@ -79,13 +79,13 @@ theorem w_loop {L : String} {k : Nat} (hk : XInfixAt (walkBlk L) k) (x : SpArgs)
   obtain ⟨hf, ha, hlf, -⟩ := app_kids hok.wf hv
   obtain ⟨vf, hvf⟩ := Option.isSome_iff_exists.mp hlf
   obtain ⟨htagf, hflf, hf1, hf2, hf32⟩ := live_facts hok hvf
-  have hdx' : s.regs.rdx.toBitVec.toNat + 1 < x.img.us.length := by omega
+  have hdx' : s.regs.rdx.toBitVec.toNat + 1 < x.img.us.length := by lia
   have hu1' : x.img.us.getD (cur + 1) 0#32 = BitVec.ofNat 32 f := hu1
   xrun hk
   have hfv : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdx.toBitVec.toNat + 1) 0#32)).toNat = f := by
-    rw [hdx, hu1']; exact unit_zext (by omega)
+    rw [hdx, hu1']; exact unit_zext (by lia)
   have hb1 : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdx.toBitVec.toNat + 1) 0#32)).toNat <
-      x.img.us.length := by omega
+      x.img.us.length := by lia
   xrun hk
   ·
     have hb : BitVec.setWidth 8 (x.img.us.getD
@@ -94,7 +94,7 @@ theorem w_loop {L : String} {k : Nat} (hk : XInfixAt (walkBlk L) k) (x : SpArgs)
     rw [hfv] at hb
     obtain ⟨f', a', rfl⟩ := app_of_tag htagf hb
     xcut (.loop f)
-    · exact ⟨hK, hfv, by rw [hfn, appFnS_app hv hf], ⟨f', a', hvf⟩, by omega, hok, hacc⟩
+    · exact ⟨hK, hfv, by rw [hfn, appFnS_app hv hf], ⟨f', a', hvf⟩, by lia, hok, hacc⟩
     · xsep hm
     · show f < cur
       exact hf

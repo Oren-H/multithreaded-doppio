@@ -57,10 +57,10 @@ theorem r_ds {k : Nat} (hk : XInfixAt code k) (x : KIArgs) (R : SepProp) (ra : I
   ·
     rename_i hlt
     simp only [BitVec.ult, decide_eq_true_eq, hr10] at hlt
-    have hltc : s.regs.rcx.toBitVec.toNat < cv.key.vs.length := by omega
+    have hltc : s.regs.rcx.toBitVec.toNat < cv.key.vs.length := by lia
     have hi1 : (s.regs.rcx.toBitVec + 1#64).toNat = s.regs.rcx.toBitVec.toNat + 1 := by
       have := s.regs.r10.toBitVec.isLt
-      simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+      simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
     rw [words32RO_splitB _ s.regs.rcx.toBitVec g.vs hlt, words32RO_splitB _ s.regs.rcx.toBitVec cv.key.vs hltc]
     xrun hk
     ·
@@ -68,10 +68,10 @@ theorem r_ds {k : Nat} (hk : XInfixAt code k) (x : KIArgs) (R : SepProp) (ra : I
         assumption
       xcut .ds g pre k' post' cv
       · exact ⟨⟨hsp, hsaved, hdf, hkept, hrS, hsi, hrK⟩, ⟨h8, h9, h10⟩, hg, hcf, hrdx, hrdi, hrax, hdi0, hdx, hax,
-          hks, hpre, hcn, hlv, hlen, by rw [hi1]; omega, by rw [hi1]; exact ds_take_succ hlt hltc ht heq.symm⟩
+          hks, hpre, hcn, hlv, hlen, by rw [hi1]; lia, by rw [hi1]; exact ds_take_succ hlt hltc ht heq.symm⟩
       · rw [words32RO_splitB _ s.regs.rcx.toBitVec g.vs hlt, words32RO_splitB _ s.regs.rcx.toBitVec cv.key.vs hltc]
         exact hm
-      · rw [hi1]; omega
+      · rw [hi1]; lia
     ·
       have hne : (cv.key.vs.getD s.regs.rcx.toBitVec.toNat 0#32 ==
           g.vs.getD s.regs.rcx.toBitVec.toNat 0#32) = false := by assumption
@@ -87,11 +87,11 @@ theorem r_ds {k : Nat} (hk : XInfixAt code k) (x : KIArgs) (R : SepProp) (ra : I
           (s.regs.rax.toBitVec ↦₃₂ᵣ* cv.key.vs)) hm ?_
         xent
       · show U * post'.length + 1 < U * post'.length + 2 + (g.vs.length - s.regs.rcx.toBitVec.toNat)
-        omega
+        lia
   ·
     rename_i hge
     simp only [BitVec.ult, decide_eq_false_iff_not, hr10] at hge
-    have hn : s.regs.rcx.toBitVec.toNat = g.vs.length := by omega
+    have hn : s.regs.rcx.toBitVec.toNat = g.vs.length := by lia
     rw [hn] at ht
     have hv : g.vs = cv.key.vs := ds_eq_of_take rfl hlen ht
     have hnk : NkEq k' x.k := ⟨hcn, hlv, by rw [← hcf.2.2.2, ← hg.2.2.2, hv]⟩

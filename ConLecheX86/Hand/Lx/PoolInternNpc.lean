@@ -13,11 +13,11 @@ namespace ConLecheX86.Hand.Lx.PoolIntern
 /-- The byte offset of `B + x + 4 r9` from `B`, `r9 = i`, when it is below `2^64`. -/
 theorem npc_ea (B r9 : BitVec 64) (x i : Nat) (h9 : r9.toNat = i) (hx : x + 4 * i < 2 ^ 64) :
     (B + BitVec.ofNat 64 x + r9 * 4#64 - B).toNat = x + 4 * i := by
-  have h1 : x < 2 ^ 64 := by omega
-  have h2 : i * 4 < 2 ^ 64 := by omega
+  have h1 : x < 2 ^ 64 := by lia
+  have h2 : i * 4 < 2 ^ 64 := by lia
   rw [BitVec.add_assoc, off_eq, BitVec.toNat_add, BitVec.toNat_mul, h9, BitVec.toNat_ofNat, BitVec.toNat_ofNat,
-    Nat.mod_eq_of_lt h1, show (4 : Nat) % 2 ^ 64 = 4 from rfl, Nat.mod_eq_of_lt h2, Nat.mod_eq_of_lt (by omega)]
-  omega
+    Nat.mod_eq_of_lt h1, show (4 : Nat) % 2 ^ 64 = 4 from rfl, Nat.mod_eq_of_lt h2, Nat.mod_eq_of_lt (by lia)]
+  lia
 
 /-- Two u32 values below `2^32` with equal 32-bit words are equal. -/
 theorem npc_eq32 {x y : Nat} (h : BitVec.ofNat 32 x = BitVec.ofNat 32 y) (hx : x < 2 ^ 32) (hy : y < 2 ^ 32) :
@@ -44,15 +44,15 @@ theorem r_npc (j4 off i : Nat) : (cuts a).Region (post a) (.npc j4 off i) := by
   rw [hn] at hob
   have hbump : bumpOf a.pws ≤ 16777216 := by
     rcases hpok.2.1 with h0 | ⟨_, h1, _⟩
-    · simp only [poolRec0] at hr0; omega
+    · simp only [poolRec0] at hr0; lia
     · exact Nat.le_trans h1 (by decide)
-  have hoff : off + 4 + 4 * a.n ≤ 16777216 := by omega
+  have hoff : off + 4 + 4 * a.n ≤ 16777216 := by lia
   have heaP : (s.regs.r10.toBitVec + s.regs.r9.toBitVec * 4#64 - poolBase a.lxb).toNat = 4 * (off / 4 + 1 + i) := by
-    rw [hr10, npc_ea _ _ _ _ hr9 (by omega)]; omega
+    rw [hr10, npc_ea _ _ _ _ hr9 (by lia)]; lia
   have hokP : RdOK (s.regs.r10.toBitVec + s.regs.r9.toBitVec * 4#64) 4 :=
-    RdOK.within_wr hwrP (by rw [heaP]; simp only [poolBytes]; omega)
+    RdOK.within_wr hwrP (by rw [heaP]; simp only [poolBytes]; lia)
   refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro (a := s.regs.r10.toBitVec + s.regs.r9.toBitVec * 4#64)
-    (w := .W32) (v := BitVec.ofNat 32 (u32Of a.pws (off / 4 + 1 + i))) (rdPool heaP (by omega)) (fun hrdP => ?_)
+    (w := .W32) (v := BitVec.ofNat 32 (u32Of a.pws (off / 4 + 1 + i))) (rdPool heaP (by lia)) (fun hrdP => ?_)
   have hokK : RdOK (s.regs.rdi.toBitVec + s.regs.r9.toBitVec * 4#64) 4 := by
     rw [hK.rdi]; exact (hks emp i _ hi hr9).1
   refine ConLecheX86.Prove.F5c.ILPGo.Const.wpS_rd_intro (a := s.regs.rdi.toBitVec + s.regs.r9.toBitVec * 4#64)
@@ -66,40 +66,40 @@ theorem r_npc (j4 off i : Nat) : (cuts a).Region (post a) (.npc j4 off i) := by
     · exact hm
     · show 3 * MW < 4 * MW + (a.n - i)
       have : 0 < MW := Nat.two_pow_pos 33
-      omega
+      lia
   ·
     rename_i heqv hc
     have hc' := ult_t hc
     have heq := npc_eq32 heqv (Nat.mod_lt _ (by decide)) (hk32 i hi)
     have h9' : (s.regs.r9.toBitVec + 1#64).toNat = i + 1 := by
-      rw [BitVec.toNat_add, hr9]; simp only [BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_add, hr9]; simp only [BitVec.toNat_ofNat]; lia
     xcut (.npc j4 off (i + 1))
     · refine ⟨hK, hrbx, hr8, hJ, hidx, hrec, hn, hr10, h9', ?_, ?_⟩
       · rw [h9', hdxs] at hc'; exact hc'
       · intro i' hi'
         by_cases h : i' < i
         · exact hpre i' h
-        · have : i' = i := by omega
+        · have : i' = i := by lia
           rw [this]; exact heq
     · exact hm
-    · show 4 * MW + (a.n - (i + 1)) < 4 * MW + (a.n - i); omega
+    · show 4 * MW + (a.n - (i + 1)) < 4 * MW + (a.n - i); lia
   ·
     rename_i heqv hc
     have hc' := ult_f hc
     have heq := npc_eq32 heqv (Nat.mod_lt _ (by decide)) (hk32 i hi)
     have h9' : (s.regs.r9.toBitVec + 1#64).toNat = i + 1 := by
-      rw [BitVec.toNat_add, hr9]; simp only [BitVec.toNat_ofNat]; omega
+      rw [BitVec.toNat_add, hr9]; simp only [BitVec.toNat_ofNat]; lia
     rw [h9', hdxs] at hc'
     have hnm : ∀ i', i' < a.n → u32Of a.pws (off / 4 + 1 + i') = a.ks.getD i' 0 := by
       intro i' hi'
       by_cases h : i' < i
       · exact hpre i' h
-      · have : i' = i := by omega
+      · have : i' = i := by lia
         rw [this]; exact heq
     xend
     refine Or.inl ⟨rfl, hK, a.pws, off / 4 + 1, got_found hpok hrec hn hnm hkl, fun _ _ => rfl, ?_, ?_⟩
     · show s.regs.r10.toBitVec = poolBase a.lxb + BitVec.ofNat 64 (4 * (off / 4 + 1))
-      rw [hr10, show 4 * (off / 4 + 1) = off + 4 by omega]
+      rw [hr10, show 4 * (off / 4 + 1) = off + 4 by lia]
     · show Satisfies (pm a.t.regs.r14.toBitVec a.lxb a.pws a.F) m
       rw [← hK.r14]
       exact hm

@@ -64,6 +64,10 @@ theorem kExtKeep_xSeenH (pe : Handle) : KExtKeep (xSeenH pe) := by
   · rw [store_xPut]
   · exact ExtTop.refl _
 
+theorem kExtKeep_askSeenH (pe : Handle) : KExtKeep (askSeenH pe) := by
+  unfold askSeenH
+  exact kExtKeep_bind (kExtKeep_of_stateSame kStateSame_get) (fun _ => kExtKeep_bind (kExtKeep_xSeenH pe) (fun _ => kExtKeep_ite (kExtKeep_asks (kExtKeep_pure _)) (kExtKeep_pure _)))
+
 /-- `constInstHF2`: the nodes of the level instantiation, and reads. -/
 theorem kExtKeep_constInstH (fe : EnvV) (h e : Handle) : KExtKeep (constInstHF2 fe h e) := by
   unfold constInstHF2
@@ -81,7 +85,7 @@ theorem kExtKeep_atLevelsH (fe : EnvV) (h t : Handle) : KExtKeep (atLevelsHF2 fe
   refine kExtKeep_bind (kExtKeep_of_stateSame (kStateSame_probeConstVal _)) (fun _ => ?_)
   split
   · exact kExtKeep_pure _
-  · exact kExtKeep_constInstH _ _ _
+  · exact kExtKeep_asks (kExtKeep_constInstH _ _ _)
 
 /-- `partsAtHF2`: the constant cache's put and nodes (`constValHF2`), those of `constInstHF2`, and reads. -/
 theorem kExtKeep_partsAtH (fe : EnvV) (h : Handle) (na a : Nat) (b f : Handle) : KExtKeep (partsAtHF2 fe h na a b f) := by
@@ -90,9 +94,9 @@ theorem kExtKeep_partsAtH (fe : EnvV) (h : Handle) (na a : Nat) (b f : Handle) :
   split
   · exact kExtKeep_pure _
   · refine kExtKeep_ite ?_ ?_
-    · exact kExtKeep_bind (kExtKeep_constInstH _ _ _) (fun _ => kExtKeep_pure _)
-    · refine kExtKeep_bind (ConLecheX86.F2.Prove.F11.ExtKeep.M3c.kExtKeep_constValH _
-        (fun _ _ _ => ConLecheX86.F2.Prove.F11.ExtKeep.PropPW.kExtKeep_instLevelParamsH _ _ _) _) (fun _ => ?_)
+    · exact kExtKeep_bind (kExtKeep_asks (kExtKeep_constInstH _ _ _)) (fun _ => kExtKeep_pure _)
+    · refine kExtKeep_bind (kExtKeep_asks (ConLecheX86.F2.Prove.F11.ExtKeep.M3c.kExtKeep_constValH _
+        (fun _ _ _ => ConLecheX86.F2.Prove.F11.ExtKeep.PropPW.kExtKeep_instLevelParamsH _ _ _) _)) (fun _ => ?_)
       refine kExtKeep_bind (kExtKeep_peelLamsH _ _) (fun _ => ?_)
       split <;> exact kExtKeep_pure _
 
@@ -107,6 +111,7 @@ theorem kExtKeep_projLazyAtH (L : Lim2) (fe : EnvV) (eager : Bool)
   repeat' (first
     | with_reducible refine kExtKeep_bind ?_ (fun _ => ?_)
     | with_reducible refine kExtKeep_ite ?_ ?_
+    | with_reducible refine kExtKeep_asks ?_
     | with_reducible kleaf2
     | with_reducible exact kExtKeep_of_stateSame (kStateSame_levelsNilQH _)
     | with_reducible exact kExtKeep_of_stateSame (kStateSame_probeU _ _ _ _)
@@ -118,8 +123,8 @@ theorem kExtKeep_projLazyAtH (L : Lim2) (fe : EnvV) (eager : Bool)
     | with_reducible exact kExtKeep_partsAtH _ _ _ _ _ _
     | with_reducible exact kExtKeep_peelLamsH _ _
     | with_reducible exact ConLecheX86.F2.Prove.F11.ExtKeep.M3a.kExtKeep_reduceProjCoreH _ _ _ _
-    | with_reducible exact ConLecheX86.F2.Prove.F11.ExtKeep.M3c.kExtKeep_Red_instRevRange _ _ _ _ _
-    | with_reducible exact kExtKeep_xSeenH _
+    | with_reducible exact ConLecheX86.F2.Prove.F11.ExtKeep.M3a.kExtKeep_askRangeH _ _ _ _
+    | with_reducible exact kExtKeep_askSeenH _
     | with_reducible exact ConLecheX86.F2.Prove.F11.ExtKeep.Knot.kExtKeep_putUM _ _ _ _ _ _
     | split)
 
@@ -150,13 +155,14 @@ theorem kExtKeep_whnfCoreStepP {K : KnotH} (hK : KnotKeepsX K) (L : Lim2) (fe : 
   repeat' (first
     | with_reducible refine kExtKeep_bind ?_ (fun _ => ?_)
     | with_reducible refine kExtKeep_ite ?_ ?_
+    | with_reducible refine kExtKeep_asks ?_
     | with_reducible kleaf2
     | with_reducible exact hK.whnf _ _
     | with_reducible exact kExtKeep_of_stateSame (kStateSame_Red_isStuckHead _)
     | with_reducible exact hK.whnfCore _ _ _
     | with_reducible exact kExtKeep_projLazyH _ _ _ _ _ _
     | with_reducible exact ConLecheX86.F2.Prove.F11.ExtKeep.WhnfCore.kExtKeep_whnfStuckH hK _ _ _ _ _
-    | with_reducible exact ConLecheX86.F2.Prove.F11.ExtKeep.WhnfCore.kExtKeep_whnfAppH hK _ _ _ _ _ _
+    | with_reducible exact ConLecheX86.F2.Prove.F11.ExtKeep.WhnfCore.kExtKeep_whnfAppH hK _ _ _ _ _ _ _
     | with_reducible exact ConLecheX86.F2.Prove.F11.ExtKeep.M3a.kExtKeep_reduceProjCoreH _ _ _ _
     | split)
 
@@ -175,6 +181,7 @@ theorem kExtKeep_whnfCoreLoopP {K : KnotH} (hK : KnotKeepsX K) (L : Lim2) (fe : 
     repeat' (first
       | with_reducible refine kExtKeep_bind ?_ (fun _ => ?_)
       | with_reducible refine kExtKeep_ite ?_ ?_
+      | with_reducible refine kExtKeep_asks ?_
       | with_reducible kleaf2
       | with_reducible exact Knot.kExtKeep_storeChainFH _ _ _ _ _ _ _
       | with_reducible exact kExtKeep_of_stateSame (kStateSame_whnfCoreLookupH _ _ _ _)

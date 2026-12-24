@@ -149,9 +149,9 @@ theorem gl_roomRecs_bounds : ∀ (a b : BitVec 64) (rs : List (BitVec 64 × List
       have e : (q.1 + BitVec.ofNat 64 (8 * q.2.length)).toNat = q.1.toNat + 8 * q.2.length := by
         rw [BitVec.toNat_add, BitVec.toNat_ofNat]
         have : b.toNat < 2 ^ 64 := b.isLt
-        rw [Nat.add_mod_mod, Nat.mod_eq_of_lt (by omega)]
+        rw [Nat.add_mod_mod, Nat.mod_eq_of_lt (by lia)]
       rw [e] at l1
-      exact ⟨by omega, l2⟩
+      exact ⟨by lia, l2⟩
 
 theorem gl_RwAt_w64 (a w : BitVec 64) (ws : List (BitVec 64)) : gl_RwAt (a ↦₆₄* (w :: ws)) a := by
   rw [pointsToWords64_cons]
@@ -186,11 +186,11 @@ theorem gl_ctors_notMem {a b C : BitVec 64} {rs : List (BitVec 64 × List (BitVe
   obtain ⟨lw, hlw, hok⟩ := hall c hcy
   rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hc, Option.getD_some] at hlw
   have hlwn : lw ≠ [] := by
-    intro e; have h1 := hok.1; rw [e, List.length_nil] at h1; omega
+    intro e; have h1 := hok.1; rw [e, List.length_nil] at h1; lia
   have hcwn : cw ≠ [] := List.ne_nil_of_mem hm
   have e := gl_roomRecs_same hh hC hlw rfl hcwn hlwn
   simp only [Prod.mk.injEq, true_and] at e
-  have h0 : 0 < yss.length := by omega
+  have h0 : 0 < yss.length := by lia
   obtain ⟨lw0, hlw0, -⟩ := hall 0 h0
   have hw0 : cw.getD 0 0#64 = BitVec.ofNat 64 yss[c].length := by rw [e]; exact hok.2.1
   have hb := (gl_roomRecs_bounds a b rs h hh _ hlw0).1
@@ -198,7 +198,7 @@ theorem gl_ctors_notMem {a b C : BitVec 64} {rs : List (BitVec 64 × List (BitVe
   rw [hw0, BitVec.toNat_ofNat] at hb
   have hl1 : cw.length = 1 + 3 * yss[c].length := by rw [e]; exact hok.1
   have : yss[c].length % 2 ^ 64 ≤ yss[c].length := Nat.mod_le _ _
-  omega
+  lia
 
 /-- The CCTLs' words after their count words. -/
 def gl_tails : List (BitVec 64) → List (List (BitVec 64)) → SepProp
@@ -210,7 +210,7 @@ theorem gl_recs_zip : ∀ (cs : List (BitVec 64)) (lws : List (List (BitVec 64))
     (∀ i (hi : i < xss.length), (lws.getD i []).head? = some (BitVec.ofNat 64 xss[i].length)) →
     gl_recs (cs.zip lws) = ConLecheX86.F2.Prove.F11.Dgen.RMcCc.cctlNs cs xss ∗ gl_tails cs lws
   | [], _, _, _, _, _ => by simp [gl_recs, ConLecheX86.F2.Prove.F11.Dgen.RMcCc.cctlNs, gl_tails]
-  | _ :: _, [], _, h1, h2, _ => by simp at h1 h2; omega
+  | _ :: _, [], _, h1, h2, _ => by simp at h1 h2; lia
   | _ :: _, _ :: _, [], h1, _, _ => by simp at h1
   | c :: cs, lw :: lws, xs :: xss, h1, h2, hh => by
     simp only [List.length_cons, Nat.add_right_cancel_iff] at h1 h2
@@ -221,7 +221,7 @@ theorem gl_recs_zip : ∀ (cs : List (BitVec 64)) (lws : List (List (BitVec 64))
       | nil => simp at h0
       | cons w tl => simp at h0; exact ⟨tl, by rw [h0]⟩
     have ih := gl_recs_zip cs lws xss h1 h2 (fun i hi => by
-      have := hh (i + 1) (by simp; omega); simpa using this)
+      have := hh (i + 1) (by simp; lia); simpa using this)
     rw [List.zip_cons_cons, gl_recs, ih]
     simp only [ConLecheX86.F2.Prove.F11.Dgen.RMcCc.cctlNs, gl_tails, List.tail_cons, pointsToWords64_cons, sepConj_assoc]
     rw [sepConj_left_comm ((c + 8#64) ↦₆₄* tl)]
@@ -257,7 +257,7 @@ theorem gl_roomRecs_split {a b C : BitVec 64} {rs : List (BitVec 64 × List (Bit
     rw [getElem!_pos yss i hi] at hok
     obtain ⟨hl, h0⟩ := hok.1, hok.2.1
     cases e : lws.getD i [] with
-    | nil => rw [e, List.length_nil] at hl; omega
+    | nil => rw [e, List.length_nil] at hl; lia
     | cons w tl => rw [e] at h0; simpa using h0
   have hnd2 : ((C, cw) :: cw.zip lws).Nodup := by
     rw [List.nodup_cons]
@@ -267,9 +267,9 @@ theorem gl_roomRecs_split {a b C : BitVec 64} {rs : List (BitVec 64 × List (Bit
     rcases List.mem_cons.mp hx with rfl | hx
     · exact hC
     · obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hx
-      have hi1 : i < cw.length := by simp at hi; omega
-      have hi2 : i < lws.length := by simp at hi; omega
-      have := hmem i (by omega)
+      have hi1 : i < cw.length := by simp at hi; lia
+      have hi2 : i < lws.length := by simp at hi; lia
+      have := hmem i (by lia)
       rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi1, Option.getD_some,
         List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi2, Option.getD_some] at this
       simpa [List.getElem_zip] using this
@@ -277,7 +277,7 @@ theorem gl_roomRecs_split {a b C : BitVec 64} {rs : List (BitVec 64 × List (Bit
   have eR : G4T.ClassesCtors.RoomRecs a b rs = (C ↦₆₄* cw) ∗ ConLecheX86.F2.Prove.F11.Dgen.RMcCc.cctlNs cw yss ∗
       (gl_gaps a b rs ∗ gl_tails cw lws ∗ gl_recs rest) := by
     rw [gl_roomRecs_eq, gl_recs_perm hp, List.cons_append, gl_recs, gl_recs_append,
-      gl_recs_zip cw lws yss hlen (by omega) hhead]
+      gl_recs_zip cw lws yss hlen (by lia) hhead]
     simp only [sepConj_assoc]
     rw [sepConj_left_comm (gl_gaps a b rs) (C ↦₆₄* cw), sepConj_left_comm (gl_gaps a b rs)]
   have hbd := gl_roomRecs_bounds a b rs h hh
@@ -293,7 +293,7 @@ theorem gl_roomRecs_split {a b C : BitVec 64} {rs : List (BitVec 64 × List (Bit
       cases e : lws.getD i [] with
       | nil => rw [e] at this; simp at this
       | cons _ _ => simp
-    exact ⟨l1, by simp only at l2; omega⟩
+    exact ⟨l1, by simp only at l2; lia⟩
   obtain ⟨l1, l2⟩ := hbd _ hC
   refine ⟨cw, gl_gaps a b rs ∗ gl_tails cw lws ∗ gl_recs rest, ?_⟩
   dsimp only

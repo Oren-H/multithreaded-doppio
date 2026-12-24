@@ -4,6 +4,8 @@ module
 
 public import ConLecheX86.M3k.Iface
 public import ConLecheX86.M3k.Stop
+public import ConLecheX86.M3k.RuleSpare
+public import ConLecheX86.M3k.FormSets
 public import ConLecheX86.M3a.LevelInst
 public import ConLecheX86.M4a.ResWalk
 public import ConLecheX86.Level.Core
@@ -309,6 +311,8 @@ structure RState where
   t2 : Memo Handle Handle := {}
   /-- T3-T5: the keys with an X-record and their four slots (XMAP + X-records) -/
   xrec : Std.HashMap Handle XRec := {}
+  xrec2 : FormSets.Sets := {}
+  x2Off : Bool := false
   /-- T7: the PAIR sets (set index ↦ way 0, way 1) -/
   pair : Std.HashMap Nat (Option Way × Option Way) := {}
   /-- T8: const node `const n us` ↦ the stored type of `n` at `us` (the const node's word 3, low) -/
@@ -317,6 +321,7 @@ structure RState where
   constVal : Memo Handle Handle := {}
   /-- T10: the rule-body cells (cell ↦ key (recursor, constructor, level list), body) -/
   ruleC : Std.HashMap Nat ((Handle × Handle × Handle) × Handle) := {}
+  spareC : RuleSpare.Places := {}
   /-- level ↦ `Level.simplify` of it (the level node's cell) -/
   lsimp : Memo Handle Handle := {}
   /-- level ↦ `Level.isNonZero` of it (never written: the machine keeps no such memo) -/
@@ -369,11 +374,13 @@ def init (st : Store) (inLen : Nat) : RState :=
   { store := st, sideLog := sideLogOf inLen, xLog := xLogOf inLen, pairLog := pairLogOf inLen,
     localLog := localLogOf inLen, hm := HmSt.entry 2147483648 }
 
+def xGet (s : RState) (k : Handle) (p : XRec → Option Handle) : Option Handle := (s.xrec[k]?.bind p).or ((FormSets.look s.xrec2 k).bind fun v => p { whnfP := some v })
+
 def getU (s : RState) : Bool → Slot → Handle → Option Handle
   | false, .whnfCore, k => s.t2.get? k
   | false, .infer, k => s.t1.get? k
-  | false, .whnf, k => s.xrec[k]?.bind (·.whnfP)
-  | false, .inferIO, k => s.xrec[k]?.bind (·.inferIOP)
+  | false, .whnf, k => s.xGet k (·.whnfP)
+  | false, .inferIO, k => s.xGet k (·.inferIOP)
   | true, .whnfCore, k => s.xrec[k]?.bind (·.whnfCoreE)
   | true, .whnf, k => s.xrec[k]?.bind (·.whnfE)
   | true, .infer, k => s.xrec[k]?.bind (·.inferE)
@@ -392,6 +399,22 @@ def xPut (s : RState) (k : Handle) (f : XRec → XRec) : RState :=
     if s.xrec.size < 2 ^ s.xLog / 2 ∧ s.xrec.size + 1 < s.xRecLim then
       { s with xrec := s.xrec.insert k (f {}) }
     else s
+
+def xRoom (s : RState) : Prop := s.xrec.size < 2 ^ s.xLog / 2 ∧ s.xrec.size + 1 < s.xRecLim
+
+instance (s : RState) : Decidable s.xRoom := inferInstanceAs (Decidable (_ ∧ _))
+
+def xPut2 (s : RState) (k : Handle) (f : XRec → XRec) : RState :=
+  match (f {}).whnfP with
+  | some v => if s.x2Off = true then s else { s with xrec2 := FormSets.put s.xrec2 k v }
+  | none => s
+
+def xPutW (s : RState) (q : Bool) (k : Handle) (f : XRec → XRec) : RState :=
+  match s.xrec[k]? with
+  | some x => { s with xrec := s.xrec.insert k (f x) }
+  | none => if s.xRoom then { s with xrec := s.xrec.insert k (f {}) } else if q then s.xPut2 k f else s
+
+def asked (s : RState) : RState := { s with hm := { s.hm with w := { s.hm.w with deepSeen := s.hm.w.deepSeen + 1#64 } } }
 
 def putURaw (s : RState) : Bool → Slot → Handle → Handle → RState
   | false, .whnfCore, k, v => { s with t2 := s.t2.put k v }
@@ -500,7 +523,7 @@ def putLRaw (s : RState) (sid : Nat) (k v : Handle) : RState :=
 def putWRaw (s : RState) (k W : Handle) : RState := s.xPut k fun x => { x with want := some W }
 
 /-- The type that the term `k` was accepted at as an argument, by a comparison with its own type (record slot 6). -/
-def getW (s : RState) (k : Handle) : Option Handle := s.xrec[k]?.bind (·.want)
+def getW (s : RState) (k : Handle) : Option Handle := s.xGet k (·.want)
 
 /-- **The memo set of a tower**: the views of the tables at flag `eager`. -/
 def memos (s : RState) (eager : Bool) : MemoSet where
@@ -519,15 +542,33 @@ def memos (s : RState) (eager : Bool) : MemoSet where
 /-- The eager tower's memo set. -/
 @[inline] def eagerM (s : RState) : MemoSet := s.memos true
 
-/-- T10's view: the cell of the key, if its key is the key. -/
+def spareGet (s : RState) (k : Handle × Handle × Handle) : Option Handle := RuleSpare.find s.spareC k 16 (RuleSpare.start (ruleSlot s.sideLog k))
+
 def ruleBody (s : RState) : MemoV (Handle × Handle × Handle) Handle :=
   ⟨fun k => match s.ruleC[ruleSlot s.sideLog k]? with
-    | some (k', b) => if k' == k then some b else none
-    | none => none⟩
+    | some (k', b) => if k' == k then some b else s.spareGet k
+    | none => s.spareGet k⟩
 
-/-- T10's write: the key's cell overwritten. -/
+def RuleHas (s : RState) (k : Handle × Handle × Handle) (v : Handle) : Prop := (∃ i : Nat, s.ruleC[i]? = some (k, v)) ∨ ∃ i : Nat, s.spareC[i]? = some (k, v)
+
+theorem no_rule {s : RState} {k : Handle × Handle × Handle} {v : Handle} (h : s.ruleC = ∅) (h' : s.spareC = ∅) : ¬ s.RuleHas k v := by
+  rintro (⟨i, hi⟩ | ⟨i, hi⟩)
+  · rw [h, Std.HashMap.getElem?_empty] at hi; cases hi
+  · rw [h', Std.HashMap.getElem?_empty] at hi; cases hi
+
+def sleep (s : RState) : RState := { s with xrec2 := {}, x2Off := true }
+
+def dropRule (s : RState) (i : Nat) (k : Handle × Handle × Handle) : RState :=
+  match s.ruleC[i]? with
+  | some (k₀, v₀) =>
+    if k₀ = k then s else
+    match RuleSpare.keep s.spareC k₀ v₀ 16 (RuleSpare.start i) with
+    | some t => { s with spareC := t }
+    | none => s.sleep
+  | none => s
+
 def putRule (s : RState) (k : Handle × Handle × Handle) (v : Handle) : RState :=
-  { s with ruleC := s.ruleC.insert (ruleSlot s.sideLog k) (k, v) }
+  { s.dropRule (ruleSlot s.sideLog k) k with ruleC := s.ruleC.insert (ruleSlot s.sideLog k) (k, v) }
 
 /-- T12's view. -/
 def eqv (s : RState) : MemoV (Handle × Handle) Bool :=
@@ -615,6 +656,22 @@ clear `a` leaves `b` unwalked, the machine's `pm_put`); then the policy `RState.
       putUM fe eager sl i r
       pure r
   else body d i
+
+def quietAt (fe : EnvV) (c : BitVec 64) (k : Handle) (s : RState) : Bool := c == s.hm.w.deepSeen && fe.ovl.isEmpty && s.store.lbr k == 0
+
+@[inline] def putWM (fe : EnvV) (eager : Bool) (c : BitVec 64) (k v : Handle) : RM Unit := do
+  let s ← get
+  if eager || !s.store.resBit k then putUM fe eager .whnf k v
+  else modify fun s => s.xPutW (quietAt fe c k s) k fun x => { x with whnfP := some v }
+
+@[inline] def memoW (fe : EnvV) (eager : Bool) (body : Nat → Handle → RM Handle) (d : Nat) (i : Handle) : RM Handle := do
+  match ← probeU fe eager .whnf i with
+  | some r => pure r
+  | none =>
+    let s ← get
+    let r ← body d i
+    putWM fe eager s.hm.w.deepSeen i r
+    pure r
 
 @[inline] def memoB (fe : EnvV) (eager : Bool) (body : Nat → Handle → Handle → RM Bool) (d : Nat) (a b : Handle) :
     RM Bool := do
@@ -1028,7 +1085,7 @@ def knotH (fe : EnvV) (B : Bodies) : Nat → Bool → KnotH
     { whnfCore := fun c d i => B.whnfCore eager (knotH fe B f eager) c d i
       whnf := fun d i => do
         if (← get).store.isWhnfEasy i then pure i
-        else memoU fe eager .whnf (fun d i => B.whnf eager (knotH fe B f eager) d i) d i
+        else memoW fe eager (fun d i => B.whnf eager (knotH fe B f eager) d i) d i
       infer := fun d i => memoU fe eager .infer (fun d i => B.infer eager (knotH fe B f eager) d i) d i
       inferIO := fun d i =>
         memoU fe eager .inferIO (fun d i => B.inferIO eager (knotH fe B f eager) d i) d i

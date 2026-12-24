@@ -1,3 +1,4 @@
+import ConLecheX86.Plain.F2.Prove.F1.PsLines2Keep
 import ConLecheX86.Plain.F2.Prove.F1.PsLines2Next
 import ConLecheX86.Plain.F2.Prove.F1.PsLines2Open
 import ConLecheX86.F2.Prove.F1.PsLinesBytes
@@ -45,6 +46,14 @@ theorem line_store {room : Room} {p p' : PState} {l : List UInt8} (hp : ConLeche
   | none => rw [hr] at h; cases h
   | some r => rw [hr] at h; exact (ConLecheX86.Link.Parse.Grow.applyLineM_growsF2 hp h).2.ext
 
+theorem linesM_exprs {room : Room} : ∀ {ls : List (List UInt8)} {p p' : PState}, linesM room p ls = .ok p' → p.exprs.size ≤ p'.exprs.size
+  | [], p, p', h => by rw [ConLecheX86.F2.Prove.F1.Lines.linesM_nil] at h; cases h; exact Nat.le_refl _
+  | l :: ls, p, p', h => by
+    rw [ConLecheX86.F2.Prove.F1.Lines.linesM_cons] at h
+    cases h1 : lineStep room p l with
+    | error e => rw [h1] at h; cases h
+    | ok p1 => rw [h1] at h; exact Nat.le_trans (lineStep_ext h1).2.size.1 (linesM_exprs h)
+
 /-- The image with the made node in the map of expressions. -/
 abbrev exPush (q : PImg V (withTab W)) (v : BitVec 32) : PImg V (withTab W) :=
   { q with ids := { q.ids with ex := ⟨q.ids.ex.base, q.ids.ex.cells.set q.ids.ne v⟩, ne := q.ids.ne + 1 } }
@@ -82,14 +91,15 @@ theorem MadeOK.core {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → P
   have hj := hM.lt
   have hsz := h10.1.ex.size
   have hlen := h10.1.ex.len
-  have hcap : p.exprs.size < q.ids.cap := by omega
+  have hcap : p.exprs.size < q.ids.cap := by lia
   have hstep : lineStep room p x.ls[j] = .ok p' := (hM.step hj).trans (hM.entry hcap)
   have hinv := line_inv (POK.inv h10) hstep
   have hsz' : p'.exprs.size = p.exprs.size + 1 := by rw [hM.exprs, Array.size_push]
   have hids := hM.ids
+  have hxn : q.ids.xl ≤ q.ids.ne := by have h1 := linesM_exprs h9; have h2 := h14'.x0; have h3 := h14'.room.xl_le; rw [hsz]; lia
   have hI : ImgOK p' q'.img { q'.ids with ex := ⟨q'.ids.ex.base, q'.ids.ex.cells.set q'.ids.ne v⟩, ne := q'.ids.ne + 1 } := by
     rw [hids]
-    refine ⟨hM.img, ?_, ?_, ?_, h10.1.room.setE _ _ _ _, hinv.names, hinv.levels, hinv.exprs, masks0 h10.1 (h14'.xl.trans x.x0) (line_store (POK.inv h10) hstep) v⟩
+    refine ⟨hM.img, ?_, ?_, ?_, h10.1.room.setE _ _ _ _, hinv.names, hinv.levels, hinv.exprs, masks0 h10.1 hxn (line_store (POK.inv h10) hstep) v⟩
     · rw [hM.names]; exact h10.1.nm
     · rw [hM.levels]; exact h10.1.lv
     · rw [hM.exprs]; exact ConLecheX86.Prove.F1.Apply.MapOK.push h10.1.ex hnc hv
@@ -110,22 +120,21 @@ theorem MadeOK.core {LG : PState → BitVec 64 → BitVec 32 → BitVec 32 → P
     rw [hM.wi]; exact h11.2.2.2
   · show W.keep x.q.wi q'.wi
     rw [hM.wi]; exact h13
-  · refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · refine ⟨⟨?_, ?_, ?_, ?_, ?_⟩, h14'.x0⟩
     · show q'.ids.nm.base = _; rw [hids]; exact h14'.nm
     · show q'.ids.lv.base = _; rw [hids]; exact h14'.lv
     · show q'.ids.ex.base = _; rw [hids]; exact h14'.ex
-    · show q'.ids.cap = _; rw [hids]; exact h14'.cap
     · show x.q.ids.tab.Le q'.ids.tab; rw [hids]; exact h14'.tab
-    · show q'.ids.xl = _; rw [hids]; exact h14'.xl
+    · show ConLecheX86.Prove.F1.Apply.XlKeep x.q.ids q'.ids; rw [hids]; exact h14'.room
   · refine ⟨?_, fun h0 => ?_, ?_, ?_, h20.lst.mono (fun _ _ _ hg => hg hcap), h20.lim, h20.bare⟩
     · rw [hM.names]; exact h20.name
     · rw [hM.names]
       refine ⟨(h20.pnam h0).1, (h20.pnam h0).2.trans ?_⟩
       show q.ids.nm.cells.getD _ 0#32 = (exPush q' v).ids.nm.cells.getD _ 0#32
       rw [hN]
-    · refine h20.num.mono fun t' v' n' hg => hg.mono (by omega) ?_
+    · refine h20.num.mono fun t' v' n' hg => hg.mono (by lia) ?_
       intro m hm
-      rw [hE, List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega), ← List.getD_eq_getElem?_getD]
+      rw [hE, List.getD_eq_getElem?_getD, List.getElem?_set_ne (by lia), ← List.getD_eq_getElem?_getD]
     · have e' : nmAt (exPush q' v).ids = nmAt q.ids := by funext m; show (exPush q' v).ids.nm.cells.getD m 0#32 = _; rw [hN]
       rw [hM.names, e']; exact h20.nam
 
@@ -145,7 +154,7 @@ theorem putW_ie (d1 : BitVec 8) : putW (ieW d1) 7 .W8 255#8 = ieW 255#8 := by
   rw [toNat_putW _ _ _ _ (by decide), ieW, ieW, ConLecheX86.Prove.F1.Swar.wob_toNat _ rfl,
     ConLecheX86.Prove.F1.Swar.wob_toNat _ rfl]
   simp only [List.map_cons, List.map_nil, ConLecheX86.Prove.F1.Swar.hor, Width.bytes, Width.bits, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 /-- The two bytes 255 written behind `,"fn":`. -/
@@ -156,7 +165,7 @@ theorem putW_fn (d1 d2 : BitVec 8) : putW (fnW d1 d2) 6 .W16 65535#16 = fnW 255#
   rw [toNat_putW _ _ _ _ (by decide), fnW, fnW, ConLecheX86.Prove.F1.Swar.wob_toNat _ rfl,
     ConLecheX86.Prove.F1.Swar.wob_toNat _ rfl]
   simp only [List.map_cons, List.map_nil, ConLecheX86.Prove.F1.Swar.hor, Width.bytes, Width.bits, BitVec.toNat_ofNat]
-  omega
+  lia
 
 omit [XHost] in
 theorem nextImg_one {r : BitVec 64} (h : r.ult 4107282860161892352#64 = true) :
@@ -205,23 +214,23 @@ theorem r_made {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → B
       have h0 := ConLecheX86.Prove.F1.Apply.any_frame hm; xdrop_s h0)
   rename_i hnc0
   have hnc : q.ids.ne < q.ids.cap := by
-    simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at hnc0; omega
+    simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_true_eq] at hnc0; lia
   have hix : (q.ids.ex.base + BitVec.ofNat 64 q.ids.ne * 4#64 - q.ids.ex.base).toNat = 4 * q.ids.ne := by
-    rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
-  have k1 : WrOK (q.ids.ex.base + BitVec.ofNat 64 q.ids.ne * 4#64) 4 := hEx.within (by rw [hix]; omega)
+    rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia
+  have k1 : WrOK (q.ids.ex.base + BitVec.ofNat 64 q.ids.ne * 4#64) 4 := hEx.within (by rw [hix]; lia)
   have i4 : (BitVec.ofNat 64 q.ids.ne * 4#64).toNat / 4 = q.ids.ne := by
-    rw [BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; omega
+    rw [BitVec.toNat_mul, BitVec.toNat_ofNat, BitVec.toNat_ofNat]; lia
   have i1 : BitVec.ofNat 64 q.ids.ne + 1#64 = BitVec.ofNat 64 (q.ids.ne + 1) := by rw [BitVec.ofNat_add]
   have hsz' : p'.exprs.size = p.exprs.size + 1 := by rw [hM.exprs, Array.size_push]
   have h11 : BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rax.toBitVec) =
       (exAt (exPush q' (BitVec.setWidth 32 s.regs.rax.toBitVec)).ids (p'.exprs.size - 1)).setWidth 64 := by
     show _ = BitVec.setWidth 64 ((q'.ids.ex.cells.set q'.ids.ne _).getD _ 0#32)
-    rw [hids, hsz', Nat.add_sub_cancel, ← hsz, List.getD_eq_getElem?_getD, List.getElem?_set_self (by omega)]; rfl
+    rw [hids, hsz', Nat.add_sub_cancel, ← hsz, List.getD_eq_getElem?_getD, List.getElem?_set_self (by lia)]; rfl
   xrun hk stops ["ps_plain__next"]
   xcut (.step (j + 1) p' (exPush q' (BitVec.setWidth 32 s.regs.rax.toBitVec))
     { g with fn := g.fn, ie := g.ie, off := g.off, cnt := g.cnt - 3#64 })
   · refine ⟨⟨MadeOK.core hC0 hM hnc hv g.fn g.ie g.off (g.cnt - 3#64) rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ hbp, hbx,
-      ⟨by omega, h11⟩, ?_⟩, hcn⟩
+      ⟨by lia, h11⟩, ?_⟩, hcn⟩
     rw [hsz', Nat.add_sub_cancel]; exact hmid
   · simp only [LoopMem, PCells, IdCells, toW, RdCells]
     rw [← h14, ← h15, hids]
@@ -229,7 +238,7 @@ theorem r_made {k : Nat} (hk : XInfixAt code k) (LG : PState → BitVec 64 → B
     simp only [RdCells] at hm
     xsep hm
   · show 10 * (x.ls.length - (j + 1)) + 1011 < _
-    omega
+    lia
 
 end ConLecheX86.F2.Prove.F1.PsLines2
 

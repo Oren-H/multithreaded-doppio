@@ -119,8 +119,8 @@ theorem r_retE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.K53Erase.k5
   have hneed := hfix.need
   have hrl := t.regs.rsp.toBitVec.isLt
   have h152 : (t.regs.rsp.toBitVec - 152#64).toNat = t.regs.rsp.toBitVec.toNat - 152 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  obtain ⟨hsr, hsw⟩ := hfix.area.guard (slack := 152) (by omega)
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  obtain ⟨hsr, hsw⟩ := hfix.area.guard (slack := 152) (by lia)
   have ht : t.regs.rsp.toBitVec - BitVec.ofNat 64 152 = s.regs.rsp.toBitVec := by rw [hsp]
   rw [ht] at hsr hsw
   have hw944 : WrOK (s.regs.r14.toBitVec + 944#64) 8 := h14' ▸ hfix.racc.2.1
@@ -128,15 +128,15 @@ theorem r_retE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.K53Erase.k5
   rw [← h14']
   xrun hk
   xend
-  have ht' : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 152#64 := by rw [hsp]; bv_omega
+  have ht' : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 152#64 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hs152 : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 152 := by rw [hsp]; exact h152
   have hm' : m ⊨ ((s.regs.r14.toBitVec + 944#64) ↦₆₄ x.rt) ∗ ((KCells T.V s.regs.r14.toBitVec x.B x' ∗
       KnotWords s.regs.r14.toBitVec x.lim φ' false ∗ (((s.regs.r14.toBitVec + 936#64) ↦₆₄ x.rb) ∗
       ((s.regs.r14.toBitVec + 952#64) ↦₆₄ x.rl) ∗ memRegion tp (x.rl.toNat - tp.toNat)) ∗
       memRegion x.rt (tp.toNat - x.rt.toNat) ∗ CellsU x.a ∗ Fr T x t ra s.regs.rsp.toBitVec w) ∗ R) := hm
   have hal := hfix.al
-  have hlo1 : x.lo.toNat ≤ s.regs.rsp.toBitVec.toNat := by omega
-  have hr1 : s.regs.rsp.toBitVec.toNat + 160 ≤ 2 ^ 64 := by omega
+  have hlo1 : x.lo.toNat ≤ s.regs.rsp.toBitVec.toNat := by lia
+  have hr1 : s.regs.rsp.toBitVec.toNat + 160 ≤ 2 ^ 64 := by lia
   have hm2 := SepProp.Satisfies.mono (sepConj_mono_right (sepConj_mono_left (sepConj_mono_right
     (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right
       (fr_close T x t ra s.regs.rsp.toBitVec w hlo1 hr1)))))))) hm'
@@ -145,14 +145,14 @@ theorem r_retE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.K53Erase.k5
   have hrl := x.rl.isLt
   have hsplit : memRegion x.rt (x.rl.toNat - x.rt.toNat) =
       memRegion x.rt (tp.toNat - x.rt.toNat) ∗ memRegion tp (x.rl.toNat - tp.toNat) := by
-    refine IbTargetMajorOf.region_cut _ _ _ _ _ ?_ (by omega) (by omega)
+    refine IbTargetMajorOf.region_cut _ _ _ _ _ ?_ (by lia) (by lia)
     apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]
-    rw [Nat.mod_eq_of_lt (by omega)]; omega
+    rw [Nat.mod_eq_of_lt (by lia)]; lia
   refine ConLecheX86.F2.Prove.F11.ibEC.out_ret T v σ' x' φ' x.rt ?_ hdf ⟨rfl, rfl, rfl, rfl, h14, h15⟩ hkept
     ⟨hend.model, hrax, hend.img.rep, hend.img.geo, hend.img.acc, hend.img.ext, hend.img.φle, hend.img.ext_pk, Nat.le_refl _,
       hfix.room⟩ henv ?_
   · show s.regs.rsp.toBitVec + 160#64 = t.regs.rsp.toBitVec + 8#64
-    rw [ht']; bv_omega
+    rw [ht']; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · simp only [sig, IbRoom]
     rw [cells_open, pure_sepConj_of_true hfix.cok, pure_sepConj_of_true trivial, hsplit, ← h14', ht']
     xsep hm2
@@ -200,7 +200,7 @@ theorem k53_of_regionsE {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.G4T.K5
     (he : RegEntryE T nd) (hd : RegDE T nd) (ha : RegAppE T nd) (hn : RegNamesE T nd) :
     (k53EC T nd).Meets 0 (Kraken.Labels.label! "ib_target_k53") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   exact (cutsE T nd x R ra t).runs_label
     (fun

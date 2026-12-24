@@ -206,11 +206,11 @@ end Step
 theorem ge_declLt {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : EnvImg}
     (hR : EnvRep st (EnvV.ofT E wk) img e) : ∀ h k, st.declOf h = k + 1 → k < E.consts.size := by
   intro h k hd
-  obtain ⟨v, hv⟩ := hR.decl_name h (by omega)
+  obtain ⟨v, hv⟩ := hR.decl_name h (by lia)
   have ho := (hR.word h v hv).2 k hd
   have hoff_len : e.off.length = E.consts.size := hR.off_len
   have := (List.getElem?_eq_some_iff.mp ho).1
-  omega
+  lia
 
 /-- The new name is not declared before the install. -/
 theorem ge_declOf_zero {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : EnvImg} {n : Handle}
@@ -261,7 +261,7 @@ theorem ge_findTableV {st : Store} {E : EnvT} {wk : Wk} {img : StoreImg2} {e : E
     obtain ⟨k, c', o, -, -, -, -, hw, ho⟩ := ConLecheX86.F2.Prove.Env.EnvRep.table_mem hR ht'
     have hn : t.structName = T := by simpa using hp
     rw [hn, hT, h0] at hw
-    omega
+    lia
   · rw [ite_eq_right hT, ite_eq_right hT]
     rfl
 
@@ -318,7 +318,7 @@ theorem ge_name_apart {st : Store} (hwf : st.WF2) {g n0 : Handle} {v w : NodeN} 
   have p1 := hwf.parity g eg heg (by rw [hvg]; rfl)
   have p2 := hwf.parity n0 en hen (by rw [hvn]; rfl)
   simp only [Handle] at *
-  omega
+  lia
 
 /-- NAME FLAGS after a name-word store at a name node `n0`, over a store with the same nodes. -/
 theorem ge_flags {st st' : Store} {wk : Wk} {us : List (BitVec 32)} {n0 o : Nat}

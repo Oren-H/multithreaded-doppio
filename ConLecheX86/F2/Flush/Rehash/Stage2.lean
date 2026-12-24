@@ -27,22 +27,22 @@ theorem Tiles2.below {st : Store} {us : List (BitVec 32)} {a b : Nat} (hwf : st.
     intro q e hq hlt
     rcases Nat.lt_or_ge q a with h1 | h1
     · have := ha q e hq h1
-      ((try simp only [Handle] at *); omega)
+      ((try simp only [Handle] at *); lia)
     · rcases Nat.lt_or_ge a q with h2 | h2
       · have := hwf.apart a ent q e hent hq h2
-        ((try simp only [Handle] at *); omega)
-      · have hqa : (q : Nat) = a := by ((try simp only [Handle] at *); omega)
+        ((try simp only [Handle] at *); lia)
+      · have hqa : (q : Nat) = a := by ((try simp only [Handle] at *); lia)
         rw [hqa, hent] at hq
         cases hq
-        ((try simp only [Handle] at *); omega)
+        ((try simp only [Handle] at *); lia)
   | pad a b hodd hnone hz hr ih =>
     intro ha
     apply ih
     intro q e hq hlt
     rcases Nat.lt_or_ge q a with h1 | h1
     · have := ha q e hq h1
-      ((try simp only [Handle] at *); omega)
-    · have hqa : (q : Nat) = a := by ((try simp only [Handle] at *); omega)
+      ((try simp only [Handle] at *); lia)
+    · have hqa : (q : Nat) = a := by ((try simp only [Handle] at *); lia)
       rw [hqa, hnone] at hq
       cases hq
 
@@ -82,7 +82,7 @@ def rehashFrame2 (V : RehashView2 I F W) (y : LArgs I) (t : MachineData) : SepPr
 /-- **The bridge**: the text's own theorem gives the knot's part contract. -/
 theorem capRehashClaim2_of_meets (V : RehashView2 I F W)
     (hm : CapRehashMeets2) : CapRehashClaim2 F W V := by
-  refine meets_room_of_pre (by omega) hm ?_
+  refine meets_room_of_pre (by lia) hm ?_
   intro y t m R hargs hacc hsat
   have hnm : t.noMem.regs = t.regs := rfl
   obtain ⟨h14, h15, hlo, hrsp⟩ := hargs
@@ -94,7 +94,7 @@ theorem capRehashClaim2_of_meets (V : RehashView2 I F W)
       rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (W.scr y.S y.B y.s y.g).isLt])
   have hlo16 : y.lo.toNat + 16 ≤ t.regs.rsp.toBitVec.toNat := by
     have : (room : Nat) = 4096 := rfl
-    omega
+    lia
   have hent : (M1 F W y.S y.B y.d y.s y.g ∗ StackCells y.lo t.noMem) ∗ R ⊢
       W.VR y.S y.B y.s y.g ∗ (⌜F.Tiled y.s y.g⌝ ∗ ⌜I.Inv y.s y.g⌝ ∗
         ⌜BvarOKBelow (W.store y.s) (sweepScr (W.bv y.S y.B y.s y.g) (W.scr y.S y.B y.s y.g).toNat)
@@ -117,7 +117,7 @@ theorem capRehashClaim2_of_meets (V : RehashView2 I F W)
     refine ⟨NodesOK2.of_imgs (V.ok y.S y.B y.s y.g hT hInv), cutAt_cutTo2 (V.ok y.S y.B y.s y.g hT hInv).1.wf2
       (Tiles2.below (V.ok y.S y.B y.s y.g hT hInv).1.wf2 (V.tiled y.S y.B y.s y.g hT hInv)
         (fun q e hq hlt => absurd ((V.ok y.S y.B y.s y.g hT hInv).1.wf2.span q e hq).1 (by
-          ((try simp only [Handle] at *); omega))))
+          ((try simp only [Handle] at *); lia))))
       ((V.ok y.S y.B y.s y.g hT hInv).1.top ▸ V.pt_le y.S y.B y.s y.g hT hInv)
       (Nat.le_trans (by decide) (V.pt_pos y.S y.B y.s y.g hT)),
       V.tiled y.S y.B y.s y.g hT hInv,

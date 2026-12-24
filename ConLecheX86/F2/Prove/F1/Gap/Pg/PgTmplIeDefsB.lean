@@ -50,13 +50,13 @@ theorem key_facts_tie {L : List (BitVec 8)} {c : Nat} {kb : List UInt8} {k : Str
       L[c + kb.length + 2]? = some 0x3A#8 ∧ 0x0A#8 ∉ L.take (c + kb.length + 3) := by
   have h10' := kw10_tie h10
   have hlen := kw_len_tie kb
-  have l1 := line_at_tie w h10' hlen (i := 1) (by omega) rfl (m := c + kb.length + 3) (by omega)
-  have l2 := line_at_tie w h10' hlen (i := kb.length + 2) (by omega) (j := c + kb.length + 2) (by omega)
-    (m := c + kb.length + 3) (by omega)
+  have l1 := line_at_tie w h10' hlen (i := 1) (by lia) rfl (m := c + kb.length + 3) (by lia)
+  have l2 := line_at_tie w h10' hlen (i := kb.length + 2) (by lia) (j := c + kb.length + 2) (by lia)
+    (m := c + kb.length + 3) (by lia)
   rw [kw_drop1_tie] at l1
   rw [kw_drop2_tie] at l2
-  refine ⟨?_, win_at_tie w 0 (by omega) rfl, skip_cons_tie (b := 0x3A) (by rw [l2]; rfl) (by decide),
-    win_at_tie w (kb.length + 2) (by omega) (by rw [kw_get2_tie]; rfl), nolf_at_tie w h10' hno (by omega)⟩
+  refine ⟨?_, win_at_tie w 0 (by lia) rfl, skip_cons_tie (b := 0x3A) (by rw [l2]; rfl) (by decide),
+    win_at_tie w (kb.length + 2) (by lia) (by rw [kw_get2_tie]; rfl), nolf_at_tie w h10' hno (by lia)⟩
   rw [l1, l2]
   simpa using hks (0x3A :: line (L.drop (c + kb.length + 3)))
 
@@ -68,7 +68,7 @@ theorem lmem_win_tie {L : List (BitVec 8)} {kvs : List (String × Json)} {c : Na
     (hlt : c + kb.length + 3 < L.length) :
     LMem L kvs k (c + kb.length + 3) ∧ 0x0A#8 ∉ L.take (c + kb.length + 3) := by
   obtain ⟨hs, hq, h1, hcol, hno'⟩ := key_facts_tie w h10 hks hno
-  exact ⟨(lmem_key_pj hk hs hq h1 hcol hv hlt hno' ⟨by omega, by omega, by omega⟩).1, hno'⟩
+  exact ⟨(lmem_key_pj hk hs hq h1 hcol hv hlt hno' ⟨by lia, by lia, by lia⟩).1, hno'⟩
 
 /-- **A key at its quote `c`** (the payload object, its `{` at `c1`). -/
 theorem omem_win_tie {L : List (BitVec 8)} {c1 : Nat} {okvs : List (String × Json)} {c : Nat} {kb : List UInt8}
@@ -79,7 +79,7 @@ theorem omem_win_tie {L : List (BitVec 8)} {c1 : Nat} {okvs : List (String × Js
     (hlt : c + kb.length + 3 < L.length) :
     OMem L c1 okvs k (c + kb.length + 3) ∧ 0x0A#8 ∉ L.take (c + kb.length + 3) := by
   obtain ⟨hs, hq, h1, hcol, hno'⟩ := key_facts_tie w h10 hks hno
-  exact ⟨(omem_key_pj hk hs hq h1 hcol hv hlt hno' ⟨by omega, by omega, by omega⟩).1, hno'⟩
+  exact ⟨(omem_key_pj hk hs hq h1 hcol hv hlt hno' ⟨by lia, by lia, by lia⟩).1, hno'⟩
 
 /-- The separator `,` at `c` and the next key's quote after it: the bytes `comma` lemmas ask. -/
 theorem comma_facts_tie {L : List (BitVec 8)} {c : Nat} {d : List UInt8} (w : Win (bytesU L) c (0x2C :: 0x22 :: d))
@@ -88,12 +88,12 @@ theorem comma_facts_tie {L : List (BitVec 8)} {c : Nat} {d : List UInt8} (w : Wi
       skipWs (line (L.drop (c + 1))) = line (L.drop (c + 1)) ∧ c + 1 < L.length ∧ 0x0A#8 ∉ L.take (c + 1) := by
   have h10' : 10 ∉ 0x2C :: 0x22 :: d := by simp only [List.mem_cons, not_or]; exact ⟨by decide, by decide, h10⟩
   have l0 := line_win_tie w h10'
-  have l1 := line_at_tie w h10' (n := d.length + 2) (by simp) (i := 1) (by omega) rfl rfl
-  have hb : L[c]? = some 0x2C#8 := win_at_tie w 0 (by omega) rfl
+  have l1 := line_at_tie w h10' (n := d.length + 2) (by simp) (i := 1) (by lia) rfl rfl
+  have hb : L[c]? = some 0x2C#8 := win_at_tie w 0 (by lia) rfl
   have hlen := win_len_tie w (by simp)
   simp only [List.length_cons] at hlen
   refine ⟨skip_cons_tie (b := 0x2C) (by rw [l0]; rfl) (by decide), hb,
-    skip_cons_tie (b := 0x22) (by rw [l1]; rfl) (by decide), by omega, nolf_succ_pj hno hb (by decide)⟩
+    skip_cons_tie (b := 0x22) (by rw [l1]; rfl) (by decide), by lia, nolf_succ_pj hno hb (by decide)⟩
 
 /-- **A key after a member's value at `c`**: the window `,"k":` (no white space): the key's member (line level). -/
 theorem lmem_comma_tie {L : List (BitVec 8)} {kvs : List (String × Json)} {c : Nat} {kb : List UInt8} {k : String}
@@ -125,7 +125,7 @@ theorem omem_open_tie {L : List (BitVec 8)} {c1 : Nat} {kb : List UInt8} {k : St
     OMem L c1 [] k (c1 + 1 + kb.length + 3) ∧ 0x0A#8 ∉ L.take (c1 + 1 + kb.length + 3) := by
   have w1 := win_tail_tie w
   have l1 := line_win_tie w1 (kw10_tie h10)
-  have hb : L[c1]? = some 0x7B#8 := win_at_tie w 0 (by omega) rfl
+  have hb : L[c1]? = some 0x7B#8 := win_at_tie w 0 (by lia) rfl
   have hno1 : 0x0A#8 ∉ L.take (c1 + 1) := nolf_succ_pj hno hb (by decide)
   exact omem_win_tie (ocont_open_pj hb (skip_cons_tie (b := 0x22) (by rw [l1]; rfl) (by decide))) w1 h10 hks hno1
     hv hlt
@@ -145,7 +145,7 @@ theorem lmem_open_tie {L : List (BitVec 8)} {kb : List UInt8} {k : String}
   have h0 : skipWs (line L) = line (L.drop 0) := by
     rw [List.drop_zero]
     exact skip_cons_tie (b := 0x7B) (by rw [← List.drop_zero (l := L), l0]; rfl) (by decide)
-  exact lmem_win_tie (lcont_open_pj h0 hb (skip_cons_tie (b := 0x22) (by rw [l1]; rfl) (by decide)) (by omega) hno1)
+  exact lmem_win_tie (lcont_open_pj h0 hb (skip_cons_tie (b := 0x22) (by rw [l1]; rfl) (by decide)) (by lia) hno1)
     w1 h10 hks hno1 hv hlt
 
 /-- **The payload object's `}` at `c` and the line's `}` after it** (the window `}}`): the line member whose value
@@ -158,12 +158,12 @@ theorem lconta_close2_tie {L : List (BitVec 8)} {kvs : List (String × Json)} {k
       skipWs (line (L.drop (c + 1))) = line (L.drop (c + 1)) := by
   have l0 := line_win_tie w (by decide)
   have l1 := line_at_tie w (by decide) (n := 2) rfl (i := 1) (by decide) rfl rfl
-  have hb : L[c]? = some 0x7D#8 := win_at_tie w 0 (by omega) rfl
+  have hb : L[c]? = some 0x7D#8 := win_at_tie w 0 (by lia) rfl
   have hno1 : 0x0A#8 ∉ L.take (c + 1) := nolf_succ_pj hno hb (by decide)
   have hlen := win_len_tie w (by simp)
   simp only [List.length_cons, List.length_nil] at hlen
   have hpv := oconta_close_pj hk (skip_cons_tie (b := 0x7D) (by rw [l0]; rfl) (by decide)) hb hno1
-  exact ⟨hlm _ _ (by omega) (by omega) hno1 hpv, hno1, by omega,
+  exact ⟨hlm _ _ (by lia) (by lia) hno1 hpv, hno1, by lia,
     skip_cons_tie (b := 0x7D) (by rw [l1]; rfl) (by decide)⟩
 
 /-- The facts of the cut `tie` that hold all through its region (the frame, the image facts of `wiZ wi`, `first`
@@ -215,10 +215,10 @@ theorem byte_ws_tie {L : List (BitVec 8)} {o n : Nat} (hlt : o < L.length) (hn :
     skipWs (line (L.drop o)) = line (L.drop o) := by
   rw [ConLecheX86.Prove.F1.take1_of_lt hlt, wob8_r3] at hc
   have hge : n ≤ L[o].toNat := by
-    simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_ofNat, Width.bits] at hc; omega
-  have hne : L[o] ≠ 0x0A#8 := fun e => by rw [e] at hge; simp at hge; omega
+    simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt, BitVec.toNat_ofNat, Width.bits] at hc; lia
+  have hne : L[o] ≠ 0x0A#8 := fun e => by rw [e] at hge; simp at hge; lia
   rw [line_cons_pj (List.getElem?_eq_getElem hlt) hne]
-  exact skip_cons_tie rfl (isws_ge_tie (by omega))
+  exact skip_cons_tie rfl (isws_ge_tie (by lia))
 
 /-! ## The words as places -/
 

@@ -112,7 +112,7 @@ theorem lvs_raw {g : St (KView.withEnv W)} (hrep : KRep (KView.withEnv W) x.fe g
         simp only [Array.getElem_toList, Bool.not_eq_eq_eq_not, Bool.not_true, beq_eq_false_iff_ne, ne_eq]
         intro he
         rw [he, hd] at hoi
-        omega
+        lia
     have hlen : ls.length = ks.length := by
       rw [hkl]
       have h5 := ConLecheX86.Link.Head.lsLen_run (σ := g.σ) hls

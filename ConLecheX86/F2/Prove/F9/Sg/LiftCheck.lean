@@ -262,14 +262,14 @@ theorem crec_ne_zero {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} {c :
     intro h0
     have h1 := congrArg BitVec.toNat (hax.symm.trans h0)
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at h1
-    omega
+    lia
   · have h6 : o + 6 ≤ e.rt := hok.1
     have hle := hrep.rt_le
     have hg := hrep.rb_geom
     intro h0
     have h1 := congrArg BitVec.toNat (hax.symm.trans h0)
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at h1
-    omega
+    lia
 
 /-- `env_find`'s answer as a test: nonzero exactly when the view has the name. -/
 theorem find_resNZ {σ' : Type} (z : σ') {x : ConLecheX86.F2.Prove.Env.FindArgs} {t s : MachineData}

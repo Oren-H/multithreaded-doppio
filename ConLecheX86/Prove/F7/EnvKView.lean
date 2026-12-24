@@ -408,7 +408,7 @@ theorem NameFlagsX.of_words {st st' : Store} {fe : EnvV} {ws ws' : List (BitVec 
     have hz : ((0 : BitVec 64) >>> 32).toNat = 0 := by rw [BitVec.toNat_ushiftRight]; rfl
     rw [h0, hz]
     simp only [reduceCtorEq, false_iff, Nat.zero_mod]
-    all_goals omega
+    all_goals lia
   | some w =>
     have hw' := ConLecheX86.Prove.Env.node_ext hx hs
     rw [hn] at hw'
@@ -471,7 +471,7 @@ theorem _root_.ConLecheX86.Prove.Store.DeclWordOK.of_words {st st' : Store} {ws 
       cases hz : st.declOf g with
       | zero => rfl
       | succ m =>
-        obtain ⟨u, hu⟩ := hdn g (by omega)
+        obtain ⟨u, hu⟩ := hdn g (by lia)
         rw [hs] at hu; cases hu
     rw [hd0]
     simp

@@ -99,14 +99,14 @@ end Model
 /-- The fuel word's test of the exit, `subq $4, 64(%r14); jb`: passed, there were four steps left. -/
 theorem fuel_ge4 {φ : Nat} (h : (BitVec.ofNat 64 φ).ult 4#64 = false) (h2 : φ < 2 ^ 64) : 4 ≤ φ := by
   simp only [BitVec.ult, BitVec.toNat_ofNat, decide_eq_false_iff_not] at h
-  omega
+  lia
 
 /-- The fuel word counted down by four. -/
 theorem fuel_sub4 {φ : Nat} (h4 : 4 ≤ φ) (h : φ < 2 ^ 64) :
     BitVec.ofNat 64 φ - 4#64 = BitVec.ofNat 64 (φ - 4) := by
   apply BitVec.eq_of_toNat_eq
   simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-! ## The walk -/
 
@@ -145,10 +145,10 @@ theorem fa_np_walk_l {T : MachineState → Prop} {k : Nat} (hk : XInfixAt ConLec
   have hfn' : Red.appFnS st f = some hh := by
     rw [← hfn, ConLecheX86.F2.Prove.F5.Spine.appFnS_app hvc hf]
   have hcf1 : (BitVec.setWidth 64 (img.us.getD (s.regs.rcx.toBitVec.toNat + 1) 0#32)).toNat + 1 < img.us.length := by
-    rw [hcxf]; omega
+    rw [hcxf]; lia
   refine exit_runs (fun m0 hm0 => ?_)
   xgoto hk hm0
-  have hcx1 : s.regs.rcx.toBitVec.toNat + 1 < img.us.length := by omega
+  have hcx1 : s.regs.rcx.toBitVec.toNat + 1 < img.us.length := by lia
   xrun hk stops ["whnf_core__fa_np_walk_l", "whnf_core__fa_np_head"]
   ·
     rename_i hb
@@ -185,7 +185,7 @@ theorem fa_np_walk {T : MachineState → Prop} {k : Nat} (hk : XInfixAt ConLeche
   obtain ⟨htag, hflc, h2, h3, h32⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hok hvc
   refine exit_runs (fun m0 hm0 => ?_)
   xgoto hk hm0
-  have hcx1 : s.regs.rcx.toBitVec.toNat + 1 < img.us.length := by omega
+  have hcx1 : s.regs.rcx.toBitVec.toNat + 1 < img.us.length := by lia
   xrun hk stops ["whnf_core__fa_np_walk_l", "whnf_core__fa_np_head"]
   ·
     rename_i hb

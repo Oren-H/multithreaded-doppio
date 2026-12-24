@@ -105,7 +105,7 @@ def cuts (x : Args) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut wher
 stepping tactic as hypotheses: its access check is then an assumption, not an `omega` proof over the offset. -/
 theorem acc_slot {r : BitVec 64} {n : Nat} (h : X86WP.RdOK (r + 8192#64) (4 * n)) (i : Nat) (hi : i < n) :
     X86WP.RdOK (r + BitVec.ofNat 64 (8192 + 4 * i)) 4 := by
-  have := h.sub (4 * i) 4 (by omega)
+  have := h.sub (4 * i) 4 (by lia)
   rwa [BitVec.add_assoc, BitVec.ofNat_add_ofNat] at this
 
 omit [XHost] in
@@ -113,9 +113,9 @@ omit [XHost] in
 theorem take16_yes {hs : List (BitVec 32)} {v : BitVec 32} (hl : 16 ≤ hs.length)
     (h : ∃ k, v = hs.getD k 0#32 ∧ k < 16) : (hs.take 16).contains v = true := by
   obtain ⟨k, he, hk⟩ := h
-  rw [List.contains_iff_mem, he, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega),
+  rw [List.contains_iff_mem, he, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia),
     Option.getD_some]
-  exact List.mem_iff_getElem.mpr ⟨k, by rw [List.length_take]; omega, by rw [List.getElem_take]⟩
+  exact List.mem_iff_getElem.mpr ⟨k, by rw [List.length_take]; lia, by rw [List.getElem_take]⟩
 
 omit [XHost] in
 /-- No cell among the first 16 is `v`. -/
@@ -126,10 +126,10 @@ theorem take16_no {hs : List (BitVec 32)} {v : BitVec 32} (hl : 16 ≤ hs.length
   rw [List.contains_iff_mem] at hc
   obtain ⟨k, hk, he⟩ := List.getElem_of_mem hc
   rw [List.length_take] at hk
-  have hk16 : k < 16 := by omega
+  have hk16 : k < 16 := by lia
   have := h k hk16
   rw [List.getElem_take] at he
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some, ← he] at this
+  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by lia), Option.getD_some, ← he] at this
   simp at this
 
 /-- A return of `basis_reserved`. -/
@@ -141,7 +141,7 @@ theorem br_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData}
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (((x.S + 8192#64) ↦₃₂* x.hs) ∗ R)) :
     basisReservedC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres, hun⟩
-  apply sysv_ret_mem (by omega)
+  apply sysv_ret_mem (by lia)
   simp only [basisReservedC, BitVec.sub_zero, memRegion_zero, SepProp.emp_sepConj]
   refine SepProp.Satisfies.mono ?_ hm
   exact SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.entails_refl _)
@@ -176,11 +176,11 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
     have h := X86WP.Heap.MemRd.of_words32_in (P := (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       (((s.regs.r14.toBitVec + 8192#64) ↦₃₂* x.hs) ∗ R)) (a := s.regs.r14.toBitVec + 8192#64) (vs := x.hs)
       (ea := s.regs.r14.toBitVec + BitVec.ofNat 64 (8192 + 4 * i)) (off := 4 * i) (by xent)
-      (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; omega) (by omega) (by omega)
-    rwa [show 4 * i / 4 = i by omega] at h
+      (by simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]; lia) (by lia) (by lia)
+    rwa [show 4 * i / 4 = i by lia] at h
   have ac : ∀ i c, i < 16 → c = 8192 + 4 * i → X86WP.RdOK (s.regs.r14.toBitVec + BitVec.ofNat 64 c) 4 := by
     rintro i c hi rfl
-    exact acc_slot hrH i (by omega)
+    exact acc_slot hrH i (by lia)
   have yes := fun st hsp' hdf' hsaved' hkept' hun' h14' hrS' hhit => br_yes hk (x := x) (R := R) (ra := ra) (t := t) (st := st)
     (T := (cuts x R ra t).Tgt (basisReservedC.Outcome 0 x R ra t) ((cuts x R ra t).meas .entry s)) (fun _ h => Or.inl h)
     hsp' hdf' hsaved' hkept' hun' h14' h16 hrS' hhit
@@ -242,7 +242,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
   show (0#64 : BitVec 64) = _
   have hc := take16_no h16 fun k hk => by
     have : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7 ∨ k = 8 ∨ k = 9 ∨ k = 10 ∨
-      k = 11 ∨ k = 12 ∨ k = 13 ∨ k = 14 ∨ k = 15 := by omega
+      k = 11 ∨ k = 12 ∨ k = 13 ∨ k = 14 ∨ k = 15 := by lia
     rcases this with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
       assumption
   simp only [hc, Bool.false_eq_true, ↓reduceIte]
@@ -251,7 +251,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
 theorem basisReserved_meets_code {k : Nat} (hk : XInfixAt code k) :
     basisReservedC.Meets 0 (Kraken.Labels.label! "basis_reserved") := by
   intro x R ra t hcall hargs hacc hstk
-  have hmem := sysv_call_heap (by omega) hcall
+  have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨_, hdf, _⟩ := hcall
   obtain ⟨h14, h16⟩ := hargs
   have h14' : t.regs.r14.toBitVec = x.S := h14

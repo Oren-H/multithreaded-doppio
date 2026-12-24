@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version26
+import ConLecheX86Text.Version29
 import ConLecheX86.F2.Compose.Bridge.MakerAppM
 import ConLecheX86.F2.Compose.Bridge.MakerK
 import ConLecheX86.F2.Compose.Bridge.MakerKM
@@ -511,23 +511,23 @@ variable [XHost]
 
 theorem mkAppNK_g4_atM (M : LMap) {V : Views}
     (f_mk_app_n : ∀ {T : ConLecheX86.Prove.Store.Tables2} {dg k : Nat},
-      XInfixAt ConLecheX86.Text.Version26.fn.mk_app_n k →
+      XInfixAt ConLecheX86.Text.Version29.fn.mk_app_n k →
       ConLecheX86.Prove.Store.TablesKeep2 T → dg + 32 < 2 ^ 64 →
       (ConLecheX86.F2.Prove.F5.MkAppN.mkAppNC T).Meets (dg + 32) (Kraken.Labels.label! "mk_app_n"))
     (T : F2.Prove.F11.TierI) (hV : T.V = F2.Prove.View.WholeM.wholeKView M V.WL) {k : Nat}
-    (p_mk_app_n : XInfixAt ConLecheX86.Text.Version26.fn.mk_app_n k) {nd : Nat} (hnd : 32 ≤ nd) :
+    (p_mk_app_n : XInfixAt ConLecheX86.Text.Version29.fn.mk_app_n k) {nd : Nat} (hnd : 32 ≤ nd) :
     (F2.Prove.F11.G4.mkAppNK T nd).Meets 0 (Kraken.Labels.label! "mk_app_n") := by
   have keep : ConLecheX86.Prove.Store.TablesKeep2 T.V.T := by
     rw [hV]; exact ConLecheX86.Prove.Store.storeT2_keep
-  exact ConLecheX86.F2.Prove.F5.MkAppNK.mkAppNK_g4_of_meets (dg := 0) (by omega) (f_mk_app_n p_mk_app_n keep (by omega))
+  exact ConLecheX86.F2.Prove.F5.MkAppNK.mkAppNK_g4_of_meets (dg := 0) (by lia) (f_mk_app_n p_mk_app_n keep (by lia))
 
 theorem edge_ib_class_gen_rec_ty__mk_app_nM (M : LMap) {V : Views}
     (f_mk_app_n : ∀ {T : ConLecheX86.Prove.Store.Tables2} {dg k : Nat},
-      XInfixAt ConLecheX86.Text.Version26.fn.mk_app_n k →
+      XInfixAt ConLecheX86.Text.Version29.fn.mk_app_n k →
       ConLecheX86.Prove.Store.TablesKeep2 T → dg + 32 < 2 ^ 64 →
       (ConLecheX86.F2.Prove.F5.MkAppN.mkAppNC T).Meets (dg + 32) (Kraken.Labels.label! "mk_app_n"))
     (T : F2.Prove.F11.TierI) (hV : T.V = F2.Prove.View.WholeM.wholeKView M V.WL) {k : Nat}
-    (p_mk_app_n : XInfixAt ConLecheX86.Text.Version26.fn.mk_app_n k) {nc : Nat} (hnc : 32 ≤ nc) :
+    (p_mk_app_n : XInfixAt ConLecheX86.Text.Version29.fn.mk_app_n k) {nc : Nat} (hnc : 32 ≤ nc) :
     (F2.Prove.F11.G4.mkAppNK T nc).Meets 0 (Kraken.Labels.label! "mk_app_n") :=
   mkAppNK_g4_atM M (V := V) f_mk_app_n T hV p_mk_app_n hnc
 
@@ -543,10 +543,10 @@ theorem edge_ib_tmaj_at__st_mk_nanonM (M : LMap)
     ConLecheX86.Prove.F11.G4.resNm (fun _ _ _ h1 h2 => ⟨h1, h2⟩) nm (Nat.zero_le nm) (f_st_mk_nanon p_st_mk_nanon)
 
 theorem edge_ib_class_gen_rec_ty__st_mk_fvarM (M : LMap)
-    (f_st_mk_fvar : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.st_mk_fvar k →
+    (f_st_mk_fvar : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.st_mk_fvar k →
       ConLecheX86.F2.Prove.Store.MkFVar.mkFVarC.Meets 0 (Kraken.Labels.label! "st_mk_fvar")) {L2 : ConLecheX86.Model.Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI)
     (hV : T.V = F2.Prove.View.WholeM.wholeKView M L) {k : Nat}
-    (p_st_mk_fvar : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_fvar k) (nc : Nat) :
+    (p_st_mk_fvar : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_fvar k) (nc : Nat) :
     (F2.Prove.F7.mkFVarK T.V nc).Meets 0 (Kraken.Labels.label! "st_mk_fvar") := by
   rw [hV]; exact ConLecheX86.F2.Compose.Bridge.MakerKnotM.mkFVarK_of_mkFVarCM M L (f_st_mk_fvar p_st_mk_fvar) nc
 
@@ -568,45 +568,45 @@ theorem mkLZeroK_G4M (M : LMap) {L2 : ConLecheX86.Model.Lim2} (L : ConLecheX86.F
       rw [(ConLecheX86.Link.mkLZero2_spec hwf hint).2.2]; rfl⟩) hd hc
 
 theorem edge_ib_gen_slot_var__st_mk_fvarM (M : LMap)
-    (f_st_mk_fvar : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.st_mk_fvar k →
+    (f_st_mk_fvar : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.st_mk_fvar k →
       ConLecheX86.F2.Prove.Store.MkFVar.mkFVarC.Meets 0 (Kraken.Labels.label! "st_mk_fvar"))
     {L2 : ConLecheX86.Model.Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI) (hV : T.V = F2.Prove.View.WholeM.wholeKView M L) (nm : Nat) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_fvar k) :
+    (hk : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_fvar k) :
     (F2.Prove.F7.mkFVarK T.V nm).Meets 0 (Kraken.Labels.label! "st_mk_fvar") := by
   rw [hV]
   exact ConLecheX86.F2.Compose.Bridge.MakerKnotM.mkFVarK_of_mkFVarCM M L (f_st_mk_fvar hk) nm
 
 theorem edge_ib_gen_slot_var__st_mk_lzeroM (M : LMap)
-    (f_st_mk_lzero : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lzero k →
+    (f_st_mk_lzero : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lzero k →
       F2.Prove.F10.Mk0.mkLZeroC.Meets 0 (Kraken.Labels.label! "st_mk_lzero"))
     {L2 : ConLecheX86.Model.Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI) (hV : T.V = F2.Prove.View.WholeM.wholeKView M L) (nm : Nat) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lzero k) :
+    (hk : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lzero k) :
     (F2.Prove.F11.G4.mkLZeroK T nm).Meets 0 (Kraken.Labels.label! "st_mk_lzero") :=
   mkLZeroK_G4M M L T hV nm (Nat.zero_le _) (f_st_mk_lzero hk)
 
 /-! ## `st_mk_app` and `st_mk_lam` through `MakerAppM` -/
 
 theorem edge_ib_class_gen_rec_ty__st_mk_appM (M : LMap)
-    (f_st_mk_app : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.st_mk_app k →
+    (f_st_mk_app : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.st_mk_app k →
       MkApp.mkAppC2.Meets 0 (Kraken.Labels.label! "st_mk_app"))
     {L2 : ConLecheX86.Model.Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI) (hV : T.V = F2.Prove.View.WholeM.wholeKView M L) {nc : Nat} {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_app k) :
+    (hk : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_app k) :
     (F2.Prove.F7.mkAppK T.V nc).Meets 0 (Kraken.Labels.label! "st_mk_app") := by
   rw [hV]; exact ConLecheX86.F2.Compose.Bridge.MakerAppM.mkAppK_of_mkAppCM M L (f_st_mk_app hk) nc
 
 theorem edge_ib_class_gen_rule__st_mk_appM (M : LMap)
-    (f_st_mk_app : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.st_mk_app k →
+    (f_st_mk_app : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.st_mk_app k →
       MkApp.mkAppC2.Meets 0 (Kraken.Labels.label! "st_mk_app"))
     {L2 : ConLecheX86.Model.Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI) (hV : T.V = F2.Prove.View.WholeM.wholeKView M L) {nd : Nat} {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_app k) :
+    (hk : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_app k) :
     (F2.Prove.F7.mkAppK T.V nd).Meets 0 (Kraken.Labels.label! "st_mk_app") := by
   rw [hV]; exact ConLecheX86.F2.Compose.Bridge.MakerAppM.mkAppK_of_mkAppCM M L (f_st_mk_app hk) nd
 
 theorem edge_ib_class_gen_rule__st_mk_lamM (M : LMap)
-    (f_st_mk_lam : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lam k →
+    (f_st_mk_lam : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lam k →
       ConLecheX86.F2.Prove.Store.mkLamC.Meets 0 (Kraken.Labels.label! "st_mk_lam"))
     {L2 : ConLecheX86.Model.Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI) (hV : T.V = F2.Prove.View.WholeM.wholeKView M L) {nd : Nat} {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version26.fn.st_mk_lam k) :
+    (hk : XInfixAt ConLecheX86.Text.Version29.fn.st_mk_lam k) :
     (F2.Prove.F7.mkLamK T.V nd).Meets 0 (Kraken.Labels.label! "st_mk_lam") := by
   rw [hV]; exact ConLecheX86.F2.Compose.Bridge.MakerAppM.mkLamK_of_mkLamCM M L (f_st_mk_lam hk) nd
 

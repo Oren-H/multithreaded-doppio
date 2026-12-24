@@ -92,7 +92,7 @@ theorem keepTiled_after {σ : St L2} {g : DG (theOuterCM F11 Front M Lw)} {st2 :
     h18, h19, h20⟩ := hT.toTiledB
   have h2' : 1 ≤ g.o.2.promoTop.toNat := h2
   have h4' : g.o.2.scrBase.toNat ≤ 2 ^ 32 := h4
-  have hlt : st2.top < 2 ^ 64 := by omega
+  have hlt : st2.top < 2 ^ 64 := by lia
   have hpt' : (capViewCM F11 Front M Lw).pt (afterG g w st2.top).o = st2.top := by
     show (BitVec.ofNat 64 st2.top).toNat = st2.top
     rw [BitVec.toNat_ofNat]
@@ -108,7 +108,7 @@ theorem keepTiled_after {σ : St L2} {g : DG (theOuterCM F11 Front M Lw)} {st2 :
     rw [hgeo.1, hgeo.2.1]; exact h10
   have hsc : ConLecheX86.F2.Prove.F9.FlushInst.scanW (capViewCM F11 Front M Lw) (afterG g w st2.top) = w.env.et := by
     unfold ConLecheX86.F2.Prove.F9.FlushInst.scanW
-    rw [hd, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+    rw [hd, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
     exact Nat.mul_div_cancel_left _ (by decide)
   refine ⟨⟨?_, ?_, ?_, hsem⟩, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [hpt', hpt]; exact hgrow
@@ -119,8 +119,8 @@ theorem keepTiled_after {σ : St L2} {g : DG (theOuterCM F11 Front M Lw)} {st2 :
     exact node_congr hag hh
   · rw [hpt', afterSt_store]
     exact hpk
-  · rw [hpt']; omega
-  · rw [hpt', hsb']; omega
+  · rw [hpt']; lia
+  · rw [hpt', hsb']; lia
   · rw [hsb']; exact h4'
   · rw [hpt']
     exact ⟨fun k => Nat.lt_of_lt_of_le (h6.1 k) hgrow, Nat.lt_of_lt_of_le h6.2.1 hgrow,

@@ -34,7 +34,7 @@ theorem envV_ovl_nil {fe : EnvV} (h : fe.ovl = []) : ({ fe with ovl := [] } : En
 
 /-- The shape of a put's model state (`PutStep`'s second part). -/
 def PutShape (σ σ' : RState) : Prop :=
-  σ' = { σ with store := σ'.store, t1 := σ'.t1, t2 := σ'.t2, xrec := σ'.xrec, pair := σ'.pair,
+  σ' = { σ with store := σ'.store, t1 := σ'.t1, t2 := σ'.t2, xrec := σ'.xrec, xrec2 := σ'.xrec2, pair := σ'.pair,
                 pup := σ'.pup, pair2 := σ'.pair2, pair2At := σ'.pair2At, loc := σ'.loc }
 
 theorem freshFor_shape {s s1 : RState} {fe : EnvV} {k : Handle} (h : s.freshFor fe k = some s1) :
@@ -58,10 +58,10 @@ theorem area48 {lo R : BitVec 64} (h : lo.toNat + 48 ≤ R.toNat) :
         memRegion lo ((R - 32#64 - 16#64).toNat - lo.toNat)) := by
   have hR := R.isLt
   have e1 : (R - 48#64).toNat = R.toNat - 48 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   have e2 : (R - 32#64 - 16#64).toNat = R.toNat - 48 := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  rw [e1, e2, show R.toNat - (R.toNat - 48) = 48 by omega]
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  rw [e1, e2, show R.toNat - (R.toNat - 48) = 48 by lia]
   exact ConLecheX86.Compose.Bridge.area_split (d := 48) h
 
 /-- **A unary write leaves T15's three state parts** (`loc`, `lgen`, `localLog`), which is what `LocRel.of_eq`
@@ -77,14 +77,14 @@ theorem stackArea_top [XHost] {lo r : BitVec 64} {n : Nat} (h : StackArea lo r) 
   obtain ⟨h1, h2, h3⟩ := h
   have hr := r.isLt
   have e : (r - BitVec.ofNat 64 n).toNat = r.toNat - n := by
-    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; omega
-  refine ⟨by rw [e]; omega, h2, ?_⟩
-  have hw := h3.sub (r.toNat - n - lo.toNat) (r.toNat + 8 - (r - BitVec.ofNat 64 n).toNat) (by rw [e]; omega)
+    simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
+  refine ⟨by rw [e]; lia, h2, ?_⟩
+  have hw := h3.sub (r.toNat - n - lo.toNat) (r.toNat + 8 - (r - BitVec.ofNat 64 n).toNat) (by rw [e]; lia)
   have ea : lo + BitVec.ofNat 64 (r.toNat - n - lo.toNat) = r - BitVec.ofNat 64 n := by
     apply BitVec.eq_of_toNat_eq
     rw [e]
     simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
-    omega
+    lia
   rwa [ea] at hw
 
 variable {V : KView} [XHost]
@@ -94,7 +94,7 @@ variable {V : KView} [XHost]
 omit [XHost] in
 theorem putK_geom (t : XImg) (k h v : Nat) :
     (t.putK k h v).mbase = t.mbase ∧ (t.putK k h v).slots.length = t.slots.length ∧
-      (t.putK k h v).rbase = t.rbase ∧ (t.putK k h v).recs.length = t.recs.length := by
+      ((t.putK k h v).rbase, (t.putK k h v).base2) = (t.rbase, t.base2) ∧ (t.putK k h v).recs.length = t.recs.length := by
   unfold XImg.putK
   split
   · exact ⟨rfl, rfl, rfl, XImg.setRec_length _ _ _ _⟩

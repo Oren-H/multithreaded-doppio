@@ -71,7 +71,7 @@ theorem wscopedKM_of_wscoped2C (M : LMap) {L2 : Lim2} (L : WholeLaws L2) {entry 
     have hneed' : y.lo.toNat + 16 ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
     refine ⟨hso, ?_, hneed', ?_, hk.walkLen, hxi, hk.stamps, hf.1, hf.2⟩
     · show y.lo.toNat + 64 ≤ y.lim.toNat
-      omega
+      lia
     · rw [hsi]; exact hde
   ·
     refine ⟨?_, ?_, ?_, ?_, ?_, harea, ?_⟩

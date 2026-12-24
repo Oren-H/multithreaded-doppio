@@ -29,8 +29,8 @@ theorem r_appAv {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_i
   obtain ⟨hok, hvok, hAD, hkn, hk16, hc48, htop, hdi32, hdec, hsi1, hcut, hwl, hwb, hmi1, hmi2, hsl, hlim, hrsp, -⟩ :=
     id hargs
   simp only at hdi32 hdec hsi1 hcut hrsp hsa hva
-  have hdd48 : 48 + dm ≤ dd := by have := hrsp hg; omega
-  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have hdd48 : 48 + dm ≤ dd := by have := hrsp hg; lia
+  have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by lia
   obtain ⟨Ea, hEa⟩ := Option.isSome_iff_exists.mp hdA
   obtain ⟨-, -, -, ⟨ea0, hea0⟩⟩ := ConLecheX86.F2.Prove.Walk.GoM.kids_app hdec hvN
   have hbA := hc.noLP hargs hvN (Or.inr rfl) hea0 hEa
@@ -44,18 +44,18 @@ theorem r_appAv {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_i
   have hS : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hsa'.state
   have hB : RdOK s.regs.r15.toBitVec (4 * c.img.us.length) := by rw [h15]; exact hsa'.arena
   have hw2 : s.regs.rdi.toBitVec.toNat + 6 ≤ c.img.us.length := by
-    have := hspan; simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ↓reduceIte] at this; omega
-  have hw3 : s.regs.rdi.toBitVec.toNat + 2 + 1 < c.img.us.length := by omega
+    have := hspan; simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ↓reduceIte] at this; lia
+  have hw3 : s.regs.rdi.toBitVec.toNat + 2 + 1 < c.img.us.length := by lia
   have hfl' : u64At c.img.us (s.regs.rdi.toBitVec.toNat + 2) = BitVec.ofNat 64 i := hfl
   have hrA' : RdOK (x.top - BitVec.ofNat 64 (4 * x.vs.length)) (4 * x.vs.length) := hrA
   obtain ⟨hj', hsh⟩ := hc.var hargs hvA hEa (by rw [hbp]; exact hbA) hdi'
-  have hjn : x.vs.length - 1 - (i - s.regs.rbp.toBitVec.toNat) < x.vs.length := by omega
+  have hjn : x.vs.length - 1 - (i - s.regs.rbp.toBitVec.toNat) < x.vs.length := by lia
   have hag := app_args_get x hjn
   obtain ⟨Ew, hEw⟩ : ∃ Ew, c.st.decodeE (x.vs.getD (x.vs.length - 1 - (i - s.regs.rbp.toBitVec.toNat)) 0#32).toNat = some Ew := app_arg_dec hc.args hag
   simp only [frame3, cellsAt, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
   rw [← h14, ← h15, ← hsp]
   xstep 1
-  refine wpS_var (us := c.img.us) (vs := x.vs) (top := x.top) (i := i) (by xent) (by xent) (by xent) hB hS hrA' htop hw3 hfl' hdi' hi16 (by omega) ?_
+  refine wpS_var (us := c.img.us) (vs := x.vs) (top := x.top) (i := i) (by xent) (by xent) (by xent) hB hS hrA' htop hw3 hfl' hdi' hi16 (by lia) ?_
   xrun hk
   xcut (.appA c f' (x.vs.getD (x.vs.length - 1 - (i - s.regs.rbp.toBitVec.toNat)) 0#32).toNat)
   · refine ⟨⟨hsp, hbp, h12, h13, h14, h15, hdf, hkept⟩, hg, hbx, MkApp.zext_toNat _, ?_, hf', by rw [hEw]; rfl, hc⟩

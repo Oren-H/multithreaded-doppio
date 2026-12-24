@@ -26,7 +26,7 @@ theorem ml_unpack64_append32 (hi lo : BitVec 32) :
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
   · ext k hk
     simp only [BitVec.getElem_extractLsb', BitVec.getLsbD_append]
-    split <;> first | (exfalso; omega) | rfl | (congr 1; omega)
+    split <;> first | (exfalso; lia) | rfl | (congr 1; lia)
 
 theorem ml_pts32_pair_eq (a : BitVec 64) (lo hi : BitVec 32) :
     ((a ↦₃₂ lo) ∗ ((a + 4#64) ↦₃₂ hi)) = (a ↦₆₄ (hi ++ lo)) := by
@@ -38,7 +38,7 @@ theorem ml_rd64 {P F : SepProp} {a ea : BitVec 64} {vs : List (BitVec 32)} {j : 
     (h : P ⊢ (X86WP.Heap.pointsToWords32 a vs) ∗ F) (hea : ea = a + BitVec.ofNat 64 (4 * j)) (hb : j + 1 < vs.length) :
     X86WP.MemRd (Satisfies P) ea .W64 (u64At vs j) := by
   subst hea
-  have hj : j < vs.length := by omega
+  have hj : j < vs.length := by lia
   rw [WordList.words32_cell a vs j hj, List.drop_eq_getElem_cons hb, X86WP.Heap.pointsToWords32_cons,
     sepConj_left_comm (X86WP.Heap.pointsToWords32 a (vs.take j)), ← sepConj_assoc, ml_pts32_pair_eq, sepConj_assoc] at h
   have hv : u64At vs j = vs[j + 1] ++ vs.getD j 0#32 := by
@@ -73,7 +73,7 @@ theorem r_miss_let {k : Nat} (hk : XInfixAt code k) (T : Tables2) (N : Nat)
   have hwf := hq.img.wf
   have he32 : x.a.e < 2 ^ 32 := by obtain ⟨ent, hent⟩ := hen; exact lt32_of_ent hwf hent
   have hsl : x.x.lo.toNat + 331776 ≤ x.x.lim.toNat := hq.slack
-  have h56 : x.x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have h56 : x.x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by lia
   obtain ⟨hfR, hfW⟩ := harea.guard (slack := 56) h56
   have e56' : t.regs.rsp.toBitVec - BitVec.ofNat 64 56 = s.regs.rsp.toBitVec := by rw [hsp]
   rw [e56'] at hfR hfW
@@ -89,7 +89,7 @@ theorem r_miss_let {k : Nat} (hk : XInfixAt code k) (T : Tables2) (N : Nat)
   have hsp2 : x.a.e + 8 ≤ x.x.st.top := by
     have := hspan.2
     simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ite_false] at this
-    omega
+    lia
   have hlen := hq.img.arena.len
   have htop := hwf.top_le
   have hcap := hwf.cap_le
@@ -103,7 +103,7 @@ theorem r_miss_let {k : Nat} (hk : XInfixAt code k) (T : Tables2) (N : Nat)
   simp only [Mem7, Pushed4, FrM, QCells, StoreCells2, LimitCell, ConLecheX86.Prove.F9.PinsB.LimitCell]
   rw [e8, e16, e24, e32, e36, e40, e48, e56, e0, ← h14s, ← h15s]
   refine ml_wpS_rd _ .W64 _ (ml_rd64_ix (F := ?Fr) (a := s.regs.r15.toBitVec) (idx := s.regs.r12.toBitVec)
-    (vs := x.x.img.us) (c := 8) (j := x.a.e + 2) ?hP (by rw [h12]) rfl (by omega)) (fun hrd64 => ?_)
+    (vs := x.x.img.us) (c := 8) (j := x.a.e + 2) ?hP (by rw [h12]) rfl (by lia)) (fun hrd64 => ?_)
   case hP => xent
   xrun hk
   all_goals first
@@ -136,7 +136,7 @@ theorem r_miss_proj {k : Nat} (hk : XInfixAt code k) (T : Tables2) (N : Nat)
   have hwf := hq.img.wf
   have he32 : x.a.e < 2 ^ 32 := by obtain ⟨ent, hent⟩ := hen; exact lt32_of_ent hwf hent
   have hsl : x.x.lo.toNat + 331776 ≤ x.x.lim.toNat := hq.slack
-  have h56 : x.x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by omega
+  have h56 : x.x.lo.toNat + 56 ≤ t.regs.rsp.toBitVec.toNat := by lia
   obtain ⟨hfR, hfW⟩ := harea.guard (slack := 56) h56
   have e56' : t.regs.rsp.toBitVec - BitVec.ofNat 64 56 = s.regs.rsp.toBitVec := by rw [hsp]
   rw [e56'] at hfR hfW
@@ -152,7 +152,7 @@ theorem r_miss_proj {k : Nat} (hk : XInfixAt code k) (T : Tables2) (N : Nat)
   have hsp2 : x.a.e + 8 ≤ x.x.st.top := by
     have := hspan.2
     simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ite_false] at this
-    omega
+    lia
   have hlen := hq.img.arena.len
   have htop := hwf.top_le
   have hcap := hwf.cap_le
@@ -166,7 +166,7 @@ theorem r_miss_proj {k : Nat} (hk : XInfixAt code k) (T : Tables2) (N : Nat)
   simp only [Mem7, Pushed4, FrM, QCells, StoreCells2, LimitCell, ConLecheX86.Prove.F9.PinsB.LimitCell]
   rw [e8, e16, e24, e32, e36, e40, e48, e56, e0, ← h14s, ← h15s]
   refine ml_wpS_rd _ .W64 _ (ml_rd64_ix (F := ?Fr) (a := s.regs.r15.toBitVec) (idx := s.regs.r12.toBitVec)
-    (vs := x.x.img.us) (c := 8) (j := x.a.e + 2) ?hP (by rw [h12]) rfl (by omega)) (fun hrd64 => ?_)
+    (vs := x.x.img.us) (c := 8) (j := x.a.e + 2) ?hP (by rw [h12]) rfl (by lia)) (fun hrd64 => ?_)
   case hP => xent
   xrun hk
   all_goals first

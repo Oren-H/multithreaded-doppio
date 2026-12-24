@@ -40,7 +40,7 @@ theorem PinsOK.cvAt {st : Store} {hs : List (BitVec 32)} (h : PinsOK st hs) {b :
   refine ⟨h.name hnm, hx.elim (fun hc => h.exprC hc hty) (fun hx => h.expr hty hx), by rw [h.raw hp]; exact hlen.symm, fun j x hx => h.name ?_⟩
   have hj : j < p := by
     have := (List.getElem?_eq_some_iff.mp hx).1
-    simp only at this; omega
+    simp only at this; lia
   have hg := ConLecheX86.Prove.F9.PinsB.mapM_getElem? hlps j
   simp only at hx
   rw [List.getElem?_range hj, hx] at hg

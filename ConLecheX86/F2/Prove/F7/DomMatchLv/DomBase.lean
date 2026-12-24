@@ -75,15 +75,15 @@ def LvList (st : Store) (img : StoreImg2) (A : List Handle) (la : Nat) : Prop :=
 theorem LvList.head {img : StoreImg2} {a : Handle} {A : List Handle} {la : Nat} (h : LvList st img (a :: A) la) :
     la < img.us.length ∧ (img.us.getD la 0#32).toNat = a ∧ (st.decodeL a).isSome := by
   obtain ⟨h1, h2, h3⟩ := h
-  refine ⟨by simp only [List.length_cons] at h1; omega, ?_, h3 a (List.mem_cons_self ..)⟩
+  refine ⟨by simp only [List.length_cons] at h1; lia, ?_, h3 a (List.mem_cons_self ..)⟩
   have := h2 0 (by simp)
   simpa using this
 
 theorem LvList.tail {img : StoreImg2} {a : Handle} {A : List Handle} {la : Nat} (h : LvList st img (a :: A) la) : LvList st img A (la + 1) := by
   obtain ⟨h1, h2, h3⟩ := h
-  refine ⟨by simp only [List.length_cons] at h1; omega, fun i hi => ?_, fun a h => h3 a (List.mem_cons_of_mem _ h)⟩
-  have := h2 (i + 1) (by simp only [List.length_cons]; omega)
-  rw [show la + (i + 1) = la + 1 + i by omega] at this
+  refine ⟨by simp only [List.length_cons] at h1; lia, fun i hi => ?_, fun a h => h3 a (List.mem_cons_of_mem _ h)⟩
+  have := h2 (i + 1) (by simp only [List.length_cons]; lia)
+  rw [show la + (i + 1) = la + 1 + i by lia] at this
   simpa using this
 
 /-- A constant's list of levels in the arena. -/
@@ -109,7 +109,7 @@ theorem const_list {img : StoreImg2} (hok : StoreImgOK2 st img) {c l : Handle} (
   simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ite_false] at h1
   simp only [Handle] at h1 hc hl ⊢
   obtain ⟨hF1, hF2⟩ : _ ∧ _ := hF
-  refine ⟨A, hA, fun hp he => ?_, ⟨by omega, fun i hi => ?_, dec_each (by rw [hA']; rfl)⟩, hF1, by omega, by omega, by omega, by omega⟩
+  refine ⟨A, hA, fun hp he => ?_, ⟨by lia, fun i hi => ?_, dec_each (by rw [hA']; rfl)⟩, hF1, by lia, by lia, by lia, by lia⟩
   · subst he
     rw [hasLP_spec hok.wf hE] at hp
     simp only [Store.decodeLList, Option.some.injEq] at hA'

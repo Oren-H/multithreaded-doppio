@@ -82,9 +82,9 @@ theorem r_idx_give2' {R : RO} {a1 a2 : BitVec 64} {r1 r2 : List (BitVec 64)} {P 
 omit [XHost] in
 theorem r_idx_r8 (x y : BitVec 64) (hx : x.toNat < 2 ^ 32) (hy : y.toNat < 2 ^ 32) :
     (x <<< 32 ||| y).toNat = y.toNat + x.toNat * 2 ^ 32 := by
-  rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (by omega), Nat.mul_comm,
+  rw [BitVec.toNat_or, BitVec.toNat_shiftLeft, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (by lia), Nat.mul_comm,
     ← Nat.two_pow_add_eq_or_of_lt hy]
-  omega
+  lia
 
 omit [XHost] in
 theorem r_idx_liveL_ext {st st' : Store} {h : Handle} (hx : st.Ext st') (hl : LiveL st h) : LiveL st' h := by
@@ -108,8 +108,8 @@ theorem r_idx_ibList_memRegion (L : BitVec 64) (vs : List (BitVec 32)) (h : 4 * 
     exact fun _ h => h
   | cons v vs ih =>
     simp only [IbList, X86WP.Heap.pointsToWords32_cons, List.length_cons] at h ⊢
-    rw [show 4 * (vs.length + 1) = 4 + 4 * vs.length by omega, memRegion_split _ 4 _ (by omega)]
-    exact sepConj_mono (r_idx_pts32_memRegion _ _) (ih (L + 4#64) (by omega))
+    rw [show 4 * (vs.length + 1) = 4 + 4 * vs.length by lia, memRegion_split _ 4 _ (by lia)]
+    exact sepConj_mono (r_idx_pts32_memRegion _ _) (ih (L + 4#64) (by lia))
 
 omit [XHost] in
 theorem r_idx_join (a b : BitVec 64) (i j : Nat) (hb : a + BitVec.ofNat 64 i = b) (h : i + j ≤ 2 ^ 64) :
@@ -125,13 +125,13 @@ theorem r_idx_fold {a r c : BitVec 64} {vs : List (BitVec 32)} {n : Nat} (hn : v
       memRegion a (c.toNat - a.toNat) := by
   have hc := c.isLt
   subst hn
-  refine SepProp.entails_trans (sepConj_mono_right (sepConj_mono_left (r_idx_ibList_memRegion r vs (by omega)))) ?_
+  refine SepProp.entails_trans (sepConj_mono_right (sepConj_mono_left (r_idx_ibList_memRegion r vs (by lia)))) ?_
   rw [← sepConj_assoc, r_idx_join a r _ _ (by
-      apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega) (by omega),
+      apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia) (by lia),
     r_idx_join a _ _ _ (by
       apply BitVec.eq_of_toNat_eq
-      rw [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_add, BitVec.toNat_ofNat]; omega) (by omega),
-    show r.toNat - a.toNat + 4 * vs.length + (c.toNat - (r.toNat + 4 * vs.length)) = c.toNat - a.toNat by omega]
+      rw [BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_add, BitVec.toNat_ofNat]; lia) (by lia),
+    show r.toNat - a.toNat + 4 * vs.length + (c.toNat - (r.toNat + 4 * vs.length)) = c.toNat - a.toNat by lia]
   exact SepProp.entails_refl _
 
 omit [XHost] in
@@ -162,10 +162,10 @@ theorem r_idx_room {rt cqL xqL A X rtN : BitVec 64} {cq xq xs : List Handle} {nP
       memRegion (A + BitVec.ofNat 64 (4 * (nP + nI))) (rtN.toNat - (A.toNat + 4 * (nP + nI))))))))) ⊢
       memRegion rt (rtN.toNat - rt.toNat) := by
   subst hX
-  rw [← sepConj_assoc (IbList A (u32s (xs.take nP))), ← r_idx_split A xs nP (by omega)]
+  rw [← sepConj_assoc (IbList A (u32s (xs.take nP))), ← r_idx_split A xs nP (by lia)]
   refine SepProp.entails_trans (r_idx_foldR (by simp [hcq]) h1 h2) ?_
-  refine SepProp.entails_trans (r_idx_foldR (by simp [hxq]) (by omega) h3) ?_
-  exact r_idx_fold (by simp [hxs]) (by omega) h4
+  refine SepProp.entails_trans (r_idx_foldR (by simp [hxq]) (by lia) h3) ?_
+  exact r_idx_fold (by simp [hxs]) (by lia) h4
 
 omit [XHost] in
 theorem r_idx_cut8 (x : BitVec 64) (c c' n n' : Nat) (hc' : c' = c + 8) (hn : n' = 8 + n) (hlt : 8 + n ≤ 2 ^ 64) :
@@ -183,10 +183,10 @@ theorem r_idx_frame11 {lo x : BitVec 64} (h1 : lo.toNat ≤ x.toNat) (h2 : x.toN
       memRegion (x + 64#64) 8 ∗ memRegion (x + 72#64) 8 ∗ memRegion (x + 80#64) 8 ∗
       memRegion lo (x.toNat - lo.toNat) := by
   have e88 : (x + 88#64).toNat = x.toNat + 88 := by
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-  rw [memRegion_split_below (n := 88) (by omega), e88,
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+  rw [memRegion_split_below (n := 88) (by lia), e88,
     show x + 88#64 - BitVec.ofNat 64 88 = x from BitVec.add_sub_cancel _ _,
-    show x.toNat + 88 - 88 - lo.toNat = x.toNat - lo.toNat by omega,
+    show x.toNat + 88 - 88 - lo.toNat = x.toNat - lo.toNat by lia,
     show memRegion x 88 = memRegion x 8 ∗ memRegion (x + 8#64) 80 from memRegion_split x 8 80 (by decide),
     r_idx_cut8 x 8 16 72 80 rfl rfl (by decide), r_idx_cut8 x 16 24 64 72 rfl rfl (by decide),
     r_idx_cut8 x 24 32 56 64 rfl rfl (by decide), r_idx_cut8 x 32 40 48 56 rfl rfl (by decide),

@@ -92,8 +92,8 @@ theorem accOf_self (args : List Handle) (s : Nat) : accOf args s s = [] := by si
 theorem accOf_succ {args : List Handle} {s i : Nat} (hs : s ≤ i) (hi : i < args.length) :
     accOf args s (i + 1) = accOf args s i ++ [args[i]] := by
   unfold accOf
-  rw [show i + 1 - s = (i - s) + 1 by omega, List.take_add_one, List.getElem?_drop,
-    show s + (i - s) = i by omega, List.getElem?_eq_getElem hi]
+  rw [show i + 1 - s = (i - s) + 1 by lia, List.take_add_one, List.getElem?_drop,
+    show s + (i - s) = i by lia, List.getElem?_eq_getElem hi]
   rfl
 
 theorem accOf_push {args : List Handle} {s i : Nat} (hs : s ≤ i) (hi : i < args.length) :
@@ -102,7 +102,7 @@ theorem accOf_push {args : List Handle} {s i : Nat} (hs : s ≤ i) (hi : i < arg
 
 theorem accOf_length {args : List Handle} {s i : Nat} (hs : s ≤ i) (hi : i ≤ args.length) :
     (accOf args s i).length = i - s := by
-  simp [accOf]; omega
+  simp [accOf]; lia
 
 theorem drop_cons {args : List Handle} {i : Nat} (hi : i < args.length) :
     args.drop i = args[i] :: args.drop (i + 1) := List.drop_eq_getElem_cons hi

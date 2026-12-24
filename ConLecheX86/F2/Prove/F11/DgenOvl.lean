@@ -29,7 +29,7 @@ theorem ovlCellT_tierE (W : ConLecheX86.F2.Prove.F7.KView) (Kn : EnvV → Nat �
   · have h1 := ConLecheX86.F2.Prove.F11.Blk.ovl_le hrep
     rw [← ConLecheX86.F2.Prove.F11.Blk.ovl_len hrep] at h1
     unfold COVL at h1
-    omega
+    lia
   · rw [ConLecheX86.F2.Prove.F11.Blk.kCells_ovl, ConLecheX86.F2.Prove.F11.Blk.ovl_len hrep]
 
 end ConLecheX86.F2.Prove.F11.Dgen.Ovl

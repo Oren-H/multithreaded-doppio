@@ -70,7 +70,7 @@ theorem pk_old_runs {k0 : Nat} (hk : XInfixAt WmCode.code_wm_run k0) {post : Mac
   case hregs =>
     refine ⟨?_, rfl, ?_, hvt⟩
     · show (BitVec.setWidth 64 (BitVec.setWidth 32 q.regs.rbx.toBitVec)).toNat = g'.s.t
-      rw [hbx]; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; omega
+      rw [hbx]; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]; lia
     · show g'.w.d.toNat = y.a.d
       rw [hd, BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt h.run.d
   case hrep => exact hw.rep

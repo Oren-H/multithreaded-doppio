@@ -69,19 +69,19 @@ theorem allLPW_of_nativeEM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : Who
     rw [hL] at hd
     exact hd
   have hjK : j + lpsWords y.a.lps.length ≤ y.d.b.bw.length := Nat.le_trans hat.1 htop
-  have hj : j ≤ y.d.b.bw.length := by omega
+  have hj : j ≤ y.d.b.bw.length := by lia
   have hsl : ((y.d.b.bw.drop j).take (lpsWords y.a.lps.length)).length = lpsWords y.a.lps.length := by
-    rw [List.length_take, List.length_drop]; omega
+    rw [List.length_take, List.length_drop]; lia
   have hn : y.a.lps.length + 1 ≤ 2 * ((y.d.b.bw.drop j).take (lpsWords y.a.lps.length)).length := by
-    rw [hsl]; unfold lpsWords; omega
+    rw [hsl]; unfold lpsWords; lia
   have hpl := pvOf_length hn
   have hnames : names (pvOf ((y.d.b.bw.drop j).take (lpsWords y.a.lps.length)) y.a.lps.length) = y.a.lps := by
     refine names_pv hn fun i hi => ?_
-    rw [u32At_slice y.d.b.bw j (lpsWords y.a.lps.length) (i + 1) (by unfold lpsWords; omega)]
+    rw [u32At_slice y.d.b.bw j (lpsWords y.a.lps.length) (i + 1) (by unfold lpsWords; lia)]
     exact hat.2.2 i hi
   have hps : PsOK (pvOf ((y.d.b.bw.drop j).take (lpsWords y.a.lps.length)) y.a.lps.length) := by
     refine psOK_pv hn ?_
-    rw [u32At_slice y.d.b.bw j (lpsWords y.a.lps.length) 0 (by unfold lpsWords; omega)]
+    rw [u32At_slice y.d.b.bw j (lpsWords y.a.lps.length) 0 (by unfold lpsWords; lia)]
     exact hat.2.1
   have hok := ok_lpu hrep.2.2.2.2
   have hlat : FrLater.Holds y.σ.core.store y.g.1.x.kept.mem.fr.later := ok_later hrep.2.2.2.2
@@ -128,17 +128,17 @@ theorem allLPW_of_nativeEM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : Who
       rw [hsi]
       exact WalkPureAux.viewE_isSome_of_decodeE hdec
     · show y.lo.toNat + 32 ≤ y.g.1.lim.toNat
-      omega
+      lia
     · show y.lo.toNat + 32 ≤ t.noMem.regs.rsp.toBitVec.toNat
-      omega
+      lia
     · show (t.noMem.regs.r14.toBitVec + rOff).toNat + _ + _ ≤ _
       rw [h14]; exact fit_lpu hla
     · show (t.noMem.regs.r14.toBitVec + rOff).toNat + _ + _ ≤ _
       rw [h14]; exact fit2_lpu hla
     · show y.lo.toNat + 48 ≤ y.g.1.lim.toNat
-      omega
+      lia
     · show y.lo.toNat + 96 ≤ t.noMem.regs.rsp.toBitVec.toNat
-      omega
+      lia
   ·
     refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, hSA⟩, ?_, ?_, ?_, ?_, ?_⟩
     · show RdOK t.noMem.regs.r15.toBitVec (4 * y.g.1.x.img.us.length)
@@ -146,13 +146,13 @@ theorem allLPW_of_nativeEM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : Who
     · show RdOK t.noMem.regs.rdi.toBitVec
         (4 * (pvOf ((y.d.b.bw.drop j).take (lpsWords y.a.lps.length)) y.a.lps.length).length)
       rw [hdi, hL, hpl]
-      exact hbl.sub (8 * j) _ (by unfold lpsWords at hjK; omega)
+      exact hbl.sub (8 * j) _ (by unfold lpsWords at hjK; lia)
     · show RdOK (t.noMem.regs.r14.toBitVec + 56#64) 8
-      rw [h14]; exact RdOK.of_wr (hka.1.1.sub 56 8 (by omega))
+      rw [h14]; exact RdOK.of_wr (hka.1.1.sub 56 8 (by lia))
     · show WrOK (t.noMem.regs.r14.toBitVec + 532#64) 4
-      rw [h14]; exact hka.1.1.sub 532 4 (by omega)
+      rw [h14]; exact hka.1.1.sub 532 4 (by lia)
     · show RdOK (t.noMem.regs.r14.toBitVec + 928#64) 8
-      rw [h14]; exact RdOK.of_wr (hka.1.1.sub 928 8 (by omega))
+      rw [h14]; exact RdOK.of_wr (hka.1.1.sub 928 8 (by lia))
     · show WrOK y.g.1.x.kept.wb (8 * aWords)
       rw [← hwl]
       first

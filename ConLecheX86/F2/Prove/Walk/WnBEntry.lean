@@ -33,12 +33,12 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnBCode.code_
   have hc0 : StOK x t.regs.r14.toBitVec (St.init x) := StOK.init hargs hva
   have hsp' : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec := by rw [hsp]
   obtain ⟨hno, hnum, hg1, hni, hold⟩ := hc0.memo
-  have hsi16 : t.regs.rbp.toBitVec.toNat < 2 ^ 16 := by simp only [satLbr] at hsi1; omega
+  have hsi16 : t.regs.rbp.toBitVec.toNat < 2 ^ 16 := by simp only [satLbr] at hsi1; lia
   have hkey : s.regs.r13.toBitVec + s.regs.rdi.toBitVec = keyOf x t := by
     rw [h13, hdi]; exact ConLecheX86.F2.Prove.Walk.Wn.keyN_add (hr13 rfl) rfl
   have hj := ConLecheX86.F2.Prove.Walk.Wn.slotN_lt (keyOf x t)
   have hrR : RdOK s.regs.rsp.toBitVec 8 := by
-    have := hstk.1.sub dd 8 (by omega)
+    have := hstk.1.sub dd 8 (by lia)
     rwa [BitVec.sub_add_cancel, ← hsp'] at this
   have hwT' : WrOK (s.regs.r14.toBitVec + oWn) (8 * wnWords) := by rw [h14]; exact hwT
   simp only [cellsAt, WalkCellsM, WalkCells]
@@ -74,7 +74,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnBCode.code_
     · show s.regs.rsp.toBitVec + 8#64 = _
       rw [hsp']
     · show Run x t (BitVec.setWidth 64 (BitVec.setWidth 32 W)).toNat (St.init x).st
-      rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by omega)]
+      rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by lia)]
       exact hst
     · rw [hsp', h14, h15] at hm
       simp only [cellsAt, WalkCellsM, WalkCells, OldPart]

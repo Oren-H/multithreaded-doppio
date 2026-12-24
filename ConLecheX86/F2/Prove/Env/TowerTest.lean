@@ -73,7 +73,7 @@ theorem r_tower {k : Nat} (hk : XInfixAt codeTower k) (hf0 : fieldC.Meets 0 (Kra
   subst hpre
   obtain ⟨hal, hdf, ⟨h1, h2, h3⟩, hrep, hroom, hacc, harea⟩ := hx
   have hroom32 : x.x.lo.toNat + 32 ≤ s.regs.rsp.toBitVec.toNat := hroom
-  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 0) (by omega)
+  obtain ⟨hsr, hsw⟩ := harea.guard (slack := 0) (by lia)
   have hr0 : RdOK s.regs.rsp.toBitVec 8 := by simpa using hsr
   have hH := hacc.2.2
   have hlen : x.x.hs.length = 4096 := hrep.len
@@ -89,10 +89,10 @@ theorem r_tower {k : Nat} (hk : XInfixAt codeTower k) (hf0 : fieldC.Meets 0 (Kra
       byteTowerM x.x.st x.x.V (sl x.x 98) (sl x.x 1701) (sl x.x 1702) (sl x.x 69) = b → resB b st →
       st.dmem ⊨ Body x.x R ra s f' → byteTowerEC.Outcome 0 x R ra s ⟨st, ra⟩ := by
     intro st b f' h1 h2 h3 h4 h5 h6 h7
-    exact ret_eC (by omega) h2 h3 h4 ⟨rfl, rfl, rfl, rfl⟩ h1 (by
+    exact ret_eC (by lia) h2 h3 h4 ⟨rfl, rfl, rfl, rfl⟩ h1 (by
       show resB (byteTowerM x.x.st x.x.V (sl x.x 98) (sl x.x 1701) (sl x.x 1702) (sl x.x 69)) st
       rw [h5]; exact h6) h7
-  refine wpS_wk (body_of_entry (sig := sigTower) (c := x) (t := s) (by omega)) ?_
+  refine wpS_wk (body_of_entry (sig := sigTower) (c := x) (t := s) (by lia)) ?_
   unfold Body ECells HCells
   xrun hk
   refine call_eC (sig := sigF0) (a := (⟨sl x.x 98, 0, sl x.x 1701, 1⟩ : FldA)) (f := x.x.f) hf0 X86WP.tgt_label

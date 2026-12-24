@@ -26,7 +26,7 @@ def leaveM : RM Unit := modify fun s => { s with hm := { s.hm with room := s.hm.
 noncomputable def wmC (lr : EnvV → Handle → Handle → Array Handle → RM Handle) (ask : Handle → RM Bool) (fe : EnvV) (e : Bool) (k : KnotH) : WmFns where
   force := fun A i => wmForceHF2 (lr fe) A i
   inst := fun A t p => wmInstHF2 (lr fe) A t p
-  lv := fun t L => wmLvHF2 fe t L
+  lv := fun t L => asks (wmLvHF2 fe t L)
   iota := fun d c r ci m =>
     match ci with
     | .recInfo cv mI _ isK rules => WmIota.wmIotaHF2 fe e k d c r cv mI isK rules m
@@ -35,7 +35,7 @@ noncomputable def wmC (lr : EnvV → Handle → Handle → Array Handle → RM H
     match ci with
     | .recInfo cv mI rP isK rules => iotaRecHF2 fe e k d c us cv mI rP isK rules args.toArray
     | _ => throw .exhausted
-  seenBy := ConLecheX86.Hand.Model.SeenBy.xSeenByH
+  seenBy := ConLecheX86.Hand.Model.SeenBy.askSeenByH
   askRaw := ask
   enter := enterM
   leave := leaveM
@@ -72,17 +72,17 @@ theorem roomOK [XHost] {W : KView} (hs : W.Stk) : RoomOK hs (wmC lr ask) where
   no := by
     intro fe e k x σ h h1 h2
     have hr := hs.krep_room h
-    exact enterM_no (by omega)
+    exact enterM_no (by lia)
   yes := by
     intro fe e k x σ h h1
     have hr := hs.krep_room h
-    refine ⟨_, enterM_yes (by omega), rfl, ?_⟩
+    refine ⟨_, enterM_yes (by lia), rfl, ?_⟩
     have h2 := hs.krep_setTop ((hs.stk x).top + 24880#64) h
     have hl := (hs.stk x).lim.isLt
     have e1 : ((hs.stk x).top + 24880#64).toNat = (hs.stk x).top.toNat + 24880 := by
-      simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
+      simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
     rw [e1] at h2
-    rw [hr, show (hs.stk x).lim.toNat - (hs.stk x).top.toNat - 24880 = (hs.stk x).lim.toNat - ((hs.stk x).top.toNat + 24880) by omega]
+    rw [hr, show (hs.stk x).lim.toNat - (hs.stk x).top.toNat - 24880 = (hs.stk x).lim.toNat - ((hs.stk x).top.toNat + 24880) by lia]
     exact h2
   back := by
     intro fe e k x σ b h h1 h3 h2
@@ -90,8 +90,8 @@ theorem roomOK [XHost] {W : KView} (hs : W.Stk) : RoomOK hs (wmC lr ask) where
     refine ⟨_, leaveM_run σ, rfl, ?_⟩
     have h4 := hs.krep_setTop b h
     have e1 : (hs.stk x).top.toNat = b.toNat + 24880 := by
-      rw [h1]; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; omega
-    rw [hr, show (hs.stk x).lim.toNat - (hs.stk x).top.toNat + 24880 = (hs.stk x).lim.toNat - b.toNat by omega]
+      rw [h1]; simp only [BitVec.toNat_add, BitVec.toNat_ofNat]; lia
+    rw [hr, show (hs.stk x).lim.toNat - (hs.stk x).top.toNat + 24880 = (hs.stk x).lim.toNat - b.toNat by lia]
     exact h4
 
 end ConLecheX86.F2.Prove.Head

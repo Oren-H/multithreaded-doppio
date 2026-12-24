@@ -34,7 +34,7 @@ theorem r_pz2c {k : Nat} (hk : XInfixAt code k) (n : Nat) (hK : KnotMeets V K n)
     hacc, hG, hX, hX_pk⟩, hM, hbx, hbw, hla, hlb⟩ := hpre
   have ha32 : a < 2 ^ 32 := hla.lt32 hrep.1.wf
   have hb32 : x.a.b < 2 ^ 32 := hlb.lt32 hrep.1.wf
-  have hneed : x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have hneed : x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat := by lia
   simp only [InMemB, FrameB]
   xrun hk
   xcallK hK.whnfCore with (ConLecheX86.F2.Prove.F7.KArgs.next V x xi σ φ (⟨x.a.b, true, x.a.d⟩ : HFD)) (frame := F2)
@@ -80,7 +80,7 @@ theorem r_pz2c {k : Nat} (hk : XInfixAt code k) (n : Nat) (hK : KnotMeets V K n)
   have hB : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := by rw [h15]; exact (hacc.of_geom hG2).1.2.1
   simp only [handle_eq] at hwa hwb
   have hr2 : s2.regs.rax.toBitVec.toNat = b' := hres2.1
-  have hbR : s2.regs.rax.toBitVec.toNat < x2.img.us.length := by rw [hr2]; omega
+  have hbR : s2.regs.rax.toBitVec.toNat < x2.img.us.length := by rw [hr2]; lia
   rw [kc_split]
   rw [← h15]
   xrun hk
@@ -112,7 +112,7 @@ theorem r_pz2c {k : Nat} (hk : XInfixAt code k) (n : Nat) (hK : KnotMeets V K n)
          cases hvb
          exact h5b h5a
        have hqn := QuickDefeq.qd_none (k := K x.fe n x.e) (d := x.a.d) hne hva hvb
-         (Or.inr ⟨by rw [h5a]; exact fun h => h5b h.symm, by rw [h5a]; omega⟩)
+         (Or.inr ⟨by rw [h5a]; exact fun h => h5b h.symm, by rw [h5a]; lia⟩)
        xcut (.q2n σ2 x2 φ2 a b' (BitVec.setWidth 32 s2.regs.rax.toBitVec) dw)
        · refine ⟨?_, hM3.trans (RM.match_none hqn), hbx, hcb, hla', hlb'⟩
          unfold InPre
@@ -145,7 +145,7 @@ theorem r_q2 {k : Nat} (hk : XInfixAt code k) (n : Nat)
     hacc, hG, hX, hX_pk⟩, hM, hbx, hbw, hla, hlb⟩ := hpre
   have ha32 : a < 2 ^ 32 := hla.lt32 hrep.1.wf
   have hb32 : b < 2 ^ 32 := hlb.lt32 hrep.1.wf
-  have hneed : x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat := by omega
+  have hneed : x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat := by lia
   simp only [InMemB, FrameB]
   xrun hk
   xcallK hq with (ConLecheX86.F2.Prove.F7.KArgs.next V x xi σ φ (⟨a, b, x.a.d⟩ : HHD)) (frame := F3)
@@ -181,7 +181,7 @@ theorem r_q2 {k : Nat} (hk : XInfixAt code k) (n : Nat)
     rename_i hq3
     obtain ⟨v3, rfl, hrax3⟩ := rax_ob hres3 hq3
     xend
-    exact dl_retB V K PI LDS LR v3 σ3 x3 φ3 hsp (by omega) rfl (by first | rfl | exact hdf)
+    exact dl_retB V K PI LDS LR v3 σ3 x3 φ3 hsp (by lia) rfl (by first | rfl | exact hdf)
       ⟨rfl, hsv.1, hsv.2.1, hsv.2.2, h14t, h15t⟩ hkept (hM.trans (RM.match_some hm3)) hrax3 hrep3 hG3 hX3 hΦ3 hX3_pk
         (bw := bw) (dw := dw) (by simp only [InMemB, FrameB, KnotWords, LimitCell, FuelCell, TowerCell]; xsep hm))
   rename_i hq3

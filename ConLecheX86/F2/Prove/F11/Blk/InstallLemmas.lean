@@ -77,7 +77,7 @@ theorem envRep_frame_ews {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} 
   tile k o ho := by
     obtain ⟨_, _, hb⟩ := envRep_off_bound h ho
     show o + crecSize ws o = (e.off[k + 1]?).getD e.et
-    rw [ConLecheX86.Prove.F11.Blk.IPfx.crecSize_frame ha (by omega)]
+    rw [ConLecheX86.Prove.F11.Blk.IPfx.crecSize_frame ha (by lia)]
     exact h.tile k o ho
   own := h.own
   tables := by
@@ -98,10 +98,10 @@ theorem envRep_frame_ews {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} 
   tables_in k c o hc ho := by
     have hb := (h.crec k c o hc ho).1
     show kindOf ws o = 4 → c5Of ws o ≠ 0 → c5Of ws o + tableWords (fld (ws.getD (c5Of ws o) 0) 32 32) ≤ e.et
-    rw [ConLecheX86.Prove.F11.Blk.IPfx.kindOf_frame ha (by omega), ConLecheX86.Prove.F11.Blk.IPfx.c5Of_frame ha (by omega)]
+    rw [ConLecheX86.Prove.F11.Blk.IPfx.kindOf_frame ha (by lia), ConLecheX86.Prove.F11.Blk.IPfx.c5Of_frame ha (by lia)]
     intro h4 h5
     have hin := h.tables_in k c o hc ho h4 h5
-    have hlt : c5Of e.ews o < e.et := by unfold tableWords at hin; omega
+    have hlt : c5Of e.ews o < e.et := by unfold tableWords at hin; lia
     rw [ha _ hlt]
     exact hin
   n_le := h.n_le
@@ -115,15 +115,15 @@ theorem envRep_frame_ews {st : Store} {V : EnvV} {img : StoreImg2} {e : EnvImg} 
   fresh := h.fresh
   laid k c o hc ho := ConLecheX86.F2.Prove.Env.Laid.laid_frame h ha hc ho
   w0 := by
-    have hw : ws.getD (0 + 0 / 2) 0 = e.ews.getD (0 + 0 / 2) 0 := ha _ (by have := h.et_pos; omega)
+    have hw : ws.getD (0 + 0 / 2) 0 = e.ews.getD (0 + 0 / 2) 0 := ha _ (by have := h.et_pos; lia)
     have hz := h.w0
     show ConLecheX86.Prove.Env.u32At ws 0 0 = 0
     unfold ConLecheX86.Prove.Env.u32At at hz ⊢
     rw [hw]; exact hz
   thm0 k o ho hk := by
     obtain ⟨c, -, hb⟩ := envRep_off_bound h ho
-    have hwo : ws.getD o 0 = e.ews.getD o 0 := ha o (by omega)
-    have hw2 : ws.getD (o + 2 + 1 / 2) 0 = e.ews.getD (o + 2 + 1 / 2) 0 := ha _ (by omega)
+    have hwo : ws.getD o 0 = e.ews.getD o 0 := ha o (by lia)
+    have hw2 : ws.getD (o + 2 + 1 / 2) 0 = e.ews.getD (o + 2 + 1 / 2) 0 := ha _ (by lia)
     have hk' : kindOf e.ews o = 3 := by unfold kindOf at hk ⊢; rw [← hwo]; exact hk
     have hz := h.thm0 k o ho hk'
     show ConLecheX86.Prove.Env.u32At ws (o + 2) 1 = 0
@@ -170,7 +170,7 @@ theorem fireDead_of_fireAt {ws : List (BitVec 64)} {st : Store} {lim o : Nat} {f
     have h0 : Laid.fireBase ws o = 0 := hfa
     apply absurd h0
     simp only [Laid.fireBase, Laid.rulesExtent]
-    omega
+    lia
   | levels lvls =>
     obtain ⟨-, -, hkb, hlen, hrd⟩ := hfa
     have hlv : Laid.fireLv ws o = lvls.length := hlen
@@ -209,16 +209,16 @@ theorem blockFire_step {e : EnvImg} {j0 sz : Nat} {L : List CInfoH} {c : CInfoH}
   rw [hoffs] at ho
   by_cases hi : i < L.length
   · rw [List.getElem?_append_left (by rw [hlen]; exact hi)] at ho
-    exact hFi i o ho ws st' (fun j hj => (hag j (by omega)).trans (ha j hj)) htop hnode
-  · rw [List.getElem?_append_right (by rw [hlen]; omega), hlen] at ho
+    exact hFi i o ho ws st' (fun j hj => (hag j (by lia)).trans (ha j hj)) htop hnode
+  · rw [List.getElem?_append_right (by rw [hlen]; lia), hlen] at ho
     have hi' : i - L.length = 0 := by
       rcases Nat.eq_zero_or_pos (i - L.length) with h0 | h0
       · exact h0
-      · rw [List.getElem?_eq_none (by simp; omega)] at ho; cases ho
+      · rw [List.getElem?_eq_none (by simp; lia)] at ho; cases ho
     rw [hi'] at ho
     simp only [List.getElem?_cons_zero, Option.some.injEq] at ho
     subst ho
     exact (fireDead_of_fireAt hwf hL.2.2 hF).frame hcr hL.1.1
-      (Laid.tileAgree_of_below (by omega) h6 (by omega) hag) htop hnode
+      (Laid.tileAgree_of_below (by lia) h6 (by lia) hag) htop hnode
 
 end ConLecheX86.F2.Prove.F11.Blk.IPfx

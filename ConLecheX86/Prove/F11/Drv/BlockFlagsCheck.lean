@@ -52,7 +52,7 @@ theorem InRO.rd {R : RO} {a : BitVec 64} {rec : List (BitVec 64)} (hR : ROAcc R)
   | cons c R ih =>
     obtain ⟨c', hc', o, rfl, hl, hr⟩ := h
     rcases List.mem_cons.mp hc' with rfl | hc'
-    · exact hR.1.sub _ _ (by omega)
+    · exact hR.1.sub _ _ (by lia)
     · exact ih hR.2 ⟨c', hc', o, rfl, hl, hr⟩
 
 /-! ## The regions -/

@@ -27,12 +27,12 @@ theorem alloc_open (P : BitVec 64) (K : Nat) (h : P.toNat + round8 (4 * K) ≤ 2
   have hle := le_round8 (4 * K)
   have e : memRegion P (round8 (4 * K)) =
       memRegion P (4 * K) ∗ memRegion (P + BitVec.ofNat 64 (4 * K)) (round8 (4 * K) - 4 * K) := by
-    rw [← memRegion_split P (4 * K) _ (by omega)]; congr 1; omega
+    rw [← memRegion_split P (4 * K) _ (by lia)]; congr 1; lia
   rw [e]
   ext hh; constructor
   · intro hp
     have := (sepConj_mono_left (Q := memRegion (P + BitVec.ofNat 64 (4 * K)) (round8 (4 * K) - 4 * K))
-      (region_words32 P K (by omega))) hh hp
+      (region_words32 P K (by lia))) hh hp
     rw [sepExists_sepConj] at this
     obtain ⟨ws, hw⟩ := this
     refine ⟨ws, ?_⟩
@@ -43,7 +43,7 @@ theorem alloc_open (P : BitVec 64) (K : Nat) (h : P.toNat + round8 (4 * K) ≤ 2
     dsimp only at hw
     refine (pure_elim fun hl => ?_) hh hw
     rw [← p32_eq]
-    have := words32_region P ws (by omega)
+    have := words32_region P ws (by lia)
     rw [hl] at this
     exact sepConj_mono_left this
 
@@ -66,14 +66,14 @@ omit [XHost] in
 theorem slot_split (o : BitVec 64) (r : Nat) (h : o.toNat + 24 + r ≤ 2 ^ 64) :
     memRegion o (24 + r) = memRegion o 4 ∗ memRegion (o + 4#64) 4 ∗ memRegion (o + 8#64) 4 ∗
       memRegion (o + 12#64) 4 ∗ memRegion (o + 16#64) 8 ∗ memRegion (o + 24#64) r := by
-  have e8 : o + 4#64 + 4#64 = o + 8#64 := by bv_omega
-  have e12 : o + 8#64 + 4#64 = o + 12#64 := by bv_omega
-  have e16 : o + 12#64 + 4#64 = o + 16#64 := by bv_omega
-  have e24 : o + 16#64 + 8#64 = o + 24#64 := by bv_omega
-  rw [show 24 + r = 4 + (4 + (4 + (4 + (8 + r)))) by omega,
-    memRegion_split o 4 _ (by omega), memRegion_split (o + 4#64) 4 _ (by omega), e8,
-    memRegion_split (o + 8#64) 4 _ (by omega), e12, memRegion_split (o + 12#64) 4 _ (by omega), e16,
-    memRegion_split (o + 16#64) 8 _ (by omega), e24]
+  have e8 : o + 4#64 + 4#64 = o + 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e12 : o + 8#64 + 4#64 = o + 12#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e16 : o + 12#64 + 4#64 = o + 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have e24 : o + 16#64 + 8#64 = o + 24#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  rw [show 24 + r = 4 + (4 + (4 + (4 + (8 + r)))) by lia,
+    memRegion_split o 4 _ (by lia), memRegion_split (o + 4#64) 4 _ (by lia), e8,
+    memRegion_split (o + 8#64) 4 _ (by lia), e12, memRegion_split (o + 12#64) 4 _ (by lia), e16,
+    memRegion_split (o + 16#64) 8 _ (by lia), e24]
 
 omit [XHost] in
 /-- **A motive's chunk from the parameters of its class**: the `|hs|` u32 cells at `P` and their padding hold
@@ -88,10 +88,10 @@ theorem chunk_of_args (P w : BitVec 64) (hs : List Handle) (k : ClassKey) (m : N
     rw [← List.length_append, List.take_append_drop]
   unfold chunk
   simp only [payloadCells, payloadBytes, hk]
-  rw [pure_sepConj_of_true ⟨Nat.le_refl _, by rw [hw]; omega, hf⟩, Nat.sub_self, memRegion_zero, emp_sepConj, hw]
+  rw [pure_sepConj_of_true ⟨Nat.le_refl _, by rw [hw]; lia, hf⟩, Nat.sub_self, memRegion_zero, emp_sepConj, hw]
   have e1 : P.toNat + round8 (4 * hs.length) - P.toNat - 4 * (hs.take m).length =
       4 * (u32s (hs.drop m)).length + (round8 (4 * hs.length) - 4 * hs.length) := by
-    rw [List.length_map]; omega
+    rw [List.length_map]; lia
   have hsplit : u32s hs = u32s (hs.take m) ++ u32s (hs.drop m) := by
     rw [← List.map_append, List.take_append_drop]
   rw [e1, hsplit]
@@ -99,9 +99,9 @@ theorem chunk_of_args (P w : BitVec 64) (hs : List Handle) (k : ClassKey) (m : N
   rw [WordList.words32_append, sepConj_assoc, List.length_map]
   refine sepConj_mono_right ?_
   refine entails_trans (sepConj_mono_left (words32_region _ _ ?_)) (region_join' ?_ ?_)
-  · rw [List.length_map]; omega
-  · rw [ofNat_toNat_add (by omega), ofNat_toNat_add (by omega), List.length_map]; omega
-  · rw [ofNat_toNat_add (by omega), List.length_map]; omega
+  · rw [List.length_map]; lia
+  · rw [ofNat_toNat_add (by lia), ofNat_toNat_add (by lia), List.length_map]; lia
+  · rw [ofNat_toNat_add (by lia), List.length_map]; lia
 
 omit [XHost] in
 /-- **The room one motive further**: the SLOT written at `A + 24 j`, the motive position `j` at `M + 4 c`, the

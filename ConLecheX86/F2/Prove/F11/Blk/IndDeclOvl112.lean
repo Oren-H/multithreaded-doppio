@@ -192,7 +192,7 @@ theorem ovl_toNat {fe : EnvV} {x : KImg (ConLecheX86.F2.Prove.F11.Drv.tierE W Kn
   have h := ovl_le hrep
   unfold COVL at h
   rw [BitVec.toNat_ofNat]
-  omega
+  lia
 
 /-- The count is the length of the view's overlay. -/
 theorem ovl_len {fe : EnvV} {x : KImg (ConLecheX86.F2.Prove.F11.Drv.tierE W Kn I hI hN).V} {σ : RState}
@@ -207,7 +207,7 @@ theorem ovl_after {fe : EnvV} {cs : List CInfoH} {x x' : KImg (ConLecheX86.F2.Pr
   have h1 := ovl_len hrep
   have h2 := ovl_len hrep'
   rw [iovl_pushAll_ovl, List.length_append, List.length_reverse] at h2
-  omega
+  lia
 
 /-- **`tail5`'s `hn`**: the count after the install minus the count before it, as words, is `|cs|`. -/
 theorem ovl_sub {fe : EnvV} {cs : List CInfoH} {x x' : KImg (ConLecheX86.F2.Prove.F11.Drv.tierE W Kn I hI hN).V} {σ σ' : RState}
@@ -218,7 +218,7 @@ theorem ovl_sub {fe : EnvV} {cs : List CInfoH} {x x' : KImg (ConLecheX86.F2.Prov
   have hl := ovl_le hrep'
   unfold COVL at hl
   rw [BitVec.toNat_sub, BitVec.toNat_ofNat, BitVec.toNat_ofNat, ha]
-  omega
+  lia
 
 end Tier
 

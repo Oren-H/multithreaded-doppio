@@ -35,15 +35,15 @@ theorem mid_stack {lo t0 s0 : BitVec 64} (hsp : s0 + 104#64 = t0) (hsa : StackAr
     StackArea lo (s0 - 8#64) ∧ StackAt 0 (s0 - 8#64) ∧ X86WP.RdOK s0 112 ∧ X86WP.WrOK s0 112 ∧
       s0.toNat % 16 = 0 ∧ lo.toNat + 1936 ≤ (s0 - 8#64).toNat ∧ lo.toNat + 112 ≤ t0.toNat := by
   have ht := t0.isLt
-  have hr8 : s0 - 8#64 = t0 - BitVec.ofNat 64 112 := by rw [← hsp]; bv_omega
-  have hroom : lo.toNat + 112 ≤ t0.toNat := by omega
+  have hr8 : s0 - 8#64 = t0 - BitVec.ofNat 64 112 := by rw [← hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have hroom : lo.toNat + 112 ≤ t0.toNat := by lia
   have h8 : StackArea lo (s0 - 8#64) := by rw [hr8]; exact hsa.below hroom
   have hg := hsa.guard (slack := 112) hroom
-  have he : s0 - (t0 - BitVec.ofNat 64 112) = 8#64 := by rw [← hsp]; bv_omega
-  refine ⟨h8, h8.guard (by have := h8.1; omega), hg.1.within (by rw [he]; decide), hg.2.within (by rw [he]; decide), ?_,
+  have he : s0 - (t0 - BitVec.ofNat 64 112) = 8#64 := by rw [← hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  refine ⟨h8, h8.guard (by have := h8.1; lia), hg.1.within (by rw [he]; decide), hg.2.within (by rw [he]; decide), ?_,
     ?_, hroom⟩
-  · rw [← hsp] at hal; bv_omega
-  · rw [hr8]; have := t0.isLt; rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; omega
+  · rw [← hsp] at hal; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  · rw [hr8]; have := t0.isLt; rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; lia
 
 /-- **The slots of the table of built-in handles at a state of the arms**: their words, what they stand for, the
 access fact; with the store's well-formedness and the well-known names. -/
@@ -75,15 +75,15 @@ theorem rd_slot {A : ArmsIR} {P Rest F0 : SepProp} {S B : BitVec 64} {σ : DS A.
   have hl : hs.length = 4096 := hpo.1
   have h2 : P ⊢ X86WP.Heap.pointsToWords32 (S + 8192#64) hs ∗ (F0 ∗ Rest) :=
     entails_trans hPV (entails_trans (sepConj_mono_left hV) (Entails.of_eq (by rw [sepConj_assoc])))
-  have := X86WP.Heap.MemRd.of_words32_in (ea := ea) (off := 4 * j) h2 (by subst hea; bv_omega) (by omega) (by omega)
-  rwa [show 4 * j / 4 = j by omega] at this
+  have := X86WP.Heap.MemRd.of_words32_in (ea := ea) (off := 4 * j) h2 (by subst hea; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) (by lia) (by lia)
+  rwa [show 4 * j / 4 = j by lia] at this
 
 /-- The access fact of slot `j`. -/
 theorem ac_slot {S : BitVec 64} (h : X86WP.RdOK (S + 8192#64) 16384) (j : Nat) (hj : j < 4096) {ea : BitVec 64}
     (hea : ea = S + BitVec.ofNat 64 (8192 + 4 * j)) : X86WP.RdOK ea 4 := by
   refine h.within ?_
   subst hea
-  bv_omega
+  ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 section Decl
 variable {A : ArmsIR} {P Rest : SepProp} {S B : BitVec 64} {d : ConLecheX86.Prove.F1.Decl.DeclImg} {σ : DS A.C}
@@ -150,7 +150,7 @@ omit [XHost] in
 theorem envOk_tower {o : Nat} (ho : o < 3) (h0 : o ≠ 0) {env : Env} (h1 : preTower o env = true)
     (h2 : (env.find? bitVecName).isSome = true) (h3 : (env.find? finName).isSome = true)
     (h4 : byteTowerOk env = true) : envOk (byteOpNames.getD o .anonymous) env = true := by
-  have hc : o = 1 ∨ o = 2 := by omega
+  have hc : o = 1 ∨ o = 2 := by lia
   rcases hc with rfl | rfl
   · have hn : byteOpNames.getD 1 .anonymous = byteArrayGetAsNatName := rfl
     have hne : ¬ byteArrayGetAsNatName = byteArraySizeName := by decide

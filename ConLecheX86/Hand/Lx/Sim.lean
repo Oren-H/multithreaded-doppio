@@ -634,13 +634,13 @@ theorem keyOK_of_pairs {V : Tables2} {x : GXArgs V} [XHost] (hp : LxPairsG x)
   obtain ⟨-, hk⟩ := hk
   have hnames : namesAt x.L.xws x.pa x.n = x.L.ksL.take x.n := by
     apply List.ext_getElem
-    · simp only [namesAt, List.length_map, List.length_range, List.length_take]; omega
+    · simp only [namesAt, List.length_map, List.length_range, List.length_take]; lia
     · intro i h1 h2
       simp only [namesAt, List.getElem_map, List.getElem_range, List.getElem_take]
       rw [hk i (by simpa [namesAt] using h1)]
-      have : i < x.L.ksL.length := by simp only [List.length_take] at h2; omega
+      have : i < x.L.ksL.length := by simp only [List.length_take] at h2; lia
       simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem this]
-  refine ⟨x.L.vsL, hvs, ?_, (by show x.n ≤ x.L.vsL.length; omega), ?_⟩
+  refine ⟨x.L.vsL, hvs, ?_, (by show x.n ≤ x.L.vsL.length; lia), ?_⟩
   · show (namesAt x.L.xws x.pa x.n).length = x.n
     simp [namesAt]
   · show SameLookup x.L.ksL x.L.vsL (namesAt x.L.xws x.pa x.n) (x.L.vsL.take x.n)

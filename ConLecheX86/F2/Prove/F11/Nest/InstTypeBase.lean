@@ -137,7 +137,7 @@ theorem ls_idx {st : Store} {au : List (BitVec 32)} (hwf : st.WF2) (har : ArenaO
   rw [he] at h1 h2
   simp only [Node.units, Node.small, Bool.false_eq_true, ↓reduceIte] at h1
   simp only [Handle] at h1 ⊢
-  omega
+  lia
 
 omit [XHost] in
 theorem ls_cnt {st : Store} {au : List (BitVec 32)} (hwf : st.WF2) (har : ArenaOK2 st au) {h : Handle}
@@ -150,14 +150,14 @@ theorem ls_cnt {st : Store} {au : List (BitVec 32)} (hwf : st.WF2) (har : ArenaO
   have hl : us.length < 2 ^ 32 := of_decide_eq_true hfit
   refine ⟨?_, hl⟩
   have hlow := ConLecheX86.Prove.Store.u64At_low au (h + 2)
-  rw [hf.1, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at hlow
+  rw [hf.1, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia), Nat.mod_eq_of_lt (by lia)] at hlow
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt hl]
   exact hlow.symm
 
 omit [XHost] in
 /-- A node's first two words are in the arena (`omega` does not see a `≤` stated on `Handle`). -/
-theorem it_span3 {h n : Nat} (hs : h + 3 ≤ n) : h < n ∧ h + 2 < n := by omega
+theorem it_span3 {h n : Nat} (hs : h + 3 ≤ n) : h < n ∧ h + 2 < n := by lia
 
 omit [XHost] in
 theorem unit_low32 {au : List (BitVec 32)} {j u : Nat} (h : (BitVec.setWidth 32 (u64At au j)).toNat = u) :
@@ -165,7 +165,7 @@ theorem unit_low32 {au : List (BitVec 32)} {j u : Nat} (h : (BitVec.setWidth 32 
   have hlow : (u64At au j).toNat % 2 ^ 32 = (au.getD j 0#32).toNat := ConLecheX86.Prove.Store.u64At_low au j
   have hl := (au.getD j 0#32).isLt
   rw [← h, BitVec.toNat_setWidth, BitVec.toNat_setWidth]
-  omega
+  lia
 
 omit [XHost] in
 /-- The frame's places from the stack pointer of the call, under names of their own: in the region each would be computed with
@@ -173,7 +173,7 @@ its whole context. -/
 theorem rsp_up (r : BitVec 64) : r - 72#64 - 8#64 = r - 80#64 ∧ r - 72#64 + 72#64 = r ∧ r - 72#64 + 64#64 = r - 8#64 ∧
     r - 72#64 + 56#64 = r - 16#64 ∧ r - 72#64 + 48#64 = r - 24#64 ∧ r - 72#64 + 40#64 = r - 32#64 ∧ r - 72#64 + 32#64 = r - 40#64 ∧
     r - 72#64 + 24#64 = r - 48#64 ∧ r - 72#64 + 16#64 = r - 56#64 ∧ r - 72#64 + 8#64 = r - 64#64 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> bv_omega
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 /-! ## The cuts -/
 

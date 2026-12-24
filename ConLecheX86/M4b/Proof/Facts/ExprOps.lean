@@ -890,15 +890,15 @@ theorem ExprOpsAux.instLVec_rev {st : Store} {vs : Array Handle} {ws : List Expr
   simp only [Array.length_toList, List.length_reverse] at hl
   refine ⟨by simp [hl], fun i h1 h2 => ?_⟩
   have h1' : i < vs.size := by simpa using h1
-  have hj : vs.size - 1 - i < vs.toList.length := by simp; omega
-  have hj' : vs.size - 1 - i < ws.reverse.length := by simp; omega
+  have hj : vs.size - 1 - i < vs.toList.length := by simp; lia
+  have hj' : vs.size - 1 - i < ws.reverse.length := by simp; lia
   have := hg (vs.size - 1 - i) hj hj'
   rw [Array.getElem_reverse]
   rw [List.getElem_reverse] at this
   simp only [Array.getElem_toList] at this
   rw [this]
   congr 2
-  omega
+  lia
 
 theorem ExprOpsAux.readNameM_ok {h : Handle} {n : ConLeche.Name} {s s' : σ} {x : ConLeche.Name}
     (hd : (IndCtx.store s).decodeN h = some n)

@@ -56,17 +56,17 @@ theorem not_expr_of_tag {v : Node} (h : tagOf v = 24 ∨ tagOf v = 25 ∨ tagOf 
     (∀ n : NodeE, v ≠ .e n) ∧ ∀ l : NodeL, v ≠ .l l := by
   refine ⟨fun n hn => ?_, fun l hl => ?_⟩
   · rw [hn] at h
-    cases n <;> simp only [tagOf] at h <;> omega
+    cases n <;> simp only [tagOf] at h <;> lia
   · rw [hl] at h
-    cases l <;> simp only [tagOf] at h <;> omega
+    cases l <;> simp only [tagOf] at h <;> lia
 
 /-- **A big natural literal is at least five words long** (`Node.words`: `5 + limbs n` above `2 ^ 64`), so its
 `T_NAT` word `h + 3` is one of its own. -/
 theorem gen_big_words {n : Nat} (hn : 2 ^ 64 ≤ n) : 4 ≤ (Node.e (.natLit n)).words := by
   simp only [Node.words]
   split
-  · omega
-  · omega
+  · lia
+  · lia
 
 /-! ### The proofs of the four steps -/
 
